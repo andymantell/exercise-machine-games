@@ -82,10 +82,12 @@ vec3 sky(vec3 d) {
 
 vec4 flowSample(vec2 uv, vec2 vel, float period, float phaseOff) {
   float p0 = fract(uTime / period + phaseOff), p1 = fract(uTime / period + phaseOff + 0.5);
-  float w = abs(1. - 2. * p0);
+  // Each layer jumps back when its phase wraps, so its weight must be zero then: a's weight is 0 at p0 = 0 or 1
+  // and 1 at p0 = 0.5, when b (p1 = 0) is the one jumping.
+  float wa = 1. - abs(1. - 2. * p0);
   vec4 a = texture(uNoise, uv - vel * p0 * period);
   vec4 b = texture(uNoise, uv - vel * p1 * period + vec2(0.37, 0.61));
-  return mix(b, a, w);
+  return mix(b, a, wa);
 }
 
 vec4 shadeWater(bool far) {
