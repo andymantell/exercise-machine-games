@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0d2a2a">
+<title>Trainer check</title>
+<style>
+/* A plain bench page for pairing a machine and seeing what it sends. Same colours as the river game. */
+:root { --orange: #e8501f; --deep: #0d2a2a; --foam: #f4f7f6; }
+* { box-sizing: border-box; }
+body { margin: 0; padding: 16px; background: var(--deep); color: var(--foam); font: 16px/1.4 system-ui, sans-serif; }
+h1 { margin: 0 0 4px; font-size: 26px; }
+p { margin: 4px 0 12px; opacity: 0.8; }
+.row { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0; }
+button { font: 600 16px system-ui, sans-serif; color: var(--foam); background: rgba(255,255,255,0.08); border: 2px solid rgba(244,247,246,0.35); border-radius: 12px; min-height: 48px; padding: 0 16px; }
+button.main { background: var(--orange); border-color: var(--orange); }
+#state { font-weight: 600; }
+table { border-collapse: collapse; width: 100%; max-width: 520px; font-variant-numeric: tabular-nums; }
+td { padding: 4px 8px; border-bottom: 1px solid rgba(255,255,255,0.1); }
+td:first-child { opacity: 0.7; width: 40%; }
+#stroke { display: inline-block; width: 22px; height: 22px; border-radius: 50%; background: rgba(255,255,255,0.15); vertical-align: middle; margin-left: 8px; transition: background 0.4s; }
+#stroke.on { background: var(--orange); transition: none; }
+#log { font: 12px/1.35 ui-monospace, monospace; white-space: pre-wrap; max-height: 40vh; overflow: auto; background: rgba(0,0,0,0.25); padding: 8px; border-radius: 8px; }
+.err { color: #ffb39b; }
+</style>
+</head>
+<body>
+<h1>Trainer check</h1>
+<p>Pair a rower, cross trainer, bike or heart rate strap and see what the game will receive. Needs Chrome and an https page (or localhost).</p>
+<div class="row">
+  <button class="main" id="connect">Connect a machine</button>
+  <button id="any">Show every Bluetooth device</button>
+  <button id="sim">Simulated rower</button>
+  <button id="drop">Disconnect</button>
+</div>
+<p><span id="state">Not connected</span> <span id="stroke" title="flashes on each stroke"></span> <span id="count"></span></p>
+<table id="sample"></table>
+<h2 style="font-size:18px">Raw messages</h2>
+<div id="log"></div>
+<script type="module">
+import { connectBluetooth, SimulatedTrainer } from './src/trainers/index.js';
+
+const $ = (id) => document.getElementById(id);
+let trainer, strokes = 0;
+const hex = (b) => [...b].map((x) => x.toString(16).padStart(2, '0')).join(' ');
+const log = (text, cls) => {
+  const line = document.createElement('div');
+  line.textContent = text;
+  if (cls) line.className = cls;
+  $('log').prepend(line);
+  while ($('log').childNodes.length > 200) $('log').lastChild.remove();
+};
+const fmt = (v) => (typeof v === 'number' ? (Number.isInteger(v) ? v : v.toFixed(2)) : String(v));
+
+function attach(t) {
+  trainer = t;
+  strokes = 0;
+  const who = t.name === t.constructor.label ? t.name : `${t.name} (${t.constructor.label})`;
+  $('state').textContent = `${who}: ${t.state}`;
+  t.on('state', (s) => ($('state').textContent = `${who}: ${s}`));
+  t.on('sample', (s) => {
+    $('sample').innerHTML = Object.entries(s).map(([k, v]) => `<tr><td>${k}</td><td>${fmt(v)}</td></tr>`).join('');
+  });
+  t.on('stroke', (s) => {
+    strokes++;
+    $('count').textContent = `${strokes} strokes seen, last at ${fmt(s.power)} W`;
+    $('stroke').classList.add('on');
+    setTimeout(() => $('stroke').classList.remove('on'), 120);
+  });
+  t.on('raw', (r) => log(`${r.characteristic.slice(0, 8)}  ${hex(r.bytes)}`));
+}
+
+async function go(all) {
+  try {
+    await trainer?.disconnect();
+    $('state').textContent = 'Choosing…';
+    attach(await connectBluetooth({ all }));
+  } catch (e) {
+    $('state').textContent = 'Not connected';
+    log(e.message, 'err');
+  }
+}
+$('connect').onclick = () => go(false);
+$('any').onclick = () => go(true);
+$('sim').onclick = async () => { await trainer?.disconnect(); const t = new SimulatedTrainer(); attach(t); await t.connect(); };
+$('drop').onclick = () => trainer?.disconnect();
+if (!navigator.bluetooth) log('Web Bluetooth is not available on this page: use Chrome, on https or localhost.', 'err');
+</script>
+</body>
+</html>
