@@ -9,7 +9,7 @@
 //   - steering is a torque from the oars (the player's, or the guide's when the player leaves it);
 //   - the water it floats in is the depth-averaged flow less the stopper's roller (sim.js carries the roller as
 //     a backflow speed, since a depth-averaged solver has no vertical circulation).
-import { sampleBlock } from '../river/sim.js';
+import { sampleBlock, surfaceVelocity } from '../river/sim.js';
 
 const G = 9.81;
 export const RAFT = {
@@ -19,7 +19,7 @@ export const RAFT = {
   buoy: 5200, buoyDamp: 900, // N per m of immersion per point; N s/m
   contactK: 26000, contactDamp: 2400, contactFriction: 0.5,
   thrustPeak: 1200, // N at the middle of the drive, for a 180 W stroke
-  steerTorque: 1500, // N m
+  steerTorque: 1500, rollerShare: 0.5, // N m
 };
 
 export class Raft {
@@ -64,10 +64,10 @@ export class Raft {
       Fy += fyp;
       if (imm > 0.01 && w.h > 0.02) {
         wetPts++;
-        // The raft floats in the surface water: the depth average, less the roller's backflow below a jump.
-        let su = w.u, sv = w.v;
-        const sp0 = Math.hypot(su, sv);
-        if (w.roller > 0 && sp0 > 0.05) { su -= (w.roller * su) / sp0; sv -= (w.roller * sv) / sp0; }
+        // The raft floats in the top of the water: the depth average, turned back upstream in a stopper's
+        // roller. Its hull reaches down through the roller into the forward flow under it, so it feels
+        // RAFT.rollerShare of the roller's turn (chosen, to keep the hold played on 2026-12-05).
+        const [su, sv] = surfaceVelocity(w.u, w.v, (w.roller ?? 0) * RAFT.rollerShare);
         const ux = su - pvx, uz = sv - pvz;
         const sp = Math.hypot(ux, uz);
         const ul = ux * fx + uz * fz, ut = ux * rx + uz * rz;

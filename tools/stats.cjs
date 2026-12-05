@@ -9,7 +9,7 @@ const { chromium } = require('/opt/node22/lib/node_modules/playwright');
   await p.waitForFunction(() => window.__ready || window.__error, null, { timeout: 900000 });
   const r = await p.evaluate((n) => {
     for (let i = 0; i < n; i++) window.__game.frame();
-    const s = window.__game.sim.readAll(), a = window.__game.sim.readAux();
+    const s = window.__game.sim.readAll(), a = window.__game.sim.readAllAux();
     const air = [], foam = [], churn = [], spd = [], fr = [];
     for (let i = 0; i < s.length; i += 4) {
       const h = s[i] - s[i + 3];

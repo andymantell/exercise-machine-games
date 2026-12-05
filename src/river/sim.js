@@ -22,6 +22,10 @@ import { BED_DX, GUESS_DX } from './world.js';
 
 export const DX = BED_DX; // m per solver cell: one bed texel a cell
 export const MAX_SPEED = 9; // m/s
+// Where the roller mask is 1, the surface runs back upstream at this share of the mean speed (see the AIR pass).
+export const ROLLER_BACK = 0.8;
+// The surface water's velocity: the depth average, turned back where a stopper's roller is.
+export function surfaceVelocity(u, v, roller) { const k = 1 - roller * (1 + ROLLER_BACK); return [u * k, v * k]; }
 const G = 9.81;
 const MAX_DEPTH = 4; // m, for the time step's bound
 export const DT = (0.25 * DX) / (MAX_SPEED + Math.sqrt(G * MAX_DEPTH));
@@ -40,6 +44,7 @@ const float DX = ${DX.toFixed(6)};
 const float GDX = ${GUESS_DX.toFixed(6)};
 const float G = 9.81;
 const float DRY = 0.01;
+const float ROLLER_BACK = ${ROLLER_BACK.toFixed(4)};
 const float EPS = 1e-8; // DRY^4
 
 float bedW(ivec2 wc) { return texelFetch(uWorldBed, clamp(wc, ivec2(0), uBedSize - 1), 0).r; }
@@ -182,11 +187,11 @@ void main() {
 const AIR = /* glsl */ `
 uniform sampler2D uState;
 uniform sampler2D uAux;   // x: air share, y: foam (m of air a square metre), z: churn (0..1, for drawing),
-                          // w: the roller's backflow at the surface (m/s, against the mean flow)
+                          // w: the roller, 0..1 (the surface runs back upstream where it is 1)
 uniform float uDt;
 out vec4 outAux;
 const float ENTRAIN = 4.0, CONV0 = 1.5, CONV1 = 8.0, EN0 = 1.5, EN1 = 8.0, FR0 = 1.4, FR1 = 2.6, MOST = 0.6;
-const float ROLLER_SHARE = 0.6, ROLLER_MAX = 3.2, ROLLER_LIFE = 2.0;
+const float ROLLER_LIFE = 2.5;
 const float RISE = 0.6, FOAM_LIFE = 5.0, FOAM_YIELD = 0.08;
 float ramp(float x, float a, float b) { return clamp((x - a) / (b - a), 0., 1.); }
 vec4 st(ivec2 c) { c = clamp(c, ivec2(0), ivec2(uN - 1)); return texelFetch(uState, c, 0); }
@@ -205,6 +210,12 @@ void main() {
   vec2 v = velAt(s);
   if (h <= DRY) { vec4 o = texelFetch(uAux, c, 0); outAux = vec4(0., o.y * exp(-uDt / FOAM_LIFE), 0., 0.); return; }
   vec4 prev = auxBil(gl_FragCoord.xy - v * uDt / DX);
+  // Foam and churn sit on the surface, so they ride the surface velocity: the mean less the roller, which in
+  // a stopper runs back upstream to the toe.
+  float sp0 = length(v);
+  vec2 vs = v * (1. - texelFetch(uAux, c, 0).w * (1. + ROLLER_BACK));
+  vec4 prevS = auxBil(gl_FragCoord.xy - vs * uDt / DX);
+  prev.yz = prevS.yz;
   vec2 vE = velAt(st(c + ivec2(1, 0))), vW = velAt(st(c - ivec2(1, 0))), vS = velAt(st(c + ivec2(0, 1))), vN = velAt(st(c - ivec2(0, 1)));
   float div = (vE.x - vW.x + vS.y - vN.y) / (2. * DX);
   float curl = (vE.y - vW.y - vS.x + vN.x) / (2. * DX);
@@ -229,14 +240,17 @@ void main() {
   float foam = max(0., prev.y + FOAM_YIELD * out_ * h + uDt * 0.01 * gate) * exp(-uDt / FOAM_LIFE);
   // Churn: how broken the surface looks, from speed, shear and the bed's roughness; carried, for drawing only.
   float churn = max(prev.z * exp(-uDt / 1.0), clamp(abs(curl) * 0.05 + gate + ramp(fr, 1.2, 2.5) * 0.3, 0., 1.));
-  // The roller: below a hydraulic jump the surface water turns back upstream toward the toe, over the slower
+  // The roller: below a hydraulic jump the surface water turns back upstream toward the toe, over the faster
   // flow under it. A depth-averaged solver cannot have it (one velocity a column), so it is carried here as a
-  // number: made at the toe at a share of the inflow's speed, carried down with the mean flow, dying over
-  // ROLLER_LIFE. Chosen, not sourced: the share, the cap and the life, set so a roller holds a few metres
-  // below a strong jump (stated approximation; skate-game's river-sim.md has the stopper's roller as stage R4).
-  // Made at a jump's toe and where water plunges into a pool below a ledge (a pour-over's hole).
-  float rb = max(prev.w * exp(-uDt / ROLLER_LIFE), max(jump, plunge * 0.8) * ROLLER_SHARE * vfast);
-  rb = min(rb, ROLLER_MAX) * ramp(h, 0.25, 0.6);
+  // mask, 1 at the toe, carried down with the mean flow and dying over ROLLER_LIFE, so it reaches a few metres
+  // below the toe. Where it is 1 the surface runs back upstream at ROLLER_BACK of the mean speed: in measured
+  // jumps the surface recirculates at about 0.4 of the inflow's speed (Chanson 2011, "Hydraulic jumps:
+  // turbulence and air bubble entrainment": V_recirc / V1 about -0.4), and below this river's ledges the mean
+  // just under the toe is about half the inflow's, so 0.4 / 0.5 = 0.8 (measured with tools/hole.cjs: 2.7 m/s
+  // under a 5.4 m/s inflow). The life is chosen (stated approximation; skate-game's river-sim.md, stage R4).
+  // surfaceVelocity() in sim.js and the drawing use the same rule.
+  float rb = max(prev.w * exp(-uDt / ROLLER_LIFE), ramp(jump, 0., 0.25));
+  rb *= ramp(h, 0.25, 0.6);
   outAux = vec4(a, foam, churn, rb);
 }
 `;
@@ -403,7 +417,7 @@ export class RiverSim {
     this.renderer.readRenderTargetPixels(this.state[0], 0, 0, this.n, this.n, buf);
     return buf;
   }
-  readAux() {
+  readAllAux() {
     const buf = new Float32Array(this.n * this.n * 4);
     this.renderer.readRenderTargetPixels(this.aux[0], 0, 0, this.n, this.n, buf);
     return buf;

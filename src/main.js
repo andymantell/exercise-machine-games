@@ -77,8 +77,7 @@ async function start() {
   scene.add(model.group);
 
   const camera = new THREE.PerspectiveCamera(62, window.innerWidth / window.innerHeight, 0.1, 3000);
-  // Point sprites are sized in pixels: pixels per metre at 1 m from the camera.
-  const sprayScale = () => { spray.material.uniforms.uScale.value = (window.innerHeight * renderer.getPixelRatio()) / (2 * Math.tan((camera.fov * Math.PI) / 360)); };
+  const sprayScale = () => { spray.material.uniforms.uAspect.value = camera.aspect; };
   sprayScale();
   window.addEventListener('resize', () => {
     renderer.setSize(window.innerWidth, window.innerHeight);
@@ -189,7 +188,7 @@ async function start() {
     const a = ahead(raft, 9);
     sim.follow(a.x, a.z, 5);
     const t0 = performance.now();
-    if (running || q.has('flow')) { sim.advance(dt, 8); spray.step(dt); }
+    if (running || q.has('flow')) { spray.step(dt, sim.advance(dt, 8)); }
     const block = sim.readAround(raft.x, raft.z, 16);
     simMs += performance.now() - t0;
 
@@ -247,7 +246,7 @@ async function start() {
     if (!q.has('shot')) requestAnimationFrame(frame);
   }
 
-  window.__game = { course, world, sim, get raft() { return raft; }, machine, controls, camera, renderer, frame, stats: () => ({ frames, simMs }) };
+  window.__game = { course, world, sim, get raft() { return raft; }, machine, controls, camera, renderer, scene, spray, frame, stats: () => ({ frames, simMs }) };
   if (q.has('shot')) { window.__ready = true; frame(); } else requestAnimationFrame(frame);
 }
 

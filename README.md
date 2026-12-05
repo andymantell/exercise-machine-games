@@ -39,11 +39,18 @@ start auto-rowing, `?cam=1` start in the high view. `#lite` is `?n=192&dpr=1`, f
   reconstruction, second order, well balanced, wet and dry, Manning friction, SSP Runge-Kutta; and its
   white-water model (air entrained where fast water converges, rising out into foam), plus air torn into
   water plunging down a steep surface; and a stopper's roller (the surface backflow below a jump, which a
-  depth-averaged solver cannot have), carried as a number the raft feels. It runs in a 64 m window that scrolls with the raft; the window's
+  depth-averaged solver cannot have), carried as a mask: where it is full the surface runs back upstream at
+  about 0.4 of the inflow's speed, as measured in hydraulic jumps (Chanson 2011). The raft, the drawn
+  ripples, the foam and the particles all ride that surface velocity, so a stopper visibly churns back. It runs in a 64 m window that scrolls with the raft; the window's
   edges are fed by the drawn river. The stated approximations are listed at the top of the file.
 - **The look** (`src/render/water.js`): the surface straight from the solver, ripples and foam lace carried
   by the solved velocity (a two-phase flow map), white where there is air and foam, clear over shallow
   rock, the sky's reflection by Fresnel.
+- **Spray, foam and bubbles** (`src/render/spray.js`): GPU particles emitted only where the water breaks,
+  after Ihmsen et al. 2012 (trapped air and wave-crest potentials, gated by kinetic energy) and Chentanez and
+  Mueller 2010 (steep, rising, convex crests; water pouring over a lip). They leave with the water's own
+  velocity and a little spread, so they fan out of the flow rather than squirting up. Spray flies and is
+  drawn streaked along its motion, foam rides the surface as flat flecks, bubbles rise under it. Look only.
 - **The raft** (`src/game/raft.js`): a rigid body dragged by the water at five points, pushed downhill by
   the surface's slope, held up by buoyancy, pushed back by rocks at ten points round its outline, and driven
   by the oars; it floats in the surface current, so stoppers and eddies hold it until it is rowed out hard. Its
@@ -51,6 +58,6 @@ start auto-rowing, `?cam=1` start in the high view. `#lite` is `?n=192&dpr=1`, f
 
 ### Tools
 
-`tools/shot.cjs`, `tools/stats.cjs`, `tools/descent.cjs` and `check.html` run the game headless in Chrome
+`tools/shot.cjs`, `tools/clip.cjs`, `tools/stats.cjs`, `tools/descent.cjs`, `tools/hole.cjs`, `tools/spraycount.cjs`, `tools/emitstats.cjs` and `check.html` run the game headless in Chrome
 (software WebGL, slow) for stills, white-water numbers, a hands-off run down the river and a solver check.
 They expect `npm run dev` on port 5173.
