@@ -189,6 +189,22 @@ export function makeCourse(seed = 7) {
       boulders.push({ s, n: side * (halfW[i] - 0.5 + rand() * 2.5), r: rad, h: 1.0 + rand() * 1.4, kind: 'bank' });
     }
   });
+  // Spurs: a rib of rock jutting from the bank at the head of each pool below a rapid or a drop, on the line's
+  // side, ending 3 m short of it. The pool behind it turns back upstream as a big eddy beside the line, which
+  // pulls a raft in if it drifts across (Andy, 2026-12-05: eddies should pull you back in).
+  REACHES.forEach((r, ri) => {
+    if (r.kind !== 'pool' || ri === 0) return;
+    const s = starts[ri] + 6;
+    const i = Math.min(count - 1, Math.round(s / DS));
+    const side = lineN[i] >= 0 ? 1 : -1;
+    const bank = side * (halfW[i] + 1);
+    const end = lineN[i] + side * 4.4;
+    if (Math.abs(bank - end) < 2) return;
+    for (let t = 0; t <= 1.0001; t += 1 / 4) {
+      const n = bank + (end - bank) * t;
+      boulders.push({ s: s + t * 2.5, n, r: 1.4 - t * 0.2, h: 3.6 - t * 0.6, kind: 'spur' });
+    }
+  });
   // Bucket boulders by s for fast lookup.
   const bucket = new Map();
   for (const b of boulders) {
@@ -252,7 +268,7 @@ export function makeCourse(seed = 7) {
         const r2 = (ds * ds) / (b.r * b.r * 1.3) + (dn * dn) / (b.r * b.r);
         if (r2 < 1) {
           const dome = Math.sqrt(1 - r2);
-          const base = tw - sc + (b.kind === 'bank' ? bankH * 0.6 : bankH * Math.pow(Math.min(1, au), 2.2) * 0.8);
+          const base = tw - sc + (b.kind === 'bank' ? bankH * 0.6 : b.kind === 'spur' ? 0 : bankH * Math.pow(Math.min(1, au), 2.2) * 0.8);
           const top = base + b.h * Math.pow(dome, 0.55);
           if (top > y) {
             y = Math.max(y, top);

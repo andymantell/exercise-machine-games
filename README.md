@@ -30,21 +30,24 @@ start auto-rowing, `?cam=1` start in the high view. `#lite` is `?n=192&dpr=1`, f
 - **The course** (`src/river/course.js`) is made by rule from a seed, following skate-game's
   `docs/plans/river-channel.md`: curvature from noise (no sine meanders), a pool-and-drop long profile, a
   channel deeper on the outside of bends, boulders in the rapids and along the banks, ribs of rock across the
-  rapids, and ledges with a tongue at the line. The line always has water on it (`test/course.test.js`).
+  rapids, ledges that are river-wide stoppers, and a spur of rock at the head of each pool below a drop
+  that throws a big eddy beside the line. The line always has water on it (`test/course.test.js`).
 - **The bed** is baked once into a 25 cm grid (`src/river/world.js`), with the drawn river (level and speed)
   at 1 m beside it.
 - **The water** (`src/river/sim.js`) is a WebGL2 port of skate-game's shallow-water solver
   (`native/src/river_swe.cpp`): Kurganov-Noelle-Petrova central-upwind fluxes with the hydrostatic
   reconstruction, second order, well balanced, wet and dry, Manning friction, SSP Runge-Kutta; and its
   white-water model (air entrained where fast water converges, rising out into foam), plus air torn into
-  water plunging down a steep surface. It runs in a 64 m window that scrolls with the raft; the window's
+  water plunging down a steep surface; and a stopper's roller (the surface backflow below a jump, which a
+  depth-averaged solver cannot have), carried as a number the raft feels. It runs in a 64 m window that scrolls with the raft; the window's
   edges are fed by the drawn river. The stated approximations are listed at the top of the file.
 - **The look** (`src/render/water.js`): the surface straight from the solver, ripples and foam lace carried
   by the solved velocity (a two-phase flow map), white where there is air and foam, clear over shallow
   rock, the sky's reflection by Fresnel.
 - **The raft** (`src/game/raft.js`): a rigid body dragged by the water at five points, pushed downhill by
   the surface's slope, held up by buoyancy, pushed back by rocks at ten points round its outline, and driven
-  by the oars. Its stated approximations are at the top of the file.
+  by the oars; it floats in the surface current, so stoppers and eddies hold it until it is rowed out hard. Its
+  stated approximations are at the top of the file.
 
 ### Tools
 
