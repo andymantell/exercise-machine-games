@@ -2,7 +2,7 @@
 // and the drawn river beyond it. Ripples and foam patterns are moved by the solved velocity with a two-phase flow
 // map, so they travel down the river at the water's speed (skate-game's river-shallow.md, "The look").
 import * as THREE from 'three';
-import { DX, ROLLER_BACK } from '../river/sim.js';
+import { DX, SURFACE_GLSL } from '../river/sim.js';
 
 // A tiling texture: RGB a normal map of small ripples, A a foam pattern (lines and blobs).
 export function makeWaterNoise(size = 256) {
@@ -116,7 +116,8 @@ vec4 shadeWater(bool far) {
   float lace = smoothstep(0.62 - amount * 0.45, 0.78 - amount * 0.3, pattern + aer * 0.25);
   // Fast water breaks at its surface even without trapped air: whitecaps on the fastest tongues and waves.
   float caps = smoothstep(4.0, 7.0, speed) * smoothstep(0.5, 0.75, pattern + (1. - vNormal.y) * 1.5);
-  float white = clamp(aer * 0.8 + lace * amount + caps * 0.7, 0., 1.);
+  // The white mass itself is drawn by particles (spray.js, the churning lumps); the surface only takes a share.
+  float white = clamp(aer * 0.3 + lace * amount * 0.75 + caps * 0.5, 0., 1.);
   if (far) white = 0.;
 
   // Body: clear mountain water, green-brown over the bed, dark green when deep.
@@ -125,7 +126,10 @@ vec4 shadeWater(bool far) {
   vec3 body = mix(deep, shallow, shallowness);
   // Light through thin water on steep, fast faces (the green glow of a wave's face).
   body += vec3(0.05, 0.16, 0.12) * clamp(1. - N.y, 0., 0.4) * 2.5 * (1. - shallowness * 0.5);
+  // Aerated water scatters light back: milky and pale under the white lumps, not clear.
+  body = mix(body, vec3(0.45, 0.58, 0.56), aer * 0.75);
   float alpha = 1. - exp(-depth * 1.4);
+  alpha = max(alpha, aer * 0.9);
 
   float NdV = max(dot(N, V), 0.);
   float fres = 0.02 + 0.98 * pow(1. - NdV, 5.);
@@ -178,6 +182,8 @@ export function makeSimWater(sim, noise, env) {
       uniform vec2 uCorner;
       uniform float uDX;
       uniform int uN;
+      uniform vec4 uWindow;
+      ${SURFACE_GLSL}
       out vec3 vWorld; out vec3 vNormal; out float vDepth; out vec2 vVel; out vec4 vAux;
       vec4 st(ivec2 c) { return texelFetch(uState, clamp(c, ivec2(0), ivec2(uN - 1)), 0); }
       float surf(ivec2 c, float fallback) {
@@ -195,10 +201,17 @@ export function makeSimWater(sim, noise, env) {
         vNormal = normalize(vec3(-(wE - wW) / (2. * uDX), 1., -(wS - wN) / (2. * uDX)));
         vDepth = h;
         // The surface's own velocity: turned back upstream in a stopper's roller (sim.js surfaceVelocity).
-        vVel = (h > 0.02 ? s.yz / h : vec2(0.)) * (1. - a.w * ${(1 + ROLLER_BACK).toFixed(4)});
+        vVel = surfaceVel(h > 0.02 ? s.yz / h : vec2(0.), a.w);
         vAux = a;
         float y = h > 0.03 ? w : s.w - 0.25;
         vWorld = vec3(uCorner.x + (float(c.x) + 0.5) * uDX, y, uCorner.y + (float(c.y) + 0.5) * uDX);
+        // Toward the window's edge the solved surface fades into the look of the drawn river beyond it, so the
+        // edge is a blend over FADE metres rather than a line: calmer normals, the far water's whiteness.
+        const float FADE = 12.;
+        float edge = min(min(vWorld.x - uWindow.x, uWindow.z - vWorld.x), min(vWorld.z - uWindow.y, uWindow.w - vWorld.z));
+        float f = 1. - smoothstep(0., FADE, edge);
+        vNormal = normalize(mix(vNormal, vec3(0., 1., 0.), f * 0.8));
+        vAux = mix(vAux, vec4(0., 0., clamp(length(vVel) * 0.12, 0., 0.6), 0.), f);
         gl_Position = projectionMatrix * viewMatrix * vec4(vWorld, 1.);
       }`,
     fragmentShader: /* glsl */ `

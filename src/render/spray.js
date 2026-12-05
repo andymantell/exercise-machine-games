@@ -18,7 +18,7 @@
 // Their thresholds are for their scales; the ones here are chosen for this river and say so.
 // Stated: the particles take no water from the solver and give none back (C&M exchange mass). Look only.
 import * as THREE from 'three';
-import { DX, DT, ROLLER_BACK } from '../river/sim.js';
+import { DX, DT, SURFACE_GLSL } from '../river/sim.js';
 
 const UPDATE = /* glsl */ `
 precision highp float;
@@ -35,6 +35,7 @@ uniform int uN;
 uniform float uDt;
 uniform float uTime;
 uniform float uRate;       // tries a second for each dead slot, at full potential
+uniform float uRateW;      // the same for the churning white water (kind 3)
 layout(location = 0) out vec4 oPos;
 layout(location = 1) out vec4 oVel;
 const float DX = ${DX.toFixed(6)};
@@ -48,7 +49,8 @@ ivec2 cellOf(vec2 xz) { return ivec2(floor((xz - uCorner) / DX)); }
 bool inside(ivec2 c) { return c.x >= 3 && c.y >= 3 && c.x < uN - 3 && c.y < uN - 3; }
 vec2 velOf(vec4 s) { float h = s.x - s.w; return h > 0.03 ? s.yz / h : vec2(0.); }
 // The surface's velocity, turned back upstream in a stopper's roller (sim.js surfaceVelocity).
-vec2 surfVel(ivec2 c, vec4 s) { return velOf(s) * (1. - texelFetch(uAux, c, 0).w * ${(1 + ROLLER_BACK).toFixed(4)}); }
+${SURFACE_GLSL}
+vec2 surfVel(ivec2 c, vec4 s) { return surfaceVel(velOf(s), texelFetch(uAux, c, 0).w); }
 
 void dead() { oPos = vec4(0., -1e4, 0., 0.); oVel = vec4(0.); }
 
@@ -81,6 +83,19 @@ void main() {
     float Iwf = Phi(bedDrop, 0.5, 1.5) * Phi(sp, 1., 3.);
     // Kinetic energy gate (Ihmsen): calm water makes nothing, however it is shaped.
     float Ik = Phi(0.5 * sp * sp, 1.5, 12.);                          // J/kg, chosen
+    // White water: where the solver says the water is full of air (aerated, in a roller, or torn), it is drawn
+    // as a churning mass of soft lumps in the top of the water, not as paint on the surface. Kind 3.
+    vec4 ax = texelFetch(uAux, c, 0);
+    float Iw = smoothstep(0.06, 0.4, ax.x) + 0.6 * ax.w + 0.25 * smoothstep(0.5, 1., ax.z);
+    if (hash(seed + 12.3) < Iw * uRateW * uDt) {
+      vec2 jw = vec2(hash(seed + 1.7), hash(seed + 2.3)) - 0.5;
+      float lift = min(0.25, 0.5 * h * ax.x / (1. - ax.x));           // the air's bulk, as water.js draws it
+      vec3 pw = vec3(uCorner.x + (float(c.x) + 0.5 + jw.x) * DX, s.x + lift, uCorner.y + (float(c.y) + 0.5 + jw.y) * DX);
+      vec2 us = surfVel(c, s);
+      oPos = vec4(pw, 0.5 + 1.0 * hash(seed + 3.7));
+      oVel = vec4(us.x, 0., us.y, 3.);                                // y holds the lump's age
+      return;
+    }
     float n = Ik * (1.0 * Ita + 1.5 * Iwc) + 1.2 * Iwf;
     if (hash(seed + 7.7) > n * uRate * uDt) { dead(); return; }
 
@@ -142,6 +157,18 @@ void main() {
     v = vec4(wu.x, 0., wu.y, 1.);
     p.xz += wu * uDt;
     p.y = s.x;
+  } else if (v.w > 2.5) {
+    // A lump of white water: carried by the surface's flow, kicked about at random (the churn), riding up and
+    // down through the top of the water with the air's bulk.
+    if (h < 0.05) { dead(); return; }
+    vec4 ax = texelFetch(uAux, c, 0);
+    vec2 kick = vec2(hash(s2 + 2.1), hash(s2 + 3.3)) - 0.5;
+    v.xz += (wu - v.xz) * min(1., uDt * 3.) + kick * 14. * uDt;
+    p.xz += v.xz * uDt;
+    v.y += uDt;
+    float lift = min(0.25, 0.5 * h * ax.x / (1. - ax.x));
+    float ph = hash(vec2(id)) * 6.2831;
+    p.y = s.x + lift + 0.12 * sin(v.y * 7. + ph) - 0.05;
   } else {
     // Bubbles: buoyancy and drag toward the flow; at the surface they turn to foam.
     v.y = min(v.y + 3. * uDt, 0.35);
@@ -156,7 +183,7 @@ void main() {
 `;
 
 export class Spray {
-  constructor(renderer, sim, { size = 256, rate = 150 } = {}) {
+  constructor(renderer, sim, { size = 256, rate = 150, rateW = 14 } = {}) {
     this.renderer = renderer;
     this.sim = sim;
     this.size = size;
@@ -175,7 +202,7 @@ export class Spray {
       uniforms: {
         uPos: { value: init }, uVel: { value: init }, uState: { value: null }, uPrev: { value: null }, uAux: { value: null },
         uHasPrev: { value: 0 }, uCorner: { value: new THREE.Vector2() }, uN: { value: sim.n }, uDt: { value: 0 },
-        uTime: { value: 0 }, uRate: { value: rate },
+        uTime: { value: 0 }, uRate: { value: rate }, uRateW: { value: rateW },
       },
       depthTest: false, depthWrite: false,
     });
@@ -246,6 +273,14 @@ export class Spray {
             world.y += 0.02;
             clip = projectionMatrix * viewMatrix * vec4(world, 1.);
             vAlpha = 0.75 * clamp(p.w * 0.7, 0., 1.);
+          } else if (v.w > 2.5) {
+            // A soft lump of white water, facing the camera, swelling a little as it ages.
+            float age = v.y;
+            vec4 mv = viewMatrix * vec4(world, 1.);
+            float size = (0.1 + 0.16 * r * r) * (0.7 + 0.3 * smoothstep(0., 0.4, age));
+            mv.xy += position.xy * size;
+            clip = projectionMatrix * mv;
+            vAlpha = 0.45 * smoothstep(0., 0.12, age) * smoothstep(0., 0.3, p.w);
           } else {
             vec4 mv = viewMatrix * vec4(world, 1.);
             mv.xy += position.xy * (0.012 + 0.015 * r);
@@ -267,7 +302,14 @@ export class Spray {
           if (r2 > 1.) discard;
           float a = vAlpha * (1. - r2) * (1. - r2);
           vec3 col = vec3(0.93, 0.96, 0.97) * (uSunColor * 0.45 + 0.6);
-          if (vKind > 1.5) col *= vec3(0.7, 0.88, 0.88);
+          if (vKind > 2.5) {
+            // Lit as a ball of foam: bright on the sun's side, grey-green underneath, so the mass has depth.
+            vec3 nn = vec3(vUv.x, vUv.y, sqrt(1. - r2));
+            float lit = 0.5 + 0.5 * clamp(nn.y * 0.8 + 0.4, 0., 1.);
+            col = mix(vec3(0.55, 0.66, 0.66), vec3(0.97, 0.98, 0.99), lit) * (uSunColor * 0.4 + 0.65);
+            a = vAlpha * smoothstep(1., 0.35, sqrt(r2));
+          }
+          if (vKind > 1.5 && vKind < 2.5) col *= vec3(0.7, 0.88, 0.88);
           float fog = 1. - exp(-pow(uFogDensity * vDist, 2.));
           outColor = vec4(mix(col, uFogColor, fog), a);
         }`,

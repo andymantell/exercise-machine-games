@@ -30,6 +30,13 @@ export function makeRaftModel() {
   floor.rotation.x = -Math.PI / 2;
   floor.position.y = 0.06;
   g.add(floor);
+  // A lid over the hull, drawn into depth only, after the solid things and before the water: the water (and
+  // its particles) is not drawn inside the raft, where the solver's surface would show through the floor.
+  const lid = new THREE.Mesh(new THREE.ShapeGeometry(floorShape, 24), new THREE.MeshBasicMaterial({ colorWrite: false, transparent: true }));
+  lid.rotation.x = -Math.PI / 2;
+  lid.position.y = 2 * R;
+  lid.renderOrder = 1;
+  g.add(lid);
   // Thwarts
   for (const z of [-0.75, 0.75]) {
     const th = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.17, B - 2 * R, 12), rubber);

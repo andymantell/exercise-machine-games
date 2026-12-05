@@ -20,17 +20,32 @@
 import * as THREE from 'three';
 import { BED_DX, GUESS_DX } from './world.js';
 
-export const DX = BED_DX; // m per solver cell: one bed texel a cell
+export const DX = BED_DX; // m per solver cell: one bed texel a cell (the fine window)
+export const PARENT_SCALE = 4; // the coarse window ahead: 4 bed texels (1 m) a cell
 export const MAX_SPEED = 9; // m/s
 // Where the roller mask is 1, the surface runs back upstream at this share of the mean speed (see the AIR pass).
 export const ROLLER_BACK = 0.8;
 // The surface water's velocity: the depth average, turned back where a stopper's roller is.
-export function surfaceVelocity(u, v, roller) { const k = 1 - roller * (1 + ROLLER_BACK); return [u * k, v * k]; }
+// The backflow is capped at ROLLER_BACK_MAX m/s (about 0.4 of this river's fastest inflows, ~6 m/s), so a toe
+// cell where the mask is full but the water is still fast does not run back faster than measured rollers do.
+export const ROLLER_BACK_MAX = 2.5;
+export function surfaceVelocity(u, v, roller) {
+  const sp = Math.hypot(u, v);
+  const k = Math.max(1 - roller * (1 + ROLLER_BACK), -ROLLER_BACK_MAX / Math.max(sp, 1e-6));
+  return [u * k, v * k];
+}
+// The same rule in GLSL, for the drawing and the particles.
+export const SURFACE_GLSL = `
+vec2 surfaceVel(vec2 u, float r) {
+  float k = max(1. - r * ${(1 + ROLLER_BACK).toFixed(4)}, -${ROLLER_BACK_MAX.toFixed(3)} / max(length(u), 1e-6));
+  return u * k;
+}`;
 const G = 9.81;
 const MAX_DEPTH = 4; // m, for the time step's bound
 export const DT = (0.25 * DX) / (MAX_SPEED + Math.sqrt(G * MAX_DEPTH));
+const dtFor = (dx) => (0.25 * dx) / (MAX_SPEED + Math.sqrt(G * MAX_DEPTH));
 
-const COMMON = /* glsl */ `
+const common = (scale) => /* glsl */ `
 precision highp float;
 precision highp int;
 precision highp sampler2D;
@@ -40,14 +55,28 @@ uniform ivec2 uOrigin;         // window's cell (0,0) in world bed texels
 uniform ivec2 uBedSize;
 uniform ivec2 uGuessSize;
 uniform int uN;
-const float DX = ${DX.toFixed(6)};
+// Outside the window: a coarser solver running further ahead (the parent), or else the drawn river.
+uniform sampler2D uParent;
+uniform ivec2 uParentOrigin;  // the parent window's cell (0,0) in world bed texels
+uniform int uParentN;
+uniform float uHasParent;
+const int SCALE = ${scale};    // bed texels a cell
+const int PSCALE = ${PARENT_SCALE};
+const float DX = ${(DX * scale).toFixed(6)};
 const float GDX = ${GUESS_DX.toFixed(6)};
 const float G = 9.81;
 const float DRY = 0.01;
 const float ROLLER_BACK = ${ROLLER_BACK.toFixed(4)};
 const float EPS = 1e-8; // DRY^4
 
-float bedW(ivec2 wc) { return texelFetch(uWorldBed, clamp(wc, ivec2(0), uBedSize - 1), 0).r; }
+${SURFACE_GLSL}
+float bedT(ivec2 t) { return texelFetch(uWorldBed, clamp(t, ivec2(0), uBedSize - 1), 0).r; }
+// The bed of a cell (wc in cells): one texel, or for a coarse cell the mean of four inside it.
+float bedW(ivec2 wc) {
+  if (SCALE == 1) return bedT(wc);
+  ivec2 t = wc * SCALE; int a = SCALE / 4, b = (3 * SCALE) / 4;
+  return 0.25 * (bedT(t + ivec2(a, a)) + bedT(t + ivec2(b, a)) + bedT(t + ivec2(a, b)) + bedT(t + ivec2(b, b)));
+}
 
 vec4 guessRaw(vec2 p) { // p in guess texels, bilinear by hand (float textures need not filter on phones)
   vec2 f = p - 0.5; ivec2 i = ivec2(floor(f)); vec2 t = f - vec2(i);
@@ -64,10 +93,28 @@ vec4 guessRaw(vec2 p) { // p in guess texels, bilinear by hand (float textures n
   return (a * wt.x + b * wt.y + c * wt.z + d * wt.w) / sw;
 }
 
-// The drawn river at a world bed texel: (w, hu, hv, B).
+// The parent's (surface, u, v) at a point in parent cells, bilinear over its wet cells; x < -500 if none.
+vec4 parentRaw(vec2 p) {
+  vec2 f = p - 0.5; ivec2 i = ivec2(floor(f)); vec2 t = f - vec2(i);
+  if (i.x < 1 || i.y < 1 || i.x >= uParentN - 2 || i.y >= uParentN - 2) return vec4(-1000.);
+  vec4 q[4];
+  q[0] = texelFetch(uParent, i, 0); q[1] = texelFetch(uParent, i + ivec2(1, 0), 0);
+  q[2] = texelFetch(uParent, i + ivec2(0, 1), 0); q[3] = texelFetch(uParent, i + ivec2(1, 1), 0);
+  float wt[4] = float[4]((1. - t.x) * (1. - t.y), t.x * (1. - t.y), (1. - t.x) * t.y, t.x * t.y);
+  vec4 acc = vec4(0.); float sw = 0.;
+  for (int k = 0; k < 4; k++) {
+    float h = q[k].x - q[k].w;
+    if (h > 0.05) { acc += wt[k] * vec4(q[k].x, q[k].y / h, q[k].z / h, 0.); sw += wt[k]; }
+  }
+  return sw < 1e-4 ? vec4(-1000.) : acc / sw;
+}
+
+// Outside the window at a world cell: (w, hu, hv, B), from the parent where it reaches, else the drawn river.
 vec4 guessAt(ivec2 wc) {
   float B = bedW(wc);
-  vec4 g = guessRaw((vec2(wc) + 0.5) * DX / GDX);
+  vec4 g = vec4(-1000.);
+  if (uHasParent > 0.5) g = parentRaw(((vec2(wc) + 0.5) * float(SCALE) - vec2(uParentOrigin * PSCALE)) / float(PSCALE));
+  if (g.x < -500.) g = guessRaw((vec2(wc) + 0.5) * DX / GDX);
   float w = max(g.x, B);
   float h = w - B;
   return vec4(w, h * g.y, h * g.z, B);
@@ -213,7 +260,7 @@ void main() {
   // Foam and churn sit on the surface, so they ride the surface velocity: the mean less the roller, which in
   // a stopper runs back upstream to the toe.
   float sp0 = length(v);
-  vec2 vs = v * (1. - texelFetch(uAux, c, 0).w * (1. + ROLLER_BACK));
+  vec2 vs = surfaceVel(v, texelFetch(uAux, c, 0).w);
   vec4 prevS = auxBil(gl_FragCoord.xy - vs * uDt / DX);
   prev.yz = prevS.yz;
   vec2 vE = velAt(st(c + ivec2(1, 0))), vW = velAt(st(c - ivec2(1, 0))), vS = velAt(st(c + ivec2(0, 1))), vN = velAt(st(c - ivec2(0, 1)));
@@ -276,10 +323,17 @@ void main() { gl_Position = vec4(position.xy, 0., 1.); }
 `;
 
 export class RiverSim {
-  constructor(renderer, world, { n = 256, manning = 0.045 } = {}) {
+  // scale: bed texels a cell (1 for the fine window, PARENT_SCALE for the coarse one). parent: a coarser RiverSim
+  // whose solution fills this window's edges and new cells, so water arrives already settled.
+  constructor(renderer, world, { n = 256, manning = 0.045, scale = 1, parent = null } = {}) {
     this.renderer = renderer;
     this.world = world;
     this.n = n;
+    this.scale = scale;
+    this.dx = DX * scale;
+    this.dt = dtFor(this.dx);
+    this.parent = parent;
+    if (parent && parent.scale !== PARENT_SCALE) throw new Error('a parent window must have scale PARENT_SCALE');
     const gl = renderer.getContext();
     if (!renderer.capabilities.isWebGL2 && !(gl instanceof WebGL2RenderingContext)) throw new Error('WebGL2 is needed');
     if (!renderer.extensions.has('EXT_color_buffer_float')) throw new Error('This browser cannot render to float textures (EXT_color_buffer_float)');
@@ -292,26 +346,32 @@ export class RiverSim {
     this.state = [rt(), rt(), rt()]; // current, stage 1, scratch
     this.aux = [rt(), rt()];
 
-    this.bedTex = new THREE.DataTexture(world.bed, world.bw, world.bh, THREE.RedFormat, THREE.FloatType);
-    this.bedTex.minFilter = this.bedTex.magFilter = THREE.NearestFilter;
-    this.bedTex.needsUpdate = true;
-    this.guessTex = new THREE.DataTexture(world.guess, world.gw, world.gh, THREE.RGBAFormat, THREE.FloatType);
-    this.guessTex.minFilter = this.guessTex.magFilter = THREE.NearestFilter;
-    this.guessTex.needsUpdate = true;
+    if (parent) { this.bedTex = parent.bedTex; this.guessTex = parent.guessTex; }
+    else {
+      this.bedTex = new THREE.DataTexture(world.bed, world.bw, world.bh, THREE.RedFormat, THREE.FloatType);
+      this.bedTex.minFilter = this.bedTex.magFilter = THREE.NearestFilter;
+      this.bedTex.needsUpdate = true;
+      this.guessTex = new THREE.DataTexture(world.guess, world.gw, world.gh, THREE.RGBAFormat, THREE.FloatType);
+      this.guessTex.minFilter = this.guessTex.magFilter = THREE.NearestFilter;
+      this.guessTex.needsUpdate = true;
+    }
 
     this.origin = new THREE.Vector2(0, 0); // integer bed texels
     const shared = {
       uWorldBed: { value: this.bedTex }, uGuess: { value: this.guessTex },
       uOrigin: { value: this.origin }, uBedSize: { value: new THREE.Vector2(world.bw, world.bh) },
       uGuessSize: { value: new THREE.Vector2(world.gw, world.gh) }, uN: { value: n },
+      uParent: { value: null }, uParentOrigin: { value: parent ? parent.origin : new THREE.Vector2() },
+      uParentN: { value: parent ? parent.n : 0 }, uHasParent: { value: parent ? 1 : 0 },
     };
+    this.shared = shared;
     const mat = (frag, extra) =>
       new THREE.RawShaderMaterial({
-        glslVersion: THREE.GLSL3, vertexShader: VERT, fragmentShader: COMMON + frag,
+        glslVersion: THREE.GLSL3, vertexShader: VERT, fragmentShader: common(scale) + frag,
         uniforms: { ...shared, ...extra }, depthTest: false, depthWrite: false,
       });
     this.rates = mat(RATES, {
-      uState: { value: null }, uBase: { value: null }, uStage: { value: 0 }, uDt: { value: DT }, uManning: { value: manning },
+      uState: { value: null }, uBase: { value: null }, uStage: { value: 0 }, uDt: { value: this.dt }, uManning: { value: manning },
     });
     this.air = mat(AIR, { uState: { value: null }, uAux: { value: null }, uDt: { value: 0 } });
     this.shift = mat(SHIFT, { uSrc: { value: null }, uShift: { value: new THREE.Vector2() }, uAuxMode: { value: 0 } });
@@ -330,6 +390,7 @@ export class RiverSim {
   }
 
   pass(material, target) {
+    if (this.parent) this.shared.uParent.value = this.parent.state[0].texture;
     this.quad.material = material;
     const r = this.renderer;
     const prev = r.getRenderTarget();
@@ -339,12 +400,12 @@ export class RiverSim {
   }
 
   // World position of the window's corner (x, z), metres.
-  get cornerX() { return this.world.minx + this.origin.x * DX; }
-  get cornerZ() { return this.world.minz + this.origin.y * DX; }
+  get cornerX() { return this.world.minx + this.origin.x * this.dx; }
+  get cornerZ() { return this.world.minz + this.origin.y * this.dx; }
 
   // Centre the window on a world point, filling it from the drawn river.
   reset(x, z) {
-    this.origin.set(Math.round((x - this.world.minx) / DX - this.n / 2), Math.round((z - this.world.minz) / DX - this.n / 2));
+    this.origin.set(Math.round((x - this.world.minx) / this.dx - this.n / 2), Math.round((z - this.world.minz) / this.dx - this.n / 2));
     this.shift.uniforms.uShift.value.set(1 << 20, 0);
     this.shift.uniforms.uSrc.value = this.state[1].texture;
     this.shift.uniforms.uAuxMode.value = 0;
@@ -356,10 +417,10 @@ export class RiverSim {
 
   // Keep the window's centre near (x, z): shift by whole cells when it is more than `slack` m off.
   follow(x, z, slack = 6) {
-    const cx = this.cornerX + (this.n * DX) / 2, cz = this.cornerZ + (this.n * DX) / 2;
+    const cx = this.cornerX + (this.n * this.dx) / 2, cz = this.cornerZ + (this.n * this.dx) / 2;
     const dx = x - cx, dz = z - cz;
     if (Math.abs(dx) < slack && Math.abs(dz) < slack) return false;
-    const si = Math.round(dx / DX), sk = Math.round(dz / DX);
+    const si = Math.round(dx / this.dx), sk = Math.round(dz / this.dx);
     this.origin.x += si; this.origin.y += sk;
     this.shift.uniforms.uShift.value.set(si, sk);
     this.shift.uniforms.uSrc.value = this.state[0].texture;
@@ -375,22 +436,23 @@ export class RiverSim {
 
   step() {
     const u = this.rates.uniforms;
-    u.uDt.value = DT;
+    u.uDt.value = this.dt;
     u.uState.value = this.state[0].texture; u.uStage.value = 0;
     this.pass(this.rates, this.state[1]);
     u.uState.value = this.state[1].texture; u.uBase.value = this.state[0].texture; u.uStage.value = 1;
     this.pass(this.rates, this.state[2]);
     [this.state[0], this.state[2]] = [this.state[2], this.state[0]];
-    this.time += DT;
+    this.time += this.dt;
   }
 
   // Advance by `seconds` of river (at most maxSteps steps), then carry the air and foam once.
-  advance(seconds, maxSteps = 8) {
+  advance(seconds, maxSteps = 8, { air = true } = {}) {
+    const dt = this.dt;
     this.debt = (this.debt ?? 0) + seconds;
     let steps = 0, t = 0;
-    while (this.debt >= DT && steps < maxSteps) { this.step(); this.debt -= DT; t += DT; steps++; }
-    if (steps === maxSteps) this.debt = Math.min(this.debt, DT); // fall behind rather than spiral
-    if (t > 0) {
+    while (this.debt >= dt && steps < maxSteps) { this.step(); this.debt -= dt; t += dt; steps++; }
+    if (steps === maxSteps) this.debt = Math.min(this.debt, dt); // fall behind rather than spiral
+    if (t > 0 && air) {
       const a = this.air.uniforms;
       a.uState.value = this.state[0].texture; a.uAux.value = this.aux[0].texture; a.uDt.value = t;
       this.pass(this.air, this.aux[1]);
@@ -401,7 +463,7 @@ export class RiverSim {
 
   // Read a square of cells round a world point: returns a sampler of (surface, u, v, bed) there.
   readAround(x, z, half = 14) {
-    const ci = Math.round((x - this.cornerX) / DX), ck = Math.round((z - this.cornerZ) / DX);
+    const ci = Math.round((x - this.cornerX) / this.dx), ck = Math.round((z - this.cornerZ) / this.dx);
     const size = half * 2;
     const i0 = Math.max(0, Math.min(this.n - size, ci - half)), k0 = Math.max(0, Math.min(this.n - size, ck - half));
     if (!this.readBuf || this.readBuf.length !== size * size * 4) this.readBuf = new Float32Array(size * size * 4);
