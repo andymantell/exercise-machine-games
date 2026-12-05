@@ -1,0 +1,30 @@
+# Opened from the game's "Request support for this machine" button (src/trainers/connect-panel.js), which fills
+# the machine and details fields from the URL. Field ids must match issueUrl() there.
+name: Support for my machine
+description: My rower, cross trainer or bike connected but the game can't read it yet.
+title: "Support for "
+labels: ["machine support"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks! If you came from the game, the details below were filled in for you. Anything you can add helps:
+        what the machine is, and what its own display shows while you move.
+  - type: input
+    id: machine
+    attributes:
+      label: Machine
+      description: Maker and model, e.g. "Adidas X-21FD cross trainer".
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: What the game found
+      description: The Bluetooth services the machine offers and the first messages it sent. Paste "Copy details" from the game here if this is empty.
+      render: text
+  - type: textarea
+    id: notes
+    attributes:
+      label: Anything else
+      description: Apps it works with (Kinomap, Zwift, its own app), what its display shows, a photo of its console.
