@@ -16,7 +16,7 @@ const { chromium } = require('/opt/node22/lib/node_modules/playwright');
       if (i < 0 || k < 0 || i >= N || k >= N) continue;
       const o = 4 * (k * N + i), h = S[o] - S[o + 3];
       const u = h > 0.03 ? (S[o + 1] * t.tx + S[o + 2] * t.tz) / h : 0;
-      out.push([s, +h.toFixed(2), +u.toFixed(2), +A[o + 3].toFixed(2), +(u * (1 - A[o + 3] * 1.8)).toFixed(2), +A[o].toFixed(2), +A[o + 2].toFixed(2)].join(' '));
+      out.push([s, +h.toFixed(2), +u.toFixed(2), +A[o + 3].toFixed(2), +(u * Math.max(1 - A[o + 3] * 1.8, -2.5 / Math.max(Math.abs(u), 1e-6))).toFixed(2), +A[o].toFixed(2), +A[o + 2].toFixed(2)].join(' '));
     }
     return out;
   }, [+frames, +s0, +s1]);

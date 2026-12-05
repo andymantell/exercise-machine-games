@@ -58,6 +58,7 @@ button.on { border-color: var(--orange); background: rgba(232, 80, 31, 0.3); }
 <div id="controls">
   <div class="group"></div>
   <div class="group">
+    <button id="btn-connect" class="small">Connect</button>
     <button id="btn-cam" class="small">View</button>
     <button id="btn-reset" class="small">Reset</button>
     <button id="btn-auto" class="small">Auto-row</button>
@@ -70,12 +71,13 @@ button.on { border-color: var(--orange); background: rgba(232, 80, 31, 0.3); }
     <h1>White Water</h1>
     <p>Row a little raft down 870 m of river: a boulder garden, a ledge, a gorge, a long rapid and the big drop. The water is simulated, so it pushes you around for real.</p>
     <dl>
-      <dt>Row</dt><dd>Space or the ROW button, once a stroke. A rower drives this later.</dd>
+      <dt>Row</dt><dd>Your rower or cross trainer over Bluetooth (Connect), or Space or the ROW button, once a stroke.</dd>
       <dt>Steer</dt><dd>You don't: the guide in the stern steers the line. You give the power.</dd>
       <dt>Auto-row</dt><dd>A, or the button: 24 strokes a minute.</dd>
       <dt>View</dt><dd>C: behind, high, or from the seat. R resets onto the line.</dd>
     </dl>
     <button id="start">Put in</button>
+    <button id="intro-connect" class="small">Connect a machine</button>
     <p class="fine">Built for a fast Android phone in Chrome. Needs WebGL2 with float render targets.</p>
   </div>
 </div>

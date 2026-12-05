@@ -41,8 +41,10 @@ start auto-rowing, `?cam=1` start in the high view. `#lite` is `?n=192&dpr=1`, f
   water plunging down a steep surface; and a stopper's roller (the surface backflow below a jump, which a
   depth-averaged solver cannot have), carried as a mask: where it is full the surface runs back upstream at
   about 0.4 of the inflow's speed, as measured in hydraulic jumps (Chanson 2011). The raft, the drawn
-  ripples, the foam and the particles all ride that surface velocity, so a stopper visibly churns back. It runs in a 64 m window that scrolls with the raft; the window's
-  edges are fed by the drawn river. The stated approximations are listed at the top of the file.
+  ripples, the foam and the particles all ride that surface velocity, so a stopper visibly churns back. It runs in two nested windows that scroll with the raft: a fine
+  one (0.25 m cells, 64 m) round the raft, reaching about 48 m ahead, fed by a coarse one (1 m cells, 128 m)
+  reaching about 100 m ahead, so water arrives at the raft already settled. The coarse window's edges are fed
+  by the drawn river. The stated approximations are listed at the top of the file.
 - **The look** (`src/render/water.js`): the surface straight from the solver, ripples and foam lace carried
   by the solved velocity (a two-phase flow map), white where there is air and foam, clear over shallow
   rock, the sky's reflection by Fresnel.
@@ -51,6 +53,10 @@ start auto-rowing, `?cam=1` start in the high view. `#lite` is `?n=192&dpr=1`, f
   Mueller 2010 (steep, rising, convex crests; water pouring over a lip). They leave with the water's own
   velocity and a little spread, so they fan out of the flow rather than squirting up. Spray flies and is
   drawn streaked along its motion, foam rides the surface as flat flecks, bubbles rise under it. Look only.
+- **The valley** (`src/render/land.js`, `src/render/trees.js`): pines grown by
+  [EZ-Tree](https://github.com/dgreenheck/ez-tree) (@dgreenheck/ez-tree 1.1.0, MIT, Daniel Greenheck), three
+  variants grown at load and instanced; full detail within 40 m of the camera, sparser to 170 m, low cones
+  beyond (`?pines=0` for cones only).
 - **The raft** (`src/game/raft.js`): a rigid body dragged by the water at five points, pushed downhill by
   the surface's slope, held up by buoyancy, pushed back by rocks at ten points round its outline, and driven
   by the oars; it floats in the surface current, so stoppers and eddies hold it until it is rowed out hard. Its

@@ -15,9 +15,9 @@ const { chromium } = require('/opt/node22/lib/node_modules/playwright');
     const pos = new Float32Array(size * size * 4), vel = new Float32Array(size * size * 4);
     g.renderer.readRenderTargetPixels(rt, 0, 0, size, size, pos, undefined, 0);
     g.renderer.readRenderTargetPixels(rt, 0, 0, size, size, vel, undefined, 1);
-    const c = [0, 0, 0]; let up = 0, sp = 0;
+    const c = [0, 0, 0, 0]; let up = 0, sp = 0;
     for (let i = 0; i < size * size; i++) if (pos[i * 4 + 3] > 0) { const k = Math.round(vel[i * 4 + 3]); c[k]++; if (k === 0) { up += vel[i * 4 + 1]; sp += Math.hypot(vel[i * 4], vel[i * 4 + 2]); } }
-    return { spray: c[0], foam: c[1], bubbles: c[2], meanUp: up / Math.max(1, c[0]), meanFwd: sp / Math.max(1, c[0]) };
+    return { spray: c[0], foam: c[1], bubbles: c[2], lumps: c[3], meanUp: up / Math.max(1, c[0]), meanFwd: sp / Math.max(1, c[0]) };
   }, +frames);
   console.log(JSON.stringify(r));
   await b.close();

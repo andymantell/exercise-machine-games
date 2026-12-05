@@ -71,6 +71,8 @@ export function makeLand(course, world) {
 }
 
 // Conifers on the valley sides, where the ground is not too steep.
+// Where the trees stand: on the valley sides, off the steep rock. Drawn as EZ-Tree pines near the raft
+// (trees.js) and as low cones far off; `showFar(indices)` picks which spots the cones draw.
 export function makeTrees(course, seed = 3) {
   let a = seed;
   const rand = () => ((a = (a * 1664525 + 1013904223) >>> 0) / 4294967296);
@@ -82,9 +84,8 @@ export function makeTrees(course, seed = 3) {
   const mTrunk = new THREE.InstancedMesh(trunk, new THREE.MeshStandardMaterial({ color: 0x3a2a1c, roughness: 1 }), max);
   const mCrown = new THREE.InstancedMesh(crown, new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.95 }), max);
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), sc = new THREE.Vector3(), p = new THREE.Vector3();
-  const colr = new THREE.Color();
-  let count = 0;
-  for (let tries = 0; tries < max * 4 && count < max; tries++) {
+  const spots = [];
+  for (let tries = 0; tries < max * 4 && spots.length < max; tries++) {
     const s = rand() * course.length;
     const hw = course.halfWidthAt(s);
     const side = rand() < 0.5 ? -1 : 1;
@@ -94,20 +95,31 @@ export function makeTrees(course, seed = 3) {
     const w = course.worldAt(s, n);
     const h = 7 + rand() * 11;
     const r = h * (0.2 + rand() * 0.08);
-    q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), rand() * 6.28);
-    m.compose(p.set(w.x, y0 - 0.2, w.z), q, sc.set(1, h * 0.35, 1));
-    mTrunk.setMatrixAt(count, m);
-    m.compose(p.set(w.x, y0 + h * 0.2, w.z), q, sc.set(r, h * 0.85, r));
-    mCrown.setMatrixAt(count, m);
-    colr.setHSL(0.28 + rand() * 0.06, 0.32 + rand() * 0.15, 0.16 + rand() * 0.08);
-    mCrown.setColorAt(count, colr);
-    count++;
+    const rot = rand() * 6.28;
+    const colour = new THREE.Color().setHSL(0.28 + rand() * 0.06, 0.32 + rand() * 0.15, 0.16 + rand() * 0.08);
+    spots.push({ x: w.x, y: y0 - 0.2, z: w.z, h, r, rot, colour: new THREE.Color().setHSL(0.22 + rand() * 0.08, 0.2 + rand() * 0.2, 0.75 + rand() * 0.2), cone: colour });
   }
-  mTrunk.count = mCrown.count = count;
   mCrown.castShadow = true;
   const g = new THREE.Group();
   g.add(mTrunk, mCrown);
-  return g;
+  const showFar = (indices) => {
+    let c = 0;
+    for (const i of indices) {
+      const t = spots[i];
+      q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), t.rot);
+      m.compose(p.set(t.x, t.y, t.z), q, sc.set(1, t.h * 0.35, 1));
+      mTrunk.setMatrixAt(c, m);
+      m.compose(p.set(t.x, t.y + 0.2 + t.h * 0.2, t.z), q, sc.set(t.r, t.h * 0.85, t.r));
+      mCrown.setMatrixAt(c, m);
+      mCrown.setColorAt(c, t.cone);
+      c++;
+    }
+    mTrunk.count = mCrown.count = c;
+    mTrunk.instanceMatrix.needsUpdate = mCrown.instanceMatrix.needsUpdate = true;
+    if (mCrown.instanceColor) mCrown.instanceColor.needsUpdate = true;
+  };
+  showFar(spots.map((_, i) => i));
+  return { group: g, spots, showFar };
 }
 
 export function makeSky(env) {

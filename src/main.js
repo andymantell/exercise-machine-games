@@ -2,11 +2,13 @@
 import * as THREE from 'three';
 import { makeCourse } from './river/course.js';
 import { bakeWorld, bedAt } from './river/world.js';
-import { RiverSim, DX } from './river/sim.js';
+import { RiverSim, DX, PARENT_SCALE } from './river/sim.js';
 import { makeWaterNoise, makeSimWater, makeFarWater } from './render/water.js';
 import { makeLand, makeTrees, makeSky } from './render/land.js';
 import { makeRaftModel } from './render/raftModel.js';
 import { Spray } from './render/spray.js';
+import { makePines } from './render/trees.js';
+import { ConnectPanel, driveMachine } from './trainers/index.js';
 import { Raft, RAFT } from './game/raft.js';
 import { Machine, bindControls } from './game/machine.js';
 import { RiverSound } from './game/sound.js';
@@ -35,11 +37,15 @@ async function start() {
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.0;
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.type = THREE.PCFShadowMap;
   $('#view').appendChild(renderer.domElement);
 
   const n = +(q.get('n') ?? 256);
-  const sim = new RiverSim(renderer, world, { n });
+  // Two nested windows: a coarse one (1 m cells) far ahead, whose settled water feeds the fine one (0.25 m)
+  // round the raft, so water arrives at the raft already settled instead of sloshing in from the drawn river.
+  const nc = +(q.get('nc') ?? (location.hash === '#lite' ? 96 : 128));
+  const coarse = new RiverSim(renderer, world, { n: nc, scale: PARENT_SCALE });
+  const sim = new RiverSim(renderer, world, { n, parent: q.has('nocoarse') ? null : coarse });
 
   // Light and air
   const sunDir = new THREE.Vector3(-0.45, 0.62, 0.64).normalize();
@@ -60,16 +66,21 @@ async function start() {
   sun.shadow.mapSize.set(2048, 2048);
   Object.assign(sun.shadow.camera, { left: -30, right: 30, top: 30, bottom: -30, near: 1, far: 200 });
   sun.shadow.bias = -0.0008;
+  sun.shadow.normalBias = 0.04; // steep banks: no acne
   scene.add(sun, sun.target);
 
   status('Growing the valley…');
   await tick();
   scene.add(makeLand(course, world));
-  scene.add(makeTrees(course));
+  const trees = makeTrees(course);
+  scene.add(trees.group);
+  // Pines grown by EZ-Tree near the raft; the cones stay for the far ones. ?pines=0 keeps only cones.
+  const pines = q.get('pines') === '0' ? null : makePines(trees.spots);
+  if (pines) scene.add(pines.group);
   const noise = makeWaterNoise();
   scene.add(makeFarWater(course, noise, env));
   scene.add(makeSimWater(sim, noise, env));
-  const spray = new Spray(renderer, sim, { size: +(q.get('spray') ?? (location.hash === '#lite' ? 160 : 256)) });
+  const spray = new Spray(renderer, sim, { size: +(q.get('spray') ?? (location.hash === '#lite' ? 192 : 256)) });
   Object.assign(spray.material.uniforms, { uSunDir: env.uniforms.uSunDir, uSunColor: env.uniforms.uSunColor, uFogColor: env.uniforms.uFogColor, uFogDensity: env.uniforms.uFogDensity });
   scene.add(spray.points);
 
@@ -98,15 +109,24 @@ async function start() {
     return r;
   };
   let raft = placeRaft(startS);
+  // The solved window runs well ahead of the raft (it is 64 m across at n=256): the raft sits 16 m in from
+  // its back edge, so the edge ahead is about 48 m away, and it fades into the drawn river (water.js).
+  const AHEAD = (sim.n * DX) / 2 - 16;
   const ahead = (r, d) => ({ x: r.x + Math.sin(r.heading) * d, z: r.z + Math.cos(r.heading) * d });
+  // The coarse window: the raft 24 m in from its back edge, so it reaches about 100 m ahead.
+  const AHEAD_C = (coarse.n * coarse.dx) / 2 - 24;
   {
-    const a = ahead(raft, 10);
+    const c = ahead(raft, AHEAD_C);
+    coarse.reset(c.x, c.z);
+    const a = ahead(raft, AHEAD);
     sim.reset(a.x, a.z);
   }
   const warm = +(q.get('warm') ?? 4);
   status('Letting the river settle…');
   await tick();
-  for (let t = 0; t < warm; t += 0.25) { sim.advance(0.25, 100); if (t % 1 < 0.25) await tick(); }
+  for (let t = 0; t < 20; t += 0.5) { coarse.advance(0.5, 100, { air: false }); if (t % 2 < 0.5) await tick(); }
+  sim.reset(ahead(raft, AHEAD).x, ahead(raft, AHEAD).z); // refill from the settled coarse water
+  for (let t = 0; t < warm; t += 0.25) { coarse.advance(0.25, 100, { air: false }); sim.advance(0.25, 100); if (t % 1 < 0.25) await tick(); }
 
   // The river as drawn, for anywhere outside the solved block.
   const fallback = (x, z) => {
@@ -125,6 +145,9 @@ async function start() {
   const controls = bindControls(machine, document.body);
   if (q.has('cam')) controls.camera = +q.get('cam');
   const sound = new RiverSound();
+  // A real rower or cross trainer over Bluetooth: each stroke it reports drives the machine, with its power.
+  const panel = new ConnectPanel({ onTrainer: (t) => driveMachine(t, machine) });
+  for (const id of ['#btn-connect', '#intro-connect']) $(id)?.addEventListener('click', () => panel.open());
   const hud = { time: $('#hud-time'), dist: $('#hud-dist'), spm: $('#hud-spm'), speed: $('#hud-speed'), reach: $('#hud-reach'), auto: $('#btn-auto') };
 
   let raceTime = 0, finished = false, running = q.has('go');
@@ -142,11 +165,11 @@ async function start() {
   $('#loading').hidden = true;
 
   const updateCamera = (dt, snap) => {
-    // Follow the raft's travel, smoothed, so a spinning raft does not spin the view.
-    const sp = Math.hypot(raft.vx, raft.vz);
-    const travel = sp > 0.6 ? Math.atan2(raft.vx, raft.vz) : raft.heading;
+    // Stay behind the raft: follow the way its bow points, smoothed. (Following its travel swung the view
+    // round and round in an eddy, where the raft drifts backwards and sideways.)
+    const travel = raft.heading;
     let d = travel - camHeading; d = Math.atan2(Math.sin(d), Math.cos(d));
-    camHeading += d * Math.min(1, dt * 1.6);
+    camHeading += d * Math.min(1, dt * 2.5);
     if (snap) camHeading = travel;
     const fx = Math.sin(camHeading), fz = Math.cos(camHeading);
     let want, look;
@@ -185,10 +208,12 @@ async function start() {
     if (running && !finished) { machine.update(dt); raceTime += dt; }
 
     // The solver's window sits a little ahead of the raft.
-    const a = ahead(raft, 9);
+    const ac = ahead(raft, AHEAD_C);
+    coarse.follow(ac.x, ac.z, 8);
+    const a = ahead(raft, AHEAD);
     sim.follow(a.x, a.z, 5);
     const t0 = performance.now();
-    if (running || q.has('flow')) { spray.step(dt, sim.advance(dt, 8)); }
+    if (running || q.has('flow')) { coarse.advance(dt, 4, { air: false }); spray.step(dt, sim.advance(dt, 8)); }
     const block = sim.readAround(raft.x, raft.z, 16);
     simMs += performance.now() - t0;
 
@@ -211,14 +236,24 @@ async function start() {
     const ph = machine.phase;
     model.pose(ph.phase, ph.rowing, controls.steer || (raft.guiding ? 0 : 0));
 
-    // Sun's shadow box follows the raft.
-    sun.position.set(raft.x + sunDir.x * 80, raft.y + sunDir.y * 80, raft.z + sunDir.z * 80);
-    sun.target.position.set(raft.x, raft.y, raft.z);
+    // Sun's shadow box follows the raft, moved only in whole shadow-map texels (in the light's own frame),
+    // so the shadows on the banks do not shimmer as it moves.
+    {
+      const texel = 60 / 2048;
+      const lx = new THREE.Vector3().crossVectors(new THREE.Vector3(0, 1, 0), sunDir).normalize();
+      const ly = new THREE.Vector3().crossVectors(sunDir, lx).normalize();
+      const p = new THREE.Vector3(raft.x, raft.y, raft.z);
+      const a = Math.round(p.dot(lx) / texel) * texel, b = Math.round(p.dot(ly) / texel) * texel, c = p.dot(sunDir);
+      const t = lx.multiplyScalar(a).add(ly.multiplyScalar(b)).add(sunDir.clone().multiplyScalar(c));
+      sun.position.copy(t).addScaledVector(sunDir, 80);
+      sun.target.position.copy(t);
+    }
 
     const inset = 1.5;
     env.uniforms.uWindow.value.set(sim.cornerX + inset, sim.cornerZ + inset, sim.cornerX + sim.n * DX - inset, sim.cornerZ + sim.n * DX - inset);
     env.uniforms.uTime.value += dt;
     updateCamera(dt, false);
+    if (pines) { const far = pines.update(camera.position.x, camera.position.z); if (far) trees.showFar(far); }
 
     // Sound: how white the water is round the raft (from the block's speed and the raft's motion).
     const w = raft.water;
@@ -246,7 +281,7 @@ async function start() {
     if (!q.has('shot')) requestAnimationFrame(frame);
   }
 
-  window.__game = { course, world, sim, get raft() { return raft; }, machine, controls, camera, renderer, scene, spray, frame, stats: () => ({ frames, simMs }) };
+  window.__game = { course, world, sim, coarse, get raft() { return raft; }, machine, controls, camera, renderer, scene, spray, pines, frame, stats: () => ({ frames, simMs }) };
   if (q.has('shot')) { window.__ready = true; frame(); } else requestAnimationFrame(frame);
 }
 

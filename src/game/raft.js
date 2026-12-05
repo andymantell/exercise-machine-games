@@ -19,7 +19,7 @@ export const RAFT = {
   buoy: 5200, buoyDamp: 900, // N per m of immersion per point; N s/m
   contactK: 26000, contactDamp: 2400, contactFriction: 0.5,
   thrustPeak: 1200, // N at the middle of the drive, for a 180 W stroke
-  steerTorque: 1500, rollerShare: 0.5, // N m
+  steerTorque: 1500, rollerShare: 0.4, // N m
 };
 
 export class Raft {
