@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#0d2a2a">
+<title>White Water</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;700&family=Barlow:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: outdoors, loud, a guide shouting over the roar. IDEA: a river guide's laminated trip card and a dry-bag tag.
+   PICTURE: the river itself, full screen. COLOUR: raft orange #e8501f, deep river green #0d2a2a, foam white.
+   TYPE: Barlow Condensed for numbers and titles, Barlow for words. LAYOUT: stats top-left, controls in the thumbs' corners. */
+:root { --orange: #e8501f; --deep: #0d2a2a; --foam: #f4f7f6; --ink: #0b1d1d; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: var(--deep); color: var(--foam); font: 16px/1.4 Barlow, system-ui, sans-serif; touch-action: none; user-select: none; -webkit-user-select: none; }
+#view, #view canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+.num { font-family: 'Barlow Condensed', system-ui, sans-serif; font-weight: 700; }
+#hud { position: fixed; top: max(10px, env(safe-area-inset-top)); left: 12px; display: flex; gap: 8px; flex-wrap: wrap; pointer-events: none; }
+.stat { background: rgba(8, 24, 24, 0.62); backdrop-filter: blur(6px); border-radius: 10px; padding: 6px 12px 7px; min-width: 76px; }
+.stat b { display: block; font: 700 28px/1 'Barlow Condensed', system-ui, sans-serif; letter-spacing: 0.01em; }
+.stat span { font-size: 13px; opacity: 0.75; }
+#hud-reach { position: fixed; top: max(14px, env(safe-area-inset-top)); right: 14px; font: 700 22px/1 'Barlow Condensed', sans-serif; text-shadow: 0 1px 6px rgba(0,0,0,.6); pointer-events: none; }
+#controls { position: fixed; left: 0; right: 0; bottom: max(14px, env(safe-area-inset-bottom)); display: flex; justify-content: space-between; align-items: flex-end; padding: 0 14px; pointer-events: none; }
+#controls .group { display: flex; gap: 10px; align-items: flex-end; pointer-events: auto; }
+button { font: 600 16px Barlow, sans-serif; color: var(--foam); background: rgba(8, 24, 24, 0.62); border: 2px solid rgba(244, 247, 246, 0.35); border-radius: 14px; min-width: 56px; min-height: 56px; padding: 0 14px; cursor: pointer; backdrop-filter: blur(6px); }
+button:focus-visible { outline: 3px solid var(--orange); outline-offset: 2px; }
+button.on { border-color: var(--orange); background: rgba(232, 80, 31, 0.3); }
+#btn-stroke { width: 112px; height: 112px; border-radius: 50%; background: var(--orange); border: 0; font: 700 22px 'Barlow Condensed', sans-serif; box-shadow: 0 6px 20px rgba(0,0,0,.35); }
+#btn-stroke:active { transform: scale(0.95); }
+.small { min-height: 44px; font-size: 14px; }
+.card { position: fixed; inset: 0; display: grid; place-items: center; background: radial-gradient(circle at 50% 30%, rgba(13, 42, 42, 0.55), rgba(5, 15, 15, 0.9)); padding: 20px; }
+.card[hidden] { display: none; }
+.tag { max-width: 440px; width: 100%; background: var(--foam); color: var(--ink); border-radius: 18px; padding: 26px 24px 22px; box-shadow: 0 20px 60px rgba(0,0,0,.5); position: relative; }
+.tag::before { content: ''; position: absolute; top: 16px; right: 18px; width: 16px; height: 16px; border-radius: 50%; border: 3px solid var(--orange); }
+.tag h1 { margin: 0 0 4px; font: 700 48px/1 'Barlow Condensed', sans-serif; color: var(--deep); }
+.tag p { margin: 6px 0 12px; }
+.tag dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; margin: 14px 0 18px; font-size: 15px; }
+.tag dt { font-weight: 600; color: var(--orange); white-space: nowrap; }
+.tag dd { margin: 0; }
+.tag button { width: 100%; background: var(--orange); border: 0; font: 700 22px 'Barlow Condensed', sans-serif; color: #fff; }
+.tag .fine { font-size: 13px; opacity: 0.7; margin-top: 12px; }
+#loading .tag { text-align: center; }
+#load-status { font: 600 18px Barlow, sans-serif; }
+#finish-time { font: 700 72px/1 'Barlow Condensed', sans-serif; color: var(--orange); }
+@media (max-width: 600px) { .stat { min-width: 62px; padding: 5px 9px; } .stat b { font-size: 23px; } #hud-reach { top: auto; bottom: 150px; right: 14px; } }
+</style>
+</head>
+<body>
+<div id="view"></div>
+<div id="hud">
+  <div class="stat"><b id="hud-time" class="num">0:00</b><span>time</span></div>
+  <div class="stat"><b id="hud-dist" class="num">–</b><span>to take-out</span></div>
+  <div class="stat"><b id="hud-spm" class="num">–</b><span>strokes/min</span></div>
+  <div class="stat"><b id="hud-speed" class="num">0.0</b><span>m/s</span></div>
+</div>
+<div id="hud-reach"></div>
+<div id="controls">
+  <div class="group">
+    <button id="btn-left" aria-label="Steer left">◀</button>
+    <button id="btn-right" aria-label="Steer right">▶</button>
+    <button id="btn-guide" class="small on">Guide</button>
+  </div>
+  <div class="group">
+    <button id="btn-cam" class="small">View</button>
+    <button id="btn-reset" class="small">Reset</button>
+    <button id="btn-auto" class="small">Auto-row</button>
+    <button id="btn-stroke">ROW</button>
+  </div>
+</div>
+<div id="loading" class="card"><div class="tag"><h1>White Water</h1><p id="load-status">Loading…</p></div></div>
+<div id="intro" class="card" hidden>
+  <div class="tag">
+    <h1>White Water</h1>
+    <p>Row a little raft down 870 m of river: a boulder garden, a ledge, a gorge, a long rapid and the big drop. The water is simulated, so it pushes you around for real.</p>
+    <dl>
+      <dt>Row</dt><dd>Space or the ROW button, once a stroke. A rower drives this later.</dd>
+      <dt>Steer</dt><dd>Arrow keys or ◀ ▶. Let go and the guide steers for you.</dd>
+      <dt>Auto-row</dt><dd>A, or the button: 24 strokes a minute.</dd>
+      <dt>View</dt><dd>C: behind, high, or from the seat. R resets onto the line.</dd>
+    </dl>
+    <button id="start">Put in</button>
+    <p class="fine">Built for a fast Android phone in Chrome. Needs WebGL2 with float render targets.</p>
+  </div>
+</div>
+<div id="finish" class="card" hidden>
+  <div class="tag"><h1>Take-out</h1><p>You made it down in</p><div id="finish-time">0:00</div><p class="fine">Reload to run it again.</p></div>
+</div>
+<script type="module">
+  // Show the intro once the game has loaded.
+  const obs = new MutationObserver(() => { if (document.getElementById('loading').hidden && !new URLSearchParams(location.search).has('go')) document.getElementById('intro').hidden = false; });
+  obs.observe(document.getElementById('loading'), { attributes: true });
+</script>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>

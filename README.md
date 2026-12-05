@@ -1,0 +1,53 @@
+# exercise-machine-games
+
+Games for a Concept2 rower (PM5) and an Adidas X-21FD cross trainer, played on an Android phone in Chrome.
+The plan is one game engine with one driver per machine; the game only sees a common layer of strokes,
+stroke rate and power (`src/game/machine.js`).
+
+## White Water (the first level)
+
+Row a small inflatable raft down 870 m of white water: a put-in pool, a boulder garden, a 1.6 m ledge, a
+gorge, a long rapid and a 2.6 m drop. The water is simulated, not drawn on: the raft is carried, spun and
+pushed into rocks by the solved flow.
+
+```bash
+npm install
+npm run dev      # http://localhost:5173 (and on your network, for the phone)
+npm run build    # static build in dist/, relative paths
+npm test         # the course's rules, under Node
+```
+
+Controls for now (the rower's Bluetooth driver comes next): **Space** or **ROW** is one stroke; **A** or
+**Auto-row** rows at 24 strokes a minute; **arrow keys** or **◀ ▶** steer, and when you let go the guide
+steers toward the line; **C** or **View** changes the camera; **R** or **Reset** puts the raft back on the line.
+
+URL switches: `?n=320` a bigger solved window (default 256 cells of 25 cm = 64 m), `?dpr=1` render at
+lower resolution, `?seed=8` another river from the same rules, `?s=300` start further down, `?auto`
+start auto-rowing, `?cam=1` start in the high view.
+
+### How the river works
+
+- **The course** (`src/river/course.js`) is made by rule from a seed, following skate-game's
+  `docs/plans/river-channel.md`: curvature from noise (no sine meanders), a pool-and-drop long profile, a
+  channel deeper on the outside of bends, boulders in the rapids and along the banks, ribs of rock across the
+  rapids, and ledges with a tongue at the line. The line always has water on it (`test/course.test.js`).
+- **The bed** is baked once into a 25 cm grid (`src/river/world.js`), with the drawn river (level and speed)
+  at 1 m beside it.
+- **The water** (`src/river/sim.js`) is a WebGL2 port of skate-game's shallow-water solver
+  (`native/src/river_swe.cpp`): Kurganov-Noelle-Petrova central-upwind fluxes with the hydrostatic
+  reconstruction, second order, well balanced, wet and dry, Manning friction, SSP Runge-Kutta; and its
+  white-water model (air entrained where fast water converges, rising out into foam), plus air torn into
+  water plunging down a steep surface. It runs in a 64 m window that scrolls with the raft; the window's
+  edges are fed by the drawn river. The stated approximations are listed at the top of the file.
+- **The look** (`src/render/water.js`): the surface straight from the solver, ripples and foam lace carried
+  by the solved velocity (a two-phase flow map), white where there is air and foam, clear over shallow
+  rock, the sky's reflection by Fresnel.
+- **The raft** (`src/game/raft.js`): a rigid body dragged by the water at five points, pushed downhill by
+  the surface's slope, held up by buoyancy, pushed back by rocks at ten points round its outline, and driven
+  by the oars. Its stated approximations are at the top of the file.
+
+### Tools
+
+`tools/shot.cjs`, `tools/stats.cjs`, `tools/descent.cjs` and `check.html` run the game headless in Chrome
+(software WebGL, slow) for stills, white-water numbers, a hands-off run down the river and a solver check.
+They expect `npm run dev` on port 5173.

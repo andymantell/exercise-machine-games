@@ -1,0 +1,19 @@
+{
+  "name": "exercise-machine-games",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Games for a Concept2 rower and a cross trainer, played on an Android phone.",
+  "scripts": {
+    "dev": "vite --host",
+    "build": "vite build",
+    "preview": "vite preview --host",
+    "test": "node --test test/*.test.js"
+  },
+  "dependencies": {
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "vite": "^7.0.0"
+  }
+}
