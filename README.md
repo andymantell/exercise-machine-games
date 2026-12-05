@@ -1,0 +1,63 @@
+# exercise-machine-games
+
+Games for a Concept2 rower (PM5) and an Adidas X-21FD cross trainer, played on an Android phone in Chrome.
+The plan is one game engine with one driver per machine; the game only sees a common layer of strokes,
+stroke rate and power (`src/game/machine.js`).
+
+## White Water (the first level)
+
+Row a small inflatable raft down 870 m of white water: a put-in pool, a boulder garden, a 1.6 m ledge, a
+gorge, a long rapid and a 2.6 m drop. The water is simulated, not drawn on: the raft is carried, spun and
+pushed into rocks by the solved flow.
+
+```bash
+npm install
+npm run dev      # http://localhost:5173 (and on your network, for the phone)
+npm run build    # static build in dist/, relative paths
+npm test         # the course's rules, under Node
+```
+
+Controls for now (the rower's Bluetooth driver comes next): **Space** or **ROW** is one stroke; **A** or
+**Auto-row** rows at 24 strokes a minute; the guide steers toward the line, so the rower only gives power (Andy, 2026-12-05: "L R control isn't
+necessary from the rower"; the arrow keys still override it, for testing); **C** or **View** changes the camera; **R** or **Reset** puts the raft back on the line.
+
+URL switches: `?n=320` a bigger solved window (default 256 cells of 25 cm = 64 m), `?dpr=1` render at
+lower resolution, `?seed=8` another river from the same rules, `?s=300` start further down, `?auto`
+start auto-rowing, `?cam=1` start in the high view. `#lite` is `?n=192&dpr=1`, for hosts that pass only a `#name`.
+
+### How the river works
+
+- **The course** (`src/river/course.js`) is made by rule from a seed, following skate-game's
+  `docs/plans/river-channel.md`: curvature from noise (no sine meanders), a pool-and-drop long profile, a
+  channel deeper on the outside of bends, boulders in the rapids and along the banks, ribs of rock across the
+  rapids, ledges that are river-wide stoppers, and a spur of rock at the head of each pool below a drop
+  that throws a big eddy beside the line. The line always has water on it (`test/course.test.js`).
+- **The bed** is baked once into a 25 cm grid (`src/river/world.js`), with the drawn river (level and speed)
+  at 1 m beside it.
+- **The water** (`src/river/sim.js`) is a WebGL2 port of skate-game's shallow-water solver
+  (`native/src/river_swe.cpp`): Kurganov-Noelle-Petrova central-upwind fluxes with the hydrostatic
+  reconstruction, second order, well balanced, wet and dry, Manning friction, SSP Runge-Kutta; and its
+  white-water model (air entrained where fast water converges, rising out into foam), plus air torn into
+  water plunging down a steep surface; and a stopper's roller (the surface backflow below a jump, which a
+  depth-averaged solver cannot have), carried as a mask: where it is full the surface runs back upstream at
+  about 0.4 of the inflow's speed, as measured in hydraulic jumps (Chanson 2011). The raft, the drawn
+  ripples, the foam and the particles all ride that surface velocity, so a stopper visibly churns back. It runs in a 64 m window that scrolls with the raft; the window's
+  edges are fed by the drawn river. The stated approximations are listed at the top of the file.
+- **The look** (`src/render/water.js`): the surface straight from the solver, ripples and foam lace carried
+  by the solved velocity (a two-phase flow map), white where there is air and foam, clear over shallow
+  rock, the sky's reflection by Fresnel.
+- **Spray, foam and bubbles** (`src/render/spray.js`): GPU particles emitted only where the water breaks,
+  after Ihmsen et al. 2012 (trapped air and wave-crest potentials, gated by kinetic energy) and Chentanez and
+  Mueller 2010 (steep, rising, convex crests; water pouring over a lip). They leave with the water's own
+  velocity and a little spread, so they fan out of the flow rather than squirting up. Spray flies and is
+  drawn streaked along its motion, foam rides the surface as flat flecks, bubbles rise under it. Look only.
+- **The raft** (`src/game/raft.js`): a rigid body dragged by the water at five points, pushed downhill by
+  the surface's slope, held up by buoyancy, pushed back by rocks at ten points round its outline, and driven
+  by the oars; it floats in the surface current, so stoppers and eddies hold it until it is rowed out hard. Its
+  stated approximations are at the top of the file.
+
+### Tools
+
+`tools/shot.cjs`, `tools/clip.cjs`, `tools/stats.cjs`, `tools/descent.cjs`, `tools/hole.cjs`, `tools/spraycount.cjs`, `tools/emitstats.cjs` and `check.html` run the game headless in Chrome
+(software WebGL, slow) for stills, white-water numbers, a hands-off run down the river and a solver check.
+They expect `npm run dev` on port 5173.

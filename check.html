@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>River solver check</title></head>
+<body><pre id="out">running</pre>
+<script type="module">
+import * as THREE from 'three';
+import { makeCourse } from './src/river/course.js';
+import { bakeWorld } from './src/river/world.js';
+import { RiverSim, DX, DT } from './src/river/sim.js';
+const q = new URLSearchParams(location.search);
+const s0 = +(q.get('s') ?? 40), secs = +(q.get('secs') ?? 10);
+const course = makeCourse(7);
+const world = bakeWorld(course);
+const renderer = new THREE.WebGLRenderer();
+const sim = new RiverSim(renderer, world, { n: +(q.get('n') ?? 256) });
+const c = course.centreAt(s0);
+sim.reset(c.x, c.z);
+const stats = (buf) => {
+  let nan = 0, wet = 0, vol = 0, vmax = 0, hmax = 0;
+  for (let i = 0; i < buf.length; i += 4) {
+    if (!Number.isFinite(buf[i]) || !Number.isFinite(buf[i+1])) { nan++; continue; }
+    const h = buf[i] - buf[i+3];
+    if (h > 0.01) { wet++; vol += h * DX * DX; const v = Math.hypot(buf[i+1], buf[i+2]) / h; vmax = Math.max(vmax, v); hmax = Math.max(hmax, h); }
+  }
+  return { nan, wet, vol: +vol.toFixed(1), vmax: +vmax.toFixed(2), hmax: +hmax.toFixed(2) };
+};
+const lines = [];
+lines.push('DT ' + DT.toFixed(5) + ' start ' + JSON.stringify(stats(sim.readAll())));
+const t0 = performance.now();
+const steps = Math.round(secs / DT);
+for (let i = 0; i < steps; i++) { sim.step(); if (i % 50 === 0) sim.advance(0, 0); }
+sim.advance(DT, 1);
+const buf = sim.readAll();
+lines.push('after ' + secs + 's ' + JSON.stringify(stats(buf)) + ' ms ' + Math.round(performance.now() - t0));
+const aux = sim.readAux(); let amax = 0, fmax = 0; for (let i = 0; i < aux.length; i += 4) { amax = Math.max(amax, aux[i]); fmax = Math.max(fmax, aux[i+1]); }
+lines.push('air max ' + amax.toFixed(3) + ' foam max ' + fmax.toFixed(4));
+// a centre line cut
+const ci = Math.round((c.x - sim.cornerX) / DX), ck = Math.round((c.z - sim.cornerZ) / DX);
+const n = sim.n, row = [];
+for (let k = 0; k < n; k += 16) { const o = (k * n + ci) * 4; const h = buf[o] - buf[o+3]; row.push(`${k}:h${h.toFixed(2)} v${(h>0.02?buf[o+2]/h:0).toFixed(2)}`); }
+lines.push(row.join(' '));
+document.getElementById('out').textContent = lines.join('\n');
+window.__done = lines.join('\n');
+</script></body></html>
