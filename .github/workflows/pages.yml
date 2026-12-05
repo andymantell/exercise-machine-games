@@ -1,0 +1,56 @@
+# Builds the game and publishes it to GitHub Pages on every push to main:
+# https://andymantell.github.io/exercise-machine-games/
+# (the river at the root, the trainer check at trainers.html).
+# Needs Settings > Pages > Source set to "GitHub Actions".
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    outputs:
+      game: ${{ steps.game.outputs.present }}
+    steps:
+      - uses: actions/checkout@v7
+      # Until the game itself is on main there is nothing to build: skip quietly.
+      - id: game
+        run: echo "present=${{ hashFiles('package.json') != '' }}" >> "$GITHUB_OUTPUT"
+      - if: steps.game.outputs.present == 'true'
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - if: steps.game.outputs.present == 'true'
+        run: npm ci
+      - if: steps.game.outputs.present == 'true'
+        run: npx vite build --config vite.pages.config.js
+      - if: steps.game.outputs.present == 'true'
+        uses: actions/configure-pages@v6
+      - if: steps.game.outputs.present == 'true'
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    if: needs.build.outputs.game == 'true'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
