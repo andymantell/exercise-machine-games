@@ -11,6 +11,8 @@ import { Machine, bindControls } from './game/machine.js';
 import { RiverSound } from './game/sound.js';
 
 const q = new URLSearchParams(location.search);
+// #lite (the only switch that survives some hosts, which pass a #name but no query): a smaller window, fewer pixels.
+if (location.hash === '#lite') { if (!q.has('n')) q.set('n', '192'); if (!q.has('dpr')) q.set('dpr', '1'); }
 const $ = (s) => document.querySelector(s);
 const status = (t) => { $('#load-status').textContent = t; };
 const tick = () => new Promise((r) => setTimeout(r, 0));

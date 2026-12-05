@@ -23,7 +23,7 @@ steers toward the line; **C** or **View** changes the camera; **R** or **Reset**
 
 URL switches: `?n=320` a bigger solved window (default 256 cells of 25 cm = 64 m), `?dpr=1` render at
 lower resolution, `?seed=8` another river from the same rules, `?s=300` start further down, `?auto`
-start auto-rowing, `?cam=1` start in the high view.
+start auto-rowing, `?cam=1` start in the high view. `#lite` is `?n=192&dpr=1`, for hosts that pass only a `#name`.
 
 ### How the river works
 
