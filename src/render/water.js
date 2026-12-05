@@ -2,7 +2,7 @@
 // and the drawn river beyond it. Ripples and foam patterns are moved by the solved velocity with a two-phase flow
 // map, so they travel down the river at the water's speed (skate-game's river-shallow.md, "The look").
 import * as THREE from 'three';
-import { DX } from '../river/sim.js';
+import { DX, ROLLER_BACK } from '../river/sim.js';
 
 // A tiling texture: RGB a normal map of small ripples, A a foam pattern (lines and blobs).
 export function makeWaterNoise(size = 256) {
@@ -194,7 +194,8 @@ export function makeSimWater(sim, noise, env) {
         float wE = surf(c + ivec2(1, 0), w), wW = surf(c - ivec2(1, 0), w), wS = surf(c + ivec2(0, 1), w), wN = surf(c - ivec2(0, 1), w);
         vNormal = normalize(vec3(-(wE - wW) / (2. * uDX), 1., -(wS - wN) / (2. * uDX)));
         vDepth = h;
-        vVel = h > 0.02 ? s.yz / h : vec2(0.);
+        // The surface's own velocity: turned back upstream in a stopper's roller (sim.js surfaceVelocity).
+        vVel = (h > 0.02 ? s.yz / h : vec2(0.)) * (1. - a.w * ${(1 + ROLLER_BACK).toFixed(4)});
         vAux = a;
         float y = h > 0.03 ? w : s.w - 0.25;
         vWorld = vec3(uCorner.x + (float(c.x) + 0.5) * uDX, y, uCorner.y + (float(c.y) + 0.5) * uDX);

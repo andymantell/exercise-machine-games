@@ -6,18 +6,20 @@
 //   - the hull is five drag points and eight contact points on its outline, not a meshed hull;
 //   - pitch and roll follow the water's surface under the hull through a spring; they do not feed back;
 //   - the raft does not push the water (the solver does not see it);
-//   - steering is a torque from the oars (the player's, or the guide's when the player leaves it).
-import { sampleBlock } from '../river/sim.js';
+//   - steering is a torque from the oars (the player's, or the guide's when the player leaves it);
+//   - the water it floats in is the depth-averaged flow less the stopper's roller (sim.js carries the roller as
+//     a backflow speed, since a depth-averaged solver has no vertical circulation).
+import { sampleBlock, surfaceVelocity } from '../river/sim.js';
 
 const G = 9.81;
 export const RAFT = {
   length: 3.8, beam: 1.9, mass: 260, // raft, frame and rower
   inertia: 260 * (3.8 * 3.8 + 1.9 * 1.9) / 12,
-  dragLong: 120, dragLat: 420, // N per (m/s)^2 per point (5 points)
+  dragLong: 60, dragLat: 420, // N per (m/s)^2 per point (5 points)
   buoy: 5200, buoyDamp: 900, // N per m of immersion per point; N s/m
   contactK: 26000, contactDamp: 2400, contactFriction: 0.5,
-  thrustPeak: 900, // N at the middle of the drive
-  steerTorque: 1500, // N m
+  thrustPeak: 1200, // N at the middle of the drive, for a 180 W stroke
+  steerTorque: 1500, rollerShare: 0.5, // N m
 };
 
 export class Raft {
@@ -54,16 +56,22 @@ export class Raft {
       const pvx = this.vx + this.yawRate * oz, pvz = this.vz - this.yawRate * ox;
       const bottom = this.y - 0.18;
       const imm = Math.max(0, Math.min(0.45, w.w - bottom));
+      // Aerated water holds less up: in a stopper's churn the raft sits deeper and the roller gets a better grip.
+      const lift = 1 - Math.min(0.6, w.air ?? 0);
       heights.push(w.w);
       // Buoyancy and heave damping
-      const fyp = imm > 0 ? RAFT.buoy * imm - RAFT.buoyDamp * this.vy : 0;
+      const fyp = imm > 0 ? RAFT.buoy * imm * lift - RAFT.buoyDamp * this.vy : 0;
       Fy += fyp;
       if (imm > 0.01 && w.h > 0.02) {
         wetPts++;
-        const ux = w.u - pvx, uz = w.v - pvz;
+        // The raft floats in the top of the water: the depth average, turned back upstream in a stopper's
+        // roller. Its hull reaches down through the roller into the forward flow under it, so it feels
+        // RAFT.rollerShare of the roller's turn (chosen, to keep the hold played on 2026-12-05).
+        const [su, sv] = surfaceVelocity(w.u, w.v, (w.roller ?? 0) * RAFT.rollerShare);
+        const ux = su - pvx, uz = sv - pvz;
         const sp = Math.hypot(ux, uz);
         const ul = ux * fx + uz * fz, ut = ux * rx + uz * rz;
-        const k = Math.min(1, imm / 0.15);
+        const k = Math.min(2, imm / 0.12); // more hull in the water, more grip
         const fl = RAFT.dragLong * ul * sp * k, ft = RAFT.dragLat * ut * sp * k;
         const dfx = fl * fx + ft * rx, dfz = fl * fz + ft * rz;
         Fx += dfx; Fz += dfz;

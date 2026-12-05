@@ -22,6 +22,7 @@ test('the course never bends tighter than 90 m radius', () => {
 
 test('there is always water on the line', () => {
   for (let s = 5; s < course.length - 5; s += 1) {
+    if (course.ledges.some((L) => Math.abs(s - L.s) < 3)) continue; // the lip: water pours over it at critical depth, not the drawn level
     const depth = course.levelAt(s) - course.bedSN(s, course.lineAt(s));
     assert.ok(depth > 0.2, `only ${depth.toFixed(2)} m of water on the line at s=${s}`);
   }
@@ -29,7 +30,7 @@ test('there is always water on the line', () => {
 
 test('no boulder in the rapids sits on the line', () => {
   for (const b of course.boulders) {
-    if (b.kind !== 'bed') continue;
+    if (b.kind === 'bank') continue;
     const clear = Math.abs(b.n - course.lineAt(b.s)) - b.r;
     assert.ok(clear > 1.5, `boulder at s=${b.s.toFixed(0)} is ${clear.toFixed(2)} m off the line`);
   }

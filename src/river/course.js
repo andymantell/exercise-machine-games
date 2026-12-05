@@ -54,13 +54,13 @@ export const REACHES = [
   { kind: 'pool', len: 70, name: 'Put-in pool' },
   { kind: 'rapid', len: 150, slope: 0.04, boulders: 0.05, name: 'Boulder garden' },
   { kind: 'pool', len: 55, name: 'Eddy pool' },
-  { kind: 'ledge', len: 30, drop: 1.6, name: 'First ledge' },
+  { kind: 'ledge', len: 30, drop: 1.6, tongue: false, name: 'First ledge' },
   { kind: 'pool', len: 45 },
   { kind: 'gorge', len: 130, slope: 0.05, boulders: 0.03, width: 10, name: 'The gorge' },
   { kind: 'pool', len: 60, name: 'Gorge pool' },
   { kind: 'rapid', len: 170, slope: 0.045, boulders: 0.06, name: 'Long rapid' },
   { kind: 'pool', len: 40 },
-  { kind: 'ledge', len: 30, drop: 2.6, name: 'The big drop' },
+  { kind: 'ledge', len: 30, drop: 2.6, tongue: false, name: 'The big drop' },
   { kind: 'pool', len: 90, name: 'Take-out' },
 ];
 
@@ -129,7 +129,7 @@ export function makeCourse(seed = 7) {
     REACHES.forEach((r, ri) => {
       if (r.kind !== 'ledge') return;
       const sLip = starts[ri] + r.len * 0.45;
-      ledges.push({ s: sLip, drop: r.drop, name: r.name });
+      ledges.push({ s: sLip, drop: r.drop, name: r.name, tongue: r.tongue !== false });
     });
     for (let i = 0; i < count; i++)
       for (const L of ledges) if (i * DS > L.s) thalweg[i] -= L.drop;
@@ -189,6 +189,22 @@ export function makeCourse(seed = 7) {
       boulders.push({ s, n: side * (halfW[i] - 0.5 + rand() * 2.5), r: rad, h: 1.0 + rand() * 1.4, kind: 'bank' });
     }
   });
+  // Spurs: a rib of rock jutting from the bank at the head of each pool below a rapid or a drop, on the line's
+  // side, ending 3 m short of it. The pool behind it turns back upstream as a big eddy beside the line, which
+  // pulls a raft in if it drifts across (Andy, 2026-12-05: eddies should pull you back in).
+  REACHES.forEach((r, ri) => {
+    if (r.kind !== 'pool' || ri === 0) return;
+    const s = starts[ri] + 6;
+    const i = Math.min(count - 1, Math.round(s / DS));
+    const side = lineN[i] >= 0 ? 1 : -1;
+    const bank = side * (halfW[i] + 1);
+    const end = lineN[i] + side * 4.4;
+    if (Math.abs(bank - end) < 2) return;
+    for (let t = 0; t <= 1.0001; t += 1 / 4) {
+      const n = bank + (end - bank) * t;
+      boulders.push({ s: s + t * 2.5, n, r: 1.4 - t * 0.2, h: 3.6 - t * 0.6, kind: 'spur' });
+    }
+  });
   // Bucket boulders by s for fast lookup.
   const bucket = new Map();
   for (const b of boulders) {
@@ -231,7 +247,8 @@ export function makeCourse(seed = 7) {
       if (ds > -14 && ds < 16) {
         const li = Math.round(L.s / DS);
         const dl = Math.abs(n - lineN[li]);
-        const tongue = smooth(1 - (dl - 1.2) / 2.5); // 1 on the tongue
+        // 1 on the tongue; a ledge without one is a river-wide stopper (Andy, 2026-12-05: stoppers should hold you)
+        const tongue = L.tongue ? smooth(1 - (dl - 1.2) / 2.5) : 0;
         const ramp = 1.0 + tongue * 5.0; // length of the step (m)
         // The smoothed thalweg already holds the drop; make it sharp: undo the smoothing and step over `ramp` m.
         const sharp = -L.drop * (smooth((ds + ramp * 0.5) / ramp) - smooth((ds + 2) / 4));
@@ -251,7 +268,7 @@ export function makeCourse(seed = 7) {
         const r2 = (ds * ds) / (b.r * b.r * 1.3) + (dn * dn) / (b.r * b.r);
         if (r2 < 1) {
           const dome = Math.sqrt(1 - r2);
-          const base = tw - sc + (b.kind === 'bank' ? bankH * 0.6 : bankH * Math.pow(Math.min(1, au), 2.2) * 0.8);
+          const base = tw - sc + (b.kind === 'bank' ? bankH * 0.6 : b.kind === 'spur' ? 0 : bankH * Math.pow(Math.min(1, au), 2.2) * 0.8);
           const top = base + b.h * Math.pow(dome, 0.55);
           if (top > y) {
             y = Math.max(y, top);
