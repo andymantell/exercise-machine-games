@@ -6,6 +6,7 @@ import { RiverSim, DX } from './river/sim.js';
 import { makeWaterNoise, makeSimWater, makeFarWater } from './render/water.js';
 import { makeLand, makeTrees, makeSky } from './render/land.js';
 import { makeRaftModel } from './render/raftModel.js';
+import { Spray } from './render/spray.js';
 import { Raft, RAFT } from './game/raft.js';
 import { Machine, bindControls } from './game/machine.js';
 import { RiverSound } from './game/sound.js';
@@ -68,15 +69,22 @@ async function start() {
   const noise = makeWaterNoise();
   scene.add(makeFarWater(course, noise, env));
   scene.add(makeSimWater(sim, noise, env));
+  const spray = new Spray(renderer, sim, { size: +(q.get('spray') ?? (location.hash === '#lite' ? 160 : 256)) });
+  Object.assign(spray.material.uniforms, { uSunDir: env.uniforms.uSunDir, uSunColor: env.uniforms.uSunColor, uFogColor: env.uniforms.uFogColor, uFogDensity: env.uniforms.uFogDensity });
+  scene.add(spray.points);
 
   const model = makeRaftModel();
   scene.add(model.group);
 
   const camera = new THREE.PerspectiveCamera(62, window.innerWidth / window.innerHeight, 0.1, 3000);
+  // Point sprites are sized in pixels: pixels per metre at 1 m from the camera.
+  const sprayScale = () => { spray.material.uniforms.uScale.value = (window.innerHeight * renderer.getPixelRatio()) / (2 * Math.tan((camera.fov * Math.PI) / 360)); };
+  sprayScale();
   window.addEventListener('resize', () => {
     renderer.setSize(window.innerWidth, window.innerHeight);
     camera.aspect = window.innerWidth / window.innerHeight;
     camera.updateProjectionMatrix();
+    sprayScale();
   });
 
   // The raft starts on the line in the put-in pool.
@@ -113,6 +121,8 @@ async function start() {
 
   const machine = new Machine();
   if (q.has('auto')) machine.auto = true;
+  if (q.has('spm')) machine.autoRate = +q.get('spm');
+  if (q.has('watts')) machine.autoWatts = +q.get('watts');
   const controls = bindControls(machine, document.body);
   if (q.has('cam')) controls.camera = +q.get('cam');
   const sound = new RiverSound();
@@ -179,7 +189,7 @@ async function start() {
     const a = ahead(raft, 9);
     sim.follow(a.x, a.z, 5);
     const t0 = performance.now();
-    if (running || q.has('flow')) sim.advance(dt, 8);
+    if (running || q.has('flow')) { sim.advance(dt, 8); spray.step(dt); }
     const block = sim.readAround(raft.x, raft.z, 16);
     simMs += performance.now() - t0;
 

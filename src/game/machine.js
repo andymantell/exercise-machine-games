@@ -25,7 +25,7 @@ export class Machine {
 
   update(dt) {
     this.now += dt;
-    if (this.auto && this.now - this.driveStart >= 60 / this.autoRate) this.stroke(180);
+    if (this.auto && this.now - this.driveStart >= 60 / this.autoRate) this.stroke(this.autoWatts ?? 180);
   }
 
   get strokeRate() {
@@ -47,7 +47,8 @@ export class Machine {
   thrust(peak) {
     const since = this.now - this.driveStart;
     if (since > this.driveTime) return 0;
-    return peak * Math.sin((Math.PI * since) / this.driveTime) * Math.min(1.6, this.power / 180);
+    // In proportion to the stroke's power (a hard stroke counts in full; capped at 3x a 180 W stroke).
+    return peak * Math.sin((Math.PI * since) / this.driveTime) * Math.min(3, this.power / 180);
   }
 }
 

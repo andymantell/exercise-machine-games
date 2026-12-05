@@ -54,13 +54,13 @@ export const REACHES = [
   { kind: 'pool', len: 70, name: 'Put-in pool' },
   { kind: 'rapid', len: 150, slope: 0.04, boulders: 0.05, name: 'Boulder garden' },
   { kind: 'pool', len: 55, name: 'Eddy pool' },
-  { kind: 'ledge', len: 30, drop: 1.6, name: 'First ledge' },
+  { kind: 'ledge', len: 30, drop: 1.6, tongue: false, name: 'First ledge' },
   { kind: 'pool', len: 45 },
   { kind: 'gorge', len: 130, slope: 0.05, boulders: 0.03, width: 10, name: 'The gorge' },
   { kind: 'pool', len: 60, name: 'Gorge pool' },
   { kind: 'rapid', len: 170, slope: 0.045, boulders: 0.06, name: 'Long rapid' },
   { kind: 'pool', len: 40 },
-  { kind: 'ledge', len: 30, drop: 2.6, name: 'The big drop' },
+  { kind: 'ledge', len: 30, drop: 2.6, tongue: false, name: 'The big drop' },
   { kind: 'pool', len: 90, name: 'Take-out' },
 ];
 
@@ -129,7 +129,7 @@ export function makeCourse(seed = 7) {
     REACHES.forEach((r, ri) => {
       if (r.kind !== 'ledge') return;
       const sLip = starts[ri] + r.len * 0.45;
-      ledges.push({ s: sLip, drop: r.drop, name: r.name });
+      ledges.push({ s: sLip, drop: r.drop, name: r.name, tongue: r.tongue !== false });
     });
     for (let i = 0; i < count; i++)
       for (const L of ledges) if (i * DS > L.s) thalweg[i] -= L.drop;
@@ -231,7 +231,8 @@ export function makeCourse(seed = 7) {
       if (ds > -14 && ds < 16) {
         const li = Math.round(L.s / DS);
         const dl = Math.abs(n - lineN[li]);
-        const tongue = smooth(1 - (dl - 1.2) / 2.5); // 1 on the tongue
+        // 1 on the tongue; a ledge without one is a river-wide stopper (Andy, 2026-12-05: stoppers should hold you)
+        const tongue = L.tongue ? smooth(1 - (dl - 1.2) / 2.5) : 0;
         const ramp = 1.0 + tongue * 5.0; // length of the step (m)
         // The smoothed thalweg already holds the drop; make it sharp: undo the smoothing and step over `ramp` m.
         const sharp = -L.drop * (smooth((ds + ramp * 0.5) / ramp) - smooth((ds + 2) / 4));

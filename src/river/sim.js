@@ -181,10 +181,12 @@ void main() {
 // Air (share of the water) and foam, once a frame.
 const AIR = /* glsl */ `
 uniform sampler2D uState;
-uniform sampler2D uAux;   // x: air share, y: foam (m of air a square metre), z: churn (0..1, for drawing)
+uniform sampler2D uAux;   // x: air share, y: foam (m of air a square metre), z: churn (0..1, for drawing),
+                          // w: the roller's backflow at the surface (m/s, against the mean flow)
 uniform float uDt;
 out vec4 outAux;
 const float ENTRAIN = 4.0, CONV0 = 1.5, CONV1 = 8.0, EN0 = 1.5, EN1 = 8.0, FR0 = 1.4, FR1 = 2.6, MOST = 0.6;
+const float ROLLER_SHARE = 0.6, ROLLER_MAX = 3.2, ROLLER_LIFE = 2.0;
 const float RISE = 0.6, FOAM_LIFE = 5.0, FOAM_YIELD = 0.08;
 float ramp(float x, float a, float b) { return clamp((x - a) / (b - a), 0., 1.); }
 vec4 st(ivec2 c) { c = clamp(c, ivec2(0), ivec2(uN - 1)); return texelFetch(uState, c, 0); }
@@ -207,10 +209,10 @@ void main() {
   float div = (vE.x - vW.x + vS.y - vN.y) / (2. * DX);
   float curl = (vE.y - vW.y - vS.x + vN.x) / (2. * DX);
   float e = 0.5 * dot(v, v);
-  float fr = 0.;
+  float fr = 0., vfast = 0.;
   for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) {
     vec4 q = st(c + ivec2(i, j)); float hh = q.x - q.w;
-    if (hh > DRY) fr = max(fr, length(q.yz / hh) / sqrt(G * hh));
+    if (hh > DRY) { float sp = length(q.yz / hh); fr = max(fr, sp / sqrt(G * hh)); vfast = max(vfast, sp); }
   }
   float gate = ramp(-div, CONV0, CONV1) * ramp(e, EN0, EN1) * ramp(fr, FR0, FR1);
   // Plunging: fast water pouring down a steep surface (over a ledge's lip, off a rock) is torn white.
@@ -218,6 +220,7 @@ void main() {
   float gx = (sE.x - sE.w > DRY && sW.x - sW.w > DRY) ? (sE.x - sW.x) / (2. * DX) : 0.;
   float gz = (sS.x - sS.w > DRY && sN.x - sN.w > DRY) ? (sS.x - sN.x) / (2. * DX) : 0.;
   float plunge = ramp(length(vec2(gx, gz)), 0.35, 1.2) * ramp(e, 3.0, 10.0);
+  float jump = gate;
   gate = max(gate, plunge);
   float a = clamp(prev.x, 0., MOST);
   a += uDt * ENTRAIN * gate * (1. - a / MOST);
@@ -226,7 +229,15 @@ void main() {
   float foam = max(0., prev.y + FOAM_YIELD * out_ * h + uDt * 0.01 * gate) * exp(-uDt / FOAM_LIFE);
   // Churn: how broken the surface looks, from speed, shear and the bed's roughness; carried, for drawing only.
   float churn = max(prev.z * exp(-uDt / 1.0), clamp(abs(curl) * 0.05 + gate + ramp(fr, 1.2, 2.5) * 0.3, 0., 1.));
-  outAux = vec4(a, foam, churn, 0.);
+  // The roller: below a hydraulic jump the surface water turns back upstream toward the toe, over the slower
+  // flow under it. A depth-averaged solver cannot have it (one velocity a column), so it is carried here as a
+  // number: made at the toe at a share of the inflow's speed, carried down with the mean flow, dying over
+  // ROLLER_LIFE. Chosen, not sourced: the share, the cap and the life, set so a roller holds a few metres
+  // below a strong jump (stated approximation; skate-game's river-sim.md has the stopper's roller as stage R4).
+  // Made at a jump's toe and where water plunges into a pool below a ledge (a pour-over's hole).
+  float rb = max(prev.w * exp(-uDt / ROLLER_LIFE), max(jump, plunge * 0.8) * ROLLER_SHARE * vfast);
+  rb = min(rb, ROLLER_MAX) * ramp(h, 0.25, 0.6);
+  outAux = vec4(a, foam, churn, rb);
 }
 `;
 
@@ -381,7 +392,9 @@ export class RiverSim {
     const i0 = Math.max(0, Math.min(this.n - size, ci - half)), k0 = Math.max(0, Math.min(this.n - size, ck - half));
     if (!this.readBuf || this.readBuf.length !== size * size * 4) this.readBuf = new Float32Array(size * size * 4);
     this.renderer.readRenderTargetPixels(this.state[0], i0, k0, size, size, this.readBuf);
-    return { i0, k0, size, data: this.readBuf, cornerX: this.cornerX, cornerZ: this.cornerZ };
+    if (!this.readAux || this.readAux.length !== this.readBuf.length) this.readAux = new Float32Array(this.readBuf.length);
+    this.renderer.readRenderTargetPixels(this.aux[0], i0, k0, size, size, this.readAux);
+    return { i0, k0, size, data: this.readBuf, aux: this.readAux, cornerX: this.cornerX, cornerZ: this.cornerZ };
   }
 
   // Whole-window read (tests and debugging).
@@ -403,13 +416,14 @@ export function sampleBlock(block, x, z) {
   const i = Math.floor(fi), k = Math.floor(fk);
   if (i < 0 || k < 0 || i >= block.size - 1 || k >= block.size - 1) return null;
   const tx = fi - i, tz = fk - k, d = block.data, S = block.size;
-  const res = { w: 0, u: 0, v: 0, B: 0, h: 0 };
+  const res = { w: 0, u: 0, v: 0, B: 0, h: 0, roller: 0, air: 0 };
   const corners = [[i, k, (1 - tx) * (1 - tz)], [i + 1, k, tx * (1 - tz)], [i, k + 1, (1 - tx) * tz], [i + 1, k + 1, tx * tz]];
   for (const [a, b, wt] of corners) {
     const o = (b * S + a) * 4;
     const h = Math.max(0, d[o] - d[o + 3]);
     res.w += d[o] * wt; res.B += d[o + 3] * wt; res.h += h * wt;
     if (h > 0.02) { res.u += (d[o + 1] / h) * wt; res.v += (d[o + 2] / h) * wt; }
+    if (block.aux) { res.roller += block.aux[o + 3] * wt; res.air += block.aux[o] * wt; }
   }
   return res;
 }
