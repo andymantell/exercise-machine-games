@@ -42,6 +42,31 @@ connectButton.onclick = async () => {          // must be a tap: Chrome asks the
 };
 ```
 
+## What the player sees: the connect panel
+
+`ConnectPanel` (`src/trainers/connect-panel.js`) is a drop-in dialog a game opens from its Connect button:
+
+```js
+const panel = new ConnectPanel({ onTrainer: (t) => driveMachine(t, machine), onPlayWithout: () => {} });
+connectButton.onclick = () => panel.open();
+```
+
+It handles the cases that go wrong, so no game has to:
+
+- **No Web Bluetooth** (Safari, Firefox, an http page): says so, and offers to play without a machine.
+- **The machine isn't in Chrome's list** (the player closes the chooser): explains that the list only shows
+  machines we can read, and offers to look for every Bluetooth device.
+- **A device no adapter knows**: it stays connected for 5 seconds while the player keeps moving, and records
+  its maker and model (Device Information service), every service and characteristic the page may read, and
+  the first messages each sends. Then it says plainly that the game can't read this machine yet, that they can
+  still play without it, and offers **Request support for this machine**: a link to a new GitHub issue
+  already filled in (the `machine-support.yml` issue form, which labels it `machine support`). No API or token:
+  GitHub asks them to sign in, then they submit. The link is kept under 8,000 characters by dropping raw
+  messages, and **Copy details** gives the full report. (`labels=` is not put in the URL: GitHub answers 404
+  to anyone without permission to label, so the form adds the label.)
+- **A machine that connects but lacks something** (no strokes in 15 s, no power, no heart rate): says what's
+  missing and what the game does instead.
+
 ## How a device finds its adapter
 
 `connectBluetooth()` asks Chrome for any device that any registered adapter can drive (the union of their

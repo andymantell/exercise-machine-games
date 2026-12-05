@@ -267,3 +267,41 @@ test('connectBluetooth names the services of a device nobody knows', async () =>
   const dev = fakeDevice('Mystery', { [uuid(0x180f)]: [] });
   await assert.rejects(connectBluetooth({ bluetooth: { requestDevice: async () => dev } }), /No adapter knows "Mystery".*0000180f/);
 });
+
+test('An unknown device is described: maker and model, characteristics, and what it sent while listened to', async () => {
+  const { describeDevice } = await import('../src/trainers/registry.js');
+  const enc = (s) => new DataView(new TextEncoder().encode(s).buffer);
+  const notifying = { uuid: 'abcd0001-0000-1000-8000-00805f9b34fb', properties: { notify: true, read: false }, ls: [],
+    addEventListener(_e, f) { this.ls.push(f); }, async startNotifications() { this.ls.forEach((f) => [1, 2, 3].forEach((n) => f({ target: { value: bytes(n, 0xff) } }))); } };
+  const strings = { [uuid(0x2a29)]: 'Acme', [uuid(0x2a24)]: 'X9\0' };
+  const info = { uuid: uuid(0x180a), async getCharacteristics() { return []; },
+    async getCharacteristic(u) { if (!strings[u]) throw new Error('no'); return { readValue: async () => enc(strings[u]) }; } };
+  const custom = { uuid: 'abcd0000-0000-1000-8000-00805f9b34fb', async getCharacteristics() { return [notifying]; } };
+  const server = { async getPrimaryServices() { return [info, custom]; }, async getPrimaryService(u) { return [info, custom].find((s) => s.uuid === u); } };
+  const r = await describeDevice({ name: 'X9-1234' }, server, { listenMs: 10, perCharacteristic: 2, wait: async () => {} });
+  assert.equal(r.manufacturer, 'Acme');
+  assert.equal(r.model, 'X9');
+  assert.deepEqual(r.services[1].characteristics[0], { uuid: notifying.uuid, properties: ['notify'] });
+  assert.deepEqual(r.samples[notifying.uuid], ['01 ff', '02 ff']);
+});
+
+test('The support link opens a prefilled issue form and stays under the length limit', async () => {
+  const { issueUrl, reportText, MAX_URL } = await import('../src/trainers/connect-panel.js');
+  const r = { name: 'X9-1234', manufacturer: 'Acme', model: 'X9', browser: 'Chrome test',
+    services: [{ uuid: 'abcd0000-0000-1000-8000-00805f9b34fb', characteristics: [{ uuid: 'abcd0001-0000-1000-8000-00805f9b34fb', properties: ['notify'] }] }],
+    samples: { 'abcd0001-0000-1000-8000-00805f9b34fb': ['01 ff', '02 ff'] } };
+  const u = new URL(issueUrl(r));
+  assert.equal(u.origin + u.pathname, 'https://github.com/andymantell/exercise-machine-games/issues/new');
+  assert.equal(u.searchParams.get('template'), 'machine-support.yml');
+  assert.equal(u.searchParams.get('title'), 'Support for Acme X9');
+  assert.equal(u.searchParams.get('machine'), 'Acme X9');
+  assert.equal(u.searchParams.get('labels'), null, 'labels= gives a 404 to people who cannot label');
+  assert.equal(u.searchParams.get('details'), reportText(r));
+  assert.match(reportText(r), /02 ff/);
+  // A device that sends a lot: raw messages are dropped until the link fits, and it says so.
+  const big = { ...r, samples: Object.fromEntries(Array.from({ length: 30 }, (_, i) => [`c${i}`, Array.from({ length: 6 }, () => '00 '.repeat(20).trim())])) };
+  const long = issueUrl(big);
+  assert.ok(long.length <= MAX_URL, `${long.length}`);
+  assert.match(new URL(long).searchParams.get('details'), /More raw messages/);
+  assert.match(new URL(long).searchParams.get('details'), /Maker: Acme/);
+});

@@ -39,7 +39,7 @@ td:first-child { opacity: 0.7; width: 40%; }
 <h2 style="font-size:18px">Raw messages</h2>
 <div id="log"></div>
 <script type="module">
-import { connectBluetooth, SimulatedTrainer } from './src/trainers/index.js';
+import { connectBluetooth, SimulatedTrainer, ConnectPanel } from './src/trainers/index.js';
 
 const $ = (id) => document.getElementById(id);
 let trainer, strokes = 0;
@@ -75,13 +75,14 @@ async function go(all) {
   try {
     await trainer?.disconnect();
     $('state').textContent = 'Choosing…';
-    attach(await connectBluetooth({ all }));
+    attach(await connectBluetooth({ all, listenMs: 0 }));
   } catch (e) {
     $('state').textContent = 'Not connected';
     log(e.message, 'err');
   }
 }
-$('connect').onclick = () => go(false);
+const panel = new ConnectPanel({ onTrainer: attach, onPlayWithout: () => log('Playing without a machine.') });
+$('connect').onclick = async () => { await trainer?.disconnect(); panel.open(); };
 $('any').onclick = () => go(true);
 $('sim').onclick = async () => { await trainer?.disconnect(); const t = new SimulatedTrainer(); attach(t); await t.connect(); };
 $('drop').onclick = () => trainer?.disconnect();
