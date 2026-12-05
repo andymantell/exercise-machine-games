@@ -116,7 +116,7 @@ async function start() {
   const controls = bindControls(machine, document.body);
   if (q.has('cam')) controls.camera = +q.get('cam');
   const sound = new RiverSound();
-  const hud = { time: $('#hud-time'), dist: $('#hud-dist'), spm: $('#hud-spm'), speed: $('#hud-speed'), reach: $('#hud-reach'), guide: $('#btn-guide'), auto: $('#btn-auto') };
+  const hud = { time: $('#hud-time'), dist: $('#hud-dist'), spm: $('#hud-spm'), speed: $('#hud-speed'), reach: $('#hud-reach'), auto: $('#btn-auto') };
 
   let raceTime = 0, finished = false, running = q.has('go');
   const camPos = new THREE.Vector3(), camLook = new THREE.Vector3();
@@ -224,7 +224,6 @@ async function start() {
     hud.speed.textContent = Math.hypot(raft.vx, raft.vz).toFixed(1);
     const reach = course.reaches.find((r) => lastS >= r.s && lastS < r.s + r.len);
     hud.reach.textContent = reach?.name ?? '';
-    hud.guide.classList.toggle('on', controls.guide);
     hud.auto.classList.toggle('on', machine.auto);
 
     if (!finished && lastS > course.length - 25) {

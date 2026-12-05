@@ -18,8 +18,8 @@ npm test         # the course's rules, under Node
 ```
 
 Controls for now (the rower's Bluetooth driver comes next): **Space** or **ROW** is one stroke; **A** or
-**Auto-row** rows at 24 strokes a minute; **arrow keys** or **◀ ▶** steer, and when you let go the guide
-steers toward the line; **C** or **View** changes the camera; **R** or **Reset** puts the raft back on the line.
+**Auto-row** rows at 24 strokes a minute; the guide steers toward the line, so the rower only gives power (Andy, 2026-12-05: "L R control isn't
+necessary from the rower"; the arrow keys still override it, for testing); **C** or **View** changes the camera; **R** or **Reset** puts the raft back on the line.
 
 URL switches: `?n=320` a bigger solved window (default 256 cells of 25 cm = 64 m), `?dpr=1` render at
 lower resolution, `?seed=8` another river from the same rules, `?s=300` start further down, `?auto`
