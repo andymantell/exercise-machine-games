@@ -151,7 +151,9 @@ vec4 shadeWater(bool far) {
 `;
 
 // The solved window: one vertex a cell, displaced by the solver's surface.
-export function makeSimWater(sim, noise, env) {
+// A solved window's surface. rect: the uniform holding the window's own rect (it fades toward its edge);
+// hole: a rect inside it drawn by a finer window (not drawn here), or null.
+export function makeSimWater(sim, noise, env, { rect = 'uWindow', hole = null, calm = 0 } = {}) {
   const n = sim.n;
   const pos = new Float32Array(n * n * 3);
   for (let k = 0; k < n; k++) for (let i = 0; i < n; i++) { const o = (k * n + i) * 3; pos[o] = i; pos[o + 1] = k; }
@@ -174,6 +176,7 @@ export function makeSimWater(sim, noise, env) {
       uState: { value: null }, uAux: { value: null },
       uCorner: { value: new THREE.Vector2() }, uDX: { value: 0 }, uN: { value: n },
       uNoise: { value: noise },
+      uCalm: { value: calm }, uRect: env.uniforms[rect], uHole: hole ? env.uniforms[hole] : { value: new THREE.Vector4(1e9, 1e9, -1e9, -1e9) },
     },
     vertexShader: /* glsl */ `
       precision highp sampler2D;
@@ -182,7 +185,8 @@ export function makeSimWater(sim, noise, env) {
       uniform vec2 uCorner;
       uniform float uDX;
       uniform int uN;
-      uniform vec4 uWindow;
+      uniform vec4 uRect;
+      uniform float uCalm; // 1: whiteness from speed only, as the drawn river (the coarse window carries no air)
       ${SURFACE_GLSL}
       out vec3 vWorld; out vec3 vNormal; out float vDepth; out vec2 vVel; out vec4 vAux;
       vec4 st(ivec2 c) { return texelFetch(uState, clamp(c, ivec2(0), ivec2(uN - 1)), 0); }
@@ -208,17 +212,19 @@ export function makeSimWater(sim, noise, env) {
         // Toward the window's edge the solved surface fades into the look of the drawn river beyond it, so the
         // edge is a blend over FADE metres rather than a line: calmer normals, the far water's whiteness.
         const float FADE = 12.;
-        float edge = min(min(vWorld.x - uWindow.x, uWindow.z - vWorld.x), min(vWorld.z - uWindow.y, uWindow.w - vWorld.z));
+        float edge = min(min(vWorld.x - uRect.x, uRect.z - vWorld.x), min(vWorld.z - uRect.y, uRect.w - vWorld.z));
         float f = 1. - smoothstep(0., FADE, edge);
         vNormal = normalize(mix(vNormal, vec3(0., 1., 0.), f * 0.8));
-        vAux = mix(vAux, vec4(0., 0., clamp(length(vVel) * 0.12, 0., 0.6), 0.), f);
+        vAux = mix(vAux, vec4(0., 0., clamp(length(vVel) * 0.12, 0., 0.6), 0.), max(f, uCalm));
         gl_Position = projectionMatrix * viewMatrix * vec4(vWorld, 1.);
       }`,
     fragmentShader: /* glsl */ `
       precision highp float;
       ${FRAG_COMMON}
+      uniform vec4 uRect; uniform vec4 uHole;
       void main() {
-        if (vWorld.x < uWindow.x || vWorld.z < uWindow.y || vWorld.x > uWindow.z || vWorld.z > uWindow.w) discard;
+        if (vWorld.x < uRect.x || vWorld.z < uRect.y || vWorld.x > uRect.z || vWorld.z > uRect.w) discard;
+        if (vWorld.x > uHole.x && vWorld.z > uHole.y && vWorld.x < uHole.z && vWorld.z < uHole.w) discard;
         outColor = shadeWater(false);
       }`,
   });
@@ -229,13 +235,13 @@ export function makeSimWater(sim, noise, env) {
     mat.uniforms.uState.value = sim.state[0].texture;
     mat.uniforms.uAux.value = sim.aux[0].texture;
     mat.uniforms.uCorner.value.set(sim.cornerX, sim.cornerZ);
-    mat.uniforms.uDX.value = DX;
+    mat.uniforms.uDX.value = sim.dx;
   };
   return mesh;
 }
 
 // The river beyond the window, as drawn: a flat surface at the drawn level with the drawn velocity.
-export function makeFarWater(course, noise, env) {
+export function makeFarWater(course, noise, env, { rect = 'uWindow' } = {}) {
   const rows = [], dsStep = 1.5;
   const cols = 24;
   const pos = [], depth = [], vel = [];
@@ -268,7 +274,7 @@ export function makeFarWater(course, noise, env) {
   const mat = new THREE.ShaderMaterial({
     glslVersion: THREE.GLSL3,
     transparent: true,
-    uniforms: { ...env.uniforms, uNoise: { value: noise } },
+    uniforms: { ...env.uniforms, uNoise: { value: noise }, uRect: env.uniforms[rect] },
     vertexShader: /* glsl */ `
       in float depth; in vec2 vel;
       out vec3 vWorld; out vec3 vNormal; out float vDepth; out vec2 vVel; out vec4 vAux;
@@ -280,8 +286,9 @@ export function makeFarWater(course, noise, env) {
     fragmentShader: /* glsl */ `
       precision highp float;
       ${FRAG_COMMON}
+      uniform vec4 uRect;
       void main() {
-        if (vWorld.x > uWindow.x && vWorld.z > uWindow.y && vWorld.x < uWindow.z && vWorld.z < uWindow.w) discard;
+        if (vWorld.x > uRect.x && vWorld.z > uRect.y && vWorld.x < uRect.z && vWorld.z < uRect.w) discard;
         outColor = shadeWater(true);
       }`,
   });

@@ -15,7 +15,12 @@ import { RiverSound } from './game/sound.js';
 
 const q = new URLSearchParams(location.search);
 // #lite (the only switch that survives some hosts, which pass a #name but no query): a smaller window, fewer pixels.
-if (location.hash === '#lite') { if (!q.has('n')) q.set('n', '192'); if (!q.has('dpr')) q.set('dpr', '1'); }
+// The hash carries switches too (artifact links keep only the hash): #lite, #fps, or key=value pairs such as
+// #fps&n=320&nc=192, joined by &.
+const hash = new URLSearchParams(location.hash.slice(1));
+for (const [k, v] of hash) if (!q.has(k)) q.set(k, v);
+const lite = hash.has('lite');
+if (lite) { if (!q.get('n')) q.set('n', '192'); if (!q.get('dpr')) q.set('dpr', '1'); }
 const $ = (s) => document.querySelector(s);
 const status = (t) => { $('#load-status').textContent = t; };
 const tick = () => new Promise((r) => setTimeout(r, 0));
@@ -64,7 +69,7 @@ async function start() {
   const n = +(q.get('n') ?? 256);
   // Two nested windows: a coarse one (1 m cells) far ahead, whose settled water feeds the fine one (0.25 m)
   // round the raft, so water arrives at the raft already settled instead of sloshing in from the drawn river.
-  const nc = +(q.get('nc') ?? (location.hash === '#lite' ? 96 : 128));
+  const nc = +(q.get('nc') ?? (lite ? 96 : 128));
   const coarse = new RiverSim(renderer, world, { n: nc, scale: PARENT_SCALE });
   const sim = new RiverSim(renderer, world, { n, parent: q.has('nocoarse') ? null : coarse });
 
@@ -76,6 +81,7 @@ async function start() {
       uSkyTop: { value: new THREE.Color(0.24, 0.46, 0.78) }, uSkyHorizon: { value: new THREE.Color(0.7, 0.8, 0.88) },
       uFogColor: { value: new THREE.Color(0.62, 0.71, 0.77) }, uFogDensity: { value: 0.0042 },
       uWindow: { value: new THREE.Vector4() },
+      uWindowC: { value: new THREE.Vector4() }, // the coarse window's rect, inset
     },
   };
   const scene = new THREE.Scene();
@@ -99,9 +105,11 @@ async function start() {
   const pines = q.get('pines') === '0' ? null : makePines(trees.spots);
   if (pines) scene.add(pines.group);
   const noise = makeWaterNoise();
-  scene.add(makeFarWater(course, noise, env));
+  scene.add(makeFarWater(course, noise, env, { rect: 'uWindowC' }));
   scene.add(makeSimWater(sim, noise, env));
-  const spray = new Spray(renderer, sim, { size: +(q.get('spray') ?? (location.hash === '#lite' ? 192 : 256)) });
+  // The coarse window's water, drawn round the fine one out to about 100 m ahead, then the drawn river.
+  scene.add(makeSimWater(coarse, noise, env, { rect: 'uWindowC', hole: 'uWindow', calm: 1 }));
+  const spray = new Spray(renderer, sim, { size: +(q.get('spray') ?? (lite ? 192 : 256)) });
   Object.assign(spray.material.uniforms, { uSunDir: env.uniforms.uSunDir, uSunColor: env.uniforms.uSunColor, uFogColor: env.uniforms.uFogColor, uFogDensity: env.uniforms.uFogDensity });
   scene.add(spray.points);
 
@@ -225,6 +233,12 @@ async function start() {
   const fmt = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
   let white = 0;
   let frames = 0, simMs = 0;
+  let fpsN = 0, fpsSim = 0, fpsT0 = performance.now(), fpsBox = null;
+  if (q.has('fps')) {
+    fpsBox = document.createElement('div');
+    fpsBox.style.cssText = 'position:fixed;left:8px;bottom:8px;z-index:1500;background:rgba(0,0,0,.6);color:#fff;font:12px/1.3 monospace;padding:4px 8px;border-radius:6px;pointer-events:none;max-width:70vw;';
+    document.body.appendChild(fpsBox);
+  }
 
   function frame() {
     const dt = Math.min(clock.getDelta(), 1 / 30);
@@ -247,6 +261,7 @@ async function start() {
     if (running && raft.water && raft.water.h < 0.05) { dryFor += dt; if (dryFor > 3 && !dryReported) { dryReported = true; const c = coarse.readAll(), m = 4 * ((coarse.n >> 1) * coarse.n + (coarse.n >> 1)); problem('The river ran dry under the raft', `at ${lastS.toFixed(0)} m; coarse window centre (w, hu, hv, B) ${Array.from(c.slice(m, m + 4)).map((v) => +v.toFixed(2)).join(', ')}`); } }
     else dryFor = 0;
     simMs += performance.now() - t0;
+    fpsSim += performance.now() - t0;
 
     // Raft
     const p = course.project(raft.x, raft.z, 4);
@@ -282,6 +297,8 @@ async function start() {
 
     const inset = 1.5;
     env.uniforms.uWindow.value.set(sim.cornerX + inset, sim.cornerZ + inset, sim.cornerX + sim.n * DX - inset, sim.cornerZ + sim.n * DX - inset);
+    const insetC = 3;
+    env.uniforms.uWindowC.value.set(coarse.cornerX + insetC, coarse.cornerZ + insetC, coarse.cornerX + coarse.n * coarse.dx - insetC, coarse.cornerZ + coarse.n * coarse.dx - insetC);
     env.uniforms.uTime.value += dt;
     updateCamera(dt, false);
     if (pines) { const far = pines.update(camera.position.x, camera.position.z); if (far) trees.showFar(far); }
@@ -309,6 +326,16 @@ async function start() {
 
     renderer.render(scene, camera);
     frames++;
+    // #fps: frames a second, and how long the solver's share of the frame took on the CPU (its GPU time is not
+    // measurable from here; a low frame rate with a small CPU share means the GPU is the limit).
+    if (fpsBox) {
+      fpsN++;
+      const now = performance.now();
+      if (now - fpsT0 > 1000) {
+        fpsBox.textContent = `${Math.round((fpsN * 1000) / (now - fpsT0))} fps · solver CPU ${(fpsSim / fpsN).toFixed(1)} ms · ${sim.n}² + ${coarse.n}² cells · ${renderer.info.render.triangles.toLocaleString()} tris · ${gpuName}`;
+        fpsN = 0; fpsSim = 0; fpsT0 = now;
+      }
+    }
     if (!q.has('shot')) requestAnimationFrame(frame);
   }
 
