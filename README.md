@@ -23,7 +23,7 @@ necessary from the rower"; the arrow keys still override it, for testing); **C**
 
 URL switches: `?n=320` a bigger solved window (default 256 cells of 25 cm = 64 m), `?dpr=1` render at
 lower resolution, `?seed=8` another river from the same rules, `?s=300` start further down, `?auto`
-start auto-rowing, `?cam=1` start in the high view. `#lite` is `?n=192&dpr=1`, for hosts that pass only a `#name`.
+start auto-rowing, `?cam=1` start in the high view. `#lite` is `?n=192&nc=96&dpr=1`. Any switch also works after `#`, joined by `&` (artifact links keep only the hash): `#fps` shows the frame rate, the solver's CPU time, triangles and the GPU's name; `#fps&n=320&nc=192` tries bigger windows; `?nc=` sets the coarse window (default 128 cells of 1 m).
 
 ### How the river works
 
@@ -43,7 +43,7 @@ start auto-rowing, `?cam=1` start in the high view. `#lite` is `?n=192&dpr=1`, f
   about 0.4 of the inflow's speed, as measured in hydraulic jumps (Chanson 2011). The raft, the drawn
   ripples, the foam and the particles all ride that surface velocity, so a stopper visibly churns back. It runs in two nested windows that scroll with the raft: a fine
   one (0.25 m cells, 64 m) round the raft, reaching about 48 m ahead, fed by a coarse one (1 m cells, 128 m)
-  reaching about 100 m ahead, so water arrives at the raft already settled. The coarse window's edges are fed
+  reaching about 100 m ahead, so water arrives at the raft already settled. Both are drawn: the fine one round the raft, the coarse one beyond it, then the drawn river. The coarse window's edges are fed
   by the drawn river. The stated approximations are listed at the top of the file.
 - **The look** (`src/render/water.js`): the surface straight from the solver, ripples and foam lace carried
   by the solved velocity (a two-phase flow map), white where there is air and foam, clear over shallow
