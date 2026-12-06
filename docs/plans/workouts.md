@@ -88,10 +88,17 @@ Measured over the first rapid (s 150 to 230 m, Just row, guide steering, `node t
 `?nobite` puts the old steering back (full grip at any speed) for comparison. The 1 m/s and the quarter are
 chosen, not sourced; Andy owns how it feels.
 
+## Built (fifth step): custom intervals
+
+"+ Build your own" under Custom on the session menu (`src/workout/custom.js`). A custom session is rows of
+"reps x work (a time or a distance) at an effort, then rest", like the PM5's own fixed and variable interval
+workouts; rows run in order and there is no rest after the last piece. Up to 8 rows, 30 reps a row and 60 pieces
+in all (chosen). They are kept on the phone and shared by the riders. Under 14 the editor offers only easy and
+steady, timed pieces, 30 minutes in all at most; a custom that breaks that shows why and cannot be put in.
+
 ## Next, proposed
 
-1. Custom intervals (build your own blocks).
-2. Possibly holes (ledges with no tongue) in all-out pieces, if the hard rapids do not ask enough.
-3. Real zones from a 2 km test result or heart rate (the trainers layer already reads heart rate monitors).
-4. History of sessions on the device, per rider; with it, stickers for turning up and rest days for under 14s
+1. Possibly holes (ledges with no tongue) in all-out pieces, if the hard rapids do not ask enough.
+2. Real zones from a 2 km test result or heart rate (the trainers layer already reads heart rate monitors).
+3. History of sessions on the device, per rider; with it, stickers for turning up and rest days for under 14s
    (cycle-trainer-xbox's rewards) and a nudge past two rowing sessions a week.

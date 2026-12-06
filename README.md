@@ -38,6 +38,9 @@ start auto-rowing, `?cam=1` start in the high view. `#lite` is `?n=192&nc=96&dpr
   rowing, rapids for steady work, steep rapids, gorges and ledges for hard and all-out blocks. The course's
   heading is pulled back toward the valley's direction, so it never turns back on itself however long it
   grows.
+- **Effort shows on the river** (`src/game/raft.js`): the guide's paddle grips fully only as the raft moves
+  through the water, so rowing under target loses the line and finds the rocks, and a stopper holds a raft that
+  stops rowing. Custom interval sessions are built on the menu (`src/workout/custom.js`).
 - **The bed** is baked into a 25 cm grid over a 384 m square round the raft (`src/river/world.js`), with the
   drawn river (level and speed) at 1 m beside it. A worker (`src/river/worker.js`, `baker.js`) keeps its own
   copy of the course and bakes the next square before the solvers' windows reach the edge of this one; the
