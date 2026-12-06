@@ -69,10 +69,29 @@ Andy, 2026-12-06: "Yep carry on from 2" (2: grow the river to fit the session; 3
 - Known limit: with intervals as short as 40 s the river cannot line up with each block (a block is about
   150 m of river and the piece is chosen minutes ahead), so 10 x 40/20 reads as one hard stretch.
 
+## Built (fourth step): the river responds to effort
+
+The guide's paddle now bites only as the raft moves through the water: full grip at 1 m/s relative to the
+surface current, a quarter of it at none (a stern paddle can still pry). Nothing is scripted: a rower who is
+off target is slower, the guide holds the line worse, and the raft finds the rocks and the stoppers' sides.
+The stoppers already hold a raft that stops rowing (measured: 0 W is held at the big ledge; 120 to 300 W get
+out in 4 to 5.5 s).
+
+Measured over the first rapid (s 150 to 230 m, Just row, guide steering, `node tools/line.cjs WATTS 150 230`):
+
+| Power | Time | Mean off the line | Worst | Rock hits | Guide's grip |
+|---|---|---|---|---|---|
+| 0 W | did not get through in 80 s (stalls in the pool) | | | | |
+| 40 W | 74.5 s | 2.9 m | 5.5 m | 1 | 57% |
+| 180 W | 26.7 s | 1.6 m | 3.5 m | 0 | 70% |
+
+`?nobite` puts the old steering back (full grip at any speed) for comparison. The 1 m/s and the quarter are
+chosen, not sourced; Andy owns how it feels.
+
 ## Next, proposed
 
-1. The river responds to power (Andy chose it, next): a work block's rapid needs the target to get through.
-2. Custom intervals (build your own blocks).
+1. Custom intervals (build your own blocks).
+2. Possibly holes (ledges with no tongue) in all-out pieces, if the hard rapids do not ask enough.
 3. Real zones from a 2 km test result or heart rate (the trainers layer already reads heart rate monitors).
 4. History of sessions on the device, per rider; with it, stickers for turning up and rest days for under 14s
    (cycle-trainer-xbox's rewards) and a nudge past two rowing sessions a week.

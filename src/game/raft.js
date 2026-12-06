@@ -6,7 +6,9 @@
 //   - the hull is five drag points and eight contact points on its outline, not a meshed hull;
 //   - pitch and roll follow the water's surface under the hull through a spring; they do not feed back;
 //   - the raft does not push the water (the solver does not see it);
-//   - steering is a torque from the oars (the player's, or the guide's when the player leaves it);
+//   - steering is a torque from a paddle (the player's, or the guide's when the player leaves it), which bites
+//     only as the raft moves through the water: full at RAFT.steerSpeed relative to the surface current, a
+//     quarter of it at none (a stern paddle can still pry). So a raft that is not rowed drifts off the line;
 //   - the water it floats in is the depth-averaged flow less the stopper's roller (sim.js carries the roller as
 //     a backflow speed, since a depth-averaged solver has no vertical circulation).
 import { sampleBlock, surfaceVelocity } from '../river/sim.js';
@@ -20,6 +22,7 @@ export const RAFT = {
   contactK: 26000, contactDamp: 2400, contactFriction: 0.5,
   thrustPeak: 1200, // N at the middle of the drive, for a 180 W stroke
   steerTorque: 1500, rollerShare: 0.4, // N m
+  steerSpeed: 1.0, steerFloor: 0.25, // m/s through the water for full steering; the share left at none
 };
 
 export class Raft {
@@ -91,11 +94,15 @@ export class Raft {
     }
     // Oars
     Fx += this.thrust * fx; Fz += this.thrust * fz;
-    // Steering: from the player, else the guide aims at the line ahead.
+    // Steering: from the player, else the guide aims at the line ahead. The paddle bites as the raft moves
+    // through the water, which it does as it is rowed: speed along the hull relative to the surface current.
     let steer = input.steer;
     this.guiding = steer === 0 && input.guide;
     if (this.guiding) steer = this.guideSteer(input);
-    T -= steer * RAFT.steerTorque * (wetPts > 0 ? 1 : 0.1); // steer +1 turns right
+    const [cu, cv] = c.h > 0.02 ? surfaceVelocity(c.u, c.v, (c.roller ?? 0) * RAFT.rollerShare) : [0, 0];
+    const through = Math.abs((this.vx - cu) * fx + (this.vz - cv) * fz);
+    this.bite = RAFT.steerFloor + (1 - RAFT.steerFloor) * Math.min(1, through / RAFT.steerSpeed);
+    T -= steer * RAFT.steerTorque * this.bite * (wetPts > 0 ? 1 : 0.1); // steer +1 turns right
     // Yaw damping by the water beyond the point drags (the hull's broad turn).
     T -= 260 * this.yawRate * Math.abs(this.yawRate) * 4 + 120 * this.yawRate;
 

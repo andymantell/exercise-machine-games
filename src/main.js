@@ -161,6 +161,13 @@ async function start() {
   const warm = +(q.get('warm') ?? 4);
   // Fill both windows round the raft and let the water settle.
   const settle = async () => {
+    // A raft put far from the baked region (a tool's teleport): bake one round it first.
+    const m = 100;
+    if (raft.x - m < world.minx || raft.z - m < world.minz || raft.x + m > world.minx + REGION || raft.z + m > world.minz + REGION) {
+      if (regionJob) await regionJob;
+      const r = ahead(raft, AHEAD_C + 60);
+      await rebake(r.x, r.z);
+    }
     coarse.reset(ahead(raft, AHEAD_C).x, ahead(raft, AHEAD_C).z);
     sim.reset(ahead(raft, AHEAD).x, ahead(raft, AHEAD).z);
     await tick();
@@ -187,6 +194,7 @@ async function start() {
     return { w, B, h: w - B, u: c.tx * sp, v: c.tz * sp };
   };
 
+  if (q.has('nobite')) RAFT.steerFloor = 1; // steering as before: full bite whatever the raft's speed
   const machine = new Machine();
   if (q.has('auto')) machine.auto = true;
   if (q.has('spm')) machine.autoRate = +q.get('spm');
@@ -348,8 +356,10 @@ async function start() {
     document.body.appendChild(fpsBox);
   }
 
+  // ?dt=0.0333 steps every frame by a fixed time (headless tools, where a frame's real time means nothing).
+  const fixedDt = +(q.get('dt') ?? 0);
   function frame() {
-    const dt = Math.min(clock.getDelta(), 1 / 30);
+    const dt = fixedDt || Math.min(clock.getDelta(), 1 / 30);
     controls.update();
     if (controls.reset) {
       controls.reset = false;
@@ -463,7 +473,7 @@ async function start() {
     if (!q.has('shot')) requestAnimationFrame(frame);
   }
 
-  window.__game = { course, get world() { return world; }, valley, sim, coarse, get raft() { return raft; }, machine, controls, camera, renderer, scene, spray, get workout() { return workout; }, machineLog, finish, place: (s) => { raft = placeRaft(s); lastS = s; }, get region() { return regionJob ? 'baking' : world.minx + ',' + world.minz; }, frame, stats: () => ({ frames, simMs }) };
+  window.__game = { course, get world() { return world; }, valley, sim, coarse, get raft() { return raft; }, machine, controls, camera, renderer, scene, spray, get workout() { return workout; }, machineLog, finish, place: (s) => { raft = placeRaft(s); lastS = s; }, settle, get region() { return regionJob ? 'baking' : world.minx + ',' + world.minz; }, frame, stats: () => ({ frames, simMs }) };
   if (q.has('shot')) { window.__ready = true; frame(); } else requestAnimationFrame(frame);
 }
 
