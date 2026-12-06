@@ -15,6 +15,9 @@ import { RiverSound } from './game/sound.js';
 import { Workout } from './workout/engine.js';
 import { SESSIONS, planOf } from './workout/sessions.js';
 import { sessionMenu, sessionPanel, summaryHtml, fmtTime } from './workout/ui.js';
+import { MachineLog } from './workout/machine-log.js';
+import { Coach } from './workout/coach.js';
+import { loadRiders, saveRiders, cleanRider, learnedSteady } from './workout/riders.js';
 
 const q = new URLSearchParams(location.search);
 // #lite (the only switch that survives some hosts, which pass a #name but no query): a smaller window, fewer pixels.
@@ -184,7 +187,13 @@ async function start() {
   if (q.has('cam')) controls.camera = +q.get('cam');
   const sound = new RiverSound();
   // A real rower or cross trainer over Bluetooth: each stroke it reports drives the machine, with its power.
-  const panel = new ConnectPanel({ onTrainer: (t) => driveMachine(t, machine) });
+  // The machine log notes the fan or resistance setting and where the watts came from, for the panel and summary.
+  const machineLog = new MachineLog();
+  const panel = new ConnectPanel({ onTrainer: (t) => {
+    driveMachine(t, machine);
+    machineLog.use(t);
+    t.on('sample', (s) => machineLog.sample(s));
+  } });
   for (const id of ['#btn-connect', '#intro-connect']) $(id)?.addEventListener('click', () => panel.open());
   const hud = { time: $('#hud-time'), dist: $('#hud-dist'), spm: $('#hud-spm'), speed: $('#hud-speed'), reach: $('#hud-reach'), auto: $('#btn-auto') };
 
@@ -196,16 +205,40 @@ async function start() {
   const clock = new THREE.Clock();
 
   // The session: chosen on the intro card (?session=id picks one for scripted runs).
-  const menu = sessionMenu($('#session-menu'));
-  let workout = null, sessionName = '', justRow = true, lap = 1, lastDrive = machine.driveStart;
+  const riders = loadRiders();
+  const menu = sessionMenu($('#session-menu'), riders, saveRiders);
+  let workout = null, session = null, rider = null, coach = null, sessionName = '', justRow = true, lap = 1, lastDrive = machine.driveStart;
+  // The guide's calls: a line on screen, and spoken where the browser can (and the rower wants it).
+  const calloutEl = $('#callout');
+  let voice = true, calloutTimer = 0;
+  const say = (text, tone) => {
+    calloutEl.textContent = text;
+    calloutEl.className = `on ${tone}`;
+    clearTimeout(calloutTimer);
+    calloutTimer = setTimeout(() => { calloutEl.className = ''; }, 3500);
+    if (voice && globalThis.speechSynthesis) {
+      speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.rate = 1.05;
+      speechSynthesis.speak(u);
+    }
+  };
   const panelEl = $('#session');
   const sessionUi = sessionPanel(panelEl, () => workout?.skip());
   const begin = (c) => {
-    workout = new Workout(planOf(c.session, { warmup: c.warmup }), { steadyWatts: c.steadyWatts });
+    session = c.session; rider = c.rider; voice = c.voice !== false;
+    workout = new Workout(planOf(c.session, { warmup: c.warmup }), { steadyWatts: rider.steadyWatts, intensity: rider.intensity });
+    coach = new Coach(say, { young: c.young });
+    // A rider's steady pace moves the raft as anyone's does (machine.js reference).
+    machine.reference = 1.2 * rider.steadyWatts;
     justRow = c.session.id === 'just-row';
     sessionName = `${c.session.group === c.session.name ? '' : `${c.session.group}: `}${c.session.name}`;
   };
-  if (running) begin({ session: SESSIONS.find((x) => x.id === q.get('session')) ?? SESSIONS[0], warmup: !q.has('nowarm'), steadyWatts: +(q.get('steady') ?? 150) });
+  if (running) {
+    const age = +(q.get('age') ?? 0);
+    begin({ session: SESSIONS.find((x) => x.id === q.get('session')) ?? SESSIONS[0], warmup: !q.has('nowarm'), voice: false,
+      rider: cleanRider({ name: 'Test', age, steadyWatts: q.get('steady') ?? 150, intensity: q.get('int') ?? 100 }), young: age > 0 && age < 14 });
+  }
   $('#start').addEventListener('click', () => {
     begin(menu.choice());
     $('#intro').hidden = true;
@@ -216,8 +249,15 @@ async function start() {
   const finish = (title) => {
     finished = true;
     workout.finish();
+    const extra = [];
+    const learnt = learnedSteady(rider, workout, session);
+    if (learnt) {
+      extra.push(`${rider.name}'s steady watts went up from ${learnt.from} to ${learnt.to}: you held more than your steady for ten minutes.`);
+      const r = riders.list.find((x) => x.id === rider.id);
+      if (r) { r.steadyWatts = learnt.to; saveRiders(riders); }
+    }
     $('#finish-title').textContent = title;
-    $('#summary').innerHTML = summaryHtml(workout, title === 'Take-out' ? 'You made it down the river.' : `${sessionName}${lap > 1 ? `, ${lap} runs of the river` : ''}.`);
+    $('#summary').innerHTML = summaryHtml(workout, title === 'Take-out' ? 'You made it down the river.' : `${sessionName}${lap > 1 ? `, ${lap} runs of the river` : ''}.`, machineLog.describe(), extra);
     $('#finish').hidden = false;
     panelEl.hidden = true;
   };
@@ -290,7 +330,7 @@ async function start() {
       machine.update(dt); raceTime += dt;
       if (machine.driveStart !== lastDrive) { lastDrive = machine.driveStart; workout?.stroke(); }
       const watts = machine.phase.rowing ? machine.power : 0;
-      if (workout) { workout.update(dt, watts); sessionUi.update(workout, watts); }
+      if (workout) { workout.update(dt, watts); coach.update(dt, workout, watts); sessionUi.update(workout, watts, machineLog.now()); }
       if (workout?.done && !finished) finish('Session done');
     }
 
@@ -383,7 +423,7 @@ async function start() {
     if (!q.has('shot')) requestAnimationFrame(frame);
   }
 
-  window.__game = { course, world, sim, coarse, get raft() { return raft; }, machine, controls, camera, renderer, scene, spray, pines, get workout() { return workout; }, finish, frame, stats: () => ({ frames, simMs }) };
+  window.__game = { course, world, sim, coarse, get raft() { return raft; }, machine, controls, camera, renderer, scene, spray, pines, get workout() { return workout; }, machineLog, finish, frame, stats: () => ({ frames, simMs }) };
   if (q.has('shot')) { window.__ready = true; frame(); } else requestAnimationFrame(frame);
 }
 

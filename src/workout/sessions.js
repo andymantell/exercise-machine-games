@@ -18,15 +18,28 @@ export const EFFORTS = {
   max: { lo: 1.5, hi: Infinity, name: 'all out' },
 };
 
+// Young rowers. British Rowing's "How much and how often?" puts rowers aged 11 and over at level 1: skill
+// development only, at most 2 rowing sessions a week of 30 to 40 minutes
+// (https://www.britishrowing.org/wp-content/uploads/2019/03/How-Much-How-Often-210219.pdf). It says nothing about
+// rowing machines in particular; treating machine sessions the same is this game's reading. Level 2 starts at 13;
+// the game keeps the under-14 line the cycle game uses, the stricter of the two. So under 14: only the sessions
+// marked young (no target, or steady and at most 40 minutes with a warm-up), no tests or all-out intervals.
+export const YOUNG_UNDER = 14;
+export const isYoung = (age) => age > 0 && age < YOUNG_UNDER;
+export const sessionsFor = (age) => (isYoung(age) ? SESSIONS.filter((s) => s.young) : SESSIONS);
+
+// Intensity: every target power in a session, as a % of the recipe (the cycle game's range).
+export const INTENSITY = { min: 70, max: 130, step: 5 };
+
 const work = (o) => ({ kind: 'work', ...o });
 const rest = (time) => ({ kind: 'rest', time, effort: null, label: 'Rest' });
 const repeat = (n, f) => Array.from({ length: n }, (_, i) => f(i)).flat();
 
 export const SESSIONS = [
-  { id: 'just-row', group: 'Just row', name: 'Just row', blurb: 'No target. Row to the take-out.', blocks: [{ kind: 'free', effort: null, label: 'Row' }], warmable: false },
+  { id: 'just-row', group: 'Just row', name: 'Just row', blurb: 'No target. Row to the take-out.', blocks: [{ kind: 'free', effort: null, label: 'Row' }], warmable: false, young: true },
   ...[10, 20, 30, 45].map((m) => ({
     id: `steady-${m}`, group: 'Steady', name: `${m} min`, blurb: `${m} minutes at an easy, conversational effort.`,
-    blocks: [work({ time: m * 60, effort: 'steady', label: 'Steady' })],
+    blocks: [work({ time: m * 60, effort: 'steady', label: 'Steady' })], young: m <= 30,
   })),
   { id: 'dist-2k', group: 'Distance', name: '2 km test', blurb: '2,000 m as fast as you can hold.', blocks: [work({ dist: 2000, effort: 'max', label: '2 km' })] },
   { id: 'dist-5k', group: 'Distance', name: '5 km', blurb: '5,000 m, steady.', blocks: [work({ dist: 5000, effort: 'steady', label: '5 km' })] },

@@ -6,6 +6,7 @@ export class SimulatedTrainer extends Trainer {
   static id = 'simulated';
   static label = 'Simulated rower';
   static kind = 'rower';
+  static powerSource = 'simulated';
 
   constructor({ rate = 24, power = 180, driveTime = 0.75, kind = 'rower', ...opts } = {}) {
     super(opts);

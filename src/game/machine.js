@@ -12,6 +12,10 @@ export class Machine {
     this.auto = false; // rows by itself at autoRate
     this.autoRate = 24;
     this.now = 0;
+    // The power that counts as a full stroke on the river. Set from the rider's steady watts, so a child rowing
+    // their own steady pace moves the raft as an adult rowing theirs does: the river is the same difficulty for
+    // both. A stated game choice, not physics.
+    this.reference = 180;
   }
 
   // A stroke starts, with its power in watts (a firm stroke on a rower is about 150 to 250 W).
@@ -47,8 +51,8 @@ export class Machine {
   thrust(peak) {
     const since = this.now - this.driveStart;
     if (since > this.driveTime) return 0;
-    // In proportion to the stroke's power (a hard stroke counts in full; capped at 3x a 180 W stroke).
-    return peak * Math.sin((Math.PI * since) / this.driveTime) * Math.min(3, this.power / 180);
+    // In proportion to the stroke's power (a reference stroke counts in full; capped at 3x one).
+    return peak * Math.sin((Math.PI * since) / this.driveTime) * Math.min(3, this.power / this.reference);
   }
 }
 

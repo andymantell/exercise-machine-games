@@ -82,6 +82,8 @@ export class Concept2Pm5 extends BleTrainer {
   static id = 'concept2-pm5';
   static label = 'Concept2 PM5';
   static kind = 'rower';
+  // The PM measures the flywheel's slowing each stroke (that is the drag factor) and works power out from it.
+  static powerSource = 'measured';
   // PM5s advertise as "PM5 <serial>".
   static bluetooth = { filters: [{ namePrefix: 'PM5' }, { services: [PM5.deviceInfo] }], optionalServices: [PM5.deviceInfo, PM5.control, PM5.rowing] };
   static score(services, name) { return services.has(PM5.rowing) || /^PM5\b/.test(name ?? '') ? 50 : 0; }
