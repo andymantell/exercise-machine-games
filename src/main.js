@@ -222,7 +222,7 @@ async function start() {
 
   // The session: chosen on the intro card (?session=id picks one for scripted runs).
   const riders = loadRiders();
-  const menu = sessionMenu($('#session-menu'), riders, saveRiders);
+  const menu = sessionMenu($('#session-menu'), riders, saveRiders, (ok) => { $('#start').disabled = !ok; });
   let workout = null, session = null, rider = null, coach = null, sessionName = '', lastDrive = machine.driveStart;
   // The guide's calls: a line on screen, and spoken where the browser can (and the rower wants it).
   const calloutEl = $('#callout');

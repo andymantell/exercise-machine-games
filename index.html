@@ -63,6 +63,13 @@ button.on { border-color: var(--orange); background: rgba(232, 80, 31, 0.3); }
 #callout.low { color: #ffb38f; } #callout.high { color: #9fd3ff; } #callout.good { color: #a6f0b4; }
 #session-menu .opts input[type=text] { width: 130px; font: 600 16px Barlow, sans-serif; padding: 6px; border: 2px solid #c9d3d1; border-radius: 8px; }
 #session-menu .hint, #summary .note { font-size: 14px; opacity: .8; margin: 4px 0 6px; }
+#session-menu .custom-edit { background: #f3f6f5; border-radius: 10px; padding: 8px 10px; margin: 6px 0; }
+#session-menu .custom-edit .row { display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; margin: 4px 0; font-size: 15px; }
+#session-menu .custom-edit input, #session-menu .custom-edit select { font: 600 16px Barlow, sans-serif; padding: 5px; border: 2px solid #c9d3d1; border-radius: 8px; background: #fff; }
+#session-menu .custom-edit input[type=number] { width: 56px; } #session-menu .custom-edit input[type=text] { width: 64px; }
+#session-menu .custom-edit .problem { color: #c0392b; font-weight: 600; margin: 4px 0; min-height: 0; }
+#session-menu .custom-edit .row button { width: auto; min-height: 34px; padding: 0 12px; background: #fff; color: var(--ink); border: 2px dashed #c9d3d1; border-radius: 8px; font: 700 16px Barlow, sans-serif; backdrop-filter: none; }
+#start:disabled { opacity: .4; }
 #session-menu .chips button.del { border-style: dashed; opacity: .7; }
 #session .mach { font-size: 12px; opacity: .6; margin-top: 2px; }
 #summary .mach { font-size: 13px; opacity: .75; }
