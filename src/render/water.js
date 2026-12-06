@@ -240,37 +240,9 @@ export function makeSimWater(sim, noise, env, { rect = 'uWindow', hole = null, c
   return mesh;
 }
 
-// The river beyond the window, as drawn: a flat surface at the drawn level with the drawn velocity.
-export function makeFarWater(course, noise, env, { rect = 'uWindow' } = {}) {
-  const rows = [], dsStep = 1.5;
-  const cols = 24;
-  const pos = [], depth = [], vel = [];
-  for (let s = 0; s <= course.length; s += dsStep) {
-    const hw = course.halfWidthAt(s) * 1.25 + 3;
-    const lvl = course.levelAt(s), sp = course.speedAt(s), c = course.centreAt(s);
-    for (let j = 0; j <= cols; j++) {
-      const n = -hw + (2 * hw * j) / cols;
-      const p = course.worldAt(s, n);
-      const b = course.bedSN(s, n);
-      pos.push(p.x, lvl, p.z);
-      depth.push(lvl - b);
-      const d = Math.max(0, lvl - b);
-      vel.push(c.tx * sp * Math.min(1.3, d), c.tz * sp * Math.min(1.3, d));
-    }
-    rows.push(s);
-  }
-  const idx = [];
-  for (let r = 0; r < rows.length - 1; r++)
-    for (let j = 0; j < cols; j++) {
-      const a = r * (cols + 1) + j, b = a + 1, c = a + cols + 1, d = c + 1;
-      idx.push(a, b, c, b, d, c);
-    }
-  const geo = new THREE.BufferGeometry();
-  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-  geo.setAttribute('depth', new THREE.Float32BufferAttribute(depth, 1));
-  geo.setAttribute('vel', new THREE.Float32BufferAttribute(vel, 2));
-  geo.setIndex(idx);
-  geo.computeBoundingSphere();
+// The river beyond the windows, as drawn: a flat surface at the drawn level with the drawn velocity,
+// a stretch at a time (river/valley.js waterChunk makes the arrays).
+export function makeFarWaterMaterial(noise, env, { rect = 'uWindow' } = {}) {
   const mat = new THREE.ShaderMaterial({
     glslVersion: THREE.GLSL3,
     transparent: true,
@@ -292,7 +264,16 @@ export function makeFarWater(course, noise, env, { rect = 'uWindow' } = {}) {
         outColor = shadeWater(true);
       }`,
   });
-  const mesh = new THREE.Mesh(geo, mat);
+  return mat;
+}
+export function makeFarWaterMesh(data, material) {
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(data.pos, 3));
+  geo.setAttribute('depth', new THREE.BufferAttribute(data.depth, 1));
+  geo.setAttribute('vel', new THREE.BufferAttribute(data.vel, 2));
+  geo.setIndex(new THREE.BufferAttribute(data.idx, 1));
+  geo.computeBoundingSphere();
+  const mesh = new THREE.Mesh(geo, material);
   mesh.renderOrder = 1;
   return mesh;
 }

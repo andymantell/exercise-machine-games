@@ -32,8 +32,17 @@ start auto-rowing, `?cam=1` start in the high view. `#lite` is `?n=192&nc=96&dpr
   channel deeper on the outside of bends, boulders in the rapids and along the banks, ribs of rock across the
   rapids, ledges that are river-wide stoppers, and a spur of rock at the head of each pool below a drop
   that throws a big eddy beside the line. The line always has water on it (`test/course.test.js`).
-- **The bed** is baked once into a 25 cm grid (`src/river/world.js`), with the drawn river (level and speed)
-  at 1 m beside it.
+- **The river grows to fit the session** (`src/river/plan.js`): Just row is the fixed run to the take-out;
+  every other session grows its river about 650 m ahead of the raft, a piece at a time, each piece as hard as
+  the block the session will be in when the raft gets there: pools and riffles for warming up, resting and easy
+  rowing, rapids for steady work, steep rapids, gorges and ledges for hard and all-out blocks. The course's
+  heading is pulled back toward the valley's direction, so it never turns back on itself however long it
+  grows.
+- **The bed** is baked into a 25 cm grid over a 384 m square round the raft (`src/river/world.js`), with the
+  drawn river (level and speed) at 1 m beside it. A worker (`src/river/worker.js`, `baker.js`) keeps its own
+  copy of the course and bakes the next square before the solvers' windows reach the edge of this one; the
+  windows then move onto it with their water. It also makes the valley a 100 m stretch at a time
+  (`src/river/valley.js`, `src/render/valley.js`), from 160 m behind the raft to about 500 m ahead.
 - **The water** (`src/river/sim.js`) is a WebGL2 port of skate-game's shallow-water solver
   (`native/src/river_swe.cpp`): Kurganov-Noelle-Petrova central-upwind fluxes with the hydrostatic
   reconstruction, second order, well balanced, wet and dry, Manning friction, SSP Runge-Kutta; and its
@@ -53,7 +62,7 @@ start auto-rowing, `?cam=1` start in the high view. `#lite` is `?n=192&nc=96&dpr
   Mueller 2010 (steep, rising, convex crests; water pouring over a lip). They leave with the water's own
   velocity and a little spread, so they fan out of the flow rather than squirting up. Spray flies and is
   drawn streaked along its motion, foam rides the surface as flat flecks, bubbles rise under it. Look only.
-- **The valley** (`src/render/land.js`, `src/render/trees.js`): pines grown by
+- **The valley** (`src/render/valley.js`, `src/render/trees.js`): pines grown by
   [EZ-Tree](https://github.com/dgreenheck/ez-tree) (@dgreenheck/ez-tree 1.1.0, MIT, Daniel Greenheck), three
   variants grown at load and instanced; full detail within 40 m of the camera, sparser to 170 m, low cones
   beyond (`?pines=0` for cones only).

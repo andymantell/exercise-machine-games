@@ -53,14 +53,26 @@ cycle trainer xbox repo on that note".
   steady watts to that average (never lowered by a session). Rule chosen, like the cycle game's FTP from the best
   20 minutes.
 
+## Built (third step): a river that fits the session
+
+Andy, 2026-12-06: "Yep carry on from 2" (2: grow the river to fit the session; 3: the river responds to effort;
+4: custom intervals).
+
+- The river grows about 650 m ahead of the raft, a piece (200 to 350 m) at a time (`src/river/plan.js`). Each
+  piece is as hard as the block the session will be in when the raft reaches it, at the raft's average speed
+  over the last half minute and the rider's steady watts (`Workout.blockAfter`): 0 calm (warm-up, rest,
+  cool-down, easy) pools and riffles; 1 steady, rapids at 2.4 to 3.2%; 2 hard, steep rapids, a gorge or a ledge
+  with a tongue; 3 all out, the same with bigger drops. Chosen, not sourced.
+- Just row stays the fixed run to the take-out. The laps back to the put-in are gone.
+- The solvers read a 384 m square of baked bed round the raft, baked again ahead by a worker; the valley is made
+  in 100 m stretches by the same worker. Nothing has to be built for the whole course any more.
+- Known limit: with intervals as short as 40 s the river cannot line up with each block (a block is about
+  150 m of river and the piece is chosen minutes ahead), so 10 x 40/20 reads as one hard stretch.
+
 ## Next, proposed
 
-1. **A river that fits the session**: grown in pieces as the raft goes, rapids during work blocks and pools during
-   rest, so an hour's session is an hour of new river. Needs the world (bed and guess grids) streamed in tiles
-   instead of baked once for the whole course.
+1. The river responds to power (Andy chose it, next): a work block's rapid needs the target to get through.
 2. Custom intervals (build your own blocks).
 3. Real zones from a 2 km test result or heart rate (the trainers layer already reads heart rate monitors).
 4. History of sessions on the device, per rider; with it, stickers for turning up and rest days for under 14s
    (cycle-trainer-xbox's rewards) and a nudge past two rowing sessions a week.
-5. The river responds to power (Andy chose it): work blocks are rapids that need the target, rest blocks pools.
-   Goes with 1.
