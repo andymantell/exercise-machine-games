@@ -8,10 +8,14 @@ import { EFFORTS } from './sessions.js';
 export const ergSpeed = (watts) => (watts > 0 ? Math.cbrt(watts / 2.8) : 0);
 
 export class Workout {
-  // blocks: from planOf(); steadyWatts: the rower's own steady power, which the effort bands scale from.
-  constructor(blocks, { steadyWatts = 150 } = {}) {
-    this.blocks = blocks.map((b) => ({ ...b, elapsed: 0, metres: 0, joules: 0, strokes: 0 }));
+  // blocks: from planOf(); steadyWatts: the rower's own steady power, which the effort bands scale from;
+  // intensity: % of the recipe's target powers (sessions.js INTENSITY).
+  constructor(blocks, { steadyWatts = 150, intensity = 100 } = {}) {
+    this.blocks = blocks.map((b) => ({ ...b, elapsed: 0, metres: 0, joules: 0, strokes: 0, inBand: 0 }));
     this.steadyWatts = steadyWatts;
+    this.intensity = intensity;
+    this.trace = []; // watts each whole second rowed, for bestAverage
+    this.acc = { t: 0, j: 0 };
     this.index = 0;
     this.time = 0;
     this.metres = 0;
@@ -25,7 +29,8 @@ export class Workout {
   target(block = this.block) {
     const e = block && block.effort && EFFORTS[block.effort];
     if (!e) return null;
-    return { lo: Math.round(e.lo * this.steadyWatts), hi: e.hi === Infinity ? null : Math.round(e.hi * this.steadyWatts), name: e.name };
+    const w = (this.steadyWatts * this.intensity) / 100;
+    return { lo: Math.round(e.lo * w), hi: e.hi === Infinity ? null : Math.round(e.hi * w), name: e.name };
   }
 
   // What is left of the block: { time } or { dist }, or null for an open block.
@@ -46,6 +51,10 @@ export class Workout {
     if (b.time) step = Math.min(step, b.time - b.elapsed);
     if (b.dist && v > 0) step = Math.min(step, (b.dist - b.metres) / v);
     b.elapsed += step; b.metres += v * step; b.joules += watts * step;
+    this.acc.t += step; this.acc.j += watts * step;
+    while (this.acc.t >= 1) { const w1 = this.acc.j / this.acc.t; this.trace.push(w1); this.acc.t -= 1; this.acc.j = w1 * this.acc.t; }
+    const t = this.target(b);
+    if (t && watts >= t.lo && (t.hi == null || watts <= t.hi)) b.inBand += step;
     this.time += step; this.metres += v * step;
     const ended = (b.time && b.elapsed >= b.time - 1e-9) || (b.dist && b.metres >= b.dist - 1e-6);
     if (!ended) return null;
@@ -53,6 +62,19 @@ export class Workout {
     if (this.index >= this.blocks.length) this.done = true;
     if (!this.done && dt - step > 1e-9) this.update(dt - step, watts);
     return b;
+  }
+
+  // The best average power over `seconds` in a row, or 0 if the session was shorter.
+  bestAverage(seconds) {
+    const t = this.trace;
+    if (t.length < seconds) return 0;
+    let sum = 0, best = 0;
+    for (let i = 0; i < t.length; i++) {
+      sum += t[i];
+      if (i >= seconds) sum -= t[i - seconds];
+      if (i >= seconds - 1) best = Math.max(best, sum / seconds);
+    }
+    return best;
   }
 
   stroke() { if (this.block) this.block.strokes++; }
@@ -73,6 +95,7 @@ export class Workout {
       watts: b.elapsed > 0 ? b.joules / b.elapsed : 0,
       spm: b.elapsed > 0 ? (b.strokes * 60) / b.elapsed : 0,
       pace: b.metres > 0 ? (500 * b.elapsed) / b.metres : null, // s per 500 m
+      band: this.target(b) ? b.inBand / b.elapsed : null, // share of the block's time inside its target band
     }));
   }
 }

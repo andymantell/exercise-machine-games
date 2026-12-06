@@ -26,7 +26,16 @@
 //   resistance    the machine's own resistance level (unitless, machine's scale)
 //   strokePhase   'drive' | 'recovery' | 'idle', where the machine can tell
 //   driveTime     s, the last drive; recoveryTime s, the last recovery; driveLength m, the last drive's length
-//   dragFactor    Concept2's drag factor
+//   dragFactor    Concept2's drag factor: the fan's damper setting as the monitor measures it from how fast the
+//                 flywheel slows. Air machines from other makers report a fan or resistance level in `resistance`.
+//
+// Where a machine's power comes from, as the class's static powerSource (read it as trainer.powerSource):
+//   'measured'    the machine works power out from the flywheel itself, so the fan or damper setting is already in
+//                 it (Concept2's monitors).
+//   'machine'     the machine reports power, but how it gets it is not known: some measure, some look it up from
+//                 the level and the stroke rate. The default, and what FTMS machines are until one is known.
+//   'simulated'   no machine; a test or a stand-in.
+// A machine that reports no power at all is told apart by its samples (power undefined): the game estimates.
 //
 // Bluetooth adapters also emit 'raw' { characteristic, bytes } for every message, for working out a new machine.
 import { Emitter } from './emitter.js';
@@ -38,6 +47,7 @@ export class Trainer extends Emitter {
   static id = 'trainer';
   static label = 'Trainer';
   static kind = undefined;
+  static powerSource = 'machine';
 
   constructor({ clock = now } = {}) {
     super();
@@ -49,6 +59,7 @@ export class Trainer extends Emitter {
   }
 
   get kind() { return this.latest.kind; }
+  get powerSource() { return this.constructor.powerSource; }
 
   async connect() { throw new Error(`${this.constructor.name} does not implement connect()`); }
   async disconnect() { this.setState('disconnected'); }

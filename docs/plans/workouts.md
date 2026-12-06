@@ -22,6 +22,37 @@ menu where you choose between intervals or other exercise types - I'll take your
 - **Too short a course**: until the river grows to fit, a session that outlasts the river carries the raft back to
   the put-in for another run. Just row ends at the take-out.
 
+## Built (second step): machines, targets that talk, riders
+
+Andy, 2026-12-06, on the fan's 1-10 lever: "Its a concept 2 but we should try and cope with other machines that
+might be added. So long as we can do that without compromising the concept2 code". On targets he chose "Both"
+(the guide's calls and an in-band score now; the river responding to power later). And: "My 11 year old will
+probably do this for fun - so we should have difficulty modes in some way"; "Can we learn anything from the
+cycle trainer xbox repo on that note".
+
+- **The damper and the watts.** Targets are watts, so they hold at any damper. A Concept2 monitor measures the
+  flywheel's slowing (the drag factor) and works power out from it, so the damper is in the watts
+  ([Concept2](https://concept2.co.uk/node/108)). Every adapter now says where its power comes from
+  (`Trainer.powerSource`: measured for the PM5, machine for FTMS until a machine is known, simulated), and a
+  machine that sends no power is marked estimated. `src/workout/machine-log.js` keeps the drag factor (or another
+  machine's level) for the panel and the summary, with a line on where the watts came from.
+- **The guide's calls** (`src/workout/coach.js`): each block as it starts, ten seconds left, and "dig in" or
+  "ease off" after 4 s off the band on 3 s smoothed watts, no more than one every 15 s. On screen and spoken
+  (speechSynthesis; "Guide speaks" in the menu). Timings chosen.
+- **In band**: the share of each block's time inside its target, in the summary.
+- **Riders** (`src/workout/riders.js`, from cycle-trainer-xbox's profiles): name, age, steady watts and an
+  intensity of 70-130% that scales every target (the cycle game's range). Kept in localStorage.
+- **Under 14** (cycle-trainer-xbox's line, after British Cycling): only Just row and steady rows up to 30 min,
+  no tests or all-out intervals; the guide never says push or ease off, only praises 30 s in band. British
+  Rowing's [How much and how often?](https://www.britishrowing.org/wp-content/uploads/2019/03/How-Much-How-Often-210219.pdf)
+  puts rowers from 11 at level 1: skill development only, at most 2 rowing sessions a week, 30-40 min. It says
+  nothing on machines in particular; treating machine sessions the same is our reading.
+- **The river is the same difficulty for everyone**: a stroke at 1.2 x the rider's steady watts moves the raft as
+  a 180 W stroke used to (`Machine.reference`). A stated game choice, not physics.
+- **Steady watts learned**: in a steady session, 10 minutes in a row above the rider's steady band raises their
+  steady watts to that average (never lowered by a session). Rule chosen, like the cycle game's FTP from the best
+  20 minutes.
+
 ## Next, proposed
 
 1. **A river that fits the session**: grown in pieces as the raft goes, rapids during work blocks and pools during
@@ -29,4 +60,7 @@ menu where you choose between intervals or other exercise types - I'll take your
    instead of baked once for the whole course.
 2. Custom intervals (build your own blocks).
 3. Real zones from a 2 km test result or heart rate (the trainers layer already reads heart rate monitors).
-4. History of sessions on the device.
+4. History of sessions on the device, per rider; with it, stickers for turning up and rest days for under 14s
+   (cycle-trainer-xbox's rewards) and a nudge past two rowing sessions a week.
+5. The river responds to power (Andy chose it): work blocks are rapids that need the target, rest blocks pools.
+   Goes with 1.

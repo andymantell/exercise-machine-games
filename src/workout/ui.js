@@ -1,5 +1,6 @@
 // The session menu (on the intro card), the panel for the block being rowed, and the summary at the end.
-import { SESSIONS } from './sessions.js';
+import { INTENSITY, YOUNG_UNDER, isYoung, sessionsFor } from './sessions.js';
+import { cleanRider } from './riders.js';
 
 const fmtTime = (s) => {
   s = Math.max(0, Math.round(s));
@@ -12,38 +13,85 @@ export { fmtTime };
 
 const STORE = 'white-water.session';
 
-// Builds the menu into `el`. Returns { choice() } giving { session, warmup, steadyWatts }.
-export function sessionMenu(el) {
+// Builds the menu into `el`: who is rowing, then the session. Returns { choice() } giving
+// { session, warmup, rider, young }, and saves the riders. riders: from loadRiders(); save(riders) keeps them.
+export function sessionMenu(el, riders, save) {
   let saved = {};
   try { saved = JSON.parse(localStorage.getItem(STORE) || '{}'); } catch { saved = {}; }
-  let picked = SESSIONS.find((s) => s.id === saved.id) ?? SESSIONS[0];
-  const groups = [...new Set(SESSIONS.map((s) => s.group))];
-  el.innerHTML = groups.map((g) => `<h2>${esc(g)}</h2><div class="chips">${SESSIONS.filter((s) => s.group === g)
-    .map((s) => `<button type="button" data-id="${s.id}">${esc(s.name)}</button>`).join('')}</div>`).join('') +
-    `<p class="blurb"></p>
-     <div class="opts">
-       <label><input type="checkbox" id="opt-warm"> 5 min warm-up and cool-down</label>
-       <label>Your steady watts <input type="number" id="opt-watts" min="40" max="600" step="5"></label>
-     </div>`;
-  const warm = el.querySelector('#opt-warm'), watts = el.querySelector('#opt-watts'), blurb = el.querySelector('.blurb');
+  let rider = riders.list.find((r) => r.id === riders.last) ?? riders.list[0];
+  let picked = null;
+  el.innerHTML = `<h2>Who's rowing</h2><div class="chips riders"></div>
+    <div class="opts rider">
+      <label>Name <input type="text" id="opt-name" maxlength="24"></label>
+      <label>Age <input type="number" id="opt-age" min="0" max="120" placeholder="adult"></label>
+      <label>Steady watts <input type="number" id="opt-watts" min="20" max="600" step="5"></label>
+      <label>Intensity <input type="range" id="opt-int" min="${INTENSITY.min}" max="${INTENSITY.max}" step="${INTENSITY.step}"> <b id="opt-int-v"></b></label>
+    </div>
+    <p class="hint"></p>
+    <div class="sessions"></div>
+    <p class="blurb"></p>
+    <div class="opts">
+      <label><input type="checkbox" id="opt-warm"> 5 min warm-up and cool-down</label>
+      <label><input type="checkbox" id="opt-voice"> Guide speaks</label>
+    </div>`;
+  const $ = (q) => el.querySelector(q);
+  const name = $('#opt-name'), age = $('#opt-age'), watts = $('#opt-watts'), int = $('#opt-int'), intV = $('#opt-int-v');
+  const warm = $('#opt-warm'), voice = $('#opt-voice'), blurb = $('.blurb'), hint = $('.hint'), sess = $('.sessions'), chips = $('.riders');
   warm.checked = saved.warmup ?? true;
-  watts.value = saved.steadyWatts ?? 150;
-  const show = () => {
-    for (const b of el.querySelectorAll('.chips button')) b.setAttribute('aria-pressed', String(b.dataset.id === picked.id));
+  voice.checked = saved.voice ?? true;
+
+  const drawRiders = () => {
+    chips.innerHTML = riders.list.map((r) => `<button type="button" data-rider="${r.id}" aria-pressed="${r.id === rider.id}">${esc(r.name)}</button>`).join('') +
+      '<button type="button" data-rider="+">+ Add</button>' +
+      (riders.list.length > 1 ? '<button type="button" data-rider="-" class="del">Remove</button>' : '');
+  };
+  const drawSessions = () => {
+    const list = sessionsFor(rider.age);
+    if (!picked || !list.includes(picked)) picked = list.find((x) => x.id === saved.id) ?? list[0];
+    const groups = [...new Set(list.map((x) => x.group))];
+    sess.innerHTML = groups.map((g) => `<h2>${esc(g)}</h2><div class="chips">${list.filter((x) => x.group === g)
+      .map((x) => `<button type="button" data-id="${x.id}" aria-pressed="${x === picked}">${esc(x.name)}</button>`).join('')}</div>`).join('');
     blurb.textContent = picked.blurb;
     warm.disabled = picked.warmable === false;
+    hint.textContent = isYoung(rider.age)
+      ? `Under ${YOUNG_UNDER}: rowing for fun and skill. Free rows and steady rows up to 30 minutes, no tests or all-out intervals, and no more than two rowing sessions a week (British Rowing's advice from age 11).`
+      : 'Not sure of your steady watts? Row 10 minutes at a pace you could chat at and use the average. Steady rows raise it for you when you beat it.';
   };
+  const drawRider = () => {
+    name.value = rider.name; age.value = rider.age || ''; watts.value = rider.steadyWatts; int.value = rider.intensity;
+    intV.textContent = `${rider.intensity}%`;
+    drawRiders(); drawSessions();
+  };
+  const commit = () => {
+    const i = riders.list.indexOf(rider);
+    rider = riders.list[i] = cleanRider({ ...rider, name: name.value, age: age.value, steadyWatts: watts.value, intensity: int.value });
+    riders.last = rider.id;
+    intV.textContent = `${rider.intensity}%`;
+    save(riders);
+    drawRiders(); drawSessions();
+  };
+  for (const f of [name, age, watts]) f.addEventListener('change', commit);
+  int.addEventListener('input', commit);
   el.addEventListener('click', (e) => {
-    const b = e.target.closest('.chips button');
+    const r = e.target.closest('[data-rider]');
+    if (r) {
+      if (r.dataset.rider === '+') { rider = cleanRider({ name: `Rower ${riders.list.length + 1}` }); riders.list.push(rider); }
+      else if (r.dataset.rider === '-') { riders.list = riders.list.filter((x) => x !== rider); rider = riders.list[0]; }
+      else rider = riders.list.find((x) => x.id === r.dataset.rider);
+      riders.last = rider.id; save(riders); drawRider();
+      return;
+    }
+    const b = e.target.closest('.sessions button');
     if (!b) return;
-    picked = SESSIONS.find((s) => s.id === b.dataset.id);
-    show();
+    picked = sessionsFor(rider.age).find((x) => x.id === b.dataset.id);
+    drawSessions();
   });
-  show();
+  drawRider();
   return {
     choice() {
-      const c = { session: picked, warmup: warm.checked, steadyWatts: Math.max(40, Math.min(600, +watts.value || 150)) };
-      try { localStorage.setItem(STORE, JSON.stringify({ id: picked.id, warmup: c.warmup, steadyWatts: c.steadyWatts })); } catch { /* private mode */ }
+      commit();
+      const c = { session: picked, warmup: warm.checked, voice: voice.checked, rider, young: isYoung(rider.age) };
+      try { localStorage.setItem(STORE, JSON.stringify({ id: picked.id, warmup: c.warmup, voice: c.voice })); } catch { /* private mode */ }
       return c;
     },
   };
@@ -51,11 +99,13 @@ export function sessionMenu(el) {
 
 // The panel for the block being rowed: what it is, what is left, the target and the next block.
 export function sessionPanel(el, onSkip) {
-  el.innerHTML = '<div class="lbl"></div><div class="big num"></div><div class="tgt"></div><div class="next"></div><button type="button" class="skip">Skip</button>';
-  const [lbl, big, tgt, next, skip] = el.children;
+  el.innerHTML = '<div class="lbl"></div><div class="big num"></div><div class="tgt"></div><div class="next"></div><div class="mach"></div><button type="button" class="skip">Skip</button>';
+  const [lbl, big, tgt, next, mach, skip] = el.children;
   skip.addEventListener('click', onSkip);
   return {
-    update(w, watts) {
+    // setting: the machine's fan or resistance setting now, as text ('' when it reports none).
+    update(w, watts, setting = '') {
+      mach.textContent = setting;
       const b = w.block;
       el.hidden = !b;
       if (!b) return;
@@ -82,15 +132,18 @@ export function sessionPanel(el, onSkip) {
 }
 
 // The summary card's table.
-export function summaryHtml(w, title) {
+// machine: MachineLog.describe(), what it was rowed on and where its watts came from.
+// extra: lines to add under the title (a learned steady watts, say).
+export function summaryHtml(w, title, machine = null, extra = []) {
   const rows = w.summary();
   const work = rows.filter((r) => r.kind === 'work' || r.kind === 'free');
   const tot = rows.reduce((a, r) => ({ time: a.time + r.time, metres: a.metres + r.metres }), { time: 0, metres: 0 });
   const wt = work.reduce((a, r) => ({ time: a.time + r.time, j: a.j + r.watts * r.time, m: a.m + r.metres }), { time: 0, j: 0, m: 0 });
-  return `<p>${esc(title)}</p>
+  return `<p>${esc(title)}</p>${extra.map((x) => `<p class="note">${esc(x)}</p>`).join('')}
     <div class="tot">${fmtTime(tot.time)} · ${Math.round(tot.metres).toLocaleString()} m</div>
     ${wt.time > 0 ? `<p>Work: ${Math.round(wt.j / wt.time)} W average, ${fmtPace(wt.m > 0 ? (500 * wt.time) / wt.m : null)} /500 m</p>` : ''}
-    <table><tr><th></th><th>time</th><th>m</th><th>W</th><th>/500 m</th><th>spm</th></tr>
-    ${rows.map((r) => `<tr><td>${esc(r.label)}</td><td>${fmtTime(r.time)}</td><td>${Math.round(r.metres)}</td><td>${Math.round(r.watts)}</td><td>${fmtPace(r.pace)}</td><td>${Math.round(r.spm)}</td></tr>`).join('')}
-    </table>`;
+    <table><tr><th></th><th>time</th><th>m</th><th>W</th><th>/500 m</th><th>spm</th><th>in band</th></tr>
+    ${rows.map((r) => `<tr><td>${esc(r.label)}</td><td>${fmtTime(r.time)}</td><td>${Math.round(r.metres)}</td><td>${Math.round(r.watts)}</td><td>${fmtPace(r.pace)}</td><td>${Math.round(r.spm)}</td><td>${r.band == null ? '–' : `${Math.round(r.band * 100)}%`}</td></tr>`).join('')}
+    </table>
+    ${machine ? `<p class="mach">${esc(`${machine.machine ? `${machine.machine}. ` : ''}${machine.setting ? `${machine.setting} ` : ''}${machine.power}`)}</p>` : ''}`;
 }
