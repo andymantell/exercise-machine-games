@@ -12,6 +12,9 @@ import { ConnectPanel, driveMachine } from './trainers/index.js';
 import { Raft, RAFT } from './game/raft.js';
 import { Machine, bindControls } from './game/machine.js';
 import { RiverSound } from './game/sound.js';
+import { Workout } from './workout/engine.js';
+import { SESSIONS, planOf } from './workout/sessions.js';
+import { sessionMenu, sessionPanel, summaryHtml, fmtTime } from './workout/ui.js';
 
 const q = new URLSearchParams(location.search);
 // #lite (the only switch that survives some hosts, which pass a #name but no query): a smaller window, fewer pixels.
@@ -144,18 +147,18 @@ async function start() {
   const ahead = (r, d) => ({ x: r.x + Math.sin(r.heading) * d, z: r.z + Math.cos(r.heading) * d });
   // The coarse window: the raft 24 m in from its back edge, so it reaches about 100 m ahead.
   const AHEAD_C = (coarse.n * coarse.dx) / 2 - 24;
-  {
-    const c = ahead(raft, AHEAD_C);
-    coarse.reset(c.x, c.z);
-    const a = ahead(raft, AHEAD);
-    sim.reset(a.x, a.z);
-  }
   const warm = +(q.get('warm') ?? 4);
+  // Fill both windows round the raft and let the water settle (at the start, and when a lap begins).
+  const settle = async () => {
+    coarse.reset(ahead(raft, AHEAD_C).x, ahead(raft, AHEAD_C).z);
+    sim.reset(ahead(raft, AHEAD).x, ahead(raft, AHEAD).z);
+    await tick();
+    for (let t = 0; t < 20; t += 0.5) { coarse.advance(0.5, 100, { air: false }); if (t % 2 < 0.5) await tick(); }
+    sim.reset(ahead(raft, AHEAD).x, ahead(raft, AHEAD).z); // refill from the settled coarse water
+    for (let t = 0; t < warm; t += 0.25) { coarse.advance(0.25, 100, { air: false }); sim.advance(0.25, 100); if (t % 1 < 0.25) await tick(); }
+  };
   status('Letting the river settle…');
-  await tick();
-  for (let t = 0; t < 20; t += 0.5) { coarse.advance(0.5, 100, { air: false }); if (t % 2 < 0.5) await tick(); }
-  sim.reset(ahead(raft, AHEAD).x, ahead(raft, AHEAD).z); // refill from the settled coarse water
-  for (let t = 0; t < warm; t += 0.25) { coarse.advance(0.25, 100, { air: false }); sim.advance(0.25, 100); if (t % 1 < 0.25) await tick(); }
+  await settle();
   // The put-in pool is over 2 m deep: if the solver has no water at the raft, it is not running on this device.
   {
     const w = sampleBlock(sim.readAround(raft.x, raft.z, 4), raft.x, raft.z);
@@ -192,11 +195,47 @@ async function start() {
   let lastS = startS;
   const clock = new THREE.Clock();
 
+  // The session: chosen on the intro card (?session=id picks one for scripted runs).
+  const menu = sessionMenu($('#session-menu'));
+  let workout = null, sessionName = '', justRow = true, lap = 1, lastDrive = machine.driveStart;
+  const panelEl = $('#session');
+  const sessionUi = sessionPanel(panelEl, () => workout?.skip());
+  const begin = (c) => {
+    workout = new Workout(planOf(c.session, { warmup: c.warmup }), { steadyWatts: c.steadyWatts });
+    justRow = c.session.id === 'just-row';
+    sessionName = `${c.session.group === c.session.name ? '' : `${c.session.group}: `}${c.session.name}`;
+  };
+  if (running) begin({ session: SESSIONS.find((x) => x.id === q.get('session')) ?? SESSIONS[0], warmup: !q.has('nowarm'), steadyWatts: +(q.get('steady') ?? 150) });
   $('#start').addEventListener('click', () => {
+    begin(menu.choice());
     $('#intro').hidden = true;
     running = true;
     sound.start();
   });
+  $('#again').addEventListener('click', () => location.reload());
+  const finish = (title) => {
+    finished = true;
+    workout.finish();
+    $('#finish-title').textContent = title;
+    $('#summary').innerHTML = summaryHtml(workout, title === 'Take-out' ? 'You made it down the river.' : `${sessionName}${lap > 1 ? `, ${lap} runs of the river` : ''}.`);
+    $('#finish').hidden = false;
+    panelEl.hidden = true;
+  };
+  // At the take-out with the session still going: carry the raft back to the put-in for another run.
+  let carrying = false;
+  const nextLap = async () => {
+    carrying = true;
+    running = false;
+    status(`Carrying the raft back to the put-in for run ${++lap}…`);
+    $('#loading').hidden = false;
+    raft = placeRaft(18);
+    lastS = 18;
+    await settle();
+    updateCamera(0, true);
+    $('#loading').hidden = true;
+    running = true;
+    carrying = false;
+  };
   if (running) $('#intro').hidden = true;
   $('#loading').hidden = true;
 
@@ -247,7 +286,13 @@ async function start() {
       controls.reset = false;
       raft = placeRaft(Math.max(5, lastS - 5));
     }
-    if (running && !finished) { machine.update(dt); raceTime += dt; }
+    if (running && !finished) {
+      machine.update(dt); raceTime += dt;
+      if (machine.driveStart !== lastDrive) { lastDrive = machine.driveStart; workout?.stroke(); }
+      const watts = machine.phase.rowing ? machine.power : 0;
+      if (workout) { workout.update(dt, watts); sessionUi.update(workout, watts); }
+      if (workout?.done && !finished) finish('Session done');
+    }
 
     // The solver's window sits a little ahead of the raft.
     const ac = ahead(raft, AHEAD_C);
@@ -310,18 +355,17 @@ async function start() {
     sound.set(white, Math.hypot(raft.vx, raft.vz));
 
     // HUD
-    hud.time.textContent = fmt(raceTime);
-    hud.dist.textContent = `${Math.max(0, Math.round(course.length - lastS))} m`;
+    hud.time.textContent = fmtTime(workout?.time ?? raceTime);
+    hud.dist.textContent = Math.round(workout?.metres ?? 0).toLocaleString();
     hud.spm.textContent = machine.strokeRate || '–';
-    hud.speed.textContent = Math.hypot(raft.vx, raft.vz).toFixed(1);
+    hud.speed.textContent = machine.phase.rowing ? Math.round(machine.power) : '–';
     const reach = course.reaches.find((r) => lastS >= r.s && lastS < r.s + r.len);
     hud.reach.textContent = reach?.name ?? '';
     hud.auto.classList.toggle('on', machine.auto);
 
-    if (!finished && lastS > course.length - 25) {
-      finished = true;
-      $('#finish-time').textContent = fmt(raceTime);
-      $('#finish').hidden = false;
+    if (!finished && !carrying && running && lastS > course.length - 25) {
+      if (justRow || !workout) finish('Take-out');
+      else nextLap();
     }
 
     renderer.render(scene, camera);
@@ -339,7 +383,7 @@ async function start() {
     if (!q.has('shot')) requestAnimationFrame(frame);
   }
 
-  window.__game = { course, world, sim, coarse, get raft() { return raft; }, machine, controls, camera, renderer, scene, spray, pines, frame, stats: () => ({ frames, simMs }) };
+  window.__game = { course, world, sim, coarse, get raft() { return raft; }, machine, controls, camera, renderer, scene, spray, pines, get workout() { return workout; }, finish, frame, stats: () => ({ frames, simMs }) };
   if (q.has('shot')) { window.__ready = true; frame(); } else requestAnimationFrame(frame);
 }
 
