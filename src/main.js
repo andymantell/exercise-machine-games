@@ -44,7 +44,7 @@ async function start() {
   const baker = new Baker(seed, START);
   let pieces = 0;
   const grow = (reaches) => { course.extend(reaches); baker.extend(reaches); };
-  const startS0 = +(q.get('s') ?? 18);
+  const startS0 = Math.min(+(q.get('s') ?? 18), course.length - 80); // the river past the put-in is grown later
   status('Shaping the bed…');
   let region = regionAround(course.x[startS0], course.z[startS0]);
   let world = await baker.region(region.minx, region.minz, region.size);
