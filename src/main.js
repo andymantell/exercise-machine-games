@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { makeCourse } from './river/course.js';
 import { bakeWorld, bedAt } from './river/world.js';
-import { RiverSim, DX, PARENT_SCALE } from './river/sim.js';
+import { RiverSim, DX, PARENT_SCALE, sampleBlock } from './river/sim.js';
 import { makeWaterNoise, makeSimWater, makeFarWater } from './render/water.js';
 import { makeLand, makeTrees, makeSky } from './render/land.js';
 import { makeRaftModel } from './render/raftModel.js';
@@ -33,6 +33,27 @@ async function start() {
   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: q.has('shot') });
   const dpr = Math.min(window.devicePixelRatio || 1, +(q.get('dpr') ?? 1.75));
   renderer.setPixelRatio(dpr);
+  // If this device's GPU rejects a shader, say so on screen (with the GPU's name and the compiler's words), so a
+  // screenshot is enough to find it.
+  const gpuName = (() => {
+    const gl = renderer.getContext(), ext = gl.getExtension('WEBGL_debug_renderer_info');
+    return ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER);
+  })();
+  const problem = (title, detail) => {
+    let box = document.getElementById('problem');
+    if (!box) {
+      box = document.createElement('pre');
+      box.id = 'problem';
+      box.style.cssText = 'position:fixed;left:8px;right:8px;top:90px;max-height:45vh;overflow:auto;z-index:2000;background:rgba(20,10,10,.88);color:#fdd;font:11px/1.35 monospace;padding:10px;border-radius:8px;white-space:pre-wrap;';
+      box.addEventListener('click', () => box.remove());
+      document.body.appendChild(box);
+    }
+    box.textContent += `${title} (GPU: ${gpuName})\n${detail}\n\n`;
+  };
+  renderer.debug.onShaderError = (gl, program, vs, fs) => {
+    const log = [gl.getProgramInfoLog(program), gl.getShaderInfoLog(vs), gl.getShaderInfoLog(fs)].filter(Boolean).join('\n');
+    problem('A shader failed on this device', log.slice(0, 1500));
+  };
   renderer.setSize(window.innerWidth, window.innerHeight);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.0;
@@ -127,6 +148,12 @@ async function start() {
   for (let t = 0; t < 20; t += 0.5) { coarse.advance(0.5, 100, { air: false }); if (t % 2 < 0.5) await tick(); }
   sim.reset(ahead(raft, AHEAD).x, ahead(raft, AHEAD).z); // refill from the settled coarse water
   for (let t = 0; t < warm; t += 0.25) { coarse.advance(0.25, 100, { air: false }); sim.advance(0.25, 100); if (t % 1 < 0.25) await tick(); }
+  // The put-in pool is over 2 m deep: if the solver has no water at the raft, it is not running on this device.
+  {
+    const w = sampleBlock(sim.readAround(raft.x, raft.z, 4), raft.x, raft.z);
+    const cw = coarse.readAll(), mid = 4 * ((coarse.n >> 1) * coarse.n + (coarse.n >> 1));
+    if (!(w.h > 0.3)) problem('The river solver has no water here', `depth at the raft ${w.h}, surface ${w.w}, bed ${w.B}; coarse window centre (w, hu, hv, B) ${Array.from(cw.slice(mid, mid + 4)).map((v) => +v.toFixed(2)).join(', ')}`);
+  }
 
   // The river as drawn, for anywhere outside the solved block.
   const fallback = (x, z) => {
@@ -150,6 +177,7 @@ async function start() {
   for (const id of ['#btn-connect', '#intro-connect']) $(id)?.addEventListener('click', () => panel.open());
   const hud = { time: $('#hud-time'), dist: $('#hud-dist'), spm: $('#hud-spm'), speed: $('#hud-speed'), reach: $('#hud-reach'), auto: $('#btn-auto') };
 
+  let dryFor = 0, dryReported = false;
   let raceTime = 0, finished = false, running = q.has('go');
   const camPos = new THREE.Vector3(), camLook = new THREE.Vector3();
   let camHeading = raft.heading;
@@ -215,6 +243,9 @@ async function start() {
     const t0 = performance.now();
     if (running || q.has('flow')) { coarse.advance(dt, 4, { air: false }); spray.step(dt, sim.advance(dt, 8)); }
     const block = sim.readAround(raft.x, raft.z, 16);
+    // Report once if the raft has sat on a dry bed for 3 s in a river that should be wet.
+    if (running && raft.water && raft.water.h < 0.05) { dryFor += dt; if (dryFor > 3 && !dryReported) { dryReported = true; const c = coarse.readAll(), m = 4 * ((coarse.n >> 1) * coarse.n + (coarse.n >> 1)); problem('The river ran dry under the raft', `at ${lastS.toFixed(0)} m; coarse window centre (w, hu, hv, B) ${Array.from(c.slice(m, m + 4)).map((v) => +v.toFixed(2)).join(', ')}`); } }
+    else dryFor = 0;
     simMs += performance.now() - t0;
 
     // Raft

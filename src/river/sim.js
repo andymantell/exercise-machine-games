@@ -97,16 +97,17 @@ vec4 guessRaw(vec2 p) { // p in guess texels, bilinear by hand (float textures n
 vec4 parentRaw(vec2 p) {
   vec2 f = p - 0.5; ivec2 i = ivec2(floor(f)); vec2 t = f - vec2(i);
   if (i.x < 1 || i.y < 1 || i.x >= uParentN - 2 || i.y >= uParentN - 2) return vec4(-1000.);
-  vec4 q[4];
-  q[0] = texelFetch(uParent, i, 0); q[1] = texelFetch(uParent, i + ivec2(1, 0), 0);
-  q[2] = texelFetch(uParent, i + ivec2(0, 1), 0); q[3] = texelFetch(uParent, i + ivec2(1, 1), 0);
-  float wt[4] = float[4]((1. - t.x) * (1. - t.y), t.x * (1. - t.y), (1. - t.x) * t.y, t.x * t.y);
-  vec4 acc = vec4(0.); float sw = 0.;
-  for (int k = 0; k < 4; k++) {
-    float h = q[k].x - q[k].w;
-    if (h > 0.05) { acc += wt[k] * vec4(q[k].x, q[k].y / h, q[k].z / h, 0.); sw += wt[k]; }
-  }
-  return sw < 1e-4 ? vec4(-1000.) : acc / sw;
+  // Written out corner by corner, with no arrays or loops: some phone GPU compilers mishandle local arrays.
+  vec4 a = texelFetch(uParent, i, 0), b = texelFetch(uParent, i + ivec2(1, 0), 0);
+  vec4 c = texelFetch(uParent, i + ivec2(0, 1), 0), d = texelFetch(uParent, i + ivec2(1, 1), 0);
+  float ha = a.x - a.w, hb = b.x - b.w, hc = c.x - c.w, hd = d.x - d.w;
+  float wa = (1. - t.x) * (1. - t.y) * step(0.05, ha), wb = t.x * (1. - t.y) * step(0.05, hb);
+  float wc = (1. - t.x) * t.y * step(0.05, hc), wd = t.x * t.y * step(0.05, hd);
+  float sw = wa + wb + wc + wd;
+  if (sw < 1e-4) return vec4(-1000.);
+  vec4 acc = wa * vec4(a.x, a.yz / max(ha, 0.05), 0.) + wb * vec4(b.x, b.yz / max(hb, 0.05), 0.)
+           + wc * vec4(c.x, c.yz / max(hc, 0.05), 0.) + wd * vec4(d.x, d.yz / max(hd, 0.05), 0.);
+  return acc / sw;
 }
 
 // Outside the window at a world cell: (w, hu, hv, B), from the parent where it reaches, else the drawn river.
