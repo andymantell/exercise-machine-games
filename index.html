@@ -112,7 +112,7 @@ button.on { border-color: var(--orange); background: rgba(232, 80, 31, 0.3); }
 </div>
 <script type="module">
   // Show the intro once the game has loaded.
-  const obs = new MutationObserver(() => { if (document.getElementById('loading').hidden && !new URLSearchParams(location.search).has('go')) document.getElementById('intro').hidden = false; });
+  const obs = new MutationObserver(() => { if (document.getElementById('loading').hidden && !new URLSearchParams(location.search).has('go')) { document.getElementById('intro').hidden = false; obs.disconnect(); } });
   obs.observe(document.getElementById('loading'), { attributes: true });
 </script>
 <script type="module" src="./src/main.js"></script>

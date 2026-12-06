@@ -159,3 +159,13 @@ test('coach: a young rower is praised in band and never told to push', () => {
   run(45, 55);
   assert.deepEqual(said, ['go', 'good']);
 });
+
+test('blockAfter looks ahead through the blocks', () => {
+  const w = new Workout(planOf(byId('int-4x4'), { warmup: false }));
+  assert.equal(w.blockAfter(10, 150).kind, 'work');
+  assert.equal(w.blockAfter(250, 150).kind, 'rest');
+  assert.equal(w.blockAfter(370, 150).label, 'Hard 2/4');
+  assert.equal(w.blockAfter(5000, 150), null);
+  w.update(200, 150);
+  assert.equal(w.blockAfter(50, 150).kind, 'rest');
+});

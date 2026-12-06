@@ -1,13 +1,15 @@
 // White Water: row a small raft down a solved river.
 import * as THREE from 'three';
-import { makeCourse } from './river/course.js';
-import { bakeWorld, bedAt } from './river/world.js';
+import { makeCourse, REACHES } from './river/course.js';
+import { bedAt, regionAround, REGION } from './river/world.js';
+import { Baker } from './river/baker.js';
+import { START, piece, intensityOf } from './river/plan.js';
 import { RiverSim, DX, PARENT_SCALE, sampleBlock } from './river/sim.js';
-import { makeWaterNoise, makeSimWater, makeFarWater } from './render/water.js';
-import { makeLand, makeTrees, makeSky } from './render/land.js';
+import { makeWaterNoise, makeSimWater } from './render/water.js';
+import { makeSky } from './render/land.js';
+import { Valley } from './render/valley.js';
 import { makeRaftModel } from './render/raftModel.js';
 import { Spray } from './render/spray.js';
-import { makePines } from './render/trees.js';
 import { ConnectPanel, driveMachine } from './trainers/index.js';
 import { Raft, RAFT } from './game/raft.js';
 import { Machine, bindControls } from './game/machine.js';
@@ -34,10 +36,18 @@ const tick = () => new Promise((r) => setTimeout(r, 0));
 async function start() {
   status('Laying out the river…');
   await tick();
-  const course = makeCourse(+(q.get('seed') ?? 7));
+  // The river grows as the raft goes (river/plan.js): it starts as the put-in pool and a riffle, and the session
+  // chosen on the intro card decides what comes next. The same calls go to the worker's copy (river/baker.js),
+  // which bakes the solvers' region of bed and makes the valley's meshes off the frame.
+  const seed = +(q.get('seed') ?? 7);
+  const course = makeCourse(seed, START);
+  const baker = new Baker(seed, START);
+  let pieces = 0;
+  const grow = (reaches) => { course.extend(reaches); baker.extend(reaches); };
+  const startS0 = Math.min(+(q.get('s') ?? 18), course.length - 80); // the river past the put-in is grown later
   status('Shaping the bed…');
-  await tick();
-  const world = bakeWorld(course);
+  let region = regionAround(course.x[startS0], course.z[startS0]);
+  let world = await baker.region(region.minx, region.minz, region.size);
 
   status('Starting the water…');
   await tick();
@@ -104,14 +114,12 @@ async function start() {
 
   status('Growing the valley…');
   await tick();
-  scene.add(makeLand(course, world));
-  const trees = makeTrees(course);
-  scene.add(trees.group);
-  // Pines grown by EZ-Tree near the raft; the cones stay for the far ones. ?pines=0 keeps only cones.
-  const pines = q.get('pines') === '0' ? null : makePines(trees.spots);
-  if (pines) scene.add(pines.group);
   const noise = makeWaterNoise();
-  scene.add(makeFarWater(course, noise, env, { rect: 'uWindowC' }));
+  // Land, the drawn river and trees, a stretch at a time round the raft. Pines grown by EZ-Tree near the raft;
+  // cones for the far ones. ?pines=0 keeps only cones.
+  const valley = new Valley(baker, course, env, noise, { pines: q.get('pines') !== '0' });
+  scene.add(valley.group);
+  await valley.fill(startS0);
   scene.add(makeSimWater(sim, noise, env));
   // The coarse window's water, drawn round the fine one out to about 100 m ahead, then the drawn river.
   scene.add(makeSimWater(coarse, noise, env, { rect: 'uWindowC', hole: 'uWindow', calm: 1 }));
@@ -133,7 +141,7 @@ async function start() {
   });
 
   // The raft starts on the line in the put-in pool.
-  const startS = +(q.get('s') ?? 18);
+  const startS = startS0;
   const placeRaft = (s) => {
     const p = course.worldAt(s, course.lineAt(s));
     const c = course.centreAt(s);
@@ -151,7 +159,7 @@ async function start() {
   // The coarse window: the raft 24 m in from its back edge, so it reaches about 100 m ahead.
   const AHEAD_C = (coarse.n * coarse.dx) / 2 - 24;
   const warm = +(q.get('warm') ?? 4);
-  // Fill both windows round the raft and let the water settle (at the start, and when a lap begins).
+  // Fill both windows round the raft and let the water settle.
   const settle = async () => {
     coarse.reset(ahead(raft, AHEAD_C).x, ahead(raft, AHEAD_C).z);
     sim.reset(ahead(raft, AHEAD).x, ahead(raft, AHEAD).z);
@@ -207,7 +215,7 @@ async function start() {
   // The session: chosen on the intro card (?session=id picks one for scripted runs).
   const riders = loadRiders();
   const menu = sessionMenu($('#session-menu'), riders, saveRiders);
-  let workout = null, session = null, rider = null, coach = null, sessionName = '', justRow = true, lap = 1, lastDrive = machine.driveStart;
+  let workout = null, session = null, rider = null, coach = null, sessionName = '', lastDrive = machine.driveStart;
   // The guide's calls: a line on screen, and spoken where the browser can (and the rower wants it).
   const calloutEl = $('#callout');
   let voice = true, calloutTimer = 0;
@@ -225,25 +233,61 @@ async function start() {
   };
   const panelEl = $('#session');
   const sessionUi = sessionPanel(panelEl, () => workout?.skip());
-  const begin = (c) => {
+  // The solvers read a square region of baked bed round the raft (river/world.js REGION). As the raft goes, the
+  // worker bakes the next one ahead and the windows move onto it, keeping their water.
+  let regionJob = null;
+  const useWorld = (nw) => {
+    const di = nw.minx - world.minx, dk = nw.minz - world.minz;
+    for (const w of [coarse, sim]) { w.origin.x -= Math.round(di / w.dx); w.origin.y -= Math.round(dk / w.dx); w.world = nw; }
+    coarse.bedTex.image.data = nw.bed; coarse.bedTex.needsUpdate = true;
+    coarse.guessTex.image.data = nw.guess; coarse.guessTex.needsUpdate = true;
+    world = nw;
+  };
+  const rebake = (x, z) => {
+    region = regionAround(x, z);
+    regionJob = baker.region(region.minx, region.minz, region.size).then((nw) => { useWorld(nw); regionJob = null; }, (e) => { regionJob = null; problem('Could not bake the river ahead', String(e)); });
+    return regionJob;
+  };
+  // Grow the river ahead: LOOK metres past the raft, a piece at a time, each piece as hard as the block the
+  // session will be in when the raft gets there (at the speed it has been going, and the rider's steady watts).
+  const LOOK = 650;
+  let vAvg = 3;
+  const growAhead = (once) => {
+    while (!course.closed && course.length - lastS < LOOK) {
+      const eta = (course.length - lastS) / Math.max(1, vAvg);
+      const block = workout && !workout.done ? workout.blockAfter(eta, rider?.steadyWatts ?? 150) : null;
+      grow(piece(intensityOf(block), pieces++, seed));
+      if (once) break;
+    }
+  };
+  const begin = async (c) => {
     session = c.session; rider = c.rider; voice = c.voice !== false;
     workout = new Workout(planOf(c.session, { warmup: c.warmup }), { steadyWatts: rider.steadyWatts, intensity: rider.intensity });
     coach = new Coach(say, { young: c.young });
     // A rider's steady pace moves the raft as anyone's does (machine.js reference).
     machine.reference = 1.2 * rider.steadyWatts;
-    justRow = c.session.id === 'just-row';
     sessionName = `${c.session.group === c.session.name ? '' : `${c.session.group}: `}${c.session.name}`;
+    // Just row is the fixed run to the take-out; every other session grows its river as it goes.
+    if (c.session.id === 'just-row') { grow(REACHES.slice(1)); course.close(); baker.close(); }
+    else growAhead(false);
+    // The region was baked before the river grew past the put-in: bake it again with what is there now.
+    await rebake(region.minx + region.size / 2, region.minz + region.size / 2);
   };
   if (running) {
     const age = +(q.get('age') ?? 0);
-    begin({ session: SESSIONS.find((x) => x.id === q.get('session')) ?? SESSIONS[0], warmup: !q.has('nowarm'), voice: false,
+    await begin({ session: SESSIONS.find((x) => x.id === q.get('session')) ?? SESSIONS[0], warmup: !q.has('nowarm'), voice: false,
       rider: cleanRider({ name: 'Test', age, steadyWatts: q.get('steady') ?? 150, intensity: q.get('int') ?? 100 }), young: age > 0 && age < 14 });
   }
-  $('#start').addEventListener('click', () => {
-    begin(menu.choice());
+  $('#start').addEventListener('click', async () => {
+    $('#start').disabled = true;
+    sound.start();
+    status('Growing the river…');
+    $('#loading').hidden = false;
+    await begin(menu.choice());
+    await valley.fill(lastS);
+    $('#loading').hidden = true;
     $('#intro').hidden = true;
     running = true;
-    sound.start();
   });
   $('#again').addEventListener('click', () => location.reload());
   const finish = (title) => {
@@ -257,24 +301,9 @@ async function start() {
       if (r) { r.steadyWatts = learnt.to; saveRiders(riders); }
     }
     $('#finish-title').textContent = title;
-    $('#summary').innerHTML = summaryHtml(workout, title === 'Take-out' ? 'You made it down the river.' : `${sessionName}${lap > 1 ? `, ${lap} runs of the river` : ''}.`, machineLog.describe(), extra);
+    $('#summary').innerHTML = summaryHtml(workout, title === 'Take-out' ? 'You made it down the river.' : `${sessionName}, ${(lastS / 1000).toFixed(1)} km of river.`, machineLog.describe(), extra);
     $('#finish').hidden = false;
     panelEl.hidden = true;
-  };
-  // At the take-out with the session still going: carry the raft back to the put-in for another run.
-  let carrying = false;
-  const nextLap = async () => {
-    carrying = true;
-    running = false;
-    status(`Carrying the raft back to the put-in for run ${++lap}…`);
-    $('#loading').hidden = false;
-    raft = placeRaft(18);
-    lastS = 18;
-    await settle();
-    updateCamera(0, true);
-    $('#loading').hidden = true;
-    running = true;
-    carrying = false;
   };
   if (running) $('#intro').hidden = true;
   $('#loading').hidden = true;
@@ -350,7 +379,20 @@ async function start() {
 
     // Raft
     const p = course.project(raft.x, raft.z, 4);
-    if (p) lastS = p.s;
+    if (p) {
+      if (running && dt > 0) vAvg += (Math.max(0, (p.s - lastS) / dt) - vAvg) * Math.min(1, dt / 30);
+      lastS = p.s;
+    }
+    if (running) growAhead(true);
+    // Bake the next region before the coarse window reaches the edge of this one.
+    if (!regionJob) {
+      const cx = coarse.cornerX + (coarse.n * coarse.dx) / 2, cz = coarse.cornerZ + (coarse.n * coarse.dx) / 2;
+      const m = (coarse.n * coarse.dx) / 2 + 60;
+      if (cx - m < world.minx || cz - m < world.minz || cx + m > world.minx + REGION || cz + m > world.minz + REGION) {
+        const r = ahead(raft, AHEAD_C + 60);
+        rebake(r.x, r.z);
+      }
+    }
     const look = course.worldAt(Math.min(course.length, lastS + 14), course.lineAt(Math.min(course.length, lastS + 14)));
     raft.thrust = machine.thrust(RAFT.thrustPeak);
     if (running) {
@@ -386,7 +428,8 @@ async function start() {
     env.uniforms.uWindowC.value.set(coarse.cornerX + insetC, coarse.cornerZ + insetC, coarse.cornerX + coarse.n * coarse.dx - insetC, coarse.cornerZ + coarse.n * coarse.dx - insetC);
     env.uniforms.uTime.value += dt;
     updateCamera(dt, false);
-    if (pines) { const far = pines.update(camera.position.x, camera.position.z); if (far) trees.showFar(far); }
+    valley.update(lastS);
+    valley.trees(camera.position.x, camera.position.z);
 
     // Sound: how white the water is round the raft (from the block's speed and the raft's motion).
     const w = raft.water;
@@ -399,14 +442,11 @@ async function start() {
     hud.dist.textContent = Math.round(workout?.metres ?? 0).toLocaleString();
     hud.spm.textContent = machine.strokeRate || '–';
     hud.speed.textContent = machine.phase.rowing ? Math.round(machine.power) : '–';
-    const reach = course.reaches.find((r) => lastS >= r.s && lastS < r.s + r.len);
+    const reach = course.reachAt(lastS);
     hud.reach.textContent = reach?.name ?? '';
     hud.auto.classList.toggle('on', machine.auto);
 
-    if (!finished && !carrying && running && lastS > course.length - 25) {
-      if (justRow || !workout) finish('Take-out');
-      else nextLap();
-    }
+    if (!finished && running && course.closed && lastS > course.length - 25) finish('Take-out');
 
     renderer.render(scene, camera);
     frames++;
@@ -423,7 +463,7 @@ async function start() {
     if (!q.has('shot')) requestAnimationFrame(frame);
   }
 
-  window.__game = { course, world, sim, coarse, get raft() { return raft; }, machine, controls, camera, renderer, scene, spray, pines, get workout() { return workout; }, machineLog, finish, frame, stats: () => ({ frames, simMs }) };
+  window.__game = { course, get world() { return world; }, valley, sim, coarse, get raft() { return raft; }, machine, controls, camera, renderer, scene, spray, get workout() { return workout; }, machineLog, finish, place: (s) => { raft = placeRaft(s); lastS = s; }, get region() { return regionJob ? 'baking' : world.minx + ',' + world.minz; }, frame, stats: () => ({ frames, simMs }) };
   if (q.has('shot')) { window.__ready = true; frame(); } else requestAnimationFrame(frame);
 }
 

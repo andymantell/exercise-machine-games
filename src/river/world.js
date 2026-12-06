@@ -10,6 +10,7 @@ export const GUESS_DX = 1.0;
 const MARGIN = 56; // m of land kept round the river's centre line
 const CORRIDOR = 16; // m beyond the channel's edge solved per texel; land past it is coarse
 
+// The whole course (tests, and a course that does not grow).
 export function bakeWorld(course) {
   let minx = Infinity, maxx = -Infinity, minz = Infinity, maxz = -Infinity;
   for (let i = 0; i < course.count; i++) {
@@ -18,6 +19,19 @@ export function bakeWorld(course) {
   }
   minx = Math.floor((minx - MARGIN) / 4) * 4; minz = Math.floor((minz - MARGIN) / 4) * 4;
   maxx = Math.ceil((maxx + MARGIN) / 4) * 4; maxz = Math.ceil((maxz + MARGIN) / 4) * 4;
+  return bakeRegion(course, minx, minz, maxx, maxz);
+}
+
+// A square of the world round a point, for a river that grows: the solvers' windows read a region this size that
+// is baked again further on as the raft goes (main.js). Its corner is on a 4 m grid, so every window's cells line up
+// across a move.
+export const REGION = 384; // m
+export function regionAround(x, z, size = REGION) {
+  return { minx: Math.round((x - size / 2) / 4) * 4, minz: Math.round((z - size / 2) / 4) * 4, size };
+}
+
+// The bed and the guess over [minx, maxx) x [minz, maxz).
+export function bakeRegion(course, minx, minz, maxx, maxz) {
   const bw = Math.round((maxx - minx) / BED_DX), bh = Math.round((maxz - minz) / BED_DX);
   const bed = new Float32Array(bw * bh);
 

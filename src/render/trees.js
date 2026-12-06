@@ -38,8 +38,8 @@ function grow(preset, seed, lite) {
   return { bg, lg, bark, needles, tris: (bg.index.count + lg.index.count) / 3 };
 }
 
-// spots: [{ x, y, z, h, rot, colour }] from land.js's placement.
-export function makePines(spots, { variants = 3 } = {}) {
+// Up to `capacity` trees; update() is given the spots standing now ({ x, y, z, h, rot, colour }, river/valley.js).
+export function makePines(capacity, { variants = 3 } = {}) {
   const group = new THREE.Group();
   const kinds = [];
   for (let v = 0; v < variants; v++) {
@@ -47,29 +47,32 @@ export function makePines(spots, { variants = 3 } = {}) {
     for (const lite of [false, true]) {
       const k = grow(preset, 1000 + v * 77, lite);
       k.lite = lite; k.variant = v;
-      k.mb = new THREE.InstancedMesh(k.bg, k.bark, spots.length);
-      k.ml = new THREE.InstancedMesh(k.lg, k.needles, spots.length);
+      k.mb = new THREE.InstancedMesh(k.bg, k.bark, capacity);
+      k.ml = new THREE.InstancedMesh(k.lg, k.needles, capacity);
       for (const m of [k.mb, k.ml]) { m.count = 0; m.frustumCulled = false; m.castShadow = !lite; m.receiveShadow = false; group.add(m); }
-      k.ml.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(spots.length * 3), 3);
+      k.ml.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(capacity * 3), 3);
       kinds.push(k);
     }
   }
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), sc = new THREE.Vector3(), p = new THREE.Vector3();
   const up = new THREE.Vector3(0, 1, 0);
-  const far = []; // indices of spots past MID, for the cones
+  const far = []; // the spots past MID, for the cones
   let last = null;
   return {
     group,
     tris: kinds.map((k) => Math.round(k.tris)),
     // Re-sort the trees round (x, z); returns the spots now drawn as cones.
-    update(x, z, force = false) {
+    update(x, z, spots, force = false) {
       if (!force && last && Math.hypot(x - last.x, z - last.z) < 4) return null;
       last = { x, z };
       for (const k of kinds) k.mb.count = k.ml.count = 0;
       far.length = 0;
+      let k0count = 0;
       spots.forEach((s, i) => {
         const d = Math.hypot(s.x - x, s.z - z);
-        if (d > MID) { far.push(i); return; }
+        if (d > MID) { far.push(s); return; }
+        if (k0count >= capacity) return;
+        k0count++;
         const k = kinds[(i % variants) * 2 + (d > NEAR ? 1 : 0)];
         q.setFromAxisAngle(up, s.rot);
         m.compose(p.set(s.x, s.y, s.z), q, sc.set(s.h, s.h, s.h));

@@ -79,6 +79,20 @@ export class Workout {
 
   stroke() { if (this.block) this.block.strokes++; }
 
+  // The block the session will be in `seconds` from now if the rower holds `watts`; null once it is over.
+  blockAfter(seconds, watts) {
+    let t = seconds;
+    const v = ergSpeed(watts);
+    for (let i = this.index; i < this.blocks.length; i++) {
+      const b = this.blocks[i];
+      const left = b.time ? b.time - (i === this.index ? b.elapsed : 0)
+        : b.dist ? (v > 0 ? (b.dist - (i === this.index ? b.metres : 0)) / v : Infinity) : Infinity;
+      if (t < left) return b;
+      t -= left;
+    }
+    return null;
+  }
+
   // Skip the rest of the current block (a warm-up the rower does not want, say).
   skip() {
     if (this.done) return;
