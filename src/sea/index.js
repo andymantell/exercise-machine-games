@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { CONDITIONS } from './conditions.js';
 import { planWaves, makeWaves, solveSwell, rasterLookup, GROUND_AREA } from './waves.js';
 import { shoreField } from './field.js';
+import { solveStream } from './stream.js';
 import { SeaGpu } from './gpu.js';
 import { Sky } from './sky.js';
 import { Surface } from './surface.js';
@@ -66,10 +67,10 @@ export async function createSea({ renderer, scene, env, bathymetry = () => -20, 
     get ready() { return wakes.uniforms.uReady.value === 1; }, // wakes have their shape a few seconds after the start
     // Resolves when the new sea is ready; the old one carries on until then.
     async setConditions(c) {
-      const id = ++job, plan = planWaves(c), envs = await swell(heights, ground, plan, c.tide.level);
+      const id = ++job, plan = planWaves(c), [envs, stream] = await Promise.all([swell(heights, ground, plan, c.tide.level), tide(heights, c.tide)]);
       if (id !== job) return;
       sea.conditions = c;
-      sea.waves = makeWaves({ conditions: c, plan, field: { envs }, ground });
+      sea.waves = makeWaves({ conditions: c, plan, field: { envs }, ground, stream });
       gpu.setWaves(sea.waves, c.wind);
       gpu.setShore(shoreField({ heights, level: c.tide.level, area: A, hs: (x, z) => sea.waves.hs(x, z).all }));
       spray.setSea(sea.waves, c.wind, heights);
@@ -82,7 +83,7 @@ export async function createSea({ renderer, scene, env, bathymetry = () => -20, 
     },
     sample: (x, z, t, out) => sea.waves.sample(x, z, t, out),
     // The graphics card's work waits for render, so tools can step the game quickly without drawing.
-    update(dt, t, camera) { owed += dt; now = t; gpu.advance(dt); wakes.update(dt); spray.update(dt, t, camera.position, wakes.boats.keys()); },
+    update(dt, t, camera) { owed += dt; now = t; gpu.advance(dt, camera.position.x, camera.position.z); wakes.update(dt); spray.update(dt, t, camera.position, wakes.boats.keys()); },
     render(world, camera) {
       sky.update(owed);
       gpu.move(now, camera.position.x, camera.position.z);
@@ -117,6 +118,23 @@ export async function createSea({ renderer, scene, env, bathymetry = () => -20, 
   spray = new Spray(sea, env, surface); over.add(spray.points);
   await sea.setConditions(conditions);
   return sea;
+}
+
+// The stream's solve, off the main thread; still water if the conditions name no hour of the tide.
+async function tide(heights, { level, hour, range }) {
+  if (hour === undefined) return null;
+  const job = { heights, level, hour, range };
+  try {
+    return await new Promise((ok, no) => {
+      const w = new Worker(new URL('./stream-worker.js', import.meta.url), { type: 'module' });
+      w.onmessage = ({ data }) => { w.terminate(); ok(data); };
+      w.onerror = (e) => { w.terminate(); no(e); };
+      w.postMessage(job);
+    });
+  } catch (e) {
+    console.warn('stream: worker failed, solving here', e);
+    return solveStream(job).at(hour);
+  }
 }
 
 // The swell's envelopes, shared between workers (one core is left for the game); on this thread if workers fail.

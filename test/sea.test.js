@@ -3,6 +3,9 @@ import assert from 'node:assert/strict';
 import { G, wavenumber, groupSpeed, windSea, swellComponents } from '../src/sea/spectrum.js';
 import { swellField, shoreField } from '../src/sea/field.js';
 import { makeWaves, planWaves, solveSwell } from '../src/sea/waves.js';
+import { solveStream, streamLookup, openTide } from '../src/sea/stream.js';
+import { GROUND_AREA } from '../src/sea/areas.js';
+import { streamGain } from '../src/sea/waves.js';
 import { CONDITIONS } from '../src/sea/conditions.js';
 
 test('dispersion: the wavenumber solves w^2 = g k tanh kd from ripples to swell', () => {
@@ -61,6 +64,23 @@ test('surf is white where waves reach the rocks, and not in the lee or out at se
   assert.ok(at(44) === 0 && at(20) === 0, `lee ${at(44)}, open ${at(20)}`);
 });
 
+test('a stream runs unhindered over a flat deep bed, and faster through a gap', () => {
+  const A = GROUND_AREA, c = A.size / (A.n - 1), heights = new Float32Array(A.n * A.n).fill(-70), hour = 3, o = openTide(5), W = (2 * Math.PI) / 12.4206;
+  const east = o.u[0] * Math.cos(W * hour) + o.u[1] * Math.sin(W * hour);
+  let at = streamLookup(solveStream({ heights, range: 5 }).at(hour));
+  assert.ok(Math.abs(at(-1000, -1000)[0] - east) < 0.05, `${at(-1000, -1000)[0]} against ${east}`);
+  // A wall north to south, 8 km long, with a gap of 300 m in it.
+  for (let j = 0; j < A.n; j++) for (let i = 660; i < 672; i++) { const z = A.z0 + j * c; if (Math.abs(z + 1000) < 4000 && Math.abs(z + 1000) > 150) heights[j * A.n + i] = 5; }
+  const s = solveStream({ heights, range: 5 }); at = streamLookup(s.at(hour));
+  assert.ok(at(A.x0 + 666 * c, -1000)[0] / east > 2, `gap ${at(A.x0 + 666 * c, -1000)[0]}`);
+  assert.equal(at(A.x0 + 666 * c, -3000)[0], 0);
+});
+
+test('waves grow against a stream and flatten with it', () => {
+  assert.equal(streamGain(0), 1);
+  assert.ok(streamGain(-0.1) > 1.2 && streamGain(-0.3) === 1.8 && streamGain(0.1) < 0.9);
+});
+
 test('the sampled sea has the height asked for', () => {
   let s = 0, m = 0, n = 0;
   for (let t = 0; t < 1200; t += 1.7) { const y = waves.sample(100, 50, t).y; s += y * y; m += y; n++; }
@@ -81,7 +101,7 @@ import { createHull } from '../src/sea/hull.js';
 const GIG = { length: 9.75, beam: 1.47, draught: 0.33, freeboard: 0.4, mass: 930 };
 const FERRY = { length: 14, beam: 4.4, draught: 1.2, freeboard: 1.2, mass: 22000 };
 const SHIP = { length: 68, beam: 12, draught: 2.9, freeboard: 4, mass: 1.35e6 };
-const flat = { ...waves, plan: waves.plan, at(x, z, R, I) { R.fill(0); I.fill(0); return 30; } };
+const flat = { ...waves, level: 0, plan: waves.plan, at(x, z, R, I) { R.fill(0); I.fill(0); return 30; } };
 const calm = { waves: flat, ground }, sea = { waves, ground };
 const run = (dims, water, seconds, { push = 0, speed = 0, turn = 0, each } = {}) => {
   const h = createHull(dims), F = new THREE.Vector3(), P = new THREE.Vector3();
@@ -143,4 +163,11 @@ test('a wake keeps inside Kelvin\'s wedge and runs a wavelength at a time', asyn
   let same = 0, half_ = 0;
   for (let x = 2.5; x < 4.5; x += 0.02) { same += at(x, 0.01) * at(x + 1, 0.01); half_ += at(x, 0.01) * at(x + 0.5, 0.01); }
   assert.ok(same > 0 && half_ < 0, `${same} ${half_}`);
+});
+
+test('a wake follows anything that moves like a boat, a ship on rails too', async () => {
+  const { waveMaking } = await import('../src/sea/hull.js'), h = createHull(GIG);
+  assert.equal(h.waveMaking(3), waveMaking(h, 3));
+  const f = waveMaking({ length: 68, beam: 12, draught: 3 }, 6);
+  assert.ok(f > 100 && f < 1e6, `${f}`);
 });
