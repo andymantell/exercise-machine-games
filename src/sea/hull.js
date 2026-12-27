@@ -18,6 +18,13 @@ const RHO = 1026, G = 9.81, NU = 1.19e-6; // sea water at about 13 C
 const STILL = { level: 0, count: 0, ns: 0, streamAt: () => [0, 0], at: () => 20 }, DEEP = () => -20; // a sea without waves, for tests that pass none
 const clamp = (x, a, b) => (x < a ? a : x > b ? b : x);
 
+// The resistance that goes into a hull's waves, N, at a speed. A hull that gives no mass is taken to fill about half the
+// box round her, as the ships do.
+export function waveMaking({ length: L, beam = 0, draught = 0, mass = 0.55 * RHO * L * beam * draught }, u) {
+  const cw = 0.028 * Math.pow((10 * Math.cbrt(mass / RHO)) / L, 1.5), r = 0.5 / Math.max(u / Math.sqrt(G * L), 0.05);
+  return mass * G * cw * (r > 1 ? Math.exp(-(r * r - 1) * 1.35) : 1);
+}
+
 export function createHull({ length: L, beam: B, draught: T, freeboard = 0.5, mass, gm, clinker = B < 2.5, rollDamping, strips = 9 }) {
   const position = new THREE.Vector3(), velocity = new THREE.Vector3(), quaternion = new THREE.Quaternion();
   const F = new THREE.Vector3(), e = new THREE.Euler(0, 0, 0, 'YXZ');
@@ -43,7 +50,7 @@ export function createHull({ length: L, beam: B, draught: T, freeboard = 0.5, ma
   const heaveDamp = bs.map((b) => 0.42 * RHO * b * ds * Math.sqrt(G * b));
   // Wetted area by Denny and Mumford; a clinker gig's overlapping planks add drag (fitted, see above).
   wet = 1.7 * L * T + V / T;
-  const rough = clinker ? 1.72 : 1.15, slender = L / Math.cbrt(V), cw = 0.028 * Math.pow(10 / slender, 1.5);
+  const rough = clinker ? 1.72 : 1.15;
   const Cb = clamp(V / (L * B * T), 0.2, 0.85), p0 = Math.PI * (T / L) ** 2;
   const Yv = p0 * (1 + (0.4 * Cb * B) / T) * 0.5 * RHO * L * L, Yr = p0 * (-0.5 + (2.2 * B) / L - (0.08 * B) / T) * 0.5 * RHO * L ** 3;
   const Nv = p0 * (0.5 + (2.4 * T) / L) * 0.5 * RHO * L ** 3, Nr = p0 * Math.max(0.12, 0.25 + (0.039 * B) / T - (0.56 * B) / L) * 0.5 * RHO * L ** 4;
@@ -115,8 +122,7 @@ export function createHull({ length: L, beam: B, draught: T, freeboard = 0.5, ma
     },
     // The part of it that goes into her wake.
     waveMaking(u) {
-      const r = 0.5 / Math.max(u / Math.sqrt(G * L), 0.05);
-      return mass * G * cw * (r > 1 ? Math.exp(-(r * r - 1) * 1.35) : 1);
+      return waveMaking({ length: L, mass }, u);
     },
     step(dt, sea, t) {
       since += dt; hull.steps++;

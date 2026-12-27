@@ -164,3 +164,10 @@ test('a wake keeps inside Kelvin\'s wedge and runs a wavelength at a time', asyn
   for (let x = 2.5; x < 4.5; x += 0.02) { same += at(x, 0.01) * at(x + 1, 0.01); half_ += at(x, 0.01) * at(x + 0.5, 0.01); }
   assert.ok(same > 0 && half_ < 0, `${same} ${half_}`);
 });
+
+test('a wake follows anything that moves like a boat, a ship on rails too', async () => {
+  const { waveMaking } = await import('../src/sea/hull.js'), h = createHull(GIG);
+  assert.equal(h.waveMaking(3), waveMaking(h, 3));
+  const f = waveMaking({ length: 68, beam: 12, draught: 3 }, 6);
+  assert.ok(f > 100 && f < 1e6, `${f}`);
+});

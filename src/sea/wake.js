@@ -1,6 +1,7 @@
 // Wakes, puddles and rings, drawn from above into the sea's own windows (gpu.js) so they add to its shape and foam.
 // A hull's wake is laid along the track she has made: kelvin.js's pattern at her speed, on a ribbon that bends when she
 // turns, with the bubbles her stern and quarters leave. An oar's puddle is a patch of bubbles and a small ring of waves.
+import { waveMaking } from './hull.js';
 import * as THREE from 'three';
 import { FROUDE, WAKE, kelvinMaps } from './kelvin.js';
 
@@ -95,7 +96,8 @@ export class Wakes {
   update(dt) {
     for (const [h, b] of this.boats) {
       // A hull nobody steps any more (the race is over) takes her wake with her.
-      if (h.steps === b.steps) { b.idle += dt; if (b.idle > 8) { this.remove(h); continue; } } else b.idle = 0;
+      // (A ship on rails keeps no count of steps, and keeps her place.)
+      if (h.steps !== undefined && h.steps === b.steps) { b.idle += dt; if (b.idle > 8) { this.remove(h); continue; } } else b.idle = 0;
       b.steps = h.steps;
       // Tracks are kept in the water, which the stream carries.
       const cur = this.gpu.waves.streamAt(h.position.x, h.position.z), ox = (b.off[0] += cur[0] * dt), oz = (b.off[1] += cur[1] * dt);
@@ -103,7 +105,7 @@ export class Wakes {
       b.U += (Math.max(0, h.speed) - b.U) * (1 - Math.exp(-dt / 1.5)); // the pattern follows her mean speed, not each stroke
       const lam = Math.max(1.5, (2 * Math.PI * Math.max(b.U, 1) ** 2) / G), step = ((WAKE.length + WAKE.ahead) * lam) / (POINTS - 3), tr = b.track;
       if (!tr.length || Math.hypot(x - tr[0].x, z - tr[0].z) > 60) { tr.length = 0; tr.push({ x, z }); }
-      if (Math.hypot(x - tr[0].x, z - tr[0].z) > Math.max(0.4, step * 0.5)) { const wave = h.waveMaking(b.U); tr.unshift({ x, z, a: b.U > 0.8 ? Math.sqrt(wave / (RHO * b.U * b.U)) : 0 }); if (tr.length > 400) tr.pop(); }
+      if (Math.hypot(x - tr[0].x, z - tr[0].z) > Math.max(0.4, step * 0.5)) { const wave = waveMaking(h, b.U); tr.unshift({ x, z, a: b.U > 0.8 ? Math.sqrt(wave / (RHO * b.U * b.U)) : 0 }); if (tr.length > 400) tr.pop(); }
       // Walk back along the track, a point every step; past its end, straight on.
       const Fr = b.U / Math.sqrt(G * h.length);
       let i = 0, px = x, pz = z, dx = -f[0], dz = -f[1], a = tr[0].a ?? 0, along = 0;
