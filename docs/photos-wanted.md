@@ -1,0 +1,110 @@
+# Photos wanted
+
+The one list of photographs the game still needs. Started 2026-12-27 from the gaps found while building the gigs, ferries,
+Scillonians, islands and sea marks.
+
+**How to keep it.** `[ ]` is wanted, `[~]` is partly filled (what is still missing is said), `[x]` is found and goes to
+"Found" at the bottom with its date and source. A new gap gets the next number in its group; numbers are never reused.
+Each group is in order of use, most useful first. Update it in the same pull request as the work that finds or fills a gap.
+
+**What helps most:** a date (even the decade), the boat's name readable, colour, and a side view. A poor photo still helps.
+Photographs are looked at, not published: never commit one here or ship it in the game unless its licence allows it.
+
+## Ten to look for first
+
+1. Dolphin in colour, 1969 to 1982 (G1)
+2. Enterprise, any photo (F1)
+3. Dolphin close up: inside, stern, oars (G2)
+4. Higher Town and its quay before about 1990 (I1)
+5. The brown-wheelhouse Commodore with her name readable, or dated (F2)
+6. Lower Town and its quay before the hotel (I2)
+7. St Martin's crews of the 1970s and 80s (G4)
+8. The Hugh Town waterfront from the water, 1975 to 1995 (I3)
+9. Scillonian III, dated, about 1988 to 2010 (S2)
+10. Dauntless, any photo (G3)
+
+## Gigs
+
+| | No. | Wanted | What the game does until then |
+|---|---|---|---|
+| [ ] | G1 | **Dolphin in colour, 1969 to 1982.** Any side view. Was she always silver grey? | silver grey throughout, as in every colour photo found from 1983 to 2010 |
+| [ ] | G2 | **Dolphin close up:** inside the boat, her stern, her oars | fittings are from other gigs and written descriptions |
+| [ ] | G3 | **Dauntless** (St Martin's, 2000): any photo | her colours are a placeholder |
+| [ ] | G4 | **St Martin's crews racing, 1970s and 80s:** what they wore | navy in 1994 is from a photo; earlier kit is estimated |
+| [ ] | G5 | **Campernel** (St Agnes): any photo, or her measurements | not in the game |
+| [ ] | G6 | **Any gig in colour before 1954**, or a written note of her colours | all painted black, a guess |
+| [ ] | G7 | **Nornour** side on and close: her extra plank | drawn the same shape as the others |
+| [ ] | G8 | **Slippen**, dated, 1963 to about 1985, in Scilly or away | when she came home for good is not settled |
+| [ ] | G9 | **A lines plan of any gig**, or a gig ashore square on from the side, bow and stern | the hull is measured off photos, and most gigs share one shape |
+| [ ] | G10 | **Queen** (Peters, 1903), on St Martin's in 1954: any photo | not in the game |
+
+## Ferries and launches
+
+| | No. | Wanted | What the game does until then |
+|---|---|---|---|
+| [ ] | F1 | **Enterprise** (built 1986; St Martin's 1993 to 2007, then St Agnes): any photo. Andy has looked and is still looking | an ordinary launch of the right size stands in |
+| [~] | F2 | **Commodore.** The white-wheelhouse boat is found. Still wanted: the **brown-wheelhouse** boat with her name readable, and any dated photo of either at St Martin's, late 1970s to mid 1990s | two boats, changing over in 1992, which is a guess |
+| [ ] | F3 | **Vanguard** (St Martin's, late 1970s): any photo | not in the game |
+| [ ] | F4 | **Spirit of St Agnes** (1994): a clear side view | not in the game |
+| [ ] | F5 | **Southern Queen**, 1970s and 80s: side view, in colour | her looks and green paint are a guess |
+| [ ] | F6 | **Race days with the launches in shot**, 1960s and 70s | the launches of those years rest on very few photos |
+| [ ] | F7 | **The Tresco jetboats**: side views, with dates | not in the game |
+| [ ] | F8 | **Faldore II, Sea Quest, Calypso, Crusader, Blue Hunter**: side views | not in the game |
+
+## The Scillonians
+
+| | No. | Wanted | What the game does until then |
+|---|---|---|---|
+| [ ] | S1 | **The 1926 ship in colour**, or a written description of her colours | every colour is a guess from black and white |
+| [ ] | S2 | **Scillonian III, dated, about 1988 to 2010:** when the dark blue hull and the blue funnel came and went | changes at about 1990, 1992 and 2000 are estimates |
+| [ ] | S3 | **Scillonian III in the 2000s:** a clear view of the buff funnel with the house flag | the flag is placed as in the 1990s |
+| [ ] | S4 | **The 1926 ship's stern, starboard side and decks** | starboard is copied from port; the small deck fittings are estimated |
+| [ ] | S5 | **The 1956 ship's bow, dated:** with or without the crest and blue streaks | they appear in 1965, a guess |
+| [ ] | S6 | **The 1956 ship's decks, in colour** | deck colours come from a plan's written notes |
+| [ ] | S7 | **The 1926 ship in wartime paint** | shown in her peacetime colours |
+
+## Islands and buildings
+
+From the water is best. About 1960 to 1995 unless it says otherwise.
+
+| | No. | Wanted | What the game does until then |
+|---|---|---|---|
+| [ ] | I1 | **Higher Town, St Martin's, and its quay**, from Par Beach or the water, before about 1990 | today's buildings |
+| [ ] | I2 | **Lower Town, St Martin's, and its quay before the hotel.** The earliest photo found, 1990, already has it | today's buildings |
+| [ ] | I3 | **The Hugh Town waterfront from the Pool, 1975 to 1995**, above all the buildings on the quay | today's buildings; most house colours are set by rule |
+| [ ] | I4 | **St Agnes quay and the Turk's Head**, before 1993 | today's buildings |
+| [ ] | I5 | **Bryher from Tresco Channel, before Anneka's Quay** (1990) | the quay is left out before 1990; the rest is today's |
+| [ ] | I6 | **The Island Hotel, Old Grimsby** | today's buildings |
+| [ ] | I7 | **New Grimsby before the newer cottages** | today's buildings |
+
+## Buoys and beacons
+
+| | No. | Wanted | What the game does until then |
+|---|---|---|---|
+| [ ] | M1 | **Any buoy or beacon in the 1980s or 90s**, above all Crow Rock, Bartholomew Ledges, Spanish Ledge and the buoys on the way into St Mary's | drawn as they are now; several appear from 2002, a stand-in year |
+| [ ] | M2 | **Hulman, Little Rag Ledge, and the Higher Town and Bryher marks**, any year | only their place and colour are known |
+| [ ] | M3 | **The red and green buoys close to**, any year | sizes and shapes are estimated |
+
+## Not photos, but just as useful
+
+- [ ] Alf Jenkins, *Gigs and Cutters of the Isles of Scilly* (1975): a copy to look things up in (gig histories, old race courses).
+- [ ] Which buoys and beacons stood in the 1980s and 90s, from memory or an old chart or almanac.
+- [ ] Voyager of St Martin's: her length, whether she was blue from new, and whether she still runs.
+
+## Where to look
+
+- **Facebook:** the St Agnes Gig Club page, and old St Martin's, Scilly and Penzance photo groups. Likeliest for the boats.
+- **Collections:** the Gibson archive, the Isles of Scilly Museum, the Morrab Library in Penzance, the Steamship Company.
+- **Clubs and boatmen:** St Martin's gig club for Dolphin, St Agnes Boating for Enterprise.
+- **Film:** the BFI's free Scilly films, 1954 to 1983 (not watched yet), and a
+  [1972 cine film](https://www.youtube.com/watch?v=jzUFEJusI0U) of Dolphin and Golden Eagle (not watched: it would not play here).
+- **Already searched:** the race photos on [Cornish Memory](https://www.cornishmemory.com/), Wikimedia Commons, and
+  [Simplon's Scilly pages](https://www.simplonpc.co.uk/Scilly2008.html). What each gave is in the notes for the
+  [gigs](gigs.md), [ferries](ferries.md), [Scillonians](scillonians.md), [islands](scenery.md) and [sea marks](scilly-map.md).
+
+## Found
+
+| No. | What | When and from |
+|---|---|---|
+| F2, in part | Commodore, white wheelhouse, name board readable | 2026-12-27, Andy |
+| F9 | Voyager of St Martin's, broadside, photo dated 30 June 2014 | 2026-12-27, Andy |
