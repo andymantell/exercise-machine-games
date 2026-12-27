@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { gridRef, where } from '../src/debug/fly.js';
 import { buildingAt, outside, Picker } from '../src/debug/pick.js';
 import { onWhat } from '../src/debug/comment.js';
+import { reshape, said, stateOf } from '../src/debug/review.js';
 import { fromGridRef } from '../src/app/grid.js';
 import { unpack } from '../src/scenery/buildings.js';
 
@@ -49,4 +50,22 @@ test('what is under the pointer: a named boat, the sea past her, and the sky', (
   assert.deepEqual([wet.on, wet.at[1], wet.depth], ['the sea', 0.5, 8.5]);
   assert.equal(pick.at(0.9, 0.1, 0), null);
   assert.equal(onWhat([null, { on: 'the sea' }, { on: 'the sea' }]), 'the sea, the sky');
+});
+
+test('a comment waits for whoever did not speak last, until Andy says it is done', () => {
+  const c = { at: '2026-12-27T20:00:00.000Z', text: 'roof is wrong', state: 'open' };
+  const say = (who, at) => ({ who, at, text: at });
+  assert.equal(stateOf(c), 'waiting');
+  c.replies = { b: say('claude', '2026-12-27T21:00:00.000Z') };
+  assert.equal(stateOf(c), 'look');
+  c.replies = { a: say('andy', '2026-12-27T22:00:00.000Z'), ...c.replies };
+  assert.equal(stateOf(c), 'waiting');
+  assert.deepEqual(said(c).map((w) => w.who), ['andy', 'claude', 'andy'], 'by when it was said');
+  assert.equal(stateOf({ ...c, state: 'done' }), 'done');
+});
+
+test('a box keeps to the same thing on a screen of another shape', () => {
+  const b = [0.25, 0.2, 0.75, 0.6];
+  assert.deepEqual(reshape(b, [1600, 900], [1280, 720]), b);
+  assert.deepEqual(reshape(b, [1600, 800], [800, 800]), [0, 0.2, 1, 0.6]);
 });
