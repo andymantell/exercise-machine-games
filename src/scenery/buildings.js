@@ -19,6 +19,10 @@ export const WALLS = {
   grey: { layer: LAYER.render, color: lin(0xb9b6ac) },
   timber: { layer: LAYER.boards, color: lin(0x8d8579) },
   dark: { layer: LAYER.boards, color: lin(0x3f4440) },
+  darkred: { layer: LAYER.boards, color: lin(0x7f4a42) },
+  greenmetal: { layer: LAYER.sheet, color: lin(0x6f8f76) },
+  redhung: { layer: LAYER.render, color: lin(0xf7f5ee), hung: { layer: LAYER.slate, color: lin(0xad7461) } }, // tiles hung upstairs on the long walls
+  greyhung: { layer: LAYER.render, color: lin(0xf7f5ee), hung: { layer: LAYER.slate, color: lin(0x8b8a88) } },
   glass: { layer: LAYER.glasshouse, color: lin(0xc9d3d2) },
   concrete: { layer: LAYER.concrete, color: lin(0xb4afa4) },
 };
@@ -73,10 +77,13 @@ export function addBuilding(mesh, b) {
     for (let k = 1; k < ts.length; k++) {
       if (ts[k] - ts[k - 1] < 1e-4) continue;
       const [ax, az] = at(ts[k - 1]), [bx, bz] = at(ts[k]), u0 = ts[k - 1] * len;
-      mesh.poly([[ax, b.foot, az], [bx, b.foot, bz], [bx, b.base + height[k], bz], [ax, b.base + height[k - 1], az]], {
-        ...wall, face: [len, Math.max(2, eaves)], open, seed: seed + i * 7, door,
+      const strip = (a0, b0, a1, b1, look) => mesh.poly([[ax, a0, az], [bx, b0, bz], [bx, b1, bz], [ax, a1, az]], {
+        ...look, face: [len, Math.max(2, eaves)], open, seed: seed + i * 7, door,
         uv: (r) => [u0 + Math.hypot(r[0] - ax, r[2] - az), r[1] - b.base],
       });
+      const ya = b.base + height[k - 1], yb = b.base + height[k], first = b.base + eaves / 2;
+      if (wall.hung && side > 1 && Math.min(ya, yb) > first + 0.5) { strip(b.foot, b.foot, first, first, wall); strip(first, first, ya, yb, wall.hung); }
+      else strip(b.foot, b.foot, ya, yb, wall);
     }
   }
   for (const k of b.blocks) for (const f of roofFaces(k)) mesh.poly(f.map(([x, y, z]) => [x, y + b.base, z]), cover);
