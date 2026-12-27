@@ -6,6 +6,7 @@
 // estimated from how gigs are rowed, not measured.
 import * as THREE from 'three';
 import { seeded } from './field.js';
+import { BODY, figureParts } from './figure.js';
 
 const CATCH = 0.56, FINISH = -0.36; // radians the oar sweeps: blade to the bow at the catch, to the stern at the finish
 const LEAN = [0.56, -0.3]; // the back: forward to the stern at the catch, laid back at the finish
@@ -82,29 +83,7 @@ export function kitFor(boat, year, hull = '#36566e') {
 const SKIN = ['#e2b08f', '#d9a07c', '#eac0a2', '#c98f6b', '#8d5a3c', '#e6b596'];
 const HAIR = ['#3a2a1e', '#1f1a17', '#6b4a2c', '#a5803f', '#8a8178', '#4b3424'];
 
-const ARM = 0.3, FORE = 0.29, THIGH = 0.44, SHIN = 0.44, BACK = 0.5;
-const lathe = (pts, n = 12) => new THREE.LatheGeometry(pts.map(([r, y]) => new THREE.Vector2(r, y)), n);
-// Limbs run from the origin along +Y, one unit long, and are stretched to fit.
-const limb = (a, b, n = 8) => lathe([[0.001, -0.02], [a * 0.8, 0], [a, 0.1], [(a + b) / 2, 0.6], [b, 0.96], [b * 0.7, 1.02], [0.001, 1.03]], n);
-function parts() {
-  const torso = lathe([[0.001, -0.06], [0.15, -0.05], [0.16, 0.03], [0.145, 0.18], [0.17, 0.36], [0.185, 0.46], [0.13, 0.54], [0.06, 0.57], [0.001, 0.575]], 14).scale(1.12, 1, 0.68);
-  const head = new THREE.SphereGeometry(0.1, 14, 10).scale(0.86, 1.18, 1).translate(0, 0.12, 0);
-  const neck = new THREE.CylinderGeometry(0.05, 0.058, 0.12, 8);
-  // Hair: a cap over the skull, its edge pulled down at the back and up off the face, a little uneven.
-  const hair = new THREE.SphereGeometry(0.104, 16, 9, 0, Math.PI * 2, 0, Math.PI * 0.5), hp = hair.attributes.position;
-  for (let i = 0; i < hp.count; i++) {
-    const x = hp.getX(i), y = hp.getY(i), z = hp.getZ(i), low = 1 - y / 0.104, back = 0.5 - z / 0.208;
-    hp.setXYZ(i, x * 0.88, y * 1.14 - low * (0.085 * back - 0.03) + 0.004 * Math.sin(x * 160) * low, z * 1.02 - 0.004);
-  }
-  hair.translate(0, 0.128, 0);
-  hair.computeVertexNormals();
-  return {
-    torso, head, neck, hair,
-    upperArm: limb(0.052, 0.04), foreArm: limb(0.041, 0.03), thigh: limb(0.082, 0.058, 9), shin: limb(0.055, 0.036),
-    hand: new THREE.SphereGeometry(0.045, 8, 6).scale(1, 0.75, 1.1), foot: new THREE.BoxGeometry(0.09, 0.07, 0.25).translate(0, 0, 0.07),
-  };
-}
-const PER = { torso: 1, head: 1, neck: 1, hair: 1, upperArm: 2, foreArm: 2, thigh: 2, shin: 2, hand: 2, foot: 2 };
+const PER = { torso: 1, neck: 1, head: 1, hairShort: 1, hairLong: 1, upperArm: 2, sleeve: 2, foreArm: 2, hand: 2, thigh: 2, shorts: 2, shin: 2, foot: 2 };
 
 const UP = new THREE.Vector3(0, 1, 0), ABOUT = new THREE.Quaternion(0, 1, 0, 0); // facing the other way
 const v = () => new THREE.Vector3();
@@ -116,25 +95,31 @@ export class Crews {
     this.group = new THREE.Group();
     const n = gigs.length * 7;
     this.mesh = {};
-    for (const [k, geo] of Object.entries(parts())) {
-      const mesh = new THREE.InstancedMesh(geo, new THREE.MeshStandardMaterial({ roughness: 0.82 }), n * PER[k]);
+    for (const [k, geo] of Object.entries(figureParts())) {
+      const mesh = new THREE.InstancedMesh(geo, new THREE.MeshStandardMaterial({ roughness: /torso|sleeve|shorts/.test(k) ? 0.95 : 0.68, vertexColors: true }), n * PER[k]);
       mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
       mesh.frustumCulled = false; mesh.castShadow = true;
       this.mesh[k] = mesh;
       this.group.add(mesh);
     }
+    this.people = [];
     const c = new THREE.Color();
     gigs.forEach(({ kit }, g) => {
       const rnd = seeded(g * 101 + 7), pick = (a) => a[Math.floor(rnd() * a.length)];
       for (let i = 0; i < 7; i++) {
         const at = g * 7 + i, cox = i === 0, skin = pick(SKIN), shirt = cox ? kit.cox : kit.shirts[(i - 1) % kit.shirts.length], shorts = pick(kit.shorts);
         const set = (k, hex) => { for (let j = 0; j < PER[k]; j++) this.mesh[k].setColorAt(at * PER[k] + j, c.set(hex)); };
-        set('torso', shirt); set('upperArm', cox || rnd() < 0.8 ? shirt : skin); set('foreArm', cox ? shirt : skin);
-        for (const k of ['head', 'neck', 'hand']) set(k, skin);
-        set('shin', cox ? shorts : skin); set('hair', pick(HAIR)); set('thigh', shorts); set('foot', '#2a2c30');
+        for (const k of ['torso', 'sleeve']) set(k, shirt);
+        for (const k of ['head', 'neck', 'hand', 'upperArm']) set(k, skin);
+        set('foreArm', cox ? shirt : skin); set('shin', cox ? shorts : skin); set('thigh', cox ? shorts : skin); set('shorts', shorts);
+        set('foot', pick(['#2a2c30', '#e8e6df', '#3d4f66']));
+        const hair = pick(HAIR);
+        set('hairShort', hair); set('hairLong', hair);
+        // Every head a little different, in width, length and depth.
+        this.people.push({ long: rnd() < 0.3, size: new THREE.Vector3(0.95 + 0.1 * rnd(), 0.95 + 0.1 * rnd(), 0.97 + 0.06 * rnd()), build: 0.94 + 0.13 * rnd() });
       }
     });
-    this.a = v(); this.b = v(); this.c = v(); this.d = v(); this.e = v(); this.hip = v(); this.sh = v(); this.q = new THREE.Quaternion(); this.q2 = new THREE.Quaternion();
+    this.fx = v(); this.wrist = v(); this.fy = v(); this.fz = v(); this.a = v(); this.b = v(); this.c = v(); this.d = v(); this.e = v(); this.hip = v(); this.sh = v(); this.q = new THREE.Quaternion(); this.q2 = new THREE.Quaternion();
     this.m = new THREE.Matrix4(); this.one = v(); this.h1 = v(); this.h2 = v(); this.x = v(); this.y = v(); this.z = v();
   }
 
@@ -150,6 +135,9 @@ export class Crews {
     const side = this.e.copy(hint).addScaledVector(d, -hint.dot(d)).normalize();
     const mid = this.c.copy(from).addScaledVector(d, x).addScaledVector(side, h);
     this.stick(kA, i, from, mid, world);
+    // Sleeve or shorts over the top of it.
+    const over = kA === 'upperArm' ? 'sleeve' : 'shorts';
+    this.mesh[kA].getMatrixAt(i, this.m); this.mesh[over].setMatrixAt(i, this.m);
     this.stick(kB, i, mid, this.y.copy(from).addScaledVector(d, len), world);
   }
   stick(k, i, a, b, world) {
@@ -165,7 +153,7 @@ export class Crews {
     this.gigs.forEach(({ rig }, g) => {
       const world = rig.model.matrixWorld;
       for (let i = 0; i < 7; i++) {
-        const at = g * 7 + i, cox = i === 0, seat = cox ? rig.cox : rig.seats[i];
+        const at = g * 7 + i, who = this.people[at], cox = i === 0, seat = cox ? rig.cox : rig.seats[i];
         const gone = !seat || (hide && hide.gig === g && hide.who === i);
         if (!seat) { for (const k in PER) for (let j = 0; j < PER[k]; j++) this.put(k, at * PER[k] + j, a.set(0, 0, 0), this.q.identity(), one.setScalar(0), world); continue; }
         // Rowers face the stern, the cox the bow. f: the way they face along z.
@@ -174,18 +162,20 @@ export class Crews {
         // The torso leans about the hips; its front is +z of its own axes.
         this.q2.setFromAxisAngle(this.x.set(1, 0, 0), f * lean);
         if (!cox) this.q2.multiply(this.q.setFromAxisAngle(UP, Math.PI));
-        this.put('torso', at, hip, this.q2, one.set(1, 1, 1), world);
-        const tilt = this.a.set(0, BACK, 0).applyAxisAngle(this.x.set(1, 0, 0), f * lean);
+        this.put('torso', at, hip, this.q2, one.set(who.build, 1, who.build), world);
+        const tilt = this.a.set(0, BODY.back, 0).applyAxisAngle(this.x.set(1, 0, 0), f * lean);
         sh.copy(hip).add(tilt);
         // Head up, looking level.
         const nod = f * lean * 0.45;
         this.q.setFromAxisAngle(this.x.set(1, 0, 0), nod);
         if (!cox) this.q.multiply(ABOUT);
-        b.copy(sh); b.y += 0.075; b.z += f * lean * 0.05;
+        b.copy(sh); b.y += 0.02;
         this.put('neck', at, b, this.q, one.set(1, 1, 1), world);
-        one.setScalar(gone ? 0 : 1);
-        this.put('head', at, b.setY(b.y + 0.035), this.q, one, world);
-        this.put('hair', at, b, this.q, one, world);
+        b.y += 0.055; b.z += f * 0.012;
+        const none = this.x.setScalar(0), size = gone ? none : who.size;
+        this.put('head', at, b, this.q, size, world);
+        this.put('hairShort', at, b, this.q, who.long ? none : size, world);
+        this.put('hairLong', at, b, this.q, who.long ? size : none, world);
         // Hands: on the oar, or the yoke lines.
         const oar = rig.oars[i];
         if (!cox && oar) { rig.along(i, -(oar.handle - 0.06), h1); rig.along(i, -(oar.handle - 0.32), h2); }
@@ -193,15 +183,21 @@ export class Crews {
         if (h1.x > h2.x) { a.copy(h1); h1.copy(h2); h2.copy(a); }
         for (let j = 0; j < 2; j++) {
           const s = j ? 1 : -1, hand = j ? h2 : h1;
-          a.copy(sh); a.x += s * 0.19; a.y -= 0.035;
-          this.bend('upperArm', 'foreArm', at * 2 + j, a, hand, ARM, FORE, this.z.set(s * 0.5, -1, -f * 0.35), world);
-          this.put('hand', at * 2 + j, this.y, this.q, one.set(1, 1, 1), world);
+          a.copy(sh); a.x += s * BODY.shoulder * who.build; a.y -= 0.055;
+          this.wrist.copy(hand).addScaledVector(this.fz.subVectors(a, hand).normalize(), 0.045);
+          this.bend('upperArm', 'foreArm', at * 2 + j, a, this.wrist, BODY.upperArm, BODY.foreArm, this.z.set(s * 0.5, -1, -f * 0.35), world);
+          // The fist closes round the bar with its wrist in line with the forearm.
+          this.fx.subVectors(h2, h1).normalize(); if (j) this.fx.negate();
+          this.fy.subVectors(this.y, this.c); this.fy.addScaledVector(this.fx, -this.fy.dot(this.fx)).normalize();
+          this.fz.crossVectors(this.fx, this.fy);
+          this.q.setFromRotationMatrix(this.m.makeBasis(this.fx, this.fy, this.fz));
+          this.put('hand', at * 2 + j, hand, this.q, one.set(1, 1, 1), world);
           // Feet braced on the stretcher.
           a.copy(hip); a.x += s * 0.085; a.y -= 0.02;
           const bar = rig.feet[i];
           if (bar) b.set(bar.x + s * 0.11, bar.y + 0.06, bar.z - f * 0.1);
           else b.set(seat.x + s * 0.11, seat.y - 0.2, seat.z + f * 0.7);
-          this.bend('thigh', 'shin', at * 2 + j, a, b, THIGH, SHIN, this.z.set(s * 0.15, 1, 0), world);
+          this.bend('thigh', 'shin', at * 2 + j, a, b, BODY.thigh, BODY.shin, this.z.set(s * 0.15, 1, 0), world);
           this.q.setFromAxisAngle(this.x.set(1, 0, 0), f > 0 ? -0.6 : 0.6);
           if (f < 0) this.q.multiply(ABOUT);
           this.put('foot', at * 2 + j, b, this.q, one.set(1, 1, 1), world);

@@ -14,7 +14,8 @@ const notPlaceholder = (b) => !b.id.startsWith('placeholder');
 const realGigs = () => { const g = BOATS.filter((b) => b.kind === 'gig'); const r = g.filter(notPlaceholder); return r.length ? r : g; };
 // The gigs that raced on Scilly in a year.
 export const fleetIn = (year) => realGigs().filter((b) => inService(b, year) && !b.service.every((s) => /championship/i.test(s.role ?? '')));
-export const hullColour = (b, year) => Object.values(liveryFor(b, year)?.colours ?? {})[0] ?? '#e9e4d6';
+export const hullColour = (b, year) => liveryFor(b, year)?.colours?.hull ?? '#e9e4d6';
+const bottomColour = (b, year) => liveryFor(b, year)?.colours?.bottom ?? hullColour(b, year);
 
 // Builds the menu. choice() gives { course, year, gig, level, others, sea, trueWatts }.
 export function raceMenu(el) {
@@ -37,7 +38,7 @@ export function raceMenu(el) {
     $('.blurb').textContent = `${course.blurb} ${course.nm} nautical miles.`;
     $('.year b').textContent = c.year; range.value = c.year;
     $('.fleet').textContent = `${fleet.length} gig${fleet.length === 1 ? '' : 's'} on Scilly in ${c.year}.`;
-    $('.gigs').innerHTML = fleet.map((b) => `<button type="button" data-gig="${b.id}" aria-pressed="${b === gig}" style="--paint:${hullColour(b, c.year)}"><i></i>${esc(b.name)}</button>`).join('');
+    $('.gigs').innerHTML = fleet.map((b) => `<button type="button" data-gig="${b.id}" aria-pressed="${b === gig}" style="--paint:${hullColour(b, c.year)};--bottom:${bottomColour(b, c.year)}"><i></i>${esc(b.name)}</button>`).join('');
     $('.about').textContent = gig ? [gig.built && `Built ${gig.built}`, gig.builder && `by ${gig.builder}`].filter(Boolean).join(' ') + (gig.island ? `. ${gig.island}.` : '') : '';
     $('.level').innerHTML = chips(LEVELS, levelById(c.level).id, 'level');
     $('.lvl').textContent = c.trueWatts ? 'Everyone rows on true watts: a club crew holds about 200 W each.' : levelById(c.level).blurb;
