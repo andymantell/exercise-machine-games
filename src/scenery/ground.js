@@ -5,7 +5,7 @@
 import * as THREE from 'three';
 
 export const COVER = { X0: -7936, Z0: -8448, SIZE: 13824, CELL: 4 }; // tools/scenery/cover_grid.py has the same numbers
-export const KINDS = ['none', 'sand', 'shingle', 'rock', 'heath', 'rough', 'grass', 'field', 'wood', 'paved', 'garden', 'marsh', 'pool'];
+export const KINDS = ['none', 'sand', 'shingle', 'rock', 'heath', 'rough', 'grass', 'field', 'wood', 'paved', 'garden', 'marsh', 'pool', 'bracken', 'dune'];
 
 const base = () => import.meta.env?.BASE_URL ?? '/';
 
@@ -80,6 +80,8 @@ export async function groundMaterial(env, stones = false) {
       .replace('#include <color_fragment>', `
         vec2 xz = vWorld.xz; float far = length(vWorld - cameraPosition);
         vec4 broad = texture2D(uNoise, xz * 0.0071), mid = texture2D(uNoise, xz * 0.031), close = texture2D(uNoise, xz * 0.17);
+        float even = smoothstep(120.0, 600.0, far); // far off, a pattern that repeats this often shows as rows: lay another over it, turned
+        close = mix(close, texture2D(uNoise, vec2(xz.x * 0.8 + xz.y * 0.6, xz.y * 0.8 - xz.x * 0.6) * 0.047), 0.7 * smoothstep(80.0, 300.0, far));
         // Look the kind of ground up a little to one side, by noise, so its edges are ragged and not squares.
         vec2 at = xz + (vec2(mid.r, broad.r) - 0.5) * 9.0 + (vec2(close.r, close.b) - 0.5) * 3.0;
         float kind = floor(texture2D(uKinds, (at - GRID.xy) / GRID.z).r * 255.0 + 0.5);
@@ -88,7 +90,7 @@ export async function groundMaterial(env, stones = false) {
         float bump = 0.0, y = vWorld.y + (mid.r - 0.5) * 0.9;
         float rock = ${stones ? '1.0' : 'kind == 3.0 ? 1.0 : 0.0'}, land = ${stones ? '0.0' : 'step(3.5, kind)'};
         rock = max(rock, land * smoothstep(0.34, 0.5, slope + (close.g - 0.5) * 0.3)); // too steep for turf
-        if (kind > 3.5 && kind < 6.5) rock = max(rock, 1.0 - smoothstep(2.6, 3.5, y)); // nor does it grow where spring tides reach
+        if ((kind > 3.5 && kind < 6.5) || kind > 12.5) rock = max(rock, 1.0 - smoothstep(2.6, 3.5, y)); // nor does it grow where spring tides reach
         vec3 up = vec3(1.0);
         if (rock > 0.0) { // on steep faces take the stone from the side, or it would smear
           vec3 w = abs(normalize(cross(dFdx(vWorld), dFdy(vWorld)))); vec2 side = w.x > w.z ? vWorld.zy : vWorld.xy;
@@ -98,7 +100,11 @@ export async function groundMaterial(env, stones = false) {
           stone = mix(stone, stone * vec3(1.12, 0.98, 0.86), broad.r);
           // The shore's bands, as the rocks here show them: weed, bare stone, black lichen, then orange, then grey.
           float black = smoothstep(2.1, 2.7, y) * (1.0 - smoothstep(3.2, 4.4, y)), orange = smoothstep(3.6, 4.6, y) * (1.0 - smoothstep(9.0, 16.0, y)) * smoothstep(0.5, 0.75, mid.b + 0.25 * close.r);
-          stone = mix(stone, vec3(0.055, 0.052, 0.048) * (0.6 + h), black * 0.8);
+          stone = mix(stone, vec3(0.055, 0.052, 0.048) * (0.6 + h), black * 0.55);
+          stone = mix(stone, stone * vec3(1.14, 0.97, 0.8), smoothstep(0.4, 1.2, y) * (1.0 - smoothstep(2.2, 3.2, y)) * 0.8); // golden below, pale grey above: so they show from the air
+          stone = mix(stone, vec3(dot(stone, vec3(0.36, 0.36, 0.28))) * vec3(1.12, 1.07, 0.99), smoothstep(2.8, 4.2, y) * (1.0 - smoothstep(6.0, 10.0, y)) * 0.45);
+          stone *= 1.0 - 0.22 * smoothstep(6.0, 12.0, y) * (0.4 + broad.r); // higher up it is darker with lichen and heath in the joints
+          stone = mix(stone, c, smoothstep(0.42, 0.62, broad.b * 0.5 + mid.r * 0.5) * smoothstep(7.0, 12.0, y) * 0.6 * ${stones ? '0.0' : '1.0'});
           stone *= 1.0 - 0.3 * (1.0 - smoothstep(1.6, 2.4, y)); // barnacles and damp
           stone = mix(stone, vec3(0.42, 0.25, 0.06) * (0.4 + h), orange * 0.32);
           float weed = 1.0 - smoothstep(-0.2, 0.9, y + (b - 0.5) * 1.2);
@@ -108,15 +114,15 @@ export async function groundMaterial(env, stones = false) {
         }
         if (rock < 1.0) {
           vec3 d = c;
-          if (kind == 4.0 || kind == 5.0) { // summer's bracken, which the spring pictures from space show brown
-            float fern = smoothstep(0.36, 0.56, mid.r * 0.6 + broad.r * 0.4) * (kind == 4.0 ? 0.55 : 0.7) * (1.0 - 0.5 * smoothstep(18.0, 34.0, y));
-            d = mix(d, vec3(0.105, 0.145, 0.045) * (0.6 + 2.2 * dot(d, vec3(0.333)) / 0.25 * 0.35), fern);
-          }
           if (kind == 1.0) { d *= 0.94 + 0.1 * close.a; float wet = 1.0 - smoothstep(0.2, 1.6, y); d *= mix(vec3(1.0), vec3(0.62, 0.56, 0.48), wet); // wet sand
             float line = smoothstep(0.62, 0.72, close.r + mid.b * 0.4) * smoothstep(1.7, 2.0, y) * (1.0 - smoothstep(2.3, 2.7, y)); d = mix(d, vec3(0.07, 0.055, 0.03), line * 0.7); } // the strand line
           else if (kind == 2.0) { d *= 0.45 + 0.85 * close.g; bump = close.g * 0.5; float weed = 1.0 - smoothstep(-0.2, 0.8, y); d = mix(d, vec3(0.05, 0.042, 0.018), weed * 0.85); }
-          else if (kind == 4.0) { d *= 0.55 + 0.9 * close.b; d = mix(d, vec3(0.10, 0.045, 0.05) * (0.5 + close.b), smoothstep(0.5, 0.62, mid.b) * 0.35); bump = close.b * 0.5; }
-          else if (kind == 5.0 || kind == 11.0) { d *= 0.6 + 0.8 * close.b; d = mix(d, d * vec3(1.35, 1.1, 0.7), smoothstep(0.45, 0.65, mid.r) * 0.6); bump = close.b * 0.45; }
+          else if (kind == 4.0) { d *= 0.55 + 0.9 * close.b; d = mix(d, vec3(0.10, 0.045, 0.05) * (0.5 + close.b), mix(smoothstep(0.5, 0.62, mid.b), 0.4, even) * 0.35); bump = close.b * 0.5; }
+          else if (kind == 5.0 || kind == 11.0) { d *= 0.6 + 0.8 * close.b; d = mix(d, d * vec3(1.35, 1.1, 0.7), mix(smoothstep(0.45, 0.65, mid.r), 0.5, even) * 0.6); bump = close.b * 0.45; }
+          else if (kind == 13.0) { // bracken: waist-high fronds, pale at the tips over dark gaps, in drifts
+            float tip = smoothstep(0.25, 0.8, close.b * 0.7 + close.a * 0.3); d *= (0.45 + 1.0 * tip) * (0.85 + 0.35 * mix(mid.r, 0.5, even)); d = mix(d, d * vec3(1.45, 1.15, 0.8), mix(smoothstep(0.45, 0.7, mid.b), 0.4, even) * 0.5); bump = tip * 0.6; }
+          else if (kind == 14.0) { // marram on the dunes: straw-green tussocks with sand between
+            float tuft = smoothstep(0.3, 0.6, close.b); d = mix(vec3(0.36, 0.31, 0.23) * (0.9 + 0.15 * close.a), d * vec3(1.25, 1.2, 1.1) * (0.6 + 0.7 * close.b), max(tuft, 0.35 + 0.5 * mid.r)); bump = close.b * 0.5; }
           else if (kind == 9.0) d *= 0.92 + 0.16 * close.a;
           else if (kind == 8.0) d *= 0.6 + 0.5 * close.b;
           else { d *= 0.82 + 0.36 * close.b * (0.6 + 0.8 * close.a); bump = close.b * 0.1; }

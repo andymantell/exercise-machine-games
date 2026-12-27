@@ -3,7 +3,7 @@
 usage: plants.py WORKDIR DTM.tif DSM.tif OUTDIR   writes hedges.bin, trees.bin (int16) and WORKDIR/canopy.npy
 hedges.bin: runs of [count, then count x (x, z, ground, height, width)], x and z in half metres, the rest in decimetres,
 ground above mean sea level.
-trees.bin: x, z (half metres), ground, height, crown radius (dm), kind (0 broadleaf, 1 pine or cypress, 2 bush) each.
+trees.bin: x, z (half metres), ground, height, crown radius (dm), kind (0 broadleaf, 1 pine, 2 bush, 3 palm) each.
 """
 import json
 import sys
@@ -40,7 +40,7 @@ tall[built > 0] = 0
 # Cranes, boats and boulders are not plants: keep only what stands on ground that grows (cover.py runs first).
 cover = np.kron(np.array(Image.open(f"{OUT}/cover.png")), np.ones((CELL, CELL), "u1"))
 grows = np.zeros((N, N), bool)
-grows[Z0C - Z0:Z0C - Z0 + SIZE, X0C - X0:X0C - X0 + SIZE] = np.isin(cover, [CLASSES.index(c) for c in ("heath", "rough", "grass", "field", "wood", "garden", "marsh")])
+grows[Z0C - Z0:Z0C - Z0 + SIZE, X0C - X0:X0C - X0 + SIZE] = np.isin(cover, [CLASSES.index(c) for c in ("heath", "rough", "grass", "field", "wood", "garden", "marsh", "bracken", "dune")])
 for q in json.load(open(f"{OUT}/quays.json"))["quays"]:
     ring = [((x - X0), (z - Z0)) for x, z, _ in q["ring"]]
     grows &= rasterize([(Polygon(ring).buffer(6), 0)], (N, N), fill=1, dtype="u1") > 0
@@ -86,13 +86,30 @@ rest = tall.copy()
 rest[burn([l.buffer(2.6) for l in lines]) > 0] = 0
 smooth = ndimage.gaussian_filter(rest, 0.8)
 rows = []
+leaves, rise = np.load(f"{WORK}/s2.npy")[1], np.load(f"{WORK}/season.npy")[1]
 conifer = burn(polys([f for f in features["areas"] if f["tags"].get("leaf_type") in ("needleleaved", "mixed")]))
 for low, high, gap, kind in ((6, 40, 7, 0), (2.6, 6, 5, 0), (1.5, 2.6, 5, 2)):
     band = np.where((smooth >= low) & (smooth < high), smooth, 0)
     top = (band == ndimage.maximum_filter(band, gap)) & (band > 0)
     j, i = np.nonzero(top)
     h = rest[j, i].clip(low, high)
+    x, z = i + 0.5 + X0, j + 0.5 + Z0
+    if kind == 0:
+        # Which trees are pines: the tall ones that are darkest from space and as green in March as in July. That picks out
+        # the belts of Tresco, Watermill and Pelistry, where the 360 degree views show pines; the woods of St Martin's and
+        # Bryher are as dark but round-headed in them, so those are left, and Barnaby's Lane on St Agnes is added.
+        a, b = ((z - Z0C) / 8).astype(int).clip(0, SIZE // 8 - 1), ((x - X0C) / 8).astype(int).clip(0, SIZE // 8 - 1)
+        round_heads = ((z < -5900) & (x > 300)) | ((x < -1600) & (z < -2800))
+        pine = conifer[j, i].astype(bool) | ((h > 7) & (leaves[a, b] < 0.036) & (rise[a, b] < 0.12) & ~round_heads) | ((h > 5) & (np.hypot(x + 1798, z - 1851) < 160))
+        # Palms stand along the green at Porthcressa. In the town's gardens they are about, but which trees they are is not
+        # known: one in eight is made one.
+        town = (x > 100) & (x < 900) & (z > -900) & (z < -380) & (h < 7)
+        palm = town & ((z > -500) & (x < 560) | (np.arange(len(j)) % 8 == 0))
+        kinds = np.where(palm, 3, np.where(pine, 1, 0))
+        print("pines", int(pine.sum()), "palms", int(palm.sum()))
+    else:
+        kinds = np.full(len(j), kind)
     r = (h * 0.42).clip(1.2, 5.5) if kind == 0 else (h * 1.1).clip(1.6, 2.8)
-    rows.append(np.column_stack([(i + 0.5 + X0) * 2, (j + 0.5 + Z0) * 2, ground[j, i], h * 10, r * 10, np.where(conifer[j, i], 1, kind)]))
+    rows.append(np.column_stack([(i + 0.5 + X0) * 2, (j + 0.5 + Z0) * 2, ground[j, i], h * 10, r * 10, kinds]))
     print("trees", low, "to", high, "m:", len(j))
 np.concatenate(rows).round().astype("<i2").tofile(f"{OUT}/trees.bin")

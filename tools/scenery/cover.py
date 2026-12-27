@@ -46,7 +46,7 @@ def tagged(key, *values):
 
 
 s2 = np.load(f"{WORK}/s2.npy")
-bright = np.kron(s2.mean(0), np.ones((8 // CELL, 8 // CELL)))
+bright = np.kron(s2.mean(0) * 1.3 + 0.01, np.ones((8 // CELL, 8 // CELL)))
 land = height > 2.7                                 # about the top of the shore: springs reach 2.5 m above mean level
 shore = ~land
 cover = np.zeros((n, n), "u1")
@@ -71,8 +71,21 @@ for key, values, name in (
         m &= rough < 2.2
     cover[m] = C[name]
 roads = [LineString(up(f["pts"])).buffer(w / 2) for f in feats["lines"] for w in [
-    {"primary": 5.5, "tertiary": 5, "unclassified": 4.5, "residential": 5, "service": 4, "track": 3, "pedestrian": 4}.get(f["tags"].get("highway"), 0)] if w]
+    float(f["tags"].get("width", 8)) if "aeroway" in f["tags"] else {"primary": 5.5, "tertiary": 5, "unclassified": 4.5, "residential": 5, "service": 4, "track": 3, "pedestrian": 4}.get(f["tags"].get("highway"), 0)] if w]
 cover[burn(roads) & land] = C["paved"]
+airfield = burn(tagged("aeroway", "aerodrome"))
+cover[airfield & (cover == C["rough"])] = C["grass"]
+# What grows on the open ground, from how it changes with the seasons (satellite.py). The two limits were set by eye so that the
+# bracken falls where the 360 degree views show it; nobody has walked them.
+summer, rise = (ndimage.zoom(ndimage.gaussian_filter(b, 0.7), 8 // CELL, order=1, grid_mode=True, mode="nearest") for b in np.load(f"{WORK}/season.npy"))
+red = ndimage.zoom(ndimage.gaussian_filter(s2[0] / np.maximum(s2[1], 0.01), 0.7), 8 // CELL, order=1, grid_mode=True, mode="nearest")
+wild = np.isin(cover, [C["heath"], C["rough"]])
+beach = ndimage.binary_opening(cover == C["sand"], iterations=3)
+strand = ndimage.distance_transform_edt(~beach) * CELL < 90
+cover[wild & (red > 0.85) & (summer < 0.82)] = C["heath"]                  # brown in midsummer: heather
+cover[wild & strand & (height < 11) & (rough < 1.6) & (red > 0.72) & (rise < 0.3)] = C["dune"]
+cover[wild & (rise > 0.24) & (summer > 0.72)] = C["bracken"]
+cover[(cover == C["grass"]) & (rise > 0.27) & (summer > 0.82)] = C["bracken"]   # mapped as meadow, but no field is brown in March
 sea, count = ndimage.label(height > -1.6)            # the sea itself stood at about -2 m: drop its wave crests
 peak = ndimage.maximum(height, sea, np.arange(count + 1))
 cover[(sea == 0) | (peak[sea] < -0.7)] = 0
@@ -101,7 +114,8 @@ print({a: b for a, b in means.items()})
 print({name: int((cover == i).sum()) for name, i in C.items()})
 near = ndimage.distance_transform_edt(cover == 0, return_distances=False, return_indices=True)
 albedo = total[:, near[0], near[1]]                 # carry the shore's colour out under the sea
-albedo = (albedo * np.array([1.24, 1.12, 0.96], "f4")[:, None, None]).clip(0, 1)   # the pass has a little blue haze left in it
+# The passes come out dark beside a grey card: scaled so that roads and dry sand are the brightness they should be.
+albedo = (albedo * np.array([1.45, 1.34, 1.26], "f4")[:, None, None] + np.array([0.018, 0.009, 0.008], "f4")[:, None, None]).clip(0, 1)
 srgb = np.where(albedo < 0.0031308, albedo * 12.92, 1.055 * albedo ** (1 / 2.4) - 0.055)
 Image.fromarray((srgb.transpose(1, 2, 0) * 255).round().astype("u1")).save(f"{OUT}/ground.webp", quality=82, method=6)
 Image.fromarray(cover).save(f"{OUT}/cover.png", optimize=True)

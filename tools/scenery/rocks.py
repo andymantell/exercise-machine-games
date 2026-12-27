@@ -28,7 +28,7 @@ def read(path):
 
 cover = np.kron(np.array(Image.open(f"{OUT}/cover.png")), np.ones((CELL, CELL), "u1"))
 is_ = lambda *names: np.isin(cover, [CLASSES.index(n) for n in names])
-rock, open_ground = is_("rock", "shingle"), is_("heath", "rough", "none", "sand")
+rock, open_ground = is_("rock", "shingle"), is_("heath", "rough", "bracken", "dune", "none", "sand")
 h = read(DTM)
 top = read(DSM)
 h = np.where(rock & (top - h < 4), np.maximum(h, top), h)  # the ground model shaves boulders off; the surface has them

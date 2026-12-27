@@ -56,20 +56,20 @@
   },
   "w232574846": {
    "wall": "granite",
-   "cover": "slate",
+   "cover": "sheet",
    "from": 1896
   },
   "w232829214": {
    "wall": "white",
-   "cover": "scantle"
+   "cover": "slate"
   },
   "w232829215": {
    "wall": "white",
-   "cover": "scantle"
+   "cover": "slate"
   },
   "w232829213": {
    "wall": "white",
-   "cover": "slate"
+   "cover": "felt"
   },
   "w233007280": {
    "wall": "cream",
@@ -105,7 +105,7 @@
   },
   "w992434288": {
    "wall": "granite",
-   "cover": "slate"
+   "cover": "scantle"
   },
   "w992434283": {
    "wall": "granite",
@@ -121,39 +121,39 @@
   },
   "w232777080": {
    "wall": "granite",
-   "cover": "slate"
+   "cover": "scantle"
   },
   "w992434275": {
    "wall": "granite",
-   "cover": "slate"
+   "cover": "scantle"
   },
   "w992434278": {
    "wall": "granite",
-   "cover": "slate"
+   "cover": "scantle"
   },
   "w992434279": {
    "wall": "granite",
-   "cover": "slate"
+   "cover": "scantle"
   },
   "w992434280": {
    "wall": "granite",
-   "cover": "slate"
+   "cover": "scantle"
   },
   "w992434281": {
    "wall": "granite",
-   "cover": "slate"
+   "cover": "scantle"
   },
   "w992434282": {
    "wall": "granite",
-   "cover": "slate"
+   "cover": "scantle"
   },
   "w992434273": {
    "wall": "granite",
-   "cover": "slate"
+   "cover": "scantle"
   },
   "w992434274": {
    "wall": "granite",
-   "cover": "slate"
+   "cover": "scantle"
   },
   "w232960430": {
    "wall": "white",
@@ -171,27 +171,27 @@
   },
   "w992434255": {
    "wall": "granite",
-   "cover": "slate"
+   "cover": "scantle"
   },
   "w992434254": {
    "wall": "granite",
-   "cover": "slate"
+   "cover": "scantle"
   },
   "w992434252": {
    "wall": "granite",
-   "cover": "slate"
+   "cover": "scantle"
   },
   "w992434253": {
    "wall": "granite",
-   "cover": "slate"
+   "cover": "scantle"
   },
   "w992434233": {
    "wall": "granite",
-   "cover": "slate"
+   "cover": "scantle"
   },
   "w992434234": {
    "wall": "granite",
-   "cover": "slate"
+   "cover": "scantle"
   },
   "w232960426": {
    "wall": "granite",
@@ -215,7 +215,7 @@
   },
   "w232829948": {
    "wall": "cream",
-   "cover": "brown"
+   "cover": "slate"
   },
   "w233546431": {
    "wall": "granite",
@@ -804,11 +804,11 @@
    "cover": "pantile"
   },
   "w233563883": {
-   "wall": "timber",
+   "wall": "darkred",
    "cover": "sheet"
   },
   "w1329040099": {
-   "wall": "timber",
+   "wall": "darkred",
    "cover": "sheet"
   },
   "w233563881": {
@@ -860,7 +860,7 @@
    "cover": "slate"
   },
   "w1329040059": {
-   "wall": "timber",
+   "wall": "darkred",
    "cover": "sheet"
   },
   "w233780099": {
@@ -893,11 +893,11 @@
    "open": 0
   },
   "w233939245": {
-   "wall": "timber",
+   "wall": "darkred",
    "cover": "slate"
   },
   "w233939253": {
-   "wall": "timber",
+   "wall": "darkred",
    "cover": "slate"
   },
   "w233939250": {
@@ -1038,55 +1038,55 @@
    "cover": "asbestos"
   },
   "w993655851": {
-   "wall": "white",
+   "wall": "redhung",
    "cover": "brown"
   },
   "w993655852": {
-   "wall": "white",
+   "wall": "redhung",
    "cover": "brown"
   },
   "w993655853": {
-   "wall": "white",
+   "wall": "redhung",
    "cover": "brown"
   },
   "w233134941": {
-   "wall": "white",
+   "wall": "redhung",
    "cover": "brown"
   },
   "w993655837": {
-   "wall": "white",
+   "wall": "redhung",
    "cover": "brown"
   },
   "w233164967": {
-   "wall": "white",
+   "wall": "redhung",
    "cover": "brown"
   },
   "w233164965": {
-   "wall": "white",
+   "wall": "redhung",
    "cover": "brown"
   },
   "w993655838": {
-   "wall": "white",
+   "wall": "redhung",
    "cover": "brown"
   },
   "w233166480": {
-   "wall": "white",
+   "wall": "redhung",
    "cover": "brown"
   },
   "w993655843": {
-   "wall": "white",
+   "wall": "redhung",
    "cover": "brown"
   },
   "w233166482": {
-   "wall": "white",
+   "wall": "redhung",
    "cover": "brown"
   },
   "w993655844": {
-   "wall": "white",
+   "wall": "greyhung",
    "cover": "brown"
   },
   "w233166472": {
-   "wall": "white",
+   "wall": "greyhung",
    "cover": "brown"
   },
   "w233134944": {
@@ -2498,7 +2498,7 @@
    "cover": "slate"
   },
   "w784313271": {
-   "wall": "palegreen",
+   "wall": "greenmetal",
    "cover": "sheet"
   },
   "w232699465": {
@@ -2583,7 +2583,7 @@
    "cover": "asbestos"
   },
   "w233007282": {
-   "wall": "palegreen",
+   "wall": "greenmetal",
    "cover": "sheet"
   },
   "w232838233": {
@@ -2806,6 +2806,180 @@
   },
   "w1307667786": {
    "skip": true
+  },
+  "w232369207": {
+   "skip": "nothing stands here in the 2023 laser survey"
+  },
+  "w232603971": {
+   "skip": "nothing stands here in the 2023 laser survey"
+  },
+  "w232619277": {
+   "skip": "nothing stands here in the 2023 laser survey"
+  },
+  "w232642160": {
+   "skip": "nothing stands here in the 2023 laser survey"
+  },
+  "w232642161": {
+   "skip": "nothing stands here in the 2023 laser survey"
+  },
+  "w232642162": {
+   "skip": "nothing stands here in the 2023 laser survey"
+  },
+  "w232660809": {
+   "skip": "nothing stands here in the 2023 laser survey"
+  },
+  "w232660867": {
+   "skip": "nothing stands here in the 2023 laser survey"
+  },
+  "w232665012": {
+   "skip": "nothing stands here in the 2023 laser survey"
+  },
+  "w232665082": {
+   "skip": "nothing stands here in the 2023 laser survey"
+  },
+  "w232665960": {
+   "skip": "nothing stands here in the 2023 laser survey"
+  },
+  "w233010413": {
+   "skip": "nothing stands here in the 2023 laser survey"
+  },
+  "w233013904": {
+   "skip": "nothing stands here in the 2023 laser survey"
+  },
+  "w233020156": {
+   "skip": "nothing stands here in the 2023 laser survey"
+  },
+  "w233020958": {
+   "skip": "nothing stands here in the 2023 laser survey"
+  },
+  "w233113368": {
+   "skip": "nothing stands here in the 2023 laser survey"
+  },
+  "w233158062": {
+   "skip": "nothing stands here in the 2023 laser survey"
+  },
+  "w233404358": {
+   "skip": "nothing stands here in the 2023 laser survey"
+  },
+  "w233404808": {
+   "skip": "nothing stands here in the 2023 laser survey"
+  },
+  "w233419056": {
+   "skip": "nothing stands here in the 2023 laser survey"
+  },
+  "w233953319": {
+   "skip": "nothing stands here in the 2023 laser survey"
+  },
+  "w234969421": {
+   "skip": "nothing stands here in the 2023 laser survey"
+  },
+  "w241989831": {
+   "skip": "nothing stands here in the 2023 laser survey"
+  },
+  "w257609789": {
+   "skip": "nothing stands here in the 2023 laser survey"
+  },
+  "w311154602": {
+   "skip": "nothing stands here in the 2023 laser survey"
+  },
+  "w353163197": {
+   "skip": "nothing stands here in the 2023 laser survey"
+  },
+  "w880593795": {
+   "skip": "nothing stands here in the 2023 laser survey"
+  },
+  "w883613844": {
+   "skip": "nothing stands here in the 2023 laser survey"
+  },
+  "w883613930": {
+   "skip": "nothing stands here in the 2023 laser survey"
+  },
+  "w883613942": {
+   "skip": "nothing stands here in the 2023 laser survey"
+  },
+  "w883613943": {
+   "skip": "nothing stands here in the 2023 laser survey"
+  },
+  "w883613959": {
+   "skip": "nothing stands here in the 2023 laser survey"
+  },
+  "w883613984": {
+   "skip": "nothing stands here in the 2023 laser survey"
+  },
+  "w883613986": {
+   "skip": "nothing stands here in the 2023 laser survey"
+  },
+  "w991175147": {
+   "skip": "nothing stands here in the 2023 laser survey"
+  },
+  "w991175156": {
+   "skip": "nothing stands here in the 2023 laser survey"
+  },
+  "w992433869": {
+   "skip": "nothing stands here in the 2023 laser survey"
+  },
+  "w992433989": {
+   "skip": "nothing stands here in the 2023 laser survey"
+  },
+  "w992434193": {
+   "skip": "nothing stands here in the 2023 laser survey"
+  },
+  "w992434237": {
+   "skip": "nothing stands here in the 2023 laser survey"
+  },
+  "w992580420": {
+   "skip": "nothing stands here in the 2023 laser survey"
+  },
+  "w992580428": {
+   "skip": "nothing stands here in the 2023 laser survey"
+  },
+  "w1001891027": {
+   "skip": "nothing stands here in the 2023 laser survey"
+  },
+  "w1025182381": {
+   "skip": "nothing stands here in the 2023 laser survey"
+  },
+  "w1135521832": {
+   "skip": "nothing stands here in the 2023 laser survey"
+  },
+  "w1307667981": {
+   "from": 2024
+  },
+  "w1312786843": {
+   "from": 2024
+  },
+  "w1313000190": {
+   "from": 2024
+  },
+  "w1313000193": {
+   "from": 2024
+  },
+  "w1313225530": {
+   "from": 2024
+  },
+  "w1313225574": {
+   "from": 2024
+  },
+  "w1313493736": {
+   "from": 2024
+  },
+  "w1329040060": {
+   "from": 2024
+  },
+  "w1329040168": {
+   "from": 2024
+  },
+  "w1337987044": {
+   "from": 2024
+  },
+  "w1337987045": {
+   "from": 2024
+  },
+  "w1427612213": {
+   "from": 2024
+  },
+  "w342031417": {
+   "skip": "a swimming pool"
   }
  },
  "landmarks": {
