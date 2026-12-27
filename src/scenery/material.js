@@ -1,0 +1,95 @@
+// The one material every built thing uses: stone, slate and boards from the texture array, and windows and doors drawn
+// on the walls by rule, so a cottage costs its walls and roof and nothing more. Lit, shadowed and hazed by three.js.
+import * as THREE from 'three';
+
+const VARY = `
+varying vec2 vWall; varying vec2 vFace; varying vec4 vKind;`;
+
+const FRAG = `
+uniform mediump sampler2DArray uStone; uniform vec3 uSkyHorizon; uniform vec3 uSkyTop;
+float hash1(float n) { return fract(sin(n * 91.345) * 47453.5453); }
+// 1 inside a box of half size h about 0, softened by a pixel.
+float inBox(vec2 p, vec2 h, vec2 px) { vec2 d = smoothstep(-px, px, h - abs(p)); return d.x * d.y; }
+// Windows and doors: x glass, y frame, z door, w shade under the lintel. p is metres along and up the wall.
+vec4 openings(vec2 p, vec2 face, float type, float seed, float door, vec2 px) {
+  float n = type > 3.5 ? 1.0 : clamp(floor((face.y + 0.5) / 2.5), 1.0, 5.0), storey = face.y / n;
+  float want = type > 3.5 ? 3.2 : type > 2.5 ? 2.4 : 2.7 + hash1(seed + 0.3) * 0.7;
+  float bays = floor((face.x - 0.6) / want + 0.25);
+  if (bays < 1.0 || p.y > face.y || p.y < 0.0) return vec4(0.0);
+  float bw = face.x / bays, bay = floor(p.x / bw), floorN = floor(p.y / storey);
+  vec2 q = vec2(p.x - (bay + 0.5) * bw, p.y - floorN * storey);
+  if (type > 1.5 && type < 2.5) { // a shed: one wide plank door
+    float d = bay == 0.0 && door > 0.5 ? inBox(q - vec2(0.0, 1.05), vec2(min(0.9, bw * 0.4), 1.05), px) : 0.0;
+    return vec4(0.0, 0.0, d, 0.0);
+  }
+  if (door > 0.5 && bay == door - 1.0 && floorN == 0.0) {
+    float d = inBox(q - vec2(0.0, 1.02), vec2(0.46, 1.02), px), f = inBox(q - vec2(0.0, 1.05), vec2(0.54, 1.09), px);
+    return vec4(0.0, f - d, d, 0.0);
+  }
+  if (type < 1.5 && door < 0.5 && hash1(seed + bay * 3.1 + floorN * 7.7) > 0.45) return vec4(0.0); // backs and gables have fewer
+  vec2 h = type > 3.5 ? vec2(0.42, min(1.25, storey * 0.3)) : vec2(type > 2.5 ? 0.62 : 0.44 + 0.16 * step(0.6, hash1(seed + 1.7)), min(0.62, storey * 0.27));
+  vec2 c = q - vec2(0.0, type > 3.5 ? storey * 0.55 : min(1.5, storey * 0.58));
+  float all = inBox(c, h, px), pane = inBox(c, h - 0.055, px);
+  vec2 bar = abs(fract(vec2(c.x / h.x, c.y / h.y) * 1.0 + 0.5) - 0.5) * h; // a glazing bar each way
+  float bars = 1.0 - smoothstep(vec2(0.018), vec2(0.018) + px, bar).x * smoothstep(vec2(0.018), vec2(0.018) + px, bar).y;
+  pane *= 1.0 - bars * step(px.x, 0.12);
+  return vec4(pane, all - pane, 0.0, pane * smoothstep(h.y - 0.3, h.y, c.y));
+}`;
+
+export function sceneryMaterial(env, textures) {
+  const m = new THREE.MeshLambertMaterial({ vertexColors: true });
+  m.onBeforeCompile = (s) => {
+    Object.assign(s.uniforms, { uStone: { value: textures }, uSkyHorizon: env.uniforms.uSkyHorizon, uSkyTop: env.uniforms.uSkyTop });
+    s.vertexShader = s.vertexShader
+      .replace('#include <common>', `#include <common>\nattribute vec2 face; attribute vec4 kind;${VARY}`)
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvWall = uv; vFace = face; vKind = kind;');
+    s.fragmentShader = s.fragmentShader
+      .replace('#include <common>', `#include <common>${VARY}${FRAG}`)
+      .replace('#include <color_fragment>', `
+        vec4 tex = texture(uStone, vec3(vWall * 0.25, floor(vKind.x + 0.5)));
+        vec3 stone = vColor.rgb * tex.r * 1.275 * mix(vec3(0.93, 0.98, 1.08), vec3(1.07, 1.01, 0.9), tex.g);
+        vec2 px = max(fwidth(vWall), vec2(1e-4));
+        float shine = 0.0;
+        if (vKind.y > 0.5) {
+          vec4 o = openings(vWall, vFace, floor(vKind.y + 0.5), floor(vKind.z + 0.5), floor(vKind.w + 0.5), px);
+          float s = floor(vKind.z + 0.5), dc = hash1(s + 9.0);
+          vec3 trim = vec3(0.82), wood = dc < 0.3 ? vec3(0.03, 0.09, 0.2) : dc < 0.55 ? vec3(0.03, 0.12, 0.08) : dc < 0.75 ? vec3(0.6) : vec3(0.16, 0.08, 0.04);
+          stone = mix(stone, trim, o.y); stone = mix(stone, wood, o.z);
+          stone = mix(stone, vec3(0.015, 0.02, 0.025) * (1.0 - 0.6 * o.w), o.x); shine = o.x * (1.0 - 0.7 * o.w);
+          tex.ba = mix(tex.ba, vec2(0.5), clamp(o.x + o.y, 0.0, 1.0));
+        }
+        diffuseColor.rgb = stone;`)
+      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+        { // lean the normal by the texture's, on axes taken from how the wall's metres run across the screen
+          vec3 dpx = dFdx(-vViewPosition), dpy = dFdy(-vViewPosition); vec2 dx = dFdx(vWall), dy = dFdy(vWall);
+          float det = dx.x * dy.y - dx.y * dy.x;
+          if (abs(det) > 1e-9) {
+            vec3 T = normalize((dpx * dy.y - dpy * dx.y) * sign(det)), B = normalize((dpy * dx.x - dpx * dy.x) * sign(det));
+            vec2 lean = tex.ba * 2.0 - 1.0;
+            normal = normalize(normal + (T * lean.x + B * lean.y) * 1.2);
+          }
+        }`)
+      .replace('#include <opaque_fragment>', `
+        if (shine > 0.0) {
+          vec3 V = normalize(vViewPosition), R = inverseTransformDirection(reflect(-V, normal), viewMatrix);
+          float F = 0.05 + 0.95 * pow(1.0 - max(dot(normal, V), 0.0), 5.0);
+          outgoingLight += mix(uSkyHorizon, uSkyTop, clamp(R.y, 0.0, 1.0)) * F * shine * (R.y > -0.05 ? 1.0 : 0.3);
+        }
+        // Light thrown back up by sand, granite and grass: warm, and what keeps a wall in shade from going blue.
+        outgoingLight += diffuseColor.rgb * vec3(1.0, 0.88, 0.7) * dot(uSkyHorizon, vec3(0.333)) * 0.3 * (1.0 - 0.6 * abs(inverseTransformDirection(normal, viewMatrix).y));
+        #include <opaque_fragment>`);
+  };
+  return m;
+}
+
+export function toGeometry(mesh) {
+  const a = mesh.arrays ? mesh.arrays() : mesh, g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(a.position, 3));
+  g.setAttribute('normal', new THREE.BufferAttribute(a.normal, 3));
+  g.setAttribute('color', new THREE.BufferAttribute(a.color, 3, true));
+  g.setAttribute('uv', new THREE.BufferAttribute(a.uv, 2));
+  g.setAttribute('face', new THREE.BufferAttribute(a.face, 2));
+  g.setAttribute('kind', new THREE.BufferAttribute(a.kind, 4, false));
+  g.setIndex(new THREE.BufferAttribute(a.index, 1));
+  return g;
+}
