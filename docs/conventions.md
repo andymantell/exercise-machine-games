@@ -31,7 +31,7 @@ there yet, and draw what has since gone.
 
 ```js
 const sea = await createSea({ renderer, scene, env, bathymetry, conditions });
-sea.setConditions(c);                       // src/sea/conditions.js
+await sea.setConditions(c);                 // src/sea/conditions.js; a second or two, the old sea runs on meanwhile
 sea.sample(x, z, t, out);                   // { y, nx, ny, nz, vx, vy, vz, depth } on the CPU, as drawn, any time t
 sea.update(dt, t, camera);                  // once a frame
 sea.render(scene, camera);                  // instead of renderer.render
@@ -42,6 +42,10 @@ hull.addForce(F, worldPoint);               // oars, rudder, wind; cleared by ea
 hull.step(dt, sea, t);                      // buoyancy, waves, resistance, grounding. dt = 1/120 s
 hull.position, hull.quaternion, hull.velocity, hull.heading, hull.yawRate
 ```
+
+Changing the light: a material lit by three.js needs nothing. The solid world is drawn first and the water over it, so
+everything solid, the seabed too, belongs in the scene as usual; what should be drawn over the water (spray, glass in
+front of it) goes in `sea.over`.
 
 The sea owns everything the water does to a hull. The race owns what the crew does. `env` (`src/app/env.js`) holds
 the uniforms for sun, sky and haze and the scene's lights: the sea sets their values, everyone else only reads them.
@@ -64,6 +68,12 @@ Nodes in a **gig**, so the game can row her:
 | `stretcher_1` to `stretcher_6` | the middle of the foot bar in front of that rower (optional) |
 | `cox` | on the cox's seat |
 | `rudder` | on the pintles, blade trailing aft (-Z) |
+
+Also there: `userData.oar`, `{ inboard, outboard }` in metres from
+the pins. The gigs are built in code (`model: { build }`), not from files: `docs/gigs.md`.
+
+**Open boats and the sea.** A gig's bottom boards are below the waterline, so she carries a mesh named `watermask` that
+writes depth and no colour. Order: boats and people (`renderOrder` 0), the mask (1), the sea (2 or more).
 
 Draw no people in the model; the race adds the crews. In gigs strokeside is
 **starboard**: oars 2, 4 and 6 are out to starboard (-X), 1, 3 and 5 to port (`docs/races.md`). The game reads the
