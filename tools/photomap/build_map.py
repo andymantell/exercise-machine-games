@@ -8,6 +8,7 @@ import gzip
 import json
 import os
 import re
+import subprocess
 import sys
 
 import contourpy
@@ -129,7 +130,9 @@ def seen(poly):
 
 
 facts = json.load(open(at("tools", "scenery", "facts.json")))
-known = facts["buildings"].keys() | facts["landmarks"].keys()
+readings = json.load(open(at("tools", "photomap", "readings.json"), encoding="utf-8"))
+drawn = {f"w{r[0]}": r for r in json.load(open(at("public", "scenery", "buildings.json")))["buildings"]}
+known = {k for k, f in facts["buildings"].items() if "wall" in f} | facts["landmarks"].keys()
 dm = lambda pts: [int(round(v * 10)) for p in pts for v in p]
 things = {}
 
@@ -153,6 +156,83 @@ for b in F["buildings"]:
         continue
     street = " ".join(v for v in (t.get("addr:housenumber"), t.get("addr:street")) if v) if t.get("addr:housenumber") else ""
     add(b["id"], t.get("name") or t.get("addr:housename") or street, "" if t["building"] == "yes" else t["building"].replace("_", " "), poly)
+
+# How good each building in the game is, and how much it shows from a race. The parts of the fault add up to at most 100;
+# they are ours, a way to put the list in order and not a measurement.
+#   walls: a guess 40; read off a picture 3 to 14, more the further off, or where the game has no such colour
+#   roof covering: a guess 20; read off a picture 2 to 6
+#   roof shape, the game's against the laser survey: nothing stands there 30, over 2 m out 25, over 1 m 15, over 0.6 m 6,
+#   too small for the survey to say 12
+#   windows and doors: 10, as they are made up on every building but the landmarks
+LOOKS = {"guess": 0, "photo": 1, "360": 2}
+VIEWS = sorted({r["view"] for r in readings.values()})
+courses = json.loads(subprocess.check_output(["node", "--input-type=module", "-e",
+    "import { COURSES } from './src/race/courses.js'; console.log(JSON.stringify(COURSES.map((c) => c.points)))"], cwd=ROOT))
+courses = [LineString([(e - 90000, 10000 - n) for e, n, _ in c]) for c in courses]
+with rasterio.open(DSM) as r:
+    survey, spot = r.read(1), ~r.transform
+
+
+def game_roof(row, x, z):
+    """The height over its base of the roof the game draws, as roofAt in src/scenery/roofs.js; -1 off the roof."""
+    top = np.full(x.shape, -1.0)
+    for b in np.reshape(row[12], (-1, 9)):
+        t, length, width = b[2] / 1000 + b[6] * np.pi / 2, *((b[3], b[4]) if b[6] % 2 == 0 else (b[4], b[3]))
+        hl, hw, dx, dz = length / 20, width / 20, x - (row[3] + b[0]) / 10, z - (row[4] + b[1]) / 10
+        u, v = dx * np.cos(t) + dz * np.sin(t), dz * np.cos(t) - dx * np.sin(t)
+        s = [0 * u, 1 - abs(v) / hw, np.minimum(1 - abs(v) / hw, (hl - abs(u)) / hw), (hw - v) / (2 * hw)][int(b[5])]
+        on = (abs(u) <= hl) & (abs(v) <= hw)
+        top = np.where(on, np.maximum(top, (b[7] + (b[8] - b[7]) * s.clip(0, 1)) / 10), top)
+    return top
+
+
+def roof_error(row):
+    """How far the game's roof is from the survey, in metres: None where too few points fall on it, inf where the survey
+    found nothing standing. The outline may be a metre out, so the best place within that is what counts."""
+    ring = Polygon([(row[3] + a, row[4] + b) for a, b in zip(row[11][::2], row[11][1::2])]).buffer(0)
+    x0, z0, x1, z1 = [v / 10 for v in ring.bounds]
+    x, z = (g.ravel() for g in np.meshgrid(np.arange(np.floor(x0) + 0.5, x1), np.arange(np.floor(z0) + 0.5, z1)))
+    y = game_roof(row, x, z)
+    x, z, y = x[y > 0], z[y > 0], y[y > 0]
+    best, tall = np.inf, 0
+    for a in (-1, 0, 1):
+        for b in (-1, 0, 1):
+            i, j = spot * (x + a + 90000, 10000 - z - b)
+            i, j = np.floor(i).astype(int), np.floor(j).astype(int)
+            ok = (i >= 0) & (j >= 0) & (i < survey.shape[1]) & (j < survey.shape[0])
+            h = survey[j[ok], i[ok]] / 100 - MSL - row[5] / 10
+            on = h > -50
+            if on.sum() < 6:
+                return None
+            best, tall = min(best, float(np.median(abs(h[on] - y[ok][on])))), max(tall, float(np.median(h)))
+    return np.inf if tall < 1 else best
+
+
+for ref, t in things.items():
+    if ref in facts["landmarks"] or t["k"] == "quay":
+        t["q"], t["o"] = 5, 0               # made one at a time, or traced off the survey
+        continue
+    row, fact, read = drawn.get(ref), facts["buildings"].get(ref, {}), readings.get(ref, {})
+    if row is None:
+        continue                            # left out of the game: a tent, or no ground under it
+    how = [LOOKS["guess"] if k not in fact else LOOKS["360"] if read.get(k) == fact[k] else LOOKS["photo"] for k in ("wall", "cover")]
+    far = (read.get("m", 0) > 300) + (read.get("m", 0) > 500)
+    wall = [40, 3, (3, 8, 14)[far]][how[0]] + (10 if how[0] == 2 and "note" in read else 0)
+    cover = [20, 2, (2, 4, 6)[far]][how[1]]
+    out = roof_error(row)
+    roof = 12 if out is None else 30 if out == np.inf else 25 if out > 2 else 15 if out > 1 else 6 if out > 0.6 else 0
+    t["q"] = min(100, wall + cover + roof + 10)
+    t["h"] = [*how, -1 if out is None else -2 if out == np.inf else round(out, 1)]
+    if 2 in how:
+        t["v"] = [VIEWS.index(read["view"]), read["m"]]
+        if "note" in read:
+            t["w"] = read["note"]
+    # How large it looks from the nearest race, less for one that shows to little of the water, least for one that is hidden.
+    tall = max(row[12][8::9]) / 10
+    ring = Polygon(np.reshape(t["r"][0], (-1, 2)) / 10)
+    size = np.sqrt(np.sqrt(ring.area) * tall)
+    away = min(c.distance(ring) for c in courses)
+    t["o"] = round(float(t["q"] * size / (away + 150) * (0.1 if t["s"] < 4 else min(1, 0.4 + t["s"] / 25))), 2)
 
 # The chart: drying line (chart datum) and the 5 m depth line, from the game's own 8 m heights.
 info = json.load(open(at("public", "scilly", "map.json")))
@@ -181,11 +261,14 @@ roads = [[int(f["tags"]["highway"] in ("secondary", "tertiary", "unclassified", 
 json.dump({
     "source": "Map data (c) OpenStreetMap contributors, ODbL. Heights: Environment Agency LiDAR, OGL v3.",
     "areas": [{"key": a[0], "name": a[1], "island": a[2], "wanted": [[w, wanted[w]] for w in a[4] if w in wanted]} for a in AREAS],
-    "things": list(things.values()),
+    "things": list(things.values()), "views": VIEWS,
     "land": [dm(p.simplify(1).exterior.coords[:-1]) for p in land if p.area > 150],
     "dry": above(-3.2), "shoal": above(-8.2), "roads": roads,
 }, open(OUT, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
 for k, a in enumerate(AREAS):
     own = [t for t in things.values() if t["a"] == k]
     print(f"{a[1]:46}{len(own):5}{sum(t['s'] >= 4 for t in own):5} seen from the water")
+graded = [t for t in things.values() if "h" in t]
+print("grades:", sum(t["q"] >= 45 for t in graded), "poor,", sum(20 <= t["q"] < 45 for t in graded), "fair,", sum(t["q"] < 20 for t in graded), "good;",
+      "roof nothing there", sum(t["h"][2] == -2 for t in graded), "over 1 m out", sum(t["h"][2] > 1 for t in graded), "too small", sum(t["h"][2] == -1 for t in graded))
 print(len(things), "in all,", os.path.getsize(OUT) // 1024, "KB; wanted:", list(wanted))

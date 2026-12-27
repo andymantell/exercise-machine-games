@@ -1,0 +1,119 @@
+// The islands in 3D as the game has them now, to look for what is wrong. The land, the buildings, the sea and the light
+// are the game's own code and data (src/), so whatever shows here shows in the race.
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { makeEnv } from '../../../src/app/env.js';
+import { CONDITIONS, createSea } from '../../../src/sea/index.js';
+import { createGeography } from '../../../src/scilly/index.js';
+import { createScenery } from '../../../src/scenery/index.js';
+import { unpack } from '../../../src/scenery/buildings.js';
+import { buildingAt } from '../../../src/debug/pick.js';
+
+const LOW = 1.2; // m the eye keeps above the land and the water
+const SHADOWS = 90; // m each way of what is looked at
+const KEYS = { KeyW: [0, 1], ArrowUp: [0, 1], KeyS: [0, -1], ArrowDown: [0, -1], KeyA: [-1, 0], ArrowLeft: [-1, 0], KeyD: [1, 0], ArrowRight: [1, 0] };
+const COLOURS = { poor: 0xe0117f, fair: 0xffb000, good: 0x1f9d55, wrong: 0xff2a1f };
+
+// host: what it fills. say(text): how the loading is going. onPick(id | null): a building was clicked, 'w' and its number.
+export async function createWorld(host, { say, onPick }) {
+  const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
+  host.append(renderer.domElement);
+  const el = renderer.domElement, scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(50, 1, 0.3, 40000), env = makeEnv(scene);
+  const ctx = { renderer, scene, camera, env, year: new Date().getFullYear(), query: new URLSearchParams() };
+  Object.assign(env.sun.shadow.camera, { left: -SHADOWS, right: SHADOWS, top: SHADOWS, bottom: -SHADOWS, far: 400 });
+
+  say('Loading the islands');
+  const geography = await createGeography(ctx); scene.add(geography.group);
+  say('Putting up the buildings');
+  const scenery = await createScenery(ctx, geography); scene.add(scenery.group);
+  say('Filling the sea');
+  const sea = await createSea({ ...ctx, bathymetry: geography.heightAt, conditions: CONDITIONS.calm });
+
+  const rows = new Map(scenery.buildings.map((r) => [`w${r[0]}`, r]));
+  const shape = (id) => { const r = rows.get(id); if (!r) return null; const b = unpack(r), n = b.outline.length; return { ...b, x: b.outline.reduce((s, p) => s + p[0], 0) / n, z: b.outline.reduce((s, p) => s + p[1], 0) / n, top: b.base + Math.max(...b.blocks.map((k) => k.ridge)) }; };
+
+  const orbit = new OrbitControls(camera, el);
+  Object.assign(orbit, { enableDamping: true, dampingFactor: 0.12, maxPolarAngle: 1.62, minDistance: 4, maxDistance: 6000, zoomSpeed: 1.4 });
+
+  // What marks things: a pin over each graded building, and over the chosen one a larger pin with its walls lit.
+  const pin = new THREE.ConeGeometry(0.8, 2.2, 4).rotateX(Math.PI).translate(0, 2.4, 0), plain = () => new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false, fog: false });
+  const pins = new THREE.InstancedMesh(pin, plain(), rows.size); pins.count = 0; pins.frustumCulled = false; scene.add(pins);
+  const mark = new THREE.Mesh(pin, plain()), lit = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial({ color: 0xffd400, transparent: true, opacity: 0.45, side: THREE.DoubleSide, depthWrite: false, toneMapped: false, fog: false }));
+  mark.material.color.set(0xffd400); mark.scale.setScalar(1.5); mark.visible = lit.visible = false; scene.add(mark, lit);
+  let chosen = null;
+  function choose(id) {
+    const b = id && shape(id); chosen = b ? id : null; mark.visible = lit.visible = !!b; if (!b) return;
+    mark.position.set(b.x, b.top, b.z);
+    const pos = [], n = b.outline.length; // a band round the foot of the walls, a hand's breadth clear of them
+    const out = b.outline.map(([x, z]) => { const d = Math.hypot(x - b.x, z - b.z) || 1; return [x + (x - b.x) / d * 0.25, z + (z - b.z) / d * 0.25]; });
+    for (let i = 0; i < n; i++) { const [p, q] = [out[i], out[(i + 1) % n]], lo = b.foot - 0.3, hi = b.base + 0.9; pos.push(p[0], lo, p[1], q[0], lo, q[1], q[0], hi, q[1], p[0], lo, p[1], q[0], hi, q[1], p[0], hi, p[1]); }
+    lit.geometry.dispose(); lit.geometry = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  }
+  // marks: [[id, 'poor' | 'fair' | 'good' | 'wrong'], ...]
+  function show(marks) {
+    const m = new THREE.Matrix4(), c = new THREE.Color(); let n = 0;
+    for (const [id, how] of marks) { const b = shape(id); if (!b) continue; const s = how === 'wrong' ? 1.5 : 1; pins.setMatrixAt(n, m.makeScale(s, s, s).setPosition(b.x, b.top, b.z)); pins.setColorAt(n++, c.setHex(COLOURS[how])); }
+    pins.count = n; pins.instanceMatrix.needsUpdate = true; if (pins.instanceColor) pins.instanceColor.needsUpdate = true;
+  }
+
+  // Going to a place: the way the camera faces is kept, so the islands do not spin about.
+  let trip = null; const v = new THREE.Vector3(), side = new THREE.Vector3();
+  const ground = (x, z) => Math.max(geography.heightAt(x, z), sea.conditions.tide.level);
+  function goto(x, z, reach, y = ground(x, z)) {
+    v.copy(camera.position).sub(orbit.target); v.y = 0; if (v.lengthSq() < 1) v.set(-0.5, 0, -0.85);
+    v.normalize().multiplyScalar(reach * 0.88); v.y = reach * 0.47;
+    trip = { t: 0, from: [camera.position.clone(), orbit.target.clone()], to: [new THREE.Vector3(x, y, z).add(v), new THREE.Vector3(x, y, z)] };
+    if (matchMedia('(prefers-reduced-motion:reduce)').matches || trip.from[1].distanceTo(trip.to[1]) > 4000) trip.t = 1;
+  }
+  function look(id, at) {
+    const b = shape(id); choose(id);
+    if (b) goto(b.x, b.z, Math.max(28, (b.top - b.base) * 3.2, Math.sqrt(b.outline.reduce((s, p) => Math.max(s, (p[0] - b.x) ** 2 + (p[1] - b.z) ** 2), 0)) * 3.4), (b.base + b.top) / 2);
+    else if (at) goto(...at, 60);
+  }
+
+  // A click picks, a drag does not.
+  const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(); let down = null;
+  const hit = (e) => { const r = el.getBoundingClientRect(); ray.setFromCamera(ndc.set((e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2), camera); ray.far = 20000; const solid = []; for (const o of [scenery.group, geography.group]) o.traverseVisible((m) => { if (m.isMesh) solid.push(m); }); return ray.intersectObjects(solid, false)[0]; };
+  el.addEventListener('pointerdown', (e) => { trip = null; down = e.isPrimary ? [e.clientX, e.clientY] : null; });
+  el.addEventListener('pointerup', (e) => {
+    if (!down || e.button || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 5) return;
+    const h = hit(e), on = h && h.object.name === 'built' ? buildingAt(scenery.buildings, ctx.year, h.point.x, h.point.z) : null, id = on && on.replace('building ', '');
+    choose(id); onPick(id);
+  });
+  el.addEventListener('dblclick', (e) => { const h = hit(e); if (h) goto(h.point.x, h.point.z, Math.max(25, h.distance * 0.45), h.point.y); });
+  const keys = new Set();
+  addEventListener('keydown', (e) => { if (on && KEYS[e.code] && !/INPUT|TEXTAREA/.test(e.target.tagName) && !e.ctrlKey && !e.metaKey) { keys.add(e.code); trip = null; e.preventDefault(); } });
+  addEventListener('keyup', (e) => keys.delete(e.code)); addEventListener('blur', () => keys.clear());
+
+  const fit = () => { const w = host.clientWidth, h = host.clientHeight; if (!w || !h) return; renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.75)); renderer.setSize(w, h); camera.aspect = w / h; camera.updateProjectionMatrix(); };
+  new ResizeObserver(fit).observe(host); fit();
+
+  let on = false, time = 0, last = 0;
+  function step(dt) {
+    time += dt; env.uniforms.uTime.value = time;
+    if (trip) { trip.t = Math.min(1, trip.t + dt / 0.9); const k = trip.t * trip.t * (3 - 2 * trip.t); camera.position.lerpVectors(trip.from[0], trip.to[0], k); orbit.target.lerpVectors(trip.from[1], trip.to[1], k); if (trip.t === 1) trip = null; }
+    if (keys.size) { // along the ground, faster from higher up
+      let f = 0, r = 0; for (const k of keys) { r += KEYS[k][0]; f += KEYS[k][1]; }
+      camera.getWorldDirection(v); v.y = 0; v.normalize(); side.set(-v.z, 0, v.x);
+      const far = camera.position.distanceTo(orbit.target), go = dt * Math.max(12, far * 0.9); v.multiplyScalar(f * go).addScaledVector(side, r * go);
+      camera.position.add(v); orbit.target.add(v); orbit.target.y += (ground(orbit.target.x, orbit.target.z) + 2 - orbit.target.y) * Math.min(1, dt * 3);
+    }
+    orbit.update();
+    const p = camera.position, floor = ground(p.x, p.z) + LOW; if (p.y < floor) { p.y = floor; camera.lookAt(orbit.target); }
+    if (mark.visible) mark.rotation.y = time * 1.5;
+    const pinSize = Math.max(1, p.distanceTo(orbit.target) / 160); if (mark.visible) mark.scale.setScalar(1.5 * pinSize);
+    env.follow(orbit.target);
+    geography.update(camera, dt, sea, time); scenery.update(camera, dt); sea.update(dt, time, camera); sea.render(scene, camera);
+  }
+  function frame(t) { if (!on) return; step(Math.min(0.066, (t - last) / 1000 || 0)); last = t; requestAnimationFrame(frame); }
+
+  return {
+    has: (id) => rows.has(id), choose, look, goto, show, get chosen() { return chosen; },
+    run(yes) { if (yes === on) return; on = yes; keys.clear(); last = performance.now(); if (on) { fit(); requestAnimationFrame(frame); } },
+    // For stills: everything near the camera at its full detail, then one frame.
+    async still() { on = false; if (trip) { trip.t = 1; } step(0.01); await geography.settle(camera.position); step(0.03); },
+    where: () => [...camera.position.toArray(), ...orbit.target.toArray()].map((n) => +n.toFixed(1)),
+  };
+}
