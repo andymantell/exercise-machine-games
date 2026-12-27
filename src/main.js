@@ -270,7 +270,7 @@ async function start() {
     marks?.update(sea, time);
     cameras.update(dt, controls.camera, hull, player.model, ground);
     env.follow(hull.position);
-    geography.update(camera, dt);
+    geography.update(camera, dt, sea, time);
     scenery.update(camera, dt);
     scillonian.update(dt, time, hull);
     sea.update(dt, time, camera);

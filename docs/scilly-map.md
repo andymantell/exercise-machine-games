@@ -7,7 +7,7 @@ The land, ledges and seabed in `public/scilly/` are survey data, not modelled by
 | What | Source | Detail | Licence |
 |---|---|---|---|
 | Land, beaches, rocks and ledges that dry | Environment Agency LiDAR (terrain model), flown 22 March 2023, with the 2022 composite (2007 to 2020 flights) | 1 m, averaged to 2 m | OGL v3 |
-| Shallows, sand bars and channels | laser survey of 17 and 18 June 2015, from White Island to the Western Rocks | 2 m | UKHO, see below |
+| Shallows, sand bars and channels | laser survey of 17 and 18 June 2015, from White Island to the Western Rocks | 1 m, averaged to 2 m | OGL v3 |
 | St Mary's harbour; the Road and Crow Sound; outside the islands to 40 m | echo sounder surveys of 2025; 2017; 2016 (HI1470) and 2017 (HI1505) | 1 to 2 m | UKHO, see below |
 | Seabed nobody else covers | EMODnet Bathymetry DTM, 2022 release | about 115 m N to S by 75 m E to W | CC BY 4.0 |
 | Which low rocks are real | Ordnance Survey OpenMap Local, foreshore and tide lines | drawn for 1:10,000 | OGL v3 |
@@ -22,20 +22,22 @@ The land, ledges and seabed in `public/scilly/` are survey data, not modelled by
 
 ## The seabed surveys
 
-They come from the ADMIRALTY Seabed Mapping Service (free sign-in, `.bag` files into `RAW/bag/`), under the UKHO Bathymetry
-Data Licence v1.0: "Contains United Kingdom Hydrographic Office data © Crown copyright and database right", not for
-navigation. In all they cover 35 km² of the seabed and the drying flats.
+The laser survey is the Channel Coastal Observatory's copy (its catalogue asks for an email; `*abf.asc` files into
+`RAW/cco/`), under the Open Government Licence. The echo sounder surveys come from the ADMIRALTY Seabed Mapping Service
+(free sign-in; `.bag` files into `RAW/bag/`), under the UKHO Bathymetry Data Licence v1.0: "Contains United Kingdom
+Hydrographic Office data © Crown copyright and database right". None of it is for navigation. In all they cover 35 km² of the
+seabed and the drying flats.
 
 - **Level.** The laser survey's zero is measured, not assumed: where both saw dry land, the Environment Agency's heights
-  put it 3.36 m below mean sea level. The echo sounder surveys are taken to be on chart datum, 3.20 m below mean sea level. Put
-  together like that, the 2017 survey and the laser differ by 2 cm (median, 0.7 million points) and the 2025 harbour survey by
-  4 cm. HI1470 and HI1505 state no datum and overlap nothing, so chart datum is assumed for them.
-- **Position.** The laser survey is moved 1 m north and half a metre west, which is what lines its slopes up with the land.
+  put it 0.71 m below mean sea level. The echo sounder surveys are taken to be on chart datum, 3.20 m below mean sea level.
+  Put together like that, the 2017 and 2025 surveys agree with the laser to 1 cm (median; half of all points are within
+  about 10 cm). HI1470 and HI1505 state no datum and overlap nothing, so chart datum is assumed for them.
+- **Position.** The laser survey's slopes line up with the land's to within 5 cm.
 - **Which wins.** Dry ground is always the Environment Agency's. Below that the echo sounder is used deeper than about 2 m
   under chart datum, and the laser above that and wherever nothing else reaches.
 - **Gaps.** The laser could not see the bottom in deep or broken water: round St Agnes, Annet and the Western Rocks, and
   under exposed cliffs. There the EMODnet grid is used, corrected to meet the surveys at their edges.
-- **Quay walls.** St Mary's quay is cut sheer on its harbour side, along OpenStreetMap's line. Others keep a 2 m ramp.
+- **Quay walls.** St Mary's quay is cut sheer on its harbour side, along OpenStreetMap's line. The scenery's quays are drawn over the rest.
 
 ## What is estimated
 
@@ -57,6 +59,33 @@ Chart datum is 2.91 m below the local Ordnance Datum (NTSLF, BODC). Mean sea lev
 for 1973 to 1989 and 3.231 m in a later one (TICON-4), so 3.20 is good to about 5 cm. That the LiDAR uses the local datum
 is inferred: its sea surface matches the tide predicted for that morning, and Ordnance Survey's transformation gives
 Scilly heights on the local datum.
+
+## The tide
+
+`src/scilly/tide.js` works out the tide at St Mary's for any date from 50 constants fitted to the harbour gauge's record of
+1973 to 1989. Against published tables for two days in 2025 it was within 7 minutes and 12 cm. Weather is not in it, and one
+level is used for all the islands. In the game the tide moves the water; the land stays put.
+
+## Sea marks
+
+`src/scilly/marks-data.js` lists them and `marks.js` draws them. Positions, colours and lights are OpenStreetMap's; the list and
+the lights were read against [eOceanic's sailing directions](https://eoceanic.com/sailing/routes/57). The shapes:
+
+| Mark | Known from | Estimated |
+|---|---|---|
+| Crow Rock | photographs; its size from the surveyed width of the rock it stands on | 8 m tall, give or take a fifth |
+| Woolpack | photographs: the same iron pattern as Crow Rock | its height, from Crow Rock's |
+| Bartholomew Ledges | photographs: a plain red column | its height and width |
+| Tins Walbert | photographs; length, bearing and top (16.3 m) measured in the laser survey. Built by Seacore for Trinity House in 2002 | its thickness |
+| Harbour leading marks | photographs; top of the rear one measured | the front one's size |
+| Cardinal buoys | a photograph of the Hats buoy, scaled by a 3 m float (Irish Lights' Type 2) | |
+| Red and green buoys, wave buoy | distant photographs only | sizes and shapes |
+| Hulman, Little Rag Ledge, Higher Town, Bryher, the plain poles | OpenStreetMap's tags only | everything but place and colour |
+
+**Years.** An almanac correction of March 2004 to a 2001 edition adds the lights on Crow Rock, Hulman and Spanish Ledge, the
+Bartholomew beacon, and the Bacon Ledge, Spencers Ledge and Steeple Rock buoys. The game takes 2002 for all of these; the true
+years are not known. What the older marks looked like before then is not known either, so they are drawn as they are now.
+Flash lengths are guesses except Round Island's.
 
 ## Files
 
