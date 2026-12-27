@@ -91,7 +91,7 @@ Sources: the 1947 Admiralty Sailing Directions as given by Visit My Harbour (ope
 Bryher), <https://www.visitmyharbour.com/articles/3179/hourly-tidal-streams-west-country-falmouth-to-padstow-np255>, and
 eOceanic's pilotage notes (St Mary's Sound, Crow Sound, Watermill Cove, North West Passage), <https://eoceanic.com>.
 
-The tide on each preset's day is worked out from tidal constants fitted to Open-Meteo's sea level for 2026 off Scilly.
+The tide on each preset's day comes from `src/scilly/tide.js`, the St Mary's gauge's own constants (docs/scilly-map.md).
 
 ## Hulls
 
