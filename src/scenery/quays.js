@@ -1,0 +1,108 @@
+// The quays and slips: decks traced off the LiDAR (tools/scenery/quays.py) on walls of granite or concrete that go
+// down past the seabed, weeded as far up as the tide wets them, with their parapets, rails and fender piles.
+import { Earcut } from 'three/src/extras/Earcut.js';
+import { lin } from './buildings.js';
+import { LAYER } from './textures.js';
+
+const FOOT = -5.5, HIGH = 2.5; // m: below any seabed beside a quay; high water of a spring tide
+const DARK = { layer: LAYER.boards, color: lin(0x3a332b) }, IRON = { layer: LAYER.render, color: lin(0x17181a) }, WHITE = { layer: LAYER.render, color: lin(0xe9e7df) };
+const WALL = { granite: { layer: LAYER.ashlar, color: lin(0xb7aa95) }, concrete: { layer: LAYER.concrete, color: lin(0xaaa598) } };
+const DECK = { granite: { layer: LAYER.concrete, color: lin(0xb0a899) }, concrete: { layer: LAYER.concrete, color: lin(0xb9b4a7) } };
+const WEED = lin(0x4a4a22), STAIN = lin(0x6b665a);
+
+// Stone by its height above the tide: weed, then a dark stain, then clean.
+const tidal = (dry) => ([, y]) => {
+  const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * Math.min(1, Math.max(0, t)));
+  return y < 0.9 ? mix(WEED, STAIN, (y - 0.1) / 0.8) : mix(STAIN, dry, (y - 0.9) / (HIGH - 0.9));
+};
+const BANDS = [FOOT, 0.1, 0.9, HIGH];
+
+export const quaysOf = (file, year) => file.quays.filter((q) => year >= (q.since ?? 0) && year < (q.to ?? 9999));
+
+function addQuay(m, q) {
+  const n = q.ring.length, wall = WALL[q.walls], deck = DECK[q.walls], tint = tidal(wall.color);
+  const area = q.ring.reduce((s, p, i) => { const r = q.ring[(i + 1) % n]; return s + p[0] * r[1] - r[0] * p[1]; }, 0), way = Math.sign(area);
+  const flat = q.ring.flatMap(([x, z]) => [x, z]), top = tidal(deck.color);
+  const P = (i) => { const [x, z, y] = q.ring[i]; return [x, y, z]; };
+  for (let t = Earcut.triangulate(flat), i = 0; i < t.length; i += 3) {
+    const [a, b, c] = [P(t[i]), P(t[i + 1]), P(t[i + 2])], up = (b[2] - a[2]) * (c[0] - a[0]) - (b[0] - a[0]) * (c[2] - a[2]) > 0;
+    m.poly(up ? [a, b, c] : [a, c, b], { ...deck, color: top, uv: (p) => [p[0], p[2]] });
+  }
+  for (let i = 0; i < n; i++) {
+    const a = P(i), b = P((i + 1) % n), L = Math.hypot(b[0] - a[0], b[2] - a[2]), dx = (b[0] - a[0]) / L, dz = (b[2] - a[2]) / L, ox = dz * way, oz = -dx * way; // outwards
+    const lean = q.batter?.includes(i) ? 0.3 : 0.03, at = (p, y) => { const k = (p[1] - y) * lean; return [p[0] + ox * k, y, p[2] + oz * k]; };
+    const face = (p0, p1, y0a, y1a, y0b, y1b) => { const q4 = [at(p0, y0a), at(p1, y0b), at(p1, y1b), at(p0, y1a)]; m.poly(way > 0 ? q4.reverse() : q4, { ...wall, color: tint, uv: (p) => [(p[0] - a[0]) * dx + (p[2] - a[2]) * dz, p[1]] }); };
+    for (let k = 0; k < BANDS.length; k++) {
+      const lo = BANDS[k], hi = BANDS[k + 1] ?? 99;
+      if (lo < Math.max(a[1], b[1])) face(a, b, Math.min(lo, a[1]), Math.min(hi, a[1]), Math.min(lo, b[1]), Math.min(hi, b[1]));
+    }
+    const mid = (u, off, y) => [a[0] + dx * u - ox * off, a[1] + (b[1] - a[1]) * (u / L) + y, a[2] + dz * u - oz * off];
+    if (q.parapet?.includes(i)) for (let s = 0, k = Math.max(1, Math.round(L / 6)); s < k; s++) {
+      const c = mid(((s + 0.5) * L) / k, 0.35, 0);
+      m.box({ x: c[0], z: c[2], a: Math.atan2(dz, dx), l: L / k + 0.05, w: 0.7, y0: c[1] - 0.4, y1: c[1] + 1.15, ...wall });
+    }
+    if (q.rail?.includes(i)) for (let s = 0, k = Math.max(1, Math.round(L / 2.4)); s < k; s++) {
+      const u = (s * L) / k, w = ((s + 1) * L) / k;
+      m.bar(mid(u, 0.25, 0), mid(u, 0.25, 1.05), 0.04, IRON, 4);
+      for (const h of [0.55, 1.05]) m.bar(mid(u, 0.25, h), mid(w, 0.25, h), 0.03, IRON, 3);
+    }
+    if (q.piles?.includes(i)) for (let u = 1.5; u < L; u += 3.2) {
+      const c = mid(u, -0.2, 0);
+      m.box({ x: c[0], z: c[2], a: Math.atan2(dz, dx), l: 0.36, w: 0.34, y0: FOOT, y1: c[1] + 0.25, ...DARK });
+    }
+  }
+}
+
+// What stands on St Mary's Quay: lamps, bollards, and the freight on its head. Their number and places are by eye.
+function stMarysFittings(m, year) {
+  const y = 4.1, ux = 0.6, uz = -0.8, at = (u, v) => [224.7 + ux * u - 0.8 * v, -903.3 + uz * u - 0.6 * v]; // u along the harbour face, v in from it
+  const end = year < 2015 ? 74 : 98;
+  for (let u = 6; u < end; u += 14) { const [x, z] = at(u, 1); m.lathe({ x, z, sides: 10, rings: [[0.26, y - 0.3], [0.22, y + 0.45], [0.32, y + 0.55], [0.3, y + 0.7]], ...WHITE }); }
+  for (let u = 14; u < end; u += 32) { const [x, z] = at(u, 8.5); m.bar([x, y - 0.5, z], [x, y + 7, z], 0.07, IRON, 6); m.bar([x, y + 7, z], [x + 0.9, y + 7.1, z + 0.5], 0.05, IRON, 4); }
+  if (year < 1980) return; // steel containers, from about when they came into use: a guess
+  const paint = [0x24508c, 0x2a5f9e, 0x24508c, 0x7d2f28, 0x8f9698].map(lin);
+  paint.forEach((color, i) => { const [x, z] = at(46 + i * 6.6, 9.2); m.box({ x, z, a: Math.atan2(uz, ux), l: 6.06, w: 2.44, y0: y - 0.3, y1: y + 2.5, layer: LAYER.sheet, color }); });
+}
+
+// The lifeboat's slip at Carn Thomas: a ramp on legs from the head of its pier down below low water.
+function lifeboatSlip(m) {
+  const a = [574.4, 4, -786.8], b = [554.5, -2.4, -806.4], L = Math.hypot(b[0] - a[0], b[2] - a[2]), dx = (b[0] - a[0]) / L, dz = (b[2] - a[2]) / L, w = 2;
+  const P = (t, s, y) => [a[0] + dx * t * L - dz * s, a[1] + (b[1] - a[1]) * t + y, a[2] + dz * t * L + dx * s], look = { ...WALL.concrete, color: tidal(WALL.concrete.color) };
+  m.poly([P(0, w, 0), P(1, w, 0), P(1, -w, 0), P(0, -w, 0)].reverse(), look);
+  m.poly([P(0, w, -0.45), P(1, w, -0.45), P(1, -w, -0.45), P(0, -w, -0.45)], look);
+  for (const s of [w, -w]) { const f = [P(0, s, -0.45), P(1, s, -0.45), P(1, s, 0), P(0, s, 0)]; m.poly(s > 0 ? f : f.reverse(), look); m.poly((s > 0 ? f : f).slice().reverse(), look); }
+  for (let k = 0; k < 6; k++) for (const s of [-1.6, 1.6]) { const p = P(k / 6 + 0.05, s, -0.3); m.bar([p[0], FOOT, p[2]], p, 0.16, DARK, 6); if (s > 0) m.bar(P(k / 6 + 0.05, -1.6, -1.6), P(k / 6 + 0.05, 1.6, -0.5), 0.08, DARK, 4); }
+}
+
+export function addQuays(cells, quays, year) {
+  for (const q of quays) addQuay(cells.at(q.ring[0][0], q.ring[0][1]), q);
+  if (quays.some((q) => q.name === "St Mary's Quay")) stMarysFittings(cells.at(225, -903), year);
+  if (year >= 1899) lifeboatSlip(cells.at(585, -773));
+}
+
+// The land's own shape of a quay is a ridge of points 2 m apart, so it is drawn sunk under the real one. Returns
+// carve(x, z, y, cell): the height to draw the land at. Near a quay's edge coarse land is sunk too, or it would poke out.
+export function carver(quays, heightAt) {
+  const near = new Map(), key = (x, z) => (Math.round(x / 2) + 8192) * 16384 + Math.round(z / 2) + 8192, SUNK = -3;
+  for (const { ring } of quays) {
+    const xs = ring.map((p) => p[0]), zs = ring.map((p) => p[1]), R = 7;
+    for (let x = Math.floor((Math.min(...xs) - R) / 2) * 2; x <= Math.max(...xs) + R; x += 2) for (let z = Math.floor((Math.min(...zs) - R) / 2) * 2; z <= Math.max(...zs) + R; z += 2) {
+      let inside = false, d = 1e9, away;
+      for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+        const [ax, az] = ring[j], [bx, bz] = ring[i];
+        if (az > z !== bz > z && x < ((bx - ax) * (z - az)) / (bz - az) + ax) inside = !inside;
+        const t = Math.min(1, Math.max(0, ((x - ax) * (bx - ax) + (z - az) * (bz - az)) / ((bx - ax) ** 2 + (bz - az) ** 2)));
+        const ex = x - ax - t * (bx - ax), ez = z - az - t * (bz - az), e = Math.hypot(ex, ez);
+        if (e < d) { d = e; away = [ex / (e || 1), ez / (e || 1)]; }
+      }
+      if (inside) d = 0;
+      if (d <= R && !(near.get(key(x, z))?.d < d)) near.set(key(x, z), { d, away });
+    }
+  }
+  return (x, z, y, cell) => {
+    const n = near.get(key(x, z));
+    if (!n || y < SUNK) return y;
+    if (n.d <= (cell > 4 ? cell * 0.75 : 0.3)) return SUNK;
+    return n.d < 3.9 ? Math.min(y, heightAt(x + n.away[0] * 4, z + n.away[1] * 4)) : y; // the survey's smear at the wall's foot
+  };
+}
