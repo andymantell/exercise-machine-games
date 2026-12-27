@@ -14,8 +14,8 @@ npm run build    # static build in dist/, relative paths
 npm test         # under Node
 ```
 
-**Where it is now:** the base. An open sea and a plain gig to row on it. The islands, the gigs, the ferries, the sea
-and the races are being built into it. `docs/conventions.md` says how they fit together.
+**Where it is now:** an open sea and Scilly's own gigs to row on it, twenty of them in the paint of the year you choose
+(`docs/gigs.md`). The islands, the ferries, the sea and the races are being built into it. `docs/conventions.md` says how they fit together.
 
 You give the power and the cox steers. **Space** or **ROW** is one stroke; **A** or **Auto-row** rows by
 itself; **C** or the view button changes the camera; the left and right arrow keys override the cox, for testing.

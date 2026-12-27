@@ -1,0 +1,35 @@
+<!doctype html>
+<!-- The gigs on a plain sea, to look at their models: npm run dev, then /tools/gigs/view.html?gig=dolphin&year=1983 -->
+<meta charset="utf-8"><title>Gigs</title>
+<style>body{margin:0;overflow:hidden}</style>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { boat, boatsIn } from '/src/boats/catalogue.js';
+import { loadBoat } from '/src/boats/load.js';
+import { poseOars } from '/src/race/rowing.js';
+const q = new URLSearchParams(location.search), num = (k, d) => (q.has(k) ? q.get(k).split(',').map(Number) : d);
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setSize(innerWidth, innerHeight); renderer.setPixelRatio(devicePixelRatio);
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.shadowMap.enabled = true;
+document.body.append(renderer.domElement);
+const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(num('fov', [35])[0], innerWidth / innerHeight, 0.1, 500);
+scene.background = new THREE.Color(0x9fb8c8);
+scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment()).texture; scene.environmentIntensity = 0.45;
+const sun = new THREE.DirectionalLight(0xfff0dd, 2.6); sun.position.set(...num('sun', [9, 12, 6])); sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096);
+Object.assign(sun.shadow.camera, { left: -16, right: 16, top: 16, bottom: -16, far: 60 }); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.012;
+scene.add(sun, new THREE.HemisphereLight(0xc4dcf5, 0x46535a, 0.8));
+if (!q.has('dry')) { const w = new THREE.Mesh(new THREE.PlaneGeometry(400, 400).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x2c5560, roughness: 0.6 })); w.receiveShadow = true; w.renderOrder = 2; scene.add(w); }
+const year = num('year', [2026])[0], list = q.has('fleet') ? boatsIn(year, ['gig']) : [boat(q.get('gig') ?? 'dolphin')], gap = num('gap', [4])[0];
+let z = 0;
+for (const [i, b] of list.entries()) {
+  const m = await loadBoat(b, year); m.position.set((i - (list.length - 1) / 2) * gap, 0, 0); scene.add(m);
+  if (q.has('phase')) poseOars(m, num('phase')[0], true, num('rudder', [0])[0]);
+  if (q.has('nooars')) for (let n = 1; n <= 6; n++) m.getObjectByName(`oar_${n}`).visible = false;
+}
+camera.position.set(...num('eye', [11, 3, 7]));
+const c = new OrbitControls(camera, renderer.domElement); c.target.set(...num('at', [0, 0.2, 0])); c.update();
+const draw = () => renderer.render(scene, camera);
+if (q.has('still')) { draw(); console.log('triangles', renderer.info.render.triangles, 'draws', renderer.info.render.calls); window.__ready = true; } else renderer.setAnimationLoop(() => { c.update(); draw(); });
+</script>
