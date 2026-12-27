@@ -1,6 +1,7 @@
 // Comments for Claude (C): drag a box round something, say what is wrong, Enter. The game stands still meanwhile. Where
 // they go, and how to read them: docs/debug-tools.md.
 import { where } from './fly.js';
+import { blobOf, stamp, Talk } from './talk.js';
 
 const LEAST = 10; // px: less is a click and not a box
 const WIDEST = 1920; // px of the picture kept
@@ -21,10 +22,6 @@ body.flying #controls { display: none; }
 <div id="c-words" hidden><label for="c-text">What needs fixing?</label><textarea id="c-text" maxlength="3000"></textarea><p id="c-said" role="status"></p></div>`;
 const HINT = 'Enter sends it, Shift+Enter starts a new line, Esc leaves it.';
 
-const two = (n) => String(n).padStart(2, '0');
-export const stamp = (d) => `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}_${two(d.getHours())}${two(d.getMinutes())}${two(d.getSeconds())}`;
-const blobOf = (canvas, type) => new Promise((yes, no) => canvas.toBlob((b) => (b ? yes(b) : no(new Error('no picture'))), type, 0.9));
-
 // What the box is on, most of it first: 'Dolphin, the sea'.
 export function onWhat(holds) {
   const n = new Map();
@@ -32,19 +29,17 @@ export function onWhat(holds) {
   return [...n].sort((a, b) => b[1] - a[1]).map(([k]) => k).join(', ');
 }
 
-export class Comments {
+export class Comments extends Talk {
   // canvas: the game's. draw(): draws the frame again, so that it can be read. picker: pick.js. about(): what else to put
   // down about the game as it stands, with `stand`, the switches that bring it back.
   constructor({ canvas, camera, draw, picker, about, time }) {
+    super(canvas);
     Object.assign(this, { canvas, camera, draw, picker, about, time });
     this.step = 'shut';
     document.body.insertAdjacentHTML('beforeend', HTML);
     const $ = (id) => document.getElementById(`c-${id}`);
     this.ui = { pad: $('pad'), box: $('box'), line: $('line'), words: $('words'), text: $('text'), said: $('said'), ask: document.querySelector('#c-words label') };
     this.listen();
-    // On claude.ai the page has somewhere to keep them and a way to wake Claude; anywhere else each of these is null.
-    const use = (n) => (window.claude?.use ? window.claude.use(n).catch(() => null) : Promise.resolve(null));
-    this.home = Promise.all(['db', 'assets', 'comments'].map(use)).then(([db, assets, talk]) => (this.here = { db, assets, talk }));
   }
 
   get busy() { return this.step !== 'shut'; }
@@ -154,26 +149,6 @@ export class Comments {
     if (reply) await this.add(reply.id, id, rest);
     else await db.doc(`comments/${id}`).set({ id, ...rest, state: 'open' });
     return (await telling) ? 'Sent. Claude has been told.' : 'Saved, but Claude has not been told. Say so in the chat when you are done.';
-  }
-
-  // Says something to Claude in a comment on the page, all of a visit's in one thread. Whether it was told.
-  async wake(text) {
-    const { talk } = this.here ?? {};
-    try {
-      if (!talk || await talk.canSendToClaude() !== 'available') return false;
-      const to = this.thread ? { threadId: this.thread } : { anchor: await talk.anchorFor(this.canvas) };
-      this.thread = (await talk.sendToClaude({ ...to, text: text.slice(0, 1200) })).threadId;
-      return true;
-    } catch (e) { console.warn('comment: Claude was not told', e); this.thread = null; return false; }
-  }
-
-  // Replies are kept by the time they were made, so that one from each side at once both stay. A reply opens a comment again.
-  add(id, key, reply) { return this.here.db.doc(`comments/${id}`).update({ state: 'open', replies: { [key]: { who: 'andy', ...reply } } }); }
-
-  // A reply in words alone. Gives whether Claude was told.
-  async answer(id, reply, key) {
-    const [told] = await Promise.all([this.wake(`Reply on comment ${id}: ${reply.text}`), this.add(id, key, reply)]);
-    return told;
   }
 
   // Anywhere else: one picture with the words under it, to paste into the chat.

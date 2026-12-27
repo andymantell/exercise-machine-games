@@ -45,7 +45,22 @@ small{font-size:14px;color:var(--soft)}
 #card b{font-size:18px;overflow-wrap:anywhere}#card>*{grid-column:1}#card .x{grid-column:2;grid-row:1/3;width:44px;height:44px;padding:0;font-size:22px}
 #card .thumbs,#card textarea,#card .row{grid-column:1/3}
 #card .why{margin:4px 0 0;padding:0;list-style:none;font-size:15px}
-#card .row{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}#card .row button{border:1px solid var(--line)}#card .row .main{border-color:transparent}
+.row{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.row button{border:1px solid var(--line)}.row .main{border-color:transparent}
+#over{position:absolute;z-index:1;pointer-events:none;outline:2px solid #ffd400}
+#lay{position:absolute;left:10px;right:10px;bottom:10px;max-width:460px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;box-shadow:0 6px 20px #0003}#lay p{margin:0 0 6px}
+#lay label{display:grid;grid-template-columns:130px 1fr;align-items:center}#lay input{padding:0;border:0;height:32px;accent-color:var(--have)}
+#answers{background:var(--have);color:var(--on);font-weight:700}
+#pad{position:absolute;inset:0;z-index:2;cursor:crosshair;touch-action:none;background:#0c1c2a22}#rim{position:absolute;z-index:3;border:3px solid #ff463c;box-shadow:0 0 0 1px #0009,inset 0 0 0 1px #0009;pointer-events:none}
+#c-list h4{margin:12px 0 2px;font-size:16px}#c-list details{margin-top:10px}#c-list summary{padding:4px 0}
+#c-list .one{display:flex;gap:10px;align-items:center;width:100%;text-align:start;padding:7px 6px;border-radius:0;border-bottom:1px solid var(--line)}#c-list img{flex:none;width:84px;height:54px;object-fit:cover;border-radius:5px;background:var(--lift)}
+#c-list b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}#c-list small{display:block}
+#talk{flex:1;min-height:0;display:flex;flex-direction:column}#side:has(#talk:not([hidden]))>:not(#talk){display:none!important}
+#t-title{font-weight:700}#t-on{padding:8px 14px 0;font-size:18px;font-weight:700}
+#t-said{flex:1;min-height:0;overflow:auto;padding:10px 14px}.said{margin:0 0 10px;padding:8px 12px;border:1px solid var(--line);border-radius:10px}.said.claude{background:var(--lift)}
+.said p{margin:2px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}.said img{display:block;width:100%;margin-top:8px;border-radius:6px;cursor:zoom-in}
+.said img.big{position:fixed;inset:0;z-index:20;width:100%;height:100%;margin:0;object-fit:contain;background:#081420ee;border-radius:0;cursor:zoom-out}
+#t-foot{flex:none;padding:10px 14px 14px;border-top:1px solid var(--line)}#t-foot label{font-weight:700}#t-note{display:block;min-height:20px}
+#t-pic{display:flex;gap:8px;align-items:center;margin-bottom:8px}#t-pic canvas{width:150px;border-radius:6px}#t-pic button{text-decoration:underline;padding:0 6px}
 textarea{font:inherit;color:inherit;border:1px solid var(--line);border-radius:6px;background:var(--bg);padding:8px 10px;width:100%;min-height:70px;resize:vertical;margin-top:6px}
 .grade{display:inline-block;border-radius:4px;padding:0 7px;font-size:14px;font-weight:700;color:var(--on);background:var(--miss)}.grade.fair{background:var(--fair)}.grade.good{background:var(--good)}
 .thumbs{display:flex;gap:6px;overflow-x:auto;margin-top:6px}.thumbs button{flex:none;padding:0;height:56px}.thumbs img{height:56px;width:76px;object-fit:cover;border-radius:5px;display:block}
@@ -61,8 +76,8 @@ textarea{font:inherit;color:inherit;border:1px solid var(--line);border-radius:6
 #grid span{display:block;font-size:14px;padding:3px 2px}#grid .no{color:var(--miss);font-weight:700}
 #areas button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 10px;width:100%;text-align:start;padding:9px 6px;border-radius:0;border-bottom:1px solid var(--line)}
 #areas b{font-weight:700}#areas em{font-style:normal;font-variant-numeric:tabular-nums}
-#worst,#flagged{list-style:none;margin:6px 0 0;padding:0}#worst button.it,#flagged button.it{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;width:100%;text-align:start;padding:8px 6px;border-radius:0;border-bottom:1px solid var(--line)}
-#worst b,#flagged b{font-weight:700}#worst small,#flagged small{grid-column:1/3}#more{margin-top:6px;border:1px solid var(--line)}
+#worst{list-style:none;margin:6px 0 0;padding:0}#worst button.it{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;width:100%;text-align:start;padding:8px 6px;border-radius:0;border-bottom:1px solid var(--line)}
+#worst b{font-weight:700}#worst small{grid-column:1/3}#more{margin-top:6px;border:1px solid var(--line)}
 #areas .bar{grid-column:1/3;height:7px;background:var(--miss);display:flex}#areas .bar i{background:var(--have);border-inline-end:2px solid var(--bg)}#areas .bar i:empty[style*="width:0%"]{display:none}
 #areas small{grid-column:1/3}
 #photo{display:flex;flex-direction:column;flex:1;min-height:0}
@@ -91,23 +106,27 @@ summary{padding:9px 12px;cursor:pointer;font-weight:700}
 <h1>Scilly photo map</h1>
 <div class="find"><input id="q" type="search" placeholder="Find a building or area" aria-label="Find a building or area" autocomplete="off"><div id="hits" hidden></div></div>
 <button id="add" class="main">Add photos</button>
+<button id="answers" hidden></button>
 <input id="file" type="file" accept="image/*" multiple hidden>
 </claude-header>
 <main id="work">
 <section id="map" aria-label="Map of the Isles of Scilly">
 <canvas></canvas>
-<div id="world" hidden></div>
-<div id="tools"><button id="three">See it in 3D</button><button id="spot">Mark something not on the map</button><button id="pins3" hidden aria-pressed="false">Show the grades</button></div>
+<div id="world" hidden><div id="pad" hidden></div><div id="rim" hidden></div><img id="over" alt="" hidden></div>
+<div id="tools"><button id="three">See it in 3D</button><button id="spot">Mark something not on the map</button><button id="match" hidden>Line this photo up</button><button id="boxed" hidden>Comment on a box (C)</button><button id="pins3" hidden aria-pressed="false">Show the grades</button></div>
 <div class="zoom"><button id="in" aria-label="Zoom in">+</button><button id="out" aria-label="Zoom out">−</button></div>
 <div id="key"><div><i style="background:var(--miss)"></i>no photo yet</div><div><i style="background:var(--have)"></i>in one of your photos</div><div><i style="background:var(--other)"></i>walls already read off a picture</div><div><i style="background:var(--hid)"></i>can't be seen from the water</div><div>© OpenStreetMap contributors</div></div>
+<div id="lay" hidden><p>Move the 3D view until it sits under the photo. Roughly is fine.</p>
+<label>Photo<input id="l-see" type="range" min="0" max="100" value="50"></label><label>Zoom of the lens<input id="l-lens" type="range" min="8" max="90" value="50"></label>
+<div class="row"><button id="l-save" class="main">Save this view</button><button id="l-stop">Cancel</button><button id="l-drop" hidden>Forget the saved view</button></div></div>
 <div id="card" hidden></div>
 </section>
 <section id="side">
 <div id="home">
 <h2 id="total">Loading the map</h2><small id="sub"></small>
-<div class="drop"><span class="desk">Drop photos here, paste one, or</span><button id="add2" class="main">Choose photos</button><small>Only you can see them. Any year is useful, and old ones most of all.</small></div>
+<div id="comments" hidden><h3>Your comments</h3><div id="c-list"></div></div>
+<div class="drop"><span class="desk">Drop photos here, paste one with Ctrl+V, or</span><button id="add2" class="main">Choose photos</button><small>Only you can see them. Any year is useful, and old ones most of all.</small></div>
 <div id="mine" hidden><h3>Your photos</h3><div id="grid"></div></div>
-<div id="wrong" hidden><h3>What you said looks wrong</h3><ul id="flagged"></ul></div>
 <h3>Worst buildings first</h3><small>Graded on how much about each is a guess, and how much of it shows from a race. The windows and doors are made up on all but the landmarks. Click one to go to it.</small>
 <ol id="worst"></ol><button id="more">Show more</button>
 <h3>What's missing, by area</h3><small>The most useful first. Click an area to see it on the map.</small>
@@ -121,6 +140,12 @@ summary{padding:9px 12px;cursor:pointer;font-weight:700}
 <div class="form"><label>Year, or a guess<input id="year" placeholder="about 1985"></label><label>Where it's from, or anything you know<input id="note"></label><small id="exif"></small></div>
 <ol id="links"></ol>
 <button id="del">Delete this photo</button></details>
+</div>
+<div id="talk" hidden>
+<div class="bar2"><button id="t-shut">Close</button><span id="t-title"></span><button id="t-next">Next</button></div>
+<div id="t-on"></div><div id="t-said"></div>
+<div id="t-foot"><div id="t-pic" hidden></div><label for="t-text" id="t-ask"></label><textarea id="t-text" maxlength="3000"></textarea><small id="t-note" role="status"></small>
+<div class="row"><button id="t-send" class="main">Send</button><button id="t-box"></button><button id="t-go">Go there</button><button id="t-done"></button></div></div>
 </div>
 </section>
 <svg id="wires" aria-hidden="true"></svg>

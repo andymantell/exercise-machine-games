@@ -23,6 +23,8 @@ All need a keyboard. They are in every build.
 
 ## Reading one
 
+The photo map's comments are kept and answered the same way ([photo-map.md](photo-map.md)); `src/debug/talk.js` is what the two share.
+
 Each is `comments/<id>` in the page's store (`db_list`, `db_get`), the id being the local time it was made. Look at the
 picture as well (`read_asset`, the id in `picture`): the red box is on it.
 

@@ -11,7 +11,7 @@ const rows = (file) => (file ? readFileSync(file, 'utf8').split('\n').filter((l)
 const photos = new Map(rows(process.argv[2]).map((r) => [r.id, r.data]));
 const links = rows(process.argv[3]).map((r) => r.data).filter((l) => photos.has(l.photo)).sort((a, b) => a.at - b.at);
 const map = JSON.parse(readFileSync(here('page/map.json'), 'utf8')), things = new Map(map.things.map((t) => [t.i, t]));
-const yearOf = (p) => +(/\b(1[89]|20)\d\d\b/.exec(p.year || '') || [0])[0];
+const yearOf = (p) => +(/\b(1[89]|20)\d\d\b/.exec(p.year || p.taken || '') || [0])[0]; // Andy's, or else the file's (Andy, 2026-12-27)
 
 const out = {};
 for (const l of links) {

@@ -1,8 +1,8 @@
 # The photo map
 
 A private page where Andy adds photographs, clicks a building on a map of Scilly and drags a line to where it is in the
-photo. It shows what no photo covers yet, area by area, lists the buildings worst first, and has the islands in 3D as the game has them,
-to look for what is wrong.
+photo. It shows what no photo covers yet, area by area, lists the buildings worst first, has the islands in 3D as the game has them,
+and keeps comments about either as conversations with Claude.
 
 **The page:** <https://claude.ai/artifact/WpFY2NtJfVubnHzvBeuANj> (only Andy can open it). Its files are in `tools/photomap/page/`,
 and `npx vite build --config tools/photomap/vite.config.js` makes what is published, in `tools/photomap/dist/`.
@@ -16,12 +16,18 @@ Three collections in the page's own store, read with the artifact tools (`db_lis
 
 | Collection | Fields |
 |---|---|
-| `photos/<id>` | `asset`, `thumb` (ids of the stored pictures), `w`, `h`, `name`, `bytes`, `year` (Andy's words, such as "about 1985"), `note`, `taken` (the date in the file, which may be a scan's) |
+| `photos/<id>` | `asset`, `thumb` (ids of the stored pictures), `w`, `h`, `name`, `bytes`, `year` (Andy's words, such as "about 1985"), `note`, `taken` (the date in the file, which may be a scan's), `view` (below) |
 | `links/<photo>_<thing>` | `photo`, `thing`, `label`, `x`, `y`, `note`, `at` |
-| `flags/<thing>` | what Andy says looks wrong: `thing`, `label`, `text`, `at`, `eye` (the 3D view's camera and what it looked at, x y z each, or null), `state` |
+| `comments/<id>` | a conversation, as in the game: [debug-tools.md](debug-tools.md), "Answering one". `thing`, the building it is about, or null; `on`: `map`, `3d` or `photo`; `photo`, the one that was open; `eye`, the 3D view's camera and what it looked at (x y z each); `box`, on the 3D view only; `picture` |
 
 - `thing` is the OpenStreetMap id with its letter, as in `tools/scenery/facts.json` (`w232776301`); `quay:higher-town-quay` for a
-  quay; or `spot:X:Z` in game metres for something no longer there, with what it was in `note`.
+  quay; `place:…` for the named landmarks, sea marks, rocks, beaches and hills in `places` of `map.json`; or `spot:X:Z` in game
+  metres for any other point, with what it is in `note`.
+- The year is Andy's, or the one in `taken` where `year` is empty (Andy, 2026-12-27).
+- `view` is a whole photo lined up at once with the 3D view: `eye` as above, `lens` the angle seen from top to bottom of the pane in
+  degrees, `pane` its size in pixels, and `rect` where the photo lay on it (left, top, right, bottom, as fractions). So a place in
+  the photo is a place in the pane, and the camera says what is there. It was done by eye: **refine it against roofs and shore
+  before reading single buildings off it**. There is no tilt sideways and no lens distortion in it.
 - `x`, `y` are fractions of the photo's width and height, from the top left.
 
 `links.json` has the same by photo: `{ photo: { asset, w, h, year, things: { thing: [x, y] } } }`.
@@ -33,7 +39,8 @@ Three collections in the page's own store, read with the artifact tools (`db_lis
 3. Look at each photo, and put what it shows in `tools/scenery/facts.json` by id. Mark any numbered gap it fills in the list.
 4. Rebuild the page's data and the page, and publish `dist/` to the same address, so the map knows what is done.
 
-When a flag is dealt with, set its `state` to `done` and say what was done in `answer`. Never delete one: that is for Andy.
+Comments wake the thread that last published the page. Answer in the comment itself, after publishing the fix; only Andy sets
+it done. A comment in the game's private copy is kept there and does not show here, or the other way round.
 
 ```
 bash tools/scenery/fetch.sh WORK && python3 tools/scenery/extract.py WORK

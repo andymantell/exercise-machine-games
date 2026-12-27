@@ -1,7 +1,7 @@
 // Going back over the comments (R): each is a conversation with Claude, with the picture, and the eye is taken to where it
 // was made. Only on claude.ai, where the page has somewhere to keep them. How they are kept: docs/debug-tools.md.
 import { where } from './fly.js';
-import { stamp } from './comment.js';
+import { day, PILES, reshape, said, spotOf, stamp, stateOf } from './talk.js';
 
 const HTML = `<style>
 #r-panel { position: fixed; top: 0; bottom: 0; right: 0; width: min(400px, 100vw); display: flex; flex-direction: column; background: var(--foam); color: var(--ink); box-shadow: 0 0 40px rgba(0,0,0,.45); outline: 0; user-select: text; -webkit-user-select: text; }
@@ -31,23 +31,6 @@ const HTML = `<style>
 <div id="r-foot"><p id="r-note" role="status"></p><label for="r-text">Reply to Claude</label><textarea id="r-text" maxlength="3000"></textarea>
 <div><button id="r-send" class="main">Send</button><button id="r-box">Reply with a box</button><button id="r-there">Go there</button><button id="r-done"></button></div></div></section>`;
 
-// Everything said in a comment, oldest first: Andy's own words, then the replies from both sides.
-export const said = (c) => [{ who: 'andy', at: c.at, text: c.text, picture: c.picture, build: c.build }, ...Object.values(c.replies ?? {}).sort((a, b) => (a.at < b.at ? -1 : 1))];
-
-// 'look': Claude spoke last, so it is for Andy to look at. 'waiting': for Claude. 'done': Andy is happy with it.
-export const stateOf = (c) => (c.state === 'done' ? 'done' : said(c).at(-1).who === 'claude' ? 'look' : 'waiting');
-
-// Where to look: at the last box Andy drew in it.
-export const spotOf = (c) => Object.values(c.replies ?? {}).filter((r) => r.box).sort((a, b) => (a.at < b.at ? -1 : 1)).at(-1) ?? c;
-
-// A box from a screen of one shape on a screen of another: the camera sees the same height on both.
-export function reshape([l, t, r, b], [w, h], [W, H]) {
-  const k = w / h / (W / H), x = (v) => 0.5 + (v - 0.5) * k;
-  return [x(l), t, x(r), b];
-}
-
-const PILES = [['look', 'Claude has answered'], ['waiting', 'Waiting for Claude'], ['done', 'Done']];
-const day = (at) => new Date(at).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 const el = (tag, props, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
 
 export class Review {

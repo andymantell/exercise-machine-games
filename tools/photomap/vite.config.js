@@ -4,12 +4,14 @@
 import { cpSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { defineConfig } from 'vite';
+import base from '../../vite.config.js';
 
 const here = import.meta.dirname, root = resolve(here, 'page'), game = resolve(here, '../../public'), outDir = resolve(here, 'dist');
 
 export default defineConfig(({ command }) => ({
   root,
   base: './',
+  define: base.define, // the commit, for the comments
   publicDir: command === 'serve' ? game : false,
   server: { fs: { allow: [resolve(here, '../..')] } },
   build: { target: 'es2022', outDir, emptyOutDir: true, chunkSizeWarningLimit: 1200 },
