@@ -13,10 +13,11 @@ const { chromium } = require('playwright');
   const err = await p.evaluate(() => window.__error);
   if (err) { console.log('error:', err); process.exit(1); }
   await p.waitForFunction(() => window.__game.sea.ready !== false, null, { timeout: 60000 }); // the wakes' shapes come from a worker
-  const info = await p.evaluate((n) => {
+  const info = await p.evaluate(async (n) => {
     const g = window.__game, draw = g.sea.render;
     g.sea.render = () => {};
     for (let i = 0; i < n; i++) g.frame();
+    g.frame(); await g.geography.settle?.();
     g.sea.render = draw; g.frame();
     const { hull } = g;
     return { t: g.time, x: hull.position.x, y: hull.position.y, z: hull.position.z, knots: Math.hypot(hull.velocity.x, hull.velocity.z) * 1.94384, heading: hull.heading };

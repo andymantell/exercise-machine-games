@@ -1,11 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { COURSES, Course, courseById } from '../src/race/courses.js';
+import { readFile } from 'node:fs/promises';
+import { COURSES, TRAINING, Course, courseById } from '../src/race/courses.js';
 import { fromGrid } from '../src/app/grid.js';
 import { LEVELS, PacedCrew, fieldWatts, matchUp, CLUB } from '../src/race/field.js';
 import { Race } from '../src/race/race.js';
 import { createHull } from '../src/sea/hull.js';
 import { GIGS } from '../src/boats/gigs/index.js';
+import { Heights } from '../src/scilly/heights.js';
 
 const flat = { sample: (x, z, t, o = {}) => Object.assign(o, { y: 0, nx: 0, ny: 1, nz: 0, vx: 0, vy: 0, vz: 0, depth: 20 }) };
 
@@ -13,6 +15,18 @@ test('each course is as long as it is said to be', () => {
   for (const c of COURSES) {
     const nm = new Course(c).length / 1852;
     assert.ok(Math.abs(nm - c.nm) < 0.06, `${c.id}: ${nm.toFixed(2)} nm, said to be ${c.nm}`);
+  }
+});
+
+test('every course has water under it at low water springs, right across', async () => {
+  const map = await Heights.load(async (name) => new Response(await readFile(new URL(`../public/scilly/${name}`, import.meta.url))));
+  const LOW = -2.5, NEEDS = 0.5; // m: mean low water springs, and a gig's draught with a little to spare
+  for (const def of [...COURSES, TRAINING]) {
+    const c = new Course(def);
+    for (let s = 0; s <= c.length; s += 8) for (let lane = -0.85; lane <= 0.86; lane += 0.1) {
+      const p = c.at(s, lane), h = map.at(p.x, p.z);
+      assert.ok(h < LOW - NEEDS, `${def.id} at ${s} m, lane ${lane.toFixed(2)}: seabed at ${h.toFixed(1)} m`);
+    }
   }
 });
 
