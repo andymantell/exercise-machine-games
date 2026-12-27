@@ -222,6 +222,7 @@ async function start() {
 
   const clock = new THREE.Clock(), wet = {}, tip = new THREE.Vector3(), vel = new THREE.Vector3();
   const ground = (x, z) => Math.max(geography.heightAt(x, z), sea.sample(x, z, time, wet).y);
+  const surface = (x, z) => sea.sample(x, z, time, wet).y;
   const fixedDt = +(q.get('dt') ?? 0); // tools step every frame by a set time
   let time = 0, owed = 0, since = 0, place = 0, placeSaid = 0;
   const splashes = (b, was) => {
@@ -270,7 +271,9 @@ async function start() {
     for (const b of race.boats) {
       b.model.position.copy(b.hull.position); b.model.quaternion.copy(b.hull.quaternion);
       const was = b.rig.driving, moving = race.state === 'racing' || race.state === 'done';
-      b.rig.pose(moving ? b.machine.phase : { phase: 0, rowing: false }, b.crew.rudder);
+      b.model.updateMatrixWorld();
+      const near = b.hull.position.distanceToSquared(camera.position) < 200 * 200; // further off the blades cannot be told apart
+      b.rig.pose(moving ? b.machine.phase : { phase: 0, rowing: false }, b.crew.rudder, near ? surface : null, dt);
       b.model.updateMatrixWorld();
       splashes(b, was);
     }

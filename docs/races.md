@@ -81,6 +81,23 @@ Friday. The championship days keep their real day, weather and tide.
   waits for the flood, and a lower tide "now" is held there. About one low water in eight goes lower. The limit is the game's; I found no rule about it.
 - The height and stream stay as they were at the start for the whole race.
 
+## The stroke
+
+From the Torridge Pilot Gig Club's [Best Practice Rowing Procedures](https://www.torridgepilotgig.club/wp-content/uploads/2023/03/BPRP-Rev-3-Team-corrections-10.03.23.pdf)
+(2023), pages 9 to 20; the [Exmouth club's handbook](https://www.exmouthgigclub.com/manual/) agrees on the blade and the feather. One club's teaching, not
+Scilly's own: I found nothing published by a Scilly club.
+
+- The blade "should only just be covered", and stays at the same depth all through the drive, the hands level with the
+  gunwale. It goes in and comes out quickly: its path is a rectangle, not an oval. A blade that goes in at the wrong angle dives.
+- It is square in the drive, hooded about 10 degrees at the catch and as much the other way at the exit; feathered 30 to 45.
+- Legs first, then the back, then the arms. Going forward, the hands go away before the body moves.
+- It says to lean back to about 45 degrees. The game's crews go to 31, by eye.
+- It wants the recovery to take twice as long as the drive. The game keeps the drive time the machine gives, so at racing
+  rates it is less.
+
+Each rower sets the blade to the water under it (`crew.js`). Before that the oars kept one angle to the boat, and a blade's
+middle went up to 0.4 m down when she rolled or a wave rose; now it is within 0.17 m in the rough sea.
+
 ## Estimated, so far
 
 - Where the St Agnes start line lies (from the 1.6 miles, the "over a mile", and its ends), and which part of it the game
