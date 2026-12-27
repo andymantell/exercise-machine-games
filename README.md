@@ -16,7 +16,7 @@ npm test         # under Node
 
 **Where it is now:** you can race. Five real courses, a year from 1963, the other crews, and Scilly's own gigs in the
 paint of that year (`docs/gigs.md`). The islands, the ferries and the sea itself are being built into it;
-`docs/conventions.md` says how they fit.
+`docs/conventions.md` says how they fit. `docs/photos-wanted.md` lists the old photographs still needed.
 
 You give the power and the cox steers. **Space** or **ROW** is one stroke; **A** or **Auto-row** rows by
 itself; **C** or the view button changes the camera; the left and right arrow keys override the cox, for testing.

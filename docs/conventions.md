@@ -87,6 +87,7 @@ side from the sign of the oar's x, and each rower sits on the side away from the
   phone rejects them. A shader error shows on screen.
 - The game is public on GitHub Pages. Ship only data, images and models whose licence allows it, and list each in
   `docs/assets.md` (source, author, licence, date). Photographs and charts are for looking at unless licensed.
+- Photographs still needed are listed in `docs/photos-wanted.md`. Add a gap you find; mark one you fill.
 - Andy wants facts, not invention. If something is not known, say so in the data and the docs.
 
 ## Working together
