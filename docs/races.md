@@ -67,15 +67,45 @@ at 44 in the [2025 final](https://www.gigrower.co.uk/2025/06/02/wpgc2025-round-u
 find. So the hull's resistance is set from the 7 knots, and the watts that go with it are estimated: about 275 W a rower
 for 7 knots, 200 W for 6.2.
 
+## Day, hour and tide
+
+By Andy's choice the tide is the real one at St Mary's as you play, height and stream, and the menu can hold it at low, mid
+or high water of a spring tide instead (`src/race/when.js`). "On the day" takes it from the race's own day and start time,
+which the championship days do unless another is picked. The day and hour always set the sun. Left alone,
+a race takes its sea's own day, moved to the same day of the week in the year chosen, so the evening race stays on a
+Friday. The championship days keep their real day, weather and tide.
+
+- The tide is the sun and moon's, from the St Mary's gauge's constants (`scilly-map.md`), without the weather's share. The
+  rise in mean sea level since the older gigs raced is left out.
+- No race starts in the dark, nor with less than 0.75 m of tide over chart datum, about mean low water springs: the start
+  waits for the flood, and a lower tide "now" is held there. About one low water in eight goes lower. The limit is the game's; I found no rule about it.
+- The height and stream stay as they were at the start for the whole race.
+
+## The stroke
+
+From the Torridge Pilot Gig Club's [Best Practice Rowing Procedures](https://www.torridgepilotgig.club/wp-content/uploads/2023/03/BPRP-Rev-3-Team-corrections-10.03.23.pdf)
+(2023), pages 9 to 20; the [Exmouth club's handbook](https://www.exmouthgigclub.com/manual/) agrees on the blade and the feather. One club's teaching, not
+Scilly's own: I found nothing published by a Scilly club.
+
+- The blade "should only just be covered", and stays at the same depth all through the drive, the hands level with the
+  gunwale. It goes in and comes out quickly: its path is a rectangle, not an oval. A blade that goes in at the wrong angle dives.
+- It is square in the drive, hooded about 10 degrees at the catch and as much the other way at the exit; feathered 30 to 45.
+- Legs first, then the back, then the arms. Going forward, the hands go away before the body moves.
+- It says to lean back to about 45 degrees. The game's crews go to 31, by eye.
+- It wants the recovery to take twice as long as the drive. The game keeps the drive time the machine gives, so at racing
+  rates it is less.
+
+Each rower sets the blade to the water under it (`crew.js`). Before that the oars kept one angle to the boat, and a blade's
+middle went up to 0.4 m down when she rolled or a wave rose; now it is within 0.17 m in the rough sea.
+
 ## Estimated, so far
 
 - Where the St Agnes start line lies (from the 1.6 miles, the "over a mile", and its ends), and which part of it the game
   uses: the south.
 - The finish buoy's place, 100 m off the quay head and square to the course.
 - The start and finish off St Agnes, Higher Town and the Old Wreck buoy, and the way each longer course goes round the rocks.
-  A test holds every course to at least half a metre of water at mean low water springs, across the width gigs use; the
-  seabed it reads is surveyed at 2 m along every course but not everywhere (`scilly-map.md`). The Morley Cup starts south
-  of the sand spit off Higher Town and clears the ledge south-east of Guther's for the same reason. The Morley Cup passes
+  A test holds every course to at least half a metre of water
+  at the lowest tide the game races on (below), across the width gigs use. The Morley Cup passes
   north-west of Crow Rock for that reason; which side crews really take I don't know.
 - Berths 14 m apart, other lines at most 22 m. Buoy sizes, and the colour of the start buoys.
 - Crews' kit, except: Dolphin's men in navy in 1994, and a crew in plain white with the cox in yellow oilskins in 1983

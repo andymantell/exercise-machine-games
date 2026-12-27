@@ -7,7 +7,7 @@ import { board } from '../boats/ferries/passengers.js';
 import { seeded } from './field.js';
 import { wrap } from '../app/grid.js';
 
-export async function createSpectators({ year, course, gigs, createHull, count = 4, seed = 1, heightAt }) {
+export async function createSpectators({ year, course, gigs, createHull, count = 4, seed = 1, level = 0, heightAt }) {
   const rnd = seeded(seed * 31 + year), all = boatsIn(year, ['ferry', 'pleasure']);
   const picked = all.map((b) => [rnd(), b]).sort((a, b) => a[0] - b[0]).slice(0, count).map(([, b]) => b);
   // How far the gigs lie out to each side of the course's middle, port then starboard, in metres. Eased as they row, so
@@ -29,7 +29,7 @@ export async function createSpectators({ year, course, gigs, createHull, count =
   // Where a boat wants to be when the race has reached s: to one side of the gigs, ahead of the middle of them or a
   // little astern, or tucked in behind where that is too shallow.
   function spot(b, s) {
-    const need = -(b.boat.dims.draught + 1.2);
+    const need = level - (b.boat.dims.draught + 1.2);
     for (const [back, side] of [[b.back, b.side], [b.back, -b.side], [70 + b.back, b.side * 0.6], [110 + b.back, 0]]) {
       const c = course.at(Math.min(s, course.length - 60) - back, 0), out = side * (wide[side > 0 ? 0 : 1] + b.out);
       const x = c.x + c.tz * out, z = c.z - c.tx * out;

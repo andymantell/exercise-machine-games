@@ -5,13 +5,14 @@ import { makeEnv } from './app/env.js';
 import { Cameras, VIEWS } from './app/cameras.js';
 import { bearingOf } from './app/grid.js';
 import { problemBox } from './app/problem.js';
-import { createSea, createHull, CONDITIONS } from './sea/index.js';
+import { createSea, createHull } from './sea/index.js';
 import { createGeography } from './scilly/index.js';
 import { createScenery } from './scenery/index.js';
 import { loadBoat } from './boats/load.js';
 import { createScillonian } from './boats/scillonians/traffic.js';
 import { Course, TRAINING } from './race/courses.js';
 import { PacedCrew, fieldWatts, matchUp, seeded } from './race/field.js';
+import { dayWords } from './race/when.js';
 import { Race } from './race/race.js';
 import { Crews, GigRig, kitFor } from './race/crew.js';
 import { Marks } from './race/marks.js';
@@ -61,8 +62,13 @@ async function start() {
   status('Building the quays…');
   const scenery = await createScenery(ctx, geography);
   scene.add(scenery.group);
+  // The row to be ready for: the one asked for in the address, or the one last picked on the menu.
+  const races = raceMenu($('#race-menu'));
+  const asked = { year: ctx.year, date: q.get('date'), time: q.get('time'), gig: q.get('gig') ?? 'dolphin', sea: q.get('sea') ?? 'light',
+    tide: q.get('tide') ?? (['shot', 'date', 'time'].some((k) => q.has(k)) ? 'day' : 'now') }; // stills keep one tide
+  const first = q.has('go') ? resolve(asked) : races.choice();
   status('Waiting on the tide…');
-  const sea = await createSea({ ...ctx, bathymetry: geography.heightAt, conditions: CONDITIONS[q.get('sea')] ?? CONDITIONS.light });
+  const sea = await createSea({ ...ctx, bathymetry: geography.heightAt, conditions: first.sea });
 
   const scillonian = createScillonian(ctx, sea);
   scene.add(scillonian.group);
@@ -90,7 +96,6 @@ async function start() {
   // The session, and the cox's calls: a line on screen, spoken where the browser can and the rower wants it.
   const riders = loadRiders();
   const menu = sessionMenu($('#session-menu'), riders, saveRiders, (ok) => { $('#start').disabled = !ok; });
-  const races = raceMenu($('#race-menu'));
   for (const b of document.querySelectorAll('#mode button')) b.addEventListener('click', () => {
     $('#intro').classList.toggle('racing', b.dataset.mode === 'race');
     for (const o of document.querySelectorAll('#mode button')) o.setAttribute('aria-pressed', o === b);
@@ -113,7 +118,7 @@ async function start() {
   // Put gigs on the water. pick: from raceMenu, or the same shape with a course of our own.
   const launch = async (pick, entries) => {
     year = ctx.year = pick.year;
-    sea.setConditions(pick.sea);
+    if (JSON.stringify(pick.sea) !== JSON.stringify(sea.conditions)) await sea.setConditions(pick.sea);
     const course = new Course(pick.course);
     await scillonian.begin({ year, racing: !!pick.level });
     await Promise.all(entries.map(async (e) => {
@@ -130,8 +135,13 @@ async function start() {
     const marks = pick.level ? new Marks(course, entries.length) : null;
     if (marks) scene.add(marks.group);
     const spectators = pick.level && q.get('launches') !== '0'
-      ? await createSpectators({ year, course, gigs: race.boats, createHull, seed: pick.seed, heightAt: geography.heightAt }) : null;
+      ? await createSpectators({ year, course, gigs: race.boats, createHull, seed: pick.seed, level: pick.sea.tide.level, heightAt: geography.heightAt }) : null;
     for (const b of spectators?.boats ?? []) { scene.add(b.model); sea.addWake(b.hull); }
+    // The gig that lay behind the menu goes home.
+    if (fleet) {
+      for (const b of fleet.race.boats) { scene.remove(b.model); sea.removeWake(b.hull); }
+      scene.remove(fleet.crews.group);
+    }
     fleet = { race, crews, marks, spectators, player: race.player };
   };
 
@@ -158,7 +168,7 @@ async function start() {
     session = c.session; rider = c.rider; voice = c.voice !== false;
     workout = new Workout(planOf(session, { warmup: c.warmup }), { steadyWatts: rider.steadyWatts, intensity: rider.intensity });
     coach = new Coach(say, { young: c.young });
-    const r = resolve({ ...races.choice(), course: 'nut-rock', gig: q.get('gig') ?? races.choice().gig.id, year: q.get('year') ?? races.choice().year, sea: q.get('sea') ?? 'light' });
+    const r = resolve({ ...races.choice(), course: 'nut-rock', gig: q.get('gig') ?? races.choice().gig.id, year: q.get('year') ?? races.choice().year, sea: asked.sea, date: asked.date, time: asked.time, tide: q.has('go') ? asked.tide : races.choice().tide });
     await launch({ ...r, course: TRAINING, level: null }, [{ boat: r.gig, machine, player: true }]);
     fleet.race.state = 'racing'; // no start to wait for
   };
@@ -182,7 +192,7 @@ async function start() {
     }
     const { race, player, pick } = fleet, home = raced && player.finish !== null;
     if (raced) $('#finish-title').textContent = home ? `${ordinal(race.order().indexOf(player) + 1)} in ${player.boat.name}` : 'Race given up';
-    const title = raced ? `${pick.course.name}, ${pick.course.from} to ${pick.course.to}, ${pick.sea.name.toLowerCase()}, ${year}.` : `${session.name}, ${(rowed / 1000).toFixed(2)} km over the ground.`;
+    const title = raced ? `${pick.course.name}, ${pick.course.from} to ${pick.course.to}, ${pick.sea.measured ? '' : `${pick.sea.name.toLowerCase()}, `}${pick.tide === 'day' || pick.sea.measured ? dayWords(pick.sea) : year}. Tide: ${pick.sea.tideText.replace(/^At St Mary's now: /, '')}` : `${session.name}, ${(rowed / 1000).toFixed(2)} km over the ground.`;
     $('#summary').innerHTML = (home ? resultHtml(race, year) : '') + summaryHtml(workout, title, machineLog.describe(), extra);
     $('#finish').hidden = false;
     $('#session').hidden = true; $('#race').hidden = true;
@@ -197,7 +207,7 @@ async function start() {
   if (q.has('go')) {
     const age = +(q.get('age') ?? 0);
     const who = { rider: cleanRider({ name: 'Test', age, steadyWatts: q.get('steady') ?? 150, intensity: q.get('int') ?? 100 }), voice: false, young: age > 0 && age < 14 };
-    if (q.has('race')) await go(() => beginRace(resolve({ course: q.get('race'), year, gig: q.get('gig') ?? 'dolphin', level: q.get('level') ?? 'fair', others: q.get('others') ?? 7, sea: q.get('sea') ?? 'light', trueWatts: q.has('true') }), who));
+    if (q.has('race')) await go(() => beginRace(resolve({ ...asked, course: q.get('race'), level: q.get('level') ?? 'fair', others: q.get('others') ?? 7, trueWatts: q.has('true') }), who));
     else await go(() => beginSession({ ...who, session: SESSIONS.find((x) => x.id === q.get('session')) ?? SESSIONS[0], warmup: !q.has('nowarm') }));
   } else {
     // Behind the menu: the gig last picked, lying off the start.
@@ -212,6 +222,7 @@ async function start() {
 
   const clock = new THREE.Clock(), wet = {}, tip = new THREE.Vector3(), vel = new THREE.Vector3();
   const ground = (x, z) => Math.max(geography.heightAt(x, z), sea.sample(x, z, time, wet).y);
+  const surface = (x, z) => sea.sample(x, z, time, wet).y;
   const fixedDt = +(q.get('dt') ?? 0); // tools step every frame by a set time
   let time = 0, owed = 0, since = 0, place = 0, placeSaid = 0;
   const splashes = (b, was) => {
@@ -260,7 +271,9 @@ async function start() {
     for (const b of race.boats) {
       b.model.position.copy(b.hull.position); b.model.quaternion.copy(b.hull.quaternion);
       const was = b.rig.driving, moving = race.state === 'racing' || race.state === 'done';
-      b.rig.pose(moving ? b.machine.phase : { phase: 0, rowing: false }, b.crew.rudder);
+      b.model.updateMatrixWorld();
+      const near = b.hull.position.distanceToSquared(camera.position) < 200 * 200; // further off the blades cannot be told apart
+      b.rig.pose(moving ? b.machine.phase : { phase: 0, rowing: false }, b.crew.rudder, near ? surface : null, dt);
       b.model.updateMatrixWorld();
       splashes(b, was);
     }

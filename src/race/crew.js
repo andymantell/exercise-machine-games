@@ -2,15 +2,22 @@
 // them to the stroke; Crews draws every rower and cox in the race, a body part at a time, each part one instanced
 // mesh, so a dozen crews cost a dozen draw calls.
 //
-// Fixed-seat rowing: the thwart does not slide, so the reach comes from the back and arms. Angles and body sizes are
-// estimated from how gigs are rowed, not measured.
+// The stroke is a pilot gig club's own (Torridge, "Best Practice Rowing Procedures", 2023: docs/races.md has what it
+// says). The seat is fixed. Legs first, then the back, then the arms; hands away before the body on the way forward; the
+// blade just covered and level all through the drive, whatever the boat is doing, out square, then feathered. The
+// angles that source leaves out are estimated from how gigs are rowed, and so are body sizes.
 import * as THREE from 'three';
 import { seeded } from './field.js';
 import { BODY, figureParts } from './figure.js';
 import { figureMaterial } from './figure-look.js';
 
 const CATCH = 0.56, FINISH = -0.36; // radians the oar sweeps: blade to the bow at the catch, to the stern at the finish
-const LEAN = [0.56, -0.3]; // the back: forward to the stern at the catch, laid back at the finish
+const LEAN = [0.56, -0.55]; // the back: forward to the stern at the catch, laid back at the finish
+const SLIDE = [-0.05, 0.05]; // m: perched on the front edge of the thwart at the catch, pushed back by the legs
+const FEATHER = 0.65; // radians, 37 degrees: the source has 30 to 45
+const HOOD = 0.17; // the blade's top edge 10 degrees towards the stern at the catch, and to the bow at the finish
+const COVER = 0.1; // m from the surface to the middle of a blade 0.18 m deep: just covered
+const CLEAR = 0.27; // m the blade is carried over the water, coming forward
 const smooth = (t) => t * t * (3 - 2 * t);
 
 export class GigRig {
@@ -33,7 +40,7 @@ export class GigRig {
         });
         const side = Math.sign(place(oar).x) || 1;
         const out = side > 0 ? box.max.x : -box.min.x, inn = side > 0 ? -box.min.x : box.max.x;
-        this.oars[n] = { node: oar, side, handle: inn, tip: out, at: place(oar) };
+        this.oars[n] = { node: oar, side, handle: inn, tip: out, at: place(oar), tilt: null };
       }
       if (seat) this.seats[n] = place(seat);
       const bar = model.getObjectByName(`stretcher_${n}`);
@@ -42,24 +49,44 @@ export class GigRig {
     const cox = model.getObjectByName('cox');
     this.cox = cox ? place(cox) : null;
     this.rudder = model.getObjectByName('rudder');
-    this.lean = 0; this.reach = 0; this.driving = false;
+    this.lean = 0; this.slide = 0; this.driving = false;
+    this.p = new THREE.Vector3();
   }
 
   // phase 0..0.4 is the drive, the rest the recovery (Machine.phase).
-  pose({ phase, rowing }, rudder = 0) {
+  // surface(x, z): the height of the sea there, so each rower can set their blade to it; without it the sea is flat.
+  // The model must stand where the boat is.
+  pose({ phase, rowing }, rudder = 0, surface = null, dt = 0) {
     const drive = rowing && phase < 0.4;
     const p = !rowing ? 0.45 : drive ? smooth(phase / 0.4) : 1 - smooth((phase - 0.4) / 0.6); // 0 catch .. 1 finish
     const sweep = CATCH + (FINISH - CATCH) * p;
-    this.lean = LEAN[0] + (LEAN[1] - LEAN[0]) * p;
-    this.pull = p;
+    // The arms stay straight while the legs and back move the handle, and do the last third alone. The same path taken
+    // backwards sends the hands away first.
+    const legs = Math.min(1, p / 0.3), back = smooth(Math.min(1, p / 0.68));
+    this.slide = SLIDE[0] + (SLIDE[1] - SLIDE[0]) * legs;
+    this.lean = LEAN[0] + (LEAN[1] - LEAN[0]) * back;
     // In the water on the drive; clear of it, and feathered, coming forward.
-    const back = rowing && !drive ? (phase - 0.4) / 0.6 : 0;
-    const out = !rowing ? 0.35 : drive ? 0 : Math.min(1, back * 7, (1 - back) * 7);
+    const home = rowing && !drive ? (phase - 0.4) / 0.6 : 0;
+    const out = !rowing ? 0.35 : drive ? 0 : Math.min(1, home * 7, (1 - home) * 7);
     this.driving = drive;
     for (const o of this.oars) {
       if (!o) continue;
-      const wet = -Math.asin(Math.min(0.5, (o.at.y + 0.1) / o.tip)); // the blade just covered in flat water
-      o.node.rotation.set(out * 1.2 * (rowing ? 1 : 0), -o.side * sweep, o.side * (wet + 0.17 * out), 'YZX');
+      const roll = !rowing ? 0 : drive ? HOOD * (2 * p - 1) : FEATHER * out + HOOD * (1 - out) * (home < 0.5 ? 1 : -1);
+      const mid = o.tip - 0.25, over = CLEAR * out - COVER * (1 - out); // where the blade's middle should be
+      const set = (tilt) => o.node.rotation.set(roll, -o.side * sweep, o.side * tilt, 'YZX');
+      let tilt = Math.asin(Math.max(-0.5, Math.min(0.5, (over - o.at.y) / mid)));
+      if (surface) {
+        for (let k = 0; k < 2; k++) {
+          set(tilt);
+          const w = this.p.set(o.side * mid, 0, 0).applyEuler(o.node.rotation).add(o.at).applyMatrix4(this.model.matrixWorld);
+          tilt += (surface(w.x, w.z) + over - w.y) / mid;
+        }
+        tilt = Math.max(-0.42, Math.min(0.2, tilt)); // as far as the hands can go
+        // Hands follow the water in about a tenth of a second.
+        if (o.tilt !== null && dt) tilt = o.tilt + (tilt - o.tilt) * (1 - Math.exp(-dt / 0.05));
+      }
+      o.tilt = tilt;
+      set(tilt);
     }
     if (this.rudder) this.rudder.rotation.y = rudder;
   }
@@ -160,7 +187,7 @@ export class Crews {
         if (!seat) { for (const k in PER) for (let j = 0; j < PER[k]; j++) this.put(k, at * PER[k] + j, a.set(0, 0, 0), this.q.identity(), one.setScalar(0), world); continue; }
         // Rowers face the stern, the cox the bow. f: the way they face along z.
         const f = cox ? 1 : -1, lean = cox ? 0.06 - 0.05 * rig.lean : rig.lean * (1 + 0.05 * Math.sin(i * 2.3));
-        hip.copy(seat); hip.y += 0.09;
+        hip.copy(seat); hip.y += 0.09; if (!cox) hip.z += rig.slide;
         // The torso leans about the hips; its front is +z of its own axes.
         this.q2.setFromAxisAngle(this.x.set(1, 0, 0), f * lean);
         if (!cox) this.q2.multiply(this.q.setFromAxisAngle(UP, Math.PI));

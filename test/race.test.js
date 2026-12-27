@@ -8,6 +8,9 @@ import { Race } from '../src/race/race.js';
 import { createHull } from '../src/sea/hull.js';
 import { GIGS } from '../src/boats/gigs/index.js';
 import { Heights } from '../src/scilly/heights.js';
+import { LOWEST, conditionsFor, raceDay } from '../src/race/when.js';
+import { CONDITIONS } from '../src/sea/conditions.js';
+import { sunAt } from '../src/sea/sun.js';
 
 const flat = { sample: (x, z, t, o = {}) => Object.assign(o, { y: 0, nx: 0, ny: 1, nz: 0, vx: 0, vy: 0, vz: 0, depth: 20 }) };
 
@@ -18,16 +21,54 @@ test('each course is as long as it is said to be', () => {
   }
 });
 
-test('every course has water under it at low water springs, right across', async () => {
+test('every course has water under it at the lowest tide raced on, right across', async () => {
   const map = await Heights.load(async (name) => new Response(await readFile(new URL(`../public/scilly/${name}`, import.meta.url))));
-  const LOW = -2.5, NEEDS = 0.5; // m: mean low water springs, and a gig's draught with a little to spare
+  const NEEDS = 0.5; // m: a gig's draught with a little to spare
   for (const def of [...COURSES, TRAINING]) {
-    const c = new Course(def);
-    for (let s = 0; s <= c.length; s += 8) for (let lane = -0.85; lane <= 0.86; lane += 0.1) {
-      const p = c.at(s, lane), h = map.at(p.x, p.z);
-      assert.ok(h < LOW - NEEDS, `${def.id} at ${s} m, lane ${lane.toFixed(2)}: seabed at ${h.toFixed(1)} m`);
+    const c = new Course(def), once = def === TRAINING ? c.length / 6 : c.length;
+    for (let from = 0; from <= once; from += 300) {
+      const mid = c.at(from + 150);
+      for (let k = 0; k < 4; k++) await map.want(mid.x, mid.z, 450); // the 2 m map: the 8 m one can miss a rock
+      for (let s = from; s < Math.min(once, from + 300); s += 4) for (let lane = -0.85; lane <= 0.86; lane += 0.05) {
+        const p = c.at(s, lane), h = map.at(p.x, p.z);
+        assert.ok(h <= LOWEST - NEEDS, `${def.id} at ${s} m, lane ${lane.toFixed(2)}: seabed at ${h.toFixed(2)} m`);
+      }
     }
   }
+});
+
+test('a race is set by its day and hour, in daylight and with water enough', () => {
+  const evening = raceDay(CONDITIONS.evening, { year: 1983 });
+  assert.equal(evening.date, '1983-06-17'); // a Friday, as in 2026
+  assert.notEqual(evening.tide.level, CONDITIONS.evening.tide.level);
+  const ask = (date, time) => raceDay(CONDITIONS.light, { year: 2026, date, time });
+  assert.equal(ask('05-02', '16:00').waited, null);
+  // 21 March 2026: low water 0.5 m above chart datum at 12:29.
+  const low = ask('03-21', '12:30');
+  assert.ok(low.tide.level >= LOWEST && low.waited.asked === '12:30' && !low.waited.dark && low.time > '12:30');
+  assert.ok(ask('03-21', '03:00').waited.dark);
+  assert.ok(ask('12-21', '23:50').time < '16:30');
+  assert.equal(raceDay(CONDITIONS.light, { year: 2025, date: '02-29' }).date, '2025-02-28');
+  assert.equal(raceDay(CONDITIONS.champs2024sun, { year: 1970, date: '01-01', time: '10:00' }), CONDITIONS.champs2024sun);
+  for (const c of Object.values(CONDITIONS)) assert.ok(c.tide.level >= LOWEST, c.name);
+  for (let m = 1; m <= 12; m++) for (let d = 1; d <= 28; d += 3) for (const t of ['06:00', '11:00', '14:00', '21:00']) {
+    const r = ask(`${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`, t);
+    assert.ok(r.tide.level >= LOWEST && sunAt(r.date, r.time).elevation >= 3, `${r.date} ${r.time}`);
+  }
+});
+
+test("the tide is St Mary's own as you play, unless one is forced", () => {
+  const go = (tide, now, sea = CONDITIONS.light) => conditionsFor(sea, { year: 1983, tide, now: now && new Date(now) });
+  // tidetimes.org.uk: high water 14:43 BST on 4 May 2024 (test/marks.test.js has the table).
+  const top = go('now', '2024-05-04T13:43:00Z'), ebb = go('now', '2024-05-04T16:43:00Z');
+  assert.ok(top.tide.level > 1.3 && Math.abs(top.tide.hour) < 0.3 && ebb.tide.level < top.tide.level - 1.5 && ebb.tide.hour > 2.7);
+  assert.equal(top.date, '1983-04-30'); // the sun and weather keep the race's day
+  // 21 March 2026, 0.5 m over chart datum at 12:29: too low to race, so held.
+  assert.equal(go('now', '2026-03-21T12:29:00Z').tide.level, LOWEST);
+  const [low, mid, high] = ['low', 'mid', 'high'].map((t) => go(t).tide.level);
+  assert.ok(low < mid && mid < high && low === LOWEST);
+  assert.equal(go('high', null, CONDITIONS.champs2024sat).tide.level, high);
+  assert.equal(go('day', null, CONDITIONS.champs2024sat).tide.level, CONDITIONS.champs2024sat.tide.level);
 });
 
 test("halfway down Nut Rock, St Martin's Daymark stands behind Crow Rock", () => {
