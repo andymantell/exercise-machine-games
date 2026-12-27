@@ -29,7 +29,7 @@ Made one at a time. Positions, plans and heights are off the LiDAR and OpenStree
 | Peninnis | 1911, 14 m, light 36 m above high water | |
 | Star Castle | 1593 | plan off the LiDAR |
 | Cromwell's Castle | 1651 to 1652 | platform and tower off the LiDAR |
-| Telegraph Tower 1814, Buzza Tower 1803, Smith Monument 1872 | listing texts | |
+| Telegraph Tower and Buzza Tower 1803, Smith Monument 1872 | listing texts | |
 | Churches | St Mary's 1838, St Nicholas 1879, Methodist 1899 | others are not dated here, so always stand |
 | Tresco Abbey | 1834 on; square tower 1891 | the tower is left out before 1891 |
 | Halangy Down mast | 1969; 76.2 m (planning application P/24/032) | OpenStreetMap says 120 m, which is not used. Dish positions are **estimated** |

@@ -181,12 +181,13 @@ function cromwellsCastle(m) { // 1651-2, the gun platform on its seaward side ad
   for (const [t, y] of [[2.2, 15.6], [3.3, 15.6], [4.4, 15.6], [2.7, 10.5]]) pane(m, x, z, r + 0.02, t, y, 0.8, 1, GRANITE);
 }
 
-const plainTower = (m, { x, z, r, foot, top, shrink = 0.15, windows = [] }) => {
+const plainTower = (m, { x, z, r, foot, top, shrink = 0.15, windows = [], merlons = 0 }) => {
   lathe(m, x, z, [[[r, foot]], [[r - shrink, top - 1.1], DRESSED], [[r + 0.12, top - 0.95], DRESSED], [[r + 0.12, top - 0.75], DRESSED], [[r - shrink, top - 0.7], DRESSED], [[r - shrink, top], DRESSED]], 28);
   for (const [t, y, w = 0.85, h = 1.3] of windows) pane(m, x, z, r - shrink / 2, t, y, w, h, paint(0x6a4038));
+  round(merlons, (t) => m.box({ x: x + (r - shrink - 0.2) * Math.cos(t), z: z + (r - shrink - 0.2) * Math.sin(t), a: t, l: 0.4, w: r * 0.36, y0: top - 0.1, y1: top + 0.7, ...DRESSED }));
 };
 
-function telegraphTower(m) { // 1814; four floors of sashes, the lookout on the roof is later
+function telegraphTower(m) { // 1803; four floors of sashes, the lookout on the roof is later
   const x = 1255.9, z = -2063, sides = [0.55, 0.55 + Math.PI];
   plainTower(m, { x, z, r: 3.2, foot: 49.2, top: 62.4, windows: sides.flatMap((t) => [51.2, 54.2, 57.1, 60].map((y) => [t, y - 0.3])) });
   hall(m, { a: 0.55, u: [1255.9 * Math.cos(0.55) - 2063 * Math.sin(0.55) - 1.5, 1255.9 * Math.cos(0.55) - 2063 * Math.sin(0.55) + 1.5], v: [-1255.9 * Math.sin(0.55) - 2063 * Math.cos(0.55) - 1.2, -1255.9 * Math.sin(0.55) - 2063 * Math.cos(0.55) + 1.2], foot: 62.2, eave: 63.9, ridge: 64.4, roof: 2, wall: 'dark', cover: 'felt' });
@@ -318,8 +319,8 @@ export const LANDMARKS = [
   { name: 'Peninnis Lighthouse', from: 1911, at: [1106, 628], make: peninnis },
   { name: 'Star Castle', from: 1593, at: [-76, -643], make: starCastle },
   { name: "Cromwell's Castle", from: 1652, at: [-1817, -5968], make: cromwellsCastle },
-  { name: 'Garrison Tower', from: 0, at: [-198, -334], make: (m) => plainTower(m, { x: -198.4, z: -334.1, r: 2.65, foot: 40, top: 51, windows: [[1, 47.4, 0.6, 0.8], [3.6, 47.4, 0.6, 0.8], [5.2, 43.8, 0.6, 0.8]] }) },
-  { name: 'Telegraph Tower', from: 1814, at: [1256, -2063], make: telegraphTower },
+  { name: 'Garrison Tower', from: 0, at: [-198, -334], make: (m) => plainTower(m, { x: -198.4, z: -334.1, r: 2.65, foot: 40, top: 50.4, merlons: 9, windows: [[1, 47.4, 0.6, 0.8], [3.6, 47.4, 0.6, 0.8], [5.2, 43.8, 0.6, 0.8]] }) },
+  { name: 'Telegraph Tower', from: 1803, at: [1256, -2063], make: telegraphTower },
   { name: 'Buzza Tower', from: 1803, at: [645, -380], make: buzzaTower },
   { name: 'Smith Monument', from: 1872, at: [-950, -4310], make: smithMonument },
   { name: "St Mary's Church", from: 1838, at: [652, -583], make: stMarysChurch },

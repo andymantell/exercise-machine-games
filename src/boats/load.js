@@ -11,8 +11,29 @@ loader.setMeshoptDecoder(MeshoptDecoder);
 const cache = new Map(); // url -> Promise<Object3D>
 const base = import.meta.env?.BASE_URL ?? './';
 
+// Shadows, and the lid that keeps the sea out of an open boat (docs/conventions.md "Open boats and the sea").
+const lid = new THREE.MeshBasicMaterial({ colorWrite: false, side: THREE.DoubleSide });
+const flying = { value: 0 };
+// The ensign streams from its staff: the picture's u runs from hoist to fly.
+function fly(m) {
+  m.onBeforeCompile = (s) => {
+    s.uniforms.uFlag = flying;
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform float uFlag;')
+      .replace('#include <begin_vertex>', `#include <begin_vertex>
+      transformed.x += uv.x * (0.07 * sin(uv.x * 7.0 - uFlag * 7.0) + 0.03 * sin(uv.x * 13.0 + uv.y * 3.0 - uFlag * 11.0)) / length(modelMatrix[0].xyz);`);
+  };
+}
+function ready(scene) {
+  scene.traverse((o) => {
+    if (!o.isMesh) return;
+    if (o.material.name === 'ensign') { fly(o.material); o.onBeforeRender = () => { flying.value = performance.now() / 1000; }; }
+    if (o.name === 'watermask') { o.material = lid; o.renderOrder = 1; } else o.castShadow = o.receiveShadow = !o.material.transparent;
+  });
+  return scene;
+}
+
 const fetchModel = (url) => {
-  if (!cache.has(url)) cache.set(url, loader.loadAsync(base + url).then((g) => g.scene));
+  if (!cache.has(url)) cache.set(url, loader.loadAsync(base + url).then((g) => ready(g.scene)));
   return cache.get(url);
 };
 

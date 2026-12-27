@@ -30,6 +30,9 @@ Stated approximations are at the top of each file. The main ones: nothing reflec
 not bend over the bed; the tide does not change during a race; surf is where linear waves reach breaking height, not a
 simulation of a breaker.
 
+**White water on the shore** is drawn, not solved: a band along every rock and beach, as wide and as white as the waves
+arriving within 45 m are tall (`shoreField` in `field.js`), brightest as each crest comes in. Its width was set by eye.
+
 ## Checked against the buoy
 
 The St Mary's Sound wave buoy (49.892 N 6.311 W, 53 m) has reported every half hour since 2014. Three years of it
@@ -37,21 +40,22 @@ The St Mary's Sound wave buoy (49.892 N 6.311 W, 53 m) has reported every half h
 10 % over 2.37 m. In May the median is 0.68 m and in July 0.55 m. Half of all peak directions lie from 180 to 270 degrees.
 
 The model, given the open sea's wind and swell at nine times on the last three Championship weekends (Open-Meteo's
-archive, 49.85 N 6.70 W), against the buoy. Seabed: EMODnet, about 100 m cells. Swell spread 38 degrees; the game uses 35.
+archive, 49.85 N 6.70 W), against the buoy. This is the game's own map and settings (`node tools/sea/buoy.mjs`); its seabed
+is still EMODnet's, about 100 m cells.
 
 | Time (UTC) | Open-sea swell | Model Hs at the buoy | Buoy Hs |
 |---|---|---|---|
-| 3 May 2024 14:00 | 1.0 m from 265 | 0.52 | 0.54 |
-| 4 May 2024 14:00 | 1.0 m from 217 | 0.93 | 1.30 |
-| 4 May 2024 18:00 | 1.7 m from 191 | 1.66 | 1.95 |
-| 5 May 2024 14:00 | 1.8 m from 207 | 1.82 | 1.78 |
-| 2 May 2025 10:00 | 1.7 m from 296 | 0.32 | 0.82 |
-| 3 May 2025 14:00 | 0.8 m from 289, 9 m/s northerly | 0.78 | 0.89 |
-| 4 May 2025 10:00 | 0.9 m from 43, 8 m/s easterly | 0.76 | 1.51 |
-| 1 May 2026 14:00 | 1.1 m from 289 | 0.50 | 0.52 |
-| 3 May 2026 14:00 | 1.1 m from 293 | 0.36 | 0.40 |
+| 3 May 2024 14:00 | 1.0 m from 265 | 0.54 | 0.54 |
+| 4 May 2024 14:00 | 1.0 m from 217 | 0.97 | 1.30 |
+| 4 May 2024 18:00 | 1.7 m from 191 | 1.70 | 1.95 |
+| 5 May 2024 14:00 | 1.8 m from 207 | 1.95 | 1.78 |
+| 2 May 2025 10:00 | 1.7 m from 296 | 0.41 | 0.82 |
+| 3 May 2025 14:00 | 0.8 m from 289, 9 m/s northerly | 0.82 | 0.89 |
+| 4 May 2025 10:00 | 0.9 m from 43, 8 m/s easterly | 0.78 | 1.51 |
+| 1 May 2026 14:00 | 1.1 m from 289 | 0.39 | 0.52 |
+| 3 May 2026 14:00 | 1.1 m from 293 | 0.31 | 0.40 |
 
-The spread was chosen by looking at this same table (25, 32 and 38 degrees were tried), so it is a fit as well as a
+The swell's spread, 35 degrees, was chosen by looking at an earlier run of this table (25, 32 and 38 were tried), so it is a fit as well as a
 check. It is low in most rows and badly low in two. Likely but unconfirmed reasons: on 4 May 2025 the point the open
 sea was read from is itself in the islands' lee; on 2 May 2025 the buoy's peak came from 207 degrees, so it was seeing
 a sea that the archive's single swell train leaves out. To be repeated on the better seabed.

@@ -1,3 +1,76 @@
-// The inter-island ferries and the smaller pleasure boats that follow the races. Owned by the ferries thread.
-// Entry fields: ../schema.js. Models: public/models/ferries/.
-export const FERRIES = [];
+// The inter-island ferries and the smaller launches that follow the races, with the years each was working in Scilly.
+// What is known, from where, and what is not: docs/ferries.md. Fields: ../schema.js. Models: public/models/ferries/,
+// built by tools/ferries/. The people aboard: ./passengers.js.
+const glb = (name) => `models/ferries/${name}.glb`;
+const SMBA = 'https://en.wikipedia.org/wiki/St_Mary%27s_Boatmen%27s_Association';
+const HISTORY = 'https://www.scillyboating.co.uk/history';
+const SIMPLON = 'https://www.simplonpc.co.uk/Scilly2008.html';
+const NHS = (n) => `https://www.nationalhistoricships.org.uk/register/${n}`;
+const RACE = (id) => `https://www.cornishmemory.com/item/CPGA_${id}`; // dated race photographs
+const K50 = 'https://www.seaboats.eu/KingFisher/K50.html';
+const STM = "St Mary's";
+
+const ferry = (id, name, built, builder, island, from, to, dims, model, liveries, sources, estimated, notes) => ({
+  id, name, kind: 'ferry', built, builder, island, service: [{ from, to }], dims, model: { url: glb(model) },
+  liveries: liveries.map(([f, t, title, file]) => ({ from: f, to: t, name: title, ...(file && { url: glb(file) }) })), sources, estimated, notes,
+});
+const D = (length, beam, draught) => ({ length, beam, draught });
+
+export const FERRIES = [
+  // --- St Martin's
+  ferry('commodore', 'Commodore', 1930, 'Francis Maynard, Chiswick', "St Martin's", 1976, 1991, D(16.46, 4.75, 1.07), 'commodore',
+    [[1976, 1991, 'blue, white band, white wheelhouse']],
+    [NHS(543), 'https://www.adls.org.uk/new-britannic', 'https://en.wikipedia.org/wiki/Tresco_Boat_Services'], ['liveries', 'service'],
+    'New Britannic of Ramsgate, a Dunkirk Little Ship, renamed for Scilly. A second boat is also remembered as the old Commodore: see varnished-launch.'),
+  ferry('enterprise', 'Enterprise', 1986, null, "St Martin's", 1993, 2007, D(13.1, 3.9, 0.85), 'enterprise', [[1993, 2007, 'stand-in colours']],
+    [SIMPLON, 'https://www.ios-wildlifetrust.org.uk/'], ['dims', 'liveries', 'model'],
+    "No photograph found yet. Her year, her years at St Martin's and her 66 passengers are sourced; her looks are a stand-in."),
+  ferry('varnished-launch', 'Blue launch (name not known)', null, null, null, 1990, 1999, D(14.3, 3.9, 0.95), 'varnished-launch', [[1990, 1999, 'blue, white band, varnished wheelhouse']],
+    [RACE('PUDDI_018'), RACE('PUDDI_201'), RACE('DPEARCE_029')], ['dims', 'service'],
+    "At the races in 1994 and in other 1990s photographs. Perhaps the later Commodore of St Martin's: a Scilly blog says so of a boat like her seen at Falmouth in 2010."),
+
+  // --- St Mary's Boatmen's Association, wooden launches
+  ferry('guiding-star', 'Guiding Star', 1933, 'Percy Mitchell, Portmellon', STM, 1963, null, D(15.24, 3.32, 0.92), 'guiding-star',
+    [[1963, 1999, 'white, open', 'guiding-star-1963'], [2000, null, 'blue, white band']], [NHS(324), SMBA, SIMPLON], ['liveries.0', 'liveries.1.from']),
+  ferry('britannia', 'Britannia', 1944, 'for the Admiralty', STM, 1966, null, D(14.33, 3.4, 0.9), 'britannia',
+    [[1966, 1999, 'blue, red line', 'britannia-1967'], [2000, null, 'blue, white band, red line']], [SMBA, HISTORY, SIMPLON], ['dims.beam', 'dims.draught', 'liveries.0', 'liveries.1.from']),
+  ferry('surprise', 'Surprise', 1949, null, STM, 1965, null, D(14.29, 3.45, 0.74), 'surprise',
+    [[1965, 1987, 'red, white band', 'surprise-1966'], [1988, 2002, 'bright red, pale blue rail', 'surprise-1990s'], [2003, null, 'dark red, blue roof']],
+    ['https://assets.publishing.service.gov.uk/media/595352efed915d0baf000074/MAIBInvReport14_2017.pdf', RACE('PUDDI_104'), RACE('HITCH_009'), SIMPLON], ['dims.beam', 'liveries.0', 'liveries.1.from', 'liveries.2.from'],
+    'The accident report says built 1949 at Chichester; National Historic Ships says 1945 at Christchurch.'),
+  ferry('sea-king', 'Sea King', 1947, 'Mashford, Cremyll', STM, 1963, null, D(17.37, 4.1, 1.0), 'sea-king', [[1963, null, 'red, blue deck']],
+    [SMBA, HISTORY, SIMPLON], ['dims.beam', 'dims.draught', 'liveries'], 'Her colours are those of 2008; earlier ones are not known.'),
+  ferry('golden-spray', 'Golden Spray', 1947, 'Margate', STM, null, null, D(13.72, 3.7, 0.85), 'golden-spray',
+    [[null, 1999, 'pale blue all over', 'golden-spray-1990s'], [2000, null, 'white, pale blue lines']], [SMBA, HISTORY, RACE('PUDDI_195'), SIMPLON], ['dims.beam', 'dims.draught', 'service', 'liveries.0.from', 'liveries.1.from'],
+    'Came to the Isles of Scilly Steamship Company first; the year is not known. The pale blue is from the 1990s.'),
+  ferry('swordfish-ii', 'Swordfish II', null, 'liberty boat of HMS Woolwich', STM, 1962, 1991, D(13.72, 3.45, 0.9), 'swordfish-ii', [[1962, 1991, 'blue, white band, red rail']],
+    ['https://www.scillyoldboatman.uk/', SMBA], ['dims.beam', 'dims.draught'], 'Given a cabin and sold on after 1991.'),
+  ferry('lily-of-laguna', 'Lily of Laguna', 1927, null, STM, 1958, 2000, D(13.7, 3.9, 0.95), 'lily-of-laguna',
+    [[1958, 1979, 'white over rust red'], [1980, 2000, 'pale green, white bow', 'lily-of-laguna-1990s']], [SMBA, HISTORY, RACE('PUDDI_192'), RACE('PUDDI_256')], ['dims', 'liveries.0.to', 'liveries.1.from']),
+  ferry('southern-queen', 'Southern Queen', 1926, 'Short Brothers', STM, 1962, 1995, D(15.53, 3.66, 1.0), 'southern-queen', [[1962, 1995, 'green, estimated']],
+    [NHS(328), SMBA], ['dims.draught', 'liveries', 'model'], 'A Dunkirk Little Ship. No picture of her at work in Scilly found: the hull is her registered size, the rest is a guess.'),
+  ferry('kingsley-ii', 'Kingsley II', 1934, null, STM, 1972, 2003, D(15.24, 3.6, 0.9), 'kingsley-ii', [[1972, 2003, 'white, red line, blue rail']],
+    [SMBA, HISTORY, RACE('PUDDI_154'), RACE('PUDDI_098'), RACE('PUDDI_210')], ['dims.beam', 'dims.draught', 'service'], 'Drawn as in 1997, open. Another photograph from the 1990s shows her with a white wheelhouse.'),
+  ferry('buccaneer', 'Buccaneer', null, null, STM, 1977, 2003, D(13.7, 3.6, 0.9), 'buccaneer', [[1977, 2003, 'pale green, red bottom']],
+    [HISTORY, RACE('PUDDI_127'), RACE('PUDDI_203')], ['dims'], 'Working before 1977 too, on her own account.'),
+  ferry('black-swan', 'Black Swan', 1944, null, STM, 1986, 2003, D(13.72, 3.81, 1.07), 'black-swan', [[1986, 2003, 'cream, dark blue lines']],
+    [SMBA, HISTORY], ['liveries', 'service'], 'Once Queen of Helford. The Association also mentions a Black Swan in about 1968.'),
+  ferry('nemo', 'Nemo', null, null, STM, 1957, 1965, D(11.6, 3.3, 0.85), 'nemo', [[1957, 1965, 'white, black band']], [HISTORY, 'Colour postcard of the Old Quay, about 1960'], ['dims']),
+  ferry('gondolier', 'Gondolier', null, null, STM, null, 1968, D(14.6, 4.0, 1.0), 'gondolier', [[null, 1968, 'grey blue, varnished']], [HISTORY, 'Colour postcard of the Old Quay, about 1960'], ['dims', 'service.0.from']),
+
+  // --- The fleet of today
+  ferry('kingfisher', "Kingfisher of St Mary's", 1995, 'Kingfisher Boats (K50)', STM, 1995, null, D(15.0, 4.95, 1.0), 'kingfisher', [[1995, null, 'two blues, orange roof']],
+    [SMBA, K50, SIMPLON, RACE('PUDDI_028')], ['dims.draught']),
+  ferry('seahorse', 'Seahorse', 1997, "Peter Martin, St Mary's", STM, 1997, null, D(17.68, 5.0, 1.2), 'seahorse', [[1997, null, 'red, white upperworks']], [SMBA, SIMPLON], ['dims.beam', 'dims.draught']),
+  ferry('sapphire', 'Sapphire', 2000, 'Kingfisher Boats (K50)', STM, 2000, null, D(15.0, 4.95, 1.0), 'sapphire', [[2000, null, 'dark blue, varnished rail']], [SMBA, K50, SIMPLON], ['dims.draught']),
+  ferry('osprey', "Osprey of St Mary's", 2003, 'Kingfisher Boats (K50)', STM, 2003, null, D(15.0, 4.95, 1.05), 'osprey', [[2003, null, 'dark blue, white band']], [SMBA, K50, SIMPLON], ['dims.draught']),
+  ferry('meridian', 'Meridian', 2003, 'Kingfisher Boats (K50)', STM, 2003, null, D(15.0, 4.95, 1.05), 'meridian', [[2003, null, 'green']], [SMBA, K50, SIMPLON, RACE('GAGE_221')], ['dims.draught']),
+  ferry('firethorn', 'Firethorn of Bryher', 1991, 'Chapman and Hewitt, Wadebridge', 'Bryher', 1991, null, D(18.0, 5.6, 1.3), 'firethorn', [[1991, null, 'blue, white upperworks']],
+    ['https://www.vesselfinder.com/vessels/details/235003726', SIMPLON], ['dims.draught', 'service', 'liveries.0.from']),
+
+  // --- Smaller launches that came to watch
+  { ...ferry('springfield', 'Springfield', null, null, null, 1990, 1999, D(9.0, 3.0, 0.8), 'springfield', [[1990, 1999, 'white, green lines']],
+    [RACE('PUDDI_148'), RACE('PUDDI_157')], ['dims', 'service'], 'Known only from photographs of the 1990s, where her name can be read.'), kind: 'pleasure' },
+  { ...ferry('pale-blue-launch', 'Pale blue launch (name not known)', null, null, null, 1997, 1999, D(14.0, 4.1, 0.95), 'pale-blue-launch', [[1997, 1999, 'pale blue, white wheelhouse']],
+    [RACE('PUDDI_097'), RACE('PUDDI_252')], ['dims', 'service'], 'At the races in 1997. Her name board cannot be read in the photographs.'), kind: 'pleasure' },
+];

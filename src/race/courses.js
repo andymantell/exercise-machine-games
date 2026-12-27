@@ -7,7 +7,7 @@ import { fromGrid } from '../app/grid.js';
 
 // St Mary's quay head to a buoy: the finish of every race into the harbour. The quay head is from OpenStreetMap; the
 // buoy is placed square to the course, at an estimated 100 m.
-const FINISH = [90322, 11015, 38];
+const FINISH = [90322, 11015, 36];
 
 export const COURSES = [
   {
@@ -50,11 +50,11 @@ export const COURSES = [
     calls: [[[88400, 10980], 'Halfway, and the Garrison ahead.'], [[90090, 11210], "There's the quay. Bring her home!"]],
   },
   {
-    id: 'morley-cup', name: 'Morley Cup', from: "Higher Town, St Martin's", to: "St Mary's Quay", nm: 2.69,
+    id: 'morley-cup', name: 'Morley Cup', from: "Higher Town, St Martin's", to: "St Mary's Quay", nm: 2.73,
     blurb: "St Martin's to St Mary's: from off Higher Town quay, down past Crow Rock and Creeb to St Mary's Quay. The Morley Cup is still raced in August.",
-    points: [[92960, 14900, 60], [92500, 14350, 70], [91800, 13720, 60], [90860, 12940, 55], [90420, 12420, 60], [90270, 11700, 60], FINISH],
+    points: [[92960, 14900, 60], [92500, 14350, 70], [91800, 13720, 60], [90820, 13170, 55], [90420, 12420, 60], [90270, 11700, 60], FINISH],
     start: 'line',
-    calls: [[[91800, 13720], 'Across Crow Sound. Good length!'], [[90420, 12420], 'Creeb abeam. A mile to the quay!']],
+    calls: [[[91800, 13720], 'Across Crow Sound. Good length!'], [[90820, 13170], 'Crow Rock abeam!'], [[90420, 12420], 'Creeb abeam. A mile to the quay!']],
   },
 ];
 

@@ -65,6 +65,7 @@ button.on { border-color: var(--orange); background: rgba(232, 80, 31, 0.3); }
 #session-menu .custom-edit input[type=number] { width: 56px; } #session-menu .custom-edit input[type=text] { width: 64px; }
 #session-menu .custom-edit .problem { color: #c0392b; font-weight: 600; margin: 4px 0; min-height: 0; }
 #session-menu .custom-edit .row button { width: auto; min-height: 34px; padding: 0 12px; background: #fff; color: var(--ink); border: 2px dashed #cfd0c8; border-radius: 8px; font: 700 16px Barlow, sans-serif; backdrop-filter: none; }
+#intro .credits { order: 3; font-size: 14px; margin: 14px 0; } #intro .credits summary { min-height: 32px; cursor: pointer; opacity: .8; } #intro .credits p { font-size: 14px; margin: 4px 0; } #intro .credits a { color: inherit; }
 #intro .tag { max-width: 600px; padding-bottom: 0; }
 #intro .go { position: sticky; bottom: 0; background: var(--foam); padding: 10px 0 18px; display: grid; grid-template-columns: 1fr auto; gap: 10px; }
 #intro .go button { width: auto; } #intro .go #intro-connect { background: transparent; color: var(--ink); border: 2px solid #cfd0c8; font: 600 15px Barlow, sans-serif; }
@@ -72,7 +73,7 @@ button.on { border-color: var(--orange); background: rgba(232, 80, 31, 0.3); }
 #mode button { width: auto; min-height: 44px; background: none; color: var(--ink); border: 0; border-bottom: 3px solid transparent; margin-bottom: -3px; border-radius: 0; font: 700 22px 'Barlow Condensed', sans-serif; opacity: .6; backdrop-filter: none; }
 #mode button[aria-pressed="true"] { border-color: var(--orange); opacity: 1; }
 .racing .tag { display: flex; flex-direction: column; } .racing .tag > * { flex-shrink: 0; }
-.racing #session-menu { order: 1; } .racing .go { order: 2; } .racing #session-menu label:has(#opt-int) { display: none; }
+.racing #session-menu { order: 1; } .racing .go { order: 4; } .racing #session-menu label:has(#opt-int) { display: none; }
 .racing #session-menu :is(.sessions, .blurb, .custom-edit, label:has(#opt-warm)) { display: none; }
 #intro:not(.racing) #race-menu { display: none; }
 #race-menu .year { display: grid; grid-template-columns: auto 1fr; gap: 16px; align-items: center; }
@@ -139,6 +140,15 @@ body.in-race #hud-course { display: none; } body.in-race #session { display: non
     <div id="mode"><button type="button" data-mode="race" aria-pressed="true">Race</button><button type="button" data-mode="train" aria-pressed="false">Train</button></div>
     <div id="session-menu"></div>
     <div id="race-menu"></div>
+    <details class="credits"><summary>Maps and credits</summary>
+      <p>Not for navigation.</p>
+      <p>Land heights: © Environment Agency copyright and/or database right 2023. All rights reserved. <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/">Open Government Licence v3.0</a>.</p>
+      <p>Foreshore: contains OS data © Crown copyright and database right 2026. Open Government Licence v3.0.</p>
+      <p>Seabed: <a href="https://doi.org/10.12770/ff3aff8a-cff1-44a3-a2c8-1910bf109f85">EMODnet Bathymetry Consortium (2022), EMODnet Digital Bathymetry</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, adapted.</p>
+      <p>Quays, rocks, buoys, buildings, hedges and land use: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, ODbL.</p>
+      <p>Ground colour: contains modified Copernicus Sentinel data. Listed buildings: © Historic England, Open Government Licence v3.0.</p>
+      <p><a href="https://github.com/andymantell/exercise-machine-games/blob/main/docs/assets.md">Everything else, and where it came from</a></p>
+    </details>
     <div class="go"><button id="start">Shove off</button><button id="intro-connect" class="small">Connect a machine</button></div>
   </div>
 </div>
