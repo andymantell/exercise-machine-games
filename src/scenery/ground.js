@@ -1,8 +1,9 @@
 // What the land looks like: a material for the terrain mesh, whoever makes it. Colour from space every 4 m, the kind of
-// ground from the cover map, and stone, sand, turf and heather close to. It reads the world position only, so the mesh
+// ground from the cover map, stone, sand, turf and heather close to, and the footpaths (paths.js). It reads the world position only, so the mesh
 // needs no texture coordinates.
 //   groundMaterial(env) -> Promise<MeshLambertMaterial>;  groundMaterial(env, true) is the same for loose stones (rocks.js)
 import * as THREE from 'three';
+import { pathShader, pathTextures } from './paths.js';
 
 export const COVER = { X0: -7936, Z0: -8448, SIZE: 13824, CELL: 4 }; // tools/scenery/cover_grid.py has the same numbers
 export const KINDS = ['none', 'sand', 'shingle', 'rock', 'heath', 'rough', 'grass', 'field', 'wood', 'paved', 'garden', 'marsh', 'pool', 'bracken', 'dune'];
@@ -46,7 +47,8 @@ export function noiseTile(n = 512) {
 
 let shared = null; // the plants and boulders use the same pictures
 export function groundTextures() {
-  shared ??= Promise.all([image(`${base()}scenery/ground.webp`), image(`${base()}scenery/cover.png`, { colorSpaceConversion: 'none', premultiplyAlpha: 'none' })]).then(([colour, cover]) => {
+  shared ??= Promise.all([image(`${base()}scenery/ground.webp`), image(`${base()}scenery/cover.png`, { colorSpaceConversion: 'none', premultiplyAlpha: 'none' }),
+    fetch(`${base()}scenery/paths.json`).then((r) => { if (!r.ok) throw new Error(`paths.json: ${r.status}`); return r.json(); })]).then(([colour, cover, { paths }]) => {
     const c = new THREE.Texture(colour);
     Object.assign(c, { colorSpace: THREE.SRGBColorSpace, flipY: false, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, anisotropy: 4, needsUpdate: true });
     // The class numbers come out of the picture as they went in; keep them as one byte a cell.
@@ -59,7 +61,7 @@ export function groundTextures() {
     const k = new THREE.DataTexture(kinds, size, size, THREE.RedFormat);
     Object.assign(k, { magFilter: THREE.NearestFilter, minFilter: THREE.NearestFilter, unpackAlignment: 1, needsUpdate: true });
     const kindAt = (x, z) => { const i = Math.floor((x - COVER.X0) / COVER.CELL), j = Math.floor((z - COVER.Z0) / COVER.CELL); return i < 0 || j < 0 || i >= size || j >= size ? 0 : kinds[j * size + i]; };
-    return { colour: c, kinds: k, noise: noiseTile(), kindAt };
+    return { colour: c, kinds: k, noise: noiseTile(), kindAt, paths: pathTextures(paths) };
   });
   return shared;
 }
@@ -70,13 +72,13 @@ varying vec3 vWorld;
 const vec4 GRID = vec4(${COVER.X0}.0, ${COVER.Z0}.0, ${COVER.SIZE}.0, ${COVER.CELL}.0);`;
 
 export async function groundMaterial(env, stones = false) {
-  const { colour, kinds, noise } = await groundTextures();
+  const { colour, kinds, noise, paths } = await groundTextures();
   const m = new THREE.MeshLambertMaterial({ color: 0xffffff });
   m.onBeforeCompile = (s) => {
-    Object.assign(s.uniforms, { uGround: { value: colour }, uKinds: { value: kinds }, uNoise: { value: noise }, uTime: env.uniforms.uTime });
+    Object.assign(s.uniforms, { uGround: { value: colour }, uKinds: { value: kinds }, uNoise: { value: noise }, uTime: env.uniforms.uTime, ...(stones ? {} : { uPathCells: { value: paths.cells }, uPaths: { value: paths.pieces } }) });
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWorld;')
       .replace('#include <begin_vertex>', `#include <begin_vertex>\nvWorld = (modelMatrix * ${stones ? 'instanceMatrix * ' : ''}vec4(position, 1.0)).xyz;`);
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>${FRAG}`)
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>${FRAG}${stones ? '' : pathShader(paths.most)}`)
       .replace('#include <color_fragment>', `
         vec2 xz = vWorld.xz; float far = length(vWorld - cameraPosition);
         vec4 broad = texture2D(uNoise, xz * 0.0071), mid = texture2D(uNoise, xz * 0.031), close = texture2D(uNoise, xz * 0.17);
@@ -128,6 +130,14 @@ export async function groundMaterial(env, stones = false) {
           else { d *= 0.82 + 0.36 * close.b * (0.6 + 0.8 * close.a); bump = close.b * 0.1; }
           c = mix(d, c, rock);
         }
+        ${stones ? '' : `if (kind > 3.5 && kind != 9.0) { // footpaths: where they cross bare rock they hardly show
+          vec2 path = pathAt(xz, (close.r - 0.5) * 1.2 + (close.b - 0.5) * 0.7 + (mid.b - 0.5) * 0.8, far * 0.0011);
+          if (path.x > 0.0) {
+            vec3 p = path.y == 1.0 ? vec3(0.36, 0.315, 0.26) * (0.55 + 0.45 * close.a + 0.35 * close.g) : path.y == 2.0 ? vec3(0.27, 0.26, 0.245) * (0.9 + 0.2 * close.a)
+              : mix(vec3(0.24, 0.18, 0.11), c * vec3(1.45, 1.2, 0.9), smoothstep(0.3, 0.75, close.b * 0.6 + mid.b * 0.4) * 0.75) * (0.7 + 0.5 * close.a); // worn turf over brown earth
+            float much = path.x * (1.0 - 0.75 * rock); c = mix(c, p, much); bump *= 1.0 - 0.85 * much;
+          }
+        }`}
         diffuseColor.rgb = c;`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
         { // the bump's slope, by the way it changes across the screen, let go as it gets finer than a pixel

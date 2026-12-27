@@ -38,7 +38,7 @@ export async function createWorld(host, { say, onPick }) {
   const shape = (id) => { const r = rows.get(id); if (!r) return null; const b = unpack(r), n = b.outline.length; return { ...b, x: b.outline.reduce((s, p) => s + p[0], 0) / n, z: b.outline.reduce((s, p) => s + p[1], 0) / n, top: b.base + Math.max(...b.blocks.map((k) => k.ridge)) }; };
 
   const orbit = new OrbitControls(camera, el);
-  Object.assign(orbit, { enableDamping: true, dampingFactor: 0.12, maxPolarAngle: 1.62, minDistance: 4, maxDistance: 6000, zoomSpeed: 1.4 });
+  Object.assign(orbit, { enableDamping: true, dampingFactor: 0.12, maxPolarAngle: 1.75, minDistance: 4, maxDistance: 6000, zoomSpeed: 1.4 });
 
   // What marks things: a pin over each graded building, and over the chosen one a larger pin with its walls lit.
   const pin = new THREE.ConeGeometry(0.8, 2.2, 4).rotateX(Math.PI).translate(0, 2.4, 0), plain = () => new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false, fog: false });
@@ -144,6 +144,11 @@ export async function createWorld(host, { say, onPick }) {
     snap, where, hold() { if (trip) { trip.t = 1; step(0); } }, // no longer on the way somewhere
     // The angle the camera sees from top to bottom, in degrees: a long lens sees little.
     lens(deg = LENS) { camera.fov = deg; camera.updateProjectionMatrix(); },
+    // Where a photo's file says it was taken: from a hand 1.7 m up, or a drone, which knows its height above where it took off, likely the highest ground near.
+    start({ at: [x, z], up, face = 0, tip = 0 }) {
+      let y = ground(x, z) + 1.7; if (up > 2) for (let i = -60; i <= 60; i += 20) for (let j = -60; j <= 60; j += 20) y = Math.max(y, ground(x + i, z + j) + up);
+      const a = face * Math.PI / 180, t = tip * Math.PI / 180; this.stand([x, y, z, x + 200 * Math.sin(a) * Math.cos(t), y + 200 * Math.sin(t), z - 200 * Math.cos(a) * Math.cos(t)]);
+    },
     stand(eye) { trip = null; camera.position.fromArray(eye); orbit.target.fromArray(eye, 3); orbit.update(); },
   };
 }

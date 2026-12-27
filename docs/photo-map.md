@@ -24,10 +24,11 @@ Three collections in the page's own store, read with the artifact tools (`db_lis
   quay; `place:…` for the named landmarks, sea marks, rocks, beaches and hills in `places` of `map.json`; or `spot:X:Z` in game
   metres for any other point, with what it is in `note`.
 - The year is Andy's, or the one in `taken` where `year` is empty (Andy, 2026-12-27).
-- `view` is a whole photo lined up at once with the 3D view: `eye` as above, `lens` the angle seen from top to bottom of the pane in
-  degrees, `pane` its size in pixels, and `rect` where the photo lay on it (left, top, right, bottom, as fractions). So a place in
-  the photo is a place in the pane, and the camera says what is there. It was done by eye: **refine it against roofs and shore
-  before reading single buildings off it**. There is no tilt sideways and no lens distortion in it.
+- `view` is a whole photo lined up at once with the 3D view: `eye` as above, and `angle`, what the photo sees from top to bottom
+  in degrees. The camera looks at the middle of the photo, with no tilt sideways and no lens distortion. One saved before
+  27 December 2026, 23:50, has `lens` (the angle of the whole pane), `pane` and `rect` (where the photo lay on it) instead.
+- `shot` is what the file says of the camera, if it says anything (`page/camera.js`): `lens35`, `at` (game metres), and from a
+  drone `up` (above where it took off), `face` and `tip`. A pasted photo has lost all of it. Lining up starts from it.
 - `x`, `y` are fractions of the photo's width and height, from the top left.
 
 `links.json` has the same by photo: `{ photo: { asset, w, h, year, things: { thing: [x, y] } } }`.
@@ -47,6 +48,16 @@ bash tools/scenery/fetch.sh WORK && python3 tools/scenery/extract.py WORK
 python3 tools/photomap/build_map.py WORK DSM.tif tools/photomap/page/map.json      # also needs contourpy and node
 npx vite build --config tools/photomap/vite.config.js
 ```
+
+## Lining up exactly
+
+By eye a photo comes within a few degrees. `tools/photomap/lineup.py` does the rest: give it the place the file or Andy's
+`view` says, and four or more things seen for certain, near and far, and it fits our land's outline to the photo's. Look at the
+picture it writes before trusting it. Save its `view` on the photo, so that Andy's button goes there.
+
+The first, St Martin's Daymark from a drone (28 June 2018): half of the outline within a pixel, the camera 9 m from where its GPS had
+it, its compass 10 degrees out. Two runs with different weights put the camera 2.5 m apart, so a thing 150 m off is good to a metre or two,
+and one 400 m off, seen at a low angle, to several. Footpaths traced on it are in `tools/scenery/paths_traced.json`.
 
 ## What it counts
 

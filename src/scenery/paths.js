@@ -1,0 +1,48 @@
+// Footpaths (tools/scenery/paths.py) for the ground's material: too narrow for its 4 m cells, so each point of the ground
+// looks up the few pieces of path near it and measures how far off they are.
+import * as THREE from 'three';
+
+export const GRID = { X0: -7936, Z0: -8448, CELL: 16, N: 864, REACH: 4 }; // REACH: m either side that a path can be drawn over
+const WIDE = 1024;
+
+// Sorts the pieces into cells. Returns { cells: [first, how many] a cell, pieces: [x0, z0, x1, z1, half, kind, 0, 0] each }.
+export function sortPaths(paths) {
+  const { X0, Z0, CELL, N, REACH } = GRID, bins = new Map();
+  for (const [kind, half, ...p] of paths) for (let i = 0; i + 3 < p.length; i += 2) {
+    const [ax, az, bx, bz] = [p[i] / 10, p[i + 1] / 10, p[i + 2] / 10, p[i + 3] / 10], r = half / 10 + REACH, L2 = (bx - ax) ** 2 + (bz - az) ** 2 || 1;
+    const col = (v) => Math.floor((v - X0) / CELL), row = (v) => Math.floor((v - Z0) / CELL);
+    for (let j = Math.max(0, row(Math.min(az, bz) - r)); j <= Math.min(N - 1, row(Math.max(az, bz) + r)); j++) for (let k = Math.max(0, col(Math.min(ax, bx) - r)); k <= Math.min(N - 1, col(Math.max(ax, bx) + r)); k++) {
+      const x = X0 + (k + 0.5) * CELL, z = Z0 + (j + 0.5) * CELL, t = Math.min(1, Math.max(0, ((x - ax) * (bx - ax) + (z - az) * (bz - az)) / L2));
+      if (Math.hypot(ax + (bx - ax) * t - x, az + (bz - az) * t - z) > CELL * Math.SQRT1_2 + r) continue;
+      const c = j * N + k; if (!bins.has(c)) bins.set(c, []); bins.get(c).push([ax, az, bx, bz, half / 10, kind, 0, 0]);
+    }
+  }
+  const cells = new Float32Array(N * N * 2), pieces = [];
+  for (const [c, list] of bins) { cells[c * 2] = pieces.length; cells[c * 2 + 1] = list.length; pieces.push(...list); }
+  return { cells, pieces, most: Math.max(0, ...[...bins.values()].map((l) => l.length)) };
+}
+
+export function pathTextures(paths) {
+  const { cells, pieces, most } = sortPaths(paths), rows = Math.max(1, Math.ceil(pieces.length * 2 / WIDE)), flat = new Float32Array(WIDE * rows * 4);
+  pieces.forEach((p, i) => flat.set(p, i * 8));
+  const c = new THREE.DataTexture(cells, GRID.N, GRID.N, THREE.RGFormat, THREE.FloatType), p = new THREE.DataTexture(flat, WIDE, rows, THREE.RGBAFormat, THREE.FloatType);
+  c.needsUpdate = p.needsUpdate = true;
+  return { cells: c, pieces: p, most };
+}
+
+// pathAt(xz, ragged, pixel): how much of the ground there is path, and its kind. ragged: how far its edge is moved, as a share of half its width; bare patches wider than a path fade out. pixel: m a pixel covers.
+export const pathShader = (most) => `
+uniform highp sampler2D uPathCells; uniform highp sampler2D uPaths;
+vec2 pathAt(vec2 p, float ragged, float pixel) {
+  vec2 g = (p - vec2(${GRID.X0}.0, ${GRID.Z0}.0)) / ${GRID.CELL}.0, best = vec2(0.0);
+  if (g.x < 0.0 || g.y < 0.0 || g.x >= ${GRID.N}.0 || g.y >= ${GRID.N}.0) return best;
+  vec2 cell = texelFetch(uPathCells, ivec2(g), 0).rg; int first = int(cell.x), n = int(cell.y);
+  for (int i = 0; i < ${Math.max(1, most)}; i++) {
+    if (i >= n) break;
+    int at = (first + i) * 2; vec4 s = texelFetch(uPaths, ivec2(at % ${WIDE}, at / ${WIDE}), 0); vec2 w = texelFetch(uPaths, ivec2((at + 1) % ${WIDE}, (at + 1) / ${WIDE}), 0).rg;
+    vec2 d = s.zw - s.xy, o = p - s.xy; float off = length(o - d * clamp(dot(o, d) / max(dot(d, d), 1e-4), 0.0, 1.0)) + ragged * w.x;
+    float soft = min(max(pixel, 0.25 + max(0.0, w.x - 1.2)), 5.0), much = smoothstep(-0.5, 0.5, (w.x - off) / soft) * min(1.0, 2.0 * w.x / soft);
+    if (much > best.x) best = vec2(much, w.y);
+  }
+  return best;
+}`;

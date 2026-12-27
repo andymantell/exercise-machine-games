@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { addBuildings, COVERS, meshCells, WALLS } from '../src/scenery/buildings.js';
 import { addLandmarks, LANDMARKS } from '../src/scenery/landmarks.js';
 import { Mesh } from '../src/scenery/mesh.js';
+import { GRID, sortPaths } from '../src/scenery/paths.js';
 import { addQuays, carver, quaysOf } from '../src/scenery/quays.js';
 import { addWall } from '../src/scenery/walls.js';
 import { roofAt, roofFaces } from '../src/scenery/roofs.js';
@@ -82,4 +83,16 @@ test('quays stand, reach the Scillonian, and take the place of the land', async 
   for (const p of Object.values(QUAY).filter((v) => typeof v?.x === 'number' && typeof v?.z === 'number')) assert.ok(off(p) < 0.5, 'the berth is on the quay face');
   const carve = carver(quays.quays, () => -4);
   assert.equal(carve(204, -880, 4, 2), -3); assert.equal(carve(400, -880, 1, 2), 1); assert.equal(carve(230, -880, -6, 2), -6);
+});
+
+test('every footpath is found from the ground beside it, and no cell has too many to look through', () => {
+  const { paths } = JSON.parse(readFileSync(new URL('../public/scenery/paths.json', import.meta.url))), { cells, pieces, most } = sortPaths(paths);
+  assert.ok(paths.length > 700 && most <= 40, `${most} pieces in one cell`);
+  const near = (x, z) => { // as the shader does it
+    const c = (Math.floor((z - GRID.Z0) / GRID.CELL) * GRID.N + Math.floor((x - GRID.X0) / GRID.CELL)) * 2; let d = 99;
+    for (let i = 0; i < cells[c + 1]; i++) { const [ax, az, bx, bz] = pieces[cells[c] + i], dx = bx - ax, dz = bz - az, t = Math.min(1, Math.max(0, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1))); d = Math.min(d, Math.hypot(ax + dx * t - x, az + dz * t - z)); }
+    return d;
+  };
+  for (const [, , ...p] of paths) for (let i = 0; i + 3 < p.length; i += 2) { const x = (p[i] + p[i + 2]) / 20, z = (p[i + 1] + p[i + 3]) / 20; if (Math.abs(x + 1024) < 6900 && Math.abs(z + 1536) < 6900) assert.ok(near(x, z) < 0.1); }
+  assert.ok(near(4173.5, -5970) < 2, 'the pale path south of the Daymark, as the photograph has it');
 });

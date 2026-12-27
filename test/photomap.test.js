@@ -1,0 +1,33 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { angleOf, paneAngle, photoAngle, readCamera, toGame } from '../tools/photomap/page/camera.js';
+
+// A JPEG's opening, with what a drone writes: made here, as no photo of Andy's goes in the repo.
+function drone() {
+  const b = new DataView(new ArrayBuffer(600)), u2 = (a, n) => b.setUint16(a, n, true), u4 = (a, n) => b.setUint32(a, n, true), text = (a, s) => [...s].forEach((c, i) => b.setUint8(a + i, c.charCodeAt(0)));
+  const row = (a, tag, type, n, v) => { u2(a, tag); u2(a + 2, type); u4(a + 4, n); if (typeof v === 'string') text(a + 8, v); else if (type === 3) u2(a + 8, v); else u4(a + 8, v); };
+  b.setUint16(0, 0xffd8); b.setUint16(2, 0xffe1); b.setUint16(4, 300); text(6, 'Exif'); const t = 12;
+  text(t, 'II'); u2(t + 2, 42); u4(t + 4, 8);
+  u2(t + 8, 2); row(t + 10, 0x8769, 4, 1, 40); row(t + 22, 0x8825, 4, 1, 80);
+  u2(t + 40, 2); row(t + 42, 0x9003, 2, 20, 150); row(t + 54, 0xa405, 3, 1, 24);
+  u2(t + 80, 4); row(t + 82, 1, 2, 2, 'N'); row(t + 94, 2, 5, 3, 180); row(t + 106, 3, 2, 2, 'W'); row(t + 118, 4, 5, 3, 204);
+  text(t + 150, '2018:06:28 08:33:07');
+  [[49, 1], [580293, 10000], [0, 1], [6, 1], [159791, 10000], [0, 1]].forEach(([n, d], i) => { u4(t + 180 + i * 8, n); u4(t + 184 + i * 8, d); });
+  b.setUint16(304, 0xffe1); b.setUint16(306, 200); text(308, 'http://ns.adobe.com/xap drone-dji:RelativeAltitude="+23.00" drone-dji:GimbalYawDegree="+163.50" drone-dji:GimbalPitchDegree="-0.50"');
+  return b.buffer;
+}
+
+test('a photo says when, where and with what lens it was taken', () => {
+  const { taken, shot } = readCamera(drone());
+  assert.equal(taken, '2018-06-28');
+  assert.deepEqual({ ...shot, at: 0 }, { lens35: 24, up: 23, face: 163.5, tip: -0.5, at: 0 });
+  assert.ok(Math.hypot(shot.at[0] - 4173, shot.at[1] + 6169.7) < 0.3, `${shot.at}`); // by pyproj
+  assert.deepEqual(readCamera(new ArrayBuffer(50)), { taken: '', shot: null });
+});
+
+test('the lens is the same whatever the shape of the window', () => {
+  assert.ok(Math.abs(angleOf(24, 1650, 1099) - 53.1) < 0.2);
+  for (const part of [0.3, 0.44, 1]) assert.ok(Math.abs(photoAngle(paneAngle(51.6, part), part) - 51.6) < 1e-9);
+  assert.ok(paneAngle(51.6, 0.4376) > 90);
+  assert.ok(Math.hypot(toGame(49.93, -6.3)[0] - 1521, toGame(49.93, -6.3)[1] + 2179) < 1);
+});

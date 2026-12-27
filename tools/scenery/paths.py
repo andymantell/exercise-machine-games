@@ -1,0 +1,62 @@
+"""Footpaths, off OpenStreetMap, and off photographs where one has been lined up with the land and traced.
+
+usage: paths.py WORKDIR OUTDIR   writes paths.json; after cover.py
+A path is [kind, half its width, x, z, x, z, ...] in decimetres. kind 0 trodden earth and turf, 1 pale granite gravel,
+2 made up (tarmac, concrete, paving).
+"""
+import json
+import os
+import sys
+
+import numpy as np
+from PIL import Image
+from shapely.geometry import LineString, MultiLineString, Point, Polygon
+from shapely.ops import unary_union
+
+from cover_grid import CELL, CLASSES, X0, Z0
+
+WORK, OUT = sys.argv[1:3]
+SURFACES = {1: ("gravel", "fine_gravel", "compacted"), 2: ("asphalt", "concrete", "paving_stones", "cobblestone", "sett", "unhewn_cobblestone", "stone")}
+HALF = {"path": 0.45, "footway": 0.55, "steps": 0.6, "bridleway": 0.8, "cycleway": 0.8}  # m, by eye: hardly any have a width on the map
+cover = np.array(Image.open(f"{OUT}/cover.png"))
+town = [CLASSES.index(c) for c in ("paved", "garden")]
+traced = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "paths_traced.json")))["photos"]
+
+# Where a photograph shows the ground, it is right about what is there and what is not; next to a traced path, the map's is the same one.
+known = unary_union([Polygon(p["seen"]) for p in traced] + [LineString(t["line"]).buffer(7) for p in traced for t in p["paths"]])
+lines = [LineString(t["line"]) for p in traced for t in p["paths"]]
+rows = [[t["kind"], t["half"], LineString(t["line"])] for p in traced for t in p["paths"]]
+
+
+def reach(line):
+    """Ends cut short at the edge of what a photograph shows are carried on to the traced path they belong to."""
+    p = list(line.coords)
+    for at in (0, -1):
+        end = Point(p[at])
+        if known.boundary.distance(end) < 0.01:
+            near = min(lines, key=end.distance)
+            if near.distance(end) < 12:
+                q = near.interpolate(near.project(end)).coords[0]
+                p.insert(0, q) if at == 0 else p.append(q)
+    return LineString(p)
+
+
+for f in json.load(open(f"{WORK}/features.json"))["lines"]:
+    tags = f["tags"]
+    if tags.get("highway") not in HALF or "bridge" in tags or "tunnel" in tags:
+        continue
+    whole = LineString(f["pts"])
+    left = whole.difference(known) if whole.intersects(known) else whole
+    for line in left.geoms if isinstance(left, MultiLineString) else [left]:
+        if line.is_empty or line.length < 3:
+            continue
+        kind = next((k for k, v in SURFACES.items() if tags.get("surface") in v), None)
+        if kind is None:  # the map does not say: in a town or a garden made up, elsewhere trodden
+            m = line.interpolate(0.5, normalized=True)
+            kind = 2 if "surface" not in tags and cover[int((m.y - Z0) / CELL), int((m.x - X0) / CELL)] in town else 0
+        rows.append([kind, float(tags["width"]) / 2 if tags.get("width", "").replace(".", "").isdigit() else HALF[tags["highway"]], reach(line) if left is not whole else line])
+
+out = [[k, round(h * 10), *(int(round(v * 10)) for p in line.simplify(0.25).coords for v in p)] for k, h, line in rows]
+with open(f"{OUT}/paths.json", "w") as f:
+    f.write('{"source":"Map data (c) OpenStreetMap contributors, ODbL","paths":[\n' + ",\n".join(json.dumps(r, separators=(",", ":")) for r in out) + "\n]}\n")
+print(len(out), "paths,", sum(len(r) // 2 - 2 for r in out), "pieces,", round(sum(line.length for _, _, line in rows) / 1000), "km,", os.path.getsize(f"{OUT}/paths.json") // 1024, "KB; by kind", np.bincount([r[0] for r in out]).tolist())
