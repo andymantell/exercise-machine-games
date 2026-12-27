@@ -81,7 +81,7 @@ button.on { border-color: var(--orange); background: rgba(232, 80, 31, 0.3); }
 /* Each gig's button wears a strake of her own paint. */
 #race-menu .gigs { display: grid; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: 8px; }
 #race-menu .gigs button { width: auto; min-height: 50px; padding: 14px 10px 4px; text-align: left; position: relative; overflow: hidden; background: #fff; color: var(--ink); border: 2px solid #cfd0c8; border-radius: 6px 6px 16px 6px; font: 600 15px Barlow, sans-serif; backdrop-filter: none; }
-#race-menu .gigs i { position: absolute; left: 0; right: 0; top: 0; height: 12px; background: var(--paint); border-bottom: 1px solid rgba(0,0,0,.25); }
+#race-menu .gigs i { position: absolute; left: 0; right: 0; top: 0; height: 14px; background: linear-gradient(var(--paint) 68%, var(--bottom) 68%); border-bottom: 1px solid rgba(0,0,0,.25); }
 #race-menu .gigs button[aria-pressed="true"] { border-color: var(--orange); background: #fbe6da; }
 #race { position: fixed; top: max(10px, env(safe-area-inset-top)); right: 12px; width: min(330px, 44vw); background: rgba(12, 28, 42, 0.62); backdrop-filter: blur(6px); border-radius: 10px; padding: 8px 12px 12px; pointer-events: none; }
 #race .place { display: flex; align-items: baseline; gap: 8px; } #race .place b { font-size: 40px; line-height: 1; } #race .place span { opacity: .75; }
