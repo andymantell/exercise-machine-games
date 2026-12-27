@@ -31,7 +31,7 @@ there yet, and draw what has since gone.
 
 ```js
 const sea = await createSea({ renderer, scene, env, bathymetry, conditions });
-sea.setConditions(c);                       // src/sea/conditions.js
+await sea.setConditions(c);                 // src/sea/conditions.js; a second or two, the old sea runs on meanwhile
 sea.sample(x, z, t, out);                   // { y, nx, ny, nz, vx, vy, vz, depth } on the CPU, as drawn, any time t
 sea.update(dt, t, camera);                  // once a frame
 sea.render(scene, camera);                  // instead of renderer.render
@@ -42,6 +42,10 @@ hull.addForce(F, worldPoint);               // oars, rudder, wind; cleared by ea
 hull.step(dt, sea, t);                      // buoyancy, waves, resistance, grounding. dt = 1/120 s
 hull.position, hull.quaternion, hull.velocity, hull.heading, hull.yawRate
 ```
+
+Changing the light: a material lit by three.js needs nothing. The solid world is drawn first and the water over it, so
+everything solid, the seabed too, belongs in the scene as usual; what should be drawn over the water (spray, glass in
+front of it) goes in `sea.over`.
 
 The sea owns everything the water does to a hull. The race owns what the crew does. `env` (`src/app/env.js`) holds
 the uniforms for sun, sky and haze and the scene's lights: the sea sets their values, everyone else only reads them.
