@@ -8,7 +8,7 @@ Tools for finding what needs fixing (Andy, 2026-12-27), after the ones in Andy's
 - **C** makes a comment: drag a box round something, say what is wrong, press Enter. The game stands still meanwhile. Esc
   leaves it. (The camera's views moved from C to **V**.)
 - **R** goes back over the comments, in the private copy only. Those Claude has answered come first, and a button at the top
-  right says when there are any. Opening one takes the eye to where it was made, with its box, and shows everything said so
+  right says when there are any. Opening one takes the eye to where its last box was drawn, with the box, and shows everything said so
   far. Andy can reply in words, reply with a new box and picture, or press Done. Closing gives the view back.
 
 All need a keyboard. They are in every build.

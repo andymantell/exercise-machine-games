@@ -37,6 +37,9 @@ export const said = (c) => [{ who: 'andy', at: c.at, text: c.text, picture: c.pi
 // 'look': Claude spoke last, so it is for Andy to look at. 'waiting': for Claude. 'done': Andy is happy with it.
 export const stateOf = (c) => (c.state === 'done' ? 'done' : said(c).at(-1).who === 'claude' ? 'look' : 'waiting');
 
+// Where to look: at the last box Andy drew in it.
+export const spotOf = (c) => Object.values(c.replies ?? {}).filter((r) => r.box).sort((a, b) => (a.at < b.at ? -1 : 1)).at(-1) ?? c;
+
 // A box from a screen of one shape on a screen of another: the camera sees the same height on both.
 export function reshape([l, t, r, b], [w, h], [W, H]) {
   const k = w / h / (W / H), x = (v) => 0.5 + (v - 0.5) * k;
@@ -112,7 +115,7 @@ export class Review {
     this.open = id; this.ui.text.value = this.drafts.get(id) ?? ''; this.ui.note.textContent = '';
     this.place = null; this.ui.frame.hidden = true; this.last = null;
     if (id) {
-      const [l, , r] = this.all.get(id).box.at;
+      const [l, , r] = spotOf(this.all.get(id)).box.at;
       this.ui.panel.classList.toggle('left', l + r > 1); // on the side away from what the box is round
       this.visit();
     }
@@ -122,7 +125,7 @@ export class Review {
 
   // Back to where it was made, with its box, until the eye moves.
   visit() {
-    const c = this.all.get(this.open);
+    const c = spotOf(this.all.get(this.open));
     this.went = this.go(c.camera) || this.went; this.place = c.camera; this.lay();
     const was = new URLSearchParams(c.stand), now = this.stand();
     const other = [['year', 'the year'], ['sea', 'the sea'], ['tide', 'the tide']].filter(([k]) => was.get(k) !== now.get(k)).map(([k, name]) => `${name} was ${was.get(k)} and is ${now.get(k)} now`);
@@ -132,7 +135,7 @@ export class Review {
   lay() {
     const c = this.place && this.all.get(this.open);
     if (!c) return;
-    const [l, t, r, b] = reshape(c.box.at, c.box.screen, [innerWidth, innerHeight]);
+    const { box } = spotOf(c), [l, t, r, b] = reshape(box.at, box.screen, [innerWidth, innerHeight]);
     Object.assign(this.ui.frame.style, { left: `${l * 100}vw`, top: `${t * 100}vh`, width: `${(r - l) * 100}vw`, height: `${(b - t) * 100}vh` });
     this.ui.frame.hidden = false;
   }

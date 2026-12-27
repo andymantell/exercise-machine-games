@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import { gridRef, where } from '../src/debug/fly.js';
 import { buildingAt, outside, Picker } from '../src/debug/pick.js';
 import { onWhat } from '../src/debug/comment.js';
-import { reshape, said, stateOf } from '../src/debug/review.js';
+import { reshape, said, spotOf, stateOf } from '../src/debug/review.js';
 import { fromGridRef } from '../src/app/grid.js';
 import { unpack } from '../src/scenery/buildings.js';
 
@@ -62,6 +62,9 @@ test('a comment waits for whoever did not speak last, until Andy says it is done
   assert.equal(stateOf(c), 'waiting');
   assert.deepEqual(said(c).map((w) => w.who), ['andy', 'claude', 'andy'], 'by when it was said');
   assert.equal(stateOf({ ...c, state: 'done' }), 'done');
+  assert.equal(spotOf(c), c);
+  c.replies.a.box = {};
+  assert.equal(spotOf(c), c.replies.a, 'the last box drawn');
 });
 
 test('a box keeps to the same thing on a screen of another shape', () => {
