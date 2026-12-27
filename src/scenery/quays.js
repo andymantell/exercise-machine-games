@@ -55,7 +55,7 @@ function addQuay(m, q) {
 
 // What stands on St Mary's Quay: lamps, bollards, and the freight on its head. Their number and places are by eye.
 function stMarysFittings(m, year) {
-  const y = 4.1, ux = 0.6, uz = -0.8, at = (u, v) => [224.7 + ux * u - 0.8 * v, -903.3 + uz * u - 0.6 * v]; // u along the harbour face, v in from it
+  const y = 4.1, ux = 0.6, uz = -0.8, at = (u, v) => [228.6 + ux * u - 0.8 * v, -904.2 + uz * u - 0.6 * v]; // u along the harbour face, v in from it
   const end = year < 2015 ? 74 : 98;
   for (let u = 6; u < end; u += 14) { const [x, z] = at(u, 1); m.lathe({ x, z, sides: 10, rings: [[0.26, y - 0.3], [0.22, y + 0.45], [0.32, y + 0.55], [0.3, y + 0.7]], ...WHITE }); }
   for (let u = 14; u < end; u += 32) { const [x, z] = at(u, 8.5); m.bar([x, y - 0.5, z], [x, y + 7, z], 0.07, IRON, 6); m.bar([x, y + 7, z], [x + 0.9, y + 7.1, z + 0.5], 0.05, IRON, 4); }

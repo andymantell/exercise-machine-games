@@ -5,18 +5,25 @@ part of it is. Andy grew up with these boats: Andy's word wins.
 
 ## Open questions
 
-1. **Which boat was Commodore?** Two boats have that name in the sources.
+1. **Were there one or two Commodores?** The game has two, one after the other.
    - *New Britannic* (Ramsgate 1930, a Dunkirk Little Ship) was sold in 1965, went to Weymouth, then to Bryher, and was
      renamed Commodore ([National Historic Ships 543](https://www.nationalhistoricships.org.uk/register/543)). Wikipedia has
-     her in Scilly 1976 to 1991, when new rules ended her passenger work. She is `commodore`.
-   - A [Scilly blog of July 2010](http://scillywebcam.blogspot.com/2010/07/blog-post_27.html) has a blue launch with a
-     varnished house at Falmouth: "I think this is the old Commodore which started at Bryher Boats and then moved to
-     St.Martins". New Britannic was in Kent by then, so this is another boat. One that looks the same follows the races
-     in photographs of 1994 and the 1990s. She is `varnished-launch`, with no name on her bow until somebody who knows
-     says so. She might also be Enterprise.
+     her in Scilly 1976 to 1991, when new rules ended her passenger work. She is `commodore`, white wheelhouse. Andy sent a
+     photograph of her on 2026-12-27 with COMMODORE on a blue board over the wheelhouse window. It is the same boat as
+     New Britannic in slings on her way home: the two-part front, the shaped quarter window with the board above it, the
+     porthole with a plated one ahead of it, and the pair of rubbing pieces all agree.
+   - `commodore-brown` has the varnished wheelhouse. She is in race photographs of 1994 and the 1990s, and a
+     [Scilly blog of July 2010](http://scillywebcam.blogspot.com/2010/07/blog-post_27.html) met her at Falmouth: "I think
+     this is the old Commodore which started at Bryher Boats and then moved to St.Martins". Andy knows her as Commodore
+     too, and thinks she is the same boat repainted. The photographs say otherwise: New Britannic was in Kent by 2010, and
+     this boat has one rubbing piece a side, no porthole, and high bows that run much further aft. No photograph shows
+     her name. When she took over is not known; 1992 is set to follow the first.
 2. **What did Enterprise look like?** Known: built 1986, at St Martin's 1993 to 2007, then at St Agnes, 66 passengers. No
    photograph found. `enterprise` is an ordinary launch of the right size standing in for her.
-3. **Vanguard** (St Martin's, late 1970s) and **Voyager of St Martin's** (1996) are not in the game: no picture or size.
+3. **Vanguard** (St Martin's, late 1970s) is not in the game: no picture or size.
+   **Voyager of St Martin's** (1996) is drawn from a photograph Andy sent, dated 30 June 2014 in the file. Her size is
+   measured off it against a lifebuoy and a door, good to about a metre. Whether she was blue from new, and whether she
+   still runs, is not known.
 4. **Not modelled yet, for want of good references:** Spirit of St Agnes, Tresco's jetboats, Faldore II, and the
    12-passenger boats of today (Sea Quest, Calypso, Crusader, Blue Hunter).
 
@@ -27,9 +34,11 @@ Photographs were looked at, not copied: none are in the game or the repository.
 | Boats | Seen in |
 |---|---|
 | Today's fleet, and the wooden launches still working | [Ian Boyle's pages at Simplon](https://www.simplonpc.co.uk/Scilly2008.html), July 2008 |
-| Kingsley II, Golden Spray, Lily of Laguna, Buccaneer, Surprise, Kingfisher and Springfield in the 1990s, and the two unnamed launches | race photographs in the [Cornish Pilot Gig Association collection](https://www.cornishmemory.com/): each boat's `sources` gives the numbers |
-| Commodore | photographs of New Britannic, one as she came away from Scilly |
+| Kingsley II, Golden Spray, Lily of Laguna, Buccaneer, Surprise, Kingfisher and Springfield in the 1990s, and the unnamed pale blue launch | race photographs in the [Cornish Pilot Gig Association collection](https://www.cornishmemory.com/): each boat's `sources` gives the numbers |
+| Commodore, white wheelhouse | the photograph Andy sent, and New Britannic as she came away from Scilly |
+| Commodore, brown wheelhouse | race photographs of the 1990s, and the Scilly blog's of 2010 |
 | Nemo, Gondolier, Lily of Laguna in the 1960s | a coloured postcard of the Old Quay, about 1960 |
+| Voyager of St Martin's | the photograph Andy sent, 30 June 2014 |
 | Swordfish II | [scillyoldboatman.uk](https://www.scillyoldboatman.uk/) |
 | Black Swan, Firethorn | single photographs |
 
@@ -46,7 +55,7 @@ there is evidence of.
 `tools/ferries/` draws every boat from her measurements in Blender's Python, with the shading baked in:
 
     python3 -m venv /tmp/bl && /tmp/bl/bin/pip install bpy pillow      # bpy 5.3.1
-    /tmp/bl/bin/python tools/ferries/build.py [name ...]               # 30 models, about 40 s, into tools/ferries/out
+    /tmp/bl/bin/python tools/ferries/build.py [name ...]               # 31 models, about 40 s, into tools/ferries/out
     node tools/ferries/pack.mjs                                        # into public/models/ferries and seats.js
     /tmp/bl/bin/python tools/ferries/look.py DIR name --views side,bow # stills to hold against photographs
 

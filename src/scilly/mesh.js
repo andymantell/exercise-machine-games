@@ -1,64 +1,90 @@
-// Draws the land and seabed as 256 m patches, each at a level of detail set by its distance from the eye.
+// Draws the land and seabed as square patches, 256 m a side near the eye and up to 1024 m far off, each at a level of
+// detail set by its distance: near ground at 2 m, the far islands at 32 m in a few dozen draws.
 import * as THREE from 'three';
 
-const PATCH = 256;
+const PATCH = 256, TOP = 1024; // m: the smallest patch and the largest
 const CELLS = [2, 4, 8, 16, 32]; // m between points at each level
 const REACH = [260, 650, 1700, 4500, Infinity]; // m from the eye to which each is used
+const SPLIT = { 1024: REACH[3], 512: REACH[2] }; // m within which a patch gives way to its four quarters
+const HOLD = 1.15; // a finer level is held this much past its reach, so patches do not flicker between two
 const HIDDEN = -45; // m: a patch with nothing above this is too deep to see
 
 export class LandMesh {
   constructor(heights, material) {
     this.heights = heights; this.material = material;
     this.group = new THREE.Group(); this.group.name = 'land';
-    this.index = CELLS.map((c) => skirted(PATCH / c));
-    this.per = heights.size / PATCH;
-    this.patches = [];
-    const { baseMap: a, nBase: n, base, step } = heights, m = PATCH / base;
-    for (let j = 0; j < this.per; j++) for (let i = 0; i < this.per; i++) {
-      let lo = Infinity, hi = -Infinity;
-      for (let v = 0; v <= m; v++) for (let u = 0; u <= m; u++) { const h = a[(j * m + v) * n + i * m + u] * step; if (h < lo) lo = h; if (h > hi) hi = h; }
-      if (hi > HIDDEN) this.patches.push({ x: heights.x0 + i * PATCH, z: heights.z0 + j * PATCH, lo, hi, level: -1, fine: false, mesh: null });
+    this.index = new Map();
+    const { baseMap: a, nBase: n } = heights;
+    this.maps = [a, coarser(a, n)]; // 8 m, 16 m, 32 m
+    this.maps.push(coarser(this.maps[1], (n + 1) / 2));
+    this.roots = [];
+    for (let z = 0; z < heights.size; z += TOP) for (let x = 0; x < heights.size; x += TOP) {
+      const p = this.patch(x, z, TOP);
+      if (p) this.roots.push(p);
     }
-    this.level3 = coarser(a, n); // 16 m
-    this.level4 = coarser(this.level3, (n + 1) / 2); // 32 m
     heights.onTile = (i, j) => {
-      const T = heights.tile, x = heights.x0 + i * T, z = heights.z0 + j * T;
-      for (const p of this.patches) if (p.x >= x && p.x < x + T && p.z >= z && p.z < z + T) p.stale = true;
+      const x = heights.x0 + i * heights.tile, z = heights.z0 + j * heights.tile;
+      for (const r of this.roots) if (r.x === x && r.z === z) each(r, (p) => { p.stale = true; });
     };
+  }
+
+  // null where the whole patch is too deep to see. x, z here from the map's corner.
+  patch(x, z, size) {
+    const { baseMap: a, nBase: n, base, step, x0, z0 } = this.heights;
+    let lo = Infinity, hi = -Infinity;
+    for (let v = z / base; v <= (z + size) / base; v++) for (let u = x / base; u <= (x + size) / base; u++) { const h = a[v * n + u] * step; if (h < lo) lo = h; if (h > hi) hi = h; }
+    if (hi <= HIDDEN) return null;
+    const half = size / 2;
+    const kids = size > PATCH ? [[0, 0], [half, 0], [0, half], [half, half]].map(([i, j]) => this.patch(x + i, z + j, half)).filter(Boolean) : null;
+    return { x: x0 + x, z: z0 + z, size, lo, hi, kids, split: false, level: -1, stale: false, mesh: null };
   }
 
   // Rebuilds the patches that need another level, nearest first, a few a frame. budget = Infinity does them all.
   update(eye, budget = 3) {
-    const jobs = [];
-    for (const p of this.patches) {
-      const d = Math.hypot(Math.max(p.x - eye.x, 0, eye.x - p.x - PATCH), Math.max(p.z - eye.z, 0, eye.z - p.z - PATCH));
-      let l = REACH.findIndex((r) => d < r);
-      // Hold on to a finer level a little past its reach, so patches do not flicker between two.
-      if (p.level >= 0 && l > p.level && d < REACH[p.level] * 1.15) l = p.level;
-      const coarse = p.hi < -14 || !this.hasFine(p);
-      if (coarse && l < 2) l = 2;
+    const jobs = [], choose = (p) => {
+      const d = Math.hypot(Math.max(p.x - eye.x, 0, eye.x - p.x - p.size), Math.max(p.z - eye.z, 0, eye.z - p.z - p.size));
+      p.split = !!p.kids && d < SPLIT[p.size] * (p.split ? HOLD : 1);
+      if (p.split) return p.kids.forEach(choose);
+      let l = p.size === TOP ? 4 : p.size === TOP / 2 ? 3 : Math.min(2, REACH.findIndex((r) => d < r));
+      if (p.level >= 0 && l > p.level && d < REACH[p.level] * HOLD) l = p.level;
+      if (l < 2 && (p.hi < -14 || !this.fineOf(p))) l = 2;
       if (l !== p.level || (p.stale && l < 2)) jobs.push([d, p, l]);
       p.stale = false;
-    }
+    };
+    this.roots.forEach(choose);
     jobs.sort((a, b) => a[0] - b[0]);
     for (const [, p, l] of jobs.slice(0, budget)) this.build(p, l);
+    this.roots.forEach((p) => this.show(p));
     return jobs.length;
   }
 
-  hasFine(p) {
+  // Every bit of ground is drawn once: quarters take over from their whole only when all of them are ready.
+  show(p) {
+    const own = p.mesh && !(p.split && p.kids.every(ready));
+    if (p.mesh) p.mesh.visible = !!own;
+    if (!p.kids) return;
+    if (own) { for (const k of p.kids) each(k, (q) => { if (p.split) { if (q.mesh) q.mesh.visible = false; } else this.drop(q); }); } else p.kids.forEach((k) => this.show(k));
+  }
+
+  drop(p) {
+    if (!p.mesh) return;
+    this.group.remove(p.mesh); p.mesh.geometry.setIndex(null); p.mesh.geometry.dispose();
+    p.mesh = null; p.level = -1;
+  }
+
+  fineOf(p) {
     const h = this.heights;
-    return !!h.fineMaps[Math.floor((p.z - h.z0) / h.tile) * h.nTiles + Math.floor((p.x - h.x0) / h.tile)];
+    return h.fineMaps[Math.floor((p.z - h.z0) / h.tile) * h.nTiles + Math.floor((p.x - h.x0) / h.tile)];
   }
 
   build(p, level) {
-    const h = this.heights, c = CELLS[level], n = PATCH / c, w = n + 1;
+    const h = this.heights, c = CELLS[level], n = p.size / c, w = n + 1;
     let a, stride, i0, j0, k;
     if (level < 2) {
-      const ti = Math.floor((p.x - h.x0) / h.tile), tj = Math.floor((p.z - h.z0) / h.tile);
-      a = h.fineMaps[tj * h.nTiles + ti]; stride = h.nFine; k = c / h.fine;
-      i0 = (p.x - h.x0 - ti * h.tile) / h.fine; j0 = (p.z - h.z0 - tj * h.tile) / h.fine;
+      a = this.fineOf(p); stride = h.nFine; k = c / h.fine;
+      i0 = ((p.x - h.x0) % h.tile) / h.fine; j0 = ((p.z - h.z0) % h.tile) / h.fine;
     } else {
-      a = [h.baseMap, this.level3, this.level4][level - 2]; stride = h.size / c + 1; k = 1;
+      a = this.maps[level - 2]; stride = h.size / c + 1; k = 1;
       i0 = (p.x - h.x0) / c; j0 = (p.z - h.z0) / c;
     }
     const rows = a.length / stride, nv = w * w + 4 * w;
@@ -73,18 +99,20 @@ export class LandMesh {
       const s = 127 / Math.hypot(gx, 1, gz);
       nor[v * 4] = -gx * s; nor[v * 4 + 1] = s; nor[v * 4 + 2] = -gz * s;
     }
-    // Skirts hang from each edge and hide the cracks between levels.
-    const drop = 1.5 * c + 1;
+    // Skirts hide the cracks between levels. They splay out under the neighbour: hung straight down, they still let
+    // a line of pixels through where two patches meet edge on.
+    const drop = 1.5 * c + 1, out = 0.25 * c;
     for (let e = 0, v = w * w; e < 4; e++) for (let i = 0; i < w; i++, v++) {
       const s = [i, n * w + i, i * w, i * w + n][e];
-      for (let q = 0; q < 3; q++) pos[v * 3 + q] = pos[s * 3 + q] - (q === 1 ? drop : 0);
+      pos[v * 3] = pos[s * 3] + [0, 0, -out, out][e]; pos[v * 3 + 1] = pos[s * 3 + 1] - drop; pos[v * 3 + 2] = pos[s * 3 + 2] + [-out, out, 0, 0][e];
       for (let q = 0; q < 3; q++) nor[v * 4 + q] = nor[s * 4 + q];
     }
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
     g.setAttribute('normal', new THREE.BufferAttribute(nor, 4, true));
-    g.setIndex(this.index[level]);
-    g.boundingBox = new THREE.Box3(new THREE.Vector3(0, p.lo - 60, 0), new THREE.Vector3(PATCH, p.hi + 15, PATCH));
+    if (!this.index.has(n)) this.index.set(n, skirted(n));
+    g.setIndex(this.index.get(n));
+    g.boundingBox = new THREE.Box3(new THREE.Vector3(-out, p.lo - 60, -out), new THREE.Vector3(p.size + out, p.hi + 15, p.size + out));
     g.boundingSphere = g.boundingBox.getBoundingSphere(new THREE.Sphere());
     if (p.mesh) { p.mesh.geometry.setIndex(null); p.mesh.geometry.dispose(); p.mesh.geometry = g; }
     else {
@@ -98,10 +126,13 @@ export class LandMesh {
 
   // carve(x, z, y, cell) gives the height to draw at a point, so that built things (quays) can take the land's place.
   // It changes only what is drawn: the heights that boats meet stay as surveyed.
-  setCarve(carve) { this.carve = carve; for (const p of this.patches) p.level = -1; }
+  setCarve(carve) { this.carve = carve; for (const r of this.roots) each(r, (p) => { p.level = -1; }); }
 
-  setMaterial(m) { this.material = m; for (const p of this.patches) if (p.mesh) p.mesh.material = m; }
+  setMaterial(m) { this.material = m; for (const mesh of this.group.children) mesh.material = m; }
 }
+
+const ready = (p) => !!p.mesh || (!!p.kids && p.kids.every(ready));
+const each = (p, f) => { f(p); p.kids?.forEach((k) => each(k, f)); };
 
 // Half the points: each takes the mean of the nine round it, and on land leans towards the highest, as the base map does.
 function coarser(a, n) {

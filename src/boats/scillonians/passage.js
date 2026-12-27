@@ -12,10 +12,11 @@ import { wrap } from '../../app/grid.js';
 
 export const KNOT = 0.514444;
 
-// Game x, z, worked from latitude and longitude: the chart's lead in the Sound, and OpenStreetMap's lights, buoys and quay.
-export const QUAY = { root: { x: 224.7, z: -903.3 }, head: { x: 283.5, z: -981.6 } }; // its harbour face, as it is since 2015
-const LEAD = { x: 845.0, z: -952.5 }, LEAD_REAR = { x: 946.3, z: -934.5 }; // the two leading lights: 097 true, 100 on the grid
-const SOUND = [{ x: 1418.4, z: 2107.8 }, { x: -776.1, z: 197.1 }, { x: -1392.2, z: -767.8 }];
+// Game x, z, worked from latitude and longitude through Ordnance Survey's OSTN15 grid: the chart's lead in the Sound, and
+// OpenStreetMap's lights, buoys and quay.
+export const QUAY = { root: { x: 228.6, z: -904.2 }, head: { x: 287.4, z: -982.5 } }; // its harbour face, as it is since 2015, off the laser survey
+const LEAD = { x: 849.7, z: -952.9 }, LEAD_REAR = { x: 951.0, z: -934.9 }; // the two leading lights: 097 true, 100 on the grid
+const SOUND = [{ x: 1423.1, z: 2107.4 }, { x: -771.4, z: 196.7 }, { x: -1387.5, z: -768.2 }];
 const BOW_FROM_ROOT = 12; // m of quay ahead of her stem, judged from photographs
 const FENDER = 0.6; // m between her side and the quay's face
 

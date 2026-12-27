@@ -30,12 +30,11 @@ E0, N1 = 90000 + X0, 10000 - Z0
 N = SIZE // FINE + 1
 # Sheer quay walls (OpenStreetMap), x, z from end to end with the deep water on the right going along: a 2 m cell that
 # straddles one would leave a ramp where a ship lies.
-WALLS = [((224.7, -903.3), (283.5, -981.6))]  # St Mary's quay, harbour side
+WALLS = [((228.6, -904.2), (287.4, -982.5))]  # St Mary's quay, harbour side, where the laser survey's deck ends
 
 
-def lidar(pattern):
-    """1 m tiles averaged on to the 2 m grid's points (a point is the mean of the four cells round it)."""
-    total, count = np.zeros((N, N), np.float32), np.zeros((N, N), np.uint8)
+def geotiffs(pattern):
+    """The Environment Agency's 1 m tiles: cells, the ones that hold a height, west edge, north edge."""
     seen = set()
     for z in sorted(glob.glob(f'{RAW}/tiles/{pattern}')):
         for name in zipfile.ZipFile(z).namelist():
@@ -46,21 +45,37 @@ def lidar(pattern):
                 a = r.read(1)
                 left, top = round(r.bounds.left), round(r.bounds.top)
             ok = (a > -100) & (a < 200)
-            # cell (row, col) has its centre half a metre in; it belongs to the nearest even metre
-            rows = (np.arange(a.shape[0]) + (N1 - top) + 1) // 2
-            cols = (np.arange(a.shape[1]) + (left - E0) + 1) // 2
-            r0, c0 = rows[0], cols[0]
-            h, w = rows[-1] - r0 + 1, cols[-1] - c0 + 1
-            s = np.add.reduceat(np.add.reduceat(np.where(ok, a, 0), np.unique(rows, return_index=True)[1], 0),
-                                np.unique(cols, return_index=True)[1], 1)
-            k = np.add.reduceat(np.add.reduceat(ok.astype(np.uint8), np.unique(rows, return_index=True)[1], 0),
-                                np.unique(cols, return_index=True)[1], 1)
-            y0, x0 = max(0, -r0), max(0, -c0)
-            y1, x1 = min(h, N - r0), min(w, N - c0)
-            if y1 <= y0 or x1 <= x0:
-                continue
-            total[r0 + y0:r0 + y1, c0 + x0:c0 + x1] += s[y0:y1, x0:x1]
-            count[r0 + y0:r0 + y1, c0 + x0:c0 + x1] += k[y0:y1, x0:x1].astype(np.uint8)
+            yield a, ok, left, top
+
+
+def ascii_grids():
+    """The 2015 laser survey's 1 m tiles, filtered of what stands on the ground."""
+    for f in sorted(glob.glob(f'{RAW}/cco/*abf.asc')):
+        with open(f) as r:
+            head = dict(r.readline().split() for _ in range(6))
+            a = np.fromstring(r.read(), np.float32, sep=' ').reshape(int(head['nrows']), int(head['ncols']))
+        yield a, a > -9000, round(float(head['xllcenter']) - 0.5), round(float(head['yllcenter']) - 0.5) + a.shape[0]
+
+
+def average(tiles):
+    """1 m cells averaged on to the 2 m grid's points (a point is the mean of the four cells round it)."""
+    total, count = np.zeros((N, N), np.float32), np.zeros((N, N), np.uint8)
+    for a, ok, left, top in tiles:
+        # cell (row, col) has its centre half a metre in; it belongs to the nearest even metre
+        rows = (np.arange(a.shape[0]) + (N1 - top) + 1) // 2
+        cols = (np.arange(a.shape[1]) + (left - E0) + 1) // 2
+        r0, c0 = rows[0], cols[0]
+        h, w = rows[-1] - r0 + 1, cols[-1] - c0 + 1
+        s = np.add.reduceat(np.add.reduceat(np.where(ok, a, 0), np.unique(rows, return_index=True)[1], 0),
+                            np.unique(cols, return_index=True)[1], 1)
+        k = np.add.reduceat(np.add.reduceat(ok.astype(np.uint8), np.unique(rows, return_index=True)[1], 0),
+                            np.unique(cols, return_index=True)[1], 1)
+        y0, x0 = max(0, -r0), max(0, -c0)
+        y1, x1 = min(h, N - r0), min(w, N - c0)
+        if y1 <= y0 or x1 <= x0:
+            continue
+        total[r0 + y0:r0 + y1, c0 + x0:c0 + x1] += s[y0:y1, x0:x1]
+        count[r0 + y0:r0 + y1, c0 + x0:c0 + x1] += k[y0:y1, x0:x1].astype(np.uint8)
     out = np.full((N, N), np.nan, np.float32)
     np.divide(total, count, out=out, where=count > 0)
     return out
@@ -78,20 +93,20 @@ def emodnet(step, n, e0, n1):
     return o + LAT
 
 
-def sounding(pattern, dr=0.0, dc=0.0):
-    """One UK Hydrographic Office survey (.bag) on the 2 m grid, in metres above its own datum. dr and dc move it, in
-    cells, on to the Environment Agency's land. The change of map projection uses Ordnance Survey's OSTN15 grid."""
+def sounding(pattern):
+    """One UK Hydrographic Office survey (.bag) on the 2 m grid, in metres above its own datum. The
+    change of map projection uses Ordnance Survey's OSTN15 grid."""
     h = h5py.File(glob.glob(f'{RAW}/bag/*{pattern}*.bag')[0])['BAG_root']
     meta = h['metadata'][:].tobytes().decode('utf8', 'replace')
     x0, y0 = [float(v) for v in re.search(r'<gml:coordinates[^>]*>([^ <]*)', meta)[1].split(',')]
     cell = float(re.search(r'<gco:Measure[^>]*>([^<]*)', meta)[1])
     step = 64
     k = np.arange(0, N + step, step)
-    e, n = np.meshgrid(E0 + FINE * (k + dc), N1 - FINE * (k + dr))
+    e, n = np.meshgrid(E0 + FINE * k, N1 - FINE * k)
     x, y = Transformer.from_crs('EPSG:27700', 'EPSG:4326', always_xy=True, allow_ballpark=False).transform(e, n)
     if not np.isfinite(x).all():
         sys.exit('PROJ has no OSTN15 grid: see fetch.py')
-    if x0 > 180:
+    if x0 > 180:  # in metres, not degrees
         x, y = Transformer.from_crs('EPSG:4326', 'EPSG:32629', always_xy=True).transform(x, y)
     x, y = (x - x0) / cell, (y - y0) / cell
     rows, cols = h['elevation'].shape
@@ -106,9 +121,13 @@ def sounding(pattern, dr=0.0, dc=0.0):
 def soundings(land, ground):
     """The seabed surveys, as heights above mean sea level: the harbour (2025), the Road and Crow Sound (2017), the
     deeper water outside (2016, 2017), and the 2015 laser survey of the shallows over everything they miss."""
-    laser = sounding('LiDAR', 0.52, 0.25)  # 1 m north and half a metre west: measured against the land, by its slopes
+    laser = average(ascii_grids())
     dry = land & (ground > 3) & (ground < 45)
     level = float(np.nanmedian((laser - ground + MSL)[dry]))  # its zero, from the land both surveys saw
+    slope = [(np.roll(ground, -1, i) - np.roll(ground, 1, i))[dry] / 2 for i in (0, 1)]
+    d = (laser - ground + MSL)[dry] - level
+    ok = np.isfinite(d) & (np.abs(d) < 1) & (np.hypot(*slope) < 1.5) & np.isfinite(slope[0] + slope[1])
+    print('laser survey sits', *np.round(np.linalg.lstsq(np.c_[slope[0], slope[1], np.ones(len(d))][ok], d[ok], rcond=None)[0][:2] * -FINE, 2), 'm south and east of the land; spread', round(float(np.nanstd(d[ok])), 2))
     out = laser - level
     for name in ('Harbour', '199108', 'HI1505', 'HI1470'):
         s = sounding(name) - CD
@@ -182,7 +201,7 @@ def pack(q):
 
 
 def main():
-    new, old = lidar('lidar_tiles_dtm-2023*.zip'), lidar('lidar_composite_dtm-2022*.zip')
+    new, old = average(geotiffs('lidar_tiles_dtm-2023*.zip')), average(geotiffs('lidar_composite_dtm-2022*.zip'))
     deep = np.minimum(emodnet(FINE, N, E0, N1), -2.8)
     land, ground = survey_land(new, old, deep)
     # Gaps inside the islands (no return from a pond, say) take the other flight or the ground round them.

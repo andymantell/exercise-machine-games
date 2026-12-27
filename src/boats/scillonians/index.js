@@ -5,6 +5,7 @@ import { shipModel } from './model.js';
 const WIKI = 'https://en.wikipedia.org/wiki/';
 const GROUP = 'https://islesofscillysteamshipgroup.co.uk/new-vessels/scillonian-4/';
 
+// Newest first: in a year when one took over from another, the new ship is the one that comes in.
 export const SCILLONIANS = [
   {
     id: 'scillonian-iii', name: 'Scillonian III', kind: 'ship',
@@ -33,5 +34,30 @@ export const SCILLONIANS = [
     sources: [GROUP, `${WIKI}Scillonian_IV`, 'https://www.bairdmaritime.com/passenger/ferry/scillonian-iv-ferry-technical-acceptance'],
     estimated: ['service', 'model', 'liveries'],
     notes: '74.85 m is taken to include the hull vane behind her stern: that is the scale at which her published beam and draught also come out right. Her hull alone is then about 72 m, the other length quoted for her. Not in service until March 2027, so the date in `service` is a plan.',
+  },
+  {
+    id: 'scillonian-ii', name: 'Scillonian (1956)', kind: 'ship',
+    built: 1955, builder: 'John I. Thornycroft, Woolston', island: "St Mary's",
+    service: [{ from: 1956, to: 1977, role: 'Penzance to St Mary\'s, passengers and cargo' }], // 28 March 1956 to 19 May 1977
+    dims: { length: 63.55, beam: 9.37, draught: 2.84 },
+    model: { build: ({ livery }) => shipModel(`scillonian-ii-${livery.from}`) },
+    liveries: [
+      { from: 1956, to: 1964, name: 'As built: white with green boot topping, buff funnel and masts', colours: {} },
+      { from: 1965, to: null, name: 'With the islands\' crest and blue streaks on her bow', colours: {} },
+    ],
+    sources: ['I. R. Stair, scale plan and article for Ship Plans, https://freeshipplans.com', `${WIKI}Scillonian_(1955)`, 'http://www.simplonpc.co.uk/IsleOfScillySC.html'],
+    estimated: ['liveries'],
+    notes: 'The crest and streaks are on some colour postcards and not on the earlier black and white ones: the cards are undated, so 1965 is a guess.',
+  },
+  {
+    id: 'scillonian-i', name: 'Scillonian (1926)', kind: 'ship',
+    built: 1925, builder: 'Ailsa Shipbuilding, Troon, yard no. 396', island: "St Mary's",
+    service: [{ from: 1926, to: 1956, role: 'Penzance to St Mary\'s, passengers and cargo' }], // 2 February 1926 to March 1956
+    dims: { length: 54.5, beam: 8.75, draught: 2.6 },
+    model: { build: () => shipModel('scillonian-i') },
+    liveries: [{ from: 1926, to: null, name: 'White, with buff funnel and varnished bridge', colours: {} }],
+    sources: ['The Engineer, 1956, vol. 201 p. 567, https://www.gracesguide.co.uk/SS_Scillonian', 'J. Gibson postcard no. 652', `${WIKI}Scillonian_(1925)`],
+    estimated: ['dims', 'model', 'liveries'],
+    notes: 'Read from two black and white photographs. Her registered length is 170.7 ft (52.0 m); the 2.5 m of counter beyond it, her draught, her hull under water, her starboard side and every colour are estimates. How she was painted in the war is not known.',
   },
 ];

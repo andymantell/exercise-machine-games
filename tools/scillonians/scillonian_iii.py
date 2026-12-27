@@ -529,9 +529,9 @@ def strake(s, side, pts, out, deep):
     s.poly('black', v[0][::-1] if side < 0 else v[0])
 
 
-def crest(s, y):
+def crest(s, y, size=1):
     """The shield on her stem: sky and sea, a gold quarter, flowers on green, birds on blue."""
-    w, h = .78, 1.15
+    w, h = .78 * size, 1.15 * size
     edge = lambda k: [(-w * k, y + h * .42 * k), (0, y + h * .36 * k), (w * k, y + h * .42 * k), (w * .92 * k, y - h * .1 * k), (w * .55 * k, y - h * .4 * k), (0, y - h * .6 * k),
                       (-w * .55 * k, y - h * .4 * k), (-w * .92 * k, y - h * .1 * k)]
     s.patch('crest_edge', 1, edge(1.08), .03, .08, 'z')
@@ -539,10 +539,11 @@ def crest(s, y):
     # looking at her bow her port side is on the right
     for m, right, high in (('crest_sky', -1, 1), ('crest_gold', 1, 1), ('crest_green', -1, -1), ('crest_blue', 1, -1)):
         s.patch(m, 1, clip(clip(k, lambda p: p[0] * right), lambda p: (p[1] - y) * high), .05, .08, 'z')
-    s.patch('crest_blue', 1, [(-w * .97, y + .1), (0, y + .1), (0, y), (-w * .95, y)], .065, .1, 'z')
-    s.patch('white', 1, [(w * .15, y + .26), (w * .85, y + .3), (w * .85, y + .15), (w * .15, y + .11)], .065, .1, 'z')
+    up = lambda d: y + d * size
+    s.patch('crest_blue', 1, [(-w * .97, up(.1)), (0, up(.1)), (0, y), (-w * .95, y)], .065, .1, 'z')
+    s.patch('white', 1, [(w * .15, up(.26)), (w * .85, up(.3)), (w * .85, up(.15)), (w * .15, up(.11))], .065, .1, 'z')
     for a, b in ((-.42, -.2), (-.25, -.3), (-.36, -.36)):
-        s.patch('white', 1, circle(a, y + b, .1, 6), .065, .1, 'z')
+        s.patch('white', 1, circle(a * size, up(b), .1 * size, 6), .065, .1, 'z')
 
 
 def davit(s, x, y, z, side):

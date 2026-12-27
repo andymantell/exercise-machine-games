@@ -7,6 +7,7 @@
 import * as THREE from 'three';
 import { seeded } from './field.js';
 import { BODY, figureParts } from './figure.js';
+import { figureMaterial } from './figure-look.js';
 
 const CATCH = 0.56, FINISH = -0.36; // radians the oar sweeps: blade to the bow at the catch, to the stern at the finish
 const LEAN = [0.56, -0.3]; // the back: forward to the stern at the catch, laid back at the finish
@@ -95,8 +96,9 @@ export class Crews {
     this.group = new THREE.Group();
     const n = gigs.length * 7;
     this.mesh = {};
+    const skins = { cloth: figureMaterial('cloth'), limbCloth: figureMaterial('limbCloth'), hair: figureMaterial('hair'), skin: figureMaterial('skin') };
     for (const [k, geo] of Object.entries(figureParts())) {
-      const mesh = new THREE.InstancedMesh(geo, new THREE.MeshStandardMaterial({ roughness: /torso|sleeve|shorts/.test(k) ? 0.95 : 0.68, vertexColors: true }), n * PER[k]);
+      const mesh = new THREE.InstancedMesh(geo, skins[k === 'torso' ? 'cloth' : /sleeve|shorts/.test(k) ? 'limbCloth' : /hair/.test(k) ? 'hair' : 'skin'], n * PER[k]);
       mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
       mesh.frustumCulled = false; mesh.castShadow = true;
       this.mesh[k] = mesh;

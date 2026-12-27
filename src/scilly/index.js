@@ -7,8 +7,8 @@
 //                         A plain lookup: 2 m cells within about 1.5 km of the camera, 8 m elsewhere.
 //   depthTexture          { texture, minx, minz, size, cell } the 8 m heights for the sea's shaders: R32F metres, one
 //                         texel a point, the first at (minx, minz)
-//   places                { id: { name, x, z } } named points (quays, rocks, beaches) that races and scenery use
-//   update(camera, dt)    once a frame (streaming, level of detail)
+//   places                { id: { name, x, z } } the sea marks standing in ctx.year: buoys, beacons, lights (marks-data.js)
+//   update(camera, dt, sea, time)  once a frame (streaming, level of detail, buoys and lights)
 //   setMaterial(material) the scenery's ground material, in place of the plain one here
 //   setCarve(fn)          the scenery's say in where the land is not drawn, under its quays (mesh.js)
 //   heights               the maps themselves (heights.js)
@@ -16,30 +16,45 @@ import * as THREE from 'three';
 import { Heights } from './heights.js';
 import { LandMesh } from './mesh.js';
 import { plainGround } from './ground.js';
+import { createMarks } from './marks.js';
 
 const FINE_REACH = 1500; // m
 
-export async function createGeography({ camera }) {
+export async function createGeography(ctx) {
+  const { camera } = ctx;
   const dir = `${import.meta.env.BASE_URL}scilly/`;
   const heights = await Heights.load((name) => fetch(dir + name));
   const land = new LandMesh(heights, plainGround());
   const n = heights.nBase, metres = Float32Array.from(heights.baseMap, (h) => h * heights.step);
   const texture = new THREE.DataTexture(metres, n, n, THREE.RedFormat, THREE.FloatType);
   texture.needsUpdate = true;
+  const group = new THREE.Group(), places = {};
+  let marks, marked;
+  const mark = () => { // the race menu can change the year
+    if (marks) { group.remove(marks.group); marks.dispose(); }
+    marks = createMarks(ctx); marked = ctx.year;
+    group.add(marks.group);
+    for (const id in places) delete places[id];
+    Object.assign(places, marks.places);
+  };
+  mark();
+  group.add(land.group);
   const eye = new THREE.Vector3(Infinity);
   let first = true;
   return {
-    group: land.group, heights,
+    group, heights,
     heightAt: (x, z) => heights.at(x, z),
     depthTexture: { texture, minx: heights.x0, minz: heights.z0, size: heights.size, cell: heights.base },
-    places: {},
+    places,
     setMaterial: (m) => land.setMaterial(m),
     setCarve: (f) => land.setCarve(f),
-    update() {
+    update(_, dt, sea, time) {
       const p = camera.position;
       if (eye.distanceToSquared(p) > 900 || heights.pending.size) { eye.copy(p); heights.want(p.x, p.z, FINE_REACH); }
       land.update(p, first ? Infinity : 3);
       first = false;
+      if (ctx.year !== marked) mark();
+      marks.update(camera, sea, time);
     },
     // For tools: everything near a point at full detail before a still is taken.
     async settle(p = camera.position) {

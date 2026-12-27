@@ -51,3 +51,23 @@ test('fine and base maps meet, and the far map carries on past the edge', async 
   assert.ok(Math.abs(map.at(p.x, p.z) - before) < 0.5);
   assert.ok(map.at(-15000, 0) < -40 && map.at(9000, 9000) < -40);
 });
+test('the land is drawn once everywhere, however the eye moves, and in few pieces', async () => {
+  const { LandMesh } = await import('../src/scilly/mesh.js');
+  const land = new LandMesh(map, null), count = () => {
+    const seen = new Map();
+    for (const m of land.group.children) if (m.visible) {
+      const size = m.geometry.boundingBox.max.y && Math.round(m.geometry.boundingBox.max.x / 256) * 256;
+      for (let z = 0; z < size; z += 256) for (let x = 0; x < size; x += 256) { const k = `${m.position.x + x},${m.position.z + z}`; seen.set(k, (seen.get(k) ?? 0) + 1); }
+    }
+    return seen;
+  };
+  land.update({ x: 0, z: 0 }, Infinity);
+  const cells = count().size;
+  for (const [x, z] of [[0, 0], [900, -300], [2500, -2500], [-9000, 3500], [0, 0]]) for (let i = 0; i < 40; i++) {
+    land.update({ x: x + i * 10, z }, 3);
+    const seen = count();
+    assert.ok([...seen.values()].every((n) => n === 1), 'drawn twice');
+    assert.ok(seen.size >= cells * 0.8, `${seen.size} of ${cells}`);
+  }
+  assert.ok(land.group.children.filter((m) => m.visible).length < 700);
+});
