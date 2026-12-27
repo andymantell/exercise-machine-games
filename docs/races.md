@@ -67,15 +67,28 @@ at 44 in the [2025 final](https://www.gigrower.co.uk/2025/06/02/wpgc2025-round-u
 find. So the hull's resistance is set from the 7 knots, and the watts that go with it are estimated: about 275 W a rower
 for 7 knots, 200 W for 6.2.
 
+## Day, hour and tide
+
+By Andy's choice the tide is the real one at St Mary's as you play, height and stream, and the menu can hold it at low, mid
+or high water of a spring tide instead (`src/race/when.js`). "On the day" takes it from the race's own day and start time,
+which the championship days do unless another is picked. The day and hour always set the sun. Left alone,
+a race takes its sea's own day, moved to the same day of the week in the year chosen, so the evening race stays on a
+Friday. The championship days keep their real day, weather and tide.
+
+- The tide is the sun and moon's, from the St Mary's gauge's constants (`scilly-map.md`), without the weather's share. The
+  rise in mean sea level since the older gigs raced is left out.
+- No race starts in the dark, nor with less than 0.75 m of tide over chart datum, about mean low water springs: the start
+  waits for the flood, and a lower tide "now" is held there. About one low water in eight goes lower. The limit is the game's; I found no rule about it.
+- The height and stream stay as they were at the start for the whole race.
+
 ## Estimated, so far
 
 - Where the St Agnes start line lies (from the 1.6 miles, the "over a mile", and its ends), and which part of it the game
   uses: the south.
 - The finish buoy's place, 100 m off the quay head and square to the course.
 - The start and finish off St Agnes, Higher Town and the Old Wreck buoy, and the way each longer course goes round the rocks.
-  A test holds every course to at least half a metre of water at mean low water springs, across the width gigs use; the
-  seabed it reads is surveyed at 2 m along every course but not everywhere (`scilly-map.md`). The Morley Cup starts south
-  of the sand spit off Higher Town and clears the ledge south-east of Guther's for the same reason. The Morley Cup passes
+  A test holds every course to at least half a metre of water
+  at the lowest tide the game races on (below), across the width gigs use. The Morley Cup passes
   north-west of Crow Rock for that reason; which side crews really take I don't know.
 - Berths 14 m apart, other lines at most 22 m. Buoy sizes, and the colour of the start buoys.
 - Crews' kit, except: Dolphin's men in navy in 1994, and a crew in plain white with the cox in yellow oilskins in 1983
