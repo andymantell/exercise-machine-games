@@ -51,7 +51,7 @@ void main() {
 }`;
 
 const SURF = /* glsl */ `${HEAD}
-uniform sampler2DArray uShape; uniform sampler2DArray uOld; uniform sampler2DArray uWake; uniform int uLayer; uniform vec2 uShift; uniform float uCell, uFade, uThresh, uSoft, uKeep;
+uniform sampler2DArray uShape; uniform sampler2DArray uOld; uniform sampler2DArray uWake; uniform int uLayer; uniform vec2 uShift; uniform float uCell, uFade, uThresh, uSoft, uKeep; uniform sampler2D uShore; uniform vec2 uCentre; uniform vec3 uGroundArea;
 vec3 at(ivec2 c) { return texelFetch(uShape, ivec3(clamp(c, ivec2(0), ivec2(N_ - 1)), uLayer), 0).xyz; }
 void main() {
   ivec2 c = ivec2(gl_FragCoord.xy);
@@ -64,6 +64,10 @@ void main() {
   // water under it (McCowan's 0.78 of the depth, less what the swell's envelope already lost).
   float cap = 1.0 - smoothstep(uThresh - uSoft, uThresh, J);
   float surf = m.w > 0.02 ? smoothstep(0.17, 0.42, m.y / max(m.w, 0.25)) * smoothstep(0.03, 0.12, m.y) : 0.0;
+  // Along the rocks and beaches the surge keeps the edge white, whitest as each wave comes in.
+  vec2 at_ = uCentre + (gl_FragCoord.xy - 0.5 * float(N_)) * uCell;
+  float shore = textureLod(uShore, ((at_ - uGroundArea.xy) / uGroundArea.z * ${GROUND_AREA.n - 1}.0 + 0.5) / ${GROUND_AREA.n}.0, 0.0).r;
+  surf = max(surf, shore * (0.38 + 0.6 * smoothstep(-0.15, 0.6, m.y)));
   ivec2 q = c + ivec2(round(uShift));
   float old = all(greaterThanEqual(q, ivec2(0))) && all(lessThan(q, ivec2(N_))) ? texelFetch(uOld, ivec3(q, uLayer), 0).w : 0.0;
   float wake = uLayer < 3 ? min(texelFetch(uWake, ivec3(c, uLayer), 0).g, 0.9) : 0.0;
@@ -101,7 +105,7 @@ export class SeaGpu {
     const v3 = (a) => ({ value: new THREE.Vector3(a.x0, a.z0, a.size) });
     const src = (s) => s.replaceAll('float(N_)', `${n}.0`).replaceAll('N_', `${n}`);
     this.pShape = new Pass(src(SHAPE), { uComp: { value: null }, uEnv: { value: null }, uFetch: { value: null }, uAmp: { value: null }, uGround: { value: null }, uCentre: { value: new THREE.Vector2() }, uCell: { value: 1 }, uLevel: { value: 0 }, uCap: { value: 1 }, uRow: { value: 1 }, uLayer: { value: 0 }, uWake: { value: null }, uNS: { value: 0 }, uN: { value: 0 }, uSwellArea: v3(SWELL_AREA), uFetchArea: v3(FETCH_AREA), uGroundArea: v3(GROUND_AREA) });
-    this.pSurf = new Pass(src(SURF), { uShape: { value: this.shape.texture }, uOld: { value: null }, uWake: { value: null }, uLayer: { value: 0 }, uShift: { value: new THREE.Vector2() }, uCell: { value: 1 }, uFade: { value: 1 }, uThresh: { value: 0 }, uSoft: { value: 0.15 }, uKeep: { value: 0 } });
+    this.pSurf = new Pass(src(SURF), { uShape: { value: this.shape.texture }, uOld: { value: null }, uWake: { value: null }, uLayer: { value: 0 }, uShift: { value: new THREE.Vector2() }, uCell: { value: 1 }, uFade: { value: 1 }, uThresh: { value: 0 }, uSoft: { value: 0.15 }, uKeep: { value: 0 }, uShore: { value: null }, uCentre: this.pShape.uniforms.uCentre, uGroundArea: this.pShape.uniforms.uGroundArea });
     this.rip = dataTex(new Float32Array(NR * 4), NR, 1, THREE.RGBAFormat, THREE.FloatType);
     this.pRip = new Pass(RIPPLES, { uRip: { value: this.rip } });
     this.centre = CELL.map(() => [0, 0]); this.first = true; this.drift = [0, 0];
@@ -144,6 +148,11 @@ export class SeaGpu {
     this.setRipples(Math.max(0.0012, total - all), wind);
     this.uniforms.uWin.value.forEach((v, i) => { v.w = Math.max(0, all - mss(i)); });
     this.mss = { total, all, windows: CELL.map((_, i) => mss(i)) };
+  }
+
+  setShore(data) {
+    this.pSurf.uniforms.uShore.value?.dispose();
+    this.pSurf.uniforms.uShore.value = dataTex(data, GROUND_AREA.n, GROUND_AREA.n, THREE.RedFormat, THREE.UnsignedByteType, THREE.LinearFilter);
   }
 
   setRipples(mss, wind) {
@@ -195,6 +204,7 @@ export class SeaGpu {
     const from = this.surf[this.flip], to = this.surf[(this.flip ^= 1)];
     s.uOld.value = from.texture; s.uKeep.value = this.first ? 0 : 1; s.uFade.value = Math.exp(-dt / 3.2);
     for (let l = 0; l < LEVELS; l++) {
+      u.uCentre.value.set(this.centre[l][0] * CELL[l], this.centre[l][1] * CELL[l]);
       s.uLayer.value = l; s.uCell.value = CELL[l]; s.uShift.value.set(...shift[l]);
       s.uThresh.value = this.fold[l].thresh; s.uSoft.value = this.fold[l].soft;
       this.pSurf.render(r, to, l);

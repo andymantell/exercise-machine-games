@@ -78,7 +78,7 @@ export class Spray {
       const q = this.near[(this.turn = (this.turn + 1) % this.near.length)], y = this.sea.sample(q.x, q.z, t, s).y - this.sea.waves.level;
       if (y > q.hs * 0.42 && q.last <= q.hs * 0.42 && t > q.wait) {
         q.wait = t + 3; const up = Math.min(9, 3.2 * Math.sqrt(q.hs) * (0.6 + y / q.hs));
-        for (let j = 0; j < 26; j++) this.emit(q.x + (R() - 0.5) * 9, waves0(this) + y * 0.6 + R(), q.z + (R() - 0.5) * 9, s.vx * R() + (R() - 0.5) * 2, up * (0.35 + 0.65 * R()), s.vz * R() + (R() - 0.5) * 2, 0.5 + R() * 0.9 * Math.sqrt(q.hs), 1.4 + R(), 1);
+        for (let j = 0; j < 34; j++) this.emit(q.x + (R() - 0.5) * 9, waves0(this) + y * 0.6 + R(), q.z + (R() - 0.5) * 9, s.vx * R() + (R() - 0.5) * 2, up * (0.35 + 0.65 * R()), s.vz * R() + (R() - 0.5) * 2, 0.9 + R() * 1.6 * Math.sqrt(q.hs), 1.6 + R() * 1.2, 1);
       }
       q.last = y;
     }

@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { CONDITIONS } from './conditions.js';
 import { planWaves, makeWaves, solveSwell, rasterLookup, GROUND_AREA } from './waves.js';
+import { shoreField } from './field.js';
 import { SeaGpu } from './gpu.js';
 import { Sky } from './sky.js';
 import { Surface } from './surface.js';
@@ -70,6 +71,7 @@ export async function createSea({ renderer, scene, env, bathymetry = () => -20, 
       sea.conditions = c;
       sea.waves = makeWaves({ conditions: c, plan, field: { envs }, ground });
       gpu.setWaves(sea.waves, c.wind);
+      gpu.setShore(shoreField({ heights, level: c.tide.level, area: A, hs: (x, z) => sea.waves.hs(x, z).all }));
       spray.setSea(sea.waves, c.wind, heights);
       sky.set(c);
       if (sky.dome.parent !== scene) scene.add(sky.dome);
