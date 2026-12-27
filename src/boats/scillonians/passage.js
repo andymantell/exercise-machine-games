@@ -17,7 +17,7 @@ export const KNOT = 0.514444;
 export const QUAY = { root: { x: 228.6, z: -904.2 }, head: { x: 287.4, z: -982.5 } }; // its harbour face, as it is since 2015, off the laser survey
 const LEAD = { x: 849.7, z: -952.9 }, LEAD_REAR = { x: 951.0, z: -934.9 }; // the two leading lights: 097 true, 100 on the grid
 const SOUND = [{ x: 1423.1, z: 2107.4 }, { x: -771.4, z: 196.7 }, { x: -1387.5, z: -768.2 }];
-const BOW_FROM_ROOT = 12; // m of quay ahead of her stem, judged from photographs
+const BOW_FROM_ROOT = 17; // m of quay ahead of her stem: judged from photographs to about 5 m, and set at the deeper end, where the surveyed bed is 0.7 m lower
 const FENDER = 0.6; // m between her side and the quay's face
 
 const cross = (ax, az, bx, bz) => ax * bz - az * bx;
