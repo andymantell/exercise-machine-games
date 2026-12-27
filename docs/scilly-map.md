@@ -7,7 +7,9 @@ The land, ledges and seabed in `public/scilly/` are survey data, not modelled by
 | What | Source | Detail | Licence |
 |---|---|---|---|
 | Land, beaches, rocks and ledges that dry | Environment Agency LiDAR (terrain model), flown 22 March 2023, with the 2022 composite (2007 to 2020 flights) | 1 m, averaged to 2 m | OGL v3 |
-| Seabed | EMODnet Bathymetry DTM, 2022 release | about 115 m N to S by 75 m E to W | CC BY 4.0 |
+| Shallows, sand bars and channels | laser survey of 17 and 18 June 2015, from White Island to the Western Rocks | 2 m | UKHO, see below |
+| St Mary's harbour; the Road and Crow Sound; outside the islands to 40 m | echo sounder surveys of 2025; 2017; 2016 (HI1470) and 2017 (HI1505) | 1 to 2 m | UKHO, see below |
+| Seabed nobody else covers | EMODnet Bathymetry DTM, 2022 release | about 115 m N to S by 75 m E to W | CC BY 4.0 |
 | Which low rocks are real | Ordnance Survey OpenMap Local, foreshore and tide lines | drawn for 1:10,000 | OGL v3 |
 
 - **Ledges.** The 2023 flight was near low water of an equinoctial spring tide. The sea stands at about 0.5 m above chart
@@ -18,11 +20,27 @@ The land, ledges and seabed in `public/scilly/` are survey data, not modelled by
 - **Bishop Rock** is in the older flight only.
 - Buildings and trees are not in these heights. The scenery thread stands them on top.
 
+## The seabed surveys
+
+They come from the ADMIRALTY Seabed Mapping Service (free sign-in, `.bag` files into `RAW/bag/`), under the UKHO Bathymetry
+Data Licence v1.0: "Contains United Kingdom Hydrographic Office data © Crown copyright and database right", not for
+navigation. In all they cover 35 km² of the seabed and the drying flats.
+
+- **Level.** The laser survey's zero is measured, not assumed: where both saw dry land, the Environment Agency's heights
+  put it 3.36 m below mean sea level. The echo sounder surveys are taken to be on chart datum, 3.20 m below mean sea level. Put
+  together like that, the 2017 survey and the laser differ by 2 cm (median, 0.7 million points) and the 2025 harbour survey by
+  4 cm. HI1470 and HI1505 state no datum and overlap nothing, so chart datum is assumed for them.
+- **Position.** The laser survey is moved 1 m north and half a metre west, which is what lines its slopes up with the land.
+- **Which wins.** Dry ground is always the Environment Agency's. Below that the echo sounder is used deeper than about 2 m
+  under chart datum, and the laser above that and wherever nothing else reaches.
+- **Gaps.** The laser could not see the bottom in deep or broken water: round St Agnes, Annet and the Western Rocks, and
+  under exposed cliffs. There the EMODnet grid is used, corrected to meet the surveys at their edges.
+- **Quay walls.** St Mary's quay is cut sheer on its harbour side, along OpenStreetMap's line. Others keep a 2 m ramp.
+
 ## What is estimated
 
-- **The seabed.** The EMODnet grid is far too coarse for the bars and channels between the islands. Within 120 m of dry
-  ground the bed is a guess that slopes from the low water line down to that grid. A 2 m survey of 2015 exists and will
-  replace it. Do not trust under-water ledges or depths until then. Never use any of this for navigation.
+- **The seabed in the gaps** (above) is a coarse grid with a guess within 80 m of dry rock. Ledges that never dry can be
+  missing there. Never use any of this for navigation.
 - **Distant land** (8 m cells and coarser) leans towards the highest ground in each cell, so rocks keep their height.
 
 ## Levels
@@ -51,7 +69,7 @@ change from the point to the west, all the low bytes and then all the high bytes
 
 ## Rebuilding
 
-    pip install numpy rasterio fiona opencv-python-headless
+    pip install numpy rasterio fiona pyproj h5py opencv-python-headless
     python3 tools/scilly/fetch.py RAW
     python3 tools/scilly/build_terrain.py RAW public/scilly
 
