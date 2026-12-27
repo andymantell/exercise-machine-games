@@ -10,10 +10,13 @@ import sys
 
 import numpy as np
 import rasterio
+from PIL import Image
 from rasterio.features import rasterize
 from rasterio.transform import from_origin
 from scipy import ndimage
 from shapely.geometry import LineString, Polygon
+
+from cover_grid import CELL, CLASSES, SIZE, X0 as X0C, Z0 as Z0C
 
 WORK, DTM, DSM, OUT = sys.argv[1:5]
 X0, Z0, N = -10000, -10000, 18000                 # the rasters' corner in game metres; 1 m cells
@@ -34,6 +37,11 @@ def burn(shapes, value=1):
 polys = lambda items: [Polygon(up(f["rings"][0]), [up(r) for r in f["rings"][1:]]).buffer(0) for f in items]
 built = burn([p.buffer(1.6) for p in polys(features["buildings"])])
 tall[built > 0] = 0
+# Cranes, boats and boulders are not plants: keep only what stands on ground that grows (cover.py runs first).
+cover = np.kron(np.array(Image.open(f"{OUT}/cover.png")), np.ones((CELL, CELL), "u1"))
+grows = np.zeros((N, N), bool)
+grows[Z0C - Z0:Z0C - Z0 + SIZE, X0C - X0:X0C - X0 + SIZE] = np.isin(cover, [CLASSES.index(c) for c in ("heath", "rough", "grass", "field", "wood", "garden", "marsh")])
+tall[~ndimage.binary_dilation(grows, iterations=3)] = 0
 np.save(f"{WORK}/canopy.npy", (tall * 10).astype("u1"))
 
 # Hedges: walk each mapped line, take the height the survey found beside it, and leave out what is not there now.

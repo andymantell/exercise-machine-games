@@ -1,17 +1,26 @@
-// Stills of the scenery on its own LiDAR ground, with `npm run dev` running and rasters from tools/scenery/README.md:
-//   GROUND=ground.bin node tools/scenery/look.cjs OUTPREFIX 'ex,ey,ez,tx,ty,tz,fov' ...   (QUERY=year=1971 for switches)
-// ground.bin: int32 x0, z0, n then n*n int16 centimetres, rows running south (tools/scenery/crop.py writes it).
-const { chromium } = require('playwright'), fs = require('fs');
+// Stills of the islands in the game, in headless Chromium, with `npm run dev` running. Eye and target in game metres:
+//   node tools/scenery/look.cjs OUTPREFIX 'ex,ey,ez,tx,ty,tz,fov' ...      QUERY=year=1971 for the game's switches
+// The picture is the middle half of the view (W x H, twice as wide as H), which is where the land is from a boat.
+const { chromium } = require('playwright');
 (async () => {
-  const [out, ...views] = process.argv.slice(2), raw = fs.readFileSync(process.env.GROUND);
+  const [out, ...views] = process.argv.slice(2), W = +(process.env.W || 1400), H = +(process.env.H || 440);
   const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
-  const p = await b.newPage({ viewport: { width: +(process.env.W || 1400), height: +(process.env.H || 700) } });
-  p.on('pageerror', (e) => console.log('pageerror:', e.message)); p.on('console', (m) => { if (!/GPU stall|INVALID_OP|GL_CLOSE/.test(m.text())) console.log(m.text().slice(0, 1500)); });
-  await p.route('**/ground.bin', (r) => r.fulfill({ body: raw }));
-  await p.addInitScript(() => { const x = new XMLHttpRequest(); x.open('GET', '/ground.bin', false); x.overrideMimeType('text/plain; charset=x-user-defined'); x.send();
-    const u = Uint8Array.from(x.responseText, (c) => c.charCodeAt(0) & 255), i = new Int32Array(u.buffer, 0, 3); window.__ground = { x0: i[0], z0: i[1], n: i[2], h: new Int16Array(u.buffer, 12) }; });
-  await p.goto(`${process.env.URL || 'http://localhost:5173/'}tools/scenery/look.html?${process.env.QUERY || ''}`);
-  await p.waitForFunction(() => window.__ready, null, { timeout: 100000 });
-  for (const [i, v] of views.entries()) { console.log(JSON.stringify(await p.evaluate((a) => window.__shoot(a), v.split(',').map(Number)))); await p.screenshot({ path: `${out}${i}.png` }); }
+  const p = await b.newPage({ viewport: { width: W, height: H } });
+  p.on('pageerror', (e) => console.log('pageerror:', e.message));
+  p.on('console', (m) => { if (['error', 'warning'].includes(m.type()) && !/GPU stall|INVALID_OP/.test(m.text())) console.log(m.text().slice(0, 1200)); });
+  await p.goto(`${process.env.URL || 'http://localhost:5173/'}?go&shot&dpr=1&${process.env.QUERY || ''}`);
+  await p.waitForFunction(() => window.__ready || window.__error, null, { timeout: 100000 });
+  await p.addStyleTag({ content: 'body > *:not(#view) { display: none !important }' });
+  for (const [i, v] of views.entries()) {
+    const info = await p.evaluate(async ([ex, ey, ez, tx, ty, tz, fov]) => {
+      const g = window.__game, c = g.ctx.camera;
+      c.position.set(ex, ey, ez); c.fov = fov; c.updateProjectionMatrix(); c.lookAt(tx, ty, tz); c.updateMatrixWorld();
+      await g.geography.settle(c.position); g.scenery.update(c, 0.03); g.sea.update(0.03, g.time, c);
+      const r = g.ctx.renderer.info; r.autoReset = false; r.reset(); g.sea.render(g.ctx.scene, c); r.autoReset = true;
+      return { calls: r.render.calls, triangles: r.render.triangles };
+    }, v.split(',').map(Number));
+    console.log(i, JSON.stringify(info));
+    await p.screenshot({ path: `${out}${i}.png` });
+  }
   await b.close();
 })();
