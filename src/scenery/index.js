@@ -3,7 +3,7 @@
 //
 // createScenery(ctx, geography) resolves to:
 //   group                 what is drawn
-//   groundMaterial        what the land's mesh is drawn with (ground.js)
+//   groundMaterial        what the land's mesh is drawn with (ground.js), already handed to the geography
 //   update(camera, dt)    once a frame
 // ctx.year is the year being raced in: what was not built yet, or has gone, is left out.
 import * as THREE from 'three';
@@ -17,9 +17,10 @@ const file = (name) => fetch(`${import.meta.env?.BASE_URL ?? '/'}scenery/${name}
 
 export async function createScenery(ctx, geography) {
   const group = new THREE.Group();
-  const [buildings, plants, ground] = await Promise.all([file('buildings.json').then((r) => r.json()), createPlants(ctx, geography.heightAt, file), groundMaterial(ctx.env)]);
+  const [buildings, plants, ground] = await Promise.all([file('buildings.json').then((r) => r.json()), createPlants(ctx, file), groundMaterial(ctx.env)]);
   const built = sceneryMaterial(ctx.env, makeTextures());
   for (const mesh of buildingMeshes(buildings, ctx.year).values()) group.add(new THREE.Mesh(toGeometry(mesh), built));
   group.add(plants.group);
+  geography.setMaterial?.(ground);
   return { group, groundMaterial: ground, update: (camera) => plants.update(camera) };
 }

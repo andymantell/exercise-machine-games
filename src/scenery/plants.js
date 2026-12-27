@@ -31,20 +31,20 @@ function leafMaterial(env, noise, instanced) {
 }
 
 // Runs of hedge as one mesh a cell: a rounded section, bulged by noise, that follows the ground and the measured height.
-function hedgeCells(data, heightAt) {
+function hedgeCells(data) {
   const cells = new Map(), ring = [[-0.5, 0], [-0.56, 0.45], [-0.42, 0.85], [0, 1], [0.42, 0.85], [0.56, 0.45], [0.5, 0]];
   for (let o = 0; o < data.length;) {
     const n = data[o++], pts = [];
-    for (let i = 0; i < n; i++, o += 4) pts.push([data[o] / 2, data[o + 1] / 2, data[o + 2] / 10, data[o + 3] / 10]);
+    for (let i = 0; i < n; i++, o += 5) pts.push([data[o] / 2, data[o + 1] / 2, data[o + 3] / 10, data[o + 4] / 10, data[o + 2] / 10]);
     const key = `${Math.floor(pts[0][0] / CELL)},${Math.floor(pts[0][1] / CELL)}`;
     if (!cells.has(key)) cells.set(key, { p: [], n: [], c: [], i: [] });
     const m = cells.get(key), at = m.p.length / 3, tone = rand(o), grey = tone > 0.8; // about one in five is a greyer plant, a guess
     for (let i = 0; i < n; i++) {
-      const [x, z, h, w] = pts[i], a = pts[Math.max(0, i - 1)], b = pts[Math.min(n - 1, i + 1)], L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
-      const nx = -(b[1] - a[1]) / L, nz = (b[0] - a[0]) / L, y = heightAt(x, z), end = i === 0 || i === n - 1 ? 0.55 : 1;
+      const [x, z, h, w, y] = pts[i], a = pts[Math.max(0, i - 1)], b = pts[Math.min(n - 1, i + 1)], L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+      const nx = -(b[1] - a[1]) / L, nz = (b[0] - a[0]) / L, end = i === 0 || i === n - 1 ? 0.55 : 1;
       ring.forEach(([u, v], k) => {
         const j = 0.8 + 0.4 * rand(o + i * 7 + k * 3), s = u * w * j * end, t = v * h * (v > 0.5 ? 0.88 + 0.24 * rand(o + i * 5 + k) : 1) * (0.75 + 0.25 * end);
-        m.p.push(x + nx * s, y - 0.3 + t, z + nz * s);
+        m.p.push(x + nx * s, y - 0.8 + t * (1 + 0.8 / h), z + nz * s);
         const l = Math.hypot(u * 2, v * 0.9); m.n.push((nx * u * 2) / l, (v * 0.9) / l, (nz * u * 2) / l);
         const d = 0.45 + 0.55 * v, q = grey ? [0.15, 0.18, 0.11] : [0.085 + 0.04 * tone, 0.145 + 0.04 * tone, 0.048]; m.c.push(q[0] * d, q[1] * d, q[2] * d);
       });
@@ -80,17 +80,17 @@ function crown(kind, seed, detail) {
   return g;
 }
 
-export async function createPlants(ctx, heightAt, load) {
+export async function createPlants(ctx, load) {
   const [{ noise }, hedges, trees] = await Promise.all([groundTextures(), load('hedges.bin').then((r) => r.arrayBuffer()), load('trees.bin').then((r) => r.arrayBuffer())]);
   const group = new THREE.Group(), solid = leafMaterial(ctx.env, noise, false), many = leafMaterial(ctx.env, noise, true);
-  for (const m of hedgeCells(new Int16Array(hedges), heightAt).values()) {
+  for (const m of hedgeCells(new Int16Array(hedges)).values()) {
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(m.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(m.n, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(m.c, 3)); g.setIndex(m.i);
     group.add(new THREE.Mesh(g, solid));
   }
   const d = new Int16Array(trees), cells = new Map();
-  for (let i = 0; i < d.length; i += 5) {
-    const key = `${Math.floor(d[i] / 2 / CELL)},${Math.floor(d[i + 1] / 2 / CELL)},${d[i + 4]}`;
+  for (let i = 0; i < d.length; i += 6) {
+    const key = `${Math.floor(d[i] / 2 / CELL)},${Math.floor(d[i + 1] / 2 / CELL)},${d[i + 5]}`;
     if (!cells.has(key)) cells.set(key, []);
     cells.get(key).push(i);
   }
@@ -100,8 +100,8 @@ export async function createPlants(ctx, heightAt, load) {
     const kind = +key.split(',')[2], full = new THREE.InstancedMesh(near[kind], many, list.length), plain = new THREE.InstancedMesh(far[kind], many, list.length);
     let k = 0;
     for (const i of list) {
-      const x = d[i] / 2, z = d[i + 1] / 2, h = d[i + 2] / 10, r = d[i + 3] / 10;
-      P.set(x, heightAt(x, z) - 0.25, z); Q.setFromAxisAngle(up, rand(i) * 6.28); S.set(r * 1.25, h * 1.02 + 0.25, r * 1.25); M.compose(P, Q, S);
+      const x = d[i] / 2, z = d[i + 1] / 2, h = d[i + 3] / 10, r = d[i + 4] / 10;
+      P.set(x, d[i + 2] / 10 - 0.5, z); Q.setFromAxisAngle(up, rand(i) * 6.28); S.set(r * 1.25, h * 1.02 + 0.5, r * 1.25); M.compose(P, Q, S);
       const v = 0.75 + 0.5 * rand(i + 9); kind === 1 ? C.setRGB(0.055 * v, 0.09 * v, 0.04 * v) : kind === 2 ? C.setRGB(0.135 * v, 0.165 * v, 0.07 * v) : C.setRGB(0.10 * v, 0.155 * v, 0.05 * v);
       full.setMatrixAt(k, M); plain.setMatrixAt(k, M); full.setColorAt(k, C); plain.setColorAt(k, C); k++;
     }
