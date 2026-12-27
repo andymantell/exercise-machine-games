@@ -53,13 +53,14 @@ export class Machine {
 // Keyboard and touch. The cox steers; the arrow keys override (steer: -1 port .. +1 starboard), for testing.
 export function bindControls(machine, el) {
   const keys = new Set();
-  const state = { steer: 0, camera: 0 };
+  const state = { steer: 0, camera: 0, off: () => false }; // off(): the keys are something else's (src/debug/)
+  const typing = (e) => e.target.matches?.('textarea, select, input:not([type=range], [type=checkbox])');
   window.addEventListener('keydown', (e) => {
-    if (e.repeat) return;
+    if (e.repeat || typing(e) || state.off()) return;
     keys.add(e.code);
     if (e.code === 'Space') { machine.stroke(); e.preventDefault(); }
     if (e.code === 'KeyA') machine.auto = !machine.auto;
-    if (e.code === 'KeyC') state.camera++;
+    if (e.code === 'KeyV') state.camera++;
   });
   window.addEventListener('keyup', (e) => keys.delete(e.code));
   el.querySelector('#btn-stroke')?.addEventListener('pointerdown', (e) => { machine.stroke(); e.preventDefault(); });

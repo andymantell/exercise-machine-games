@@ -19,9 +19,11 @@ paint of that year (`docs/gigs.md`). The islands, the ferries and the sea itself
 `docs/conventions.md` says how they fit. `docs/photos-wanted.md` lists the old photographs still needed.
 
 You give the power and the cox steers. **Space** or **ROW** is one stroke; **A** or **Auto-row** rows by
-itself; **C** or the view button changes the camera; the left and right arrow keys override the cox, for testing.
+itself; **V** or the view button changes the camera; the left and right arrow keys override the cox, for testing.
 
-Switches, after `?` or `#`, joined by `&`: `cam=0..3`, `auto`, `watts=`, `spm=`, `dpr=1`, `fps`. `go` skips the menu; `date=MM-DD` and `time=HH:MM` set the tide and sun; `tide=now, low, mid, high` or `day` picks the tide;
+**F** flies the camera and **C** makes a comment for Claude, with a picture: `docs/debug-tools.md`.
+
+Switches, after `?` or `#`, joined by `&`: `cam=0..3`, `fly=x,y,z,yaw,pitch`, `auto`, `watts=`, `spm=`, `dpr=1`, `fps`. `go` skips the menu; `date=MM-DD` and `time=HH:MM` set the tide and sun; `tide=now, low, mid, high` or `day` picks the tide;
 with it, `race=nut-rock|st-agnes|turks-head|old-wreck|morley-cup`, `gig=ID`, `year=1970`, `others=7`,
 `level=fun|fair|hard`, `sea=calm|light|fresh|rough`, `seed=1`, or `session=ID` for training.
 
