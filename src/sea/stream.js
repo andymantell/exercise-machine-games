@@ -98,8 +98,11 @@ function relax(n, K, wet, c, sea) {
   }
   const x = (i) => (i - (n - 1) / 2) * c;
   [P, Q].forEach((f, h) => { const U = sea.u[h], V = sea.v[h]; for (let i = 0; i < n; i++) { f[i] = U * x(i) + V * x(0); f[(n - 1) * n + i] = U * x(i) + V * x(n - 1); f[i * n] = U * x(0) + V * x(i); f[i * n + n - 1] = U * x(n - 1) + V * x(i); } });
+  // Over-relaxed only as far as a cell's sides are real. In water a few decimetres deep drag makes K nearly all imaginary,
+  // and there the full step runs away (it did, at low water). Checked against conjugate gradients from -3 to 2.75 m: 99 %
+  // of the sea is within 0.05 knots.
   const over = 2 / (1 + Math.sin(Math.PI / Math.min(n, 130))), S = f32(n), T = f32(n), { x: X, xi: Xi, z: Z, zi: Zi } = K, r0 = sea.rise[0] * c * c, r1 = sea.rise[1] * c * c;
-  for (let o = n; o < n * n - n; o++) { const a = X[o] + X[o - 1] + Z[o] + Z[o - n], b = Xi[o] + Xi[o - 1] + Zi[o] + Zi[o - n], d = a * a + b * b; if (a > 0) { S[o] = (over * a) / d; T[o] = (-over * b) / d; } }
+  for (let o = n; o < n * n - n; o++) { const a = X[o] + X[o - 1] + Z[o] + Z[o - n], b = Xi[o] + Xi[o - 1] + Zi[o] + Zi[o - n], d = a * a + b * b; if (a > 0) { const w = 1 + (over - 1) * ((a * a) / d); S[o] = (w * a) / d; T[o] = (-w * b) / d; } }
   for (let it = 0; it < 240; it++) for (let j = 1; j < n - 1; j++) for (let i = 1 + ((j + it) & 1), o = j * n + i; i < n - 1; i += 2, o += 2) {
     const s = S[o], t = T[o]; if (s === 0) continue;
     const p = P[o], q = Q[o], a = X[o], b = X[o - 1], e = Z[o], f = Z[o - n], ai = Xi[o], bi = Xi[o - 1], ei = Zi[o], fi = Zi[o - n];
