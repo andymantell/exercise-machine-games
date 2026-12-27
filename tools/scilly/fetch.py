@@ -35,5 +35,5 @@ get('https://ows.emodnet-bathymetry.eu/wcs?service=WCS&version=2.0.1&request=Get
 get('https://cdn.proj.org/uk_os_OSTN15_NTv2_OSGBtoETRS.tif', f'{pyproj.datadir.get_data_dir()}/uk_os_OSTN15_NTv2_OSGBtoETRS.tif')
 get('https://api.os.uk/downloads/v1/products/OpenMapLocal/downloads?area=SV&format=GML&redirect', f'{RAW}/os/oml.zip')
 os.makedirs(f'{RAW}/bag', exist_ok=True)
-print(f'Now put the five seabed surveys (.bag) in {RAW}/bag: they need a free sign-in, see docs/scilly-map.md')
+print(f'Now put the seabed surveys in {RAW}/bag and {RAW}/cco by hand: docs/scilly-map.md')
 zipfile.ZipFile(f'{RAW}/os/oml.zip').extractall(f'{RAW}/os/oml')
