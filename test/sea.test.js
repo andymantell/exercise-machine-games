@@ -171,3 +171,14 @@ test('a wake follows anything that moves like a boat, a ship on rails too', asyn
   const f = waveMaking({ length: 68, beam: 12, draught: 3 }, 6);
   assert.ok(f > 100 && f < 1e6, `${f}`);
 });
+
+test('the stream among the real islands stays a stream at every height of tide', async () => {
+  const { readFileSync } = await import('node:fs'), { Heights } = await import('../src/scilly/heights.js');
+  const land = await Heights.load(async (f) => new Response(readFileSync(new URL(`../public/scilly/${f}`, import.meta.url))));
+  const A = GROUND_AREA, c = A.size / (A.n - 1), heights = new Float32Array(A.n * A.n);
+  for (let j = 0, o = 0; j < A.n; j++) for (let i = 0; i < A.n; i++) heights[o++] = land.at(A.x0 + i * c, A.z0 + j * c);
+  for (const level of [-3, -2.25, -1, 0, 0.75, 2.5]) {
+    const s = solveStream({ heights, level, range: 5 });
+    for (const hour of [0, 3]) { const { u, v } = s.at(hour); let top = 0; for (let i = 0; i < u.length; i++) { const k = Math.hypot(u[i], v[i]); if (!(k <= top)) top = k; } assert.ok(top < 2.3, `${level} m, hour ${hour}: ${top} m/s`); }
+  }
+});
