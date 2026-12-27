@@ -28,6 +28,9 @@ export const FERRIES = [
   ferry('commodore-brown', 'Commodore', null, null, "St Martin's", 1992, 1999, D(14.3, 3.9, 0.95), 'commodore-brown', [[1992, 1999, 'blue, white band, varnished wheelhouse']],
     [RACE('PUDDI_018'), RACE('PUDDI_201'), RACE('DPEARCE_029')], ['dims', 'service'],
     "The later Commodore, named by Andy and by a Scilly blog that met her at Falmouth in 2010. At the races in 1994 and in other 1990s photographs. Her years are set to follow New Britannic's."),
+  ferry('voyager', "Voyager of St Martin's", 1996, null, "St Martin's", 1996, null, D(15.5, 5.0, 1.25), 'voyager', [[1996, null, 'dark blue, white houses, red strake']],
+    [SIMPLON], ['dims', 'service.0.to', 'liveries.0.from', 'liveries.0.to'],
+    'Drawn from a photograph Andy sent, taken in Hugh Town harbour on 30 June 2014. No published size found: measured off the picture.'),
 
   // --- St Mary's Boatmen's Association, wooden launches
   ferry('guiding-star', 'Guiding Star', 1933, 'Percy Mitchell, Portmellon', STM, 1963, null, D(15.24, 3.32, 0.92), 'guiding-star',

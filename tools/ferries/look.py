@@ -9,7 +9,7 @@ opt = lambda k, d: a[a.index(k) + 1] if k in a else d
 views = opt('--views', 'side,bow,quarter,above').split(',')
 size = int(opt('--size', 960)); lens = float(opt('--lens', 60))
 pos = [q for i, q in enumerate(a) if not q.startswith('--') and not (i and a[i - 1].startswith('--'))]
-VIEWS = dict(side=(90, 4, 1.0), bow=(35, 9, 1.0), quarter=(148, 16, 1.0), above=(60, 38, 1.0), stern=(180, 14, .8), starboard=(-90, 4, 1), ahead=(8, 10, .75), photo=(-33, 11, .8), close=(50, 14, .5), inside=(160, 40, .7))
+VIEWS = dict(side=(90, 4, 1.0), bow=(35, 9, 1.0), quarter=(148, 16, 1.0), above=(60, 38, 1.0), top=(140, 62, .6), stern=(180, 14, .8), starboard=(-90, 4, 1), ahead=(8, 10, .75), photo=(-33, 11, .8), abeam=(58, 9, .8), close=(50, 14, .5), inside=(160, 40, .7))
 for name in pos[1:]:
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bpy.ops.import_scene.gltf(filepath=os.path.join(HERE, 'out', name + '.glb'))
