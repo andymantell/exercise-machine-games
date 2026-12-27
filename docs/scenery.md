@@ -59,6 +59,61 @@ What was built between 1907 and today mostly has **no known year**, so a race in
 that have gone since, such as Carn Thomas school, are not drawn yet. St Martin's Hotel stands from 1989; it was there by 1990, and the
 exact year is **not confirmed**.
 
+## What the 360s show
+
+[360cornwall.uk](https://360cornwall.uk) has 19 panoramas of Scilly, most of them from the air (Andy's find, 2026-12-27; © 360 Cornwall / 3deep Media). They were
+looked at in a browser to learn colours, materials and planting. **None of the pictures is here or in the game**, and none may be.
+
+**Buildings.** Ten of them were lined up with the map from their roofs, well enough to tell one house from the next, and walls and
+roof coverings were read off by eye for 692 buildings: Porthcressa 221, St Mary's Harbour 98, Porthmellon 76, New Grimsby 67, Old Town 62, Bryher 53, Par Beach 39, Old Grimsby 34, Gugh and St Agnes 22, Lower Town 20. `tools/photomap/readings.json` keeps
+which view, and how many metres off. What `facts.json` already had from a photograph was left alone. A wall facing away from the camera was
+taken to be as the ones that show. Slate or scantle (paler, slurried or lichened) is the least sure of the readings.
+
+Colours the game lacks, with a stand-in until it has them:
+
+| Wanted | Buildings |
+|---|---|
+| red hung tiles upstairs on the long walls, white below and on the gables | `w233134941`, `w233164965`, `w233164967`, `w233166480`, `w233166482`, `w993655837`, `w993655838`, `w993655843`, `w993655851`, `w993655852`, `w993655853` |
+| dark red boards | `w1329040059`, `w1329040099`, `w233563883`, `w233939245`, `w233939253` |
+| green metal walls | `w233007282`, `w784313271` |
+| grey hung tiles upstairs on the long walls, white below and on the gables | `w233166472`, `w993655844` |
+
+At 184 outlines the 2023 laser survey finds nothing standing (gone, newer, or very low). They are on the [photo map](photo-map.md) with that as their
+fault. One Bryher polytunnel outline (row 2100 of `buildings.json` before this) is an open field in the 360. The café on Porthcressa has a curved
+roof with plants growing on it. Harry's Walls, one other ruin and four sunken bunkers were being drawn as roofed buildings, and are left out.
+
+**Season.** The views are of two kinds: early or mid summer (Par Beach, Tean, the Flats, the Daymark), with bright green bracken; and late summer or
+autumn (Bryher, both Grimsbys, Carn Near, Cromwell's, St Agnes, Halangy, Watermill, Pelistry, Peninnis, the harbour), with it rust-orange.
+The pictures are not dated, so that is judged from the plants. Everything from here down is **by eye**: heights against houses, and species a guess from shape.
+
+| Where | Ground |
+|---|---|
+| Shipman Head Down, Castle Down, Chapel Down, Wingletang | low heather, maroon-brown to olive, pale granite paths, rocks white with lichen |
+| Castle Down above New Grimsby | patches of bracken in olive heath, sandy paths |
+| South Tresco, Carn Near to Abbey Pool | wide flat red-brown heath, concrete-grey paths; pale straw-green tussocks of marram on dunes in a strip 30 to 100 m deep behind the beach; mown green field by the Abbey |
+| Samson Hill, Bryher | dark green gorse and bramble with bracken between, narrow yellow-green paths |
+| Gugh | solid bracken, purple heather at the north end, oval mown fields of pale green |
+| Peninnis | olive grass and low heath mottled with bracken; walled green fields to the north |
+| Halangy Down | bracken and olive grass strewn with pale boulders, over an ochre earth cliff 2 to 4 m high and jointed tan slabs |
+| Airport and Porth Hellick side | straw-green mown grass, dark patches of heath, tan rocky shore |
+| Lower Moors | flat reed marsh, olive-gold, with clumps of willow |
+
+**Fields and hedges.** Strips 10 to 20 m wide between clipped evergreen hedges on Bryher, St Martin's (Higher and Lower Town), St Agnes and at Old
+Grimsby. The hedges are dense and dark green, 2 to 4 m high and 1 to 2 m thick. On Bryher some are only banks, lower and brown; on St Agnes they are taller, looser,
+rounder and grey-green; St Martin's has silver-grey shrubs among them. Fields are straw-gold after cutting and lime to olive green later, with brown tilled strips,
+one strip in yellow flower on Bryher, rows of vines east of Higher Town, and polytunnels on Bryher and at Higher Town.
+
+**Trees.** Flat-topped dark pines on bare trunks at Watermill, Pelistry and the Barnaby Lane end of St Agnes, and in belts across Tresco north and south of the Great Pool, with grey dead
+ones on the ridge above New Grimsby. Dense rounded dark green woods at Higher Town and in the middle of Bryher. Golden-green scrub on Carn Thomas. Palms and
+cordylines along the green at Porthcressa and in gardens. Dark pine and scrub on the south side of the Garrison.
+
+**Shore.** From the top: a band of pale grey-white boulders or cobbles (Old Town, Green Bay, Periglis), golden-tan ones below it, black-brown weed on the lowest,
+then orange-brown weed breaking the surface for 30 to 100 m out. Sand is white when dry and honey when wet, with two dark lines of wrack along most beaches. Offshore, dark
+beds of weed over turquoise. White-grey blocks of rock armour at the east end of Porthcressa. Carns are rounded grey-pink, white and orange with lichen on top.
+
+**Hugh Town.** Bare stone and white or cream render about equally, ochre lichen on ridges and many slates, many box dormers, solar panels, white shelters set into the
+Porthcressa promenade wall, wooden steps to the beach, a run of pastel cottages along the Parade, and boat sheds at Porthmellon with brown-red roofs and grey board gables.
+
 ## Rebuilding the data
 
 ```

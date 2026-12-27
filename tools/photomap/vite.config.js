@@ -1,0 +1,24 @@
+// The photo map's page, with the game's own islands in its 3D view.
+//   npx vite --config tools/photomap/vite.config.js          to work on it
+//   npx vite build --config tools/photomap/vite.config.js    to publish: everything in tools/photomap/dist/
+import { cpSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { defineConfig } from 'vite';
+
+const here = import.meta.dirname, root = resolve(here, 'page'), game = resolve(here, '../../public'), outDir = resolve(here, 'dist');
+
+export default defineConfig(({ command }) => ({
+  root,
+  base: './',
+  publicDir: command === 'serve' ? game : false,
+  server: { fs: { allow: [resolve(here, '../..')] } },
+  build: { target: 'es2022', outDir, emptyOutDir: true, chunkSizeWarningLimit: 1200 },
+  worker: { format: 'es' },
+  plugins: [{
+    name: 'data', apply: 'build',
+    closeBundle() { // only the land and what stands on it: the boats are not in this view
+      cpSync(resolve(root, 'map.json'), resolve(outDir, 'map.json'));
+      for (const d of ['scenery', 'scilly']) cpSync(resolve(game, d), resolve(outDir, d), { recursive: true });
+    },
+  }],
+}));
