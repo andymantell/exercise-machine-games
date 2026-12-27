@@ -29,6 +29,15 @@ test('the Road, St Mary\'s Sound and the open sea are water', () => {
     assert.ok(map.at(p.x, p.z) < -6, ref);
   }
 });
+test('the seabed surveys are in: the harbour has its depth, the flats dry and the channels do not', async () => {
+  const at = async (x, z) => { await map.want(x, z, 60); return map.at(x, z); };
+  assert.ok(await at(261, -944) < -4.5, 'the Scillonian\'s berth'); // she draws about 3 m
+  const p = fromGridRef('SV88401320'); // sand between Tresco and Samson: dry at low water springs, awash at high
+  const flat = await at(p.x, p.z);
+  assert.ok(flat > -3.2 && flat < 2, `Tresco flats ${flat}`);
+  const c = fromGridRef('SV89301200');
+  assert.ok(await at(c.x, c.z) < -8);
+});
 test('no wave has been left standing offshore as a rock', () => {
   // South-east of Peninnis and north-west of Bryher there is nothing but deep water.
   for (const [ref, r] of [['SV92500850', 700], ['SV84001750', 700]]) {
