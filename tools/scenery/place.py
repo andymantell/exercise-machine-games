@@ -95,11 +95,12 @@ def looks(tags, area, tall, old, x, z):
     if kind in HALL:
         return ("granite" if r < 0.5 else "render"), "slate", 3
     if old:
-        return ("granite" if r < 0.7 else "limewash"), ("scantle" if r < 0.5 else "slate"), 1
+        return ("granite" if r < 0.64 else "limewash" if r < 0.84 else "white"), ("scantle" if r < 0.4 or r > 0.9 else "slate"), 1
     if area < 45:
         return ("granite" if r < 0.5 else "render"), ("slate" if r < 0.6 else "pantile"), 2
-    wall = "granite" if r < 0.34 else "limewash" if r < 0.5 else "render" if r < 0.86 else "cream"
-    return wall, ("slate" if r < 0.62 else "asbestos" if r < 0.9 else "scantle"), 1
+    wall = "white" if r < 0.42 else "render" if r < 0.62 else "granite" if r < 0.78 else "cream" if r < 0.92 else "grey"
+    s = r * 7.3 % 1
+    return wall, ("slate" if s < 0.5 else "asbestos" if s < 0.86 else "brown"), 1
 
 
 def faces(ring, k, blocks):
@@ -162,6 +163,8 @@ def dormers(block, x, z, h):
     return out[:5]
 
 
+survey = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "survey1906.json")))
+then, since = set(survey["on"]), set(survey["off"])       # on the map of 1906, and not on it
 rows, stats = [], {k: 0 for k in ("measured", "guessed", "skipped", "chimneys", "dormers")}
 errors, roofs = [], {r: 0 for r in ROOFS}
 dm = lambda v: int(round(v * 10))
@@ -200,6 +203,8 @@ for k, (b, (centre, own)) in enumerate(zip(buildings, found)):
     ca, sa = np.cos(angle), np.sin(angle)
     blocks, samples = [], []
     old = any(poly.distance(Point(x, z)) < 3 for x, z, _ in listed)
+    listed_here = old
+    old = old or ref in then
     measured = False
     if not rects:
         stats["skipped"] += 1
@@ -258,7 +263,7 @@ for k, (b, (centre, own)) in enumerate(zip(buildings, found)):
     stats["dormers"] += len(out)
     X, Z = dm(ring[0][0]), dm(ring[0][1])
     rows.append([
-        int(re.sub(r"\D", "", ref)), fact.get("from", 0), fact.get("to", 0), X, Z, dm(base), dm(foot) - 3, wall, cover, opening,
+        int(re.sub(r"\D", "", ref)), fact.get("from", 1907 if ref in since and not listed_here else 0), fact.get("to", 0), X, Z, dm(base), dm(foot) - 3, wall, cover, opening,
         [v for s in stacks for v in (dm(s[0]) - X, dm(s[1]) - Z, dm(s[2]), s[3])],
         [v for p in ring for v in (dm(p[0]) - X, dm(p[1]) - Z)],
         [v for cx, cz, a, l, w, r in blocks for v in
