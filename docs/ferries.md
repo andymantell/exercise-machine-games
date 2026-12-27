@@ -1,0 +1,64 @@
+# The ferries and the boats that follow the races
+
+Researched and modelled 2026-12-27. The list the game reads is `src/boats/ferries/index.js`; this page says how sure each
+part of it is. Andy grew up with these boats: Andy's word wins.
+
+## Open questions
+
+1. **Which boat was Commodore?** Two boats have that name in the sources.
+   - *New Britannic* (Ramsgate 1930, a Dunkirk Little Ship) was sold in 1965, went to Weymouth, then to Bryher, and was
+     renamed Commodore ([National Historic Ships 543](https://www.nationalhistoricships.org.uk/register/543)). Wikipedia has
+     her in Scilly 1976 to 1991, when new rules ended her passenger work. She is `commodore`.
+   - A [Scilly blog of July 2010](http://scillywebcam.blogspot.com/2010/07/blog-post_27.html) has a blue launch with a
+     varnished house at Falmouth: "I think this is the old Commodore which started at Bryher Boats and then moved to
+     St.Martins". New Britannic was in Kent by then, so this is another boat. One that looks the same follows the races
+     in photographs of 1994 and the 1990s. She is `varnished-launch`, with no name on her bow until somebody who knows
+     says so. She might also be Enterprise.
+2. **What did Enterprise look like?** Known: built 1986, at St Martin's 1993 to 2007, then at St Agnes, 66 passengers. No
+   photograph found. `enterprise` is an ordinary launch of the right size standing in for her.
+3. **Vanguard** (St Martin's, late 1970s) and **Voyager of St Martin's** (1996) are not in the game: no picture or size.
+4. **Not modelled yet, for want of good references:** Spirit of St Agnes, Tresco's jetboats, Faldore II, and the
+   12-passenger boats of today (Sea Quest, Calypso, Crusader, Blue Hunter).
+
+## Where the looks come from
+
+Photographs were looked at, not copied: none are in the game or the repository.
+
+| Boats | Seen in |
+|---|---|
+| Today's fleet, and the wooden launches still working | [Ian Boyle's pages at Simplon](https://www.simplonpc.co.uk/Scilly2008.html), July 2008 |
+| Kingsley II, Golden Spray, Lily of Laguna, Buccaneer, Surprise, Kingfisher and Springfield in the 1990s, and the two unnamed launches | race photographs in the [Cornish Pilot Gig Association collection](https://www.cornishmemory.com/): each boat's `sources` gives the numbers |
+| Commodore | photographs of New Britannic, one as she came away from Scilly |
+| Nemo, Gondolier, Lily of Laguna in the 1960s | a coloured postcard of the Old Quay, about 1960 |
+| Swordfish II | [scillyoldboatman.uk](https://www.scillyoldboatman.uk/) |
+| Black Swan, Firethorn | single photographs |
+
+Lengths, and most years, are from the [Association's own history](https://www.scillyboating.co.uk/history), National
+Historic Ships, the accident report on Surprise and Wikipedia. Beams and hull shapes were mostly measured off
+photographs, so they are estimates; each entry's `estimated` list says so. Southern Queen's looks are a guess on her
+registered size.
+
+**When each boat changed colour is rarely known.** A livery's years are the photograph's date stretched to the next change
+there is evidence of.
+
+## The models
+
+`tools/ferries/` draws every boat from her measurements in Blender's Python, with the shading baked in:
+
+    python3 -m venv /tmp/bl && /tmp/bl/bin/pip install bpy pillow      # bpy 5.3.1
+    /tmp/bl/bin/python tools/ferries/build.py [name ...]               # 30 models, about 40 s, into tools/ferries/out
+    node tools/ferries/pack.mjs                                        # into public/models/ferries and seats.js
+    /tmp/bl/bin/python tools/ferries/look.py DIR name --views side,bow # stills to hold against photographs
+
+`pack.mjs` packs whatever is in `out/`, so build them all first. `yard.py` has the parts (hull, houses, fittings) and
+`boats.py` a function for each boat. A model is 11 to 18 thousand triangles, about 150 kB, and 8 to 12 draw calls. A
+livery can repaint `hull`, `topstrake`, `boot`, `antifoul`, `strake`, `rail`, `cabin` and `roof`; where a boat was
+altered, the livery names another model. The lettering is Liberation Sans and Serif, drawn as shapes.
+
+## The people aboard
+
+They are not in the models. `board(boat, year, { seed, full, towards, cheer })` in `src/boats/ferries/passengers.js`
+returns an object to add to the boat: people on her benches, a third of them standing as in the photographs, somebody at
+the wheel, heads turned to the race, a few waving or taking pictures. It costs two draw calls a boat. Clothes follow the
+year: oilskins and navy in 1983, bright waterproofs in the 1990s and paler colours in 2008 are from photographs; the
+1960s are estimated.
