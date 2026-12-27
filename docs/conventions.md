@@ -5,7 +5,7 @@ runs the frame. Each part starts as a placeholder that keeps to the contract bel
 
 | Folder | What | Contract |
 |---|---|---|
-| `src/scilly/` | land, seabed, tide heights, navigation marks | `createGeography(ctx)`, documented in `index.js` |
+| `src/scilly/` | land, seabed, tide heights, navigation marks | `createGeography(ctx)`, documented in `index.js`; the data is in `scilly-map.md` |
 | `src/scenery/` | buildings, quays, walls, plants | `createScenery(ctx, geography)`, documented in `index.js` |
 | `src/sea/` | sea, sky, light, weather, what the water does to a hull | "The sea" below |
 | `src/boats/gigs/`, `ferries/`, `scillonians/` | the catalogue, one list per fleet; models in `public/models/<fleet>/` | "Boats" below |
@@ -21,7 +21,7 @@ there yet, and draw what has since gone.
 - 1 unit = 1 metre. **Y up, +X east, +Z south** (north is -Z).
 - The origin is British National Grid E 90000, N 10000 (EPSG:27700), so `x = E - 90000`, `z = 10000 - N`.
   `src/app/grid.js` converts, and reads references such as `SV 9020 1085`.
-- `y = 0` is mean sea level (Ordnance Datum Newlyn is close to it but not the same: say which a height came from).
+- `y = 0` is mean sea level (at Scilly, 0.29 m above the local Ordnance Datum that surveys use, and 3.20 m above chart datum).
   The tide moves the water, never the land.
 - A **heading** is radians about +Y: forward is `(sin h, cos h)` in x, z, and it grows to port. A **bearing** is
   compass degrees from grid north. `bearingOf` and `headingOf` convert.
@@ -31,17 +31,21 @@ there yet, and draw what has since gone.
 
 ```js
 const sea = await createSea({ renderer, scene, env, bathymetry, conditions });
-sea.setConditions(c);                       // src/sea/conditions.js
+await sea.setConditions(c);                 // src/sea/conditions.js; a second or two, the old sea runs on meanwhile
 sea.sample(x, z, t, out);                   // { y, nx, ny, nz, vx, vy, vz, depth } on the CPU, as drawn, any time t
 sea.update(dt, t, camera);                  // once a frame
 sea.render(scene, camera);                  // instead of renderer.render
-sea.addWake(hull); sea.splash({ x, z, vx, vz, strength });
+sea.addWake(hull); sea.removeWake(hull); sea.splash({ x, z, vx, vz, strength }); // a hull no longer stepped loses her wake by herself
 const hull = createHull({ length, beam, draught, freeboard, mass, ... });
 hull.place(x, z, heading, speed);
 hull.addForce(F, worldPoint);               // oars, rudder, wind; cleared by each step
 hull.step(dt, sea, t);                      // buoyancy, waves, resistance, grounding. dt = 1/120 s
 hull.position, hull.quaternion, hull.velocity, hull.heading, hull.yawRate
 ```
+
+Changing the light: a material lit by three.js needs nothing. The solid world is drawn first and the water over it, so
+everything solid, the seabed too, belongs in the scene as usual; what should be drawn over the water (spray, glass in
+front of it) goes in `sea.over`.
 
 The sea owns everything the water does to a hull. The race owns what the crew does. `env` (`src/app/env.js`) holds
 the uniforms for sun, sky and haze and the scene's lights: the sea sets their values, everyone else only reads them.
