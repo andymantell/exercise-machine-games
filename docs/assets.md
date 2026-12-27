@@ -5,3 +5,6 @@ Everything in the game that somebody else made: data, textures, models, fonts, s
 | Asset | Where it is used | Source | Author | Licence | Fetched |
 |---|---|---|---|---|---|
 | Barlow and Barlow Condensed | text on screen, loaded from Google Fonts | <https://fonts.google.com/specimen/Barlow> | Jeremy Tribby | SIL Open Font Licence 1.1 | loaded at run time |
+| Land heights (`public/scilly/`), LiDAR terrain model 2023 and composite 2022, 1 m | the islands, see [scilly-map.md](scilly-map.md) | <https://environment.data.gov.uk/survey> | Environment Agency. © Environment Agency copyright and/or database right 2023. All rights reserved. | Open Government Licence v3.0 | 2026-12-27 |
+| Seabed depths (`public/scilly/`), EMODnet Digital Bathymetry (DTM 2022) | the seabed | <https://doi.org/10.12770/ff3aff8a-cff1-44a3-a2c8-1910bf109f85> | EMODnet Bathymetry Consortium (2022) | CC BY 4.0, not for navigation | 2026-12-27 |
+| OS OpenMap Local, tile SV, foreshore and tide lines | sorts rocks from waves when the map is built | <https://api.os.uk/downloads/v1/products/OpenMapLocal> | Ordnance Survey. Contains OS data © Crown copyright and database right 2026 | Open Government Licence v3.0 | 2026-12-27 |

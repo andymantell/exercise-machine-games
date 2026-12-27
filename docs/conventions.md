@@ -5,7 +5,7 @@ runs the frame. Each part starts as a placeholder that keeps to the contract bel
 
 | Folder | What | Contract |
 |---|---|---|
-| `src/scilly/` | land, seabed, tide heights, navigation marks | `createGeography(ctx)`, documented in `index.js` |
+| `src/scilly/` | land, seabed, tide heights, navigation marks | `createGeography(ctx)`, documented in `index.js`; the data is in `scilly-map.md` |
 | `src/scenery/` | buildings, quays, walls, plants | `createScenery(ctx, geography)`, documented in `index.js` |
 | `src/sea/` | sea, sky, light, weather, what the water does to a hull | "The sea" below |
 | `src/boats/gigs/`, `ferries/`, `scillonians/` | the catalogue, one list per fleet; models in `public/models/<fleet>/` | "Boats" below |
@@ -21,7 +21,7 @@ there yet, and draw what has since gone.
 - 1 unit = 1 metre. **Y up, +X east, +Z south** (north is -Z).
 - The origin is British National Grid E 90000, N 10000 (EPSG:27700), so `x = E - 90000`, `z = 10000 - N`.
   `src/app/grid.js` converts, and reads references such as `SV 9020 1085`.
-- `y = 0` is mean sea level (Ordnance Datum Newlyn is close to it but not the same: say which a height came from).
+- `y = 0` is mean sea level (at Scilly, 0.29 m above the local Ordnance Datum that surveys use, and 3.20 m above chart datum).
   The tide moves the water, never the land.
 - A **heading** is radians about +Y: forward is `(sin h, cos h)` in x, z, and it grows to port. A **bearing** is
   compass degrees from grid north. `bearingOf` and `headingOf` convert.
