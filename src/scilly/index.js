@@ -10,6 +10,7 @@
 //   places                { id: { name, x, z } } the sea marks standing in ctx.year: buoys, beacons, lights (marks-data.js)
 //   update(camera, dt, sea, time)  once a frame (streaming, level of detail, buoys and lights)
 //   setMaterial(material) the scenery's ground material, in place of the plain one here
+//   setCarve(fn)          the scenery's say in where the land is not drawn, under its quays (mesh.js)
 //   heights               the maps themselves (heights.js)
 import * as THREE from 'three';
 import { Heights } from './heights.js';
@@ -46,6 +47,7 @@ export async function createGeography(ctx) {
     depthTexture: { texture, minx: heights.x0, minz: heights.z0, size: heights.size, cell: heights.base },
     places,
     setMaterial: (m) => land.setMaterial(m),
+    setCarve: (f) => land.setCarve(f),
     update(_, dt, sea, time) {
       const p = camera.position;
       if (eye.distanceToSquared(p) > 900 || heights.pending.size) { eye.copy(p); heights.want(p.x, p.z, FINE_REACH); }

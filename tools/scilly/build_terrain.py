@@ -30,7 +30,7 @@ E0, N1 = 90000 + X0, 10000 - Z0
 N = SIZE // FINE + 1
 # Sheer quay walls (OpenStreetMap), x, z from end to end with the deep water on the right going along: a 2 m cell that
 # straddles one would leave a ramp where a ship lies.
-WALLS = [((229.4, -903.7), (288.2, -982.0))]  # St Mary's quay, harbour side
+WALLS = [((228.6, -904.2), (287.4, -982.5))]  # St Mary's quay, harbour side, where the laser survey's deck ends
 
 
 def geotiffs(pattern):

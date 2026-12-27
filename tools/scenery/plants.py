@@ -41,6 +41,9 @@ tall[built > 0] = 0
 cover = np.kron(np.array(Image.open(f"{OUT}/cover.png")), np.ones((CELL, CELL), "u1"))
 grows = np.zeros((N, N), bool)
 grows[Z0C - Z0:Z0C - Z0 + SIZE, X0C - X0:X0C - X0 + SIZE] = np.isin(cover, [CLASSES.index(c) for c in ("heath", "rough", "grass", "field", "wood", "garden", "marsh")])
+for q in json.load(open(f"{OUT}/quays.json"))["quays"]:
+    ring = [((x - X0), (z - Z0)) for x, z, _ in q["ring"]]
+    grows &= rasterize([(Polygon(ring).buffer(6), 0)], (N, N), fill=1, dtype="u1") > 0
 tall[~ndimage.binary_dilation(grows, iterations=3)] = 0
 np.save(f"{WORK}/canopy.npy", (tall * 10).astype("u1"))
 

@@ -13,7 +13,7 @@ import { wrap } from '../../app/grid.js';
 export const KNOT = 0.514444;
 
 // Game x, z, worked from latitude and longitude: the chart's lead in the Sound, and OpenStreetMap's lights, buoys and quay.
-export const QUAY = { root: { x: 224.7, z: -903.3 }, head: { x: 283.5, z: -981.6 } }; // its harbour face, as it is since 2015
+export const QUAY = { root: { x: 228.6, z: -904.2 }, head: { x: 287.4, z: -982.5 } }; // its harbour face, as it is since 2015
 const LEAD = { x: 845.0, z: -952.5 }, LEAD_REAR = { x: 946.3, z: -934.5 }; // the two leading lights: 097 true, 100 on the grid
 const SOUND = [{ x: 1418.4, z: 2107.8 }, { x: -776.1, z: 197.1 }, { x: -1392.2, z: -767.8 }];
 const BOW_FROM_ROOT = 12; // m of quay ahead of her stem, judged from photographs
