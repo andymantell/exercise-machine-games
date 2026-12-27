@@ -65,6 +65,12 @@ Nodes in a **gig**, so the game can row her:
 | `cox` | on the cox's seat |
 | `rudder` | on the pintles, blade trailing aft (-Z) |
 
+Also there: `userData.oar`, `{ inboard, outboard }` in metres from
+the pins. The gigs are built in code (`model: { build }`), not from files: `docs/gigs.md`.
+
+**Open boats and the sea.** A gig's bottom boards are below the waterline, so she carries a mesh named `watermask` that
+writes depth and no colour. Order: boats and people (`renderOrder` 0), the mask (1), the sea (2 or more).
+
 Draw no people in the model; the race adds the crews. In gigs strokeside is
 **starboard**: oars 2, 4 and 6 are out to starboard (-X), 1, 3 and 5 to port (`docs/races.md`). The game reads the
 side from the sign of the oar's x, and each rower sits on the side away from their oar.
