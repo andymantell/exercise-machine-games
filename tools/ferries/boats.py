@@ -98,7 +98,7 @@ def windscreen(b, s, w, h, y, mat, rake=.18, wing=.75, taper=.8, centre=True, th
         wall(M, q, [rect(.05, .06, L - .06, h - .09)], mat, th=th, r=.02)
 
 
-def open_house(b, z0, z1, w0, w1, y0, y1, h, mats=('cabin', 'cabin_in', 'roof'), side=None, front=3, rake=.22, tumble=.1, hood=.35, trim=None, wing=None, door=False, camber=.07, sill=.33, split=.26):
+def open_house(b, z0, z1, w0, w1, y0, y1, h, mats=('cabin', 'cabin_in', 'roof'), side=None, front=3, rake=.22, tumble=.1, hood=.35, trim=None, wing=None, door=False, camber=.07, sill=.33, split=.26, vee=None):
     """A small wheelhouse open at the back: z0 aft, z1 its front, w0 and w1 its half widths there. y0 and y1 are the
     height of its foot aft and forward, h the height of its eaves above the water."""
     M = b.M
@@ -114,7 +114,11 @@ def open_house(b, z0, z1, w0, w1, y0, y1, h, mats=('cabin', 'cabin_in', 'roof'),
         P, Q = V(*p), V(*q)
         W = (P - Q).length
         wall(M, (P, Q, V(*top(q[0], q[2], rq)), V(*top(p[0], p[2], rp))), wins or [rect(.06, H1 * sill, W - .06, H1 - .09)], cab, inn, trim=trim)
-    if front == 3:
+    if front == 'vee':  # two halves meeting at a peak amidships; `vee` gives the windows of each, port then starboard
+        sw = .36
+        pane((w1, y1, z1 - sw), (0, y1, z1), rake, rake, vee[0]((w1 ** 2 + sw ** 2) ** .5, H1))
+        pane((0, y1, z1), (-w1, y1, z1 - sw), rake, rake, vee[1]((w1 ** 2 + sw ** 2) ** .5, H1))
+    elif front == 3:
         pane((c, y1, z1), (-c, y1, z1), rake, rake)
         pane((w1, y1, z1 - sw), (c, y1, z1), rake, rake)
         pane((-c, y1, z1), (-w1, y1, z1 - sw), rake, rake)
@@ -133,7 +137,8 @@ def open_house(b, z0, z1, w0, w1, y0, y1, h, mats=('cabin', 'cabin_in', 'roof'),
     out = [(-(w0 * (1 - k) + o), z0 - hood), (w0 * (1 - k) + o, z0 - hood), (w1 * (1 - k) + o, z1 - sw - rake + o * .5)]
     out += [(c * (1 - k), z1 - rake + o + .04), (-c * (1 - k), z1 - rake + o + .04)] if front == 3 else [(w1 * (1 - k) + o, z1 - rake + o + .04), (-(w1 * (1 - k) + o), z1 - rake + o + .04)]
     out += [(-(w1 * (1 - k) + o), z1 - sw - rake + o * .5)]
-    if front != 3: out = [out[0], out[1], out[3], out[4]]
+    if front == 'vee': out = [out[0], out[1], out[2], (0, z1 - rake + o + .04), out[5]]
+    elif front != 3: out = [out[0], out[1], out[3], out[4]]
     slab(M, out, h - .01, h + .035, roof, camber=camber, under=inn)
     if wing:  # the shaped cheek that carries the hood
         for sd in (1, -1):
@@ -166,10 +171,11 @@ def scilly_mast(b, p, h, mat, dome=True, horn=False):
 
 def commodore():
     """New Britannic of 1930, renamed Commodore for Scilly. The hull is measured off broadside photographs of her; the
-    short house and the colours are from the photograph of her as she came away from Scilly."""
+    short house and the colours are from Andy's photograph of her at St Martin's with her name on the house, and one of
+    her in slings as she came away from Scilly."""
     H = Hull(16.46, 4.75, .58,
              sheer=[(0, 1.08), (.1, 1.02), (.35, .98), (.6, 1.04), (.68, 1.12), (.76, 1.40), (.84, 1.66), (.92, 1.80), (1, 1.96)],
-             strake=[(0, .93), (.1, .88), (.35, .84), (.6, .92), (.68, .99), (.76, 1.12), (.84, 1.28), (.92, 1.45), (1, 1.64)],
+             strake=[(0, .93), (.1, .88), (.35, .84), (.6, .92), (.68, .99), (.76, 1.06), (.84, 1.18), (.92, 1.33), (1, 1.52)],
              rake=.12, foot=.75, transom=.42,
              form=dict(deck=[(0, .70), (.1, .84), (.28, .97), (.46, 1), (.65, .97), (.8, .82), (.9, .57), (.96, .30), (1, .025)]))
     H.keel, H.stemhead = 1.02, .1
@@ -178,26 +184,46 @@ def commodore():
     fore, aft, sole = .70, .085, -.02
     decks(b, fore, aft, sole, drop=.10)
     well(b, aft, fore, sole, ribs=.42)
-    H.bar(M, 'strake', H.strake, .004, .995, (.055, .085), round_=True, transom=True)
+    H.bar(M, 'strake', H.strake, .004, .995, (.065, .11), round_=True, transom=True)
     H.bar(M, 'rail', None, .0, .995, (.05, .075), inner=.13, transom=True)
     # the pair of rubbing pieces on her quarters, where she lay alongside
     for y0, a, c in ((.56, .18, .62), (.24, .22, .56)):
-        H.bar(M, 'hull', lambda s, y0=y0: y0 + .04 * (s - .4), a, c, (.03, .05), round_=True, n=24)
-    zf = b.z(.835, 1.6)
-    open_house(b, b.z(.715, 1.3), zf, 1.42, 1.22, 1.16, 1.60, 2.62, rake=.30, tumble=.12, hood=.42, wing=.30, split=.52,
-               side=lambda W, h: [[(.42, h * .36), (W * .86, h * .36), (W * .93, h * .9), (.42, h * .9)]])
-    for sd in (1, -1):  # portholes under the foredeck
-        p = H.at(.80, 1.33, sd, .012)
-        M.tube([p, p + V(sd * .012, 0, .004)], .095, BLACK, 14); M.tube([H.at(.80, 1.33, sd, .02) + V(0, .1 * math.cos(a), .1 * math.sin(a)) for a in [2 * math.pi * i / 14 for i in range(14)]], .014, '#b99a55', 5, closed=True)
+        H.bar(M, 'hull', lambda s, y0=y0: y0 + .04 * (s - .4), a, c, (.05, .085), round_=True, n=24)
+    z0, z1 = b.z(.715, 1.3), b.z(.835, 1.6)
+    open_house(b, z0, z1, 1.42, 1.22, 1.16, 1.60, 2.62, front='vee', rake=.24, tumble=.10, hood=.42, wing=.30, trim='#2b2e33',
+               vee=(lambda W, h: [rect(.14, h * .30, W * .50, h * .86), rect(W * .54, h * .30, W - .16, h * .86)],
+                    lambda W, h: [rounded(rect(.20, h * .22, W - .16, h * .84), .14, 5)]),
+               side=lambda W, h: [rounded([(.42, h * .16), (W * .84, h * .40), (W * .90, h * .80), (.46, h * .80)], .12, 5)])
+    for sd in (1, -1):
+        # her name on a blue board over the quarter window
+        k = .90 + .10 * .06
+        p, q = V(sd * 1.42 * k, 2.53, z0 + .30), V(sd * 1.26 * k, 2.53, z1 - .62)
+        m, d = (p + q) / 2 + V(sd * .035, 0, 0), (q - p).normalized()
+        M.box(tuple(m), (.025, .15, (q - p).length), '#2f4f9a', math.atan2(d.x, d.z))
+        flat_text(M, 'COMMODORE', .135, '#e8dfe0', SANS, m + V(sd * .016, 0, 0), d * -sd, (0, 1, 0), 1.05)
+        # a porthole under the foredeck, and forward of it one that has been plated over and painted
+        for s, y, glass, ring in ((.80, 1.33, BLACK, '#e9e7e0'), (.865, 1.45, 'topstrake', 'topstrake')):
+            p = H.at(s, y, sd, 0); n = (H.at(s, y, sd, 1) - p).normalized()
+            u = n.cross(V(0, 1, 0)).normalized(); v = u.cross(n)
+            M.tube([p - n * .02, p + n * .012], .095, glass, 14)
+            M.tube([p + n * .012 + u * .1 * math.cos(a) + v * .1 * math.sin(a) for a in [2 * math.pi * i / 14 for i in range(14)]], .016, ring, 5, closed=True)
+    # what the photograph shows lying on the house: long bearers, planks and a folded ladder, and the aerial on its red float
+    for x in (-.95, .95): M.tube([(x, 2.74, z0 - .3), (x * .9, 2.74, z1 - .7)], .022, '#5d6066', 5)
+    M.box((-.55, 2.75, (z0 + z1) / 2 - .1), (.24, .05, 1.9), '#cfc9ba', .10)
+    M.box((-.25, 2.79, (z0 + z1) / 2 - .25), (.20, .05, 1.7), '#8b8577', -.06)
+    M.box((.30, 2.77, (z0 + z1) / 2), (.30, .06, 1.6), '#4b4740', .04)
+    M.ball((.05, 2.80, z1 - .85), .10, '#d8392b', .9, 10, 7)
+    aerial(M, (.05, 2.84, z1 - .85), 1.5, (.0, -.12))
+    # the capstan on her foredeck, starboard of the post
+    cz = b.z(.905); cy = H.sheer(.905) - .10
+    M.tube([(-.34, cy, cz), (-.34, cy + .10, cz), (-.34, cy + .16, cz), (-.34, cy + .34, cz), (-.34, cy + .40, cz), (-.34, cy + .46, cz)], [.17, .16, .10, .11, .17, .13], '#7d838b', 14)
     for z, x in ((b.z(.93), 0),): post(M, (x, H.sheer(.93) - .1, z), .42, .055, '#3a2a20')
     for sd in (1, -1): post(M, (sd * 1.05, H.sheer(.03) - .1, b.z(.045)), .32, .05, '#3a2a20')
     rope_coil(M, (.45, H.sheer(.9) - .06, b.z(.9)))
     flagstaff(b)
     for s, sd in ((.55, 1), (.32, 1), (.55, -1), (.32, -1)): tyre(M, H, s, sd)
-    lifebuoy(M, (0, 2.76, b.z(.76)), 'y')
-    for sd in (1, -1): H.text(M, 'COMMODORE', .915, 1.60, .20, '#1c1e22', SANS, sd, 1.1, H.strake)
+    lifebuoy(M, (.62, H.sheer(.04) + .05, b.z(.045)), 'y', base='#c9302a')
     flat_text(M, 'COMMODORE', .16, '#1c1e22', SANS, (0, 1.0, H.z(0, 1.0) - .012), (-1, 0, 0), (0, 1, 0), 1.1)
-    aerial(M, (.7, 2.68, b.z(.74)), 1.6)
     return b
 
 
@@ -620,10 +646,10 @@ def lily_of_laguna_1990s():
     return b
 
 
-def varnished_launch(name=None):
-    """The blue launch with the varnished house seen at the races in 1994 and through the 1990s, and what looks like
-    the same boat at Falmouth in 2010, where a Scilly writer took her for the old Commodore of St Martin's. No
-    photograph shows her name. Lines measured off the Falmouth picture."""
+def commodore_brown():
+    """The later Commodore of St Martin's: Andy knows her by this name, and so did a Scilly writer who met her at
+    Falmouth in 2010. Seen at the races in 1994 and through the 1990s with her varnished house. Lines measured off the
+    Falmouth picture. No photograph shows her name on her bow, so it is on her stern only, which is a guess."""
     H = Hull(14.3, 3.9, .55,
              sheer=[(0, 1.02), (.2, .95), (.42, .98), (.50, 1.06), (.57, 1.32), (.7, 1.48), (.85, 1.70), (1, 2.02)],
              strake=[(0, .86), (.2, .79), (.42, .81), (.57, .88), (.7, 1.0), (.85, 1.17), (1, 1.42)], rake=.14, foot=.5, transom=.35)
@@ -634,6 +660,7 @@ def varnished_launch(name=None):
     decks(b, fore, aft, sole, drop=.05)
     well(b, aft, fore, sole)
     H.bar(M, 'strake', H.strake, .004, .995, (.05, .075), round_=True, transom=True)
+    H.bar(M, 'hull', lambda s: .42 + .10 * max(0, s - .3), .12, .56, (.04, .07), round_=True, n=24)  # the rubbing piece on her quarter
     H.bar(M, 'rail', None, 0, .995, (.05, .07), inner=.14, transom=True)
     open_house(b, b.z(.555), b.z(.80), 1.42, 1.12, 1.24, 1.56, 2.62, mats=('wood', 'wood', 'wood'), rake=.42, tumble=.13, hood=.50, wing=.34, camber=.07, split=.42,
                side=lambda W, h: [[(W * .06, h * .22), (W * .40, h * .27), (W * .40, h * .86), (W * .06, h * .86)], [(W * .45, h * .28), (W * .76, h * .33), (W * .76, h * .86), (W * .45, h * .86)],
@@ -649,7 +676,7 @@ def varnished_launch(name=None):
     fenders(b, (.12, .32), .14, '#d9402f'); fenders(b, (.66,), .2, '#d9402f')
     for sd in (1, -1):
         sausage(M, H, .48, sd, WHITE, .4, .6, .1)
-        if name: H.text(M, name, .915, 1.50, .17, '#1c1e22', SANS, sd, 1.1, H.strake)
+    flat_text(M, 'COMMODORE', .15, WHITE, SANS, (0, .62, H.z(0, .62) - .012), (-1, 0, 0), (0, 1, 0), 1.1)
     return b
 
 
@@ -1066,7 +1093,7 @@ BASE = dict(stem='#ece9e0', transom=None, antifoul='#6d2327', boot='#ece9e0', st
             seat='#c3ccca', sole='#8d8576', panel='#d9cda6', cabin='#efede6', cabin_in='#dfe0da', roof='#efede6', wood='#8a4f27', gap='#3a2c20', glass='#22303a')
 BLUE1, PALE = '#2f7fc1', '#a9d3e6'
 BUILDS = {
-    'commodore': (commodore, dict(hull='#3f86bd', topstrake='#eeece4', boot='#eeece4', antifoul='#5a2a26', strake='#b2402f', rail='#22201f', stem='#4a3428', deck='#9a9d98', inside='#d5d8d2', seat='#b79a72', roof='#e6e4dc')),
+    'commodore': (commodore, dict(hull='#3f86bd', topstrake='#eeece4', boot='#eeece4', antifoul='#5a2a26', strake='#c5362c', rail='#3a3d45', stem='#b98b3e', deck='#7e848c', inside='#e4e0cc', seat='#8a5a3c', roof='#8f949a')),
     'enterprise': (enterprise, dict(hull='#e9e7df', topstrake='#e9e7df', boot='#27407a', antifoul='#27407a', strake='#27407a', rail='#27407a', deck='#9db4c4', inside='#d5dde0', seat='#c3ccca')),
     'guiding-star': (lambda: guiding_star(True), dict(hull='#2b86c9', topstrake='#f1efe8', strake='#b3262c', rail='#3a94d2', deck='#3a94d2', inside='#b07a3e', seat='#7fb7d8', antifoul='#5b2226', roof='#3a94d2', stem='#6f5a48', sole='#8d8576')),
     'guiding-star-1963': (lambda: guiding_star(False), dict(hull='#f0eee6', topstrake='#f0eee6', strake='#2b6fae', rail='#2b6fae', deck='#8fb4cc', inside='#cfdcdf', seat='#b79a72', antifoul='#5b2226', stem='#f0eee6')),
@@ -1086,7 +1113,7 @@ BUILDS = {
     'gondolier': (gondolier, dict(hull='#5c7c92', topstrake='#1f2226', boot='#c4ccd0', antifoul='#3a2f2c', strake='#1f2226', rail='#8a6a43', deck='#a5794a', inside='#8a5a33', seat='#8a5a33', wood='#8f4a26', stem='#5c7c92')),
     'lily-of-laguna': (lily_of_laguna, dict(hull='#9c4a34', topstrake='#e9e7df', boot='#9c4a34', antifoul='#6d2327', strake='#e9e7df', rail='#a5895f', deck='#a5895f', inside='#e2e2da', seat='#a5895f', stem='#e9e7df')),
     'lily-of-laguna-1990s': (lily_of_laguna_1990s, dict(hull='#a5dcae', topstrake='#f1efe8', boot='#f1efe8', antifoul='#5b2226', strake='#a83a2c', rail='#f1efe8', deck='#cfd8d0', inside='#dfe6e0', seat='#c9bda2', roof='#f1efe8', stem='#f1efe8')),
-    'varnished-launch': (varnished_launch, dict(hull='#2f7fc4', topstrake='#f1efe8', boot='#2f7fc4', antifoul='#5b2226', strake='#c03a30', rail='#3a2720', wood='#6b3d26', deck='#a9b4b8', inside='#c9d3d2', seat='#b79a72', stem='#2f7fc4')),
+    'commodore-brown': (commodore_brown, dict(hull='#2f7fc4', topstrake='#f1efe8', boot='#2f7fc4', antifoul='#5b2226', strake='#c03a30', rail='#3a2720', wood='#6b3d26', deck='#a9b4b8', inside='#c9d3d2', seat='#b79a72', stem='#2f7fc4')),
     'pale-blue-launch': (pale_blue_launch, dict(hull='#6fbfe6', topstrake='#efece2', boot='#6fbfe6', antifoul='#4a2226', strake='#b8402f', rail='#26211f', deck='#c4c9c6', inside='#e6e2d6', seat='#b9b2a2', stem='#efece2')),
     'springfield': (springfield, dict(hull='#f1f2ee', topstrake='#f1f2ee', boot='#4a5560', antifoul='#4a5560', strake='#1f5a3c', rail='#2f8a58', deck='#dfe3dc', inside='#e6e8e0', seat='#c9bda2', roof='#f1f2ee', stem='#f1f2ee')),
     'southern-queen': (southern_queen, dict(hull='#2f5b3c', topstrake='#e9e7df', boot='#ece9e0', antifoul='#5b2226', strake='#e9e7df', rail='#a5895f', deck='#9d9a8c', inside='#d5d8d2', seat='#b79a72', stem='#2f5b3c')),
