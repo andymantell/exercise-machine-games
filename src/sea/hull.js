@@ -10,8 +10,8 @@ export function createHull({ length, beam, draught, mass }) {
   const F = new THREE.Vector3(), s = {}, e = new THREE.Euler(0, 0, 0, 'YXZ');
   let heading = 0, yawRate = 0, torque = 0, pitch = 0, roll = 0, vp = 0, vr = 0;
   const wetted = 0.75 * length * (beam + 2 * draught); // m2, rough
-  // Along: friction and form together, about 0.0045 of the wetted area. Across: a flat plate as deep as she sits.
-  const along = 0.5 * RHO * wetted * 0.0045, across = 0.5 * RHO * length * draught * 1.1;
+  // Along: friction and form together, about 0.0032 of the wetted area. Across: a flat plate as deep as she sits.
+  const along = 0.5 * RHO * wetted * 0.0032, across = 0.5 * RHO * length * draught * 1.1;
   const inertia = (mass * length * length) / 14;
   const hull = {
     position, velocity, quaternion, mass,

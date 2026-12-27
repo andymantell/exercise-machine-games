@@ -61,11 +61,13 @@ Nodes in a **gig**, so the game can row her:
 |---|---|
 | `oar_1` to `oar_6` | between the thole pins. 1 is bow, 6 is stroke. The oar lies straight out from the boat, level, blade square, its own axes parallel to the boat's |
 | `seat_1` to `seat_6` | on top of the thwart, where that rower sits |
+| `stretcher_1` to `stretcher_6` | the middle of the foot bar in front of that rower (optional) |
 | `cox` | on the cox's seat |
 | `rudder` | on the pintles, blade trailing aft (-Z) |
 
-Draw no people in the model; the race adds the crews. Which side each oar is on comes from the model itself (the sign of
-the oar's x), so model each gig as she was.
+Draw no people in the model; the race adds the crews. In gigs strokeside is
+**starboard**: oars 2, 4 and 6 are out to starboard (-X), 1, 3 and 5 to port (`docs/races.md`). The game reads the
+side from the sign of the oar's x, and each rower sits on the side away from their oar.
 
 ## Phone, licences and honesty
 

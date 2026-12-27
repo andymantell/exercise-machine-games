@@ -14,18 +14,22 @@ npm run build    # static build in dist/, relative paths
 npm test         # under Node
 ```
 
-**Where it is now:** the base. An open sea and a plain gig to row on it. The islands, the gigs, the ferries, the sea
-and the races are being built into it. `docs/conventions.md` says how they fit together.
+**Where it is now:** you can race. Five real courses, a year from 1963, your gig, the other crews and the sea. The
+islands, the gigs, the ferries and the sea itself are being built into it; `docs/conventions.md` says how they fit.
 
 You give the power and the cox steers. **Space** or **ROW** is one stroke; **A** or **Auto-row** rows by
 itself; **C** or the view button changes the camera; the left and right arrow keys override the cox, for testing.
 
-Switches, after `?` or `#`, joined by `&`: `sea=calm|light|fresh|rough`, `gig=ID`, `year=1965`, `at=SV90201085`,
-`brg=300`, `cam=0..3`, `auto`, `watts=`, `spm=`, `dpr=1`, `fps`, `go` (skip the menu).
+Switches, after `?` or `#`, joined by `&`: `cam=0..3`, `auto`, `watts=`, `spm=`, `dpr=1`, `fps`. `go` skips the menu;
+with it, `race=nut-rock|st-agnes|turks-head|old-wreck|morley-cup`, `gig=ID`, `year=1970`, `others=7`,
+`level=fun|fair|hard`, `sea=calm|light|fresh|rough`, `seed=1`, or `session=ID` for training.
 
 ## How it works
 
 - **Machines** (`src/trainers/`, `docs/trainers.md`): each machine has a small adapter; the game sees only strokes.
 - **Rowing** (`src/race/rowing.js`): each stroke's energy becomes a push on the hull; the cox works a rudder.
   Its stated approximations are at the top of the file.
+- **Races** (`src/race/`, sources in `docs/races.md`): each course is a line down real water. The other crews row at their
+  own power and pace and never look at where you are, so there is no rubber band. In a fair race your own race pace moves
+  the gig as a sound club crew's does, so a child and an adult can both race; "true watts" turns that off.
 - **Sessions** (`src/workout/`, `docs/plans/workouts.md`): timed, distance and interval sessions, riders, under-14 rules.
