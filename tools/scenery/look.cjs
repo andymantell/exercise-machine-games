@@ -12,7 +12,7 @@ const { chromium } = require('playwright');
   await p.waitForFunction(() => window.__ready || window.__error, null, { timeout: 100000 });
   await p.evaluate(() => { window.requestAnimationFrame = () => 0; }); // the game's own loop would move the camera back
   await p.addStyleTag({ content: 'body > *:not(#view) { display: none !important }' });
-  for (const [i, v] of views.entries()) {
+  for (const [i, v] of [[0, views[0]], ...views.entries()]) { // the first is drawn twice: a page's first still comes out without its boulders
     const info = await p.evaluate(async ([ex, ey, ez, tx, ty, tz, fov]) => {
       const g = window.__game, c = g.ctx.camera;
       c.position.set(ex, ey, ez); c.fov = fov; c.updateProjectionMatrix(); c.lookAt(tx, ty, tz); c.updateMatrixWorld();

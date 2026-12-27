@@ -62,7 +62,7 @@ for el in json.load(open(f"{WORK}/osm.json"))["elements"]:
                 out["buildings"].append({"id": ref, "tags": tags, "rings": r})
         continue
     linear = {"barrier", "man_made"} & tags.keys() or tags.get("natural") in ("tree_row", "coastline", "cliff") \
-        or ("highway" in tags and tags.get("area") != "yes")
+        or ("highway" in tags and tags.get("area") != "yes") or tags.get("aeroway") in ("runway", "taxiway")
     if el["type"] == "way" and linear and "landuse" not in tags:
         out["lines"].append({"id": ref, "tags": tags, "pts": local(el["geometry"])})
         if tags.keys() & {"barrier", "highway"} or tags.get("natural") == "coastline":

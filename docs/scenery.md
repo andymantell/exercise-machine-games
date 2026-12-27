@@ -15,8 +15,9 @@ It is made to be seen from a boat. Nothing here is meant to be walked round.
 | Field walls, retaining walls, the Garrison walls | lines from OpenStreetMap, heights off the LiDAR (`tools/scenery/walls.py`) | a field wall the survey could not see is drawn 1.15 m high, an **estimate** |
 | Sea wall on Town Beach | traced on the LiDAR, it is not on the map | measured |
 | Boulders and carns | every knob of rock the LiDAR shows more than 0.55 m clear of what is round it (`tools/scenery/rocks.py`) | place, height and width measured; the shape of each stone is **made up** |
-| Trees, bushes, hedges | places and heights from the LiDAR; hedge lines from the map | measured; the species are not known |
-| Ground kind and colour | map land use, Sentinel-2 in May, LiDAR roughness | measured at 10 m; the fine grain is made up. Heath and rough ground are greened in patches for summer bracken, by eye |
+| Trees, bushes, hedges | places and heights from the LiDAR; hedge lines from the map | measured; the species are not known. Pines are the tall trees that are darkest from space and as green in March as in July (`plants.py`), which picks out the belts the 360s show on Tresco, at Watermill and at Pelistry. Which garden trees in Hugh Town are palms is **made up** |
+| Ground kind and colour | map land use, Sentinel-2 in June and July, LiDAR roughness | measured at 10 m; the fine grain is made up. The colours are lifted by one amount everywhere, by eye |
+| Bracken, heather and dunes | bracken dies back to brown each winter, so it is where the ground is much greener in July than in March; heather is what is brown in both; dunes are smooth, pale ground within 90 m of a beach (`cover.py`) | measured at 10 m, with limits set by eye |
 
 Photographs (Wikimedia Commons, Geograph, listed building texts) were looked at and are not shipped.
 
@@ -69,17 +70,20 @@ roof coverings were read off by eye for 692 buildings: Porthcressa 221, St Mary'
 which view, and how many metres off. What `facts.json` already had from a photograph was left alone. A wall facing away from the camera was
 taken to be as the ones that show. Slate or scantle (paler, slurried or lichened) is the least sure of the readings.
 
-Colours the game lacks, with a stand-in until it has them:
+These finishes were added to `WALLS` for them:
 
-| Wanted | Buildings |
+| Finish | Buildings |
 |---|---|
 | red hung tiles upstairs on the long walls, white below and on the gables | `w233134941`, `w233164965`, `w233164967`, `w233166480`, `w233166482`, `w993655837`, `w993655838`, `w993655843`, `w993655851`, `w993655852`, `w993655853` |
 | dark red boards | `w1329040059`, `w1329040099`, `w233563883`, `w233939245`, `w233939253` |
 | green metal walls | `w233007282`, `w784313271` |
 | grey hung tiles upstairs on the long walls, white below and on the gables | `w233166472`, `w993655844` |
 
-At 184 outlines the 2023 laser survey finds nothing standing (gone, newer, or very low). They are on the [photo map](photo-map.md) with that as their
-fault. One Bryher polytunnel outline (row 2100 of `buildings.json` before this) is an open field in the 360. The café on Porthcressa has a curved
+At 184 outlines the 2023 laser survey finds nothing standing (gone, newer, or very low). Glasshouses are kept, since the laser goes through glass. So are any the
+360s show. Of the rest, 45 with flat ground are left out, and 12 whose map number is later than the survey are
+drawn from 2024 (**an inference** from the number, not a known date). A swimming pool drawn as a building is left out too.
+
+Where a 360 and an earlier photograph disagreed, the roof was taken from the 360, which looks down on it, and the wall from the photograph, which is nearer. One Bryher polytunnel outline (row 2100 of `buildings.json` before this) is an open field in the 360. The café on Porthcressa has a curved
 roof with plants growing on it. Harry's Walls, one other ruin and four sunken bunkers were being drawn as roofed buildings, and are left out.
 
 **Season.** The views are of two kinds: early or mid summer (Par Beach, Tean, the Flats, the Daymark), with bright green bracken; and late summer or
@@ -92,7 +96,7 @@ The pictures are not dated, so that is judged from the plants. Everything from h
 | Castle Down above New Grimsby | patches of bracken in olive heath, sandy paths |
 | South Tresco, Carn Near to Abbey Pool | wide flat red-brown heath, concrete-grey paths; pale straw-green tussocks of marram on dunes in a strip 30 to 100 m deep behind the beach; mown green field by the Abbey |
 | Samson Hill, Bryher | dark green gorse and bramble with bracken between, narrow yellow-green paths |
-| Gugh | solid bracken, purple heather at the north end, oval mown fields of pale green |
+| Gugh | solid bracken, purple heather at the north end (the satellite puts the heather at the south end instead, and the game follows it), oval mown fields of pale green |
 | Peninnis | olive grass and low heath mottled with bracken; walled green fields to the north |
 | Halangy Down | bracken and olive grass strewn with pale boulders, over an ochre earth cliff 2 to 4 m high and jointed tan slabs |
 | Airport and Porth Hellick side | straw-green mown grass, dark patches of heath, tan rocky shore |
