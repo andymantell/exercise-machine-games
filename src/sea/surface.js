@@ -124,15 +124,18 @@ void main() {
   if (sg < 0.32) {
     // Off the waves' own slope with a little of the ripples': the rest would only scatter single pixels.
     vec3 Ns = normalize(vec3(-s.x - rs.x * 0.35, 1.0, -s.y - rs.y * 0.35)); R = reflect(-V, Ns); R.y = abs(R.y) + 0.002;
-    vec3 a = (uView * vec4(vP, 1.0)).xyz, d = (uView * vec4(R, 0.0)).xyz; float st = max(0.12, dist * 0.02), t = st, hit = 0.0; vec2 h = vec2(0.0);
-    float j = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))); t *= 0.5 + j;
-    for (int i = 0; i < 20; i++) {
+    vec3 a = (uView * vec4(vP, 1.0)).xyz, d = (uView * vec4(R, 0.0)).xyz; float st = max(0.10, dist * 0.016), t = st, hit = 0.0; vec2 h = vec2(0.0);
+    for (int i = 0; i < 24; i++) {
       vec3 p = a + d * t; if (p.z > -0.3) break;
       vec2 u = vec2(uProj[0][0] * p.x + uProj[2][0] * p.z, uProj[1][1] * p.y + uProj[2][1] * p.z) / -p.z * 0.5 + 0.5;
       if (u.x < 0.0 || u.x > 1.0 || u.y > 1.0 || u.y < 0.0) break;
       float z = viewZ(u), g = -p.z - z;
-      if (g > 0.0 && g < st * 2.5 + t * 0.12 && z < 30000.0) { h = u; hit = 1.0; break; }
-      t += st; st *= 1.35;
+      if (g > 0.0 && g < st * 2.5 + t * 0.12 && z < 30000.0) {
+        // Close in on where the ray met it.
+        float lo = t - st / 1.28, up = t;
+        for (int k = 0; k < 4; k++) { float m = 0.5 * (lo + up); vec3 c = a + d * m; vec2 w = vec2(uProj[0][0] * c.x + uProj[2][0] * c.z, uProj[1][1] * c.y + uProj[2][1] * c.z) / -c.z * 0.5 + 0.5; if (-c.z > viewZ(w)) { up = m; u = w; } else lo = m; }
+        h = u; hit = 1.0; break; }
+      t += st; st *= 1.28;
     }
     if (hit > 0.0) {
       // Only what stands above the water: the seabed is on screen behind the surface too.
@@ -186,7 +189,7 @@ export class Surface {
       uScene: { value: null }, uDepth: { value: null }, uFoamTex: { value: foamTexture() }, uRes: { value: new THREE.Vector2() },
       uDrift: { value: new THREE.Vector2() }, uWind: { value: new THREE.Vector2() }, uSkyE: { value: new THREE.Vector3() }, uMilk: { value: 0 },
       uProj: { value: new THREE.Matrix4() }, uProjInv: { value: new THREE.Matrix4() }, uView: { value: new THREE.Matrix4() },
-      uAbsorb: { value: new THREE.Vector3(0.34, 0.072, 0.060) }, uBack: { value: new THREE.Vector3(0.0026, 0.0040, 0.0048) },
+      uAbsorb: { value: new THREE.Vector3(0.34, 0.072, 0.060) }, uBack: { value: new THREE.Vector3(0.0055, 0.0090, 0.0100) },
       uTide: { value: 0 }, uFan: { value: new THREE.Vector4() }, uEye: { value: new THREE.Vector2() },
     };
     this.material = new THREE.ShaderMaterial({

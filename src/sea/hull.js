@@ -90,6 +90,7 @@ export function createHull({ length: L, beam: B, draught: T, freeboard = 0.5, ma
   const hull = {
     position, velocity, quaternion, mass, length: L, beam: B, draught: T, freeboard,
     wetted: wet, aground: false,
+    steps: 0, plunge: 0, // plunge: how fast the bow is going into the water, m/s
     speed: 0, // m/s through the water, ahead
     get heading() { return heading; },
     get yawRate() { return yawRate; },
@@ -109,18 +110,23 @@ export function createHull({ length: L, beam: B, draught: T, freeboard = 0.5, ma
     // Calm-water resistance at a speed, N.
     resistance(u) {
       const a = Math.abs(u); if (a < 0.01) return 0;
-      const Cf = 0.075 / (Math.log10(Math.max(1e5, (a * L) / NU)) - 2) ** 2, Fr = a / Math.sqrt(G * L), r = 0.5 / Math.max(Fr, 0.05);
-      const wave = mass * G * cw * (Fr < 0.5 ? Math.exp(-(r * r - 1) * 1.35) : 1);
-      return Math.sign(u) * (0.5 * RHO * wet * Cf * rough * a * a + wave);
+      const Cf = 0.075 / (Math.log10(Math.max(1e5, (a * L) / NU)) - 2) ** 2;
+      return Math.sign(u) * (0.5 * RHO * wet * Cf * rough * a * a + hull.waveMaking(a));
+    },
+    // The part of it that goes into her wake.
+    waveMaking(u) {
+      const r = 0.5 / Math.max(u / Math.sqrt(G * L), 0.05);
+      return mass * G * cw * (r > 1 ? Math.exp(-(r * r - 1) * 1.35) : 1);
     },
     step(dt, sea, t) {
-      since += dt;
+      since += dt; hull.steps++;
       if (since > 0.15) { keep(sea); since = 0; }
       ride(t);
       const level = waves.level, fx = Math.sin(heading), fz = Math.cos(heading), [cx, cz] = waves.current;
       if (hull.fresh) { position.y = level + h[n >> 1]; hull.fresh = false; }
       let Y = -mass * G, P = 0, Q = 0, A = 0, X = 0, N = 0, wa = 0, wb = 0, ground = 0;
       const vx = velocity.x - cx, vz = velocity.z - cz, u0 = vx * fx + vz * fz, v0 = vx * fz - vz * fx, sp = Math.sin(pitch);
+      hull.plunge = w[n - 1] - velocity.y - vp * s[n - 1] + (u0 - va[n - 1]) * sa[n - 1];
       let area = 0; const bed = sea.ground ?? DEEP;
       for (let j = 0; j < n; j++) {
         const y = position.y + ks[j] + sp * s[j], d = level + h[j] - y, full = -ks[j];

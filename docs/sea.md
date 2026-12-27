@@ -13,6 +13,8 @@ Owned by the sea thread. The contract with boats and scenery is in [conventions.
 | `surface.js` | the water's look |
 | `sky.js`, `sun.js` | sun position for the date, air, clouds, fog, and the scene's lights taken from them |
 | `hull.js` | what the water does to a hull |
+| `kelvin.js`, `wake.js` | wakes from ship-wave theory, laid along each boat's track; oars' puddles |
+| `spray.js` | drops off blades and bows, bursts on steep rock |
 | `conditions.js` | the presets |
 
 One sea, two readers: the boats and the picture add up the same waves from the same tables, so a boat rides the wave
@@ -57,7 +59,8 @@ a sea that the archive's single swell train leaves out. To be repeated on the be
 ## Hulls
 
 Strip theory, listed at the top of `hull.js`. A gig is fitted to about 320 N at 7 knots, an estimate from the race
-thread built on a published 7 knots for good crews; no measured gig resistance was found. Metacentric heights and roll
+thread built on a published 7 knots for good crews; no measured gig resistance was found. Her wake's height comes
+from the wave-making part of that resistance, about 8 cm at 7 knots. Metacentric heights and roll
 damping are estimates. `test/sea.test.js` holds the checks.
 
 The lid that keeps the sea out of an open boat (`watermask`, conventions.md "Boats") is drawn between the solid world and
