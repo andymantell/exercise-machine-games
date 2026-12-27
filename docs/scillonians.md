@@ -63,3 +63,6 @@ alongside. In life she has usually sailed by the time of an evening race. For te
 (or a ship's id), `?shipat=` seconds along, `?stay=` seconds at the quay.
 
 The quay was extended by 25 m in 2015 (Maritime Journal, on Red7Marine's works). The berth here is on the quay as it is now, whatever the year.
+
+Her bow lies 17 m from the root of the quay. Photographs put it there to within about 5 m, and the bed is deeper there than further in
+(5.1 m below the game's zero against 4.4 m at 12 m). Scillonian III still touches by about 0.2 m at the lowest spring tides.
