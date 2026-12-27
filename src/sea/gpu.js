@@ -34,15 +34,15 @@ void main() {
   }
   float hs = h;
   vec2 fu = au(p, uFetchArea, ${FETCH_AREA.n}.0);
-  vec4 f0 = texture(uFetch, vec3(fu, 0.0)), f1 = texture(uFetch, vec3(fu, 1.0));
+  vec4 f0 = texture(uFetch, vec3(fu, 0.0)), f1 = texture(uFetch, vec3(fu, 1.0)), g0 = texture(uFetch, vec3(fu, 2.0)), g1 = texture(uFetch, vec3(fu, 3.0));
   float cap = min(1.0, depth * uCap);
   for (int i = uNS; i < uN; i++) {
     vec4 c = texelFetch(uComp, ivec2(i, uRow), 0);
     if (c.w <= 0.0) continue;
     vec4 u = texelFetch(uComp, ivec2(i, 0), 0);
     int q = int(u.w); vec4 pick = vec4(equal(ivec4(q & 3), ivec4(0, 1, 2, 3)));
-    float row = q < 4 ? dot(f0, pick) : dot(f1, pick);
-    float A = texture(uAmp, vec2((row + 0.5) / ${NFETCH}.0, (float(i - uNS) + 0.5) / float(uN - uNS))).r * cap * c.w;
+    float row = q < 4 ? dot(f0, pick) : dot(f1, pick), gain = q < 4 ? dot(g0, pick) : dot(g1, pick);
+    float A = texture(uAmp, vec2((row + 0.5) / ${NFETCH}.0, (float(i - uNS) + 0.5) / float(uN - uNS))).r * gain * cap * c.w;
     float a = dot(c.xy, x) + c.z;
     h += A * cos(a); d -= u.xy * (A * sin(a));
   }
@@ -126,9 +126,9 @@ export class SeaGpu {
     const env = new Uint16Array(n2 * 4 * NSWELL / 2), H = THREE.DataUtils.toHalfFloat;
     for (let m = 0; m < ns; m++) { const e = w.field.envs[m], b = (m >> 1) * n2 * 4 + (m & 1) * 2; for (let i = 0; i < n2; i++) { env[b + i * 4] = H(e[i * 2]); env[b + i * 4 + 1] = H(e[i * 2 + 1]); } }
     u.uEnv.value = dataTex(env, SWELL_AREA.n, SWELL_AREA.n, THREE.RGBAFormat, THREE.HalfFloatType, THREE.LinearFilter, NSWELL / 2);
-    const fe = new Uint16Array(f2 * ND);
-    for (let d = 0; d < ND; d++) { const F = w.fetch[d], b = (d >> 2) * f2 * 4 + (d & 3); for (let i = 0; i < f2; i++) fe[b + i * 4] = H(F[i]); }
-    u.uFetch.value = dataTex(fe, FETCH_AREA.n, FETCH_AREA.n, THREE.RGBAFormat, THREE.HalfFloatType, THREE.LinearFilter, 2);
+    const fe = new Uint16Array(f2 * ND * 2); // the fetch's table rows, then what the stream makes of each direction
+    for (let d = 0; d < ND; d++) { const F = w.fetch[d], b = (d >> 2) * f2 * 4 + (d & 3); for (let i = 0; i < f2; i++) { fe[b + i * 4] = H(F[i]); fe[b + (f2 * ND) + i * 4] = H(w.gain[d][i]); } }
+    u.uFetch.value = dataTex(fe, FETCH_AREA.n, FETCH_AREA.n, THREE.RGBAFormat, THREE.HalfFloatType, THREE.LinearFilter, 4);
     u.uAmp.value = dataTex(half(w.amps), NFETCH, w.nw, THREE.RedFormat, THREE.HalfFloatType, THREE.LinearFilter);
     this.comp = new Float32Array(N * (LEVELS + 1) * 4);
     u.uComp.value = dataTex(this.comp, N, LEVELS + 1, THREE.RGBAFormat, THREE.FloatType);
@@ -173,7 +173,8 @@ export class SeaGpu {
     this.ripples = out.map((r) => { r[3] = a; return r; }); this.rippleMss = mss;
   }
 
-  advance(dt) { const c = this.waves.current; this.drift[0] += c[0] * dt; this.drift[1] += c[1] * dt; }
+  // The stream at the eye carries the ripples and foam round it.
+  advance(dt, x, z) { const c = this.waves.streamAt(x, z); this.drift[0] += c[0] * dt; this.drift[1] += c[1] * dt; }
   // Where the windows are now; then draw(), once the wakes have been laid into them.
   move(t, x, z) {
     const w = this.waves, u = this.pShape.uniforms, N = w.count;

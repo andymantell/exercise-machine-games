@@ -83,7 +83,7 @@ export class Wakes {
     for (let i = 0; i < POINTS - 1; i++) { const a = i * 2; idx.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); }
     geo.setIndex(idx); geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3));
     const mesh = new THREE.Mesh(geo, this.material); mesh.frustumCulled = false; this.scene.add(mesh);
-    this.boats.set(hull, { mesh, pose, more, body, track: [], U: 0, steps: -1, idle: 0 });
+    this.boats.set(hull, { mesh, pose, more, body, track: [], U: 0, steps: -1, idle: 0, off: [0, 0] });
   }
   remove(hull) { const b = this.boats.get(hull); if (!b) return; this.scene.remove(b.mesh); b.mesh.geometry.dispose(); this.boats.delete(hull); }
 
@@ -93,11 +93,12 @@ export class Wakes {
   }
 
   update(dt) {
-    const [ox, oz] = this.gpu.drift; // tracks are kept in the water, which the stream carries
     for (const [h, b] of this.boats) {
       // A hull nobody steps any more (the race is over) takes her wake with her.
       if (h.steps === b.steps) { b.idle += dt; if (b.idle > 8) { this.remove(h); continue; } } else b.idle = 0;
       b.steps = h.steps;
+      // Tracks are kept in the water, which the stream carries.
+      const cur = this.gpu.waves.streamAt(h.position.x, h.position.z), ox = (b.off[0] += cur[0] * dt), oz = (b.off[1] += cur[1] * dt);
       const f = [Math.sin(h.heading), Math.cos(h.heading)], x = h.position.x + (f[0] * h.length) / 2 - ox, z = h.position.z + (f[1] * h.length) / 2 - oz;
       b.U += (Math.max(0, h.speed) - b.U) * (1 - Math.exp(-dt / 1.5)); // the pattern follows her mean speed, not each stroke
       const lam = Math.max(1.5, (2 * Math.PI * Math.max(b.U, 1) ** 2) / G), step = ((WAKE.length + WAKE.ahead) * lam) / (POINTS - 3), tr = b.track;
@@ -122,6 +123,7 @@ export class Wakes {
       }
       b.pose.needsUpdate = b.more.needsUpdate = b.body.needsUpdate = true;
     }
+    const [ox, oz] = this.gpu.drift;
     this.list.forEach((p, i) => { p.age += dt; const on = p.age < 7; this.puddle.setXYZW(i, p.x + ox, p.z + oz, on ? 1.2 + p.age * 1.1 : 0, 0); this.grown.setXY(i, p.age, on ? p.a : 0); });
     this.puddle.needsUpdate = this.grown.needsUpdate = true;
   }

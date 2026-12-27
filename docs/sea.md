@@ -27,7 +27,7 @@ one or two seconds in workers when the conditions change.
 al. 1973), taking each direction's energy from the fetch that way (Seymour 1977). So the lee of an island is calm.
 
 Stated approximations are at the top of each file. The main ones: nothing reflects off rocks or quays; short waves do
-not bend over the bed; the tide does not change during a race; surf is where linear waves reach breaking height, not a
+not bend over the bed; the tide's height and stream do not change during a race; surf is where linear waves reach breaking height, not a
 simulation of a breaker.
 
 **White water on the shore** is drawn, not solved: a band along every rock and beach, as wide and as white as the waves

@@ -15,7 +15,7 @@
 import * as THREE from 'three';
 
 const RHO = 1026, G = 9.81, NU = 1.19e-6; // sea water at about 13 C
-const STILL = { level: 0, count: 0, ns: 0, current: [0, 0], at: () => 20 }, DEEP = () => -20; // a sea without waves, for tests that pass none
+const STILL = { level: 0, count: 0, ns: 0, streamAt: () => [0, 0], at: () => 20 }, DEEP = () => -20; // a sea without waves, for tests that pass none
 const clamp = (x, a, b) => (x < a ? a : x > b ? b : x);
 
 export function createHull({ length: L, beam: B, draught: T, freeboard = 0.5, mass, gm, clinker = B < 2.5, rollDamping, strips = 9 }) {
@@ -52,11 +52,11 @@ export function createHull({ length: L, beam: B, draught: T, freeboard = 0.5, ma
 
   // The sea at each strip, from the sea's own waves (see ride below).
   const h = new Float64Array(n), sa = new Float64Array(n), sb = new Float64Array(n), w = new Float64Array(n), va = new Float64Array(n), vb = new Float64Array(n);
-  let R = null, I = null, C, S, use, count = 0, waves = null, since = 9, depth = 10, ox = 0, oz = 0;
+  let R = null, I = null, C, S, use, count = 0, waves = null, stream = [0, 0], since = 9, depth = 10, ox = 0, oz = 0;
   const keep = (sea) => {
     const now = sea.waves ?? STILL;
     if (waves !== now) { waves = now; R = new Float64Array(waves.count); I = new Float64Array(waves.count); C = new Float64Array(waves.count); S = new Float64Array(waves.count); use = new Int32Array(waves.count); }
-    depth = waves.at(position.x, position.z, R, I);
+    depth = waves.at(position.x, position.z, R, I); stream = waves.streamAt(position.x, position.z);
     const fx = Math.sin(heading), fz = Math.cos(heading);
     count = 0;
     for (let q = 0; q < waves.count; q++) {
@@ -122,7 +122,7 @@ export function createHull({ length: L, beam: B, draught: T, freeboard = 0.5, ma
       since += dt; hull.steps++;
       if (since > 0.15) { keep(sea); since = 0; }
       ride(t);
-      const level = waves.level, fx = Math.sin(heading), fz = Math.cos(heading), [cx, cz] = waves.current;
+      const level = waves.level, fx = Math.sin(heading), fz = Math.cos(heading), [cx, cz] = stream;
       if (hull.fresh) { position.y = level + h[n >> 1]; hull.fresh = false; }
       let Y = -mass * G, P = 0, Q = 0, A = 0, X = 0, N = 0, wa = 0, wb = 0, ground = 0;
       const vx = velocity.x - cx, vz = velocity.z - cz, u0 = vx * fx + vz * fz, v0 = vx * fz - vz * fx, sp = Math.sin(pitch);
