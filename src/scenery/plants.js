@@ -111,14 +111,31 @@ export async function createPlants(ctx, load) {
     }
     full.computeBoundingSphere();
     for (const l of levels) { l.instanceColor = full.instanceColor; l.instanceMatrix = full.instanceMatrix; l.boundingSphere = full.boundingSphere; group.add(l); }
-    blocks.push({ levels, kind, at: full.boundingSphere });
+    blocks.push({ levels, kind, at: full.boundingSphere, wide: key.split(',').map((v, i) => (i < 2 ? Math.floor(v / 5) : v)).join() });
   }
+  // Far off, five blocks by five are drawn as one, to save draw calls, and farther still some of them are left out:
+  // they are put in a mixed order, so that those left are spread about.
+  const wide = new Map();
+  for (const b of blocks) { if (!wide.has(b.wide)) wide.set(b.wide, []); wide.get(b.wide).push(b); }
+  const groups = [...wide.values()].map((parts) => {
+    const kind = parts[0].kind, all = new THREE.InstancedMesh(far[kind], many, parts.reduce((s, b) => s + b.levels[0].count, 0)), join = (get) => { const a = new Float32Array(parts.reduce((s, b) => s + get(b).length, 0)); let o = 0; for (const b of parts) { a.set(get(b), o); o += get(b).length; } return a; };
+    all.instanceMatrix = new THREE.InstancedBufferAttribute(join((b) => b.levels[0].instanceMatrix.array), 16); all.instanceColor = new THREE.InstancedBufferAttribute(join((b) => b.levels[0].instanceColor.array), 3);
+    const m = all.instanceMatrix.array, c = all.instanceColor.array, swap = (a, w, i, j) => { for (let k = 0; k < w; k++) { const t = a[i * w + k]; a[i * w + k] = a[j * w + k]; a[j * w + k] = t; } };
+    for (let i = all.count - 1; i > 0; i--) { const j = Math.floor(rand(i) * (i + 1)); swap(m, 16, i, j); swap(c, 3, i, j); }
+    all.computeBoundingSphere(); group.add(all);
+    return { parts, kind, all, count: all.count, at: all.boundingSphere };
+  });
   return {
     group,
     update(camera) {
-      for (const b of blocks) {
-        const gap = Math.max(0, b.at.center.distanceTo(camera.position) - b.at.radius), want = gap < 60 ? 0 : gap < 450 ? 1 : b.kind === 2 && gap > 1100 ? -1 : 2;
-        b.levels.forEach((l, i) => { l.visible = i === want; });
+      for (const g of groups) {
+        const off = Math.max(0, g.at.center.distanceTo(camera.position) - g.at.radius), whole = off > 450;
+        g.all.visible = whole && !(g.kind === 2 && off > 1100);
+        g.all.count = Math.ceil(g.count * Math.min(1, Math.max(0.3, 1.35 - off / 2400)));
+        for (const b of g.parts) {
+          const gap = Math.max(0, b.at.center.distanceTo(camera.position) - b.at.radius), want = whole ? -1 : gap < 60 ? 0 : gap < 450 ? 1 : b.kind === 2 && gap > 1100 ? -1 : 2;
+          b.levels.forEach((l, i) => { l.visible = i === want; });
+        }
       }
     },
   };
