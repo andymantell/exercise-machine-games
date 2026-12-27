@@ -1,4 +1,4 @@
-// Feeds a Trainer into the river game's Machine (src/game/machine.js), which takes Machine.stroke(watts) at the
+// Feeds a Trainer into the game's Machine (src/game/machine.js), which takes Machine.stroke(watts) at the
 // start of each stroke. Returns a function that unhooks it.
 export function driveMachine(trainer, machine) {
   return trainer.on('stroke', (s) => machine.stroke(s.power > 0 ? s.power : undefined));

@@ -36,7 +36,7 @@ const rest = (time) => ({ kind: 'rest', time, effort: null, label: 'Rest' });
 const repeat = (n, f) => Array.from({ length: n }, (_, i) => f(i)).flat();
 
 export const SESSIONS = [
-  { id: 'just-row', group: 'Just row', name: 'Just row', blurb: 'No target. Row to the take-out.', blocks: [{ kind: 'free', effort: null, label: 'Row' }], warmable: false, young: true },
+  { id: 'just-row', group: 'Just row', name: 'Just row', blurb: 'No target. Row for as long as you like.', blocks: [{ kind: 'free', effort: null, label: 'Row' }], warmable: false, young: true },
   ...[10, 20, 30, 45].map((m) => ({
     id: `steady-${m}`, group: 'Steady', name: `${m} min`, blurb: `${m} minutes at an easy, conversational effort.`,
     blocks: [work({ time: m * 60, effort: 'steady', label: 'Steady' })], young: m <= 30,

@@ -5,7 +5,7 @@ one machine's own Bluetooth messages into the same normalised stream for every m
 is one small file; no game changes.
 
 ```
- game (river, ...)  <-  Machine (src/game/machine.js)  <-  driveMachine()  <-  Trainer
+ game (gigs, ...)   <-  Machine (src/game/machine.js)  <-  driveMachine()  <-  Trainer
                                                                                |-- Concept2Pm5      (Concept2's own protocol)
                                                                                |-- FtmsTrainer      (Bluetooth FTMS: rowers, cross trainers, bikes)
                                                                                |     '-- YourMachine extends FtmsTrainer   (quirks only)

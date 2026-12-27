@@ -1,0 +1,84 @@
+# Conventions: how the parts of the gig racing game fit together
+
+Read this before adding to the game. `src/main.js` is the app: it makes the renderer, asks each part for its piece and
+runs the frame. Each part starts as a placeholder that keeps to the contract below, and is replaced in place.
+
+| Folder | What | Contract |
+|---|---|---|
+| `src/scilly/` | land, seabed, tide heights, navigation marks | `createGeography(ctx)`, documented in `index.js` |
+| `src/scenery/` | buildings, quays, walls, plants | `createScenery(ctx, geography)`, documented in `index.js` |
+| `src/sea/` | sea, sky, light, weather, what the water does to a hull | "The sea" below |
+| `src/boats/gigs/`, `ferries/`, `scillonians/` | the catalogue, one list per fleet; models in `public/models/<fleet>/` | "Boats" below |
+| `src/race/` | rowing, the cox, opponents, courses, results | |
+| `src/app/` | shared light and air, cameras, grid references | |
+| `src/trainers/`, `src/game/machine.js`, `src/workout/` | exercise machines and sessions | `docs/trainers.md`, `docs/plans/workouts.md` |
+
+`ctx` is `{ renderer, scene, camera, env, year, query }`. `ctx.year` is the year being raced in: leave out what was not
+there yet, and draw what has since gone.
+
+## Space
+
+- 1 unit = 1 metre. **Y up, +X east, +Z south** (north is -Z).
+- The origin is British National Grid E 90000, N 10000 (EPSG:27700), so `x = E - 90000`, `z = 10000 - N`.
+  `src/app/grid.js` converts, and reads references such as `SV 9020 1085`.
+- `y = 0` is mean sea level (Ordnance Datum Newlyn is close to it but not the same: say which a height came from).
+  The tide moves the water, never the land.
+- A **heading** is radians about +Y: forward is `(sin h, cos h)` in x, z, and it grows to port. A **bearing** is
+  compass degrees from grid north. `bearingOf` and `headingOf` convert.
+- Wind and swell are named by where they come **from**, the tidal stream by where it sets **to**.
+
+## The sea
+
+```js
+const sea = await createSea({ renderer, scene, env, bathymetry, conditions });
+sea.setConditions(c);                       // src/sea/conditions.js
+sea.sample(x, z, t, out);                   // { y, nx, ny, nz, vx, vy, vz, depth } on the CPU, as drawn, any time t
+sea.update(dt, t, camera);                  // once a frame
+sea.render(scene, camera);                  // instead of renderer.render
+sea.addWake(hull); sea.splash({ x, z, vx, vz, strength });
+const hull = createHull({ length, beam, draught, freeboard, mass, ... });
+hull.place(x, z, heading, speed);
+hull.addForce(F, worldPoint);               // oars, rudder, wind; cleared by each step
+hull.step(dt, sea, t);                      // buoyancy, waves, resistance, grounding. dt = 1/120 s
+hull.position, hull.quaternion, hull.velocity, hull.heading, hull.yawRate
+```
+
+The sea owns everything the water does to a hull. The race owns what the crew does. `env` (`src/app/env.js`) holds
+the uniforms for sun, sky and haze and the scene's lights: the sea sets their values, everyone else only reads them.
+Use the uniform objects themselves in a shader, not copies.
+
+## Boats
+
+- An entry is plain data with the fields at the top of `src/boats/schema.js`; `test/boats.test.js` checks them all.
+- Every fact has a source in `sources`. Anything judged, measured off a photo or guessed is named in `estimated`.
+- Models are glTF binary (`.glb`), **bow towards +Z, so port is +X**, origin on the centreline amidships at the
+  waterline she floats at with her crew. Meshopt compression is supported. Name materials: a livery recolours by name.
+- `loadBoat(boat, year)` gives a copy in that year's livery. A boat with `model: null` gets a plain hull of her size.
+
+Nodes in a **gig**, so the game can row her:
+
+| Node | Where its origin is |
+|---|---|
+| `oar_1` to `oar_6` | between the thole pins. 1 is bow, 6 is stroke. The oar lies straight out from the boat, level, blade square, its own axes parallel to the boat's |
+| `seat_1` to `seat_6` | on top of the thwart, where that rower sits |
+| `cox` | on the cox's seat |
+| `rudder` | on the pintles, blade trailing aft (-Z) |
+
+Draw no people in the model; the race adds the crews. Which side each oar is on comes from the model itself (the sign of
+the oar's x), so model each gig as she was.
+
+## Phone, licences and honesty
+
+- The target is a powerful Android phone in Chrome (WebGL2). No arrays local to a function in a shader: Andy's
+  phone rejects them. A shader error shows on screen.
+- The game is public on GitHub Pages. Ship only data, images and models whose licence allows it, and list each in
+  `docs/assets.md` (source, author, licence, date). Photographs and charts are for looking at unless licensed.
+- Andy wants facts, not invention. If something is not known, say so in the data and the docs.
+
+## Working together
+
+- Keep to your own folder. `src/main.js`, `index.html` and `src/app/` are the race thread's: ask, or make the change
+  small. To change a contract, tell the threads on both sides of it and change this page in the same PR.
+- There are no checks on GitHub: run `npm test` and `npx vite build --config vite.pages.config.js` before merging.
+- Every push to main publishes <https://andymantell.github.io/exercise-machine-games/>.
+- `node tools/shot.cjs OUT.png "sea=fresh&auto&cam=1" 20` takes a still, with `npm run dev` running.

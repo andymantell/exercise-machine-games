@@ -1,5 +1,5 @@
 // Riders: who is rowing. Each keeps a name, an age, their steady watts and an intensity, in this browser's
-// localStorage. Age decides which sessions they can pick and how the guide talks (sessions.js isYoung).
+// localStorage. Age decides which sessions they can pick and how the cox talks (sessions.js isYoung).
 import { INTENSITY } from './sessions.js';
 
 const STORE = 'white-water.riders';
