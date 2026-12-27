@@ -130,7 +130,7 @@ async function start() {
     const marks = pick.level ? new Marks(course, entries.length) : null;
     if (marks) scene.add(marks.group);
     const spectators = pick.level && q.get('launches') !== '0'
-      ? await createSpectators({ year, course, createHull, seed: pick.seed, heightAt: geography.heightAt }) : null;
+      ? await createSpectators({ year, course, gigs: race.boats, createHull, seed: pick.seed, heightAt: geography.heightAt }) : null;
     for (const b of spectators?.boats ?? []) { scene.add(b.model); sea.addWake(b.hull); }
     fleet = { race, crews, marks, spectators, player: race.player };
   };
@@ -254,7 +254,7 @@ async function start() {
       const { x, z } = hull.position;
       race.step(STEP, time, running ? controls.steer : 0);
       if (live && race.state === 'racing') rowed += Math.hypot(hull.position.x - x, hull.position.z - z);
-      spectators?.step(STEP, sea, time, race.boats.reduce((a, b) => a + b.s, 0) / race.boats.length, race.state === 'ready' || race.state === 'lining up' ? 0 : player.crew.speed);
+      spectators?.step(STEP, sea, time, race.state === 'ready' || race.state === 'lining up' ? 0 : player.crew.speed);
     }
     env.uniforms.uTime.value = time;
     for (const b of race.boats) {
