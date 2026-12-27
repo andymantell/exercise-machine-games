@@ -10,6 +10,7 @@ import { createGeography } from './scilly/index.js';
 import { createScenery } from './scenery/index.js';
 import { boat as boatById, BOATS } from './boats/catalogue.js';
 import { loadBoat } from './boats/load.js';
+import { createScillonian } from './boats/scillonians/traffic.js';
 import { GigCrew, poseOars } from './race/rowing.js';
 import { ConnectPanel, driveMachine } from './trainers/index.js';
 import { Machine, bindControls } from './game/machine.js';
@@ -57,6 +58,9 @@ async function start() {
   scene.add(scenery.group);
   status('Waiting on the tide…');
   const sea = await createSea({ ...ctx, bathymetry: geography.heightAt, conditions: CONDITIONS[q.get('sea')] ?? CONDITIONS.light });
+
+  const scillonian = await createScillonian(ctx, sea);
+  if (scillonian) scene.add(scillonian.group);
 
   status('Launching the gig…');
   const gig = boatById(q.get('gig')) ?? BOATS.find((b) => b.kind === 'gig');
@@ -167,6 +171,7 @@ async function start() {
     env.follow(hull.position);
     geography.update(camera, dt);
     scenery.update(camera, dt);
+    scillonian?.update(dt, time);
     sea.update(dt, time, camera);
     sound.set(0, Math.abs(crew.speed));
 
@@ -186,7 +191,7 @@ async function start() {
     }
     if (!q.has('shot')) requestAnimationFrame(frame);
   }
-  window.__game = { ctx, geography, scenery, sea, hull, crew, machine, controls, model, gig, frame, finish, get time() { return time; }, get workout() { return workout; } };
+  window.__game = { ctx, geography, scenery, sea, scillonian, hull, crew, machine, controls, model, gig, frame, finish, get time() { return time; }, get workout() { return workout; } };
   frame();
   window.__ready = true;
 }
