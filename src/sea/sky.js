@@ -170,7 +170,7 @@ export class Sky {
         void main() { vec3 d = normalize(vD); vec2 uv = skyUv(d); vec4 a = mix(textureLod(uSkyA, uv, 0.0), textureLod(uSkyB, uv, 0.0), uSkyMix);
           // The sun's disc (half a degree), and the glare round it that an eye or a lens adds.
           float c = dot(d, uSunDir), r = acos(clamp(c, -1.0, 1.0));
-          vec3 s = uSunDisc * (smoothstep(0.0052, 0.0042, r) * 60.0 + 0.55 * exp(-r * 42.0) + 0.05 * exp(-r * 9.0));
+          vec3 s = uSunDisc * ((1.0 - smoothstep(0.0042, 0.0052, r)) * 60.0 + 0.55 * exp(-r * 42.0) + 0.05 * exp(-r * 9.0));
           o = vec4(a.rgb + s * a.a * a.a, 1.0); }`,
     }));
     this.dome.frustumCulled = false; this.dome.renderOrder = -1000;

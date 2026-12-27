@@ -123,3 +123,16 @@ test('she grounds on a beach instead of sinking through it', () => {
   for (let i = 0; i < 120 * 40; i++) h.step(1 / 120, beach, 0);
   assert.ok(h.aground && h.position.z < 60 && Math.hypot(h.velocity.x, h.velocity.z) < 0.2, `${h.position.z}`);
 });
+
+test('a wake keeps inside Kelvin\'s wedge and runs a wavelength at a time', async () => {
+  const { kelvinMaps, WAKE } = await import('../src/sea/kelvin.js');
+  const m = kelvinMaps(), { w, h, length, ahead, half } = WAKE, q = 4, at = (x, y) => m[(q * h + Math.floor((y / half) * h)) * w + Math.floor(((x + ahead) / (length + ahead)) * w)];
+  let inside = 0, outside = 0;
+  for (let x = 1; x < 5; x += 0.05) for (let y = 0; y < half; y += 0.05) { const e = at(x, y) ** 2; if (y < x * Math.tan((21.5 * Math.PI) / 180) + 0.1) inside += e; else outside += e; }
+  assert.ok(outside < inside * 0.03, `${outside} of ${inside}`);
+  assert.ok(m.every((v) => Number.isFinite(v)));
+  // Along the keel line the waves that follow her straight are one lambda long: the same phase one lambda on.
+  let same = 0, half_ = 0;
+  for (let x = 2.5; x < 4.5; x += 0.02) { same += at(x, 0.01) * at(x + 1, 0.01); half_ += at(x, 0.01) * at(x + 0.5, 0.01); }
+  assert.ok(same > 0 && half_ < 0, `${same} ${half_}`);
+});
