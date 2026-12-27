@@ -9,6 +9,7 @@ import { createSea, createHull, CONDITIONS } from './sea/index.js';
 import { createGeography } from './scilly/index.js';
 import { createScenery } from './scenery/index.js';
 import { loadBoat } from './boats/load.js';
+import { createScillonian } from './boats/scillonians/traffic.js';
 import { Course, TRAINING } from './race/courses.js';
 import { PacedCrew, fieldWatts, matchUp, seeded } from './race/field.js';
 import { Race } from './race/race.js';
@@ -63,6 +64,9 @@ async function start() {
   status('Waiting on the tide…');
   const sea = await createSea({ ...ctx, bathymetry: geography.heightAt, conditions: CONDITIONS[q.get('sea')] ?? CONDITIONS.light });
 
+  const scillonian = createScillonian(ctx, sea);
+  scene.add(scillonian.group);
+
   const machine = new Machine();
   if (q.has('auto')) machine.auto = true;
   if (q.has('spm')) machine.autoRate = +q.get('spm');
@@ -111,6 +115,7 @@ async function start() {
     year = ctx.year = pick.year;
     sea.setConditions(pick.sea);
     const course = new Course(pick.course);
+    await scillonian.begin({ year, racing: !!pick.level });
     await Promise.all(entries.map(async (e) => {
       e.model = await loadBoat(e.boat, year);
       e.hull = createHull({ ...e.boat.dims, mass: e.boat.mass ?? 950 }); // kg with her crew; estimated unless she has her own
@@ -267,6 +272,7 @@ async function start() {
     env.follow(hull.position);
     geography.update(camera, dt);
     scenery.update(camera, dt);
+    scillonian.update(dt, time, hull);
     sea.update(dt, time, camera);
     sound.set(0, Math.abs(player.crew.speed));
 
@@ -287,7 +293,7 @@ async function start() {
     }
     if (!q.has('shot')) requestAnimationFrame(frame);
   }
-  window.__game = { ctx, geography, scenery, sea, machine, controls, frame, get fleet() { return fleet; }, get hull() { return fleet.player.hull; }, finish, get time() { return time; }, get workout() { return workout; } };
+  window.__game = { ctx, geography, scenery, sea, scillonian, machine, controls, frame, get fleet() { return fleet; }, get hull() { return fleet.player.hull; }, finish, get time() { return time; }, get workout() { return workout; } };
   frame();
   window.__ready = true;
 }
