@@ -35,7 +35,7 @@ await sea.setConditions(c);                 // src/sea/conditions.js; a second o
 sea.sample(x, z, t, out);                   // { y, nx, ny, nz, vx, vy, vz, depth } on the CPU, as drawn, any time t
 sea.update(dt, t, camera);                  // once a frame
 sea.render(scene, camera);                  // instead of renderer.render
-sea.addWake(hull); sea.splash({ x, z, vx, vz, strength });
+sea.addWake(hull); sea.removeWake(hull); sea.splash({ x, z, vx, vz, strength }); // a hull no longer stepped loses her wake by herself
 const hull = createHull({ length, beam, draught, freeboard, mass, ... });
 hull.place(x, z, heading, speed);
 hull.addForce(F, worldPoint);               // oars, rudder, wind; cleared by each step

@@ -7,6 +7,8 @@ import { SeaGpu } from './gpu.js';
 import { Sky } from './sky.js';
 import { Surface } from './surface.js';
 import { Pass } from './pass.js';
+import { Wakes } from './wake.js';
+import { Spray } from './spray.js';
 
 export { CONDITIONS } from './conditions.js';
 export { createHull } from './hull.js';
@@ -54,11 +56,13 @@ export async function createSea({ renderer, scene, env, bathymetry = () => -20, 
   surface.uniforms.uScene.value = target.texture; surface.uniforms.uDepth.value = target.depthTexture;
   const over = new THREE.Scene(); // drawn after the water, with its own tone mapping: spray and the like
   const dry = new THREE.MeshBasicMaterial({ colorWrite: false, side: THREE.DoubleSide }); // keeps the sea out of open boats
-  const size = new THREE.Vector2();
+  const size = new THREE.Vector2(), wakes = new Wakes(renderer, gpu), s0 = {};
+  let spray = null;
   let masks = [], frame = 0, job = 0, owed = 0, now = 0;
 
   const sea = {
-    conditions: null, waves: null, ground: bathymetry, sky, gpu, surface, over,
+    conditions: null, waves: null, ground: bathymetry, sky, gpu, surface, over, wakes,
+    get ready() { return wakes.uniforms.uReady.value === 1; }, // wakes have their shape a few seconds after the start
     // Resolves when the new sea is ready; the old one carries on until then.
     async setConditions(c) {
       const id = ++job, plan = planWaves(c), envs = await swell(heights, ground, plan, c.tide.level);
@@ -66,6 +70,7 @@ export async function createSea({ renderer, scene, env, bathymetry = () => -20, 
       sea.conditions = c;
       sea.waves = makeWaves({ conditions: c, plan, field: { envs }, ground });
       gpu.setWaves(sea.waves, c.wind);
+      spray.setSea(sea.waves, c.wind, heights);
       sky.set(c);
       if (sky.dome.parent !== scene) scene.add(sky.dome);
       const u = surface.uniforms, a = (c.wind.from * Math.PI) / 180;
@@ -75,10 +80,12 @@ export async function createSea({ renderer, scene, env, bathymetry = () => -20, 
     },
     sample: (x, z, t, out) => sea.waves.sample(x, z, t, out),
     // The graphics card's work waits for render, so tools can step the game quickly without drawing.
-    update(dt, t) { owed += dt; now = t; },
+    update(dt, t, camera) { owed += dt; now = t; gpu.advance(dt); wakes.update(dt); spray.update(dt, t, camera.position, wakes.boats.keys()); },
     render(world, camera) {
       sky.update(owed);
-      gpu.update(owed, now, camera.position.x, camera.position.z);
+      gpu.move(now, camera.position.x, camera.position.z);
+      wakes.render();
+      gpu.draw(owed, wakes.target.texture);
       surface.uniforms.uDrift.value.set(gpu.drift[0], gpu.drift[1]);
       owed = 0;
       renderer.getDrawingBufferSize(size);
@@ -101,9 +108,11 @@ export async function createSea({ renderer, scene, env, bathymetry = () => -20, 
       renderer.render(over, camera);
       renderer.autoClear = auto; renderer.shadowMap.autoUpdate = shadows;
     },
-    addWake() {},
-    splash() {},
+    addWake(hull) { wakes.add(hull); },
+    removeWake(hull) { wakes.remove(hull); }, // or stop stepping her: her wake goes after a few seconds
+    splash(p) { wakes.splash(p); spray.splash(p, sea.sample(p.x, p.z, now, s0).y); },
   };
+  spray = new Spray(sea, env, surface); over.add(spray.points);
   await sea.setConditions(conditions);
   return sea;
 }
