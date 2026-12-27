@@ -283,7 +283,7 @@ async function start() {
     $('#hud-course').textContent = `${String(Math.round(bearingOf(hull.heading)) % 360).padStart(3, '0')}°`;
     $('#btn-auto').classList.toggle('on', machine.auto);
     $('#btn-cam').textContent = view.name;
-    if (raced && !finished) strip(race, year);
+    if (strip && !finished) strip(race, year); // none until the crews are on the water
 
     sea.render(scene, camera);
     if (fps && ++fps.n && performance.now() - fps.t > 1000) {
