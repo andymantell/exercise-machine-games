@@ -38,6 +38,17 @@
    "wall": "limewash",
    "cover": "slate",
    "open": 1
+  },
+  "w112445606": {
+   "wall": "cream",
+   "cover": "slate",
+   "open": 3
+  },
+  "w72499050": {
+   "from": 1899,
+   "wall": "granite",
+   "cover": "slate",
+   "open": 0
   }
  },
  "landmarks": {

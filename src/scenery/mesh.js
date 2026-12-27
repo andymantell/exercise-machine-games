@@ -1,5 +1,5 @@
 // A growing triangle mesh with the attributes the scenery material reads (material.js). No three.js, so it runs in Node.
-//   position, normal, color (sRGB bytes)
+//   position, normal, color (linear light, bytes; or a function of the point)
 //   uv      metres across and up the face
 //   face    length of the wall and height of its eaves (m), 0 0 when the face has no openings
 //   kind    [texture layer, openings (0 none, 1 house, 2 shed, 3 shop or hall, 4 church), seed, door bay + 1] bytes
@@ -16,7 +16,7 @@ export class Mesh {
     if (!n) return;
     const at = this.vertices, f = uv ?? slopeUv(n);
     for (const p of points) {
-      this.position.push(p[0], p[1], p[2]); this.normal.push(n[0], n[1], n[2]); this.color.push(color[0], color[1], color[2]);
+      this.position.push(p[0], p[1], p[2]); this.normal.push(n[0], n[1], n[2]); const c = typeof color === 'function' ? color(p) : color; this.color.push(c[0], c[1], c[2]);
       const t = f(p); this.uv.push(t[0], t[1]); this.face.push(face[0], face[1]); this.kind.push(layer, open, seed & 255, door);
     }
     for (let i = 2; i < points.length; i++) this.index.push(at, at + i - 1, at + i);

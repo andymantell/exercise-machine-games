@@ -10,6 +10,7 @@ const { chromium } = require('playwright');
   p.on('console', (m) => { if (['error', 'warning'].includes(m.type()) && !/GPU stall|INVALID_OP/.test(m.text())) console.log(m.text().slice(0, 1200)); });
   await p.goto(`${process.env.URL || 'http://localhost:5173/'}?go&shot&dpr=1&${process.env.QUERY || ''}`);
   await p.waitForFunction(() => window.__ready || window.__error, null, { timeout: 100000 });
+  await p.evaluate(() => { window.requestAnimationFrame = () => 0; }); // the game's own loop would move the camera back
   await p.addStyleTag({ content: 'body > *:not(#view) { display: none !important }' });
   for (const [i, v] of views.entries()) {
     const info = await p.evaluate(async ([ex, ey, ez, tx, ty, tz, fov]) => {

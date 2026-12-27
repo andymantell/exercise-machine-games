@@ -12,19 +12,22 @@ import { groundMaterial } from './ground.js';
 import { addLandmarks } from './landmarks.js';
 import { sceneryMaterial, toGeometry } from './material.js';
 import { createPlants } from './plants.js';
+import { addQuays, carver, quaysOf } from './quays.js';
 import { makeTextures } from './textures.js';
 
 const file = (name) => fetch(`${import.meta.env?.BASE_URL ?? '/'}scenery/${name}`).then((r) => { if (!r.ok) throw new Error(`${name}: ${r.status}`); return r; });
 
 export async function createScenery(ctx, geography) {
   const group = new THREE.Group();
-  const [buildings, plants, ground] = await Promise.all([file('buildings.json').then((r) => r.json()), createPlants(ctx, file), groundMaterial(ctx.env)]);
+  const [buildings, quayFile, plants, ground] = await Promise.all([file('buildings.json').then((r) => r.json()), file('quays.json').then((r) => r.json()), createPlants(ctx, file), groundMaterial(ctx.env)]);
   const built = sceneryMaterial(ctx.env, makeTextures());
   const cells = meshCells();
   addBuildings(cells, buildings, ctx.year);
   addLandmarks(cells, ctx.year);
+  addQuays(cells, quaysOf(quayFile, ctx.year), ctx.year);
   for (const mesh of cells.all()) group.add(new THREE.Mesh(toGeometry(mesh), built));
   group.add(plants.group);
   geography.setMaterial?.(ground);
+  geography.setCarve?.(carver(quayFile.quays, geography.heightAt));
   return { group, groundMaterial: ground, update: (camera) => plants.update(camera) };
 }

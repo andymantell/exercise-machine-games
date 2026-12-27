@@ -35,6 +35,14 @@ Made one at a time. Positions, plans and heights are off the LiDAR and OpenStree
 | Halangy Down mast | 1969; 76.2 m (planning application P/24/032) | OpenStreetMap says 120 m, which is not used. Dish positions are **estimated** |
 | Telegraph masts | | heights and the year 1970 are **estimated** |
 
+## Quays (`src/scenery/quays.js`, `tools/scenery/quays.py`)
+
+Outlines traced on the LiDAR, deck heights measured from it. St Mary's Quay is about 25 m shorter before 2015, when it was extended
+(the Harbour works of 2014 to 2015); its harbour face is the line the Scillonians berth on (`QUAY` in `src/boats/scillonians/passage.js`).
+Anneka's Quay on Bryher was built in 1990. The others have no date here and always stand. Lamps, bollards and containers on
+St Mary's Quay are placed **by eye**, and the containers' first year (1980) is a **guess**. The land's own lump at each quay is drawn
+sunk, by `carver`; the heights that boats meet are not changed.
+
 ## Years
 
 `ctx.year` leaves out what was not built or had gone. A building row carries `from` and `to` (0 when not known), set in `facts.json`. A building with no date always stands.
@@ -46,6 +54,7 @@ bash tools/scenery/fetch.sh WORK                                   # OpenStreetM
 python3 tools/scenery/extract.py WORK
 python3 tools/scenery/place.py WORK DTM.tif DSM.tif public/scenery/buildings.json
 python3 tools/scenery/satellite.py WORK && python3 tools/scenery/cover.py WORK DTM.tif public/scenery
+python3 tools/scenery/quays.py DTM.tif public/scenery/quays.json       # before plants.py
 python3 tools/scenery/plants.py WORK DTM.tif DSM.tif public/scenery # after cover.py: plants grow only on ground that grows
 node tools/scenery/look.cjs OUT 'ex,ey,ez,tx,ty,tz,fov' ...         # stills in the game
 ```
