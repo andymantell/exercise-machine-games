@@ -9,7 +9,7 @@ It is made to be seen from a boat. Nothing here is meant to be walked round.
 |---|---|---|
 | Where buildings stand and their outline | OpenStreetMap | mapped by hand from the air; shifted to fit the laser survey (about 0.5 m) |
 | Roof shape and height | fitted to the 1 m LiDAR (`tools/scenery/blocks.py`) | measured for 2,103 buildings, half of them within 0.5 m. 397 were too small or new to measure and have a **guessed** height |
-| Wall and roof material, colour | `tools/scenery/facts.json` where a photograph or listing shows it | everything else is **by rule** from use, size and listing, so **estimated** |
+| Wall and roof material, colour | `tools/scenery/facts.json` where a photograph or listing shows it | everything else is **by rule** from use, size and age, so **estimated**. Old means listed, or on the Ordnance Survey's 25 inch map of about 1906 |
 | Windows, doors | drawn by rule (`material.js`): fronts, backs, gable ends and walls joined to a neighbour are told apart from the map | **invented** pattern, except on landmarks |
 | Dormers | wherever the LiDAR stands clear of a fitted roof's slope | place, width and height measured; their windows and whether they are boxed or pitched are **made up** |
 | Field walls, retaining walls, the Garrison walls | lines from OpenStreetMap, heights off the LiDAR (`tools/scenery/walls.py`) | a field wall the survey could not see is drawn 1.15 m high, an **estimate** |
@@ -52,11 +52,19 @@ sunk, by `carver`; the heights that boats meet are not changed.
 
 `ctx.year` leaves out what was not built or had gone. A building row carries `from` and `to` (0 when not known), set in `facts.json`. A building with no date always stands.
 
+`tools/scenery/survey1906.py` lays today's outlines on the Ordnance Survey 25 inch map of about 1906 (the National Library of Scotland's
+scan, looked at and not shipped) and sorts them: 667 were there, 990 were not and are left out before 1907. The other 879, mostly sheds
+under 30 square metres, could not be told and always stand. It was checked by eye at Hugh Town, Old Town, Lower Town and New Grimsby.
+What was built between 1907 and today mostly has **no known year**, so a race in the 1960s shows some houses that came later. Buildings
+that have gone since, such as Carn Thomas school, are not drawn yet. St Martin's Hotel stands from 1989; it was there by 1990, and the
+exact year is **not confirmed**.
+
 ## Rebuilding the data
 
 ```
 bash tools/scenery/fetch.sh WORK                                   # OpenStreetMap, listed buildings, the grid shift
 python3 tools/scenery/extract.py WORK
+python3 tools/scenery/survey1906.py WORK tools/scenery/survey1906.json
 python3 tools/scenery/place.py WORK DTM.tif DSM.tif public/scenery/buildings.json
 python3 tools/scenery/satellite.py WORK && python3 tools/scenery/cover.py WORK DTM.tif public/scenery
 python3 tools/scenery/quays.py DTM.tif public/scenery/quays.json       # before plants.py

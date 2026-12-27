@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { addBuildings, meshCells } from '../src/scenery/buildings.js';
+import { addBuildings, COVERS, meshCells, WALLS } from '../src/scenery/buildings.js';
 import { addLandmarks, LANDMARKS } from '../src/scenery/landmarks.js';
 import { Mesh } from '../src/scenery/mesh.js';
 import { addQuays, carver, quaysOf } from '../src/scenery/quays.js';
@@ -60,6 +60,12 @@ test('stones come biggest first, above low water', () => {
   assert.equal(d.length % 5, 0);
   for (let i = 0; i < d.length; i += 5) assert.ok(d[i + 2] > -15 && d[i + 3] >= 5 && d[i + 4] >= 9 && d[i + 4] <= 45);
   assert.ok(d[3] * d[4] > d[d.length - 2] * d[d.length - 1]);
+});
+
+test('what was not on the map of 1906 is left out before it', () => {
+  const stood = (year) => { const cells = meshCells(); addBuildings(cells, file, year); let n = 0; for (const m of cells.all()) n += m.index.length; return n; };
+  assert.ok(stood(1900) < stood(1950) * 0.8);
+  assert.ok(file.buildings.every((b) => b[7] in WALLS && b[8] in COVERS), 'every wall and roof has a look');
 });
 
 test('quays stand, reach the Scillonian, and take the place of the land', async () => {

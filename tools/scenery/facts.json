@@ -49,6 +49,179 @@
    "wall": "granite",
    "cover": "slate",
    "open": 0
+  },
+  "w232574847": {
+   "wall": "white",
+   "cover": "slate"
+  },
+  "w232574846": {
+   "wall": "granite",
+   "cover": "slate",
+   "from": 1896
+  },
+  "w232829214": {
+   "wall": "white",
+   "cover": "scantle"
+  },
+  "w232829215": {
+   "wall": "white",
+   "cover": "scantle"
+  },
+  "w232829213": {
+   "wall": "white",
+   "cover": "slate"
+  },
+  "w233007280": {
+   "wall": "cream",
+   "cover": "slate"
+  },
+  "w992434287": {
+   "wall": "grey",
+   "cover": "slate"
+  },
+  "w232763269": {
+   "wall": "grey",
+   "cover": "slate"
+  },
+  "w992434286": {
+   "wall": "grey",
+   "cover": "slate"
+  },
+  "w992434285": {
+   "wall": "grey",
+   "cover": "slate"
+  },
+  "w992434284": {
+   "wall": "grey",
+   "cover": "slate"
+  },
+  "w992434290": {
+   "wall": "cream",
+   "cover": "slate"
+  },
+  "w232960424": {
+   "wall": "cream",
+   "cover": "slate"
+  },
+  "w992434288": {
+   "wall": "granite",
+   "cover": "slate"
+  },
+  "w992434283": {
+   "wall": "granite",
+   "cover": "slate"
+  },
+  "w992434277": {
+   "wall": "granite",
+   "cover": "slate"
+  },
+  "w992434276": {
+   "wall": "granite",
+   "cover": "slate"
+  },
+  "w232777080": {
+   "wall": "granite",
+   "cover": "slate"
+  },
+  "w992434275": {
+   "wall": "granite",
+   "cover": "slate"
+  },
+  "w992434278": {
+   "wall": "granite",
+   "cover": "slate"
+  },
+  "w992434279": {
+   "wall": "granite",
+   "cover": "slate"
+  },
+  "w992434280": {
+   "wall": "granite",
+   "cover": "slate"
+  },
+  "w992434281": {
+   "wall": "granite",
+   "cover": "slate"
+  },
+  "w992434282": {
+   "wall": "granite",
+   "cover": "slate"
+  },
+  "w992434273": {
+   "wall": "granite",
+   "cover": "slate"
+  },
+  "w992434274": {
+   "wall": "granite",
+   "cover": "slate"
+  },
+  "w232960430": {
+   "wall": "white",
+   "cover": "slate"
+  },
+  "w232829643": {
+   "wall": "white",
+   "cover": "slate"
+  },
+  "w232829951": {
+   "wall": "white",
+   "cover": "slate",
+   "open": 0,
+   "nostacks": true
+  },
+  "w992434255": {
+   "wall": "granite",
+   "cover": "slate"
+  },
+  "w992434254": {
+   "wall": "granite",
+   "cover": "slate"
+  },
+  "w992434252": {
+   "wall": "granite",
+   "cover": "slate"
+  },
+  "w992434253": {
+   "wall": "granite",
+   "cover": "slate"
+  },
+  "w992434233": {
+   "wall": "granite",
+   "cover": "slate"
+  },
+  "w992434234": {
+   "wall": "granite",
+   "cover": "slate"
+  },
+  "w232960426": {
+   "wall": "granite",
+   "cover": "slate"
+  },
+  "w992434231": {
+   "wall": "white",
+   "cover": "slate"
+  },
+  "w232830731": {
+   "wall": "palegreen",
+   "cover": "slate"
+  },
+  "w992434249": {
+   "wall": "white",
+   "cover": "slate"
+  },
+  "w992434248": {
+   "wall": "white",
+   "cover": "slate"
+  },
+  "w232829948": {
+   "wall": "cream",
+   "cover": "brown"
+  },
+  "w233546431": {
+   "wall": "granite",
+   "cover": "slate",
+   "open": 1,
+   "from": 1989
   }
  },
  "landmarks": {
