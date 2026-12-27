@@ -75,6 +75,8 @@ export function sceneryMaterial(env, textures) {
           float F = 0.05 + 0.95 * pow(1.0 - max(dot(normal, V), 0.0), 5.0);
           outgoingLight += mix(uSkyHorizon, uSkyTop, clamp(R.y, 0.0, 1.0)) * F * shine * (R.y > -0.05 ? 1.0 : 0.3);
         }
+        // Light thrown back up by sand, granite and grass: warm, and what keeps a wall in shade from going blue.
+        outgoingLight += diffuseColor.rgb * vec3(1.0, 0.88, 0.7) * dot(uSkyHorizon, vec3(0.333)) * 0.3 * (1.0 - 0.6 * abs(inverseTransformDirection(normal, viewMatrix).y));
         #include <opaque_fragment>`);
   };
   return m;

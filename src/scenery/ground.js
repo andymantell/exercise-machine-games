@@ -121,6 +121,7 @@ export async function groundMaterial(env) {
         { // the bump's slope, by the way it changes across the screen, let go as it gets finer than a pixel
           vec3 sx = dFdx(-vViewPosition), sy = dFdy(-vViewPosition), R1 = cross(sy, normal), R2 = cross(normal, sx);
           float det = dot(sx, R1); vec3 g = sign(det) * (dFdx(bump) * R1 + dFdy(bump) * R2);
+          g *= min(1.0, 1.4 * abs(det) / max(length(g), 1e-9)); // one kind of ground meeting another is not a cliff
           normal = normalize(abs(det) * normal - g * exp(-far * 0.02));
         }`);
   };

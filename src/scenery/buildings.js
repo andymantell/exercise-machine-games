@@ -3,7 +3,7 @@ import { Mesh } from './mesh.js';
 import { LAYER } from './textures.js';
 import { breaks, roofAt, roofFaces } from './roofs.js';
 
-const lin = (hex) => [16, 8, 0].map((s) => { const c = ((hex >> s) & 255) / 255; return Math.round(255 * (c < 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)); });
+export const lin = (hex) => [16, 8, 0].map((s) => { const c = ((hex >> s) & 255) / 255; return Math.round(255 * (c < 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)); });
 
 // Colours judged by eye from the reference photographs (docs/scenery.md).
 export const WALLS = {
@@ -82,14 +82,24 @@ export function addBuilding(mesh, b) {
   }
 }
 
-// Sorts what stands in a given year into meshes a square of `cell` metres each, so the view can leave most out.
-export function buildingMeshes(file, year, cell = 500) {
+// Meshes a square of `cell` metres each, so the view can leave most out.
+export function meshCells(cell = 500) {
   const cells = new Map();
+  return {
+    all: () => cells.values(),
+    at(x, z) {
+      const key = `${Math.floor(x / cell)},${Math.floor(z / cell)}`;
+      if (!cells.has(key)) cells.set(key, new Mesh());
+      return cells.get(key);
+    },
+  };
+}
+
+// Adds what stood in a given year.
+export function addBuildings(cells, file, year) {
   for (const row of file.buildings) {
     if ((row[1] && year < row[1]) || (row[2] && year >= row[2])) continue;
-    const b = unpack(row), key = `${Math.floor(b.outline[0][0] / cell)},${Math.floor(b.outline[0][1] / cell)}`;
-    if (!cells.has(key)) cells.set(key, new Mesh());
-    addBuilding(cells.get(key), b);
+    const b = unpack(row);
+    addBuilding(cells.at(...b.outline[0]), b);
   }
-  return cells;
 }

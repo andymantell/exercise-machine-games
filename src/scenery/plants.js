@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { groundTextures } from './ground.js';
 
-const CELL = 512;
+const CELL = 320;
 const rand = (n) => { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
 
 // Leaves for every plant: dark in the hollows, lit at the tips, with a ragged edge where the surface turns away.
@@ -55,6 +55,7 @@ function hedgeCells(data) {
 }
 
 // A crown of 1 m radius standing on y = 0, 1 m tall: a few lobes, or a layered spread for the wind-cut pines.
+// detail 1 close to, 0 for a few hundred metres, -1 a single lump for the far shore.
 function crown(kind, seed, detail) {
   const p = [], n = [], c = [], add = (g, cx, cy, cz, r, ry) => {
     const a = g.attributes.position;
@@ -64,16 +65,19 @@ function crown(kind, seed, detail) {
       const w = kind === 2 ? Math.max(0, y) + 0.7 : y / 0.8 + 0.25, l = Math.hypot(x, w, z) || 1; n.push(x / l, w / l, z / l); const d = kind === 2 ? 0.8 + 0.2 * Math.max(0, py) : 0.4 + 0.6 * Math.min(1, py); c.push(d, d, d);
     }
   };
-  const ball = new THREE.IcosahedronGeometry(1, detail);
-  if (kind === 2) for (let i = 0; i < (detail ? 4 : 2); i++) add(ball, i ? Math.cos(i * 2.2 + seed) * 0.55 : 0, 0.1, i ? Math.sin(i * 2.2 + seed) * 0.55 : 0, i ? 0.62 : 0.8, i ? 0.6 + 0.2 * rand(i) : 0.9);
+  const ball = new THREE.IcosahedronGeometry(1, Math.max(0, detail));
+  if (detail < 0) add(ball, 0, kind === 2 ? 0.1 : 0.5, 0, 0.95, kind === 2 ? 0.9 : 0.52);
+  else if (kind === 2) for (let i = 0; i < (detail ? 4 : 2); i++) add(ball, i ? Math.cos(i * 2.2 + seed) * 0.55 : 0, 0.1, i ? Math.sin(i * 2.2 + seed) * 0.55 : 0, i ? 0.62 : 0.8, i ? 0.6 + 0.2 * rand(i) : 0.9);
   else {
     const lobes = detail ? (kind === 1 ? 4 : 5) : 2;
     for (let i = 0; i < lobes; i++) {
       const a = i * 2.4 + seed, r = i ? 0.42 : 0, s = kind === 1 ? 0.62 : 0.6 - 0.04 * i;
       add(ball, Math.cos(a) * r, kind === 1 ? 0.62 + 0.2 * rand(i + seed) : 0.42 + 0.28 * rand(i + seed) - (i ? 0.05 : -0.05), Math.sin(a) * r, s, kind === 1 ? 0.2 : 0.34);
     }
-    const trunk = new THREE.CylinderGeometry(0.05, 0.08, 0.7, 5, 1, true).toNonIndexed(), t = trunk.attributes;
-    for (let i = 0; i < t.position.count; i++) { p.push(t.position.getX(i), t.position.getY(i) + 0.33, t.position.getZ(i)); n.push(t.normal.getX(i), 0, t.normal.getZ(i)); c.push(1.1, 0.75, 0.9); }
+    if (detail) {
+      const trunk = new THREE.CylinderGeometry(0.05, 0.08, 0.7, 5, 1, true).toNonIndexed(), t = trunk.attributes;
+      for (let i = 0; i < t.position.count; i++) { p.push(t.position.getX(i), t.position.getY(i) + 0.33, t.position.getZ(i)); n.push(t.normal.getX(i), 0, t.normal.getZ(i)); c.push(1.1, 0.75, 0.9); }
+    }
   }
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(n, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(c, 3));
@@ -94,27 +98,27 @@ export async function createPlants(ctx, load) {
     if (!cells.has(key)) cells.set(key, []);
     cells.get(key).push(i);
   }
-  const near = [0, 1, 2].map((k) => crown(k, 3 + k, k === 2 ? 1 : 1)), far = [0, 1, 2].map((k) => crown(k, 5 + k, 0));
+  const near = [0, 1, 2].map((k) => crown(k, 3 + k, k === 2 ? 1 : 1)), mid = [0, 1, 2].map((k) => crown(k, 5 + k, 0)), far = [0, 1, 2].map((k) => crown(k, 5 + k, -1));
   const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), P = new THREE.Vector3(), S = new THREE.Vector3(), C = new THREE.Color(), up = new THREE.Vector3(0, 1, 0), blocks = [];
   for (const [key, list] of cells) {
-    const kind = +key.split(',')[2], full = new THREE.InstancedMesh(near[kind], many, list.length), plain = new THREE.InstancedMesh(far[kind], many, list.length);
+    const kind = +key.split(',')[2], levels = [near, mid, far].map((g) => new THREE.InstancedMesh(g[kind], many, list.length)), [full] = levels;
     let k = 0;
     for (const i of list) {
       const x = d[i] / 2, z = d[i + 1] / 2, h = d[i + 3] / 10, r = d[i + 4] / 10;
       P.set(x, d[i + 2] / 10 - 0.5, z); Q.setFromAxisAngle(up, rand(i) * 6.28); S.set(r * 1.25, h * 1.02 + 0.5, r * 1.25); M.compose(P, Q, S);
       const v = 0.75 + 0.5 * rand(i + 9); kind === 1 ? C.setRGB(0.055 * v, 0.09 * v, 0.04 * v) : kind === 2 ? C.setRGB(0.135 * v, 0.165 * v, 0.07 * v) : C.setRGB(0.10 * v, 0.155 * v, 0.05 * v);
-      full.setMatrixAt(k, M); plain.setMatrixAt(k, M); full.setColorAt(k, C); plain.setColorAt(k, C); k++;
+      full.setMatrixAt(k, M); full.setColorAt(k, C); k++;
     }
-    plain.instanceColor = full.instanceColor; plain.instanceMatrix = full.instanceMatrix;
-    full.computeBoundingSphere(); plain.boundingSphere = full.boundingSphere;
-    group.add(full, plain); blocks.push({ full, plain, kind, at: full.boundingSphere });
+    full.computeBoundingSphere();
+    for (const l of levels) { l.instanceColor = full.instanceColor; l.instanceMatrix = full.instanceMatrix; l.boundingSphere = full.boundingSphere; group.add(l); }
+    blocks.push({ levels, kind, at: full.boundingSphere });
   }
   return {
     group,
     update(camera) {
       for (const b of blocks) {
-        const gap = Math.max(0, b.at.center.distanceTo(camera.position) - b.at.radius), close = gap < 180;
-        b.full.visible = close; b.plain.visible = !close && (b.kind !== 2 || gap < 1600);
+        const gap = Math.max(0, b.at.center.distanceTo(camera.position) - b.at.radius), want = gap < 60 ? 0 : gap < 450 ? 1 : b.kind === 2 && gap > 1100 ? -1 : 2;
+        b.levels.forEach((l, i) => { l.visible = i === want; });
       }
     },
   };

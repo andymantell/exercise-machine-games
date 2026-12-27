@@ -1,1 +1,66 @@
-{"buildings":{},"landmarks":{}}
+{
+ "buildings": {
+  "w232670316": {
+   "wall": "granite",
+   "cover": "felt",
+   "open": 0,
+   "nostacks": true
+  },
+  "w886820247": {
+   "wall": "limewash",
+   "cover": "felt",
+   "open": 1,
+   "nostacks": true
+  },
+  "w886820239": {
+   "wall": "limewash",
+   "cover": "felt",
+   "open": 1,
+   "nostacks": true
+  },
+  "w886820243": {
+   "wall": "limewash",
+   "cover": "felt",
+   "open": 1,
+   "nostacks": true
+  },
+  "w311312584": {
+   "wall": "concrete",
+   "cover": "felt",
+   "open": 0
+  },
+  "w234332496": {
+   "wall": "limewash",
+   "cover": "slate",
+   "open": 1
+  },
+  "w234332494": {
+   "wall": "limewash",
+   "cover": "slate",
+   "open": 1
+  }
+ },
+ "landmarks": {
+  "w391275278": "src/scenery/landmarks.js",
+  "w462386374": "src/scenery/landmarks.js",
+  "w311312411": "src/scenery/landmarks.js",
+  "w347556590": "src/scenery/landmarks.js",
+  "w883614018": "src/scenery/landmarks.js",
+  "r20780187": "src/scenery/landmarks.js",
+  "w72499436": "src/scenery/landmarks.js",
+  "w232576709": "src/scenery/landmarks.js",
+  "w233008125": "src/scenery/landmarks.js",
+  "w233413389": "src/scenery/landmarks.js",
+  "w241992149": "src/scenery/landmarks.js",
+  "w232699474": "src/scenery/landmarks.js",
+  "w72499133": "src/scenery/landmarks.js",
+  "w233563478": "src/scenery/landmarks.js",
+  "w234155614": "src/scenery/landmarks.js",
+  "w232610260": "src/scenery/landmarks.js",
+  "w232404446": "src/scenery/landmarks.js",
+  "w112445625": "src/scenery/landmarks.js",
+  "w232665378": "src/scenery/landmarks.js",
+  "w241990427": "src/scenery/landmarks.js",
+  "w1307667893": "src/scenery/landmarks.js"
+ }
+}
