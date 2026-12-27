@@ -116,8 +116,8 @@ summary{padding:9px 12px;cursor:pointer;font-weight:700}
 <div id="tools"><button id="three">See it in 3D</button><button id="spot">Mark something not on the map</button><button id="match" hidden>Line this photo up</button><button id="boxed" hidden>Comment on a box (C)</button><button id="pins3" hidden aria-pressed="false">Show the grades</button></div>
 <div class="zoom"><button id="in" aria-label="Zoom in">+</button><button id="out" aria-label="Zoom out">−</button></div>
 <div id="key"><div><i style="background:var(--miss)"></i>no photo yet</div><div><i style="background:var(--have)"></i>in one of your photos</div><div><i style="background:var(--other)"></i>walls already read off a picture</div><div><i style="background:var(--hid)"></i>can't be seen from the water</div><div>© OpenStreetMap contributors</div></div>
-<div id="lay" hidden><p>Move the 3D view until it sits under the photo. Roughly is fine.</p>
-<label>Photo<input id="l-see" type="range" min="0" max="100" value="50"></label><label>Zoom of the lens<input id="l-lens" type="range" min="8" max="90" value="50"></label>
+<div id="lay" hidden><p id="l-how"></p>
+<label>Photo<input id="l-see" type="range" min="0" max="100" value="50"></label><label>Zoom of the lens<input id="l-lens" type="range" min="8" max="94" step="0.1" value="50"></label>
 <div class="row"><button id="l-save" class="main">Save this view</button><button id="l-stop">Cancel</button><button id="l-drop" hidden>Forget the saved view</button></div></div>
 <div id="card" hidden></div>
 </section>
@@ -135,6 +135,7 @@ summary{padding:9px 12px;cursor:pointer;font-weight:700}
 <div id="photo" hidden>
 <div class="bar2"><button id="back">All photos</button><button id="prev" aria-label="Previous photo">‹</button><span id="where"></span><button id="next" aria-label="Next photo">›</button><button id="undo" disabled>Undo</button></div>
 <div id="stage"><img id="pic" alt=""><div id="pins"></div></div>
+<button id="lined" class="main" hidden>See the lined-up view</button>
 <div id="hint"></div>
 <details id="info"><summary id="sum"></summary>
 <div class="form"><label>Year, or a guess<input id="year" placeholder="about 1985"></label><label>Where it's from, or anything you know<input id="note"></label><small id="exif"></small></div>

@@ -88,10 +88,10 @@ function lathe(m, x, z, segments, sides) { // segments: [[r, y], look for the pa
 
 // ---- Seamarks -------------------------------------------------------------------------------------------------------
 
-function daymark(m) { // 1683; red and white bands since the 19th century, spaced as in the photographs
-  const x = 4188.5, z = -6098.5, y = 47, H = 11.6, R = 2.4, cylinder = 0.57;
-  const r = (t) => (t <= cylinder ? R : R * (1 - (t - cylinder) / (1 - cylinder)) + 0.06), bands = [[0.194, WHITE], [0.35, RED], [0.53, WHITE], [cylinder, RED], [0.685, RED], [0.86, WHITE], [1, RED]];
-  lathe(m, x, z, [[[R + 0.15, y - 1]], [[R, y + 0.3], WHITE], ...bands.map(([t, look]) => [[r(t), y + 0.3 + t * H], look])], 28);
+function daymark(m) { // 1683; red and white bands since the 19th century, measured off an aerial photograph
+  const x = 4188.5, z = -6098.5, y = 48.1, H = 11.4, R = 2.2, cylinder = 0.513;
+  const r = (t) => (t <= cylinder ? R : R * (1 - (t - cylinder) / (1 - cylinder)) + 0.06), bands = [[0.178, WHITE], [0.33, RED], [cylinder, WHITE], [0.655, RED], [0.843, WHITE], [1, RED]];
+  lathe(m, x, z, [[[R + 0.1, y - 1.2]], [[R, y + 0.3], WHITE], ...bands.map(([t, look]) => [[r(t), y + 0.3 + t * H], look])], 28);
 }
 
 function bishopRock(m, year) {

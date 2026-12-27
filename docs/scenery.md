@@ -17,6 +17,7 @@ It is made to be seen from a boat. Nothing here is meant to be walked round.
 | Boulders and carns | every knob of rock the LiDAR shows more than 0.55 m clear of what is round it (`tools/scenery/rocks.py`) | place, height and width measured; the shape of each stone is **made up** |
 | Trees, bushes, hedges | places and heights from the LiDAR; hedge lines from the map | measured; the species are not known. Pines are the tall trees that are darkest from space and as green in March as in July (`plants.py`), which picks out the belts the 360s show on Tresco, at Watermill and at Pelistry. Which garden trees in Hugh Town are palms is **made up** |
 | Ground kind and colour | map land use, Sentinel-2 in June and July, LiDAR roughness | measured at 10 m; the fine grain is made up. The colours are lifted by one amount everywhere, by eye |
+| Footpaths | OpenStreetMap, 120 km, and round St Martin's Daymark an aerial photograph lined up with the land (`paths.py`, `paths_traced.json`) | where they go measured; how wide and what they are made of mostly by rule: the map seldom says |
 | Bracken, heather and dunes | bracken dies back to brown each winter, so it is where the ground is much greener in July than in March; heather is what is brown in both; dunes are smooth, pale ground within 90 m of a beach (`cover.py`) | measured at 10 m, with limits set by eye |
 
 Photographs (Wikimedia Commons, Geograph, listed building texts) were looked at and are not shipped.
@@ -27,7 +28,7 @@ Made one at a time. Positions, plans and heights are off the LiDAR and OpenStree
 
 | Landmark | Published fact used | Note |
 |---|---|---|
-| St Martin's Daymark | 1683, about 11 m | six bands, spaced off a photograph |
+| St Martin's Daymark | 1683, about 11 m | six bands, width and spacing measured off an aerial photograph of 2018 |
 | Bishop Rock | 1858, raised by 1887; 49 m; light 44 m above high water (Trinity House); helideck 1976 (Wikipedia) | before 1976 it has no helideck. The LiDAR only caught its foot |
 | Round Island | 1887, light 55 m above high water | |
 | St Agnes | first lit 1680 | top 48.8 m above sea by LiDAR |
@@ -126,6 +127,7 @@ python3 tools/scenery/extract.py WORK
 python3 tools/scenery/survey1906.py WORK tools/scenery/survey1906.json
 python3 tools/scenery/place.py WORK DTM.tif DSM.tif public/scenery/buildings.json
 python3 tools/scenery/satellite.py WORK && python3 tools/scenery/cover.py WORK DTM.tif public/scenery
+python3 tools/scenery/paths.py WORK public/scenery                  # after cover.py
 python3 tools/scenery/quays.py DTM.tif public/scenery/quays.json       # before plants.py
 python3 tools/scenery/plants.py WORK DTM.tif DSM.tif public/scenery # after cover.py: plants grow only on ground that grows
 python3 tools/scenery/walls.py WORK DTM.tif DSM.tif public/scenery/quays.json public/scenery/walls.json

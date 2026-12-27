@@ -1,8 +1,9 @@
 // The photo map: Scilly on one side, a photograph on the other, and lines between them.
-// Saved in the page's own store: photos/<id> { asset, thumb, w, h, name, bytes, year, note, taken, at, view }, view being the
-// 3D view that Andy lined the whole photo up with { eye, lens, pane, rect } (docs/photo-map.md)
+// Saved in the page's own store: photos/<id> { asset, thumb, w, h, name, bytes, year, note, taken, at, view, shot }, view being the
+// 3D view that Andy lined the whole photo up with { eye, angle }, shot what the file says of the camera (camera.js) (docs/photo-map.md)
 // and links/<photo>_<thing> { photo, thing, label, x, y, note, at }, x and y as fractions of the photo's width and height,
 // and comments/<id>, conversations with Claude (comments.js). The 3D view is world.js.
+import { angleOf, paneAngle, photoAngle, readCamera } from './camera.js';
 import { createComments } from './comments.js';
 {
 const $ = (id) => document.getElementById(id);
@@ -272,17 +273,22 @@ let hinted = false;
 let laid = null;
 const rectOf = (p) => { const W = $('world').clientWidth, H = $('world').clientHeight, k = Math.min(W / p.w, H / p.h), w = p.w * k / W, h = p.h * k / H; return [(1 - w) / 2, (1 - h) / 2, (1 + w) / 2, (1 + h) / 2]; };
 function cover() { const p = photos.get(laid); if (!p) return; const [l, t, r, b] = rectOf(p); Object.assign($('over').style, { left: `${l * 100}%`, top: `${t * 100}%`, width: `${(r - l) * 100}%`, height: `${(b - t) * 100}%`, opacity: $('l-see').value / 100 }); }
-const setLens = () => world.lens(98 - $('l-lens').value); // further along the slider is a longer lens
+const angle = () => 98 - $('l-lens').value, tall = (p) => { const [, t, , b] = rectOf(p); return b - t; }; // what the photo sees from top to bottom: further along the slider is a longer lens
+const setLens = () => { const p = photos.get(laid); if (p && world) world.lens(paneAngle(angle(), tall(p))); }; // whatever the shape of the window
+const angleIn = ({ view: v, shot, w, h }) => v?.angle ?? (v ? photoAngle(v.lens, v.rect[3] - v.rect[1]) : shot?.lens35 ? angleOf(shot.lens35, w, h) : 50);
 function lay(id) {
   const was = laid; laid = id && shown && world && photos.has(id) ? id : null; $('lay').hidden = $('over').hidden = !laid; $('match').hidden = !!laid || !cur || !shown || !world; $('boxed').hidden = $('pins3').hidden = !!laid || !shown || !world;
   if (!laid) { if (was) { world.lens(); card(); } return; }
-  const p = photos.get(id); choose(null); $('over').src = blob(p.asset); $('l-drop').hidden = !p.view; $('l-lens').value = 98 - (p.view?.lens || 50); setLens(); cover();
-  if (p.view) world.stand(p.view.eye);
+  const p = photos.get(id); choose(null); $('over').src = blob(p.asset); $('l-drop').hidden = !p.view; $('l-lens').value = 98 - angleIn(p); cover(); setLens();
+  $('l-how').textContent = p.view ? 'Slide Photo to fade between the two. If it is off, move the 3D view and save it again.' : p.shot?.at ? 'Started from where the file says it was taken, which can be 10 m or more out. Move the 3D view until it sits under the photo.' : 'Move the 3D view until it sits under the photo. Roughly is fine.';
+  $('l-stop').textContent = p.view ? 'Close' : 'Cancel';
+  if (p.view) world.stand(p.view.eye); else if (p.shot?.at) world.start(p.shot);
 }
 $('match').onclick = () => lay(cur); $('l-stop').onclick = () => lay(null); $('l-see').oninput = cover; $('l-lens').oninput = setLens;
-$('l-save').onclick = () => { const id = laid, p = photos.get(id); if (!ready) return toast('Not connected yet, so nothing can be saved.'); world.hold(); save('view', { eye: world.where(), lens: 98 - $('l-lens').value, pane: [$('world').clientWidth, $('world').clientHeight], rect: rectOf(p).map((v) => +v.toFixed(4)) }); lay(null); toast('Saved. Claude can work out what is in it from that.'); };
+$('l-save').onclick = () => { const id = laid, p = photos.get(id); if (!ready) return toast('Not connected yet, so nothing can be saved.'); world.hold(); save('view', { eye: world.where(), angle: angle() }); lay(null); toast('Saved. Claude can work out what is in it from that.'); };
 $('l-drop').onclick = () => { save('view', null); lay(null); };
-new ResizeObserver(cover).observe($('world'));
+new ResizeObserver(() => { cover(); setLens(); }).observe($('world'));
+$('lined').onclick = async () => { const id = cur; if (!shown) await three(true); if (cur === id) lay(id); };
 $('three').onclick = () => three(!shown);
 $('pins3').onclick = () => { pinned = !pinned; $('pins3').classList.toggle('on', pinned); $('pins3').setAttribute('aria-pressed', pinned); $('pins3').textContent = pinned ? 'Hide the grades' : 'Show the grades'; pins3(); if (pinned) toast('Pink is poor, amber is fair, green is good. Red has a comment.'); };
 
@@ -409,6 +415,7 @@ function home() {
 function info() {
   const p = photos.get(cur); if (!p) return; const all = of(cur), ids = list().map((e) => e[0]), at = ids.indexOf(cur), n = all.length;
   $('where').textContent = `${at + 1} of ${ids.length}`; $('prev').disabled = at <= 0; $('next').disabled = at >= ids.length - 1; $('undo').disabled = !undos.length;
+  $('lined').hidden = !p.view;
   $('sum').textContent = `${p.year || yearOf(p) ? `${p.year || yearOf(p)}. ` : ''}${n ? `${n} matched` : 'Year and notes'}`;
   for (const f of ['year', 'note']) if (document.activeElement !== $(f)) $(f).value = p[f] || '';
   $('year').placeholder = p.taken ? p.taken.slice(0, 4) : 'about 1985'; $('exif').textContent = p.taken && !p.year ? `Taken as ${p.taken.slice(0, 4)}, from the file's date of ${p.taken}. Type another year if that is only when it was scanned.` : '';
@@ -436,17 +443,7 @@ $('del').onclick = async () => {
 };
 
 // ---- adding photos
-async function takenOn(file) {          // the date the camera wrote, if it did
-  const v = new DataView(await file.slice(0, 131072).arrayBuffer()); if (v.byteLength < 12 || v.getUint16(0) !== 0xffd8) return '';
-  for (let o = 2; o + 10 < v.byteLength && v.getUint8(o) === 0xff; o += 2 + v.getUint16(o + 2)) {
-    if (v.getUint16(o) !== 0xffe1 || v.getUint32(o + 4) !== 0x45786966) continue;
-    const t = o + 10, le = v.getUint16(t) === 0x4949, u2 = (a) => v.getUint16(a, le), u4 = (a) => v.getUint32(a, le);
-    const find = (dir, tag) => { for (let i = 0, n = u2(dir); i < n; i++) if (u2(dir + 2 + i * 12) === tag) return dir + 2 + i * 12; return 0; };
-    const sub = find(t + u4(t + 4), 0x8769), at = sub && find(t + u4(sub + 8), 0x9003); if (!at) return '';
-    let s = ''; for (let i = 0; i < 10; i++) s += String.fromCharCode(v.getUint8(t + u4(at + 8) + i)); return /^(19|20)\d\d:\d\d:\d\d$/.test(s) ? s.replaceAll(':', '-') : '';
-  }
-  return '';
-}
+const camera = async (file) => readCamera(await file.slice(0, 262144).arrayBuffer()); // what the file says of it, if the camera wrote anything
 const shrink = async (img, most, q) => { const f = Math.min(1, most / Math.max(img.width, img.height)), c = make('canvas', { width: Math.round(img.width * f), height: Math.round(img.height * f) }), x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.imageSmoothingQuality = 'high'; x.drawImage(img, 0, 0, c.width, c.height); return { w: c.width, h: c.height, blob: await new Promise((r) => c.toBlob(r, 'image/jpeg', q)) }; };
 let busy = false;
 async function add(files) {
@@ -458,10 +455,10 @@ async function add(files) {
     toast(`Adding photo ${i + 1} of ${files.length}`, true);
     const twin = list().find(([, p]) => p.name === f.name && p.bytes === f.size); if (twin) { same = twin[0]; continue; }
     try {
-      const img = await createImageBitmap(f), taken = await takenOn(f).catch(() => ''), plain = /^image\/(jpeg|png|webp)$/.test(f.type) && f.size < 4e6;
+      const img = await createImageBitmap(f), { taken, shot } = await camera(f).catch(() => ({ taken: '', shot: null })), plain = /^image\/(jpeg|png|webp)$/.test(f.type) && f.size < 4e6;
       const big = plain ? { w: img.width, h: img.height, blob: f } : await shrink(img, 3600, 0.9), small = await shrink(img, 360, 0.8); img.close();
       const a = await assets.upload(big.blob), t = await assets.upload(small.blob), ref = db.collection('photos').doc();
-      const row = { asset: a.id, thumb: t.id, w: big.w, h: big.h, name: f.name, bytes: f.size, year: '', note: '', taken, at: Date.now() - i * 1e5 };
+      const row = { asset: a.id, thumb: t.id, w: big.w, h: big.h, name: f.name, bytes: f.size, year: '', note: '', taken, ...(shot && { shot }), at: Date.now() - i * 1e5 };
       await ref.set(row); photos.set(ref.id, row); added.push(ref.id); changed();
     } catch (e) { bad.push(f.name); why = e?.name === 'InvalidStateError' || e?.name === 'EncodingError' ? 'this browser cannot read that kind of file. Save it as a JPEG first' : e?.message || 'no answer'; }
   }
