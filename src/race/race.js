@@ -96,8 +96,14 @@ export class Race {
     b.slide = (b.slide ?? 0) + (slide - (b.slide ?? 0)) * 0.02;
     const s = b.s + look, q = c.at(s, b.lane), over = b.slide;
     // Never off the edge of the clear water.
-    const want = Math.max(-q.half, Math.min(q.half, b.lane * q.half + over)) - b.lane * q.half;
+    const want = Math.max(-q.half, Math.min(q.half, b.lane * q.half + over)) - b.lane * q.half - this.#set(b, q) * (look / Math.max(1.5, b.crew.speed));
     b.aim.x = q.x + q.tz * want; b.aim.z = q.z - q.tx * want;
+  }
+
+  // How fast the tide sets a gig to port of the course, m/s: the cox points up into it by as much.
+  #set(b, q) {
+    const [east, south] = this.sea.waves?.streamAt?.(b.hull.position.x, b.hull.position.z) ?? [0, 0];
+    return east * q.tz - south * q.tx;
   }
 
   #clashes(dt) {
