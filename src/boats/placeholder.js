@@ -44,7 +44,7 @@ export function placeholderHull(b) {
   const inside = mat('inside', 0xb58a55);
   // Seat 1 is bow, seat 6 is stroke. Which side each rows on: docs/conventions.md.
   for (let n = 1; n <= 6; n++) {
-    const z = L * 0.3 - (n - 1) * 0.98, side = n % 2 ? -1 : 1; // odd oars to starboard (-X), even to port (+X)
+    const z = L * 0.3 - (n - 1) * 0.98, side = n % 2 ? 1 : -1; // odd oars to port (+X), even, stroke included, to starboard (-X)
     const half = (B / 2) * 0.93;
     const thwart = new THREE.Mesh(new THREE.BoxGeometry(half * 1.8, 0.03, 0.2), inside);
     thwart.position.set(0, 0.16, z);

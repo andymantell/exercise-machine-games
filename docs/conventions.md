@@ -61,17 +61,19 @@ Nodes in a **gig**, so the game can row her:
 |---|---|
 | `oar_1` to `oar_6` | between the thole pins. 1 is bow, 6 is stroke. The oar lies straight out from the boat, level, blade square, its own axes parallel to the boat's |
 | `seat_1` to `seat_6` | on top of the thwart, where that rower sits |
+| `stretcher_1` to `stretcher_6` | the middle of the foot bar in front of that rower (optional) |
 | `cox` | on the cox's seat |
 | `rudder` | on the pintles, blade trailing aft (-Z) |
 
-Also there: `stretcher_1` to `stretcher_6` (where the feet push) and `userData.oar`, `{ inboard, outboard }` in metres from
+Also there: `userData.oar`, `{ inboard, outboard }` in metres from
 the pins. The gigs are built in code (`model: { build }`), not from files: `docs/gigs.md`.
 
 **Open boats and the sea.** A gig's bottom boards are below the waterline, so she carries a mesh named `watermask` that
 writes depth and no colour. Order: boats and people (`renderOrder` 0), the mask (1), the sea (2 or more).
 
-Draw no people in the model; the race adds the crews. Which side each oar is on comes from the model itself (the sign of
-the oar's x), so model each gig as she was.
+Draw no people in the model; the race adds the crews. In gigs strokeside is
+**starboard**: oars 2, 4 and 6 are out to starboard (-X), 1, 3 and 5 to port (`docs/races.md`). The game reads the
+side from the sign of the oar's x, and each rower sits on the side away from their oar.
 
 ## Phone, licences and honesty
 

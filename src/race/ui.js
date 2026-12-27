@@ -1,0 +1,98 @@
+// The race's own screens: choosing a race, the strip shown while racing, and the result.
+import { BOATS, inService, liveryFor } from '../boats/catalogue.js';
+import { COURSES, courseById } from './courses.js';
+import { LEVELS, levelById } from './field.js';
+import { CONDITIONS } from '../sea/index.js';
+
+const STORE = 'scilly-gigs.race';
+const FIRST = 1963; // racing between the islands' gigs came back in the early 1960s (docs/races.md)
+const THIS_YEAR = new Date().getFullYear();
+const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+export const ordinal = (n) => `${n}${n % 100 > 10 && n % 100 < 14 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] ?? 'th'}`;
+
+const notPlaceholder = (b) => !b.id.startsWith('placeholder');
+const realGigs = () => { const g = BOATS.filter((b) => b.kind === 'gig'); const r = g.filter(notPlaceholder); return r.length ? r : g; };
+// The gigs that raced on Scilly in a year.
+export const fleetIn = (year) => realGigs().filter((b) => inService(b, year) && !b.service.every((s) => /championship/i.test(s.role ?? '')));
+export const hullColour = (b, year) => Object.values(liveryFor(b, year)?.colours ?? {})[0] ?? '#e9e4d6';
+
+// Builds the menu. choice() gives { course, year, gig, level, others, sea, trueWatts }.
+export function raceMenu(el) {
+  let c = { course: 'nut-rock', year: THIS_YEAR, gig: 'dolphin', level: 'fair', others: 7, sea: 'light', trueWatts: false };
+  try { c = { ...c, ...JSON.parse(localStorage.getItem(STORE) || '{}') }; } catch { /* a bad save: start afresh */ }
+  el.innerHTML = `<h2>Race</h2><div class="chips course"></div><p class="blurb"></p>
+    <h2>Year</h2><div class="year"><b class="num"></b><input type="range" min="${FIRST}" max="${THIS_YEAR}" aria-label="Year"></div><p class="hint fleet"></p>
+    <h2>Your gig</h2><div class="gigs"></div><p class="hint about"></p>
+    <h2>The other crews</h2><div class="chips level"></div><p class="hint lvl"></p>
+    <h2>Sea</h2><div class="chips sea"></div>
+    <div class="opts"><label>Crews against you <input type="number" class="others" min="1" max="11"></label>
+    <label><input type="checkbox" class="true"> True watts, no handicap</label></div>`;
+  const $ = (q) => el.querySelector(q);
+  const range = $('.year input'), others = $('.others'), tw = $('.true');
+  const chips = (list, on, attr) => list.map((x) => `<button type="button" data-${attr}="${x.id}" aria-pressed="${x.id === on}">${esc(x.name)}</button>`).join('');
+  const draw = () => {
+    const fleet = fleetIn(c.year), course = courseById(c.course);
+    const gig = fleet.find((b) => b.id === c.gig) ?? fleet[0];
+    $('.course').innerHTML = chips(COURSES, course.id, 'course');
+    $('.blurb').textContent = `${course.blurb} ${course.nm} nautical miles.`;
+    $('.year b').textContent = c.year; range.value = c.year;
+    $('.fleet').textContent = `${fleet.length} gig${fleet.length === 1 ? '' : 's'} on Scilly in ${c.year}.`;
+    $('.gigs').innerHTML = fleet.map((b) => `<button type="button" data-gig="${b.id}" aria-pressed="${b === gig}" style="--paint:${hullColour(b, c.year)}"><i></i>${esc(b.name)}</button>`).join('');
+    $('.about').textContent = gig ? [gig.built && `Built ${gig.built}`, gig.builder && `by ${gig.builder}`].filter(Boolean).join(' ') + (gig.island ? `. ${gig.island}.` : '') : '';
+    $('.level').innerHTML = chips(LEVELS, levelById(c.level).id, 'level');
+    $('.lvl').textContent = c.trueWatts ? 'Everyone rows on true watts: a club crew holds about 200 W each.' : levelById(c.level).blurb;
+    $('.sea').innerHTML = chips(Object.entries(CONDITIONS).map(([id, s]) => ({ id, name: s.name })), c.sea, 'sea');
+    const most = Math.min(11, Math.max(1, (fleet.length > 1 ? fleet.length : 12) - 1));
+    others.max = most; others.value = Math.min(c.others, most); tw.checked = c.trueWatts;
+  };
+  el.addEventListener('click', (e) => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    Object.assign(c, b.dataset);
+    draw();
+  });
+  range.addEventListener('input', () => { c.year = +range.value; draw(); });
+  others.addEventListener('change', () => { c.others = Math.max(1, Math.min(+others.max, Math.round(+others.value) || 7)); draw(); });
+  tw.addEventListener('change', () => { c.trueWatts = tw.checked; draw(); });
+  draw();
+  return {
+    choice() {
+      try { localStorage.setItem(STORE, JSON.stringify(c)); } catch { /* private mode */ }
+      return resolve(c);
+    },
+  };
+}
+
+// Turn a saved or typed choice into the things themselves.
+export function resolve({ course, year, gig, level, others, sea, trueWatts }) {
+  const fleet = fleetIn(+year);
+  return { course: courseById(course), year: +year, gig: fleet.find((b) => b.id === gig) ?? fleet[0], fleet, level: levelById(level), others: +others, sea: CONDITIONS[sea] ?? CONDITIONS.light, trueWatts: !!trueWatts };
+}
+
+// The strip shown while racing: your place, what is left, the gap, and every gig along the course.
+export function raceStrip(el) {
+  el.innerHTML = '<div class="place"><b class="num"></b><span></span></div><div class="gap"></div><div class="track"><div class="line"></div></div>';
+  const place = el.querySelector('b'), of = el.querySelector('span'), gap = el.querySelector('.gap'), line = el.querySelector('.line');
+  let dots = null;
+  return (race, year) => {
+    const { player } = race, L = race.course.length;
+    if (!dots) dots = race.boats.map((b) => { const i = document.createElement('i'); i.style.background = hullColour(b.boat, year); if (b.player) i.className = 'you'; line.append(i); return i; });
+    race.boats.forEach((b, i) => { dots[i].style.left = `${Math.max(0, Math.min(100, (100 * b.s) / L))}%`; });
+    const o = race.order(), at = o.indexOf(player);
+    place.textContent = ordinal(at + 1); of.textContent = `of ${o.length}`;
+    const left = `${Math.max(0, Math.ceil((L - player.s) / 10) * 10)} m to go`;
+    // Gaps in boat lengths, as a cox would call them.
+    const len = player.boat.dims.length, ahead = o[at - 1], behind = o[at + 1];
+    const lengths = (m) => { const n = Math.round((m / len) * 2) / 2; return n < 0.5 ? 'level' : `${n} length${n === 1 ? '' : 's'}`; };
+    const who = race.state !== 'racing' || race.time < 5 ? '' : ahead ? `${ahead.boat.name} ahead, ${lengths(ahead.s - player.s)}` : behind ? `${behind.boat.name} behind, ${lengths(player.s - behind.s)}` : '';
+    gap.textContent = [left, who].filter(Boolean).join(' · ');
+  };
+}
+
+const clock = (t) => `${Math.floor(t / 60)}:${(t % 60).toFixed(1).padStart(4, '0')}`;
+export function resultHtml(race, year) {
+  const r = race.results(), first = r[0].time;
+  return `<table class="result"><tr><th></th><th>Gig</th><th>time</th><th></th></tr>${r.map((x) => `<tr class="${x.player ? 'you' : ''}"><td>${x.place}</td>
+    <td><i style="background:${hullColour(race.boats.find((b) => b.boat.name === x.name).boat, year)}"></i>${esc(x.name)}</td><td>${x.time === null ? '–' : clock(x.time)}${x.estimated ? '*' : ''}</td><td>${x.time === null || x.place === 1 ? '' : `+${(x.time - first).toFixed(1)}`}</td></tr>`).join('')}</table>
+    ${r.some((x) => x.estimated) ? '<p class="note">* Still rowing when you finished: her time at the speed she was going.</p>' : ''}`;
+}

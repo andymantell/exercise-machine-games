@@ -1,12 +1,12 @@
 // The views. Each gives where the eye is and what it looks at, in the boat's own axes (metres; +z to the bow, +x to
-// port) and how much of the boat's pitch and roll it feels.
+// port) and how much of the boat's pitch and roll it feels. who: the person whose eyes these are (0 the cox, 1 to 6 a rower).
 import * as THREE from 'three';
 
 export const VIEWS = [
   { name: 'Chase', eye: [0, 3.6, -11], look: [0, 0.4, 9], tilt: 0, ease: 3 },
-  { name: 'Cox', seat: 'cox', eye: [0, 0.85, 0], look: [0, 0.35, 12], tilt: 0.8, ease: 30 },
+  { name: 'Cox', seat: 'cox', who: 0, eye: [0, 0.78, 0], look: [0, 0.35, 12], tilt: 0.8, ease: 30 },
   // Rowers face the stern, so this looks back over the wake at the crews behind.
-  { name: 'Rower', seat: 'seat_3', eye: [0, 0.75, -0.1], look: [0, 0.45, -12], tilt: 0.8, ease: 30 },
+  { name: 'Rower', seat: 'seat_3', who: 3, eye: [0, 0.76, -0.05], look: [0, 0.45, -12], tilt: 0.8, ease: 30 },
   { name: 'Gull', eye: [14, 22, -26], look: [0, 0, 12], tilt: 0, ease: 2 },
 ];
 
