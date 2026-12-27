@@ -5,7 +5,7 @@ runs the frame. Each part starts as a placeholder that keeps to the contract bel
 
 | Folder | What | Contract |
 |---|---|---|
-| `src/scilly/` | land, seabed, tide heights, navigation marks | `createGeography(ctx)`, documented in `index.js` |
+| `src/scilly/` | land, seabed, tide heights, navigation marks | `createGeography(ctx)`, documented in `index.js`; the data is in `scilly-map.md` |
 | `src/scenery/` | buildings, quays, walls, plants | `createScenery(ctx, geography)`, documented in `index.js` |
 | `src/sea/` | sea, sky, light, weather, what the water does to a hull | "The sea" below |
 | `src/boats/gigs/`, `ferries/`, `scillonians/` | the catalogue, one list per fleet; models in `public/models/<fleet>/` | "Boats" below |
@@ -21,7 +21,7 @@ there yet, and draw what has since gone.
 - 1 unit = 1 metre. **Y up, +X east, +Z south** (north is -Z).
 - The origin is British National Grid E 90000, N 10000 (EPSG:27700), so `x = E - 90000`, `z = 10000 - N`.
   `src/app/grid.js` converts, and reads references such as `SV 9020 1085`.
-- `y = 0` is mean sea level (Ordnance Datum Newlyn is close to it but not the same: say which a height came from).
+- `y = 0` is mean sea level (at Scilly, 0.29 m above the local Ordnance Datum that surveys use, and 3.20 m above chart datum).
   The tide moves the water, never the land.
 - A **heading** is radians about +Y: forward is `(sin h, cos h)` in x, z, and it grows to port. A **bearing** is
   compass degrees from grid north. `bearingOf` and `headingOf` convert.
@@ -31,17 +31,21 @@ there yet, and draw what has since gone.
 
 ```js
 const sea = await createSea({ renderer, scene, env, bathymetry, conditions });
-sea.setConditions(c);                       // src/sea/conditions.js
+await sea.setConditions(c);                 // src/sea/conditions.js; a second or two, the old sea runs on meanwhile
 sea.sample(x, z, t, out);                   // { y, nx, ny, nz, vx, vy, vz, depth } on the CPU, as drawn, any time t
 sea.update(dt, t, camera);                  // once a frame
 sea.render(scene, camera);                  // instead of renderer.render
-sea.addWake(hull); sea.splash({ x, z, vx, vz, strength });
+sea.addWake(hull); sea.removeWake(hull); sea.splash({ x, z, vx, vz, strength }); // a hull no longer stepped loses her wake by herself
 const hull = createHull({ length, beam, draught, freeboard, mass, ... });
 hull.place(x, z, heading, speed);
 hull.addForce(F, worldPoint);               // oars, rudder, wind; cleared by each step
 hull.step(dt, sea, t);                      // buoyancy, waves, resistance, grounding. dt = 1/120 s
 hull.position, hull.quaternion, hull.velocity, hull.heading, hull.yawRate
 ```
+
+Changing the light: a material lit by three.js needs nothing. The solid world is drawn first and the water over it, so
+everything solid, the seabed too, belongs in the scene as usual; what should be drawn over the water (spray, glass in
+front of it) goes in `sea.over`.
 
 The sea owns everything the water does to a hull. The race owns what the crew does. `env` (`src/app/env.js`) holds
 the uniforms for sun, sky and haze and the scene's lights: the sea sets their values, everyone else only reads them.
@@ -61,11 +65,19 @@ Nodes in a **gig**, so the game can row her:
 |---|---|
 | `oar_1` to `oar_6` | between the thole pins. 1 is bow, 6 is stroke. The oar lies straight out from the boat, level, blade square, its own axes parallel to the boat's |
 | `seat_1` to `seat_6` | on top of the thwart, where that rower sits |
+| `stretcher_1` to `stretcher_6` | the middle of the foot bar in front of that rower (optional) |
 | `cox` | on the cox's seat |
 | `rudder` | on the pintles, blade trailing aft (-Z) |
 
-Draw no people in the model; the race adds the crews. Which side each oar is on comes from the model itself (the sign of
-the oar's x), so model each gig as she was.
+Also there: `userData.oar`, `{ inboard, outboard }` in metres from
+the pins. The gigs are built in code (`model: { build }`), not from files: `docs/gigs.md`.
+
+**Open boats and the sea.** A gig's bottom boards are below the waterline, so she carries a mesh named `watermask` that
+writes depth and no colour. Order: boats and people (`renderOrder` 0), the mask (1), the sea (2 or more).
+
+Draw no people in the model; the race adds the crews. In gigs strokeside is
+**starboard**: oars 2, 4 and 6 are out to starboard (-X), 1, 3 and 5 to port (`docs/races.md`). The game reads the
+side from the sign of the oar's x, and each rower sits on the side away from their oar.
 
 ## Phone, licences and honesty
 

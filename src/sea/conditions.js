@@ -1,13 +1,28 @@
 // The sea and the weather for a row. Directions are compass bearings in degrees; wind and swell are named by where
 // they come FROM, the tidal stream by where it sets TO, as on a forecast and a chart. Owned by the sea thread.
-// hs: significant wave height, m. tp: peak period, s. tide.level: m above mean sea level. Speeds in m/s.
-const day = { date: '2026-05-02', time: '14:00', cloud: 0.3, visibility: 30000, rain: 0 };
+// hs: significant wave height in the open sea west of the islands, m (wind.hs: the wind's own waves there; left out, the
+// wind grows them). tp: peak period, s. Speeds in m/s. tide.level: m above mean sea level. The islands decide what is
+// left of all this at any one place (field.js).
+//
+// `measured` presets are real days: wind and the split of the sea from Open-Meteo's archive of forecast models
+// (historical forecast and marine APIs, at 49.85 N 6.70 W), checked against the St Mary's Sound wave buoy (National
+// Network of Regional Coastal Monitoring Programmes), whose reading is `buoy`. docs/sea.md has the working.
+// Not known for those days, so ordinary values stand in: the tide's level and stream (left at mean level and slack).
 const still = { level: 0, current: { speed: 0, to: 0 } };
+const fair = { cloud: 0.3, visibility: 30000, rain: 0 };
 
 export const CONDITIONS = {
   // Chosen for play, not measured on a day.
-  calm: { name: 'Flat calm', wind: { speed: 2, from: 225 }, swell: [{ hs: 0.15, tp: 9, from: 260 }], tide: still, ...day },
-  light: { name: 'Light breeze', wind: { speed: 5, from: 225 }, swell: [{ hs: 0.5, tp: 9, from: 260 }], tide: still, ...day },
-  fresh: { name: 'Fresh breeze', wind: { speed: 9.5, from: 240 }, swell: [{ hs: 1.1, tp: 10, from: 260 }], tide: still, ...day },
-  rough: { name: 'Rough', wind: { speed: 14, from: 250 }, swell: [{ hs: 2.2, tp: 11, from: 265 }], tide: still, ...day },
+  calm: { name: 'Flat calm', wind: { speed: 1.5, from: 225 }, swell: [{ hs: 0.35, tp: 9, from: 265 }], tide: still, date: '2026-07-10', time: '10:30', ...fair, cloud: 0.15 },
+  light: { name: 'Light breeze', wind: { speed: 5, from: 225 }, swell: [{ hs: 0.9, tp: 9, from: 265 }], tide: still, date: '2026-05-02', time: '14:00', ...fair },
+  fresh: { name: 'Fresh breeze', wind: { speed: 9.5, from: 240 }, swell: [{ hs: 1.6, tp: 10, from: 265 }], tide: still, date: '2026-05-02', time: '15:00', ...fair, cloud: 0.55 },
+  rough: { name: 'Rough', wind: { speed: 14, from: 250 }, swell: [{ hs: 2.8, tp: 11, from: 265 }], tide: still, date: '2026-04-12', time: '15:30', ...fair, cloud: 0.75, visibility: 14000 },
+  evening: { name: 'Evening race', wind: { speed: 3.5, from: 250 }, swell: [{ hs: 0.8, tp: 10, from: 275 }], tide: still, date: '2026-06-19', time: '20:00', ...fair, cloud: 0.35 },
+  fog: { name: 'Sea fog', wind: { speed: 3, from: 200 }, swell: [{ hs: 0.7, tp: 9, from: 250 }], tide: still, date: '2026-04-29', time: '11:00', cloud: 1, visibility: 400, rain: 0 },
+
+  // The World Pilot Gig Championships, as the weather was.
+  champs2024sat: { name: 'Championships, Saturday evening 4 May 2024', measured: true, buoy: { hs: 1.95, tp: 10.5 }, wind: { speed: 9.1, from: 81, hs: 0.78 }, swell: [{ hs: 1.66, tp: 10.15, from: 191 }], tide: still, date: '2024-05-04', time: '19:00', cloud: 1, visibility: 16500, rain: 0 },
+  champs2024sun: { name: 'Championships, Sunday 5 May 2024', measured: true, buoy: { hs: 1.78, tp: 8.3 }, wind: { speed: 6.4, from: 126, hs: 0.9 }, swell: [{ hs: 1.82, tp: 8.4, from: 207 }], tide: still, date: '2024-05-05', time: '15:00', cloud: 0.53, visibility: 20700, rain: 0 },
+  champs2025sat: { name: 'Championships, Saturday 3 May 2025', measured: true, buoy: { hs: 0.89, tp: 6.7 }, wind: { speed: 9.3, from: 18, hs: 1.46 }, swell: [{ hs: 0.84, tp: 11.15, from: 289 }], tide: still, date: '2025-05-03', time: '15:00', cloud: 0.56, visibility: 18500, rain: 0 },
+  champs2026sun: { name: 'Championships, Sunday 3 May 2026', measured: true, buoy: { hs: 0.4, tp: 9.1 }, wind: { speed: 2.9, from: 262, hs: 0.05 }, swell: [{ hs: 1.12, tp: 10.15, from: 293 }], tide: still, date: '2026-05-03', time: '15:00', cloud: 1, visibility: 27000, rain: 0 },
 };

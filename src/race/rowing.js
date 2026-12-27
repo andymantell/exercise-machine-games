@@ -23,13 +23,13 @@ export class GigCrew {
   }
 
   // aim: { x, z } the point the cox is steering for, or null to hold straight. override: -1 port .. +1 starboard.
-  step(dt, sea, t, { aim = null, override = 0 } = {}) {
+  step(dt, sea, t, { aim = null, override = 0, share = 1 } = {}) {
     const { hull, machine, F, P } = this;
     const fx = Math.sin(hull.heading), fz = Math.cos(hull.heading), at = hull.position;
     const w = sea.sample(at.x, at.z, t, this.s);
     this.speed = (hull.velocity.x - w.vx) * fx + (hull.velocity.z - w.vz) * fz;
 
-    const push = this.thrust();
+    const push = this.thrust() * share; // share: what is left of the stroke when blades clash
     if (push > 0) hull.addForce(F.set(fx * push, 0, fz * push), P.copy(at));
 
     let want = override * 0.6;
@@ -55,22 +55,4 @@ export class GigCrew {
     const metres = Math.max(1.2, this.speed) * m.driveTime; // from rest the blades still travel: at least 1.2 m/s
     return (joules / metres) * (Math.PI / 2) * Math.sin((Math.PI * since) / m.driveTime);
   }
-}
-
-// Swing the oars of a drawn gig to the stroke: node names oar_1 .. oar_6 and rudder (docs/conventions.md).
-// phase 0..0.4 is the drive, the rest the recovery (Machine.phase).
-export function poseOars(model, phase, rowing, rudder = 0) {
-  const p = !rowing ? null : phase < 0.4 ? phase / 0.4 : (phase - 0.4) / 0.6;
-  const drive = rowing && phase < 0.4;
-  // Sweep: + is the blade towards the bow (the catch), - towards the stern (the finish). Angles estimated.
-  const c = p === null ? 0 : Math.cos(Math.PI * p), sweep = p === null ? 0 : drive ? 0.15 + 0.6 * c : 0.15 - 0.6 * c;
-  const lift = p === null ? 0.02 : drive ? -0.2 : -0.2 + 0.32 * Math.sin(Math.PI * Math.min(1, p * 1.05)) ** 0.5;
-  for (let n = 1; n <= 6; n++) {
-    const oar = model.getObjectByName(`oar_${n}`);
-    if (!oar) continue;
-    const side = Math.sign(oar.position.x);
-    oar.rotation.set(0, -side * sweep, side * lift, 'YXZ');
-  }
-  const r = model.getObjectByName('rudder');
-  if (r) r.rotation.y = rudder;
 }

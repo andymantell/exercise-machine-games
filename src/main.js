@@ -3,14 +3,19 @@
 import * as THREE from 'three';
 import { makeEnv } from './app/env.js';
 import { Cameras, VIEWS } from './app/cameras.js';
-import { bearingOf, fromGridRef, headingOf } from './app/grid.js';
+import { bearingOf } from './app/grid.js';
 import { problemBox } from './app/problem.js';
 import { createSea, createHull, CONDITIONS } from './sea/index.js';
 import { createGeography } from './scilly/index.js';
 import { createScenery } from './scenery/index.js';
-import { boat as boatById, BOATS } from './boats/catalogue.js';
 import { loadBoat } from './boats/load.js';
-import { GigCrew, poseOars } from './race/rowing.js';
+import { Course, TRAINING } from './race/courses.js';
+import { PacedCrew, fieldWatts, matchUp, seeded } from './race/field.js';
+import { Race } from './race/race.js';
+import { Crews, GigRig, kitFor } from './race/crew.js';
+import { Marks } from './race/marks.js';
+import { createSpectators } from './race/spectators.js';
+import { hullColour, ordinal, raceMenu, raceStrip, resolve, resultHtml } from './race/ui.js';
 import { ConnectPanel, driveMachine } from './trainers/index.js';
 import { Machine, bindControls } from './game/machine.js';
 import { WaterSound } from './game/sound.js';
@@ -26,6 +31,7 @@ const q = new URLSearchParams(location.search);
 for (const [k, v] of new URLSearchParams(location.hash.slice(1))) if (!q.has(k)) q.set(k, v);
 const $ = (s) => document.querySelector(s);
 const status = (t) => { $('#load-status').textContent = t; };
+const tick = () => new Promise((r) => setTimeout(r, 0));
 const STEP = 1 / 120; // s, the boats' physics step
 
 async function start() {
@@ -46,8 +52,7 @@ async function start() {
     camera.updateProjectionMatrix();
   });
   const env = makeEnv(scene);
-  const year = +(q.get('year') ?? new Date().getFullYear());
-  const ctx = { renderer, scene, camera, env, year, query: q };
+  const ctx = { renderer, scene, camera, env, year: +(q.get('year') ?? new Date().getFullYear()), query: q };
 
   status('Charting the islands…');
   const geography = await createGeography(ctx);
@@ -58,24 +63,16 @@ async function start() {
   status('Waiting on the tide…');
   const sea = await createSea({ ...ctx, bathymetry: geography.heightAt, conditions: CONDITIONS[q.get('sea')] ?? CONDITIONS.light });
 
-  status('Launching the gig…');
-  const gig = boatById(q.get('gig')) ?? BOATS.find((b) => b.kind === 'gig');
-  const model = await loadBoat(gig, year);
-  scene.add(model);
-  const hull = createHull({ ...gig.dims, mass: gig.mass ?? 950 }); // kg with her crew; estimated until she has her own
-  // St Mary's Pool by default, until the race courses are in; ?at=SV90201085&brg=300 starts anywhere.
-  const p0 = fromGridRef(q.get('at') ?? 'SV90001100');
-  hull.place(p0.x, p0.z, headingOf(+(q.get('brg') ?? 300)));
-
   const machine = new Machine();
   if (q.has('auto')) machine.auto = true;
   if (q.has('spm')) machine.autoRate = +q.get('spm');
   if (q.has('watts')) machine.autoWatts = +q.get('watts');
   const controls = bindControls(machine, document.body);
   controls.camera = +(q.get('cam') ?? 0);
-  const crew = new GigCrew(hull, gig, machine);
   const cameras = new Cameras(camera);
   const sound = new WaterSound();
+  // Everything afloat for this row: { race, boats, crews, marks, spectators }. launch() makes it.
+  let fleet = null, year = ctx.year, raced = false;
 
   // A real machine over Bluetooth: each stroke it reports drives the crew, with its power.
   const machineLog = new MachineLog();
@@ -89,9 +86,15 @@ async function start() {
   // The session, and the cox's calls: a line on screen, spoken where the browser can and the rower wants it.
   const riders = loadRiders();
   const menu = sessionMenu($('#session-menu'), riders, saveRiders, (ok) => { $('#start').disabled = !ok; });
+  const races = raceMenu($('#race-menu'));
+  for (const b of document.querySelectorAll('#mode button')) b.addEventListener('click', () => {
+    $('#intro').classList.toggle('racing', b.dataset.mode === 'race');
+    for (const o of document.querySelectorAll('#mode button')) o.setAttribute('aria-pressed', o === b);
+  });
+
   let running = false, finished = false, rowed = 0;
-  let workout = null, session = null, rider = null, coach = null, voice = true, calloutTimer = 0, lastDrive = machine.driveStart;
-  const say = (text, tone) => {
+  let workout = null, session = null, rider = null, coach = null, strip = null, voice = true, calloutTimer = 0, lastDrive = machine.driveStart;
+  const say = (text, tone = 'info') => {
     const el = $('#callout');
     el.textContent = text; el.className = `on ${tone}`;
     clearTimeout(calloutTimer);
@@ -102,81 +105,179 @@ async function start() {
     }
   };
   const sessionUi = sessionPanel($('#session'), () => workout?.skip());
-  const begin = (c) => {
+
+  // Put gigs on the water. pick: from raceMenu, or the same shape with a course of our own.
+  const launch = async (pick, entries) => {
+    year = ctx.year = pick.year;
+    sea.setConditions(pick.sea);
+    const course = new Course(pick.course);
+    await Promise.all(entries.map(async (e) => {
+      e.model = await loadBoat(e.boat, year);
+      e.hull = createHull({ ...e.boat.dims, mass: e.boat.mass ?? 950 }); // kg with her crew; estimated unless she has her own
+    }));
+    const race = new Race({ course, sea, entries });
+    for (const b of race.boats) {
+      b.rig = new GigRig(b.model);
+      scene.add(b.model); sea.addWake(b.hull);
+    }
+    const crews = new Crews(race.boats.map((b) => ({ rig: b.rig, kit: kitFor(b.boat, year, hullColour(b.boat, year)) })));
+    scene.add(crews.group);
+    const marks = pick.level ? new Marks(course, entries.length) : null;
+    if (marks) scene.add(marks.group);
+    const spectators = pick.level && q.get('launches') !== '0'
+      ? await createSpectators({ year, course, createHull, seed: pick.seed, heightAt: geography.heightAt }) : null;
+    for (const b of spectators?.boats ?? []) { scene.add(b.model); sea.addWake(b.hull); }
+    fleet = { race, crews, marks, spectators, player: race.player };
+  };
+
+  const beginRace = async (pick, who) => {
+    rider = who.rider; voice = who.voice; raced = true;
+    session = SESSIONS.find((x) => x.id === 'just-row');
+    pick.seed = +(q.get('seed') ?? Math.floor(Math.random() * 1e6));
+    const m = matchUp(rider, pick.level, pick.trueWatts);
+    machine.handicap = m.handicap;
+    const rest = pick.fleet.filter((b) => b !== pick.gig), rnd = seeded(pick.seed);
+    const drawn = rest.length ? rest.map((b) => [rnd(), b]).sort((a, b) => a[0] - b[0]).map(([, b]) => b).slice(0, pick.others)
+      : Array.from({ length: pick.others }, (_, i) => ({ ...pick.gig, id: `${pick.gig.id}-${i + 2}`, name: `${pick.gig.name} ${i + 2}` })); // only until the real gigs are in
+    const watts = fieldWatts(drawn.length, m.field, pick.seed);
+    const entries = drawn.map((boat, i) => ({ boat, machine: new PacedCrew(watts[i], pick.seed + i * 17 + 1) }));
+    entries.splice(Math.floor(rnd() * (entries.length + 1)), 0, { boat: pick.gig, machine, player: true });
+    await launch(pick, entries);
+    workout = new Workout([{ kind: 'free', effort: null, label: pick.course.name }], { steadyWatts: rider.steadyWatts });
+    document.body.classList.add('in-race');
+    strip = raceStrip($('#race')); $('#race').hidden = false;
+    fleet.pick = pick;
+    fleet.race.start();
+  };
+  const beginSession = async (c) => {
     session = c.session; rider = c.rider; voice = c.voice !== false;
     workout = new Workout(planOf(session, { warmup: c.warmup }), { steadyWatts: rider.steadyWatts, intensity: rider.intensity });
     coach = new Coach(say, { young: c.young });
+    const r = resolve({ ...races.choice(), course: 'nut-rock', gig: q.get('gig') ?? races.choice().gig.id, year: q.get('year') ?? races.choice().year, sea: q.get('sea') ?? 'light' });
+    await launch({ ...r, course: TRAINING, level: null }, [{ boat: r.gig, machine, player: true }]);
+    fleet.race.state = 'racing'; // no start to wait for
+  };
+  const go = async (f) => {
+    status('Rowing out…');
+    $('#loading').hidden = false; $('#intro').hidden = true;
+    await tick();
+    await f();
+    $('#loading').hidden = true; $('#btn-end').hidden = false;
     running = true;
-    $('#intro').hidden = true;
-    $('#btn-end').hidden = false;
   };
   const finish = () => {
+    if (finished) return;
     finished = true;
     workout.finish();
-    const extra = [], learnt = learnedSteady(rider, workout, session);
+    const extra = [], learnt = !raced && learnedSteady(rider, workout, session);
     if (learnt) {
       extra.push(`${rider.name}'s steady watts went up from ${learnt.from} to ${learnt.to}: you held more than your steady for ten minutes.`);
       const r = riders.list.find((x) => x.id === rider.id);
       if (r) { r.steadyWatts = learnt.to; saveRiders(riders); }
     }
-    $('#summary').innerHTML = summaryHtml(workout, `${session.name}, ${(rowed / 1000).toFixed(2)} km over the ground.`, machineLog.describe(), extra);
+    const { race, player, pick } = fleet, home = raced && player.finish !== null;
+    if (raced) $('#finish-title').textContent = home ? `${ordinal(race.order().indexOf(player) + 1)} in ${player.boat.name}` : 'Race given up';
+    const title = raced ? `${pick.course.name}, ${pick.course.from} to ${pick.course.to}, ${pick.sea.name.toLowerCase()}, ${year}.` : `${session.name}, ${(rowed / 1000).toFixed(2)} km over the ground.`;
+    $('#summary').innerHTML = (home ? resultHtml(race, year) : '') + summaryHtml(workout, title, machineLog.describe(), extra);
     $('#finish').hidden = false;
-    $('#session').hidden = true;
+    $('#session').hidden = true; $('#race').hidden = true;
   };
-  $('#start').addEventListener('click', () => { sound.start(); begin(menu.choice()); });
-  $('#btn-end').addEventListener('click', () => { if (running && !finished) finish(); });
+  $('#start').addEventListener('click', () => {
+    sound.start();
+    const who = menu.choice();
+    go(() => ($('#intro').classList.contains('racing') ? beginRace(races.choice(), who) : beginSession(who)));
+  });
+  $('#btn-end').addEventListener('click', () => { if (running) finish(); });
   $('#again').addEventListener('click', () => location.reload());
   if (q.has('go')) {
     const age = +(q.get('age') ?? 0);
-    begin({ session: SESSIONS.find((x) => x.id === q.get('session')) ?? SESSIONS[0], warmup: !q.has('nowarm'), voice: false,
-      rider: cleanRider({ name: 'Test', age, steadyWatts: q.get('steady') ?? 150, intensity: q.get('int') ?? 100 }), young: age > 0 && age < 14 });
-  } else $('#intro').hidden = false;
-  $('#loading').hidden = true;
+    const who = { rider: cleanRider({ name: 'Test', age, steadyWatts: q.get('steady') ?? 150, intensity: q.get('int') ?? 100 }), voice: false, young: age > 0 && age < 14 };
+    if (q.has('race')) await go(() => beginRace(resolve({ course: q.get('race'), year, gig: q.get('gig') ?? 'dolphin', level: q.get('level') ?? 'fair', others: q.get('others') ?? 7, sea: q.get('sea') ?? 'light', trueWatts: q.has('true') }), who));
+    else await go(() => beginSession({ ...who, session: SESSIONS.find((x) => x.id === q.get('session')) ?? SESSIONS[0], warmup: !q.has('nowarm') }));
+  } else {
+    // Behind the menu: the gig last picked, lying off the start.
+    const p = races.choice();
+    await launch({ ...p, level: null }, [{ boat: p.gig, machine, player: true }]);
+    $('#intro').hidden = false;
+    $('#loading').hidden = true;
+  }
 
   let fps = null;
   if (q.has('fps')) document.body.append((fps = Object.assign(document.createElement('div'), { id: 'fps', n: 0, t: performance.now() })));
 
-  const clock = new THREE.Clock(), wet = {};
+  const clock = new THREE.Clock(), wet = {}, tip = new THREE.Vector3(), vel = new THREE.Vector3();
   const ground = (x, z) => Math.max(geography.heightAt(x, z), sea.sample(x, z, time, wet).y);
   const fixedDt = +(q.get('dt') ?? 0); // tools step every frame by a set time
-  let time = 0, owed = 0;
+  let time = 0, owed = 0, since = 0, place = 0, placeSaid = 0;
+  const splashes = (b, was) => {
+    // The catch: six blades go in together. Only near the camera, where it can be seen.
+    if (!b.rig.driving || was || b.hull.position.distanceToSquared(camera.position) > 150 * 150) return;
+    for (let n = 1; n <= 6; n++) {
+      const o = b.rig.oars[n];
+      if (!o) continue;
+      b.rig.along(n, o.tip - 0.3, tip).applyMatrix4(b.model.matrixWorld);
+      vel.set(0, 0, -2.5).applyQuaternion(b.hull.quaternion).add(b.hull.velocity);
+      sea.splash({ x: tip.x, z: tip.z, vx: vel.x, vz: vel.z, strength: Math.min(1, b.machine.effort / 300) });
+    }
+  };
   function frame() {
     const dt = fixedDt || Math.min(clock.getDelta(), 1 / 15);
     controls.update();
+    const { race, crews, marks, spectators, player } = fleet, { hull } = player;
     const live = running && !finished;
-    if (live) {
-      machine.update(dt);
+    if (running) race.update(dt);
+    for (const e of race.take()) {
+      if (e.type === 'line' || e.type === 'set' || e.type === 'mark' || e.type === 'clash') say(e.text, 'info');
+      if (e.type === 'go') say(e.text, 'good');
+      if (e.type === 'home') { say('Easy all! Well rowed.', 'good'); since = 0.001; }
+    }
+    if (since > 0 && raced && (since += dt) > 5) { since = 0; finish(); }
+    machine.update(dt);
+    if (live && race.state === 'racing') {
       if (machine.driveStart !== lastDrive) { lastDrive = machine.driveStart; workout.stroke(); }
       const watts = machine.phase.rowing ? machine.power : 0;
-      workout.update(dt, watts); coach.update(dt, workout, watts); sessionUi.update(workout, watts, machineLog.now());
+      workout.update(dt, watts);
+      if (coach) { coach.update(dt, workout, watts); sessionUi.update(workout, watts, machineLog.now()); }
+      if (raced) {
+        const now = race.order().indexOf(player) + 1;
+        if (now !== place && race.time > 20 && race.time - placeSaid > 12) { if (place && now < place) say(now === 1 ? 'You’re in front!' : `Up to ${ordinal(now)}!`, 'good'); place = now; placeSaid = race.time; }
+      }
       if (workout.done) finish();
     }
     for (owed += dt; owed >= STEP; owed -= STEP) {
       time += STEP;
       const { x, z } = hull.position;
-      if (live) crew.step(STEP, sea, time, { override: controls.steer });
-      hull.step(STEP, sea, time);
-      if (live) rowed += Math.hypot(hull.position.x - x, hull.position.z - z);
+      race.step(STEP, time, running ? controls.steer : 0);
+      if (live && race.state === 'racing') rowed += Math.hypot(hull.position.x - x, hull.position.z - z);
+      spectators?.step(STEP, sea, time, race.boats.reduce((a, b) => a + b.s, 0) / race.boats.length, race.state === 'ready' || race.state === 'lining up' ? 0 : player.crew.speed);
     }
     env.uniforms.uTime.value = time;
-    model.position.copy(hull.position);
-    model.quaternion.copy(hull.quaternion);
-    const ph = machine.phase;
-    poseOars(model, ph.phase, ph.rowing, crew.rudder);
-    cameras.update(dt, controls.camera, hull, model, ground);
+    for (const b of race.boats) {
+      b.model.position.copy(b.hull.position); b.model.quaternion.copy(b.hull.quaternion);
+      const was = b.rig.driving, moving = race.state === 'racing' || race.state === 'done';
+      b.rig.pose(moving ? b.machine.phase : { phase: 0, rowing: false }, b.crew.rudder);
+      b.model.updateMatrixWorld();
+      splashes(b, was);
+    }
+    for (const b of spectators?.boats ?? []) { b.model.position.copy(b.hull.position); b.model.quaternion.copy(b.hull.quaternion); }
+    const view = VIEWS[controls.camera % VIEWS.length];
+    crews.update(view.who === undefined ? null : { gig: race.boats.indexOf(player), who: view.who });
+    marks?.update(sea, time);
+    cameras.update(dt, controls.camera, hull, player.model, ground);
     env.follow(hull.position);
     geography.update(camera, dt);
     scenery.update(camera, dt);
     sea.update(dt, time, camera);
-    sound.set(0, Math.abs(crew.speed));
+    sound.set(0, Math.abs(player.crew.speed));
 
-    $('#hud-time').textContent = fmtTime(workout?.time ?? 0);
+    $('#hud-time').textContent = fmtTime(raced ? player.finish ?? race.time : workout?.time ?? 0);
     $('#hud-knots').textContent = (Math.hypot(hull.velocity.x, hull.velocity.z) * 1.94384).toFixed(1);
     $('#hud-spm').textContent = machine.strokeRate || '–';
-    $('#hud-watts').textContent = ph.rowing ? Math.round(machine.power) : '–';
+    $('#hud-watts').textContent = machine.phase.rowing ? Math.round(machine.power) : '–';
     $('#hud-course').textContent = `${String(Math.round(bearingOf(hull.heading)) % 360).padStart(3, '0')}°`;
     $('#btn-auto').classList.toggle('on', machine.auto);
-    $('#btn-cam').textContent = VIEWS[controls.camera % VIEWS.length].name;
+    $('#btn-cam').textContent = view.name;
+    if (raced && !finished) strip(race, year);
 
     sea.render(scene, camera);
     if (fps && ++fps.n && performance.now() - fps.t > 1000) {
@@ -186,7 +287,7 @@ async function start() {
     }
     if (!q.has('shot')) requestAnimationFrame(frame);
   }
-  window.__game = { ctx, geography, scenery, sea, hull, crew, machine, controls, model, gig, frame, finish, get time() { return time; }, get workout() { return workout; } };
+  window.__game = { ctx, geography, scenery, sea, machine, controls, frame, get fleet() { return fleet; }, get hull() { return fleet.player.hull; }, finish, get time() { return time; }, get workout() { return workout; } };
   frame();
   window.__ready = true;
 }

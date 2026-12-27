@@ -12,6 +12,7 @@ const { chromium } = require('playwright');
   await p.waitForFunction(() => window.__ready || window.__error, null, { timeout: 900000 });
   const err = await p.evaluate(() => window.__error);
   if (err) { console.log('error:', err); process.exit(1); }
+  await p.waitForFunction(() => window.__game.sea.ready !== false, null, { timeout: 60000 }); // the wakes' shapes come from a worker
   const info = await p.evaluate((n) => {
     const g = window.__game, draw = g.sea.render;
     g.sea.render = () => {};

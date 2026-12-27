@@ -1,0 +1,138 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { G, wavenumber, groupSpeed, windSea, swellComponents } from '../src/sea/spectrum.js';
+import { swellField } from '../src/sea/field.js';
+import { makeWaves, planWaves, solveSwell } from '../src/sea/waves.js';
+import { CONDITIONS } from '../src/sea/conditions.js';
+
+test('dispersion: the wavenumber solves w^2 = g k tanh kd from ripples to swell', () => {
+  for (const w of [0.4, 0.7, 2, 6]) for (const d of [0.5, 3, 20, 100]) {
+    const k = wavenumber(w, d);
+    assert.ok(Math.abs((G * k * Math.tanh(k * d)) / (w * w) - 1) < 1e-4, `w ${w} d ${d}`);
+  }
+});
+
+test('wind sea: 10 m/s grows to the fully developed 2.1 m and no further', () => {
+  assert.ok(Math.abs(windSea(10, 5e6).hs - 2.14) < 0.01);
+  assert.ok(windSea(10, 5000).hs < 0.5);
+});
+
+const area = { x0: -1500, z0: -1500, size: 3000, n: 101 };
+const west = [{ w: (2 * Math.PI) / 10, from: 270, amp: 1 }];
+const amp = (e, i, j) => Math.hypot(e[(j * 101 + i) * 2], e[(j * 101 + i) * 2 + 1]);
+
+test('swell keeps its height over a flat deep bed', () => {
+  const { envs } = swellField({ ground: () => -100, comps: west, hs: 1, area });
+  for (const i of [5, 50, 95]) assert.ok(Math.abs(amp(envs[0], i, 50) - 1) < 0.02);
+});
+
+test('swell shoals up a beach as linear theory says, then breaks', () => {
+  const ground = (x) => -40 + Math.max(0, Math.min(1, (x + 1500) / 3000)) * 41;
+  const { envs, broken } = swellField({ ground, comps: west, hs: 1, area });
+  const i = 88, d = -ground(-1500 + i * 30), w = west[0].w, k = wavenumber(w, d); // about 3.9 m deep
+  const want = Math.sqrt(G / (2 * w) / groupSpeed(w, k, d));
+  assert.ok(Math.abs(amp(envs[0], i, 50) - want) < 0.05, `${amp(envs[0], i, 50)} for ${want}`);
+  assert.ok(amp(envs[0], 95, 50) < 0.8);
+  assert.ok(broken[50 * 101 + 95] > 0);
+});
+
+test('an island leaves a lee, and swell bends into it', () => {
+  const ground = (x, z) => (Math.hypot(x + 600, z) < 300 ? 5 : -30);
+  const { envs } = swellField({ ground, comps: west, hs: 1, area });
+  assert.equal(amp(envs[0], 30, 50), 0); // on the island
+  const near = amp(envs[0], 45, 50), far = amp(envs[0], 98, 50), open = amp(envs[0], 98, 8);
+  assert.ok(near < 0.6 && open > 0.85, `near ${near} open ${open}`);
+  assert.ok(far > 0.15);
+});
+
+const ground = () => -30;
+const waves = (() => {
+  const conditions = CONDITIONS.light, plan = planWaves(conditions);
+  // Flat bed: the swell's envelopes are its amplitudes everywhere, so skip the solve.
+  const n = 512, envs = plan.swell.map((c) => { const e = new Float32Array(n * n * 2); for (let i = 0; i < e.length; i += 2) e[i] = c.amp; return e; });
+  return makeWaves({ conditions, plan, ground, field: { envs, broken: new Float32Array(n * n) } });
+})();
+
+test('the sampled sea has the height asked for', () => {
+  let s = 0, m = 0, n = 0;
+  for (let t = 0; t < 1200; t += 1.7) { const y = waves.sample(100, 50, t).y; s += y * y; m += y; n++; }
+  const hs = 4 * Math.sqrt(s / n - (m / n) ** 2), want = waves.hs(100, 50).all;
+  assert.ok(Math.abs(hs / want - 1) < 0.15, `${hs} for ${want}`);
+  assert.ok(waves.hs(100, 50).swell > 0.85 && waves.hs(100, 50).swell < 0.95);
+});
+
+test('the slope is the surface\'s own, and the vertical speed its change of height', () => {
+  const e = 0.02, a = waves.sample(10, 20, 5), b = waves.sample(10 + e, 20, 5), c = waves.sample(10 - e, 20, 5);
+  assert.ok(Math.abs(-a.nx / a.ny - (b.y - c.y) / (2 * e)) < 0.03);
+  assert.ok(Math.hypot(a.nx, a.ny, a.nz) - 1 < 1e-9);
+});
+
+// Hulls. The gig is about Dolphin's class of size; ferry and ship are round numbers near Scilly's own.
+import * as THREE from 'three';
+import { createHull } from '../src/sea/hull.js';
+const GIG = { length: 9.75, beam: 1.47, draught: 0.33, freeboard: 0.4, mass: 930 };
+const FERRY = { length: 14, beam: 4.4, draught: 1.2, freeboard: 1.2, mass: 22000 };
+const SHIP = { length: 68, beam: 12, draught: 2.9, freeboard: 4, mass: 1.35e6 };
+const flat = { ...waves, plan: waves.plan, at(x, z, R, I) { R.fill(0); I.fill(0); return 30; } };
+const calm = { waves: flat, ground }, sea = { waves, ground };
+const run = (dims, water, seconds, { push = 0, speed = 0, turn = 0, each } = {}) => {
+  const h = createHull(dims), F = new THREE.Vector3(), P = new THREE.Vector3();
+  h.place(0, 0, 0.4, speed);
+  for (let i = 0; i < seconds * 120; i++) {
+    const s = Math.sin(h.heading), c = Math.cos(h.heading);
+    if (push) h.addForce(F.set(s * push, 0, c * push), h.position);
+    if (turn) h.addForce(F.set(c * turn, 0, -s * turn), P.set(h.position.x - s * dims.length / 2, h.position.y, h.position.z - c * dims.length / 2));
+    h.step(1 / 120, water, i / 120);
+    each?.(h, i / 120);
+  }
+  return h;
+};
+
+test('hulls float level at their marks', () => {
+  for (const d of [GIG, FERRY, SHIP]) {
+    const h = run(d, calm, 30);
+    assert.ok(Math.abs(h.position.y) < d.draught * 0.05, `${d.length} m: ${h.position.y}`);
+    assert.ok(Math.abs(h.pitch) < 0.01 && Math.abs(h.roll) < 0.01);
+  }
+});
+
+test('a gig makes about 7 knots for 320 N and 6.2 knots for 200 W a rower', () => {
+  const v = Math.abs(run(GIG, calm, 60, { push: 320 }).speed) * 1.944;
+  assert.ok(v > 6.7 && v < 7.3, `${v} knots`);
+  const h = createHull(GIG), u = 6.2 / 1.944, watts = (h.resistance(u) * u) / 0.7 / 6;
+  assert.ok(watts > 170 && watts < 230, `${watts} W`);
+});
+
+test('in a light sea every hull stays upright and the big ones move less', () => {
+  const heave = (d) => { let s = 0, n = 0, m = 0, r = 0; run(d, sea, 60, { each: (h, t) => { if (t > 10) { s += h.position.y ** 2; m += h.position.y; n++; r = Math.max(r, Math.abs(h.roll), Math.abs(h.pitch)); } } }); return [Math.sqrt(s / n - (m / n) ** 2), r]; };
+  const g = heave(GIG), f = heave(FERRY), s = heave(SHIP);
+  assert.ok(g[0] > 0.12 && g[0] < 0.5 && g[1] < 0.45, `gig ${g}`);
+  assert.ok(f[1] < 0.4 && s[1] < 0.12 && s[0] < g[0], `ferry ${f} ship ${s}`);
+});
+
+test('a push at the stern turns her, and she stops turning when it stops', () => {
+  const h = run(GIG, calm, 12, { push: 250, turn: -120, speed: 3 });
+  assert.ok(h.heading - 0.4 > 0.2 || h.heading - 0.4 < -0.2);
+  const w = h.yawRate; for (let i = 0; i < 1200; i++) h.step(1 / 120, calm, 0);
+  assert.ok(Math.abs(h.yawRate) < Math.abs(w) * 0.3, `${w} ${h.yawRate}`);
+});
+
+test('she grounds on a beach instead of sinking through it', () => {
+  const beach = { waves: flat, ground: (x, z) => -1 + z * 0.02 };
+  const h = createHull(GIG); h.place(0, 0, 0, 3);
+  for (let i = 0; i < 120 * 40; i++) h.step(1 / 120, beach, 0);
+  assert.ok(h.aground && h.position.z < 60 && Math.hypot(h.velocity.x, h.velocity.z) < 0.2, `${h.position.z}`);
+});
+
+test('a wake keeps inside Kelvin\'s wedge and runs a wavelength at a time', async () => {
+  const { kelvinMaps, WAKE } = await import('../src/sea/kelvin.js');
+  const m = kelvinMaps(), { w, h, length, ahead, half } = WAKE, q = 4, at = (x, y) => m[(q * h + Math.floor((y / half) * h)) * w + Math.floor(((x + ahead) / (length + ahead)) * w)];
+  let inside = 0, outside = 0;
+  for (let x = 1; x < 5; x += 0.05) for (let y = 0; y < half; y += 0.05) { const e = at(x, y) ** 2; if (y < x * Math.tan((21.5 * Math.PI) / 180) + 0.1) inside += e; else outside += e; }
+  assert.ok(outside < inside * 0.03, `${outside} of ${inside}`);
+  assert.ok(m.every((v) => Number.isFinite(v)));
+  // Along the keel line the waves that follow her straight are one lambda long: the same phase one lambda on.
+  let same = 0, half_ = 0;
+  for (let x = 2.5; x < 4.5; x += 0.02) { same += at(x, 0.01) * at(x + 1, 0.01); half_ += at(x, 0.01) * at(x + 0.5, 0.01); }
+  assert.ok(same > 0 && half_ < 0, `${same} ${half_}`);
+});

@@ -1,105 +1,136 @@
-// The sea, the sky and what the water does to a hull. Owned by the sea thread. The contract is in
-// docs/conventions.md "The sea"; everything below it here is a PLACEHOLDER: a few sine waves on a flat-coloured
-// sheet, a two-colour sky, and a hull that springs to the surface and is slowed by a simple drag.
+// The sea, the sky and what the water does to a hull. The contract is in docs/conventions.md "The sea"; how it works,
+// and where its numbers come from, is in docs/sea.md.
 import * as THREE from 'three';
 import { CONDITIONS } from './conditions.js';
+import { planWaves, makeWaves, solveSwell, rasterLookup, GROUND_AREA } from './waves.js';
+import { SeaGpu } from './gpu.js';
+import { Sky } from './sky.js';
+import { Surface } from './surface.js';
+import { Pass } from './pass.js';
+import { Wakes } from './wake.js';
+import { Spray } from './spray.js';
 
 export { CONDITIONS } from './conditions.js';
 export { createHull } from './hull.js';
 
-const G = 9.81, RAD = Math.PI / 180, WAVES = 5;
-
-export async function createSea({ renderer, env, bathymetry = () => -20, conditions = CONDITIONS.light }) {
-  const waves = Array.from({ length: WAVES }, () => new THREE.Vector4()); // kx, kz, amplitude, omega
-  let tide = 0, su = 0, sv = 0;
-  const uniforms = { ...env.uniforms, uWaves: { value: waves }, uTide: { value: 0 }, uCentre: { value: new THREE.Vector2() } };
-  const mat = new THREE.ShaderMaterial({
-    uniforms,
-    vertexShader: `uniform vec4 uWaves[${WAVES}]; uniform float uTide, uTime; uniform vec2 uCentre; varying vec3 vP; varying vec3 vN;
-      void main() {
-        vec2 p = position.xz + uCentre; float y = uTide; vec2 g = vec2(0.0);
-        float fade = exp(-length(position.xz) / 900.0);
-        for (int i = 0; i < ${WAVES}; i++) { vec4 w = uWaves[i]; float a = dot(w.xy, p) - w.w * uTime + float(i) * 1.7; y += fade * w.z * sin(a); g += fade * w.z * w.xy * cos(a); }
-        vP = vec3(p.x, y, p.y); vN = normalize(vec3(-g.x, 1.0, -g.y));
-        gl_Position = projectionMatrix * viewMatrix * vec4(vP, 1.0);
-      }`,
-    fragmentShader: `uniform vec3 uSunDir, uSunColor, uSkyTop, uSkyHorizon, uFogColor; uniform float uFogDensity; varying vec3 vP; varying vec3 vN;
-      void main() {
-        vec3 V = normalize(cameraPosition - vP), N = normalize(vN), R = reflect(-V, N);
-        float F = 0.02 + 0.98 * pow(1.0 - max(dot(N, V), 0.0), 5.0);
-        vec3 c = mix(vec3(0.01, 0.09, 0.12), mix(uSkyHorizon, uSkyTop, pow(max(R.y, 0.0), 0.6)), F);
-        c += uSunColor * pow(max(dot(R, uSunDir), 0.0), 220.0) * 1.5;
-        float d = length(cameraPosition - vP) * uFogDensity;
-        gl_FragColor = vec4(mix(uFogColor, c, exp(-d * d)), 1.0);
-        #include <tonemapping_fragment>
-        #include <colorspace_fragment>
-      }`,
-  });
-  // Rings round the camera, finer near it.
-  const R = 150, S = 160, pos = [0, 0, 0], idx = [];
-  for (let i = 1; i <= R; i++) for (let j = 0; j < S; j++) {
-    const r = 0.8 * i + 12000 * Math.pow(i / R, 7), a = (j / S) * Math.PI * 2;
-    pos.push(Math.cos(a) * r, 0, Math.sin(a) * r);
+// The solid world onto the canvas, with its depth. Where a boat's edge is smoothed against the seabed behind her, the
+// seabed's share would show as a bright rim round the hull once the water covers the rest: there the hull's own colour
+// is taken from the next pixel in.
+const COPY = `in vec2 vUv; out vec4 o; uniform sampler2D uScene; uniform sampler2D uDepth; uniform mat4 uProj; uniform float uEyeY, uTide; uniform vec3 uUp;
+float far(ivec2 c) { return uProj[3][2] / (texelFetch(uDepth, clamp(c, ivec2(0), textureSize(uDepth, 0) - 1), 0).r * 2.0 - 1.0 + uProj[2][2]); }
+void main() {
+  ivec2 c = ivec2(gl_FragCoord.xy), n = c; float z = far(c), lo = z, hi = z, q;
+  q = far(c + ivec2(1, 0)); if (q < lo) { lo = q; n = c + ivec2(1, 0); } hi = max(hi, q);
+  q = far(c - ivec2(1, 0)); if (q < lo) { lo = q; n = c - ivec2(1, 0); } hi = max(hi, q);
+  q = far(c + ivec2(0, 1)); if (q < lo) { lo = q; n = c + ivec2(0, 1); } hi = max(hi, q);
+  q = far(c - ivec2(0, 1)); if (q < lo) { lo = q; n = c - ivec2(0, 1); } hi = max(hi, q);
+  o = vec4(texelFetch(uScene, c, 0).rgb, 1.0);
+  if (hi > lo * 1.15 && hi < 30000.0) {
+    vec2 s = (vUv * 2.0 - 1.0) / vec2(uProj[0][0], uProj[1][1]);
+    if (uEyeY + hi * dot(uUp, vec3(s, -1.0)) < uTide) { vec4 p = texelFetch(uScene, clamp(n, ivec2(0), textureSize(uScene, 0) - 1), 0);
+      if (z < lo * 1.15) { // this pixel is the hull's own rim: step in, away from the far side
+        ivec2 g = ivec2(sign(far(c - ivec2(1, 0)) - far(c + ivec2(1, 0))), sign(far(c - ivec2(0, 1)) - far(c + ivec2(0, 1)))); p = texelFetch(uScene, clamp(c + g, ivec2(0), textureSize(uScene, 0) - 1), 0); }
+      o.rgb = p.rgb; }
   }
-  const at = (i, j) => (i === 0 ? 0 : 1 + (i - 1) * S + (j % S));
-  for (let i = 0; i < R; i++) for (let j = 0; j < S; j++) {
-    idx.push(at(i, j), at(i + 1, j + 1), at(i + 1, j));
-    if (i > 0) idx.push(at(i, j), at(i, j + 1), at(i + 1, j + 1));
-  }
-  const geo = new THREE.BufferGeometry();
-  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-  geo.setIndex(idx);
-  const mesh = new THREE.Mesh(geo, mat);
-  mesh.frustumCulled = false;
+  gl_FragDepth = texelFetch(uDepth, c, 0).r;
+#ifdef TONE_MAPPING
+  o.rgb = toneMapping(o.rgb);
+#endif
+  o = linearToOutputTexel(o); }`;
 
-  const dome = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 16), new THREE.ShaderMaterial({
-    uniforms: env.uniforms, side: THREE.BackSide, depthWrite: false, depthTest: false,
-    vertexShader: 'varying vec3 vD; void main() { vD = position; gl_Position = projectionMatrix * vec4(mat3(viewMatrix) * position * 10.0, 1.0); }',
-    fragmentShader: `uniform vec3 uSunDir, uSunColor, uSkyTop, uSkyHorizon; varying vec3 vD;
-      void main() { vec3 d = normalize(vD); vec3 c = mix(uSkyHorizon, uSkyTop, pow(max(d.y, 0.0), 0.55));
-        c += uSunColor * (pow(max(dot(d, uSunDir), 0.0), 900.0) * 4.0 + pow(max(dot(d, uSunDir), 0.0), 8.0) * 0.12);
-        gl_FragColor = vec4(c, 1.0);
-        #include <tonemapping_fragment>
-        #include <colorspace_fragment>
-      }`,
-  }));
-  dome.frustumCulled = false;
-  dome.renderOrder = -1000;
-  const group = new THREE.Group();
-  group.add(dome, mesh);
+export async function createSea({ renderer, scene, env, bathymetry = () => -20, conditions = CONDITIONS.light, quality = 1, query }) {
+  // The ground's heights once, on a 15 m grid: for the swell's solve and for the waves in shallow water.
+  const A = GROUND_AREA, heights = new Float32Array(A.n * A.n), step = A.size / (A.n - 1);
+  for (let j = 0, o = 0; j < A.n; j++) for (let i = 0; i < A.n; i++) heights[o++] = bathymetry(A.x0 + i * step, A.z0 + j * step);
+  const ground = rasterLookup(heights, A);
+
+  // Software rendering (tests, screenshots in the cloud) gets a small sky: painting it is most of the load time there.
+  const gl = renderer.getContext(), gpuExt = gl.getExtension('WEBGL_debug_renderer_info');
+  const soft = /swiftshader|llvmpipe|software/i.test(gpuExt ? gl.getParameter(gpuExt.UNMASKED_RENDERER_WEBGL) : '');
+  const sky = new Sky(renderer, env, { width: +(query?.get('sky') ?? 0) || (soft ? 1024 : quality < 1 ? 2048 : 3072) });
+  const gpu = new SeaGpu(renderer, { n: 256 });
+  gpu.setGround(heights);
+  const surface = new Surface(env, sky, gpu, quality < 1 ? { radial: 224, around: 192 } : {});
+  const target = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 4, depthTexture: new THREE.DepthTexture(4, 4, THREE.UnsignedIntType) });
+  const copy = new Pass(COPY, { uScene: { value: target.texture }, uDepth: { value: target.depthTexture }, uProj: { value: new THREE.Matrix4() }, uEyeY: { value: 0 }, uTide: { value: 0 }, uUp: { value: new THREE.Vector3() } }, { depthTest: true, depthWrite: true, depthFunc: THREE.AlwaysDepth });
+  surface.uniforms.uScene.value = target.texture; surface.uniforms.uDepth.value = target.depthTexture;
+  const over = new THREE.Scene(); // drawn after the water, with its own tone mapping: spray and the like
+  const dry = new THREE.MeshBasicMaterial({ colorWrite: false, side: THREE.DoubleSide }); // keeps the sea out of open boats
+  const size = new THREE.Vector2(), wakes = new Wakes(renderer, gpu), s0 = {};
+  let spray = null;
+  let masks = [], frame = 0, job = 0, owed = 0, now = 0;
 
   const sea = {
-    conditions: null,
-    setConditions(c) {
+    conditions: null, waves: null, ground: bathymetry, sky, gpu, surface, over, wakes,
+    get ready() { return wakes.uniforms.uReady.value === 1; }, // wakes have their shape a few seconds after the start
+    // Resolves when the new sea is ready; the old one carries on until then.
+    async setConditions(c) {
+      const id = ++job, plan = planWaves(c), envs = await swell(heights, ground, plan, c.tide.level);
+      if (id !== job) return;
       sea.conditions = c;
-      tide = uniforms.uTide.value = c.tide.level;
-      const cur = c.tide.current;
-      su = Math.sin(cur.to * RAD) * cur.speed; sv = -Math.cos(cur.to * RAD) * cur.speed;
-      // One swell and four wind waves spread about the wind. Amplitudes are a guess at a look, nothing more.
-      const chop = 0.0035 * c.wind.speed ** 2, s = c.swell[0], f = c.wind.from;
-      [[s.tp, s.from, s.hs / (2 * Math.SQRT2)], [3.6, f - 18, chop * 0.5], [2.9, f + 22, chop * 0.35], [2.2, f - 35, chop * 0.2], [1.7, f + 48, chop * 0.12]]
-        .forEach(([T, from, a], i) => {
-          const w = (2 * Math.PI) / T, k = (w * w) / G; // deep water
-          waves[i].set(-Math.sin(from * RAD) * k, Math.cos(from * RAD) * k, a, w);
-        });
+      sea.waves = makeWaves({ conditions: c, plan, field: { envs }, ground });
+      gpu.setWaves(sea.waves, c.wind);
+      spray.setSea(sea.waves, c.wind, heights);
+      sky.set(c);
+      if (sky.dome.parent !== scene) scene.add(sky.dome);
+      const u = surface.uniforms, a = (c.wind.from * Math.PI) / 180;
+      u.uTide.value = c.tide.level; u.uWind.value.set(-Math.sin(a), Math.cos(a)).multiplyScalar(Math.max(1, c.wind.speed) * 0.6);
+      u.uSkyE.value.fromArray(sky.skyE);
+      u.uMilk.value = Math.min(0.25, (c.wind.speed / 15) ** 3 * 0.12); // fine bubbles mixed down by a hard blow: estimated
     },
-    update(dt, t, camera) { uniforms.uCentre.value.set(camera.position.x, camera.position.z); },
-    render(scene, camera) { if (group.parent !== scene) scene.add(group); renderer.render(scene, camera); },
-    sample(x, z, t, out = {}) {
-      let y = tide, gx = 0, gz = 0, vx = su, vy = 0, vz = sv;
-      for (let i = 0; i < WAVES; i++) {
-        const q = waves[i], a = q.x * x + q.y * z - q.w * t + i * 1.7, s = q.z * Math.sin(a), c = q.z * Math.cos(a), k = Math.hypot(q.x, q.y);
-        y += s; gx += q.x * c; gz += q.y * c;
-        vx += (q.w * s * q.x) / k; vz += (q.w * s * q.y) / k; vy -= q.w * c;
+    sample: (x, z, t, out) => sea.waves.sample(x, z, t, out),
+    // The graphics card's work waits for render, so tools can step the game quickly without drawing.
+    update(dt, t, camera) { owed += dt; now = t; gpu.advance(dt); wakes.update(dt); spray.update(dt, t, camera.position, wakes.boats.keys()); },
+    render(world, camera) {
+      sky.update(owed);
+      gpu.move(now, camera.position.x, camera.position.z);
+      wakes.render();
+      gpu.draw(owed, wakes.target.texture);
+      surface.uniforms.uDrift.value.set(gpu.drift[0], gpu.drift[1]);
+      owed = 0;
+      renderer.getDrawingBufferSize(size);
+      if (target.width !== size.x || target.height !== size.y) { target.setSize(size.x, size.y); surface.uniforms.uRes.value.copy(size); }
+      if (frame++ % 60 === 0) { masks = []; world.traverse((o) => { if (o.isMesh && /^water_?mask/i.test(o.name)) { o.layers.set(7); masks.push(o); } }); }
+      camera.updateMatrixWorld();
+      renderer.setRenderTarget(target); renderer.render(world, camera); renderer.setRenderTarget(null);
+      const k = copy.uniforms, v = camera.matrixWorldInverse.elements;
+      k.uProj.value.copy(camera.projectionMatrix); k.uEyeY.value = camera.position.y; k.uTide.value = surface.uniforms.uTide.value; k.uUp.value.set(v[4], v[5], v[6]);
+      copy.render(renderer, null);
+      const auto = renderer.autoClear, shadows = renderer.shadowMap.autoUpdate;
+      renderer.autoClear = false; renderer.shadowMap.autoUpdate = false;
+      if (masks.length) {
+        const layers = camera.layers.mask, bg = world.overrideMaterial;
+        camera.layers.set(7); world.overrideMaterial = dry; renderer.render(world, camera);
+        world.overrideMaterial = bg; camera.layers.mask = layers;
       }
-      const l = Math.hypot(gx, 1, gz);
-      out.y = y; out.nx = -gx / l; out.ny = 1 / l; out.nz = -gz / l;
-      out.vx = vx; out.vy = vy; out.vz = vz; out.depth = y - bathymetry(x, z);
-      return out;
+      surface.aim(camera);
+      renderer.render(surface.scene, camera);
+      renderer.render(over, camera);
+      renderer.autoClear = auto; renderer.shadowMap.autoUpdate = shadows;
     },
-    addWake() {},
-    splash() {},
+    addWake(hull) { wakes.add(hull); },
+    removeWake(hull) { wakes.remove(hull); }, // or stop stepping her: her wake goes after a few seconds
+    splash(p) { wakes.splash(p); spray.splash(p, sea.sample(p.x, p.z, now, s0).y); },
   };
-  sea.setConditions(conditions);
+  spray = new Spray(sea, env, surface); over.add(spray.points);
+  await sea.setConditions(conditions);
   return sea;
+}
+
+// The swell's envelopes, shared between workers (one core is left for the game); on this thread if workers fail.
+async function swell(heights, ground, plan, level) {
+  const comps = plan.swell, n = Math.max(1, Math.min(6, (navigator.hardwareConcurrency || 4) - 1, comps.length));
+  try {
+    const parts = Array.from({ length: n }, (_, i) => comps.slice(Math.floor((i * comps.length) / n), Math.floor(((i + 1) * comps.length) / n)));
+    const done = await Promise.all(parts.map((part, id) => new Promise((ok, no) => {
+      const w = new Worker(new URL('./field-worker.js', import.meta.url), { type: 'module' });
+      w.onmessage = ({ data }) => { w.terminate(); ok(data.envs); };
+      w.onerror = (e) => { w.terminate(); no(e); };
+      w.postMessage({ id, ground: heights, plan: { swell: [], swellHs: plan.swellHs }, level, comps: part });
+    })));
+    return done.flat();
+  } catch (e) {
+    console.warn('swell: workers failed, solving here', e);
+    return solveSwell(ground, plan, level).envs;
+  }
 }
