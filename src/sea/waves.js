@@ -2,26 +2,12 @@
 // the same waves from the same tables, so a boat rides the wave you see. Set up by makeWaves from conditions and the
 // two maps of field.js.
 import { G, fetchFor, windSea, random, swellComponents, travel } from './spectrum.js';
-import { swellField, fetchField, windComponents, ND, NFETCH, FMIN, BREAK } from './field.js';
+import { streamLookup } from './stream.js';
+import { SWELL_AREA, FETCH_AREA } from './areas.js';
+import { swellField, fetchField, windComponents, seaBearing, ND, NFETCH, FMIN, BREAK } from './field.js';
 
+export { GROUND_AREA, SWELL_AREA, FETCH_AREA, rasterLookup } from './areas.js';
 export const NSWELL = 16;
-// The square the swell is kept for: from the Western Rocks to the Eastern Isles. Beyond it the edge's values carry on.
-export const SWELL_AREA = { x0: -6500, z0: -7500, size: 11500, n: 512 };
-export const FETCH_AREA = { x0: -10000, z0: -10000, size: 18000, n: 256 };
-export const GROUND_AREA = { x0: -10000, z0: -10000, size: 18000, n: 1201 };
-
-// A bilinear lookup in a square raster, held at its edges.
-export function rasterLookup(data, { x0, z0, size, n }) {
-  const s = (n - 1) / size, top = n - 1.0001;
-  return (x, z) => {
-    let a = (x - x0) * s, b = (z - z0) * s;
-    a = a < 0 ? 0 : a > top ? top : a; b = b < 0 ? 0 : b > top ? top : b;
-    const i = a | 0, j = b | 0, o = j * n + i;
-    a -= i; b -= j;
-    return (data[o] * (1 - a) + data[o + 1] * a) * (1 - b) + (data[o + n] * (1 - a) + data[o + n + 1] * a) * b;
-  };
-}
-
 // The waves the conditions ask for, before the islands have their say. swell: up to two trains share NSWELL waves.
 export function planWaves(c, seed = 7) {
   const trains = c.swell.filter((s) => s.hs > 0).slice(0, 2);
@@ -40,9 +26,17 @@ export function solveSwell(ground, plan, level, comps = plan.swell) {
   return swellField({ ground, level, comps, hs: plan.swellHs, area: SWELL_AREA });
 }
 
-export function makeWaves({ conditions: c, plan, field, ground }) {
-  const level = c.tide.level, cur = c.tide.current ?? { speed: 0, to: 0 };
-  const cx = Math.sin((cur.to * Math.PI) / 180) * cur.speed, cz = -Math.cos((cur.to * Math.PI) / 180) * cur.speed;
+// What a stream does to the height of waves that run into it from slacker water: those it meets are shortened and grow
+// steep, those it carries are drawn out (wave action is kept: Longuet-Higgins and Stewart 1961, deep water). r: the
+// change of stream along the waves' own way, over their speed. Held where they would be breaking or stopped.
+export function streamGain(r) {
+  const s = 1 + 4 * r; if (s <= 0) return 1.8;
+  const c = 0.5 * (1 + Math.sqrt(s)); return Math.min(1.8, Math.max(0.6, 1 / Math.sqrt(Math.max(c * (c + 2 * r), 0.01))));
+}
+
+// stream: { u, v } from stream.js, or none for still water.
+export function makeWaves({ conditions: c, plan, field, ground, stream = null }) {
+  const level = c.tide.level, still = [0, 0], streamAt = stream ? streamLookup(stream) : () => still;
   const ns = plan.swell.length, nw = plan.wind.comps.length, N = ns + nw;
   const kx = new Float64Array(N), kz = new Float64Array(N), k = new Float64Array(N), ux = new Float64Array(N), uz = new Float64Array(N);
   const w = new Float64Array(N), ph = new Float64Array(N);
@@ -54,10 +48,20 @@ export function makeWaves({ conditions: c, plan, field, ground }) {
   const lf = (NFETCH - 1) / Math.log(plan.open / FMIN);
   // The table row (0 .. NFETCH-1) for each direction, stored instead of metres: no logs at run time.
   for (const F of fetch) for (let i = 0; i < F.length; i++) F[i] = F[i] <= 0 ? 0 : Math.min(NFETCH - 1.001, Math.max(0, Math.log(F[i] / FMIN) * lf));
+  // The stream's hold on the wind sea, for each direction, by the speed of the tallest waves the fetch there has grown.
+  // Approximation: shorter waves feel it more than this and longer less; the swell, three times as fast, not at all.
+  const FN = FETCH_AREA.n, step = FETCH_AREA.size / (FN - 1), U = Math.max(c.wind.speed, 0.5), [ox, oz] = streamAt(FETCH_AREA.x0, FETCH_AREA.z0);
+  const slow = Array.from({ length: NFETCH }, (_, f) => windSea(U, FMIN * Math.pow(plan.open / FMIN, f / (NFETCH - 1))).wp / G);
+  const gain = fetch.map((F, d) => {
+    const g = new Float32Array(FN * FN).fill(1); if (!stream) return g;
+    const [ax, az] = travel(seaBearing(c.wind.from, d));
+    for (let j = 0, o = 0; j < FN; j++) for (let i = 0; i < FN; i++, o++) { const [a, b] = streamAt(FETCH_AREA.x0 + i * step, FETCH_AREA.z0 + j * step); g[o] = streamGain(((a - ox) * ax + (b - oz) * az) * slow[Math.round(F[o])]); }
+    return g;
+  });
   const dirOf = plan.wind.comps.map((q) => q.dir), amps = plan.wind.amps;
 
   const re = new Float64Array(N), im = new Float64Array(N); // each wave's envelope at a point
-  const rows = new Float64Array(ND);
+  const rows = new Float64Array(ND), gains = new Float64Array(ND);
   const S = SWELL_AREA, FA = FETCH_AREA;
   function envelopes(x, z, depth) {
     let a = Math.min(S.n - 1.001, Math.max(0, ((x - S.x0) * (S.n - 1)) / S.size)), b = Math.min(S.n - 1.001, Math.max(0, ((z - S.z0) * (S.n - 1)) / S.size));
@@ -73,11 +77,11 @@ export function makeWaves({ conditions: c, plan, field, ground }) {
     a = Math.min(FA.n - 1.001, Math.max(0, ((x - FA.x0) * (FA.n - 1)) / FA.size)); b = Math.min(FA.n - 1.001, Math.max(0, ((z - FA.z0) * (FA.n - 1)) / FA.size));
     i = a | 0; j = b | 0; o = j * FA.n + i; a -= i; b -= j;
     p = (1 - a) * (1 - b); q = a * (1 - b); r = (1 - a) * b; s = a * b;
-    for (let d = 0; d < ND; d++) { const F = fetch[d]; rows[d] = F[o] * p + F[o + 1] * q + F[o + FA.n] * r + F[o + FA.n + 1] * s; }
+    for (let d = 0; d < ND; d++) { const F = fetch[d], g = gain[d]; rows[d] = F[o] * p + F[o + 1] * q + F[o + FA.n] * r + F[o + FA.n + 1] * s; gains[d] = g[o] * p + g[o + 1] * q + g[o + FA.n] * r + g[o + FA.n + 1] * s; }
     const cap = Math.min(1, Math.max(0, (BREAK * depth) / Math.max(plan.windHs, 0.05)));
     for (let m = 0; m < nw; m++) {
       const f = rows[dirOf[m]], u = f | 0, t = f - u, g = m * NFETCH + u;
-      re[ns + m] = (amps[g] * (1 - t) + amps[g + 1] * t) * cap; im[ns + m] = 0;
+      re[ns + m] = (amps[g] * (1 - t) + amps[g + 1] * t) * gains[dirOf[m]] * cap; im[ns + m] = 0;
     }
   }
   // How far the water swings sideways for each metre it rises: 1 in deep water, more over shallows (1 / tanh kd by
@@ -85,10 +89,10 @@ export function makeWaves({ conditions: c, plan, field, ground }) {
   const flat = (m, depth) => (m < ns ? Math.min(2.5, 1 / Math.sqrt(Math.tanh(Math.max(k[m] * depth, 0.02)))) : 1);
 
   const waves = {
-    level, plan, field, fetch, count: N, ns, nw, k, kx, kz, ux, uz, w, ph, current: [cx, cz], dirOf, amps,
+    level, plan, field, fetch, count: N, ns, nw, k, kx, kz, ux, uz, w, ph, streamAt, gain, dirOf, amps,
     // The surface over the world point (x, z): the water there came from a little to one side, so look for it.
     sample(x, z, t, out = {}) {
-      const g = ground(x, z), depth = Math.max(0, level - g);
+      const g = ground(x, z), depth = Math.max(0, level - g), [cx, cz] = streamAt(x, z);
       envelopes(x, z, depth);
       let px = x, pz = z, h = 0, dx = 0, dz = 0;
       for (let it = 0; it < 3; it++) {

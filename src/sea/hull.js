@@ -15,8 +15,15 @@
 import * as THREE from 'three';
 
 const RHO = 1026, G = 9.81, NU = 1.19e-6; // sea water at about 13 C
-const STILL = { level: 0, count: 0, ns: 0, current: [0, 0], at: () => 20 }, DEEP = () => -20; // a sea without waves, for tests that pass none
+const STILL = { level: 0, count: 0, ns: 0, streamAt: () => [0, 0], at: () => 20 }, DEEP = () => -20; // a sea without waves, for tests that pass none
 const clamp = (x, a, b) => (x < a ? a : x > b ? b : x);
+
+// The resistance that goes into a hull's waves, N, at a speed. A hull that gives no mass is taken to fill about half the
+// box round her, as the ships do.
+export function waveMaking({ length: L, beam = 0, draught = 0, mass = 0.55 * RHO * L * beam * draught }, u) {
+  const cw = 0.028 * Math.pow((10 * Math.cbrt(mass / RHO)) / L, 1.5), r = 0.5 / Math.max(u / Math.sqrt(G * L), 0.05);
+  return mass * G * cw * (r > 1 ? Math.exp(-(r * r - 1) * 1.35) : 1);
+}
 
 export function createHull({ length: L, beam: B, draught: T, freeboard = 0.5, mass, gm, clinker = B < 2.5, rollDamping, strips = 9 }) {
   const position = new THREE.Vector3(), velocity = new THREE.Vector3(), quaternion = new THREE.Quaternion();
@@ -43,7 +50,7 @@ export function createHull({ length: L, beam: B, draught: T, freeboard = 0.5, ma
   const heaveDamp = bs.map((b) => 0.42 * RHO * b * ds * Math.sqrt(G * b));
   // Wetted area by Denny and Mumford; a clinker gig's overlapping planks add drag (fitted, see above).
   wet = 1.7 * L * T + V / T;
-  const rough = clinker ? 1.72 : 1.15, slender = L / Math.cbrt(V), cw = 0.028 * Math.pow(10 / slender, 1.5);
+  const rough = clinker ? 1.72 : 1.15;
   const Cb = clamp(V / (L * B * T), 0.2, 0.85), p0 = Math.PI * (T / L) ** 2;
   const Yv = p0 * (1 + (0.4 * Cb * B) / T) * 0.5 * RHO * L * L, Yr = p0 * (-0.5 + (2.2 * B) / L - (0.08 * B) / T) * 0.5 * RHO * L ** 3;
   const Nv = p0 * (0.5 + (2.4 * T) / L) * 0.5 * RHO * L ** 3, Nr = p0 * Math.max(0.12, 0.25 + (0.039 * B) / T - (0.56 * B) / L) * 0.5 * RHO * L ** 4;
@@ -52,11 +59,11 @@ export function createHull({ length: L, beam: B, draught: T, freeboard = 0.5, ma
 
   // The sea at each strip, from the sea's own waves (see ride below).
   const h = new Float64Array(n), sa = new Float64Array(n), sb = new Float64Array(n), w = new Float64Array(n), va = new Float64Array(n), vb = new Float64Array(n);
-  let R = null, I = null, C, S, use, count = 0, waves = null, since = 9, depth = 10, ox = 0, oz = 0;
+  let R = null, I = null, C, S, use, count = 0, waves = null, stream = [0, 0], since = 9, depth = 10, ox = 0, oz = 0;
   const keep = (sea) => {
     const now = sea.waves ?? STILL;
     if (waves !== now) { waves = now; R = new Float64Array(waves.count); I = new Float64Array(waves.count); C = new Float64Array(waves.count); S = new Float64Array(waves.count); use = new Int32Array(waves.count); }
-    depth = waves.at(position.x, position.z, R, I);
+    depth = waves.at(position.x, position.z, R, I); stream = waves.streamAt(position.x, position.z);
     const fx = Math.sin(heading), fz = Math.cos(heading);
     count = 0;
     for (let q = 0; q < waves.count; q++) {
@@ -115,14 +122,13 @@ export function createHull({ length: L, beam: B, draught: T, freeboard = 0.5, ma
     },
     // The part of it that goes into her wake.
     waveMaking(u) {
-      const r = 0.5 / Math.max(u / Math.sqrt(G * L), 0.05);
-      return mass * G * cw * (r > 1 ? Math.exp(-(r * r - 1) * 1.35) : 1);
+      return waveMaking({ length: L, mass }, u);
     },
     step(dt, sea, t) {
       since += dt; hull.steps++;
       if (since > 0.15) { keep(sea); since = 0; }
       ride(t);
-      const level = waves.level, fx = Math.sin(heading), fz = Math.cos(heading), [cx, cz] = waves.current;
+      const level = waves.level, fx = Math.sin(heading), fz = Math.cos(heading), [cx, cz] = stream;
       if (hull.fresh) { position.y = level + h[n >> 1]; hull.fresh = false; }
       let Y = -mass * G, P = 0, Q = 0, A = 0, X = 0, N = 0, wa = 0, wb = 0, ground = 0;
       const vx = velocity.x - cx, vz = velocity.z - cz, u0 = vx * fx + vz * fz, v0 = vx * fz - vz * fx, sp = Math.sin(pitch);
