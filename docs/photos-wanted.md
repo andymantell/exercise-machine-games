@@ -76,6 +76,47 @@ From the water is best. About 1960 to 1995 unless it says otherwise.
 | [ ] | I5 | **Bryher from Tresco Channel, before Anneka's Quay** (1990) | the quay is left out before 1990; the rest is today's |
 | [ ] | I6 | **The Island Hotel, Old Grimsby** | today's buildings |
 | [ ] | I7 | **New Grimsby before the newer cottages** | today's buildings |
+| [ ] | I8 | **Tresco heliport**, while it stood, from the water or the air | not in the game |
+| [ ] | I9 | **Carn Thomas school**, before it was replaced, from Town Beach or the Pool | not in the game |
+
+**Which buildings Andy's photos show** is kept on the [photo map](photo-map.md): photos go in there, with lines drawn to the
+buildings. This table is written from it by `tools/photomap/report.mjs`, not by hand. It counts what can be seen from the water.
+
+<!-- photo map -->
+| Area | Island | Buildings matched | Old photos (to 1995) | See also |
+|---|---|---|---|---|
+| Hugh Town harbour front | St Mary's | 0 of 73 | 0 | I3, I9 |
+| St Mary's Quay and Rat Island | St Mary's | 0 of 9 | 0 | I3 |
+| Higher Town, St Martin's | St Martin's | 0 of 88 | 0 | I1 |
+| Higher Town Quay and Par Beach | St Martin's | 0 of 33 | 0 | I1 |
+| Lower Town, St Martin's | St Martin's | 0 of 35 | 0 | I2 |
+| New Grimsby | Tresco | 0 of 60 | 0 | I7 |
+| Old Grimsby | Tresco | 0 of 63 | 0 | I6 |
+| The Town, Bryher | Bryher | 0 of 58 | 0 | I5 |
+| Porth Conger and the Turk's Head | St Agnes | 0 of 13 | 0 | I4 |
+| Porthcressa front | St Mary's | 0 of 48 | 0 |  |
+| Old Town | St Mary's | 0 of 103 | 0 |  |
+| Porthloo and Newford | St Mary's | 0 of 77 | 0 |  |
+| Porthmellon | St Mary's | 0 of 57 | 0 |  |
+| The Garrison | St Mary's | 0 of 124 | 0 |  |
+| Bryher church and the south | Bryher | 0 of 40 | 0 |  |
+| The Pool and Hell Bay, Bryher | Bryher | 0 of 38 | 0 |  |
+| Tresco Abbey and the gardens | Tresco | 0 of 4 | 0 | I8 |
+| Abbey Farm shore, Tresco | Tresco | 0 of 18 | 0 |  |
+| Lower Town and Periglis, St Agnes | St Agnes | 0 of 19 | 0 |  |
+| Middle Town and the lighthouse, St Agnes | St Agnes | 0 of 78 | 0 |  |
+| Higher Town, St Agnes | St Agnes | 0 of 44 | 0 |  |
+| Troy Town, St Agnes | St Agnes | 0 of 15 | 0 |  |
+| Middle Town, St Martin's | St Martin's | 0 of 40 | 0 |  |
+| Borough and Pentle Bay, Tresco | Tresco | 0 of 15 | 0 |  |
+| Dolphin Town, Tresco | Tresco | 0 of 7 | 0 |  |
+| Hugh Town, behind the fronts | St Mary's | 0 of 155 | 0 |  |
+| Buzza, the hospital and Peninnis | St Mary's | 0 of 86 | 0 |  |
+| Telegraph and Bar Point | St Mary's | 0 of 75 | 0 |  |
+| Pelistry and Holy Vale | St Mary's | 0 of 23 | 0 |  |
+| Longstone, Normandy and the airport | St Mary's | 0 of 57 | 0 |  |
+| Lighthouses, daymark and the empty islands | Out of the way | 0 of 15 | 0 |  |
+<!-- /photo map -->
 
 ## Buoys and beacons
 
