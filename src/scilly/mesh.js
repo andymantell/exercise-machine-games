@@ -4,7 +4,7 @@ import * as THREE from 'three';
 const PATCH = 256;
 const CELLS = [2, 4, 8, 16, 32]; // m between points at each level
 const REACH = [260, 650, 1700, 4500, Infinity]; // m from the eye to which each is used
-const HIDDEN = -16; // m: a patch with nothing above this is under too much water to see
+const HIDDEN = -45; // m: a patch with nothing above this is too deep to see
 
 export class LandMesh {
   constructor(heights, material) {
@@ -35,7 +35,7 @@ export class LandMesh {
       let l = REACH.findIndex((r) => d < r);
       // Hold on to a finer level a little past its reach, so patches do not flicker between two.
       if (p.level >= 0 && l > p.level && d < REACH[p.level] * 1.15) l = p.level;
-      const coarse = !this.hasFine(p);
+      const coarse = p.hi < -14 || !this.hasFine(p);
       if (coarse && l < 2) l = 2;
       if (l !== p.level || (p.stale && l < 2)) jobs.push([d, p, l]);
       p.stale = false;
@@ -118,7 +118,7 @@ function skirted(n) {
   for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const a = j * w + i; out.push(a, a + w, a + 1, a + 1, a + w, a + w + 1); }
   for (let e = 0; e < 4; e++) for (let i = 0; i < n; i++) {
     const s = (q) => [q, n * w + q, q * w, q * w + n][e], a = s(i), b = s(i + 1), c = w * w + e * w + i, d = c + 1;
-    if (e === 0 || e === 3) out.push(a, b, c, b, d, c); else out.push(a, c, b, b, c, d);
+    out.push(a, b, c, b, d, c, a, c, b, b, c, d); // both sides: the eye can be either side of a crack
   }
   return new THREE.BufferAttribute(w * w + 4 * w > 65535 ? new Uint32Array(out) : new Uint16Array(out), 1);
 }
