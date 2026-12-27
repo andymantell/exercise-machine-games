@@ -121,7 +121,7 @@ class Ship:
         for i in range(n):
             for j in range(m):
                 f.append(((i + 1) % n * m + j, (i + 1) % n * m + (j + 1) % m, i * m + (j + 1) % m, i * m + j))
-        self.add(mat, v, f, True)
+        self.add(mat, v, f if axis == 'x' else [q[::-1] for q in f], True)
 
     def prism(self, mat, outline, y0, y1, top=None, side=True):
         """Upright walls and a roof over a plan outline of (x, z) points; y0, y1 may be a function of z."""
@@ -262,6 +262,18 @@ class Ship:
                 for k in range(3):
                     f = [a[k], b[k], b[k + 1], a[k + 1]]
                     self.add(cap if cap and k == 1 else mat, f, [(3, 2, 1, 0) if side > 0 else (0, 1, 2, 3)], k != 1)
+
+    def outline(self, mat, side, pts, w=0.05, lift=0.02, step=0.6):
+        """The edge of a convex outline as a line w wide: a door shut flush in the plating, or a ring."""
+        n = len(pts)
+        cz, cy = sum(p[0] for p in pts) / n, sum(p[1] for p in pts) / n
+        if n == 4:
+            inner = [(p[0] - math.copysign(w, p[0] - cz), p[1] - math.copysign(w, p[1] - cy)) for p in pts]
+        else:
+            inner = [(p[0] - (p[0] - cz) * w / math.dist(p, (cz, cy)), p[1] - (p[1] - cy) * w / math.dist(p, (cz, cy))) for p in pts]
+        for i in range(n):
+            j = (i + 1) % n
+            self.patch(mat, side, [pts[i], pts[j], inner[j], inner[i]], lift, step)
 
     def shape(self, mat, side, pts, lift=0.03, size=0.5):
         """Lay any outline of (z, y) points, hollows and all, on the side."""

@@ -50,6 +50,7 @@ export async function createSea({ renderer, env, bathymetry = () => -20, conditi
   geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   geo.setIndex(idx);
   const mesh = new THREE.Mesh(geo, mat);
+  mesh.renderOrder = 2; // after the boats, whose "watermask" keeps the sea out of an open hull (docs/conventions.md)
   mesh.frustumCulled = false;
 
   const dome = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 16), new THREE.ShaderMaterial({

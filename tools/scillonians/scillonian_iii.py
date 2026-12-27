@@ -33,7 +33,7 @@ def build(detail=0, era=2010):
     s = Ship('scillonian_iii', detail)
     late = era >= 2010
     for n, c, r in (('hull', '#f0f0ec', .4), ('hull_low', '#f0f0ec', .4), ('white', '#eeeeea', .45), ('boot', '#b3221e', .55), ('bottom', '#7c2320', .6),
-                    ('black', '#1c1d1f', .6), ('deck_green', '#4c6355', .8), ('deck_grey', '#7f8688', .8), ('glass', '#26343a', .08), ('trim', '#d6d8d5', .5),
+                    ('black', '#1c1d1f', .6), ('deck_green', '#2f6f57', .8), ('deck_grey', '#7f8688', .8), ('glass', '#26343a', .08), ('trim', '#d6d8d5', .5),
                     ('rail', '#eceeec', .45), ('seat', '#d9dcd8', .55), ('funnel', '#d9a45a', .5), ('funnel_band', '#d9a45a', .5), ('funnel_upper', '#d9a45a', .5), ('funnel_top', '#d9a45a', .5), ('plant', '#d9a45a', .5), ('funnel_flag', '#16213f', .5), ('crane', '#d9a45a', .5),
                     ('mast', '#d9a45a', .5), ('davit', '#d9a45a', .5), ('grille', '#4a4035', .8), ('lettering', '#1a1b1d', .5), ('dodger', '#17191b', .5),
                     ('orange', '#e2571f', .5), ('blue', '#1f4aa8', .6), ('tarp', '#7a3a2c', .8), ('steel', '#77756f', .45), ('logo_blue', '#1b4f9c', .4),
@@ -60,7 +60,7 @@ def build(detail=0, era=2010):
     deck = L([(41.5, 368, 0), (43, 368, 1.0), (47, 368, 1.9), (55, 368, 2.8), (70, 368, 3.75), (95, 368, 4.6), (130, 368, 5.1), (200, 368, 5.5), (260, 368, 5.68), (340, 368, 5.75), (700, 368, 5.8), (860, 368, 5.8), (948, 366, 5.65), (1000, 363, 5.35), (1085, 357, 4.35), (1150, 351.5, 3.2), (1195, 348, 2.2), (1222, 345.7, 1.45), (1236, 344.6, .95), (1242, 344.1, .6), (1246, 343.9, 0)])
     row = lambda y, z, r: mats[r]
     n = [1, 1, 2, 3, 3]
-    mats = ['bottom'] * n[0] + ['bottom'] * n[1] + ['boot'] * n[2] + ['hull_low'] * n[3] + ['hull'] * n[4]
+    mats = ['bottom'] * n[0] + ['bottom'] * n[1] + ['boot'] * n[2] + ['hull_low'] * n[3] + ['hull_low'] * n[4]
     s.hull([{'pts': keel, 'n': n[0], 'sharp': True}, {'pts': bilge, 'n': n[1]}, {'pts': lower, 'n': n[2]}, {'pts': boot, 'n': n[3]}, {'pts': knuckle, 'n': n[4], 'sharp': True},
             {'pts': deck}], nz=56 if detail else 110, bow=1.7, stern=1.7, mats=row, transom=False)
     rim = s.grid[-1]
@@ -271,15 +271,10 @@ def build(detail=0, era=2010):
         s.window(side, *S(105, 361), .62, .6, .08, .05)
         s.patch('black', side, rounded(*S(57, 357), .5, .3, .15), .03)
         s.patch('black', side, rounded(*S(195, 369), 3.1, .24, .1), .03, 1)  # the long freeing port
-        if side < 0:  # the shell door for her gangway
-            s.patch('trim', side, [S(562, 368), S(590, 368), S(590, 332), S(562, 332)], .014, 3)
-            s.patch('hull', side, [S(563, 367), S(589, 367), S(589, 333), S(563, 333)], .024, 3)
-            s.patch('trim', side, [S(575.7, 367), S(576.3, 367), S(576.3, 333), S(575.7, 333)], .03, 3)
-        else:
-            s.patch('trim', side, [S(562, 368), S(590, 368), S(590, 332), S(562, 332)], .014, 3)
-            s.patch('hull', side, [S(563, 367), S(589, 367), S(589, 333), S(563, 333)], .024, 3)
-            s.patch('trim', side, [S(428, 409), S(446, 409), S(446, 374), S(428, 374)], .014, 3)
-            s.patch('hull', side, [S(429, 408), S(445, 408), S(445, 375), S(429, 375)], .024, 3)
+        s.outline('trim', side, [S(562, 368), S(590, 368), S(590, 332), S(562, 332)])  # shell door for the gangway
+        s.patch('trim', side, [S(575.6, 367), S(576.4, 367), S(576.4, 333), S(575.6, 333)], .02, 3)
+        if side > 0:
+            s.outline('trim', side, [S(428, 409), S(446, 409), S(446, 374), S(428, 374)])
         for px in (570, 582):
             s.patch('glass', side, circle(*S(px, 345), .14, 8 if detail else 12), .04)
         s.end = Z(862)
@@ -302,7 +297,7 @@ def build(detail=0, era=2010):
         mouth = [S(1175, 393), S(1201, 390), S(1206, 365), S(1181, 369)]
         s.shape('black', side, mouth, .04, .3)
         for p, q in zip(mouth, mouth[1:] + mouth[:1]):
-            s.beam('hull', s.on(side, *p, .04), s.on(side, *q, .04), .12)
+            s.beam('hull_low', s.on(side, *p, .04), s.on(side, *q, .04), .12)
         a, b = s.on(side, *S(1194, 370), .12), s.on(side, *S(1189, 386), .12)
         s.beam('steel', a, b, .17)
         for px in (1182, 1197):
@@ -310,8 +305,7 @@ def build(detail=0, era=2010):
         s.text('lettering', 'SCILLONIAN III', side, *S(1112, 375), .52, FONT_MONO, .03, slant=.12, rise=.055)
         if era >= 1998:  # bow thruster mark
             c = S(1096, 424)
-            for r, m, l in ((.42, 'lettering', .03), (.34, 'hull_low', .042)):
-                s.patch(m, side, circle(*c, r, 10 if detail else 20), l)
+            s.outline('lettering', side, circle(*c, .42, 10 if detail else 20), .08, .03)
             for i in range(4):
                 a = math.pi / 4 + i * math.pi / 2
                 s.patch('lettering', side, [c, (c[0] + .32 * math.cos(a - .32), c[1] + .32 * math.sin(a - .32)), (c[0] + .32 * math.cos(a + .32), c[1] + .32 * math.sin(a + .32))], .054)
@@ -339,9 +333,14 @@ def build(detail=0, era=2010):
     for side in (1, -1):
         for a, b in zip(ring[:-1], ring[1:]):
             for k in range(3):
-                s.add('black', [(side * x, y, z) for x, y, z in (a[k], b[k], b[k + 1], a[k + 1])], [(3, 2, 1, 0) if side > 0 else (0, 1, 2, 3)])
+                s.add('black', [(side * x, y, z) for x, y, z in (a[k], b[k], b[k + 1], a[k + 1])], [(0, 1, 2, 3) if side > 0 else (3, 2, 1, 0)])
         e = [(side * x, y, z) for x, y, z in ring[-1]]
         s.poly('black', e if side < 0 else e[::-1])
+    if not detail:  # mooring rollers on the bulwark, each side of the bow
+        for side in (1, -1):
+            for px in (1206, 1218, 1230):
+                x, y, z = side * (float(hf(Z(px))) - .1), float(ftop(Z(px))), Z(px)
+                s.tube('black', (x, y, z), (x, y + .2, z), .2, n=8)
     crest(s, Y(337, 1250))
     s.text('lettering', 'SCILLONIAN III', -1, 0, Y(378), .42, axis='z', lift=.04)
     s.text('lettering', 'SCILLY', -1, 0, Y(390), .34, axis='z', lift=.04)
@@ -525,7 +524,7 @@ def strake(s, side, pts, out, deep):
     for a, b in zip(v[:-1], v[1:]):
         for k in range(3):
             f = [a[k], b[k], b[k + 1], a[k + 1]]
-            s.add('black', f, [(3, 2, 1, 0) if side > 0 else (0, 1, 2, 3)])
+            s.add('black', f, [(0, 1, 2, 3) if side > 0 else (3, 2, 1, 0)])
     s.poly('black', v[-1] if side < 0 else v[-1][::-1])
     s.poly('black', v[0][::-1] if side < 0 else v[0])
 
@@ -577,6 +576,8 @@ def lifeboat(s, x, y, z, L=5.2):
             for k, m in enumerate(('white', 'white', 'blue', 'white')):
                 f = [p[k], q[k], q[k + 1], p[k + 1]]
                 s.add(m, f, [(3, 2, 1, 0) if sd > 0 else (0, 1, 2, 3)], True)
+    zz, b, h = st[0]
+    s.poly('white', [(x, y + h + .28, z + zz), (x + b, y + h, z + zz), (x + b * .7, y + h * .4, z + zz), (x, y, z + zz), (x - b * .7, y + h * .4, z + zz), (x - b, y + h, z + zz)])
     for d in (-1.4, 1.4):
         s.box('rail', x - .7, x + .7, y - .5, y + .2, z + d - .06, z + d + .06)
 

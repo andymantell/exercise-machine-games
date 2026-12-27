@@ -153,9 +153,9 @@ def build(detail=0):
         s.poly('white', o([C, D, E]))
         s.poly('white', o([G, H, (W, *S(1325, 580)[::-1]), (W, *S(1307, 505)[::-1])]))
     n2 = lambda p: (-p[0], p[1], p[2])
-    s.poly('white', [n2(E), E, D, n2(D)][::-1])
-    s.poly('white', [n2(G), G, E, n2(E)][::-1])
-    s.poly('white', [n2(H), H, G, n2(G)][::-1])
+    s.poly('white', [n2(E), E, D, n2(D)])
+    s.poly('white', [n2(G), G, E, n2(E)])
+    s.poly('white', [n2(H), H, G, n2(G)])
     s.poly('white', [(-W, UPPER, Z(1055)), (W, UPPER, Z(1055)), (6.45, Y(440), Z(1092)), (-6.45, Y(440), Z(1092))][::-1])
     # wheelhouse: glass all round, leaning out to the roof
     lo = [(3.0, Y(438), Z(1082)), A, B, C, D]
@@ -164,7 +164,7 @@ def build(detail=0):
     N = len(ring_lo)
     for i in range(N):
         j = (i + 1) % N
-        s.poly('glass', [ring_lo[i], ring_hi[i], ring_hi[j], ring_lo[j]][::-1])
+        s.poly('glass', [ring_lo[i], ring_hi[i], ring_hi[j], ring_lo[j]])
         if not detail:  # mullions
             a0, b0, a1, b1 = (Vector(p) for p in (ring_lo[i], ring_lo[j], ring_hi[i], ring_hi[j]))
             k = max(1, round((b1 - a1).length / 1.25))
@@ -203,15 +203,13 @@ def build(detail=0):
         for px in (1048, 1106, 1164, 1227):
             s.patch('glass', side, circle(*S(px, 665.5), 0.2, 8 if detail else 14), 0.02)
         for px in (756, 900):  # the boarding doors
-            s.patch('trim', side, rounded(*S(px, 554.5), 1.5, 2.06, .12), 0.02, 3)
-            s.patch('white', side, rounded(*S(px, 554.5), 1.42, 1.98, .1), 0.03, 3)
+            s.outline('trim', side, rounded(*S(px, 554.5), 1.5, 2.06, .12))
             for d in (-10.5, 10.5):
                 s.patch('glass', side, rounded(*S(px + d, 540.5), .36, .54, .06), 0.045, 3)
             s.box('white', side * W, side * (W + .28), Y(521), Y(517), Z(px - 20), Z(px + 18))
             s.box('white', side * W, side * (W + .22), Y(589), Y(583), Z(px - 20), Z(px + 20))
         s.patch('grille', side, [S(787, 580), S(829, 580), S(829, 523), S(787, 523)], 0.02, 3)
-        s.patch('trim', side, [S(630, 580), S(694, 580), S(694, 540), S(630, 540)], 0.012, 3)
-        s.patch('white', side, [S(631.5, 578.5), S(692.5, 578.5), S(692.5, 541.5), S(631.5, 541.5)], 0.022, 3)
+        s.outline('trim', side, [S(630, 580), S(694, 580), S(694, 540), S(630, 540)])
         for a, b in ((408, 466), (489, 632), (777, 877), (934, 1283)):  # belting below the main deck
             s.plate('white', [S(a, 592), S(b, 592), S(b, 583), S(a, 583)], side * (W - .1), side * (W + .2))
         # the long black fender, swept up forward
@@ -223,7 +221,7 @@ def build(detail=0):
                 q.append([(side * x, Y(py - 5), Z(px)), (side * (x + .42), Y(py - 4), Z(px)), (side * (x + .42), Y(py + 5), Z(px)), (side * (x - .1), Y(py + 13), Z(px))])
             f = [(q[0][k], q[1][k], q[1][k + 1], q[0][k + 1]) for k in range(3)]
             for g in f:
-                s.poly('black', g[::-1] if side > 0 else g)
+                s.poly('black', g if side > 0 else g[::-1])
             for e, px in ((q[0], a), (q[1], b)):
                 if px in (465, 1280):
                     s.poly('black', e if (side > 0) == (px == 465) else e[::-1])
@@ -353,7 +351,7 @@ def build(detail=0):
     for i in range(24):  # WINCH ONLY circle
         a, b = 2 * math.pi * i / 24, 2 * math.pi * (i + 1) / 24
         c = TZ(672)
-        s.poly('yellow', [(r * math.cos(t), TOP + .02, c + r * math.sin(t)) for r, t in ((r0, a), (r0, b), (r0 - .28, b), (r0 - .28, a))])
+        s.poly('yellow', [(r * math.cos(t), TOP + .02, c + r * math.sin(t)) for r, t in ((r0 - .28, a), (r0 - .28, b), (r0, b), (r0, a))])
     s.poly('yellow', [(x, TOP + .02, TZ(672) + z) for x, z in turned(circle(0, 0, .48), -1)])
 
     # --- mast ------------------------------------------------------------------------------------------------------------------

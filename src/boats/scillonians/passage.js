@@ -119,7 +119,7 @@ export function passage(dims, { stay = 600 } = {}) {
   const outStart = rows.length, clear = { x: turn.x + Math.sin(berth.heading) * SHORT, z: turn.z + Math.cos(berth.heading) * SHORT };
   run(track([berth, clear]), () => 2.6 * KNOT, { rows, astern: true });
   hold(rows, 75, out);
-  run(track([clear, { ...roads, r: 230 }, { ...SOUND[1], r: 420 }, SOUND[0]]), (left, s) => (s < 260 ? 3 : s < 700 ? 6 : s < 1900 ? 10 : 14) * KNOT, { rows, up: 0.045, through: true });
+  run(track([clear, { ...roads, r: 230 }, { ...SOUND[1], r: 420 }, SOUND[0]]), (left, s) => (s < 330 ? 3 : s < 700 ? 6 : s < 1900 ? 10 : 14) * KNOT, { rows, up: 0.045, through: true });
   // The sideways part, on top of the track.
   for (let i = 0; i < rows.length; i++) {
     const r = rows[i];

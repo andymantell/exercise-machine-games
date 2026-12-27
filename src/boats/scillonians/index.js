@@ -11,16 +11,17 @@ export const SCILLONIANS = [
     built: 1977, builder: 'Appledore Shipbuilders, yard no. 421', island: "St Mary's",
     service: [{ from: 1977, to: 2026, role: 'Penzance to St Mary\'s, passengers and cargo' }], // 19 May 1977 to 8 November 2026
     dims: { length: 68.0, beam: 11.85, draught: 2.89 },
-    model: { build: ({ livery }) => shipModel(`scillonian-iii-${livery.from}`) },
+    model: { build: ({ livery }) => shipModel(`scillonian-iii-${livery.model ?? livery.from}`) },
     liveries: [
       { from: 1977, to: 1989, name: 'As built: white, with buff funnel, crane, davits and masts', colours: {} },
-      { from: 1990, to: 1999, name: 'Blue funnel with a white band and the house flag, blue crane and davits', colours: {} },
+      { from: 1990, to: 1991, name: 'Dark blue lower hull, blue funnel with a white band and the house flag, blue crane and davits', colours: { hull_low: '#344a94', lettering: '#eeeeea' } },
+      { from: 1992, to: 1999, model: 1990, name: 'White hull again, still with the blue funnel, crane and davits', colours: {} },
       { from: 2000, to: 2009, name: 'Buff again, with the house flag on the funnel', colours: {} },
       { from: 2010, to: null, name: 'White funnel with a black top and the company\'s mark', colours: {} },
     ],
     sources: ['1977 general arrangement drawings, https://commons.wikimedia.org/wiki/Category:Scillonian_III_(ship,_1977)', `${WIKI}RMV_Scillonian_III`],
     estimated: ['liveries', 'model'],
-    notes: 'The order of her colours is recorded but not the years: 1989/90, 1999/2000 are "around 1990" and "the early 2000s" made into numbers. Around 1990 her lower hull was dark blue for two seasons; no photograph found, so not modelled. Her shape under water is a guess between keel, beam and deck.',
+    notes: 'The order of her colours is recorded but not the years: 1990, 1992 and 2000 are "around 1990" and "the early 2000s" made into numbers. Her lower hull was dark blue for two seasons around 1990: which two is a guess. Her shape under water is a guess between keel, beam and deck.',
   },
   {
     id: 'scillonian-iv', name: 'Scillonian IV', kind: 'ship',
