@@ -1,5 +1,5 @@
-// The river's roar: filtered noise, louder and brighter where the water near the raft is white.
-export class RiverSound {
+// The sound of water along the hull: filtered noise, louder with speed and brighter with broken water.
+export class WaterSound {
   start() {
     if (this.ctx) return;
     const Ctx = window.AudioContext || window.webkitAudioContext;
@@ -26,7 +26,7 @@ export class RiverSound {
   set(white, speed) {
     if (!this.ctx) return;
     const t = this.ctx.currentTime;
-    this.gLow.gain.setTargetAtTime(0.15 + white * 0.5 + speed * 0.03, t, 0.3);
+    this.gLow.gain.setTargetAtTime(0.04 + white * 0.4 + speed * 0.03, t, 0.3);
     this.gHigh.gain.setTargetAtTime(0.01 + white * 0.25, t, 0.2);
     this.low.frequency.setTargetAtTime(350 + white * 600, t, 0.3);
   }

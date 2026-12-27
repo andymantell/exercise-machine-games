@@ -1,6 +1,6 @@
-// The guide's calls during a session: what each block is as it starts, the last ten seconds, and "dig in" or
+// The cox's calls during a session: what each block is as it starts, the last ten seconds, and "dig in" or
 // "ease off" when the rower has been off the target band for a while. It only talks; nothing it says changes the
-// river. say(text, tone) is the game's (on screen, and spoken where the browser can).
+// boat. say(text, tone) is the game's (on screen, and spoken where the browser can).
 //
 // For a young rower (sessions.js isYoung) it never tells them to push or ease off: it says what each block is and
 // praises time spent in the band, and that's all.

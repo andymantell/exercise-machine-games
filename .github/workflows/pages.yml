@@ -1,6 +1,6 @@
 # Builds the game and publishes it to GitHub Pages on every push to main:
 # https://andymantell.github.io/exercise-machine-games/
-# (the river at the root, the trainer check at trainers.html).
+# (the game at the root, the trainer check at trainers.html).
 # Needs Settings > Pages > Source set to "GitHub Actions".
 name: Deploy to GitHub Pages
 

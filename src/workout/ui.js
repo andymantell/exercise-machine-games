@@ -36,7 +36,7 @@ export function sessionMenu(el, riders, save, startable = () => {}) {
     <div class="custom-edit" hidden></div>
     <div class="opts">
       <label><input type="checkbox" id="opt-warm"> 5 min warm-up and cool-down</label>
-      <label><input type="checkbox" id="opt-voice"> Guide speaks</label>
+      <label><input type="checkbox" id="opt-voice"> Cox speaks</label>
     </div>`;
   const $ = (q) => el.querySelector(q);
   const name = $('#opt-name'), age = $('#opt-age'), watts = $('#opt-watts'), int = $('#opt-int'), intV = $('#opt-int-v');

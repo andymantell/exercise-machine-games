@@ -1,4 +1,8 @@
-# The exercise layer: sessions on the river
+# The exercise layer: sessions
+
+**The river is gone from main (2026-12-27).** The game is gig racing now and the rafting game is on the branch
+`archive/white-water-rafting`. The sessions, targets, riders, the under-14 rules, the calls and custom intervals below
+are all still in the game; anything here about rapids, the raft or the river growing is history.
 
 Andy, 2026-12-06: "The course is gonna be too short in reality though. Let's work on the exercise layer - ie a
 menu where you choose between intervals or other exercise types - I'll take your suggestions here".

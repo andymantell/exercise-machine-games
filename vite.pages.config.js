@@ -1,5 +1,5 @@
 // The GitHub Pages build: vite.config.js plus every page at the top of the repo
-// (index.html, trainers.html, check.html, and any page added later), so each
+// (index.html, trainers.html, and any page added later), so each
 // one is published without editing the main config.
 import { readdirSync } from 'node:fs';
 import { resolve } from 'node:path';

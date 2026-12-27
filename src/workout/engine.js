@@ -2,7 +2,7 @@
 //
 // Erg metres come from power, as a Concept2 monitor counts them: watts = 2.80 / pace^3, pace in s per metre
 // (https://concept2.com/training/watts-calculator), so speed = (watts / 2.80)^(1/3) m/s. That makes a 5 km
-// session 5 km on any machine that reports power, whatever the raft is doing on the river.
+// session 5 km on any machine that reports power, whatever the boat is doing on the water.
 import { EFFORTS } from './sessions.js';
 
 export const ergSpeed = (watts) => (watts > 0 ? Math.cbrt(watts / 2.8) : 0);
