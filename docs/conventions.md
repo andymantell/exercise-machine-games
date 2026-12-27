@@ -11,6 +11,7 @@ runs the frame. Each part starts as a placeholder that keeps to the contract bel
 | `src/boats/gigs/`, `ferries/`, `scillonians/` | the catalogue, one list per fleet; models in `public/models/<fleet>/` | "Boats" below |
 | `src/race/` | rowing, the cox, opponents, courses, results | |
 | `src/app/` | shared light and air, cameras, grid references | |
+| `src/debug/` | flying and comments, for finding what needs fixing | `docs/debug-tools.md` |
 | `src/trainers/`, `src/game/machine.js`, `src/workout/` | exercise machines and sessions | `docs/trainers.md`, `docs/plans/workouts.md` |
 
 `ctx` is `{ renderer, scene, camera, env, year, query }`. `ctx.year` is the year being raced in: leave out what was not

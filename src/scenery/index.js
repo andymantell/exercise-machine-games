@@ -4,6 +4,7 @@
 // createScenery(ctx, geography) resolves to:
 //   group                 what is drawn
 //   groundMaterial        what the land's mesh is drawn with (ground.js), already handed to the geography
+//   buildings             the rows of buildings.json, for asking which one is where (src/debug/pick.js)
 //   update(camera, dt)    once a frame
 // ctx.year is the year being raced in: what was not built yet, or has gone, is left out.
 import * as THREE from 'three';
@@ -30,15 +31,16 @@ export async function createScenery(ctx, geography) {
   addLandmarks(cells, ctx.year);
   addQuays(cells, quaysOf(quayFile, ctx.year), ctx.year);
   addWalls(cells, walls, 1);
-  for (const mesh of cells.all()) group.add(new THREE.Mesh(toGeometry(mesh), built));
+  for (const mesh of cells.all()) group.add(Object.assign(new THREE.Mesh(toGeometry(mesh), built), { name: 'built' }));
   const fields = meshCells(1000);
   addWalls(fields, walls, 0);
-  const fieldWalls = [...fields.all()].map((mesh) => new THREE.Mesh(toGeometry(mesh), built));
+  const fieldWalls = [...fields.all()].map((mesh) => Object.assign(new THREE.Mesh(toGeometry(mesh), built), { name: 'field wall' }));
   for (const f of fieldWalls) { f.geometry.computeBoundingSphere(); group.add(f); }
+  plants.group.name = 'plants'; rocks.group.name = 'rocks';
   group.add(plants.group, rocks.group);
   geography.setMaterial?.(ground);
   geography.setCarve?.(carver(quayFile.quays, geography.heightAt));
-  return { group, groundMaterial: ground, update: (camera) => {
+  return { group, groundMaterial: ground, buildings: buildings.buildings, update: (camera) => {
     plants.update(camera); rocks.update(camera);
     for (const f of fieldWalls) { const b = f.geometry.boundingSphere; f.visible = b.center.distanceTo(camera.position) < b.radius + WALLS_SEEN; }
   } };

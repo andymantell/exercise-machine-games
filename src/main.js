@@ -5,7 +5,7 @@ import { makeEnv } from './app/env.js';
 import { Cameras, VIEWS } from './app/cameras.js';
 import { bearingOf } from './app/grid.js';
 import { problemBox } from './app/problem.js';
-import { createSea, createHull } from './sea/index.js';
+import { CONDITIONS, createSea, createHull } from './sea/index.js';
 import { createGeography } from './scilly/index.js';
 import { createScenery } from './scenery/index.js';
 import { loadBoat } from './boats/load.js';
@@ -26,6 +26,9 @@ import { SESSIONS, planOf } from './workout/sessions.js';
 import { sessionMenu, sessionPanel, summaryHtml, fmtTime } from './workout/ui.js';
 import { MachineLog } from './workout/machine-log.js';
 import { Coach } from './workout/coach.js';
+import { Fly, where } from './debug/fly.js';
+import { Comments } from './debug/comment.js';
+import { Picker } from './debug/pick.js';
 import { loadRiders, saveRiders, cleanRider, learnedSteady } from './workout/riders.js';
 
 // Switches come from ?a=b or #a=b (some hosts keep only the hash).
@@ -237,6 +240,7 @@ async function start() {
     }
   };
   function frame() {
+    if (comments.busy) { requestAnimationFrame(frame); return; } // all stands still for a comment
     const dt = fixedDt || Math.min(clock.getDelta(), 1 / 15);
     controls.update();
     const { race, crews, marks, spectators, player } = fleet, { hull } = player;
@@ -279,9 +283,9 @@ async function start() {
     }
     for (const b of spectators?.boats ?? []) { b.model.position.copy(b.hull.position); b.model.quaternion.copy(b.hull.quaternion); }
     const view = VIEWS[controls.camera % VIEWS.length];
-    crews.update(view.who === undefined ? null : { gig: race.boats.indexOf(player), who: view.who });
+    crews.update(fly.on || view.who === undefined ? null : { gig: race.boats.indexOf(player), who: view.who });
     marks?.update(sea, time);
-    cameras.update(dt, controls.camera, hull, player.model, ground);
+    if (fly.on) fly.update(dt, ground); else cameras.update(dt, controls.camera, hull, player.model, ground);
     env.follow(hull.position);
     geography.update(camera, dt, sea, time);
     scenery.update(camera, dt);
@@ -306,7 +310,30 @@ async function start() {
     }
     if (!q.has('shot')) requestAnimationFrame(frame);
   }
-  window.__game = { ctx, geography, scenery, sea, scillonian, machine, controls, frame, get fleet() { return fleet; }, get hull() { return fleet.player.hull; }, finish, get time() { return time; }, get workout() { return workout; } };
+  // Tools for looking closely: F flies, C comments (docs/debug-tools.md).
+  const fly = new Fly(camera, renderer.domElement, () => !comments.busy);
+  const picker = new Picker({ camera, scene, sea, geography, scenery, year: () => year, named: () => [
+    ...fleet.race.boats.map((b) => [b.model, b.boat.name]), ...(fleet.spectators?.boats ?? []).map((b) => [b.model, b.boat.name]),
+    [fleet.crews.group, 'a crew'], ...(fleet.marks ? [[fleet.marks.group, 'a race mark']] : []), [scillonian.group, scillonian.ship.boat?.name ?? 'the Scillonian'],
+    ...geography.group.children.map((o) => [o, o.name === 'land' ? 'the ground' : 'marks']),
+    ...scenery.group.children.map((o) => [o, { plants: 'a tree or hedge', rocks: 'a rock' }[o.name] ?? o.name]),
+  ] });
+  const comments = new Comments({ canvas: renderer.domElement, camera, draw: () => sea.render(scene, camera), picker, time: () => time, about: () => {
+    const p = fleet.pick ?? races.choice(), c = sea.conditions, seaId = Object.keys(CONDITIONS).find((k) => CONDITIONS[k].name === c.name) ?? 'light';
+    // A tide taken from the clock cannot be had again, so the nearest of the held ones stands in for it.
+    const tide = p.tide === 'now' ? (c.tide.level < -1.2 ? 'low' : c.tide.level > 1.2 ? 'high' : 'mid') : p.tide;
+    const stand = new URLSearchParams({ ...(fleet.pick ? { race: p.course.id, level: p.level.id, others: p.others, seed: p.seed } : {}), gig: fleet.player.boat.id, year, sea: seaId, tide, ...(tide === 'day' ? { date: c.date, time: c.time } : {}), fly: where(camera).join() });
+    return { scene: `${fleet.pick ? p.course.name : running ? 'Training' : 'Menu'}, ${year}, ${c.name}, tide ${c.tide.level.toFixed(1)} m, ${fmtTime(fleet.race.time)} in, ${fly.on ? 'flying' : `${VIEWS[controls.camera % VIEWS.length].name} view`}`,
+      stand: `${stand}`, seconds: Math.round(time), tide: c.tide, gigs: fleet.race.boats.map((b) => ({ name: b.boat.name, at: b.hull.position.toArray().map((v) => +v.toFixed(1)), heading: +b.hull.heading.toFixed(2) })) };
+  } });
+  controls.off = () => fly.on || comments.busy;
+  window.addEventListener('keydown', (e) => {
+    if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || comments.busy || e.target.matches?.('textarea, select, input:not([type=range], [type=checkbox])')) return;
+    if (e.code === 'KeyF') { if (fly.on) { fly.end(); cameras.last = null; } else fly.begin(); }
+    if (e.code === 'KeyC') { e.stopImmediatePropagation(); comments.open(); }
+  });
+  if (q.has('fly')) fly.begin(q.get('fly').split(',').map(Number));
+  window.__game = { fly, comments, ctx, geography, scenery, sea, scillonian, machine, controls, frame, get fleet() { return fleet; }, get hull() { return fleet.player.hull; }, finish, get time() { return time; }, get workout() { return workout; } };
   frame();
   window.__ready = true;
 }
