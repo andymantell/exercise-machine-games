@@ -10,6 +10,7 @@
 //   places                { id: { name, x, z } } named points (quays, rocks, beaches) that races and scenery use
 //   update(camera, dt)    once a frame (streaming, level of detail)
 //   setMaterial(material) the scenery's ground material, in place of the plain one here
+//   setCarve(fn)          the scenery's say in where the land is not drawn, under its quays (mesh.js)
 //   heights               the maps themselves (heights.js)
 import * as THREE from 'three';
 import { Heights } from './heights.js';
@@ -33,6 +34,7 @@ export async function createGeography({ camera }) {
     depthTexture: { texture, minx: heights.x0, minz: heights.z0, size: heights.size, cell: heights.base },
     places: {},
     setMaterial: (m) => land.setMaterial(m),
+    setCarve: (f) => land.setCarve(f),
     update() {
       const p = camera.position;
       if (eye.distanceToSquared(p) > 900 || heights.pending.size) { eye.copy(p); heights.want(p.x, p.z, FINE_REACH); }

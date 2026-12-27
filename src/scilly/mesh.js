@@ -66,7 +66,7 @@ export class LandMesh {
     const get = (i, j) => a[Math.min(rows - 1, Math.max(0, j)) * stride + Math.min(stride - 1, Math.max(0, i))] * h.step;
     for (let j = 0, v = 0; j < w; j++) for (let i = 0; i < w; i++, v++) {
       const ii = i0 + i * k, jj = j0 + j * k;
-      pos[v * 3] = i * c; pos[v * 3 + 1] = get(ii, jj); pos[v * 3 + 2] = j * c;
+      pos[v * 3] = i * c; pos[v * 3 + 1] = this.carve ? this.carve(p.x + i * c, p.z + j * c, get(ii, jj), c) : get(ii, jj); pos[v * 3 + 2] = j * c;
       // Slopes from this level's own spacing; one-sided at the edge of a fine tile.
       const iw = Math.max(0, ii - k), ie = Math.min(stride - 1, ii + k), jn = Math.max(0, jj - k), js = Math.min(rows - 1, jj + k);
       const gx = (get(ie, jj) - get(iw, jj)) / ((ie - iw) * (c / k)), gz = (get(ii, js) - get(ii, jn)) / ((js - jn) * (c / k));
@@ -95,6 +95,10 @@ export class LandMesh {
     }
     p.level = level;
   }
+
+  // carve(x, z, y, cell) gives the height to draw at a point, so that built things (quays) can take the land's place.
+  // It changes only what is drawn: the heights that boats meet stay as surveyed.
+  setCarve(carve) { this.carve = carve; for (const p of this.patches) p.level = -1; }
 
   setMaterial(m) { this.material = m; for (const p of this.patches) if (p.mesh) p.mesh.material = m; }
 }
