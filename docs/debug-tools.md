@@ -1,14 +1,17 @@
 # Flying and comments
 
-Two tools for finding what needs fixing (Andy, 2026-12-27), after the ones in Andy's Alice game. Code: `src/debug/`.
+Tools for finding what needs fixing (Andy, 2026-12-27), after the ones in Andy's Alice game. Code: `src/debug/`.
 
 - **F** flies the camera from where it is, from the menu too. WASD or the arrows move where you look, dragging looks round,
   Space goes up and X down, Shift is four times as fast and the wheel sets the speed. The row carries on without you. F again
   goes back. The eye stays above the land and the water.
 - **C** makes a comment: drag a box round something, say what is wrong, press Enter. The game stands still meanwhile. Esc
   leaves it. (The camera's views moved from C to **V**.)
+- **R** goes back over the comments, in the private copy only. Those Claude has answered come first, and a button at the top
+  right says when there are any. Opening one takes the eye to where its last box was drawn, with the box, and shows everything said so
+  far. Andy can reply in words, reply with a new box and picture, or press Done. Closing gives the view back.
 
-Both need a keyboard. They are in every build.
+All need a keyboard. They are in every build.
 
 ## Where a comment goes
 
@@ -36,7 +39,20 @@ To stand there again: `node tools/shot.cjs OUT.png "<stand>" 1`. The land, the l
 same; waves and gigs are where they are at that second (`seconds` is how far in it was, but strokes are not kept), and a tide
 taken from the clock is stood in for by the nearest of low, mid and high.
 
-Once the fix is on main, set the comment's `state` to `done` with what was done in `answer`, and tell Andy. Never delete one.
+## Answering one
+
+A comment is a conversation. `replies` holds what was said after the first words, each under the time it was made
+(`2026-12-27_224614`) as `{ who: 'claude' | 'andy', at, text, build }`; one of Andy's made with a box also has `picture`, `box`,
+`camera`, `stand` and the rest, as a comment does. Whoever spoke last, the other is waited for.
+
+1. Read all of `replies` before starting: the newest of Andy's is what is wanted now.
+2. Put the fix on main and publish the private copy (below), so that it is there when Andy looks.
+3. Add the answer with `db_write`, op `update`, at the version last read, leaving the other replies alone:
+   `{ "replies": { "<UTC time>": { "who": "claude", "at": "<date -u +%FT%T.000Z>", "text": "what was done", "build": "<commit>" } } }`.
+   Say what changed, or ask what is not clear. `at` must be the true time, since replies are put in order by it.
+
+`state` is Andy's: `done` once they have pressed Done, `open` again if they reply after that. Claude never sets it, and never
+deletes a comment. A reply wakes Claude as a comment does, starting "Reply on comment" and its id. Done wakes nobody.
 
 ## Publishing the private copy
 

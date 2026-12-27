@@ -22,7 +22,7 @@ body.flying #controls { display: none; }
 const HINT = 'Enter sends it, Shift+Enter starts a new line, Esc leaves it.';
 
 const two = (n) => String(n).padStart(2, '0');
-const stamp = (d) => `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}_${two(d.getHours())}${two(d.getMinutes())}${two(d.getSeconds())}`;
+export const stamp = (d) => `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}_${two(d.getHours())}${two(d.getMinutes())}${two(d.getSeconds())}`;
 const blobOf = (canvas, type) => new Promise((yes, no) => canvas.toBlob((b) => (b ? yes(b) : no(new Error('no picture'))), type, 0.9));
 
 // What the box is on, most of it first: 'Dolphin, the sea'.
@@ -40,7 +40,7 @@ export class Comments {
     this.step = 'shut';
     document.body.insertAdjacentHTML('beforeend', HTML);
     const $ = (id) => document.getElementById(`c-${id}`);
-    this.ui = { pad: $('pad'), box: $('box'), line: $('line'), words: $('words'), text: $('text'), said: $('said') };
+    this.ui = { pad: $('pad'), box: $('box'), line: $('line'), words: $('words'), text: $('text'), said: $('said'), ask: document.querySelector('#c-words label') };
     this.listen();
     // On claude.ai the page has somewhere to keep them and a way to wake Claude; anywhere else each of these is null.
     const use = (n) => (window.claude?.use ? window.claude.use(n).catch(() => null) : Promise.resolve(null));
@@ -71,14 +71,17 @@ export class Comments {
     });
   }
 
-  open() {
-    this.step = 'boxing'; this.told = false;
-    this.ui.pad.hidden = false; this.ui.text.value = '';
-    this.say('Drag a box round what you mean. Esc goes back.', true);
+  // reply: for a box that goes with a reply (review.js): { id, the comment's; text, what is written so far; sent() }.
+  open(reply = null) {
+    this.step = 'boxing'; this.told = false; this.reply = reply;
+    document.body.classList.add('commenting');
+    this.ui.pad.hidden = false; this.ui.text.value = reply?.text ?? '';
+    this.ui.ask.textContent = reply ? 'Your reply' : 'What needs fixing?';
+    this.say(`Drag a box round what you mean${reply ? ', to go with your reply' : ''}. Esc goes back.`, true);
   }
 
   shut() {
-    this.step = 'shut';
+    this.step = 'shut'; document.body.classList.remove('commenting');
     for (const k of ['pad', 'box', 'line', 'words']) this.ui[k].hidden = true;
     this.ui.text.blur();
   }
@@ -131,7 +134,7 @@ export class Comments {
     this.note.text = words;
     try {
       const done = this.here?.db || (window.claude?.use && !this.here) ? await this.keep() : await this.hand();
-      this.shut(); this.say(done);
+      this.shut(); this.reply?.sent(); this.say(done);
     } catch (e) {
       console.warn('comment:', e);
       this.step = 'typing'; said.textContent = 'That did not send. Your words are still here: Enter tries again, Esc leaves it.';
@@ -141,22 +144,36 @@ export class Comments {
 
   // On claude.ai: the picture and the note in the page's own store, and a comment on the page, which is what wakes Claude.
   async keep() {
-    const { db, assets, talk } = this.here ?? await this.home, { note } = this;
+    const { db, assets } = this.here ?? await this.home, { note, reply } = this;
     if (!db || !assets) return this.hand();
-    const wake = async () => {
-      if (this.told || !talk) return this.told;
-      try { // at once, while the key press still counts as the viewer's own
-        if (await talk.canSendToClaude() !== 'available') return false;
-        const said = `Comment ${note.id}, on ${note.box.on}: ${note.text}`.slice(0, 1200);
-        const to = this.thread ? { threadId: this.thread } : { anchor: await talk.anchorFor(this.canvas) };
-        this.thread = (await talk.sendToClaude({ ...to, text: said })).threadId;
-        return true;
-      } catch (e) { console.warn('comment: Claude was not told', e); this.thread = null; return false; }
-    };
-    const told = wake().then((yes) => (this.told = yes));
+    // At once, while the key press still counts as the viewer's own, and once only if the saving has to be tried again.
+    const telling = this.told ? Promise.resolve(true) : this.wake(reply ? `Reply on comment ${reply.id}: ${note.text}` : `Comment ${note.id}, on ${note.box.on}: ${note.text}`);
+    telling.then((yes) => { this.told = yes; });
     const { id: picture } = await assets.upload(await blobOf(this.picture, 'image/jpeg'));
-    await db.doc(`comments/${note.id}`).set(JSON.parse(JSON.stringify({ ...note, picture, state: 'open' })));
-    return (await told) ? 'Sent. Claude has been told.' : 'Saved, but Claude has not been told. Say so in the chat when you are done.';
+    const { id, ...rest } = JSON.parse(JSON.stringify({ ...note, picture }));
+    if (reply) await this.add(reply.id, id, rest);
+    else await db.doc(`comments/${id}`).set({ id, ...rest, state: 'open' });
+    return (await telling) ? 'Sent. Claude has been told.' : 'Saved, but Claude has not been told. Say so in the chat when you are done.';
+  }
+
+  // Says something to Claude in a comment on the page, all of a visit's in one thread. Whether it was told.
+  async wake(text) {
+    const { talk } = this.here ?? {};
+    try {
+      if (!talk || await talk.canSendToClaude() !== 'available') return false;
+      const to = this.thread ? { threadId: this.thread } : { anchor: await talk.anchorFor(this.canvas) };
+      this.thread = (await talk.sendToClaude({ ...to, text: text.slice(0, 1200) })).threadId;
+      return true;
+    } catch (e) { console.warn('comment: Claude was not told', e); this.thread = null; return false; }
+  }
+
+  // Replies are kept by the time they were made, so that one from each side at once both stay. A reply opens a comment again.
+  add(id, key, reply) { return this.here.db.doc(`comments/${id}`).update({ state: 'open', replies: { [key]: { who: 'andy', ...reply } } }); }
+
+  // A reply in words alone. Gives whether Claude was told.
+  async answer(id, reply, key) {
+    const [told] = await Promise.all([this.wake(`Reply on comment ${id}: ${reply.text}`), this.add(id, key, reply)]);
+    return told;
   }
 
   // Anywhere else: one picture with the words under it, to paste into the chat.
