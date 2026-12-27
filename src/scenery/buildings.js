@@ -12,6 +12,10 @@ export const WALLS = {
   limewash: { layer: LAYER.limewash, color: lin(0xf3f0e6) },
   render: { layer: LAYER.render, color: lin(0xefe9da) },
   cream: { layer: LAYER.render, color: lin(0xe6d9b4) },
+  white: { layer: LAYER.render, color: lin(0xf7f5ee) },
+  palegreen: { layer: LAYER.render, color: lin(0xc6d0b0) },
+  paleblue: { layer: LAYER.render, color: lin(0xb9ccd4) },
+  pink: { layer: LAYER.render, color: lin(0xe2c3b4) },
   grey: { layer: LAYER.render, color: lin(0xb9b6ac) },
   timber: { layer: LAYER.boards, color: lin(0x8d8579) },
   dark: { layer: LAYER.boards, color: lin(0x3f4440) },
@@ -23,6 +27,7 @@ export const COVERS = {
   scantle: { layer: LAYER.slate, color: lin(0xa09a8c) }, // slurried or lichened slate, paler
   asbestos: { layer: LAYER.slate, color: lin(0xb3afa6) },
   pantile: { layer: LAYER.pantile, color: lin(0xb8674a) },
+  brown: { layer: LAYER.slate, color: lin(0x8d7462) },
   sheet: { layer: LAYER.sheet, color: lin(0x9aa09c) },
   green: { layer: LAYER.sheet, color: lin(0x5d7462) },
   felt: { layer: LAYER.concrete, color: lin(0x74746f) },

@@ -1,0 +1,401 @@
+// The photo map: Scilly on one side, a photograph on the other, and lines between them.
+// Saved in the page's own store: photos/<id> { asset, thumb, w, h, name, bytes, year, note, taken, at }
+// and links/<photo>_<thing> { photo, thing, label, x, y, note, at }, x and y as fractions of the photo's width and height.
+{
+const $ = (id) => document.getElementById(id);
+const make = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
+const canvas = document.querySelector('canvas'), g = canvas.getContext('2d'), stage = $('stage'), pic = $('pic'), work = $('work');
+const SEEN = 4;                 // per cent of the compass a building must be seen from to count as seen from the water
+const OLD = 1995;               // up to this year a photo counts as an old one
+const photos = new Map(), links = new Map(), things = new Map();
+let map = null, db = null, assets = null, ready = false;
+let cur = null, sel = null, wait = null, active = null, spotting = false, drag = null, undos = [];
+const view = { x: 900, z: -3300, k: 0.09 }, shot = { x: 0, y: 0, k: 1, fit: 1 };
+let returning = false;
+try { returning = !!localStorage.view; Object.assign(view, JSON.parse(localStorage.view || '{}')); } catch { /* private window */ }
+
+// ---- what a thing is
+const spotAt = (id) => { const [, x, z] = id.split(':').map(Number); return { i: id, n: '', k: 'spot', c: [x, z], r: [], s: 100, a: -1 }; };
+const thing = (id) => things.get(id) || (id.startsWith('spot:') ? spotAt(id) : null);
+const called = (t) => t.n || (t.k === 'spot' ? 'Something not on the map' : t.k ? t.k[0].toUpperCase() + t.k.slice(1) : 'Building');
+const of = (photo) => [...links.values()].filter((l) => l.photo === photo && thing(l.thing)).sort((a, b) => a.at - b.at);
+const showing = (id) => [...links.values()].filter((l) => l.thing === id && photos.has(l.photo));
+const yearOf = (p) => +(/\b(1[89]|20)\d\d\b/.exec(p?.year || '') || [0])[0];
+const list = () => [...photos.entries()].sort((a, b) => b[1].at - a[1].at);
+let toastTimer;
+function toast(text, stay) { $('toast').textContent = text; $('toast').hidden = false; clearTimeout(toastTimer); if (!stay) toastTimer = setTimeout(() => { $('toast').hidden = true; }, 5000); }
+const failed = (e) => toast(e?.code === 'quota_exceeded' ? 'The store is full, so that was not saved.' : `That was not saved: ${e?.message || 'no answer'}. Try again.`);
+
+// ---- the map
+const css = (name) => { const p = make('i'); p.style.color = `var(--${name})`; document.body.append(p); const c = getComputedStyle(p).color; p.remove(); return c; };
+let paint = {}, shapes = null, groups = {};
+const repaint = () => { for (const n of ['deep', 'shoal', 'dry', 'land', 'road', 'edge', 'ink', 'soft', 'miss', 'have', 'other', 'hid']) paint[n] = css(n); draw(); };
+const ring = (path, r, s) => { for (let i = 0; i < r.length; i += 2) path[i ? 'lineTo' : 'moveTo'](r[i] / s, r[i + 1] / s); path.closePath(); };
+const stateOf = (t, had) => (had.has(t.i) ? 'have' : t.d ? 'other' : t.s >= SEEN ? 'miss' : 'hid');
+function sortThings() {
+  if (!map) return;
+  const had = new Set([...links.values()].filter((l) => photos.has(l.photo)).map((l) => l.thing));
+  groups = { hid: [], other: [], miss: [], have: [] };
+  for (const a of map.areas) Object.assign(a, { all: 0, got: 0, old: new Set() });
+  for (const t of map.things) {
+    const s = stateOf(t, had), a = map.areas[t.a];
+    groups[s].push(t);
+    if (s === 'have' || s === 'miss') { a.all++; if (s === 'have') a.got++; }
+  }
+  for (const l of links.values()) { const t = things.get(l.thing), y = yearOf(photos.get(l.photo)); if (t && y && y <= OLD) map.areas[t.a].old.add(l.photo); }
+  groups.paths = {};
+  for (const s of ['hid', 'other', 'miss', 'have']) { const p = groups.paths[s] = new Path2D(); for (const t of groups[s]) for (const r of t.r) ring(p, r, 10); }
+}
+const sx = (x) => (x - view.x) * view.k + canvas.clientWidth / 2, sy = (z) => (z - view.z) * view.k + canvas.clientHeight / 2;
+const wx = (x) => (x - canvas.clientWidth / 2) / view.k + view.x, wz = (y) => (y - canvas.clientHeight / 2) / view.k + view.z;
+let queued = false;
+const draw = () => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; paintMap(); paintWires(); }); } };
+function label(text, x, y, color, font, boxes) {
+  g.font = font; const w = g.measureText(text).width / 2 + 4, h = 10;
+  if (boxes.some((b) => Math.abs(b[0] - x) < b[2] + w && Math.abs(b[1] - y) < b[3] + h)) return false;
+  boxes.push([x, y, w, h]); g.lineWidth = 4; g.strokeStyle = paint.deep; g.strokeText(text, x, y); g.fillStyle = color; g.fillText(text, x, y); return true;
+}
+function paintMap() {
+  const W = canvas.clientWidth, H = canvas.clientHeight, d = devicePixelRatio || 1;
+  if (!W || !map) return;
+  if (canvas.width !== Math.round(W * d) || canvas.height !== Math.round(H * d)) { canvas.width = Math.round(W * d); canvas.height = Math.round(H * d); }
+  const k = view.k, world = () => g.setTransform(d * k, 0, 0, d * k, d * (W / 2 - view.x * k), d * (H / 2 - view.z * k));
+  g.setTransform(d, 0, 0, d, 0, 0); g.fillStyle = paint.deep; g.fillRect(0, 0, W, H);
+  world();
+  g.fillStyle = paint.shoal; g.fill(shapes.shoal, 'evenodd');
+  g.fillStyle = paint.dry; g.fill(shapes.dry, 'evenodd');
+  g.fillStyle = paint.land; g.fill(shapes.land); g.lineWidth = 1 / k; g.strokeStyle = paint.edge; g.stroke(shapes.land);
+  g.strokeStyle = paint.road; g.lineJoin = 'round';
+  if (k > 0.25) { g.lineWidth = Math.max(1.6, 1 / k); g.stroke(shapes.paths); }
+  g.lineWidth = Math.max(4.5, 1.5 / k); g.stroke(shapes.roads);
+  if (k > 0.35) {
+    for (const s of ['hid', 'other', 'miss', 'have']) { g.fillStyle = paint[s]; g.fill(groups.paths[s]); }
+    if (k > 1) { g.lineWidth = 0.8 / k; g.strokeStyle = paint.ink; for (const s of ['hid', 'other', 'miss', 'have']) g.stroke(groups.paths[s]); }
+  } else {
+    g.setTransform(d, 0, 0, d, 0, 0);
+    const r = Math.max(2.2, 9 * k);
+    for (const s of ['hid', 'other', 'miss', 'have']) { g.fillStyle = paint[s]; for (const t of groups[s]) g.fillRect(sx(t.c[0]) - r / 2, sy(t.c[1]) - r / 2, r, r); }
+  }
+  const lit = [...new Set([sel, hover, active && links.get(active)?.thing].filter(Boolean))];
+  world();
+  for (const id of lit) { const p = new Path2D(); for (const r of thing(id)?.r || []) ring(p, r, 10); g.fillStyle = '#ffd400'; g.fill(p); g.lineWidth = 2.5 / k; g.strokeStyle = '#111'; g.stroke(p); }
+  g.setTransform(d, 0, 0, d, 0, 0); g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
+  const boxes = [], face = "'Alegreya Sans',Optima,sans-serif";
+  const marks = new Map([...links.values()].filter((l) => l.thing.startsWith('spot:') && photos.has(l.photo)).map((l) => [l.thing, l]));
+  if (sel?.startsWith('spot:')) marks.set(sel, null);
+  for (const [id] of marks) { const t = spotAt(id), x = sx(t.c[0]), y = sy(t.c[1]); g.beginPath(); g.moveTo(x, y - 9); g.lineTo(x + 9, y); g.lineTo(x, y + 9); g.lineTo(x - 9, y); g.closePath(); g.fillStyle = lit.includes(id) ? '#ffd400' : paint.have; g.fill(); g.lineWidth = 1.5; g.strokeStyle = '#111'; g.stroke(); }
+  if (cur) of(cur).forEach((l, i) => {
+    const t = thing(l.thing), x = sx(t.c[0]), y = sy(t.c[1]);
+    g.beginPath(); g.arc(x, y, 9, 0, 7); g.fillStyle = l.id === active ? '#ffd400' : paint.have; g.fill(); g.lineWidth = 1.5; g.strokeStyle = '#fff'; g.stroke();
+    g.font = `700 12px ${face}`; g.fillStyle = l.id === active ? '#111' : paint.deep; g.fillText(i + 1, x, y + 1); boxes.push([x, y, 11, 11]);
+  });
+  if (k < 1.3) for (const a of map.areas) { if (a.c && a.key !== 'lights') label(W < 480 ? `${a.name.split(',')[0]} ${a.got}/${a.all}` : `${a.name}  ${a.got}/${a.all}`, sx(a.c[0]), sy(a.c[1]) - 12, a.got < a.all ? paint.miss : paint.have, `700 15px ${face}`, boxes); }
+  if (k > 1.6) for (const t of map.things) { if (!t.n) continue; const x = sx(t.c[0]), y = sy(t.c[1]); if (x > 0 && y > 0 && x < W && y < H) label(t.n, x, y + (boxes.length && cur ? 18 : 0), paint.ink, `500 14px ${face}`, boxes); }
+  const step = [5, 10, 20, 50, 100, 200, 500, 1000, 2000].find((v) => v * k > 60) || 2000;
+  g.lineWidth = 2; g.strokeStyle = paint.ink; g.beginPath(); g.moveTo(W - 14, H - 14); g.lineTo(W - 14 - step * k, H - 14); g.stroke(); g.font = `500 14px ${face}`; g.fillStyle = paint.ink; g.fillText(step < 1000 ? `${step} m` : `${step / 1000} km`, W - 14 - step * k / 2, H - 25);
+}
+const inside = (r, x, z) => { let on = false; for (let i = 0, j = r.length - 2; i < r.length; j = i, i += 2) if ((r[i + 1] > z) !== (r[j + 1] > z) && x < (r[j] - r[i]) * (z - r[i + 1]) / (r[j + 1] - r[i + 1]) + r[i]) on = !on; return on; };
+function pick(px, py, slack) {
+  if (view.k < 0.5) return null;
+  const x = wx(px) * 10, z = wz(py) * 10, near = slack / view.k * 10; let best = null, least = near;
+  for (const l of links.values()) if (l.thing.startsWith('spot:')) { const t = spotAt(l.thing); if (Math.hypot(t.c[0] * 10 - x, t.c[1] * 10 - z) < 11 / view.k * 10) return l.thing; }
+  for (const t of map.things) {
+    if (Math.abs(t.c[0] * 10 - x) > 900 || Math.abs(t.c[1] * 10 - z) > 1300) continue;
+    for (const r of t.r) {
+      if (inside(r, x, z)) return t.i;
+      for (let i = 0, j = r.length - 2; i < r.length; j = i, i += 2) {
+        const dx = r[i] - r[j], dz = r[i + 1] - r[j + 1], u = Math.max(0, Math.min(1, ((x - r[j]) * dx + (z - r[j + 1]) * dz) / (dx * dx + dz * dz || 1)));
+        const far = Math.hypot(r[j] + u * dx - x, r[j + 1] + u * dz - z); if (far < least) { least = far; best = t.i; }
+      }
+    }
+  }
+  return best;
+}
+function zoom(f, px = canvas.clientWidth / 2, py = canvas.clientHeight / 2) {
+  const x = wx(px), z = wz(py); view.k = Math.min(14, Math.max(0.035, view.k * f));
+  view.x = x - (px - canvas.clientWidth / 2) / view.k; view.z = z - (py - canvas.clientHeight / 2) / view.k; moved();
+}
+let keep; const moved = () => { draw(); clearTimeout(keep); keep = setTimeout(() => { try { localStorage.view = JSON.stringify(view); } catch { /* no store */ } }, 400); };
+function fly(x0, z0, x1, z1) {
+  const W = canvas.clientWidth, H = canvas.clientHeight, from = { ...view }, to = { x: (x0 + x1) / 2, z: (z0 + z1) / 2, k: Math.min(5, Math.max(0.035, Math.min(W * 0.8 / Math.max(20, x1 - x0), H * 0.72 / Math.max(20, z1 - z0)))) };
+  if (matchMedia('(prefers-reduced-motion:reduce)').matches) { Object.assign(view, to); return moved(); }
+  const t0 = performance.now(); flying = t0;
+  (function go(t) { if (flying !== t0) return; const u = Math.min(1, Math.max(0, (t - t0) / 450)), e = u * u * (3 - 2 * u); view.k = from.k * (to.k / from.k) ** e; view.x = from.x + (to.x - from.x) * e; view.z = from.z + (to.z - from.z) * e; moved(); if (u < 1) requestAnimationFrame(go); })(t0);
+}
+let flying = 0;
+const flyTo = (list, pad = 40) => { if (list.length) fly(Math.min(...list.map((t) => t.c[0])) - pad, Math.min(...list.map((t) => t.c[1])) - pad, Math.max(...list.map((t) => t.c[0])) + pad, Math.max(...list.map((t) => t.c[1])) + pad); };
+
+// Fingers and mouse on the map. From a building, with a photo open, a drag is a line; from anywhere else it moves the map.
+let hover = null; const down = new Map(); let hold = null;
+const local = (e, el) => { const b = el.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; };
+canvas.addEventListener('pointerdown', (e) => {
+  if (!map) return; flying = 0; const p = local(e, canvas); down.set(e.pointerId, p);
+  try { canvas.setPointerCapture(e.pointerId); } catch { /* gone already */ }
+  if (down.size > 1) { hold = null; endDrag(); return; }
+  hold = { p, last: p, hit: spotting ? null : pick(...p, e.pointerType === 'mouse' ? 3 : 10), moved: false, touch: e.pointerType !== 'mouse' };
+});
+canvas.addEventListener('pointermove', (e) => {
+  const p = local(e, canvas);
+  if (!down.size) { const h = map && !spotting ? pick(...p, 3) : null; if (h !== hover) { hover = h; canvas.className = h ? 'hit' : ''; canvas.title = h ? called(thing(h)) : ''; draw(); } return; }
+  if (!down.has(e.pointerId)) return;
+  if (down.size === 2) {
+    const [a, b] = [...down.values()], was = Math.hypot(a[0] - b[0], a[1] - b[1]), mid = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+    down.set(e.pointerId, p); const [c, f] = [...down.values()], now = Math.hypot(c[0] - f[0], c[1] - f[1]), m = [(c[0] + f[0]) / 2, (c[1] + f[1]) / 2];
+    view.x -= (m[0] - mid[0]) / view.k; view.z -= (m[1] - mid[1]) / view.k; zoom(now / (was || 1), ...m); return;
+  }
+  down.set(e.pointerId, p); if (!hold) return;
+  if (!hold.moved && Math.hypot(p[0] - hold.p[0], p[1] - hold.p[1]) < 6) return;
+  if (!hold.moved) { hold.moved = true; if (hold.hit && cur && ready) { choose(hold.hit); drag = { id: hold.hit, touch: hold.touch }; } }
+  if (drag) { drag.x = e.clientX; drag.y = e.clientY; lens(); draw(); return; }
+  view.x -= (p[0] - hold.last[0]) / view.k; view.z -= (p[1] - hold.last[1]) / view.k; hold.last = p; moved();
+});
+const lift = (e) => {
+  if (!down.delete(e.pointerId)) return; const h = hold; hold = null;
+  if (!h || e.type === 'pointercancel') return endDrag();
+  if (drag) { const at = inPhoto(e.clientX, e.clientY), id = drag.id; endDrag(); if (at) join(id, at); return; }
+  if (h.moved) return;
+  if (spotting) { spot(false); return choose(`spot:${Math.round(wx(h.p[0]))}:${Math.round(wz(h.p[1]))}`); }
+  if (h.hit) return choose(h.hit);
+  if (view.k < 0.5) { const x = wx(h.p[0]), z = wz(h.p[1]); return fly(x - 160, z - 160, x + 160, z + 160); }
+  choose(null);
+};
+canvas.addEventListener('pointerup', lift); canvas.addEventListener('pointercancel', lift);
+canvas.addEventListener('pointerleave', () => { if (hover && !down.size) { hover = null; draw(); } });
+canvas.addEventListener('wheel', (e) => { e.preventDefault(); flying = 0; zoom(Math.exp(-e.deltaY * (e.deltaMode ? 0.05 : e.ctrlKey ? 0.01 : 0.0018)), ...local(e, canvas)); }, { passive: false });
+const endDrag = () => { drag = null; $('lens').hidden = true; draw(); };
+const spot = (on) => { spotting = on; $('spot').classList.toggle('on', on); $('spot').textContent = on ? 'Now click where it stood' : 'Mark something not on the map'; };
+
+// ---- choosing, and joining a building to a place in the photo
+function choose(id) {
+  sel = id; active = id && cur && links.has(`${cur}_${id}`) ? `${cur}_${id}` : null;
+  if (id && wait && cur) { const at = wait; wait = null; return join(id, at); }
+  card(); hint(); pins(); draw();
+}
+function card() {
+  const box = $('card'), t = sel && thing(sel); box.hidden = !t; $('key').hidden = !!t || !!cur && innerWidth < 761; if (!t) return;
+  const on = showing(t.i), a = map.areas[t.a];
+  const state = on.length ? `In ${on.length} of your photos` : t.d ? 'Already drawn from other photos. Yours would still help' : t.k === 'spot' ? '' : t.s >= SEEN ? 'No photo yet' : "No photo yet, but it can't be seen from the water";
+  box.replaceChildren(make('b', { textContent: called(t) }), make('small', { textContent: [a?.name, state].filter(Boolean).join('. ') }),
+    make('button', { className: 'x', textContent: '×', ariaLabel: 'Close', onclick: () => choose(null) }));
+  if (on.length) box.append(make('div', { className: 'thumbs' }, ...on.map((l) => make('button', { ariaLabel: 'Open this photo', onclick: () => open(l.photo) }, make('img', { src: blob(photos.get(l.photo).thumb), alt: '' })))));
+}
+function hint() {
+  const t = sel && thing(sel), h = $('hint'), touch = matchMedia('(pointer:coarse)').matches;
+  h.textContent = wait ? (touch ? 'Now tap that building on the map.' : 'Now click that building on the map.')
+    : t && cur && !links.has(`${cur}_${sel}`) ? `Drag from ${called(t)} to the photo, or ${touch ? 'tap' : 'click'} it in the photo.`
+    : touch ? 'Drag from a building on the map to where it is in the photo. Use two fingers to move the map.' : 'Drag from a building on the map to where it is in the photo.';
+}
+async function put(id, data) { if (data) { links.set(id, { ...data, id }); } else links.delete(id); changed(); const ref = db.doc(`links/${id}`); await (data ? ref.set(data) : ref.delete()); }
+const bare = (l) => { if (!l) return null; const { id, ...rest } = l; return rest; };
+function join(id, at) {
+  if (!ready) return toast('Not connected yet, so nothing can be saved.');
+  const key = `${cur}_${id}`, was = bare(links.get(key)), t = thing(id);
+  undos.push([key, was]);
+  put(key, { photo: cur, thing: id, label: called(t), x: +at[0].toFixed(5), y: +at[1].toFixed(5), note: was?.note || '', at: was?.at || Date.now() }).catch(failed);
+  sel = null; active = key; card(); hint(); pins(); draw();
+  if (t.k === 'spot' && !was) { $('info').open = true; info(); document.querySelector('#links .act input')?.focus(); }
+}
+function undo() {
+  while (undos.length) { const [key, was] = undos.pop(); if (!was && !links.has(key)) continue; if (was && !photos.has(was.photo)) continue; put(key, was).catch(failed); break; }
+  active = null; info(); hint();
+}
+
+// ---- the photo
+const blob = (id) => (id ? `/_blob/${id}` : '');
+const box = () => stage.getBoundingClientRect();
+function fit() {
+  const p = photos.get(cur); if (!p) return; const W = stage.clientWidth, H = stage.clientHeight;
+  shot.fit = Math.min(W / p.w, H / p.h); shot.k = shot.fit; place();
+}
+function place() {
+  const p = photos.get(cur); if (!p) return; const W = stage.clientWidth, H = stage.clientHeight, w = p.w * shot.k, h = p.h * shot.k;
+  shot.x = w <= W ? (W - w) / 2 : Math.min(0, Math.max(W - w, shot.x)); shot.y = h <= H ? (H - h) / 2 : Math.min(0, Math.max(H - h, shot.y));
+  pic.style.width = `${p.w}px`; pic.style.height = `${p.h}px`; pic.style.transform = `translate(${shot.x}px,${shot.y}px) scale(${shot.k})`; pins(); draw();
+}
+function inPhoto(cx, cy) { const p = photos.get(cur); if (!p) return null; const b = box(); if (cx < b.left || cy < b.top || cx > b.right || cy > b.bottom) return null; const x = (cx - b.left - shot.x) / shot.k / p.w, y = (cy - b.top - shot.y) / shot.k / p.h; return x >= 0 && y >= 0 && x <= 1 && y <= 1 ? [x, y] : null; }
+const pinAt = (l) => { const p = photos.get(cur); return [shot.x + l.x * p.w * shot.k, shot.y + l.y * p.h * shot.k]; };
+let pinDrag = null;
+function pins() {
+  const all = cur ? of(cur) : [], host = $('pins'); if (pinDrag) return;
+  while (host.children.length > all.length + (wait ? 1 : 0)) host.lastChild.remove();
+  all.forEach((l, i) => {
+    let b = host.children[i]; if (!b) { b = make('button'); host.append(b); }
+    const [x, y] = pinAt(l); b.className = `pin${l.id === active ? ' act' : ''}`; b.textContent = i + 1; b.dataset.id = l.id; b.title = l.note || called(thing(l.thing)); b.style.left = `${x}px`; b.style.top = `${y}px`;
+  });
+  if (wait) { let b = host.children[all.length]; if (!b) { b = make('button'); host.append(b); } const [x, y] = pinAt({ x: wait[0], y: wait[1] }); b.className = 'pin wait'; b.textContent = '?'; b.dataset.id = ''; b.style.left = `${x}px`; b.style.top = `${y}px`; }
+}
+const touchPhoto = new Map(); let grip = null;
+stage.addEventListener('pointerdown', (e) => {
+  const p = local(e, stage), pin = e.target.closest('.pin'); touchPhoto.set(e.pointerId, p); e.preventDefault();
+  try { stage.setPointerCapture(e.pointerId); } catch { /* gone already */ }
+  grip = touchPhoto.size > 1 ? null : { p, last: p, pin: pin?.dataset.id ? pin : null, moved: false };
+});
+stage.addEventListener('pointermove', (e) => {
+  if (!touchPhoto.has(e.pointerId)) return; const p = local(e, stage);
+  if (touchPhoto.size === 2) {
+    const [a, b] = [...touchPhoto.values()]; touchPhoto.set(e.pointerId, p); const [c, f] = [...touchPhoto.values()], m = [(c[0] + f[0]) / 2, (c[1] + f[1]) / 2];
+    shot.x += m[0] - (a[0] + b[0]) / 2; shot.y += m[1] - (a[1] + b[1]) / 2; return zoomPhoto(Math.hypot(c[0] - f[0], c[1] - f[1]) / (Math.hypot(a[0] - b[0], a[1] - b[1]) || 1), ...m);
+  }
+  touchPhoto.set(e.pointerId, p); if (!grip || !grip.moved && Math.hypot(p[0] - grip.p[0], p[1] - grip.p[1]) < 6) return;
+  grip.moved = true;
+  if (grip.pin && ready) { const at = inPhoto(e.clientX, e.clientY); if (at) { pinDrag = { id: grip.pin.dataset.id, at }; grip.pin.style.left = `${p[0]}px`; grip.pin.style.top = `${p[1]}px`; draw(); } return; }
+  shot.x += p[0] - grip.last[0]; shot.y += p[1] - grip.last[1]; grip.last = p; place();
+});
+const letGo = (e) => {
+  if (!touchPhoto.delete(e.pointerId)) return; const h = grip, moving = pinDrag; grip = null; pinDrag = null;
+  if (!h || e.type === 'pointercancel') return pins();
+  if (moving) { const l = links.get(moving.id); if (l) { undos.push([l.id, bare(l)]); active = l.id; put(l.id, { ...bare(l), x: +moving.at[0].toFixed(5), y: +moving.at[1].toFixed(5) }).catch(failed); } return; }
+  if (h.moved) return;
+  if (h.pin) return light(h.pin.dataset.id);
+  const at = inPhoto(e.clientX, e.clientY); if (!at) return;
+  if (sel) return join(sel, at);
+  active = null; wait = wait ? null : at; hint(); pins(); info(); draw();
+};
+stage.addEventListener('pointerup', letGo); stage.addEventListener('pointercancel', letGo);
+function zoomPhoto(f, x, y) { const k = Math.min(Math.max(shot.fit * 12, 4), Math.max(shot.fit, shot.k * f)); shot.x = x - (x - shot.x) * k / shot.k; shot.y = y - (y - shot.y) * k / shot.k; shot.k = k; place(); }
+stage.addEventListener('wheel', (e) => { e.preventDefault(); zoomPhoto(Math.exp(-e.deltaY * (e.deltaMode ? 0.05 : 0.0018)), ...local(e, stage)); }, { passive: false });
+function light(id) { active = active === id ? null : id; sel = null; card(); if (active) { const t = thing(links.get(id).thing), x = sx(t.c[0]), y = sy(t.c[1]); if (view.k < 0.5 || x < 20 || y < 20 || x > canvas.clientWidth - 20 || y > canvas.clientHeight - 20) flyTo([t], 60); } pins(); info(); draw(); }
+function lens() {
+  const at = drag.touch && inPhoto(drag.x, drag.y), el = $('lens'); el.hidden = !at; if (!at) return;
+  const p = photos.get(cur), k = Math.max(shot.k * 2.2, 0.5), b = work.getBoundingClientRect(), up = drag.y - b.top > 170 ? -96 : 96;
+  el.style.left = `${Math.min(b.width - 132, Math.max(0, drag.x - b.left - 66))}px`; el.style.top = `${drag.y - b.top + up - 66}px`;
+  el.style.backgroundImage = `url("${blob(p.asset)}")`; el.style.backgroundSize = `${p.w * k}px ${p.h * k}px`; el.style.backgroundPosition = `${63 - at[0] * p.w * k}px ${63 - at[1] * p.h * k}px`;
+}
+
+// The lines. An end that is out of sight stops at the edge of its pane.
+function paintWires() {
+  const svg = $('wires'); if (!cur || !photos.has(cur) || !map) return svg.replaceChildren();
+  const o = work.getBoundingClientRect(), m = canvas.getBoundingClientRect(), s = box(), lim = (v, a, b) => Math.min(b, Math.max(a, v)), out = [];
+  const wire = (a, b, on) => { for (const [c, w] of [['#fff', on ? 7 : 3.5], [on ? '#e0a800' : 'var(--have)', on ? 4 : 1.8]]) { const p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); p.setAttribute('d', `M${a}L${b}`); p.setAttribute('style', `stroke:${c};stroke-width:${w};opacity:${on ? 1 : active ? 0.25 : 0.75}`); out.push(p); } };
+  const onMap = (t) => [lim(sx(t.c[0]), 2, m.width - 2) + m.left - o.left, lim(sy(t.c[1]), 2, m.height - 2) + m.top - o.top];
+  const all = of(cur).sort((a, b) => (a.id === active) - (b.id === active));
+  for (const l of all) { const [x, y] = pinAt(pinDrag?.id === l.id ? { x: pinDrag.at[0], y: pinDrag.at[1] } : l); wire(onMap(thing(l.thing)), [lim(x, 0, s.width) + s.left - o.left, lim(y, 0, s.height) + s.top - o.top], l.id === active); }
+  if (drag) wire(onMap(thing(drag.id)), [drag.x - o.left, drag.y - o.top], true);
+  svg.replaceChildren(...out);
+}
+
+// ---- the lists
+function home() {
+  if (!map) return; let all = 0, got = 0; for (const a of map.areas) { all += a.all; got += a.got; }
+  $('total').textContent = `${(all - got).toLocaleString()} of ${all.toLocaleString()} still need a photo`;
+  $('sub').textContent = 'Counting buildings and quays that can be seen from a boat within about 1.5 km. One good view of a street can cover twenty.';
+  $('mine').hidden = !photos.size;
+  $('grid').replaceChildren(...list().map(([id, p]) => { const n = of(id).length; return make('button', { onclick: () => open(id) }, make('img', { src: blob(p.thumb), alt: p.note || p.name || 'Photo', loading: 'lazy' }), make('span', { className: n ? '' : 'no', textContent: n ? `${p.year ? `${p.year}, ` : ''}${n} matched` : 'not matched yet' })); }));
+  const left = (a) => a.got < a.all || a.wanted.some(() => !a.old.size);
+  $('areas').replaceChildren(...map.areas.filter((a) => a.all).sort((a, b) => left(b) - left(a)).map((a) => {
+    const i = make('i'); i.style.width = `${100 * a.got / a.all}%`;
+    const b = make('button', { onclick: () => { choose(null); flyTo(map.things.filter((t) => map.areas[t.a] === a && t.s >= SEEN), 25); } }, make('b', { textContent: a.name }), make('em', { textContent: `${a.got} of ${a.all}` }), make('div', { className: 'bar' }, i));
+    for (const [no, text] of a.wanted) b.append(make('small', { textContent: `Old photos wanted (${no}): ${text}${a.old.size ? `. ${a.old.size} matched so far, up to ${OLD}` : ''}` }));
+    return b;
+  }));
+}
+function info() {
+  const p = photos.get(cur); if (!p) return; const all = of(cur), ids = list().map((e) => e[0]), at = ids.indexOf(cur), n = all.length;
+  $('where').textContent = `${at + 1} of ${ids.length}`; $('prev').disabled = at <= 0; $('next').disabled = at >= ids.length - 1; $('undo').disabled = !undos.length;
+  $('sum').textContent = `${p.year ? `${p.year}. ` : ''}${n ? `${n} matched` : 'Year and notes'}`;
+  for (const f of ['year', 'note']) if (document.activeElement !== $(f)) $(f).value = p[f] || '';
+  $('exif').replaceChildren(); if (p.taken && !p.year) $('exif').append(`The file says ${p.taken}, which may be when it was scanned. `, make('button', { textContent: `Use ${p.taken.slice(0, 4)}`, onclick: () => save('year', p.taken.slice(0, 4)) }));
+  if ($('links').contains(document.activeElement) && document.activeElement.tagName === 'INPUT') return;
+  $('links').replaceChildren(...all.map((l, i) => {
+    const t = thing(l.thing), note = make('input', { value: l.note || '', placeholder: t.k === 'spot' ? 'What was it?' : 'Note', ariaLabel: `Note about ${called(t)}`, onchange: () => { const now = links.get(l.id); if (now) put(l.id, { ...bare(now), note: note.value.trim() }).catch(failed); } });
+    return make('li', { className: l.id === active ? 'act' : '' }, make('button', { className: 'n', textContent: i + 1, ariaLabel: `Show line ${i + 1}`, onclick: () => light(l.id) }), make('span', { textContent: called(t) }), note, make('button', { className: 'x', textContent: '×', ariaLabel: `Remove line ${i + 1}`, onclick: () => { undos.push([l.id, bare(links.get(l.id))]); if (active === l.id) active = null; put(l.id, null).catch(failed); } }));
+  }));
+}
+let saving; const save = (f, v) => { const id = cur, p = photos.get(id); if (!p || !ready || (p[f] || '') === v) return; photos.set(id, { ...p, [f]: v }); db.doc(`photos/${id}`).update({ [f]: v }).catch(failed); changed(); };
+for (const f of ['year', 'note']) $(f).addEventListener('change', (e) => save(f, e.target.value.trim()));
+function changed() { sortThings(); if (cur && !photos.has(cur)) return show(null); if (cur) { info(); pins(); } else home(); if (sel) card(); draw(); }
+function show(id) {
+  if (cur !== id) { undos = []; wait = null; active = null; }
+  cur = id; sel = null; $('photo').hidden = !id; $('home').hidden = !!id; $('del').textContent = 'Delete this photo'; armed = false;
+  card(); if (!id) { home(); draw(); return; }
+  $('info').open = innerWidth > 760; pic.src = blob(photos.get(id).asset); info(); hint(); fit();
+}
+function open(id) { show(id); const on = of(id).map((l) => thing(l.thing)); if (on.length) flyTo(on, 60); }
+let armed = false;
+$('del').onclick = async () => {
+  if (!armed) { armed = true; const n = of(cur).length; $('del').textContent = n ? `Delete the photo and its ${n} line${n > 1 ? 's' : ''} for good?` : 'Delete it for good?'; return; }
+  const id = cur, p = photos.get(id), mine = [...links.values()].filter((l) => l.photo === id);
+  try { for (const l of mine) await db.doc(`links/${l.id}`).delete(); await db.doc(`photos/${id}`).delete(); for (const a of [p.asset, p.thumb]) await assets?.delete(a).catch(() => {}); } catch (e) { failed(e); }
+};
+
+// ---- adding photos
+async function takenOn(file) {          // the date the camera wrote, if it did
+  const v = new DataView(await file.slice(0, 131072).arrayBuffer()); if (v.byteLength < 12 || v.getUint16(0) !== 0xffd8) return '';
+  for (let o = 2; o + 10 < v.byteLength && v.getUint8(o) === 0xff; o += 2 + v.getUint16(o + 2)) {
+    if (v.getUint16(o) !== 0xffe1 || v.getUint32(o + 4) !== 0x45786966) continue;
+    const t = o + 10, le = v.getUint16(t) === 0x4949, u2 = (a) => v.getUint16(a, le), u4 = (a) => v.getUint32(a, le);
+    const find = (dir, tag) => { for (let i = 0, n = u2(dir); i < n; i++) if (u2(dir + 2 + i * 12) === tag) return dir + 2 + i * 12; return 0; };
+    const sub = find(t + u4(t + 4), 0x8769), at = sub && find(t + u4(sub + 8), 0x9003); if (!at) return '';
+    let s = ''; for (let i = 0; i < 10; i++) s += String.fromCharCode(v.getUint8(t + u4(at + 8) + i)); return /^(19|20)\d\d:\d\d:\d\d$/.test(s) ? s.replaceAll(':', '-') : '';
+  }
+  return '';
+}
+const shrink = async (img, most, q) => { const f = Math.min(1, most / Math.max(img.width, img.height)), c = make('canvas', { width: Math.round(img.width * f), height: Math.round(img.height * f) }), x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.imageSmoothingQuality = 'high'; x.drawImage(img, 0, 0, c.width, c.height); return { w: c.width, h: c.height, blob: await new Promise((r) => c.toBlob(r, 'image/jpeg', q)) }; };
+let busy = false;
+async function add(files) {
+  files = [...files].filter((f) => f.type.startsWith('image/') || /\.(jpe?g|png|webp|gif|heic|bmp|tiff?)$/i.test(f.name)); if (!files.length) return;
+  if (!ready || !assets) return toast('Photos can only be added when you are signed in on claude.ai.');
+  if (busy) return toast('Still adding the last ones. Try again in a moment.');
+  busy = true; const added = [], bad = []; let same = null, why = '';
+  for (const [i, f] of files.entries()) {
+    toast(`Adding photo ${i + 1} of ${files.length}`, true);
+    const twin = list().find(([, p]) => p.name === f.name && p.bytes === f.size); if (twin) { same = twin[0]; continue; }
+    try {
+      const img = await createImageBitmap(f), taken = await takenOn(f).catch(() => ''), plain = /^image\/(jpeg|png|webp)$/.test(f.type) && f.size < 4e6;
+      const big = plain ? { w: img.width, h: img.height, blob: f } : await shrink(img, 3600, 0.9), small = await shrink(img, 360, 0.8); img.close();
+      const a = await assets.upload(big.blob), t = await assets.upload(small.blob), ref = db.collection('photos').doc();
+      const row = { asset: a.id, thumb: t.id, w: big.w, h: big.h, name: f.name, bytes: f.size, year: '', note: '', taken, at: Date.now() - i * 1e5 };
+      await ref.set(row); photos.set(ref.id, row); added.push(ref.id); changed();
+    } catch (e) { bad.push(f.name); why = e?.name === 'InvalidStateError' || e?.name === 'EncodingError' ? 'this browser cannot read that kind of file. Save it as a JPEG first' : e?.message || 'no answer'; }
+  }
+  busy = false;
+  if (bad.length) toast(`Not added: ${bad.join(', ')}. The reason: ${why}.`); else toast(added.length ? `${added.length} added` : 'You have added that one before');
+  const go = added[0] || same; if (go) open(go);
+}
+$('add').onclick = $('add2').onclick = () => $('file').click();
+$('file').onchange = (e) => { add(e.target.files); e.target.value = ''; };
+addEventListener('paste', (e) => { const f = [...e.clipboardData.files]; if (f.length) { e.preventDefault(); add(f.map((x) => new File([x], `pasted-${Date.now()}.${x.type.split('/')[1]}`, { type: x.type }))); } });
+addEventListener('dragover', (e) => { e.preventDefault(); $('side').classList.add('over'); }); addEventListener('dragleave', () => $('side').classList.remove('over'));
+addEventListener('drop', (e) => { e.preventDefault(); $('side').classList.remove('over'); add(e.dataTransfer.files); });
+
+// ---- the rest of the buttons
+$('in').onclick = () => zoom(1.7); $('out').onclick = () => zoom(1 / 1.7); $('spot').onclick = () => spot(!spotting);
+$('back').onclick = () => show(null); $('undo').onclick = undo;
+const turn = (n) => { const ids = list().map((e) => e[0]), to = ids[ids.indexOf(cur) + n]; if (to) open(to); }; $('prev').onclick = () => turn(-1); $('next').onclick = () => turn(1);
+addEventListener('keydown', (e) => {
+  if (/INPUT/.test(e.target.tagName)) return;
+  if ((e.ctrlKey || e.metaKey) && e.key === 'z' && cur) { e.preventDefault(); undo(); }
+  else if (e.key === 'Escape') { wait = null; active = null; spot(false); choose(null); } else if (cur && e.key === 'ArrowLeft') turn(-1); else if (cur && e.key === 'ArrowRight') turn(1);
+});
+$('q').oninput = () => {
+  const q = $('q').value.trim().toLowerCase(), out = []; if (q.length > 1 && map) { for (const a of map.areas) if (a.name.toLowerCase().includes(q)) out.push([a.name, 'Area', () => flyTo(map.things.filter((t) => map.areas[t.a] === a), 25)]); for (const t of map.things) if (t.n.toLowerCase().includes(q)) out.push([t.n, map.areas[t.a].name, () => { flyTo([t], 70); choose(t.i); }]); }
+  $('hits').hidden = q.length < 2; $('hits').replaceChildren(...(out.length ? out.slice(0, 12).map(([n, w, go]) => make('button', { onclick: () => { $('hits').hidden = true; $('q').value = ''; $('q').blur(); go(); } }, n, ' ', make('small', { textContent: w }))) : [make('button', { textContent: 'Nothing by that name', disabled: true })]));
+};
+$('q').onkeydown = (e) => { if (e.key === 'Enter') $('hits').querySelector('button:not(:disabled)')?.click(); if (e.key === 'Escape') { $('q').value = ''; $('hits').hidden = true; } };
+addEventListener('pointerdown', (e) => { if (!e.target.closest('.find')) $('hits').hidden = true; });
+const sizes = new ResizeObserver(() => { if (cur) fit(); draw(); }); sizes.observe(canvas); sizes.observe(stage);
+const theme = new MutationObserver(repaint); theme.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] }); matchMedia('(prefers-color-scheme:dark)').addEventListener('change', repaint);
+
+// ---- start
+async function loadMap() {
+  const r = await fetch('map.json'); if (!r.ok) throw new Error('map'); map = await r.json();
+  for (const t of map.things) things.set(t.i, t);
+  const many = (rs, s) => { const p = new Path2D(); for (const r of rs) ring(p, r, s); return p; };
+  shapes = { land: many(map.land, 10), dry: many(map.dry, 1), shoal: many(map.shoal, 1), roads: new Path2D(), paths: new Path2D() };
+  for (const [big, ...r] of map.roads) { const p = big ? shapes.roads : shapes.paths; for (let i = 0; i < r.length; i += 2) p[i ? 'lineTo' : 'moveTo'](r[i], r[i + 1]); }
+  map.areas.forEach((a, i) => { const own = map.things.filter((t) => t.a === i && t.s >= SEEN), mid = (n) => own.map((t) => t.c[n]).sort((p, q) => p - q)[own.length >> 1]; if (own.length) a.c = [mid(0), Math.min(...own.map((t) => t.c[1]).sort((p, q) => p - q).slice(own.length >> 3))]; });
+  if (!returning) fly(-2700, -6700, 4300, 700);
+  repaint(); changed();
+}
+async function connect() {
+  const slow = setTimeout(() => toast('Your photos have not loaded yet. Still trying.', true), 10000), use = (n) => (window.claude?.use ? claude.use(n) : null);
+  [db, assets] = await Promise.all([use('db'), use('assets')]);
+  if (!db) { clearTimeout(slow); for (const b of ['add', 'add2']) $(b).disabled = true; return toast('Photos cannot be saved in this view. Open the page on claude.ai, signed in.', true); }
+  const due = new Set([photos, links]); const got = (into) => (snap) => { into.clear(); for (const d of snap.docs) into.set(d.id, into === links ? { ...d.data(), id: d.id } : d.data()); if (!snap.metadata.fromCache && due.delete(into) && !due.size) { ready = true; clearTimeout(slow); $('toast').hidden = !busy; } if (!pinDrag) changed(); };
+  const lost = (e) => { clearTimeout(slow); ready = false; toast(`The connection to your photos was lost (${e.code}). Reload the page to carry on.`, true); };
+  db.collection('photos').onSnapshot(got(photos), lost); db.collection('links').onSnapshot(got(links), lost);
+}
+document.fonts?.ready.then(draw);
+loadMap().catch(() => { $('total').textContent = 'The map did not load. Reload the page to try again.'; });
+connect().catch(failed);
+}
