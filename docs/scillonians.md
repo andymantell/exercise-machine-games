@@ -6,10 +6,30 @@ and `npm i -g gltfpack` to compress). No photograph or drawing is in the game; t
 
 | Ship | In the game | Size | Modelled from |
 |---|---|---|---|
+| Scillonian, Ailsa, Troon, yard no. 396 | 1926 to 1956 | 54.5 × 8.75 × 2.6 m | two photographs: a port bow view in [The Engineer, 1956](https://www.gracesguide.co.uk/SS_Scillonian), and J. Gibson's postcard no. 652 of her port side |
+| Scillonian, Thornycroft, Woolston | 1956 to 1977 | 63.55 × 9.37 × 2.84 m | I. R. Stair's scale plan and article for Ship Plans, on [freeshipplans.com](https://freeshipplans.com), checked against [postcards](http://www.simplonpc.co.uk/IsleOfScillySC.html) |
 | Scillonian III, Appledore yard no. 421 | 1977 to 2026 | 68 × 11.85 × 2.89 m | her 1977 general arrangement drawings and dated photographs, on [Wikimedia Commons](https://commons.wikimedia.org/wiki/Category:Scillonian_III_(ship,_1977)) |
 | Scillonian IV, Piriou, Vietnam | from 2027 | 74.85 × 12.8 × 3.0 m | the figures on the [Steamship Group's page](https://islesofscillysteamshipgroup.co.uk/new-vessels/scillonian-4/), and her published views and trials photographs by eye |
 
 Scillonian III last left St Mary's on 8 November 2026. Scillonian IV is due in service in March 2027, so that date is still a plan.
+
+## The first Scillonian (1926)
+
+The photographs are black and white and there is no plan of her on line. In the postcard the horizon gives the height of the camera
+and how much nearer her stern is than her bow, which puts her fittings in place along her length and gives their heights.
+
+- Known: registered length 170.7 ft, beam 28.7 ft, 429 tons, 12 knots; one funnel, two masts, the long openings in her side.
+- Estimated: the 2.5 m of counter behind her rudder post, her draught, her hull under water, her starboard side (made the same as her
+  port side), the small fittings on deck, and the name on her stern.
+- Colours are read from the grey tones and from the next ship's: white hull, buff funnel (dark on the film of the 1920s, pale on later
+  film, as buff is), varnished bridge and masts. Her green boot topping is a guess. What she wore in the war is not known.
+
+## The second Scillonian (1956)
+
+Her colours are in Stair's article and on colour postcards: white with green boot topping, black rubbing strakes, pine decks, hatches light
+grey with green covers, and buff funnel, masts, davits, ventilators and name. Some colour postcards have the islands' crest on her stem and
+three blue streaks each side; the earlier ones do not. The cards are undated, so the game's change in 1965 is a guess. Her house flag
+also carried the company's initials in red, too small to draw here. The underwater hull is from the plan's sections.
 
 ## Scillonian III's colours
 
