@@ -55,7 +55,7 @@ export async function createSea({ renderer, scene, env, bathymetry = () => -20, 
   const over = new THREE.Scene(); // drawn after the water, with its own tone mapping: spray and the like
   const dry = new THREE.MeshBasicMaterial({ colorWrite: false, side: THREE.DoubleSide }); // keeps the sea out of open boats
   const size = new THREE.Vector2();
-  let masks = [], frame = 0, job = 0;
+  let masks = [], frame = 0, job = 0, owed = 0, now = 0;
 
   const sea = {
     conditions: null, waves: null, ground: bathymetry, sky, gpu, surface, over,
@@ -74,12 +74,13 @@ export async function createSea({ renderer, scene, env, bathymetry = () => -20, 
       u.uMilk.value = Math.min(0.25, (c.wind.speed / 15) ** 3 * 0.12); // fine bubbles mixed down by a hard blow: estimated
     },
     sample: (x, z, t, out) => sea.waves.sample(x, z, t, out),
-    update(dt, t, camera) {
-      sky.update(dt);
-      gpu.update(dt, t, camera.position.x, camera.position.z);
-      surface.uniforms.uDrift.value.set(gpu.drift[0], gpu.drift[1]);
-    },
+    // The graphics card's work waits for render, so tools can step the game quickly without drawing.
+    update(dt, t) { owed += dt; now = t; },
     render(world, camera) {
+      sky.update(owed);
+      gpu.update(owed, now, camera.position.x, camera.position.z);
+      surface.uniforms.uDrift.value.set(gpu.drift[0], gpu.drift[1]);
+      owed = 0;
       renderer.getDrawingBufferSize(size);
       if (target.width !== size.x || target.height !== size.y) { target.setSize(size.x, size.y); surface.uniforms.uRes.value.copy(size); }
       if (frame++ % 60 === 0) { masks = []; world.traverse((o) => { if (o.isMesh && /^water_?mask/i.test(o.name)) { o.layers.set(7); masks.push(o); } }); }
