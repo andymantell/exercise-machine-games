@@ -1,0 +1,30 @@
+<!doctype html><meta charset="utf-8"><style>body{margin:0;background:#9bb}canvas{display:block}</style>
+<script type="module">
+// A bench for the scenery alone: the LiDAR ground of one square, the scenery on it, and a camera.
+// tools/scenery/look.cjs drives it and hands over the ground.
+import * as THREE from 'three';
+import { makeEnv } from '../../src/app/env.js';
+import { createScenery } from '../../src/scenery/index.js';
+const q = new URLSearchParams(location.search), num = (k, d) => +(q.get(k) ?? d);
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setSize(innerWidth, innerHeight); renderer.setPixelRatio(devicePixelRatio);
+renderer.toneMapping = THREE.ACESFilmicToneMapping; document.body.append(renderer.domElement);
+const scene = new THREE.Scene(), env = makeEnv(scene);
+env.uniforms.uSunDir.value.set(num('sx', -0.3), num('sy', 0.6), num('sz', 0.7)).normalize();
+env.sun.position.copy(env.uniforms.uSunDir.value).multiplyScalar(100);
+scene.background = env.uniforms.uFogColor.value;
+const { x0, z0, n, h } = window.__ground, H = (i, j) => h[Math.min(n - 1, Math.max(0, j)) * n + Math.min(n - 1, Math.max(0, i))] / 100;
+const heightAt = (x, z) => { const u = x - x0 - 0.5, v = z - z0 - 0.5, i = Math.floor(u), j = Math.floor(v), a = u - i, b = v - j;
+  return (H(i, j) * (1 - a) + H(i + 1, j) * a) * (1 - b) + (H(i, j + 1) * (1 - a) + H(i + 1, j + 1) * a) * b; };
+const s = 2, m = Math.floor(n / s), g = new THREE.PlaneGeometry(1, 1, m - 1, m - 1), P = g.attributes.position;
+for (let j = 0; j < m; j++) for (let i = 0; i < m; i++) P.setXYZ(j * m + i, x0 + i * s + 0.5, H(i * s, j * s), z0 + j * s + 0.5);
+g.computeVertexNormals();
+const ctx = { renderer, scene, env, year: num('year', 2026), query: q };
+const scenery = await createScenery(ctx, { heightAt, group: new THREE.Group(), places: {} });
+scene.add(new THREE.Mesh(g, scenery.groundMaterial ?? new THREE.MeshLambertMaterial({ color: 0x5d6b3a })), scenery.group);
+const sea = new THREE.Mesh(new THREE.PlaneGeometry(40000, 40000).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ color: 0x1b5566 }));
+sea.position.y = num('tide', 0); scene.add(sea);
+const cam = new THREE.PerspectiveCamera(num('fov', 40), innerWidth / innerHeight, 0.5, 30000);
+window.__shoot = ([ex, ey, ez, tx, ty, tz, fov]) => { cam.fov = fov ?? 40; cam.updateProjectionMatrix(); cam.position.set(ex, ey, ez); cam.lookAt(tx, ty, tz); scenery.update(cam, 0.016); renderer.render(scene, cam); renderer.render(scene, cam); return { ...renderer.info.render }; };
+window.__ready = true;
+</script>

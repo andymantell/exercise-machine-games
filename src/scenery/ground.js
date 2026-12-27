@@ -1,0 +1,128 @@
+// What the land looks like: a material for the terrain mesh, whoever makes it. Colour from space every 4 m, the kind of
+// ground from the cover map, and stone, sand, turf and heather close to. It reads the world position only, so the mesh
+// needs no texture coordinates.
+//   groundMaterial(env) -> Promise<MeshLambertMaterial>
+import * as THREE from 'three';
+
+export const COVER = { X0: -7936, Z0: -8448, SIZE: 13824, CELL: 4 }; // tools/scenery/cover_grid.py has the same numbers
+export const KINDS = ['none', 'sand', 'shingle', 'rock', 'heath', 'rough', 'grass', 'field', 'wood', 'paved', 'garden', 'marsh', 'pool'];
+
+const base = () => import.meta.env?.BASE_URL ?? '/';
+
+async function image(url, options) {
+  const r = await fetch(url);
+  if (!r.ok) throw new Error(`${url}: ${r.status}`);
+  return createImageBitmap(await r.blob(), options);
+}
+
+// A tile of noises: r broad patches, g granite (blocks split by joints), b tussocks, a grain.
+export function noiseTile(n = 512) {
+  const h = (i, j, k) => { let v = (i * 374761393 + j * 668265263 + k * 1442695041) | 0; v = Math.imul(v ^ (v >>> 13), 1274126177); return ((v ^ (v >>> 16)) >>> 0) / 4294967296; };
+  const m = (i, p) => ((i % p) + p) % p, s = (t) => t * t * (3 - 2 * t);
+  const vn = (x, y, p, k) => { const i = Math.floor(x), j = Math.floor(y), u = s(x - i), v = s(y - j), g = (a, b) => h(m(a, p), m(b, p), k);
+    return (g(i, j) * (1 - u) + g(i + 1, j) * u) * (1 - v) + (g(i, j + 1) * (1 - u) + g(i + 1, j + 1) * u) * v; };
+  const fbm = (x, y, p, k, o = 4) => { let a = 0, w = 0.5, t = 0; for (let i = 0; i < o; i++, w /= 2, p *= 2) { a += w * vn(x * p, y * p, p, k + i); t += w; } return a / t; };
+  const cell = (x, y, p, k) => { // distance to the joint, and the block's own value
+    let a = 9, b = 9, id = 0; const i0 = Math.floor(x * p), j0 = Math.floor(y * p);
+    for (let j = j0 - 1; j <= j0 + 1; j++) for (let i = i0 - 1; i <= i0 + 1; i++) {
+      const g = m(i, p), f = m(j, p), dx = i + 0.15 + 0.7 * h(g, f, k) - x * p, dy = j + 0.15 + 0.7 * h(g, f, k + 1) - y * p, d = Math.max(Math.abs(dx), Math.abs(dy)) * 0.6 + Math.hypot(dx, dy) * 0.4;
+      if (d < a) { b = a; a = d; id = h(g, f, k + 2); } else if (d < b) b = d;
+    }
+    return [Math.min(1, (b - a) * 5), id];
+  };
+  const out = new Uint8Array(n * n * 4);
+  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
+    const x = i / n, y = j / n, wx = x + 0.03 * (fbm(x, y, 4, 40) - 0.5), wy = y + 0.03 * (fbm(x, y, 4, 50) - 0.5);
+    const [e1, v1] = cell(wx, wy, 5, 60), [e2, v2] = cell(wx, wy, 13, 70), o = (j * n + i) * 4;
+    out[o] = 255 * fbm(x, y, 4, 1);
+    out[o + 1] = 255 * Math.min(1, (0.25 + 0.75 * e1) * (0.55 + 0.45 * e2) * (0.62 + 0.25 * v1 + 0.2 * v2) + 0.18 * (fbm(x, y, 32, 80, 3) - 0.5));
+    out[o + 2] = 255 * Math.min(1, fbm(x, y, 24, 90, 3) * 1.25);
+    out[o + 3] = 255 * (0.5 * h(i, j, 100) + 0.5 * vn(x * 128, y * 128, 128, 101));
+  }
+  const t = new THREE.DataTexture(out, n, n);
+  Object.assign(t, { wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping, magFilter: THREE.LinearFilter, minFilter: THREE.LinearMipmapLinearFilter, generateMipmaps: true, anisotropy: 4, needsUpdate: true });
+  return t;
+}
+
+let shared = null; // the plants and boulders use the same pictures
+export function groundTextures() {
+  shared ??= Promise.all([image(`${base()}scenery/ground.webp`), image(`${base()}scenery/cover.png`, { colorSpaceConversion: 'none', premultiplyAlpha: 'none' })]).then(([colour, cover]) => {
+    const c = new THREE.Texture(colour);
+    Object.assign(c, { colorSpace: THREE.SRGBColorSpace, flipY: false, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, anisotropy: 4, needsUpdate: true });
+    // The class numbers come out of the picture as they went in; keep them as one byte a cell.
+    const size = cover.width, canvas = new OffscreenCanvas(size, 256), g = canvas.getContext('2d', { willReadFrequently: true }), kinds = new Uint8Array(size * size);
+    for (let y = 0; y < size; y += 256) {
+      g.clearRect(0, 0, size, 256); g.drawImage(cover, 0, -y);
+      const d = g.getImageData(0, 0, size, 256).data;
+      for (let i = 0; i < size * Math.min(256, size - y); i++) kinds[y * size + i] = d[i * 4];
+    }
+    const k = new THREE.DataTexture(kinds, size, size, THREE.RedFormat);
+    Object.assign(k, { magFilter: THREE.NearestFilter, minFilter: THREE.NearestFilter, unpackAlignment: 1, needsUpdate: true });
+    const kindAt = (x, z) => { const i = Math.floor((x - COVER.X0) / COVER.CELL), j = Math.floor((z - COVER.Z0) / COVER.CELL); return i < 0 || j < 0 || i >= size || j >= size ? 0 : kinds[j * size + i]; };
+    return { colour: c, kinds: k, noise: noiseTile(), kindAt };
+  });
+  return shared;
+}
+
+const FRAG = `
+uniform sampler2D uGround; uniform sampler2D uKinds; uniform sampler2D uNoise; uniform float uTime;
+varying vec3 vWorld;
+const vec4 GRID = vec4(${COVER.X0}.0, ${COVER.Z0}.0, ${COVER.SIZE}.0, ${COVER.CELL}.0);`;
+
+export async function groundMaterial(env) {
+  const { colour, kinds, noise } = await groundTextures();
+  const m = new THREE.MeshLambertMaterial({ color: 0xffffff });
+  m.onBeforeCompile = (s) => {
+    Object.assign(s.uniforms, { uGround: { value: colour }, uKinds: { value: kinds }, uNoise: { value: noise }, uTime: env.uniforms.uTime });
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWorld;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvWorld = (modelMatrix * vec4(position, 1.0)).xyz;');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>${FRAG}`)
+      .replace('#include <color_fragment>', `
+        vec2 xz = vWorld.xz; float far = length(vWorld - cameraPosition);
+        vec4 broad = texture2D(uNoise, xz * 0.0071), mid = texture2D(uNoise, xz * 0.031), close = texture2D(uNoise, xz * 0.17);
+        // Look the kind of ground up a little to one side, by noise, so its edges are ragged and not squares.
+        vec2 at = xz + (vec2(mid.r, broad.r) - 0.5) * 9.0 + (vec2(close.r, close.b) - 0.5) * 3.0;
+        float kind = floor(texture2D(uKinds, (at - GRID.xy) / GRID.z).r * 255.0 + 0.5);
+        vec3 c = texture2D(uGround, (mix(xz, at, 0.6) - GRID.xy) / GRID.z).rgb;
+        float slope = 1.0 - normalize(cross(dFdx(vWorld), dFdy(vWorld))).y; slope = abs(slope) > 1.0 ? 2.0 - abs(slope) : slope;
+        float bump = 0.0, y = vWorld.y + (mid.r - 0.5) * 0.9;
+        float rock = kind == 3.0 ? 1.0 : 0.0, land = step(3.5, kind);
+        rock = max(rock, land * smoothstep(0.34, 0.5, slope + (close.g - 0.5) * 0.3)); // too steep for turf
+        vec3 up = vec3(1.0);
+        if (rock > 0.0) { // on steep faces take the stone from the side, or it would smear
+          vec3 w = abs(normalize(cross(dFdx(vWorld), dFdy(vWorld)))); vec2 side = w.x > w.z ? vWorld.zy : vWorld.xy;
+          vec2 r = w.y > 0.6 ? xz : side; float a = texture2D(uNoise, r * vec2(0.041, 0.057) + (mid.r - 0.5) * 0.09).g, b = texture2D(uNoise, r * 0.19 + 0.37 + (close.r - 0.5) * 0.12).g, g = close.a;
+          float h = mix(a * 0.6 + b * 0.4, 0.55, 0.35 * smoothstep(100.0, 900.0, far));
+          vec3 stone = mix(vec3(0.30, 0.255, 0.205), vec3(0.42, 0.385, 0.34), b) * (0.35 + 0.95 * h) * (0.9 + 0.2 * g);
+          stone = mix(stone, stone * vec3(1.12, 0.98, 0.86), broad.r);
+          // The shore's bands, as the rocks here show them: weed, bare stone, black lichen, then orange, then grey.
+          float black = smoothstep(2.1, 2.7, y) * (1.0 - smoothstep(3.2, 4.4, y)), orange = smoothstep(3.6, 4.6, y) * (1.0 - smoothstep(9.0, 16.0, y)) * smoothstep(0.5, 0.75, mid.b + 0.25 * close.r);
+          stone = mix(stone, vec3(0.055, 0.052, 0.048) * (0.6 + h), black * 0.8);
+          stone = mix(stone, vec3(0.42, 0.25, 0.06) * (0.4 + h), orange * 0.32);
+          float weed = 1.0 - smoothstep(-0.2, 0.9, y + (b - 0.5) * 1.2);
+          stone = mix(stone, mix(vec3(0.075, 0.062, 0.02), vec3(0.03, 0.028, 0.016), close.b) * (0.7 + 0.8 * close.a), weed * 0.93);
+          float turf = land * smoothstep(0.62, 0.9, close.b + (0.3 - slope) * 0.8) * 0.8;
+          c = mix(c, stone, rock * (1.0 - turf)); bump = h * 1.1 * rock;
+        }
+        if (rock < 1.0) {
+          vec3 d = c;
+          if (kind == 1.0) { d *= 0.94 + 0.1 * close.a; float wet = 1.0 - smoothstep(0.2, 1.6, y); d *= mix(vec3(1.0), vec3(0.62, 0.56, 0.48), wet); // wet sand
+            float line = smoothstep(0.62, 0.72, close.r + mid.b * 0.4) * smoothstep(1.7, 2.0, y) * (1.0 - smoothstep(2.3, 2.7, y)); d = mix(d, vec3(0.07, 0.055, 0.03), line * 0.7); } // the strand line
+          else if (kind == 2.0) { d *= 0.45 + 0.85 * close.g; bump = close.g * 0.5; float weed = 1.0 - smoothstep(-0.2, 0.8, y); d = mix(d, vec3(0.05, 0.042, 0.018), weed * 0.85); }
+          else if (kind == 4.0) { d *= 0.55 + 0.9 * close.b; d = mix(d, vec3(0.10, 0.045, 0.05) * (0.5 + close.b), smoothstep(0.5, 0.62, mid.b) * 0.35); bump = close.b * 0.5; }
+          else if (kind == 5.0 || kind == 11.0) { d *= 0.6 + 0.8 * close.b; d = mix(d, d * vec3(1.35, 1.1, 0.7), smoothstep(0.45, 0.65, mid.r) * 0.6); bump = close.b * 0.45; }
+          else if (kind == 9.0) d *= 0.92 + 0.16 * close.a;
+          else if (kind == 8.0) d *= 0.6 + 0.5 * close.b;
+          else { d *= 0.82 + 0.36 * close.b * (0.6 + 0.8 * close.a); bump = close.b * 0.1; }
+          c = mix(d, c, rock);
+        }
+        diffuseColor.rgb = c;`)
+      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+        { // the bump's slope, by the way it changes across the screen, let go as it gets finer than a pixel
+          vec3 sx = dFdx(-vViewPosition), sy = dFdy(-vViewPosition), R1 = cross(sy, normal), R2 = cross(normal, sx);
+          float det = dot(sx, R1); vec3 g = sign(det) * (dFdx(bump) * R1 + dFdy(bump) * R2);
+          normal = normalize(abs(det) * normal - g * exp(-far * 0.02));
+        }`);
+  };
+  return m;
+}
