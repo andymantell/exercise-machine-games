@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { boatsIn } from '../boats/catalogue.js';
 import { loadBoat } from '../boats/load.js';
+import { board } from '../boats/ferries/passengers.js';
 import { seeded } from './field.js';
 import { wrap } from '../app/grid.js';
 
@@ -15,6 +16,8 @@ export async function createSpectators({ year, course, createHull, count = 4, se
     const mass = boat.mass ?? 1026 * length * beam * draught * 0.42;
     const hull = createHull({ ...boat.dims, mass }), model = await loadBoat(boat, year);
     const b = { boat, hull, model, side: i % 2 ? -1 : 1, back: -10 + 34 * Math.floor(i / 2) + 12 * rnd(), out: 26 + 14 * Math.floor(i / 2) + length / 2 };
+    const people = board(boat, year, { seed: seed * 7 + i, full: 0.6 + 0.4 * rnd(), towards: -b.side }); // side: +1 is to port of the gigs
+    if (people) model.add(people);
     const p = spot(b, 0);
     hull.place(p.x, p.z, Math.atan2(p.tx, p.tz));
     return b;
