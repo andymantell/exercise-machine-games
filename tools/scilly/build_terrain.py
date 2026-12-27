@@ -1,21 +1,24 @@
 #!/usr/bin/env python3
 """Builds the game's land and seabed (public/scilly/) from open survey data. How it works and what each source is:
-docs/scilly-map.md. Raw data is not in the repo: tools/scilly/fetch.sh gets it.
+docs/scilly-map.md. Raw data is not in the repo: tools/scilly/fetch.py gets it.
 
   python3 tools/scilly/build_terrain.py RAW OUT
 
 Heights in the sources are above Ordnance Datum St Mary's (ODL). The game's y = 0 is mean sea level, so y = ODL - MSL."""
-import glob, gzip, json, os, sys, zipfile
+import glob, gzip, json, os, re, sys, zipfile
 import cv2
 import fiona
+import h5py
 import numpy as np
 import rasterio
+from pyproj import Transformer
 from rasterio.features import rasterize
 from rasterio.transform import from_origin
 from rasterio.warp import Resampling, reproject
 
 RAW, OUT = sys.argv[1:3]
 MSL = 0.29        # m above ODL: mean sea level 3.20 above chart datum, chart datum 2.91 below ODL
+CD = 3.20         # m: chart datum below mean sea level
 LAT = -2.84       # m above ODL: lowest astronomical tide, 0.07 above chart datum (TICON-4)
 X0 = Z0 = -10240  # the game square's north-west corner (E 79760, N 20240)
 SIZE = 18432      # m
@@ -25,6 +28,9 @@ STEP = 0.02       # m, one unit of the stored heights
 SHOAL = -14       # m: fine tiles are kept where anything stands above this
 E0, N1 = 90000 + X0, 10000 - Z0
 N = SIZE // FINE + 1
+# Sheer quay walls (OpenStreetMap), x, z from end to end with the deep water on the right going along: a 2 m cell that
+# straddles one would leave a ramp where a ship lies.
+WALLS = [((224.7, -903.3), (283.5, -981.6))]  # St Mary's quay, harbour side
 
 
 def lidar(pattern):
@@ -70,6 +76,65 @@ def emodnet(step, n, e0, n1):
     reproject(a, o, src_transform=t, src_crs='EPSG:4326', dst_transform=from_origin(e0 - step / 2, n1 + step / 2, step, step),
               dst_crs='EPSG:27700', resampling=Resampling.cubic, src_nodata=None)
     return o + LAT
+
+
+def sounding(pattern, dr=0.0, dc=0.0):
+    """One UK Hydrographic Office survey (.bag) on the 2 m grid, in metres above its own datum. dr and dc move it, in
+    cells, on to the Environment Agency's land. The change of map projection uses Ordnance Survey's OSTN15 grid."""
+    h = h5py.File(glob.glob(f'{RAW}/bag/*{pattern}*.bag')[0])['BAG_root']
+    meta = h['metadata'][:].tobytes().decode('utf8', 'replace')
+    x0, y0 = [float(v) for v in re.search(r'<gml:coordinates[^>]*>([^ <]*)', meta)[1].split(',')]
+    cell = float(re.search(r'<gco:Measure[^>]*>([^<]*)', meta)[1])
+    step = 64
+    k = np.arange(0, N + step, step)
+    e, n = np.meshgrid(E0 + FINE * (k + dc), N1 - FINE * (k + dr))
+    x, y = Transformer.from_crs('EPSG:27700', 'EPSG:4326', always_xy=True, allow_ballpark=False).transform(e, n)
+    if not np.isfinite(x).all():
+        sys.exit('PROJ has no OSTN15 grid: see fetch.py')
+    if x0 > 180:
+        x, y = Transformer.from_crs('EPSG:4326', 'EPSG:32629', always_xy=True).transform(x, y)
+    x, y = (x - x0) / cell, (y - y0) / cell
+    rows, cols = h['elevation'].shape
+    c0, r0 = max(0, int(x.min()) - 4), max(0, int(y.min()) - 4)
+    a = h['elevation'][r0:min(rows, int(y.max()) + 4), c0:min(cols, int(x.max()) + 4)].astype(np.float32)
+    a[a > 9000] = np.nan
+    full = lambda v: cv2.warpAffine(v.astype(np.float32), np.float32([[1 / step, 0, 0], [0, 1 / step, 0]]), (N, N),
+                                    flags=cv2.INTER_LINEAR | cv2.WARP_INVERSE_MAP)
+    return cv2.remap(a, full(x - c0), full(y - r0), cv2.INTER_LINEAR, borderValue=float('nan'))
+
+
+def soundings(land, ground):
+    """The seabed surveys, as heights above mean sea level: the harbour (2025), the Road and Crow Sound (2017), the
+    deeper water outside (2016, 2017), and the 2015 laser survey of the shallows over everything they miss."""
+    laser = sounding('LiDAR', 0.52, 0.25)  # 1 m north and half a metre west: measured against the land, by its slopes
+    dry = land & (ground > 3) & (ground < 45)
+    level = float(np.nanmedian((laser - ground + MSL)[dry]))  # its zero, from the land both surveys saw
+    out = laser - level
+    for name in ('Harbour', '199108', 'HI1505', 'HI1470'):
+        s = sounding(name) - CD
+        both = np.isfinite(s) & np.isfinite(out) & (s < -4)
+        print(name, 'km2', round(np.isfinite(s).sum() * 4e-6, 2), 'against the laser, m', *(np.round(np.percentile((s - out)[both], [25, 50, 75]), 2) if both.sum() > 1000 else ['no overlap']))
+        # The echo sounder is the finer in deep water, the laser in the shallows and over rock near the surface.
+        use = np.isfinite(s) & (np.isnan(out) | (s < -5))
+        if name == 'Harbour':
+            late = use
+        elif name == '199108':
+            use &= ~late
+        out[use] = s[use]
+    print('laser survey zero', round(level, 3), 'm below mean sea level; seabed surveyed km2', round((np.isfinite(out) & ~land).sum() * 4e-6, 2))
+    return out
+
+
+def spread(v, known):
+    """Carry the known values smoothly across the gaps: halve until all is known, then fill back down."""
+    if known.all():
+        return v
+    if min(v.shape) < 3:
+        return np.where(known, v, v[known].mean() if known.any() else 0).astype(np.float32)
+    size = ((v.shape[1] + 1) // 2, (v.shape[0] + 1) // 2)
+    w = cv2.resize(known.astype(np.float32), size, interpolation=cv2.INTER_AREA)
+    half = cv2.resize(np.where(known, v, 0).astype(np.float32), size, interpolation=cv2.INTER_AREA) / np.maximum(w, 1e-6)
+    return np.where(known, v, cv2.resize(spread(half, w > 0), v.shape[::-1], interpolation=cv2.INTER_LINEAR)).astype(np.float32)
 
 
 def smoothstep(x):
@@ -127,12 +192,28 @@ def main():
     ground[fill] = both[fill]
     land |= fill
     del new, old, both
-    # The seabed: the EU's chart model (about 115 m cells) well off, running up to the surveyed low water line.
-    d = cv2.distanceTransform((~land).astype(np.uint8), cv2.DIST_L2, 5) * FINE
-    near = -2.1 - 0.05 * d
-    w = smoothstep(d / 120)
-    y = np.where(land, ground, np.minimum(near, 0) * (1 - w) + deep * w) - MSL
+    y = np.where(land, ground - MSL, soundings(land, ground))
+    # Where no survey reaches, the EU's chart model (about 115 m cells), corrected at the edges of what was surveyed
+    # by however much it is wrong there, less and less over 150 m. The laser stops where the water is too deep or too
+    # broken for it, so a gap is not a shoal: beside dry rock the ground drops from the low water line over 80 m.
+    deep -= MSL
+    known = np.isfinite(y)
+    wet = known & ~land
+    error = cv2.blur(spread(np.where(wet, y - deep, 0).astype(np.float32), wet), (5, 5))
+    away = lambda m: cv2.distanceTransform((~m).astype(np.uint8), cv2.DIST_L2, 5) * FINE
+    guess = np.minimum(deep + error * (1 - smoothstep(away(wet) / 150)), LAT - MSL)
+    d = away(land)
+    w = smoothstep(d / 80)
+    y = np.where(known, y, np.minimum(guess, (LAT - MSL - 0.05 * d) * (1 - w) + guess * w))
     y[np.isnan(y)] = -60
+    for a, b in WALLS:
+        along = np.subtract(b, a) / np.hypot(*np.subtract(b, a))
+        off = np.array([-along[1], along[0]])
+        for t in np.arange(0, np.hypot(*np.subtract(b, a)) + 3, 1):
+            cell = lambda k: tuple(int(round((v - X0) / FINE)) for v in (np.array(a) + along * t + off * k)[::-1])
+            bed = y[cell(7)]
+            for k in (1.2, 2, 3, 4, 5, 6):
+                y[cell(k)] = min(y[cell(k)], bed)
     print('land above MSL km2', round((y > 0).sum() * 4e-6, 2), 'dry at LAT', round((y > LAT - MSL).sum() * 4e-6, 2), 'highest', y.max())
 
     os.makedirs(f'{OUT}/fine', exist_ok=True)

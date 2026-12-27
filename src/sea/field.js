@@ -108,6 +108,33 @@ export function swellField({ ground, level = 0, comps, hs, area, dx = 15, margin
   return { envs, broken };
 }
 
+// White water along the shore: how much of the sea's edge is kept white by waves meeting it, 0 to 1 at every ground cell,
+// from the distance to dry land and the height of the waves arriving. By eye: a band a few metres wide in a light sea,
+// 30 m or so where two metre waves come in.
+export function shoreField({ heights, level, area, hs }) {
+  const { n, size, x0, z0 } = area, c = size / (n - 1), D = new Float32Array(n * n), out = new Uint8Array(n * n), d2 = c * Math.SQRT2;
+  for (let i = 0; i < D.length; i++) D[i] = heights[i] >= level ? 0 : 1e6;
+  const near = (o, q, d) => { if (D[q] + d < D[o]) D[o] = D[q] + d; };
+  for (let j = 1; j < n - 1; j++) for (let i = 1; i < n - 1; i++) { const o = j * n + i; near(o, o - 1, c); near(o, o - n, c); near(o, o - n - 1, d2); near(o, o - n + 1, d2); }
+  for (let j = n - 2; j > 0; j--) for (let i = n - 2; i > 0; i--) { const o = j * n + i; near(o, o + 1, c); near(o, o + n, c); near(o, o + n + 1, d2); near(o, o + n - 1, d2); }
+  // The tallest waves within 45 m: at the very edge they have already been lost, and it is that loss that makes it white.
+  const R = 3, H = new Float32Array(n * n), M = new Float32Array(n * n), wide = R * c + 80;
+  for (let j = 0, o = 0; j < n; j++) for (let i = 0; i < n; i++, o++) if (D[o] > 0 && D[o] < wide) H[o] = hs(x0 + i * c, z0 + j * c);
+  for (const [step, from, to] of [[1, H, M], [n, M, H]]) {
+    for (let j = R; j < n - R; j++) for (let i = R; i < n - R; i++) {
+      const o = j * n + i; let m = 0;
+      if (D[o] < wide) for (let q = -R; q <= R; q++) m = Math.max(m, from[o + q * step]);
+      to[o] = m;
+    }
+  }
+  for (let o = 0; o < D.length; o++) {
+    if (D[o] > 80) continue;
+    const h = H[o], s = Math.min(1, Math.max(0, (h - 0.2) / 1.3)), r = Math.max(0, D[o] - c * 0.5) / (7 + 13 * h);
+    out[o] = 255 * s * (2 - s) * Math.exp(-r * r);
+  }
+  return out;
+}
+
 // The bearings (from) the wind sea's ND directions stand for, about the wind's own.
 export const seaBearing = (windFrom, i) => windFrom + ((i + 0.5) / ND - 0.5) * 160;
 

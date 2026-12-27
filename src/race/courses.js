@@ -50,9 +50,9 @@ export const COURSES = [
     calls: [[[88400, 10980], 'Halfway, and the Garrison ahead.'], [[90090, 11210], "There's the quay. Bring her home!"]],
   },
   {
-    id: 'morley-cup', name: 'Morley Cup', from: "Higher Town, St Martin's", to: "St Mary's Quay", nm: 2.73,
+    id: 'morley-cup', name: 'Morley Cup', from: "Higher Town, St Martin's", to: "St Mary's Quay", nm: 2.68,
     blurb: "St Martin's to St Mary's: from off Higher Town quay, down past Crow Rock and Creeb to St Mary's Quay. The Morley Cup is still raced in August.",
-    points: [[92960, 14900, 60], [92500, 14350, 70], [91800, 13720, 60], [90820, 13170, 55], [90420, 12420, 60], [90270, 11700, 60], FINISH],
+    points: [[92960, 14750, 60], [92560, 14240, 70], [91800, 13720, 60], [90820, 13170, 55], [90420, 12420, 60], [90270, 11700, 60], FINISH],
     start: 'line',
     calls: [[[91800, 13720], 'Across Crow Sound. Good length!'], [[90820, 13170], 'Crow Rock abeam!'], [[90420, 12420], 'Creeb abeam. A mile to the quay!']],
   },
@@ -60,7 +60,7 @@ export const COURSES = [
 
 // A training row goes round St Mary's Road, the open water west of the harbour, for as long as the session lasts.
 // Made up for the game: no race runs here.
-const ROUND = [[89950, 11330, 25], [89200, 12450, 25], [88350, 12000, 25], [87000, 11350, 25], [86950, 10450, 25], [88300, 10750, 25], [89550, 11150, 25]];
+const ROUND = [[89950, 11330, 25], [89200, 12450, 25], [88350, 11860, 25], [87000, 11350, 25], [86950, 10450, 25], [88300, 10750, 25], [89550, 11150, 25]];
 export const TRAINING = { id: 'training', name: "St Mary's Road", points: Array.from({ length: 6 }, () => ROUND).flat() };
 
 export const courseById = (id) => COURSES.find((c) => c.id === id) ?? COURSES[0];

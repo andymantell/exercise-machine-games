@@ -74,7 +74,8 @@ for 7 knots, 200 W for 6.2.
 - The finish buoy's place, 100 m off the quay head and square to the course.
 - The start and finish off St Agnes, Higher Town and the Old Wreck buoy, and the way each longer course goes round the rocks.
   A test holds every course to at least half a metre of water at mean low water springs, across the width gigs use; the
-  seabed it reads is still partly a coarse grid (`scilly-map.md`), so it is worth no more than that. The Morley Cup passes
+  seabed it reads is surveyed at 2 m along every course but not everywhere (`scilly-map.md`). The Morley Cup starts south
+  of the sand spit off Higher Town and clears the ledge south-east of Guther's for the same reason. The Morley Cup passes
   north-west of Crow Rock for that reason; which side crews really take I don't know.
 - Berths 14 m apart, other lines at most 22 m. Buoy sizes, and the colour of the start buoys.
 - Crews' kit, except: Dolphin's men in navy in 1994, and a crew in plain white with the cox in yellow oilskins in 1983

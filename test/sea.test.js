@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { G, wavenumber, groupSpeed, windSea, swellComponents } from '../src/sea/spectrum.js';
-import { swellField } from '../src/sea/field.js';
+import { swellField, shoreField } from '../src/sea/field.js';
 import { makeWaves, planWaves, solveSwell } from '../src/sea/waves.js';
 import { CONDITIONS } from '../src/sea/conditions.js';
 
@@ -52,6 +52,14 @@ const waves = (() => {
   const n = 512, envs = plan.swell.map((c) => { const e = new Float32Array(n * n * 2); for (let i = 0; i < e.length; i += 2) e[i] = c.amp; return e; });
   return makeWaves({ conditions, plan, ground, field: { envs, broken: new Float32Array(n * n) } });
 })();
+
+test('surf is white where waves reach the rocks, and not in the lee or out at sea', () => {
+  const n = 81, area = { n, size: 1200, x0: 0, z0: 0 }, heights = new Float32Array(n * n).fill(-10);
+  for (let j = 38; j < 43; j++) for (let i = 38; i < 43; i++) heights[j * n + i] = 5;
+  const s = shoreField({ heights, level: 0, area, hs: (x) => (x < 600 ? 1.8 : 0.1) }), at = (i) => s[40 * n + i];
+  assert.ok(at(37) > 200 && at(35) > 40, `windward ${at(37)} ${at(35)}`);
+  assert.ok(at(44) === 0 && at(20) === 0, `lee ${at(44)}, open ${at(20)}`);
+});
 
 test('the sampled sea has the height asked for', () => {
   let s = 0, m = 0, n = 0;

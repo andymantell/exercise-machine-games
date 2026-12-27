@@ -156,8 +156,10 @@ void main() {
   // Foam: thick where it is fresh, a lace of holes as it ages.
   if (foam > 0.01) {
     vec2 f = q + s.xy * 0.4; float lace = texture(uFoamTex, f / 7.3).r * 0.62 + texture(uFoamTex, M * f / 2.9).r * 0.38, fine = texture(uFoamTex, f / 1.1).g;
-    lace = mix(lace, 0.55, clamp(foot * 0.35, 0.0, 1.0)); float edge = 1.02 - foam * 0.85;
-    float k = smoothstep(edge - 0.10, edge + 0.22, lace + fine * 0.12) * smoothstep(0.02, 0.2, foam);
+    // Broad patches as well as fine holes: big rafts of foam are never evenly white.
+    float broad = clamp(foam * (0.45 + 1.1 * textureLod(uFoamTex, f / 41.0, 1.0).r), 0.0, 1.0), edge = 1.02 - broad * 0.85;
+    // Close by, the holes themselves; too far off to see them, the share of the water they leave white.
+    float k = mix(smoothstep(edge - 0.10, edge + 0.22, lace + fine * 0.12) * smoothstep(0.02, 0.2, foam), smoothstep(0.15, 1.0, broad) * 0.9, clamp(foot * 0.6 - 0.1, 0.0, 1.0));
     vec3 fn = normalize(vec3(-slope.x * 1.2, 1.0, -slope.y * 1.2));
     vec3 white = vec3(0.78, 0.80, 0.80) * (uSunColor * max(dot(fn, uSunDir), 0.0) + uSkyE) * 0.31831 * (0.80 + 0.25 * fine);
     col = mix(col, white, k * 0.94);
