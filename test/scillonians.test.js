@@ -54,7 +54,7 @@ for (const b of SCILLONIANS) {
 
   test(`${b.name} has a model for every livery`, async () => {
     for (const l of b.liveries) {
-      const file = b.id === 'scillonian-iii' ? `scillonian-iii-${l.model ?? l.from}` : b.id;
+      const file = b.liveries.length > 1 ? `${b.id}-${l.model ?? l.from}` : b.id;
       for (const tail of ['', '-far']) assert.ok(existsSync(new URL(`../public/models/scillonians/${file}${tail}.glb`, import.meta.url)), file + tail);
     }
   });
@@ -62,6 +62,10 @@ for (const b of SCILLONIANS) {
 
 test('the right ship for the year', () => {
   const on = (y) => SCILLONIANS.filter((b) => inService(b, y)).map((b) => b.id);
+  assert.deepEqual(on(1935), ['scillonian-i']);
+  assert.deepEqual(on(1970), ['scillonian-ii']);
+  assert.equal(on(1956)[0], 'scillonian-ii');
+  assert.equal(on(1977)[0], 'scillonian-iii');
   assert.deepEqual(on(1985), ['scillonian-iii']);
   assert.deepEqual(on(2026), ['scillonian-iii']);
   assert.deepEqual(on(2027), ['scillonian-iv']);
