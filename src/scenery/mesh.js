@@ -2,7 +2,7 @@
 //   position, normal, color (linear light, bytes; or a function of the point)
 //   uv      metres across and up the face
 //   face    length of the wall and height of its eaves (m), 0 0 when the face has no openings
-//   kind    [texture layer, openings (0 none, 1 house, 2 shed, 3 shop or hall, 4 church), seed, door bay + 1] bytes
+//   kind    [texture layer, openings (0 none, 1 house, 2 shed, 3 shop or hall, 4 church, 5 dormer), seed, door bay + 1, or 200 for a back wall] bytes
 export class Mesh {
   constructor() { this.position = []; this.normal = []; this.color = []; this.uv = []; this.face = []; this.kind = []; this.index = []; }
 
