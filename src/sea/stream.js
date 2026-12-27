@@ -60,14 +60,25 @@ export function solveStream({ heights, level = 0, range = 5, drag = 0.003, typic
       A[o] = k * (re[o] * p - im[o] * q + re[l] * p1 - im[l] * q1); B[o] = k * (re[o] * q + im[o] * p + re[l] * q1 + im[l] * p1);
     }
   }
+  const at = (hour) => {
+    const p = Math.cos(W * hour), q = Math.sin(W * hour), u = f32(), v = f32();
+    // Over about 3 knots the bed holds a stream back harder than the linear drag does: ease off towards 6. By eye.
+    for (let o = 0; o < n * n; o++) { const a = cu[o] * p + su[o] * q, b = cv[o] * p + sv[o] * q, k = 1 / Math.sqrt(1 + (a * a + b * b) / 9); u[o] = a * k; v[o] = b * k; }
+    return { u, v };
+  };
   for (const [a, s] of [[cu, sea.u[0]], [su, sea.u[1]], [cv, sea.v[0]], [sv, sea.v[1]]]) for (let i = 0; i < n; i++) a[i] = a[(n - 1) * n + i] = a[i * n] = a[i * n + n - 1] = s;
-  return { at(hour) { const p = Math.cos(W * hour), q = Math.sin(W * hour), mix = (a, b) => a.map((x, i) => x * p + b[i] * q); return { u: mix(cu, su), v: mix(cv, sv) }; } };
+  return { at };
 }
 
 // div(K grad phi) = -rise, phi held at the open sea's stream along the edge; coarse grids first, then over-relaxation.
 // Cosine and sine parts stand for the real and (negative) imaginary: K's imaginary part has its sign to match.
 function relax(n, K, wet, c, sea) {
   const f32 = (k) => new Float32Array(k * k), P = f32(n), Q = f32(n), m = (n - 1) / 2;
+  // A cell whose sides are all shut, or that opens only on others like it, has nowhere to fill from.
+  const open = new Uint8Array(n * n), list = [], go = (o) => { if (!open[o]) { open[o] = 1; list.push(o); } };
+  for (let i = 0; i < n; i++) { go(i); go((n - 1) * n + i); go(i * n); go(i * n + n - 1); }
+  while (list.length) { const o = list.pop(), i = o % n; if (i < n - 1 && K.x[o] > 0) go(o + 1); if (i > 0 && K.x[o - 1] > 0) go(o - 1); if (o + n < n * n && K.z[o] > 0) go(o + n); if (o >= n && K.z[o - n] > 0) go(o - n); }
+  for (let o = 0; o < n * n; o++) if (!open[o]) wet[o] = K.x[o] = K.z[o] = K.xi[o] = K.zi[o] = 0;
   if (n > 60 && Number.isInteger(m)) {
     const k = m + 1, L = { x: f32(k), xi: f32(k), z: f32(k), zi: f32(k) }, w2 = f32(k), into = (i, j) => i >= 0 && j >= 0 && i < n && j < n;
     const pair = (re, im, a, b, s, A, B, o) => { // two sides in a row
