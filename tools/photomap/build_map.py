@@ -157,6 +157,35 @@ for b in F["buildings"]:
     street = " ".join(v for v in (t.get("addr:housenumber"), t.get("addr:street")) if v) if t.get("addr:housenumber") else ""
     add(b["id"], t.get("name") or t.get("addr:housename") or street, "" if t["building"] == "yes" else t["building"].replace("_", " "), poly)
 
+# What else a photo may show, each a point with its name: `big` for the landmarks and sea marks, which show from far out on
+# the map. A landmark that is a building keeps that building's id. Then rocks, beaches, bays, hills and old sites by name.
+marks = json.loads(subprocess.check_output(["node", "--input-type=module", "-e", """
+    import { LANDMARKS } from './src/scenery/landmarks.js'; import { BEACONS, BUOYS } from './src/scilly/marks-data.js';
+    console.log(JSON.stringify([...LANDMARKS.map((l) => ['landmark', l.name, ...l.at]),
+      ...BEACONS.filter((b) => b.name).map((b) => ['beacon', b.name, b.e - 90000, 10000 - b.n]), ...BUOYS.map((b) => ['buoy', b.name, b.e - 90000, 10000 - b.n])]))"""], cwd=ROOT))
+places = []
+
+
+def place(ref, name, kind, x, z, big=False):
+    if not any(p["n"].lower() == name.lower() and np.hypot(p["c"][0] - x, p["c"][1] - z) < 400 for p in places):
+        places.append({"i": ref, "n": name, "k": kind, "c": [round(x), round(z)], **({"big": 1} if big else {})})
+
+
+for kind, name, x, z in marks:
+    own = [k for k in facts["landmarks"] if k in things and np.hypot(things[k]["c"][0] - x, things[k]["c"][1] - z) < 25]
+    own = min(own, key=lambda k: np.hypot(things[k]["c"][0] - x, things[k]["c"][1] - z), default=None)
+    if own and any(p["i"] == own for p in places):
+        own = None
+    place(own or "place:" + re.sub(r"[^a-z0-9]+", "-", name.lower().replace("'", "")), name, kind, x, z, True)
+KINDS = [("natural", {"beach": "beach", "bare_rock": "rock", "rock": "rock", "reef": "rock", "shoal": "rock", "bay": "bay", "peak": "hill", "cape": "headland", "water": "pool", "heath": "heath", "wood": "wood", "sand": "beach"}),
+         ("place", {"islet": "rock or islet", "island": "island", "locality": "place"}), ("historic", None), ("man_made", {"pier": "quay"}), ("leisure", {"garden": "garden"})]
+for f in F["points"] + F["areas"] + F["lines"]:
+    t, name = f["tags"], f["tags"].get("name")
+    kind = name and next((ks[t[key]] if ks else t[key].replace("_", " ") for key, ks in KINDS if key in t and (ks is None or t[key] in ks)), None)
+    if kind:
+        p = Point(f["p"]) if "p" in f else (Polygon(f["rings"][0]).buffer(0) if "rings" in f else LineString(f["pts"])).representative_point()
+        place("place:" + f["id"], name, kind, p.x, p.y)
+
 # How good each building in the game is, and how much it shows from a race. The parts of the fault add up to at most 100;
 # they are ours, a way to put the list in order and not a measurement.
 #   walls: a guess 40; read off a picture 3 to 14, more the further off, or where the game has no such colour
@@ -261,7 +290,7 @@ roads = [[int(f["tags"]["highway"] in ("secondary", "tertiary", "unclassified", 
 json.dump({
     "source": "Map data (c) OpenStreetMap contributors, ODbL. Heights: Environment Agency LiDAR, OGL v3.",
     "areas": [{"key": a[0], "name": a[1], "island": a[2], "wanted": [[w, wanted[w]] for w in a[4] if w in wanted]} for a in AREAS],
-    "things": list(things.values()), "views": VIEWS,
+    "things": list(things.values()), "places": places, "views": VIEWS,
     "land": [dm(p.simplify(1).exterior.coords[:-1]) for p in land if p.area > 150],
     "dry": above(-3.2), "shoal": above(-8.2), "roads": roads,
 }, open(OUT, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
@@ -271,4 +300,5 @@ for k, a in enumerate(AREAS):
 graded = [t for t in things.values() if "h" in t]
 print("grades:", sum(t["q"] >= 45 for t in graded), "poor,", sum(20 <= t["q"] < 45 for t in graded), "fair,", sum(t["q"] < 20 for t in graded), "good;",
       "roof nothing there", sum(t["h"][2] == -2 for t in graded), "over 1 m out", sum(t["h"][2] > 1 for t in graded), "too small", sum(t["h"][2] == -1 for t in graded))
+print(len(places), "other places,", sum("big" in p for p in places), "of them landmarks and sea marks")
 print(len(things), "in all,", os.path.getsize(OUT) // 1024, "KB; wanted:", list(wanted))

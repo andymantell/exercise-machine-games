@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import { gridRef, where } from '../src/debug/fly.js';
 import { buildingAt, outside, Picker } from '../src/debug/pick.js';
 import { onWhat } from '../src/debug/comment.js';
-import { reshape, said, spotOf, stateOf } from '../src/debug/review.js';
+import { reshape, said, spotOf, stateOf } from '../src/debug/talk.js';
 import { fromGridRef } from '../src/app/grid.js';
 import { unpack } from '../src/scenery/buildings.js';
 

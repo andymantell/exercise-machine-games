@@ -1,0 +1,113 @@
+// Comments on the photo map: each a conversation with Claude, about a building, a place in the 3D view or one in a photo.
+// Kept as the game's are (src/debug/talk.js, docs/debug-tools.md): comments/<id> in the page's store, a picture in its assets.
+import { blobOf, day, PILES, reshape, said, stamp, stateOf, Talk } from '../../../src/debug/talk.js';
+
+const $ = (id) => document.getElementById(id);
+const make = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
+const LEAST = 8; // px: less is a click and not a box
+
+// name(c): what a comment is on, in words. go(c): takes the page to where it was made. changed(): something was said.
+// view(): the 3D view if it is showing. closed(): the pane has gone.
+export function createComments({ name, go, changed, view, closed }) {
+  const talk = new Talk($('side')), all = new Map(), drafts = new Map();
+  let open = null, draft = null, ready = false, sending = false, last = null; // draft: { canvas, ...fields } to go with what is written
+  const shown = () => !$('talk').hidden;
+  const pile = (p) => [...all.values()].filter((c) => stateOf(c) === p).sort((a, b) => (a.id < b.id ? 1 : -1));
+  const next = () => { const ids = pile('look').map((c) => c.id), i = ids.indexOf(open); return ids.length > 1 || (i < 0 && ids.length) ? ids[(i + 1) % ids.length] : null; };
+  const note = (text) => { $('t-note').textContent = text; };
+  const keep = () => { if (open) drafts.set(open, $('t-text').value); };
+
+  // ---- the pane
+  function draw() {
+    const n = pile('look').length, c = all.get(open);
+    $('answers').hidden = !n || (shown() && n === 1 && c && stateOf(c) === 'look'); $('answers').textContent = `Claude has answered ${n === 1 ? 'a comment' : n}`;
+    if (!shown()) return;
+    if (open && !c) return close();
+    $('t-title').textContent = c ? { look: 'For you to look at', waiting: 'Waiting for Claude', done: 'Done' }[stateOf(c)] : 'New comment';
+    $('t-on').textContent = c ? name(c) : draft ? name(draft) : '';
+    $('t-next').hidden = !next(); $('t-done').hidden = $('t-go').hidden = !c; $('t-done').textContent = c && stateOf(c) === 'done' ? 'Open again' : 'Done';
+    $('t-ask').textContent = c ? 'Reply to Claude' : 'What would you change?'; $('t-box').hidden = !view(); $('t-box').textContent = c ? 'Reply with a box' : 'Draw a box';
+    $('t-send').disabled = $('t-done').disabled = sending; $('t-text').readOnly = sending;
+    $('t-pic').replaceChildren(...(draft?.canvas ? [draft.canvas, make('button', { textContent: 'Leave the picture out', onclick: () => { delete draft.canvas; draw(); } })] : [])); $('t-pic').hidden = !draft?.canvas;
+    const words = c ? said(c) : [], key = JSON.stringify([open, words]); if (key === last) return; last = key; // a picture held open is left alone
+    const foot = () => { $('t-said').scrollTop = words.length > 1 ? $('t-said').scrollHeight : 0; };
+    $('t-said').replaceChildren(...words.map((w) => {
+      const one = make('div', { className: `said ${w.who === 'claude' ? 'claude' : ''}` }, make('small', { textContent: `${w.who === 'claude' ? 'Claude' : 'You'}, ${day(w.at)}` }), make('p', { textContent: w.text }));
+      if (w.picture) one.append(make('img', { src: `/_blob/${w.picture}`, alt: 'The picture sent with this', onload: foot, onclick: (e) => e.target.classList.toggle('big') }));
+      return one;
+    })); foot();
+  }
+  function pane(id, d) { keep(); open = id; draft = d; $('talk').hidden = false; $('t-text').value = id ? drafts.get(id) ?? '' : ''; note(''); last = null; frame(null); draw(); }
+  function show(id) { pane(id, null); go(all.get(id)); const c = spot(all.get(id)); if (view() && c.box) frame(c.box); }
+  function write(d) { pane(null, d); $('t-text').focus(); }
+  function close() { keep(); $('talk').hidden = true; open = draft = null; frame(null); draw(); closed(); }
+  // Where to look: at the last place Andy showed in it.
+  const spot = (c) => Object.values(c.replies ?? {}).filter((r) => r.eye).sort((a, b) => (a.at < b.at ? -1 : 1)).at(-1) ?? c;
+
+  // The list, for the front of the page.
+  function list() {
+    $('comments').hidden = !all.size;
+    const row = (c) => { const more = said(c).length - 1; return make('button', { className: 'one', onclick: () => show(c.id) }, c.picture ? make('img', { src: `/_blob/${c.picture}`, alt: '', loading: 'lazy' }) : '', make('span', {}, make('b', { textContent: c.text }), make('small', { textContent: `${name(c)}, ${day(c.at)}${more ? `, ${more} ${more === 1 ? 'reply' : 'replies'}` : ''}` }))); };
+    const done = $('c-list').querySelector('details')?.open;
+    $('c-list').replaceChildren(...PILES.flatMap(([p, title]) => { const own = pile(p); if (!own.length) return []; const head = `${title} (${own.length})`; return p === 'done' ? [make('details', { open: !!done }, make('summary', { textContent: head }), ...own.map(row))] : [make('h4', { textContent: head }), ...own.map(row)]; }));
+  }
+
+  // ---- a box on the 3D view
+  let from = null, then = null;
+  const pad = $('pad'), rim = $('rim');
+  const at = (b) => { rim.hidden = false; Object.assign(rim.style, { left: `${b[0] * 100}%`, top: `${b[1] * 100}%`, width: `${(b[2] - b[0]) * 100}%`, height: `${(b[3] - b[1]) * 100}%` }); };
+  function frame(box) { rim.hidden = !box; if (box) at(reshape(box.at, box.screen, [$('world').clientWidth, $('world').clientHeight])); }
+  const drag = (e) => { const r = pad.getBoundingClientRect(), x = [from[0], e.clientX].map((v) => Math.min(1, Math.max(0, (v - r.left) / r.width))).sort((a, b) => a - b), y = [from[1], e.clientY].map((v) => Math.min(1, Math.max(0, (v - r.top) / r.height))).sort((a, b) => a - b), b = [x[0], y[0], x[1], y[1]]; at(b); return b; };
+  pad.addEventListener('pointerdown', (e) => { from = [e.clientX, e.clientY]; pad.setPointerCapture(e.pointerId); });
+  pad.addEventListener('pointermove', (e) => { if (from) drag(e); });
+  pad.addEventListener('pointercancel', () => { from = null; frame(null); });
+  pad.addEventListener('pointerup', (e) => {
+    if (!from) return; const b = drag(e); from = null;
+    if ((b[2] - b[0]) * pad.clientWidth < LEAST || (b[3] - b[1]) * pad.clientHeight < LEAST) return frame(null);
+    const f = then; stop(); f(b); at(b);
+  });
+  function box(f) { if (!view()) return; view().hold(); then = f; from = null; pad.hidden = false; frame(null); }
+  function stop() { pad.hidden = true; then = null; frame(null); }
+  $('world').addEventListener('pointerdown', (e) => { if (e.target !== pad) frame(null); }, true); $('world').addEventListener('wheel', () => { if (!then) frame(null); }, { capture: true, passive: true });
+  const boxed = () => box((b) => write({ on: '3d', ...view().snap(b) }));
+
+  // ---- saying things
+  async function send() {
+    const text = $('t-text').value.trim(); if (sending) return;
+    if (!text) { note('Write something first.'); return $('t-text').focus(); }
+    if (!ready || !talk.here?.db) return note('Not connected yet, so nothing can be saved.');
+    sending = true; note('Sending'); const now = new Date(), key = stamp(now), id = open, { canvas, ...rest } = draft ?? {}; draw();
+    const fields = { at: now.toISOString(), text, build: __BUILD__, ...rest };
+    try { // Claude is told at once, while the press still counts as Andy's own
+      const telling = talk.wake(id ? `Reply on comment ${id}: ${text}` : `Comment ${key}, on ${name(fields)}: ${text}`);
+      if (canvas && talk.here.assets) fields.picture = (await talk.here.assets.upload(await blobOf(canvas, 'image/jpeg'))).id;
+      const plain = JSON.parse(JSON.stringify(fields));
+      if (id) await talk.add(id, key, plain); else { const c = { id: key, ...plain, state: 'open' }; await talk.here.db.doc(`comments/${key}`).set(c); if (!all.has(key)) all.set(key, c); }
+      const told = await telling; drafts.delete(id); if (shown() && open === id) { draft = null; open = id ?? key; $('t-text').value = ''; note(told ? 'Sent. Claude has been told.' : 'Saved, but Claude has not been told. Say so in the chat when you are done.'); }
+    } catch (e) { console.warn('comment:', e); note('That did not send. Your words are still here, so please try again.'); }
+    sending = false; draw(); changed();
+  }
+  async function settle() {
+    const id = open, done = stateOf(all.get(id)) === 'done'; sending = true; draw();
+    try { await talk.here.db.doc(`comments/${id}`).update({ state: done ? 'open' : 'done' }); if (!done && open === id) { const to = next(); if (to) show(to); else close(); } } catch (e) { console.warn('comment:', e); note('That did not save. Please try again.'); }
+    sending = false; draw();
+  }
+  // A picture of Andy's own, to go with what is being written.
+  async function attach(file) {
+    const img = await createImageBitmap(file), f = Math.min(1, 1920 / Math.max(img.width, img.height)), c = make('canvas', { width: Math.round(img.width * f), height: Math.round(img.height * f) });
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); img.close(); const { box: _, ...rest } = draft ?? {}; draft = { ...rest, canvas: c }; draw(); // a box drawn before was on another picture
+  }
+  $('t-send').onclick = send; $('t-done').onclick = settle; $('t-shut').onclick = close; $('t-next').onclick = () => show(next()); $('t-go').onclick = () => show(open); $('answers').onclick = () => { const c = pile('look')[0]; if (c) show(c.id); };
+  $('t-box').onclick = () => { const had = draft; box((b) => { const s = view().snap(b); draft = open ? s : { ...had, on: '3d', ...s }; draw(); $('t-text').focus(); }); };
+  $('t-text').addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); if (!e.repeat) send(); } });
+  $('boxed').onclick = boxed;
+  // Before the page's own keys: one Esc closes one thing.
+  addEventListener('keydown', (e) => {
+    const typing = /INPUT|TEXTAREA/.test(e.target.tagName);
+    if (e.key === 'Escape') { const big = $('t-said').querySelector('.big'); if (then) stop(); else if (big) big.classList.remove('big'); else if (shown()) close(); else return; e.stopImmediatePropagation(); }
+    else if (e.code === 'KeyC' && view() && !typing && !e.repeat && !e.ctrlKey && !e.metaKey) { e.preventDefault(); if (then) stop(); else boxed(); }
+  }, true);
+
+  talk.home.then(({ db }) => db?.collection('comments').limit(1000).onSnapshot((s) => { all.clear(); for (const d of s.docs) all.set(d.id, { ...d.data(), id: d.id }); if (!s.metadata?.fromCache) ready = true; draw(); changed(); }, (e) => { console.warn('comments:', e); ready = false; note('Your comments could not be fetched. Reload the page to try again.'); }));
+  return { list, show, write, close, stop, draw, shown, attach, on: (thing) => [...all.values()].filter((c) => c.thing === thing), get open() { return [...all.values()].filter((c) => stateOf(c) !== 'done'); }, stateOf };
+}

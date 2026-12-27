@@ -7,20 +7,23 @@ import { CONDITIONS, createSea } from '../../../src/sea/index.js';
 import { createGeography } from '../../../src/scilly/index.js';
 import { createScenery } from '../../../src/scenery/index.js';
 import { unpack } from '../../../src/scenery/buildings.js';
-import { buildingAt } from '../../../src/debug/pick.js';
+import { onWhat } from '../../../src/debug/comment.js';
+import { buildingAt, Picker } from '../../../src/debug/pick.js';
 
+const LENS = 50; // degrees
 const LOW = 1.2; // m the eye keeps above the land and the water
 const SHADOWS = 90; // m each way of what is looked at
 const KEYS = { KeyW: [0, 1], ArrowUp: [0, 1], KeyS: [0, -1], ArrowDown: [0, -1], KeyA: [-1, 0], ArrowLeft: [-1, 0], KeyD: [1, 0], ArrowRight: [1, 0] };
 const COLOURS = { poor: 0xe0117f, fair: 0xffb000, good: 0x1f9d55, wrong: 0xff2a1f };
 
-// host: what it fills. say(text): how the loading is going. onPick(id | null): a building was clicked, 'w' and its number.
+// host: what it fills. say(text): how the loading is going. onPick(id | null, [x, z]): what was clicked, 'w' and a building's
+// number, and where.
 export async function createWorld(host, { say, onPick }) {
   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
   host.append(renderer.domElement);
-  const el = renderer.domElement, scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(50, 1, 0.3, 40000), env = makeEnv(scene);
+  const el = renderer.domElement, scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(LENS, 1, 0.3, 40000), env = makeEnv(scene);
   const ctx = { renderer, scene, camera, env, year: new Date().getFullYear(), query: new URLSearchParams() };
   Object.assign(env.sun.shadow.camera, { left: -SHADOWS, right: SHADOWS, top: SHADOWS, bottom: -SHADOWS, far: 400 });
 
@@ -80,7 +83,7 @@ export async function createWorld(host, { say, onPick }) {
   el.addEventListener('pointerup', (e) => {
     if (!down || e.button || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 5) return;
     const h = hit(e), on = h && h.object.name === 'built' ? buildingAt(scenery.buildings, ctx.year, h.point.x, h.point.z) : null, id = on && on.replace('building ', '');
-    choose(id); onPick(id);
+    choose(id); onPick(id, h && [h.point.x, h.point.z]);
   });
   el.addEventListener('dblclick', (e) => { const h = hit(e); if (h) goto(h.point.x, h.point.z, Math.max(25, h.distance * 0.45), h.point.y); });
   const keys = new Set();
@@ -89,6 +92,30 @@ export async function createWorld(host, { say, onPick }) {
 
   const fit = () => { const w = host.clientWidth, h = host.clientHeight; if (!w || !h) return; renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.75)); renderer.setSize(w, h); camera.aspect = w / h; camera.updateProjectionMatrix(); };
   new ResizeObserver(fit).observe(host); fit();
+
+  // What a comment needs: the picture as it is now with its box on it, and what is in the box, as in the game's own comments.
+  const picker = new Picker({ camera, scene, sea, geography, scenery, year: () => ctx.year, named: () => [
+    ...geography.group.children.map((o) => [o, o.name === 'land' ? 'the ground' : 'marks']),
+    ...scenery.group.children.map((o) => [o, { plants: 'a tree or hedge', rocks: 'a rock' }[o.name] ?? o.name]),
+  ] });
+  const PLACES = [0.5, 0.1, 0.9].flatMap((y) => [0.5, 0.1, 0.9].map((x) => [x, y])); // of the box: its middle first
+  function snap(box) {
+    let what = {};
+    if (box) {
+      const were = [pins, mark, lit].map((o) => [o, o.visible]); for (const [o] of were) o.visible = false; // the marks are not the islands
+      picker.look();
+      const holds = PLACES.map(([x, y]) => picker.at(box[0] + (box[2] - box[0]) * x, box[1] + (box[3] - box[1]) * y, time));
+      for (const [o, was] of were) o.visible = was;
+      const all = onWhat(holds), first = /building (w\d+)/.exec(holds[0]?.on ?? '') ?? /building (w\d+)/.exec(all);
+      what = { thing: first?.[1] ?? null, box: { at: box.map((n) => +n.toFixed(4)), screen: [el.clientWidth, el.clientHeight], on: all, holds } };
+    }
+    step(0); // or the canvas has nothing to read
+    const k = Math.min(1, 1600 / el.width), c = document.createElement('canvas'), g = c.getContext('2d');
+    c.width = Math.round(el.width * k); c.height = Math.round(el.height * k); g.drawImage(el, 0, 0, c.width, c.height);
+    if (box) for (const [colour, w] of [['rgba(0,0,0,.6)', 7], ['#ff463c', 4]]) { g.strokeStyle = colour; g.lineWidth = (w * c.height) / 1080 + 1; g.strokeRect(box[0] * c.width, box[1] * c.height, (box[2] - box[0]) * c.width, (box[3] - box[1]) * c.height); }
+    return { ...what, eye: where(), canvas: c };
+  }
+  const where = () => [...camera.position.toArray(), ...orbit.target.toArray()].map((n) => +n.toFixed(1));
 
   let on = false, time = 0, last = 0;
   function step(dt) {
@@ -114,6 +141,9 @@ export async function createWorld(host, { say, onPick }) {
     run(yes) { if (yes === on) return; on = yes; keys.clear(); last = performance.now(); if (on) { fit(); requestAnimationFrame(frame); } },
     // For stills: everything near the camera at its full detail, then one frame.
     async still() { on = false; if (trip) { trip.t = 1; } step(0.01); await geography.settle(camera.position); step(0.03); },
-    where: () => [...camera.position.toArray(), ...orbit.target.toArray()].map((n) => +n.toFixed(1)),
+    snap, where, hold() { if (trip) { trip.t = 1; step(0); } }, // no longer on the way somewhere
+    // The angle the camera sees from top to bottom, in degrees: a long lens sees little.
+    lens(deg = LENS) { camera.fov = deg; camera.updateProjectionMatrix(); },
+    stand(eye) { trip = null; camera.position.fromArray(eye); orbit.target.fromArray(eye, 3); orbit.update(); },
   };
 }
