@@ -20,7 +20,10 @@ part of it is. Andy grew up with these boats: Andy's word wins.
      her name. When she took over is not known; 1992 is set to follow the first.
 2. **What did Enterprise look like?** Known: built 1986, at St Martin's 1993 to 2007, then at St Agnes, 66 passengers. No
    photograph found. `enterprise` is an ordinary launch of the right size standing in for her.
-3. **Vanguard** (St Martin's, late 1970s) and **Voyager of St Martin's** (1996) are not in the game: no picture or size.
+3. **Vanguard** (St Martin's, late 1970s) is not in the game: no picture or size.
+   **Voyager of St Martin's** (1996) is drawn from a photograph Andy sent, dated 30 June 2014 in the file. Her size is
+   measured off it against a lifebuoy and a door, good to about a metre. Whether she was blue from new, and whether she
+   still runs, is not known.
 4. **Not modelled yet, for want of good references:** Spirit of St Agnes, Tresco's jetboats, Faldore II, and the
    12-passenger boats of today (Sea Quest, Calypso, Crusader, Blue Hunter).
 
@@ -35,6 +38,7 @@ Photographs were looked at, not copied: none are in the game or the repository.
 | Commodore, white wheelhouse | the photograph Andy sent, and New Britannic as she came away from Scilly |
 | Commodore, brown wheelhouse | race photographs of the 1990s, and the Scilly blog's of 2010 |
 | Nemo, Gondolier, Lily of Laguna in the 1960s | a coloured postcard of the Old Quay, about 1960 |
+| Voyager of St Martin's | the photograph Andy sent, 30 June 2014 |
 | Swordfish II | [scillyoldboatman.uk](https://www.scillyoldboatman.uk/) |
 | Black Swan, Firethorn | single photographs |
 
@@ -51,7 +55,7 @@ there is evidence of.
 `tools/ferries/` draws every boat from her measurements in Blender's Python, with the shading baked in:
 
     python3 -m venv /tmp/bl && /tmp/bl/bin/pip install bpy pillow      # bpy 5.3.1
-    /tmp/bl/bin/python tools/ferries/build.py [name ...]               # 30 models, about 40 s, into tools/ferries/out
+    /tmp/bl/bin/python tools/ferries/build.py [name ...]               # 31 models, about 40 s, into tools/ferries/out
     node tools/ferries/pack.mjs                                        # into public/models/ferries and seats.js
     /tmp/bl/bin/python tools/ferries/look.py DIR name --views side,bow # stills to hold against photographs
 
