@@ -29,6 +29,7 @@ import { Coach } from './workout/coach.js';
 import { Fly, where } from './debug/fly.js';
 import { Comments } from './debug/comment.js';
 import { Picker } from './debug/pick.js';
+import { Review } from './debug/review.js';
 import { loadRiders, saveRiders, cleanRider, learnedSteady } from './workout/riders.js';
 
 // Switches come from ?a=b or #a=b (some hosts keep only the hash).
@@ -286,6 +287,7 @@ async function start() {
     crews.update(fly.on || view.who === undefined ? null : { gig: race.boats.indexOf(player), who: view.who });
     marks?.update(sea, time);
     if (fly.on) fly.update(dt, ground); else cameras.update(dt, controls.camera, hull, player.model, ground);
+    review.update();
     env.follow(hull.position);
     geography.update(camera, dt, sea, time);
     scenery.update(camera, dt);
@@ -310,7 +312,7 @@ async function start() {
     }
     if (!q.has('shot')) requestAnimationFrame(frame);
   }
-  // Tools for looking closely: F flies, C comments (docs/debug-tools.md).
+  // Tools for looking closely: F flies, C comments, R goes back over the comments (docs/debug-tools.md).
   const fly = new Fly(camera, renderer.domElement, () => !comments.busy);
   const picker = new Picker({ camera, scene, sea, geography, scenery, year: () => year, named: () => [
     ...fleet.race.boats.map((b) => [b.model, b.boat.name]), ...(fleet.spectators?.boats ?? []).map((b) => [b.model, b.boat.name]),
@@ -318,22 +320,30 @@ async function start() {
     ...geography.group.children.map((o) => [o, o.name === 'land' ? 'the ground' : 'marks']),
     ...scenery.group.children.map((o) => [o, { plants: 'a tree or hedge', rocks: 'a rock' }[o.name] ?? o.name]),
   ] });
-  const comments = new Comments({ canvas: renderer.domElement, camera, draw: () => sea.render(scene, camera), picker, time: () => time, about: () => {
+  // The switches that bring the game back as it is now.
+  const standing = () => {
     const p = fleet.pick ?? races.choice(), c = sea.conditions, seaId = Object.keys(CONDITIONS).find((k) => CONDITIONS[k].name === c.name) ?? 'light';
     // A tide taken from the clock cannot be had again, so the nearest of the held ones stands in for it.
     const tide = p.tide === 'now' ? (c.tide.level < -1.2 ? 'low' : c.tide.level > 1.2 ? 'high' : 'mid') : p.tide;
-    const stand = new URLSearchParams({ ...(fleet.pick ? { race: p.course.id, level: p.level.id, others: p.others, seed: p.seed } : {}), gig: fleet.player.boat.id, year, sea: seaId, tide, ...(tide === 'day' ? { date: c.date, time: c.time } : {}), fly: where(camera).join() });
-    return { scene: `${fleet.pick ? p.course.name : running ? 'Training' : 'Menu'}, ${year}, ${c.name}, tide ${c.tide.level.toFixed(1)} m, ${fmtTime(fleet.race.time)} in, ${fly.on ? 'flying' : `${VIEWS[controls.camera % VIEWS.length].name} view`}`,
-      stand: `${stand}`, seconds: Math.round(time), tide: c.tide, gigs: fleet.race.boats.map((b) => ({ name: b.boat.name, at: b.hull.position.toArray().map((v) => +v.toFixed(1)), heading: +b.hull.heading.toFixed(2) })) };
+    return new URLSearchParams({ ...(fleet.pick ? { race: p.course.id, level: p.level.id, others: p.others, seed: p.seed } : {}), gig: fleet.player.boat.id, year, sea: seaId, tide, ...(tide === 'day' ? { date: c.date, time: c.time } : {}), fly: where(camera).join() });
+  };
+  const comments = new Comments({ canvas: renderer.domElement, camera, draw: () => sea.render(scene, camera), picker, time: () => time, about: () => {
+    const p = fleet.pick, c = sea.conditions;
+    return { scene: `${p ? p.course.name : running ? 'Training' : 'Menu'}, ${year}, ${c.name}, tide ${c.tide.level.toFixed(1)} m, ${fmtTime(fleet.race.time)} in, ${fly.on ? 'flying' : `${VIEWS[controls.camera % VIEWS.length].name} view`}`,
+      stand: `${standing()}`, seconds: Math.round(time), tide: c.tide, gigs: fleet.race.boats.map((b) => ({ name: b.boat.name, at: b.hull.position.toArray().map((v) => +v.toFixed(1)), heading: +b.hull.heading.toFixed(2) })) };
   } });
+  const land = () => { fly.end(); cameras.last = null; };
+  // go() says whether it was what began the flying.
+  const review = new Review({ comments, camera, stand: standing, go: (place) => { const was = fly.on; fly.begin(place); return !was; }, back: () => { if (fly.on) land(); } });
   controls.off = () => fly.on || comments.busy;
   window.addEventListener('keydown', (e) => {
     if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || comments.busy || e.target.matches?.('textarea, select, input:not([type=range], [type=checkbox])')) return;
-    if (e.code === 'KeyF') { if (fly.on) { fly.end(); cameras.last = null; } else fly.begin(); }
+    if (e.code === 'KeyF') { if (fly.on) land(); else fly.begin(); }
     if (e.code === 'KeyC') { e.stopImmediatePropagation(); comments.open(); }
+    if (e.code === 'KeyR') review.toggle();
   });
   if (q.has('fly')) fly.begin(q.get('fly').split(',').map(Number));
-  window.__game = { fly, comments, ctx, geography, scenery, sea, scillonian, machine, controls, frame, get fleet() { return fleet; }, get hull() { return fleet.player.hull; }, finish, get time() { return time; }, get workout() { return workout; } };
+  window.__game = { fly, comments, review, ctx, geography, scenery, sea, scillonian, machine, controls, frame, get fleet() { return fleet; }, get hull() { return fleet.player.hull; }, finish, get time() { return time; }, get workout() { return workout; } };
   frame();
   window.__ready = true;
 }
