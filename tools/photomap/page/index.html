@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en-GB"><head><meta charset="utf-8">
+<title>Scilly photo map</title>
+<meta name="claude:search" content="A working map of the Isles of Scilly drawn like a sea chart, beside a pane of photographs. Add photos, click a building and drag a line to where it is in the photo. It keeps a list, area by area, of the buildings that no photo shows yet. Also: photo matching tool, building survey, photo hunt checklist.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;1,500&display=swap">
+<style>
+:root{color-scheme:light dark;
+--deep:light-dark(#fbfdfe,#0c161c);--shoal:light-dark(#cfe7f4,#12313f);--dry:light-dark(#c5d7ad,#2f4430);--land:light-dark(#f3e4b4,#423a26);
+--road:light-dark(#fffaf0,#5b5138);--edge:light-dark(#8d7c4c,#9c8a58);
+--bg:light-dark(#fff,#111b21);--ink:light-dark(#1b2530,#eef2f0);--soft:light-dark(#5a6672,#a4b1b6);--line:light-dark(#d5dce0,#2c3b44);--lift:light-dark(#eef4f7,#1a2830);
+--miss:light-dark(#bd0f6b,#ff6fb5);--have:light-dark(#0b5fae,#62b8ff);--other:light-dark(#8a7a4e,#b5a474);--hid:light-dark(#dcc78a,#5d5236);--on:light-dark(#fff,#0c161c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 'Alegreya Sans',Optima,Candara,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+[hidden]{display:none!important}
+button,input{font:inherit;color:inherit}
+button{background:none;border:0;border-radius:6px;padding:0 12px;min-height:40px;cursor:pointer}
+button:hover{background:var(--lift)}button:disabled{opacity:.4;cursor:default}
+button.main{background:var(--miss);color:var(--on);font-weight:700}
+button.on{background:var(--ink);color:var(--bg)}
+:focus-visible{outline:3px solid var(--have);outline-offset:1px}
+input{border:1px solid var(--line);border-radius:6px;background:var(--bg);padding:0 10px;height:40px;width:100%}
+claude-header,header{display:flex;align-items:center;gap:8px;padding:4px 12px;border-bottom:1px solid var(--line);flex:none}
+h1{font-size:20px;margin:0;white-space:nowrap}
+.find{position:relative;flex:1;max-width:320px}
+#hits{position:absolute;z-index:9;top:44px;left:0;width:min(340px,86vw);background:var(--bg);border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 24px #0003;max-height:50vh;overflow:auto}
+#hits button{display:block;width:100%;text-align:start;padding:6px 12px}
+small{font-size:14px;color:var(--soft)}
+#work{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);min-height:0;position:relative}
+#map{position:relative;overflow:hidden;background:var(--deep)}
+#map canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+#map canvas.hit{cursor:pointer}
+.zoom{position:absolute;right:10px;top:10px;display:grid;gap:6px}
+.zoom button,#spot{background:var(--bg);border:1px solid var(--line);font-size:22px;width:44px;height:44px;padding:0}
+#spot{position:absolute;left:10px;top:10px;font-size:15px;width:auto;padding:0 12px}
+#spot.on{background:var(--ink);color:var(--bg)}
+#key{position:absolute;left:10px;bottom:6px;font-size:13px;line-height:1.35;background:color-mix(in srgb,var(--bg) 86%,transparent);padding:5px 9px;border-radius:6px;pointer-events:none}
+#key i{display:inline-block;width:11px;height:11px;margin-inline-end:6px;border:1px solid #0005}
+#card{position:absolute;left:10px;right:10px;bottom:10px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;box-shadow:0 6px 20px #0003;max-width:460px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px}
+#card b{font-size:18px;overflow-wrap:anywhere}#card>*{grid-column:1}#card .x{grid-column:2;grid-row:1/3;width:44px;height:44px;padding:0;font-size:22px}
+#card .thumbs,#card input{grid-column:1/3}
+.thumbs{display:flex;gap:6px;overflow-x:auto;margin-top:6px}.thumbs button{flex:none;padding:0;height:56px}.thumbs img{height:56px;width:76px;object-fit:cover;border-radius:5px;display:block}
+#side{border-inline-start:1px solid var(--line);display:flex;flex-direction:column;overflow:hidden;background:var(--bg)}
+#home{overflow:auto;padding:16px;flex:1}
+#home h2{font-size:26px;line-height:1.1;margin:0 0 4px}
+#home h3{font-size:19px;margin:22px 0 2px}
+.drop{margin-top:14px;border:2px dashed var(--line);border-radius:12px;padding:14px;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
+.over .drop,#side.over{background:var(--lift)}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;margin-top:8px}
+#grid button{padding:0;text-align:start;height:auto;overflow:hidden}
+#grid img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;border-radius:6px;background:var(--lift)}
+#grid span{display:block;font-size:14px;padding:3px 2px}#grid .no{color:var(--miss);font-weight:700}
+#areas button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 10px;width:100%;text-align:start;padding:9px 6px;border-radius:0;border-bottom:1px solid var(--line)}
+#areas b{font-weight:700}#areas em{font-style:normal;font-variant-numeric:tabular-nums}
+#areas .bar{grid-column:1/3;height:7px;background:var(--miss);display:flex}#areas .bar i{background:var(--have);border-inline-end:2px solid var(--bg)}#areas .bar i:empty[style*="width:0%"]{display:none}
+#areas small{grid-column:1/3}
+#photo{display:flex;flex-direction:column;flex:1;min-height:0}
+.bar2{display:flex;align-items:center;gap:2px;padding:3px 6px;border-bottom:1px solid var(--line);flex:none}.bar2 span{flex:1;text-align:center;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#stage{flex:1;position:relative;overflow:hidden;background:#20262b;touch-action:none;cursor:crosshair;min-height:120px}
+#stage img{position:absolute;left:0;top:0;transform-origin:0 0;user-select:none;-webkit-user-drag:none;max-width:none}
+.pin{position:absolute;width:28px;height:28px;min-height:0;margin:-14px 0 0 -14px;border-radius:50%;background:var(--have);color:var(--on);border:2px solid #fff;font-size:14px;font-weight:700;line-height:1;padding:0;box-shadow:0 1px 5px #0008;touch-action:none;cursor:move}
+.pin.act{background:#ffd400;color:#111}.pin.wait{background:var(--miss);color:#fff}.pin:hover{background:#ffd400;color:#111}
+#hint{flex:none;padding:7px 12px;background:var(--lift);font-size:15px}
+#info{flex:none;max-height:38%;overflow:auto;border-top:1px solid var(--line)}
+summary{padding:9px 12px;cursor:pointer;font-weight:700}
+.form{display:grid;grid-template-columns:110px minmax(0,1fr);gap:8px;padding:0 12px 10px}.form label{font-size:14px;color:var(--soft)}
+#exif{grid-column:1/3}#exif button{min-height:32px;text-decoration:underline;padding:0 6px}
+#links{list-style:none;margin:0;padding:0 12px 10px}#links li{display:grid;grid-template-columns:28px minmax(0,1fr) minmax(0,1fr) 40px;gap:8px;align-items:center;padding:3px 0}
+#links .n{width:26px;height:26px;min-height:0;border-radius:50%;background:var(--have);color:var(--on);padding:0;font-weight:700;font-size:14px}#links .act .n{background:#ffd400;color:#111}
+#links .x{padding:0;font-size:20px}
+#wires{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:hidden}
+#wires path{fill:none;stroke-linecap:round}
+#lens{position:absolute;width:132px;height:132px;border-radius:50%;border:3px solid #fff;box-shadow:0 3px 14px #000a;pointer-events:none;background-repeat:no-repeat;background-color:#20262b}
+#lens::after{content:"";position:absolute;left:50%;top:50%;width:14px;height:14px;margin:-7px;border:2px solid #ffd400;border-radius:50%}
+#toast{position:absolute;left:50%;bottom:14px;translate:-50% 0;background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:8px;max-width:88%;z-index:8}
+@media(pointer:coarse){.desk{display:none}}
+@media(max-width:760px) and (orientation:portrait){#work{grid-template-columns:none;grid-template-rows:minmax(0,46fr) minmax(0,54fr)}#side{border-inline-start:0;border-top:2px solid var(--ink)}h1{display:none}#key{font-size:13px}#info{max-height:46%}#links li{grid-template-columns:28px minmax(0,1fr) 40px}#links li input{grid-column:2/4;grid-row:2}}
+</style></head><body>
+<claude-header>
+<h1>Scilly photo map</h1>
+<div class="find"><input id="q" type="search" placeholder="Find a building or area" aria-label="Find a building or area" autocomplete="off"><div id="hits" hidden></div></div>
+<button id="add" class="main">Add photos</button>
+<input id="file" type="file" accept="image/*" multiple hidden>
+</claude-header>
+<main id="work">
+<section id="map" aria-label="Map of the Isles of Scilly">
+<canvas></canvas>
+<button id="spot">Mark something not on the map</button>
+<div class="zoom"><button id="in" aria-label="Zoom in">+</button><button id="out" aria-label="Zoom out">−</button></div>
+<div id="key"><div><i style="background:var(--miss)"></i>no photo yet</div><div><i style="background:var(--have)"></i>in one of your photos</div><div><i style="background:var(--other)"></i>already drawn from other photos</div><div><i style="background:var(--hid)"></i>can't be seen from the water</div><div>© OpenStreetMap contributors</div></div>
+<div id="card" hidden></div>
+</section>
+<section id="side">
+<div id="home">
+<h2 id="total">Loading the map</h2><small id="sub"></small>
+<div class="drop"><span class="desk">Drop photos here, paste one, or</span><button id="add2" class="main">Choose photos</button><small>Only you can see them. Any year is useful, and old ones most of all.</small></div>
+<div id="mine" hidden><h3>Your photos</h3><div id="grid"></div></div>
+<h3>What's missing</h3><small>The most useful first. Click an area to see it on the map.</small>
+<div id="areas"></div>
+</div>
+<div id="photo" hidden>
+<div class="bar2"><button id="back">All photos</button><button id="prev" aria-label="Previous photo">‹</button><span id="where"></span><button id="next" aria-label="Next photo">›</button><button id="undo" disabled>Undo</button></div>
+<div id="stage"><img id="pic" alt=""><div id="pins"></div></div>
+<div id="hint"></div>
+<details id="info"><summary id="sum"></summary>
+<div class="form"><label>Year, or a guess<input id="year" placeholder="about 1985"></label><label>Where it's from, or anything you know<input id="note"></label><small id="exif"></small></div>
+<ol id="links"></ol>
+<button id="del">Delete this photo</button></details>
+</div>
+</section>
+<svg id="wires" aria-hidden="true"></svg>
+<div id="lens" hidden></div><div id="toast" role="status" hidden></div>
+</main>
+<script src="app.js"></script>
+</body></html>

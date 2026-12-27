@@ -88,6 +88,7 @@ side from the sign of the oar's x, and each rower sits on the side away from the
 - The game is public on GitHub Pages. Ship only data, images and models whose licence allows it, and list each in
   `docs/assets.md` (source, author, licence, date). Photographs and charts are for looking at unless licensed.
 - Photographs still needed are listed in `docs/photos-wanted.md`. Add a gap you find; mark one you fill.
+- Andy's photos, and which building is where in them, are on the photo map: `docs/photo-map.md`.
 - Andy wants facts, not invention. If something is not known, say so in the data and the docs.
 
 ## Working together
