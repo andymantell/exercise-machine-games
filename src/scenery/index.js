@@ -13,21 +13,33 @@ import { addLandmarks } from './landmarks.js';
 import { sceneryMaterial, toGeometry } from './material.js';
 import { createPlants } from './plants.js';
 import { addQuays, carver, quaysOf } from './quays.js';
+import { createRocks } from './rocks.js';
 import { makeTextures } from './textures.js';
+import { addWalls } from './walls.js';
+
+const WALLS_SEEN = 2200; // m: a field wall is less than a pixel high beyond this
 
 const file = (name) => fetch(`${import.meta.env?.BASE_URL ?? '/'}scenery/${name}`).then((r) => { if (!r.ok) throw new Error(`${name}: ${r.status}`); return r; });
 
 export async function createScenery(ctx, geography) {
   const group = new THREE.Group();
-  const [buildings, quayFile, plants, ground] = await Promise.all([file('buildings.json').then((r) => r.json()), file('quays.json').then((r) => r.json()), createPlants(ctx, file), groundMaterial(ctx.env)]);
+  const [buildings, quayFile, walls, plants, ground, rocks] = await Promise.all([file('buildings.json').then((r) => r.json()), file('quays.json').then((r) => r.json()), file('walls.json').then((r) => r.json()), createPlants(ctx, file), groundMaterial(ctx.env), groundMaterial(ctx.env, true).then((m) => createRocks(file, m))]);
   const built = sceneryMaterial(ctx.env, makeTextures());
   const cells = meshCells();
   addBuildings(cells, buildings, ctx.year);
   addLandmarks(cells, ctx.year);
   addQuays(cells, quaysOf(quayFile, ctx.year), ctx.year);
+  addWalls(cells, walls, 1);
   for (const mesh of cells.all()) group.add(new THREE.Mesh(toGeometry(mesh), built));
-  group.add(plants.group);
+  const fields = meshCells(1000);
+  addWalls(fields, walls, 0);
+  const fieldWalls = [...fields.all()].map((mesh) => new THREE.Mesh(toGeometry(mesh), built));
+  for (const f of fieldWalls) { f.geometry.computeBoundingSphere(); group.add(f); }
+  group.add(plants.group, rocks.group);
   geography.setMaterial?.(ground);
   geography.setCarve?.(carver(quayFile.quays, geography.heightAt));
-  return { group, groundMaterial: ground, update: (camera) => plants.update(camera) };
+  return { group, groundMaterial: ground, update: (camera) => {
+    plants.update(camera); rocks.update(camera);
+    for (const f of fieldWalls) { const b = f.geometry.boundingSphere; f.visible = b.center.distanceTo(camera.position) < b.radius + WALLS_SEEN; }
+  } };
 }

@@ -1,7 +1,7 @@
 // What the land looks like: a material for the terrain mesh, whoever makes it. Colour from space every 4 m, the kind of
 // ground from the cover map, and stone, sand, turf and heather close to. It reads the world position only, so the mesh
 // needs no texture coordinates.
-//   groundMaterial(env) -> Promise<MeshLambertMaterial>
+//   groundMaterial(env) -> Promise<MeshLambertMaterial>;  groundMaterial(env, true) is the same for loose stones (rocks.js)
 import * as THREE from 'three';
 
 export const COVER = { X0: -7936, Z0: -8448, SIZE: 13824, CELL: 4 }; // tools/scenery/cover_grid.py has the same numbers
@@ -69,13 +69,13 @@ uniform sampler2D uGround; uniform sampler2D uKinds; uniform sampler2D uNoise; u
 varying vec3 vWorld;
 const vec4 GRID = vec4(${COVER.X0}.0, ${COVER.Z0}.0, ${COVER.SIZE}.0, ${COVER.CELL}.0);`;
 
-export async function groundMaterial(env) {
+export async function groundMaterial(env, stones = false) {
   const { colour, kinds, noise } = await groundTextures();
   const m = new THREE.MeshLambertMaterial({ color: 0xffffff });
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, { uGround: { value: colour }, uKinds: { value: kinds }, uNoise: { value: noise }, uTime: env.uniforms.uTime });
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWorld;')
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvWorld = (modelMatrix * vec4(position, 1.0)).xyz;');
+      .replace('#include <begin_vertex>', `#include <begin_vertex>\nvWorld = (modelMatrix * ${stones ? 'instanceMatrix * ' : ''}vec4(position, 1.0)).xyz;`);
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>${FRAG}`)
       .replace('#include <color_fragment>', `
         vec2 xz = vWorld.xz; float far = length(vWorld - cameraPosition);
@@ -86,26 +86,32 @@ export async function groundMaterial(env) {
         vec3 c = texture2D(uGround, (mix(xz, at, 0.6) - GRID.xy) / GRID.z).rgb;
         float slope = 1.0 - normalize(cross(dFdx(vWorld), dFdy(vWorld))).y; slope = abs(slope) > 1.0 ? 2.0 - abs(slope) : slope;
         float bump = 0.0, y = vWorld.y + (mid.r - 0.5) * 0.9;
-        float rock = kind == 3.0 ? 1.0 : 0.0, land = step(3.5, kind);
+        float rock = ${stones ? '1.0' : 'kind == 3.0 ? 1.0 : 0.0'}, land = ${stones ? '0.0' : 'step(3.5, kind)'};
         rock = max(rock, land * smoothstep(0.34, 0.5, slope + (close.g - 0.5) * 0.3)); // too steep for turf
+        if (kind > 3.5 && kind < 6.5) rock = max(rock, 1.0 - smoothstep(2.6, 3.5, y)); // nor does it grow where spring tides reach
         vec3 up = vec3(1.0);
         if (rock > 0.0) { // on steep faces take the stone from the side, or it would smear
           vec3 w = abs(normalize(cross(dFdx(vWorld), dFdy(vWorld)))); vec2 side = w.x > w.z ? vWorld.zy : vWorld.xy;
           vec2 r = w.y > 0.6 ? xz : side; float a = texture2D(uNoise, r * vec2(0.041, 0.057) + (mid.r - 0.5) * 0.09).g, b = texture2D(uNoise, r * 0.19 + 0.37 + (close.r - 0.5) * 0.12).g, g = close.a;
           float h = mix(a * 0.6 + b * 0.4, 0.55, 0.35 * smoothstep(100.0, 900.0, far));
-          vec3 stone = mix(vec3(0.30, 0.255, 0.205), vec3(0.42, 0.385, 0.34), b) * (0.35 + 0.95 * h) * (0.9 + 0.2 * g);
+          vec3 stone = mix(vec3(0.30, 0.255, 0.205), vec3(0.42, 0.385, 0.34), b) * (0.54 + 0.5 * h) * (0.9 + 0.2 * g);
           stone = mix(stone, stone * vec3(1.12, 0.98, 0.86), broad.r);
           // The shore's bands, as the rocks here show them: weed, bare stone, black lichen, then orange, then grey.
           float black = smoothstep(2.1, 2.7, y) * (1.0 - smoothstep(3.2, 4.4, y)), orange = smoothstep(3.6, 4.6, y) * (1.0 - smoothstep(9.0, 16.0, y)) * smoothstep(0.5, 0.75, mid.b + 0.25 * close.r);
           stone = mix(stone, vec3(0.055, 0.052, 0.048) * (0.6 + h), black * 0.8);
+          stone *= 1.0 - 0.3 * (1.0 - smoothstep(1.6, 2.4, y)); // barnacles and damp
           stone = mix(stone, vec3(0.42, 0.25, 0.06) * (0.4 + h), orange * 0.32);
           float weed = 1.0 - smoothstep(-0.2, 0.9, y + (b - 0.5) * 1.2);
           stone = mix(stone, mix(vec3(0.075, 0.062, 0.02), vec3(0.03, 0.028, 0.016), close.b) * (0.7 + 0.8 * close.a), weed * 0.93);
           float turf = land * smoothstep(0.62, 0.9, close.b + (0.3 - slope) * 0.8) * 0.8;
-          c = mix(c, stone, rock * (1.0 - turf)); bump = h * 1.1 * rock;
+          c = mix(c, stone, rock * (1.0 - turf)); bump = h * ${stones ? '0.12' : '0.4'} * rock;
         }
         if (rock < 1.0) {
           vec3 d = c;
+          if (kind == 4.0 || kind == 5.0) { // summer's bracken, which the spring pictures from space show brown
+            float fern = smoothstep(0.36, 0.56, mid.r * 0.6 + broad.r * 0.4) * (kind == 4.0 ? 0.55 : 0.7) * (1.0 - 0.5 * smoothstep(18.0, 34.0, y));
+            d = mix(d, vec3(0.105, 0.145, 0.045) * (0.6 + 2.2 * dot(d, vec3(0.333)) / 0.25 * 0.35), fern);
+          }
           if (kind == 1.0) { d *= 0.94 + 0.1 * close.a; float wet = 1.0 - smoothstep(0.2, 1.6, y); d *= mix(vec3(1.0), vec3(0.62, 0.56, 0.48), wet); // wet sand
             float line = smoothstep(0.62, 0.72, close.r + mid.b * 0.4) * smoothstep(1.7, 2.0, y) * (1.0 - smoothstep(2.3, 2.7, y)); d = mix(d, vec3(0.07, 0.055, 0.03), line * 0.7); } // the strand line
           else if (kind == 2.0) { d *= 0.45 + 0.85 * close.g; bump = close.g * 0.5; float weed = 1.0 - smoothstep(-0.2, 0.8, y); d = mix(d, vec3(0.05, 0.042, 0.018), weed * 0.85); }
@@ -125,5 +131,6 @@ export async function groundMaterial(env) {
           normal = normalize(abs(det) * normal - g * exp(-far * 0.02));
         }`);
   };
+  m.customProgramCacheKey = () => `ground ${stones}`;
   return m;
 }

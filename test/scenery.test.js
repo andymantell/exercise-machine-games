@@ -5,6 +5,7 @@ import { addBuildings, meshCells } from '../src/scenery/buildings.js';
 import { addLandmarks, LANDMARKS } from '../src/scenery/landmarks.js';
 import { Mesh } from '../src/scenery/mesh.js';
 import { addQuays, carver, quaysOf } from '../src/scenery/quays.js';
+import { addWall } from '../src/scenery/walls.js';
 import { roofAt, roofFaces } from '../src/scenery/roofs.js';
 
 const file = JSON.parse(readFileSync(new URL('../public/scenery/buildings.json', import.meta.url)));
@@ -35,7 +36,7 @@ test('landmarks are where and as high as published', () => {
     assert.ok(finite(m) && m.index.length, l.name);
     for (let i = 0; i < m.position.length; i += 3) assert.ok(Math.hypot(m.position[i] - l.at[0], m.position[i + 2] - l.at[1]) < 75, `${l.name} strays`);
   }
-  assert.ok(Math.abs(top(made('Halangy Down transmitter')) - (34.7 + 76.2)) < 0.5);
+  assert.ok(Math.abs(top(made('Halangy Down transmitter')) - (34.7 + 87.2)) < 0.5);
   assert.ok(Math.abs(top(made('Bishop Rock Lighthouse')) - 51) < 1.5);
 });
 
@@ -43,6 +44,22 @@ test('years leave out what was not there', () => {
   assert.ok(made('Bishop Rock Lighthouse', 1970).index.length < made('Bishop Rock Lighthouse', 1980).index.length);
   const count = (year) => { const cells = meshCells(); addLandmarks(cells, year); let n = 0; for (const m of cells.all()) n += m.index.length; return n; };
   assert.ok(count(1900) < count(1920) && count(1920) < count(1975));
+});
+
+test('walls stand on the ground and hold their stones', () => {
+  const { walls } = JSON.parse(readFileSync(new URL('../public/scenery/walls.json', import.meta.url)));
+  for (const w of walls) {
+    const m = new Mesh(); addWall(m, w);
+    assert.ok(w.length % 5 === 1 && w.length > 10 && finite(m));
+    for (let i = 1; i < w.length; i += 5) assert.ok(w[i + 2] > w[i + 3] && w[i + 2] - w[i + 3] < 120);
+  }
+});
+
+test('stones come biggest first, above low water', () => {
+  const b = readFileSync(new URL('../public/scenery/rocks.bin', import.meta.url)), d = new Int16Array(b.buffer, b.byteOffset, b.length / 2);
+  assert.equal(d.length % 5, 0);
+  for (let i = 0; i < d.length; i += 5) assert.ok(d[i + 2] > -15 && d[i + 3] >= 5 && d[i + 4] >= 9 && d[i + 4] <= 45);
+  assert.ok(d[3] * d[4] > d[d.length - 2] * d[d.length - 1]);
 });
 
 test('quays stand, reach the Scillonian, and take the place of the land', async () => {

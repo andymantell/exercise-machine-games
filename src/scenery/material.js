@@ -12,8 +12,14 @@ float hash1(float n) { return fract(sin(n * 91.345) * 47453.5453); }
 float inBox(vec2 p, vec2 h, vec2 px) { vec2 d = smoothstep(-px, px, h - abs(p)); return d.x * d.y; }
 // Windows and doors: x glass, y frame, z door, w shade under the lintel. p is metres along and up the wall.
 vec4 openings(vec2 p, vec2 face, float type, float seed, float door, vec2 px) {
+  if (type > 4.5) { // a dormer: all window
+    vec2 h = face * 0.5 - vec2(0.2, 0.16), c = p - face * 0.5; if (h.x < 0.1 || h.y < 0.1) return vec4(0.0);
+    float lights = max(1.0, floor(h.x / 0.42 + 0.5)), bar = abs(fract((c.x / h.x * 0.5 + 0.5) * lights - 0.5) - 0.5) * 2.0 * h.x / lights;
+    float all = inBox(c, h, px), pane = inBox(c, h - 0.05, px) * mix(1.0, smoothstep(0.03, 0.03 + px.x, bar), step(1.5, lights) * step(px.x, 0.15));
+    return vec4(pane, all - pane, 0.0, pane * smoothstep(h.y - 0.25, h.y, c.y));
+  }
   float n = type > 3.5 ? 1.0 : clamp(floor((face.y + 0.5) / 2.5), 1.0, 5.0), storey = face.y / n;
-  float want = type > 3.5 ? 3.2 : type > 2.5 ? 2.4 : 2.7 + hash1(seed + 0.3) * 0.7;
+  float want = type > 3.5 ? 3.2 : type > 2.5 ? 2.4 : 2.3 + hash1(seed + 0.3) * 0.7;
   float bays = floor((face.x - 0.6) / want + 0.25);
   if (bays < 1.0 || p.y > face.y || p.y < 0.0) return vec4(0.0);
   float bw = face.x / bays, bay = floor(p.x / bw), floorN = floor(p.y / storey);
@@ -26,7 +32,7 @@ vec4 openings(vec2 p, vec2 face, float type, float seed, float door, vec2 px) {
     float d = inBox(q - vec2(0.0, 1.02), vec2(0.46, 1.02), px), f = inBox(q - vec2(0.0, 1.05), vec2(0.54, 1.09), px);
     return vec4(0.0, f - d, d, 0.0);
   }
-  if (type < 1.5 && door < 0.5 && hash1(seed + bay * 3.1 + floorN * 7.7) > 0.45) return vec4(0.0); // backs and gables have fewer
+  if (type < 1.5 && hash1(seed + bay * 3.1 + floorN * 7.7) > (door < 0.5 ? 0.4 : door > 150.0 ? 0.8 : 0.97)) return vec4(0.0); // backs have fewer, gables fewer still
   vec2 h = type > 3.5 ? vec2(0.42, min(1.25, storey * 0.3)) : vec2(type > 2.5 ? 0.62 : 0.44 + 0.16 * step(0.6, hash1(seed + 1.7)), min(0.62, storey * 0.27));
   vec2 c = q - vec2(0.0, type > 3.5 ? storey * 0.55 : min(1.5, storey * 0.58));
   float all = inBox(c, h, px), pane = inBox(c, h - 0.055, px);

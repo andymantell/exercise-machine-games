@@ -3,10 +3,12 @@
 usage: place.py WORKDIR DTM.tif DSM.tif OUT.json
 The rasters are centimetres above the St Mary's Ordnance Datum; mean sea level is 0.29 m above it (tools/scilly).
 
-A row: [id, from, to, x, z, base, foot, wall, cover, openings, stacks, outline, blocks]
+A row: [id, from, to, x, z, base, foot, wall, cover, openings, stacks, outline, blocks, faces, dormers]
   x, z, base, foot, outline and block lengths in decimetres; from/to are years (0 = not known);
   stacks: x, z, top, kind (0 granite, 1 brick, 2 as the walls) each; blocks: x, z, angle in milliradians, l, w,
-  roof (0 flat, 1 gable, 2 hip, 3 lean-to), quarter turns, eave, ridge each.
+  roof (0 flat, 1 gable, 2 hip, 3 lean-to), quarter turns, eave, ridge each; faces: a digit for each edge of the
+  outline (0 joined to the next building, 1 gable end, 2 back or side, 3 front); dormers: x, z, the way they face in
+  milliradians, width, top above the base each.
 """
 import json
 import os
@@ -17,7 +19,8 @@ import numpy as np
 import rasterio
 from shapely import contains_xy
 from shapely.affinity import translate
-from shapely.geometry import Point, Polygon
+from shapely import STRtree
+from shapely.geometry import LineString, Point, Polygon
 
 from blocks import ROOFS, fit, split
 
@@ -99,13 +102,78 @@ def looks(tags, area, tall, old, x, z):
     return wall, ("slate" if r < 0.62 else "asbestos" if r < 0.9 else "scantle"), 1
 
 
-rows, stats = [], {k: 0 for k in ("measured", "guessed", "skipped", "chimneys")}
+def faces(ring, k, blocks):
+    """What each edge of the outline is: joined to a neighbour, gable end, back or front."""
+    n = len(ring)
+    out, best, front = [], 0, None
+    way = np.sign(sum(ring[i][0] * ring[(i + 1) % n][1] - ring[(i + 1) % n][0] * ring[i][1] for i in range(n)))
+    cx, cz, angle, length, width, roof = max(blocks, key=lambda b: b[3] * b[4])
+    ridge = angle + roof["turn"] * np.pi / 2
+    for i in range(n):
+        p, q = ring[i], ring[(i + 1) % n]
+        d = q - p
+        long = np.hypot(*d)
+        if long < 0.05:
+            out.append(2)
+            continue
+        d = d / long
+        normal = np.array([d[1], -d[0]]) * way
+        spots = [Point(*(p + d * long * t + normal * 0.6)) for t in (0.2, 0.5, 0.8)]
+        joined = sum(any(j != k and outlines[j].contains(s) for j in tree.query(s)) for s in spots)
+        if joined >= 2:
+            out.append(0)
+            continue
+        end = roof["roof"] == "gable" and abs(d @ [np.cos(ridge), np.sin(ridge)]) < 0.5
+        out.append(1 if end else 2)
+        mid = Point(*((p + q) / 2 + normal * 1))
+        lane = roads.nearest(mid)
+        ahead = mid.distance(streets[lane]) < 14 and normal @ (np.array(streets[lane].interpolate(streets[lane].project(mid)).coords[0]) - (p + q) / 2) > 0
+        score = long * (0.55 if end else 1) * (1.6 if ahead else 1)
+        if score > best and long > 1.8:
+            best, front = score, i
+    if front is not None:
+        out[front] = 3
+    return "".join(map(str, out))
+
+
+def dormers(block, x, z, h):
+    """Where the survey stands clear of a roof's slope, away from its ridge and ends: a dormer."""
+    cx, cz, angle, length, width, roof = block
+    if roof["roof"] not in ("gable", "hip") or roof.get("rms") is None or roof["ridge"] - roof["eave"] < 1.2:
+        return []
+    t = angle + roof["turn"] * np.pi / 2
+    half, deep = (length / 2, width / 2) if roof["turn"] % 2 == 0 else (width / 2, length / 2)
+    u, v = (x - cx) * np.cos(t) + (z - cz) * np.sin(t), -(x - cx) * np.sin(t) + (z - cz) * np.cos(t)
+    pitch = (roof["ridge"] - roof["eave"]) / deep
+    clear = h - (roof["ridge"] - np.abs(v) * pitch)
+    out = []
+    for side in (-1, 1):
+        hit = (clear > 0.55) & (clear < 2.2) & (v * side > deep * 0.25) & (v * side < deep - 0.3) & (np.abs(u) < half - 0.9)
+        us = np.sort(np.unique(np.round(u[hit] * 2) / 2))
+        for run in np.split(us, np.nonzero(np.diff(us) > 1.1)[0] + 1) if len(us) else []:
+            on = hit & (u >= run[0] - 0.3) & (u <= run[-1] + 0.3)
+            if on.sum() < 2:
+                continue
+            wide = min(max(run[-1] - run[0] + 0.9, 1.3), 2 * half - 1.6)
+            a, b = (run[0] + run[-1]) / 2, side * min(deep - 0.35, np.abs(v[on]).max() + 0.4)
+            top = min(float(np.median(h[on])), roof["ridge"] - 0.05)
+            if top - (roof["ridge"] - abs(b) * pitch) > 0.8:
+                out.append((cx + a * np.cos(t) - b * np.sin(t), cz + a * np.sin(t) + b * np.cos(t), t + side * np.pi / 2, wide, top))
+    return out[:5]
+
+
+rows, stats = [], {k: 0 for k in ("measured", "guessed", "skipped", "chimneys", "dormers")}
 errors, roofs = [], {r: 0 for r in ROOFS}
 dm = lambda v: int(round(v * 10))
-buildings = json.load(open(f"{WORK}/features.json"))["buildings"]
+features = json.load(open(f"{WORK}/features.json"))
+buildings = features["buildings"]
+outlines = [Polygon(b["rings"][0]).buffer(0) for b in buildings]
+tree = STRtree(outlines)
+streets = [LineString(f["pts"]) for f in features["lines"] if "highway" in f["tags"] and len(f["pts"]) > 1]
+roads = STRtree(streets)
 found = [(Polygon(b["rings"][0]).centroid, offset(Polygon(b["rings"][0]).buffer(0))) for b in buildings]
 known = np.array([(c.x, c.y, *o) for c, o in found if o])
-for b, (centre, own) in zip(buildings, found):
+for k, (b, (centre, own)) in enumerate(zip(buildings, found)):
     ref, tags = b["id"], b["tags"]
     fact = facts["buildings"].get(ref, {})
     if fact.get("skip") or tags.get("building") in ("tent",) or ref in facts["landmarks"]:
@@ -186,6 +254,8 @@ for b, (centre, own) in zip(buildings, found):
             if len(stacks) >= 4:
                 break
     stats["chimneys"] += len(stacks)
+    out = [d for b, xzh in zip(blocks, samples) for d in dormers(b, *xzh)] if opening == 1 and not fact.get("nodormers") else []
+    stats["dormers"] += len(out)
     X, Z = dm(ring[0][0]), dm(ring[0][1])
     rows.append([
         int(re.sub(r"\D", "", ref)), fact.get("from", 0), fact.get("to", 0), X, Z, dm(base), dm(foot) - 3, wall, cover, opening,
@@ -193,6 +263,8 @@ for b, (centre, own) in zip(buildings, found):
         [v for p in ring for v in (dm(p[0]) - X, dm(p[1]) - Z)],
         [v for cx, cz, a, l, w, r in blocks for v in
          (dm(cx) - X, dm(cz) - Z, int(round(a * 1000)), dm(l), dm(w), ROOFS.index(r["roof"]), r["turn"], dm(r["eave"]), dm(r["ridge"]))],
+        faces(ring - move, k, [(b[0] - move[0], b[1] - move[1], *b[2:]) for b in blocks]),
+        [v for x, z, a, w, top in out for v in (dm(x) - X, dm(z) - Z, int(round(a * 1000)), dm(w), dm(top))],
     ])
 json.dump({"source": "Footprints (c) OpenStreetMap contributors, ODbL. Heights: Environment Agency LiDAR, OGL v3.", "buildings": rows},
           open(OUT, "w"), separators=(",", ":"))

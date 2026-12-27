@@ -29,13 +29,14 @@ export const COVERS = {
   glass: { layer: LAYER.glasshouse, color: lin(0xc9d3d2) },
 };
 const BRICK = lin(0x9a5c48);
+const BACK = 200; // in place of a door's bay: a wall with windows and no door
 
 // One building of the file, unpacked. See tools/scenery/place.py for the packing.
 export function unpack(row) {
-  const [id, from, to, x0, z0, base, foot, wall, cover, open, stacks, outline, blocks] = row, x = x0 / 10, z = z0 / 10, pts = [];
+  const [id, from, to, x0, z0, base, foot, wall, cover, open, stacks, outline, blocks, faces = '', dormers = []] = row, x = x0 / 10, z = z0 / 10, pts = [];
   for (let i = 0; i < outline.length; i += 2) pts.push([x + outline[i] / 10, z + outline[i + 1] / 10]);
   return {
-    id, from, to, base: base / 10, foot: foot / 10, wall, cover, open, stacks, outline: pts,
+    id, from, to, base: base / 10, foot: foot / 10, wall, cover, open, stacks, outline: pts, faces, dormers,
     blocks: Array.from({ length: blocks.length / 9 }, (_, i) => {
       const b = blocks.slice(i * 9, i * 9 + 9);
       return { x: x + b[0] / 10, z: z + b[1] / 10, a: b[2] / 1000, l: b[3] / 10, w: b[4] / 10, roof: b[5], turn: b[6], eave: b[7] / 10, ridge: b[8] / 10 };
@@ -47,14 +48,13 @@ const hash = (n) => { const s = Math.sin(n * 12.9898) * 43758.5453; return s - M
 
 // Adds a building to a mesh. y0 is its base; walls go down to `foot`, the lowest ground round it.
 export function addBuilding(mesh, b) {
-  const wall = WALLS[b.wall], cover = COVERS[b.cover], pts = b.outline, n = pts.length, seed = Math.floor(hash(b.id) * 255);
+  const { faces = '', dormers = [] } = b, wall = WALLS[b.wall], cover = COVERS[b.cover], pts = b.outline, n = pts.length, seed = Math.floor(hash(b.id) * 255);
   const top = (x, z) => { let y = -1; for (const k of b.blocks) y = Math.max(y, roofAt(k, x, z)); return y; };
   const eaves = Math.min(...b.blocks.map((k) => (k.roof === 3 ? (k.eave + k.ridge) / 2 : k.eave)));
   let area = 0;
   for (let i = 0; i < n; i++) { const p = pts[i], q = pts[(i + 1) % n]; area += p[0] * q[1] - q[0] * p[1]; }
   const order = area > 0 ? pts.slice().reverse() : pts; // walls face out
-  let front = 0, longest = 0;
-  for (let i = 0; i < n; i++) { const p = order[i], q = order[(i + 1) % n], L = Math.hypot(q[0] - p[0], q[1] - p[1]); if (L > longest * 1.02) { longest = L; front = i; } }
+  const edge = (i) => +(faces[area > 0 ? (2 * n - 2 - i) % n : i] ?? 2); // 0 joined to the next building, 1 gable end, 2 back or side, 3 front
   for (let i = 0; i < n; i++) {
     const p = order[i], q = order[(i + 1) % n], len = Math.hypot(q[0] - p[0], q[1] - p[1]);
     if (len < 0.05) continue;
@@ -63,17 +63,31 @@ export function addBuilding(mesh, b) {
     ts.sort((a, c) => a - c);
     const at = (t) => [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t];
     const height = ts.map((t) => { const [x, z] = at(Math.min(1 - 0.02 / len, Math.max(0.02 / len, t))), y = top(x, z); return y < 0 ? eaves : y; });
-    const bays = Math.max(1, Math.floor((len - 0.6) / 3)), door = i === front && b.open ? 1 + Math.floor(hash(b.id + 5) * bays) : 0;
+    const bays = Math.max(1, Math.floor((len - 0.6) / 3)), side = edge(i), open = side ? b.open : 0;
+    const door = side === 3 ? 1 + Math.floor(hash(b.id + 5) * bays) : side === 2 ? BACK : 0;
     for (let k = 1; k < ts.length; k++) {
       if (ts[k] - ts[k - 1] < 1e-4) continue;
       const [ax, az] = at(ts[k - 1]), [bx, bz] = at(ts[k]), u0 = ts[k - 1] * len;
       mesh.poly([[ax, b.foot, az], [bx, b.foot, bz], [bx, b.base + height[k], bz], [ax, b.base + height[k - 1], az]], {
-        ...wall, face: [len, Math.max(2, eaves)], open: b.open, seed: seed + i * 7, door,
+        ...wall, face: [len, Math.max(2, eaves)], open, seed: seed + i * 7, door,
         uv: (r) => [u0 + Math.hypot(r[0] - ax, r[2] - az), r[1] - b.base],
       });
     }
   }
   for (const k of b.blocks) for (const f of roofFaces(k)) mesh.poly(f.map(([x, y, z]) => [x, y + b.base, z]), cover);
+  for (let i = 0; i < dormers.length; i += 5) { // x, z from the first corner, the way it faces, width, top above the base
+    const [dx, dz, da, dw, dt] = dormers.slice(i, i + 5), c = Math.cos(da / 1000), s = Math.sin(da / 1000), x = pts[0][0] + dx / 10, z = pts[0][1] + dz / 10, w = dw / 20, y1 = dt / 10;
+    const y0 = top(x, z); let deep = 0.4;
+    while (deep < 5 && top(x - c * deep, z - s * deep) < y1 && top(x - c * deep, z - s * deep) > 0) deep += 0.2;
+    if (y0 < 0 || y1 - y0 < 0.5) continue;
+    const P = (back, across, y) => [x - c * back - s * across, b.base + y, z - s * back + c * across], pitched = w < 1.1 && hash(b.id + 3) < 0.6, eave = pitched ? y1 - w * 0.55 : y1, cheek = hash(b.id + 11) < 0.5 ? WALLS.limewash : cover;
+    mesh.poly([P(0, w, y0 - 0.1), P(0, -w, y0 - 0.1), P(0, -w, eave), ...(pitched ? [P(0, 0, y1)] : []), P(0, w, eave)], { ...WALLS.limewash, face: [2 * w, eave - y0], open: 5, seed, uv: (r) => [(r[2] - z) * c - (r[0] - x) * s + w, r[1] - b.base - y0] });
+    mesh.poly([P(0, -w, y0 - 0.1), P(deep, -w, y1 - 0.3), P(deep, -w, eave), P(0, -w, eave)], cheek);
+    mesh.poly([P(0, w, y0 - 0.1), P(deep, w, y1 - 0.3), P(deep, w, eave), P(0, w, eave)].reverse(), cheek);
+    const e = w + 0.12, f = -0.15;
+    if (pitched) for (const k of [1, -1]) { const q = [P(f, k * e, eave - 0.07), P(deep, k * e, eave - 0.07), P(deep, 0, y1 + 0.04), P(f, 0, y1 + 0.04)]; mesh.poly(k > 0 ? q.reverse() : q, cover); }
+    else { mesh.poly([P(f, e, y1 + 0.05), P(f, -e, y1 + 0.05), P(deep, -e, y1 + 0.1), P(deep, e, y1 + 0.1)], COVERS.felt); mesh.poly([P(f, e, y1 - 0.12), P(f, -e, y1 - 0.12), P(f, -e, y1 + 0.05), P(f, e, y1 + 0.05)], WALLS.limewash); }
+  }
   for (let i = 0; i < b.stacks.length; i += 4) { // chimneys: x, z from the first corner, top above the base (dm), kind
     const [x, z, y, kind] = b.stacks.slice(i, i + 4), cx = pts[0][0] + x / 10, cz = pts[0][1] + z / 10, a = b.blocks[0].a + (b.blocks[0].turn * Math.PI) / 2;
     const look = kind === 1 ? { layer: LAYER.ashlar, color: BRICK } : kind === 2 ? wall : WALLS.granite, y1 = b.base + y / 10;

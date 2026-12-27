@@ -1,0 +1,57 @@
+// Boulders and carns: a stone on every knob of rock the LiDAR found (tools/scenery/rocks.py), drawn with the ground's
+// own material so that weed, lichen and colour run on from the land they stand on.
+import * as THREE from 'three';
+
+const CELL = 640, FAR = 3200; // m: size of the blocks they are drawn in, and where the last of them stop
+const rand = (n) => { const s = Math.sin(n * 78.233) * 43758.5453; return s - Math.floor(s); };
+
+// A weathered granite block: a ball pushed out towards a cube, cut by a few joint planes, and knocked about.
+function stone(seed, detail) {
+  const g = new THREE.IcosahedronGeometry(1, detail), p = g.attributes.position, v = new THREE.Vector3();
+  const cuts = Array.from({ length: 5 }, (_, i) => new THREE.Vector4(rand(seed + i) - 0.5, (rand(seed + i + 9) - 0.35) * 0.9, rand(seed + i + 18) - 0.5, 0.72 + 0.2 * rand(seed + i + 27)));
+  for (const c of cuts) { const l = Math.hypot(c.x, c.y, c.z); c.x /= l; c.y /= l; c.z /= l; }
+  for (let i = 0; i < p.count; i++) {
+    v.fromBufferAttribute(p, i).normalize();
+    const cube = 1 / Math.max(Math.abs(v.x), Math.abs(v.y), Math.abs(v.z)); v.multiplyScalar(0.62 + 0.38 * Math.min(cube, 1.35));
+    for (const c of cuts) { const over = v.x * c.x + v.y * c.y + v.z * c.z - c.w; if (over > 0) { v.x -= c.x * over; v.y -= c.y * over; v.z -= c.z * over; } }
+    const k = 1 + 0.07 * Math.sin(v.x * 5 + seed) * Math.sin(v.y * 6 + seed * 2) + 0.05 * Math.sin(v.z * 7 + seed * 3); v.multiplyScalar(k);
+    p.setXYZ(i, v.x, v.y, v.z);
+  }
+  g.deleteAttribute('uv'); g.computeVertexNormals(); // faceted: an icosahedron here has no shared corners
+  g.computeBoundingBox(); const t = g.boundingBox.max.y; g.translate(0, 1 - t, 0); // its top at 1
+  return g;
+}
+
+export async function createRocks(file, material) {
+  const d = new Int16Array(await (await file('rocks.bin')).arrayBuffer()), cells = new Map(), group = new THREE.Group(), blocks = [];
+  for (let i = 0; i < d.length; i += 5) {
+    const key = `${Math.floor(d[i] / 2 / CELL)},${Math.floor(d[i + 1] / 2 / CELL)}`;
+    if (!cells.has(key)) cells.set(key, []);
+    cells.get(key).push(i);
+  }
+  const shapes = [2, 1, 0].map((detail) => stone(3, detail));
+  const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), P = new THREE.Vector3(), S = new THREE.Vector3(), E = new THREE.Euler();
+  for (const list of cells.values()) {
+    const levels = shapes.map((s) => new THREE.InstancedMesh(s, material, list.length)), size = [];
+    list.forEach((i, k) => {
+      const proud = d[i + 3] / 10, r = d[i + 4] / 10, h = Math.min(4.5, Math.max(proud * 1.25, r * 0.55));
+      P.set(d[i] / 2, d[i + 2] / 10 + 0.1 - h, d[i + 1] / 2); Q.setFromEuler(E.set((rand(i) - 0.5) * 0.3, rand(i + 1) * 6.28, (rand(i + 2) - 0.5) * 0.3));
+      S.set(r * (0.9 + 0.35 * rand(i + 3)), h, r * (0.75 + 0.3 * rand(i + 4))); levels[0].setMatrixAt(k, M.compose(P, Q, S)); size.push(Math.sqrt(proud * r));
+    });
+    levels[0].computeBoundingSphere();
+    for (const l of levels) { l.instanceMatrix = levels[0].instanceMatrix; l.boundingSphere = levels[0].boundingSphere; group.add(l); }
+    blocks.push({ levels, size, at: levels[0].boundingSphere });
+  }
+  return {
+    group,
+    // They are sorted biggest first, so with distance the small ones are left off the end.
+    update(camera) {
+      for (const b of blocks) {
+        const gap = Math.max(0, b.at.center.distanceTo(camera.position) - b.at.radius), want = gap > FAR ? -1 : gap < 20 ? 0 : gap < 250 ? 1 : 2, least = gap / 600;
+        let n = b.size.length;
+        if (least > b.size[n - 1]) { let lo = 0; while (lo < n) { const m = (lo + n) >> 1; if (b.size[m] >= least) lo = m + 1; else n = m; } }
+        b.levels.forEach((l, i) => { l.visible = i === want && n > 0; if (l.visible) l.count = n; });
+      }
+    },
+  };
+}
