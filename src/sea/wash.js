@@ -11,7 +11,7 @@ vec2 washAt(vec3 p, float steep, vec4 broad, vec4 mid, sampler2D tile, vec2 acro
   float sea = texture2D(uShore, ((p.xz - vec2(${GROUND_AREA.x0}.0, ${GROUND_AREA.z0}.0)) / ${GROUND_AREA.size}.0 * ${GROUND_AREA.n - 1}.0 + 0.5) / ${GROUND_AREA.n}.0).r;
   float climb = (0.12 + 2.3 * sea * sea + 0.5 * sea) * mix(0.3, 1.0, steep) * (0.2 + 2.0 * smoothstep(0.3, 0.75, broad.b * 0.6 + mid.r * 0.4)); // a rock here takes it, one there is sheltered
   float beat = 0.5 + 0.5 * sin(uTime * 0.72 + broad.r * 26.0 + mid.b * 3.0), top = climb * (0.18 + 0.82 * beat * beat);
-  float lace = texture2D(tile, across * vec2(0.33, 0.13) + vec2(0.0, uTime * 0.018)).b * 0.6 + texture2D(tile, across * vec2(1.1, 0.5) + vec2(0.0, uTime * 0.05)).b * 0.4;
-  float white = smoothstep(0.38, 0.62, 1.0 - up / max(top, 0.05) + (lace - 0.55) * 2.2) * smoothstep(0.02, 0.2, sea) * smoothstep(-1.0, -0.3, up);
+  float lace = texture2D(tile, across * vec2(0.29, 0.17) + vec2(0.0, uTime * 0.018)).b * 0.6 + texture2D(tile, across * vec2(1.7, 1.1) + vec2(0.0, uTime * 0.05)).b * 0.4;
+  float white = smoothstep(0.3, 1.0, 1.0 - up / max(top, 0.05) + (lace - 0.5) * 1.5) * (0.55 + 0.45 * smoothstep(0.35, 0.65, lace)) * smoothstep(0.02, 0.2, sea) * smoothstep(-1.0, -0.3, up);
   return vec2(white, (1.0 - smoothstep(0.75, 1.35, up / max(climb, 0.05) + (lace - 0.5) * 0.6)) * smoothstep(-0.5, 0.05, up));
 }`;
