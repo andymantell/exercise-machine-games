@@ -126,6 +126,12 @@ about a metre from its outline. How far bays and balconies stand out is judged, 
 **Behind the harbour front.** The same photograph also shows the streets behind: 50 more buildings have their windows and doors from it, as far back as
 about 260 m from the camera. Only sides facing north, to the harbour, show.
 
+**The west half of the front**, from the shed on the sand to the quay, comes from the aerial photograph of the whole harbour (24 September 2018, 640 m off, so half a metre
+to a pixel), a photograph from the Garrison and the laser survey, metre by metre. The map has the row as one outline; `parts` in `facts.json` makes it the seven buildings the
+survey shows, with `level` heights above the sea. Shapes and roofs are **measured** and agree with the photograph to about a pixel; windows are placed to about 0.5 m and
+their panes **judged**; the walls along the water are plain because the photograph is too coarse to say more. No boulder is put within 4 m of a building any more: the ones on
+Town Beach were sheds, steps and boats.
+
 **Higher Town, St Martin's.** Read by eye off an aerial photograph dated April 2016, taken from the east: windows, doors and colours of about 20 buildings, and the
 shapes of 10 as `wings`, with heights from the laser survey. Only the sides that face east or south show; the other sides are still by rule.
 

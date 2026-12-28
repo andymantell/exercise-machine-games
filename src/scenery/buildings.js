@@ -13,7 +13,7 @@ const BRICK = lin(0x9a5c48);
 const BACK = 200; // in place of a door's bay: a wall with windows and no door
 
 // Bands of another finish on a wall, in the order of BANDS in tools/scenery/place.py: a storey hung with tiles, a plinth.
-const BANDS = [{ layer: LAYER.slate, color: lin(0x8a7048) }, { layer: LAYER.slate, color: lin(0x74787a) }, { layer: LAYER.render, color: lin(0x8d9aab) }, { layer: LAYER.boards, color: lin(0x3a3f42) }, WALLS.white, WALLS.granite, WALLS.grey];
+const BANDS = [{ layer: LAYER.slate, color: lin(0x8a7048) }, { layer: LAYER.slate, color: lin(0x74787a) }, { layer: LAYER.render, color: lin(0x8d9aab) }, { layer: LAYER.boards, color: lin(0x3a3f42) }, WALLS.white, WALLS.granite, WALLS.grey, { layer: LAYER.render, color: lin(0xe8dfc8) }];
 
 const bandsOnly = (fronts) => { const out = []; for (let i = 0; i < fronts.length; i += 6) if (fronts[i + 5] >= 50 && fronts[i + 5] < 70) out.push(...fronts.slice(i, i + 6)); return out; };
 

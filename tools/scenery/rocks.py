@@ -45,10 +45,12 @@ top = read(DSM)
 h = np.where(rock & (top - h < 4), np.maximum(h, top), h)  # the ground model shaves boulders off; the surface has them
 BLOCKHOUSE = [(-271.6, -5467.5), (-263, -5471.7), (-260.9, -5465), (-264.6, -5459.6), (-268.3, -5457.2), (-271.2, -5461)]  # on its crag: landmarks.js
 quay = burn([q["ring"] for q in json.load(open(f"{OUT}/quays.json"))["quays"]], 7) | burn([BLOCKHOUSE])
+# Nor by a house: what stands proud there is sheds, steps, walls and boats (P25 shows none of the stones that came out on Town Beach).
+house = burn([[(b[3] / 10 + x / 10, b[4] / 10 + z / 10) for x, z in zip(b[11][::2], b[11][1::2])] for b in json.load(open(f"{OUT}/buildings.json"))["buildings"]], 4)
 traced = burn([s["ring"] for s in json.load(open(f"{here}/slabs_traced.json"))["slabs"]], 0.7)  # drawn by slabs.py
 
 d = h - ndimage.gaussian_filter(h, 3)
-peak = (d == ndimage.maximum_filter(d, 3)) & (h > -1.0) & ~quay & ~traced
+peak = (d == ndimage.maximum_filter(d, 3)) & (h > -1.0) & ~quay & ~traced & ~house
 peak &= (rock & (d > np.where(h > 2.7, 0.38, 0.5))) | (open_ground & (d > 0.55))
 j, i = np.nonzero(peak)
 D = d[j, i]

@@ -33,7 +33,7 @@ facts = json.load(open(f"{HERE}/facts.json"))
 
 
 fronts = json.load(open(f"{HERE}/fronts.json"))
-BANDS = ("brown", "slate", "bluegrey", "dark", "white", "granite", "grey")      # as in src/scenery/buildings.js
+BANDS = ("brown", "slate", "bluegrey", "dark", "white", "granite", "grey", "cream")      # as in src/scenery/buildings.js
 
 
 def kind_of(name):
@@ -195,7 +195,9 @@ rows, stats = [], {k: 0 for k in ("measured", "guessed", "skipped", "chimneys", 
 errors, roofs = [], {r: 0 for r in ROOFS}
 dm = lambda v: int(round(v * 10))
 features = json.load(open(f"{WORK}/features.json"))
-buildings = features["buildings"]
+buildings = []
+for b in features["buildings"]:   # one outline on the map can be several buildings: facts.json gives each part its own id, wings and finish, the first keeping the map's
+    buildings += [{**b, "id": f"w{p}"} for p in facts["buildings"].get(b["id"], {}).get("parts", [b["id"][1:]])]
 outlines = [Polygon(b["rings"][0]).buffer(0) for b in buildings]
 tree = STRtree(outlines)
 streets = [LineString(f["pts"]) for f in features["lines"] if "highway" in f["tags"] and len(f["pts"]) > 1]
@@ -235,6 +237,7 @@ for k, (b, (centre, own)) in enumerate(zip(buildings, found)):
             plan.append((np.arctan2(bz - az, bx - ax), (mx, mz), (mx - half, mz - w / 2, mx + half, mz + w / 2)))
         whole = unary_union([rotate(box(*r), a, origin=o, use_radians=True) for a, o, r in plan])
         poly = whole.buffer(0.4, join_style="mitre").buffer(-0.4, join_style="mitre").simplify(0.15)
+        assert poly.geom_type == "Polygon", f"{ref}: its wings do not touch"
         ring, own = np.array(poly.exterior.coords[:-1]), np.zeros(2)
         x0, z0, x1, z1 = poly.bounds
     elif len(rects) > 1 and missed(poly, plan) > 0.08 and len(bends(poly)) > 1:
@@ -264,7 +267,8 @@ for k, (b, (centre, own)) in enumerate(zip(buildings, found)):
         h = dsm.at(gx[keep] + own[0], gz[keep] + own[1]) - base
         good = np.isfinite(h)
         if wings:
-            roof = dict(roof=wings[n][5], turn=0, eave=wings[n][6], ridge=wings[n][7], rms=0.3)
+            up = base if fact.get("level") else 0   # heights given above the sea, not above the ground
+            roof = dict(roof=wings[n][5], turn=0, eave=wings[n][6] - up, ridge=wings[n][7] - up, rms=0.3)
         else:
             roof = fit(u[keep][good], v[keep][good], h[good], length, width) if good.sum() >= 6 else None
         if roof is None or not 1.6 < roof["ridge"] < 25 or roof["eave"] < 1.2:
