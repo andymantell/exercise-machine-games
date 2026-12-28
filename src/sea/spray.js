@@ -48,7 +48,7 @@ void main() {
   vec3 V = normalize(vec3((gl_FragCoord.xy / uRes * 2.0 - 1.0) / vec2(projectionMatrix[0][0], projectionMatrix[1][1]), -1.0)), S = (viewMatrix * vec4(uSunDir, 0.0)).xyz;
   float lit = 0.62 + 0.28 * dot(vQ, normalize(S.xy + 1e-4)) + 0.10 * clamp(thick, 0.0, 1.0), through = pow(max(dot(V, S), 0.0), 5.0) * 0.8;
   vec3 c = 0.86 * 0.31831 * (uSunColor * (lit + through) + uSkyE * (0.88 + 0.12 * vQ.y)); float f = vD * uFogDensity;
-  o = vec4(mix(uFogColor, c, exp(-f * f)), a);
+  o = vec4(mix(uFogColor, c, exp(-1.978 * f)), a);
 #ifdef TONE_MAPPING
   o.rgb = toneMapping(o.rgb);
 #endif

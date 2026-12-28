@@ -65,6 +65,7 @@ export async function createSea({ renderer, scene, env, bathymetry = () => -20, 
   const soft = /swiftshader|llvmpipe|software/i.test(gpuExt ? gl.getParameter(gpuExt.UNMASKED_RENDERER_WEBGL) : '');
   const d = DETAIL[query?.get('water')] ?? DETAIL[machine(gpuExt ? gl.getParameter(gpuExt.UNMASKED_RENDERER_WEBGL) : '')];
   const sky = new Sky(renderer, env, { width: +(query?.get('sky') ?? 0) || (soft ? 1024 : d.sky) });
+  env.sky = sky.uniforms; // for what mirrors it (scenery/close.js)
   const gpu = new SeaGpu(renderer, { n: d.cells });
   gpu.setGround(heights, low);
   // Solved water round the eye, on trial: made when first asked for, by ?near or solve(). ?near=512,1 for 512 cells across of 1 m.

@@ -2,6 +2,7 @@
 // raised), and pictures of each point's own colour, the way it faces and its distance, as the game's own shaders make them but unlit.
 // Everything is put back as it was. The path tracer cannot read our shaders, so it is given their answers.
 import * as THREE from 'three';
+import { air } from '../app/air.js';
 
 const VERT = '\nvarying vec3 vCapP; varying vec3 vCapN; varying vec4 vCapC; varying vec2 vCapU;', FRAG = '\nuniform float uCap;';
 const swap = (code, from, to) => { if (!code.includes(from)) throw new Error(`the photo button no longer knows this shader: ${from}`); return code.replace(from, to); };
@@ -54,28 +55,30 @@ export async function capture({ ctx, sea, scenery, geography }, { width: W, heig
     if (k) (parts[tag] ??= []).push(k === d.length ? d : d.slice(0, k));
   };
 
+  // Every look's roughness is under 1. One of three.js's own standard materials adds a whole number: 1, and up to 6 more the more it is metal.
   // Teach every look to give up its colour and its triangles.
   const seen = new Set(), skipped = new Set(), copies = [];
   const teach = (m) => {
     if (seen.has(m)) return; seen.add(m);
     if (m.isShaderMaterial || !(m.isMeshStandardMaterial || m.isMeshLambertMaterial || m.isMeshPhongMaterial)) { skipped.add(m); return; }
-    const old = m.onBeforeCompile, own = Object.hasOwn(m, 'onBeforeCompile'), key = m.customProgramCacheKey, ownKey = Object.hasOwn(m, 'customProgramCacheKey'), name = key.call(m);
+    const old = m.onBeforeCompile, had = Object.hasOwn(m, 'onBeforeCompile'), key = m.customProgramCacheKey, ownKey = Object.hasOwn(m, 'customProgramCacheKey'), name = key.call(m);
     m.onBeforeCompile = (s, x) => {
       old.call(m, s, x); s.uniforms.uCap = u;
+      const own = m.isMeshStandardMaterial, head = own ? `\nuniform vec3 uCapTint;${m.map ? ' uniform sampler2D map;' : ''}` : ''; if (own) s.uniforms.uCapTint = { value: m.color };
       const grass = s.vertexShader.includes('vBlade ='), leaf = s.vertexShader.includes('vLeaf =');
-      s.vertexShader = swap(swap(s.vertexShader, '#include <common>', '#include <common>' + VERT), '#include <fog_vertex>', `#include <fog_vertex>
+      s.vertexShader = swap(swap(s.vertexShader, '#include <common>', '#include <common>' + VERT + head), '#include <fog_vertex>', `#include <fog_vertex>
         vCapP = transpose(mat3(viewMatrix)) * mvPosition.xyz; vCapN = normalize(transpose(mat3(viewMatrix)) * transformedNormal);
         vCapU = ${leaf ? 'uv' : 'vec2(0.0)'}; vCapC = vec4(${grass ? 'vBlade' : 'vec3(1.0)'}, ${leaf ? 'vLeaf' : '0.0'});
         #if defined( USE_COLOR ) || defined( USE_COLOR_ALPHA ) || defined( USE_INSTANCING_COLOR )
           vCapC.rgb *= vColor.rgb;
-        #endif`);
-      const rough = m.isMeshStandardMaterial ? 'roughnessFactor' : s.fragmentShader.includes('float shine = 0.0;') ? 'mix(0.85, 0.04, shine)' : '0.85';
+        #endif${own ? '\nvCapC.rgb *= uCapTint;' + (m.map ? '\nvCapC.rgb *= textureLod(map, vMapUv, 3.0).rgb;' : '') : ''}`);
+      const rough = m.isMeshStandardMaterial ? '(min(roughnessFactor, 0.99) + 1.0 + floor(metalnessFactor * 6.0 + 0.5))' : s.fragmentShader.includes('float shine = 0.0;') ? 'mix(0.85, 0.04, shine)' : '0.85';
       s.fragmentShader = swap(swap(s.fragmentShader, '#include <common>', '#include <common>' + FRAG), '#include <dithering_fragment>', `#include <dithering_fragment>
         if (uCap > 0.5 && uCap < 1.5) gl_FragColor = vec4(diffuseColor.rgb, length(vViewPosition));
         if (uCap > 1.5) gl_FragColor = vec4(inverseTransformDirection(normal, viewMatrix), ${rough});`);
     };
     m.customProgramCacheKey = () => 'photo ' + name; m.needsUpdate = true;
-    undo.push(() => { if (own) m.onBeforeCompile = old; else delete m.onBeforeCompile; if (ownKey) m.customProgramCacheKey = key; else delete m.customProgramCacheKey; m.needsUpdate = true; });
+    undo.push(() => { if (had) m.onBeforeCompile = old; else delete m.onBeforeCompile; if (ownKey) m.customProgramCacheKey = key; else delete m.customProgramCacheKey; m.needsUpdate = true; });
   };
 
   const ear = listen(gl, take), target = new THREE.WebGLRenderTarget(W, H, { type: THREE.HalfFloatType, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, depthTexture: new THREE.DepthTexture(W, H, THREE.UnsignedIntType) });
@@ -152,7 +155,7 @@ export async function capture({ ctx, sea, scenery, geography }, { width: W, heig
     const turn = new THREE.Matrix4().makeRotationFromQuaternion(c.getWorldQuaternion(new THREE.Quaternion())).invert(); // the eye is at nought
     return { W, H, soups, albedo: shot[0], normal: shot[1], sky: skyPx, w: w1, h: h1, clip: new THREE.Matrix4().multiplyMatrices(c.projectionMatrix, turn).toArray(),
       camera: { turn: c.getWorldQuaternion(new THREE.Quaternion()).toArray(), fov: c.fov }, sunDir: env.uniforms.uSunDir.value.toArray(), sunColor: env.uniforms.uSunColor.value.toArray(),
-      fog: env.uniforms.uFogDensity.value, fogColor: env.uniforms.uFogColor.value.toArray(), exposure: r.toneMappingExposure };
+      fog: env.uniforms.uFogDensity.value, fogColor: env.uniforms.uFogColor.value.toArray(), fogGlow: [...air.glow], exposure: r.toneMappingExposure };
   } finally {
     ear.on = false; ear.end(); for (const f of undo.reverse()) f(); for (const g of copies) g.dispose();
     target.depthTexture.dispose(); target.dispose();

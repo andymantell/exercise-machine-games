@@ -1,0 +1,32 @@
+// The modelled things (src/scenery/close.js) and the haze (src/app/air.js).
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import test from 'node:test';
+import * as THREE from 'three';
+import { air, fit, glow } from '../src/app/air.js';
+import { lay, PLACES } from '../src/scenery/close.js';
+
+const json = (f) => { const b = readFileSync(new URL(`../public/models/close/${f}.glb`, import.meta.url)); return JSON.parse(b.subarray(20, 20 + b.readUInt32LE(12)).toString()); };
+const triangles = (g) => g.meshes.flatMap((m) => m.primitives).reduce((n, p) => n + g.accessors[p.indices].count / 3, 0);
+
+test('every modelled thing has its full version, and a light one a phone can carry', () => {
+  for (const { name } of PLACES) {
+    const full = json(name), lite = json(`${name}-lite`);
+    assert.ok(triangles(lite) <= 6000, `${name}: ${triangles(lite)} triangles`); assert.ok(triangles(full) > triangles(lite) * 1.5, name);
+    assert.equal(lite.images, undefined, `${name}: the light one has no pictures`); assert.equal(full.images.length, 3);
+  }
+});
+
+test('a thing lies on the ground beneath it and points where it is told', () => {
+  const m = lay({ x: 10, z: 20, turn: 0.5, long: 6 }, (x) => 3 + x * 0.1), at = (u, h, v) => new THREE.Vector3(u, h, v).applyMatrix4(m);
+  assert.ok(Math.abs(m.determinant() - 1) < 1e-9);
+  for (const [u, v] of [[0.5, 0], [4, 0.9], [4, -0.9]]) { const p = at(u, 0, v); assert.ok(Math.abs(p.y - 3 - p.x * 0.1) < 0.01, `${p.y}`); }
+  const bow = at(1, 0, 0).sub(at(0, 0, 0)); assert.ok(Math.abs(Math.atan2(bow.z, bow.x) - 0.5) < 0.01);
+});
+
+test('the haze is split into an even part and a glow about the sun', () => {
+  const n = 64, sun = new THREE.Vector3(0.8, 0.1, -0.59).normalize(), row = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++) { const az = ((i + 0.5) / n - 0.5) * 2 * Math.PI, g = glow(Math.sin(az) * sun.x - Math.cos(az) * sun.z); for (let k = 0; k < 3; k++) row[i * 3 + k] = [0.3, 0.4, 0.5][k] + [2, 1.5, 1][k] * g; }
+  fit(row, n, sun).forEach((v, k) => assert.ok(Math.abs(v - [0.3, 0.4, 0.5][k]) < 1e-3));
+  [2, 1.5, 1].forEach((v, k) => assert.ok(Math.abs(air.glow[k] - v) < 1e-2));
+});

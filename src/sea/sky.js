@@ -5,9 +5,11 @@
 // a time, and the picture eases from one map to the next, so the clouds drift without costing a frame.
 // Approximations, stated: cloud shapes are noise and not that day's; clouds do not shade the sea one by one.
 import * as THREE from 'three';
+import { fit } from '../app/air.js';
 import { Pass } from './pass.js';
 import { sunAt } from './sun.js';
 
+const FULL = 2.6; // the light on level ground, in the same units, that needs no opening of the eye
 export const SUN_E = 4.6; // the sun's strength above the air, in the scene's light units (three's directional light)
 
 // Direction to map and back. The map's rows bunch toward the horizon, where the eye is.
@@ -207,13 +209,13 @@ export class Sky {
     const { renderer: r, env, small, c } = this, W = 64, H = 16, px = new Float32Array(W * H * 4);
     this.shrink.uniforms.uMap.value = this.maps[0].texture;
     this.shrink.render(r, small); r.readRenderTargetPixels(small, 0, 0, W, H, px);
-    const sum = [0, 0, 0], hor = [0, 0, 0], zen = [0, 0, 0]; let hz = 0, zn = 0;
+    const sum = [0, 0, 0], row = new Float32Array(W * 3), hor = [0, 0, 0], zen = [0, 0, 0]; let hz = 0, zn = 0;
     for (let j = 0; j < H; j++) {
       const v = (j + 0.5) / H, e0 = (j / H) ** 2 * Math.PI / 2, e1 = ((j + 1) / H) ** 2 * Math.PI / 2, el = v * v * Math.PI / 2;
       const w = ((Math.sin(e1) ** 2 - Math.sin(e0) ** 2) * Math.PI) / W; // cosine-weighted solid angle
       for (let i = 0; i < W; i++) for (let k = 0; k < 3; k++) {
         const q = px[(j * W + i) * 4 + k];
-        sum[k] += q * w; if (j === 2 || j === 3) { hor[k] += q; hz += 1 / 3; } if (j > 11) { zen[k] += q; zn += 1 / 3; }
+        sum[k] += q * w; if (j === 2 || j === 3) { hor[k] += q; hz += 1 / 3; row[i * 3 + k] += q / 2; } if (j > 11) { zen[k] += q; zn += 1 / 3; }
       }
     }
     const s = env.uniforms.uSunDir.value, air = this.sunColour(s.y), fog = c.visibility < 3000 ? Math.exp(-3 * 120 / c.visibility / Math.max(s.y, 0.05)) : 1;
@@ -227,8 +229,11 @@ export class Sky {
     const g = Math.max(...sum), f = sum.map((x) => x / g);
     env.hemi.color.setRGB(...f); env.hemi.intensity = g;
     env.hemi.groundColor.setRGB(...f.map((x, k) => x * [0.10, 0.13, 0.15][k] + (air[k] * SUN_E * through * Math.max(s.y, 0) * 0.05) / g));
+    // An eye opens as the light goes: some of the way, so that evening is still darker than noon.
+    const lum = (v) => 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2], fall = lum(sum) + lum(air) * SUN_E * through * Math.max(s.y, 0);
+    r.toneMappingExposure = Math.min(2.4, Math.max(1, (FULL / Math.max(fall, 1e-3)) ** 0.42)); this.fall = fall;
     env.uniforms.uSkyHorizon.value.setRGB(...hor.map((x) => x / hz)); env.uniforms.uSkyTop.value.setRGB(...zen.map((x) => x / zn));
-    env.uniforms.uFogColor.value.setRGB(...hor.map((x) => x / hz));
+    env.uniforms.uFogColor.value.setRGB(...fit(row, W, s)); // and what glows round the sun goes to app/air.js
     env.uniforms.uFogDensity.value = 1.978 / c.visibility; // 2 % contrast left at the visibility (Koschmieder)
   }
   sunColour(sinEl) {

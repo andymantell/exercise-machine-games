@@ -1,6 +1,7 @@
 // The light and air everything shares. Shaders take these uniform objects as they are (do not copy the values), so
 // one change to the sun or the haze reaches the sea, the land and the boats together.
 import * as THREE from 'three';
+import './air.js';
 import { makeShade } from './shade.js';
 
 export function makeEnv(scene) {
