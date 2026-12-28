@@ -13,6 +13,7 @@
 //   setCarve(fn)          the scenery's say in where the land is not drawn, under its quays (mesh.js)
 //   heights               the maps themselves (heights.js)
 import * as THREE from 'three';
+import { CloseLand } from './close.js';
 import { Heights } from './heights.js';
 import { LandMesh } from './mesh.js';
 import { plainGround } from './ground.js';
@@ -23,8 +24,9 @@ const FINE_REACH = 1500; // m
 export async function createGeography(ctx) {
   const { camera } = ctx;
   const dir = `${import.meta.env.BASE_URL}scilly/`;
-  const heights = await Heights.load((name) => fetch(dir + name));
-  const land = new LandMesh(heights, plainGround());
+  const [heights, list] = await Promise.all([Heights.load((name) => fetch(dir + name)), fetch(`${dir}close.json`).then((r) => r.json())]);
+  const land = new LandMesh(heights, plainGround()), canvas = ctx.renderer?.domElement;
+  land.setClose(new CloseLand({ list, dir: new URL(dir, document.baseURI).href, tall: () => canvas?.height || 1080, group: land.group }));
   const n = heights.nBase, metres = Float32Array.from(heights.baseMap, (h) => h * heights.step);
   const texture = new THREE.DataTexture(metres, n, n, THREE.RedFormat, THREE.FloatType);
   texture.needsUpdate = true;
@@ -51,7 +53,7 @@ export async function createGeography(ctx) {
     update(_, dt, sea, time) {
       const p = camera.position;
       if (eye.distanceToSquared(p) > 900 || heights.pending.size) { eye.copy(p); heights.want(p.x, p.z, FINE_REACH); }
-      land.update(p, first ? Infinity : 3);
+      land.update(p, first ? Infinity : 3, camera.fov);
       first = false;
       if (ctx.year !== marked) mark();
       marks.update(camera, sea, time);
@@ -59,7 +61,7 @@ export async function createGeography(ctx) {
     // For tools: everything near a point at full detail before a still is taken.
     async settle(p = camera.position) {
       for (let i = 0; i < 12; i++) await heights.want(p.x, p.z, FINE_REACH);
-      land.update(p, Infinity);
+      while (land.update(p, Infinity, camera.fov) + land.close.wanted.length) await new Promise((r) => { setTimeout(r, 10); });
     },
   };
 }
