@@ -27,6 +27,7 @@ import { sessionMenu, sessionPanel, summaryHtml, fmtTime } from './workout/ui.js
 import { MachineLog } from './workout/machine-log.js';
 import { Coach } from './workout/coach.js';
 import { Fly, where } from './debug/fly.js';
+import { createBench } from './debug/bench.js';
 import { Comments } from './debug/comment.js';
 import { Picker } from './debug/pick.js';
 import { Review } from './debug/review.js';
@@ -221,9 +222,6 @@ async function start() {
     $('#loading').hidden = true;
   }
 
-  let fps = null;
-  if (q.has('fps')) document.body.append((fps = Object.assign(document.createElement('div'), { id: 'fps', n: 0, t: performance.now() })));
-
   const clock = new THREE.Clock(), wet = {}, tip = new THREE.Vector3(), vel = new THREE.Vector3();
   const ground = (x, z) => Math.max(geography.heightAt(x, z), sea.sample(x, z, time, wet).y);
   const surface = (x, z) => sea.sample(x, z, time, wet).y;
@@ -242,6 +240,7 @@ async function start() {
   };
   function frame() {
     if (comments.busy) { requestAnimationFrame(frame); return; } // all stands still for a comment
+    bench?.begin();
     const dt = fixedDt || Math.min(clock.getDelta(), 1 / 15);
     controls.update();
     const { race, crews, marks, spectators, player } = fleet, { hull } = player;
@@ -305,15 +304,12 @@ async function start() {
     if (strip && !finished) strip(race, year); // none until the crews are on the water
 
     sea.render(scene, camera);
-    if (fps && ++fps.n && performance.now() - fps.t > 1000) {
-      const i = renderer.info.render;
-      fps.textContent = `${Math.round((fps.n * 1000) / (performance.now() - fps.t))} fps · ${i.triangles.toLocaleString()} tris · ${i.calls} calls · ${gpuName}`;
-      fps.n = 0; fps.t = performance.now();
-    }
+    bench?.end();
     if (!q.has('shot')) requestAnimationFrame(frame);
   }
   // Tools for looking closely: F flies, C comments, R goes back over the comments (docs/debug-tools.md).
   const fly = new Fly(camera, renderer.domElement, () => !comments.busy);
+  const bench = q.has('fps') || q.has('bench') ? createBench({ renderer, gpuName, camera, tour: q.has('bench'), look: (place) => fly.begin(place) }) : null;
   const picker = new Picker({ camera, scene, sea, geography, scenery, year: () => year, named: () => [
     ...fleet.race.boats.map((b) => [b.model, b.boat.name]), ...(fleet.spectators?.boats ?? []).map((b) => [b.model, b.boat.name]),
     [fleet.crews.group, 'a crew'], ...(fleet.marks ? [[fleet.marks.group, 'a race mark']] : []), [scillonian.group, scillonian.ship.boat?.name ?? 'the Scillonian'],

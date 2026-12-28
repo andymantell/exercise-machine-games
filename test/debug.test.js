@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import * as THREE from 'three';
 import { gridRef, where } from '../src/debug/fly.js';
+import { facing, middle, tell } from '../src/debug/bench.js';
 import { buildingAt, outside, Picker } from '../src/debug/pick.js';
 import { onWhat } from '../src/debug/comment.js';
 import { reshape, said, spotOf, stateOf } from '../src/debug/talk.js';
@@ -71,4 +72,14 @@ test('a box keeps to the same thing on a screen of another shape', () => {
   const b = [0.25, 0.2, 0.75, 0.6];
   assert.deepEqual(reshape(b, [1600, 900], [1280, 720]), b);
   assert.deepEqual(reshape(b, [1600, 800], [800, 800]), [0, 0.2, 1, 0.6]);
+});
+
+test('the bench looks at what it says, and tells what it measured', () => {
+  const eye = [420, 2, -680], target = [300, 8, -520], [x, y, z, yaw, pitch] = facing(eye, target);
+  const c = new THREE.PerspectiveCamera(); c.position.set(x, y, z); c.rotation.set(pitch, yaw, 0, 'YXZ');
+  const want = new THREE.Vector3(...target).sub(new THREE.Vector3(...eye)).normalize();
+  assert.ok(c.getWorldDirection(new THREE.Vector3()).distanceTo(want) < 1e-6);
+  assert.equal(middle([3, 1, 2]), 2); assert.equal(middle([]), null);
+  const said = tell({ gap: [20, 20, 40], cpu: [5], gpu: [], calls: [300], triangles: [1.5e6] });
+  assert.match(said, /^50 fps \(slow frames 40\.0 ms\).*script 5\.0 ms.*time not given.*300 draws.*1\.50 M/);
 });
