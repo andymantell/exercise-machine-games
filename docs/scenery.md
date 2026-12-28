@@ -266,7 +266,7 @@ back by what stands about it, as the walls already did, so shade is not black.
 the eye, wider from high up. They hold what stands still (land, buildings, walls, plants, boulders, anything in the land's or the scenery's group with
 `castShadow`), and are drawn again only when the eye has moved well across them, the sun has moved or what stands there has changed. A shader that is
 not three.js's own can read them from `env.shade.lights`: `shadow.map.depthTexture` (depths compared by the card), `shadow.matrix`, and
-`shadow.camera.right` for the half width. Phones get maps of half the size. What this costs on a real graphics card has not been measured yet.
+`shadow.camera.right` for the half width. Phones get maps of half the size. Rowing past, they are drawn again about 20 times in 100 m, never two in a frame (it was 100 before 28 December 2026: leaves and boulders coming and going counted as a change). A phone has not been timed.
 
 ## Rock close to
 
