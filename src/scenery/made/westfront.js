@@ -83,8 +83,8 @@ function mermaid(m) {
   for (const u of [long - 0.7, long - 2.2]) m.skylight(f, { u0: u - 0.35, u1: u + 0.35, mid: 0, ridge: 15.4, o: half, y: 12.85, from: 0.55, to: 0.8 });
   m.chimney(f, { u: 0.35, o: 0, y0: 14.5, y1: 16.1, l: 1.1, w: 0.6, look: STONE });
   const b0 = long - 5.1, b1 = long - 0.2; // the board with its name, under the eaves towards the quay
-  m.box(f, b0, b1, half, half + 0.08, 10.95, 12.15, LOOK.black, { under: true });
-  lettering(m, f, 'MERMAID INN', { mid: (b0 + b1) / 2, o: half + 0.09, y: 11.55, high: 0.42 }); lettering(m, f, 'BAR & RESTAURANT', { mid: (b0 + b1) / 2, o: half + 0.09, y: 11.13, high: 0.2 });
+  for (const [c, y0, y1] of [[0, 11.12, 11.98], [0.17, 10.95, 12.15]]) m.box(f, b0 + c, b1 - c, half, half + 0.08, y0, y1, LOOK.black, { under: true }); // its corners cut square
+  lettering(m, f, 'mermaid inn', { mid: (b0 + b1) / 2, o: half + 0.09, y: 11.64, high: 0.35, wide: 3.75 }); lettering(m, f, 'mermaid bar', { mid: (b0 + b1) / 2, o: half + 0.09, y: 11.18, high: 0.24, wide: 3.55, look: { layer: LAYER.render, color: lin(0xb4b3b2) } });
 
   // The wing. Its stone goes up to the floor; above that it is hung with slates, under a black fascia.
   const E = [169.3, -714.6], C = [165.5, -720.3], W = [155.5, -717.2], foot = 0.4, floor = 7.1, top = 8.5, e = side(E, C), q = side(C, W);
@@ -225,7 +225,7 @@ function atlantic(m) {
   for (const u of [0, 2.75, 5.5, 8.25, 10.98]) { post(s.f, u, 0); post(s.f, u, -4.2); }
   post(q.f, 3.7, 0, 0.5); post(q.f, 5.9, 0, 0.8); m.wall(s.f, { u0: 0, u1: s.long, o: -7.0, y0: -0.2, top: [[0, y], [s.long, y]], look: STONE }); m.box(q.f, 6.6, q.long, -3, -0.05, 0.6, y, STONE);
   // its name, its pipes, the glass round the terrace
-  m.box(s.f, 3.2, 8.0, 0, 0.07, 5.6, 6.22, LOOK.black, { under: true }); lettering(m, s.f, 'ATLANTIC HOTEL', { mid: 5.6, o: 0.08, y: 5.73, high: 0.36 });
+  m.box(s.f, 3.2, 8.0, 0, 0.07, 5.6, 6.22, LOOK.black, { under: true }); lettering(m, s.f, 'atlantic hotel', { mid: 5.6, o: 0.08, y: 5.73, high: 0.38, wide: 4.5 });
   for (const u of [2.88, 8.55]) drain(m, s.f, u, 0, 2.9, 5.55);
   const STEEL = { layer: LAYER.render, color: lin(0xb6bfc0) }, PANE = { layer: LAYER.render, color: lin(0xa9bcbd) };
   for (const [p, a, b] of [[s, 0, s.long], [q, 0, 3.4]]) { m.box(p.f, a, b, -0.14, -0.09, 7.38, 7.44, STEEL, { under: true, back: true }); if (m.level > 1) for (let u = a; u <= b + 0.01; u += (b - a) / Math.round((b - a) / 1.35)) m.box(p.f, u - 0.025, u + 0.025, -0.14, -0.09, top, 7.4, STEEL, { back: true }); m.box(p.f, a, b, -0.12, -0.11, 6.6, 6.68, PANE, { back: true, under: true }); }
@@ -258,5 +258,4 @@ export const WEST_FRONT = {
   992434323: (mesh, level, b, Maker) => flats(new Maker(mesh, level)),
   2326999223: (mesh, level, b, Maker) => atlantic(new Maker(mesh, level)),
   // The hotel's stone house: black bargeboards, a white door on to the terrace.
-  2326999222: { edit: (b) => ({ ...b, stacks: [], blocks: b.blocks.map((k) => ({ ...k, cover: OLD })), fronts: put(b, [[201.3, -636.1, 7, 1.0, 1.1, 1], [199.5, -639, 7, 0.5, 0.8, 1], [198.6, -640.5, 7, 0.6, 1.0, 1], [195.9, -642.7, 6.1, 0.8, 2.0, 1], [194.6, -641.9, 7.1, 0.7, 1.2, 1], [194.6, -641.9, 9.2, 0.6, 0.8, 1]]), trim: { board: LOOK.black, gutter: LOOK.white, tiles: LOOK.lichen } }) },
 };

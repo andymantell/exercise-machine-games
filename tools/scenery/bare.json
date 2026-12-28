@@ -2,6 +2,16 @@
  "about": "Where what the survey shows standing is neither plant nor rock but something made (src/scenery/made): plants.py and rocks.py leave these out. Lines are [x, z, ...], with the metres each side.",
  "rings": [
   {
+   "what": "The garden wall and planting on Hugh Street, set by hand from photographs (P190, P214)",
+   "wide": 4,
+   "line": [[180.5, -611], [178, -620], [177, -628], [176.2, -640]]
+  },
+  {
+   "what": "Hugh Street itself, clear from wall to wall",
+   "wide": 5,
+   "line": [[180.4, -640], [183.4, -625], [190, -611]]
+  },
+  {
    "what": "The boat park at Par Beach: hulls and trailers, not rocks or bushes",
    "wide": 13,
    "line": [[2972, -5268], [2990, -5276], [3004, -5250]]
