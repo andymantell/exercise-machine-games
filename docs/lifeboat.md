@@ -21,7 +21,7 @@ Not done: she does not put to sea, and she lies to the wind only, not the tide.
 |---|---|
 | Which boat, her dates, size, draught (1.78 m) | Wikipedia, "St Mary's Lifeboat Station" and "Severn-class lifeboat"; the RNLI's page for St Mary's |
 | Heights and lengths | a side elevation of the class (the-blueprints.com), 1500 pixels long |
-| The hull's edge from above, the line of the bow, spray rails, draught marks, bollards | the RNLI's general arrangement of the class, drawing 1702/02/01A, sent by Andy on 2026-12-28. The model's outline laid over it agrees to about 0.1 m from the side; house, windows, rails and bridge needed no change |
+| The hull's edge from above, the line of the bow, spray rails, draught marks, bollards | the RNLI's general arrangement of the class, drawing 1702/02/01A, sent by Andy on 2026-12-28. The heights and lengths from the older elevation are moved on to it by a smooth field through measured points (`WARP` and `fitted()`), and the house is 9 cm narrower each side than photos had suggested. Laid over it, side and plan, the model agrees to about 2 to 3 cm by eye, which is the width of a pixel on the copy we have. The fore rails follow photos of her instead |
 | Paint and lettering | the RNLI's photo of April 2025 by Nicholas Leach; Flickr photos of her from 2011 to 2019 (49784707791 and 41805083910 are the best) |
 | Deck, bridge, stern, boat deck | the same; sister boats on Flickr (Osier, 17-26 at Mallaig) and in a sale's photos of ON 1254 |
 | Mooring buoy and bridles | Flickr 41805083910, May 2018 |
