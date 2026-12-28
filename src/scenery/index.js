@@ -15,6 +15,7 @@ import { sceneryMaterial } from './material.js';
 import { createMoored } from './moored.js';
 import { createPlants } from './plants.js';
 import { carver } from './quays.js';
+import { FEET } from './made/feet.js';
 import { createRocks } from './rocks.js';
 import { createSlabs } from './slabs.js';
 import { BuiltStream } from './stream.js';
@@ -40,7 +41,7 @@ export async function createScenery(ctx, geography) {
   for (const g of [plants.group, rocks.group]) g.traverse((o) => { if (o.isMesh) o.castShadow = o.receiveShadow = true; });
   plants.close.traverse((o) => { o.castShadow = false; });
   geography.setMaterial?.(ground);
-  geography.setCarve?.(carver(quayFile.quays, geography.heightAt));
+  geography.setCarve?.(carver([...quayFile.quays, ...FEET], geography.heightAt));
   const grass = geography.land && ctx.renderer ? await createGrass(ctx, geography) : null; if (grass) group.add(grass.group);
   const moored = createMoored(stuff, geometry, geography.heightAt); group.add(moored.group);
   for (const g of [plants.group, rocks.group]) g.updateMatrixWorld = () => {}; // thousands of blocks that never move and stand where they are made

@@ -88,9 +88,10 @@ export function addQuays(cells, quays, year) {
 
 // The land's own shape of a quay is a ridge of points 2 m apart, so it is drawn sunk under the real one. Returns
 // carve(x, z, y, cell): the height to draw the land at. Near a quay's edge coarse land is sunk too, or it would poke out.
+// A building at the back of a beach asks for the same, with the `floor` its land is to be sunk to: the survey runs the ground up over its foot.
 export function carver(quays, heightAt) {
   const near = new Map(), key = (x, z) => (Math.round(x / 2) + 8192) * 16384 + Math.round(z / 2) + 8192, SUNK = -3;
-  for (const { ring } of quays) {
+  for (const { ring, floor = SUNK } of quays) {
     const xs = ring.map((p) => p[0]), zs = ring.map((p) => p[1]), R = 7;
     for (let x = Math.floor((Math.min(...xs) - R) / 2) * 2; x <= Math.max(...xs) + R; x += 2) for (let z = Math.floor((Math.min(...zs) - R) / 2) * 2; z <= Math.max(...zs) + R; z += 2) {
       let inside = false, d = 1e9, away;
@@ -102,13 +103,13 @@ export function carver(quays, heightAt) {
         if (e < d) { d = e; away = [ex / (e || 1), ez / (e || 1)]; }
       }
       if (inside) d = 0;
-      if (d <= R && !(near.get(key(x, z))?.d < d)) near.set(key(x, z), { d, away });
+      if (d <= R && !(near.get(key(x, z))?.d < d)) near.set(key(x, z), { d, away, floor });
     }
   }
   return (x, z, y, cell) => {
     const n = near.get(key(x, z));
-    if (!n || y < SUNK) return y;
-    if (n.d <= (cell > 4 ? cell * 0.75 : 0.3)) return SUNK;
+    if (!n || y < n.floor) return y;
+    if (n.d <= (cell > 4 ? cell * 0.75 : 0.3)) return n.floor;
     return n.d < 3.9 ? Math.min(y, heightAt(x + n.away[0] * 4, z + n.away[1] * 4)) : y; // the survey's smear at the wall's foot
   };
 }
