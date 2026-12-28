@@ -1,6 +1,6 @@
 # Far more detail on the islands, on a phone or a PC
 
-**Proposed 2026-12-28, nothing built yet.** Andy asked whether the islands are one massive model, whether something like Nanite
+**Started 2026-12-28, in the order at the end.** The order (buildings first, then the cluster trial) is Claude's choice and Andy may change it. Andy asked whether the islands are one massive model, whether something like Nanite
 is needed, and for far more detail from the photographs on any machine ("we're going to run into a scaling issue on even a powerful pc").
 
 ## Today
@@ -99,7 +99,7 @@ GitHub Pages allows a site of 1 GB and about 100 GB of traffic a month ([limits]
 
 ## Order
 
-1. A frame-time readout in the game, run on Andy's phone and PC, so that the budgets are real.
+1. A frame-time readout in the game (**built**: `?go&race=nut-rock&bench`), run on Andy's phone and PC, so that the budgets are real. **Waiting on those runs.**
 2. Squares, the worker and today's look as the plain and far levels. Nothing should look different.
 3. Near and full levels, tried on Hugh Town's harbour front, then every building as the photo thread reads it.
 4. The cluster trial on one headland. If it wins, use it for carns, cliffs and boulders.

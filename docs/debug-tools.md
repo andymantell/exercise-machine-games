@@ -13,6 +13,11 @@ Tools for finding what needs fixing (Andy, 2026-12-27), after the ones in Andy's
 
 All need a keyboard. They are in every build.
 
+- **`?fps`** shows frames a second, the slow frames, time spent by the script and by the graphics card, draws and triangles.
+- **`?bench`** (add `&go`, and `&race=nut-rock` for a full field) stands at five places for 12 seconds each, measures the last 6, and
+  gives a table with a button to copy it for Claude. No keyboard needed. Do not touch the page meanwhile. The graphics card's time is only given where the
+  browser offers it. `src/debug/bench.js`.
+
 ## Where a comment goes
 
 - **In the private copy on claude.ai**, straight to Claude: the picture and the note are kept in the page's own store, and a
