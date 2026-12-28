@@ -73,13 +73,13 @@ void main() {
   // It breaks in patches, here and then there, as rocks and swell happen to meet.
   if (edge.x > 0.0) {
     float patch_ = 0.6 * noise(at_ / 17.0 + vec2(0.0, uTime * 0.05)) + 0.4 * noise(at_ / 6.0 - vec2(uTime * 0.11, 0.0));
-    surf = max(surf, sqrt(edge.x) * (0.22 + 0.95 * smoothstep(0.38, 0.72, patch_ + 0.25 * clamp(m.y / (0.2 + edge.x), -1.0, 1.0))));
+    surf = max(surf, sqrt(edge.x) * (0.12 + 0.95 * smoothstep(0.5, 0.86, patch_ + 0.25 * clamp(m.y / (0.2 + edge.x), -1.0, 1.0))));
   }
   ivec2 q = c + ivec2(round(uShift));
   float old = all(greaterThanEqual(q, ivec2(0))) && all(lessThan(q, ivec2(N_))) ? texelFetch(uOld, ivec3(q, uLayer), 0).w : 0.0;
   float wake = uLayer < 3 ? min(texelFetch(uWake, ivec3(c, uLayer), 0).g, 0.9) : 0.0;
   // A whitecap falls in a couple of seconds and leaves a thinning lace behind it for several more. Beaten up by rocks it goes on for longer, thinning, and drifts off them in streaks.
-  float fade = pow(uFade, mix(old > 0.6 ? 1.6 : 0.45, old > 0.55 ? 0.35 : 0.11, smoothstep(0.02, 0.3, edge.y)));
+  float fade = pow(uFade, mix(old > 0.6 ? 1.6 : 0.45, old > 0.45 ? 0.9 : 0.2, smoothstep(0.02, 0.3, edge.y)));
   float foam = max(max(old * fade * uKeep, wake), max(cap, surf));
   o = vec4(g, J, foam);
 }`;

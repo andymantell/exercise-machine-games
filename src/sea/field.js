@@ -110,7 +110,7 @@ export function swellField({ ground, level = 0, comps, hs, area, dx = 15, margin
 
 // White water along the shore, two bytes a ground cell: how much of the sea's edge is kept white by waves meeting it, from
 // the distance to dry land and the height of the waves arriving; and how far the bubbles beaten in there carry, where foam
-// lasts longer. By eye: a band a few metres wide in a light sea, 30 m or so where two metre waves come in. `fine(x, z)`
+// lasts longer. By eye: a band a few metres wide in a light sea, 20 m or so where two metre waves come in. `fine(x, z)`
 // gives heights between the cells, so single rocks smaller than a cell are found too.
 export function shoreField({ heights, level, area, hs, fine }) {
   const { n, size, x0, z0 } = area, c = size / (n - 1), D = new Float32Array(n * n), out = new Uint8Array(n * n * 2), d2 = c * Math.SQRT2;
@@ -136,7 +136,7 @@ export function shoreField({ heights, level, area, hs, fine }) {
   }
   for (let o = 0; o < D.length; o++) {
     if (D[o] > wide) continue;
-    const h = H[o], s = Math.min(1, Math.max(0, (h - 0.08) / 1.1)), r = Math.max(0, D[o] - c * 0.5) / (7 + 13 * h);
+    const h = H[o], s = Math.min(1, Math.max(0, (h - 0.08) / 2)), r = Math.max(0, D[o] - c * 0.5) / (4 + 9 * h);
     out[o * 2] = 255 * s * (2 - s) * Math.exp(-r * r);
     out[o * 2 + 1] = 255 * s * (2 - s) * Math.exp(-D[o] / (30 + 50 * h));
   }
