@@ -107,6 +107,7 @@ Of all the land, 5% has a close photograph, 21% a fair one, 37% only a far one, 
 | [ ] | G8 | **Slippen**, dated, 1963 to about 1985, in Scilly or away | when she came home for good is not settled |
 | [ ] | G9 | **A lines plan of any gig**, or a gig ashore square on from the side, bow and stern | the hull is measured off photos, and most gigs share one shape |
 | [ ] | G10 | **Queen** (Peters, 1903), on St Martin's in 1954: any photo | not in the game |
+| [ ] | G11 | **Dolphin's gig shed at Higher Town, St Martin's, in the 1990s:** its doors, roof and colours | drawn as the building stands today |
 
 ## Ferries and launches
 
