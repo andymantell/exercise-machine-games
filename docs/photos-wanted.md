@@ -32,24 +32,24 @@ Of all the land, 4% has a close photograph, 16% a fair one, 36% only a far one, 
 
 | Near | Hectares with no fair photo | Of them, none at all |
 |---|---|---|
-| Carreg Dhu Community Garden | 53.0 of 53.0 | 38.4 |
+| Carreg Dhu Community Garden | 53.0 of 53.0 | 38.2 |
 | Newford Ponds | 46.9 of 48.0 | 37.5 |
 | Higher Moors | 38.7 of 38.7 | 35.7 |
 | Telegraph masts | 23.3 of 23.3 | 19.6 |
 | Tinkler's Hill | 22.1 of 27.6 | 9.0 |
-| Rushy Porth | 21.4 of 21.9 | 9.9 |
+| Rushy Porth | 21.4 of 21.9 | 9.7 |
 | St Martin's Church | 21.0 of 22.3 | 11.2 |
-| Beacon Hill | 20.5 of 23.4 | 4.1 |
+| Beacon Hill | 20.5 of 23.4 | 2.9 |
 | Ward Hill | 19.8 of 19.8 | 13.9 |
-| St Helen's | 18.7 of 18.7 | 9.9 |
+| St Helen's | 18.7 of 18.7 | 9.8 |
 | Garrison Tower | 18.5 of 20.8 | 11.2 |
 | Carn Vean | 18.0 of 25.2 | 12.5 |
 | Great Bay | 16.4 of 16.4 | 13.1 |
 | Site of Ennor Castle | 16.2 of 18.7 | 2.6 |
 | Tresco Abbey | 15.8 of 15.8 | 7.7 |
-| Porthloo Pool | 15.8 of 16.8 | 5.0 |
+| Porthloo Pool | 15.8 of 16.8 | 4.9 |
 | Top Rock Hill | 14.9 of 14.9 | 11.8 |
-| Vane Hill | 14.9 of 20.8 | 2.5 |
+| Vane Hill | 14.9 of 20.8 | 2.4 |
 | St Agnes Lighthouse | 14.4 of 14.6 | 10.1 |
 | Porthloo Beach | 13.9 of 15.3 | 3.1 |
 | Mount Todden Down | 13.4 of 14.9 | 10.7 |
@@ -63,7 +63,7 @@ Of all the land, 4% has a close photograph, 16% a fair one, 36% only a far one, 
 | Pentle Bay | 12.2 of 12.2 | 7.1 |
 | Abbey Pool | 12.1 of 12.2 | 6.4 |
 
-**Buildings where nothing has turned up:** 545 of the 954 whose walls or roof are guesses, seen from the water, are in no fair photograph.
+**Buildings where nothing has turned up:** 545 of the 952 whose walls or roof are guesses, seen from the water, are in no fair photograph.
 
 | Area | Buildings with nothing | Of the guessed ones there |
 |---|---|---|
@@ -91,7 +91,7 @@ Of all the land, 4% has a close photograph, 16% a fair one, 36% only a far one, 
 | Tresco Abbey and the gardens | 3 | 3 |
 | Higher Town Quay and Par Beach | 2 | 22 |
 | Lower Town, St Martin's | 2 | 20 |
-| Hugh Town, behind the fronts | 1 | 48 |
+| Hugh Town, behind the fronts | 1 | 46 |
 | Porthmellon | 1 | 20 |
 <!-- /patches -->
 
