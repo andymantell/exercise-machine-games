@@ -7,14 +7,14 @@ import { lettering } from './lettering.js';
 
 const STONE = { layer: LAYER.squared, color: lin(0xc4b7a3) }, REAR = { layer: LAYER.squared, color: lin(0xbcb1a2) }, COURSED = { layer: LAYER.squared, color: lin(0xccbda2) }, BLOCKS = { layer: LAYER.concrete, color: lin(0xc6b9a2) };
 const RENDER = { layer: LAYER.render, color: lin(0xc0b39f) }, WHITE = WALLS.white, SLATES = { layer: LAYER.slate, color: lin(0x75797b) }, ROOF = { layer: LAYER.slate, color: lin(0x6b6c68) }, OLD = { layer: LAYER.slate, color: lin(0x6a655c) };
-const FELT = { layer: LAYER.concrete, color: lin(0x8b8c88) }, DARK = { layer: LAYER.render, color: lin(0x23262a) }, BRICK = { layer: LAYER.render, color: lin(0x96695a) }, PATH = { layer: LAYER.concrete, color: lin(0xa39a8b) }, GREEN = { layer: LAYER.boards, color: lin(0x24463c) };
+const FELT = { layer: LAYER.concrete, color: lin(0x8b8c88) }, FRAME = { layer: LAYER.render, color: lin(0x8f8b80) }, DOORS = { layer: LAYER.boards, color: lin(0x77766e) }, DARK = { layer: LAYER.render, color: lin(0x23262a) }, BRICK = { layer: LAYER.render, color: lin(0x96695a) }, PATH = { layer: LAYER.concrete, color: lin(0xa39a8b) }, GREEN = { layer: LAYER.boards, color: lin(0x24463c) };
 const SASH = 'tall', PANES = { split: [0.5], vent: [0.5, 0.5], grid: [2, 2] }, TRIPLE = { split: [0.27, 0.73], vent: [0.8, 0, 0.8] };
 
 // A wall between two places, the first on the left as it is seen from outside; `far` turns a distance measured from its right-hand end.
-function side([ax, az], [bx, bz]) { const f = new Frame(ax, az, bx - ax, bz - az), long = Math.hypot(bx - ax, bz - az); return { f, long, far: (u0, u1, y0, y1, style = 2, more) => ({ u0: long - u1, u1: long - u0, y0, y1, style, ...more }) }; }
+export function side([ax, az], [bx, bz]) { const f = new Frame(ax, az, bx - ax, bz - az), long = Math.hypot(bx - ax, bz - az); return { f, long, far: (u0, u1, y0, y1, style = 2, more) => ({ u0: long - u1, u1: long - u0, y0, y1, style, ...more }) }; }
 
 // A flat-roofed block on a convex plan, its corners in order with each wall's left first. `walls[i]` = { look, holes(side) }; its roof lies `sunk` below the wall head.
-function block(m, plan, { y0, top, look, walls = [], sunk = 0.45, roof = FELT, cope = LOOK.coping, thick = 0.3 }) {
+export function block(m, plan, { y0, top, look, walls = [], sunk = 0.45, roof = FELT, cope = LOOK.coping, thick = 0.3 }) {
   const n = plan.length, lid = new Frame(0, 0, 1, 0), up = (p, y) => [p[0], p[1], y];
   plan.forEach((p, i) => {
     const s = side(p, plan[(i + 1) % n]), w = walls[i] ?? {};
@@ -26,7 +26,7 @@ function block(m, plan, { y0, top, look, walls = [], sunk = 0.45, roof = FELT, c
 }
 
 // A house under one ridge, from a to b, `half` as deep to each side. Its front is on the right hand of a to b turned to look back: n of the frame b to a.
-function house(m, a, b, half, { y0, eave, ridge, look, cover = ROOF, front = () => [], back = () => [], ends = [], verge = 0.12 }) {
+export function house(m, a, b, half, { y0, eave, ridge, look, cover = ROOF, front = () => [], back = () => [], ends = [], verge = 0.12 }) {
   const { f, long } = side(b, a), line = [[0, eave], [long, eave]];
   m.wall(f, { u0: 0, u1: long, o: half, y0, top: line, look, holes: front(long) });
   m.wall(f.back(0, -half), { u0: -long, u1: 0, y0, top: [[-long, eave], [0, eave]], look, holes: back(long) });
@@ -35,10 +35,19 @@ function house(m, a, b, half, { y0, eave, ridge, look, cover = ROOF, front = () 
   return { f, long };
 }
 
-const WET = { layer: LAYER.squared, color: lin(0x9d917d) }, stain = (m, f, u0, u1, y, o = 0) => m.flat(f, [[u0, o + 0.012, 0.3], [u1, o + 0.012, 0.3], [u1, o + 0.012, y - 0.12], [u0, o + 0.012, y]], [0, 1, 0], WET); // the foot of a wall that spring tides reach
-const drain = (m, f, u, o, y0, y1, look = LOOK.white) => { if (m.level > 1) { m.mesh.bar(f.at(u, o + 0.07, y0), f.at(u, o + 0.07, y1), 0.045, look, 6); m.box(f, u - 0.1, u + 0.1, o, o + 0.18, y1, y1 + 0.2, look, { under: true }); } };
+export const WET = { layer: LAYER.squared, color: lin(0x9d917d) }, stain = (m, f, u0, u1, y, o = 0) => m.flat(f, [[u0, o + 0.012, 0.3], [u1, o + 0.012, 0.3], [u1, o + 0.012, y - 0.12], [u0, o + 0.012, y]], [0, 1, 0], WET); // the foot of a wall that spring tides reach
+export const drain = (m, f, u, o, y0, y1, look = LOOK.white) => { if (m.level > 1) { m.mesh.bar(f.at(u, o + 0.07, y0), f.at(u, o + 0.07, y1), 0.045, look, 6); m.box(f, u - 0.1, u + 0.1, o, o + 0.18, y1, y1 + 0.2, look, { under: true }); } };
 const steps = (m, f, u0, u1, o, y0, y1, n, look = STONE) => { for (let i = 0; i < n; i++) m.box(f, u0, u1, o, o + ((n - i) * 0.3), y0, y0 + ((y1 - y0) * (i + 1)) / n - 0.001 * i, look); };
-const guess = (long, y0, high, floors, style = SASH, gap = 3.1) => { const n = Math.max(1, Math.floor(long / gap)), out = []; for (let k = 0; k < n; k++) for (const y of floors) out.push({ u0: ((k + 0.5) * long) / n - 0.5, u1: ((k + 0.5) * long) / n + 0.5, y0: y0 + y, y1: y0 + y + high, style }); return out; };
+export const guess = (long, y0, high, floors, style = SASH, gap = 3.1) => { const n = Math.max(1, Math.floor(long / gap)), out = []; for (let k = 0; k < n; k++) for (const y of floors) out.push({ u0: ((k + 0.5) * long) / n - 0.5, u1: ((k + 0.5) * long) / n + 0.5, y0: y0 + y, y1: y0 + y + high, style }); return out; };
+
+// A small inflatable standing on its stern, its inside to the sea: two tubes that meet at the bow, a grey floor, a dark board across the foot.
+function tender(m, f, u, o, y) {
+  const line = [[0.6, 0], [0.62, 1.35], [0.52, 1.85], [0.3, 2.3], [0.08, 2.48]], RUBBER = { layer: LAYER.render, color: lin(0xe9e7e0) }, FLOOR = { layer: LAYER.render, color: lin(0x4d5157) }, r = 0.17;
+  m.flat(f, [...line.map(([a, h]) => [u + a, o - 0.08, y + h + 0.1]), ...line.slice().reverse().map(([a, h]) => [u - a, o - 0.08, y + h + 0.1])], [0, 1, 0], FLOOR);
+  for (const s of [1, -1]) for (let i = 1; i < line.length; i++) { const [a, h] = line[i - 1], [b, k] = line[i], t = 0.05 / Math.hypot(b - a, k - h); m.mesh.bar(f.at(u + s * (a - (b - a) * t), o, y + h - (k - h) * t), f.at(u + s * (b + (b - a) * t), o, y + k + (k - h) * t), r, RUBBER, m.level > 1 ? 9 : 5); }
+  m.box(f, u - 0.46, u + 0.46, o - 0.12, o + 0.16, y + 0.36, y + 0.41, { layer: LAYER.boards, color: lin(0x6b5a48) }, { under: true, back: true });
+  m.box(f, u - 0.46, u + 0.46, o - 0.02, o + 0.06, y + 1.05, y + 1.27, { layer: LAYER.boards, color: lin(0x3b3f45) }, { under: true, back: true });
+}
 
 // Great squared stones in courses, each its own shade, standing round a darker heart that shows as their joints.
 function courses(m, f, u0, u1, o0, o1, y0, y1) {
@@ -51,7 +60,7 @@ function courses(m, f, u0, u1, o0, o1, y0, y1) {
   }
 }
 
-function wallTop(m, a, b, y0, y1, wide, look, y2 = y1) { // a free wall with a rough coping, from height y1 to y2
+export function wallTop(m, a, b, y0, y1, wide, look, y2 = y1) { // a free wall with a rough coping, from height y1 to y2
   const { f, long } = side(a, b), w = wide / 2;
   for (const s of [1, -1]) m.flat(f, [[0, s * w, y0], [long, s * w, y0], [long, s * w, y2], [0, s * w, y1]], [0, s, 0], look);
   for (const s of [1, -1]) m.flat(f, [[0, s * (w + 0.05), y1 - 0.02], [long, s * (w + 0.05), y2 - 0.02], [long, s * (w + 0.05), y2 + 0.1], [0, s * (w + 0.05), y1 + 0.1]], [0, s, 0], LOOK.coping);
@@ -130,12 +139,14 @@ function terrace(m) {
   m.wall(f, { u0: c0, u1: c1, o: co, y0: 3, top: [[c0, 9.2], [c1, 8.65]], look: SLATES, holes: [{ u0: c0 + 0.25, u1: c1 - 0.3, y0: 7.75, y1: 8.7 - 0.12, style: { split: [0.33, 0.67], vent: [0.55, 0.55, 0.55] } }] });
   m.flat(cl, [[0, 0, 3], [co, 0, 3], [co, 0, 9.2], [0, 0, 9.2]], [0, 1, 0], SLATES); m.flat(cr, [[0, 0, 3], [-co, 0, 3], [-co, 0, 8.65], [0, 0, 8.65]], [0, 1, 0], SLATES);
   m.flat(f, [[c0 - 0.1, 0, 9.3], [c0 - 0.1, co + 0.12, 9.3], [c1 + 0.1, co + 0.12, 8.72], [c1 + 0.1, 0, 8.72]], [0, 0, 1], LOOK.lead); m.box(f, c0 - 0.1, c1 + 0.1, co, co + 0.12, 9.05, 9.18, LOOK.white, { under: true });
-  // the boathouse, gable to the beach, with a pointed door
+  // the boathouse, gable to the beach
   const a = [174.3, -692], q = [169.4, -688.7], bh = side(q, a), wide = 2.9, g = bh.f.across(bh.long, 0, 1), high = 6.45, low = 5.0;
   m.wall(g, { u0: -wide, u1: wide, y0: 0.6, top: [[-wide, low], [0, high], [wide, low]], look: COURSED });
   for (const s of [1, -1]) { m.flat(bh.f, [[0, s * wide, 1.4], [bh.long, s * wide, 0.6], [bh.long, s * wide, low], [0, s * wide, low]], [0, s, 0], COURSED); m.flat(bh.f, [[0, 0, high + 0.08], [bh.long - 0.25, 0, high + 0.08], [bh.long - 0.25, s * (wide + 0.12), low + 0.02], [0, s * (wide + 0.12), low + 0.02]], [0, s, 2], OLD); }
   for (const s of [1, -1]) m.flat(g, [[s * (wide + 0.05), 0.06, low + 0.02], [0, 0.06, high + 0.12], [0, -0.3, high + 0.12], [s * (wide + 0.05), -0.3, low + 0.02]], [s, 0, 2], LOOK.coping);
-  const arch = (k, o, look) => m.flat(g, [[-k, o, 2.6], [k, o, 2.6], [k, o, 4.0], [k * 0.75, o, 4.5], [0, o, 4.55 + k * 0.75], [-k * 0.75, o, 4.5], [-k, o, 4.0]], [0, 1, 0], look); arch(0.74, 0.03, LOOK.white); arch(0.58, 0.05, DARK);
+  // wide grey doors, and an inflatable tender stood up on its stern against them, as it was in 2009 (Andy saw what it was)
+  m.box(g, -0.97, 0.93, 0, 0.03, 2.65, 5.15, FRAME); m.box(g, -0.88, 0.84, 0.03, 0.05, 2.65, 5.06, DOORS); m.box(g, -0.04, 0, 0.05, 0.07, 2.65, 5.06, FRAME);
+  tender(m, g, 0, 0.3, 2.6);
   steps(m, g, -0.95, 0.95, 0, 0.5, 2.55, 6);
   // walls along the top of the beach, a white door in one and a slate-roofed hut behind it
   const J = [175.7, -689.7], P = [181.7, -681.0], mid = side(P, J), dl = mid.long - 7.35 + 0.8, dr = mid.long - 6.0 + 0.8;
@@ -228,7 +239,7 @@ function atlantic(m) {
 }
 
 // Windows of a building made by rule, given by where they are: [x, z, height above the sea, width, height, kind].
-function put(b, list) {
+export function put(b, list) {
   const o = b.outline, out = [];
   for (const [x, z, y, w, h, kind] of list) {
     let best = null;

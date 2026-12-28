@@ -4,9 +4,10 @@
 import { COVERS, Frame, LOOK, WALLS, lin } from '../parts.js';
 import { plant } from '../garden.js';
 import { LAYER } from '../textures.js';
+import { BROWNSTONE, GABLE, GREYSLATE, porch, put } from './middle.js';
 import gardens from './gardens.gen.js';
 
-const TILES = { layer: LAYER.slate, color: lin(0x8a7048) }, HUNG = { layer: LAYER.slate, color: lin(0x74787a) }, WHITE = WALLS.white, STONE = { layer: LAYER.rubble, color: lin(0xb5a68c) };
+const TILES = { layer: LAYER.slate, color: lin(0x8a7048) }, HUNG = { layer: LAYER.slate, color: lin(0x74787a) }, WHITE = WALLS.white, STONE = { layer: LAYER.squared, color: lin(0xb9ab94) };
 const FELT = { layer: LAYER.concrete, color: lin(0x98a0a5) }, LICHENED = { layer: LAYER.slate, color: lin(0x77705f) }, TEAL = { layer: LAYER.render, color: lin(0x5d8f93) }, ORANGE = { layer: LAYER.concrete, color: lin(0xb4643a) };
 const STYLE = { 1: 1, 2: 2, 40: { split: [0.66], vent: [0, 0.7] }, 41: { split: [0.34], vent: [0.7, 0] }, 42: { split: [0.22, 0.78], vent: [0.7, 0, 0.7] }, 43: { split: [], vent: [0.74] }, 46: { split: [0.5], vent: [0.45, 0.45] } };
 
@@ -162,7 +163,7 @@ export const TOWN_BEACH = {
   232913852: { edit: (b) => ({ ...b, trim: { board: LOOK.white, gutter: LOOK.white, tiles: LOOK.lichen } }) },
   // The narrow house with a clipped gable, orange tiles on its ridge and a timber balcony.
   992434333: {
-    edit: (b) => ({ ...b, wall: 'coursed', stacks: [], blocks: block(b, 0, { roof: 4, eave: 5.9, ridge: 8.9 }), trim: { board: LOOK.tarred, gutter: LOOK.black, tiles: ORANGE } }),
+    edit: (b) => ({ ...b, wall: 'brownstone', stacks: [], blocks: block(b, 0, { roof: 4, eave: 5.9, ridge: 8.9 }), trim: { board: LOOK.tarred, gutter: LOOK.black, tiles: ORANGE } }),
     add(m, b) {
       const { f } = face(b, 1), y = b.base + 2.65, u0 = 1.05, u1 = 4.95;
       m.box(f, u0, u1, 0, 0.95, y - 0.16, y, LOOK.tarred, { under: true }); m.railing(f, [[u0 + 0.05, 0.05], [u0 + 0.05, 0.9], [u1 - 0.05, 0.9], [u1 - 0.05, 0.05]], y, { high: 0.95 });
@@ -172,16 +173,17 @@ export const TOWN_BEACH = {
   },
   // Stone, with slate between its windows, and a gable hung with it.
   992434332: {
-    edit: (b) => ({ ...b, wall: 'coursed', dormers: [], stacks: [], blocks: [{ ...b.blocks[1], roof: 1, eave: 7.0, ridge: 9.9 }], fronts: [...b.fronts, 1, 485, 698, 970, 300, 53], trim: { board: LOOK.white, gutter: LOOK.white, tiles: LOOK.lichen } }),
+    edit: (b) => ({ ...b, wall: 'brownstone', dormers: [], stacks: [], blocks: [{ ...b.blocks[1], roof: 1, eave: 7.0, ridge: 9.9, cover: GREYSLATE }], fronts: [...b.fronts, 1, 485, 698, 970, 300, 53], trim: { board: LOOK.white, gutter: LOOK.white, tiles: LOOK.lichen } }),
     add(m, b) {
       const { f, long } = face(b, 1), y = b.base, mid = long / 2, at = { mid, ridge: y + 9.9, y: y + 7 };
+      porch(m);
       const roof = f.across(mid, 0, 1); // its o runs against u; its u runs back from the front
       for (const [s, u, k] of [[1, 3, 0.25], [1, 4.6, 0.55], [-1, 2.6, 0.3]]) m.skylight(roof, { u0: u, u1: u + 0.75, mid: 0, ridge: at.ridge, o: s * mid, y: at.y, from: k, to: k + 0.24 });
     },
   },
   // Stone in front under one slope; behind it a floor higher with a strip of windows.
   992434331: {
-    edit: (b) => ({ ...b, wall: 'coursed', blocks: block(b, 0, { roof: 3, turn: 1, eave: 6.62, ridge: 7.6, cover: LICHENED }), trim: { board: LOOK.white, gutter: LOOK.white } }),
+    edit: (b) => ({ ...b, wall: 'brownstone', blocks: block(b, 0, { roof: 3, turn: 1, eave: 6.62, ridge: 7.6, cover: LICHENED }), trim: { board: LOOK.white, gutter: LOOK.white } }),
     add(m, b) {
       const k = b.blocks[1], n = [Math.sin(k.a), -Math.cos(k.a)], t = [Math.cos(k.a), Math.sin(k.a)], s = t[0] < 0 ? 1 : -1, v = Math.abs(n[1]) > Math.abs(t[1]);
       const dir = v ? t.map((x) => x * s) : n.map((x) => x * (n[0] < 0 ? 1 : -1)), wide = v ? k.l : k.w, deep = v ? k.w : k.l, g = new Frame(k.x - (dir[0] * wide) / 2, k.z - (dir[1] * wide) / 2, ...dir), o = deep / 2, y = b.base + 7.75;
@@ -189,17 +191,9 @@ export const TOWN_BEACH = {
       for (const [u0, u1, style] of [[2.15, 4.3, { split: [0.3], vent: [0.7, 0] }], [4.5, 6.2, 1], [6.3, 8.0, { split: [0.62], vent: [0, 0.7] }], [8.3, 9.25, 1]]) m.window(g, o + 0.08, { u0, u1, y0: y + 0.05, y1: y + 1.4, style });
     },
   },
-  // The cream gable and the wing with two dormers.
-  992434330: {
-    edit: (b) => ({ ...b, wall: 'peach', dormers: [], trim: { board: LOOK.white, gutter: LOOK.white, tiles: LOOK.lichen } }),
-    add(m, b) {
-      const { f } = face(b, 7), y = b.base + 8.15;
-      for (const u of [1.35, 4.3]) m.dormer(f, -0.55, { u0: u - 0.55, u1: u + 0.55, y0: y + 0.35, y1: y + 1.75, peak: 0.95, into: 3, style: 2, look: WALLS.peach });
-    },
-  },
-  // The long cream house: a bay with a balcony on its roof.
+  // The long pink house: a bay with a balcony on its roof.
   992434329: {
-    edit: (b) => ({ ...b, wall: 'palepeach', fronts: keep(b, (w) => w[5] === 42), trim: { board: LOOK.white, gutter: LOOK.white, tiles: LOOK.lead } }),
+    edit: (b) => ({ ...b, wall: 'pinkrender', stacks: [], blocks: b.blocks.map((k) => ({ ...k, cover: GREYSLATE })), fronts: [...keep(b, (w) => w[5] === 42), ...put(b, GABLE)], trim: { board: LOOK.white, gutter: LOOK.white, tiles: LOOK.lead } }),
     add(m, b) {
       const { f } = face(b, 0), y0 = b.base + 2.2, y1 = b.base + 4.25, u0 = 6.1, u1 = 9.2, d = 0.75;
       m.wall(f, { u0, u1, o: d, y0, top: [[u0, y1], [u1, y1]], look: LOOK.white, holes: [{ u0: u0 + 0.12, u1: u1 - 0.12, y0: y0 + 0.22, y1: y1 - 0.1, style: STYLE[42], deep: 0.05, sill: false }] });
@@ -207,7 +201,7 @@ export const TOWN_BEACH = {
       m.flat(f, [[u0, 0, y0], [u1, 0, y0], [u1, d, y0], [u0, d, y0]], [0, 0, -1], LOOK.lead);
       m.box(f, u0 - 0.1, u1 + 0.1, 0, d + 0.12, y1, y1 + 0.16, LOOK.lead, { under: true });
       m.railing(f, [[u0, 0.04], [u0, d], [u1, d], [u1, 0.04]], y1 + 0.16, { high: 1, gap: 0.13, board: 0.025, look: LOOK.lead });
-      m.pipe(f, 9.72, 0, b.foot, b.base + 6.8);
+      m.pipe(f, 9.72, 0, b.foot, b.base + 6.8); m.chimney(f, { u: 12.45, o: -3.3, y0: 11.6, y1: 12.75, l: 0.8, w: 0.55, look: BROWNSTONE, pots: 1 });
     },
   },
   992434327: { edit: (b) => ({ ...b, trim: { board: LOOK.white, gutter: LOOK.white } }) },
