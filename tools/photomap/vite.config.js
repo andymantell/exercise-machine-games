@@ -4,6 +4,7 @@
 import { cpSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { defineConfig } from 'vite';
+import { pack } from './pack.mjs';
 import base from '../../vite.config.js';
 
 const here = import.meta.dirname, root = resolve(here, 'page'), game = resolve(here, '../../public'), outDir = resolve(here, 'dist');
@@ -21,6 +22,7 @@ export default defineConfig(({ command }) => ({
     closeBundle() { // only the land and what stands on it: the boats are not in this view
       for (const f of ['map.json', 'seen.json', 'seen.png']) cpSync(resolve(root, f), resolve(outDir, f));
       for (const d of ['scenery', 'scilly']) cpSync(resolve(game, d), resolve(outDir, d), { recursive: true });
+      pack(resolve(outDir, 'scilly'));
     },
   }],
 }));
