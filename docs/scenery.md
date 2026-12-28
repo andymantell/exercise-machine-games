@@ -241,6 +241,14 @@ node tools/scenery/look.cjs OUT 'ex,ey,ez,tx,ty,tz,fov' ...         # stills in 
 
 Needs Python with shapely, pyproj, rasterio, scipy, numpy and pillow. The rasters are described in [scilly-map.md](scilly-map.md).
 
+## Leaves close to (`src/scenery/leaves.js`)
+
+Trees, bushes and hedges within 90 m, and the bushes in the Karma hotel's garden, are drawn as cards of leaves hung on lobes round a dark middle,
+with a trunk and limbs. Farther off they stay the lumps of `plants.js`, which fold away inside that distance but still cast the shadows. A plant
+more than 16 times its own radius away has fewer, bigger cards. At most 1,100 are drawn, times `finer` (`src/app/detail.js`). It adds up to about
+2 million triangles where hedges and trees are thick. The kinds of leaf, their size and colours are judged by eye, not taken from
+any one species; where the plants stand, and how tall and wide they are, comes from the laser survey as before.
+
 ## Shadows
 
 `src/app/shade.js` gives the sun two shadow maps over the islands besides the small one round the boat: about 170 m and 1.5 km each way of

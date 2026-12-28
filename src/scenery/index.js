@@ -37,6 +37,7 @@ export async function createScenery(ctx, geography) {
   plants.group.name = 'plants'; rocks.group.name = 'rocks';
   group.add(plants.group, rocks.group, createSlabs(slabs, stone));
   for (const g of [plants.group, rocks.group]) g.traverse((o) => { if (o.isMesh) o.castShadow = o.receiveShadow = true; });
+  plants.close.traverse((o) => { o.castShadow = false; });
   geography.setMaterial?.(ground);
   geography.setCarve?.(carver(quayFile.quays, geography.heightAt));
   const moored = createMoored(stuff, geometry, geography.heightAt); group.add(moored.group);
