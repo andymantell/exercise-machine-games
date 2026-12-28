@@ -84,7 +84,7 @@ function bar(m) {
   const A = [214.8, -614.5], B = [208.8, -622.3], C = [204.4, -618.9], D = [210.4, -611.1], s = side(A, B), foot = 0.6;
   const holes = [win(0.3, 3.05, 4.05, 5.62, { split: [0.35, 0.92], vent: [0.5, 0, 0.5] }), win(4.85, 6.75, 4.15, 5.65, { split: [0.33, 0.66], vent: [0, 0.5, 0] })];
   m.wall(s.f, { u0: 0, u1: s.long, y0: foot, top: [[0, 6.1], [s.long, 6.1]], look: STONE, holes }); m.flat(s.f, [[0, 0.015, foot], [s.long, 0.015, foot], [s.long, 0.015, 2.9], [0, 0.015, 3.0]], [0, 1, 0], WET);
-  m.box(s.f, 0.1, 3.15, 0, 0.06, 5.66, 6.08, LOOK.black, { under: true }); lettering(m, s.f, 'ATLANTIC INN', { mid: 1.65, o: 0.07, y: 5.74, high: 0.24 }); m.box(s.f, 0.15, 3.2, 0, 0.1, 3.93, 4.05, LOOK.black, { under: true });
+  m.box(s.f, 0.1, 3.15, 0, 0.06, 5.66, 6.08, LOOK.black, { under: true }); lettering(m, s.f, 'atlantic inn', { mid: 1.65, o: 0.07, y: 5.76, high: 0.21, wide: 2.75, look: { layer: LAYER.render, color: lin(0x9a9a9c) } }); m.box(s.f, 0.15, 3.2, 0, 0.1, 3.93, 4.05, LOOK.black, { under: true });
   m.box(s.f, -0.1, 4.1, -0.3, 0.16, 6.1, 6.4, LOOK.white, { under: true, back: true }); m.box(s.f, 4.1, s.long + 0.1, -0.3, 0.12, 6.0, 6.25, LOOK.white, { under: true, back: true }); m.box(s.f, -0.1, 4.1, -0.3, 0.18, 6.4, 6.46, LOOK.lead);
   for (const w of [side(B, C), side(C, D), side(D, A)]) m.wall(w.f, { u0: 0, u1: w.long, y0: foot, top: [[0, 6.2], [w.long, 6.2]], look: WALLS.white });
   m.flat(lid, [A, B, C, D].map(([x, z]) => [x, z, 6.24]), [0, 0, 1], FELT);

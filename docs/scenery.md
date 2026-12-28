@@ -124,12 +124,17 @@ Balconies, and windows in walls that rise behind a lower part of the same buildi
 **The west front by hand** (`src/scenery/made/westfront.js`). From the Mermaid to the Atlantic Hotel, off photographs taken on the quay and lined up with the
 game's camera. Each wall was flattened out of the photograph into an elevation in metres and its windows read off that: good to about 0.3 m up and 0.5 m along,
 where two photographs could be compared. The street sides and whatever another building hides are judged. `made/feet.js` sinks the land under the walls at the
-back of the beach, where the laser survey smears it up over their feet. `lettering.js` draws the few signs that can be read from the water. Still wrong here:
+back of the beach, where the laser survey smears it up over their feet. `lettering.js` draws the signs: `tools/scenery/lettering.py` turns each one's words into flat shapes from the open typeface (SIL Open Font License, only the outlines of those words are shipped) nearest to its photograph. Still wrong here:
 the quay's own railings, deck and inner wall, and the houses between the Atlantic and the boat shed.
 
 **The middle of the front** (`src/scenery/made/middle.js`). The pink house with the folded gable, the tall house on the sea wall and the Atlantic's bar, off
 photographs from the harbour of 2009 and 2011, checked against the aerial one of 2018 for what has changed since. The old granite walls use the `squared` layer:
 blocks in rows of uneven height, cut once for the whole tile (`textures.js`).
+
+**The corner of Hugh Street and The Bank by hand** (`src/scenery/made/hughstreet.js`): the street end of the Atlantic Hotel with its bar, the Atlantic Inn, the front of Kavorna, the post
+office's barge boards, the pavements, kerbs, yellow lines, garden wall and its planting, off two photographs of 2011, one from each end (P214, P190). Its granite is laid block by block
+(`granite`), each its own shade. Judged, not seen: the backs, the gable's second window, the pictures on the hanging signs, and the words on Kavorna's two other boards, which are left
+blank. Kavorna's lettering is too small on the photograph to match closely. The post office's windows are still by rule.
 
 **The Harbourside by hand** (`src/scenery/made/harbourside.js`), with the store, rails, ladders, steps, benches and signs on the quay before it, off two photographs of 2011 (P199, P221)
 fitted together on 13 windows to about a pixel; roofs off the survey. A photograph of 2018 and the survey show a shallow flat-topped strip built along the front since: it is **not** drawn, for want of a

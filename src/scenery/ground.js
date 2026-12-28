@@ -181,8 +181,9 @@ export async function groundMaterial(env, stones = false) {
           else { d *= 0.82 + 0.36 * close.b * (0.6 + 0.8 * close.a); if (kind == 6.0) d *= vec3(2.0, 1.85, 1.35); bump = close.b * 0.1; } // mown turf is paler than the ground round it that the satellite's pixels mix in
           c = mix(d, c, rock);
         }
-        ${stones ? '' : `if (kind > 3.5 && kind != 9.0) { // roads and footpaths: where a footpath crosses bare rock it hardly shows
+        ${stones ? '' : `if (kind > 3.5) { // roads and footpaths: where a footpath crosses bare rock it hardly shows
           vec3 path = pathAt(xz, (close.r - 0.5) * 1.2 + (close.b - 0.5) * 0.7 + (mid.b - 0.5) * 0.8, far * 0.0011);
+          if (kind == 9.0 && path.y != 3.0) path.x = 0.0; // of these only tarmac shows on paving
           if (path.x > 0.0) {
             vec3 p = path.y == 1.0 ? vec3(0.36, 0.315, 0.26) * (0.55 + 0.45 * close.a + 0.35 * close.g) : path.y == 2.0 ? vec3(0.27, 0.26, 0.245) * (0.9 + 0.2 * close.a) : path.y == 3.0 ? vec3(0.15, 0.147, 0.142) * (0.88 + 0.16 * close.a + 0.12 * mid.r)
               : path.y == 4.0 ? mix(vec3(0.32, 0.28, 0.225) * (0.6 + 0.45 * close.a + 0.25 * close.g), c, (1.0 - smoothstep(0.2, 0.42, path.z + (close.b - 0.5) * 0.3)) * 0.8) // two ruts, turf between

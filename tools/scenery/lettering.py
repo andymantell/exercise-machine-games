@@ -1,0 +1,83 @@
+"""The words on signs, as flat shapes for the game: each in the open typeface nearest to what its photograph shows, stretched and spaced to match.
+
+usage: lettering.py FONTS   writes src/scenery/made/letters.gen.js: { name: [width, [x, y, x, y, x, y, ...]] }
+FONTS holds the packages named below, unpacked from npm: npm pack @fontsource/NAME, tar x into FONTS/NAME. All are under the SIL Open Font License,
+which lets outlines of words be used freely; no font is shipped. Units are thousandths of a capital's height, three points a triangle, the foot of
+the letters at 0.
+"""
+import glob
+import json
+import os
+import sys
+
+from fontTools.pens.boundsPen import BoundsPen
+from fontTools.pens.recordingPen import DecomposingRecordingPen
+from fontTools.ttLib import TTFont
+from shapely import constrained_delaunay_triangles
+from shapely.affinity import affine_transform
+from shapely.geometry import Polygon
+from shapely.ops import unary_union
+
+# name: text, package, weight, stretch across, extra space between letters, extra between words (shares of a capital), what is added to every stroke
+SIGNS = {
+    "the harbourside": ("The Harbourside", "architects-daughter", 400, 1.05, 0.02, 0.1, 0),  # pen writing on blue (P199)
+    "mermaid inn": ("MERMAID INN", "rokkitt", 800, 1.0, 0.03, 0.05, 0),  # a fat slab serif (P188)
+    "mermaid bar": ("BAR & RESTAURANT", "rokkitt", 600, 1.0, 0.06, 0.05, 0),
+    "atlantic hotel": ("ATLANTIC HOTEL", "open-sans-condensed", 700, 1.0, 0.08, 0.35, 0),  # over the beach (P208)
+    "atlantic": ("ATLANTIC", "cabin", 700, 1.08, 0.13, 0, 0.012),  # on the street, a broad round sans with a painted shade (P214)
+    "hotel": ("HOTEL", "cabin", 700, 1.08, 0.16, 0, 0.012),
+    "atlantic inn": ("ATLANTIC INN", "tinos", 400, 0.84, 0.0, 0.25, 0.014),  # a narrow roman in silver (P190)
+    "kavorna": ("Kavorna", "gelasio", 400, 1.0, 0.08, 0, 0),  # too small on the photograph to be sure of its typeface (P214)
+}
+FINE = 0.012  # how far a curve may stray from its chords, in capitals
+
+
+def outline(font, glyph):
+    """The glyph's area: its closed curves flattened, what is inside an odd number of them filled."""
+    pen = DecomposingRecordingPen(font.getGlyphSet())
+    font.getGlyphSet()[glyph].draw(pen)
+    rings, at = [], None
+    for op, pts in pen.value:
+        if op == "moveTo":
+            rings.append([pts[0]])
+        elif op == "lineTo":
+            rings[-1].append(pts[0])
+        elif op == "qCurveTo":  # quadratics with the points between them left out
+            for i, c in enumerate(pts[:-1]):
+                a, b = rings[-1][-1], pts[-1] if i == len(pts) - 2 else ((c[0] + pts[i + 1][0]) / 2, (c[1] + pts[i + 1][1]) / 2)
+                rings[-1] += [tuple((1 - t) ** 2 * a[k] + 2 * t * (1 - t) * c[k] + t * t * b[k] for k in (0, 1)) for t in (j / 8 for j in range(1, 9))]
+        elif op == "curveTo":
+            a, (c, d, b) = rings[-1][-1], pts
+            rings[-1] += [tuple((1 - t) ** 3 * a[k] + 3 * t * (1 - t) ** 2 * c[k] + 3 * t * t * (1 - t) * d[k] + t ** 3 * b[k] for k in (0, 1)) for t in (j / 10 for j in range(1, 11))]
+    area = lambda r: sum(p[0] * q[1] - q[0] * p[1] for p, q in zip(r, r[1:] + r[:1]))
+    rings = sorted((r for r in rings if len(r) > 2), key=lambda r: -abs(area(r)))
+    solid = Polygon()
+    for r in rings:  # the outermost curve's way round is ink, the other way a hole
+        p = Polygon(r).buffer(0)
+        solid = solid.union(p) if area(r) * area(rings[0]) > 0 else solid.difference(p)
+    return solid
+
+
+out = {}
+for name, (text, package, weight, stretch, track, gap, bold) in SIGNS.items():
+    font = TTFont(sorted(glob.glob(f"{sys.argv[1]}/{package}/package/files/{package}-latin-{weight}-normal.woff2"))[0])
+    glyphs, names = font.getGlyphSet(), font.getBestCmap()
+    pen = BoundsPen(glyphs)
+    glyphs[names[ord("H")]].draw(pen)
+    cap, x, parts = pen.bounds[3], 0, []
+    for c in text:
+        g = names[ord(c)]
+        if c != " ":
+            parts.append(affine_transform(outline(font, g), [stretch / cap, 0, 0, 1 / cap, x, 0]))
+        x += glyphs[g].width / cap * stretch + track + (gap if c == " " else 0)
+    ink = unary_union(parts).buffer(bold).simplify(FINE)
+    left, _, right, _ = ink.bounds
+    tris = [round((v - left if k == 0 else v) * 1000) for t in constrained_delaunay_triangles(ink).geoms for p in t.exterior.coords[:3] for k, v in enumerate(p)]
+    out[name] = [round((right - left) * 1000), tris]
+    print(name, "wide", round(right - left, 2), "triangles", len(tris) // 6)
+
+here = os.path.dirname(os.path.abspath(__file__))
+with open(f"{here}/../../src/scenery/made/letters.gen.js", "w") as f:
+    f.write("// Made by tools/scenery/lettering.py from open typefaces: { name: [width, triangles' x, y] } in thousandths of a capital's height. Do not edit.\nexport default {\n")
+    f.writelines(f"  {json.dumps(k)}: {json.dumps(v, separators=(',', ':'))},\n" for k, v in out.items())
+    f.write("};\n")
