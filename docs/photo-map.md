@@ -16,7 +16,7 @@ Four collections in the page's own store, read with the artifact tools (`db_list
 
 | Collection | Fields |
 |---|---|
-| `photos/<id>` | `asset`, `thumb` (ids of the stored pictures), `w`, `h`, `name`, `bytes`, `year` (Andy's words, such as "about 1985"), `note`, `taken` (the date in the file, which may be a scan's), `time` (the camera's clock, for the tide), `view`, `shot` (below), `credit` (whose it is, and the licence), `link` (where it came from), `status` (what Claude is doing with it, shown on the page as it changes) |
+| `photos/<id>` | `no` (its number, shown as P24: given once, one more than the highest so far, and never changed; Andy calls photos by it), `asset`, `thumb` (ids of the stored pictures), `w`, `h`, `name`, `bytes`, `year` (Andy's words, such as "about 1985"), `note`, `taken` (the date in the file, which may be a scan's), `time` (the camera's clock, for the tide), `view`, `shot` (below), `credit` (whose it is, and the licence), `link` (where it came from), `status` (what Claude is doing with it, shown on the page as it changes) |
 | `wants/<id>` | a link Andy gave for Claude to fetch: `url`, `at`, `status` |
 | `links/<photo>_<thing>` | `photo`, `thing`, `label`, `x`, `y`, `note`, `at` |
 | `comments/<id>` | a conversation, as in the game: [debug-tools.md](debug-tools.md), "Answering one". `thing`, the building it is about, or null; `on`: `map`, `3d` or `photo`; `photo`, the one that was open; `eye`, the 3D view's camera and what it looked at (x y z each); `box`, on the 3D view only; `picture` |
@@ -51,6 +51,12 @@ bash tools/scenery/fetch.sh WORK && python3 tools/scenery/extract.py WORK
 python3 tools/photomap/build_map.py WORK DSM.tif tools/photomap/page/map.json      # also needs contourpy and node
 npx vite build --config tools/photomap/vite.config.js
 ```
+
+**A photo lined up by hand.** "Save and tell Claude" keeps the `view` and wakes Claude as a comment does, with the photo's id. Take the view
+as a first guess, fit it closer (below) with any `links` on that photo as ties, and set `status` as you go.
+
+**Where the photos were taken.** Each photo with a `view`, or with a place in its file, hangs in the 3D view as a thumbnail with lines for what it
+saw, and stands on the map with a wedge. Clicking one opens it lined up. The "Photos" button hides them.
 
 **Links.** The page cannot read other sites, so a link waits in `wants`, and **nothing wakes Claude for it**: look there whenever working on
 the photo map. For each: download the picture (at most one a second from any site), `node tools/photomap/read.mjs PHOTO.jpg` for `taken` and

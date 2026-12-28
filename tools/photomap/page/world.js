@@ -18,7 +18,8 @@ const COLOURS = { poor: 0xe0117f, fair: 0xffb000, good: 0x1f9d55, wrong: 0xff2a1
 
 // host: what it fills. say(text): how the loading is going. onPick(id | null, [x, z]): what was clicked, 'w' and a building's
 // number, and where.
-export async function createWorld(host, { say, onPick }) {
+// onPhoto(id): the thumbnail that was clicked.
+export async function createWorld(host, { say, onPick, onPhoto }) {
   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
@@ -61,6 +62,34 @@ export async function createWorld(host, { say, onPick }) {
     pins.count = n; pins.instanceMatrix.needsUpdate = true; if (pins.instanceColor) pins.instanceColor.needsUpdate = true;
   }
 
+  // Photographs hung in the air where they were taken: a thumbnail that always faces the viewer, and lines for what its camera saw.
+  const hangs = new THREE.Group(), shots = new Map(), loader = new THREE.TextureLoader(); const aloft = new THREE.Scene(); aloft.add(hangs); // drawn after the sea, which would mirror them
+  const rim = new THREE.SpriteMaterial({ color: 0xffffff, toneMapped: false, fog: false }), sight = new THREE.LineBasicMaterial({ color: 0xffd400, toneMapped: false, fog: false });
+  function drop(id) { const s = shots.get(id); if (!s) return; hangs.remove(s.group); s.face.material.map?.dispose(); s.face.material.dispose(); s.lines.geometry.dispose(); shots.delete(id); }
+  // list: [{ id, src, eye: [x, y, z, x, y, z], name, deg, shape: width over height }]
+  function photos(list) {
+    const keep = new Set(list.map((p) => p.id)); for (const id of [...shots.keys()]) if (!keep.has(id)) drop(id);
+    for (const p of list) {
+      const key = JSON.stringify([p.eye, p.deg, p.src, p.name]); if (shots.get(p.id)?.key === key) continue; drop(p.id);
+      const map = loader.load(p.src); map.colorSpace = THREE.SRGBColorSpace;
+      const group = new THREE.Group(), face = new THREE.Sprite(new THREE.SpriteMaterial({ map, toneMapped: false, fog: false })), back = new THREE.Sprite(rim), eye = new THREE.Vector3().fromArray(p.eye);
+      const turn = new THREE.Matrix4().lookAt(eye, new THREE.Vector3().fromArray(p.eye, 3), camera.up), h = Math.tan(Math.min(100, p.deg) * Math.PI / 360), w = h * p.shape;
+      const c = [[-w, -h], [w, -h], [w, h], [-w, h]].map(([x, y]) => new THREE.Vector3(x, y, -1).applyMatrix4(turn)), o = new THREE.Vector3();
+      const lines = new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(c.flatMap((q, i) => [o, q, q, c[(i + 1) % 4]])), sight);
+      face.userData.photo = p.id; face.renderOrder = 2; back.renderOrder = 1; back.raycast = () => {}; lines.raycast = () => {};
+      group.position.copy(eye); group.add(lines, back, face); hangs.add(group); shots.set(p.id, { group, face, back, lines, key, shape: p.shape, name: p.name });
+    }
+  }
+  const TALL = 64; // pixels, and smaller from far off
+  function sizePhotos() {
+    if (!hangs.visible) return; const each = 2 * Math.tan(camera.fov * Math.PI / 360) / (el.clientHeight || 1); // metres a pixel, at one metre
+    for (const s of shots.values()) {
+      const far = s.group.position.distanceTo(camera.position), h = each * far * TALL * Math.min(1, Math.max(0.5, Math.sqrt(500 / far))), rimmed = each * far * 4;
+      s.group.visible = far > 6; s.face.scale.set(h * s.shape, h, 1); s.back.scale.set(h * s.shape + rimmed, h + rimmed, 1); s.lines.scale.setScalar(h * 1.6);
+    }
+  }
+  const photoUnder = (e, solid) => { if (!hangs.visible) return null; const r = el.getBoundingClientRect(); ray.setFromCamera(ndc.set((e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2), camera); ray.far = 20000; const h = ray.intersectObjects([...shots.values()].filter((s) => s.group.visible).map((s) => s.face), false)[0]; return h && !(solid && solid.distance < h.distance) ? h.object.userData.photo : null; };
+
   // Going to a place: the way the camera faces is kept, so the islands do not spin about.
   let trip = null; const v = new THREE.Vector3(), side = new THREE.Vector3();
   const ground = (x, z) => Math.max(geography.heightAt(x, z), sea.conditions.tide.level);
@@ -83,10 +112,12 @@ export async function createWorld(host, { say, onPick }) {
   el.addEventListener('pointerdown', (e) => { if (flight) land(true); trip = null; down = e.isPrimary ? [e.clientX, e.clientY] : null; });
   el.addEventListener('pointerup', (e) => {
     if (!down || e.button || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 5) return;
-    const h = hit(e), on = h && h.object.name === 'built' ? buildingAt(scenery.buildings, ctx.year, h.point.x, h.point.z) : null, id = on && on.replace('building ', '');
+    const h = hit(e), photo = photoUnder(e, h); if (photo) return onPhoto(photo);
+    const on = h && h.object.name === 'built' ? buildingAt(scenery.buildings, ctx.year, h.point.x, h.point.z) : null, id = on && on.replace('building ', '');
     choose(id); onPick(id, h && [h.point.x, h.point.z]);
   });
-  el.addEventListener('dblclick', (e) => { const h = hit(e); if (h) goto(h.point.x, h.point.z, Math.max(25, h.distance * 0.45), h.point.y); });
+  el.addEventListener('pointermove', (e) => { if (!e.buttons && e.pointerType === 'mouse') { const id = photoUnder(e); el.style.cursor = id ? 'pointer' : ''; el.title = id ? shots.get(id).name : ''; } });
+  el.addEventListener('dblclick', (e) => { const h = hit(e); if (h && !photoUnder(e, h)) goto(h.point.x, h.point.z, Math.max(25, h.distance * 0.45), h.point.y); });
   const keys = new Set();
   addEventListener('keydown', (e) => { if (on && KEYS[e.code] && !/INPUT|TEXTAREA/.test(e.target.tagName) && !e.ctrlKey && !e.metaKey) { keys.add(e.code); trip = null; e.preventDefault(); } });
   addEventListener('keyup', (e) => keys.delete(e.code)); addEventListener('blur', () => keys.clear());
@@ -103,7 +134,7 @@ export async function createWorld(host, { say, onPick }) {
   function snap(box) {
     let what = {};
     if (box) {
-      const were = [pins, mark, lit].map((o) => [o, o.visible]); for (const [o] of were) o.visible = false; // the marks are not the islands
+      const were = [pins, mark, lit, hangs].map((o) => [o, o.visible]); for (const [o] of were) o.visible = false; // the marks are not the islands
       picker.look();
       const holds = PLACES.map(([x, y]) => picker.at(box[0] + (box[2] - box[0]) * x, box[1] + (box[3] - box[1]) * y, time));
       for (const [o, was] of were) o.visible = was;
@@ -145,13 +176,14 @@ export async function createWorld(host, { say, onPick }) {
     const p = camera.position, floor = ground(p.x, p.z) + LOW; if (p.y < floor) { p.y = floor; if (!flight) camera.lookAt(orbit.target); }
     if (mark.visible) mark.rotation.y = time * 1.5;
     const pinSize = Math.max(1, p.distanceTo(orbit.target) / 160); if (mark.visible) mark.scale.setScalar(1.5 * pinSize);
-    env.follow(orbit.target);
+    sizePhotos(); env.follow(orbit.target);
     geography.update(camera, dt, sea, time); scenery.update(camera, dt); sea.update(dt, time, camera); sea.render(scene, camera);
-    if (hung) { renderer.autoClear = false; renderer.render(front, camera); renderer.autoClear = true; }
+    renderer.autoClear = false; if (hangs.visible) renderer.render(aloft, camera); if (hung) renderer.render(front, camera); renderer.autoClear = true;
   }
   function frame(t) { if (!on) return; step(Math.min(0.066, (t - last) / 1000 || 0)); last = t; requestAnimationFrame(frame); }
 
   return {
+    photos, hang(yes) { hangs.visible = yes; }, // the thumbnails, and whether they show
     has: (id) => rows.has(id), choose, look, goto, show, get chosen() { return chosen; },
     run(yes) { if (yes === on) return; on = yes; keys.clear(); last = performance.now(); if (on) { fit(); requestAnimationFrame(frame); } },
     // For stills: everything near the camera at its full detail, then one frame.
@@ -160,9 +192,10 @@ export async function createWorld(host, { say, onPick }) {
     // The angle the camera sees from top to bottom, in degrees: a long lens sees little.
     lens(deg = LENS) { if (flight) { flight.deg = deg; return; } camera.fov = deg; camera.updateProjectionMatrix(); },
     // Where a photo's file says it was taken: from a hand 1.7 m up, or a drone, which knows its height above where it took off, likely the highest ground near.
-    start({ at: [x, z], up, face = 0, tip = 0 }) {
+    start(shot) { this.stand(this.guess(shot)); },
+    guess({ at: [x, z], up, face = 0, tip = 0 }) {
       let y = ground(x, z) + 1.7; if (up > 2) for (let i = -60; i <= 60; i += 20) for (let j = -60; j <= 60; j += 20) y = Math.max(y, ground(x + i, z + j) + up);
-      const a = face * Math.PI / 180, t = tip * Math.PI / 180; this.stand([x, y, z, x + 200 * Math.sin(a) * Math.cos(t), y + 200 * Math.sin(t), z - 200 * Math.cos(a) * Math.cos(t)]);
+      const a = face * Math.PI / 180, t = tip * Math.PI / 180; return [x, y, z, x + 200 * Math.sin(a) * Math.cos(t), y + 200 * Math.sin(t), z - 200 * Math.cos(a) * Math.cos(t)];
     },
     // The sea and the sun as they were for a photo ({ date, time, tide }), or as they come.
     asAt(when) { const c = { ...CONDITIONS.calm, ...when }, key = JSON.stringify(c); if (key !== now) { now = key; return sea.setConditions(c); } },

@@ -27,6 +27,7 @@ const called = (t) => t.n || (t.k === 'spot' ? 'A place you marked' : t.k ? t.k[
 const of = (photo) => [...links.values()].filter((l) => l.photo === photo && thing(l.thing)).sort((a, b) => a.at - b.at);
 const showing = (id) => [...links.values()].filter((l) => l.thing === id && photos.has(l.photo));
 const yearOf = (p) => +(/\b(1[89]|20)\d\d\b/.exec(p?.year || p?.taken || '') || [0])[0]; // Andy's, or else the file's
+const num = (p) => (p?.no ? `P${p.no}` : ''); // what a photo is called in the chat: given once, and it never changes
 const list = () => [...photos.entries()].sort((a, b) => b[1].at - a[1].at);
 const gradeOf = (t) => (t.q === undefined || t.k === 'spot' ? null : t.q >= POOR ? 'poor' : t.q >= FAIR ? 'fair' : 'good');
 const badge = (t) => { const g = gradeOf(t); return g ? make('span', { className: `grade ${g}`, textContent: g[0].toUpperCase() + g.slice(1) }) : ''; };
@@ -47,6 +48,39 @@ function why(t) {
 let toastTimer;
 function toast(text, stay) { $('toast').textContent = text; $('toast').hidden = false; clearTimeout(toastTimer); if (!stay) toastTimer = setTimeout(() => { $('toast').hidden = true; }, 5000); }
 const failed = (e) => toast(e?.code === 'quota_exceeded' ? 'The store is full, so that was not saved.' : `That was not saved: ${e?.message || 'no answer'}. Try again.`);
+
+// ---- where each photo was taken: lined up, or else as its file says
+const small = new Map(); // thumbnails drawn on the map
+let hung = true;
+const taken = () => photosAt ??= list().flatMap(([id, p]) => { const at = p.view?.eye ?? p.shot?.at; return at ? [{ id, p, x: at[0], z: p.view ? at[2] : at[1], way: p.view ? Math.atan2(at[3] - at[0], at[5] - at[2]) : p.shot.face === undefined ? null : Math.PI - p.shot.face * Math.PI / 180 }] : []; });
+let photosAt = null, heaps = [];
+function thumb(id, p) {
+  let i = small.get(id); if (i?.of === p.thumb) return i; i = new Image(); i.of = p.thumb; i.onload = draw; i.src = blob(p.thumb); small.set(id, i); return i;
+}
+// Those that would lie on each other are one heap, with how many there are.
+function paintPhotos(W, H, face) {
+  heaps = []; if (!hung) return; const s = Math.min(46, Math.max(30, 30 + 40 * view.k));
+  for (const t of taken()) {
+    const x = sx(t.x), y = sy(t.z), on = heaps.find((h) => Math.abs(h.x - x) < s * 0.9 && Math.abs(h.y - y) < s * 0.7);
+    if (on) { on.all.push(t); if (t.id === cur) on.top = t; } else heaps.push({ x, y, all: [t], top: t });
+  }
+  for (const h of heaps) {
+    const { x, y, top: { id, p, way }, all } = h, w = p.w > p.h ? s : s * p.w / p.h, t = p.w > p.h ? s * p.h / p.w : s; h.w = w / 2 + 3; h.h = t / 2 + 3;
+    if (x < -s || y < -s || x > W + s || y > H + s) continue;
+    if (way !== null && all.length === 1) { g.beginPath(); g.moveTo(x, y); g.arc(x, y, s * 1.25, Math.PI / 2 - way - 0.4, Math.PI / 2 - way + 0.4); g.closePath(); g.globalAlpha = 0.6; g.fillStyle = '#ffd400'; g.fill(); g.globalAlpha = 1; g.lineWidth = 1; g.strokeStyle = '#111'; g.stroke(); }
+    g.fillStyle = id === cur ? '#ffd400' : '#fff'; g.fillRect(x - w / 2 - 2, y - t / 2 - 2, w + 4, t + 4); g.lineWidth = 1; g.strokeStyle = '#111'; g.strokeRect(x - w / 2 - 2.5, y - t / 2 - 2.5, w + 5, t + 5);
+    const i = thumb(id, p); if (i.complete && i.naturalWidth) g.drawImage(i, x - w / 2, y - t / 2, w, t); else { g.fillStyle = paint.soft; g.fillRect(x - w / 2, y - t / 2, w, t); }
+    if (all.length > 1) { g.beginPath(); g.arc(x + w / 2, y - t / 2, 10, 0, 7); g.fillStyle = paint.have; g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 1.5; g.stroke(); g.fillStyle = paint.deep; g.font = `700 12px ${face}`; g.fillText(all.length, x + w / 2, y - t / 2 + 1); }
+  }
+}
+const heapAt = (x, y) => heaps.findLast((h) => Math.abs(h.x - x) < h.w && Math.abs(h.y - y) < h.h);
+function openHeap(h) { // one photo opens; several are zoomed in on, or taken in turn when they are at one place
+  const xs = h.all.map((t) => t.x), zs = h.all.map((t) => t.z), wide = Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...zs) - Math.min(...zs));
+  if (h.all.length > 1 && wide > 12) { const r = wide * 0.15; return fly(Math.min(...xs) - r, Math.min(...zs) - r, Math.max(...xs) + r, Math.max(...zs) + r); }
+  openAt(h.all[(h.all.findIndex((t) => t.id === cur) + 1) % h.all.length].id);
+}
+const openAt = (id) => { open(id); if (!photos.get(id).view) lineup(id); }; // not lined up yet: started from where its file says
+const hang3 = () => { if (!world) return; world.photos(taken().map(({ id, p }) => ({ id, src: blob(p.thumb), eye: p.view?.eye ?? world.guess(p.shot), name: num(p), deg: angleIn(p), shape: p.w / p.h }))); world.hang(hung && !laid); };
 
 // ---- the map
 const css = (name) => { const p = make('i'); p.style.color = `var(--${name})`; document.body.append(p); const c = getComputedStyle(p).color; p.remove(); return c; };
@@ -122,6 +156,7 @@ function paintMap() {
   if (k < 1.3) for (const a of map.areas) { if (a.c && a.key !== 'lights') label(W < 480 ? `${a.name.split(',')[0]} ${a.got}/${a.all}` : `${a.name}  ${a.got}/${a.all}`, sx(a.c[0]), sy(a.c[1]) - 12, a.got < a.all ? paint.miss : paint.have, `700 15px ${face}`, boxes); }
   if (k > 1.6) for (const t of map.things) { if (!t.n) continue; const x = sx(t.c[0]), y = sy(t.c[1]); if (x > 0 && y > 0 && x < W && y < H) label(t.n, x, y + (boxes.length && cur ? 18 : 0), paint.ink, `500 14px ${face}`, boxes); }
   for (const big of [1, 0]) if (k > (big ? 0.12 : 0.45)) for (const p of map.places) { if (!!p.big !== !!big) continue; const x = sx(p.c[0]), y = sy(p.c[1]); if (x > 0 && y > 0 && x < W && y < H) label(p.n, x, y + 16, big ? paint.ink : paint.soft, `${big ? 700 : 500} 14px ${face}`, boxes); }
+  paintPhotos(W, H, face);
   const step = [5, 10, 20, 50, 100, 200, 500, 1000, 2000].find((v) => v * k > 60) || 2000;
   g.lineWidth = 2; g.strokeStyle = paint.ink; g.beginPath(); g.moveTo(W - 14, H - 14); g.lineTo(W - 14 - step * k, H - 14); g.stroke(); g.font = `500 14px ${face}`; g.fillStyle = paint.ink; g.fillText(step < 1000 ? `${step} m` : `${step / 1000} km`, W - 14 - step * k / 2, H - 25);
 }
@@ -173,7 +208,7 @@ canvas.addEventListener('pointerdown', (e) => {
 });
 canvas.addEventListener('pointermove', (e) => {
   const p = local(e, canvas);
-  if (!down.size) { const h = map && !spotting ? pick(...p, 3) : null; if (h !== hover) { hover = h; canvas.className = h ? 'hit' : ''; canvas.title = h ? called(thing(h)) : ''; draw(); } return; }
+  if (!down.size) { const heap = map && !spotting && heapAt(...p), h = map && !spotting && !heap ? pick(...p, 3) : null; canvas.className = h || heap ? 'hit' : ''; const tip = h ? called(thing(h)) : heap ? heap.all.map((t) => num(t.p)).join(', ') : ''; if (canvas.title !== tip) canvas.title = tip; if (h !== hover) { hover = h; draw(); } return; }
   if (!down.has(e.pointerId)) return;
   if (down.size === 2) {
     const [a, b] = [...down.values()], was = Math.hypot(a[0] - b[0], a[1] - b[1]), mid = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
@@ -196,6 +231,7 @@ const lift = (e) => {
   if (drag) { const at = inPhoto(e.clientX, e.clientY), id = drag.id; endDrag(); if (at) join(id, at); else if (!h.hit) choose(null); return; }
   if (h.moved) return;
   if (spotting) { spot(false); return choose(`spot:${Math.round(wx(h.p[0]))}:${Math.round(wz(h.p[1]))}`); }
+  const heap = heapAt(...h.p); if (heap) return openHeap(heap);
   if (h.hit) return choose(h.hit);
   if (view.k < 0.5) { const x = wx(h.p[0]), z = wz(h.p[1]); return fly(x - 160, z - 160, x + 160, z + 160); }
   choose(null);
@@ -257,10 +293,10 @@ async function three(yes, t = sel && thing(sel)) {
     making ||= import('./world.js').then((m) => m.createWorld($('world'), { say: (s) => { note.textContent = s; }, onPick: (id, at) => { // or the landmark or other place nearest to where it was
       const near = (list, r) => list.map((p) => [Math.hypot(p.c[0] - at[0], p.c[1] - at[1]), p.i]).filter((p) => p[0] < r).sort((a, b) => a[0] - b[0])[0]?.[1];
       choose(id && things.has(id) ? id : (at && (near(map.places.filter((p) => p.big), 15) || near(map.places, 25))) || null);
-    } }));
+    }, onPhoto: openAt }));
     note.textContent = 'Loading the islands';
     try { world = await making; } catch (e) { making = null; $('world').querySelectorAll('canvas').forEach((c) => c.remove()); note.textContent = `The 3D view did not start: ${e?.message || 'no answer'}. Go back to the map and try again.`; console.error(e); return; }
-    note.remove(); pins3();
+    note.remove(); pins3(); hang3();
     if (!shown) return; lay(null); talk.draw();
     if (!hinted) { hinted = true; toast(matchMedia('(pointer:coarse)').matches ? 'One finger turns, two move and zoom. Tap a building to pick it.' : 'Drag to turn, right drag or WASD to move, wheel to zoom. Double click goes there.'); }
     t = sel && thing(sel) || t;
@@ -279,11 +315,12 @@ const setLens = () => { const p = photos.get(laid); if (p && world) world.lens(p
 const angleIn = ({ view: v, shot, w, h }) => v?.angle ?? (v ? photoAngle(v.lens, v.rect[3] - v.rect[1]) : shot?.lens35 ? angleOf(shot.lens35, w, h) : 50);
 function lay(id) {
   const was = laid; laid = id && shown && world && photos.has(id) ? id : null; $('lay').hidden = $('over').hidden = !laid; $('match').hidden = !!laid || !cur || !shown || !world; $('boxed').hidden = $('pins3').hidden = !!laid || !shown || !world;
+  world?.hang(hung && !laid);
   if (!laid) { if (was && passing) world.wrap(null); else if (was) { world.wrap(null); world.asAt(null); world.lens(); card(); } return; }
   const p = photos.get(id); choose(null); $('over').hidden = !!p.view?.round; world.wrap(p.view?.round ? blob(p.asset) : null, p); $('over').src = blob(p.asset); $('l-lens').value = 98 - angleIn(p); cover(); if (!p.view) setLens();
-  $('l-how').textContent = p.view ? 'Slide Photo to fade between the two.' : p.shot?.at ? 'Started from where the file says it was taken, which can be 10 m or more out. Move the 3D view until it sits under the photo.' : 'Move the 3D view until it sits under the photo. Roughly is fine.';
+  $('l-how').textContent = p.view ? 'Slide Photo to fade between the two. If it is off, move the 3D view until it fits, then save.' : p.shot?.at ? 'Started from where the file says it was taken, which can be 10 m or more out. Move the 3D view until it sits under the photo, then save.' : 'Move the 3D view until it sits under the photo, then save. Roughly is fine.';
   $('l-stop').textContent = p.view ? 'Close' : 'Cancel';
-  $('l-save').hidden = !!p.view; laidAt = JSON.stringify(p.view || null); byHand = false;
+  $('l-save').disabled = !!p.view; laidAt = JSON.stringify(p.view || null); byHand = false;
   world.asAt(seaOf(p));
   if (p.view) go(p); else if (p.shot?.at) world.start(p.shot);
 }
@@ -296,15 +333,17 @@ function follow() {
   if (byHand) return toast('This line-up has just been updated. Close it and open it again to see the new one.');
   $('l-lens').value = 98 - angleIn(p); go(p); toast('The line-up has just been updated.');
 }
-function touched() { if (laid) { byHand = true; $('l-save').hidden = false; } } // only then is there something to save
+function touched() { if (laid) { byHand = true; $('l-save').disabled = false; } } // only then is there something to save
 for (const e of ['pointerdown', 'wheel']) $('world').addEventListener(e, touched, { passive: true }); $('l-lens').addEventListener('input', touched);
 $('match').onclick = () => lay(cur); $('l-stop').onclick = () => { lay(null); info(); }; $('l-see').oninput = cover; $('l-lens').oninput = setLens;
-$('l-save').onclick = () => { const id = laid, p = photos.get(id); if (!ready) return toast('Not connected yet, so nothing can be saved.'); world.hold(); save('view', { eye: world.where(), angle: angle(), ...(p.view?.round && { round: p.view.round }) }); lay(null); toast('Saved. Claude can work out what is in it from that.'); };
+$('l-save').onclick = () => { const id = laid, p = photos.get(id); if (!ready) return toast('Not connected yet, so nothing can be saved.'); const telling = talk.wake(`Photo ${num(p)} (${id}) has been ${p.view ? 'lined up again' : 'lined up'} by hand. Its view is saved: take it from there.`); world.hold(); save('view', { eye: world.where(), angle: angle(), ...(p.view?.round && { round: p.view.round }) }); lay(null); toast('Saved. Telling Claude.', true); telling.then((told) => toast(told ? 'Saved. Claude has been told.' : 'Saved, but Claude has not been told. Say so in the chat when you are done.')); };
 new ResizeObserver(() => { cover(); setLens(); }).observe($('world'));
 async function lineup(id) { if (!shown) await three(true); if (cur === id && shown) { lay(id); info(); } }
 $('lined').onclick = () => lineup(cur);
 $('three').onclick = () => three(!shown);
 $('pins3').onclick = () => { pinned = !pinned; $('pins3').classList.toggle('on', pinned); $('pins3').setAttribute('aria-pressed', pinned); $('pins3').textContent = pinned ? 'Hide the grades' : 'Show the grades'; pins3(); if (pinned) toast('Pink is poor, amber is fair, green is good. Red has a comment.'); };
+
+$('photos3').onclick = () => { hung = !hung; $('photos3').classList.toggle('on', hung); $('photos3').setAttribute('aria-pressed', hung); hang3(); draw(); const n = photos.size - taken().length; if (hung && n) toast(`${n} of your ${photos.size} photos are not lined up yet, so they have no place.`); };
 
 function hint() {
   const t = sel && thing(sel), h = $('hint'), touch = matchMedia('(pointer:coarse)').matches;
@@ -429,7 +468,7 @@ function home() {
   $('total').textContent = `${(all - got).toLocaleString()} buildings still need a photo`;
   $('sub').textContent = `${got ? `${got.toLocaleString()} are in yours, and ` : ''}${groups.other.length.toLocaleString()} ${got ? 'more ' : ''}have had their walls read off other pictures. Counting those that can be seen from a boat within about 1.5 km. One good view of a street can cover twenty.`;
   $('mine').hidden = !photos.size;
-  $('grid').replaceChildren(...list().map(([id, p]) => { const n = of(id).length; return make('button', { onclick: () => open(id) }, make('img', { src: blob(p.thumb), alt: p.note || p.name || 'Photo', loading: 'lazy' }), make('span', { className: n || p.view ? '' : 'no', textContent: n || p.view ? `${p.year || yearOf(p) ? `${p.year || yearOf(p)}, ` : ''}${[p.view && 'lined up', n && `${n} matched`].filter(Boolean).join(', ')}` : 'not matched yet' })); }));
+  $('grid').replaceChildren(...list().map(([id, p]) => { const n = of(id).length; return make('button', { onclick: () => open(id) }, make('img', { src: blob(p.thumb), alt: p.note || p.name || 'Photo', loading: 'lazy' }), make('span', { className: n || p.view ? '' : 'no' }, make('b', { textContent: num(p) }), ' ', n || p.view ? `${p.year || yearOf(p) ? `${p.year || yearOf(p)}, ` : ''}${[p.view && 'lined up', n && `${n} matched`].filter(Boolean).join(', ')}` : 'not matched yet')); }));
   const left = (a) => a.got < a.all || a.wanted.some(() => !a.old.size);
   $('areas').replaceChildren(...map.areas.filter((a) => a.all).sort((a, b) => left(b) - left(a)).map((a) => {
     const i = make('i'); i.style.width = `${100 * a.got / a.all}%`;
@@ -440,7 +479,7 @@ function home() {
 }
 function info() {
   const p = photos.get(cur); if (!p) return; const all = of(cur), ids = list().map((e) => e[0]), at = ids.indexOf(cur), n = all.length;
-  $('where').textContent = `${at + 1} of ${ids.length}`; $('prev').disabled = at <= 0; $('next').disabled = at >= ids.length - 1; $('undo').disabled = !undos.length;
+  $('where').replaceChildren(make('b', { textContent: num(p) }), ` (${at + 1} of ${ids.length})`); $('prev').disabled = at <= 0; $('next').disabled = at >= ids.length - 1; $('undo').disabled = !undos.length;
   $('lined').hidden = !p.view || laid === cur; $('holds').textContent = holds(p); $('tide').textContent = tideWords(p); $('tide').hidden = !p.taken; $('doing').hidden = !p.status || p.status === 'Lined up.'; $('doing').textContent = p.status ? `Claude: ${p.status}` : '';
   $('sum').textContent = `${p.year || yearOf(p) ? `${p.year || yearOf(p)}. ` : ''}${n ? `${n} matched` : 'Year, notes and credit'}`;
   for (const f of ['year', 'note', 'credit', 'link']) if (document.activeElement !== $(f)) $(f).value = p[f] || '';
@@ -454,7 +493,7 @@ function info() {
 }
 let saving; const save = (f, v) => { const id = cur, p = photos.get(id); if (!p || !ready || (p[f] || '') === v) return; photos.set(id, { ...p, [f]: v }); db.doc(`photos/${id}`).update({ [f]: v }).catch(failed); changed(); };
 for (const f of ['year', 'note', 'credit', 'link']) $(f).addEventListener('change', (e) => save(f, e.target.value.trim()));
-function changed() { follow(); sortThings(); pins3(); if (cur && !photos.has(cur)) return show(null); if (cur) { info(); pins(); } else home(); if (sel) card(); draw(); }
+function changed() { photosAt = null; follow(); sortThings(); pins3(); hang3(); if (cur && !photos.has(cur)) return show(null); if (cur) { info(); pins(); } else home(); if (sel) card(); draw(); }
 function show(id) {
   if (cur !== id) { undos = []; wait = null; active = null; }
   cur = id; sel = null; lay(null); $('photo').hidden = !id; $('home').hidden = !!id; $('del').textContent = 'Delete this photo'; armed = false;
@@ -485,7 +524,7 @@ async function add(files) {
       const img = await createImageBitmap(f), { taken, time, shot } = await camera(f).catch(() => ({ taken: '', shot: null })), plain = /^image\/(jpeg|png|webp)$/.test(f.type) && f.size < 1.5e6;
       const big = plain ? { w: img.width, h: img.height, blob: f } : await shrink(img, 3200, 0.85), small = await shrink(img, 360, 0.8); img.close();
       const a = await assets.upload(big.blob), t = await assets.upload(small.blob), ref = db.collection('photos').doc();
-      const row = { asset: a.id, thumb: t.id, w: big.w, h: big.h, name: f.name, bytes: f.size, year: '', note: '', taken, ...(time && { time }), ...(shot && { shot }), at: Date.now() - i * 1e5 };
+      const row = { asset: a.id, thumb: t.id, w: big.w, h: big.h, name: f.name, bytes: f.size, year: '', note: '', no: 1 + Math.max(0, ...[...photos.values()].map((q) => q.no || 0)), taken, ...(time && { time }), ...(shot && { shot }), at: Date.now() - i * 1e5 };
       await ref.set(row); photos.set(ref.id, row); added.push(ref.id); changed();
     } catch (e) { bad.push(f.name); why = e?.name === 'InvalidStateError' || e?.name === 'EncodingError' ? 'this browser cannot read that kind of file. Save it as a JPEG first' : e?.message || 'no answer'; }
   }
@@ -528,7 +567,7 @@ addEventListener('keydown', (e) => {
   else if (e.key === 'Escape') { wait = null; active = null; spot(false); choose(null); } else if (cur && !shown && e.key === 'ArrowLeft') turn(-1); else if (cur && !shown && e.key === 'ArrowRight') turn(1);
 });
 $('q').oninput = () => {
-  const q = $('q').value.trim().toLowerCase(), out = []; if (q.length > 1 && map) { for (const a of map.areas) if (a.name.toLowerCase().includes(q)) out.push([a.name, 'Area', () => flyTo(map.things.filter((t) => map.areas[t.a] === a), 25)]); for (const t of things.values()) if (t.n.toLowerCase().includes(q)) out.push([t.n, map.areas[t.a]?.name || t.k, () => { flyTo([t], 70); choose(t.i); }]); }
+  const q = $('q').value.trim().toLowerCase(), out = []; if (q.length > 1 && map) { for (const [id, p] of photos) if (num(p).toLowerCase() === q) out.push([num(p), 'Photo', () => openAt(id)]); for (const a of map.areas) if (a.name.toLowerCase().includes(q)) out.push([a.name, 'Area', () => flyTo(map.things.filter((t) => map.areas[t.a] === a), 25)]); for (const t of things.values()) if (t.n.toLowerCase().includes(q)) out.push([t.n, map.areas[t.a]?.name || t.k, () => { flyTo([t], 70); choose(t.i); }]); }
   $('hits').hidden = q.length < 2; $('hits').replaceChildren(...(out.length ? out.slice(0, 12).map(([n, w, go]) => make('button', { onclick: () => { $('hits').hidden = true; $('q').value = ''; $('q').blur(); go(); } }, n, ' ', make('small', { textContent: w }))) : [make('button', { textContent: 'Nothing by that name', disabled: true })]));
 };
 $('q').onkeydown = (e) => { if (e.key === 'Enter') $('hits').querySelector('button:not(:disabled)')?.click(); if (e.key === 'Escape') { $('q').value = ''; $('hits').hidden = true; } };
