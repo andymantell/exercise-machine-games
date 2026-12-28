@@ -267,3 +267,10 @@ the eye, wider from high up. They hold what stands still (land, buildings, walls
 `castShadow`), and are drawn again only when the eye has moved well across them, the sun has moved or what stands there has changed. A shader that is
 not three.js's own can read them from `env.shade.lights`: `shadow.map.depthTexture` (depths compared by the card), `shadow.matrix`, and
 `shadow.camera.right` for the half width. Phones get maps of half the size. What this costs on a real graphics card has not been measured yet.
+
+## Rock close to
+
+Granite is drawn by `granite()` in `src/scenery/ground.js`: near parallel joints split it into blocks, each a little proud of the next and leaning its own
+way, upright on cliffs and crossing on tops. The pattern is **made up**; the colours, the dark foot, the golden lichen and the turf on ledges above about 20 m follow
+the photographs of Round Island and St Helen's. Boulders come in four shapes. Cobble beaches are round stones (`cobbles()`) within about 50 m. Which way a face lies
+is read from the mesh, not from screen derivatives of world position, which are too coarse 6 km from the map's middle and speckle.

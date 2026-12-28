@@ -72,7 +72,36 @@ export function groundTextures() {
 const FRAG = `
 uniform sampler2D uGround; uniform sampler2D uKinds; uniform sampler2D uNoise; uniform sampler2D uBed; uniform float uTime; uniform vec3 uSkyHorizon;
 varying vec3 vWorld;
-const vec4 GRID = vec4(${COVER.X0}.0, ${COVER.Z0}.0, ${COVER.SIZE}.0, ${COVER.CELL}.0);`;
+const vec4 GRID = vec4(${COVER.X0}.0, ${COVER.Z0}.0, ${COVER.SIZE}.0, ${COVER.CELL}.0);
+// The granite at r (metres; the second one up, on a cliff): how whole it is, how far it stands out, and its shade. Granite splits along near
+// parallel joints into blocks, each standing a little proud of the next and leaning its own way; the cross joints of one row miss those of the next.
+float chance1(vec2 p) { p = fract(p * vec2(0.1031, 0.1137)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x * 7.31); }
+float swell(vec2 p) { // smooth noise worked out here: the noise picture has only 256 levels, and their steps would show as dotted lines
+  vec2 i = floor(p), f = p - i; f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(chance1(i), chance1(i + vec2(1.0, 0.0)), f.x), mix(chance1(i + vec2(0.0, 1.0)), chance1(i + 1.0), f.x), f.y);
+}
+vec2 blocks(vec2 q, vec2 size, float soft) { // x how whole, y how proud
+  vec2 p = q / size.x; float w = swell(p * 0.31 + 40.0), v = swell(p * 0.37 + 90.0), m = swell(p * 1.9 + 60.0);
+  float a = p.x + w * 1.3 + m * 0.2, i = floor(a), b = q.y / size.y + chance1(vec2(i, 3.0)) * 7.0 + v * 1.2 + m * 0.3, k = floor(b); vec2 f = vec2(a - i, b - k);
+  vec2 edge = min(f, 1.0 - f) * size; vec4 r = vec4(chance1(vec2(i, k)), chance1(vec2(k + 17.0, i)), chance1(vec2(i + 5.0, k + 41.0)), chance1(vec2(floor(b + 0.5), i + 77.0))); // the last belongs to the nearer cross joint, not to the block
+  float crack = min(smoothstep(0.0, 0.1 + soft, edge.x), mix(1.0, smoothstep(0.0, 0.05 + soft, edge.y), step(0.35, r.w)));
+  return vec2(mix(1.0, crack, smoothstep(0.1, 0.7, w * 0.5 + v * 0.5)), mix(0.5, r.x + (f.x - 0.5) * (r.y - 0.5) * 1.2 + (f.y - 0.5) * (r.z - 0.5) * 1.2, smoothstep(0.0, 0.22 + 2.0 * soft, min(edge.x, edge.y)))); // blocks meet at one height, or the step would be a row of dots
+}
+// Cobbles by the sea: x how high the stone stands under r, y its own shade. A stone in each square, pushed off its middle, the nearest one on top.
+vec2 cobbles(vec2 r) {
+  vec2 i = floor(r), f = r - i, best = vec2(0.0);
+  for (int b = -1; b <= 1; b++) for (int a = -1; a <= 1; a++) {
+    vec2 o = vec2(float(a), float(b)), g = i + o; float p = chance1(g), s = chance1(g + 31.0), t = p * 6.28; vec2 d = o + 0.2 + 0.6 * vec2(s, p) - f;
+    d = vec2(d.x * cos(t) - d.y * sin(t), (d.x * sin(t) + d.y * cos(t)) * (1.1 + 0.6 * s)); float up = 1.0 - dot(d, d) / (0.35 + 0.35 * s);
+    if (up > best.x) best = vec2(up, s);
+  }
+  return vec2(sqrt(best.x), best.y);
+}
+vec3 granite(vec2 r, float face, float soft) { // soft: how far a pixel reaches on the ground
+  vec2 q = mix(vec2(r.x * 0.8 + r.y * 0.6, r.y * 0.8 - r.x * 0.6), vec2(r.x + 0.15 * r.y, r.y - 0.1 * r.x), step(0.5, face));
+  vec2 big = blocks(q, mix(vec2(3.1, 4.6), vec2(2.3, 5.0), step(0.5, face)), soft), small = blocks(q + 31.0, mix(vec2(1.1, 1.5), vec2(0.7, 1.9), step(0.5, face)), soft);
+  return vec3(big.x * mix(1.0, small.x, 0.5), 0.65 * big.y + 0.35 * small.y, smoothstep(0.25, 0.75, texture2D(uNoise, q * 0.037 + 0.13).r * 0.6 + big.y * 0.4));
+}`;
 
 export async function groundMaterial(env, stones = false) {
   const { colour, kinds, noise, paths, bed } = await groundTextures();
@@ -92,31 +121,35 @@ export async function groundMaterial(env, stones = false) {
         float kind = floor(texture2D(uKinds, (at - GRID.xy) / GRID.z).r * 255.0 + 0.5);
         if (kind == 15.0) kind = close.b * 0.45 + mid.b * 0.35 + mid.r * 0.3 > 0.56 ? 3.0 : 1.0; // seabed: weed in clumps on sand
         vec3 c = texture2D(uGround, (mix(xz, at, 0.6) - GRID.xy) / GRID.z).rgb;
-        float slope = 1.0 - normalize(cross(dFdx(vWorld), dFdy(vWorld))).y; slope = abs(slope) > 1.0 ? 2.0 - abs(slope) : slope;
+        vec3 lie = normalize((vec4(vNormal, 0.0) * viewMatrix).xyz); float slope = 1.0 - abs(lie.y); // from the mesh: working it out across the screen flickers this far from the map's middle
         float bump = 0.0, y = vWorld.y + (mid.r - 0.5) * 0.9;
         float rock = ${stones ? '1.0' : 'kind == 3.0 ? 1.0 : 0.0'}, land = ${stones ? '0.0' : 'step(3.5, kind)'};
-        rock = max(rock, land * smoothstep(0.34, 0.5, slope + (close.g - 0.5) * 0.3)); // too steep for turf
+        rock = max(rock, land * smoothstep(0.27, 0.42, slope + (close.g - 0.5) * 0.3)); // too steep for turf
         if ((kind > 3.5 && kind < 6.5) || kind > 12.5) rock = max(rock, 1.0 - smoothstep(2.6, 3.5, y)); // nor does it grow where spring tides reach
         vec3 up = vec3(1.0);
         if (rock > 0.0) { // on steep faces take the stone from the side, or it would smear
-          vec3 w = abs(normalize(cross(dFdx(vWorld), dFdy(vWorld)))); vec2 side = w.x > w.z ? vWorld.zy : vWorld.xy;
-          vec2 r = w.y > 0.6 ? xz : side; float a = texture2D(uNoise, r * vec2(0.041, 0.057) + (mid.r - 0.5) * 0.09).g, b = texture2D(uNoise, r * 0.19 + 0.37 + (close.r - 0.5) * 0.12).g, g = close.a;
-          float h = mix(a * 0.6 + b * 0.4, 0.55, 0.35 * smoothstep(100.0, 900.0, far));
-          vec3 stone = mix(vec3(0.27, 0.235, 0.19), vec3(0.41, 0.38, 0.335), b) * mix(0.16, 1.12, smoothstep(0.22, 0.72, h)) * (0.85 + 0.3 * g); // dark in the joints, each block its own shade
+          vec3 w = abs(lie); vec2 side = w.x > w.z ? vWorld.zy : vWorld.xy;
+          vec2 r = w.y > 0.6 ? xz : side; float b = texture2D(uNoise, r * 0.19 + 0.37 + (close.r - 0.5) * 0.12).b, g = close.a;
+          vec3 cut = granite(r, 1.0 - smoothstep(0.45, 0.75, w.y), min(0.7 * (length(dFdx(vViewPosition)) + length(dFdy(vViewPosition))), 1.0)); float fine = mix(g, 0.5, smoothstep(60.0, 300.0, far)), h = cut.y * 0.8 + mix(0.185, 0.25 * b + 0.12 * fine, smoothstep(6.0, 45.0, far)) - 0.35 * (1.0 - cut.x);
+          vec3 stone = mix(vec3(0.21, 0.18, 0.155), vec3(0.40, 0.365, 0.32), cut.z) * mix(0.34, 1.0, cut.x) * (0.62 + 0.5 * b + 0.25 * fine); // dark in the cracks, each block its own shade. Close to, a slope from the noise picture would be all steps
+          float grain = chance1(floor(r * 160.0)); stone *= mix(1.0, 0.8 + 0.4 * grain, 1.0 - smoothstep(2.0, 12.0, far)); // crystals of feldspar and mica
           stone = mix(stone, stone * vec3(1.12, 0.98, 0.86), broad.r);
           // The shore's bands, as the rocks here show them: weed, bare stone, black lichen, then orange, then grey.
           float black = smoothstep(2.1, 2.7, y) * (1.0 - smoothstep(3.2, 4.4, y)), orange = smoothstep(3.6, 4.6, y) * (1.0 - smoothstep(9.0, 16.0, y)) * smoothstep(0.5, 0.75, mid.b + 0.25 * close.r);
           stone = mix(stone, vec3(0.055, 0.052, 0.048) * (0.6 + h), black * 0.55);
-          stone = mix(stone, stone * vec3(1.14, 0.97, 0.8), smoothstep(0.4, 1.2, y) * (1.0 - smoothstep(2.2, 3.2, y)) * 0.8); // golden below, pale grey above: so they show from the air
+          stone = mix(stone, stone * vec3(1.05, 0.93, 0.8), smoothstep(0.4, 1.2, y) * (1.0 - smoothstep(2.2, 3.2, y)) * 0.8); // brown below, pale grey above: so they show from the air
           stone = mix(stone, vec3(dot(stone, vec3(0.36, 0.36, 0.28))) * vec3(1.13, 1.05, 0.93), smoothstep(2.8, 5.0, y) * 0.75); // grey with lichen from the spray up
           stone *= 1.0 - 0.5 * smoothstep(0.42, 0.62, mid.b * 0.6 + broad.r * 0.4) * smoothstep(2.6, 4.0, y) * (1.0 - smoothstep(11.0, 17.0, y)); // black lichen in broad patches over the lower cliffs
           stone = mix(stone, c, smoothstep(0.42, 0.62, broad.b * 0.5 + mid.r * 0.5) * smoothstep(7.0, 12.0, y) * 0.6 * ${stones ? '0.0' : '1.0'});
-          stone *= 1.0 - 0.42 * (1.0 - smoothstep(1.6, 3.0, y)); // barnacles and damp
-          stone = mix(stone, vec3(0.42, 0.25, 0.06) * (0.4 + h), orange * 0.32);
+          stone *= 1.0 - 0.42 * (1.0 - smoothstep(1.6, 4.5, y + (cut.y - 0.5) * 3.0)); // barnacles and damp
+          stone = mix(stone, vec3(0.42, 0.25, 0.06) * (0.4 + h), orange * 0.32 * smoothstep(0.4, 0.75, cut.z + 0.5 * (close.g - 0.5)));
           float weed = 1.0 - smoothstep(-0.2, 0.9, y + (b - 0.5) * 1.2);
           stone = mix(stone, mix(vec3(0.075, 0.062, 0.02), vec3(0.03, 0.028, 0.016), close.b) * (0.7 + 0.8 * close.a), weed * 0.93);
+          // Moss, thrift and turf on the ledges above the spray.
+          float ledge = smoothstep(14.0, 26.0, y + (mid.b - 0.5) * 14.0) * ${stones ? '0.25' : '1.0'} * smoothstep(0.46, 0.64, mid.g * 0.5 + close.b * 0.3 + broad.r * 0.2 + (0.33 - slope) * 0.9 - (cut.y - 0.5) * 0.2);
+          stone = mix(stone, mix(vec3(0.075, 0.085, 0.024), vec3(0.135, 0.125, 0.045), close.a) * (0.5 + close.b), ledge * 0.85);
           float turf = land * smoothstep(0.62, 0.9, close.b + (0.3 - slope) * 0.8) * 0.8;
-          c = mix(c, stone, rock * (1.0 - turf)); bump = h * ${stones ? '0.12' : '0.4'} * rock;
+          c = mix(c, stone, rock * (1.0 - turf)); bump = h * ${stones ? '0.2' : '0.7'} * rock;
         }
         if (rock < 1.0) {
           vec3 d = c;
@@ -130,8 +163,9 @@ export async function groundMaterial(env, stones = false) {
             lines *= smoothstep(0.4, 0.56, bits + 0.15 * lines); bump = max(bump, lines * bits * 0.12);
             d = mix(d, vec3(0.055, 0.042, 0.026) * (0.5 + 1.0 * bits), lines * 0.9); } // the strand line
           else if (kind == 2.0) { // cobbles and pebbles of pale granite, thrown up in banks: each a hand or two across
-            float peb = mix(mix(texture2D(uNoise, xz * 0.83).g, texture2D(uNoise, xz.yx * 0.47).g, 0.4), 0.58, smoothstep(25.0, 140.0, far));
-            d = mix(d, vec3(0.27, 0.255, 0.235), 0.45) * (0.28 + 1.0 * peb) * (0.85 + 0.3 * mix(mid.b, broad.r, 0.5)); bump = peb * 0.18; float weed = 1.0 - smoothstep(-0.2, 0.8, y); d = mix(d, vec3(0.05, 0.042, 0.018), weed * 0.85); }
+            vec2 big = cobbles(xz * 2.9), bit = cobbles(xz * 7.3 + 9.0); float whole = smoothstep(0.15, 0.4, big.x) * step(0.25, big.y), away = smoothstep(18.0, 70.0, far);
+            vec2 one = mix(vec2(bit.x * 0.5, bit.y), vec2(0.35 + 0.65 * big.x, big.y), whole); float peb = mix(mix(texture2D(uNoise, xz * 0.83).g, texture2D(uNoise, xz.yx * 0.47).g, 0.4), 0.58, smoothstep(25.0, 140.0, far));
+            d = mix(d, vec3(0.27, 0.255, 0.235), 0.45); d = mix(d * (0.3 + 0.9 * one.x) * mix(vec3(0.72, 0.70, 0.70), vec3(1.3, 1.24, 1.14), one.y), d * (0.28 + 1.0 * peb), away) * (0.85 + 0.3 * mix(mid.b, broad.r, 0.5)); bump = mix(one.x * 0.16, peb * 0.18, away); float weed = 1.0 - smoothstep(-0.2, 0.8, y); d = mix(d, vec3(0.05, 0.042, 0.018), weed * 0.85); }
           else if (kind == 4.0) { d *= 0.55 + 0.9 * close.b; d = mix(d, vec3(0.10, 0.045, 0.05) * (0.5 + close.b), mix(smoothstep(0.5, 0.62, mid.b), 0.4, even) * 0.35); bump = close.b * 0.5; }
           else if (kind == 5.0 || kind == 11.0) { d *= 0.6 + 0.8 * close.b; d = mix(d, d * vec3(1.35, 1.1, 0.7), mix(smoothstep(0.45, 0.65, mid.r), 0.5, even) * 0.6); bump = close.b * 0.45; }
           else if (kind == 13.0) { // bracken: waist-high fronds, pale at the tips over dark gaps, in drifts
@@ -169,7 +203,7 @@ export async function groundMaterial(env, stones = false) {
           c *= vColor.rgb;
         #endif
         { // the sea breaking on it
-          vec3 w = abs(normalize(cross(dFdx(vWorld), dFdy(vWorld)))); vec2 across = w.y > 0.7 ? xz : vec2(w.x > w.z ? vWorld.z : vWorld.x, vWorld.y);
+          vec3 w = abs(lie); vec2 across = w.y > 0.7 ? xz : vec2(w.x > w.z ? vWorld.z : vWorld.x, vWorld.y);
           vec2 wash = washAt(vWorld, smoothstep(0.03, 0.3, slope), broad, mid, uNoise, across);
           c = mix(c * (1.0 - 0.45 * wash.y), vec3(0.80, 0.82, 0.82), wash.x * 0.93); bump *= 1.0 - 0.8 * wash.x;
         }
