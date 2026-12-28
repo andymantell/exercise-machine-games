@@ -96,6 +96,13 @@ Also from these: roof coverings were all far too pale and are darker; the Touris
 a house 3 m across on Tean (OpenStreetMap 257609793) is left out, as neither the laser survey nor two photographs of 2018 show it.
 Bracken is russet in the September photographs. The game keeps to June and July, so it stays green.
 
+**The tops of beaches** were wrong in two ways that photographs of Par Beach, Lower Town and Old Grimsby show plainly. Marram mixed with bare sand has the colour of
+heather from space, so it was drawn as squares of heather: it is dune now wherever it touches a beach (`cover.py`). And hummocks of marram and bushes stood up in the
+LiDAR like boulders: within 45 m of a beach only ground known to be rock gets stones (`rocks.py`), about 4,700 fewer. That will have lost a few true ones that no photograph shows.
+
+**Traced ground** (`ground_traced.json`) now also covers the land behind the beaches of Tresco by the Old Blockhouse, Lower Town on St Martin's, and the south end of Green Bay on Bryher.
+Brown growth in the September photographs is taken to be bracken; some of it could be heather going over. Peninnis was compared too and needed nothing.
+
 **Hugh Town's harbour front** was read again from an aerial photograph of 24 September 2018, taken square on from over the harbour and lined up with the roofs. It shows the
 sides that boats see, which the 360 from Porthcressa does not, so where they disagreed it won: 25 buildings corrected or new, among them the granite building east of the
 Customs House, the two white blocks by it (Schooners Hotel) and the granite terrace behind.

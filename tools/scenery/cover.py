@@ -88,6 +88,9 @@ beach = ndimage.binary_opening(cover == C["sand"], iterations=3)
 strand = ndimage.distance_transform_edt(~beach) * CELL < 90
 cover[wild & (red > 0.85) & (summer < 0.82)] = C["heath"]                  # brown in midsummer: heather
 cover[wild & strand & (height < 11) & (rough < 1.6) & (red > 0.72) & (rise < 0.3)] = C["dune"]
+# The top of a beach mixes marram and bare sand into the same colour as heather: photographs of Par Beach, Lower Town and Old Grimsby.
+off = ndimage.distance_transform_edt(~beach) * CELL
+cover[(cover == C["heath"]) & wild & (height < 9) & ((off < 22) & (rough < 1.6) | (off < 12) & (rough < 3.2))] = C["dune"]
 cover[wild & (rise > 0.24) & (summer > 0.72)] = C["bracken"]
 cover[(cover == C["grass"]) & (rise > 0.27) & (summer > 0.82)] = C["bracken"]   # mapped as meadow, but no field is brown in March
 sea, count = ndimage.label(height > -1.6)            # the sea itself stood at about -2 m: drop its wave crests
@@ -99,7 +102,7 @@ cover[under & (seabed <= 0.28)] = C["rock"]          # weed: the game puts it on
 cover[under & (seabed > 0.28) & (seabed <= 0.6)] = C["weedy"]
 
 for a in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "ground_traced.json")))["areas"]:
-    cover[burn([Polygon([(x, -z) for x, z in a["ring"]])]) & ((cover != C["rock"]) | (a["kind"] in ("shingle", "paved")))] = C[a["kind"]]
+    cover[burn([Polygon([(x, -z) for x, z in a["ring"]])]) & ((cover != C["rock"]) | (a["kind"] in ("shingle", "paved", "sand", "wood")))] = C[a["kind"]]
 
 # The game bares any wild ground this low to the rock, as on a shore. Behind a bank it is pasture.
 cover[hollow & np.isin(cover, [C[k] for k in ("rough", "grass", "heath", "bracken", "dune", "rock")])] = C["field"]
