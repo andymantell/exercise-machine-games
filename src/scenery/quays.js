@@ -6,9 +6,9 @@ import { LAYER } from './textures.js';
 
 const FOOT = -5.5, HIGH = 2.5; // m: below any seabed beside a quay; high water of a spring tide
 const DARK = { layer: LAYER.boards, color: lin(0x3a332b) }, IRON = { layer: LAYER.render, color: lin(0x17181a) }, WHITE = { layer: LAYER.render, color: lin(0xe9e7df) };
-const WALL = { granite: { layer: LAYER.ashlar, color: lin(0xb7aa95) }, concrete: { layer: LAYER.concrete, color: lin(0xb5ab92) } };
+const WALL = { granite: { layer: LAYER.squared, color: lin(0xb3a78f) }, concrete: { layer: LAYER.concrete, color: lin(0xb5ab92) } };
 const DECK = { granite: { layer: LAYER.concrete, color: lin(0xb0a899) }, concrete: { layer: LAYER.concrete, color: lin(0xb9b4a7) } };
-const WEED = lin(0x4a4a22), STAIN = lin(0x6b665a);
+const WEED = lin(0x3d3823), STAIN = lin(0x615b4d);
 
 // A number from 0 to 1 for a place, the same for every piece of wall that meets there.
 const patch = (x, z) => { const s = Math.sin(Math.round(x * 2) * 12.9898 + Math.round(z * 2) * 78.233) * 43758.5453; return s - Math.floor(s); };
@@ -17,9 +17,9 @@ const RUST = lin(0x9a7446);
 const tidal = (dry, runs = 0) => ([x, h, z]) => {
   const p = patch(x, z), q = patch(z + 40, x), y = h + (p - 0.5) * 0.9 * runs;
   const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * Math.min(1, Math.max(0, t)));
-  return y < 0.9 ? mix(WEED, STAIN, (y - 0.1) / 0.8) : mix(STAIN, mix(dry, RUST, runs * (q > 0.8 ? 0.5 : 0.12 * p)).map((v) => v * (1 - 0.3 * runs * q)), (y - 0.9) / (HIGH - 0.9));
+  return y < 1.3 ? mix(WEED, STAIN, (y - 0.7) / 0.6) : mix(STAIN, mix(dry, RUST, runs * (q > 0.8 ? 0.5 : 0.12 * p)).map((v) => v * (1 - 0.3 * runs * q)), (y - 1.3) / (HIGH - 1.3));
 };
-const BANDS = [FOOT, 0.1, 0.9, HIGH];
+const BANDS = [FOOT, 0.7, 1.3, HIGH];
 
 export const quaysOf = (file, year) => file.quays.filter((q) => year >= (q.since ?? 0) && year < (q.to ?? 9999));
 
@@ -34,7 +34,10 @@ function addQuay(m, q) {
   }
   for (let i = 0; i < n; i++) {
     const a = P(i), b = P((i + 1) % n), L = Math.hypot(b[0] - a[0], b[2] - a[2]), dx = (b[0] - a[0]) / L, dz = (b[2] - a[2]) / L, ox = dz * way, oz = -dx * way; // outwards
-    const lean = q.batter?.includes(i) ? 0.3 : 0.03, at = (p, y) => { const k = (p[1] - y) * lean; return [p[0] + ox * k, y, p[2] + oz * k]; };
+    const slope = (j) => (q.batter?.includes((j + n) % n) ? 0.3 : 0.03), lean = slope(i);
+    const out = (j) => { const p = P((j + n) % n), r = P((j + 1) % n), l = Math.hypot(r[0] - p[0], r[2] - p[2]); return [((r[2] - p[2]) / l) * way, (-(r[0] - p[0]) / l) * way]; };
+    const mitre = (j) => { const o = out(j), k = 1 + o[0] * ox + o[1] * oz; return slope(j) !== lean || k < 0.4 ? [ox, oz] : [(ox + o[0]) / k, (oz + o[1]) / k]; }, m0 = mitre(i - 1), m1 = mitre(i + 1); // faces that lean out as they go down still meet at a corner
+    const at = (p, y) => { const k = (p[1] - y) * lean, t = ((p[0] - a[0]) * dx + (p[2] - a[2]) * dz) / L; return [p[0] + (m0[0] + (m1[0] - m0[0]) * t) * k, y, p[2] + (m0[1] + (m1[1] - m0[1]) * t) * k]; };
     const face = (p0, p1, y0a, y1a, y0b, y1b) => { const q4 = [at(p0, y0a), at(p1, y0b), at(p1, y1b), at(p0, y1a)]; m.poly(way > 0 ? q4.reverse() : q4, { ...wall, color: tint, uv: (p) => [(p[0] - a[0]) * dx + (p[2] - a[2]) * dz, p[1]] }); };
     for (let k = 0; k < BANDS.length; k++) {
       const lo = BANDS[k], hi = BANDS[k + 1] ?? 99;

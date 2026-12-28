@@ -2,6 +2,11 @@
  "about": "Where what the survey shows standing is neither plant nor rock but something made (src/scenery/made): plants.py and rocks.py leave these out. Lines are [x, z, ...], with the metres each side.",
  "rings": [
   {
+   "what": "The boat park at Par Beach: hulls and trailers, not rocks or bushes",
+   "wide": 13,
+   "line": [[2972, -5268], [2990, -5276], [3004, -5250]]
+  },
+  {
    "what": "New Grimsby's sea wall",
    "wide": 2.2,
    "line": [

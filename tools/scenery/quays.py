@@ -54,14 +54,14 @@ def strip(line, step=4, reach=6, drop=0.45, tip=None):
 
 # What stands where. walls: granite or concrete. Years are given where a source gives them (docs/scenery.md).
 main = [(139, -707), (163, -726.5), (175, -734), (183, -736.5), (193, -735.5), (222, -733), (236, -726), (240, -731), (228, -739.5), (196, -742),
-        (193.8, -760), (196, -795), (200.2, -822), (207, -848), (219, -889), (228.6, -904.2)]
+        (193.8, -760), (196, -795), (200.2, -822), (208.7, -848), (224.6, -897), (225.6, -902.9), (228.6, -904.2)]
 back = [(242.5, -941), (220, -928.5), (195, -914), (187, -908.5), (168, -899), (161, -890), (160.5, -873), (178.5, -865.5), (192.5, -829), (189.5, -812), (187.2, -790),
         (185.5, -746), (178, -741), (160, -729), (136.5, -708.8)]
 QUAYS = [
     dict(name="St Mary's Quay", most=4.5, to=2015, walls="granite", ring=main + [(272.4, -962.4), (262, -971.5)] + back,
-         parapet=[18, 19, 24, 25, 26, 27, 28, 29, 30], batter=[17, 18, 19, 24, 25, 26, 27, 28], rail=[10, 11, 12], piles=[15, 16]),
+         parapet=[19, 20, 25, 26, 27, 28, 29, 30, 31], batter=[18, 19, 20, 25, 26, 27, 28, 29], rail=[10, 11, 12], piles=[16, 17]),
     dict(name="St Mary's Quay", most=4.5, since=2015, walls="granite", ring=main + [(287.4, -982.5), (276.5, -991.5), (275.5, -989)] + back,
-         parapet=[19, 20, 25, 26, 27, 28, 29, 30, 31], batter=[18, 19, 20, 25, 26, 27, 28, 29], rail=[10, 11, 12, 16, 17], piles=[15, 16, 17]),
+         parapet=[20, 21, 26, 27, 28, 29, 30, 31, 32], batter=[19, 20, 21, 26, 27, 28, 29, 30], rail=[10, 11, 12, 17, 18], piles=[16, 17, 18]),
     dict(name="Higher Town Quay", walls="concrete", ring=[(3041, -5138.5), (3084.5, -5152), (3088, -5146), (3080, -5141.5), (3062, -5128), (3049, -5124.5), (3036, -5126.5)],
          parapet=[1], piles=[2, 3]),
     dict(name="Lower Town Quay", walls="concrete", line=[(1456, -6181.8), (1431.5, -6192.6), (1390, -6210)]),
@@ -92,7 +92,7 @@ for q in QUAYS:
         h = np.minimum([np.percentile(at(x, z, 2), 80) for x, z in c], q.pop("most", 9))
         if q.pop("flat", False):
             h[:] = np.median(h)
-    h = np.array(q.pop("deck", h), float)  # heights given by hand, where a deck runs on from another
+    h = np.array(q.pop("deck") if isinstance(q.get("deck"), list) else h, float)  # heights given by hand, where a deck runs on from another
     poly = Polygon(ring)
     assert poly.is_valid, q["name"]
     q["ring"] = [[round(float(x), 1), round(float(z), 1), round(float(y), 2)] for (x, z), y in zip(ring, h)]

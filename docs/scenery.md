@@ -131,6 +131,10 @@ the quay's own railings, deck and inner wall, and the houses between the Atlanti
 photographs from the harbour of 2009 and 2011, checked against the aerial one of 2018 for what has changed since. The old granite walls use the `squared` layer:
 blocks in rows of uneven height, cut once for the whole tile (`textures.js`).
 
+**The Harbourside by hand** (`src/scenery/made/harbourside.js`), with the store, rails, ladders, steps, benches and signs on the quay before it, off two photographs of 2011 (P199, P221)
+fitted together on 13 windows to about a pixel; roofs off the survey. A photograph of 2018 and the survey show a shallow flat-topped strip built along the front since: it is **not** drawn, for want of a
+close photograph. The west side to the yard is plain, no photograph shows it. The quay's harbour face there was up to 3 m too far in, and now follows the survey (`quays.py`).
+
 **Par Beach by hand** (`src/scenery/made/parbeach.js`). The three boat sheds, the hut, two long sheds behind the hedge and about 50 things lying about, off a
 photograph from Cruthers Hill (P226) and one from the sand (P224). Things lie to a metre or two of where they were (`parbeach` in `gardens.json`), drawn by
 `src/scenery/clutter.js` and `dinghies.js` in typical sizes; the two photographs are of different years, so not all lay there at once. 15 boats ride on moorings (`moored.js`), good to about
