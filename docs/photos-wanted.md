@@ -68,7 +68,7 @@ Of all the land, 7% has a close photograph, 27% a fair one, 41% only a far one, 
 
 <!-- buildings -->
 Written by `tools/photomap/covers.py`, not by hand: worked out from where each lined-up photo was taken, for the 1641 buildings a boat can see.
-311 have a wall clear enough to read its windows, but 272 of those have a side in no photo; 435 show only colours, shape or roof; 895 are in none, though some of
+312 have a wall clear enough to read its windows, but 273 of those have a side in no photo; 436 show only colours, shape or roof; 893 are in none, though some of
 those had their colours read off the 360s.
 
 | Area | Buildings | In no photo | Colours or roof only | A wall clear | Of those, a side missing |
@@ -80,9 +80,9 @@ those had their colours read off the 360s.
 | Porthloo and Newford | 77 | 64 | 13 | 0 | 0 |
 | Longstone, Normandy and the airport | 57 | 45 | 12 | 0 | 0 |
 | Higher Town, St Agnes | 44 | 44 | 0 | 0 | 0 |
-| New Grimsby | 61 | 40 | 6 | 15 | 15 |
 | Old Grimsby | 64 | 39 | 25 | 0 | 0 |
 | The Garrison | 126 | 39 | 73 | 14 | 14 |
+| New Grimsby | 61 | 38 | 7 | 16 | 16 |
 | The Pool and Hell Bay, Bryher | 38 | 35 | 2 | 1 | 1 |
 | Middle Town, St Martin's | 40 | 34 | 6 | 0 | 0 |
 | The Town, Bryher | 58 | 28 | 2 | 28 | 28 |

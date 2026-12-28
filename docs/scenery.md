@@ -129,7 +129,8 @@ blocks in rows of uneven height, cut once for the whole tile (`textures.js`).
 houses either side, off seven photographs of 2011 (P159 to P165) lined up together. The sea wall is `src/scenery/seawall.js`: six-sided
 stones in wavering rows, with a cement cap or stones on end, plain further off. The bollards, rings, rails and buoys on the quay are in
 `quays.js`. `tools/scenery/bare.json` lists where the laser survey's bumps are walls and tables, so that no bush or boulder is put there.
-Judged: backs, and what stands behind hedges. The gorse and heather on the hill behind are still plain green.
+Judged: backs, and what stands behind hedges. The hill behind is still plain green, where the photographs (April) show wide
+patches of gorse in flower with brown between, which is likely the last year's bracken.
 
 **Town Beach by hand** (`src/scenery/made/townbeach.js`). The thirteen buildings on the sand are finished from the same photograph: two are made whole there with the
 flats' tiled top floor, and the rest `edit` what the files say of a building or `add` to it. The laser survey gave the roofs' heights, and moved the Customs House
