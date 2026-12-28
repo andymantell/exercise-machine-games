@@ -5,7 +5,7 @@
 //   group                 what is drawn
 //   groundMaterial        what the land's mesh is drawn with (ground.js), already handed to the geography
 //   buildings             the rows of buildings.json, for asking which one is where (src/debug/pick.js)
-//   update(camera, dt, sea, time)    once a frame: floats the moored boats (moored.js); also what brings in the built things near the camera (stream.js), and a new ctx.year
+//   update(camera, dt, sea, time)    once a frame: floats the moored boats (moored.js) and the lifeboat (lifeboat.js); also what brings in the built things near the camera (stream.js), and a new ctx.year
 //   settle(camera)        for stills: resolves when all the built things that camera wants are there
 // ctx.year is the year being raced in: what was not built yet, or has gone, is left out.
 import * as THREE from 'three';
@@ -13,6 +13,7 @@ import { createClose } from './close.js';
 import { createGrass } from './grass.js';
 import { groundMaterial } from './ground.js';
 import { sceneryMaterial } from './material.js';
+import { createLifeboat } from './lifeboat.js';
 import { createMoored } from './moored.js';
 import { createPlants } from './plants.js';
 import { carver } from './quays.js';
@@ -46,9 +47,11 @@ export async function createScenery(ctx, geography) {
   const grass = geography.land && ctx.renderer ? await createGrass(ctx, geography) : null; if (grass) group.add(grass.group);
   const moored = createMoored(stuff, geometry, geography.heightAt); group.add(moored.group);
   const close = await createClose(ctx, geography.heightAt); group.add(close.group);
+  const lifeboat = await createLifeboat(ctx); group.add(lifeboat.group);
   for (const g of [plants.group, rocks.group]) g.updateMatrixWorld = () => {}; // thousands of blocks that never move and stand where they are made
-  return { group, groundMaterial: ground, buildings: buildings.buildings, settle: (camera) => Promise.all([built.settle(camera), close.settle(camera)]), update: (camera, dt, sea, time) => {
+  return { group, groundMaterial: ground, buildings: buildings.buildings, settle: (camera) => Promise.all([built.settle(camera), close.settle(camera), lifeboat.settle(camera)]), update: (camera, dt, sea, time) => {
     moored.update(camera, sea, time, ctx.year);
+    lifeboat.update(camera, sea, time, ctx.year);
     plants.update(camera); rocks.update(camera);
     built.begin(ctx.year); built.update(camera); // the race menu can change the year
     grass?.update(camera); close.update(camera);
