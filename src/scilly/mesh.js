@@ -41,15 +41,15 @@ export class LandMesh {
   }
 
   // Rebuilds the patches that need another level, nearest first, a few a frame. budget = Infinity does them all.
-  update(eye, budget = 3, fov = 55) {
-    const { close, heights: h } = this;
+  update(eye, budget = 3, fov = 55, finer = 1) {
+    const { close, heights: h } = this, k = Math.min(1.5, Math.max(0.6, finer)); // how much further each level reaches
     close?.begin(fov);
     const jobs = [], choose = (p) => {
       const d = Math.hypot(Math.max(p.x - eye.x, 0, eye.x - p.x - p.size), Math.max(p.z - eye.z, 0, eye.z - p.z - p.size));
-      p.split = !!p.kids && d < SPLIT[p.size] * (p.split ? HOLD : 1);
+      p.split = !!p.kids && d / k < SPLIT[p.size] * (p.split ? HOLD : 1);
       if (p.split) return p.kids.forEach(choose);
-      let l = p.size === TOP ? 4 : p.size === TOP / 2 ? 3 : Math.min(2, REACH.findIndex((r) => d < r));
-      if (p.level >= 0 && l > p.level && d < REACH[p.level] * HOLD) l = p.level;
+      let l = p.size === TOP ? 4 : p.size === TOP / 2 ? 3 : Math.min(2, REACH.findIndex((r) => d / k < r));
+      if (p.level >= 0 && l > p.level && d / k < REACH[p.level] * HOLD) l = p.level;
       if (l < 2 && (p.hi < -14 || !this.fineOf(p))) l = 2;
       if (l !== p.level || (p.stale && l < 2)) jobs.push([d, p, l]);
       p.stale = false;

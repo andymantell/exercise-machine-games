@@ -12,6 +12,8 @@ export function makeEnv(scene) {
     uSkyHorizon: { value: new THREE.Color(0.66, 0.79, 0.9) },
     uFogColor: { value: new THREE.Color(0.66, 0.78, 0.88) },
     uFogDensity: { value: 0.00009 }, // FogExp2's density: about 9 km of clear air
+    uTide: { value: 0 }, // m above mean sea level; the sea sets this and the next
+    uShore: { value: null }, // where waves break along the shore (src/sea/field.js shoreField)
   };
   scene.fog = new THREE.FogExp2(0, uniforms.uFogDensity.value);
   scene.fog.color = uniforms.uFogColor.value;

@@ -81,5 +81,20 @@ test('the bench looks at what it says, and tells what it measured', () => {
   assert.ok(c.getWorldDirection(new THREE.Vector3()).distanceTo(want) < 1e-6);
   assert.equal(middle([3, 1, 2]), 2); assert.equal(middle([]), null);
   const said = tell({ gap: [20, 20, 40], cpu: [5], gpu: [], calls: [300], triangles: [1.5e6] });
-  assert.match(said, /^50 fps \(slow frames 40\.0 ms\).*script 5\.0 ms.*time not given.*300 draws.*1\.50 M/);
+  assert.match(said, /^50 fps \(slow frames 40\.0, worst 40\.0 ms\).*script 5\.0 ms.*time not given.*300 draws.*1\.50 M/);
+});
+
+test('detail climbs where there is room, drops where frames are slow, and never climbs blind', async () => {
+  const { Detail, STEPS } = await import('../src/app/detail.js');
+  const run = (d, seconds, { gap, cpu, gpu }, from = 0) => { let t = from; for (; t < from + seconds * 1000; t += gap) { d.note('gap', gap, t); d.note('cpu', cpu, t); if (gpu) d.note('gpu', gpu, t); } return t; };
+  const pc = new Detail(); let t = run(pc, 60, { gap: 8, cpu: 2, gpu: 2 });
+  assert.equal(pc.finer, STEPS.at(-1));
+  t = run(pc, 4, { gap: 25, cpu: 4, gpu: 14 }, t);
+  const down = pc.finer; assert.ok(down < STEPS.at(-1));
+  t = run(pc, 30, { gap: 8, cpu: 2, gpu: 2 }, t); assert.equal(pc.finer, down, 'tried the step again too soon');
+  run(pc, 90, { gap: 8, cpu: 2, gpu: 2 }, t); assert.ok(pc.finer > down);
+  const phone = new Detail(); run(phone, 60, { gap: 16.7, cpu: 3 }); assert.equal(phone.finer, 1);
+  const slow = new Detail(); run(slow, 60, { gap: 33, cpu: 10 }); assert.equal(slow.finer, STEPS[0]);
+  const crawl = new Detail(); run(crawl, 60, { gap: 900, cpu: 20 }); assert.equal(crawl.finer, STEPS[0]);
+  const still = new Detail(2); run(still, 60, { gap: 33, cpu: 30 }); assert.equal(still.finer, 2);
 });

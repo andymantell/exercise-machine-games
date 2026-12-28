@@ -108,18 +108,25 @@ export function swellField({ ground, level = 0, comps, hs, area, dx = 15, margin
   return { envs, broken };
 }
 
-// White water along the shore: how much of the sea's edge is kept white by waves meeting it, 0 to 1 at every ground cell,
-// from the distance to dry land and the height of the waves arriving. By eye: a band a few metres wide in a light sea,
-// 30 m or so where two metre waves come in.
-export function shoreField({ heights, level, area, hs }) {
-  const { n, size, x0, z0 } = area, c = size / (n - 1), D = new Float32Array(n * n), out = new Uint8Array(n * n), d2 = c * Math.SQRT2;
+// White water along the shore, two bytes a ground cell: how much of the sea's edge is kept white by waves meeting it, from
+// the distance to dry land and the height of the waves arriving; and how far the bubbles beaten in there carry, where foam
+// lasts longer. By eye: a band a few metres wide in a light sea, 30 m or so where two metre waves come in. `fine(x, z)`
+// gives heights between the cells, so single rocks smaller than a cell are found too.
+export function shoreField({ heights, level, area, hs, fine }) {
+  const { n, size, x0, z0 } = area, c = size / (n - 1), D = new Float32Array(n * n), out = new Uint8Array(n * n * 2), d2 = c * Math.SQRT2;
   for (let i = 0; i < D.length; i++) D[i] = heights[i] >= level ? 0 : 1e6;
+  if (fine) for (let j = 1; j < n - 1; j++) for (let i = 1; i < n - 1; i++) {
+    const o = j * n + i; if (!D[o] || Math.max(heights[o], heights[o - 1], heights[o + 1], heights[o - n], heights[o + n]) < level - 9) continue;
+    let r = 9;
+    for (let q = -2; q <= 2; q++) for (let p = -2; p <= 2; p++) if ((p || q) && fine(x0 + (i + p / 5) * c, z0 + (j + q / 5) * c) > level) r = Math.min(r, Math.hypot(p, q) / 5);
+    if (r < 9) D[o] = r * c;
+  }
   const near = (o, q, d) => { if (D[q] + d < D[o]) D[o] = D[q] + d; };
   for (let j = 1; j < n - 1; j++) for (let i = 1; i < n - 1; i++) { const o = j * n + i; near(o, o - 1, c); near(o, o - n, c); near(o, o - n - 1, d2); near(o, o - n + 1, d2); }
   for (let j = n - 2; j > 0; j--) for (let i = n - 2; i > 0; i--) { const o = j * n + i; near(o, o + 1, c); near(o, o + n, c); near(o, o + n + 1, d2); near(o, o + n - 1, d2); }
   // The tallest waves within 45 m: at the very edge they have already been lost, and it is that loss that makes it white.
-  const R = 3, H = new Float32Array(n * n), M = new Float32Array(n * n), wide = R * c + 80;
-  for (let j = 0, o = 0; j < n; j++) for (let i = 0; i < n; i++, o++) if (D[o] > 0 && D[o] < wide) H[o] = hs(x0 + i * c, z0 + j * c);
+  const R = 3, H = new Float32Array(n * n), M = new Float32Array(n * n), wide = 260;
+  for (let j = 0, o = 0; j < n; j++) for (let i = 0; i < n; i++, o++) if (D[o] < wide && heights[o] < level) H[o] = hs(x0 + i * c, z0 + j * c);
   for (const [step, from, to] of [[1, H, M], [n, M, H]]) {
     for (let j = R; j < n - R; j++) for (let i = R; i < n - R; i++) {
       const o = j * n + i; let m = 0;
@@ -128,9 +135,10 @@ export function shoreField({ heights, level, area, hs }) {
     }
   }
   for (let o = 0; o < D.length; o++) {
-    if (D[o] > 80) continue;
-    const h = H[o], s = Math.min(1, Math.max(0, (h - 0.2) / 1.3)), r = Math.max(0, D[o] - c * 0.5) / (7 + 13 * h);
-    out[o] = 255 * s * (2 - s) * Math.exp(-r * r);
+    if (D[o] > wide) continue;
+    const h = H[o], s = Math.min(1, Math.max(0, (h - 0.08) / 1.1)), r = Math.max(0, D[o] - c * 0.5) / (7 + 13 * h);
+    out[o * 2] = 255 * s * (2 - s) * Math.exp(-r * r);
+    out[o * 2 + 1] = 255 * s * (2 - s) * Math.exp(-D[o] / (30 + 50 * h));
   }
   return out;
 }

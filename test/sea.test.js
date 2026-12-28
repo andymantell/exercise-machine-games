@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { G, wavenumber, groupSpeed, windSea, swellComponents } from '../src/sea/spectrum.js';
 import { swellField, shoreField } from '../src/sea/field.js';
+import { machine } from '../src/sea/index.js';
 import { makeWaves, planWaves, solveSwell } from '../src/sea/waves.js';
 import { solveStream, streamLookup, openTide } from '../src/sea/stream.js';
 import { GROUND_AREA } from '../src/sea/areas.js';
@@ -59,9 +60,23 @@ const waves = (() => {
 test('surf is white where waves reach the rocks, and not in the lee or out at sea', () => {
   const n = 81, area = { n, size: 1200, x0: 0, z0: 0 }, heights = new Float32Array(n * n).fill(-10);
   for (let j = 38; j < 43; j++) for (let i = 38; i < 43; i++) heights[j * n + i] = 5;
-  const s = shoreField({ heights, level: 0, area, hs: (x) => (x < 600 ? 1.8 : 0.1) }), at = (i) => s[40 * n + i];
+  const s = shoreField({ heights, level: 0, area, hs: (x) => (x < 600 ? 1.8 : 0.1) }), at = (i) => s[(40 * n + i) * 2];
   assert.ok(at(37) > 200 && at(35) > 40, `windward ${at(37)} ${at(35)}`);
-  assert.ok(at(44) === 0 && at(20) === 0, `lee ${at(44)}, open ${at(20)}`);
+  assert.ok(at(44) < 20 && at(20) === 0, `lee ${at(44)}, open ${at(20)}`);
+  // Bubbles carry further than the white band does.
+  assert.ok(s[(40 * n + 33) * 2 + 1] > s[(40 * n + 33) * 2], 'reach');
+  // A rock that stands between the cells is found from the heights between them.
+  const flat = new Float32Array(n * n).fill(-5), rock = (x, z) => (Math.hypot(x - 306, z - 306) < 4 ? 2 : -5), hs = () => 1;
+  const near = 20 * n + 20;
+  assert.equal(shoreField({ heights: flat, level: 0, area, hs })[near * 2], 0);
+  assert.ok(shoreField({ heights: flat, level: 0, area, hs, fine: rock })[near * 2] > 100);
+});
+
+test('the water is drawn finest on a strong card and lightest on a phone', () => {
+  assert.equal(machine('ANGLE (NVIDIA, NVIDIA GeForce RTX 5090 (0x00002B85) Direct3D11 vs_5_0 ps_5_0, D3D11)', false), 'high');
+  assert.equal(machine('ANGLE (Intel, Intel(R) UHD Graphics 620 Direct3D11 vs_5_0 ps_5_0, D3D11)', false), 'mid');
+  assert.equal(machine('Adreno (TM) 830', true), 'low');
+  assert.equal(machine('ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device), SwiftShader driver)', false), 'low');
 });
 
 test('a stream runs unhindered over a flat deep bed, and faster through a gap', () => {
