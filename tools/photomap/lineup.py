@@ -132,6 +132,7 @@ line = (np.abs(np.diff(log, axis=0, prepend=log[:1])) > 0.06) & (far < REACH * 0
 check = photo.copy()
 check[ndimage.binary_dilation(line)] = (255, 0, 200)
 Image.fromarray(check).save(f"{OUT}.jpg", quality=88)
+p[4] = np.clip(p[4], -math.radians(89.8), math.radians(89.8))   # fitted a hair past straight down, `view` would come out turned right round
 sy, cy, sp, cp, *_ = turn(p)
 eye = [*p[:3], p[0] + 200 * cp * sy, p[1] + 200 * sp, p[2] - 200 * cp * cy]
 pose = {"eye": np.round(p[:3], 2).tolist(), "face": round(math.degrees(p[3]), 3), "tip": round(math.degrees(p[4]), 3), "roll": round(math.degrees(p[5]), 3), "focal": round(p[6], 1), "stretch": round(p[7], 3),

@@ -93,7 +93,10 @@ Always look at the picture it writes.
 
 **Then check it inland.** `autolineup.py` works from the shoreline and the horizon, so it can fit the shore and still be out further off or higher up:
 ten of the first 21 were, by 8 to 40 pixels. Before reading a building off a photo, look at two or three roofs well apart in the check picture. If they are off,
-add them as ties and fit again with `lineup.py`.
+add them as ties and fit again with `lineup.py`. Keep the horizon while doing it: ties on near buildings alone tipped the Hugh Town photo 38 pixels.
+
+**Straight down.** A fit a hair past vertical came out turned right round in the page (The Flats, Andy, 2026-12-28); both tools now stop at 89.8 degrees. For these the compass
+is some degrees out and the sand has moved since the survey, so tie them to something built, such as a quay.
 
 ## What it counts
 

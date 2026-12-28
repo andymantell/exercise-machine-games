@@ -96,6 +96,10 @@ Also from these: roof coverings were all far too pale and are darker; the Touris
 a house 3 m across on Tean (OpenStreetMap 257609793) is left out, as neither the laser survey nor two photographs of 2018 show it.
 Bracken is russet in the September photographs. The game keeps to June and July, so it stays green.
 
+**Hugh Town's harbour front** was read again from an aerial photograph of 24 September 2018, taken square on from over the harbour and lined up with the roofs. It shows the
+sides that boats see, which the 360 from Porthcressa does not, so where they disagreed it won: 25 buildings corrected or new, among them the granite building east of the
+Customs House, the two white blocks by it (Schooners Hotel) and the granite terrace behind.
+
 ## What the 360s show
 
 [360cornwall.uk](https://360cornwall.uk) has 19 panoramas of Scilly, most of them from the air (Andy's find, 2026-12-27; © 360 Cornwall / 3deep Media). They were
