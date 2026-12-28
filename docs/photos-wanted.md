@@ -62,36 +62,49 @@ Of all the land, 6% has a close photograph, 25% a fair one, 41% only a far one, 
 | Popplestones Beach | 10.9 of 10.9 | 2.9 |
 | Turfy Hill | 10.8 of 13.7 | 1.7 |
 | White Island | 10.7 of 10.7 | 9.7 |
-
-**Buildings where nothing has turned up:** 461 of the 932 whose walls or roof are guesses, seen from the water, are in no fair photograph.
-
-| Area | Buildings with nothing | Of the guessed ones there |
-|---|---|---|
-| Middle Town and the lighthouse, St Agnes | 68 | 70 |
-| Telegraph and Bar Point | 46 | 71 |
-| Porthloo and Newford | 46 | 63 |
-| Buzza, the hospital and Peninnis | 41 | 76 |
-| Longstone, Normandy and the airport | 38 | 56 |
-| The Town, Bryher | 29 | 34 |
-| The Pool and Hell Bay, Bryher | 27 | 30 |
-| Old Town | 25 | 50 |
-| The Garrison | 20 | 64 |
-| Higher Town, St Agnes | 18 | 32 |
-| Lower Town and Periglis, St Agnes | 17 | 17 |
-| Troy Town, St Agnes | 14 | 14 |
-| Borough and Pentle Bay, Tresco | 13 | 13 |
-| Middle Town, St Martin's | 12 | 38 |
-| Pelistry and Holy Vale | 12 | 19 |
-| New Grimsby | 10 | 20 |
-| Old Grimsby | 6 | 32 |
-| Bryher church and the south | 5 | 21 |
-| Dolphin Town, Tresco | 5 | 7 |
-| Lighthouses, daymark and the empty islands | 4 | 11 |
-| Lower Town, St Martin's | 2 | 20 |
-| Hugh Town, behind the fronts | 1 | 45 |
-| Higher Town, St Martin's | 1 | 44 |
-| Porthmellon | 1 | 20 |
 <!-- /patches -->
+
+## Buildings: what no photo shows, by area
+
+<!-- buildings -->
+Written by `tools/photomap/covers.py`, not by hand: worked out from where each lined-up photo was taken, for the 1641 buildings a boat can see.
+84 have a wall clear enough to read its windows, but 77 of those have a side in no photo; 283 show only colours, shape or roof; 1274 are in none, though some of
+those had their colours read off the 360s.
+
+| Area | Buildings | In no photo | Colours or roof only | A wall clear | Of those, a side missing |
+|---|---|---|---|---|---|
+| The Garrison | 126 | 123 | 3 | 0 | 0 |
+| Old Town | 104 | 104 | 0 | 0 | 0 |
+| Buzza, the hospital and Peninnis | 88 | 88 | 0 | 0 | 0 |
+| Middle Town and the lighthouse, St Agnes | 82 | 82 | 0 | 0 | 0 |
+| Hugh Town, behind the fronts | 157 | 82 | 54 | 21 | 20 |
+| Porthloo and Newford | 77 | 77 | 0 | 0 | 0 |
+| Telegraph and Bar Point | 77 | 77 | 0 | 0 | 0 |
+| Hugh Town harbour front | 114 | 65 | 27 | 22 | 21 |
+| New Grimsby | 61 | 61 | 0 | 0 | 0 |
+| Porthmellon | 57 | 57 | 0 | 0 | 0 |
+| The Town, Bryher | 58 | 54 | 2 | 2 | 2 |
+| Longstone, Normandy and the airport | 57 | 45 | 12 | 0 | 0 |
+| Higher Town, St Agnes | 44 | 44 | 0 | 0 | 0 |
+| Old Grimsby | 64 | 39 | 25 | 0 | 0 |
+| The Pool and Hell Bay, Bryher | 38 | 35 | 2 | 1 | 1 |
+| Middle Town, St Martin's | 40 | 34 | 6 | 0 | 0 |
+| Bryher church and the south | 41 | 24 | 17 | 0 | 0 |
+| Pelistry and Holy Vale | 23 | 23 | 0 | 0 | 0 |
+| Lower Town, St Martin's | 37 | 21 | 9 | 7 | 6 |
+| Higher Town Quay and Par Beach | 33 | 20 | 9 | 4 | 4 |
+| Lower Town and Periglis, St Agnes | 20 | 20 | 0 | 0 | 0 |
+| Abbey Farm shore, Tresco | 18 | 18 | 0 | 0 | 0 |
+| Troy Town, St Agnes | 15 | 15 | 0 | 0 | 0 |
+| Borough and Pentle Bay, Tresco | 15 | 15 | 0 | 0 | 0 |
+| Higher Town, St Martin's | 89 | 12 | 76 | 1 | 1 |
+| St Mary's Quay and Rat Island | 10 | 10 | 0 | 0 | 0 |
+| Porthcressa front | 48 | 9 | 25 | 14 | 13 |
+| Lighthouses, daymark and the empty islands | 22 | 9 | 4 | 9 | 6 |
+| Dolphin Town, Tresco | 8 | 8 | 0 | 0 | 0 |
+| Porth Conger and the Turk's Head | 13 | 2 | 8 | 3 | 3 |
+| Tresco Abbey and the gardens | 5 | 1 | 4 | 0 | 0 |
+<!-- /buildings -->
 
 ## Gigs
 

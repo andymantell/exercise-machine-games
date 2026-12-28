@@ -12,13 +12,14 @@ or note of Andy's comes here. Only the lines do: `tools/photomap/links.json`.
 
 ## What it keeps
 
-Four collections in the page's own store, read with the artifact tools (`db_list`), and the photos themselves (`read_asset`):
+Five collections in the page's own store, read with the artifact tools (`db_list`), and the photos themselves (`read_asset`):
 
 | Collection | Fields |
 |---|---|
 | `photos/<id>` | `no` (its number, shown as P24: given once, one more than the highest so far, and never changed; Andy calls photos by it), `asset`, `thumb` (ids of the stored pictures), `w`, `h`, `name`, `bytes`, `year` (Andy's words, such as "about 1985"), `note`, `taken` (the date in the file, which may be a scan's), `time` (the camera's clock, for the tide), `view`, `shot` (below), `credit` (whose it is, and the licence), `link` (where it came from), `status` (what Claude is doing with it, shown on the page as it changes) |
 | `wants/<id>` | a link Andy gave for Claude to fetch: `url`, `at`, `status` |
 | `links/<photo>_<thing>` | `photo`, `thing`, `label`, `x`, `y`, `note`, `at` |
+| `covers/<photo>` | which buildings a lined-up photo shows, written by `covers.py` (below): `no`, `eye` (the view it was worked out for: the page ignores it if the photo has been lined up again), `things`: by building, how clear its north, east, south and west walls and its roof are, in tenths of a pixel to the metre |
 | `comments/<id>` | a conversation, as in the game: [debug-tools.md](debug-tools.md), "Answering one". `thing`, the building it is about, or null; `on`: `map`, `3d` or `photo`; `photo`, the one that was open; `eye`, the 3D view's camera and what it looked at (x y z each); `box`, on the 3D view only; `picture` |
 
 - `thing` is the OpenStreetMap id with its letter, as in `tools/scenery/facts.json` (`w232776301`); `quay:higher-town-quay` for a
@@ -50,7 +51,7 @@ it done. A comment in the game's private copy is kept there and does not show he
 
 ```
 bash tools/scenery/fetch.sh WORK && python3 tools/scenery/extract.py WORK
-python3 tools/photomap/build_map.py WORK DSM.tif tools/photomap/page/map.json      # also needs contourpy and node
+python3 tools/photomap/build_map.py WORK DSM.tif tools/photomap/page/map.json      # also needs contourpy and node; then covers.py, for the sides of buildings
 npx vite build --config tools/photomap/vite.config.js
 ```
 
@@ -74,6 +75,14 @@ With the photo laid over it, the 3D sea stands at that height and the sun where 
 in the middle one, with some spread; the reason is not known.
 
 **Moving on.** Going from one lined-up photo to the next flies there, turning and zooming on the way.
+
+**Which buildings each photo shows** (Andy, 2026-12-28: without this "we aren't fully tracking which buildings aren't covered"). After lining photos up or
+fitting one again, save the `photos` collection as a list of `{ id, data }` outside the repo, run `python3 tools/photomap/covers.py PHOTOS.json DTM.tif DSM.tif OUTDIR`
+(about 40 seconds; numbers after it do only those) and write each `OUTDIR/<id>.json` to `covers/<id>`. It looks at every open wall and roof of the map's outlines from the camera,
+over the laser survey, so what is behind other roofs or trees does not count. 5 pixels to the metre is enough for windows and 2.5 for colours; both were set by what could be
+read off P24 and P54. The map colours each building by it, draws the walls no photo shows in red when close in, and says the sides on the building's card. It also writes the
+table by area in [photos-wanted.md](photos-wanted.md). It is worked out, not looked at: trees are as in 2023, and an old photo is taken to show buildings that were not there yet.
+Lines drawn by hand now only count for photos that are not lined up.
 
 **Ground cover.** `views.json` holds where each lined-up photo was taken from (position, angle and size only). After lining photos up, add them there and run
 `python3 tools/photomap/coverage.py DSM.tif`: it looks out from each camera over the laser survey and writes `page/seen.png` and `seen.json` (the "Show photo cover" shading and
@@ -110,8 +119,8 @@ is some degrees out and the sand has moved since the survey, so tie them to some
 
 A building counts if some part of it can be seen from a boat: a line from near its top, over the laser survey's roofs, trees and
 land, to eyes 1.5 m above mean tide and at most 1.5 km off, in at least 2 of 48 directions. That is **worked out, not checked by
-eye**, and trees are as they stood in 2023. Buildings whose walls are in `facts.json`, and the landmarks, have been read off other
-pictures and are left out of the count. The areas and their edges are ours, not official ones.
+eye**, and trees are as they stood in 2023. Buildings in no lined-up photo whose walls are in `facts.json`, and the landmarks, have been read off other
+pictures and show in a colour of their own. The areas and their edges are ours, not official ones.
 
 ## How it grades
 

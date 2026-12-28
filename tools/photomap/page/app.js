@@ -2,9 +2,11 @@
 // Saved in the page's own store: photos/<id> { asset, thumb, w, h, name, bytes, year, note, credit, link, taken, time, at, view, shot }, view being the
 // 3D view that Andy lined the whole photo up with { eye, angle }, shot what the file says of the camera (camera.js) (docs/photo-map.md)
 // and links/<photo>_<thing> { photo, thing, label, x, y, note, at }, x and y as fractions of the photo's width and height,
+// covers/<photo>, the buildings each lined-up photo shows, worked out by covers.py (covers.js),
 // and comments/<id>, conversations with Claude (comments.js). The 3D view is world.js.
 import { angleOf, holds, paneAngle, photoAngle, readCamera, seaOf, tideWords } from './camera.js';
 import { createComments } from './comments.js';
+import { gather, reach, sidesOf, tally, words } from './covers.js';
 {
 const $ = (id) => document.getElementById(id);
 const make = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
@@ -13,7 +15,8 @@ const BIG = 0.05, SMALL = 0.3;  // how far in the map must be, in pixels a metre
 const SEEN = 4;                 // per cent of the compass a building must be seen from to count as seen from the water
 const OLD = 1995;               // up to this year a photo counts as an old one
 const POOR = 45, FAIR = 20;     // a building's fault (build_map.py) from which it is graded so
-const photos = new Map(), links = new Map(), things = new Map();
+const photos = new Map(), links = new Map(), covers = new Map(), things = new Map();
+let covered = new Map();        // by building, the photos that show it, the clearest first
 let map = null, db = null, assets = null, ready = false;
 let cur = null, sel = null, wait = null, active = null, spotting = false, drag = null, undos = [];
 const view = { x: 900, z: -3300, k: 0.09 }, shot = { x: 0, y: 0, k: 1, fit: 1 };
@@ -25,7 +28,9 @@ const spotAt = (id) => { const [, x, z] = id.split(':').map(Number); return { i:
 const thing = (id) => things.get(id) || (id.startsWith('spot:') ? spotAt(id) : null);
 const called = (t) => t.n || (t.k === 'spot' ? 'A place you marked' : t.k ? t.k[0].toUpperCase() + t.k.slice(1) : 'Building');
 const of = (photo) => [...links.values()].filter((l) => l.photo === photo && thing(l.thing)).sort((a, b) => a.at - b.at);
-const showing = (id) => [...links.values()].filter((l) => l.thing === id && photos.has(l.photo));
+// A line stands for a photo that has not been lined up, or not worked out yet; after that it is what the photo shows that counts.
+const linked = () => new Set([...links.values()].filter((l) => photos.has(l.photo) && !covers.has(l.photo)).map((l) => l.thing));
+const showing = (id) => [...new Set([...(covered.get(id) || []).map((c) => c.photo), ...[...links.values()].filter((l) => l.thing === id && photos.has(l.photo)).map((l) => l.photo)])];
 const yearOf = (p) => +(/\b(1[89]|20)\d\d\b/.exec(p?.year || p?.taken || '') || [0])[0]; // Andy's, or else the file's
 const num = (p) => (p?.no ? `P${p.no}` : ''); // what a photo is called in the chat: given once, and it never changes
 const list = () => [...photos.entries()].sort((a, b) => b[1].at - a[1].at);
@@ -88,23 +93,39 @@ const hang3 = () => { if (!world) return; world.photos(taken().map(({ id, p }) =
 // ---- the map
 const css = (name) => { const p = make('i'); p.style.color = `var(--${name})`; document.body.append(p); const c = getComputedStyle(p).color; p.remove(); return c; };
 let paint = {}, shapes = null, groups = {};
-const repaint = () => { for (const n of ['deep', 'shoal', 'dry', 'land', 'road', 'edge', 'ink', 'soft', 'miss', 'have', 'other', 'hid']) paint[n] = css(n); draw(); };
+const repaint = () => { for (const n of ['deep', 'shoal', 'dry', 'land', 'road', 'edge', 'ink', 'soft', 'miss', 'have', 'part', 'other', 'hid']) paint[n] = css(n); draw(); };
 const ring = (path, r, s) => { for (let i = 0; i < r.length; i += 2) path[i ? 'lineTo' : 'moveTo'](r[i] / s, r[i + 1] / s); path.closePath(); };
-const stateOf = (t, had) => (had.has(t.i) ? 'have' : t.d ? 'other' : t.s >= SEEN ? 'miss' : 'hid');
+// have: a wall clear enough for its windows. part: only its colours, its shape or its roof. other: read off a 360. miss: nothing. hid: nothing, and no boat sees it.
+const STATES = ['hid', 'other', 'miss', 'part', 'have'];
+const stateOf = (t, had) => ({ clear: 'have', part: 'part' })[reach(covered.get(t.i))] || (had.has(t.i) ? 'have' : t.d ? 'other' : t.s >= SEEN ? 'miss' : 'hid');
+// The walls of a building that no photo shows, though one shows the rest of it.
+function bareWalls(t, path) {
+  const none = sidesOf(t, covered.get(t.i)).none, names = ['north', 'east', 'south', 'west']; if (!none.length) return;
+  for (const q of t.r) {
+    let turn = 0; const n = q.length, at = (i) => [q[i % n] / 10, q[(i + 1) % n] / 10];
+    for (let i = 0; i < n; i += 2) { const [a, b] = at(i), [c, d] = at(i + 2); turn += a * d - c * b; }
+    for (let i = 0; i < n; i += 2) {
+      const [a, b] = at(i), [c, d] = at(i + 2), out = Math.sign(turn), side = (Math.round(Math.atan2((d - b) * out, (c - a) * out) / (Math.PI / 2)) + 4) % 4;
+      if (none.includes(names[side])) { path.moveTo(a, b); path.lineTo(c, d); }
+    }
+  }
+}
 function sortThings() {
   if (!map) return;
-  const had = new Set([...links.values()].filter((l) => photos.has(l.photo)).map((l) => l.thing));
-  groups = { hid: [], other: [], miss: [], have: [] };
-  for (const a of map.areas) Object.assign(a, { all: 0, got: 0, old: new Set() });
+  covered = gather(covers, photos);
+  const had = linked();
+  groups = Object.fromEntries(STATES.map((s) => [s, []]));
+  for (const a of map.areas) Object.assign(a, { all: 0, got: 0, part: 0, old: new Set() });
   for (const t of map.things) {
     const s = stateOf(t, had), a = map.areas[t.a];
     groups[s].push(t);
-    if (s === 'have' || s === 'miss') { a.all++; if (s === 'have') a.got++; }
+    if (t.s >= SEEN) { a.all++; if (s === 'have') a.got++; else if (s !== 'miss') a.part++; }
   }
   for (const l of links.values()) { const t = things.get(l.thing), y = yearOf(photos.get(l.photo)); if (t && y && y <= OLD) map.areas[t.a].old.add(l.photo); }
-  for (const p of map.places) p.had = had.has(p.i);
+  for (const p of map.places) p.had = [...links.values()].some((l) => l.thing === p.i && photos.has(l.photo)) || covered.has(p.i);
   groups.paths = {};
-  for (const s of ['hid', 'other', 'miss', 'have']) { const p = groups.paths[s] = new Path2D(); for (const t of groups[s]) for (const r of t.r) ring(p, r, 10); }
+  for (const s of STATES) { const p = groups.paths[s] = new Path2D(); for (const t of groups[s]) for (const r of t.r) ring(p, r, 10); }
+  groups.bare = new Path2D(); for (const s of ['have', 'part']) for (const t of groups[s]) if (covered.has(t.i)) bareWalls(t, groups.bare);
 }
 const sx = (x) => (x - view.x) * view.k + canvas.clientWidth / 2, sy = (z) => (z - view.z) * view.k + canvas.clientHeight / 2;
 const wx = (x) => (x - canvas.clientWidth / 2) / view.k + view.x, wz = (y) => (y - canvas.clientHeight / 2) / view.k + view.z;
@@ -130,12 +151,12 @@ function paintMap() {
   if (k > 0.25) { g.lineWidth = Math.max(1.6, 1 / k); g.stroke(shapes.paths); }
   g.lineWidth = Math.max(4.5, 1.5 / k); g.stroke(shapes.roads);
   if (k > 0.35) {
-    for (const s of ['hid', 'other', 'miss', 'have']) { g.fillStyle = paint[s]; g.fill(groups.paths[s]); }
-    if (k > 1) { g.lineWidth = 0.8 / k; g.strokeStyle = paint.ink; for (const s of ['hid', 'other', 'miss', 'have']) g.stroke(groups.paths[s]); }
+    for (const s of STATES) { g.fillStyle = paint[s]; g.fill(groups.paths[s]); }
+    if (k > 1) { g.lineWidth = 0.8 / k; g.strokeStyle = paint.ink; for (const s of STATES) g.stroke(groups.paths[s]); g.lineWidth = 3.5 / k; g.strokeStyle = paint.miss; g.stroke(groups.bare); }
   } else {
     g.setTransform(d, 0, 0, d, 0, 0);
     const r = Math.max(2.2, 9 * k);
-    for (const s of ['hid', 'other', 'miss', 'have']) { g.fillStyle = paint[s]; for (const t of groups[s]) g.fillRect(sx(t.c[0]) - r / 2, sy(t.c[1]) - r / 2, r, r); }
+    for (const s of STATES) { g.fillStyle = paint[s]; for (const t of groups[s]) g.fillRect(sx(t.c[0]) - r / 2, sy(t.c[1]) - r / 2, r, r); }
   }
   const lit = [...new Set([sel, hover, active && links.get(active)?.thing].filter(Boolean))];
   world();
@@ -255,16 +276,16 @@ function choose(id) {
 function card() {
   const box = $('card'), t = sel && thing(sel); box.hidden = !t; $('key').hidden = patched || !!t || shown || !!cur && innerWidth < 761; $('key2').hidden = !patched || !!t || shown || !!cur && innerWidth < 761; $('ground').hidden = !seen || shown; if (!t) return;
   const on = showing(t.i), a = map.areas[t.a];
-  const state = !t.r && t.k !== 'spot' ? (on.length ? `A ${t.k}, in ${on.length} of your photos` : `A ${t.k}, no photo yet`) : on.length ? `In ${on.length} of your photos` : t.d ? 'Its walls are read off a picture already. Yours would still help' : t.k === 'spot' ? '' : t.s >= SEEN ? 'No photo yet' : "No photo yet, but it can't be seen from the water";
+  const state = !t.r && t.k !== 'spot' ? (on.length ? `A ${t.k}, in ${on.length} of your photos` : `A ${t.k}, no photo yet`) : on.length ? '' : t.d ? 'Its walls are read off a picture already. Yours would still help' : t.k === 'spot' ? '' : t.s >= SEEN ? 'No photo yet' : "No photo yet, but it can't be seen from the water";
   box.replaceChildren(make('b', { textContent: called(t) }), make('small', { textContent: [a?.name, state].filter(Boolean).join('. ') }),
     make('button', { className: 'x', textContent: '×', ariaLabel: 'Close', onclick: () => choose(null) }));
   if (t.k !== 'spot') {
-    if (t.r) box.append(make('ul', { className: 'why' }, make('li', {}, badge(t)), ...why(t).map((x) => make('li', { textContent: x }))));
+    if (t.r) box.append(make('ul', { className: 'why' }, ...words(t, covered.get(t.i), (id) => num(photos.get(id))).map((x) => make('li', { textContent: x }))), make('ul', { className: 'why' }, make('li', {}, badge(t)), ...why(t).map((x) => make('li', { textContent: x }))));
     const mine = talk.on(t.i);
     box.append(make('div', { className: 'row' }, ...mine.map((c) => make('button', { textContent: `${{ look: 'Claude has answered', waiting: 'Waiting for Claude', done: 'Done' }[talk.stateOf(c)]}: ${c.text.length > 40 ? `${c.text.slice(0, 38).trim()}…` : c.text}`, onclick: () => talk.show(c.id) })),
       make('button', { textContent: mine.length ? 'Another comment' : 'Comment', onclick: () => talk.write(about(t)) }), ...(shown || (t.r && !gradeOf(t)) ? [] : [make('button', { textContent: 'See it in 3D', onclick: () => three(true, t) })])));
   }
-  if (on.length) box.append(make('div', { className: 'thumbs' }, ...on.map((l) => make('button', { ariaLabel: 'Open this photo', onclick: () => open(l.photo) }, make('img', { src: blob(photos.get(l.photo).thumb), alt: '' })))));
+  if (on.length) box.append(make('div', { className: 'thumbs' }, ...on.slice(0, 12).map((id) => make('button', { ariaLabel: `Open ${num(photos.get(id)) || 'this photo'}`, title: num(photos.get(id)), onclick: () => open(id) }, make('img', { src: blob(photos.get(id).thumb), alt: '' })))));
 }
 // ---- comments. On a building they take the 3D view along as a picture if it is showing, or say which photo was open.
 const about = (t) => ({ thing: t.i, ...(shown && world ? { on: '3d', ...world.snap() } : cur ? { on: 'photo', photo: cur } : { on: 'map' }) });
@@ -450,7 +471,7 @@ const by = (t) => { if (t.n) return t.n; let near = null, least = 80; for (const
 function worst() {
   const busy = new Set(talk.open.map((c) => c.thing)), item = (t, text) => make('button', { className: 'it', onclick: () => { choose(t.i); flyTo([t], 45); } }, make('b', { textContent: by(t) }), badge(t), make('small', { textContent: `${map.areas[t.a]?.name || ''}. ${text}` }));
   talk.list();
-  const had = new Set([...links.values()].filter((l) => photos.has(l.photo)).map((l) => l.thing)), list = map.things.filter((t) => t.h && t.q >= FAIR && !had.has(t.i) && !busy.has(t.i)).sort((a, b) => b.o - a.o);
+  const had = linked(), list = map.things.filter((t) => t.h && t.q >= FAIR && !had.has(t.i) && !busy.has(t.i)).sort((a, b) => b.o - a.o);
   $('worst').replaceChildren(...list.slice(0, many).map((t) => make('li', {}, item(t, why(t).slice(0, 2).join(' '))))); $('more').hidden = many >= list.length;
 }
 // How well photographs cover the ground itself (coverage.py), as it stood when that was last run.
@@ -467,24 +488,30 @@ async function loadSeen() {
 }
 $('more').onclick = () => { many += 30; worst(); };
 function home() {
-  if (!map) return; worst(); let all = 0, got = 0; for (const a of map.areas) { all += a.all; got += a.got; }
-  $('total').textContent = `${(all - got).toLocaleString()} buildings still need a photo`;
-  $('sub').textContent = `${got ? `${got.toLocaleString()} are in yours, and ` : ''}${groups.other.length.toLocaleString()} ${got ? 'more ' : ''}have had their walls read off other pictures. Counting those that can be seen from a boat within about 1.5 km. One good view of a street can cover twenty.`;
+  if (!map) return; worst(); const sum = (f) => map.areas.reduce((n, a) => n + f(a), 0), all = sum((a) => a.all), got = sum((a) => a.got), part = sum((a) => a.part);
+  const bare = map.things.filter((t) => t.s >= SEEN && reach(covered.get(t.i)) === 'clear' && sidesOf(t, covered.get(t.i)).none.length).length;
+  $('total').textContent = `${(all - got - part).toLocaleString()} buildings are in no photo yet`;
+  $('sub').textContent = `Of the ${all.toLocaleString()} that can be seen from a boat within about 1.5 km, ${got.toLocaleString()} have a wall clear enough in a photo to read its windows, though ${bare.toLocaleString()} of those have a side nobody has. Another ${part.toLocaleString()} show only their colours or roof, or were read off a 360. Worked out from where each photo was taken.`;
   $('mine').hidden = !photos.size;
-  $('grid').replaceChildren(...list().map(([id, p]) => { const n = of(id).length; return make('button', { onclick: () => open(id) }, make('img', { src: blob(p.thumb), alt: p.note || p.name || 'Photo', loading: 'lazy' }), make('span', { className: n || p.view ? '' : 'no' }, make('b', { textContent: num(p) }), ' ', n || p.view ? `${p.year || yearOf(p) ? `${p.year || yearOf(p)}, ` : ''}${[linedWords(p), n && `${n} matched`].filter(Boolean).join(', ')}` : 'not matched yet')); }));
+  $('grid').replaceChildren(...list().map(([id, p]) => { const n = tally(covers.get(id)).all || of(id).length; return make('button', { onclick: () => open(id) }, make('img', { src: blob(p.thumb), alt: p.note || p.name || 'Photo', loading: 'lazy' }), make('span', { className: n || p.view ? '' : 'no' }, make('b', { textContent: num(p) }), ' ', n || p.view ? `${p.year || yearOf(p) ? `${p.year || yearOf(p)}, ` : ''}${[linedWords(p), n && `${n} building${n > 1 ? 's' : ''}`].filter(Boolean).join(', ')}` : 'not lined up yet')); }));
   const left = (a) => a.got < a.all || a.wanted.some(() => !a.old.size);
   $('areas').replaceChildren(...map.areas.filter((a) => a.all).sort((a, b) => left(b) - left(a)).map((a) => {
-    const i = make('i'); i.style.width = `${100 * a.got / a.all}%`;
-    const b = make('button', { onclick: () => { choose(null); flyTo(map.things.filter((t) => map.areas[t.a] === a && t.s >= SEEN), 25); } }, make('b', { textContent: a.name }), make('em', { textContent: `${a.got} of ${a.all}` }), make('div', { className: 'bar' }, i));
+    const i = make('i'), h = make('i', { className: 'part' }); i.style.width = `${100 * a.got / a.all}%`; h.style.width = `${100 * a.part / a.all}%`;
+    const b = make('button', { onclick: () => { choose(null); flyTo(map.things.filter((t) => map.areas[t.a] === a && t.s >= SEEN), 25); } }, make('b', { textContent: a.name }), make('em', { textContent: `${a.got} clear, ${a.all - a.got - a.part} missing of ${a.all}` }), make('div', { className: 'bar' }, i, h));
     for (const [no, text] of a.wanted) b.append(make('small', { textContent: `Old photos wanted (${no}): ${text}${a.old.size ? `. ${a.old.size} matched so far, up to ${OLD}` : ''}` }));
     return b;
   }));
+}
+// What a photo shows, once Claude has worked it out for the view it has now.
+function shows(id) {
+  const p = photos.get(id), c = covers.get(id); if (!c || !p.view?.eye || p.view.eye.some((v, i) => Math.abs(v - c.eye[i]) > 0.01)) return '';
+  const { all, clear } = tally(c); return all ? `Shows ${all} building${all > 1 ? 's' : ''}, ${clear ? `${clear} clearly` : 'none clearly'}` : 'Shows no building well enough to use';
 }
 function info() {
   const p = photos.get(cur); if (!p) return; const all = of(cur), ids = list().map((e) => e[0]), at = ids.indexOf(cur), n = all.length;
   $('where').replaceChildren(make('b', { textContent: num(p) }), ` (${at + 1} of ${ids.length})`); $('prev').disabled = at <= 0; $('next').disabled = at >= ids.length - 1; $('undo').disabled = !undos.length;
   $('lined').hidden = !p.view || laid === cur; $('holds').textContent = holds(p); $('tide').textContent = tideWords(p); $('tide').hidden = !p.taken; $('doing').hidden = !byAndy(p) && (!p.status || p.status === 'Lined up.'); $('doing').textContent = byAndy(p) ? 'Your rough line-up. Claude has not fitted it exactly yet.' : p.status ? `Claude: ${p.status}` : '';
-  $('sum').textContent = `${p.year || yearOf(p) ? `${p.year || yearOf(p)}. ` : ''}${n ? `${n} matched` : 'Year, notes and credit'}`;
+  $('sum').textContent = `${p.year || yearOf(p) ? `${p.year || yearOf(p)}. ` : ''}${shows(cur) || (n ? `${n} matched` : 'Year, notes and credit')}`;
   for (const f of ['year', 'note', 'credit', 'link']) if (document.activeElement !== $(f)) $(f).value = p[f] || '';
   const from = /^https?:\/\/\S+$/i.test(p.link || '') ? p.link : ''; $('source').hidden = !from; if (from) { $('source').href = from; $('source').textContent = `Open where it came from (${new URL(from).hostname})`; }
   $('year').placeholder = p.taken ? p.taken.slice(0, 4) : 'about 1985'; $('exif').textContent = p.taken && !p.year ? `Taken as ${p.taken.slice(0, 4)}, from the file's date of ${p.taken}. Type another year if that is only when it was scanned.` : '';
@@ -508,7 +535,7 @@ let armed = false;
 $('del').onclick = async () => {
   if (!armed) { armed = true; const n = of(cur).length; $('del').textContent = n ? `Delete the photo and its ${n} line${n > 1 ? 's' : ''} for good?` : 'Delete it for good?'; return; }
   const id = cur, p = photos.get(id), mine = [...links.values()].filter((l) => l.photo === id);
-  try { for (const l of mine) await db.doc(`links/${l.id}`).delete(); await db.doc(`photos/${id}`).delete(); for (const a of [p.asset, p.thumb]) await assets?.delete(a).catch(() => {}); } catch (e) { failed(e); }
+  try { for (const l of mine) await db.doc(`links/${l.id}`).delete(); await db.doc(`photos/${id}`).delete(); if (covers.has(id)) await db.doc(`covers/${id}`).delete(); for (const a of [p.asset, p.thumb]) await assets?.delete(a).catch(() => {}); } catch (e) { failed(e); }
 };
 
 // ---- adding photos
@@ -598,6 +625,7 @@ async function connect() {
   const due = new Set([photos, links]); const got = (into) => (snap) => { into.clear(); for (const d of snap.docs) into.set(d.id, into === links ? { ...d.data(), id: d.id } : d.data()); if (!snap.metadata.fromCache && due.delete(into) && !due.size) { ready = true; clearTimeout(slow); $('toast').hidden = !busy; } if (!pinDrag) changed(); };
   const lost = (e) => { clearTimeout(slow); ready = false; toast(`The connection to your photos was lost (${e.code}). Reload the page to carry on.`, true); };
   db.collection('photos').onSnapshot(got(photos), lost); db.collection('links').onSnapshot(got(links), lost);
+  db.collection('covers').onSnapshot((snap) => { covers.clear(); for (const d of snap.docs) covers.set(d.id, d.data()); changed(); }, lost);
   db.collection('wants').onSnapshot((snap) => { wants.clear(); for (const d of snap.docs) wants.set(d.id, d.data()); waiting(); }, lost);
 }
 document.fonts?.ready.then(draw);

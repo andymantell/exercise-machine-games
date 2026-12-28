@@ -94,12 +94,5 @@ if __name__ == "__main__":
     body = f"{a}\nOf all the land, {share[3]}% has a close photograph, {share[2]}% a fair one, {share[1]}% only a far one, and {share[0]}% none.\n\n| Near | Hectares with no fair photo | Of them, none at all |\n|---|---|---|\n{table}"
     if a not in text:
         text = text.replace("## Gigs\n", f"## Ground: the 30 patches most in need\n\nWritten by `tools/photomap/coverage.py`, not by hand. Any aerial photograph, or one from a hill, helps most.\n\n{a}\n{b}\n\n## Gigs\n", 1)
-    # buildings the game has guessed and no photograph comes near, by area
-    page = json.load(open(f"{HERE}/page/map.json"))
-    guessed = [t for t in page["things"] if t.get("h") and t.get("q", 0) >= 45 and t["s"] >= 4]
-    lone = [t for t in guessed if level[int((t["c"][1] - Z0) // CELL), int((t["c"][0] - X0) // CELL)] < 2]
-    by = sorted(((sum(t["a"] == k for t in lone), sum(t["a"] == k for t in guessed), area["name"]) for k, area in enumerate(page["areas"])), reverse=True)
-    body += "\n\n**Buildings where nothing has turned up:** " + f"{len(lone)} of the {len(guessed)} whose walls or roof are guesses, seen from the water, are in no fair photograph.\n\n| Area | Buildings with nothing | Of the guessed ones there |\n|---|---|---|\n"
-    body += "\n".join(f"| {name} | {none} | {all_} |" for none, all_, name in by if none)
     open(doc, "w", encoding="utf-8").write(text[:text.index(a)] + body + "\n" + b + text[text.index(b) + len(b):])
     print(share, len(rows), "patches; worst", [(r["n"], r["ha"]) for r in rows[:12]])
