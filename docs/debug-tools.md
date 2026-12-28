@@ -7,6 +7,7 @@ Tools for finding what needs fixing (Andy, 2026-12-27), after the ones in Andy's
   goes back. The eye stays above the land and the water.
 - **C** makes a comment: drag a box round something, say what is wrong, press Enter. The game stands still meanwhile. Esc
   leaves it. (The camera's views moved from C to **V**.)
+- **L** puts the live water round you on or off, to compare (docs/sea.md "Solved water round the eye"). For strong graphics cards.
 - **R** goes back over the comments, in the private copy only. Those Claude has answered come first, and a button at the top
   right says when there are any. Opening one takes the eye to where its last box was drawn, with the box, and shows everything said so
   far. Andy can reply in words, reply with a new box and picture, or press Done. Closing gives the view back.
