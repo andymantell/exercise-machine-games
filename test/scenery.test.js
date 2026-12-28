@@ -21,7 +21,7 @@ test('every building makes sound walls and roofs', () => {
   addBuildings(cells, file, 2026);
   let n = 0;
   for (const m of cells.all()) { assert.ok(finite(m)); n += m.index.length / 3; }
-  assert.ok(file.buildings.length > 2400 && n > 50000 && n < 265000, `${n} triangles`);
+  assert.ok(file.buildings.length > 2400 && n > 50000 && n < 280000, `${n} triangles`);
 });
 
 test('roofs face up, and stand as high as they say', () => {
@@ -81,7 +81,7 @@ test('quays stand, reach the Scillonian, and take the place of the land', async 
     assert.equal(now.filter((q) => q.name === "St Mary's Quay").length, 1);
   }
   const face = quaysOf(quays, 2026).find((q) => q.name === "St Mary's Quay").ring;
-  const off = (p) => { const [a, b] = [face[15], face[16]], L = Math.hypot(b[0] - a[0], b[1] - a[1]); return Math.abs((p.x - a[0]) * (b[1] - a[1]) - (p.z - a[1]) * (b[0] - a[0])) / L; };
+  const off = (p) => { const [a, b] = [face[16], face[17]], L = Math.hypot(b[0] - a[0], b[1] - a[1]); return Math.abs((p.x - a[0]) * (b[1] - a[1]) - (p.z - a[1]) * (b[0] - a[0])) / L; };
   for (const p of Object.values(QUAY).filter((v) => typeof v?.x === 'number' && typeof v?.z === 'number')) assert.ok(off(p) < 0.5, 'the berth is on the quay face');
   const carve = carver(quays.quays, () => -4);
   assert.equal(carve(204, -880, 4, 2), -3); assert.equal(carve(400, -880, 1, 2), 1); assert.equal(carve(230, -880, -6, 2), -6);

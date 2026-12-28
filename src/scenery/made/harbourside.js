@@ -1,0 +1,150 @@
+// The Harbourside on St Mary's Quay, with what stands on the quay before it, off two photographs of 2011 lined up with the game's camera (P199 from Town
+// Beach, P221 from the water; they agree to a pixel or two) and the laser survey for its roofs. By 2018 a shallow flat-topped strip had been built along its
+// front; no close photograph shows that, so it stands here as it did in 2011. The sides to the west yard are judged. Heights are above mean sea level.
+import { LOOK, lin } from '../parts.js';
+import { LAYER } from '../textures.js';
+import { lettering } from './lettering.js';
+import { drain, side } from './westfront.js';
+
+const paint = (hex) => ({ layer: LAYER.render, color: lin(hex) });
+const CREAM = { layer: LAYER.render, color: lin(0xe8dac6) }, WHITE = paint(0xe9e6de), HUNG = { layer: LAYER.slate, color: lin(0xb0a797) }, OLD = { layer: LAYER.slate, color: lin(0x77726b) }, NEW = { layer: LAYER.slate, color: lin(0x6d7074) }, PALE = { layer: LAYER.slate, color: lin(0x84918f) };
+const NAVY = paint(0x44557f), BLUE = paint(0x35609a), DARK = paint(0x201f20), IRON = paint(0x1b1c1f), GREY = paint(0x6e7175), STONE = { layer: LAYER.squared, color: lin(0xa89880) }, FELT = { layer: LAYER.concrete, color: lin(0x8f8d86) }, BOX = { layer: LAYER.sheet, color: lin(0x3f638f) }, YELLOW = paint(0xd9b23c), RED = paint(0xc8301f), TIMBER = { layer: LAYER.boards, color: lin(0x5b5147) }, SEAT = { layer: LAYER.boards, color: lin(0x5a4540) }, TREAD = { layer: LAYER.concrete, color: lin(0x968a78) };
+const SASH = { split: [], vent: [0.5], grid: [3, 4] }, SLIM = { split: [], vent: [0.5], grid: [2, 4] }, SMALL = { split: [], vent: [0.5], grid: [3, 4] };
+
+// The survey's own directions: s metres along the front from its north end, t in from the quay. The frame runs from the south corner, o out to the harbour.
+const at = (s, t) => [220.8 - (16.2 * s) / 50.66 - 0.947 * t, -904.8 + (48 * s) / 50.66 - 0.32 * t];
+
+function roofs(m, f) {
+  const e = 0.3, fall = 0.575, low = 12.05 - fall * (4 + e), T = 0.09;
+  const hips = (u0, u1, o0, o1, a, b, mid, y0, y1, look) => { // four slopes from the eaves up to a ridge from a to b
+    const A = [a, mid, y1], B = [b, mid, y1];
+    m.flat(f, [[u0, o1, y0], [u1, o1, y0], B, A], [0, 1, 1], look); m.flat(f, [[u0, o0, y0], [u1, o0, y0], B, A], [0, -1, 1], look);
+    m.flat(f, [[u0, o0, y0], [u0, o1, y0], A], [-1, 0, 1], look); m.flat(f, [[u1, o0, y0], [u1, o1, y0], B], [1, 0, 1], look);
+    if (m.level > 1) for (const [p, q] of [[A, B], [A, [u0, o1, y0]], [A, [u0, o0, y0]], [B, [u1, o1, y0]], [B, [u1, o0, y0]]]) m.mesh.bar(f.at(p[0], p[1], p[2] + 0.02), f.at(q[0], q[1], q[2] + 0.02), 0.09, LOOK.lead, 5);
+  };
+  hips(-e, 46 + e, -8 - e, e, 4.2, 41.7, -4, low + T, 12.05 + T, OLD);
+  for (const [u0, u1, o0, o1] of [[-e, 46 + e, e - 0.02, e + 0.09], [-e - 0.09, -e + 0.02, -8, e + 0.09], [46 + e - 0.02, 46 + e + 0.09, -8, e + 0.09]]) m.box(f, u0, u1, o0, o1, low - 0.06, low + 0.08, LOOK.white, { under: true, back: true });
+  for (const [a, b, c, d] of [[-e, 46 + e, 0, e], [-e, 0, -8, 0], [46, 46 + e, -8, 0]]) m.flat(f, [[a, c, low], [b, c, low], [b, d, low], [a, d, low]], [0, 0, -1], LOOK.white); // the soffit
+
+  // Behind it two wings under steeper slates, joined by a third ridge along their middle.
+  const k = 0.87, top = 13.5, y = (d) => top - k * d + 0.05, half = 4.4, W = -13.3, link = -10.2, S = 7.7, N = 23.7;
+  for (const [c, way] of [[S, -1], [N, 1]]) {
+    const E = [c, -6.4, y(0)], K = [c, W + 1, y(0)], a = c + way * half, b = c - way * half, g = way * 1.5;
+    m.flat(f, [E, K, [c + g, W - 0.15, y(1.5)], [a + way * 0.2, W - 0.15, y(4.6)], [a + way * 0.2, -6.4 + 4.6, y(4.6)]], [way, 0, 1], NEW); // its outer slope
+    m.flat(f, [E, [c, link, y(0)], [c - way * 3.6, -6.6, y(3.6)], [c - way * 3.6, -2.8, y(3.6)]], [-way, 0, 1], NEW); // the inner, either side of the valleys
+    m.flat(f, [K, [c, link, y(0)], [c - way * 3.25, link - 3.25, y(3.25)], [c - g, W - 0.15, y(1.5)]], [-way, 0, 1], NEW);
+    m.flat(f, [E, [a, -2, y(4.4)], [b, -2, y(4.4)]], [0, 1, 1], NEW); m.flat(f, [K, [c - 1.5, W - 0.15, y(1.5)], [c + 1.5, W - 0.15, y(1.5)]], [0, -1, 1], NEW);
+    if (m.level > 1) for (const [p, q] of [[E, K], [E, [a, -2, y(4.4)]], [E, [b, -2, y(4.4)]]]) m.mesh.bar(f.at(...p), f.at(...q), 0.09, LOOK.lead, 5);
+  }
+  m.flat(f, [[S, link, y(0)], [N, link, y(0)], [N - 3.6, -6.6, y(3.6)], [S + 3.6, -6.6, y(3.6)]], [0, 1, 1], NEW); m.flat(f, [[S, link, y(0)], [N, link, y(0)], [N - 3.25, link - 3.25, y(3.25)], [S + 3.25, link - 3.25, y(3.25)]], [0, -1, 1], NEW);
+  if (m.level > 1) m.mesh.bar(f.at(S, link, y(0)), f.at(N, link, y(0)), 0.09, LOOK.lead, 5);
+  for (const v of [-10.6, -9.3]) { // two roof windows side by side to the south
+    const p = (d, q, up) => [S - d, v + q, y(d) + up], frame = [p(1.55, -0.45, 0.07), p(1.55, 0.45, 0.07), p(2.75, 0.45, 0.07), p(2.75, -0.45, 0.07)];
+    m.flat(f, frame, [-1, 0, 1], DARK); m.flat(f, [p(1.68, -0.34, 0.1), p(1.68, 0.34, 0.1), p(2.6, 0.34, 0.1), p(2.6, -0.34, 0.1)], [-1, 0, 1], paint(0xa9bbbd));
+  }
+  // walls under them: south, north and the west ends
+  const s = f.across(S - half, 0, -1), n = f.across(N + half, 0, 1), w = f.back(0, W);
+  m.wall(s, { u0: W, u1: -8, y0: 3.4, top: [[W, 9.62], [-8, 9.62]], look: CREAM, holes: [{ u0: -12.05, u1: -10.85, y0: 7.55, y1: 8.85, style: { split: [], vent: [0.52], grid: [4, 4] } }] });
+  if (m.level > 1) { m.box(s, W, -8, 0, 0.05, 9.12, 9.62, STONE); m.box(s, W, -8, 0, 0.06, 9.06, 9.13, DARK); m.box(s, W - 0.1, -8, 0, 0.14, 9.58, 9.7, LOOK.white, { under: true }); m.box(s, W, -8, 0, 0.03, 6.45, 6.55, LOOK.white); drain(m, s, W + 0.1, 0, 3.6, 9.2); }
+  m.wall(n, { u0: 8, u1: -W, y0: 3.4, top: [[8, 9.62], [-W, 9.62]], look: CREAM });
+  const line = [[N + half, 9.62], [N + 1.5, 12.2], [N - 1.5, 12.2], [N - 3.1, 10.8], [S + 3.1, 10.8], [S + 1.5, 12.2], [S - 1.5, 12.2], [S - half, 9.62]].map(([u, h]) => [-u, h]);
+  m.wall(w, { u0: -N - half, u1: -S + half, y0: 3.4, top: line, look: CREAM });
+  for (const [a, b, c, d, h] of [[36.2, 46.2, -12.3, -8, 7.8], [N + half, 35.7, -12.6, -8, 10.25], [10.7, 26.7, -20.3, W, 8]]) m.box(f, a, b, c, d, 3.6, h, d === W ? CREAM : WHITE, { back: true });
+}
+
+function front(m, f) {
+  const holes = [[1.6, 3.2], [4.65, 6.45], [7.85, 9.6], [11.05, 12.85], [14.25, 16.0], [17.45, 19.2], [20.65, 22.45], [24.45, 25.6, SLIM], [27.7, 29.45], [31.65, 32.75, SLIM], [34.95, 36.05, SLIM], [38.15, 39.25, SLIM]].map(([u0, u1, style = SASH]) => ({ u0, u1, y0: 7.5, y1: 9.1, style, frame: 0.09 }));
+  holes.push({ u0: 42.6, u1: 45, y0: 7.45, y1: 9.0, style: { split: [0.5], vent: [0.5, 0.5], grid: [3, 4] } });
+  m.wall(f, { u0: 0, u1: 46, o: 0.05, y0: 6.78, top: [[0, 9.62], [46, 9.62]], look: HUNG, holes });
+  const lower = [[7.4, 8.15, 4.9, 5.85], [11.55, 12.15, 4.95, 5.85], [15.2, 15.95, 4.9, 5.85], [22.1, 22.8, 5, 5.85], [32.3, 33.1, 4.9, 5.75], [34.8, 35.8, 4.9, 5.75]].map(([u0, u1, y0, y1]) => ({ u0, u1, y0, y1, style: SMALL }));
+  m.wall(f, { u0: 0, u1: 46, y0: 3.3, top: [[0, 6.78], [46, 6.78]], look: CREAM, holes: lower });
+  m.box(f, 0, 46, 0, 0.09, 6.66, 6.78, LOOK.white, { under: true });
+  const on = (u0, u1, y0, y1, look, proud = 0.03) => m.box(f, u0, u1, 0, proud, y0, y1, look, { under: proud > 0.05 });
+  for (const [u0, u1, y1, look] of [[1.9, 2.5, 5.85, NAVY], [4.42, 5.25, 5.85, DARK], [8.85, 9.6, 5.85, DARK], [17.8, 19.55, 5.8, DARK], [23.6, 26.1, 6.3, DARK], [27.8, 29.3, 6.12, DARK], [30.9, 31.5, 5.75, NAVY], [37.6, 40, 6.5, NAVY]]) on(u0, u1, 3.7, y1, look);
+  on(23.5, 26.2, 6.3, 6.6, DARK, 0.07); on(27.6, 29.6, 6.12, 6.42, DARK, 0.07); on(26.1, 27.8, 3.6, 6.3, STONE, 0.04); on(29.3, 29.65, 3.6, 6.12, STONE, 0.04); // the entrance, a granite pier beside it
+  on(24.55, 28.8, 6.72, 7.38, BLUE, 0.1); lettering(m, f, 'THE HARBOURSIDE', { mid: 26.68, o: 0.112, y: 6.9, high: 0.3 });
+  m.box(f, 23.15, 24.35, 0.05, 0.28, 7.7, 9.35, GREY, { under: true }); // a tall grey box under the eaves
+  if (m.level < 2) return;
+  on(2.5, 2.72, 3.7, 5.9, LOOK.white, 0.04); on(4.95, 5.25, 3.7, 5.82, CREAM, 0.035); on(9.6, 9.78, 3.7, 5.9, LOOK.white, 0.04); on(30.9, 31.5, 5.85, 6.35, DARK); on(30.62, 30.9, 3.7, 6.4, LOOK.white, 0.04);
+  for (const [u0, u1, a] of [[16.7, 17.75, 0.14], [19.65, 20.65, 0.14]]) { on(u0, u1, 3.75, 5.85, NAVY, a); for (const y of [4.1, 5.45]) on(u0 + 0.05, u1 - 0.05, y, y + 0.12, BLUE, a + 0.02); } // two plank doors folded back
+  for (const [u0, u1, y0, y1, look, p] of [[3.05, 3.98, 5.25, 5.86, NAVY], [3.35, 3.6, 4.8, 5.05, WHITE], [10.55, 10.9, 5.1, 5.6, BLUE], [13.5, 14.1, 4.75, 5.62, WHITE], [21, 21.85, 4.8, 5.62, TIMBER, 0.08], [21.1, 21.75, 4.9, 5.52, WHITE, 0.09], [30.1, 30.35, 5.4, 5.75, paint(0x3f8f7a)], [33.45, 34.5, 5.0, 5.78, BLUE], [36.1, 36.95, 4.75, 5.62, TIMBER, 0.08], [36.2, 36.85, 4.87, 5.5, WHITE, 0.09], [41.1, 42.6, 6.12, 6.55, GREY]]) on(u0, u1, y0, y1, look, p ?? 0.04);
+  for (const [u, h] of [[18.62, 0.5], [31.9, 0.55], [45.05, 0.42]]) { const y = u === 31.9 ? 5.2 : 5.95; m.flat(f, [[u - 0.42 * (h > 0.5 ? 0.5 : 1), 0.05, y], [u + 0.42 * (h > 0.5 ? 0.5 : 1), 0.05, y], [u + 0.36 * (h > 0.5 ? 0.5 : 1), 0.05, y + h * 0.65], [u, 0.05, y + h], [u - 0.36 * (h > 0.5 ? 0.5 : 1), 0.05, y + h * 0.65]], [0, 1, 0], DARK); } // boards shaped like a gable
+  for (const u of [1.6, 9.9, 17.2, 23.5, 30.15, 37.2]) on(u - 0.17, u + 0.17, 6.12, 6.42, GREY, 0.22); // lamps in boxes
+  for (const u of [0.35, 22.75]) m.mesh.bar(f.at(u, 0.05, 9.25), f.at(u, 0.4, 9.2), 0.11, WHITE, 8); // cameras in white domes
+  on(11.0, 11.75, 5.98, 6.06, DARK, 0.2); drain(m, f, 0.12, 0.05, 3.7, 9.4, GREY); m.mesh.bar(f.at(26.6, 0.1, 9.5), f.at(26.6, 0.1, 8.55), 0.035, IRON, 6);
+  for (const u of [22.9, 18.6].map((s) => 51.2 - s)) bench(m, f, u, 0.8);
+}
+
+function bench(m, f, u, o) { // iron ends, boards for a seat and a back
+  for (const s of [-0.75, 0.75]) { m.box(f, u + s - 0.04, u + s + 0.04, o - 0.05, o + 0.5, 3.7, 4.44, IRON, { back: true }); m.box(f, u + s - 0.04, u + s + 0.04, o - 0.12, o - 0.04, 4.4, 4.94, IRON, { back: true }); }
+  m.box(f, u - 0.95, u + 0.95, o - 0.05, o + 0.45, 4.44, 4.49, SEAT, { under: true, back: true }); m.box(f, u - 0.95, u + 0.95, o - 0.06, o - 0.01, 4.66, 4.96, SEAT, { under: true, back: true });
+}
+
+function ends(m, f) {
+  const s = f.across(0, 0, -1), n = f.across(46, 0, 1); // the south end's u is this frame's o; the north end's runs in from the corner
+  m.wall(s, { u0: -8, u1: 0, y0: 3.3, top: [[-8, 9.62], [0, 9.62]], look: CREAM });
+  m.box(s, -1.85, -0.6, 0, 0.03, 7.58, 9.05, LOOK.white); m.box(s, -7.45, -2.9, 0, 0.08, 7.75, 8.42, BLUE, { under: true }); lettering(m, s, 'THE HARBOURSIDE', { mid: -5.18, o: 0.09, y: 7.93, high: 0.32 });
+  // the outside stair within its white wall, a way through under its landing
+  const S = (u, y) => [u, 1.4, y], face = (pts) => m.flat(s, pts, [0, 1, 0], WHITE);
+  face([S(-6.2, 3.3), S(-1.35, 3.3), S(-1.35, 7.6), S(-1.75, 7.6), S(-6.2, 4.05)]); face([S(-1.35, 6.0), S(-0.25, 6.0), S(-0.25, 7.6), S(-1.35, 7.6)]); face([S(-0.25, 3.3), S(0, 3.3), S(0, 7.6), S(-0.25, 7.6)]);
+  m.flat(s, [[-1.35, 1.0, 3.3], [-0.25, 1.0, 3.3], [-0.25, 1.0, 6], [-1.35, 1.0, 6]], [0, 1, 0], DARK); m.box(s, -1.35, -0.6, 1.0, 1.38, 3.4, 4.85, WHITE);
+  m.flat(s, [[0, 0, 3.3], [0, 1.4, 3.3], [0, 1.4, 7.6], [0, 0, 7.6]], [1, 0, 0], WHITE);
+  for (const [a, b] of [[[-1.75, 7.6], [0, 7.6]], [[-6.2, 4.05], [-1.75, 7.6]]]) { m.flat(s, [[a[0], 1.4, a[1]], [b[0], 1.4, b[1]], [b[0], 1.15, b[1]], [a[0], 1.15, a[1]]], [0, 0, 1], LOOK.white); m.flat(s, [[a[0], 1.15, a[1]], [b[0], 1.15, b[1]], [b[0], 0, b[1] - 0.9], [a[0], 0, a[1] - 0.9]], [0, 0, 1], TREAD); }
+  m.box(s, -0.32, 0, 1.4, 2.7, 3.3, 6.05, WHITE); m.box(s, -0.36, 0.04, 1.36, 2.74, 6.05, 6.36, STONE, { under: true });
+  if (m.level > 1) {
+    m.box(s, -1.42, -0.3, 1.4, 1.45, 6.02, 6.5, NAVY, { under: true }); m.box(s, -1.8, -1.46, 1.4, 1.42, 5.05, 5.6, YELLOW); m.box(s, -6.3, -5.65, 0, 0.25, 8.5, 8.82, GREY, { under: true }); m.box(s, -7.35, -6.6, 0, 0.03, 5.2, 5.72, WHITE);
+    for (const [i, c] of [0xc83a2c, 0xe0b030, 0x2f6fa8].entries()) m.box(s, -7.28, -6.67, 0.03, 0.04, 5.56 - i * 0.15, 5.68 - i * 0.15, paint(c));
+    m.box(s, -8.6, -8.05, 0.15, 0.75, 3.9, 5.05, BOX);
+  }
+  m.wall(n, { u0: 0, u1: 8, y0: 6.9, top: [[0, 9.62], [8, 9.62]], look: WHITE }); m.box(n, 0.45, 1.3, 0, 0.03, 7, 9.0, DARK);
+  // the flat-topped store at the north end, a terrace with a rail on it
+  m.wall(f, { u0: 46, u1: 50.9, y0: 3.4, top: [[46, 7], [50.9, 7]], look: WHITE, holes: [{ u0: 47.2, u1: 48.65, y0: 5.32, y1: 6.38, style: { split: [0.5], vent: [0.5, 0.5] } }] });
+  m.wall(f.across(50.9, 0, 1), { u0: 0, u1: 8, y0: 3.4, top: [[0, 7], [8, 7]], look: WHITE }); m.flat(f, [[46, 0, 7], [50.9, 0, 7], [50.9, -8, 7], [46, -8, 7]], [0, 0, 1], FELT); m.box(f, 46, 50.95, -0.02, 0.05, 6.9, 7.03, DARK, { under: true });
+  rail(m, f, [[46.1, -0.15], [50.75, -0.15], [50.75, -7.9]], 7, 0.94); picnic(m, f, 49.2, -2.5, 7);
+}
+
+function rail(m, f, line, y, high = 1.05) { // iron posts and two bars, as along the whole quay
+  for (let i = 1; i < line.length; i++) {
+    const [a, p] = line[i - 1], [b, q] = line[i], L = Math.hypot(b - a, q - p), n = m.level > 1 ? Math.max(1, Math.round(L / 1.75)) : 1, P = (k, h) => f.at(a + (b - a) * k, p + (q - p) * k, y + h);
+    if (m.level > 1) for (let k = 0; k <= n; k++) m.mesh.bar(P(k / n, -0.1), P(k / n, high), 0.035, IRON, 5);
+    for (const h of [high * 0.5, high]) m.mesh.bar(P(0, h), P(1, h), 0.03, IRON, m.level > 1 ? 5 : 3);
+  }
+}
+function picnic(m, f, u, o, y) {
+  if (m.level < 2) return;
+  m.box(f, u - 0.85, u + 0.85, o - 0.36, o + 0.36, y + 0.7, y + 0.75, SEAT, { under: true, back: true }); for (const s of [-0.72, 0.72]) m.box(f, u - 0.85, u + 0.85, o + s - 0.13, o + s + 0.13, y + 0.42, y + 0.46, SEAT, { under: true, back: true });
+  for (const s of [-0.6, 0.6]) for (const w of [-1, 1]) m.mesh.bar(f.at(u + s, o + w * 0.75, y), f.at(u + s, o + w * 0.15, y + 0.7), 0.035, SEAT, 4);
+}
+
+function quay(m, f) {
+  const U = (s) => 51.2 - s, O = (t) => 2 - t, edge = O(-6), fine = m.level > 1;
+  // the little hipped store by the water, blue doors to the harbour
+  const a = 27.2, b = 30.4, c = 5.5, d = 7.5, e = 0.3, Y = 5.75, R = 6.95, mid = (c + d) / 2;
+  m.box(f, a, b, c, d, 3.4, Y, WHITE, { back: true }); m.box(f, a - e, b + e, c - e, d + e, Y - 0.04, Y + 0.06, GREY, { under: true, back: true }); m.box(f, a + 0.45, b - 0.45, d, d + 0.03, 3.85, 5.6, NAVY);
+  for (const [p, out] of [[[[a - e, d + e], [b + e, d + e], [b - 1.1, mid], [a + 1.1, mid]], [0, 1, 1]], [[[a - e, c - e], [b + e, c - e], [b - 1.1, mid], [a + 1.1, mid]], [0, -1, 1]], [[[a - e, c - e], [a - e, d + e], [a + 1.1, mid]], [-1, 0, 1]], [[[b + e, c - e], [b + e, d + e], [b - 1.1, mid]], [1, 0, 1]]]) m.flat(f, p.map(([u, o]) => [u, o, o === mid ? R : Y + 0.06]), out, PALE);
+  if (fine) { m.box(f, (a + b) / 2 - 0.012, (a + b) / 2 + 0.012, d + 0.03, d + 0.04, 3.85, 5.6, DARK); const w = f.across(a, mid, -1); m.box(w, 0.15, 0.6, 0, 0.03, 5.15, 5.45, YELLOW); drain(m, w, -0.85, 0, 3.6, 5.6, DARK); m.box(w, -0.9, 0.55, 0, 0.6, 4.72, 4.8, SEAT, { under: true }); m.box(w, -0.4, 0.4, 0.05, 0.55, 3.7, 4.55, RED, { under: true }); }
+
+  // rails along the edge, with gaps for the ladders, the store and the steps
+  for (const [s0, s1] of [[58.2, 48.8], [43, 30.6], [20.4, 9.7]]) rail(m, f, [[U(s0), edge], [U(s1), edge]], 3.95);
+  rail(m, f, [[U(9.4), O(-5.2)], [U(0.6), O(-5.2)], [U(0.6), O(-8.2)]], 4.0);
+  // steel containers beside the store
+  m.box(f, U(8.1), U(5.8), 0.05, 2, 4, 6.62, BOX); m.box(f, U(0.7), U(-5.35), O(0.85), O(-1.6), 4.2, 7.0, BOX, { back: true });
+  if (!fine) return;
+  // two flights down the wall: one at the step in the quay by the store, one further along towards the town
+  const flight = (s0, y0, s1, y1, t0, t1) => { const n = Math.round((y0 - y1) / (fine ? 0.24 : 0.8)); for (let i = 0; i < n; i++) { const p = U(s0 + ((s1 - s0) * i) / n), q = U(s0 + ((s1 - s0) * (i + 1)) / n), h = y0 - ((y0 - y1) * (i + 1)) / n; m.box(f, Math.min(p, q), Math.max(p, q), O(t0), O(t1), h - 0.45, h, TREAD, { under: true }); } };
+  flight(8.7, 3.95, 2.6, -2.2, -5.3, -6.5); flight(67.6, 3.7, 62.9, 0.3, -6.3, -7.6); m.box(f, U(62.9), U(61.7), O(-6.3), O(-7.6), -0.2, 0.3, TREAD, { under: true }); flight(61.7, 0.3, 57.9, -2.4, -6.3, -7.6);
+  for (const [p, q] of [[[67.6, 3.7], [62.9, 0.35]], [[61.7, 0.35], [57.9, -2.35]]]) m.mesh.bar(f.at(U(p[0]), O(-7.66), p[1] - 0.15), f.at(U(q[0]), O(-7.66), q[1] - 0.15), 0.13, TIMBER, 4);
+  for (const s of [45.6, 43.9, 28.5, 27.3, 9.1]) m.box(f, U(s) - 0.17, U(s) + 0.17, O(-6), O(-6.95), -4, 4.0, TIMBER); // fender piles; ladders between
+  if (fine) for (const s of [44.75, 27.9]) { for (const w of [-0.22, 0.22]) m.mesh.bar(f.at(U(s) + w, O(-6.85), -2.5), f.at(U(s) + w, O(-6.85), 4.9), 0.03, GREY, 5); for (let y = -2.2; y < 4; y += 0.3) m.mesh.bar(f.at(U(s) - 0.22, O(-6.85), y), f.at(U(s) + 0.22, O(-6.85), y), 0.018, GREY, 4); }
+  m.mesh.bar(f.at(U(4.9), O(2.1), 9.4), f.at(U(4.9), O(2.1), 14.1), 0.025, GREY, 5); m.mesh.bar(f.at(U(1.3), O(5.5), 7), f.at(U(1.3), O(5.5), 12.3), 0.09, TIMBER, 6); m.mesh.bar(f.at(U(1.3), O(5.5), 12.25), f.at(U(1.6), O(4.7), 12.4), 0.07, IRON, 5);
+  for (const s of [29.3, 18.4]) { const [x, , z] = f.at(U(s), O(-5.45), 0); m.mesh.lathe({ x, z, sides: 12, rings: [[0.3, 3.7], [0.24, 3.85], [0.19, 4.25], [0.34, 4.34], [0.34, 4.44], [0.02, 4.5]], ...WHITE }); }
+  for (const [s, t] of [[26.1, -4.5], [18.5, -4.9]]) { m.box(f, U(s) - 0.5, U(s) + 0.5, O(t) - 0.32, O(t) + 0.32, 3.8, 4.4, YELLOW, { back: true }); m.box(f, U(s) - 0.42, U(s) + 0.42, O(t) - 0.24, O(t) + 0.24, 4.4, 4.6, YELLOW, { back: true }); } // grit bins
+  for (const [s, t] of [[9.7, -6.1], [73.1, -6.6]]) { m.mesh.lathe({ x: f.at(U(s), O(t) + 0.18, 0)[0], z: f.at(U(s), O(t) + 0.18, 0)[2], sides: 12, rings: [[0.1, 4.33], [0.3, 4.4], [0.38, 4.75], [0.3, 5.1], [0.1, 5.17]], ...RED }); } // lifebuoys in round red cases
+  for (const s of [60.4, 53]) m.box(f, U(s) - 0.35, U(s) + 0.35, edge - 0.22, edge - 0.04, 4.35, 4.95, GREY, { under: true, back: true });
+  for (const [s, y] of [[5.4, 3.35], [65.2, 2.95]]) m.box(f, U(s) - 0.5, U(s) + 0.5, O(-6), O(-6.75), y - 0.2, y + 0.25, paint(0x4f9cc4), { under: true });
+  picnic(m, f, 24.3, 2.6, 4.2); picnic(m, f, 14.3, 2.2, 4.2);
+}
+
+export const HARBOURSIDE = {
+  112445606: (mesh, level, b, Maker) => { const m = new Maker(mesh, level), { f } = side(at(51.2, 2), at(5.2, 2)); roofs(m, f); front(m, f); ends(m, f); quay(m, f); },
+};
