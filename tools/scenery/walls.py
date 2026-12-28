@@ -23,7 +23,8 @@ MORE = [
     [(412, -591), (440, -599.5), (480, -611.5), (492, -611), (505, -620), (530, -630), (550, -642), (570, -654), (588, -669), (600, -686), (605, -701), (607, -715)],  # Town Beach
 ]
 
-BY_HAND = ("w1329040092", "w1329040093", "w1329040094")  # the ruin by the Daymark: landmarks.js
+BY_HAND = ("w1329040092", "w1329040093", "w1329040094",  # the ruin by the Daymark: landmarks.js
+           "w992434227", "w992434228")  # the garden of the Customs House: made/townbeach.js
 
 
 def at(a, x, z):

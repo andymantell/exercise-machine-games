@@ -16,7 +16,7 @@ const { chromium } = require('playwright');
     const info = await p.evaluate(async ([ex, ey, ez, tx, ty, tz, fov]) => {
       const g = window.__game, c = g.ctx.camera;
       c.position.set(ex, ey, ez); c.fov = fov; c.updateProjectionMatrix(); c.lookAt(tx, ty, tz); c.updateMatrixWorld();
-      await g.geography.settle(c.position); await g.scenery.settle(c); g.scenery.update(c, 0.03); g.sea.update(0.03, g.time, c);
+      await g.geography.settle(c.position); await g.scenery.settle(c); g.scenery.update(c, 0.03, g.sea, g.time); g.sea.update(0.03, g.time, c);
       const r = g.ctx.renderer.info; r.autoReset = false; r.reset(); g.sea.render(g.ctx.scene, c); r.autoReset = true;
       return { calls: r.render.calls, triangles: r.render.triangles };
     }, v.split(',').map(Number));

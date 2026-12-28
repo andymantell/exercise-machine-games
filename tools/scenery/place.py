@@ -37,8 +37,9 @@ BANDS = ("brown", "slate", "bluegrey", "dark", "white", "granite", "grey")      
 
 
 def kind_of(name):
-    """A window by its number of lights 1 to 9, sashes 11 on, a plank door 20, glazed doors 31 on, a band of another finish 50 on."""
-    return 20 if name == "d" else 50 + BANDS.index(name) if name in BANDS else {"c": 0, "s": 10, "g": 30}[name[0]] + int(name[1:])
+    """A window by its number of lights 1 to 9, sashes 11 on, a plank door 20, glazed doors 31 on, lights that are not alike 40 on
+    (STYLES in src/scenery/buildings.js), a band of another finish 50 on."""
+    return 20 if name == "d" else 50 + BANDS.index(name) if name in BANDS else {"c": 0, "s": 10, "g": 30, "k": 40}[name[0]] + int(name[1:])
 
 
 def openings(ring, base, marks):

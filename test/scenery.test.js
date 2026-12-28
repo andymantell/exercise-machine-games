@@ -8,6 +8,7 @@ import { GRID, sortPaths } from '../src/scenery/paths.js';
 import { addQuays, carver, quaysOf } from '../src/scenery/quays.js';
 import { addWall } from '../src/scenery/walls.js';
 import { CLOSE, DETAIL, FAR, NEAR, PLAIN, Squares, WIDE } from '../src/scenery/squares.js';
+import { MADE } from '../src/scenery/made/index.js';
 import { roofAt, roofFaces } from '../src/scenery/roofs.js';
 
 const file = JSON.parse(readFileSync(new URL('../public/scenery/buildings.json', import.meta.url)));
@@ -20,15 +21,15 @@ test('every building makes sound walls and roofs', () => {
   addBuildings(cells, file, 2026);
   let n = 0;
   for (const m of cells.all()) { assert.ok(finite(m)); n += m.index.length / 3; }
-  assert.ok(file.buildings.length > 2400 && n > 50000 && n < 250000, `${n} triangles`);
+  assert.ok(file.buildings.length > 2400 && n > 50000 && n < 265000, `${n} triangles`);
 });
 
 test('roofs face up, and stand as high as they say', () => {
-  for (const roof of [0, 1, 2, 3]) {
+  for (const roof of [0, 1, 2, 3, 4]) {
     const b = { x: 5, z: -3, a: 0.4, l: 10, w: 6, roof, turn: 0, eave: 3, ridge: roof ? 6 : 3 }, m = new Mesh();
     for (const f of roofFaces(b)) m.poly(f, { color: [1, 1, 1], layer: 0 });
     for (let i = 1; i < m.normal.length; i += 3) assert.ok(m.normal[i] > 0);
-    if (roof === 1 || roof === 2) assert.ok(Math.abs(roofAt(b, 5, -3) - 6) < 1e-6);
+    if (roof === 1 || roof === 2 || roof === 4) assert.ok(Math.abs(roofAt(b, 5, -3) - 6) < 1e-6);
   }
 });
 
@@ -123,20 +124,35 @@ test('squares hold every building once at each level, less far off, and follow t
   assert.ok(a.scale / 32767 < 0.01 && Math.max(...a.index) < a.position.length / 4);
 });
 
+// How far along a ray from o the first face looking back at it is.
+function reach(m, o, d) {
+  let best = Infinity;
+  for (let i = 0; i < m.index.length; i += 3) {
+    const [a, b, c] = [0, 1, 2].map((k) => m.position.slice(m.index[i + k] * 3, m.index[i + k] * 3 + 3)), u = b.map((v, k) => v - a[k]), w = c.map((v, k) => v - a[k]), x = (p, q) => [p[1] * q[2] - p[2] * q[1], p[2] * q[0] - p[0] * q[2], p[0] * q[1] - p[1] * q[0]], dot = (p, q) => p[0] * q[0] + p[1] * q[1] + p[2] * q[2];
+    const n = x(u, w), f = dot(n, d); if (f > -1e-9) continue; // seen from behind
+    const r = o.map((v, k) => v - a[k]), t = -dot(n, r) / f, h = x(d, r), v0 = dot(w, h) / f, v1 = -dot(u, h) / f;
+    if (t > 0 && t < best && v0 > -1e-6 && v1 > -1e-6 && v0 + v1 < 1 + 1e-6) best = t;
+  }
+  return best;
+}
+
 test('close to, a window read off a photograph is set back, and no wall is left with a gap', () => {
-  const rows = file.buildings.filter((r) => r[15]?.length), area = (m) => { let a = 0; for (let i = 0; i < m.index.length; i += 3) { const p = (k) => m.position.slice(m.index[i + k] * 3, m.index[i + k] * 3 + 3), [q, r, s] = [p(0), p(1), p(2)], u = r.map((v, k) => v - q[k]), w = s.map((v, k) => v - q[k]); a += Math.hypot(u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]) / 2; } return a; };
+  const rows = file.buildings.filter((r) => r[15]?.length && !MADE[r[0]]);
   let whole = 0;
   assert.ok(rows.length >= 14);
   for (const r of rows) {
-    const flat = new Mesh(), deep = new Mesh(); addBuilding(flat, unpack(r), 1); addBuilding(deep, unpack(r), 2);
-    assert.ok(finite(deep) && deep.index.length >= flat.index.length);
-    // One at a time, the sides of the hole are all that is added: its edge times how deep it is, or nothing where a lower roof hides it.
-    for (let i = 0; i < r[15].length; i += 6) {
-      const one = r[15].slice(i, i + 6), b = { ...unpack(r), fronts: one }, a = [1, 2].map((level) => { const m = new Mesh(); addBuilding(m, b, level); return area(m); });
-      const more = (a[1] - a[0]) / 0.12, edge = one[5] < 50 ? (one[3] + one[4]) / 50 : 0;
-      assert.ok(more > -0.01 && more < edge + 0.05, `building ${r[0]}, ${one}: ${more.toFixed(2)} m of edge for ${edge}`);
-      if (Math.abs(more - edge) < 0.05 && edge) whole++;
+    const b = unpack(r), o = b.outline, deep = new Mesh(); addBuilding(deep, b, 2);
+    let area = 0; o.forEach((p, i) => { const q = o[(i + 1) % o.length]; area += p[0] * q[1] - q[0] * p[1]; });
+    assert.ok(finite(deep));
+    for (let i = 0; i < b.fronts.length; i += 6) {
+      const [e, mid, y, w, h, kind] = b.fronts.slice(i, i + 6); if (kind >= 50 || w < 30) continue;
+      const p = o[e], q = o[(e + 1) % o.length], L = Math.hypot(q[0] - p[0], q[1] - p[1]), t = [(q[0] - p[0]) / L, (q[1] - p[1]) / L], n = area > 0 ? [t[1], -t[0]] : [-t[1], t[0]];
+      // Look in from half a metre out, over the opening and just round it: at the pane, 12 cm in, or at something nearer.
+      const look = (u, v) => reach(deep, [p[0] + t[0] * u + n[0] * 0.5, b.base + v, p[1] + t[1] * u + n[1] * 0.5], [-n[0], 0, -n[1]]), m = mid / 100, lo = Math.max(0.03, m - w / 200), hi = Math.min(L - 0.03, m + w / 200), head = Math.min(...[lo, m, hi].map((u) => Math.max(...b.blocks.map((k) => roofAt(k, p[0] + t[0] * u - n[0] * 0.05, p[1] + t[1] * u - n[1] * 0.05)))));
+      if ((y + h) / 100 > head - 0.1 || b.base + y / 100 < b.foot) continue; // it runs up into the roof, or down into the ground
+      for (const [a, c] of [[0.31, 0.37], [0.71, 0.23], [0.13, 0.83]]) { const d = look(lo + (hi - lo) * a, (y + h * c) / 100); assert.ok(d < 0.63, `building ${r[0]}, ${b.fronts.slice(i, i + 6)}: a hole, ${d}`); if (d > 0.55) whole++; }
+      if (lo > 0.1) assert.ok(look(lo - 0.04, (y + h * 0.4) / 100) < 0.51, `building ${r[0]}: a gap beside ${b.fronts.slice(i, i + 6)}`);
     }
   }
-  assert.ok(whole > 80, `${whole} whole`);
+  assert.ok(whole > 200, `${whole} looks at glass`);
 });

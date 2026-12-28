@@ -1,6 +1,6 @@
 // Roof shapes. A block is a rectangle with a roof: { x, z, a, l, w, roof, turn, eave, ridge }, centre in metres,
 // a = radians of its long axis from +x towards +z, heights above the building's base. tools/scenery/blocks.py fits them.
-export const ROOFS = ['flat', 'gable', 'hip', 'lean'];
+export const ROOFS = ['flat', 'gable', 'hip', 'lean', 'half-hip'];
 const OVER = 0.22; // m the slates run past the wall
 
 // The block's own axes with the ridge along u: { cu, su, hl, hw } half length and half width.
@@ -17,6 +17,7 @@ export function roofAt(b, x, z, slack = 0.12) {
   let s = 0;
   if (b.roof === 1) s = 1 - Math.abs(v) / hw;
   else if (b.roof === 2) s = Math.min(1 - Math.abs(v) / hw, (hl - Math.abs(u)) / hw);
+  else if (b.roof === 4) s = Math.min(1 - Math.abs(v) / hw, 0.5 + (hl - Math.abs(u)) / hw);
   else if (b.roof === 3) s = (hw - v) / (2 * hw);
   return b.eave + (b.ridge - b.eave) * Math.min(1, Math.max(0, s));
 }
@@ -38,6 +39,15 @@ export function roofFaces(b) {
     [p(L, -W, e), p(-L, -W, e), p(-L, 0, H), p(L, 0, H)],
   ];
   if (b.roof === 3) return [[p(-L, W, e), p(L, W, e), p(L, -W, H - e), p(-L, -W, H - e)]];
+  if (b.roof === 4) { // the gables clipped half way up
+    const m = hw / 2, R = Math.max(0, L - m), h = H / 2;
+    return [
+      [p(-L, W, e), p(L, W, e), p(L, m, h), p(R, 0, H), p(-R, 0, H), p(-L, m, h)],
+      [p(L, -W, e), p(-L, -W, e), p(-L, -m, h), p(-R, 0, H), p(R, 0, H), p(L, -m, h)],
+      [p(L, m, h), p(L, -m, h), p(R, 0, H)],
+      [p(-L, -m, h), p(-L, m, h), p(-R, 0, H)],
+    ];
+  }
   const r = Math.max(0, hl - hw); // half length of a hipped roof's ridge
   return [
     [p(-L, W, e), p(L, W, e), p(r, 0, H), p(-r, 0, H)],
@@ -54,5 +64,6 @@ export function breaks(b, p, q, out) {
   const add = (f0, f1, at) => { if ((f0 - at) * (f1 - at) < 0) out.push((at - f0) / (f1 - f0)); };
   const v0 = v(p), v1 = v(q), u0 = u(p), u1 = u(q);
   add(v0, v1, 0); add(v0, v1, hw); add(v0, v1, -hw); add(u0, u1, hl); add(u0, u1, -hl);
+  if (b.roof === 4) { add(v0, v1, hw / 2); add(v0, v1, -hw / 2); }
   if (b.roof === 2) { add(u0, u1, hl - hw); add(u0, u1, hw - hl); }
 }

@@ -291,7 +291,7 @@ async function start() {
     review.update();
     env.follow(hull.position);
     geography.update(camera, dt, sea, time);
-    scenery.update(camera, dt);
+    scenery.update(camera, dt, sea, time);
     scillonian.update(dt, time, hull);
     sea.update(dt, time, camera);
     sound.set(0, Math.abs(player.crew.speed));

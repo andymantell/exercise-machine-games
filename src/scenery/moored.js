@@ -1,0 +1,37 @@
+// The small boats moored off Town Beach, Hugh Town, where an aerial photograph has them, all lying to the wind as they did. They float on the tide and the waves.
+import * as THREE from 'three';
+import { boat } from './dinghies.js';
+import { Mesh } from './mesh.js';
+
+// x, z, hull, kind, long
+const LIE = [
+  [390.4, -626.9, 'red', 'launch', 5.6], [374.6, -619.6, 'blue', 'launch', 5.2], [357.6, -639.8, 'red', 'launch', 5], [355.6, -632.6, 'white', 'launch', 4.8], [351.5, -621.1, 'red', 'launch', 4.6],
+  [347.6, -631, 'blue', 'dinghy', 4.2], [334.5, -627.2, 'cream', 'launch', 5.2], [327.8, -602.1, 'blue', 'dinghy', 3.6], [323.5, -603.8, 'cream', 'launch', 4.4], [327, -612.7, 'white', 'dinghy', 3.4],
+  [324.5, -643.3, 'blue', 'launch', 5.6], [315, -636, 'white', 'launch', 5.4], [309.7, -616.3, 'pale', 'dinghy', 3.3], [306.3, -614.1, 'white', 'dinghy', 2.9], [302.8, -615.3, 'white', 'dinghy', 3],
+  [296.9, -609.7, 'red', 'launch', 4.4], [291, -605, 'blue', 'dinghy', 3.4], [277.6, -604.8, 'pale', 'dinghy', 3.3], [278.8, -611, 'dark', 'dinghy', 3.8], [283.6, -617.3, 'white', 'dinghy', 3.8],
+  [287.7, -624.3, 'blue', 'launch', 5.4], [271, -611, 'white', 'launch', 5], [279.4, -627.7, 'pale', 'launch', 4.8], [336.1, -598.8, 'white', 'dinghy', 3.2], [355, -594.6, 'white', 'dinghy', 3.8],
+];
+const HEAD = 1.62, UP = new THREE.Vector3(0, 1, 0), SEEN = 900; // the way the bows point, from +x towards +z (south, by the photograph); m they are drawn to
+
+export function createMoored(material, geometryOf, heightAt) {
+  const group = new THREE.Group(), made = new Map(), s = {}, lean = new THREE.Quaternion(), turn = new THREE.Quaternion(), normal = new THREE.Vector3(); group.name = 'moored boats';
+  const boats = LIE.map(([x, z, hull, kind, long], i) => {
+    const key = `${hull} ${kind} ${long}`, draft = kind === 'launch' ? 0.24 : 0.14;
+    if (!made.has(key)) { const m = new Mesh(); boat(m, { kind, long, hull, y: -draft, engine: true }); made.set(key, geometryOf(m.arrays())); }
+    const mesh = new THREE.Mesh(made.get(key), material); mesh.castShadow = mesh.receiveShadow = true; mesh.position.set(x, 0, z); group.add(mesh);
+    return { mesh, draft, bed: heightAt(x, z), head: -(HEAD + ((i * 0.618) % 1 - 0.5) * 0.5), swing: i * 1.7 };
+  });
+  return {
+    group,
+    update(camera, sea, t = 0, year = 2026) {
+      group.visible = Math.hypot(camera.position.x - 325, camera.position.z + 615) < SEEN && year >= 1970; // their outboards say so
+      if (!group.visible) return;
+      for (const b of boats) {
+        const p = b.mesh.position, w = sea?.sample ? sea.sample(p.x, p.z, t, s) : null;
+        p.y = Math.max((w ? w.y : 0), b.bed + b.draft); // at low water they sit on the sand
+        lean.setFromUnitVectors(UP, w && p.y === w.y ? normal.set(w.nx, 1, w.nz).normalize() : UP);
+        b.mesh.quaternion.copy(lean).multiply(turn.setFromAxisAngle(UP, b.head + Math.sin(t * 0.11 + b.swing) * 0.12));
+      }
+    },
+  };
+}

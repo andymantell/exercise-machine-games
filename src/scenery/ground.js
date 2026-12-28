@@ -121,7 +121,14 @@ export async function groundMaterial(env, stones = false) {
         if (rock < 1.0) {
           vec3 d = c;
           if (kind == 1.0) { d *= (0.94 + 0.1 * close.a) * mix(vec3(1.0), vec3(1.06, 0.98, 0.86), smoothstep(4.0, 6.0, vWorld.y)); float wet = 1.0 - smoothstep(0.2, 1.6, y); d *= mix(vec3(1.0), vec3(0.66, 0.61, 0.54), wet); // wet sand
-            float line = smoothstep(0.5, 0.75, close.b * 0.7 + mid.b * 0.4) * smoothstep(1.95, 2.1, y) * (1.0 - smoothstep(2.2, 2.4, y)); d = mix(d, vec3(0.10, 0.08, 0.05), line * 0.5); } // the strand line
+            // Weed the tides left: a thick line low down and thinner, broken ones above, each wandering a little up and down the beach.
+            float wander = vWorld.y + (mid.b - 0.5) * 0.35 + (close.r - 0.5) * 0.12, lines = 0.0;
+            lines = max(lines, (1.0 - smoothstep(0.02, 0.09, abs(wander - 1.32))) * smoothstep(0.34, 0.5, close.b * 0.6 + mid.r * 0.4));
+            lines = max(lines, (1.0 - smoothstep(0.01, 0.045, abs(wander - 1.75))) * smoothstep(0.48, 0.6, close.b * 0.5 + mid.g * 0.5));
+            lines = max(lines, (1.0 - smoothstep(0.01, 0.05, abs(wander - 2.2))) * smoothstep(0.46, 0.58, close.g * 0.5 + mid.r * 0.5));
+            float bits = mix(texture2D(uNoise, xz * 1.7).b * 0.5 + texture2D(uNoise, xz.yx * 0.9).g * 0.5, 0.6, smoothstep(30.0, 120.0, far)); // in shreds, close to
+            lines *= smoothstep(0.4, 0.56, bits + 0.15 * lines); bump = max(bump, lines * bits * 0.12);
+            d = mix(d, vec3(0.055, 0.042, 0.026) * (0.5 + 1.0 * bits), lines * 0.9); } // the strand line
           else if (kind == 2.0) { // cobbles and pebbles of pale granite, thrown up in banks: each a hand or two across
             float peb = mix(mix(texture2D(uNoise, xz * 0.83).g, texture2D(uNoise, xz.yx * 0.47).g, 0.4), 0.58, smoothstep(25.0, 140.0, far));
             d = mix(d, vec3(0.27, 0.255, 0.235), 0.45) * (0.28 + 1.0 * peb) * (0.85 + 0.3 * mix(mid.b, broad.r, 0.5)); bump = peb * 0.18; float weed = 1.0 - smoothstep(-0.2, 0.8, y); d = mix(d, vec3(0.05, 0.042, 0.018), weed * 0.85); }

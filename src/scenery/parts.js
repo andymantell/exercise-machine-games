@@ -76,17 +76,40 @@ export class Maker {
     this.window(f, back, { u0, u1, y0, y1, style });
   }
 
-  // Glass and its frame, standing at o. Styles: cross (two lights with a bar across), pair, tall (one light with a bar), one, door, bars N (N lights).
-  window(f, o, { u0, u1, y0, y1, style = 'cross', frame = 0.065 }) {
-    const lights = typeof style === 'number' ? style : { cross: 2, pair: 2, tall: 1, one: 1, door: 2 }[style], bar = style === 'cross' || style === 'tall' ? y0 + (y1 - y0) * 0.6 : 0;
+  // Glass and its frame, standing at o. Styles: cross (two lights with a bar across), pair, tall (one light with a bar), one, door, a number of
+  // equal lights, or { split: where the uprights stand (0..1), vent: where each light has a bar (0..1 up, 0 for none), grid: [across, up] small panes }.
+  window(f, o, { u0, u1, y0, y1, style = 'cross', frame = 0.065, look = LOOK.white }) {
+    const own = typeof style === 'object', lights = own ? style.split.length + 1 : typeof style === 'number' ? style : { cross: 2, pair: 2, tall: 1, one: 1, door: 2 }[style], bar = style === 'cross' || style === 'tall' ? y0 + (y1 - y0) * 0.6 : 0;
     const pane = (kind, door) => ({ ...GLASS, open: kind, door, seed: Math.abs(Math.round(u0 * 7 + y0 * 13)) & 255, face: [u1 - u0, y1 - y0], uv: (p) => [(p[0] - f.x) * f.t[0] + (p[2] - f.z) * f.t[1] - u0, p[1] - y0] });
     const quad = [[u0, o, y0], [u1, o, y0], [u1, o, y1], [u0, o, y1]];
     if (this.level < 2) { this.flat(f, quad, [0, 1, 0], pane(PAINTED, (bar ? 10 : 0) + lights)); return; }
     this.flat(f, quad, [0, 1, 0], pane(PANE, style === 'door' ? 1 : 0));
-    const w = frame, t = o + 0.05, W = LOOK.white, b = (a, c, y, z, q = t) => this.box(f, a, c, o, q, y, z, W, { under: y > y0 });
+    const w = frame, t = o + 0.05, b = (a, c, y, z, q = t) => this.box(f, a, c, o, q, y, z, look, { under: y > y0 });
     b(u0, u1, y0, y0 + w); b(u0, u1, y1 - w, y1); b(u0, u0 + w, y0 + w, y1 - w); b(u1 - w, u1, y0 + w, y1 - w);
-    for (let i = 1; i < lights; i++) { const m = u0 + ((u1 - u0) * i) / lights; b(m - w * 0.55, m + w * 0.55, y0 + w, y1 - w); }
+    const edges = [u0 + w * 0.5];
+    for (let i = 1; i < lights; i++) { const m = u0 + (u1 - u0) * (own ? style.split[i - 1] : i / lights); edges.push(m); b(m - w * 0.55, m + w * 0.55, y0 + w, y1 - w); }
+    edges.push(u1 - w * 0.5);
     if (bar) b(u0 + w, u1 - w, bar - w * 0.5, bar + w * 0.5, t - 0.008);
+    if (own) for (let i = 0; i < lights; i++) {
+      const l = edges[i] + w * 0.5, r = edges[i + 1] - w * 0.5, v = style.vent?.[i], [across, high] = style.grid ?? [1, 1];
+      if (v) b(l, r, y0 + (y1 - y0) * v - w * 0.45, y0 + (y1 - y0) * v + w * 0.45, t - 0.008);
+      for (let k = 1; k < across; k++) { const m = l + ((r - l) * k) / across; b(m - 0.014, m + 0.014, y0 + w, y1 - w, o + 0.03); }
+      for (let k = 1; k < high; k++) { const m = y0 + ((y1 - y0) * k) / high; b(l, r, m - 0.014, m + 0.014, o + 0.03); }
+    }
+  }
+
+  // A window standing up out of a roof, its face at o, with its own little roof running back `into` the slope: gabled when `peak`, else flat.
+  dormer(f, o, { u0, u1, y0, y1, peak = 0, into = 2.5, wide = 0.22, style = 2, look = LOOK.white, cheeks = look, cover = COVERS.slate }) {
+    const a = u0 - wide, b = u1 + wide, m = (u0 + u1) / 2, y = y1 + 0.16;
+    this.wall(f, { u0: a, u1: b, o, y0: y0 - 0.9, top: peak ? [[a, y], [m, y + peak], [b, y]] : [[a, y], [b, y]], look, holes: [{ u0, u1, y0, y1, style, deep: 0.07 }] });
+    for (const [s, u] of [[-1, a], [1, b]]) this.flat(f, [[u, o, y0 - 0.9], [u, o - into, y0 - 0.9], [u, o - into, y], [u, o, y]], [s, 0, 0], cheeks);
+    if (!peak) { this.box(f, a - 0.08, b + 0.08, o - into, o + 0.12, y - 0.02, y + 0.12, look, { under: true }); return; }
+    const lip = 0.12, fall = peak / (m - a);
+    for (const [s, u] of [[-1, a - lip], [1, b + lip]]) {
+      const e = y - lip * fall;
+      this.flat(f, [[m, o + 0.1, y + peak + 0.06], [m, o - into, y + peak + 0.06], [u, o - into, e + 0.06], [u, o + 0.1, e + 0.06]], [s * fall, 0, 1], cover);
+      this.flat(f, [[m, o + 0.1, y + peak - 0.08], [m, o + 0.1, y + peak + 0.06], [u, o + 0.1, e + 0.06], [u, o + 0.1, e - 0.08]], [0, 1, 0], look);
+    }
   }
 
   // A roof of two slopes from u0 to u1, its ridge at `mid`; sides [o, y] are where each meets the head of its wall.

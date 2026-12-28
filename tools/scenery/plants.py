@@ -52,6 +52,8 @@ cell = lambda a, x, z: a[np.clip((z - Z0).astype(int), 0, N - 1), np.clip((x - X
 runs, lines, metres = [], [], 0
 for f in features["lines"]:
     kind = f["tags"].get("barrier")
+    if f.get("id") in ("w992434227", "w992434228"):  # made by hand, src/scenery/made/townbeach.js
+        continue
     if kind not in ("hedge", "wall") and f["tags"].get("natural") != "tree_row":
         continue
     line = LineString(f["pts"])

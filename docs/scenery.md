@@ -113,7 +113,15 @@ Customs House, the two white blocks by it (Schooners Hotel) and the granite terr
 buildings was marked by hand, and the marks carried on to the game's walls through the photograph's line-up: middle on the ground, bottom above the sea, width and
 height in metres, and a kind (`c3` three casements, `s1` sashes, `g2` glazed doors, `d` a door, or a finish). They are good to about 0.3 m. A wall with marks gets
 no windows by rule; its other walls still do. Eight of those buildings also have their roofs read off the LiDAR wing by wing (`wings` in `facts.json`).
-Not drawn: balconies, and windows in walls that rise behind a lower part of the same building.
+Balconies, and windows in walls that rise behind a lower part of the same building, are not in this file.
+
+**Town Beach by hand** (`src/scenery/made/townbeach.js`). The thirteen buildings on the sand are finished from the same photograph: two are made whole there with the
+flats' tiled top floor, and the rest `edit` what the files say of a building or `add` to it. The laser survey gave the roofs' heights, and moved the Customs House
+about a metre from its outline. How far bays and balconies stand out is judged, and so are the sides and backs, which no photograph shows. The 25 boats on the sand
+(`gardens.json`) and the 25 on moorings (`src/scenery/moored.js`) lie where the photograph had them, to a metre or two; their shapes are typical ones.
+
+**Close to, every building** gets boards and gutters under its eaves, ridge tiles, a rim to a flat roof and rain pipes by rule (`src/scenery/trim.js`), and windows from
+`fronts.json` get real frames. No survey has those details; their sizes and colours are judged.
 
 **Behind the harbour front.** The same photograph also shows the streets behind: 50 more buildings have their windows and doors from it, as far back as
 about 260 m from the camera. Only sides facing north, to the harbour, show.
