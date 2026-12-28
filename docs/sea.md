@@ -10,7 +10,7 @@ Owned by the sea thread. The contract with boats and scenery is in [conventions.
 | `field.js` | how the open sea's waves reach each place: swell over the seabed, wind sea by fetch |
 | `waves.js` | the surface as a sum of 72 waves, sampled on the CPU at any point and time |
 | `gpu.js` | the same 72 waves summed on the graphics card in four nested windows; slopes, foam, ripples |
-| `surface.js` | the water's look |
+| `surface.js`, `wash.js` | the water's look; white water on the rocks |
 | `sky.js`, `sun.js` | sun position for the date, air, clouds, fog, and the scene's lights taken from them |
 | `hull.js` | what the water does to a hull |
 | `kelvin.js`, `wake.js` | wakes from ship-wave theory, laid along each boat's track; oars' puddles |
@@ -34,8 +34,35 @@ simulation of a breaker.
 **Looking into the water** within 90 m, the bent ray is followed through the picture's depth (`surface.js`). It never runs
 flatter than 41 degrees, so from a boat only a narrow strip of a hull shows below her waterline.
 
-**White water on the shore** is drawn, not solved: a band along every rock and beach, as wide and as white as the waves
-arriving within 45 m are tall (`shoreField` in `field.js`), brightest as each crest comes in. Its width was set by eye.
+**White water on the shore** is drawn, not solved. `shoreField` in `field.js` says how white each stretch of edge is, from the
+waves arriving within 45 m, and finds rocks smaller than its 15 m cells. From it come four things, their sizes set by eye:
+- a band of foam that breaks in patches, here and then there, strongest as crests come in (`gpu.js`);
+- foam that lasts longer near the rocks, and drifts off them with the stream and 2% of the wind;
+- a swash line that fits every boulder, from the depth under each pixel (`surface.js`);
+- water thrown up the rocks and draining back, with a dark wet band above it (`wash.js`, used by the land's shader). It keeps
+  its own time, not that of each wave arriving.
+
+**The water's colour.** Sentinel-2's clear summer passes over water deeper than 30 m off Scilly, less the glint that infrared
+sees, give the sea a reflectance of about 0.0015 red, 0.009 green and 0.012 blue (middle of four passes, between which green
+runs 0.004 to 0.011). The game keeps that balance of colours, but gives back about three times as much light: with the screen's exposure the
+true amount reads as black beside photographs. That is a choice by eye. Sand's fading with depth in the same pictures
+(about a fifth a metre, there and back) agrees with the absorption used.
+
+**The seabed's colour** below low water is the satellite's share of sand and weed as a smooth picture (`seabed.webp`), broken into
+clumps close to (`src/scenery/ground.js`).
+
+**Shadows of the islands** fall on the water from the two maps in `src/app/shade.js`. Boats' shadows do not yet.
+
+## How finely it is drawn
+
+`DETAIL` in `index.js`, chosen by the name of the graphics card; `?water=low`, `mid` or `high` overrides it.
+
+| | low (phones, no graphics card) | mid | high (strong cards) |
+|---|---|---|---|
+| cells across each window of waves | 256 | 256 | 512 |
+| mesh, rings by spokes | 224 x 192 | 320 x 288 | 640 x 576 |
+| wave slopes read smoothly, long reflections, blurred by ripples | no | yes | yes |
+| sky picture | 2048 | 3072 | 4096 |
 
 ## Checked against the buoy
 
@@ -114,4 +141,4 @@ the water, and left out of the picture the water refracts.
 - Streams: 1.5 to 2 knots at springs in the North West Passage, seldom over 1 knot inside the islands (eOceanic). Not in
   the game yet.
 - Whitecaps: Monahan and O'Muircheartaigh 1980. Slopes and glitter: Cox and Munk 1954. Air: Bruneton and Neyret 2008,
-  Hillaire 2020. Water colour: clear coastal water, estimated for Scilly, not measured.
+  Hillaire 2020. Water colour: Copernicus Sentinel-2 (contains modified Copernicus Sentinel data).

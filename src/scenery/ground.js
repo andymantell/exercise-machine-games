@@ -4,6 +4,7 @@
 //   groundMaterial(env) -> Promise<MeshLambertMaterial>;  groundMaterial(env, true) is the same for loose stones (rocks.js)
 import * as THREE from 'three';
 import { pathShader, pathTextures } from './paths.js';
+import { WASH_GLSL } from '../sea/wash.js';
 
 export const COVER = { X0: -7936, Z0: -8448, SIZE: 13824, CELL: 4 }; // tools/scenery/cover_grid.py has the same numbers
 export const KINDS = ['none', 'sand', 'shingle', 'rock', 'heath', 'rough', 'grass', 'field', 'wood', 'paved', 'garden', 'marsh', 'pool', 'bracken', 'dune', 'weedy'];
@@ -77,10 +78,10 @@ export async function groundMaterial(env, stones = false) {
   const { colour, kinds, noise, paths, bed } = await groundTextures();
   const m = new THREE.MeshLambertMaterial({ color: 0xffffff });
   m.onBeforeCompile = (s) => {
-    Object.assign(s.uniforms, { uGround: { value: colour }, uKinds: { value: kinds }, uNoise: { value: noise }, uBed: { value: bed }, uTime: env.uniforms.uTime, ...(stones ? {} : { uPathCells: { value: paths.cells }, uPaths: { value: paths.pieces } }) });
+    Object.assign(s.uniforms, { uGround: { value: colour }, uKinds: { value: kinds }, uNoise: { value: noise }, uBed: { value: bed }, uTime: env.uniforms.uTime, uTide: env.uniforms.uTide, uShore: env.uniforms.uShore, ...(stones ? {} : { uPathCells: { value: paths.cells }, uPaths: { value: paths.pieces } }) });
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWorld;')
       .replace('#include <begin_vertex>', `#include <begin_vertex>\nvWorld = (modelMatrix * ${stones ? 'instanceMatrix * ' : ''}vec4(position, 1.0)).xyz;`);
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>${FRAG}${stones ? '' : pathShader(paths.most)}`)
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>${FRAG}${WASH_GLSL}${stones ? '' : pathShader(paths.most)}`)
       .replace('#include <color_fragment>', `
         vec2 xz = vWorld.xz; float far = length(vWorld - cameraPosition);
         vec4 broad = texture2D(uNoise, xz * 0.0071), mid = texture2D(uNoise, xz * 0.031), close = texture2D(uNoise, xz * 0.17);
@@ -160,6 +161,11 @@ export async function groundMaterial(env, stones = false) {
         #ifdef USE_COLOR // the slabs' tint (slabs.js)
           c *= vColor.rgb;
         #endif
+        { // the sea breaking on it
+          vec3 w = abs(normalize(cross(dFdx(vWorld), dFdy(vWorld)))); vec2 across = w.y > 0.7 ? xz : vec2(w.x > w.z ? vWorld.z : vWorld.x, vWorld.y);
+          vec2 wash = washAt(vWorld, smoothstep(0.03, 0.3, slope), broad, mid, uNoise, across);
+          c = mix(c * (1.0 - 0.45 * wash.y), vec3(0.80, 0.82, 0.82), wash.x * 0.93); bump *= 1.0 - 0.8 * wash.x;
+        }
         diffuseColor.rgb = c;`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
         { // the bump's slope, by the way it changes across the screen, let go as it gets finer than a pixel

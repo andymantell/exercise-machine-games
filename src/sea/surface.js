@@ -2,8 +2,8 @@
 // the seabed through the surface, absorb it with depth, and reflect boats and islands. Light terms:
 //   - reflection by Fresnel, averaged over the ripples too small to draw (Bruneton, Neyret and Holzschuch 2010);
 //   - the sun's glitter from the slopes' own spread (Cox and Munk 1954);
-//   - water colour from absorption and backscatter: no painted "sea blue". The numbers are clear Atlantic coastal
-//     water's (absorption of pure water by Pope and Fry 1997 plus a little plankton): estimated for Scilly, not measured.
+//   - water colour from absorption and backscatter: no painted "sea blue". The balance of colours is what
+//     Sentinel-2 measured off Scilly, at about three times the brightness: a choice by eye (docs/sea.md).
 import * as THREE from 'three';
 import { SKY_GLSL } from './sky.js';
 import { LEVELS, RIPPLE } from './gpu.js';
@@ -57,6 +57,19 @@ vec4 win(sampler2DArray t, vec2 p, float lv) {
   if (f > 0.001) { w = uWin[l + 1]; a = mix(a, textureLod(t, vec3((p - w.xy) * w.z + 0.5, float(l + 1)), 0.0), f); }
   return a;
 }
+#ifdef FINE
+// The same through a cubic B-spline, by four reads: the straight blend between cells shows them as a lattice far off.
+vec4 spline(sampler2DArray t, vec2 p, int l) {
+  vec4 w = uWin[l]; float n = float(textureSize(t, 0).x); vec2 x = ((p - w.xy) * w.z + 0.5) * n - 0.5, i = floor(x), f = x - i, g = 1.0 - f;
+  vec2 a = g * g * g / 6.0, b = 2.0 / 3.0 - 0.5 * f * f * (2.0 - f), d = f * f * f / 6.0, c = 1.0 - a - b - d, lo = a + b, hi = c + d;
+  vec2 u = (i - 0.5 + b / lo) / n, v = (i + 1.5 + d / hi) / n; float k = float(l);
+  return (textureLod(t, vec3(u, k), 0.0) * lo.x + textureLod(t, vec3(v.x, u.y, k), 0.0) * hi.x) * lo.y + (textureLod(t, vec3(u.x, v.y, k), 0.0) * lo.x + textureLod(t, vec3(v, k), 0.0) * hi.x) * hi.y;
+}
+vec4 smoothWin(sampler2DArray t, vec2 p, float lv) {
+  lv = clamp(lv, 0.0, ${LEVELS - 1}.0); int l = int(lv); float f = lv - float(l); vec4 a = spline(t, p, l);
+  return f > 0.001 ? mix(a, spline(t, p, l + 1), f) : a;
+}
+#endif
 float unseen(float lv) { lv = clamp(lv, 0.0, ${LEVELS - 1}.0); int l = int(lv); return mix(uWin[l].w, uWin[min(l + 1, ${LEVELS - 1})].w, lv - float(l)); }
 `;
 
@@ -64,14 +77,30 @@ const FRAG = /* glsl */ `
 precision highp float; precision highp int; precision highp sampler2D; precision highp sampler2DArray;
 in vec3 vP; in vec2 vQ; out vec4 o;
 uniform sampler2D uScene; uniform sampler2D uDepth; uniform sampler2D uRipple; uniform sampler2D uFoamTex;
-uniform vec2 uRes, uDrift, uWind; uniform float uTide; uniform mat4 uProj, uProjInv, uView; uniform vec3 uSunDir, uSunColor, uFogColor, uSkyE, uAbsorb, uBack; uniform float uFogDensity, uTime, uMilk, uAllMss; uniform sampler2D uShore;
+uniform vec2 uRes, uDrift, uWind; uniform float uTide; uniform highp sampler2DShadow uShadeNear, uShadeFar; uniform mat4 uShadeNearAt, uShadeFarAt; uniform vec2 uShadeOn; uniform mat4 uProj, uProjInv, uView; uniform vec3 uSunDir, uSunColor, uFogColor, uSkyE, uAbsorb, uBack; uniform float uFogDensity, uTime, uMilk, uAllMss; uniform sampler2D uShore;
 ${SKY_GLSL}${WINDOW_GLSL}
 float viewZ(vec2 uv) { float d = textureLod(uDepth, uv, 0.0).r * 2.0 - 1.0; return uProj[3][2] / (d + uProj[2][2]); } // metres ahead of the eye
+// Whether the islands stand between here and the sun, from their two shadow maps (src/app/shade.js).
+float shadeIn(highp sampler2DShadow m, vec3 c) {
+  vec2 e = 1.2 / vec2(textureSize(m, 0)); c.z -= 0.0004;
+  return 0.25 * (textureLod(m, c + vec3(e.x, e.y * 0.4, 0.0), 0.0) + textureLod(m, c + vec3(-e.x * 0.4, e.y, 0.0), 0.0) + textureLod(m, c + vec3(-e.x, -e.y * 0.4, 0.0), 0.0) + textureLod(m, c + vec3(e.x * 0.4, -e.y, 0.0), 0.0));
+}
+float inside(vec3 c) { vec2 r = 1.0 - abs(c.xy * 2.0 - 1.0); return c.z < 1.0 ? smoothstep(0.0, 0.12, min(r.x, r.y)) : 0.0; }
+float sunAt(vec3 p) {
+  vec3 a = (uShadeNearAt * vec4(p, 1.0)).xyz, b = (uShadeFarAt * vec4(p, 1.0)).xyz; float ka = inside(a) * uShadeOn.x, kb = inside(b) * uShadeOn.y, l = 1.0;
+  if (ka < 1.0 && kb > 0.0) l = mix(1.0, shadeIn(uShadeFar, b), kb);
+  return ka > 0.0 ? mix(l, shadeIn(uShadeNear, a), ka) : l;
+}
 void main() {
   vec3 toEye = cameraPosition - vP; float dist = length(toEye); vec3 V = toEye / dist;
   vec2 px = dFdx(vQ), py = dFdy(vQ); float foot = max(length(px), length(py));
   float lv = max(reach(vQ), log2(max(foot * 0.7, 0.25) * 4.0) * 0.5);
-  vec4 s = win(uSurf, vQ, lv); float var = unseen(lv);
+#ifdef FINE
+  vec4 s = lv > 0.6 ? smoothWin(uSurf, vQ, lv) : win(uSurf, vQ, lv);
+#else
+  vec4 s = win(uSurf, vQ, lv);
+#endif
+  vec3 sun = uSunColor * sunAt(vP); float var = unseen(lv);
   // Beyond where even the coarsest window's waves are smaller than a pixel, let them go into the unseen roughness.
   float lost = smoothstep(5.0, 22.0, foot); s.xy *= 1.0 - lost; var = mix(var, uAllMss, lost);
 
@@ -81,8 +110,13 @@ void main() {
     + textureLod(uFoamTex, transpose(M) * (vQ - uWind * uTime * 0.8) / 1730.0, fl - 10.76).b * 0.3; // the last so wide that the pattern never lines up in rows
   gust = smoothstep(0.25, 0.75, gust) * 1.3 + 0.35;
   vec2 q = vQ - uDrift;
+  // The patch is only ${RIPPLE} m wide: from far off its repeats would show as a lattice, so bend them out of line, and there let half of it go unseen.
+  vec4 bend1 = textureLod(uFoamTex, q / 263.0, 0.0), bend2 = textureLod(uFoamTex, M * q / 97.0, 0.0); vec2 q0 = q;
+  float away_ = smoothstep(0.04, 0.35, min(length(px), length(py)));
+  q += (vec2(bend1.b, bend2.b) - 0.5) * vec2(14.0, 9.0) + (vec2(bend2.b, bend1.b) - 0.5) * vec2(5.0, 9.0);
   vec4 r1 = textureGrad(uRipple, q / ${RIPPLE}.0, px / ${RIPPLE}.0, py / ${RIPPLE}.0);
   vec2 q2 = M * q / ${(RIPPLE * 2.37).toFixed(3)}; vec4 r2 = textureGrad(uRipple, q2, M * px / ${(RIPPLE * 2.37).toFixed(3)}, M * py / ${(RIPPLE * 2.37).toFixed(3)});
+  r1.xy *= 1.0 - 0.6 * away_; r2.xy *= 1.0 - 0.6 * away_; // what goes from the slope here is added to the roughness below
   vec2 rs = (r1.xy + transpose(M) * r2.xy) * 0.72 * gust;
   var += 0.52 * gust * gust * max(r1.z - dot(r1.xy, r1.xy) + r2.z - dot(r2.xy, r2.xy), 0.0);
   vec2 slope = s.xy + rs;
@@ -148,12 +182,12 @@ void main() {
     float run = 0.12 + edge * (0.55 + 0.9 * smoothstep(-0.3, 0.6, vP.y - uTide)) ; run *= 0.25 + 1.5 * smoothstep(0.25, 0.75, textureLod(uFoamTex, vQ / 37.0 + uTime * 0.013, 1.0).b);
     foam = max(foam, smoothstep(0.0, 0.25, edge) * (0.55 + 0.45 * edge) * (1.0 - smoothstep(run * 0.35, run, film)));
   }
-  vec3 E = uSunColor * max(uSunDir.y, 0.0) * 0.96 + uSkyE * 0.93; // light entering the water
+  vec3 E = sun * max(uSunDir.y, 0.0) * 0.96 + uSkyE * 0.93; // light entering the water
   vec3 bb = uBack + vec3(0.02, 0.028, 0.03) * (uMilk + foam * foam * 2.2); // bubbles under old foam scatter
   vec3 Rw = 0.33 * bb / (uAbsorb + bb), body = Rw * E * 0.171887 * (1.0 - T); // 0.54 / pi of it comes back out
   // Light through the thin top of a wave between the eye and the sun.
   float back = pow(max(dot(-V, normalize(uSunDir + vec3(slope.x, 0.0, slope.y) * 0.8)), 0.0), 4.0);
-  body += uSunColor * vec3(0.004, 0.045, 0.040) * back * clamp(length(s.xy) * 1.6, 0.0, 1.0) * clamp(vP.y * 0.7 + 0.35, 0.0, 1.0);
+  body += sun * vec3(0.004, 0.045, 0.040) * back * clamp(length(s.xy) * 1.6, 0.0, 1.0) * clamp(vP.y * 0.7 + 0.35, 0.0, 1.0);
   vec3 col = (body + bed * T * 0.95) * (1.0 - F);
 
   // Reflection: the sky, or what stands on the water if the ray meets it on screen.
@@ -162,26 +196,28 @@ void main() {
   vec3 refl = skyLod(R, min(rl, 6.5));
   if (sg < 0.32) {
     // Off the waves' own slope with a little of the ripples': the rest would only scatter single pixels.
-    vec3 Ns = normalize(vec3(-s.x - rs.x * 0.35, 1.0, -s.y - rs.y * 0.35)); R = reflect(-V, Ns); R.y = abs(R.y) + 0.002;
-    vec3 a = (uView * vec4(vP, 1.0)).xyz, d = (uView * vec4(R, 0.0)).xyz; float st = max(0.10, dist * 0.016), t = st, hit = 0.0; vec2 h = vec2(0.0);
-    for (int i = 0; i < 24; i++) {
+    float near_ = 0.35 * (1.0 - smoothstep(8.0, 60.0, dist)); vec3 Ns = normalize(vec3(-s.x - rs.x * near_, 1.0, -s.y - rs.y * near_)); R = reflect(-V, Ns); R.y = abs(R.y) + 0.002;
+    vec3 a = (uView * vec4(vP, 1.0)).xyz, d = (uView * vec4(R, 0.0)).xyz; float gone = 0.0, st = max(0.10, dist * 0.016) * (GROW - 1.0) / 0.28, t = st, hit = 0.0; vec2 h = vec2(0.0);
+    for (int i = 0; i < REFLECT; i++) {
       vec3 p = a + d * t; if (p.z > -0.3) break;
       vec2 u = vec2(uProj[0][0] * p.x + uProj[2][0] * p.z, uProj[1][1] * p.y + uProj[2][1] * p.z) / -p.z * 0.5 + 0.5;
       if (u.x < 0.0 || u.x > 1.0 || u.y > 1.0 || u.y < 0.0) break;
       float z = viewZ(u), g = -p.z - z;
       if (g > 0.0 && g < st * 2.5 + t * 0.12 && z < 30000.0) {
         // Close in on where the ray met it.
-        float lo = t - st / 1.28, up = t;
+        float lo = t - st / GROW, up = t;
         for (int k = 0; k < 4; k++) { float m = 0.5 * (lo + up); vec3 c = a + d * m; vec2 w = vec2(uProj[0][0] * c.x + uProj[2][0] * c.z, uProj[1][1] * c.y + uProj[2][1] * c.z) / -c.z * 0.5 + 0.5; if (-c.z > viewZ(w)) { up = m; u = w; } else lo = m; }
-        h = u; hit = 1.0; break; }
-      t += st; st *= 1.28;
+        h = u; hit = 1.0; gone = up; break; }
+      t += st; st *= GROW;
     }
     if (hit > 0.0) {
       // Only what stands above the water: the seabed is on screen behind the surface too.
       float z = viewZ(h); vec4 c = uProjInv * vec4(h * 2.0 - 1.0, 0.0, 1.0); vec3 vp = c.xyz / c.w; vp *= z / -vp.z;
       float y = dot(vec3(uView[1][0], uView[1][1], uView[1][2]), vp - (uView * vec4(0.0, 0.0, 0.0, 1.0)).xyz);
       vec2 ed = min(h, 1.0 - h); float k = smoothstep(0.0, 0.06, min(ed.x, ed.y)) * smoothstep(vP.y - 0.1, vP.y + 0.15, y) * (1.0 - smoothstep(0.18, 0.32, sg));
-      refl = mix(refl, textureLod(uScene, h, 0.0).rgb, k);
+      // Ripples too small to see spread the picture, the more the further off the thing stands. Read sharp, it would glitter.
+      float wide = sg * 0.9 * gone / (gone + here) * uRes.y * uProj[1][1] * 0.5;
+      refl = mix(refl, textureLod(uScene, h, clamp(log2(max(wide, 1.0)), 0.0, 5.0)).rgb, k);
     }
   }
   col += refl * F;
@@ -190,17 +226,17 @@ void main() {
   vec3 H = normalize(uSunDir + V); float hy = max(H.y, 0.05), m2 = max(var * 1.0, 0.00035);
   vec2 hs = -H.xz / hy - slope; float D = exp(-dot(hs, hs) / m2) / (3.14159 * m2 * hy * hy * hy * hy);
   float Fh = 0.02 + 0.98 * pow(1.0 - max(dot(H, V), 0.0), 5.0);
-  col += uSunColor * min(Fh * D / (4.0 * max(nv, 0.12)), 60.0) * smoothstep(-0.01, 0.03, uSunDir.y);
+  col += sun * min(Fh * D / (4.0 * max(nv, 0.12)), 60.0) * smoothstep(-0.01, 0.03, uSunDir.y);
 
   // Foam: thick where it is fresh, a lace of holes as it ages.
   if (foam > 0.01) {
-    vec2 f = q + s.xy * 0.4; float lace = texture(uFoamTex, f / 7.3).r * 0.62 + texture(uFoamTex, M * f / 2.9).r * 0.38, fine = texture(uFoamTex, f / 1.1).g;
+    vec2 f = q0 + s.xy * 0.4; float lace = texture(uFoamTex, f / 7.3).r * 0.62 + texture(uFoamTex, M * f / 2.9).r * 0.38, fine = texture(uFoamTex, f / 1.1).g;
     // Broad patches as well as fine holes: big rafts of foam are never evenly white.
     float broad = clamp(foam * (0.45 + 1.1 * textureLod(uFoamTex, f / 41.0, max(1.0, fl - 5.36)).r), 0.0, 1.0), edge = 1.02 - broad * 0.85;
     // Close by, the holes themselves; too far off to see them, the share of the water they leave white.
     float k = mix(smoothstep(edge - 0.10, edge + 0.22, lace + fine * 0.12) * smoothstep(0.02, 0.2, foam), smoothstep(0.15, 1.0, broad) * 0.9, clamp(foot * 0.6 - 0.1, 0.0, 1.0));
     vec3 fn = normalize(vec3(-slope.x * 1.2, 1.0, -slope.y * 1.2));
-    vec3 white = vec3(0.78, 0.80, 0.80) * (uSunColor * max(dot(fn, uSunDir), 0.0) + uSkyE) * 0.31831 * (0.80 + 0.25 * fine);
+    vec3 white = vec3(0.78, 0.80, 0.80) * (sun * max(dot(fn, uSunDir), 0.0) + uSkyE) * 0.31831 * (0.80 + 0.25 * fine);
     col = mix(col, white, k * 0.94);
   }
   // Haze: toward the horizon's own colour in that direction.
@@ -216,7 +252,7 @@ void main() {
 }`;
 
 export class Surface {
-  constructor(env, sky, gpu, { radial = 320, around = 288 } = {}) {
+  constructor(env, sky, gpu, { radial = 320, around = 288, fine = false } = {}) {
     // A fan in front of the eye, its rings growing with distance, turned to face where the camera looks.
     const pos = new Float32Array((radial + 1) * (around + 1) * 3), idx = new Uint32Array(radial * around * 6);
     let o = 0;
@@ -230,11 +266,11 @@ export class Surface {
       uScene: { value: null }, uDepth: { value: null }, uFoamTex: { value: foamTexture() }, uRes: { value: new THREE.Vector2() },
       uDrift: { value: new THREE.Vector2() }, uWind: { value: new THREE.Vector2() }, uSkyE: { value: new THREE.Vector3() }, uMilk: { value: 0 },
       uProj: { value: new THREE.Matrix4() }, uProjInv: { value: new THREE.Matrix4() }, uView: { value: new THREE.Matrix4() },
-      uAbsorb: { value: new THREE.Vector3(0.31, 0.066, 0.056) }, uBack: { value: new THREE.Vector3(0.0066, 0.0100, 0.0131) }, uShore: { value: null },
-      uTide: { value: 0 }, uFan: { value: new THREE.Vector4() }, uEye: { value: new THREE.Vector2() },
+      uAbsorb: { value: new THREE.Vector3(0.30, 0.060, 0.046) }, uBack: { value: new THREE.Vector3(0.0085, 0.0145, 0.0185) },
+      uShadeNear: { value: null }, uShadeFar: { value: null }, uShadeNearAt: { value: new THREE.Matrix4() }, uShadeFarAt: { value: new THREE.Matrix4() }, uShadeOn: { value: new THREE.Vector2() }, uFan: { value: new THREE.Vector4() }, uEye: { value: new THREE.Vector2() },
     };
     this.material = new THREE.ShaderMaterial({
-      glslVersion: THREE.GLSL3, uniforms: this.uniforms, side: THREE.DoubleSide,
+      glslVersion: THREE.GLSL3, uniforms: this.uniforms, defines: fine ? { FINE: '', REFLECT: 48, GROW: 1.135 } : { REFLECT: 24, GROW: 1.28 }, side: THREE.DoubleSide,
       vertexShader: /* glsl */ `
         precision highp sampler2DArray;
         uniform vec4 uFan; uniform vec2 uEye; uniform float uTide; ${WINDOW_GLSL}
@@ -253,6 +289,15 @@ export class Surface {
     this.mesh.frustumCulled = false;
     this.scene = new THREE.Scene(); this.scene.add(this.mesh);
     this.dir = new THREE.Vector3();
+  }
+
+  // The islands' shadow maps, once they have been drawn.
+  shade(lights = []) {
+    const u = this.uniforms;
+    ['Near', 'Far'].forEach((k, i) => {
+      const s = lights[i]?.shadow, t = s?.map?.depthTexture ?? null;
+      u[`uShade${k}`].value = t; u.uShadeOn.value.setComponent(i, t ? 1 : 0); if (t) u[`uShade${k}At`].value.copy(s.matrix);
+    });
   }
 
   aim(camera) {

@@ -40,7 +40,19 @@ void main() {
 #endif
   o = linearToOutputTexel(o); }`;
 
-export async function createSea({ renderer, scene, env, bathymetry = () => -20, conditions = CONDITIONS.light, quality = 1, query }) {
+// How finely the water is drawn: `cells` across each window of waves, the rings and spokes of its mesh, `fine` for smooth
+// slopes and longer reflections, and the sky's picture. ?water=low, mid or high overrides the guess.
+const DETAIL = {
+  low: { cells: 256, radial: 224, around: 192, fine: false, sky: 2048 },
+  mid: { cells: 256, radial: 320, around: 288, fine: true, sky: 3072 },
+  high: { cells: 512, radial: 640, around: 576, fine: true, sky: 4096 },
+};
+export function machine(gpu, phone = globalThis.matchMedia?.('(pointer: coarse)').matches) {
+  if (phone || /swiftshader|llvmpipe|software/i.test(gpu)) return 'low';
+  return /RTX|RX [5-9]\d{3}|Arc\(?.* A7|Arc.* B[57]|Apple M\d+ (Pro|Max|Ultra)/i.test(gpu) ? 'high' : 'mid';
+}
+
+export async function createSea({ renderer, scene, env, bathymetry = () => -20, conditions = CONDITIONS.light, query }) {
   // The ground's heights once, on a 15 m grid: for the swell's solve and for the waves in shallow water.
   const A = GROUND_AREA, heights = new Float32Array(A.n * A.n), step = A.size / (A.n - 1);
   for (let j = 0, o = 0; j < A.n; j++) for (let i = 0; i < A.n; i++) heights[o++] = bathymetry(A.x0 + i * step, A.z0 + j * step);
@@ -49,11 +61,12 @@ export async function createSea({ renderer, scene, env, bathymetry = () => -20, 
   // Software rendering (tests, screenshots in the cloud) gets a small sky: painting it is most of the load time there.
   const gl = renderer.getContext(), gpuExt = gl.getExtension('WEBGL_debug_renderer_info');
   const soft = /swiftshader|llvmpipe|software/i.test(gpuExt ? gl.getParameter(gpuExt.UNMASKED_RENDERER_WEBGL) : '');
-  const sky = new Sky(renderer, env, { width: +(query?.get('sky') ?? 0) || (soft ? 1024 : quality < 1 ? 2048 : 3072) });
-  const gpu = new SeaGpu(renderer, { n: 256 });
+  const d = DETAIL[query?.get('water')] ?? DETAIL[machine(gpuExt ? gl.getParameter(gpuExt.UNMASKED_RENDERER_WEBGL) : '')];
+  const sky = new Sky(renderer, env, { width: +(query?.get('sky') ?? 0) || (soft ? 1024 : d.sky) });
+  const gpu = new SeaGpu(renderer, { n: d.cells });
   gpu.setGround(heights);
-  const surface = new Surface(env, sky, gpu, quality < 1 ? { radial: 224, around: 192 } : {});
-  const target = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 4, depthTexture: new THREE.DepthTexture(4, 4, THREE.UnsignedIntType) });
+  const surface = new Surface(env, sky, gpu, d);
+  const target = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 4, generateMipmaps: d.fine, minFilter: d.fine ? THREE.LinearMipmapLinearFilter : THREE.LinearFilter, depthTexture: new THREE.DepthTexture(4, 4, THREE.UnsignedIntType) });
   const copy = new Pass(COPY, { uScene: { value: target.texture }, uDepth: { value: target.depthTexture }, uProj: { value: new THREE.Matrix4() }, uEyeY: { value: 0 }, uTide: { value: 0 }, uUp: { value: new THREE.Vector3() } }, { depthTest: true, depthWrite: true, depthFunc: THREE.AlwaysDepth });
   surface.uniforms.uScene.value = target.texture; surface.uniforms.uDepth.value = target.depthTexture;
   const over = new THREE.Scene(); // drawn after the water, with its own tone mapping: spray and the like
@@ -77,7 +90,7 @@ export async function createSea({ renderer, scene, env, bathymetry = () => -20, 
       sky.set(c);
       if (sky.dome.parent !== scene) scene.add(sky.dome);
       const u = surface.uniforms, a = (c.wind.from * Math.PI) / 180;
-      u.uTide.value = c.tide.level; u.uWind.value.set(-Math.sin(a), Math.cos(a)).multiplyScalar(Math.max(1, c.wind.speed) * 0.6);
+      u.uTide.value = c.tide.level; u.uShore.value = gpu.pSurf.uniforms.uShore.value; u.uWind.value.set(-Math.sin(a), Math.cos(a)).multiplyScalar(Math.max(1, c.wind.speed) * 0.6);
       u.uSkyE.value.fromArray(sky.skyE);
       u.uMilk.value = Math.min(0.25, (c.wind.speed / 15) ** 3 * 0.12); // fine bubbles mixed down by a hard blow: estimated
     },
@@ -89,7 +102,6 @@ export async function createSea({ renderer, scene, env, bathymetry = () => -20, 
       gpu.move(now, camera.position.x, camera.position.z);
       wakes.render();
       gpu.draw(owed, wakes.target.texture);
-      surface.uniforms.uShore.value = gpu.pSurf.uniforms.uShore.value;
       surface.uniforms.uDrift.value.set(gpu.drift[0], gpu.drift[1]);
       owed = 0;
       renderer.getDrawingBufferSize(size);
@@ -107,7 +119,7 @@ export async function createSea({ renderer, scene, env, bathymetry = () => -20, 
         camera.layers.set(7); world.overrideMaterial = dry; renderer.render(world, camera);
         world.overrideMaterial = bg; camera.layers.mask = layers;
       }
-      surface.aim(camera);
+      surface.aim(camera); surface.shade(env.shade?.lights);
       renderer.render(surface.scene, camera);
       renderer.render(over, camera);
       renderer.autoClear = auto; renderer.shadowMap.autoUpdate = shadows;
