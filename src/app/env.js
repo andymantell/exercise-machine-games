@@ -1,6 +1,7 @@
 // The light and air everything shares. Shaders take these uniform objects as they are (do not copy the values), so
 // one change to the sun or the haze reaches the sea, the land and the boats together.
 import * as THREE from 'three';
+import { makeShade } from './shade.js';
 
 export function makeEnv(scene) {
   const uniforms = {
@@ -22,7 +23,7 @@ export function makeEnv(scene) {
   sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.02;
   scene.add(hemi, sun, sun.target);
   const lx = new THREE.Vector3(), ly = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0), t = new THREE.Vector3();
-  return {
+  const env = {
     uniforms, hemi, sun,
     // Keep the shadow box round the player's boat, moved in whole shadow texels so shadows do not shimmer.
     follow(p) {
@@ -34,4 +35,6 @@ export function makeEnv(scene) {
       sun.target.position.copy(t);
     },
   };
+  env.shade = makeShade(scene, env);
+  return env;
 }
