@@ -43,6 +43,7 @@ Made one at a time. Positions, plans and heights are off the LiDAR and OpenStree
 | Peninnis | 1911, 14 m, light 36 m above high water | |
 | Star Castle | 1593 | plan off the LiDAR |
 | Cromwell's Castle | 1651 to 1652 | platform and tower off the LiDAR |
+| Old Blockhouse, Tresco | 1548 to 1552; platform 2.1 m high, sides, doorway 1.4 by 1.8 m, seven steps and the later room of 3.5 by 2.6 m (Historic England, list entry 1013662) | placed and its broken wall tops measured on the LiDAR, checked on an aerial photograph of 26 September 2018. How dark the stone is, and the chimney's size, are by eye |
 | Telegraph Tower and Buzza Tower 1803, Smith Monument 1872 | listing texts | |
 | Churches | St Mary's 1838, St Nicholas 1879, Methodist 1899 | others are not dated here, so always stand |
 | Tresco Abbey | 1834 on; square tower 1891 | the tower is left out before 1891 |
