@@ -135,6 +135,12 @@ those had their colours read off the 360s.
 | [ ] | F7 | **The Tresco jetboats**: side views, with dates | not in the game |
 | [ ] | F8 | **Faldore II, Sea Quest, Calypso, Crusader, Blue Hunter**: side views | not in the game |
 
+## The lifeboat
+
+| | No. | Wanted | What the game does until then |
+|---|---|---|---|
+| [ ] | L1 | **The Whiteheads (17-11), St Mary's lifeboat**: from straight ahead; from above, showing the top of the mast and upper steering position; out of the water, showing propellers and rudders | those parts are judged from other angles, see `lifeboat.md` |
+
 ## The Scillonians
 
 | | No. | Wanted | What the game does until then |
