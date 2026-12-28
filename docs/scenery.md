@@ -213,3 +213,11 @@ node tools/scenery/look.cjs OUT 'ex,ey,ez,tx,ty,tz,fov' ...         # stills in 
 ```
 
 Needs Python with shapely, pyproj, rasterio, scipy, numpy and pillow. The rasters are described in [scilly-map.md](scilly-map.md).
+
+## Shadows
+
+`src/app/shade.js` gives the sun two shadow maps over the islands besides the small one round the boat: about 170 m and 1.5 km each way of
+the eye, wider from high up. They hold what stands still (land, buildings, walls, plants, boulders, anything in the land's or the scenery's group with
+`castShadow`), and are drawn again only when the eye has moved well across them, the sun has moved or what stands there has changed. A shader that is
+not three.js's own can read them from `env.shade.lights`: `shadow.map.depthTexture` (depths compared by the card), `shadow.matrix`, and
+`shadow.camera.right` for the half width. Phones get maps of half the size. What this costs on a real graphics card has not been measured yet.

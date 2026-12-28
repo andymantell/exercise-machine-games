@@ -1,5 +1,6 @@
 // Draws the land and seabed as square patches, 256 m a side near the eye and up to 1024 m far off, each at a level of
-// detail set by its distance: near ground at 2 m, the far islands at 32 m in a few dozen draws.
+// detail set by its distance: near ground at 2 m, the far islands at 32 m in a few dozen draws. Rocky patches near the
+// eye give way to the 1 m survey (close.js) once it is here.
 import * as THREE from 'three';
 
 const PATCH = 256, TOP = 1024; // m: the smallest patch and the largest
@@ -40,7 +41,9 @@ export class LandMesh {
   }
 
   // Rebuilds the patches that need another level, nearest first, a few a frame. budget = Infinity does them all.
-  update(eye, budget = 3) {
+  update(eye, budget = 3, fov = 55) {
+    const { close, heights: h } = this;
+    close?.begin(fov);
     const jobs = [], choose = (p) => {
       const d = Math.hypot(Math.max(p.x - eye.x, 0, eye.x - p.x - p.size), Math.max(p.z - eye.z, 0, eye.z - p.z - p.size));
       p.split = !!p.kids && d < SPLIT[p.size] * (p.split ? HOLD : 1);
@@ -50,10 +53,12 @@ export class LandMesh {
       if (l < 2 && (p.hi < -14 || !this.fineOf(p))) l = 2;
       if (l !== p.level || (p.stale && l < 2)) jobs.push([d, p, l]);
       p.stale = false;
+      if (close && p.size === PATCH) close.want(p, `${(p.x - h.x0) / PATCH}_${(p.z - h.z0) / PATCH}`, Math.hypot(d, Math.max(0, eye.y - p.hi)));
     };
     this.roots.forEach(choose);
     jobs.sort((a, b) => a[0] - b[0]);
     for (const [, p, l] of jobs.slice(0, budget)) this.build(p, l);
+    close?.flush();
     this.roots.forEach((p) => this.show(p));
     return jobs.length;
   }
@@ -61,12 +66,15 @@ export class LandMesh {
   // Every bit of ground is drawn once: quarters take over from their whole only when all of them are ready.
   show(p) {
     const own = p.mesh && !(p.split && p.kids.every(ready));
-    if (p.mesh) p.mesh.visible = !!own;
+    const close = !!(own && p.close?.on && p.close.mesh);
+    if (p.mesh) p.mesh.visible = !!own && !close;
+    if (p.close?.mesh) p.close.mesh.visible = close;
     if (!p.kids) return;
-    if (own) { for (const k of p.kids) each(k, (q) => { if (p.split) { if (q.mesh) q.mesh.visible = false; } else this.drop(q); }); } else p.kids.forEach((k) => this.show(k));
+    if (own) { for (const k of p.kids) each(k, (q) => { if (p.split) { if (q.mesh) q.mesh.visible = false; if (q.close?.mesh) q.close.mesh.visible = false; } else this.drop(q); }); } else p.kids.forEach((k) => this.show(k));
   }
 
   drop(p) {
+    this.close?.drop(p);
     if (!p.mesh) return;
     this.group.remove(p.mesh); p.mesh.geometry.setIndex(null); p.mesh.geometry.dispose();
     p.mesh = null; p.level = -1;
@@ -117,7 +125,7 @@ export class LandMesh {
     if (p.mesh) { p.mesh.geometry.setIndex(null); p.mesh.geometry.dispose(); p.mesh.geometry = g; }
     else {
       p.mesh = new THREE.Mesh(g, this.material);
-      p.mesh.position.set(p.x, 0, p.z); p.mesh.receiveShadow = true;
+      p.mesh.position.set(p.x, 0, p.z); p.mesh.receiveShadow = p.mesh.castShadow = true;
       p.mesh.updateMatrixWorld(); p.mesh.matrixAutoUpdate = false;
       this.group.add(p.mesh);
     }
@@ -128,7 +136,10 @@ export class LandMesh {
   // It changes only what is drawn: the heights that boats meet stay as surveyed.
   setCarve(carve) { this.carve = carve; for (const r of this.roots) each(r, (p) => { p.level = -1; }); }
 
-  setMaterial(m) { this.material = m; for (const mesh of this.group.children) mesh.material = m; }
+  // close: a CloseLand, or none.
+  setClose(close) { this.close = close; close.material = this.material; }
+
+  setMaterial(m) { this.material = m; if (this.close) this.close.material = m; for (const mesh of this.group.children) mesh.material = m; }
 }
 
 const ready = (p) => !!p.mesh || (!!p.kids && p.kids.every(ready));

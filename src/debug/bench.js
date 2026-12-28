@@ -74,6 +74,8 @@ export function createBench({ renderer, gpuName, camera, look, tour }) {
     });
     window.__bench = text;
   };
+  // A phone that sleeps part way, or a hidden tab, stops the frames: do that place again.
+  document.addEventListener('visibilitychange', () => { since = null; measuring = false; meter.last = null; });
   const step = (now) => {
     if (since === null) { look(facing(...PLACES[at].slice(1))); since = now; line.textContent = `Measuring, ${at + 1} of ${PLACES.length}: ${PLACES[at][0]}`; }
     if (!measuring && now - since > SETTLE * 1000) { measuring = true; meter.take(); }
