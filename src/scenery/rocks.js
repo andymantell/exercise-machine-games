@@ -30,16 +30,17 @@ export async function createRocks(file, material) {
     cells.get(key).push(i);
   }
   const shapes = [2, 1, 0].map((detail) => stone(3, detail));
-  const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), P = new THREE.Vector3(), S = new THREE.Vector3(), E = new THREE.Euler();
+  const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), P = new THREE.Vector3(), S = new THREE.Vector3(), C = new THREE.Color(), E = new THREE.Euler();
   for (const list of cells.values()) {
     const levels = shapes.map((s) => new THREE.InstancedMesh(s, material, list.length)), size = [];
     list.forEach((i, k) => {
       const proud = d[i + 3] / 10, r = d[i + 4] / 10, h = Math.min(4.5, Math.max(proud * 1.25, r * 0.55));
       P.set(d[i] / 2, d[i + 2] / 10 + 0.1 - h, d[i + 1] / 2); Q.setFromEuler(E.set((rand(i) - 0.5) * 0.3, rand(i + 1) * 6.28, (rand(i + 2) - 0.5) * 0.3));
-      S.set(r * (0.9 + 0.35 * rand(i + 3)), h, r * (0.75 + 0.3 * rand(i + 4))); levels[0].setMatrixAt(k, M.compose(P, Q, S)); size.push(Math.sqrt(proud * r));
+      // Loose stones are turned over by winter seas, so they are clean and pale.
+      S.set(r * (0.9 + 0.35 * rand(i + 3)), h, r * (0.75 + 0.3 * rand(i + 4))); levels[0].setMatrixAt(k, M.compose(P, Q, S)); levels[0].setColorAt(k, r < 0.85 ? C.setRGB(1.75 + 0.7 * rand(i + 5), 1.5 + 0.7 * rand(i + 5), 1.3 + 0.7 * rand(i + 5)) : C.setRGB(1, 1, 1)); size.push(Math.sqrt(proud * r));
     });
     levels[0].computeBoundingSphere();
-    for (const l of levels) { l.instanceMatrix = levels[0].instanceMatrix; l.boundingSphere = levels[0].boundingSphere; group.add(l); }
+    for (const l of levels) { l.instanceMatrix = levels[0].instanceMatrix; l.instanceColor = levels[0].instanceColor; l.boundingSphere = levels[0].boundingSphere; group.add(l); }
     blocks.push({ levels, size, at: levels[0].boundingSphere });
   }
   return {

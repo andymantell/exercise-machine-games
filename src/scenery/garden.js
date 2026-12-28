@@ -27,9 +27,9 @@ const PLANTS = {
     }
   },
   agapanthus(m, x, y, z, size, seed, fine) {
-    const n = fine ? 18 : 7;
+    const n = fine ? 18 : 4;
     for (let i = 0; i < n; i++) { const q = rand(seed + i), a = i * 2.4 + q; strap(m, x + Math.cos(a) * 0.08, y - 0.03, z + Math.sin(a) * 0.08, a, { long: size * (0.6 + 0.3 * q), wide: fine ? 0.055 : 0.13, lean: 0.35 + 0.5 * rand(seed + i * 5), droop: 0.42, look: GREENS[(i + (seed | 0)) % 2 ? 0 : 1] }); }
-    for (let i = 0; i < (fine ? 4 : 1); i++) { // a round head of small blue flowers on a tall stem; some white
+    for (let i = 0; i < (fine ? 4 : seed % 3 < 1 ? 1 : 0); i++) { // a round head of small blue flowers on a tall stem; some white
       if (rand(seed + i * 9) < 0.25) continue;
       const a = rand(seed + i * 4) * 6.28, r = 0.3 * size, h = size * (1.0 + 0.3 * rand(seed + i * 11)), p = [x + Math.cos(a) * r, y + h, z + Math.sin(a) * r], look = flat(rand(seed) < 0.12 ? 0xe9e8e4 : 0x8a86cc);
       if (fine) { m.blade([[x - 0.01, y, z], [x + 0.01, y, z], [p[0] + 0.008, p[1], p[2]], [p[0] - 0.008, p[1], p[2]]], [0, 1, 0], STEM); m.blade([[x, y, z - 0.01], [x, y, z + 0.01], [p[0], p[1], p[2] + 0.008], [p[0], p[1], p[2] - 0.008]], [0, 1, 0], STEM); }
@@ -38,9 +38,10 @@ const PLANTS = {
   },
   // A bush: a dark lump inside a coat of leaves.
   bush(m, x, y, z, size, seed, fine, tint = GREENS, low = 0.72, more = 1) {
-    const R = size * 0.62, H = size * low, sides = fine ? 8 : 6, dark = { layer: LAYER.render, color: lin(0x2c3a1c) }, dome = (i, k, s = 0.86) => { const a = (i / sides) * 6.2832 + seed, e = [1, 0.86, 0.5][k], j = 0.85 + 0.3 * rand(seed + i % sides + k * 9); return [x + Math.cos(a) * R * e * s * j, y - 0.15 + H * [0, 0.6, 0.93][k] * s, z + Math.sin(a) * R * e * s * j]; };
-    for (let i = 0; i < sides; i++) { for (let k = 0; k < 2; k++) m.poly([dome(i + 1, k), dome(i, k), dome(i, k + 1), dome(i + 1, k + 1)], dark); m.poly([dome(i + 1, 2), dome(i, 2), [x, y + H * 0.88, z]], dark); }
-    const n = Math.round((fine ? 210 : 34) * Math.min(5, size * size + 0.3) * more), w0 = (fine ? 0.07 : 0.2) * (0.75 + 0.25 * size);
+    const R = size * 0.62, H = size * low, sides = fine ? 8 : 5, dark = { layer: LAYER.render, color: lin(low < 0.5 ? 0x4c5c28 : 0x2c3a1c) }, dome = (i, k, s = 0.86) => { const a = (i / sides) * 6.2832 + seed, e = [1, 0.86, 0.5][k], j = 0.85 + 0.3 * rand(seed + i % sides + k * 9); return [x + Math.cos(a) * R * e * s * j, y - 0.15 + H * [0, 0.6, 0.93][k] * s, z + Math.sin(a) * R * e * s * j]; };
+    if (fine || size * low >= 0.6) for (let i = 0; i < sides; i++) { for (let k = 0; k < 2; k++) m.poly([dome(i + 1, k), dome(i, k), dome(i, k + 1), dome(i + 1, k + 1)], dark); m.poly([dome(i + 1, 2), dome(i, 2), [x, y + H * 0.88, z]], dark); }
+    if (!fine && size * low < 0.6) { const c = tint[(seed * 10 | 0) % tint.length].color; for (let i = 0; i < 5; i++) m.blade([dome(i + 1, 0), dome(i, 0), [x, y + H, z]], [0, 1, 0], { layer: LAYER.render, color: c }, [0.5, 0.5, 1]); return; } // from any way off, a patch of colour
+    const n = Math.round((fine ? 210 : 20) * Math.min(5, size * size + 0.3) * more), w0 = (fine ? 0.07 : 0.2) * (0.75 + 0.25 * size);
     for (let i = 0; i < n; i++) {
       const u = (i + 0.5) / n, a = i * 2.39996 + seed, e = Math.sqrt(1 - u * u), d = [Math.cos(a) * e, u, Math.sin(a) * e], j = 0.86 + 0.26 * rand(seed + i), p = [x + d[0] * R * j, y - 0.05 + d[1] * H * j, z + d[2] * R * j], t = rand(seed + i * 3) * 6.28, w = w0 * (0.7 + 0.7 * rand(seed + i * 5));
       const s = [Math.cos(t), 0.35 * Math.sin(t * 3), Math.sin(t)], v = unit(d[0] * 0.9 - s[2] * 0.7, 0.45 + 0.3 * Math.sin(i * 1.7), d[2] * 0.9 + s[0] * 0.7), look = tint[(i * 7 + (seed * 10 | 0)) % tint.length], k = (0.5 + 0.6 * u) * (j - 0.12);

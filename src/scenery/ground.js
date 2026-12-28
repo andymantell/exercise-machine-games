@@ -120,7 +120,7 @@ export async function groundMaterial(env, stones = false) {
         }
         if (rock < 1.0) {
           vec3 d = c;
-          if (kind == 1.0) { d *= 0.94 + 0.1 * close.a; float wet = 1.0 - smoothstep(0.2, 1.6, y); d *= mix(vec3(1.0), vec3(0.66, 0.61, 0.54), wet); // wet sand
+          if (kind == 1.0) { d *= (0.94 + 0.1 * close.a) * mix(vec3(1.0), vec3(1.06, 0.98, 0.86), smoothstep(4.0, 6.0, vWorld.y)); float wet = 1.0 - smoothstep(0.2, 1.6, y); d *= mix(vec3(1.0), vec3(0.66, 0.61, 0.54), wet); // wet sand
             float line = smoothstep(0.5, 0.75, close.b * 0.7 + mid.b * 0.4) * smoothstep(1.95, 2.1, y) * (1.0 - smoothstep(2.2, 2.4, y)); d = mix(d, vec3(0.10, 0.08, 0.05), line * 0.5); } // the strand line
           else if (kind == 2.0) { // cobbles and pebbles of pale granite, thrown up in banks: each a hand or two across
             float peb = mix(mix(texture2D(uNoise, xz * 0.83).g, texture2D(uNoise, xz.yx * 0.47).g, 0.4), 0.58, smoothstep(25.0, 140.0, far));
@@ -133,7 +133,7 @@ export async function groundMaterial(env, stones = false) {
             float tuft = smoothstep(0.3, 0.6, close.b); d = mix(vec3(0.36, 0.31, 0.23) * (0.9 + 0.15 * close.a), d * vec3(1.25, 1.2, 1.1) * (0.6 + 0.7 * close.b), max(tuft, 0.35 + 0.5 * mid.r)); bump = close.b * 0.5; }
           else if (kind == 9.0) d *= 0.92 + 0.16 * close.a;
           else if (kind == 8.0) d *= 0.6 + 0.5 * close.b;
-          else { d *= 0.82 + 0.36 * close.b * (0.6 + 0.8 * close.a); if (kind == 6.0) d *= vec3(1.6, 1.45, 1.15); bump = close.b * 0.1; } // mown turf is paler than the ground round it that the satellite's pixels mix in
+          else { d *= 0.82 + 0.36 * close.b * (0.6 + 0.8 * close.a); if (kind == 6.0) d *= vec3(2.0, 1.85, 1.35); bump = close.b * 0.1; } // mown turf is paler than the ground round it that the satellite's pixels mix in
           c = mix(d, c, rock);
         }
         ${stones ? '' : `if (kind > 3.5 && kind != 9.0) { // roads and footpaths: where a footpath crosses bare rock it hardly shows
