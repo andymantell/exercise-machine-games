@@ -21,7 +21,7 @@ line = lambda pts: curve([D(*p) for p in pts])
 
 # ---- the hull's lines, each along x
 SHEER = line([(4, 584), (60, 588), (200, 597), (330, 611), (450, 630), (550, 650), (650, 667), (760, 679), (900, 686), (1100, 691), (1300, 693), (1498, 692)])  # the lower rubber, middle
-TOP = line([(1085, 690), (1110, 682), (1135, 664), (1160, 640), (1185, 617), (1205, 607), (1230, 604), (1498, 605)])  # the upper one, over the quarters
+TOP = line([(1072, 687), (1080, 684.5), (1110, 675), (1140, 656), (1169, 629), (1190, 609), (1205, 605.5), (1230, 604), (1498, 605)])  # the upper one, over the quarters
 BREADTH = curve([(0, 2.62), (1, 2.66), (2, 2.71), (4.3, 2.77), (6, 2.8), (8, 2.795), (9.35, 2.77), (10.2, 2.74), (11.02, 2.7), (11.85, 2.63), (12.7, 2.53), (13.53, 2.385), (14.37, 2.16), (15.2, 1.84), (16.04, 1.33), (16.55, 0.96), (16.88, 0.67), (17.02, 0.52), (17.13, 0.34), (17.2, 0.0)])  # off the RNLI's general arrangement, as are the stem and the marks beside it
 CHINE = line([(85, 728), (300, 748), (500, 768), (700, 782), (900, 790), (1200, 788), (1498, 778)])
 CHIN = X(89)
@@ -29,9 +29,9 @@ CHINE_B = curve([(0, 2.5), (5, 2.62), (8, 2.55), (10, 2.32), (12, 1.86), (13.5, 
 KEEL = line([(133, 793), (160, 820), (200, 847), (247, 868), (300, 881), (600, 886), (1000, 888), (1180, 862), (1300, 830), (1498, 815)])
 BOW, CHIN, FOOT = 17.2, X(89), X(133)  # where the stem meets the sheer, the chine and the forefoot
 STEM = (lambda f: lambda z: -f(z))(curve([(D(px, py)[1], -X(px)) for px, py in ((14, 584), (24, 615), (38.5, 640), (52.8, 665), (67, 690), (78.8, 710), (89, 727), (99.5, 743), (111, 760), (122, 777), (133, 793), (160, 820))]))  # its edge: straight to the water, then curving under
-QUARTER = X(1085)
+QUARTER = X(1072)
 
-def aft(x, y, z, b): w = max(0, 1 - x / 1.6) ** 2; return x + w * (0.3 * (y / b) ** 2 + 0.24 * (1.6 - z) / 1.6)  # the transom is bowed, and leans out to its head
+def aft(x, y, z, b): w = max(0, 1 - x / 1.6) ** 2; return x + w * (0.38 * (y / b) ** 2 + 0.24 * (1.6 - z) / 1.6)  # the transom is bowed, and leans out to its head
 def side(t, v):  # the hull from the sheer (v = 0) to the chine (1) to the keel (2); t from stern to bow
     a = V((t * BOW, BREADTH(t * BOW), SHEER(t * BOW))); c = V((t * CHIN, CHINE_B(t * CHIN), CHINE(t * CHIN))); k = V((t * FOOT, 0.0, KEEL(t * FOOT)))
     if v <= 1: p = a.lerp(c, v); f = 0.1 + 0.62 * max(0, (t - 0.42) / 0.58) ** 0.9; p.y = a.y + (c.y - a.y) * (v + f * v * (1 - v)) 
@@ -51,7 +51,7 @@ def onhull(x, z, q, off):  # lettering that follows the hull's curve: as plane()
 
 # ---- the house's sides: upright to the hand rail, then leaning in to the roof
 WALL = curve([(X(1330), 1.86), (X(1110), 1.9), (X(485), 1.92)]); KNEE = 541
-FRONT, TRUNK = X(485), X(412)
+FRONT, TRUNK = X(485), X(422)
 def wall(px, py, off=0.0, lean=0.27):  # a point of the house's side, port
     x, z = D(px, py); b = WALL(x) if x < FRONT else 1.92 - (x - FRONT) / (TRUNK - FRONT) * 0.5; k = max(0, KNEE - py) / (KNEE - 408); n = V((0, 1, lean * 0.7 if k else 0)).normalized()
     return V((x, b - lean * k, z)) + n * off
@@ -168,14 +168,14 @@ def decks(m):
     m.sheet([[(x, y * max(0.03, BREADTH(x) - 0.05), z(x, y * BREADTH(x))) for y in np.linspace(-1, 1, 25)] for x in xs], 'deck', flip=False)
     x1 = X(1185); ZA = TOP(1.0) + 0.06; m.sheet([[(aft(x, y * (BREADTH(x) - 0.14), ZA, 2.68), y * (BREADTH(x) - 0.14), ZA + 0.02 * (1 - y * y)) for y in np.linspace(-1, 1, 17)] for x in np.linspace(0.0, x1, 16)], 'deck', flip=False)
     for q in (1, -1):
-        for k in range(4): x = x1 + 0.27 * k; h = ZA - (ZA - z(x1 + 0.9, 2.3)) * k / 4; m.box((x - (0.02 if k else 0.3), x + 0.29), sorted((q * 1.86, q * 2.72)), (h - 0.32, h - 0.004), 'deck', 0.02)
+        for k in range(4): x = x1 + 0.22 * k; h = ZA - (ZA - z(x1 + 0.75, 2.3)) * k / 4; m.box((x - (0.02 if k else 0.3), x + 0.24), sorted((q * 1.86, q * 2.72)), (h - 0.32, h - 0.004), 'deck', 0.02)
         # the pale margin plates the stanchions stand on
         rows = [[(lambda b, s: (x, q * (b - w), s + dz))(BREADTH(x), SHEER(x) + lift) for w, dz in ((0.0, 0.02), (0.02, 0.055), (0.15, 0.06), (0.17, 0.01))] for x in np.linspace(X(1080), X(360), 60)]; m.sheet(rows, 'grey', smooth=False, flip=q < 0)
         up = np.linspace(0.3, QUARTER, 44); m.sheet([[(aft(x, BREADTH(x), TOP(x), 2.68), q * (BREADTH(x) - 0.1 - w), TOP(x) + dz) for w, dz in ((-0.02, 0.09), (0.0, 0.125), (0.13, 0.125), (0.15, 0.06))] for x in up], 'grey', smooth=False, flip=q < 0)
         for px in (300, 200): x = X(px); b = BREADTH(x) - 0.22; m.box((x - 0.35, x + 0.35), sorted((q * (b - 0.09), q * (b + 0.09))), (z(x, b) - 0.06, z(x, b) + 0.05), 'grey', 0.02, Matrix.Rotation(q * math.atan2(BREADTH(x + 0.3) - BREADTH(x - 0.3), 0.6), 4, 'Z'))
-        for px, y0 in ((211, 0.36), (424, 0.24), (1350, 0.4)):  # pairs of bollards
-            x = X(px); b = BREADTH(x) - y0; h = z(x, b) if px < 1200 else ZA; m.box((x - 0.26, x + 0.26), sorted((q * (b - 0.075), q * (b + 0.075))), (h, h + 0.035), 'grey', 0.01)
-            for d in (-0.15, 0.15): m.turned([(0, 0.055), (0.14, 0.05), (0.15, 0.075), (0.18, 0.075), (0.19, 0.05)], (x + d, q * b, h + 0.03), (0, 0, 1), 'grey', 16)
+        for px, y0 in ((211, 0.27), (424, 0.24), (1350, 0.4)):  # pairs of bollards
+            x = X(px); b = BREADTH(x) - y0; h = z(x, b) if px < 1200 else ZA; a = math.atan2(BREADTH(x + 0.3) - BREADTH(x - 0.3), 0.6); m.box((x - 0.26, x + 0.26), sorted((q * (b - 0.075), q * (b + 0.075))), (h, h + 0.035), 'grey', 0.01, Matrix.Rotation(q * a, 4, 'Z'))
+            for e in (-0.15, 0.15): m.turned([(0, 0.055), (0.14, 0.05), (0.15, 0.075), (0.18, 0.075), (0.19, 0.05)], (x + e * math.cos(a), q * (b + e * math.sin(a)), h + 0.03), (0, 0, 1), 'grey', 16)
     return z, ZA
 
 def house(m, z, ZA):
@@ -366,7 +366,7 @@ def rails(m, z, ZA):
         G = 'grey'; e = lambda px: V((aft(X(px), BREADTH(X(px)) - 0.16, 1.6, 2.68), q * (BREADTH(X(px)) - 0.17), 0)); low = SHEER(X(1050)) + 0.12; up = TOP(1.0) + 0.12; H = 0.9
         run = lambda k: [e(1050) + V((0, 0, low + k * H)), e(1130) + V((0, 0, low + k * H)), e(1200) + V((0, 0, up + k * H)), e(1300) + V((0, 0, up + k * H)), e(1400) + V((0, 0, up + k * H)), e(1478) + V((0.03, 0, up + k * H))]
         r = run(1); m.tube(mitre(r[:-1] + [r[-1]], 0.2, 5), 0.021, G, 10); r = run(0.5); m.tube(mitre(r, 0.2, 5), 0.018, G, 8)
-        for px, zf in ((1050, low), (1130, TOP(X(1130)) + 0.12), (1200, up), (1275, up), (1350, up), (1425, up), (1478, up)): p = e(px); t = low + H if px <= 1130 else up + H; m.tube([p + V((0, 0, zf)), p + V((0, 0, t))], 0.019, G, 8); m.box((p.x - 0.07, p.x + 0.07), (p.y - 0.045, p.y + 0.045), (zf - 0.01, zf + 0.012), G, 0.004)
+        for px, zf in ((1050, low), (1130, TOP(X(1130)) + 0.12), (1200, up), (1275, up), (1359, up), (1430, up), (1478, up)): p = e(px); t = low + H if px <= 1130 else up + H; m.tube([p + V((0, 0, zf)), p + V((0, 0, t))], 0.019, G, 8); m.box((p.x - 0.07, p.x + 0.07), (p.y - 0.045, p.y + 0.045), (zf - 0.01, zf + 0.012), G, 0.004)
         # round fenders and a lifebuoy in the stern corners
         c = V((X(1400), q * 2.18, ZA + 0.36)); prof = [(-0.36 * math.cos(a), max(0.05, 0.34 * math.sin(a))) for a in np.linspace(0.1, 3.05, 14)]; m.turned(prof, c, (0.25, 0, 1), 'fender', 26); m.turned([(0.26, 0.24), (0.31, 0.19), (0.37, 0.09), (0.42, 0.045), (0.43, 0.02)], c, (0.25, 0, 1), 'ink', 20); m.tube([c + V((0.1, 0, 0.42)), c + V((0.05, q * 0.2, 0.55))], 0.01, 'rope', 6)
     sr = lambda y, k, o=0.0: V((aft(0, y, 1.6, 2.68) + 0.14 + o, y, TOP(0) + 0.12 + 0.9 * k)); ys = np.linspace(-2.45, 2.45, 21)
@@ -375,24 +375,24 @@ def rails(m, z, ZA):
     m.tube([sr(y, 0.5) for y in np.linspace(-0.76, 0.76, 7)], 0.024, 'grey', 10); m.tube([sr(y, 0.05) for y in np.linspace(-0.76, 0.76, 7)], 0.024, 'grey', 10); buoy(m, sr(-1.62, 0.72, -0.09), (-1, 0, 0)); buoy(m, sr(2.2, 0.72, -0.09), (-1, 0.25, 0))
     for y in (-1.32, 1.32): p = sr(y, 0, 0.2); m.tube([p, p + V((0, 0, 0.75))], 0.03, 'grey', 10); m.turned([(0, 0.045), (0.12, 0.045)], p + V((0, 0, 0.55)), (0, 0, 1), 'red', 12)
     # the cockpit: towing post, capstan, a tub of line
-    x = X(1255); m.box((x - 0.28, x + 0.28), (-0.24, 0.24), (ZA + 0.01, ZA + 0.035), 'steel', 0.008); m.turned([(0, 0.11), (0.36, 0.1), (0.38, 0.13), (0.44, 0.13), (0.46, 0.1)], (x, 0, ZA + 0.03), (0, 0, 1), 'steel', 20); m.tube([(x, -0.24, ZA + 0.26), (x, 0.24, ZA + 0.26)], 0.03, 'steel', 12)
+    x = X(1220); m.box((x - 0.28, x + 0.28), (-0.24, 0.24), (ZA + 0.01, ZA + 0.035), 'steel', 0.008); m.turned([(0, 0.11), (0.36, 0.1), (0.38, 0.13), (0.44, 0.13), (0.46, 0.1)], (x, 0, ZA + 0.03), (0, 0, 1), 'steel', 20); m.tube([(x, -0.24, ZA + 0.26), (x, 0.24, ZA + 0.26)], 0.03, 'steel', 12)
     for k in range(4): m.tube([(x + 0.125 * math.cos(a), 0.125 * math.sin(a), ZA + 0.08 + k * 0.035 + a * 0.004) for a in np.linspace(0, 6.4, 22)], 0.017, 'rope', 7)
-    m.turned([(0, 0.17), (0.1, 0.15), (0.18, 0.1), (0.36, 0.085), (0.46, 0.12), (0.5, 0.12), (0.52, 0.09), (0.56, 0.08)], (X(1190), 0, ZA + 0.02), (0, 0, 1), 'jet', 24); m.turned([(0.0, 0.2), (0.24, 0.24), (0.26, 0.23), (0.27, 0.05)], (X(1040), -0.45, ZA + 0.02), (0, 0, 1), 'orange', 20)
-    m.slab([(X(1400) - 0.3, -1.55, ZA + 0.02), (X(1400) + 0.3, -1.55, ZA + 0.02), (X(1400) + 0.3, -0.95, ZA + 0.02), (X(1400) - 0.3, -0.95, ZA + 0.02)], (0, 0, 0.025), 'grey', 0.02)
+    m.turned([(0, 0.17), (0.1, 0.15), (0.18, 0.1), (0.36, 0.085), (0.46, 0.12), (0.5, 0.12), (0.52, 0.09), (0.56, 0.08)], (X(1158), 0, ZA + 0.02), (0, 0, 1), 'jet', 24); m.turned([(0.0, 0.2), (0.24, 0.24), (0.26, 0.23), (0.27, 0.05)], (X(1057), -0.45, ZA + 0.02), (0, 0, 1), 'orange', 20)
+    m.slab([(X(1397) - 0.37, -1.69, ZA + 0.02), (X(1397) + 0.37, -1.69, ZA + 0.02), (X(1397) + 0.37, -0.95, ZA + 0.02), (X(1397) - 0.37, -0.95, ZA + 0.02)], (0, 0, 0.025), 'grey', 0.02)
     # the bow: a pulpit of black pipe round the samson post, roller, capstan, lamps, the anchor on its chocks to starboard
     d = lambda px, y, h: (X(px), y, z(X(px), y) + h)
-    top = [d(290, 0.78, 0), d(290, 0.78, 0.92), d(210, 0.62, 0.92), d(100, 0.26, 1.02), d(78, 0.1, 1.06)]; m.tube(mitre(top + [(a, -b, c) for a, b, c in top[::-1]], 0.16, 5), 0.022, J, 10)
+    top = [d(290, 1.0, 0), d(290, 1.0, 0.92), d(210, 0.78, 0.92), d(100, 0.36, 1.02), d(72, 0.14, 1.06)]; m.tube(mitre(top + [(a, -b, c) for a, b, c in top[::-1]], 0.16, 5), 0.022, J, 10)
     for q in (1, -1):
-        m.tube([both([d(290, 0.78, 0.46)], q)[0], both([d(120, 0.31, 0.46)], q)[0]], 0.018, J, 8); [m.tube(both([d(px, y, 0), d(px, y, 0.95)], q), 0.019, J, 8) for px, y in ((228, 0.66), (162, 0.45), (120, 0.31))]; m.tube(both([d(162, 0.45, 0.46), d(100, 0.26, 1.0)], q), 0.016, J, 8)
-        gr = [d(352, 1.42, 0), d(352, 1.42, 0.95), d(420, 1.62, 1.02), (X(515), 1.6, D(515, 503)[1] + 0.12), (X(528), 1.62, D(528, 505)[1])]; m.tube(mitre(both(gr, q), 0.15, 5), 0.021, J, 10); m.tube(both([d(384, 1.52, 0.0), d(384, 1.52, 0.98)], q), 0.017, J, 8); m.tube(both([d(352, 1.42, 0.5), d(384, 1.52, 0.52), (X(425), 1.5, D(425, 540)[1])], q), 0.016, J, 8)
+        m.tube([both([d(290, 1.0, 0.46)], q)[0], both([d(120, 0.44, 0.46)], q)[0]], 0.018, J, 8); [m.tube(both([d(px, y, 0), d(px, y, 0.95)], q), 0.019, J, 8) for px, y in ((228, 0.83), (162, 0.6), (120, 0.44))]; m.tube(both([d(162, 0.6, 0.46), d(100, 0.36, 1.0)], q), 0.016, J, 8)
+        gr = [d(352, 1.26, 0), d(352, 1.26, 0.95), d(420, 1.46, 1.02), (X(515), 1.54, D(515, 503)[1] + 0.12), (X(528), 1.62, D(528, 505)[1])]; m.tube(mitre(both(gr, q), 0.15, 5), 0.021, J, 10); m.tube(both([d(384, 1.36, 0.0), d(384, 1.36, 0.98)], q), 0.017, J, 8); m.tube(both([d(352, 1.26, 0.5), d(384, 1.36, 0.52), (X(432), 1.38, D(425, 540)[1])], q), 0.016, J, 8)
         p = V(d(262, q * 0.5, 0)); m.tube(mitre([p, p + V((0, 0, 0.62)), p + V((0.0, -q * 0.12, 0.62)), p + V((0, -q * 0.12, 0.5))], 0.05), 0.018, J, 8); m.turned([(0, 0.045), (0.12, 0.045), (0.13, 0.03)], p + V((0, -q * 0.12, 0.38)), (0, 0, 1), 'red', 12)
-    x, y0 = X(112), 0; h = z(x, 0); m.box((x - 0.24, x + 0.24), (-0.22, 0.22), (h - 0.03, h + 0.02), 'grey', 0.01); m.turned([(0, 0.1), (0.62, 0.095), (0.635, 0.08)], (x, 0, h), (0, 0, 1), 'galv', 24); m.tube([(x, -0.21, h + 0.4), (x, 0.21, h + 0.4)], 0.038, 'galv', 12); [m.turned([(-0.01, 0.055), (0.012, 0.055)], (x, q * 0.21, h + 0.4), (0, 1, 0), 'galv', 14) for q in (1, -1)]
-    m.turned([(0, 0.16), (0.08, 0.15), (0.14, 0.1), (0.3, 0.08), (0.38, 0.11), (0.41, 0.11), (0.42, 0.07), (0.48, 0.06)], d(212, 0.12, 0), (0, 0, 1), J, 22)
+    x, y0 = X(119), 0; h = z(x, 0); m.box((x - 0.24, x + 0.24), (-0.22, 0.22), (h - 0.03, h + 0.02), 'grey', 0.01); m.turned([(0, 0.1), (0.72, 0.095), (0.735, 0.08)], (x, 0, h), (0, 0, 1), 'galv', 24); m.tube([(x, -0.21, h + 0.4), (x, 0.21, h + 0.4)], 0.038, 'galv', 12); [m.turned([(-0.01, 0.055), (0.012, 0.055)], (x, q * 0.21, h + 0.4), (0, 1, 0), 'galv', 14) for q in (1, -1)]
+    m.turned([(0, 0.16), (0.08, 0.15), (0.14, 0.1), (0.3, 0.08), (0.38, 0.11), (0.41, 0.11), (0.42, 0.07), (0.48, 0.06)], d(230, -0.37, 0), (0, 0, 1), J, 22)
     x = X(30); h = z(x, 0); [m.slab([(x - 0.3, q * 0.13, h - 0.02), (x + 0.22, q * 0.13, h - 0.02), (x + 0.26, q * 0.13, h + 0.12), (x + 0.1, q * 0.13, h + 0.26), (x - 0.12, q * 0.13, h + 0.2)], (0, q * 0.018, 0), 'steel', 0.004) for q in (1, -1)]; m.turned([(-0.12, 0.075), (-0.1, 0.06), (0, 0.045), (0.1, 0.06), (0.12, 0.075)], (x + 0.12, 0, h + 0.14), (0, 1, 0), 'steel', 18); m.tube([(x - 0.13, -0.12, h + 0.02), (x - 0.13, -0.12, h + 0.42)], 0.014, J, 8)
     a = V(d(395, -2.2, 0.08)); m.at = Matrix.Translation(a) @ Matrix.Rotation(-0.28, 4, 'Z'); g = 'galv'; m.box((-0.3, 0.5), (-0.05, 0.05), (-0.03, 0.03), 'grey', 0.01); m.beam((-0.42, 0, 0.12), (0.62, 0, 0.16), 0.05, 0.07, g); m.tube([(0.42, 0, 0.62), (0.42, 0, 0.0)], 0.022, g, 8); m.sheet([[(-0.36 + 0.06 - 0.42 * math.cos(t) * 0.45 + 0.05, w, 0.4 + 0.42 * math.sin(t)) for w in (-0.022, 0.022)] for t in np.linspace(-1.3, 1.3, 15)], g, 0.05, smooth=False); [m.slab([(-0.26, s * 0.0 - 0.11, zc), (-0.26, 0.11, zc), (-0.12, 0.03, zc + (0.06 if s > 0 else -0.06)), (-0.12, -0.03, zc + (0.06 if s > 0 else -0.06))], (0.012, 0, 0.012), g, 0.002) for s, zc in ((1, 0.78), (-1, 0.03))]; m.turned([(-0.05, 0.05), (0.05, 0.05)], (0.6, 0, 0.17), (0, 1, 0), g, 14); m.at = Matrix()
-    m.turned([(0, 0.17), (0.03, 0.16), (0.05, 0.09), (0.55, 0.035), (0.56, 0.01)], d(250, -0.3, 0), (0, 0, 1), 'buoy', 20)
+    m.turned([(0, 0.17), (0.03, 0.16), (0.05, 0.09), (0.55, 0.035), (0.56, 0.01)], d(262, 0.3, 0), (0, 0, 1), 'buoy', 20)
     # the bridle she lies to, from the post out over the roller and down to the buoy
-    for q, mat in ((0.03, 'yellowrope'), (-0.03, 'bluerope')): m.tube(mitre([(X(112), q, z(X(112), 0) + 0.3), (X(30) + 0.02, q, z(X(30), 0) + 0.2), (X(30) + 0.2, q, z(X(30), 0) + 0.17), (17.45 + q, q * 2, 1.4), (17.8 + q * 3, q * 4, 0.1), (18.0 + q * 3, q * 5, -0.7)], 0.12, 5), 0.019, mat, 8)
+    for q, mat in ((0.03, 'yellowrope'), (-0.03, 'bluerope')): m.tube(mitre([(X(119), q, z(X(119), 0) + 0.3), (X(30) + 0.02, q, z(X(30), 0) + 0.2), (X(30) + 0.2, q, z(X(30), 0) + 0.17), (17.45 + q, q * 2, 1.4), (17.8 + q * 3, q * 4, 0.1), (18.0 + q * 3, q * 5, -0.7)], 0.12, 5), 0.019, mat, 8)
 
 def lifeboat(name='lifeboat'):
     m = Model(name); hullwork(m); z, ZA = decks(m); crown = house(m, z, ZA); bridge(m, crown); mast(m, crown); boatdeck(m, crown, ZA); rails(m, z, ZA)
@@ -428,6 +428,20 @@ def mooring():  # the ring she lies to: red, lashed round with white, an eye of 
     return m.done({'red': weed, 'white': L.white, 'steel': L.galv, 'dark': L.rust, 'bluerope': rope((0.05, 0.16, 0.5)), 'yellowrope': rope((0.75, 0.48, 0.03))})
 
 VIEWS = {'stem': ((23, 7, 1.6), (16, 0.3, 0.9), 60), 'profile': ((14, 22, 0.8), (14.6, 0, 0.6), 75), 'port': ((7.4, 40, 3.5), (8.6, 0, 2.6), 72), 'bow': ((27, -13, 4.2), (9.6, 0, 2.4), 50), 'stern': ((-11, -8.5, 4.6), (5.5, 0, 2.2), 38), 'above': ((-5, -9, 11), (6, 0, 1.6), 38), 'fore': ((21, 6, 7.5), (11, 0, 2.2), 38), 'house': ((8, -9, 4.2), (8.4, 0, 3), 32), 'top': ((2, 6, 9), (7, 0, 4), 34)}
+# The heights and lengths above were read off a small side elevation. These bring them on to the RNLI's general arrangement: at x and z, how far along and up to move.
+WARP = [(0.08, 1.68, 0.157, 0.000), (0.18, 0.60, 0.167, 0.070), (0.34, -0.51, 0.174, 0.070), (0.88, 1.76, 0.035, -0.017), (2.10, 1.77, 0.017, -0.010), (4.19, 1.31, 0.028, 0.028), (1.40, 0.69, 0.070, 0.112), (3.15, 0.75, 0.052, 0.112), (5.06, 0.83, 0.049, 0.098), (4.43, 2.22, 0.202, 0.098), (3.44, 2.69, 0.105, 0.052), (4.30, 1.84, 0.139, 0.098), (2.94, 3.06, 0.000, 0.017), (6.28, 3.41, 0.049, 0.052), (7.03, 3.43, 0.031, 0.052), (8.69, 3.54, 0.028, 0.059), (9.53, 3.55, 0.021, 0.063), (8.06, 2.54, 0.028, 0.108), (7.37, 2.20, 0.028, 0.105), (9.11, 2.24, 0.035, 0.105), (6.76, 1.54, 0.056, 0.070), (8.86, 1.73, 0.049, 0.077), (7.96, 0.96, 0.049, 0.094), (10.05, 1.25, 0.042, 0.087), (5.38, 0.19, 0.049, 0.080), (6.72, 0.22, 0.042, 0.080), (12.45, 1.77, 0.028, 0.087), (13.64, 2.00, 0.000, 0.052), (14.86, 2.17, -0.017, 0.035), (16.43, 2.27, -0.049, 0.028), (17.27, 2.33, -0.063, 0.021), (16.74, 1.34, -0.087, 0.000), (16.27, 0.49, -0.063, 0.000), (14.16, -1.12, -0.017, 0.087), (15.21, -0.73, 0.000, 0.052), (13.12, -0.60, -0.028, 0.070), (12.77, 0.77, 0.000, 0.028), (15.82, -0.04, -0.007, 0.000), (8.69, 3.61, 0.024, 0.049), (9.53, 3.62, 0.021, 0.049), (10.33, 3.68, 0.024, 0.049), (11.49, 4.20, 0.010, 0.028), (11.15, 3.35, 0.035, 0.063), (8.24, 4.38, 0.010, 0.080), (9.63, 4.41, 0.035, 0.080), (9.63, 5.39, 0.132, 0.000), (9.98, 4.54, 0.125, 0.049), (7.63, 5.29, 0.028, 0.014), (8.59, 5.35, 0.052, 0.000), (7.44, 4.35, 0.000, 0.077), (7.99, 6.48, 0.000, 0.042)]
+def fitted(o):  # a smooth field through them; and square to the water she floats on, which slopes 0.0217 across the drawing
+    A = np.array(WARP); q = A[:, :2]; n = len(q); phi = lambda r: np.where(r > 0, r * r * np.log(np.maximum(r, 1e-9)), 0.0); r = np.linalg.norm(q[:, None] - q[None], axis=2); T = np.c_[np.ones(n), q]
+    w = np.linalg.solve(np.block([[phi(r) + 0.15 * np.eye(n), T], [T.T, np.zeros((3, 3))]]), np.r_[A[:, 2:], np.zeros((3, 2))])
+    co = np.zeros(len(o.data.vertices) * 3); o.data.vertices.foreach_get('co', co); co = co.reshape(-1, 3); at = np.c_[np.clip(co[:, 0], -0.2, 17.4), np.clip(co[:, 2], -2, 8)]
+    # the house is 9 cm narrower each side on the drawing than the photographs made it
+    k = np.interp(co[:, 0], [4.0, 4.6, 12.0, 12.7], [0, 1, 1, 0]) * np.interp(co[:, 2] - np.array([SHEER(v) for v in co[:, 0]]), [0.05, 0.15], [0, 1]); y = np.abs(co[:, 1]); co[:, 1] += np.sign(co[:, 1]) * k * (np.interp(y, [0, 1.65, 1.92, 2.35, 9], [0, 1.6, 1.83, 2.35, 9]) - y)
+    d = phi(np.linalg.norm(at[:, None] - q[None], axis=2)) @ w[:n] + np.c_[np.ones(len(at)), at] @ w[n:]
+    co[:, 0] += d[:, 0]; co[:, 2] += d[:, 1]
+    if SQUARE: co[:, 0] -= 0.0217 * co[:, 2]
+    o.data.vertices.foreach_set('co', co.ravel()); o.data.update(); return o
+SQUARE = True
+
 def outward(o):  # turns each sheet so that its face is on the side the sky and the eye can reach: the baked shade is worked out from there
     import random
     from mathutils.bvhtree import BVHTree
@@ -450,7 +464,7 @@ def outward(o):  # turns each sheet so that its face is on the side the sky and 
     bm.to_mesh(o.data); bm.free(); print(turned, 'sheets turned'); n = o.data.materials.find('deck'); print('deck facing down', round(sum(p.area for p in o.data.polygons if p.material_index == n and p.normal.z < -0.9), 2), 'up', round(sum(p.area for p in o.data.polygons if p.material_index == n and p.normal.z > 0.9), 2)); return o
 
 if __name__ == '__main__':  # lifeboat.py lifeboat|mooring [look [views]]
-    name = sys.argv[1]; o = outward({'lifeboat': lifeboat, 'mooring': mooring}[name]())
+    name = sys.argv[1]; o = outward({'lifeboat': lambda: fitted(lifeboat()), 'mooring': mooring}[name]())
     print(sum(len(p.vertices) - 2 for p in o.data.polygons), 'triangles', o.dimensions)
     if 'look' not in sys.argv: bake(o, int(os.environ.get('SIZE', 4096 if name == 'lifeboat' else 1024)))
     elif name == 'mooring': picture(o, '/tmp/s/mooring.png', (-3.5, -4, 1.9), (0, 0, 0.2), 50, 900, 560)
