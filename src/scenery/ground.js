@@ -4,6 +4,7 @@
 //   groundMaterial(env) -> Promise<MeshLambertMaterial>;  groundMaterial(env, true) is the same for loose stones (rocks.js)
 import * as THREE from 'three';
 import { pathShader, pathTextures } from './paths.js';
+import { WASH_GLSL } from '../sea/wash.js';
 
 export const COVER = { X0: -7936, Z0: -8448, SIZE: 13824, CELL: 4 }; // tools/scenery/cover_grid.py has the same numbers
 export const KINDS = ['none', 'sand', 'shingle', 'rock', 'heath', 'rough', 'grass', 'field', 'wood', 'paved', 'garden', 'marsh', 'pool', 'bracken', 'dune', 'weedy'];
@@ -48,9 +49,11 @@ export function noiseTile(n = 512) {
 let shared = null; // the plants and boulders use the same pictures
 export function groundTextures() {
   shared ??= Promise.all([image(`${base()}scenery/ground.webp`), image(`${base()}scenery/cover.png`, { colorSpaceConversion: 'none', premultiplyAlpha: 'none' }),
-    fetch(`${base()}scenery/paths.json`).then((r) => { if (!r.ok) throw new Error(`paths.json: ${r.status}`); return r.json(); })]).then(([colour, cover, { paths }]) => {
+    fetch(`${base()}scenery/paths.json`).then((r) => { if (!r.ok) throw new Error(`paths.json: ${r.status}`); return r.json(); }), image(`${base()}scenery/seabed.webp`)]).then(([colour, cover, { paths }, seabed]) => {
     const c = new THREE.Texture(colour);
     Object.assign(c, { colorSpace: THREE.SRGBColorSpace, flipY: false, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, anisotropy: 4, needsUpdate: true });
+    const bed = new THREE.Texture(seabed); // the share of sand, every 8 m (seabed.py)
+    Object.assign(bed, { flipY: false, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, anisotropy: 4, needsUpdate: true });
     // The class numbers come out of the picture as they went in; keep them as one byte a cell.
     const size = cover.width, canvas = new OffscreenCanvas(size, 256), g = canvas.getContext('2d', { willReadFrequently: true }), kinds = new Uint8Array(size * size);
     for (let y = 0; y < size; y += 256) {
@@ -61,24 +64,24 @@ export function groundTextures() {
     const k = new THREE.DataTexture(kinds, size, size, THREE.RedFormat);
     Object.assign(k, { magFilter: THREE.NearestFilter, minFilter: THREE.NearestFilter, unpackAlignment: 1, needsUpdate: true });
     const kindAt = (x, z) => { const i = Math.floor((x - COVER.X0) / COVER.CELL), j = Math.floor((z - COVER.Z0) / COVER.CELL); return i < 0 || j < 0 || i >= size || j >= size ? 0 : kinds[j * size + i]; };
-    return { colour: c, kinds: k, noise: noiseTile(), kindAt, paths: pathTextures(paths) };
+    return { colour: c, kinds: k, bed, noise: noiseTile(), kindAt, paths: pathTextures(paths) };
   });
   return shared;
 }
 
 const FRAG = `
-uniform sampler2D uGround; uniform sampler2D uKinds; uniform sampler2D uNoise; uniform float uTime;
+uniform sampler2D uGround; uniform sampler2D uKinds; uniform sampler2D uNoise; uniform sampler2D uBed; uniform float uTime;
 varying vec3 vWorld;
 const vec4 GRID = vec4(${COVER.X0}.0, ${COVER.Z0}.0, ${COVER.SIZE}.0, ${COVER.CELL}.0);`;
 
 export async function groundMaterial(env, stones = false) {
-  const { colour, kinds, noise, paths } = await groundTextures();
+  const { colour, kinds, noise, paths, bed } = await groundTextures();
   const m = new THREE.MeshLambertMaterial({ color: 0xffffff });
   m.onBeforeCompile = (s) => {
-    Object.assign(s.uniforms, { uGround: { value: colour }, uKinds: { value: kinds }, uNoise: { value: noise }, uTime: env.uniforms.uTime, ...(stones ? {} : { uPathCells: { value: paths.cells }, uPaths: { value: paths.pieces } }) });
+    Object.assign(s.uniforms, { uGround: { value: colour }, uKinds: { value: kinds }, uNoise: { value: noise }, uBed: { value: bed }, uTime: env.uniforms.uTime, uTide: env.uniforms.uTide, uShore: env.uniforms.uShore, ...(stones ? {} : { uPathCells: { value: paths.cells }, uPaths: { value: paths.pieces } }) });
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWorld;')
       .replace('#include <begin_vertex>', `#include <begin_vertex>\nvWorld = (modelMatrix * ${stones ? 'instanceMatrix * ' : ''}vec4(position, 1.0)).xyz;`);
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>${FRAG}${stones ? '' : pathShader(paths.most)}`)
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>${FRAG}${WASH_GLSL}${stones ? '' : pathShader(paths.most)}`)
       .replace('#include <color_fragment>', `
         vec2 xz = vWorld.xz; float far = length(vWorld - cameraPosition);
         vec4 broad = texture2D(uNoise, xz * 0.0071), mid = texture2D(uNoise, xz * 0.031), close = texture2D(uNoise, xz * 0.17);
@@ -142,9 +145,27 @@ export async function groundMaterial(env, stones = false) {
             float much = path.x * (1.0 - (path.y > 1.5 ? 0.0 : 0.75) * rock); c = mix(c, p, much); bump *= 1.0 - 0.85 * much;
           }
         }`}
+        // Below low water the bed is sand and weed by share, one thinning into the other, not the shore's kinds with their edges.
+        float sunk = 1.0 - smoothstep(-1.5, 0.3, y + min(slope * 9.0, 0.8)); // sooner on a flat shore than on a rock's side
+        if (sunk > 0.0) {
+          float sand = texture2D(uBed, (xz + (vec2(mid.r, broad.r) - 0.5) * 14.0 - GRID.xy) / GRID.z).r;
+          // The share is how bright the bed is beside clean sand, so on average that is what must show. Close to, it breaks into
+          // clumps and bare gaps, most where it is half and half.
+          float clump = close.b * 0.4 + mid.b * 0.35 + mid.r * 0.25 - 0.5;
+          float bare = clamp(sand - clump * 9.0 * sand * (1.0 - sand) * (1.0 - 0.5 * even), 0.0, 1.0);
+          vec3 weeds = mix(vec3(0.050, 0.046, 0.018), vec3(0.105, 0.088, 0.034), close.a * 0.5 + broad.b * 0.5) * (0.6 + 0.8 * close.b);
+          vec3 floor_ = vec3(0.50, 0.43, 0.32) * (0.86 + 0.16 * mid.r + 0.1 * close.a);
+          vec3 bedded = mix(weeds, floor_, ${stones ? '0.0' : 'bare'});
+          c = mix(c, bedded, sunk); bump *= 1.0 - 0.6 * sunk;
+        }
         #ifdef USE_COLOR // the slabs' tint (slabs.js)
           c *= vColor.rgb;
         #endif
+        { // the sea breaking on it
+          vec3 w = abs(normalize(cross(dFdx(vWorld), dFdy(vWorld)))); vec2 across = w.y > 0.7 ? xz : vec2(w.x > w.z ? vWorld.z : vWorld.x, vWorld.y);
+          vec2 wash = washAt(vWorld, smoothstep(0.03, 0.3, slope), broad, mid, uNoise, across);
+          c = mix(c * (1.0 - 0.45 * wash.y), vec3(0.80, 0.82, 0.82), wash.x * 0.93); bump *= 1.0 - 0.8 * wash.x;
+        }
         diffuseColor.rgb = c;`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
         { // the bump's slope, by the way it changes across the screen, let go as it gets finer than a pixel
