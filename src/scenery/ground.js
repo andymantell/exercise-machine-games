@@ -6,7 +6,7 @@ import * as THREE from 'three';
 import { pathShader, pathTextures } from './paths.js';
 
 export const COVER = { X0: -7936, Z0: -8448, SIZE: 13824, CELL: 4 }; // tools/scenery/cover_grid.py has the same numbers
-export const KINDS = ['none', 'sand', 'shingle', 'rock', 'heath', 'rough', 'grass', 'field', 'wood', 'paved', 'garden', 'marsh', 'pool', 'bracken', 'dune'];
+export const KINDS = ['none', 'sand', 'shingle', 'rock', 'heath', 'rough', 'grass', 'field', 'wood', 'paved', 'garden', 'marsh', 'pool', 'bracken', 'dune', 'weedy'];
 
 const base = () => import.meta.env?.BASE_URL ?? '/';
 
@@ -87,6 +87,7 @@ export async function groundMaterial(env, stones = false) {
         // Look the kind of ground up a little to one side, by noise, so its edges are ragged and not squares.
         vec2 at = xz + (vec2(mid.r, broad.r) - 0.5) * 9.0 + (vec2(close.r, close.b) - 0.5) * 3.0;
         float kind = floor(texture2D(uKinds, (at - GRID.xy) / GRID.z).r * 255.0 + 0.5);
+        if (kind == 15.0) kind = close.b * 0.45 + mid.b * 0.35 + mid.r * 0.3 > 0.56 ? 3.0 : 1.0; // seabed: weed in clumps on sand
         vec3 c = texture2D(uGround, (mix(xz, at, 0.6) - GRID.xy) / GRID.z).rgb;
         float slope = 1.0 - normalize(cross(dFdx(vWorld), dFdy(vWorld))).y; slope = abs(slope) > 1.0 ? 2.0 - abs(slope) : slope;
         float bump = 0.0, y = vWorld.y + (mid.r - 0.5) * 0.9;
@@ -98,16 +99,16 @@ export async function groundMaterial(env, stones = false) {
           vec3 w = abs(normalize(cross(dFdx(vWorld), dFdy(vWorld)))); vec2 side = w.x > w.z ? vWorld.zy : vWorld.xy;
           vec2 r = w.y > 0.6 ? xz : side; float a = texture2D(uNoise, r * vec2(0.041, 0.057) + (mid.r - 0.5) * 0.09).g, b = texture2D(uNoise, r * 0.19 + 0.37 + (close.r - 0.5) * 0.12).g, g = close.a;
           float h = mix(a * 0.6 + b * 0.4, 0.55, 0.35 * smoothstep(100.0, 900.0, far));
-          vec3 stone = mix(vec3(0.30, 0.255, 0.205), vec3(0.42, 0.385, 0.34), b) * (0.54 + 0.5 * h) * (0.9 + 0.2 * g);
+          vec3 stone = mix(vec3(0.27, 0.235, 0.19), vec3(0.41, 0.38, 0.335), b) * mix(0.16, 1.12, smoothstep(0.22, 0.72, h)) * (0.85 + 0.3 * g); // dark in the joints, each block its own shade
           stone = mix(stone, stone * vec3(1.12, 0.98, 0.86), broad.r);
           // The shore's bands, as the rocks here show them: weed, bare stone, black lichen, then orange, then grey.
           float black = smoothstep(2.1, 2.7, y) * (1.0 - smoothstep(3.2, 4.4, y)), orange = smoothstep(3.6, 4.6, y) * (1.0 - smoothstep(9.0, 16.0, y)) * smoothstep(0.5, 0.75, mid.b + 0.25 * close.r);
           stone = mix(stone, vec3(0.055, 0.052, 0.048) * (0.6 + h), black * 0.55);
           stone = mix(stone, stone * vec3(1.14, 0.97, 0.8), smoothstep(0.4, 1.2, y) * (1.0 - smoothstep(2.2, 3.2, y)) * 0.8); // golden below, pale grey above: so they show from the air
-          stone = mix(stone, vec3(dot(stone, vec3(0.36, 0.36, 0.28))) * vec3(1.12, 1.07, 0.99), smoothstep(2.8, 4.2, y) * (1.0 - smoothstep(6.0, 10.0, y)) * 0.45);
-          stone *= 1.0 - 0.22 * smoothstep(6.0, 12.0, y) * (0.4 + broad.r); // higher up it is darker with lichen and heath in the joints
+          stone = mix(stone, vec3(dot(stone, vec3(0.36, 0.36, 0.28))) * vec3(1.13, 1.05, 0.93), smoothstep(2.8, 5.0, y) * 0.75); // grey with lichen from the spray up
+          stone *= 1.0 - 0.5 * smoothstep(0.42, 0.62, mid.b * 0.6 + broad.r * 0.4) * smoothstep(2.6, 4.0, y) * (1.0 - smoothstep(11.0, 17.0, y)); // black lichen in broad patches over the lower cliffs
           stone = mix(stone, c, smoothstep(0.42, 0.62, broad.b * 0.5 + mid.r * 0.5) * smoothstep(7.0, 12.0, y) * 0.6 * ${stones ? '0.0' : '1.0'});
-          stone *= 1.0 - 0.3 * (1.0 - smoothstep(1.6, 2.4, y)); // barnacles and damp
+          stone *= 1.0 - 0.42 * (1.0 - smoothstep(1.6, 3.0, y)); // barnacles and damp
           stone = mix(stone, vec3(0.42, 0.25, 0.06) * (0.4 + h), orange * 0.32);
           float weed = 1.0 - smoothstep(-0.2, 0.9, y + (b - 0.5) * 1.2);
           stone = mix(stone, mix(vec3(0.075, 0.062, 0.02), vec3(0.03, 0.028, 0.016), close.b) * (0.7 + 0.8 * close.a), weed * 0.93);
@@ -116,8 +117,8 @@ export async function groundMaterial(env, stones = false) {
         }
         if (rock < 1.0) {
           vec3 d = c;
-          if (kind == 1.0) { d *= 0.94 + 0.1 * close.a; float wet = 1.0 - smoothstep(0.2, 1.6, y); d *= mix(vec3(1.0), vec3(0.62, 0.56, 0.48), wet); // wet sand
-            float line = smoothstep(0.62, 0.72, close.r + mid.b * 0.4) * smoothstep(1.7, 2.0, y) * (1.0 - smoothstep(2.3, 2.7, y)); d = mix(d, vec3(0.07, 0.055, 0.03), line * 0.7); } // the strand line
+          if (kind == 1.0) { d *= 0.94 + 0.1 * close.a; float wet = 1.0 - smoothstep(0.2, 1.6, y); d *= mix(vec3(1.0), vec3(0.66, 0.61, 0.54), wet); // wet sand
+            float line = smoothstep(0.5, 0.75, close.b * 0.7 + mid.b * 0.4) * smoothstep(1.95, 2.1, y) * (1.0 - smoothstep(2.2, 2.4, y)); d = mix(d, vec3(0.10, 0.08, 0.05), line * 0.5); } // the strand line
           else if (kind == 2.0) { d *= 0.45 + 0.85 * close.g; bump = close.g * 0.5; float weed = 1.0 - smoothstep(-0.2, 0.8, y); d = mix(d, vec3(0.05, 0.042, 0.018), weed * 0.85); }
           else if (kind == 4.0) { d *= 0.55 + 0.9 * close.b; d = mix(d, vec3(0.10, 0.045, 0.05) * (0.5 + close.b), mix(smoothstep(0.5, 0.62, mid.b), 0.4, even) * 0.35); bump = close.b * 0.5; }
           else if (kind == 5.0 || kind == 11.0) { d *= 0.6 + 0.8 * close.b; d = mix(d, d * vec3(1.35, 1.1, 0.7), mix(smoothstep(0.45, 0.65, mid.r), 0.5, even) * 0.6); bump = close.b * 0.45; }

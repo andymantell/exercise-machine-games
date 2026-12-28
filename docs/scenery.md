@@ -20,6 +20,8 @@ It is made to be seen from a boat. Nothing here is meant to be walked round.
 | Footpaths | OpenStreetMap, 120 km, and round St Martin's Daymark an aerial photograph lined up with the land (`paths.py`, `paths_traced.json`) | where they go measured; how wide and what they are made of mostly by rule: the map seldom says |
 | Bare granite round the Daymark | 80 outlines traced by eye on two aerial photographs lined up with the land (`slabs_traced.json`, `slabs.py`) | place good to a metre or two, height off the LiDAR; how far each edge stands out of the turf is **judged by eye** |
 | Short turf round the Daymark | the same photographs (`ground_traced.json`, read by `cover.py`): the satellite's 10 m squares had it as heather | the edge is by eye |
+| Sand and weed on the seabed | four summer Sentinel-2 passes, held against the surveyed depth and the tide at each pass (`seabed.py`): sand sends light back, weed hardly any. The keyhole of sand off St Agnes, the beds off Old Grimsby and Par Beach, and the clear bay at Bryher fall where 2018 drone photographs show them | measured at 10 m, to about 15 m deep; edges and clumps in between are invented. Beds move and thin from year to year |
+| Bracken and dry grass on the Daymark's north slope | an aerial photograph of 28 June 2018, lined up with the land (`ground_traced.json`) | the edges are by eye |
 | Bracken, heather and dunes | bracken dies back to brown each winter, so it is where the ground is much greener in July than in March; heather is what is brown in both; dunes are smooth, pale ground within 90 m of a beach (`cover.py`) | measured at 10 m, with limits set by eye |
 
 Photographs (Wikimedia Commons, Geograph, listed building texts) were looked at and are not shipped.
@@ -133,6 +135,10 @@ one strip in yellow flower on Bryher, rows of vines east of Higher Town, and pol
 ones on the ridge above New Grimsby. Dense rounded dark green woods at Higher Town and in the middle of Bryher. Golden-green scrub on Carn Thomas. Palms and
 cordylines along the green at Porthcressa and in gardens. Dark pine and scrub on the south side of the Garrison.
 
+**From the air** (24 drone photographs of 2018 and 2019, each lined up and set beside the game from the same spot, 2026-12-28). Granite is grey from the spray up and dark with
+black lichen in patches on the lower cliffs, golden only near the tide. Field walls are overgrown and darker than the fields. Hedges, pines and bushes are a deep, dull green.
+Low fields behind the dunes on Bryher and Tresco are pasture: only ground the sea can reach is drawn as shore. These colours are by eye. In late September the bracken is russet: the game stays in June and July.
+
 **Shore.** From the top: a band of pale grey-white boulders or cobbles (Old Town, Green Bay, Periglis), golden-tan ones below it, black-brown weed on the lowest,
 then orange-brown weed breaking the surface for 30 to 100 m out. Sand is white when dry and honey when wet, with two dark lines of wrack along most beaches. Offshore, dark
 beds of weed over turquoise. White-grey blocks of rock armour at the east end of Porthcressa. Carns are rounded grey-pink, white and orange with lichen on top.
@@ -147,7 +153,7 @@ bash tools/scenery/fetch.sh WORK                                   # OpenStreetM
 python3 tools/scenery/extract.py WORK
 python3 tools/scenery/survey1906.py WORK tools/scenery/survey1906.json
 python3 tools/scenery/place.py WORK DTM.tif DSM.tif public/scenery/buildings.json
-python3 tools/scenery/satellite.py WORK && python3 tools/scenery/cover.py WORK DTM.tif public/scenery
+python3 tools/scenery/satellite.py WORK && python3 tools/scenery/seabed.py WORK public/scilly && python3 tools/scenery/cover.py WORK DTM.tif public/scenery
 python3 tools/scenery/paths.py WORK public/scenery                  # after cover.py
 python3 tools/scenery/quays.py DTM.tif public/scenery/quays.json       # before plants.py
 python3 tools/scenery/plants.py WORK DTM.tif DSM.tif public/scenery # after cover.py: plants grow only on ground that grows

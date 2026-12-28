@@ -1,6 +1,6 @@
 """What the ground is, and its colour, every 4 m.
 
-usage: cover.py WORKDIR DTM.tif OUTDIR   writes cover.png (class numbers) and ground.webp (albedo, sRGB)
+usage: cover.py WORKDIR DTM.tif OUTDIR   after satellite.py and seabed.py; writes cover.png (class numbers) and ground.webp (albedo, sRGB)
 Classes come from OpenStreetMap; where nothing is mapped, and between the tides, from the ground's height and
 roughness (LiDAR) and how bright it is from space. Colours are Sentinel-2's, shared out among the classes in each
 of its 10 m pixels.
@@ -47,13 +47,17 @@ def tagged(key, *values):
 
 s2 = np.load(f"{WORK}/s2.npy")
 bright = np.kron(s2.mean(0) * 1.3 + 0.01, np.ones((8 // CELL, 8 // CELL)))
-land = height > 2.7                                 # about the top of the shore: springs reach 2.5 m above mean level
+low = ndimage.label(height <= 2.7)[0]               # about the top of the shore: springs reach 2.5 m above mean level
+land = low != low[0, 0]                             # low fields behind a bank are land too: only what the sea can reach is shore
+hollow = land & (low > 0)
 shore = ~land
+seabed = ndimage.zoom(np.nan_to_num(np.load(f"{WORK}/seabed.npy"), nan=-1), 8 // CELL, order=1, grid_mode=True, mode="nearest")    # how much of it is sand
+seabed[seabed < 0] = np.nan
 cover = np.zeros((n, n), "u1")
 cover[land] = C["rough"]
 cover[land & (rough > 3.2)] = C["rock"]             # broken ground this steep on Scilly is carn, not turf
 cover[shore] = C["rock"]
-cover[shore & (rough < 0.8) & (bright > 0.12)] = C["sand"]
+cover[shore & (rough < 0.8) & np.where(np.isfinite(seabed), seabed > 0.42, bright > 0.12)] = C["sand"]
 cover[shore & (rough >= 0.8) & (rough < 1.6) & (bright > 0.12)] = C["shingle"]
 for key, values, name in (
     ("landuse", ("residential",), "garden"), ("natural", ("grassland",), "rough"), ("natural", ("scrub",), "rough"),
@@ -88,10 +92,17 @@ cover[wild & (rise > 0.24) & (summer > 0.72)] = C["bracken"]
 cover[(cover == C["grass"]) & (rise > 0.27) & (summer > 0.82)] = C["bracken"]   # mapped as meadow, but no field is brown in March
 sea, count = ndimage.label(height > -1.6)            # the sea itself stood at about -2 m: drop its wave crests
 peak = ndimage.maximum(height, sea, np.arange(count + 1))
-cover[(sea == 0) | (peak[sea] < -0.7)] = 0
+under = (sea == 0) | (peak[sea] < -0.7)
+cover[under] = 0
+cover[under & (seabed > 0.6)] = C["sand"]
+cover[under & (seabed <= 0.28)] = C["rock"]          # weed: the game puts it on all rock this low
+cover[under & (seabed > 0.28) & (seabed <= 0.6)] = C["weedy"]
 
 for a in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "ground_traced.json")))["areas"]:
     cover[burn([Polygon([(x, -z) for x, z in a["ring"]])]) & (cover != C["rock"])] = C[a["kind"]]
+
+# The game bares any wild ground this low to the rock, as on a shore. Behind a bank it is pasture.
+cover[hollow & np.isin(cover, [C[k] for k in ("rough", "grass", "heath", "bracken", "dune", "rock")])] = C["field"]
 
 # Colour: each class takes its share from the satellite pixels it fills most.
 total, weight = np.zeros((3, n, n), "f4"), np.zeros((n, n), "f4")
@@ -100,8 +111,8 @@ means = {}
 for name, i in C.items():
     if not i:
         continue
-    m = cover == i
-    if not m.any():
+    m = np.isin(cover, (i, C["weedy"])) if name == "sand" else cover == i
+    if not m.any() or name == "weedy":
         continue
     share = (m & (height > 1)).reshape(n // k, k, n // k, k).mean((1, 3)).astype("f4")
     share = ndimage.uniform_filter(share, 3) ** 4 * (share > 0)    # the pixel's neighbours count too: it is 10 m wide

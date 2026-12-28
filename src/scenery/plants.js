@@ -48,7 +48,7 @@ function hedgeCells(data) {
         const j = 0.8 + 0.4 * rand(o + i * 7 + k * 3), s = u * w * j * end, t = v * h * (v > 0.5 ? 0.88 + 0.24 * rand(o + i * 5 + k) : 1) * (0.75 + 0.25 * end);
         m.p.push(x + nx * s, y - 0.8 + t * (1 + 0.8 / h), z + nz * s);
         const l = Math.hypot(u * 2, v * 0.9); m.n.push((nx * u * 2) / l, (v * 0.9) / l, (nz * u * 2) / l);
-        const d = 0.45 + 0.55 * v, q = bank ? [0.13, 0.12, 0.06] : grey ? (martins ? [0.17, 0.2, 0.15] : [0.095, 0.125, 0.07]) : [0.05 + 0.03 * tone, 0.088 + 0.035 * tone, 0.032]; m.c.push(q[0] * d, q[1] * d, q[2] * d);
+        const d = 0.45 + 0.55 * v, q = bank ? [0.13, 0.12, 0.06] : grey ? (martins ? [0.17, 0.2, 0.15] : [0.095, 0.125, 0.07]) : [0.037 + 0.025 * tone, 0.064 + 0.028 * tone, 0.027]; m.c.push(q[0] * d, q[1] * d, q[2] * d);
       });
       if (i) for (let k = 0; k < 6; k++) { const e = at + (i - 1) * 7 + k; m.i.push(e, e + 1, e + 7, e + 1, e + 8, e + 7); }
     }
@@ -116,7 +116,7 @@ export async function createPlants(ctx, load) {
     for (const i of list) {
       const x = d[i] / 2, z = d[i + 1] / 2, h = d[i + 3] / 10, r = d[i + 4] / 10;
       P.set(x, d[i + 2] / 10 - 0.5, z); Q.setFromAxisAngle(up, rand(i) * 6.28); const wide = kind === 3 ? 1.5 / r : 0.85 + 0.35 * rand(i + 3); S.set(r * 1.25 * wide, h * 1.02 + 0.5, r * 1.25 * (kind === 3 ? wide : 2.05 - wide)); M.compose(P, Q, S);
-      const v = 0.75 + 0.5 * rand(i + 9); kind === 1 ? C.setRGB(0.056 * v, 0.086 * v, 0.038 * v) : kind === 2 ? C.setRGB(0.1 * v, 0.135 * v, 0.05 * v) : kind === 3 ? C.setRGB(0.13 * v, 0.18 * v, 0.08 * v) : C.setRGB(0.068 * v, 0.112 * v, 0.038 * v);
+      const v = 0.75 + 0.5 * rand(i + 9); kind === 1 ? C.setRGB(0.043 * v, 0.066 * v, 0.033 * v) : kind === 2 ? C.setRGB(0.066 * v, 0.092 * v, 0.038 * v) : kind === 3 ? C.setRGB(0.13 * v, 0.18 * v, 0.08 * v) : C.setRGB(0.047 * v, 0.076 * v, 0.031 * v);
       full.setMatrixAt(k, M); full.setColorAt(k, C); k++;
     }
     full.computeBoundingSphere();

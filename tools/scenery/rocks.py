@@ -29,7 +29,7 @@ def read(path):
 
 cover = np.kron(np.array(Image.open(f"{OUT}/cover.png")), np.ones((CELL, CELL), "u1"))
 is_ = lambda *names: np.isin(cover, [CLASSES.index(n) for n in names])
-rock, open_ground = is_("rock", "shingle"), is_("heath", "rough", "bracken", "dune", "none", "sand")
+rock, open_ground = is_("rock", "shingle"), is_("heath", "rough", "bracken", "dune", "none", "sand", "weedy")
 h = read(DTM)
 top = read(DSM)
 h = np.where(rock & (top - h < 4), np.maximum(h, top), h)  # the ground model shaves boulders off; the surface has them
@@ -40,7 +40,7 @@ traced = rasterize([(Polygon([(p[0] - X0, p[1] - Z0) for p in s["ring"]]).buffer
 
 d = h - ndimage.gaussian_filter(h, 3)
 peak = (d == ndimage.maximum_filter(d, 3)) & (h > -1.0) & ~quay & ~traced
-peak &= (rock & (d > 0.55)) | (open_ground & (d > 0.7))
+peak &= (rock & (d > np.where(h > 2.7, 0.38, 0.5))) | (open_ground & (d > 0.55))
 j, i = np.nonzero(peak)
 D = d[j, i]
 # how wide: the first ring round it where the ground has dropped to a third of the height it stands proud
