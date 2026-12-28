@@ -137,7 +137,7 @@ p[4] = np.clip(p[4], -math.radians(89.8), math.radians(89.8))   # fitted a hair 
 sy, cy, sp, cp, *_ = turn(p)
 eye = [*p[:3], p[0] + 200 * cp * sy, p[1] + 200 * sp, p[2] - 200 * cp * cy]
 pose = {"eye": np.round(p[:3], 2).tolist(), "face": round(math.degrees(p[3]), 3), "tip": round(math.degrees(p[4]), 3), "roll": round(math.degrees(p[5]), 3), "focal": round(p[6], 1), "stretch": round(p[7], 3),
-        "view": {"eye": np.round(eye, 2).tolist(), "angle": round(2 * math.degrees(math.atan(H / 2 / p[6] / p[7])), 2)}}
+        "view": {"by": "claude", "eye": np.round(eye, 2).tolist(), "angle": round(2 * math.degrees(math.atan(H / 2 / p[6] / p[7])), 2)}}
 if abs(pose["roll"]) > 0.1 and not ROUNDED:
     pose["view"]["tilt"] = pose["roll"]
 json.dump(pose, open(f"{OUT}.json", "w"), indent=1)

@@ -1849,7 +1849,7 @@
    "cover": "slate"
   },
   "w232913841": {
-   "wall": "cream",
+   "wall": "yellow",
    "cover": "slate"
   },
   "w992433949": {
@@ -1925,8 +1925,8 @@
    "cover": "scantle"
   },
   "w992433960": {
-   "wall": "cream",
-   "cover": "felt"
+   "wall": "granite",
+   "cover": "scantle"
   },
   "w992433956": {
    "wall": "white",
@@ -3333,7 +3333,8 @@
    "cover": "asbestos"
   },
   "w992434026": {
-   "cover": "asbestos"
+   "cover": "asbestos",
+   "wall": "white"
   },
   "w775546615": {
    "wall": "cream",
@@ -3399,7 +3400,7 @@
    "cover": "felt"
   },
   "w992434200": {
-   "wall": "white"
+   "wall": "granite"
   },
   "w992433994": {
    "wall": "white",
