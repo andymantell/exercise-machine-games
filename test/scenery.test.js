@@ -96,3 +96,15 @@ test('every footpath is found from the ground beside it, and no cell has too man
   for (const [, , ...p] of paths) for (let i = 0; i + 3 < p.length; i += 2) { const x = (p[i] + p[i + 2]) / 20, z = (p[i + 1] + p[i + 3]) / 20; if (Math.abs(x + 1024) < 6900 && Math.abs(z + 1536) < 6900) assert.ok(near(x, z) < 0.1); }
   assert.ok(near(4173.5, -5970) < 2, 'the pale path south of the Daymark, as the photograph has it');
 });
+
+test('bare granite faces up and lies on the land', () => {
+  const { at, xyz, index } = JSON.parse(readFileSync(new URL('../public/scenery/slabs.json', import.meta.url)));
+  const p = (i) => [xyz[i * 3] / 100, xyz[i * 3 + 1] / 100, xyz[i * 3 + 2] / 100];
+  assert.ok(index.every((i) => i * 3 + 2 < xyz.length) && Math.hypot(at[0] - 4188, at[2] + 6098) < 120);
+  let under = 0;
+  for (let i = 0; i < index.length; i += 3) {
+    const [a, b, c] = [p(index[i]), p(index[i + 1]), p(index[i + 2])];
+    if ((b[2] - a[2]) * (c[0] - a[0]) - (b[0] - a[0]) * (c[2] - a[2]) < -0.02) under++; // a broken edge may lean out
+  }
+  assert.ok(under < index.length / 3 * 0.02, `${under} faces look down`);
+});

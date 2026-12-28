@@ -1,9 +1,9 @@
 // The photo map: Scilly on one side, a photograph on the other, and lines between them.
-// Saved in the page's own store: photos/<id> { asset, thumb, w, h, name, bytes, year, note, taken, at, view, shot }, view being the
+// Saved in the page's own store: photos/<id> { asset, thumb, w, h, name, bytes, year, note, credit, link, taken, at, view, shot }, view being the
 // 3D view that Andy lined the whole photo up with { eye, angle }, shot what the file says of the camera (camera.js) (docs/photo-map.md)
 // and links/<photo>_<thing> { photo, thing, label, x, y, note, at }, x and y as fractions of the photo's width and height,
 // and comments/<id>, conversations with Claude (comments.js). The 3D view is world.js.
-import { angleOf, paneAngle, photoAngle, readCamera } from './camera.js';
+import { angleOf, holds, paneAngle, photoAngle, readCamera } from './camera.js';
 import { createComments } from './comments.js';
 {
 const $ = (id) => document.getElementById(id);
@@ -270,25 +270,34 @@ async function three(yes, t = sel && thing(sel)) {
 let hinted = false;
 
 // ---- a whole photo at once: laid over the 3D view, which is moved until the two agree
-let laid = null;
+let laid = null, laidAt = null, byHand = false; // the line-up as it was put up, and whether it has been moved by hand since
 const rectOf = (p) => { const W = $('world').clientWidth, H = $('world').clientHeight, k = Math.min(W / p.w, H / p.h), w = p.w * k / W, h = p.h * k / H; return [(1 - w) / 2, (1 - h) / 2, (1 + w) / 2, (1 + h) / 2]; };
-function cover() { const p = photos.get(laid); if (!p) return; const [l, t, r, b] = rectOf(p); Object.assign($('over').style, { left: `${l * 100}%`, top: `${t * 100}%`, width: `${(r - l) * 100}%`, height: `${(b - t) * 100}%`, opacity: $('l-see').value / 100 }); }
+function cover() { const p = photos.get(laid); if (!p) return; world.fade($('l-see').value / 100); const [l, t, r, b] = rectOf(p); Object.assign($('over').style, { left: `${l * 100}%`, top: `${t * 100}%`, width: `${(r - l) * 100}%`, height: `${(b - t) * 100}%`, opacity: $('l-see').value / 100 }); }
 const angle = () => 98 - $('l-lens').value, tall = (p) => { const [, t, , b] = rectOf(p); return b - t; }; // what the photo sees from top to bottom: further along the slider is a longer lens
-const setLens = () => { const p = photos.get(laid); if (p && world) world.lens(paneAngle(angle(), tall(p))); }; // whatever the shape of the window
+const setLens = () => { const p = photos.get(laid); if (p && world) world.lens(p.view?.round ? angle() : paneAngle(angle(), tall(p))); }; // whatever the shape of the window
 const angleIn = ({ view: v, shot, w, h }) => v?.angle ?? (v ? photoAngle(v.lens, v.rect[3] - v.rect[1]) : shot?.lens35 ? angleOf(shot.lens35, w, h) : 50);
 function lay(id) {
   const was = laid; laid = id && shown && world && photos.has(id) ? id : null; $('lay').hidden = $('over').hidden = !laid; $('match').hidden = !!laid || !cur || !shown || !world; $('boxed').hidden = $('pins3').hidden = !!laid || !shown || !world;
-  if (!laid) { if (was) { world.lens(); card(); } return; }
-  const p = photos.get(id); choose(null); $('over').src = blob(p.asset); $('l-drop').hidden = !p.view; $('l-lens').value = 98 - angleIn(p); cover(); setLens();
-  $('l-how').textContent = p.view ? 'Slide Photo to fade between the two. If it is off, move the 3D view and save it again.' : p.shot?.at ? 'Started from where the file says it was taken, which can be 10 m or more out. Move the 3D view until it sits under the photo.' : 'Move the 3D view until it sits under the photo. Roughly is fine.';
+  if (!laid) { if (was) { world.wrap(null); world.lens(); card(); } return; }
+  const p = photos.get(id); choose(null); $('over').hidden = !!p.view?.round; world.wrap(p.view?.round ? blob(p.asset) : null, p); $('over').src = blob(p.asset); $('l-lens').value = 98 - angleIn(p); cover(); setLens();
+  $('l-how').textContent = p.view ? 'Slide Photo to fade between the two.' : p.shot?.at ? 'Started from where the file says it was taken, which can be 10 m or more out. Move the 3D view until it sits under the photo.' : 'Move the 3D view until it sits under the photo. Roughly is fine.';
   $('l-stop').textContent = p.view ? 'Close' : 'Cancel';
+  $('l-save').hidden = !!p.view; laidAt = JSON.stringify(p.view || null); byHand = false;
   if (p.view) world.stand(p.view.eye); else if (p.shot?.at) world.start(p.shot);
 }
-$('match').onclick = () => lay(cur); $('l-stop').onclick = () => lay(null); $('l-see').oninput = cover; $('l-lens').oninput = setLens;
-$('l-save').onclick = () => { const id = laid, p = photos.get(id); if (!ready) return toast('Not connected yet, so nothing can be saved.'); world.hold(); save('view', { eye: world.where(), angle: angle() }); lay(null); toast('Saved. Claude can work out what is in it from that.'); };
-$('l-drop').onclick = () => { save('view', null); lay(null); };
+// A line-up saved elsewhere, by Claude say, while it is on show: the view goes over to it, unless it is being moved by hand here.
+function follow() {
+  const p = laid && photos.get(laid), now = p && JSON.stringify(p.view || null); if (!p?.view || now === laidAt) return; laidAt = now;
+  if (byHand) return toast('This line-up has just been updated. Close it and open it again to see the new one.');
+  $('l-lens').value = 98 - angleIn(p); setLens(); world.stand(p.view.eye, true); toast('The line-up has just been updated.');
+}
+function touched() { if (laid) { byHand = true; $('l-save').hidden = false; } } // only then is there something to save
+for (const e of ['pointerdown', 'wheel']) $('world').addEventListener(e, touched, { passive: true }); $('l-lens').addEventListener('input', touched);
+$('match').onclick = () => lay(cur); $('l-stop').onclick = () => { lay(null); info(); }; $('l-see').oninput = cover; $('l-lens').oninput = setLens;
+$('l-save').onclick = () => { const id = laid, p = photos.get(id); if (!ready) return toast('Not connected yet, so nothing can be saved.'); world.hold(); save('view', { eye: world.where(), angle: angle(), ...(p.view?.round && { round: p.view.round }) }); lay(null); toast('Saved. Claude can work out what is in it from that.'); };
 new ResizeObserver(() => { cover(); setLens(); }).observe($('world'));
-$('lined').onclick = async () => { const id = cur; if (!shown) await three(true); if (cur === id) lay(id); };
+async function lineup(id) { if (!shown) await three(true); if (cur === id && shown) { lay(id); info(); } }
+$('lined').onclick = () => lineup(cur);
 $('three').onclick = () => three(!shown);
 $('pins3').onclick = () => { pinned = !pinned; $('pins3').classList.toggle('on', pinned); $('pins3').setAttribute('aria-pressed', pinned); $('pins3').textContent = pinned ? 'Hide the grades' : 'Show the grades'; pins3(); if (pinned) toast('Pink is poor, amber is fair, green is good. Red has a comment.'); };
 
@@ -415,9 +424,10 @@ function home() {
 function info() {
   const p = photos.get(cur); if (!p) return; const all = of(cur), ids = list().map((e) => e[0]), at = ids.indexOf(cur), n = all.length;
   $('where').textContent = `${at + 1} of ${ids.length}`; $('prev').disabled = at <= 0; $('next').disabled = at >= ids.length - 1; $('undo').disabled = !undos.length;
-  $('lined').hidden = !p.view;
-  $('sum').textContent = `${p.year || yearOf(p) ? `${p.year || yearOf(p)}. ` : ''}${n ? `${n} matched` : 'Year and notes'}`;
-  for (const f of ['year', 'note']) if (document.activeElement !== $(f)) $(f).value = p[f] || '';
+  $('lined').hidden = !p.view || laid === cur; $('holds').textContent = holds(p); $('doing').hidden = !p.status || p.status === 'Lined up.'; $('doing').textContent = p.status ? `Claude: ${p.status}` : '';
+  $('sum').textContent = `${p.year || yearOf(p) ? `${p.year || yearOf(p)}. ` : ''}${n ? `${n} matched` : 'Year, notes and credit'}`;
+  for (const f of ['year', 'note', 'credit', 'link']) if (document.activeElement !== $(f)) $(f).value = p[f] || '';
+  const from = /^https?:\/\/\S+$/i.test(p.link || '') ? p.link : ''; $('source').hidden = !from; if (from) { $('source').href = from; $('source').textContent = `Open where it came from (${new URL(from).hostname})`; }
   $('year').placeholder = p.taken ? p.taken.slice(0, 4) : 'about 1985'; $('exif').textContent = p.taken && !p.year ? `Taken as ${p.taken.slice(0, 4)}, from the file's date of ${p.taken}. Type another year if that is only when it was scanned.` : '';
   if ($('links').contains(document.activeElement) && document.activeElement.tagName === 'INPUT') return;
   $('links').replaceChildren(...all.map((l, i) => {
@@ -426,15 +436,15 @@ function info() {
   }));
 }
 let saving; const save = (f, v) => { const id = cur, p = photos.get(id); if (!p || !ready || (p[f] || '') === v) return; photos.set(id, { ...p, [f]: v }); db.doc(`photos/${id}`).update({ [f]: v }).catch(failed); changed(); };
-for (const f of ['year', 'note']) $(f).addEventListener('change', (e) => save(f, e.target.value.trim()));
-function changed() { sortThings(); pins3(); if (cur && !photos.has(cur)) return show(null); if (cur) { info(); pins(); } else home(); if (sel) card(); draw(); }
+for (const f of ['year', 'note', 'credit', 'link']) $(f).addEventListener('change', (e) => save(f, e.target.value.trim()));
+function changed() { follow(); sortThings(); pins3(); if (cur && !photos.has(cur)) return show(null); if (cur) { info(); pins(); } else home(); if (sel) card(); draw(); }
 function show(id) {
   if (cur !== id) { undos = []; wait = null; active = null; }
   cur = id; sel = null; lay(null); $('photo').hidden = !id; $('home').hidden = !!id; $('del').textContent = 'Delete this photo'; armed = false;
   card(); if (!id) { home(); draw(); return; }
   $('info').open = innerWidth > 760; pic.src = blob(photos.get(id).asset); info(); hint(); fit();
 }
-function open(id) { show(id); const on = of(id).map((l) => thing(l.thing)); if (on.length) flyTo(on, 60); }
+function open(id) { show(id); if (photos.get(id).view) return lineup(id); const on = of(id).map((l) => thing(l.thing)); if (on.length) flyTo(on, 60); }
 let armed = false;
 $('del').onclick = async () => {
   if (!armed) { armed = true; const n = of(cur).length; $('del').textContent = n ? `Delete the photo and its ${n} line${n > 1 ? 's' : ''} for good?` : 'Delete it for good?'; return; }
@@ -455,8 +465,8 @@ async function add(files) {
     toast(`Adding photo ${i + 1} of ${files.length}`, true);
     const twin = list().find(([, p]) => p.name === f.name && p.bytes === f.size); if (twin) { same = twin[0]; continue; }
     try {
-      const img = await createImageBitmap(f), { taken, shot } = await camera(f).catch(() => ({ taken: '', shot: null })), plain = /^image\/(jpeg|png|webp)$/.test(f.type) && f.size < 4e6;
-      const big = plain ? { w: img.width, h: img.height, blob: f } : await shrink(img, 3600, 0.9), small = await shrink(img, 360, 0.8); img.close();
+      const img = await createImageBitmap(f), { taken, shot } = await camera(f).catch(() => ({ taken: '', shot: null })), plain = /^image\/(jpeg|png|webp)$/.test(f.type) && f.size < 1.5e6;
+      const big = plain ? { w: img.width, h: img.height, blob: f } : await shrink(img, 3200, 0.85), small = await shrink(img, 360, 0.8); img.close();
       const a = await assets.upload(big.blob), t = await assets.upload(small.blob), ref = db.collection('photos').doc();
       const row = { asset: a.id, thumb: t.id, w: big.w, h: big.h, name: f.name, bytes: f.size, year: '', note: '', taken, ...(shot && { shot }), at: Date.now() - i * 1e5 };
       await ref.set(row); photos.set(ref.id, row); added.push(ref.id); changed();
@@ -466,11 +476,24 @@ async function add(files) {
   if (bad.length) toast(`Not added: ${bad.join(', ')}. The reason: ${why}.`); else toast(added.length ? `${added.length} added` : 'You have added that one before');
   const go = added[0] || same; if (go) open(go);
 }
+// A page here cannot read other sites, so a link waits in `wants` until Claude has fetched the photo, with what its file and its page say of it.
+const wants = new Map();
+function waiting() {
+  $('wants').replaceChildren(...[...wants].sort(([, a], [, b]) => b.at - a.at).map(([id, w]) => { let name = w.url; try { const u = new URL(w.url); name = `${u.hostname}: ${decodeURIComponent(u.pathname.split('/').pop() || u.pathname)}`; } catch { /* as typed */ }
+    return make('li', {}, make('span', { textContent: `${name}. ${w.status || 'Waiting for Claude to fetch it.'}` }), make('button', { className: 'x', textContent: '×', ariaLabel: `Take away the link to ${name}`, onclick: () => db.doc(`wants/${id}`).delete().catch(failed) })); }));
+}
+async function want(url) {
+  if (!ready) return toast('Not connected yet, so nothing can be saved.');
+  if ([...wants.values()].some((w) => w.url === url) || list().some(([, p]) => p.link === url)) return toast('You have added that one before');
+  try { await db.collection('wants').doc().set({ url, at: Date.now() }); toast('Link saved for Claude to fetch.'); } catch (e) { failed(e); }
+}
+$('byurl').onsubmit = (e) => { e.preventDefault(); const u = $('url').value.trim(); if (/^https?:\/\/\S+$/i.test(u)) { want(u); $('url').value = ''; } else toast('That is not a link to a photo.'); };
 $('add').onclick = $('add2').onclick = () => $('file').click();
 $('file').onchange = (e) => { add(e.target.files); e.target.value = ''; };
 // Ctrl+V: into the comment being written, if one is, or else among the photos.
 addEventListener('paste', (e) => {
-  const f = [...(e.clipboardData?.items || [])].filter((x) => x.kind === 'file' && x.type.startsWith('image/')).map((x) => x.getAsFile()).filter(Boolean); if (!f.length) return;
+  const typed = /INPUT|TEXTAREA/.test(e.target.tagName), text = e.clipboardData?.getData('text/plain').trim() || '';
+  const f = [...(e.clipboardData?.items || [])].filter((x) => x.kind === 'file' && x.type.startsWith('image/')).map((x) => x.getAsFile()).filter(Boolean); if (!f.length) { if (!typed && !talk.shown() && /^https?:\/\/\S+$/i.test(text)) { e.preventDefault(); want(text); } return; }
   e.preventDefault(); if (talk.shown()) return talk.attach(f[0]).catch(() => toast('This browser cannot read that picture. Save it as a JPEG and add it instead.'));
   add(f.map((x, i) => new File([x], `pasted-${Date.now()}-${i}.${x.type.split('/')[1]}`, { type: x.type })));
 });
@@ -515,6 +538,7 @@ async function connect() {
   const due = new Set([photos, links]); const got = (into) => (snap) => { into.clear(); for (const d of snap.docs) into.set(d.id, into === links ? { ...d.data(), id: d.id } : d.data()); if (!snap.metadata.fromCache && due.delete(into) && !due.size) { ready = true; clearTimeout(slow); $('toast').hidden = !busy; } if (!pinDrag) changed(); };
   const lost = (e) => { clearTimeout(slow); ready = false; toast(`The connection to your photos was lost (${e.code}). Reload the page to carry on.`, true); };
   db.collection('photos').onSnapshot(got(photos), lost); db.collection('links').onSnapshot(got(links), lost);
+  db.collection('wants').onSnapshot((snap) => { wants.clear(); for (const d of snap.docs) wants.set(d.id, d.data()); waiting(); }, lost);
 }
 document.fonts?.ready.then(draw);
 loadMap().catch(() => { $('total').textContent = 'The map did not load. Reload the page to try again.'; });

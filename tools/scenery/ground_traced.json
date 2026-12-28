@@ -1,0 +1,6 @@
+{
+ "about": "Kinds of ground (cover_grid.py) seen on photographs lined up with the land, where the satellite's 10 m squares are too coarse. By eye, game metres.",
+ "areas": [
+  {"from": "Aerial photographs of St Martin's Daymark, 28 June 2018: short turf and low growth among the slabs, not heather", "kind": "grass", "ring": [[4148, -6112], [4160, -6126], [4192, -6134], [4222, -6126], [4232, -6096], [4228, -6070], [4208, -6062], [4196, -6066], [4184, -6070], [4168, -6074], [4152, -6088]]}
+ ]
+}

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { angleOf, paneAngle, photoAngle, readCamera, toGame } from '../tools/photomap/page/camera.js';
+import { angleOf, holds, paneAngle, photoAngle, readCamera, toGame } from '../tools/photomap/page/camera.js';
 
 // A JPEG's opening, with what a drone writes: made here, as no photo of Andy's goes in the repo.
 function drone() {
@@ -30,4 +30,12 @@ test('the lens is the same whatever the shape of the window', () => {
   for (const part of [0.3, 0.44, 1]) assert.ok(Math.abs(photoAngle(paneAngle(51.6, part), part) - 51.6) < 1e-9);
   assert.ok(paneAngle(51.6, 0.4376) > 90);
   assert.ok(Math.hypot(toGame(49.93, -6.3)[0] - 1521, toGame(49.93, -6.3)[1] + 2179) < 1);
+});
+
+test('the page says whether a photo can be placed from its file alone', () => {
+  assert.match(holds({ shot: readCamera(drone()).shot }), /GPS.*enough/);
+  assert.match(holds({ shot: { at: [0, 0] } }), /probably/);
+  assert.match(holds({ shot: null }), /does not say where.*roughly/);
+  assert.match(holds({ shot: { lens35: 24 } }), /only the lens/);
+  assert.equal(holds({ view: {}, shot: null }), 'Lined up.');
 });

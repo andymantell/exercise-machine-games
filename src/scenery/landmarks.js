@@ -5,7 +5,7 @@ import { addBuilding, COVERS, lin, WALLS } from './buildings.js';
 import { LAYER } from './textures.js';
 
 const paint = (hex, layer = LAYER.render) => ({ layer, color: lin(hex) });
-const WHITE = paint(0xf4f2ec), RED = paint(0xb3262a), BLACK = paint(0x1c1d1f), GLASS = paint(0x8fa3ad, LAYER.glasshouse), DARK = paint(0x14171a), LEAD = paint(0x6d7072), STEEL = paint(0x8b9093);
+const WHITE = paint(0xf4f2ec), BLACK = paint(0x1c1d1f), GLASS = paint(0x8fa3ad, LAYER.glasshouse), DARK = paint(0x14171a), LEAD = paint(0x6d7072), STEEL = paint(0x8b9093);
 const GRANITE = WALLS.granite, DRESSED = WALLS.ashlar;
 
 // A block of a building in a turned frame: walls from `foot` to `eave`, roof to `ridge` (roofs.js for the kinds).
@@ -88,10 +88,43 @@ function lathe(m, x, z, segments, sides) { // segments: [[r, y], look for the pa
 
 // ---- Seamarks -------------------------------------------------------------------------------------------------------
 
-function daymark(m) { // 1683; red and white bands since the 19th century, measured off an aerial photograph
-  const x = 4188.5, z = -6098.5, y = 48.1, H = 11.4, R = 2.2, cylinder = 0.513;
-  const r = (t) => (t <= cylinder ? R : R * (1 - (t - cylinder) / (1 - cylinder)) + 0.06), bands = [[0.178, WHITE], [0.33, RED], [cylinder, WHITE], [0.655, RED], [0.843, WHITE], [1, RED]];
-  lathe(m, x, z, [[[R + 0.1, y - 1.2]], [[R, y + 0.3], WHITE], ...bands.map(([t, look]) => [[r(t), y + 0.3 + t * H], look])], 28);
+function daymark(m) { // 1683; red and white bands since the 19th century. Measured off two aerial photographs: a drum that draws in a little, a ledge of bare stone, a blunt cone
+  const x = 4188.5, z = -6098.5, red = paint(0xe2566a), stone = paint(0x8d7a62, LAYER.concrete);
+  lathe(m, x, z, [[[2.26, 47]], [[2.14, 50.52], WHITE], [[2.11, 52.11], red], [[2.04, 54.23], WHITE], [[2.04, 54.3], stone], [[1.91, 54.36], stone], [[1.43, 55.69], red], [[0.72, 57.8], WHITE], [[0.27, 59.56], red], [[0, 59.6], red]], 32);
+  for (let i = 0; i < 44; i++) { // two rough rings of flat stones round its foot, nearly level with the turf
+    const outer = i % 2, t = (i / 44) * Math.PI * 2, k = Math.sin(i * 12.9), l = Math.sin(i * 7.3), r = 2.45 + 0.42 * outer + 0.1 * k;
+    m.box({ x: x + Math.cos(t) * r, z: z + Math.sin(t) * r, a: t + 0.3 * l, l: 0.42 + 0.1 * l, w: 0.62 + 0.14 * k, y0: 47.2, y1: 48.24 - 0.1 * outer + 0.05 * l, ...GRANITE });
+  }
+}
+function trigPillar(m) { // the standard concrete one, about 1.2 m high; its place is off a photograph
+  const x = 4190.24, z = -6086.4, y = 46.08, a = 0.55, look = paint(0xd6d2c6, LAYER.concrete), c = Math.cos(a), s = Math.sin(a);
+  const at = (r, up) => [[-r, -r], [r, -r], [r, r], [-r, r]].map(([p, q]) => [x + p * c - q * s, y + up, z + p * s + q * c]), low = at(0.31, -0.4), top = at(0.18, 1.2);
+  m.poly([...top].reverse(), look); top.forEach((p, i) => { const j = (i + 1) % 4; m.poly([p, top[j], low[j], low[i]], look); });
+}
+
+// The ruin east of the Daymark and the concrete slab by it. Where the walls stand is off the map and the LiDAR; their tops, off
+// the same photograph. What the building was is not known here.
+function ragged(m, line, tops, w = 0.55, foot = 0.6) { // line: [x, z, ground]; tops: how high it stands, evenly along each stretch
+  for (let i = 1; i < line.length; i++) {
+    const [x0, z0, y0] = line[i - 1], [x1, z1, y1] = line[i], len = Math.hypot(x1 - x0, z1 - z0), nx = -(z1 - z0) / len, nz = (x1 - x0) / len, n = Math.max(3, Math.round(len / 0.28)), t = tops[i - 1];
+    const high = (s) => { const k = s * (t.length - 1), j = Math.min(t.length - 2, Math.floor(k)); return t[j] + (t[j + 1] - t[j]) * (k - j); };
+    const post = Array.from({ length: n + 1 }, (_, k) => { // the two faces at the foot and at the top, each course a bit out of true
+      const s = k / n, q = (e) => Math.sin(k * 2.7 * e + i * 4.1 + x0 * e), x = x0 + (x1 - x0) * s, z = z0 + (z1 - z0) * s, y = y0 + (y1 - y0) * s, h = y + high(s);
+      const P = (side, d, up) => [x + nx * side * d, up, z + nz * side * d];
+      return [P(-1, w / 2 + 0.05 * q(1), y - foot), P(-1, w * 0.42 + 0.05 * q(1.7), h + 0.12 * q(1.3)), P(1, w * 0.42 + 0.05 * q(2.3), h + 0.12 * q(1.9)), P(1, w / 2 + 0.05 * q(0.7), y - foot)];
+    });
+    const face = (a, b, c) => m.poly([a, b, c], GRANITE), quad = (a, b, c, d) => { face(a, b, c); face(a, c, d); };
+    for (let k = 0; k < n; k++) { const a = post[k], b = post[k + 1]; for (let e = 0; e < 3; e++) quad(a[e], a[e + 1], b[e + 1], b[e]); }
+    const [a, b] = [post[0], post[n]]; quad(a[3], a[2], a[1], a[0]); quad(...b);
+  }
+}
+function daymarkRuin(m) {
+  ragged(m, [[4220.1, -6078.7, 44.4], [4218.2, -6082.3, 44.7], [4215.9, -6081, 44.85]], [[0.9, 1.5, 1.7, 1.6], [1.5, 1.95, 1.9, 1.3]]); // the corner on the left of the doorway
+  ragged(m, [[4214.7, -6080.4, 44.87], [4212, -6079, 44.87], [4215.1, -6072.9, 44.35], [4216, -6073.4, 44.3]], [[0.6, 1.6, 1.9, 1.9], [2.8, 2.7, 1.7, 1.5, 1.2, 1.2, 1.3, 1.4, 1.5], [1.4, 1]]);
+  ragged(m, [[4217.4, -6074.1, 44.33], [4221.4, -6076.2, 44.25], [4220.9, -6077.3, 44.33]], [[1.6, 1.6, 1.2, 0.8], [0.7, 0.4]]);
+  ragged(m, [[4221.9, -6091.2, 44.75], [4219.8, -6089.6, 44.85]], [[1.1, 1.3, 1.2]], 1.6); // a stump on its own
+  const top = [[4217.7, 46.05, -6118.2], [4218.9, 46.02, -6116.4], [4216, 45.98, -6114.5], [4214.8, 46.05, -6116.3]], look = paint(0xc9c6bc, LAYER.concrete), low = top.map(([x, y, z]) => [x, y - 0.5, z]);
+  m.poly([...top].reverse(), look); top.forEach((p, i) => { const j = (i + 1) % 4; m.poly([low[i], low[j], top[j], p], look); m.poly([p, top[j], low[j], low[i]], look); });
 }
 
 function bishopRock(m, year) {
@@ -320,6 +353,8 @@ function telegraphMasts(m) {
 // What stands, and from when. A year is given only where a source gives one.
 export const LANDMARKS = [
   { name: "St Martin's Daymark", from: 1683, at: [4188, -6098], make: daymark },
+  { name: 'Trig pillar by the Daymark', from: 1936, at: [4190, -6086], make: trigPillar },
+  { name: 'Ruin by the Daymark', from: 0, at: [4216, -6078], make: daymarkRuin },
   { name: 'Bishop Rock Lighthouse', from: 1887, at: [-9294, 3558], make: bishopRock },
   { name: 'Round Island Lighthouse', from: 1887, at: [183, -7718], make: roundIsland },
   { name: 'St Agnes Lighthouse', from: 1680, at: [-1980, 1798], make: stAgnesLight },

@@ -5,6 +5,7 @@ usage: rocks.py DTM.tif DSM.tif SCENERYDIR   reads cover.png and quays.json ther
 rocks.bin: x, z (half metres), top above mean sea level, height it stands proud, radius (decimetres) each; biggest first.
 """
 import json
+import os
 import sys
 
 import numpy as np
@@ -34,9 +35,11 @@ top = read(DSM)
 h = np.where(rock & (top - h < 4), np.maximum(h, top), h)  # the ground model shaves boulders off; the surface has them
 ring = [(Polygon([(p[0] - X0, p[1] - Z0) for p in q["ring"]]).buffer(7), 1) for q in json.load(open(f"{OUT}/quays.json"))["quays"]]
 quay = rasterize(ring, h.shape, dtype="u1") > 0
+traced = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "slabs_traced.json")))["slabs"]  # drawn by slabs.py
+traced = rasterize([(Polygon([(p[0] - X0, p[1] - Z0) for p in s["ring"]]).buffer(0.7), 1) for s in traced], h.shape, dtype="u1") > 0
 
 d = h - ndimage.gaussian_filter(h, 3)
-peak = (d == ndimage.maximum_filter(d, 3)) & (h > -1.0) & ~quay
+peak = (d == ndimage.maximum_filter(d, 3)) & (h > -1.0) & ~quay & ~traced
 peak &= (rock & (d > 0.55)) | (open_ground & (d > 0.7))
 j, i = np.nonzero(peak)
 D = d[j, i]
