@@ -64,7 +64,7 @@ function layer(ctx, { colour, kinds, noise, paths }, heights, { cell, out }) {
         vec4 broad = textureLod(uNoise, xz * 0.0071, 0.0), mid = textureLod(uNoise, xz * 0.031, 0.0), close = textureLod(uNoise, xz * 0.17, 0.0);
         vec2 at = xz + (vec2(mid.r, broad.r) - 0.5) * 9.0 + (vec2(close.r, close.b) - 0.5) * 3.0; float kind = floor(textureLod(uKinds, (at - GRID.xy) / GRID.z, 0.0).r * 255.0 + 0.5);
         vec3 c = textureLod(uGround, (mix(xz, at, 0.6) - GRID.xy) / GRID.z, 0.0).rgb;
-        if (kind == 5.0 || kind == 11.0) { tall = 0.16 + 0.34 * close.b * close.b + 0.12 * mid.b; c *= 0.6 + 0.8 * close.b; c = mix(c, c * vec3(1.35, 1.1, 0.7), smoothstep(0.45, 0.65, mid.r) * 0.6); }
+        if (kind == 5.0 || kind == 11.0) { tall = 0.16 + 0.34 * close.b * close.b + 0.12 * mid.b; c *= 0.6 + 0.8 * close.b; c = mix(c, c * vec3(1.35, 1.1, 0.7), smoothstep(0.45, 0.65, mid.r) * 0.35) * (luck.z * 0.7 + mid.g * 0.5 > 0.86 ? vec3(1.3, 1.18, 0.85) : vec3(0.76, 0.98, 0.72)); } // green, with last year's straw standing in it
         else if (kind == 6.0) { tall = 0.045 + 0.03 * close.b; wide = 0.005; c *= (0.82 + 0.36 * close.b * (0.6 + 0.8 * close.a)) * vec3(2.0, 1.85, 1.35); }
         else if (kind == 7.0 || kind == 10.0) { tall = (kind == 7.0 ? 0.10 : 0.07) + 0.07 * close.b; c *= 0.82 + 0.36 * close.b * (0.6 + 0.8 * close.a); }
         else if (kind == 14.0) { tall = 0.35 + 0.4 * close.b; thick = 0.35 + 0.65 * smoothstep(0.3, 0.6, close.b); c = mix(c * 1.1, vec3(0.115, 0.13, 0.055), 0.75) * (0.6 + 0.8 * close.b); }
