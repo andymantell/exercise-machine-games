@@ -1,13 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { addBuildings, COVERS, meshCells, WALLS } from '../src/scenery/buildings.js';
+import { addBuilding, addBuildings, COVERS, meshCells, unpack, WALLS } from '../src/scenery/buildings.js';
 import { addLandmarks, LANDMARKS } from '../src/scenery/landmarks.js';
 import { Mesh } from '../src/scenery/mesh.js';
 import { GRID, sortPaths } from '../src/scenery/paths.js';
 import { addQuays, carver, quaysOf } from '../src/scenery/quays.js';
 import { addWall } from '../src/scenery/walls.js';
-import { FAR, NEAR, PLAIN, Squares, WIDE } from '../src/scenery/squares.js';
+import { CLOSE, DETAIL, FAR, NEAR, PLAIN, Squares, WIDE } from '../src/scenery/squares.js';
 import { roofAt, roofFaces } from '../src/scenery/roofs.js';
 
 const file = JSON.parse(readFileSync(new URL('../public/scenery/buildings.json', import.meta.url)));
@@ -115,10 +115,28 @@ test('squares hold every building once at each level, less far off, and follow t
   const s = new Squares({ buildings: file, quays: read('quays'), walls: read('walls') });
   const sum = (year, side, level) => s.keys(year).built[side].reduce((n, key) => n + s.build({ kind: 'built', key, side, level, year }).index.length / 3, 0);
   const near = sum(2026, NEAR, PLAIN), wide = sum(2026, WIDE, PLAIN), far = sum(2026, WIDE, FAR);
-  assert.equal(near, wide); assert.ok(far < near * 0.9, `${far} of ${near} triangles`);
+  assert.equal(near, wide); assert.equal(sum(2026, CLOSE, PLAIN), near); assert.ok(sum(2026, CLOSE, DETAIL) > near); assert.ok(far < near * 0.9, `${far} of ${near} triangles`);
   assert.ok(sum(1900, WIDE, FAR) < far * 0.8);
   // Packed places come back to within a centimetre near, and the bounds hold them.
   const key = '1,-3', a = s.build({ kind: 'built', key, side: NEAR, level: PLAIN, year: 2026 });
   for (let i = 0; i < a.position.length; i += 4) assert.ok(Math.hypot(a.position[i], a.position[i + 1], a.position[i + 2]) / 32767 * a.scale < a.radius + 0.05);
   assert.ok(a.scale / 32767 < 0.01 && Math.max(...a.index) < a.position.length / 4);
+});
+
+test('close to, a window read off a photograph is set back, and no wall is left with a gap', () => {
+  const rows = file.buildings.filter((r) => r[15]?.length), area = (m) => { let a = 0; for (let i = 0; i < m.index.length; i += 3) { const p = (k) => m.position.slice(m.index[i + k] * 3, m.index[i + k] * 3 + 3), [q, r, s] = [p(0), p(1), p(2)], u = r.map((v, k) => v - q[k]), w = s.map((v, k) => v - q[k]); a += Math.hypot(u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]) / 2; } return a; };
+  let whole = 0;
+  assert.ok(rows.length >= 14);
+  for (const r of rows) {
+    const flat = new Mesh(), deep = new Mesh(); addBuilding(flat, unpack(r), 1); addBuilding(deep, unpack(r), 2);
+    assert.ok(finite(deep) && deep.index.length >= flat.index.length);
+    // One at a time, the sides of the hole are all that is added: its edge times how deep it is, or nothing where a lower roof hides it.
+    for (let i = 0; i < r[15].length; i += 6) {
+      const one = r[15].slice(i, i + 6), b = { ...unpack(r), fronts: one }, a = [1, 2].map((level) => { const m = new Mesh(); addBuilding(m, b, level); return area(m); });
+      const more = (a[1] - a[0]) / 0.12, edge = one[5] < 50 ? (one[3] + one[4]) / 50 : 0;
+      assert.ok(more > -0.01 && more < edge + 0.05, `building ${r[0]}, ${one}: ${more.toFixed(2)} m of edge for ${edge}`);
+      if (Math.abs(more - edge) < 0.05 && edge) whole++;
+    }
+  }
+  assert.ok(whole > 80, `${whole} whole`);
 });
