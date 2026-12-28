@@ -21,6 +21,25 @@ vec3 weathered(vec3 c, vec2 at, float seed, float up) {
   c = mix(c, vec3(0.20, 0.135, 0.045) * (0.6 + 0.6 * fine), smoothstep(0.80 - 0.10 * old, 0.92 - 0.06 * old, spread) * 0.62 * old);
   return mix(c, vec3(0.21, 0.21, 0.18), smoothstep(0.70, 0.86, 1.45 - spread - 0.1 * old) * 0.22);
 }
+// A wall that has stood in the weather: rain has run down it, salt and algae have dulled it in patches, and splashes and damp darken its foot.
+// Painted ones show it most, some houses more than others; stone goes darker in broad patches, with lichen on it. Judged by eye, not measured.
+vec3 stained(vec3 c, vec2 at, float seed, bool painted) {
+  vec2 q = at + vec2(seed * 1.37, seed * 0.73);
+  float run = texture(uStone, vec3(q * vec2(0.31, 0.022), 8.0)).r, streak = texture(uStone, vec3(q * vec2(0.83, 0.05), 8.0)).r, patchy = texture(uStone, vec3(q.yx * 0.047 + 0.3, 8.0)).r, fine = texture(uStone, vec3(q * 0.47, 8.0)).r;
+  float worn = 0.35 + 0.65 * hash1(seed + 4.3);
+  if (painted) {
+    c *= mix(vec3(1.03), vec3(0.78, 0.77, 0.71), (1.0 - smoothstep(0.62, 0.86, run * 0.6 + patchy * 0.4)) * (0.6 + 0.4 * worn));
+    c *= mix(vec3(1.0), vec3(0.74, 0.75, 0.68), (1.0 - smoothstep(0.58, 0.72, streak * 0.7 + patchy * 0.3)) * worn);
+  } else {
+    c *= 0.74 + 0.36 * smoothstep(0.6, 0.86, patchy * 0.55 + run * 0.45);
+    c = mix(c, vec3(0.30, 0.27, 0.17), smoothstep(0.80, 0.92, fine * 0.6 + patchy * 0.4) * 0.35 * worn);
+  }
+  if (seed > 0.5) { // height is known above this building's own ground only for those made by rule
+    float damp = 1.0 - smoothstep(0.1, 0.35 + 0.9 * (1.0 - fine) + 0.5 * worn, at.y);
+    c *= mix(vec3(1.0), painted ? vec3(0.66, 0.68, 0.58) : vec3(0.72, 0.74, 0.66), damp * (0.5 + 0.5 * worn));
+  }
+  return c;
+}
 // Windows and doors: x glass, y frame, z door, w shade under the lintel. p is metres along and up the wall.
 vec4 openings(vec2 p, vec2 face, float type, float seed, float door, vec2 px) {
   if (type > 6.5) return vec4(1.0, 0.0, 0.0, smoothstep(face.y - 0.22, face.y, p.y) * 0.8); // bare glass: its frame is made (parts.js)
@@ -80,10 +99,7 @@ export function sceneryMaterial(env, textures) {
           float up = inverseTransformDirection(normalize(vNormal), viewMatrix).y;
           if (up > 0.25) stone = weathered(stone, vWall, floor(vKind.z + 0.5), up);
         }
-        if (abs(vKind.x - 2.5) < 0.6) { // painted walls: rain has run down them, and salt and algae have dulled them in patches
-          float run = texture(uStone, vec3(vWall * vec2(0.31, 0.022), 8.0)).r, patchy = texture(uStone, vec3(vWall.yx * 0.047 + 0.3, 8.0)).r;
-          float old = smoothstep(0.62, 0.86, run * 0.6 + patchy * 0.4); stone *= mix(vec3(0.80, 0.79, 0.74), vec3(1.03), old);
-        }
+        if (vKind.y < 5.5 && (vKind.x < 3.5 || abs(vKind.x - 10.0) < 0.5)) stone = stained(stone, vWall, floor(vKind.z + 0.5), abs(vKind.x - 2.5) < 0.6);
         vec2 px = max(fwidth(vWall), vec2(1e-4));
         float shine = 0.0;
         if (vKind.y > 0.5) {

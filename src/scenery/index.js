@@ -9,6 +9,7 @@
 //   settle(camera)        for stills: resolves when all the built things that camera wants are there
 // ctx.year is the year being raced in: what was not built yet, or has gone, is left out.
 import * as THREE from 'three';
+import { createGrass } from './grass.js';
 import { groundMaterial } from './ground.js';
 import { sceneryMaterial } from './material.js';
 import { createMoored } from './moored.js';
@@ -40,11 +41,13 @@ export async function createScenery(ctx, geography) {
   plants.close.traverse((o) => { o.castShadow = false; });
   geography.setMaterial?.(ground);
   geography.setCarve?.(carver(quayFile.quays, geography.heightAt));
+  const grass = geography.land && ctx.renderer ? await createGrass(ctx, geography) : null; if (grass) group.add(grass.group);
   const moored = createMoored(stuff, geometry, geography.heightAt); group.add(moored.group);
   return { group, groundMaterial: ground, buildings: buildings.buildings, settle: (camera) => built.settle(camera), update: (camera, dt, sea, time) => {
     moored.update(camera, sea, time, ctx.year);
     plants.update(camera); rocks.update(camera);
     built.begin(ctx.year); built.update(camera); // the race menu can change the year
+    grass?.update(camera);
     ctx.env.shade.update(ctx.renderer, camera, [group, geography.group]);
   } };
 }

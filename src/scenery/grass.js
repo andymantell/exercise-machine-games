@@ -1,0 +1,112 @@
+// Grass, bracken and heather in blades round the eye: tufts on a fixed grid of the world, so they stay put as the camera moves. The card finds each one's place, its
+// kind of ground and its colour from the same pictures the ground is drawn with (ground.js), and the height it stands at from a small picture
+// of the land as it is drawn at that moment, seen from above. Blades, heights and thickness are judged by eye; where they grow is the cover map.
+import * as THREE from 'three';
+import { COVER, groundTextures } from './ground.js';
+import { pathShader } from './paths.js';
+
+const LAYERS = [{ cell: 0.21, out: 34 }, { cell: 0.085, out: 9 }], BLADES = 7; // m between tufts and m out to the last, and more of them close to; blades in each
+const ACROSS = 80, DOTS = 320, MOVED = 2.5, AGAIN = 40; // the picture of heights: m, dots; how far the eye goes, or how many frames pass, before another
+const rand = (n) => { const s = Math.sin(n * 63.7 + 11.9) * 43758.5453; return s - Math.floor(s); };
+
+// One tuft: x, z where a blade stands, its lean and how far along it; and a number of its own.
+function tuft() {
+  const at = [], how = [], index = [];
+  for (let b = 0; b < BLADES; b++) {
+    const a = b * 2.4 + rand(b), r = 0.13 * Math.sqrt((b + 0.3) / BLADES), turn = rand(b + 20) * 6.28, o = at.length / 3;
+    for (const [side, up] of [[-1, 0], [1, 0], [-0.8, 0.5], [0.8, 0.5], [0, 1]]) { at.push(Math.cos(a) * r, up, Math.sin(a) * r); how.push(side, turn, 0.6 + 0.6 * rand(b + 40), rand(b + 60)); }
+    index.push(o, o + 1, o + 2, o + 1, o + 3, o + 2, o + 2, o + 3, o + 4);
+  }
+  return { at, how, index };
+}
+
+// The land from above: how high it stands over `uFrom`, highest first.
+class Heights {
+  constructor(land) {
+    this.target = new THREE.WebGLRenderTarget(DOTS, DOTS, { type: THREE.HalfFloatType, format: THREE.RGBAFormat, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter });
+    this.place = { value: new THREE.Vector3() }; this.scene = new THREE.Scene(); this.scene.children = [land];
+    this.scene.overrideMaterial = new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms: { uPlace: this.place },
+      vertexShader: `uniform vec3 uPlace; varying float vY; void main() { vec3 w = (modelMatrix * vec4(position, 1.0)).xyz; vY = w.y - uPlace.y; gl_Position = vec4((w.xz - uPlace.xz) / ${ACROSS / 2}.0, -vY / 400.0, 1.0); }`,
+      fragmentShader: 'varying float vY; void main() { gl_FragColor = vec4(vY, 0.0, 0.0, 1.0); }' });
+    const h = ACROSS / 2; this.camera = new THREE.OrthographicCamera(-h, h, h, -h, 0, 2000); this.camera.rotation.x = -Math.PI / 2; this.left = 0; this.clear = new THREE.Color();
+  }
+
+  update(renderer, eye) {
+    const p = this.place.value;
+    if (Math.hypot(eye.x - p.x, eye.z - p.z) < MOVED && Math.abs(eye.y - p.y) < 20 && this.left-- > 0) return;
+    this.left = AGAIN; p.copy(eye); this.camera.position.set(eye.x, eye.y + 1000, eye.z); this.camera.updateMatrixWorld();
+    const old = renderer.getRenderTarget(), auto = renderer.autoClear, alpha = renderer.getClearAlpha(); renderer.getClearColor(this.clear);
+    renderer.setRenderTarget(this.target); renderer.setClearColor(0x000000, 0); renderer.autoClear = true; renderer.render(this.scene, this.camera);
+    renderer.setRenderTarget(old); renderer.setClearColor(this.clear, alpha); renderer.autoClear = auto;
+  }
+}
+
+function layer(ctx, { colour, kinds, noise, paths }, heights, { cell, out }) {
+  const { at, how, index } = tuft(), g = new THREE.InstancedBufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(at, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(at.map((_, i) => +(i % 3 === 1)), 3)); g.setAttribute('how', new THREE.Float32BufferAttribute(how, 4)); g.setIndex(index);
+  const cells = [], n = Math.ceil(out / cell); // nearest first, so that a slower machine draws fewer of them
+  for (let j = -n; j <= n; j++) for (let i = -n; i <= n; i++) if (i * i + j * j <= n * n) cells.push([i, j]);
+  cells.sort((a, b) => a[0] ** 2 + a[1] ** 2 - b[0] ** 2 - b[1] ** 2);
+  g.setAttribute('cell', new THREE.InstancedBufferAttribute(new Int16Array(cells.flat()), 2));
+  const reach = { value: out }, uniforms = { uGround: { value: colour }, uKinds: { value: kinds }, uNoise: { value: noise }, uTop: { value: heights.target.texture }, uPlace: heights.place, uReach: reach, uTime: ctx.env.uniforms.uTime, uSkyHorizon: ctx.env.uniforms.uSkyHorizon, uPathCells: { value: paths.cells }, uPaths: { value: paths.pieces } };
+  const m = new THREE.MeshLambertMaterial({ side: THREE.DoubleSide });
+  m.onBeforeCompile = (s) => {
+    Object.assign(s.uniforms, uniforms);
+    s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>
+      attribute vec4 how; attribute vec2 cell; uniform sampler2D uGround, uKinds, uNoise, uTop; uniform vec3 uPlace; uniform float uReach, uTime; varying vec3 vBlade;
+      const vec4 GRID = vec4(${COVER.X0}.0, ${COVER.Z0}.0, ${COVER.SIZE}.0, ${COVER.CELL}.0);
+      float chance(vec2 p) { p = fract(p * vec2(0.1031, 0.1030)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x); }
+      float top(vec2 p) { return textureLod(uTop, (p - uPlace.xz) / ${ACROSS}.0 + 0.5, 0.0).r; }${pathShader(paths.most)}`)
+      .replace('#include <beginnormal_vertex>', `
+        vec2 mine = floor(cameraPosition.xz / ${cell}) + cell, seed = mod(mine, 4096.0); vec4 luck = vec4(chance(seed), chance(seed + 17.0), chance(seed + 41.0), chance(seed + 83.0));
+        vec2 xz = (mine + luck.xy) * ${cell}; float y = top(xz), far = length(vec3(xz.x, y + uPlace.y, xz.y) - cameraPosition), tall = 0.0, wide = 0.006, thick = 1.0;
+        // The kind of ground and its colour, as ground.js finds them.
+        vec4 broad = textureLod(uNoise, xz * 0.0071, 0.0), mid = textureLod(uNoise, xz * 0.031, 0.0), close = textureLod(uNoise, xz * 0.17, 0.0);
+        vec2 at = xz + (vec2(mid.r, broad.r) - 0.5) * 9.0 + (vec2(close.r, close.b) - 0.5) * 3.0; float kind = floor(textureLod(uKinds, (at - GRID.xy) / GRID.z, 0.0).r * 255.0 + 0.5);
+        vec3 c = textureLod(uGround, (mix(xz, at, 0.6) - GRID.xy) / GRID.z, 0.0).rgb;
+        if (kind == 5.0 || kind == 11.0) { tall = 0.16 + 0.34 * close.b * close.b + 0.12 * mid.b; c *= 0.6 + 0.8 * close.b; c = mix(c, c * vec3(1.35, 1.1, 0.7), smoothstep(0.45, 0.65, mid.r) * 0.6); }
+        else if (kind == 6.0) { tall = 0.045 + 0.03 * close.b; wide = 0.005; c *= (0.82 + 0.36 * close.b * (0.6 + 0.8 * close.a)) * vec3(2.0, 1.85, 1.35); }
+        else if (kind == 7.0 || kind == 10.0) { tall = (kind == 7.0 ? 0.10 : 0.07) + 0.07 * close.b; c *= 0.82 + 0.36 * close.b * (0.6 + 0.8 * close.a); }
+        else if (kind == 14.0) { tall = 0.35 + 0.4 * close.b; thick = smoothstep(0.3, 0.6, close.b); c *= vec3(1.25, 1.2, 1.1) * (0.6 + 0.7 * close.b); }
+        else if (kind == 8.0) { tall = 0.22 * close.b; thick = 0.4; c *= 0.6 + 0.5 * close.b; }
+        else if (kind == 13.0) { float tip = smoothstep(0.25, 0.8, close.b * 0.7 + close.a * 0.3); tall = 0.35 + 0.35 * tip; wide = 0.022; thick = 0.55; c *= (0.6 + 0.8 * tip) * (0.85 + 0.35 * mid.r); c = mix(c, c * vec3(1.45, 1.15, 0.8), smoothstep(0.45, 0.7, mid.b) * 0.5); } // bracken, as broad arching blades
+        else if (kind == 4.0) { tall = 0.12 + 0.16 * close.b; wide = 0.007; c *= 0.55 + 0.9 * close.b; c = mix(c, vec3(0.10, 0.045, 0.05) * (0.5 + close.b), smoothstep(0.5, 0.62, mid.b) * step(0.45, luck.x)); } // heather
+        if (c.b > 0.16 && kind != 14.0) tall = 0.0; c = min(c, vec3(0.32, 0.31, 0.15)); // the picture is 4 m a dot, so sand beside the grass gets into it
+        vec3 lie = vec3(top(xz - vec2(0.35, 0.0)) - top(xz + vec2(0.35, 0.0)), 0.7, top(xz - vec2(0.0, 0.35)) - top(xz + vec2(0.0, 0.35))); lie = normalize(lie);
+        if (tall > 0.0 && (lie.y < 0.72 || y + uPlace.y + (mid.r - 0.5) * 0.9 < 3.3)) tall = 0.0;
+        if (tall > 0.0) { vec3 path = pathAt(xz, (close.r - 0.5) * 1.2 + (close.b - 0.5) * 0.7 + (mid.b - 0.5) * 0.8, 0.05); if (path.y == 4.0) path.x *= smoothstep(0.2, 0.42, path.z); if (path.x > 0.3) tall = path.x > 0.6 && !(path.y == 0.0 && luck.z > 0.6) ? 0.0 : tall * 0.4; }
+        float gone = far / uReach; if (luck.w > thick || luck.z < gone * 1.6 - 0.85) tall = 0.0; // thins out to its edge, with the last ones low
+        tall *= (0.7 + 0.6 * luck.y) * how.z * (1.0 - smoothstep(0.6, 1.0, gone)); wide *= 1.0 + far * 0.14; // never much under a pixel across
+        vec3 objectNormal = normalize(lie + vec3(cos(how.y), 0.0, sin(how.y)) * 0.25);`)
+      .replace('#include <begin_vertex>', `
+        float up = position.y, spin = luck.x * 6.2832, cs = cos(spin), sn = sin(spin); vec2 foot = mat2(cs, -sn, sn, cs) * position.xz, along = vec2(cos(how.y + spin), sin(how.y + spin));
+        float blow = 0.5 + 0.5 * sin(uTime * 1.9 + dot(xz, vec2(0.32, 0.21)) + 1.7 * sin(uTime * 0.7 + xz.y * 0.13)) + 0.3 * sin(uTime * 5.0 + luck.x * 30.0);
+        vec2 bend = along * tall * (0.15 + 0.5 * how.w) + vec2(0.8, 0.45) * tall * 0.22 * blow;
+        vec3 transformed = vec3(xz.x + foot.x, y + uPlace.y - 0.02 + tall * up * (1.0 - 0.18 * up), xz.y + foot.y); transformed.xz += bend * up * up; transformed.y -= dot(lie.xz, foot) / lie.y;
+        transformed.xz += vec2(-along.y, along.x) * how.x * wide * (tall > 0.0 ? 1.0 : 0.0);
+        if (tall <= 0.0) transformed = vec3(0.0, -1e4, 0.0);
+        vBlade = c * mix(0.62 + 0.75 * up, 1.04, smoothstep(6.0, 28.0, far)) * (0.82 + 0.36 * how.w) * mix(vec3(1.0), vec3(1.25, 1.12, 0.75), step(0.8, how.w) * up);`);
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vBlade; uniform vec3 uSkyHorizon;')
+      .replace('#include <color_fragment>', 'diffuseColor.rgb = vBlade;')
+      .replace('#include <normal_fragment_begin>', 'vec3 normal = normalize(vNormal), nonPerturbedNormal = normal; float faceDirection = 1.0;')
+      .replace('#include <opaque_fragment>', 'outgoingLight += diffuseColor.rgb * vec3(1.0, 0.9, 0.76) * dot(uSkyHorizon, vec3(0.333)) * 0.25;\n#include <opaque_fragment>');
+  };
+  m.customProgramCacheKey = () => `grass ${cell}`;
+  const mesh = new THREE.Mesh(g, m); mesh.name = 'grass'; mesh.frustumCulled = false; mesh.receiveShadow = true;
+  return { mesh, set(finer) { reach.value = out * Math.sqrt(finer); g.instanceCount = Math.round(cells.length * finer); } };
+}
+
+export async function createGrass(ctx, { land, heightAt }) {
+  const pictures = await groundTextures(), heights = new Heights(land), layers = LAYERS.map((l) => layer(ctx, pictures, heights, l)), group = new THREE.Group();
+  group.add(...layers.map((l) => l.mesh)); group.name = 'grass';
+  return {
+    group,
+    update(camera) {
+      const p = camera.position; let high = 0; // over the sea, or well above the ground, there is none to draw
+      for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) high = Math.max(high, heightAt(p.x + i * 20, p.z + j * 20));
+      if (!(group.visible = high > 2.5 && p.y - high < LAYERS[0].out)) return;
+      for (const l of layers) l.set(Math.min(1, ctx.detail?.finer ?? 1));
+      heights.update(ctx.renderer, p);
+    },
+  };
+}

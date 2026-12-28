@@ -70,7 +70,7 @@ export function groundTextures() {
 }
 
 const FRAG = `
-uniform sampler2D uGround; uniform sampler2D uKinds; uniform sampler2D uNoise; uniform sampler2D uBed; uniform float uTime;
+uniform sampler2D uGround; uniform sampler2D uKinds; uniform sampler2D uNoise; uniform sampler2D uBed; uniform float uTime; uniform vec3 uSkyHorizon;
 varying vec3 vWorld;
 const vec4 GRID = vec4(${COVER.X0}.0, ${COVER.Z0}.0, ${COVER.SIZE}.0, ${COVER.CELL}.0);`;
 
@@ -78,7 +78,7 @@ export async function groundMaterial(env, stones = false) {
   const { colour, kinds, noise, paths, bed } = await groundTextures();
   const m = new THREE.MeshLambertMaterial({ color: 0xffffff });
   m.onBeforeCompile = (s) => {
-    Object.assign(s.uniforms, { uGround: { value: colour }, uKinds: { value: kinds }, uNoise: { value: noise }, uBed: { value: bed }, uTime: env.uniforms.uTime, uTide: env.uniforms.uTide, uShore: env.uniforms.uShore, ...(stones ? {} : { uPathCells: { value: paths.cells }, uPaths: { value: paths.pieces } }) });
+    Object.assign(s.uniforms, { uGround: { value: colour }, uKinds: { value: kinds }, uNoise: { value: noise }, uBed: { value: bed }, uTime: env.uniforms.uTime, uSkyHorizon: env.uniforms.uSkyHorizon, uTide: env.uniforms.uTide, uShore: env.uniforms.uShore, ...(stones ? {} : { uPathCells: { value: paths.cells }, uPaths: { value: paths.pieces } }) });
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWorld;')
       .replace('#include <begin_vertex>', `#include <begin_vertex>\nvWorld = (modelMatrix * ${stones ? 'instanceMatrix * ' : ''}vec4(position, 1.0)).xyz;`);
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>${FRAG}${WASH_GLSL}${stones ? '' : pathShader(paths.most)}`)
@@ -181,7 +181,9 @@ export async function groundMaterial(env, stones = false) {
           g *= 1.0 - smoothstep(0.02, 0.12, max(length(sx), length(sy)));
           g *= min(1.0, 0.8 * abs(det) / max(length(g), 1e-9)); // one kind of ground meeting another is not a cliff
           normal = normalize(abs(det) * normal - g * exp(-far * 0.02));
-        }`);
+        }`)
+      .replace('#include <opaque_fragment>', `outgoingLight += diffuseColor.rgb * vec3(1.0, 0.9, 0.76) * dot(uSkyHorizon, vec3(0.333)) * 0.25; // light thrown back by the walls, sand and haze about it: shade is not black
+        #include <opaque_fragment>`);
   };
   m.customProgramCacheKey = () => `ground ${stones}`;
   return m;

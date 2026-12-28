@@ -44,7 +44,7 @@ export async function createGeography(ctx) {
   const eye = new THREE.Vector3(Infinity);
   let first = true;
   return {
-    group, heights,
+    group, heights, land: land.group,
     heightAt: (x, z) => heights.at(x, z),
     depthTexture: { texture, minx: heights.x0, minz: heights.z0, size: heights.size, cell: heights.base },
     places,

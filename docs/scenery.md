@@ -249,6 +249,17 @@ more than 16 times its own radius away has fewer, bigger cards. At most 1,100 ar
 2 million triangles where hedges and trees are thick. The kinds of leaf, their size and colours are judged by eye, not taken from
 any one species; where the plants stand, and how tall and wide they are, comes from the laser survey as before.
 
+## Grass close to (`src/scenery/grass.js`)
+
+Within 34 m of the eye turf, rough grass, marram, heather and bracken stand in blades, with a denser layer inside 9 m. The graphics card
+places them: the cover map says where and of what kind, the ground's own picture gives the colour, `paths.js` keeps them off roads and
+paths, and a small picture of the land seen from above, drawn again every 2.5 m the eye moves, gives the height. None is drawn over open
+sea. It is up to 1.7 million triangles, fewer with a low `finer`. How tall and wide each kind stands is judged by eye. Bracken is only
+broad arching blades, not fronds.
+
+Walls (`stained` in `material.js`) carry rain streaks, algae, lichen and a damp foot, by eye as well. The ground gets a share of light thrown
+back by what stands about it, as the walls already did, so shade is not black.
+
 ## Shadows
 
 `src/app/shade.js` gives the sun two shadow maps over the islands besides the small one round the boat: about 170 m and 1.5 km each way of
