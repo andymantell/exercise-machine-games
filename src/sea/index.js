@@ -73,6 +73,7 @@ export async function createSea({ renderer, scene, env, bathymetry = () => -20, 
   const dry = new THREE.MeshBasicMaterial({ colorWrite: false, side: THREE.DoubleSide }); // keeps the sea out of open boats
   const size = new THREE.Vector2(), wakes = new Wakes(renderer, gpu), s0 = {};
   let spray = null;
+  const dryScene = new THREE.Scene(), shown = (o) => { for (; o; o = o.parent) if (!o.visible) return false; return true; }; dryScene.overrideMaterial = dry; dryScene.matrixWorldAutoUpdate = false;
   let masks = [], frame = 0, job = 0, owed = 0, now = 0;
 
   const sea = {
@@ -95,6 +96,7 @@ export async function createSea({ renderer, scene, env, bathymetry = () => -20, 
       u.uMilk.value = Math.min(0.25, (c.wind.speed / 15) ** 3 * 0.12); // fine bubbles mixed down by a hard blow: estimated
     },
     sample: (x, z, t, out) => sea.waves.sample(x, z, t, out),
+    height: (x, z, t) => sea.waves.height(x, z, t), // the y of sample, for less work
     // The graphics card's work waits for render, so tools can step the game quickly without drawing.
     update(dt, t, camera) { owed += dt; now = t; gpu.advance(dt, camera.position.x, camera.position.z); wakes.update(dt); spray.update(dt, t, camera.position, wakes.boats.keys()); },
     render(world, camera) {
@@ -115,9 +117,10 @@ export async function createSea({ renderer, scene, env, bathymetry = () => -20, 
       const auto = renderer.autoClear, shadows = renderer.shadowMap.autoUpdate;
       renderer.autoClear = false; renderer.shadowMap.autoUpdate = false;
       if (masks.length) {
-        const layers = camera.layers.mask, bg = world.overrideMaterial;
-        camera.layers.set(7); world.overrideMaterial = dry; renderer.render(world, camera);
-        world.overrideMaterial = bg; camera.layers.mask = layers;
+        const layers = camera.layers.mask;
+        // In a scene of their own: going through the whole world again takes long, and a look that sees no lights has three.js work out every material's program again.
+        dryScene.children = masks.filter(shown);
+        camera.layers.set(7); renderer.render(dryScene, camera); camera.layers.mask = layers;
       }
       surface.aim(camera); surface.shade(env.shade?.lights);
       renderer.render(surface.scene, camera);

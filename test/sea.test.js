@@ -61,7 +61,7 @@ test('surf is white where waves reach the rocks, and not in the lee or out at se
   const n = 81, area = { n, size: 1200, x0: 0, z0: 0 }, heights = new Float32Array(n * n).fill(-10);
   for (let j = 38; j < 43; j++) for (let i = 38; i < 43; i++) heights[j * n + i] = 5;
   const s = shoreField({ heights, level: 0, area, hs: (x) => (x < 600 ? 1.8 : 0.1) }), at = (i) => s[(40 * n + i) * 2];
-  assert.ok(at(37) > 200 && at(35) > 40, `windward ${at(37)} ${at(35)}`);
+  assert.ok(at(37) > 200 && at(36) > 40 && at(34) < 20, `windward ${at(37)} ${at(36)} ${at(34)}`);
   assert.ok(at(44) < 20 && at(20) === 0, `lee ${at(44)}, open ${at(20)}`);
   // Bubbles carry further than the white band does.
   assert.ok(s[(40 * n + 33) * 2 + 1] > s[(40 * n + 33) * 2], 'reach');
@@ -94,6 +94,10 @@ test('a stream runs unhindered over a flat deep bed, and faster through a gap', 
 test('waves grow against a stream and flatten with it', () => {
   assert.equal(streamGain(0), 1);
   assert.ok(streamGain(-0.1) > 1.2 && streamGain(-0.3) === 1.8 && streamGain(0.1) < 0.9);
+});
+
+test('height is what sample gives as y', () => {
+  for (let i = 0; i < 50; i++) { const x = i * 71 - 900, z = 40 - i * 93, t = i * 3.3; assert.ok(Math.abs(waves.height(x, z, t) - waves.sample(x, z, t).y) < 1e-9); }
 });
 
 test('the sampled sea has the height asked for', () => {

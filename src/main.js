@@ -224,9 +224,9 @@ async function start() {
     $('#loading').hidden = true;
   }
 
-  const clock = new THREE.Clock(), wet = {}, tip = new THREE.Vector3(), vel = new THREE.Vector3();
-  const ground = (x, z) => Math.max(geography.heightAt(x, z), sea.sample(x, z, time, wet).y);
-  const surface = (x, z) => sea.sample(x, z, time, wet).y;
+  const clock = new THREE.Clock(), tip = new THREE.Vector3(), vel = new THREE.Vector3();
+  const ground = (x, z) => Math.max(geography.heightAt(x, z), sea.height(x, z, time));
+  const surface = (x, z) => sea.height(x, z, time);
   const fixedDt = +(q.get('dt') ?? 0); // tools step every frame by a set time
   let time = 0, owed = 0, since = 0, place = 0, placeSaid = 0;
   const splashes = (b, was) => {
