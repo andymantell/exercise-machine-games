@@ -96,6 +96,10 @@ test('waves grow against a stream and flatten with it', () => {
   assert.ok(streamGain(-0.1) > 1.2 && streamGain(-0.3) === 1.8 && streamGain(0.1) < 0.9);
 });
 
+test('height is what sample gives as y', () => {
+  for (let i = 0; i < 50; i++) { const x = i * 71 - 900, z = 40 - i * 93, t = i * 3.3; assert.ok(Math.abs(waves.height(x, z, t) - waves.sample(x, z, t).y) < 1e-9); }
+});
+
 test('the sampled sea has the height asked for', () => {
   let s = 0, m = 0, n = 0;
   for (let t = 0; t < 1200; t += 1.7) { const y = waves.sample(100, 50, t).y; s += y * y; m += y; n++; }

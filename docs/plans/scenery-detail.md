@@ -110,7 +110,8 @@ GitHub Pages allows a site of 1 GB and about 100 GB of traffic a month ([limits]
    screen gets finer rock and gets it further off. The rock's shape is now as good as the survey. What limits it close to is the stone's surface, finer than 1 m, which the material has to supply.
 6. Detail by machine. Andy (2026-12-28): "scalable for lower powered, whilst making it look as beautiful as it can on this PC". **Built 2026-12-28**, `src/app/detail.js`: one number that every
    level's reach is multiplied by, from 0.5 to 2.8, on top of the screen's height. It climbs a step at a time while the page and the graphics card each need under 5 ms a frame, and drops when
-   either needs over 11 ms or frames come slower than 48 a second. A machine that will not give graphics times (Andy's phone) never goes above 1. `?detail=` sets it by hand; stills use 1.
+   graphics need over 11 ms, script over 14 ms, or frames come slower than 48 a second. A machine that will not give graphics times (Andy's phone) drops when a tenth of its frames are that slow, and climbs
+   back by trying, never above 1. `?detail=` sets it by hand; stills use 1.
    At 1977 pixels tall the top step draws 16 to 29% more triangles than 1 in three views, so there is far more room on the PC than there is detail yet to fill it.
 
 ## What Andy's machines did
@@ -121,6 +122,19 @@ GitHub Pages allows a site of 1 GB and about 100 GB of traffic a month ([limits]
 |---|---|---|---|---|---|
 | PC, RTX 5090, Nut Rock race | 3840 x 1977 | 370 to 455 | 1.9 to 2.3 ms | 1.9 to 2.4 ms | 2.9 to 3.8 M |
 | Android phone, Mali-G1-Ultra MC12 | 747 x 1421 | 60, most likely the screen's limit | 9.5 to 10.9 ms | not given | 2.4 to 3.1 M |
+
+The same day with the 1 m rock, shadows, new sea, leaves and grass in (main at 9267f6c):
+
+- PC, 3840 x 1977, detail 1: graphics 2.3 to 3.3 ms, script 2.5 to 3 ms, up to 8.2 M triangles; at detail 2.8, 2.5 to 3.4 and 3.1 to 3.7 ms.
+- Phone (Mali-G1-Ultra MC12), 747 x 1421: about 60 frames a second in all six places, script 10.1 to 11 ms, 2.2 to 4.8 M triangles, but with detail down at 0.5.
+
+Less detail did not shorten the phone's script, so it was looked at in a profiler (headless Chromium in the cloud, middle of the Nut Rock race, detail 0.5). About 12.9 ms a frame came down to 8.2:
+
+- The keep-the-sea-out-of-the-boats draw went through the whole world a second time and saw no lights, which had three.js look up every material's program again, twice a frame. The masks are now a scene of their own.
+- 5,370 blocks of rock and plants that never move had their matrices worked out again at every draw.
+- Oars, the ships and the camera asked the sea for slope and flow when they wanted only its height (`sea.height`), and oars asked twice.
+
+**The rule from this:** a thing that stands still must cost no script. Put it in a group that is not updated, and never draw the world again with other layers or lights.
 
 The phone has 16.7 ms a frame, so script is its tight spot: more detail there must not cost more work a frame on the page's own thread. One of its five places was lost when it slept.
 

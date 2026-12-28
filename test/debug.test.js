@@ -84,7 +84,7 @@ test('the bench looks at what it says, and tells what it measured', () => {
   assert.match(said, /^50 fps \(slow frames 40\.0, worst 40\.0 ms\).*script 5\.0 ms.*time not given.*300 draws.*1\.50 M/);
 });
 
-test('detail climbs where there is room, drops where frames are slow, and never climbs blind', async () => {
+test('detail climbs where there is room, drops where frames are slow, and without graphics times climbs back only as far as 1', async () => {
   const { Detail, STEPS } = await import('../src/app/detail.js');
   const run = (d, seconds, { gap, cpu, gpu }, from = 0) => { let t = from; for (; t < from + seconds * 1000; t += gap) { d.note('gap', gap, t); d.note('cpu', cpu, t); if (gpu) d.note('gpu', gpu, t); } return t; };
   const pc = new Detail(); let t = run(pc, 60, { gap: 8, cpu: 2, gpu: 2 });
@@ -93,7 +93,9 @@ test('detail climbs where there is room, drops where frames are slow, and never 
   const down = pc.finer; assert.ok(down < STEPS.at(-1));
   t = run(pc, 30, { gap: 8, cpu: 2, gpu: 2 }, t); assert.equal(pc.finer, down, 'tried the step again too soon');
   run(pc, 90, { gap: 8, cpu: 2, gpu: 2 }, t); assert.ok(pc.finer > down);
-  const phone = new Detail(); run(phone, 60, { gap: 16.7, cpu: 3 }); assert.equal(phone.finer, 1);
+  const phone = new Detail(); t = run(phone, 60, { gap: 16.7, cpu: 3 }); assert.equal(phone.finer, 1);
+  t = run(phone, 20, { gap: 33, cpu: 9 }, t); assert.equal(phone.finer, STEPS[0]); // a rough patch, then it comes back
+  t = run(phone, 150, { gap: 16.7, cpu: 9 }, t); assert.equal(phone.finer, 1);
   const slow = new Detail(); run(slow, 60, { gap: 33, cpu: 10 }); assert.equal(slow.finer, STEPS[0]);
   const crawl = new Detail(); run(crawl, 60, { gap: 900, cpu: 20 }); assert.equal(crawl.finer, STEPS[0]);
   const still = new Detail(2); run(still, 60, { gap: 33, cpu: 30 }); assert.equal(still.finer, 2);
