@@ -28,59 +28,59 @@ Photographs are looked at, not published: never commit one here or ship it in th
 Written by `tools/photomap/coverage.py`, not by hand. Any aerial photograph, or one from a hill, helps most.
 
 <!-- patches -->
-Of all the land, 5% has a close photograph, 21% a fair one, 37% only a far one, and 37% none.
+Of all the land, 6% has a close photograph, 25% a fair one, 41% only a far one, and 28% none.
 
 | Near | Hectares with no fair photo | Of them, none at all |
 |---|---|---|
-| Carreg Dhu Community Garden | 53.0 of 53.0 | 38.2 |
-| Newford Ponds | 46.9 of 48.0 | 37.5 |
-| Higher Moors | 38.7 of 38.7 | 35.7 |
-| Telegraph masts | 23.3 of 23.3 | 19.6 |
-| Rushy Porth | 21.4 of 21.9 | 8.8 |
-| Beacon Hill | 20.5 of 23.4 | 2.5 |
+| Carreg Dhu Community Garden | 52.8 of 53.0 | 27.6 |
+| Newford Ponds | 46.7 of 48.0 | 25.0 |
+| Higher Moors | 29.3 of 38.7 | 13.2 |
+| Telegraph masts | 23.3 of 23.3 | 18.5 |
+| Rushy Porth | 20.6 of 21.9 | 2.0 |
+| Beacon Hill | 20.5 of 23.4 | 2.4 |
 | Ward Hill | 19.8 of 19.8 | 13.9 |
-| Tinkler's Hill | 19.0 of 27.6 | 0.9 |
 | Garrison Tower | 18.5 of 20.8 | 11.2 |
-| Carn Vean | 18.0 of 25.2 | 12.5 |
+| Carn Vean | 17.7 of 25.2 | 3.2 |
 | Site of Ennor Castle | 16.2 of 18.7 | 2.6 |
 | Porthloo Pool | 15.8 of 16.8 | 4.9 |
-| Vane Hill | 14.9 of 20.8 | 1.6 |
+| Tinkler's Hill | 14.9 of 27.6 | 0.9 |
+| Vane Hill | 14.8 of 20.8 | 1.1 |
 | St Agnes Lighthouse | 14.4 of 14.6 | 10.1 |
 | Top Rock Hill | 14.0 of 14.9 | 5.8 |
 | Porthloo Beach | 13.9 of 15.3 | 3.1 |
-| Tresco Abbey | 13.6 of 15.8 | 3.4 |
-| Mount Todden Down | 13.4 of 14.9 | 10.7 |
 | Samson | 13.4 of 13.4 | 12.6 |
 | Tregarthen Hill | 13.2 of 14.5 | 3.2 |
+| Mount Todden Down | 13.1 of 14.9 | 0.3 |
 | Shipman Head Down | 12.5 of 16.8 | 4.7 |
 | South Hill | 12.4 of 12.4 | 8.8 |
 | Telegraph Tower | 12.3 of 12.9 | 8.0 |
-| Pentle Bay | 12.1 of 12.2 | 5.8 |
 | Cove Vean | 11.9 of 17.7 | 1.4 |
 | Gweal Hill | 11.7 of 11.7 | 5.7 |
 | North Hill | 11.6 of 11.6 | 7.7 |
+| Tresco Abbey | 11.4 of 15.8 | 0.1 |
 | Watch Hill | 11.3 of 13.3 | 1.1 |
 | Popplestones Beach | 10.9 of 10.9 | 2.9 |
 | Turfy Hill | 10.8 of 13.7 | 1.7 |
+| White Island | 10.7 of 10.7 | 9.7 |
 
-**Buildings where nothing has turned up:** 490 of the 932 whose walls or roof are guesses, seen from the water, are in no fair photograph.
+**Buildings where nothing has turned up:** 461 of the 932 whose walls or roof are guesses, seen from the water, are in no fair photograph.
 
 | Area | Buildings with nothing | Of the guessed ones there |
 |---|---|---|
 | Middle Town and the lighthouse, St Agnes | 68 | 70 |
-| Longstone, Normandy and the airport | 55 | 56 |
 | Telegraph and Bar Point | 46 | 71 |
 | Porthloo and Newford | 46 | 63 |
 | Buzza, the hospital and Peninnis | 41 | 76 |
+| Longstone, Normandy and the airport | 38 | 56 |
 | The Town, Bryher | 29 | 34 |
 | The Pool and Hell Bay, Bryher | 27 | 30 |
 | Old Town | 25 | 50 |
-| Middle Town, St Martin's | 24 | 38 |
 | The Garrison | 20 | 64 |
 | Higher Town, St Agnes | 18 | 32 |
 | Lower Town and Periglis, St Agnes | 17 | 17 |
 | Troy Town, St Agnes | 14 | 14 |
 | Borough and Pentle Bay, Tresco | 13 | 13 |
+| Middle Town, St Martin's | 12 | 38 |
 | Pelistry and Holy Vale | 12 | 19 |
 | New Grimsby | 10 | 20 |
 | Old Grimsby | 6 | 32 |

@@ -70,7 +70,7 @@ export function groundTextures() {
 }
 
 const FRAG = `
-uniform sampler2D uGround; uniform sampler2D uKinds; uniform sampler2D uNoise; uniform sampler2D uBed; uniform float uTime; uniform vec3 uSkyHorizon;
+uniform sampler2D uGround; uniform sampler2D uKinds; uniform sampler2D uNoise; uniform sampler2D uBed; uniform float uTime; uniform vec3 uSkyHorizon; uniform vec3 uSkyTop;
 varying vec3 vWorld;
 const vec4 GRID = vec4(${COVER.X0}.0, ${COVER.Z0}.0, ${COVER.SIZE}.0, ${COVER.CELL}.0);
 // The granite at r (metres; the second one up, on a cliff): how whole it is, how far it stands out, and its shade. Granite splits along near
@@ -107,7 +107,7 @@ export async function groundMaterial(env, stones = false) {
   const { colour, kinds, noise, paths, bed } = await groundTextures();
   const m = new THREE.MeshLambertMaterial({ color: 0xffffff });
   m.onBeforeCompile = (s) => {
-    Object.assign(s.uniforms, { uGround: { value: colour }, uKinds: { value: kinds }, uNoise: { value: noise }, uBed: { value: bed }, uTime: env.uniforms.uTime, uSkyHorizon: env.uniforms.uSkyHorizon, uTide: env.uniforms.uTide, uShore: env.uniforms.uShore, ...(stones ? {} : { uPathCells: { value: paths.cells }, uPaths: { value: paths.pieces } }) });
+    Object.assign(s.uniforms, { uGround: { value: colour }, uKinds: { value: kinds }, uNoise: { value: noise }, uBed: { value: bed }, uTime: env.uniforms.uTime, uSkyHorizon: env.uniforms.uSkyHorizon, uSkyTop: env.uniforms.uSkyTop, uTide: env.uniforms.uTide, uShore: env.uniforms.uShore, ...(stones ? {} : { uPathCells: { value: paths.cells }, uPaths: { value: paths.pieces } }) });
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWorld;')
       .replace('#include <begin_vertex>', `#include <begin_vertex>\nvWorld = (modelMatrix * ${stones ? 'instanceMatrix * ' : ''}vec4(position, 1.0)).xyz;`);
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>${FRAG}${WASH_GLSL}${stones ? '' : pathShader(paths.most)}`)
@@ -122,6 +122,7 @@ export async function groundMaterial(env, stones = false) {
         if (kind == 15.0) kind = close.b * 0.45 + mid.b * 0.35 + mid.r * 0.3 > 0.56 ? 3.0 : 1.0; // seabed: weed in clumps on sand
         vec3 c = texture2D(uGround, (mix(xz, at, 0.6) - GRID.xy) / GRID.z).rgb;
         vec3 lie = normalize((vec4(vNormal, 0.0) * viewMatrix).xyz); float slope = 1.0 - abs(lie.y); // from the mesh: working it out across the screen flickers this far from the map's middle
+        float pool = ${stones ? '0.0' : 'kind == 12.0 ? 1.0 - smoothstep(0.03, 0.12, slope) : 0.0'}; // still, peaty water, with reeds and mud for a brink
         float bump = 0.0, y = vWorld.y + (mid.r - 0.5) * 0.9;
         float rock = ${stones ? '1.0' : 'kind == 3.0 ? 1.0 : 0.0'}, land = ${stones ? '0.0' : 'step(3.5, kind)'};
         rock = max(rock, land * smoothstep(0.27, 0.42, slope + (close.g - 0.5) * 0.3)); // too steep for turf
@@ -207,6 +208,7 @@ export async function groundMaterial(env, stones = false) {
           vec2 wash = washAt(vWorld, smoothstep(0.03, 0.3, slope), broad, mid, uNoise, across);
           c = mix(c * (1.0 - 0.45 * wash.y), vec3(0.80, 0.82, 0.82), wash.x * 0.93); bump *= 1.0 - 0.8 * wash.x;
         }
+        c = mix(c, vec3(0.012, 0.022, 0.026) * (0.8 + 0.4 * broad.b), pool); bump *= 1.0 - pool;
         diffuseColor.rgb = c;`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
         { // the bump's slope, by the way it changes across the screen, let go as it gets finer than a pixel
@@ -215,8 +217,10 @@ export async function groundMaterial(env, stones = false) {
           g *= 1.0 - smoothstep(0.02, 0.12, max(length(sx), length(sy)));
           g *= min(1.0, 0.8 * abs(det) / max(length(g), 1e-9)); // one kind of ground meeting another is not a cliff
           normal = normalize(abs(det) * normal - g * exp(-far * 0.02));
+          if (pool > 0.0) { vec2 a = texture2D(uNoise, xz * 0.11 + uTime * vec2(0.021, 0.013)).rb, b = texture2D(uNoise, xz.yx * 0.37 - uTime * vec2(0.03, 0.017)).gb; normal = normalize(mix(normal, (viewMatrix * vec4((a.x + b.x - 1.0) * 0.09, 1.0, (a.y + b.y - 1.0) * 0.09, 0.0)).xyz, pool)); }
         }`)
       .replace('#include <opaque_fragment>', `outgoingLight += diffuseColor.rgb * vec3(1.0, 0.9, 0.76) * dot(uSkyHorizon, vec3(0.333)) * 0.25; // light thrown back by the walls, sand and haze about it: shade is not black
+        if (pool > 0.0) { vec3 R = inverseTransformDirection(reflect(-normalize(vViewPosition), normal), viewMatrix); float F = 0.02 + 0.98 * pow(1.0 - clamp(dot(normalize(vViewPosition), normal), 0.0, 1.0), 5.0); outgoingLight = mix(outgoingLight, mix(uSkyHorizon, uSkyTop, sqrt(clamp(R.y, 0.0, 1.0))), F * pool); }
         #include <opaque_fragment>`);
   };
   m.customProgramCacheKey = () => `ground ${stones}`;
