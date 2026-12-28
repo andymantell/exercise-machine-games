@@ -37,9 +37,9 @@ Of all the land, 4% has a close photograph, 16% a fair one, 36% only a far one, 
 | Higher Moors | 38.7 of 38.7 | 35.7 |
 | Telegraph masts | 23.3 of 23.3 | 19.6 |
 | Tinkler's Hill | 22.1 of 27.6 | 9.0 |
-| Rushy Porth | 21.4 of 21.9 | 9.7 |
+| Rushy Porth | 21.4 of 21.9 | 9.5 |
 | St Martin's Church | 21.0 of 22.3 | 11.2 |
-| Beacon Hill | 20.5 of 23.4 | 2.9 |
+| Beacon Hill | 20.5 of 23.4 | 2.5 |
 | Ward Hill | 19.8 of 19.8 | 13.9 |
 | St Helen's | 18.7 of 18.7 | 9.8 |
 | Garrison Tower | 18.5 of 20.8 | 11.2 |

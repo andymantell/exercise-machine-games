@@ -30,6 +30,12 @@ def read(path):
 cover = np.kron(np.array(Image.open(f"{OUT}/cover.png")), np.ones((CELL, CELL), "u1"))
 is_ = lambda *names: np.isin(cover, [CLASSES.index(n) for n in names])
 rock, open_ground = is_("rock", "shingle"), is_("heath", "rough", "bracken", "dune", "none", "sand", "weedy")
+# Hummocks of marram and bushes by a beach stand up like boulders. Photographs of Par Beach, Lower Town and Old Grimsby show none there.
+near = lambda m, r: ndimage.distance_transform_edt(~m[::CELL, ::CELL]) * CELL < r
+beach = np.zeros_like(rock)
+beach[::CELL, ::CELL] = ndimage.binary_opening(is_("sand")[::CELL, ::CELL], iterations=3)
+by_beach = (near(beach, 45) & ~is_("sand", "none", "weedy")[::CELL, ::CELL]) | (near(is_("dune"), 12) & is_("sand")[::CELL, ::CELL])
+open_ground &= ~(is_("dune") | np.kron(by_beach, np.ones((CELL, CELL), bool)))
 h = read(DTM)
 top = read(DSM)
 h = np.where(rock & (top - h < 4), np.maximum(h, top), h)  # the ground model shaves boulders off; the surface has them
