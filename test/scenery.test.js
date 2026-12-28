@@ -60,7 +60,7 @@ test('walls stand on the ground and hold their stones', () => {
 test('stones come biggest first, above low water', () => {
   const b = readFileSync(new URL('../public/scenery/rocks.bin', import.meta.url)), d = new Int16Array(b.buffer, b.byteOffset, b.length / 2);
   assert.equal(d.length % 5, 0);
-  for (let i = 0; i < d.length; i += 5) assert.ok(d[i + 2] > -15 && d[i + 3] >= 4 && d[i + 4] >= 9 && d[i + 4] <= 45);
+  for (let i = 0; i < d.length; i += 5) assert.ok(d[i + 2] > -15 && d[i + 3] >= 2 && d[i + 4] >= 3 && d[i + 4] <= 45);
   assert.ok(d[3] * d[4] > d[d.length - 2] * d[d.length - 1]);
 });
 

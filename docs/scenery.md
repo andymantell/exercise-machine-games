@@ -195,6 +195,17 @@ Round the eye those give way to squares of 62.5 m, in detail where 10 cm is more
 `fronts.json` stand 12 cm in from the wall (**judged**, no photograph gives the depth). A new `ctx.year` rebuilds the lot and swaps it in whole.
 A tool that takes a still must `await scenery.settle(camera)` first. The plan for more detail: [plans/scenery-detail.md](plans/scenery-detail.md).
 
+## Buildings made by hand
+
+`src/scenery/made/` holds buildings made part by part from photographs, by OpenStreetMap id; `addBuilding` uses them in place of the row in `buildings.json` at every level but the far one.
+`src/scenery/parts.js` is the kit: walls with real holes, windows with frames, box and bay windows, copings, gutters, quoins, railings, in a frame of metres along, out from and up a wall.
+
+The first is the Karma St Martin's hotel (`made/karma.js`). Seven photographs were lined up at once with each other and the laser survey, and agree to a pixel or two.
+Measured from them: the west front's bays, gables, openings, box windows and copings, to about 20 cm. **By eye**: the stair, the depth of windows, and everything on the backs, which no photograph shows.
+
+Gardens are in `tools/scenery/gardens.json`: single things at places solved from the photographs, and beds to be filled. The number and size of the plants are **by eye**. `src/scenery/garden.js` makes them.
+Storm beaches of loose stones are areas of `ground_traced.json` with `stones`; `rocks.py` scatters them by chance.
+
 ## Rebuilding the data
 
 ```
@@ -209,6 +220,7 @@ python3 tools/scenery/plants.py WORK DTM.tif DSM.tif public/scenery # after cove
 python3 tools/scenery/walls.py WORK DTM.tif DSM.tif public/scenery/quays.json public/scenery/walls.json
 python3 tools/scenery/slabs.py DTM.tif DSM.tif public/scenery        # before rocks.py, which leaves out stones inside a slab
 python3 tools/scenery/rocks.py DTM.tif DSM.tif public/scenery        # after cover.py and quays.py
+python3 tools/scenery/garden.py DTM.tif                              # src/scenery/made/gardens.gen.js
 node tools/scenery/look.cjs OUT 'ex,ey,ez,tx,ty,tz,fov' ...         # stills in the game
 ```
 

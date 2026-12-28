@@ -1,45 +1,12 @@
 // Buildings from public/scenery/buildings.json: true footprints for walls, fitted roofs over them.
 import { Mesh } from './mesh.js';
 import { LAYER } from './textures.js';
+import { COVERS, WALLS, lin } from './looks.js';
+import { MADE } from './made/index.js';
 import { breaks, corners, roofAt, roofFaces } from './roofs.js';
 
-export const lin = (hex) => [16, 8, 0].map((s) => { const c = ((hex >> s) & 255) / 255; return Math.round(255 * (c < 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)); });
+export { COVERS, WALLS, lin };
 
-// Colours judged by eye from the reference photographs (docs/scenery.md).
-export const WALLS = {
-  granite: { layer: LAYER.rubble, color: lin(0xd6c8b2) },
-  ashlar: { layer: LAYER.ashlar, color: lin(0xd2c8b6) },
-  limewash: { layer: LAYER.limewash, color: lin(0xf3f0e6) },
-  render: { layer: LAYER.render, color: lin(0xefe9da) },
-  cream: { layer: LAYER.render, color: lin(0xe6d9b4) },
-  yellow: { layer: LAYER.render, color: lin(0xe0b552) },
-  white: { layer: LAYER.render, color: lin(0xf7f5ee) },
-  palegreen: { layer: LAYER.render, color: lin(0xc6d0b0) },
-  paleblue: { layer: LAYER.render, color: lin(0xb9ccd4) },
-  pink: { layer: LAYER.render, color: lin(0xe2c3b4) },
-  grey: { layer: LAYER.render, color: lin(0xb9b6ac) },
-  timber: { layer: LAYER.boards, color: lin(0x8d8579) },
-  dark: { layer: LAYER.boards, color: lin(0x3f4440) },
-  darkred: { layer: LAYER.boards, color: lin(0x7f4a42) },
-  greenmetal: { layer: LAYER.sheet, color: lin(0x6f8f76) },
-  redhung: { layer: LAYER.render, color: lin(0xf7f5ee), hung: { layer: LAYER.slate, color: lin(0xad7461) } }, // tiles hung upstairs on the long walls
-  greyhung: { layer: LAYER.render, color: lin(0xf7f5ee), hung: { layer: LAYER.slate, color: lin(0x8b8a88) } },
-  glass: { layer: LAYER.glasshouse, color: lin(0xc9d3d2) },
-  concrete: { layer: LAYER.concrete, color: lin(0xb4afa4) },
-};
-export const COVERS = { // as dark beside the walls as the aerial photographs of 2018 show them
-  slate: { layer: LAYER.slate, color: lin(0x5f6267) },
-  scantle: { layer: LAYER.slate, color: lin(0x7c7566) }, // slurried or lichened slate, paler
-  asbestos: { layer: LAYER.slate, color: lin(0x8c887e) },
-  pantile: { layer: LAYER.pantile, color: lin(0x98533a) },
-  brown: { layer: LAYER.slate, color: lin(0x705a49) },
-  sheet: { layer: LAYER.sheet, color: lin(0x7e8480) },
-  green: { layer: LAYER.sheet, color: lin(0x4b5f50) },
-  felt: { layer: LAYER.concrete, color: lin(0x5d5d59) },
-  membrane: { layer: LAYER.concrete, color: lin(0xc4ccd2) }, // pale sheet on a flat roof
-  turf: { layer: LAYER.concrete, color: lin(0x6a6238) }, // sedum or turf grown on a flat roof
-  glass: { layer: LAYER.glasshouse, color: lin(0xc9d3d2) },
-};
 const BRICK = lin(0x9a5c48);
 const BACK = 200; // in place of a door's bay: a wall with windows and no door
 
@@ -141,6 +108,7 @@ function wallWithMarks(mesh, { a, b, u0, u1, foot, ya, yb, wall, over, strip, se
 // level 0 is for where a metre is under a pixel: no dormers or chimneys, and its windows by rule. 1 has all we know, drawn
 // flat. 2 is for close to: windows and doors read off a photograph stand in from the wall.
 export function addBuilding(mesh, b, level = 1) {
+  if (level > 0 && MADE[b.id]) { MADE[b.id](mesh, level); return; } // made by hand from photographs
   if (level < 1) b = { ...b, dormers: [], stacks: [], fronts: bandsOnly(b.fronts ?? []) };
   const { faces = '', dormers = [], fronts = [] } = b, wall = WALLS[b.wall], cover = COVERS[b.cover], pts = b.outline, n = pts.length, seed = Math.floor(hash(b.id) * 255);
   const top = (x, z) => { let y = -1; for (const k of b.blocks) y = Math.max(y, roofAt(k, x, z)); return y; };

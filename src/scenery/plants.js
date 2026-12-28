@@ -11,16 +11,16 @@ function leafMaterial(env, noise, instanced) {
   const m = new THREE.MeshLambertMaterial({ vertexColors: true });
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, { uNoise: { value: noise }, uTime: env.uniforms.uTime, uSkyHorizon: env.uniforms.uSkyHorizon });
-    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWorld; varying vec3 vOut; uniform float uTime;')
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWorld; varying vec3 vOut; varying float vCard; attribute float card; uniform float uTime;')
       .replace('#include <begin_vertex>', `#include <begin_vertex>
         ${instanced ? 'vec4 w0 = modelMatrix * instanceMatrix * vec4(position, 1.0); vOut = normalize(mat3(modelMatrix) * mat3(instanceMatrix) * normal);' : 'vec4 w0 = modelMatrix * vec4(position, 1.0); vOut = normal;'}
-        vWorld = w0.xyz;`);
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vWorld; varying vec3 vOut; uniform sampler2D uNoise; uniform vec3 uSkyHorizon;')
+        vWorld = w0.xyz; vCard = card;`);
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vWorld; varying vec3 vOut; varying float vCard; uniform sampler2D uNoise; uniform vec3 uSkyHorizon;')
       .replace('#include <color_fragment>', `#include <color_fragment>
         vec3 n0 = abs(vOut); vec2 q = n0.y > max(n0.x, n0.z) ? vWorld.xz : n0.x > n0.z ? vWorld.zy : vWorld.xy;
         vec4 a = texture2D(uNoise, q * 0.23), b = texture2D(uNoise, q * 0.71 + 0.3);
         float leaf = a.b * 0.55 + b.b * 0.45, dist = length(vWorld - cameraPosition);
-        if (dist < 500.0 && abs(dot(normalize(vOut), normalize(cameraPosition - vWorld))) < (leaf < 0.55 ? 0.34 : 0.1) * (1.0 - dist / 500.0)) discard;
+        if (vCard < 0.5 && dist < 500.0 && abs(dot(normalize(vOut), normalize(cameraPosition - vWorld))) < (leaf < 0.55 ? 0.34 : 0.1) * (1.0 - dist / 500.0)) discard;
         diffuseColor.rgb *= 0.3 + 1.25 * smoothstep(0.25, 0.85, leaf); diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1.35, 1.15, 0.6), a.r * 0.5);
         float bump = leaf * 0.8;`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
@@ -59,7 +59,7 @@ function hedgeCells(data) {
 // A crown of 1 m radius standing on y = 0, 1 m tall: a few lobes, or a layered spread for the wind-cut pines.
 // detail 1 close to, 0 for a few hundred metres, -1 a single lump for the far shore.
 function crown(kind, seed, detail) {
-  const p = [], n = [], c = [], add = (g, cx, cy, cz, r, ry) => {
+  const p = [], n = [], c = [], cards = [], add = (g, cx, cy, cz, r, ry) => {
     const a = g.attributes.position;
     for (let i = 0; i < a.count; i++) {
       const x = a.getX(i), y = a.getY(i), z = a.getZ(i), k = 0.82 + 0.36 * rand(Math.round(x * 50) * 3 + Math.round(y * 50) * 7 + Math.round(z * 50) * 13 + seed);
@@ -69,7 +69,7 @@ function crown(kind, seed, detail) {
   };
   const ball = new THREE.IcosahedronGeometry(1, Math.max(0, detail));
   if (kind === 3) { // a palm or cordyline: a bare stem, and a head of blades that arch over
-    const blades = detail > 0 ? 22 : detail ? 7 : 11, tri = (q, s) => { for (const [x, y, z] of q) { p.push(x, y, z); n.push(x * 0.7, 0.7, z * 0.7); c.push(s, s, s); } };
+    const blades = detail > 0 ? 22 : detail ? 7 : 11, tri = (q, s) => { for (const [x, y, z] of q) { cards[p.length / 3] = 1; p.push(x, y, z); n.push(x * 0.7, 0.7, z * 0.7); c.push(s, s, s); } };
     for (let i = 0; i < blades; i++) {
       const a = i * 2.4 + seed, up = rand(i + seed) * 0.9 - 0.15, x = Math.cos(a), z = Math.sin(a), w = detail < 0 ? 0.3 : 0.13, m = [x * 0.5, 0.72 + up * 0.3, z * 0.5], s = 0.75 + 0.5 * rand(i);
       const l = [m[0] - z * w, m[1], m[2] + x * w], r = [m[0] + z * w, m[1], m[2] - x * w], o = [0, 0.7, 0], e = [x * 0.95, 0.62 + up * 0.32, z * 0.95];
@@ -79,10 +79,22 @@ function crown(kind, seed, detail) {
   } else if (detail < 0) add(ball, 0, kind === 2 ? 0.1 : kind === 1 ? 0.68 : 0.5, 0, 0.95, kind === 2 ? 0.9 : kind === 1 ? 0.34 : 0.52);
   else if (kind === 2) for (let i = 0; i < (detail ? 4 : 2); i++) add(ball, i ? Math.cos(i * 2.2 + seed) * 0.55 : 0, 0.1, i ? Math.sin(i * 2.2 + seed) * 0.55 : 0, i ? 0.62 : 0.8, i ? 0.6 + 0.2 * rand(i) : 0.9);
   else {
-    const lobes = detail ? (kind === 1 ? 6 : 7) : 3;
-    for (let i = 0; i < lobes; i++) {
+    const lobes = kind === 1 ? (detail ? 6 : 3) : detail ? 13 : 6;
+    if (kind === 0) {
+      add(ball, 0, 0.42, 0, 0.6, 0.34);
+      for (let i = 0; i < lobes; i++) { // lumps of many sizes over a dome, none of them its middle
+        const up = 1 - ((i + 0.5) / lobes) * 0.92, a = i * 2.4 + seed, e = Math.sqrt(1 - up * up), s = (detail ? 0.3 : 0.4) + 0.16 * rand(i * 5 + seed);
+        add(ball, Math.cos(a) * e * 0.66, 0.36 + up * 0.36, Math.sin(a) * e * 0.66, s, s * 0.62);
+      }
+    } else for (let i = 0; i < lobes; i++) {
       const a = i * 2.4 + seed, r = i ? (kind === 1 ? 0.6 : 0.3 + 0.35 * rand(i * 3 + seed)) : 0, s = kind === 1 ? 0.5 - 0.02 * i : 0.6 - 0.045 * i; // a pine's head is flat, on a bare trunk
       add(ball, Math.cos(a) * r, kind === 1 ? 0.78 + 0.14 * rand(i + seed) : 0.4 + 0.36 * rand(i + seed) - (i ? 0.05 : -0.05), Math.sin(a) * r, s, kind === 1 ? 0.17 : 0.3 - 0.02 * i);
+    }
+    for (let i = 0, many = detail ? 230 : 46; i < many; i++) { // sprays of leaves standing out of it, which break its outline
+      const flat = kind === 1, up = 1 - ((i + 0.5) / many) * (flat ? 0.75 : 1.02), a = i * 2.39996 + seed, e = Math.sqrt(Math.max(0, 1 - up * up)), j = 0.9 + 0.16 * rand(i + seed), w = (detail ? 0.08 : 0.15) * (0.7 + 0.7 * rand(i * 3 + seed));
+      const q = [Math.cos(a) * e * j * 0.98, (flat ? 0.8 + up * 0.24 * j : 0.38 + up * 0.62 * j), Math.sin(a) * e * j * 0.98], t = rand(i * 7 + seed) * 6.28, s = [Math.cos(t) * w, 0.4 * w * Math.sin(t * 3), Math.sin(t) * w], v = [q[0] * w - s[2] * 0.9, (rand(i * 11 + seed) - 0.35) * 0.7 * w, q[2] * w + s[0] * 0.9], k = 0.45 + 0.6 * up * j;
+      const A = [q[0] - s[0], q[1] - s[1], q[2] - s[2]], B = [q[0] + s[0], q[1] + s[1], q[2] + s[2]], D = [q[0] + v[0] * 1.4, q[1] + v[1] * 1.4, q[2] + v[2] * 1.4], l = Math.hypot(q[0], up + 0.4, q[2]);
+      for (const f of [[A, B, D], [B, A, D]]) for (const o of f) { cards[p.length / 3] = 1; p.push(...o); n.push(q[0] / l, (up + 0.4) / l, q[2] / l); c.push(k, k, k); }
     }
     if (detail || kind === 1) {
       const trunk = new THREE.CylinderGeometry(0.04, kind === 1 ? 0.06 : 0.08, kind === 1 ? 0.84 : 0.7, 5, 1, true).toNonIndexed(), t = trunk.attributes;
@@ -91,6 +103,7 @@ function crown(kind, seed, detail) {
   }
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(n, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(c, 3));
+  g.setAttribute('card', new THREE.Float32BufferAttribute(Array.from({ length: p.length / 3 }, (_, i) => cards[i] ?? 0), 1));
   return g;
 }
 
@@ -143,7 +156,7 @@ export async function createPlants(ctx, load) {
         g.all.visible = whole && !(g.kind === 2 && off > 1100);
         g.all.count = Math.ceil(g.count * Math.min(1, Math.max(0.3, 1.35 - off / 2400)));
         for (const b of g.parts) {
-          const gap = Math.max(0, b.at.center.distanceTo(camera.position) - b.at.radius), want = whole ? -1 : gap < 60 ? 0 : gap < 450 ? 1 : b.kind === 2 && gap > 1100 ? -1 : 2;
+          const gap = Math.max(0, b.at.center.distanceTo(camera.position) - b.at.radius), want = whole ? -1 : gap < 90 ? 0 : gap < 450 ? 1 : b.kind === 2 && gap > 1100 ? -1 : 2;
           b.levels.forEach((l, i) => { l.visible = i === want; });
         }
       }

@@ -14,6 +14,7 @@ from PIL import Image
 from rasterio.features import rasterize
 from rasterio.windows import Window
 from scipy import ndimage
+from shapely import contains_xy
 from shapely.geometry import Polygon
 
 from cover_grid import CELL, CLASSES, SIZE, X0, Z0
@@ -39,7 +40,7 @@ open_ground &= ~(is_("dune") | np.kron(by_beach, np.ones((CELL, CELL), bool)))
 here = os.path.dirname(os.path.abspath(__file__))
 burn = lambda rings, grow=0: rasterize([(Polygon([(p[0] - X0, p[1] - Z0) for p in r]).buffer(grow), 1) for r in rings], rock.shape, dtype="u1") > 0
 rock |= burn([a["ring"] for a in json.load(open(f"{here}/ground_traced.json"))["areas"] if a.get("boulders")])
-h = read(DTM)
+h = ground = read(DTM)
 top = read(DSM)
 h = np.where(rock & (top - h < 4), np.maximum(h, top), h)  # the ground model shaves boulders off; the surface has them
 BLOCKHOUSE = [(-271.6, -5467.5), (-263, -5471.7), (-260.9, -5465), (-264.6, -5459.6), (-268.3, -5457.2), (-271.2, -5461)]  # on its crag: landmarks.js
@@ -62,7 +63,23 @@ for r in (1, 1.5, 2, 2.5, 3, 3.5, 4):
     hit = ~done & (mean < D * 0.35)
     R[hit], done = r, done | hit
 R = R.clip(0.9, 4.5)
-o = np.argsort(-D * R)
-rows = np.stack([(i + X0 + 0.5) * 2, (j + Z0 + 0.5) * 2, h[j, i] * 10, D * 10, R * 10], 1)[o]
+heap = burn([a["ring"] for a in json.load(open(f"{here}/ground_traced.json"))["areas"] if "stones" in a], 3)[j, i]
+D, R, i, j = [v[~(heap & (D > 1.1))] for v in (D, R, i, j)]  # bushes leaning over a storm beach
+rows = np.stack([(i + X0 + 0.5) * 2, (j + Z0 + 0.5) * 2, h[j, i] * 10, D * 10, R * 10], 1)
+# Storm beaches of stones too small for the survey, scattered where photographs show them: their number and size by eye, their places by chance.
+loose = []
+for a in json.load(open(f"{here}/ground_traced.json"))["areas"]:
+    if "stones" not in a:
+        continue
+    many, least, most = a["stones"]
+    ring, chance = Polygon(a["ring"]), np.random.default_rng(int(abs(a["ring"][0][0])))
+    x0, z0, x1, z1 = ring.bounds
+    P = np.stack([chance.uniform(x0, x1, int((x1 - x0) * (z1 - z0) * many)), chance.uniform(z0, z1, int((x1 - x0) * (z1 - z0) * many))], 1)
+    P = P[contains_xy(ring, *P.T)]
+    size = least + (most - least) * chance.random(len(P)) ** 2.5
+    y = ground[(P[:, 1] - Z0).astype(int), (P[:, 0] - X0).astype(int)]
+    loose.append(np.stack([P[:, 0] * 2, P[:, 1] * 2, (y + size * 0.55) * 10, size * 8, size * 10], 1))
+rows = np.concatenate([rows, *loose])
+rows = rows[np.argsort(-rows[:, 3] * rows[:, 4], kind="stable")]
 rows.round().astype("<i2").tofile(f"{OUT}/rocks.bin")
 print(len(rows), "stones; proud", np.percentile(D, [50, 90, 99]).round(2), "radius", np.percentile(R, [50, 90]))

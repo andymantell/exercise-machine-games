@@ -42,7 +42,7 @@ export function makeShade(scene, env) {
   const lights = MAPS.map(({ size: most }) => {
     const size = phone ? SMALL : most;
     const l = new THREE.DirectionalLight(0xffffff, 0);
-    l.castShadow = true; l.shadow.mapSize.set(size, size); l.shadow.autoUpdate = false; l.shadow.radius = 1.4;
+    l.castShadow = true; l.shadow.mapSize.set(size, size); l.shadow.autoUpdate = false; l.shadow.radius = 1;
     scene.add(l, l.target);
     return l;
   });
@@ -69,7 +69,7 @@ export function makeShade(scene, env) {
         l.position.copy(l.target.position).addScaledVector(dir, reach);
         l.updateMatrixWorld(); l.target.updateMatrixWorld();
         Object.assign(l.shadow.camera, { left: -half, right: half, top: half, bottom: -half, near: 1, far: reach * 2 }); l.shadow.camera.updateProjectionMatrix();
-        l.shadow.bias = -0.04 * (1 + texel) / (reach * 2); l.shadow.normalBias = texel * 0.8;
+        l.shadow.bias = -0.04 * (1 + texel) / (reach * 2); l.shadow.normalBias = texel * 1.2;
         l.shadow.needsUpdate = true;
         // three.js draws shadow maps only on the way to a picture: one of nothing, of just what stands still.
         things.children = [...roots, l];

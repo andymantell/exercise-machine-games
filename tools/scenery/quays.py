@@ -65,6 +65,8 @@ QUAYS = [
     dict(name="Higher Town Quay", walls="concrete", ring=[(3041, -5138.5), (3084.5, -5152), (3088, -5146), (3080, -5141.5), (3062, -5128), (3049, -5124.5), (3036, -5126.5)],
          parapet=[1], piles=[2, 3]),
     dict(name="Lower Town Quay", walls="concrete", line=[(1456, -6181.8), (1431.5, -6192.6), (1390, -6210)]),
+    dict(name="Head of the Lower Town slip", walls="concrete", ring=[(1455.7, -6181.1), (1461, -6178), (1467, -6175.3), (1475, -6174.6), (1481, -6177), (1481, -6180), (1469, -6180), (1464, -6182), (1456.5, -6184.2)],
+         deck=[2.98, 3.75, 4.7, 5.7, 6.2, 6.2, 5.2, 4.2, 2.98]),
     dict(name="New Grimsby Quay", walls="granite", ring=[(-1289, -5296), (-1287.5, -5285), (-1283, -5270), (-1273, -5250), (-1265.5, -5236), (-1264, -5229), (-1267.5, -5227.5), (-1272, -5240), (-1280, -5249), (-1285, -5258), (-1292, -5272), (-1297, -5277), (-1300, -5294)],
          rail=[3, 4]),
     dict(name="Old Grimsby Quay", walls="concrete", line=[(-630, -5621), (-616, -5631), (-590, -5650), (-582.5, -5654), (-577, -5650), (-557.5, -5663.4)]),
@@ -90,6 +92,7 @@ for q in QUAYS:
         h = np.minimum([np.percentile(at(x, z, 2), 80) for x, z in c], q.pop("most", 9))
         if q.pop("flat", False):
             h[:] = np.median(h)
+    h = np.array(q.pop("deck", h), float)  # heights given by hand, where a deck runs on from another
     poly = Polygon(ring)
     assert poly.is_valid, q["name"]
     q["ring"] = [[round(float(x), 1), round(float(z), 1), round(float(y), 2)] for (x, z), y in zip(ring, h)]

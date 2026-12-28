@@ -6,21 +6,25 @@ import { LAYER } from './textures.js';
 
 const FOOT = -5.5, HIGH = 2.5; // m: below any seabed beside a quay; high water of a spring tide
 const DARK = { layer: LAYER.boards, color: lin(0x3a332b) }, IRON = { layer: LAYER.render, color: lin(0x17181a) }, WHITE = { layer: LAYER.render, color: lin(0xe9e7df) };
-const WALL = { granite: { layer: LAYER.ashlar, color: lin(0xb7aa95) }, concrete: { layer: LAYER.concrete, color: lin(0xaaa598) } };
+const WALL = { granite: { layer: LAYER.ashlar, color: lin(0xb7aa95) }, concrete: { layer: LAYER.concrete, color: lin(0xb5ab92) } };
 const DECK = { granite: { layer: LAYER.concrete, color: lin(0xb0a899) }, concrete: { layer: LAYER.concrete, color: lin(0xb9b4a7) } };
 const WEED = lin(0x4a4a22), STAIN = lin(0x6b665a);
 
-// Stone by its height above the tide: weed, then a dark stain, then clean.
-const tidal = (dry) => ([, y]) => {
+// A number from 0 to 1 for a place, the same for every piece of wall that meets there.
+const patch = (x, z) => { const s = Math.sin(Math.round(x * 2) * 12.9898 + Math.round(z * 2) * 78.233) * 43758.5453; return s - Math.floor(s); };
+const RUST = lin(0x9a7446);
+// Stone by its height above the tide: weed, then a dark stain, then clean, each reaching higher in some places than others, with a little rust.
+const tidal = (dry, runs = 0) => ([x, h, z]) => {
+  const p = patch(x, z), q = patch(z + 40, x), y = h + (p - 0.5) * 0.9 * runs;
   const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * Math.min(1, Math.max(0, t)));
-  return y < 0.9 ? mix(WEED, STAIN, (y - 0.1) / 0.8) : mix(STAIN, dry, (y - 0.9) / (HIGH - 0.9));
+  return y < 0.9 ? mix(WEED, STAIN, (y - 0.1) / 0.8) : mix(STAIN, mix(dry, RUST, runs * (q > 0.8 ? 0.5 : 0.12 * p)).map((v) => v * (1 - 0.3 * runs * q)), (y - 0.9) / (HIGH - 0.9));
 };
 const BANDS = [FOOT, 0.1, 0.9, HIGH];
 
 export const quaysOf = (file, year) => file.quays.filter((q) => year >= (q.since ?? 0) && year < (q.to ?? 9999));
 
 function addQuay(m, q) {
-  const n = q.ring.length, wall = WALL[q.walls], deck = DECK[q.walls], tint = tidal(wall.color);
+  const n = q.ring.length, wall = WALL[q.walls], deck = DECK[q.walls], tint = tidal(wall.color, 1);
   const area = q.ring.reduce((s, p, i) => { const r = q.ring[(i + 1) % n]; return s + p[0] * r[1] - r[0] * p[1]; }, 0), way = Math.sign(area);
   const flat = q.ring.flatMap(([x, z]) => [x, z]), top = tidal(deck.color);
   const P = (i) => { const [x, z, y] = q.ring[i]; return [x, y, z]; };
@@ -34,7 +38,9 @@ function addQuay(m, q) {
     const face = (p0, p1, y0a, y1a, y0b, y1b) => { const q4 = [at(p0, y0a), at(p1, y0b), at(p1, y1b), at(p0, y1a)]; m.poly(way > 0 ? q4.reverse() : q4, { ...wall, color: tint, uv: (p) => [(p[0] - a[0]) * dx + (p[2] - a[2]) * dz, p[1]] }); };
     for (let k = 0; k < BANDS.length; k++) {
       const lo = BANDS[k], hi = BANDS[k + 1] ?? 99;
-      if (lo < Math.max(a[1], b[1])) face(a, b, Math.min(lo, a[1]), Math.min(hi, a[1]), Math.min(lo, b[1]), Math.min(hi, b[1]));
+      if (lo >= Math.max(a[1], b[1])) continue;
+      const cuts = k ? Math.max(1, Math.round(L / 1.6)) : 1, on = (u) => a.map((v, c) => v + (b[c] - v) * u); // short pieces, so that the stains vary along it
+      for (let c = 0; c < cuts; c++) { const p = on(c / cuts), r = on((c + 1) / cuts); face(p, r, Math.min(lo, p[1]), Math.min(hi, p[1]), Math.min(lo, r[1]), Math.min(hi, r[1])); }
     }
     const mid = (u, off, y) => [a[0] + dx * u - ox * off, a[1] + (b[1] - a[1]) * (u / L) + y, a[2] + dz * u - oz * off];
     if (q.parapet?.includes(i)) for (let s = 0, k = Math.max(1, Math.round(L / 6)); s < k; s++) {
