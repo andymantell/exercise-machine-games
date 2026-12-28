@@ -187,7 +187,7 @@ export async function createWorld(host, { say, onPick, onPhoto }) {
     has: (id) => rows.has(id), choose, look, goto, show, get chosen() { return chosen; },
     run(yes) { if (yes === on) return; on = yes; keys.clear(); last = performance.now(); if (on) { fit(); requestAnimationFrame(frame); } },
     // For stills: everything near the camera at its full detail, then one frame.
-    async still() { on = false; if (trip) { trip.t = 1; } step(0.01); await geography.settle(camera.position); step(0.03); },
+    async still() { on = false; if (trip) { trip.t = 1; } step(0.01); await geography.settle(camera.position); await scenery.settle(camera); step(0.03); },
     snap, where, hold() { if (flight) land(); if (trip) { trip.t = 1; step(0); } }, // no longer on the way somewhere
     // The angle the camera sees from top to bottom, in degrees: a long lens sees little.
     lens(deg = LENS) { if (flight) { flight.deg = deg; return; } camera.fov = deg; camera.updateProjectionMatrix(); },

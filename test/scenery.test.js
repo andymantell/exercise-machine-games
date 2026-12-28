@@ -7,6 +7,7 @@ import { Mesh } from '../src/scenery/mesh.js';
 import { GRID, sortPaths } from '../src/scenery/paths.js';
 import { addQuays, carver, quaysOf } from '../src/scenery/quays.js';
 import { addWall } from '../src/scenery/walls.js';
+import { FAR, NEAR, PLAIN, Squares, WIDE } from '../src/scenery/squares.js';
 import { roofAt, roofFaces } from '../src/scenery/roofs.js';
 
 const file = JSON.parse(readFileSync(new URL('../public/scenery/buildings.json', import.meta.url)));
@@ -107,4 +108,17 @@ test('bare granite faces up and lies on the land', () => {
     if ((b[2] - a[2]) * (c[0] - a[0]) - (b[0] - a[0]) * (c[2] - a[2]) < -0.02) under++; // a broken edge may lean out
   }
   assert.ok(under < index.length / 3 * 0.02, `${under} faces look down`);
+});
+
+test('squares hold every building once at each level, less far off, and follow the year', () => {
+  const read = (n) => JSON.parse(readFileSync(new URL(`../public/scenery/${n}.json`, import.meta.url)));
+  const s = new Squares({ buildings: file, quays: read('quays'), walls: read('walls') });
+  const sum = (year, side, level) => s.keys(year).built[side].reduce((n, key) => n + s.build({ kind: 'built', key, side, level, year }).index.length / 3, 0);
+  const near = sum(2026, NEAR, PLAIN), wide = sum(2026, WIDE, PLAIN), far = sum(2026, WIDE, FAR);
+  assert.equal(near, wide); assert.ok(far < near * 0.9, `${far} of ${near} triangles`);
+  assert.ok(sum(1900, WIDE, FAR) < far * 0.8);
+  // Packed places come back to within a centimetre near, and the bounds hold them.
+  const key = '1,-3', a = s.build({ kind: 'built', key, side: NEAR, level: PLAIN, year: 2026 });
+  for (let i = 0; i < a.position.length; i += 4) assert.ok(Math.hypot(a.position[i], a.position[i + 1], a.position[i + 2]) / 32767 * a.scale < a.radius + 0.05);
+  assert.ok(a.scale / 32767 < 0.01 && Math.max(...a.index) < a.position.length / 4);
 });

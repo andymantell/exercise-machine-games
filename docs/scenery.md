@@ -177,6 +177,13 @@ beds of weed over turquoise. White-grey blocks of rock armour at the east end of
 **Hugh Town.** Bare stone and white or cream render about equally, ochre lichen on ridges and many slates, many box dormers, solar panels, white shelters set into the
 Porthcressa promenade wall, wooden steps to the beach, a run of pastel cottages along the Parade, and boat sheds at Porthmellon with brown-red roofs and grey board gables.
 
+## How the built things are drawn
+
+`stream.js` keeps the whole of Scilly in squares of 1 km at the far level, and swaps each for its 250 m squares at the plain level when a metre there is more than about a pixel
+(from 700 m to 6 km, by the screen's height and the lens). A worker builds them (`squares-worker.js`), so the frame never waits. Field walls come within 2.2 km.
+`addBuilding(mesh, b, level)`: 0 has no dormers, chimneys or openings read off photographs, 1 has everything known. A new `ctx.year` rebuilds the lot and swaps it in whole.
+A tool that takes a still must `await scenery.settle(camera)` first. The plan for more detail: [plans/scenery-detail.md](plans/scenery-detail.md).
+
 ## Rebuilding the data
 
 ```

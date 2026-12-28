@@ -17,7 +17,7 @@ const { chromium } = require('playwright');
     const g = window.__game, draw = g.sea.render;
     g.sea.render = () => {};
     for (let i = 0; i < n; i++) g.frame();
-    g.frame(); await g.geography.settle?.();
+    g.frame(); await g.geography.settle?.(); await g.scenery.settle?.(g.ctx.camera);
     g.sea.render = draw; g.frame();
     const { hull } = g;
     return { t: g.time, x: hull.position.x, y: hull.position.y, z: hull.position.z, knots: Math.hypot(hull.velocity.x, hull.velocity.z) * 1.94384, heading: hull.heading };

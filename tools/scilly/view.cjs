@@ -16,7 +16,7 @@ const { chromium } = require('playwright');
       const g = window.__game, c = g.ctx.camera, { fromGridRef } = await import('/src/app/grid.js');
       const a = fromGridRef(ref), yaw = (-brg * Math.PI) / 180;
       c.position.set(a.x, h, a.z); c.rotation.set((pitch * Math.PI) / 180, yaw, 0, 'YXZ'); c.fov = fov; c.updateProjectionMatrix(); c.updateMatrixWorld();
-      await g.geography.settle(c.position);
+      await g.geography.settle(c.position); await g.scenery.settle(c);
       g.sea.update(0.03, g.time, c);
       const i = g.ctx.renderer.info; i.autoReset = false; i.reset(); g.sea.render(g.ctx.scene, c); i.autoReset = true;
       return { ground: g.geography.heightAt(a.x, a.z), calls: i.render.calls, triangles: i.render.triangles, patches: g.geography.group.children.length };

@@ -25,8 +25,3 @@ export function addWall(m, row) {
   }
   for (const [e, way] of [[side[0], 0], [side[n - 1], 1]]) { const f = [e.lo[0], e.lo[1], e.hi[1], e.hi[0]]; m.poly(way ? f.reverse() : f, look); }
 }
-
-// Adds the walls of one kind, each to the cell its first post stands in.
-export function addWalls(cells, file, kind) {
-  for (const row of file.walls) if (row[0] === kind) addWall(cells.at(row[1] / 10, row[2] / 10), row);
-}

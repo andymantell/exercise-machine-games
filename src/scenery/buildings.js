@@ -45,6 +45,8 @@ const BACK = 200; // in place of a door's bay: a wall with windows and no door
 // Bands of another finish on a wall, in the order of BANDS in tools/scenery/place.py: a storey hung with tiles, a plinth.
 const BANDS = [{ layer: LAYER.slate, color: lin(0x8a7048) }, { layer: LAYER.slate, color: lin(0x74787a) }, { layer: LAYER.render, color: lin(0x8d9aab) }, { layer: LAYER.boards, color: lin(0x3a3f42) }, WALLS.white, WALLS.granite, WALLS.grey];
 
+const bandsOnly = (fronts) => { const out = []; for (let i = 0; i < fronts.length; i += 6) if (fronts[i + 5] >= 50) out.push(...fronts.slice(i, i + 6)); return out; };
+
 // One building of the file, unpacked. See tools/scenery/place.py for the packing.
 export function unpack(row) {
   const [id, from, to, x0, z0, base, foot, wall, cover, open, stacks, outline, blocks, faces = '', dormers = [], fronts = []] = row, x = x0 / 10, z = z0 / 10, pts = [];
@@ -117,7 +119,9 @@ function wallWithMarks(mesh, { a, b, u0, u1, foot, ya, yb, wall, over, strip, se
 }
 
 // Adds a building to a mesh. y0 is its base; walls go down to `foot`, the lowest ground round it.
-export function addBuilding(mesh, b) {
+// level 0 is for where a metre is under a pixel: no dormers or chimneys, and its windows by rule. 1 has all we know.
+export function addBuilding(mesh, b, level = 1) {
+  if (level < 1) b = { ...b, dormers: [], stacks: [], fronts: bandsOnly(b.fronts ?? []) };
   const { faces = '', dormers = [], fronts = [] } = b, wall = WALLS[b.wall], cover = COVERS[b.cover], pts = b.outline, n = pts.length, seed = Math.floor(hash(b.id) * 255);
   const top = (x, z) => { let y = -1; for (const k of b.blocks) y = Math.max(y, roofAt(k, x, z)); return y; };
   const eaves = Math.min(...b.blocks.map((k) => (k.roof === 3 ? (k.eave + k.ridge) / 2 : k.eave)));
