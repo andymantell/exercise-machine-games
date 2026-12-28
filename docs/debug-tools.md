@@ -14,7 +14,7 @@ Tools for finding what needs fixing (Andy, 2026-12-27), after the ones in Andy's
 All need a keyboard. They are in every build.
 
 - **`?fps`** shows frames a second, the slow frames, time spent by the script and by the graphics card, draws and triangles.
-- **`?bench`** (add `&go`, and `&race=nut-rock` for a full field) stands at five places for 12 seconds each, measures the last 6 (again, if the screen slept or the tab was hidden), and
+- **`?bench`** (add `&go`, and `&race=nut-rock` for a full field) stands at five places, then glides past a sixth, for 12 seconds each, measures the last 6 (again, if the screen slept or the tab was hidden), and
   gives a table with a button to copy it for Claude. No keyboard needed. Do not touch the page meanwhile. The graphics card's time is only given where the
   browser offers it. `src/debug/bench.js`.
 
