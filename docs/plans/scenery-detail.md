@@ -108,8 +108,10 @@ GitHub Pages allows a site of 1 GB and about 100 GB of traffic a month ([limits]
 5. Cliffs and carns at the survey's 1 m, as simplified squares (**built 2026-12-28**, `src/scilly/close.js`, [scilly-map.md](../scilly-map.md)): 530 squares of 256 m,
    12 MB in all, about 24 KB each, fetched near the camera only. They are simplified in a worker to within 8, 20 or 50 cm of the survey, each used where that is under a pixel, so a big
    screen gets finer rock and gets it further off. The rock's shape is now as good as the survey. What limits it close to is the stone's surface, finer than 1 m, which the material has to supply.
-6. Detail by machine. Andy (2026-12-28): "scalable for lower powered, whilst making it look as beautiful as it can on this PC". So far only the screen's height decides. Next: let measured frame time
-   move the pixel error too, both ways.
+6. Detail by machine. Andy (2026-12-28): "scalable for lower powered, whilst making it look as beautiful as it can on this PC". **Built 2026-12-28**, `src/app/detail.js`: one number that every
+   level's reach is multiplied by, from 0.5 to 2.8, on top of the screen's height. It climbs a step at a time while the page and the graphics card each need under 5 ms a frame, and drops when
+   either needs over 11 ms or frames come slower than 48 a second. A machine that will not give graphics times (Andy's phone) never goes above 1. `?detail=` sets it by hand; stills use 1.
+   At 1977 pixels tall the top step draws 16 to 29% more triangles than 1 in three views, so there is far more room on the PC than there is detail yet to fill it.
 
 ## What Andy's machines did
 
