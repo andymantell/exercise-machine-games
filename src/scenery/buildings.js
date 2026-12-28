@@ -102,8 +102,20 @@ function innerWalls(mesh, b, wall, seed) {
   }
 }
 
+const SET_BACK = 0.12; // m a window or door stands in from the wall's face: judged, no photograph gives it
+
+// The sides of the hole a window stands in, where this strip has the window's own edge. a, b and in from them c, e.
+function reveal(mesh, a, b, c, e, y0, y1, pane, u0, u1, look) {
+  const near = (s, t) => Math.abs(s - t) < 1e-3;
+  if (near(u0, pane.a)) mesh.poly([[a[0], y0, a[1]], [c[0], y0, c[1]], [c[0], y1, c[1]], [a[0], y1, a[1]]], look);
+  if (near(u1, pane.z)) mesh.poly([[e[0], y0, e[1]], [b[0], y0, b[1]], [b[0], y1, b[1]], [e[0], y1, e[1]]], look);
+  if (near(y0, pane.y0)) mesh.poly([[a[0], y0, a[1]], [b[0], y0, b[1]], [e[0], y0, e[1]], [c[0], y0, c[1]]], look);
+  if (near(y1, pane.y1)) mesh.poly([[c[0], y1, c[1]], [e[0], y1, e[1]], [b[0], y1, b[1]], [a[0], y1, a[1]]], look);
+}
+
 // One upright strip of a wall that has marks across its whole width: cut at their tops and bottoms.
-function wallWithMarks(mesh, { a, b, u0, u1, foot, ya, yb, wall, over, strip, seed }) {
+function wallWithMarks(mesh, { a, b, u0, u1, foot, ya, yb, wall, over, strip, seed, level }) {
+  const L = Math.hypot(b[0] - a[0], b[1] - a[1]), inX = ((b[1] - a[1]) / L) * SET_BACK, inZ = (-(b[0] - a[0]) / L) * SET_BACK;
   const roof = Math.min(ya, yb), ys = [foot, ...over.flatMap((m) => [m.y0, m.y1]).filter((y) => y > foot + 0.02 && y < roof - 0.02), roof].sort((s, t) => s - t);
   for (let i = 1; i <= ys.length; i++) {
     const last = i === ys.length, y0 = ys[i - 1], y1 = last ? roof : ys[i];
@@ -111,15 +123,22 @@ function wallWithMarks(mesh, { a, b, u0, u1, foot, ya, yb, wall, over, strip, se
     const mid = last ? roof + 0.05 : (y0 + y1) / 2, on = over.filter((m) => m.y0 < mid && m.y1 > mid).at(-1), pane = on && on.kind < 50 ? on : null;
     if (last) { if (Math.abs(ya - yb) > 0.02) strip(roof, roof, ya, yb, on && !pane ? BANDS[on.kind - 50] : wall); continue; }
     if (!pane) { strip(y0, y0, y1, y1, on ? BANDS[on.kind - 50] : wall); continue; }
-    mesh.poly([[a[0], y0, a[1]], [b[0], y0, b[1]], [b[0], y1, b[1]], [a[0], y1, a[1]]], {
+    let c = a, e = b;
+    if (level > 1) {
+      c = [a[0] + inX, a[1] + inZ]; e = [b[0] + inX, b[1] + inZ];
+      const under = over.filter((m) => m.kind >= 50 && m.y0 < mid && m.y1 > mid).at(-1);
+      reveal(mesh, a, b, c, e, y0, y1, pane, u0, u1, under ? BANDS[under.kind - 50] : wall);
+    }
+    mesh.poly([[c[0], y0, c[1]], [e[0], y0, e[1]], [e[0], y1, e[1]], [c[0], y1, c[1]]], {
       ...wall, open: 6, door: pane.kind, seed, face: [pane.z - pane.a, pane.y1 - pane.y0],
-      uv: (r) => [u0 - pane.a + (Math.hypot(r[0] - a[0], r[2] - a[1]) > (u1 - u0) / 2 ? u1 - u0 : 0), r[1] - pane.y0],
+      uv: (r) => [u0 - pane.a + (Math.hypot(r[0] - c[0], r[2] - c[1]) > (u1 - u0) / 2 ? u1 - u0 : 0), r[1] - pane.y0],
     });
   }
 }
 
 // Adds a building to a mesh. y0 is its base; walls go down to `foot`, the lowest ground round it.
-// level 0 is for where a metre is under a pixel: no dormers or chimneys, and its windows by rule. 1 has all we know.
+// level 0 is for where a metre is under a pixel: no dormers or chimneys, and its windows by rule. 1 has all we know, drawn
+// flat. 2 is for close to: windows and doors read off a photograph stand in from the wall.
 export function addBuilding(mesh, b, level = 1) {
   if (level < 1) b = { ...b, dormers: [], stacks: [], fronts: bandsOnly(b.fronts ?? []) };
   const { faces = '', dormers = [], fronts = [] } = b, wall = WALLS[b.wall], cover = COVERS[b.cover], pts = b.outline, n = pts.length, seed = Math.floor(hash(b.id) * 255);
@@ -155,7 +174,7 @@ export function addBuilding(mesh, b, level = 1) {
       });
       const ya = b.base + height[k - 1], yb = b.base + height[k], first = b.base + eaves / 2;
       const over = marks.filter((m) => m.a < u0 + 0.01 && m.z > ts[k] * len - 0.01);
-      if (over.length) wallWithMarks(mesh, { a: [ax, az], b: [bx, bz], u0, u1: ts[k] * len, foot: b.foot, ya, yb, wall, over, strip, seed });
+      if (over.length) wallWithMarks(mesh, { a: [ax, az], b: [bx, bz], u0, u1: ts[k] * len, foot: b.foot, ya, yb, wall, over, strip, seed, level });
       else if (wall.hung && side > 1 && Math.min(ya, yb) > first + 0.5) { strip(b.foot, b.foot, first, first, wall); strip(first, first, ya, yb, wall.hung); }
       else strip(b.foot, b.foot, ya, yb, wall);
     }

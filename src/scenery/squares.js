@@ -7,8 +7,8 @@ import { Mesh } from './mesh.js';
 import { addQuays, quaysOf } from './quays.js';
 import { addWall } from './walls.js';
 
-export const NEAR = 250, WIDE = 1000; // m: a side of the squares things are built in close to, and far off
-export const FAR = 0, PLAIN = 1; // levels of detail
+export const CLOSE = 62.5, NEAR = 250, WIDE = 1000; // m: a side of the squares things are built in: beside the eye, near it, and far off
+export const FAR = 0, PLAIN = 1, DETAIL = 2; // levels of detail (addBuilding)
 
 const keyOf = (x, z, side) => `${Math.floor(x / side)},${Math.floor(z / side)}`;
 const sort = (list, side, at) => { const m = new Map(); for (const o of list) { const k = keyOf(...at(o), side); if (!m.has(k)) m.set(k, []); m.get(k).push(o); } return m; };
@@ -20,7 +20,7 @@ export class Squares {
     this.quays = quays; this.rows = {};
     const corner = (r) => [(r[3] + r[11][0]) / 10, (r[4] + r[11][1]) / 10], post = (w) => [w[1] / 10, w[2] / 10];
     this.faced = walls.walls.filter((w) => w[0] === 1);
-    for (const side of [NEAR, WIDE]) this.rows[side] = sort(buildings.buildings, side, corner);
+    for (const side of [CLOSE, NEAR, WIDE]) this.rows[side] = sort(buildings.buildings, side, corner);
     this.fields = sort(walls.walls.filter((w) => w[0] === 0), WIDE, post);
     this.set = {};
   }
@@ -39,7 +39,7 @@ export class Squares {
   // Which squares have anything in them in a year: { built: { side: [key] }, field: [key] }
   keys(year) {
     const on = (side) => [...new Set([...this.special(side, year).keys(), ...[...this.rows[side]].filter(([, rows]) => rows.some((r) => stands(r, year))).map(([k]) => k)])];
-    return { built: { [NEAR]: on(NEAR), [WIDE]: on(WIDE) }, field: [...this.fields.keys()] };
+    return { built: { [CLOSE]: on(CLOSE), [NEAR]: on(NEAR), [WIDE]: on(WIDE) }, field: [...this.fields.keys()] };
   }
 
   // kind 'built' or 'field'

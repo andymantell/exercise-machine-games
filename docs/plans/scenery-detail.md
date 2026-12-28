@@ -102,7 +102,8 @@ GitHub Pages allows a site of 1 GB and about 100 GB of traffic a month ([limits]
 2. Squares, the worker and today's look as the plain and far levels (**built 2026-12-28**, `squares.js`, `stream.js`). Five views matched the old ones: at most 36 of
    616,000 pixels clearly different. In memory: 23 MB of built things by Hugh Town and 13 to 15 MB elsewhere, where it was 31 MB everywhere (28 bytes a point, was 47). Picking a year now changes the buildings.
    The facts still come in one file: they are split by square, over HTTP, when the detail makes them big enough to matter.
-3. Near and full levels, tried on Hugh Town's harbour front, then every building as the photo thread reads it.
+3. Near and full levels, tried on Hugh Town's harbour front, then every building as the photo thread reads it. **Begun 2026-12-28:** squares of 62.5 m, each in detail where 10 cm is more than a pixel
+   (60 m to 1.5 km), with windows and doors read off a photograph set back 12 cm. From 60 m that alone is hard to see: porches, balconies, gutters and shade under them will show more.
 4. The cluster trial on one headland. If it wins, use it for carns, cliffs and boulders.
 
 **For the photo thread:** keep adding facts, not triangles, one entry a part (kind, wall, place, size). A new kind of part needs a rule for how it looks at each level.
