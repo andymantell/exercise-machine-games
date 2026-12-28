@@ -117,7 +117,7 @@ export class LandMesh {
     if (p.mesh) { p.mesh.geometry.setIndex(null); p.mesh.geometry.dispose(); p.mesh.geometry = g; }
     else {
       p.mesh = new THREE.Mesh(g, this.material);
-      p.mesh.position.set(p.x, 0, p.z); p.mesh.receiveShadow = true;
+      p.mesh.position.set(p.x, 0, p.z); p.mesh.receiveShadow = p.mesh.castShadow = true;
       p.mesh.updateMatrixWorld(); p.mesh.matrixAutoUpdate = false;
       this.group.add(p.mesh);
     }

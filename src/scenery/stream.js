@@ -40,7 +40,7 @@ function toMesh(a, material, name) {
   g.setAttribute('face', new THREE.Float16BufferAttribute(a.face, 2));
   g.setIndex(new THREE.BufferAttribute(a.index, 1));
   g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), a.radius / a.scale);
-  const mesh = Object.assign(new THREE.Mesh(g, material), { name, visible: false });
+  const mesh = Object.assign(new THREE.Mesh(g, material), { name, visible: false, castShadow: true, receiveShadow: true });
   mesh.position.fromArray(a.middle); mesh.scale.setScalar(a.scale);
   mesh.updateMatrixWorld(); mesh.matrixAutoUpdate = false;
   return mesh;
