@@ -88,6 +88,12 @@ taken from and which way it faced. Looked at, not shipped. Each is CC BY-SA 2.0,
 
 About as many again were left out, because which building they show was not certain.
 
+## What to take from a photograph
+
+Everything that makes a place look lived in, not only its buildings (Andy, 2026-12-28): boats pulled up, kayaks stored on a rack or in a row,
+pots, nets, benches, signs, a dinghy leaning on a wall, flagpoles, winches. Leave out what is only passing: scaffolding, bins put out on a street,
+people, parked cars. If a thing stands in two photographs of different years, it certainly belongs. Go back to photographs already used when a new kind of thing can be drawn.
+
 ## What the aerial photographs show
 
 The game's camera was stood where each of 21 aerial photographs was taken (2026-12-28) and the two were compared. About 260 buildings with guessed
