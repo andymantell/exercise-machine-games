@@ -104,6 +104,27 @@ GitHub Pages allows a site of 1 GB and about 100 GB of traffic a month ([limits]
    The facts still come in one file: they are split by square, over HTTP, when the detail makes them big enough to matter.
 3. Near and full levels, tried on Hugh Town's harbour front, then every building as the photo thread reads it. **Begun 2026-12-28:** squares of 62.5 m, each in detail where 10 cm is more than a pixel
    (60 m to 1.5 km), with windows and doors read off a photograph set back 12 cm. From 60 m that alone is hard to see: porches, balconies, gutters and shade under them will show more.
-4. The cluster trial on one headland. If it wins, use it for carns, cliffs and boulders.
+4. The cluster trial on one headland (**done 2026-12-28, below**): simplified tiles do nearly as well for far fewer draws, so clusters wait.
+
+## The cluster trial: Peninnis Head
+
+512 m square of the 1 m laser survey, 507,000 triangles, seen from 2 m above the sea off its south end. Three ways of drawing it with the error under a pixel, worked out in Node:
+triangles, and pieces to draw. `scenery-work/cluster-trial/` in the project files has the scripts.
+
+| Off the point | Screen | Even grids in tiles | Simplified tiles | Clusters |
+|---|---|---|---|---|
+| 40 m | 1080 | 438,000 in 217 | 210,000 in 104 | 164,000 in 1,330 |
+| 300 m | 1080 | 495,000 in 250 | 142,000 in 70 | 111,000 in 914 |
+| 1 km | 1080 | 432,000 in 217 | 39,000 in 19 | 33,000 in 280 |
+| 120 m | 2160 | 485,000 in 243 | 317,000 in 159 | 261,000 in 2,115 |
+| 1 km | 2160 | 489,000 in 247 | 82,000 in 40 | 75,000 in 620 |
+
+- Clusters save 9 to 22% of the triangles over simplified tiles here, and need about 13 times as many pieces. On rock with **made-up** roughness at 25 cm it was 10 to 33%.
+- The large gain is from even grids to simplified meshes: triangles where the rock is, few on the smooth ground. The grid's error is counted more strictly than
+  the other two, so part of that gap is the way of measuring.
+- Not tried: leaving out what is hidden behind a ridge, which the Xbox game's clusters also did, and timing any of it on a graphics card.
+
+So: no cluster renderer now. If cliffs and carns are to have the survey's 1 m detail, bake them as simplified tiles and stream those over HTTP. Look at clusters again if a single
+piece of rock is ever modelled so finely that a 32 m tile of it is too much to draw whole.
 
 **For the photo thread:** keep adding facts, not triangles, one entry a part (kind, wall, place, size). A new kind of part needs a rule for how it looks at each level.
