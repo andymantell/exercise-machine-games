@@ -133,7 +133,7 @@ export async function groundMaterial(env, stones = false) {
             float tuft = smoothstep(0.3, 0.6, close.b); d = mix(vec3(0.36, 0.31, 0.23) * (0.9 + 0.15 * close.a), d * vec3(1.25, 1.2, 1.1) * (0.6 + 0.7 * close.b), max(tuft, 0.35 + 0.5 * mid.r)); bump = close.b * 0.5; }
           else if (kind == 9.0) d *= 0.92 + 0.16 * close.a;
           else if (kind == 8.0) d *= 0.6 + 0.5 * close.b;
-          else { d *= 0.82 + 0.36 * close.b * (0.6 + 0.8 * close.a); bump = close.b * 0.1; }
+          else { d *= 0.82 + 0.36 * close.b * (0.6 + 0.8 * close.a); if (kind == 6.0) d *= vec3(1.6, 1.45, 1.15); bump = close.b * 0.1; } // mown turf is paler than the ground round it that the satellite's pixels mix in
           c = mix(d, c, rock);
         }
         ${stones ? '' : `if (kind > 3.5 && kind != 9.0) { // roads and footpaths: where a footpath crosses bare rock it hardly shows

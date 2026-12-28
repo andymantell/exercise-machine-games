@@ -64,7 +64,7 @@ export function sceneryMaterial(env, textures) {
       .replace('#include <color_fragment>', `
         vec4 tex = texture(uStone, vec3(vWall * 0.25, floor(vKind.x + 0.5)));
         vec3 stone = vColor.rgb * tex.r * 1.275 * mix(vec3(0.93, 0.98, 1.08), vec3(1.07, 1.01, 0.9), tex.g);
-        if (vKind.x < 0.5) stone *= mix(vec3(0.8, 0.94, 1.16), vec3(1.2, 0.98, 0.74), tex.g); // field stone runs from grey through buff to rust
+        if (vKind.x < 0.5) stone *= mix(vec3(0.86, 0.96, 1.08), vec3(1.17, 0.98, 0.78), tex.g); // field stone runs from grey through buff to rust
         vec2 px = max(fwidth(vWall), vec2(1e-4));
         float shine = 0.0;
         if (vKind.y > 0.5) {

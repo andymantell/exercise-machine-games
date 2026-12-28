@@ -6,7 +6,7 @@ import { plant } from '../garden.js';
 import { LAYER } from '../textures.js';
 import gardens from './gardens.gen.js';
 
-const STONE = { layer: LAYER.rubble, color: lin(0xbdb09a) }, RENDER = { layer: LAYER.render, color: lin(0xb5a791) }, SLATE = { layer: LAYER.slate, color: lin(0x62646b) };
+const STONE = { layer: LAYER.rubble, color: lin(0xa1957f) }, RENDER = { layer: LAYER.render, color: lin(0xb5a791) }, SLATE = { layer: LAYER.slate, color: lin(0x62646b) };
 const FOOT = 6, FLOOR = 7; // the walls go down to one, the doors stand on the other
 const up = (u0, u1, y0 = 10.6, y1 = 12.15, more = {}) => ({ u0, u1, y0, y1, ...more }), down = (u0, u1, y0 = 7.65, y1 = 9.2, more = {}) => ({ u0, u1, y0, y1, ...more });
 

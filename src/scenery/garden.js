@@ -3,7 +3,7 @@
 import { lin, LOOK } from './parts.js';
 import { LAYER } from './textures.js';
 
-const flat = (hex) => ({ layer: LAYER.render, color: lin(hex) }), WOOD = { layer: LAYER.boards, color: lin(0x4a2e22) }, WHITE = flat(0xf4f3ee), STEM = flat(0x7c8f4a);
+const flat = (hex) => ({ layer: LAYER.render, color: lin(hex) }), WOOD = { layer: LAYER.boards, color: lin(0x4f3627) }, WHITE = flat(0xf4f3ee), STEM = flat(0x7c8f4a);
 const GREENS = [0x5d7434, 0x6c8038, 0x4c6630, 0x7d8a45, 0x566b3a].map(flat);
 const rand = (n) => { const s = Math.sin(n * 12.9898 + 4.1) * 43758.5453; return s - Math.floor(s); };
 const unit = (x, y, z) => { const l = Math.hypot(x, y, z) || 1; return [x / l, y / l, z / l]; };
@@ -33,23 +33,23 @@ const PLANTS = {
       if (rand(seed + i * 9) < 0.25) continue;
       const a = rand(seed + i * 4) * 6.28, r = 0.3 * size, h = size * (1.0 + 0.3 * rand(seed + i * 11)), p = [x + Math.cos(a) * r, y + h, z + Math.sin(a) * r], look = flat(rand(seed) < 0.12 ? 0xe9e8e4 : 0x8a86cc);
       if (fine) { m.blade([[x - 0.01, y, z], [x + 0.01, y, z], [p[0] + 0.008, p[1], p[2]], [p[0] - 0.008, p[1], p[2]]], [0, 1, 0], STEM); m.blade([[x, y, z - 0.01], [x, y, z + 0.01], [p[0], p[1], p[2] + 0.008], [p[0], p[1], p[2] - 0.008]], [0, 1, 0], STEM); }
-      for (let k = 0; k < (fine ? 14 : 4); k++) { const u = rand(seed + k * 3 + i) * 2 - 0.9, b = k * 2.4, e = Math.sqrt(Math.max(0, 1 - u * u)), R = 0.085, d = [Math.cos(b) * e, u, Math.sin(b) * e], w = fine ? 0.032 : 0.07, o = [p[0] + d[0] * R, p[1] + d[1] * R, p[2] + d[2] * R]; m.blade([[o[0] - d[2] * w, o[1] - w, o[2] + d[0] * w], [o[0] + d[2] * w, o[1] - w, o[2] - d[0] * w], [o[0] + d[0] * w, o[1] + w * 1.2, o[2] + d[2] * w]], unit(d[0], d[1] + 0.5, d[2]), look, [0.8, 0.8, 1.15]); }
+      for (let k = 0; k < (fine ? 30 : 4); k++) { const u = rand(seed + k * 3 + i) * 2 - 0.9, b = k * 2.4, e = Math.sqrt(Math.max(0, 1 - u * u)), R = 0.075, d = [Math.cos(b) * e, u, Math.sin(b) * e], w = fine ? 0.02 : 0.07, o = [p[0] + d[0] * R, p[1] + d[1] * R, p[2] + d[2] * R]; m.blade([[o[0] - d[2] * w, o[1] - w, o[2] + d[0] * w], [o[0] + d[2] * w, o[1] - w, o[2] - d[0] * w], [o[0] + d[0] * w, o[1] + w * 1.2, o[2] + d[2] * w]], unit(d[0], d[1] + 0.5, d[2]), look, [0.8, 0.8, 1.15]); }
     }
   },
   // A bush: a dark lump inside a coat of leaves.
-  bush(m, x, y, z, size, seed, fine, tint = GREENS, low = 0.72) {
+  bush(m, x, y, z, size, seed, fine, tint = GREENS, low = 0.72, more = 1) {
     const R = size * 0.62, H = size * low, sides = fine ? 8 : 6, dark = { layer: LAYER.render, color: lin(0x2c3a1c) }, dome = (i, k, s = 0.86) => { const a = (i / sides) * 6.2832 + seed, e = [1, 0.86, 0.5][k], j = 0.85 + 0.3 * rand(seed + i % sides + k * 9); return [x + Math.cos(a) * R * e * s * j, y - 0.15 + H * [0, 0.6, 0.93][k] * s, z + Math.sin(a) * R * e * s * j]; };
     for (let i = 0; i < sides; i++) { for (let k = 0; k < 2; k++) m.poly([dome(i + 1, k), dome(i, k), dome(i, k + 1), dome(i + 1, k + 1)], dark); m.poly([dome(i + 1, 2), dome(i, 2), [x, y + H * 0.88, z]], dark); }
-    const n = Math.round((fine ? 150 : 34) * Math.min(1.6, size * size + 0.35)), w0 = (fine ? 0.085 : 0.2) * (0.6 + 0.4 * size);
+    const n = Math.round((fine ? 210 : 34) * Math.min(5, size * size + 0.3) * more), w0 = (fine ? 0.07 : 0.2) * (0.75 + 0.25 * size);
     for (let i = 0; i < n; i++) {
       const u = (i + 0.5) / n, a = i * 2.39996 + seed, e = Math.sqrt(1 - u * u), d = [Math.cos(a) * e, u, Math.sin(a) * e], j = 0.86 + 0.26 * rand(seed + i), p = [x + d[0] * R * j, y - 0.05 + d[1] * H * j, z + d[2] * R * j], t = rand(seed + i * 3) * 6.28, w = w0 * (0.7 + 0.7 * rand(seed + i * 5));
-      const s = [Math.cos(t), 0.35 * Math.sin(t * 3), Math.sin(t)], v = unit(d[0] * 0.5 - s[2] * 0.4, 0.75, d[2] * 0.5 + s[0] * 0.4), look = tint[(i * 7 + (seed * 10 | 0)) % tint.length], k = (0.5 + 0.6 * u) * (j - 0.12);
+      const s = [Math.cos(t), 0.35 * Math.sin(t * 3), Math.sin(t)], v = unit(d[0] * 0.9 - s[2] * 0.7, 0.45 + 0.3 * Math.sin(i * 1.7), d[2] * 0.9 + s[0] * 0.7), look = tint[(i * 7 + (seed * 10 | 0)) % tint.length], k = (0.5 + 0.6 * u) * (j - 0.12);
       m.blade([[p[0] - s[0] * w * 0.5, p[1] - s[1] * w * 0.5, p[2] - s[2] * w * 0.5], [p[0] + s[0] * w * 0.5, p[1] + s[1] * w * 0.5, p[2] + s[2] * w * 0.5], [p[0] + v[0] * w * 1.5, p[1] + v[1] * w * 1.5, p[2] + v[2] * w * 1.5]], unit(d[0], d[1] + 0.35, d[2]), look, [k * 0.7, k * 0.7, k * 1.25]);
     }
   },
-  creeper(m, x, y, z, size, seed, fine) { PLANTS.bush(m, x, y, z, size * 1.25, seed, fine, [0x6f8a3a, 0x8a9a44, 0x5f7a34, 0xa08a48, 0x7d9a48].map(flat), 0.3); },
-  gazania(m, x, y, z, size, seed, fine) { PLANTS.bush(m, x, y, z, size, seed, fine, [0x7a8a5a, 0xf0b020, 0x6a7a48, 0xe99a18, 0x8a9468].map(flat), 0.34); },
-  mesem(m, x, y, z, size, seed, fine) { PLANTS.bush(m, x, y, z, size, seed, fine, [0x5f7a40, 0xd25fa8, 0x708a4a, 0xc85098].map(flat), 0.34); },
+  creeper(m, x, y, z, size, seed, fine) { PLANTS.bush(m, x, y, z, size * 1.7, seed, fine, [0x6f8a3a, 0x8a9a44, 0x5f7a34, 0xa08a48, 0x7d9a48].map(flat), 0.3); },
+  gazania(m, x, y, z, size, seed, fine) { PLANTS.bush(m, x, y, z, size, seed, fine, [0x7a8a5a, 0xf0b020, 0x6a7a48, 0xf4c040, 0xeca01c].map(flat), 0.3, 1.8); },
+  mesem(m, x, y, z, size, seed, fine) { PLANTS.bush(m, x, y, z, size, seed, fine, [0x5f7a40, 0xd77fb6, 0xc85098, 0xdd90c0].map(flat), 0.3, 1.8); },
   // The cabbage palm of these gardens: a bare trunk that forks, a ball of narrow leaves on each head, dead ones hanging under.
   cordyline(m, x, y, z, size, seed, fine) {
     const bark = { layer: LAYER.rubble, color: lin(0x8a7a66) }, fork = size * 0.62, heads = size > 3.4 ? 3 : size > 3.1 ? 2 : 1;
