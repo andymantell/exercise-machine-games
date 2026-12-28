@@ -1741,7 +1741,10 @@
   },
   "w992434324": {
    "wall": "white",
-   "cover": "slate"
+   "cover": "slate",
+   "nodormers": true,
+   "level": true,
+   "wings": [[205.6, -603.8, 218.6, -590.6, 9.6, "gable", 9.0, 13.2], [214.2, -605.0, 222.0, -597.2, 5.0, "flat", 7.2, 7.2]]
   },
   "w339433118": {
    "wall": "granite",
@@ -2303,12 +2306,65 @@
    "cover": "slate"
   },
   "w992434325": {
-   "wall": "cream",
-   "cover": "slate"
+   "wall": "white",
+   "cover": "slate",
+   "nodormers": true,
+   "level": true,
+   "wings": [[228.6, -601.2, 243.5, -591.6, 7.4, "gable", 12.0, 14.3], [218.9, -589.3, 234.4, -574.5, 7.4, "gable", 9.9, 12.8], [224.0, -594.6, 233.4, -588.6, 9.0, "flat", 11.2, 11.2], [235.5, -588.5, 243.0, -585.0, 6.0, "flat", 7.2, 7.2]]
   },
   "w232699922": {
    "wall": "white",
-   "cover": "slate"
+   "cover": "scantle",
+   "nodormers": true,
+   "level": true,
+   "parts": [232699922, 2326999221, 2326999222, 2326999223, 2326999224, 2326999225, 2326999226],
+   "wings": [[197.9, -613.2, 205.4, -604.3, 9.4, "gable", 9.6, 13.2]]
+  },
+  "w2326999221": {
+   "wall": "white",
+   "cover": "brown",
+   "nodormers": true,
+   "level": true,
+   "wings": [[197.4, -622.8, 202.2, -615.4, 9.2, "gable", 10.4, 14.1]]
+  },
+  "w2326999222": {
+   "wall": "granite",
+   "cover": "slate",
+   "nodormers": true,
+   "level": true,
+   "wings": [[190.0, -638.6, 192.6, -631.6, 5.8, "gable", 8.9, 11.3], [194.3, -641.8, 199.9, -632.4, 6.0, "gable", 8.9, 11.4], [187.9, -631.2, 191.5, -620.6, 6.2, "gable", 9.2, 12.3], [195.0, -631.4, 198.2, -623.4, 6.2, "gable", 8.9, 11.4]]
+  },
+  "w2326999223": {
+   "wall": "white",
+   "cover": "felt",
+   "open": 1,
+   "nostacks": true,
+   "level": true,
+   "wings": [[201.0, -647.0, 207.6, -636.8, 5.4, "flat", 6.4, 6.4]]
+  },
+  "w2326999224": {
+   "wall": "granite",
+   "cover": "felt",
+   "open": 0,
+   "nostacks": true,
+   "level": true,
+   "wings": [[202.6, -634.2, 205.4, -627.2, 5.4, "flat", 6.2, 6.2]]
+  },
+  "w2326999225": {
+   "wall": "granite",
+   "cover": "felt",
+   "open": 0,
+   "nostacks": true,
+   "level": true,
+   "wings": [[206.6, -620.6, 212.6, -612.8, 5.6, "flat", 6.2, 6.2]]
+  },
+  "w2326999226": {
+   "wall": "white",
+   "cover": "felt",
+   "open": 1,
+   "nostacks": true,
+   "level": true,
+   "wings": [[206.9, -613.6, 212.1, -607.6, 4.6, "flat", 7.0, 7.0]]
   },
   "w992434321": {
    "wall": "granite",
@@ -2327,12 +2383,15 @@
    "cover": "felt"
   },
   "w992434322": {
-   "wall": "white",
+   "wall": "granite",
    "cover": "slate"
   },
   "w992434323": {
-   "wall": "cream",
-   "cover": "felt"
+   "wall": "render",
+   "cover": "slate",
+   "nodormers": true,
+   "level": true,
+   "wings": [[182.0, -645.0, 180.2, -659.6, 7.4, "gable", 10.2, 13.0], [190.6, -649.0, 187.4, -661.0, 7.6, "flat", 8.3, 8.3]]
   },
   "w232699768": {
    "wall": "granite",

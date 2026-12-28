@@ -124,6 +124,6 @@ export class CloseLeaves {
       const f = b.full.instanceMatrix.array, m = this.meshes[b.kind + (d > HALF * Math.hypot(f[i * 16], f[i * 16 + 2]) ? 3 : 0)], k = m.count++;
       m.instanceMatrix.array.set(f.subarray(i * 16, i * 16 + 16), k * 16); m.instanceColor.array.set(b.full.instanceColor.array.subarray(i * 3, i * 3 + 3), k * 3);
     }
-    for (const m of this.meshes) { m.instanceMatrix.needsUpdate = m.instanceColor.needsUpdate = true; m.visible = m.count > 0; }
+    for (const m of this.meshes) { for (const a of [m.instanceMatrix, m.instanceColor]) { a.clearUpdateRanges(); a.addUpdateRange(0, m.count * a.itemSize); a.needsUpdate = true; } m.visible = m.count > 0; } // only as much as is used goes to the graphics card
   }
 }
