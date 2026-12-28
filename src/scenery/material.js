@@ -12,6 +12,15 @@ float hash1(float n) { return fract(sin(n * 91.345) * 47453.5453); }
 float inBox(vec2 p, vec2 h, vec2 px) { vec2 d = smoothstep(-px, px, h - abs(p)); return d.x * d.y; }
 // Windows and doors: x glass, y frame, z door, w shade under the lintel. p is metres along and up the wall.
 vec4 openings(vec2 p, vec2 face, float type, float seed, float door, vec2 px) {
+  if (type > 5.5) { // a window or door read off a photograph, filling its piece of wall: door says which (tools/scenery/place.py)
+    float style = floor(door / 10.0 + 0.01), lights = max(1.0, door - style * 10.0); vec2 h = face * 0.5, c = p - h;
+    if (style > 1.5 && style < 2.5) { float d = inBox(c + vec2(0.0, 0.03), h - vec2(0.07, 0.04), px); return vec4(0.0, 1.0 - d, d, 0.0); }
+    float edge = min(0.075, h.x * 0.25), pane = inBox(c, h - edge, px), x = p.x / face.x * lights, bar = abs(fract(x + 0.5) - 0.5) * face.x / lights;
+    if (x > 0.5 && x < lights - 0.5) pane *= smoothstep(0.045 - px.x, 0.045 + px.x, bar);
+    if (style > 2.5) pane *= smoothstep(0.02 - px.y, 0.02 + px.y, abs(fract(p.y / 0.42) - 0.5) * 0.42) * step(0.3, p.y); // glazed doors, small panes over a rail
+    else if (style > 0.5) pane *= smoothstep(0.03 - px.y, 0.03 + px.y, abs(c.y)); // sashes meet half way up
+    return vec4(pane, 1.0 - pane, 0.0, pane * smoothstep(h.y - 0.3, h.y, c.y));
+  }
   if (type > 4.5) { // a dormer: all window
     vec2 h = face * 0.5 - vec2(0.2, 0.16), c = p - face * 0.5; if (h.x < 0.1 || h.y < 0.1) return vec4(0.0);
     float lights = max(1.0, floor(h.x / 0.42 + 0.5)), bar = abs(fract((c.x / h.x * 0.5 + 0.5) * lights - 0.5) - 0.5) * 2.0 * h.x / lights;

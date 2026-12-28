@@ -11,7 +11,7 @@ It is made to be seen from a boat. Nothing here is meant to be walked round.
 | Roof shape and height | fitted to the 1 m LiDAR (`tools/scenery/blocks.py`) | measured for 2,103 buildings, half of them within 0.5 m. 397 were too small or new to measure and have a **guessed** height |
 | Buildings that turn as they go | each wing gets its own angle (`turned` in `blocks.py`, 37 buildings); the Karma hotel's 13 wings are read off the LiDAR one by one (`wings` in `facts.json`) and its walls follow them | ridges and heights measured; small bays and porches of the mapped outline are left out at the Karma |
 | Wall and roof material, colour | `tools/scenery/facts.json` where a photograph or listing shows it | everything else is **by rule** from use, size and age, so **estimated**. Old means listed, or on the Ordnance Survey's 25 inch map of about 1906 |
-| Windows, doors | drawn by rule (`material.js`): fronts, backs, gable ends and walls joined to a neighbour are told apart from the map | **invented** pattern, except on landmarks |
+| Windows, doors | drawn by rule (`material.js`): fronts, backs, gable ends and walls joined to a neighbour are told apart from the map | **invented** pattern, except on landmarks and on the 15 buildings of Hugh Town's harbour front in `fronts.json` |
 | Dormers | wherever the LiDAR stands clear of a fitted roof's slope | place, width and height measured; their windows and whether they are boxed or pitched are **made up** |
 | Field walls, retaining walls, the Garrison walls | lines from OpenStreetMap, heights off the LiDAR (`tools/scenery/walls.py`) | a field wall the survey could not see is drawn 1.15 m high, an **estimate** |
 | Sea wall on Town Beach | traced on the LiDAR, it is not on the map | measured |
@@ -108,6 +108,12 @@ Brown growth in the September photographs is taken to be bracken; some of it cou
 **Hugh Town's harbour front** was read again from an aerial photograph of 24 September 2018, taken square on from over the harbour and lined up with the roofs. It shows the
 sides that boats see, which the 360 from Porthcressa does not, so where they disagreed it won: 25 buildings corrected or new, among them the granite building east of the
 Customs House, the two white blocks by it (Schooners Hotel) and the granite terrace behind.
+
+**Fronts** (`tools/scenery/fronts.json`). On the same photograph every window, door, shutter and band of tiles or stone that shows on 15 harbour-front
+buildings was marked by hand, and the marks carried on to the game's walls through the photograph's line-up: middle on the ground, bottom above the sea, width and
+height in metres, and a kind (`c3` three casements, `s1` sashes, `g2` glazed doors, `d` a door, or a finish). They are good to about 0.3 m. A wall with marks gets
+no windows by rule; its other walls still do. Eight of those buildings also have their roofs read off the LiDAR wing by wing (`wings` in `facts.json`).
+Not drawn: balconies, and windows in walls that rise behind a lower part of the same building.
 
 ## What the 360s show
 

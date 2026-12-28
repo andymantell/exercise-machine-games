@@ -35,18 +35,22 @@ export const COVERS = { // as dark beside the walls as the aerial photographs of
   sheet: { layer: LAYER.sheet, color: lin(0x7e8480) },
   green: { layer: LAYER.sheet, color: lin(0x4b5f50) },
   felt: { layer: LAYER.concrete, color: lin(0x5d5d59) },
+  membrane: { layer: LAYER.concrete, color: lin(0xc4ccd2) }, // pale sheet on a flat roof
   turf: { layer: LAYER.concrete, color: lin(0x6a6238) }, // sedum or turf grown on a flat roof
   glass: { layer: LAYER.glasshouse, color: lin(0xc9d3d2) },
 };
 const BRICK = lin(0x9a5c48);
 const BACK = 200; // in place of a door's bay: a wall with windows and no door
 
+// Bands of another finish on a wall, in the order of BANDS in tools/scenery/place.py: a storey hung with tiles, a plinth.
+const BANDS = [{ layer: LAYER.slate, color: lin(0x8a7048) }, { layer: LAYER.slate, color: lin(0x74787a) }, { layer: LAYER.render, color: lin(0x8d9aab) }, { layer: LAYER.boards, color: lin(0x3a3f42) }, WALLS.white, WALLS.granite, WALLS.grey];
+
 // One building of the file, unpacked. See tools/scenery/place.py for the packing.
 export function unpack(row) {
-  const [id, from, to, x0, z0, base, foot, wall, cover, open, stacks, outline, blocks, faces = '', dormers = []] = row, x = x0 / 10, z = z0 / 10, pts = [];
+  const [id, from, to, x0, z0, base, foot, wall, cover, open, stacks, outline, blocks, faces = '', dormers = [], fronts = []] = row, x = x0 / 10, z = z0 / 10, pts = [];
   for (let i = 0; i < outline.length; i += 2) pts.push([x + outline[i] / 10, z + outline[i + 1] / 10]);
   return {
-    id, from, to, base: base / 10, foot: foot / 10, wall, cover, open, stacks, outline: pts, faces, dormers,
+    id, from, to, base: base / 10, foot: foot / 10, wall, cover, open, stacks, outline: pts, faces, dormers, fronts,
     blocks: Array.from({ length: blocks.length / 9 }, (_, i) => {
       const b = blocks.slice(i * 9, i * 9 + 9);
       return { x: x + b[0] / 10, z: z + b[1] / 10, a: b[2] / 1000, l: b[3] / 10, w: b[4] / 10, roof: b[5], turn: b[6], eave: b[7] / 10, ridge: b[8] / 10 };
@@ -96,9 +100,25 @@ function innerWalls(mesh, b, wall, seed) {
   }
 }
 
+// One upright strip of a wall that has marks across its whole width: cut at their tops and bottoms.
+function wallWithMarks(mesh, { a, b, u0, u1, foot, ya, yb, wall, over, strip, seed }) {
+  const roof = Math.min(ya, yb), ys = [foot, ...over.flatMap((m) => [m.y0, m.y1]).filter((y) => y > foot + 0.02 && y < roof - 0.02), roof].sort((s, t) => s - t);
+  for (let i = 1; i <= ys.length; i++) {
+    const last = i === ys.length, y0 = ys[i - 1], y1 = last ? roof : ys[i];
+    if (!last && y1 - y0 < 0.01) continue;
+    const mid = last ? roof + 0.05 : (y0 + y1) / 2, on = over.filter((m) => m.y0 < mid && m.y1 > mid).at(-1), pane = on && on.kind < 50 ? on : null;
+    if (last) { if (Math.abs(ya - yb) > 0.02) strip(roof, roof, ya, yb, on && !pane ? BANDS[on.kind - 50] : wall); continue; }
+    if (!pane) { strip(y0, y0, y1, y1, on ? BANDS[on.kind - 50] : wall); continue; }
+    mesh.poly([[a[0], y0, a[1]], [b[0], y0, b[1]], [b[0], y1, b[1]], [a[0], y1, a[1]]], {
+      ...wall, open: 6, door: pane.kind, seed, face: [pane.z - pane.a, pane.y1 - pane.y0],
+      uv: (r) => [u0 - pane.a + (Math.hypot(r[0] - a[0], r[2] - a[1]) > (u1 - u0) / 2 ? u1 - u0 : 0), r[1] - pane.y0],
+    });
+  }
+}
+
 // Adds a building to a mesh. y0 is its base; walls go down to `foot`, the lowest ground round it.
 export function addBuilding(mesh, b) {
-  const { faces = '', dormers = [] } = b, wall = WALLS[b.wall], cover = COVERS[b.cover], pts = b.outline, n = pts.length, seed = Math.floor(hash(b.id) * 255);
+  const { faces = '', dormers = [], fronts = [] } = b, wall = WALLS[b.wall], cover = COVERS[b.cover], pts = b.outline, n = pts.length, seed = Math.floor(hash(b.id) * 255);
   const top = (x, z) => { let y = -1; for (const k of b.blocks) y = Math.max(y, roofAt(k, x, z)); return y; };
   const eaves = Math.min(...b.blocks.map((k) => (k.roof === 3 ? (k.eave + k.ridge) / 2 : k.eave)));
   let area = 0;
@@ -108,13 +128,19 @@ export function addBuilding(mesh, b) {
   for (let i = 0; i < n; i++) {
     const p = order[i], q = order[(i + 1) % n], len = Math.hypot(q[0] - p[0], q[1] - p[1]);
     if (len < 0.05) continue;
-    const ts = [0, 1];
+    const ts = [0, 1], marks = []; // what a photograph shows on this wall: { a, z } along it, { y0, y1 } up it
+    for (let j = 0, own = area > 0 ? (2 * n - 2 - i) % n : i; j < fronts.length; j += 6) {
+      const [e, mid, y, w, h, kind] = fronts.slice(j, j + 6), m = (area > 0 ? len - mid / 100 : mid / 100);
+      if (e === own) marks.push({ a: Math.max(0, m - w / 200), z: Math.min(len, m + w / 200), y0: b.base + y / 100, y1: b.base + (y + h) / 100, kind });
+    }
+    marks.sort((s, t) => t.kind - s.kind); // bands under windows
+    for (const m of marks) for (const t of [m.a / len, m.z / len]) if (t > 1e-3 && t < 1 - 1e-3) ts.push(t);
     for (const k of b.blocks) breaks(k, p, q, ts);
     ts.sort((a, c) => a - c);
     const at = (t) => [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t];
     const height = ts.map((t) => { const [x, z] = at(Math.min(1 - 0.02 / len, Math.max(0.02 / len, t))), y = top(x, z); return y < 0 ? eaves : y; });
     const low = Math.max(2, Math.min(...height)); // this wall's own eaves, which say how many floors of windows it has
-    const bays = Math.max(1, Math.floor((len - 0.6) / 3)), side = edge(i), open = side ? b.open : 0;
+    const bays = Math.max(1, Math.floor((len - 0.6) / 3)), side = edge(i), open = side && !marks.some((m) => m.kind < 50) ? b.open : 0;
     const door = side === 3 ? 1 + Math.floor(hash(b.id + 5) * bays) : side === 2 ? BACK : 0;
     for (let k = 1; k < ts.length; k++) {
       if (ts[k] - ts[k - 1] < 1e-4) continue;
@@ -124,7 +150,9 @@ export function addBuilding(mesh, b) {
         uv: (r) => [u0 + Math.hypot(r[0] - ax, r[2] - az), r[1] - b.base],
       });
       const ya = b.base + height[k - 1], yb = b.base + height[k], first = b.base + eaves / 2;
-      if (wall.hung && side > 1 && Math.min(ya, yb) > first + 0.5) { strip(b.foot, b.foot, first, first, wall); strip(first, first, ya, yb, wall.hung); }
+      const over = marks.filter((m) => m.a < u0 + 0.01 && m.z > ts[k] * len - 0.01);
+      if (over.length) wallWithMarks(mesh, { a: [ax, az], b: [bx, bz], u0, u1: ts[k] * len, foot: b.foot, ya, yb, wall, over, strip, seed });
+      else if (wall.hung && side > 1 && Math.min(ya, yb) > first + 0.5) { strip(b.foot, b.foot, first, first, wall); strip(first, first, ya, yb, wall.hung); }
       else strip(b.foot, b.foot, ya, yb, wall);
     }
   }
