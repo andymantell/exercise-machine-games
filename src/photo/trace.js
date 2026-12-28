@@ -48,6 +48,7 @@ export async function trace({ view, built, width, height, samples = 1500, onStag
   for (const k of ['solid', 'water']) {
     looks[k].colorNode = vec4(select(seen, texture(colour, at).rgb, attribute('color', 'vec4').rgb), 1);
     looks[k].normalNode = transformNormalToView(select(seen, texture(facing, at).rgb.mul(2).sub(1), normalWorld).normalize());
+    if (k === 'solid') { const what = select(seen, texture(rest, at).b.mul(255 / 32), float(0)); looks[k].metalnessNode = what.sub(1).div(6).clamp(0, 1); looks[k].specularIntensityNode = select(what.greaterThan(0.5), float(1), float(0.5)); }
     looks[k].roughnessNode = select(seen, texture(rest, at).g, float(k === 'water' ? 0.2 : 0.85));
   }
   for (const k in looks) {
@@ -63,8 +64,10 @@ export async function trace({ view, built, width, height, samples = 1500, onStag
   // The finish: the game's haze over the light, its tone curve, and a brightness of the viewer's own.
   const half = { type: THREE.HalfFloatType, depthBuffer: false }, light = own(new THREE.RenderTarget(width, height, half)), out = own(new THREE.RenderTarget(width, height, { depthBuffer: false }));
   const bright = uniform(1), look = own(new THREE.MeshBasicNodeMaterial()), quad = new THREE.QuadMesh(look), here = uv(), up = vec2(here.x, here.y.oneMinus()); // the pictures' first row is the lowest
-  const far0 = texture(rest, up).r, dim = metres(far0).mul(view.fog), clear = select(far0.greaterThan(0), exp(dim.mul(dim).negate()), float(1));
-  look.fragmentNode = renderOutput(vec4(texture(light.texture, here).rgb.mul(clear).add(vec4(...view.fogColor, 1).rgb.mul(clear.oneMinus())).mul(bright), 1), THREE.ACESFilmicToneMapping, THREE.SRGBColorSpace);
+  const far0 = texture(rest, up).r, clear = select(far0.greaterThan(0), exp(metres(far0).mul(-1.978 * view.fog)), float(1)), tan = Math.tan(view.camera.fov * Math.PI / 360);
+  const way = uniform(new THREE.Matrix4().makeRotationFromQuaternion(cam.quaternion)).mul(vec4(up.x.mul(2).sub(1).mul(tan * width / height), up.y.mul(2).sub(1).mul(tan), -1, 0)).xyz.normalize();
+  const air = vec4(...view.fogColor, 1).rgb.add(vec4(...view.fogGlow, 1).rgb.mul(float(0.0576).div(float(1.5776).sub(way.dot(vec4(...view.sunDir, 0).xyz).mul(1.52))).pow(1.5))); // app/air.js
+  look.fragmentNode = renderOutput(vec4(texture(light.texture, here).rgb.mul(clear).add(air.mul(clear.oneMinus())).mul(bright), 1), THREE.ACESFilmicToneMapping, THREE.SRGBColorSpace);
   // Shown and saved from the same bytes, read back a few times a second: the tracer's own canvas is never put on the page.
   const shown = Object.assign(document.createElement('canvas'), { width, height }), paper = shown.getContext('2d'); let reading = false, stale = true, last = 0;
   const finish = async () => {

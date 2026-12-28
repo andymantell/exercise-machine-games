@@ -58,7 +58,7 @@ Outlines traced on the LiDAR, deck heights measured from it. St Mary's Quay is a
 (the Harbour works of 2014 to 2015); its harbour face is the line the Scillonians berth on (`QUAY` in `src/boats/scillonians/passage.js`).
 Anneka's Quay on Bryher was built in 1990. The others have no date here and always stand. Lamps, bollards and containers on
 St Mary's Quay are placed **by eye**, and the containers' first year (1980) is a **guess**. The land's own lump at each quay is drawn
-sunk, by `carver`; the heights that boats meet are not changed.
+sunk, by `carver`; the heights that boats meet are not changed. The lifeboat lies on her mooring off it: [lifeboat.md](lifeboat.md).
 
 ## Years
 
@@ -263,6 +263,23 @@ Measured from them: the west front's bays, gables, openings, box windows and cop
 
 Gardens are in `tools/scenery/gardens.json`: single things at places solved from the photographs, and beds to be filled. The number and size of the plants are **by eye**. `src/scenery/garden.js` makes them.
 Storm beaches of loose stones are areas of `ground_traced.json` with `stones`; `rocks.py` scatters them by chance.
+
+## Models with scanned surfaces (`tools/close/`, `src/scenery/close.js`)
+
+The boats, trailers and the hut at Par Beach are modelled in Blender's Python: every plank, pane and tyre has thickness and rounded edges. Their surfaces are
+mixed from scans (Poly Haven) and rules for where paint wears, rain runs and lichen grows, then baked into one set of pictures each: colour, normal, and
+occlusion with roughness and metal. The colours and shapes are read from one photograph off Cruthers Hill; sides it does not show are judged.
+
+| File | What |
+|---|---|
+| `kit.py` | shapes (boxes, beams, tubes, panes, tyres, sheets), the `Paint` tools surfaces are written with, baking, and a quick picture |
+| `looks.py` | the surfaces by name: boat paint, rust, galvanising, tarred boards, cement dash, roof sheets, lichen, canvas |
+| `hut.py`, `boats.py`, `yard.py` | the models |
+| `pictures.py`, `pack.mjs` | the packing: `NAME.glb` in full, and `NAME-lite.glb` simplified from it to about 5,000 triangles with colours in its corners |
+
+To make one again: `pip install bpy`, `python fetch.py FOLDER`, then with `SCANS=FOLDER` `python yard.py cart` (add `look` for a quick picture instead), `python pictures.py /tmp/close cart`,
+`node pack.mjs /tmp/close cart`. A bake takes about 5 minutes. Where each stands is `PLACES` in `close.js`. The light one is drawn on every machine; the full one within 90 m times
+the detail setting, and only where that is 1.3 or more, so phones never fetch it. A model that does not load is left out.
 
 ## Rebuilding the data
 
