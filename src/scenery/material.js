@@ -65,6 +65,10 @@ export function sceneryMaterial(env, textures) {
         vec4 tex = texture(uStone, vec3(vWall * 0.25, floor(vKind.x + 0.5)));
         vec3 stone = vColor.rgb * tex.r * 1.275 * mix(vec3(0.93, 0.98, 1.08), vec3(1.07, 1.01, 0.9), tex.g);
         if (vKind.x < 0.5) stone *= mix(vec3(0.86, 0.96, 1.08), vec3(1.17, 0.98, 0.78), tex.g); // field stone runs from grey through buff to rust
+        if (abs(vKind.x - 2.5) < 0.6) { // painted walls: rain has run down them, and salt and algae have dulled them in patches
+          float run = texture(uStone, vec3(vWall * vec2(0.31, 0.022), 8.0)).r, patchy = texture(uStone, vec3(vWall.yx * 0.047 + 0.3, 8.0)).r;
+          float old = smoothstep(0.62, 0.86, run * 0.6 + patchy * 0.4); stone *= mix(vec3(0.80, 0.79, 0.74), vec3(1.03), old);
+        }
         vec2 px = max(fwidth(vWall), vec2(1e-4));
         float shine = 0.0;
         if (vKind.y > 0.5) {
@@ -99,7 +103,7 @@ export function sceneryMaterial(env, textures) {
           outgoingLight += mix(uSkyHorizon, uSkyTop, clamp(R.y, 0.0, 1.0)) * F * shine * (R.y > -0.05 ? 1.0 : 0.3);
         }
         // Light thrown back up by sand, granite and grass: warm, and what keeps a wall in shade from going blue.
-        outgoingLight += diffuseColor.rgb * vec3(1.0, 0.88, 0.7) * dot(uSkyHorizon, vec3(0.333)) * 0.3 * (1.0 - 0.6 * abs(inverseTransformDirection(normal, viewMatrix).y));
+        outgoingLight += diffuseColor.rgb * vec3(1.0, 0.88, 0.7) * dot(uSkyHorizon, vec3(0.333)) * 0.42 * (1.0 - 0.6 * abs(inverseTransformDirection(normal, viewMatrix).y));
         #include <opaque_fragment>`);
   };
   return m;

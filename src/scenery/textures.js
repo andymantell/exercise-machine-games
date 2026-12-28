@@ -2,8 +2,8 @@
 // brightness, how warm it is, and the surface's lean (a normal's x and y), so one read gives the lot.
 import * as THREE from 'three';
 
-export const LAYER = { rubble: 0, ashlar: 1, limewash: 2, render: 3, slate: 4, pantile: 5, sheet: 6, boards: 7, concrete: 8, glasshouse: 9 };
-const N = 512, M = 4, LAYERS = 10;
+export const LAYER = { rubble: 0, ashlar: 1, limewash: 2, render: 3, slate: 4, pantile: 5, sheet: 6, boards: 7, concrete: 8, glasshouse: 9, coursed: 10 };
+const N = 512, M = 4, LAYERS = 11;
 
 const hash = (i, j, k = 0) => { let h = (i * 374761393 + j * 668265263 + k * 1442695041) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
 const wrap = (i, n) => ((i % n) + n) % n;
@@ -57,6 +57,9 @@ const RULES = {
     return [Math.min(e * 1.3, 1) * (0.03 + 0.018 * lump) + g * 0.012 + f * 0.0016, (0.62 + 0.38 * e) * (0.68 + 0.45 * hash(id, 3, 1)) * (0.74 + 0.36 * g + 0.16 * f), 0.5 * (1 - e) + e * (0.75 * hash(id, 5, 1) + 0.5 * g - 0.12)];
   },
   ashlar: (x, y) => { const [h, b, w, e] = stones(x, y, 12, 6, 0.1, 0.05, 11), g = fbm(x, y, 64, 15); return [h * 0.015 + g * 0.008, (0.75 + 0.25 * e) * (0.75 + 0.25 * b) * (0.8 + 0.4 * g), w * 0.6 + 0.2]; },
+  coursed: (x, y) => { // stone laid in rows, long ones and short, with pale pointing: the newer walls of Hugh Town
+    const wx = (noise(x * 30, y * 30, 30, 91) - 0.5) * 0.004, [e, b, w] = stones(x + wx, y + wx, 22, 9, 0.42, 0.13, 92), g = fbm(x, y, 48, 93);
+    return [e * 0.022 + g * 0.008, e * (0.42 + 0.5 * b) * (0.72 + 0.5 * g) + (1 - e) * 0.98, e * (0.15 + 0.8 * w) + (1 - e) * 0.45]; },
   limewash: (x, y) => { const [h] = stones(x, y, 16, 11, 0.7, 0.4, 1), g = fbm(x, y, 8, 25); return [h * 0.03, 0.9 + 0.08 * h - 0.14 * g * g, 0.5]; },
   render: (x, y) => { const g = fbm(x, y, 4, 35), f = fbm(x, y, 64, 36); return [f * 0.004, 0.94 - 0.12 * g * g + 0.05 * f, 0.5]; },
   slate: (x, y) => { // courses 0.18 m, a slate about 0.25 m wide

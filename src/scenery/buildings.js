@@ -3,6 +3,8 @@ import { Mesh } from './mesh.js';
 import { LAYER } from './textures.js';
 import { COVERS, WALLS, lin } from './looks.js';
 import { MADE } from './made/index.js';
+import { Frame, LOOK, Maker } from './parts.js';
+import { trim } from './trim.js';
 import { breaks, corners, roofAt, roofFaces } from './roofs.js';
 
 export { COVERS, WALLS, lin };
@@ -70,6 +72,12 @@ function innerWalls(mesh, b, wall, seed) {
   }
 }
 
+// Windows whose lights are not all alike: a fixed pane with an opening light beside it, or small panes.
+const STYLES = {
+  40: { split: [0.66], vent: [0, 0.7] }, 41: { split: [0.34], vent: [0.7, 0] }, 42: { split: [0.22, 0.78], vent: [0.7, 0, 0.7] }, 43: { split: [], vent: [0.74] },
+  44: { split: [0.333, 0.667], grid: [2, 3] }, 45: { split: [0.25, 0.5, 0.75], grid: [1, 3] }, 46: { split: [0.5], vent: [0.45, 0.45] }, 47: { split: [0.14, 0.5, 0.86] }, 48: { split: [0.5], grid: [2, 3] },
+};
+
 const SET_BACK = 0.12; // m a window or door stands in from the wall's face: judged, no photograph gives it
 
 // The sides of the hole a window stands in, where this strip has the window's own edge. a, b and in from them c, e.
@@ -96,11 +104,23 @@ function wallWithMarks(mesh, { a, b, u0, u1, foot, ya, yb, wall, over, strip, se
       c = [a[0] + inX, a[1] + inZ]; e = [b[0] + inX, b[1] + inZ];
       const under = over.filter((m) => m.kind >= 50 && m.y0 < mid && m.y1 > mid).at(-1);
       reveal(mesh, a, b, c, e, y0, y1, pane, u0, u1, under ? BANDS[under.kind - 50] : wall);
+      if (pane.kind !== 20) continue; // its frame and glass come later, in one piece
     }
     mesh.poly([[c[0], y0, c[1]], [e[0], y0, e[1]], [e[0], y1, e[1]], [c[0], y1, c[1]]], {
-      ...wall, open: 6, door: pane.kind, seed, face: [pane.z - pane.a, pane.y1 - pane.y0],
+      ...wall, open: 6, door: STYLES[pane.kind] ? STYLES[pane.kind].split.length + 1 : pane.kind, seed, face: [pane.z - pane.a, pane.y1 - pane.y0],
       uv: (r) => [u0 - pane.a + (Math.hypot(r[0] - c[0], r[2] - c[1]) > (u1 - u0) / 2 ? u1 - u0 : 0), r[1] - pane.y0],
     });
+  }
+}
+
+// The frames and glass of the windows read off a photograph, each in the hole wallWithMarks left for it.
+function frames(mesh, p, q, marks, roof) {
+  const f = new Frame(p[0], p[1], q[0] - p[0], q[1] - p[1]), m = new Maker(mesh, 2);
+  for (const { a, z, y0, y1, kind } of marks) {
+    const top = Math.min(y1, roof((a + z) / 2)), lights = kind % 10 || 1;
+    if (kind >= 50 || kind === 20 || top - y0 < 0.03 || z - a < 0.03) continue;
+    m.window(f, -SET_BACK, { u0: a, u1: z, y0, y1: top, style: kind > 10 && kind < 20 ? 'tall' : STYLES[kind] ?? lights });
+    if (kind < 30) m.box(f, a - 0.07, z + 0.07, -0.02, 0.06, y0 - 0.08, y0, LOOK.coping, { under: true });
   }
 }
 
@@ -108,7 +128,9 @@ function wallWithMarks(mesh, { a, b, u0, u1, foot, ya, yb, wall, over, strip, se
 // level 0 is for where a metre is under a pixel: no dormers or chimneys, and its windows by rule. 1 has all we know, drawn
 // flat. 2 is for close to: windows and doors read off a photograph stand in from the wall.
 export function addBuilding(mesh, b, level = 1) {
-  if (level > 0 && MADE[b.id]) { MADE[b.id](mesh, level); return; } // made by hand from photographs
+  const made = level > 0 ? MADE[b.id] : null; // by hand from photographs: the whole of it, or { edit, add } to what follows
+  if (typeof made === 'function') { made(mesh, level, b, Maker); return; }
+  if (made?.edit) b = made.edit(b);
   if (level < 1) b = { ...b, dormers: [], stacks: [], fronts: bandsOnly(b.fronts ?? []) };
   const { faces = '', dormers = [], fronts = [] } = b, wall = WALLS[b.wall], cover = COVERS[b.cover], pts = b.outline, n = pts.length, seed = Math.floor(hash(b.id) * 255);
   const top = (x, z) => { let y = -1; for (const k of b.blocks) y = Math.max(y, roofAt(k, x, z)); return y; };
@@ -123,14 +145,14 @@ export function addBuilding(mesh, b, level = 1) {
     const ts = [0, 1], marks = []; // what a photograph shows on this wall: { a, z } along it, { y0, y1 } up it
     for (let j = 0, own = area > 0 ? (2 * n - 2 - i) % n : i; j < fronts.length; j += 6) {
       const [e, mid, y, w, h, kind] = fronts.slice(j, j + 6), m = (area > 0 ? len - mid / 100 : mid / 100);
-      if (e === own) marks.push({ a: Math.max(0, m - w / 200), z: Math.min(len, m + w / 200), y0: b.base + y / 100, y1: b.base + (y + h) / 100, kind });
+      if (e === own && (w >= 30 || kind >= 50)) marks.push({ a: Math.max(0, m - w / 200), z: Math.min(len, m + w / 200), y0: b.base + y / 100, y1: b.base + (y + h) / 100, kind });
     }
     marks.sort((s, t) => t.kind - s.kind); // bands under windows
     for (const m of marks) for (const t of [m.a / len, m.z / len]) if (t > 1e-3 && t < 1 - 1e-3) ts.push(t);
     for (const k of b.blocks) breaks(k, p, q, ts);
     ts.sort((a, c) => a - c);
     const at = (t) => [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t];
-    const height = ts.map((t) => { const [x, z] = at(Math.min(1 - 0.02 / len, Math.max(0.02 / len, t))), y = top(x, z); return y < 0 ? eaves : y; });
+    const height = ts.map((t) => { const [x, z] = at(Math.min(1 - 0.02 / len, Math.max(0.02 / len, t))), y = top(x, z), back = y < 0 ? top(x + ((q[1] - p[1]) / len) * 0.35, z - ((q[0] - p[0]) / len) * 0.35) : y; return back < 0 ? eaves : back; }); // a wall just clear of its block takes the roof beside it
     const low = Math.max(2, Math.min(...height)); // this wall's own eaves, which say how many floors of windows it has
     const bays = Math.max(1, Math.floor((len - 0.6) / 3)), side = edge(i), open = side && !marks.some((m) => m.kind < 50) ? b.open : 0;
     const door = side === 3 ? 1 + Math.floor(hash(b.id + 5) * bays) : side === 2 ? BACK : 0;
@@ -147,9 +169,12 @@ export function addBuilding(mesh, b, level = 1) {
       else if (wall.hung && side > 1 && Math.min(ya, yb) > first + 0.5) { strip(b.foot, b.foot, first, first, wall); strip(first, first, ya, yb, wall.hung); }
       else strip(b.foot, b.foot, ya, yb, wall);
     }
+    if (level > 1 && marks.length) frames(mesh, p, q, marks, (u) => { let k = 1; while (k < ts.length - 1 && ts[k] * len < u) k++; return b.base + height[k - 1] + ((height[k] - height[k - 1]) * (u / len - ts[k - 1])) / (ts[k] - ts[k - 1] || 1); });
   }
   innerWalls(mesh, b, wall.hung ?? wall, seed);
-  for (const k of b.blocks) for (const f of roofFaces(k)) mesh.poly(f.map(([x, y, z]) => [x, y + b.base, z]), cover);
+  if (level > 1 && COVERS.glass !== cover) trim(mesh, b, (x, z) => within(b.outline, x, z), hash(b.id + 17), b.trim);
+  for (const k of b.blocks) for (const f of roofFaces(k)) mesh.poly(f.map(([x, y, z]) => [x, y + b.base, z]), k.cover ?? cover);
+  made?.add?.(new Maker(mesh, level), b);
   for (let i = 0; i < dormers.length; i += 5) { // x, z from the first corner, the way it faces, width, top above the base
     const [dx, dz, da, dw, dt] = dormers.slice(i, i + 5), c = Math.cos(da / 1000), s = Math.sin(da / 1000), x = pts[0][0] + dx / 10, z = pts[0][1] + dz / 10, w = dw / 20, y1 = dt / 10;
     const y0 = top(x, z); let deep = 0.4;

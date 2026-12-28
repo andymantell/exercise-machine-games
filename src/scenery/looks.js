@@ -7,9 +7,13 @@ export const lin = (hex) => [16, 8, 0].map((s) => { const c = ((hex >> s) & 255)
 export const WALLS = {
   granite: { layer: LAYER.rubble, color: lin(0xd6c8b2) },
   ashlar: { layer: LAYER.ashlar, color: lin(0xd2c8b6) },
+  coursed: { layer: LAYER.coursed, color: lin(0xc6b596) }, // stone laid in rows, browner: the newer walls of Hugh Town
   limewash: { layer: LAYER.limewash, color: lin(0xf3f0e6) },
   render: { layer: LAYER.render, color: lin(0xefe9da) },
   cream: { layer: LAYER.render, color: lin(0xe6d9b4) },
+  peach: { layer: LAYER.render, color: lin(0xebdcc2) },
+  palepeach: { layer: LAYER.render, color: lin(0xe8dfce) },
+  bluegrey: { layer: LAYER.render, color: lin(0x8d9aab) },
   yellow: { layer: LAYER.render, color: lin(0xe0b552) },
   white: { layer: LAYER.render, color: lin(0xf7f5ee) },
   palegreen: { layer: LAYER.render, color: lin(0xc6d0b0) },
@@ -29,12 +33,12 @@ export const COVERS = { // as dark beside the walls as the aerial photographs of
   slate: { layer: LAYER.slate, color: lin(0x5f6267) },
   scantle: { layer: LAYER.slate, color: lin(0x7c7566) }, // slurried or lichened slate, paler
   asbestos: { layer: LAYER.slate, color: lin(0x8c887e) },
-  pantile: { layer: LAYER.pantile, color: lin(0x98533a) },
+  pantile: { layer: LAYER.pantile, color: lin(0x7f4634) },
   brown: { layer: LAYER.slate, color: lin(0x705a49) },
   sheet: { layer: LAYER.sheet, color: lin(0x7e8480) },
   green: { layer: LAYER.sheet, color: lin(0x4b5f50) },
   felt: { layer: LAYER.concrete, color: lin(0x5d5d59) },
-  membrane: { layer: LAYER.concrete, color: lin(0xc4ccd2) }, // pale sheet on a flat roof
+  membrane: { layer: LAYER.concrete, color: lin(0xa9b1b6) }, // pale sheet on a flat roof
   turf: { layer: LAYER.concrete, color: lin(0x6a6238) }, // sedum or turf grown on a flat roof
   glass: { layer: LAYER.glasshouse, color: lin(0xc9d3d2) },
 };
