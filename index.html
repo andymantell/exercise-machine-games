@@ -22,6 +22,8 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: var(--deep);
 #controls { position: fixed; left: 0; right: 0; bottom: max(14px, env(safe-area-inset-bottom)); display: flex; justify-content: space-between; align-items: flex-end; padding: 0 14px; pointer-events: none; }
 #controls .group { display: flex; gap: 10px; align-items: flex-end; pointer-events: auto; }
 button { font: 600 16px Barlow, sans-serif; color: var(--foam); background: rgba(12, 28, 42, 0.62); border: 2px solid rgba(244, 247, 246, 0.35); border-radius: 14px; min-width: 56px; min-height: 56px; padding: 0 14px; cursor: pointer; backdrop-filter: blur(6px); }
+#btn-photo { position: fixed; right: 14px; top: 50%; transform: translateY(-50%); display: flex; align-items: center; gap: 9px; } /* on its own, so that it stays when flying puts the rowing buttons away */
+#btn-photo[hidden], body:has(#intro:not([hidden])) #btn-photo, body:has(#loading:not([hidden])) #btn-photo, body:has(#finish:not([hidden])) #btn-photo { display: none; }
 button:focus-visible { outline: 3px solid var(--orange); outline-offset: 2px; }
 button.on { border-color: var(--orange); background: rgba(232, 80, 31, 0.3); }
 #btn-stroke { width: 112px; height: 112px; border-radius: 50%; background: var(--orange); border: 0; font: 700 22px 'Barlow Condensed', sans-serif; box-shadow: 0 6px 20px rgba(0,0,0,.35); }
@@ -126,11 +128,11 @@ body.in-race #hud-course { display: none; } body.in-race #session { display: non
 <div id="session" hidden></div>
 <div id="race" hidden></div>
 <div id="callout" aria-live="polite"></div>
+<button id="btn-photo" title="Take a photo of this view (P)" hidden><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.6"/></svg>Take a photo</button>
 <div id="controls">
   <div class="group"><button id="btn-end" class="small" hidden>End</button></div>
   <div class="group">
     <button id="btn-connect" class="small">Connect</button>
-    <button id="btn-photo" class="small" title="Path trace this view (P)" hidden>Photo</button>
     <button id="btn-cam" class="small">View</button>
     <button id="btn-auto" class="small">Auto-row</button>
     <button id="btn-stroke">ROW</button>
