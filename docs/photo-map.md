@@ -52,6 +52,12 @@ python3 tools/photomap/build_map.py WORK DSM.tif tools/photomap/page/map.json   
 npx vite build --config tools/photomap/vite.config.js
 ```
 
+**A photo lined up by hand.** "Save and tell Claude" keeps the `view` and wakes Claude as a comment does, with the photo's id. Take the view
+as a first guess, fit it closer (below) with any `links` on that photo as ties, and set `status` as you go.
+
+**Where the photos were taken.** Each photo with a `view`, or with a place in its file, hangs in the 3D view as a thumbnail with lines for what it
+saw, and stands on the map with a wedge. Clicking one opens it lined up. The "Photos" button hides them.
+
 **Links.** The page cannot read other sites, so a link waits in `wants`, and **nothing wakes Claude for it**: look there whenever working on
 the photo map. For each: download the picture (at most one a second from any site), `node tools/photomap/read.mjs PHOTO.jpg` for `taken` and
 `shot` and whether they are enough to place it, make a thumbnail 360 px long, `upload_asset` both, write the `photos` document with

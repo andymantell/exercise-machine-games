@@ -113,13 +113,13 @@ summary{padding:9px 12px;cursor:pointer;font-weight:700}
 <section id="map" aria-label="Map of the Isles of Scilly">
 <canvas></canvas>
 <div id="world" hidden><div id="pad" hidden></div><div id="rim" hidden></div><img id="over" alt="" hidden></div>
-<div id="tools"><button id="three">See it in 3D</button><button id="ground" aria-pressed="false" hidden>Show photo cover</button><button id="spot">Mark something not on the map</button><button id="match" hidden>Line this photo up</button><button id="boxed" hidden>Comment on a box (C)</button><button id="pins3" hidden aria-pressed="false">Show the grades</button></div>
+<div id="tools"><button id="three">See it in 3D</button><button id="ground" aria-pressed="false" hidden>Show photo cover</button><button id="photos3" class="on" aria-pressed="true">Photos</button><button id="spot">Mark something not on the map</button><button id="match" hidden>Line this photo up</button><button id="boxed" hidden>Comment on a box (C)</button><button id="pins3" hidden aria-pressed="false">Show the grades</button></div>
 <div class="zoom"><button id="in" aria-label="Zoom in">+</button><button id="out" aria-label="Zoom out">−</button></div>
 <div id="key"><div><i style="background:var(--miss)"></i>no photo yet</div><div><i style="background:var(--have)"></i>in one of your photos</div><div><i style="background:var(--other)"></i>walls already read off a picture</div><div><i style="background:var(--hid)"></i>can't be seen from the water</div><div>© OpenStreetMap contributors</div></div>
 <div id="key2" hidden><div><i style="background:#b2183c"></i>no photo</div><div><i style="background:#f08228"></i>only far off</div><div><i style="background:#fad75a"></i>fair</div><div><i style="background:#3c9646"></i>close enough for paths and boulders</div></div>
 <div id="lay" hidden><p id="l-how"></p>
 <label>Photo<input id="l-see" type="range" min="0" max="100" value="50"></label><label>Zoom of the lens<input id="l-lens" type="range" min="8" max="94" step="0.1" value="50"></label>
-<div class="row"><button id="l-save" class="main">Save this view</button><button id="l-stop">Cancel</button></div></div>
+<div class="row"><button id="l-save" class="main">Save and tell Claude</button><button id="l-stop">Cancel</button></div></div>
 <div id="card" hidden></div>
 </section>
 <section id="side">

@@ -109,5 +109,5 @@ export function createComments({ name, go, changed, view, closed }) {
   }, true);
 
   talk.home.then(({ db }) => db?.collection('comments').limit(1000).onSnapshot((s) => { all.clear(); for (const d of s.docs) all.set(d.id, { ...d.data(), id: d.id }); if (!s.metadata?.fromCache) ready = true; draw(); changed(); }, (e) => { console.warn('comments:', e); ready = false; note('Your comments could not be fetched. Reload the page to try again.'); }));
-  return { list, show, write, close, stop, draw, shown, attach, on: (thing) => [...all.values()].filter((c) => c.thing === thing), get open() { return [...all.values()].filter((c) => stateOf(c) !== 'done'); }, stateOf };
+  return { wake: (text) => talk.wake(text), list, show, write, close, stop, draw, shown, attach, on: (thing) => [...all.values()].filter((c) => c.thing === thing), get open() { return [...all.values()].filter((c) => stateOf(c) !== 'done'); }, stateOf };
 }
