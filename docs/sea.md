@@ -10,6 +10,7 @@ Owned by the sea thread. The contract with boats and scenery is in [conventions.
 | `field.js` | how the open sea's waves reach each place: swell over the seabed, wind sea by fetch |
 | `waves.js` | the surface as a sum of 72 waves, sampled on the CPU at any point and time |
 | `gpu.js` | the same 72 waves summed on the graphics card in four nested windows; slopes, foam, ripples |
+| `near.js`, `long.js` | on trial: the water close to the eye solved as it goes, instead of added up |
 | `surface.js`, `wash.js` | the water's look; white water on the rocks |
 | `sky.js`, `sun.js` | sun position for the date, air, clouds, fog, and the scene's lights taken from them |
 | `hull.js` | what the water does to a hull |
@@ -80,6 +81,27 @@ clumps close to (`src/scenery/ground.js`).
 | wave slopes read smoothly, long reflections, blurred by ripples | no | yes | yes |
 | sky picture | 2048 | 3072 | 4096 |
 | puffs of spray at once, and how far off rocks throw them | 2500, 700 m | 6000, 1200 m | 14000, 2200 m |
+
+## Solved water round the eye (on trial)
+
+Off unless asked for: key **L** in the game, or `?near` (`?near=512,1` for 512 cells across of 1 m). Meant for strong graphics cards.
+
+`near.js` solves the shallow water equations on 1024 x 1024 cells of 50 cm round the eye, over the ground's own heights, so waves run
+up the rocks that are there, fill gullies, pour over ledges and meet the backwash. How it joins the rest:
+
+- **The same waves drive it.** The long ones (over about 60 m, `long.js`) are added up on a coarse map each frame. Away from the
+  shore, and along the square's edge, the solved water is held to them. Within about 45 m of a shore it is free, and in between it
+  is eased from one to the other, so what the rocks throw back dies away instead of bouncing off an edge.
+- **Short waves are laid on top**, as everywhere else, since these equations would run them too fast in deep water.
+- **Nothing is seen starting.** Water new to the square is given 5 s out of sight and then faded in over 8 s, and not
+  within 50 m of the square's edge. Measured in a gale: at 4 m/s the share of solved water at any one spot changes by at most
+  0.035 in a tenth of a second. Flying at 40 m/s it does not show at all until the eye slows down.
+- **Boats ride it.** A coarser copy (256 x 256) is read back each frame, a frame or two late, and carried forward by how fast it was rising.
+  The rocks' bursts are set off by it too.
+
+Approximations: no overturning crests, and no water in the air but what `spray.js` throws; depth is cut off at 16 m; the tidal stream
+does not push it; boats do not push it; boulders set on the land as props are not in it. Foam is by eye.
+In the cloud there is no graphics card, so it has been looked at on small squares (256 cells) only.
 
 ## Live from the Met Office
 

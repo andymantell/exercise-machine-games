@@ -146,6 +146,16 @@ const run = (dims, water, seconds, { push = 0, speed = 0, turn = 0, each } = {})
   return h;
 };
 
+test('boats and the drawn sea take the solved water where there is some, and the short waves on top', () => {
+  const near = { w: 1, y: 1.5, rise: 0, sx: 0.1, sz: 0, vx: 2, vz: 0 }, c = { ...CONDITIONS.light, wind: { speed: 3, from: 225, hs: 0.2 } }, plan = planWaves(c), deep = () => -20;
+  const w = makeWaves({ conditions: c, plan, field: solveSwell(deep, plan, 0), ground: deep });
+  const free = w.sample(0, 0, 9).y; w.near = { at: () => near };
+  const s = w.sample(0, 0, 9); assert.ok(Math.abs(s.y - w.level - 1.5) < 0.25, `${s.y}`); assert.ok(Math.abs(s.vx - 2) < 0.6 && Math.abs(-s.nx / s.ny - 0.1) < 0.12);
+  near.w = 0; assert.ok(Math.abs(w.sample(0, 0, 9).y - free) < 1e-9);
+  near.w = 1; near.sx = 0; near.vx = 0;
+  const h = run(GIG, { waves: w, ground: () => -20 }, 10); assert.ok(Math.abs(h.position.y - w.level - 1.5) < 0.25, `she floats at ${h.position.y}`);
+});
+
 test('hulls float level at their marks', () => {
   for (const d of [GIG, FERRY, SHIP]) {
     const h = run(d, calm, 30);

@@ -3,9 +3,12 @@
 // waves): it goes up with each crest that comes in and runs off again under its own weight. The land's own shader
 // (src/scenery/ground.js) reads it through washAt. How far up a rock a crest is thrown is by eye, on the scale of the
 // two to three times a wave's height that is measured on steep rough shores.
+import { NEAR_GLSL } from './near.js';
+
 export const SURGE_CELLS = [2, 3]; // which of the sea's windows it is kept for: 4 m cells, then 16 m
 
 export const SURGE = /* glsl */ `in vec2 vUv; out vec4 o;
+${NEAR_GLSL}
 uniform sampler2DArray uShape; uniform sampler2DArray uOld; uniform sampler2D uShore; uniform vec2 uCentre, uShift; uniform vec3 uGroundArea; uniform float uCell, uDt, uKeep, uTime, uNG; uniform int uLayer, uFrom;
 float hash(vec2 p) { uvec2 q = uvec2(ivec2(p)) * uvec2(1597334677u, 3812015801u); return float((q.x ^ q.y) * 1597334677u >> 8) / 16777216.0; }
 float noise(vec2 p) { vec2 i = floor(p), f = p - i; f *= f * (3.0 - 2.0 * f); return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + 1.0), f.x), f.y); }
@@ -18,6 +21,12 @@ void main() {
   // A gully throws the water high, the rock next to it hardly at all; and no two waves land the same.
   float where_ = 0.6 * noise(p / 13.0) + 0.4 * noise(p / 5.0 + 40.0), luck = noise(p / 19.0 + vec2(uTime * 0.13, -uTime * 0.07));
   float top = h > 0.0 ? h * (0.9 + 2.3 * smoothstep(0.25, 0.8, where_) * (0.35 + 1.1 * luck)) : h, climb = (0.7 * s.r + 2.0 * s.r * s.r) * (0.4 + where_);
+  // Solved water has run up the rock itself: how high it stands here is how high it got, and a little more for what flies off its edge.
+  vec4 near = nearAt(p, 1.0);
+  if (near.y > 0.01) {
+    float got = -9.0; for (int j = -2; j <= 2; j++) for (int i = -2; i <= 2; i++) { vec4 q = nearAt(p + vec2(i, j) * uCell * 0.4, 0.001); if (q.w > 0.04) got = max(got, q.x); }
+    if (got > -9.0) top = mix(top, got + max(got, 0.0) * 0.35 * luck, near.y);
+  }
   ivec2 q = ivec2(gl_FragCoord.xy) + ivec2(round(uShift));
   bool had = uKeep > 0.0 && all(greaterThanEqual(q, ivec2(0))) && all(lessThan(q, ivec2(N_)));
   vec4 a = had ? texelFetch(uOld, ivec3(q, uLayer), 0) : vec4(top, climb, 0.0, 0.0); if (a.y <= 0.0) a = vec4(top, climb, 0.0, 0.0);
