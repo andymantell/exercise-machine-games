@@ -24,7 +24,7 @@ const BANDS = [FOOT, 0.1, 0.9, HIGH];
 export const quaysOf = (file, year) => file.quays.filter((q) => year >= (q.since ?? 0) && year < (q.to ?? 9999));
 
 function addQuay(m, q) {
-  const n = q.ring.length, wall = WALL[q.walls], deck = DECK[q.walls], tint = tidal(wall.color, 1);
+  const n = q.ring.length, wall = WALL[q.walls], deck = q.deck ? { ...DECK[q.walls], color: lin(q.deck) } : DECK[q.walls], tint = tidal(wall.color, 1), iron = q.galvanised ? GALVANISED : IRON;
   const area = q.ring.reduce((s, p, i) => { const r = q.ring[(i + 1) % n]; return s + p[0] * r[1] - r[0] * p[1]; }, 0), way = Math.sign(area);
   const flat = q.ring.flatMap(([x, z]) => [x, z]), top = tidal(deck.color);
   const P = (i) => { const [x, z, y] = q.ring[i]; return [x, y, z]; };
@@ -49,8 +49,8 @@ function addQuay(m, q) {
     }
     if (q.rail?.includes(i)) for (let s = 0, k = Math.max(1, Math.round(L / 2.4)); s < k; s++) {
       const u = (s * L) / k, w = ((s + 1) * L) / k;
-      m.bar(mid(u, 0.25, 0), mid(u, 0.25, 1.05), 0.04, IRON, 4);
-      for (const h of [0.55, 1.05]) m.bar(mid(u, 0.25, h), mid(w, 0.25, h), 0.03, IRON, 3);
+      m.bar(mid(u, 0.25, 0), mid(u, 0.25, 1.05), 0.04, iron, 6);
+      for (const h of [0.55, 1.05]) m.bar(mid(u, 0.25, h), mid(w, 0.25, h), 0.03, iron, 5);
     }
     if (q.piles?.includes(i)) for (let u = 1.5; u < L; u += 3.2) {
       const c = mid(u, -0.2, 0);
@@ -70,6 +70,21 @@ function stMarysFittings(m, year) {
   paint.forEach((color, i) => { const [x, z] = at(46 + i * 6.6, 9.2); m.box({ x, z, a: Math.atan2(uz, ux), l: 6.06, w: 2.44, y0: y - 0.3, y1: y + 2.5, layer: LAYER.sheet, color }); });
 }
 
+// New Grimsby Quay as a photograph from its deck shows it (P162): iron bollards, mooring rings on plates in yellow paint, tyres hung down its side, buoys laid up.
+const GALVANISED = { layer: LAYER.render, color: lin(0x7f8a90) }, RUST_ = { layer: LAYER.concrete, color: lin(0x7a5038) }, YELLOW = { layer: LAYER.concrete, color: lin(0xc9a63a) }, RUBBER = { layer: LAYER.render, color: lin(0x1c1d1e) };
+function newGrimsbyFittings(m) {
+  for (const [x, z, y] of [[-1282.3, -5267.2, 3.37], [-1277.1, -5257.6, 3.35]]) m.lathe({ x, z, sides: 12, rings: [[0.34, y - 0.1], [0.34, y + 0.05], [0.17, y + 0.1], [0.15, y + 0.42], [0.27, y + 0.48], [0.25, y + 0.56], [0.01, y + 0.58]], ...RUST_ });
+  for (const [x, z] of [[-1284.2, -5273.3], [-1282.7, -5268.9]]) {
+    m.box({ x, z, a: 1.05, l: 0.62, w: 0.4, y0: 3.2, y1: 3.385, ...YELLOW }); m.box({ x, z, a: 1.05, l: 0.42, w: 0.26, y0: 3.2, y1: 3.41, ...GALVANISED });
+    for (let i = 0; i < 10; i++) { const p = (k) => { const t = (k / 10) * 6.2832; return [x + 0.12 * Math.cos(t), 3.43, z + 0.12 * Math.sin(t)]; }; m.bar(p(i), p(i + 1), 0.018, GALVANISED, 4); }
+  }
+  for (const [x, z, r, color] of [[-1276.5, -5248.4, 0.42, 0xc4443a], [-1278, -5250.7, 0.45, 0xb8372f], [-1277.3, -5249.6, 0.32, 0xd9d6cc]]) m.lathe({ x, z, sides: 12, rings: [[0.1, 3.36], [r * 0.8, 3.36 + r * 0.4], [r, 3.36 + r], [r * 0.8, 3.36 + r * 1.6], [0.08, 3.36 + r * 2]], layer: LAYER.render, color: lin(color) });
+  for (const [x, z] of [[-1281.6, -5266.3], [-1280.7, -5264.4], [-1277.3, -5257.7]]) for (const y of [2.7, 1.9]) m.lathe({ x: x + 0.25, z: z, sides: 9, rings: [[0.18, y - 0.32], [0.28, y - 0.2], [0.28, y + 0.2], [0.18, y + 0.32]], ...RUBBER });
+  const rail = [[-1279.6, 3.35, -5262.2], [-1277.4, 3.35, -5257.9]], at = (t, h) => rail[0].map((v, k) => v + (rail[1][k] - v) * t + (k === 1 ? h : 0)); // at the head of the steps
+  for (const t of [0, 0.5, 1]) m.bar(at(t, 0), at(t, 1.05), 0.04, GALVANISED, 6);
+  for (const h of [0.55, 1.05]) m.bar(at(0, h), at(1, h), 0.03, GALVANISED, 5);
+}
+
 // The lifeboat's slip at Carn Thomas: a ramp on legs from the head of its pier down below low water.
 function lifeboatSlip(m) {
   const a = [574.4, 4, -786.8], b = [554.5, -2.4, -806.4], L = Math.hypot(b[0] - a[0], b[2] - a[2]), dx = (b[0] - a[0]) / L, dz = (b[2] - a[2]) / L, w = 2;
@@ -83,6 +98,7 @@ function lifeboatSlip(m) {
 export function addQuays(cells, quays, year) {
   for (const q of quays) addQuay(cells.at(q.ring[0][0], q.ring[0][1]), q);
   if (quays.some((q) => q.name === "St Mary's Quay")) stMarysFittings(cells.at(225, -903), year);
+  if (year >= 1980) newGrimsbyFittings(cells.at(-1280, -5255));
   if (year >= 1899) lifeboatSlip(cells.at(585, -773));
 }
 

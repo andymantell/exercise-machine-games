@@ -66,7 +66,7 @@ export function createComments({ name, go, changed, view, closed }) {
     if ((b[2] - b[0]) * pad.clientWidth < LEAST || (b[3] - b[1]) * pad.clientHeight < LEAST) return frame(null);
     const f = then; stop(); f(b); at(b);
   });
-  function box(f) { if (!view()) return; view().hold(); then = f; from = null; pad.hidden = false; frame(null); }
+  function box(f) { if (!view()) return; view().settle(); then = f; from = null; pad.hidden = false; frame(null); }
   function stop() { pad.hidden = true; then = null; frame(null); }
   $('world').addEventListener('pointerdown', (e) => { if (e.target !== pad) frame(null); }, true); $('world').addEventListener('wheel', () => { if (!then) frame(null); }, { capture: true, passive: true });
   const boxed = () => box((b) => write({ on: '3d', ...view().snap(b) }));

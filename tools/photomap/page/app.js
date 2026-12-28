@@ -4,9 +4,10 @@
 // and links/<photo>_<thing> { photo, thing, label, x, y, note, at }, x and y as fractions of the photo's width and height,
 // covers/<photo>, the buildings each lined-up photo shows, worked out by covers.py (covers.js),
 // and comments/<id>, conversations with Claude (comments.js). The 3D view is world.js.
-import { angleOf, holds, paneAngle, photoAngle, readCamera, seaOf, tideWords } from './camera.js';
+import { angleOf, holds, paneAngle, photoAngle, readCamera, seaOf, tideWords, toGame } from './camera.js';
 import { createComments } from './comments.js';
 import { gather, reach, sidesOf, tally, words } from './covers.js';
+import { readPlace } from './places.js';
 {
 const $ = (id) => document.getElementById(id);
 const make = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
@@ -59,6 +60,8 @@ const small = new Map(); // thumbnails drawn on the map
 let hung = true;
 // Andy's own line-up is rough until Claude has fitted it: `by` says whose it is, and a view from before that with no status is Andy's
 const byAndy = (p) => !!p.view && (p.view.by ? p.view.by === 'you' : !p.status);
+// How much of a photo's detail is in the model: Claude's own record, `used` (none, some, most) with `left`, what is still to take from it
+const USED = { none: 'Not used yet', some: 'Partly used', most: 'Used' }, usedOf = (p) => (USED[p.used] ? p.used : 'none');
 const linedWords = (p) => (!p.view ? '' : byAndy(p) ? 'lined up roughly by you' : /rough/i.test(p.status || '') ? 'lined up roughly' : 'lined up');
 const taken = () => photosAt ??= list().flatMap(([id, p]) => { const at = p.view?.eye ?? p.shot?.at; return at ? [{ id, p, x: at[0], z: p.view ? at[2] : at[1], way: p.view ? Math.atan2(at[3] - at[0], at[5] - at[2]) : p.shot.face === undefined ? null : Math.PI - p.shot.face * Math.PI / 180 }] : []; });
 let photosAt = null, heaps = [];
@@ -337,14 +340,33 @@ function cover() { const p = photos.get(laid); if (!p) return; world.fade(away ?
 const angle = () => 98 - $('l-lens').value, tall = (p) => { const [, t, , b] = rectOf(p); return b - t; }; // what the photo sees from top to bottom: further along the slider is a longer lens
 const setLens = () => { const p = photos.get(laid); if (p && world) world.lens(p.view?.round ? angle() : paneAngle(angle(), tall(p))); }; // whatever the shape of the window
 const angleIn = ({ view: v, shot, w, h }) => v?.angle ?? (v ? photoAngle(v.lens, v.rect[3] - v.rect[1]) : shot?.lens35 ? angleOf(shot.lens35, w, h) : 50);
+// A point of the photo whose place is known (`fixes` on the photo): the 3D view is held so that the place is under it, and only the eye's own place is left to find.
+let fixed = null;
+const ringed = () => { const p = photos.get(laid), [l, t, r, b] = rectOf(p), W = $('world').clientWidth, H = $('world').clientHeight, a = -(p.view?.tilt || 0) * Math.PI / 180, x = (fixed.x - 0.5) * (r - l) * W, y = (fixed.y - 0.5) * (b - t) * H; return [0.5 + (x * Math.cos(a) - y * Math.sin(a)) / W, 0.5 + (x * Math.sin(a) + y * Math.cos(a)) / H]; };
+const seat = () => { if (!fixed || !laid) return; const [x, y] = ringed(); $('dot').style.left = `${x * 100}%`; $('dot').style.top = `${y * 100}%`; };
+function pinTo(f) {
+  fixed = f; $('dot').hidden = $('l-pin').hidden = !f; $('l-free').hidden = !photos.get(laid)?.fixes?.length; $('l-free').textContent = f ? 'Let go of the point' : 'Hold the point again'; if (!f) return world?.release();
+  $('l-up').value = f.up; seat(); world.hold(f.at, f.up, () => { const [x, y] = ringed(); return [x * 2 - 1, 1 - y * 2]; }); touched();
+  $('l-how').textContent = 'The ringed point stays on its place, the yellow post. Drag to go round it and scroll to go nearer or further, until the rest matches the photo. Then save.';
+}
+$('l-up').oninput = () => { if (fixed) { fixed = { ...fixed, up: +$('l-up').value }; pinTo(fixed); } };
+$('l-free').onclick = () => { if (!fixed) return pinTo(photos.get(laid).fixes.at(-1)); keepUp(); pinTo(null); $('l-how').textContent = 'Move the 3D view until it matches the photo, then save.'; };
+const keepUp = () => { const p = photos.get(laid); if (fixed && p) save('fixes', (p.fixes || []).map((f) => (f.x === fixed.x && f.y === fixed.y ? fixed : f))); };
+$('fix').onsubmit = async (e) => {
+  e.preventDefault(); const at = wait, id = cur, got = readPlace($('f-at').value); $('f-no').hidden = !got.error; $('f-no').textContent = got.error || ''; if (got.error || !at) return;
+  if (!ready) return toast('Not connected yet, so nothing can be saved.');
+  const f = { x: +at[0].toFixed(5), y: +at[1].toFixed(5), at: toGame(got.lat, got.lon).map((n) => +n.toFixed(1)), up: 1.5, rough: got.rough }; save('fixes', [...(photos.get(id).fixes || []), f]); wait = null; $('f-at').value = ''; hint(); pins();
+  if (!shown || !world) await three(true); if (cur !== id || !shown || !world) return; if (laid !== id) lay(id); pinTo(f); if (got.rough > 20) toast('That link only gives the middle of the map, so it can be 100 m out. The numbers from a right-click are exact.');
+};
 function lay(id) {
-  const was = laid; laid = id && shown && world && photos.has(id) ? id : null; $('lay').hidden = $('over').hidden = !laid; $('match').hidden = !!laid || !cur || !shown || !world; $('boxed').hidden = $('pins3').hidden = !!laid || !shown || !world;
+  if (fixed) pinTo(null); const was = laid; laid = id && shown && world && photos.has(id) ? id : null; $('lay').hidden = $('over').hidden = !laid; $('match').hidden = !!laid || !cur || !shown || !world; $('boxed').hidden = $('pins3').hidden = !!laid || !shown || !world;
   world?.hang(hung && !laid);
   if (!laid) { if (was && passing) world.wrap(null); else if (was) { world.wrap(null); world.asAt(null); world.lens(); card(); } return; }
   const p = photos.get(id); choose(null); $('over').hidden = !!p.view?.round; world.wrap(p.view?.round ? blob(p.asset) : null, p); $('over').src = blob(p.asset); $('edge').style.transform = $('over').style.transform = p.view?.tilt ? `rotate(${-p.view.tilt}deg)` : ''; $('l-lens').value = 98 - angleIn(p); cover(); if (!p.view) setLens();
   $('l-how').textContent = p.view ? 'Slide Photo to fade between the two. If it is off, move the 3D view until it fits, then save.' : p.shot?.at ? 'Started from where the file says it was taken, which can be 10 m or more out. Move the 3D view until it matches the photo, then save.' : 'Move the 3D view until it matches the photo, then save. Roughly is fine. Slide Photo to lay one over the other.';
   $('l-stop').textContent = p.view ? 'Close' : 'Cancel';
   $('l-save').disabled = !!p.view; laidAt = JSON.stringify(p.view || null); byHand = false;
+  $('l-free').hidden = !p.fixes?.length; $('l-free').textContent = 'Hold the point again';
   world.asAt(seaOf(p));
   if (p.view) go(p); else if (p.shot?.at) world.start(p.shot);
 }
@@ -360,8 +382,8 @@ function follow() {
 function touched() { if (laid) { byHand = true; $('l-save').disabled = false; } } // only then is there something to save
 for (const e of ['pointerdown', 'wheel']) $('world').addEventListener(e, touched, { passive: true }); $('l-lens').addEventListener('input', touched);
 $('match').onclick = () => lay(cur); $('l-stop').onclick = () => { lay(null); info(); }; $('l-see').oninput = cover; $('l-lens').oninput = setLens;
-$('l-save').onclick = () => { const id = laid, p = photos.get(id); if (!ready) return toast('Not connected yet, so nothing can be saved.'); const telling = talk.wake(`Photo ${num(p)} (${id}) has been ${p.view ? 'lined up again' : 'lined up'} by hand. Its view is saved: take it from there.`); world.hold(); save('view', { by: 'you', eye: world.where(), angle: angle(), ...(p.view?.round && { round: p.view.round }), ...(p.view?.tilt && { tilt: p.view.tilt }) }); lay(null); toast('Saved. Telling Claude.', true); telling.then((told) => toast(told ? 'Saved. Claude has been told.' : 'Saved, but Claude has not been told. Say so in the chat when you are done.')); };
-new ResizeObserver(() => { cover(); setLens(); }).observe($('world'));
+$('l-save').onclick = () => { keepUp(); const id = laid, p = photos.get(id); if (!ready) return toast('Not connected yet, so nothing can be saved.'); const telling = talk.wake(`Photo ${num(p)} (${id}) has been ${p.view ? 'lined up again' : 'lined up'} by hand. Its view is saved: take it from there.`); world.settle(); save('view', { by: 'you', eye: world.where(), angle: angle(), ...(p.view?.round && { round: p.view.round }), ...(p.view?.tilt && { tilt: p.view.tilt }) }); lay(null); toast('Saved. Telling Claude.', true); telling.then((told) => toast(told ? 'Saved. Claude has been told.' : 'Saved, but Claude has not been told. Say so in the chat when you are done.')); };
+new ResizeObserver(() => { cover(); setLens(); seat(); }).observe($('world'));
 async function lineup(id) { if (!shown) await three(true); if (cur === id && shown) { lay(id); info(); } }
 $('lined').onclick = () => lineup(cur);
 $('three').onclick = () => three(!shown);
@@ -371,7 +393,8 @@ $('photos3').onclick = () => { hung = !hung; $('photos3').classList.toggle('on',
 
 function hint() {
   const t = sel && thing(sel), h = $('hint'), touch = matchMedia('(pointer:coarse)').matches;
-  h.textContent = wait ? (touch ? 'Now tap that building on the map.' : 'Now click that building on the map.')
+  $('fix').hidden = !wait; if (!wait) $('f-no').hidden = true;
+  h.textContent = wait ? (touch ? 'Now tap that building on the map, or say where it is:' : 'Now click that building on the map, or say where it is:')
     : t && cur && !links.has(`${cur}_${sel}`) ? `${shown ? 'Now' : `Drag from ${called(t)} to the photo, or`} ${touch ? 'tap' : 'click'} it in the photo.`
     : shown ? 'Pick a building in the 3D view, then where it is in the photo.' : 'Drag from a building, or from any point on the map, to where it is in the photo. For a whole view at once, go to 3D and line the photo up.';
 }
@@ -486,6 +509,7 @@ async function loadSeen() {
     make('b', { textContent: `Near ${p.n}` }), make('small', { textContent: `${p.ha} hectares without a fair photo${p.none ? `, ${p.none} of them with none` : ''}.` })))));
   card();
 }
+$('usedby').onchange = () => home();
 $('more').onclick = () => { many += 30; worst(); };
 function home() {
   if (!map) return; worst(); const sum = (f) => map.areas.reduce((n, a) => n + f(a), 0), all = sum((a) => a.all), got = sum((a) => a.got), part = sum((a) => a.part);
@@ -493,7 +517,9 @@ function home() {
   $('total').textContent = `${(all - got - part).toLocaleString()} buildings are in no photo yet`;
   $('sub').textContent = `Of the ${all.toLocaleString()} that can be seen from a boat within about 1.5 km, ${got.toLocaleString()} have a wall clear enough in a photo to read its windows, though ${bare.toLocaleString()} of those have a side nobody has. Another ${part.toLocaleString()} show only their colours or roof, or were read off a 360. Worked out from where each photo was taken.`;
   $('mine').hidden = !photos.size;
-  $('grid').replaceChildren(...list().map(([id, p]) => { const n = tally(covers.get(id)).all || of(id).length; return make('button', { onclick: () => open(id) }, make('img', { src: blob(p.thumb), alt: p.note || p.name || 'Photo', loading: 'lazy' }), make('span', { className: n || p.view ? '' : 'no' }, make('b', { textContent: num(p) }), ' ', n || p.view ? `${p.year || yearOf(p) ? `${p.year || yearOf(p)}, ` : ''}${[linedWords(p), n && `${n} building${n > 1 ? 's' : ''}`].filter(Boolean).join(', ')}` : 'not lined up yet')); }));
+  const every = list(), many = (u) => every.filter(([, p]) => usedOf(p) === u).length, pick = $('usedby').value;
+  $('usedsum').textContent = `Detail taken into the model: ${many('most')} photos used, ${many('some')} partly used, ${many('none')} not used yet.`;
+  $('grid').replaceChildren(...every.filter(([, p]) => !pick || usedOf(p) === pick).map(([id, p]) => { const n = tally(covers.get(id)).all || of(id).length; return make('button', { onclick: () => open(id) }, make('img', { src: blob(p.thumb), alt: p.note || p.name || 'Photo', loading: 'lazy' }), make('span', { className: n || p.view ? '' : 'no' }, make('i', { className: `u ${usedOf(p)}`, title: USED[usedOf(p)] }), make('b', { textContent: num(p) }), ' ', n || p.view ? `${p.year || yearOf(p) ? `${p.year || yearOf(p)}, ` : ''}${[linedWords(p), n && `${n} building${n > 1 ? 's' : ''}`].filter(Boolean).join(', ')}` : 'not lined up yet')); }));
   const left = (a) => a.got < a.all || a.wanted.some(() => !a.old.size);
   $('areas').replaceChildren(...map.areas.filter((a) => a.all).sort((a, b) => left(b) - left(a)).map((a) => {
     const i = make('i'), h = make('i', { className: 'part' }); i.style.width = `${100 * a.got / a.all}%`; h.style.width = `${100 * a.part / a.all}%`;
@@ -510,7 +536,7 @@ function shows(id) {
 function info() {
   const p = photos.get(cur); if (!p) return; const all = of(cur), ids = list().map((e) => e[0]), at = ids.indexOf(cur), n = all.length;
   $('where').replaceChildren(make('b', { textContent: num(p) }), ` (${at + 1} of ${ids.length})`); $('prev').disabled = at <= 0; $('next').disabled = at >= ids.length - 1; $('undo').disabled = !undos.length;
-  $('lined').hidden = !p.view || laid === cur; $('holds').textContent = holds(p); $('tide').textContent = tideWords(p); $('tide').hidden = !p.taken; $('doing').hidden = !byAndy(p) && (!p.status || p.status === 'Lined up.'); $('doing').textContent = byAndy(p) ? 'Your rough line-up. Claude has not fitted it exactly yet.' : p.status ? `Claude: ${p.status}` : '';
+  $('lined').hidden = !p.view || laid === cur; $('holds').textContent = holds(p); $('used').textContent = `${USED[usedOf(p)]}${usedOf(p) === 'none' ? ': its detail is not in the model.' : '.'}${p.left ? ` Still to take: ${p.left}` : ''}`; $('tide').textContent = tideWords(p); $('tide').hidden = !p.taken; $('doing').hidden = !byAndy(p) && (!p.status || p.status === 'Lined up.'); $('doing').textContent = byAndy(p) ? 'Your rough line-up. Claude has not fitted it exactly yet.' : p.status ? `Claude: ${p.status}` : '';
   $('sum').textContent = `${p.year || yearOf(p) ? `${p.year || yearOf(p)}. ` : ''}${shows(cur) || (n ? `${n} matched` : 'Year, notes and credit')}`;
   for (const f of ['year', 'note', 'credit', 'link']) if (document.activeElement !== $(f)) $(f).value = p[f] || '';
   const from = /^https?:\/\/\S+$/i.test(p.link || '') ? p.link : ''; $('source').hidden = !from; if (from) { $('source').href = from; $('source').textContent = `Open where it came from (${new URL(from).hostname})`; }
