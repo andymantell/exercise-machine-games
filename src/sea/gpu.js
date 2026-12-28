@@ -6,6 +6,7 @@ import * as THREE from 'three';
 import { Pass } from './pass.js';
 import { NSWELL, SWELL_AREA, FETCH_AREA, GROUND_AREA } from './waves.js';
 import { ND, NFETCH, BREAK } from './field.js';
+import { SURGE, SURGE_CELLS } from './wash.js';
 
 export const LEVELS = 4, CELL = [0.25, 1, 4, 16];
 export const RIPPLE = 6; // m, the ripple patch
@@ -19,7 +20,7 @@ uniform vec2 uCentre; uniform float uCell, uLevel, uCap; uniform int uRow, uNS, 
 vec2 au(vec2 p, vec3 a, float n) { return ((p - a.xy) / a.z * (n - 1.0) + 0.5) / n; }
 void main() {
   vec2 x = (gl_FragCoord.xy - 0.5 * ${'float(N_)'}) * uCell, p = uCentre + x;
-  float depth = max(uLevel - texture(uGround, au(p, uGroundArea, ${GROUND_AREA.n}.0)).r, 0.0);
+  vec2 bed = max(uLevel - texture(uGround, au(p, uGroundArea, ${GROUND_AREA.n}.0)).rg, 0.0); float depth = bed.g; // the depth the waves feel (field.js underfoot)
   float h = 0.0, fold = 0.0; vec2 d = vec2(0.0);
   vec2 eu = au(p, uSwellArea, ${SWELL_AREA.n}.0);
   for (int l = 0; l < ${NSWELL / 2}; l++) {
@@ -47,7 +48,7 @@ void main() {
     h += A * cos(a); d -= u.xy * (A * sin(a));
   }
   if (uLayer < 3) h += texelFetch(uWake, ivec3(ivec2(gl_FragCoord.xy), uLayer), 0).r;
-  o = vec4(d.x, h, d.y, depth);
+  o = vec4(d.x, h, d.y, bed.r);
 }`;
 
 const SURF = /* glsl */ `${HEAD}
@@ -73,13 +74,14 @@ void main() {
   // It breaks in patches, here and then there, as rocks and swell happen to meet.
   if (edge.x > 0.0) {
     float patch_ = 0.6 * noise(at_ / 17.0 + vec2(0.0, uTime * 0.05)) + 0.4 * noise(at_ / 6.0 - vec2(uTime * 0.11, 0.0));
-    surf = max(surf, sqrt(edge.x) * (0.12 + 0.95 * smoothstep(0.5, 0.86, patch_ + 0.25 * clamp(m.y / (0.2 + edge.x), -1.0, 1.0))));
+    surf = max(surf, sqrt(edge.x) * (0.10 + 0.55 * smoothstep(0.35, 0.8, patch_) + 0.45 * smoothstep(0.0, 1.6, m.y) * smoothstep(0.3, 0.7, patch_)));
   }
   ivec2 q = c + ivec2(round(uShift));
   float old = all(greaterThanEqual(q, ivec2(0))) && all(lessThan(q, ivec2(N_))) ? texelFetch(uOld, ivec3(q, uLayer), 0).w : 0.0;
   float wake = uLayer < 3 ? min(texelFetch(uWake, ivec3(c, uLayer), 0).g, 0.9) : 0.0;
   // A whitecap falls in a couple of seconds and leaves a thinning lace behind it for several more. Beaten up by rocks it goes on for longer, thinning, and drifts off them in streaks.
-  float fade = pow(uFade, mix(old > 0.6 ? 1.6 : 0.45, old > 0.45 ? 0.9 : 0.2, smoothstep(0.02, 0.3, edge.y)));
+  float fade = pow(uFade, mix(old > 0.6 ? 1.6 : 0.45, old > 0.45 ? 1.1 : 0.32, smoothstep(0.02, 0.3, edge.y)));
+  fade *= 1.0 - 0.12 * smoothstep(0.55, 0.9, old); // the thickest goes first
   float foam = max(max(old * fade * uKeep, wake), max(cap, surf));
   o = vec4(g, J, foam);
 }`;
@@ -108,24 +110,26 @@ export class SeaGpu {
   constructor(renderer, { n = 256 } = {}) {
     this.renderer = renderer; this.n = n;
     const opt = { type: THREE.HalfFloatType, format: THREE.RGBAFormat, depthBuffer: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter };
-    const arr = () => new THREE.WebGLArrayRenderTarget(n, n, LEVELS, opt);
-    this.shape = arr(); this.surf = [arr(), arr()];
+    const arr = (layers = LEVELS) => new THREE.WebGLArrayRenderTarget(n, n, layers, opt);
+    this.shape = arr(); this.surf = [arr(), arr()]; this.surge = [arr(2), arr(2)];
     this.ripple = new THREE.WebGLRenderTarget(256, 256, { ...opt, wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping, minFilter: THREE.LinearMipmapLinearFilter, generateMipmaps: true, anisotropy: 8 });
     const v3 = (a) => ({ value: new THREE.Vector3(a.x0, a.z0, a.size) });
     const src = (s) => s.replaceAll('float(N_)', `${n}.0`).replaceAll('N_', `${n}`);
     this.pShape = new Pass(src(SHAPE), { uComp: { value: null }, uEnv: { value: null }, uFetch: { value: null }, uAmp: { value: null }, uGround: { value: null }, uCentre: { value: new THREE.Vector2() }, uCell: { value: 1 }, uLevel: { value: 0 }, uCap: { value: 1 }, uRow: { value: 1 }, uLayer: { value: 0 }, uWake: { value: null }, uNS: { value: 0 }, uN: { value: 0 }, uSwellArea: v3(SWELL_AREA), uFetchArea: v3(FETCH_AREA), uGroundArea: v3(GROUND_AREA) });
     this.pSurf = new Pass(src(SURF), { uShape: { value: this.shape.texture }, uOld: { value: null }, uWake: { value: null }, uLayer: { value: 0 }, uShift: { value: new THREE.Vector2() }, uCell: { value: 1 }, uFade: { value: 1 }, uThresh: { value: 0 }, uSoft: { value: 0.15 }, uKeep: { value: 0 }, uTime: { value: 0 }, uShore: { value: null }, uCentre: this.pShape.uniforms.uCentre, uGroundArea: this.pShape.uniforms.uGroundArea });
+    this.pSurge = new Pass(src(SURGE), { uShape: { value: this.shape.texture }, uOld: { value: null }, uShore: this.pSurf.uniforms.uShore, uCentre: this.pShape.uniforms.uCentre, uShift: { value: new THREE.Vector2() }, uGroundArea: this.pShape.uniforms.uGroundArea, uCell: { value: 1 }, uDt: { value: 0 }, uKeep: { value: 0 }, uTime: { value: 0 }, uNG: { value: GROUND_AREA.n }, uLayer: { value: 0 }, uFrom: { value: 0 } });
     this.rip = dataTex(new Float32Array(NR * 4), NR, 1, THREE.RGBAFormat, THREE.FloatType);
     this.pRip = new Pass(RIPPLES, { uRip: { value: this.rip } });
-    this.centre = CELL.map(() => [0, 0]); this.first = true; this.drift = [0, 0];
+    this.centre = CELL.map(() => [0, 0]); this.first = true; this.drift = [0, 0]; this.still = CELL.map(() => [0, 0]);
     // What the surface's shader needs: each window's centre and cell, and the slopes it cannot show.
     this.uniforms = { uShape: { value: this.shape.texture }, uSurf: { value: this.surf[0].texture }, uRipple: { value: this.ripple.texture }, uWin: { value: CELL.map((c) => new THREE.Vector4(0, 0, 1 / (n * c), 0)) }, uAllMss: { value: 0 } };
     this.flip = 0;
   }
 
-  setGround(data) {
+  setGround(data, felt) {
+    const both = new Float32Array(data.length * 2); for (let i = 0; i < data.length; i++) { both[i * 2] = data[i]; both[i * 2 + 1] = felt[i]; }
     this.pShape.uniforms.uGround.value?.dispose();
-    this.pShape.uniforms.uGround.value = dataTex(half(data), GROUND_AREA.n, GROUND_AREA.n, THREE.RedFormat, THREE.HalfFloatType, THREE.LinearFilter);
+    this.pShape.uniforms.uGround.value = dataTex(half(both), GROUND_AREA.n, GROUND_AREA.n, THREE.RGFormat, THREE.HalfFloatType, THREE.LinearFilter);
   }
 
   setWaves(w, wind) {
@@ -163,7 +167,7 @@ export class SeaGpu {
 
   setShore(data) {
     this.pSurf.uniforms.uShore.value?.dispose();
-    this.pSurf.uniforms.uShore.value = dataTex(data, GROUND_AREA.n, GROUND_AREA.n, THREE.RGFormat, THREE.UnsignedByteType, THREE.LinearFilter);
+    this.pSurf.uniforms.uShore.value = dataTex(data, GROUND_AREA.n, GROUND_AREA.n, THREE.RGBAFormat, THREE.UnsignedByteType, THREE.LinearFilter);
   }
 
   setRipples(mss, wind) {
@@ -184,6 +188,8 @@ export class SeaGpu {
     this.ripples = out.map((r) => { r[3] = a; return r; }); this.rippleMss = mss;
   }
 
+  surgeAt(out) { SURGE_CELLS.forEach((l, i) => out[i].set(this.centre[l][0] * CELL[l], this.centre[l][1] * CELL[l], 1 / (this.n * CELL[l]), 0)); }
+
   // The stream at the eye carries the ripples and foam round it, and the wind the top of the water: about 2% of its own speed.
   advance(dt, x, z) { const c = this.waves.streamAt(x, z), [a, b] = this.blown; this.drift[0] += (c[0] + a) * dt; this.drift[1] += (c[1] + b) * dt; }
   // Where the windows are now; then draw(), once the wakes have been laid into them.
@@ -194,6 +200,7 @@ export class SeaGpu {
       const c = CELL[l], k = this.centre[l], nx = Math.round(x / c), nz = Math.round(z / c);
       // Foam goes with the stream: its grid slides a whole cell at a time under the drift.
       const dx = Math.round(this.drift[0] / c) , dz = Math.round(this.drift[1] / c), o = this.last?.[l] ?? [dx, dz];
+      this.still[l] = [nx - k[0], nz - k[1]];
       shift.push([nx - k[0] - (dx - o[0]), nz - k[1] - (dz - o[1])]);
       (this.last ??= [])[l] = [dx, dz];
       this.centre[l] = [nx, nz];
@@ -221,6 +228,13 @@ export class SeaGpu {
       s.uThresh.value = this.fold[l].thresh; s.uSoft.value = this.fold[l].soft;
       this.pSurf.render(r, to, l);
     }
+    // How high the water has got on the rocks. It belongs to the land, so unlike foam it does not go with the stream.
+    const g = this.pSurge.uniforms; g.uOld.value = this.surge[1 - this.flip].texture; g.uDt.value = Math.min(dt, 0.25); g.uKeep.value = s.uKeep.value; g.uTime.value = s.uTime.value;
+    SURGE_CELLS.forEach((l, i) => {
+      u.uCentre.value.set(this.centre[l][0] * CELL[l], this.centre[l][1] * CELL[l]);
+      g.uLayer.value = i; g.uFrom.value = l; g.uCell.value = CELL[l]; g.uShift.value.set(...this.still[l]);
+      this.pSurge.render(r, this.surge[this.flip], i);
+    });
     this.uniforms.uSurf.value = to.texture; this.first = false;
     const d = this.rip.image.data;
     this.ripples.forEach((q, i) => { d[i * 4] = q[0]; d[i * 4 + 1] = q[1]; d[i * 4 + 2] = (q[2] - q[4] * this.t) % TAU; d[i * 4 + 3] = q[3]; });

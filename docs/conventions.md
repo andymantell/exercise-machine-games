@@ -51,8 +51,8 @@ front of it) goes in `sea.over`.
 
 The sea owns everything the water does to a hull. The race owns what the crew does. `env` (`src/app/env.js`) holds
 the uniforms for sun, sky and haze and the scene's lights: the sea sets their values, everyone else only reads them.
-Use the uniform objects themselves in a shader, not copies. `uTide` is the water's level and `uShore` where waves break along
-the shore: `src/sea/wash.js` turns them into white water and wet stone for anything standing at the edge.
+Use the uniform objects themselves in a shader, not copies. `uTide` is the water's level; `uSurge` and `uSurgeAt` say how high the
+sea is running up each bit of shore: `src/sea/wash.js` turns them into white water and wet stone for anything standing at the edge.
 
 ## Boats
 

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { G, wavenumber, groupSpeed, windSea, swellComponents } from '../src/sea/spectrum.js';
-import { swellField, shoreField } from '../src/sea/field.js';
+import { coastMap, swellField, shoreField } from '../src/sea/field.js';
 import { machine } from '../src/sea/index.js';
 import { makeWaves, planWaves, solveSwell } from '../src/sea/waves.js';
 import { solveStream, streamLookup, openTide } from '../src/sea/stream.js';
@@ -57,19 +57,30 @@ const waves = (() => {
   return makeWaves({ conditions, plan, ground, field: { envs, broken: new Float32Array(n * n) } });
 })();
 
+test('swell stands up against a cliff in deep water, and not against a beach', () => {
+  // Land from x = 600 on, 30 m deep right up to it or shelving to it over a kilometre; 14 s swell coming in from the west.
+  const at = (ground) => {
+    const heights = Float32Array.from({ length: 101 * 101 }, (_, o) => ground(-1500 + (o % 101) * 30)), comps = [{ w: (2 * Math.PI) / 14, from: 270, amp: 1 }];
+    const run = (coast) => amp(swellField({ ground, comps, hs: 1, area, coast }).envs[0], 69, 50);
+    return run(coastMap({ heights, level: 0, area })) / run(null);
+  };
+  const cliff = at((x) => (x >= 600 ? 20 : -30)), beach = at((x) => Math.min(20, (x - 600) / 33));
+  assert.ok(cliff > 1.4 && cliff <= 1.71, `cliff ${cliff}`); assert.ok(beach < 1.05, `beach ${beach}`);
+});
+
 test('surf is white where waves reach the rocks, and not in the lee or out at sea', () => {
   const n = 81, area = { n, size: 1200, x0: 0, z0: 0 }, heights = new Float32Array(n * n).fill(-10);
   for (let j = 38; j < 43; j++) for (let i = 38; i < 43; i++) heights[j * n + i] = 5;
-  const s = shoreField({ heights, level: 0, area, hs: (x) => (x < 600 ? 1.8 : 0.1) }), at = (i) => s[(40 * n + i) * 2];
+  const s = shoreField({ heights, level: 0, area, hs: (x) => (x < 600 ? 1.8 : 0.1) }), at = (i) => s[(40 * n + i) * 4];
   assert.ok(at(37) > 200 && at(36) > 40 && at(34) < 20, `windward ${at(37)} ${at(36)} ${at(34)}`);
   assert.ok(at(44) < 20 && at(20) === 0, `lee ${at(44)}, open ${at(20)}`);
   // Bubbles carry further than the white band does.
-  assert.ok(s[(40 * n + 33) * 2 + 1] > s[(40 * n + 33) * 2], 'reach');
+  assert.ok(s[(40 * n + 33) * 4 + 1] > s[(40 * n + 33) * 4], 'reach');
   // A rock that stands between the cells is found from the heights between them.
   const flat = new Float32Array(n * n).fill(-5), rock = (x, z) => (Math.hypot(x - 306, z - 306) < 4 ? 2 : -5), hs = () => 1;
   const near = 20 * n + 20;
-  assert.equal(shoreField({ heights: flat, level: 0, area, hs })[near * 2], 0);
-  assert.ok(shoreField({ heights: flat, level: 0, area, hs, fine: rock })[near * 2] > 100);
+  assert.equal(shoreField({ heights: flat, level: 0, area, hs })[near * 4], 0);
+  assert.ok(shoreField({ heights: flat, level: 0, area, hs, fine: rock })[near * 4] > 100);
 });
 
 test('the water is drawn finest on a strong card and lightest on a phone', () => {

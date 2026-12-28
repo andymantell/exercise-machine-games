@@ -20,6 +20,7 @@ const presets = {
   light: { name: 'Light breeze', wind: { speed: 5, from: 225 }, swell: [{ hs: 0.9, tp: 9, from: 265 }], date: '2026-05-02', time: '16:00', ...fair },
   fresh: { name: 'Fresh breeze', wind: { speed: 9.5, from: 240 }, swell: [{ hs: 1.6, tp: 10, from: 265 }], date: '2026-05-02', time: '17:00', ...fair, cloud: 0.55 },
   rough: { name: 'Rough', wind: { speed: 14, from: 250 }, swell: [{ hs: 2.8, tp: 11, from: 265 }], date: '2026-04-12', time: '15:30', ...fair, cloud: 0.75, visibility: 14000 },
+  gale: { name: 'Winter gale', wind: { speed: 19, from: 260 }, swell: [{ hs: 5.5, tp: 14, from: 270, spread: 25 }], date: '2026-02-14', time: '13:30', ...fair, cloud: 0.7, visibility: 11000 },
   evening: { name: 'Evening race', wind: { speed: 3.5, from: 250 }, swell: [{ hs: 0.8, tp: 10, from: 275 }], date: '2026-06-19', time: '20:00', ...fair, cloud: 0.35 },
   fog: { name: 'Sea fog', wind: { speed: 3, from: 200 }, swell: [{ hs: 0.7, tp: 9, from: 250 }], date: '2026-04-29', time: '14:00', cloud: 1, visibility: 400, rain: 0 },
 
@@ -31,3 +32,12 @@ const presets = {
 };
 
 export const CONDITIONS = Object.fromEntries(Object.entries(presets).map(([id, c]) => [id, { ...c, tide: tideFor(c.date, c.time) }]));
+
+// Conditions as one short word for a web address, and back: how a comment made in a live sea finds that sea again.
+// as:wind speed,from,hs,cloud,visibility,rain:swell hs,tp,from,spread:...
+export const seaWord = (c) => `as:${[c.wind.speed, c.wind.from, c.wind.hs ?? '', c.cloud, c.visibility, c.rain].join()}${c.swell.map((s) => `:${[s.hs, s.tp, s.from, s.spread ?? 35].join()}`).join('')}`;
+export function seaFrom(word) {
+  if (!word?.startsWith('as:')) return CONDITIONS[word] ?? null;
+  const [w, ...t] = word.slice(3).split(':').map((p) => p.split(',').map((v) => (v === '' ? undefined : +v)));
+  return { name: 'As it was', wind: { speed: w[0], from: w[1], hs: w[2] }, swell: t.map(([hs, tp, from, spread]) => ({ hs, tp, from, spread })), cloud: w[3], visibility: w[4], rain: w[5], date: CONDITIONS.light.date, time: CONDITIONS.light.time };
+}

@@ -22,8 +22,8 @@ export function planWaves(c, seed = 7) {
 }
 
 // Both maps for a plan, on this thread. comps can be a part of the swell's waves (workers share them out).
-export function solveSwell(ground, plan, level, comps = plan.swell) {
-  return swellField({ ground, level, comps, hs: plan.swellHs, area: SWELL_AREA });
+export function solveSwell(ground, plan, level, comps = plan.swell, coast = null) {
+  return swellField({ ground, level, comps, hs: plan.swellHs, area: SWELL_AREA, coast });
 }
 
 // What a stream does to the height of waves that run into it from slacker water: those it meets are shortened and grow
@@ -34,8 +34,8 @@ export function streamGain(r) {
   const c = 0.5 * (1 + Math.sqrt(s)); return Math.min(1.8, Math.max(0.6, 1 / Math.sqrt(Math.max(c * (c + 2 * r), 0.01))));
 }
 
-// stream: { u, v } from stream.js, or none for still water.
-export function makeWaves({ conditions: c, plan, field, ground, stream = null }) {
+// stream: { u, v } from stream.js, or none for still water. felt: the ground by underfoot (field.js), or none to use ground.
+export function makeWaves({ conditions: c, plan, field, ground, felt = ground, stream = null }) {
   const level = c.tide.level, still = [0, 0], streamAt = stream ? streamLookup(stream) : () => still;
   const ns = plan.swell.length, nw = plan.wind.comps.length, N = ns + nw;
   const kx = new Float64Array(N), kz = new Float64Array(N), k = new Float64Array(N), ux = new Float64Array(N), uz = new Float64Array(N);
@@ -109,10 +109,10 @@ export function makeWaves({ conditions: c, plan, field, ground, stream = null })
   const waves = {
     level, plan, field, fetch, count: N, ns, nw, k, kx, kz, ux, uz, w, ph, streamAt, gain, dirOf, amps,
     // The height of the surface over (x, z): what sample gives as y, for about half the work.
-    height: (x, z, t) => level + find(x, z, t, Math.max(0, level - ground(x, z))).h,
+    height: (x, z, t) => level + find(x, z, t, Math.max(0, level - felt(x, z))).h,
     // The surface over the world point (x, z).
     sample(x, z, t, out = {}) {
-      const g = ground(x, z), depth = Math.max(0, level - g), [cx, cz] = streamAt(x, z);
+      const g = ground(x, z), depth = Math.max(0, level - felt(x, z)), [cx, cz] = streamAt(x, z);
       const { h, x: px, z: pz } = find(x, z, t, depth);
       // Slope and velocity there. The slope is the drawn surface's: the derivative of height over that of position.
       let hx = 0, hz = 0, xx = 1, zz = 1, xz = 0, vx = cx, vy = 0, vz = cz;
@@ -130,13 +130,13 @@ export function makeWaves({ conditions: c, plan, field, ground, stream = null })
     },
     // Significant wave height at a point (swell, wind sea, both).
     hs(x, z) {
-      envelopes(x, z, Math.max(0, level - ground(x, z)));
+      envelopes(x, z, Math.max(0, level - felt(x, z)));
       let a = 0, b = 0;
       for (let m = 0; m < N; m++) { const e = (re[m] ** 2 + im[m] ** 2) / 2; if (m < ns) a += e; else b += e; }
       return { swell: 4 * Math.sqrt(a), wind: 4 * Math.sqrt(b), all: 4 * Math.sqrt(a + b) };
     },
     // For a hull: every wave's envelope at (x, z), copied out, to be used for a while (they change over tens of metres).
-    at(x, z, R, I) { const depth = Math.max(0, level - ground(x, z)); envelopes(x, z, depth); R.set(re); I.set(im); return depth; },
+    at(x, z, R, I) { const depth = Math.max(0, level - felt(x, z)); envelopes(x, z, depth); R.set(re); I.set(im); return depth; },
   };
   return waves;
 }
