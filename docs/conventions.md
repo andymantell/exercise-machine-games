@@ -33,6 +33,7 @@ there yet, and draw what has since gone.
 ```js
 const sea = await createSea({ renderer, scene, env, bathymetry, conditions });
 await sea.setConditions(c);                 // src/sea/conditions.js; a second or two, the old sea runs on meanwhile
+sea.height(x, z, t);                       // only the y of sample, for about half the work: use it where that is all you need
 sea.sample(x, z, t, out);                   // { y, nx, ny, nz, vx, vy, vz, depth } on the CPU, as drawn, any time t
 sea.update(dt, t, camera);                  // once a frame
 sea.render(scene, camera);                  // instead of renderer.render

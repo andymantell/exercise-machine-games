@@ -4,8 +4,11 @@
 export const STEPS = [0.5, 0.7, 1, 1.4, 2, 2.8];
 const LOOK = 2500; // ms between looks, and what is measured for each
 const EASY = 5, HARD = 11; // ms of work a frame: below the first there is room for more, above the second too little left of a 60th of a second
+const BUSY = 14; // ms of script a frame that is too much. More than HARD, as less detail hardly shortens the script
+const LATE = 0.1; // of the frames may take longer than SLOW
 const SLOW = 21; // ms between frames: under 48 a second
 const WARY = 60000; // ms before trying again a step that proved too much
+const BLIND = 2; // the most steps up where the graphics card's time is not told (phones): there the frames' own steadiness is the only sign, and a phone gets hot
 
 const middle = (a) => a.sort((x, y) => x - y)[a.length >> 1];
 
@@ -22,14 +25,15 @@ export class Detail {
     this.since ??= now;
     this.seen[kind].push(ms);
     if (now - this.since < LOOK || this.seen.gap.length < 4) return;
-    const { gap, cpu, gpu } = this.seen, work = Math.max(middle(cpu), gpu.length ? middle(gpu) : 0), known = gpu.length > 0;
+    const { gap, cpu, gpu } = this.seen, script = middle(cpu), known = gpu.length > 0, card = known ? middle(gpu) : 0;
+    const late = middle(gap) > SLOW || (!known && gap.filter((v) => v > SLOW).length > gap.length * LATE);
     this.start(now);
-    if (work > HARD || middle(gap) > SLOW) {
+    if (script > BUSY || card > HARD || late) {
       this.easy = 0;
       if (this.step > 0) { this.most = this.step - 1; this.until = now + WARY; this.set(this.step - 1); }
-    } else if (work < EASY && known) { // with no word from the graphics card, a steady rate does not say there is room
+    } else if (known ? Math.max(script, card) < EASY : script < HARD) { // with no word from the graphics card, try it and see: late frames undo it
       if (now > this.until) this.most = Infinity;
-      if (++this.easy >= 2 && this.step < Math.min(STEPS.length - 1, this.most)) { this.easy = 0; this.set(this.step + 1); }
+      if (++this.easy >= 2 && this.step < Math.min(known ? STEPS.length - 1 : BLIND, this.most)) { this.easy = 0; this.set(this.step + 1); }
     } else this.easy = 0;
   }
 

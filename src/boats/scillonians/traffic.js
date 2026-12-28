@@ -18,14 +18,13 @@ class Motion {
     this.heave = { x: null, v: 0, w: (2 * Math.PI) / 5.5, d: 0.5 };
     this.pitch = { x: 0, v: 0, w: (2 * Math.PI) / 5.5, d: 0.45 };
     this.roll = { x: 0, v: 0, w: (2 * Math.PI) / 9, d: 0.22 };
-    this.wet = {};
   }
 
   step(dt, sea, t, p, fast) {
     const s = Math.sin(p.heading), c = Math.cos(p.heading);
     let y = 0, along = 0, across = 0;
     for (const [b, l] of this.points) {
-      const h = sea.sample(p.x + s * l + c * b, p.z + c * l - s * b, t, this.wet).y;
+      const h = sea.height(p.x + s * l + c * b, p.z + c * l - s * b, t);
       y += h; along += h * l; across += h * b;
     }
     const heel = Math.atan((p.speed * p.yawRate) / G) * 1.6; // leans outwards in a turn, as ships do

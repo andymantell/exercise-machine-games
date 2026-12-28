@@ -43,6 +43,7 @@ export async function createScenery(ctx, geography) {
   geography.setCarve?.(carver(quayFile.quays, geography.heightAt));
   const grass = geography.land && ctx.renderer ? await createGrass(ctx, geography) : null; if (grass) group.add(grass.group);
   const moored = createMoored(stuff, geometry, geography.heightAt); group.add(moored.group);
+  for (const g of [plants.group, rocks.group]) g.updateMatrixWorld = () => {}; // thousands of blocks that never move and stand where they are made
   return { group, groundMaterial: ground, buildings: buildings.buildings, settle: (camera) => built.settle(camera), update: (camera, dt, sea, time) => {
     moored.update(camera, sea, time, ctx.year);
     plants.update(camera); rocks.update(camera);

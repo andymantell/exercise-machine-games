@@ -76,15 +76,16 @@ export class GigRig {
       const set = (tilt) => o.node.rotation.set(roll, -o.side * sweep, o.side * tilt, 'YZX');
       let tilt = Math.asin(Math.max(-0.5, Math.min(0.5, (over - o.at.y) / mid)));
       if (surface) {
-        for (let k = 0; k < 2; k++) {
+        const again = o.want !== undefined; if (again) tilt = o.want; // where it was a frame ago is so near that one look at the water does
+        for (let k = again ? 1 : 0; k < 2; k++) {
           set(tilt);
           const w = this.p.set(o.side * mid, 0, 0).applyEuler(o.node.rotation).add(o.at).applyMatrix4(this.model.matrixWorld);
           tilt += (surface(w.x, w.z) + over - w.y) / mid;
         }
-        tilt = Math.max(-0.42, Math.min(0.2, tilt)); // as far as the hands can go
+        o.want = tilt = Math.max(-0.42, Math.min(0.2, tilt)); // as far as the hands can go
         // Hands follow the water in about a tenth of a second.
         if (o.tilt !== null && dt) tilt = o.tilt + (tilt - o.tilt) * (1 - Math.exp(-dt / 0.05));
-      }
+      } else o.want = undefined;
       o.tilt = tilt;
       set(tilt);
     }

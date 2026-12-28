@@ -88,25 +88,36 @@ export function makeWaves({ conditions: c, plan, field, ground, stream = null })
   // Eckart's form; held at 2.5, where a wave is breaking anyway).
   const flat = (m, depth) => (m < ns ? Math.min(2.5, 1 / Math.sqrt(Math.tanh(Math.max(k[m] * depth, 0.02)))) : 1);
 
+  // The water now over (x, z) came from a little to one side, so look for it. Leaves its height, where it came from and how far each wave swings.
+  const swing = new Float64Array(N), from = { h: 0, x: 0, z: 0 };
+  function find(x, z, t, depth) {
+    envelopes(x, z, depth);
+    for (let m = 0; m < N; m++) swing[m] = flat(m, depth);
+    let px = x, pz = z, h = 0;
+    for (let it = 0; it < 3; it++) {
+      let dx = 0, dz = 0; h = 0;
+      for (let m = 0; m < N; m++) {
+        const a = kx[m] * px + kz[m] * pz - w[m] * t + ph[m], c = Math.cos(a), s = Math.sin(a), q = (re[m] * s + im[m] * c) * swing[m];
+        h += re[m] * c - im[m] * s; dx -= q * ux[m]; dz -= q * uz[m];
+      }
+      px = x - dx; pz = z - dz;
+    }
+    from.h = h; from.x = px; from.z = pz;
+    return from;
+  }
+
   const waves = {
     level, plan, field, fetch, count: N, ns, nw, k, kx, kz, ux, uz, w, ph, streamAt, gain, dirOf, amps,
-    // The surface over the world point (x, z): the water there came from a little to one side, so look for it.
+    // The height of the surface over (x, z): what sample gives as y, for about half the work.
+    height: (x, z, t) => level + find(x, z, t, Math.max(0, level - ground(x, z))).h,
+    // The surface over the world point (x, z).
     sample(x, z, t, out = {}) {
       const g = ground(x, z), depth = Math.max(0, level - g), [cx, cz] = streamAt(x, z);
-      envelopes(x, z, depth);
-      let px = x, pz = z, h = 0, dx = 0, dz = 0;
-      for (let it = 0; it < 3; it++) {
-        h = dx = dz = 0;
-        for (let m = 0; m < N; m++) {
-          const a = kx[m] * px + kz[m] * pz - w[m] * t + ph[m], c = Math.cos(a), s = Math.sin(a), q = (re[m] * s + im[m] * c) * flat(m, depth);
-          h += re[m] * c - im[m] * s; dx -= q * ux[m]; dz -= q * uz[m];
-        }
-        px = x - dx; pz = z - dz;
-      }
+      const { h, x: px, z: pz } = find(x, z, t, depth);
       // Slope and velocity there. The slope is the drawn surface's: the derivative of height over that of position.
       let hx = 0, hz = 0, xx = 1, zz = 1, xz = 0, vx = cx, vy = 0, vz = cz;
       for (let m = 0; m < N; m++) {
-        const a = kx[m] * px + kz[m] * pz - w[m] * t + ph[m], c = Math.cos(a), s = Math.sin(a), f = flat(m, depth);
+        const a = kx[m] * px + kz[m] * pz - w[m] * t + ph[m], c = Math.cos(a), s = Math.sin(a), f = swing[m];
         const e = re[m] * c - im[m] * s, q = re[m] * s + im[m] * c;
         hx -= q * kx[m]; hz -= q * kz[m];
         xx -= f * e * kx[m] * ux[m]; zz -= f * e * kz[m] * uz[m]; xz -= f * e * kx[m] * uz[m];
