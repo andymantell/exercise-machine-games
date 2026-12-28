@@ -7,6 +7,8 @@ import { Pass } from './pass.js';
 import { NSWELL, SWELL_AREA, FETCH_AREA, GROUND_AREA } from './waves.js';
 import { ND, NFETCH, BREAK } from './field.js';
 import { SURGE, SURGE_CELLS } from './wash.js';
+import { NEAR_GLSL } from './near.js';
+import { LONG_GLSL } from './long.js';
 
 export const LEVELS = 4, CELL = [0.25, 1, 4, 16];
 export const RIPPLE = 6; // m, the ripple patch
@@ -17,20 +19,23 @@ const HEAD = /* glsl */ `in vec2 vUv; out vec4 o;`;
 const SHAPE = /* glsl */ `${HEAD}
 uniform sampler2D uComp; uniform sampler2DArray uEnv; uniform sampler2DArray uFetch; uniform sampler2D uAmp; uniform sampler2D uGround; uniform sampler2DArray uWake; uniform int uLayer;
 uniform vec2 uCentre; uniform float uCell, uLevel, uCap; uniform int uRow, uNS, uN; uniform vec3 uSwellArea, uFetchArea, uGroundArea;
+${NEAR_GLSL}${LONG_GLSL}
 vec2 au(vec2 p, vec3 a, float n) { return ((p - a.xy) / a.z * (n - 1.0) + 0.5) / n; }
 void main() {
   vec2 x = (gl_FragCoord.xy - 0.5 * ${'float(N_)'}) * uCell, p = uCentre + x;
   vec2 bed = max(uLevel - texture(uGround, au(p, uGroundArea, ${GROUND_AREA.n}.0)).rg, 0.0); float depth = bed.g; // the depth the waves feel (field.js underfoot)
   float h = 0.0, fold = 0.0; vec2 d = vec2(0.0);
+  // Where the water close by is solved (near.js) it has the long waves already: only the short ones are laid on it.
+  vec4 near = nearAt(p, uLayer < 2 ? 0.0 : log2(uCell * uNearAt.z * float(textureSize(uNear, 0).x))); float thin = min(1.0, near.w * 0.7);
   vec2 eu = au(p, uSwellArea, ${SWELL_AREA.n}.0);
   for (int l = 0; l < ${NSWELL / 2}; l++) {
     if (l * 2 >= uNS) break;
     vec4 e = texture(uEnv, vec3(eu, float(l)));
     vec4 c = texelFetch(uComp, ivec2(l * 2, uRow), 0), u = texelFetch(uComp, ivec2(l * 2, 0), 0);
-    float a = dot(c.xy, x) + c.z, co = cos(a), si = sin(a), f = min(2.5, inversesqrt(tanh(max(u.z * depth, 0.02))));
+    float a = dot(c.xy, x) + c.z, co = cos(a), si = sin(a), f = min(2.5, inversesqrt(tanh(max(u.z * depth, 0.02)))); c.w *= mix(1.0, thin * (1.0 - longWave(u.z)), near.y);
     h += (e.x * co - e.y * si) * c.w; d -= u.xy * ((e.x * si + e.y * co) * f * c.w);
     c = texelFetch(uComp, ivec2(l * 2 + 1, uRow), 0); u = texelFetch(uComp, ivec2(l * 2 + 1, 0), 0);
-    a = dot(c.xy, x) + c.z; co = cos(a); si = sin(a); f = min(2.5, inversesqrt(tanh(max(u.z * depth, 0.02))));
+    a = dot(c.xy, x) + c.z; co = cos(a); si = sin(a); f = min(2.5, inversesqrt(tanh(max(u.z * depth, 0.02)))); c.w *= mix(1.0, thin * (1.0 - longWave(u.z)), near.y);
     h += (e.z * co - e.w * si) * c.w; d -= u.xy * ((e.z * si + e.w * co) * f * c.w);
   }
   float hs = h;
@@ -43,17 +48,18 @@ void main() {
     vec4 u = texelFetch(uComp, ivec2(i, 0), 0);
     int q = int(u.w); vec4 pick = vec4(equal(ivec4(q & 3), ivec4(0, 1, 2, 3)));
     float row = q < 4 ? dot(f0, pick) : dot(f1, pick), gain = q < 4 ? dot(g0, pick) : dot(g1, pick);
-    float A = texture(uAmp, vec2((row + 0.5) / ${NFETCH}.0, (float(i - uNS) + 0.5) / float(uN - uNS))).r * gain * cap * c.w;
+    float A = texture(uAmp, vec2((row + 0.5) / ${NFETCH}.0, (float(i - uNS) + 0.5) / float(uN - uNS))).r * gain * cap * c.w * mix(1.0, thin * (1.0 - longWave(u.z)), near.y);
     float a = dot(c.xy, x) + c.z;
     h += A * cos(a); d -= u.xy * (A * sin(a));
   }
   if (uLayer < 3) h += texelFetch(uWake, ivec3(ivec2(gl_FragCoord.xy), uLayer), 0).r;
-  o = vec4(d.x, h, d.y, bed.r);
+  o = vec4(d.x, h + near.x * near.y, d.y, mix(bed.r, max(near.w - near.x, 0.0), near.y));
 }`;
 
 const SURF = /* glsl */ `${HEAD}
 uniform sampler2DArray uShape; uniform sampler2DArray uOld; uniform sampler2DArray uWake; uniform int uLayer; uniform vec2 uShift; uniform float uCell, uFade, uThresh, uSoft, uKeep; uniform sampler2D uShore; uniform vec2 uCentre; uniform vec3 uGroundArea;
 uniform float uTime;
+${NEAR_GLSL}
 float hash(vec2 p) { uvec2 q = uvec2(ivec2(p)) * uvec2(1597334677u, 3812015801u); return float((q.x ^ q.y) * 1597334677u >> 8) / 16777216.0; }
 float noise(vec2 p) { vec2 i = floor(p), f = p - i; f *= f * (3.0 - 2.0 * f); return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + 1.0), f.x), f.y); }
 vec3 at(ivec2 c) { return texelFetch(uShape, ivec3(clamp(c, ivec2(0), ivec2(N_ - 1)), uLayer), 0).xyz; }
@@ -82,7 +88,8 @@ void main() {
   // A whitecap falls in a couple of seconds and leaves a thinning lace behind it for several more. Beaten up by rocks it goes on for longer, thinning, and drifts off them in streaks.
   float fade = pow(uFade, mix(old > 0.6 ? 1.6 : 0.45, old > 0.45 ? 1.1 : 0.32, smoothstep(0.02, 0.3, edge.y)));
   fade *= 1.0 - 0.12 * smoothstep(0.55, 0.9, old); // the thickest goes first
-  float foam = max(max(old * fade * uKeep, wake), max(cap, surf));
+  vec4 near = nearAt(at_, max(0.0, log2(uCell * uNearAt.z * float(textureSize(uNear, 0).x)))); // solved water knows for itself where it breaks
+  float foam = mix(max(max(old * fade * uKeep, wake), max(cap, surf)), max(max(near.z, wake), cap), near.y);
   o = vec4(g, J, foam);
 }`;
 
@@ -122,7 +129,9 @@ export class SeaGpu {
     this.pRip = new Pass(RIPPLES, { uRip: { value: this.rip } });
     this.centre = CELL.map(() => [0, 0]); this.first = true; this.drift = [0, 0]; this.still = CELL.map(() => [0, 0]);
     // What the surface's shader needs: each window's centre and cell, and the slopes it cannot show.
-    this.uniforms = { uShape: { value: this.shape.texture }, uSurf: { value: this.surf[0].texture }, uRipple: { value: this.ripple.texture }, uWin: { value: CELL.map((c) => new THREE.Vector4(0, 0, 1 / (n * c), 0)) }, uAllMss: { value: 0 } };
+    this.uniforms = { uShape: { value: this.shape.texture }, uSurf: { value: this.surf[0].texture }, uRipple: { value: this.ripple.texture }, uWin: { value: CELL.map((c) => new THREE.Vector4(0, 0, 1 / (n * c), 0)) }, uAllMss: { value: 0 }, uNear: { value: dataTex(new Uint8Array(4), 1, 1, THREE.RGBAFormat, THREE.UnsignedByteType) }, uNearAt: { value: new THREE.Vector4() } };
+    for (const p of [this.pShape, this.pSurf, this.pSurge]) Object.assign(p.uniforms, { uNear: this.uniforms.uNear, uNearAt: this.uniforms.uNearAt });
+    this.nearRow = LEVELS + 1; // of the waves' table
     this.flip = 0;
   }
 
@@ -144,8 +153,8 @@ export class SeaGpu {
     for (let d = 0; d < ND; d++) { const F = w.fetch[d], b = (d >> 2) * f2 * 4 + (d & 3); for (let i = 0; i < f2; i++) { fe[b + i * 4] = H(F[i]); fe[b + (f2 * ND) + i * 4] = H(w.gain[d][i]); } }
     u.uFetch.value = dataTex(fe, FETCH_AREA.n, FETCH_AREA.n, THREE.RGBAFormat, THREE.HalfFloatType, THREE.LinearFilter, 4);
     u.uAmp.value = dataTex(half(w.amps), NFETCH, w.nw, THREE.RedFormat, THREE.HalfFloatType, THREE.LinearFilter);
-    this.comp = new Float32Array(N * (LEVELS + 1) * 4);
-    u.uComp.value = dataTex(this.comp, N, LEVELS + 1, THREE.RGBAFormat, THREE.FloatType);
+    this.comp = new Float32Array(N * (LEVELS + 2) * 4);
+    u.uComp.value = dataTex(this.comp, N, LEVELS + 2, THREE.RGBAFormat, THREE.FloatType);
     u.uNS.value = ns; u.uN.value = N; u.uLevel.value = w.level; u.uCap.value = BREAK / Math.max(w.plan.windHs, 0.05);
     // Which waves each window can carry (four cells or more a wave), and the spread of the surface's folding in it.
     this.weight = CELL.map((c) => Array.from(w.k, (k) => { const t = Math.min(1, Math.max(0, (TAU / k / c - 3) / 3)); return t * t * (3 - 2 * t); }));
@@ -212,6 +221,12 @@ export class SeaGpu {
       }
     }
     u.uComp.value.needsUpdate = true; this.shift = shift; this.t = t;
+  }
+  // The waves' phases at the middle of the near water's square.
+  nearPhase(x, z) {
+    const w = this.waves, N = w.count;
+    for (let m = 0, b = this.nearRow * N * 4; m < N; m++, b += 4) { this.comp[b] = w.kx[m]; this.comp[b + 1] = w.kz[m]; this.comp[b + 2] = (w.kx[m] * x + w.kz[m] * z - w.w[m] * this.t + w.ph[m]) % TAU; this.comp[b + 3] = 1; }
+    this.pShape.uniforms.uComp.value.needsUpdate = true;
   }
   draw(dt, wake) {
     const r = this.renderer, u = this.pShape.uniforms, s = this.pSurf.uniforms, { shift } = this;

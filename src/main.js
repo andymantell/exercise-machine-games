@@ -346,6 +346,7 @@ async function start() {
     if (e.code === 'KeyF') { if (fly.on) land(); else fly.begin(); }
     if (e.code === 'KeyC') { e.stopImmediatePropagation(); comments.open(); }
     if (e.code === 'KeyR') review.toggle();
+    if (e.code === 'KeyL') { const on = sea.solve(); say(on === null ? 'This machine cannot solve the water' : on ? 'Live water round you' : 'Live water off', 'info'); }
   });
   if (q.has('fly')) fly.begin(q.get('fly').split(',').map(Number));
   window.__game = { fly, comments, review, ctx, geography, scenery, sea, scillonian, machine, controls, frame, get fleet() { return fleet; }, get hull() { return fleet.player.hull; }, finish, get time() { return time; }, get workout() { return workout; } };

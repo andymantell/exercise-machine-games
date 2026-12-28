@@ -3,11 +3,11 @@
 // two maps of field.js.
 import { G, fetchFor, windSea, random, swellComponents, travel } from './spectrum.js';
 import { streamLookup } from './stream.js';
-import { SWELL_AREA, FETCH_AREA } from './areas.js';
+import { longWave } from './long.js';
+import { NSWELL, SWELL_AREA, FETCH_AREA } from './areas.js';
 import { swellField, fetchField, windComponents, seaBearing, ND, NFETCH, FMIN, BREAK } from './field.js';
 
-export { GROUND_AREA, SWELL_AREA, FETCH_AREA, rasterLookup } from './areas.js';
-export const NSWELL = 16;
+export { NSWELL, GROUND_AREA, SWELL_AREA, FETCH_AREA, rasterLookup } from './areas.js';
 // The waves the conditions ask for, before the islands have their say. swell: up to two trains share NSWELL waves.
 export function planWaves(c, seed = 7) {
   const trains = c.swell.filter((s) => s.hs > 0).slice(0, 2);
@@ -63,6 +63,9 @@ export function makeWaves({ conditions: c, plan, field, ground, felt = ground, s
   const re = new Float64Array(N), im = new Float64Array(N); // each wave's envelope at a point
   const rows = new Float64Array(ND), gains = new Float64Array(ND);
   const S = SWELL_AREA, FA = FETCH_AREA;
+  // near: the solved water there (near.js), which has the long waves already.
+  const long = Float64Array.from(k, longWave);
+  const yields = (near) => { if (near) for (let m = 0; m < N; m++) { const f = 1 - near.w * long[m]; re[m] *= f; im[m] *= f; } return near; };
   function envelopes(x, z, depth) {
     let a = Math.min(S.n - 1.001, Math.max(0, ((x - S.x0) * (S.n - 1)) / S.size)), b = Math.min(S.n - 1.001, Math.max(0, ((z - S.z0) * (S.n - 1)) / S.size));
     let i = a | 0, j = b | 0, o = (j * S.n + i) * 2;
@@ -89,9 +92,9 @@ export function makeWaves({ conditions: c, plan, field, ground, felt = ground, s
   const flat = (m, depth) => (m < ns ? Math.min(2.5, 1 / Math.sqrt(Math.tanh(Math.max(k[m] * depth, 0.02)))) : 1);
 
   // The water now over (x, z) came from a little to one side, so look for it. Leaves its height, where it came from and how far each wave swings.
-  const swing = new Float64Array(N), from = { h: 0, x: 0, z: 0 };
+  const swing = new Float64Array(N), from = { h: 0, x: 0, z: 0, near: null };
   function find(x, z, t, depth) {
-    envelopes(x, z, depth);
+    envelopes(x, z, depth); const near = yields(waves.near?.at(x, z, t) ?? null);
     for (let m = 0; m < N; m++) swing[m] = flat(m, depth);
     let px = x, pz = z, h = 0;
     for (let it = 0; it < 3; it++) {
@@ -102,18 +105,19 @@ export function makeWaves({ conditions: c, plan, field, ground, felt = ground, s
       }
       px = x - dx; pz = z - dz;
     }
-    from.h = h; from.x = px; from.z = pz;
+    from.h = h + (near ? near.w * near.y : 0); from.x = px; from.z = pz; from.near = near;
     return from;
   }
 
   const waves = {
+    near: null, // the solved water close to the eye, if there is any (index.js)
     level, plan, field, fetch, count: N, ns, nw, k, kx, kz, ux, uz, w, ph, streamAt, gain, dirOf, amps,
     // The height of the surface over (x, z): what sample gives as y, for about half the work.
     height: (x, z, t) => level + find(x, z, t, Math.max(0, level - felt(x, z))).h,
     // The surface over the world point (x, z).
     sample(x, z, t, out = {}) {
       const g = ground(x, z), depth = Math.max(0, level - felt(x, z)), [cx, cz] = streamAt(x, z);
-      const { h, x: px, z: pz } = find(x, z, t, depth);
+      const { h, x: px, z: pz, near } = find(x, z, t, depth);
       // Slope and velocity there. The slope is the drawn surface's: the derivative of height over that of position.
       let hx = 0, hz = 0, xx = 1, zz = 1, xz = 0, vx = cx, vy = 0, vz = cz;
       for (let m = 0; m < N; m++) {
@@ -123,7 +127,9 @@ export function makeWaves({ conditions: c, plan, field, ground, felt = ground, s
         xx -= f * e * kx[m] * ux[m]; zz -= f * e * kz[m] * uz[m]; xz -= f * e * kx[m] * uz[m];
         vx += f * e * w[m] * ux[m]; vz += f * e * w[m] * uz[m]; vy += q * w[m];
       }
-      const J = Math.max(0.2, xx * zz - xz * xz), sx = (hx * zz - hz * xz) / J, sz = (hz * xx - hx * xz) / J, l = 1 / Math.hypot(sx, 1, sz);
+      let J = Math.max(0.2, xx * zz - xz * xz), sx = (hx * zz - hz * xz) / J, sz = (hz * xx - hx * xz) / J;
+      if (near) { const f = near.w; sx += f * near.sx; sz += f * near.sz; vx += f * near.vx; vz += f * near.vz; vy += f * near.rise; }
+      const l = 1 / Math.hypot(sx, 1, sz);
       out.y = level + h; out.nx = -sx * l; out.ny = l; out.nz = -sz * l;
       out.vx = vx; out.vy = vy; out.vz = vz; out.depth = level + h - g;
       return out;
@@ -136,7 +142,7 @@ export function makeWaves({ conditions: c, plan, field, ground, felt = ground, s
       return { swell: 4 * Math.sqrt(a), wind: 4 * Math.sqrt(b), all: 4 * Math.sqrt(a + b) };
     },
     // For a hull: every wave's envelope at (x, z), copied out, to be used for a while (they change over tens of metres).
-    at(x, z, R, I) { const depth = Math.max(0, level - felt(x, z)); envelopes(x, z, depth); R.set(re); I.set(im); return depth; },
+    at(x, z, R, I) { const depth = Math.max(0, level - felt(x, z)); envelopes(x, z, depth); yields(waves.near?.at(x, z) ?? null); R.set(re); I.set(im); return depth; },
   };
   return waves;
 }

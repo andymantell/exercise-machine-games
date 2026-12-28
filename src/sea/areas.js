@@ -1,5 +1,6 @@
 // The squares of sea the maps are kept for, and how to read one.
 // The square the swell is kept for: from the Western Rocks to the Eastern Isles. Beyond it the edge's values carry on.
+export const NSWELL = 16; // swell waves
 export const SWELL_AREA = { x0: -6500, z0: -7500, size: 11500, n: 512 };
 export const FETCH_AREA = { x0: -10000, z0: -10000, size: 18000, n: 256 };
 export const GROUND_AREA = { x0: -10000, z0: -10000, size: 18000, n: 1201 };

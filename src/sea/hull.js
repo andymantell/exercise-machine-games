@@ -91,6 +91,12 @@ export function createHull({ length: L, beam: B, draught: T, freeboard = 0.5, ma
         const x = er * cq - ei * sq; ei = er * sq + ei * cq; er = x;
       }
     }
+    // And the solved water close to the eye (near.js), which stands in for the long waves where there is some.
+    if (waves.near) for (let j = 0; j < n; j++) {
+      const q = waves.near.at(position.x + fx * s[j], position.z + fz * s[j], t); if (!q) continue;
+      h[j] += q.w * q.y; sa[j] += q.w * (q.sx * fx + q.sz * fz); sb[j] += q.w * (q.sx * fz - q.sz * fx); w[j] += q.w * q.rise;
+      va[j] += q.w * (q.vx * fx + q.vz * fz); vb[j] += q.w * (q.vx * fz - q.vz * fx);
+    }
     ox = dx; oz = dz; // the water here came from a little to one side: look there next time
   }
 

@@ -10,6 +10,7 @@ import { Sky } from './sky.js';
 import { Surface } from './surface.js';
 import { Pass } from './pass.js';
 import { Wakes } from './wake.js';
+import { NearWater } from './near.js';
 import { Spray } from './spray.js';
 
 export { CONDITIONS, seaFrom, seaWord } from './conditions.js';
@@ -66,6 +67,11 @@ export async function createSea({ renderer, scene, env, bathymetry = () => -20, 
   const sky = new Sky(renderer, env, { width: +(query?.get('sky') ?? 0) || (soft ? 1024 : d.sky) });
   const gpu = new SeaGpu(renderer, { n: d.cells });
   gpu.setGround(heights, low);
+  // Solved water round the eye, on trial: made when first asked for, by ?near or solve(). ?near=512,1 for 512 cells across of 1 m.
+  let near = null;
+  const [across, cell] = (query?.get('near') ?? '').split(',').map(Number);
+  const begin = () => (near ??= gl.getExtension('EXT_color_buffer_float') ? new NearWater(renderer, gpu, bathymetry, { n: across > 1 ? across : 1024, cell: cell || 0.5 }) : null);
+  if (query?.has('near')) begin();
   const surface = new Surface(env, sky, gpu, d);
   const target = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 4, generateMipmaps: d.fine, minFilter: d.fine ? THREE.LinearMipmapLinearFilter : THREE.LinearFilter, depthTexture: new THREE.DepthTexture(4, 4, THREE.UnsignedIntType) });
   const copy = new Pass(COPY, { uScene: { value: target.texture }, uDepth: { value: target.depthTexture }, uProj: { value: new THREE.Matrix4() }, uEyeY: { value: 0 }, uTide: { value: 0 }, uUp: { value: new THREE.Vector3() } }, { depthTest: true, depthWrite: true, depthFunc: THREE.AlwaysDepth });
@@ -78,7 +84,12 @@ export async function createSea({ renderer, scene, env, bathymetry = () => -20, 
   let masks = [], frame = 0, job = 0, owed = 0, now = 0;
 
   const sea = {
-    conditions: null, waves: null, ground: bathymetry, sky, gpu, surface, over, wakes,
+    conditions: null, waves: null, ground: bathymetry, sky, gpu, surface, over, wakes, get near() { return near; },
+    // Solved water on or off; says which it is now, or null if this machine cannot.
+    solve(on = !near?.on) {
+      if (near) near.show(on); else if (on && begin()) near.setSea(heights, sea.conditions.tide.level);
+      sea.waves.near = near; return near && near.on;
+    },
     get ready() { return wakes.uniforms.uReady.value === 1; }, // wakes have their shape a few seconds after the start
     // Resolves when the new sea is ready; the old one carries on until then.
     async setConditions(c) {
@@ -86,9 +97,10 @@ export async function createSea({ renderer, scene, env, bathymetry = () => -20, 
       if (id !== job) return;
       sea.conditions = c;
       sea.waves = makeWaves({ conditions: c, plan, field: { envs }, ground, felt, stream });
+      sea.waves.near = near;
       gpu.setWaves(sea.waves, c.wind);
       const shore = shoreField({ heights, level: c.tide.level, area: A, hs: (x, z) => sea.waves.hs(x, z).all, fine: bathymetry, coast: coastMap({ heights, level: c.tide.level, area: A }) });
-      gpu.setShore(shore);
+      gpu.setShore(shore); near?.setSea(heights, c.tide.level);
       spray.setSea(sea.waves, c.wind, heights, shore);
       sky.set(c);
       if (sky.dome.parent !== scene) scene.add(sky.dome);
@@ -105,6 +117,7 @@ export async function createSea({ renderer, scene, env, bathymetry = () => -20, 
       sky.update(owed);
       gpu.move(now, camera.position.x, camera.position.z);
       wakes.render();
+      near?.update(owed, camera.position.x, camera.position.z);
       gpu.draw(owed, wakes.target.texture);
       env.uniforms.uSurge.value = gpu.surge[gpu.flip].texture; gpu.surgeAt(env.uniforms.uSurgeAt.value);
       surface.uniforms.uDrift.value.set(gpu.drift[0], gpu.drift[1]);
