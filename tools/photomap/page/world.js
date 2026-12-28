@@ -25,7 +25,7 @@ export async function createWorld(host, { say, onPick, onPhoto }) {
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
   host.append(renderer.domElement);
   const el = renderer.domElement, scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(LENS, 1, 0.3, 40000), env = makeEnv(scene);
-  const ctx = { renderer, scene, camera, env, year: new Date().getFullYear(), query: new URLSearchParams() };
+  const ctx = { renderer, scene, camera, env, year: new Date().getFullYear(), query: new URLSearchParams('fab3=1') };
   Object.assign(env.sun.shadow.camera, { left: -SHADOWS, right: SHADOWS, top: SHADOWS, bottom: -SHADOWS, far: 400 });
 
   say('Loading the islands');
@@ -200,7 +200,7 @@ export async function createWorld(host, { say, onPick, onPhoto }) {
     if (mark.visible) mark.rotation.y = time * 1.5;
     const pinSize = Math.max(1, p.distanceTo(orbit.target) / 160); if (mark.visible) mark.scale.setScalar(1.5 * pinSize);
     sizePhotos(); env.follow(orbit.target);
-    geography.update(camera, dt, sea, time); scenery.update(camera, dt); sea.update(dt, time, camera); sea.render(scene, camera);
+    geography.update(camera, dt, sea, time); scenery.update(camera, dt, sea, time); sea.update(dt, time, camera); sea.render(scene, camera);
     renderer.autoClear = false; if (hangs.visible || held) renderer.render(aloft, camera); if (hung) renderer.render(front, camera); renderer.autoClear = true;
   }
   function frame(t) { if (!on) return; step(Math.min(0.066, (t - last) / 1000 || 0)); last = t; requestAnimationFrame(frame); }
