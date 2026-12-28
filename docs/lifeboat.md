@@ -1,6 +1,6 @@
 # The St Mary's lifeboats
 
-Two so far: the station's own boat, and the yellow prototype that turns up now and then ([below](#fast-afloat-boat-3)).
+Four so far, chosen by the year of the race: the station's own boat from 1998 ([The Whiteheads](#the-whiteheads)), her forerunner from 1981 to 1997 ([Robert Edgar](#robert-edgar-the-arun)) with a relief boat that sometimes stands in for her, and the yellow prototype that turns up now and then ([Fast Afloat Boat 3](#fast-afloat-boat-3)). `?lifeboats=all` shows them whatever the year.
 
 ## The Whiteheads
 
@@ -58,3 +58,19 @@ They were looked at only. None is in this repository or in the game.
 | Dates and size | RNLI journals 515 and 516 |
 
 Judged: the breadth of the hull away from the stern and below the deck; everything under water; the starboard fore deck and the front windows' angle, seen only from afar; the RIB's cover. No written record of her visits to St Mary's was found, so the years are open: only that the photographs show her there.
+
+## Robert Edgar, the Arun
+
+52-18 *Robert Edgar* (ON 1073), an Arun class boat, 15.85 by 5.1 m. She was handed over at St Mary's Quay on 15 September 1981 and was the station's boat until The Whiteheads came on 1 December 1997. The game shows her from 1981 to 1997.
+Her sister 52-25 *A.J.R. & L.G. Uridge* (ON 1086) was in the relief fleet from 1983 to 1994, and a photograph shows her on the mooring at St Mary's. The game puts her in Robert Edgar's place on about one visit in five in those years; `?arun25=1` always, `?arun25=0` never.
+
+- Where: stern at game x 499.9, z -918.9, bow to the west and a little south (`POOL` in `src/scenery/lifeboat.js`). The photograph gives where the camera stood in the boat's own frame, 63.4 m off her starboard side and 9.8 m astern of her stern, and its skyline gives where it stood on the map. Good to about 15 m. Seen from there at high water, the game and the photograph fall on each other, boat and shore. That Robert Edgar lay on the same mooring is assumed.
+- Model: `tools/close/arun.py` (`NAME=arun25` for the relief boat), baked and packed as the lifeboat is.
+
+| What | From |
+|---|---|
+| Lengths, heights, windows, numbers, rails | the St Mary's photograph of 52-25, solved for the camera, and a side elevation of 54-05; the two agree to about 5 cm where the boats are alike |
+| Fittings, decks, bridge, stern | sale photographs of ON 1108; photographs of 54-03 on the National Historic Ships register; photographs of 52-02 |
+| Names, numbers, dates | RNLI journals 451, 478 and 514; Wikipedia, "Arun-class lifeboat" and "St Mary's Lifeboat Station" |
+
+Judged: breadths, and the hull under water; the port side forward and the fore deck, from sister boats; loose gear on deck; how often the relief boat was there. Her stern probably carried lettering; no photograph shows it, so there is none (L3 in `photos-wanted.md`). The RNLI's own drawings of the class (16M/8821/A, 16M/10689/A) exist but were not found online.
