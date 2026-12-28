@@ -129,11 +129,10 @@ those had their colours read off the 360s.
 | [ ] | F1 | **Enterprise** (built 1986; St Martin's 1993 to 2007, then St Agnes): any photo. Andy has looked and is still looking | an ordinary launch of the right size stands in |
 | [~] | F2 | **Commodore.** The white-wheelhouse boat is found. Still wanted: the **brown-wheelhouse** boat with her name readable, and any dated photo of either at St Martin's, late 1970s to mid 1990s | two boats, changing over in 1992, which is a guess |
 | [ ] | F3 | **Vanguard** (St Martin's, late 1970s): any photo | not in the game |
-| [ ] | F4 | **Spirit of St Agnes** (1994): a clear side view | not in the game |
 | [ ] | F5 | **Southern Queen**, 1970s and 80s: side view, in colour | her looks and green paint are a guess |
 | [ ] | F6 | **Race days with the launches in shot**, 1960s and 70s | the launches of those years rest on very few photos |
-| [ ] | F7 | **The Tresco jetboats**: side views, with dates | not in the game |
-| [ ] | F8 | **Faldore II, Sea Quest, Calypso, Crusader, Blue Hunter**: side views | not in the game |
+| [~] | F7 | **The Tresco jetboats.** Two yellow ones found, August 2015: one from the side, Cyclone from behind. Still wanted: Cyclone from the side, and photos of other years | not in the game |
+| [~] | F8 | **Faldore II, Sea Quest, Crusader, Blue Hunter**: side views. Calypso II is found, at Bryher in 2013, not square on | not in the game |
 
 ## The Scillonians
 
@@ -160,9 +159,8 @@ From the water is best. About 1960 to 1995 unless it says otherwise.
 | [ ] | I5 | **Bryher from Tresco Channel, before Anneka's Quay** (1990) | the quay is left out before 1990; the rest is today's |
 | [ ] | I6 | **The Island Hotel, Old Grimsby** | today's buildings |
 | [ ] | I7 | **New Grimsby before the newer cottages** | today's buildings |
-| [ ] | I8 | **Tresco heliport**, while it stood, from the water or the air | not in the game |
 | [ ] | I9 | **Carn Thomas school**, before it was replaced, from Town Beach or the Pool | not in the game |
-| [ ] | I10 | **The places no 360 shows well**, any year, from any side: Holy Vale, Maypole, Normandy, Trenoweth and Telegraph on St Mary's; the far side of the Garrison; Middle Town, St Martin's; Dolphin Town, Borough, the Abbey and its farm on Tresco; Periglis and Lower Town, St Agnes | walls and roofs are by rule, so guesses |
+| [~] | I10 | **The places no 360 shows well**, any year, from any side. A few photos each are found for Holy Vale, Telegraph, Trenoweth, the Garrison walls, Middle Town (St Martin's), the Abbey, and Lower Town (St Agnes). Still nothing for Maypole, Normandy, Borough or the Abbey farm, and little for Dolphin Town and Periglis | walls and roofs are by rule, so guesses |
 | [ ] | I11 | **Houses from close to**, showing windows, doors and porches. The worst first are listed on the [photo map](photo-map.md) | windows and doors are made up on all but the landmarks |
 
 **Which buildings Andy's photos show** is kept on the [photo map](photo-map.md): photos go in there, with lines drawn to the
@@ -225,6 +223,9 @@ buildings. This table is written from it by `tools/photomap/report.mjs`, not by 
 - **Clubs and boatmen:** St Martin's gig club for Dolphin, St Agnes Boating for Enterprise.
 - **Film:** the BFI's free Scilly films, 1954 to 1983 (not watched yet), and a
   [1972 cine film](https://www.youtube.com/watch?v=jzUFEJusI0U) of Dolphin and Golden Eagle (not watched: it would not play here).
+- **Flickr:** searched by place name on 2026-12-28, 300 colour photos kept for reference with their links, and more to find by
+  boat name. Best for the islands: Nicholas Kaye (July 2012) and Ashley Middleton (August 2015). Best for older photos and
+  boats: John Luxton (1991 to 2005).
 - **Already searched:** the race photos on [Cornish Memory](https://www.cornishmemory.com/), Wikimedia Commons, and
   [Simplon's Scilly pages](https://www.simplonpc.co.uk/Scilly2008.html). What each gave is in the notes for the
   [gigs](gigs.md), [ferries](ferries.md), [Scillonians](scillonians.md), [islands](scenery.md) and [sea marks](scilly-map.md).
@@ -235,3 +236,8 @@ buildings. This table is written from it by `tools/photomap/report.mjs`, not by 
 |---|---|---|
 | F2, in part | Commodore, white wheelhouse, name board readable | 2026-12-27, Andy |
 | F9 | Voyager of St Martin's, broadside, photo dated 30 June 2014 | 2026-12-27, Andy |
+| F4 | Spirit of St Agnes from the side, [at Plymouth](https://www.flickr.com/photos/jhluxton/55238193745/), April 2026, and [arriving at Porth Conger](https://www.flickr.com/photos/jhluxton/47679862562/), April 2003. The same boat as in the 1994 photo (Andy) | 2026-12-28, John Luxton on Flickr |
+| F7, in part | A yellow Tresco jetboat [at speed, from the side](https://www.flickr.com/photos/traumahawk/20353909943/), and [Cyclone from behind](https://www.flickr.com/photos/traumahawk/20352627014/), August 2015 | 2026-12-28, Ashley Middleton on Flickr |
+| F8, in part | [Calypso II and Firethorn at Bryher](https://www.flickr.com/photos/108060546@N06/10823083133/), May 2013 | 2026-12-28, Andrew Abbott on Flickr |
+| I8 | Tresco heliport while it stood, [from the air](https://www.flickr.com/photos/jhluxton/54647999679/), 1994, with the Abbey and the pools | 2026-12-28, John Luxton on Flickr |
+| Not on the list | Whole side views, August 2015: [Guiding Star](https://www.flickr.com/photos/traumahawk/20965199652/), [Firethorn](https://www.flickr.com/photos/traumahawk/20786996320/), [Lyonesse](https://www.flickr.com/photos/traumahawk/20352370424/), [Gry Maritha](https://www.flickr.com/photos/traumahawk/20788379169/) | 2026-12-28, Ashley Middleton on Flickr |
