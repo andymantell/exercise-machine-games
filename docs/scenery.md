@@ -115,6 +115,12 @@ height in metres, and a kind (`c3` three casements, `s1` sashes, `g2` glazed doo
 no windows by rule; its other walls still do. Eight of those buildings also have their roofs read off the LiDAR wing by wing (`wings` in `facts.json`).
 Balconies, and windows in walls that rise behind a lower part of the same building, are not in this file.
 
+**The west front by hand** (`src/scenery/made/westfront.js`). From the Mermaid to the Atlantic Hotel, off photographs taken on the quay and lined up with the
+game's camera. Each wall was flattened out of the photograph into an elevation in metres and its windows read off that: good to about 0.3 m up and 0.5 m along,
+where two photographs could be compared. The street sides and whatever another building hides are judged. `made/feet.js` sinks the land under the walls at the
+back of the beach, where the laser survey smears it up over their feet. `lettering.js` draws the few signs that can be read from the water. Still wrong here:
+the quay's own railings, deck and inner wall, and the houses between the Atlantic and the boat shed.
+
 **Town Beach by hand** (`src/scenery/made/townbeach.js`). The thirteen buildings on the sand are finished from the same photograph: two are made whole there with the
 flats' tiled top floor, and the rest `edit` what the files say of a building or `add` to it. The laser survey gave the roofs' heights, and moved the Customs House
 about a metre from its outline. How far bays and balconies stand out is judged, and so are the sides and backs, which no photograph shows. The 25 boats on the sand

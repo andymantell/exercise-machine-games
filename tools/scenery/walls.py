@@ -24,7 +24,8 @@ MORE = [
 ]
 
 BY_HAND = ("w1329040092", "w1329040093", "w1329040094",  # the ruin by the Daymark: landmarks.js
-           "w992434227", "w992434228")  # the garden of the Customs House: made/townbeach.js
+           "w992434227", "w992434228",  # the garden of the Customs House: made/townbeach.js
+           "w991175110")  # the gate pier of the quay: made/westfront.js
 
 
 def at(a, x, z):
