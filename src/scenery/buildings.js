@@ -15,7 +15,7 @@ const BACK = 200; // in place of a door's bay: a wall with windows and no door
 // Bands of another finish on a wall, in the order of BANDS in tools/scenery/place.py: a storey hung with tiles, a plinth.
 const BANDS = [{ layer: LAYER.slate, color: lin(0x8a7048) }, { layer: LAYER.slate, color: lin(0x74787a) }, { layer: LAYER.render, color: lin(0x8d9aab) }, { layer: LAYER.boards, color: lin(0x3a3f42) }, WALLS.white, WALLS.granite, WALLS.grey];
 
-const bandsOnly = (fronts) => { const out = []; for (let i = 0; i < fronts.length; i += 6) if (fronts[i + 5] >= 50) out.push(...fronts.slice(i, i + 6)); return out; };
+const bandsOnly = (fronts) => { const out = []; for (let i = 0; i < fronts.length; i += 6) if (fronts[i + 5] >= 50 && fronts[i + 5] < 70) out.push(...fronts.slice(i, i + 6)); return out; };
 
 // One building of the file, unpacked. See tools/scenery/place.py for the packing.
 export function unpack(row) {
@@ -124,6 +124,17 @@ function frames(mesh, p, q, marks, roof) {
   }
 }
 
+// A dormer read off a photograph: its window's sill, its width, and the height from sill to its top. One whose sill is under the
+// eaves rises out of the wall itself; the rest stand a little way up the slope.
+function readDormer(m, { f, u, w, y0, h, kind }, b, top, cover) {
+  const roof = (o) => { const [x, , z] = f.at(u, o, 0); return b.base + top(x, z); }, gabled = kind < 80, o = y0 < Math.max(roof(-0.05), roof(-0.4)) - 0.5 ? 0.14 : -0.6;
+  if (o < 0) { const lift = Math.max(0, roof(o) + 0.1 - y0); y0 += lift; h -= lift; }
+  const high = gabled ? h * 0.62 : h - 0.28; let into = 0.4;
+  while (into < 6 && roof(o - into) < y0 + h && top(...f.at(u, o - into, 0).filter((_, i) => i !== 1)) > 0) into += 0.2;
+  const foot = o > 0 ? 0.12 : Math.max(0.1, y0 - roof(o) + 0.1);
+  m.dormer(f, o, { foot, u0: u - w / 2, u1: u + w / 2, y0, y1: y0 + high, peak: gabled ? h - high - 0.16 : 0, into, wide: gabled ? 0.13 : 0.2, style: kind % 10, look: gabled ? undefined : BANDS[3], cover });
+}
+
 // Adds a building to a mesh. y0 is its base; walls go down to `foot`, the lowest ground round it.
 // level 0 is for where a metre is under a pixel: no dormers or chimneys, and its windows by rule. 1 has all we know, drawn
 // flat. 2 is for close to: windows and doors read off a photograph stand in from the wall.
@@ -132,7 +143,7 @@ export function addBuilding(mesh, b, level = 1) {
   if (typeof made === 'function') { made(mesh, level, b, Maker); return; }
   if (made?.edit) b = made.edit(b);
   if (level < 1) b = { ...b, dormers: [], stacks: [], fronts: bandsOnly(b.fronts ?? []) };
-  const { faces = '', dormers = [], fronts = [] } = b, wall = WALLS[b.wall], cover = COVERS[b.cover], pts = b.outline, n = pts.length, seed = Math.floor(hash(b.id) * 255);
+  const { faces = '', fronts = [] } = b, read = [], dormers = fronts.some((v, i) => i % 6 === 5 && v >= 70) ? [] : b.dormers ?? [], wall = WALLS[b.wall], cover = COVERS[b.cover], pts = b.outline, n = pts.length, seed = Math.floor(hash(b.id) * 255);
   const top = (x, z) => { let y = -1; for (const k of b.blocks) y = Math.max(y, roofAt(k, x, z)); return y; };
   const eaves = Math.min(...b.blocks.map((k) => (k.roof === 3 ? (k.eave + k.ridge) / 2 : k.eave)));
   let area = 0;
@@ -145,7 +156,8 @@ export function addBuilding(mesh, b, level = 1) {
     const ts = [0, 1], marks = []; // what a photograph shows on this wall: { a, z } along it, { y0, y1 } up it
     for (let j = 0, own = area > 0 ? (2 * n - 2 - i) % n : i; j < fronts.length; j += 6) {
       const [e, mid, y, w, h, kind] = fronts.slice(j, j + 6), m = (area > 0 ? len - mid / 100 : mid / 100);
-      if (e === own && (w >= 30 || kind >= 50)) marks.push({ a: Math.max(0, m - w / 200), z: Math.min(len, m + w / 200), y0: b.base + y / 100, y1: b.base + (y + h) / 100, kind });
+      if (e === own && kind >= 70) read.push({ f: new Frame(p[0], p[1], q[0] - p[0], q[1] - p[1]), u: m, w: w / 100, y0: b.base + y / 100, h: h / 100, kind });
+      else if (e === own && (w >= 30 || kind >= 50)) marks.push({ a: Math.max(0, m - w / 200), z: Math.min(len, m + w / 200), y0: b.base + y / 100, y1: b.base + (y + h) / 100, kind });
     }
     marks.sort((s, t) => t.kind - s.kind); // bands under windows
     for (const m of marks) for (const t of [m.a / len, m.z / len]) if (t > 1e-3 && t < 1 - 1e-3) ts.push(t);
@@ -173,7 +185,8 @@ export function addBuilding(mesh, b, level = 1) {
   }
   innerWalls(mesh, b, wall.hung ?? wall, seed);
   if (level > 1 && COVERS.glass !== cover) trim(mesh, b, (x, z) => within(b.outline, x, z), hash(b.id + 17), b.trim);
-  for (const k of b.blocks) for (const f of roofFaces(k)) mesh.poly(f.map(([x, y, z]) => [x, y + b.base, z]), k.cover ?? cover);
+  for (const k of b.blocks) for (const f of roofFaces(k)) mesh.poly(f.map(([x, y, z]) => [x, y + b.base, z]), { ...(k.cover ?? cover), seed: 1 + (seed % 254) });
+  for (const d of read) readDormer(new Maker(mesh, level), d, b, top, cover);
   made?.add?.(new Maker(mesh, level), b);
   for (let i = 0; i < dormers.length; i += 5) { // x, z from the first corner, the way it faces, width, top above the base
     const [dx, dz, da, dw, dt] = dormers.slice(i, i + 5), c = Math.cos(da / 1000), s = Math.sin(da / 1000), x = pts[0][0] + dx / 10, z = pts[0][1] + dz / 10, w = dw / 20, y1 = dt / 10;
