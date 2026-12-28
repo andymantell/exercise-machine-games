@@ -19,7 +19,7 @@ export default defineConfig(({ command }) => ({
   plugins: [{
     name: 'data', apply: 'build',
     closeBundle() { // only the land and what stands on it: the boats are not in this view
-      cpSync(resolve(root, 'map.json'), resolve(outDir, 'map.json'));
+      for (const f of ['map.json', 'seen.json', 'seen.png']) cpSync(resolve(root, f), resolve(outDir, f));
       for (const d of ['scenery', 'scilly']) cpSync(resolve(game, d), resolve(outDir, d), { recursive: true });
     },
   }],

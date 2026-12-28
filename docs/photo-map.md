@@ -67,6 +67,10 @@ in the middle one, with some spread; the reason is not known.
 
 **Moving on.** Going from one lined-up photo to the next flies there, turning and zooming on the way.
 
+**Ground cover.** `views.json` holds where each lined-up photo was taken from (position, angle and size only). After lining photos up, add them there and run
+`python3 tools/photomap/coverage.py DSM.tif`: it looks out from each camera over the laser survey and writes `page/seen.png` and `seen.json` (the "Show photo cover" shading and
+the list of patches) and the table in [photos-wanted.md](photos-wanted.md). Andy asked to keep track of patches as well as buildings (2026-12-27).
+
 **Room.** 1 GB and 5,000 files for the page, two files to a photo. Pictures over 1.5 MB are saved at 3,200 px.
 
 ## Lining up exactly

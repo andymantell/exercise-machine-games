@@ -88,6 +88,7 @@ function paintMap() {
   g.fillStyle = paint.shoal; g.fill(shapes.shoal, 'evenodd');
   g.fillStyle = paint.dry; g.fill(shapes.dry, 'evenodd');
   g.fillStyle = paint.land; g.fill(shapes.land); g.lineWidth = 1 / k; g.strokeStyle = paint.edge; g.stroke(shapes.land);
+  if (patched) { const [x, z, size] = seen.box; g.imageSmoothingEnabled = false; g.drawImage(seen.picture, x, z, size, size); g.imageSmoothingEnabled = true; }
   g.strokeStyle = paint.road; g.lineJoin = 'round';
   if (k > 0.25) { g.lineWidth = Math.max(1.6, 1 / k); g.stroke(shapes.paths); }
   g.lineWidth = Math.max(4.5, 1.5 / k); g.stroke(shapes.roads);
@@ -213,7 +214,7 @@ function choose(id) {
   card(); hint(); pins(); draw();
 }
 function card() {
-  const box = $('card'), t = sel && thing(sel); box.hidden = !t; $('key').hidden = !!t || shown || !!cur && innerWidth < 761; if (!t) return;
+  const box = $('card'), t = sel && thing(sel); box.hidden = !t; $('key').hidden = patched || !!t || shown || !!cur && innerWidth < 761; $('key2').hidden = !patched || !!t || shown || !!cur && innerWidth < 761; $('ground').hidden = !seen || shown; if (!t) return;
   const on = showing(t.i), a = map.areas[t.a];
   const state = !t.r && t.k !== 'spot' ? (on.length ? `A ${t.k}, in ${on.length} of your photos` : `A ${t.k}, no photo yet`) : on.length ? `In ${on.length} of your photos` : t.d ? 'Its walls are read off a picture already. Yours would still help' : t.k === 'spot' ? '' : t.s >= SEEN ? 'No photo yet' : "No photo yet, but it can't be seen from the water";
   box.replaceChildren(make('b', { textContent: called(t) }), make('small', { textContent: [a?.name, state].filter(Boolean).join('. ') }),
@@ -410,6 +411,18 @@ function worst() {
   const had = new Set([...links.values()].filter((l) => photos.has(l.photo)).map((l) => l.thing)), list = map.things.filter((t) => t.h && t.q >= FAIR && !had.has(t.i) && !busy.has(t.i)).sort((a, b) => b.o - a.o);
   $('worst').replaceChildren(...list.slice(0, many).map((t) => make('li', {}, item(t, why(t).slice(0, 2).join(' '))))); $('more').hidden = many >= list.length;
 }
+// How well photographs cover the ground itself (coverage.py), as it stood when that was last run.
+let seen = null, patched = false;
+function patches(on) { patched = on; $('ground').classList.toggle('on', on); $('ground').setAttribute('aria-pressed', on); $('ground').textContent = on ? 'Hide photo cover' : 'Show photo cover'; card(); draw(); }
+$('ground').onclick = () => patches(!patched);
+async function loadSeen() {
+  const r = await fetch('seen.json'); if (!r.ok) return;
+  const d = await r.json(), picture = new Image(); picture.src = 'seen.png'; await picture.decode(); seen = { ...d, picture };
+  const [none, far, fair, close] = d.share; $('share').textContent = `${close}% of the land has a close photo, ${fair}% a fair one, ${far}% only a far one, and ${none}% none. Click a patch to see it on the map.`;
+  $('patches').replaceChildren(...d.patches.slice(0, 15).map((p) => make('li', {}, make('button', { className: 'it', onclick: () => { if (shown) $('three').click(); choose(null); patches(true); const r2 = Math.max(150, Math.sqrt(p.of * 1e4) * 0.7); fly(p.c[0] - r2, p.c[1] - r2, p.c[0] + r2, p.c[1] + r2); } },
+    make('b', { textContent: `Near ${p.n}` }), make('small', { textContent: `${p.ha} hectares without a fair photo${p.none ? `, ${p.none} of them with none` : ''}.` })))));
+  card();
+}
 $('more').onclick = () => { many += 30; worst(); };
 function home() {
   if (!map) return; worst(); let all = 0, got = 0; for (const a of map.areas) { all += a.all; got += a.got; }
@@ -532,6 +545,7 @@ async function loadMap() {
   shapes = { land: many(map.land, 10), dry: many(map.dry, 1), shoal: many(map.shoal, 1), roads: new Path2D(), paths: new Path2D() };
   for (const [big, ...r] of map.roads) { const p = big ? shapes.roads : shapes.paths; for (let i = 0; i < r.length; i += 2) p[i ? 'lineTo' : 'moveTo'](r[i], r[i + 1]); }
   map.areas.forEach((a, i) => { const own = map.things.filter((t) => t.a === i && t.s >= SEEN), mid = (n) => own.map((t) => t.c[n]).sort((p, q) => p - q)[own.length >> 1]; if (own.length) a.c = [mid(0), Math.min(...own.map((t) => t.c[1]).sort((p, q) => p - q).slice(own.length >> 3))]; });
+  loadSeen().catch(() => {}); // the map does without it
   if (!returning) fly(-2700, -6700, 4300, 700);
   repaint(); changed();
 }
