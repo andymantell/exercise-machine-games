@@ -18,11 +18,12 @@ import sys
 import numpy as np
 import rasterio
 from shapely import contains_xy
-from shapely.affinity import translate
+from shapely.affinity import rotate, translate
 from shapely import STRtree
-from shapely.geometry import LineString, Point, Polygon
+from shapely.geometry import LineString, Point, Polygon, box
+from shapely.ops import unary_union
 
-from blocks import ROOFS, fit, split
+from blocks import ROOFS, bends, fit, missed, split, turned
 
 WORK, DTM, DSM, OUT = sys.argv[1:5]
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -165,7 +166,7 @@ def dormers(block, x, z, h):
 
 survey = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "survey1906.json")))
 then, since = set(survey["on"]), set(survey["off"])       # on the map of 1906, and not on it
-rows, stats = [], {k: 0 for k in ("measured", "guessed", "skipped", "chimneys", "dormers")}
+rows, stats = [], {k: 0 for k in ("measured", "guessed", "skipped", "chimneys", "dormers", "turned")}
 errors, roofs = [], {r: 0 for r in ROOFS}
 dm = lambda v: int(round(v * 10))
 features = json.load(open(f"{WORK}/features.json"))
@@ -199,17 +200,34 @@ for k, (b, (centre, own)) in enumerate(zip(buildings, found)):
         stats["skipped"] += 1
         continue
     foot, base = float(ground.min()), float(np.median(ground))
-    angle, (ox, oz), rects = split(poly)
-    ca, sa = np.cos(angle), np.sin(angle)
+    angle, o, rects = split(poly)
+    plan = [(angle, o, r) for r in rects]
+    wings = fact.get("wings")
+    if wings:                  # read off the survey by eye: each ridge's two ends, the width, roof, eave and ridge
+        plan = []
+        for ax, az, bx, bz, w, *_ in wings:
+            mx, mz, half = (ax + bx) / 2, (az + bz) / 2, np.hypot(bx - ax, bz - az) / 2
+            plan.append((np.arctan2(bz - az, bx - ax), (mx, mz), (mx - half, mz - w / 2, mx + half, mz + w / 2)))
+        whole = unary_union([rotate(box(*r), a, origin=o, use_radians=True) for a, o, r in plan])
+        poly = whole.buffer(0.4, join_style="mitre").buffer(-0.4, join_style="mitre").simplify(0.15)
+        ring, own = np.array(poly.exterior.coords[:-1]), np.zeros(2)
+        x0, z0, x1, z1 = poly.bounds
+    elif len(rects) > 1 and missed(poly, plan) > 0.08 and len(bends(poly)) > 1:
+        other = turned(poly)
+        if other and missed(poly, other) < missed(poly, plan) - 0.03:
+            plan = other
+            stats["turned"] += 1
+            print("turned", ref, round(poly.area), [round(missed(poly, p), 2) for p in (plan, [(angle, o, r) for r in rects])], len(plan))
     blocks, samples = [], []
     old = any(poly.distance(Point(x, z)) < 3 for x, z, _ in listed)
     listed_here = old
     old = old or ref in then
     measured = False
-    if not rects:
+    if not plan:
         stats["skipped"] += 1
         continue
-    for rx0, rz0, rx1, rz1 in rects:
+    for n, (angle, (ox, oz), (rx0, rz0, rx1, rz1)) in enumerate(plan):
+        ca, sa = np.cos(angle), np.sin(angle)
         length, width = rx1 - rx0, rz1 - rz0
         gx, gz = np.meshgrid(np.arange(np.floor(x0) + 0.5, x1 + 1), np.arange(np.floor(z0) + 0.5, z1 + 1))
         gx, gz = gx.ravel(), gz.ravel()
@@ -220,7 +238,10 @@ for k, (b, (centre, own)) in enumerate(zip(buildings, found)):
         keep = (np.abs(u) < length / 2 - inset) & (np.abs(v) < width / 2 - inset)
         h = dsm.at(gx[keep] + own[0], gz[keep] + own[1]) - base
         good = np.isfinite(h)
-        roof = fit(u[keep][good], v[keep][good], h[good], length, width) if good.sum() >= 6 else None
+        if wings:
+            roof = dict(roof=wings[n][5], turn=0, eave=wings[n][6], ridge=wings[n][7], rms=0.3)
+        else:
+            roof = fit(u[keep][good], v[keep][good], h[good], length, width) if good.sum() >= 6 else None
         if roof is None or not 1.6 < roof["ridge"] < 25 or roof["eave"] < 1.2:
             turn = 0 if length >= width else 1
             half = min(length, width) / 2
@@ -228,7 +249,8 @@ for k, (b, (centre, own)) in enumerate(zip(buildings, found)):
             roof = dict(roof="gable", turn=turn, eave=eave, ridge=eave + half * 0.75, rms=None)
         else:
             measured = True
-            errors.append(roof["rms"])
+            if not wings:
+                errors.append(roof["rms"])
         if fact.get("roof"):
             roof["roof"] = fact["roof"]
         roofs[roof["roof"]] += 1
