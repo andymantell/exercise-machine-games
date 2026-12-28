@@ -88,6 +88,12 @@ taken from and which way it faced. Looked at, not shipped. Each is CC BY-SA 2.0,
 
 About as many again were left out, because which building they show was not certain.
 
+## What to take from a photograph
+
+Everything that makes a place look lived in, not only its buildings (Andy, 2026-12-28): boats pulled up, kayaks stored on a rack or in a row,
+pots, nets, benches, signs, a dinghy leaning on a wall, flagpoles, winches. Leave out what is only passing: scaffolding, bins put out on a street,
+people, parked cars. If a thing stands in two photographs of different years, it certainly belongs. Go back to photographs already used when a new kind of thing can be drawn.
+
 ## What the aerial photographs show
 
 The game's camera was stood where each of 21 aerial photographs was taken (2026-12-28) and the two were compared. About 260 buildings with guessed
@@ -125,11 +131,17 @@ the quay's own railings, deck and inner wall, and the houses between the Atlanti
 photographs from the harbour of 2009 and 2011, checked against the aerial one of 2018 for what has changed since. The old granite walls use the `squared` layer:
 blocks in rows of uneven height, cut once for the whole tile (`textures.js`).
 
+**Par Beach by hand** (`src/scenery/made/parbeach.js`). The three boat sheds, the hut, two long sheds behind the hedge and about 50 things lying about, off a
+photograph from Cruthers Hill (P226) and one from the sand (P224). Things lie to a metre or two of where they were (`parbeach` in `gardens.json`), drawn by
+`src/scenery/clutter.js` and `dinghies.js` in typical sizes; the two photographs are of different years, so not all lay there at once. 15 boats ride on moorings (`moored.js`), good to about
+5 m. Bracken, turf, the yard and the lanes are traced (`ground_traced.json`, where `colour` overrules the satellite's); marram is greener and closer everywhere because of these photographs. Judged: backs and sides, how tall the turf in the yard is.
+
 **New Grimsby by hand** (`src/scenery/made/newgrimsby.js`). The terrace, the cottages, the shop, the quay cafe and its garden, and the
 houses either side, off seven photographs of 2011 (P159 to P165) lined up together. The sea wall is `src/scenery/seawall.js`: six-sided
 stones in wavering rows, with a cement cap or stones on end, plain further off. The bollards, rings, rails and buoys on the quay are in
 `quays.js`. `tools/scenery/bare.json` lists where the laser survey's bumps are walls and tables, so that no bush or boulder is put there.
-Judged: backs, and what stands behind hedges. The gorse and heather on the hill behind are still plain green.
+Judged: backs, and what stands behind hedges. The hill behind is still plain green, where the photographs (April) show wide
+patches of gorse in flower with brown between, which is likely the last year's bracken.
 
 **Town Beach by hand** (`src/scenery/made/townbeach.js`). The thirteen buildings on the sand are finished from the same photograph: two are made whole there with the
 flats' tiled top floor, and the rest `edit` what the files say of a building or `add` to it. The laser survey gave the roofs' heights, and moved the Customs House

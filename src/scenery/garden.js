@@ -1,5 +1,6 @@
 // What stands and grows in a garden: flax, agapanthus, cabbage palms, tables, loungers. Each is made of leaves and boards
 // in the shared mesh (mesh.js), so it runs in the worker. level 1 is a plainer one of each.
+import { BIG, CLUTTER } from './clutter.js';
 import { boat } from './dinghies.js';
 import { lin, LOOK } from './parts.js';
 import { LAYER } from './textures.js';
@@ -104,9 +105,10 @@ const THINGS = {
 
 export function plant(mesh, rows, level) {
   const fine = level > 1;
-  for (const [kind, x, z, y, size, turn] of rows) {
-    const [what, hull] = kind.split(' '); // 'dinghy red', 'rib', 'kayak yellow': drawn up on the sand
-    if (['dinghy', 'launch', 'rib', 'kayak'].includes(what)) boat(mesh, { kind: what, hull: hull ?? 'white', x, y: y - 0.05, z, long: size, turn, fine, heel: what === 'dinghy' ? 0.12 : 0 });
+  for (const [kind, x, z, y, size, turn, up] of rows) {
+    const [what, hull] = kind.split(' '); // 'dinghy red', 'rib', 'kayak yellow': drawn up on the sand, or `up` on a trailer
+    if (['dinghy', 'covered', 'launch', 'workboat', 'rib', 'kayak'].includes(what)) boat(mesh, { kind: what, hull: hull ?? 'white', x, y: y - 0.05 + (up ?? 0), z, long: size, turn, fine, heel: what === 'dinghy' && !up ? 0.12 : 0, engine: what !== 'covered' });
+    else if (CLUTTER[kind]) { if (fine || BIG.has(kind)) CLUTTER[kind](mesh, x, y, z, size, turn, fine); }
     else if (THINGS[kind]) THINGS[kind](mesh, x, y, z, size, turn, fine);
     else PLANTS[kind](mesh, x, y, z, size, rand(x * 3.1 + z * 7.7) * 50, fine);
   }

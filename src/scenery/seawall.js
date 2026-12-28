@@ -4,7 +4,7 @@ import { lin } from './looks.js';
 import { LAYER } from './textures.js';
 
 const HEART = { layer: LAYER.concrete, color: lin(0x5c5346) }, CEMENT = { layer: LAYER.concrete, color: lin(0xa9a69c) }, PLAIN = { layer: LAYER.rubble, color: lin(0xa89c87) }, ROAD = { layer: LAYER.concrete, color: lin(0xb5ada0) };
-const GRANITE = [0xb3a58f, 0xa89b86, 0xbfb29d, 0x9d9283, 0xb09574, 0xc4b8a5, 0xa58a68].map(lin), WEEDY = lin(0x5f5b45), LICHEN = [0xa8854a, 0x9c9170, 0xad8440].map(lin);
+const GRANITE = [0xb3a58f, 0xa89b86, 0xbfb29d, 0x9d9283, 0xa8957a, 0xb8ad9b, 0x9c876b].map(lin), WEEDY = lin(0x5f5b45), LICHEN = [0xa08350, 0x9c9170, 0xa38349].map(lin);
 const chance = (seed) => { let s = seed | 0; return () => { s = (Math.imul(s, 1664525) + 1013904223) | 0; return (s >>> 0) / 4294967296; }; };
 
 // line: [x, z, top, foot] posts; the water, or whatever side is looked at, is on its right hand going along it (`both`: seen from both sides).
@@ -38,13 +38,13 @@ export function stoneWall(m, line, { wide = 0.7, high = [0.32, 0.62], long = [0.
   };
   const deep = Math.max(...line.map((p) => p[2] - p[3])), step = (high[0] + high[1]) / 2, rows = Math.max(1, Math.round(deep / step));
   const rough = (u, k) => { const h = (n) => { const t = Math.sin(n * 127.1 + k * 311.7 + seed * 17.3) * 43758.5453; return t - Math.floor(t); }, x = u / (long[1] * 0.55), i = Math.floor(x), t = x - i, e = t * t * (3 - 2 * t); return h(i) + (h(i + 1) - h(i)) * e - 0.5; };
-  const bed = (u, k) => { const p = post(u); return p.foot + (p.top - p.foot) * Math.min(1, Math.max(0, (k + (k > 0 && k < rows ? rough(u, k) * 1.05 : 0)) / rows)); }; // the wavering line between one row and the next
+  const bed = (u, k) => { const p = post(u); return p.foot + (p.top - p.foot) * Math.min(1, Math.max(0, (k + (k > 0 && k < rows ? rough(u, k) * 0.7 : 0)) / rows)); }; // the wavering line between one row and the next
   for (const s of sides) for (let k = 0; k < rows; k++) {
-    const slant = () => (next() - 0.5) * step * 0.5; let u = 0, a = 0, b = 0;
+    const slant = () => (next() - 0.5) * step * 0.3; let u = 0, a = 0, b = 0;
     while (u < end) {
       let w = long[0] + (long[1] - long[0]) * next() ** 1.7; if (end - u - w < long[0]) w = end - u;
       const v = u + w, last = v >= end, c = last ? end : v + slant(), d = last ? end : v + slant(), m0 = (a + c) / 2, m1 = (b + d) / 2;
-      const y = (bed(m0, k) + bed(m1, k + 1)) / 2, tone = GRANITE[Math.floor(next() * GRANITE.length)], shade = 0.78 + 0.36 * next(), wet = Math.min(1, Math.max(0, (weed - y) / 0.8 + next() * 0.3));
+      const y = (bed(m0, k) + bed(m1, k + 1)) / 2, tone = GRANITE[Math.floor(next() * GRANITE.length)], shade = 0.55 + 0.4 * next(), wet = Math.min(1, Math.max(0, (weed - y) / 0.8 + next() * 0.3));
       stone([[a, bed(a, k)], [m0, bed(m0, k)], [c, bed(c, k)], [d, bed(d, k + 1)], [m1, bed(m1, k + 1)], [b, bed(b, k + 1)]], s, tone.map((t, i) => (t + (WEEDY[i] - t) * wet * 0.8) * shade));
       u = v; a = c; b = d;
     }
