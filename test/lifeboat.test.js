@@ -5,7 +5,7 @@ import { SCILLONIANS } from '../src/boats/scillonians/index.js';
 import { passage } from '../src/boats/scillonians/passage.js';
 import { COURSES, Course } from '../src/race/courses.js';
 import { Heights } from '../src/scilly/heights.js';
-import { aroundLifeboat, CLEAR, floated, heading, LEAD, LONG, MOORING, sternAt, visiting, VISITORS } from '../src/scenery/lifeboat.js';
+import { aroundLifeboat, CLEAR, floated, heading, LEAD, LONG, MOORING, present, sternAt, visiting, VISITORS } from '../src/scenery/lifeboat.js';
 
 test('the lifeboat lies head to wind, her stem short of the buoy', () => {
   for (const from of [0, 90, 225, 340]) {
@@ -36,6 +36,13 @@ test('the boats seen in photographs have water, and lie clear of the lifeboat, t
     for (const { dims, name } of SCILLONIANS) { const run = passage(dims, { stay: 600 }); for (let t = 0; t < run.ends; t += 4) { run.at(t, o); assert.ok(Math.hypot(mid.x - o.x, mid.z - o.z) > dims.length / 2 + b.long, `${name} at ${t} s`); } }
     for (const d of COURSES) { const course = new Course(d); for (let q = 0; q < course.length; q += 5) { const p = course.at(q); assert.ok(Math.hypot(p.x - mid.x, p.z - mid.z) > 80, `${d.id} at ${q} m`); } }
   }
+});
+
+test('each boat keeps to her years, and one lies on the station\'s mooring at a time', () => {
+  const at = (boats, year, all) => present(boats, year, all).map((b) => b.name), [fab, own, relief] = VISITORS;
+  assert.deepEqual([1980, 1981, 1997, 1998].map((y) => at([own], y).length), [0, 1, 1, 0]);
+  assert.deepEqual(at([fab, own, relief], 1985), ['arun25']); assert.deepEqual(at([own, relief], 1996), ['arun']); assert.deepEqual(at([own], 1985), ['arun']);
+  assert.deepEqual(at(VISITORS, 2026, true), ['fab3', 'arun']);
 });
 
 test('the yellow prototype is there some of the time, or when asked for', () => {
