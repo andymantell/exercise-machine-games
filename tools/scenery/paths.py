@@ -28,6 +28,7 @@ traced = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),
 
 # Where a photograph shows the ground, it is right about what is there and what is not; next to a traced path, the map's is the same one.
 known = unary_union([Polygon(p["seen"]) for p in traced] + [LineString(t["line"]).buffer(7) for p in traced for t in p["paths"]])
+roads = unary_union([LineString(t["line"]).buffer(8) for p in traced if p.get("roads") for t in p["paths"]])  # where it shows the roads too
 lines = [LineString(t["line"]) for p in traced for t in p["paths"]]
 rows = [[t["kind"], t["half"], LineString(t["line"])] for p in traced for t in p["paths"]]
 
@@ -52,7 +53,10 @@ for f in json.load(open(f"{WORK}/features.json"))["lines"]:
         kind = next((k for k, v in SURFACES.items() if tags.get("surface") in v and tags["surface"] != "asphalt"), None)
         if kind is None:
             kind = 0 if tags.get("surface") in ("dirt", "ground", "grass", "earth", "sand") else 4 if road == "track" else 2 if road == "pedestrian" else 3 if st_marys(*f["pts"][0]) else 1
-        rows.append([kind, float(tags["width"]) / 2 if tags.get("width", "").replace(".", "").isdigit() else ROADS[road], LineString(f["pts"])])
+        rest = LineString(f["pts"]).difference(roads)
+        for line in rest.geoms if isinstance(rest, MultiLineString) else [rest]:
+            if line.length > 3:
+                rows.append([kind, float(tags["width"]) / 2 if tags.get("width", "").replace(".", "").isdigit() else ROADS[road], line])
     if tags.get("highway") not in HALF or "bridge" in tags or "tunnel" in tags:
         continue
     whole = LineString(f["pts"])

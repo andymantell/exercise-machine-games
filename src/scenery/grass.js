@@ -67,7 +67,7 @@ function layer(ctx, { colour, kinds, noise, paths }, heights, { cell, out }) {
         if (kind == 5.0 || kind == 11.0) { tall = 0.16 + 0.34 * close.b * close.b + 0.12 * mid.b; c *= 0.6 + 0.8 * close.b; c = mix(c, c * vec3(1.35, 1.1, 0.7), smoothstep(0.45, 0.65, mid.r) * 0.6); }
         else if (kind == 6.0) { tall = 0.045 + 0.03 * close.b; wide = 0.005; c *= (0.82 + 0.36 * close.b * (0.6 + 0.8 * close.a)) * vec3(2.0, 1.85, 1.35); }
         else if (kind == 7.0 || kind == 10.0) { tall = (kind == 7.0 ? 0.10 : 0.07) + 0.07 * close.b; c *= 0.82 + 0.36 * close.b * (0.6 + 0.8 * close.a); }
-        else if (kind == 14.0) { tall = 0.35 + 0.4 * close.b; thick = smoothstep(0.3, 0.6, close.b); c *= vec3(1.25, 1.2, 1.1) * (0.6 + 0.7 * close.b); }
+        else if (kind == 14.0) { tall = 0.35 + 0.4 * close.b; thick = 0.35 + 0.65 * smoothstep(0.3, 0.6, close.b); c = mix(c * 1.1, vec3(0.115, 0.13, 0.055), 0.75) * (0.6 + 0.8 * close.b); }
         else if (kind == 8.0) { tall = 0.22 * close.b; thick = 0.4; c *= 0.6 + 0.5 * close.b; }
         else if (kind == 13.0) { float tip = smoothstep(0.25, 0.8, close.b * 0.7 + close.a * 0.3); tall = 0.35 + 0.35 * tip; wide = 0.022; thick = 0.55; c *= (0.6 + 0.8 * tip) * (0.85 + 0.35 * mid.r); c = mix(c, c * vec3(1.45, 1.15, 0.8), smoothstep(0.45, 0.7, mid.b) * 0.5); } // bracken, as broad arching blades
         else if (kind == 4.0) { tall = 0.12 + 0.16 * close.b; wide = 0.007; c *= 0.55 + 0.9 * close.b; c = mix(c, vec3(0.10, 0.045, 0.05) * (0.5 + close.b), smoothstep(0.5, 0.62, mid.b) * step(0.45, luck.x)); } // heather

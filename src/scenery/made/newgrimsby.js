@@ -107,17 +107,17 @@ function cafe(m) {
   m.wall(f, { u0: long, u1: b, o, y0: foot, top: [[long, 5.4], [b, 4.75]], look: ROUGHCAST }); m.box(f, long + 0.12, long + 0.95, o, o + 0.04, 3.05, 5.0, DOOR);
   m.flat(f, [[b, o, foot], [b, -2.4, foot], [b, -2.4, 4.75], [b, o, 4.75]], [1, 0, 0], ROUGHCAST); m.flat(f, [[long, -2.4, foot], [b, -2.4, foot], [b, -2.4, 4.75], [long, -2.4, 5.4]], [0, -1, 0], ROUGHCAST);
   m.flat(f, [[long, o + 0.12, 5.5], [b + 0.12, o + 0.12, 4.83], [b + 0.12, -2.5, 4.83], [long, -2.5, 5.5]], [0.2, 0, 1], CEMENT);
-  garden(m); carn(m);
+  garden(m); boulders(m, CARN);
 }
 
 // The granite the garden runs up to: worn boulders, patched with orange lichen. [x, z, radius, top].
 const CARN = [[-1302.4, -5276, 1.25, 3.95], [-1304.3, -5274.7, 1.3, 4], [-1300.6, -5274.7, 1.1, 3.9], [-1302.6, -5273.4, 1.3, 4.2], [-1299.6, -5272.8, 1.1, 4.1], [-1298.4, -5271, 1.4, 4.5], [-1300.9, -5271.2, 1.4, 4.4], [-1296.2, -5270.6, 1.1, 4.6], [-1303.6, -5271.4, 1.5, 4.3], [-1305.8, -5272.6, 1.3, 4]];
-function carn(m) {
-  const lichen = lin(0xa8803f), grey = lin(0x8f8a80), dark = lin(0x5f5c55), round = m.level > 1 ? 14 : 5, tall = m.level > 1 ? 7 : 2;
-  CARN.forEach(([x, z, r, top], n) => {
+export function boulders(m, stones, { under = 1.4, pale = false } = {}) { // each runs down `under` metres or more below its top; pale ones lie clean on sand
+  const lichen = lin(0xa8803f), grey = lin(pale ? 0xb9b0a0 : 0x8f8a80), dark = lin(pale ? 0xa39a8a : 0x5f5c55), round = m.level > 1 ? 14 : 4, tall = m.level > 1 ? 7 : 2;
+  stones.forEach(([x, z, r, top], n) => {
     const wave = (a, b, c) => Math.sin(a * 2 + n * 1.7) * 0.5 + Math.sin(a * 3 + b * 4 + n * 2.9) * 0.3 + Math.sin(c * 7 + a * 5 + n) * 0.2, square = (a) => 1 / Math.max(Math.abs(Math.cos(a + n)), Math.abs(Math.sin(a + n))) ** 0.75; // granite weathers from blocks, so its corners still show
-    const at = (i, k) => { const a = (i / round) * 6.2832, e = Math.min(1.57, (k / tall) * 1.5708), swell = 0.85 * square(a) + 0.18 * wave(a * (k < tall ? 1 : 0), e, k), low = 2.4; return [x + Math.cos(a) * r * swell * Math.cos(e) ** 0.45, low + (top - low) * Math.sin(e) ** 0.55 * (1 + 0.05 * wave(a, e, i) * Math.cos(e)), z + Math.sin(a) * r * swell * Math.cos(e) ** 0.45 * 0.8]; };
-    const color = ([px, y, pz]) => { const spot = Math.sin(px * 5.1 + n) * Math.sin(pz * 4.3 + y * 6), t = Math.max(0, Math.min(1, (spot - 0.35) * 3)) * (y > top - 0.7 ? 0.4 : 0.1), base = grey.map((v, i) => dark[i] + (v - dark[i]) * Math.min(1, Math.max(0, (y - 2.8) / 0.9))); return base.map((v, i) => v + (lichen[i] - v) * t); };
+    const at = (i, k) => { const a = (i / round) * 6.2832, e = Math.min(1.57, (k / tall) * 1.5708), swell = 0.85 * square(a) + 0.18 * wave(a * (k < tall ? 1 : 0), e, k), low = Math.min(top - under, stones === CARN ? 2.4 : 99); return [x + Math.cos(a) * r * swell * Math.cos(e) ** 0.45, low + (top - low) * Math.sin(e) ** 0.55 * (1 + 0.05 * wave(a, e, i) * Math.cos(e)), z + Math.sin(a) * r * swell * Math.cos(e) ** 0.45 * 0.8]; };
+    const color = ([px, y, pz]) => { const spot = Math.sin(px * 5.1 + n) * Math.sin(pz * 4.3 + y * 6), t = Math.max(0, Math.min(1, (spot - 0.35) * 3)) * (pale ? 0 : y > top - 0.7 ? 0.4 : 0.1), base = grey.map((v, i) => dark[i] + (v - dark[i]) * Math.min(1, Math.max(0, (y - top + 1.3) / 0.9))); return base.map((v, i) => v + (lichen[i] - v) * t); };
     for (let k = 0; k < tall; k++) for (let i = 0; i < round; i++) {
       const a = at(i, k), b = at(i + 1, k), c = at(i + 1, k + 1), d = at(i, k + 1), look = { layer: LAYER.concrete, color, uv: (p) => [p[0] + p[1] * 0.7, p[2] + p[1] * 0.7] };
       m.mesh.poly([a, d, b], look); if (k < tall - 1) m.mesh.poly([b, d, c], look);

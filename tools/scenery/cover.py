@@ -140,6 +140,10 @@ near = ndimage.distance_transform_edt(cover == 0, return_distances=False, return
 albedo = total[:, near[0], near[1]]                 # carry the shore's colour out under the sea
 # The passes come out dark beside a grey card: scaled so that roads and dry sand are the brightness they should be.
 albedo = (albedo * np.array([1.45, 1.34, 1.26], "f4")[:, None, None] + np.array([0.018, 0.009, 0.008], "f4")[:, None, None]).clip(0, 1)
+for a in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "ground_traced.json")))["areas"]:
+    if "colour" in a:                               # where a photograph shows it another colour than a 10 m pixel with sand in it
+        soft = ndimage.gaussian_filter(burn([Polygon([(x, -z) for x, z in a["ring"]])]).astype("f4"), 0.8) * 0.8
+        albedo = albedo * (1 - soft) + np.array(a["colour"], "f4")[:, None, None] * soft
 srgb = np.where(albedo < 0.0031308, albedo * 12.92, 1.055 * albedo ** (1 / 2.4) - 0.055)
 Image.fromarray((srgb.transpose(1, 2, 0) * 255).round().astype("u1")).save(f"{OUT}/ground.webp", quality=82, method=6)
 Image.fromarray(cover).save(f"{OUT}/cover.png", optimize=True)
