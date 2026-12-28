@@ -98,13 +98,29 @@ GitHub Pages allows a site of 1 GB and about 100 GB of traffic a month ([limits]
 
 ## Order
 
-1. A frame-time readout in the game (**built**: `?go&race=nut-rock&bench`), run on Andy's phone and PC, so that the budgets are real. **Waiting on those runs.**
+1. A frame-time readout in the game (**built**: `?go&race=nut-rock&bench`), run on Andy's phone and PC, so that the budgets are real. **Done 2026-12-28, below.**
 2. Squares, the worker and today's look as the plain and far levels (**built 2026-12-28**, `squares.js`, `stream.js`). Five views matched the old ones: at most 36 of
    616,000 pixels clearly different. In memory: 23 MB of built things by Hugh Town and 13 to 15 MB elsewhere, where it was 31 MB everywhere (28 bytes a point, was 47). Picking a year now changes the buildings.
    The facts still come in one file: they are split by square, over HTTP, when the detail makes them big enough to matter.
 3. Near and full levels, tried on Hugh Town's harbour front, then every building as the photo thread reads it. **Begun 2026-12-28:** squares of 62.5 m, each in detail where 10 cm is more than a pixel
    (60 m to 1.5 km), with windows and doors read off a photograph set back 12 cm. From 60 m that alone is hard to see: porches, balconies, gutters and shade under them will show more.
 4. The cluster trial on one headland (**done 2026-12-28, below**): simplified tiles do nearly as well for far fewer draws, so clusters wait.
+5. Cliffs and carns at the survey's 1 m, as simplified squares (**built 2026-12-28**, `src/scilly/close.js`, [scilly-map.md](../scilly-map.md)): 530 squares of 256 m,
+   12 MB in all, about 24 KB each, fetched near the camera only. They are simplified in a worker to within 8, 20 or 50 cm of the survey, each used where that is under a pixel, so a big
+   screen gets finer rock and gets it further off. The rock's shape is now as good as the survey. What limits it close to is the stone's surface, finer than 1 m, which the material has to supply.
+6. Detail by machine. Andy (2026-12-28): "scalable for lower powered, whilst making it look as beautiful as it can on this PC". So far only the screen's height decides. Next: let measured frame time
+   move the pixel error too, both ways.
+
+## What Andy's machines did
+
+`?bench`, 2026-12-28, before the 1 m rock:
+
+| | Picture | Frames a second | Script | Graphics | Triangles |
+|---|---|---|---|---|---|
+| PC, RTX 5090, Nut Rock race | 3840 x 1977 | 370 to 455 | 1.9 to 2.3 ms | 1.9 to 2.4 ms | 2.9 to 3.8 M |
+| Android phone, Mali-G1-Ultra MC12 | 747 x 1421 | 60, most likely the screen's limit | 9.5 to 10.9 ms | not given | 2.4 to 3.1 M |
+
+The phone has 16.7 ms a frame, so script is its tight spot: more detail there must not cost more work a frame on the page's own thread. One of its five places was lost when it slept.
 
 ## The cluster trial: Peninnis Head
 

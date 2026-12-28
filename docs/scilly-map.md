@@ -19,6 +19,10 @@ The land, ledges and seabed in `public/scilly/` are survey data, not modelled by
   shoal water. A rock that only just dries, away from any drawn foreshore, can be missed.
 - **Bishop Rock** is in the older flight only.
 - Buildings and trees are not in these heights. The scenery thread stands them on top.
+- **Cliffs, ledges and carns** are drawn from the full 1 m near the camera (`close/`, below). On bare rock that uses the
+  laser's surface model where it is less than 4 m above the terrain model, since the terrain model shaves boulders off. Below about 1.1 m under
+  mean sea level it fades into the 2 m map, and where the 2 m map has water so has it, so no wave stands as a rock.
+  Squares by a quay are left out. Boats still meet the 2 m heights.
 
 ## The seabed surveys
 
@@ -94,6 +98,9 @@ change from the point to the west, all the low bytes and then all the high bytes
 
 - `base.bin`: the whole 18.4 km square at 8 m, always loaded.
 - `fine/I_J.bin`: 1024 m tiles at 2 m where anything stands above -14 m, fetched within 1.5 km of the camera.
+- `close/I_J.bin`: 256 m squares of rocky ground at 1 m, in units of 4 cm, listed in `close.json`. Each cell is stored as the
+  difference from a guess made from its three neighbours before it (`pack` in `build_close.py`). Fetched and simplified in a worker (`src/scilly/close*.js`)
+  to within 8, 20 or 50 cm, by how much of that shows at the screen's height.
 - `far.bin`: 49 km across at 128 m, seabed only.
 
 ## Rebuilding
@@ -101,5 +108,8 @@ change from the point to the west, all the low bytes and then all the high bytes
     pip install numpy rasterio fiona pyproj h5py opencv-python-headless
     python3 tools/scilly/fetch.py RAW
     python3 tools/scilly/build_terrain.py RAW public/scilly
+    python3 tools/scilly/build_close.py DTM.tif DSM.tif public
+
+The last needs the scenery's files too (`cover.png`, `quays.json`, `buildings.json`, `rocks.bin`), and is run again when they or the land change.
 
 `tools/scilly/view.cjs` takes stills from any grid reference, height and bearing.

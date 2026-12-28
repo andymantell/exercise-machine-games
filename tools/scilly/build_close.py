@@ -1,0 +1,117 @@
+#!/usr/bin/env python3
+"""The rocky ground at the laser survey's full 1 m, for close to (public/scilly/close/): cliffs, ledges and carns.
+
+  python3 tools/scilly/build_close.py DTM.tif DSM.tif PUBLIC      after build_terrain.py, and cover.py, quays.py and place.py of tools/scenery
+
+One file for each 256 m square of the land's mesh (src/scilly/mesh.js) that has enough steep or bare rock, named by its
+column and row from the map's corner: 258 x 258 cells of 1 m, one spare all round, a cell's height standing at its middle. How they
+are packed: pack() here, unpackClose() in src/scilly/close-build.js. Heights above mean sea level."""
+import glob, gzip, json, os, subprocess, sys
+import numpy as np
+import rasterio
+from PIL import Image
+from rasterio.features import rasterize
+from rasterio.windows import Window
+from scipy import ndimage
+from shapely.geometry import Point, Polygon
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, f'{HERE}/../scenery')
+from cover_grid import CELL, CLASSES, SIZE, X0, Z0  # noqa: E402
+
+DTM, DSM, OUT = sys.argv[1:4]
+MSL = 0.29     # m above the survey's zero
+STEP = 0.04    # m, one unit of the stored heights: the survey itself is good to 0.1 or so
+PATCH = 256    # m
+LEAST = 400    # m2 of rock or steep ground for a square to be worth it
+STEEP = 0.7    # rise over run
+SEA = -1.9     # m: at and below this the 1 m survey may be showing waves; the game's 2 m map takes over, fully 0.8 m above it
+
+
+def read(path):
+    a = rasterio.open(path).read(1, window=Window(X0 + 10000, Z0 + 10000, SIZE, SIZE)).astype('f4')
+    a[a < -30000] = -30000
+    return a / 100 - MSL
+
+
+def two_metre():
+    """The game's 2 m map over the same square, at the middles of the 1 m cells."""
+    m = json.load(open(f'{OUT}/scilly/map.json'))
+    n = m['size'] // m['fine'] + 1
+    y = np.full((n, n), -60, 'f4')
+    k = m['tile'] // m['fine']
+    for i, j in m['tiles']:
+        b = np.frombuffer(gzip.open(f'{OUT}/scilly/fine/{i}_{j}.bin').read(), 'u1').reshape(2, k + 1, k + 1)
+        d = (b[0].astype('u2') | b[1].astype('u2') << 8).astype('i2')
+        y[j * k:j * k + k + 1, i * k:i * k + k + 1] = np.cumsum(d, 1).astype('i2') * m['step']
+    c = (np.arange(SIZE) + 0.5)
+    u, v = (c + X0 - m['x0']) / m['fine'], (c + Z0 - m['z0']) / m['fine']
+    i, j, s, t = u.astype(int), v.astype(int), (u % 1).astype('f4'), (v % 1).astype('f4')[:, None]
+    row = lambda r: y[r][:, i] * (1 - s) + y[r][:, i + 1] * s
+    return row(j) * (1 - t) + row(j + 1) * t, m
+
+
+def landmarks():
+    js = "import('./src/scenery/landmarks.js').then((m) => console.log(JSON.stringify(m.LANDMARKS.map((l) => l.at))))"
+    return json.loads(subprocess.run(['node', '-e', js], cwd=f'{HERE}/../..', capture_output=True, check=True).stdout)
+
+
+def pack(q):
+    """Each cell against a guess from the three before it (the median of west, north and west + north - north-west),
+    folded so that small changes either way are small numbers; low bytes, then high bytes, gzipped."""
+    a, c, d = np.zeros_like(q), np.zeros_like(q), np.zeros_like(q)
+    a[:, 1:], c[1:], d[1:, 1:] = q[:, :-1], q[:-1], q[:-1, :-1]
+    p = np.maximum(np.minimum(a, c), np.minimum(np.maximum(a, c), a + c - d))
+    p[0], p[1:, 0] = a[0], c[1:, 0]
+    e = q - p
+    z = np.where(e < 0, -2 * e - 1, 2 * e).astype('<u2')
+    return gzip.compress((z & 255).astype('u1').tobytes() + (z >> 8).astype('u1').tobytes(), 9, mtime=0)
+
+
+cover = np.kron(np.isin(np.array(Image.open(f'{OUT}/scenery/cover.png')), [CLASSES.index('rock'), CLASSES.index('shingle')]), np.ones((CELL, CELL), 'u1')) > 0
+burn = lambda shapes: rasterize([(s, 1) for s in shapes], cover.shape, dtype='u1') > 0
+ring = lambda pts: Polygon([(x - X0, z - Z0) for x, z, *_ in pts])
+quays = [ring(q['ring']) for q in json.load(open(f'{OUT}/scenery/quays.json'))['quays']]
+built = []
+for r in json.load(open(f'{OUT}/scenery/buildings.json'))['buildings']:
+    built.append(ring([((r[3] + r[11][k]) / 10, (r[4] + r[11][k + 1]) / 10) for k in range(0, len(r[11]), 2)]).buffer(2))
+built += [Point(x - X0, z - Z0).buffer(25) for x, z in landmarks()]
+h, top = read(DTM), read(DSM)
+# The ground model shaves boulders and small tors off. The surface has them, and buildings too.
+rock = cover & ~burn(built)
+h = np.where(rock & (top - h < 4), np.maximum(h, top), h)
+del top
+# On turf and heath rocks.js draws a boulder on each knob. Take the knob itself away under it, or it would stand as a mound of turf.
+yy, xx = np.mgrid[-5:6, -5:6]
+for x, z, y, proud, r in np.fromfile(f'{OUT}/scenery/rocks.bin', '<i2').reshape(-1, 5):
+    i, j = int(np.floor(x / 2 - X0)), int(np.floor(z / 2 - Z0))
+    if 5 <= i < SIZE - 5 and 5 <= j < SIZE - 5 and not rock[j, i]:
+        part = h[j - 5:j + 6, i - 5:i + 6]
+        part[...] = np.where(np.hypot(yy, xx) < r / 10 + 0.5, np.minimum(part, (y - proud) / 10 + 0.15), part)
+low, m = two_metre()
+w = np.clip((h - SEA) / 0.8, 0, 1)
+# The laser saw waves too. The 2 m map kept only what two flights agree is ground, so nothing stands where it has water.
+w *= ndimage.maximum_filter(low, 5) > SEA
+w = w * w * (3 - 2 * w)
+h = low * (1 - w) + np.maximum(h, -3) * w
+del w, low
+gz, gx = np.gradient(h)
+craggy = (h > -1) & (cover | (np.hypot(gx, gz) > STEEP))
+del gx, gz
+os.makedirs(f'{OUT}/scilly/close', exist_ok=True)
+for f in glob.glob(f'{OUT}/scilly/close/*'):
+    os.remove(f)
+kept, total = [], 0
+for j in range(SIZE // PATCH):
+    for i in range(SIZE // PATCH):
+        a, b = j * PATCH, i * PATCH
+        if not (a and b and a + PATCH < SIZE and b + PATCH < SIZE) or craggy[a:a + PATCH, b:b + PATCH].sum() < LEAST:
+            continue
+        if any(q.distance(Polygon([(b, a), (b + PATCH, a), (b + PATCH, a + PATCH), (b, a + PATCH)])) < 8 for q in quays):
+            continue  # the scenery sinks the land under its quays, in the 2 m mesh
+        c, r = i + (X0 - m['x0']) // PATCH, j + (Z0 - m['z0']) // PATCH
+        data = pack(np.round(h[a - 1:a + PATCH + 1, b - 1:b + PATCH + 1] / STEP).astype('i4'))
+        open(f'{OUT}/scilly/close/{c}_{r}.bin', 'wb').write(data)
+        kept.append([c, r]); total += len(data)
+json.dump({'step': STEP, 'patch': PATCH, 'patches': kept}, open(f'{OUT}/scilly/close.json', 'w'), separators=(',', ':'))
+print(len(kept), 'squares', total // 1024, 'KB')
