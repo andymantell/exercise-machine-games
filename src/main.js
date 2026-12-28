@@ -5,7 +5,7 @@ import { makeEnv } from './app/env.js';
 import { Cameras, VIEWS } from './app/cameras.js';
 import { bearingOf } from './app/grid.js';
 import { problemBox } from './app/problem.js';
-import { CONDITIONS, createSea, createHull } from './sea/index.js';
+import { CONDITIONS, createSea, createHull, liveConditions, seaWord } from './sea/index.js';
 import { createGeography } from './scilly/index.js';
 import { createScenery } from './scenery/index.js';
 import { loadBoat } from './boats/load.js';
@@ -17,7 +17,7 @@ import { Race } from './race/race.js';
 import { Crews, GigRig, kitFor } from './race/crew.js';
 import { Marks } from './race/marks.js';
 import { createSpectators } from './race/spectators.js';
-import { hullColour, ordinal, raceMenu, raceStrip, resolve, resultHtml } from './race/ui.js';
+import { hullColour, ordinal, raceMenu, raceStrip, resolve, resultHtml, setLive } from './race/ui.js';
 import { ConnectPanel, driveMachine } from './trainers/index.js';
 import { Machine, bindControls } from './game/machine.js';
 import { WaterSound } from './game/sound.js';
@@ -43,6 +43,8 @@ const tick = () => new Promise((r) => setTimeout(r, 0));
 const STEP = 1 / 120; // s, the boats' physics step
 
 async function start() {
+  // The weather on Scilly now, asked for at once so that it is here by the time the islands are.
+  const live = q.has('go') && q.get('sea') !== 'live' ? null : liveConditions().catch((e) => { console.warn('no live weather:', e.message); return null; }).then((c) => { setLive(c); return c; });
   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: q.has('shot') });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, +(q.get('dpr') ?? 1.75)));
   renderer.setSize(window.innerWidth, window.innerHeight);
@@ -73,6 +75,8 @@ async function start() {
   const races = raceMenu($('#race-menu'));
   const asked = { year: ctx.year, date: q.get('date'), time: q.get('time'), gig: q.get('gig') ?? 'dolphin', sea: q.get('sea') ?? 'light',
     tide: q.get('tide') ?? (['shot', 'date', 'time'].some((k) => q.has(k)) ? 'day' : 'now') }; // stills keep one tide
+  if (live && (q.has('go') || races.sea() === 'live')) { status('Asking the Met Office about the sea…'); await Promise.race([live, new Promise((r) => setTimeout(r, 6000))]); }
+  live?.then(() => races.draw());
   const first = q.has('go') ? resolve(asked) : races.choice();
   status('Waiting on the tide…');
   const sea = await createSea({ ...ctx, bathymetry: geography.heightAt, conditions: first.sea });
@@ -322,7 +326,7 @@ async function start() {
   ] });
   // The switches that bring the game back as it is now.
   const standing = () => {
-    const p = fleet.pick ?? races.choice(), c = sea.conditions, seaId = Object.keys(CONDITIONS).find((k) => CONDITIONS[k].name === c.name) ?? 'light';
+    const p = fleet.pick ?? races.choice(), c = sea.conditions, seaId = Object.keys(CONDITIONS).find((k) => CONDITIONS[k].name === c.name) ?? seaWord(c);
     // A tide taken from the clock cannot be had again, so the nearest of the held ones stands in for it.
     const tide = p.tide === 'now' ? (c.tide.level < -1.2 ? 'low' : c.tide.level > 1.2 ? 'high' : 'mid') : p.tide;
     return new URLSearchParams({ ...(fleet.pick ? { race: p.course.id, level: p.level.id, others: p.others, seed: p.seed } : {}), gig: fleet.player.boat.id, year, sea: seaId, tide, ...(tide === 'day' ? { date: c.date, time: c.time } : {}), fly: where(camera).join() });

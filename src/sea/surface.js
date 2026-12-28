@@ -182,22 +182,22 @@ void main() {
     float run = 0.12 + edge * (0.55 + 0.9 * smoothstep(-0.3, 0.6, vP.y - uTide)) ; run *= 0.25 + 1.5 * smoothstep(0.25, 0.75, textureLod(uFoamTex, vQ / 37.0 + uTime * 0.013, 1.0).b);
     foam = max(foam, smoothstep(0.0, 0.25, edge) * (0.55 + 0.45 * edge) * (1.0 - smoothstep(run * 0.35, run, film)));
   }
-  // Further out the foam gathers into long thin lines where the water draws together, and they go off with the drift.
+  // Further out, in quiet weather, the foam gathers into long thin lines where the water draws together, and they go off with the drift.
   if (band.y > 0.015) {
     vec2 down = normalize(uWind + 1e-5), t = vec2(dot(q0, down) / 420.0, dot(q0, vec2(-down.y, down.x)) / 190.0) + (vec2(bend2.b, bend1.b) - 0.5) * 0.18; float n = textureLod(uFoamTex, t, 0.0).b, fine = textureLod(uFoamTex, q0 / 31.0, max(0.0, fl - 4.95)).b;
     float wide = 0.012 + 0.045 * fine * fine + min(foot * 0.004, 0.02), line = 1.0 - smoothstep(wide * 0.35, wide, abs(n - 0.5 + (fine - 0.5) * 0.05));
     float here_ = smoothstep(0.42, 0.62, textureLod(uFoamTex, M * q0 / 390.0, 0.0).b + band.y * 0.35); // broken off for long stretches
-    foam = max(foam, line * here_ * smoothstep(0.015, 0.2, band.y) * (0.3 + 0.4 * fine));
+    foam = max(foam, (1.0 - smoothstep(3.5, 6.5, length(uWind))) * line * here_ * smoothstep(0.015, 0.2, band.y) * (0.3 + 0.4 * fine));
   }
   // In a strong wind old foam is drawn out into streaks along it (Beaufort 7 and up).
   float blow = smoothstep(6.5, 12.0, length(uWind));
   if (blow > 0.0) {
-    vec2 down = normalize(uWind), t = vec2(dot(q0, down) / 230.0, dot(q0, vec2(-down.y, down.x)) / 21.0) + (vec2(bend1.b, bend2.b) - 0.5) * vec2(0.3, 1.1);
+    vec2 down = normalize(uWind), t = vec2(dot(q0, down) / 230.0, dot(q0, vec2(-down.y, down.x)) / 21.0) + (vec2(bend1.b, bend2.b) - 0.5) * vec2(0.3, 0.4);
     float l = max(0.0, fl - 4.4), n = textureLod(uFoamTex, t, l).b * 0.65 + textureLod(uFoamTex, t * vec2(2.3, 2.9) + 0.4, l + 1.3).b * 0.35;
     foam = max(foam, blow * 0.5 * smoothstep(0.55, 0.74, n));
   }
   vec3 E = sun * max(uSunDir.y, 0.0) * 0.96 + uSkyE * 0.93; // light entering the water
-  vec3 bb = uBack + vec3(0.02, 0.028, 0.03) * (uMilk + foam * foam * 2.2); // bubbles under old foam scatter
+  vec3 bb = uBack + vec3(0.02, 0.028, 0.03) * (uMilk + foam * foam * 0.8); // bubbles under old foam scatter
   vec3 Rw = 0.33 * bb / (uAbsorb + bb), body = Rw * E * 0.171887 * (1.0 - T); // 0.54 / pi of it comes back out
   // Light through the thin top of a wave between the eye and the sun.
   float back = pow(max(dot(-V, normalize(uSunDir + vec3(slope.x, 0.0, slope.y) * 0.8)), 0.0), 4.0);
@@ -230,6 +230,8 @@ void main() {
       float y = dot(vec3(uView[1][0], uView[1][1], uView[1][2]), vp - (uView * vec4(0.0, 0.0, 0.0, 1.0)).xyz);
       vec2 ed = min(h, 1.0 - h); float k = smoothstep(0.0, 0.06, min(ed.x, ed.y)) * smoothstep(vP.y - 0.1, vP.y + 0.15, y) * (1.0 - smoothstep(0.18, 0.32, sg));
       // Ripples too small to see spread the picture, the more the further off the thing stands. Read sharp, it would glitter.
+      // A ray that slipped past behind a thin thing, such as an oar, did not meet it; and broken water shows no picture at all.
+      k *= (1.0 - smoothstep(0.10, 0.35, -d.z * gone - a.z - z - gone * 0.01)) * (1.0 - smoothstep(0.05, 0.14, sg));
       float wide = sg * 0.9 * gone / (gone + here) * uRes.y * uProj[1][1] * 0.5;
       refl = mix(refl, textureLod(uScene, h, clamp(log2(max(wide, 1.0)), 0.0, 5.0)).rgb, k);
     }
@@ -248,10 +250,12 @@ void main() {
     // Broad patches as well as fine holes: big rafts of foam are never evenly white.
     float broad = clamp(foam * (0.45 + 1.1 * textureLod(uFoamTex, f / 41.0, max(1.0, fl - 5.36)).r), 0.0, 1.0), edge = 0.90 - broad * 0.73;
     // Close by, the holes themselves; too far off to see them, the share of the water they leave white.
-    float k = mix(smoothstep(edge - 0.10, edge + 0.22, lace + fine * 0.12) * smoothstep(0.02, 0.2, foam), smoothstep(0.15, 1.0, broad) * 0.9, clamp(foot * 0.6 - 0.1, 0.0, 1.0));
+    float torn = textureLod(uFoamTex, M * f / 19.0, max(0.0, fl - 4.25)).r * 0.6 + textureLod(uFoamTex, f / 9.1, max(0.0, fl - 3.2)).b * 0.4; // thick foam is still marbled with water, and heaped
+    edge += 0.42 * (1.0 - smoothstep(0.30, 0.62, torn)) * (1.0 - 0.5 * smoothstep(0.8, 1.0, foam));
+    float k = mix(smoothstep(edge - 0.10, edge + 0.22, lace + fine * 0.12) * smoothstep(0.02, 0.2, foam), smoothstep(0.15, 1.0, broad) * 0.9, clamp(foot * 0.6 - 0.1, 0.0, 1.0)); k *= mix(1.0, 0.55 + 0.6 * smoothstep(0.2, 0.55, torn), clamp(foot * 0.6 - 0.1, 0.0, 1.0));
     vec3 fn = normalize(vec3(-slope.x * 1.2, 1.0, -slope.y * 1.2));
-    vec3 white = vec3(0.78, 0.80, 0.80) * (sun * max(dot(fn, uSunDir), 0.0) + uSkyE) * 0.31831 * (0.80 + 0.25 * fine);
-    col = mix(col, white, k * 0.94);
+    vec3 white = vec3(0.78, 0.80, 0.80) * (sun * max(dot(fn, uSunDir), 0.0) + uSkyE) * 0.31831 * (0.80 + 0.25 * fine) * (0.74 + 0.36 * torn);
+    col = mix(col, white, min(k, 1.0) * 0.94);
   }
   // Haze: toward the horizon's own colour in that direction.
   float fd = dist * uFogDensity; vec3 away = normalize(vec3(-V.x, 0.035, -V.z));
@@ -281,7 +285,7 @@ export class Surface {
       uDrift: { value: new THREE.Vector2() }, uWind: { value: new THREE.Vector2() }, uSkyE: { value: new THREE.Vector3() }, uMilk: { value: 0 },
       uProj: { value: new THREE.Matrix4() }, uProjInv: { value: new THREE.Matrix4() }, uView: { value: new THREE.Matrix4() },
       uAbsorb: { value: new THREE.Vector3(0.30, 0.060, 0.046) }, uBack: { value: new THREE.Vector3(0.0085, 0.0145, 0.0185) },
-      uShadeNear: { value: null }, uShadeFar: { value: null }, uShadeNearAt: { value: new THREE.Matrix4() }, uShadeFarAt: { value: new THREE.Matrix4() }, uShadeOn: { value: new THREE.Vector2() }, uFan: { value: new THREE.Vector4() }, uEye: { value: new THREE.Vector2() },
+      uShore: { value: null }, uShadeNear: { value: null }, uShadeFar: { value: null }, uShadeNearAt: { value: new THREE.Matrix4() }, uShadeFarAt: { value: new THREE.Matrix4() }, uShadeOn: { value: new THREE.Vector2() }, uFan: { value: new THREE.Vector4() }, uEye: { value: new THREE.Vector2() },
     };
     this.material = new THREE.ShaderMaterial({
       glslVersion: THREE.GLSL3, uniforms: this.uniforms, defines: fine ? { FINE: '', REFLECT: 48, GROW: 1.135 } : { REFLECT: 24, GROW: 1.28 }, side: THREE.DoubleSide,

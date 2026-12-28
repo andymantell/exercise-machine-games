@@ -3,9 +3,13 @@ import { TIDES, conditionsFor } from './when.js';
 import { BOATS, inService, liveryFor } from '../boats/catalogue.js';
 import { COURSES, courseById } from './courses.js';
 import { LEVELS, levelById } from './field.js';
-import { CONDITIONS } from '../sea/index.js';
+import { CONDITIONS, describe, seaFrom } from '../sea/index.js';
 
-const STORE = 'scilly-gigs.race';
+const STORE = 'scilly-gigs.race', SAVED = 2; // saves before 2 knew no live sea
+// The weather now: null while it is being asked for, false if it could not be had.
+let live = null;
+export const setLive = (c) => { live = c ?? false; };
+const seaOf = (id) => (id === 'live' ? live || CONDITIONS.light : seaFrom(id) ?? CONDITIONS.light);
 const FIRST = 1963; // racing between the islands' gigs came back in the early 1960s (docs/races.md)
 const THIS_YEAR = new Date().getFullYear();
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -20,13 +24,13 @@ const bottomColour = (b, year) => liveryFor(b, year)?.colours?.bottom ?? hullCol
 
 // Builds the menu. choice() gives { course, year, gig, level, others, sea, trueWatts }.
 export function raceMenu(el) {
-  let c = { course: 'nut-rock', year: THIS_YEAR, gig: 'dolphin', level: 'fair', others: 7, sea: 'light', tide: 'now', trueWatts: false };
-  try { c = { ...c, ...JSON.parse(localStorage.getItem(STORE) || '{}') }; } catch { /* a bad save: start afresh */ }
+  let c = { course: 'nut-rock', year: THIS_YEAR, gig: 'dolphin', level: 'fair', others: 7, sea: 'live', tide: 'now', trueWatts: false };
+  try { const old = JSON.parse(localStorage.getItem(STORE) || '{}'); if (old.saved !== SAVED && !CONDITIONS[old.sea]?.measured) delete old.sea; c = { ...c, ...old, saved: SAVED }; } catch { /* a bad save: start afresh */ }
   el.innerHTML = `<h2>Race</h2><div class="chips course"></div><p class="blurb"></p>
     <h2>Year</h2><div class="year"><b class="num"></b><input type="range" min="${FIRST}" max="${THIS_YEAR}" aria-label="Year"></div><p class="hint fleet"></p>
     <h2>Your gig</h2><div class="gigs"></div><p class="hint about"></p>
     <h2>The other crews</h2><div class="chips level"></div><p class="hint lvl"></p>
-    <h2>Sea</h2><div class="chips sea"></div>
+    <h2>Sea</h2><div class="chips sea"></div><p class="hint now"></p>
     <h2>Tide</h2><div class="chips tides"></div>
     <div class="when"><label>Day <input type="date" class="date" min="${FIRST}-01-01" max="${THIS_YEAR}-12-31"></label><label>Start <input type="time" class="time" step="600"></label></div><p class="hint tide"></p>
     <div class="opts"><label>Crews against you <input type="number" class="others" min="1" max="11"></label>
@@ -45,12 +49,13 @@ export function raceMenu(el) {
     $('.about').textContent = gig ? [gig.built && `Built ${gig.built}`, gig.builder && `by ${gig.builder}`].filter(Boolean).join(' ') + (gig.island ? `. ${gig.island}.` : '') : '';
     $('.level').innerHTML = chips(LEVELS, levelById(c.level).id, 'level');
     $('.lvl').textContent = c.trueWatts ? 'Everyone rows on true watts: a club crew holds about 200 W each.' : levelById(c.level).blurb;
-    $('.sea').innerHTML = chips(Object.entries(CONDITIONS).map(([id, s]) => ({ id, name: s.name })), c.sea, 'sea');
+    $('.sea').innerHTML = chips([{ id: 'live', name: 'Live now' }, ...Object.entries(CONDITIONS).map(([id, s]) => ({ id, name: s.name }))], c.sea, 'sea');
+    $('.now').textContent = c.sea !== 'live' ? '' : live ? describe(live) : live === null ? 'Asking the Met Office…' : 'The Met Office could not be reached, so it is a light breeze for now.';
     $('.tides').innerHTML = chips(TIDES, c.tide, 'tide');
     const day = resolve(c).sea;
     $('.when').hidden = c.tide !== 'day';
     date.value = day.date; time.value = day.time; date.disabled = time.disabled = !!day.measured;
-    $('.tide').textContent = [day.waited && (day.waited.dark ? `${day.waited.asked} is dark that day, so you start at ${day.time}.` : `Too little water at ${day.waited.asked}, so you start at ${day.time}.`), day.tideText].filter(Boolean).join(' ');
+    $('.tide').textContent = [day.waited && (day.live && c.tide !== 'day' ? `It is dark on Scilly now, so you row by the light of ${day.time}.` : day.waited.dark ? `${day.waited.asked} is dark that day, so you start at ${day.time}.` : `Too little water at ${day.waited.asked}, so you start at ${day.time}.`), day.tideText].filter(Boolean).join(' ');
     const most = Math.min(11, Math.max(1, (fleet.length > 1 ? fleet.length : 12) - 1));
     others.max = most; others.value = Math.min(c.others, most); tw.checked = c.trueWatts;
   };
@@ -74,6 +79,7 @@ export function raceMenu(el) {
   tw.addEventListener('change', () => { c.trueWatts = tw.checked; draw(); });
   draw();
   return {
+    draw, sea: () => c.sea,
     choice() {
       try { localStorage.setItem(STORE, JSON.stringify(c)); } catch { /* private mode */ }
       return resolve(c);
@@ -84,7 +90,7 @@ export function raceMenu(el) {
 // Turn a saved or typed choice into the things themselves.
 export function resolve({ course, year, gig, level, others, sea, trueWatts, date, time, tide = 'now' }) {
   const fleet = fleetIn(+year);
-  return { course: courseById(course), year: +year, gig: fleet.find((b) => b.id === gig) ?? fleet[0], fleet, level: levelById(level), others: +others, sea: conditionsFor(CONDITIONS[sea] ?? CONDITIONS.light, { year: +year, date, time, tide }), tide, trueWatts: !!trueWatts };
+  return { course: courseById(course), year: +year, gig: fleet.find((b) => b.id === gig) ?? fleet[0], fleet, level: levelById(level), others: +others, sea: conditionsFor(seaOf(sea), { year: +year, date, time, tide }), tide, trueWatts: !!trueWatts };
 }
 
 // The strip shown while racing: your place, what is left, the gap, and every gig along the course.
