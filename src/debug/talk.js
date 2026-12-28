@@ -43,8 +43,8 @@ export class Talk {
     } catch (e) { console.warn('comment: Claude was not told', e); this.thread = null; return false; }
   }
 
-  // Replies are kept by the time they were made, so that one from each side at once both stay. A reply opens a comment again.
-  add(id, key, reply) { return this.here.db.doc(`comments/${id}`).update({ state: 'open', replies: { [key]: { who: 'andy', ...reply } } }); }
+  // Replies are kept by the time they were made, so that one from each side at once both stay. A reply opens a comment again. also: other fields to set.
+  add(id, key, reply, also = {}) { return this.here.db.doc(`comments/${id}`).update({ ...also, state: 'open', replies: { [key]: { who: 'andy', ...reply } } }); }
 
   // A reply in words alone. Gives whether Claude was told.
   async answer(id, reply, key) {

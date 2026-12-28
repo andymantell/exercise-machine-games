@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { angleOf, holds, paneAngle, photoAngle, readCamera, seaOf, tideWords, toGame } from '../tools/photomap/page/camera.js';
 import { gather, reach, sidesOf, tally, words } from '../tools/photomap/page/covers.js';
+import { crop, twinOf, wantK } from '../tools/photomap/page/marks.js';
 import { readPlace } from '../tools/photomap/page/places.js';
 
 // A JPEG's opening, with what a drone writes: made here, as no photo of Andy's goes in the repo.
@@ -70,4 +71,21 @@ test('a place is read however Google Maps gives it', () => {
   near('https://www.google.com/maps/place/X/@49.91,-6.31,17z/data=!3m1!4b1!4m6!8m2!3d49.9146286!4d-6.3156414', 1); near('https://www.google.com/maps/@49.9146,-6.3157,19z', 100);
   near('https://www.google.com/maps/search/?api=1&query=49.9146%2C-6.3157', 1); near(`49°54'52.6"N 6°18'56.5"W`, 1);
   for (const bad of ['', 'the galley', '51.5072, -0.1276', 'https://maps.app.goo.gl/abc']) assert.ok(readPlace(bad).error, bad);
+});
+
+test('a mark on a photo falls on the same place in the 3D view', () => {
+  const rect = [0, 0.25, 1, 0.75], pane = [800, 800], near = (a, b) => a.forEach((v, i) => assert.ok(Math.abs(v - b[i]) < 1e-9, `${a}`));
+  near(twinOf([0.5, 0.5], rect, pane, 5), [0.5, 0.5]);
+  near(twinOf([0, 0], rect, pane), [0, 0.25]);
+  near(twinOf([1, 0.5], rect, pane, 90), [0.5, 0]); // a camera leaned right over: the photo is turned back the other way
+});
+
+test('a comment shows its mark with something round it, and never past the edge of the photo', () => {
+  const p = { w: 3200, h: 2133 };
+  for (const m of [{ x: 0, y: 0 }, { x: 1, y: 1 }, { x: 0.5, y: 0.2 }, { x: 0.1, y: 0.1, w: 0.5, h: 0.02 }]) {
+    const c = crop(m, p); assert.ok(c.x >= 0 && c.y >= 0 && c.x + c.w <= p.w + 1e-6 && c.y + c.h <= p.h + 1e-6, JSON.stringify(c));
+    assert.ok(c.x <= m.x * p.w && c.x + c.w >= (m.x + (m.w || 0)) * p.w - 1e-6); assert.equal(c.h / c.w, 0.75);
+  }
+  const all = crop({ x: 0, y: 0, w: 1, h: 1 }, p); assert.ok(all.w >= p.w && all.h >= p.h);
+  const fit = 0.25; assert.equal(wantK({ x: 0, y: 0, w: 1, h: 1 }, p, [800, 600]), fit); assert.equal(wantK({ x: 0.5, y: 0.5, w: 0.01, h: 0.01 }, p, [800, 600]), fit * 3);
 });
