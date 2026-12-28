@@ -132,11 +132,12 @@ those had their colours read off the 360s.
 | [ ] | F6 | **Race days with the launches in shot**, 1960s and 70s | the launches of those years rest on very few photos |
 | [~] | F7 | **The Tresco jetboats.** Two yellow ones found, August 2015: one from the side, Cyclone from behind. Still wanted: Cyclone from the side, and photos of other years | not in the game |
 
-## The lifeboat
+## The lifeboats
 
 | | No. | Wanted | What the game does until then |
 |---|---|---|---|
 | [ ] | L1 | **The Whiteheads (17-11), St Mary's lifeboat**: from straight ahead; from above, showing the top of the mast and upper steering position; out of the water, showing propellers and rudders | those parts are judged from other angles, see `lifeboat.md` |
+| [ ] | L2 | **Fast Afloat Boat 3 (17-01), the yellow prototype**, in her blue hull: from ahead; the fore deck from above; and the year of her visits to St Mary's | the front is judged from photos taken far off or before she was painted blue |
 
 ## The Scillonians
 
