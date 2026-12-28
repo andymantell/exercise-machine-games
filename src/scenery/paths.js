@@ -30,6 +30,14 @@ export function pathTextures(paths) {
   return { cells: c, pieces: p, most };
 }
 
+// How far x, z is from the edge of the nearest path that could reach it: m, less than nothing on it, Infinity where there is none.
+export function offPath({ cells, pieces }, x, z) {
+  const { X0, Z0, CELL, N } = GRID, i = Math.floor((x - X0) / CELL), j = Math.floor((z - Z0) / CELL); if (i < 0 || j < 0 || i >= N || j >= N) return Infinity;
+  const at = (j * N + i) * 2, first = cells.image.data[at], n = cells.image.data[at + 1], p = pieces.image.data; let best = Infinity;
+  for (let k = first; k < first + n; k++) { const o = k * 8, dx = p[o + 2] - p[o], dz = p[o + 3] - p[o + 1], t = Math.min(1, Math.max(0, ((x - p[o]) * dx + (z - p[o + 1]) * dz) / (dx * dx + dz * dz || 1))); best = Math.min(best, Math.hypot(x - p[o] - dx * t, z - p[o + 1] - dz * t) - p[o + 4]); }
+  return best;
+}
+
 // pathAt(xz, ragged, pixel): how much of the ground there is path, its kind, and how far off its middle as a share of half its width. ragged: how far
 // its edge is moved, as a share of that half (roads: hardly at all); bare patches wider than a path fade out. pixel: m a pixel covers.
 export const pathShader = (most) => `
