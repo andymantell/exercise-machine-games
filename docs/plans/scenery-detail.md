@@ -3,7 +3,7 @@
 **Started 2026-12-28, in the order at the end.** The order (buildings first, then the cluster trial) is Claude's choice and Andy may change it. Andy asked whether the islands are one massive model, whether something like Nanite
 is needed, and for far more detail from the photographs on any machine ("we're going to run into a scaling issue on even a powerful pc").
 
-## Today
+## Before (2026-12-28, morning)
 
 It is not one model, but the buildings are close to it.
 
@@ -68,14 +68,13 @@ And from the water (a 50 m grid over sea deeper than 1 m at mean tide), the most
 
    Every part is made by code that knows what it is, so a coarse level leaves parts out. That is cleaner than simplifying triangles, which does badly
    on flat-faced things with many small pieces.
-4. **Pack the vertices.** 106 bytes a triangle can come down to well under half: positions in 16 bits within a square, small normals and uvs.
+4. **Pack the vertices.** 47 bytes a point is 28 now: positions in 16 bits within a square, small normals. The uvs, 8 of those bytes, can shrink further.
 5. **A quality setting:** pixel error and memory cap, set by the machine, with an override. The photo map asks for full detail at its own camera.
 
 With 10,000 / 1,500 / 80 triangles for the first three levels, the most crowded water (56 buildings within 120 m, 605 within 400 m) needs roughly
 1.5 M triangles of buildings, and 99% of positions far fewer. These are **estimates** until step 2 below is measured.
 
-A side gain: at present the buildings are made once, for the year the page opened with. Picking another year on the race menu does not change them.
-Squares that can be rebuilt fix that.
+A side gain: the buildings were made once, for the year the page opened with. Picking another year on the race menu did not change them, and now does.
 
 ## Where Nanite's idea fits
 
@@ -100,7 +99,9 @@ GitHub Pages allows a site of 1 GB and about 100 GB of traffic a month ([limits]
 ## Order
 
 1. A frame-time readout in the game (**built**: `?go&race=nut-rock&bench`), run on Andy's phone and PC, so that the budgets are real. **Waiting on those runs.**
-2. Squares, the worker and today's look as the plain and far levels. Nothing should look different.
+2. Squares, the worker and today's look as the plain and far levels (**built 2026-12-28**, `squares.js`, `stream.js`). Five views matched the old ones: at most 36 of
+   616,000 pixels clearly different. In memory: 23 MB of built things by Hugh Town and 13 to 15 MB elsewhere, where it was 31 MB everywhere (28 bytes a point, was 47). Picking a year now changes the buildings.
+   The facts still come in one file: they are split by square, over HTTP, when the detail makes them big enough to matter.
 3. Near and full levels, tried on Hugh Town's harbour front, then every building as the photo thread reads it.
 4. The cluster trial on one headland. If it wins, use it for carns, cliffs and boulders.
 

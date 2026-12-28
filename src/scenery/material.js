@@ -96,15 +96,3 @@ export function sceneryMaterial(env, textures) {
   };
   return m;
 }
-
-export function toGeometry(mesh) {
-  const a = mesh.arrays ? mesh.arrays() : mesh, g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.BufferAttribute(a.position, 3));
-  g.setAttribute('normal', new THREE.BufferAttribute(a.normal, 3));
-  g.setAttribute('color', new THREE.BufferAttribute(a.color, 3, true));
-  g.setAttribute('uv', new THREE.BufferAttribute(a.uv, 2));
-  g.setAttribute('face', new THREE.BufferAttribute(a.face, 2));
-  g.setAttribute('kind', new THREE.BufferAttribute(a.kind, 4, false));
-  g.setIndex(new THREE.BufferAttribute(a.index, 1));
-  return g;
-}

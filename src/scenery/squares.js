@@ -1,0 +1,82 @@
+// The built things of one square of the map, as packed arrays ready for the graphics card. No three.js objects and no page,
+// so it runs in squares-worker.js, in the page if workers fail, and in Node.
+import { DataUtils } from 'three/src/extras/DataUtils.js';
+import { addBuilding, unpack } from './buildings.js';
+import { addLandmarks } from './landmarks.js';
+import { Mesh } from './mesh.js';
+import { addQuays, quaysOf } from './quays.js';
+import { addWall } from './walls.js';
+
+export const NEAR = 250, WIDE = 1000; // m: a side of the squares things are built in close to, and far off
+export const FAR = 0, PLAIN = 1; // levels of detail
+
+const keyOf = (x, z, side) => `${Math.floor(x / side)},${Math.floor(z / side)}`;
+const sort = (list, side, at) => { const m = new Map(); for (const o of list) { const k = keyOf(...at(o), side); if (!m.has(k)) m.set(k, []); m.get(k).push(o); } return m; };
+const stands = (row, year) => !((row[1] && year < row[1]) || (row[2] && year >= row[2]));
+
+export class Squares {
+  // The files buildings.json, quays.json and walls.json, read.
+  constructor({ buildings, quays, walls }) {
+    this.quays = quays; this.rows = {};
+    const corner = (r) => [(r[3] + r[11][0]) / 10, (r[4] + r[11][1]) / 10], post = (w) => [w[1] / 10, w[2] / 10];
+    this.faced = walls.walls.filter((w) => w[0] === 1);
+    for (const side of [NEAR, WIDE]) this.rows[side] = sort(buildings.buildings, side, corner);
+    this.fields = sort(walls.walls.filter((w) => w[0] === 0), WIDE, post);
+    this.set = {};
+  }
+
+  // Landmarks, quays and faced walls: few, and the same at every level.
+  special(side, year) {
+    const old = this.set[side];
+    if (old?.year === year) return old.cells;
+    const cells = new Map(), into = { at: (x, z) => { const k = keyOf(x, z, side); if (!cells.has(k)) cells.set(k, new Mesh()); return cells.get(k); } };
+    addLandmarks(into, year); addQuays(into, quaysOf(this.quays, year), year);
+    for (const w of this.faced) addWall(into.at(w[1] / 10, w[2] / 10), w);
+    this.set[side] = { year, cells };
+    return cells;
+  }
+
+  // Which squares have anything in them in a year: { built: { side: [key] }, field: [key] }
+  keys(year) {
+    const on = (side) => [...new Set([...this.special(side, year).keys(), ...[...this.rows[side]].filter(([, rows]) => rows.some((r) => stands(r, year))).map(([k]) => k)])];
+    return { built: { [NEAR]: on(NEAR), [WIDE]: on(WIDE) }, field: [...this.fields.keys()] };
+  }
+
+  // kind 'built' or 'field'
+  build({ kind, key, side, level, year }) {
+    const m = new Mesh();
+    if (kind === 'field') for (const w of this.fields.get(key) ?? []) addWall(m, w);
+    else {
+      append(m, this.special(side, year).get(key));
+      for (const r of this.rows[side].get(key) ?? []) if (stands(r, year)) addBuilding(m, unpack(r), level);
+    }
+    return pack(m);
+  }
+}
+
+function append(m, other) {
+  if (!other) return;
+  const at = m.vertices;
+  for (const k of ['position', 'normal', 'color', 'uv', 'face', 'kind']) for (const v of other[k]) m[k].push(v);
+  for (const i of other.index) m.index.push(at + i);
+}
+
+// 28 bytes a point in place of 47. Places are 16 bits either side of the middle, `scale` metres to 1.
+export function pack(m) {
+  const n = m.vertices, lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity], p = m.position;
+  for (let i = 0; i < p.length; i++) { const k = i % 3; if (p[i] < lo[k]) lo[k] = p[i]; if (p[i] > hi[k]) hi[k] = p[i]; }
+  const middle = lo.map((v, i) => (v + hi[i]) / 2), scale = Math.max(...hi.map((v, i) => (v - lo[i]) / 2), 1);
+  const position = new Int16Array(n * 4), normal = new Int8Array(n * 4), color = new Uint8Array(n * 4), face = new Uint16Array(n * 2);
+  let radius = 0;
+  for (let i = 0; i < n; i++) {
+    let d = 0;
+    for (let k = 0; k < 3; k++) {
+      const v = p[i * 3 + k] - middle[k]; d += v * v;
+      position[i * 4 + k] = Math.round((v / scale) * 32767); normal[i * 4 + k] = Math.round(m.normal[i * 3 + k] * 127); color[i * 4 + k] = m.color[i * 3 + k];
+    }
+    radius = Math.max(radius, d);
+    for (let k = 0; k < 2; k++) face[i * 2 + k] = DataUtils.toHalfFloat(m.face[i * 2 + k]);
+  }
+  return { middle, scale, radius: Math.sqrt(radius), position, normal, color, face, uv: new Float32Array(m.uv), kind: new Uint8Array(m.kind), index: n > 65535 ? new Uint32Array(m.index) : new Uint16Array(m.index) };
+}
+export const buffers = (a) => ['position', 'normal', 'color', 'face', 'uv', 'kind', 'index'].map((k) => a[k].buffer);
