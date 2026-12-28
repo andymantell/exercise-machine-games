@@ -3,12 +3,13 @@
 usage: place.py WORKDIR DTM.tif DSM.tif OUT.json
 The rasters are centimetres above the St Mary's Ordnance Datum; mean sea level is 0.29 m above it (tools/scilly).
 
-A row: [id, from, to, x, z, base, foot, wall, cover, openings, stacks, outline, blocks, faces, dormers]
+A row: [id, from, to, x, z, base, foot, wall, cover, openings, stacks, outline, blocks, faces, dormers, fronts]
   x, z, base, foot, outline and block lengths in decimetres; from/to are years (0 = not known);
   stacks: x, z, top, kind (0 granite, 1 brick, 2 as the walls) each; blocks: x, z, angle in milliradians, l, w,
   roof (0 flat, 1 gable, 2 hip, 3 lean-to), quarter turns, eave, ridge each; faces: a digit for each edge of the
   outline (0 joined to the next building, 1 gable end, 2 back or side, 3 front); dormers: x, z, the way they face in
-  milliradians, width, top above the base each.
+  milliradians, width, top above the base each; fronts, where a photograph shows them (fronts.json): edge of the
+  outline, then centimetres: middle along it, bottom above the base, width, height; and the kind, each.
 """
 import json
 import os
@@ -29,6 +30,29 @@ WORK, DTM, DSM, OUT = sys.argv[1:5]
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATUM = -0.29
 facts = json.load(open(f"{HERE}/facts.json"))
+
+
+fronts = json.load(open(f"{HERE}/fronts.json"))
+BANDS = ("brown", "slate", "bluegrey", "dark", "white", "granite", "grey")      # as in src/scenery/buildings.js
+
+
+def kind_of(name):
+    """A window by its number of lights 1 to 9, sashes 11 on, a plank door 20, glazed doors 31 on, a band of another finish 50 on."""
+    return 20 if name == "d" else 50 + BANDS.index(name) if name in BANDS else {"c": 0, "s": 10, "g": 30}[name[0]] + int(name[1:])
+
+
+def openings(ring, base, marks):
+    """Marks in game coordinates, put on the nearest wall."""
+    out = []
+    along = np.roll(ring, -1, 0) - ring
+    long = np.hypot(*along.T)
+    for x, z, y, w, h, name in marks:
+        t = (((np.array([x, z]) - ring) * along).sum(1) / np.maximum(long, 1e-6) ** 2).clip(0, 1)
+        off = np.hypot(*(ring + along * t[:, None] - [x, z]).T) + (long < w * 0.8) * 2
+        e = int(off.argmin())
+        if off[e] < 1.5:
+            out += [e] + [int(round(v * 100)) for v in (t[e] * long[e], y - base, w, h)] + [kind_of(name)]
+    return out
 
 
 class Raster:
@@ -292,6 +316,7 @@ for k, (b, (centre, own)) in enumerate(zip(buildings, found)):
          (dm(cx) - X, dm(cz) - Z, int(round(a * 1000)), dm(l), dm(w), ROOFS.index(r["roof"]), r["turn"], dm(r["eave"]), dm(r["ridge"]))],
         faces(ring - move, k, [(b[0] - move[0], b[1] - move[1], *b[2:]) for b in blocks]),
         [v for x, z, a, w, top in out for v in (dm(x) - X, dm(z) - Z, int(round(a * 1000)), dm(w), dm(top))],
+        *([openings(ring, base, fronts[str(int(re.sub(r"\D", "", ref)))])] if re.sub(r"\D", "", ref) in fronts else []),
     ])
 json.dump({"source": "Footprints (c) OpenStreetMap contributors, ODbL. Heights: Environment Agency LiDAR, OGL v3.", "buildings": rows},
           open(OUT, "w"), separators=(",", ":"))
