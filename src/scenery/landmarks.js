@@ -104,7 +104,7 @@ function trigPillar(m) { // the standard concrete one, about 1.2 m high; its pla
 
 // The ruin east of the Daymark and the concrete slab by it. Where the walls stand is off the map and the LiDAR; their tops, off
 // the same photograph. What the building was is not known here.
-function ragged(m, line, tops, w = 0.55, foot = 0.6) { // line: [x, z, ground]; tops: how high it stands, evenly along each stretch
+function ragged(m, line, tops, w = 0.55, foot = 0.6, look = GRANITE) { // line: [x, z, ground]; tops: how high it stands, evenly along each stretch
   for (let i = 1; i < line.length; i++) {
     const [x0, z0, y0] = line[i - 1], [x1, z1, y1] = line[i], len = Math.hypot(x1 - x0, z1 - z0), nx = -(z1 - z0) / len, nz = (x1 - x0) / len, n = Math.max(3, Math.round(len / 0.28)), t = tops[i - 1];
     const high = (s) => { const k = s * (t.length - 1), j = Math.min(t.length - 2, Math.floor(k)); return t[j] + (t[j + 1] - t[j]) * (k - j); };
@@ -113,7 +113,7 @@ function ragged(m, line, tops, w = 0.55, foot = 0.6) { // line: [x, z, ground]; 
       const P = (side, d, up) => [x + nx * side * d, up, z + nz * side * d];
       return [P(-1, w / 2 + 0.05 * q(1), y - foot), P(-1, w * 0.42 + 0.05 * q(1.7), h + 0.12 * q(1.3)), P(1, w * 0.42 + 0.05 * q(2.3), h + 0.12 * q(1.9)), P(1, w / 2 + 0.05 * q(0.7), y - foot)];
     });
-    const face = (a, b, c) => m.poly([a, b, c], GRANITE), quad = (a, b, c, d) => { face(a, b, c); face(a, c, d); };
+    const face = (a, b, c) => m.poly([a, b, c], look), quad = (a, b, c, d) => { face(a, b, c); face(a, c, d); };
     for (let k = 0; k < n; k++) { const a = post[k], b = post[k + 1]; for (let e = 0; e < 3; e++) quad(a[e], a[e + 1], b[e + 1], b[e]); }
     const [a, b] = [post[0], post[n]]; quad(a[3], a[2], a[1], a[0]); quad(...b);
   }
@@ -191,6 +191,28 @@ function starCastle(m) { // 1593: the house, its eight-pointed curtain wall, and
   m.box({ ...look, l: 2.6, w: 3.4, y0: 33.5, y1: 41.6, ...DRESSED });
   hall(m, { a, u: [gx * c + gz * s - 1.5, gx * c + gz * s + 1.5], v: [-gx * s + gz * c - 1.9, -gx * s + gz * c + 1.9], foot: 41.5, eave: 41.7, ridge: 42.6, roof: 2 });
   bellcote(m, a, gx * c + gz * s, -gx * s + gz * c - 3.4, 40, 44, 1.7);
+}
+
+// The Old Blockhouse, 1548-52: a gun platform on a crag, its far wall and the room built against it still standing. The plan is
+// Historic England's (list entry 1013662) fitted to the LiDAR: platform 21 m up, thick walls broken down on the sea's sides.
+function oldBlockhouse(m) {
+  const worn = (look) => ({ ...look, color: look.color.map((c) => c * 0.68) }), OLD = worn(GRANITE), PAVED = worn(DRESSED); // four and a half centuries of lichen: by eye off the photographs
+  const y = 21, W = [-271, -5467.2], N = [-263.2, -5470.9], E = [-261.6, -5465], S = [-265, -5460.5], thick = 0.95, len = Math.hypot(S[0] - W[0], S[1] - W[1]), a = Math.atan2(S[1] - W[1], S[0] - W[0]);
+  const along = (d, out = 0) => [W[0] + d * Math.cos(a) - out * Math.sin(a), W[1] + d * Math.sin(a) + out * Math.cos(a)], at = (p, h = y) => [p[0], p[1], h]; // d from the west corner down the south-west wall; out is away from the platform
+  m.poly([W, S, E, N].map(([x, z]) => [x, y, z]), PAVED);
+  m.poly([W, N, E, S].map(([x, z]) => [x, y - 0.02, z]), PAVED);
+  ragged(m, [at(W), at(N)], [[2, 0.9, 0.45, 0.5, 0.35, 0.5, 0.4]], thick, 4, OLD);
+  ragged(m, [at(N), at(E)], [[0.4, 0.3, 0.15, 0.3, 0.2, 0.35]], thick, 6.5, OLD);
+  ragged(m, [at(E), at(S)], [[0.35, 0.5, 0.45, 0.8, 1.6, 2.2]], thick, 5, OLD);
+  ragged(m, [at(W), at(along(2))], [[1.9, 2.3, 2.2, 2.2]], thick, 3, OLD); // the wall with the doorway, 1.4 m wide and 1.8 m high under one slab
+  ragged(m, [at(along(3.4)), at(S)], [[2.2, 2, 1.9, 2.3, 2.2, 2.4, 2.3]], thick, 3, OLD);
+  const box = (d, out, l, w, y0, y1, look = OLD) => { const [x, z] = along(d, out); m.box({ x, z, a, l, w, y0, y1, ...look }); };
+  box(2.7, 0, 1.4, thick, 18, y - 0.18);
+  box(2.7, 0, 2.1, thick, y + 1.62, y + 2.12);
+  for (let i = 0; i < 7; i++) box(2.7, thick / 2 + 0.15 + i * 0.3, 1.4, 0.32, 17.8, y - 0.4 - i * 0.3, PAVED);
+  const [p, q, r, t] = [[3.85, 0.3], [3.85, 3.35], [7.9, 3.35], [7.9, 0.3]].map((c) => along(...c)); // the later room, 3.5 by 2.6 m inside, its lean-to roof gone
+  ragged(m, [at(p, 18.8), at(q, 18.6), at(r, 18.6), at(t, 18.7)], [[3.9, 3, 2.5], [2.6, 2.9, 2.4, 3.2, 3.6, 3.3], [3.2, 3.6, 4.2]], 0.6, 1.2, OLD);
+  box(len - 0.45, 0.35, 0.9, 0.9, y, y + 2.75); // the chimney in the south corner
 }
 
 function cromwellsCastle(m) { // 1651-2, the gun platform on its seaward side added later
@@ -360,6 +382,7 @@ export const LANDMARKS = [
   { name: 'St Agnes Lighthouse', from: 1680, at: [-1980, 1798], make: stAgnesLight },
   { name: 'Peninnis Lighthouse', from: 1911, at: [1106, 628], make: peninnis },
   { name: 'Star Castle', from: 1593, at: [-76, -643], make: starCastle },
+  { name: 'Old Blockhouse', from: 1552, at: [-266, -5466], make: oldBlockhouse },
   { name: "Cromwell's Castle", from: 1652, at: [-1817, -5968], make: cromwellsCastle },
   { name: 'Garrison Tower', from: 0, at: [-198, -334], make: (m) => plainTower(m, { x: -198.4, z: -334.1, r: 2.65, foot: 40, top: 50.4, merlons: 9, windows: [[1, 47.4, 0.6, 0.8], [3.6, 47.4, 0.6, 0.8], [5.2, 43.8, 0.6, 0.8]] }) },
   { name: 'Telegraph Tower', from: 1803, at: [1256, -2063], make: telegraphTower },

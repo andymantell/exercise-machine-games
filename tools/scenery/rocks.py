@@ -36,13 +36,15 @@ beach = np.zeros_like(rock)
 beach[::CELL, ::CELL] = ndimage.binary_opening(is_("sand")[::CELL, ::CELL], iterations=3)
 by_beach = (near(beach, 45) & ~is_("sand", "none", "weedy")[::CELL, ::CELL]) | (near(is_("dune"), 12) & is_("sand")[::CELL, ::CELL])
 open_ground &= ~(is_("dune") | np.kron(by_beach, np.ones((CELL, CELL), bool)))
+here = os.path.dirname(os.path.abspath(__file__))
+burn = lambda rings, grow=0: rasterize([(Polygon([(p[0] - X0, p[1] - Z0) for p in r]).buffer(grow), 1) for r in rings], rock.shape, dtype="u1") > 0
+rock |= burn([a["ring"] for a in json.load(open(f"{here}/ground_traced.json"))["areas"] if a.get("boulders")])
 h = read(DTM)
 top = read(DSM)
 h = np.where(rock & (top - h < 4), np.maximum(h, top), h)  # the ground model shaves boulders off; the surface has them
-ring = [(Polygon([(p[0] - X0, p[1] - Z0) for p in q["ring"]]).buffer(7), 1) for q in json.load(open(f"{OUT}/quays.json"))["quays"]]
-quay = rasterize(ring, h.shape, dtype="u1") > 0
-traced = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "slabs_traced.json")))["slabs"]  # drawn by slabs.py
-traced = rasterize([(Polygon([(p[0] - X0, p[1] - Z0) for p in s["ring"]]).buffer(0.7), 1) for s in traced], h.shape, dtype="u1") > 0
+BLOCKHOUSE = [(-271.6, -5467.5), (-263, -5471.7), (-260.9, -5465), (-264.6, -5459.6), (-268.3, -5457.2), (-271.2, -5461)]  # on its crag: landmarks.js
+quay = burn([q["ring"] for q in json.load(open(f"{OUT}/quays.json"))["quays"]], 7) | burn([BLOCKHOUSE])
+traced = burn([s["ring"] for s in json.load(open(f"{here}/slabs_traced.json"))["slabs"]], 0.7)  # drawn by slabs.py
 
 d = h - ndimage.gaussian_filter(h, 3)
 peak = (d == ndimage.maximum_filter(d, 3)) & (h > -1.0) & ~quay & ~traced

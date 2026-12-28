@@ -1,11 +1,5 @@
 {
  "buildings": {
-  "w232670316": {
-   "wall": "granite",
-   "cover": "felt",
-   "open": 0,
-   "nostacks": true
-  },
   "w886820247": {
    "wall": "limewash",
    "cover": "felt",
@@ -3585,6 +3579,7 @@
   "w112445625": "src/scenery/landmarks.js",
   "w232665378": "src/scenery/landmarks.js",
   "w241990427": "src/scenery/landmarks.js",
-  "w1307667893": "src/scenery/landmarks.js"
+  "w1307667893": "src/scenery/landmarks.js",
+  "w232670316": "src/scenery/landmarks.js"
  }
 }
