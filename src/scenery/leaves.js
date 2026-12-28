@@ -2,7 +2,7 @@
 // lumps that plants.js draws farther off. The few hundred nearest are found again as the camera moves; the lumps still cast their shadows.
 import * as THREE from 'three';
 
-const NEAR = 90, HALF = 16, MOST = 2400; // metres out; how many times its own radius off a plant gets plainer; and the most there is room for
+const NEAR = 90, HALF = 16, MOST = 5000; // metres out; how many times its own radius off a plant gets plainer; and the most there is room for
 const rand = (n) => { const s = Math.sin(n * 91.7 + 47.3) * 43758.5453; return s - Math.floor(s); };
 
 // Four sprays in one picture: broad leaves, pine needles, small leaves, and long narrow ones. Red is how light a leaf is, green how yellow, blue its lean.
@@ -87,11 +87,11 @@ function material(env) {
         if (vLeaf > 1.5) diffuseColor.rgb = vec3(0.085, 0.07, 0.052);
         else if (vLeaf > 0.5) {
           spray = texture2D(uLeaves, vSpray); if (spray.a * (1.0 + max(0.0, level) * 0.3) < 0.45) discard; // leaves shrink away in the small pictures unless let count for more
-          diffuseColor.rgb *= 0.35 + 2.1 * spray.r * spray.r; diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1.45, 1.12, 0.62), spray.g * spray.g * 0.7);
+          diffuseColor.rgb *= (0.35 + 2.4 * spray.r * spray.r) * vec3(1.22, 1.1, 0.72); diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1.45, 1.12, 0.62), spray.g * spray.g * 0.7);
         }`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
         normal = normalize(normalize(vNormal) + (vLeaf > 0.5 && vLeaf < 1.5 ? vec3(spray.b - 0.5, spray.g - 0.5, 0.0) * 0.9 : vec3(0.0)));`)
-      .replace('#include <opaque_fragment>', `outgoingLight += diffuseColor.rgb * uSkyHorizon * 0.32;
+      .replace('#include <opaque_fragment>', `outgoingLight += diffuseColor.rgb * uSkyHorizon * 0.32; if (vLeaf > 0.5 && vLeaf < 1.5) outgoingLight += uSkyHorizon * 0.035 * smoothstep(0.55, 0.95, spray.r) * vColor.g; // the shine of a waxy leaf
         #if NUM_DIR_LIGHTS > 0
           if (vLeaf > 0.5 && vLeaf < 1.5) outgoingLight += diffuseColor.rgb * vec3(1.1, 1.15, 0.45) * directionalLights[0].color * 0.22 * pow(max(dot(-normalize(vViewPosition), directionalLights[0].direction), 0.0), 2.0) * vColor.g; // sun through the leaves
         #endif
@@ -110,7 +110,7 @@ export class CloseLeaves {
   // blocks: { kind, at (a sphere), full: { instanceMatrix, instanceColor } of every plant in it }
   // finer: how much this machine can take (app/detail.js)
   update(eye, blocks, finer = 1) {
-    const r = this.reach.value, far = NEAR * Math.min(1.3, Math.max(0.4, finer)), most = Math.round(Math.min(MOST, 1100 * finer));
+    const r = this.reach.value, far = NEAR * Math.min(2.2, Math.max(0.4, finer)), most = Math.round(Math.min(MOST, 1100 * finer));
     if (r.w && finer === this.finer && Math.hypot(eye.x - r.x, eye.y - r.y, eye.z - r.z) < 2) return;
     this.finer = finer; const found = [];
     for (const b of blocks) {
