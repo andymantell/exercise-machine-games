@@ -47,7 +47,9 @@ def tagged(key, *values):
 
 s2 = np.load(f"{WORK}/s2.npy")
 bright = np.kron(s2.mean(0) * 1.3 + 0.01, np.ones((8 // CELL, 8 // CELL)))
-land = height > 2.7                                 # about the top of the shore: springs reach 2.5 m above mean level
+low = ndimage.label(height <= 2.7)[0]               # about the top of the shore: springs reach 2.5 m above mean level
+land = low != low[0, 0]                             # low fields behind a bank are land too: only what the sea can reach is shore
+hollow = land & (low > 0)
 shore = ~land
 seabed = ndimage.zoom(np.nan_to_num(np.load(f"{WORK}/seabed.npy"), nan=-1), 8 // CELL, order=1, grid_mode=True, mode="nearest")    # how much of it is sand
 seabed[seabed < 0] = np.nan
@@ -98,6 +100,9 @@ cover[under & (seabed > 0.28) & (seabed <= 0.6)] = C["weedy"]
 
 for a in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "ground_traced.json")))["areas"]:
     cover[burn([Polygon([(x, -z) for x, z in a["ring"]])]) & (cover != C["rock"])] = C[a["kind"]]
+
+# The game bares any wild ground this low to the rock, as on a shore. Behind a bank it is pasture.
+cover[hollow & np.isin(cover, [C[k] for k in ("rough", "grass", "heath", "bracken", "dune", "rock")])] = C["field"]
 
 # Colour: each class takes its share from the satellite pixels it fills most.
 total, weight = np.zeros((3, n, n), "f4"), np.zeros((n, n), "f4")

@@ -105,10 +105,10 @@ export async function groundMaterial(env, stones = false) {
           float black = smoothstep(2.1, 2.7, y) * (1.0 - smoothstep(3.2, 4.4, y)), orange = smoothstep(3.6, 4.6, y) * (1.0 - smoothstep(9.0, 16.0, y)) * smoothstep(0.5, 0.75, mid.b + 0.25 * close.r);
           stone = mix(stone, vec3(0.055, 0.052, 0.048) * (0.6 + h), black * 0.55);
           stone = mix(stone, stone * vec3(1.14, 0.97, 0.8), smoothstep(0.4, 1.2, y) * (1.0 - smoothstep(2.2, 3.2, y)) * 0.8); // golden below, pale grey above: so they show from the air
-          stone = mix(stone, vec3(dot(stone, vec3(0.36, 0.36, 0.28))) * vec3(1.12, 1.07, 0.99), smoothstep(2.8, 4.2, y) * (1.0 - smoothstep(6.0, 10.0, y)) * 0.45);
-          stone *= 1.0 - 0.22 * smoothstep(6.0, 12.0, y) * (0.4 + broad.r); // higher up it is darker with lichen and heath in the joints
+          stone = mix(stone, vec3(dot(stone, vec3(0.36, 0.36, 0.28))) * vec3(1.13, 1.05, 0.93), smoothstep(2.8, 5.0, y) * 0.75); // grey with lichen from the spray up
+          stone *= 1.0 - 0.5 * smoothstep(0.42, 0.62, mid.b * 0.6 + broad.r * 0.4) * smoothstep(2.6, 4.0, y) * (1.0 - smoothstep(11.0, 17.0, y)); // black lichen in broad patches over the lower cliffs
           stone = mix(stone, c, smoothstep(0.42, 0.62, broad.b * 0.5 + mid.r * 0.5) * smoothstep(7.0, 12.0, y) * 0.6 * ${stones ? '0.0' : '1.0'});
-          stone *= 1.0 - 0.3 * (1.0 - smoothstep(1.6, 2.4, y)); // barnacles and damp
+          stone *= 1.0 - 0.42 * (1.0 - smoothstep(1.6, 3.0, y)); // barnacles and damp
           stone = mix(stone, vec3(0.42, 0.25, 0.06) * (0.4 + h), orange * 0.32);
           float weed = 1.0 - smoothstep(-0.2, 0.9, y + (b - 0.5) * 1.2);
           stone = mix(stone, mix(vec3(0.075, 0.062, 0.02), vec3(0.03, 0.028, 0.016), close.b) * (0.7 + 0.8 * close.a), weed * 0.93);
@@ -117,7 +117,7 @@ export async function groundMaterial(env, stones = false) {
         }
         if (rock < 1.0) {
           vec3 d = c;
-          if (kind == 1.0) { d *= 0.94 + 0.1 * close.a; float wet = 1.0 - smoothstep(0.2, 1.6, y); d *= mix(vec3(1.0), vec3(0.72, 0.67, 0.6), wet); // wet sand
+          if (kind == 1.0) { d *= 0.94 + 0.1 * close.a; float wet = 1.0 - smoothstep(0.2, 1.6, y); d *= mix(vec3(1.0), vec3(0.66, 0.61, 0.54), wet); // wet sand
             float line = smoothstep(0.5, 0.75, close.b * 0.7 + mid.b * 0.4) * smoothstep(1.95, 2.1, y) * (1.0 - smoothstep(2.2, 2.4, y)); d = mix(d, vec3(0.10, 0.08, 0.05), line * 0.5); } // the strand line
           else if (kind == 2.0) { d *= 0.45 + 0.85 * close.g; bump = close.g * 0.5; float weed = 1.0 - smoothstep(-0.2, 0.8, y); d = mix(d, vec3(0.05, 0.042, 0.018), weed * 0.85); }
           else if (kind == 4.0) { d *= 0.55 + 0.9 * close.b; d = mix(d, vec3(0.10, 0.045, 0.05) * (0.5 + close.b), mix(smoothstep(0.5, 0.62, mid.b), 0.4, even) * 0.35); bump = close.b * 0.5; }
