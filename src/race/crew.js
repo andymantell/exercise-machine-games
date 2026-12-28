@@ -114,6 +114,7 @@ const HAIR = ['#3a2a1e', '#1f1a17', '#6b4a2c', '#a5803f', '#8a8178', '#4b3424'];
 
 const PER = { torso: 1, neck: 1, head: 1, hairShort: 1, hairLong: 1, upperArm: 2, sleeve: 2, foreArm: 2, hand: 2, thigh: 2, shorts: 2, shin: 2, foot: 2 };
 
+const ROOM = 14, FAR = 2500; // m: round a gig, her crew and their shadow; and beyond this nobody can be made out
 const UP = new THREE.Vector3(0, 1, 0), ABOUT = new THREE.Quaternion(0, 1, 0, 0); // facing the other way
 const v = () => new THREE.Vector3();
 
@@ -123,7 +124,7 @@ export class Crews {
     this.gigs = gigs;
     this.group = new THREE.Group();
     const n = gigs.length * 7;
-    this.mesh = {};
+    this.mesh = {}; this.shown = ''; this.frustum = new THREE.Frustum(); this.ball = new THREE.Sphere(new THREE.Vector3(), ROOM);
     const skins = { cloth: figureMaterial('cloth'), limbCloth: figureMaterial('limbCloth'), hair: figureMaterial('hair'), skin: figureMaterial('skin') };
     for (const [k, geo] of Object.entries(figureParts())) {
       const mesh = new THREE.InstancedMesh(geo, skins[k === 'torso' ? 'cloth' : /sleeve|shorts/.test(k) ? 'limbCloth' : /hair/.test(k) ? 'hair' : 'skin'], n * PER[k]);
@@ -149,6 +150,7 @@ export class Crews {
         this.people.push({ long: rnd() < 0.3, size: new THREE.Vector3(0.95 + 0.1 * rnd(), 0.95 + 0.1 * rnd(), 0.97 + 0.06 * rnd()), build: 0.94 + 0.13 * rnd() });
       }
     });
+    this.worn = Object.fromEntries(Object.entries(this.mesh).map(([k, m]) => [k, m.instanceColor.array.slice()])); // by gig: what each wears
     this.fx = v(); this.wrist = v(); this.fy = v(); this.fz = v(); this.a = v(); this.b = v(); this.c = v(); this.d = v(); this.e = v(); this.hip = v(); this.sh = v(); this.q = new THREE.Quaternion(); this.q2 = new THREE.Quaternion();
     this.m = new THREE.Matrix4(); this.one = v(); this.h1 = v(); this.h2 = v(); this.x = v(); this.y = v(); this.z = v();
   }
@@ -177,13 +179,26 @@ export class Crews {
     this.put(k, i, a, this.q, this.one.set(1, l, 1), world);
   }
 
+  // Which gigs' crews to draw: those the camera may see. They are drawn from the front of the list, so their colours are put there too.
+  choose(camera) {
+    const all = this.gigs.map((_, g) => g);
+    if (!camera) return all;
+    camera.updateMatrixWorld(); this.frustum.setFromProjectionMatrix(this.m.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
+    return all.filter((g) => { this.ball.center.setFromMatrixPosition(this.gigs[g].rig.model.matrixWorld); return this.ball.center.distanceTo(camera.position) < FAR && this.frustum.intersectsSphere(this.ball); });
+  }
+
+  // camera: whose view the crews are for; without it all are drawn.
   // hide: { gig, who } the person whose eyes the camera is in (who: 0 the cox, 1 to 6 a rower), or null.
-  update(hide = null) {
-    const { hip, sh, h1, h2, a, b, one } = this;
-    this.gigs.forEach(({ rig }, g) => {
-      const world = rig.model.matrixWorld;
+  update(hide = null, camera = null) {
+    const { hip, sh, h1, h2, a, b, one } = this, list = this.choose(camera), key = list.join();
+    if (key !== this.shown) {
+      this.shown = key;
+      for (const k in this.mesh) { const m = this.mesh[k], w = 7 * PER[k] * 3; list.forEach((g, i) => m.instanceColor.array.set(this.worn[k].subarray(g * w, (g + 1) * w), i * w)); m.instanceColor.needsUpdate = true; m.count = list.length * 7 * PER[k]; m.visible = m.count > 0; }
+    }
+    list.forEach((g, slot) => {
+      const { rig } = this.gigs[g], world = rig.model.matrixWorld;
       for (let i = 0; i < 7; i++) {
-        const at = g * 7 + i, who = this.people[at], cox = i === 0, seat = cox ? rig.cox : rig.seats[i];
+        const at = slot * 7 + i, who = this.people[g * 7 + i], cox = i === 0, seat = cox ? rig.cox : rig.seats[i];
         const gone = !seat || (hide && hide.gig === g && hide.who === i);
         if (!seat) { for (const k in PER) for (let j = 0; j < PER[k]; j++) this.put(k, at * PER[k] + j, a.set(0, 0, 0), this.q.identity(), one.setScalar(0), world); continue; }
         // Rowers face the stern, the cox the bow. f: the way they face along z.
