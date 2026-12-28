@@ -25,7 +25,7 @@ export async function createScenery(ctx, geography) {
   const [buildings, quayFile, walls, plants, ground, stone, slabs] = await Promise.all([file('buildings.json').then((r) => r.json()), file('quays.json').then((r) => r.json()), file('walls.json').then((r) => r.json()), createPlants(ctx, file), groundMaterial(ctx.env), groundMaterial(ctx.env, true), file('slabs.json').then((r) => r.json())]);
   const rocks = await createRocks(file, stone);
   const canvas = ctx.renderer?.domElement;
-  const built = new BuiltStream({ files: { buildings, quays: quayFile, walls }, material: sceneryMaterial(ctx.env, makeTextures()), group, tall: () => canvas?.height || 1080 });
+  const built = new BuiltStream({ files: { buildings, quays: quayFile, walls }, material: sceneryMaterial(ctx.env, makeTextures()), group, tall: () => (canvas?.height || 1080) * (ctx.detail?.finer ?? 1) });
   await built.begin(ctx.year);
   plants.group.name = 'plants'; rocks.group.name = 'rocks';
   group.add(plants.group, rocks.group, createSlabs(slabs, stone));

@@ -5,7 +5,7 @@ import { CLOSE, DETAIL, FAR, NEAR, PLAIN, Squares, WIDE } from './squares.js';
 
 const WALLS_SEEN = 2200; // m: a field wall is less than a pixel high beyond this
 const SMALLEST = 1; // m: what the far level leaves out or guesses is about this big, so it takes over where that is a pixel
-const LEAST = 700, MOST = 6000; // m: and never nearer or further than these
+const LEAST = 350, MOST = 6000; // m: and never nearer or further than these
 const DEPTH = 0.1, DETAIL_LEAST = 60, DETAIL_MOST = 1500; // m: how far a window is set back, and the same limits for drawing it so
 const HOLD = 1.15, LET_GO = 1.6; // a square is kept this much past its reach, on show and then in memory
 const AT_ONCE = 2; // squares asked of the worker at a time, so that a nearer one can still go first
