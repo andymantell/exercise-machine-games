@@ -1,4 +1,5 @@
-"""Clear Sentinel-2 passes -> WORKDIR/s2.npy, what the ground looks like in summer, and WORKDIR/season.npy, how it changes.
+"""Clear Sentinel-2 passes -> WORKDIR/s2.npy, what the ground looks like in summer, WORKDIR/season.npy, how it changes, and
+WORKDIR/passes.npy, the four summer passes by themselves for seabed.py (red, green, blue, near infrared).
 
 usage: satellite.py WORKDIR. Contains modified Copernicus Sentinel data 2018, 2021, 2022 and 2024.
 s2.npy: red, green, blue reflectance, the middle one of four June and July passes.
@@ -37,4 +38,5 @@ bands = bands.reshape(-1, 4, *bands.shape[1:])
 summer, march = np.median(bands[:4], 0), bands[4:].min(0)
 green = lambda a: (a[3] - a[0]) / (a[3] + a[0] + 1e-3)
 np.save(f"{sys.argv[1]}/s2.npy", summer[:3])
+np.save(f"{sys.argv[1]}/passes.npy", bands[:4])
 np.save(f"{sys.argv[1]}/season.npy", np.stack([green(summer), green(summer) - green(march)]))
