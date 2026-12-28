@@ -63,21 +63,21 @@ export async function createWorld(host, { say, onPick, onPhoto }) {
   }
 
   // Photographs hung in the air where they were taken: a thumbnail that always faces the viewer, and lines for what its camera saw.
-  const hangs = new THREE.Group(), shots = new Map(), loader = new THREE.TextureLoader(); aloft = new THREE.Scene(); aloft.add(hangs); // drawn after the sea, which would mirror them
+  const hangs = new THREE.Group(), shots = new Map(), loader = new THREE.TextureLoader(); const aloft = new THREE.Scene(); aloft.add(hangs); // drawn after the sea, which would mirror them
   const rim = new THREE.SpriteMaterial({ color: 0xffffff, toneMapped: false, fog: false }), sight = new THREE.LineBasicMaterial({ color: 0xffd400, toneMapped: false, fog: false });
   function drop(id) { const s = shots.get(id); if (!s) return; hangs.remove(s.group); s.face.material.map?.dispose(); s.face.material.dispose(); s.lines.geometry.dispose(); shots.delete(id); }
-  // list: [{ id, src, eye: [x, y, z, x, y, z], deg, shape: width over height }]
+  // list: [{ id, src, eye: [x, y, z, x, y, z], name, deg, shape: width over height }]
   function photos(list) {
     const keep = new Set(list.map((p) => p.id)); for (const id of [...shots.keys()]) if (!keep.has(id)) drop(id);
     for (const p of list) {
-      const key = JSON.stringify([p.eye, p.deg, p.src]); if (shots.get(p.id)?.key === key) continue; drop(p.id);
+      const key = JSON.stringify([p.eye, p.deg, p.src, p.name]); if (shots.get(p.id)?.key === key) continue; drop(p.id);
       const map = loader.load(p.src); map.colorSpace = THREE.SRGBColorSpace;
       const group = new THREE.Group(), face = new THREE.Sprite(new THREE.SpriteMaterial({ map, toneMapped: false, fog: false })), back = new THREE.Sprite(rim), eye = new THREE.Vector3().fromArray(p.eye);
       const turn = new THREE.Matrix4().lookAt(eye, new THREE.Vector3().fromArray(p.eye, 3), camera.up), h = Math.tan(Math.min(100, p.deg) * Math.PI / 360), w = h * p.shape;
       const c = [[-w, -h], [w, -h], [w, h], [-w, h]].map(([x, y]) => new THREE.Vector3(x, y, -1).applyMatrix4(turn)), o = new THREE.Vector3();
       const lines = new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(c.flatMap((q, i) => [o, q, q, c[(i + 1) % 4]])), sight);
       face.userData.photo = p.id; face.renderOrder = 2; back.renderOrder = 1; back.raycast = () => {}; lines.raycast = () => {};
-      group.position.copy(eye); group.add(lines, back, face); hangs.add(group); shots.set(p.id, { group, face, back, lines, key, shape: p.shape });
+      group.position.copy(eye); group.add(lines, back, face); hangs.add(group); shots.set(p.id, { group, face, back, lines, key, shape: p.shape, name: p.name });
     }
   }
   const TALL = 64; // pixels, and smaller from far off
@@ -116,7 +116,7 @@ export async function createWorld(host, { say, onPick, onPhoto }) {
     const on = h && h.object.name === 'built' ? buildingAt(scenery.buildings, ctx.year, h.point.x, h.point.z) : null, id = on && on.replace('building ', '');
     choose(id); onPick(id, h && [h.point.x, h.point.z]);
   });
-  el.addEventListener('pointermove', (e) => { if (!e.buttons && e.pointerType === 'mouse') el.style.cursor = photoUnder(e) ? 'pointer' : ''; });
+  el.addEventListener('pointermove', (e) => { if (!e.buttons && e.pointerType === 'mouse') { const id = photoUnder(e); el.style.cursor = id ? 'pointer' : ''; el.title = id ? shots.get(id).name : ''; } });
   el.addEventListener('dblclick', (e) => { const h = hit(e); if (h && !photoUnder(e, h)) goto(h.point.x, h.point.z, Math.max(25, h.distance * 0.45), h.point.y); });
   const keys = new Set();
   addEventListener('keydown', (e) => { if (on && KEYS[e.code] && !/INPUT|TEXTAREA/.test(e.target.tagName) && !e.ctrlKey && !e.metaKey) { keys.add(e.code); trip = null; e.preventDefault(); } });
