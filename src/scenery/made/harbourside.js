@@ -8,7 +8,7 @@ import { drain, side } from './westfront.js';
 
 const paint = (hex) => ({ layer: LAYER.render, color: lin(hex) });
 const CREAM = { layer: LAYER.render, color: lin(0xe8dac6) }, WHITE = paint(0xe9e6de), HUNG = { layer: LAYER.slate, color: lin(0xb0a797) }, OLD = { layer: LAYER.slate, color: lin(0x77726b) }, NEW = { layer: LAYER.slate, color: lin(0x6d7074) }, PALE = { layer: LAYER.slate, color: lin(0x84918f) };
-const NAVY = paint(0x44557f), BLUE = paint(0x35609a), DARK = paint(0x201f20), IRON = paint(0x1b1c1f), GREY = paint(0x6e7175), STONE = { layer: LAYER.squared, color: lin(0xa89880) }, FELT = { layer: LAYER.concrete, color: lin(0x8f8d86) }, BOX = { layer: LAYER.sheet, color: lin(0x3f638f) }, YELLOW = paint(0xd9b23c), RED = paint(0xc8301f), TIMBER = { layer: LAYER.boards, color: lin(0x5b5147) }, SEAT = { layer: LAYER.boards, color: lin(0x5a4540) }, TREAD = { layer: LAYER.concrete, color: lin(0x968a78) };
+const NAVY = paint(0x44557f), BLUE = paint(0x42609a), DARK = paint(0x201f20), IRON = paint(0x1b1c1f), GREY = paint(0x6e7175), STONE = { layer: LAYER.squared, color: lin(0xa89880) }, FELT = { layer: LAYER.concrete, color: lin(0x8f8d86) }, BOX = { layer: LAYER.sheet, color: lin(0x3f638f) }, YELLOW = paint(0xd9b23c), RED = paint(0xc8301f), TIMBER = { layer: LAYER.boards, color: lin(0x5b5147) }, SEAT = { layer: LAYER.boards, color: lin(0x5a4540) }, TREAD = { layer: LAYER.concrete, color: lin(0x968a78) };
 const SASH = { split: [], vent: [0.5], grid: [3, 4] }, SLIM = { split: [], vent: [0.5], grid: [2, 4] }, SMALL = { split: [], vent: [0.5], grid: [3, 4] };
 
 // The survey's own directions: s metres along the front from its north end, t in from the quay. The frame runs from the south corner, o out to the harbour.
@@ -62,7 +62,7 @@ function front(m, f) {
   const on = (u0, u1, y0, y1, look, proud = 0.03) => m.box(f, u0, u1, 0, proud, y0, y1, look, { under: proud > 0.05 });
   for (const [u0, u1, y1, look] of [[1.9, 2.5, 5.85, NAVY], [4.42, 5.25, 5.85, DARK], [8.85, 9.6, 5.85, DARK], [17.8, 19.55, 5.8, DARK], [23.6, 26.1, 6.3, DARK], [27.8, 29.3, 6.12, DARK], [30.9, 31.5, 5.75, NAVY], [37.6, 40, 6.5, NAVY]]) on(u0, u1, 3.7, y1, look);
   on(23.5, 26.2, 6.3, 6.6, DARK, 0.07); on(27.6, 29.6, 6.12, 6.42, DARK, 0.07); on(26.1, 27.8, 3.6, 6.3, STONE, 0.04); on(29.3, 29.65, 3.6, 6.12, STONE, 0.04); // the entrance, a granite pier beside it
-  on(24.55, 28.8, 6.72, 7.38, BLUE, 0.1); lettering(m, f, 'THE HARBOURSIDE', { mid: 26.68, o: 0.112, y: 6.9, high: 0.3 });
+  on(24.55, 28.8, 6.72, 7.38, BLUE, 0.1); lettering(m, f, 'the harbourside', { mid: 26.68, o: 0.112, y: 6.88, high: 0.35, wide: 3.95 });
   m.box(f, 23.15, 24.35, 0.05, 0.28, 7.7, 9.35, GREY, { under: true }); // a tall grey box under the eaves
   if (m.level < 2) return;
   on(2.5, 2.72, 3.7, 5.9, LOOK.white, 0.04); on(4.95, 5.25, 3.7, 5.82, CREAM, 0.035); on(9.6, 9.78, 3.7, 5.9, LOOK.white, 0.04); on(30.9, 31.5, 5.85, 6.35, DARK); on(30.62, 30.9, 3.7, 6.4, LOOK.white, 0.04);
@@ -83,7 +83,7 @@ function bench(m, f, u, o) { // iron ends, boards for a seat and a back
 function ends(m, f) {
   const s = f.across(0, 0, -1), n = f.across(46, 0, 1); // the south end's u is this frame's o; the north end's runs in from the corner
   m.wall(s, { u0: -8, u1: 0, y0: 3.3, top: [[-8, 9.62], [0, 9.62]], look: CREAM });
-  m.box(s, -1.85, -0.6, 0, 0.03, 7.58, 9.05, LOOK.white); m.box(s, -7.45, -2.9, 0, 0.08, 7.75, 8.42, BLUE, { under: true }); lettering(m, s, 'THE HARBOURSIDE', { mid: -5.18, o: 0.09, y: 7.93, high: 0.32 });
+  m.box(s, -1.85, -0.6, 0, 0.03, 7.58, 9.05, LOOK.white); m.box(s, -7.45, -2.9, 0, 0.08, 7.75, 8.42, BLUE, { under: true }); lettering(m, s, 'the harbourside', { mid: -5.18, o: 0.09, y: 7.91, high: 0.36, wide: 4.25 });
   // the outside stair within its white wall, a way through under its landing
   const S = (u, y) => [u, 1.4, y], face = (pts) => m.flat(s, pts, [0, 1, 0], WHITE);
   face([S(-6.2, 3.3), S(-1.35, 3.3), S(-1.35, 7.6), S(-1.75, 7.6), S(-6.2, 4.05)]); face([S(-1.35, 6.0), S(-0.25, 6.0), S(-0.25, 7.6), S(-1.35, 7.6)]); face([S(-0.25, 3.3), S(0, 3.3), S(0, 7.6), S(-0.25, 7.6)]);

@@ -40,7 +40,7 @@ const PLANTS = {
   },
   // A bush: a dark lump inside a coat of leaves. The green ones get more, close to, from leaves.js.
   bush(m, x, y, z, size, seed, fine, tint = GREENS, low = 0.72, more = 1) {
-    const R = size * 0.62, H = size * low, sides = fine ? 8 : 5, dark = { layer: LAYER.render, color: lin(low < 0.5 ? 0x4c5c28 : 0x2c3a1c) }, dome = (i, k, s = 0.86) => { const a = (i / sides) * 6.2832 + seed, e = [1, 0.86, 0.5][k], j = 0.85 + 0.3 * rand(seed + i % sides + k * 9); return [x + Math.cos(a) * R * e * s * j, y - 0.15 + H * [0, 0.6, 0.93][k] * s, z + Math.sin(a) * R * e * s * j]; };
+    const R = size * 0.62, H = size * low, sides = fine ? 8 : 5, dark = { layer: LAYER.render, color: lin(low < 0.5 ? 0x4c5c28 : 0x3b4b25) }, dome = (i, k, s = 0.86) => { const a = (i / sides) * 6.2832 + seed, e = [1, 0.86, 0.5][k], j = 0.85 + 0.3 * rand(seed + i % sides + k * 9); return [x + Math.cos(a) * R * e * s * j, y - 0.15 + H * [0, 0.6, 0.93][k] * s, z + Math.sin(a) * R * e * s * j]; };
     if (fine || size * low >= 0.6) for (let i = 0; i < sides; i++) { for (let k = 0; k < 2; k++) m.poly([dome(i + 1, k), dome(i, k), dome(i, k + 1), dome(i + 1, k + 1)], dark); m.poly([dome(i + 1, 2), dome(i, 2), [x, y + H * 0.88, z]], dark); }
     if (!fine && size * low < 0.6) { const c = tint[(seed * 10 | 0) % tint.length].color; for (let i = 0; i < 5; i++) m.blade([dome(i + 1, 0), dome(i, 0), [x, y + H, z]], [0, 1, 0], { layer: LAYER.render, color: c }, [0.5, 0.5, 1]); return; } // from any way off, a patch of colour
     const n = Math.round((fine ? (low === 0.72 ? 60 : 210) : 20) * Math.min(5, size * size + 0.3) * more), w0 = (fine ? 0.07 : 0.2) * (0.75 + 0.25 * size);
@@ -53,6 +53,31 @@ const PLANTS = {
   creeper(m, x, y, z, size, seed, fine) { PLANTS.bush(m, x, y, z, size * 1.7, seed, fine, [0x6f8a3a, 0x8a9a44, 0x5f7a34, 0xa08a48, 0x7d9a48].map(flat), 0.3); },
   gazania(m, x, y, z, size, seed, fine) { PLANTS.bush(m, x, y, z, size, seed, fine, [0x7a8a5a, 0xf0b020, 0x6a7a48, 0xf4c040, 0xeca01c].map(flat), 0.3, 1.8); },
   mesem(m, x, y, z, size, seed, fine) { PLANTS.bush(m, x, y, z, size, seed, fine, [0x5f7a40, 0xd77fb6, 0xc85098, 0xdd90c0].map(flat), 0.3, 1.8); },
+  // The Canary palm: a thick ringed trunk and a full round head of feathers, each a rib with narrow leaves in a V either side; old ones hang dry.
+  palm(m, x, y, z, size, seed, fine) {
+    const bark = { layer: LAYER.rubble, color: lin(0x77654f) }, rings = []; for (let i = 0; i <= 8; i++) rings.push([0.34 - 0.06 * Math.min(1, i / 3) + (i === 8 ? 0.16 : 0), y - 0.2 + ((size + 0.2) * i) / 8]);
+    m.lathe({ x, z, sides: fine ? 11 : 6, rings: [...rings, [0.1, y + size + 0.35]], ...bark });
+    const n = fine ? 58 : 20, bits = fine ? 9 : 3, green = [0x4f6a34, 0x5f7a3a, 0x47602f].map(flat), dry = flat(0x8f7a4e);
+    for (let i = 0; i < n; i++) {
+      const q = rand(seed + i), k = (i + 0.5) / n, a = i * 2.39996 + q * 0.3, long = 3.3 + 0.7 * q, look = k > 0.93 ? dry : green[i % 3], c = Math.cos(a), s = Math.sin(a); let t = 0.12 + 1.75 * k, r = 0.12, h = size + 0.25 - 0.25 * k; const line = [[r, h, t]];
+      for (let j = 1; j <= bits; j++) { r += (Math.sin(t) * long) / bits; h += (Math.cos(t) * long) / bits; t += (fine ? 0.13 : 0.29) + 0.05 * q; line.push([r, h, t]); }
+      const P = ([u, v], side = 0, up = 0) => [x + c * u - s * side, y + v + up, z + s * u + c * side], w = (j) => 0.62 * Math.sin(Math.PI * Math.min(0.96, 0.16 + (0.84 * j) / bits));
+      for (let j = 0; j < bits; j++) {
+        m.blade([P(line[j], -0.025), P(line[j], 0.025), P(line[j + 1], 0.015), P(line[j + 1], -0.015)], [0, 1, 0], look);
+        for (const e of [1, -1]) {
+          if (!fine) { m.blade([P(line[j]), P(line[j + 1]), P(line[j + 1], e * w(j + 1) * 0.8, 0.1), P(line[j], e * w(j) * 0.8, 0.1)], unit(-s * e * 0.4, 0.9, c * e * 0.4), look, [0.5, 0.5, 1, 1]); continue; }
+          for (let g = 0; g < 4; g++) { // the leaves, leaning on towards the tip
+            const f = (j + g / 4) / bits, A = line[j], B = line[j + 1], at = [A[0] + ((B[0] - A[0]) * g) / 4, A[1] + ((B[1] - A[1]) * g) / 4], on = [at[0] + ((B[0] - A[0]) * bits) / long * 0.045, at[1] + ((B[1] - A[1]) * bits) / long * 0.045], l = w(f * bits), tip = [at[0] + Math.sin(A[2]) * l * 0.75, at[1] + Math.cos(A[2]) * l * 0.75];
+            m.blade([P(at), P(on), P(tip, e * l * 0.75, 0.12 - 0.3 * l * rand(seed + i * 7 + j + g))], unit(-s * e * 0.4, 0.9, c * e * 0.4), look, [0.45, 0.45, 1]);
+          }
+        }
+      }
+    }
+  },
+  poker(m, x, y, z, size, seed, fine) { // red hot pokers over a tuft of straps
+    PLANTS.agapanthus(m, x, y, z, size * 0.8, 0.31, false);
+    for (let i = 0; i < (fine ? 4 : 2); i++) { const a = rand(seed + i) * 6.28, X = x + 0.3 * Math.cos(a), Z = z + 0.3 * Math.sin(a), h = y + size * (0.95 + 0.25 * rand(seed + i * 3)); m.bar([x, y, z], [X, h, Z], 0.012, STEM, 4); m.lathe({ x: X, z: Z, sides: fine ? 7 : 4, rings: [[0.02, h - 0.02], [0.05, h + 0.02], [0.045, h + 0.14]], ...flat(0xe8c440) }); m.lathe({ x: X, z: Z, sides: fine ? 7 : 4, rings: [[0.045, h + 0.14], [0.03, h + 0.24], [0.005, h + 0.28]], ...flat(0xe07a2c) }); }
+  },
   // The cabbage palm of these gardens: a bare trunk that forks, a ball of narrow leaves on each head, dead ones hanging under.
   cordyline(m, x, y, z, size, seed, fine) {
     const bark = { layer: LAYER.rubble, color: lin(0x8a7a66) }, fork = size * 0.62, heads = size > 3.4 ? 3 : size > 3.1 ? 2 : 1;
@@ -110,6 +135,6 @@ export function plant(mesh, rows, level) {
     if (['dinghy', 'covered', 'launch', 'workboat', 'rib', 'kayak'].includes(what)) boat(mesh, { kind: what, hull: hull ?? 'white', x, y: y - 0.05 + (up ?? 0), z, long: size, turn, fine, heel: what === 'dinghy' && !up ? 0.12 : 0, engine: what !== 'covered' });
     else if (CLUTTER[kind]) { if (fine || BIG.has(kind)) CLUTTER[kind](mesh, x, y, z, size, turn, fine); }
     else if (THINGS[kind]) THINGS[kind](mesh, x, y, z, size, turn, fine);
-    else PLANTS[kind](mesh, x, y, z, size, rand(x * 3.1 + z * 7.7) * 50, fine);
+    else PLANTS[kind](mesh, x, y + (up ?? 0), z, size, rand(x * 3.1 + z * 7.7) * 50, fine);
   }
 }

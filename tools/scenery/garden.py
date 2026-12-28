@@ -1,6 +1,7 @@
 """Gardens: sets what gardens.json lists on the ground and scatters the plants of its beds.
 
-usage: garden.py DTM.tif   writes src/scenery/made/gardens.gen.js: { name: [[kind, x, z, y, size, turn or thickness, metres off the ground if any], ...] }
+usage: garden.py DTM.tif   writes src/scenery/made/gardens.gen.js: { name: [[kind, x, z, y, size, turn or thickness, metres off the ground if any], ...] },
+and { 'name line': [[x, z, y], ...] } for its `lines`
 """
 import json
 import os
@@ -43,9 +44,11 @@ for name, g in json.load(open(f"{here}/gardens.json")).items():
             kind, _, size = bed["what"][int(np.searchsorted(share, chance.random() * share[-1]))]
             rows.append([kind, x, z, at(x, z), size * chance.uniform(0.75, 1.25), chance.uniform(0, 6.28)])
     out[name] = [[k, *(round(float(v), 2) for v in r)] for k, *r in rows]
+    for line, points in g.get("lines", {}).items():  # kerbs, walls and the like, laid on the ground
+        out[f"{name} {line}"] = [[round(float(v), 2) for v in (x, z, at(x, z))] for x, z in points]
     print(name, len(rows))
 with open(f"{here}/../../src/scenery/made/gardens.gen.js", "w") as f:
-    f.write("// Made by tools/scenery/garden.py from gardens.json: [kind, x, z, y, size, turn, metres off the ground]. Do not edit.\nexport default {\n")
+    f.write("// Made by tools/scenery/garden.py from gardens.json: [kind, x, z, y, size, turn, metres off the ground]; a line is [x, z, y]. Do not edit.\nexport default {\n")
     for name, rows in out.items():
-        f.write(f"  {name}: [\n" + "".join(f"    {json.dumps(r)},\n" for r in rows) + "  ],\n")
+        f.write(f"  {json.dumps(name)}: [\n" + "".join(f"    {json.dumps(r)},\n" for r in rows) + "  ],\n")
     f.write("};\n")
