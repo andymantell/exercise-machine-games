@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { angleOf, holds, paneAngle, photoAngle, readCamera, seaOf, tideWords, toGame } from '../tools/photomap/page/camera.js';
+import { gather, reach, sidesOf, tally, words } from '../tools/photomap/page/covers.js';
 
 // A JPEG's opening, with what a drone writes: made here, as no photo of Andy's goes in the repo.
 function drone() {
@@ -48,4 +49,16 @@ test('the page says what the tide was doing in a photo', () => {
   assert.match(tideWords({ taken: '2018-06-27' }), /not known/);
   assert.equal(tideWords({}), '');
   assert.equal(seaOf({ taken: '2018-06-27' }), null);
+});
+
+test('a building says which photos show it and which sides none does', () => {
+  const eye = [0, 50, 0, 1, 40, 1], photos = new Map([['a', { no: 24, view: { eye } }], ['b', { no: 25, view: { eye } }], ['c', { no: 26, view: { eye: [9, 9, 9, 1, 1, 1] } }]]);
+  const covers = new Map([['a', { eye, things: { w1: [60, 30, 0, 0, 40], w2: [0, 0, 0, 0, 30] } }], ['b', { eye, things: { w1: [20, 55, 0, 0, 0], w3: [15, 0, 0, 0, 10] } }], ['c', { eye, things: { w1: [0, 0, 90, 0, 0] } }]]);
+  const by = gather(covers, photos), name = (id) => `P${photos.get(id).no}`;
+  assert.deepEqual(by.get('w1').map((c) => c.photo), ['a', 'b']); // c has been lined up again since
+  assert.deepEqual(['w1', 'w2', 'w3', 'w4'].map((id) => reach(by.get(id))), ['clear', 'part', '', '']);
+  assert.deepEqual(sidesOf({ f: 7 }, by.get('w1')), { clear: ['north', 'east'], fair: [], none: ['south'] }); // its west wall is shared
+  assert.deepEqual(words({ f: 7 }, by.get('w1'), name), ['Clear in P24 and P25: the north and east sides.', 'No photo shows the south side.']);
+  assert.deepEqual(words({}, by.get('w2'), name), ['Only its roof, or a far view, in P24.']);
+  assert.deepEqual(tally(covers.get('a')), { all: 2, clear: 1 });
 });
