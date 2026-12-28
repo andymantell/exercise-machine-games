@@ -43,10 +43,10 @@ waves arriving within 45 m, and finds rocks smaller than its 15 m cells. From it
   its own time, not that of each wave arriving.
 
 **The water's colour.** Sentinel-2's clear summer passes over water deeper than 30 m off Scilly, less the glint that infrared
-sees, give the sea a reflectance of about 0.0015 red, 0.009 green and 0.012 blue (middle of four passes, between which green
-runs 0.004 to 0.011). The game keeps that balance of colours, but gives back about three times as much light: with the screen's exposure the
-true amount reads as black beside photographs. That is a choice by eye. Sand's fading with depth in the same pictures
-(about a fifth a metre, there and back) agrees with the absorption used.
+sees, give the sea a reflectance of about 0.0016 red, 0.008 green and 0.012 blue (middle of four passes, between which green
+runs 0.004 to 0.011). The game keeps that balance of green and blue, but gives back about four times as much green and blue light, and three times as much red: with the screen's exposure the
+true amount reads as black beside photographs. That is a choice by eye. Sand fades
+with depth in the same pictures by about a fifth a metre, there and back; the game's water is a little clearer, about a seventh.
 
 **The seabed's colour** below low water is the satellite's share of sand and weed as a smooth picture (`seabed.webp`), broken into
 clumps close to (`src/scenery/ground.js`).

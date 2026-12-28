@@ -3,7 +3,7 @@
 //   - reflection by Fresnel, averaged over the ripples too small to draw (Bruneton, Neyret and Holzschuch 2010);
 //   - the sun's glitter from the slopes' own spread (Cox and Munk 1954);
 //   - water colour from absorption and backscatter: no painted "sea blue". The balance of colours is what
-//     Sentinel-2 measured off Scilly, at about three times the brightness: a choice by eye (docs/sea.md).
+//     Sentinel-2 measured off Scilly, at about four times the brightness: a choice by eye (docs/sea.md).
 import * as THREE from 'three';
 import { SKY_GLSL } from './sky.js';
 import { LEVELS, RIPPLE } from './gpu.js';
