@@ -7,6 +7,7 @@ const EASY = 5, HARD = 11; // ms of work a frame: below the first there is room 
 const BUSY = 14; // ms of script a frame that is too much. More than HARD, as less detail hardly shortens the script
 const LATE = 0.1; // of the frames may take longer than SLOW
 const SLOW = 21; // ms between frames: under 48 a second
+const SETTLE = 10000; // ms after the first frame before anything is judged: while the islands are still coming in, any machine stutters
 const WARY = 60000; // ms before trying again a step that proved too much
 const BLIND = 2; // the most steps up where the graphics card's time is not told (phones): there the frames' own steadiness is the only sign, and a phone gets hot
 
@@ -22,6 +23,7 @@ export class Detail {
   note(kind, ms, now) {
     if (this.fixed) return;
     if (kind === 'gap' && ms > 3000) { this.start(now); return; } // the tab was away
+    this.first ??= now; if (now - this.first < SETTLE) return;
     this.since ??= now;
     this.seen[kind].push(ms);
     if (now - this.since < LOOK || this.seen.gap.length < 4) return;

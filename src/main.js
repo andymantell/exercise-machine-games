@@ -292,13 +292,13 @@ async function start() {
     marks?.update(sea, time);
     if (fly.on) fly.update(dt, ground); else cameras.update(dt, controls.camera, hull, player.model, ground);
     crews.update(fly.on || view.who === undefined ? null : { gig: race.boats.indexOf(player), who: view.who }, q.has('shot') ? null : camera); // after the camera has moved. Tools may move it again, so they get every crew
-
+    meter.mark('boats and crews');
     review.update();
     env.follow(hull.position);
     geography.update(camera, dt, sea, time);
-    scenery.update(camera, dt, sea, time);
+    scenery.update(camera, dt, sea, time); meter.mark('islands');
     scillonian.update(dt, time, hull);
-    sea.update(dt, time, camera);
+    sea.update(dt, time, camera); meter.mark('ship and sea');
     sound.set(0, Math.abs(player.crew.speed));
 
     $('#hud-time').textContent = fmtTime(raced ? player.finish ?? race.time : workout?.time ?? 0);
@@ -310,14 +310,15 @@ async function start() {
     $('#btn-cam').textContent = view.name;
     if (strip && !finished) strip(race, year); // none until the crews are on the water
 
-    sea.render(scene, camera);
+    meter.mark('panel');
+    sea.render(scene, camera); meter.mark('drawing');
     meter.end(); bench?.end();
     if (!q.has('shot')) requestAnimationFrame(frame);
   }
   // Tools for looking closely: F flies, C comments, R goes back over the comments (docs/debug-tools.md).
   const fly = new Fly(camera, renderer.domElement, () => !comments.busy);
   const timed = q.has('fps') || q.has('bench'), meter = new Meter(renderer, { keep: timed, note: (...a) => detail.note(...a) });
-  const bench = timed ? createBench({ renderer, meter, detail, gpuName, camera, tour: q.has('bench'), look: (place) => fly.begin(place) }) : null;
+  const bench = timed ? createBench({ renderer, meter, detail, gpuName, camera, tour: q.has('bench'), sea: () => sea.conditions.name, build: __BUILD__, look: (place) => fly.begin(place) }) : null;
   const picker = new Picker({ camera, scene, sea, geography, scenery, year: () => year, named: () => [
     ...fleet.race.boats.map((b) => [b.model, b.boat.name]), ...(fleet.spectators?.boats ?? []).map((b) => [b.model, b.boat.name]),
     [fleet.crews.group, 'a crew'], ...(fleet.marks ? [[fleet.marks.group, 'a race mark']] : []), [scillonian.group, scillonian.ship.boat?.name ?? 'the Scillonian'],

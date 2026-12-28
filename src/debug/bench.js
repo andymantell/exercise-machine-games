@@ -17,13 +17,20 @@ const SETTLE = 6, LOOK = 6; // s at each: while the land comes in, and while mea
 export const middle = (list, part = 0.5) => (list.length ? list.slice().sort((a, b) => a - b)[Math.min(list.length - 1, Math.floor(list.length * part))] : null);
 const ms = (v) => (v === null ? '–' : v.toFixed(1));
 
+// What the script's time went on, from { part: ms } for each frame: the middle of each part, then the frame with the longest script and its longest part.
+export function tellParts(parts) {
+  if (!parts.length) return 'not measured';
+  const sum = (p) => Object.values(p).reduce((a, b) => a + b, 0), worst = parts.reduce((a, b) => (sum(b) > sum(a) ? b : a)), [name, long] = Object.entries(worst).sort((a, b) => b[1] - a[1])[0];
+  return `${Object.keys(parts[0]).map((k) => `${k} ${ms(middle(parts.map((p) => p[k] ?? 0)))}`).join(', ')} · longest ${ms(sum(worst))} ms, of it ${name} ${ms(long)}`;
+}
+
 // One line for some frames: { gap, cpu, gpu } in ms, { calls, triangles } a frame.
 export function tell(f) {
   const gap = middle(f.gap);
   return `${gap ? Math.round(1000 / gap) : '–'} fps (slow frames ${ms(middle(f.gap, 0.95))}, worst ${ms(middle(f.gap, 1))} ms) · script ${ms(middle(f.cpu))} ms · graphics ${f.gpu.length ? `${ms(middle(f.gpu))}, worst ${ms(middle(f.gpu, 1))} ms` : 'time not given'} · ${middle(f.calls) ?? 0} draws · ${((middle(f.triangles) ?? 0) / 1e6).toFixed(2)} M triangles`;
 }
 
-const none = () => ({ gap: [], cpu: [], gpu: [], calls: [], triangles: [] });
+const none = () => ({ gap: [], cpu: [], gpu: [], calls: [], triangles: [], parts: [] });
 
 // keep: whether to store each frame, for take(). note(kind, ms, now) hears each time as it is known (app/detail.js).
 export class Meter {
@@ -37,7 +44,7 @@ export class Meter {
   begin() {
     const now = performance.now(), { gl, timer, frames: f } = this;
     if (this.last !== null) this.add(f, 'gap', now - this.last);
-    this.last = now; if (this.keep) this.info.reset();
+    this.last = this.marked = now; if (this.keep) { this.info.reset(); this.part = {}; }
     if (!timer) return;
     if (gl.getParameter(timer.GPU_DISJOINT_EXT)) { this.asked.forEach((q) => gl.deleteQuery(q.query)); this.asked = []; } // the clock was upset: none of these can be trusted
     while (this.asked.length && gl.getQueryParameter(this.asked[0].query, gl.QUERY_RESULT_AVAILABLE)) {
@@ -48,11 +55,17 @@ export class Meter {
     this.query = gl.createQuery(); gl.beginQuery(timer.TIME_ELAPSED_EXT, this.query);
   }
 
+  // The script's time since the last mark went on this part of the frame.
+  mark(name) {
+    if (!this.keep) return;
+    const now = performance.now(); this.part[name] = (this.part[name] ?? 0) + now - this.marked; this.marked = now;
+  }
+
   end() {
     const f = this.frames, { calls, triangles } = this.info.render;
     if (this.query) { this.gl.endQuery(this.timer.TIME_ELAPSED_EXT); this.asked.push({ query: this.query, into: f }); this.query = null; }
     this.add(f, 'cpu', performance.now() - this.last);
-    if (this.keep) { f.calls.push(calls); f.triangles.push(triangles); }
+    if (this.keep) { f.calls.push(calls); f.triangles.push(triangles); f.parts.push(this.part); }
   }
 
   add(into, kind, ms) { if (this.keep) into[kind].push(ms); this.note(kind, ms, this.last); }
@@ -65,14 +78,16 @@ export class Meter {
 export const facing = ([x, y, z], [a, b, c]) => [x, y, z, Math.atan2(x - a, z - c), Math.atan2(b - y, Math.hypot(a - x, c - z))];
 
 // look(place) stands the eye somewhere, as Fly.begin takes it.
-export function createBench({ renderer, meter, detail, gpuName, camera, look, tour }) {
+export function createBench({ renderer, meter, detail, gpuName, camera, look, tour, sea = () => 'sea not named', build = 'not known' }) {
   const box = document.body.appendChild(Object.assign(document.createElement('div'), { id: 'fps' }));
   const line = box.appendChild(document.createElement('div')), size = renderer.domElement, rows = [];
-  let at = tour ? 0 : -1, since = null, shown = performance.now(), measuring = false;
-  const heading = () => `${gpuName || 'graphics card not named'}, ${size.width} x ${size.height}`;
+  let at = tour ? 0 : -1, since = null, shown = performance.now(), measuring = false, away = 0;
+  const heading = () => `${gpuName || 'graphics card not named'}, ${size.width} x ${size.height}, ${sea()}`;
   const done = () => {
     at = -1; meter.take();
-    const text = [heading(), navigator.userAgent, `Memory: ${performance.memory ? `${Math.round(performance.memory.usedJSHeapSize / 1e6)} MB of script` : 'not given'}`, ...rows].join('\n');
+    const { memory, programs } = renderer.info, heap = performance.memory ? `${Math.round(performance.memory.usedJSHeapSize / 1e6)} MB of script` : 'script not given';
+    const text = [heading(), navigator.userAgent, `Version ${build}, ${location.search}, ${devicePixelRatio} dots to a pixel, ${navigator.hardwareConcurrency ?? '?'} cores, asleep or hidden ${away} times`,
+      `Memory: ${heap}, ${memory.geometries} shapes, ${memory.textures} pictures, ${programs?.length ?? '?'} programs`, ...rows].join('\n');
     const words = box.insertBefore(Object.assign(document.createElement('pre'), { textContent: text }), line);
     const copy = box.insertBefore(Object.assign(document.createElement('button'), { type: 'button', textContent: 'Copy for Claude' }), line);
     copy.addEventListener('click', async () => {
@@ -82,14 +97,14 @@ export function createBench({ renderer, meter, detail, gpuName, camera, look, to
     window.__bench = text;
   };
   // A phone that sleeps part way, or a hidden tab, stops the frames: do that place again.
-  document.addEventListener('visibilitychange', () => { since = null; measuring = false; meter.last = null; });
+  document.addEventListener('visibilitychange', () => { if (document.hidden && at >= 0) away++; since = null; measuring = false; meter.last = null; });
   const step = (now) => {
     if (since === null) { look(facing(PLACES[at][1], PLACES[at][2])); since = now; line.textContent = `Measuring, ${at + 1} of ${PLACES.length}: ${PLACES[at][0]}`; }
     const glide = PLACES[at][3];
     if (glide) camera.position.fromArray(PLACES[at][1]).addScaledVector(new THREE.Vector3(...glide), (now - since) / 1000);
     if (!measuring && now - since > SETTLE * 1000) { measuring = true; meter.take(); }
     if (measuring && now - since > (SETTLE + LOOK) * 1000) {
-      rows.push(`${PLACES[at][0]}: ${tell(meter.take())} · detail ${detail.finer}`);
+      const f = meter.take(); rows.push(`${PLACES[at][0]}: ${tell(f)} · detail ${detail.finer}`, `   ${f.gap.filter((v) => v > 20).length} of ${f.gap.length} frames over 20 ms · script: ${tellParts(f.parts)}`);
       measuring = false; since = null; if (++at === PLACES.length) done();
     }
   };

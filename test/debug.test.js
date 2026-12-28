@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import * as THREE from 'three';
 import { gridRef, where } from '../src/debug/fly.js';
-import { facing, middle, tell } from '../src/debug/bench.js';
+import { facing, middle, tell, tellParts } from '../src/debug/bench.js';
 import { buildingAt, outside, Picker } from '../src/debug/pick.js';
 import { onWhat } from '../src/debug/comment.js';
 import { reshape, said, spotOf, stateOf } from '../src/debug/talk.js';
@@ -81,6 +81,8 @@ test('the bench looks at what it says, and tells what it measured', () => {
   assert.ok(c.getWorldDirection(new THREE.Vector3()).distanceTo(want) < 1e-6);
   assert.equal(middle([3, 1, 2]), 2); assert.equal(middle([]), null);
   const said = tell({ gap: [20, 20, 40], cpu: [5], gpu: [], calls: [300], triangles: [1.5e6] });
+  assert.equal(tellParts([{ boats: 1, drawing: 3 }, { boats: 1, drawing: 4 }, { boats: 9, drawing: 4 }]), 'boats 1.0, drawing 4.0 · longest 13.0 ms, of it boats 9.0');
+  assert.equal(tellParts([]), 'not measured');
   assert.match(said, /^50 fps \(slow frames 40\.0, worst 40\.0 ms\).*script 5\.0 ms.*time not given.*300 draws.*1\.50 M/);
 });
 
@@ -96,6 +98,7 @@ test('detail climbs where there is room, drops where frames are slow, and withou
   const phone = new Detail(); t = run(phone, 60, { gap: 16.7, cpu: 3 }); assert.equal(phone.finer, 1);
   t = run(phone, 20, { gap: 33, cpu: 9 }, t); assert.equal(phone.finer, STEPS[0]); // a rough patch, then it comes back
   t = run(phone, 150, { gap: 16.7, cpu: 9 }, t); assert.equal(phone.finer, 1);
+  const loading = new Detail(); t = run(loading, 8, { gap: 60, cpu: 30 }); run(loading, 20, { gap: 16.7, cpu: 7 }, t); assert.equal(loading.finer, 1, 'the stutter of loading says nothing about the machine');
   const slow = new Detail(); run(slow, 60, { gap: 33, cpu: 10 }); assert.equal(slow.finer, STEPS[0]);
   const crawl = new Detail(); run(crawl, 60, { gap: 900, cpu: 20 }); assert.equal(crawl.finer, STEPS[0]);
   const still = new Detail(2); run(still, 60, { gap: 33, cpu: 30 }); assert.equal(still.finer, 2);

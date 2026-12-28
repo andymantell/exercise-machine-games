@@ -271,7 +271,7 @@ function choose(id) {
   sel = id; active = id && cur && links.has(`${cur}_${id}`) ? `${cur}_${id}` : null;
   if (id && wait && cur) { const at = wait; wait = null; return join(id, at); }
   if (world && world.chosen !== id) world.choose(id);
-  card(); hint(); pins(); draw();
+  card(); hint(); pins(); draw(); named();
 }
 function card() {
   const box = $('card'), t = sel && thing(sel); box.hidden = !t; $('key').hidden = patched || !!t || shown || !!cur && innerWidth < 761; $('key2').hidden = !patched || !!t || shown || !!cur && innerWidth < 761; $('ground').hidden = !seen || shown; if (!t) return;
@@ -527,7 +527,7 @@ function changed() { photosAt = null; follow(); sortThings(); pins3(); hang3(); 
 function show(id) {
   if (cur !== id) { undos = []; wait = null; active = null; }
   cur = id; sel = null; lay(null); $('photo').hidden = !id; $('home').hidden = !!id; $('del').textContent = 'Delete this photo'; armed = false;
-  card(); if (!id) { home(); draw(); return; }
+  named(); card(); if (!id) { home(); draw(); return; }
   $('info').open = innerWidth > 760; pic.src = blob(photos.get(id).asset); info(); hint(); fit();
 }
 function open(id) { const to = photos.get(id).view; passing = shown && !!to; show(id); passing = false; if (to) return lineup(id); const on = of(id).map((l) => thing(l.thing)); if (on.length) flyTo(on, 60); }
@@ -616,18 +616,28 @@ async function loadMap() {
   map.areas.forEach((a, i) => { const own = map.things.filter((t) => t.a === i && t.s >= SEEN), mid = (n) => own.map((t) => t.c[n]).sort((p, q) => p - q)[own.length >> 1]; if (own.length) a.c = [mid(0), Math.min(...own.map((t) => t.c[1]).sort((p, q) => p - q).slice(own.length >> 3))]; });
   loadSeen().catch(() => {}); // the map does without it
   if (!returning) fly(-2700, -6700, 4300, 700);
-  repaint(); changed();
+  repaint(); changed(); arrive();
 }
 async function connect() {
   const slow = setTimeout(() => toast('Your photos have not loaded yet. Still trying.', true), 10000), use = (n) => (window.claude?.use ? claude.use(n) : null);
   [db, assets] = await Promise.all([use('db'), use('assets')]);
   if (!db) { clearTimeout(slow); for (const b of ['add', 'add2']) $(b).disabled = true; return toast('Photos cannot be saved in this view. Open the page on claude.ai, signed in.', true); }
-  const due = new Set([photos, links]); const got = (into) => (snap) => { into.clear(); for (const d of snap.docs) into.set(d.id, into === links ? { ...d.data(), id: d.id } : d.data()); if (!snap.metadata.fromCache && due.delete(into) && !due.size) { ready = true; clearTimeout(slow); $('toast').hidden = !busy; } if (!pinDrag) changed(); };
+  const due = new Set([photos, links]); const got = (into) => (snap) => { into.clear(); for (const d of snap.docs) into.set(d.id, into === links ? { ...d.data(), id: d.id } : d.data()); if (!snap.metadata.fromCache && due.delete(into) && !due.size) { ready = true; clearTimeout(slow); $('toast').hidden = !busy; } if (!pinDrag) changed(); arrive(); };
   const lost = (e) => { clearTimeout(slow); ready = false; toast(`The connection to your photos was lost (${e.code}). Reload the page to carry on.`, true); };
   db.collection('photos').onSnapshot(got(photos), lost); db.collection('links').onSnapshot(got(links), lost);
   db.collection('covers').onSnapshot((snap) => { covers.clear(); for (const d of snap.docs) covers.set(d.id, d.data()); changed(); }, lost);
   db.collection('wants').onSnapshot((snap) => { wants.clear(); for (const d of snap.docs) wants.set(d.id, d.data()); waiting(); }, lost);
 }
+
+// A link into the page: #P208 opens that photo, #w232699768 or #quay-new-grimsby-quay finds that building or place. The address keeps up with the photo that is open.
+let went = false;
+function follows() {
+  const h = decodeURIComponent(location.hash.slice(1)), [id] = [...photos].find(([, p]) => num(p) === h.toUpperCase()) || [], t = things.get(h) || things.get(h.replace('-', ':'));
+  if (id) { if (id !== cur) openAt(id); } else if (t) { show(null); flyTo([t], 70); choose(t.i); } else if (h) toast('That link is to something the map does not hold.');
+}
+const named = () => { const h = cur ? `#${num(photos.get(cur))}` : sel && !sel.startsWith('spot:') ? `#${sel.replace(':', '-')}` : ''; if (went && location.hash !== h) history.replaceState(null, '', h || location.pathname + location.search); };
+const arrive = () => { if (!went && ready && map) { went = true; if (location.hash) follows(); } };
+addEventListener('hashchange', follows);
 document.fonts?.ready.then(draw);
 loadMap().catch(() => { $('total').textContent = 'The map did not load. Reload the page to try again.'; });
 connect().catch(failed);

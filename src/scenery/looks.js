@@ -5,7 +5,7 @@ export const lin = (hex) => [16, 8, 0].map((s) => { const c = ((hex >> s) & 255)
 
 // Colours judged by eye from the reference photographs (docs/scenery.md).
 export const WALLS = {
-  granite: { layer: LAYER.rubble, color: lin(0xc6b8a2) },
+  granite: { layer: LAYER.squared, color: lin(0xc9bba4) },
   ashlar: { layer: LAYER.ashlar, color: lin(0xd2c8b6) },
   coursed: { layer: LAYER.coursed, color: lin(0xc6b596) }, // stone laid in rows, browner: the newer walls of Hugh Town
   limewash: { layer: LAYER.limewash, color: lin(0xf3f0e6) },

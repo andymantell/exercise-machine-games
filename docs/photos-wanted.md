@@ -28,32 +28,30 @@ Photographs are looked at, not published: never commit one here or ship it in th
 Written by `tools/photomap/coverage.py`, not by hand. Any aerial photograph, or one from a hill, helps most.
 
 <!-- patches -->
-Of all the land, 6% has a close photograph, 25% a fair one, 41% only a far one, and 28% none.
+Of all the land, 7% has a close photograph, 27% a fair one, 41% only a far one, and 25% none.
 
 | Near | Hectares with no fair photo | Of them, none at all |
 |---|---|---|
-| Carreg Dhu Community Garden | 52.8 of 53.0 | 27.6 |
-| Newford Ponds | 46.7 of 48.0 | 25.0 |
+| Carreg Dhu Community Garden | 52.7 of 53.0 | 27.2 |
+| Newford Ponds | 46.7 of 48.0 | 20.4 |
 | Higher Moors | 29.3 of 38.7 | 13.2 |
-| Telegraph masts | 23.3 of 23.3 | 18.5 |
+| Telegraph masts | 22.3 of 23.3 | 8.9 |
 | Rushy Porth | 20.6 of 21.9 | 2.0 |
 | Beacon Hill | 20.5 of 23.4 | 2.4 |
 | Ward Hill | 19.8 of 19.8 | 13.9 |
-| Garrison Tower | 18.5 of 20.8 | 11.2 |
 | Carn Vean | 17.7 of 25.2 | 3.2 |
 | Site of Ennor Castle | 16.2 of 18.7 | 2.6 |
-| Porthloo Pool | 15.8 of 16.8 | 4.9 |
 | Tinkler's Hill | 14.9 of 27.6 | 0.9 |
 | Vane Hill | 14.8 of 20.8 | 1.1 |
 | St Agnes Lighthouse | 14.4 of 14.6 | 10.1 |
 | Top Rock Hill | 14.0 of 14.9 | 5.8 |
-| Porthloo Beach | 13.9 of 15.3 | 3.1 |
 | Samson | 13.4 of 13.4 | 12.6 |
 | Tregarthen Hill | 13.2 of 14.5 | 3.2 |
 | Mount Todden Down | 13.1 of 14.9 | 0.3 |
 | Shipman Head Down | 12.5 of 16.8 | 4.7 |
+| Porthloo Pool | 12.5 of 16.8 | 2.5 |
 | South Hill | 12.4 of 12.4 | 8.8 |
-| Telegraph Tower | 12.3 of 12.9 | 8.0 |
+| Telegraph Tower | 12.2 of 12.9 | 2.1 |
 | Cove Vean | 11.9 of 17.7 | 1.4 |
 | Gweal Hill | 11.7 of 11.7 | 5.7 |
 | North Hill | 11.6 of 11.6 | 7.7 |
@@ -62,31 +60,30 @@ Of all the land, 6% has a close photograph, 25% a fair one, 41% only a far one, 
 | Popplestones Beach | 10.9 of 10.9 | 2.9 |
 | Turfy Hill | 10.8 of 13.7 | 1.7 |
 | White Island | 10.7 of 10.7 | 9.7 |
+| Great Bay | 10.4 of 16.4 | 0.3 |
+| John Batty's Hill | 10.4 of 12.9 | 0.1 |
 <!-- /patches -->
 
 ## Buildings: what no photo shows, by area
 
 <!-- buildings -->
 Written by `tools/photomap/covers.py`, not by hand: worked out from where each lined-up photo was taken, for the 1641 buildings a boat can see.
-84 have a wall clear enough to read its windows, but 77 of those have a side in no photo; 283 show only colours, shape or roof; 1274 are in none, though some of
+256 have a wall clear enough to read its windows, but 218 of those have a side in no photo; 427 show only colours, shape or roof; 958 are in none, though some of
 those had their colours read off the 360s.
 
 | Area | Buildings | In no photo | Colours or roof only | A wall clear | Of those, a side missing |
 |---|---|---|---|---|---|
-| The Garrison | 126 | 123 | 3 | 0 | 0 |
 | Old Town | 104 | 104 | 0 | 0 | 0 |
-| Buzza, the hospital and Peninnis | 88 | 88 | 0 | 0 | 0 |
 | Middle Town and the lighthouse, St Agnes | 82 | 82 | 0 | 0 | 0 |
-| Hugh Town, behind the fronts | 157 | 82 | 54 | 21 | 20 |
-| Porthloo and Newford | 77 | 77 | 0 | 0 | 0 |
 | Telegraph and Bar Point | 77 | 77 | 0 | 0 | 0 |
-| Hugh Town harbour front | 114 | 65 | 27 | 22 | 21 |
+| Buzza, the hospital and Peninnis | 88 | 70 | 7 | 11 | 11 |
+| Porthloo and Newford | 77 | 64 | 13 | 0 | 0 |
 | New Grimsby | 61 | 61 | 0 | 0 | 0 |
-| Porthmellon | 57 | 57 | 0 | 0 | 0 |
 | The Town, Bryher | 58 | 54 | 2 | 2 | 2 |
 | Longstone, Normandy and the airport | 57 | 45 | 12 | 0 | 0 |
 | Higher Town, St Agnes | 44 | 44 | 0 | 0 | 0 |
 | Old Grimsby | 64 | 39 | 25 | 0 | 0 |
+| The Garrison | 126 | 39 | 73 | 14 | 14 |
 | The Pool and Hell Bay, Bryher | 38 | 35 | 2 | 1 | 1 |
 | Middle Town, St Martin's | 40 | 34 | 6 | 0 | 0 |
 | Bryher church and the south | 41 | 24 | 17 | 0 | 0 |
@@ -95,14 +92,17 @@ those had their colours read off the 360s.
 | Higher Town Quay and Par Beach | 33 | 20 | 9 | 4 | 4 |
 | Lower Town and Periglis, St Agnes | 20 | 20 | 0 | 0 | 0 |
 | Abbey Farm shore, Tresco | 18 | 18 | 0 | 0 | 0 |
+| Hugh Town, behind the fronts | 157 | 16 | 79 | 62 | 49 |
 | Troy Town, St Agnes | 15 | 15 | 0 | 0 | 0 |
 | Borough and Pentle Bay, Tresco | 15 | 15 | 0 | 0 | 0 |
 | Higher Town, St Martin's | 89 | 12 | 76 | 1 | 1 |
-| St Mary's Quay and Rat Island | 10 | 10 | 0 | 0 | 0 |
-| Porthcressa front | 48 | 9 | 25 | 14 | 13 |
 | Lighthouses, daymark and the empty islands | 22 | 9 | 4 | 9 | 6 |
 | Dolphin Town, Tresco | 8 | 8 | 0 | 0 | 0 |
+| Hugh Town harbour front | 114 | 2 | 37 | 75 | 59 |
 | Porth Conger and the Turk's Head | 13 | 2 | 8 | 3 | 3 |
+| Porthmellon | 57 | 2 | 13 | 42 | 42 |
+| St Mary's Quay and Rat Island | 10 | 1 | 5 | 4 | 4 |
+| Porthcressa front | 48 | 1 | 26 | 21 | 16 |
 | Tresco Abbey and the gardens | 5 | 1 | 4 | 0 | 0 |
 <!-- /buildings -->
 
