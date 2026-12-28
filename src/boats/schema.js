@@ -8,6 +8,8 @@
 //   dims: { length, beam, draught },                          // metres; draught is what the model floats at
 //   mass: kg | undefined,                                     // all up, as raced or in normal use
 //   model: { url: 'models/gigs/dolphin.glb' } | { build: async () => THREE.Object3D } | null, // null = placeholder
+//                                                             // fine beside url: the same boat in full, for strong machines close to (tools/close)
+//   seats: { seats, helm } | undefined,                       // where people sit, when not in ferries/seats.js
 //   liveries: [{ from, to, name?, colours: { materialName: '#rrggbb' }, url? }], // url: a whole other model
 //   sources: ['https://…' or a book and page],
 //   estimated: ['dims.draught', 'liveries', …],               // what is a judgement, not from a source

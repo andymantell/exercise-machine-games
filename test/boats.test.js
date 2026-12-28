@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync } from 'node:fs';
+import { existsSync, statSync } from 'node:fs';
 import { BOATS, boatProblems, boatsIn, inService, liveryFor } from '../src/boats/catalogue.js';
+import { wantsFine } from '../src/boats/load.js';
 import { FERRIES } from '../src/boats/ferries/index.js';
 import { places } from '../src/boats/ferries/passengers.js';
 
@@ -11,7 +12,7 @@ test('every boat in the catalogue is sound, and no two share an id', () => {
 });
 
 test('every model file a boat names is there', () => {
-  for (const b of BOATS) for (const url of [b.model?.url, ...b.liveries.map((l) => l.url)]) {
+  for (const b of BOATS) for (const url of [b.model?.url, b.model?.fine, ...b.liveries.map((l) => l.url)]) {
     if (url) assert.ok(existsSync(new URL(`../public/${url}`, import.meta.url)), `${b.id}: public/${url}`);
   }
 });
@@ -33,4 +34,11 @@ test('every ferry model has seats and someone at the wheel, inside her own hull'
 
 test('there are launches to follow the race in any year', () => {
   for (let y = 1963; y <= 2026; y++) assert.ok(boatsIn(y, ['ferry', 'pleasure']).length >= 4, `${y}`);
+});
+
+test('a boat modelled in full shows her fine model only close to, and only on a machine with power to spare', () => {
+  assert.equal(wantsFine(20, 1), false, 'a phone never gets it');
+  assert.equal(wantsFine(20, 2), true);
+  assert.equal(wantsFine(500, 2), false);
+  for (const b of BOATS) if (b.model?.fine) assert.ok(statSync(new URL(`../public/${b.model.url}`, import.meta.url)).size < 4e5, `${b.id}: her light model is not light`);
 });

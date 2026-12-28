@@ -5,6 +5,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { liveryFor } from './schema.js';
 import { placeholderHull } from './placeholder.js';
+import { mirror } from '../scenery/close.js';
 
 const loader = new GLTFLoader();
 loader.setMeshoptDecoder(MeshoptDecoder);
@@ -37,6 +38,34 @@ const fetchModel = (url) => {
   return cache.get(url);
 };
 
+// A boat modelled in full (tools/close) has two files: a light one, model.url, drawn everywhere, and model.fine, which takes its place while the eye is near on a
+// machine with power to spare. main.js says what machine this is: { detail, env }.
+const REACH = 90, FINE = 1.3; // m, at detail 1; the least detail that gets the fine one at all (as scenery/close.js)
+let world = null;
+export const setWorld = (ctx) => { world = ctx; };
+const near = new THREE.Vector3();
+export const wantsFine = (distance, finer) => finer >= FINE && distance < REACH * finer;
+
+function withFine(lite, url) {
+  const both = new THREE.Group(); both.add(lite);
+  let fine = null, asked = false;
+  const look = (renderer, scene, camera) => { // when either is drawn; what it changes shows from the next frame on
+    const want = wantsFine(both.getWorldPosition(near).distanceTo(camera.position), world?.detail?.finer ?? 1);
+    if (want && !asked) {
+      asked = true;
+      fetchModel(url).then((scene) => { fine = scene.clone(true); fine.visible = false; both.add(fine); watch(fine); }, (e) => console.error(`${url} did not load; the light model stays`, e));
+    }
+    if (fine && fine.visible !== want) { fine.visible = want; lite.visible = !want; }
+  };
+  const watch = (o) => o.traverse((k) => {
+    if (!k.isMesh) return;
+    k.onBeforeRender = look; if (world) mirror(k.material, world.env);
+    for (const t of [k.material.map, k.material.normalMap, k.material.roughnessMap]) if (t) t.anisotropy = 8;
+  });
+  watch(lite);
+  return both;
+}
+
 // Returns an Object3D: bow towards +Z, origin amidships at the waterline. Safe to add to the scene more than once
 // (each call is its own copy; geometry is shared).
 export async function loadBoat(b, year = new Date().getFullYear()) {
@@ -49,6 +78,7 @@ export async function loadBoat(b, year = new Date().getFullYear()) {
     console.error(`${b.name}: her model did not load, drawing a plain hull`, e);
     object = placeholderHull(b);
   }
+  if (b.model?.fine && !livery?.url) object = withFine(object, b.model.fine);
   object.name = b.id;
   if (livery?.colours) paint(object, livery.colours);
   return object;
