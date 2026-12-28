@@ -68,7 +68,7 @@ Of all the land, 7% has a close photograph, 27% a fair one, 41% only a far one, 
 
 <!-- buildings -->
 Written by `tools/photomap/covers.py`, not by hand: worked out from where each lined-up photo was taken, for the 1641 buildings a boat can see.
-312 have a wall clear enough to read its windows, but 273 of those have a side in no photo; 436 show only colours, shape or roof; 893 are in none, though some of
+314 have a wall clear enough to read its windows, but 275 of those have a side in no photo; 434 show only colours, shape or roof; 893 are in none, though some of
 those had their colours read off the 360s.
 
 | Area | Buildings | In no photo | Colours or roof only | A wall clear | Of those, a side missing |
@@ -88,7 +88,7 @@ those had their colours read off the 360s.
 | The Town, Bryher | 58 | 28 | 2 | 28 | 28 |
 | Pelistry and Holy Vale | 23 | 23 | 0 | 0 | 0 |
 | Lower Town, St Martin's | 37 | 21 | 9 | 7 | 6 |
-| Higher Town Quay and Par Beach | 33 | 20 | 9 | 4 | 4 |
+| Higher Town Quay and Par Beach | 33 | 20 | 7 | 6 | 6 |
 | Lower Town and Periglis, St Agnes | 20 | 20 | 0 | 0 | 0 |
 | Hugh Town, behind the fronts | 157 | 16 | 79 | 62 | 49 |
 | Troy Town, St Agnes | 15 | 15 | 0 | 0 | 0 |
