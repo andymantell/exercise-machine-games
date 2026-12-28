@@ -104,10 +104,11 @@ const modelKey = (b, year) => (liveryFor(b, year)?.url ?? b.model?.url ?? '').sp
 // Where everyone is: [{ x, y, z, yaw, stand, crew }]. full: how many of the seats are taken, 0 to 1. towards: which
 // side the race is on, +1 to port (+X), -1 to starboard, 0 for neither.
 export function places(b, year, { seed = 1, full = 0.8, towards = 0 } = {}) {
-  const at = SEATS[modelKey(b, year)], rnd = rng(seed + 1), out = [];
+  const at = b.seats ?? SEATS[modelKey(b, year)], rnd = rng(seed + 1), out = [];
   if (!at) return out;
-  for (const [x, y, z, yaw] of at.seats) {
+  for (const [x, y, z, yaw, up] of at.seats) {
     if (rnd() > full) continue;
+    if (up) { out.push({ x, y, z, yaw: towards ? towards * (Math.PI / 2) + (rnd() - 0.5) * 1.3 : yaw, stand: true }); continue; } // a place to stand
     // In the photographs about a third are on their feet, in the open well. Nobody stands in a saloon or on a roof.
     const stand = y < 1.2 && rnd() < 0.34;
     if (!stand) { out.push({ x, y, z, yaw: yaw + (rnd() - 0.5) * 0.4, stand }); continue; }

@@ -1,0 +1,48 @@
+# What the boats modelled in full have in common (spirit.py): framed windows, lettering, bent rails, lifebuoys, a flag
+from kit import *
+FONT = '/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf'
+
+def rounded(w, h, r, n=7):  # a rectangle with round corners about the origin
+    return [(sx * (w / 2 - r) + r * math.cos(a), sy * (h / 2 - r) + r * math.sin(a)) for sx, sy, a0 in ((1, 1, 0), (-1, 1, 90), (-1, -1, 180), (1, -1, 270)) for a in np.radians(np.linspace(a0, a0 + 90, n))]
+
+class Vessel(Model):
+    def bend(self, first, where, skip=lambda me: False):  # moves every corner of the parts from number `first` on
+        for me in self.parts[first:]:
+            if skip(me): continue
+            for v in me.vertices: v.co = where(v.co)
+            me.update()
+    def on(self, at, across, up):  # a frame on a wall: across it, up it, out of it
+        a = V(across).normalized(); n = a.cross(V(up)).normalized(); u = n.cross(a); return lambda x, y, z=0.0: V(at) + a * x + u * y + n * z
+    def window(self, at, across, up, w, h, r=0.09, bar=None):  # dark glass in a black seal and a grey metal frame, all standing a little proud of the wall
+        f = self.on(at, across, up); ring = lambda g, z: [f(x, y, z) for x, y in rounded(w + 2 * g, h + 2 * g, r + g)]; close = lambda q: q + q[:1]
+        self.slab(ring(0.004, 0.002), f(0, 0, 0.004) - f(0, 0), 'glass', 0)
+        self.sheet([close(ring(g, z)) for g, z in ((-0.012, 0.004), (-0.012, 0.012), (-0.002, 0.016), (0.006, 0.014))], 'black')
+        self.sheet([close(ring(g, z)) for g, z in ((0.004, 0.006), (0.006, 0.019), (0.012, 0.022), (0.03, 0.02), (0.035, 0.014), (0.036, -0.004))], 'frame')
+        if bar is not None: self.beam(f(bar, -h / 2, 0.012), f(bar, h / 2, 0.012), 0.03, 0.022, 'frame', f(0, 0, 1) - f(0, 0))
+    def words(self, text, at, across, up, high, mat='ink', font=FONT, wide=1.32):  # wide: the lettering is a bold extended face
+        c = bpy.data.curves.new('t', 'FONT'); c.body = text; c.font = bpy.data.fonts.load(font, check_existing=True); c.size = high / 0.72; c.align_x = 'CENTER'; c.extrude = 0.0012; c.resolution_u = 4
+        o = bpy.data.objects.new('t', c); bpy.context.scene.collection.objects.link(o); me = o.evaluated_get(bpy.context.evaluated_depsgraph_get()).to_mesh(); bm = bmesh.new(); bm.from_mesh(me)
+        f = self.on(at, across, up); m = Matrix((f(1, 0) - f(0, 0), f(0, 1) - f(0, 0), f(0, 0, 1) - f(0, 0))).transposed().to_4x4(); m.translation = f(0, 0, 0.0018); bm.transform(m @ Matrix.Diagonal((wide if 'Sans' in font else 1.0, 1, 1, 1))); self.take(bm, mat); bpy.data.objects.remove(o)
+    def rail(self, path, r=0.019, bend=0.09, mat='white'):  # tube with its corners bent round
+        p = [V(q) for q in path]; out = [p[0]]
+        for a, b, c in zip(p, p[1:], p[2:]):
+            u, w = (a - b), (c - b); k = min(bend, u.length / 2.1, w.length / 2.1); s, e = b + u.normalized() * k, b + w.normalized() * k; out += [(s * (1 - t) ** 2 + b * 2 * t * (1 - t) + e * t * t) for t in np.linspace(0, 1, 6)]
+        self.tube(out + [p[-1]], r, mat, 10)
+
+def lifebuoy(m, at, turn=0.0, axis=(0, 0, 1)):  # 30 inches across: orange, four white bands, a grab line. axis: the way it faces
+    c = V(at); q = V((0, 0, 1)).rotation_difference(V(axis)).to_matrix() @ Matrix.Rotation(turn, 3, 'Z'); R, r = 0.29, 0.056; n = 48
+    m.sheet([[c + q @ V((math.cos(a) * (R + r * 1.25 * math.cos(b)), math.sin(a) * (R + r * 1.25 * math.cos(b)), r * math.sin(b))) for b in np.linspace(0, 2 * math.pi, 15)] for a in np.linspace(0, 2 * math.pi, n + 1)], 'orange', face=lambda i, j: 'tape' if (i + 3) % 12 < 2 else 'orange', flip=True)
+    m.tube([c + q @ V((math.cos(a) * (R + 0.085 + 0.02 * abs(math.sin(2 * a))), math.sin(a) * (R + 0.085 + 0.02 * abs(math.sin(2 * a))), 0.0)) for a in np.linspace(0, 2 * math.pi, 40)], 0.006, 'white', 6)
+
+def ensign(m, foot):  # the red ensign on its staff, over the stern: seen there in 2011 and 2019
+    top = foot + V((-0.36, 0, 1.12)); m.tube([foot, top], 0.013, 'timber', 10); m.turned([(0, 0.02), (0.02, 0.026), (0.04, 0.012)], top, (-0.3, 0, 1), 'white', 12)
+    W, H = 0.72, 0.36; up = (top - foot).normalized(); out = V((-0.55, 0.05, -0.83)).normalized()  # it hangs from the staff, half filled
+    at = lambda u, v, k: top - up * (0.05 + H - v) + out * u + V((0, 1, 0)) * (0.05 * math.sin(u * 9 + v * 3) * min(1, u * 4) + k * 0.0016)
+    for k in (1, -1):
+        def strip(a, b, w0, w1, n, mat, h): m.sheet([[at(a[0] + (b[0] - a[0]) * t + dx, a[1] + (b[1] - a[1]) * t + dy, k * h) for dx, dy in (w0, w1)] for t in np.linspace(0, 1, n)], mat, flip=k > 0)
+        m.sheet([[at(W * a, H * b, k) for b in np.linspace(0, 1, 7)] for a in np.linspace(0, 1, 25)], 'red', flip=k < 0)
+        m.sheet([[at(W / 2 * a, H / 2 * (1 + b), 2 * k) for b in np.linspace(0, 1, 5)] for a in np.linspace(0, 1, 13)], 'navy', flip=k < 0)
+        x, y, h, c = W / 2, H / 2, H / 2, H / 60  # the union in its corner: a cross is 5 parts of 30 high with 1.67 of white, and the saltire 3 with 1 and 0.5
+        for lo, hi in ((h, 2 * h), (2 * h, h)):
+            for mat, w, z in (('marks', 6 * c / 2, 3), ('red', 2 * c / 2, 4)): t = w * 1.118 * 2; strip((t / 2, lo), (x - t / 2, hi), (-t / 2, 0), (t / 2, 0), 14, mat, z)
+        for mat, w, z in (('marks', 5 * c, 5), ('red', 3 * c, 6)): strip((0, h * 1.5), (x, h * 1.5), (0, -w), (0, w), 14, mat, z); strip((x / 2, h), (x / 2, 2 * h), (w, 0), (-w, 0), 6, mat, z)
