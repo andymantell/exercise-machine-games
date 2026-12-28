@@ -177,10 +177,24 @@ void main() {
   float foam = clamp(s.w, 0.0, 1.0);
   // The swash: white water against whatever rock or sand the sea meets, found from the depth under this very pixel, so it
   // fits every boulder. It runs up as a crest comes in and drains back to a thin line.
-  float edge = textureLod(uShore, ((vQ - vec2(${GROUND_AREA.x0}.0, ${GROUND_AREA.z0}.0)) / ${GROUND_AREA.size}.0 * ${GROUND_AREA.n - 1}.0 + 0.5) / ${GROUND_AREA.n}.0, 0.0).r;
+  vec2 band = textureLod(uShore, ((vQ - vec2(${GROUND_AREA.x0}.0, ${GROUND_AREA.z0}.0)) / ${GROUND_AREA.size}.0 * ${GROUND_AREA.n - 1}.0 + 0.5) / ${GROUND_AREA.n}.0, 0.0).rg; float edge = band.x;
   if (edge > 0.01 && !deep) {
     float run = 0.12 + edge * (0.55 + 0.9 * smoothstep(-0.3, 0.6, vP.y - uTide)) ; run *= 0.25 + 1.5 * smoothstep(0.25, 0.75, textureLod(uFoamTex, vQ / 37.0 + uTime * 0.013, 1.0).b);
     foam = max(foam, smoothstep(0.0, 0.25, edge) * (0.55 + 0.45 * edge) * (1.0 - smoothstep(run * 0.35, run, film)));
+  }
+  // Further out the foam gathers into long thin lines where the water draws together, and they go off with the drift.
+  if (band.y > 0.015) {
+    vec2 down = normalize(uWind + 1e-5), t = vec2(dot(q0, down) / 420.0, dot(q0, vec2(-down.y, down.x)) / 190.0) + (vec2(bend2.b, bend1.b) - 0.5) * 0.18; float n = textureLod(uFoamTex, t, 0.0).b, fine = textureLod(uFoamTex, q0 / 31.0, max(0.0, fl - 4.95)).b;
+    float wide = 0.012 + 0.045 * fine * fine + min(foot * 0.004, 0.02), line = 1.0 - smoothstep(wide * 0.35, wide, abs(n - 0.5 + (fine - 0.5) * 0.05));
+    float here_ = smoothstep(0.42, 0.62, textureLod(uFoamTex, M * q0 / 390.0, 0.0).b + band.y * 0.35); // broken off for long stretches
+    foam = max(foam, line * here_ * smoothstep(0.015, 0.2, band.y) * (0.3 + 0.4 * fine));
+  }
+  // In a strong wind old foam is drawn out into streaks along it (Beaufort 7 and up).
+  float blow = smoothstep(6.5, 12.0, length(uWind));
+  if (blow > 0.0) {
+    vec2 down = normalize(uWind), t = vec2(dot(q0, down) / 230.0, dot(q0, vec2(-down.y, down.x)) / 21.0) + (vec2(bend1.b, bend2.b) - 0.5) * vec2(0.3, 1.1);
+    float l = max(0.0, fl - 4.4), n = textureLod(uFoamTex, t, l).b * 0.65 + textureLod(uFoamTex, t * vec2(2.3, 2.9) + 0.4, l + 1.3).b * 0.35;
+    foam = max(foam, blow * 0.5 * smoothstep(0.55, 0.74, n));
   }
   vec3 E = sun * max(uSunDir.y, 0.0) * 0.96 + uSkyE * 0.93; // light entering the water
   vec3 bb = uBack + vec3(0.02, 0.028, 0.03) * (uMilk + foam * foam * 2.2); // bubbles under old foam scatter
@@ -232,7 +246,7 @@ void main() {
   if (foam > 0.01) {
     vec2 f = q0 + s.xy * 0.4; float lace = texture(uFoamTex, f / 7.3).r * 0.62 + texture(uFoamTex, M * f / 2.9).r * 0.38, fine = texture(uFoamTex, f / 1.1).g;
     // Broad patches as well as fine holes: big rafts of foam are never evenly white.
-    float broad = clamp(foam * (0.45 + 1.1 * textureLod(uFoamTex, f / 41.0, max(1.0, fl - 5.36)).r), 0.0, 1.0), edge = 1.02 - broad * 0.85;
+    float broad = clamp(foam * (0.45 + 1.1 * textureLod(uFoamTex, f / 41.0, max(1.0, fl - 5.36)).r), 0.0, 1.0), edge = 0.90 - broad * 0.73;
     // Close by, the holes themselves; too far off to see them, the share of the water they leave white.
     float k = mix(smoothstep(edge - 0.10, edge + 0.22, lace + fine * 0.12) * smoothstep(0.02, 0.2, foam), smoothstep(0.15, 1.0, broad) * 0.9, clamp(foot * 0.6 - 0.1, 0.0, 1.0));
     vec3 fn = normalize(vec3(-slope.x * 1.2, 1.0, -slope.y * 1.2));

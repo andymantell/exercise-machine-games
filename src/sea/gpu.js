@@ -63,12 +63,12 @@ void main() {
   float xx = 1.0 + e.x, zz = 1.0 + n.z, J = xx * zz - e.z * n.x, Js = max(J, 0.2);
   vec2 g = vec2(e.y * zz - n.y * e.z, n.y * xx - e.y * n.x) / Js;
   vec4 m = texelFetch(uShape, ivec3(c, uLayer), 0);
+  vec2 at_ = uCentre + (gl_FragCoord.xy - 0.5 * float(N_)) * uCell;
   // Foam: where the water crowds together enough to break; and in the shallows, where a crest stands too high for the
   // water under it (McCowan's 0.78 of the depth, less what the swell's envelope already lost).
-  float cap = 1.0 - smoothstep(uThresh - uSoft, uThresh, J);
+  float cap = 1.0 - smoothstep(uThresh - uSoft * 0.45, uThresh + uSoft * 0.15, J + (0.6 * noise(at_ / 3.1) + 0.4 * noise(at_ / 1.3 + 7.0) - 0.5) * uSoft * 0.7); // ragged, as the water is
   float surf = m.w > 0.02 ? smoothstep(0.17, 0.42, m.y / max(m.w, 0.25)) * smoothstep(0.03, 0.12, m.y) : 0.0;
   // Along the rocks and beaches the surge keeps the edge white, whitest as each wave comes in.
-  vec2 at_ = uCentre + (gl_FragCoord.xy - 0.5 * float(N_)) * uCell;
   vec2 edge = textureLod(uShore, ((at_ - uGroundArea.xy) / uGroundArea.z * ${GROUND_AREA.n - 1}.0 + 0.5) / ${GROUND_AREA.n}.0, 0.0).rg;
   // It breaks in patches, here and then there, as rocks and swell happen to meet.
   if (edge.x > 0.0) {
@@ -78,8 +78,8 @@ void main() {
   ivec2 q = c + ivec2(round(uShift));
   float old = all(greaterThanEqual(q, ivec2(0))) && all(lessThan(q, ivec2(N_))) ? texelFetch(uOld, ivec3(q, uLayer), 0).w : 0.0;
   float wake = uLayer < 3 ? min(texelFetch(uWake, ivec3(c, uLayer), 0).g, 0.9) : 0.0;
-  // Foam fades in a few seconds in open water. Beaten up by rocks it goes on for longer, thinning, and drifts off them in streaks.
-  float fade = pow(uFade, mix(1.0, old > 0.55 ? 0.35 : 0.11, smoothstep(0.02, 0.3, edge.y)));
+  // A whitecap falls in a couple of seconds and leaves a thinning lace behind it for several more. Beaten up by rocks it goes on for longer, thinning, and drifts off them in streaks.
+  float fade = pow(uFade, mix(old > 0.6 ? 1.6 : 0.45, old > 0.55 ? 0.35 : 0.11, smoothstep(0.02, 0.3, edge.y)));
   float foam = max(max(old * fade * uKeep, wake), max(cap, surf));
   o = vec4(g, J, foam);
 }`;
@@ -148,8 +148,8 @@ export class SeaGpu {
     const amp = Array.from({ length: N }, (_, m) => (m < ns ? w.plan.swell[m].amp : w.amps[(m - ns) * NFETCH + NFETCH - 1]));
     const mss = (lv) => amp.reduce((s, a, m) => s + (this.weight[lv][m] * a * w.k[m]) ** 2 / 2, 0);
     // Whitecaps: the share of the sea they cover by Monahan and O'Muircheartaigh (1980), W = 2.95e-6 U^3.52. A cap is
-    // actively breaking for only part of its life, so a third of that share is started afresh by folding.
-    const W = Math.min(0.12, 2.95e-6 * wind.speed ** 3.52) / 3;
+    // actively breaking for only part of its life, so half of that share is started afresh by folding.
+    const W = Math.min(0.12, 2.95e-6 * wind.speed ** 3.52) / 2;
     const z = W < 1e-7 ? 9 : quantile(W);
     this.fold = CELL.map((_, i) => { const s = Math.sqrt(mss(i)); return { thresh: 1 - z * s, soft: Math.max(0.05, 0.7 * s) }; });
     for (let m = 0; m < N; m++) this.comp.set([w.ux[m], w.uz[m], w.k[m], m < ns ? 0 : w.dirOf[m - ns]], m * 4);

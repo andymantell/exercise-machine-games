@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Peninnis in WebGPU: a trial</title>
+<style>
+/* A trial of three.js's WebGPU renderer on one headland, apart from the game (docs/plans/webgpu.md). */
+body { margin: 0; overflow: hidden; background: #9fc0d8; font: 15px/1.4 system-ui, sans-serif; color: #f4f7f6; }
+canvas { display: block; touch-action: none; }
+#panel { position: fixed; left: 8px; top: 8px; max-width: min(620px, calc(100vw - 36px)); max-height: 85vh; overflow: auto; background: #0d2a2acc; border-radius: 10px; padding: 8px 10px; }
+#panel pre { white-space: pre-wrap; font: 12px/1.45 ui-monospace, monospace; margin: 6px 0; user-select: text; }
+#panel a, #panel button { display: inline-block; font: 600 14px system-ui, sans-serif; color: inherit; background: #ffffff1a; border: 1px solid #ffffff55; border-radius: 8px; padding: 6px 10px; margin: 2px 4px 2px 0; text-decoration: none; }
+#panel [aria-current="true"] { background: #e8501f; }
+</style>
+</head>
+<body>
+<div id="panel"><div id="ways"></div><div id="line">Starting…</div></div>
+<script type="module" src="/src/trial/webgpu.js"></script>
+</body>
+</html>
