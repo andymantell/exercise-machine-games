@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { CONDITIONS } from './conditions.js';
 import { planWaves, makeWaves, solveSwell, rasterLookup, GROUND_AREA } from './waves.js';
-import { shoreField } from './field.js';
+import { coastMap, shoreField, underfoot } from './field.js';
 import { solveStream } from './stream.js';
 import { SeaGpu } from './gpu.js';
 import { Sky } from './sky.js';
@@ -12,7 +12,8 @@ import { Pass } from './pass.js';
 import { Wakes } from './wake.js';
 import { Spray } from './spray.js';
 
-export { CONDITIONS } from './conditions.js';
+export { CONDITIONS, seaFrom, seaWord } from './conditions.js';
+export { liveConditions, describe } from './live.js';
 export { createHull } from './hull.js';
 
 // The solid world onto the canvas, with its depth. Where a boat's edge is smoothed against the seabed behind her, the
@@ -41,11 +42,11 @@ void main() {
   o = linearToOutputTexel(o); }`;
 
 // How finely the water is drawn: `cells` across each window of waves, the rings and spokes of its mesh, `fine` for smooth
-// slopes and longer reflections, and the sky's picture. ?water=low, mid or high overrides the guess.
+// slopes and longer reflections, the sky's picture, and how much spray there can be and how far off. ?water=low, mid or high overrides the guess.
 const DETAIL = {
-  low: { cells: 256, radial: 224, around: 192, fine: false, sky: 2048 },
-  mid: { cells: 256, radial: 320, around: 288, fine: true, sky: 3072 },
-  high: { cells: 512, radial: 640, around: 576, fine: true, sky: 4096 },
+  low: { cells: 256, radial: 224, around: 192, fine: false, sky: 2048, puffs: 2500, far: 700 },
+  mid: { cells: 256, radial: 320, around: 288, fine: true, sky: 3072, puffs: 6000, far: 1200 },
+  high: { cells: 512, radial: 640, around: 576, fine: true, sky: 4096, puffs: 14000, far: 2200 },
 };
 export function machine(gpu, phone = globalThis.matchMedia?.('(pointer: coarse)').matches) {
   if (phone || /swiftshader|llvmpipe|software/i.test(gpu)) return 'low';
@@ -56,7 +57,7 @@ export async function createSea({ renderer, scene, env, bathymetry = () => -20, 
   // The ground's heights once, on a 15 m grid: for the swell's solve and for the waves in shallow water.
   const A = GROUND_AREA, heights = new Float32Array(A.n * A.n), step = A.size / (A.n - 1);
   for (let j = 0, o = 0; j < A.n; j++) for (let i = 0; i < A.n; i++) heights[o++] = bathymetry(A.x0 + i * step, A.z0 + j * step);
-  const ground = rasterLookup(heights, A);
+  const ground = rasterLookup(heights, A), low = underfoot(heights, A.n), felt = rasterLookup(low, A);
 
   // Software rendering (tests, screenshots in the cloud) gets a small sky: painting it is most of the load time there.
   const gl = renderer.getContext(), gpuExt = gl.getExtension('WEBGL_debug_renderer_info');
@@ -64,7 +65,7 @@ export async function createSea({ renderer, scene, env, bathymetry = () => -20, 
   const d = DETAIL[query?.get('water')] ?? DETAIL[machine(gpuExt ? gl.getParameter(gpuExt.UNMASKED_RENDERER_WEBGL) : '')];
   const sky = new Sky(renderer, env, { width: +(query?.get('sky') ?? 0) || (soft ? 1024 : d.sky) });
   const gpu = new SeaGpu(renderer, { n: d.cells });
-  gpu.setGround(heights);
+  gpu.setGround(heights, low);
   const surface = new Surface(env, sky, gpu, d);
   const target = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 4, generateMipmaps: d.fine, minFilter: d.fine ? THREE.LinearMipmapLinearFilter : THREE.LinearFilter, depthTexture: new THREE.DepthTexture(4, 4, THREE.UnsignedIntType) });
   const copy = new Pass(COPY, { uScene: { value: target.texture }, uDepth: { value: target.depthTexture }, uProj: { value: new THREE.Matrix4() }, uEyeY: { value: 0 }, uTide: { value: 0 }, uUp: { value: new THREE.Vector3() } }, { depthTest: true, depthWrite: true, depthFunc: THREE.AlwaysDepth });
@@ -84,10 +85,11 @@ export async function createSea({ renderer, scene, env, bathymetry = () => -20, 
       const id = ++job, plan = planWaves(c), [envs, stream] = await Promise.all([swell(heights, ground, plan, c.tide.level), tide(heights, c.tide)]);
       if (id !== job) return;
       sea.conditions = c;
-      sea.waves = makeWaves({ conditions: c, plan, field: { envs }, ground, stream });
+      sea.waves = makeWaves({ conditions: c, plan, field: { envs }, ground, felt, stream });
       gpu.setWaves(sea.waves, c.wind);
-      gpu.setShore(shoreField({ heights, level: c.tide.level, area: A, hs: (x, z) => sea.waves.hs(x, z).all, fine: bathymetry }));
-      spray.setSea(sea.waves, c.wind, heights);
+      const shore = shoreField({ heights, level: c.tide.level, area: A, hs: (x, z) => sea.waves.hs(x, z).all, fine: bathymetry, coast: coastMap({ heights, level: c.tide.level, area: A }) });
+      gpu.setShore(shore);
+      spray.setSea(sea.waves, c.wind, heights, shore);
       sky.set(c);
       if (sky.dome.parent !== scene) scene.add(sky.dome);
       const u = surface.uniforms, a = (c.wind.from * Math.PI) / 180;
@@ -104,6 +106,7 @@ export async function createSea({ renderer, scene, env, bathymetry = () => -20, 
       gpu.move(now, camera.position.x, camera.position.z);
       wakes.render();
       gpu.draw(owed, wakes.target.texture);
+      env.uniforms.uSurge.value = gpu.surge[gpu.flip].texture; gpu.surgeAt(env.uniforms.uSurgeAt.value);
       surface.uniforms.uDrift.value.set(gpu.drift[0], gpu.drift[1]);
       owed = 0;
       renderer.getDrawingBufferSize(size);
@@ -127,11 +130,12 @@ export async function createSea({ renderer, scene, env, bathymetry = () => -20, 
       renderer.render(over, camera);
       renderer.autoClear = auto; renderer.shadowMap.autoUpdate = shadows;
     },
+    get spray() { return spray; },
     addWake(hull) { wakes.add(hull); },
     removeWake(hull) { wakes.remove(hull); }, // or stop stepping her: her wake goes after a few seconds
     splash(p) { wakes.splash(p); spray.splash(p, sea.sample(p.x, p.z, now, s0).y); },
   };
-  spray = new Spray(sea, env, surface); over.add(spray.points);
+  spray = new Spray(sea, env, surface, d); over.add(spray.points);
   await sea.setConditions(conditions);
   return sea;
 }
@@ -167,6 +171,6 @@ async function swell(heights, ground, plan, level) {
     return done.flat();
   } catch (e) {
     console.warn('swell: workers failed, solving here', e);
-    return solveSwell(ground, plan, level).envs;
+    return solveSwell(ground, plan, level, plan.swell, coastMap({ heights, level, area: GROUND_AREA })).envs;
   }
 }

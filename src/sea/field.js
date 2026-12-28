@@ -10,7 +10,12 @@
 //    every point; each wave takes its energy from the fetch in its own direction (Seymour 1977's effective fetch), so
 //    the lee of an island is smooth, and what is left there comes round its ends.
 //
-// Stated approximations: no reflection from rocks or quays; a wave's own share of breaking is worked out as if every
+// 3. ROCKS throw part of the swell back. Where the shore is steep each wave meets its own reflection, so the water stands
+//    up against the rock to nearly twice its height and falls away again (coastMap, rebound). How much comes back is
+//    Battjes's (1974) rule, a tenth of the square of the surf similarity number, held under 0.7 for broken rock.
+//
+// Stated approximations: a reflection is only reckoned with within a couple of hundred metres of the rock it comes off, as
+// if that rock ran straight; a wave's own share of breaking is worked out as if every
 // wave of the sea were as high, relative to the open sea, as this one is; short wind waves do not bend over the
 // seabed; the tide's level is taken as fixed for a race.
 import { G, wavenumber, groupSpeed, travel, windSea } from './spectrum.js';
@@ -21,7 +26,8 @@ export const BREAK = 0.6; // Hs over depth where the sea is broken (field values
 // The swell's complex envelopes. ground(x, z): height in metres, level: the sea's level, comps: [{ w, from, amp }],
 // hs: the open sea's total swell Hs. area: { x0, z0, size, n } the square kept. Returns { env: Float32Array per
 // component (re, im interleaved, n x n), broken: Float32Array share of the sea breaking }.
-export function swellField({ ground, level = 0, comps, hs, area, dx = 15, margin = 1500 }) {
+// coast: coastMap's, for the rocks to throw waves back; left out, they do not.
+export function swellField({ ground, level = 0, comps, hs, area, dx = 15, margin = 1500, coast = null }) {
   const { x0, z0, size, n } = area, cell = size / (n - 1);
   const cx = x0 + size / 2, cz = z0 + size / 2;
   const broken = new Float32Array(n * n), envs = [];
@@ -31,7 +37,7 @@ export function swellField({ ground, level = 0, comps, hs, area, dx = 15, margin
     // The rotated grid covers the square's extent along and across this direction, and a margin to settle in.
     const half = (Math.abs(ux) + Math.abs(uz)) * size / 2 + margin;
     const M = Math.ceil((2 * half) / dx) + 1, N = M;
-    const re = new Float32Array(M * N), im = new Float32Array(M * N), br = new Float32Array(M * N);
+    const re = new Float32Array(M * N), im = new Float32Array(M * N), br = new Float32Array(M * N), dry = new Uint8Array(M * N), last = new Float64Array(N);
     // k and the shoaling factor against depth, looked up (it is needed at every step).
     const LUT = 2048, dmax = 120, kl = new Float32Array(LUT + 1), sl = new Float32Array(LUT + 1);
     const cg0 = G / (2 * c.w);
@@ -85,11 +91,14 @@ export function swellField({ ground, level = 0, comps, hs, area, dx = 15, margin
         const o = m * N + j;
         let q = 0;
         if (D[j] <= 0.05) { ar[j] = 0; ai[j] = 0; } else {
-          const a = Math.hypot(ar[j], ai[j]) * S[j], cap = (BREAK * D[j]) / Math.max(hs, 0.01);
+          // On a steep shore a wave is on the rock before it has had time to break: it feels the depth a few metres out.
+          const deep = Math.max(D[j], j > 0 ? D[j - 1] : 0, j < N - 1 ? D[j + 1] : 0, last[j]);
+          const a = Math.hypot(ar[j], ai[j]) * S[j], cap = (BREAK * deep) / Math.max(hs, 0.01);
           if (a > cap) { const f = cap / a; q = 1 - f * f; ar[j] *= f; ai[j] *= f; }
         }
-        re[o] = ar[j] * S[j]; im[o] = ai[j] * S[j]; br[o] = q;
+        re[o] = ar[j] * S[j]; im[o] = ai[j] * S[j]; br[o] = q; dry[o] = D[j] <= 0.05 ? 1 : 0;
       }
+      last.set(D);
     }
     // Back onto the map's own grid. The phase is that of exp(i k0 (u.x)) from the world's origin.
     const env = new Float32Array(n * n * 2);
@@ -98,22 +107,78 @@ export function swellField({ ground, level = 0, comps, hs, area, dx = 15, margin
         const x = x0 + p * cell - cx, z = z0 + q * cell - cz;
         const f = (x * ux + z * uz + half) / dx, g = (x * vx + z * vz + half) / dx;
         const i = f | 0, j = g | 0, a = f - i, b = g - j, o = i * N + j;
-        const w00 = (1 - a) * (1 - b), w10 = a * (1 - b), w01 = (1 - a) * b, w11 = a * b, t = q * n + p;
+        // Dry squares have no wave to give: leave them out, so that the sea is as high at the rock as just off it.
+        let w00 = dry[o] ? 0 : (1 - a) * (1 - b), w10 = dry[o + N] ? 0 : a * (1 - b), w01 = dry[o + 1] ? 0 : (1 - a) * b, w11 = dry[o + N + 1] ? 0 : a * b;
+        const t = q * n + p, all = w00 + w10 + w01 + w11; if (all < 1e-3) continue;
+        w00 /= all; w10 /= all; w01 /= all; w11 /= all;
         env[t * 2] = c.amp * (re[o] * w00 + re[o + N] * w10 + re[o + 1] * w01 + re[o + N + 1] * w11);
         env[t * 2 + 1] = c.amp * (im[o] * w00 + im[o + N] * w10 + im[o + 1] * w01 + im[o + N + 1] * w11);
         broken[t] += (br[o] * w00 + br[o + N] * w10 + br[o + 1] * w01 + br[o + N + 1] * w11) / comps.length;
       }
+    spill(env, n, 2, (x, z) => ground(x, z) >= level, area);
+    if (coast) rebound(env, c, ux, uz, { ground, level, hs, area, coast });
     envs.push(env);
   }
   return { envs, broken };
 }
 
-// White water along the shore, two bytes a ground cell: how much of the sea's edge is kept white by waves meeting it, from
+// Carry values a cell or two on to dry land, so that reading between cells at the water's edge does not fade to nothing.
+function spill(F, n, wide, dry, { x0, z0, size }) {
+  const cell = size / (n - 1), empty = (o) => { for (let k = 0; k < wide; k++) if (F[o + k] !== 0) return false; return true; };
+  for (let pass = 0; pass < 2; pass++) {
+    const put = [];
+    for (let j = 1; j < n - 1; j++) for (let i = 1; i < n - 1; i++) {
+      const o = (j * n + i) * wide; if (!empty(o) || !dry(x0 + i * cell, z0 + j * cell)) continue;
+      const v = new Array(wide).fill(0); let m = 0;
+      for (const d of [-1, 1, -n, n]) { const q = o + d * wide; if (empty(q)) continue; m++; for (let k = 0; k < wide; k++) v[k] += F[q + k]; }
+      if (m) put.push([o, v.map((a) => a / m)]);
+    }
+    for (const [o, v] of put) for (let k = 0; k < wide; k++) F[o + k] = v[k];
+  }
+}
+
+// For every ground cell: metres to the nearest shore (negative on land), and which cell that shore is. wide: how far to look.
+export function coastMap({ heights, level, area, wide = 420 }) {
+  const { n, size } = area, c = size / (n - 1), D = new Float32Array(n * n).fill(1e6), src = new Int32Array(n * n).fill(-1);
+  for (let j = 1; j < n - 1; j++) for (let i = 1; i < n - 1; i++) {
+    const o = j * n + i, land = heights[o] >= level;
+    if (land && (heights[o - 1] < level || heights[o + 1] < level || heights[o - n] < level || heights[o + n] < level)) { D[o] = 0; src[o] = o; }
+  }
+  // Each cell asks its neighbours which shore is theirs, forward and back over the map: near enough the true distance.
+  const ask = (o, q) => { const s = src[q]; if (s < 0 || D[q] > wide) return; const d = Math.hypot((o % n) - (s % n), Math.floor(o / n) - Math.floor(s / n)) * c; if (d < D[o]) { D[o] = d; src[o] = s; } };
+  for (let j = 1; j < n - 1; j++) for (let i = 1, o = j * n + 1; i < n - 1; i++, o++) { ask(o, o - 1); ask(o, o - n); ask(o, o - n - 1); ask(o, o - n + 1); }
+  for (let j = n - 2; j > 0; j--) for (let i = n - 2, o = j * n + i; i > 0; i--, o--) { ask(o, o + 1); ask(o, o + n); ask(o, o + n + 1); ask(o, o + n - 1); }
+  for (let o = 0; o < D.length; o++) if (heights[o] >= level) D[o] = -D[o];
+  // How steeply the shore goes down into the sea, at its own cells: the fall over the next 30 m.
+  const steep = (o) => { let m = 0; for (const d of [-1, 1, -n, n]) if (heights[o + 2 * d] !== undefined) m = Math.max(m, (level + 0.5 - heights[o + 2 * d]) / (2 * c)); return m; };
+  return { D, src, steep, area };
+}
+
+// One swell wave with its own reflection added: near a steep shore it is taller by 1 + r at the rock, less a quarter of a
+// wave off, and so on out.
+function rebound(env, c, ux, uz, { ground, level, hs, area, coast }) {
+  const { D, src, steep, area: A } = coast, { x0, z0, size, n } = area, cell = size / (n - 1), a = A.size / (A.n - 1);
+  const flat = Math.sqrt(Math.max(hs, 0.1) / ((2 * Math.PI * G) / (c.w * c.w)));
+  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
+    const x = x0 + i * cell, z = z0 + j * cell, p = Math.round((x - A.x0) / a), q = Math.round((z - A.z0) / a), o = q * A.n + p, s = src[o];
+    if (s === undefined || s < 0 || D[o] > 350) continue;
+    // The way off the shore from here; at the shore itself take the waves as coming straight in.
+    const sx = A.x0 + (s % A.n) * a, sz = A.z0 + Math.floor(s / A.n) * a, d = Math.hypot(x - sx, z - sz), off = Math.max(0, d - a / 2);
+    const face = D[o] > a ? -((x - sx) * ux + (z - sz) * uz) / d : 0.8; if (face < 0.1) continue; // it would have to come through the land
+    const r = Math.min(0.7, 0.1 * (steep(s) / flat) ** 2) * Math.min(1, (face - 0.1) / 0.4) * Math.exp(-off / 110);
+    if (r < 0.02) continue;
+    const k = wavenumber(c.w, Math.max(4, level - ground(x, z))), f = 2 * k * off * face, re = 1 + r * Math.cos(f), im = r * Math.sin(f), t = (j * n + i) * 2, e = env[t];
+    env[t] = e * re - env[t + 1] * im; env[t + 1] = e * im + env[t + 1] * re;
+  }
+}
+
+// White water along the shore, four bytes a ground cell: how much of the sea's edge is kept white by waves meeting it, from
 // the distance to dry land and the height of the waves arriving; and how far the bubbles beaten in there carry, where foam
 // lasts longer. By eye: a band a few metres wide in a light sea, 20 m or so where two metre waves come in. `fine(x, z)`
-// gives heights between the cells, so single rocks smaller than a cell are found too.
-export function shoreField({ heights, level, area, hs, fine }) {
-  const { n, size, x0, z0 } = area, c = size / (n - 1), D = new Float32Array(n * n), out = new Uint8Array(n * n * 2), d2 = c * Math.SQRT2;
+// gives heights between the cells, so single rocks smaller than a cell are found too. The last two bytes are the way to the open
+// water (x, z, each -1 to 1), from coast (coastMap), for whatever wants the wave that is about to arrive.
+export function shoreField({ heights, level, area, hs, fine, coast = null }) {
+  const { n, size, x0, z0 } = area, c = size / (n - 1), D = new Float32Array(n * n), out = new Uint8Array(n * n * 4), d2 = c * Math.SQRT2;
   for (let i = 0; i < D.length; i++) D[i] = heights[i] >= level ? 0 : 1e6;
   if (fine) for (let j = 1; j < n - 1; j++) for (let i = 1; i < n - 1; i++) {
     const o = j * n + i; if (!D[o] || Math.max(heights[o], heights[o - 1], heights[o + 1], heights[o - n], heights[o + n]) < level - 9) continue;
@@ -136,15 +201,27 @@ export function shoreField({ heights, level, area, hs, fine }) {
   }
   for (let o = 0; o < D.length; o++) {
     if (D[o] > wide) continue;
+    if (coast && o > 2 * n && o < D.length - 2 * n) {
+      const S = coast.D, near_ = (v) => Math.max(-90, Math.min(90, v)), gx = near_(S[o + 2]) - near_(S[o - 2]) + near_(S[o + 1]) - near_(S[o - 1]), gz = near_(S[o + 2 * n]) - near_(S[o - 2 * n]) + near_(S[o + n]) - near_(S[o - n]), l = Math.hypot(gx, gz) || 1;
+      out[o * 4 + 2] = 127.5 + (127.5 * gx) / l; out[o * 4 + 3] = 127.5 + (127.5 * gz) / l;
+    }
     const h = H[o], s = Math.min(1, Math.max(0, (h - 0.08) / 2)), r = Math.max(0, D[o] - c * 0.5) / (4 + 9 * h);
-    out[o * 2] = 255 * s * (2 - s) * Math.exp(-r * r);
-    out[o * 2 + 1] = 255 * s * (2 - s) * Math.exp(-D[o] / (30 + 50 * h));
+    out[o * 4] = 255 * s * (2 - s) * Math.exp(-r * r);
+    out[o * 4 + 1] = 255 * s * (2 - s) * Math.exp(-D[o] / (30 + 50 * h));
   }
   return out;
 }
 
 // The bearings (from) the wind sea's ND directions stand for, about the wind's own.
 export const seaBearing = (windFrom, i) => windFrom + ((i + 0.5) / ND - 0.5) * 160;
+
+// The seabed as the waves feel it: the deepest within a cell, so that on a steep shore they come right up to the rock.
+export function underfoot(heights, n) {
+  const row = new Float32Array(heights.length), out = new Float32Array(heights.length), at = (a, o, d) => (a[o + d] === undefined ? a[o] : a[o + d]);
+  for (let o = 0; o < row.length; o++) row[o] = Math.min(heights[o], at(heights, o, -1), at(heights, o, 1));
+  for (let o = 0; o < row.length; o++) out[o] = Math.min(row[o], at(row, o, -n), at(row, o, n));
+  return out;
+}
 
 // Fetch in metres at every cell for each direction: the distance upwind to land, carried downwind across the map a
 // ring at a time. Interpolating as it goes blurs an island's shadow with distance, as real spreading does.
@@ -170,6 +247,7 @@ export function fetchField({ ground, level = 0, windFrom, open, area }) {
         F[o] = Math.min(open, F[at(a0, i)] * (1 - q) + F[at(a0, i + 1)] * q + len);
       }
     }
+    spill(F, n, 1, (x, z) => ground(x, z) >= level - 0.1, area);
     out.push(F);
   }
   return out;

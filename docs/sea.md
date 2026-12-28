@@ -14,9 +14,10 @@ Owned by the sea thread. The contract with boats and scenery is in [conventions.
 | `sky.js`, `sun.js` | sun position for the date, air, clouds, fog, and the scene's lights taken from them |
 | `hull.js` | what the water does to a hull |
 | `kelvin.js`, `wake.js` | wakes from ship-wave theory, laid along each boat's track; oars' puddles |
-| `spray.js` | drops off blades and bows, bursts on steep rock |
+| `spray.js` | drops off blades and bows, seas bursting on the rocks, spindrift |
 | `stream.js` | the tidal stream among the islands |
-| `conditions.js` | the presets |
+| `conditions.js` | the presets, and any sea as a word for a web address (`?sea=as:...`) |
+| `live.js` | the weather and sea off Scilly now, from the Met Office |
 
 One sea, two readers: the boats and the picture add up the same waves from the same tables, so a boat rides the wave
 you see. There is no tiling patch of sea; only ripples under 1.5 m repeat (a 6 m patch, laid twice at an angle).
@@ -24,24 +25,34 @@ you see. There is no tiling patch of sea; only ripples under 1.5 m repeat (a 6 m
 **Swell** (16 waves) is marched over the seabed with a parabolic mild-slope model, the method of REF/DIF 1 (Kirby and
 Dalrymple 1983): it slows and bends in the shallows, spreads into the lee of islands, steepens and breaks. This takes
 one or two seconds in workers when the conditions change.
+**Steep rock throws swell back** (`coastMap` and `rebound` in `field.js`): against a cliff in deep water the sea stands up to 1.7
+times as high as in the open, and a beach gives almost nothing back. The share is a tenth of the square of the surf similarity
+number (Battjes 1974), held under 0.7 for broken rock.
 **Wind sea** (56 waves in 8 directions) grows with the fetch, the open water upwind, by JONSWAP's laws (Hasselmann et
 al. 1973), taking each direction's energy from the fetch that way (Seymour 1977). So the lee of an island is calm.
 
-Stated approximations are at the top of each file. The main ones: nothing reflects off rocks or quays; short waves do
+Stated approximations are at the top of each file. The main ones: a reflection is reckoned with only near the
+rock it comes off, as if that rock ran straight, and wind waves have none; short waves do
 not bend over the bed; the tide's height and stream do not change during a race; surf is where linear waves reach breaking height, not a
 simulation of a breaker.
 
 **Looking into the water** within 90 m, the bent ray is followed through the picture's depth (`surface.js`). It never runs
 flatter than 41 degrees, so from a boat only a narrow strip of a hull shows below her waterline.
 
-**White water on the shore** is drawn, not solved. `shoreField` in `field.js` says how white each stretch of edge is, from the
-waves arriving within 45 m, and finds rocks smaller than its 15 m cells. From it come five things, their sizes set by eye:
+**White water on the shore** is drawn, not solved, but it keeps time with the waves you see. `shoreField` in `field.js` says how
+white each stretch of edge is, from the waves arriving within 45 m, which way the open water lies, and finds rocks smaller
+than its 15 m cells. From it come, their sizes set by eye unless said:
 - a band of foam that breaks in patches, here and then there, strongest as crests come in (`gpu.js`);
 - foam that lasts longer near the rocks, and drifts off them with the stream and 2% of the wind;
 - long thin lines of foam out to a few hundred metres, going with the drift: a pattern, not solved from where the streams meet;
 - a swash line that fits every boulder, from the depth under each pixel (`surface.js`);
-- water thrown up the rocks and draining back, with a dark wet band above it (`wash.js`, used by the land's shader). It keeps
-  its own time, not that of each wave arriving.
+- white water run up the rocks and draining back, with a dark wet band above it (`wash.js`). The graphics card keeps a map of how
+  high the water has got at each stretch of shore: up with each crest that arrives, down again under its own weight;
+- bursts (`spray.js`): when a crest reaches a steep rock, water is thrown as high as Hunt's (1959) run-up rule gives for that
+  wave and slope, times how well that spot throws it (fixed for each spot) and some luck for each wave, 38 m at most.
+  Each puff is thrown once and then falls and blows downwind by itself on the graphics card.
+
+**Spindrift** blows off breaking crests from about 9 m/s of wind.
 
 **Whitecaps** start where the waves crowd together, set so that half of the cover Monahan and O'Muircheartaigh give for the wind
 is breaking afresh. Each falls in a couple of seconds and leaves a thinning lace for several more. From about 11 m/s of wind old foam is
@@ -68,6 +79,27 @@ clumps close to (`src/scenery/ground.js`).
 | mesh, rings by spokes | 224 x 192 | 320 x 288 | 640 x 576 |
 | wave slopes read smoothly, long reflections, blurred by ripples | no | yes | yes |
 | sky picture | 2048 | 3072 | 4096 |
+| puffs of spray at once, and how far off rocks throw them | 2500, 700 m | 6000, 1200 m | 14000, 2200 m |
+
+## Live from the Met Office
+
+"Live now" on the menu is what the Met Office's models have for this hour. `live.js` reads it straight from their open data on
+Amazon's servers, which needs no key and which any web page may read. It takes about 3 seconds and 3.5 MB, because only the
+blocks that hold Scilly are fetched out of files for the whole country.
+
+| What | From | How often |
+|---|---|---|
+| swell in up to two trains (height, period, direction, spread), wind sea | north-west European shelf wave model, WAVEWATCH III, 1.5 km | every 6 hours, an hour at a time |
+| wind, cloud, visibility, rain | UKV weather model, 2 km | every hour |
+| the height measured at sea, shown on the menu and not used in the model | Seven Stones light vessel | every hour |
+
+The open sea is read at one point 22 km out on the bearing the waves come from, so that the islands' own shelter is not counted
+twice: the Met Office has their lee as well, but on a grid too coarse for the channels. The game's own model brings it in from there.
+
+The newest run is tried first and older ones if it is not out yet, so the browser logs a few "not found"s: they are expected. If
+the Met Office cannot be read the menu says so and the sea is the light breeze. After dark the sea is as it is now, and the
+light is the last of the day's. `?go` skips it unless `sea=live` is there too. Sources:
+<https://registry.opendata.aws/met-office-nws-wave/> and the others in [assets.md](assets.md).
 
 ## Checked against the buoy
 
@@ -81,20 +113,27 @@ the 2 m seabed surveys in it.
 
 | Time (UTC) | Open-sea swell | Model Hs at the buoy | Buoy Hs |
 |---|---|---|---|
-| 3 May 2024 14:00 | 1.0 m from 265 | 0.52 | 0.54 |
+| 3 May 2024 14:00 | 1.0 m from 265 | 0.53 | 0.54 |
 | 4 May 2024 14:00 | 1.0 m from 217 | 0.96 | 1.30 |
-| 4 May 2024 18:00 | 1.7 m from 191 | 1.70 | 1.95 |
-| 5 May 2024 14:00 | 1.8 m from 207 | 1.94 | 1.78 |
-| 2 May 2025 10:00 | 1.7 m from 296 | 0.37 | 0.82 |
-| 3 May 2025 14:00 | 0.8 m from 289, 9 m/s northerly | 0.80 | 0.89 |
+| 4 May 2024 18:00 | 1.7 m from 191 | 1.72 | 1.95 |
+| 5 May 2024 14:00 | 1.8 m from 207 | 1.93 | 1.78 |
+| 2 May 2025 10:00 | 1.7 m from 296 | 0.40 | 0.82 |
+| 3 May 2025 14:00 | 0.8 m from 289, 9 m/s northerly | 0.81 | 0.89 |
 | 4 May 2025 10:00 | 0.9 m from 43, 8 m/s easterly | 0.78 | 1.51 |
-| 1 May 2026 14:00 | 1.1 m from 289 | 0.43 | 0.52 |
-| 3 May 2026 14:00 | 1.1 m from 293 | 0.30 | 0.40 |
+| 1 May 2026 14:00 | 1.1 m from 289 | 0.44 | 0.52 |
+| 3 May 2026 14:00 | 1.1 m from 293 | 0.33 | 0.40 |
 
 The swell's spread, 35 degrees, was chosen by looking at an earlier run of this table (25, 32 and 38 were tried), so it is a fit as well as a
 check. It is low in most rows and badly low in two. Likely but unconfirmed reasons: on 4 May 2025 the point the open
 sea was read from is itself in the islands' lee; on 2 May 2025 the buoy's peak came from 207 degrees, so it was seeing
 a sea that the archive's single swell train leaves out.
+
+**With the Met Office's own open sea**, which is what the live sea uses: 31 days through 2026 at 14:00 (`tools/sea/days-2026.json`,
+and the same script), 30 of them with a buoy reading, from 0.3 to 5.2 m. The game's heights at the buoy average 14 % too high,
+the Met Office's 20 %; the scatter is the same (0.29 in the logarithm). The game is within 35 % on 20 days of 30, the Met
+Office on 17. So the live sea is about as good in St Mary's Sound as the forecast it starts from, no better. The game is lower
+than the Met Office's grid in the lee of the islands and behind reefs, by a quarter on average. There is no measurement there
+to say which is right.
 
 ## The tidal stream
 
@@ -145,5 +184,6 @@ the water, and left out of the picture the water refracts.
 - Tide at St Mary's (metres above chart datum): MHWS 5.7, MHWN 4.3, mean 2.91, MLWN 2.0, MLWS 0.7 (eOceanic)
 - Streams: 1.5 to 2 knots at springs in the North West Passage, seldom over 1 knot inside the islands (eOceanic). Not in
   the game yet.
+- Live sea and weather: the Met Office, CC BY-SA 4.0. Run-up: Hunt 1959. Reflection: Battjes 1974.
 - Whitecaps: Monahan and O'Muircheartaigh 1980. Slopes and glitter: Cox and Munk 1954. Air: Bruneton and Neyret 2008,
   Hillaire 2020. Water colour: Copernicus Sentinel-2 (contains modified Copernicus Sentinel data).
