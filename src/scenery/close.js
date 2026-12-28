@@ -7,16 +7,18 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { SKY_GLSL } from '../sea/sky.js';
 
-// name, where its origin stands (the stern of a boat, a gable of the hut), where it points from +x towards +z. y: its ground, when that is levelled; else it is laid on the land
+// name, where its origin stands (the stern of a boat, a gable of the hut), where it points from +x towards +z. y: its ground, when that is levelled; else it is laid on the land.
+// Read off the photograph from Cruthers Hill, the place of each found by meeting its pixels with the ground: good to about half a metre across the view and a metre along it.
 export const PLACES = [
   { name: 'hut', x: 3010.6, z: -5271.5, turn: Math.atan2(-2.6, 5), y: 5.5, long: 5.64 },
-  { name: 'workboat', x: 3006.9, z: -5250.8, turn: -2.67, long: 6.6 },
-  { name: 'clinker', x: 3001.2, z: -5265.7, turn: -1.34, long: 5 },
-  { name: 'white', x: 2999.3, z: -5257.6, turn: 2.86, long: 4.4 },
-  { name: 'covered', x: 3002.55, z: -5267.6, turn: -1.2, long: 4.2 },
-  { name: 'cradle', x: 3002.9, z: -5260.8, turn: 2.73, long: 7.4 },
-  { name: 'cart', x: 3010.95, z: -5263.95, turn: -2.2, long: 2.4 },
-  { name: 'trailer', x: 2999.0, z: -5266.5, turn: -2.25, long: 4.2 },
+  { name: 'workboat', x: 3004.6, z: -5252.5, turn: -2.92, long: 6.6 },
+  { name: 'clinker', x: 2998.6, z: -5264.6, turn: -1.5, long: 5 },
+  { name: 'white', x: 2995.5, z: -5256.0, turn: 2.88, long: 4.4 },
+  { name: 'covered', x: 3000.4, z: -5271.3, turn: 1.0, long: 4.2 },
+  { name: 'cradle', x: 3001.0, z: -5257.65, turn: -2.86, long: 7.4 },
+  { name: 'cart', x: 3010.4, z: -5264.0, turn: -2.33, long: 2.4 },
+  { name: 'trailer', x: 2997.4, z: -5266.5, turn: -2.4, long: 4.2 },
+  { name: 'inflatable', x: 3007.5, z: -5247.05, turn: 3.03, long: 2.3 },
 ];
 const SEEN = 2500, REACH = 90, FINE = 1.3; // m: how far the light one is drawn; and the full one, at detail 1; the least detail that gets full ones at all
 const base = import.meta.env?.BASE_URL ?? './';
@@ -33,7 +35,7 @@ export function lay({ x, z, turn, y, long }, heightAt) {
 }
 
 // Smooth things mirror the sky that is there (sea/sky.js), and the ground below it.
-function mirror(m, env) {
+export function mirror(m, env) {
   m.onBeforeCompile = (s) => {
     if (!env.sky) return;
     Object.assign(s.uniforms, env.sky);
@@ -58,7 +60,11 @@ export async function createClose(ctx, heightAt) {
     return files.get(name);
   };
   const place = (scene, matrix) => { const o = scene.clone(); o.matrix.copy(matrix); o.matrixAutoUpdate = false; o.updateMatrixWorld(true); o.traverse((k) => { k.matrixAutoUpdate = false; }); o.updateMatrixWorld = () => {}; group.add(o); return o; };
-  const things = await Promise.all(PLACES.map(async (p) => { const matrix = lay(p, heightAt); return { ...p, matrix, lite: place(await load(`${p.name}-lite`), matrix), full: null, asked: null }; }));
+  const one = async (p) => {
+    const matrix = lay(p, heightAt);
+    try { return { ...p, matrix, lite: place(await load(`${p.name}-lite`), matrix), full: null, asked: null }; } catch (e) { console.warn(`${p.name}: no model, so it is left out`, e); return null; } // the game goes on without it
+  };
+  const things = (await Promise.all(PLACES.map(one))).filter(Boolean);
   const update = (camera) => {
     const finer = ctx.detail?.finer ?? 1, waits = [];
     for (const t of things) {

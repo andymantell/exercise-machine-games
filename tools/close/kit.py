@@ -154,6 +154,7 @@ def bake(o, size=2048, samples=4, out='/tmp/close'):
         img = bpy.data.images.new(f'{o.name}_{key}', size, size, alpha=False, float_buffer=False); img.colorspace_settings.name = 'sRGB' if key == 'colour' else 'Non-Color'
         for m in me.materials:
             t = m.node_tree; t.links.new(t.nodes['bsdf' if key == 'normal' else key].outputs[0], t.nodes['out'].inputs[0]); x = t.nodes.new('ShaderNodeTexImage'); x.image = img; t.nodes.active = x
+        sc.cycles.samples = 2 if key == 'normal' else samples
         bpy.ops.object.bake(type=kind); img.filepath_raw = f'{out}/{o.name}_{key}.png'; img.file_format = 'PNG'; img.save(); pics[key] = img
     # one plain material with the pictures, for the export
     m = bpy.data.materials.new(o.name + ' baked'); m.use_nodes = True; t = m.node_tree; s = next(n for n in t.nodes if n.type == 'BSDF_PRINCIPLED'); tex = {}

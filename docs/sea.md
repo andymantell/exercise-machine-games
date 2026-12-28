@@ -209,3 +209,9 @@ the water, and left out of the picture the water refracts.
 - Live sea and weather: the Met Office, CC BY-SA 4.0. Run-up: Hunt 1959. Reflection: Battjes 1974.
 - Whitecaps: Monahan and O'Muircheartaigh 1980. Slopes and glitter: Cox and Munk 1954. Air: Bruneton and Neyret 2008,
   Hillaire 2020. Water colour: Copernicus Sentinel-2 (contains modified Copernicus Sentinel data).
+
+## Haze and exposure
+
+Things seen through d metres of air keep exp(-3.912 d / visibility) of their light (Koschmieder), on land and sea alike (`src/app/air.js`, which changes three.js's own fog). The air
+glows towards the sun: the sky just above the horizon is split into an even part and a part that follows how haze throws light forward. The picture's exposure opens as the light falls,
+to 2.4 times at most (`light()` in `sky.js`); how far is judged by eye.

@@ -9,6 +9,7 @@ import { fit } from '../app/air.js';
 import { Pass } from './pass.js';
 import { sunAt } from './sun.js';
 
+const FULL = 2.6; // the light on level ground, in the same units, that needs no opening of the eye
 export const SUN_E = 4.6; // the sun's strength above the air, in the scene's light units (three's directional light)
 
 // Direction to map and back. The map's rows bunch toward the horizon, where the eye is.
@@ -228,6 +229,9 @@ export class Sky {
     const g = Math.max(...sum), f = sum.map((x) => x / g);
     env.hemi.color.setRGB(...f); env.hemi.intensity = g;
     env.hemi.groundColor.setRGB(...f.map((x, k) => x * [0.10, 0.13, 0.15][k] + (air[k] * SUN_E * through * Math.max(s.y, 0) * 0.05) / g));
+    // An eye opens as the light goes: some of the way, so that evening is still darker than noon.
+    const lum = (v) => 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2], fall = lum(sum) + lum(air) * SUN_E * through * Math.max(s.y, 0);
+    r.toneMappingExposure = Math.min(2.4, Math.max(1, (FULL / Math.max(fall, 1e-3)) ** 0.42)); this.fall = fall;
     env.uniforms.uSkyHorizon.value.setRGB(...hor.map((x) => x / hz)); env.uniforms.uSkyTop.value.setRGB(...zen.map((x) => x / zn));
     env.uniforms.uFogColor.value.setRGB(...fit(row, W, s)); // and what glows round the sun goes to app/air.js
     env.uniforms.uFogDensity.value = 1.978 / c.visibility; // 2 % contrast left at the visibility (Koschmieder)

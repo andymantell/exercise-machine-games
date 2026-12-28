@@ -154,6 +154,7 @@ export async function groundMaterial(env, stones = false) {
         }
         if (rock < 1.0) {
           vec3 d = c;
+          float leafy = 1.0 - smoothstep(70.0, 260.0, far), frond = leafy > 0.0 ? mix(texture2D(uNoise, xz * 0.93 + 0.4).b, texture2D(uNoise, mat2(1.9, 1.3, -1.3, 1.9) * xz).b, 0.4) : 0.5; // the leaves themselves, as far as they show
           if (kind == 1.0) { d *= (0.94 + 0.1 * close.a) * mix(vec3(1.0), vec3(1.06, 0.98, 0.86), smoothstep(4.0, 6.0, vWorld.y)); float wet = 1.0 - smoothstep(0.2, 1.6, y); d *= mix(vec3(1.0), vec3(0.66, 0.61, 0.54), wet); // wet sand
             // Weed the tides left: a thick line low down and thinner, broken ones above, each wandering a little up and down the beach.
             float wander = vWorld.y + (mid.b - 0.5) * 0.35 + (close.r - 0.5) * 0.12, lines = 0.0;
@@ -171,9 +172,11 @@ export async function groundMaterial(env, stones = false) {
             vec2 one = mix(vec2(bit.x * 0.5, bit.y), vec2(0.35 + 0.65 * big.x, big.y), whole); float peb = mix(mix(texture2D(uNoise, xz * 0.83).g, texture2D(uNoise, xz.yx * 0.47).g, 0.4), 0.58, smoothstep(25.0, 140.0, far));
             d = mix(d, vec3(0.27, 0.255, 0.235), 0.45); d = mix(d * (0.3 + 0.9 * one.x) * mix(vec3(0.72, 0.70, 0.70), vec3(1.3, 1.24, 1.14), one.y), d * (0.28 + 1.0 * peb), away) * (0.85 + 0.3 * mix(mid.b, broad.r, 0.5)); bump = mix(one.x * 0.16, peb * 0.18, away); float weed = 1.0 - smoothstep(-0.2, 0.8, y); d = mix(d, vec3(0.05, 0.042, 0.018), weed * 0.85); }
           else if (kind == 4.0) { d *= 0.55 + 0.9 * close.b; d = mix(d, vec3(0.10, 0.045, 0.05) * (0.5 + close.b), mix(smoothstep(0.5, 0.62, mid.b), 0.4, even) * 0.35); bump = close.b * 0.5; }
-          else if (kind == 5.0 || kind == 11.0) { d *= 0.6 + 0.8 * close.b; d = mix(d, d * vec3(1.35, 1.1, 0.7), mix(smoothstep(0.45, 0.65, mid.r), 0.5, even) * 0.6); bump = close.b * 0.45; }
+          else if (kind == 5.0 || kind == 11.0) { // as grass.js has it close to: green, with last year's straw standing in it
+            d *= (0.6 + 0.8 * close.b) * mix(1.0, 0.4 + 1.15 * frond, leafy); d = mix(d, d * vec3(1.35, 1.1, 0.7), mix(smoothstep(0.45, 0.65, mid.r), 0.5, even) * 0.35);
+            d *= mix(vec3(0.78, 0.98, 0.72), vec3(1.06, 1.05, 0.76), mix(smoothstep(0.45, 0.75, frond * 0.55 + mid.g * 0.45), 0.4, even)); bump = close.b * 0.45 + frond * 0.12 * leafy; }
           else if (kind == 13.0) { // bracken: waist-high fronds, pale at the tips over dark gaps, in drifts
-            float tip = smoothstep(0.25, 0.8, close.b * 0.7 + close.a * 0.3); d *= (0.45 + 1.0 * tip) * (0.85 + 0.35 * mix(mid.r, 0.5, even)); d = mix(d, d * vec3(1.45, 1.15, 0.8), mix(smoothstep(0.45, 0.7, mid.b), 0.4, even) * 0.5); bump = tip * 0.6; }
+            float tip = smoothstep(0.25, 0.8, close.b * 0.7 + close.a * 0.3); d *= (0.45 + 1.0 * tip) * (0.85 + 0.35 * mix(mid.r, 0.5, even)); d = mix(d, d * vec3(1.45, 1.15, 0.8), mix(smoothstep(0.45, 0.7, mid.b), 0.4, even) * 0.3); d *= mix(1.0, 0.12 + 1.45 * frond, leafy); bump = tip * 0.6 + frond * 0.25 * leafy; }
           else if (kind == 14.0) { // marram on the dunes: straw-green tussocks with sand between
             float tuft = smoothstep(0.3, 0.6, close.b); d = mix(vec3(0.36, 0.31, 0.23) * (0.9 + 0.15 * close.a), mix(d * 1.1, vec3(0.115, 0.13, 0.055), 0.75) * (0.55 + 0.8 * close.b), max(tuft, 0.62 + 0.38 * mid.r)); bump = close.b * 0.5; }
           else if (kind == 9.0) d *= 0.92 + 0.16 * close.a;

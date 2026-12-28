@@ -47,7 +47,6 @@ def concrete(p): return p.mix(p.noise(6, 8), (0.2, 0.19, 0.16), (0.4, 0.38, 0.33
 def cowl(p): return p.mix(grime(p, 0.5), (0.46, 0.48, 0.5), (0.06, 0.055, 0.05)), p.lerp(p.noise(5), 0.16, 0.34), 0.6, 0.0
 
 def inside(col, dirt=0.6): return lambda p: (lambda g: (p.mix(p.m('MULTIPLY', p.ramp(p.m('ADD', p.noise(5, 8, 0.7), p.m('MULTIPLY', p.up(), 0.15)), 0.5, 0.8), dirt), g[0], (0.13, 0.1, 0.07)), p.m('ADD', g[1], 0.2), 0.0, g[3]))(gloss(col, 0.1, 0.4, 0.45, rough=0.45)(p))
-def plate(p): return p.tint(p.scan('rusty_metal_02', 1.0), 0.8, 0.9), 0.5, 0.0, 0.0
 def pane(p): return p.mix(p.ramp(p.noise(6, 6, 0.7), 0.4, 0.8), (0.03, 0.036, 0.038), (0.09, 0.095, 0.09)), p.lerp(p.noise(5, 5), 0.03, 0.14), 0.0, 0.0
 
 def redoxide(p):  # brushed-on red over steel, gone at the edges

@@ -36,7 +36,7 @@ def rail(m, h, r, mat, q, a=0.0, b=0.995, dz=0.0, out=0.0, n=60, wide=1.6):  # a
     rows = []
     for k in range(n + 1):
         t = a + (b - a) * k / n; p = h.at(t, 1.0); e = h.at(min(1, t + 0.01), 1) - h.at(max(0, t - 0.01), 1); s = V((e.y, -e.x, 0)).normalized() * -1; c = p + s * out + V((0, 0, dz)); rows.append([(lambda w: (w.x, w.y * q, w.z))(c + s * math.cos(g) * r * wide + V((0, 0, math.sin(g) * r))) for g in (j * 2 * math.pi / 12 for j in range(13))])
-    m.sheet(rows, mat, flip=q < 0)
+    m.sheet(rows, mat, flip=q > 0)
     for x in (rows[0], rows[-1]): m.slab(x[:-1], (0.002, 0, 0), mat, 0)
 
 def transom(m, h, outer, inner, thick=0.035, dip=None, lap=0.0):

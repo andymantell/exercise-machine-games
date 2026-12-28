@@ -10,11 +10,11 @@ def white():  # a cathedral hull: two sponsons and a keel between, square across
     prof = [(0.0, 0.05), (0.12, 0.1), (0.26, 0.24), (0.4, 0.31), (0.52, 0.27), (0.62, 0.1), (0.7, 0.01), (0.78, 0.03), (0.86, 0.13), (0.93, 0.33), (0.97, 0.36), (0.985, 0.62), (1.0, 1.0)]
     side = lambda t: [(s * half(t), (lambda z: z * top(t) + lift(t) * (1 - z) * (1.0 if s > 0.15 else 1.15))(z)) for s, z in prof]
     def ring(t): x = t * LEN + 0.16 * max(0, (t - 0.8) / 0.2) ** 2; q = side(t); return [(x + 0.1 * (z / top(t)) * max(0, t - 0.7) / 0.3, -y, z) for y, z in q[::-1]] + [(x + 0.1 * (z / top(t)) * max(0, t - 0.7) / 0.3, y, z) for y, z in q[1:]]
-    ts = np.linspace(0, 1, 50); m.sheet([ring(t) for t in ts], 'gel'); m.slab(ring(1.0), (0.012, 0, 0), 'gel', 0); m.slab(ring(0.0)[::-1], (0.03, 0, 0), 'gel', 0)
+    ts = np.linspace(0, 1, 50); m.sheet([ring(t) for t in ts], 'gel', flip=True); m.slab(ring(1.0), (0.012, 0, 0), 'gel', 0); m.slab(ring(0.0)[::-1], (0.03, 0, 0), 'gel', 0)
     # deck with a well: side decks, foredeck, the liner down to a floor
     w0, w1 = 0.1, 2.75; well = lambda t: half(t) - 0.19
     for q in (1, -1):
-        m.sheet([[(x, q * (half(x / LEN) - 0.005), top(x / LEN) + 0.002), (x, q * (half(x / LEN) - 0.06), top(x / LEN) + 0.035), (x, q * well(x / LEN), top(x / LEN) + 0.035), (x, q * (well(x / LEN) - 0.02), top(x / LEN) + 0.015), (x, q * (well(x / LEN) - 0.05), 0.24)] for x in np.linspace(0.02, w1, 24)], 'gel', flip=q < 0)
+        m.sheet([[(x, q * (half(x / LEN) - 0.005), top(x / LEN) + 0.002), (x, q * (half(x / LEN) - 0.06), top(x / LEN) + 0.035), (x, q * well(x / LEN), top(x / LEN) + 0.035), (x, q * (well(x / LEN) - 0.02), top(x / LEN) + 0.015), (x, q * (well(x / LEN) - 0.05), 0.24)] for x in np.linspace(0.02, w1, 24)], 'gel', flip=q > 0)
         m.tube([(ring(t)[0][0], q * (half(t) + 0.008), top(t) - 0.015) for t in np.linspace(0, 1, 40)], 0.021, 'navy', 8); m.tube([(x, q * (half(x / LEN) - 0.13), top(x / LEN) + z) for x, z in ((1.6, 0.03), (1.62, 0.12), (1.7, 0.16), (2.3, 0.17), (2.4, 0.13), (2.42, 0.03))], 0.012, 'steel', 8)
         m.tube([(0.12, q * 0.5, 0.75), (0.1, q * 0.5, 1.0), (0.1, q * 0.8, 1.0), (0.12, q * 0.82, 0.75)], 0.012, 'steel', 8)
     m.sheet([[(x, half(min(1, x / LEN)) * w * 0.998, top(min(1, x / LEN)) + 0.002 + 0.04 * (1 - w ** 8) * min(1, (LEN + 0.26 - x) / 0.35)) for w in np.linspace(-1, 1, 33)] for x in list(np.linspace(w1, LEN, 14)) + [LEN + 0.12, LEN + 0.2, LEN + 0.262]], 'gel'); m.sheet([[(w1, well(w1 / LEN) * w, z) for w in np.linspace(-1, 1, 5)] for z in (0.24, top(w1 / LEN) + 0.04)], 'gel')
@@ -74,6 +74,23 @@ def cart():  # a small box trailer of pressed zinc
     for y in (-0.45, 0.45): m.box((-0.045, -0.02), (y - 0.06, y + 0.06), (0.41, 0.465), 'red', 0.006)
     m.turned([(-0.1, 0.03), (0.06, 0.04), (0.12, 0.02)], (3.1, 0, 0.42), (1, 0, 0), 'galv', 14); m.tube([(2.75, 0.09, 0.62), (2.75, 0.09, 0.1)], 0.022, 'galv'); m.tyre((2.75, 0.09, 0.09), 0.09, 0.05, rim='galv')
     return m.done({'zinc': L.zinc, 'galv': L.galv, 'rust': L.rust, 'black': L.black, 'timber': L.timber, 'rubber': L.rubber, 'red': L.gloss((0.4, 0.01, 0.01))})
+
+def inflatable():  # a small yellow one, flat on the grass, with its motor tipped up
+    m = Model('inflatable'); r = 0.2; side = [(-0.32, 0.56), (-0.2, 0.56), (0.0, 0.56), (0.6, 0.57), (1.2, 0.56), (1.65, 0.5), (2.0, 0.38), (2.22, 0.2), (2.3, 0.0)]
+    pts = [V((x, y, r + 0.02 + 0.13 * max(0, (x - 1.3) / 1.0) ** 2)) for x, y in side]; path = pts + [V((p.x, -p.y, p.z)) for p in pts[-2::-1]]; fine = []
+    for i in range(len(path) - 1):
+        a, b, c, d = path[max(0, i - 1)], path[i], path[i + 1], path[min(len(path) - 1, i + 2)]
+        for k in range(6): t = k / 6; fine.append(0.5 * ((2 * b) + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t ** 3))
+    fine.append(path[-1]); n = len(fine); m.tube(fine, [r * min(1, 0.12 + 0.95 * math.sqrt(min(1, min(i, n - 1 - i) / 6))) for i in range(n)], 'yellow', 28)
+    m.tube([p + V((0, 0, r * 0.75)) + V((-(0) , math.copysign(r * 0.72, p.y) if abs(p.y) > 0.05 else 0, 0)) for p in fine[8:-8]], 0.017, 'black', 8)
+    inner = lambda x: 0.5 if x < 1.2 else max(0.03, 0.5 * (1 - ((x - 1.2) / 1.0) ** 2) ** 0.5 if x < 2.2 else 0.03)
+    m.sheet([[(x, inner(x) * w, 0.1 + 0.06 * abs(w) ** 2 + 0.1 * max(0, x - 1.4) ** 2) for w in np.linspace(-1, 1, 13)] for x in np.linspace(0.02, 2.15, 30)], 'floor', 0.01)
+    m.box((-0.02, 0.02), (-0.45, 0.45), (0.06, 0.5), 'timber', 0.006); m.box((0.75, 0.98), (-0.62, 0.62), (0.4, 0.425), 'timber', 0.008)
+    for q in (1, -1):
+        for x in (0.35, 1.25): m.box((x - 0.09, x + 0.09), sorted((q * 0.7, q * 0.772)), (0.2, 0.3), 'black', 0.01)
+        m.tube([(-0.1, q * 0.5, 0.42), (0.9, q * 0.46, 0.45)], 0.018, 'timber', 10); m.box((0.85, 1.35), sorted((q * 0.4, q * 0.53)), (0.445, 0.46), 'timber', 0.006)
+    m.at = Matrix.Translation((-0.05, 0, 0.5)) @ Matrix.Rotation(math.radians(58), 4, 'Y') @ Matrix.Scale(0.62, 4); outboard(m)
+    return m.done({'yellow': L.gloss((0.75, 0.5, 0.01), 0.3, 0.2, 0.05, rough=0.42), 'floor': L.inside((0.03, 0.03, 0.032)), 'black': L.black, 'timber': L.timber, 'cowl': L.cowl, 'steel': L.steel})
 
 def trailer(): m = Model('trailer'); light_trailer(m); return m.done({'galv': L.galv, 'timber': L.timber, 'rubber': L.rubber})
 
