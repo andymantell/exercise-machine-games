@@ -134,6 +134,9 @@ Less detail did not shorten the phone's script, so it was looked at in a profile
 - 5,370 blocks of rock and plants that never move had their matrices worked out again at every draw.
 - Oars, the ships and the camera asked the sea for slope and flow when they wanted only its height (`sea.height`), and oars asked twice.
 
+On the PC afterwards, script went from 2.7 to 1.9 to 2.5 ms near Hugh Town and 2.5 to 2.2 at New Grimsby. Three places close to leaves, grass and rock, first timed then (graphics, script): Karma's garden 2.2 and 1.5 ms,
+the hedges by Lower Town 5.6 and 1.7 (the heaviest view so far, 8.6 M triangles), the cobbles 2.1 and 2.6. Walking through the first two at about 4 m/s, no frame took over 11.3 ms.
+
 **The rule from this:** a thing that stands still must cost no script. Put it in a group that is not updated, and never draw the world again with other layers or lights.
 
 The phone has 16.7 ms a frame, so script is its tight spot: more detail there must not cost more work a frame on the page's own thread. One of its five places was lost when it slept.

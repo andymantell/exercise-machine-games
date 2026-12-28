@@ -241,9 +241,9 @@ export class Sky {
   // A strip of the next map each frame; when it is done, ease to it.
   update(dt) {
     this.time += dt;
-    const N = 96, rt = this.maps[2], w = rt.width / N;
+    const N = 96, rt = this.maps[2], edge = (i) => Math.floor((i * rt.width) / N); // whole pixels: a strip that ends between two leaves a line in the sky
     if (this.slice < N) {
-      rt.scissorTest = true; rt.scissor.set(this.slice * w, 0, w, rt.height);
+      rt.scissorTest = true; rt.scissor.set(edge(this.slice), 0, edge(this.slice + 1) - edge(this.slice), rt.height);
       this.paint.render(this.renderer, rt); this.slice++;
       if (this.slice === N) this.mips(rt);
     }
