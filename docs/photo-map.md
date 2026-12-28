@@ -91,6 +91,10 @@ tide, so the beach's shape is in it. Of 21 aerial photos (2018 and 2019), 13 of 
 some way off and needed a height or a heading, and three looking almost straight down needed ties. The compass was up to 8 degrees out, the lens about 3% longer than it says.
 Always look at the picture it writes.
 
+**Then check it inland.** `autolineup.py` works from the shoreline and the horizon, so it can fit the shore and still be out further off or higher up:
+ten of the first 21 were, by 8 to 40 pixels. Before reading a building off a photo, look at two or three roofs well apart in the check picture. If they are off,
+add them as ties and fit again with `lineup.py`.
+
 ## What it counts
 
 A building counts if some part of it can be seen from a boat: a line from near its top, over the laser survey's roofs, trees and

@@ -33,7 +33,7 @@ const badge = (t) => { const g = gradeOf(t); return g ? make('span', { className
 // What is good and bad about a building in the game, the worst first.
 function why(t) {
   if (!t.h) return gradeOf(t) ? [t.k === 'quay' ? 'Traced off the laser survey.' : 'Made by hand from photographs and the laser survey.'] : ['The game leaves this one out.'];
-  const [wall, cover, roof] = t.h, seen = t.v ? `${t.v[1]} m away in the 360 at ${map.views[t.v[0]]}` : '', out = [];
+  const [wall, cover, roof] = t.h, seen = t.v ? `${t.v[1]} m away in ${map.views[t.v[0]].startsWith('Aerial') ? 'an' : 'the 360 at'} ${map.views[t.v[0]].replace('Aerial', 'aerial')}` : '', out = [];
   if (roof === -2) out.push('The 2023 laser survey found nothing standing here. Is it gone, or newer than that?');
   else if (roof > 0.6) out.push(`Its roof is about ${roof} m off the laser survey.`);
   if (!wall && !cover) out.push('Walls and roof covering are guesses.');

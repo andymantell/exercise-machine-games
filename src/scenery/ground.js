@@ -119,7 +119,9 @@ export async function groundMaterial(env, stones = false) {
           vec3 d = c;
           if (kind == 1.0) { d *= 0.94 + 0.1 * close.a; float wet = 1.0 - smoothstep(0.2, 1.6, y); d *= mix(vec3(1.0), vec3(0.66, 0.61, 0.54), wet); // wet sand
             float line = smoothstep(0.5, 0.75, close.b * 0.7 + mid.b * 0.4) * smoothstep(1.95, 2.1, y) * (1.0 - smoothstep(2.2, 2.4, y)); d = mix(d, vec3(0.10, 0.08, 0.05), line * 0.5); } // the strand line
-          else if (kind == 2.0) { d *= 0.45 + 0.85 * close.g; bump = close.g * 0.5; float weed = 1.0 - smoothstep(-0.2, 0.8, y); d = mix(d, vec3(0.05, 0.042, 0.018), weed * 0.85); }
+          else if (kind == 2.0) { // cobbles and pebbles of pale granite, thrown up in banks: each a hand or two across
+            float peb = mix(mix(texture2D(uNoise, xz * 0.83).g, texture2D(uNoise, xz.yx * 0.47).g, 0.4), 0.58, smoothstep(25.0, 140.0, far));
+            d = mix(d, vec3(0.27, 0.255, 0.235), 0.45) * (0.28 + 1.0 * peb) * (0.85 + 0.3 * mix(mid.b, broad.r, 0.5)); bump = peb * 0.18; float weed = 1.0 - smoothstep(-0.2, 0.8, y); d = mix(d, vec3(0.05, 0.042, 0.018), weed * 0.85); }
           else if (kind == 4.0) { d *= 0.55 + 0.9 * close.b; d = mix(d, vec3(0.10, 0.045, 0.05) * (0.5 + close.b), mix(smoothstep(0.5, 0.62, mid.b), 0.4, even) * 0.35); bump = close.b * 0.5; }
           else if (kind == 5.0 || kind == 11.0) { d *= 0.6 + 0.8 * close.b; d = mix(d, d * vec3(1.35, 1.1, 0.7), mix(smoothstep(0.45, 0.65, mid.r), 0.5, even) * 0.6); bump = close.b * 0.45; }
           else if (kind == 13.0) { // bracken: waist-high fronds, pale at the tips over dark gaps, in drifts
@@ -131,12 +133,13 @@ export async function groundMaterial(env, stones = false) {
           else { d *= 0.82 + 0.36 * close.b * (0.6 + 0.8 * close.a); bump = close.b * 0.1; }
           c = mix(d, c, rock);
         }
-        ${stones ? '' : `if (kind > 3.5 && kind != 9.0) { // footpaths: where they cross bare rock they hardly show
-          vec2 path = pathAt(xz, (close.r - 0.5) * 1.2 + (close.b - 0.5) * 0.7 + (mid.b - 0.5) * 0.8, far * 0.0011);
+        ${stones ? '' : `if (kind > 3.5 && kind != 9.0) { // roads and footpaths: where a footpath crosses bare rock it hardly shows
+          vec3 path = pathAt(xz, (close.r - 0.5) * 1.2 + (close.b - 0.5) * 0.7 + (mid.b - 0.5) * 0.8, far * 0.0011);
           if (path.x > 0.0) {
-            vec3 p = path.y == 1.0 ? vec3(0.36, 0.315, 0.26) * (0.55 + 0.45 * close.a + 0.35 * close.g) : path.y == 2.0 ? vec3(0.27, 0.26, 0.245) * (0.9 + 0.2 * close.a)
+            vec3 p = path.y == 1.0 ? vec3(0.36, 0.315, 0.26) * (0.55 + 0.45 * close.a + 0.35 * close.g) : path.y == 2.0 ? vec3(0.27, 0.26, 0.245) * (0.9 + 0.2 * close.a) : path.y == 3.0 ? vec3(0.15, 0.147, 0.142) * (0.88 + 0.16 * close.a + 0.12 * mid.r)
+              : path.y == 4.0 ? mix(vec3(0.32, 0.28, 0.225) * (0.6 + 0.45 * close.a + 0.25 * close.g), c, (1.0 - smoothstep(0.2, 0.42, path.z + (close.b - 0.5) * 0.3)) * 0.8) // two ruts, turf between
               : mix(vec3(0.24, 0.18, 0.11), c * vec3(1.45, 1.2, 0.9), smoothstep(0.3, 0.75, close.b * 0.6 + mid.b * 0.4) * 0.75) * (0.7 + 0.5 * close.a); // worn turf over brown earth
-            float much = path.x * (1.0 - 0.75 * rock); c = mix(c, p, much); bump *= 1.0 - 0.85 * much;
+            float much = path.x * (1.0 - (path.y > 1.5 ? 0.0 : 0.75) * rock); c = mix(c, p, much); bump *= 1.0 - 0.85 * much;
           }
         }`}
         #ifdef USE_COLOR // the slabs' tint (slabs.js)

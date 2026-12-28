@@ -26,15 +26,16 @@ export const WALLS = {
   glass: { layer: LAYER.glasshouse, color: lin(0xc9d3d2) },
   concrete: { layer: LAYER.concrete, color: lin(0xb4afa4) },
 };
-export const COVERS = {
-  slate: { layer: LAYER.slate, color: lin(0x7d8086) },
-  scantle: { layer: LAYER.slate, color: lin(0xa09a8c) }, // slurried or lichened slate, paler
-  asbestos: { layer: LAYER.slate, color: lin(0xb3afa6) },
-  pantile: { layer: LAYER.pantile, color: lin(0xb8674a) },
-  brown: { layer: LAYER.slate, color: lin(0x8d7462) },
-  sheet: { layer: LAYER.sheet, color: lin(0x9aa09c) },
-  green: { layer: LAYER.sheet, color: lin(0x5d7462) },
-  felt: { layer: LAYER.concrete, color: lin(0x74746f) },
+export const COVERS = { // as dark beside the walls as the aerial photographs of 2018 show them
+  slate: { layer: LAYER.slate, color: lin(0x5f6267) },
+  scantle: { layer: LAYER.slate, color: lin(0x7c7566) }, // slurried or lichened slate, paler
+  asbestos: { layer: LAYER.slate, color: lin(0x8c887e) },
+  pantile: { layer: LAYER.pantile, color: lin(0x98533a) },
+  brown: { layer: LAYER.slate, color: lin(0x705a49) },
+  sheet: { layer: LAYER.sheet, color: lin(0x7e8480) },
+  green: { layer: LAYER.sheet, color: lin(0x4b5f50) },
+  felt: { layer: LAYER.concrete, color: lin(0x5d5d59) },
+  turf: { layer: LAYER.concrete, color: lin(0x6a6238) }, // sedum or turf grown on a flat roof
   glass: { layer: LAYER.glasshouse, color: lin(0xc9d3d2) },
 };
 const BRICK = lin(0x9a5c48);

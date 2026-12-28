@@ -1,8 +1,8 @@
-"""Footpaths, off OpenStreetMap, and off photographs where one has been lined up with the land and traced.
+"""Roads and footpaths, off OpenStreetMap, and off photographs where one has been lined up with the land and traced.
 
 usage: paths.py WORKDIR OUTDIR   writes paths.json; after cover.py
 A path is [kind, half its width, x, z, x, z, ...] in decimetres. kind 0 trodden earth and turf, 1 pale granite gravel,
-2 made up (tarmac, concrete, paving).
+2 made up (concrete, paving), 3 tarmac, 4 a track of two ruts with turf between.
 """
 import json
 import os
@@ -18,6 +18,10 @@ from cover_grid import CELL, CLASSES, X0, Z0
 WORK, OUT = sys.argv[1:3]
 SURFACES = {1: ("gravel", "fine_gravel", "compacted"), 2: ("asphalt", "concrete", "paving_stones", "cobblestone", "sett", "unhewn_cobblestone", "stone")}
 HALF = {"path": 0.45, "footway": 0.55, "steps": 0.6, "bridleway": 0.8, "cycleway": 0.8}  # m, by eye: hardly any have a width on the map
+# Roads: half their width, by eye on the aerial photographs. The map seldom says what they are made of: St Mary's are tarmac, and the
+# lanes of the other islands show pale in the photographs of Bryher and St Agnes.
+ROADS = {"primary": 2.6, "tertiary": 2.4, "residential": 2.2, "unclassified": 1.8, "service": 1.7, "pedestrian": 1.7, "track": 1.3}
+st_marys = lambda x, z: x > -400 and z > -3700
 cover = np.array(Image.open(f"{OUT}/cover.png"))
 town = [CLASSES.index(c) for c in ("paved", "garden")]
 traced = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "paths_traced.json")))["photos"]
@@ -43,6 +47,12 @@ def reach(line):
 
 for f in json.load(open(f"{WORK}/features.json"))["lines"]:
     tags = f["tags"]
+    road = tags.get("highway")
+    if road in ROADS and "bridge" not in tags and "tunnel" not in tags:
+        kind = next((k for k, v in SURFACES.items() if tags.get("surface") in v and tags["surface"] != "asphalt"), None)
+        if kind is None:
+            kind = 0 if tags.get("surface") in ("dirt", "ground", "grass", "earth", "sand") else 4 if road == "track" else 2 if road == "pedestrian" else 3 if st_marys(*f["pts"][0]) else 1
+        rows.append([kind, float(tags["width"]) / 2 if tags.get("width", "").replace(".", "").isdigit() else ROADS[road], LineString(f["pts"])])
     if tags.get("highway") not in HALF or "bridge" in tags or "tunnel" in tags:
         continue
     whole = LineString(f["pts"])

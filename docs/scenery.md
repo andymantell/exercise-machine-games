@@ -20,6 +20,8 @@ It is made to be seen from a boat. Nothing here is meant to be walked round.
 | Footpaths | OpenStreetMap, 120 km, and round St Martin's Daymark an aerial photograph lined up with the land (`paths.py`, `paths_traced.json`) | where they go measured; how wide and what they are made of mostly by rule: the map seldom says |
 | Bare granite round the Daymark | 80 outlines traced by eye on two aerial photographs lined up with the land (`slabs_traced.json`, `slabs.py`) | place good to a metre or two, height off the LiDAR; how far each edge stands out of the turf is **judged by eye** |
 | Short turf round the Daymark | the same photographs (`ground_traced.json`, read by `cover.py`): the satellite's 10 m squares had it as heather | the edge is by eye |
+| Roads, lanes and tracks | OpenStreetMap lines (`paths.py`), drawn with crisp edges | where they go measured; **width and surface are by rule** from the kind of road: tarmac on St Mary's, pale lanes on the other islands, tracks as two ruts |
+| Lawns, car park and promenade at Porthcressa; shingle, weedy boulders and boat park at Green Bay, Bryher; reef and concrete walkway at Old Grimsby; dune edge, rocks and paths on Tean; the path round the bay on Gugh | five aerial photographs of 2018 and 2019 lined up with the land (`ground_traced.json`, `paths_traced.json`) | edges by eye, good to a few metres |
 | Sand and weed on the seabed | four summer Sentinel-2 passes, held against the surveyed depth and the tide at each pass (`seabed.py`): sand sends light back, weed hardly any. The keyhole of sand off St Agnes, the beds off Old Grimsby and Par Beach, and the clear bay at Bryher fall where 2018 drone photographs show them | measured at 10 m, to about 15 m deep; edges and clumps in between are invented. Beds move and thin from year to year |
 | Bracken and dry grass on the Daymark's north slope | an aerial photograph of 28 June 2018, lined up with the land (`ground_traced.json`) | the edges are by eye |
 | Bracken, heather and dunes | bracken dies back to brown each winter, so it is where the ground is much greener in July than in March; heather is what is brown in both; dunes are smooth, pale ground within 90 m of a beach (`cover.py`) | measured at 10 m, with limits set by eye |
@@ -83,6 +85,16 @@ taken from and which way it faced. Looked at, not shipped. Each is CC BY-SA 2.0,
 | Stephen McKay | 6157787 |
 
 About as many again were left out, because which building they show was not certain.
+
+## What the aerial photographs show
+
+The game's camera was stood where each of 21 aerial photographs was taken (2026-12-28) and the two were compared. About 260 buildings with guessed
+walls or roofs were large enough in one to look at. 117 could be read with certainty (76 walls, 86 roofs) and are in `facts.json`; 28 of them were as already guessed. The rest are
+too small, too oblique or hidden, and stay as guessed. By place: Porthcressa 56, St Mary's Harbour 14, Bryher 15, Old Grimsby 11, Par Beach 8, St Agnes 7, Tresco 4, St Martin's 2.
+
+Also from these: roof coverings were all far too pale and are darker; the Tourist Information Centre at Porthcressa has a glass front and a turf roof;
+a house 3 m across on Tean (OpenStreetMap 257609793) is left out, as neither the laser survey nor two photographs of 2018 show it.
+Bracken is russet in the September photographs. The game keeps to June and July, so it stays green.
 
 ## What the 360s show
 
