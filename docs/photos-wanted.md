@@ -116,9 +116,8 @@ those had their colours read off the 360s.
 | [ ] | G4 | **St Martin's crews racing, 1970s and 80s:** what they wore | navy in 1994 is from a photo; earlier kit is estimated |
 | [ ] | G5 | **Campernel** (St Agnes): any photo, or her measurements | not in the game |
 | [ ] | G6 | **Any gig in colour before 1954**, or a written note of her colours | all painted black, a guess |
-| [~] | G7 | **Nornour** square on from the side, to settle her extra plank. Two close views from the bow quarter are found, with the planks clear enough to count | drawn the same shape as the others |
 | [ ] | G8 | **Slippen**, dated, 1963 to about 1985, in Scilly or away | when she came home for good is not settled |
-| [ ] | G9 | **A lines plan of any gig**, or a gig ashore square on from the side, bow and stern | the hull is measured off photos, and most gigs share one shape |
+| [~] | G9 | **A lines plan of any gig**, or a gig ashore square on to the bow and stern. Square side views are found | the hull is measured off photos, and most gigs share one shape |
 | [ ] | G10 | **Queen** (Peters, 1903), on St Martin's in 1954: any photo | not in the game |
 | [ ] | G11 | **Dolphin's gig shed at Higher Town, St Martin's, in the 1990s:** its doors, roof and colours | drawn as the building stands today |
 
@@ -132,7 +131,6 @@ those had their colours read off the 360s.
 | [~] | F5 | **Southern Queen**, 1970s and 80s: side view, in colour. One of 1993 is found: dark hull, orange line, pale top strake | her looks and green paint are a guess |
 | [ ] | F6 | **Race days with the launches in shot**, 1960s and 70s | the launches of those years rest on very few photos |
 | [~] | F7 | **The Tresco jetboats.** Two yellow ones found, August 2015: one from the side, Cyclone from behind. Still wanted: Cyclone from the side, and photos of other years | not in the game |
-| [~] | F8 | **Faldore II**: side view. The others are found, though Calypso II is not square on | not in the game |
 
 ## The Scillonians
 
@@ -223,7 +221,7 @@ buildings. This table is written from it by `tools/photomap/report.mjs`, not by 
 - **Clubs and boatmen:** St Martin's gig club for Dolphin, St Agnes Boating for Enterprise.
 - **Film:** the BFI's free Scilly films, 1954 to 1983 (not watched yet), and a
   [1972 cine film](https://www.youtube.com/watch?v=jzUFEJusI0U) of Dolphin and Golden Eagle (not watched: it would not play here).
-- **Flickr:** searched by place name on 2026-12-28, 319 colour photos kept for reference with their links, then by
+- **Flickr:** searched by place name on 2026-12-28, 357 colour photos kept for reference with their links, then by
   boat name. No Flickr photo came up for Dauntless, Campernel, Enterprise, Commodore or Vanguard. Best for the islands: Nicholas Kaye (July 2012) and Ashley Middleton (August 2015). Best for older photos and
   boats: John Luxton (1991 to 2005).
 - **Already searched:** the race photos on [Cornish Memory](https://www.cornishmemory.com/), Wikimedia Commons, and
@@ -250,3 +248,8 @@ buildings. This table is written from it by `tools/photomap/report.mjs`, not by 
 | F8, in part | [Sea Quest](https://www.flickr.com/photos/13706945@N00/6339534382/) and [Blue Hunter](https://www.flickr.com/photos/13706945@N00/6339441858/), May 2009, and [Crusader](https://www.flickr.com/photos/waterford_man/3869583779/), July 2009, each from the side | 2026-12-28, Michael Day; Waterford_Man on Flickr |
 | S2, one date | [Scillonian III, 10 April 1993](https://www.flickr.com/photos/jhluxton/44025062915/): white hull, blue funnel with the flag, which agrees with the game | 2026-12-28, John Luxton on Flickr |
 | Not on the list | [Seahorse](https://www.flickr.com/photos/jhluxton/46946243214/), [Voyager of St Martin's](https://www.flickr.com/photos/jhluxton/40766411973/) and [Sapphire](https://www.flickr.com/photos/jhluxton/33875685458/), October 2002; [Sea King](https://www.flickr.com/photos/jhluxton/46946299004/), July 2005 | 2026-12-28, John Luxton on Flickr |
+| G7 | Nornour square on, [on Porthmellon beach](https://www.flickr.com/photos/visitislesofscilly/40830759800/), July 2017, and [racing](https://www.flickr.com/photos/nspaul/37086838455/) beside Islander and Serica, August 2017 | 2026-12-28, Visit Isles of Scilly; Paul on Flickr |
+| G9, in part | Square side views of [Tregarthen's](https://www.flickr.com/photos/jhluxton/50914830233/), April 2003, and [Melusine](https://www.flickr.com/photos/jhluxton/31413256840/), October 2015 | 2026-12-28, John Luxton on Flickr |
+| F8 | [Faldore](https://www.flickr.com/photos/are_me/11652681993/) at the St Agnes quay, whole side, year not given. That completes the list, though Calypso II is not square on | 2026-12-28, John H Hutchinson on Flickr |
+| S2, one more date | [Scillonian III, 23 October 2002](https://www.flickr.com/photos/jhluxton/47488661222/): white hull, yellow crane and mast. The funnel is hidden | 2026-12-28, John Luxton on Flickr |
+| Not on the list | [Swordfish II](https://www.flickr.com/photos/jhluxton/39987162843/), whole side, August 1993; Gry Maritha at Penzance, [November 1990](https://www.flickr.com/photos/jhluxton/43115991590/) and [April 1993](https://www.flickr.com/photos/jhluxton/44213619974/) | 2026-12-28, John Luxton on Flickr |
