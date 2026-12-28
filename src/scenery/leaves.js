@@ -6,7 +6,7 @@ const NEAR = 90, HALF = 16, MOST = 2400; // metres out; how many times its own r
 const rand = (n) => { const s = Math.sin(n * 91.7 + 47.3) * 43758.5453; return s - Math.floor(s); };
 
 // Four sprays in one picture: broad leaves, pine needles, small leaves, and long narrow ones. Red is how light a leaf is, green how yellow, blue its lean.
-function sprays(size = 256) {
+export function sprays(size = 256) {
   const W = size * 2, d = new Uint8Array(W * W * 4);
   const leaf = (ox, oy, x, y, a, long, wide, tone, k) => { // an oval with a point, its rib paler; later ones lie over earlier
     const c = Math.cos(a), s = Math.sin(a), r = Math.ceil(long * size) + 1, px = x * size, py = y * size, light = 0.55 + 0.45 * tone;

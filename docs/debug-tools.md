@@ -19,6 +19,24 @@ All need a keyboard. They are in every build.
   gives a table with a button to copy it for Claude. No keyboard needed. Do not touch the page meanwhile. The graphics card's time is only given where the
   browser offers it. It names the sea, the version and the screen, and for each place what the script's time went on (`meter.mark` in the frame) and its longest frame. `src/debug/bench.js`.
 
+## The photo button
+
+**Photo** (or **P**) path traces the view you are looking at, in the page. It shows on machines with a mouse and WebGPU, and is for strong
+graphics cards; a phone never sees it. The game stands still meanwhile. The picture clears as samples gather; Save picture gives a PNG at any
+time, the slider sets the brightness, H hides the bar and Esc closes it. `?samples=` (1500) is where it stops, `?photoscale=` (1) its
+size against the screen, which is at most 3840 wide.
+
+- `src/photo/capture.js` takes the view out of the game: every triangle as the graphics card placed it, and each point's own colour, facing,
+  roughness and distance, unlit. It changes the shaders' text to do so and stops with a message if that text is no longer there.
+- `build.js` (in a worker) joins that into shapes and the sky with the sun in it. `trace.js` hands them to
+  [three-gpu-pathtracer](https://github.com/gkjohnson/three-gpu-pathtracer), which none of the rest of the game loads.
+- Not exact: what the eye cannot see is coloured by its corners; leaves and grass let no light through, so their colour is raised by 1.6;
+  spray and smoke are left out; the sea's own colour is the game's, and only its mirror is traced.
+- Two traps. three.js multiplies a node material's colour by the corners' colours if `vertexColors` is on. And version 0.0.31 takes a picture read by a node
+  material for a new one every frame, until the graphics card is full (`steady` in `trace.js` stops that); look again when it is updated.
+- `#photo`'s `data-report` has the size, the triangles, and how long each step took. In headless Chromium add
+  `--enable-unsafe-webgpu --use-webgpu-adapter=swiftshader --disable-gpu-watchdog`, and use `photoscale=0.2`.
+
 ## Where a comment goes
 
 - **In the private copy on claude.ai**, straight to Claude: the picture and the note are kept in the page's own store, and a
