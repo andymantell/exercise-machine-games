@@ -156,3 +156,15 @@ test('close to, a window read off a photograph is set back, and no wall is left 
   }
   assert.ok(whole > 200, `${whole} looks at glass`);
 });
+
+test('grass: every tuft is in one slice, and only slices the eye faces are drawn', async () => {
+  const THREE = await import('three'), { sliceOf, facing } = await import('../src/scenery/grass.js');
+  const eye = new THREE.PerspectiveCamera(55, 0.53, 0.3, 6000); eye.position.set(100, 5, -200); eye.lookAt(130, 5, -200); eye.updateMatrixWorld(); // towards +x
+  const f = new THREE.Frustum().setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(eye.projectionMatrix, eye.matrixWorldInverse));
+  const seen = Array.from({ length: 16 }, (_, k) => facing(f, eye.position, k, 34, 3, 4)), p = new THREE.Vector3();
+  assert.ok(seen[0] && seen[15] && !seen[7] && !seen[8]); assert.ok(seen.filter(Boolean).length <= 6);
+  for (let i = -160; i <= 160; i += 5) for (let j = -160; j <= 160; j += 5) if (i * i + j * j < 25600) {
+    const k = sliceOf(i, j); assert.ok(k >= 0 && k < 16);
+    if (f.containsPoint(p.set(100 + i * 0.21, 3.5, -200 + j * 0.21))) assert.ok(seen[k], `${i}, ${j} is in view but not drawn`);
+  }
+});

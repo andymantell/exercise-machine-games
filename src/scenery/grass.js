@@ -6,6 +6,7 @@ import { COVER, groundTextures } from './ground.js';
 import { pathShader } from './paths.js';
 
 const LAYERS = [{ cell: 0.21, out: 34 }, { cell: 0.085, out: 9 }], BLADES = 7; // m between tufts and m out to the last, and more of them close to; blades in each
+const SLICES = 16; // the round of grass is cut into these, like a cake, so that only what the eye faces and what lies over grassy ground is drawn
 const ACROSS = 80, DOTS = 320, MOVED = 2.5, AGAIN = 40; // the picture of heights: m, dots; how far the eye goes, or how many frames pass, before another
 const rand = (n) => { const s = Math.sin(n * 63.7 + 11.9) * 43758.5453; return s - Math.floor(s); };
 
@@ -47,7 +48,6 @@ function layer(ctx, { colour, kinds, noise, paths }, heights, { cell, out }) {
   const cells = [], n = Math.ceil(out / cell); // nearest first, so that a slower machine draws fewer of them
   for (let j = -n; j <= n; j++) for (let i = -n; i <= n; i++) if (i * i + j * j <= n * n) cells.push([i, j]);
   cells.sort((a, b) => a[0] ** 2 + a[1] ** 2 - b[0] ** 2 - b[1] ** 2);
-  g.setAttribute('cell', new THREE.InstancedBufferAttribute(new Int16Array(cells.flat()), 2));
   const reach = { value: out }, uniforms = { uGround: { value: colour }, uKinds: { value: kinds }, uNoise: { value: noise }, uTop: { value: heights.target.texture }, uPlace: heights.place, uReach: reach, uTime: ctx.env.uniforms.uTime, uSkyHorizon: ctx.env.uniforms.uSkyHorizon, uPathCells: { value: paths.cells }, uPaths: { value: paths.pieces } };
   const m = new THREE.MeshLambertMaterial({ side: THREE.DoubleSide });
   m.onBeforeCompile = (s) => {
@@ -92,19 +92,51 @@ function layer(ctx, { colour, kinds, noise, paths }, heights, { cell, out }) {
       .replace('#include <opaque_fragment>', 'outgoingLight += diffuseColor.rgb * vec3(1.0, 0.9, 0.76) * dot(uSkyHorizon, vec3(0.333)) * 0.25;\n#include <opaque_fragment>');
   };
   m.customProgramCacheKey = () => `grass ${cell}`;
-  const mesh = new THREE.Mesh(g, m); mesh.name = 'grass'; mesh.frustumCulled = false; mesh.receiveShadow = true;
-  return { mesh, set(finer) { reach.value = out * Math.sqrt(finer); g.instanceCount = Math.round(cells.length * finer); } };
+  const meshes = Array.from({ length: SLICES }, (_, k) => {
+    const mine = cells.filter(([i, j]) => sliceOf(i, j) === k), s = new THREE.InstancedBufferGeometry(); s.setIndex(g.index); for (const a in g.attributes) s.setAttribute(a, g.attributes[a]);
+    s.setAttribute('cell', new THREE.InstancedBufferAttribute(new Int16Array(mine.flat()), 2)); s.userData.all = mine.length;
+    const mesh = new THREE.Mesh(s, m); mesh.name = 'grass'; mesh.frustumCulled = false; mesh.receiveShadow = true; return mesh;
+  });
+  return { meshes, set(finer) { reach.value = out * Math.sqrt(finer); for (const { geometry: s } of meshes) s.instanceCount = Math.round(s.userData.all * finer); } };
+}
+
+// Which slice a tuft i, j cells from the eye is in.
+export const sliceOf = (i, j) => Math.floor(((Math.atan2(j, i) / (2 * Math.PI) + 1) % 1) * SLICES) % SLICES;
+
+// Whether slice k of the round of grass, out m across, may be in the picture. low, high: m, what heights the ground has there.
+const corner = new THREE.Vector3();
+export function facing(frustum, eye, k, out, low, high) {
+  const r = out / Math.cos(Math.PI / SLICES);
+  for (const plane of frustum.planes) {
+    let inside = false;
+    for (const y of [low - 1, high + 1]) {
+      if (plane.distanceToPoint(corner.set(eye.x, y, eye.z)) > 0.05) inside = true;
+      for (const e of [k, k + 1]) { const a = (e / SLICES) * 2 * Math.PI; if (plane.distanceToPoint(corner.set(eye.x + Math.cos(a) * r, y, eye.z + Math.sin(a) * r)) > -0.6) inside = true; }
+    }
+    if (!inside) return false;
+  }
+  return true;
 }
 
 export async function createGrass(ctx, { land, heightAt }) {
   const pictures = await groundTextures(), heights = new Heights(land), layers = LAYERS.map((l) => layer(ctx, pictures, heights, l)), group = new THREE.Group();
-  group.add(...layers.map((l) => l.mesh)); group.name = 'grass';
+  group.add(...layers.flatMap((l) => l.meshes)); group.name = 'grass';
+  const frustum = new THREE.Frustum(), view = new THREE.Matrix4(), seen = new THREE.Vector3(Infinity), ground = Array.from({ length: SLICES }, () => [0, 0]);
   return {
     group,
     update(camera) {
-      const p = camera.position; let high = 0; // over the sea, or well above the ground, there is none to draw
-      for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) high = Math.max(high, heightAt(p.x + i * 20, p.z + j * 20));
-      if (!(group.visible = high > 2.5 && p.y - high < LAYERS[0].out)) return;
+      const p = camera.position, far = LAYERS[0].out;
+      if (Math.hypot(p.x - seen.x, p.z - seen.z) > MOVED) { // how low and high the ground lies in each slice
+        seen.copy(p);
+        ground.forEach((g, k) => {
+          g[0] = Infinity; g[1] = -Infinity;
+          for (let r = 2; r <= far + MOVED; r += 3.8) for (let i = 0; i <= 3; i++) { const a = ((k + i / 3) / SLICES) * 2 * Math.PI, h = heightAt(p.x + Math.cos(a) * r, p.z + Math.sin(a) * r); g[0] = Math.min(g[0], h); g[1] = Math.max(g[1], h); }
+        });
+      }
+      // Over the sea, or well above the ground, there is none to draw.
+      camera.updateMatrixWorld(); frustum.setFromProjectionMatrix(view.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)); group.visible = false;
+      ground.forEach(([low, high], k) => { for (const [i, l] of layers.entries()) if ((l.meshes[k].visible = high > 2.2 && p.y - high < far && facing(frustum, p, k, LAYERS[i].out, low, high))) group.visible = true; });
+      if (!group.visible) return;
       for (const l of layers) l.set(Math.min(1, ctx.detail?.finer ?? 1));
       heights.update(ctx.renderer, p);
     },

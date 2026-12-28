@@ -285,9 +285,10 @@ async function start() {
     }
     for (const b of spectators?.boats ?? []) { b.model.position.copy(b.hull.position); b.model.quaternion.copy(b.hull.quaternion); }
     const view = VIEWS[controls.camera % VIEWS.length];
-    crews.update(fly.on || view.who === undefined ? null : { gig: race.boats.indexOf(player), who: view.who });
     marks?.update(sea, time);
     if (fly.on) fly.update(dt, ground); else cameras.update(dt, controls.camera, hull, player.model, ground);
+    crews.update(fly.on || view.who === undefined ? null : { gig: race.boats.indexOf(player), who: view.who }, q.has('shot') ? null : camera); // after the camera has moved. Tools may move it again, so they get every crew
+
     review.update();
     env.follow(hull.position);
     geography.update(camera, dt, sea, time);

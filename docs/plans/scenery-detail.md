@@ -137,6 +137,14 @@ Less detail did not shorten the phone's script, so it was looked at in a profile
 On the PC afterwards, script went from 2.7 to 1.9 to 2.5 ms near Hugh Town and 2.5 to 2.2 at New Grimsby. Three places close to leaves, grass and rock, first timed then (graphics, script): Karma's garden 2.2 and 1.5 ms,
 the hedges by Lower Town 5.6 and 1.7 (the heaviest view so far, 8.6 M triangles), the cobbles 2.1 and 2.6. Walking through the first two at about 4 m/s, no frame took over 11.3 ms.
 
+On the phone afterwards: 61 to 89 frames a second, script 7.2 to 9.2 ms, detail back at 1 until New Grimsby, whose slow frames (worst 38.8 ms, 5.5 M triangles) dropped it to 0.5 for the rest. Two things were drawn that could not be seen:
+
+- Grass filled a whole round of 34 m, behind the eye and over the sea too: 1.24 M triangles there at detail 0.5, 2.47 M at 1. It is now cut like a cake into 16 slices, and a slice is drawn only if the eye faces it and its ground
+  is high enough for grass: 0.36 M and 0.72 M in a phone's narrow view. Stills are the same dot for dot.
+- All 56 rowers and coxes were drawn wherever they were, about 0.75 M triangles. Now only the crews of gigs in view, within 2.5 km.
+
+Below detail 1 the coarser tree crowns also come nearer in step.
+
 **The rule from this:** a thing that stands still must cost no script. Put it in a group that is not updated, and never draw the world again with other layers or lights.
 
 The phone has 16.7 ms a frame, so script is its tight spot: more detail there must not cost more work a frame on the page's own thread. One of its five places was lost when it slept.
