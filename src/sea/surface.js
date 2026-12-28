@@ -93,10 +93,37 @@ void main() {
   vec2 bend = (uView * vec4(N - vec3(0.0, 1.0, 0.0), 0.0)).xy * min(under, 2.5) * 0.28 / max(here, 0.5) * vec2(uProj[0][0], uProj[1][1]) * 0.5;
   vec2 uv2 = clamp(uv + bend, vec2(0.001), vec2(0.999)); float z1 = viewZ(uv2);
   if (z1 < here) { uv2 = uv; z1 = z0; }
-  vec3 bed = textureLod(uScene, uv2, 0.0).rgb;
-  vec3 B = cameraPosition - toEye * (z1 / here); float down = max(vP.y - B.y, 0.0);
+  vec3 B = cameraPosition - toEye * (z1 / here); float down = max(vP.y - B.y, 0.0), film = down;
   bool deep = z1 > 30000.0; if (deep) down = 200.0;
   float cw = sqrt(1.0 - (1.0 - nv * nv) / 1.777), path = down / cw;
+  // Near by, follow the bent ray itself. Light turns steeply down as it enters, never flatter than 41 degrees, so from
+  // a boat's height a hull's underside is squeezed into a narrow strip: looking straight on would show five times too much.
+  if (here < 90.0 && !deep) {
+    vec3 L = refract(-V, normalize(vec3(-s.x - rs.x * 0.4, 1.0, -s.y - rs.y * 0.4)), 0.75);
+    vec3 a = (uView * vec4(vP, 1.0)).xyz, d = (uView * vec4(L, 0.0)).xyz; float t = 0.15, last = 0.0, got = 0.0; vec2 h = uv, seen = uv; bool lost = false;
+    for (int i = 0; i < 16; i++) {
+      vec3 p = a + d * t; if (p.z > -0.2) { lost = true; break; }
+      vec2 u = vec2(uProj[0][0] * p.x + uProj[2][0] * p.z, uProj[1][1] * p.y + uProj[2][1] * p.z) / -p.z * 0.5 + 0.5;
+      if (u.x < 0.0 || u.x > 1.0 || u.y < 0.0 || u.y > 1.0) { lost = true; break; }
+      float g = -p.z - viewZ(u);
+      if (g > 0.0) {
+        if (g > (t - last) * 2.0 + 0.6) { lost = true; last = t; t *= 1.5; continue; } // something nearer stands in the way
+        float lo = last, up = t;
+        for (int k = 0; k < 4; k++) { float m = 0.5 * (lo + up); vec3 c = a + d * m; vec2 w = vec2(uProj[0][0] * c.x + uProj[2][0] * c.z, uProj[1][1] * c.y + uProj[2][1] * c.z) / -c.z * 0.5 + 0.5; if (-c.z > viewZ(w)) { up = m; u = w; } else lo = m; }
+        // An edge it only slips behind is not a hit.
+        if (abs(dot(d, vec3(0.0, 0.0, -1.0)) * up - a.z - viewZ(u)) > 0.25 + up * 0.04) { lost = true; last = t; t *= 1.5; continue; }
+        h = u; t = up; got = 1.0; break; }
+      last = t; seen = u; t *= 1.5;
+    }
+    if (got > 0.0) { uv2 = h; B = vP + L * t; down = max(vP.y - B.y, 0.0); path = t; }
+    else if (lost) {
+      // Out of the picture, or hidden, before it met anything. If looking straight on meets something well above the
+      // seabed, that is a hull this ray passes under: go to the bed instead.
+      float bedAt = win(uShape, vQ, lv).w;
+      if (down < bedAt * 0.6) { uv2 = seen; down = bedAt; path = bedAt / cw; B = vP + L * (bedAt / max(-L.y, 0.3)); }
+    } else { deep = true; down = path = 200.0; } // it passes under the keel, into deep water
+  }
+  vec3 bed = textureLod(uScene, uv2, 0.0).rgb;
   vec3 Kd = (uAbsorb + uBack) * 1.15, T = exp(-(uAbsorb + uBack) * path - Kd * down);
   // Sunlight on the bed, gathered and spread by the ripples above it.
   float shine = 1.0;
@@ -169,7 +196,7 @@ void main() {
   col = mix(mix(uFogColor, skyLod(away, 5.0), 0.75), col, exp(-fd * fd));
   // The very edge, where the film of water is thinner than a hand: let it thin out to the wet ground.
   o = vec4(col, 1.0);
-  float thin = deep ? 1.0 : smoothstep(0.0, 0.05, down); o.rgb = mix(textureLod(uScene, uv, 0.0).rgb * 0.8, o.rgb, thin);
+  float thin = deep ? 1.0 : smoothstep(0.0, 0.05, film); o.rgb = mix(textureLod(uScene, uv, 0.0).rgb * 0.8, o.rgb, thin);
 #ifdef TONE_MAPPING
   o.rgb = toneMapping(o.rgb);
 #endif

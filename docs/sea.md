@@ -31,6 +31,9 @@ Stated approximations are at the top of each file. The main ones: nothing reflec
 not bend over the bed; the tide's height and stream do not change during a race; surf is where linear waves reach breaking height, not a
 simulation of a breaker.
 
+**Looking into the water** within 90 m, the bent ray is followed through the picture's depth (`surface.js`). It never runs
+flatter than 41 degrees, so from a boat only a narrow strip of a hull shows below her waterline.
+
 **White water on the shore** is drawn, not solved: a band along every rock and beach, as wide and as white as the waves
 arriving within 45 m are tall (`shoreField` in `field.js`), brightest as each crest comes in. Its width was set by eye.
 
