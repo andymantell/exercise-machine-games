@@ -35,12 +35,17 @@ simulation of a breaker.
 flatter than 41 degrees, so from a boat only a narrow strip of a hull shows below her waterline.
 
 **White water on the shore** is drawn, not solved. `shoreField` in `field.js` says how white each stretch of edge is, from the
-waves arriving within 45 m, and finds rocks smaller than its 15 m cells. From it come four things, their sizes set by eye:
+waves arriving within 45 m, and finds rocks smaller than its 15 m cells. From it come five things, their sizes set by eye:
 - a band of foam that breaks in patches, here and then there, strongest as crests come in (`gpu.js`);
 - foam that lasts longer near the rocks, and drifts off them with the stream and 2% of the wind;
+- long thin lines of foam out to a few hundred metres, going with the drift: a pattern, not solved from where the streams meet;
 - a swash line that fits every boulder, from the depth under each pixel (`surface.js`);
 - water thrown up the rocks and draining back, with a dark wet band above it (`wash.js`, used by the land's shader). It keeps
   its own time, not that of each wave arriving.
+
+**Whitecaps** start where the waves crowd together, set so that half of the cover Monahan and O'Muircheartaigh give for the wind
+is breaking afresh. Each falls in a couple of seconds and leaves a thinning lace for several more. From about 11 m/s of wind old foam is
+also drawn into streaks along it, as the Beaufort scale describes for force 7. How the lace and streaks look is by eye.
 
 **The water's colour.** Sentinel-2's clear summer passes over water deeper than 30 m off Scilly, less the glint that infrared
 sees, give the sea a reflectance of about 0.0016 red, 0.008 green and 0.012 blue (middle of four passes, between which green
