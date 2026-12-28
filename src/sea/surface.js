@@ -259,7 +259,7 @@ void main() {
   }
   // Haze: toward the horizon's own colour in that direction.
   float fd = dist * uFogDensity; vec3 away = normalize(vec3(-V.x, 0.035, -V.z));
-  col = mix(mix(uFogColor, skyLod(away, 5.0), 0.75), col, exp(-fd * fd));
+  col = mix(skyLod(away, 5.0), col, exp(-1.978 * fd));
   // The very edge, where the film of water is thinner than a hand: let it thin out to the wet ground.
   o = vec4(col, 1.0);
   float thin = deep ? 1.0 : smoothstep(0.0, 0.05, film); o.rgb = mix(textureLod(uScene, uv, 0.0).rgb * 0.8, o.rgb, thin);

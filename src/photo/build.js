@@ -9,12 +9,12 @@ const TWO = new Uint8Array(65536); // a half number from 0 to 1, as an sRGB byte
 for (let h = 0; h < 65536; h++) { const v = Math.min(1, Math.max(0, HALF[h] || 0)); TWO[h] = 255 * (v <= 0.0031308 ? v * 12.92 : 1.055 * v ** (1 / 2.4) - 0.055) + 0.5; }
 export const FAR = 40000, depthByte = (d) => (d > 0 ? Math.min(255, Math.max(1, Math.log(Math.max(d, 0.5) / 0.5) / Math.log(FAR / 0.5) * 254 + 1)) : 0);
 
-// The three pictures the materials read: colour, way faced, and distance with roughness. 8 bits, as the path tracer keeps them so.
+// The three pictures the materials read: colour, way faced, and distance with roughness and what it is (0 plain, 32 a standard material, more for metal). 8 bits, as the path tracer keeps them so.
 export function pictures(albedo, normal, n) {
   const colour = new Uint8Array(n * 4), facing = new Uint8Array(n * 4), rest = new Uint8Array(n * 4);
   for (let i = 0; i < n * 4; i += 4) {
     for (let k = 0; k < 3; k++) { colour[i + k] = TWO[albedo[i + k]]; facing[i + k] = Math.min(255, Math.max(0, HALF[normal[i + k]] * 127.5 + 127.5)); }
-    rest[i] = depthByte(HALF[albedo[i + 3]]); rest[i + 1] = Math.min(255, Math.max(0, HALF[normal[i + 3]] * 255));
+    rest[i] = depthByte(HALF[albedo[i + 3]]); const q = Math.max(0, HALF[normal[i + 3]]), whole = Math.floor(q); rest[i + 1] = (q - whole) * 255; rest[i + 2] = whole * 32; // whole: what it is, as capture.js says
     colour[i + 3] = facing[i + 3] = rest[i + 3] = 255;
   }
   return { colour, facing, rest };

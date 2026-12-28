@@ -1,0 +1,47 @@
+// Packs the detailed models (hut.py, boats.py) into the game: node tools/close/pack.mjs FOLDER. Each comes out twice in public/models/close/: NAME.glb with its
+// pictures, for strong machines close to, and NAME-lite.glb, simplified from it with its colours in its corners, for phones and for afar.
+// Before it, pictures.py turns the baked pictures into WebP.
+import { mkdirSync, readFileSync, statSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { Document, Logger, NodeIO } from '@gltf-transform/core';
+import { EXTMeshoptCompression, EXTTextureWebP, KHRMeshQuantization } from '@gltf-transform/extensions';
+import { dedup, meshopt, prune, weld } from '@gltf-transform/functions';
+import { MeshoptDecoder, MeshoptEncoder, MeshoptSimplifier } from 'meshoptimizer';
+
+const FROM = process.argv[2], TO = fileURLToPath(new URL('../../public/models/close/', import.meta.url)), LITE = 5000, SMALL = 256; // triangles; the picture the corners take their colour from
+Logger.DEFAULT_INSTANCE = new Logger(Logger.Verbosity.WARN);
+await Promise.all([MeshoptDecoder.ready, MeshoptEncoder.ready, MeshoptSimplifier.ready]); MeshoptSimplifier.useExperimentalFeatures = true;
+const io = new NodeIO().registerExtensions([EXTMeshoptCompression, KHRMeshQuantization, EXTTextureWebP]).registerDependencies({ 'meshopt.decoder': MeshoptDecoder, 'meshopt.encoder': MeshoptEncoder });
+mkdirSync(TO, { recursive: true });
+const squeeze = (doc) => doc.transform(meshopt({ encoder: MeshoptEncoder, level: 'medium', quantizePosition: 14, quantizeNormal: 10, quantizeTexcoord: 14, quantizeColor: 8 }));
+
+for (const name of process.argv.slice(3)) {
+  const doc = await io.read(`${FROM}/${name}.glb`); await doc.transform(dedup(), weld(), prune());
+  const node = doc.getRoot().listNodes().find((n) => n.getMesh()), prim = node.getMesh().listPrimitives()[0], mat = prim.getMaterial();
+  const P = prim.getAttribute('POSITION').getArray(), N = prim.getAttribute('NORMAL').getArray(), U = prim.getAttribute('TEXCOORD_0').getArray(), I = new Uint32Array(prim.getIndices().getArray());
+
+  // The light one. Corners at one place facing much the same way are made one, with the mean of their colours, so that nothing holds the simplifier back.
+  const raw = readFileSync(`${FROM}/${name}_small.rgb`), key = new Map(), of = new Uint32Array(P.length / 3), pos = [], nor = [], col = [], n = [];
+  for (let i = 0; i < of.length; i++) {
+    const k = `${[0, 1, 2].map((q) => Math.round(P[i * 3 + q] * 2000))},${[0, 1, 2].map((q) => Math.round(N[i * 3 + q] * 1.2))}`; let j = key.get(k);
+    if (j === undefined) { key.set(k, (j = n.length)); n.push(0); pos.push(P[i * 3], P[i * 3 + 1], P[i * 3 + 2]); nor.push(0, 0, 0); col.push(0, 0, 0); }
+    const at = (Math.min(SMALL - 1, Math.floor(U[i * 2 + 1] * SMALL)) * SMALL + Math.min(SMALL - 1, Math.floor(U[i * 2] * SMALL))) * 3;
+    of[i] = j; n[j]++; for (let q = 0; q < 3; q++) { nor[j * 3 + q] += N[i * 3 + q]; col[j * 3 + q] += (raw[at + q] / 255) ** 2.2; }
+  }
+  for (let j = 0; j < n.length; j++) { const l = Math.hypot(nor[j * 3], nor[j * 3 + 1], nor[j * 3 + 2]) || 1; for (let q = 0; q < 3; q++) { nor[j * 3 + q] /= l; col[j * 3 + q] /= n[j]; } }
+  const pp = new Float32Array(pos), at = new Float32Array(n.length * 6); for (let j = 0; j < n.length; j++) for (let q = 0; q < 3; q++) { at[j * 6 + q] = nor[j * 3 + q]; at[j * 6 + 3 + q] = col[j * 3 + q]; }
+  const idx = I.map((i) => of[i]);
+  const [few, error] = MeshoptSimplifier.simplifyWithAttributes(idx, pp, 3, at, 6, [0.3, 0.3, 0.3, 0.8, 0.8, 0.8], null, LITE * 3, 0.05, ['Prune', 'Permissive']);
+  const used = new Map(), ix = few.map((v) => { if (!used.has(v)) used.set(v, used.size); return used.get(v); }), from = [...used.keys()], pick = (a) => new Float32Array(from.flatMap((v) => [a[v * 3], a[v * 3 + 1], a[v * 3 + 2]]));
+  const d = new Document(), b = d.createBuffer(), acc = (a, t) => d.createAccessor().setType(t).setArray(a).setBuffer(b);
+  const p = d.createPrimitive().setIndices(acc(new Uint32Array(ix), 'SCALAR')).setAttribute('POSITION', acc(pick(pos), 'VEC3')).setAttribute('NORMAL', acc(pick(nor), 'VEC3')).setAttribute('COLOR_0', acc(pick(col), 'VEC3')).setMaterial(d.createMaterial('lite').setRoughnessFactor(0.6).setMetallicFactor(0));
+  d.createScene().addChild(d.createNode(name).setMesh(d.createMesh(name).addPrimitive(p)).setMatrix(node.getMatrix()));
+  await squeeze(d); await io.write(`${TO}${name}-lite.glb`, d);
+
+  doc.createExtension(EXTTextureWebP).setRequired(true);
+  for (const [t, f] of [[mat.getBaseColorTexture(), 'colour'], [mat.getMetallicRoughnessTexture(), 'orm'], [mat.getNormalTexture(), 'normal']]) t.setImage(readFileSync(`${FROM}/${name}_${f}.webp`)).setMimeType('image/webp').setURI('');
+  mat.setOcclusionTexture(mat.getMetallicRoughnessTexture()).setMetallicFactor(1).setRoughnessFactor(1);
+  await squeeze(doc); await io.write(`${TO}${name}.glb`, doc);
+  const mb = (f) => (statSync(TO + f).size / 1e6).toFixed(2);
+  console.log(`${name}: ${I.length / 3} triangles, ${mb(`${name}.glb`)} MB; light ${few.length / 3}, ${mb(`${name}-lite.glb`)} MB, ${(error * 100).toFixed(2)} % off`);
+}
