@@ -1,5 +1,5 @@
-// The St Mary's lifeboat, 17-11 The Whiteheads, afloat on the RNLI's mooring in St Mary's Pool, where she lies all year and is launched from.
-// What is known, from where, and what is judged: docs/lifeboat.md. Models: tools/close/lifeboat.py.
+// The lifeboats in St Mary's Pool. 17-11 The Whiteheads lies on the RNLI's mooring all year and is launched from there. Fast Afloat Boat 3, the yellow prototype of her class,
+// turns up now and then where a photograph shows her. What is known, from where, and what is judged: docs/lifeboat.md. Models: tools/close/lifeboat.py and fab3.py.
 //
 // createLifeboat(ctx) resolves to { group, update(camera, sea, time, year), settle(camera) }.
 import * as THREE from 'three';
@@ -10,6 +10,9 @@ import { mirror } from './close.js';
 export const MOORING = { x: 408.1, z: -1045.1 }; // OpenStreetMap node "RNLI", an orange buoy, placed from the air
 export const LONG = 17.3, LEAD = 2.5, CLEAR = 42; // m: the boat; from her stem to the middle of the buoy; what others keep from the buoy
 const FROM = 1998, SEEN = 4000, REACH = 130, FINE = 1.3; // she came in December 1997; m the light one is drawn to, and the full one at detail 1; the least detail that gets it
+// Boats seen in photographs: x, z is the stem, turn the way she pointed (from +x towards +z), chance how often she is there, once a visit, sunk how much deeper her stern sat than drawn
+export const VISITORS = [{ name: 'fab3', title: 'Fast Afloat Boat 3', from: 1991, long: 17, x: 421.6, z: -1005.6, turn: (177 * Math.PI) / 180, chance: 0.2, clear: 30, sunk: 0.2 }];
+export const visiting = (b, query, luck = Math.random) => (query?.has(b.name) ? query.get(b.name) !== '0' : luck() < b.chance); // ?fab3=1 always, ?fab3=0 never
 const PROBES = [[2, 0], [8.6, 0], [15.2, 0], [8.6, 2.6], [8.6, -2.6]]; // where the water is felt, along from her stern and out to starboard
 const base = import.meta.env?.BASE_URL ?? './';
 
@@ -19,8 +22,11 @@ export const sternAt = (turn) => ({ x: MOORING.x - Math.cos(turn) * (LONG + LEAD
 
 // Where a boat bound for x, z should go to keep outside her swing.
 export function aroundLifeboat(x, z, year) {
-  const dx = x - MOORING.x, dz = z - MOORING.z, d = Math.hypot(dx, dz) || 1e-6, k = year < FROM || d > CLEAR ? 1 : CLEAR / d;
-  return { x: MOORING.x + dx * k, z: MOORING.z + dz * k };
+  const rings = [{ ...MOORING, clear: CLEAR, from: FROM }, ...VISITORS.map((b) => ({ ...b, x: b.x - (Math.cos(b.turn) * b.long) / 2, z: b.z - (Math.sin(b.turn) * b.long) / 2 }))];
+  for (let i = 0; i < 8; i++) for (const c of rings) { // the rings overlap, so out of one can be into another
+    const dx = x - c.x, dz = z - c.z, d = Math.hypot(dx, dz) || 1e-6; if (year >= c.from && d < c.clear) { x = c.x + (dx * c.clear) / d; z = c.z + (dz * c.clear) / d; }
+  }
+  return { x, z };
 }
 
 // The plane that fits the water under her: its height at her middle, its rise per metre forward and to starboard.
@@ -49,31 +55,37 @@ export async function createLifeboat(ctx) {
     scene.traverse((o) => { if (!o.isMesh) return; o.castShadow = o.receiveShadow = true; mirror(o.material, ctx.env); steady(o.material, was); o.onBeforeShadow = (r, q, c, eye) => { const i = lights.findIndex((l) => l.shadow.camera === eye); if (i < 0) return; (then[i + 1] ??= new THREE.Matrix4()).copy(own.matrixWorld); was[i + 1].identity(); }; for (const t of [o.material.map, o.material.normalMap, o.material.roughnessMap]) if (t) t.anisotropy = 8; });
     return scene;
   };
-  const things = await Promise.all(['lifeboat', 'mooring'].map(async (name) => {
-    const k = { name, own: new THREE.Group(), lite: null, full: null, asked: null, then: [], was: [0, 1, 2].map(() => new THREE.Matrix4()) }; k.own.name = name === 'mooring' ? 'lifeboat mooring' : "St Mary's lifeboat";
+  const berths = [{ name: 'lifeboat', title: "St Mary's lifeboat", from: FROM }, { name: 'mooring', title: 'lifeboat mooring', from: FROM }, ...VISITORS.filter((b) => visiting(b, ctx.query))];
+  const things = await Promise.all(berths.map(async (berth) => {
+    const { name } = berth, k = { ...berth, at: { x: berth.x ?? MOORING.x, z: berth.z ?? MOORING.z }, lie: { y: null, pitch: 0, roll: 0 }, own: new THREE.Group(), lite: null, full: null, asked: null, then: [], was: [0, 1, 2].map(() => new THREE.Matrix4()) }; k.own.name = berth.title;
     k.own.add(k.lite = await load(`${name}-lite`, k)); group.add(k.own); return k;
   }));
-  const [boat, buoy] = things, u = new THREE.Vector3(), up = new THREE.Vector3(), v = new THREE.Vector3(), m = new THREE.Matrix4(), lie = { y: null, pitch: 0, roll: 0 }; let last = 0;
+  const u = new THREE.Vector3(), up = new THREE.Vector3(), v = new THREE.Vector3(), m = new THREE.Matrix4(); let last = 0;
   const pose = (own, turn, x, z, { y, pitch, roll }) => {
     const c = Math.cos(turn), s = Math.sin(turn); u.set(c, pitch, s).normalize(); v.set(-s, roll, c); up.crossVectors(v, u).normalize(); v.crossVectors(u, up);
     own.position.set(x, y, z); own.quaternion.setFromRotationMatrix(m.makeBasis(u, up, v));
   };
   const update = (camera, sea, t = 0, year = 2026) => {
-    const d = Math.hypot(camera.position.x - MOORING.x, camera.position.y, camera.position.z - MOORING.z), finer = ctx.detail?.finer ?? 1, near = finer >= FINE && d < REACH * finer, waits = [];
-    group.visible = year >= FROM && d < SEEN; if (!group.visible) return waits;
-    for (const k of things) {
-      if (near && !k.full) waits.push(k.asked ??= load(k.name, k).then((s) => { k.full = s; s.visible = false; k.own.add(s); }, (e) => { console.warn(`${k.name}: the full model did not load`, e); }));
-      if (k.full) k.full.visible = near;
-      k.lite.visible = !(near && k.full);
+    const finer = ctx.detail?.finer ?? 1, waits = [], height = sea?.height ? (x, z) => sea.height(x, z, t) : () => 0, wind = heading(sea?.conditions?.wind?.from ?? 240, t), dt = t - last; last = t;
+    for (const b of things) {
+      const { own, lie, then, was, at: stem } = b, d = Math.hypot(camera.position.x - stem.x, camera.position.y, camera.position.z - stem.z), near = finer >= FINE && d < REACH * finer;
+      own.visible = year >= b.from && d < SEEN; if (!own.visible) { lie.y = null; continue; }
+      if (near && !b.full) waits.push(b.asked ??= load(b.name, b).then((s) => { b.full = s; s.visible = false; own.add(s); }, (e) => { console.warn(`${b.name}: the full model did not load`, e); }));
+      if (b.full) b.full.visible = near;
+      b.lite.visible = !(near && b.full);
+      if (b.name === 'mooring') {
+        const h = (x, z) => height(stem.x + x, stem.z + z), c = Math.cos(wind), s = Math.sin(wind);
+        pose(own, wind, stem.x, stem.z, { y: h(0, 0), pitch: (h(c, s) - h(-c, -s)) / 2, roll: (h(-s, c) - h(s, -c)) / 2 });
+      } else {
+        // a visitor lies as she was photographed, whatever the wind, and only sheers a little about her stem
+        const turn = b.long ? b.turn + (heading(0, t) + Math.PI / 2) * 0.35 : wind, at = b.long ? { x: stem.x - Math.cos(turn) * b.long, z: stem.z - Math.sin(turn) * b.long } : sternAt(turn), now = floated(height, at, turn);
+        // 40 tonnes do not follow every ripple: she settles towards the water under her over about half a second (estimated)
+        const k = lie.y === null || dt < 0 || dt > 1 ? 1 : 1 - Math.exp(-dt / 0.5); for (const q of ['y', 'pitch', 'roll']) lie[q] += (now[q] - lie[q]) * k;
+        pose(own, turn, at.x, at.z, { ...lie, pitch: lie.pitch + (b.sunk ?? 0) / LONG, y: lie.y - lie.pitch * PROBES[1][0] - (b.sunk ?? 0) }); // her origin is at the stern
+      }
+      own.updateMatrixWorld(true); m.copy(own.matrixWorld).invert(); then.forEach((w, i) => was[i].multiplyMatrices(w, m));
     }
-    const turn = heading(sea?.conditions?.wind?.from ?? 240, t), at = sternAt(turn), height = sea?.height ? (x, z) => sea.height(x, z, t) : () => 0, now = floated(height, at, turn);
-    // 40 tonnes do not follow every ripple: she settles towards the water under her over about half a second (estimated)
-    const dt = t - last, k = lie.y === null || dt < 0 || dt > 1 ? 1 : 1 - Math.exp(-dt / 0.5); last = t; for (const q of ['y', 'pitch', 'roll']) lie[q] += (now[q] - lie[q]) * k;
-    pose(boat.own, turn, at.x, at.z, { ...lie, y: lie.y - lie.pitch * PROBES[1][0] }); // her origin is at the stern
-    const h = (x, z) => height(MOORING.x + x, MOORING.z + z), c = Math.cos(turn), s = Math.sin(turn);
-    pose(buoy.own, turn, MOORING.x, MOORING.z, { y: h(0, 0), pitch: (h(c, s) - h(-c, -s)) / 2, roll: (h(-s, c) - h(s, -c)) / 2 });
-    for (const { own, then, was } of things) { own.updateMatrixWorld(true); m.copy(own.matrixWorld).invert(); then.forEach((w, i) => was[i].multiplyMatrices(w, m)); }
     return waits;
   };
-  return { group, update, settle: async (camera) => { await Promise.all(update(camera, null, 0, ctx.year)); lie.y = null; } };
+  return { group, update, settle: async (camera) => { await Promise.all(update(camera, null, 0, ctx.year)); for (const b of things) b.lie.y = null; } };
 }
