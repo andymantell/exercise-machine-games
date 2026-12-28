@@ -16,7 +16,7 @@ Four collections in the page's own store, read with the artifact tools (`db_list
 
 | Collection | Fields |
 |---|---|
-| `photos/<id>` | `asset`, `thumb` (ids of the stored pictures), `w`, `h`, `name`, `bytes`, `year` (Andy's words, such as "about 1985"), `note`, `taken` (the date in the file, which may be a scan's), `view`, `shot` (below), `credit` (whose it is, and the licence), `link` (where it came from), `status` (what Claude is doing with it, shown on the page as it changes) |
+| `photos/<id>` | `asset`, `thumb` (ids of the stored pictures), `w`, `h`, `name`, `bytes`, `year` (Andy's words, such as "about 1985"), `note`, `taken` (the date in the file, which may be a scan's), `time` (the camera's clock, for the tide), `view`, `shot` (below), `credit` (whose it is, and the licence), `link` (where it came from), `status` (what Claude is doing with it, shown on the page as it changes) |
 | `wants/<id>` | a link Andy gave for Claude to fetch: `url`, `at`, `status` |
 | `links/<photo>_<thing>` | `photo`, `thing`, `label`, `x`, `y`, `note`, `at` |
 | `comments/<id>` | a conversation, as in the game: [debug-tools.md](debug-tools.md), "Answering one". `thing`, the building it is about, or null; `on`: `map`, `3d` or `photo`; `photo`, the one that was open; `eye`, the 3D view's camera and what it looked at (x y z each); `box`, on the 3D view only; `picture` |
@@ -58,6 +58,15 @@ the photo map. For each: download the picture (at most one a second from any sit
 `link` and `credit` as its page gives them, then delete the `wants` document. If it cannot be fetched, say why in its `status`. A link to a
 page rather than a picture is fine: take the photo it is about. The page does the same reading for a file or a paste.
 
+If a site answers with a check for bots, do not work round it: say so in `status`, and Andy saves the picture and drops it in.
+
+**Tide.** A photo with a date and a time says what the sea was doing (Andy, 2026-12-27: sandbars seen at low tide must not be drawn as if
+they always show). The height is the game's own prediction for St Mary's (`src/scilly/tide.js`), taking the camera's clock as right and as British time.
+With the photo laid over it, the 3D sea stands at that height and the sun where it was. In 13 photos where the tide's edge could be measured the best fit was 0.3 m under the prediction
+in the middle one, with some spread; the reason is not known.
+
+**Moving on.** Going from one lined-up photo to the next flies there, turning and zooming on the way.
+
 **Room.** 1 GB and 5,000 files for the page, two files to a photo. Pictures over 1.5 MB are saved at 3,200 px.
 
 ## Lining up exactly
@@ -71,6 +80,12 @@ The first, St Martin's Daymark from a drone (28 June 2018): half of the outline 
 it, its compass 10 degrees out. Two runs with different weights put the camera 2.5 m apart, so a thing 150 m off is good to a metre or two,
 and one 400 m off, seen at a low angle, to several. Footpaths traced on it are in `tools/scenery/paths_traced.json`.
 The second and third, from the north-east and a panorama from the east: half within 1.1 and 1.7 pixels. The first and second put the same rocks within about 1 m.
+
+**By itself.** A photo with GPS, compass and lens in its file needs no ties: `tools/photomap/autolineup.py`. It takes the tip and roll from the sea's horizon
+and slides the land's outlines and the waterline at that hour's tide over the photo's edges. The survey was flown at a very low
+tide, so the beach's shape is in it. Of 21 aerial photos (2018 and 2019), 13 of the 18 not looking steeply down came out right alone; the other five settled
+some way off and needed a height or a heading, and three looking almost straight down needed ties. The compass was up to 8 degrees out, the lens about 3% longer than it says.
+Always look at the picture it writes.
 
 ## What it counts
 

@@ -1,9 +1,9 @@
 // The photo map: Scilly on one side, a photograph on the other, and lines between them.
-// Saved in the page's own store: photos/<id> { asset, thumb, w, h, name, bytes, year, note, credit, link, taken, at, view, shot }, view being the
+// Saved in the page's own store: photos/<id> { asset, thumb, w, h, name, bytes, year, note, credit, link, taken, time, at, view, shot }, view being the
 // 3D view that Andy lined the whole photo up with { eye, angle }, shot what the file says of the camera (camera.js) (docs/photo-map.md)
 // and links/<photo>_<thing> { photo, thing, label, x, y, note, at }, x and y as fractions of the photo's width and height,
 // and comments/<id>, conversations with Claude (comments.js). The 3D view is world.js.
-import { angleOf, holds, paneAngle, photoAngle, readCamera } from './camera.js';
+import { angleOf, holds, paneAngle, photoAngle, readCamera, seaOf, tideWords } from './camera.js';
 import { createComments } from './comments.js';
 {
 const $ = (id) => document.getElementById(id);
@@ -270,26 +270,30 @@ async function three(yes, t = sel && thing(sel)) {
 let hinted = false;
 
 // ---- a whole photo at once: laid over the 3D view, which is moved until the two agree
-let laid = null, laidAt = null, byHand = false; // the line-up as it was put up, and whether it has been moved by hand since
+let laid = null, laidAt = null, byHand = false, passing = false, away = false; // the line-up as it was put up, and whether it has been moved by hand since
 const rectOf = (p) => { const W = $('world').clientWidth, H = $('world').clientHeight, k = Math.min(W / p.w, H / p.h), w = p.w * k / W, h = p.h * k / H; return [(1 - w) / 2, (1 - h) / 2, (1 + w) / 2, (1 + h) / 2]; };
-function cover() { const p = photos.get(laid); if (!p) return; world.fade($('l-see').value / 100); const [l, t, r, b] = rectOf(p); Object.assign($('over').style, { left: `${l * 100}%`, top: `${t * 100}%`, width: `${(r - l) * 100}%`, height: `${(b - t) * 100}%`, opacity: $('l-see').value / 100 }); }
+function cover() { const p = photos.get(laid); if (!p) return; world.fade(away ? 0 : $('l-see').value / 100); const [l, t, r, b] = rectOf(p); Object.assign($('over').style, { left: `${l * 100}%`, top: `${t * 100}%`, width: `${(r - l) * 100}%`, height: `${(b - t) * 100}%`, opacity: away ? 0 : $('l-see').value / 100 }); }
 const angle = () => 98 - $('l-lens').value, tall = (p) => { const [, t, , b] = rectOf(p); return b - t; }; // what the photo sees from top to bottom: further along the slider is a longer lens
 const setLens = () => { const p = photos.get(laid); if (p && world) world.lens(p.view?.round ? angle() : paneAngle(angle(), tall(p))); }; // whatever the shape of the window
 const angleIn = ({ view: v, shot, w, h }) => v?.angle ?? (v ? photoAngle(v.lens, v.rect[3] - v.rect[1]) : shot?.lens35 ? angleOf(shot.lens35, w, h) : 50);
 function lay(id) {
   const was = laid; laid = id && shown && world && photos.has(id) ? id : null; $('lay').hidden = $('over').hidden = !laid; $('match').hidden = !!laid || !cur || !shown || !world; $('boxed').hidden = $('pins3').hidden = !!laid || !shown || !world;
-  if (!laid) { if (was) { world.wrap(null); world.lens(); card(); } return; }
-  const p = photos.get(id); choose(null); $('over').hidden = !!p.view?.round; world.wrap(p.view?.round ? blob(p.asset) : null, p); $('over').src = blob(p.asset); $('l-lens').value = 98 - angleIn(p); cover(); setLens();
+  if (!laid) { if (was && passing) world.wrap(null); else if (was) { world.wrap(null); world.asAt(null); world.lens(); card(); } return; }
+  const p = photos.get(id); choose(null); $('over').hidden = !!p.view?.round; world.wrap(p.view?.round ? blob(p.asset) : null, p); $('over').src = blob(p.asset); $('l-lens').value = 98 - angleIn(p); cover(); if (!p.view) setLens();
   $('l-how').textContent = p.view ? 'Slide Photo to fade between the two.' : p.shot?.at ? 'Started from where the file says it was taken, which can be 10 m or more out. Move the 3D view until it sits under the photo.' : 'Move the 3D view until it sits under the photo. Roughly is fine.';
   $('l-stop').textContent = p.view ? 'Close' : 'Cancel';
   $('l-save').hidden = !!p.view; laidAt = JSON.stringify(p.view || null); byHand = false;
-  if (p.view) world.stand(p.view.eye); else if (p.shot?.at) world.start(p.shot);
+  world.asAt(seaOf(p));
+  if (p.view) go(p); else if (p.shot?.at) world.start(p.shot);
 }
+// The camera goes to where the photo was taken, and the photo comes up when it gets there. passing: from one lined-up photo to another.
+const lensOf = (p) => (p.view.round ? angleIn(p) : paneAngle(angleIn(p), tall(p)));
+function go(p) { const id = laid; away = true; cover(); world.fly(p.view.eye, lensOf(p), () => { if (laid !== id) return; away = false; cover(); }); }
 // A line-up saved elsewhere, by Claude say, while it is on show: the view goes over to it, unless it is being moved by hand here.
 function follow() {
   const p = laid && photos.get(laid), now = p && JSON.stringify(p.view || null); if (!p?.view || now === laidAt) return; laidAt = now;
   if (byHand) return toast('This line-up has just been updated. Close it and open it again to see the new one.');
-  $('l-lens').value = 98 - angleIn(p); setLens(); world.stand(p.view.eye, true); toast('The line-up has just been updated.');
+  $('l-lens').value = 98 - angleIn(p); go(p); toast('The line-up has just been updated.');
 }
 function touched() { if (laid) { byHand = true; $('l-save').hidden = false; } } // only then is there something to save
 for (const e of ['pointerdown', 'wheel']) $('world').addEventListener(e, touched, { passive: true }); $('l-lens').addEventListener('input', touched);
@@ -424,7 +428,7 @@ function home() {
 function info() {
   const p = photos.get(cur); if (!p) return; const all = of(cur), ids = list().map((e) => e[0]), at = ids.indexOf(cur), n = all.length;
   $('where').textContent = `${at + 1} of ${ids.length}`; $('prev').disabled = at <= 0; $('next').disabled = at >= ids.length - 1; $('undo').disabled = !undos.length;
-  $('lined').hidden = !p.view || laid === cur; $('holds').textContent = holds(p); $('doing').hidden = !p.status || p.status === 'Lined up.'; $('doing').textContent = p.status ? `Claude: ${p.status}` : '';
+  $('lined').hidden = !p.view || laid === cur; $('holds').textContent = holds(p); $('tide').textContent = tideWords(p); $('tide').hidden = !p.taken; $('doing').hidden = !p.status || p.status === 'Lined up.'; $('doing').textContent = p.status ? `Claude: ${p.status}` : '';
   $('sum').textContent = `${p.year || yearOf(p) ? `${p.year || yearOf(p)}. ` : ''}${n ? `${n} matched` : 'Year, notes and credit'}`;
   for (const f of ['year', 'note', 'credit', 'link']) if (document.activeElement !== $(f)) $(f).value = p[f] || '';
   const from = /^https?:\/\/\S+$/i.test(p.link || '') ? p.link : ''; $('source').hidden = !from; if (from) { $('source').href = from; $('source').textContent = `Open where it came from (${new URL(from).hostname})`; }
@@ -444,7 +448,7 @@ function show(id) {
   card(); if (!id) { home(); draw(); return; }
   $('info').open = innerWidth > 760; pic.src = blob(photos.get(id).asset); info(); hint(); fit();
 }
-function open(id) { show(id); if (photos.get(id).view) return lineup(id); const on = of(id).map((l) => thing(l.thing)); if (on.length) flyTo(on, 60); }
+function open(id) { const to = photos.get(id).view; passing = shown && !!to; show(id); passing = false; if (to) return lineup(id); const on = of(id).map((l) => thing(l.thing)); if (on.length) flyTo(on, 60); }
 let armed = false;
 $('del').onclick = async () => {
   if (!armed) { armed = true; const n = of(cur).length; $('del').textContent = n ? `Delete the photo and its ${n} line${n > 1 ? 's' : ''} for good?` : 'Delete it for good?'; return; }
@@ -465,10 +469,10 @@ async function add(files) {
     toast(`Adding photo ${i + 1} of ${files.length}`, true);
     const twin = list().find(([, p]) => p.name === f.name && p.bytes === f.size); if (twin) { same = twin[0]; continue; }
     try {
-      const img = await createImageBitmap(f), { taken, shot } = await camera(f).catch(() => ({ taken: '', shot: null })), plain = /^image\/(jpeg|png|webp)$/.test(f.type) && f.size < 1.5e6;
+      const img = await createImageBitmap(f), { taken, time, shot } = await camera(f).catch(() => ({ taken: '', shot: null })), plain = /^image\/(jpeg|png|webp)$/.test(f.type) && f.size < 1.5e6;
       const big = plain ? { w: img.width, h: img.height, blob: f } : await shrink(img, 3200, 0.85), small = await shrink(img, 360, 0.8); img.close();
       const a = await assets.upload(big.blob), t = await assets.upload(small.blob), ref = db.collection('photos').doc();
-      const row = { asset: a.id, thumb: t.id, w: big.w, h: big.h, name: f.name, bytes: f.size, year: '', note: '', taken, ...(shot && { shot }), at: Date.now() - i * 1e5 };
+      const row = { asset: a.id, thumb: t.id, w: big.w, h: big.h, name: f.name, bytes: f.size, year: '', note: '', taken, ...(time && { time }), ...(shot && { shot }), at: Date.now() - i * 1e5 };
       await ref.set(row); photos.set(ref.id, row); added.push(ref.id); changed();
     } catch (e) { bad.push(f.name); why = e?.name === 'InvalidStateError' || e?.name === 'EncodingError' ? 'this browser cannot read that kind of file. Save it as a JPEG first' : e?.message || 'no answer'; }
   }
