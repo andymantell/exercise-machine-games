@@ -65,6 +65,7 @@ export async function createWorld(host, { say, onPick }) {
   let trip = null; const v = new THREE.Vector3(), side = new THREE.Vector3();
   const ground = (x, z) => Math.max(geography.heightAt(x, z), sea.conditions.tide.level);
   function goto(x, z, reach, y = ground(x, z)) {
+    if (flight) land(true);
     v.copy(camera.position).sub(orbit.target); v.y = 0; if (v.lengthSq() < 1) v.set(-0.5, 0, -0.85);
     v.normalize().multiplyScalar(reach * 0.88); v.y = reach * 0.47;
     trip = { t: 0, from: [camera.position.clone(), orbit.target.clone()], to: [new THREE.Vector3(x, y, z).add(v), new THREE.Vector3(x, y, z)] };
@@ -79,7 +80,7 @@ export async function createWorld(host, { say, onPick }) {
   // A click picks, a drag does not.
   const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(); let down = null;
   const hit = (e) => { const r = el.getBoundingClientRect(); ray.setFromCamera(ndc.set((e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2), camera); ray.far = 20000; const solid = []; for (const o of [scenery.group, geography.group]) o.traverseVisible((m) => { if (m.isMesh) solid.push(m); }); return ray.intersectObjects(solid, false)[0]; };
-  el.addEventListener('pointerdown', (e) => { trip = null; down = e.isPrimary ? [e.clientX, e.clientY] : null; });
+  el.addEventListener('pointerdown', (e) => { if (flight) land(true); trip = null; down = e.isPrimary ? [e.clientX, e.clientY] : null; });
   el.addEventListener('pointerup', (e) => {
     if (!down || e.button || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 5) return;
     const h = hit(e), on = h && h.object.name === 'built' ? buildingAt(scenery.buildings, ctx.year, h.point.x, h.point.z) : null, id = on && on.replace('building ', '');
@@ -118,9 +119,21 @@ export async function createWorld(host, { say, onPick }) {
   const where = () => [...camera.position.toArray(), ...orbit.target.toArray()].map((n) => +n.toFixed(1));
 
   let hung = null, faded = 0.5; const front = new THREE.Scene();
+  let flight = null;
+  function land(here) { // here: stopped where it has got to
+    const f = flight; flight = null;
+    if (here) orbit.target.copy(camera.position).addScaledVector(camera.getWorldDirection(v), 60); else { camera.position.copy(f.p); orbit.target.fromArray(f.eye, 3); camera.fov = f.deg; camera.updateProjectionMatrix(); }
+    orbit.update(); f.then();
+  }
+  function flying(dt) {
+    const f = flight; f.t = f.time ? Math.min(1, f.t + dt / f.time) : 1; if (f.t === 1) return land();
+    const k = f.t * f.t * f.t * (f.t * (f.t * 6 - 15) + 10); camera.position.lerpVectors(f.from[0], f.p, k); camera.position.y += f.over * Math.sin(Math.PI * k);
+    camera.quaternion.slerpQuaternions(f.from[1], f.q, k); camera.fov = f.from[2] * (f.deg / f.from[2]) ** k; camera.updateProjectionMatrix(); orbit.target.copy(camera.position).addScaledVector(camera.getWorldDirection(v), 60);
+  }
   let on = false, time = 0, last = 0;
   function step(dt) {
     time += dt; env.uniforms.uTime.value = time;
+    if (flight && keys.size) land(true); if (flight) flying(dt);
     if (trip) { trip.t = Math.min(1, trip.t + dt / 0.9); const k = trip.t * trip.t * (3 - 2 * trip.t); camera.position.lerpVectors(trip.from[0], trip.to[0], k); orbit.target.lerpVectors(trip.from[1], trip.to[1], k); if (trip.t === 1) trip = null; }
     if (keys.size) { // along the ground, faster from higher up
       let f = 0, r = 0; for (const k of keys) { r += KEYS[k][0]; f += KEYS[k][1]; }
@@ -128,8 +141,8 @@ export async function createWorld(host, { say, onPick }) {
       const far = camera.position.distanceTo(orbit.target), go = dt * Math.max(12, far * 0.9); v.multiplyScalar(f * go).addScaledVector(side, r * go);
       camera.position.add(v); orbit.target.add(v); orbit.target.y += (ground(orbit.target.x, orbit.target.z) + 2 - orbit.target.y) * Math.min(1, dt * 3);
     }
-    orbit.update();
-    const p = camera.position, floor = ground(p.x, p.z) + LOW; if (p.y < floor) { p.y = floor; camera.lookAt(orbit.target); }
+    if (!flight) orbit.update();
+    const p = camera.position, floor = ground(p.x, p.z) + LOW; if (p.y < floor) { p.y = floor; if (!flight) camera.lookAt(orbit.target); }
     if (mark.visible) mark.rotation.y = time * 1.5;
     const pinSize = Math.max(1, p.distanceTo(orbit.target) / 160); if (mark.visible) mark.scale.setScalar(1.5 * pinSize);
     env.follow(orbit.target);
@@ -143,13 +156,19 @@ export async function createWorld(host, { say, onPick }) {
     run(yes) { if (yes === on) return; on = yes; keys.clear(); last = performance.now(); if (on) { fit(); requestAnimationFrame(frame); } },
     // For stills: everything near the camera at its full detail, then one frame.
     async still() { on = false; if (trip) { trip.t = 1; } step(0.01); await geography.settle(camera.position); step(0.03); },
-    snap, where, hold() { if (trip) { trip.t = 1; step(0); } }, // no longer on the way somewhere
+    snap, where, hold() { if (flight) land(); if (trip) { trip.t = 1; step(0); } }, // no longer on the way somewhere
     // The angle the camera sees from top to bottom, in degrees: a long lens sees little.
-    lens(deg = LENS) { camera.fov = deg; camera.updateProjectionMatrix(); },
+    lens(deg = LENS) { if (flight) { flight.deg = deg; return; } camera.fov = deg; camera.updateProjectionMatrix(); },
     // Where a photo's file says it was taken: from a hand 1.7 m up, or a drone, which knows its height above where it took off, likely the highest ground near.
     start({ at: [x, z], up, face = 0, tip = 0 }) {
       let y = ground(x, z) + 1.7; if (up > 2) for (let i = -60; i <= 60; i += 20) for (let j = -60; j <= 60; j += 20) y = Math.max(y, ground(x + i, z + j) + up);
       const a = face * Math.PI / 180, t = tip * Math.PI / 180; this.stand([x, y, z, x + 200 * Math.sin(a) * Math.cos(t), y + 200 * Math.sin(t), z - 200 * Math.cos(a) * Math.cos(t)]);
+    },
+    // To a photo's own camera, `eye` and its lens `deg`: moving, turning and zooming all together, over the top of what lies between. then(): on arrival, or if stopped.
+    fly(eye, deg, then) {
+      flight?.then(); trip = null; const p = new THREE.Vector3().fromArray(eye), way = camera.position.distanceTo(p), q = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().lookAt(p, v.fromArray(eye, 3), camera.up)), turn = camera.quaternion.angleTo(q);
+      const time = matchMedia('(prefers-reduced-motion:reduce)').matches ? 0 : Math.min(3.2, 0.5 + 0.35 * Math.log1p(way / 8) + turn * 0.4);
+      flight = { t: 0, time, eye, then, p, q, deg, from: [camera.position.clone(), camera.quaternion.clone(), camera.fov], over: Math.min(260, way * 0.12) };
     },
     // A panorama is not what one camera sees: each pixel is an angle. It is hung round the eye instead, as wide as it was.
     wrap(src, p) {
@@ -162,9 +181,8 @@ export async function createWorld(host, { say, onPick }) {
       hung.frustumCulled = false; hung.position.fromArray(p.view.eye); hung.raycast = () => {}; front.add(hung);
     },
     fade(k) { faded = k; if (hung) hung.material.opacity = k; },
-    stand(eye, slowly) {
-      if (slowly) { trip = { t: 0, from: [camera.position.clone(), orbit.target.clone()], to: [new THREE.Vector3().fromArray(eye), new THREE.Vector3().fromArray(eye, 3)] }; return; }
-      trip = null; camera.position.fromArray(eye); orbit.target.fromArray(eye, 3); orbit.update();
+    stand(eye) {
+      trip = flight = null; camera.position.fromArray(eye); orbit.target.fromArray(eye, 3); orbit.update();
     },
   };
 }
