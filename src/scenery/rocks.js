@@ -8,11 +8,11 @@ const rand = (n) => { const s = Math.sin(n * 78.233) * 43758.5453; return s - Ma
 // A weathered granite block: a ball pushed out towards a cube, cut by a few joint planes, and knocked about.
 function stone(seed, detail) {
   const g = new THREE.IcosahedronGeometry(1, detail), p = g.attributes.position, v = new THREE.Vector3();
-  const cuts = Array.from({ length: 5 }, (_, i) => new THREE.Vector4(rand(seed + i) - 0.5, (rand(seed + i + 9) - 0.35) * 0.9, rand(seed + i + 18) - 0.5, 0.72 + 0.2 * rand(seed + i + 27)));
+  const cuts = Array.from({ length: 8 }, (_, i) => new THREE.Vector4(rand(seed + i) - 0.5, (rand(seed + i + 9) - 0.35) * 0.9, rand(seed + i + 18) - 0.5, 0.68 + 0.24 * rand(seed + i + 27)));
   for (const c of cuts) { const l = Math.hypot(c.x, c.y, c.z); c.x /= l; c.y /= l; c.z /= l; }
   for (let i = 0; i < p.count; i++) {
     v.fromBufferAttribute(p, i).normalize();
-    const cube = 1 / Math.max(Math.abs(v.x), Math.abs(v.y), Math.abs(v.z)); v.multiplyScalar(0.62 + 0.38 * Math.min(cube, 1.35));
+    const cube = 1 / Math.max(Math.abs(v.x), Math.abs(v.y), Math.abs(v.z)); v.multiplyScalar(0.45 + 0.55 * Math.min(cube, 1.45));
     for (const c of cuts) { const over = v.x * c.x + v.y * c.y + v.z * c.z - c.w; if (over > 0) { v.x -= c.x * over; v.y -= c.y * over; v.z -= c.z * over; } }
     const k = 1 + 0.07 * Math.sin(v.x * 5 + seed) * Math.sin(v.y * 6 + seed * 2) + 0.05 * Math.sin(v.z * 7 + seed * 3); v.multiplyScalar(k);
     p.setXYZ(i, v.x, v.y, v.z);
@@ -29,9 +29,10 @@ export async function createRocks(file, material) {
     if (!cells.has(key)) cells.set(key, []);
     cells.get(key).push(i);
   }
-  const shapes = [2, 1, 0].map((detail) => stone(3, detail));
+  const kinds = [3, 11, 24, 38].map((seed) => [2, 1, 0].map((detail) => stone(seed, detail)));
   const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), P = new THREE.Vector3(), S = new THREE.Vector3(), C = new THREE.Color(), E = new THREE.Euler();
-  for (const list of cells.values()) {
+  for (const all of cells.values()) for (const [kind, shapes] of kinds.entries()) {
+    const list = all.filter((i) => Math.floor(rand(i + 6) * kinds.length) === kind); if (!list.length) continue;
     const levels = shapes.map((s) => new THREE.InstancedMesh(s, material, list.length)), size = [];
     list.forEach((i, k) => {
       const proud = d[i + 3] / 10, r = d[i + 4] / 10, h = Math.min(4.5, Math.max(proud * 1.25, r * 0.55));
