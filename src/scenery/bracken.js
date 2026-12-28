@@ -1,0 +1,130 @@
+// Bracken standing on the hillsides: clumps of real fronds wherever the cover map has bracken, and a few in rough grass. The ground's own
+// picture of it (ground.js) goes on beyond them. Placed here, a square of land at a time as the eye comes near, and drawn on the graphics card.
+// Only on a machine with power to spare (app/detail.js): elsewhere grass.js draws broad blades near the eye, as before.
+// Sizes are those of the plant (Pteridium aquilinum) at midsummer: a bare stalk, then a triangular blade that arches over, waist high. Judged by eye.
+import * as THREE from 'three';
+import { COVER, groundTextures } from './ground.js';
+import { offPath } from './paths.js';
+
+export const FINE = 1.3; // the detail setting from which it is drawn
+const SIDE = 24, STEP = 0.85, REACH = 130; // m: a square of land; between clumps; and how far they go, times the detail setting
+const LEVELS = [[40, 0], [115, 1], [Infinity, 2]]; // m out to which each drawing of a clump serves
+const rand = (n) => { const s = Math.sin(n * 71.3 + 19.1) * 43758.5453; return s - Math.floor(s); };
+const chance = (x, z, k) => { let v = (Math.imul(x, 374761393) + Math.imul(z, 668265263) + Math.imul(k, 1442695041)) | 0; v = Math.imul(v ^ (v >>> 13), 1274126177); return ((v ^ (v >>> 16)) >>> 0) / 4294967296; };
+
+// A clump of fronds 1 m tall or so. pinnae: pairs of leaflets up each blade. leaf: how far along the leaflet, how far off its rib, how light, which frond.
+export function clump(fronds, pinnae) {
+  const at = [], way = [], leaf = [], index = [];
+  for (let f = 0; f < fronds; f++) {
+    const a = f * 2.4 + rand(f), root = 0.42 * Math.sqrt((f + 0.3) / fronds), turn = a + (rand(f + 9) - 0.5) * 1.8, c = Math.cos(turn), s = Math.sin(turn), stalk = 0.34 + 0.3 * rand(f + 20), long = 0.62 + 0.3 * rand(f + 30), first = 0.9 + 0.25 * rand(f + 40), wide = 0.46 * long * (1 + (5 - fronds) * 0.08);
+    const ox = Math.cos(a) * root, oz = Math.sin(a) * root, tilt = (rand(f + 50) - 0.5) * 0.5;
+    // Where the middle rib is, t of the way along the blade, and how steeply it climbs there.
+    const rib = (t) => { let r = 0.1, y = stalk; const n = 6; for (let i = 0; i < n; i++) { const e = first - ((i + 0.5) / n) * t * 1.5; r += Math.cos(e) * long * t / n; y += Math.sin(e) * long * t / n; } return [r, y, first - t * 1.5]; };
+    const put = (r, side, y, e, u, v, light) => { // r out from the root, side across
+      at.push(ox + c * r - s * side, y, oz + s * r + c * side); const up = Math.cos(e), out = -Math.sin(e), q = tilt + side * 0.9; way.push(c * out - s * q, up, s * out + c * q); leaf.push(u, v, light, rand(f + 60)); return at.length / 3 - 1;
+    };
+    if (pinnae > 1) { const w = pinnae > 6 ? 0.006 : 0.009, m = rib(0), h = rib(0.55), foot = [put(0, -w, -0.1, 0, 0, 0, 0.25), put(0, w, -0.1, 0, 0, 0, 0.25)], top = [put(m[0], -w, m[1], m[2], 0, 0, 0.6), put(m[0], w, m[1], m[2], 0, 0, 0.6)], tip = put(h[0], 0, h[1], h[2], 0, 0, 0.8); index.push(foot[0], foot[1], top[0], foot[1], top[1], top[0], top[0], top[1], tip); }
+    if (pinnae < 2) { // far off: the blade's two halves
+      const m = rib(0.12), h = rib(0.5), e = rib(1), o = put(m[0], 0, m[1], m[2], 0, 0, 0.7), k = put(h[0], 0, h[1] + 0.03, h[2], 0, 0, 1), t = put(e[0], 0, e[1], e[2], 0, 0, 0.95);
+      for (const side of [-1, 1]) { const p = put(m[0] + long * 0.2, side * wide * 0.8, rib(0.3)[1] - 0.1, m[2] * 0.5, 0, 0, 0.85); index.push(o, k, p, k, t, p); }
+      continue;
+    }
+    for (let i = 0; i < pinnae; i++) {
+      const t = 1 - (1 - i / pinnae) ** 0.92, [r, y, e] = rib(t), len = wide * (1 - t) ** 0.85 * (i ? 1 : 0.88) + 0.02, thick = (long / pinnae) * 0.62, on = 0.3 + 0.35 * t, light = 0.72 + 0.3 * t;
+      for (const side of [-1, 1]) {
+        const p = (u, v) => { const go = len * u * Math.sin(on) + v * thick * Math.cos(on), over = side * (len * u * Math.cos(on) - v * thick * Math.sin(on)); return [r + go * Math.cos(e), over, y + go * Math.sin(e) - 0.16 * len * u * u - 0.03 * u * Math.abs(rand(i * 7 + f + side)), e]; };
+        const v = [put(...p(0, 0), 0, 0, light * 0.8), put(...p(0.32, -1), 0.32, -1, light), put(...p(0.32, 1), 0.32, 1, light), put(...p(1, 0), 1, 0, light * 1.12)]; index.push(v[0], v[1], v[2], v[1], v[3], v[2]);
+      }
+    }
+  }
+  const g = new THREE.BufferGeometry();
+  for (const [k, a, n] of [['position', at, 3], ['normal', way, 3], ['leaf', leaf, 4]]) g.setAttribute(k, new THREE.Float32BufferAttribute(a, n));
+  return g.setIndex(index);
+}
+
+// Where the clumps stand in the square whose corner is x0, z0: x, y, z, turn for each, and size, how light. In a mixed order, so the first few are spread about.
+export function plant(x0, z0, { kindAt, noise, paths, heightAt }) {
+  const n = Math.round(SIDE / STEP), out = [], data = noise.image.data, N = noise.image.width;
+  const tile = (x, z, scale, k) => { const u = x * scale * N - 0.5, v = z * scale * N - 0.5, i = Math.floor(u), j = Math.floor(v), a = u - i, b = v - j, q = (p, r) => data[((((r % N) + N) % N) * N + (((p % N) + N) % N)) * 4 + k] / 255; return (q(i, j) * (1 - a) + q(i + 1, j) * a) * (1 - b) + (q(i, j + 1) * (1 - a) + q(i + 1, j + 1) * a) * b; };
+  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
+    const a = Math.round(x0 / SIDE) * n + i, b = Math.round(z0 / SIDE) * n + j, x = x0 + (i + chance(a, b, 1)) * (SIDE / n), z = z0 + (j + chance(a, b, 2)) * (SIDE / n);
+    // the kind of ground there, its edges moved by noise just as ground.js moves them
+    const broad = tile(x, z, 0.0071, 0), mid = tile(x, z, 0.031, 0), cr = tile(x, z, 0.17, 0), cb = tile(x, z, 0.17, 2), kind = kindAt(x + (mid - 0.5) * 9 + (cr - 0.5) * 3, z + (broad - 0.5) * 9 + (cb - 0.5) * 3);
+    if (kind !== 13 && !(kind === 5 && mid + broad * 0.5 > 0.86 && chance(a, b, 3) < 0.6)) continue;
+    const y = heightAt(x, z); if (y < 3.6 || Math.abs(heightAt(x + 0.8, z) - heightAt(x - 0.8, z)) + Math.abs(heightAt(x, z + 0.8) - heightAt(x, z - 0.8)) > 1.7) continue;
+    if (offPath(paths, x, z) < 0.45) continue;
+    const drift = tile(x, z, 0.031, 2), size = (0.72 + 0.4 * chance(a, b, 5)) * (0.78 + 0.45 * drift) * (kind === 5 ? 0.75 : 1);
+    out.push([chance(a, b, 6), x, y, z, chance(a, b, 7) * 6.2832, size, chance(a, b, 8)]);
+  }
+  out.sort((p, q) => p[0] - q[0]);
+  return { place: new Float32Array(out.flatMap((p) => p.slice(1, 5))), look: new Float32Array(out.flatMap((p) => p.slice(5))) };
+}
+
+function material(env, { colour, noise }, reach) {
+  const m = new THREE.MeshLambertMaterial({ side: THREE.DoubleSide });
+  m.onBeforeCompile = (s) => {
+    Object.assign(s.uniforms, { uGround: { value: colour }, uNoise: { value: noise }, uReach: reach, uTime: env.uniforms.uTime, uSkyHorizon: env.uniforms.uSkyHorizon });
+    s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>
+      attribute vec4 place; attribute vec2 look; attribute vec4 leaf; uniform sampler2D uGround, uNoise; uniform float uReach, uTime; varying vec3 vBlade; varying vec3 vPinna;`)
+      .replace('#include <beginnormal_vertex>', `
+        float far = distance(place.xyz, cameraPosition), cs = cos(place.w), sn = sin(place.w); mat2 spin = mat2(cs, sn, -sn, cs);
+        vec3 objectNormal = normalize(vec3(spin * normal.xz, normal.y * 1.15)); // a stand of it is lit as one soft surface, a little by each frond's own lie`)
+      .replace('#include <begin_vertex>', `
+        float size = look.x * (1.0 + 0.55 * smoothstep(90.0, 260.0, far)), up = clamp(position.y, 0.0, 1.0); // farther off there are fewer, and bigger
+        vec3 transformed = vec3(spin * position.xz, position.y).xzy * vec3(size, look.x * (1.0 - smoothstep(0.82, 1.0, far / uReach)), size);
+        float gust = sin(uTime * 1.5 + dot(place.xz, vec2(0.21, 0.13)) + 1.5 * sin(uTime * 0.6 + place.z * 0.09)), shake = sin(uTime * 4.3 + leaf.w * 40.0 + position.x * 5.0);
+        transformed.xz += (vec2(0.8, 0.45) * (0.035 + 0.04 * gust) + 0.008 * shake) * up * up; transformed += place.xyz;
+        vec2 xz = place.xz; float mid = textureLod(uNoise, xz * 0.031, 0.0).b, wide = textureLod(uNoise, xz * 0.0071, 0.0).r;
+        vec3 c = textureLod(uGround, (xz - vec2(${COVER.X0}.0, ${COVER.Z0}.0)) / ${COVER.SIZE}.0, 0.0).rgb; c = min(c, vec3(0.16, 0.18, 0.10)); c = mix(c, vec3(0.092, 0.145, 0.034), 0.65); // the satellite's colour, and the plant's own
+        c *= (0.75 + 0.5 * leaf.w) * (0.8 + 0.4 * look.y); c = mix(c, c * vec3(1.35, 1.12, 0.7), smoothstep(0.45, 0.7, mid) * 0.45); c = mix(c, vec3(0.17, 0.105, 0.045), step(0.965, fract(leaf.w * 7.0 + look.y * 13.0)) * 0.8); // here and there a frond has turned
+        vBlade = c * leaf.z * mix(0.22, 1.45, smoothstep(0.1, 0.95, position.y)); vPinna = vec3(leaf.xy, far);`);
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vBlade; varying vec3 vPinna; uniform vec3 uSkyHorizon;')
+      .replace('#include <color_fragment>', `diffuseColor.rgb = vBlade;
+        if (vPinna.z < 14.0 && vPinna.x > 0.0) { // each leaflet is cut into its own row of small ones
+          float off = vPinna.y / max(vPinna.x < 0.32 ? vPinna.x / 0.32 : (1.0 - vPinna.x) / 0.68, 0.02), tooth = fract(vPinna.x * 17.0 - abs(off) * 0.55 + step(0.0, off) * 0.5);
+          if (abs(off) > 0.16 && abs(tooth - 0.5) * 2.0 > 1.02 - 0.55 * off * off) discard;
+          diffuseColor.rgb *= 1.06 - 0.25 * smoothstep(0.5, 1.0, abs(tooth - 0.5) * 2.0);
+        }`)
+      .replace('#include <normal_fragment_begin>', 'vec3 normal = normalize(vNormal), nonPerturbedNormal = normal; float faceDirection = 1.0;')
+      .replace('#include <opaque_fragment>', `outgoingLight += diffuseColor.rgb * uSkyHorizon * 0.2;
+        #if NUM_DIR_LIGHTS > 0
+          outgoingLight += diffuseColor.rgb * vec3(1.05, 1.2, 0.5) * directionalLights[0].color * 0.17 * pow(max(dot(-normalize(vViewPosition), directionalLights[0].direction), 0.0), 2.0); // sun through the fronds
+        #endif
+        #include <opaque_fragment>`);
+  };
+  m.customProgramCacheKey = () => 'bracken';
+  return m;
+}
+
+export async function createBracken(ctx, heightAt) {
+  const pictures = await groundTextures(), shapes = [clump(5, 11), clump(5, 5), clump(4, 1)], reach = { value: 0 }, stuff = material(ctx.env, pictures, reach);
+  const group = new THREE.Group(), squares = new Map(), seen = new THREE.Vector3(Infinity); let was = 0, left = []; group.name = 'grass'; // the photo (photo/capture.js) takes it as grass
+  const make = (i, j) => {
+    const x = i * SIDE, z = j * SIDE, { place, look } = plant(x, z, { ...pictures, heightAt }), n = place.length / 4; if (!n) return { n };
+    let low = Infinity, high = -Infinity; for (let k = 0; k < n; k++) { low = Math.min(low, place[k * 4 + 1]); high = Math.max(high, place[k * 4 + 1]); }
+    const ball = new THREE.Sphere(new THREE.Vector3(x + SIDE / 2, (low + high) / 2 + 0.5, z + SIDE / 2), Math.hypot(SIDE * 0.75, (high - low) / 2 + 1)), a = new THREE.InstancedBufferAttribute(place, 4), b = new THREE.InstancedBufferAttribute(look, 2);
+    const meshes = shapes.map((s) => {
+      const g = new THREE.InstancedBufferGeometry(); g.setIndex(s.index); for (const k in s.attributes) g.setAttribute(k, s.attributes[k]); g.setAttribute('place', a); g.setAttribute('look', b); g.boundingSphere = ball; g.instanceCount = n;
+      const mesh = new THREE.Mesh(g, stuff); mesh.name = 'grass'; mesh.receiveShadow = true; mesh.visible = false; mesh.matrixAutoUpdate = false; group.add(mesh); return mesh;
+    });
+    return { n, meshes, ball, ground: heightAt(x + SIDE / 2, z + SIDE / 2) };
+  };
+  const drop = (key) => { const s = squares.get(key); for (const m of s.meshes ?? []) { group.remove(m); m.geometry.dispose(); } squares.delete(key); };
+  function update(camera, all = false) {
+    const finer = ctx.detail?.finer ?? 1, p = camera.position; group.visible = finer >= FINE; if (!group.visible) return;
+    const far = reach.value = REACH * finer;
+    if (was !== finer || seen.distanceTo(p) > 6 || all) {
+      was = finer; seen.copy(p); left = []; const n = Math.ceil(far / SIDE), I = Math.floor(p.x / SIDE), J = Math.floor(p.z / SIDE);
+      for (const [key, s] of squares) { const [i, j] = key.split(',').map(Number), x = (i + 0.5) * SIDE, z = (j + 0.5) * SIDE; if (Math.hypot(x - p.x, z - p.z) > far + 3 * SIDE || (s.n && Math.abs(heightAt(x, z) - s.ground) > 0.02)) drop(key); } // the land comes in more finely as the eye nears it
+      for (let j = J - n; j <= J + n; j++) for (let i = I - n; i <= I + n; i++) { const d = Math.hypot((i + 0.5) * SIDE - p.x, (j + 0.5) * SIDE - p.z); if (d < far + SIDE * 0.7 && !squares.has(`${i},${j}`)) left.push([d, i, j]); }
+      left.sort((a, b) => b[0] - a[0]);
+    }
+    for (let k = all ? Infinity : 3; k > 0 && left.length; k--) { const [, i, j] = left.pop(); squares.set(`${i},${j}`, make(i, j)); }
+    for (const s of squares.values()) {
+      if (!s.n) continue;
+      const d = Math.max(0, s.ball.center.distanceTo(p) - s.ball.radius), want = d > far ? -1 : LEVELS.find(([out]) => d < out * Math.min(1.2, finer / 2))[1], share = 1 - 0.55 * Math.min(1, Math.max(0, (d - 90) / 170));
+      s.meshes.forEach((m, i) => { m.visible = i === want; if (m.visible) m.geometry.instanceCount = Math.ceil(s.n * share); });
+    }
+  }
+  return { group, update, settle: async (camera) => update(camera, true) };
+}

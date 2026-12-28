@@ -21,7 +21,7 @@ Five collections in the page's own store, read with the artifact tools (`db_list
 | `wants/<id>` | a link Andy gave for Claude to fetch: `url`, `at`, `status` |
 | `links/<photo>_<thing>` | `photo`, `thing`, `label`, `x`, `y`, `note`, `at` |
 | `covers/<photo>` | which buildings a lined-up photo shows, written by `covers.py` (below): `no`, `eye` (the view it was worked out for: the page ignores it if the photo has been lined up again), `things`: by building, how clear its north, east, south and west walls and its roof are, in tenths of a pixel to the metre |
-| `comments/<id>` | a conversation, as in the game: [debug-tools.md](debug-tools.md), "Answering one". `thing`, the building it is about, or null; `on`: `map`, `3d` or `photo`; `photo`, the one that was open; `eye`, the 3D view's camera and what it looked at (x y z each); `box`, on the 3D view only; `picture` |
+| `comments/<id>` | a conversation, as in the game: [debug-tools.md](debug-tools.md), "Answering one". `thing`, the building it is about, or null; `on`: `map`, `3d` or `photo`; `photo`, the one that was open; `eye`, the 3D view's camera and what it looked at (x y z each); `box`, what the game has there; `picture`; and on a photo `mark` and `told` (below) |
 
 - `thing` is the OpenStreetMap id with its letter, as in `tools/scenery/facts.json` (`w232776301`); `quay:higher-town-quay` for a
   quay; `place:…` for the named landmarks, sea marks, rocks, beaches and hills in `places` of `map.json`; or `spot:X:Z` in game
@@ -40,6 +40,22 @@ Five collections in the page's own store, read with the artifact tools (`db_list
 
 `links.json` has the same by photo: `{ photo: { asset, w, h, year, things: { thing: [x, y] } } }`.
 
+## Comments on photos
+
+For the review, once a photo's detail has been taken (Andy, 2026-12-28): **Comment on this photo** (or C), then click what was missed or drag a box
+round it, and say so. The photo stays in sight with the words under it, and on a lined-up photo the same mark stands at the same place in the 3D view beside
+it, as does the pointer. Saving one leaves the page ready for the next. "About the whole photo" needs no mark. Each has a letter that stays its own,
+so P226 B is the second comment on P226. The list of photos can show those with a comment open, those Claude has answered and those with none, and
+the arrows then go through just these.
+
+- **Claude is not woken for each**, as a look through the photos makes many. They wait with `told` empty until Andy presses "Tell Claude about 5 comments"; that
+  wakes Claude once, and `told` becomes the time given in the message. With `told` empty, Andy may still be going through them.
+- `mark` is `{ x, y }`, or `{ x, y, w, h }` for a box from its top left, in fractions of the photo. A reply of Andy's can have a new one: the last is what counts.
+- `picture` is the spot in the photo on the left and the same spot in the game, as it was then, on the right. `box.on` and `box.holds` say what the game had there and
+  where that is in game metres, and `thing` the building, if it is one. With a photo that is not lined up there is only the photo's half.
+- Answer as for any comment, after the fix is published. Andy then sees the photo with its mark beside the new model. Leave `told` and `state` alone.
+- Keep `left`, `seen` and the rest on the photo up to date with what a comment turned up.
+
 ## After Andy adds photos
 
 1. Save the two collections as one `{ "id", "data" }` to a line, outside the repo.
@@ -47,7 +63,7 @@ Five collections in the page's own store, read with the artifact tools (`db_list
 3. Look at each photo, and put what it shows in `tools/scenery/facts.json` by id. Mark any numbered gap it fills in the list.
 4. Rebuild the page's data and the page, and publish `dist/` to the same address, so the map knows what is done.
 
-Comments wake the thread that last published the page. Answer in the comment itself, after publishing the fix; only Andy sets
+Comments (those on photos all together, above) wake the thread that last published the page. Answer in the comment itself, after publishing the fix; only Andy sets
 it done. A comment in the game's private copy is kept there and does not show here, or the other way round.
 
 ```
