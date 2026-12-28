@@ -1,0 +1,107 @@
+# Far more detail on the islands, on a phone or a PC
+
+**Proposed 2026-12-28, nothing built yet.** Andy asked whether the islands are one massive model, whether something like Nanite
+is needed, and for far more detail from the photographs on any machine ("we're going to run into a scaling issue on even a powerful pc").
+
+## Today
+
+It is not one model, but the buildings are close to it.
+
+| Part | How it loads | Levels of detail |
+|---|---|---|
+| Land | 8 m map at the start; 2 m tiles over HTTP within 1.5 km of the camera | five, by distance |
+| Trees, bushes, boulders | all at the start | three, by distance, and thinned far off |
+| **Buildings**, quays, landmarks | all 2,445 rows at the start, built into 500 m squares on the main thread | **none**: whatever is in view is drawn whole |
+
+Measured at commit 395b746, with the year as 2026. Frame counts are from headless Chromium, 960 x 440, fov 55, eye 2 m up.
+**No frame rate has been measured on a real phone or PC.**
+
+| | |
+|---|---|
+| Scenery files | 4.2 MB, of which the buildings are 0.44 MB (0.15 MB gzipped) |
+| All the buildings | 194,000 triangles, 20.6 MB of vertex data (106 bytes a triangle), 0.57 s to build in Node on the cloud machine |
+| Middle building; the harbour-front ones with openings read off a photo | 42 triangles; 70 to 594 |
+
+| View | Draw calls | Triangles | Built | Plants | Boulders | Land and marks |
+|---|---|---|---|---|---|---|
+| Hugh Town, from the harbour | 354 | 1.90 M | 0.10 M | 0.36 M | 0.33 M | 0.72 M |
+| St Mary's Road, 2 km off | 399 | 1.67 M | 0.15 M | 0.54 M | 0.00 M | 0.57 M |
+| New Grimsby | 405 | 2.53 M | 0.06 M | 1.36 M | 0.07 M | 0.64 M |
+
+The rest is the sea, boats and people. Buildings are about 3 to 9% of the triangles now.
+
+## What gives out first
+
+The photo thread guesses 2,000 to 20,000 triangles for a fully detailed building. At 10,000 each, scaled up from the figures above:
+
+- **Memory:** 24 M triangles, about 2.6 GB as they are stored now.
+- **Start-up:** over a minute building them, with the page frozen.
+- **Triangles:** no levels, so Hugh Town alone would be several million a frame, most smaller than a pixel.
+- **Download is not the problem**, if what is sent is facts and not triangles. An opening is about 25 bytes in the row.
+- **Draw calls** stay the same with bigger squares of geometry, and grow only if every building or part is drawn by itself.
+
+But very little of that detail can be seen at once. One pixel covers:
+
+| Size of thing | 1080 pixels tall | 2160 pixels tall |
+|---|---|---|
+| glazing bar, 3 cm | 31 m | 62 m |
+| set-back of a window, 10 cm | 104 m | 207 m |
+| gutter or chimney pot, 30 cm | 311 m | 622 m |
+
+And from the water (a 50 m grid over sea deeper than 1 m at mean tide), the most buildings ever within 60, 120, 200 and 400 m are 4, 56, 235 and 605.
+
+## Proposal: send facts by square, build near ones on the device
+
+1. **Squares.** Split the buildings, walls and other built things into squares of about 250 m, one file each, plus one light file for
+   everything far off. Squares are fetched round the camera, as the land's fine tiles are, with a cap on how many are kept.
+   The source stays as small rows of facts in the repo.
+2. **Build in a worker.** `mesh.js` and `buildings.js` already run without three.js, so they can move to a worker. At today's speed a
+   10,000 triangle building takes about 30 ms there, and the frame does not wait for it. Finished geometry goes to the graphics card a little a frame.
+3. **Levels for each building**, picked by how big an error would look in pixels, so a 4K PC gets more than a phone from the same rule:
+
+   | Level | What | About how far, phone |
+   |---|---|---|
+   | full | everything modelled: bars, set-back panes, gutters | to 60 m |
+   | near | windows set back, porches, balconies, chimneys; bars drawn by the material | to 200 m |
+   | plain | today's building, openings drawn by the material | to 1 to 2 km |
+   | far | walls and roof only, a whole square in one draw | beyond |
+
+   Every part is made by code that knows what it is, so a coarse level leaves parts out. That is cleaner than simplifying triangles, which does badly
+   on flat-faced things with many small pieces.
+4. **Pack the vertices.** 106 bytes a triangle can come down to well under half: positions in 16 bits within a square, small normals and uvs.
+5. **A quality setting:** pixel error and memory cap, set by the machine, with an override. The photo map asks for full detail at its own camera.
+
+With 10,000 / 1,500 / 80 triangles for the first three levels, the most crowded water (56 buildings within 120 m, 605 within 400 m) needs roughly
+1.5 M triangles of buildings, and 99% of positions far fewer. These are **estimates** until step 2 below is measured.
+
+A side gain: at present the buildings are made once, for the year the page opened with. Picking another year on the race menu does not change them.
+Squares that can be rebuilt fix that.
+
+## Where Nanite's idea fits
+
+Nanite cuts a mesh into clusters of about 128 triangles, and draws each at the level that keeps the error under a pixel, streaming clusters in as needed.
+
+- **Good for:** solid, lumpy, unrepeated surfaces. Here that is the cliffs, carns and boulders, if we model them from the survey and photographs.
+- **Poor for:** leaves, and buildings made of small separate parts, which do not simplify well.
+- **On the web** it wants WebGPU, for choosing clusters on the graphics card. Our renderer is three.js on WebGL2, with our own shaders for the sea, sky, ground,
+  plants, buildings and crews; three.js's WebGPU renderer has no `onBeforeCompile`, so all of those would be rewritten first. WebGPU also has no 64-bit atomics, so
+  Nanite's own way of drawing pixel-sized triangles is a compromise there ([nanite-webgpu](https://github.com/Scthe/nanite-webgpu)).
+- **A smaller version works in WebGL2:** clusters made beforehand with meshoptimizer's [clusterlod.h](https://github.com/zeux/meshoptimizer/blob/master/demo/clusterlod.h),
+  chosen on the processor and drawn in one multi-draw call. It is worth a trial on one headland.
+
+The Xbox cycle trainer did this natively (DirectX 12, clusters of 64 triangles chosen on the graphics card), starting with boulders and land for the same
+reason. The method carries over, the code does not. That is from the coordinator's reading of part of that thread.
+
+Ready-made [3D Tiles](https://github.com/NASA-AMMOS/3DTilesRendererJS) would stream finished triangles over HTTP. It is a fallback if some models cannot
+be made from facts, but it makes the files far larger and needs a copy for every year.
+
+GitHub Pages allows a site of 1 GB and about 100 GB of traffic a month ([limits](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits)). Facts stay far inside both.
+
+## Order
+
+1. A frame-time readout in the game, run on Andy's phone and PC, so that the budgets are real.
+2. Squares, the worker and today's look as the plain and far levels. Nothing should look different.
+3. Near and full levels, tried on Hugh Town's harbour front, then every building as the photo thread reads it.
+4. The cluster trial on one headland. If it wins, use it for carns, cliffs and boulders.
+
+**For the photo thread:** keep adding facts, not triangles, one entry a part (kind, wall, place, size). A new kind of part needs a rule for how it looks at each level.
