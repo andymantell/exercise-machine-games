@@ -133,7 +133,7 @@ export async function createWorld(host, { say, onPick, onPhoto }) {
     ...scenery.group.children.map((o) => [o, { plants: 'a tree or hedge', rocks: 'a rock' }[o.name] ?? o.name]),
   ] });
   const PLACES = [0.5, 0.1, 0.9].flatMap((y) => [0.5, 0.1, 0.9].map((x) => [x, y])); // of the box: its middle first
-  function snap(box) {
+  function snap(box, plain) { // plain: without the box drawn on the picture
     let what = {};
     if (box) {
       const were = [pins, mark, lit, hangs].map((o) => [o, o.visible]); for (const [o] of were) o.visible = false; // the marks are not the islands
@@ -144,9 +144,9 @@ export async function createWorld(host, { say, onPick, onPhoto }) {
       what = { thing: first?.[1] ?? null, box: { at: box.map((n) => +n.toFixed(4)), screen: [el.clientWidth, el.clientHeight], on: all, holds } };
     }
     step(0); // or the canvas has nothing to read
-    const k = Math.min(1, 1600 / el.width), c = document.createElement('canvas'), g = c.getContext('2d');
+    const k = plain ? 1 : Math.min(1, 1600 / el.width), c = document.createElement('canvas'), g = c.getContext('2d');
     c.width = Math.round(el.width * k); c.height = Math.round(el.height * k); g.drawImage(el, 0, 0, c.width, c.height);
-    if (box) for (const [colour, w] of [['rgba(0,0,0,.6)', 7], ['#ff463c', 4]]) { g.strokeStyle = colour; g.lineWidth = (w * c.height) / 1080 + 1; g.strokeRect(box[0] * c.width, box[1] * c.height, (box[2] - box[0]) * c.width, (box[3] - box[1]) * c.height); }
+    if (box && !plain) for (const [colour, w] of [['rgba(0,0,0,.6)', 7], ['#ff463c', 4]]) { g.strokeStyle = colour; g.lineWidth = (w * c.height) / 1080 + 1; g.strokeRect(box[0] * c.width, box[1] * c.height, (box[2] - box[0]) * c.width, (box[3] - box[1]) * c.height); }
     return { ...what, eye: where(), canvas: c };
   }
   const where = () => [...camera.position.toArray(), ...(held ? camera.position.clone().addScaledVector(camera.getWorldDirection(new THREE.Vector3()), 60) : orbit.target).toArray()].map((n) => +n.toFixed(1));

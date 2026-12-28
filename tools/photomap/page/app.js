@@ -4,6 +4,7 @@
 // and links/<photo>_<thing> { photo, thing, label, x, y, note, at }, x and y as fractions of the photo's width and height,
 // covers/<photo>, the buildings each lined-up photo shows, worked out by covers.py (covers.js),
 // and comments/<id>, conversations with Claude (comments.js). The 3D view is world.js.
+import { crop, turnBack, twinOf, wantK } from './marks.js';
 import { angleOf, holds, paneAngle, photoAngle, readCamera, seaOf, tideWords, toGame } from './camera.js';
 import { createComments } from './comments.js';
 import { gather, reach, sidesOf, tally, words } from './covers.js';
@@ -295,11 +296,17 @@ function card() {
 // ---- comments. On a building they take the 3D view along as a picture if it is showing, or say which photo was open.
 const about = (t) => ({ thing: t.i, ...(shown && world ? { on: '3d', ...world.snap() } : cur ? { on: 'photo', photo: cur } : { on: 'map' }) });
 const talk = createComments({
-  name: (c) => (c.thing && thing(c.thing) ? by(thing(c.thing)) : c.box ? c.box.on.replace(/building (w\d+)/g, (_, id) => (things.has(id) ? by(things.get(id)) : 'a building')) : 'The islands'),
+  name: (c, brief) => { // brief: for one on a photo, its number and the comment's letter alone
+    const what = c.thing && thing(c.thing) ? by(thing(c.thing)) : c.box ? c.box.on.replace(/building (w\d+)/g, (_, id) => (things.has(id) ? by(things.get(id)) : 'a building')) : '', p = c.on === 'photo' && photos.get(c.photo); if (!p) return what || 'The islands';
+    const own = `${num(p) || 'A photo'} ${talk.onPhoto(c.photo).find((o) => o.c.id === c.id)?.letter ?? ''}`.trim(); return brief ? own : what ? `${own}, ${what}` : own;
+  },
+  say: (s) => toast(s),
+  photo: { get id() { return cur; }, get can() { return !!cur && (!shown || laid === cur); }, get marking() { return marking; }, mark, picture, drawn: () => { rings(); if (cur && map) said(); } },
   view: () => (shown && world) || null,
   changed: () => { if (map) changed(); },
-  closed: () => { if (cur) fit(); draw(); },
-  async go(c) {
+  closed: () => { refit(); draw(); },
+  async go(c, mark) {
+    if (c.on === 'photo' && photos.has(c.photo)) { const p = photos.get(c.photo); if (cur !== c.photo) open(c.photo); else if (p.view && laid !== cur && (shown || !matchMedia('(pointer:coarse)').matches)) lineup(cur); talk.draw(); return see(mark); }
     const at = Object.values(c.replies || {}).filter((r) => r.eye).sort((a, b) => (a.at < b.at ? -1 : 1)).at(-1) || c, t = c.thing && thing(c.thing);
     if (at.eye) { // to where it was made. Not on a phone unless the 3D view is up already, as it is a lot to load
       if (!shown && (world || !matchMedia('(pointer:coarse)').matches)) await three(true, null);
@@ -338,13 +345,14 @@ let hinted = false;
 // ---- a whole photo at once: laid over the 3D view, which is moved until the two agree
 let laid = null, laidAt = null, byHand = false, passing = false, away = false; // the line-up as it was put up, and whether it has been moved by hand since
 const rectOf = (p) => { const W = $('world').clientWidth, H = $('world').clientHeight, k = Math.min(W / p.w, H / p.h), w = p.w * k / W, h = p.h * k / H; return [(1 - w) / 2, (1 - h) / 2, (1 + w) / 2, (1 + h) / 2]; };
-function cover() { const p = photos.get(laid); if (!p) return; world.fade(away ? 0 : $('l-see').value / 100); const [l, t, r, b] = rectOf(p); const box = { left: `${l * 100}%`, top: `${t * 100}%`, width: `${(r - l) * 100}%`, height: `${(b - t) * 100}%` }; Object.assign($('edge').style, box); Object.assign($('over').style, box, { opacity: away ? 0 : $('l-see').value / 100 }); } // its frame stays when the photo is faded right out
+function cover() { const p = photos.get(laid); if (!p) return; world.fade(away ? 0 : $('l-see').value / 100); const [l, t, r, b] = rectOf(p); const box = { left: `${l * 100}%`, top: `${t * 100}%`, width: `${(r - l) * 100}%`, height: `${(b - t) * 100}%` }; rings(); Object.assign($('edge').style, box); Object.assign($('over').style, box, { opacity: away ? 0 : $('l-see').value / 100 }); } // its frame stays when the photo is faded right out
 const angle = () => 98 - $('l-lens').value, tall = (p) => { const [, t, , b] = rectOf(p); return b - t; }; // what the photo sees from top to bottom: further along the slider is a longer lens
 const setLens = () => { const p = photos.get(laid); if (p && world) world.lens(p.view?.round ? angle() : paneAngle(angle(), tall(p))); }; // whatever the shape of the window
 const angleIn = ({ view: v, shot, w, h }) => v?.angle ?? (v ? photoAngle(v.lens, v.rect[3] - v.rect[1]) : shot?.lens35 ? angleOf(shot.lens35, w, h) : 50);
 // A point of the photo whose place is known (`fixes` on the photo): the 3D view is held so that the place is under it, and only the eye's own place is left to find.
 let fixed = null;
-const ringed = () => { const p = photos.get(laid), [l, t, r, b] = rectOf(p), W = $('world').clientWidth, H = $('world').clientHeight, a = -(p.view?.tilt || 0) * Math.PI / 180, x = (fixed.x - 0.5) * (r - l) * W, y = (fixed.y - 0.5) * (b - t) * H; return [0.5 + (x * Math.cos(a) - y * Math.sin(a)) / W, 0.5 + (x * Math.sin(a) + y * Math.cos(a)) / H]; };
+const pane3 = () => [$('world').clientWidth, $('world').clientHeight];
+const ringed = () => { const p = photos.get(laid); return twinOf([fixed.x, fixed.y], rectOf(p), pane3(), p.view?.tilt); };
 const seat = () => { if (!fixed || !laid) return; const [x, y] = ringed(); $('dot').style.left = `${x * 100}%`; $('dot').style.top = `${y * 100}%`; };
 function pinTo(f) {
   fixed = f; $('dot').hidden = $('l-pin').hidden = !f; $('l-free').hidden = !photos.get(laid)?.fixes?.length; $('l-free').textContent = f ? 'Let go of the point' : 'Hold the point again'; if (!f) return world?.release();
@@ -361,13 +369,13 @@ $('fix').onsubmit = async (e) => {
   if (!shown || !world) await three(true); if (cur !== id || !shown || !world) return; if (laid !== id) lay(id); pinTo(f); if (got.rough > 20) toast('That link only gives the middle of the map, so it can be 100 m out. The numbers from a right-click are exact.');
 };
 function lay(id) {
-  if (fixed) pinTo(null); const was = laid; laid = id && shown && world && photos.has(id) ? id : null; $('lay').hidden = $('over').hidden = !laid; $('match').hidden = !!laid || !cur || !shown || !world; $('boxed').hidden = $('pins3').hidden = !!laid || !shown || !world;
+  if (fixed) pinTo(null); const was = laid; laid = id && shown && world && photos.has(id) ? id : null; rings(); $('lay').hidden = $('over').hidden = !laid; $('match').hidden = !!laid || !cur || !shown || !world; $('boxed').hidden = $('pins3').hidden = !!laid || !shown || !world;
   world?.hang(hung && !laid);
   if (!laid) { if (was && passing) world.wrap(null); else if (was) { world.wrap(null); world.asAt(null); world.lens(); card(); } return; }
   const p = photos.get(id); choose(null); $('over').hidden = !!p.view?.round; world.wrap(p.view?.round ? blob(p.asset) : null, p); $('over').src = blob(p.asset); $('edge').style.transform = $('over').style.transform = p.view?.tilt ? `rotate(${-p.view.tilt}deg)` : ''; $('l-lens').value = 98 - angleIn(p); cover(); if (!p.view) setLens();
   $('l-how').textContent = p.view ? 'Slide Photo to fade between the two. If it is off, move the 3D view until it fits, then save.' : p.shot?.at ? 'Started from where the file says it was taken, which can be 10 m or more out. Move the 3D view until it matches the photo, then save.' : 'Move the 3D view until it matches the photo, then save. Roughly is fine. Slide Photo to lay one over the other.';
   $('l-stop').textContent = p.view ? 'Close' : 'Cancel';
-  $('l-save').disabled = !!p.view; laidAt = JSON.stringify(p.view || null); byHand = false;
+  $('l-save').disabled = !!p.view; laidAt = JSON.stringify(p.view || null); byHand = false; rings();
   $('l-free').hidden = !p.fixes?.length; $('l-free').textContent = 'Hold the point again';
   world.asAt(seaOf(p));
   if (p.view) go(p); else if (p.shot?.at) world.start(p.shot);
@@ -381,7 +389,7 @@ function follow() {
   if (byHand) return toast('This line-up has just been updated. Close it and open it again to see the new one.');
   $('l-lens').value = 98 - angleIn(p); go(p); toast('The line-up has just been updated.');
 }
-function touched() { if (laid) { byHand = true; $('l-save').disabled = false; } } // only then is there something to save
+function touched() { if (laid && !(marking && !byHand && away)) { byHand = true; $('l-save').disabled = false; rings(); } } // only then is there something to save
 for (const e of ['pointerdown', 'wheel']) $('world').addEventListener(e, touched, { passive: true }); $('l-lens').addEventListener('input', touched);
 $('match').onclick = () => lay(cur); $('l-stop').onclick = () => { lay(null); info(); }; $('l-see').oninput = cover; $('l-lens').oninput = setLens;
 $('l-save').onclick = () => { keepUp(); const id = laid, p = photos.get(id); if (!ready) return toast('Not connected yet, so nothing can be saved.'); const telling = talk.wake(`Photo ${num(p)} (${id}) has been ${p.view ? 'lined up again' : 'lined up'} by hand. Its view is saved: take it from there.`); world.settle(); save('view', { by: 'you', eye: world.where(), angle: angle(), ...(p.view?.round && { round: p.view.round }), ...(p.view?.tilt && { tilt: p.view.tilt }) }); lay(null); toast('Saved. Telling Claude.', true); telling.then((told) => toast(told ? 'Saved. Claude has been told.' : 'Saved, but Claude has not been told. Say so in the chat when you are done.')); };
@@ -396,7 +404,8 @@ $('photos3').onclick = () => { hung = !hung; $('photos3').classList.toggle('on',
 function hint() {
   const t = sel && thing(sel), h = $('hint'), touch = matchMedia('(pointer:coarse)').matches;
   $('fix').hidden = !wait; if (!wait) $('f-no').hidden = true;
-  h.textContent = wait ? (touch ? 'Now tap that building on the map, or say where it is:' : 'Now click that building on the map, or say where it is:')
+  h.textContent = marking ? `${touch ? 'Tap' : 'Click'} what is missing or wrong in the photo, or drag a box round it. ${touch ? 'Two fingers move and zoom.' : 'The wheel zooms, and a right drag moves the photo.'}`
+    : wait ? (touch ? 'Now tap that building on the map, or say where it is:' : 'Now click that building on the map, or say where it is:')
     : t && cur && !links.has(`${cur}_${sel}`) ? `${shown ? 'Now' : `Drag from ${called(t)} to the photo, or`} ${touch ? 'tap' : 'click'} it in the photo.`
     : shown ? 'Pick a building in the 3D view, then where it is in the photo.' : 'Drag from a building, or from any point on the map, to where it is in the photo. For a whole view at once, go to 3D and line the photo up.';
 }
@@ -422,10 +431,18 @@ function fit() {
   const p = photos.get(cur); if (!p) return; const W = stage.clientWidth, H = stage.clientHeight;
   shot.fit = Math.min(W / p.w, H / p.h); shot.k = shot.fit; place();
 }
+// The pane has changed its size: what was in the middle stays there, or the mark being talked about, and a photo that filled it does so again.
+function refit() {
+  const p = photos.get(cur), W = stage.clientWidth, H = stage.clientHeight; if (!p || !W || !H) return; if (shot.k <= shot.fit * 1.02) return fit();
+  const m = talk.at?.mark, x = m ? (m.x + (m.w || 0) / 2) * p.w : (shot.W / 2 - shot.x) / shot.k, y = m ? (m.y + (m.h || 0) / 2) * p.h : (shot.H / 2 - shot.y) / shot.k;
+  shot.fit = Math.min(W / p.w, H / p.h); shot.k = Math.max(shot.k, shot.fit); shot.x = W / 2 - x * shot.k; shot.y = H / 2 - y * shot.k; place();
+}
+// Close enough to a mark to see what it is on.
+function see(m) { const p = photos.get(cur), W = stage.clientWidth, H = stage.clientHeight; if (!m || !p || !W) return; shot.fit = Math.min(W / p.w, H / p.h); shot.k = wantK(m, p, [W, H]); shot.x = W / 2 - (m.x + (m.w || 0) / 2) * p.w * shot.k; shot.y = H / 2 - (m.y + (m.h || 0) / 2) * p.h * shot.k; place(); }
 function place() {
   const p = photos.get(cur); if (!p) return; const W = stage.clientWidth, H = stage.clientHeight, w = p.w * shot.k, h = p.h * shot.k;
   shot.x = w <= W ? (W - w) / 2 : Math.min(0, Math.max(W - w, shot.x)); shot.y = h <= H ? (H - h) / 2 : Math.min(0, Math.max(H - h, shot.y));
-  pic.style.width = `${p.w}px`; pic.style.height = `${p.h}px`; pic.style.transform = `translate(${shot.x}px,${shot.y}px) scale(${shot.k})`; pins(); draw();
+  pic.style.width = `${p.w}px`; pic.style.height = `${p.h}px`; pic.style.transform = `translate(${shot.x}px,${shot.y}px) scale(${shot.k})`; shot.W = W; shot.H = H; pins(); rings(); draw();
 }
 function inPhoto(cx, cy) { const p = photos.get(cur); if (!p) return null; const b = box(); if (cx < b.left || cy < b.top || cx > b.right || cy > b.bottom) return null; const x = (cx - b.left - shot.x) / shot.k / p.w, y = (cy - b.top - shot.y) / shot.k / p.h; return x >= 0 && y >= 0 && x <= 1 && y <= 1 ? [x, y] : null; }
 const pinAt = (l) => { const p = photos.get(cur); return [shot.x + l.x * p.w * shot.k, shot.y + l.y * p.h * shot.k]; };
@@ -439,11 +456,60 @@ function pins() {
   });
   if (wait) { let b = host.children[all.length]; if (!b) { b = make('button'); host.append(b); } const [x, y] = pinAt({ x: wait[0], y: wait[1] }); b.className = 'pin wait'; b.textContent = '?'; b.dataset.id = ''; b.style.left = `${x}px`; b.style.top = `${y}px`; }
 }
+
+// ---- marks on the photo: what Andy's comments are on. With the photo lined up, each shows at the same place in the 3D view too.
+let marking = false, drawing = null; // whether a click marks a spot, and the box being drawn
+const matched = () => { const p = laid === cur && photos.get(laid); return !!p?.view && !p.view.round && !away && !byHand && !fixed; }; // the 3D view shows just what the photo does
+function mark(yes) {
+  yes = !!yes && !!cur; if (yes && !marking && !talk.shown() && talk.begun) { marking = yes; return talk.pin(); } if (yes === marking) return;
+  marking = yes; drawing = null; if (yes && !talk.at) { wait = null; choose(null); } hint(); pins(); rings(); if (cur) said();
+}
+$('say').onclick = () => mark(!marking); $('whole').onclick = () => { mark(true); talk.pin(); };
+$('again').onclick = () => { const p = photos.get(laid); if (!p?.view) return; if (fixed) pinTo(null); byHand = false; $('l-save').disabled = true; $('l-lens').value = 98 - angleIn(p); go(p); };
+const ring3 = (m, more) => { // one mark on each side: [in the photo, in the 3D view]
+  const p = photos.get(cur), tag = () => (more.letter ? [make('b', { textContent: more.letter, title: more.title || '' })] : []), cls = `mark ${m.w ? '' : 'dot'} ${more.state || ''} ${more.on ? 'on' : ''}`, w = (m.w || 0) * p.w, h = (m.h || 0) * p.h, x = (m.x + (m.w || 0) / 2), y = (m.y + (m.h || 0) / 2);
+  const a = make('div', { className: cls }, ...tag()); Object.assign(a.style, { left: `${shot.x + x * p.w * shot.k}px`, top: `${shot.y + y * p.h * shot.k}px`, ...(m.w && { width: `${w * shot.k}px`, height: `${h * shot.k}px` }) });
+  if (!matched()) return [a, null];
+  const r = rectOf(p), k = (r[2] - r[0]) * pane3()[0] / p.w, at = twinOf([x, y], r, pane3(), p.view.tilt), b = make('div', { className: cls }, ...tag()); Object.assign(b.style, { left: `${at[0] * 100}%`, top: `${at[1] * 100}%`, ...(m.w && { width: `${w * k}px`, height: `${h * k}px` }), rotate: `${-(p.view.tilt || 0)}deg` });
+  return [a, b];
+};
+function rings() {
+  const at = cur && photos.has(cur) && talk.at, all = cur && photos.has(cur) ? talk.onPhoto(cur).filter((o) => o.mark).map((o) => ring3(o.mark, { letter: o.letter, state: o.state, on: at?.id === o.c.id, title: o.c.text })) : [];
+  if (at && !at.id && at.mark && !drawing) all.push(ring3(at.mark, { letter: '?', on: true })); if (drawing && cur) all.push(ring3(drawing, { on: true }));
+  $('marks').replaceChildren(...all.map((a) => a[0])); $('marks3').replaceChildren(...all.map((a) => a[1]).filter(Boolean)); $('aim').hidden = true;
+  stage.classList.toggle('marking', marking); $('again').hidden = !(laid && laid === cur && byHand && photos.get(cur)?.view);
+}
+// What goes with a comment: the spot in the photo beside the same spot in the game, and what the game has there. The photo alone if it is not lined up.
+function picture(m) {
+  const p = photos.get(cur); if (!pic.complete || !pic.naturalWidth) return null;
+  const c = crop(m, p), W = 800, H = 600, k = W / c.w, two = matched(), out = make('canvas', { width: two ? W * 2 + 8 : W, height: H }), x = out.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, out.width, H);
+  const pane = (left, paint) => { x.save(); x.beginPath(); x.rect(left, 0, W, H); x.clip(); x.translate(left, 0); x.scale(k, k); x.translate(-c.x, -c.y); x.save(); paint(); x.restore();
+    for (const [colour, w] of [['rgba(0,0,0,.6)', 7], ['#ff463c', 4]]) { x.strokeStyle = colour; x.lineWidth = w / k; x.beginPath(); if (m.w) x.rect(m.x * p.w, m.y * p.h, m.w * p.w, m.h * p.h); else x.arc(m.x * p.w, m.y * p.h, 22 / k, 0, 7); x.stroke(); } x.restore(); };
+  pane(0, () => x.drawImage(pic, 0, 0, p.w, p.h)); if (!two) return { canvas: out };
+  const r = rectOf(p), [PW, PH] = pane3(), half = [m.w ? m.w / 2 : 0.012 * p.h / p.w, m.h ? m.h / 2 : 0.012], mid = twinOf([m.x + (m.w || 0) / 2, m.y + (m.h || 0) / 2], r, [PW, PH], p.view.tilt), into = (v) => Math.min(1, Math.max(0, v));
+  const { canvas: game, ...what } = world.snap([into(mid[0] - half[0] * (r[2] - r[0])), into(mid[1] - half[1] * (r[3] - r[1])), into(mid[0] + half[0] * (r[2] - r[0])), into(mid[1] + half[1] * (r[3] - r[1]))], true);
+  pane(W + 8, () => { turnBack(x, p, (r[2] - r[0]) * game.width / p.w); x.drawImage(game, -game.width / 2, -game.height / 2); });
+  return { canvas: out, ...what };
+}
+// The comments on this photo in words, and the button to make one.
+function said() {
+  $('say').classList.toggle('on', marking); $('say').textContent = marking ? 'Stop marking' : matchMedia('(pointer:coarse)').matches ? 'Comment on this photo' : 'Comment on this photo (C)'; $('whole').hidden = !marking;
+  $('noted').replaceChildren(...talk.onPhoto(cur).map(({ c, letter, state }) => make('button', { onclick: () => talk.show(c.id) }, make('b', { className: state, textContent: letter }), make('span', { textContent: c.text }), make('small', { textContent: { look: 'Claude has answered', waiting: c.told === '' ? 'Claude not told yet' : 'Waiting for Claude', done: 'Done' }[state] }))));
+}
+stage.addEventListener('pointermove', (e) => { // the pointer's own place in the 3D view
+  const at = e.pointerType === 'mouse' && !e.buttons && matched() && inPhoto(e.clientX, e.clientY); $('aim').hidden = !at; if (!at) return;
+  const p = photos.get(cur), [x, y] = twinOf(at, rectOf(p), pane3(), p.view.tilt); $('aim').style.left = `${x * 100}%`; $('aim').style.top = `${y * 100}%`;
+});
+stage.addEventListener('pointerleave', () => { $('aim').hidden = true; }); stage.addEventListener('contextmenu', (e) => { if (marking) e.preventDefault(); });
+const inside1 = (e) => { const p = photos.get(cur), b = box(), lim = (v) => Math.min(1, Math.max(0, v)); return [lim((e.clientX - b.left - shot.x) / shot.k / p.w), lim((e.clientY - b.top - shot.y) / shot.k / p.h)]; };
+
 const touchPhoto = new Map(); let grip = null;
 stage.addEventListener('pointerdown', (e) => {
   const p = local(e, stage), pin = e.target.closest('.pin'); touchPhoto.set(e.pointerId, p); e.preventDefault();
   try { stage.setPointerCapture(e.pointerId); } catch { /* gone already */ }
-  grip = touchPhoto.size > 1 ? null : { p, last: p, pin: pin?.dataset.id ? pin : null, moved: false };
+  if (drawing) { drawing = null; rings(); }
+  const note = !marking && e.target.closest('.mark b') ? [...$('marks').children].indexOf(e.target.closest('.mark')) : -1;
+  grip = touchPhoto.size > 1 ? null : { p, last: p, pin: !marking && pin?.dataset.id ? pin : null, moved: false, note, mark: marking && !e.button ? inside1(e) : null };
 });
 stage.addEventListener('pointermove', (e) => {
   if (!touchPhoto.has(e.pointerId)) return; const p = local(e, stage);
@@ -453,14 +519,18 @@ stage.addEventListener('pointermove', (e) => {
   }
   touchPhoto.set(e.pointerId, p); if (!grip || !grip.moved && Math.hypot(p[0] - grip.p[0], p[1] - grip.p[1]) < 6) return;
   grip.moved = true;
+  if (grip.mark) { const [a, b] = grip.mark, [c, d] = inside1(e); drawing = { x: Math.min(a, c), y: Math.min(b, d), w: Math.abs(c - a), h: Math.abs(d - b) }; return rings(); }
   if (grip.pin && ready) { const at = inPhoto(e.clientX, e.clientY); if (at) { pinDrag = { id: grip.pin.dataset.id, at }; grip.pin.style.left = `${p[0]}px`; grip.pin.style.top = `${p[1]}px`; draw(); } return; }
   shot.x += p[0] - grip.last[0]; shot.y += p[1] - grip.last[1]; grip.last = p; place();
 });
 const letGo = (e) => {
   if (!touchPhoto.delete(e.pointerId)) return; const h = grip, moving = pinDrag; grip = null; pinDrag = null;
-  if (!h || e.type === 'pointercancel') return pins();
+  const drew = drawing; drawing = null; if (!h || e.type === 'pointercancel') { rings(); return pins(); }
+  const tidy = (m) => Object.fromEntries(Object.entries(m).map(([f, v]) => [f, +v.toFixed(5)]));
+  if (h.mark) { const at = inPhoto(e.clientX, e.clientY); if (drew && drew.w * photos.get(cur).w * shot.k > 8 && drew.h * photos.get(cur).h * shot.k > 8) talk.pin(tidy(drew)); else if (at) talk.pin(tidy({ x: at[0], y: at[1] })); return rings(); }
   if (moving) { const l = links.get(moving.id); if (l) { undos.push([l.id, bare(l)]); active = l.id; put(l.id, { ...bare(l), x: +moving.at[0].toFixed(5), y: +moving.at[1].toFixed(5) }).catch(failed); } return; }
   if (h.moved) return;
+  if (h.note >= 0) { const o = talk.onPhoto(cur).filter((n) => n.mark)[h.note]; if (o) talk.show(o.c.id); return; }
   if (h.pin) return light(h.pin.dataset.id);
   const at = inPhoto(e.clientX, e.clientY); if (!at) return;
   if (sel) return join(sel, at);
@@ -519,9 +589,10 @@ function home() {
   $('total').textContent = `${(all - got - part).toLocaleString()} buildings are in no photo yet`;
   $('sub').textContent = `Of the ${all.toLocaleString()} that can be seen from a boat within about 1.5 km, ${got.toLocaleString()} have a wall clear enough in a photo to read its windows, though ${bare.toLocaleString()} of those have a side nobody has. Another ${part.toLocaleString()} show only their colours or roof, or were read off a 360. Worked out from where each photo was taken.`;
   $('mine').hidden = !photos.size;
-  const every = list(), many = (u) => every.filter(([, p]) => usedOf(p) === u).length, had = (u) => every.filter(([, p]) => extrasOf(p) === u).length, [what, pick] = $('usedby').value.split(' '), fits = (p) => !pick || (what === 'extras' ? extrasOf(p) : usedOf(p)) === pick;
+  const every = list(), many = (u) => every.filter(([, p]) => usedOf(p) === u).length, had = (u) => every.filter(([, p]) => extrasOf(p) === u).length, [what, pick] = $('usedby').value.split(' ');
+  const has = (id) => talk.onPhoto(id), fits = (id, p) => !pick || (what === 'comments' ? (pick === 'none' ? !has(id).length : pick === 'open' ? has(id).some((o) => o.state !== 'done') : has(id).some((o) => o.state === pick)) : (what === 'extras' ? extrasOf(p) : usedOf(p)) === pick), shown1 = every.filter(([id, p]) => fits(id, p));
   $('usedsum').textContent = `Detail taken into the model: ${many('most')} photos used, ${many('some')} partly used, ${many('none')} not used yet. Incidental detail, such as parked boats: ${had('done')} done, ${had('some')} with some to bring in, ${had('none')} not checked yet.`;
-  $('grid').replaceChildren(...every.filter(([, p]) => fits(p)).map(([id, p]) => { const n = tally(covers.get(id)).all || of(id).length; return make('button', { onclick: () => open(id) }, make('img', { src: blob(p.thumb), alt: p.note || p.name || 'Photo', loading: 'lazy' }), make('span', { className: n || p.view ? '' : 'no' }, make('i', { className: `u ${usedOf(p)}`, title: `${USED[usedOf(p)]}. ${EXTRAS[extrasOf(p)]}` }), make('b', { textContent: num(p) }), ' ', n || p.view ? `${p.year || yearOf(p) ? `${p.year || yearOf(p)}, ` : ''}${[linedWords(p), n && `${n} building${n > 1 ? 's' : ''}`].filter(Boolean).join(', ')}` : 'not lined up yet')); }));
+  $('grid').replaceChildren(...shown1.map(([id, p]) => { const n = tally(covers.get(id)).all || of(id).length, open1 = has(id).filter((o) => o.state !== 'done').length; return make('button', { onclick: () => { walking = pick ? { ids: shown1.map((e) => e[0]), what: `in "${$('usedby').selectedOptions[0].textContent}"` } : null; open(id); } }, make('img', { src: blob(p.thumb), alt: p.note || p.name || 'Photo', loading: 'lazy' }), make('span', { className: n || p.view ? '' : 'no' }, make('i', { className: `u ${usedOf(p)}`, title: `${USED[usedOf(p)]}. ${EXTRAS[extrasOf(p)]}` }), make('b', { textContent: num(p) }), ' ', n || p.view ? `${p.year || yearOf(p) ? `${p.year || yearOf(p)}, ` : ''}${[linedWords(p), n && `${n} building${n > 1 ? 's' : ''}`].filter(Boolean).join(', ')}` : 'not lined up yet', open1 ? make('b', { className: 'talks', textContent: `, ${open1} comment${open1 > 1 ? 's' : ''}` }) : '')); }));
   const left = (a) => a.got < a.all || a.wanted.some(() => !a.old.size);
   $('areas').replaceChildren(...map.areas.filter((a) => a.all).sort((a, b) => left(b) - left(a)).map((a) => {
     const i = make('i'), h = make('i', { className: 'part' }); i.style.width = `${100 * a.got / a.all}%`; h.style.width = `${100 * a.part / a.all}%`;
@@ -535,9 +606,12 @@ function shows(id) {
   const p = photos.get(id), c = covers.get(id); if (!c || !p.view?.eye || p.view.eye.some((v, i) => Math.abs(v - c.eye[i]) > 0.01)) return '';
   const { all, clear } = tally(c); return all ? `Shows ${all} building${all > 1 ? 's' : ''}, ${clear ? `${clear} clearly` : 'none clearly'}` : 'Shows no building well enough to use';
 }
+// Back and Next go through every photo, or those that the list was showing when this one was opened from it.
+let walking = null;
+const walk = () => { const some = walking?.ids.filter((id) => photos.has(id)); if (some?.includes(cur)) return some; walking = null; return list().map((e) => e[0]); };
 function info() {
-  const p = photos.get(cur); if (!p) return; const all = of(cur), ids = list().map((e) => e[0]), at = ids.indexOf(cur), n = all.length;
-  $('where').replaceChildren(make('b', { textContent: num(p) }), ` (${at + 1} of ${ids.length})`); $('prev').disabled = at <= 0; $('next').disabled = at >= ids.length - 1; $('undo').disabled = !undos.length;
+  const p = photos.get(cur); if (!p) return; const all = of(cur), ids = walk(), at = ids.indexOf(cur), n = all.length; said();
+  $('where').replaceChildren(make('b', { textContent: num(p) }), ` (${at + 1} of ${ids.length}${walking ? ` ${walking.what}` : ''})`); $('prev').disabled = at <= 0; $('next').disabled = at >= ids.length - 1; $('undo').disabled = !undos.length;
   $('lined').hidden = !p.view || laid === cur; $('holds').textContent = holds(p); $('used').textContent = `${USED[usedOf(p)]}${usedOf(p) === 'none' ? ': its detail is not in the model.' : '.'}${p.left ? ` Still to take: ${p.left}` : ''}`; $('extras').textContent = `${EXTRAS[extrasOf(p)]}${p.seen ? `: ${p.seen}` : '.'}`; $('tide').textContent = tideWords(p); $('tide').hidden = !p.taken; $('doing').hidden = !byAndy(p) && (!p.status || p.status === 'Lined up.'); $('doing').textContent = byAndy(p) ? 'Your rough line-up. Claude has not fitted it exactly yet.' : p.status ? `Claude: ${p.status}` : '';
   $('sum').textContent = `${p.year || yearOf(p) ? `${p.year || yearOf(p)}. ` : ''}${shows(cur) || (n ? `${n} matched` : 'Year, notes and credit')}`;
   for (const f of ['year', 'note', 'credit', 'link']) if (document.activeElement !== $(f)) $(f).value = p[f] || '';
@@ -553,9 +627,9 @@ let saving; const save = (f, v) => { const id = cur, p = photos.get(id); if (!p 
 for (const f of ['year', 'note', 'credit', 'link']) $(f).addEventListener('change', (e) => save(f, e.target.value.trim()));
 function changed() { photosAt = null; follow(); sortThings(); pins3(); hang3(); if (cur && !photos.has(cur)) return show(null); if (cur) { info(); pins(); } else home(); if (sel) card(); draw(); }
 function show(id) {
-  if (cur !== id) { undos = []; wait = null; active = null; }
+  if (cur !== id) { undos = []; wait = null; active = null; talk.leave(id); mark(false); }
   cur = id; sel = null; lay(null); $('photo').hidden = !id; $('home').hidden = !!id; $('del').textContent = 'Delete this photo'; armed = false;
-  named(); card(); if (!id) { home(); draw(); return; }
+  named(); card(); rings(); if (!id) { home(); draw(); return; }
   $('info').open = innerWidth > 760; pic.src = blob(photos.get(id).asset); info(); hint(); fit();
 }
 function open(id) { const to = photos.get(id).view; passing = shown && !!to; show(id); passing = false; if (to) return lineup(id); const on = of(id).map((l) => thing(l.thing)); if (on.length) flyTo(on, 60); }
@@ -618,7 +692,7 @@ addEventListener('drop', (e) => { e.preventDefault(); $('side').classList.remove
 // ---- the rest of the buttons
 $('in').onclick = () => zoom(1.7); $('out').onclick = () => zoom(1 / 1.7); $('spot').onclick = () => spot(!spotting);
 $('back').onclick = () => show(null); $('undo').onclick = undo;
-const turn = (n) => { const ids = list().map((e) => e[0]), to = ids[ids.indexOf(cur) + n]; if (to) open(to); }; $('prev').onclick = () => turn(-1); $('next').onclick = () => turn(1);
+const turn = (n) => { const ids = walk(), to = ids[ids.indexOf(cur) + n]; if (to) open(to); }; $('prev').onclick = () => turn(-1); $('next').onclick = () => turn(1);
 addEventListener('keydown', (e) => {
   if (/INPUT|TEXTAREA/.test(e.target.tagName)) return;
   if ((e.ctrlKey || e.metaKey) && e.key === 'z' && cur) { e.preventDefault(); undo(); }
@@ -630,7 +704,7 @@ $('q').oninput = () => {
 };
 $('q').onkeydown = (e) => { if (e.key === 'Enter') $('hits').querySelector('button:not(:disabled)')?.click(); if (e.key === 'Escape') { $('q').value = ''; $('hits').hidden = true; } };
 addEventListener('pointerdown', (e) => { if (!e.target.closest('.find')) $('hits').hidden = true; });
-const sizes = new ResizeObserver(() => { if (cur) fit(); draw(); }); sizes.observe(canvas); sizes.observe(stage);
+const sizes = new ResizeObserver(() => { refit(); draw(); }); sizes.observe(canvas); sizes.observe(stage);
 const theme = new MutationObserver(repaint); theme.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] }); matchMedia('(prefers-color-scheme:dark)').addEventListener('change', repaint);
 
 // ---- start
