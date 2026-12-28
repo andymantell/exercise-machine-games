@@ -117,6 +117,7 @@ export async function createWorld(host, { say, onPick }) {
   }
   const where = () => [...camera.position.toArray(), ...orbit.target.toArray()].map((n) => +n.toFixed(1));
 
+  let hung = null, faded = 0.5; const front = new THREE.Scene();
   let on = false, time = 0, last = 0;
   function step(dt) {
     time += dt; env.uniforms.uTime.value = time;
@@ -133,6 +134,7 @@ export async function createWorld(host, { say, onPick }) {
     const pinSize = Math.max(1, p.distanceTo(orbit.target) / 160); if (mark.visible) mark.scale.setScalar(1.5 * pinSize);
     env.follow(orbit.target);
     geography.update(camera, dt, sea, time); scenery.update(camera, dt); sea.update(dt, time, camera); sea.render(scene, camera);
+    if (hung) { renderer.autoClear = false; renderer.render(front, camera); renderer.autoClear = true; }
   }
   function frame(t) { if (!on) return; step(Math.min(0.066, (t - last) / 1000 || 0)); last = t; requestAnimationFrame(frame); }
 
@@ -149,6 +151,20 @@ export async function createWorld(host, { say, onPick }) {
       let y = ground(x, z) + 1.7; if (up > 2) for (let i = -60; i <= 60; i += 20) for (let j = -60; j <= 60; j += 20) y = Math.max(y, ground(x + i, z + j) + up);
       const a = face * Math.PI / 180, t = tip * Math.PI / 180; this.stand([x, y, z, x + 200 * Math.sin(a) * Math.cos(t), y + 200 * Math.sin(t), z - 200 * Math.cos(a) * Math.cos(t)]);
     },
-    stand(eye) { trip = null; camera.position.fromArray(eye); orbit.target.fromArray(eye, 3); orbit.update(); },
+    // A panorama is not what one camera sees: each pixel is an angle. It is hung round the eye instead, as wide as it was.
+    wrap(src, p) {
+      if (hung) { front.remove(hung); hung.geometry.dispose(); hung.material.map?.dispose(); hung.material.dispose(); hung = null; }
+      if (!src) return;
+      const { face, tip, focal, stretch } = p.view.round, wide = p.w / focal, high = p.h / focal / stretch, g = new THREE.PlaneGeometry(1, 1, 96, 32), at = g.attributes.position, d = Math.PI / 180;
+      for (let i = 0; i < at.count; i++) { const a = face * d + at.getX(i) * wide, b = tip * d + at.getY(i) * high; at.setXYZ(i, 50 * Math.sin(a) * Math.cos(b), 50 * Math.sin(b), -50 * Math.cos(a) * Math.cos(b)); }
+      const map = new THREE.TextureLoader().load(src); map.colorSpace = THREE.SRGBColorSpace;
+      hung = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map, transparent: true, opacity: faded, depthTest: false, depthWrite: false, toneMapped: false, fog: false, side: THREE.DoubleSide }));
+      hung.frustumCulled = false; hung.position.fromArray(p.view.eye); hung.raycast = () => {}; front.add(hung);
+    },
+    fade(k) { faded = k; if (hung) hung.material.opacity = k; },
+    stand(eye, slowly) {
+      if (slowly) { trip = { t: 0, from: [camera.position.clone(), orbit.target.clone()], to: [new THREE.Vector3().fromArray(eye), new THREE.Vector3().fromArray(eye, 3)] }; return; }
+      trip = null; camera.position.fromArray(eye); orbit.target.fromArray(eye, 3); orbit.update();
+    },
   };
 }

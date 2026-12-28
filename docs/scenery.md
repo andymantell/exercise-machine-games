@@ -18,6 +18,8 @@ It is made to be seen from a boat. Nothing here is meant to be walked round.
 | Trees, bushes, hedges | places and heights from the LiDAR; hedge lines from the map | measured; the species are not known. Pines are the tall trees that are darkest from space and as green in March as in July (`plants.py`), which picks out the belts the 360s show on Tresco, at Watermill and at Pelistry. Which garden trees in Hugh Town are palms is **made up** |
 | Ground kind and colour | map land use, Sentinel-2 in June and July, LiDAR roughness | measured at 10 m; the fine grain is made up. The colours are lifted by one amount everywhere, by eye |
 | Footpaths | OpenStreetMap, 120 km, and round St Martin's Daymark an aerial photograph lined up with the land (`paths.py`, `paths_traced.json`) | where they go measured; how wide and what they are made of mostly by rule: the map seldom says |
+| Bare granite round the Daymark | 80 outlines traced by eye on two aerial photographs lined up with the land (`slabs_traced.json`, `slabs.py`) | place good to a metre or two, height off the LiDAR; how far each edge stands out of the turf is **judged by eye** |
+| Short turf round the Daymark | the same photographs (`ground_traced.json`, read by `cover.py`): the satellite's 10 m squares had it as heather | the edge is by eye |
 | Bracken, heather and dunes | bracken dies back to brown each winter, so it is where the ground is much greener in July than in March; heather is what is brown in both; dunes are smooth, pale ground within 90 m of a beach (`cover.py`) | measured at 10 m, with limits set by eye |
 
 Photographs (Wikimedia Commons, Geograph, listed building texts) were looked at and are not shipped.
@@ -28,7 +30,9 @@ Made one at a time. Positions, plans and heights are off the LiDAR and OpenStree
 
 | Landmark | Published fact used | Note |
 |---|---|---|
-| St Martin's Daymark | 1683, about 11 m | six bands, width and spacing measured off an aerial photograph of 2018 |
+| St Martin's Daymark | 1683, about 11 m | drum, ledge, blunt cone and six bands measured off two aerial photographs of 28 June 2018; the ring of stones at its foot is by eye |
+| Trig pillar by it | | place measured on the same photographs, size **the standard pillar's**, 1936 (when the first were built) **assumed** |
+| Ruin and concrete slab by it | | plan and heights off the photographs and the LiDAR; no date found, so it always stands |
 | Bishop Rock | 1858, raised by 1887; 49 m; light 44 m above high water (Trinity House); helideck 1976 (Wikipedia) | before 1976 it has no helideck. The LiDAR only caught its foot |
 | Round Island | 1887, light 55 m above high water | |
 | St Agnes | first lit 1680 | top 48.8 m above sea by LiDAR |
@@ -60,6 +64,23 @@ under 30 square metres, could not be told and always stand. It was checked by ey
 What was built between 1907 and today mostly has **no known year**, so a race in the 1960s shows some houses that came later. Buildings
 that have gone since, such as Carn Thomas school, are not drawn yet. St Martin's Hotel stands from 1989; it was there by 1990, and the
 exact year is **not confirmed**.
+
+## Photographs from Geograph
+
+Walls and roof coverings of 43 buildings were read off 22 photographs on geograph.org.uk (2026-12-28), matched to outlines by where each was
+taken from and which way it faced. Looked at, not shipped. Each is CC BY-SA 2.0, at `https://www.geograph.org.uk/photo/<number>`:
+
+| Photographer | Photographs |
+|---|---|
+| Andrew Abbott | 2169600, 2175034, 2177361, 3447398, 6140676, 6146112, 6284323 |
+| Ian S | 5827802, 5830189, 5850271, 5850301 |
+| Oast House Archive | 5438106, 5441107, 5441114 |
+| David M Clark | 8028400, 8028419, 8028735 |
+| Oliver Dixon | 2372686, 2377896 |
+| David Lally | 3282834, 7476114 |
+| Stephen McKay | 6157787 |
+
+About as many again were left out, because which building they show was not certain.
 
 ## What the 360s show
 
@@ -131,6 +152,7 @@ python3 tools/scenery/paths.py WORK public/scenery                  # after cove
 python3 tools/scenery/quays.py DTM.tif public/scenery/quays.json       # before plants.py
 python3 tools/scenery/plants.py WORK DTM.tif DSM.tif public/scenery # after cover.py: plants grow only on ground that grows
 python3 tools/scenery/walls.py WORK DTM.tif DSM.tif public/scenery/quays.json public/scenery/walls.json
+python3 tools/scenery/slabs.py DTM.tif DSM.tif public/scenery        # before rocks.py, which leaves out stones inside a slab
 python3 tools/scenery/rocks.py DTM.tif DSM.tif public/scenery        # after cover.py and quays.py
 node tools/scenery/look.cjs OUT 'ex,ey,ez,tx,ty,tz,fov' ...         # stills in the game
 ```

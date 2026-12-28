@@ -138,6 +138,9 @@ export async function groundMaterial(env, stones = false) {
             float much = path.x * (1.0 - 0.75 * rock); c = mix(c, p, much); bump *= 1.0 - 0.85 * much;
           }
         }`}
+        #ifdef USE_COLOR // the slabs' tint (slabs.js)
+          c *= vColor.rgb;
+        #endif
         diffuseColor.rgb = c;`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
         { // the bump's slope, by the way it changes across the screen, let go as it gets finer than a pixel

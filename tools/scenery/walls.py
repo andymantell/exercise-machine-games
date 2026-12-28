@@ -23,6 +23,8 @@ MORE = [
     [(412, -591), (440, -599.5), (480, -611.5), (492, -611), (505, -620), (530, -630), (550, -642), (570, -654), (588, -669), (600, -686), (605, -701), (607, -715)],  # Town Beach
 ]
 
+BY_HAND = ("w1329040092", "w1329040093", "w1329040094")  # the ruin by the Daymark: landmarks.js
+
 
 def at(a, x, z):
     """Heights between the metre squares, bilinear."""
@@ -123,7 +125,7 @@ def build(line, faced):
 
 for f in features["lines"]:
     kind, line = f["tags"].get("barrier"), f["pts"]
-    if len(line) < 2 or LineString(line).length < 4:
+    if len(line) < 2 or LineString(line).length < 4 or f.get("id") in BY_HAND:
         continue
     if kind == "wall":
         build(line, 0)

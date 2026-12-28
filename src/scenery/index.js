@@ -15,6 +15,7 @@ import { sceneryMaterial, toGeometry } from './material.js';
 import { createPlants } from './plants.js';
 import { addQuays, carver, quaysOf } from './quays.js';
 import { createRocks } from './rocks.js';
+import { createSlabs } from './slabs.js';
 import { makeTextures } from './textures.js';
 import { addWalls } from './walls.js';
 
@@ -24,7 +25,8 @@ const file = (name) => fetch(`${import.meta.env?.BASE_URL ?? '/'}scenery/${name}
 
 export async function createScenery(ctx, geography) {
   const group = new THREE.Group();
-  const [buildings, quayFile, walls, plants, ground, rocks] = await Promise.all([file('buildings.json').then((r) => r.json()), file('quays.json').then((r) => r.json()), file('walls.json').then((r) => r.json()), createPlants(ctx, file), groundMaterial(ctx.env), groundMaterial(ctx.env, true).then((m) => createRocks(file, m))]);
+  const [buildings, quayFile, walls, plants, ground, stone, slabs] = await Promise.all([file('buildings.json').then((r) => r.json()), file('quays.json').then((r) => r.json()), file('walls.json').then((r) => r.json()), createPlants(ctx, file), groundMaterial(ctx.env), groundMaterial(ctx.env, true), file('slabs.json').then((r) => r.json())]);
+  const rocks = await createRocks(file, stone);
   const built = sceneryMaterial(ctx.env, makeTextures());
   const cells = meshCells();
   addBuildings(cells, buildings, ctx.year);
@@ -37,7 +39,7 @@ export async function createScenery(ctx, geography) {
   const fieldWalls = [...fields.all()].map((mesh) => Object.assign(new THREE.Mesh(toGeometry(mesh), built), { name: 'field wall' }));
   for (const f of fieldWalls) { f.geometry.computeBoundingSphere(); group.add(f); }
   plants.group.name = 'plants'; rocks.group.name = 'rocks';
-  group.add(plants.group, rocks.group);
+  group.add(plants.group, rocks.group, createSlabs(slabs, stone));
   geography.setMaterial?.(ground);
   geography.setCarve?.(carver(quayFile.quays, geography.heightAt));
   return { group, groundMaterial: ground, buildings: buildings.buildings, update: (camera) => {

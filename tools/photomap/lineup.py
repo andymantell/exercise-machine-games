@@ -3,7 +3,9 @@
 usage: lineup.py PHOTO DSM.tif START.json OUT      writes OUT.json (the pose, and `view` for the photo map) and OUT.jpg (the check)
 START: { "eye": [x, y, z], "face": degrees from north, "tip": degrees up, "lens35": 24, "ties": [[x, y, z, px, py], ...] }, game
 metres and pixels. Ties are things seen for certain: the foot and top of a tower, the peaks of far islands. Four or more, near and
-far. They need to be right to about 10 pixels: then every ridge and shore over 150 m off is matched to the edge nearest it.
+far. "horizon": [[px, py], ...] are points on the sea's edge, and "sure": 5 holds the eye to about 5 m of where the file's GPS put it.
+Add "round": true for a panorama stitched as a spherical or cylindrical picture ("Transformation" in its file), where
+a pixel is an angle (often stretched upwards to fill the frame: that is worked out too); the `view` then is only the nearest an ordinary camera comes. They need to be right to about 10 pixels: then every ridge and shore over 150 m off is matched to the edge nearest it.
 Pink in OUT.jpg is our land's outline. Look at it: if it does not lie on the photo's own, the ties were wrong.
 """
 import json
@@ -24,6 +26,8 @@ photo = np.array(Image.open(PHOTO).convert("RGB"))
 H, W = photo.shape[:2]
 start = json.load(open(START))
 ties = np.array(start["ties"], float)
+HORIZON = np.array(start.get("horizon", []), float)
+ROUNDED = start.get("round", False)  # then "tip" is only where level lies in the picture
 with rasterio.open(DSM) as r:
     c, d = max(0, int(start["eye"][0]) + 10000 - REACH), max(0, int(start["eye"][2]) + 10000 - REACH)
     top = r.read(1, window=Window(c, d, min(r.width - c, 2 * REACH), min(r.height - d, 2 * REACH))).astype("f4")
@@ -40,6 +44,9 @@ def project(p, X, Y, Z):
     dx, dz = X - p[0], Z - p[2]
     dy = Y - (dx * dx + dz * dz) / (2 * ROUND) - p[1]
     ahead, u = dx * sy - dz * cy, dx * cy + dz * sy
+    if ROUNDED:
+        u, v = np.arctan2(u, ahead), np.arctan2(dy, np.hypot(dx, dz)) - p[4]
+        return W / 2 + p[6] * (u * cr + v * sr), H / 2 - p[6] * p[7] * (v * cr - u * sr)
     deep, v = ahead * cp + dy * sp, -ahead * sp + dy * cp
     return W / 2 + p[6] * (u * cr + v * sr) / deep, H / 2 - p[6] * (v * cr - u * sr) / deep
 
@@ -48,8 +55,12 @@ def look(p, step):
     """How far off the land is at each pixel, and where."""
     sy, cy, sp, cp, sr, cr = turn(p)
     a, b = np.meshgrid(np.arange(0, W, step) + 0.5 - W / 2, H / 2 - np.arange(0, H, step) - 0.5)
+    b = b / p[7]
     u, v = a * cr - b * sr, a * sr + b * cr
     ahead, up = p[6] * cp - v * sp, p[6] * sp + v * cp
+    if ROUNDED:
+        u, v = u / p[6], v / p[6] + p[4]
+        ahead, u, up = np.cos(u), np.sin(u), np.tan(v)
     dx, dz = ahead * sy + u * cy, -ahead * cy + u * sy
     flat = np.hypot(dx, dz)
     dx, dz, rise = dx / flat, dz / flat, up / flat
@@ -63,7 +74,7 @@ def look(p, step):
         hit = p[1] + s * t <= g
         far[live[hit]] = t[hit]
         t = t + np.clip(t * 0.0025, 0.35, 3)
-        go = ~hit & (t < REACH) & (p[1] + s * t < 80)
+        go = ~hit & (t < REACH) & ((p[1] + s * t < 80) | (s < 0))
         live, x, z, s, t = live[go], x[go], z[go], s[go], t[go]
     far = far.reshape(a.shape)
     return far, p[0] + dx * far, p[2] + dz * far
@@ -75,15 +86,23 @@ def height(X, Z):
 
 def miss(p):
     u, v = project(p, *ties[:, :3].T)
-    return np.r_[u - ties[:, 3], v - ties[:, 4]]
+    out = [u - ties[:, 3], v - ties[:, 4]]
+    if len(HORIZON):
+        off, way = math.sqrt(2 * ROUND * max(p[1], 1)), HORIZON[:, 0] - W / 2
+        way = p[3] + (way / p[6] if ROUNDED else np.arctan(way / p[6]))
+        out.append(project(p, p[0] + off * np.sin(way), 0, p[2] - off * np.cos(way))[1] - HORIZON[:, 1])
+    if "sure" in start:
+        out.append((np.array(p[:3]) - start["eye"]) / start["sure"])
+    return np.concatenate(out)
 
 
-SCALE = [10, 10, 10, 0.1, 0.1, 0.1, 100]
+SCALE = [10, 10, 10, 0.1, 0.1, 0.1, 100, 0.1]
+stretch = lambda q: (q[7] - 1) * (1 if ROUNDED else 1e5)
 focal = start["lens35"] * math.hypot(W, H) / 43.267
 guess = [*start["eye"], math.radians(start["face"]), math.radians(start.get("tip", 0)), 0, focal]
-p = least_squares(lambda q: miss([*q, focal]), guess[:6], x_scale=SCALE[:6]).x
-p = least_squares(lambda q: np.r_[miss(q), (q[6] / focal - 1) * 100], [*p, focal], x_scale=SCALE).x  # a lens within a few per cent of what the file says
-print("ties, pixels out:", miss(p).reshape(2, -1).round(1).tolist())
+p = least_squares(lambda q: miss([*q, focal, 1]), guess[:6], x_scale=SCALE[:6]).x
+p = least_squares(lambda q: np.r_[miss(q), (q[6] / focal - 1) * (10 if ROUNDED else 100), stretch(q)], [*p, focal, 1], x_scale=SCALE).x  # a lens within a few per cent of what the file says
+print("ties, pixels out:", miss(p).round(1).tolist())
 
 soft = photo.astype("f4")
 edge = np.sqrt(sum(ndimage.gaussian_filter1d(ndimage.gaussian_filter1d(soft[..., k], 1.2, axis=0, order=1), 1.5, axis=1) ** 2 for k in range(3)))
@@ -104,7 +123,7 @@ for reach in (10, 7, 5, 4):
     if len(to) < 100:
         print("too little of the land's outline found: ties only")
         break
-    p = least_squares(lambda q: np.r_[(project(q, X, Y, Z)[1] - to) * math.sqrt(60 / len(to)), miss(q) * 0.7], p, x_scale=SCALE, loss="soft_l1").x
+    p = least_squares(lambda q: np.r_[(project(q, X, Y, Z)[1] - to) * math.sqrt(60 / len(to)), miss(q) * 0.7, stretch(q)], p, x_scale=SCALE, loss="soft_l1").x
     print(len(to), "points of outline, half within", np.median(np.abs(project(p, X, Y, Z)[1] - to)).round(2), "pixels")
 
 far = look(p, 1)[0]
@@ -115,7 +134,7 @@ check[ndimage.binary_dilation(line)] = (255, 0, 200)
 Image.fromarray(check).save(f"{OUT}.jpg", quality=88)
 sy, cy, sp, cp, *_ = turn(p)
 eye = [*p[:3], p[0] + 200 * cp * sy, p[1] + 200 * sp, p[2] - 200 * cp * cy]
-pose = {"eye": np.round(p[:3], 2).tolist(), "face": round(math.degrees(p[3]), 3), "tip": round(math.degrees(p[4]), 3), "roll": round(math.degrees(p[5]), 3), "focal": round(p[6], 1),
-        "view": {"eye": np.round(eye, 2).tolist(), "angle": round(2 * math.degrees(math.atan(H / 2 / p[6])), 2)}}
+pose = {"eye": np.round(p[:3], 2).tolist(), "face": round(math.degrees(p[3]), 3), "tip": round(math.degrees(p[4]), 3), "roll": round(math.degrees(p[5]), 3), "focal": round(p[6], 1), "stretch": round(p[7], 3),
+        "view": {"eye": np.round(eye, 2).tolist(), "angle": round(2 * math.degrees(math.atan(H / 2 / p[6] / p[7])), 2)}}
 json.dump(pose, open(f"{OUT}.json", "w"), indent=1)
 print(json.dumps(pose))

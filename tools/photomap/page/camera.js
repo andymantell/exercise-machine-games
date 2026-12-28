@@ -18,7 +18,7 @@ export function readCamera(buffer) {
     if (v.getUint16(o) !== 0xffe1) continue;
     if (v.getUint32(o + 4) !== 0x45786966) { // the other kind of note, which drones write in
       const s = new TextDecoder('latin1').decode(new Uint8Array(buffer, o + 4, Math.min(v.getUint16(o + 2) - 2, v.byteLength - o - 4))), n = (k) => { const m = new RegExp(`${k}(?:="|>)([-+]?[\\d.]+)`).exec(s); return m ? +m[1] : undefined; };
-      Object.assign(shot, { up: n('RelativeAltitude'), face: n('GimbalYawDegree'), tip: n('GimbalPitchDegree') }); continue;
+      Object.assign(shot, { up: n('RelativeAltitude'), face: n('GimbalYawDegree'), tip: n('GimbalPitchDegree'), ...(/IsMergedPanorama(?:="|>)True/.test(s) && { panorama: true }) }); continue;
     }
     const t = o + 10, le = v.getUint16(t) === 0x4949, u2 = (a) => v.getUint16(a, le), u4 = (a) => v.getUint32(a, le), part = (a, i = 0) => u4(a + i * 8) / (u4(a + i * 8 + 4) || 1);
     const find = (dir, tag) => { for (let i = 0, n = u2(dir); i < n; i++) if (u2(dir + 2 + i * 12) === tag) return dir + 2 + i * 12; return 0; }, first = t + u4(t + 4), sub = (tag) => { const e = find(first, tag); return e && t + u4(e + 8); };
@@ -39,4 +39,13 @@ export function readCamera(buffer) {
   for (const k in shot) if (shot[k] === undefined || Number.isNaN(shot[k])) delete shot[k];
   if (shot.lens35 || shot.at) out.shot = shot;
   return out;
+}
+
+// In words, what a photo's file holds towards placing it, and whether it has to be lined up by hand.
+export function holds({ view, shot, link }) {
+  if (view) return 'Lined up.';
+  const has = [shot?.at && 'where it was taken (GPS)', shot?.face != null && 'which way it faced', shot?.lens35 && 'the lens'].filter(Boolean), list = has.length > 1 ? `${has.slice(0, -1).join(', ')} and ${has.at(-1)}` : has[0];
+  if (shot?.at && shot.face != null && shot.lens35) return `The file says ${list}. That is enough for Claude to line it up, so you need not.${shot.panorama ? ' It is a panorama, so it takes a bit longer.' : ''}`;
+  if (shot?.at) return `The file says ${list}. Claude can probably line it up from that if the coast or a landmark shows.`;
+  return `${has.length ? `The file says only ${list}, not where it was taken.` : 'The file does not say where it was taken.'} Line it up roughly, or put in the note where it is.${link ? '' : ' A copy pasted or saved from a chat often loses this: the original file, or a link to it, may have it.'}`;
 }

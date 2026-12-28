@@ -47,7 +47,7 @@ small{font-size:14px;color:var(--soft)}
 #card .why{margin:4px 0 0;padding:0;list-style:none;font-size:15px}
 .row{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.row button{border:1px solid var(--line)}.row .main{border-color:transparent}
 #over{position:absolute;z-index:1;pointer-events:none;outline:2px solid #ffd400}
-#lay{position:absolute;left:10px;right:10px;bottom:10px;max-width:460px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;box-shadow:0 6px 20px #0003}#lay p{margin:0 0 6px}
+#lay{position:absolute;z-index:2;left:10px;right:10px;bottom:10px;max-width:460px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;box-shadow:0 6px 20px #0003}#lay p{margin:0 0 6px}
 #lay label{display:grid;grid-template-columns:130px 1fr;align-items:center}#lay input{padding:0;border:0;height:32px;accent-color:var(--have)}
 #answers{background:var(--have);color:var(--on);font-weight:700}
 #pad{position:absolute;inset:0;z-index:2;cursor:crosshair;touch-action:none;background:#0c1c2a22}#rim{position:absolute;z-index:3;border:3px solid #ff463c;box-shadow:0 0 0 1px #0009,inset 0 0 0 1px #0009;pointer-events:none}
@@ -90,7 +90,7 @@ textarea{font:inherit;color:inherit;border:1px solid var(--line);border-radius:6
 #info{flex:none;max-height:38%;overflow:auto;border-top:1px solid var(--line)}
 summary{padding:9px 12px;cursor:pointer;font-weight:700}
 .form{display:grid;grid-template-columns:110px minmax(0,1fr);gap:8px;padding:0 12px 10px}.form label{font-size:14px;color:var(--soft)}
-#exif{grid-column:1/3}#exif button{min-height:32px;text-decoration:underline;padding:0 6px}
+#byurl{display:grid;grid-template-columns:1fr auto;gap:4px 8px;width:100%}#byurl label{grid-column:1/3;font-size:14px}#wants{list-style:none;margin:0;padding:0;width:100%;font-size:14px}#wants li{display:flex;gap:8px;align-items:center;overflow-wrap:anywhere}#wants span{flex:1}#wants:empty{display:none}#holds{margin:0;padding:6px 10px;font-size:14px}#doing{margin:0;padding:6px 10px;color:var(--have);font-size:14px}#exif,#source{grid-column:1/3}#source{color:var(--have);overflow-wrap:anywhere}#exif button{min-height:32px;text-decoration:underline;padding:0 6px}
 #links{list-style:none;margin:0;padding:0 12px 10px}#links li{display:grid;grid-template-columns:28px minmax(0,1fr) minmax(0,1fr) 40px;gap:8px;align-items:center;padding:3px 0}
 #links .n{width:26px;height:26px;min-height:0;border-radius:50%;background:var(--have);color:var(--on);padding:0;font-weight:700;font-size:14px}#links .act .n{background:#ffd400;color:#111}
 #links .x{padding:0;font-size:20px}
@@ -118,14 +118,15 @@ summary{padding:9px 12px;cursor:pointer;font-weight:700}
 <div id="key"><div><i style="background:var(--miss)"></i>no photo yet</div><div><i style="background:var(--have)"></i>in one of your photos</div><div><i style="background:var(--other)"></i>walls already read off a picture</div><div><i style="background:var(--hid)"></i>can't be seen from the water</div><div>© OpenStreetMap contributors</div></div>
 <div id="lay" hidden><p id="l-how"></p>
 <label>Photo<input id="l-see" type="range" min="0" max="100" value="50"></label><label>Zoom of the lens<input id="l-lens" type="range" min="8" max="94" step="0.1" value="50"></label>
-<div class="row"><button id="l-save" class="main">Save this view</button><button id="l-stop">Cancel</button><button id="l-drop" hidden>Forget the saved view</button></div></div>
+<div class="row"><button id="l-save" class="main">Save this view</button><button id="l-stop">Cancel</button></div></div>
 <div id="card" hidden></div>
 </section>
 <section id="side">
 <div id="home">
 <h2 id="total">Loading the map</h2><small id="sub"></small>
 <div id="comments" hidden><h3>Your comments</h3><div id="c-list"></div></div>
-<div class="drop"><span class="desk">Drop photos here, paste one with Ctrl+V, or</span><button id="add2" class="main">Choose photos</button><small>Only you can see them. Any year is useful, and old ones most of all.</small></div>
+<div class="drop"><span class="desk">Drop photos here, paste one with Ctrl+V, or</span><button id="add2" class="main">Choose photos</button><small>Only you can see them. Any year is useful, and old ones most of all.</small>
+<form id="byurl"><label for="url">Or give Claude a link to one, to fetch and credit</label><input id="url" type="url" inputmode="url" placeholder="https://" required><button>Add link</button></form><ul id="wants"></ul></div>
 <div id="mine" hidden><h3>Your photos</h3><div id="grid"></div></div>
 <h3>Worst buildings first</h3><small>Graded on how much about each is a guess, and how much of it shows from a race. The windows and doors are made up on all but the landmarks. Click one to go to it.</small>
 <ol id="worst"></ol><button id="more">Show more</button>
@@ -137,8 +138,10 @@ summary{padding:9px 12px;cursor:pointer;font-weight:700}
 <div id="stage"><img id="pic" alt=""><div id="pins"></div></div>
 <button id="lined" class="main" hidden>See the lined-up view</button>
 <div id="hint"></div>
+<p id="doing" role="status" hidden></p>
+<p id="holds"></p>
 <details id="info"><summary id="sum"></summary>
-<div class="form"><label>Year, or a guess<input id="year" placeholder="about 1985"></label><label>Where it's from, or anything you know<input id="note"></label><small id="exif"></small></div>
+<div class="form"><label>Year, or a guess<input id="year" placeholder="about 1985"></label><label>Where it's from, or anything you know<input id="note"></label><label>Whose photo it is<input id="credit" placeholder="Name, and licence if you know it"></label><label>Link to where it came from<input id="link" type="url" inputmode="url" placeholder="https://"></label><a id="source" target="_blank" rel="noopener noreferrer" hidden></a><small id="exif"></small></div>
 <ol id="links"></ol>
 <button id="del">Delete this photo</button></details>
 </div>

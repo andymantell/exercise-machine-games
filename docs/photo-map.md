@@ -12,11 +12,12 @@ or note of Andy's comes here. Only the lines do: `tools/photomap/links.json`.
 
 ## What it keeps
 
-Three collections in the page's own store, read with the artifact tools (`db_list`), and the photos themselves (`read_asset`):
+Four collections in the page's own store, read with the artifact tools (`db_list`), and the photos themselves (`read_asset`):
 
 | Collection | Fields |
 |---|---|
-| `photos/<id>` | `asset`, `thumb` (ids of the stored pictures), `w`, `h`, `name`, `bytes`, `year` (Andy's words, such as "about 1985"), `note`, `taken` (the date in the file, which may be a scan's), `view` (below) |
+| `photos/<id>` | `asset`, `thumb` (ids of the stored pictures), `w`, `h`, `name`, `bytes`, `year` (Andy's words, such as "about 1985"), `note`, `taken` (the date in the file, which may be a scan's), `view`, `shot` (below), `credit` (whose it is, and the licence), `link` (where it came from), `status` (what Claude is doing with it, shown on the page as it changes) |
+| `wants/<id>` | a link Andy gave for Claude to fetch: `url`, `at`, `status` |
 | `links/<photo>_<thing>` | `photo`, `thing`, `label`, `x`, `y`, `note`, `at` |
 | `comments/<id>` | a conversation, as in the game: [debug-tools.md](debug-tools.md), "Answering one". `thing`, the building it is about, or null; `on`: `map`, `3d` or `photo`; `photo`, the one that was open; `eye`, the 3D view's camera and what it looked at (x y z each); `box`, on the 3D view only; `picture` |
 
@@ -27,6 +28,8 @@ Three collections in the page's own store, read with the artifact tools (`db_lis
 - `view` is a whole photo lined up at once with the 3D view: `eye` as above, and `angle`, what the photo sees from top to bottom
   in degrees. The camera looks at the middle of the photo, with no tilt sideways and no lens distortion. One saved before
   27 December 2026, 23:50, has `lens` (the angle of the whole pane), `pane` and `rect` (where the photo lay on it) instead.
+- A stitched panorama is not what one camera sees. Its `view` also has `round`: `face`, `tip`, `focal`, `stretch` from `lineup.py`. The page
+  hangs it round the eye instead of laying it flat.
 - `shot` is what the file says of the camera, if it says anything (`page/camera.js`): `lens35`, `at` (game metres), and from a
   drone `up` (above where it took off), `face` and `tip`. A pasted photo has lost all of it. Lining up starts from it.
 - `x`, `y` are fractions of the photo's width and height, from the top left.
@@ -49,15 +52,25 @@ python3 tools/photomap/build_map.py WORK DSM.tif tools/photomap/page/map.json   
 npx vite build --config tools/photomap/vite.config.js
 ```
 
+**Links.** The page cannot read other sites, so a link waits in `wants`, and **nothing wakes Claude for it**: look there whenever working on
+the photo map. For each: download the picture (at most one a second from any site), `node tools/photomap/read.mjs PHOTO.jpg` for `taken` and
+`shot` and whether they are enough to place it, make a thumbnail 360 px long, `upload_asset` both, write the `photos` document with
+`link` and `credit` as its page gives them, then delete the `wants` document. If it cannot be fetched, say why in its `status`. A link to a
+page rather than a picture is fine: take the photo it is about. The page does the same reading for a file or a paste.
+
+**Room.** 1 GB and 5,000 files for the page, two files to a photo. Pictures over 1.5 MB are saved at 3,200 px.
+
 ## Lining up exactly
 
 By eye a photo comes within a few degrees. `tools/photomap/lineup.py` does the rest: give it the place the file or Andy's
 `view` says, and four or more things seen for certain, near and far, and it fits our land's outline to the photo's. Look at the
-picture it writes before trusting it. Save its `view` on the photo, so that Andy's button goes there.
+picture it writes before trusting it. Save its `view` on the photo as soon as there is one, with a `status`: an open page follows it, and Andy likes
+to watch (2026-12-27). A lined-up photo opens in that view.
 
 The first, St Martin's Daymark from a drone (28 June 2018): half of the outline within a pixel, the camera 9 m from where its GPS had
 it, its compass 10 degrees out. Two runs with different weights put the camera 2.5 m apart, so a thing 150 m off is good to a metre or two,
 and one 400 m off, seen at a low angle, to several. Footpaths traced on it are in `tools/scenery/paths_traced.json`.
+The second and third, from the north-east and a panorama from the east: half within 1.1 and 1.7 pixels. The first and second put the same rocks within about 1 m.
 
 ## What it counts
 

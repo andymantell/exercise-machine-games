@@ -90,6 +90,9 @@ sea, count = ndimage.label(height > -1.6)            # the sea itself stood at a
 peak = ndimage.maximum(height, sea, np.arange(count + 1))
 cover[(sea == 0) | (peak[sea] < -0.7)] = 0
 
+for a in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "ground_traced.json")))["areas"]:
+    cover[burn([Polygon([(x, -z) for x, z in a["ring"]])]) & (cover != C["rock"])] = C[a["kind"]]
+
 # Colour: each class takes its share from the satellite pixels it fills most.
 total, weight = np.zeros((3, n, n), "f4"), np.zeros((n, n), "f4")
 k = 8 // CELL
