@@ -145,6 +145,14 @@ On the phone afterwards: 61 to 89 frames a second, script 7.2 to 9.2 ms, detail 
 
 Below detail 1 the coarser tree crowns also come nearer in step.
 
+Andy's own run on the PC that evening, on screen, with live weather and spray in (PR 87) and in the Winter gale: 286 to 400 frames a second at 3840 x 1977, graphics 2.3 to 3.8 ms, script 2.2 to 3 ms, slowest frame 16.3 ms, detail at 2.8 from the second place on.
+
+And on the phone, standard sea, after the grass and crews were cut (PR 86): 60 to 85 frames a second, script 6.8 to 10.1 ms, New Grimsby 85 a second (worst 27.9 ms) with 2.55 M triangles, 0.8 to 1.3 M elsewhere. Detail was 0.7 for four places, then 1:
+loading had pushed it down, so it now waits 10 s before it judges.
+
+In the Winter gale the phone gave 60 to 89 frames a second, script 7.6 to 10.5 ms, worst frame 41.3 ms (gliding). In both seas script reads about 10 ms where the screen ran at 60 a second and 7 to 8 where it ran faster, for the
+same place: probably the phone slows its processor when it has time to spare, so compare script only between runs at the same rate.
+
 **The rule from this:** a thing that stands still must cost no script. Put it in a group that is not updated, and never draw the world again with other layers or lights.
 
 The phone has 16.7 ms a frame, so script is its tight spot: more detail there must not cost more work a frame on the page's own thread. One of its five places was lost when it slept.
