@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { angleOf, holds, paneAngle, photoAngle, readCamera, seaOf, tideWords, toGame } from '../tools/photomap/page/camera.js';
 import { gather, reach, sidesOf, tally, words } from '../tools/photomap/page/covers.js';
+import { readPlace } from '../tools/photomap/page/places.js';
 
 // A JPEG's opening, with what a drone writes: made here, as no photo of Andy's goes in the repo.
 function drone() {
@@ -61,4 +62,12 @@ test('a building says which photos show it and which sides none does', () => {
   assert.deepEqual(words({ f: 7 }, by.get('w1'), name), ['Clear in P24 and P25: the north and east sides.', 'No photo shows the south side.']);
   assert.deepEqual(words({}, by.get('w2'), name), ['Only its roof, or a far view, in P24.']);
   assert.deepEqual(tally(covers.get('a')), { all: 2, clear: 1 });
+});
+
+test('a place is read however Google Maps gives it', () => {
+  const near = (text, rough) => { const p = readPlace(text); assert.ok(Math.abs(p.lat - 49.9146) < 0.0001 && Math.abs(p.lon + 6.3157) < 0.0001, `${text}: ${JSON.stringify(p)}`); assert.equal(p.rough, rough); };
+  near('49.914628607967586, -6.315641377774283', 1); near('WM7M+RP Isles of Scilly', 8); near('8CXMWM7M+RP', 8);
+  near('https://www.google.com/maps/place/X/@49.91,-6.31,17z/data=!3m1!4b1!4m6!8m2!3d49.9146286!4d-6.3156414', 1); near('https://www.google.com/maps/@49.9146,-6.3157,19z', 100);
+  near('https://www.google.com/maps/search/?api=1&query=49.9146%2C-6.3157', 1); near(`49°54'52.6"N 6°18'56.5"W`, 1);
+  for (const bad of ['', 'the galley', '51.5072, -0.1276', 'https://maps.app.goo.gl/abc']) assert.ok(readPlace(bad).error, bad);
 });

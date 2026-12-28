@@ -17,6 +17,7 @@ Five collections in the page's own store, read with the artifact tools (`db_list
 | Collection | Fields |
 |---|---|
 | `photos/<id>` | `no` (its number, shown as P24: given once, one more than the highest so far, and never changed; Andy calls photos by it), `asset`, `thumb` (ids of the stored pictures), `w`, `h`, `name`, `bytes`, `year` (Andy's words, such as "about 1985"), `note`, `taken` (the date in the file, which may be a scan's), `time` (the camera's clock, for the tide), `view`, `shot` (below), `credit` (whose it is, and the licence), `link` (where it came from), `status` (what Claude is doing with it, shown on the page as it changes) |
+| | and on a photo: `used` (`none`, `some` or `most` of its detail is in the model; empty counts as none) and `left` (what is still to take from it), which Claude keeps up to date as it works (Andy, 2026-12-28: every photo is meant to be looked at and have its detail taken); `fixes`, points of the photo whose place on the ground Andy has given: `x`, `y`, `at` (game metres), `up` (metres above the ground there), `rough` (metres it may be out by) |
 | `wants/<id>` | a link Andy gave for Claude to fetch: `url`, `at`, `status` |
 | `links/<photo>_<thing>` | `photo`, `thing`, `label`, `x`, `y`, `note`, `at` |
 | `covers/<photo>` | which buildings a lined-up photo shows, written by `covers.py` (below): `no`, `eye` (the view it was worked out for: the page ignores it if the photo has been lined up again), `things`: by building, how clear its north, east, south and west walls and its roof are, in tenths of a pixel to the metre |
@@ -89,6 +90,13 @@ Lines drawn by hand now only count for photos that are not lined up.
 the list of patches) and the table in [photos-wanted.md](photos-wanted.md). Andy asked to keep track of patches as well as buildings (2026-12-27).
 
 **Room.** 1 GB and 5,000 files for the page, two files to a photo. Pictures over 1.5 MB are saved at 3,200 px.
+
+## Points from Google Maps
+
+Click a point on a photo and paste where it is on Google Maps (Andy, 2026-12-28): the numbers a right-click there copies, a plus code
+(good to about 8 m) or a long link (`page/places.js`; a short `maps.app.goo.gl` link cannot be followed from the page). The 3D view then
+keeps that place under that point while Andy goes round it and nearer or further. The points are `fixes` on the photo: use them as ties
+when fitting it. Only what Andy pastes is used; nothing is fetched from Google.
 
 ## Lining up exactly
 

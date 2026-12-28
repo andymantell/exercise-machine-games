@@ -125,6 +125,12 @@ the quay's own railings, deck and inner wall, and the houses between the Atlanti
 photographs from the harbour of 2009 and 2011, checked against the aerial one of 2018 for what has changed since. The old granite walls use the `squared` layer:
 blocks in rows of uneven height, cut once for the whole tile (`textures.js`).
 
+**New Grimsby by hand** (`src/scenery/made/newgrimsby.js`). The terrace, the cottages, the shop, the quay cafe and its garden, and the
+houses either side, off seven photographs of 2011 (P159 to P165) lined up together. The sea wall is `src/scenery/seawall.js`: six-sided
+stones in wavering rows, with a cement cap or stones on end, plain further off. The bollards, rings, rails and buoys on the quay are in
+`quays.js`. `tools/scenery/bare.json` lists where the laser survey's bumps are walls and tables, so that no bush or boulder is put there.
+Judged: backs, and what stands behind hedges. The gorse and heather on the hill behind are still plain green.
+
 **Town Beach by hand** (`src/scenery/made/townbeach.js`). The thirteen buildings on the sand are finished from the same photograph: two are made whole there with the
 flats' tiled top floor, and the rest `edit` what the files say of a building or `add` to it. The laser survey gave the roofs' heights, and moved the Customs House
 about a metre from its outline. How far bays and balconies stand out is judged, and so are the sides and backs, which no photograph shows. The 25 boats on the sand

@@ -6,6 +6,7 @@ ground above mean sea level.
 trees.bin: x, z (half metres), ground, height, crown radius (dm), kind (0 broadleaf, 1 pine, 2 bush, 3 palm) each.
 """
 import json
+import os
 import sys
 
 import numpy as np
@@ -45,6 +46,8 @@ for q in json.load(open(f"{OUT}/quays.json"))["quays"]:
     ring = [((x - X0), (z - Z0)) for x, z, _ in q["ring"]]
     grows &= rasterize([(Polygon(ring).buffer(6), 0)], (N, N), fill=1, dtype="u1") > 0
 tall[~ndimage.binary_dilation(grows, iterations=3)] = 0
+for r in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "bare.json")))["rings"]:  # walls and sheds the map leaves out
+    tall[burn([LineString(up(r["line"])).buffer(r["wide"])]) > 0] = 0
 np.save(f"{WORK}/canopy.npy", (tall * 10).astype("u1"))
 
 # Hedges: walk each mapped line, take the height the survey found beside it, and leave out what is not there now.

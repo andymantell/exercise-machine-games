@@ -2,6 +2,7 @@
 import { karma } from './karma.js';
 import { TOWN_BEACH } from './townbeach.js';
 import { MIDDLE } from './middle.js';
+import { NEW_GRIMSBY } from './newgrimsby.js';
 import { WEST_FRONT } from './westfront.js';
 
-export const MADE = { 233546431: karma, ...TOWN_BEACH, ...WEST_FRONT, ...MIDDLE };
+export const MADE = { 233546431: karma, ...TOWN_BEACH, ...WEST_FRONT, ...MIDDLE, ...NEW_GRIMSBY };

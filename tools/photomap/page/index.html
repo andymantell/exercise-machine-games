@@ -101,6 +101,9 @@ summary{padding:9px 12px;cursor:pointer;font-weight:700}
 #toast{position:absolute;left:50%;bottom:14px;translate:-50% 0;background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:8px;max-width:88%;z-index:8}
 @media(pointer:coarse){.desk{display:none}}
 @media(max-width:760px) and (orientation:portrait){#work{grid-template-columns:none;grid-template-rows:minmax(0,46fr) minmax(0,54fr)}#side{border-inline-start:0;border-top:2px solid var(--ink)}h1{display:none}#key{font-size:13px}#info{max-height:46%}#links li{grid-template-columns:28px minmax(0,1fr) 40px}#links li input{grid-column:2/4;grid-row:2}}
+#fix{flex:none;display:grid;grid-template-columns:1fr auto;gap:4px 8px;padding:8px 12px;border-bottom:1px solid var(--line)}#fix[hidden]{display:none}#fix label,#fix p{grid-column:1/3;font-size:14px;margin:0}#fix p{color:var(--miss)}
+#dot{position:absolute;z-index:2;width:22px;height:22px;margin:-11px 0 0 -11px;border:3px solid #ffd400;border-radius:50%;box-shadow:0 0 0 1px #0009,inset 0 0 0 1px #0009;pointer-events:none}#dot[hidden]{display:none}
+#usedpick{display:block;margin:6px 0 10px}#usedpick select{font:inherit;padding:4px 6px}#used{margin:6px 0}#grid i.u{display:inline-block;width:.65em;height:.65em;border-radius:50%;border:1.5px solid currentColor;margin-right:.35em;vertical-align:-.02em;background:none}#grid i.u.some{background:linear-gradient(90deg,currentColor 50%,transparent 50%)}#grid i.u.most{background:currentColor}
 </style></head><body>
 <claude-header>
 <h1>Scilly photo map</h1>
@@ -112,14 +115,15 @@ summary{padding:9px 12px;cursor:pointer;font-weight:700}
 <main id="work">
 <section id="map" aria-label="Map of the Isles of Scilly">
 <canvas></canvas>
-<div id="world" hidden><div id="pad" hidden></div><div id="rim" hidden></div><img id="over" alt="" hidden><div id="edge"></div></div>
+<div id="world" hidden><div id="pad" hidden></div><div id="rim" hidden></div><img id="over" alt="" hidden><div id="edge"></div><i id="dot" hidden></i></div>
 <div id="tools"><button id="three">See it in 3D</button><button id="ground" aria-pressed="false" hidden>Show photo cover</button><button id="photos3" class="on" aria-pressed="true">Photos</button><button id="spot">Mark something not on the map</button><button id="match" hidden>Line this photo up</button><button id="boxed" hidden>Comment on a box (C)</button><button id="pins3" hidden aria-pressed="false">Show the grades</button></div>
 <div class="zoom"><button id="in" aria-label="Zoom in">+</button><button id="out" aria-label="Zoom out">−</button></div>
 <div id="key"><div><i style="background:var(--miss)"></i>no photo yet</div><div><i style="background:var(--have)"></i>a wall clear in a photo</div><div><i style="background:var(--part)"></i>only its colours or roof</div><div><i style="background:linear-gradient(var(--miss) 0 5px,var(--have) 5px)"></i>close in: a red wall is in no photo</div><div><i style="background:var(--other)"></i>read off a 360 or a book</div><div><i style="background:var(--hid)"></i>no photo, and no boat sees it</div><div>© OpenStreetMap contributors</div></div>
 <div id="key2" hidden><div><i style="background:#b2183c"></i>no photo</div><div><i style="background:#f08228"></i>only far off</div><div><i style="background:#fad75a"></i>fair</div><div><i style="background:#3c9646"></i>close enough for paths and boulders</div></div>
 <div id="lay" hidden><p id="l-how"></p>
 <label>Photo<input id="l-see" type="range" min="0" max="100" value="0"></label><label>Zoom of the lens<input id="l-lens" type="range" min="8" max="94" step="0.1" value="50"></label>
-<div class="row"><button id="l-save" class="main">Save and tell Claude</button><button id="l-stop">Cancel</button></div></div>
+<div id="l-pin" hidden><label>Height of the point<input id="l-up" type="range" min="0" max="20" step="0.25" value="1.5"></label></div>
+<div class="row"><button id="l-save" class="main">Save and tell Claude</button><button id="l-free" hidden></button><button id="l-stop">Cancel</button></div></div>
 <div id="card" hidden></div>
 </section>
 <section id="side">
@@ -128,7 +132,7 @@ summary{padding:9px 12px;cursor:pointer;font-weight:700}
 <div id="comments" hidden><h3>Your comments</h3><div id="c-list"></div></div>
 <div class="drop"><span class="desk">Drop photos here, paste one with Ctrl+V, or</span><button id="add2" class="main">Choose photos</button><small>Only you can see them. Any year is useful, and old ones most of all.</small>
 <form id="byurl"><label for="url">Or give Claude a link to one, to fetch and credit</label><input id="url" type="url" inputmode="url" placeholder="https://" required><button>Add link</button></form><ul id="wants"></ul></div>
-<div id="mine" hidden><h3>Your photos</h3><div id="grid"></div></div>
+<div id="mine" hidden><h3>Your photos</h3><small id="usedsum"></small><label id="usedpick">Show <select id="usedby"><option value="">every photo</option><option value="none">not used yet</option><option value="some">partly used</option><option value="most">used</option></select></label><div id="grid"></div></div>
 <h3>Worst buildings first</h3><small>Graded on how much about each is a guess, and how much of it shows from a race. The windows and doors are made up on all but the landmarks. Click one to go to it.</small>
 <ol id="worst"></ol><button id="more">Show more</button>
 <h3>Ground most in need of photos</h3><small id="share"></small>
@@ -141,7 +145,9 @@ summary{padding:9px 12px;cursor:pointer;font-weight:700}
 <div id="stage"><img id="pic" alt=""><div id="pins"></div></div>
 <button id="lined" class="main" hidden>See the lined-up view</button>
 <div id="hint"></div>
+<form id="fix" hidden><label for="f-at">Is this point on Google Maps? Right-click it there, click the numbers to copy them, and paste them here. A plus code works too.</label><input id="f-at" autocomplete="off" placeholder="49.91462, -6.31564"><button class="main">Hold it there</button><p id="f-no" role="alert" hidden></p></form>
 <p id="doing" role="status" hidden></p>
+<p id="used"></p>
 <p id="holds"></p>
 <p id="tide"></p>
 <details id="info"><summary id="sum"></summary>

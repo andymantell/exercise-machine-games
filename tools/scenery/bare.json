@@ -1,0 +1,147 @@
+{
+ "about": "Where what the survey shows standing is neither plant nor rock but something made (src/scenery/made): plants.py and rocks.py leave these out. Lines are [x, z, ...], with the metres each side.",
+ "rings": [
+  {
+   "what": "New Grimsby's sea wall",
+   "wide": 2.2,
+   "line": [
+    [
+     -1109,
+     -5219
+    ],
+    [
+     -1114.8,
+     -5228
+    ],
+    [
+     -1121.5,
+     -5238
+    ],
+    [
+     -1130,
+     -5250
+    ],
+    [
+     -1137.2,
+     -5257
+    ],
+    [
+     -1149,
+     -5268.5
+    ],
+    [
+     -1160.3,
+     -5280
+    ],
+    [
+     -1178.5,
+     -5294
+    ],
+    [
+     -1195,
+     -5306.7
+    ],
+    [
+     -1209,
+     -5314.3
+    ],
+    [
+     -1224,
+     -5319.5
+    ],
+    [
+     -1230,
+     -5321
+    ],
+    [
+     -1251,
+     -5321
+    ],
+    [
+     -1265.3,
+     -5318.1
+    ],
+    [
+     -1275.2,
+     -5314.3
+    ],
+    [
+     -1281.8,
+     -5311.4
+    ],
+    [
+     -1287.6,
+     -5301
+    ],
+    [
+     -1288.6,
+     -5296
+    ]
+   ]
+  },
+  {
+   "what": "the road behind it by the quay, which a photograph shows clear (P165)",
+   "wide": 2.0,
+   "line": [
+    [
+     -1240,
+     -5323.3
+    ],
+    [
+     -1259,
+     -5322.6
+    ],
+    [
+     -1272,
+     -5319
+    ],
+    [
+     -1284,
+     -5313.5
+    ]
+   ]
+  },
+  {
+   "what": "the tiled store by the quay cafe and the yard before it",
+   "wide": 4.5,
+   "line": [
+    [
+     -1302,
+     -5306
+    ],
+    [
+     -1302,
+     -5299
+    ]
+   ]
+  },
+  {
+   "what": "the yard of the cafe and its low room",
+   "wide": 4,
+   "line": [
+    [
+     -1308,
+     -5296
+    ],
+    [
+     -1296,
+     -5298
+    ]
+   ]
+  },
+  {
+   "what": "the cafe's garden",
+   "wide": 4,
+   "line": [
+    [
+     -1301,
+     -5282
+    ],
+    [
+     -1297,
+     -5277
+    ]
+   ]
+  }
+ ]
+}

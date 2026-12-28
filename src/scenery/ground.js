@@ -160,11 +160,11 @@ export async function groundMaterial(env, stones = false) {
             lines = max(lines, (1.0 - smoothstep(0.02, 0.09, abs(wander - 1.32))) * smoothstep(0.34, 0.5, close.b * 0.6 + mid.r * 0.4));
             lines = max(lines, (1.0 - smoothstep(0.01, 0.045, abs(wander - 1.75))) * smoothstep(0.48, 0.6, close.b * 0.5 + mid.g * 0.5));
             lines = max(lines, (1.0 - smoothstep(0.01, 0.05, abs(wander - 2.2))) * smoothstep(0.46, 0.58, close.g * 0.5 + mid.r * 0.5));
-            // Close to, the weed lies in shreds with sand between, and dry sand is trodden all over in hollows a foot long.
-            float near = 1.0 - smoothstep(25.0, 90.0, far), shred = texture2D(uNoise, xz * vec2(1.7, 0.8)).b * 0.5 + texture2D(uNoise, xz.yx * vec2(0.45, 0.95)).g * 0.5;
+            // Close to, the weed lies in shreds with sand between, and dry sand is trodden in hollows a foot long, apart from each other.
+            float near = 1.0 - smoothstep(25.0, 90.0, far), shred = texture2D(uNoise, mat2(0.81, 0.59, -0.42, 0.57) * xz).b * 0.42 + texture2D(uNoise, mat2(-0.77, 1.9, 1.3, 0.53) * xz + 0.3).g * 0.33 + texture2D(uNoise, mat2(3.1, 2.2, -1.5, 2.6) * xz + 0.7).r * 0.25;
             float bits = mix(0.6, smoothstep(0.36, 0.62, shred), near); lines *= mix(1.0, smoothstep(0.5, 1.0, bits + 0.6 * lines), near);
             float dry = near * (1.0 - wet) * (1.0 - smoothstep(0.0, 0.3, lines)); vec2 tread = cobbles(xz * vec2(2.9, 3.3) + (close.rg - 0.5) * 0.6);
-            float hollow = smoothstep(0.3, 1.0, tread.x) * smoothstep(0.42, 0.66, mid.b * 0.4 + close.g * 0.6); d *= 1.0 - 0.1 * hollow * dry; bump = max(bump, 0.0) - hollow * dry * 0.03;
+            float hollow = smoothstep(0.62, 1.0, tread.x) * step(0.35, tread.y) * smoothstep(0.42, 0.66, mid.b * 0.4 + close.g * 0.6); d *= 1.0 - 0.1 * hollow * dry; bump = max(bump, 0.0) - hollow * dry * 0.03;
             d = mix(d, vec3(0.055, 0.041, 0.026) * (0.35 + 1.1 * bits), lines * 0.92); } // the strand line
           else if (kind == 2.0) { // cobbles and pebbles of pale granite, thrown up in banks: each a hand or two across
             vec2 big = cobbles(xz * 2.9), bit = cobbles(xz * 7.3 + 9.0); float whole = smoothstep(0.15, 0.4, big.x) * step(0.25, big.y), away = smoothstep(18.0, 70.0, far);

@@ -94,6 +94,7 @@ export async function createWorld(host, { say, onPick, onPhoto }) {
   let trip = null; const v = new THREE.Vector3(), side = new THREE.Vector3();
   const ground = (x, z) => Math.max(geography.heightAt(x, z), sea.conditions.tide.level);
   function goto(x, z, reach, y = ground(x, z)) {
+    release();
     if (flight) land(true);
     v.copy(camera.position).sub(orbit.target); v.y = 0; if (v.lengthSq() < 1) v.set(-0.5, 0, -0.85);
     v.normalize().multiplyScalar(reach * 0.88); v.y = reach * 0.47;
@@ -108,7 +109,8 @@ export async function createWorld(host, { say, onPick, onPhoto }) {
 
   // A click picks, a drag does not.
   const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(); let down = null;
-  const hit = (e) => { const r = el.getBoundingClientRect(); ray.setFromCamera(ndc.set((e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2), camera); ray.far = 20000; const solid = []; for (const o of [scenery.group, geography.group]) o.traverseVisible((m) => { if (m.isMesh) solid.push(m); }); return ray.intersectObjects(solid, false)[0]; };
+  const solids = () => { const all = []; for (const o of [scenery.group, geography.group]) o.traverseVisible((m) => { if (m.isMesh) all.push(m); }); return all; };
+  const hit = (e) => { const r = el.getBoundingClientRect(); ray.setFromCamera(ndc.set((e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2), camera); ray.far = 20000; return ray.intersectObjects(solids(), false)[0]; };
   el.addEventListener('pointerdown', (e) => { if (flight) land(true); trip = null; down = e.isPrimary ? [e.clientX, e.clientY] : null; });
   el.addEventListener('pointerup', (e) => {
     if (!down || e.button || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 5) return;
@@ -147,7 +149,27 @@ export async function createWorld(host, { say, onPick, onPhoto }) {
     if (box) for (const [colour, w] of [['rgba(0,0,0,.6)', 7], ['#ff463c', 4]]) { g.strokeStyle = colour; g.lineWidth = (w * c.height) / 1080 + 1; g.strokeRect(box[0] * c.width, box[1] * c.height, (box[2] - box[0]) * c.width, (box[3] - box[1]) * c.height); }
     return { ...what, eye: where(), canvas: c };
   }
-  const where = () => [...camera.position.toArray(), ...orbit.target.toArray()].map((n) => +n.toFixed(1));
+  const where = () => [...camera.position.toArray(), ...(held ? camera.position.clone().addScaledVector(camera.getWorldDirection(new THREE.Vector3()), 60) : orbit.target).toArray()].map((n) => +n.toFixed(1));
+
+  // A place held under one point of the picture, while the eye goes round it, nearer or further: { at: [x, y, z], see: () => [x, y] across and up the pane, -1 to 1 }.
+  let held = null; const post = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.5, 1, 8).translate(0, 0.5, 0), new THREE.MeshBasicMaterial({ color: 0xffd400, toneMapped: false, fog: false, depthTest: false, transparent: true, opacity: 0.9 }));
+  post.visible = false; post.raycast = () => {}; aloft.add(post);
+  function aim() { // level, turned and tipped until the place is at that point
+    const [sx, sy] = held.see(), k = Math.tan(camera.fov * Math.PI / 360), d = v.set(sx * k * camera.aspect, sy * k, -1).normalize(), w = side.fromArray(held.at).sub(camera.position).normalize(), r = Math.hypot(d.y, d.z);
+    const tip = Math.asin(Math.max(-1, Math.min(1, w.y / r))) - Math.atan2(d.y, -d.z), ahead = d.y * Math.sin(tip) + d.z * Math.cos(tip);
+    camera.rotation.set(tip, Math.atan2(-w.x, -w.z) - Math.atan2(-d.x, -ahead), 0, 'YXZ'); camera.updateMatrixWorld();
+    const far = camera.position.distanceTo(orbit.target) * 2 * k / (el.clientHeight || 1); post.position.fromArray(held.at); post.scale.set(far * 5, far * 46, far * 5);
+  }
+  // The eye 9 m from `at`, on the side nearest to where it was (`way`) that no wall hides the place from; or above it, if there is none.
+  function clearView(at, way) {
+    const p = camera.position, NEAR = 9, end = side.fromArray(at);
+    for (let i = 0; i < 24; i++) {
+      const a = way + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * Math.PI / 12; p.set(at[0] - Math.sin(a) * NEAR, 0, at[2] - Math.cos(a) * NEAR); p.y = ground(p.x, p.z) + 1.7;
+      ray.set(p, end.clone().sub(p).normalize()); ray.far = NEAR + 1; const first = ray.intersectObjects(solids(), false)[0]; if (!first || first.distance > NEAR - 3) return; // the place may be a little way inside its wall
+    }
+    p.set(at[0] - Math.sin(way) * 12, at[1] + 22, at[2] - Math.cos(way) * 12);
+  }
+  function release() { if (!held) return; held = null; post.visible = false; orbit.enablePan = true; orbit.target.copy(camera.position).addScaledVector(camera.getWorldDirection(v), 60); orbit.update(); }
 
   let hung = null, faded = 0.5; const front = new THREE.Scene();
   let flight = null;
@@ -170,15 +192,16 @@ export async function createWorld(host, { say, onPick, onPhoto }) {
       let f = 0, r = 0; for (const k of keys) { r += KEYS[k][0]; f += KEYS[k][1]; }
       camera.getWorldDirection(v); v.y = 0; v.normalize(); side.set(-v.z, 0, v.x);
       const far = camera.position.distanceTo(orbit.target), go = dt * Math.max(12, far * 0.9); v.multiplyScalar(f * go).addScaledVector(side, r * go);
-      camera.position.add(v); orbit.target.add(v); orbit.target.y += (ground(orbit.target.x, orbit.target.z) + 2 - orbit.target.y) * Math.min(1, dt * 3);
+      camera.position.add(v); if (!held) { orbit.target.add(v); orbit.target.y += (ground(orbit.target.x, orbit.target.z) + 2 - orbit.target.y) * Math.min(1, dt * 3); }
     }
     if (!flight) orbit.update();
     const p = camera.position, floor = ground(p.x, p.z) + LOW; if (p.y < floor) { p.y = floor; if (!flight) camera.lookAt(orbit.target); }
+    if (held && !flight) aim();
     if (mark.visible) mark.rotation.y = time * 1.5;
     const pinSize = Math.max(1, p.distanceTo(orbit.target) / 160); if (mark.visible) mark.scale.setScalar(1.5 * pinSize);
     sizePhotos(); env.follow(orbit.target);
     geography.update(camera, dt, sea, time); scenery.update(camera, dt); sea.update(dt, time, camera); sea.render(scene, camera);
-    renderer.autoClear = false; if (hangs.visible) renderer.render(aloft, camera); if (hung) renderer.render(front, camera); renderer.autoClear = true;
+    renderer.autoClear = false; if (hangs.visible || held) renderer.render(aloft, camera); if (hung) renderer.render(front, camera); renderer.autoClear = true;
   }
   function frame(t) { if (!on) return; step(Math.min(0.066, (t - last) / 1000 || 0)); last = t; requestAnimationFrame(frame); }
 
@@ -188,7 +211,7 @@ export async function createWorld(host, { say, onPick, onPhoto }) {
     run(yes) { if (yes === on) return; on = yes; keys.clear(); last = performance.now(); if (on) { fit(); requestAnimationFrame(frame); } },
     // For stills: everything near the camera at its full detail, then one frame.
     async still() { on = false; if (trip) { trip.t = 1; } step(0.01); await geography.settle(camera.position); await scenery.settle(camera); step(0.03); },
-    snap, where, hold() { if (flight) land(); if (trip) { trip.t = 1; step(0); } }, // no longer on the way somewhere
+    snap, where, settle() { if (flight) land(); if (trip) { trip.t = 1; step(0); } }, // no longer on the way somewhere
     // The angle the camera sees from top to bottom, in degrees: a long lens sees little.
     lens(deg = LENS) { if (flight) { flight.deg = deg; return; } camera.fov = deg; camera.updateProjectionMatrix(); },
     // Where a photo's file says it was taken: from a hand 1.7 m up, or a drone, which knows its height above where it took off, likely the highest ground near.
@@ -201,7 +224,7 @@ export async function createWorld(host, { say, onPick, onPhoto }) {
     asAt(when) { const c = { ...CONDITIONS.calm, ...when }, key = JSON.stringify(c); if (key !== now) { now = key; return sea.setConditions(c); } },
     // To a photo's own camera, `eye` and its lens `deg`: moving, turning and zooming all together, over the top of what lies between. then(): on arrival, or if stopped.
     fly(eye, deg, then) {
-      flight?.then(); trip = null; const p = new THREE.Vector3().fromArray(eye), way = camera.position.distanceTo(p), q = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().lookAt(p, v.fromArray(eye, 3), camera.up)), turn = camera.quaternion.angleTo(q);
+      release();      flight?.then(); trip = null; const p = new THREE.Vector3().fromArray(eye), way = camera.position.distanceTo(p), q = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().lookAt(p, v.fromArray(eye, 3), camera.up)), turn = camera.quaternion.angleTo(q);
       const time = matchMedia('(prefers-reduced-motion:reduce)').matches ? 0 : Math.min(3.2, 0.5 + 0.35 * Math.log1p(way / 8) + turn * 0.4);
       flight = { t: 0, time, eye, then, p, q, deg, from: [camera.position.clone(), camera.quaternion.clone(), camera.fov], over: Math.min(260, way * 0.12) };
     },
@@ -216,8 +239,16 @@ export async function createWorld(host, { say, onPick, onPhoto }) {
       hung.frustumCulled = false; hung.position.fromArray(p.view.eye); hung.raycast = () => {}; front.add(hung);
     },
     fade(k) { faded = k; if (hung) hung.material.opacity = k; },
+    // The view moved until the place at [x, z], `up` metres above the ground, is where see() says. From where the eye is, or if that is far off or right on it, from the nearest place that sees it.
+    hold([x, z], up, see) {
+      if (flight) land(); trip = null; if (held) { held.at[1] = ground(x, z) + up; orbit.target.y = held.at[1]; held.see = see; if (held.at[0] === x && held.at[2] === z) return; }
+      const at = [x, ground(x, z) + up, z], p = camera.position, far = Math.hypot(p.x - x, p.z - z);
+      if (far > 400 || far < 4) { camera.getWorldDirection(v); v.y = 0; if (v.lengthSq() < 0.01) v.set(0, 0, -1); clearView(at, Math.atan2(v.x, v.z)); }
+      held = { at, see }; orbit.target.fromArray(at); orbit.enablePan = false; post.visible = true; step(0);
+    },
+    release, get held() { return !!held; },
     stand(eye) {
-      trip = flight = null; camera.position.fromArray(eye); orbit.target.fromArray(eye, 3); orbit.update();
+      release(); trip = flight = null; camera.position.fromArray(eye); orbit.target.fromArray(eye, 3); orbit.update();
     },
   };
 }
