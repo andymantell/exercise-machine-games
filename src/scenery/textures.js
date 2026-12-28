@@ -49,6 +49,18 @@ function packed(x, y, rows, across, k) {
   return [step(0.0, 0.14, second - best), id];
 }
 
+// Rows of blocks: [how far in from the joint, 0 to 1, which block]. The rows and the blocks in them are cut once for the whole tile.
+const cuts = (n, uneven, k) => { const w = Array.from({ length: n }, (_, i) => 1 + (hash(i, 11, k) - 0.5) * uneven), all = w.reduce((a, b) => a + b); let t = 0; return [0, ...w.map((v) => (t += v / all))]; };
+const ROWS = cuts(15, 1.0, 121), LAID = ROWS.slice(1).map((_, j) => cuts(7 + Math.floor(hash(j, 2, 122) * 5), 1.35, 130 + j));
+function blocks(x, y) {
+  let j = 1; while (j < ROWS.length - 1 && y >= ROWS[j]) j++;
+  let a = ROWS[j - 1], b = ROWS[j]; const line = LAID[j - 1], off = hash(j, 4, 123), u = (x + off) % 1;
+  let i = 1; while (i < line.length - 1 && u >= line[i]) i++;
+  let id = i + j * 41; if (hash(id, 6, 124) > 0.76) { const m = a + (b - a) * (0.4 + 0.25 * hash(id, 7, 124)); if (y < m) b = m; else { a = m; id += 700; } } // two thin ones
+  const dx = Math.min(u - line[i - 1], line[i] - u), dy = Math.min(y - a, b - y), r = 0.013, d = dx < r && dy < r ? r - Math.hypot(r - dx, r - dy) : Math.min(dx, dy);
+  return [step(0.0008, 0.0058, d), id];
+}
+
 const RULES = {
   rubble: (x, y) => {
     // Field stone of all sizes, the joints raked back: broad lumps with thin ones packed between. Its edges wander, its faces are rough and flecked.
@@ -60,10 +72,10 @@ const RULES = {
   coursed: (x, y) => { // stone laid in rows, long ones and short, with pale pointing: the newer walls of Hugh Town
     const wx = (noise(x * 30, y * 30, 30, 91) - 0.5) * 0.004, [e, b, w] = stones(x + wx, y + wx, 22, 9, 0.42, 0.13, 92), g = fbm(x, y, 48, 93);
     return [e * 0.022 + g * 0.008, e * (0.42 + 0.5 * b) * (0.72 + 0.5 * g) + (1 - e) * 0.98, e * (0.15 + 0.8 * w) + (1 - e) * 0.45]; },
-  squared: (x, y) => { // granite blocks roughly squared, brought to rows of uneven height with small ones pinned between: the old walls of Hugh Town, grey going brown
-    const wx = (noise(x * 28, y * 28, 28, 101) - 0.5) * 0.007, tall = (noise(1, y * 9, 9, 102) - 0.5) * 0.045, [e, id] = packed(x + wx, y + tall + wx, 20, 9, 103);
-    const g = fbm(x, y, 44, 104), f = noise(x * 256, y * 256, 256, 105), b = hash(id, 3, 103), broad = fbm(x, y, 3, 106);
-    return [Math.min(1, e * 1.2) * 0.024 + g * 0.01 + f * 0.0014, (0.8 + 0.2 * e) * (0.78 + 0.24 * b) * (0.8 + 0.3 * g + 0.12 * f) * (0.9 + 0.2 * broad), 0.42 + (0.5 * hash(id, 5, 103) - 0.2) * e + 0.25 * (g - 0.5)]; },
+  squared: (x, y) => { // granite blocks roughly squared and laid in rows of uneven height, a tall one here and there split in two, the joints flush and pale: the old walls of Hugh Town
+    const wx = (noise(x * 26, y * 26, 26, 101) - 0.5) * 0.010 + (noise(x * 90, y * 90, 90, 107) - 0.5) * 0.003, wy = (noise(x * 13, y * 13, 13, 108) - 0.5) * 0.016 + (noise(x * 90, y * 90, 90, 109) - 0.5) * 0.003;
+    const [e, id] = blocks(((x + wx) % 1 + 1) % 1, ((y + wy) % 1 + 1) % 1), g = fbm(x, y, 44, 104), f = noise(x * 256, y * 256, 256, 105), b = hash(id, 3, 103), broad = fbm(x, y, 3, 106), rough = fbm(x, y, 18, 110);
+    return [Math.min(1, e * 1.15) * 0.016 + e * rough * 0.022 + f * 0.0014, e * (0.66 + 0.36 * b) * (0.76 + 0.34 * g + 0.14 * f) * (0.88 + 0.24 * broad) + (1 - e) * (0.66 + 0.22 * g), 0.42 + (0.62 * hash(id, 5, 103) - 0.26) * e + 0.3 * (g - 0.5)]; },
   limewash: (x, y) => { const [h] = stones(x, y, 16, 11, 0.7, 0.4, 1), g = fbm(x, y, 8, 25); return [h * 0.03, 0.9 + 0.08 * h - 0.14 * g * g, 0.5]; },
   render: (x, y) => { const g = fbm(x, y, 4, 35), f = fbm(x, y, 64, 36); return [f * 0.004, 0.94 - 0.12 * g * g + 0.05 * f, 0.5]; },
   slate: (x, y) => { // courses 0.18 m, a slate about 0.25 m wide

@@ -8,6 +8,8 @@ export const WALLS = {
   granite: { layer: LAYER.squared, color: lin(0xc9bba4) },
   ashlar: { layer: LAYER.ashlar, color: lin(0xd2c8b6) },
   coursed: { layer: LAYER.coursed, color: lin(0xc6b596) }, // stone laid in rows, browner: the newer walls of Hugh Town
+  brownstone: { layer: LAYER.squared, color: lin(0xb8a992) }, // the stone houses on Town Beach
+  pinkrender: { layer: LAYER.render, color: lin(0xe6d3c3) },
   limewash: { layer: LAYER.limewash, color: lin(0xf3f0e6) },
   render: { layer: LAYER.render, color: lin(0xefe9da) },
   cream: { layer: LAYER.render, color: lin(0xe6d9b4) },
