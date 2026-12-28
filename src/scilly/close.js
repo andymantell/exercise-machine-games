@@ -56,7 +56,7 @@ export class CloseLand {
     const c = p.close;
     this.busy++; c.asked = true;
     try {
-      const a = await this.maker.ask({ url: `${this.dir}close/${c.name}.bin`, step: this.list.step, off: OFF[level] });
+      const a = await this.maker.ask({ ...(this.list.pack ? { url: `${this.dir}close.bin`, part: this.list.pack[c.name] } : { url: `${this.dir}close/${c.name}.bin` }), step: this.list.step, off: OFF[level] });
       if (p.close === c) this.put(p, a, level);
     } catch (e) { console.warn(e.message); c.after = performance.now() + AGAIN; } finally { this.busy--; c.asked = false; }
   }
