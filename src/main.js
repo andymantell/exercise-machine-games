@@ -8,7 +8,7 @@ import { problemBox } from './app/problem.js';
 import { CONDITIONS, createSea, createHull, liveConditions, seaWord } from './sea/index.js';
 import { createGeography } from './scilly/index.js';
 import { createScenery } from './scenery/index.js';
-import { loadBoat } from './boats/load.js';
+import { loadBoat, setWorld } from './boats/load.js';
 import { createScillonian } from './boats/scillonians/traffic.js';
 import { Course, TRAINING } from './race/courses.js';
 import { PacedCrew, fieldWatts, matchUp, seeded } from './race/field.js';
@@ -64,6 +64,7 @@ async function start() {
   const env = makeEnv(scene);
   const detail = new Detail(+q.get('detail') || (q.has('shot') ? 1 : 0)); // how finely this machine can draw the islands
   const ctx = { renderer, scene, camera, env, detail, year: +(q.get('year') ?? new Date().getFullYear()), query: q };
+  setWorld(ctx);
 
   status('Charting the islands…');
   const geography = await createGeography(ctx);

@@ -24,7 +24,7 @@ part of it is. Andy grew up with these boats: Andy's word wins.
    **Voyager of St Martin's** (1996) is drawn from a photograph Andy sent, dated 30 June 2014 in the file. Her size is
    measured off it against a lifebuoy and a door, good to about a metre. Whether she was blue from new, and whether she
    still runs, is not known.
-4. **Not modelled yet, for want of good references:** Spirit of St Agnes, Tresco's jetboats, Faldore II, and the
+4. **Not modelled yet, for want of good references:** Tresco's jetboats, Faldore II, and the
    12-passenger boats of today (Sea Quest, Calypso, Crusader, Blue Hunter).
 
 ## Where the looks come from
@@ -38,6 +38,7 @@ Photographs were looked at, not copied: none are in the game or the repository.
 | Commodore, white wheelhouse | the photograph Andy sent, and New Britannic as she came away from Scilly |
 | Commodore, brown wheelhouse | race photographs of the 1990s, and the Scilly blog's of 2010 |
 | Nemo, Gondolier, Lily of Laguna in the 1960s | a coloured postcard of the Old Quay, about 1960 |
+| Spirit of St Agnes | Geograph [3093886](https://www.geograph.org.uk/photo/3093886), [3442232](https://www.geograph.org.uk/photo/3442232), [3451714](https://www.geograph.org.uk/photo/3451714) and [6140099](https://www.geograph.org.uk/photo/6140099), and photographs on Flickr of 2003, 2012 and April 2026: her `sources` give the pages |
 | Voyager of St Martin's | the photograph Andy sent, 30 June 2014 |
 | Swordfish II | [scillyoldboatman.uk](https://www.scillyoldboatman.uk/) |
 | Black Swan, Firethorn | single photographs |
@@ -63,6 +64,24 @@ there is evidence of.
 `boats.py` a function for each boat. A model is 11 to 18 thousand triangles, about 150 kB, and 8 to 12 draw calls. A
 livery can repaint `hull`, `topstrake`, `boot`, `antifoul`, `strake`, `rail`, `cabin` and `roof`; where a boat was
 altered, the livery names another model. The lettering is Liberation Sans and Serif, drawn as shapes.
+
+## Boats modelled in full
+
+Spirit of St Agnes is the first ferry done like the lifeboat, from `tools/close/spirit.py` (`vessel.py` has the parts such
+boats share: framed windows, lettering, rails, lifebuoys, the ensign). Every size came from photographs solved together:
+where each was taken from and where the points of the boat are, both at once, taking her two sides as alike, with the
+scale from a 30 inch lifebuoy and the lens in the file. She is typically 3 to 5 cm from the photographs of April 2026,
+and 11 to 15 cm at the worst points; about 6 cm from those of 2003 and 2012, partly because fenders, raft and radar had
+changed. Her length and beam are from the caption of Geograph 6140099. Not known: what is under water, the inside of her
+porch, and her colours before 2026. The ensign is from photographs of 2011 and 2019.
+
+    cd tools/close && SCANS=folder python3 spirit.py look side bow        # quick looks, into /tmp/s
+    SCANS=folder python3 spirit.py                                        # bakes her, about 8 min, into /tmp/close
+    SMALL=4096 LITE=16000 PAINTED=1 python3 pictures.py /tmp/close spirit # then pack.mjs with the same settings
+
+There are two files. `model.url` is the light one, 16,000 triangles, drawn everywhere. `model.fine` is the whole boat,
+104,000 triangles, and takes its place within reach of the eye on a machine with power to spare (`src/boats/load.js`).
+Such a boat may say where her people are herself: `seats`, see `src/boats/schema.js`.
 
 ## The people aboard
 

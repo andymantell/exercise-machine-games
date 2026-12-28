@@ -14,6 +14,13 @@ const ferry = (id, name, built, builder, island, from, to, dims, model, liveries
   id, name, kind: 'ferry', built, builder, island, service: [{ from, to }], dims, model: { url: glb(model) },
   liveries: liveries.map(([f, t, title, file]) => ({ from: f, to: t, name: title, ...(file && { url: glb(file) }) })), sources, estimated, notes,
 });
+// Where people sit aboard Spirit of St Agnes, as in a photograph of May 2019: along the stern facing forward, on the lockers down each side, against the cabin, and on their
+// feet in the porch and forward of the cabin. [x, y, z, facing, standing]
+const SPIRIT = { helm: [0.45, 1.85, 0.5, 0, 1], seats: [
+  ...[-1.95, -1.4, -0.85, -0.3, 0.3, 0.85, 1.4, 1.95].map((x) => [x, 1.28, -6.36, 0, 0]),
+  ...[1, -1].flatMap((s) => [-5.6, -5.05, -4.55].map((z) => [2.5 * s, 1.28, z, -1.57 * s, 0])), ...[0, 0.5, 0.95].map((x) => [x, 1.26, -3.6, Math.PI, 0]),
+  ...[[1.3, -4.6, 2.6], [-0.4, -4.9, 1.2], [-1.2, -4.2, -2.2], [1.5, 1.6, 0.2], [0.6, 1.9, -0.3], [1.9, 2.4, 0.9]].map(([x, z, a]) => [x, 0.84, z, a, 1]),
+] };
 const D = (length, beam, draught) => ({ length, beam, draught });
 
 export const FERRIES = [
@@ -60,6 +67,15 @@ export const FERRIES = [
     [SMBA, HISTORY], ['liveries', 'service'], 'Once Queen of Helford. The Association also mentions a Black Swan in about 1968.'),
   ferry('nemo', 'Nemo', null, null, STM, 1957, 1965, D(11.6, 3.3, 0.85), 'nemo', [[1957, 1965, 'white, black band']], [HISTORY, 'Colour postcard of the Old Quay, about 1960'], ['dims']),
   ferry('gondolier', 'Gondolier', null, null, STM, null, 1968, D(14.6, 4.0, 1.0), 'gondolier', [[null, 1968, 'grey blue, varnished']], [HISTORY, 'Colour postcard of the Old Quay, about 1960'], ['dims', 'service.0.from']),
+
+  // --- St Agnes. In full detail, by tools/close/spirit.py, so with a light file and a fine one
+  { ...ferry('spirit-of-st-agnes', 'Spirit of St Agnes', 1994, 'Souter Shipyard, Cowes', 'St Agnes', 1994, null, D(13.41, 5.79, 1.0), 'spirit', [[1994, null, 'blue, grey band, white upperworks']],
+    ['https://www.vesselfinder.com/vessels/details/9112210', 'https://www.britishmarine.co.uk/resources/member-features/member-feature-remote-connected',
+      'https://www.geograph.org.uk/photo/3093886', 'https://www.geograph.org.uk/photo/3442232', 'https://www.geograph.org.uk/photo/3451714', 'https://www.geograph.org.uk/photo/6140099',
+      'https://www.flickr.com/photos/jhluxton/55215266906/', 'https://www.flickr.com/photos/jhluxton/55238193745/', 'https://www.flickr.com/photos/jhluxton/47679862562/', 'https://www.flickr.com/photos/nickkaye/7902906602/'],
+    ['mass', 'service.0.to', 'liveries.0.from', 'model: what is under water, and inside her porch'],
+    'A steel catamaran, 44 ft. Drawn as in photographs of April 2026; in 2003 and 2012 her hulls were a darker blue and the fenders round her bows were fatter, and in 2011 to 2019 her life raft was on the cabin roof. Her draught is read off the marks on her side.'),
+  model: { url: 'models/close/spirit-lite.glb', fine: 'models/close/spirit.glb' }, mass: 20000, seats: SPIRIT },
 
   // --- The fleet of today
   ferry('kingfisher', "Kingfisher of St Mary's", 1995, 'Kingfisher Boats (K50)', STM, 1995, null, D(15.0, 4.95, 1.0), 'kingfisher', [[1995, null, 'two blues, orange roof']],
