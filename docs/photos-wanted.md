@@ -68,7 +68,7 @@ Of all the land, 7% has a close photograph, 27% a fair one, 41% only a far one, 
 
 <!-- buildings -->
 Written by `tools/photomap/covers.py`, not by hand: worked out from where each lined-up photo was taken, for the 1641 buildings a boat can see.
-323 have a wall clear enough to read its windows, but 283 of those have a side in no photo; 425 show only colours, shape or roof; 893 are in none, though some of
+325 have a wall clear enough to read its windows, but 284 of those have a side in no photo; 423 show only colours, shape or roof; 893 are in none, though some of
 those had their colours read off the 360s.
 
 | Area | Buildings | In no photo | Colours or roof only | A wall clear | Of those, a side missing |
@@ -98,10 +98,10 @@ those had their colours read off the 360s.
 | Higher Town, St Martin's | 89 | 12 | 68 | 9 | 9 |
 | Dolphin Town, Tresco | 8 | 8 | 0 | 0 | 0 |
 | Lighthouses, daymark and the empty islands | 22 | 8 | 4 | 10 | 7 |
-| Hugh Town harbour front | 114 | 2 | 35 | 77 | 60 |
+| Hugh Town harbour front | 114 | 2 | 33 | 79 | 62 |
 | Porth Conger and the Turk's Head | 13 | 2 | 8 | 3 | 3 |
 | Porthmellon | 57 | 2 | 13 | 42 | 42 |
-| St Mary's Quay and Rat Island | 10 | 1 | 5 | 4 | 4 |
+| St Mary's Quay and Rat Island | 10 | 1 | 5 | 4 | 3 |
 | Porthcressa front | 48 | 1 | 26 | 21 | 16 |
 | Tresco Abbey and the gardens | 5 | 1 | 3 | 1 | 1 |
 <!-- /buildings -->
