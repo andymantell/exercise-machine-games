@@ -52,6 +52,9 @@ const failed = (e) => toast(e?.code === 'quota_exceeded' ? 'The store is full, s
 // ---- where each photo was taken: lined up, or else as its file says
 const small = new Map(); // thumbnails drawn on the map
 let hung = true;
+// Andy's own line-up is rough until Claude has fitted it: `by` says whose it is, and a view from before that with no status is Andy's
+const byAndy = (p) => !!p.view && (p.view.by ? p.view.by === 'you' : !p.status);
+const linedWords = (p) => (!p.view ? '' : byAndy(p) ? 'lined up roughly by you' : /rough/i.test(p.status || '') ? 'lined up roughly' : 'lined up');
 const taken = () => photosAt ??= list().flatMap(([id, p]) => { const at = p.view?.eye ?? p.shot?.at; return at ? [{ id, p, x: at[0], z: p.view ? at[2] : at[1], way: p.view ? Math.atan2(at[3] - at[0], at[5] - at[2]) : p.shot.face === undefined ? null : Math.PI - p.shot.face * Math.PI / 180 }] : []; });
 let photosAt = null, heaps = [];
 function thumb(id, p) {
@@ -336,7 +339,7 @@ function follow() {
 function touched() { if (laid) { byHand = true; $('l-save').disabled = false; } } // only then is there something to save
 for (const e of ['pointerdown', 'wheel']) $('world').addEventListener(e, touched, { passive: true }); $('l-lens').addEventListener('input', touched);
 $('match').onclick = () => lay(cur); $('l-stop').onclick = () => { lay(null); info(); }; $('l-see').oninput = cover; $('l-lens').oninput = setLens;
-$('l-save').onclick = () => { const id = laid, p = photos.get(id); if (!ready) return toast('Not connected yet, so nothing can be saved.'); const telling = talk.wake(`Photo ${num(p)} (${id}) has been ${p.view ? 'lined up again' : 'lined up'} by hand. Its view is saved: take it from there.`); world.hold(); save('view', { eye: world.where(), angle: angle(), ...(p.view?.round && { round: p.view.round }), ...(p.view?.tilt && { tilt: p.view.tilt }) }); lay(null); toast('Saved. Telling Claude.', true); telling.then((told) => toast(told ? 'Saved. Claude has been told.' : 'Saved, but Claude has not been told. Say so in the chat when you are done.')); };
+$('l-save').onclick = () => { const id = laid, p = photos.get(id); if (!ready) return toast('Not connected yet, so nothing can be saved.'); const telling = talk.wake(`Photo ${num(p)} (${id}) has been ${p.view ? 'lined up again' : 'lined up'} by hand. Its view is saved: take it from there.`); world.hold(); save('view', { by: 'you', eye: world.where(), angle: angle(), ...(p.view?.round && { round: p.view.round }), ...(p.view?.tilt && { tilt: p.view.tilt }) }); lay(null); toast('Saved. Telling Claude.', true); telling.then((told) => toast(told ? 'Saved. Claude has been told.' : 'Saved, but Claude has not been told. Say so in the chat when you are done.')); };
 new ResizeObserver(() => { cover(); setLens(); }).observe($('world'));
 async function lineup(id) { if (!shown) await three(true); if (cur === id && shown) { lay(id); info(); } }
 $('lined').onclick = () => lineup(cur);
@@ -468,7 +471,7 @@ function home() {
   $('total').textContent = `${(all - got).toLocaleString()} buildings still need a photo`;
   $('sub').textContent = `${got ? `${got.toLocaleString()} are in yours, and ` : ''}${groups.other.length.toLocaleString()} ${got ? 'more ' : ''}have had their walls read off other pictures. Counting those that can be seen from a boat within about 1.5 km. One good view of a street can cover twenty.`;
   $('mine').hidden = !photos.size;
-  $('grid').replaceChildren(...list().map(([id, p]) => { const n = of(id).length; return make('button', { onclick: () => open(id) }, make('img', { src: blob(p.thumb), alt: p.note || p.name || 'Photo', loading: 'lazy' }), make('span', { className: n || p.view ? '' : 'no' }, make('b', { textContent: num(p) }), ' ', n || p.view ? `${p.year || yearOf(p) ? `${p.year || yearOf(p)}, ` : ''}${[p.view && 'lined up', n && `${n} matched`].filter(Boolean).join(', ')}` : 'not matched yet')); }));
+  $('grid').replaceChildren(...list().map(([id, p]) => { const n = of(id).length; return make('button', { onclick: () => open(id) }, make('img', { src: blob(p.thumb), alt: p.note || p.name || 'Photo', loading: 'lazy' }), make('span', { className: n || p.view ? '' : 'no' }, make('b', { textContent: num(p) }), ' ', n || p.view ? `${p.year || yearOf(p) ? `${p.year || yearOf(p)}, ` : ''}${[linedWords(p), n && `${n} matched`].filter(Boolean).join(', ')}` : 'not matched yet')); }));
   const left = (a) => a.got < a.all || a.wanted.some(() => !a.old.size);
   $('areas').replaceChildren(...map.areas.filter((a) => a.all).sort((a, b) => left(b) - left(a)).map((a) => {
     const i = make('i'); i.style.width = `${100 * a.got / a.all}%`;
@@ -480,7 +483,7 @@ function home() {
 function info() {
   const p = photos.get(cur); if (!p) return; const all = of(cur), ids = list().map((e) => e[0]), at = ids.indexOf(cur), n = all.length;
   $('where').replaceChildren(make('b', { textContent: num(p) }), ` (${at + 1} of ${ids.length})`); $('prev').disabled = at <= 0; $('next').disabled = at >= ids.length - 1; $('undo').disabled = !undos.length;
-  $('lined').hidden = !p.view || laid === cur; $('holds').textContent = holds(p); $('tide').textContent = tideWords(p); $('tide').hidden = !p.taken; $('doing').hidden = !p.status || p.status === 'Lined up.'; $('doing').textContent = p.status ? `Claude: ${p.status}` : '';
+  $('lined').hidden = !p.view || laid === cur; $('holds').textContent = holds(p); $('tide').textContent = tideWords(p); $('tide').hidden = !p.taken; $('doing').hidden = !byAndy(p) && (!p.status || p.status === 'Lined up.'); $('doing').textContent = byAndy(p) ? 'Your rough line-up. Claude has not fitted it exactly yet.' : p.status ? `Claude: ${p.status}` : '';
   $('sum').textContent = `${p.year || yearOf(p) ? `${p.year || yearOf(p)}. ` : ''}${n ? `${n} matched` : 'Year, notes and credit'}`;
   for (const f of ['year', 'note', 'credit', 'link']) if (document.activeElement !== $(f)) $(f).value = p[f] || '';
   const from = /^https?:\/\/\S+$/i.test(p.link || '') ? p.link : ''; $('source').hidden = !from; if (from) { $('source').href = from; $('source').textContent = `Open where it came from (${new URL(from).hostname})`; }

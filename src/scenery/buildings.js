@@ -12,6 +12,7 @@ export const WALLS = {
   limewash: { layer: LAYER.limewash, color: lin(0xf3f0e6) },
   render: { layer: LAYER.render, color: lin(0xefe9da) },
   cream: { layer: LAYER.render, color: lin(0xe6d9b4) },
+  yellow: { layer: LAYER.render, color: lin(0xe0b552) },
   white: { layer: LAYER.render, color: lin(0xf7f5ee) },
   palegreen: { layer: LAYER.render, color: lin(0xc6d0b0) },
   paleblue: { layer: LAYER.render, color: lin(0xb9ccd4) },

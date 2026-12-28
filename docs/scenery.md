@@ -11,7 +11,7 @@ It is made to be seen from a boat. Nothing here is meant to be walked round.
 | Roof shape and height | fitted to the 1 m LiDAR (`tools/scenery/blocks.py`) | measured for 2,103 buildings, half of them within 0.5 m. 397 were too small or new to measure and have a **guessed** height |
 | Buildings that turn as they go | each wing gets its own angle (`turned` in `blocks.py`, 37 buildings); the Karma hotel's 13 wings are read off the LiDAR one by one (`wings` in `facts.json`) and its walls follow them | ridges and heights measured; small bays and porches of the mapped outline are left out at the Karma |
 | Wall and roof material, colour | `tools/scenery/facts.json` where a photograph or listing shows it | everything else is **by rule** from use, size and age, so **estimated**. Old means listed, or on the Ordnance Survey's 25 inch map of about 1906 |
-| Windows, doors | drawn by rule (`material.js`): fronts, backs, gable ends and walls joined to a neighbour are told apart from the map | **invented** pattern, except on landmarks and on the buildings in `fronts.json` (15 on Hugh Town's harbour front, 19 at Higher Town on St Martin's) |
+| Windows, doors | drawn by rule (`material.js`): fronts, backs, gable ends and walls joined to a neighbour are told apart from the map | **invented** pattern, except on landmarks and on the buildings in `fronts.json` (65 in Hugh Town, 19 at Higher Town on St Martin's) |
 | Dormers | wherever the LiDAR stands clear of a fitted roof's slope | place, width and height measured; their windows and whether they are boxed or pitched are **made up** |
 | Field walls, retaining walls, the Garrison walls | lines from OpenStreetMap, heights off the LiDAR (`tools/scenery/walls.py`) | a field wall the survey could not see is drawn 1.15 m high, an **estimate** |
 | Sea wall on Town Beach | traced on the LiDAR, it is not on the map | measured |
@@ -114,6 +114,9 @@ buildings was marked by hand, and the marks carried on to the game's walls throu
 height in metres, and a kind (`c3` three casements, `s1` sashes, `g2` glazed doors, `d` a door, or a finish). They are good to about 0.3 m. A wall with marks gets
 no windows by rule; its other walls still do. Eight of those buildings also have their roofs read off the LiDAR wing by wing (`wings` in `facts.json`).
 Not drawn: balconies, and windows in walls that rise behind a lower part of the same building.
+
+**Behind the harbour front.** The same photograph also shows the streets behind: 50 more buildings have their windows and doors from it, as far back as
+about 260 m from the camera. Only sides facing north, to the harbour, show.
 
 **Higher Town, St Martin's.** Read by eye off an aerial photograph dated April 2016, taken from the east: windows, doors and colours of about 20 buildings, and the
 shapes of 10 as `wings`, with heights from the laser survey. Only the sides that face east or south show; the other sides are still by rule.

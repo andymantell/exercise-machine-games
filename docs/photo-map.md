@@ -27,7 +27,8 @@ Four collections in the page's own store, read with the artifact tools (`db_list
 - The year is Andy's, or the one in `taken` where `year` is empty (Andy, 2026-12-27).
 - `view` is a whole photo lined up at once with the 3D view: `eye` as above, and `angle`, what the photo sees from top to bottom
   in degrees. The camera looks at the middle of the photo, with no lens distortion. `tilt`, if it is
-  there, is how far the camera leaned sideways, in degrees: the page turns the photo by that, and keeps the 3D view level. One saved before
+  there, is how far the camera leaned sideways, in degrees: the page turns the photo by that, and keeps the 3D view level. `by` is `you` for a view Andy saved, `claude` for
+  one fitted by the tools: the page calls the first "lined up roughly by you" until it is fitted (Andy, 2026-12-28). With no `by`, a photo with no `status` is Andy's. One saved before
   27 December 2026, 23:50, has `lens` (the angle of the whole pane), `pane` and `rect` (where the photo lay on it) instead.
 - A stitched panorama is not what one camera sees. Its `view` also has `round`: `face`, `tip`, `focal`, `stretch` from `lineup.py`. The page
   hangs it round the eye instead of laying it flat.

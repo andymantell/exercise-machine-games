@@ -202,5 +202,5 @@ Image.fromarray(photo).save(OUT + ".jpg", quality=88)
 p[4] = np.clip(p[4], -math.radians(89.8), math.radians(89.8))   # fitted a hair past straight down, `view` would come out turned right round
 sy, cy, sp, cp, *_ = turn(p)
 eye = [*p[:3], p[0] + 200 * cp * sy, p[1] + 200 * sp, p[2] - 200 * cp * cy]
-json.dump({"pose": p.tolist(), "score": best, "view": {"eye": np.round(eye, 2).tolist(), "angle": round(2 * math.degrees(math.atan(H / 2 / p[6])), 2)}},
+json.dump({"pose": p.tolist(), "score": best, "view": {"by": "claude", "eye": np.round(eye, 2).tolist(), "angle": round(2 * math.degrees(math.atan(H / 2 / p[6])), 2)}},
           open(OUT + ".json", "w"))
