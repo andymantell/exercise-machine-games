@@ -21,6 +21,12 @@ export function roofAt(b, x, z, slack = 0.12) {
   return b.eave + (b.ridge - b.eave) * Math.min(1, Math.max(0, s));
 }
 
+// The four corners of a block, in order round it.
+export function corners(b) {
+  const { cu, su, hl, hw } = axes(b);
+  return [[-hl, -hw], [hl, -hw], [hl, hw], [-hl, hw]].map(([u, v]) => [b.x + u * cu - v * su, b.z + u * su + v * cu]);
+}
+
 // The roof's faces, each a list of [x, y, z] wound to face up and out, y above the base.
 export function roofFaces(b) {
   const { cu, su, hl, hw } = axes(b), H = b.ridge - b.eave;

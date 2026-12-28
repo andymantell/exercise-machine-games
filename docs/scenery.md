@@ -9,6 +9,7 @@ It is made to be seen from a boat. Nothing here is meant to be walked round.
 |---|---|---|
 | Where buildings stand and their outline | OpenStreetMap | mapped by hand from the air; shifted to fit the laser survey (about 0.5 m) |
 | Roof shape and height | fitted to the 1 m LiDAR (`tools/scenery/blocks.py`) | measured for 2,103 buildings, half of them within 0.5 m. 397 were too small or new to measure and have a **guessed** height |
+| Buildings that turn as they go | each wing gets its own angle (`turned` in `blocks.py`, 37 buildings); the Karma hotel's 13 wings are read off the LiDAR one by one (`wings` in `facts.json`) and its walls follow them | ridges and heights measured; small bays and porches of the mapped outline are left out at the Karma |
 | Wall and roof material, colour | `tools/scenery/facts.json` where a photograph or listing shows it | everything else is **by rule** from use, size and age, so **estimated**. Old means listed, or on the Ordnance Survey's 25 inch map of about 1906 |
 | Windows, doors | drawn by rule (`material.js`): fronts, backs, gable ends and walls joined to a neighbour are told apart from the map | **invented** pattern, except on landmarks |
 | Dormers | wherever the LiDAR stands clear of a fitted roof's slope | place, width and height measured; their windows and whether they are boxed or pitched are **made up** |

@@ -5,6 +5,7 @@ import numpy as np
 from shapely import contains_xy
 from shapely.affinity import rotate
 from shapely.geometry import Polygon, box
+from shapely.ops import unary_union
 
 
 def bearing_of(poly):
@@ -27,6 +28,64 @@ def lines(values, gap):
     return [sum(g) / len(g) for g in out]
 
 
+def bends(poly, slack=math.radians(6)):
+    """The bearings a footprint is laid out on, the longest first: a building that turns as it goes has several."""
+    found, p = [], list(poly.exterior.coords)
+    for (x0, y0), (x1, y1) in sorted(zip(p, p[1:]), key=lambda e: -math.dist(*e)):
+        a, length = math.atan2(y1 - y0, x1 - x0), math.hypot(x1 - x0, y1 - y0)
+        for g in found:
+            off = (a - g[0] + math.pi / 4) % (math.pi / 2) - math.pi / 4
+            if abs(off) < slack:
+                g[1] += length
+                g[0] += off * length / g[1]
+                break
+        else:
+            found.append([a, length])
+    return [g[0] for g in sorted(found, key=lambda g: -g[1]) if g[1] > max(6, 0.08 * poly.length)][:5]
+
+
+def turned(poly, most=12, least=2.2):
+    """Covers a footprint that turns as it goes: rectangles as split() makes, each on whichever of the footprint's
+    bearings covers most. Returns [(angle, (ox, oz), (x0, y0, x1, y1))]."""
+    o, left, out, grids = poly.centroid, poly, [], []
+    for a in bends(poly):
+        p = rotate(poly, -a, origin=o, use_radians=True)
+        xs, ys = lines([q[0] for q in p.exterior.coords], 0.9), lines([q[1] for q in p.exterior.coords], 0.9)
+        cells = [[box(xs[i], ys[j], xs[i + 1], ys[j + 1]) for j in range(len(ys) - 1)] for i in range(len(xs) - 1)]
+        inside = np.array([[p.intersection(c).area for c in row] for row in cells])
+        grids.append((a, xs, ys, cells, inside, np.outer(np.diff(xs), np.diff(ys))))
+    while len(out) < most and left.area > 0.03 * poly.area:
+        best = (0, None)
+        for a, xs, ys, cells, inside, area in grids:
+            p = rotate(left, -a, origin=o, use_radians=True)
+            todo = np.array([[p.intersection(c).area for c in row] for row in cells])
+            # what a rectangle newly covers, less what it covers outside the walls
+            I, T, A = (np.pad(m.cumsum(0).cumsum(1), ((1, 0), (1, 0))) for m in (inside, todo, area))
+            for i0 in range(len(xs) - 1):
+                for i1 in range(i0 + 1, len(xs)):
+                    if xs[i1] - xs[i0] < least:
+                        continue
+                    for j0 in range(len(ys) - 1):
+                        i, t, s = (m[i1, j0 + 1:] - m[i0, j0 + 1:] - m[i1, j0] + m[i0, j0] for m in (I, T, A))
+                        ok = (i > 0.9 * s) & (np.array(ys[j0 + 1:]) - ys[j0] >= least)
+                        score = np.where(ok, t + 0.15 * i - 2 * (s - i), 0)
+                        k = int(score.argmax())
+                        if score[k] > best[0] and t[k] > 2:
+                            best = (score[k], (a, (xs[i0], ys[j0], xs[i1], ys[j0 + 1 + k])))
+        if best[1] is None:
+            break
+        a, r = best[1]
+        out.append((a, (o.x, o.y), r))
+        left = left.difference(rotate(box(*r), a, origin=o, use_radians=True).buffer(0.01))
+    return out
+
+
+def missed(poly, plan):
+    """How much of a footprint and its blocks do not lie on each other, as a share of the footprint."""
+    roof = unary_union([rotate(box(*r), a, origin=o, use_radians=True) for a, o, r in plan])
+    return poly.symmetric_difference(roof).area / poly.area
+
+
 def split(poly, gap=0.7, least=1.4):
     """Covers a footprint with the fewest large rectangles on its own axis. They may overlap: the roofs of an L
     then cross at the corner and make the valley, as they do on the building. Returns (angle, [(x0, y0, x1, y1)])
@@ -45,7 +104,7 @@ def split(poly, gap=0.7, least=1.4):
                          for i in range(len(xs) - 1)]).reshape(len(xs) - 1, len(ys) - 1)
         area = np.outer(np.diff(xs), np.diff(ys))
         todo, rects = fill.copy(), []
-        while todo.any() and len(rects) < 9:
+        while todo.any() and len(rects) < 14:
             best = (0, None)
             for i0 in range(len(xs) - 1):
                 for j0 in range(len(ys) - 1):

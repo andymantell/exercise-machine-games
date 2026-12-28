@@ -1,7 +1,7 @@
 // Buildings from public/scenery/buildings.json: true footprints for walls, fitted roofs over them.
 import { Mesh } from './mesh.js';
 import { LAYER } from './textures.js';
-import { breaks, roofAt, roofFaces } from './roofs.js';
+import { breaks, corners, roofAt, roofFaces } from './roofs.js';
 
 export const lin = (hex) => [16, 8, 0].map((s) => { const c = ((hex >> s) & 255) / 255; return Math.round(255 * (c < 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)); });
 
@@ -56,6 +56,46 @@ export function unpack(row) {
 
 const hash = (n) => { const s = Math.sin(n * 12.9898) * 43758.5453; return s - Math.floor(s); };
 
+const within = (pts, x, z) => {
+  let odd = false;
+  for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+    const [ax, az] = pts[i], [bx, bz] = pts[j];
+    if (az > z !== bz > z && x < ((bx - ax) * (z - az)) / (bz - az) + ax) odd = !odd;
+  }
+  return odd;
+};
+
+// Walls inside the outline: where one roof ends above the next, the wall between them shows (a gable over a lower wing).
+function innerWalls(mesh, b, wall, seed) {
+  for (const k of b.blocks) {
+    const c = corners(k), others = b.blocks.filter((o) => o !== k);
+    for (let i = 0; i < 4; i++) {
+      const p = c[(i + 1) % 4], q = c[i], len = Math.hypot(q[0] - p[0], q[1] - p[1]), ts = [0, 1];
+      const nx = -(q[1] - p[1]) / len, nz = (q[0] - p[0]) / len; // out of the block
+      const at = (t, off) => [p[0] + (q[0] - p[0]) * t + nx * off, p[1] + (q[1] - p[1]) * t + nz * off];
+      const own = (t) => roofAt(k, ...at(t, 0)), next = (t) => Math.max(-1, ...others.map((o) => roofAt(o, ...at(t, 0.15), 0)));
+      for (const o of [...others, k]) breaks(o, at(0, 0.15), at(1, 0.15), ts);
+      for (let j = 0, n = b.outline.length; j < n; j++) { // where the outline crosses
+        const [ax, az] = b.outline[j], [bx, bz] = b.outline[(j + 1) % n], [px, pz] = at(0, 0.15), [qx, qz] = at(1, 0.15);
+        const d = (qx - px) * (bz - az) - (qz - pz) * (bx - ax), t = ((ax - px) * (bz - az) - (az - pz) * (bx - ax)) / d, s = ((ax - px) * (qz - pz) - (az - pz) * (qx - px)) / d;
+        if (t > 0 && t < 1 && s >= 0 && s <= 1) ts.push(t);
+      }
+      ts.sort((a, z) => a - z);
+      for (let j = ts.length - 1; j > 0; j--) { // where the two roofs cross
+        const a = ts[j - 1] + 1e-3, z = ts[j] - 1e-3, fa = own(a) - next(a), fz = own(z) - next(z);
+        if (z > a && fa * fz < 0) ts.splice(j, 0, a + ((z - a) * fa) / (fa - fz));
+      }
+      for (let j = 1; j < ts.length; j++) {
+        if ((ts[j] - ts[j - 1]) * len < 0.1) continue;
+        const a = ts[j - 1] + 1e-3, z = ts[j] - 1e-3, mid = (a + z) / 2, low = next(mid);
+        if (own(mid) - low < 0.15 || !within(b.outline, ...at(mid, 0.15))) continue;
+        const [ax, az] = at(ts[j - 1], 0), [bx, bz] = at(ts[j], 0), foot = (t) => (low < 0 ? b.foot : b.base + Math.min(next(t), own(t)) - 0.05);
+        mesh.poly([[ax, foot(a), az], [bx, foot(z), bz], [bx, b.base + own(z), bz], [ax, b.base + own(a), az]], { ...wall, seed, uv: (r) => [Math.hypot(r[0] - p[0], r[2] - p[1]), r[1] - b.base] });
+      }
+    }
+  }
+}
+
 // Adds a building to a mesh. y0 is its base; walls go down to `foot`, the lowest ground round it.
 export function addBuilding(mesh, b) {
   const { faces = '', dormers = [] } = b, wall = WALLS[b.wall], cover = COVERS[b.cover], pts = b.outline, n = pts.length, seed = Math.floor(hash(b.id) * 255);
@@ -73,13 +113,14 @@ export function addBuilding(mesh, b) {
     ts.sort((a, c) => a - c);
     const at = (t) => [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t];
     const height = ts.map((t) => { const [x, z] = at(Math.min(1 - 0.02 / len, Math.max(0.02 / len, t))), y = top(x, z); return y < 0 ? eaves : y; });
+    const low = Math.max(2, Math.min(...height)); // this wall's own eaves, which say how many floors of windows it has
     const bays = Math.max(1, Math.floor((len - 0.6) / 3)), side = edge(i), open = side ? b.open : 0;
     const door = side === 3 ? 1 + Math.floor(hash(b.id + 5) * bays) : side === 2 ? BACK : 0;
     for (let k = 1; k < ts.length; k++) {
       if (ts[k] - ts[k - 1] < 1e-4) continue;
       const [ax, az] = at(ts[k - 1]), [bx, bz] = at(ts[k]), u0 = ts[k - 1] * len;
       const strip = (a0, b0, a1, b1, look) => mesh.poly([[ax, a0, az], [bx, b0, bz], [bx, b1, bz], [ax, a1, az]], {
-        ...look, face: [len, Math.max(2, eaves)], open, seed: seed + i * 7, door,
+        ...look, face: [len, low], open, seed: seed + i * 7, door,
         uv: (r) => [u0 + Math.hypot(r[0] - ax, r[2] - az), r[1] - b.base],
       });
       const ya = b.base + height[k - 1], yb = b.base + height[k], first = b.base + eaves / 2;
@@ -87,6 +128,7 @@ export function addBuilding(mesh, b) {
       else strip(b.foot, b.foot, ya, yb, wall);
     }
   }
+  innerWalls(mesh, b, wall.hung ?? wall, seed);
   for (const k of b.blocks) for (const f of roofFaces(k)) mesh.poly(f.map(([x, y, z]) => [x, y + b.base, z]), cover);
   for (let i = 0; i < dormers.length; i += 5) { // x, z from the first corner, the way it faces, width, top above the base
     const [dx, dz, da, dw, dt] = dormers.slice(i, i + 5), c = Math.cos(da / 1000), s = Math.sin(da / 1000), x = pts[0][0] + dx / 10, z = pts[0][1] + dz / 10, w = dw / 20, y1 = dt / 10;
