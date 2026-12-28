@@ -1,4 +1,4 @@
-// Footpaths (tools/scenery/paths.py) for the ground's material: too narrow for its 4 m cells, so each point of the ground
+// Roads and footpaths (tools/scenery/paths.py) for the ground's material: too narrow for its 4 m cells, so each point of the ground
 // looks up the few pieces of path near it and measures how far off they are.
 import * as THREE from 'three';
 
@@ -30,19 +30,20 @@ export function pathTextures(paths) {
   return { cells: c, pieces: p, most };
 }
 
-// pathAt(xz, ragged, pixel): how much of the ground there is path, and its kind. ragged: how far its edge is moved, as a share of half its width; bare patches wider than a path fade out. pixel: m a pixel covers.
+// pathAt(xz, ragged, pixel): how much of the ground there is path, its kind, and how far off its middle as a share of half its width. ragged: how far
+// its edge is moved, as a share of that half (roads: hardly at all); bare patches wider than a path fade out. pixel: m a pixel covers.
 export const pathShader = (most) => `
 uniform highp sampler2D uPathCells; uniform highp sampler2D uPaths;
-vec2 pathAt(vec2 p, float ragged, float pixel) {
-  vec2 g = (p - vec2(${GRID.X0}.0, ${GRID.Z0}.0)) / ${GRID.CELL}.0, best = vec2(0.0);
+vec3 pathAt(vec2 p, float ragged, float pixel) {
+  vec2 g = (p - vec2(${GRID.X0}.0, ${GRID.Z0}.0)) / ${GRID.CELL}.0; vec3 best = vec3(0.0);
   if (g.x < 0.0 || g.y < 0.0 || g.x >= ${GRID.N}.0 || g.y >= ${GRID.N}.0) return best;
   vec2 cell = texelFetch(uPathCells, ivec2(g), 0).rg; int first = int(cell.x), n = int(cell.y);
   for (int i = 0; i < ${Math.max(1, most)}; i++) {
     if (i >= n) break;
     int at = (first + i) * 2; vec4 s = texelFetch(uPaths, ivec2(at % ${WIDE}, at / ${WIDE}), 0); vec2 w = texelFetch(uPaths, ivec2((at + 1) % ${WIDE}, (at + 1) / ${WIDE}), 0).rg;
-    vec2 d = s.zw - s.xy, o = p - s.xy; float off = length(o - d * clamp(dot(o, d) / max(dot(d, d), 1e-4), 0.0, 1.0)) + ragged * w.x;
-    float soft = min(max(pixel, 0.25 + max(0.0, w.x - 1.2)), 5.0), much = smoothstep(-0.5, 0.5, (w.x - off) / soft) * min(1.0, 2.0 * w.x / soft);
-    if (much > best.x) best = vec2(much, w.y);
+    vec2 d = s.zw - s.xy, o = p - s.xy; float off = length(o - d * clamp(dot(o, d) / max(dot(d, d), 1e-4), 0.0, 1.0)) + ragged * (w.y > 1.5 ? 0.12 : min(w.x, w.y == 1.0 ? 0.5 : 9.0));
+    float soft = min(max(pixel, 0.25 + (w.y == 0.0 ? max(0.0, w.x - 1.2) : 0.0)), 5.0), much = smoothstep(-0.5, 0.5, (w.x - off) / soft) * min(1.0, 2.0 * w.x / soft);
+    if (much > best.x) best = vec3(much, w.y, off / w.x);
   }
   return best;
 }`;

@@ -75,7 +75,7 @@ for key, values, name in (
         m &= rough < 2.2
     cover[m] = C[name]
 roads = [LineString(up(f["pts"])).buffer(w / 2) for f in feats["lines"] for w in [
-    float(f["tags"].get("width", 8)) if "aeroway" in f["tags"] else {"primary": 5.5, "tertiary": 5, "unclassified": 4.5, "residential": 5, "service": 4, "track": 3, "pedestrian": 4}.get(f["tags"].get("highway"), 0)] if w]
+    float(f["tags"].get("width", 8)) if "aeroway" in f["tags"] else 0] if w]           # other roads are lines drawn over the ground: paths.py
 cover[burn(roads) & land] = C["paved"]
 airfield = burn(tagged("aeroway", "aerodrome"))
 cover[airfield & (cover == C["rough"])] = C["grass"]
@@ -99,7 +99,7 @@ cover[under & (seabed <= 0.28)] = C["rock"]          # weed: the game puts it on
 cover[under & (seabed > 0.28) & (seabed <= 0.6)] = C["weedy"]
 
 for a in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "ground_traced.json")))["areas"]:
-    cover[burn([Polygon([(x, -z) for x, z in a["ring"]])]) & (cover != C["rock"])] = C[a["kind"]]
+    cover[burn([Polygon([(x, -z) for x, z in a["ring"]])]) & ((cover != C["rock"]) | (a["kind"] in ("shingle", "paved")))] = C[a["kind"]]
 
 # The game bares any wild ground this low to the rock, as on a shore. Behind a bank it is pasture.
 cover[hollow & np.isin(cover, [C[k] for k in ("rough", "grass", "heath", "bracken", "dune", "rock")])] = C["field"]
@@ -115,7 +115,10 @@ for name, i in C.items():
     if not m.any() or name == "weedy":
         continue
     share = (m & (height > 1)).reshape(n // k, k, n // k, k).mean((1, 3)).astype("f4")
+    broad = ndimage.uniform_filter(share, 5)
     share = ndimage.uniform_filter(share, 3) ** 4 * (share > 0)    # the pixel's neighbours count too: it is 10 m wide
+    if name == "grass":
+        share *= broad > 0.7                        # a lawn between roofs and a beach takes the colour of grass, not of what is round it
     pure = share > 0.6
     mean = np.median(s2[:, pure if pure.sum() > 20 else share > 0], 1)
     means[name] = mean.round(3).tolist()
@@ -124,6 +127,10 @@ for name, i in C.items():
     for band in range(3):
         c = ndimage.gaussian_filter(s2[band] * share, 1.6) / wsum * trust + mean[band] * (1 - trust)
         total[band][m] = ndimage.zoom(c, k, order=1, grid_mode=True, mode="nearest")[m]
+# A town garden's pixels are half roof and street: mostly the colour of grass, darker for its shrubs.
+g = cover == C["garden"]
+for band in range(3):
+    total[band][g] = 0.25 * total[band][g] + 0.75 * 0.85 * means["grass"][band]
 print({a: b for a, b in means.items()})
 print({name: int((cover == i).sum()) for name, i in C.items()})
 near = ndimage.distance_transform_edt(cover == 0, return_distances=False, return_indices=True)
