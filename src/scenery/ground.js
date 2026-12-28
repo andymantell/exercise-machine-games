@@ -160,9 +160,12 @@ export async function groundMaterial(env, stones = false) {
             lines = max(lines, (1.0 - smoothstep(0.02, 0.09, abs(wander - 1.32))) * smoothstep(0.34, 0.5, close.b * 0.6 + mid.r * 0.4));
             lines = max(lines, (1.0 - smoothstep(0.01, 0.045, abs(wander - 1.75))) * smoothstep(0.48, 0.6, close.b * 0.5 + mid.g * 0.5));
             lines = max(lines, (1.0 - smoothstep(0.01, 0.05, abs(wander - 2.2))) * smoothstep(0.46, 0.58, close.g * 0.5 + mid.r * 0.5));
-            float bits = mix(texture2D(uNoise, xz * 1.7).b * 0.5 + texture2D(uNoise, xz.yx * 0.9).g * 0.5, 0.6, smoothstep(30.0, 120.0, far)); // in shreds, close to
-            lines *= smoothstep(0.4, 0.56, bits + 0.15 * lines); bump = max(bump, lines * bits * 0.12);
-            d = mix(d, vec3(0.055, 0.042, 0.026) * (0.5 + 1.0 * bits), lines * 0.9); } // the strand line
+            // Close to, the weed lies in shreds with sand between, and dry sand is trodden all over in hollows a foot long.
+            float near = 1.0 - smoothstep(25.0, 90.0, far), shred = texture2D(uNoise, xz * vec2(1.7, 0.8)).b * 0.5 + texture2D(uNoise, xz.yx * vec2(0.45, 0.95)).g * 0.5;
+            float bits = mix(0.6, smoothstep(0.36, 0.62, shred), near); lines *= mix(1.0, smoothstep(0.5, 1.0, bits + 0.6 * lines), near);
+            float dry = near * (1.0 - wet) * (1.0 - smoothstep(0.0, 0.3, lines)); vec2 tread = cobbles(xz * vec2(2.9, 3.3) + (close.rg - 0.5) * 0.6);
+            float hollow = smoothstep(0.3, 1.0, tread.x) * smoothstep(0.42, 0.66, mid.b * 0.4 + close.g * 0.6); d *= 1.0 - 0.1 * hollow * dry; bump = max(bump, 0.0) - hollow * dry * 0.03;
+            d = mix(d, vec3(0.055, 0.041, 0.026) * (0.35 + 1.1 * bits), lines * 0.92); } // the strand line
           else if (kind == 2.0) { // cobbles and pebbles of pale granite, thrown up in banks: each a hand or two across
             vec2 big = cobbles(xz * 2.9), bit = cobbles(xz * 7.3 + 9.0); float whole = smoothstep(0.15, 0.4, big.x) * step(0.25, big.y), away = smoothstep(18.0, 70.0, far);
             vec2 one = mix(vec2(bit.x * 0.5, bit.y), vec2(0.35 + 0.65 * big.x, big.y), whole); float peb = mix(mix(texture2D(uNoise, xz * 0.83).g, texture2D(uNoise, xz.yx * 0.47).g, 0.4), 0.58, smoothstep(25.0, 140.0, far));
@@ -219,7 +222,7 @@ export async function groundMaterial(env, stones = false) {
           normal = normalize(abs(det) * normal - g * exp(-far * 0.02));
           if (pool > 0.0) { vec2 a = texture2D(uNoise, xz * 0.11 + uTime * vec2(0.021, 0.013)).rb, b = texture2D(uNoise, xz.yx * 0.37 - uTime * vec2(0.03, 0.017)).gb; normal = normalize(mix(normal, (viewMatrix * vec4((a.x + b.x - 1.0) * 0.09, 1.0, (a.y + b.y - 1.0) * 0.09, 0.0)).xyz, pool)); }
         }`)
-      .replace('#include <opaque_fragment>', `outgoingLight += diffuseColor.rgb * vec3(1.0, 0.9, 0.76) * dot(uSkyHorizon, vec3(0.333)) * 0.25; // light thrown back by the walls, sand and haze about it: shade is not black
+      .replace('#include <opaque_fragment>', `outgoingLight += diffuseColor.rgb * vec3(1.0, 0.9, 0.76) * dot(uSkyHorizon, vec3(0.333)) * (0.25 + 0.6 * smoothstep(0.12, 0.32, dot(diffuseColor.rgb, vec3(0.333)))); // light thrown back by the walls, haze and ground about it: shade is not black, least of all on pale sand
         if (pool > 0.0) { vec3 R = inverseTransformDirection(reflect(-normalize(vViewPosition), normal), viewMatrix); float F = 0.02 + 0.98 * pow(1.0 - clamp(dot(normalize(vViewPosition), normal), 0.0, 1.0), 5.0); outgoingLight = mix(outgoingLight, mix(uSkyHorizon, uSkyTop, sqrt(clamp(R.y, 0.0, 1.0))), F * pool); }
         #include <opaque_fragment>`);
   };

@@ -333,7 +333,7 @@ let hinted = false;
 // ---- a whole photo at once: laid over the 3D view, which is moved until the two agree
 let laid = null, laidAt = null, byHand = false, passing = false, away = false; // the line-up as it was put up, and whether it has been moved by hand since
 const rectOf = (p) => { const W = $('world').clientWidth, H = $('world').clientHeight, k = Math.min(W / p.w, H / p.h), w = p.w * k / W, h = p.h * k / H; return [(1 - w) / 2, (1 - h) / 2, (1 + w) / 2, (1 + h) / 2]; };
-function cover() { const p = photos.get(laid); if (!p) return; world.fade(away ? 0 : $('l-see').value / 100); const [l, t, r, b] = rectOf(p); Object.assign($('over').style, { left: `${l * 100}%`, top: `${t * 100}%`, width: `${(r - l) * 100}%`, height: `${(b - t) * 100}%`, opacity: away ? 0 : $('l-see').value / 100 }); }
+function cover() { const p = photos.get(laid); if (!p) return; world.fade(away ? 0 : $('l-see').value / 100); const [l, t, r, b] = rectOf(p); const box = { left: `${l * 100}%`, top: `${t * 100}%`, width: `${(r - l) * 100}%`, height: `${(b - t) * 100}%` }; Object.assign($('edge').style, box); Object.assign($('over').style, box, { opacity: away ? 0 : $('l-see').value / 100 }); } // its frame stays when the photo is faded right out
 const angle = () => 98 - $('l-lens').value, tall = (p) => { const [, t, , b] = rectOf(p); return b - t; }; // what the photo sees from top to bottom: further along the slider is a longer lens
 const setLens = () => { const p = photos.get(laid); if (p && world) world.lens(p.view?.round ? angle() : paneAngle(angle(), tall(p))); }; // whatever the shape of the window
 const angleIn = ({ view: v, shot, w, h }) => v?.angle ?? (v ? photoAngle(v.lens, v.rect[3] - v.rect[1]) : shot?.lens35 ? angleOf(shot.lens35, w, h) : 50);
@@ -341,8 +341,8 @@ function lay(id) {
   const was = laid; laid = id && shown && world && photos.has(id) ? id : null; $('lay').hidden = $('over').hidden = !laid; $('match').hidden = !!laid || !cur || !shown || !world; $('boxed').hidden = $('pins3').hidden = !!laid || !shown || !world;
   world?.hang(hung && !laid);
   if (!laid) { if (was && passing) world.wrap(null); else if (was) { world.wrap(null); world.asAt(null); world.lens(); card(); } return; }
-  const p = photos.get(id); choose(null); $('over').hidden = !!p.view?.round; world.wrap(p.view?.round ? blob(p.asset) : null, p); $('over').src = blob(p.asset); $('over').style.transform = p.view?.tilt ? `rotate(${-p.view.tilt}deg)` : ''; $('l-lens').value = 98 - angleIn(p); cover(); if (!p.view) setLens();
-  $('l-how').textContent = p.view ? 'Slide Photo to fade between the two. If it is off, move the 3D view until it fits, then save.' : p.shot?.at ? 'Started from where the file says it was taken, which can be 10 m or more out. Move the 3D view until it sits under the photo, then save.' : 'Move the 3D view until it sits under the photo, then save. Roughly is fine.';
+  const p = photos.get(id); choose(null); $('over').hidden = !!p.view?.round; world.wrap(p.view?.round ? blob(p.asset) : null, p); $('over').src = blob(p.asset); $('edge').style.transform = $('over').style.transform = p.view?.tilt ? `rotate(${-p.view.tilt}deg)` : ''; $('l-lens').value = 98 - angleIn(p); cover(); if (!p.view) setLens();
+  $('l-how').textContent = p.view ? 'Slide Photo to fade between the two. If it is off, move the 3D view until it fits, then save.' : p.shot?.at ? 'Started from where the file says it was taken, which can be 10 m or more out. Move the 3D view until it matches the photo, then save.' : 'Move the 3D view until it matches the photo, then save. Roughly is fine. Slide Photo to lay one over the other.';
   $('l-stop').textContent = p.view ? 'Close' : 'Cancel';
   $('l-save').disabled = !!p.view; laidAt = JSON.stringify(p.view || null); byHand = false;
   world.asAt(seaOf(p));
@@ -636,8 +636,19 @@ function follows() {
   if (id) { if (id !== cur) openAt(id); } else if (t) { show(null); flyTo([t], 70); choose(t.i); } else if (h) toast('That link is to something the map does not hold.');
 }
 const named = () => { const h = cur ? `#${num(photos.get(cur))}` : sel && !sel.startsWith('spot:') ? `#${sel.replace(':', '-')}` : ''; if (went && location.hash !== h) history.replaceState(null, '', h || location.pathname + location.search); };
-const arrive = () => { if (!went && ready && map) { went = true; if (location.hash) follows(); } };
+const arrive = async () => { if (went || !ready || !map) return; went = true; await back(); if (location.hash) follows(); };
 addEventListener('hashchange', follows);
+
+// Each link opens the page afresh, so the 3D view is put back as it was left: whether it was up, and where it looked from. `opening` stays set if it never came up, and then it is not tried again.
+const kept = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage[k] || 'null'); localStorage[k] = JSON.stringify(v); } catch { /* no store */ } return null; };
+async function back() {
+  const last = kept('place'); if (last?.eye?.length === 6 && last.eye.every(Number.isFinite) && last.shown && !shown && !kept('opening')) {
+    kept('opening', true); await three(true, null); if (world && shown) world.stand(last.eye);
+  }
+  kept('opening', false); setInterval(stay, 1000); addEventListener('pagehide', stay);
+}
+let stood = '';
+function stay() { if (shown && !world) return; const now = { shown, eye: world ? world.where() : kept('place')?.eye }, s = JSON.stringify(now); if (s !== stood) { stood = s; kept('place', now); } }
 document.fonts?.ready.then(draw);
 loadMap().catch(() => { $('total').textContent = 'The map did not load. Reload the page to try again.'; });
 connect().catch(failed);

@@ -8,6 +8,7 @@ import { WET, block, drain, guess, house, put, side, wallTop } from './westfront
 
 const PINK = { layer: LAYER.render, color: lin(0xe6d3c3) }, STONE = { layer: LAYER.squared, color: lin(0xb8a992) }, MIXED = { layer: LAYER.squared, color: lin(0xac9f8b) }, DUN = { layer: LAYER.render, color: lin(0xa89c8f) }, BAND = { layer: LAYER.squared, color: lin(0xb8ab9b) };
 const MOSSY = { layer: LAYER.slate, color: lin(0x6c6351) }, GREYSLATE = { layer: LAYER.slate, color: lin(0x696763) }, WEATHERED = { layer: LAYER.slate, color: lin(0x6d6a60) }, FELT = { layer: LAYER.concrete, color: lin(0x7d8181) }, SHADE = { layer: LAYER.render, color: lin(0x4a3f36) };
+const TERRACOTTA = { layer: LAYER.render, color: lin(0xa4583f) }, CREAM = { layer: LAYER.render, color: lin(0xe3d9bd) }, DARKSLATE = { layer: LAYER.slate, color: lin(0x45484b) };
 const RIGHT = { split: [0.64], vent: [0, 0] }, LEFT = { split: [0.3], vent: [0, 0] };
 const lid = new Frame(0, 0, 1, 0);
 
@@ -92,18 +93,49 @@ function bar(m) {
   const n = side(B, [207.6, -628.4]); m.wall(n.f, { u0: 0, u1: n.long, y0: foot, top: [[0, 4.1], [n.long, 4.1]], look: STONE });
 }
 
-const SLATE = { board: LOOK.white, gutter: LOOK.white, tiles: LOOK.lichen };
+// The hotel's white house: two windows that break the eaves under black-edged gablets.
+function gablets(m) {
+  const { f, long } = house(m, [197.4, -622.8], [202.2, -615.4], 4.6, { y0: 2, eave: 10.5, ridge: 14.1, look: WALLS.white, cover: GREYSLATE, back: (n) => guess(n, 3.4, 1.4, [0, 2.8, 5.2]).map((h) => ({ ...h, u0: h.u0 - n, u1: h.u1 - n })), ends: [[], [win(-0.5, 0.5, 7.2, 8.5, 2)]],
+    front: () => [...[0.8, 4.2].map((u) => ({ ...win(u, u + 1.6, 9.15, 10.4, { split: [0.33, 0.66], vent: [0.55, 0.55, 0.55] }), sill: true })), win(1.5, 2.6, 6.9, 8.1, 2), win(4.4, 5.3, 6.0, 8.1, 'door')] });
+  for (const u of [1.6, 5.0]) {
+    const w = 1.25, y = 10.45, peak = 11.45, o = 4.62;
+    m.flat(f, [[u - w, o, y], [u + w, o, y], [u, o, peak]], [0, 1, 0], WALLS.white);
+    for (const s of [1, -1]) { m.flat(f, [[u, o + 0.2, peak + 0.1], [u, o - 1.6, peak + 0.1], [u + s * (w + 0.15), o - 0.1, y - 0.03], [u + s * (w + 0.15), o + 0.2, y - 0.03]], [s, 0, 1], GREYSLATE); m.flat(f, [[u, o + 0.2, peak - 0.08], [u, o + 0.2, peak + 0.1], [u + s * (w + 0.15), o + 0.2, y - 0.03], [u + s * (w + 0.15), o + 0.2, y - 0.21]], [0, 1, 0], LOOK.black); }
+  }
+  for (const u of [0.5, 2.9, long - 0.1]) drain(m, f, u, 4.6, 6.3, 10.2); m.chimney(f, { u: 2.6, o: -0.7, y0: 13, y1: 14.3, l: 0.8, w: 1.0, look: WALLS.bluegrey, pots: 0 });
+}
+
+// The house next to it: a black bay of glass doors on the terrace, a black dormer above, a great rendered stack.
+function blackBay(m) {
+  const { f } = house(m, [197.9, -613.2], [205.4, -604.3], 4.7, { y0: 2, eave: 9.95, ridge: 13.2, look: WALLS.white, cover: MOSSY, front: () => [win(5.2, 6.3, 7.4, 8.6, 2), win(8.4, 9.5, 7.4, 8.6, 2)], back: (n) => guess(n, 3.4, 1.4, [0, 2.8]).map((h) => ({ ...h, u0: h.u0 - n, u1: h.u1 - n })) });
+  m.box(f, 0.05, 2.85, 4.7, 5.35, 6.4, 9.9, LOOK.black, { under: true }); m.window(f, 5.36, { u0: 0.4, u1: 1.15, y0: 6.6, y1: 9.65, style: 1 }); m.window(f, 5.36, { u0: 1.45, u1: 2.5, y0: 6.6, y1: 9.65, style: 1 });
+  m.box(f, 3.3, 4.6, 4.7, 5.3, 8.9, 9.8, { layer: LAYER.sheet, color: lin(0x9ba3a8) }, { under: true });
+  m.dormer(f, 3.7, { u0: 1.75, u1: 2.75, y0: 10.9, y1: 12.15, peak: 0.6, into: 3.2, wide: 0.24, style: { split: [0.5], vent: [0.5, 0.5] }, look: LOOK.black, cheeks: LOOK.black, cover: MOSSY, foot: 0.3 });
+  m.chimney(f, { u: 3.2, o: -0.2, y0: 12, y1: 14.0, l: 1.0, w: 2.6, look: { layer: LAYER.render, color: lin(0xb3b2ab) }, pots: 0 }); if (m.level > 1) for (const u of [2.3, 2.8, 3.3, 3.9]) m.mesh.bar(f.at(u, -0.2, 14.1), f.at(u, -0.2, 14.55), 0.12, TERRACOTTA, 8);
+}
+
 export const MIDDLE = {
   992434330: (mesh, level, b, Maker) => prow(new Maker(mesh, level)),
   992434325: (mesh, level, b, Maker) => tall(new Maker(mesh, level)),
-  992434324: { edit: (b) => ({ ...b, blocks: b.blocks.map((k, i) => (i ? { ...k, x: k.x + 0.4, z: k.z - 0.4, w: k.w - 1.1 } : { ...k, cover: GREYSLATE })) }) }, // the flat part stops at the wall of the house, not under its roof
-  2326999221: { edit: (b) => ({ ...b, blocks: b.blocks.map((k) => ({ ...k, cover: MOSSY })) }) },
+  // The long house on Hugh Street behind the bar: six gabled dormers, white and cream by turns. Its flat part stops at the wall, not under the roof.
+  992434324: {
+    edit(b) {
+      const fronts = []; for (let i = 0; i < b.fronts.length; i += 6) if (b.fronts[i + 5] < 70) fronts.push(...b.fronts.slice(i, i + 6));
+      return { ...b, dormers: [], fronts, blocks: b.blocks.map((k, i) => (i ? { ...k, x: k.x + 0.4, z: k.z - 0.4, w: k.w - 1.1 } : { ...k, cover: GREYSLATE })), trim: { board: LOOK.white, gutter: LOOK.black, tiles: TERRACOTTA } };
+    },
+    add(m) {
+      const { f } = side([222, -594.1], [209, -607.1]);
+      [2.5, 5.0, 8.6, 11.5, 14.9, 17.7].forEach((u, i) => m.dormer(f, -1.15, { u0: u - 0.42, u1: u + 0.42, y0: 10.45, y1: 11.45, peak: 0.55, into: 2.2, wide: 0.2, style: { split: [], vent: [0.5] }, look: i < 3 ? LOOK.white : CREAM, cheeks: DARKSLATE, cover: GREYSLATE, foot: 0.35 }));
+    },
+  },
+  2326999221: (mesh, level, b, Maker) => gablets(new Maker(mesh, level)),
+  232699922: (mesh, level, b, Maker) => blackBay(new Maker(mesh, level)),
   2326999225: (mesh, level, b, Maker) => bar(new Maker(mesh, level)),
 };
 
 // Finishing touches to the houses beside it that townbeach.js makes: their gable windows, the white wall and the red door in the gap.
 export const GABLE = [[268.6, -582.95, 8.45, 1.1, 1.05, 1], [269.3, -584.8, 8.4, 1.0, 1.1, 2], [268.6, -583, 5.9, 1.0, 1.1, 2], [269.4, -585.1, 3.9, 1.1, 0.75, 1]]; // [x, z, y, wide, high, kind]
-export { PINK, STONE as BROWNSTONE, MOSSY, GREYSLATE, SLATE, put };
+export { PINK, STONE as BROWNSTONE, MOSSY, GREYSLATE, put };
 export function porch(m) { // between the stone house and the flats: white render over a lean-to of slate with a red door
   const w = side([306.15, -580.3], [303.35, -567.8]); // the house's side wall, left end nearest the sea
   m.wall(w.f, { u0: 0, u1: w.long, o: 0.05, y0: 2.4, top: [[0, 10], [w.long, 10]], look: WALLS.white, holes: [win(4.2, 5.2, 8.3, 9.6, { split: [], vent: [0.8] }), win(4.1, 5.2, 5.75, 6.9, { split: [], vent: [0.8] })] });
