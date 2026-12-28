@@ -1,0 +1,109 @@
+// What stands and grows in a garden: flax, agapanthus, cabbage palms, tables, loungers. Each is made of leaves and boards
+// in the shared mesh (mesh.js), so it runs in the worker. level 1 is a plainer one of each.
+import { lin, LOOK } from './parts.js';
+import { LAYER } from './textures.js';
+
+const flat = (hex) => ({ layer: LAYER.render, color: lin(hex) }), WOOD = { layer: LAYER.boards, color: lin(0x4a2e22) }, WHITE = flat(0xf4f3ee), STEM = flat(0x7c8f4a);
+const GREENS = [0x5d7434, 0x6c8038, 0x4c6630, 0x7d8a45, 0x566b3a].map(flat);
+const rand = (n) => { const s = Math.sin(n * 12.9898 + 4.1) * 43758.5453; return s - Math.floor(s); };
+const unit = (x, y, z) => { const l = Math.hypot(x, y, z) || 1; return [x / l, y / l, z / l]; };
+
+// A strap leaf from a point, leaning out along `a`, arching over: `long` metres, `wide` at its broadest.
+function strap(m, x, y, z, a, { long, wide, lean, droop, look, tip = 1, bits = 3 }) {
+  const c = Math.cos(a), s = Math.sin(a); let r = 0, h = 0, t = lean, was = null;
+  for (let i = 0; i <= bits; i++) {
+    const k = i / bits, w = (i === bits ? 0.012 : wide * (0.55 + 0.9 * k * (1 - k) * 1.8)) / 2, p = [x + c * r, y + h, z + s * r], q = [[p[0] - s * w, p[1], p[2] + c * w], [p[0] + s * w, p[1], p[2] - c * w]], d = (0.42 + 0.68 * k) * (i === bits ? tip : 1);
+    if (was) m.blade([was.q[0], was.q[1], q[1], q[0]], unit(c * 0.55, 0.85, s * 0.55), look, [was.d, was.d, d, d]);
+    was = { q, d }; r += Math.sin(t) * (long / bits); h += Math.cos(t) * (long / bits); t += droop;
+  }
+}
+
+const PLANTS = {
+  flax(m, x, y, z, size, seed, fine) {
+    const n = fine ? 54 : 14;
+    for (let i = 0; i < n; i++) {
+      const q = rand(seed + i), a = i * 2.4 + q, r = 0.22 * size * Math.sqrt(i / n), warm = rand(seed + i * 3) ;
+      strap(m, x + Math.cos(a) * r, y - 0.05, z + Math.sin(a) * r, a, { long: size * (0.75 + 0.45 * q), wide: (fine ? 0.075 : 0.14) * size * 0.75, lean: 0.12 + 0.75 * (i / n) + 0.15 * q, droop: 0.1 + 0.28 * rand(seed + i * 7), look: flat(warm < 0.3 ? 0xa58a3c : warm < 0.55 ? 0x8f9142 : warm < 0.7 ? 0xa9703a : 0x707d38), tip: 1.1 });
+    }
+  },
+  agapanthus(m, x, y, z, size, seed, fine) {
+    const n = fine ? 18 : 7;
+    for (let i = 0; i < n; i++) { const q = rand(seed + i), a = i * 2.4 + q; strap(m, x + Math.cos(a) * 0.08, y - 0.03, z + Math.sin(a) * 0.08, a, { long: size * (0.6 + 0.3 * q), wide: fine ? 0.055 : 0.13, lean: 0.35 + 0.5 * rand(seed + i * 5), droop: 0.42, look: GREENS[(i + (seed | 0)) % 2 ? 0 : 1] }); }
+    for (let i = 0; i < (fine ? 4 : 1); i++) { // a round head of small blue flowers on a tall stem; some white
+      if (rand(seed + i * 9) < 0.25) continue;
+      const a = rand(seed + i * 4) * 6.28, r = 0.3 * size, h = size * (1.0 + 0.3 * rand(seed + i * 11)), p = [x + Math.cos(a) * r, y + h, z + Math.sin(a) * r], look = flat(rand(seed) < 0.12 ? 0xe9e8e4 : 0x8a86cc);
+      if (fine) { m.blade([[x - 0.01, y, z], [x + 0.01, y, z], [p[0] + 0.008, p[1], p[2]], [p[0] - 0.008, p[1], p[2]]], [0, 1, 0], STEM); m.blade([[x, y, z - 0.01], [x, y, z + 0.01], [p[0], p[1], p[2] + 0.008], [p[0], p[1], p[2] - 0.008]], [0, 1, 0], STEM); }
+      for (let k = 0; k < (fine ? 14 : 4); k++) { const u = rand(seed + k * 3 + i) * 2 - 0.9, b = k * 2.4, e = Math.sqrt(Math.max(0, 1 - u * u)), R = 0.085, d = [Math.cos(b) * e, u, Math.sin(b) * e], w = fine ? 0.032 : 0.07, o = [p[0] + d[0] * R, p[1] + d[1] * R, p[2] + d[2] * R]; m.blade([[o[0] - d[2] * w, o[1] - w, o[2] + d[0] * w], [o[0] + d[2] * w, o[1] - w, o[2] - d[0] * w], [o[0] + d[0] * w, o[1] + w * 1.2, o[2] + d[2] * w]], unit(d[0], d[1] + 0.5, d[2]), look, [0.8, 0.8, 1.15]); }
+    }
+  },
+  // A bush: a dark lump inside a coat of leaves.
+  bush(m, x, y, z, size, seed, fine, tint = GREENS, low = 0.72) {
+    const R = size * 0.62, H = size * low, sides = fine ? 8 : 6, dark = { layer: LAYER.render, color: lin(0x2c3a1c) }, dome = (i, k, s = 0.86) => { const a = (i / sides) * 6.2832 + seed, e = [1, 0.86, 0.5][k], j = 0.85 + 0.3 * rand(seed + i % sides + k * 9); return [x + Math.cos(a) * R * e * s * j, y - 0.15 + H * [0, 0.6, 0.93][k] * s, z + Math.sin(a) * R * e * s * j]; };
+    for (let i = 0; i < sides; i++) { for (let k = 0; k < 2; k++) m.poly([dome(i + 1, k), dome(i, k), dome(i, k + 1), dome(i + 1, k + 1)], dark); m.poly([dome(i + 1, 2), dome(i, 2), [x, y + H * 0.88, z]], dark); }
+    const n = Math.round((fine ? 150 : 34) * Math.min(1.6, size * size + 0.35)), w0 = (fine ? 0.085 : 0.2) * (0.6 + 0.4 * size);
+    for (let i = 0; i < n; i++) {
+      const u = (i + 0.5) / n, a = i * 2.39996 + seed, e = Math.sqrt(1 - u * u), d = [Math.cos(a) * e, u, Math.sin(a) * e], j = 0.86 + 0.26 * rand(seed + i), p = [x + d[0] * R * j, y - 0.05 + d[1] * H * j, z + d[2] * R * j], t = rand(seed + i * 3) * 6.28, w = w0 * (0.7 + 0.7 * rand(seed + i * 5));
+      const s = [Math.cos(t), 0.35 * Math.sin(t * 3), Math.sin(t)], v = unit(d[0] * 0.5 - s[2] * 0.4, 0.75, d[2] * 0.5 + s[0] * 0.4), look = tint[(i * 7 + (seed * 10 | 0)) % tint.length], k = (0.5 + 0.6 * u) * (j - 0.12);
+      m.blade([[p[0] - s[0] * w * 0.5, p[1] - s[1] * w * 0.5, p[2] - s[2] * w * 0.5], [p[0] + s[0] * w * 0.5, p[1] + s[1] * w * 0.5, p[2] + s[2] * w * 0.5], [p[0] + v[0] * w * 1.5, p[1] + v[1] * w * 1.5, p[2] + v[2] * w * 1.5]], unit(d[0], d[1] + 0.35, d[2]), look, [k * 0.7, k * 0.7, k * 1.25]);
+    }
+  },
+  creeper(m, x, y, z, size, seed, fine) { PLANTS.bush(m, x, y, z, size * 1.25, seed, fine, [0x6f8a3a, 0x8a9a44, 0x5f7a34, 0xa08a48, 0x7d9a48].map(flat), 0.3); },
+  gazania(m, x, y, z, size, seed, fine) { PLANTS.bush(m, x, y, z, size, seed, fine, [0x7a8a5a, 0xf0b020, 0x6a7a48, 0xe99a18, 0x8a9468].map(flat), 0.34); },
+  mesem(m, x, y, z, size, seed, fine) { PLANTS.bush(m, x, y, z, size, seed, fine, [0x5f7a40, 0xd25fa8, 0x708a4a, 0xc85098].map(flat), 0.34); },
+  // The cabbage palm of these gardens: a bare trunk that forks, a ball of narrow leaves on each head, dead ones hanging under.
+  cordyline(m, x, y, z, size, seed, fine) {
+    const bark = { layer: LAYER.rubble, color: lin(0x8a7a66) }, fork = size * 0.62, heads = size > 3.4 ? 3 : size > 3.1 ? 2 : 1;
+    m.bar([x, y - 0.2, z], [x, y + fork, z], 0.1, bark, 7);
+    for (let h = 0; h < heads; h++) {
+      const a = (h / heads) * 6.28 + seed, r = heads > 1 ? 0.45 : 0.05, t = [x + Math.cos(a) * r, y + size * (0.9 + 0.12 * rand(seed + h)), z + Math.sin(a) * r];
+      m.bar([x, y + fork - 0.05, z], t, 0.07, bark, 6);
+      const n = fine ? 80 : 20;
+      for (let i = 0; i < n; i++) { const k = i / n, q = rand(seed + i + h * 50), dead = k > 0.88; strap(m, ...t, i * 2.4, { long: 0.75 + 0.3 * q, wide: fine ? 0.05 : 0.12, lean: 0.1 + 2.3 * k * k + 0.15 * q, droop: dead ? 0.35 : 0.16, look: dead ? flat(0x9a7f52) : GREENS[q < 0.5 ? 1 : 3] }); }
+    }
+  },
+};
+
+const THINGS = {
+  table(m, x, y, z, size, turn, fine) {
+    m.lathe({ x, z, sides: fine ? 16 : 8, rings: [[0.66, y + 0.69], [0.68, y + 0.71], [0.68, y + 0.735]], ...WOOD });
+    if (fine) for (let i = 0; i < 4; i++) m.bar([x + Math.cos(i * 1.571) * 0.42, y - 0.1, z + Math.sin(i * 1.571) * 0.42], [x + Math.cos(i * 1.571) * 0.42, y + 0.7, z + Math.sin(i * 1.571) * 0.42], 0.035, WOOD, 4);
+    for (let i = 0; i < 4; i++) {
+      const a = turn + i * 1.571, c = Math.cos(a), s = Math.sin(a), r = 0.98, at = (o, u) => [x + c * (r + o) - s * u, z + s * (r + o) + c * u], [cx, cz] = at(0, 0);
+      m.box({ x: cx, z: cz, a, l: 0.46, w: 0.48, y0: y + 0.41, y1: y + 0.45, ...WOOD });
+      if (!fine) { const [bx, bz] = at(0.22, 0); m.box({ x: bx, z: bz, a, l: 0.04, w: 0.48, y0: y - 0.1, y1: y + 0.95, ...WOOD }); continue; }
+      for (const o of [-0.2, 0.21]) for (const u of [-0.21, 0.21]) { const [lx, lz] = at(o, u); m.box({ x: lx, z: lz, a, l: 0.05, w: 0.05, y0: y - 0.1, y1: y + (o > 0 ? 0.95 : 0.64), ...WOOD }); }
+      for (const u of [-0.23, 0.23]) { const [lx, lz] = at(0, u); m.box({ x: lx, z: lz, a, l: 0.46, w: 0.06, y0: y + 0.62, y1: y + 0.65, ...WOOD }); }
+      const [bx, bz] = at(0.21, 0); m.box({ x: bx, z: bz, a, l: 0.035, w: 0.46, y0: y + 0.84, y1: y + 0.95, ...WOOD });
+      for (const u of [-0.12, 0, 0.12]) { const [lx, lz] = at(0.21, u); m.box({ x: lx, z: lz, a, l: 0.025, w: 0.06, y0: y + 0.45, y1: y + 0.85, ...WOOD }); }
+    }
+  },
+  lounger(m, x, y, z, size, a, fine) {
+    const c = Math.cos(a), s = Math.sin(a), P = (u, v, h) => [x + c * u - s * v, y + h, z + s * u + c * v];
+    for (const [u0, h0, u1, h1] of [[-0.95, 0.32, 0.25, 0.32], [0.25, 0.32, 0.85, 0.75]]) for (let i = 0, n = fine ? 6 : 1; i < n; i++) { const g = fine ? 0.82 : 1, k0 = i / n, k1 = (i + g) / n, q = (k) => [u0 + (u1 - u0) * k, h0 + (h1 - h0) * k]; const [a0, b0] = q(k0), [a1, b1] = q(k1); m.blade([P(a0, -0.3, b0), P(a0, 0.3, b0), P(a1, 0.3, b1), P(a1, -0.3, b1)], [0, 1, 0], WHITE); }
+    if (fine) for (const u of [-0.8, 0.3]) for (const v of [-0.28, 0.28]) m.bar(P(u, v, -0.05), P(u, v, 0.32), 0.022, WHITE, 4);
+  },
+  parasol(m, x, y, z, high, r) { // of thatch, on a post
+    const straw = { layer: LAYER.boards, color: lin(0x8d7c60) }, n = 14, R = (i, k) => { const a = (i / n) * 6.2832; return [x + Math.cos(a) * r * k, y + high - 0.62 * k - 0.1 * k * k + (k > 0.9 ? 0.05 * (rand(i % n + x) - 0.5) : 0), z + Math.sin(a) * r * k]; };
+    m.bar([x, y - 0.1, z], [x, y + high - 0.1, z], 0.045, WOOD, 6);
+    for (let i = 0; i < n; i++) { m.poly([R(i + 1, 1), R(i, 1), R(i, 0.5), R(i + 1, 0.5)], straw); m.poly([R(i + 1, 0.5), R(i, 0.5), [x, y + high + 0.08, z]], straw); m.poly([R(i, 1), R(i + 1, 1), [x, y + high - 0.25, z]], { ...straw, color: lin(0x4e4334) }); }
+  },
+  flagpole(m, x, y, z, high) {
+    m.bar([x, y - 0.2, z], [x, y + high, z], 0.045, WHITE, 8); m.box({ x, z, l: 0.13, w: 0.13, y0: y + high, y1: y + high + 0.1, ...WHITE });
+    // The union flag, blowing off to the south east as it was: 1.6 m by 0.8, in strips with a wave in them.
+    const L = 1.6, H = 0.8, nx = 32, ny = 16, y0 = y + high - 1, RED = lin(0xb8202e), BLUE = lin(0x1c2f66), W = lin(0xf0f0ee), at = (i, j) => { const u = (i / nx) * L, w = Math.sin(u * 5) * 0.09 * (u / L + 0.3); return [x + 0.05 + u * 0.82 - w * 0.57, y0 + (j / ny) * H - u * 0.22, z + u * 0.57 + w * 0.82]; };
+    for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) {
+      const u = (((i + 0.5) / nx) * 2 - 1) * 2, v = ((j + 0.5) / ny) * 2 - 1, d = Math.abs(Math.abs(u) - 2 * Math.abs(v)) / 2.236, c = Math.min(Math.abs(u), Math.abs(v));
+      m.blade([at(i, j), at(i + 1, j), at(i + 1, j + 1), at(i, j + 1)], [0, 1, 0], { layer: LAYER.render, color: c < 0.2 ? RED : c < 0.34 ? W : d < 0.07 ? RED : d < 0.2 ? W : BLUE });
+    }
+  },
+  buoy(m, x, y, z, size) { m.box({ x, z, a: 0.4, l: size, w: 0.25, y0: y + 0.4, y1: y + 0.4 + size * 1.2, layer: LAYER.render, color: lin(0xd8262a) }); m.bar([x, y - 0.3, z], [x, y + 0.5, z], 0.05, LOOK.black, 5); },
+  stone(m, x, y, z, size) { m.lathe({ x, z, sides: 7, rings: [[size, y - 0.2], [size * 1.05, y + size * 0.35], [size * 0.75, y + size * 0.8], [size * 0.25, y + size * 0.95]], layer: LAYER.concrete, color: lin(0xb3a284) }); },
+};
+
+export function plant(mesh, rows, level) {
+  const fine = level > 1;
+  for (const [kind, x, z, y, size, turn] of rows) {
+    if (THINGS[kind]) THINGS[kind](mesh, x, y, z, size, turn, fine);
+    else PLANTS[kind](mesh, x, y, z, size, rand(x * 3.1 + z * 7.7) * 50, fine);
+  }
+}

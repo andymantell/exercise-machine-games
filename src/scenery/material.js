@@ -12,6 +12,7 @@ float hash1(float n) { return fract(sin(n * 91.345) * 47453.5453); }
 float inBox(vec2 p, vec2 h, vec2 px) { vec2 d = smoothstep(-px, px, h - abs(p)); return d.x * d.y; }
 // Windows and doors: x glass, y frame, z door, w shade under the lintel. p is metres along and up the wall.
 vec4 openings(vec2 p, vec2 face, float type, float seed, float door, vec2 px) {
+  if (type > 6.5) return vec4(1.0, 0.0, 0.0, smoothstep(face.y - 0.22, face.y, p.y) * 0.8); // bare glass: its frame is made (parts.js)
   if (type > 5.5) { // a window or door read off a photograph, filling its piece of wall: door says which (tools/scenery/place.py)
     float style = floor(door / 10.0 + 0.01), lights = max(1.0, door - style * 10.0); vec2 h = face * 0.5, c = p - h;
     if (style > 1.5 && style < 2.5) { float d = inBox(c + vec2(0.0, 0.03), h - vec2(0.07, 0.04), px); return vec4(0.0, 1.0 - d, d, 0.0); }
@@ -63,6 +64,7 @@ export function sceneryMaterial(env, textures) {
       .replace('#include <color_fragment>', `
         vec4 tex = texture(uStone, vec3(vWall * 0.25, floor(vKind.x + 0.5)));
         vec3 stone = vColor.rgb * tex.r * 1.275 * mix(vec3(0.93, 0.98, 1.08), vec3(1.07, 1.01, 0.9), tex.g);
+        if (vKind.x < 0.5) stone *= mix(vec3(0.8, 0.94, 1.16), vec3(1.2, 0.98, 0.74), tex.g); // field stone runs from grey through buff to rust
         vec2 px = max(fwidth(vWall), vec2(1e-4));
         float shine = 0.0;
         if (vKind.y > 0.5) {
@@ -70,7 +72,13 @@ export function sceneryMaterial(env, textures) {
           float s = floor(vKind.z + 0.5), dc = hash1(s + 9.0);
           vec3 trim = vec3(0.82), wood = dc < 0.3 ? vec3(0.03, 0.09, 0.2) : dc < 0.55 ? vec3(0.03, 0.12, 0.08) : dc < 0.75 ? vec3(0.6) : vec3(0.16, 0.08, 0.04);
           stone = mix(stone, trim, o.y); stone = mix(stone, wood, o.z);
-          stone = mix(stone, vec3(0.015, 0.02, 0.025) * (1.0 - 0.6 * o.w), o.x); shine = o.x * (1.0 - 0.7 * o.w);
+          vec3 room = vec3(0.015, 0.02, 0.025) * (1.0 - 0.6 * o.w);
+          if (vKind.y > 6.5) { // curtains drawn back to each side, in most rooms
+            float side = min(vWall.x, vFace.x - vWall.x), full = 0.12 + 0.2 * hash1(s + 2.0), fold = 0.75 + 0.25 * sin(vWall.x * 55.0);
+            float cloth = step(0.3, hash1(s + 4.0)) * step(0.7, vFace.x) * (1.0 - smoothstep(full - 0.03, full + 0.03, side + 0.05 * sin(vWall.y * 2.0)));
+            room = mix(room, vec3(0.3, 0.29, 0.26) * fold * (1.0 - 0.6 * o.w), cloth);
+          }
+          stone = mix(stone, room, o.x); shine = o.x * (1.0 - 0.7 * o.w);
           tex.ba = mix(tex.ba, vec2(0.5), clamp(o.x + o.y, 0.0, 1.0));
         }
         diffuseColor.rgb = stone;`)
@@ -87,7 +95,7 @@ export function sceneryMaterial(env, textures) {
       .replace('#include <opaque_fragment>', `
         if (shine > 0.0) {
           vec3 V = normalize(vViewPosition), R = inverseTransformDirection(reflect(-V, normal), viewMatrix);
-          float F = 0.05 + 0.95 * pow(1.0 - max(dot(normal, V), 0.0), 5.0);
+          float f0 = vKind.y > 6.5 ? 0.13 : 0.05, F = f0 + (1.0 - f0) * pow(1.0 - max(dot(normal, V), 0.0), 5.0);
           outgoingLight += mix(uSkyHorizon, uSkyTop, clamp(R.y, 0.0, 1.0)) * F * shine * (R.y > -0.05 ? 1.0 : 0.3);
         }
         // Light thrown back up by sand, granite and grass: warm, and what keeps a wall in shade from going blue.

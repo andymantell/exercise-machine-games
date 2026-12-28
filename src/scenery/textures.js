@@ -33,8 +33,29 @@ function stones(x, y, rows, across, jitter, joint, k) {
   return [edge, 0.62 + 0.55 * hash(id, 3, k), hash(id, 5, k), edge];
 }
 
+// Stones of very different sizes packed together: [how far in from the joint, 0 to 1, which stone]. Each stone has its own reach and its own flatness.
+function packed(x, y, rows, across, k) {
+  let best = 9, second = 9, id = 0;
+  const j0 = Math.floor(y * rows), a = (4 / across) / (4 / rows);
+  for (let dj = -2; dj <= 2; dj++) {
+    const j = wrap(j0 + dj, rows), off = hash(j, 7, k), i0 = Math.floor(x * across - off);
+    for (let di = -1; di <= 1; di++) {
+      const i = wrap(i0 + di, across), size = hash(i, j, k + 3), reach = 0.55 + 0.95 * size * size;
+      const cx = i0 + di + 0.5 + off + (hash(i, j, k + 1) - 0.5) * 0.75, cy = j0 + dj + 0.5 + (hash(i, j, k + 2) - 0.5) * 0.7;
+      const dx = (x * across - cx) * a * 0.62, dy = y * rows - cy, d = Math.sqrt(Math.sqrt(dx * dx * dx * dx + dy * dy * dy * dy)) / reach;
+      if (d < best) { second = best; best = d; id = i + j * 97; } else if (d < second) second = d;
+    }
+  }
+  return [step(0.02, 0.2, second - best), id];
+}
+
 const RULES = {
-  rubble: (x, y) => { const [h, b, w, e] = stones(x, y, 16, 11, 0.7, 0.16, 1), g = fbm(x, y, 32, 5); return [h * 0.05 + g * 0.012, (0.5 + 0.5 * e) * b * (0.72 + 0.5 * g), w]; },
+  rubble: (x, y) => {
+    // Field stone of all sizes, the joints raked back: broad lumps with thin ones packed between. Its edges wander, its faces are rough and flecked.
+    const wx = (noise(x * 24, y * 24, 24, 7) - 0.5) * 0.012, wy = (noise(x * 24, y * 24, 24, 8) - 0.5) * 0.009;
+    const [e, id] = packed(x + wx, y + wy, 25, 14, 1), g = fbm(x, y, 40, 5), f = noise(x * 256, y * 256, 256, 6), lump = hash(id, 9, 1);
+    return [Math.min(e * 1.3, 1) * (0.03 + 0.018 * lump) + g * 0.012 + f * 0.0016, (0.42 + 0.58 * e) * (0.6 + 0.55 * hash(id, 3, 1)) * (0.74 + 0.36 * g + 0.16 * f), 0.5 * (1 - e) + e * (0.75 * hash(id, 5, 1) + 0.5 * g - 0.12)];
+  },
   ashlar: (x, y) => { const [h, b, w, e] = stones(x, y, 12, 6, 0.1, 0.05, 11), g = fbm(x, y, 64, 15); return [h * 0.015 + g * 0.008, (0.75 + 0.25 * e) * (0.75 + 0.25 * b) * (0.8 + 0.4 * g), w * 0.6 + 0.2]; },
   limewash: (x, y) => { const [h] = stones(x, y, 16, 11, 0.7, 0.4, 1), g = fbm(x, y, 8, 25); return [h * 0.03, 0.9 + 0.08 * h - 0.14 * g * g, 0.5]; },
   render: (x, y) => { const g = fbm(x, y, 4, 35), f = fbm(x, y, 64, 36); return [f * 0.004, 0.94 - 0.12 * g * g + 0.05 * f, 0.5]; },

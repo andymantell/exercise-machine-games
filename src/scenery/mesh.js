@@ -22,6 +22,16 @@ export class Mesh {
     for (let i = 2; i < points.length; i++) this.index.push(at, at + i - 1, at + i);
   }
 
+  // A leaf: a thin flat piece seen from both sides, lit as if it faced `n`. shade[i] darkens each corner.
+  blade(points, n, { color, layer }, shade) {
+    const at = this.vertices;
+    points.forEach((p, i) => {
+      const k = shade?.[i] ?? 1;
+      this.position.push(p[0], p[1], p[2]); this.normal.push(n[0], n[1], n[2]); this.color.push(color[0] * k, color[1] * k, color[2] * k); this.uv.push(p[0], p[2]); this.face.push(0, 0); this.kind.push(layer, 0, 0, 0);
+    });
+    for (let i = 2; i < points.length; i++) this.index.push(at, at + i - 1, at + i, at, at + i, at + i - 1);
+  }
+
   // A box on its own axes: centre x, z, size l (along angle a) by w, from y0 to y1.
   box({ x, z, a = 0, l, w, y0, y1, taper = 0, ...look }) {
     const c = Math.cos(a), s = Math.sin(a), P = (u, v, y, k) => [x + u * k * c - v * k * s, y, z + u * k * s + v * k * c];
