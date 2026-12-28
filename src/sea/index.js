@@ -72,7 +72,7 @@ export async function createSea({ renderer, scene, env, bathymetry = () => -20, 
       sea.conditions = c;
       sea.waves = makeWaves({ conditions: c, plan, field: { envs }, ground, stream });
       gpu.setWaves(sea.waves, c.wind);
-      gpu.setShore(shoreField({ heights, level: c.tide.level, area: A, hs: (x, z) => sea.waves.hs(x, z).all }));
+      gpu.setShore(shoreField({ heights, level: c.tide.level, area: A, hs: (x, z) => sea.waves.hs(x, z).all, fine: bathymetry }));
       spray.setSea(sea.waves, c.wind, heights);
       sky.set(c);
       if (sky.dome.parent !== scene) scene.add(sky.dome);
@@ -89,6 +89,7 @@ export async function createSea({ renderer, scene, env, bathymetry = () => -20, 
       gpu.move(now, camera.position.x, camera.position.z);
       wakes.render();
       gpu.draw(owed, wakes.target.texture);
+      surface.uniforms.uShore.value = gpu.pSurf.uniforms.uShore.value;
       surface.uniforms.uDrift.value.set(gpu.drift[0], gpu.drift[1]);
       owed = 0;
       renderer.getDrawingBufferSize(size);

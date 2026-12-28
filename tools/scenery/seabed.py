@@ -1,4 +1,5 @@
-"""How much of the seabed is sand and how much weed -> WORKDIR/seabed.npy, 0 (all weed or dark rock) to 1 (all sand), every 8 m.
+"""How much of the seabed is sand and how much weed -> WORKDIR/seabed.npy, 0 (all weed or dark rock) to 1 (all sand), every 8 m,
+and the same as a picture without gaps -> public/scenery/seabed.webp, which ground.js colours the seabed by.
 
 usage: seabed.py WORKDIR SCILLYDIR     after satellite.py; SCILLYDIR is public/scilly. Contains modified Copernicus Sentinel data.
 Light coming back from sand fades with the depth of water over it, and from weed there is next to none at any depth. The depth is the
@@ -9,6 +10,7 @@ import json
 import sys
 
 import numpy as np
+from PIL import Image
 from scipy import ndimage
 
 from cover_grid import SIZE, X0, Z0
@@ -57,3 +59,14 @@ sand = np.where(weight > 0, total / np.maximum(weight, 1e-6), np.nan).clip(0, 1)
 np.save(f"{WORK}/seabed.npy", sand.astype("f4"))
 for a, b in ((-15, -10), (-10, -6), (-6, -3), (-3, 0)):
     print(f"{-b} to {-a} m under mean sea level: {np.nanmean(sand[(height > a) & (height < b)] > 0.4):.0%} sand")
+
+# The picture. Near the depth where the satellite loses the bottom its word counts for less and less, and beyond it the seabed
+# is a guess: whatever is about it, blurred ever wider, down to a third sand. So nothing ends in an edge the sea hasn't got.
+sure = np.where(np.isnan(sand), 0, np.where(height > -1, 1, np.clip((DEEPEST - 1 + height) / 5, 0, 1)))
+known, got = np.nan_to_num(sand) * sure, sure.copy()
+for wide in (4, 12, 40):
+    share, w = ndimage.gaussian_filter(np.nan_to_num(sand) * sure, wide), ndimage.gaussian_filter(sure, wide)
+    left = (1 - got) * np.clip(w * 4, 0, 1)
+    known, got = known + left * share / np.maximum(w, 1e-6), got + left
+picture = known + (1 - got) * 0.33
+Image.fromarray((picture.clip(0, 1) * 255).round().astype("u1")).convert("RGB").save(f"{SCILLY}/../scenery/seabed.webp", quality=82, method=6)

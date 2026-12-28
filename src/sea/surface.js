@@ -7,6 +7,7 @@
 import * as THREE from 'three';
 import { SKY_GLSL } from './sky.js';
 import { LEVELS, RIPPLE } from './gpu.js';
+import { GROUND_AREA } from './areas.js';
 
 // r: lace of old foam (edges between bubbles' cells), g: fine bubbles, b: gusts (cat's paws).
 function foamTexture(size = 256) {
@@ -63,7 +64,7 @@ const FRAG = /* glsl */ `
 precision highp float; precision highp int; precision highp sampler2D; precision highp sampler2DArray;
 in vec3 vP; in vec2 vQ; out vec4 o;
 uniform sampler2D uScene; uniform sampler2D uDepth; uniform sampler2D uRipple; uniform sampler2D uFoamTex;
-uniform vec2 uRes, uDrift, uWind; uniform mat4 uProj, uProjInv, uView; uniform vec3 uSunDir, uSunColor, uFogColor, uSkyE, uAbsorb, uBack; uniform float uFogDensity, uTime, uMilk;
+uniform vec2 uRes, uDrift, uWind; uniform float uTide; uniform mat4 uProj, uProjInv, uView; uniform vec3 uSunDir, uSunColor, uFogColor, uSkyE, uAbsorb, uBack; uniform float uFogDensity, uTime, uMilk, uAllMss; uniform sampler2D uShore;
 ${SKY_GLSL}${WINDOW_GLSL}
 float viewZ(vec2 uv) { float d = textureLod(uDepth, uv, 0.0).r * 2.0 - 1.0; return uProj[3][2] / (d + uProj[2][2]); } // metres ahead of the eye
 void main() {
@@ -71,11 +72,15 @@ void main() {
   vec2 px = dFdx(vQ), py = dFdy(vQ); float foot = max(length(px), length(py));
   float lv = max(reach(vQ), log2(max(foot * 0.7, 0.25) * 4.0) * 0.5);
   vec4 s = win(uSurf, vQ, lv); float var = unseen(lv);
+  // Beyond where even the coarsest window's waves are smaller than a pixel, let them go into the unseen roughness.
+  float lost = smoothstep(5.0, 22.0, foot); s.xy *= 1.0 - lost; var = mix(var, uAllMss, lost);
 
   // Ripples: one patch at its own size and once more turned and larger, stirred by gusts moving down the wind.
-  float gust = textureLod(uFoamTex, (vQ - uWind * uTime * 0.7) / 310.0, 0.0).b * 0.6 + textureLod(uFoamTex, (vQ - uWind * uTime * 0.5) / 83.0, 0.0).b * 0.4;
+  const mat2 M = mat2(0.819, 0.574, -0.574, 0.819); float fl = log2(max(foot, 1e-3) * 256.0);
+  float gust = textureLod(uFoamTex, (vQ - uWind * uTime * 0.7) / 310.0, fl - 8.28).b * 0.45 + textureLod(uFoamTex, M * (vQ - uWind * uTime * 0.5) / 83.0, fl - 6.38).b * 0.25
+    + textureLod(uFoamTex, transpose(M) * (vQ - uWind * uTime * 0.8) / 1730.0, fl - 10.76).b * 0.3; // the last so wide that the pattern never lines up in rows
   gust = smoothstep(0.25, 0.75, gust) * 1.3 + 0.35;
-  vec2 q = vQ - uDrift; const mat2 M = mat2(0.819, 0.574, -0.574, 0.819);
+  vec2 q = vQ - uDrift;
   vec4 r1 = textureGrad(uRipple, q / ${RIPPLE}.0, px / ${RIPPLE}.0, py / ${RIPPLE}.0);
   vec2 q2 = M * q / ${(RIPPLE * 2.37).toFixed(3)}; vec4 r2 = textureGrad(uRipple, q2, M * px / ${(RIPPLE * 2.37).toFixed(3)}, M * py / ${(RIPPLE * 2.37).toFixed(3)});
   vec2 rs = (r1.xy + transpose(M) * r2.xy) * 0.72 * gust;
@@ -136,6 +141,13 @@ void main() {
   bed *= mix(1.0, clamp(shine, 0.35, 2.6), sunShare);
 
   float foam = clamp(s.w, 0.0, 1.0);
+  // The swash: white water against whatever rock or sand the sea meets, found from the depth under this very pixel, so it
+  // fits every boulder. It runs up as a crest comes in and drains back to a thin line.
+  float edge = textureLod(uShore, ((vQ - vec2(${GROUND_AREA.x0}.0, ${GROUND_AREA.z0}.0)) / ${GROUND_AREA.size}.0 * ${GROUND_AREA.n - 1}.0 + 0.5) / ${GROUND_AREA.n}.0, 0.0).r;
+  if (edge > 0.01 && !deep) {
+    float run = 0.12 + edge * (0.55 + 0.9 * smoothstep(-0.3, 0.6, vP.y - uTide)) ; run *= 0.25 + 1.5 * smoothstep(0.25, 0.75, textureLod(uFoamTex, vQ / 37.0 + uTime * 0.013, 1.0).b);
+    foam = max(foam, smoothstep(0.0, 0.25, edge) * (0.55 + 0.45 * edge) * (1.0 - smoothstep(run * 0.35, run, film)));
+  }
   vec3 E = uSunColor * max(uSunDir.y, 0.0) * 0.96 + uSkyE * 0.93; // light entering the water
   vec3 bb = uBack + vec3(0.02, 0.028, 0.03) * (uMilk + foam * foam * 2.2); // bubbles under old foam scatter
   vec3 Rw = 0.33 * bb / (uAbsorb + bb), body = Rw * E * 0.171887 * (1.0 - T); // 0.54 / pi of it comes back out
@@ -184,7 +196,7 @@ void main() {
   if (foam > 0.01) {
     vec2 f = q + s.xy * 0.4; float lace = texture(uFoamTex, f / 7.3).r * 0.62 + texture(uFoamTex, M * f / 2.9).r * 0.38, fine = texture(uFoamTex, f / 1.1).g;
     // Broad patches as well as fine holes: big rafts of foam are never evenly white.
-    float broad = clamp(foam * (0.45 + 1.1 * textureLod(uFoamTex, f / 41.0, 1.0).r), 0.0, 1.0), edge = 1.02 - broad * 0.85;
+    float broad = clamp(foam * (0.45 + 1.1 * textureLod(uFoamTex, f / 41.0, max(1.0, fl - 5.36)).r), 0.0, 1.0), edge = 1.02 - broad * 0.85;
     // Close by, the holes themselves; too far off to see them, the share of the water they leave white.
     float k = mix(smoothstep(edge - 0.10, edge + 0.22, lace + fine * 0.12) * smoothstep(0.02, 0.2, foam), smoothstep(0.15, 1.0, broad) * 0.9, clamp(foot * 0.6 - 0.1, 0.0, 1.0));
     vec3 fn = normalize(vec3(-slope.x * 1.2, 1.0, -slope.y * 1.2));
@@ -218,7 +230,7 @@ export class Surface {
       uScene: { value: null }, uDepth: { value: null }, uFoamTex: { value: foamTexture() }, uRes: { value: new THREE.Vector2() },
       uDrift: { value: new THREE.Vector2() }, uWind: { value: new THREE.Vector2() }, uSkyE: { value: new THREE.Vector3() }, uMilk: { value: 0 },
       uProj: { value: new THREE.Matrix4() }, uProjInv: { value: new THREE.Matrix4() }, uView: { value: new THREE.Matrix4() },
-      uAbsorb: { value: new THREE.Vector3(0.34, 0.072, 0.060) }, uBack: { value: new THREE.Vector3(0.0055, 0.0090, 0.0100) },
+      uAbsorb: { value: new THREE.Vector3(0.31, 0.066, 0.056) }, uBack: { value: new THREE.Vector3(0.0066, 0.0100, 0.0131) }, uShore: { value: null },
       uTide: { value: 0 }, uFan: { value: new THREE.Vector4() }, uEye: { value: new THREE.Vector2() },
     };
     this.material = new THREE.ShaderMaterial({
