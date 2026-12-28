@@ -61,7 +61,7 @@ test('surf is white where waves reach the rocks, and not in the lee or out at se
   const n = 81, area = { n, size: 1200, x0: 0, z0: 0 }, heights = new Float32Array(n * n).fill(-10);
   for (let j = 38; j < 43; j++) for (let i = 38; i < 43; i++) heights[j * n + i] = 5;
   const s = shoreField({ heights, level: 0, area, hs: (x) => (x < 600 ? 1.8 : 0.1) }), at = (i) => s[(40 * n + i) * 2];
-  assert.ok(at(37) > 200 && at(35) > 40, `windward ${at(37)} ${at(35)}`);
+  assert.ok(at(37) > 200 && at(36) > 40 && at(34) < 20, `windward ${at(37)} ${at(36)} ${at(34)}`);
   assert.ok(at(44) < 20 && at(20) === 0, `lee ${at(44)}, open ${at(20)}`);
   // Bubbles carry further than the white band does.
   assert.ok(s[(40 * n + 33) * 2 + 1] > s[(40 * n + 33) * 2], 'reach');
