@@ -302,7 +302,7 @@ def bridge(m, crown):  # the upper steering position: a tub with a rounded, slop
         a, b = ch(735, 325, 0.05), ch(788, 325, 0.05); m.beam(a, b, 0.13, 0.17, 'dark'); m.turned([(-0.06, 0.05), (0.06, 0.05)], a.lerp(b, 0.12) + V((0, q * 0.05, 0)), (0, 0, 1), 'port' if q > 0 else 'starboard', 12)
         br = ch(832, 378); m.slab([br + V((0.18, 0, 0)), br + V((-0.18, 0, 0)), br + V((-0.1, q * 0.3, 0.02)), br + V((0.1, q * 0.3, 0.02))], (0, 0, 0.02), 'grey', 0.004); foot = br + V((0, q * 0.2, 0.03)); top = V((X(752), q * 1.72, D(752, 20)[1])); j = foot.lerp(top, 0.42); m.turned([(0, 0.07), (0.1, 0.06), (0.14, 0.03)], foot, (0, 0, 1), 'black', 12); m.tube([foot, j], 0.022, 'black', 8); m.tube([j, foot.lerp(top, 0.47), top], [0.016, 0.012, 0.006], 'white', 6)
 
-def mast(m, crown):  # the pipe arch over the bridge, with the radar and aerials
+def mast(m, crown, dome=True):  # the pipe arch over the bridge, with the radar and aerials
     zb = crown(850, 0).z; zt = D(800, 208)[1]; G = 'grey'
     for px0, px1 in ((838, 822), (775, 795)):
         pts = [(X(px0), 1.07, D(px0, 312)[1]), (X(px1), 1.02, zt - 0.3), (X(px1), 0.62, zt), (X(px1), 0, zt)]; m.tube(mitre(pts + [(x, -y, z) for x, y, z in pts[-2::-1]], 0.42, 8), 0.038, G, 12)
@@ -313,7 +313,8 @@ def mast(m, crown):  # the pipe arch over the bridge, with the radar and aerials
     m.box((X(822), X(770)), (-0.36, 0.36), (zt - 0.02, zt + 0.03), G, 0.01); m.box((X(806), X(778)), (-0.2, 0.2), (zt + 0.03, zt + 0.24), 'shell', 0.06, steps=3); m.turned([(0, 0.08), (0.06, 0.08)], (X(792), 0, zt + 0.23), (0, 0, 1), 'shell', 16)
     c = V((X(792), 0, zt + 0.35)); t = V((0.18, 0.98, 0)).normalized(); m.beam(c - t * 0.98, c + t * 0.98, 0.13, 0.12, 'shell', round=0.035); up = t.cross(V((0, 0, 1))); up = up if up.x > 0 else -up; letters(m, 'FURUNO', 'FiraSanswght600', 0.075, lambda u, v: c + up * 0.0675 + V((-t.y * 0, 0, 0)) + t * u + V((0, 0, v - 0.035)), 'blue', 1.9)
     x = X(846); m.tube([(x, 0, zt - 0.02), (x, 0, zt + 1.42)], 0.034, G, 12); m.tube([(x, 0, zt + 0.35), (X(822), 0, zt)], 0.02, G, 8); [m.tube([(x, 0, zt + 0.3), (X(822), q * 0.3, zt)], 0.018, G, 8) for q in (1, -1)]; z = zt + 1.06; m.tube([(x, -0.62, z), (x, 0.62, z)], 0.02, G, 8); m.slab([(x - 0.12, -0.1, z), (x - 0.12, 0.1, z), (x + 0.34, 0.05, z), (x + 0.34, -0.05, z)], (0, 0, 0.012), G, 0.003)
-    m.turned([(0, 0.035), (0.12, 0.035)], (x + 0.29, 0, z + 0.012), (0, 0, 1), 'lamp', 12); m.turned([(0.12, 0.045), (0.14, 0.045), (0.145, 0.02)], (x + 0.29, 0, z + 0.012), (0, 0, 1), 'black', 12); m.tube([(x, 0, zt + 1.42), (x, 0, zt + 1.85)], 0.024, 'shell', 10); m.turned([(0, 0.04), (0.04, 0.06), (0.05, 0.075), (0.26, 0.075), (0.27, 0.09), (0.31, 0.09), (0.32, 0.075), (0.5, 0.075), (0.53, 0.05)], (x, 0, zt + 1.85), (0, 0, 1), 'shell', 20); m.turned([(0.27, 0.0905), (0.27, 0.093), (0.31, 0.093), (0.31, 0.0905)], (x, 0, zt + 1.85), (0, 0, 1), G, 20)
+    m.turned([(0, 0.035), (0.12, 0.035)], (x + 0.29, 0, z + 0.012), (0, 0, 1), 'lamp', 12); m.turned([(0.12, 0.045), (0.14, 0.045), (0.145, 0.02)], (x + 0.29, 0, z + 0.012), (0, 0, 1), 'black', 12); m.tube([(x, 0, zt + 1.42), (x, 0, zt + 1.85)], 0.024, 'shell', 10)
+    if dome: m.turned([(0, 0.04), (0.04, 0.06), (0.05, 0.075), (0.26, 0.075), (0.27, 0.09), (0.31, 0.09), (0.32, 0.075), (0.5, 0.075), (0.53, 0.05)], (x, 0, zt + 1.85), (0, 0, 1), 'shell', 20); m.turned([(0.27, 0.0905), (0.27, 0.093), (0.31, 0.093), (0.31, 0.0905)], (x, 0, zt + 1.85), (0, 0, 1), G, 20)
     for q in (1, -1): m.turned([(0, 0.03), (0.02, 0.055), (0.16, 0.05), (0.19, 0.02)], (x, q * 0.5, z + 0.03), (0, 0, 1), 'shell', 12); m.tube([(x, q * 0.62, z), (X(838), q * 0.95, zt)], 0.004, 'grey', 4)
     m.tube([(x, 0, zt + 0.7), (x - 0.28, 0.22, zt + 0.62)], 0.016, G, 8); m.turned([(0, 0.05), (0.03, 0.055), (0.05, 0.05), (0.17, 0.045), (0.19, 0.03)], (x - 0.28, 0.22, zt + 0.63), (0, 0, 1), 'beacon', 14); m.turned([(-0.1, 0.045), (-0.09, 0.05), (0, 0.05)], (x - 0.28, 0.22, zt + 0.61), (0, 0, 1), 'amber', 12); m.tube([(x, 0, zt + 0.66), (x + 0.2, -0.42, zt + 0.85)], 0.008, 'black', 5); m.turned([(0, 0.02), (0.1, 0.035), (0.13, 0.01)], (x + 0.2, -0.42, zt + 0.83), (0, 0, 1), 'black', 10)
     for k in range(3): m.tube([(x + 0.2, -0.42, zt + 0.84), (x + 0.2 + 0.07 * math.cos(k * 2.1), -0.42 + 0.07 * math.sin(k * 2.1), zt + 0.84)], 0.005, 'black', 4); m.turned([(-0.02, 0.018), (0.02, 0.018)], (x + 0.2 + 0.08 * math.cos(k * 2.1), -0.42 + 0.08 * math.sin(k * 2.1), zt + 0.84), (0, 0, 1), 'black', 6)
@@ -394,8 +395,7 @@ def rails(m, z, ZA):
     # the bridle she lies to, from the post out over the roller and down to the buoy
     for q, mat in ((0.03, 'yellowrope'), (-0.03, 'bluerope')): m.tube(mitre([(X(119), q, z(X(119), 0) + 0.3), (X(30) + 0.02, q, z(X(30), 0) + 0.2), (X(30) + 0.2, q, z(X(30), 0) + 0.17), (17.45 + q, q * 2, 1.4), (17.8 + q * 3, q * 4, 0.1), (18.0 + q * 3, q * 5, -0.7)], 0.12, 5), 0.019, mat, 8)
 
-def lifeboat(name='lifeboat'):
-    m = Model(name); hullwork(m); z, ZA = decks(m); crown = house(m, z, ZA); bridge(m, crown); mast(m, crown); boatdeck(m, crown, ZA); rails(m, z, ZA)
+def LOOKS():  # her surfaces, and the makers of them
     # colours are light sent back (linear), from the RNLI's own picture of her, April 2025
     orange, navy, red, yellow = (0.88, 0.2, 0.012), (0.008, 0.022, 0.13), (0.62, 0.012, 0.02), (0.85, 0.6, 0.01)
     def sea(p):  # navy to the white line, black below, a tide mark where she sits
@@ -412,9 +412,15 @@ def lifeboat(name='lifeboat'):
     def rubber(p): d = p.ramp(p.noise(5, 8, 0.7), 0.42, 0.8); return p.mix(d, (0.012, 0.012, 0.013), (0.05, 0.05, 0.052)), p.lerp(d, 0.42, 0.75), 0.0, p.m('MULTIPLY', p.noise(30, 4), 0.0008)
     def canvas(col): return lambda p: (lambda c: (p.mix(0.72, c[0], p.mix(p.noise(3, 6), col, tuple(v * 0.62 for v in col))), 0.7, 0.0, p.m('ADD', p.m('MULTIPLY', p.noise(300, 2), 0.0004), p.m('MULTIPLY', p.noise(6, 5), 0.008))))(L.cloth(col)(p))
     plain = lambda col, rough=0.4, metal=0.0: (lambda p: (p.mix(L.grime(p, 0.3), col, tuple(v * 0.4 for v in col)), rough, metal, 0.0)); laid = lambda col: (lambda p: (col, 0.35, 0.0, 0.0)); line_ = lambda col: (lambda p: (p.mix(p.noise(60, 3), col, tuple(v * 0.6 for v in col)), 0.85, 0.0, p.m('MULTIPLY', p.noise(170, 2), 0.003)))
-    return m.done({'navy': sea, 'coam': clean((0.01, 0.026, 0.14), 0.24), 'orange': clean(orange), 'crane': clean((0.8, 0.12, 0.012), 0.3), 'yellow': clean(yellow, 0.3, 0.05), 'red': clean(red, 0.3, 0.05), 'white': clean((0.78, 0.79, 0.78), 0.3), 'shell': clean((0.74, 0.75, 0.73), 0.35), 'ink': laid((0.012, 0.016, 0.1)), 'inkblack': laid((0.012, 0.012, 0.014)), 'blue': laid((0.01, 0.07, 0.4)), 'gold': laid((0.8, 0.5, 0.03)),
+    looks = {'navy': sea, 'coam': clean((0.01, 0.026, 0.14), 0.24), 'orange': clean(orange), 'crane': clean((0.8, 0.12, 0.012), 0.3), 'yellow': clean(yellow, 0.3, 0.05), 'red': clean(red, 0.3, 0.05), 'white': clean((0.78, 0.79, 0.78), 0.3), 'shell': clean((0.74, 0.75, 0.73), 0.35), 'ink': laid((0.012, 0.016, 0.1)), 'inkblack': laid((0.012, 0.012, 0.014)), 'blue': laid((0.01, 0.07, 0.4)), 'gold': laid((0.8, 0.5, 0.03)),
         'black': rubber, 'jet': plain((0.014, 0.014, 0.015), 0.3), 'deck': grip, 'grey': alloy, 'alloy': alloy, 'galv': lambda p: (lambda g: (p.mix(0.55, g[0], (0.42, 0.43, 0.44)), 0.5, 0.45, 0.0))(L.zinc(p)), 'steel': lambda p: (p.mix(L.grime(p, 0.7), (0.45, 0.45, 0.44), (0.12, 0.09, 0.06)), p.lerp(p.noise(14, 6), 0.25, 0.5), 0.85, 0.0), 'glass': lambda p: ((0.01, 0.013, 0.016), 0.05, 0.0, 0.0), 'dark': plain((0.018, 0.018, 0.02), 0.6), 'hole': laid((0.3, 0.07, 0.008)), 'solar': plain((0.006, 0.01, 0.035), 0.12), 'lamp': plain((0.6, 0.62, 0.62), 0.08, 0.3),
-        'port': plain((0.5, 0.01, 0.01), 0.15), 'starboard': plain((0.0, 0.22, 0.09), 0.15), 'beacon': plain((0.004, 0.01, 0.35), 0.15), 'amber': plain((0.8, 0.22, 0.01), 0.15), 'cover': canvas((0.62, 0.085, 0.02)), 'redcloth': canvas((0.55, 0.07, 0.02)), 'buoy': clean((0.85, 0.09, 0.015), 0.4), 'fender': clean((0.74, 0.73, 0.68), 0.45, 0.2), 'rope': line_((0.55, 0.52, 0.42)), 'yellowrope': line_((0.75, 0.48, 0.03)), 'bluerope': line_((0.05, 0.16, 0.5))})
+        'port': plain((0.5, 0.01, 0.01), 0.15), 'starboard': plain((0.0, 0.22, 0.09), 0.15), 'beacon': plain((0.004, 0.01, 0.35), 0.15), 'amber': plain((0.8, 0.22, 0.01), 0.15), 'cover': canvas((0.62, 0.085, 0.02)), 'redcloth': canvas((0.55, 0.07, 0.02)), 'buoy': clean((0.85, 0.09, 0.015), 0.4), 'fender': clean((0.74, 0.73, 0.68), 0.45, 0.2), 'rope': line_((0.55, 0.52, 0.42)), 'yellowrope': line_((0.75, 0.48, 0.03)), 'bluerope': line_((0.05, 0.16, 0.5))}
+    return {'looks': looks, 'clean': clean, 'plain': plain, 'deck': grip}
+
+def lifeboat(name='lifeboat'):
+    m = Model(name); hullwork(m); z, ZA = decks(m); crown = house(m, z, ZA); bridge(m, crown); mast(m, crown); boatdeck(m, crown, ZA); rails(m, z, ZA)
+    return m.done(LOOKS()['looks'])
+
 
 def mooring():  # the ring she lies to: red, lashed round with white, an eye of steel on top (photograph of May 2018, against her bow: about 2.5 m across)
     m = Model('mooring'); R, r = 0.94, 0.31; at = lambda a, g, k=1.0: ((R + r * k * math.cos(g)) * math.cos(a), (R + r * k * math.cos(g)) * math.sin(a), 0.2 + r * k * 0.92 * math.sin(g)); n = 96

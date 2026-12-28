@@ -264,6 +264,10 @@ Measured from them: the west front's bays, gables, openings, box windows and cop
 Gardens are in `tools/scenery/gardens.json`: single things at places solved from the photographs, and beds to be filled. The number and size of the plants are **by eye**. `src/scenery/garden.js` makes them.
 Storm beaches of loose stones are areas of `ground_traced.json` with `stones`; `rocks.py` scatters them by chance.
 
+## Bracken
+
+`src/scenery/bracken.js` stands clumps of fronds wherever the cover map has bracken (kind 13), and a few in rough grass, on machines whose detail setting is 1.3 or more. Elsewhere `grass.js` draws broad blades near the eye, as before. Squares of 24 m are planted as the eye nears them, three a frame, at the same places every time, off paths, cliffs and the shore. A clump has three drawings (250, 120 and 16 triangles or so); the leaflets are cut into rows by the shader within 14 m. They reach 130 m times the detail setting, and beyond it the ground's own picture goes on. At Par Beach from Cruthers Hill they add about 2 million triangles and 50 draws to the frame. Sizes, thickness of growth and colours are judged by eye.
+
 ## Models with scanned surfaces (`tools/close/`, `src/scenery/close.js`)
 
 The boats, trailers and the hut at Par Beach are modelled in Blender's Python: every plank, pane and tyre has thickness and rounded edges. Their surfaces are

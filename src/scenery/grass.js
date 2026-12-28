@@ -3,6 +3,7 @@
 // of the land as it is drawn at that moment, seen from above. Blades, heights and thickness are judged by eye; where they grow is the cover map.
 import * as THREE from 'three';
 import { COVER, groundTextures } from './ground.js';
+import { FINE } from './bracken.js';
 import { pathShader } from './paths.js';
 
 const LAYERS = [{ cell: 0.21, out: 34 }, { cell: 0.085, out: 9 }], BLADES = 7; // m between tufts and m out to the last, and more of them close to; blades in each
@@ -48,35 +49,35 @@ function layer(ctx, { colour, kinds, noise, paths }, heights, { cell, out }) {
   const cells = [], n = Math.ceil(out / cell); // nearest first, so that a slower machine draws fewer of them
   for (let j = -n; j <= n; j++) for (let i = -n; i <= n; i++) if (i * i + j * j <= n * n) cells.push([i, j]);
   cells.sort((a, b) => a[0] ** 2 + a[1] ** 2 - b[0] ** 2 - b[1] ** 2);
-  const reach = { value: out }, uniforms = { uGround: { value: colour }, uKinds: { value: kinds }, uNoise: { value: noise }, uTop: { value: heights.target.texture }, uPlace: heights.place, uReach: reach, uTime: ctx.env.uniforms.uTime, uSkyHorizon: ctx.env.uniforms.uSkyHorizon, uPathCells: { value: paths.cells }, uPaths: { value: paths.pieces } };
+  const reach = { value: out }, fern = { value: 0 }, uniforms = { uGround: { value: colour }, uKinds: { value: kinds }, uNoise: { value: noise }, uTop: { value: heights.target.texture }, uPlace: heights.place, uReach: reach, uFern: fern, uTime: ctx.env.uniforms.uTime, uSkyHorizon: ctx.env.uniforms.uSkyHorizon, uPathCells: { value: paths.cells }, uPaths: { value: paths.pieces } };
   const m = new THREE.MeshLambertMaterial({ side: THREE.DoubleSide });
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, uniforms);
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>
-      attribute vec4 how; attribute vec2 cell; uniform sampler2D uGround, uKinds, uNoise, uTop; uniform vec3 uPlace; uniform float uReach, uTime; varying vec3 vBlade;
+      attribute vec4 how; attribute vec2 cell; uniform sampler2D uGround, uKinds, uNoise, uTop; uniform vec3 uPlace; uniform float uReach, uTime, uFern; varying vec3 vBlade;
       const vec4 GRID = vec4(${COVER.X0}.0, ${COVER.Z0}.0, ${COVER.SIZE}.0, ${COVER.CELL}.0);
       float chance(vec2 p) { p = fract(p * vec2(0.1031, 0.1030)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x); }
       float top(vec2 p) { return textureLod(uTop, (p - uPlace.xz) / ${ACROSS}.0 + 0.5, 0.0).r; }${pathShader(paths.most)}`)
       .replace('#include <beginnormal_vertex>', `
         vec2 mine = floor(cameraPosition.xz / ${cell}) + cell, seed = mod(mine, 4096.0); vec4 luck = vec4(chance(seed), chance(seed + 17.0), chance(seed + 41.0), chance(seed + 83.0));
-        vec2 xz = (mine + luck.xy) * ${cell}; float y = top(xz), far = length(vec3(xz.x, y + uPlace.y, xz.y) - cameraPosition), tall = 0.0, wide = 0.006, thick = 1.0;
+        vec2 xz = (mine + luck.xy) * ${cell}; float y = top(xz), far = length(vec3(xz.x, y + uPlace.y, xz.y) - cameraPosition), tall = 0.0, wide = 0.0038, thick = 1.0;
         // The kind of ground and its colour, as ground.js finds them.
         vec4 broad = textureLod(uNoise, xz * 0.0071, 0.0), mid = textureLod(uNoise, xz * 0.031, 0.0), close = textureLod(uNoise, xz * 0.17, 0.0);
         vec2 at = xz + (vec2(mid.r, broad.r) - 0.5) * 9.0 + (vec2(close.r, close.b) - 0.5) * 3.0; float kind = floor(textureLod(uKinds, (at - GRID.xy) / GRID.z, 0.0).r * 255.0 + 0.5);
         vec3 c = textureLod(uGround, (mix(xz, at, 0.6) - GRID.xy) / GRID.z, 0.0).rgb;
-        if (kind == 5.0 || kind == 11.0) { tall = 0.16 + 0.34 * close.b * close.b + 0.12 * mid.b; c *= 0.6 + 0.8 * close.b; c = mix(c, c * vec3(1.35, 1.1, 0.7), smoothstep(0.45, 0.65, mid.r) * 0.35) * (luck.z * 0.7 + mid.g * 0.5 > 0.86 ? vec3(1.3, 1.18, 0.85) : vec3(0.76, 0.98, 0.72)); } // green, with last year's straw standing in it
-        else if (kind == 6.0) { tall = 0.045 + 0.03 * close.b; wide = 0.005; c *= (0.82 + 0.36 * close.b * (0.6 + 0.8 * close.a)) * vec3(2.0, 1.85, 1.35); }
+        if (kind == 5.0 || kind == 11.0) { tall = 0.13 + 0.27 * close.b * close.b + 0.09 * mid.b; c *= 0.6 + 0.8 * close.b; c = mix(c, c * vec3(1.35, 1.1, 0.7), smoothstep(0.45, 0.65, mid.r) * 0.35) * (luck.z * 0.7 + mid.g * 0.5 > 0.86 ? vec3(1.3, 1.18, 0.85) : vec3(0.76, 0.98, 0.72)); } // green, with last year's straw standing in it
+        else if (kind == 6.0) { tall = 0.045 + 0.03 * close.b; wide = 0.0034; c *= (0.82 + 0.36 * close.b * (0.6 + 0.8 * close.a)) * vec3(2.0, 1.85, 1.35); }
         else if (kind == 7.0 || kind == 10.0) { tall = (kind == 7.0 ? 0.10 : 0.07) + 0.07 * close.b; c *= 0.82 + 0.36 * close.b * (0.6 + 0.8 * close.a); }
         else if (kind == 14.0) { tall = 0.35 + 0.4 * close.b; thick = 0.35 + 0.65 * smoothstep(0.3, 0.6, close.b); c = mix(c * 1.1, vec3(0.115, 0.13, 0.055), 0.75) * (0.6 + 0.8 * close.b); }
         else if (kind == 8.0) { tall = 0.22 * close.b; thick = 0.4; c *= 0.6 + 0.5 * close.b; }
-        else if (kind == 13.0) { float tip = smoothstep(0.25, 0.8, close.b * 0.7 + close.a * 0.3); tall = 0.35 + 0.35 * tip; wide = 0.022; thick = 0.55; c *= (0.6 + 0.8 * tip) * (0.85 + 0.35 * mid.r); c = mix(c, c * vec3(1.45, 1.15, 0.8), smoothstep(0.45, 0.7, mid.b) * 0.5); } // bracken, as broad arching blades
-        else if (kind == 4.0) { tall = 0.12 + 0.16 * close.b; wide = 0.007; c *= 0.55 + 0.9 * close.b; c = mix(c, vec3(0.10, 0.045, 0.05) * (0.5 + close.b), smoothstep(0.5, 0.62, mid.b) * step(0.45, luck.x)); } // heather
+        else if (kind == 13.0) { float tip = smoothstep(0.25, 0.8, close.b * 0.7 + close.a * 0.3); tall = 0.35 + 0.35 * tip; wide = 0.022; thick = 0.55; c *= (0.6 + 0.8 * tip) * (0.85 + 0.35 * mid.r); c = mix(c, c * vec3(1.45, 1.15, 0.8), smoothstep(0.45, 0.7, mid.b) * 0.5); if (uFern > 0.5) { tall *= 0.4; wide = 0.006; c *= 0.6; } } // bracken, as broad arching blades, or what grows under the fronds of bracken.js
+        else if (kind == 4.0) { tall = 0.12 + 0.16 * close.b; wide = 0.005; c *= 0.55 + 0.9 * close.b; c = mix(c, vec3(0.10, 0.045, 0.05) * (0.5 + close.b), smoothstep(0.5, 0.62, mid.b) * step(0.45, luck.x)); } // heather
         if (c.b > 0.16 && kind != 14.0) tall = 0.0; c = min(c, vec3(0.32, 0.31, 0.15)); // the picture is 4 m a dot, so sand beside the grass gets into it
         vec3 lie = vec3(top(xz - vec2(0.35, 0.0)) - top(xz + vec2(0.35, 0.0)), 0.7, top(xz - vec2(0.0, 0.35)) - top(xz + vec2(0.0, 0.35))); lie = normalize(lie);
         if (tall > 0.0 && (lie.y < 0.72 || y + uPlace.y + (mid.r - 0.5) * 0.9 < 3.3)) tall = 0.0;
         if (tall > 0.0) { vec3 path = pathAt(xz, (close.r - 0.5) * 1.2 + (close.b - 0.5) * 0.7 + (mid.b - 0.5) * 0.8, 0.05); if (path.y == 4.0) path.x *= smoothstep(0.2, 0.42, path.z); if (path.x > 0.3) tall = path.x > 0.6 && !(path.y == 0.0 && luck.z > 0.6) ? 0.0 : tall * 0.4; }
         float gone = far / uReach; if (luck.w > thick || luck.z < gone * 1.6 - 0.85) tall = 0.0; // thins out to its edge, with the last ones low
-        tall *= (0.7 + 0.6 * luck.y) * how.z * (1.0 - smoothstep(0.6, 1.0, gone)); wide *= 1.0 + far * 0.14; // never much under a pixel across
+        tall *= (0.7 + 0.6 * luck.y) * how.z * (1.0 - smoothstep(0.6, 1.0, gone)); wide *= 1.0 + far * 0.24; // never much under a pixel across
         vec3 objectNormal = normalize(lie + vec3(cos(how.y), 0.0, sin(how.y)) * 0.25);`)
       .replace('#include <begin_vertex>', `
         float up = position.y, spin = luck.x * 6.2832, cs = cos(spin), sn = sin(spin); vec2 foot = mat2(cs, -sn, sn, cs) * position.xz, along = vec2(cos(how.y + spin), sin(how.y + spin));
@@ -85,7 +86,7 @@ function layer(ctx, { colour, kinds, noise, paths }, heights, { cell, out }) {
         vec3 transformed = vec3(xz.x + foot.x, y + uPlace.y - 0.02 + tall * up * (1.0 - 0.18 * up), xz.y + foot.y); transformed.xz += bend * up * up; transformed.y -= dot(lie.xz, foot) / lie.y;
         transformed.xz += vec2(-along.y, along.x) * how.x * wide * (tall > 0.0 ? 1.0 : 0.0);
         if (tall <= 0.0) transformed = vec3(0.0, -1e4, 0.0);
-        vBlade = c * mix(0.62 + 0.75 * up, 1.04, smoothstep(6.0, 28.0, far)) * (0.82 + 0.36 * how.w) * mix(vec3(1.0), vec3(1.25, 1.12, 0.75), step(0.8, how.w) * up);`);
+        vBlade = c * mix(0.45 + 0.9 * up, 1.04, smoothstep(6.0, 28.0, far)) * (0.82 + 0.36 * how.w) * mix(vec3(1.0), vec3(1.25, 1.12, 0.75), step(0.8, how.w) * up);`);
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vBlade; uniform vec3 uSkyHorizon;')
       .replace('#include <color_fragment>', 'diffuseColor.rgb = vBlade;')
       .replace('#include <normal_fragment_begin>', 'vec3 normal = normalize(vNormal), nonPerturbedNormal = normal; float faceDirection = 1.0;')
@@ -97,7 +98,7 @@ function layer(ctx, { colour, kinds, noise, paths }, heights, { cell, out }) {
     s.setAttribute('cell', new THREE.InstancedBufferAttribute(new Int16Array(mine.flat()), 2)); s.userData.all = mine.length;
     const mesh = new THREE.Mesh(s, m); mesh.name = 'grass'; mesh.frustumCulled = false; mesh.receiveShadow = true; return mesh;
   });
-  return { meshes, set(finer) { reach.value = out * Math.sqrt(finer); for (const { geometry: s } of meshes) s.instanceCount = Math.round(s.userData.all * finer); } };
+  return { meshes, set(finer, fronds) { fern.value = fronds ? 1 : 0; reach.value = out * Math.sqrt(finer); for (const { geometry: s } of meshes) s.instanceCount = Math.round(s.userData.all * finer); } };
 }
 
 // Which slice a tuft i, j cells from the eye is in.
@@ -137,7 +138,7 @@ export async function createGrass(ctx, { land, heightAt }) {
       camera.updateMatrixWorld(); frustum.setFromProjectionMatrix(view.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)); group.visible = false;
       ground.forEach(([low, high], k) => { for (const [i, l] of layers.entries()) if ((l.meshes[k].visible = high > 2.2 && p.y - high < far && facing(frustum, p, k, LAYERS[i].out, low, high))) group.visible = true; });
       if (!group.visible) return;
-      for (const l of layers) l.set(Math.min(1, ctx.detail?.finer ?? 1));
+      for (const l of layers) l.set(Math.min(1, ctx.detail?.finer ?? 1), (ctx.detail?.finer ?? 1) >= FINE);
       heights.update(ctx.renderer, p);
     },
   };

@@ -1,4 +1,8 @@
-# The St Mary's lifeboat
+# The St Mary's lifeboats
+
+Two so far: the station's own boat, and the yellow prototype that turns up now and then ([below](#fast-afloat-boat-3)).
+
+## The Whiteheads
 
 17-11 *The Whiteheads* (ON 1229), a Severn class boat, 17.3 by 5.9 m. She came on station on 1 December 1997 and is drawn from the year 1998.
 Asked for by Andy on 2026-12-28 from a photo of August 2015. The boat in that photo is **17-34 *Osier***, a relief boat standing in; the game has St Mary's own.
@@ -37,3 +41,20 @@ They were looked at only. None is in this repository or in the game.
 - The clear screen round the upper steering position is left out.
 - Straight on from ahead, and the top of the mast from above: no photo. In `photos-wanted.md` as L1.
 - The buoy's size, about 2.5 m across, is judged against the boat; how far she lies from it, how she sheers, and the half second are guesses.
+
+## Fast Afloat Boat 3
+
+17-01 (ON 1179), the RNLI's prototype of the Severn class: launched on 3 February 1991, 17.0 by 5.5 m, later named *Maurice and Joyce Hardy*. Andy asked for her on 2026-12-28 as something to come across by luck.
+
+- She is there on about one visit in five, in any year from 1991, for as long as the page stays open. `?fab3=1` always shows her, `?fab3=0` never.
+- She lies where one of the St Mary's photographs shows her, west of the quay: stern at game x 438.6, z -1006.5, bow to the west. The photograph was lined up on the skyline of the Garrison and the quay's warehouses, to about 2 pixels, which places her to about 15 m. She keeps that heading whatever the wind, and only sheers a little. Her stern sits 20 cm deeper than the drawing has it, as it does in the photograph.
+- Model: `tools/close/fab3.py`, baked and packed as the lifeboat is. In the game: `VISITORS` in `src/scenery/lifeboat.js`. Launches keep 30 m from her middle.
+
+| What | From |
+|---|---|
+| Profile, heights, windows, mast, rails | the RNLI's livery drawing and profile drawing of her, sent by Andy |
+| Plan of the deck's edge, fittings, stern, well, boat deck, upper steering position | two photographs of her at St Mary's, one from the quay above her stern; one of her at sea; two of her capsize trial |
+| Colours: blue hull, red line, yellow house, no lettering | the St Mary's photographs. The drawing and the photograph at sea show her grey and with lettering, so she was repainted |
+| Dates and size | RNLI journals 515 and 516 |
+
+Judged: the breadth of the hull away from the stern and below the deck; everything under water; the starboard fore deck and the front windows' angle, seen only from afar; the RIB's cover. No written record of her visits to St Mary's was found, so the years are open: only that the photographs show her there.

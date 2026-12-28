@@ -24,7 +24,7 @@ function leafMaterial(env, noise, instanced, reach) {
         vec4 a = texture2D(uNoise, q * 0.23), b = texture2D(uNoise, q * 0.71 + 0.3);
         float leaf = a.b * 0.55 + b.b * 0.45, dist = length(vWorld - cameraPosition);
         if (vCard < 0.5 && dist < 500.0 && abs(dot(normalize(vOut), normalize(cameraPosition - vWorld))) < (leaf < 0.55 ? 0.34 : 0.1) * (1.0 - dist / 500.0)) discard;
-        diffuseColor.rgb *= 0.3 + 1.25 * smoothstep(0.25, 0.85, leaf); diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1.35, 1.15, 0.6), a.r * 0.5);
+        diffuseColor.rgb *= (0.3 + 1.35 * smoothstep(0.25, 0.85, leaf)) * vec3(1.22, 1.1, 0.72); diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1.35, 1.15, 0.6), a.r * 0.5);
         float bump = leaf * 0.8;`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
         { vec3 sx = dFdx(-vViewPosition), sy = dFdy(-vViewPosition), R1 = cross(sy, normal), R2 = cross(normal, sx); float det = dot(sx, R1);
