@@ -45,7 +45,7 @@ export function raceDay(sea, { year, date = null, time = null } = {}) {
 const metres = (level) => `${(level + DATUM).toFixed(1)} m`; // as a tide table gives it
 
 // The tide in words, by tide-table heights.
-function words(date, time, level) {
+export function words(date, time, level) {
   const when = localTime(date, time), day = turns(new Date(+when - 7 * 3600e3), 21), name = (e) => (e.high ? 'high' : 'low');
   const turn = day.reduce((a, b) => (Math.abs(b.time - when) < Math.abs(a.time - when) ? b : a));
   if (Math.abs(turn.time - when) <= 20 * 60e3) return `${turn.high ? 'High' : 'Low'} water, ${metres(turn.level)}, at ${inScilly(turn.time)}.`;

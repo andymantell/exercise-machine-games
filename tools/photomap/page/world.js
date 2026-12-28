@@ -130,7 +130,7 @@ export async function createWorld(host, { say, onPick }) {
     const k = f.t * f.t * f.t * (f.t * (f.t * 6 - 15) + 10); camera.position.lerpVectors(f.from[0], f.p, k); camera.position.y += f.over * Math.sin(Math.PI * k);
     camera.quaternion.slerpQuaternions(f.from[1], f.q, k); camera.fov = f.from[2] * (f.deg / f.from[2]) ** k; camera.updateProjectionMatrix(); orbit.target.copy(camera.position).addScaledVector(camera.getWorldDirection(v), 60);
   }
-  let on = false, time = 0, last = 0;
+  let on = false, time = 0, last = 0, now = JSON.stringify(CONDITIONS.calm);
   function step(dt) {
     time += dt; env.uniforms.uTime.value = time;
     if (flight && keys.size) land(true); if (flight) flying(dt);
@@ -164,6 +164,8 @@ export async function createWorld(host, { say, onPick }) {
       let y = ground(x, z) + 1.7; if (up > 2) for (let i = -60; i <= 60; i += 20) for (let j = -60; j <= 60; j += 20) y = Math.max(y, ground(x + i, z + j) + up);
       const a = face * Math.PI / 180, t = tip * Math.PI / 180; this.stand([x, y, z, x + 200 * Math.sin(a) * Math.cos(t), y + 200 * Math.sin(t), z - 200 * Math.cos(a) * Math.cos(t)]);
     },
+    // The sea and the sun as they were for a photo ({ date, time, tide }), or as they come.
+    asAt(when) { const c = { ...CONDITIONS.calm, ...when }, key = JSON.stringify(c); if (key !== now) { now = key; return sea.setConditions(c); } },
     // To a photo's own camera, `eye` and its lens `deg`: moving, turning and zooming all together, over the top of what lies between. then(): on arrival, or if stopped.
     fly(eye, deg, then) {
       flight?.then(); trip = null; const p = new THREE.Vector3().fromArray(eye), way = camera.position.distanceTo(p), q = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().lookAt(p, v.fromArray(eye, 3), camera.up)), turn = camera.quaternion.angleTo(q);

@@ -1,8 +1,12 @@
 // What a photo's file says of the camera, and the angles that lining a photo up needs.
 
+import { localTime, tideAt, tideFor } from '../../../src/scilly/tide.js';
+import { DATUM, words } from '../../../src/race/when.js';
+
 const RAD = Math.PI / 180;
 // Latitude and longitude (WGS84) to game metres: a fit to the Ordnance Survey's own conversion, within 0.2 m anywhere in Scilly.
 export function toGame(lat, lon) { const u = lon + 6.3, v = lat - 49.93; return [1521 + 71738.5 * u + 6394.5 * v - 1491.2 * u * v + 8.2 * u * u, -2179.1 + 4128.1 * u - 111132.7 * v - 25.3 * u * v - 481.4 * v * v]; }
+const scilly = (lat, lon) => (lat > 49.8 && lat < 50.05 && lon > -6.5 && lon < -6.15 ? { at: toGame(lat, lon).map((n) => +n.toFixed(1)) } : {}); // elsewhere is no use here
 
 // How much a photo sees from top to bottom, in degrees, from its lens as if on 35 mm film (whose frame is 43.27 mm across the corners).
 export const angleOf = (lens35, w, h) => 2 * Math.atan(21.635 * h / Math.hypot(w, h) / lens35) / RAD;
@@ -10,7 +14,7 @@ export const angleOf = (lens35, w, h) => 2 * Math.atan(21.635 * h / Math.hypot(w
 export const paneAngle = (photo, part) => 2 * Math.atan(Math.tan(photo * RAD / 2) / part) / RAD;
 export const photoAngle = (pane, part) => 2 * Math.atan(Math.tan(pane * RAD / 2) * part) / RAD;
 
-// buffer: the start of a JPEG. Returns { taken: '2018-06-28' or '', shot: { lens35, at: [x, z], up, face, tip } or null }: the lens,
+// buffer: the start of a JPEG. Returns { taken: '2018-06-28' or '', time: '08:33' by the camera's clock (none if the file has none), shot: { lens35, at: [x, z], up, face, tip } or null }: the lens,
 // where it was, and from a drone how far it was above where it took off, which way it faced (degrees from north) and its tilt.
 export function readCamera(buffer) {
   const v = new DataView(buffer), out = { taken: '', shot: null }, shot = {}; if (v.byteLength < 12 || v.getUint16(0) !== 0xffd8) return out;
@@ -18,21 +22,21 @@ export function readCamera(buffer) {
     if (v.getUint16(o) !== 0xffe1) continue;
     if (v.getUint32(o + 4) !== 0x45786966) { // the other kind of note, which drones write in
       const s = new TextDecoder('latin1').decode(new Uint8Array(buffer, o + 4, Math.min(v.getUint16(o + 2) - 2, v.byteLength - o - 4))), n = (k) => { const m = new RegExp(`${k}(?:="|>)([-+]?[\\d.]+)`).exec(s); return m ? +m[1] : undefined; };
-      Object.assign(shot, { up: n('RelativeAltitude'), face: n('GimbalYawDegree'), tip: n('GimbalPitchDegree'), ...(/IsMergedPanorama(?:="|>)True/.test(s) && { panorama: true }) }); continue;
+      Object.assign(shot, { up: n('RelativeAltitude'), face: n('GimbalYawDegree'), tip: n('GimbalPitchDegree'), ...scilly(n('GpsLatitude'), n('GpsLongitude')), ...(/IsMergedPanorama(?:="|>)True/.test(s) && { panorama: true }) }); continue;
     }
     const t = o + 10, le = v.getUint16(t) === 0x4949, u2 = (a) => v.getUint16(a, le), u4 = (a) => v.getUint32(a, le), part = (a, i = 0) => u4(a + i * 8) / (u4(a + i * 8 + 4) || 1);
     const find = (dir, tag) => { for (let i = 0, n = u2(dir); i < n; i++) if (u2(dir + 2 + i * 12) === tag) return dir + 2 + i * 12; return 0; }, first = t + u4(t + 4), sub = (tag) => { const e = find(first, tag); return e && t + u4(e + 8); };
     const exif = sub(0x8769), gps = sub(0x8825);
     if (exif) {
       const at = find(exif, 0x9003), lens = find(exif, 0xa405); let s = '';
-      if (at) for (let i = 0; i < 10; i++) s += String.fromCharCode(v.getUint8(t + u4(at + 8) + i));
-      if (/^(19|20)\d\d:\d\d:\d\d$/.test(s)) out.taken = s.replaceAll(':', '-');
+      if (at) for (let i = 0; i < 16; i++) s += String.fromCharCode(v.getUint8(t + u4(at + 8) + i));
+      if (/^(19|20)\d\d:\d\d:\d\d/.test(s)) { out.taken = s.slice(0, 10).replaceAll(':', '-'); if (/ ([01]\d|2[0-3]):[0-5]\d$/.test(s) && !s.endsWith('00:00')) out.time = s.slice(11); } // midnight to the minute is a scanner's or an editor's, not a time
       if (lens && u2(lens + 8) > 5) shot.lens35 = u2(lens + 8);
     }
     if (gps) {
       const deg = (tag, ref, minus) => { const e = find(gps, tag), r = find(gps, ref); if (!e) return NaN; const a = t + u4(e + 8); return (part(a) + part(a, 1) / 60 + part(a, 2) / 3600) * (r && String.fromCharCode(v.getUint8(r + 8)) === minus ? -1 : 1); };
       const lat = deg(2, 1, 'S'), lon = deg(4, 3, 'W'), way = find(gps, 0x11);
-      if (lat > 49.8 && lat < 50.05 && lon > -6.5 && lon < -6.15) shot.at = toGame(lat, lon).map((n) => +n.toFixed(1)); // Scilly, or it is no use here
+      Object.assign(shot, scilly(lat, lon));
       if (way) shot.face ??= +part(t + u4(way + 8)).toFixed(1);
     }
   }
@@ -48,4 +52,13 @@ export function holds({ view, shot, link }) {
   if (shot?.at && shot.face != null && shot.lens35) return `The file says ${list}. That is enough for Claude to line it up, so you need not.${shot.panorama ? ' It is a panorama, so it takes a bit longer.' : ''}`;
   if (shot?.at) return `The file says ${list}. Claude can probably line it up from that if the coast or a landmark shows.`;
   return `${has.length ? `The file says only ${list}, not where it was taken.` : 'The file does not say where it was taken.'} Line it up roughly, or put in the note where it is.${link ? '' : ' A copy pasted or saved from a chat often loses this: the original file, or a link to it, may have it.'}`;
+}
+
+// The sea when a photo was taken, or null if the file does not say when to the minute: a sandbank dry at low water is no
+// sandbank at high. By St Mary's tides, taking the camera's clock as right and on the islands' time (docs/photo-map.md).
+export const seaOf = ({ taken, time }) => (taken && time ? { date: taken, time, tide: tideFor(taken, time) } : null);
+export function tideWords(p) {
+  const s = seaOf(p); if (!s) return p.taken ? 'The file gives no time of day, so the tide is not known.' : '';
+  const level = tideAt(localTime(s.date, s.time)) + DATUM, how = level < 1.5 ? 'very low' : level < 2.4 ? 'low' : level < 4 ? 'about half way' : level < 4.9 ? 'high' : 'very high';
+  return `Taken at ${s.time}. The tide was ${how}: ${words(s.date, s.time, s.tide.level).replace(/^[HL]/, (l) => l.toLowerCase())}`;
 }

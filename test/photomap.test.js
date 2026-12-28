@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { angleOf, holds, paneAngle, photoAngle, readCamera, toGame } from '../tools/photomap/page/camera.js';
+import { angleOf, holds, paneAngle, photoAngle, readCamera, seaOf, tideWords, toGame } from '../tools/photomap/page/camera.js';
 
 // A JPEG's opening, with what a drone writes: made here, as no photo of Andy's goes in the repo.
 function drone() {
@@ -18,8 +18,8 @@ function drone() {
 }
 
 test('a photo says when, where and with what lens it was taken', () => {
-  const { taken, shot } = readCamera(drone());
-  assert.equal(taken, '2018-06-28');
+  const { taken, time, shot } = readCamera(drone());
+  assert.deepEqual([taken, time], ['2018-06-28', '08:33']);
   assert.deepEqual({ ...shot, at: 0 }, { lens35: 24, up: 23, face: 163.5, tip: -0.5, at: 0 });
   assert.ok(Math.hypot(shot.at[0] - 4173, shot.at[1] + 6169.7) < 0.3, `${shot.at}`); // by pyproj
   assert.deepEqual(readCamera(new ArrayBuffer(50)), { taken: '', shot: null });
@@ -38,4 +38,14 @@ test('the page says whether a photo can be placed from its file alone', () => {
   assert.match(holds({ shot: null }), /does not say where.*roughly/);
   assert.match(holds({ shot: { lens35: 24 } }), /only the lens/);
   assert.equal(holds({ view: {}, shot: null }), 'Lined up.');
+});
+
+// Checked against two photos of the same sands at St Martin's a day apart, dry in one and covered in the other.
+test('the page says what the tide was doing in a photo', () => {
+  assert.match(tideWords({ taken: '2018-06-27', time: '10:47' }), /10:47.*very low: 1\.4 m and falling, low water 11:2\d/);
+  assert.match(tideWords({ taken: '2018-06-26', time: '16:07' }), /very high: 5\.0 m and rising/);
+  assert.ok(seaOf({ taken: '2018-06-27', time: '10:47' }).tide.level < -1.6);
+  assert.match(tideWords({ taken: '2018-06-27' }), /not known/);
+  assert.equal(tideWords({}), '');
+  assert.equal(seaOf({ taken: '2018-06-27' }), null);
 });
