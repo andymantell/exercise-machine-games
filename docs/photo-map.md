@@ -131,4 +131,4 @@ to put the list in order**. 45 and over is poor, 20 and over fair, the rest good
 The list is ordered by the fault times how large the building looks from the nearest race course, cut down if little of the water has a view of it. As of
 2026-12-27: 1,814 poor, 314 fair, 296 good.
 
-**Links.** `#P208` after the page's address opens that photo; `#w232699768` or `#quay-new-grimsby-quay` finds that building or place. The address follows what is open.
+**Links.** `#P208` after the page's address opens that photo; `#w232699768` or `#quay-new-grimsby-quay` finds that building or place. The address follows what is open. Opened again, the page goes back to the 3D view as it was left (kept in the browser), so a photo with no place yet opens over the last view.

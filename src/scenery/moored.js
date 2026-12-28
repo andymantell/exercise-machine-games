@@ -19,7 +19,8 @@ export function createMoored(material, geometryOf, heightAt) {
     const key = `${hull} ${kind} ${long}`, draft = kind === 'launch' ? 0.24 : 0.14;
     if (!made.has(key)) { const m = new Mesh(); boat(m, { kind, long, hull, y: -draft, engine: true }); made.set(key, geometryOf(m.arrays())); }
     const mesh = new THREE.Mesh(made.get(key), material); mesh.castShadow = mesh.receiveShadow = true; mesh.position.set(x, 0, z); group.add(mesh);
-    return { mesh, draft, bed: heightAt(x, z), head: -(HEAD + ((i * 0.618) % 1 - 0.5) * 0.5), swing: i * 1.7 };
+    const down = new THREE.Vector3(heightAt(x - 1.2, z) - heightAt(x + 1.2, z), 2.4, heightAt(x, z - 1.2) - heightAt(x, z + 1.2)).normalize(), heel = (i % 2 ? 1 : -1) * (0.16 + 0.1 * ((i * 0.37) % 1)); down.x += heel; down.normalize();
+    return { mesh, draft, down, bed: heightAt(x, z) - 0.05, head: -(HEAD + ((i * 0.618) % 1 - 0.5) * 0.5), swing: i * 1.7 };
   });
   return {
     group,
@@ -28,8 +29,8 @@ export function createMoored(material, geometryOf, heightAt) {
       if (!group.visible) return;
       for (const b of boats) {
         const p = b.mesh.position, w = sea?.sample ? sea.sample(p.x, p.z, t, s) : null;
-        p.y = Math.max((w ? w.y : 0), b.bed + b.draft); // at low water they sit on the sand
-        lean.setFromUnitVectors(UP, w && p.y === w.y ? normal.set(w.nx, 1, w.nz).normalize() : UP);
+        p.y = Math.max((w ? w.y : 0), b.bed + b.draft); // at low water they sit on the sand, along its slope and heeled over on the turn of the bilge
+        lean.setFromUnitVectors(UP, w && p.y === w.y ? normal.set(w.nx, 1, w.nz).normalize() : b.down);
         b.mesh.quaternion.copy(lean).multiply(turn.setFromAxisAngle(UP, b.head + Math.sin(t * 0.11 + b.swing) * 0.12));
       }
     },
