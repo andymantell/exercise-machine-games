@@ -23,6 +23,78 @@ Photographs are looked at, not published: never commit one here or ship it in th
 9. Scillonian III, dated, about 1988 to 2010 (S2)
 10. Dauntless, any photo (G3)
 
+## Ground: the 30 patches most in need
+
+Written by `tools/photomap/coverage.py`, not by hand. Any aerial photograph, or one from a hill, helps most.
+
+<!-- patches -->
+Of all the land, 4% has a close photograph, 16% a fair one, 36% only a far one, and 43% none.
+
+| Near | Hectares with no fair photo | Of them, none at all |
+|---|---|---|
+| Carreg Dhu Community Garden | 53.0 of 53.0 | 38.4 |
+| Newford Ponds | 46.9 of 48.0 | 37.5 |
+| Higher Moors | 38.7 of 38.7 | 35.7 |
+| Telegraph masts | 23.3 of 23.3 | 19.5 |
+| Tinkler's Hill | 21.9 of 27.6 | 8.6 |
+| Rushy Porth | 21.4 of 21.9 | 9.9 |
+| St Martin's Church | 21.0 of 22.3 | 11.3 |
+| Beacon Hill | 20.4 of 23.4 | 4.1 |
+| Ward Hill | 19.8 of 19.8 | 13.9 |
+| St Helen's | 18.7 of 18.7 | 9.9 |
+| Garrison Tower | 18.5 of 20.8 | 11.2 |
+| Carn Vean | 18.0 of 25.2 | 12.5 |
+| Great Bay | 16.4 of 16.4 | 13.1 |
+| Site of Ennor Castle | 16.2 of 18.7 | 2.6 |
+| Tresco Abbey | 15.8 of 15.8 | 7.7 |
+| Porthloo Pool | 15.8 of 16.8 | 5.0 |
+| Top Rock Hill | 14.9 of 14.9 | 11.8 |
+| Vane Hill | 14.9 of 20.8 | 2.4 |
+| St Agnes Lighthouse | 14.4 of 14.6 | 10.1 |
+| Porthloo Beach | 13.9 of 15.3 | 3.2 |
+| Mount Todden Down | 13.4 of 14.9 | 10.7 |
+| Samson | 13.4 of 13.4 | 12.6 |
+| Tregarthen Hill | 13.2 of 14.5 | 4.0 |
+| Turfy Hill | 13.1 of 13.7 | 6.7 |
+| Lawrence's Bay | 12.6 of 12.6 | 5.8 |
+| Shipman Head Down | 12.5 of 16.8 | 4.6 |
+| South Hill | 12.4 of 12.4 | 8.8 |
+| Telegraph Tower | 12.3 of 12.9 | 8.0 |
+| Pentle Bay | 12.2 of 12.2 | 7.1 |
+| Abbey Pool | 12.1 of 12.2 | 6.4 |
+
+**Buildings where nothing has turned up:** 552 of the 1015 whose walls or roof are guesses, seen from the water, are in no fair photograph.
+
+| Area | Buildings with nothing | Of the guessed ones there |
+|---|---|---|
+| Middle Town and the lighthouse, St Agnes | 68 | 70 |
+| Longstone, Normandy and the airport | 55 | 56 |
+| Porthloo and Newford | 47 | 65 |
+| Telegraph and Bar Point | 46 | 71 |
+| Buzza, the hospital and Peninnis | 41 | 77 |
+| Middle Town, St Martin's | 39 | 39 |
+| Higher Town, St Martin's | 36 | 64 |
+| The Town, Bryher | 31 | 36 |
+| The Pool and Hell Bay, Bryher | 27 | 31 |
+| Old Town | 25 | 50 |
+| The Garrison | 20 | 69 |
+| Higher Town, St Agnes | 18 | 32 |
+| Lower Town and Periglis, St Agnes | 17 | 17 |
+| Troy Town, St Agnes | 14 | 14 |
+| Borough and Pentle Bay, Tresco | 13 | 13 |
+| Pelistry and Holy Vale | 12 | 19 |
+| New Grimsby | 10 | 20 |
+| Old Grimsby | 8 | 41 |
+| Lighthouses, daymark and the empty islands | 6 | 12 |
+| Dolphin Town, Tresco | 5 | 7 |
+| Bryher church and the south | 4 | 27 |
+| Tresco Abbey and the gardens | 3 | 3 |
+| Hugh Town, behind the fronts | 2 | 62 |
+| Higher Town Quay and Par Beach | 2 | 23 |
+| Lower Town, St Martin's | 2 | 21 |
+| Porthmellon | 1 | 20 |
+<!-- /patches -->
+
 ## Gigs
 
 | | No. | Wanted | What the game does until then |

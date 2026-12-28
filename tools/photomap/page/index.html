@@ -39,8 +39,8 @@ small{font-size:14px;color:var(--soft)}
 #tools button.on{background:var(--ink);color:var(--bg)}
 #world{position:absolute;inset:0;background:#a9c3d6}#world canvas{cursor:grab}
 #wait{position:absolute;inset:0;display:grid;place-content:center;color:#12222e;font-size:20px;text-align:center;padding:20px}
-#key{position:absolute;left:10px;bottom:6px;font-size:13px;line-height:1.35;background:color-mix(in srgb,var(--bg) 86%,transparent);padding:5px 9px;border-radius:6px;pointer-events:none}
-#key i{display:inline-block;width:11px;height:11px;margin-inline-end:6px;border:1px solid #0005}
+#key,#key2{position:absolute;left:10px;bottom:6px;font-size:13px;line-height:1.35;background:color-mix(in srgb,var(--bg) 86%,transparent);padding:5px 9px;border-radius:6px;pointer-events:none}
+#key i,#key2 i{display:inline-block;width:11px;height:11px;margin-inline-end:6px;border:1px solid #0005}
 #card{position:absolute;left:10px;right:10px;bottom:10px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;box-shadow:0 6px 20px #0003;max-width:460px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px}
 #card b{font-size:18px;overflow-wrap:anywhere}#card>*{grid-column:1}#card .x{grid-column:2;grid-row:1/3;width:44px;height:44px;padding:0;font-size:22px}
 #card .thumbs,#card textarea,#card .row{grid-column:1/3}
@@ -76,8 +76,8 @@ textarea{font:inherit;color:inherit;border:1px solid var(--line);border-radius:6
 #grid span{display:block;font-size:14px;padding:3px 2px}#grid .no{color:var(--miss);font-weight:700}
 #areas button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 10px;width:100%;text-align:start;padding:9px 6px;border-radius:0;border-bottom:1px solid var(--line)}
 #areas b{font-weight:700}#areas em{font-style:normal;font-variant-numeric:tabular-nums}
-#worst{list-style:none;margin:6px 0 0;padding:0}#worst button.it{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;width:100%;text-align:start;padding:8px 6px;border-radius:0;border-bottom:1px solid var(--line)}
-#worst b{font-weight:700}#worst small{grid-column:1/3}#more{margin-top:6px;border:1px solid var(--line)}
+#worst,#patches{list-style:none;margin:6px 0 0;padding:0}#worst button.it,#patches button.it{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;width:100%;text-align:start;padding:8px 6px;border-radius:0;border-bottom:1px solid var(--line)}
+#worst b{font-weight:700}#worst small,#patches small{grid-column:1/3}#more{margin-top:6px;border:1px solid var(--line)}
 #areas .bar{grid-column:1/3;height:7px;background:var(--miss);display:flex}#areas .bar i{background:var(--have);border-inline-end:2px solid var(--bg)}#areas .bar i:empty[style*="width:0%"]{display:none}
 #areas small{grid-column:1/3}
 #photo{display:flex;flex-direction:column;flex:1;min-height:0}
@@ -113,9 +113,10 @@ summary{padding:9px 12px;cursor:pointer;font-weight:700}
 <section id="map" aria-label="Map of the Isles of Scilly">
 <canvas></canvas>
 <div id="world" hidden><div id="pad" hidden></div><div id="rim" hidden></div><img id="over" alt="" hidden></div>
-<div id="tools"><button id="three">See it in 3D</button><button id="spot">Mark something not on the map</button><button id="match" hidden>Line this photo up</button><button id="boxed" hidden>Comment on a box (C)</button><button id="pins3" hidden aria-pressed="false">Show the grades</button></div>
+<div id="tools"><button id="three">See it in 3D</button><button id="ground" aria-pressed="false" hidden>Show photo cover</button><button id="spot">Mark something not on the map</button><button id="match" hidden>Line this photo up</button><button id="boxed" hidden>Comment on a box (C)</button><button id="pins3" hidden aria-pressed="false">Show the grades</button></div>
 <div class="zoom"><button id="in" aria-label="Zoom in">+</button><button id="out" aria-label="Zoom out">−</button></div>
 <div id="key"><div><i style="background:var(--miss)"></i>no photo yet</div><div><i style="background:var(--have)"></i>in one of your photos</div><div><i style="background:var(--other)"></i>walls already read off a picture</div><div><i style="background:var(--hid)"></i>can't be seen from the water</div><div>© OpenStreetMap contributors</div></div>
+<div id="key2" hidden><div><i style="background:#b2183c"></i>no photo</div><div><i style="background:#f08228"></i>only far off</div><div><i style="background:#fad75a"></i>fair</div><div><i style="background:#3c9646"></i>close enough for paths and boulders</div></div>
 <div id="lay" hidden><p id="l-how"></p>
 <label>Photo<input id="l-see" type="range" min="0" max="100" value="50"></label><label>Zoom of the lens<input id="l-lens" type="range" min="8" max="94" step="0.1" value="50"></label>
 <div class="row"><button id="l-save" class="main">Save this view</button><button id="l-stop">Cancel</button></div></div>
@@ -130,6 +131,8 @@ summary{padding:9px 12px;cursor:pointer;font-weight:700}
 <div id="mine" hidden><h3>Your photos</h3><div id="grid"></div></div>
 <h3>Worst buildings first</h3><small>Graded on how much about each is a guess, and how much of it shows from a race. The windows and doors are made up on all but the landmarks. Click one to go to it.</small>
 <ol id="worst"></ol><button id="more">Show more</button>
+<h3>Ground most in need of photos</h3><small id="share"></small>
+<ol id="patches"></ol>
 <h3>What's missing, by area</h3><small>The most useful first. Click an area to see it on the map.</small>
 <div id="areas"></div>
 </div>
