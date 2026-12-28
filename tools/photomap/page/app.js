@@ -317,7 +317,7 @@ function lay(id) {
   const was = laid; laid = id && shown && world && photos.has(id) ? id : null; $('lay').hidden = $('over').hidden = !laid; $('match').hidden = !!laid || !cur || !shown || !world; $('boxed').hidden = $('pins3').hidden = !!laid || !shown || !world;
   world?.hang(hung && !laid);
   if (!laid) { if (was && passing) world.wrap(null); else if (was) { world.wrap(null); world.asAt(null); world.lens(); card(); } return; }
-  const p = photos.get(id); choose(null); $('over').hidden = !!p.view?.round; world.wrap(p.view?.round ? blob(p.asset) : null, p); $('over').src = blob(p.asset); $('l-lens').value = 98 - angleIn(p); cover(); if (!p.view) setLens();
+  const p = photos.get(id); choose(null); $('over').hidden = !!p.view?.round; world.wrap(p.view?.round ? blob(p.asset) : null, p); $('over').src = blob(p.asset); $('over').style.transform = p.view?.tilt ? `rotate(${-p.view.tilt}deg)` : ''; $('l-lens').value = 98 - angleIn(p); cover(); if (!p.view) setLens();
   $('l-how').textContent = p.view ? 'Slide Photo to fade between the two. If it is off, move the 3D view until it fits, then save.' : p.shot?.at ? 'Started from where the file says it was taken, which can be 10 m or more out. Move the 3D view until it sits under the photo, then save.' : 'Move the 3D view until it sits under the photo, then save. Roughly is fine.';
   $('l-stop').textContent = p.view ? 'Close' : 'Cancel';
   $('l-save').disabled = !!p.view; laidAt = JSON.stringify(p.view || null); byHand = false;
@@ -336,7 +336,7 @@ function follow() {
 function touched() { if (laid) { byHand = true; $('l-save').disabled = false; } } // only then is there something to save
 for (const e of ['pointerdown', 'wheel']) $('world').addEventListener(e, touched, { passive: true }); $('l-lens').addEventListener('input', touched);
 $('match').onclick = () => lay(cur); $('l-stop').onclick = () => { lay(null); info(); }; $('l-see').oninput = cover; $('l-lens').oninput = setLens;
-$('l-save').onclick = () => { const id = laid, p = photos.get(id); if (!ready) return toast('Not connected yet, so nothing can be saved.'); const telling = talk.wake(`Photo ${num(p)} (${id}) has been ${p.view ? 'lined up again' : 'lined up'} by hand. Its view is saved: take it from there.`); world.hold(); save('view', { eye: world.where(), angle: angle(), ...(p.view?.round && { round: p.view.round }) }); lay(null); toast('Saved. Telling Claude.', true); telling.then((told) => toast(told ? 'Saved. Claude has been told.' : 'Saved, but Claude has not been told. Say so in the chat when you are done.')); };
+$('l-save').onclick = () => { const id = laid, p = photos.get(id); if (!ready) return toast('Not connected yet, so nothing can be saved.'); const telling = talk.wake(`Photo ${num(p)} (${id}) has been ${p.view ? 'lined up again' : 'lined up'} by hand. Its view is saved: take it from there.`); world.hold(); save('view', { eye: world.where(), angle: angle(), ...(p.view?.round && { round: p.view.round }), ...(p.view?.tilt && { tilt: p.view.tilt }) }); lay(null); toast('Saved. Telling Claude.', true); telling.then((told) => toast(told ? 'Saved. Claude has been told.' : 'Saved, but Claude has not been told. Say so in the chat when you are done.')); };
 new ResizeObserver(() => { cover(); setLens(); }).observe($('world'));
 async function lineup(id) { if (!shown) await three(true); if (cur === id && shown) { lay(id); info(); } }
 $('lined').onclick = () => lineup(cur);
