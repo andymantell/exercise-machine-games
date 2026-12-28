@@ -132,6 +132,13 @@ shapes of 10 as `wings`, with heights from the laser survey. Only the sides that
 **A building missing from a photograph stays.** Many of the photographs are old. A building is left out only when the laser survey of 2023 finds flat
 ground there, or when it is a ruin, a pool or a sunken bunker.
 
+**Roofs.** Slate roofs carry golden and grey lichen in patches, more on some houses than others, and flat roofs the marks of dried ponds
+(`weathered` in `material.js`). The amounts are **judged** against P24. Slates and rubble walls were darkened to sit beside white walls as they do there.
+
+**Dormers.** The survey finds dormers only where a metre grid can. Those read off a photograph go in `fronts.json` as `p1`, `p2` (a gable over so many
+lights) or `b2` (a flat top): place on the wall, sill, width, height to the top. A building with any drops the survey's. Seventeen are in, on the streets behind Town Beach.
+How far they stand back (0.6 m) is **judged**. The terraces behind have their roofs read off the survey as `wings`; the fitted ones came out as lean-tos.
+
 ## What the 360s show
 
 [360cornwall.uk](https://360cornwall.uk) has 19 panoramas of Scilly, most of them from the air (Andy's find, 2026-12-27; © 360 Cornwall / 3deep Media). They were

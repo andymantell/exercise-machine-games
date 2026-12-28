@@ -10,13 +10,24 @@ uniform mediump sampler2DArray uStone; uniform vec3 uSkyHorizon; uniform vec3 uS
 float hash1(float n) { return fract(sin(n * 91.345) * 47453.5453); }
 // 1 inside a box of half size h about 0, softened by a pixel.
 float inBox(vec2 p, vec2 h, vec2 px) { vec2 d = smoothstep(-px, px, h - abs(p)); return d.x * d.y; }
+// How age shows on a roof: lichen in patches, golden, and on some roofs more than others; on a flat one the marks of ponds that
+// dried. at is metres across and up, seed the building's own, up how far it faces the sky. Judged against P24 (docs/photo-map.md).
+vec3 weathered(vec3 c, vec2 at, float seed, float up) {
+  vec2 q = at + vec2(seed * 0.37, seed * 0.91);
+  float broad = texture(uStone, vec3(q * 0.043, 8.0)).r, mid = texture(uStone, vec3(q.yx * 0.21, 8.0)).r, fine = texture(uStone, vec3(q * 0.9, 8.0)).r;
+  if (up > 0.985) return mix(c * vec3(0.62, 0.58, 0.52), c * 1.06, smoothstep(0.66, 0.76, broad * 0.5 + mid * 0.5)) * (0.7 + 0.4 * fine);
+  float old = 0.25 + 0.75 * hash1(seed + 0.7), spread = broad * 0.5 + mid * 0.3 + fine * 0.2;
+  c *= 0.80 + 0.36 * smoothstep(0.60, 0.88, mid * 0.6 + broad * 0.4);
+  c = mix(c, vec3(0.20, 0.135, 0.045) * (0.6 + 0.6 * fine), smoothstep(0.80 - 0.10 * old, 0.92 - 0.06 * old, spread) * 0.62 * old);
+  return mix(c, vec3(0.21, 0.21, 0.18), smoothstep(0.70, 0.86, 1.45 - spread - 0.1 * old) * 0.22);
+}
 // Windows and doors: x glass, y frame, z door, w shade under the lintel. p is metres along and up the wall.
 vec4 openings(vec2 p, vec2 face, float type, float seed, float door, vec2 px) {
   if (type > 6.5) return vec4(1.0, 0.0, 0.0, smoothstep(face.y - 0.22, face.y, p.y) * 0.8); // bare glass: its frame is made (parts.js)
   if (type > 5.5) { // a window or door read off a photograph, filling its piece of wall: door says which (tools/scenery/place.py)
     float style = floor(door / 10.0 + 0.01), lights = max(1.0, door - style * 10.0); vec2 h = face * 0.5, c = p - h;
     if (style > 1.5 && style < 2.5) { float d = inBox(c + vec2(0.0, 0.03), h - vec2(0.07, 0.04), px); return vec4(0.0, 1.0 - d, d, 0.0); }
-    float edge = min(0.075, h.x * 0.25), pane = inBox(c, h - edge, px), x = p.x / face.x * lights, bar = abs(fract(x + 0.5) - 0.5) * face.x / lights;
+    float edge = min(0.1, h.x * 0.25), pane = inBox(c, h - edge, px), x = p.x / face.x * lights, bar = abs(fract(x + 0.5) - 0.5) * face.x / lights;
     if (x > 0.5 && x < lights - 0.5) pane *= smoothstep(0.045 - px.x, 0.045 + px.x, bar);
     if (style > 2.5) pane *= smoothstep(0.02 - px.y, 0.02 + px.y, abs(fract(p.y / 0.42) - 0.5) * 0.42) * step(0.3, p.y); // glazed doors, small panes over a rail
     else if (style > 0.5) pane *= smoothstep(0.03 - px.y, 0.03 + px.y, abs(c.y)); // sashes meet half way up
@@ -65,6 +76,10 @@ export function sceneryMaterial(env, textures) {
         vec4 tex = texture(uStone, vec3(vWall * 0.25, floor(vKind.x + 0.5)));
         vec3 stone = vColor.rgb * tex.r * 1.275 * mix(vec3(0.93, 0.98, 1.08), vec3(1.07, 1.01, 0.9), tex.g);
         if (vKind.x < 0.5) stone *= mix(vec3(0.86, 0.96, 1.08), vec3(1.17, 0.98, 0.78), tex.g); // field stone runs from grey through buff to rust
+        if (vKind.y < 0.5 && vKind.z > 0.5 && (abs(vKind.x - 4.0) < 0.5 || abs(vKind.x - 8.0) < 0.5)) {
+          float up = inverseTransformDirection(normalize(vNormal), viewMatrix).y;
+          if (up > 0.25) stone = weathered(stone, vWall, floor(vKind.z + 0.5), up);
+        }
         if (abs(vKind.x - 2.5) < 0.6) { // painted walls: rain has run down them, and salt and algae have dulled them in patches
           float run = texture(uStone, vec3(vWall * vec2(0.31, 0.022), 8.0)).r, patchy = texture(uStone, vec3(vWall.yx * 0.047 + 0.3, 8.0)).r;
           float old = smoothstep(0.62, 0.86, run * 0.6 + patchy * 0.4); stone *= mix(vec3(0.80, 0.79, 0.74), vec3(1.03), old);

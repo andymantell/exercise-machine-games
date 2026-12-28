@@ -99,10 +99,10 @@ export class Maker {
   }
 
   // A window standing up out of a roof, its face at o, with its own little roof running back `into` the slope: gabled when `peak`, else flat.
-  dormer(f, o, { u0, u1, y0, y1, peak = 0, into = 2.5, wide = 0.22, style = 2, look = LOOK.white, cheeks = look, cover = COVERS.slate }) {
+  dormer(f, o, { u0, u1, y0, y1, peak = 0, into = 2.5, wide = 0.22, style = 2, look = LOOK.white, cheeks = look, cover = COVERS.slate, foot = 0.9 }) {
     const a = u0 - wide, b = u1 + wide, m = (u0 + u1) / 2, y = y1 + 0.16;
-    this.wall(f, { u0: a, u1: b, o, y0: y0 - 0.9, top: peak ? [[a, y], [m, y + peak], [b, y]] : [[a, y], [b, y]], look, holes: [{ u0, u1, y0, y1, style, deep: 0.07 }] });
-    for (const [s, u] of [[-1, a], [1, b]]) this.flat(f, [[u, o, y0 - 0.9], [u, o - into, y0 - 0.9], [u, o - into, y], [u, o, y]], [s, 0, 0], cheeks);
+    this.wall(f, { u0: a, u1: b, o, y0: y0 - foot, top: peak ? [[a, y], [m, y + peak], [b, y]] : [[a, y], [b, y]], look, holes: [{ u0, u1, y0, y1, style, deep: 0.07 }] });
+    for (const [s, u] of [[-1, a], [1, b]]) this.flat(f, [[u, o, y0 - foot], [u, o - into, y0 - foot], [u, o - into, y], [u, o, y]], [s, 0, 0], cheeks);
     if (!peak) { this.box(f, a - 0.08, b + 0.08, o - into, o + 0.12, y - 0.02, y + 0.12, look, { under: true }); return; }
     const lip = 0.12, fall = peak / (m - a);
     for (const [s, u] of [[-1, a - lip], [1, b + lip]]) {

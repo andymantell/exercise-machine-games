@@ -5,7 +5,7 @@ export const lin = (hex) => [16, 8, 0].map((s) => { const c = ((hex >> s) & 255)
 
 // Colours judged by eye from the reference photographs (docs/scenery.md).
 export const WALLS = {
-  granite: { layer: LAYER.rubble, color: lin(0xd6c8b2) },
+  granite: { layer: LAYER.rubble, color: lin(0xc6b8a2) },
   ashlar: { layer: LAYER.ashlar, color: lin(0xd2c8b6) },
   coursed: { layer: LAYER.coursed, color: lin(0xc6b596) }, // stone laid in rows, browner: the newer walls of Hugh Town
   limewash: { layer: LAYER.limewash, color: lin(0xf3f0e6) },
@@ -30,11 +30,11 @@ export const WALLS = {
   concrete: { layer: LAYER.concrete, color: lin(0xb4afa4) },
 };
 export const COVERS = { // as dark beside the walls as the aerial photographs of 2018 show them
-  slate: { layer: LAYER.slate, color: lin(0x5f6267) },
-  scantle: { layer: LAYER.slate, color: lin(0x7c7566) }, // slurried or lichened slate, paler
-  asbestos: { layer: LAYER.slate, color: lin(0x8c887e) },
+  slate: { layer: LAYER.slate, color: lin(0x565a5f) },
+  scantle: { layer: LAYER.slate, color: lin(0x676050) }, // slurried or lichened slate, paler
+  asbestos: { layer: LAYER.slate, color: lin(0x77736a) },
   pantile: { layer: LAYER.pantile, color: lin(0x7f4634) },
-  brown: { layer: LAYER.slate, color: lin(0x705a49) },
+  brown: { layer: LAYER.slate, color: lin(0x604c3e) },
   sheet: { layer: LAYER.sheet, color: lin(0x7e8480) },
   green: { layer: LAYER.sheet, color: lin(0x4b5f50) },
   felt: { layer: LAYER.concrete, color: lin(0x5d5d59) },
