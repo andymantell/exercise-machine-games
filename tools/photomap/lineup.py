@@ -66,7 +66,8 @@ def look(p, step):
     dx, dz, rise = dx / flat, dz / flat, up / flat
     far = np.full(a.size, np.nan)
     live = np.flatnonzero(rise.ravel() < 0.25)
-    x, z, s, t = dx.ravel()[live], dz.ravel()[live], rise.ravel()[live], np.full(live.size, 2.0)
+    x, z, s, t = dx.ravel()[live], dz.ravel()[live], rise.ravel()[live], None
+    t = np.where(s < 0, np.maximum(2, (p[1] - 80) / np.minimum(s, -1e-9) * -1), 2.0)      # no land is 80 m high: from a plane, start where the ray comes down to it
     while live.size:
         i, j = np.floor(p[0] + x * t - X0).astype(int), np.floor(p[2] + z * t - Z0).astype(int)
         on = (i >= 0) & (j >= 0) & (i < top.shape[1]) & (j < top.shape[0])
@@ -137,5 +138,7 @@ sy, cy, sp, cp, *_ = turn(p)
 eye = [*p[:3], p[0] + 200 * cp * sy, p[1] + 200 * sp, p[2] - 200 * cp * cy]
 pose = {"eye": np.round(p[:3], 2).tolist(), "face": round(math.degrees(p[3]), 3), "tip": round(math.degrees(p[4]), 3), "roll": round(math.degrees(p[5]), 3), "focal": round(p[6], 1), "stretch": round(p[7], 3),
         "view": {"eye": np.round(eye, 2).tolist(), "angle": round(2 * math.degrees(math.atan(H / 2 / p[6] / p[7])), 2)}}
+if abs(pose["roll"]) > 0.1 and not ROUNDED:
+    pose["view"]["tilt"] = pose["roll"]
 json.dump(pose, open(f"{OUT}.json", "w"), indent=1)
 print(json.dumps(pose))
