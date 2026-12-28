@@ -245,7 +245,7 @@ async function start() {
     }
   };
   function frame() {
-    if (comments.busy) { requestAnimationFrame(frame); return; } // all stands still for a comment
+    if (comments.busy || shooting) { requestAnimationFrame(frame); return; } // all stands still for a comment, or a photograph
     meter.begin();
     const dt = fixedDt || Math.min(clock.getDelta(), 1 / 15);
     controls.update();
@@ -316,7 +316,7 @@ async function start() {
     if (!q.has('shot')) requestAnimationFrame(frame);
   }
   // Tools for looking closely: F flies, C comments, R goes back over the comments (docs/debug-tools.md).
-  const fly = new Fly(camera, renderer.domElement, () => !comments.busy);
+  const fly = new Fly(camera, renderer.domElement, () => !comments.busy && !shooting);
   const timed = q.has('fps') || q.has('bench'), meter = new Meter(renderer, { keep: timed, note: (...a) => detail.note(...a) });
   const bench = timed ? createBench({ renderer, meter, detail, gpuName, camera, tour: q.has('bench'), sea: () => sea.conditions.name, build: __BUILD__, look: (place) => fly.begin(place) }) : null;
   const picker = new Picker({ camera, scene, sea, geography, scenery, year: () => year, named: () => [
@@ -340,12 +340,24 @@ async function start() {
   const land = () => { fly.end(); cameras.last = null; };
   // go() says whether it was what began the flying.
   const review = new Review({ comments, camera, stand: standing, go: (place) => { const was = fly.on; fly.begin(place); return !was; }, back: () => { if (fly.on) land(); } });
-  controls.off = () => fly.on || comments.busy;
+  // The photo button (src/photo): for machines with a mouse and WebGPU, so a phone never sees it, and nothing of it loads until it is pressed.
+  let shooting = false;
+  const photo = async () => {
+    if (shooting || comments.busy) return;
+    shooting = true;
+    try { await (await import('./photo/index.js')).photograph({ ctx, sea, scenery, geography }, { scale: +(q.get('photoscale') ?? 1), samples: +(q.get('samples') ?? 1500) }); }
+    catch (e) { console.error(e); say('The photo button could not load', 'info'); }
+    finally { shooting = false; clock.getDelta(); }
+  };
+  $('#btn-photo').hidden = !(navigator.gpu && matchMedia('(pointer: fine)').matches);
+  $('#btn-photo').addEventListener('click', (e) => { e.currentTarget.blur(); photo(); });
+  controls.off = () => fly.on || comments.busy || shooting;
   window.addEventListener('keydown', (e) => {
     if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || comments.busy || e.target.matches?.('textarea, select, input:not([type=range], [type=checkbox])')) return;
     if (e.code === 'KeyF') { if (fly.on) land(); else fly.begin(); }
     if (e.code === 'KeyC') { e.stopImmediatePropagation(); comments.open(); }
     if (e.code === 'KeyR') review.toggle();
+    if (e.code === 'KeyP' && !$('#btn-photo').hidden) photo();
     if (e.code === 'KeyL') { const on = sea.solve(); say(on === null ? 'This machine cannot solve the water' : on ? 'Live water round you' : 'Live water off', 'info'); }
   });
   if (q.has('fly')) fly.begin(q.get('fly').split(',').map(Number));

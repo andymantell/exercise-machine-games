@@ -32,12 +32,6 @@ function pair(m) { // two more beside it, of grey boards, sharing a valley
     if (seaward) door(m, e, -0.5, 0.6, 6.7, 8.8, DOOR); else m.window(e, 0.02, { u0: -0.3, u1: 0.45, y0: 7.9, y1: 8.6, style: 'one' });
   }
 }
-function hut(m) { // dark boards between white corners, a ribbed brown roof with lichen along the verge
-  const { f, long, ends: [w] } = shed(m, [3010.6, -5271.5], [3015.6, -5274.1], 2.1, { y0: 5.5, eave: 7.75, ridge: 9.8, looks: [BLACK, BLACK, LOOK.white], cover: BROWN, verge: 0.25 });
-  for (const [u0, u1] of [[-2.12, -1.6], [1.6, 2.12]]) m.box(w, u0, u1, -0.02, 0.06, 5.5, 7.72, LOOK.white);
-  m.window(w, 0.03, { u0: -0.35, u1: 0.85, y0: 6.75, y1: 7.6, style: 2 });
-  if (m.level > 1) { m.box(w, -1.45, -1.1, 0, 0.03, 7.7, 7.9, LOOK.white); for (const s of [1, -1]) m.flat(f, [[-0.27, 0, 9.93], [-0.12, 0, 9.93], [-0.12, s * 2.3, 7.7], [-0.27, s * 2.3, 7.7]], [0, s * 0.7, 1], LOOK.lichen); for (let u = 0.7; u < long; u += 0.95) m.box(f, u, u + 0.12, -2.14, -2.08, 5.6, 7.7, GRIT, { back: true }); }
-}
 function longShed(m) { // behind the hedge by the lane, three pale sheets let into its roof
   const { f, long } = shed(m, [2981.95, -5212.9], [2995.05, -5223], 3.6, { y0: 6.6, eave: 9.3, ridge: 11.2, looks: [GRIT, GRIT, GRIT], cover: DARK });
   for (const k of [0.2, 0.5, 0.8]) { const at = (u, o) => [u, o, 11.2 + (o * 1.9) / 3.6 + 0.115]; m.flat(f, [at(k * long - 0.6, -0.5), at(k * long + 0.6, -0.5), at(k * long + 0.6, -2), at(k * long - 0.6, -2)], [0, -0.5, 1], PALE); }
@@ -49,6 +43,7 @@ const STONES = [[3035.0, -5243.5, 0.5, 5.35], [3036.0, -5244.5, 0.75, 5.5], [303
 const by = (build) => (mesh, level, b, Maker) => build(new Maker(mesh, level));
 export const PAR_BEACH = {
   233783225: (mesh, level, b, Maker) => { const m = new Maker(mesh, level); south(m); boulders(m, STONES, { under: 1.2, pale: true }); plant(mesh, gardens.parbeach, level); },
-  1329040165: by(pair), 1329040166: by(hut), 1329040164: by(longShed),
+  1329040165: by(pair), 1329040166: () => {}, // the hut is modelled: ../close.js
+  1329040164: by(longShed),
   233783175: by((m) => shed(m, [2970.15, -5205.1], [2977.1, -5210.45], 2.6, { y0: 8, eave: 10.4, ridge: 11.8, looks: [WALLS.granite, WALLS.granite, WALLS.granite], cover: DARK })),
 };

@@ -6,6 +6,7 @@ import { loadBoat } from '../boats/load.js';
 import { board } from '../boats/ferries/passengers.js';
 import { seeded } from './field.js';
 import { wrap } from '../app/grid.js';
+import { aroundLifeboat } from '../scenery/lifeboat.js';
 
 export async function createSpectators({ year, course, gigs, createHull, count = 4, seed = 1, level = 0, heightAt }) {
   const rnd = seeded(seed * 31 + year), all = boatsIn(year, ['ferry', 'pleasure']);
@@ -33,7 +34,7 @@ export async function createSpectators({ year, course, gigs, createHull, count =
     for (const [back, side] of [[b.back, b.side], [b.back, -b.side], [70 + b.back, b.side * 0.6], [110 + b.back, 0]]) {
       const c = course.at(Math.min(s, course.length - 60) - back, 0), out = side * (wide[side > 0 ? 0 : 1] + b.out);
       const x = c.x + c.tz * out, z = c.z - c.tx * out;
-      if (heightAt(x, z) < need) return { x, z, tx: c.tx, tz: c.tz };
+      if (heightAt(x, z) < need) return { ...aroundLifeboat(x, z, year), tx: c.tx, tz: c.tz };
     }
     const c = course.at(s - 140, 0);
     return c;
