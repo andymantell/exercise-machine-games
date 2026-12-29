@@ -56,7 +56,7 @@ Made one at a time. Positions, plans and heights are off the LiDAR and OpenStree
 
 Outlines traced on the LiDAR, deck heights measured from it. St Mary's Quay is about 25 m shorter before 2015, when it was extended
 (the Harbour works of 2014 to 2015); its harbour face is the line the Scillonians berth on (`QUAY` in `src/boats/scillonians/passage.js`).
-Anneka's Quay on Bryher was built in 1990. The others have no date here and always stand. Lamps, bollards and containers on
+Anneka's Quay on Bryher was built in 1990. Its deck is the same pale ribbed concrete as Lower Town Quay's (P152 shows the head of it, pale with faint ribs; their spacing and slant are borrowed). The others have no date here and always stand. Lamps, bollards and containers on
 St Mary's Quay are placed **by eye**, and the containers' first year (1980) is a **guess**. The land's own lump at each quay is drawn
 sunk, by `carver`; the heights that boats meet are not changed. The lifeboat lies on her mooring off it: [lifeboat.md](lifeboat.md).
 
