@@ -373,6 +373,9 @@ blocks on cliffs, a carn that stands by itself as courses of rounded ones, loose
 - **Measured**: where rock shows, how high it stands and how far down it goes. **Made up**: each stone's outline and where the joints run.
 - One box is drawn for all of them, and `form()` in `stones.js` makes each its own shape on the graphics card: egg, wedge, taper, skew, seven cuts and wear. Andy found worn boxes "too cuboid" (29 December 2026).
 - Bands by height: wrack, barnacles, clean buff granite, black lichen, orange, then grey with moss. Judged by eye against photographs of Great Bay, Top Rock and Round Island.
+- A knob on the shore that drops away all round (2 to 7 m tall) is one great rounded boulder, not courses: the one at the end of Campsite beach is the pattern, from a photograph.
+- Wrack thrown up on sand is tufts too: along the strand lines, by the same sums as `ground.js` draws them, and in heaps on the wet sand below. Where each lies is made up. It is only in squares that have rock.
+- Not done: the beds of weed in the shallows off Campsite beach (same photograph). The cover map has sand there, and roughness in the survey does not tell weed from sand well enough to go by.
 - It reaches 520 m times the detail setting, at most 1,300 m. Beyond that, and in squares by a quay, the painted granite below and the boulders of `rocks.js` serve.
 - The stones' scans are fetched only from a detail setting of 0.9. Stones too small to show are left off, and the photo button takes the rocks at 0.7.
 - A carn on the line between two squares is built whole by the square that has its top, so the worker reads the eight squares round each one (`widen`). A carn over 36 m across is built as cliff.

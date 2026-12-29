@@ -98,7 +98,8 @@ export async function createKayakers(ctx, heightAt = () => -20, luck = Math.rand
     else if (day.state === 'ashore') { if ((day.wait -= dt) < 0) begin(sea, false); }
     else if (day.state === 'waiting') { if ((day.wait -= dt) < 0) day.state = 'out'; }
     else { day.s += dt * 1.3; if (day.s > day.long - 1) { if (d0 > 400) day.trips++; begin(sea, false); if (day.state === 'waiting') day.wait = 70; } }
-    if (day.way && Math.abs(level - day.level) > 0.35) { // the tide has been changed under them, as the menu can
+    if (day.way && day.state === 'waiting' && level - day.level > 0.35) day.state = 'out'; // the tide is being run up fast: off they go
+    if (day.way && level - day.level < -0.35) { // it has been changed under them, as the menus can: another way, in deeper water
       const s = day.s / day.long, was = day.state; begin(sea, false); if (day.way && was === 'out') { day.state = 'out'; day.s = s * day.long; }
     }
     if ((looked -= dt) < 0) looked = 1; let sand = 0;
@@ -131,6 +132,6 @@ export async function createKayakers(ctx, heightAt = () => -20, luck = Math.rand
     return waits;
   };
   // The small sharp shadow map goes with the player's boat (app/env.js). When the camera is over here and away from that, these may have it.
-  const shade = (camera, otherwise) => { if (!group.visible || camera.position.distanceTo(otherwise) < 60) return otherwise; const near = boats.filter((b) => b.own.visible && b.d < 90).sort((a, b) => a.d - b.d)[0]; return near ? near.own.position : otherwise; };
+  const shade = (camera, otherwise) => { const d = camera.position.distanceTo(otherwise); if (!group.visible || (d > 0.01 && d < 60)) return otherwise; const near = boats.filter((b) => b.own.visible && b.d < 90).sort((a, b) => a.d - b.d)[0]; return near ? near.own.position : otherwise; };
   return { group, boats, day, update, shade, settle: (camera) => Promise.all(water ? update(camera, 0, ...water) : []) };
 }

@@ -5,7 +5,7 @@ import { readFile } from 'node:fs/promises';
 import { Heights } from '../src/scilly/heights.js';
 import { LandMesh } from '../src/scilly/mesh.js';
 import { CloseLand } from '../src/scilly/close.js';
-import { WEED, fitBlocks } from '../src/scilly/blocks.js';
+import { CAST, WEED, fitBlocks } from '../src/scilly/blocks.js';
 import { ROUND, SIDE, UNIT, buildClose, inner, letDown, ready, unpackClose, widen } from '../src/scilly/close-build.js';
 
 const from = (name) => readFile(new URL(`../public/scilly/${name}`, import.meta.url));
@@ -79,8 +79,14 @@ test('blocks of rock stand where the survey has rock, at its height, and hide th
     for (let q = 2; q < SIDE - 2; q++) for (let p = 2; p < SIDE - 2; p++) { const k = (q + ROUND) * W + p + ROUND, y = h[k]; if (!bare[q * SIDE + p] || y < -1.5) continue; n++; assert.ok(down[k] < y); if (top[q * SIDE + p] < down[k]) naked++; let lo = y, hi = y; for (let b = -3; b <= 3; b++) for (let a = -3; a <= 3; a++) { const v = h[k + b * W + a]; lo = Math.min(lo, v); hi = Math.max(hi, v); }
       if (top[q * SIDE + p] < lo - 0.5 || top[q * SIDE + p] > hi + 1) off++; }
     assert.ok(n > 3000 && naked / n < 0.06 && off / n < 0.04, `${i}_${j}: of ${n} m2, ${naked} bare and ${off} far off`);
-    for (let k = 0; k < f.weed.at.length; k += 4) assert.ok(f.weed.at[k + 2] / 100 < WEED + 0.8);
+    for (let k = 0; k < f.weed.at.length; k += 4) assert.ok(f.weed.at[k + 2] / 100 < (f.weed.look[k * 2 + 2] < CAST ? WEED + 0.8 : 3.6)); // grown, or thrown up on the beach
   }
+});
+
+test('the great boulder at the end of Campsite beach is one rounded stone', async () => {
+  const { at, look } = fitBlocks(await wide(48, 17), 8 * SIDE, -23 * SIDE).big, there = [];
+  for (let k = 0; k < at.length / 4; k++) if (look[k * 8 + 3] === 255 && Math.hypot(at[k * 4] / 100 + 2048 - 2158, at[k * 4 + 1] / 100 - 5888 + 5793) < 3) there.push(at[k * 4 + 2] / 100);
+  assert.equal(there.length, 1); assert.ok(Math.abs(there[0] - 5.4) < 0.3);
 });
 
 test('squares take the place of patches near the eye, one or the other, and are let go behind it', async () => {

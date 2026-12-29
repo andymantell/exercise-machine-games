@@ -4,7 +4,8 @@
 //
 // createStones(ctx) resolves to { group, material, put(name, x, z, blocks), drop(name), show(name, on), update(camera) }
 import * as THREE from 'three';
-import { groundTextures } from './ground.js';
+import { COVER, groundTextures } from './ground.js';
+import { CAST, LINE } from '../scilly/blocks.js';
 import { mirror } from './close.js';
 import { loadScans } from './scans.js';
 import { WASH_GLSL } from '../sea/wash.js';
@@ -41,14 +42,15 @@ varying vec3 vWorld; varying vec3 vOwn; varying vec3 vOwnN; varying vec4 vBlock;
 vec3 form(vec3 q, vec3 size, float round_, float id) {
   q /= max(max(abs(q.x), abs(q.y)), abs(q.z)); float least = min(size.x, min(size.y, size.z)), r = max(0.02, round_ * least), t0 = ${ROUND};
   vec3 core = size - r, s = sign(q), a = abs(q), d = max(a - t0, 0.0) / (1.0 - t0), p = s * core * min(a / t0, 1.0) + normalize(s * d + 1e-5) * r * step(1e-4, dot(d, d));
-  p = mix(p, normalize(q) * size * 1.12, 0.10 + 0.42 * round_ * round_);
+  float egg = step(0.998, round_); // the great single boulders
+  p = mix(p, normalize(q) * size * 1.12, 0.10 + 0.42 * round_ * round_ + 0.33 * egg);
   vec3 u = p / size, k = vec3(hash1(id), hash1(id + 1.7), hash1(id + 3.1)) - 0.5, m = vec3(hash1(id + 4.3), hash1(id + 5.9), hash1(id + 7.7)) - 0.5;
   p.y *= 1.0 + (0.62 * k.x * u.x + 0.62 * k.y * u.z) * step(0.0, u.y); p.xz *= 1.0 - u.y * (0.10 + 0.34 * vec2(k.z, m.x)); p.x *= 1.0 + 0.5 * m.y * u.z; p.z *= 1.0 + 0.5 * m.z * u.x;
   p.xz += p.zx * vec2(0.5 * (hash1(id + 9.1) - 0.5), 0.0);
   float soft = (0.04 + 0.12 * round_) * least;
   for (int i = 0; i < 7; i++) {
     float e = id + float(i) * 57.0, turn = (float(i) + 0.9 * hash1(e)) * 1.2566; vec3 c = i < 5 ? normalize(vec3(cos(turn), 0.75 * (hash1(e + 1.0) - 0.4), sin(turn))) : normalize(vec3(hash1(e) - 0.5, 0.55, hash1(e + 1.0) - 0.5));
-    float reach = length(c * size) * (0.74 + 0.34 * hash1(e + 3.0)), over = dot(p, c) - reach; p -= c * 0.5 * (over + sqrt(over * over + soft * soft));
+    float reach = length(c * size) * (0.74 + 0.10 * egg + 0.34 * hash1(e + 3.0)), over = dot(p, c) - reach; p -= c * 0.5 * (over + sqrt(over * over + soft * soft));
   }
   vec3 w = (p + id * 7.3) / max(least, 0.35); p += normalize(p / size) * ((noise3(w * 0.9) - 0.5) * 0.30 + (noise3(w * 2.3 + 11.0) - 0.5) * 0.15 + (noise3(w * 5.1 + 23.0) - 0.5) * 0.06) * least;
   return p;
@@ -144,15 +146,28 @@ export function tuft(straps, parts) {
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(at, 3)); g.setAttribute('normal', g.attributes.position); g.setAttribute('leaf', new THREE.Float32BufferAttribute(leaf, 3)); return g.setIndex(index);
 }
 
-function weedMaterial(env, noise, reach) {
+function weedMaterial(env, noise, kinds, reach) {
   const m = new THREE.MeshStandardMaterial({ roughness: 0.5, metalness: 0, side: THREE.DoubleSide });
   m.onBeforeCompile = (s) => {
-    Object.assign(s.uniforms, { uNoise: { value: noise }, uReach: reach, uTide: env.uniforms.uTide, uTime: env.uniforms.uTime, uSkyHorizon: env.uniforms.uSkyHorizon });
+    Object.assign(s.uniforms, { uNoise: { value: noise }, uKinds: { value: kinds }, uReach: reach, uTide: env.uniforms.uTide, uTime: env.uniforms.uTime, uSkyHorizon: env.uniforms.uSkyHorizon });
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>
-      attribute vec4 at; attribute vec4 look; attribute vec4 lie; attribute vec3 leaf; uniform sampler2D uNoise; uniform float uReach, uTide, uTime; varying vec4 vStrap; varying vec3 vHue;`)
+      attribute vec4 at; attribute vec4 look; attribute vec4 lie; attribute vec3 leaf; uniform sampler2D uNoise, uKinds; uniform float uReach, uTide, uTime; varying vec4 vStrap; varying vec3 vHue;`)
       .replace('#include <beginnormal_vertex>', `
         vec3 root = vec3(at.x, at.z, at.y) * 0.01; vec3 there = (modelMatrix * vec4(root, 1.0)).xyz; float far = distance(there, cameraPosition), a = look.w / 255.0 * 6.2831853, c = cos(a), s = sin(a), size = at.w * 0.01 * (1.0 + 0.5 * smoothstep(0.35, 1.0, far / uReach)) * (1.0 - smoothstep(0.88, 1.0, far / uReach));
-        vec2 lean = (look.xy - 128.0) / 127.0 * 1.2; vec3 up = normalize(vec3(-lean.x, 1.0, -lean.y)), objectNormal = up; vec3 q = position; q.xz = mat2(c, s, -s, c) * q.xz;`)
+        vec2 lean = (look.xy - 128.0) / 127.0 * 1.2;
+        if (look.z > ${CAST - 0.5}) { // thrown up on the sand: nowhere else, and in the strand lines only where ground.js draws one, by the same sums
+          vec2 xz = there.xz; vec4 mid = textureLod(uNoise, xz * 0.031, 0.0), broad = textureLod(uNoise, xz * 0.0071, 0.0), close = textureLod(uNoise, xz * 0.17, 0.0);
+          vec2 to = xz + (vec2(mid.r, broad.r) - 0.5) * 9.0 + (vec2(close.r, close.b) - 0.5) * 3.0; float on = 1.0 - step(0.5, abs(textureLod(uKinds, (to - vec2(${COVER.X0}.0, ${COVER.Z0}.0)) / ${COVER.SIZE}.0, 0.0).r * 255.0 - 1.0));
+          if (look.z > ${LINE - 0.5}) {
+            float rise = max(0.02, look.y / 1020.0), off = (0.5 + look.x * 0.01) / rise + (mid.b - 0.5) * 2.6 + (close.r - 0.5) * 1.1, lines = 0.0; lean = vec2(0.0);
+            lines = max(lines, (1.0 - smoothstep(0.25, 0.95, abs(off - 1.32 / rise))) * smoothstep(0.36, 0.5, close.b * 0.6 + mid.r * 0.4));
+            lines = max(lines, (1.0 - smoothstep(0.1, 0.45, abs(off - 1.75 / rise))) * smoothstep(0.48, 0.6, close.b * 0.5 + mid.g * 0.5));
+            lines = max(lines, (1.0 - smoothstep(0.1, 0.5, abs(off - 2.2 / rise))) * smoothstep(0.46, 0.58, close.g * 0.5 + mid.r * 0.5));
+            on *= step(0.06 + 0.4 * lie.x / 255.0, lines);
+          }
+          size *= on;
+        }
+        vec3 up = normalize(vec3(-lean.x, 1.0, -lean.y)), objectNormal = up; vec3 q = position; q.xz = mat2(c, s, -s, c) * q.xz;`)
       .replace('#include <begin_vertex>', `
         float under = smoothstep(0.0, 0.5, uTide - there.y); q.y *= 1.0 + 3.5 * under; q.xz += under * 0.25 * q.y * vec2(sin(uTime * 0.9 + there.x), cos(uTime * 0.7 + there.z)); // afloat it stands up and sways
         float out_ = length(q.xz); vec3 transformed = root + size * vec3(q.x, q.y + dot(q.xz, lean) - 0.18 * out_ * out_, q.z);
@@ -161,8 +176,8 @@ function weedMaterial(env, noise, reach) {
           vNormal = normalize(normalMatrix * objectNormal);
         #endif
         float mid = textureLod(uNoise, there.xz * 0.031 + 0.3, 0.0).b, broad = textureLod(uNoise, there.xz * 0.0071, 0.0).r, green = smoothstep(0.54, 0.62, mid * 0.6 + broad * 0.4) * step(0.45, look.w / 255.0);
-        vec3 dark = vec3(0.085, 0.052, 0.017), gold = vec3(0.27, 0.165, 0.032), olive = vec3(0.15, 0.115, 0.030); float pick = look.z > 150.0 ? 0.25 : look.z / 90.0; // spiral wrack above, serrated and knotted below
-        vHue = mix(mix(dark, olive, smoothstep(0.0, 0.6, pick)), gold, smoothstep(0.55, 1.0, pick * 0.7 + 0.45 * leaf.z)); vHue = mix(vHue, vec3(0.115, 0.145, 0.028), green * 0.8); vHue *= 0.7 + 0.6 * leaf.z; vHue *= mix(0.45, 1.25, smoothstep(0.0, 0.8, leaf.y));
+        vec3 dark = vec3(0.085, 0.052, 0.017), gold = vec3(0.27, 0.165, 0.032), olive = vec3(0.15, 0.115, 0.030); float pick = look.z > 199.0 ? 0.35 * fract(look.z * 0.37) : look.z > 150.0 ? 0.25 : look.z / 90.0; // spiral wrack above, serrated and knotted below
+        vHue = mix(mix(dark, olive, smoothstep(0.0, 0.6, pick)), gold, smoothstep(0.55, 1.0, pick * 0.7 + 0.45 * leaf.z)); vHue = mix(vHue, vec3(0.115, 0.145, 0.028), green * (look.z > 199.0 ? 0.25 : 0.8)); vHue *= 0.7 + 0.6 * leaf.z; vHue *= mix(0.45, 1.25, smoothstep(0.0, 0.8, leaf.y));
         vStrap = vec4(leaf.xy, far, green);`);
     s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', 'vec3 normal = normalize(vNormal), nonPerturbedNormal = normal;') // the same from either side
       .replace('#include <common>', '#include <common>\nvarying vec4 vStrap; varying vec3 vHue; uniform vec3 uSkyHorizon;')
@@ -175,8 +190,8 @@ function weedMaterial(env, noise, reach) {
 }
 
 export async function createStones(ctx) {
-  const { noise } = await groundTextures(), blank = () => ({ value: Object.assign(new THREE.DataArrayTexture(new Uint8Array(4).fill(128), 1, 1, 1), { needsUpdate: true }) }), pictures = { uScanColour: blank(), uScanShape: blank() }, on = { value: 0 }, reach = { value: 100 };
-  const stuff = stoneMaterial(ctx.env, noise, pictures, on), wrack = weedMaterial(ctx.env, noise, reach), shapes = LEVELS.map((l) => box(...l)), tufts = [tuft(15, 6), tuft(10, 2), tuft(6, 1)];
+  const { noise, kinds } = await groundTextures(), blank = () => ({ value: Object.assign(new THREE.DataArrayTexture(new Uint8Array(4).fill(128), 1, 1, 1), { needsUpdate: true }) }), pictures = { uScanColour: blank(), uScanShape: blank() }, on = { value: 0 }, reach = { value: 100 };
+  const stuff = stoneMaterial(ctx.env, noise, pictures, on), wrack = weedMaterial(ctx.env, noise, kinds, reach), shapes = LEVELS.map((l) => box(...l)), tufts = [tuft(15, 6), tuft(10, 2), tuft(6, 1)];
   const group = new THREE.Group(), squares = new Map(), fresh = []; group.name = 'rocks';
   let asked = null, scanned = false; // the scans are only for a machine that has the detail turned up enough to show them
   const fetchScans = () => (asked ??= loadScans(['boulder', 'shore']).then((p) => { for (const k in pictures) pictures[k].value = p[k].value; scanned = true; }, (e) => console.warn('rock:', e.message)));
