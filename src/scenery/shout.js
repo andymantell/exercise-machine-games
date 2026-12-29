@@ -8,6 +8,7 @@ export const KNOT = 0.514444, CHANCE = 0.25; // a race or a row in four has a sh
 export const BOATS = {
   lifeboat: { long: 17.3, beam: 5.9, draught: 1.78, top: 25 * KNOT, astern: 24 },
   arun: { long: 15.85, beam: 5.1, draught: 1.5, top: 18 * KNOT, astern: 0 },
+  guyclare: { long: 14.5, beam: 3.89, draught: 1.2, top: 8 * KNOT, astern: 0, wet: 0.22 },
   cunard: { long: 14.1, beam: 3.81, draught: 1.1, top: 8.5 * KNOT, astern: 0, wet: 0.22 },
   elsie: { long: 14.1, beam: 3.81, draught: 1, top: 8 * KNOT, astern: 0, wet: 0.2 }, // wet: how much water she throws, against a boat that planes
 };

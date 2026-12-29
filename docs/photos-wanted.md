@@ -141,6 +141,8 @@ those had their colours read off the 360s.
 | [ ] | L3 | **Robert Edgar (52-18), the Arun class lifeboat of 1981 to 1997**: her stern, for the lettering; from ahead; the decks from above; and where she lay in the Pool | made from a photo of her sister 52-25, which lay there as a relief boat, and from other boats of the class |
 | [ ] | L4 | **Elsie, the motor lifeboat of 1919 to 1930**: any photograph of her | made from a museum model of her class |
 | [ ] | L5 | **Cunard, the lifeboat of 1930 to 1953**: a colour photograph, or one from astern or above | made from the RNLI's drawing of her class and one photograph from her starboard bow |
+| [ ] | L6 | **Guy and Clare Hunter, the lifeboat of 1955 to 1981**: her deck from above, her stern, her starboard side, or her at St Mary's in colour | made from one side view and three pictures of her ashore |
+| [ ] | L7 | **Any of the four called Henry Dundas, 1874 to 1919**: a close photograph | made from the RNLI's drawings of each type |
 
 ## The Scillonians
 

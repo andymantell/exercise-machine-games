@@ -2,7 +2,7 @@
 // turns up now and then where a photograph shows her. From 1981 to 1997 the station's boat was the Arun class 52-18 Robert Edgar, and at times her sister 52-25 stood in for her.
 // The boats before those lived in the boathouse at Carn Thomas. Here each lies in the Pool in her own years, to be seen, in rows ahead of where the Arun lay later: Cunard, 1930 to 1953,
 // and Elsie, 1919 to 1930. The menu can bring all of them out at once (ctx.lifeboats = 'all').
-// What is known, from where, and what is judged: docs/lifeboat.md. Models: tools/close/lifeboat.py, fab3.py, arun.py, cunard.py and elsie.py.
+// What is known, from where, and what is judged: docs/lifeboat.md. Models: tools/close/lifeboat.py, fab3.py, arun.py, guyclare.py, cunard.py, elsie.py and dundas.py.
 //
 // Now and then the station's boat goes out on a shout (shout.js), with her crew at the upper wheel, her blue light flashing and the water flying off her.
 //
@@ -26,8 +26,14 @@ export const VISITORS = [
   { name: 'fab3', title: 'Fast Afloat Boat 3', from: 1991, to: Infinity, long: 17, x: 421.6, z: -1005.6, turn: (177 * Math.PI) / 180, chance: 0.2, clear: 30, sunk: 0.2 },
   { name: 'arun', title: 'Robert Edgar', from: 1981, to: 1997, ...POOL, chance: 1 },
   { name: 'arun25', title: 'A.J.R. & L.G. Uridge', from: 1983, to: 1994, ...POOL, chance: 0.2, instead: 'arun' },
+  { name: 'guyclare', title: 'Guy and Clare Hunter', from: 1955, to: 1980, ...row(1), long: 14.35, chance: 1 },
   { name: 'cunard', title: 'Cunard', from: 1930, to: 1953, ...row(2), long: 13.9, chance: 1 },
   { name: 'elsie', title: 'Elsie', from: 1919, to: 1929, ...row(3), long: 13.9, chance: 1 },
+  // four boats of one name, under oars and sail: no shouts for these, as nobody is modelled rowing them
+  { name: 'dundas99', title: 'Henry Dundas', from: 1899, to: 1918, ...row(1, 1), long: 11.6, chance: 1 },
+  { name: 'dundas91', title: 'Henry Dundas', from: 1891, to: 1898, ...row(2, 1), long: 11.6, chance: 1 },
+  { name: 'dundas90', title: 'Henry Dundas', from: 1890, to: 1890, ...row(3, 1), long: 12.8, chance: 1 },
+  { name: 'dundas74', title: 'Henry Dundas', from: 1874, to: 1889, ...row(4, 1), long: 11.3, chance: 1 },
 ];
 // Who lies in the harbour in a year, of those that turned up this visit. all: whatever the year (?lifeboats=all)
 export function present(boats, year, all = false) {
@@ -38,10 +44,11 @@ export const visiting = (b, query, luck = Math.random) => (query?.has(b.name) ? 
 const PROBES = [[2, 0], [8.6, 0], [15.2, 0], [8.6, 2.6], [8.6, -2.6]]; // where the water is felt, along from her stern and out to starboard
 // Aboard, x forward from her stern, y up, z to starboard, off the models: her blue light, and the seats at the upper wheel
 const ABOARD = { lifeboat: { light: [7.84, 7.68, 0], seats: [[8.42, 4.98, -0.42], [8.42, 4.98, 0.42]] }, arun: { light: [6.87, 7.14, 0], seats: [[7.92, 4.48, -0.4], [7.92, 4.48, 0.4]] } }; ABOARD.arun25 = ABOARD.arun;
+const DRESS = { coat: '#e8c21c', legs: '#e8c21c', hair: '#e9e9e6' }, OLD = { coat: '#2b2a29', legs: '#23211f', hair: '#1b1c20' }; // yellow waterproofs and white helmets
 // The older boats had no blue light. Their crews stood about the deck in dark oilskins and caps, as a photograph of Cunard at sea shows; up: on their feet
 ABOARD.cunard = { up: true, seats: [[2.95, 0.42, 0.12], [2.5, 0.42, 0.55], [3.95, 0.42, -0.5], [5.9, 1.08, 1.32], [7.45, 1.02, 1.35], [8.9, 1.15, -1.2], [10.75, 0.62, 0.35], [10.8, 0.62, -0.4]] };
+ABOARD.guyclare = { up: true, wear: DRESS, seats: [[4.75, 1.0, 0.1], [4.4, 1.0, -0.55], [1.05, 0.63, 0.25], [1.0, 0.63, -0.3], [9.75, 1.24, 1.0], [11.4, 1.42, -0.75]] };
 ABOARD.elsie = { up: true, seats: [[2.75, 0.42, 0.1], [2.6, 0.42, 0.7], [4.5, 0.42, -0.85], [4.45, 0.42, 0.8], [7.9, 0.42, -0.6], [7.75, 0.42, 0.7], [9.5, 0.42, 0.35], [10.5, 0.42, -0.3]] };
-const DRESS = { coat: '#e8c21c', legs: '#e8c21c', hair: '#e9e9e6' }, OLD = { coat: '#2b2a29', legs: '#23211f', hair: '#1b1c20' }; // yellow waterproofs and white helmets
 const base = import.meta.env?.BASE_URL ?? './';
 
 // Which way she points, as an angle from +x towards +z: up into the wind, sheering slowly from side to side.
@@ -92,8 +99,8 @@ export async function createLifeboat(ctx) {
   };
   // What a boat on a shout has besides: crew, light, and what the sea needs to know to draw her wake.
   const rig = (b) => {
-    const { light, seats, up } = ABOARD[b.name], out = new THREE.Group(), n = 32, px = new Uint8Array(n * n * 4); out.visible = false;
-    const crew = board({ seats: { seats: seats.map(([x, y, z]) => [x, y, z, Math.PI / 2, !!up]) } }, 2000, { full: 1, cheer: 0, wear: up ? OLD : DRESS }); if (crew) out.add(crew);
+    const { light, seats, up, wear } = ABOARD[b.name], out = new THREE.Group(), n = 32, px = new Uint8Array(n * n * 4); out.visible = false;
+    const crew = board({ seats: { seats: seats.map(([x, y, z]) => [x, y, z, Math.PI / 2, !!up]) } }, 2000, { full: 1, cheer: 0, wear: wear ?? (up ? OLD : DRESS) }); if (crew) out.add(crew);
     for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const r = Math.hypot(i - 15.5, j - 15.5) / 15.5, a = Math.max(0, 1 - r) ** 3; px.set([90 * a, 140 * a, 255 * a, 255], (j * n + i) * 4); }
     const map = new THREE.DataTexture(px, n, n); map.colorSpace = THREE.SRGBColorSpace; map.magFilter = THREE.LinearFilter; map.needsUpdate = true;
     const lamp = new THREE.Group(), glow = new THREE.Sprite(new THREE.SpriteMaterial({ map, blending: THREE.AdditiveBlending, depthWrite: false, fog: false })); glow.scale.setScalar(1.6); glow.material.color.setScalar(3);
