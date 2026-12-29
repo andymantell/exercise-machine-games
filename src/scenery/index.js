@@ -22,13 +22,13 @@ import { createPlants } from './plants.js';
 import { carver } from './quays.js';
 import { FEET } from './made/feet.js';
 import { createRocks } from './rocks.js';
-import { loadScans } from './scans.js';
+import { lighten, loadScans } from './scans.js';
 import { createSlabs } from './slabs.js';
 import { createStones } from './stones.js';
 import { BuiltStream } from './stream.js';
 import { LAYER, makeTextures } from './textures.js';
 
-const SCANNED = 1.3; // the detail setting from which built things get their scanned surfaces
+const SCANNED = 1.3; // the detail setting from which built things and the ground get their scanned surfaces; from 1 where the graphics card is measured to have time left (app/detail.js, spare)
 const file = (name) => fetch(`${import.meta.env?.BASE_URL ?? '/'}scenery/${name}`).then((r) => { if (!r.ok) throw new Error(`${name}: ${r.status}`); return r; });
 
 function geometry(a) { // of a Mesh's arrays()
@@ -40,7 +40,8 @@ function geometry(a) { // of a Mesh's arrays()
 export async function createScenery(ctx, geography) {
   const group = new THREE.Group();
   const [buildings, quayFile, walls, plants, ground, stone, slabs] = await Promise.all([file('buildings.json').then((r) => r.json()), file('quays.json').then((r) => r.json()), file('walls.json').then((r) => r.json()), createPlants(ctx, file), groundMaterial(ctx.env), groundMaterial(ctx.env, true), file('slabs.json').then((r) => r.json())]);
-  const rocks = await createRocks(file, stone), marks = makeTextures(), stuff = sceneryMaterial(ctx.env, marks);
+  const rocks = await createRocks(file, stone), marks = makeTextures();
+  const stuff = sceneryMaterial(ctx.env, marks, null, await lighten(marks, LAYER).catch((e) => { console.warn('scenery: walls and roofs stay as drawn', e); return null; }));
   const canvas = ctx.renderer?.domElement;
   const built = new BuiltStream({ files: { buildings, quays: quayFile, walls }, material: stuff, group, tall: () => (canvas?.height || 1080) * (ctx.detail?.finer ?? 1) });
   await built.begin(ctx.year);
@@ -60,7 +61,7 @@ export async function createScenery(ctx, geography) {
   let rich = null, richGround = null, asked = null; const hand = !ctx.query?.get('detail') && globalThis.matchMedia?.('(pointer: coarse)').matches; // phones keep the light one: these are 11 MB to fetch and 140 MB on the graphics card
   let land = ground;
   const dress = () => {
-    const finer = ctx.detail?.finer ?? 1, want = finer >= SCANNED && !hand;
+    const finer = ctx.detail?.finer ?? 1, want = (finer >= SCANNED || (finer >= 1 && !!ctx.detail?.spare)) && !hand;
     if (want && !asked) asked = loadScans(Object.keys(LAYER).map((n) => (n === 'glasshouse' ? null : n))).then(async (scans) => {
       const m = sceneryMaterial(ctx.env, marks, scans), probe = new THREE.Mesh(geometry(new Mesh().arrays()), m); probe.receiveShadow = true;
       await ctx.renderer?.compileAsync?.(probe, ctx.camera, ctx.scene); rich = m;

@@ -173,5 +173,7 @@ test('every wall and roof layer but greenhouse glass has a scanned surface, and 
   const facts = JSON.parse(readFileSync(new URL('../public/scenery/scans/scans.json', import.meta.url))), { LAYER, makeTextures } = await import('../src/scenery/textures.js');
   const names = Object.keys(LAYER); assert.deepEqual(names.filter((n) => !facts[n]), ['glasshouse']);
   for (const n of Object.keys(facts)) { assert.ok(facts[n].size.every((v) => v > 0.5 && v < 10), n); assert.ok(facts[n].deep >= 0 && facts[n].deep < 0.1, n); for (const k of 'cs') assert.ok(existsSync(new URL(`../public/scenery/scans/${n}-${k}.webp`, import.meta.url)), n); }
+  const { LIGHT } = await import('../src/scenery/scans.js'); for (const n of LIGHT) assert.ok(n in LAYER && facts[n], n);
+  const py = readFileSync(new URL('../tools/scenery/light.py', import.meta.url), 'utf8'); assert.deepEqual([...py.match(/^LIGHT = \[(.*)\]/m)[1].matchAll(/'(\w+)'/g)].map((m) => m[1]), LIGHT, 'light.py and scans.js name the same rows');
   const { image } = makeTextures(32); assert.equal(image.depth, names.length); assert.deepEqual(Object.values(LAYER), names.map((_, i) => i));
 });

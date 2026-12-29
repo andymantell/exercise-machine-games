@@ -5,8 +5,22 @@ const pixels = async (url) => {
   g.drawImage(b, 0, 0); return g.getImageData(0, 0, b.width, b.height).data;
 };
 
-self.onmessage = async ({ data: { names, base, side: N } }) => {
+// The one picture of all the light material's surfaces (tools/scenery/light.py), into that material's own texels, each surface held to the mean the drawn one had.
+async function light({ url, size: N, rows, data }) {
+  const p = await pixels(url), W = 4 * N, n = N * N;
+  rows.forEach((layer, row) => {
+    const base = layer * n * 4; let bright = 0, warm = 0; for (let i = 0; i < n; i++) { bright += data[base + i * 4]; warm += data[base + i * 4 + 1]; } bright /= n; warm /= n;
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+      const o = base + (y * N + x) * 4, i = (row * N + y) * W + x; data[o] = Math.min(255, (p[i * 4] / 127.5) * bright);
+      data[o + 1] = Math.min(255, Math.max(0, warm + (p[(i + N) * 4] - 127.5) * 2)); data[o + 2] = p[(i + 2 * N) * 4]; data[o + 3] = p[(i + 3 * N) * 4];
+    }
+  });
+  self.postMessage({ data }, [data.buffer]);
+}
+
+self.onmessage = async ({ data: { names, base, side: N, light: small } }) => {
   try {
+    if (small) return await light(small);
     const colour = new Uint8Array(N * N * 4 * names.length), shape = new Uint8Array(N * N * 4 * names.length);
     await Promise.all(names.map(async (name, at) => {
       if (!name) return;
