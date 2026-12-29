@@ -120,7 +120,11 @@ def rib():  # a rigid inflatable: black tubes, a coloured hull and seats
     m.house([(2.6, 0.3), (2.66, 1.1), (2.86, 1.22), (3.1, 0.98), (3.35, 0.3)], 0.36, 0.3, 'hull', 0.03); m.sheet([[(2.95 + 0.0 * j, 0.32 * j, 1.1), (2.78, 0.3 * j, 1.5)] for j in np.linspace(-1, 1, 7)], 'glass', 0.005); m.turned([(0, 0.17), (0.02, 0.18), (0.03, 0.16)], (2.58, 0, 0.98), (-1, 0, 0.3), 'black', 20); m.rail([(2.8, 0.38, 0.32), (2.76, 0.38, 1.55), (2.76, -0.38, 1.55), (2.8, -0.38, 0.32)], 0.014, 0.1, 'steel')
     for x in (1.95, 1.2): m.house([(x - 0.28, 0.3), (x - 0.26, 0.82), (x - 0.34, 1.12), (x - 0.27, 1.13), (x - 0.18, 0.86), (x + 0.32, 0.84), (x + 0.34, 0.3)], 0.17, 0.15, 'black', 0.03)
     m.rail([(0.35, 0.72, 0.6), (0.2, 0.7, 1.75), (0.2, -0.7, 1.75), (0.35, -0.72, 0.6)], 0.022, 0.16, 'steel'); m.turned([(0, 0.05), (0.08, 0.05), (0.1, 0.02)], (0.2, 0, 1.78), (0, 0, 1), 'white', 14); m.whip((0.2, 0.4, 1.77), 1.4)
-    m.outboard(0.0, 0.72, 0, 0.75, 1.25); m.L = 6.12; up = m.top; m.top = lambda x: up(x) - 0.12; m.moored('ball', 1.7); m.L = 6.3; return m
+    m.outboard(0.0, 0.72, 0, 0.75, 1.25)
+    for o in m.parts:  # down to where she floats: her tubes just clear of the water at the stern. Judged
+        for v in o.vertices: v.co.z -= 0.2
+        o.update()
+    m.L = 6.12; up = m.top; m.top = lambda x: up(x) - 0.32; m.moored('ball', 1.7); m.L = 6.3; return m
 def speedboat():  # a sports boat under a blue cover, its folded awning over it
     m = Boat('moor-speedboat').lines(6.7, 2.45, 0.4, (0.72, 0.86, 1.18), 0.94, 1.0, 0.16, 2.2); m.shell('white', paint='white2', stripe=(0.08, 0.36, 'hull2'), rub='steel2', under='boot'); m.stem('white2'); m.edges(0.02, 6.5, 0.2, 'white'); m.deck(3.6, 6.6, 'white', 0.16); m.deck(-0.0, 0.7, 'white', 0.02)
     m.box((-0.5, 0.05), (-1.05, 1.05), (0.2, 0.3), 'white', 0.04); m.outdrive = m.box((-0.42, -0.02), (-0.12, 0.12), (-0.35, 0.12), 'cowl', 0.04)
