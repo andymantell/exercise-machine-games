@@ -121,7 +121,7 @@ export async function createSea({ renderer, scene, env, bathymetry = () => -20, 
       sea.conditions = c;
       sea.waves = makeWaves({ conditions: c, plan, field: { envs }, ground, felt, stream });
       sea.waves.near = near;
-      gpu.setWaves(sea.waves, c.wind); gpu.beach.setSea(c);
+      gpu.setWaves(sea.waves, c.wind); gpu.beach.setSea(c); spray.big?.crests.setSea(c);
       const shore = shoreField({ heights, level: c.tide.level, area: A, hs: (x, z) => sea.waves.hs(x, z).all, fine: bathymetry, coast: coastMap({ heights, level: c.tide.level, area: A }) });
       gpu.setShore(shore); near?.setSea(heights, c.tide.level);
       spray.setSea(sea.waves, c.wind, burstSites({ waves: sea.waves, wind: c.wind, heights, shore, area: A }));
@@ -130,6 +130,8 @@ export async function createSea({ renderer, scene, env, bathymetry = () => -20, 
       const u = surface.uniforms, a = (c.wind.from * Math.PI) / 180;
       u.uTide.value = c.tide.level; u.uShore.value = gpu.pSurf.uniforms.uShore.value; u.uWind.value.set(-Math.sin(a), Math.cos(a)).multiplyScalar(Math.max(1, c.wind.speed) * 0.6);
       u.uSkyE.value.fromArray(sky.skyE);
+      // Big waves stir up the bed, and the light no longer comes back off it: a gale's sea is dark and green. How far, by eye.
+      const stirred = Math.min(1, Math.max(0, (Math.max(sea.waves.plan.swellHs ?? 0, sea.waves.plan.windHs ?? 0) - 1.5) / 3.5)); u.uAbsorb.value.set(0.30 + 0.08 * stirred, 0.060 + 0.11 * stirred, 0.046 + 0.14 * stirred);
       u.uMilk.value = Math.min(0.25, (c.wind.speed / 15) ** 3 * 0.12); // fine bubbles mixed down by a hard blow: estimated
     },
     // The same sea at another time of day: only the sun moves, and the sky with it. The tide stays where it is.

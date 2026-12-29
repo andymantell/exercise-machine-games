@@ -79,6 +79,7 @@ void main() {
   // water under it (McCowan's 0.78 of the depth, less what the swell's envelope already lost).
   float cap = 1.0 - smoothstep(uThresh - uSoft * 0.45, uThresh + uSoft * 0.15, J + (0.6 * noise(at_ / 3.1) + 0.4 * noise(at_ / 1.3 + 7.0) - 0.5) * uSoft * 0.7); // ragged, as the water is
   float surf = m.w > 0.02 ? smoothstep(0.17, 0.42, m.y / max(m.w, 0.25)) * smoothstep(0.03, 0.12, m.y) : 0.0;
+  float now = max(surf, cap * smoothstep(0.0, 1.0, m.y)); // breaking at this moment, for crest.js
   // Along the rocks and beaches the surge keeps the edge white, whitest as each wave comes in.
   vec2 edge = textureLod(uShore, ((at_ - uGroundArea.xy) / uGroundArea.z * ${GROUND_AREA.n - 1}.0 + 0.5) / ${GROUND_AREA.n}.0, 0.0).rg;
   // It breaks in patches, here and then there, as rocks and swell happen to meet.
@@ -87,7 +88,7 @@ void main() {
     surf = max(surf, sqrt(edge.x) * (0.10 + 0.55 * smoothstep(0.35, 0.8, patch_) + 0.45 * smoothstep(0.0, 1.6, m.y) * smoothstep(0.3, 0.7, patch_)));
   }
   ivec2 q = c + ivec2(round(uShift));
-  float old = all(greaterThanEqual(q, ivec2(0))) && all(lessThan(q, ivec2(N_))) ? texelFetch(uOld, ivec3(q, uLayer), 0).w : 0.0;
+  vec2 was = all(greaterThanEqual(q, ivec2(0))) && all(lessThan(q, ivec2(N_))) ? texelFetch(uOld, ivec3(q, uLayer), 0).zw : vec2(0.0); float old = was.y;
   float wake = uLayer < 3 ? min(texelFetch(uWake, ivec3(c, uLayer), 0).g, 0.9) : 0.0;
   // A whitecap falls in a couple of seconds and leaves a thinning lace behind it for several more. Beaten up by rocks it goes on for longer, thinning, and drifts off them in streaks.
   float fade = pow(uFade, mix(old > 0.6 ? 1.6 : 0.45, old > 0.45 ? 1.1 : 0.32, smoothstep(0.02, 0.3, edge.y)));
@@ -95,7 +96,8 @@ void main() {
   vec4 near = nearAt(at_, max(0.0, log2(uCell * uNearAt.z * float(textureSize(uNear, 0).x)))); // solved water knows for itself where it breaks
   float foam = mix(max(max(old * fade * uKeep, wake), max(cap, surf)), max(max(near.z, wake), cap), near.y);
   vec3 sw = uLayer < 3 ? swash(at_) : vec3(0.0); sw.y *= 1.0 - near.y; foam = mix(foam, max(sw.z, wake), sw.y);
-  o = vec4(g, sw.y, foam); // z: how far this is a beach's wave
+  float boil = max(mix(now, near.z, near.y), max(-was.x, 0.0) * pow(uFade, 2.4) * uKeep) * (1.0 - sw.y);
+  o = vec4(g, sw.y > 0.01 ? sw.y : -boil, foam); // z: how far this is a beach's wave, or below nought, how hard a crest is breaking
 }`;
 
 const RIPPLES = /* glsl */ `${HEAD}
