@@ -93,3 +93,8 @@ def skippaint(much):  # thick yellow on plate steel: knocked, scraped along its 
     return f
 def scoured(p):  # the inside: rust, darker into the corners, a last trace of yellow near the rim
     c = p.tint(p.scan('rust_coarse_01', 1.1), 0.9, 0.55); c = p.mix(p.m('MULTIPLY', p.ramp(p.m('ADD', p.noise(8, 7, 0.7), p.m('MULTIPLY', p.sep[2], 0.12)), 0.66, 0.72), 0.7), c, (0.45, 0.24, 0.03)); return p.mix(grime(p, 0.5), c, (0.035, 0.022, 0.014)), 0.92, 0.0, p.m('MULTIPLY', p.noise(45, 6, 0.7), 0.0012)
+def dullblack(p): d = p.ramp(p.noise(5, 8, 0.7), 0.4, 0.75); return p.mix(grime(p, 0.6), p.mix(d, (0.016, 0.017, 0.019), (0.07, 0.07, 0.068)), (0.14, 0.11, 0.075)), p.lerp(d, 0.4, 0.75), 0.0, 0.0
+def twine(a, b): return lambda p: (p.mix(p.ramp(p.noise(9, 7, 0.7), 0.35, 0.7), a, b), 0.88, 0.0, p.m('MULTIPLY', p.noise(150, 2), 0.0015))
+netting, oldrope, bindrope = twine((0.012, 0.075, 0.065), (0.09, 0.2, 0.17)), twine((0.19, 0.2, 0.15), (0.42, 0.42, 0.34)), twine((0.03, 0.035, 0.035), (0.05, 0.2, 0.21))
+def sack(p):  # white woven plastic, dusty, with a faded panel of print
+    c = p.mix(grime(p, 0.7), p.mix(p.ramp(p.noise(6, 7, 0.7), 0.4, 0.8), (0.74, 0.75, 0.75), (0.5, 0.49, 0.45)), (0.22, 0.19, 0.14)); return c, 0.42, 0.0, p.m('MULTIPLY', p.noise(24, 5, 0.6), 0.004)

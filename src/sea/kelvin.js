@@ -4,7 +4,7 @@
 // lambda = 2 pi U^2 / g. Its height comes from her wave-making resistance, because the wake's energy is what that
 // resistance pays for: R = (pi / 2) rho U^2 x integral of A^2 cos^3 over the wave directions (Havelock 1934).
 // Approximations: one hull form (a parabola in plan); deep water; the water close beside the hull is not modelled.
-export const FROUDE = { min: 0.16, max: 0.58, n: 8 };
+export const FROUDE = { min: 0.16, max: 1.06, n: 12 }; // the fastest is the lifeboat at 25 knots
 export const WAKE = { length: 7, half: 2.8, w: 384, h: 144, ahead: 0.35 }; // in lambdas; the map's size; mirrored about the keel line
 
 export function kelvinMaps() {

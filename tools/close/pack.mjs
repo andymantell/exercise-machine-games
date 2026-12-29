@@ -2,7 +2,7 @@
 // pictures, for strong machines close to, and NAME-lite.glb, simplified from it with its colours in its corners, for phones and for afar.
 // LITE=40000 SMALL=4096 PAINTED=1 (SMALL for pictures.py too) is for one with lettering and sharp edges of paint: its corners are not made one across a change of colour.
 // Before it, pictures.py turns the baked pictures into WebP.
-import { mkdirSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { Document, Logger, NodeIO } from '@gltf-transform/core';
 import { EXTMeshoptCompression, EXTTextureWebP, KHRMeshQuantization } from '@gltf-transform/extensions';
@@ -15,6 +15,16 @@ await Promise.all([MeshoptDecoder.ready, MeshoptEncoder.ready, MeshoptSimplifier
 const io = new NodeIO().registerExtensions([EXTMeshoptCompression, KHRMeshQuantization, EXTTextureWebP]).registerDependencies({ 'meshopt.decoder': MeshoptDecoder, 'meshopt.encoder': MeshoptEncoder });
 mkdirSync(TO, { recursive: true });
 const squeeze = (doc) => doc.transform(meshopt({ encoder: MeshoptEncoder, level: 'medium', quantizePosition: 14, quantizeNormal: 10, quantizeTexcoord: 14, quantizeColor: 8 }));
+
+// Panes to see through (NAME_glass.json, four corners each, in the game's axes) go in as a second mesh with a tinted surface of its own.
+const panes = (doc, name) => {
+  const f = `${FROM}/${name}_glass.json`, quads = existsSync(f) ? JSON.parse(readFileSync(f)) : []; if (!quads.length) return;
+  const b = doc.getRoot().listBuffers()[0], P = [], N = [], I = [], acc = (a, t) => doc.createAccessor().setType(t).setArray(a).setBuffer(b);
+  quads.forEach((q, k) => { const [u, v] = [1, 3].map((i) => q[i].map((x, j) => x - q[0][j])), n = [0, 1, 2].map((i) => u[(i + 1) % 3] * v[(i + 2) % 3] - u[(i + 2) % 3] * v[(i + 1) % 3]), l = Math.hypot(...n); q.forEach((p) => { P.push(...p); N.push(...n.map((x) => x / l)); }); I.push(...[0, 1, 2, 0, 2, 3].map((i) => k * 4 + i)); });
+  const glass = doc.createMaterial('glass').setBaseColorFactor([0.05, 0.11, 0.085, 0.4]).setMetallicFactor(0).setRoughnessFactor(0.04).setAlphaMode('BLEND').setDoubleSided(true);
+  const p = doc.createPrimitive().setIndices(acc(new Uint16Array(I), 'SCALAR')).setAttribute('POSITION', acc(new Float32Array(P), 'VEC3')).setAttribute('NORMAL', acc(new Float32Array(N), 'VEC3')).setMaterial(glass);
+  doc.getRoot().listScenes()[0].addChild(doc.createNode('glass').setMesh(doc.createMesh('glass').addPrimitive(p)));
+};
 
 for (const name of process.argv.slice(3)) {
   const doc = await io.read(`${FROM}/${name}.glb`); await doc.transform(dedup(), weld(), prune());
@@ -37,12 +47,12 @@ for (const name of process.argv.slice(3)) {
   const d = new Document(), b = d.createBuffer(), acc = (a, t) => d.createAccessor().setType(t).setArray(a).setBuffer(b);
   const p = d.createPrimitive().setIndices(acc(new Uint32Array(ix), 'SCALAR')).setAttribute('POSITION', acc(pick(pos), 'VEC3')).setAttribute('NORMAL', acc(pick(nor), 'VEC3')).setAttribute('COLOR_0', acc(pick(col), 'VEC3')).setMaterial(d.createMaterial('lite').setRoughnessFactor(0.6).setMetallicFactor(0));
   d.createScene().addChild(d.createNode(name).setMesh(d.createMesh(name).addPrimitive(p)).setMatrix(node.getMatrix()));
-  await squeeze(d); await io.write(`${TO}${name}-lite.glb`, d);
+  panes(d, name); await squeeze(d); await io.write(`${TO}${name}-lite.glb`, d);
 
   doc.createExtension(EXTTextureWebP).setRequired(true);
   for (const [t, f] of [[mat.getBaseColorTexture(), 'colour'], [mat.getMetallicRoughnessTexture(), 'orm'], [mat.getNormalTexture(), 'normal']]) t.setImage(readFileSync(`${FROM}/${name}_${f}.webp`)).setMimeType('image/webp').setURI('');
   mat.setOcclusionTexture(mat.getMetallicRoughnessTexture()).setMetallicFactor(1).setRoughnessFactor(1);
-  await squeeze(doc); await io.write(`${TO}${name}.glb`, doc);
+  panes(doc, name); await squeeze(doc); await io.write(`${TO}${name}.glb`, doc);
   const mb = (f) => (statSync(TO + f).size / 1e6).toFixed(2);
   console.log(`${name}: ${I.length / 3} triangles, ${mb(`${name}.glb`)} MB; light ${few.length / 3}, ${mb(`${name}-lite.glb`)} MB, ${(error * 100).toFixed(2)} % off`);
 }

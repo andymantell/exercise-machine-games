@@ -279,14 +279,17 @@ occlusion with roughness and metal. The colours and shapes are read from one pho
 | `kit.py` | shapes (boxes, beams, tubes, panes, tyres, sheets), the `Paint` tools surfaces are written with, baking, and a quick picture |
 | `looks.py` | the surfaces by name: boat paint, rust, galvanising, tarred boards, cement dash, roof sheets, lichen, canvas |
 | `building.py` | parts any building can use: walls of real stones on mortar, boarding, corrugated roofs |
-| `hut.py`, `sheds.py`, `boats.py`, `kayak.py`, `skip.py`, `yard.py` | the models |
+| `hut.py`, `sheds.py`, `boats.py`, `kayak.py`, `skip.py`, `yard.py`, `trolley.py` (the gigs' launching trolley, from Andy's photograph P784, which also gave the place it stands) | the models |
+| `tractor.py`, `ford.py`, `bags.py` | two tractors and a trailer of campers' bags on St Martin's ([tractors.md](tractors.md)). Panes to see through go in `NAME_glass.json`, which `pack.mjs` adds as tinted glass |
+| `gear.py` | fishing gear for any yard or quay: creel, tub, bucket, trough, float, rope, sacks, mooring block, timber, sea kayak, hung rope, lettered float, and the old punt sunk in the grass (its lie fitted to the photograph's edges within a pixel; what is buried is judged). It says if any face is inside out |
+| `rest.mjs` | how each thing in `PLACES` lies on the 1 m ground, written to `made/rests.gen.js`. Run it after moving anything; a test says when it is out of date |
 | `pictures.py`, `pack.mjs` | the packing: `NAME.glb` in full, and `NAME-lite.glb` simplified from it to about 5,000 triangles with colours in its corners |
 
 To make one again: `pip install bpy`, `python fetch.py FOLDER`, then with `SCANS=FOLDER` `python yard.py cart` (add `look` for a quick picture instead), `python pictures.py /tmp/close cart`,
 `node pack.mjs /tmp/close cart`. A bake takes about 5 minutes. Where each stands is `PLACES` in `close.js`. The light one is drawn on every machine; the full one within 90 m times
 the detail setting, and only where that is 1.3 or more, so phones never fetch it. A model that does not load is left out.
 
-The three boat sheds stand by the laser survey's outlines; the stone one's track side is also seen close to in a private photograph. Their seaward gables are partly judged.
+The three boat sheds stand by the laser survey's outlines; the stone one's track side is also seen close to in a private photograph. Their seaward gables, and the round stone on the far one's ridge, are partly judged.
 The yellow skip's size, place and turn were solved from its ten corners in the photograph (within a pixel, about 5 cm). The kayak is one white model, coloured where it is placed.
 Whatever stands in `PLACES` keeps the bracken 0.5 m off, and no grass grows under it: it is worn short for 1.6 m round (`stands`, painted into the grass's picture of heights).
 
@@ -315,7 +318,9 @@ Needs Python with shapely, pyproj, rasterio, scipy, numpy and pillow. The raster
 Trees, bushes and hedges within 90 m, and the bushes in the Karma hotel's garden, are drawn as cards of leaves hung on lobes round a dark middle,
 with a trunk and limbs. Farther off they stay the lumps of `plants.js`, which fold away inside that distance but still cast the shadows. A plant
 more than 16 times its own radius away has fewer, bigger cards. At most 1,100 are drawn, times `finer` (`src/app/detail.js`). It adds up to about
-2 million triangles where hedges and trees are thick. The kinds of leaf, their size and colours are judged by eye, not taken from
+2 million triangles where hedges and trees are thick. Bushes grow in upright shoots with dark hollows between, and each bush of a hedge is silvery, dark or yellow-green
+by chance (`shrub()` in `plants.js`), in shares judged from the photograph of Par Beach. Hedges are clipped walls (`wall()`), dark on their flat sides and lit along the top, where the
+map and the laser survey have them; the stretches let go into bushes (about a quarter, more on St Agnes) are made up. The kinds of leaf, their size and colours are judged by eye, not taken from
 any one species; where the plants stand, and how tall and wide they are, comes from the laser survey as before.
 
 ## Grass close to (`src/scenery/grass.js`)

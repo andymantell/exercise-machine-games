@@ -127,6 +127,7 @@ async function start() {
   };
   const sessionUi = sessionPanel($('#session'), () => workout?.skip());
 
+  ctx.traffic = () => fleet && { race: fleet.race, launches: fleet.spectators?.boats.map((b) => b.hull) ?? [], ship: scillonian.ship }; // for the lifeboat (scenery/lifeboat.js)
   // Put gigs on the water. pick: from raceMenu, or the same shape with a course of our own.
   const launch = async (pick, entries) => {
     year = ctx.year = pick.year;

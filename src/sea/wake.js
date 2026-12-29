@@ -25,11 +25,12 @@ void main() {
   float z = mix(texture(uKelvin, vec3(uv, l)).r, texture(uKelvin, vec3(uv, min(l + 1.0, ${FROUDE.n - 1}.0))).r, q - l) * uReady;
   // Windows too coarse for this wake leave it out.
   z *= 1.0 - smoothstep(0.12, 0.35, uWindow.w / vM.w);
+  // (A boat at speed leaves a longer, whiter one: by eye.)
   // Bubbles: a band the hull's width from the stern, spreading and fading, and a thin line off each bow.
   float s = vM.x - vB.y * 0.92, y = abs(vM.y), b = vB.x * 0.42 + max(s, 0.0) * 0.045, go = smoothstep(0.8, 5.0, vB.z);
-  float stern = s > 0.0 ? go * exp(-s / (vB.z * 3.0 + vB.x * 3.0)) * exp(-pow(y / b, 4.0)) : 0.0;
+  float stern = s > 0.0 ? go * exp(-s / (vB.z * (3.0 + 0.7 * max(vB.z - 6.0, 0.0)) + vB.x * 3.0)) * exp(-pow(y / b, 4.0)) : 0.0;
   float line = max(vM.x, 0.0) * 0.20 + vB.x * 0.1, bow = vM.x > 0.0 ? go * exp(-vM.x / (vB.x * 2.2)) * exp(-pow((y - line) / (vB.x * 0.13 + vM.x * 0.03), 2.0)) : 0.0;
-  o = vec4(z * vM.z, max(stern * 0.5, bow * smoothstep(1.5, 5.0, vB.z) * 0.8), 0.0, 0.0);
+  o = vec4(z * vM.z, max(stern * (0.5 + 0.45 * smoothstep(6.0, 12.0, vB.z)), bow * smoothstep(1.5, 5.0, vB.z) * 0.8), 0.0, 0.0);
 }`;
 const PUDDLE_V = /* glsl */ `
 in vec4 puddle; in vec2 grown; uniform vec4 uWindow; out vec2 vQ; flat out vec2 vG; // puddle: place, reach, spin; grown: age, strength
