@@ -105,13 +105,14 @@ export function addQuays(cells, quays, year) {
   if (year >= 1899) lifeboatSlip(cells.at(585, -773));
 }
 
-// The land's own shape of a quay is a ridge of points 2 m apart, so it is drawn sunk under the real one. Returns
-// carve(x, z, y, cell): the height to draw the land at. Near a quay's edge coarse land is sunk too, or it would poke out.
-// A building at the back of a beach asks for the same, with the `floor` its land is to be sunk to: the survey runs the ground up over its foot.
+// The land's own shape of a quay is a ridge of points 2 m apart, so under the real one it is drawn at the height of the beach
+// beside it instead: the sand then runs on to the wall with no gap, and never comes through the deck. Returns
+// carve(x, z, y, cell): the height to draw the land at.
+// A building at the back of a beach asks for the like, with the `floor` its land is to be sunk to: the survey runs the ground up over its foot.
 export function carver(quays, heightAt) {
-  const near = new Map(), key = (x, z) => (Math.round(x / 2) + 8192) * 16384 + Math.round(z / 2) + 8192, SUNK = -3;
-  for (const { ring, floor = SUNK } of quays) {
-    const xs = ring.map((p) => p[0]), zs = ring.map((p) => p[1]), R = 7;
+  const near = new Map(), key = (x, z) => (Math.round(x / 2) + 8192) * 16384 + Math.round(z / 2) + 8192;
+  for (const { ring, floor } of quays) {
+    const xs = ring.map((p) => p[0]), zs = ring.map((p) => p[1]), R = 7, deck = floor === undefined && deckOf(ring);
     for (let x = Math.floor((Math.min(...xs) - R) / 2) * 2; x <= Math.max(...xs) + R; x += 2) for (let z = Math.floor((Math.min(...zs) - R) / 2) * 2; z <= Math.max(...zs) + R; z += 2) {
       let inside = false, d = 1e9, away;
       for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
@@ -121,14 +122,36 @@ export function carver(quays, heightAt) {
         const ex = x - ax - t * (bx - ax), ez = z - az - t * (bz - az), e = Math.hypot(ex, ez);
         if (e < d) { d = e; away = [ex / (e || 1), ez / (e || 1)]; }
       }
-      if (inside) d = 0;
-      if (d <= R && !(near.get(key(x, z))?.d < d)) near.set(key(x, z), { d, away, floor });
+      const n = { d: inside ? 0 : d, away, floor };
+      if (inside && deck) { n.beside = [x - away[0] * (d + 4), z - away[1] * (d + 4)]; n.deck = deck(x, z); } // the nearest open ground, past the wall
+      if (n.d <= R && !(near.get(key(x, z))?.d < n.d)) near.set(key(x, z), n);
     }
   }
   return (x, z, y, cell) => {
     const n = near.get(key(x, z));
-    if (!n || y < n.floor) return y;
-    if (n.d <= (cell > 4 ? cell * 0.75 : 0.3)) return n.floor;
-    return n.d < 3.9 ? Math.min(y, heightAt(x + n.away[0] * 4, z + n.away[1] * 4)) : y; // the survey's smear at the wall's foot
+    if (!n) return y;
+    if (n.floor !== undefined) {
+      if (y < n.floor) return y;
+      if (n.d <= (cell > 4 ? cell * 0.75 : 0.3)) return n.floor; // coarse land beside it is sunk too, or it would poke out
+    }
+    if (n.beside) { // under the deck; where the ground beside is higher than the deck, as far under as that is over, so that it meets the edge
+      const under = n.deck - UNDER, g = heightAt(...n.beside);
+      return Math.min(y, g <= under ? g : Math.max(under - (g - under), -3));
+    }
+    return n.d < (cell > 4 ? 7 : 3.9) ? Math.min(y, heightAt(x + n.away[0] * 4, z + n.away[1] * 4)) : y; // the survey's smear at the wall's foot
+  };
+}
+
+const UNDER = 0.3; // m the land keeps below a deck
+// The height of a deck at a place on it.
+function deckOf(ring) {
+  const t = Earcut.triangulate(ring.flatMap(([x, z]) => [x, z]));
+  return (x, z) => {
+    for (let i = 0; i < t.length; i += 3) {
+      const [a, b, c] = [ring[t[i]], ring[t[i + 1]], ring[t[i + 2]]], D = (b[1] - c[1]) * (a[0] - c[0]) + (c[0] - b[0]) * (a[1] - c[1]);
+      const u = ((b[1] - c[1]) * (x - c[0]) + (c[0] - b[0]) * (z - c[1])) / D, v = ((c[1] - a[1]) * (x - c[0]) + (a[0] - c[0]) * (z - c[1])) / D;
+      if (u >= -1e-6 && v >= -1e-6 && u + v <= 1 + 1e-6) return a[2] * u + b[2] * v + c[2] * (1 - u - v);
+    }
+    return Math.min(...ring.map((p) => p[2]));
   };
 }
