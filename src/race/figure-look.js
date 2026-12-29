@@ -13,7 +13,7 @@ const RELIEF = {
     float h = .0006 * lock;`,
 };
 const ROUGH = { cloth: 0.95, limbCloth: 0.95, hair: 0.62, skin: 0.6 };
-const BOUNCE = { cloth: '1.2, 1.2, 1.2', limbCloth: '1.2, 1.2, 1.2', hair: '1.25, 1.2, 1.15', skin: '1.55, 1.3, 1.2' };
+const BOUNCE = { cloth: '1.2, 1.2, 1.2', limbCloth: '1.2, 1.2, 1.2', hair: '1.25, 1.2, 1.15', skin: '1.2, 1.05, 1.0' };
 
 // The same lift for a surface with pictures of its own.
 export function lit(m, kind = 'skin') {

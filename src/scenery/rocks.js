@@ -42,17 +42,19 @@ export async function createRocks(file, material) {
     });
     levels[0].computeBoundingSphere();
     for (const l of levels) { l.instanceMatrix = levels[0].instanceMatrix; l.instanceColor = levels[0].instanceColor; l.boundingSphere = levels[0].boundingSphere; group.add(l); }
-    blocks.push({ name, levels, size, at: levels[0].boundingSphere });
+    blocks.push({ square: name.split(' ')[0], levels, size, at: levels[0].boundingSphere });
   }
   return {
     group,
+    // The loose stones in one of those squares, for scilly/blocks.js to lay in their stead: x and z from its corner and radius, cm.
+    loose: (name) => { const [x, z] = name.split('_').map((v) => (v - 40) * CELL), all = cells.get(`${name} loose`); return all ? Float32Array.from(all.flatMap((i) => [(d[i] / 2 - x) * 100, (d[i + 1] / 2 - z) * 100, d[i + 4] * 10])) : null; },
     // They are sorted biggest first, so with distance the small ones are left off the end.
     update(camera, stones) {
       for (const b of blocks) {
         const gap = Math.max(0, b.at.center.distanceTo(camera.position) - b.at.radius), want = gap > FAR ? -1 : gap < 20 ? 0 : gap < 250 ? 1 : 2, least = gap / 600;
         let n = b.size.length;
         if (least > b.size[n - 1]) { let lo = 0; while (lo < n) { const m = (lo + n) >> 1; if (b.size[m] >= least) lo = m + 1; else n = m; } }
-        b.levels.forEach((l, i) => { l.visible = i === want && n > 0 && !stones?.shows(b.name); if (l.visible) l.count = n; });
+        b.levels.forEach((l, i) => { l.visible = i === want && n > 0 && !stones?.shows(b.square); if (l.visible) l.count = n; });
       }
     },
   };

@@ -4,6 +4,7 @@
 //   groundMaterial(env) -> Promise<MeshLambertMaterial>;  groundMaterial(env, false, scans) is physically based, with scanned sand, turf, tarmac and grit (scans.js), for machines with power to spare
 //    groundMaterial(env, true) is the same for loose stones (rocks.js)
 import * as THREE from 'three';
+import { GREENED } from '../app/air.js';
 import { mirror } from './close.js';
 import { pathShader, pathTextures } from './paths.js';
 import { WASH_GLSL } from '../sea/wash.js';
@@ -128,7 +129,7 @@ export async function groundMaterial(env, stones = false, scans = null) {
     Object.assign(s.uniforms, { uGround: { value: colour }, uKinds: { value: kinds }, uNoise: { value: noise }, uBed: { value: bed }, uTime: env.uniforms.uTime, uSkyHorizon: env.uniforms.uSkyHorizon, uSkyTop: env.uniforms.uSkyTop, uTide: env.uniforms.uTide, uSurge: env.uniforms.uSurge, uSurgeAt: env.uniforms.uSurgeAt, ...(stones ? {} : { uPathCells: { value: paths.cells }, uPaths: { value: paths.pieces } }) });
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nvarying vec3 vWorld;${stones ? '' : ' attribute vec4 under; varying vec4 vUnder;'}`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>\nvWorld = (modelMatrix * ${stones ? 'instanceMatrix * ' : ''}vec4(position, 1.0)).xyz;${stones ? '' : ' vUnder = under;'}`);
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>${FRAG}${WASH_GLSL}${scans ? SCAN : ''}${stones ? '' : `varying vec4 vUnder;${pathShader(paths.most)}`}`)
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>${FRAG}${GREENED}${WASH_GLSL}${scans ? SCAN : ''}${stones ? '' : `varying vec4 vUnder;${pathShader(paths.most)}`}`)
       .replace('#include <color_fragment>', `
         vec2 xz = vWorld.xz; float far = length(vWorld - cameraPosition);
         vec4 broad = texture2D(uNoise, xz * 0.0071), mid = texture2D(uNoise, xz * 0.031), close = texture2D(uNoise, xz * 0.17);
@@ -137,7 +138,7 @@ export async function groundMaterial(env, stones = false, scans = null) {
         // Look the kind of ground up a little to one side, by noise, so its edges are ragged and not squares.
         vec2 at = xz + (vec2(mid.r, broad.r) - 0.5) * 9.0 + (vec2(close.r, close.b) - 0.5) * 3.0;
         float kind = floor(texture2D(uKinds, (at - GRID.xy) / GRID.z).r * 255.0 + 0.5);
-        ${stones ? '' : 'if (kind == 3.0 && vUnder.y > 0.5 && vUnder.x < 0.4) kind = vWorld.y > 5.0 ? 5.0 : 1.0; // the map of kinds knows rock only to 4 m, the survey to 1'}
+        ${stones ? '' : 'if (kind == 3.0 && vUnder.y > 0.5 && vUnder.x < 0.4) kind = vWorld.y > 5.0 ? 5.0 : vWorld.y < 0.7 ? 15.0 : 1.0; // the map of kinds knows rock only to 4 m, the survey to 1'}
         if (kind == 15.0) kind = close.b * 0.45 + mid.b * 0.35 + mid.r * 0.3 > ${WEEDY('(xz - GRID.xy) / GRID.z')} ? 3.0 : 1.0; // seabed: weed in clumps on sand
         vec3 c = texture2D(uGround, (mix(xz, at, 0.6) - GRID.xy) / GRID.z).rgb;
         vec3 lie = normalize((vec4(vNormal, 0.0) * viewMatrix).xyz); float slope = 1.0 - abs(lie.y); // from the mesh: working it out across the screen flickers this far from the map's middle
@@ -199,11 +200,11 @@ export async function groundMaterial(env, stones = false, scans = null) {
           else if (kind == 13.0) { // bracken: waist-high fronds, pale at the tips over dark gaps, in drifts
             float tip = smoothstep(0.25, 0.8, close.b * 0.7 + close.a * 0.3); d *= (0.45 + 1.0 * tip) * (0.85 + 0.35 * mix(mid.r, 0.5, even)); d = mix(d, d * vec3(1.45, 1.15, 0.8), mix(smoothstep(0.45, 0.7, mid.b), 0.4, even) * 0.3); d *= mix(1.0, 0.12 + 1.45 * frond, leafy); bump = tip * 0.6 + frond * 0.25 * leafy; }
           else if (kind == 14.0) { // marram on the dunes: straw-green tussocks with sand between
-            float tuft = smoothstep(0.3, 0.6, close.b); d = mix(vec3(0.36, 0.31, 0.23) * (0.9 + 0.15 * close.a), mix(d * 1.1, vec3(0.10, 0.118, 0.045), 0.78) * (0.55 + 0.8 * close.b), max(tuft, 0.62 + 0.38 * mid.r)); bump = close.b * 0.5; }
+            float tuft = smoothstep(0.3, 0.6, close.b); d = mix(vec3(0.36, 0.31, 0.23) * (0.9 + 0.15 * close.a), mix(d * 1.1, vec3(0.074, 0.082, 0.02), 0.9) * (0.55 + 0.8 * close.b), max(tuft, 0.62 + 0.38 * mid.r)); bump = close.b * 0.5; }
           else if (kind == 9.0) d *= 0.92 + 0.16 * close.a;
           else if (kind == 8.0) d *= 0.6 + 0.5 * close.b;
           else { d *= 0.82 + 0.36 * close.b * (0.6 + 0.8 * close.a); if (kind == 6.0) d *= vec3(2.0, 1.85, 1.35); bump = close.b * 0.1; } // mown turf is paler than the ground round it that the satellite's pixels mix in
-          c = mix(d, c, rock);
+          c = mix(greened(d, kind), c, rock);
         }
         ${stones ? '' : `if (kind > 3.5) { // roads and footpaths: where a footpath crosses bare rock it hardly shows
           vec3 path = pathAt(xz, (close.r - 0.5) * 1.2 + (close.b - 0.5) * 0.7 + (mid.b - 0.5) * 0.8, far * 0.0011);

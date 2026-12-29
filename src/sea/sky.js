@@ -10,6 +10,7 @@ import { Pass } from './pass.js';
 import { sunAt } from './sun.js';
 
 const FULL = 2.6; // the light on level ground, in the same units, that needs no opening of the eye
+const GROUND = [0.24, 0.22, 0.15]; // the share of light the land sends back: between turf (about 0.15) and dry sand (about 0.4)
 export const SUN_E = 4.6; // the sun's strength above the air, in the scene's light units (three's directional light)
 
 // Direction to map and back. The map's rows bunch toward the horizon, where the eye is.
@@ -181,7 +182,8 @@ export class Sky {
     this.slice = 0; this.hold = 0; this.time = 0;
   }
 
-  set(c) {
+  // still: the clouds stay where they are, as when only the time changes.
+  set(c, still = false) {
     const s = sunAt(c.date, c.time), R = Math.PI / 180, u = this.paint.uniforms, eu = this.env.uniforms;
     const el = s.elevation * R, az = s.azimuth * R;
     eu.uSunDir.value.set(Math.sin(az) * Math.cos(el), Math.sin(el), -Math.cos(az) * Math.cos(el));
@@ -191,6 +193,7 @@ export class Sky {
     u.uFogK.value = c.visibility < 3000 ? 3.0 / c.visibility : 0;
     const a = (c.wind.from * Math.PI) / 180, v = Math.max(3, c.wind.speed) * 1.3;
     this.wind = [Math.sin(a) * v, -Math.cos(a) * v]; // the noise moves the other way
+    if (still) this.drift(-24); // back to where they were in the first of the two maps shown
     this.sliceAll(this.maps[0]); this.drift(12); this.sliceAll(this.maps[1]); this.drift(12);
     this.slice = 0; this.hold = 0;
     this.light();
@@ -228,9 +231,14 @@ export class Sky {
     env.sun.color.setRGB(...air.map((a) => a / m)); env.sun.intensity = m * SUN_E * through;
     env.uniforms.uSunColor.value.setRGB(...air.map((a) => a * SUN_E * through));
     this.skyE = sum; // irradiance on a flat surface from the sky
-    const g = Math.max(...sum), f = sum.map((x) => x / g);
-    env.hemi.color.setRGB(...f); env.hemi.intensity = g;
-    env.hemi.groundColor.setRGB(...f.map((x, k) => x * [0.10, 0.13, 0.15][k] + (air[k] * SUN_E * through * Math.max(s.y, 0) * 0.05) / g));
+    // Light in the shade: what comes from each part of the sky, and what sunlit ground throws back up, which is half of what a wall in shade gets.
+    const probe = env.around.sh.coefficients, basis = new Array(9), d = new THREE.Vector3(), back = sum.map((x, k) => (x + air[k] * SUN_E * through * Math.max(s.y, 0)) * GROUND[k] / Math.PI);
+    probe.forEach((v) => v.set(0, 0, 0));
+    const add = (el, az, w, l) => { d.set(Math.sin(az) * Math.cos(el), Math.sin(el), -Math.cos(az) * Math.cos(el)); THREE.SphericalHarmonics3.getBasisAt(d, basis); probe.forEach((v, n) => { v.x += l[0] * basis[n] * w; v.y += l[1] * basis[n] * w; v.z += l[2] * basis[n] * w; }); };
+    for (let j = 0; j < H; j++) {
+      const e0 = (j / H) ** 2 * Math.PI / 2, e1 = ((j + 1) / H) ** 2 * Math.PI / 2, w = (Math.sin(e1) - Math.sin(e0)) * 2 * Math.PI / W, el = Math.asin((Math.sin(e0) + Math.sin(e1)) / 2);
+      for (let i = 0; i < W; i++) { const o = (j * W + i) * 4, az = ((i + 0.5) / W - 0.5) * 2 * Math.PI; add(el, az, w, [px[o], px[o + 1], px[o + 2]]); add(-el, az, w, back); }
+    }
     // An eye opens as the light goes: some of the way, so that evening is still darker than noon.
     const lum = (v) => 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2], fall = lum(sum) + lum(air) * SUN_E * through * Math.max(s.y, 0);
     r.toneMappingExposure = Math.min(2.4, Math.max(1, (FULL / Math.max(fall, 1e-3)) ** 0.42)); this.fall = fall;

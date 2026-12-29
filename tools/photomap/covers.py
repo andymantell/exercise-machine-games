@@ -147,7 +147,7 @@ def main():
     os.makedirs(out, exist_ok=True)
     for r in photos:
         p = r["data"]
-        if not p.get("view", {}).get("angle") or only and p["no"] not in only:
+        if not (p.get("view") or {}).get("angle") or only and p["no"] not in only:
             continue
         e = p["view"]["eye"]
         low = e[1] - float(at(dtm, e[0], e[2])) < 5

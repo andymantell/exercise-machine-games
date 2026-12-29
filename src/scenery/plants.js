@@ -1,6 +1,7 @@
 // Hedges, trees and bushes, each where the LiDAR found it and as tall (tools/scenery/plants.py). Hedges are lumpy walls of
 // leaves; trees and bushes are instances of a few clumps. Near ones are drawn full, far ones from a plainer clump.
 import * as THREE from 'three';
+import { greenery, LEAFY } from '../app/air.js';
 import { groundTextures } from './ground.js';
 import { CloseLeaves } from './leaves.js';
 import gardens from './made/gardens.gen.js';
@@ -11,7 +12,7 @@ const rand = (n) => { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return
 // Leaves for every plant: dark in the hollows, lit at the tips, with a ragged edge where the surface turns away.
 // reach: within it leaves.js draws the plant and the lump here folds away, or for a hedge draws in behind the leaves.
 function leafMaterial(env, noise, instanced, reach) {
-  const m = new THREE.MeshLambertMaterial({ vertexColors: true });
+  const m = greenery(new THREE.MeshLambertMaterial({ vertexColors: true }));
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, { uNoise: { value: noise }, uTime: env.uniforms.uTime, uSkyHorizon: env.uniforms.uSkyHorizon, ...(reach && { uReach: reach }) });
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWorld; varying vec3 vOut; varying float vCard; attribute float card; uniform float uTime; uniform vec4 uReach;')
@@ -24,7 +25,7 @@ function leafMaterial(env, noise, instanced, reach) {
         vec4 a = texture2D(uNoise, q * 0.23), b = texture2D(uNoise, q * 0.71 + 0.3);
         float leaf = a.b * 0.55 + b.b * 0.45, dist = length(vWorld - cameraPosition);
         if (vCard < 0.5 && dist < 500.0 && abs(dot(normalize(vOut), normalize(cameraPosition - vWorld))) < (leaf < 0.55 ? 0.34 : 0.1) * (1.0 - dist / 500.0)) discard;
-        diffuseColor.rgb *= (0.3 + 1.35 * smoothstep(0.25, 0.85, leaf)) * vec3(1.22, 1.1, 0.72); diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1.35, 1.15, 0.6), a.r * 0.5);
+        diffuseColor.rgb *= (0.3 + 1.35 * smoothstep(0.25, 0.85, leaf)) * vec3(1.22, 1.1, 0.72); diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1.35, 1.15, 0.6), a.r * 0.5); diffuseColor.rgb *= ${LEAFY};
         float bump = leaf * 0.8;`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
         { vec3 sx = dFdx(-vViewPosition), sy = dFdy(-vViewPosition), R1 = cross(sy, normal), R2 = cross(normal, sx); float det = dot(sx, R1);
@@ -32,6 +33,7 @@ function leafMaterial(env, noise, instanced, reach) {
       .replace('#include <opaque_fragment>', `outgoingLight += diffuseColor.rgb * uSkyHorizon * 0.32; // light through and between the leaves, so a wood against the sun is dark but not black
         #include <opaque_fragment>`);
   };
+  m.customProgramCacheKey = () => `plants ${instanced} ${!!reach}`; // or three.js takes them for one program, and whichever is drawn first (a palm, say) keeps every lump from folding away
   return m;
 }
 
@@ -39,12 +41,19 @@ function leafMaterial(env, noise, instanced, reach) {
 // photograph off Cruthers Hill (P226); which grows where is not known.
 export function shrub(x, z, n) {
   const t = 0.6 * rand(Math.floor(x / 9) * 3.1 + Math.floor(z / 9) * 7.7) + 0.4 * rand(n);
-  return t < 0.45 ? [0.06, 0.084, 0.056] : t < 0.7 ? [0.034, 0.057, 0.025] : [0.058, 0.084, 0.02];
+  return t < 0.45 ? [0.092, 0.125, 0.076] : t < 0.7 ? [0.042, 0.072, 0.028] : [0.055, 0.092, 0.027];
 }
 
 // Hedges of escallonia, dark and let grow, with small red flowers, where photographs show it: x and z from, x and z to, how much taller than the laser survey's.
 const BLOOM = [[1916, -6152, 1926, -6109, 1.15]];
 const flowering = (x, z) => BLOOM.find(([x0, z0, x1, z1]) => x > x0 && x < x1 && z > z0 && z < z1);
+
+// How far east that hedge may reach, by z: cut back where the old tractor and her trailers stand (DEAD in close.js), so that no leaves grow through them.
+const TRIM = [[-6131, 1922.3], [-6123, 1922.35], [-6121.5, 1922.6], [-6118, 1922.65], [-6116, 1924.3], [-6114, 1923.7], [-6109, 1923.5]];
+function trim(x, z) {
+  const i = flowering(x, z) ? TRIM.findIndex(([at]) => at > z) : 0; if (i < 1) return Infinity;
+  const [[z0, a], [z1, b]] = [TRIM[i - 1], TRIM[i]]; return a + ((b - a) * (z - z0)) / (z1 - z0);
+}
 
 // Runs of hedge as one mesh a cell, that follows the ground and the measured height: clipped square for most of its length, and here and there let go, round and bulged.
 function hedgeCells(data) {
@@ -55,20 +64,20 @@ function hedgeCells(data) {
     const key = `${Math.floor(pts[0][0] / CELL)},${Math.floor(pts[0][1] / CELL)}`;
     if (!cells.has(key)) cells.set(key, { p: [], n: [], c: [], i: [], bush: [], tint: [], wall: [], shade: [], bloom: [], dark: [] });
     const m = cells.get(key), at = m.p.length / 3; let gone = 0; const tone = rand(o), [hx, hz] = pts[0], agnes = hz > 0, martins = hx > 300 && hz < -5500, grey = tone > (agnes ? 0.5 : martins ? 0.72 : 0.93), bank = hx < -1600 && hz < -2800 && pts[0][2] < 1.3; // greyer on St Agnes, some silver on St Martin's, low brown banks on Bryher
-    const run = o, loose = (x, z) => bank || !!flowering(x, z) || rand(Math.floor(x / 11) * 5.3 + Math.floor(z / 11) * 2.9 + 17) < (agnes ? 0.7 : 0.28), hue = (x, z, k) => (flowering(x, z) ? [0.03, 0.05, 0.026] : bank ? [0.13, 0.12, 0.06] : grey && !martins ? [0.095, 0.125, 0.07] : shrub(x, z, k));
+    const run = o, loose = (x, z) => bank || !!flowering(x, z) || rand(Math.floor(x / 11) * 5.3 + Math.floor(z / 11) * 2.9 + 17) < (agnes ? 0.7 : 0.28), hue = (x, z, k) => (flowering(x, z) ? [0.03, 0.05, 0.026] : bank ? [0.13, 0.12, 0.06] : grey && !martins ? [0.095, 0.125, 0.07] : shrub(...(loose(x, z) ? [x, z] : [hx, hz]), k)); // a clipped hedge was planted as one kind, end to end
     for (let i = 0; i < n; i++) {
       const [x, z, h, w, y] = pts[i], free = loose(x, z), ring = free ? round : square, a = pts[Math.max(0, i - 1)], b = pts[Math.min(n - 1, i + 1)], L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
       const nx = -(b[1] - a[1]) / L, nz = (b[0] - a[0]) / L, end = i === 0 || i === n - 1 ? 0.55 : 1;
       ring.forEach(([u, v], k) => {
         const j = free ? 0.8 + 0.4 * rand(o + i * 7 + k * 3) : 0.95 + 0.1 * rand(o + i * 7 + k * 3), s = u * w * j * end, t = v * h * (v > 0.5 ? (free ? 0.88 + 0.24 * rand(o + i * 5 + k) : 0.96 + 0.08 * rand(o + i * 5 + k)) : 1) * (0.75 + 0.25 * end);
-        m.p.push(x + nx * s, y - 0.8 + t * (1 + 0.8 / h), z + nz * s);
+        m.p.push(Math.min(x + nx * s, trim(x, z) - 0.2), y - 0.8 + t * (1 + 0.8 / h), z + nz * s);
         const l = Math.hypot(u * 2, v * 0.9); m.n.push((nx * u * 2) / l, (v * 0.9) / l, (nz * u * 2) / l);
         const d = free ? 0.45 + 0.55 * v : 0.35 + 0.65 * v ** 3, q = hue(x, z, run); m.c.push(q[0] * d, q[1] * d, q[2] * d);
       });
       if (i) for (let k = 0; k < 6; k++) { const e = at + (i - 1) * 7 + k; m.i.push(e, e + 1, e + 7, e + 1, e + 8, e + 7); }
       // what leaves.js hangs on it close to: lengths of clipped wall, one across each end of the run, or where it is let go a bush every so often
       const stand = (px, py, pz, ax, ay, az, H, half, v) => { const l = Math.hypot(ax, az), q = hue(px, pz, run); m.wall.push(ax, ay, az, 0, 0, H, 0, 0, (-az / l) * half, 0, (ax / l) * half, 0, px, py - 0.3, pz, 1); m.shade.push(q[0] * v, q[1] * v, q[2] * v); };
-      if (!free && (i === 0 || i === n - 1)) stand(x + ((b[0] - a[0]) / L) * (i ? -0.25 : 0.25), y, z + ((b[1] - a[1]) / L) * (i ? -0.25 : 0.25), nx * w * 0.78, 0, nz * w * 0.78, h + 0.3, 0.42, 1);
+      if (!free && (i === 0 || i === n - 1)) stand(x + ((b[0] - a[0]) / L) * (i ? -0.3 : 0.3), y, z + ((b[1] - a[1]) / L) * (i ? -0.3 : 0.3), nx * w * 0.96, 0, nz * w * 0.96, h * 0.99 + 0.3, 0.38, 1);
       if (i < n - 1 && !free) {
         const dx = b[0] - x, dz = b[1] - z, parts = Math.max(1, Math.round(Math.hypot(dx, dz) / 1.4));
         for (let j = 0; j < parts; j++) { const t = (j + 0.5) / parts, r = rand(run + i * 13 + j), way = rand(run + i * 3 + j * 5) < 0.5 ? 1.08 : -1.08; stand(x + dx * t, y + (b[4] - y) * t, z + dz * t, (dx / parts) * way, ((b[4] - y) / parts) * way, (dz / parts) * way, (h + (b[2] - h) * t) * (0.97 + 0.07 * r) + 0.3, (w + (b[3] - w) * t) * 0.56, 0.88 + 0.26 * rand(run + i * 7 + j)); }
@@ -76,9 +85,9 @@ function hedgeCells(data) {
       }
       for (const long = Math.hypot(b[0] - x, b[1] - z), step = Math.max(0.5, w * 0.5); i < n - 1; gone += step) {
         if (gone >= long) { gone -= long; break; }
-        const t = gone / long, k = m.bush.length + m.bloom.length + o, r = w * (0.66 + 0.12 * rand(k)), H = (h + (b[2] - h) * t) * (0.98 + 0.2 * rand(k + 1)) + 0.4, turn = rand(k + 2) * 6.28, c = Math.cos(turn), s = Math.sin(turn), q = hue(x + (b[0] - x) * t, z + (b[1] - z) * t, k), v = 0.85 + 0.35 * rand(k + 3);
+        const t = gone / long, k = m.bush.length + m.bloom.length + o, X = x + (b[0] - x) * t, Z = z + (b[1] - z) * t, wide = w * (0.66 + 0.12 * rand(k)), over = Math.max(0, X + wide - trim(X, Z)) / 2, r = wide - over, H = (h + (b[2] - h) * t) * (0.98 + 0.2 * rand(k + 1)) + 0.4, turn = rand(k + 2) * 6.28, c = Math.cos(turn), s = Math.sin(turn), q = hue(X, Z, k), v = 0.85 + 0.35 * rand(k + 3);
         const red = flowering(x, z) && rand(k + 5) > 0.12; if (flowering(x, z) && !red) q.splice(0, 3, 0.085, 0.105, 0.075); // a silver one here and there among them
-        (red ? m.bloom : m.bush).push(r * c, 0, -r * s, 0, 0, H, 0, 0, r * s, 0, r * c, 0, x + (b[0] - x) * t, y + (b[4] - y) * t - 0.4, z + (b[1] - z) * t, 1); (red ? m.dark : m.tint).push(q[0] * v, q[1] * v, q[2] * v);
+        (red ? m.bloom : m.bush).push(r * c, 0, -r * s, 0, 0, H, 0, 0, r * s, 0, r * c, 0, X - over, y + (b[4] - y) * t - 0.4, Z, 1); (red ? m.dark : m.tint).push(q[0] * v, q[1] * v, q[2] * v);
       }
     }
   }
@@ -168,10 +177,13 @@ export async function createPlants(ctx, load) {
     for (const l of levels) { l.instanceColor = full.instanceColor; l.instanceMatrix = full.instanceMatrix; l.boundingSphere = full.boundingSphere; group.add(l); }
     blocks.push({ levels, full, kind, at: full.boundingSphere, wide: key.split(',').map((v, i) => (i < 2 ? Math.floor(v / 5) : v)).join() });
   }
-  // The bushes in the Karma hotel's garden (garden.js), which came with it in 1989, are in the last block.
-  const bushes = gardens.karma.filter((r) => r[0] === 'bush'), bed = new THREE.Box3().setFromPoints(bushes.map((r) => new THREE.Vector3(r[1], r[3], r[2]))).getBoundingSphere(new THREE.Sphere());
-  const garden = { kind: 2, at: bed, full: { instanceMatrix: { array: new Float32Array(bushes.flatMap(([, x, z, y, size, turn]) => { const r = size * 0.78, c = Math.cos(turn), s = Math.sin(turn); return [r * c, 0, -r * s, 0, 0, size * 0.86, 0, 0, r * s, 0, r * c, 0, x, y - 0.12, z, 1]; })) }, instanceColor: { array: new Float32Array(bushes.flatMap((r) => { const v = 0.8 + 0.5 * rand(r[1]); return rand(r[2]) < 0.3 ? [0.095 * v, 0.125 * v, 0.05 * v] : [0.05 * v, 0.085 * v, 0.032 * v]; })) } } };
-  const leafy = [...blocks, ...[...runs.values()].flatMap((m) => [[2, m.bush, m.tint], ['bloom', m.bloom, m.dark], ['wall', m.wall, m.shade]].map(([kind, place, tint]) => ({ kind, at: m.at, full: { instanceMatrix: { array: new Float32Array(place) }, instanceColor: { array: new Float32Array(tint) } } }))), garden];
+  // The bushes of the gardens made by hand (garden.js), which draws only a small dark middle for each close to: a block a garden. The Karma hotel's came with it in 1989.
+  const beds = Object.entries(gardens).map(([name, rows]) => [name, Array.isArray(rows[0]) ? rows.filter((r) => r[0] === 'bush') : []]).filter(([, rows]) => rows.length).map(([name, rows]) => ({
+    name, kind: 2, at: new THREE.Box3().setFromPoints(rows.map((r) => new THREE.Vector3(r[1], r[3], r[2]))).getBoundingSphere(new THREE.Sphere()), full: {
+      instanceMatrix: { array: new Float32Array(rows.flatMap(([, x, z, y, size, turn, lift]) => { const r = size * 0.78, c = Math.cos(turn), s = Math.sin(turn); return [r * c, 0, -r * s, 0, 0, size * 0.86, 0, 0, r * s, 0, r * c, 0, x, y + (lift ?? 0) - 0.12, z, 1]; })) },
+      instanceColor: { array: new Float32Array(rows.flatMap((r) => { const v = 0.8 + 0.5 * rand(r[1]); return rand(r[2]) < 0.3 ? [0.095 * v, 0.125 * v, 0.05 * v] : [0.05 * v, 0.085 * v, 0.032 * v]; })) } } }));
+  const leafy = [...blocks, ...[...runs.values()].flatMap((m) => [[2, m.bush, m.tint], ['bloom', m.bloom, m.dark], ['wall', m.wall, m.shade]].map(([kind, place, tint]) => ({ kind, at: m.at, full: { instanceMatrix: { array: new Float32Array(place) }, instanceColor: { array: new Float32Array(tint) } } }))), ...beds];
+  const early = leafy.filter((b) => b.name !== 'karma');
   // Far off, five blocks by five are drawn as one, to save draw calls, and farther still some of them are left out:
   // they are put in a mixed order, so that those left are spread about.
   const wide = new Map();
@@ -187,7 +199,7 @@ export async function createPlants(ctx, load) {
   return {
     group, close: close.group,
     update(camera) {
-      close.update(camera.position, ctx.year < 1989 ? leafy.slice(0, -1) : leafy, ctx.detail?.finer);
+      close.update(camera.position, ctx.year < 1989 ? early : leafy, ctx.detail?.finer);
       const less = Math.min(1, ctx.detail?.finer ?? 1); // a slower machine has the coarser crowns nearer
       for (const g of groups) {
         const off = Math.max(0, g.at.center.distanceTo(camera.position) - g.at.radius), whole = off > 450;

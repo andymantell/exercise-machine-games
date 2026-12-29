@@ -5,7 +5,8 @@ import { addBuilding, addBuildings, COVERS, meshCells, unpack, WALLS } from '../
 import { addLandmarks, LANDMARKS } from '../src/scenery/landmarks.js';
 import { Mesh } from '../src/scenery/mesh.js';
 import { GRID, sortPaths } from '../src/scenery/paths.js';
-import { addQuays, carver, quaysOf } from '../src/scenery/quays.js';
+import { addQuays, quaysOf } from '../src/scenery/quays.js';
+import { carver } from '../src/scilly/carve.js';
 import { addWall } from '../src/scenery/walls.js';
 import { CLOSE, DETAIL, FAR, NEAR, PLAIN, Squares, WIDE } from '../src/scenery/squares.js';
 import { MADE } from '../src/scenery/made/index.js';

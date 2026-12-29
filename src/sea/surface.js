@@ -305,7 +305,7 @@ export class Surface {
       uShore: { value: null }, uShadeNear: { value: null }, uShadeFar: { value: null }, uShadeNearAt: { value: new THREE.Matrix4() }, uShadeFarAt: { value: new THREE.Matrix4() }, uShadeOn: { value: new THREE.Vector2() }, uFan: { value: new THREE.Vector4() }, uEye: { value: new THREE.Vector2() },
     };
     this.material = new THREE.ShaderMaterial({
-      glslVersion: THREE.GLSL3, uniforms: this.uniforms, defines: { ...(fine ? { FINE: '', REFLECT: 48, GROW: 1.135 } : { REFLECT: 24, GROW: 1.28 }), ...(smooth && { SMOOTH: '' }) }, side: THREE.DoubleSide,
+      glslVersion: THREE.GLSL3, uniforms: this.uniforms, defines: { PLAIN_TONE: '', ...(fine ? { FINE: '', REFLECT: 48, GROW: 1.135 } : { REFLECT: 24, GROW: 1.28 }), ...(smooth && { SMOOTH: '' }) }, side: THREE.DoubleSide,
       vertexShader: /* glsl */ `
         precision highp sampler2DArray;
         uniform vec4 uFan; uniform vec2 uEye; uniform float uTide; ${WINDOW_GLSL}

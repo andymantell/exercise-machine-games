@@ -155,7 +155,7 @@ function quayHouse(m) {
   drain(m, f, 0.12, half, foot, 8.4, LOOK.lead);
   house(m, [-1302.0, -5306.7], [-1301.9, -5299.7], 2.4, { y0: 3.1, eave: 6.15, ridge: 7.7, look: GRANITE, cover: TILES, verge: 0.05, front: () => [hole(3.6, 4.35, 4.55, 5.75, 1)], back: () => [], ends: [] });
   const d = side([-1299.55, -5299.7], [-1299.55, -5306.7]); for (const [u0, u1] of [[2.0, 2.9], [5.05, 5.9], [5.95, 6.8]]) m.box(d.f, u0, u1, 0, 0.06, 3.5, 5.6, LOOK.white);
-  plant(m.mesh, Array.from({ length: m.level > 1 ? 12 : 4 }, (_, i) => ['bush', -1294.6 - 0.25 * Math.sin(i * 2.1), -5307 - i * (m.level > 1 ? 0.95 : 3.1), 4.25, m.level > 1 ? 1.75 : 2.6, i]), m.level); // the clipped hedge before it
+  plant(m.mesh, Array.from({ length: m.level > 1 ? 12 : 4 }, (_, i) => ['bush', -1294.6 - 0.25 * Math.sin(i * 2.1), -5307 - i * (m.level > 1 ? 0.95 : 3.1), 4.25, m.level > 1 ? 1.75 : 2.6, i]), m.level, true); // the clipped hedge before it
 }
 
 // The sea wall from the quay round to the gap below the shop, and from the gap to the slip: [x, z, top, foot]. Listed from the south.

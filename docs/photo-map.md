@@ -1,30 +1,32 @@
 # The photo map
 
-A private page where Andy adds photographs, clicks a building on a map of Scilly and drags a line to where it is in the
+A private page where Andy adds photographs, clicks a building on a map of Scilly and draws an arrow to where it is in the
 photo. It shows what no photo covers yet, area by area, lists the buildings worst first, has the islands in 3D as the game has them,
 and keeps comments about either as conversations with Claude.
 
 **The page:** <https://claude.ai/artifact/WpFY2NtJfVubnHzvBeuANj> (only Andy can open it). Its files are in `tools/photomap/page/`,
 and `npx vite build --config tools/photomap/vite.config.js` makes what is published, in `tools/photomap/dist/`.
 The page may hold 256 MiB in one version. The models came to that on 29 December 2026, so the build squeezes them with gzip (`squeeze` in `pack.mjs`) and
-leaves out the middle versions (`-mid.glb`); `page/squeezed.js` opens them as they load, and gives the full model where a middle one is asked for. That left it at
-252 MB of 268 the same day. Check with `du -sb tools/photomap/dist` before publishing.
+leaves out the middle versions (`-mid.glb`); `page/squeezed.js` opens them as they load, and gives the full model where a middle one is asked for.
+The build also halves the models' big shine pictures (roughness and metal, `lighter` in `pack.mjs`) and packs the 4096 colour pictures
+harder at the same size. That left it at 242 MB of the 268 the same day. When that fills, the same pictures at webp quality 60 would save about 7 MB more. Check with `du -sb tools/photomap/dist` before publishing.
 
 **The photos stay there.** This repo and the game are public and the photos are mostly other people's, so no photo, file name
 or note of Andy's comes here. Only the lines do: `tools/photomap/links.json`.
 
 ## What it keeps
 
-Five collections in the page's own store, read with the artifact tools (`db_list`), and the photos themselves (`read_asset`):
+Six collections in the page's own store, read with the artifact tools (`db_list`), and the photos themselves (`read_asset`):
 
 | Collection | Fields |
 |---|---|
 | `photos/<id>` | `no` (its number, shown as P24: given once, one more than the highest so far, and never changed; Andy calls photos by it), `asset`, `thumb` (ids of the stored pictures), `w`, `h`, `name`, `bytes`, `year` (Andy's words, such as "about 1985"), `note`, `taken` (the date in the file, which may be a scan's), `time` (the camera's clock, for the tide), `view`, `shot` (below), `credit` (whose it is, and the licence), `link` (where it came from), `status` (what Claude is doing with it, shown on the page as it changes) |
 | | and on a photo: `used` (`none`, `some` or `most` of its detail is in the model; empty counts as none) and `left` (what is still to take from it), which Claude keeps up to date as it works (Andy, 2026-12-28: every photo is meant to be looked at and have its detail taken); `extras` (`none`, `some` or `done`; empty counts as none) and `seen`, the same for incidental detail such as parked boats and stored kayaks (what counts: docs/scenery.md, "What to take from a photograph"), checked as a pass of its own; `fixes`, points of the photo whose place on the ground Andy has given: `x`, `y`, `at` (game metres), `up` (metres above the ground there), `rough` (metres it may be out by); `show`, what the 3D view is set to when the photo has no date of its own: `year`, and `tide` as { level, hour, range } |
 | `wants/<id>` | a link Andy gave for Claude to fetch: `url`, `at`, `status` |
-| `links/<photo>_<thing>` | `photo`, `thing`, `label`, `x`, `y`, `note`, `at` |
+| `links/<photo>_<thing>` | `photo`, `thing`, `label`, `x`, `y`, `note`, `at`, `on` if the building was clicked in the 3D view: the very point, `[x, y, z]` in the game, which makes a good tie for a line-up; and `by`: `claude` for one Claude added. With no `by` it is Andy's: never change or delete those |
 | `covers/<photo>` | which buildings a lined-up photo shows, written by `covers.py` (below): `no`, `eye` (the view it was worked out for: the page ignores it if the photo has been lined up again), `things`: by building, how clear its north, east, south and west walls and its roof are, in tenths of a pixel to the metre |
 | `comments/<id>` | a conversation, as in the game: [debug-tools.md](debug-tools.md), "Answering one". `thing`, the building it is about, or null; `on`: `map`, `3d` or `photo`; `photo`, the one that was open; `eye`, the 3D view's camera and what it looked at (x y z each); `box`, what the game has there; `picture`; and on a photo `mark` and `told` (below) |
+| `reviews/<id>` | a place for Andy to look over, tick off or send back: "Andy's review queue" below |
 
 - `thing` is the OpenStreetMap id with its letter, as in `tools/scenery/facts.json` (`w232776301`); `quay:higher-town-quay` for a
   quay; `place:…` for the named landmarks, sea marks, rocks, beaches and hills in `places` of `map.json`; or `spot:X:Z` in game
@@ -32,8 +34,8 @@ Five collections in the page's own store, read with the artifact tools (`db_list
 - The year is Andy's, or the one in `taken` where `year` is empty (Andy, 2026-12-27).
 - `view` is a whole photo lined up at once with the 3D view: `eye` as above, and `angle`, what the photo sees from top to bottom
   in degrees. The camera looks at the middle of the photo, with no lens distortion. `tilt`, if it is
-  there, is how far the camera leaned sideways, in degrees: the page turns the photo by that, and keeps the 3D view level. `by` is `you` for a view Andy saved, `claude` for
-  one fitted by the tools: the page calls the first "lined up roughly by you" until it is fitted (Andy, 2026-12-28). With no `by`, a photo with no `status` is Andy's. One saved before
+  there, is how far the camera leaned sideways, in degrees (for a point `u` right and `up` above the middle of a level view, the photo has it at `u cos t + up sin t` across: tools that fit a view must save it with this sign): the page turns the photo by that, and keeps the 3D view level. `by` is `you` for a view Andy saved, `claude` for
+  one fitted by the tools: the page calls the first "Roughly lined up by you" until it is fitted (Andy, 2026-12-28). With no `by`, a photo with no `status` is Andy's. One saved before
   27 December 2026, 23:50, has `lens` (the angle of the whole pane), `pane` and `rect` (where the photo lay on it) instead.
 - A stitched panorama is not what one camera sees. Its `view` also has `round`: `face`, `tip`, `focal`, `stretch` from `lineup.py`. The page
   hangs it round the eye instead of laying it flat.
@@ -42,6 +44,36 @@ Five collections in the page's own store, read with the artifact tools (`db_list
 - `x`, `y` are fractions of the photo's width and height, from the top left.
 
 `links.json` has the same by photo: `{ photo: { asset, w, h, year, things: { thing: [x, y] } } }`.
+
+**The front pane has four tabs** (Andy, 2026-12-29: too many headings for one scroll): Photos, Review (places to review and Andy's comments, with how many wait for Andy),
+Missing photos (by area, and the ground) and Worst buildings. The one last used comes up again. Something new goes in the tab it belongs to, or a tab of its own.
+
+**Over 1,000 of anything.** One read of the store holds 1,000 documents. The page reads photos and covers in parts by `no`, and links by `photo` (`page/whole.js`), so **every
+document must have that field**: one without it is not on the page. If a part ever fills up the page says so, and the cuts there want making finer. `db_list` gives 1,000 a page too: follow `nextCursor`.
+
+## Andy's review queue
+
+The last stage of a place (Andy, 2026-12-29): made, critiqued, polished, looked at again, and then Andy sees it beside every photo used and ticks it off. **Only Andy
+ticks.** A place is `reviews/<id>`, `id` being a short name such as `par-beach-yard`:
+
+| Field | |
+|---|---|
+| `title` | what Andy calls it |
+| `photos` | the numbers of **every** photo it was made from, as `[226, 224]` for P226 and P224 |
+| `things` | the ids of its buildings and places, as in `comments` above; may be empty if `eye` is there |
+| `eye` | where the 3D view first looks from, and what at (x y z each, game metres), chosen to show it well |
+| `about` | in a sentence or two, what was built. `left`: what was left out on purpose or guessed |
+| `state` | `ready` for Andy, `back` with Claude, `done` ticked off. Claude writes only `ready` |
+| `at` | when it was last put in the queue, ISO time |
+| `notes` | what was said: `{ <stamp>: { who: 'andy' or 'claude', at, text } }` |
+| `doneAt` | the page's own, when Andy ticked it |
+
+- **To put a place in**: publish the model to the photo map first (its 3D view is what Andy looks at), then `db_write` the document with `state: 'ready'`.
+  `#review-<id>` after the page's address opens it.
+- **Andy sends one back** with words, comments marked on its photos, or both: `state` becomes `back`, the words are the last of `notes`, and Claude is woken once, naming the
+  place. The comments that went with it have `told` set to the time in the message; answer those in themselves, as below.
+- **To answer**: fix it, publish it, then `update` with `state: 'ready'`, a new `at` and a note in `notes` (`who: 'claude'`) saying what changed. Leave Andy's notes there.
+- A tick is not announced: read `state`. Andy can put a ticked place back in the list.
 
 ## Comments on photos
 
@@ -78,6 +110,10 @@ npx vite build --config tools/photomap/vite.config.js
 **A photo lined up by hand.** "Save and tell Claude" keeps the `view` and wakes Claude as a comment does, with the photo's id. Take the view
 as a first guess, fit it closer (below) with any `links` on that photo as ties, and set `status` as you go.
 
+**The arrows** (Andy, 2026-12-29: "instead of numbers, let's have little arrows joining the two"). Each match is an arrow from its dot on the photo to
+the building, on the map or in the 3D view, whichever is up, and one follows the pointer while it is being drawn. The Arrows button hides them all,
+except the one being drawn or just made. A view being moved by hand is kept in the browser, so an update of the page does not lose it (`draft` in `app.js`).
+
 **Where the photos were taken.** Each photo with a `view`, or with a place in its file, hangs in the 3D view as a thumbnail with lines for what it
 saw, and stands on the map with a wedge. Clicking one opens it lined up. The "Photos" button hides them.
 
@@ -108,6 +144,12 @@ over the laser survey, so what is behind other roofs or trees does not count. 5 
 read off P24 and P54. The map colours each building by it, draws the walls no photo shows in red when close in, and says the sides on the building's card. It also writes the
 table by area in [photos-wanted.md](photos-wanted.md). It is worked out, not looked at: trees are as in 2023, and an old photo is taken to show buildings that were not there yet.
 Lines drawn by hand now only count for photos that are not lined up.
+
+**Linking the buildings** (Andy, 2026-12-29: a step of its own, after lining up). Work out where each building falls in each lined-up photo, draw the outlines over the photo,
+and look at every one before saving it: put the point on the building itself where the outline is a little out, and leave it out if a hedge hides it, if it is too small to be
+sure of, or if the outline is so far out that it could be the house next door. Skip photos lined up roughly by Andy or marked rough. A link to a photo that is lined up again has
+to be looked at again. Then save both collections, one document to a line, and run `node tools/photomap/report.mjs photos.jsonl links.jsonl`.
+For the table by area above, run `covers.py` over photos fitted by Claude only: a rough view names the wrong walls.
 
 **Ground cover.** `views.json` holds where each lined-up photo was taken from (position, angle and size only). After lining photos up, add them there and run
 `python3 tools/photomap/coverage.py DSM.tif`: it looks out from each camera over the laser survey and writes `page/seen.png` and `seen.json` (the "Show photo cover" shading and

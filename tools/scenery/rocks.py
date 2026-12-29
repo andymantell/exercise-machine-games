@@ -66,6 +66,34 @@ for r in (1, 1.5, 2, 2.5, 3, 3.5, 4):
     hit = ~done & (mean < D * 0.35)
     R[hit], done = r, done | hit
 R = R.clip(0.9, 4.5)
+# The laser met the sea as well as the land, and out of its reach of any land a peak at that height is the crest of a wave:
+# no seabed within 24 m of any of these comes nearer the surface than 10 m.
+wave = is_("none")[j, i] & (h[j, i] < 0.5) & ~near(~is_("none"), 24)[j // CELL, i // CELL]
+D, R, i, j = [v[~wave] for v in (D, R, i, j)]
+print(int(wave.sum()), "crests of waves left out")
+# A low, wide swell by itself in turf or bracken is earth, not a slab: photographs show grass or bracken on nearly all of those in view of one.
+swell = open_ground[j, i] & (R >= 2.5) & (D < 0.27 * R)
+real = np.zeros((SIZE // CELL,) * 2, bool)
+real[j[~swell] // CELL, i[~swell] // CELL] = True
+real |= rock[::CELL, ::CELL]
+swell &= (ndimage.distance_transform_edt(~real) * CELL > 12)[j // CELL, i // CELL]
+# These few are rock in the photographs. x, z and, where it is small stones rather than a slab, how wide.
+ROCK = [
+    (4335.5, -5962), (4336, -5959), (4085, -6069), (4185, -5515),  # St Martin's Head and the south-east crag: P31, P30, P60
+    (29.5, -6914.5), (47, -6930), (35, -6918), (29, -6926), (26, -6928), (38, -6924),  # St Helen's, boulders on the hill: P57
+    (205.5, -7020.5), (241.5, -7029.5), (229.5, -7027.5), (237.5, -7025.5), (237.5, -7028.5),  # and its north end: P57
+    (1003.5, -6532.5), (1001.5, -6533.5),  # the top of Tean: P18
+    (-741, -6011), (-1104, 1380), (-1103, 1385),  # north Tresco: P620; top of Gugh: P575
+    (-516, -3815, 1.2), (-516, -3812, 1.2),  # Tresco, stones by the south beach: P66
+]
+for x, z, *wide in ROCK:
+    k = np.where(np.hypot(i + X0 + 0.5 - x, j + Z0 + 0.5 - z) < 1.6)[0]
+    assert len(k), f"no stone at {x}, {z}"
+    swell[k] = False
+    if wide:
+        R[k] = wide[0]
+D, R, i, j = [v[~swell] for v in (D, R, i, j)]
+print(int(swell.sum()), "swells of turf left out")
 heap = burn([a["ring"] for a in json.load(open(f"{here}/ground_traced.json"))["areas"] if "stones" in a], 3)[j, i]
 D, R, i, j = [v[~(heap & (D > 1.1))] for v in (D, R, i, j)]  # bushes leaning over a storm beach
 NOT = [(270.5, -586.5)]  # what stood by the boat shed on Town Beach that day: P24 has no rock there

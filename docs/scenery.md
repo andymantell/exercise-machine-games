@@ -56,7 +56,7 @@ Made one at a time. Positions, plans and heights are off the LiDAR and OpenStree
 
 Outlines traced on the LiDAR, deck heights measured from it. St Mary's Quay is about 25 m shorter before 2015, when it was extended
 (the Harbour works of 2014 to 2015); its harbour face is the line the Scillonians berth on (`QUAY` in `src/boats/scillonians/passage.js`).
-Anneka's Quay on Bryher was built in 1990. The others have no date here and always stand. Lamps, bollards and containers on
+Anneka's Quay on Bryher was built in 1990. Its deck is the same pale ribbed concrete as Lower Town Quay's (P152 shows the head of it, pale with faint ribs; their spacing and slant are borrowed). The others have no date here and always stand. Lamps, bollards and containers on
 St Mary's Quay are placed **by eye**, and the containers' first year (1980) is a **guess**. The land's own lump at each quay is drawn
 sunk, by `carver`; the heights that boats meet are not changed. The lifeboat lies on her mooring off it: [lifeboat.md](lifeboat.md).
 
@@ -79,6 +79,18 @@ and how much lichen are **judged by eye**. Field walls (`dry`) are a scan of a r
 
 The ground has the same two (`ground.js`): the scanned one lays the grain of sand, turf, tarmac and grit over the colours the light one works out, and lets wet sand shine,
 but nothing under the tide, as the sea has that reflection. Which ground is where, and its colour, are unchanged. `node tools/scenery/time.mjs` times the scans on the machine it runs on.
+
+**Light in the shade** (2026-12-29, after a review against P726, P765, P785 and P786 found shaded walls nearly black). `sea/sky.js` adds up what comes from each part of the sky, and what the sunlit
+ground throws back, into a light probe (`env.around`): a wall in shade gets about as much from the ground as from the sky, and it is warm, not blue. All ground is taken to throw back
+24, 22 and 15 % of red, green and blue, between turf and sand (**an estimate**; over open water it is too much). `LIFT` in `app/air.js` then holds dark tones nearer to light ones than ACES would, as a camera does: **by eye**.
+
+**How dark green is** (2026-12-29). Hedges, bracken, grass and hillsides came out pale lime at midday. In P726 a sunlit hedge has 0.31 of the light of the concrete drive beside it, in P780
+0.23, mown turf 0.57 and 0.95; ours had 0.38 and 0.75, too yellow. `leafy` and `greened()` in `app/air.js` are now one place for it: factors by which leaves, bracken, garden plants and
+the ground's green kinds are darkened, and `LIFT_MOST`, by which their shade is opened less than a wall's. The photo button's leaves take the same (`photo/build.js`). A clipped hedge is one
+kind of shrub from end to end, and what shows between its leaves is more leaves in shade, not black.
+
+**Leaves close to** (`leaves.js`). Crowns over about 3 m wear two to four coats of leaves, as leaves do not grow with the tree. Every `bush` in `gardens.gen.js` is drawn there leaf by leaf too, over a small dark middle from
+`garden.js`; one planted any other way must pass `bare` to `plant`, or it stays bare.
 
 ## Years
 
@@ -159,6 +171,8 @@ blank. Kavorna's lettering is too small on the photograph to match closely. The 
 **The Harbourside by hand** (`src/scenery/made/harbourside.js`), with the store, rails, ladders, steps, benches and signs on the quay before it, off two photographs of 2011 (P199, P221)
 fitted together on 13 windows to about a pixel; roofs off the survey. A photograph of 2018 and the survey show a shallow flat-topped strip built along the front since: it is **not** drawn, for want of a
 close photograph. The west side to the yard is plain, no photograph shows it. The quay's harbour face there was up to 3 m too far in, and now follows the survey (`quays.py`).
+
+**Par Beach from the air** (29 December). The aerial photograph P54, laid flat on the land with its camera and the 1 m heights, gave the yard's worn track, the turf and low dune beside it, the bank of loose stones along the quay road, the tennis court, the crops and dug strips between the hedges and the boats laid up at the end of the cricket field, places good to about 2 m (it was moved 4 m east and 3 m south to agree with the lane, the hut and the sheds). The flagpole stands where the lines from P224 and P811 cross. The netting's height, the kinds of the covered boats and which strips are dug are **by eye** or of that spring. The toilets (`hut.py`) are from P784 and P803: three windows towards the sheds, two and a hatch in the far gable; the widths of the doors on the other side are **judged**. The grey sheds' seaward ends are from P224, below the plants **judged**.
 
 **Par Beach by hand** (`src/scenery/made/parbeach.js`). The three boat sheds, the hut, two long sheds behind the hedge and about 50 things lying about, off a
 photograph from Cruthers Hill (P226) and one from the sand (P224). Things lie to a metre or two of where they were (`parbeach` in `gardens.json`), drawn by
@@ -286,6 +300,8 @@ Storm beaches of loose stones are areas of `ground_traced.json` with `stones`; `
 
 ## Bracken
 
+Marram stands the same way (29 December): `tussock()` in `bracken.js` makes tufts of long arching blades, in three drawings, all over the dunes (kind 14), through the bracken and in rough grass, so a dune is no longer bald past the 34 m that `grass.js` reaches. How many, how tall and how much straw is in them are **by eye** from P224 and P766.
+
 `src/scenery/bracken.js` stands clumps of fronds wherever the cover map has bracken (kind 13), and a few in rough grass, on machines whose detail setting is 1.3 or more. Elsewhere `grass.js` draws broad blades near the eye, as before. Squares of 24 m are planted as the eye nears them, three a frame, at the same places every time, off paths, cliffs and the shore. A clump has three drawings (250, 120 and 16 triangles or so); the leaflets are cut into rows by the shader within 14 m. They reach 130 m times the detail setting, and beyond it the ground's own picture goes on. At Par Beach from Cruthers Hill they add about 2 million triangles and 50 draws to the frame. Sizes, thickness of growth and colours are judged by eye.
 
 ## Models with scanned surfaces (`tools/close/`, `src/scenery/close.js`)
@@ -301,8 +317,10 @@ occlusion with roughness and metal. The colours and shapes are read from one pho
 | `building.py` | parts any building can use: walls of real stones on mortar, boarding, corrugated roofs |
 | `hut.py`, `sheds.py`, `boats.py`, `kayak.py`, `skip.py`, `yard.py`, `trolley.py` (the gigs' launching trolley, from Andy's photograph P784, which also gave the place it stands) | the models |
 | `toilets.py`, `campsite.py` | St Martin's campsite: the toilet block, the old sign, the small sign, the boulders along the drive |
+| `dinghies.py`, `earthcliff.py` | the beach below St Martin's campsite: a Laser with her sail up and with it rolled, a small dinghy with her sail wound round the mast, a board; the cliff of orange earth, in lengths of 10 m that do for any such shore |
 | `barn.py`, `store.py` | St Martin's: the granite barn and boarded shed by the road above the campsite; the boats, sheet and timber laid up beside the toilet block |
-| `tractor.py`, `ford.py`, `bags.py` | two tractors and a trailer of campers' bags on St Martin's ([tractors.md](tractors.md)). Panes to see through go in `NAME_glass.json`, which `pack.mjs` adds as tinted glass |
+| `shelter.py`, `packshed.py` | St Martin's campsite: the stone shelter with its low roof, the red hut, the bench, the end of old wall with its post and flagpole, and two lengths of low wall of rounded boulders for any field; the long boarded barn the Zetor stands in front of, and what is kept along its wall |
+| `tractor.py`, `ford.py`, `bags.py`, `fergie.py`, `carts.py` | three tractors, three trailers and the campers' bags on St Martin's ([tractors.md](tractors.md)). Panes to see through go in `NAME_glass.json`, which `pack.mjs` adds as tinted glass |
 | `kayaks.py` | the four kayaks off the campsite beach, with their paddlers ([kayakers.md](kayakers.md)) |
 | `heads.py`, `heads.mjs` | the kayakers' heads, hair, hats and sunglasses ([kayakers.md](kayakers.md)); a way to make any person's face |
 | `gear.py` | fishing gear for any yard or quay: creel, tub, bucket, trough, float, rope, sacks, mooring block, timber, sea kayak, fuel can, ivy for the foot of any wall (its shape made up), hung rope, lettered float, and the old punt sunk in the grass (its lie fitted to the photograph's edges within a pixel; what is buried is judged). It says if any face is inside out |
@@ -322,7 +340,14 @@ side is judged. The wooden deck of P785 is left out. New kit parts from it in `b
 the committed `cover.png` and `ground.webp`, or the colour goes on twice.
 The **barn and shed** by the road (`barn.py`) were solved from P729 with the laser survey; their front and the barn's south end are read from it, their backs and the shed's far end are judged. New kit parts: `Wall.blocks` (roughly squared stone with small stones packed between and dressed corners), `Wall.boards`
 with every other board on top, `slanted` boards for doors, `light` (a sash that can hang open), `strap` hinges and `pantiles`. The trees behind them are younger than the laser survey: `trees_traced.json` lists trees placed by eye, and `plants.py` adds them last.
+The **stone shelter, red hut, bench and wall end** (`shelter.py`) stand where P726, P727 and the laser survey agree, within about 20 cm; the inside of the shelter, its south and east sides and the hut's door are judged. The **low walls** (`WALLS` in `close.js`) follow older photographs on the west side of the camping field, good to a few metres, and P726 and P727 up to the road. The camping field is one open field, as in the older photographs: today's hedge across it is left out (`GONE` in `tools/scenery/plants.py`). The **long barn** (`packshed.py`) has its size from the laser survey and its north side, sliding doors and roof from P736 and P737, both from some way off; its gables, south side, inside and everything along its wall are judged. `drywall` and `fieldwall` in `shelter.py` lay each stone on those beneath it.
+
 The **boats laid up beside the toilet block** (`store.py`, `LAID` in `close.js`) were solved from P777, the near ones within about half a metre, the far ones within a metre or two. A model with a part painted pure green (0, 0.7, 0) has that part given another colour where it is placed (`dye`).
+The **beach below the campsite** follows photographs of about 2004 to 2015 (P778, P953, P954). The boats lie across the sand as in P778 (`BEACHED`, `BESIDE`); that photograph's camera is judged from
+the boats' own lengths, so they are good to about a metre near it and several further off, and their place along the beach to some 20 m. The two inflatables, bags and nets in it are left out as things of the day, and so
+are the makers' names. The earth cliff (`CLIFF`) stands on the step in the laser survey; the photograph shows its southern 30 m, the rest is **judged** to be the same. `gone` in `trees_traced.json` takes
+away the bushes the survey's step was taken for.
+
 The **campsite's path** is as an older photograph (P957) has it, two ruts worn to sand (kind 7 in `paths.py`; a traced path marked `instead` also takes the place
 of the map's lane), and not the concrete of the 2010s; the entrance above it keeps its concrete. The hedge beside it is escallonia (`BLOOM` in `src/scenery/plants.js`), and the
 crop comes from `rows` in `gardens.json`. **Judged:** how far the crop ran to the north, and the marigolds' places. A short hedge across the path, in the
@@ -393,6 +418,11 @@ blocks on cliffs, a carn that stands by itself as courses of rounded ones, loose
 - Wrack thrown up on sand is tufts too: along the strand lines, by the same sums as `ground.js` draws them, and in heaps on the wet sand below. Where each lies is made up. It is only in squares that have rock.
 - Beds of weed in the shallows: off a beach the satellite has them as dark ground (`seabed.py`), but OpenStreetMap's beaches run over them down to low water, so the map of kinds had sand there. `cover.py` now keeps low shore (under 0.7 m) that is dark from space out of those beaches: `weedy` where it is smooth, rock where it is rough. Off Campsite beach that falls where photographs have it, and at Higher Town Bay where a 2005 aerial photograph has it; the other shores, Porth Hellick the largest, rest on the satellite alone.
 - On `weedy` ground `fitBlocks` lays cobbles, more where the survey is uneven, and long fronds (kinds from `BED`). `stones.js` stands a frond in the water up to the surface and lays the rest of it along the top, all much the same way; at low tide they lie on the sand, at high tide they stand under water. Fronds grow only where `ground.js` draws a clump (`WEEDY`). Their length, width and number are by eye.
+- Round the quays too: the 18 squares with a quay or slip in them were left out of all this until 2026-12-29, as the scenery sinks the land under its quays and only the 2 m mesh knew how (Andy found the painted shingle beside Lower Town Quay). `scilly/carve.js` does it for both meshes now, in the worker at half a metre a point, and `build_close.py` takes no wall for rock.
+- Shingle is cobbles laid side by side, and ground the map has as rock but the survey shows smooth is a weedy bed below 0.7 m. The loose stones of `rocks.bin` are laid by `fitBlocks` wherever it lays a square; `rocks.js` draws them only farther off. How big and how close the cobbles are is by eye.
+- Cliffs of earth, where no rock shows: `EARTH` in `build_close.py`.
+- A low, wide swell in turf or bracken with no other rock within 12 m is earth: `rocks.py` leaves those out (990 of them). About 400 of the places were looked at in lined-up photographs, many of them small and far off: nearly all are turf, bracken, heather or bushes, and 22 are rock (St Martin's Head, St Helen's, Tean, the south and north of Tresco, the top of Gugh). Those are listed in `ROCK` and stay. How many other stones stand near does not tell the two apart, so the list is by hand. **Not checked**: the rest, which no photograph shows well enough, including several of the biggest, on the Eastern Isles, Gugh, St Agnes and by Giant's Castle.
+- Peaks at sea level far from any land were waves the laser caught (837), not rocks: no seabed within 24 m of them comes nearer the surface than 10 m.
 - It reaches 520 m times the detail setting, at most 1,300 m. Beyond that, and in squares by a quay, the painted granite below and the boulders of `rocks.js` serve.
 - The stones' scans are fetched only from a detail setting of 0.9. Stones too small to show are left off, and the photo button takes the rocks at 0.7.
 - A carn on the line between two squares is built whole by the square that has its top, so the worker reads the eight squares round each one (`widen`). A carn over 36 m across is built as cliff.

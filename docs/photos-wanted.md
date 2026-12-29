@@ -68,41 +68,40 @@ Of all the land, 7% has a close photograph, 27% a fair one, 41% only a far one, 
 
 <!-- buildings -->
 Written by `tools/photomap/covers.py`, not by hand: worked out from where each lined-up photo was taken, for the 1641 buildings a boat can see.
-402 have a wall clear enough to read its windows, but 354 of those have a side in no photo; 424 show only colours, shape or roof; 815 are in none, though some of
+572 have a wall clear enough to read its windows, but 507 of those have a side in no photo; 408 show only colours, shape or roof; 661 are in none, though some of
 those had their colours read off the 360s.
 
 | Area | Buildings | In no photo | Colours or roof only | A wall clear | Of those, a side missing |
 |---|---|---|---|---|---|
-| Telegraph and Bar Point | 77 | 75 | 2 | 0 | 0 |
-| Old Town | 104 | 71 | 14 | 19 | 19 |
-| Buzza, the hospital and Peninnis | 88 | 70 | 6 | 12 | 12 |
-| Middle Town and the lighthouse, St Agnes | 82 | 66 | 8 | 8 | 8 |
-| Porthloo and Newford | 77 | 63 | 14 | 0 | 0 |
-| Longstone, Normandy and the airport | 57 | 43 | 14 | 0 | 0 |
-| Old Grimsby | 64 | 39 | 25 | 0 | 0 |
-| The Garrison | 126 | 37 | 62 | 27 | 27 |
+| Buzza, the hospital and Peninnis | 88 | 68 | 6 | 14 | 14 |
+| Old Town | 104 | 67 | 18 | 19 | 19 |
+| Middle Town and the lighthouse, St Agnes | 82 | 64 | 6 | 12 | 11 |
+| Telegraph and Bar Point | 77 | 55 | 13 | 9 | 9 |
+| Porthloo and Newford | 77 | 43 | 32 | 2 | 2 |
 | Higher Town, St Agnes | 44 | 37 | 1 | 6 | 6 |
 | New Grimsby | 61 | 35 | 9 | 17 | 16 |
-| The Pool and Hell Bay, Bryher | 38 | 35 | 2 | 1 | 1 |
-| Middle Town, St Martin's | 40 | 34 | 6 | 0 | 0 |
-| The Town, Bryher | 58 | 27 | 3 | 28 | 28 |
-| Pelistry and Holy Vale | 23 | 23 | 0 | 0 | 0 |
-| Lower Town, St Martin's | 37 | 21 | 9 | 7 | 6 |
-| Higher Town Quay and Par Beach | 33 | 20 | 7 | 6 | 6 |
+| Longstone, Normandy and the airport | 57 | 35 | 17 | 5 | 5 |
+| The Garrison | 126 | 33 | 33 | 60 | 60 |
+| The Pool and Hell Bay, Bryher | 38 | 33 | 2 | 3 | 3 |
+| Pelistry and Holy Vale | 23 | 21 | 2 | 0 | 0 |
+| The Town, Bryher | 58 | 17 | 5 | 36 | 36 |
+| Old Grimsby | 64 | 16 | 26 | 22 | 21 |
 | Borough and Pentle Bay, Tresco | 15 | 15 | 0 | 0 | 0 |
 | Bryher church and the south | 41 | 14 | 21 | 6 | 6 |
 | Lower Town and Periglis, St Agnes | 20 | 14 | 2 | 4 | 4 |
 | Troy Town, St Agnes | 15 | 14 | 1 | 0 | 0 |
-| Hugh Town, behind the fronts | 157 | 14 | 74 | 69 | 55 |
-| Higher Town, St Martin's | 89 | 12 | 68 | 9 | 9 |
+| Middle Town, St Martin's | 40 | 13 | 7 | 20 | 20 |
+| Higher Town Quay and Par Beach | 33 | 12 | 10 | 11 | 5 |
 | Abbey Farm shore, Tresco | 18 | 12 | 0 | 6 | 6 |
-| Dolphin Town, Tresco | 8 | 8 | 0 | 0 | 0 |
+| Hugh Town, behind the fronts | 157 | 9 | 66 | 82 | 67 |
+| Higher Town, St Martin's | 89 | 8 | 62 | 19 | 18 |
 | Lighthouses, daymark and the empty islands | 22 | 7 | 5 | 10 | 7 |
-| Hugh Town harbour front | 114 | 2 | 21 | 91 | 68 |
-| Porth Conger and the Turk's Head | 13 | 2 | 5 | 6 | 6 |
-| Porthmellon | 57 | 2 | 13 | 42 | 42 |
-| St Mary's Quay and Rat Island | 10 | 1 | 5 | 4 | 3 |
-| Porthcressa front | 48 | 1 | 24 | 23 | 18 |
+| Lower Town, St Martin's | 37 | 6 | 13 | 18 | 17 |
+| Dolphin Town, Tresco | 8 | 6 | 2 | 0 | 0 |
+| Hugh Town harbour front | 114 | 2 | 12 | 100 | 74 |
+| Porthmellon | 57 | 2 | 12 | 43 | 43 |
+| St Mary's Quay and Rat Island | 10 | 1 | 5 | 4 | 2 |
+| Porth Conger and the Turk's Head | 13 | 1 | 5 | 7 | 7 |
 | Tresco Abbey and the gardens | 5 | 1 | 3 | 1 | 1 |
 <!-- /buildings -->
 
@@ -171,7 +170,7 @@ From the water is best. About 1960 to 1995 unless it says otherwise.
 | [ ] | I9 | **Carn Thomas school**, before it was replaced, from Town Beach or the Pool | not in the game |
 | [~] | I10 | **The places no 360 shows well**, any year, from any side. A few photos each are found for Holy Vale, Telegraph, Trenoweth, the Garrison walls, Middle Town (St Martin's), the Abbey, and Lower Town (St Agnes). Still nothing for Maypole, Normandy, Borough or the Abbey farm, and little for Dolphin Town and Periglis | walls and roofs are by rule, so guesses |
 | [ ] | I11 | **Houses from close to**, showing windows, doors and porches. The worst first are listed on the [photo map](photo-map.md) | windows and doors are made up on all but the landmarks |
-| [~] | I12 | **St Martin's campsite from inside:** the pitches, the buildings, the entrance, best before 2014. About 35 views from outside, the lanes and the hill are found | what stands inside is a guess |
+| [~] | I12 | **St Martin's campsite from inside:** the buildings close to, and the pitches before 2014. The field itself is found (a blue tractor, a bag trailer and tents; two of the views are 2014), and about 35 views from outside | what stands inside is a guess where no photo shows it |
 
 **Which buildings Andy's photos show** is kept on the [photo map](photo-map.md): photos go in there, with lines drawn to the
 buildings. This table is written from it by `tools/photomap/report.mjs`, not by hand. It counts what can be seen from the water.
@@ -179,37 +178,37 @@ buildings. This table is written from it by `tools/photomap/report.mjs`, not by 
 <!-- photo map -->
 | Area | Island | Buildings matched | Old photos (to 1995) | See also |
 |---|---|---|---|---|
-| Hugh Town harbour front | St Mary's | 0 of 30 | 0 | I3, I9 |
-| St Mary's Quay and Rat Island | St Mary's | 0 of 5 | 0 | I3 |
-| Higher Town, St Martin's | St Martin's | 0 of 65 | 0 | I1 |
-| Higher Town Quay and Par Beach | St Martin's | 0 of 25 | 0 | I1 |
-| Lower Town, St Martin's | St Martin's | 0 of 22 | 0 | I2 |
-| New Grimsby | Tresco | 0 of 21 | 0 | I7 |
-| Old Grimsby | Tresco | 0 of 46 | 0 | I6 |
-| The Town, Bryher | Bryher | 0 of 40 | 0 | I5 |
-| Porth Conger and the Turk's Head | St Agnes | 0 of 12 | 0 | I4 |
-| Porthcressa front | St Mary's | 0 of 13 | 0 |  |
-| Old Town | St Mary's | 0 of 52 | 0 |  |
-| Porthloo and Newford | St Mary's | 0 of 65 | 0 |  |
-| Porthmellon | St Mary's | 0 of 22 | 0 |  |
-| The Garrison | St Mary's | 0 of 74 | 0 |  |
-| Bryher church and the south | Bryher | 0 of 26 | 0 |  |
-| The Pool and Hell Bay, Bryher | Bryher | 0 of 33 | 0 |  |
-| Tresco Abbey and the gardens | Tresco | 0 of 4 | 0 | I8 |
-| Abbey Farm shore, Tresco | Tresco | 0 of 7 | 0 |  |
-| Lower Town and Periglis, St Agnes | St Agnes | 0 of 19 | 0 |  |
-| Middle Town and the lighthouse, St Agnes | St Agnes | 0 of 76 | 0 |  |
-| Higher Town, St Agnes | St Agnes | 0 of 31 | 0 |  |
+| Hugh Town harbour front | St Mary's | 99 of 110 | 0 | I3, I9 |
+| St Mary's Quay and Rat Island | St Mary's | 4 of 7 | 1 | I3 |
+| Higher Town, St Martin's | St Martin's | 79 of 95 | 2 | I1 |
+| Higher Town Quay and Par Beach | St Martin's | 22 of 36 | 1 | I1 |
+| Lower Town, St Martin's | St Martin's | 18 of 34 | 1 | I2 |
+| New Grimsby | Tresco | 17 of 33 | 0 | I7 |
+| Old Grimsby | Tresco | 23 of 46 | 0 | I6 |
+| The Town, Bryher | Bryher | 21 of 47 | 0 | I5 |
+| Porth Conger and the Turk's Head | St Agnes | 4 of 12 | 2 | I4 |
+| Porthcressa front | St Mary's | 30 of 39 | 0 |  |
+| Old Town | St Mary's | 16 of 65 | 0 |  |
+| Porthloo and Newford | St Mary's | 14 of 68 | 0 |  |
+| Porthmellon | St Mary's | 52 of 59 | 0 |  |
+| The Garrison | St Mary's | 41 of 98 | 0 |  |
+| Bryher church and the south | Bryher | 5 of 22 | 0 |  |
+| The Pool and Hell Bay, Bryher | Bryher | 5 of 32 | 0 |  |
+| Tresco Abbey and the gardens | Tresco | 5 of 7 | 0 | I8 |
+| Abbey Farm shore, Tresco | Tresco | 15 of 17 | 0 |  |
+| Lower Town and Periglis, St Agnes | St Agnes | 3 of 19 | 0 |  |
+| Middle Town and the lighthouse, St Agnes | St Agnes | 11 of 79 | 2 |  |
+| Higher Town, St Agnes | St Agnes | 3 of 33 | 1 |  |
 | Troy Town, St Agnes | St Agnes | 0 of 15 | 0 |  |
-| Middle Town, St Martin's | St Martin's | 0 of 40 | 0 |  |
+| Middle Town, St Martin's | St Martin's | 27 of 48 | 1 |  |
 | Borough and Pentle Bay, Tresco | Tresco | 0 of 15 | 0 |  |
-| Dolphin Town, Tresco | Tresco | 0 of 7 | 0 |  |
-| Hugh Town, behind the fronts | St Mary's | 0 of 64 | 0 |  |
-| Buzza, the hospital and Peninnis | St Mary's | 0 of 79 | 0 |  |
-| Telegraph and Bar Point | St Mary's | 0 of 75 | 0 |  |
-| Pelistry and Holy Vale | St Mary's | 0 of 23 | 0 |  |
-| Longstone, Normandy and the airport | St Mary's | 0 of 57 | 0 |  |
-| Lighthouses, daymark and the empty islands | Out of the way | 0 of 14 | 0 |  |
+| Dolphin Town, Tresco | Tresco | 2 of 9 | 0 |  |
+| Hugh Town, behind the fronts | St Mary's | 89 of 120 | 0 |  |
+| Buzza, the hospital and Peninnis | St Mary's | 4 of 79 | 0 |  |
+| Telegraph and Bar Point | St Mary's | 10 of 78 | 0 |  |
+| Pelistry and Holy Vale | St Mary's | 2 of 25 | 0 |  |
+| Longstone, Normandy and the airport | St Mary's | 7 of 61 | 0 |  |
+| Lighthouses, daymark and the empty islands | Out of the way | 9 of 20 | 0 |  |
 <!-- /photo map -->
 
 ## Buoys and beacons
@@ -276,6 +275,7 @@ buildings. This table is written from it by `tools/photomap/report.mjs`, not by 
 | [ ] | F19 | **Guiding Star** (St Mary's): her stern from behind; the floor and forward end of her well; inside the cabin; when she was white and open, before 2000; her colours today (one of [August 2015](https://www.flickr.com/photos/traumahawk/20965199652/) is on Flickr, not yet looked at); out of the water | blue: modelled from six photographs of July 2008. White: a simple shape only |
 | [ ] | F20 | **Sea King** (St Mary's): her starboard side; the inside of her well empty, and the wheel; how she looked before 2000 and looks today; out of the water | modelled from five photographs of July 2008 |
 | [ ] | F21 | **Britannia** (St Mary's): any photograph before 2000; how she looks today; her port side; down into her well empty; out of the water | modelled from five photographs of about 2008; before 2000 her colours are a guess |
+| [ ] | F22 | **Surprise** (St Mary's): any photograph from 1965 to 2002; one from 2009 to 2015, to date the change to a navy rail; how she looks today; her well before 2016; the wheelhouse inside in 2008 | modelled from six photographs of 2008 and 2016; the two versions before 2003 are still the simple ones |
 | S3 | [St Mary's Harbour, 17 May 2008](https://www.geograph.org.uk/photo/812175): buff funnel with a black rim and a large house flag. Small, but clear enough to draw from | 2026-12-29, Tony Atkin on Geograph |
 | S2, one more date | [Scillonian III, 23 October 2002](https://www.flickr.com/photos/jhluxton/47488661222/): white hull, yellow crane and mast. The funnel is hidden | 2026-12-28, John Luxton on Flickr |
 | Not on the list | [Swordfish II](https://www.flickr.com/photos/jhluxton/39987162843/), whole side, August 1993; Gry Maritha (modelled, tools/close/gry.py) at Penzance, [November 1990](https://www.flickr.com/photos/jhluxton/43115991590/) and [April 1993](https://www.flickr.com/photos/jhluxton/44213619974/) | 2026-12-28, John Luxton on Flickr |

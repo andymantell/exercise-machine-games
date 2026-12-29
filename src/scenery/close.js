@@ -2,7 +2,7 @@
 // stands there on every machine. When the eye comes near, one that has power to spare changes to the full one, and an ordinary one to a middle one that has the same
 // surfaces in smaller pictures (tools/close/mid.mjs).
 //
-// createClose(ctx, heightAt) resolves to { group, stands, update(camera), settle(camera) }. stands: the ground each covers, for the grass to keep off.
+// createClose(ctx, heightAt) resolves to { group, stands, update(camera), settle(camera) }. stands: the ground each covers, for the grass to keep off, unless it is `grown`: then grass comes up through it.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
@@ -39,6 +39,17 @@ const PUNTS = [[0xeeeeea, 370.7, -583.4, -2.6, 2.8], [0x3f8f92, 367.4, -582.4, -
 // Boats laid up beside the toilet block at St Martin's campsite, solved from one photograph of about 2010, those farthest back to a metre or two: name, x, z of the stern, which way it points, its length, its paint or its cover's.
 const LAID = [['cloaked', 1954.28, -6030.0, 1.44, 4.3, 0x24527f], ['cloaked', 1957.2, -6029.0, 1.55, 4.3, 0x26397c], ['cloaked', 1959.9, -6028.7, 1.39, 4.3, 0xd8d2bf], ['cloaked', 1962.99, -6026.9, 1.23, 4.3, 0x4a7fc0], ['cloaked', 1960.6, -6016.9, 3.1, 4.3, 0x4f8f78], ['rowdinghy', 1948.33, -6033.9, 2.61, 3.2],
   ['upturned', 1964.5, -6019.6, 2.3, 3.9, 0xe8c81e], ['upturned', 1957.2, -6023.4, 1.85, 3.9, 0xe6e6e2], ['upturned', 1969.5, -6017.6, 0.1, 3.9, 0xb0484a], ['drawnpunt', 1953.2, -6030.9, -0.68, 3.4, 0x1f6fb2], ['covered', 1968.7, -6024.1, -0.42, 4.2], ['white', 1971.5, -6020.6, 0.15, 4.4], ['trailer', 1960.9, -6033.2, 2.8, 4.2]];
+// Boats drawn up across the sand along the foot of the dune below the campsite, laid out as in one photograph looking along them, whose camera is judged from the boats' own lengths: name, the middle of each, which way it points, its length, its sail's colour.
+// The Laser with her sail up stands nearer the water, as in another. Kayaks between them: colour, middle, which way each points.
+const BEACHED = [
+  ['lasersail', 1959.5, -5943.4, -1.3, 4.23], ['laserlaid', 2019.3, -5947.6, 1.62, 4.23], ['board', 2015.6, -5948.1, -1.5, 3.4, 0xe9e6dc], ['furled', 2011.2, -5949.7, 1.5, 3.4, 0x7a3a94], ['furled', 2004.0, -5946.9, 1.72, 3.4, 0xb9d4e6], ['board', 2006.0, -5948.8, 1.45, 3.4, 0x2f9fc8], ['furled', 2000.0, -5950.5, 1.6, 3.4, 0x3f9fd8], ['furled', 1997.5, -5949.2, 1.5, 3.4, 0xc42a2c], ['laserlaid', 1993.0, -5949.0, 1.66, 4.23], ['furled', 1988.5, -5951.2, 1.55, 3.4, 0xd8402e], ['board', 1969.0, -5947.3, 1.7, 3.4, 0x3a6ea5], ['laserlaid', 1965.0, -5945.8, 1.5, 4.23], ['furled', 1961.0, -5946.2, 1.6, 3.4, 0xd9d4c4], ['furled', 1956.0, -5948.5, 1.48, 3.4, 0x2f69ad],
+];
+const BESIDE = [[0xe2391f, 2014.1, -5948.7, 1.7], [0x2f69ad, 2009.7, -5949.7, 1.52], [0x58b83a, 2008.4, -5950.9, 1.35], [0xf0a81c, 2002.0, -5950.7, 1.63], [0xf0a81c, 1996.2, -5952.4, 1.5], [0xf0bd1c, 2000.8, -5949.0, 1.68], [0xee7a28, 1994.6, -5953.0, 1.4], [0x8cc6ea, 1972.5, -5946.8, 1.58], [0xf4f4f0, 1970.8, -5945.0, 1.72], [0xf0bd1c, 1952.0, -5948.3, 1.5], [0xee5a28, 1950.8, -5949.9, 1.55]];
+// The orange earth cliff at the beach's east end, in lengths of 10 m along the edge in the laser survey: the foot of each, which way it runs, its ground.
+const CLIFF = [[2151.2, -5886.1, -2.356, 4.58], [2157.0, -5879.8, -2.338, 4.32], [2162.8, -5873.6, -1.925, 4.15], [2165.0, -5865.1, -1.7, 3.58], [2162.6, -5856.4, -1.566, 3.78], [2164.7, -5847.9, -1.595, 3.77], [2164.7, -5839.3, -1.617, 3.66], [2163.3, -5830.3, -1.752, 3.37], [2167.8, -5822.4, -1.905, 3.1], [2169.5, -5813.8, -1.933, 2.86]];
+// Boats laid up along the hedge at the end of the cricket field by Par Beach, most of them under blue covers, off the aerial photograph (P54): name, the middle of each, which way it points, its length, its cover's colour.
+const PARKED = [['cloaked', 3036.6, -5315.5, 1.15, 4.3, 0x1f7fd0], ['cloaked', 3033.6, -5321.0, 0.95, 4.3, 0x2a86d6], ['cloaked', 3040.4, -5321.6, 0.2, 4.3, 0x8fa9c0], ['white', 3034.2, -5328.4, 0.3, 4.4], ['cloaked', 3028.2, -5327.2, 0.7, 4.3, 0x9fb4c4], ['cloaked', 3027.2, -5334.0, 0.45, 4.3, 0xd9dcdc],
+  ['cloaked', 3018.6, -5341.0, 1.0, 4.3, 0xc9ccc9], ['cloaked', 3004.6, -5359.5, 0.5, 4.3, 0x1f8ae0], ['clinker', 3038.6, -5338.6, -0.65, 5]];
 const BLUE = 0x2272b4, ORANGE = 0xee7a3c, RED = 0xd4574e, PALE = 0xf2ece0, RUSTY = 0xa07a62;
 const GEAR = [ // fishing gear behind the boats, solved from the same photograph: name, x, z, which way it points, how far off the ground, its size, its colour
   ['block', 2996.3, -5248.95, 0.12], ['block', 2996.25, -5248.28, 0.16, -0.08], ['block', 2996.05, -5247.58, 0.14, -0.05], ['block', 2997.35, -5247.75, 0.95, -0.12, 1, RUSTY], ['block', 2997.98, -5246.87, 0.95, -0.12, 1, RUSTY],
@@ -49,6 +60,7 @@ const GEAR = [ // fishing gear behind the boats, solved from the same photograph
   ['buoy', 2999.1, -5244.35, 0.8, 0.3, 1.2, RED], ['buoy', 2999.45, -5244.05, 2.2, 0, 1.25, RED], ['buoy', 2999.95, -5244.6, 4, 0, 1.2, PALE], ['buoy', 2997.45, -5243.15, 1, 0, 1, PALE], ['buoy', 2998.0, -5243.75, 3, 0, 1, ORANGE], ['buoy', 2997.75, -5243.45, 5, 0, 0.8, RED], ['buoy', 2996.9, -5248.3, 2.6, 0.95, 0.7, 0xf4a21c],
   ['buoy', 3000.2, -5243.5, 0.4, 0, 0.8, ORANGE], ['buoy', 3000.5, -5243.9, 2, 0, 0.7, PALE], ['buoy', 2996.0, -5249.6, 1.4, 0, 0.8, ORANGE], ['buoy', 3001.8, -5237.7, 0.9, 0, 1.2, 0xf0562c],
   ['baulk', 3001.84, -5250.42, 1.74, 0, 0.82], ['baulk', 3001.74, -5246.33, 0.755, 0, 1.12], ['baulk', 3001.6, -5246.0, 0.72, 0, 0.9], ['baulk', 3001.34, -5243.39, 2.2, 0, 0.55], ['canoe', 3000.6, -5241.75, 0.23, 0.05, 1, 0x3a9cd6], ['punt', 3003.2, -5240.35, 1.888],
+  ['axle', 3023.0, -5267.4, 0.5],
   ['ivy', 3017.38, -5255.72, 0.5386, 0, 0.62], ['ivy', 3020.39, -5253.92, 0.5386, 0, 0.55], ['ivy', 3021.85, -5253.05, 0.5386, 0, 0.66], ['ivy', 3022.79, -5252.49, 0.5386, 0, 0.5], ['ivy', 3023.82, -5251.87, 0.5386, 0, 0.68], ['ivy', 3019.54, -5259.61, 2.1094, 0, 0.95], ['can', 3018.5, -5259.5, 0.9, 0, 1, 0xdc9a88], // round the stone shed: along its foot from the hill, on its landward end and the can from the photograph of Dolphin coming out
 ];
 const HEAPS = [ // fishing gear stacked either side of the gap in the dunes below St Martin's campsite, read off a photograph with the old Zetor between them: where a heap lies, its ground, how much that climbs ahead and to its right; and in it each thing's name, how far ahead and to the right its middle is, which way it points from there, how far off the ground, its size, its colour
@@ -73,7 +85,16 @@ const heap = ([x, z, turn, y, rise, lean, things]) => things.map(([name, a, b, t
   const c = Math.cos(turn), s = Math.sin(turn), off = name === 'pot' ? 0.36 * size : 0; a -= Math.cos(t) * off; b -= Math.sin(t) * off; // a pot's own origin is at its end
   return { name, x: x + c * a - s * b, z: z + s * a + c * b, turn: turn + t, y: y + rise * a + lean * b, rise: rise * Math.cos(t) + lean * Math.sin(t), lean: lean * Math.cos(t) - rise * Math.sin(t), up, size, tint, long: 0, pale: /buoy/.test(name) ? 1 : 0.4 }; // the sun shines through a float as well
 });
+// Long grass up round the wheels of what nobody has moved for years, and along the hedge side of it: [whose, how far forward of its origin, to its right, size].
+const DEAD = { fergie: [1923.4, -6124.6, -1.62], tealcart: [1923.55, -6121.44, -1.62], redcart: [1924.2, -6107, 1.6] };
+const RANK = [
+  ['fergie', 0.62, 0.72, 0.9], ['fergie', -0.6, 0.6, 1.05], ['fergie', 0.12, 0.88, 0.7], ['fergie', 0.55, -0.66, 1.1], ['fergie', -0.62, -0.62, 1], ['fergie', 2.12, 0.62, 0.8], ['fergie', 1.45, 0.7, 0.75], ['fergie', 2.1, -0.6, 1], ['fergie', 1.42, -0.62, 1], ['fergie', 0.9, 0.05, 0.8], ['fergie', 1.7, 0.1, 0.9], ['fergie', 0.35, -0.95, 1.1],
+  ['tealcart', 0.38, 0.86, 0.85], ['tealcart', -0.4, 0.9, 1], ['tealcart', 0.4, -0.9, 1.1], ['tealcart', -0.38, -0.86, 1.1], ['tealcart', 1.85, -0.12, 0.9], ['tealcart', -1.3, 0.55, 0.8], ['tealcart', -1.35, -0.6, 1], ['tealcart', 0.9, 0.3, 0.85], ['tealcart', -0.8, -0.95, 1.1],
+  ['redcart', -1.15, 0.5, 1], ['redcart', -1.2, 0.1, 0.9], ['redcart', -1.15, -0.4, 1.05], ['redcart', -0.35, 0.85, 1.05], ['redcart', 0.42, 0.88, 1], ['redcart', -0.33, -0.86, 0.85], ['redcart', 0.4, -0.85, 0.95], ['redcart', -0.9, 0.85, 1.1], ['redcart', 1.4, 0.2, 1.1], ['redcart', 1.0, 0.8, 1.15], ['redcart', -1.3, -0.75, 0.8],
+];
 // After a change here run `node tools/close/rest.mjs`, which works out how each lies on the 1 m ground: that has not loaded when they are placed.
+// The low wall of boulders round the camping field: along the foot of the bank on its west side, from two old photographs, and from the stone shelter up to the road, from two of the 2010s.
+const WALLS = [[1898.31, -6022.4, -1.566, 3.46, 0.013], [1898.33, -6026.19, -1.566, 3.49, 0.007], [1898.35, -6029.98, -1.566, 3.52, 0.005], [1898.37, -6033.77, -1.566, 3.54, 0.008], [1898.39, -6037.56, -1.566, 3.64, 0.042], [1898.58, -6041.35, -1.472, 3.88, 0.085], [1898.98, -6045.12, -1.457, 4.31, 0.142], [1978.57, -6076.46, -1.97, 3.62, -0.03], [1977.01, -6080.43, -1.922, 3.31, -0.116], [1975.56, -6084.44, -1.911, 3.08, 0.01], [1974.17, -6088.48, -1.893, 2.86, -0.113]];
 export const PLACES = [
   { name: 'hut', x: 3010.6, z: -5271.5, turn: Math.atan2(-2.6, 5), y: 5.5, long: 5.64 },
   { name: 'stoneshed', x: 3018.45, z: -5257.7, turn: 0.5386, y: 7.15, long: 9.55 },
@@ -89,24 +110,39 @@ export const PLACES = [
   { name: 'inflatable', x: 3007.5, z: -5247.05, turn: 3.03, long: 2.3 },
   { name: 'skip', x: 3003.85, z: -5236.73, turn: 2.552, y: 6.58, long: 1 },
   ...GEAR.map(([name, x, z, turn, up = 0, size = 1, tint]) => ({ name, x, z, turn, up, size, tint, long: { baulk: 3.3, canoe: 4.1 }[name] ?? 0 })),
-  ...KAYAKS.map(([tint, x, z, turn, end = 0]) => ({ name: 'kayak', tint, end, turn, long: 3.4, x: x - Math.cos(turn) * Math.cos(end) * 1.7, z: z - Math.sin(turn) * Math.cos(end) * 1.7 })),
+  ...[...KAYAKS, ...BESIDE.map((k) => [...k, 0, 0.6])].map(([tint, x, z, turn, end = 0, pale]) => ({ name: 'kayak', tint, end, pale, turn, long: 3.4, x: x - Math.cos(turn) * Math.cos(end) * 1.7, z: z - Math.sin(turn) * Math.cos(end) * 1.7 })),
   ...TENDERS.map(([x, z, turn]) => ({ name: 'tender', turn, long: 3, pale: 0.35, x: x - Math.cos(turn) * 1.5, z: z - Math.sin(turn) * 1.5 })),
-  ...LAID.map(([name, x, z, turn, long, dye]) => ({ name, x, z, turn, long, dye, pale: 0.35, ...(name === 'drawnpunt' ? { size: long / 4.25 } : {}) })),
+  ...[...LAID, ...PARKED].map(([name, x, z, turn, long, dye]) => ({ name, x, z, turn, long, dye, pale: 0.35, ...(name === 'drawnpunt' ? { size: long / 4.25 } : {}) })),
+  ...BEACHED.map(([name, x, z, turn, long, dye]) => ({ name, turn, long, dye, pale: 0.35, x: x - Math.cos(turn) * long / 2, z: z - Math.sin(turn) * long / 2 })),
+  ...CLIFF.map(([x, z, turn, y], i) => ({ name: i % 2 ? 'earthcliff2' : 'earthcliff', x, z, turn, y })),
   { name: 'lumber', x: 1951.0, z: -6026.4, turn: 1.2 }, { name: 'groundsheet', x: 1954.6, z: -6034.1, turn: 0.5, size: 1.35 }, { name: 'kayak', tint: 0x4f8fd8, x: 1966.0, z: -6030.2, turn: 0.4, long: 3.4 },
   { name: 'trough', x: 1947.4, z: -6035.3, turn: 1.9, size: 0.55, tint: 0x2f9a74, pale: 0.9 }, { name: 'buoy', x: 1946.7, z: -6037.1, turn: 0.4, size: 0.5, tint: 0xff5a1e, pale: 1 }, { name: 'can', x: 1945.5, z: -6036.2, turn: 0.9, size: 0.6, tint: 0xd8342a, pale: 0.9 }, { name: 'can', x: 1946.5, z: -6035.6, turn: 2.1, size: 0.6, tint: 0x2f9a4a, pale: 0.9 }, { name: 'coil', x: 1946.8, z: -6034.4, turn: 0.2, size: 1.1 },
   ...PUNTS.map(([dye, x, z, turn, long]) => ({ name: 'drawnpunt', dye, turn, long, size: long / 4.25, pale: 0.35, x: x - Math.cos(turn) * long / 2, z: z - Math.sin(turn) * long / 2 })),
-  // The old Zetor, by the road at the entrance to St Martin's campsite, across the drive from its sign, and the campsite's Ford 1920 with its trailer at the
+  // The old Zetor, in front of the barn by the road where the campsite's owners kept other things (Andy's own point on the map), and the campsite's Ford 1920 with its trailer at the
   // landward end of Lower Town Quay, clear of spring tides (docs/tractors.md). Their origins are under their (back) axles.
   // St Martin's campsite: its board of before 2014 and the boulders along the drive, solved from two photographs; the toilet block, from two more and the laser survey.
   { name: 'campsign', x: 1921.789, z: -6175.022, turn: 1.877, y: 8.33 },
   { name: 'smallsign', x: 1917.2, z: -6162.4, turn: 3.31, y: 7.31 },
   { name: 'edging', x: 1919.8, z: -6175, turn: 0, y: 8.5 },
   { name: 'toilets', x: 1980.28, z: -6026.8, turn: -0.1627, y: 3.456 },
-  { name: 'zetor', x: 1909.0, z: -6166.5, turn: -1.5, y: 8.005, rise: 0.105, lean: -0.062 },
+  { name: 'zetor', x: 2046.35, z: -6193.8, turn: Math.PI, y: 8.845, rise: -0.045, lean: 0.08, grown: true },
+  // The stone shelter at the edge of the lower field, the red hut by the toilet block, and the bench and the end of old wall between them, from five photographs and the laser survey.
+  { name: 'shelter', x: 1977.6, z: -6071.5, turn: -0.045, y: 3.78 },
+  { name: 'redhut', x: 1976.4, z: -6044.4, turn: 0.165, y: 4.12 },
+  { name: 'bench', x: 1977.5, z: -6061.4, turn: 0.12, y: 5.0 },
+  { name: 'stub', x: 1974.0, z: -6059.6, turn: 0.1, y: 5.12 },
+  // The long barn the Zetor stands in front of, and what is kept along its wall (judged: the photographs show it only from far off).
+  { name: 'packshed', x: 2035.0, z: -6191.2, turn: 0, y: 8.55 },
+  { name: 'clutter', x: 2035.4, z: -6191.45, turn: 0, y: 8.6 },
+  ...WALLS.map(([x, z, turn, y, rise], i) => ({ name: i % 2 ? 'fieldwall2' : 'fieldwall', x, z, turn, y, rise })),
   { name: 'barn', x: 1899.73, z: -6175.67, turn: -0.2714, y: 9.65 }, // the stone barn and boarded shed by the road, from one photograph and the laser survey
   { name: 'ford', x: 1458.38, z: -6181.27, turn: 0.342, y: 3.317, rise: 0.145, lean: -0.032, pale: 0.3, since: 1987 },
   { name: 'bagtrailer', x: 1455.2, z: -6182.4, turn: 0.342, y: 2.956, rise: 0.096, lean: -0.027, pale: 0.3, since: 1987 },
   { name: 'bags', x: 1455.2, z: -6182.4, turn: 0.342, y: 2.956, rise: 0.096, lean: -0.027, pale: 0.3, since: 1987 },
+  // The dead grey Ferguson half way down the campsite's path, in the grass on its west side, with the tall trailer still behind her and the low red one by the
+  // hedge further down. Nobody has moved them for years, so grass grows round and under them, long where the wheels keep the mower off.
+  ...Object.entries(DEAD).map(([name, [x, z, turn]]) => ({ name, x, z, turn, grown: true, ...{ fergie: { y: 3.89, rise: 0.04, lean: -0.025 }, tealcart: { y: 3.7, rise: 0.058, lean: 0 }, redcart: { y: 2.98, rise: 0.15, lean: -0.03 } }[name] })),
+  ...RANK.map(([whose, a, b, size], i) => { const [x, z, t] = DEAD[whose], c = Math.cos(t), k = Math.sin(t); return { name: 'tussock', x: x + c * a - k * b, z: z + k * a + c * b, turn: i * 2.4, long: 0, size, grown: true }; }),
   ...HEAPS.flatMap(heap),
 ];
 const SEEN = 2500, SMALL = 350, REACH = 90, FINE = 1.3; // m: how far the light one is drawn, and of small gear; and the full one, at detail 1; the least detail that gets full ones at all
@@ -141,7 +177,8 @@ export function offStands(stands, x, z) {
 }
 
 // Smooth things mirror the sky that is there (sea/sky.js), and the ground below it.
-export function mirror(m, env, pale = 0) { // pale: light thrown up on it by bright ground, as a share of what falls there
+export function mirror(m, env, bright = 0) { // bright: light thrown up on it by bright ground, as a share of what falls there. All ground is taken to throw up a fifth (sea/sky.js): this adds the rest
+  const pale = Math.max(0, bright - 0.2);
   if (pale) m.customProgramCacheKey = () => `mirror ${pale}`;
   m.onBeforeCompile = (s) => {
     if (!env.sky) return;
@@ -197,6 +234,6 @@ export async function createClose(ctx, heightAt) {
     }
     return waits;
   };
-  const stands = things.map((t) => stand(t.matrix, t.box));
+  const stands = things.map((t) => ({ ...stand(t.matrix, t.box), grown: t.grown }));
   return { group, stands, update, settle: async (camera) => { await Promise.all(update(camera)); update(camera); } };
 }

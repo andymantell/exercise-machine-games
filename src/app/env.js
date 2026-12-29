@@ -18,16 +18,17 @@ export function makeEnv(scene) {
   };
   scene.fog = new THREE.FogExp2(0, uniforms.uFogDensity.value);
   scene.fog.color = uniforms.uFogColor.value;
-  const hemi = new THREE.HemisphereLight(0xc4dcf5, 0x46535a, 1.1);
+  const around = new THREE.LightProbe(); // what falls from the sky and comes back off the ground, by direction: the sea's sky works it out (src/sea/sky.js)
+  around.sh.coefficients[0].set(1.1, 1.2, 1.3);
   const sun = new THREE.DirectionalLight(0xfff0dd, 2.8);
   sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048);
   Object.assign(sun.shadow.camera, { left: -14, right: 14, top: 14, bottom: -14, near: 1, far: 160 });
   sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.02;
-  scene.add(hemi, sun, sun.target);
+  scene.add(around, sun, sun.target);
   const lx = new THREE.Vector3(), ly = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0), t = new THREE.Vector3();
   const env = {
-    uniforms, hemi, sun,
+    uniforms, around, sun,
     // Keep the shadow box round the player's boat, moved in whole shadow texels so shadows do not shimmer.
     follow(p) {
       const dir = uniforms.uSunDir.value, texel = 28 / 2048;
