@@ -1,0 +1,104 @@
+# Fishing gear as it lies about a yard or a quay, one thing to a model: python gear.py NAME (add `look` for a quick picture). The ground is at 0, x along
+# each. Read off the photograph from Cruthers Hill, where they lie behind the boats at Par Beach; the back of each and what is inside it are judged.
+import random
+from kit import *
+import looks as L
+wave = lambda r, much: r.uniform(-much, much)
+def pot():  # a creel: a slatted floor, five hoops, netting over them, a soft eye let into one side, and old tyre along its feet
+    m, r = Model('pot'), random.Random(3); LONG, W, H = 0.72, 0.24, 0.42
+    arch = lambda t: (-W * math.cos(math.pi * t) * (1 + 0.1 * math.sin(math.pi * t)), 0.05 + (H - 0.05) * math.sin(math.pi * t) ** 0.62)
+    for y in (-0.19, -0.065, 0.065, 0.19): m.beam((0.0, y, 0.035), (LONG, y, 0.035), 0.05, 0.018, 'slat')
+    for x in (0.03, LONG / 2, LONG - 0.03): m.beam((x, -W, 0.018), (x, W, 0.018), 0.045, 0.02, 'slat', up=(0, 0, 1))
+    for i in range(5): x = 0.02 + i * (LONG - 0.04) / 4; m.tube([(x + wave(r, 0.004), *arch(t)) for t in np.linspace(0, 1, 15)], 0.011 if i in (0, 4) else 0.008, 'bind', 6)
+    for t in (0.0, 0.5, 1.0): m.tube([(x, arch(t)[0], arch(t)[1] + 0.004) for x in np.linspace(0, LONG, 4)], 0.011, 'bind', 6)
+    N, K = 13, 13; sag = lambda u, v: 0.02 * abs(math.sin(4 * math.pi * u)) * math.sin(math.pi * v)
+    at = lambda u, v: (LONG * u, arch(v)[0] * (1 - sag(u, v) * 2), arch(v)[1] - sag(u, v))
+    for s in (1, -1):  # the netting, knotted corner to corner
+        for k in range(-K, N): p = [(k + s * j if s > 0 else k + K - j, j) for j in range(K + 1)]; p = [at(min(1, max(0, a / N)), b / K) for a, b in p if -0.5 < a < N + 0.5]; len(p) > 1 and m.tube(p, 0.0026, 'net', 4, False)
+    for x in (0.02, LONG - 0.02):  # both ends
+        for k in range(1, 8): t = k / 8; a, b = arch(t * 0.5 + 0.0), arch(1 - t * 0.5); m.tube([(x, a[0], a[1]), (x, b[0], b[1])], 0.0026, 'net', 4, False); y = -W + 2 * W * t; m.tube([(x, y, 0.04), (x, y, arch(math.acos(max(-1, min(1, -y / W / 1.05))) / math.pi)[1])], 0.0026, 'net', 4, False)
+    ring = [(0.36 + 0.075 * math.cos(a), W * 0.35, 0.24 + 0.075 * math.sin(a)) for a in np.linspace(0, 2 * math.pi, 13)]; m.tube(ring, 0.007, 'bind', 6)
+    for k in range(12): a = k * math.pi / 6; m.tube([(0.36 + 0.13 * math.cos(a), W * 0.93, 0.24 + 0.12 * math.sin(a)), ring[k]], 0.0026, 'net', 4, False)
+    m.tube([(0.02, 0.0, H), (-0.06, 0.05, 0.3), (-0.09, 0.02, 0.1), (-0.05, -0.12, 0.015), (0.0, -0.3, 0.012), (0.2, -0.34, 0.012)], 0.006, 'rope', 6)
+    return m.done({'slat': L.silver(0.4), 'bind': L.bindrope, 'net': L.netting, 'rope': L.oldrope})
+def shell(m, rows, mat, thick): m.sheet(rows, mat, thick, smooth=True)
+def rounded(a, b, r, n=6):  # a rectangle with round corners, seen from above
+    p = []
+    for k, (sx, sy) in enumerate(((1, 1), (-1, 1), (-1, -1), (1, -1))):
+        for i in range(n + 1): t = (k + i / n) * math.pi / 2; p.append((sx * (a - r) + r * math.cos(t), sy * (b - r) + r * math.sin(t)))
+    return p + p[:1]
+def vessel(name, a, b, r, h, foot, lip, looks, thick=0.012, n=6):  # an open tub: walls that lean in to the foot, a rolled lip, a floor
+    m = Model(name); ring = lambda k, z, rr=1.0: [(x * k, y * k, z) for x, y in rounded(a, b, r, n)]; t = np.linspace(0, 1, 7)
+    out = [ring(foot + (1 - foot) * q, 0.01 + (h - 0.01) * q) for q in t]; inn = [[(x * (1 - thick / a), y * (1 - thick / b), max(z, 0.03)) for x, y, z in row] for row in out]
+    c = [(0, 0, 0.0)] * len(out[0]); m.sheet([c] + out, 'wall', flip=True); m.sheet([[(0, 0, 0.03)] * len(inn[0])] + inn, 'inside'); m.sheet([out[-1], inn[-1]], 'wall')
+    m.tube([(x * 1.012, y * 1.012, h - 0.004) for x, y in rounded(a, b, r, n)], lip, 'wall', 8)
+    return m, ring
+def tub():  # a deep fish tub, ribbed, in plastic coloured where it is placed
+    m, ring = vessel('tub', 0.6, 0.45, 0.13, 0.62, 0.84, 0.022, None)
+    for q in (0.35, 0.72): z = 0.62 * q; k = 0.84 + 0.16 * q; m.tube([(x * k * 1.004, y * k * 1.004, z) for x, y in rounded(0.6, 0.45, 0.13)], 0.012, 'wall', 6)
+    for s in (-1, 1): m.box((s * 0.58 - 0.03, s * 0.58 + 0.03), (-0.13, 0.13), (0.52, 0.6), 'wall', 0.012)
+    m.box((-0.45, 0.45), (-0.33, 0.33), (0.028, 0.05), 'water', 0)
+    return m.done({'wall': L.plastic, 'inside': L.plastic, 'water': L.pane})
+def bucket():  # a round black tub with rope handles
+    m, ring = vessel('bucket', 0.33, 0.33, 0.329, 0.42, 0.78, 0.016, None, n=9)
+    for s in (-1, 1): m.tube([(s * 0.32, -0.09, 0.38), (s * 0.38, -0.05, 0.31), (s * 0.385, 0.05, 0.31), (s * 0.32, 0.09, 0.38)], 0.011, 'rope', 6)
+    return m.done({'wall': L.dullblack, 'inside': L.dullblack, 'rope': L.oldrope})
+def trough(): m, ring = vessel('trough', 0.62, 0.38, 0.09, 0.4, 0.86, 0.018, None); return m.done({'wall': L.dullblack, 'inside': L.dullblack})
+def buoy():  # a blown-up float lying on its side, with the eye it is tied by
+    m = Model('buoy'); R = 0.2; d = V((1, 0, -0.12)).normalized(); p = [(0.012 + R * (1 - math.cos(a)) * 1.08, R * math.sin(a) * (1 - 0.1 * (a / math.pi) ** 3)) for a in np.linspace(0.06, math.pi * 0.93, 22)]; e = p[-1][0]; o = V((-0.21, 0, R + 0.02)); at = lambda u: o + d * u
+    m.turned(p + [(e + 0.02, 0.045), (e + 0.07, 0.04), (e + 0.075, 0.02)], o, d, 'skin', 28); c = at(e + 0.085); m.tube([c + d * 0.026 * math.sin(a) + V((0, 0.026 * math.cos(a), 0)) for a in np.linspace(0, 2 * math.pi, 13)], 0.012, 'skin', 8)
+    m.tube([c + V((0.01, 0.02, 0)), c + V((0.05, 0.05, -0.08)), (c.x + 0.09, 0.1, 0.01), (c.x + 0.05, 0.22, 0.008), (c.x - 0.1, 0.3, 0.008), (c.x - 0.16, 0.42, 0.008)], 0.006, 'rope', 6)
+    return m.done({'skin': L.plastic, 'rope': L.oldrope})
+def coil():  # old rope thrown down in a heap
+    m, r = Model('coil'), random.Random(8)
+    for k in range(13):
+        a0, R, z, cx, cy, tip = r.uniform(0, 6.3), r.uniform(0.16, 0.36), 0.02 + 0.026 * k, wave(r, 0.09), wave(r, 0.09), r.uniform(0, 0.5) * 0.2; n = 46
+        m.tube([(cx + R * math.cos(a0 + i * 0.21) * (1 + 0.1 * math.sin(i * 0.5 + k)), cy + R * math.sin(a0 + i * 0.21) * 0.9, max(0.012, z * (1.15 - R * 1.6) + 0.1 * tip + 0.03 * math.sin(i * 0.34 + k * 2))) for i in range(n)], 0.012, 'green' if k % 4 == 1 else 'pale', 6)
+    return m.done({'green': L.netting, 'pale': L.oldrope})
+def sacks():  # a pallet of filled plastic sacks, five courses, each lapped across the last
+    m, r = Model('sacks'), random.Random(5)
+    for y in (-0.36, 0.0, 0.36): m.box((-0.52, 0.52), (y - 0.045, y + 0.045), (0.0, 0.1), 'slat', 0.004)
+    for k in range(6): x = -0.5 + k * 0.2; m.box((x - 0.05, x + 0.05), (-0.42, 0.42), (0.1, 0.12), 'slat', 0.004)
+    for c in range(5):
+        for i in range(2):
+            for j in range(1 if c % 2 else 1):
+                cx = (i - 0.5) * 0.52 + wave(r, 0.02); cy = wave(r, 0.02); a, b, h = 0.268, 0.41, 0.066; z = 0.18 + c * 0.108; s = r.uniform(0, 9); q = np.linspace(-1, 1, 15)
+                puff = lambda u, v: (1 - abs(u) ** 5) ** 0.36 * (1 - abs(v) ** 7) ** 0.36
+                for up in (1, -1): m.sheet([[(cx + a * u * (1 - 0.05 * abs(v) ** 3), cy + b * v * (1 - 0.05 * abs(u) ** 3), z + up * h * puff(u, v) * (1 + 0.1 * math.sin(u * 5 + s) * math.cos(v * 4 + s)) + 0.006 * math.sin(v * 21 + s) * abs(u) ** 2) for v in q] for u in q], 'sack', flip=up < 0)
+    return m.done({'sack': L.sack, 'slat': L.silver(0.5)})
+def block():  # a cast concrete block of the kind that weighs down moorings, with its lifting eye
+    m = Model('block'); m.box((0, 1.0), (-0.32, 0.32), (-0.25, 0.6), 'cast', 0.022); m.tube([(0.44, 0, 0.59), (0.44, 0, 0.65), (0.47, 0, 0.68), (0.53, 0, 0.68), (0.56, 0, 0.65), (0.56, 0, 0.59)], 0.01, 'rust', 8)
+    return m.done({'cast': L.band, 'rust': L.rust})
+def baulk():  # a squared timber from the sea, split along its grain and worn at the ends
+    m, r = Model('baulk'), random.Random(2); W, H, LONG = 0.11, 0.1, 3.3; prof = [(a, b) for a, b in rounded(W, H, 0.022, 3)][:-1]; rows = []
+    for x in np.linspace(0, LONG, 60):
+        e = min(x, LONG - x); k = 1 - 0.22 * math.exp(-e / 0.05); rows.append([(x, a * k + 0.012 * math.sin(x * 1.3) + 0.004 * math.sin(x * 11 + i), H + b * k + 0.006 * math.sin(x * 2.1 + 1) + 0.003 * math.sin(x * 17 + i * 2) - (0.02 if i == 5 and 0.4 < x < 2.6 else 0)) for i, (a, b) in enumerate(prof)])
+    m.sheet([r_ + r_[:1] for r_ in rows], 'wood', flip=True)
+    for row, f in ((rows[0], (-0.004, 0, 0)), (rows[-1], (0.004, 0, 0))): m.slab(row, f, 'wood', 0)
+    for x in (0.35, 1.7, 2.9): m.turned([(0, 0.013), (0.012, 0.012), (0.014, 0.004)], (x, 0.02, 2 * H - 0.004), (0, 0, 1), 'rust', 10)
+    return m.done({'wood': L.silver(0.75), 'rust': L.rust})
+def canoe():  # an old glass-fibre sea kayak: a peaked deck, a round cockpit behind the middle with a black rim. White, coloured where it is placed
+    m = Model('canoe'); LONG = 4.1; B = lambda x: 0.29 * max(0, 1 - abs(2 * x / LONG - 1) ** 2.1) ** 0.95 + 0.004; keel = lambda x: 0.2 * abs(2 * x / LONG - 1) ** 3.6; sheer = lambda x: 0.23 + 0.13 * abs(2 * x / LONG - 1) ** 2.4
+    peak = lambda x: sheer(x) + 0.1 * (B(x) / 0.29) ** 0.8; CX, CA, CB = 1.85, 0.36, 0.2; rows = []; hole = lambda x, y: ((x - CX) / CA) ** 2 + (y / CB) ** 2
+    xs = np.linspace(0, LONG, 120); n = 26
+    for x in xs:
+        b = B(x); ring = [(x, b * (2 * j / n - 1), peak(x) - (peak(x) - sheer(x)) * abs(2 * j / n - 1) ** 1.25 - (0.0 if hole(x, b * (2 * j / n - 1)) > 1 else 0.24)) for j in range(n + 1)]
+        ring += [(x, b * math.cos(a), sheer(x) - (sheer(x) - keel(x)) * math.sin(a) ** 0.75) for a in np.linspace(0, math.pi, 18)[1:]]; rows.append(ring)
+    cx = lambda i, j: 'dark' if j < n and hole((xs[i] + xs[min(i + 1, 119)]) / 2, B(xs[i]) * (2 * (j + 0.5) / n - 1)) < 1.17 else 'shell'
+    m.sheet(rows, 'shell', face=cx); m.tube([(CX + CA * 1.04 * math.cos(a), CB * 1.06 * math.sin(a), peak(CX + CA * math.cos(a)) - (peak(CX) - sheer(CX)) * (abs(CB * math.sin(a)) / B(CX)) ** 1.25 + 0.016) for a in np.linspace(0, 2 * math.pi, 41)], 0.03, 'dark', 8)
+    for q in (-1, 1): m.tube([(x, q * (B(x) + 0.002), sheer(x)) for x in xs[1:-1]], 0.007, 'dark', 6)
+    for x, d in ((0.03, -1), (LONG - 0.03, 1)): m.tube([(x, 0, sheer(x)), (x + d * 0.06, 0, sheer(x) + 0.02), (x + d * 0.09, 0, sheer(x) - 0.03)], 0.007, 'dark', 6)
+    return m.done({'shell': L.plastic, 'dark': L.black})
+ALL = {f.__name__: f for f in (pot, tub, bucket, trough, buoy, coil, sacks, block, baulk, canoe)}
+def inside_out(o):  # which of the faces first met from around it have their backs to the eye: they would bake dark
+    bpy.context.view_layer.update(); dg = bpy.context.evaluated_depsgraph_get(); bad = n = 0; c = sum((V(p) for p in o.bound_box), V()) / 8; size = max(o.dimensions)
+    for i in range(400):
+        z = 1 - 2 * (i + 0.5) / 400; a = i * 2.39996; d = V((math.sqrt(1 - z * z) * math.cos(a), math.sqrt(1 - z * z) * math.sin(a), z)); r = random.Random(i); to = c + V([(r.random() - 0.5) * q * 0.8 for q in o.dimensions]); hit = o.ray_cast(to + d * size * 2, -d)
+        if hit[0]: n += 1; bad += hit[2].dot(-d) > 0
+    return bad / max(1, n)
+if __name__ == '__main__':
+    for name in [a for a in sys.argv[1:] if a in ALL] or ALL:
+        o = ALL[name](); print(name, 'inside out:', round(inside_out(o), 3))
+        if 'look' in sys.argv:
+            big = name in ('baulk', 'canoe'); picture(o, f'/tmp/s/g_{name}.png', (3.6, -2.6, 1.8) if big else (1.5, -1.5, 1.2), (1.9, 0, 0.1) if big else (0.2 if name in ('pot', 'block') else 0, 0, 0.2), 40 if big else 50, 600, 400, 6); bpy.data.objects.remove(o)
+        else: bake(o, int(os.environ.get('SIZE', 1024))); bpy.data.objects.remove(o)
