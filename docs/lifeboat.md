@@ -1,6 +1,6 @@
 # The St Mary's lifeboats
 
-Four so far, chosen by the year of the race: the station's own boat from 1998 ([The Whiteheads](#the-whiteheads)), her forerunner from 1981 to 1997 ([Robert Edgar](#robert-edgar-the-arun)) with a relief boat that sometimes stands in for her, and the yellow prototype that turns up now and then ([Fast Afloat Boat 3](#fast-afloat-boat-3)). `?lifeboats=all` shows them whatever the year.
+Chosen by the year of the race: the station's own boat from 1998 ([The Whiteheads](#the-whiteheads)), her forerunner from 1981 to 1997 ([Robert Edgar](#robert-edgar-the-arun)) with a relief boat that sometimes stands in for her, and the yellow prototype that turns up now and then ([Fast Afloat Boat 3](#fast-afloat-boat-3)). `?lifeboats=all` shows them whatever the year.
 
 ## The Whiteheads
 
@@ -85,3 +85,64 @@ Her sister 52-25 *A.J.R. & L.G. Uridge* (ON 1086) was in the relief fleet from 1
 | Names, numbers, dates | RNLI journals 451, 478 and 514; Wikipedia, "Arun-class lifeboat" and "St Mary's Lifeboat Station" |
 
 Judged: breadths, and the hull under water; the port side forward and the fore deck, from sister boats; loose gear on deck; how often the relief boat was there. Her stern probably carried lettering; no photograph shows it, so there is none (L3 in `photos-wanted.md`). The RNLI's own drawings of the class (16M/8821/A, 16M/10689/A) exist but were not found online.
+
+## The boats before 1981
+
+They were kept in the boathouse at Carn Thomas and went down its slip, so they did not lie in the Pool. The game puts each on a berth there in her own years, so that she can be seen: two rows ahead of where the Arun lay later (`row` in `src/scenery/lifeboat.js`). The berths are ours, not history.
+The race menu's years start in 1963, so it has a choice under "Lifeboats in the harbour": that year's boat, or all of them together (`?lifeboats=all`). Older years are reached with `?year=`. The motor boats go on shouts as the later boats do, at their own speeds, with no blue light; the crews of Elsie and Cunard wear dark oilskins.
+
+### Cunard, 1930 to 1953
+
+ON 728, a 45 ft 6 in Watson with a cabin, 13.87 by 3.81 m, two 40 hp engines, 8.5 knots. Model: `tools/close/cunard.py`.
+
+| What | From |
+|---|---|
+| Hull, decks, cockpits, shelters, casing, funnel, every fitting's place | the general arrangement and eight cross sections of the class in *The Life-Boat*, March 1933, pp. 27 to 30. Sections were read every 10 cm of height, good to about 2 cm |
+| Colours and materials | the builder's model of the class of about 1925 at Royal Museums Greenwich (SLR1459) |
+| Name, emblem, white stanchions, mast lowered, three fenders over the side, the crew's dress | a photograph of her at sea off Scilly in the 1930s, Cornish Memory WAT_16_049 |
+
+Judged: the name's letters and their colour, for the photograph is black and white; the lifebuoy; the propellers' shape; dials and small gear in the cockpit. The drawing is of the class, so her own changes in 23 years are not known.
+
+### Elsie, 1919 to 1930
+
+ON 648, a 45 ft Watson, 13.72 by 3.81 m, one 60 hp Tylor engine, about 8 knots. Model: `tools/close/elsie.py`. In 1930, the year she left, the game shows Cunard.
+
+| What | From |
+|---|---|
+| Everything above the water, and colours | five photographs of a model of the class of about 1919, Royal Museums Greenwich (SLR1447), measured off its side view: good to about 5 cm along and 10 cm in height |
+| Hull under water, breadth along her length | Cunard's sections: same designer, same breadth, 15 cm longer. No lines of her own type were found |
+
+Judged: her name's place and letters, taken as Cunard's; the sails furled; the gear in the well. No photograph of Elsie herself was found.
+
+### Guy and Clare Hunter, 1955 to 1981
+
+ON 926, a 46 ft 9 in Watson, 14.25 by 3.89 m, 8 knots, steered from amidships. Model: `tools/close/guyclare.py`. She is drawn as she was in her later years on station: her wheel was open at first, and the class had wheelhouses put over it from 1960 and radar in the years after.
+
+| What | From |
+|---|---|
+| Length, breadth, speed, the wheelhouse and radar, the exhaust that goes up the mast | Wikipedia, "46ft 9in Watson-class lifeboat" and "St Mary's Lifeboat Station" |
+| Everything above the water | a photograph of her port side under way, after her service (boymatt.blogspot.com, and National Historic Ships 2258), measured against her length: good to 5 to 10 cm |
+| Colours, name and emblem, bow fender, brass fairlead, boards, rudder | three photographs of her ashore, National Historic Ships 2258, and one of her bow in Penlee's boathouse, Cornish Memory CTR_11_035 |
+| Hull under water | Cunard's sections, drawn out to her length and breadth: the same designers, a generation on. No lines of her type were found; Royal Museums Greenwich hold 135 plans (box JSWB0091), not online |
+
+Judged: "ST. MARY'S" on her quarters (the photographs show Donaghadee, where she went later); white below the water, as ashore, because at St Mary's she was kept in the boathouse; the inside of the wheelhouse; the well aft; loose gear; the starboard side, taken as the port side's mirror.
+
+### The four called Henry Dundas, 1874 to 1919
+
+Boats under oars and sail, of one name; the first was paid for by a bequest of Mrs Dundas Drummond (*The Life-Boat*, vol. 10, no. 103). Model: `tools/close/dundas.py`, with `NAME=` for each.
+
+| In the game | Boat | Hull and decks from |
+|---|---|---|
+| 1874 to 1889, `dundas74` | 37 by 9 ft, self-righting, Woolfe | *The Life-Boat*, April 1869, p. 67: profile, deck, body plan and midship section of the type |
+| 1890, `dundas90` | ON 271, 42 by 11 ft, self-righting, Forrestt | *The Life-Boat*, August 1901, p. 244: the same four views of the type after 1887 |
+| 1891 to 1898, `dundas91` | ON 313, 38 by 8 ft, self-righting, Woolfe | the same |
+| 1899 to 1918, `dundas99` | ON 434, 38 ft by 9 ft 4 in, a Watson, Thames Ironworks | *The Life-Boat*, February 1902, p. 291: the same four views, and depths in the text for a boat of her very size |
+
+The drawings are of each type, small in print, and good to about 5 cm; each hull is drawn out to her own length and breadth.
+
+- Colours. 1874: the RNLI's own rule (*The Life-Boat*, vol. 5, no. 45, p. 145): white to the water-line and swept up at the ends, sky blue above, a vermilion wale, white inside. The later three: dark blue over white with a red wale, off a model of 1885 at Royal Museums Greenwich (rmgc-object-67123) and another with the Institution's badge at her bow (rmgc-object-68468). A distant photograph of the last boat, 20 September 1903 (rmgc-object-1098230), shows a dark hull.
+- Fittings: the same models, and *Mariners Friend* of 1877 (rmgc-object-67044) for the masts lowered along the thwarts, as the 1874 boat has hers.
+- The 1874 boat has ten oars, as *The Life-Boat* says of her (vol. 10, no. 103); Wikipedia says twelve.
+
+Judged: when sky blue gave way to dark blue; the colour of the 1899 boat's big fender; names and their letters; the height of the masts and the sails furled on them; gear. They do not go on shouts, because nobody is modelled rowing them.
+St Mary's first two lifeboats, of 1837 and 1840, had no names. No drawing of either has been looked for yet, so they are not in the game.

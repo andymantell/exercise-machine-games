@@ -281,7 +281,7 @@ occlusion with roughness and metal. The colours and shapes are read from one pho
 | `building.py` | parts any building can use: walls of real stones on mortar, boarding, corrugated roofs |
 | `hut.py`, `sheds.py`, `boats.py`, `kayak.py`, `skip.py`, `yard.py`, `trolley.py` (the gigs' launching trolley, from Andy's photograph P784, which also gave the place it stands) | the models |
 | `tractor.py`, `ford.py`, `bags.py` | two tractors and a trailer of campers' bags on St Martin's ([tractors.md](tractors.md)). Panes to see through go in `NAME_glass.json`, which `pack.mjs` adds as tinted glass |
-| `gear.py` | fishing gear for any yard or quay: creel, tub, bucket, trough, float, rope, sacks, mooring block, timber, sea kayak, hung rope, lettered float, and the old punt sunk in the grass (its lie fitted to the photograph's edges within a pixel; what is buried is judged). It says if any face is inside out |
+| `gear.py` | fishing gear for any yard or quay: creel, tub, bucket, trough, float, rope, sacks, mooring block, timber, sea kayak, fuel can, ivy for the foot of any wall (its shape made up), hung rope, lettered float, and the old punt sunk in the grass (its lie fitted to the photograph's edges within a pixel; what is buried is judged). It says if any face is inside out |
 | `rest.mjs` | how each thing in `PLACES` lies on the 1 m ground, written to `made/rests.gen.js`. Run it after moving anything; a test says when it is out of date |
 | `pictures.py`, `pack.mjs` | the packing: `NAME.glb` in full, and `NAME-lite.glb` simplified from it to about 5,000 triangles with colours in its corners |
 
@@ -289,7 +289,7 @@ To make one again: `pip install bpy`, `python fetch.py FOLDER`, then with `SCANS
 `node pack.mjs /tmp/close cart`. A bake takes about 5 minutes. Where each stands is `PLACES` in `close.js`. The light one is drawn on every machine; the full one within 90 m times
 the detail setting, and only where that is 1.3 or more, so phones never fetch it. A model that does not load is left out.
 
-The three boat sheds stand by the laser survey's outlines; the stone one's track side is also seen close to in a private photograph. Their seaward gables, and the round stone on the far one's ridge, are partly judged.
+The three boat sheds stand by the laser survey's outlines; the stone one's track side is also seen close to in a private photograph. Their seaward gables are partly judged. The far one's landward end, with its wide opening, brown sheet doors and the round stone on its ridge, is from a private photograph of the gig Dolphin being brought out; the view from Cruthers Hill, of another (unknown) year, has narrower grey doors there and no stone.
 The yellow skip's size, place and turn were solved from its ten corners in the photograph (within a pixel, about 5 cm). The kayak is one white model, coloured where it is placed.
 Whatever stands in `PLACES` keeps the bracken 0.5 m off, and no grass grows under it: it is worn short for 1.6 m round (`stands`, painted into the grass's picture of heights).
 

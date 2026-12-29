@@ -12,10 +12,11 @@ const berths = {
   lifeboat: () => { const turn = (240 * Math.PI) / 180 - Math.PI / 2, s = sternAt(turn); return { x: s.x + Math.cos(turn) * 8.65, z: s.z + Math.sin(turn) * 8.65, h: angle(turn) }; },
   arun: () => ({ x: arun.x - Math.cos(arun.turn) * 7.9, z: arun.z - Math.sin(arun.turn) * 7.9, h: angle(arun.turn) }),
 };
+for (const b of VISITORS.filter((v) => ['guyclare', 'cunard', 'elsie'].includes(v.name))) berths[b.name] = () => ({ x: b.x - (Math.cos(b.turn) * b.long) / 2, z: b.z - (Math.sin(b.turn) * b.long) / 2, h: angle(b.turn) });
 const seeded = (a) => () => { a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 
 // Rows a race of six gigs at 3 to 3.6 m/s down a course, with a shout in it. Returns what happened.
-function row(name, def, { level = 0, always = true, seed = 3, end = 3200 } = {}) {
+function row(name, def, { level = 0, always = true, seed = 3, end = BOATS[name].top < 5 ? 7000 : 3200 } = {}) {
   const course = new Course(def), her = new Shout(BOATS[name], { heightAt, berth: berths[name], always, luck: seeded(seed) }), dt = 0.2, seen = [];
   const gigs = Array.from({ length: 6 }, (_, i) => ({ s: -6, off: (i - 2.5) * 14, v: 3.1 + 0.1 * i, player: i === 2, x: 0, z: 0 })), r = { near: 1e9, mine: 1e9, fast: 0, shoal: -99, jump: 0, bend: 0, seen, her };
   for (let t = 0; t < end; t += dt) {
@@ -31,7 +32,7 @@ function row(name, def, { level = 0, always = true, seed = 3, end = 3200 } = {})
   return r;
 }
 
-for (const name of ['lifeboat', 'arun']) test(`${name}: on every course she goes out past the gigs, clear of them and of the ground, and comes home`, () => {
+for (const name of ['lifeboat', 'arun', 'guyclare', 'cunard', 'elsie']) test(`${name}: on every course she goes out past the gigs, clear of them and of the ground, and comes home`, () => {
   for (const def of COURSES) {
     const r = row(name, def), { top, draught } = BOATS[name], say = `${def.id}: ${JSON.stringify({ ...r, her: undefined })}`;
     if (process.env.SAY) console.log(name, say);

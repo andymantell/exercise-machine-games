@@ -1,5 +1,5 @@
 # The three gig sheds at the head of Par Beach. x runs from the landward gable to the seaward one, -y is towards the track, the ground at the landward end is 0.
-# Sizes from the laser survey. The rest from the photograph off Cruthers Hill and photographs of the gig Dolphin going out; the seaward ends are partly judged.
+# Sizes from the laser survey. The rest from the photograph off Cruthers Hill and a photograph of the gig Dolphin coming out of the far one's landward end (another year: its doors and round stone are from that), and one from the beach; the seaward ends are partly judged.
 from building import *
 import looks as L
 
@@ -29,18 +29,20 @@ def boardsheds():  # the pair beside it, of grey boards, with a valley between t
         for q in (-1, 1): w = Wall(m, (x0, y + q * HALF, 0), (-q, 0, 0), (0, q, 0), 20 + 3 * j + q); a, b = (0, LONG) if q < 0 else (-LONG, 0); w.rubble([(a, LOW), (b, LOW), (b, EAVE - 0.18), (a, EAVE - 0.18)]); w.plate([(a, EAVE - 0.2), (b, EAVE - 0.2), (b, EAVE + 0.02), (a, EAVE + 0.02)], -0.12, 0.0, 'grey')
         w = Wall(m, (x0, y, 0), (0, -1, 0), (-1, 0, 0), 31 + j); e = Wall(m, (x0 + LONG, y, 0), (0, 1, 0), (1, 0, 0), 41 + j)
         for f in (w, e): f.plate([(-HALF + 0.26, LOW), (HALF - 0.26, LOW), (HALF - 0.26, gable(HALF - 0.26)), (0, gable(0)), (0.26 - HALF, gable(HALF - 0.26))], -0.2, -0.004, 'dark', 0)
-        w.boards(-HALF, -0.96, -0.5, gable, 'grey', 0.17); w.boards(0.96, HALF, -0.5, gable, 'grey', 0.17); w.boards(-0.96, 0.96, 1.72, gable, 'grey', 0.17); w.plate([(-1.02, 1.68), (1.02, 1.68), (1.02, 1.78), (-1.02, 1.78)], 0.02, 0.05, 'grey')
-        w.door(-0.95, -0.004, -0.42, 1.68, 'grey', -1, w=0.16)
-        if j: w.door(0.004, 0.95, -0.42, 1.68, 'grey', 1, w=0.16)
-        else: w.door(0.004, 0.95, -0.42, 1.68, 'ply', 1, sheet=True)
+        A, T = (1.42, 1.4) if j else (0.96, 1.68)  # the far one opens nearly its whole width, for the gig: two sheets on hinges, as when Dolphin was brought out
+        w.boards(-HALF, -A, -0.5, gable, 'grey', 0.17); w.boards(A, HALF, -0.5, gable, 'grey', 0.17); w.boards(-A, A, T + 0.04, gable, 'pale', 0.15); w.plate([(-A - 0.06, T), (A + 0.06, T), (A + 0.06, T + 0.1), (-A - 0.06, T + 0.1)], 0.02, 0.05, 'grey')
+        if j:
+            for q in (-1, 1): w.plate([(q * (A + 0.05) - 0.05, -0.5), (q * (A + 0.05) + 0.05, -0.5), (q * (A + 0.05) + 0.05, T), (q * (A + 0.05) - 0.05, T)], 0.02, 0.045, 'grey')
+            w.door(0.01 - A, -0.004, -0.42, T, 'ply', -1, sheet=True); w.door(0.004, A - 0.01, -0.42, T, 'ply', 1, sheet=True)
+        else: w.door(-0.95, -0.004, -0.42, T, 'grey', -1, w=0.16); w.door(0.004, 0.95, -0.42, T, 'ply', 1, sheet=True)
         e.boards(-1.28, 1.28, 1.5, gable, 'pale', 0.15); e.boards(-HALF, -1.28, -1.1, gable, 'pale', 0.15); e.boards(1.28, HALF, -1.1, gable, 'pale', 0.15); e.plate([(-1.34, 1.42), (1.34, 1.42), (1.34, 1.53), (-1.34, 1.53)], 0.018, 0.05, 'pale')
         for a, s in ((-1.27, -1), (0.005, 1)): e.door(a, a + 1.265, -0.9, 1.42, 'ply', s, sheet=True)
         for f, off in ((w, 0.03), (e, 0.03)):  # broad boards up the edges of the gable, bolted on
             for q in (-1, 1):
                 z = lambda a: RIDGE + 0.02 - a * (RIDGE - EAVE) / HALF; c = [(0.0, z(0) - 0.25), (HALF + 0.16, z(HALF + 0.16) - 0.25), (HALF + 0.16, z(HALF + 0.16)), (0.0, z(0))]; f.plate([(q * a, h) for a, h in c][::q], off, off + 0.03, 'verge')
                 for t in (0.12, 0.55, 1.0, 1.5, 2.0): m.turned([(0, 0.017), (0.01, 0.014), (0.012, 0.002)], f.at(q * t, z(t) - 0.12, off + 0.03), f.n, 'rust', 8)
-        corrugated(m, x0, x0 + LONG, HALF, EAVE, RIDGE, over=0.03, verge=0.09, seed=6 + j, y=y)
-    m.turned([(-0.05, 0.02), (-0.05, 0.13), (-0.03, 0.15), (0.05, 0.15), (0.07, 0.13), (0.07, 0.02)], (0.58 + 9.83 + 0.06, 4.3, RIDGE + 0.24), (1, 0, 0), 'band', 28)  # the round stone on the seaward end of the far one's ridge
+        corrugated(m, x0, x0 + LONG, HALF, EAVE, RIDGE, over=0.03, verge=0.09, seed=6 + j, y=y, cap='ridge' if j else 'trim')
+    m.turned([(-0.05, 0.02), (-0.05, 0.13), (-0.03, 0.15), (0.05, 0.15), (0.07, 0.13), (0.07, 0.02)], (0.58 - 0.07, 4.3, RIDGE + 0.2), (1, 0, 0), 'band', 28)  # the round stone on the landward end of the far one's ridge
     m.box((0.5, 9.9), (HALF - 0.02, HALF + 0.12), (EAVE - 0.08, EAVE - 0.05), 'galv', 0.004)
     return m.done({'granite': L.granite, 'mortar': L.mortar, 'band': L.band, 'sheeting': L.sheeting((0.27, 0.24, 0.2), (0.48, 0.42, 0.34), -0.09), 'ridge': L.ridge(9.0), 'trim': L.ridge(0.0), 'bolt': L.rust, 'rafter': L.timber, 'dark': L.black, 'grey': L.silver(0.55), 'pale': L.silver(1.0), 'verge': L.silver(0.75), 'ply': L.ply, 'rust': L.rust, 'galv': L.galv})
 

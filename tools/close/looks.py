@@ -98,3 +98,6 @@ def twine(a, b): return lambda p: (p.mix(p.ramp(p.noise(9, 7, 0.7), 0.35, 0.7), 
 netting, oldrope, bindrope = twine((0.012, 0.075, 0.065), (0.09, 0.2, 0.17)), twine((0.19, 0.2, 0.15), (0.42, 0.42, 0.34)), twine((0.03, 0.035, 0.035), (0.05, 0.2, 0.21))
 def sack(p):  # white woven plastic, dusty, with a faded panel of print
     c = p.mix(grime(p, 0.7), p.mix(p.ramp(p.noise(6, 7, 0.7), 0.4, 0.8), (0.74, 0.75, 0.75), (0.5, 0.49, 0.45)), (0.22, 0.19, 0.14)); return c, 0.42, 0.0, p.m('MULTIPLY', p.noise(24, 5, 0.6), 0.004)
+def leaf(p):  # ivy and bramble: dark waxy leaves, some yellow-green or gone red-brown, each its own shade
+    k = own(p); c = p.mix(k, (0.026, 0.055, 0.016), (0.075, 0.12, 0.032)); c = p.mix(p.ramp(k, 0.9, 0.97), c, (0.16, 0.13, 0.04)); return p.mix(p.m('MULTIPLY', p.nook(0.06), 0.7), c, (0.01, 0.016, 0.007)), 0.42, 0.0, p.m('MULTIPLY', p.noise(120, 2), 0.0008)
+def under(p): return (0.012, 0.017, 0.008), 0.95, 0.0, 0.0  # the dark behind the leaves
