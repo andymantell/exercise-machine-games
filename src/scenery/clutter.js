@@ -34,7 +34,6 @@ export const CLUTTER = {
     if (fine) for (const u of [-0.42, 0.28]) for (const s of [1, -1]) beam(m, P(u * long, s * 0.9, h), P(u * long, s * 0.95, h + 1.25), 0.045, RUST);
     if (fine) beam(m, P(-0.42 * long, 0.95, h + 0.9), P(0.05 * long, 0.95, h + 0.75), 0.04, STEEL);
   },
-  axle(m, x, y, z, size, turn) { const P = place(x, y, z, turn); for (const s of [1, -1]) wheel(m, P, 0, s * 0.7, size, turn, 0.24); beam(m, P(0, -0.7, size), P(0, 0.7, size), 0.06, RUST); },
   cart(m, x, y, z, long, turn, fine) { // a small box trailer, open on top
     if (!fine) { m.box({ x, z, a: turn, l: long, w: 1.1, y0: y + 0.3, y1: y + 0.75, ...STEEL }); return; }
     const P = place(x, y, z, turn), w = 0.55, a = 0.4, b = 0.78, L = long / 2; wheel(m, P, 0, w + 0.1, 0.25, turn); wheel(m, P, 0, -w - 0.1, 0.25, turn);
@@ -43,6 +42,7 @@ export const CLUTTER = {
   },
   beam(m, x, y, z, long, turn) { const P = place(x, y, z, turn); beam(m, P(-long / 2, 0, 0.13), P(long / 2, 0, 0.17), 0.17, TIMBER); },
   pole(m, x, y, z, high) { m.bar([x, y - 0.3, z], [x + 0.12, y + high, z], 0.06, paint(0x4f86b4), 6); },
+  mast(m, x, y, z, high) { m.bar([x, y - 0.3, z], [x, y + high, z], 0.05, WHITE, 8); ball(m, x, y + high, z, 0.07, WHITE); }, // a bare white flagpole
   post(m, x, y, z, high) { m.box({ x, z, l: 0.12, w: 0.12, y0: y - 0.2, y1: y + high, ...WHITE }); },
   board(m, x, y, z, high, turn) { // a painted notice on two legs, facing along `turn`
     const P = place(x, y, z, turn); for (const s of [1, -1]) beam(m, P(0, s * 0.35, -0.2), P(0, s * 0.35, high), 0.035, DARKWOOD);
