@@ -133,8 +133,12 @@ export function passage(dims, { stay = 600 } = {}) {
     r.x += abeam.x * STAND_OFF * k;
     r.z += abeam.z * STAND_OFF * k;
   }
-  const dt = 0.5, first = { ...rows[0], t: 0 };
-  const table = [first, ...rows];
+  return timetable(rows, { berth, arrives, sails });
+}
+
+// The rows as something to ask: where is she at t?
+function timetable(rows, { berth, arrives, sails }) {
+  const dt = 0.5, table = [{ ...rows[0], t: 0 }, ...rows];
   return {
     berth, arrives, sails, ends: rows.at(-1).t,
     at(t, o = {}) {
@@ -148,4 +152,33 @@ export function passage(dims, { stay = 600 } = {}) {
       return o;
     },
   };
+}
+
+// The freight ship lies the other way about, bow out and port side to, part way along the same face: so in photographs of
+// 2009, 2010, 2012 and 2018 (docs/scillonians.md). How far along is read off them to about 5 m.
+const STERN_FROM_ROOT = 30;
+export function freightBerth({ length, beam }) {
+  const dx = QUAY.head.x - QUAY.root.x, dz = QUAY.head.z - QUAY.root.z, l = Math.hypot(dx, dz), ux = dx / l, uz = dz / l;
+  const along = STERN_FROM_ROOT + length / 2, off = beam / 2 + FENDER;
+  return { x: QUAY.root.x + ux * along - uz * off, z: QUAY.root.z + uz * along + ux * off, heading: Math.atan2(ux, uz) };
+}
+
+/**
+ * The freight ship's morning: alongside from the start, then off after `stay` seconds, ahead round the head of the quay and
+ * out by the way the Scillonian comes in. Her coming in is not drawn: no photograph shows how she turns to berth bow out.
+ */
+export function freightPassage(dims, { stay = 600 } = {}) {
+  const berth = freightBerth(dims), inbound = Math.atan2(LEAD_REAR.x - LEAD.x, LEAD_REAR.z - LEAD.z);
+  const roads = meet(SOUND[1], Math.atan2(SOUND[2].x - SOUND[1].x, SOUND[2].z - SOUND[1].z), LEAD, inbound), turn = meet(LEAD, inbound, berth, berth.heading);
+  const abeam = { x: -Math.cos(berth.heading), z: Math.sin(berth.heading) }, STAND_OFF = 5; // to starboard, away from the quay
+  const rows = [{ t: 0, x: berth.x, z: berth.z, h: berth.heading, v: 0 }];
+  hold(rows, stay);
+  const sails = rows.at(-1).t;
+  hold(rows, 40);
+  run(track([berth, { ...turn, r: 62 }, { ...roads, r: 230 }, { ...SOUND[1], r: 420 }, SOUND[0]]), (left, s) => (s < 230 ? 2.6 : s < 560 ? 5 : 8.5) * KNOT, { rows, up: 0.045, through: true });
+  for (const p of rows) {
+    const k = smooth((p.t - sails) / 40) * (1 - smooth((p.t - sails - 100) / 110));
+    p.x += abeam.x * STAND_OFF * k; p.z += abeam.z * STAND_OFF * k;
+  }
+  return timetable(rows, { berth, arrives: 0, sails });
 }
