@@ -63,7 +63,7 @@ sunk, by `carver`; the heights that boats meet are not changed. The lifeboat lie
 ## What walls and roofs are made of
 
 Everything built shares one material (`src/scenery/material.js`), so a change there reaches every island. There are two of it. The light one, for phones and ordinary machines, reads
-one small picture a surface (`textures.js`), which `lighten` in `scans.js` fills from the scans (`light.webp`, packed by `tools/scenery/light.py`; run it after `scans.py`) at no cost a frame. From detail 1.3 up, on anything but a touch screen (`?detail=2` forces it), the scanned one takes over: physically
+one small picture a surface (`textures.js`), which `lighten` in `scans.js` fills from the scans (`light.webp`, packed by `tools/scenery/light.py`; run it after `scans.py`) at no cost a frame. From detail 1.3 up, or from 1 where the graphics card is measured to have time left (`spare` in `src/app/detail.js`), on anything but a touch screen (`?detail=2` forces it), the scanned one takes over: physically
 based, with colour, relief and roughness from scans (`scans.js`), joints that sink in and shade each other near by, and glass that mirrors the sky that is there.
 Names of layers and the looks' colours are the same for both, and the scanned one is held to the light one's average brightness, so a colour judged once holds for both.
 

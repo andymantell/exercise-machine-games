@@ -26,7 +26,7 @@ import { createSlabs } from './slabs.js';
 import { BuiltStream } from './stream.js';
 import { LAYER, makeTextures } from './textures.js';
 
-const SCANNED = 1.3; // the detail setting from which built things get their scanned surfaces
+const SCANNED = 1.3; // the detail setting from which built things and the ground get their scanned surfaces; from 1 where the graphics card is measured to have time left (app/detail.js, spare)
 const file = (name) => fetch(`${import.meta.env?.BASE_URL ?? '/'}scenery/${name}`).then((r) => { if (!r.ok) throw new Error(`${name}: ${r.status}`); return r; });
 
 function geometry(a) { // of a Mesh's arrays()
@@ -58,7 +58,7 @@ export async function createScenery(ctx, geography) {
   let rich = null, richGround = null, asked = null; const hand = !ctx.query?.get('detail') && globalThis.matchMedia?.('(pointer: coarse)').matches; // phones keep the light one: these are 11 MB to fetch and 140 MB on the graphics card
   let land = ground;
   const dress = () => {
-    const finer = ctx.detail?.finer ?? 1, want = finer >= SCANNED && !hand;
+    const finer = ctx.detail?.finer ?? 1, want = (finer >= SCANNED || (finer >= 1 && !!ctx.detail?.spare)) && !hand;
     if (want && !asked) asked = loadScans(Object.keys(LAYER).map((n) => (n === 'glasshouse' ? null : n))).then(async (scans) => {
       const m = sceneryMaterial(ctx.env, marks, scans), probe = new THREE.Mesh(geometry(new Mesh().arrays()), m); probe.receiveShadow = true;
       await ctx.renderer?.compileAsync?.(probe, ctx.camera, ctx.scene); rich = m;
