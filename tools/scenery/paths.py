@@ -2,7 +2,7 @@
 
 usage: paths.py WORKDIR OUTDIR   writes paths.json; after cover.py
 A path is [kind, half its width, x, z, x, z, ...] in decimetres. kind 0 trodden earth and turf, 1 pale granite gravel,
-2 made up (concrete, paving), 3 tarmac, 4 a track of two ruts with turf between.
+2 made up (concrete, paving), 3 tarmac, 4 a track of two ruts with turf between, 5 bare sand through the dunes.
 """
 import json
 import os

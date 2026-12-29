@@ -11,7 +11,7 @@ import { onWhat } from '../../../src/debug/comment.js';
 import { buildingAt, Picker } from '../../../src/debug/pick.js';
 
 const LENS = 50; // degrees
-const LOW = 1.2; // m the eye keeps above the land and the water
+const LOW = 0.3; // m the eye keeps above the land and the water
 const SHADOWS = 90; // m each way of what is looked at
 const KEYS = { KeyW: [0, 1], ArrowUp: [0, 1], KeyS: [0, -1], ArrowDown: [0, -1], KeyA: [-1, 0], ArrowLeft: [-1, 0], KeyD: [1, 0], ArrowRight: [1, 0] };
 const COLOURS = { poor: 0xe0117f, fair: 0xffb000, good: 0x1f9d55, wrong: 0xff2a1f };
