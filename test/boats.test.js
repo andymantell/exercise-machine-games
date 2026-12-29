@@ -12,7 +12,7 @@ test('every boat in the catalogue is sound, and no two share an id', () => {
 });
 
 test('every model file a boat names is there', () => {
-  for (const b of BOATS) for (const url of [b.model?.url, b.model?.fine, ...b.liveries.map((l) => l.url)]) {
+  for (const b of BOATS) for (const url of [b.model?.url, b.model?.fine, ...b.liveries.flatMap((l) => [l.url, l.fine])]) {
     if (url) assert.ok(existsSync(new URL(`../public/${url}`, import.meta.url)), `${b.id}: public/${url}`);
   }
 });

@@ -6,6 +6,7 @@ def rounded(w, h, r, n=7):  # a rectangle with round corners about the origin
     return [(sx * (w / 2 - r) + r * math.cos(a), sy * (h / 2 - r) + r * math.sin(a)) for sx, sy, a0 in ((1, 1, 0), (-1, 1, 90), (-1, -1, 180), (1, -1, 270)) for a in np.radians(np.linspace(a0, a0 + 90, n))]
 
 class Vessel(Model):
+    font = FONT
     def bend(self, first, where, skip=lambda me: False):  # moves every corner of the parts from number `first` on
         for me in self.parts[first:]:
             if skip(me): continue
@@ -28,6 +29,22 @@ class Vessel(Model):
         for a, b, c in zip(p, p[1:], p[2:]):
             u, w = (a - b), (c - b); k = min(bend, u.length / 2.1, w.length / 2.1); s, e = b + u.normalized() * k, b + w.normalized() * k; out += [(s * (1 - t) ** 2 + b * 2 * t * (1 - t) + e * t * t) for t in np.linspace(0, 1, 6)]
         self.tube(out + [p[-1]], r, mat, 10)
+    def title(self, parts, at, across, up, high, mat, font=None, wide=None, lay=None, on=None):  # parts: (text, height over the line, size), set one after another to `wide` metres in all. lay: a wall that is not flat, and the way it faces: every letter is pressed on to what is there
+        f = self.on(at, across, up); a = V(across).normalized(); x, first, sets = 0.0, len(self.parts), []; wall = on or (self.wall() if lay else None)
+        for t, z, k in parts:
+            n = len(self.parts); self.words(t, f(0, z), across, up, high * k, mat, font or self.font); me = self.parts[n:]; u = [(v.co - f(0, 0)).dot(a) for o in me for v in o.vertices]; x += high * (0.1 if k < 1 else 0.42 if sets else 0); sets.append((me, x - min(u))); x += max(u) - min(u)
+        out = f(0, 0, 1) - f(0, 0)
+        for me, d in sets:
+            for o in me:
+                for v in o.vertices:
+                    q = v.co - f(0, 0); e = q.dot(a); v.co = v.co + a * ((e + d - x / 2) * wide / x - e)
+                    if lay: h = q.dot(out); d2 = V(lay).normalized(); hit = wall.ray_cast(v.co + d2 * 0.6, -d2)[0]; v.co = hit + d2 * (h + 0.002)
+                o.update()
+    def wall(self, first=0):  # everything made so far, to throw rays at
+        from mathutils.bvhtree import BVHTree
+        vs, fs = [], []
+        for o in self.parts[first:]: n = len(vs); vs += [v.co.copy() for v in o.vertices]; fs += [[n + i for i in p.vertices] for p in o.polygons]
+        return BVHTree.FromPolygons(vs, fs)
 
 def lifebuoy(m, at, turn=0.0, axis=(0, 0, 1)):  # 30 inches across: orange, four white bands, a grab line. axis: the way it faces
     c = V(at); q = V((0, 0, 1)).rotation_difference(V(axis)).to_matrix() @ Matrix.Rotation(turn, 3, 'Z'); R, r = 0.29, 0.056; n = 48
@@ -46,3 +63,11 @@ def ensign(m, foot):  # the red ensign on its staff, over the stern: seen there 
         for lo, hi in ((h, 2 * h), (2 * h, h)):
             for mat, w, z in (('marks', 6 * c / 2, 3), ('red', 2 * c / 2, 4)): t = w * 1.118 * 2; strip((t / 2, lo), (x - t / 2, hi), (-t / 2, 0), (t / 2, 0), 14, mat, z)
         for mat, w, z in (('marks', 5 * c, 5), ('red', 3 * c, 6)): strip((0, h * 1.5), (x, h * 1.5), (0, -w), (0, w), 14, mat, z); strip((x / 2, h), (x / 2, 2 * h), (w, 0), (-w, 0), 6, mat, z)
+
+def photos(o, shots, name):  # drawn from where each photograph was taken, to lay over it. After "photos" on the command line, which ones
+    want = sys.argv[sys.argv.index('photos') + 1:]
+    for shot, c, (x0, y0, x1, y1) in shots:
+        if want and shot not in want: continue
+        eye, to, f = V(c[:3]), V(c[3:6]), math.exp(c[6]); w, h = x1 - x0, y1 - y0; k = 1200 / w; picture(o, f'/tmp/s/{name}_{shot}.png', eye, to, 50, 64, 32, 1); s = bpy.context.scene; d = s.camera.data
+        d.sensor_width = 36; d.lens = f / w * 36; d.clip_end = 1000; d.shift_x, d.shift_y = ((x0 + x1) / 2 - c[7]) / w, (c[8] - (y0 + y1) / 2) / w; s.camera.matrix_world = Matrix.Translation(eye) @ ((to - eye).to_track_quat('-Z', 'Y').to_matrix().to_4x4() @ Matrix.Rotation(-c[9], 4, 'Z'))
+        s.render.resolution_x, s.render.resolution_y = 1200, int(h * k); s.cycles.samples = 6; bpy.ops.render.render(write_still=True)

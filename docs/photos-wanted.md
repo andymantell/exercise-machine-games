@@ -220,7 +220,7 @@ buildings. This table is written from it by `tools/photomap/report.mjs`, not by 
 
 - [ ] Alf Jenkins, *Gigs and Cutters of the Isles of Scilly* (1975): a copy to look things up in (gig histories, old race courses).
 - [ ] Which buoys and beacons stood in the 1980s and 90s, from memory or an old chart or almanac.
-- [ ] Voyager of St Martin's: her length, whether she was blue from new, and whether she still runs.
+- [ ] Voyager of St Martin's: her length (16.9 m by the photographs), when she went from navy to the lighter blue (between 2014 and 2017), and whether she still runs.
 
 ## Where to look
 
