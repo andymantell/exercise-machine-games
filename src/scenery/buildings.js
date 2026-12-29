@@ -113,6 +113,17 @@ function wallWithMarks(mesh, { a, b, u0, u1, foot, ya, yb, wall, over, strip, se
   }
 }
 
+// A glasshouse's bones, painted white: its ridge, eaves, end slopes and the bars between the panes.
+function glazing(mesh, k, base) {
+  const mix = (p, q, t) => p.map((v, i) => v + (q[i] - v) * t), up = ([x, y, z]) => [x, y + base + 0.015, z];
+  for (const [a, b, c, d] of roofFaces(k).map((f) => f.map(up))) { // a to b along the eaves, d to c along the ridge
+    const n = Math.max(2, Math.round(Math.hypot(b[0] - a[0], b[2] - a[2]) / 0.75));
+    for (let i = 0; i <= n; i++) mesh.bar(mix(a, b, i / n), mix(d, c, i / n), i % n ? 0.024 : 0.05, LOOK.white, 4);
+    mesh.bar(a, b, 0.05, LOOK.white, 4);
+    mesh.bar(d, c, 0.06, LOOK.white, 4);
+  }
+}
+
 // The frames and glass of the windows read off a photograph, each in the hole wallWithMarks left for it.
 function frames(mesh, p, q, marks, roof) {
   const f = new Frame(p[0], p[1], q[0] - p[0], q[1] - p[1]), m = new Maker(mesh, 2);
@@ -179,6 +190,7 @@ export function addBuilding(mesh, b, level = 1) {
       const over = marks.filter((m) => m.a < u0 + 0.01 && m.z > ts[k] * len - 0.01);
       if (over.length) wallWithMarks(mesh, { a: [ax, az], b: [bx, bz], u0, u1: ts[k] * len, foot: b.foot, ya, yb, wall, over, strip, seed, level });
       else if (wall.hung && side > 1 && Math.min(ya, yb) > first + 0.5) { strip(b.foot, b.foot, first, first, wall); strip(first, first, ya, yb, wall.hung); }
+      else if (wall === WALLS.glass) { const y = Math.min(ya, yb, b.base + 0.5); strip(b.foot, b.foot, y, y, WALLS.concrete); strip(y, y, ya, yb, wall); } // glass stands on a low wall, which goes down with the ground
       else strip(b.foot, b.foot, ya, yb, wall);
     }
     if (level > 1 && marks.length) frames(mesh, p, q, marks, (u) => { let k = 1; while (k < ts.length - 1 && ts[k] * len < u) k++; return b.base + height[k - 1] + ((height[k] - height[k - 1]) * (u / len - ts[k - 1])) / (ts[k] - ts[k - 1] || 1); });
@@ -186,6 +198,7 @@ export function addBuilding(mesh, b, level = 1) {
   innerWalls(mesh, b, wall.hung ?? wall, seed);
   if (level > 1 && COVERS.glass !== cover) trim(mesh, b, (x, z) => within(b.outline, x, z), hash(b.id + 17), b.trim);
   for (const k of b.blocks) for (const f of roofFaces(k)) mesh.poly(f.map(([x, y, z]) => [x, y + b.base, z]), { ...(k.cover ?? cover), seed: 1 + (seed % 254) });
+  if (level > 1 && COVERS.glass === cover) for (const k of b.blocks) if (k.roof === 1) glazing(mesh, k, b.base);
   for (const d of read) readDormer(new Maker(mesh, level), d, b, top, cover);
   made?.add?.(new Maker(mesh, level), b);
   for (let i = 0; i < dormers.length; i += 5) { // x, z from the first corner, the way it faces, width, top above the base

@@ -170,3 +170,27 @@ def fit(u, v, h, length, width):
             if 0.12 < pitch < 1.7 and eave > 0.8 and rms + penalty < best["rms"]:
                 best = dict(roof=name, turn=turn, eave=float(eave), ridge=float(ridge), rms=rms + penalty)
     return best
+
+
+def glazed(cx, cz, angle, length, width, roof):
+    """A glasshouse's roof. The survey's laser goes through glass and comes back off the plants and the floor, so what fit() makes of it is a box or a
+    low hip. A glasshouse is a run of gables along its longer side: low walls, slopes near 28 degrees (P224 and P54 show both at Higher Town), and more
+    than one ridge side by side when it is wide. What the survey did find of that shape is kept. Returns blocks as place.py keeps them."""
+    odd = roof["turn"] % 2 == 1
+    along, across = (width, length) if odd else (length, width)
+    pitch = (roof["ridge"] - roof["eave"]) / (across / 2)
+    if roof["roof"] == "gable" and along >= across * 0.95 and across < 10 and 0.3 < pitch < 0.62 and 1.2 < roof["eave"] < 2.75:
+        return [(cx, cz, angle, length, width, roof)]
+    odd = width > length
+    along, across = max(length, width), min(length, width)
+    spans = 1 if across < 10 else round(across / 6.4)
+    w = across / spans
+    eave = 2.0 if w > 5 else 1.8 if w > 3 else 1.6
+    new = dict(roof="gable", turn=1 if odd else 0, eave=eave, ridge=eave + w / 2 * 0.54, rms=roof.get("rms"))
+    out = []
+    for k in range(spans):
+        s = (k - (spans - 1) / 2) * w                       # along the short side, which is the block's u when it is odd
+        du, dv = (s, 0) if odd else (0, s)
+        x, z = cx + du * np.cos(angle) - dv * np.sin(angle), cz + du * np.sin(angle) + dv * np.cos(angle)
+        out.append((x, z, angle, w if odd else length, width if odd else w, new))
+    return out
