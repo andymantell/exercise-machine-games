@@ -111,7 +111,7 @@ python3 tools/photomap/build_map.py WORK DSM.tif tools/photomap/page/map.json   
 npx vite build --config tools/photomap/vite.config.js
 ```
 
-**A photo lined up by hand.** "Save and tell Claude" keeps the `view` and wakes Claude as a comment does, with the photo's id. Take the view
+**A photo lined up by hand.** Save keeps the `view` with `by: 'you'`. It wakes nobody, as each one cost Andy credits (2026-12-29): whoever lines photos up lists the ones by Andy when they start. Take the view
 as a first guess, fit it closer (below) with any `links` on that photo as ties, and set `status` as you go.
 
 **The arrows** (Andy, 2026-12-29: "instead of numbers, let's have little arrows joining the two"). Each match is an arrow from its dot on the photo to
