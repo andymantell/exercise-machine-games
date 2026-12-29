@@ -319,7 +319,8 @@ Trees, bushes and hedges within 90 m, and the bushes in the Karma hotel's garden
 with a trunk and limbs. Farther off they stay the lumps of `plants.js`, which fold away inside that distance but still cast the shadows. A plant
 more than 16 times its own radius away has fewer, bigger cards. At most 1,100 are drawn, times `finer` (`src/app/detail.js`). It adds up to about
 2 million triangles where hedges and trees are thick. Bushes grow in upright shoots with dark hollows between, and each bush of a hedge is silvery, dark or yellow-green
-by chance (`shrub()` in `plants.js`), in shares judged from the photograph of Par Beach. The kinds of leaf, their size and colours are judged by eye, not taken from
+by chance (`shrub()` in `plants.js`), in shares judged from the photograph of Par Beach. Hedges are clipped walls (`wall()`), dark on their flat sides and lit along the top, where the
+map and the laser survey have them; the stretches let go into bushes (about a quarter, more on St Agnes) are made up. The kinds of leaf, their size and colours are judged by eye, not taken from
 any one species; where the plants stand, and how tall and wide they are, comes from the laser survey as before.
 
 ## Grass close to (`src/scenery/grass.js`)
