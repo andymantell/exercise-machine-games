@@ -2,9 +2,10 @@
 import { GIGS } from './gigs/index.js';
 import { FERRIES } from './ferries/index.js';
 import { SCILLONIANS, FREIGHT } from './scillonians/index.js';
+import { LAUNCHES } from './lyonesse/index.js';
 import { inService } from './schema.js';
 
-export const BOATS = [...GIGS, ...FERRIES, ...SCILLONIANS, ...FREIGHT];
+export const BOATS = [...GIGS, ...FERRIES, ...SCILLONIANS, ...FREIGHT, ...LAUNCHES];
 export const boat = (id) => BOATS.find((b) => b.id === id) ?? null;
 export const boatsIn = (year, kinds = null) => BOATS.filter((b) => inService(b, year) && (!kinds || kinds.includes(b.kind)));
 export * from './schema.js';

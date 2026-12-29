@@ -10,6 +10,7 @@ import { createGeography } from './scilly/index.js';
 import { createScenery } from './scenery/index.js';
 import { loadBoat, setWorld } from './boats/load.js';
 import { createScillonian } from './boats/scillonians/traffic.js';
+import { createLyonesse } from './boats/lyonesse/launch.js';
 import { Course, TRAINING } from './race/courses.js';
 import { PacedCrew, fieldWatts, matchUp, seeded } from './race/field.js';
 import { dayWords } from './race/when.js';
@@ -84,6 +85,8 @@ async function start() {
 
   const scillonian = createScillonian(ctx, sea);
   scene.add(scillonian.group);
+  const lyonesse = createLyonesse(ctx, sea);
+  scene.add(lyonesse.group);
 
   const machine = new Machine();
   if (q.has('auto')) machine.auto = true;
@@ -127,13 +130,14 @@ async function start() {
   };
   const sessionUi = sessionPanel($('#session'), () => workout?.skip());
 
-  ctx.traffic = () => fleet && { race: fleet.race, launches: fleet.spectators?.boats.map((b) => b.hull) ?? [], ship: scillonian.ship }; // for the lifeboat (scenery/lifeboat.js)
+  ctx.traffic = () => fleet && { race: fleet.race, launches: [...(fleet.spectators?.boats.map((b) => b.hull) ?? []), ...(lyonesse.group.visible ? [lyonesse.hull] : [])], ship: scillonian.ship }; // for the lifeboat (scenery/lifeboat.js)
   // Put gigs on the water. pick: from raceMenu, or the same shape with a course of our own.
   const launch = async (pick, entries) => {
     year = ctx.year = pick.year; ctx.lifeboats = q.get('lifeboats') ?? pick.lifeboats;
     if (JSON.stringify(pick.sea) !== JSON.stringify(sea.conditions)) await sea.setConditions(pick.sea);
     const course = new Course(pick.course);
     await scillonian.begin({ year, date: pick.sea.date, time: pick.sea.time, racing: !!pick.level });
+    await lyonesse.begin({ year, date: pick.sea.date, time: pick.sea.time, level: pick.sea.tide.level });
     await Promise.all(entries.map(async (e) => {
       e.model = await loadBoat(e.boat, year);
       e.hull = createHull({ ...e.boat.dims, mass: e.boat.mass ?? 950 }); // kg with her crew; estimated unless she has her own
@@ -300,6 +304,7 @@ async function start() {
     geography.update(camera, dt, sea, time);
     scenery.update(camera, dt, sea, time); meter.mark('islands');
     scillonian.update(dt, time, hull);
+    lyonesse.update(dt, time, [...race.boats.map((b) => b.hull), ...(spectators?.boats ?? []).map((b) => b.hull), ...(scillonian.ship.speed > 0.3 ? [scillonian.ship] : [])]);
     sea.update(dt, time, camera); meter.mark('ship and sea');
     sound.set(0, Math.abs(player.crew.speed));
 
@@ -323,7 +328,7 @@ async function start() {
   const bench = timed ? createBench({ renderer, meter, detail, gpuName, camera, tour: q.has('bench'), sea: () => sea.conditions.name, build: __BUILD__, look: (place) => fly.begin(place) }) : null;
   const picker = new Picker({ camera, scene, sea, geography, scenery, year: () => year, named: () => [
     ...fleet.race.boats.map((b) => [b.model, b.boat.name]), ...(fleet.spectators?.boats ?? []).map((b) => [b.model, b.boat.name]),
-    [fleet.crews.group, 'a crew'], ...(fleet.marks ? [[fleet.marks.group, 'a race mark']] : []), [scillonian.group, scillonian.ship.boat?.name ?? 'the Scillonian'],
+    [fleet.crews.group, 'a crew'], ...(fleet.marks ? [[fleet.marks.group, 'a race mark']] : []), [scillonian.group, scillonian.ship.boat?.name ?? 'the Scillonian'], [lyonesse.group, 'Lyonesse Lady'],
     ...geography.group.children.map((o) => [o, o.name === 'land' ? 'the ground' : 'marks']),
     ...scenery.group.children.map((o) => [o, { plants: 'a tree or hedge', rocks: 'a rock' }[o.name] ?? o.name]),
   ] });
@@ -363,7 +368,7 @@ async function start() {
     if (e.code === 'KeyL') { const on = sea.solve(); say(on === null ? 'This machine cannot solve the water' : on ? 'Live water round you' : 'Live water off', 'info'); }
   });
   if (q.has('fly')) fly.begin(q.get('fly').split(',').map(Number));
-  window.__game = { fly, comments, review, ctx, geography, scenery, sea, scillonian, machine, controls, frame, get fleet() { return fleet; }, get hull() { return fleet.player.hull; }, finish, get time() { return time; }, get workout() { return workout; } };
+  window.__game = { fly, comments, review, ctx, geography, scenery, sea, scillonian, lyonesse, machine, controls, frame, get fleet() { return fleet; }, get hull() { return fleet.player.hull; }, finish, get time() { return time; }, get workout() { return workout; } };
   frame();
   window.__ready = true;
 }
