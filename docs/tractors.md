@@ -1,11 +1,11 @@
 # Tractors on St Martin's
 
 Two tractors that stood by the campsite, and the trailer that carried the campers' bags. Models: `tools/close/tractor.py` (the Zetor) and `tools/close/ford.py`
-(the Ford and the trailer); places: `PLACES` in `src/scenery/close.js`. The photographs they are read from are private and are not in the repository.
+(the Ford and the trailer), `bags.py`; places: `PLACES` in `src/scenery/close.js`. The photographs they are read from are private and are not in the repository.
 
 | Thing | Where | Which one, and how sure |
 |---|---|---|
-| `zetor` | the gap in the dunes below the campsite | An old Zetor, most likely a 3011 (1960 to 1967). The wheelbase read off three photographs rules out the 2011 but not the 4011; the height of the steering wheel and the tyre sizes favour the 3011. The plate on the bonnet can't be read |
+| `zetor` | by the road at the campsite's entrance, across the drive from its sign | An old Zetor, most likely a 3011 (1960 to 1967). The wheelbase read off three photographs rules out the 2011 but not the 4011; the height of the steering wheel and the tyre sizes favour the 3011. The plate on the bonnet can't be read |
 | `ford` | the landward end of Lower Town Quay, facing up the slip | A Ford 1920 with a cab (the number is on the bonnet). Built from 1987, so it is not there in earlier years |
 | `bagtrailer` | hitched to it | A galvanised box trailer with a mesh cage. The faded name on its side is read as "Lizard Trailers"; that is uncertain |
 
@@ -31,9 +31,12 @@ Published sizes came first, then the photographs were solved together (camera pl
 
 ## Where they stand
 
-- **Zetor.** The skyline in the photograph gives the direction (about 200 degrees) but not how far along the beach. OpenStreetMap has one vehicle track crossing the dunes to this
-  beach, at the one clear notch in the laser survey, so she stands there. The slope she sits on in the photograph (about 11 degrees nose up) agrees with the survey there (11).
-  A second photograph, of her between stacks of pots, was lined up on its own and looks along a line that passes about 5 m from this spot.
+- **Zetor.** By the road at the entrance, on the other side of the drive from the campsite's sign, as remembered (2026-12-29). The exact spot is judged: the open corner between the road and the
+  first of the hedge on that side, which is the only room there. Which way she faced is judged too. She was photographed another time in the gap in the dunes below the campsite, and first stood there in the game.
+- **Pots, rope and buoys.** In that gap, either side of the track, as in the photograph of her between them. OpenStreetMap has one vehicle track crossing the dunes to this beach, at the one clear
+  notch in the laser survey. Their places come from the camera's place, solved from the tractor: good to about 0.3 m for the nearer stack, less for the far side. The pots are the Par Beach creel
+  (`gear.py`) a quarter larger. New there: `hank` (rope hung in loops) and `portbuoy` (lettered SC, for Scilly; the numbers after it can't be read, so there are none).
+- **Bags.** `bags.py`, a load of its own in the trailer. Those against its right side and back doors are read off the photograph; the left side is judged, from the same kinds and colours.
 - **The sand in the gap** is a path of its own kind (`paths_traced.json`, kind 5): loose sand from bank to bank with no turf between the ruts. Marram is taller and greener, with straw among it, from the same photograph.
 - **Ford and trailer.** This is where the Ford used to be parked, as remembered. They stand at its landward end because the seaward end is narrow and covers at high water.
 
@@ -41,4 +44,4 @@ They have their ground written in (`y`, `rise`, `lean`), because the heights kno
 
 ## Left out
 
-The drop-side trailer by the barn, the strap lying on the sand by the Zetor, the red tractor behind her, the pots, ropes and buoys stacked beside her, the bags in the trailer, and the red slurry tanker the Ford is hitched to in one photograph.
+The drop-side trailer by the barn, the strap lying on the sand by the Zetor, the red tractor behind her, and the red slurry tanker the Ford is hitched to in one photograph.
