@@ -85,3 +85,31 @@ Her sister 52-25 *A.J.R. & L.G. Uridge* (ON 1086) was in the relief fleet from 1
 | Names, numbers, dates | RNLI journals 451, 478 and 514; Wikipedia, "Arun-class lifeboat" and "St Mary's Lifeboat Station" |
 
 Judged: breadths, and the hull under water; the port side forward and the fore deck, from sister boats; loose gear on deck; how often the relief boat was there. Her stern probably carried lettering; no photograph shows it, so there is none (L3 in `photos-wanted.md`). The RNLI's own drawings of the class (16M/8821/A, 16M/10689/A) exist but were not found online.
+
+## The boats before 1981
+
+They were kept in the boathouse at Carn Thomas and went down its slip, so they did not lie in the Pool. The game puts each on a berth there in her own years, so that she can be seen: two rows ahead of where the Arun lay later (`row` in `src/scenery/lifeboat.js`). The berths are ours, not history.
+The race menu's years start in 1963, so it has a choice under "Lifeboats in the harbour": that year's boat, or all of them together (`?lifeboats=all`). Older years are reached with `?year=`. They go on shouts as the later boats do, at their own speeds, with no blue light and a crew in dark oilskins.
+
+### Cunard, 1930 to 1953
+
+ON 728, a 45 ft 6 in Watson with a cabin, 13.87 by 3.81 m, two 40 hp engines, 8.5 knots. Model: `tools/close/cunard.py`.
+
+| What | From |
+|---|---|
+| Hull, decks, cockpits, shelters, casing, funnel, every fitting's place | the general arrangement and eight cross sections of the class in *The Life-Boat*, March 1933, pp. 27 to 30. Sections were read every 10 cm of height, good to about 2 cm |
+| Colours and materials | the builder's model of the class of about 1925 at Royal Museums Greenwich (SLR1459) |
+| Name, emblem, white stanchions, mast lowered, three fenders over the side, the crew's dress | a photograph of her at sea off Scilly in the 1930s, Cornish Memory WAT_16_049 |
+
+Judged: the name's letters and their colour, for the photograph is black and white; the lifebuoy; the propellers' shape; dials and small gear in the cockpit. The drawing is of the class, so her own changes in 23 years are not known.
+
+### Elsie, 1919 to 1930
+
+ON 648, a 45 ft Watson, 13.72 by 3.81 m, one 60 hp Tylor engine, about 8 knots. Model: `tools/close/elsie.py`. In 1930, the year she left, the game shows Cunard.
+
+| What | From |
+|---|---|
+| Everything above the water, and colours | five photographs of a model of the class of about 1919, Royal Museums Greenwich (SLR1447), measured off its side view: good to about 5 cm along and 10 cm in height |
+| Hull under water, breadth along her length | Cunard's sections: same designer, same breadth, 15 cm longer. No lines of her own type were found |
+
+Judged: her name's place and letters, taken as Cunard's; the sails furled; the gear in the well. No photograph of Elsie herself was found.
