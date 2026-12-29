@@ -79,6 +79,7 @@
   {"from": "St Martin's campsite, photographs of 2011 to 2018 (P726, P727, P758, P777, P785) and the laser survey: the field behind the dunes, drier", "kind": "field", "colour": [0.098, 0.115, 0.044], "ring": [[1894, -6052], [1960, -6052], [1986, -6046], [1995, -6032], [1992, -6014], [1920, -6016], [1894, -6014]]},
   {"from": "St Martin's campsite, photographs of 2011 to 2018 (P726, P727, P758, P777, P785) and the laser survey: bracken on the bank between the two", "kind": "bracken", "colour": [0.06, 0.092, 0.032], "ring": [[1894, -6069], [1960, -6069], [1974, -6073], [1978, -6060], [1968, -6052], [1894, -6053]]},
   {"from": "The barns by the road above St Martin's campsite (P729): ferns and weeds on the bank beside the yard", "kind": "bracken", "colour": [0.055, 0.082, 0.03], "ring": [[1902.4, -6183.4], [1905, -6181.6], [1910, -6181], [1914, -6184], [1913, -6194], [1902, -6192]]},
-  {"from": "The crops beside the campsite path on St Martin's, an older photograph (P957): dark sandy soil under them", "kind": "garden", "colour": [0.105, 0.08, 0.055], "ring": [[1927.6, -6128], [1935.2, -6128], [1935.6, -6107], [1928.2, -6107]]}
+  {"from": "The crops beside the campsite path on St Martin's, an older photograph (P957): dark sandy soil under them", "kind": "garden", "colour": [0.105, 0.08, 0.055], "ring": [[1927.6, -6128], [1935.2, -6128], [1935.6, -6107], [1928.2, -6107]]},
+  {"from": "The sand by the old quay at Hugh Town, St Mary's, seen dry in a photograph (P204): the satellite has it dark for its boats, chains and wet", "kind": "sand", "ring": [[178, -746], [205, -748], [236, -744], [252, -704], [240, -674], [216, -655], [198, -662], [186, -690]]}
 ]
 }

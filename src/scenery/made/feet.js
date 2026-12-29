@@ -1,4 +1,4 @@
-// Where the laser survey runs the ground up over the foot of a building at the back of a beach: the land is drawn at `floor` inside each ring (quays.js, carver).
+// Where the laser survey runs the ground up over the foot of a building at the back of a beach: the land is drawn at `floor` inside each ring (scilly/carve.js).
 import { SEA_WALLS } from './newgrimsby.js';
 
 // New Grimsby's sea wall stands where the survey draws a slope from the road to the sand: a strip under it, so the sand runs up to its foot.

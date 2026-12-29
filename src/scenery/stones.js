@@ -43,7 +43,7 @@ vec3 form(vec3 q, vec3 size, float round_, float id) {
   q /= max(max(abs(q.x), abs(q.y)), abs(q.z)); float least = min(size.x, min(size.y, size.z)), r = max(0.02, round_ * least), t0 = ${ROUND};
   vec3 core = size - r, s = sign(q), a = abs(q), d = max(a - t0, 0.0) / (1.0 - t0), p = s * core * min(a / t0, 1.0) + normalize(s * d + 1e-5) * r * step(1e-4, dot(d, d));
   float egg = step(0.998, round_); // the great single boulders
-  p = mix(p, normalize(q) * size * 1.12, 0.10 + 0.42 * round_ * round_ + 0.33 * egg);
+  p = mix(p, normalize(q) * size * 1.12, 0.10 + 0.42 * round_ * round_ + 0.45 * egg);
   vec3 u = p / size, k = vec3(hash1(id), hash1(id + 1.7), hash1(id + 3.1)) - 0.5, m = vec3(hash1(id + 4.3), hash1(id + 5.9), hash1(id + 7.7)) - 0.5;
   p.y *= 1.0 + (0.62 * k.x * u.x + 0.62 * k.y * u.z) * step(0.0, u.y); p.xz *= 1.0 - u.y * (0.10 + 0.34 * vec2(k.z, m.x)); p.x *= 1.0 + 0.5 * m.y * u.z; p.z *= 1.0 + 0.5 * m.z * u.x;
   p.xz += p.zx * vec2(0.5 * (hash1(id + 9.1) - 0.5), 0.0);
@@ -158,7 +158,7 @@ function weedMaterial(env, noise, kinds, bed, reach) {
         if (look.z > ${CAST - 0.5}) { // thrown up on the sand: nowhere else, and in the strand lines only where ground.js draws one, by the same sums
           vec2 xz = there.xz; vec4 mid = textureLod(uNoise, xz * 0.031, 0.0), broad = textureLod(uNoise, xz * 0.0071, 0.0), close = textureLod(uNoise, xz * 0.17, 0.0);
           vec2 to = xz + (vec2(mid.r, broad.r) - 0.5) * 9.0 + (vec2(close.r, close.b) - 0.5) * 3.0; float kind = floor(textureLod(uKinds, (to - vec2(${COVER.X0}.0, ${COVER.Z0}.0)) / ${COVER.SIZE}.0, 0.0).r * 255.0 + 0.5), on = kind == 1.0 ? 1.0 : 0.0;
-          if (look.z > ${BED - 0.5}) on = kind == 15.0 ? smoothstep(-0.02, 0.05, close.b * 0.45 + mid.b * 0.35 + mid.r * 0.3 - ${WEEDY('(xz - vec2(' + COVER.X0 + '.0, ' + COVER.Z0 + '.0)) / ' + COVER.SIZE + '.0')}) : 0.0; // as ground.js does
+          if (look.z > ${BED - 0.5}) on = kind == 15.0 || kind == 3.0 ? smoothstep(-0.02, 0.05, close.b * 0.45 + mid.b * 0.35 + mid.r * 0.3 - ${WEEDY('(xz - vec2(' + COVER.X0 + '.0, ' + COVER.Z0 + '.0)) / ' + COVER.SIZE + '.0')}) : 0.0; // as ground.js does
           else if (look.z > ${LINE - 0.5}) {
             float rise = max(0.02, look.y / 1020.0), off = (0.5 + look.x * 0.01) / rise + (mid.b - 0.5) * 2.6 + (close.r - 0.5) * 1.1, lines = 0.0; lean = vec2(0.0);
             lines = max(lines, (1.0 - smoothstep(0.25, 0.95, abs(off - 1.32 / rise))) * smoothstep(0.36, 0.5, close.b * 0.6 + mid.r * 0.4));
@@ -226,10 +226,10 @@ export async function createStones(ctx) {
   }
   // Whether bare rock is drawn at a place in the world. fresh: the corners of squares that have come in, for whoever plants things to take away.
   const rocky = (x, z) => { const i = Math.floor(x / 256), j = Math.floor(z / 256), b = squares.get(`${i + 40}_${j + 40}`)?.bare; return !!b?.[Math.floor(z - j * 256) * 256 + Math.floor(x - i * 256)]; };
-  // Where a square has beds of weed, a byte every 4 m, for blocks.js.
-  const beds = (x, z) => { const n = 64, out = new Uint8Array(n * n); for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) out[j * n + i] = kindAt(x + i * 4 + 2, z + j * 4 + 2) === 15 ? 1 : 0; return out; };
+  // Where a square has beds of weed (1), shingle (2) and rock (3), a byte every 4 m, for blocks.js.
+  const beds = (x, z) => { const n = 64, out = new Uint8Array(n * n); for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) out[j * n + i] = { 15: 1, 2: 2, 3: 3 }[kindAt(x + i * 4 + 2, z + j * 4 + 2)] ?? 0; return out; };
   return {
-    beds, fresh, on: rocky, group, material: stuff, put, drop, has: (name) => squares.has(name), shows: (name) => !!squares.get(name)?.group.visible, show: (name, v) => { const s = squares.get(name); if (s) s.group.visible = v; },
+    beds, loose: null, fresh, on: rocky, group, material: stuff, put, drop, has: (name) => squares.has(name), shows: (name) => !!squares.get(name)?.group.visible, show: (name, v) => { const s = squares.get(name); if (s) s.group.visible = v; },
     settle: async () => { if ((ctx.detail?.finer ?? 1) >= FINE) await fetchScans(); },
     // most: no finer than this, whatever the detail is set to.
     update(camera, most = Infinity) {
