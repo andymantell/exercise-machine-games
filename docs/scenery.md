@@ -366,10 +366,16 @@ the boats' own lengths, so they are good to about a metre near it and several fu
 are the makers' names. The earth cliff (`CLIFF`) stands on the step in the laser survey; the photograph shows its southern 30 m, the rest is **judged** to be the same. `gone` in `trees_traced.json` takes
 away the bushes the survey's step was taken for.
 
-The **campsite's path** is as an older photograph (P957) has it, two ruts worn to sand (kind 7 in `paths.py`; a traced path marked `instead` also takes the place
-of the map's lane), and not the concrete of the 2010s; the entrance above it keeps its concrete. The hedge beside it is escallonia (`BLOOM` in `src/scenery/plants.js`), and the
-crop comes from `rows` in `gardens.json`. **Judged:** how far the crop ran to the north, and the marigolds' places. A short hedge across the path, in the
-laser survey, is left out (`GONE` in `plants.py`), since the photograph shows none. Trees younger than the survey are in `trees_traced.json`. A
+The **campsite's path** is ribbed concrete all the way down to the end of the hedge round the lawn (P726, P727), where it stops at the grass. Until 29 December
+2026 the lower half was drawn as two sandy ruts beside a crop, as an older photograph (P957) has it; the project's owner chose the concrete and the hedge of the 2010s. (Kind 7
+in `paths.py`, and `rows` of crops in `gardens.json`, still draw the older look if it is wanted.) The hedge beside it is escallonia (`BLOOM` in `src/scenery/plants.js`).
+The gap in the hedge is 1.7 m, from P726 and P764 (`GREW` in `plants.py`). **Judged:** the last metre or two of the concrete.
+
+**Lanes lie level from side to side.** The laser survey takes the banks beside St Martin's concrete lanes into its cells, so a lane drawn on it leaned by up to 1 in 7.
+`tools/scilly/level_lanes.py` sets the ground under each to the height along its middle, in the 2 m and the 1 m heights, and moves the hedges, trees and walls beside it by as much.
+Run it after the terrain or the paths are made again, then `node tools/close/rest.mjs`. At the Old Stable (P730, P851) the lane's line was moved a metre to run by its wall.
+
+Trees younger than the survey are in `trees_traced.json`. A
 model with a wall of separate stones wants `STONES=1` for `mid.mjs`. The toilet block, the barn and the stone shelter are such models too.
 
 **Middle Town** is from nine photographs (P291, P390, P714, P737, P747, P754, P755, P832, P833; 2010 to 2019), the map's outlines and the laser survey's roofs. The boarded shed and the glasshouse

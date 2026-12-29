@@ -106,10 +106,14 @@ for i, r in enumerate(found):
                 add = np.array([[*to, *r[-1 if last else 0, 2:]]])
                 r = found[i] = np.vstack([r, add] if last else [add, r])
                 joined += 1
-# Newer than the photograph a place is drawn from: x from, x to, z from, z to. The end of the hedge between the campsite's path and field on St Martin's (P957),
-# and the one across the camping field, which was one open field in the older photographs the campsite is drawn from.
-GONE = [(1928, 1938.6, -6110, -6105), (1914, 1918.5, -6048, -6019)]
+# Newer than the photograph a place is drawn from: x from, x to, z from, z to. The hedge across the camping field, which was one open field in the older photographs the campsite is drawn from.
+GONE = [(1914, 1918.5, -6048, -6019)]
+# (The low hedge along the lane by the campsite's entrance, from (1950, -6187) to (1931, -6179.5), was moved 1 m towards the lane and made 1.5 m high in hedges.bin itself, from P721.)
+# Where photographs have a hedge's end elsewhere: from the first place to the second, less and less over so many metres. St Martin's campsite: the gap beside it is under 2 m in P726, P764 and P727.
+GREW = [((1930.5, -6152.0), (1933.0, -6153.2), 14)]
 for r in found:
+    for a, b, over in GREW:
+        if np.hypot(*(r[0, :2] - a)) < 1: r[:, :2] += (np.array(b) - r[0, :2]) * (1 - np.hypot(*(r[:, :2] - r[0, :2]).T) / over).clip(0)[:, None]; r[:4, 3] = r[:4, 3].clip(1.8)
     r = r[~np.any([(r[:, 0] > a) & (r[:, 0] < b) & (r[:, 1] > c) & (r[:, 1] < d) for a, b, c, d in GONE], 0)]  # only ever the end of a run
     if len(r) < 2:
         continue
