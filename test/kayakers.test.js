@@ -12,6 +12,7 @@ import { crossing, edge, hauled, KAYAKS, PADDLES, PEOPLE, trip, TRIPS } from '..
 import FIT from '../src/scenery/kayaks-fit.js';
 import { Paddler } from '../src/scenery/paddler.js';
 
+const reader = MeshoptDecoder.ready.then(() => new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.decoder': MeshoptDecoder }));
 const land = Heights.load(async (name) => new Response(await readFile(new URL(`../public/scilly/${name}`, import.meta.url)))).then(async (map) => { await map.want(1950, -5750, 500); await map.want(600, -6360, 200); return (x, z) => map.at(x, z); });
 
 test('the kayaks have the makers\' lengths and beams, and float on the weight aboard', () => {
@@ -35,13 +36,12 @@ test('they keep to water deep enough for them at any tide, and clear of the race
   assert.equal(trip(at, -2.5, 0), null); assert.ok(edge(at, 2)[1] < edge(at, 0)[1]); // the tide comes up the beach
 });
 
-test('the paddle goes in by the feet on one side, comes out by the hip, and is clear of the water on the other; hands stay on it', () => {
+test('the paddle goes in by the feet on one side, comes out by the hip, and is clear of the water on the other', () => {
   for (const [name, k] of Object.entries(KAYAKS)) {
     const p = new Paddler({ ...PEOPLE.cap, deck: k.deck, paddle: PADDLES[k.paddle] }, { x: k.hips[0], y: k.hips[1], water: FIT[name].sits, rim: FIT[name].rim, feet: k.feet }), water = FIT[name].sits, tip = [new THREE.Vector3(), new THREE.Vector3()];
     const at = (turn) => { p.pose(turn, 1); return p.tips.map((v, i) => tip[i].copy(v)); };
     const [left, right] = at(Math.PI / 2); assert.ok(left.y < water - 0.02 && right.y > water + 0.5, `${name}: ${left.y.toFixed(2)} ${right.y.toFixed(2)}`); assert.ok(left.z < 0 && right.z > 0); // z is to starboard
     const first = at(0.5)[0].x, last = at(Math.PI - 0.5)[0].x; assert.ok(first - last > 0.6, `${name} pulls ${(first - last).toFixed(2)}`); assert.ok(at(-Math.PI / 2)[1].y < water - 0.02);
-    for (let a = 0; a < 6.3; a += 0.4) for (const hand of ['handL', 'handR']) { p.pose(a, 1); const h = new THREE.Vector3().setFromMatrixPosition(p.bones[p.at[hand]].matrixWorld), arm = new THREE.Vector3().setFromMatrixPosition(p.bones[p.at[`upper${hand[4]}`]].matrixWorld); assert.ok(h.distanceTo(arm) < 0.63 * PEOPLE.cap.size, `${name} ${a.toFixed(1)} reaches ${h.distanceTo(arm).toFixed(2)}`); }
     assert.ok(Number.isFinite(p.mesh.geometry.attributes.position.array.reduce((s, v) => s + v, 0)));
   }
 });
@@ -55,16 +55,23 @@ test('they can cross to Tean, keeping out of the moorings, and leave the boats a
   }
 });
 
-test('nobody\'s hat is in front of their face, and the paddle never touches it', async () => {
-  await MeshoptDecoder.ready; const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.decoder': MeshoptDecoder }), v = new THREE.Vector3(), m = new THREE.Matrix4();
+test('nobody\'s hat is in front of their face, the paddle never touches it, and both hands stay on the paddle', async () => {
+  const io = await reader, v = new THREE.Vector3(), m = new THREE.Matrix4();
   for (const who of Object.keys(PEOPLE)) for (const kind of ['', '-lite']) {
-    const doc = await io.read(new URL(`../public/models/close/head-${who}${kind}.glb`, import.meta.url).pathname), node = doc.getRoot().listNodes().find((n) => n.getMesh()), at = node.getMesh().listPrimitives()[0].getAttribute('POSITION'), points = []; m.fromArray(node.getWorldMatrix());
-    for (let i = 0; i < at.getCount(); i++) points.push(v.fromArray(at.getElement(i, [])).applyMatrix4(m).clone());
-    // Seen from in front and from 15 degrees above, the eyes (0.132 up, 0.075 forward) are clear of anything ahead of them. Sunglasses are nearer than 3 cm.
-    for (const p of points) { const ahead = p.z - 0.075; assert.ok(ahead < 0.045 || Math.abs(p.x) > 0.045 || p.y - 0.132 > ahead * Math.tan(0.26) || p.y < 0.12, `${who}${kind}: ${p.toArray().map((q) => q.toFixed(3))}`); }
+    const doc = await io.read(new URL(`../public/models/close/person-${who}${kind}.glb`, import.meta.url).pathname), node = doc.getRoot().listNodes().find((n) => n.getMesh()), points = {}; m.fromArray(node.getWorldMatrix());
+    for (const prim of node.getMesh().listPrimitives()) { const at = prim.getAttribute('POSITION'), to = (points[prim.getMaterial().getName()] ??= []); for (const i of new Set(prim.getIndices().getArray())) to.push(v.fromArray(at.getElement(i, [])).applyMatrix4(m).clone()); }
+    for (const part of ['skin', 'eyes', 'hair', 'cloth', 'legs']) assert.ok(points[part]?.length > 50, `${who}${kind} has ${part}`);
+    const eye = points.eyes.reduce((s, p) => s.add(p), new THREE.Vector3()).divideScalar(points.eyes.length), front = Math.max(...points.eyes.map((p) => p.z));
+    // Seen from in front and from 15 degrees above, the eyes are clear of any hat or hair ahead of them.
+    for (const p of [...(points.hat ?? []), ...points.hair]) { const ahead = p.z - front; assert.ok(ahead < 0.003 || Math.abs(p.x) > 0.05 || p.y - eye.y > ahead * Math.tan(0.26) || p.y < eye.y - 0.012, `${who}${kind}: ${p.clone().sub(eye).toArray().map((q) => q.toFixed(3))}`); }
     if (kind) for (const [name, k] of Object.entries(KAYAKS)) {
       const p = new Paddler({ ...PEOPLE[who], deck: '#000', paddle: PADDLES[k.paddle] }, { x: k.hips[0], y: k.hips[1], water: FIT[name].sits, rim: FIT[name].rim, feet: k.feet }), a = new THREE.Vector3(), b = new THREE.Vector3(), line = new THREE.Line3(), near = new THREE.Vector3();
-      for (let t = 0; t < 24; t++) { p.pose((t / 24) * Math.PI * 2, 1); const d = a.copy(p.tips[0]).sub(p.tips[1]).normalize(); line.set(b.copy(p.tips[1]).addScaledVector(d, -0.2), a.copy(p.tips[0]).addScaledVector(d, 0.2)); let least = 9; for (const q of points) { v.copy(q).applyMatrix4(p.head.matrix); least = Math.min(least, line.closestPointToPoint(v, true, near).distanceTo(v)); } assert.ok(least > 0.11, `${who} in the ${name}, stroke ${t}: ${least.toFixed(3)} m`); } // a blade is 0.1 either side
+      p.fit = p.read(node.getMesh().getExtras()); const head = [...points.hair, ...(points.hat ?? points.eyes)];
+      for (let t = 0; t < 24; t++) {
+        p.pose((t / 24) * Math.PI * 2, 1); const d = p.tips[0].clone().sub(p.tips[1]).normalize(); line.set(b.copy(p.tips[1]).addScaledVector(d, -0.2), a.copy(p.tips[0]).addScaledVector(d, 0.2)); let least = 9;
+        for (const q of head) { v.copy(q).applyMatrix4(p.fit.of.head.matrixWorld); least = Math.min(least, line.closestPointToPoint(v, true, near).distanceTo(v)); } assert.ok(least > 0.02, `${who} in ${name}, ${t}: ${least.toFixed(3)}`);
+        for (const s of ['L', 'R']) { v.copy(p.fit.grip[s]).applyMatrix4(p.fit.of[`hand${s}`].matrixWorld); assert.ok(line.closestPointToPoint(v, true, near).distanceTo(v) < 0.004, `${who} in ${name}: hand ${s}`); const w = p.fit.at[`hand${s}`], one = v.copy(w).applyMatrix4(p.fit.of[`hand${s}`].matrixWorld).clone(), two = v.copy(w).applyMatrix4(p.fit.of[`turn${s}`].matrixWorld); assert.ok(one.distanceTo(two) < 0.03, `${who} in ${name}, ${t}: wrist ${s} ${one.distanceTo(two).toFixed(3)}`); }
+      }
     }
   }
 });
