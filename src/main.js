@@ -130,7 +130,7 @@ async function start() {
   ctx.traffic = () => fleet && { race: fleet.race, launches: fleet.spectators?.boats.map((b) => b.hull) ?? [], ship: scillonian.ship }; // for the lifeboat (scenery/lifeboat.js)
   // Put gigs on the water. pick: from raceMenu, or the same shape with a course of our own.
   const launch = async (pick, entries) => {
-    year = ctx.year = pick.year;
+    year = ctx.year = pick.year; ctx.lifeboats = q.get('lifeboats') ?? pick.lifeboats;
     if (JSON.stringify(pick.sea) !== JSON.stringify(sea.conditions)) await sea.setConditions(pick.sea);
     const course = new Course(pick.course);
     await scillonian.begin({ year, date: pick.sea.date, time: pick.sea.time, racing: !!pick.level });
@@ -148,7 +148,7 @@ async function start() {
     const marks = pick.level ? new Marks(course, entries.length) : null;
     if (marks) scene.add(marks.group);
     const spectators = pick.level && q.get('launches') !== '0'
-      ? await createSpectators({ year, course, gigs: race.boats, createHull, seed: pick.seed, level: pick.sea.tide.level, heightAt: geography.heightAt }) : null;
+      ? await createSpectators({ year, lifeboats: ctx.lifeboats, course, gigs: race.boats, createHull, seed: pick.seed, level: pick.sea.tide.level, heightAt: geography.heightAt }) : null;
     for (const b of spectators?.boats ?? []) { scene.add(b.model); sea.addWake(b.hull); }
     // The gig that lay behind the menu goes home.
     if (fleet) {

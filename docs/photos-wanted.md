@@ -139,6 +139,8 @@ those had their colours read off the 360s.
 | [ ] | L1 | **The Whiteheads (17-11), St Mary's lifeboat**: from straight ahead; from above, showing the top of the mast and upper steering position; out of the water, showing propellers and rudders | those parts are judged from other angles, see `lifeboat.md` |
 | [ ] | L2 | **Fast Afloat Boat 3 (17-01), the yellow prototype**, in her blue hull: from ahead; the fore deck from above; and the year of her visits to St Mary's | the front is judged from photos taken far off or before she was painted blue |
 | [ ] | L3 | **Robert Edgar (52-18), the Arun class lifeboat of 1981 to 1997**: her stern, for the lettering; from ahead; the decks from above; and where she lay in the Pool | made from a photo of her sister 52-25, which lay there as a relief boat, and from other boats of the class |
+| [ ] | L4 | **Elsie, the motor lifeboat of 1919 to 1930**: any photograph of her | made from a museum model of her class |
+| [ ] | L5 | **Cunard, the lifeboat of 1930 to 1953**: a colour photograph, or one from astern or above | made from the RNLI's drawing of her class and one photograph from her starboard bow |
 
 ## The Scillonians
 

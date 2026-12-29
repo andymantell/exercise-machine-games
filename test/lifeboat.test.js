@@ -42,7 +42,9 @@ test('each boat keeps to her years, and one lies on the station\'s mooring at a 
   const at = (boats, year, all) => present(boats, year, all).map((b) => b.name), [fab, own, relief] = VISITORS;
   assert.deepEqual([1980, 1981, 1997, 1998].map((y) => at([own], y).length), [0, 1, 1, 0]);
   assert.deepEqual(at([fab, own, relief], 1985), ['arun25']); assert.deepEqual(at([own, relief], 1996), ['arun']); assert.deepEqual(at([own], 1985), ['arun']);
-  assert.deepEqual(at(VISITORS, 2026, true), ['fab3', 'arun']);
+  const old = VISITORS.filter((b) => b.to < 1980).map((b) => b.name); assert.deepEqual(at(VISITORS, 2026, true), ['fab3', 'arun', ...old]);
+  for (let y = 1919; y < 1953; y++) assert.equal(at(VISITORS, y).length, 1, `${y}`);
+  for (const a of VISITORS) for (const b of VISITORS) if (a.name < b.name && ![a.instead, b.instead].some((n) => n === a.name || n === b.name)) assert.ok(Math.hypot(a.x - b.x, a.z - b.z) > 20, `${a.name} and ${b.name}`);
 });
 
 test('the yellow prototype is there some of the time, or when asked for', () => {
