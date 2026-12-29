@@ -84,7 +84,9 @@ test('quays stand, reach the Scillonian, and take the place of the land', async 
   const off = (p) => { const [a, b] = [face[16], face[17]], L = Math.hypot(b[0] - a[0], b[1] - a[1]); return Math.abs((p.x - a[0]) * (b[1] - a[1]) - (p.z - a[1]) * (b[0] - a[0])) / L; };
   for (const p of Object.values(QUAY).filter((v) => typeof v?.x === 'number' && typeof v?.z === 'number')) assert.ok(off(p) < 0.5, 'the berth is on the quay face');
   const carve = carver(quays.quays, () => -4);
-  assert.equal(carve(204, -880, 4, 2), -3); assert.equal(carve(400, -880, 1, 2), 1); assert.equal(carve(230, -880, -6, 2), -6);
+  assert.equal(carve(204, -880, 4, 2), -4, 'under the quay the seabed beside it runs on'); assert.equal(carve(400, -880, 1, 2), 1); assert.equal(carve(230, -880, -6, 2), -6);
+  const beach = carver([{ ring: [[0, 0, 3], [20, 0, 3], [20, 6, 3], [0, 6, 3]] }], () => 1.5), dune = carver([{ ring: [[0, 0, 3], [20, 0, 3], [20, 6, 3], [0, 6, 3]] }], () => 3.6);
+  assert.equal(beach(10, 2, 3, 2), 1.5, 'sand runs in under the wall, with no gap before it'); assert.ok(dune(10, 2, 3.6, 2) < 2, 'nor does higher ground come through the deck');
 });
 
 test('every footpath is found from the ground beside it, and no cell has too many to look through', () => {
