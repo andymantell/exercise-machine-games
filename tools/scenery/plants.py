@@ -108,7 +108,8 @@ for i, r in enumerate(found):
                 joined += 1
 # Newer than the photograph a place is drawn from: x from, x to, z from, z to. The end of the hedge between the campsite's path and field on St Martin's (P957),
 # and the one across the camping field, which was one open field in the older photographs the campsite is drawn from.
-GONE = [(1928, 1938.6, -6110, -6105), (1914, 1918.5, -6048, -6019)]
+GONE = [(1928, 1938.6, -6110, -6105), (1914, 1918.5, -6048, -6019),
+        (2086, 2093, -6179, -6167), (2066, 2078, -6191.6, -6180), (2064.5, 2066.4, -6192, -6183.5)]  # the last three: Middle Town as in 1993, where gardens.json plants what a photograph shows
 for r in found:
     r = r[~np.any([(r[:, 0] > a) & (r[:, 0] < b) & (r[:, 1] > c) & (r[:, 1] < d) for a, b, c, d in GONE], 0)]  # only ever the end of a run
     if len(r) < 2:
