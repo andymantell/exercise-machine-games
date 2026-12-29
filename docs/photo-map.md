@@ -44,6 +44,9 @@ Six collections in the page's own store, read with the artifact tools (`db_list`
 
 `links.json` has the same by photo: `{ photo: { asset, w, h, year, things: { thing: [x, y] } } }`.
 
+**The front pane has four tabs** (Andy, 2026-12-29: too many headings for one scroll): Photos, Review (places to review and Andy's comments, with how many wait for Andy),
+Missing photos (by area, and the ground) and Worst buildings. The one last used comes up again. Something new goes in the tab it belongs to, or a tab of its own.
+
 ## Andy's review queue
 
 The last stage of a place (Andy, 2026-12-29): made, critiqued, polished, looked at again, and then Andy sees it beside every photo used and ticks it off. **Only Andy

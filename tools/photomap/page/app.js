@@ -329,9 +329,18 @@ const talk = createComments({
   },
 });
 
+// ---- the tabs of the front pane; the one last used comes up again
+const TABS = ['photos', 'review', 'missing', 'worst'];
+function tab(name) { if (!TABS.includes(name)) name = TABS[0]; for (const t of TABS) { const on = t === name; $(`p-${t}`).hidden = !on; $(`tab-${t}`).setAttribute('aria-selected', on); $(`tab-${t}`).tabIndex = on ? 0 : -1; } kept('tab', name); }
+for (const t of TABS) $(`tab-${t}`).onclick = () => tab(t);
+$('tabs').addEventListener('keydown', (e) => { const i = TABS.findIndex((t) => e.target.id === `tab-${t}`), to = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: TABS.length - 1 }[e.key]; if (i < 0 || to === undefined) return; e.preventDefault(); e.stopPropagation(); const t = TABS.at(to % TABS.length); tab(t); $(`tab-${t}`).focus(); });
+tab(kept('tab'));
+// How many wait for Andy: places to review, and comments Claude has answered.
+function toSee() { const n = reviews.waiting + talk.open.filter((c) => talk.stateOf(c) === 'look').length; $('tab-review').replaceChildren('Review', n ? make('i', { textContent: n }) : ''); $('none').hidden = !$('reviews').hidden || !$('comments').hidden; }
+
 // ---- the review queue. A photo opened from it has the model beside it, and Back goes to the place again.
 const reviews = createReviews({
-  photos, comments: talk, say: (s) => toast(s), moved: () => named(),
+  photos, comments: talk, say: (s) => toast(s), moved: () => named(), counted: () => toSee(), closed: () => tab('review'),
   caption: (id) => { const p = photos.get(id), n = talk.onPhoto(id).filter((o) => o.state !== 'done').length; return [num(p), p.year || yearOf(p) || '', linedWords(p) || PLACED[placedOf(p)].toLowerCase(), n && `${n} comment${n > 1 ? 's' : ''}`].filter(Boolean).join(', '); },
   leave: () => { if (cur) show(null); if (talk.shown()) talk.close(); },
   openPhoto: (id, ids, r) => { walking = { ids, what: `for ${r.title}`, review: r.id }; open(id); },
@@ -624,7 +633,7 @@ $('helps').onclick = () => { const ids = list().filter(([, p]) => needsHelp(p)).
 $('usedby').onchange = () => home();
 $('more').onclick = () => { many += 30; worst(); };
 function home() {
-  if (!map) return; worst(); reviews.draw(); const sum = (f) => map.areas.reduce((n, a) => n + f(a), 0), all = sum((a) => a.all), got = sum((a) => a.got), part = sum((a) => a.part);
+  if (!map) return; worst(); reviews.draw(); toSee(); const sum = (f) => map.areas.reduce((n, a) => n + f(a), 0), all = sum((a) => a.all), got = sum((a) => a.got), part = sum((a) => a.part);
   const bare = map.things.filter((t) => t.s >= SEEN && reach(covered.get(t.i)) === 'clear' && sidesOf(t, covered.get(t.i)).none.length).length;
   $('total').textContent = `${(all - got - part).toLocaleString()} buildings are in no photo yet`;
   $('sub').textContent = `Of the ${all.toLocaleString()} that can be seen from a boat within about 1.5 km, ${got.toLocaleString()} have a wall clear enough in a photo to read its windows, though ${bare.toLocaleString()} of those have a side nobody has. Another ${part.toLocaleString()} show only their colours or roof, or were read off a 360. Worked out from where each photo was taken.`;
@@ -794,6 +803,6 @@ async function back() {
 let stood = '';
 function stay() { if (shown && !world) return; const now = { shown, eye: world ? world.where() : kept('place')?.eye }, s = JSON.stringify(now); if (s !== stood) { stood = s; kept('place', now); } }
 document.fonts?.ready.then(draw);
-loadMap().catch(() => { $('total').textContent = 'The map did not load. Reload the page to try again.'; });
+loadMap().catch(() => { $('total').textContent = 'The map did not load. Reload the page to try again.'; toast($('total').textContent, true); });
 connect().catch(failed);
 }

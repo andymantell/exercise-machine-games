@@ -18,8 +18,8 @@ export function photosOf(r, photos) {
 }
 
 // photos: the page's own. caption(id), openPhoto(id, ids, review), visit(review), the 3D view or the map goes there, leave(), back to the front of the page,
-// comments: comments.js, say(text): a passing message, moved(): another place is open, or none.
-export function createReviews({ photos, caption, openPhoto, visit, leave, comments, say, moved }) {
+// comments: comments.js, say(text): a passing message, moved(): another place is open, or none, counted(): how many wait may have changed, closed(): back to the list.
+export function createReviews({ photos, caption, openPhoto, visit, leave, comments, say, moved, counted, closed }) {
   const all = new Map(), drafts = new Map(); let db = null, loaded = false, open = null, wanted = null, busy = false, last = '';
   const list = () => [...all.values()], ready = () => heap(list(), 'ready');
   const write = (id, fields) => db.doc(`reviews/${id}`).update(fields);
@@ -58,7 +58,7 @@ export function createReviews({ photos, caption, openPhoto, visit, leave, commen
       make('span', {}, make('b', { textContent: r.title }), make('small', { textContent: `${n} photo${n === 1 ? '' : 's'}, ${done ? `ticked off ${day(r.doneAt)}` : heapOf(r) === 'back' ? 'waiting for Claude' : `ready since ${day(r.at)}`}` }))));
   }
   function draw() {
-    const n = ready().length; $('queue').hidden = !n; $('queue').textContent = `${n} place${n === 1 ? '' : 's'} to review`; $('reviews').hidden = !all.size;
+    const n = ready().length; $('queue').hidden = !n; $('queue').textContent = `${n} place${n === 1 ? '' : 's'} to review`; $('reviews').hidden = !all.size; counted();
     const was = $('r-list').querySelector('details')?.open;
     $('r-list').replaceChildren(...HEAPS.flatMap(([h, title]) => { const own = heap(list(), h); if (!own.length) return []; const head = `${title} (${own.length})`; return h === 'done' ? [make('details', { open: !!was }, make('summary', { textContent: head }), ...own.map(row))] : [make('h4', { textContent: head }), ...own.map(row)]; }));
     if (!open) return; const r = all.get(open); if (!r) return close();
@@ -81,10 +81,10 @@ export function createReviews({ photos, caption, openPhoto, visit, leave, commen
     if (!quiet) visit(r);
   }
   function hide() { if (!open) return; keep(); open = null; $('review').hidden = true; }
-  function close() { hide(); $('home').hidden = false; leave(); moved(); }
+  function close() { hide(); $('home').hidden = false; leave(); closed(); moved(); }
   $('r-tick').onclick = () => { const id = open; tick(id, heapOf(all.get(id)) !== 'done'); }; $('r-send').onclick = sendBack; $('r-shut').onclick = close; $('r-go').onclick = () => visit(all.get(open), true);
   $('r-next').onclick = () => show(next()); $('queue').onclick = () => show(ready().find((r) => r.id !== open)?.id ?? open);
 
-  return { show, hide, draw, get at() { return open; },
+  return { show, hide, draw, get waiting() { return ready().length; }, get at() { return open; },
     listen(store) { store.collection('reviews').limit(1000).onSnapshot((s) => { db = store; all.clear(); for (const d of s.docs) all.set(d.id, { ...d.data(), id: d.id }); if (!s.metadata?.fromCache) loaded = true; draw(); if (wanted && (all.has(wanted) || loaded)) { const id = wanted; wanted = null; show(id); } }, (e) => { console.warn('reviews:', e); db = null; say('The review list could not be fetched. Reload the page to try again.'); }); } };
 }
