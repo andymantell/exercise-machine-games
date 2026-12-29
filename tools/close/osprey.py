@@ -19,7 +19,8 @@ LEVELS = [K.LEVELS[0], K.LEVELS[1],
 K.shape(LEVELS)
 ROUND = [(-0.02, -0.19)] + [(0.03 + 0.075 * math.cos(a), -0.1 + 0.088 * math.sin(a)) for a in np.linspace(-1.5, 1.5, 9)] + [(-0.02, -0.012)]
 RAIL = [(0.0, -0.02), (0.02, -0.004), (0.02, 0.018), (0.008, 0.03), (-0.13, 0.03), (-0.145, 0.018), (-0.145, -0.02)]
-sz = lambda x: 0.19 - 0.0055 * max(0, x - 3.7)
+def sz(x): return LOW(x)
+LOW = lambda x: 0.19 - 0.0055 * max(0, x - 3.7)
 def strip(m, prof, mat, q): m.sheet([[flip(p + n * o + V((0, 0, z)), q) for o, z in prof] for p, n in zip(K.RIM, K.NOR)], mat, flip=q > 0)
 def ink(m, shapes, put, mat):  # letters laid on a surface: put(u, v) is the place on it. They are cut into narrow strips so that they follow its curve
     for g, x, a in shapes:
@@ -34,9 +35,10 @@ def ink(m, shapes, put, mat):  # letters laid on a surface: put(u, v) is the pla
                     except ValueError: pass
                 bm.normal_update(); m.take(bm, mat)
 
-def hull(m):
-    bands = (('boot', (0, 0.5, 1, 1.5, 2)), ('green2', (2, 2.5, 3)), ('blue', (3, 3.02, 3.25, 3.5, 3.75, 4)), ('topside', (4, 4.5, 5, 5.03, 5.25, 5.5, 5.75, 6)))
-    slots = [(x, 0.39) for x in (1.1, 1.8, 3.17, 3.86, 5.25, 7.33, 8.03, 9.41, 10.09)] + [(6.42, 1.04)]
+BANDS = (('boot', (0, 0.5, 1, 1.5, 2)), ('green2', (2, 2.5, 3)), ('blue', (3, 3.02, 3.25, 3.5, 3.75, 4)), ('topside', (4, 4.5, 5, 5.03, 5.25, 5.5, 5.75, 6)))
+SLOTS = [(x, 0.888 - 0.0035 * (x - 3), 0.39, 0.038) for x in (1.1, 1.8, 3.17, 3.86, 5.25, 7.33, 8.03, 9.41, 10.09)] + [(6.42, 0.878, 1.04, 0.013), (11.04, 1.235, 0.67, 0.012)]
+HOLES, GATES, MOOR = ((8.72, 0.922), (9.3, 0.49), (3.4, 1.22), (0.75, 1.33), (11.75, 1.42)), ((6.94, 5.91, 0.905), (11.375, 10.705, 1.25)), {-1: (14.62, 2.06)}
+def hull(m, bands=BANDS, slots=SLOTS, ports=((4.7, 0.92),), holes=HOLES, gates=GATES, moor=MOOR, low_end=11.25, R0=1.743, low0=0.2):  # what a sister may have of her own: her paint, where her deck drains, her gates, the holes for her mooring ropes, where her lower rubber ends, the height of her rail at the stern
     for q in (1, -1):
         f = lambda p: flip(p, q)
         for mat, ts in bands: m.sheet([[f(shell(s, t)) for t in ts] for s in S], mat, flip=q > 0)
@@ -44,31 +46,30 @@ def hull(m):
         for x in np.arange(0.35, 14.6, 0.33): p, n = edge(x), out(x); m.turned([(0, 0.013), (0.002, 0.009), (0.0025, 0)], f(p + n * 0.1045 + V((0, 0, -0.1))), f(n), 'dark', 7)
         for x in (5.75, 7.0, 10.9): p, n = edge(x), out(x); m.tube([f(p + n * (0.032 + 0.075 * math.cos(a)) + V((0, 0, -0.1 + 0.089 * math.sin(a)))) for a in np.linspace(-1.5, 1.5, 8)], 0.004, 'dark', 5)
         # the lower strake, a rubber with a painted end; the blue comes down behind it
-        e0 = 11.25; xs = np.linspace(0.16, e0, 60); prof = [(-0.01, -0.07)] + [(0.01 + 0.06 * math.cos(a), 0.063 * math.sin(a)) for a in np.linspace(-1.4, 1.4, 8)] + [(-0.01, 0.07)]; low = lambda x: at0(x, sz(x))
-        m.sheet([[f(low(x) + V((0, o, z))) for o, z in prof] for x in xs], 'rubber', flip=q > 0); d = (low(e0 + 0.1) - low(e0 - 0.1)).normalized(); m.turned([(-0.03, 0.074), (0.1, 0.073), (0.2, 0.066), (0.28, 0.045), (0.3, 0.0)], f(low(e0) + V((0, -0.005, 0))), f(d), 'cap', 18)
+        e0 = low_end; xs = np.linspace(0.16, e0, 60); prof = [(-0.01, -0.07)] + [(0.01 + 0.06 * math.cos(a), 0.063 * math.sin(a)) for a in np.linspace(-1.4, 1.4, 8)] + [(-0.01, 0.07)]; low = lambda x: at0(x, sz(x))
+        m.sheet([[f(low(x) + V((0, o, z))) for o, z in prof] for x in xs], 'rubber', flip=q > 0); d = (low(e0 + 0.1) - low(e0 - 0.1)).normalized(); m.turned([(-0.03, 0.074), (0.1, 0.073), (0.2, 0.066), (0.28, 0.045), (0.3, 0.0)], f(low(e0) + V((0, -0.005, 0))), f(d), 'lowcap', 18)
         [m.turned([(0, 0.012), (0.002, 0.008), (0.0025, 0)], f(low(x) + V((0, 0.07, 0))), (0, q, 0), 'dark', 7) for x in np.arange(0.4, e0, 0.36)]
         def slot(x, z, w, h, mat='bone'):
             ring = [(x + sx * (w / 2 - h) + h * math.cos(a), z + h * math.sin(a)) for sx, a0 in ((1, -90), (-1, 90)) for a in np.radians(np.linspace(a0, a0 + 180, 7))]; p = [at(*c) for c in ring]; cl = p + p[:1]
             m.sheet([[f(v + V((0, o, 0))) for v in cl] for o in (0.003, -0.05)], mat, flip=q < 0); m.slab([f(v + V((0, 0.0025, 0))) for v in p], (0, -q * 0.001, 0), 'gap', 0); lo = sorted([v for v in p if v.z < z + 0.001], key=lambda v: v.x); m.sheet([[f(v + V((0, 0.0045, k))) for v in lo] for k in (0.0, h * 1.35)], mat)
-        for x, w in slots: slot(x, 0.888 - 0.0035 * (x - 3) if w < 0.5 else 0.878, w, 0.038 if w < 0.5 else 0.013)
-        slot(11.04, 1.235, 0.67, 0.012)
-        o = at(4.7, 0.92); m.slab([f(at(4.7 + 0.125 * max(-0.8, min(0.8, math.cos(a))) * 1.1, 0.92 + 0.062 * math.sin(a)) + V((0, 0.004, 0))) for a in np.linspace(0, 2 * math.pi, 22)[:-1]], (0, q * 0.006, 0), 'steel', 0.002); m.slab([f(at(4.7 + 0.075 * math.cos(a), 0.92 + 0.04 * math.sin(a)) + V((0, 0.0115, 0))) for a in np.linspace(0, 2 * math.pi, 17)[:-1]], (0, q * 0.001, 0), 'gap', 0)
-        for x, z in ((8.72, 0.922), (9.3, 0.49), (3.4, 1.22), (0.75, 1.33), (11.75, 1.42)): p = at(x, z); m.turned([(0, 0.03), (0.01, 0.028), (0.012, 0.015), (0.002, 0.013), (0.0, 0)], f(p), f(out(x)), 'steel', 14)
-        for a, b, z in ((6.94, 5.91, 0.905), (11.375, 10.705, 1.25)):  # the seams of the gates in her side
+        for c in slots: slot(*c)
+        for px, pz in ports: m.slab([f(at(px + 0.125 * max(-0.8, min(0.8, math.cos(a))) * 1.1, pz + 0.062 * math.sin(a)) + V((0, 0.004, 0))) for a in np.linspace(0, 2 * math.pi, 22)[:-1]], (0, q * 0.006, 0), 'steel', 0.002); m.slab([f(at(px + 0.075 * math.cos(a), pz + 0.04 * math.sin(a)) + V((0, 0.0115, 0))) for a in np.linspace(0, 2 * math.pi, 17)[:-1]], (0, q * 0.001, 0), 'gap', 0)
+        for x, z in holes: p = at(x, z); m.turned([(0, 0.03), (0.01, 0.028), (0.012, 0.015), (0.002, 0.013), (0.0, 0)], f(p), f(out(x)), 'steel', 14)
+        for a, b, z in gates:  # the seams of the gates in her side
             up = lambda x: float(K.HULL[6][1](x)) - 0.17; [m.tube([f(at(x, z + (up(x) - z) * t) + V((0, 0.0005, 0))) for t in np.linspace(0, 1, 7)], 0.004, 'seam', 5) for x in (a, b)]
         # the hole her mooring rope goes through, high on the starboard bow, in a black oval
-        if q > 0: continue
-        o = at(14.62, 2.06); a = (at(14.7, 2.07) - at(14.54, 2.05)).normalized(); u = (at(14.62, 2.14) - at(14.62, 1.98)).normalized(); n = a.cross(u).normalized(); n = n * (1 if n.y > 0 else -1); u = n.cross(a) * (1 if n.cross(a).z > 0 else -1); oval = lambda w, h, k: [f(o + a * ((w - h) * (1 if math.cos(t) > 0 else -1) + h * math.cos(t)) + u * (h * math.sin(t)) + n * (k + 0.012)) for t in np.linspace(0, 2 * math.pi, 33)]
-        m.sheet([oval(0.24, 0.14, -0.03), oval(0.24, 0.14, 0.012), oval(0.23, 0.13, 0.018), oval(0.185, 0.09, 0.018), oval(0.175, 0.08, 0.0)], 'black', flip=q < 0); m.sheet([oval(0.185, 0.09, 0.019), oval(0.175, 0.08, 0.021), oval(0.165, 0.07, 0.0)], 'steel', flip=q < 0); m.slab(oval(0.175, 0.08, -0.002)[:-1], f(n * 0.002), 'white', 0)
+        if q not in moor: continue
+        hx, hz = moor[q]; o = at(hx, hz); a = (at(hx + 0.08, hz + 0.01) - at(hx - 0.08, hz - 0.01)).normalized(); u = (at(hx, hz + 0.08) - at(hx, hz - 0.08)).normalized(); n = a.cross(u).normalized(); n = n * (1 if n.y > 0 else -1); u = n.cross(a) * (1 if n.cross(a).z > 0 else -1); oval = lambda w, h, k: [f(o + a * ((w - h) * (1 if math.cos(t) > 0 else -1) + h * math.cos(t)) + u * (h * math.sin(t)) + n * (k + 0.012)) for t in np.linspace(0, 2 * math.pi, 33)]
+        m.sheet([oval(0.24, 0.14, -0.03), oval(0.24, 0.14, 0.012), oval(0.23, 0.13, 0.018), oval(0.185, 0.09, 0.018), oval(0.175, 0.08, 0.0)], 'oval', flip=q < 0); m.sheet([oval(0.185, 0.09, 0.019), oval(0.175, 0.08, 0.021), oval(0.165, 0.07, 0.0)], 'steel', flip=q < 0); m.slab(oval(0.175, 0.08, -0.002)[:-1], f(n * 0.002), 'white', 0)
     # the bar down her stem
     st = [shell(1, t) for t in np.linspace(2.2, 5.92, 26)]; m.sheet([[p + V((dx, y, 0)) for dx, y in ((-0.02, 0.024), (0.014, 0.02), (0.02, 0.0), (0.014, -0.02), (-0.02, -0.024))] for p in st], 'bar')
     # her stern: flat, the same bands of paint, with the rail and both rubbers carried round and strips down the corners
     for mat, ts in bands: o = [shell(0, t) for t in ts]; m.slab([(p.x - 0.003, p.y, p.z) for p in o[::-1]] + [(p.x - 0.003, -p.y, p.z) for p in o], (0.05, 0, 0), mat, 0.002)
     ys = np.linspace(-2.21, 2.21, 25); m.sheet([[(-x, y, R0 + z) for x, z in ROUND] for y in ys], 'rubber'); m.sheet([[(-o, y, R0 + z) for o, z in RAIL] for y in ys], 'wood'); tx = lambda z: 0.13 * (1.65 - z)
-    m.sheet([[(tx(0.2) - o, y, 0.2 + z) for o, z in prof] for y in np.linspace(-2.13, 2.13, 9)], 'rubber')
+    m.sheet([[(tx(low0) - o, y, low0 + z) for o, z in prof] for y in np.linspace(-2.13, 2.13, 9)], 'rubber')
     for q in (1, -1):
-        m.turned([(-0.188, 0.0), (-0.186, 0.05), (-0.14, 0.095), (-0.1, 0.104), (-0.06, 0.095), (-0.014, 0.05), (-0.012, 0)], (0.0, q * 2.21, R0), (0, 0, 1), 'rubber', 20); m.turned([(-0.072, 0.0), (-0.07, 0.04), (-0.03, 0.068), (0.03, 0.068), (0.07, 0.04), (0.072, 0.0)], (tx(0.2), q * 2.12, 0.2), (0, 0, 1), 'rubber', 18)
-        zs = np.linspace(0.2, 1.62, 12); m.sheet([[flip(at(0.03 + tx(z), z), q) * 1.0 + V((-0.03 + 0.05 * math.cos(a) * -1, q * (-0.02 + 0.06 * math.sin(a)), 0)) for a in np.linspace(-1.2, 1.9, 9)] for z in zs], 'rubber', flip=q < 0)
+        m.turned([(-0.188, 0.0), (-0.186, 0.05), (-0.14, 0.095), (-0.1, 0.104), (-0.06, 0.095), (-0.014, 0.05), (-0.012, 0)], (0.0, q * 2.21, R0), (0, 0, 1), 'rubber', 20); m.turned([(-0.072, 0.0), (-0.07, 0.04), (-0.03, 0.068), (0.03, 0.068), (0.07, 0.04), (0.072, 0.0)], (tx(low0), q * 2.12, low0), (0, 0, 1), 'rubber', 18)
+        zs = np.linspace(low0, 1.62, 12); m.sheet([[flip(at(0.03 + tx(z), z), q) * 1.0 + V((-0.03 + 0.05 * math.cos(a) * -1, q * (-0.02 + 0.06 * math.sin(a)), 0)) for a in np.linspace(-1.2, 1.9, 9)] for z in zs], 'rubber', flip=q < 0)
     m.box((0.35, 3.6), (-0.03, 0.03), (-1.0, -0.62), 'boot', 0.01); m.box((-0.02, 0.32), (-0.025, 0.025), (-0.95, -0.2), 'boot', 0.01); m.turned([(0, 0.05), (0.18, 0.05), (0.24, 0.02)], (0.62, 0, -0.62), (-1, 0, 0), 'bronze', 14)  # judged
     for k in range(4): a = k * math.pi / 2; m.slab([(0.52 + 0.05 * dx, math.cos(a) * r - math.sin(a) * w, -0.62 + math.sin(a) * r + math.cos(a) * w) for r, w, dx in ((0.05, -0.03, 0), (0.16, -0.12, 1), (0.3, -0.1, 1), (0.33, 0.0, 0), (0.28, 0.1, -1), (0.14, 0.09, -1), (0.05, 0.03, 0))], (0.012, 0, 0), 'bronze', 0.002)
 R0 = 1.743
@@ -198,22 +199,22 @@ def aloft(m):
     b = V((7.15, 0, 3.44)); m.turned([(0, 0.06), (0.01, 0.055), (0.02, 0.03), (0.08, 0.022)], b, (0, 0, 1), 'steel', 14); m.tube([b + V((0, 0, 0.05)), b + V((-0.02, 0, 0.22))], 0.017, 'yellow', 8); m.tube([b + V((-0.02, 0, 0.2)), b + V((-0.36, 0, 1.8))], [0.014, 0.007], 'whip', 8)
 
 INN2 = lambda x, z=1.2: at(x, z).y - 0.1
-def well(m):  # a cream lining with broad ribs, as the photographs show over the side; the benches are judged
-    I = INN2; m.sheet([[(x, I(x, 0.95) * k, F) for k in np.linspace(-1, 1, 9)] for x in np.linspace(0.12, 7.6, 30)], 'sole'); m.sheet([[(x, y, F) for y in (-0.5, 0.5)] for x in (7.5, 8.75)], 'sole')
+def well(m, step=7.55, R0=1.743, ribs=(0.65, 1.3, 1.95, 2.6, 3.25, 3.9, 4.55, 5.2, 7.2, 7.9, 8.6, 9.3, 10.0, 10.55, 12.35, 12.95, 13.5), benches=((0.5, 5.75), (7.0, 7.45)), boxes=((1.5, 3.5), (4.1, 6.6))):  # a cream lining with broad ribs, as the photographs show over the side; the benches are judged
+    I = INN2; m.sheet([[(x, I(x, 0.95) * k, F) for k in np.linspace(-1, 1, 9)] for x in np.linspace(0.12, step + 0.05, 30)], 'sole'); m.sheet([[(x, y, F) for y in (-0.5, 0.5)] for x in (step - 0.05, 8.75)], 'sole')
     m.sheet([[(x, (I(x, FORE) if x < 13.7 else I(13.7, FORE) * max(0.0, (14.36 - x) / 0.66) ** 0.6) * k, FORE) for k in np.linspace(-1, 1, 9)] for x in np.linspace(11.95, 14.33, 24)], 'sole'); m.sheet([[(11.95, I(11.95, z) * k, z) for k in np.linspace(-1, 1, 5)] for z in (SIDE, FORE)], 'bone'); m.box((0.1, 0.16), (-2.12, 2.12), (F, R0 - 0.01), 'bone', 0.004)
     for y in np.linspace(-1.9, 1.9, 8): m.slab([(0.15, y - 0.05, F), (0.15, y - 0.05, R0 - 0.03), (0.21, y - 0.05, R0 - 0.05), (0.26, y - 0.05, F)], (0, 0.1, 0), 'bone', 0.006)
     for q in (1, -1):
-        f = lambda p: flip(p, q); xs = np.r_[np.sort(np.r_[np.linspace(0.12, 11.9, 48), 7.549, 7.551, 11.949, 11.951]), np.linspace(12.0, 14.4, 24), [14.6, 14.75, 14.84, 14.89, 14.905, K.END]]; foot = lambda x: F if x < 7.55 else SIDE if x < 11.95 else FORE
+        f = lambda p: flip(p, q); xs = np.r_[np.sort(np.r_[np.linspace(0.12, 11.9, 48), step - 0.001, step + 0.001, 11.949, 11.951]), np.linspace(12.0, 14.4, 24), [14.6, 14.75, 14.84, 14.89, 14.905, K.END]]; foot = lambda x: F if x < step else SIDE if x < 11.95 else FORE
         def inner(x, k):
             e = edge(x); n = out(x) if x < K.END - 0.01 else V((1, 0, 0)); a = e - n * 0.13; b = at(x, max(foot(x), 0.95)) - n * 0.09 if x < 13.7 else V((min(a.x - 0.05, 14.32), a.y * 0.56, 0)); b.z = foot(x); return b.lerp(a, k)
-        m.sheet([[f(inner(x, k)) for k in np.linspace(0, 1, 6)] for x in xs], 'bone', flip=q < 0); m.sheet([[f(V((x, I(x, 1.3), SIDE))), f(V((x, 1.3, SIDE)))] for x in np.linspace(7.55, 11.95, 14)], 'sole', flip=q < 0); m.sheet([[f(V((7.55, 1.3 + (I(7.55, z) - 1.3) * k, z))) for k in np.linspace(0, 1, 4)] for z in (F, SIDE)], 'bone')
-        for x in (0.65, 1.3, 1.95, 2.6, 3.25, 3.9, 4.55, 5.2, 7.2, 7.9, 8.6, 9.3, 10.0, 10.55, 12.35, 12.95, 13.5):  # the ribs
+        m.sheet([[f(inner(x, k)) for k in np.linspace(0, 1, 6)] for x in xs], 'bone', flip=q < 0); m.sheet([[f(V((x, I(x, 1.3), SIDE))), f(V((x, 1.3, SIDE)))] for x in np.linspace(step, 11.95, 14)], 'sole', flip=q < 0); m.sheet([[f(V((step, 1.3 + (I(step, z) - 1.3) * k, z))) for k in np.linspace(0, 1, 4)] for z in (F, SIDE)], 'bone')
+        for x in ribs:  # the ribs
             n = out(x); a, b = inner(x, 0.97), inner(x, 0.0); w = V((n.y, -n.x, 0)) * 0.055; k = 0.055; m.slab([f(a + w), f(b + w), f(b + w - n * (k + 0.03)), f(b.lerp(a, 0.55) + w - n * k), f(a + w - n * 0.03)], f(w * -2), 'bone', 0.008)
-        for a, b in ((0.5, 5.75), (7.0, 7.45)):  # a bench down each side: varnished boards on brackets
+        for a, b in benches:  # a bench down each side: varnished boards on brackets
             for k in range(3): m.sheet([[f(V((x, I(x, 1.25) - 0.06 - 0.14 * k - o, 1.27 + z))) for o, z in ((0, -0.028), (0, 0), (0.125, 0), (0.125, -0.028), (0, -0.028))] for x in np.linspace(a, b, 14)], 'seat', smooth=False, flip=q > 0)
             for x in np.arange(a + 0.2, b, 0.7): p = I(x, 1.25); m.slab([f(V((x, p + 0.02, 1.24))), f(V((x, p - 0.42, 1.24))), f(V((x, p - 0.4, 1.19))), f(V((x, I(x, 0.95) - 0.01, 0.95)))], (0.035, 0, 0), 'bone', 0.004)
     for k in range(3): m.box((0.3 + 0.14 * k, 0.425 + 0.14 * k), (-1.7, 1.7), (1.242, 1.27), 'seat', 0.004)
-    for a, b in ((1.5, 3.5), (4.1, 6.6)):  # white boxes down the middle, boards on top: over the engine and for the lifejackets
+    for a, b in boxes:  # white boxes down the middle, boards on top: over the engine and for the lifejackets
         m.box((a + 0.04, b - 0.04), (-0.52, 0.52), (F, 1.26), 'white', 0.02); [m.box((a, b), (y - 0.066, y + 0.066), (1.258, 1.288), 'seat', 0.005) for y in np.linspace(-0.49, 0.49, 7)]; [m.words('LIFE JACKETS', ((a + b) / 2, q * 0.522, 1.08), (-q, 0, 0), (0, 0, 1), 0.06, 'red', wide=1.0) for q in (1, -1)]
 
 def gear(m):
@@ -245,18 +246,21 @@ def gear(m):
     ensign(m, V((0.06, 0.0, 1.76)), (-0.28, 0.0, 1.22), (0.75, 0.42), (0.36, 0.06, -0.92))
 
 def boat():
-    m = Vessel('osprey'); hull(m); m.skin = m.wall(); well(m); wheelhouse(m); names(m); aloft(m); gear(m); m.bend(0, lambda p: p + V((0, 0, LIFT)))
+    m = Vessel('osprey'); hull(m); m.skin = m.wall(); well(m); wheelhouse(m); names(m); aloft(m); gear(m); m.bend(0, lambda p: p + V((0, 0, LIFT))); return m.done(looks())
+grain = lambda a, b: (lambda p: p.worn(p.mix(p.noise(8, 8, 0.7, (0.12, 1, 1)), a, b), 0.35, p.m('MULTIPLY', p.noise(34, 6, 0.7, (0.12, 1, 1)), 0.001), (0.3, 0.2, 0.12), much=0.2))
+def looks():
     flat = lambda c, r=0.4, k=0.0: (lambda p: (c, r, k, 0.0)); g = L.gloss; worn = lambda c: (lambda p: p.worn(p.mix(p.noise(12, 6, 0.7, (1, 1, 0.15)), c, tuple(k * 0.55 for k in c)), 0.85, p.m('MULTIPLY', p.noise(60, 5, 0.7, (1, 1, 0.12)), 0.002), (0.35, 0.33, 0.3), much=0.3)); rope = lambda p: (p.mix(p.noise(30, 3), (0.42, 0.3, 0.13), (0.22, 0.15, 0.06)), 0.85, 0.0, p.m('MULTIPLY', p.noise(160, 2), 0.003))
-    grain = lambda a, b: (lambda p: p.worn(p.mix(p.noise(8, 8, 0.7, (0.12, 1, 1)), a, b), 0.35, p.m('MULTIPLY', p.noise(34, 6, 0.7, (0.12, 1, 1)), 0.001), (0.3, 0.2, 0.12), much=0.2)); P_ = paints(); return m.done({**P_, 'bone': g((0.76, 0.69, 0.52), 0.4, 0.2, 0.05, (0.35, 0.28, 0.18), 0.45), 'blue': g((0.004, 0.006, 0.055), 0.1, 0.03, 0.02, (0.08, 0.09, 0.16), 0.16), 'topside': g((0.66, 0.68, 0.65), 0.2, 0.08, 0.03, (0.4, 0.38, 0.32), 0.22), 'boot': g((0.52, 0.64, 0.62), 0.5, 0.35, 0.2, (0.22, 0.38, 0.38), 0.5), 'green2': g((0.0, 0.12, 0.05), 0.25, 0.08, 0.03, (0.05, 0.12, 0.08), 0.3), 'roof': g((0.02, 0.024, 0.145), 0.25, 0.08, 0.04, (0.2, 0.22, 0.32), 0.33), 'letter': flat((0.84, 0.85, 0.82), 0.4), 'smoke': flat((0.1, 0.1, 0.105), 0.18), 'bar': g((0.13, 0.085, 0.05), 0.3, 0.3, 0.1, (0.25, 0.2, 0.12), 0.5),
-        'seam': flat((0.38, 0.39, 0.38), 0.6), 'letter2': flat((0.01, 0.012, 0.09), 0.4), 'shade': flat((0.33, 0.34, 0.36), 0.5), 'ink2': flat((0.02, 0.025, 0.08), 0.4), 'oak2': worn((0.15, 0.07, 0.035)), 'manila': rope, 'yellow': flat((0.7, 0.48, 0.04), 0.6), 'yellow2': g((0.75, 0.38, 0.012), 0.2, 0.3, 0.03, (0.4, 0.25, 0.05), 0.4), 'fender': g((0.012, 0.035, 0.26), 0.25, 0.3, 0.03, (0.05, 0.08, 0.2), 0.4), 'pink': g((0.8, 0.045, 0.03), 0.15, 0.3, 0.02, rough=0.4), 'pink2': flat((0.6, 0.25, 0.25), 0.4), 'crimson': flat((0.42, 0.02, 0.02), 0.45), 'grey2': flat((0.3, 0.3, 0.29), 0.5, 0.3), 'slate2': flat((0.03, 0.03, 0.035), 0.5), 'slate': flat((0.14, 0.15, 0.24), 0.3), 'wood': grain((0.15, 0.05, 0.02), (0.25, 0.088, 0.034)), 'seat': grain((0.17, 0.065, 0.028), (0.27, 0.11, 0.045))})
+    P_ = paints(); return {**P_, 'bone': g((0.76, 0.69, 0.52), 0.4, 0.2, 0.05, (0.35, 0.28, 0.18), 0.45), 'blue': g((0.004, 0.006, 0.055), 0.1, 0.03, 0.02, (0.08, 0.09, 0.16), 0.16), 'topside': g((0.66, 0.68, 0.65), 0.2, 0.08, 0.03, (0.4, 0.38, 0.32), 0.22), 'boot': g((0.52, 0.64, 0.62), 0.5, 0.35, 0.2, (0.22, 0.38, 0.38), 0.5), 'green2': g((0.0, 0.12, 0.05), 0.25, 0.08, 0.03, (0.05, 0.12, 0.08), 0.3), 'roof': g((0.02, 0.024, 0.145), 0.25, 0.08, 0.04, (0.2, 0.22, 0.32), 0.33), 'letter': flat((0.84, 0.85, 0.82), 0.4), 'oval': P_['black'], 'lowcap': P_['cap'], 'smoke': flat((0.1, 0.1, 0.105), 0.18), 'bar': g((0.13, 0.085, 0.05), 0.3, 0.3, 0.1, (0.25, 0.2, 0.12), 0.5),
+        'seam': flat((0.38, 0.39, 0.38), 0.6), 'letter2': flat((0.01, 0.012, 0.09), 0.4), 'shade': flat((0.33, 0.34, 0.36), 0.5), 'ink2': flat((0.02, 0.025, 0.08), 0.4), 'oak2': worn((0.15, 0.07, 0.035)), 'manila': rope, 'yellow': flat((0.7, 0.48, 0.04), 0.6), 'yellow2': g((0.75, 0.38, 0.012), 0.2, 0.3, 0.03, (0.4, 0.25, 0.05), 0.4), 'fender': g((0.012, 0.035, 0.26), 0.25, 0.3, 0.03, (0.05, 0.08, 0.2), 0.4), 'pink': g((0.8, 0.045, 0.03), 0.15, 0.3, 0.02, rough=0.4), 'pink2': flat((0.6, 0.25, 0.25), 0.4), 'crimson': flat((0.42, 0.02, 0.02), 0.45), 'grey2': flat((0.3, 0.3, 0.29), 0.5, 0.3), 'slate2': flat((0.03, 0.03, 0.035), 0.5), 'slate': flat((0.14, 0.15, 0.24), 0.3), 'wood': grain((0.15, 0.05, 0.02), (0.25, 0.088, 0.034)), 'seat': grain((0.17, 0.065, 0.028), (0.27, 0.11, 0.045))}
 
 # where each photograph was taken from, as in k50.py: Simplon's 2732, 2731, 2733 and 2626
 SHOTS = (('K', (144.7104, 55.7719, 5.8301, 29.1945, 8.1796, 3.6344, 9.629, 770.0, 512.0, 0.0039), (390, 180, 1380, 900)), ('L', (133.3855, 79.1095, 6.023, 34.8221, 16.6033, 3.3468, 9.6275, 770.0, 512.0, -0.0093), (300, 130, 1450, 850)), ('M', (105.0647, 348.2201, 8.8142, -15.3518, -85.517, 6.1032, 10.0369, 770.0, 512.0, -0.0006), (330, 480, 1360, 960)), ('N', (81.9688, -65.3224, 7.6103, 31.0207, -20.8068, 4.7745, 9.1637, 770.0, 512.0, 0.0079), (140, 230, 1420, 880)))
-if __name__ == '__main__':
-    o = boat(); print('triangles', sum(len(p.vertices) - 2 for p in o.data.polygons)); big = 'big' in sys.argv
-    if 'photos' in sys.argv: photos(o, SHOTS, o.name)
+def run(o, shots):  # what to do with her, by what is on the command line
+    print('triangles', sum(len(p.vertices) - 2 for p in o.data.polygons)); big = 'big' in sys.argv
+    if 'photos' in sys.argv: photos(o, shots, o.name)
     elif 'look' in sys.argv:
         for n, eye, to, lens in (('nose', (23, -10, 5), (9.5, 0, 1.7), 45), ('aft', (-8, 9, 6), (6, 0, 1.4), 42), ('deck', (3.5, 5.5, 5.5), (6.5, 0, 1.2), 28), ('door', (4.5, 1.5, 3.4), (10.5, 0, 2.4), 32), ('top', (17.5, 5, 7), (10.8, 0, 3.9), 45), ('over', (5.0, 4, 7.5), (10.6, 0, 3.9), 40)):
             if n in sys.argv: picture(o, f'/tmp/s/{o.name}_{n}.png', eye, to, lens, *((1500, 850, 12) if big else (1000, 600, 6)))
     else:
         bake(o, int(os.environ.get('SIZE', 4096))); o.matrix_world = Matrix.Rotation(-math.pi / 2, 4, 'Z') @ Matrix.Translation((-7.4, 0, 0)); bpy.ops.export_scene.gltf(filepath=f'/tmp/close/{o.name}.glb', use_selection=True, export_yup=True, export_image_format='AUTO', export_tangents=False)
+if __name__ == '__main__': run(boat(), SHOTS)
