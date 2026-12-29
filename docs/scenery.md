@@ -320,6 +320,7 @@ occlusion with roughness and metal. The colours and shapes are read from one pho
 | `dinghies.py`, `earthcliff.py` | the beach below St Martin's campsite: a Laser with her sail up and with it rolled, a small dinghy with her sail wound round the mast, a board; the cliff of orange earth, in lengths of 10 m that do for any such shore |
 | `barn.py`, `store.py` | St Martin's: the granite barn and boarded shed by the road above the campsite; the boats, sheet and timber laid up beside the toilet block |
 | `shelter.py`, `packshed.py` | St Martin's campsite: the stone shelter with its low roof, the red hut, the bench, the end of old wall with its post and flagpole, and two lengths of low wall of rounded boulders for any field; the long boarded barn the Zetor stands in front of, and what is kept along its wall |
+| `glassshed.py`, `glasshouse.py`, `lane.py`, `k6.py` | Middle Town, St Martin's: the big boarded shed with a greenhouse and a low shop against it; the white glasshouse with a slate-roofed store and a small granite house on its end; the gatepost and the wind-spread tree by the lane; the telephone box, a K6 for every island. Whitened panes go in `NAME_wash.json` |
 | `tractor.py`, `ford.py`, `bags.py`, `fergie.py`, `carts.py` | three tractors, three trailers and the campers' bags on St Martin's ([tractors.md](tractors.md)). Panes to see through go in `NAME_glass.json`, which `pack.mjs` adds as tinted glass |
 | `kayaks.py` | the four kayaks off the campsite beach, with their paddlers ([kayakers.md](kayakers.md)) |
 | `heads.py`, `heads.mjs` | the kayakers' heads, hair, hats and sunglasses ([kayakers.md](kayakers.md)); a way to make any person's face |
@@ -353,6 +354,12 @@ of the map's lane), and not the concrete of the 2010s; the entrance above it kee
 crop comes from `rows` in `gardens.json`. **Judged:** how far the crop ran to the north, and the marigolds' places. A short hedge across the path, in the
 laser survey, is left out (`GONE` in `plants.py`), since the photograph shows none. Trees younger than the survey are in `trees_traced.json`. A
 model with a wall of separate stones wants `STONES=1` for `mid.mjs`.
+
+**Middle Town** is from nine photographs (P291, P390, P714, P737, P747, P754, P755, P832, P833; 2010 to 2019), the map's outlines and the laser survey's roofs. The boarded shed and the glasshouse
+are good to about 25 cm. **Judged:** the shed's north end and west side, the granite house's north end, and everything indoors. The sign on the shop is left blank, as no photograph is sharp enough to read it.
+The red tractor and blue box before the glasshouse in 2014 are left out until the tractors are gone over. The K6's sizes are the Post Office's own of 1936
+([Post Office Electrical Engineers' Journal, vol. 29](https://www.britishtelephones.com/documents/poeej_vol_29_3_oct_1936_kiosks.pdf)); its mouldings are by eye, and its plain back is to the south here, as in the photographs.
+The tree grows by rule towards a crown of the size surveyed (`windtree`, and `windtreefar` with fewer, bigger leaves, which is packed as its light and middle versions); its kind is not known.
 
 Whatever stands in `PLACES` keeps the bracken 0.5 m off, and no grass grows under it: it is worn short for 1.6 m round (`stands`, painted into the grass's picture of heights).
 
