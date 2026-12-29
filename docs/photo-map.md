@@ -47,6 +47,9 @@ Six collections in the page's own store, read with the artifact tools (`db_list`
 **The front pane has four tabs** (Andy, 2026-12-29: too many headings for one scroll): Photos, Review (places to review and Andy's comments, with how many wait for Andy),
 Missing photos (by area, and the ground) and Worst buildings. The one last used comes up again. Something new goes in the tab it belongs to, or a tab of its own.
 
+**Over 1,000 of anything.** One read of the store holds 1,000 documents. The page reads photos and covers in parts by `no`, and links by `photo` (`page/whole.js`), so **every
+document must have that field**: one without it is not on the page. If a part ever fills up the page says so, and the cuts there want making finer. `db_list` gives 1,000 a page too: follow `nextCursor`.
+
 ## Andy's review queue
 
 The last stage of a place (Andy, 2026-12-29): made, critiqued, polished, looked at again, and then Andy sees it beside every photo used and ticks it off. **Only Andy
