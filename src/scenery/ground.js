@@ -9,6 +9,8 @@ import { pathShader, pathTextures } from './paths.js';
 import { WASH_GLSL } from '../sea/wash.js';
 
 export const COVER = { X0: -7936, Z0: -8448, SIZE: 13824, CELL: 4 }; // tools/scenery/cover_grid.py has the same numbers
+// How much of the noise is sand and not weed where a bed grows, by how dark it is from space. stones.js grows its weed by the same rule.
+export const WEEDY = (at) => `mix(0.44, 0.64, textureLod(uBed, ${at}, 0.0).r)`;
 export const KINDS = ['none', 'sand', 'shingle', 'rock', 'heath', 'rough', 'grass', 'field', 'wood', 'paved', 'garden', 'marsh', 'pool', 'bracken', 'dune', 'weedy'];
 
 const base = () => import.meta.env?.BASE_URL ?? '/';
@@ -136,7 +138,7 @@ export async function groundMaterial(env, stones = false, scans = null) {
         vec2 at = xz + (vec2(mid.r, broad.r) - 0.5) * 9.0 + (vec2(close.r, close.b) - 0.5) * 3.0;
         float kind = floor(texture2D(uKinds, (at - GRID.xy) / GRID.z).r * 255.0 + 0.5);
         ${stones ? '' : 'if (kind == 3.0 && vUnder.y > 0.5 && vUnder.x < 0.4) kind = vWorld.y > 5.0 ? 5.0 : 1.0; // the map of kinds knows rock only to 4 m, the survey to 1'}
-        if (kind == 15.0) kind = close.b * 0.45 + mid.b * 0.35 + mid.r * 0.3 > 0.56 ? 3.0 : 1.0; // seabed: weed in clumps on sand
+        if (kind == 15.0) kind = close.b * 0.45 + mid.b * 0.35 + mid.r * 0.3 > ${WEEDY('(xz - GRID.xy) / GRID.z')} ? 3.0 : 1.0; // seabed: weed in clumps on sand
         vec3 c = texture2D(uGround, (mix(xz, at, 0.6) - GRID.xy) / GRID.z).rgb;
         vec3 lie = normalize((vec4(vNormal, 0.0) * viewMatrix).xyz); float slope = 1.0 - abs(lie.y); // from the mesh: working it out across the screen flickers this far from the map's middle
         float pool = ${stones ? '0.0' : 'kind == 12.0 ? 1.0 - smoothstep(0.03, 0.12, slope) : 0.0'}; // still, peaty water, with reeds and mud for a brink

@@ -5,7 +5,7 @@ import { readFile } from 'node:fs/promises';
 import { Heights } from '../src/scilly/heights.js';
 import { LandMesh } from '../src/scilly/mesh.js';
 import { CloseLand } from '../src/scilly/close.js';
-import { CAST, WEED, fitBlocks } from '../src/scilly/blocks.js';
+import { BED, CAST, WEED, fitBlocks } from '../src/scilly/blocks.js';
 import { ROUND, SIDE, UNIT, buildClose, inner, letDown, ready, unpackClose, widen } from '../src/scilly/close-build.js';
 
 const from = (name) => readFile(new URL(`../public/scilly/${name}`, import.meta.url));
@@ -87,6 +87,13 @@ test('the great boulder at the end of Campsite beach is one rounded stone', asyn
   const { at, look } = fitBlocks(await wide(48, 17), 8 * SIDE, -23 * SIDE).big, there = [];
   for (let k = 0; k < at.length / 4; k++) if (look[k * 8 + 3] === 255 && Math.hypot(at[k * 4] / 100 + 2048 - 2158, at[k * 4 + 1] / 100 - 5888 + 5793) < 3) there.push(at[k * 4 + 2] / 100);
   assert.equal(there.length, 1); assert.ok(Math.abs(there[0] - 5.4) < 0.3);
+});
+
+test('beds of weed grow only where the map of kinds has them, below the reach of weed, and leave the rocks be', async () => {
+  const h = await wide(48, 17), on = new Uint8Array(64 * 64), none = fitBlocks(h, 8 * SIDE, -23 * SIDE); for (let j = 0; j < 64; j++) for (let i = 0; i < 32; i++) on[j * 64 + i] = 1;
+  const { beds, big } = fitBlocks(h, 8 * SIDE, -23 * SIDE, on); assert.equal(none.beds.at.length, 0); assert.ok(beds.at.length / 4 > 5000);
+  for (let k = 0; k < beds.at.length; k += 4) assert.ok(beds.look[k * 2 + 2] >= BED && beds.at[k] <= 12800 + 500 && beds.at[k + 2] / 100 < WEED + 0.2);
+  assert.ok(Math.abs(big.at.length - none.big.at.length) < 0.05 * none.big.at.length); // but for a loose stone or two
 });
 
 test('squares take the place of patches near the eye, one or the other, and are let go behind it', async () => {

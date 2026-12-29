@@ -12,13 +12,13 @@ async function square({ url, part }, step) {
   if (kept.size > 40) kept.delete(kept.keys().next().value);
   try { return await h; } catch (e) { kept.delete(key); throw e; }
 }
-onmessage = ({ data: { id, url, part, near, step, off, blocks } }) => {
+onmessage = ({ data: { id, url, part, near, step, off, blocks, beds } }) => {
   last = last.then(async () => {
     try {
       let h = await square({ url, part }, step); if (near) { const all = await Promise.all(near.map((n) => n && square(n, step))); h = widen(h, (i, j) => all[(j + 1) * 3 + i + 1]); }
       await ready;
-      const done = buildClose(near ? letDown(h) : h, off); done.blocks = blocks && fitBlocks(h, ...blocks); if (done.blocks) done.blocks.bare = inner(h);
-      const parts = done.blocks ? [done.blocks.bare.buffer, ...['big', 'small', 'weed'].flatMap((k) => [done.blocks[k].at.buffer, done.blocks[k].look.buffer])] : [];
+      const done = buildClose(near ? letDown(h) : h, off); done.blocks = blocks && fitBlocks(h, ...blocks, beds); if (done.blocks) done.blocks.bare = inner(h);
+      const parts = done.blocks ? [done.blocks.bare.buffer, ...['big', 'small', 'weed', 'beds'].flatMap((k) => [done.blocks[k].at.buffer, done.blocks[k].look.buffer])] : [];
       postMessage({ id, done }, [done.position.buffer, done.normal.buffer, done.index.buffer, ...(done.under ? [done.under.buffer] : []), ...parts]);
     } catch (e) { postMessage({ id, failed: e.message }); }
   });
