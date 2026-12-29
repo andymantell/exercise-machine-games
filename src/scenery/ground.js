@@ -143,7 +143,7 @@ export async function groundMaterial(env, stones = false, scans = null) {
         float rock = ${stones ? '1.0' : 'kind == 3.0 ? 1.0 : 0.0'}, land = ${stones ? '0.0' : 'step(3.5, kind)'};
         rock = max(rock, land * smoothstep(0.27, 0.42, slope + (close.g - 0.5) * 0.3)); // too steep for turf
         if ((kind > 3.5 && kind < 6.5) || kind > 12.5) rock = max(rock, 1.0 - smoothstep(2.6, 3.5, y)); // nor does it grow where spring tides reach
-        vec3 up = vec3(1.0); float damp = 0.0, tar = 0.0, grit = 0.0, drenched = 0.0, above = 1.0; // what the scans are laid by
+        vec3 up = vec3(1.0); float damp = 0.0, tar = 0.0, grit = 0.0, sandy = 0.0, drenched = 0.0, above = 1.0; // what the scans are laid by
         if (rock > 0.0) { // on steep faces take the stone from the side, or it would smear
           vec3 w = abs(lie); vec2 side = w.x > w.z ? vWorld.zy : vWorld.xy;
           vec2 r = w.y > 0.6 ? xz : side; float b = texture2D(uNoise, r * 0.19 + 0.37 + (close.r - 0.5) * 0.12).b, g = close.a;
@@ -210,7 +210,7 @@ export async function groundMaterial(env, stones = false, scans = null) {
               : path.y == 5.0 ? vec3(0.45, 0.395, 0.30) * (0.80 + 0.14 * close.a + 0.14 * close.b) // dry sand, churned by wheels and feet
               : path.y == 6.0 ? vec3(0.35, 0.32, 0.275) * (0.80 + 0.12 * close.a + 0.10 * mid.b + 0.16 * broad.r) * mix(1.0, 0.72, smoothstep(0.80, 1.0, path.z + close.b * 0.12)) // old concrete, dirt along its edges
               : mix(vec3(0.24, 0.18, 0.11), c * vec3(1.45, 1.2, 0.9), smoothstep(0.3, 0.75, close.b * 0.6 + mid.b * 0.4) * 0.75) * (0.7 + 0.5 * close.a); // worn turf over brown earth
-            float much = path.x * (1.0 - (path.y > 1.5 ? 0.0 : 0.75) * rock); c = mix(c, p, much); bump *= 1.0 - 0.85 * much; if (path.y == 2.0 || path.y == 3.0) tar = much; else grit = much * 0.8;
+            float much = path.x * (1.0 - (path.y > 1.5 ? 0.0 : 0.75) * rock); c = mix(c, p, much); bump *= 1.0 - 0.85 * much; if (path.y == 2.0 || path.y == 3.0 || path.y == 6.0) tar = much; else if (path.y == 5.0) sandy = much; else grit = much * 0.8;
           }
         }`}
         // Below low water the bed is sand and weed by share, one thinning into the other, not the shore's kinds with their edges.
@@ -236,8 +236,8 @@ export async function groundMaterial(env, stones = false, scans = null) {
         }
         c = mix(c, vec3(0.012, 0.022, 0.026) * (0.8 + 0.4 * broad.b), pool); bump *= 1.0 - pool;
 ${scans ? `
-        vec3 grain = vec3(0.0); vec4 shape = vec4(0.0); float bareSand = max(kind == 1.0 ? 1.0 - rock : 0.0, sunk), green = kind > 3.5 && kind != 9.0 && kind != 12.0 ? (1.0 - rock) * (1.0 - sunk) : 0.0; bareSand *= 1.0 - tar - grit; green *= 1.0 - tar - grit;
-        float pave = max(tar, kind == 9.0 ? 1.0 - grit : 0.0), plain = max(0.0, 1.0 - bareSand - green - pave - grit), patch_ = close.r * 0.6 + mid.b * 0.4;
+        vec3 grain = vec3(0.0); vec4 shape = vec4(0.0); float bareSand = max(kind == 1.0 ? 1.0 - rock : 0.0, sunk), green = kind > 3.5 && kind != 9.0 && kind != 12.0 ? (1.0 - rock) * (1.0 - sunk) : 0.0; float laid = tar + grit + sandy; bareSand = bareSand * (1.0 - laid) + sandy; green *= 1.0 - laid;
+        float pave = max(tar, kind == 9.0 ? 1.0 - grit - sandy : 0.0), plain = max(0.0, 1.0 - bareSand - green - pave - grit), patch_ = close.r * 0.6 + mid.b * 0.4;
         lay(0, xz, patch_, bareSand, grain, shape); lay(1, xz, patch_, green, grain, shape); lay(2, xz, patch_, pave, grain, shape); lay(3, xz, patch_, grit, grain, shape);
         c *= grain + plain; shape += vec4(0.0, 0.0, 0.8, 1.0) * plain;
         above = smoothstep(uTide - 0.05, uTide + 0.12, y); // nothing under the water shines: the sea has the sky's reflection
