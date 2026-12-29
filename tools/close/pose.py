@@ -20,6 +20,8 @@ def hold(at, grip, little, mid, along, reach, lean=0.12):
             y = unit(y - x * (y @ x)); H = turned(little[s], c - grip[s], x, -y); w = g - H @ (grip[s] - c); d = w - sh; l = min(np.linalg.norm(d), (la + lb) * 0.995); d = unit(d); q = (l * l + la * la - lb * lb) / (2 * l); hint = np.array([k * 0.6, -1, -0.25]); hint = unit(hint - d * (hint @ d)); e = sh + d * q + hint * np.sqrt(max(0, la * la - q * q)); y = w - e
         F0, F1 = c - b, w - e; hr, hp = np.cross(b - a, c - b), np.cross(e - sh, w - e); arm = turned(b - a, hr, e - sh, hp); fore = turned(F0, hr, F1, hp); up = T @ swing(b - a, T.T @ (e - sh)); tw = twist(H @ fore.T, F1)
         out.update({f'sho{s}': (T @ part(T.T @ up, 0.5), a, sh), f'upper{s}': (up, a, sh), f'arm{s}': (arm, a, sh), f'fore{s}': (fore, b, e), f'turn{s}': (about(F1, tw / 2) @ fore, b, e), f'hand{s}': (H, c, w)})
+        a, b, c = at[f'thigh{s}'], at[f'shin{s}'], at[f'foot{s}']; la, lb = np.linalg.norm(b - a), np.linalg.norm(c - b); hip = a; toe = O + [k * 0.16, -0.02, 0.86]; d = toe - hip; l = min(np.linalg.norm(d), (la + lb) * 0.995); d = unit(d); q = (l * l + la * la - lb * lb) / (2 * l); hint = np.array([k * 0.12, 1, 0]); hint = unit(hint - d * (hint @ d)); knee = hip + d * q + hint * np.sqrt(max(0, la * la - q * q)); X = np.array([1.0, 0, 0])
+        out.update({f'thigh{s}': (turned(b - a, X, knee - hip, X), a, hip), f'shin{s}': (turned(c - b, X, toe - knee, X), b, knee), f'foot{s}': (about(X, -0.95), c, toe)})
     return out
 
 

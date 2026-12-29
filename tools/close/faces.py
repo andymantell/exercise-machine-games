@@ -1,4 +1,4 @@
-"""Skin, eyes and hair for heads.py. The skin is painted here on MakeHuman's layout, from where each point of the picture lies on the head: its own CC0 skins are photographs with lashes,
+"""Skin, eyes and hair for people.py. The skin is painted here on MakeHuman's layout, from where each point of the picture lies on the head: its own CC0 skins are photographs with lashes,
 light and shade in them, which read as a mask. Lengths in metres, in the head's axes (heads.py): +z ahead, +x its left, the eyes at EYE."""
 import numpy as np
 import bpy
@@ -143,7 +143,7 @@ def coloured(tint, k, a, spread=1.0):  # the locks' picture in a hair colour
     c = lin(tint) * np.clip(k, 0.3, 1.8)[..., None] ** spread; return Image.fromarray(np.dstack([srgb(c) * 255, a * 255]).astype('uint8'))
 
 
-def ponytail(h, eye):
+def ponytail(h, eye, under=None):
     r = h.rng; tie = np.array([0, eye[1] + 0.035, h.skin.p[h.skin.p[:, 1] > eye[1]][:, 2].min() - 0.012])
     for layer, (n, up) in enumerate(((900, 0.0018), (900, 0.0034), (1300, 0.0046))):
         for p in h.roots(n):
@@ -161,15 +161,30 @@ def ponytail(h, eye):
     t = np.linspace(0, 2 * np.pi, 14); return tie + np.array([0, 0, -0.003]), t
 
 
-def crop(h, eye, long, n, thin=lambda p: 1.0, lift=0.45, up=0.0015):  # short hair, combed forward and to the side
-    r = h.rng; crown = np.array([0.012, eye[1] + 0.085, -0.075])
-    for p in h.roots(n, thin):
-        l = long * r.uniform(0.7, 1.25) * (0.55 + 0.45 * smooth(-0.02, 0.06, p[1] - eye[1])); away = p - crown; swirl = np.array([0.25, 0, 0]) * smooth(0.03, 0.09, p[2]); jit = r.normal(0, 0.18, 3); low = smooth(0.05, 0.0, p[1] - eye[1])
-        way = lambda a, m, s: (lambda g: unit(g - m * (g @ m)) + m * lift * (1 - s / l) + jit * 0.6)(unit(away) + swirl + np.array([0, -0.9 * low - 0.2, 0.15])); line, nor = h.lead(p, way, l, l / 4.01, up)
-        h.add(line, nor, r.uniform(0.004, 0.0075), int(r.choice([1, 2, 3, 4, 5])), r.uniform(0.7, 1.2), 0.5)
+def crop(h, eye, under=None):  # short hair: spec long, m; locks, how many; thin: how bare the crown is, 0 to 1. under: a hat's band, above which there is none
+    r, s = h.rng, h.spec; long, thin = s.get('long', 0.03), s.get('thin', 0); crown = np.array([0.012, eye[1] + 0.085, -0.075])
+    bald = lambda p: (1 - thin * smooth(0.075, 0.03, np.linalg.norm(p - crown))) * (1 - 0.55 * thin * smooth(0.055, 0.075, p[1] - eye[1]))
+    for p in h.roots(s.get('locks', 9000), lambda p: bald(p) * (under is None or p[1] < under(p[2]) + 0.006)):
+        side = smooth(0.055, 0.01, p[1] - eye[1]); l = long * r.uniform(0.7, 1.25) * (1 - 0.55 * side); away = p - crown; swirl = np.array([0.3, 0, 0]) * smooth(0.02, 0.08, p[2]); jit = r.normal(0, 0.16, 3); lift = 0.32 * (1 - 0.6 * side)
+        way = lambda a, m, t: (lambda g: unit(g - m * (g @ m)) + m * lift * (1 - 0.6 * t / l) + jit)(unit(away) + swirl + np.array([0, -1.1 * side - 0.15, 0.1 - 0.5 * side])); line, nor = h.lead(p, way, l, l / 4.01, 0.0014)
+        edge = smooth(0.0, 2.0, hairline(p, eye, s.get('back', 0))); h.add(line, nor, r.uniform(0.0024, 0.0045) * (0.7 + 0.3 * edge), int(r.choice([3, 4, 5, 6])) if edge > 0.6 else int(r.choice([5, 6, 7])), r.uniform(0.85, 1.12) * (1 + s.get('grey', 0) * r.choice([-0.5, -0.2, 0, 0.3])), 0.45)
 
 
-def lashes(v, faces, eyes, Part, tint, r):  # along the edge of each upper lid, and shorter ones below: single hairs, each a thin curved sliver
+def bob(h, eye, under=None):  # to the jaw, falling from a parting; pressed down by a hat afterwards
+    r, s = h.rng, h.spec; end = eye[1] - s.get('long', 0.105); part = -0.012
+    for layer, (n, up) in enumerate(((1500, 0.002), (1500, 0.0055), (1300, 0.009))):
+        for p in h.roots(n):
+            if under and p[2] > 0.028 and p[1] > under(p[2]) - 0.012: continue  # no fringe under a hat
+            side = np.sign(p[0] - part * smooth(-0.02, 0.05, p[2])) or 1.0; stop = end + r.uniform(-0.010, 0.026) + 0.010 * layer; jit = r.normal(0, 0.05, 3); ahead = smooth(0.02, 0.06, p[2])
+            def way(a, m, t):
+                if a[1] < stop: return None
+                g = np.array([side * (0.9 * smooth(0.02, 0.07, a[1] - eye[1]) - 0.42 * smooth(-0.01, -0.08, a[1] - eye[1])), -1.0, -0.9 * ahead * smooth(0.075, 0.03, abs(a[0])) - 0.12 * (a[2] < -0.02)]); return unit(g - m * min(0, g @ m)) + jit
+            line, nor = h.lead(p, way, 0.34, 0.009, up); over = (line[:, 2] > 0.036) & (np.abs(line[:, 0]) < 0.074) & (line[:, 1] < eye[1] + 0.04)
+            if over.any(): continue  # nor over the face
+            h.add(line, nor, r.uniform(0.006, 0.011), int(r.choice([0, 1, 2, 3])) if layer < 2 else int(r.choice([3, 4, 5, 6])), r.uniform(0.88, 1.1) * (1 + s.get('grey', 0) * r.choice([-0.3, 0, 0.3])), 0.45)
+
+
+def lashes(v, faces, eyes, Part, tint, r, full=1.0):  # along the edge of each upper lid, and shorter ones below: single hairs, each a thin curved sliver
     rng = np.random.default_rng(8); p, uv, f = [], [], []
     for e in eyes:
         d = np.linalg.norm(v - e, axis=1); s = np.sign(e[0]); near = v[(d < r * 1.035) & (v[:, 2] > e[2] + r * 0.45)]; a = np.arctan2(near[:, 1] - e[1], near[:, 0] - e[0])
@@ -181,8 +196,8 @@ def lashes(v, faces, eyes, Part, tint, r):  # along the edge of each upper lid, 
             c = np.array([rim[k] for k in sorted(rim)])
             if len(c) < 5: continue
             c[1:-1] = c[1:-1] / 2 + (c[:-2] + c[2:]) / 4; x0, x1 = c[0][0], c[-1][0]
-            for x in np.linspace(x0, x1, 74 if up else 30):
-                x += rng.normal(0, 0.0002); root = np.array([np.interp(x, c[:, 0], c[:, k]) for k in range(3)]); o = (x - e[0]) * s / 0.014; long = (0.0062 + 0.0024 * o if up else 0.0032) * rng.uniform(0.75, 1.1); out = unit([(x - e[0]) * 0.9 + s * 0.002 * o + rng.normal(0, 0.0012), 0.0015 if up else -0.0045, 0.012]); side = unit(np.cross(out, [0, 1, 0])); b = len(p)
+            for x in np.linspace(x0, x1, int((74 if up else 30) * full)):
+                x += rng.normal(0, 0.0002); root = np.array([np.interp(x, c[:, 0], c[:, k]) for k in range(3)]); o = (x - e[0]) * s / 0.014; long = (0.0062 + 0.0024 * o if up else 0.0032) * rng.uniform(0.75, 1.1) * full; out = unit([(x - e[0]) * 0.9 + s * 0.002 * o + rng.normal(0, 0.0012), 0.0015 if up else -0.0045, 0.012]); side = unit(np.cross(out, [0, 1, 0])); b = len(p)
                 for i, t in enumerate((0, 0.35, 0.7, 1.0)):
                     q = root + out * (0.0002 + long * t) + np.array([0, (0.55 if up else -0.3) * long * t * t, 0]); w = 0.00030 * (1 - 0.75 * t)
                     p += [q - side * w, q + side * w]; uv += [[0.5, 0.5]] * 2

@@ -1,14 +1,14 @@
-"""The rest of a kayaker, for heads.py: neck, shoulders, arms and hands in one with the head, all MakeHuman's (docs/assets.md), hands closed round a paddle, and over them a shirt
-and a buoyancy aid worked out from that body. Everything is in the head's own lengths and axes (heads.py); heads.py sets it on its hips at the end.
+"""The rest of a kayaker, for people.py: neck, shoulders, arms and hands in one with the head, all MakeHuman's (docs/assets.md), hands closed round a paddle, and over them a shirt
+and a buoyancy aid worked out from that body. Everything is in the head's own lengths and axes (heads.py); people.py sets it on its hips at the end.
 
 The bones the game poses (src/scenery/paddler.js) are few: BONES. Each rests unturned at its joint."""
 import json
 from collections import Counter, defaultdict
 import numpy as np
 
-BONES = ['torso', 'neck', 'head'] + [f'{b}{s}' for s in 'LR' for b in ('sho', 'upper', 'arm', 'fore', 'turn', 'hand')]
-GOES = {'neck01': [('torso', 0.7), ('neck', 0.3)], 'neck02': [('neck', 1)], 'neck03': [('neck', 0.4), ('head', 0.6)], 'shoulder01': [('sho', 1)], 'upperarm01': [('upper', 1)], 'upperarm02': [('arm', 1)], 'lowerarm01': [('fore', 1)], 'lowerarm02': [('turn', 1)]}
-TRUNK = ('spine', 'clavicle', 'breast', 'pelvis', 'root', 'upperleg', 'lowerleg', 'foot', 'toe'); HANDS = ('wrist', 'metacarpal', 'finger')
+BONES = ['torso', 'neck', 'head'] + [f'{b}{s}' for s in 'LR' for b in ('sho', 'upper', 'arm', 'fore', 'turn', 'hand')] + [f'{b}{s}' for s in 'LR' for b in ('thigh', 'shin', 'foot')]
+GOES = {'upperleg01': [('thigh', 1)], 'upperleg02': [('thigh', 1)], 'lowerleg01': [('shin', 1)], 'lowerleg02': [('shin', 1)], 'neck01': [('torso', 0.7), ('neck', 0.3)], 'neck02': [('neck', 1)], 'neck03': [('neck', 0.4), ('head', 0.6)], 'shoulder01': [('sho', 1)], 'upperarm01': [('upper', 1)], 'upperarm02': [('arm', 1)], 'lowerarm01': [('fore', 1)], 'lowerarm02': [('turn', 1)]}
+TRUNK = ('spine', 'clavicle', 'breast', 'pelvis', 'root'); HANDS = ('wrist', 'metacarpal', 'finger')
 unit = lambda v: np.asarray(v, float) / np.linalg.norm(v)
 smooth = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((np.asarray(x, float) - a) / (b - a), 0, 1))
 
@@ -19,6 +19,7 @@ def weights(rig, n):  # MakeHuman's own, gathered on to BONES; and the fingers' 
         if not pairs: continue
         i = np.array([p[0] for p in pairs]); k = np.array([p[1] for p in pairs]); base, _, side = name.partition('.')
         if base.startswith(HANDS): to = [('hand', 1)]; fingers[name][i] = k
+        elif base.startswith(('foot', 'toe')): to = [('foot', 1)]
         else: to = GOES.get(base, [('torso' if base.startswith(TRUNK) else 'head', 1)])
         for b, share in to: b = b if b in BONES else b + side; np.add.at(w[:, BONES.index(b)], i, k * share)
     s = w.sum(1); w[s == 0, 0] = 1; return w / w.sum(1, keepdims=True), fingers
@@ -81,12 +82,13 @@ def out(v, faces):
 
 
 class Body:
-    def __init__(self, v, faces, joint, rig, long):  # long: sleeves to the wrist
+    def __init__(self, v, faces, joint, rig, long):  # long: sleeves to the wrist; if not, half way to the elbow
         self.w, fingers = weights(rig, len(v)); self.joint = joint; self.faces = faces; self.raw = v; self.grip, self.little = {}, {}; self.v = v
         for s in 'LR': self.v, self.grip[s], self.little[s] = closed(self.v, joint, fingers, s)
         self.at = {'torso': (joint('joint-l-upper-leg') + joint('joint-r-upper-leg')) / 2, 'neck': joint('joint-neck'), 'head': joint('joint-head')}
         for s, l in (('L', 'l'), ('R', 'r')):
             a, b, c = joint(f'joint-{l}-shoulder'), joint(f'joint-{l}-elbow'), joint(f'joint-{l}-hand'); self.at.update({f'sho{s}': a, f'upper{s}': a, f'arm{s}': a, f'fore{s}': b, f'turn{s}': b, f'hand{s}': c})
+        for s, l in (('L', 'l'), ('R', 'r')): self.at.update({f'thigh{s}': joint(f'joint-{l}-upper-leg'), f'shin{s}': joint(f'joint-{l}-knee'), f'foot{s}': joint(f'joint-{l}-ankle')})
         # How far each point is along an arm: 0 shoulder, 1 elbow, 2 wrist
         self.along = np.full(len(v), -1.0); armed = self.w[:, [BONES.index(b + s) for s in 'LR' for b in ('sho', 'upper', 'arm', 'fore', 'turn', 'hand')]].sum(1)
         for s, k in (('L', 1), ('R', -1)):
@@ -96,7 +98,9 @@ class Body:
         self.low = self.at['torso'][1] - 0.06; bare = lambda c, slack: (np.mean([self.over[a] for a, _ in c]) > -slack and near[c[0][0]]) or np.mean([self.along[a] for a, _ in c]) > self.end - slack * 3
         cut = [c for c in faces if all(v[a][1] > self.low and (self.along[a] >= 0 or abs(v[a][0]) < 0.24) for a, _ in c)]
         self.skin = [c for c in cut if bare(c, 0.035)]; self.shirt_f = [c for c in cut if not bare(c, 0)]; self.cut = cut
-    def shirt(self):  # hangs a little off the body, its shapes softened; with a band at the neck and hems at the sleeves
+    def legs(self):  # in thin trousers, and soft shoes; only seen in a boat that is open
+        f = [c for c in self.faces if all(self.v[a][1] < self.low + 0.10 for a, _ in c) and max(self.along[a] for a, _ in c) < 0]; k = self.w[:, [BONES.index(f'foot{s}') for s in 'LR']].sum(1); s = relax(self.v, f, 6, 0.4 + 0.6 * k); s = relax(s, f, 14, smooth(0.6, 1, k)); return s + out(s, f) * (0.005 + 0.003 * k)[:, None], f, k
+    def shirt(self, high=False):  # hangs a little off the body, its shapes softened; with a band at the neck and hems at the sleeves
         v, f = self.v, self.shirt_f; soft = 1 - smooth(0.0, 0.03, self.over); s = relax(v, self.cut, 14, soft); n = out(s, self.cut); s = s + n * (0.008 + 0.004 * smooth(0.1, 0.6, self.along))[:, None]
         s = relax(s, f, 3); back = np.einsum('ij,ij->i', s - v, out(v, self.cut)); s = s + out(v, self.cut) * np.maximum(0, 0.004 - back)[:, None]; bands = []
         for loop in rim(f, self.cut):
@@ -104,8 +108,10 @@ class Body:
             s[loop] = p
             if low: continue
             q = np.vstack([p, p[:1]]); i = loop + loop[:1]; ax = self.up if neck else unit(np.linalg.svd(p - c)[2][2]); ax = ax if neck or ax[1] < 0 else -ax; r = q - c; r = r - np.outer(r @ ax, ax); r /= np.linalg.norm(r, axis=1, keepdims=True)
+            if neck and high:  # up the neck, close to it
+                up = np.linspace(0, 1, 8); rows = [q + ax * -0.004 - r * 0.001] + [q + ax * (0.042 * u) + r * (0.0026 - 0.011 * u ** 0.8) for u in up] + [q + ax * 0.0425 - r * 0.011, q + ax * 0.03 - r * 0.011]; k = np.concatenate([[0], up, [1, 1]]) * 0.8; w = self.w[i]; nape = np.eye(len(BONES))[1]; bands.append((np.array(rows), np.array([w * (1 - x) + nape * x for x in k]))); continue
             rows = [q + ax * a + r * b for a, b in (((-0.004, -0.001), (-0.003, 0.0026), (0.006, 0.0018), (0.013, -0.0012), (0.0135, -0.0036), (0.006, -0.005), (-0.004, -0.006)) if neck else ((-0.014, 0.0005), (-0.013, 0.0022), (0.0, 0.0022), (0.001, -0.0025), (-0.012, -0.005)))]
-            bands.append((np.array(rows), self.w[i]))
+            bands.append((np.array(rows), np.repeat(self.w[i][None], len(rows), 0)))
         self.s = s; return s, f, bands
     def drape(self, s, f, w, pose, foam, frames=45):
         """The shirt as cloth in Blender: hung on the posed body with room to spare, let fall and crease, and then taken back to the resting pose. What lies under the foam is held by it."""
@@ -154,7 +160,7 @@ class Body:
         whole = s[np.unique([a for c in self.shirt_f for a, _ in c])]; ends = at(high, thick)
         for k in (-1, 1):
             x = k * min(0.082, abs(self.at['shoL'][0]) * 0.52); near = whole[np.abs(whole[:, 0] - x) < 0.016]; pts = [q for q in near[:, 1:] if q[0] > top - 0.09]
-            f = ends[(ends[:, 2] > z0)]; b = ends[(ends[:, 2] < z0)]; fz = f[np.argmin(np.abs(f[:, 0] - x))]; bz = b[np.argmin(np.abs(b[:, 0] - x))]; pts = np.array(pts + [[fz[1] - 0.05, fz[2] - 0.001], [bz[1] - 0.05, bz[2] + 0.001], [fz[1] - 0.01, fz[2] - 0.004], [bz[1] - 0.01, bz[2] + 0.004]])
+            f = ends[(ends[:, 2] > z0)]; b = ends[(ends[:, 2] < z0)]; fz = f[np.argmin(np.abs(f[:, 0] - x))]; bz = b[np.argmin(np.abs(b[:, 0] - x))]; pts = np.array(pts + [[fz[1] - 0.05, fz[2] - 0.012], [bz[1] - 0.05, bz[2] + 0.014], [fz[1] - 0.01, fz[2] - 0.010], [bz[1] - 0.01, bz[2] + 0.012]])
             h = pts[ConvexHull(pts).vertices]; o = np.arctan2(h[:, 0] - (top - 0.06), h[:, 1] - z0); h = h[np.argsort(o)]; h = h[(h[:, 0] > min(fz[1], bz[1]) - 0.055)]; d = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(h, axis=0).T))]); t = np.linspace(0, d[-1], 34); q = np.stack([np.interp(t, d, h[:, 0]), np.interp(t, d, h[:, 1])], 1)
             for _ in range(3): q[1:-1] = 0.5 * q[1:-1] + 0.25 * (q[:-2] + q[2:])
             tuck = lambda a, s: np.array([a + [-0.012 * i, -s * 0.007 * i] for i in (1, 2, 3)]); q = np.vstack([tuck(q[0], np.sign(q[0][1] - z0))[::-1], q, tuck(q[-1], np.sign(q[-1][1] - z0))])  # its ends go down behind the foam's edge

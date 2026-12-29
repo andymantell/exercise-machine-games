@@ -13,7 +13,7 @@ import FIT from './kayaks-fit.js';
 
 const FROM = 2003; // the newest of the four boats came out in 2002
 const SEEN = 1500, REACH = 45, MID = 0.9, FINE = 1.3; // m: drawn to, and the fuller models at detail 1; the least detail that gets each of those
-const FACE = 14; // m, at detail 1: the full heads, from nearer than this
+const FACE = 14; // m, at detail 1: the full people, from nearer than this
 const DEEP = 0.3; // m of water a route needs: they draw 0.14
 // The two beaches: a place at the top of each, and the way down it (a unit vector). And the water they keep to: the bay, or all the way to the west end of Tean, round outside the moorings in the Sound
 export const BEACH = { x: 1984, z: -5950, dx: 0, dz: 1 }, TEAN = { x: 540, z: -6396, dx: 0.923, dz: 0.385 };
@@ -25,18 +25,12 @@ export const PADDLES = {
   red: { blade: '#c02a22', shaft: '#17181b', feather: 1.1 }, orange: { blade: '#e0502a', shaft: '#17181b', feather: 1.0 }, white: { blade: '#e6e7e6', shaft: '#2a2c30', middle: '#a9adb1', feather: 0.0 },
   navy: { blade: '#1d3a6b', shaft: '#1b1c20', middle: '#a9adb1', feather: 0.8, mark: true },
 };
-// Five people, by what they have on. Their heads, hats and hair are models, head-NAME (tools/close/heads.py); skin is the colour of their faces
-export const PEOPLE = {
-  cap: { size: 1.0, build: 1.0, skin: '#d4a186', top: '#3a3d42', legs: '#22242a', vest: '#1a1b1e', web: '#3b3d41' },
-  shades: { size: 1.0, build: 1.07, skin: '#daa285', top: '#1b1c1f', arms: '#1b1c1f', legs: '#1b1c1f', vest: '#59695a', web: '#17181a' },
-  wetsuit: { size: 0.94, build: 0.93, skin: '#e8a891', top: '#2b5a93', arms: '#1d2f52', legs: '#17181c', vest: '#1c1d21', web: '#d9a92a' },
-  whitehat: { size: 0.93, build: 0.93, skin: '#e0aa93', top: '#3fa6b4', legs: '#1b2440', vest: '#2360a5', web: '#141519' },
-  greenhat: { size: 0.93, build: 0.98, skin: '#dc9e86', top: '#54708a', legs: '#23262e', vest: '#2a3a55', web: '#8f979c' },
-};
+// Five people, by what they have on; what they look like is in tools/close/people.py. Their models are person-NAME
+export const PEOPLE = { cap: { size: 1.0 }, shades: { size: 1.0 }, wetsuit: { size: 0.94 }, whitehat: { size: 0.93 }, greenhat: { size: 0.93 } };
 // The boats: hips is how far along and how high whoever is in her sits; feet for the one that is open
 export const KAYAKS = {
   tekno: { hips: [0.985, 0.17], deck: '#17181a', paddle: 'red', rate: 0.5, waggle: 0.1 }, charleston: { hips: [2.06, 0.16], deck: '#6c7074', paddle: 'orange', rate: 0.42, waggle: 0.02 },
-  freedom: { hips: [1.63, 0.262], feet: { x: 2.46, y: 0.24, z: 0.17 }, paddle: 'white', rate: 0.42, waggle: 0.025 }, dancer: { hips: [1.66, 0.155], deck: '#1b1c1f', paddle: 'navy', rate: 0.45, waggle: 0.035 },
+  freedom: { hips: [1.63, 0.262], feet: { x: 2.40, y: 0.24, z: 0.17 }, paddle: 'white', rate: 0.42, waggle: 0.025 }, dancer: { hips: [1.66, 0.155], deck: '#1b1c1f', paddle: 'navy', rate: 0.45, waggle: 0.035 },
 };
 // Who goes out together, and in what
 export const TRIPS = [
