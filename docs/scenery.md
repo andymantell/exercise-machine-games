@@ -258,7 +258,7 @@ The pictures are not dated, so that is judged from the plants. Everything from h
 | Airport and Porth Hellick side | straw-green mown grass, dark patches of heath, tan rocky shore |
 | Lower Moors | flat reed marsh, olive-gold, with clumps of willow |
 
-**Fields and hedges.** (A mapped hedge is moved on to the ridge of leaves in the laser survey, kept wherever that is over 0.45 m, and its ends carried on to the next hedge within 7 m where there are leaves all the way: `plants.py`, argument `hedges` for these alone.) Strips 10 to 20 m wide between clipped evergreen hedges on Bryher, St Martin's (Higher and Lower Town), St Agnes and at Old
+**Fields and hedges.** (A mapped hedge is moved on to the ridge of leaves in the laser survey, kept wherever that is over 0.45 m, and its ends carried on to the next hedge within 7 m where there are leaves all the way: `plants.py`, argument `hedges` for these alone.) Strips 10 to 20 m wide between clipped evergreen hedges on Bryher, St Martin's (Higher and Lower Town), St Agnes and at Old `lanes_clear.mjs` comes after it: from the air leaves over a lane look like one hedge, so it cuts every hedge a road or path goes through and moves out those that stand in its edge. Run it again when a road is moved.
 Grimsby. The hedges are dense and dark green, 2 to 4 m high and 1 to 2 m thick. On Bryher some are only banks, lower and brown; on St Agnes they are taller, looser,
 rounder and grey-green; St Martin's has silver-grey shrubs among them. Fields are straw-gold after cutting and lime to olive green later, with brown tilled strips,
 one strip in yellow flower on Bryher, rows of vines east of Higher Town, and polytunnels on Bryher and at Higher Town.
@@ -326,6 +326,7 @@ occlusion with roughness and metal. The colours and shapes are read from one pho
 | `gear.py` | fishing gear for any yard or quay: creel, tub, bucket, trough, float, rope, sacks, mooring block, timber, sea kayak, fuel can, ivy for the foot of any wall (its shape made up), hung rope, lettered float, and the old punt sunk in the grass (its lie fitted to the photograph's edges within a pixel; what is buried is judged). It says if any face is inside out |
 | `rest.mjs` | how each thing in `PLACES` lies on the 1 m ground, written to `made/rests.gen.js`. Run it after moving anything; a test says when it is out of date |
 | `pictures.py`, `pack.mjs` | the packing: `NAME.glb` in full, and `NAME-lite.glb` simplified from it to about 5,000 triangles with colours in its corners |
+| `far.mjs`, `far.py` | finds light versions far darker than their full ones (`far.mjs` opens them, `far.py` makes the small pictures, then `far.mjs FOLDER check`): one packed before `pictures.py` had been run on its bake turns black from afar. `FAR=1 LITE=n node pack.mjs FOLDER NAME` writes the light one again alone, without its panes of glass |
 | `mid.mjs` | `NAME-mid.glb`, for ordinary machines close to (put `LETTERS=0.012` before it for a thing with lettering, which is then kept whole): made from `NAME.glb`, up to about 16,000 triangles (more where a building will not simplify), with the same scanned surfaces in smaller pictures |
 
 To make one again: `pip install bpy`, `python fetch.py FOLDER`, then with `SCANS=FOLDER` `python yard.py cart` (add `look` for a quick picture instead), `python pictures.py /tmp/close cart`,

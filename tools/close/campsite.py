@@ -72,10 +72,17 @@ def sign():
     ground = lambda c, d=0.35: lambda p: (p.mix(p.m('MULTIPLY', p.ramp(p.noise(2.2, 6, 0.7, (1, 1, 0.5)), 0.4, 0.8), d), p.mix(L.grime(p, 0.15), c, (0.12, 0.16, 0.14)), tuple(v * 0.8 + 0.05 for v in c)), 0.42, 0.0, 0.0); type_ = lambda c, r=0.45: lambda p: (p.mix(p.m('MULTIPLY', p.noise(7, 5), 0.2), c, tuple(v * 0.7 + 0.08 for v in c)), r, 0.0, 0.0)
     return m.done({'post': lambda p: (p.mix(p.noise(8, 6, 0.7, (1, 1, 0.1)), (0.012, 0.011, 0.011), (0.045, 0.038, 0.034)), 0.7, 0.0, p.m('MULTIPLY', p.noise(50, 5, 0.7, (1, 1, 0.05)), 0.001)), 'board': ground((0.20, 0.42, 0.74)), 'frame': L.gloss((0.010, 0.046, 0.185), 0.15, 0.25, 0.3, (0.6, 0.62, 0.62), 0.3), 'line': type_((0.12, 0.06, 0.2)), 'white': type_((0.78, 0.8, 0.82)), 'navy': type_((0.008, 0.032, 0.16)), 'teal': type_((0.006, 0.062, 0.115)), 'plate': type_((0.82, 0.82, 0.8), 0.3), 'pale': type_((0.42, 0.44, 0.56), 0.3), 'blue': type_((0.010, 0.012, 0.115), 0.25), 'rose': type_((0.62, 0.05, 0.07), 0.3), 'heart': type_((0.66, 0.02, 0.03), 0.3), 'steel': L.steel})
 
-def smallsign():  # across the drive: a small board in a pale frame, too dark in the only photograph of it (2013) for its words to be read, so it has none
-    m = Vessel('smallsign'); m.box((-0.37, 0.37), (0.0, 0.012), (0.42, 0.80), 'board', 0); [m.box((x - 0.022, x + 0.022), (0.012, 0.056), (-0.3, 0.79), 'post', 0.003) for x in (-0.27, 0.27)]
-    for a, b in (((-0.40, 0.40), (0.79, 0.825)), ((-0.40, 0.40), (0.395, 0.43)), ((-0.40, -0.365), (0.43, 0.79)), ((0.365, 0.40), (0.43, 0.79))): m.box(a, (-0.016, 0.014), b, 'frame', 0.004)
-    return m.done({'board': L.gloss((0.045, 0.10, 0.27), 0.2, 0.3, 0.2, rough=0.35), 'frame': L.gloss((0.24, 0.42, 0.55), 0.25, 0.3, 0.3, rough=0.4), 'post': L.silver(0.7)})
+def smallsign():  # across the drive, on one iron post: bright blue with white letters in a pale blue frame, from Andy's photograph of it and P780
+    m = Vessel('smallsign'); W, T, B = 0.40, 0.835, 0.405; m.box((-0.37, 0.37), (0.0, 0.012), (B + 0.03, T - 0.03), 'board', 0)
+    m.tube([(0, 0.04, -0.35), (0.004, 0.036, T + 0.03)], 0.021, 'post', 14)
+    for a, b in (((-W, W), (T - 0.032, T)), ((-W, W), (B, B + 0.032)), ((-W, -W + 0.032), (B + 0.032, T - 0.032)), ((W - 0.032, W), (B + 0.032, T - 0.032))): m.box(a, (-0.014, 0.014), b, 'frame', 0.004)
+    y = -0.0015; rule = T - 0.147
+    for t, x0, x1, z0, z1 in (("ST. MARTIN'S CAMPSITE", -0.352, 0.352, rule + 0.012, rule + 0.079), ('PRIVATE PATH', -0.215, 0.225, rule - 0.099, rule - 0.029), ('CAMPERS ONLY', -0.235, 0.25, rule - 0.205, rule - 0.135)): ink(m, t, x0, x1, z0, z1, y, 'white', SANS, None, 0.008)
+    flat(m, [(-0.36, rule - 0.002), (0.36, rule - 0.002), (0.36, rule + 0.002), (-0.36, rule + 0.002)], y, 'white')
+    for x in (-0.35, 0.0, 0.35):
+        for z in (B + 0.045, T - 0.045): m.turned([(0, 0.005), (0.002, 0.004), (0.003, 0)], (x, 0, z), (0, -1, 0), 'steel', 8)
+    flat(m, [(-0.055, 0.5), (0.055, 0.5), (0.055, 0.61), (-0.055, 0.61)], 0.004, 'white')  # hidden in the board: see swatches()
+    return m.done({'board': L.gloss((0.018, 0.13, 0.62), 0.15, 0.25, 0.15, rough=0.4), 'frame': L.gloss((0.16, 0.56, 0.78), 0.25, 0.25, 0.25, rough=0.4), 'post': L.galv, 'steel': L.galv, 'white': lambda p: (p.mix(p.m('MULTIPLY', p.noise(9, 6, 0.7), 0.35), (0.80, 0.83, 0.86), (0.42, 0.5, 0.62)), 0.55, 0.0, 0.0)})
 
 # name, x, how high its middle stands over the origin, z in the game; how wide and how high it looks; square: how blocky; tilt. The origin is the ground at (1919.8, 8.5, -6175.0)
 STONES = [('A', 1919.55, 9.72, -6178.29, 0.34, 0.33, 0.2, 0), ('B', 1919.56, 9.81, -6178.08, 0.29, 0.21, 0.3, 0.1), ('C', 1919.58, 9.52, -6178.02, 0.31, 0.36, 0.4, 0.1), ('D', 1919.61, 9.50, -6177.59, 0.58, 0.60, 0.35, -0.15), ('E', 1919.64, 9.16, -6177.22, 0.25, 0.27, 0.2, 0.3), ('F', 1919.74, 9.0, -6176.24, 1.46, 0.42, 0.75, 0.1), ('f', 1919.75, 8.70, -6176.13, 0.28, 0.13, 0.4, 0),
@@ -107,8 +114,8 @@ if __name__ == '__main__':
         bpy.ops.object.select_all(action='SELECT'); bpy.ops.object.delete(); o = globals()[name]()
         if not look:
             mats = [o.data.materials[f.material_index].name.split('.')[0] for f in o.data.polygons]; bake(o, int(os.environ.get('SIZE', 2048)))
-            if name == 'sign':  # letters a millimetre apart would shade one another
+            if name != 'edging':  # letters a millimetre apart would shade one another
                 from PIL import Image
-                swatches(o, mats); f = '/tmp/close/campsign_orm.png'; a = np.array(Image.open(f).convert('RGB')); a[..., 0] = np.maximum(a[..., 0], 215); Image.fromarray(a).save(f)
-        elif name != 'edging': picture(o, '/tmp/s/sign1.png', (0, -3.2, 1.3), (0, 0, 1.18), 70, 1200, 1000); picture(o, '/tmp/s/sign2.png', (-1.6, -2.6, 1.9), (0, 0, 1.2), 60, 900, 750)
+                swatches(o, mats); f = f'/tmp/close/{o.name}_orm.png'; a = np.array(Image.open(f).convert('RGB')); a[..., 0] = np.maximum(a[..., 0], 215); Image.fromarray(a).save(f)
+        elif name != 'edging': picture(o, '/tmp/s/sign1.png', (0, -3.2, 1.3), (0, 0, 1.18 if name == 'sign' else 0.6), 70, 1200, 1000); picture(o, '/tmp/s/sign2.png', (-1.6, -2.6, 1.9), (0, 0, 1.2), 60, 900, 750)
         else: picture(o, '/tmp/s/edging.png', (-3.6, 4.2, 2.6), (0, -0.4, 0.1), 32, 1400, 800)

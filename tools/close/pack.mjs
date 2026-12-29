@@ -55,7 +55,7 @@ for (const name of process.argv.slice(3)) {
   if (PAINTED) { const spot = (j) => [0, 1, 2].map((q) => Math.round(pos[j * 3 + q] * 2000)).join(), same = (a, b) => [0, 1, 2].every((q) => Math.abs(col[a * 3 + q] ** (1 / 2.2) - col[b * 3 + q] ** (1 / 2.2)) < 0.2);
     for (let j = 0; j < n.length; j++) { const k = spot(j); if (!seen.has(k)) seen.set(k, []); seen.get(k).push(j); }
     for (const at of seen.values()) if (at.some((j) => !same(j, at[0]))) for (const j of at) keep[j] = 2; }
-  const [few, error] = MeshoptSimplifier.simplifyWithAttributes(idx, pp, 3, at, 6, [0.3, 0.3, 0.3, 0.8, 0.8, 0.8], PAINTED ? keep : null, (LITE - lettered) * 3, 0.05, ['Prune', 'Permissive']);
+  const [few, error] = MeshoptSimplifier.simplifyWithAttributes(idx, pp, 3, at, 6, [0.3, 0.3, 0.3, 0.8, 0.8, 0.8], PAINTED ? keep : null, Math.min(idx.length, Math.max(0, LITE - lettered) * 3), 0.05, ['Prune', 'Permissive']);
   const used = new Map(), whole = [...few]; for (const f of faces) { const o = pos.length / 3; pos.push(...f.pos); for (let j = 0; j < f.pos.length; j += 3) { nor.push(...f.normal); col.push(...f.colour); } whole.push(...f.index.map((j) => j + o)); }
   const ix = whole.map((v) => { if (!used.has(v)) used.set(v, used.size); return used.get(v); }), from = [...used.keys()], pick = (a) => new Float32Array(from.flatMap((v) => [a[v * 3], a[v * 3 + 1], a[v * 3 + 2]]));
   const d = new Document(), b = d.createBuffer(), acc = (a, t) => d.createAccessor().setType(t).setArray(a).setBuffer(b);
@@ -63,6 +63,7 @@ for (const name of process.argv.slice(3)) {
   d.createScene().addChild(d.createNode(name).setMesh(d.createMesh(name).addPrimitive(p)).setMatrix(node.getMatrix()));
   panes(d, name); await squeeze(d); await io.write(`${TO}${name}-lite.glb`, d);
 
+  if (process.env.FAR) { console.log(`${name}: light one alone, ${whole.length / 3} triangles`); continue; } // far.mjs
   doc.createExtension(EXTTextureWebP).setRequired(true);
   for (const [t, f] of [[mat.getBaseColorTexture(), 'colour'], [mat.getMetallicRoughnessTexture(), 'orm'], [mat.getNormalTexture(), 'normal']]) t.setImage(readFileSync(`${FROM}/${name}_${f}.webp`)).setMimeType('image/webp').setURI('');
   mat.setOcclusionTexture(mat.getMetallicRoughnessTexture()).setMetallicFactor(1).setRoughnessFactor(1);
