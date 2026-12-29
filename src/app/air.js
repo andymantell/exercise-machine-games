@@ -42,9 +42,27 @@ export const leafy = [0.5, 0.6, 0.55], greenery = (m) => { m.defines = { ...m.de
 export const LEAFY = `vec3( ${leafy.join(', ')} )`;
 // The same for the ground, by its kind (ground.js); sand between the grass, which is pale in the blue too, keeps its colour.
 export const GREENED = `vec3 greened( vec3 c, float kind ) {
-  if ( kind < 3.5 || kind == 9.0 || kind == 12.0 ) return c;
+  if ( kind < 3.5 || kind == 9.0 || kind == 12.0 || kind == 16.0 ) return c;
   return c * mix( kind == 6.0 || kind == 7.0 || kind == 10.0 ? vec3( 0.68, 0.80, 0.84 ) : kind == 14.0 ? vec3( 0.75 ) : vec3( 0.55, 0.64, 0.6 ), vec3( 1.0 ), smoothstep( 0.11, 0.2, c.b ) );
 }`;
+
+// Mown grass (kind 6), for the ground and for the blades on it: mid green with darker and strawy patches, faint lines the mower left, as the campsite's fields have
+// them (P725, P726, P764, P780). The noise is the ground's own at that place; far: m to the eye.
+export const LAWN = `vec3 lawn( vec3 c, vec2 xz, vec4 broad, vec4 mid, vec4 close, float far ) {
+  c = mix( c, vec3( 0.088, 0.106, 0.038 ), smoothstep( 0.13, 0.2, c.g ) ); // the picture is 4 m a dot, and sand's colour from the next one would turn it yellow
+  c *= ( 0.80 + 0.36 * close.b * ( 0.6 + 0.8 * close.a ) ) * vec3( 1.72, 1.52, 1.0 );
+  c *= mix( 0.62, 1.16, smoothstep( 0.38, 0.6, mid.b * 0.45 + close.g * 0.2 + broad.r * 0.35 ) );
+  c = mix( c, vec3( 0.23, 0.185, 0.075 ) * ( 0.7 + 0.5 * close.a ), 0.62 * smoothstep( 0.44, 0.62, mid.r * 0.5 + close.r * 0.3 + broad.b * 0.2 ) );
+  float line = abs( fract( dot( xz, vec2( 0.978, 0.208 ) ) / 1.3 + 0.3 * mid.g ) - 0.5 ) * 2.0; return c * ( 1.0 + 0.16 * ( smoothstep( 0.35, 0.65, line ) - 0.5 ) * ( 1.0 - smoothstep( 60.0, 200.0, far ) ) );
+}
+// Turf camped on all summer (kind 16): straw and thin brown grass, green tufts here and there, bare sandy places (P960, P961).
+float tufted( vec4 broad, vec4 mid, vec4 close ) { return smoothstep( 0.54, 0.62, mid.g * 0.3 + close.a * 0.35 + close.b * 0.35 ); }
+vec3 worn( vec4 broad, vec4 mid, vec4 close ) {
+  vec3 c = mix( vec3( 0.150, 0.122, 0.056 ), vec3( 0.235, 0.170, 0.088 ), smoothstep( 0.38, 0.62, mid.g * 0.5 + broad.b * 0.5 ) ) * ( 0.62 + 0.75 * close.b );
+  c = mix( c, vec3( 0.32, 0.245, 0.155 ), 0.6 * smoothstep( 0.60, 0.74, mid.a * 0.45 + broad.g * 0.3 + close.a * 0.25 ) );
+  return mix( c, vec3( 0.082, 0.104, 0.030 ) * ( 0.7 + 0.8 * close.a ), 0.85 * tufted( broad, mid, close ) );
+}
+float daisies( vec4 broad, vec4 mid, vec4 close ) { return smoothstep( 0.50, 0.66, mid.a * 0.35 + broad.g * 0.35 + close.r * 0.3 ); } // where they stand in drifts`;
 
 // From the sky just above the horizon, `row` of n colours round from north by east (as sky.js maps it), split into an even part, returned, and what glows.
 export function fit(row, n, sun) {

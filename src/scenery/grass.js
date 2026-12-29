@@ -2,7 +2,7 @@
 // kind of ground and its colour from the same pictures the ground is drawn with (ground.js), and the height it stands at from a small picture
 // of the land as it is drawn at that moment, seen from above. Blades, heights and thickness are judged by eye; where they grow is the cover map.
 import * as THREE from 'three';
-import { GREENED } from '../app/air.js';
+import { GREENED, LAWN } from '../app/air.js';
 import { COVER, groundTextures } from './ground.js';
 import { FINE } from './bracken.js';
 import { pathShader } from './paths.js';
@@ -74,7 +74,7 @@ function layer(ctx, { colour, kinds, noise, paths }, heights, { cell, out }) {
       attribute vec4 how; attribute vec2 cell; uniform sampler2D uGround, uKinds, uNoise, uTop; uniform vec3 uPlace; uniform float uReach, uTime, uFern; varying vec3 vBlade;
       const vec4 GRID = vec4(${COVER.X0}.0, ${COVER.Z0}.0, ${COVER.SIZE}.0, ${COVER.CELL}.0);
       float chance(vec2 p) { p = fract(p * vec2(0.1031, 0.1030)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x); }
-      float top(vec2 p) { return textureLod(uTop, (p - uPlace.xz) / ${ACROSS}.0 + 0.5, 0.0).r; }${pathShader(paths.most)}${GREENED}`)
+      float top(vec2 p) { return textureLod(uTop, (p - uPlace.xz) / ${ACROSS}.0 + 0.5, 0.0).r; }${pathShader(paths.most)}${GREENED}${LAWN}`)
       .replace('#include <beginnormal_vertex>', `
         vec2 mine = floor(cameraPosition.xz / ${cell}) + cell, seed = mod(mine, 4096.0); vec4 luck = vec4(chance(seed), chance(seed + 17.0), chance(seed + 41.0), chance(seed + 83.0));
         vec2 xz = (mine + luck.xy) * ${cell}; float y = top(xz), kept = textureLod(uTop, (xz - uPlace.xz) / ${ACROSS}.0 + 0.5, 0.0).g, far = length(vec3(xz.x, y + uPlace.y, xz.y) - cameraPosition), tall = 0.0, wide = 0.0038, thick = 1.0;
@@ -83,7 +83,8 @@ function layer(ctx, { colour, kinds, noise, paths }, heights, { cell, out }) {
         vec2 at = xz + (vec2(mid.r, broad.r) - 0.5) * 9.0 + (vec2(close.r, close.b) - 0.5) * 3.0; float kind = floor(textureLod(uKinds, (at - GRID.xy) / GRID.z, 0.0).r * 255.0 + 0.5);
         vec3 c = textureLod(uGround, (mix(xz, at, 0.6) - GRID.xy) / GRID.z, 0.0).rgb;
         if (kind == 5.0 || kind == 11.0) { tall = 0.13 + 0.27 * close.b * close.b + 0.09 * mid.b; c *= 0.6 + 0.8 * close.b; c = mix(c, c * vec3(1.35, 1.1, 0.7), smoothstep(0.45, 0.65, mid.r) * 0.35) * (luck.z * 0.7 + mid.g * 0.5 > 0.86 ? vec3(1.3, 1.18, 0.85) : vec3(0.76, 0.98, 0.72)); } // green, with last year's straw standing in it
-        else if (kind == 6.0) { tall = 0.045 + 0.03 * close.b; wide = 0.0034; c = mix(c, vec3(0.088, 0.106, 0.038), smoothstep(0.13, 0.2, c.g)); c *= (0.82 + 0.36 * close.b * (0.6 + 0.8 * close.a)) * vec3(2.0, 1.85, 1.35); }
+        else if (kind == 6.0) { tall = 0.045 + 0.03 * close.b; wide = 0.0034; c = lawn(c, xz, broad, mid, close, far); }
+        else if (kind == 16.0) { float t = tufted(broad, mid, close); tall = 0.03 + 0.09 * t * close.b; thick = 0.35 + 0.65 * t; c = worn(broad, mid, close) * (0.8 + 0.4 * luck.x); }
         else if (kind == 7.0 || kind == 10.0) { tall = (kind == 7.0 ? 0.10 : 0.07) + 0.07 * close.b; c *= 0.82 + 0.36 * close.b * (0.6 + 0.8 * close.a); }
         else if (kind == 14.0) { tall = 0.45 + 0.55 * close.b; thick = 0.35 + 0.65 * smoothstep(0.3, 0.6, close.b); c = mix(c * 1.1, luck.y > 0.82 ? vec3(0.15, 0.118, 0.04) : vec3(0.052, 0.068, 0.013), 0.93) * (0.55 + 0.9 * close.b); } // green blades with last year's straw among them, up to a metre tall (photographs of the dunes by St Martin's campsite)
         else if (kind == 8.0) { tall = 0.22 * close.b; thick = 0.4; c *= 0.6 + 0.5 * close.b; }

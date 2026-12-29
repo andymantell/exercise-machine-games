@@ -92,9 +92,14 @@ STONES = [('A', 1919.55, 9.72, -6178.29, 0.34, 0.33, 0.2, 0), ('B', 1919.56, 9.8
 def edging():
     from mathutils import noise
     m = Model('edging')
-    ground = lambda z: float(np.interp(z, (-6181, -6178, -6175, -6172, -6169), (9.8, 9.3, 8.5, 8.1, 7.8))); q = random.Random(11); more = []
-    for k in range(17): z = -6178.4 + k * 0.45 + q.uniform(-0.1, 0.1); w = q.uniform(0.2, 0.42); h = w * q.uniform(0.6, 0.85); more.append(('', 1919.72 + (z + 6178.4) * 0.085 + 0.27 + q.uniform(-0.05, 0.08), ground(z) + h * q.uniform(0.18, 0.42), z, w, h, q.uniform(0.15, 0.4), q.uniform(-0.3, 0.3)))  # a second row behind on the grass, half sunk: by eye
-    for k in range(26): z = -6178.3 + k * 0.29 + q.uniform(-0.1, 0.1); w = q.uniform(0.09, 0.19); more.append(('', 1919.62 + (z + 6178.4) * 0.085 + q.choice((-0.2, -0.16, 0.12, 0.17)), ground(z) + w * q.uniform(0.15, 0.7), z, w, w * q.uniform(0.55, 0.85), q.uniform(0.1, 0.5), q.uniform(-0.6, 0.6)))  # small ones wedged between and fallen out
+    ground = lambda z, x=1919.6: float(np.interp(z, (-6180, -6178, -6176, -6174.5, -6172, -6170), (9.63, 9.29, 8.79, 8.5, 8.2, 7.98))) - (x - 1919.5) * float(np.interp(z, (-6178, -6176), (0.08, 0.2)))  # the laser survey's; it falls away from the drive
+    q = random.Random(11); more = []; line = lambda z: 1919.72 + (z + 6178.4) * 0.085
+    def add(z, out, w, h, sunk, sq=None): x = line(z) + out; more.append(('', x, ground(z, x) + h * (0.5 - sunk), z, w, h, sq or q.uniform(0.15, 0.4), q.uniform(-0.3, 0.3)))
+    for z, out, w, h, sunk in ((-6178.75, -0.10, 0.62, 0.42, 0.35), (-6178.3, 0.14, 0.66, 0.5, 0.3), (-6178.12, -0.16, 0.5, 0.44, 0.3), (-6177.55, 0.16, 0.7, 0.55, 0.3), (-6177.3, -0.14, 0.5, 0.36, 0.3), (-6176.85, 0.12, 0.6, 0.5, 0.3), (-6179.1, 0.12, 0.36, 0.24, 0.4), (-6179.35, -0.05, 0.24, 0.16, 0.4)): add(z, out, w, h, sunk)  # what the end by the lane stands on, sunk in the turf
+    z = -6176.5
+    while z < -6170.6: w = q.uniform(0.3, 0.62); add(z, q.uniform(0.08, 0.3), w, w * q.uniform(0.6, 0.85), q.uniform(0.2, 0.45)); z += w * 0.62  # behind the front ones on the grass, leaning into them, a third sunk: by eye
+    for k in range(30): z = -6178.5 + k * 0.265 + q.uniform(-0.1, 0.1); w = q.uniform(0.14, 0.3); add(z, q.uniform(0.02, 0.16), w, w * q.uniform(0.6, 0.85), q.uniform(-0.75, 0.1))  # wedged into the gap between the two
+    for k in range(20): z = -6178.6 + k * 0.4 + q.uniform(-0.15, 0.15); w = q.uniform(0.08, 0.17); add(z, q.choice((-0.24, -0.2, 0.36, 0.44)), w, w * q.uniform(0.55, 0.85), q.uniform(0.25, 0.5))  # small ones fallen out
     for i, (_, gx, gy, gz, w, h, sq, tilt) in enumerate(STONES + more):
         r = random.Random(i + 5); bm = bmesh.new(); bmesh.ops.create_icosphere(bm, subdivisions=5 if w > 0.5 else 4 if w > 0.2 else 3, radius=1); deep = min(0.42, max(0.2, 0.72 * min(w, h * 1.2) + 0.08)); at = V((gx - 1919.8, -(gz + 6175.0), gy - 8.5)); off = V((i * 7.3, i * 3.1, 5)); q = 2.3 + 6 * sq; qd = q / (q - 1); w, h = w * 1.08, h * 1.08
         flats = [(V((r.gauss(0, 1), r.gauss(0, 1), r.gauss(0, 1))).normalized(), r.uniform(0.74, 0.96)) for _ in range(9)]  # worn joints: broad faces the rock split along

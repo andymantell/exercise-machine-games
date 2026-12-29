@@ -105,11 +105,6 @@ const PLANTS = {
       }
     }
   },
-  // Dead leaves of a cabbage palm blown together on the ground, `size` metres across: straps lying every way, drier ones paler.
-  strawheap(m, x, y, z, size, seed, fine) {
-    const looks = [0x8a7253, 0x6f573c, 0xa08a68, 0x5a4531].map(flat), n = Math.round((fine ? 130 : 18) * size * size) + (fine ? 14 : 4);
-    for (let i = 0; i < n; i++) { const r = size * 0.62 * Math.sqrt(rand(seed + i)), t = rand(seed + i * 3) * 6.2832, q = rand(seed + i * 5); strap(m, x + Math.cos(t) * r, y + 0.012 + 0.05 * q * (1 - r / size), z + Math.sin(t) * r, rand(seed + i * 7) * 6.2832, { long: 0.3 + 0.45 * q, wide: fine ? 0.035 : 0.08, lean: 1.5, droop: 0.05 + 0.05 * q, look: looks[i % 4] }); }
-  },
   // The cabbage palm of these gardens: a bare trunk that forks, a ball of narrow leaves on each head, dead ones hanging under.
   cordyline(m, x, y, z, size, seed, fine) {
     const bark = { layer: LAYER.rubble, color: lin(0x8a7a66) }, fork = size * 0.62, heads = size > 3.4 ? 3 : size > 3.1 ? 2 : 1;
@@ -124,6 +119,15 @@ const PLANTS = {
 };
 
 const THINGS = {
+  // Dead leaves of a cabbage palm blown together flat on the ground, `size` metres across, a hand to a forearm long. fall: how far the ground drops for each metre along z.
+  strawheap(m, x, y, z, size, fall, fine) {
+    const looks = [0x8a7253, 0x6f573c, 0xa08a68, 0x5a4531].map(flat), n = Math.round((fine ? 90 : 16) * size * size) + (fine ? 9 : 2), seed = x * 3.1 + z * 7.7;
+    for (let i = 0; i < n; i++) {
+      const r = size * 1.1 * Math.sqrt(rand(seed + i)), t = rand(seed + i * 3) * 6.2832, q = rand(seed + i * 5), a = 1.57 + (rand(seed + i * 7) - 0.5) * 2.6 + (i % 2) * 3.1416, long = 0.1 + 0.2 * q * q, w = (fine ? 0.0065 : 0.02) * (1 + q), c = Math.cos(a), s = Math.sin(a), px = x + Math.cos(t) * r, pz = z + Math.sin(t) * r, curl = 0.012 * rand(seed + i * 11);
+      const at = (k, side) => [px + c * long * k - s * w * side, y + 0.012 + 0.008 * q + curl * k * k - fall * (pz + s * long * k + c * w * side - z), pz + s * long * k + c * w * side];
+      m.blade([at(0, -0.6), at(0, 0.6), at(0.5, 1), at(0.5, -1)], [0, 1, 0], looks[i % 4], [0.8, 0.8, 1, 1]); m.blade([at(0.5, -1), at(0.5, 1), at(1, 0.15), at(1, -0.15)], [0, 1, 0], looks[i % 4], [1, 1, 0.9, 0.9]);
+    }
+  },
   table(m, x, y, z, size, turn, fine) {
     m.lathe({ x, z, sides: fine ? 16 : 8, rings: [[0.66, y + 0.69], [0.68, y + 0.71], [0.68, y + 0.735]], ...WOOD });
     if (fine) for (let i = 0; i < 4; i++) m.bar([x + Math.cos(i * 1.571) * 0.42, y - 0.1, z + Math.sin(i * 1.571) * 0.42], [x + Math.cos(i * 1.571) * 0.42, y + 0.7, z + Math.sin(i * 1.571) * 0.42], 0.035, WOOD, 4);

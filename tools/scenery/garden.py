@@ -49,7 +49,10 @@ for name, g in json.load(open(f"{here}/gardens.json")).items():
         count = int(np.hypot(bx - ax, bz - az) / r["apart"])
         for i in range(count + 1):
             x, z = np.array([ax + (bx - ax) * i / count, az + (bz - az) * i / count]) + chance.uniform(-0.07, 0.07, 2)
-            rows.append([r["kind"], x, z, at(x, z), r["size"] * chance.uniform(0.8, 1.2), chance.uniform(0, 6.28)])
+            edge = min(i, count - i) * r["apart"] / 1.8 if r.get("ragged") else 1  # it thins out into weeds and bare soil at its ends
+            if chance.random() > 0.25 + 0.85 * edge:
+                continue
+            rows.append([r["kind"], x, z, at(x, z), r["size"] * chance.uniform(0.8, 1.2) * min(1, 0.55 + 0.45 * edge), chance.uniform(0, 6.28)])
     out[name] = [[k, *(round(float(v), 2) for v in r)] for k, *r in rows]
     for line, points in g.get("lines", {}).items():  # kerbs, walls and the like, laid on the ground
         out[f"{name} {line}"] = [[round(float(v), 2) for v in (x, z, at(x, z))] for x, z in points]
