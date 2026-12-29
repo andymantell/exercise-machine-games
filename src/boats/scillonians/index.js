@@ -61,3 +61,35 @@ export const SCILLONIANS = [
     notes: 'Read from two black and white photographs. Her registered length is 170.7 ft (52.0 m); the 2.5 m of counter beyond it, her draught, her hull under water, her starboard side and every colour are estimates. How she was painted in the war is not known.',
   },
 ];
+
+// The freight ship, and when she is the one at the quay. Built by tools/close/gry.py.
+const NEWS = 'https://islesofscillysteamshipgroup.co.uk/corporate/latest-news/menawethan-enters-service/';
+export const FREIGHT = [
+  {
+    id: 'gry-maritha', name: 'Gry Maritha', kind: 'ship',
+    built: 1981, builder: 'Moen Slip, Norway', island: "St Mary's",
+    service: [{ from: 1989, to: 2026, role: 'Penzance to St Mary\'s, freight' }], // Menawethan took over on 13 July 2026
+    dims: { length: 37.6, beam: 9.82, draught: 3.63 },
+    model: { url: 'models/close/gry-lite.glb', fine: 'models/close/gry.glb' },
+    liveries: [
+      { from: 1989, to: 1999, name: 'Navy hull, white upperworks and crane', colours: {}, url: 'models/close/gry-1990-lite.glb', fine: 'models/close/gry-1990.glb' },
+      { from: 2000, to: null, name: 'Blue hull, buff houses and crane, blue band round the wheelhouse', colours: {} },
+    ],
+    sources: [`${WIKI}Gry_Maritha`, NEWS, 'https://www.flickr.com/photos/traumahawk/20788379169/', 'https://www.geograph.org.uk/photo/3241852', 'https://www.geograph.org.uk/photo/2174967', 'https://www.geograph.org.uk/photo/2174969',
+      'https://www.flickr.com/photos/jhluxton/43115991590/', 'https://www.flickr.com/photos/jhluxton/44213619974/', 'https://www.flickr.com/photos/jhluxton/44934247011/'],
+    estimated: ['liveries', 'model: what is under water, the port side of her deck, and her cargo'],
+    notes: 'Navy and white in photographs of 1990 and 1993, blue and buff from 2009: 2000 for the change is a guess. Her name on the side was white in 2012 and yellow in 2015, and is drawn yellow for all her blue years.',
+  },
+];
+
+// Is it her at the quay, and not the Scillonian? Her timetables of November 2023 and March 2024 bring her in on the evenings of Monday, Wednesday and
+// Friday and take her out about half past nine the next morning. In winter the Scillonian is laid up, and she is there whatever the hour (judged: weather and tide move her days about).
+export function freightIsIn({ year, date = null, time = null }) {
+  if (!date || !FREIGHT.some((b) => b.service.some((s) => year >= s.from && year <= s.to))) return false;
+  const [, month, day] = date.split('-').map(Number), md = month * 100 + day;
+  if (year === 2026 && md >= 713) return false;
+  if (md >= 1109 || md < 315) return true;
+  if (!time) return false;
+  const [h, m] = time.split(':').map(Number), hour = h + m / 60, weekday = new Date(`${date}T12:00Z`).getUTCDay();
+  return hour >= 19 ? [1, 3, 5].includes(weekday) : hour < 9.75 && [2, 4, 6].includes(weekday);
+}

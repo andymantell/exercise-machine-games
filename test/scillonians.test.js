@@ -2,9 +2,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
-import { SCILLONIANS } from '../src/boats/scillonians/index.js';
+import { SCILLONIANS, FREIGHT, freightIsIn } from '../src/boats/scillonians/index.js';
 import { inService, liveryFor } from '../src/boats/schema.js';
-import { passage, berthFor, QUAY, KNOT } from '../src/boats/scillonians/passage.js';
+import { passage, freightPassage, freightBerth, berthFor, QUAY, KNOT } from '../src/boats/scillonians/passage.js';
 import { clearToSail } from '../src/boats/scillonians/traffic.js';
 import { Course, TRAINING } from '../src/race/courses.js';
 
@@ -70,4 +70,31 @@ test('the right ship for the year', () => {
   assert.deepEqual(on(2026), ['scillonian-iii']);
   assert.deepEqual(on(2027), ['scillonian-iv']);
   assert.equal(liveryFor(SCILLONIANS.find((b) => b.id === 'scillonian-iii'), 1995).model, 1990);
+});
+
+test('the freight ship lies bow out and port side to, and leaves clear of the quay, the lifeboat and the gigs', async () => {
+  const [b] = FREIGHT, run = freightPassage(b.dims, { stay: 1200 }), berth = freightBerth(b.dims), c = new Course(TRAINING);
+  const { MOORING, CLEAR } = await import('../src/scenery/lifeboat.js');
+  run.at(10, o);
+  assert.ok(Math.hypot(o.x - berth.x, o.z - berth.z) < 0.1);
+  const mid = { x: (QUAY.root.x + QUAY.head.x) / 2, z: (QUAY.root.z + QUAY.head.z) / 2 };
+  assert.ok((mid.x - o.x) * Math.cos(o.heading) - (mid.z - o.z) * Math.sin(o.heading) > 0, 'the quay is to port');
+  assert.ok((o.x - QUAY.root.x) * Math.sin(o.heading) + (o.z - QUAY.root.z) * Math.cos(o.heading) > 0, 'her bow is towards the head');
+  for (let t = 0; t < run.ends; t += 2) {
+    for (let k = 0; k <= 1; k += 0.125) assert.ok(gap(run, b.dims, t, { x: QUAY.root.x + (QUAY.head.x - QUAY.root.x) * k, z: QUAY.root.z + (QUAY.head.z - QUAY.root.z) * k }) > 0.4, `touches the quay at ${t} s`);
+    assert.ok(gap(run, b.dims, t, MOORING) > CLEAR, `near the lifeboat at ${t} s`);
+    assert.ok(Math.abs(o.yawRate) < (2.2 * Math.PI) / 180);
+  }
+  for (let s = 0; s < 7700; s += 200) if (clearToSail(c.at(s))) for (let v = 1.5; v <= 5; v += 0.5) for (let t = 0; t < 1400; t += 5) assert.ok(gap(run, b.dims, run.sails + t, c.at(s + v * t)) > 80, `gig at ${v} m/s from ${s} m`);
+});
+
+test('the freight ship has her nights and her winters', () => {
+  assert.equal(freightIsIn({ year: 2015, date: '2026-06-19', time: '20:00' }), true); // a Friday evening
+  assert.equal(freightIsIn({ year: 2015, date: '2026-06-20', time: '08:00' }), true);
+  assert.equal(freightIsIn({ year: 2015, date: '2026-06-20', time: '12:00' }), false);
+  assert.equal(freightIsIn({ year: 2015, date: '2026-06-21', time: '20:00' }), false);
+  assert.equal(freightIsIn({ year: 2015, date: '2026-02-14', time: '13:30' }), true);
+  assert.equal(freightIsIn({ year: 1980, date: '2026-02-14', time: '13:30' }), false);
+  assert.equal(freightIsIn({ year: 2026, date: '2026-07-17', time: '20:00' }), false);
+  for (const b of FREIGHT) for (const u of [b.model, ...b.liveries]) for (const f of [u.url, u.fine]) if (f) assert.ok(existsSync(new URL(`../public/${f}`, import.meta.url)), f);
 });

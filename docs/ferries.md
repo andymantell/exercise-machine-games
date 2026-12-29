@@ -18,8 +18,10 @@ part of it is. Andy grew up with these boats: Andy's word wins.
      too, and thinks she is the same boat repainted. The photographs say otherwise: New Britannic was in Kent by 2010, and
      this boat has one rubbing piece a side, no porthole, and high bows that run much further aft. No photograph shows
      her name. When she took over is not known; 1992 is set to follow the first.
-2. **What did Enterprise look like?** Known: built 1986, at St Martin's 1993 to 2007, then at St Agnes, 66 passengers. No
-   photograph found. `enterprise` is an ordinary launch of the right size standing in for her.
+2. **What did Enterprise look like?** Known: built 1986, at St Martin's 1993 to 2007, then at St Agnes, 66 passengers. Found
+   since, both as Enterprise of St Agnes: [her whole port side, May 2019](https://www.geograph.org.uk/photo/6141571) and
+   [her starboard quarter, November 2012](https://www.geograph.org.uk/photo/3241664). White, with brown wood trim. Her colours before 2007 are not known.
+   `enterprise` is still an ordinary launch of the right size, until she is modelled from them.
 3. **Vanguard** (St Martin's, late 1970s) is not in the game: no picture or size.
    **Voyager of St Martin's** (1996): no published size found; she measures 16.9 m by 5.5 m off photographs. She was navy
    in October 2002 and June 2014 and a lighter blue by June 2017; the year she was repainted, her first colour, and whether

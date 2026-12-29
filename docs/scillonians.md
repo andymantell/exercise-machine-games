@@ -66,3 +66,26 @@ The quay was extended by 25 m in 2015 (Maritime Journal, on Red7Marine's works).
 
 Her bow lies 17 m from the root of the quay. Photographs put it there to within about 5 m, and the bed is deeper there than further in
 (5.1 m below the game's zero against 4.4 m at 12 m). Scillonian III still touches by about 0.2 m at the lowest spring tides.
+
+## Gry Maritha, the freight ship
+
+37.6 m by 9.82 m, 590 tons, built by Moen Slip in Norway in 1981 and Scilly's freight ship from 1989 until
+[Menawethan](https://islesofscillysteamshipgroup.co.uk/corporate/latest-news/menawethan-enters-service/) took over on 13 July 2026
+([Wikipedia](https://en.wikipedia.org/wiki/Gry_Maritha)). Made by `tools/close/gry.py`, which says how: five photographs were solved together
+for their cameras and some forty points of the ship. `python3 gry.py photos A` draws her from where a photograph was taken, to lay beside it;
+that needs the solved cameras, which are not in the repository. The points fit to about 5 cm, and to about 10 cm at her stern, which is far off in all of them.
+
+| Years | Colours |
+|---|---|
+| 1989 to ≈1999 (`gry.py old`) | Navy hull, white upperworks and crane, the company's name along the crane. Photographs of 1990 and 1993 |
+| ≈2000 to 2026 | Blue hull, buff houses and crane, a lighter blue band round the wheelhouse. Photographs of 2009 to 2018. Drawn as in August 2015 |
+
+Guessed: the year of the change, everything under water, the port side of her deck, and her cargo. Her name on the side was white in 2012 and yellow in 2015.
+
+She lies at the same face of the quay as the Scillonian but bow out, port side to: so on [Geograph in 2009](https://www.geograph.org.uk/photo/1803266),
+[2010](https://www.geograph.org.uk/photo/2174967), [2012](https://www.geograph.org.uk/photo/3241852) and [2018](https://www.geograph.org.uk/photo/6176504).
+Her [November 2023](https://www.islesofscilly-travel.co.uk/gm-timetable-nov-2023) and March 2024 timetables bring her in on Monday, Wednesday and Friday evenings
+and take her out about 09:30 the next day. So she is at the quay instead of the Scillonian from 19:00 on those days to 09:45 the next, and at any hour from
+9 November to 14 March, when the Scillonian is laid up (`freightIsIn`). The winter part is judged: she keeps her timetable then too, but weather and tide move it about.
+In a training row she leaves after 20 minutes, once you are clear, ahead and round the head of the quay. Her coming in is not drawn.
+For testing: `?ship=gry-maritha`, with `?shipat=1200` to see her leave.

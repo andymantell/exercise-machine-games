@@ -175,6 +175,18 @@
      "line": [[178.9, -639], [180.4, -633.5], [181.8, -629], [183.4, -624.6], [185, -620.4], [186.9, -616.3], [189.2, -611.5]]
     }
    ]
+  },
+  {
+   "from": "Two photographs of an old tractor in the gap in the dunes below St Martin's campsite: loose sand from bank to bank, no turf between the wheel tracks. Its line is the map's, its width by eye",
+   "seen": [[2038, -5960], [2039, -5960], [2039, -5961]],
+   "paths": [
+    {
+     "what": "The sand in the gap",
+     "kind": 5,
+     "half": 2.1,
+     "line": [[2042.6, -5985.5], [2040.4, -5976], [2039.2, -5969.9], [2039.3, -5961.9], [2038.2, -5957], [2035.7, -5945.4], [2034.4, -5939]]
+    }
+   ]
   }
  ]
 }

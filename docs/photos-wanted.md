@@ -13,7 +13,7 @@ Photographs are looked at, not published: never commit one here or ship it in th
 ## Ten to look for first
 
 1. Dolphin in colour, 1969 to 1982 (G1)
-2. Enterprise, any photo (F1)
+2. Enterprise before 2007, when she was at St Martin's (F1)
 3. Dolphin close up: inside, stern, oars (G2)
 4. Higher Town and its quay before about 1990 (I1)
 5. The brown-wheelhouse Commodore with her name readable, or dated (F2)
@@ -125,7 +125,7 @@ those had their colours read off the 360s.
 
 | | No. | Wanted | What the game does until then |
 |---|---|---|---|
-| [ ] | F1 | **Enterprise** (built 1986; St Martin's 1993 to 2007, then St Agnes): any photo. Andy has looked and is still looking | an ordinary launch of the right size stands in |
+| [ ] | F1 | **Enterprise** (built 1986; St Martin's 1993 to 2007, then St Agnes): her colours at St Martin's. Found for her St Agnes years: [2019](https://www.geograph.org.uk/photo/6141571), [2012](https://www.geograph.org.uk/photo/3241664) | an ordinary launch of the right size stands in |
 | [~] | F2 | **Commodore.** The white-wheelhouse boat is found. Still wanted: the **brown-wheelhouse** boat with her name readable, and any dated photo of either at St Martin's, late 1970s to mid 1990s | two boats, changing over in 1992, which is a guess |
 | [ ] | F3 | **Vanguard** (St Martin's, late 1970s): any photo | not in the game |
 | [~] | F5 | **Southern Queen**, 1970s and 80s: side view, in colour. One of 1993 is found: dark hull, orange line, pale top strake | her looks and green paint are a guess |
@@ -263,4 +263,4 @@ buildings. This table is written from it by `tools/photomap/report.mjs`, not by 
 | G9, in part | Square side views of [Tregarthen's](https://www.flickr.com/photos/jhluxton/50914830233/), April 2003, and [Melusine](https://www.flickr.com/photos/jhluxton/31413256840/), October 2015 | 2026-12-28, John Luxton on Flickr |
 | F8 | [Faldore](https://www.flickr.com/photos/are_me/11652681993/) at the St Agnes quay, whole side, year not given. That completes the list, though Calypso II is not square on | 2026-12-28, John H Hutchinson on Flickr |
 | S2, one more date | [Scillonian III, 23 October 2002](https://www.flickr.com/photos/jhluxton/47488661222/): white hull, yellow crane and mast. The funnel is hidden | 2026-12-28, John Luxton on Flickr |
-| Not on the list | [Swordfish II](https://www.flickr.com/photos/jhluxton/39987162843/), whole side, August 1993; Gry Maritha at Penzance, [November 1990](https://www.flickr.com/photos/jhluxton/43115991590/) and [April 1993](https://www.flickr.com/photos/jhluxton/44213619974/) | 2026-12-28, John Luxton on Flickr |
+| Not on the list | [Swordfish II](https://www.flickr.com/photos/jhluxton/39987162843/), whole side, August 1993; Gry Maritha (modelled, tools/close/gry.py) at Penzance, [November 1990](https://www.flickr.com/photos/jhluxton/43115991590/) and [April 1993](https://www.flickr.com/photos/jhluxton/44213619974/) | 2026-12-28, John Luxton on Flickr |

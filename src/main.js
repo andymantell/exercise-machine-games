@@ -133,7 +133,7 @@ async function start() {
     year = ctx.year = pick.year; ctx.lifeboats = q.get('lifeboats') ?? pick.lifeboats;
     if (JSON.stringify(pick.sea) !== JSON.stringify(sea.conditions)) await sea.setConditions(pick.sea);
     const course = new Course(pick.course);
-    await scillonian.begin({ year, racing: !!pick.level });
+    await scillonian.begin({ year, date: pick.sea.date, time: pick.sea.time, racing: !!pick.level });
     await Promise.all(entries.map(async (e) => {
       e.model = await loadBoat(e.boat, year);
       e.hull = createHull({ ...e.boat.dims, mass: e.boat.mass ?? 950 }); // kg with her crew; estimated unless she has her own

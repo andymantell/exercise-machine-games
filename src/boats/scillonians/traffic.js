@@ -1,9 +1,9 @@
 // Puts the Scillonian of the year on the water and works her in to St Mary's quay and out again.
 import * as THREE from 'three';
-import { SCILLONIANS } from './index.js';
+import { SCILLONIANS, FREIGHT, freightIsIn } from './index.js';
 import { inService, liveryFor } from '../schema.js';
 import { loadBoat } from '../load.js';
-import { passage } from './passage.js';
+import { passage, freightPassage } from './passage.js';
 
 const G = 9.81;
 
@@ -48,11 +48,11 @@ class Motion {
 export const clearToSail = (p) => p.z < -1500 && p.x > -900;
 
 /**
- * createScillonian(ctx, sea) -> { group, ship, begin({ year, racing }), update(dt, t, player) }
+ * createScillonian(ctx, sea) -> { group, ship, begin({ year, date, time, racing }), update(dt, t, player) }
  *
  * begin() puts out the ship of that year, or none in a year with no ship. In a training row she comes in by the
  * buoys as you start, lies at the quay for `stay` seconds and leaves again; in a race she is alongside already, out of the
- * gigs' way. ?ship= arrive, sound (from right outside), alongside, sail, off, or a ship's id says otherwise, and
+ * gigs' way. At night, early and in winter it is the freight ship that lies there (index.js, freightIsIn). ?ship= arrive, sound (from right outside), alongside, sail, off, or a ship's id says otherwise, and
  * ?shipat= moves her that many seconds along.
  */
 export function createScillonian(ctx, sea) {
@@ -66,9 +66,10 @@ export function createScillonian(ctx, sea) {
   const p = {}, turn = new THREE.Euler(0, 0, 0, 'YXZ');
   let run = null, motion = null, clock = 0, last = null, shown = null, first = true;
 
-  const begin = async ({ year, racing = false }) => {
+  const begin = async ({ year, date = null, time = null, racing = false }) => {
     const want = ctx.query.get('ship') ?? (racing ? 'alongside' : 'arrive');
-    const boat = want === 'off' ? null : SCILLONIANS.find((b) => b.id === want) ?? SCILLONIANS.find((b) => inService(b, year)) ?? null;
+    const freight = FREIGHT.find((b) => b.id === want) ?? (['alongside', 'arrive'].includes(want) && !ctx.query.has('ship') && freightIsIn({ year, date, time }) ? FREIGHT.find((b) => inService(b, year)) : null);
+    const boat = want === 'off' ? null : freight ?? SCILLONIANS.find((b) => b.id === want) ?? SCILLONIANS.find((b) => inService(b, year)) ?? null;
     run = null; group.visible = false; ship.state = 'away';
     if (!boat) return;
     const livery = liveryFor(boat, year), key = `${boat.id} ${livery?.name}`;
@@ -78,9 +79,9 @@ export function createScillonian(ctx, sea) {
       group.add(model);
       shown = key;
     }
-    run = passage(boat.dims, { stay: racing ? 1e5 : +(ctx.query.get('stay') ?? 1200) });
+    run = (freight ? freightPassage : passage)(boat.dims, { stay: racing ? 1e5 : +(ctx.query.get('stay') ?? 1200) });
     motion = new Motion(boat.dims);
-    clock = ({ sound: 0, alongside: run.arrives, sail: run.sails - 20 }[want] ?? run.arrives - 540) + +(ctx.query.get('shipat') ?? 0);
+    clock = freight ? +(ctx.query.get('shipat') ?? 0) : ({ sound: 0, alongside: run.arrives, sail: run.sails - 20 }[want] ?? run.arrives - 540) + +(ctx.query.get('shipat') ?? 0);
     last = null; first = true;
     Object.assign(ship, { boat, livery, dims: boat.dims, length: boat.dims.length, beam: boat.dims.beam, draught: boat.dims.draught });
   };
