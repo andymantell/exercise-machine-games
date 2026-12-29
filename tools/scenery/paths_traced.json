@@ -161,6 +161,36 @@
      "kind": 5,
      "half": 1.6,
      "line": [[3010.2, -5230.6], [3003.4, -5232.2], [2999.2, -5232.5], [2996.2, -5232.2]]
+    },
+    {
+     "what": "The worn way from the lane past the sheds to the beach",
+     "kind": 5,
+     "half": 2.7,
+     "line": [[3005, -5262], [3011.5, -5257], [3018.5, -5251.8], [3026, -5247.6], [3033, -5243.8], [3039, -5241]]
+    },
+    {
+     "what": "The way from the sheds to the quay road",
+     "kind": 5,
+     "half": 2.1,
+     "line": [[3011, -5257], [3010, -5249], [3008.8, -5240], [3006.5, -5234], [3003, -5232.2]]
+    },
+    {
+     "what": "A trodden path from the sheds to the lane",
+     "kind": 0,
+     "half": 0.7,
+     "line": [[3021, -5270], [3024, -5277], [3028, -5287], [3033, -5296.5]]
+    },
+    {
+     "what": "Bare ground from the sheds to the hut",
+     "kind": 5,
+     "half": 1.5,
+     "line": [[3011, -5258], [3014, -5263], [3016, -5268.5]]
+    },
+    {
+     "what": "Scraped earth by the hut",
+     "kind": 0,
+     "half": 1.5,
+     "line": [[3012, -5279.5], [3017, -5278], [3021, -5275]]
     }
    ]
   },

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { clump, plant } from '../src/scenery/bracken.js';
+import { clump, plant, tussock } from '../src/scenery/bracken.js';
 import { noiseTile } from '../src/scenery/ground.js';
 import { offStands, stand } from '../src/scenery/close.js';
 import { Box3, Matrix4, Vector3 } from 'three';
@@ -17,13 +17,19 @@ test('every drawing of a clump is whole, and plainer the farther it is for', () 
 });
 
 test('bracken grows only on its own ground, off the tracks and the cliffs', () => {
-  const on = (kindAt, heightAt) => plant(0, 0, { kindAt, heightAt, noise, paths }), many = on(() => 13, () => 10);
+  const on = (kindAt, heightAt) => plant(0, 0, { kindAt, heightAt, noise, paths }).bracken, many = on(() => 13, () => 10);
   assert.ok(many.place.length / 4 > 500);
   for (let i = 0; i < many.place.length; i += 4) assert.ok(offPath(paths, many.place[i], many.place[i + 2]) >= 0.45);
   assert.equal(on(() => 6, () => 10).place.length, 0); // mown grass
   assert.equal(on(() => 13, () => 1).place.length, 0); // the shore
   assert.equal(on(() => 13, (x) => 10 + x * 2).place.length, 0); // too steep
   assert.deepEqual(on(() => 13, () => 10), many); // the same each time
+});
+
+test('marram stands all over a dune, in tussocks, and some grass grows through bracken', () => {
+  const on = (kind) => { const { bracken, tussock: t } = plant(0, 0, { kindAt: () => kind, heightAt: () => 10, noise, paths }); return [bracken.place.length / 4, t.place.length / 4]; };
+  const [fern, grass] = on(13), [none, marram] = on(14); assert.equal(none, 0); assert.ok(marram > 300); assert.ok(grass > 50 && grass < fern);
+  let last = Infinity; for (const a of [[30, 4, 0.0055], [18, 2, 0.013], [9, 1, 0.034]]) { const g = tussock(...a), n = g.attributes.position.count, ix = [...g.index.array]; assert.ok(ix.every((i) => i < n) && ix.length < last && g.attributes.position.array.every(Number.isFinite)); last = ix.length; }
 });
 
 test('nothing grows through a thing that stands there, whichever way it is turned', () => {

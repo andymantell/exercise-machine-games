@@ -167,6 +167,8 @@ blank. Kavorna's lettering is too small on the photograph to match closely. The 
 fitted together on 13 windows to about a pixel; roofs off the survey. A photograph of 2018 and the survey show a shallow flat-topped strip built along the front since: it is **not** drawn, for want of a
 close photograph. The west side to the yard is plain, no photograph shows it. The quay's harbour face there was up to 3 m too far in, and now follows the survey (`quays.py`).
 
+**Par Beach from the air** (29 December). The aerial photograph P54, laid flat on the land with its camera and the 1 m heights, gave the yard's worn track, the turf and low dune beside it, the bank of loose stones along the quay road, the tennis court, the crops and dug strips between the hedges and the boats laid up at the end of the cricket field, places good to about 2 m (it was moved 4 m east and 3 m south to agree with the lane, the hut and the sheds). The flagpole stands where the lines from P224 and P811 cross. The netting's height, the kinds of the covered boats and which strips are dug are **by eye** or of that spring. The toilets (`hut.py`) are from P784 and P803: three windows towards the sheds, two and a hatch in the far gable; the widths of the doors on the other side are **judged**. The grey sheds' seaward ends are from P224, below the plants **judged**.
+
 **Par Beach by hand** (`src/scenery/made/parbeach.js`). The three boat sheds, the hut, two long sheds behind the hedge and about 50 things lying about, off a
 photograph from Cruthers Hill (P226) and one from the sand (P224). Things lie to a metre or two of where they were (`parbeach` in `gardens.json`), drawn by
 `src/scenery/clutter.js` in typical sizes; the two photographs are of different years, so not all lay there at once. 15 boats ride on moorings (`docs/harbours.md`), good to about
@@ -292,6 +294,8 @@ Gardens are in `tools/scenery/gardens.json`: single things at places solved from
 Storm beaches of loose stones are areas of `ground_traced.json` with `stones`; `rocks.py` scatters them by chance.
 
 ## Bracken
+
+Marram stands the same way (29 December): `tussock()` in `bracken.js` makes tufts of long arching blades, in three drawings, all over the dunes (kind 14), through the bracken and in rough grass, so a dune is no longer bald past the 34 m that `grass.js` reaches. How many, how tall and how much straw is in them are **by eye** from P224 and P766.
 
 `src/scenery/bracken.js` stands clumps of fronds wherever the cover map has bracken (kind 13), and a few in rough grass, on machines whose detail setting is 1.3 or more. Elsewhere `grass.js` draws broad blades near the eye, as before. Squares of 24 m are planted as the eye nears them, three a frame, at the same places every time, off paths, cliffs and the shore. A clump has three drawings (250, 120 and 16 triangles or so); the leaflets are cut into rows by the shader within 14 m. They reach 130 m times the detail setting, and beyond it the ground's own picture goes on. At Par Beach from Cruthers Hill they add about 2 million triangles and 50 draws to the frame. Sizes, thickness of growth and colours are judged by eye.
 

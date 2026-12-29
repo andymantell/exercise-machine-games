@@ -1,5 +1,5 @@
 # The three gig sheds at the head of Par Beach. x runs from the landward gable to the seaward one, -y is towards the track, the ground at the landward end is 0.
-# Sizes from the laser survey. The rest from the photograph off Cruthers Hill and a photograph of the gig Dolphin coming out of the far one's landward end (another year: its doors and round stone are from that), and one from the beach; the seaward ends are partly judged.
+# Sizes from the laser survey. The rest from the photograph off Cruthers Hill and a photograph of the gig Dolphin coming out of the far one's landward end (another year: its doors and round stone are from that), and one from the beach; below the plants the seaward ends are judged.
 from building import *
 import looks as L
 
@@ -35,8 +35,13 @@ def boardsheds():  # the pair beside it, of grey boards, with a valley between t
             for q in (-1, 1): w.plate([(q * (A + 0.05) - 0.05, -0.5), (q * (A + 0.05) + 0.05, -0.5), (q * (A + 0.05) + 0.05, T), (q * (A + 0.05) - 0.05, T)], 0.02, 0.045, 'grey')
             w.door(0.01 - A, -0.004, -0.42, T, 'ply', -1, sheet=True); w.door(0.004, A - 0.01, -0.42, T, 'ply', 1, sheet=True)
         else: w.door(-0.95, -0.004, -0.42, T, 'grey', -1, w=0.16); w.door(0.004, 0.95, -0.42, T, 'ply', 1, sheet=True)
-        e.boards(-1.28, 1.28, 1.5, gable, 'pale', 0.15); e.boards(-HALF, -1.28, -1.1, gable, 'pale', 0.15); e.boards(1.28, HALF, -1.1, gable, 'pale', 0.15); e.plate([(-1.34, 1.42), (1.34, 1.42), (1.34, 1.53), (-1.34, 1.53)], 0.018, 0.05, 'pale')
-        for a, s in ((-1.27, -1), (0.005, 1)): e.door(a, a + 1.265, -0.9, 1.42, 'ply', s, sheet=True)
+        # the seaward end, from the photograph off the sand: weathered boards with level battens over their joints. The near one has a narrow doorway left of the middle, standing open; the far one only a small hatch, its shutter laid back
+        a0, a1, z0, z1 = (-0.56, -0.08, 1.14, 1.72) if j else (-1.18, -0.16, -0.95, 1.74); e.boards(-HALF, a0, -1.1, gable, 'pale', 0.17); e.boards(a1, HALF, -1.1, gable, 'pale', 0.17); e.boards(a0, a1, z1, gable, 'pale', 0.17)
+        if j: e.boards(a0, a1, -1.1, z0, 'pale', 0.17); e.door(-1.4, a0 - 0.05, z0 - 0.02, z1 + 0.02, 'shutter', 1, off=0.045)
+        for z in (0.5, 1.12, z1 + 0.05):
+            for b, c in ((-HALF + 0.02, a0 - 0.07), (a1 + 0.07, HALF - 0.02)) if z < z1 and not (j and z < z0 - 0.1) else ((-HALF + 0.02, HALF - 0.02),):
+                k = HALF * (RIDGE - 0.12 - z) / (RIDGE - EAVE); b, c = max(b, -k), min(c, k); e.plate([(b, z - 0.035), (c, z - 0.035), (c, z + 0.035), (b, z + 0.035)], 0.02, 0.04, 'verge')
+        for a in (a0 - 0.035, a1 + 0.035): e.plate([(a - 0.035, z0), (a + 0.035, z0), (a + 0.035, z1), (a - 0.035, z1)], 0.0, 0.045, 'grey')
         for f, off in ((w, 0.03), (e, 0.03)):  # broad boards up the edges of the gable, bolted on
             for q in (-1, 1):
                 z = lambda a: RIDGE + 0.02 - a * (RIDGE - EAVE) / HALF; c = [(0.0, z(0) - 0.25), (HALF + 0.16, z(HALF + 0.16) - 0.25), (HALF + 0.16, z(HALF + 0.16)), (0.0, z(0))]; f.plate([(q * a, h) for a, h in c][::q], off, off + 0.03, 'verge')
@@ -44,7 +49,7 @@ def boardsheds():  # the pair beside it, of grey boards, with a valley between t
         corrugated(m, x0, x0 + LONG, HALF, EAVE, RIDGE, over=0.03, verge=0.09, seed=6 + j, y=y, cap='ridge' if j else 'trim')
     m.turned([(-0.05, 0.02), (-0.05, 0.13), (-0.03, 0.15), (0.05, 0.15), (0.07, 0.13), (0.07, 0.02)], (0.58 - 0.07, 4.3, RIDGE + 0.2), (1, 0, 0), 'band', 28)  # the round stone on the landward end of the far one's ridge
     m.box((0.5, 9.9), (HALF - 0.02, HALF + 0.12), (EAVE - 0.08, EAVE - 0.05), 'galv', 0.004)
-    return m.done({'granite': L.granite, 'mortar': L.mortar, 'band': L.band, 'sheeting': L.sheeting((0.27, 0.24, 0.2), (0.48, 0.42, 0.34), -0.09), 'ridge': L.ridge(9.0), 'trim': L.ridge(0.0), 'bolt': L.rust, 'rafter': L.timber, 'dark': L.black, 'grey': L.silver(0.55), 'pale': L.silver(1.0), 'verge': L.silver(0.75), 'ply': L.ply, 'rust': L.rust, 'galv': L.galv})
+    return m.done({'granite': L.granite, 'mortar': L.mortar, 'band': L.band, 'sheeting': L.sheeting((0.27, 0.24, 0.2), (0.48, 0.42, 0.34), -0.09), 'ridge': L.ridge(9.0), 'trim': L.ridge(0.0), 'bolt': L.rust, 'rafter': L.timber, 'dark': L.black, 'grey': L.silver(0.55), 'pale': L.silver(1.0), 'verge': L.silver(0.75), 'ply': L.ply, 'shutter': L.silver(1.35), 'rust': L.rust, 'galv': L.galv})
 
 ALL = {'stoneshed': stoneshed, 'boardsheds': boardsheds}
 if __name__ == '__main__':
