@@ -18,7 +18,7 @@ import { HARBOURS, KINDS, atHome, lying } from './moorings.js';
 import { Risers } from './risers.js';
 
 const SEEN = 1900, LITE = 90, FULL = 36, LAUNCH = 170, FINE = 1.3; // m past a harbour's edge that its boats are drawn; within which a typical boat is the light one, and the full one, and a launch the light one, all at detail 1; the least detail that gets full ones
-const RIDE = 90, SOME = 8, GLIDE = 0.25; // m within which a boat rides every wave, at detail 1. Further off the sea under her is looked up once in so many seconds, or frames if they are slow, for where she will be then, and she glides there (Andy, 2026-12-29: "they should tween between the positions")
+const RIDE = 90, SOME = 8, GLIDE = 0.25, SOON = 0.1; // m within which a boat in view rides every wave, at detail 1, looked up every SOON s and gone between evenly (a few mm out at most, by estimate). Further off the sea under her is looked up once in so many seconds, or frames if they are slow, for where she will be then, and she glides there (Andy, 2026-12-29: "they should tween between the positions")
 const SOFT = 0.7; // s over which one model gives way to the next
 const FIRST = 1970, ALL = 1995, MOULDED = { rib: 1985, speedboat: 1985 }; // years: nearly all these are glass fibre with outboards, so none before the first, half then, and the whole harbour by the second. Judged
 const c = (r, g, b) => new THREE.Color(r, g, b);
@@ -157,8 +157,9 @@ export async function createHarbour(ctx, heightAt) {
     const part = year < FIRST ? 0 : Math.min(1, 0.5 + (0.5 * (year - FIRST)) / (ALL - FIRST)), here = (b) => open.has(b.harbour) && !(busy && b.harbour.id === 'mary' && lifeboats.some(([x, z]) => Math.hypot(b.x - x, b.z - z) < 14 + b.long));
     const up = facing(sea?.conditions?.wind?.from ?? 240, 0), ux = Math.sin(up), uz = Math.cos(up), tie = (b, d) => { if (d < SEEN) risers.add(top.set(0, -0.12, b.back / (b.size ?? 1)).applyMatrix4(b.matrix), b.x, b.z, ux, uz, level, b.size ? 0.02 + 0.0012 * b.long : 0.034); }; risers.begin(eye, finer, t);
     const toward = (k, on) => Math.min(1, Math.max(0, (k ?? (on ? 1 : 0)) + (on ? step : -step)));
-    const seat = (b, i, d) => { const near = d < RIDE * finer, o = (b.lies ??= place());
-      if (jump || near) { pose(b, wind, sea, t, level, near && (b.long > 9 || d < 40 * finer)); o.p.copy(p); o.q.copy(q); o.shown = o.until = t; } else glides(o, t, Math.max(GLIDE, SOME * pace) * (0.8 + 0.4 * (((i * 5) % SOME) / SOME)), (then) => pose(b, wind, sea, then, level)); // not all in the same frame
+    const seat = (b, i, d) => { const o = (b.lies ??= place()); let near = d < RIDE * finer; if (near && d > b.long * 3) { ball.center.set(b.x, level, b.z); ball.radius = b.long * 1.6 + b.back + 12; near = frustum.intersectsSphere(ball); } // behind the eye she may lag
+      const close = near && (b.long > 9 || d < 40 * finer);
+      if (jump) { pose(b, wind, sea, t, level, close); o.p.copy(p); o.q.copy(q); o.shown = o.until = t; } else glides(o, t, (near ? Math.max(SOON, 2 * pace) : Math.max(GLIDE, SOME * pace)) * (0.8 + 0.4 * (((i * 5) % SOME) / SOME)), (then) => pose(b, wind, sea, then, level, close)); // not all in the same frame
       (b.matrix ??= new THREE.Matrix4()).compose(o.p, o.q, size.setScalar(b.size ?? 1)); };
     for (const [name, k] of Object.entries(kinds)) {
       k.far.count = 0; if (k.lite) k.lite.count = 0; if (recast) k.cast.count = 0;
