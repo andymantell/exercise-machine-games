@@ -1,6 +1,8 @@
 # The St Mary's lifeboats
 
-Chosen by the year of the race: the station's own boat from 1998 ([The Whiteheads](#the-whiteheads)), her forerunner from 1981 to 1997 ([Robert Edgar](#robert-edgar-the-arun)) with a relief boat that sometimes stands in for her, and the yellow prototype that turns up now and then ([Fast Afloat Boat 3](#fast-afloat-boat-3)). `?lifeboats=all` shows them whatever the year.
+All of them lie in the Pool together unless the race menu's "Lifeboats in the harbour" is set to "That year's" (Andy, 2026-12-29), when the year of the race chooses: the station's own boat from 1998 ([The Whiteheads](#the-whiteheads)), her forerunner from 1981 to 1997 ([Robert Edgar](#robert-edgar-the-arun)) with a relief boat that sometimes stands in for her, and the yellow prototype that turns up now and then ([Fast Afloat Boat 3](#fast-afloat-boat-3)). `?lifeboats=year` is the same switch. The yellow one keeps her chance of one visit in five either way.
+
+Each boat has three models: the full one close to on a strong machine, the light one (about 40,000 triangles), and beyond 180 m one of 3,000 to 4,500 in `lifeboats-afar.glb`. Run `node tools/harbours/afar.mjs` after baking any of them again.
 
 ## The Whiteheads
 
@@ -89,7 +91,7 @@ Judged: breadths, and the hull under water; the port side forward and the fore d
 ## The boats before 1981
 
 They were kept in the boathouse at Carn Thomas and went down its slip, so they did not lie in the Pool. The game puts each on a berth there in her own years, so that she can be seen: two rows ahead of where the Arun lay later (`row` in `src/scenery/lifeboat.js`). The berths are ours, not history.
-The race menu's years start in 1963, so it has a choice under "Lifeboats in the harbour": that year's boat, or all of them together (`?lifeboats=all`). Older years are reached with `?year=`. The motor boats go on shouts as the later boats do, at their own speeds, with no blue light; the crews of Elsie and Cunard wear dark oilskins.
+The race menu's years start in 1963, so older boats show when all of them are out, which is the menu's first choice. Older years are reached with `?year=`. The motor boats go on shouts as the later boats do, at their own speeds, with no blue light; the crews of Elsie and Cunard wear dark oilskins.
 
 ### Cunard, 1930 to 1953
 
