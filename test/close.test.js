@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import * as THREE from 'three';
 import { air, fit, glow } from '../src/app/air.js';
-import { lay, PLACES } from '../src/scenery/close.js';
+import { bend, lay, PLACES } from '../src/scenery/close.js';
 import { FILE, rests, text } from '../tools/close/rest.mjs';
 
 const json = (f) => { const b = readFileSync(new URL(`../public/models/close/${f}.glb`, import.meta.url)); return JSON.parse(b.subarray(20, 20 + b.readUInt32LE(12)).toString()); };
@@ -40,4 +40,12 @@ test('the haze is split into an even part and a glow about the sun', () => {
 test('no material lets out a colour that is no number, endless or below nothing', () => {
   const c = THREE.ShaderChunk.opaque_fragment, at = (s) => { const i = c.indexOf(s); assert.ok(i >= 0, s); return i; };
   assert.ok(at('floatBitsToUint( outgoingLight )') < at('clamp( outgoingLight') && at('clamp( outgoingLight') < at('gl_FragColor ='));
+});
+
+test('a length of cliff bent along a line stands on it, its face to the sea, from foot to top', () => {
+  const line = Array.from({ length: 21 }, (_, i) => [100 + i, 200, 3, 9]), g = new THREE.BoxGeometry(4, 3.9, 0.2).translate(0, 1.95, 0), scene = new THREE.Group(); scene.add(new THREE.Mesh(g, new THREE.MeshBasicMaterial()));
+  const box = bend(scene, { x: 110, y: 3, z: 200, bend: { line, from: 10, high: 3.9 } }).children[0].geometry.boundingBox;
+  assert.ok(Math.abs(box.min.x + 2) < 1e-4 && Math.abs(box.max.x - 2) < 1e-4 && Math.abs(box.min.y) < 1e-4 && Math.abs(box.max.y - 6) < 1e-4);
+  const one = new THREE.Group(); one.add(new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1).translate(0, 0.5, -3), new THREE.MeshBasicMaterial())); // -z is the model's sea side: to the right of the line, +z here
+  assert.ok(bend(one, { x: 110, y: 3, z: 200, bend: { line, from: 10, high: 3.9 } }).children[0].geometry.boundingBox.min.z > 2);
 });

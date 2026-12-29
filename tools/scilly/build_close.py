@@ -17,7 +17,7 @@ from shapely.geometry import LineString, Point, Polygon
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, f'{HERE}/../scenery')
-from cover_grid import CELL, CLASSES, SIZE, X0, Z0  # noqa: E402
+from cover_grid import CELL, CLASSES, SIZE, X0, Z0, leaves  # noqa: E402
 
 DTM, DSM, OUT = sys.argv[1:4]
 MSL = 0.29     # m above the survey's zero
@@ -26,7 +26,7 @@ PATCH = 256    # m
 LEAST = 400    # m2 of rock or steep ground for a square to be worth it
 FEW = 30       # m2 of rock showing, which is enough by itself: one good boulder
 STEEP = 0.7    # rise over run
-EARTH = [[(2154, -5884), (2165, -5862), (2165, -5840), (2168, -5822), (2171, -5812)]]   # the east end of Campsite beach, St Martin's
+EARTH = list(json.loads(open(f'{HERE}/../../src/scenery/made/earthcliffs.gen.js').read().split('default ')[1].rstrip(';\n')).values())   # x, z, foot and top along low cliffs of earth, a metre apart (earth.py)
 SEA = -1.9     # m: at and below this the 1 m survey may be showing waves; the game's 2 m map takes over, fully 0.8 m above it
 
 
@@ -88,7 +88,17 @@ h, top = read(DTM), read(DSM)
 # The ground model shaves boulders and small tors off. The surface has them, and buildings too.
 rock = cover & ~burn(built)
 top[-960 - Z0:-585 - Z0, 195 - X0:620 - X0] = -99   # St Mary's harbour: what stands on the bed there is boats
-h = np.where(rock & (top - h < 4), np.maximum(h, top), h)
+earth = burn([LineString([(x - X0, z - Z0) for x, z, *_ in line]).buffer(6) for line in EARTH])
+h = np.where(rock & (top - h < 4) & ~earth & ~leaves(np.kron(np.array(Image.open(f'{OUT}/scenery/cover.png')), np.ones((CELL, CELL), 'u1')), top - h), np.maximum(h, top), h)
+# A cliff of earth is modelled (scenery/close.js). The land steps down 1.6 m behind its edge, out of sight under the model's turf, and lies level with its foot in front.
+for line in map(np.array, EARTH):
+    j, i = np.nonzero(burn([LineString(line[:, :2] - [X0, Z0]).buffer(4.5)]))
+    x, z = i + X0 + 0.5, j + Z0 + 0.5
+    k = np.hypot(x[:, None] - line[:, 0], z[:, None] - line[:, 1]).argmin(1); d = np.gradient(line[:, :2], axis=0)[k]
+    sea = ((z - line[k, 1]) * d[:, 0] - (x - line[k, 0]) * d[:, 1]) / np.hypot(*d.T)
+    on = (k > 0) & (k < len(line) - 1); j, i, k, sea, was = j[on], i[on], k[on], sea[on], h[j[on], i[on]]
+    cut = np.where(sea > 2.6, was, np.where(sea > -1.6, np.minimum(was, line[k, 2]), np.maximum(was, line[k, 3] - 0.3)))
+    h[j, i] = was + (cut - was) * np.clip((np.minimum(k, len(line) - 1 - k) - 1) / 5, 0, 1)  # it dies away into the natural slope at its ends
 del top
 # Where rock shows, to the metre (src/scilly/blocks.js builds it up in blocks there). The cover map only knows it to 4 m, and calls sand between
 # reefs rock too: there the ground must also be rough. Inland it is the knobs that rocks.py found, and whatever is too steep for soil.
@@ -102,6 +112,11 @@ stony = near & ((rough > 0.035 + 0.12 * (1 - low) + 0.15 * high) | (np.hypot(gx,
 del low, high
 stony |= (np.hypot(gx, gz) > 0.45 + 0.75 * np.clip((fine_h - 3) / 3, 0, 1)) & near_rock(rock, 10)
 stony = ndimage.binary_opening(ndimage.binary_closing(stony, iterations=2), iterations=1)
+# One boulder may be a single metre of the survey, which that lost: bare, it would be drawn as a pointed cone of ground.
+knob = near_rock(rock, 12) & (fine_h - ndimage.uniform_filter(fine_h, 5) > 0.6) & (fine_h == ndimage.maximum_filter(fine_h, 3)) & ~stony
+print(int(knob.sum()), 'single boulders')
+stony |= ndimage.binary_dilation(knob, np.ones((3, 3)))
+del knob
 yy, xx = np.mgrid[-5:6, -5:6]
 for x, z, y, proud, r in np.fromfile(f'{OUT}/scenery/rocks.bin', '<i2').reshape(-1, 5):
     i, j = int(np.floor(x / 2 - X0)), int(np.floor(z / 2 - Z0))
@@ -126,9 +141,10 @@ wall = burn([q.buffer(4) for q in quays])
 out = ndimage.distance_transform_edt(wall, return_distances=False, return_indices=True)
 stony = stony[out[0], out[1]] & ~burn([q.buffer(0.3) for q in quays])
 del wall, out
-# Cliffs of earth, by photographs: no rock shows for 5 m either side of these lines, above the boulders at their feet.
+# Cliffs of earth, by photographs: no rock shows in them or for 5 m behind these lines. Boulders lie at their feet.
 for line in EARTH:
-    stony &= ~(burn([LineString([(x - X0, z - Z0) for x, z in line]).buffer(5)]) & (h > 2.8))
+    line = LineString([(x - X0, z - Z0) for x, z, *_ in line])
+    stony &= ~(burn([line.buffer(-5, single_sided=True), line.buffer(1.6)]) & (h > 2.8))
 craggy = (h > -1) & (cover | weedy | (np.hypot(gx, gz) > STEEP))  # beds of weed on a beach are drawn frond by frond too
 del gx, gz, weedy
 os.makedirs(f'{OUT}/scilly/close', exist_ok=True)
