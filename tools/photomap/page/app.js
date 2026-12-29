@@ -5,7 +5,7 @@
 // covers/<photo>, the buildings each lined-up photo shows, worked out by covers.py (covers.js),
 // and comments/<id>, conversations with Claude (comments.js). The 3D view is world.js.
 import { crop, turnBack, twinOf, wantK } from './marks.js';
-import { angleOf, holds, paneAngle, photoAngle, readCamera, seaOf, tideWords, toGame } from './camera.js';
+import { angleOf, holds, levelWords, paneAngle, photoAngle, readCamera, seaOf, tideOf, tideWords, toGame } from './camera.js';
 import { createComments } from './comments.js';
 import { gather, reach, sidesOf, tally, words } from './covers.js';
 import { readPlace } from './places.js';
@@ -384,14 +384,24 @@ function lay(id) {
   $('l-stop').textContent = p.view ? 'Close' : 'Cancel';
   $('l-save').disabled = !!p.view; laidAt = JSON.stringify(p.view || null); byHand = false; rings();
   $('l-free').hidden = !p.fixes?.length; $('l-free').textContent = 'Hold the point again';
-  world.asAt(seaOf(p)); world.inYear(p.show?.year);
+  tided(p); world.inYear(p.show?.year);
   if (p.view) go(p); else if (p.shot?.at) world.start(p.shot);
 }
+// The sea stands as in the photo. The slider sets it where the file gives no time (Andy, 2026-12-29: rock ledges cannot be lined up at the wrong tide); it is kept with the photo at once.
+const high = () => { $('l-high').textContent = levelWords(+$('l-tide').value); };
+let tideAsLaid;
+function tided(p) { tideAsLaid = JSON.stringify(p.show?.tide); const sea = seaOf(p); world.asAt(sea); $('l-tide').value = sea ? sea.tide.level : world.tide; high(); }
+$('l-tide').oninput = high;
+$('l-tide').onchange = (e) => {
+  const p = photos.get(laid); if (!p) return; const show = { ...p.show, tide: tideOf(+e.target.value) };
+  world.asAt(seaOf({ ...p, show })); if (ready && laid === cur) save('show', show); else toast('Not connected yet, so the tide is not saved.');
+};
 // The camera goes to where the photo was taken, and the photo comes up when it gets there. passing: from one lined-up photo to another.
 const lensOf = (p) => (p.view.round ? angleIn(p) : paneAngle(angleIn(p), tall(p)));
 function go(p) { const id = laid; away = true; cover(); world.fly(p.view.eye, lensOf(p), () => { if (laid !== id) return; away = false; cover(); }); }
 // A line-up saved elsewhere, by Claude say, while it is on show: the view goes over to it, unless it is being moved by hand here.
 function follow() {
+  const q = laid && photos.get(laid); if (q && JSON.stringify(q.show?.tide) !== tideAsLaid) tided(q);
   const p = laid && photos.get(laid), now = p && JSON.stringify(p.view || null); if (!p?.view || now === laidAt) return; laidAt = now;
   if (byHand) return toast('This line-up has just been updated. Close it and open it again to see the new one.');
   $('l-lens').value = 98 - angleIn(p); go(p); toast('The line-up has just been updated.');
@@ -620,7 +630,7 @@ const walk = () => { const some = walking?.ids.filter((id) => photos.has(id)); i
 function info() {
   const p = photos.get(cur); if (!p) return; const all = of(cur), ids = walk(), at = ids.indexOf(cur), n = all.length; said();
   $('where').replaceChildren(make('b', { textContent: num(p) }), ` (${at + 1} of ${ids.length}${walking ? ` ${walking.what}` : ''})`); $('prev').disabled = at <= 0; $('next').disabled = at >= ids.length - 1; $('undo').disabled = !undos.length;
-  $('lined').hidden = !p.view || laid === cur; $('holds').textContent = holds(p); $('used').textContent = `${USED[usedOf(p)]}${usedOf(p) === 'none' ? ': its detail is not in the model.' : '.'}${p.left ? ` Still to take: ${p.left}` : ''}`; $('extras').textContent = `${EXTRAS[extrasOf(p)]}${p.seen ? `: ${p.seen}` : '.'}`; $('tide').textContent = tideWords(p); $('tide').hidden = !p.taken; const wait = placedOf(p) === 'wait'; $('doing').hidden = !wait && !byAndy(p) && (!p.status || p.status === 'Lined up.'); $('doing').textContent = wait ? 'Waiting to be lined up. Claude does this before building what it shows, or you can line it up roughly now.' : byAndy(p) ? 'Your rough line-up. Claude has not fitted it exactly yet.' : p.status ? `Claude: ${p.status}` : '';
+  $('lined').hidden = !p.view || laid === cur; $('holds').textContent = holds(p); $('used').textContent = `${USED[usedOf(p)]}${usedOf(p) === 'none' ? ': its detail is not in the model.' : '.'}${p.left ? ` Still to take: ${p.left}` : ''}`; $('extras').textContent = `${EXTRAS[extrasOf(p)]}${p.seen ? `: ${p.seen}` : '.'}`; $('tide').textContent = tideWords(p); $('tide').hidden = !p.taken && !p.show?.tide; const wait = placedOf(p) === 'wait'; $('doing').hidden = !wait && !byAndy(p) && (!p.status || p.status === 'Lined up.'); $('doing').textContent = wait ? 'Waiting to be lined up. Claude does this before building what it shows, or you can line it up roughly now.' : byAndy(p) ? 'Your rough line-up. Claude has not fitted it exactly yet.' : p.status ? `Claude: ${p.status}` : '';
   $('sum').textContent = `${p.year || yearOf(p) ? `${p.year || yearOf(p)}. ` : ''}${shows(cur) || (n ? `${n} matched` : 'Year, notes and credit')}`;
   for (const f of ['year', 'note', 'credit', 'link']) if (document.activeElement !== $(f)) $(f).value = p[f] || '';
   const from = /^https?:\/\/\S+$/i.test(p.link || '') ? p.link : ''; $('source').hidden = !from; if (from) { $('source').href = from; $('source').textContent = `Open where it came from (${new URL(from).hostname})`; }

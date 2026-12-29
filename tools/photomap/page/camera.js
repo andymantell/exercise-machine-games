@@ -56,9 +56,16 @@ export function holds({ view, shot, link }) {
 
 // The sea when a photo was taken, or null if the file does not say when to the minute: a sandbank dry at low water is no
 // sandbank at high. By St Mary's tides, taking the camera's clock as right and on the islands' time (docs/photo-map.md).
-export const seaOf = ({ taken, time, show }) => (taken && time ? { date: taken, time, tide: tideFor(taken, time) } : show?.tide ? { tide: show.tide } : null); // show: what is known of a photo from what is in it
+// show.tide, read off the photo or set with the slider, goes before the prediction.
+export const seaOf = ({ taken, time, show }) => (taken && time ? { date: taken, time, tide: show?.tide || tideFor(taken, time) } : show?.tide ? { tide: show.tide } : null); // show: what is known of a photo from what is in it
+// The sea standing at `level` (metres above mean sea level) on a falling spring tide.
+export function tideOf(level) { const range = Math.max(5, 2 * Math.abs(level)); return { level, range, hour: +(12.42 / 2 / Math.PI * Math.acos(2 * level / range)).toFixed(1) }; }
+// A level in words, in metres above the charts' zero as tide tables give it.
+const howHigh = (m) => (m < 1.5 ? 'very low' : m < 2.4 ? 'low' : m < 4 ? 'about half way' : m < 4.9 ? 'high' : 'very high');
+export const levelWords = (level) => `${Math.max(0, level + DATUM).toFixed(1)} m, ${howHigh(level + DATUM)}`;
 export function tideWords(p) {
-  const s = p.taken && p.time ? seaOf(p) : null; if (!s) return p.taken ? 'The file gives no time of day, so the tide is not known.' : '';
-  const level = tideAt(localTime(s.date, s.time)) + DATUM, how = level < 1.5 ? 'very low' : level < 2.4 ? 'low' : level < 4 ? 'about half way' : level < 4.9 ? 'high' : 'very high';
-  return `Taken at ${s.time}. The tide was ${how}: ${words(s.date, s.time, s.tide.level).replace(/^[HL]/, (l) => l.toLowerCase())}`;
+  if (p.show?.tide) return `Tide set to ${levelWords(p.show.tide.level)}, to match the photo.`;
+  const s = p.taken && p.time ? seaOf(p) : null; if (!s) return p.taken ? 'The file gives no time of day, so the tide is not known. Set it with the slider when lining up.' : '';
+  const level = tideAt(localTime(s.date, s.time)) + DATUM;
+  return `Taken at ${s.time}. The tide was ${howHigh(level)}: ${words(s.date, s.time, s.tide.level).replace(/^[HL]/, (l) => l.toLowerCase())}`;
 }

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { angleOf, holds, paneAngle, photoAngle, readCamera, seaOf, tideWords, toGame } from '../tools/photomap/page/camera.js';
+import { angleOf, holds, levelWords, paneAngle, photoAngle, readCamera, seaOf, tideOf, tideWords, toGame } from '../tools/photomap/page/camera.js';
 import { gather, reach, sidesOf, tally, words } from '../tools/photomap/page/covers.js';
 import { crop, twinOf, wantK } from '../tools/photomap/page/marks.js';
 import { readPlace } from '../tools/photomap/page/places.js';
@@ -51,6 +51,12 @@ test('the page says what the tide was doing in a photo', () => {
   assert.match(tideWords({ taken: '2018-06-27' }), /not known/);
   assert.equal(tideWords({}), '');
   assert.equal(seaOf({ taken: '2018-06-27' }), null);
+  // A tide set by hand goes before the prediction, and the sun stays where it was.
+  const show = { tide: tideOf(2) }, set = seaOf({ taken: '2018-06-27', time: '10:47', show });
+  assert.equal(set.tide.level, 2); assert.equal(set.time, '10:47');
+  assert.match(tideWords({ taken: '2018-06-27', show }), /set to 5\.2 m, very high/);
+  for (const l of [-3, 0, 3]) { const { level, range, hour } = tideOf(l); assert.equal(level, l); assert.ok(range >= 5 && hour >= 0 && hour <= 6.3); }
+  assert.equal(levelWords(-2.4), '0.8 m, very low');
 });
 
 test('a building says which photos show it and which sides none does', () => {
