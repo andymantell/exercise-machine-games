@@ -6,7 +6,7 @@
 //
 // Now and then the station's boat goes out on a shout (shout.js), with her crew at the upper wheel, her blue light flashing and the water flying off her.
 //
-// createLifeboat(ctx) resolves to { group, update(camera, sea, time, year), settle(camera) }.
+// createLifeboat(ctx, heightAt) resolves to { group, update(camera, sea, time, year), settle(camera) }.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
@@ -15,6 +15,7 @@ import { board } from '../boats/ferries/passengers.js';
 import { BOATS, Shout } from './shout.js';
 import { fling } from '../boats/spray.js';
 import { BUOY, CLEAR as OFF_AMBULANCE } from '../boats/ambulance/calls.js';
+import { Risers } from './risers.js';
 
 export const MOORING = { x: 408.1, z: -1045.1 }; // OpenStreetMap node "RNLI", an orange buoy, placed from the air
 export const LONG = 17.3, LEAD = 2.5, CLEAR = 42; // m: the boat; from her stem to the middle of the buoy; what others keep from the buoy
@@ -84,7 +85,7 @@ export function steady(m, was, key = 'lifeboat') {
   m.customProgramCacheKey = () => key;
 }
 
-export async function createLifeboat(ctx) {
+export async function createLifeboat(ctx, heightAt = () => -20) {
   const group = new THREE.Group(), loader = new GLTFLoader(); group.name = 'lifeboat'; loader.setMeshoptDecoder(MeshoptDecoder);
   const lights = ctx.env.shade?.lights ?? []; // the first map, the boats' own, is drawn every frame
   const load = async (name, { own, then, was }) => {
@@ -96,6 +97,7 @@ export async function createLifeboat(ctx) {
       const ahead = (k) => { p.fromBufferAttribute(at, k).applyMatrix4(o.matrixWorld); return p.x > long && p.y < 1.7; };
       for (let k = 0; k < i.length; k += 3) (ahead(i[k]) || ahead(i[k + 1]) || ahead(i[k + 2]) ? rope : on).push(i[k], i[k + 1], i[k + 2]);
       if (rope.length) { i.set(on); i.set(rope, on.length); o.userData.loose = on.length; }
+      for (const k of rope) { p.fromBufferAttribute(at, k).applyMatrix4(o.matrixWorld); if (p.y < (own.userData.end?.y ?? 0)) own.userData.end = p.clone(); } // where they go under, for the rest of the way down
     }); }
     return scene;
   };
@@ -127,7 +129,9 @@ export async function createLifeboat(ctx) {
   const traffic = () => { const f = ctx.traffic?.(); if (!f) return null; const far = (h, keep) => ({ x: h.position.x, z: h.position.z, vx: h.velocity.x, vz: h.velocity.z, keep });
     const gigs = f.race.boats.map((g) => Object.assign(far(g.hull, 55), { s: g.s, off: g.off, player: g.player, v: Math.max(1.5, Math.hypot(g.hull.velocity.x, g.hull.velocity.z)) }));
     return { race: { course: f.race.course, state: f.race.state, time: f.race.time, gigs }, others: [...gigs, ...f.launches.map((h) => far(h, 40)), ...(f.ship?.state && f.ship.state !== 'away' ? [far(f.ship, 85)] : [])] }; };
+  const risers = new Risers(8, heightAt, (o) => mirror(o, ctx.env)), low = new THREE.Vector3(); group.add(risers.group);
   const update = (camera, sea, t = 0, year = 2026) => {
+    const blow = heading(sea?.conditions?.wind?.from ?? 240, 0), tide = sea?.conditions?.tide?.level ?? 0, down = (x, z, turn, r) => risers.add(low, x, z, Math.cos(turn), Math.sin(turn), tide, r); risers.begin(camera.position, ctx.detail?.finer ?? 1, t);
     const finer = ctx.detail?.finer ?? 1, waits = [], height = sea?.height ? (x, z) => sea.height(x, z, t) : () => 0, wind = heading(sea?.conditions?.wind?.from ?? 240, t), dt = sea ? t - last : 0; if (sea) last = t;
     const here = present(things, year, everyone()), busy = sea ? traffic() : null;
     for (const b of things) {
@@ -151,7 +155,7 @@ export async function createLifeboat(ctx) {
       if (b.full) b.full.visible = near;
       if (b.name === 'mooring') {
         const h = (x, z) => height(stem.x + x, stem.z + z), c = Math.cos(wind), s = Math.sin(wind);
-        pose(own, wind, stem.x, stem.z, { y: h(0, 0), pitch: (h(c, s) - h(-c, -s)) / 2, roll: (h(-s, c) - h(s, -c)) / 2 });
+        pose(own, wind, stem.x, stem.z, { y: h(0, 0), pitch: (h(c, s) - h(-c, -s)) / 2, roll: (h(-s, c) - h(s, -c)) / 2 }); low.set(0, -1.1, 0).applyQuaternion(own.quaternion).add(own.position); down(stem.x, stem.z, blow, 0.045);
       } else {
         const now = floated(height, at, turn);
         // 40 tonnes do not follow every ripple: she settles towards the water under her over about half a second (estimated)
@@ -159,6 +163,7 @@ export async function createLifeboat(ctx) {
         // At speed she lifts, bow up, and leans into her turns: by eye
         const trim = 0.07 * q * wet, lift = -0.12 * q * wet; b.bank = (b.bank ?? 0) + ((out ? (b.shout.speed * b.shout.yaw * 0.6) / 9.81 : 0) - (b.bank ?? 0)) * (1 - Math.exp(-Math.max(0, dt) / 0.8));
         pose(own, turn, at.x, at.z, { roll: lie.roll + b.bank, pitch: lie.pitch + trim + (b.sunk ?? 0) / LONG, y: lie.y + lift - lie.pitch * PROBES[1][0] - trim * 6 - (b.sunk ?? 0) }); // her origin is at the stern
+        if (!out && b.long && own.userData.end) { low.copy(own.userData.end).applyQuaternion(own.quaternion).add(own.position); down(stem.x, stem.z, b.turn, 0.035); }
         if (out && sea) {
           const { hull, lamp } = b.rig, s = b.shout, v = s.speed; hull.velocity.set(Math.sin(s.h) * v, 0, Math.cos(s.h) * v); hull.position.set(s.x, lie.y, s.z); Object.assign(hull, { heading: s.h, speed: Math.max(0, v), yawRate: s.yaw });
           lamp.visible = (t % 1) < 0.09 || ((t % 1) > 0.18 && (t % 1) < 0.27); fling(b.rig, BOATS[b.name], q * wet, THREE.MathUtils.clamp(dt, 0, 0.1), sea, camera.position);
@@ -166,6 +171,7 @@ export async function createLifeboat(ctx) {
       }
       own.updateMatrixWorld(true); m.copy(own.matrixWorld).invert(); then.forEach((w, i) => was[i].multiplyMatrices(w, m));
     }
+    risers.end();
     return waits;
   };
   return { group, update, settle: async (camera) => { await Promise.all(update(camera, null, 0, ctx.year)); for (const b of things) b.lie.y = null; } };

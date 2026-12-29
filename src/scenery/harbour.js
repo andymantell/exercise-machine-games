@@ -15,6 +15,7 @@ import { DYE, mirror } from './close.js';
 import { VISITORS, steady } from './lifeboat.js';
 import MADE from './made/harbours.gen.js';
 import { HARBOURS, KINDS, atHome, lying } from './moorings.js';
+import { Risers } from './risers.js';
 
 const SEEN = 1900, LITE = 90, FULL = 36, LAUNCH = 170, FINE = 1.3; // m past a harbour's edge that its boats are drawn; within which a typical boat is the light one, and the full one, and a launch the light one, all at detail 1; the least detail that gets full ones
 const RIDE = 90, SOME = 8; // m within which a boat rides every wave, at detail 1; further off she is looked at once in so many frames
@@ -106,6 +107,9 @@ export async function createHarbour(ctx, heightAt) {
   // The visitors' yellow buoys, and floats with no boat on them.
   const buoy = new THREE.LatheGeometry([[0, -0.28], [0.2, -0.24], [0.33, -0.1], [0.37, 0.08], [0.33, 0.25], [0.2, 0.37], [0.07, 0.41], [0.05, 0.47], [0.035, 0.5], [0, 0.5]].map(([a, b]) => new THREE.Vector2(a, b)), 20), skin = mirror(new THREE.MeshStandardMaterial({ roughness: 0.4 }), ctx.env), marks = [...MADE.buoys.map((b) => [...b, 1, new THREE.Color(0xe0a106), HARBOURS[0]]), ...MADE.floats.map((b, i) => [...b, 0.72, FLOATS[i % 3], HARBOURS[3]])], buoys = new THREE.InstancedMesh(buoy, skin, marks.length); marks.forEach((b, i) => buoys.setColorAt(i, b[3])); buoys.frustumCulled = false; buoys.receiveShadow = false; group.add(buoys);
 
+  // From under each float to the seabed.
+  const risers = new Risers(boats.length + marks.length + 60, heightAt, (m) => mirror(m, ctx.env)), top = new THREE.Vector3(), afloat = marks.map(() => 0); group.add(risers.group);
+
   const m4 = new THREE.Matrix4(), p = new THREE.Vector3(), q = new THREE.Quaternion(), turn = new THREE.Quaternion(), UP = new THREE.Vector3(0, 1, 0), n = new THREE.Vector3(), size = new THREE.Vector3(), s = {}, ball = new THREE.Sphere(), frustum = new THREE.Frustum(), at = { x: 0, z: 0 }, sight = new THREE.Matrix4();
   let frame = 0, last = null;
   // Where she lies now: into b.matrix.
@@ -133,6 +137,7 @@ export async function createHarbour(ctx, heightAt) {
     const open = new Set(HARBOURS.filter((h) => Math.hypot(eye.x - h.x, eye.z - h.z) < SEEN + h.reach)); group.visible = open.size > 0; if (!group.visible) return waits;
     list(year, new Set(ctx.traffic?.()?.following ?? []));
     const part = year < FIRST ? 0 : Math.min(1, 0.5 + (0.5 * (year - FIRST)) / (ALL - FIRST)), here = (b) => open.has(b.harbour) && !(busy && b.harbour.id === 'mary' && lifeboats.some(([x, z]) => Math.hypot(b.x - x, b.z - z) < 14 + b.long));
+    const up = facing(sea?.conditions?.wind?.from ?? 240, 0), ux = Math.sin(up), uz = Math.cos(up), tie = (b, d) => { if (d < SEEN) risers.add(top.set(0, -0.12, b.back / (b.size ?? 1)).applyMatrix4(b.matrix), b.x, b.z, ux, uz, level, b.size ? 0.02 + 0.0012 * b.long : 0.034); }; risers.begin(eye, finer, t);
     const seat = (b, i, d) => { const near = d < RIDE * finer; if (jump || !b.matrix || near || (frame + i) % SOME === 0) pose(b, wind, sea, t, level, near && (b.long > 9 || d < 40 * finer)); };
     for (const [name, k] of Object.entries(kinds)) {
       k.far.count = 0; if (k.lite) k.lite.count = 0; if (recast) k.cast.count = 0;
@@ -140,7 +145,7 @@ export async function createHarbour(ctx, heightAt) {
         const shown = here(b) && b.share < part && year >= (MOULDED[name] ?? 0), d = Math.hypot(eye.x - b.x, eye.y, eye.z - b.z), full = shown && finer >= FINE && d < FULL * finer;
         if (full && !k.full) waits.push(want(name, 'full'));
         const single = full && k.full; if (single && !b.root) alone(b); if (b.root) b.root.visible = !!single;
-        if (!shown) return; seat(b, i, d);
+        if (!shown) return; seat(b, i, d); tie(b, d);
         if (single) { b.root.matrix.copy(b.matrix); hold(b); } else if (recast) write(k.cast, b);
         if (single) return;
         ball.center.setFromMatrixPosition(b.matrix); ball.radius = b.long * 1.6; if (!frustum.intersectsSphere(ball)) return;
@@ -149,10 +154,11 @@ export async function createHarbour(ctx, heightAt) {
       sent(k.far); if (k.lite) sent(k.lite); if (recast) { sent(k.cast); k.cast.visible = k.cast.count > 0; }
     }
     launches.forEach((l, i) => {
-      l.root.visible = here(l); if (!l.root.visible) return; const d = Math.hypot(eye.x - l.x, eye.y, eye.z - l.z), lite = d < LAUNCH * finer; seat(l, i, d); l.root.matrix.copy(l.matrix); l.root.matrixWorldNeedsUpdate = true; hold(l);
+      l.root.visible = here(l); if (!l.root.visible) return; const d = Math.hypot(eye.x - l.x, eye.y, eye.z - l.z), lite = d < LAUNCH * finer; seat(l, i, d); tie(l, d); l.root.matrix.copy(l.matrix); l.root.matrixWorldNeedsUpdate = true; hold(l);
       if (lite && !l.lite) waits.push(wantLaunch(l)); if (l.lite) l.lite.visible = lite; if (l.far) l.far.visible = !(lite && l.lite);
     });
-    if (jump || frame % 3 === 0) { buoys.visible = year >= FIRST && marks.some((b) => open.has(b[4])); if (buoys.visible) marks.forEach(([x, z, big], i) => { const w = sea?.sample && Math.hypot(eye.x - x, eye.z - z) < 180 * finer ? sea.sample(x, z, t, s) : null; q.setFromUnitVectors(UP, n.set(w ? w.nx : 0, 1, w ? w.nz : 0).normalize()); buoys.setMatrixAt(i, m4.compose(p.set(x, w ? w.y : level, z), q, size.setScalar(big))); }); buoys.instanceMatrix.needsUpdate = true; }
+    if (jump || frame % 3 === 0) { buoys.visible = year >= FIRST && marks.some((b) => open.has(b[4])); if (buoys.visible) marks.forEach(([x, z, big], i) => { const w = sea?.sample && Math.hypot(eye.x - x, eye.z - z) < 180 * finer ? sea.sample(x, z, t, s) : null; q.setFromUnitVectors(UP, n.set(w ? w.nx : 0, 1, w ? w.nz : 0).normalize()); afloat[i] = w ? w.y : level; buoys.setMatrixAt(i, m4.compose(p.set(x, afloat[i], z), q, size.setScalar(big))); }); buoys.instanceMatrix.needsUpdate = true; }
+    if (buoys.visible) marks.forEach(([x, z, big, , at], i) => { if (open.has(at)) risers.add(top.set(x, Math.max(afloat[i], heightAt(x, z)) - 0.2 * big, z), x, z, ux, uz, level, 0.02 + 0.012 * big); }); risers.end();
     return waits;
   };
   return { group, update, settle: async (camera) => { for (let i = 0; i < 2; i++) await Promise.all(update(camera, null, 0, ctx.year)); last = null; } };

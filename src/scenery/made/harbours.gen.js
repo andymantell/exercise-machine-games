@@ -288,7 +288,7 @@ export default {
     'bluehunter mary': [426.3, -906.2],
     'voyager tean': [1332.4, -6140],
     'commodore tean': [1324.6, -6102.2],
-    'commodore-brown tean': [1325.1, -6103.1],
+    'commodore-brown tean': [1325.5, -6103.9],
     'enterprise tean to 2007': [1317.9, -6068.6],
     'firethorn grimsby': [-1613.1, -5298.7],
     'sea-king mary to 1997': [517.6, -940.6],

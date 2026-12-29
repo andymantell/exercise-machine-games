@@ -16,7 +16,7 @@ part of it is. Andy grew up with these boats: Andy's word wins.
      [Scilly blog of July 2010](http://scillywebcam.blogspot.com/2010/07/blog-post_27.html) met her at Falmouth: "I think
      this is the old Commodore which started at Bryher Boats and then moved to St.Martins". Andy knows her as Commodore
      too, and thinks she is the same boat repainted. The photographs say otherwise: New Britannic was in Kent by 2010, and
-     this boat has one rubbing piece a side, no porthole, and high bows that run much further aft. No photograph shows
+     this boat has one rubbing piece a side, no porthole, and high bows that run much further aft. She was modelled in full in December 2026 (below). No photograph shows
      her name. When she took over is not known; 1992 is set to follow the first.
 2. **How exactly was Enterprise painted at St Martin's?** She was there from 1993 to 2007. Andy thinks she was blue and brown (2026-12-29). No
    photograph of her then has been found, so she is painted like the brown Commodore, as Andy asked: blue hull, white along the top, a thin
@@ -157,6 +157,12 @@ Sea King (`seaking.py`) is the longest of the open launches, 57 feet, built of w
 Some 30 points and the lines of her deck, strakes and boot agree to about a pixel in the middle, 1 to 2 cm (2 px in the picture from far off). Her length, 17.37 m, sets the scale; her beam came out at 4.0 m over her rubbing strakes.
 Seen and measured: the foredeck with its post, rope and black rubber, the windscreen, mast and lamps, the red coaming, the tall poles and boarding steps amidships, the engine boxes, thwart and seats, the lockers aft, the raft and the fenders. The screen's clear panes are left open. Her name is TeX Gyre Pagella Bold, the nearest to it.
 Judged: her starboard side aft, how high the benches are, the wheel and what stands by it, what is under her foredeck, and what is under water. The white canvas box aft has letters on it, of which only an F can be read, so it is left plain. How she looked before or since is not known, so she is red in every year.
+
+The Commodore with the brown wheelhouse (`commodore.py`) was a St Martin's boat in the 1990s. Four photographs were solved together with her two sides taken to be alike: one of her port side in 1994, two of her starboard side, and one of her port side at Falmouth in July 2010, when only her stem had changed colour (white to blue).
+She is small in all of them. The readings agree to about a pixel, which is 2 to 5 cm along her and up. They are all taken from the side and a little ahead, so she is known across less well, 10 cm or more. What settled the angles was the far half of her windscreen, seen past the near one.
+Her length is judged. The gigs racing beside her allow 11 to 14 m; the usual size of a radar dome and the height of the people aboard point to 12 to 13 m, and she is drawn 12.5 m long and 3.6 m wide. A length from a register would settle it.
+Seen: the raised fore part with its brown rail and curved step, the red strake, the low blue one that dies away under the wheelhouse, the white stem and corner strips, the wheelhouse with its four front panes and cut-away sides, the hatch, dome, raked mast and whip, the post forward, those aft, the box across her stern, and the fenders of the 1990s.
+Judged: the floor and benches (from how high people sit and stand), everything inside the wheelhouse, the face of her stern, and what is under water. No photograph shows her name, so none is drawn.
 
 Seahorse (`seahorse.py`) is the boatmen's all-weather boat, built of wood on St Mary's by Peter Martin in 1997, with a saloon, a wheelhouse over it and an open well behind. Five photographs, all of her port side and bow, were solved together with her two sides taken to be alike.
 About 100 points and the lines of her rail, paint and rubber agree to under a pixel in the middle, 1 to 2 cm. Her length, 17.68 m, sets the scale; her beam came out at about 5.1 m over her rubbers. The raised red band at the corners of her stern and her nearly flat side aft were followed in close-up.

@@ -33,3 +33,11 @@ test("each launch with a home lies there while she serves, and isn't there when 
   const home = (id, year) => atHome(year).find((l) => l.boat.id === id).home.at;
   assert.equal(home('enterprise', 2000), 'tean'); assert.equal(home('voyager', 2020), 'tean'); assert.equal(home('enterprise', 2020), 'agnes');
 });
+
+test('a mooring rope reaches the seabed at any tide, and has slack at high water', async () => {
+  const { lead, SPRING } = await import('../src/scenery/risers.js');
+  for (const bed of [-9, -4, -1.5, 0.8]) for (const level of [-2.9, 0, 2.5, SPRING]) {
+    const k = lead(100, 200, 0.6, 0.8, level, () => bed), out = Math.hypot(k.foot.x - 100, k.foot.z - 200), straight = Math.hypot(out, Math.max(0, level - bed));
+    assert.ok(Math.abs(k.foot.y - bed) < 0.1, `sinker ${k.foot.y} on a bed at ${bed}`); assert.ok(straight < k.rope, `${straight} m to go on ${k.rope} m of rope`); assert.ok(k.mid.y >= bed);
+  }
+});

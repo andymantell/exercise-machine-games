@@ -2,6 +2,7 @@
 // createAmbulance(ctx, sea) -> { group, hull, out, begin({ year, level, racing, free }), update(dt, t, others, eye) }. ?ambulance=off, or agnes or carn for a call at once, with ambat=seconds into it.
 import * as THREE from 'three';
 import { AMBULANCES } from './index.js';
+import { Risers } from '../../scenery/risers.js';
 import { BUOY, CHANCE, ISLANDS, call, facing, lying } from './calls.js';
 import { enough } from '../lyonesse/round.js';
 import { Motion } from '../scillonians/traffic.js';
@@ -35,6 +36,7 @@ export function createAmbulance(ctx, sea) {
   // Her two ropes to the buoy: one weedy, one slack. Drawn again as she rides to them.
   const TURNS = 24, ROUND = 7, line = (r, color) => { const g = new THREE.BufferGeometry(), idx = []; g.setAttribute('position', new THREE.BufferAttribute(new Float32Array((TURNS + 1) * ROUND * 3), 3)); g.setAttribute('normal', new THREE.BufferAttribute(new Float32Array((TURNS + 1) * ROUND * 3), 3)); for (let i = 0; i < TURNS; i++) for (let k = 0; k < ROUND; k++) { const a = i * ROUND + k, b = i * ROUND + ((k + 1) % ROUND); idx.push(a, b, a + ROUND, b, b + ROUND, a + ROUND); } g.setIndex(idx); const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color, roughness: 0.95 })); m.frustumCulled = false; m.castShadow = true; m.userData.r = r; all.add(m); return m; };
   const ropes = [line(0.028, '#4c4a22'), line(0.016, '#8f8a78')], a = new THREE.Vector3(), b = new THREE.Vector3(), q = new THREE.Vector3(), side = new THREE.Vector3(), up = new THREE.Vector3(), way = new THREE.Vector3();
+  const riser = new Risers(1, (x, z) => sea.ground?.(x, z) ?? -8); all.add(riser.group);
   const hang = (m, from, to, sag) => { // a hanging line, near enough: a parabola
     const { position: P, normal: N } = m.geometry.attributes; way.subVectors(to, from); side.set(way.z, 0, -way.x).normalize();
     for (let i = 0; i <= TURNS; i++) { const u = i / TURNS; q.lerpVectors(from, to, u); q.y -= 4 * sag * u * (1 - u); up.set(way.x, way.y - 4 * sag * (1 - 2 * u), way.z).normalize().cross(side).negate(); if (up.y < 0) up.negate(); for (let k = 0; k < ROUND; k++) { const w = (k / ROUND) * 2 * Math.PI, c = Math.cos(w), s = Math.sin(w), j = i * ROUND + k; N.setXYZ(j, side.x * c + up.x * s, side.y * c + up.y * s, side.z * c + up.z * s); P.setXYZ(j, q.x + N.getX(j) * m.userData.r, q.y + N.getY(j) * m.userData.r, q.z + N.getZ(j) * m.userData.r); } }
@@ -75,6 +77,7 @@ export function createAmbulance(ctx, sea) {
     hull.velocity.set(p.vx * pace, motion.heave.v, p.vz * pace); Object.assign(hull, { heading: p.heading, yawRate: p.yawRate * pace, speed: v }); lamp.visible = !!trip && ((t % 1) < 0.09 || ((t % 1) > 0.18 && (t % 1) < 0.27));
     if (trip && eye) fling(rig, { long: length, beam }, THREE.MathUtils.smoothstep(v, 3.5, 10.5) * 0.8, Math.min(0.1, step), sea, eye);
     const h = trip ? wind : head, f = (d) => sea.height(BUOY.x + Math.sin(h) * d, BUOY.z + Math.cos(h) * d, t); mark.position.set(BUOY.x, sea.height(BUOY.x, BUOY.z, t) + 0.08, BUOY.z); mark.rotation.set(-Math.atan((f(0.6) - f(-0.6)) / 1.2), h, 0, 'YXZ');
+    if (eye) { const w = facing(sea.conditions?.wind?.from ?? 240, 0); riser.begin(eye, ctx.detail?.finer ?? 1, t); riser.add(q.set(0, -0.36, 0).applyQuaternion(mark.quaternion).add(mark.position), BUOY.x, BUOY.z, Math.sin(w), Math.cos(w), sea.conditions?.tide?.level ?? level, 0.04); riser.end(); }
     for (const m of ropes) m.visible = !trip;
     if (!trip) { group.updateMatrixWorld(true); mark.updateMatrixWorld(true); for (const [i, m] of ropes.entries()) { mark.localToWorld(a.set(0, 0, -0.64)); group.localToWorld(b.set(ROLLER[0] + (i ? 0.07 : -0.05), ROLLER[1], ROLLER[2])); hang(m, a, b, i ? 0.42 : 0.2); } }
   };
