@@ -295,6 +295,7 @@ occlusion with roughness and metal. The colours and shapes are read from one pho
 | `looks.py` | the surfaces by name: boat paint, rust, galvanising, tarred boards, cement dash, roof sheets, lichen, canvas |
 | `building.py` | parts any building can use: walls of real stones on mortar, boarding, corrugated roofs |
 | `hut.py`, `sheds.py`, `boats.py`, `kayak.py`, `skip.py`, `yard.py`, `trolley.py` (the gigs' launching trolley, from Andy's photograph P784, which also gave the place it stands) | the models |
+| `toilets.py`, `campsite.py` | St Martin's campsite: the toilet block, the old sign, the small sign, the boulders along the drive |
 | `tractor.py`, `ford.py`, `bags.py` | two tractors and a trailer of campers' bags on St Martin's ([tractors.md](tractors.md)). Panes to see through go in `NAME_glass.json`, which `pack.mjs` adds as tinted glass |
 | `gear.py` | fishing gear for any yard or quay: creel, tub, bucket, trough, float, rope, sacks, mooring block, timber, sea kayak, fuel can, ivy for the foot of any wall (its shape made up), hung rope, lettered float, and the old punt sunk in the grass (its lie fitted to the photograph's edges within a pixel; what is buried is judged). It says if any face is inside out |
 | `rest.mjs` | how each thing in `PLACES` lies on the 1 m ground, written to `made/rests.gen.js`. Run it after moving anything; a test says when it is out of date |
@@ -307,6 +308,10 @@ the detail setting, and only where that is 1.3 or more, so phones never fetch it
 
 The three boat sheds stand by the laser survey's outlines; the stone one's track side is also seen close to in a private photograph. Their seaward gables are partly judged. The far one's landward end, with its wide opening, brown sheet doors and the round stone on its ridge, is from a private photograph of the gig Dolphin being brought out; the view from Cruthers Hill, of another (unknown) year, has narrower grey doors there and no stone.
 The yellow skip's size, place and turn were solved from its ten corners in the photograph (within a pixel, about 5 cm). The kayak is one white model, coloured where it is placed.
+**St Martin's campsite** (`toilets.py`, `campsite.py`). The entrance was solved from two photographs taken a few steps apart (P725 of 2011, P726 of 2013): their cameras, the sign and the ends of the hedges together, within two or three pixels. The board is the one that stood there until 2014, as Andy
+wants it, in the nearest open typefaces (Caudex, Buenard, Carlito). The small board across the drive cannot be read, so it is left without words. The toilet block's size comes from P785 and P777 with the laser survey, within about 10 cm; its east side is known only by its north end and its south
+side is judged. The wooden deck of P785 is left out. New kit parts from it in `building.py`: slate roofs, hip tiles, gutters and downpipes, lapped boards, and rubble in courses (`wild`). `python tools/scenery/burn.py public/scenery "Martin's campsite"` puts one place's rings of `ground_traced.json` into the ground maps without running `cover.py` whole; start from
+the committed `cover.png` and `ground.webp`, or the colour goes on twice.
 Whatever stands in `PLACES` keeps the bracken 0.5 m off, and no grass grows under it: it is worn short for 1.6 m round (`stands`, painted into the grass's picture of heights).
 
 ## Rebuilding the data

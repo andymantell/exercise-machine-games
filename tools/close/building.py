@@ -10,12 +10,12 @@ class Wall:
     def plate(s, shape, back, front, mat, round=0.004): s.m.slab([s.at(a, z, back) for a, z in shape], s.n * (front - back), mat, round)  # shape: (s, z) corners
 
     # Stones fitted together in a region with no hollow corners, on a bed of mortar. size: middling stone, wide and high (m).
-    def rubble(s, region, size=(0.36, 0.25), mat='granite', bed='mortar', proud=(0.006, 0.036), gap=0.006):
-        s.plate([(p[0] + (0.002 if p[0] == min(q[0] for q in region) else -0.002 if p[0] == max(q[0] for q in region) else 0), p[1]) for p in region], -0.25, 0.0, bed, 0); r = s.r; area = sum(p[0] * q[1] - q[0] * p[1] for p, q in zip(region, region[1:] + region[:1])); region = region if area > 0 else region[::-1]
+    def rubble(s, region, size=(0.36, 0.25), mat='granite', bed='mortar', proud=(0.006, 0.036), gap=0.006, wild=(0.48, 0.48, 0.09), flush=0.0):  # flush: how far the pointing stands out over the stones' edges. wild: how far stones stray along and up from even courses, and how they differ in size
+        s.plate([(p[0] + (0.002 if p[0] == min(q[0] for q in region) else -0.002 if p[0] == max(q[0] for q in region) else 0), p[1]) for p in region], -0.25, flush, bed, 0); r = s.r; area = sum(p[0] * q[1] - q[0] * p[1] for p, q in zip(region, region[1:] + region[:1])); region = region if area > 0 else region[::-1]
         lo, hi = [min(p[i] for p in region) for i in (0, 1)], [max(p[i] for p in region) for i in (0, 1)]; seeds, z, row = [], lo[1] + size[1] * 0.4, 0
         while z < hi[1] + size[1] * 0.4:
             a = lo[0] + size[0] * (0.25 + 0.5 * (row % 2) * 0.9)
-            while a < hi[0] + size[0] * 0.4: seeds.append((a + r.uniform(-0.48, 0.48) * size[0], (z + r.uniform(-0.48, 0.48) * size[1]) * size[0] / size[1], r.uniform(-0.09, 0.09))); a += size[0]
+            while a < hi[0] + size[0] * 0.4: seeds.append((a + r.uniform(-wild[0], wild[0]) * size[0], (z + r.uniform(-wild[1], wild[1]) * size[1]) * size[0] / size[1], r.uniform(-wild[2], wild[2]))); a += size[0]
             z += size[1]; row += 1
         k = size[0] / size[1]
         def cut(poly, nx, nz, d):  # keeps where nx * a + nz * z <= d
@@ -50,6 +50,10 @@ class Wall:
         while a < a1 - 0.02:
             q = min(a1, a + w * s.r.uniform(0.94, 1.06)); q = a1 if a1 - q < 0.05 else q; b, c = a + gap / 2, q - gap / 2; lift = off + s.r.uniform(0, 0.005); peak = [(p, g(p)) for p in (0.0,) if b < p < c]
             s.plate([(b, f(b)), (c, f(c)), (c, g(c))] + peak + [(b, g(b))], lift, lift + thick, mat, 0.003); a = q
+
+    def lap(s, a, b, z0, z1, off=0.0, mat='red', w=0.139):  # level boards, each lapped over the one below
+        h = z0
+        while h < z1 - 0.01: t = min(h + w - 0.004, z1); s.m.slab([s.at(a, h, off), s.at(b, h, off), s.at(b, t, off - 0.008), s.at(a, t, off - 0.008)], s.n * 0.02, mat, 0.003); h += w
 
     def door(s, a0, a1, z0, z1, mat, hinge=None, iron='rust', w=0.13, off=0.02, sheet=False):  # one leaf: boards, or a single sheet; hinge: the side it hangs on (-1 or 1), with long strap hinges
         if sheet: s.plate([(a0, z0), (a1, z0), (a1, z1), (a0, z1)], off, off + 0.02, mat)
@@ -90,3 +94,43 @@ def corrugated(m, x0, x1, half, eave, ridge, over=0.2, verge=0.2, mat='sheeting'
             rows.append(ring)
         m.sheet(rows, cap, 0.012, smooth=True)
     for x, s in ((A, 1), (B, -1)): m.turned([(0.0, 0.05), (0.03, 0.05)], (x + s * 0.02, y, ridge + 0.105), (s, 0, 0), cap, 16); m.box(sorted((x + s * 0.02, x + s * 0.05)), (y - 0.05, y + 0.05), (ridge - 0.12, ridge + 0.1), cap, 0)
+
+
+# ---- slate roofs, gutters
+def clip(poly, a, b):  # keeps what lies left of the line from a to b
+    out, d = [], lambda p: (b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0])
+    for p, q in zip(poly, poly[1:] + poly[:1]):
+        e, f = d(p), d(q)
+        if e >= -1e-9: out.append(p)
+        if (e > 1e-9 and f < -1e-9) or (e < -1e-9 and f > 1e-9): t = e / (e - f); out.append((p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t))
+    return out
+
+def slates(m, at, n, shapes, seed, long):  # slates in courses down a slope. at(a, u): a point, a along the eaves and u down from the ridge; shapes: convex outlines in (a, u), running anticlockwise
+    r, GAUGE, WIDE = random.Random(seed), 0.232, 0.31; k = 0
+    while k * GAUGE < long:
+        u1 = long - k * GAUGE + 0.012; u0 = u1 - GAUGE - 0.06; a = -6.2 + (k % 2) * WIDE / 2; k += 1
+        while a < 6.2:
+            b = a + WIDE; cut, slip, tilt = r.uniform(0.001, 0.0035), r.uniform(-0.006, 0.006), r.uniform(-0.0015, 0.0015)
+            for s in shapes:
+                p = [(a + cut, u0), (b - cut, u0), (b - cut, u1 + slip + tilt * 2), (a + cut, u1 + slip - tilt * 2)]
+                for c, d in zip(s, s[1:] + s[:1]):
+                    p = clip(p, c, d) if len(p) > 2 else p
+                if len(p) < 3 or max(q[0] for q in p) - min(q[0] for q in p) < 0.015 or max(q[1] for q in p) - min(q[1] for q in p) < 0.02: continue
+                tidy = [q for i, q in enumerate(p) if math.hypot(q[0] - p[i - 1][0], q[1] - p[i - 1][1]) > 0.004]
+                if len(tidy) > 2: m.slab([at(q[0], q[1]) + n * (0.004 + 0.011 * (q[1] - u0) / (GAUGE + 0.06)) for q in tidy], n * 0.006, 'slate', 0)
+            a = b
+
+def gutter(m, a, b, out, drop=0.0):  # half round, black, on brackets
+    a, b, o = V(a), V(b), V(out); z = V((0, 0, 1)); rows = [[p + o * (0.055 + 0.055 * math.sin(t)) - z * (0.05 * math.cos(t) + 0.0) for t in np.linspace(-1.55, 1.55, 10)] for p in (a, b)]; m.sheet(rows, 'black', 0.004, smooth=True)
+    for p in (a, b): m.slab([p + o * (0.055 + 0.055 * math.sin(t)) - z * 0.05 * math.cos(t) for t in np.linspace(-1.55, 1.55, 10)], (b - a).normalized() * (0.006 if p is a else -0.006), 'black', 0)
+    n = max(1, int((b - a).length / 0.8))
+    for k in range(n + 1): p = a.lerp(b, (k + 0.1) / (n + 0.2)); m.tube([p + o * (0.055 + 0.062 * math.sin(t)) - z * 0.057 * math.cos(t) for t in np.linspace(-1.55, 1.55, 8)], 0.006, 'black', 6)
+
+def pipe(m, path, clips=()):
+    m.tube(path, 0.034, 'black', 14)
+    for z in clips: p = V((path[-2][0], path[-2][1], z)); m.tube([p - V((0, 0, 0.03)), p + V((0, 0, 0.03))], 0.042, 'black', 14)
+
+def hiptiles(m, a, b, r, mat='hip', each=0.42, half=0.125):  # round-backed tiles along a ridge or a hip, each lapped over the last; r: a Random
+    a, b = V(a), V(b); long = (b - a).length; n = max(1, round(long / each)); d = (b - a) / long; side = d.cross(V((0, 0, 1))).normalized(); up = side.cross(d).normalized()
+    for k in range(n):
+        h = 0.012 * (k % 2) + r.uniform(-0.004, 0.004); m.sheet([[a + d * (long * (k + s) / n) + side * half * math.sin(t) + up * (half * 0.7 * math.cos(t) - 0.02 + h + (0.012 if s > 0.5 else 0)) for t in np.linspace(-1.75, 1.75, 11)] for s in (-0.02, 1.05)], mat, 0.014, smooth=True)
