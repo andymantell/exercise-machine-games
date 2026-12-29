@@ -185,7 +185,7 @@ buildings. This table is written from it by `tools/photomap/report.mjs`, not by 
 | Lower Town, St Martin's | St Martin's | 18 of 34 | 1 | I2 |
 | New Grimsby | Tresco | 17 of 33 | 0 | I7 |
 | Old Grimsby | Tresco | 26 of 49 | 0 | I6 |
-| The Town, Bryher | Bryher | 21 of 47 | 0 | I5 |
+| The Town, Bryher | Bryher | 25 of 50 | 0 | I5 |
 | Porth Conger and the Turk's Head | St Agnes | 4 of 12 | 2 | I4 |
 | Porthcressa front | St Mary's | 30 of 39 | 0 |  |
 | Old Town | St Mary's | 16 of 65 | 0 |  |
