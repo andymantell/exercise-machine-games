@@ -1,0 +1,160 @@
+// The boats on their moorings: St Mary's Pool, New Grimsby Sound, Tean Sound, Higher Town and Porth Conger (moorings.js, docs/harbours.md). The typical ones are twelve models
+// drawn many times over, each with her own hull and float colours; the islands' launches are the ones in the catalogue, here only while they are not out.
+// They lie to the wind, ride the sea, and at low water sit on the sand.
+//
+// How much is drawn follows the machine: far off, a few hundred triangles a boat; nearer, the light model; close to on a strong machine, the full one.
+// createHarbour(ctx, heightAt) resolves to { group, update(camera, sea, time, year), settle(camera) }.
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+import { STAND_IN } from '../app/shade.js';
+import { facing } from '../boats/ambulance/calls.js';
+import { loadBoat } from '../boats/load.js';
+import { liveryFor } from '../boats/schema.js';
+import { mirror } from './close.js';
+import { VISITORS, steady } from './lifeboat.js';
+import MADE from './made/harbours.gen.js';
+import { HARBOURS, KINDS, atHome, lying } from './moorings.js';
+
+const SEEN = 1900, LITE = 90, FULL = 36, LAUNCH = 170, FINE = 1.3; // m past a harbour's edge that its boats are drawn; within which a typical boat is the light one, and the full one, and a launch the light one, all at detail 1; the least detail that gets full ones
+const RIDE = 90, SOME = 8; // m within which a boat rides every wave, at detail 1; further off she is looked at once in so many frames
+const FIRST = 1970, ALL = 1995, MOULDED = { rib: 1985, speedboat: 1985 }; // years: nearly all these are glass fibre with outboards, so none before the first, half then, and the whole harbour by the second. Judged
+const c = (r, g, b) => new THREE.Color(r, g, b);
+export const COLOURS = [c(0.78, 0.79, 0.77), c(0.012, 0.028, 0.095), c(0.02, 0.12, 0.38), c(0.42, 0.02, 0.018), c(0.015, 0.13, 0.055), c(0.018, 0.019, 0.022), c(0.3, 0.52, 0.66), c(0.68, 0.6, 0.42), c(0.3, 0.32, 0.33), c(0.72, 0.17, 0.02), c(0.74, 0.5, 0.03), c(0.16, 0.07, 0.03)]; // white, navy, blue, red, green, black, pale blue, cream, grey, orange, yellow, brown
+export const FLOATS = [c(0.78, 0.13, 0.26), c(0.8, 0.17, 0.02), c(0.75, 0.75, 0.72), c(0.55, 0.02, 0.02), c(0.8, 0.52, 0.02), c(0.03, 0.13, 0.5)]; // pink, orange, white, red, yellow, blue
+const base = import.meta.env?.BASE_URL ?? './';
+
+// The models have their hulls in pure green and their floats in pure magenta, 0.7 of each. How much of either is in a colour is how much of the paint goes there.
+const DYE = /* glsl */`vec3 dyed( vec3 k, vec3 hull, vec3 buoy ) {
+  float a = clamp( ( k.g - max( k.r, k.b ) ) / 0.7, 0.0, 1.0 ), b = clamp( ( min( k.r, k.b ) - k.g ) / 0.7, 0.0, 1.0 );
+  return max( k - 0.7 * vec3( b, a, b ), 0.0 ) + a * hull + b * buoy; }`;
+const put = (src, at, more) => { if (!src.includes(at)) throw new Error(`three.js has changed: no ${at} (src/scenery/harbour.js)`); return src.replace(at, more); };
+
+// Lifts the place where the shade is looked up towards the sun, so that a boat which has moved since the maps were drawn takes no shade from where she was. She still takes the quay's and the hill's.
+function lifted(m, env) {
+  const old = m.onBeforeCompile;
+  m.onBeforeCompile = (s, r) => {
+    old.call(m, s, r); s.uniforms.uSunAt = env.uniforms.uSunDir;
+    s.vertexShader = put(put(s.vertexShader, '#include <common>', '#include <common>\nuniform vec3 uSunAt;'), '#include <shadowmap_vertex>', put(THREE.ShaderChunk.shadowmap_vertex, 'shadowWorldPosition = worldPosition +', 'shadowWorldPosition = worldPosition + vec4( uSunAt * 6.0, 0.0 ) +'));
+  };
+}
+// A mesh's shape in its boat's own axes, in plain numbers.
+function plain(o) {
+  o.updateWorldMatrix(true, false); const g = new THREE.BufferGeometry(), from = o.geometry;
+  for (const [n, size] of [['position', 3], ['normal', 3], ['color', 3], ['uv', 2]]) { const a = from.attributes[n]; if (!a) continue; const v = new Float32Array(a.count * size); for (let i = 0; i < a.count; i++) for (let k = 0; k < size; k++) v[i * size + k] = a.getComponent(i, k); g.setAttribute(n, new THREE.BufferAttribute(v, size)); }
+  return g.setIndex(from.index).applyMatrix4(o.matrixWorld);
+}
+
+export async function createHarbour(ctx, heightAt) {
+  const group = new THREE.Group(), loader = new GLTFLoader(), lights = ctx.env.shade?.lights ?? []; group.name = 'moored boats'; loader.setMeshoptDecoder(MeshoptDecoder);
+  const fetchScene = (name) => loader.loadAsync(`${base}models/close/${name}.glb`).then((g) => { g.scene.updateMatrixWorld(true); return g.scene; }), first = (s) => { let m; s.traverse((o) => { m ??= o.isMesh ? o : undefined; }); return m; };
+  const far = new Map(); (await fetchScene('afar')).traverse((o) => { if (o.isMesh) far.set(o.name, plain(o)); });
+  const unseen = new THREE.MeshBasicMaterial(); // of the stand-ins
+  const paint = (m, key) => { // many boats of one model, each with her own colours
+    mirror(m, ctx.env); lifted(m, ctx.env); const old = m.onBeforeCompile;
+    m.onBeforeCompile = (s, r) => { old.call(m, s, r); s.vertexShader = put(put(s.vertexShader, '#include <common>', `#include <common>\nattribute vec3 aHull, aBuoy;\n${DYE}`), '#include <color_vertex>', '#include <color_vertex>\nvColor.rgb = dyed( vColor.rgb, aHull, aBuoy );'); };
+    m.customProgramCacheKey = () => key; return m;
+  };
+  const afar = paint(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.5, side: THREE.DoubleSide }), 'moored'), light = paint(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.45 }), 'moored');
+  const plainFar = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.5, side: THREE.DoubleSide }); mirror(plainFar, ctx.env); lifted(plainFar, ctx.env); plainFar.customProgramCacheKey = () => 'launch afar';
+
+  // The typical boats, by kind.
+  const boats = HARBOURS.flatMap((harbour) => (MADE[harbour.id] ?? []).map(([x, z, kind, size, hull, float, dries], i) => ({ harbour, x, z, kind, size, hull: COLOURS[hull], float: FLOATS[float], dries, back: size * (KINDS[kind].long / 2 + KINDS[kind].lead), long: KINDS[kind].long * size, draught: KINDS[kind].draught * size, share: (i * 0.618034) % 1 })));
+  const many = (geometry, material, n, cast) => {
+    const g = geometry.clone(), m = new THREE.InstancedMesh(g, material, n); m.frustumCulled = false; m.count = 0; m.receiveShadow = !cast; m.castShadow = cast; if (cast) m.layers.set(STAND_IN);
+    m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); if (!cast) for (const k of ['aHull', 'aBuoy']) g.setAttribute(k, new THREE.InstancedBufferAttribute(new Float32Array(n * 3), 3).setUsage(THREE.DynamicDrawUsage)); group.add(m); return m;
+  };
+  const kinds = Object.fromEntries(Object.keys(KINDS).filter((name) => far.has(`moor-${name}-lite`)).map((name) => { const own = boats.filter((b) => b.kind === name), g = far.get(`moor-${name}-lite`); return [name, { own, far: many(g, afar, own.length, false), cast: many(g, unseen, own.length, true), lite: null, full: null, asked: {} }]; }).filter(([, k]) => k.own.length));
+  const want = (name, what) => { const k = kinds[name]; return (k.asked[what] ??= fetchScene(what === 'full' ? `moor-${name}` : `moor-${name}-lite`).then((s) => {
+    if (what === 'lite') { const m = first(s); light.roughness = m.material.roughness; k.lite = many(plain(m), light, k.own.length, false); } else { const m = first(s); for (const t of [m.material.map, m.material.normalMap, m.material.roughnessMap]) if (t) t.anisotropy = 8; k.full = m; }
+  }, (e) => console.warn(`moor-${name}: no ${what} model`, e))); };
+  // Boats drawn one at a time take shade on themselves, looked up where they were when each map was drawn (lifeboat.js).
+  const still = (o, own) => { own.then ??= []; own.was ??= [0, 1, 2].map(() => new THREE.Matrix4()); o.castShadow = o.receiveShadow = true; o.onBeforeShadow = (r, q, k, eye) => { const i = lights.findIndex((l) => l.shadow.camera === eye); if (i < 0) return; (own.then[i + 1] ??= new THREE.Matrix4()).copy(own.root.matrixWorld); own.was[i + 1].identity(); }; };
+  const hold = (own) => { if (!own.then) return; own.root.updateMatrixWorld(true); m4.copy(own.root.matrixWorld).invert(); own.then.forEach((w, i) => own.was[i].multiplyMatrices(w, m4)); };
+  const alone = (b) => {
+    const src = kinds[b.kind].full, m = mirror(src.material.clone(), ctx.env), old = m.onBeforeCompile; b.root = new THREE.Group(); const o = new THREE.Mesh(src.geometry, m); o.applyMatrix4(src.matrixWorld); b.root.add(o); b.root.matrixAutoUpdate = false; group.add(b.root);
+    still(o, b); m.onBeforeCompile = (s, r) => { old.call(m, s, r); s.uniforms.uHull = { value: b.hull }; s.uniforms.uBuoy = { value: b.float }; s.fragmentShader = put(put(s.fragmentShader, '#include <common>', `#include <common>\nuniform vec3 uHull, uBuoy;\n${DYE}`), '#include <map_fragment>', '#include <map_fragment>\ndiffuseColor.rgb = dyed( diffuseColor.rgb, uHull, uBuoy );'); };
+    steady(m, b.was, 'moored alone');
+  };
+
+  // A launch's strop, from her stem head down to the float ahead of her.
+  const rope = new THREE.MeshStandardMaterial({ color: 0x8d8468, roughness: 0.9 }), floats = [0xe06a86, 0xe0621a].map((k) => mirror(new THREE.MeshStandardMaterial({ color: k, roughness: 0.4 }), ctx.env));
+  const tether = (g, back) => {
+    const a = g.attributes.position, stem = new THREE.Vector3(0, 0, -99), o = new THREE.Group(); for (let i = 0; i < a.count; i++) if (Math.abs(a.getX(i)) < 0.35 && a.getZ(i) > stem.z) stem.z = a.getZ(i);
+    for (let i = 0; i < a.count; i++) if (Math.abs(a.getX(i)) < 0.35 && a.getZ(i) > stem.z - 0.4) stem.y = Math.max(stem.y, Math.min(2.2, a.getY(i)));
+    for (const side of [0.06, -0.06]) o.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([[stem.y - 0.02, stem.z - 0.25, 1.6], [stem.y - 0.04, stem.z, 1], [stem.y * 0.55, stem.z + (back - stem.z) * 0.3, 0.6], [stem.y * 0.2, stem.z + (back - stem.z) * 0.68, 0.3], [0.1, back - 0.2, 0]].map(([y, z, k]) => new THREE.Vector3(side * k, y, z))), 14, 0.016, 6), rope));
+    const ball = new THREE.Mesh(new THREE.LatheGeometry([[0, -0.3], [0.17, -0.25], [0.29, -0.09], [0.3, 0.04], [0.24, 0.2], [0.12, 0.31], [0.06, 0.36], [0.05, 0.44], [0, 0.45]].map(([x, y]) => new THREE.Vector2(x, y)), 18), floats[Math.round(back * 10) % 2]); ball.position.set(0, 0.08, back); ball.rotation.x = -0.5; o.add(ball); return o;
+  };
+
+  // The launches at home this year.
+  let launches = [], listed = '';
+  const kept = new Map(), harbourOf = (id) => HARBOURS.find((h) => h.id === id);
+  const list = (year, away) => {
+    const key = `${year} ${[...away].join()}`; if (key === listed) return; listed = key; for (const l of launches) l.root.visible = false;
+    launches = atHome(year, away).map(({ boat, home, x, z, back }) => {
+      const url = liveryFor(boat, year)?.url ?? boat.model?.url, id = `${boat.id} ${url} ${x} ${z}`; let l = kept.get(id);
+      if (!l) {
+        l = { boat, harbour: harbourOf(home.at), x, z, back, long: boat.dims.length, draught: boat.dims.draught, dries: home.at === 'martins', share: 0, year, root: new THREE.Group() }; l.root.name = boat.name; l.root.matrixAutoUpdate = false; group.add(l.root);
+        const g = far.get(url?.replace(/^.*\/|\.glb$/g, '')); if (g) { l.far = new THREE.Mesh(g, plainFar); l.far.receiveShadow = true; const cast = new THREE.Mesh(g, unseen); cast.layers.set(STAND_IN); cast.castShadow = true; l.cast = cast; l.root.add(l.far, cast, tether(g, back)); }
+        kept.set(id, l);
+      }
+      l.root.visible = true; return l;
+    });
+  };
+  const wantLaunch = (l) => (l.asked ??= loadBoat(l.boat, l.year, (o, fine) => {
+    if (o.name === 'watermask') return;
+    const m = o.material = o.material.clone(); mirror(m, ctx.env); if (o.material.name === 'ensign') { o.castShadow = o.receiveShadow = false; return; }
+    if (fine) { still(o, l); steady(m, l.was, 'launch at home'); } else { o.castShadow = false; lifted(m, ctx.env); m.customProgramCacheKey = () => 'launch light'; }
+  }).then((s) => { l.lite = s; l.root.add(s); }, (e) => console.warn(`${l.boat.name}: no model at her mooring`, e)));
+
+  // The visitors' yellow buoys.
+  const buoy = new THREE.LatheGeometry([[0, -0.28], [0.2, -0.24], [0.33, -0.1], [0.37, 0.08], [0.33, 0.25], [0.2, 0.37], [0.07, 0.41], [0.05, 0.47], [0.035, 0.5], [0, 0.5]].map(([a, b]) => new THREE.Vector2(a, b)), 20), yellow = mirror(new THREE.MeshStandardMaterial({ color: 0xe0a106, roughness: 0.4 }), ctx.env), buoys = new THREE.InstancedMesh(buoy, yellow, MADE.buoys.length); buoys.frustumCulled = false; buoys.receiveShadow = false; group.add(buoys);
+
+  const m4 = new THREE.Matrix4(), p = new THREE.Vector3(), q = new THREE.Quaternion(), turn = new THREE.Quaternion(), UP = new THREE.Vector3(0, 1, 0), n = new THREE.Vector3(), size = new THREE.Vector3(), s = {}, ball = new THREE.Sphere(), frustum = new THREE.Frustum(), at = { x: 0, z: 0 }, sight = new THREE.Matrix4();
+  let frame = 0, last = null;
+  // Where she lies now: into b.matrix.
+  const pose = (b, wind, sea, t, level) => {
+    const h = wind + 0.07 * Math.sin(t * 0.09 + (b.x + b.z) * 0.013) + 0.16 * (b.share - 0.5); lying(b.x, b.z, b.back, h, at);
+    const w = sea?.sample ? sea.sample(at.x, at.z, t, s) : null; let y = w ? w.y : level; n.set(w ? w.nx : 0, 1, w ? w.nz : 0);
+    if (b.long > 9) { n.x *= 0.5; n.z *= 0.5; } // a long hull spans the ripples
+    if (b.dries) { // on the bottom: along its slope, and over on one bilge
+      const bed = heightAt(at.x, at.z) - 0.04 + b.draught, on = THREE.MathUtils.clamp((bed - y) / 0.25, 0, 1);
+      if (on > 0) { const heel = (b.share > 0.5 ? 1 : -1) * 0.17 * on; n.x += on * (heightAt(at.x - 1.2, at.z) - heightAt(at.x + 1.2, at.z)) / 2.4 + Math.cos(h) * heel; n.z += on * (heightAt(at.x, at.z - 1.2) - heightAt(at.x, at.z + 1.2)) / 2.4 - Math.sin(h) * heel; y = Math.max(y, bed); }
+    }
+    q.setFromUnitVectors(UP, n.normalize()).multiply(turn.setFromAxisAngle(UP, h)); (b.matrix ??= new THREE.Matrix4()).compose(p.set(at.x, y, at.z), q, size.setScalar(b.size ?? 1));
+  };
+  const write = (m, b) => { m.setMatrixAt(m.count, b.matrix); if (m.geometry.attributes.aHull) { b.hull.toArray(m.geometry.attributes.aHull.array, m.count * 3); b.float.toArray(m.geometry.attributes.aBuoy.array, m.count * 3); } m.count++; };
+  const sent = (m) => { m.visible = m.count > 0; m.instanceMatrix.needsUpdate = true; for (const k of ['aHull', 'aBuoy']) if (m.geometry.attributes[k]) m.geometry.attributes[k].needsUpdate = true; };
+  const lifeboats = VISITORS.map((v) => [v.x - (Math.cos(v.turn) * v.long) / 2, v.z - (Math.sin(v.turn) * v.long) / 2]); // where the menu can bring every lifeboat out at once, the moorings under them are left empty
+
+  const update = (camera, sea, t = 0, year = 2026) => {
+    const finer = ctx.detail?.finer ?? 1, eye = camera.position, waits = [], wind = facing(sea?.conditions?.wind?.from ?? 240, t), level = sea?.conditions?.tide?.level ?? 0, busy = ctx.lifeboats === 'all' || ctx.query?.get('lifeboats') === 'all';
+    const jump = last === null || t < last || t - last > 1 || !sea; last = t; frame++; const recast = jump || frame % 60 === 1; // the stand-ins, whose maps are seldom drawn
+    camera.updateMatrixWorld(); frustum.setFromProjectionMatrix(sight.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
+    const open = new Set(HARBOURS.filter((h) => Math.hypot(eye.x - h.x, eye.z - h.z) < SEEN + h.reach)); group.visible = open.size > 0; if (!group.visible) return waits;
+    list(year, new Set(ctx.traffic?.()?.following ?? []));
+    const part = year < FIRST ? 0 : Math.min(1, 0.5 + (0.5 * (year - FIRST)) / (ALL - FIRST)), here = (b) => open.has(b.harbour) && !(busy && b.harbour.id === 'mary' && lifeboats.some(([x, z]) => Math.hypot(b.x - x, b.z - z) < 14 + b.long));
+    const seat = (b, i, d) => { if (jump || !b.matrix || d < RIDE * finer || (frame + i) % SOME === 0) pose(b, wind, sea, t, level); };
+    for (const [name, k] of Object.entries(kinds)) {
+      k.far.count = 0; if (k.lite) k.lite.count = 0; if (recast) k.cast.count = 0;
+      k.own.forEach((b, i) => {
+        const shown = here(b) && b.share < part && year >= (MOULDED[name] ?? 0), d = Math.hypot(eye.x - b.x, eye.y, eye.z - b.z), full = shown && finer >= FINE && d < FULL * finer;
+        if (full && !k.full) waits.push(want(name, 'full'));
+        const single = full && k.full; if (single && !b.root) alone(b); if (b.root) b.root.visible = !!single;
+        if (!shown) return; seat(b, i, d);
+        if (single) { b.root.matrix.copy(b.matrix); hold(b); } else if (recast) write(k.cast, b);
+        if (single) return;
+        ball.center.setFromMatrixPosition(b.matrix); ball.radius = b.long * 1.6; if (!frustum.intersectsSphere(ball)) return;
+        const lite = d < LITE * finer; if (lite && !k.lite) waits.push(want(name, 'lite')); write(lite && k.lite ? k.lite : k.far, b);
+      });
+      sent(k.far); if (k.lite) sent(k.lite); if (recast) { sent(k.cast); k.cast.visible = k.cast.count > 0; }
+    }
+    launches.forEach((l, i) => {
+      l.root.visible = here(l); if (!l.root.visible) return; const d = Math.hypot(eye.x - l.x, eye.y, eye.z - l.z), lite = d < LAUNCH * finer; seat(l, i, d); l.root.matrix.copy(l.matrix); l.root.matrixWorldNeedsUpdate = true; hold(l);
+      if (lite && !l.lite) waits.push(wantLaunch(l)); if (l.lite) l.lite.visible = lite; if (l.far) l.far.visible = !(lite && l.lite);
+    });
+    if (jump || frame % 3 === 0) { buoys.visible = year >= FIRST && open.has(HARBOURS[0]); if (buoys.visible) MADE.buoys.forEach(([x, z], i) => { const w = sea?.sample && Math.hypot(eye.x - x, eye.z - z) < 180 * finer ? sea.sample(x, z, t, s) : null; q.setFromUnitVectors(UP, n.set(w ? w.nx : 0, 1, w ? w.nz : 0).normalize()); buoys.setMatrixAt(i, m4.compose(p.set(x, w ? w.y : level, z), q, size.setScalar(1))); }); buoys.instanceMatrix.needsUpdate = true; }
+    return waits;
+  };
+  return { group, update, settle: async (camera) => { for (let i = 0; i < 2; i++) await Promise.all(update(camera, null, 0, ctx.year)); last = null; } };
+}

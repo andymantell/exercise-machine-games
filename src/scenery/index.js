@@ -5,7 +5,7 @@
 //   group                 what is drawn
 //   groundMaterial        what the land's mesh is drawn with (ground.js), already handed to the geography
 //   buildings             the rows of buildings.json, for asking which one is where (src/debug/pick.js)
-//   update(camera, dt, sea, time)    once a frame: floats the moored boats (moored.js) and the lifeboat (lifeboat.js); also what brings in the built things near the camera (stream.js), and a new ctx.year
+//   update(camera, dt, sea, time)    once a frame: floats the moored boats (harbour.js) and the lifeboat (lifeboat.js); also what brings in the built things near the camera (stream.js), and a new ctx.year
 //   settle(camera)        for stills: resolves when all the built things that camera wants are there
 // ctx.year is the year being raced in: what was not built yet, or has gone, is left out.
 import * as THREE from 'three';
@@ -13,10 +13,10 @@ import { createBracken } from './bracken.js';
 import { createClose } from './close.js';
 import { createGrass } from './grass.js';
 import { groundMaterial } from './ground.js';
+import { createHarbour } from './harbour.js';
 import { sceneryMaterial } from './material.js';
 import { createLifeboat } from './lifeboat.js';
 import { Mesh } from './mesh.js';
-import { createMoored } from './moored.js';
 import { createPlants } from './plants.js';
 import { carver } from './quays.js';
 import { FEET } from './made/feet.js';
@@ -51,7 +51,7 @@ export async function createScenery(ctx, geography) {
   const close = await createClose(ctx, geography.heightAt); group.add(close.group);
   const grass = geography.land && ctx.renderer ? await createGrass(ctx, geography, close.stands) : null; if (grass) group.add(grass.group);
   const bracken = grass && await createBracken(ctx, geography.heightAt, close.stands); if (bracken) group.add(bracken.group);
-  const moored = createMoored(stuff, geometry, geography.heightAt); group.add(moored.group);
+  const moored = await createHarbour(ctx, geography.heightAt); group.add(moored.group);
   const lifeboat = await createLifeboat(ctx); group.add(lifeboat.group);
   // The scanned surfaces come once this machine has shown it has power to spare, and go again if it turns out not to.
   let rich = null, asked = null; const hand = !ctx.query?.get('detail') && globalThis.matchMedia?.('(pointer: coarse)').matches; // phones keep the light one: these are 11 MB to fetch and 140 MB on the graphics card
@@ -62,11 +62,11 @@ export async function createScenery(ctx, geography) {
       await ctx.renderer?.compileAsync?.(probe, ctx.camera, ctx.scene); rich = m;
     }).catch((e) => { console.warn('scenery: no scanned surfaces, so the light ones stay', e); });
     const now = rich && (want || (built.material === rich && finer >= 1)) ? rich : stuff;
-    if (built.material !== now) { built.material = now; for (const g of [group, moored.group]) g.traverse((o) => { if (o.material === stuff || o.material === rich) o.material = now; }); }
+    if (built.material !== now) { built.material = now; group.traverse((o) => { if (o.material === stuff || o.material === rich) o.material = now; }); }
     return want ? asked : null;
   };
   for (const g of [plants.group, rocks.group]) g.updateMatrixWorld = () => {}; // thousands of blocks that never move and stand where they are made
-  return { group, groundMaterial: ground, buildings: buildings.buildings, settle: (camera) => Promise.all([dress()?.then(dress), built.settle(camera), close.settle(camera), lifeboat.settle(camera), bracken?.settle(camera)]), update: (camera, dt, sea, time) => {
+  return { group, groundMaterial: ground, buildings: buildings.buildings, settle: (camera) => Promise.all([dress()?.then(dress), built.settle(camera), close.settle(camera), lifeboat.settle(camera), moored.settle(camera), bracken?.settle(camera)]), update: (camera, dt, sea, time) => {
     dress();
     moored.update(camera, sea, time, ctx.year);
     lifeboat.update(camera, sea, time, ctx.year);
