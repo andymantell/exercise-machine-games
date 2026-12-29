@@ -8,7 +8,8 @@ import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { SKY_GLSL } from '../sea/sky.js';
 import RESTS from './made/rests.gen.js';
 
-// name, where its origin stands (the stern of a boat, a gable of the hut), where it points from +x towards +z. y: its ground, when that is levelled; else it is laid on the land.
+// name, where its origin stands (the stern of a boat, a gable of the hut), where it points from +x towards +z. y: its ground, when that is levelled or known from the 1 m survey,
+// with rise and lean, how much it climbs forward and to its right (m a metre); else it is laid on the land as known when the game starts, 8 m cells, which only suits level places. since: the first year it could be there. pale: the share of light the ground round it sends back, where that is sand or concrete.
 // Read off the photograph from Cruthers Hill, the place of each found by meeting its pixels with the ground: good to about half a metre across the view and a metre along it.
 const KAYAKS = [ // colour, the middle of it, which way it points, and how steeply it is stood on end
   [0xf0bd1c, 2993.2, -5270.4, 1.33],
@@ -59,13 +60,19 @@ export const PLACES = [
   { name: 'skip', x: 3003.85, z: -5236.73, turn: 2.552, y: 6.58, long: 1 },
   ...GEAR.map(([name, x, z, turn, up = 0, size = 1, tint]) => ({ name, x, z, turn, up, size, tint, long: { baulk: 3.3, canoe: 4.1 }[name] ?? 0 })),
   ...KAYAKS.map(([tint, x, z, turn, end = 0]) => ({ name: 'kayak', tint, end, turn, long: 3.4, x: x - Math.cos(turn) * Math.cos(end) * 1.7, z: z - Math.sin(turn) * Math.cos(end) * 1.7 })),
+  // The old Zetor, in the gap where the track from St Martin's campsite comes down through the dunes to the beach, and the campsite's Ford 1920 with its trailer at the
+  // landward end of Lower Town Quay, clear of spring tides (docs/tractors.md). Their origins are under their (back) axles.
+  { name: 'zetor', x: 2039.1, z: -5958.2, turn: -1.405, y: 6.585, rise: 0.20, lean: -0.01, pale: 0.4 },
+  { name: 'ford', x: 1458.38, z: -6181.27, turn: 0.342, y: 3.317, rise: 0.145, lean: -0.032, pale: 0.3, since: 1987 },
+  { name: 'bagtrailer', x: 1455.2, z: -6182.4, turn: 0.342, y: 2.956, rise: 0.096, lean: -0.027, pale: 0.3, since: 1987 },
 ];
 const SEEN = 2500, SMALL = 350, REACH = 90, FINE = 1.3; // m: how far the light one is drawn, and of small gear; and the full one, at detail 1; the least detail that gets full ones at all
 const base = import.meta.env?.BASE_URL ?? './';
 
 // How it lies: ends and sides on the ground beneath.
-export function lay({ x, z, turn, y, long, end = 0, up: lift = 0, size = 1 }, heightAt) {
+export function lay({ x, z, turn, y, long, end = 0, up: lift = 0, size = 1, rise = 0, lean = 0 }, heightAt) {
   const u = new THREE.Vector3(Math.cos(turn), 0, Math.sin(turn)), v = new THREE.Vector3(-u.z, 0, u.x), at = new THREE.Vector3(x, y ?? 0, z);
+  u.y = rise; v.y = lean;
   if (y === undefined && !long) at.y = heightAt(x, z); // small things stand upright
   else if (y === undefined) {
     const h = (a, b) => heightAt(x + u.x * a + v.x * b, z + u.z * a + v.z * b), a0 = long * 0.12, a1 = long * 0.78, w = 0.9, aft = (h(a0, w) + h(a0, -w)) / 2, fore = (h(a1, w) + h(a1, -w)) / 2;
@@ -90,15 +97,17 @@ export function offStands(stands, x, z) {
 }
 
 // Smooth things mirror the sky that is there (sea/sky.js), and the ground below it.
-export function mirror(m, env) {
+export function mirror(m, env, pale = 0) { // pale: light thrown up on it by bright ground, as a share of what falls there
+  if (pale) m.customProgramCacheKey = () => `mirror ${pale}`;
   m.onBeforeCompile = (s) => {
     if (!env.sky) return;
-    Object.assign(s.uniforms, env.sky);
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\n${SKY_GLSL}`).replace('#include <lights_fragment_end>', `
+    Object.assign(s.uniforms, env.sky); if (pale) for (const k of ['uSunDir', 'uSunColor', 'uSkyHorizon', 'uSkyTop']) s.uniforms[k] = env.uniforms[k];
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\n${SKY_GLSL}${pale ? 'uniform vec3 uSunDir, uSunColor, uSkyHorizon, uSkyTop;' : ''}`).replace('#include <lights_fragment_end>', `
       { vec3 rv = inverseTransformDirection(reflect(-geometryViewDir, normal), viewMatrix); rv = normalize(mix(rv, inverseTransformDirection(normal, viewMatrix), material.roughness * material.roughness));
         float lod = 1.0 + 7.0 * sqrt(material.roughness), soft = 0.03 + 0.5 * material.roughness;
         vec3 low = skyLod(vec3(rv.x, 0.03, rv.z), 6.0) * vec3(0.30, 0.27, 0.20), seen = mix(low, skyLod(normalize(vec3(rv.x, max(rv.y, 0.02), rv.z)), lod), smoothstep(-soft, soft, rv.y));
-        radiance += seen; }
+        radiance += seen;${pale ? `
+        reflectedLight.indirectDiffuse += BRDF_Lambert(material.diffuseColor) * ${pale.toFixed(2)} * (0.5 - 0.5 * inverseTransformDirection(normal, viewMatrix).y) * (uSunColor * max(uSunDir.y, 0.0) * 0.7 + 3.14 * mix(uSkyHorizon, uSkyTop, 0.5));` : ''} }
       #include <lights_fragment_end>`);
   };
   return m;
@@ -109,7 +118,7 @@ export async function createClose(ctx, heightAt) {
   loader.setMeshoptDecoder(MeshoptDecoder);
   const load = (name) => {
     if (!files.has(name)) files.set(name, loader.loadAsync(`${base}models/close/${name}.glb`).then((g) => {
-      g.scene.traverse((o) => { if (!o.isMesh) return; o.castShadow = o.receiveShadow = true; mirror(o.material, ctx.env); for (const t of [o.material.map, o.material.normalMap, o.material.roughnessMap]) if (t) t.anisotropy = 8; });
+      g.scene.traverse((o) => { if (!o.isMesh) return; o.castShadow = o.receiveShadow = !o.material.transparent; mirror(o.material, ctx.env, PLACES.find((p) => p.name === name.replace('-lite', '')).pale); for (const t of [o.material.map, o.material.normalMap, o.material.roughnessMap]) if (t) t.anisotropy = 8; });
       return g.scene;
     }));
     return files.get(name);
@@ -124,10 +133,10 @@ export async function createClose(ctx, heightAt) {
   const update = (camera) => {
     const finer = ctx.detail?.finer ?? 1, waits = [];
     for (const t of things) {
-      const d = Math.hypot(camera.position.x - t.x, camera.position.y - t.matrix.elements[13], camera.position.z - t.z), near = finer >= FINE && d < REACH * finer;
+      const d = Math.hypot(camera.position.x - t.x, camera.position.y - t.matrix.elements[13], camera.position.z - t.z), here = (ctx.year ?? 9999) >= (t.since ?? 0), near = here && finer >= FINE && d < REACH * finer;
       if (near && !t.full) waits.push(t.asked ??= load(t.name).then((s) => { t.full = place(s, t.matrix, t.tint); t.full.visible = false; }, (e) => { console.warn(`${t.name}: the full model did not load`, e); }));
       if (t.full) t.full.visible = near;
-      t.lite.visible = d < (t.size ? SMALL : SEEN) && !(near && t.full);
+      t.lite.visible = here && d < (t.size ? SMALL : SEEN) && !(near && t.full);
     }
     return waits;
   };
