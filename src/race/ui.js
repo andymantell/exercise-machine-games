@@ -56,7 +56,7 @@ export function raceMenu(el) {
     $('.tides').innerHTML = chips(TIDES, c.tide, 'tide');
     $('.lifeboats').innerHTML = chips([{ id: 'year', name: 'That year’s' }, { id: 'all', name: 'All of them' }], c.lifeboats, 'lifeboats');
     const there = VISITORS.filter((b) => b.chance === 1), her = there.find((b) => c.year >= b.from && c.year <= b.to)?.title;
-    $('.boats').textContent = c.lifeboats === 'all' ? `St Mary’s own boats together: ${there.map((b) => b.title).reverse().join(', ')} and The Whiteheads. ${there.at(-1).title} came in ${there.at(-1).from}.` : c.year > 1997 ? 'The Whiteheads, on her mooring.' : her ? `${her}, St Mary’s boat in ${c.year}.` : '';
+    $('.boats').textContent = c.lifeboats === 'all' ? `St Mary’s own boats together: ${[...new Set(there.map((b) => (b.title === 'Henry Dundas' ? 'four called Henry Dundas' : b.title)).reverse())].join(', ')} and The Whiteheads. ${there.at(-1).title} came in ${there.at(-1).from}.` : c.year > 1997 ? 'The Whiteheads, on her mooring.' : her ? `${her}, St Mary’s boat in ${c.year}.` : '';
     const day = resolve(c).sea;
     $('.when').hidden = c.tide !== 'day';
     date.value = day.date; time.value = day.time; date.disabled = time.disabled = !!day.measured;
