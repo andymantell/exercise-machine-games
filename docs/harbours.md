@@ -55,6 +55,10 @@ says which water (2026-12-29); the spot in it is ours. 'Guess': only her island 
 A launch that follows a race is not on her mooring. That is the only time they go out so far: they keep no timetable yet.
 Star of Life, Lyonesse Lady, the ships and the lifeboats have their own places (`docs/scillonians.md`, `docs/lifeboat.md`).
 
+## How they ride
+
+Within 90 m of the eye (more on a PC) a boat is laid on the sea every frame. Further off the sea under her is looked up about four times a second, for where she will be a quarter of a second on, and she glides there in between. Buoys do the same, ten times a second. So nothing steps, and it costs less than looking her up once in eight frames did.
+
 ## Making them
 
 1. `python3 tools/close/moorings.py KIND`, then `pictures.py` and `pack.mjs` as for any close model (`LITE=6000`). Hulls are pure green and floats pure magenta in the pictures; the game dyes them.
