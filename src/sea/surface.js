@@ -137,7 +137,9 @@ void main() {
   float cw = sqrt(1.0 - (1.0 - nv * nv) / 1.777), path = down / cw;
   // Near by, follow the bent ray itself. Light turns steeply down as it enters, never flatter than 41 degrees, so from
   // a boat's height a hull's underside is squeezed into a narrow strip: looking straight on would show five times too much.
-  if (here < 90.0 && !deep) {
+  // From high up the straight look is as good, and it takes over smoothly: a hard change at 90 m drew a line across the sea.
+  float bent = (1.0 - smoothstep(55.0, 90.0, here)) * (1.0 - smoothstep(8.0, 16.0, cameraPosition.y - uTide)); vec4 straight = vec4(uv2, down, path); vec3 B0 = B;
+  if (bent > 0.0 && !deep) {
     vec3 L = refract(-V, normalize(vec3(-s.x - rs.x * 0.4, 1.0, -s.y - rs.y * 0.4)), 0.75);
     vec3 a = (uView * vec4(vP, 1.0)).xyz, d = (uView * vec4(L, 0.0)).xyz; float t = 0.15, last = 0.0, got = 0.0; vec2 h = uv, seen = uv; bool lost = false;
     for (int i = 0; i < 16; i++) {
@@ -160,9 +162,13 @@ void main() {
       // seabed, that is a hull this ray passes under: go to the bed instead.
       float bedAt = win(uShape, vQ, lv).w;
       if (down < bedAt * 0.6) { uv2 = seen; down = bedAt; path = bedAt / cw; B = vP + L * (bedAt / max(-L.y, 0.3)); }
-    } else { deep = true; down = path = 200.0; } // it passes under the keel, into deep water
+    } else { // it passes under the keel and meets nothing: into deep water, unless the survey says there is a bed
+      float bedAt = win(uShape, vQ, lv).w;
+      if (bedAt < 60.0) { uv2 = straight.xy; down = straight.z; path = straight.w; B = B0; } else { deep = bent > 0.5; down = path = 200.0; }
+    }
+    down = mix(straight.z, down, bent); path = mix(straight.w, path, bent); B = mix(B0, B, bent);
   }
-  vec3 bed = textureLod(uScene, uv2, 0.0).rgb;
+  vec3 bed = textureLod(uScene, uv2, 0.0).rgb; if (bent < 1.0) bed = mix(textureLod(uScene, straight.xy, 0.0).rgb, bed, bent);
   vec3 Kd = (uAbsorb + uBack) * 1.15, T = exp(-(uAbsorb + uBack) * path - Kd * down);
   // Sunlight on the bed, gathered and spread by the ripples above it.
   float shine = 1.0;

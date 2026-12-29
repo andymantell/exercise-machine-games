@@ -37,6 +37,9 @@ rock it comes off, as if that rock ran straight, and wind waves have none; short
 not bend over the bed; the tide's height and stream do not change during a race; surf is where linear waves reach breaking height, not a
 simulation of a breaker.
 
+**From high up** (`high.js`) the near plane goes out and the haze thins with the eye's height, or sea and seabed show as streaks. The bent ray below is only
+followed from under 16 m, and fades to the straight look between 55 and 90 m: a hard change there drew a line across the sea on one machine.
+
 **Looking into the water** within 90 m, the bent ray is followed through the picture's depth (`surface.js`). It never runs
 flatter than 41 degrees, so from a boat only a narrow strip of a hull shows below her waterline.
 

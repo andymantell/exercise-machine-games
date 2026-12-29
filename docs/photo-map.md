@@ -161,3 +161,6 @@ The list is ordered by the fault times how large the building looks from the nea
 2026-12-27: 1,814 poor, 314 fair, 296 good.
 
 **Links.** `#P208` after the page's address opens that photo; `#w232699768` or `#quay-new-grimsby-quay` finds that building or place. The address follows what is open. Opened again, the page goes back to the 3D view as it was left (kept in the browser), so a photo with no place yet opens over the last view.
+
+**Place names.** `page/beaches.js` lists the islands and beaches shown over the map and the 3D view (Andy, 2026-12-29); the Place names button hides them. Names and places
+are OpenStreetMap's, except Par Beach.

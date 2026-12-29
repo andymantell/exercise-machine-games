@@ -5,6 +5,7 @@
 // covers/<photo>, the buildings each lined-up photo shows, worked out by covers.py (covers.js),
 // and comments/<id>, conversations with Claude (comments.js). The 3D view is world.js.
 import { crop, turnBack, twinOf, wantK } from './marks.js';
+import { BEACHES, ISLANDS } from './beaches.js';
 import { angleOf, holds, levelWords, paneAngle, photoAngle, readCamera, seaOf, tideOf, tideWords, toGame } from './camera.js';
 import { createComments } from './comments.js';
 import { gather, reach, sidesOf, tally, words } from './covers.js';
@@ -101,6 +102,7 @@ function openHeap(h) { // one photo opens; several are zoomed in on, or taken in
   openAt(h.all[(h.all.findIndex((t) => t.id === cur) + 1) % h.all.length].id);
 }
 const openAt = (id) => { open(id); if (!photos.get(id).view) lineup(id); }; // not lined up yet: started from where its file says
+let beachy = true; const HASBEACH = new Set(BEACHES.map((b) => b[0].toLowerCase().replace(/ beach$/, ''))), isBeach = (n) => HASBEACH.has(n.toLowerCase().replace(/ beach$/, '')) || ['porth cressa', 'porth loo', 'popplestones', "thomas' porth or shark's pit"].includes(n.toLowerCase());
 const hang3 = () => { if (!world) return; world.photos(taken().map(({ id, p }) => ({ id, src: blob(p.thumb), eye: p.view?.eye ?? world.guess(p.shot), name: num(p), deg: angleIn(p), shape: p.w / p.h }))); world.hang(hung && !laid); };
 
 // ---- the map
@@ -190,9 +192,11 @@ function paintMap() {
     g.beginPath(); g.arc(x, y, 9, 0, 7); g.fillStyle = l.id === active ? '#ffd400' : paint.have; g.fill(); g.lineWidth = 1.5; g.strokeStyle = '#fff'; g.stroke();
     g.font = `700 12px ${face}`; g.fillStyle = l.id === active ? '#111' : paint.deep; g.fillText(i + 1, x, y + 1); boxes.push([x, y, 11, 11]);
   });
+  if (beachy) for (const [n, bx, bz, size] of ISLANDS) { const x = sx(bx), y = sy(bz); if (k > [9, 0.03, 0.1, 0.3][size] && x > 0 && y > 0 && x < W && y < H) label(n, x, y, paint.ink, `700 ${size === 1 ? 21 : 16}px ${face}`, boxes); }
   if (k < 1.3) for (const a of map.areas) { if (a.c && a.key !== 'lights') label(W < 480 ? `${a.name.split(',')[0]} ${a.got}/${a.all}` : `${a.name}  ${a.got}/${a.all}`, sx(a.c[0]), sy(a.c[1]) - 12, a.got < a.all ? paint.miss : paint.have, `700 15px ${face}`, boxes); }
   if (k > 1.6) for (const t of map.things) { if (!t.n) continue; const x = sx(t.c[0]), y = sy(t.c[1]); if (x > 0 && y > 0 && x < W && y < H) label(t.n, x, y + (boxes.length && cur ? 18 : 0), paint.ink, `500 14px ${face}`, boxes); }
-  for (const big of [1, 0]) if (k > (big ? 0.12 : 0.45)) for (const p of map.places) { if (!!p.big !== !!big) continue; const x = sx(p.c[0]), y = sy(p.c[1]); if (x > 0 && y > 0 && x < W && y < H) label(p.n, x, y + 16, big ? paint.ink : paint.soft, `${big ? 700 : 500} 14px ${face}`, boxes); }
+  if (beachy) for (const [n, bx, bz] of BEACHES) { const x = sx(bx), y = sy(bz); if (k > 0.2 && x > 0 && y > 0 && x < W && y < H) label(n, x, y, '#0b5a8a', `700 15px ${face}`, boxes); }
+  for (const big of [1, 0]) if (k > (big ? 0.12 : 0.45)) for (const p of map.places) { if (!!p.big !== !!big || isBeach(p.n) || p.k === 'island') continue; const x = sx(p.c[0]), y = sy(p.c[1]); if (x > 0 && y > 0 && x < W && y < H) label(p.n, x, y + 16, big ? paint.ink : paint.soft, `${big ? 700 : 500} 14px ${face}`, boxes); }
   paintPhotos(W, H, face);
   const step = [5, 10, 20, 50, 100, 200, 500, 1000, 2000].find((v) => v * k > 60) || 2000;
   g.lineWidth = 2; g.strokeStyle = paint.ink; g.beginPath(); g.moveTo(W - 14, H - 14); g.lineTo(W - 14 - step * k, H - 14); g.stroke(); g.font = `500 14px ${face}`; g.fillStyle = paint.ink; g.fillText(step < 1000 ? `${step} m` : `${step / 1000} km`, W - 14 - step * k / 2, H - 25);
@@ -338,7 +342,7 @@ async function three(yes, t = sel && thing(sel)) {
       choose(id && things.has(id) ? id : (at && (near(map.places.filter((p) => p.big), 15) || near(map.places, 25))) || null);
     }, onPhoto: openAt }));
     note.textContent = 'Loading the islands';
-    try { world = await making; } catch (e) { making = null; $('world').querySelectorAll('canvas').forEach((c) => c.remove()); note.textContent = `The 3D view did not start: ${e?.message || 'no answer'}. Go back to the map and try again.`; console.error(e); return; }
+    try { world = await making; world.names(beachy); } catch (e) { making = null; $('world').querySelectorAll('canvas').forEach((c) => c.remove()); note.textContent = `The 3D view did not start: ${e?.message || 'no answer'}. Go back to the map and try again.`; console.error(e); return; }
     note.remove(); pins3(); hang3();
     if (!shown) return; lay(null); talk.draw();
     if (!hinted) { hinted = true; toast(matchMedia('(pointer:coarse)').matches ? 'One finger turns, two move and zoom. Tap a building to pick it.' : 'Drag to turn, right drag or WASD to move, wheel to zoom. Double click goes there.'); }
@@ -416,6 +420,7 @@ $('lined').onclick = () => lineup(cur);
 $('three').onclick = () => three(!shown);
 $('pins3').onclick = () => { pinned = !pinned; $('pins3').classList.toggle('on', pinned); $('pins3').setAttribute('aria-pressed', pinned); $('pins3').textContent = pinned ? 'Hide the grades' : 'Show the grades'; pins3(); if (pinned) toast('Pink is poor, amber is fair, green is good. Red has a comment.'); };
 
+$('beaches').onclick = () => { beachy = !beachy; $('beaches').classList.toggle('on', beachy); $('beaches').setAttribute('aria-pressed', beachy); world?.names(beachy); draw(); };
 $('photos3').onclick = () => { hung = !hung; $('photos3').classList.toggle('on', hung); $('photos3').setAttribute('aria-pressed', hung); hang3(); draw(); const all = list().filter(([, p]) => listed(p)).length, n = all - taken().length; if (hung && n) toast(`${n} of your ${all} photos are not lined up yet, so they have no place.`); };
 
 function hint() {
