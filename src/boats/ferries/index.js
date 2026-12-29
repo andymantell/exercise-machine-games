@@ -37,6 +37,15 @@ const ENTERPRISE = { helm: [-0.73, 0.27, 0.67, 0, 1], seats: [
 const CYCLONE = { helm: [0.6, 0.35, 1.25, 0, 1], seats: [
   ...[1, -1].flatMap((s) => [1.31, 2.16, 2.63, 3.10, 3.57].map((at) => [0.42 * s, 0.89, at - 5.6, 1.57 * s, 0])), ...[1, -1].map((s) => [0.32 * s, 0.67, -1.5, 0, 0]),
 ] };
+// Faldore's: on the benches round her well, facing in, and on the engine box, facing out; the helmsman stands at the wheel, on her port side
+const FALDORE = { helm: [0.62, 0.24, 1.98, 0, 1], seats: [
+  ...[1, -1].flatMap((s) => [0.95, 1.5, 2.05, 2.6, 3.15, 3.7, 4.25, 4.75].map((at) => [1.4 * s, 0.685, at - 5.75, -1.57 * s, 0])), ...[0.75, 0.2, -0.35, -0.85].map((x) => [x, 0.685, 0.16 - 5.75, 0, 0]),
+  ...[2.85, 3.4, 3.95].flatMap((at) => [0.27, -0.27].map((x) => [x, 0.765, at - 5.75, Math.sign(x) * 1.57, 0])), ...[[-0.3, 6.6, 0.2], [0.3, 5.5, 2.6], [-0.75, 5.0, -1.2]].map(([x, at, a]) => [x, 0.24, at - 5.75, a, 1]),
+] };
+// Blue Hunter's: on the seats round her after deck, facing in, two on their feet by her doors, and the helmsman inside. A dozen passengers at the most
+const HUNTER = { helm: [-0.5, 0.5, -0.45, 0, 1], seats: [
+  ...[0.8, 0.27, -0.27, -0.8].map((x) => [x, 0.945, 0.33 - 5.05, 0, 0]), ...[1, -1].flatMap((s) => [0.85, 1.4].map((at) => [1.1 * s, 0.945, at - 5.05, -1.57 * s, 0])), ...[[0.3, 1.5, 0.4], [-0.3, 1.7, -2.4]].map(([x, at, a]) => [x, 0.5, at - 5.05, a, 1]),
+] };
 const D = (length, beam, draught) => ({ length, beam, draught });
 
 export const FERRIES = [
@@ -71,11 +80,23 @@ export const FERRIES = [
     model: { url: 'models/close/cyclone-lite.glb', fine: 'models/close/cyclone.glb' }, seats: CYCLONE, liveries: [
       { from: 2003, to: 2015, name: 'yellow cabin, navy tubes with yellow bars, Bryher Boat Services', url: 'models/close/cyclone-old-lite.glb', fine: 'models/close/cyclone-old.glb' },
       { from: 2016, to: null, name: 'yellow cabin, blue and black tubes, Tresco Boat Services' }] },
-  { ...ferry('hurricane', 'Hurricane', 2003, 'Mainstay Marine', 'Bryher', 2003, null, D(11.2, 3.9, 0.5), 'hurricane', [[2003, null, 'yellow cabin, sky blue and black tubes, Bryher Boat Services']],
-    ['https://www.geograph.org.uk/photo/2173736', 'https://www.geograph.org.uk/photo/2168754', 'https://www.geograph.org.uk/photo/3442219', 'https://www.rib.net/forum/f21/commercially-coded-mainstay-marine-ribworker-for-sale-90632.html'],
+  { ...ferry('hurricane', 'Hurricane', 2003, 'Mainstay Marine', 'Bryher', 2008, null, D(11.2, 3.9, 0.5), 'hurricane', [[2008, null, 'yellow cabin, sky blue and black tubes, Bryher Boat Services']],
+    ['https://www.geograph.org.uk/photo/2173736', 'https://www.geograph.org.uk/photo/2168754', 'https://www.geograph.org.uk/photo/3442219', SIMPLON, 'https://www.rib.net/forum/f21/commercially-coded-mainstay-marine-ribworker-for-sale-90632.html'],
     ['built', 'service', 'liveries', 'dims: taken as Cyclone\'s, which fits', 'model: what is under water, inside her cabin, her seats and her stern'],
-    'Cyclone\'s sister, "nearly identical in age and specification" to their seller. Drawn as photographed in October 2010 and April 2013; how she looked before and after is not known.'),
+    'Cyclone\'s sister, "nearly identical in age and specification" to their seller. She came from the Boatmen\'s Association on St Mary\'s, where she was Wizard, by July 2008. Drawn as photographed in October 2010 and April 2013; how she looked before and after is not known.'),
     model: { url: 'models/close/hurricane-lite.glb', fine: 'models/close/hurricane.glb' }, seats: CYCLONE },
+  { ...ferry('faldore', 'Faldore', 1981, 'Aquastar, Guernsey', 'Tresco', 2021, null, D(11.58, 3.95, 0.75), 'faldore', [[2021, null, 'blue, white house, black rubbers']],
+    ['https://www.findafishingboat.com/faldore/ad-132970', SIMPLON],
+    ['service.0.from', 'service.0.to', 'dims.draught: the hull alone, without her keel', 'model: what is under water, her starboard side and her cuddy'],
+    'An Aquastar 38 for 50 passengers, Bryher\'s Faldore II in 2008 and Tresco Boat Services\' Faldore when she was for sale after her refit of 2021. The advert says 3.59 m in beam and 1.80 m in draught; she measures 3.95 m over her rubbers. No photograph of her before the refit has been found, so she is here from 2021.'),
+    model: { url: 'models/close/faldore-lite.glb', fine: 'models/close/faldore.glb' }, seats: FALDORE },
+
+  // --- St Mary's, the small boats that sail for themselves
+  { ...ferry('bluehunter', 'Blue Hunter', null, 'Aquastar, Guernsey', STM, 2008, null, D(10.05, 3.43, 0.62), 'bluehunter', [[2008, null, 'navy, cream topsides, blue canvas']],
+    ['https://www.geograph.org.uk/photo/2379731', 'https://www.geograph.org.uk/photo/2379732', 'https://www.flickr.com/photos/13706945@N00/6339441858/', 'https://www.flickr.com/photos/25529468@N00/4781200690/', SIMPLON, 'https://torbay.boatshed.com/aquastar_ocean_ranger_33-boat-202055.html'],
+    ['built', 'builder: from her looks', 'service', 'dims: an Aquastar 33\'s, which her proportions match; draught is the hull alone, without her keel', 'model: inside her and what is under water'],
+    'Paul Osborne\'s boat for day trips, evening trips and private hire, for 12 passengers. Known from July 2008 to April 2011, and drawn as in April 2011. When she came and went is not known.'),
+    model: { url: 'models/close/bluehunter-lite.glb', fine: 'models/close/bluehunter.glb' }, seats: HUNTER },
 
   // --- St Mary's Boatmen's Association, wooden launches
   ferry('guiding-star', 'Guiding Star', 1933, 'Percy Mitchell, Portmellon', STM, 1963, null, D(15.24, 3.32, 0.92), 'guiding-star',

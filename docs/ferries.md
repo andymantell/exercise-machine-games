@@ -24,8 +24,8 @@ part of it is. Andy grew up with these boats: Andy's word wins.
    **Voyager of St Martin's** (1996): no published size found; she measures 16.9 m by 5.5 m off photographs. She was navy
    in October 2002 and June 2014 and a lighter blue by June 2017; the year she was repainted, her first colour, and whether
    she still runs, are not known.
-4. **Not modelled yet, for want of good references:** Tresco's later jetboats, Faldore II, and the
-   12-passenger boats of today (Sea Quest, Calypso, Crusader, Blue Hunter).
+4. **Not modelled yet, for want of good references:** Tresco's later jetboats, and the
+   other 12-passenger boats of St Mary's (Sea Quest, Calypso II, Crusader).
 
 ## Where the looks come from
 
@@ -41,6 +41,8 @@ Photographs were looked at, not copied: none are in the game or the repository.
 | Spirit of St Agnes | Geograph [3093886](https://www.geograph.org.uk/photo/3093886), [3442232](https://www.geograph.org.uk/photo/3442232), [3451714](https://www.geograph.org.uk/photo/3451714) and [6140099](https://www.geograph.org.uk/photo/6140099), and photographs on Flickr of 2003, 2012 and April 2026: her `sources` give the pages |
 | Voyager of St Martin's | two photographs Andy sent (June 2014, and one off Higher Town quay), Geograph [5441087](https://www.geograph.org.uk/photo/5441087) and [5446180](https://www.geograph.org.uk/photo/5446180) (June 2017), and [John Luxton's](https://www.flickr.com/photos/jhluxton/40766411973/) of October 2002 |
 | Cyclone | a photograph Andy sent; her sale advert of July 2023 (findafishingboat, ad-135471, five views); Geograph [3734605](https://www.geograph.org.uk/photo/3734605) and [1766306](https://www.geograph.org.uk/photo/1766306) |
+| Blue Hunter | Geograph 2379731 and 2379732, April 2011; Michael Day (May 2009) and Chris Baines (June 2010) on Flickr |
+| Faldore | nine photographs in her sale advert after her refit of 2021 (findafishingboat, ad-132970). A light blue boat [called Faldore on Flickr](https://www.flickr.com/photos/are_me/11652681993/) has an upright stem and no cuddy: another boat, so not used |
 | Swordfish II | [scillyoldboatman.uk](https://www.scillyoldboatman.uk/) |
 | Black Swan, Firethorn | single photographs |
 
@@ -92,6 +94,16 @@ were replaced in December 2015. Judged: under water, the inside of her cabin, an
 Hurricane (`cyclone.py hurricane`) is her sister, and [their seller](https://www.rib.net/forum/f21/commercially-coded-mainstay-marine-ribworker-for-sale-90632.html) calls the two "nearly identical in age and specification". Geograph [2173736](https://www.geograph.org.uk/photo/2173736) and [2168754](https://www.geograph.org.uk/photo/2168754) (October 2010) and
 [3442219](https://www.geograph.org.uk/photo/3442219) (April 2013) were solved together: her cabin's side windows are Cyclone's to 3 cm, so her hull is taken as Cyclone's too. Her own are the three-sided windscreen, the square
 bow with its rubber face, the rail over the foredeck, the slotted toe rail and all on her roof, mostly within 3 cm. Judged: her stern, which no photograph shows, her seats, and her looks before 2010 and after 2013.
+
+Faldore (`faldore.py`) is from the nine photographs in her sale advert (findafishingboat, ad-132970), taken after her refit of 2021: seven were solved together, and the model lies
+over each to 1 or 2 cm along her port side and about 3 cm inside. The advert's length, 11.58 m, sets the size; it makes her radar 50 cm and her lifebuoys 75 cm across, as they should be. Her beam comes out at 3.95 m over
+the rubbers against the advert's 3.59 m. Her windows are open holes, not dark glass, because you see straight through her wheelhouse. [Ian Boyle](https://www.simplonpc.co.uk/Scilly2008.html) had her as Bryher's
+Faldore II in July 2008; with no picture of her then, she follows races from 2021 only. The same page says Hurricane came from the Boatmen's Association on St Mary's, where she was called Wizard, so Hurricane is in the game from 2008.
+
+Blue Hunter (`bluehunter.py`) is from four photographs solved together: Geograph 2379731 and 2379732 (15 April 2011), and on Flickr [her whole port side](https://www.flickr.com/photos/13706945@N00/6339441858/) (May 2009)
+and [her bows](https://www.flickr.com/photos/25529468@N00/4781200690/) (June 2010). The model lies over them to 1 to 4 cm, and up to 8 cm at her stern. The first solve, from the two Geograph pictures alone, had the camera's lens wrong and made her
+a metre too long; the lens written in the pictures' own data put it right. Her windows, flying bridge and hull are those of an [Aquastar 33](https://torbay.boatshed.com/aquastar_ocean_ranger_33-boat-202055.html), 10.05 m by 3.43 m; made that long, she measures 3.4 m across, so that is taken as her size.
+No page found says what make she is. The year she was built and the years she ran are not known: [Ian Boyle](https://www.simplonpc.co.uk/Scilly2008.html) lists her in July 2008, so she is in the game from then. The telephone number in her lettering is left off.
 
 Enterprise (`enterprise.py`) is from two small photographs, [May 2019](https://www.geograph.org.uk/photo/6141571) and
 [November 2012](https://www.geograph.org.uk/photo/3241664): mostly within 2 cm of one another. They give her shape and not her size. [Ship trackers](https://www.vesselfinder.com/vessels/details/235050799)

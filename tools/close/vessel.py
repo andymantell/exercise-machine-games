@@ -40,11 +40,49 @@ class Vessel(Model):
                     q = v.co - f(0, 0); e = q.dot(a); v.co = v.co + a * ((e + d - x / 2) * wide / x - e)
                     if lay: h = q.dot(out); d2 = V(lay).normalized(); hit = wall.ray_cast(v.co + d2 * 0.6, -d2)[0]; v.co = hit + d2 * (h + 0.002)
                 o.update()
+    def outward(self):  # turns every sheet to face the side the sky is on, or the side with more room: one that faces inward is baked as if it had no light on it, and draws dark
+        tree = self.wall(); rng = np.random.default_rng(3); turned = 0; dirs = [V(d).normalized() for d in rng.normal(size=(24, 3))]
+        for me in self.parts:
+            seen = {}
+            for p in me.polygons:
+                for k in p.edge_keys: seen[k] = seen.get(k, 0) + 1
+            if not len(me.polygons): continue
+            if all(v > 1 for v in seen.values()): bm = bmesh.new(); bm.from_mesh(me); wrong = bm.calc_volume(signed=True) < 0; bm.free()
+            else:
+                sky = room = 0.0; pick = rng.choice(len(me.polygons), min(24, len(me.polygons)), replace=False)
+                for i in pick:
+                    p = me.polygons[i]; n, c = p.normal, p.center
+                    for d in dirs:
+                        d = d if d.dot(n) > 0 else -d; far = [tree.ray_cast(c + s * n * 0.002, s * d)[3] for s in (1, -1)]; sky += ((far[0] is None) - (far[1] is None)) * p.area; room += (min(4, far[0] or 4) - min(4, far[1] or 4)) * p.area
+                all_ = sum(me.polygons[i].area for i in pick) * len(dirs); wrong = (sky if abs(sky) > 0.02 * all_ else room) < 0
+            if wrong: me.flip_normals(); me.update(); turned += 1
+        print('sheets turned', turned, 'of', len(self.parts))
+    def cut(self, mat, *lines, only=None, into=None, where=None):  # cuts every face of a surface along lines of paint (each a function of a point, 0 on the line): the light model, which has its colours in its corners, then keeps them sharp. only: these parts; into, where: then paints the faces whose middle passes `where` with another surface
+        k = self.mats[mat]
+        for me in only or self.parts:
+            if not any(p.material_index == k for p in me.polygons): continue
+            bm = bmesh.new(); bm.from_mesh(me)
+            for line in lines:
+                d = lambda v: (lambda x: 0.0 if abs(x) < 1e-4 else x)(line(v.co)); es = {}
+                for e in {e for f in bm.faces if f.material_index == k for e in f.edges}:
+                    a, b = d(e.verts[0]), d(e.verts[1])
+                    if a * b < 0: es[e] = a / (a - b)
+                for e, t in es.items(): bmesh.utils.edge_split(e, e.verts[0], t)
+                for f in [f for f in bm.faces if f.material_index == k and len(f.verts) > 3]:
+                    on = [v for v in f.verts if d(v) == 0]
+                    if len(on) == 2 and not any(set(e.verts) == set(on) for e in f.edges): bmesh.utils.face_split(f, on[0], on[1])
+            if into:
+                for f in bm.faces:
+                    if f.material_index == k and where(f.calc_center_median()): f.material_index = self.mats.setdefault(into, len(self.mats))
+            bm.to_mesh(me); bm.free()
+    def done(self, looks): self.outward(); return super().done(looks)
     def wall(self, first=0):  # everything made so far, to throw rays at
         from mathutils.bvhtree import BVHTree
         vs, fs = [], []
         for o in self.parts[first:]: n = len(vs); vs += [v.co.copy() for v in o.vertices]; fs += [[n + i for i in p.vertices] for p in o.polygons]
         return BVHTree.FromPolygons(vs, fs)
+
+def soft(x, a, b): t = min(1, max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t)  # as kit's ramp
 
 def frame(m, c, r, bar=None, mat='frame'):  # a window of any four corners, bottom left first as seen from outside: glass, seal, and a pale frame
     c = [V(p) for p in c]; n = (c[1] - c[0]).cross(c[3] - c[0]).normalized(); mid = sum(c, V((0, 0, 0))) / 4
@@ -56,8 +94,23 @@ def frame(m, c, r, bar=None, mat='frame'):  # a window of any four corners, bott
     close = lambda q: q + q[:1]; m.slab(ring(0.004, 0.003), n * 0.004, 'glass', 0); m.sheet([close(ring(g, z)) for g, z in ((-0.01, 0.006), (-0.01, 0.012), (0.004, 0.014))], 'black'); m.sheet([close(ring(g, z)) for g, z in ((0.0, 0.008), (0.002, 0.02), (0.012, 0.024), (0.03, 0.022), (0.036, 0.0))], mat)
     if bar: a, b = c[0].lerp(c[1], bar), c[3].lerp(c[2], bar); m.beam(a + n * 0.014, b + n * 0.014, 0.035, 0.02, mat, n)
 
-def lifebuoy(m, at, turn=0.0, axis=(0, 0, 1)):  # 30 inches across: orange, four white bands, a grab line. axis: the way it faces
-    c = V(at); q = V((0, 0, 1)).rotation_difference(V(axis)).to_matrix() @ Matrix.Rotation(turn, 3, 'Z'); R, r = 0.29, 0.056; n = 48
+def ringed(m, c, r, n, mat='frame'):  # a frame round an open window: she is glazed clear and you see through her
+    def ring(g, z):
+        out = []
+        for i in range(4): p, a, b = c[i], (c[i - 1] - c[i]).normalized(), (c[(i + 1) % 4] - c[i]).normalized(); k = p - (a + b) * g; rr = max(0.005, r + g); s, e = k + a * rr, k + b * rr; out += [s * (1 - t) ** 2 + k * 2 * t * (1 - t) + e * t * t + n * z for t in np.linspace(0, 1, 7)]
+        return out
+    return ring
+def wall(m, o, c, r=0.09, thick=0.035, mat='white'):  # a panel of four corners with a round-cornered hole of four corners in it, bottom left first as seen from outside
+    o, c = [V(p) for p in o], [V(p) for p in c]; n = (o[1] - o[0]).cross(o[3] - o[0]).normalized(); c = [p - n * (p - o[0]).dot(n) for p in c]; ring = ringed(m, c, r, n); w = ring(0.0, 0.0); outer = [p for p in o for _ in range(7)]; close = lambda q: q + q[:1]
+    back = lambda q: [p - n * thick for p in q]; m.sheet([close(outer), close(w)], mat, smooth=False); m.sheet([close(back(outer)), close(back(w))], mat, smooth=False, flip=True); m.sheet([close(w), close(back(w))], mat)
+    m.sheet([close(ring(g, z)) for g, z in ((-0.012, -0.02), (-0.012, 0.006), (0.0, 0.009))], 'black'); m.sheet([close(ring(g, z)) for g, z in ((0.0, 0.004), (0.004, 0.012), (0.026, 0.012), (0.032, 0.0))], 'frame'); m.sheet([close(ring(g, -thick - z)) for g, z in ((0.036, 0.0), (0.03, 0.01), (-0.004, 0.01), (-0.006, -0.012))], 'frame')
+    return n
+
+def coil(m, c, r, n, axis, long=1.0, mat='rope'):  # a coil of rope lying or hanging
+    q = V((0, 0, 1)).rotation_difference(V(axis)).to_matrix(); m.tube([c + q @ V((r * (1 + 0.06 * math.sin(i * 1.7)) * math.cos(a), long * r * (1 + 0.05 * math.sin(i * 2.3)) * math.sin(a), 0.018 * i + 0.01 * math.sin(3 * a + i))) for i in range(n) for a in np.linspace(0, 2 * math.pi, 22)[:-1]], 0.013, mat, 7)
+
+def lifebuoy(m, at, turn=0.0, axis=(0, 0, 1), R=0.29, r=0.056):  # 30 inches across: orange, four white bands, a grab line. axis: the way it faces
+    c = V(at); q = V((0, 0, 1)).rotation_difference(V(axis)).to_matrix() @ Matrix.Rotation(turn, 3, 'Z'); n = 48
     m.sheet([[c + q @ V((math.cos(a) * (R + r * 1.25 * math.cos(b)), math.sin(a) * (R + r * 1.25 * math.cos(b)), r * math.sin(b))) for b in np.linspace(0, 2 * math.pi, 15)] for a in np.linspace(0, 2 * math.pi, n + 1)], 'orange', face=lambda i, j: 'tape' if (i + 3) % 12 < 2 else 'orange', flip=True)
     m.tube([c + q @ V((math.cos(a) * (R + 0.085 + 0.02 * abs(math.sin(2 * a))), math.sin(a) * (R + 0.085 + 0.02 * abs(math.sin(2 * a))), 0.0)) for a in np.linspace(0, 2 * math.pi, 40)], 0.006, 'white', 6)
 
@@ -80,4 +133,4 @@ def photos(o, shots, name):  # drawn from where each photograph was taken, to la
         if want and shot not in want: continue
         eye, to, f = V(c[:3]), V(c[3:6]), math.exp(c[6]); w, h = x1 - x0, y1 - y0; k = 1200 / w; picture(o, f'/tmp/s/{name}_{shot}.png', eye, to, 50, 64, 32, 1); s = bpy.context.scene; d = s.camera.data
         d.sensor_width = 36; d.lens = f / w * 36; d.clip_end = 1000; d.shift_x, d.shift_y = ((x0 + x1) / 2 - c[7]) / w, (c[8] - (y0 + y1) / 2) / w; s.camera.matrix_world = Matrix.Translation(eye) @ ((to - eye).to_track_quat('-Z', 'Y').to_matrix().to_4x4() @ Matrix.Rotation(-c[9], 4, 'Z'))
-        s.render.resolution_x, s.render.resolution_y = 1200, int(h * k); s.cycles.samples = 6; bpy.ops.render.render(write_still=True)
+        s.render.resolution_x, s.render.resolution_y = (int(v * float(os.environ.get('PART', 1))) for v in (1200, h * k)); s.cycles.samples = 6; bpy.ops.render.render(write_still=True)
