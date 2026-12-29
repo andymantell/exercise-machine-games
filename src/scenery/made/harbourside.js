@@ -23,8 +23,8 @@ function roofs(m, f) {
     if (m.level > 1) for (const [p, q] of [[A, B], [A, [u0, o1, y0]], [A, [u0, o0, y0]], [B, [u1, o1, y0]], [B, [u1, o0, y0]]]) m.mesh.bar(f.at(p[0], p[1], p[2] + 0.02), f.at(q[0], q[1], q[2] + 0.02), 0.09, LOOK.lead, 5);
   };
   hips(-e, 46 + e, -8 - e, e, 4.2, 41.7, -4, low + T, 12.05 + T, OLD);
-  for (const [u0, u1, o0, o1] of [[-e, 46 + e, e - 0.02, e + 0.09], [-e - 0.09, -e + 0.02, -8, e + 0.09], [46 + e - 0.02, 46 + e + 0.09, -8, e + 0.09]]) m.box(f, u0, u1, o0, o1, low - 0.06, low + 0.08, LOOK.white, { under: true, back: true });
-  for (const [a, b, c, d] of [[-e, 46 + e, 0, e], [-e, 0, -8, 0], [46, 46 + e, -8, 0]]) m.flat(f, [[a, c, low], [b, c, low], [b, d, low], [a, d, low]], [0, 0, -1], LOOK.white); // the soffit
+  for (const [u0, u1, o0, o1] of [[-e, 46 + e, e - 0.02, e + 0.09], [-e - 0.09, -e + 0.02, -8, e + 0.09], [46 + e - 0.02, 46 + e + 0.09, -8, e + 0.09], [-e, 3.3, -8 - e - 0.09, -8 - e + 0.02], [28.1, 46 + e, -8 - e - 0.09, -8 - e + 0.02]]) m.box(f, u0, u1, o0, o1, low - 0.06, low + 0.08, LOOK.white, { under: true, back: true });
+  for (const [a, b, c, d] of [[-e, 46 + e, 0, e], [-e, 0, -8, 0], [46, 46 + e, -8, 0], [-e, 46 + e, -8 - e, -8]]) m.flat(f, [[a, c, low], [b, c, low], [b, d, low], [a, d, low]], [0, 0, -1], LOOK.white); // the soffit
 
   // Behind it two wings under steeper slates, joined by a third ridge along their middle.
   const k = 0.87, top = 13.5, y = (d) => top - k * d + 0.05, half = 4.4, W = -13.3, link = -10.2, S = 7.7, N = 23.7;
@@ -49,6 +49,8 @@ function roofs(m, f) {
   m.wall(n, { u0: 8, u1: -W, y0: 3.4, top: [[8, 9.62], [-W, 9.62]], look: CREAM });
   const line = [[N + half, 9.62], [N + 1.5, 12.2], [N - 1.5, 12.2], [N - 3.1, 10.8], [S + 3.1, 10.8], [S + 1.5, 12.2], [S - 1.5, 12.2], [S - half, 9.62]].map(([u, h]) => [-u, h]);
   m.wall(w, { u0: -N - half, u1: -S + half, y0: 3.4, top: line, look: CREAM });
+  // the long building's own back wall, plain: it shows at the south corner and beside the yard's lower blocks, and no photograph has it close
+  m.wall(f.back(0, -8), { u0: -46, u1: 0, y0: 3.3, top: [[-46, 9.62], [0, 9.62]], look: CREAM });
   for (const [a, b, c, d, h] of [[36.2, 46.2, -12.3, -8, 7.8], [N + half, 35.7, -12.6, -8, 10.25], [10.7, 26.7, -20.3, W, 8]]) m.box(f, a, b, c, d, 3.6, h, d === W ? CREAM : WHITE, { back: true });
 }
 
