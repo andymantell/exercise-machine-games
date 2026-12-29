@@ -8,7 +8,7 @@ import { addQuays, quaysOf } from './quays.js';
 import { addWall } from './walls.js';
 
 export const CLOSE = 62.5, NEAR = 250, WIDE = 1000; // m: a side of the squares things are built in: beside the eye, near it, and far off
-export const FAR = 0, PLAIN = 1, DETAIL = 2; // levels of detail (addBuilding)
+export const FAR = 0, PLAIN = 1, DETAIL = 2, FINE = 3; // levels of detail (addBuilding)
 
 const keyOf = (x, z, side) => `${Math.floor(x / side)},${Math.floor(z / side)}`;
 const sort = (list, side, at) => { const m = new Map(); for (const o of list) { const k = keyOf(...at(o), side); if (!m.has(k)) m.set(k, []); m.get(k).push(o); } return m; };

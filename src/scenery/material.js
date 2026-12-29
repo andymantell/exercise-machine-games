@@ -185,7 +185,7 @@ ${scans ? SCANNED : STONE}
         if (vKind.y < 5.5 && (vKind.x < 3.5 || abs(vKind.x - 10.0) < 0.5 || vKind.x > 11.5)) stone = stained(stone, vWall, floor(vKind.z + 0.5), abs(vKind.x - 2.5) < 0.6);
         vec2 px = max(fwidth(vWall), vec2(1e-4));
         float shine = 0.0;
-        if (vKind.y > 0.5) {
+        if (vKind.y > 0.5 && vKind.y < 7.5) {
           vec4 o = openings(vWall, vFace, floor(vKind.y + 0.5), floor(vKind.z + 0.5), floor(vKind.w + 0.5), px);
           float s = floor(vKind.z + 0.5), dc = hash1(s + 9.0);
           vec3 trim = vec3(0.82), wood = dc < 0.3 ? vec3(0.03, 0.09, 0.2) : dc < 0.55 ? vec3(0.03, 0.12, 0.08) : dc < 0.75 ? vec3(0.6) : vec3(0.16, 0.08, 0.04);
@@ -199,6 +199,10 @@ ${scans ? SCANNED : STONE}
           stone = mix(stone, room, o.x); shine = o.x * (1.0 - 0.7 * o.w);
           float smoothed = clamp(o.x + o.y, 0.0, 1.0); tex.ba = mix(tex.ba, vec2(0.5), smoothed);
 ${scans ? PANE : ''}        }
+        if (vKind.y > 7.5) { // smooth paint or metal, as kit.js has it: the seed byte is free, the door byte how rough it is
+          vec4 g = texture(uStone, vec3(vWall * vec2(0.9, 0.23), 8.0)); stone = vColor.rgb * mix(0.84, 1.04, smoothstep(0.25, 0.75, g.r)); tex.ba = vec2(0.5);
+${scans ? '          rough = clamp(vKind.w / 255.0 + (g.g - 0.5) * 0.12, 0.05, 1.0); open = 1.0; lit = 1.0;' : ''}
+        }
         diffuseColor.rgb = stone;`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = rough;')
       .replace('#include <normal_fragment_maps>', scans ? `#include <normal_fragment_maps>

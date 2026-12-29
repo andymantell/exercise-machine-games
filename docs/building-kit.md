@@ -1,0 +1,58 @@
+# The kit for buildings
+
+Andy (2026-12-29): use the kit, as this has to reach 1,500 buildings and more; keep them individual, but start from a kit piece and vary it.
+
+**Why not a Blender model for each.** A stone house from `tools/close/` is 5 to 13 MB with its own pictures. The models took 419 MB on 29 December, and
+[a GitHub Pages site may be no larger than 1 GB](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits). So:
+
+| Building | Made with | Costs |
+|---|---|---|
+| Ordinary: cottage, terrace, bungalow, shop, plain barn | the game's kit: numbers in `fronts.json`, or `cottage({ ... })` in `src/scenery/made/` | about 1 kB, no files; 6,000 to 12,000 triangles close to |
+| One with something of its own | the same, with that thing made in `more(m, f, s)`, or as a small model stood against it in `close.js` | the same, and that one thing |
+| A hero, or one no kit wall can be (heaped boulders, a ruin) | a model of its own in Blender, from `tools/close/house.py` and `building.py` | 5 to 13 MB |
+
+**If a part does not fit, do not bend the building: add the part, or a choice to the part.** Two houses should differ wherever their photographs do. Do not leave a value of a type standing when a photograph shows another.
+
+## How near it is seen
+
+`addBuilding(mesh, b, level)`: 0 far off, 1 flat, 2 set in and framed, **3 the kit** (`FINE`, where 3.5 cm is more than a pixel: 14 to 90 m by the screen). `Maker` in `parts.js` hands
+its windows, boxes, chimneys, roofs, dormers and pipes to `kit.js` at level 3, so every building made by hand or read into `fronts.json` has them already. The walls and slates are the scanned
+ones (`scans.js`). Paint, brass, iron and clay are `open: 8` in `material.js`: smooth, with the roughness in the door byte. On phones the shapes are the same, with the light material.
+
+## Parts (`src/scenery/kit.js`)
+
+| Part | Choices |
+|---|---|
+| `window` | any size. `style`: `one`, `tall`, `pair`, `cross`, a number of lights, or `{ split, vent, grid }`; `make`: `sash` or `casement` (by its shape if not said); `bars: [across, up]`; `paint` (`PAINTS`); one in six has a light standing ajar (`ajar: false` stops it) |
+| `door` | `boards`, `stable`, `panel`, `half`, `glazed`, `garage`; `paint`; two leaves over 1.25 m wide; a step |
+| `chimney` | any size and finish; `pots`; `pot`: `roll`, `taper`, `tall`, `short`; `drip` slates |
+| `porch` | `gabled`, `lean` (both closed, with windows and a door to the front or side), `open` (posts), `hood` (brackets); its own wall and cover |
+| `gutter`, `pipe` | half round on brackets; a rain pipe with its bend, collars and shoe |
+| `ridge`, `slateEdge` | ridge tiles one by one; the ragged edge of the slates at the eaves |
+| `block` | a box with its edges taken off, which may lean or turn (`way`): what all the rest is made of |
+| in `parts.js` | `dormer`, `bay`, `boxWindow`, `parapet`, `quoins`, `railing`, `skylight` |
+
+Which light is ajar, which door colour or pot: by the place, so it is always the same one. **These are guesses** where nobody has said: give `paint`, `door` and `pot` when a photograph shows them.
+
+## A whole house (`src/scenery/kit-house.js`)
+
+In `src/scenery/made/`, by OpenStreetMap id:
+
+```js
+112233: cottage({ type: 'double', at: [2900.1, -5410.4], along: [0.87, -0.49], l: 8.6, eave: 3.7, wall: 'limewash', cover: 'scantle',
+  front: [{ u: 1.8, y: 0.7, w: 1, h: 1.2, style: { split: [], grid: [3, 4] } }, { u: 4.3, y: 0, w: 0.9, h: 2, style: 'door', door: 'half', paint: PAINTS.blue, sill: false }],
+  chimneys: [{ u: 0.4, pots: 1, pot: 'tall' }], porch: { u: 4.3, kind: 'open' } })
+```
+
+- `type`: `double`, `single`, `low`, `bungalow` (`TYPES`): what is not said comes from there. Add a type when three houses share it.
+- `at` is its middle; `along` the way its length runs, the front to its right hand. `u` is metres from the left end of a wall seen from outside, `y` above the floor. `base` and `foot` come from the survey.
+- `wall`, `ends`, `rear`, `cover`: names in `looks.js`. `quoins`, `lintel`, `verge`, `tiles`, `spout`, `eaves`, `deep` (how far windows stand in).
+- `dormers`, `rooflights`, `chimneys`, `porch`, `wings` (lower parts built on at `left`, `right` or `back`, each with the same choices), `joined` (an end the next house stands against), `more(m, f, s)`.
+
+`tools/kit/examples.js` has four houses that share the recipe; `/tools/kit/sheet.html?n=granite,white` draws them under `npm run dev` (`eye=`, `to=`, `fov=`, `level=`, `&light` for a phone's material). `test/kit.test.js` builds every part.
+Not in the kit yet: hipped roofs in `cottage` (the survey's own buildings have them), shop fronts, conservatories, garden gates, stone lintels with a cut face, corner stones for rubble.
+
+## In Blender (`tools/close/`)
+
+`building.py`: walls of real stones, boarding, corrugated sheets, pantiles, slates (any length; `gauge`, `wide`), gutters. `house.py`: `slope` (slates down one side of a roof), `stack` (chimney and pots), `sash`, `rooflight`, and `glass(name)`, which writes the panes. `looks.py`: surfaces.
+A part made for one model that another could use is moved there.

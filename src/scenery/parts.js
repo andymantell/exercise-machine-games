@@ -2,9 +2,10 @@
 // them, windows with frames, box windows, copings, gutters, balconies. All sizes are metres.
 //
 // Everything is placed in a frame: u runs along the wall, o out from it, y up. No three.js, so it runs in the worker and in Node.
-// level 1 draws a window as one flat piece that the material paints (material.js); level 2 makes every bar.
+// level 1 draws a window as one flat piece that the material paints (material.js); level 2 makes every bar; level 3 is kit.js, joint by joint.
 import { WALLS, COVERS, lin } from './looks.js';
 import { LAYER } from './textures.js';
+import * as kit from './kit.js';
 
 export const LOOK = {
   white: { layer: LAYER.render, color: lin(0xf1efe8) },
@@ -43,6 +44,7 @@ export class Maker {
   }
 
   box(f, u0, u1, o0, o1, y0, y1, look, { under = false, back = false } = {}) {
+    if (this.level > 2 && Math.min(u1 - u0, o1 - o0, y1 - y0) > 0.012 && Math.max(u1 - u0, o1 - o0, y1 - y0) < 30) { kit.block(this, f, u0, u1, o0, o1, y0, y1, look, { back, c: look.layer === LAYER.concrete ? 0.01 : 0.005 }); return; }
     const q = (a, b, c, d, out) => this.flat(f, [a, b, c, d], out, look);
     q([u0, o1, y0], [u1, o1, y0], [u1, o1, y1], [u0, o1, y1], [0, 1, 0]);
     q([u0, o0, y0], [u0, o1, y0], [u0, o1, y1], [u0, o0, y1], [-1, 0, 0]);
@@ -66,7 +68,7 @@ export class Maker {
     for (const h of holes) this.opening(f, o, h, look);
   }
 
-  opening(f, o, { u0, u1, y0, y1, style = 'cross', deep = 0.13, sill = true, lintel = null }, look) {
+  opening(f, o, { u0, u1, y0, y1, style = 'cross', deep = 0.13, sill = true, lintel = null, ...more }, look) {
     const back = o - deep;
     this.flat(f, [[u0, o, y0], [u0, back, y0], [u0, back, y1], [u0, o, y1]], [1, 0, 0], look);
     this.flat(f, [[u1, o, y0], [u1, back, y0], [u1, back, y1], [u1, o, y1]], [-1, 0, 0], look);
@@ -74,12 +76,15 @@ export class Maker {
     this.flat(f, [[u0, o, y0], [u1, o, y0], [u1, back, y0], [u0, back, y0]], [0, 0, 1], LOOK.coping);
     if (this.level > 1 && sill) this.box(f, u0 - 0.06, u1 + 0.06, o - 0.02, o + 0.06, y0 - 0.09, y0, LOOK.coping, { under: true });
     if (this.level > 1 && lintel) this.box(f, u0 - 0.16, u1 + 0.16, o - 0.02, o + 0.012, y1, y1 + 0.24, lintel, { under: true });
-    this.window(f, back, { u0, u1, y0, y1, style });
+    this.window(f, back, { ...more, u0, u1, y0, y1, style });
   }
 
   // Glass and its frame, standing at o. Styles: cross (two lights with a bar across), pair, tall (one light with a bar), one, door, a number of
   // equal lights, or { split: where the uprights stand (0..1), vent: where each light has a bar (0..1 up, 0 for none), grid: [across, up] small panes }.
-  window(f, o, { u0, u1, y0, y1, style = 'cross', frame = 0.065, look = LOOK.white }) {
+  window(f, o, { u0, u1, y0, y1, style = 'cross', frame = 0.065, look = LOOK.white, ...more }) {
+    if (style === 'door' && this.level > 1) { this.door(f, o, { u0, u1, y0, y1, kind: more.leaf, look: more.paint, step: more.step }); return; }
+    if (more.paint) look = more.paint;
+    if (this.level > 2) { kit.window(this, f, o, { ...more, u0, u1, y0, y1, style, frame, look }); return; }
     const own = typeof style === 'object', lights = own ? style.split.length + 1 : typeof style === 'number' ? style : { cross: 2, pair: 2, tall: 1, one: 1, door: 2 }[style], bar = style === 'cross' || style === 'tall' ? y0 + (y1 - y0) * 0.6 : 0;
     const pane = (kind, door) => ({ ...GLASS, open: kind, door, seed: Math.abs(Math.round(u0 * 7 + y0 * 13)) & 255, face: [u1 - u0, y1 - y0], uv: (p) => [(p[0] - f.x) * f.t[0] + (p[2] - f.z) * f.t[1] - u0, p[1] - y0] });
     const quad = [[u0, o, y0], [u1, o, y0], [u1, o, y1], [u0, o, y1]];
@@ -99,6 +104,15 @@ export class Maker {
     }
   }
 
+  // A door with its frame. kind: as in kit.js, or null for one by its size and its luck. From further off it is one painted board.
+  door(f, o, d) {
+    if (this.level > 2) { kit.door(this, f, o, d); return; }
+    const { u0, u1, y0, y1, look = kit.doorPaint(f, u0, y0) } = d, w = 0.05, q = (a, b, c, e, h, l) => this.flat(f, [[a, h, c], [b, h, c], [b, h, e], [a, h, e]], [0, 1, 0], l);
+    q(u0, u1, y0, y1, o, kit.PAINTS.white); q(u0 + w, u1 - w, y0, y1 - w, o + 0.012, look);
+  }
+
+  porch(f, o, p) { kit.porch(this, f, o, p); }
+
   // A window standing up out of a roof, its face at o, with its own little roof running back `into` the slope: gabled when `peak`, else flat.
   dormer(f, o, { u0, u1, y0, y1, peak = 0, into = 2.5, wide = 0.22, style = 2, look = LOOK.white, cheeks = look, cover = COVERS.slate, foot = 0.9 }) {
     const a = u0 - wide, b = u1 + wide, m = (u0 + u1) / 2, y = y1 + 0.16;
@@ -109,21 +123,25 @@ export class Maker {
     for (const [s, u] of [[-1, a - lip], [1, b + lip]]) {
       const e = y - lip * fall;
       this.flat(f, [[m, o + 0.1, y + peak + 0.06], [m, o - into, y + peak + 0.06], [u, o - into, e + 0.06], [u, o + 0.1, e + 0.06]], [s * fall, 0, 1], cover);
+      if (this.level > 2) { kit.block(this, f, 0, Math.abs(u - m), o + 0.075, o + 0.1, -0.1, 0.045, look, { back: true, way: ([a, p, h]) => [m + s * a, p, y + peak - a * fall + h] }); continue; }
       this.flat(f, [[m, o + 0.1, y + peak - 0.08], [m, o + 0.1, y + peak + 0.06], [u, o + 0.1, e + 0.06], [u, o + 0.1, e - 0.08]], [0, 1, 0], look);
     }
   }
 
   // A roof of two slopes from u0 to u1, its ridge at `mid`; sides [o, y] are where each meets the head of its wall.
-  roof(f, { u0, u1, mid = 0, ridge, front, back, cover = COVERS.slate, eaves = 0.2, gutter = true, tiles = LOOK.lichen }) {
+  roof(f, { u0, u1, mid = 0, ridge, front, back, cover = COVERS.slate, eaves = 0.2, gutter = true, tiles = LOOK.lichen, spout = LOOK.black }) {
+    const fine = this.level > 2;
     for (const [s, end] of [[1, front], [-1, back]]) {
       if (!end) continue;
-      const fall = (ridge - end[1]) / Math.abs(end[0] - mid), o = end[0] + s * eaves, y = end[1] - fall * eaves, T = 0.09;
+      const fall = (ridge - end[1]) / Math.abs(end[0] - mid), o = end[0] + s * eaves, y = end[1] - fall * eaves, T = fine ? 0.05 : 0.09;
       this.flat(f, [[u0, mid, ridge + T], [u1, mid, ridge + T], [u1, o, y + T], [u0, o, y + T]], [0, s * fall, 1], cover);
       this.flat(f, [[u0, o, y], [u1, o, y], [u1, o, y + T], [u0, o, y + T]], [0, s, 0], LOOK.black);
       this.flat(f, [[u0, o, y], [u1, o, y], [u1, end[0], end[1] - 0.02], [u0, end[0], end[1] - 0.02]], [0, 0, -1], LOOK.black);
-      if (gutter && this.level > 1) this.box(f, u0, u1, Math.min(o, o + s * 0.11), Math.max(o, o + s * 0.11), y - 0.07, y + 0.05, LOOK.black, { under: true, back: true });
+      if (fine) { if (gutter) kit.gutter(this, f, u0, u1, o, y + 0.02, spout, s); if (cover.layer === LAYER.slate) kit.slateEdge(this, f, u0, u1, o, y + T, fall, cover, { way: s }); }
+      else if (gutter && this.level > 1) this.box(f, u0, u1, Math.min(o, o + s * 0.11), Math.max(o, o + s * 0.11), y - 0.07, y + 0.05, LOOK.black, { under: true, back: true });
     }
-    if (tiles && this.level > 1) for (const s of [1, -1]) this.flat(f, [[u0, mid, ridge + 0.17], [u1, mid, ridge + 0.17], [u1, mid + s * 0.15, ridge + 0.05], [u0, mid + s * 0.15, ridge + 0.05]], [0, s, 1], tiles);
+    if (tiles && fine) kit.ridge(this, f, u0, u1, mid, ridge + 0.12, front ? (ridge - front[1]) / Math.abs(front[0] - mid) : 0.7, tiles);
+    else if (tiles && this.level > 1) for (const s of [1, -1]) this.flat(f, [[u0, mid, ridge + 0.17], [u1, mid, ridge + 0.17], [u1, mid + s * 0.15, ridge + 0.05], [u0, mid + s * 0.15, ridge + 0.05]], [0, s, 1], tiles);
   }
 
   // A wall standing up through the roof at the end of a bay, with a coping of cast stone and a kneeler at the foot of each side.
@@ -194,7 +212,7 @@ export class Maker {
     }
   }
 
-  pipe(f, u, o, y0, y1) { if (this.level > 1) this.mesh.bar(f.at(u, o + 0.07, y0), f.at(u, o + 0.07, y1), 0.04, LOOK.black, 6); }
+  pipe(f, u, o, y0, y1) { if (this.level > 2) kit.pipe(this, f, u, o, y0, y1, LOOK.black); else if (this.level > 1) this.mesh.bar(f.at(u, o + 0.07, y0), f.at(u, o + 0.07, y1), 0.04, LOOK.black, 6); }
 
   // Railings of upright boards along a line of [u, o] points, their feet at y.
   railing(f, line, y, { high = 1.05, gap = 0.135, board = 0.085, look = LOOK.tarred } = {}) {
@@ -212,7 +230,8 @@ export class Maker {
     }
   }
 
-  chimney(f, { u, o, y0, y1, l = 0.9, w = 0.55, look, pots = 2 }) {
+  chimney(f, { u, o, y0, y1, l = 0.9, w = 0.55, look, pots = 2, ...more }) {
+    if (this.level > 2) { kit.chimney(this, f, { ...more, u, o, y0, y1, l, w, look, pots }); return; }
     this.box(f, u - w / 2, u + w / 2, o - l / 2, o + l / 2, y0, y1, look, { back: true });
     this.box(f, u - w / 2 - 0.07, u + w / 2 + 0.07, o - l / 2 - 0.07, o + l / 2 + 0.07, y1, y1 + 0.12, LOOK.coping, { back: true, under: true });
     if (this.level > 1) for (let i = 0; i < pots; i++) { const c = o + (i - (pots - 1) / 2) * 0.4; this.mesh.bar(f.at(u, c, y1 + 0.1), f.at(u, c, y1 + 0.42), 0.11, { layer: LAYER.render, color: lin(0x9a5c48) }, 8); }

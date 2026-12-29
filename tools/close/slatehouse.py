@@ -4,36 +4,14 @@
 # Judged: the west end, the ground floor behind the plants, and the western third of the north wall.
 from building import *
 import looks as L, json
+from house import CLEAR, slope, stack, sash
 from toilets import slate, render
-CLEAR = []; OVER = 0.12
+OVER = 0.12
 A = dict(x=(0.0, 8.4), s=0.0, ridge=(2.6, 6.2), eave=4.25, n=4.9, low=4.45)       # the tall half's south roof: ridge (y, z), its eaves, where it meets the next one
 B = dict(x=(0.0, 8.4), s=4.9, ridge=(7.2, 6.25), eave=4.05, n=10.4, low=4.45)     # its north roof; the east end of it runs aslant
 C = dict(x=(-9.4, 0.0), s=0.0, ridge=(2.6, 5.3), eave=3.3, n=5.1, low=3.45)       # the lower half's south roof
 D = dict(x=(-7.0, 0.0), s=5.1, ridge=(7.7, 5.35), eave=2.85, n=11.4, low=3.45)    # and its north one
 slant = lambda y: 8.4 - 0.42 * max(0.0, y - 5.3)
-
-def slope(m, line, ridge, foot, seed, mat='dark'):  # slates down from the ridge (y, z) to a foot (y, z). line(y): the two ends of the roof there
-    (y0, z0), (y1, z1) = ridge, foot; way = 1 if y1 > y0 else -1; long = math.hypot(y1 - y0, z1 - z0); d = V((0, y1 - y0, z1 - z0)) / long; n = V((0, -d.z * way, abs(d.y))); n = n if n.z > 0 else -n
-    mid = sum(line(y0)) / 2; e = V((-way, 0, 0)); at = lambda a, u: V((mid, y0, z0)) + e * a + d * u; q = [(line(y0)[i], 0.0) if k == 0 else (line(y1)[i], long) for i, k in ((0, 0), (1, 0), (1, 1), (0, 1))]
-    shape = [((x - mid) * -way, u) for x, u in q]; shape = shape if sum(p[0] * r[1] - r[0] * p[1] for p, r in zip(shape, shape[1:] + shape[:1])) > 0 else shape[::-1]
-    slates(m, at, n, [shape], seed, long); m.slab([at(a * 0.995, min(max(u, 0.03), long - 0.03)) - n * 0.03 for a, u in shape], n * 0.026, mat, 0)
-
-def stack(m, r, x, y, w, d, z0, z1, mat, pots, cap=0.05, taper=0.0, pot=(0.13, 0.45)):  # a chimney: its shaft, a course standing out at the top, clay pots set in mortar
-    if mat == 'brick':
-        z = z0
-        while z < z1 - 0.01: g = 0.0 if z < z1 - 0.16 else 0.03; m.box((x - w / 2 - g, x + w / 2 + g), (y - d / 2 - g, y + d / 2 + g), (z, z + 0.066), 'brick', 0.004); m.box((x - w / 2 + 0.006, x + w / 2 - 0.006), (y - d / 2 + 0.006, y + d / 2 - 0.006), (z + 0.06, z + 0.078), 'mortar', 0); z += 0.076
-    else:
-        t = taper; m.box((x - w / 2, x + w / 2), (y - d / 2, y + d / 2), (z0, z1 - 0.2), mat, 0.02, steps=3); m.box((x - w / 2 - cap, x + w / 2 + cap), (y - d / 2 - cap, y + d / 2 + cap), (z1 - 0.2, z1 - 0.06), mat, 0.02, steps=3); m.box((x - w / 2 + 0.05, x + w / 2 - 0.05), (y - d / 2 + 0.05, y + d / 2 - 0.05), (z1 - 0.08, z1 + 0.03), mat, 0.03, steps=3)
-    for dx, dy in pots:
-        a, h = pot; m.turned([(-0.02, a * 1.3), (0.05, a * 1.05), (0.06, a), (h - 0.07, a * 0.92), (h - 0.06, a * 1.06), (h, a * 1.06), (h, a * 0.8), (h - 0.25, a * 0.78), (h - 0.25, 0.0)], (x + dx, y + dy, z1 + 0.0), (0, 0, 1), 'clay', 24)
-
-def sash(w, a0, a1, z0, z1, two=True, bars=(0.5,), hung=0.0, sill='white', paint='white', part=0.5):  # a white box sash in its opening: the upper light stands before the lower. hung: the upper one pushed out at its foot so far
-    w.plate([(a0, z0), (a1, z0), (a1, z1), (a0, z1)], -0.24, -0.23, 'room', 0)
-    for a, b, c, d in ((a0, a0 + 0.055, z0, z1), (a1 - 0.055, a1, z0, z1), (a0, a1, z1 - 0.05, z1), (a0, a1, z0, z0 + 0.04)): w.plate([(a, c), (b, c), (b, d), (a, d)], -0.2, -0.055, paint, 0.004)
-    zm = z0 + (z1 - z0) * part; lights = ((zm - 0.02, z1 - 0.05, -0.075, hung), (z0 + 0.04, zm + 0.02, -0.115, 0.0)) if two else ((z0 + 0.04, z1 - 0.05, -0.08, hung),)
-    for c, d, off, out in lights:
-        w.light(a0 + 0.055, a1 - 0.055, c, d, 0.045, paint, off, 0.036, 'pane', bars=bars, open=out); o = lambda z: off - 0.012 + out * (d - z) / (d - c); q = [w.at(a, z, o(z)) for a, z in ((a0 + 0.1, c + 0.045), (a1 - 0.1, c + 0.045), (a1 - 0.1, d - 0.045), (a0 + 0.1, d - 0.045))]; CLEAR.append([tuple(map(float, p)) for p in q])
-    w.plate([(a0 - 0.04, z0 - 0.07), (a1 + 0.04, z0 - 0.07), (a1 + 0.04, z0), (a0 - 0.04, z0)], -0.14, 0.05, sill, 0.006)
 
 def slatehouse():
     CLEAR.clear(); m = Model('slatehouse'); r = random.Random(88); W = lambda x, y, along, out, seed: Wall(m, (x, y, 0), along, out, seed); LOW = -1.0
