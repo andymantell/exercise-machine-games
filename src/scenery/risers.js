@@ -47,7 +47,9 @@ void lay() { // a bend from the buoy, steep, to the sinker, along the bottom
   // top: where it leaves the buoy; x, z: the mooring; (ux, uz): towards the wind, which must hold still, as the sinker does; r: how thick
   add(top, x, z, ux, uz, level, r = 0.026) {
     if (this.n >= this.most || Math.hypot(this.eye.x - x, this.eye.y, this.eye.z - z) > this.far) return;
-    const key = `${x} ${z}`; let k = this.kept.get(key); if (!k || k.ux !== ux || k.uz !== uz || k.level !== level || Math.abs(this.t - k.t) > 2) this.kept.set(key, (k = { ...lead(x, z, ux, uz, level, this.heightAt), ux, uz, level, t: this.t })); // looked at again now and then: the fine ground comes in late
+    const key = `${x} ${z}`; let k = this.kept.get(key);
+    if (k) { if (Math.abs(level - k.seen) < 0.5) { k.seen = level; level = k.level; } } // a tide that rises or falls as you watch leaves the sinker where it lies
+    if (!k || k.ux !== ux || k.uz !== uz || k.level !== level || Math.abs(this.t - k.t) > 2) this.kept.set(key, (k = { ...lead(x, z, ux, uz, level, this.heightAt), ux, uz, level, seen: k && k.level === level ? k.seen : level, t: this.t })); // looked at again now and then: the fine ground comes in late
     const { aTop, aMid, aFoot } = this.rope.geometry.attributes, i = this.n++; aTop.setXYZW(i, top.x, top.y, top.z, r); aMid.setXYZ(i, k.mid.x, Math.min(k.mid.y, top.y - 0.05), k.mid.z); aFoot.setXYZ(i, k.foot.x, k.foot.y, k.foot.z);
     const big = 0.6 + r * 14; this.block.setMatrixAt(i, this.m4.makeScale(big, big, big).setPosition(k.foot.x, k.foot.y, k.foot.z));
   }

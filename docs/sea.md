@@ -34,7 +34,7 @@ al. 1973), taking each direction's energy from the fetch that way (Seymour 1977)
 
 Stated approximations are at the top of each file. The main ones: a reflection is reckoned with only near the
 rock it comes off, as if that rock ran straight, and wind waves have none; short waves do
-not bend over the bed; the tide's height and stream do not change during a race; surf is where linear waves reach breaking height, not a
+not bend over the bed; the tide's height and stream do not change during a race (they do in the tide scene, below); surf is where linear waves reach breaking height, not a
 simulation of a breaker.
 
 **From high up** (`high.js`) the near plane goes out and the haze thins with the eye's height, or sea and seabed show as streaks. The bent ray below is only
@@ -226,3 +226,19 @@ the water, and left out of the picture the water refracts.
 Things seen through d metres of air keep exp(-3.912 d / visibility) of their light (Koschmieder), on land and sea alike (`src/app/air.js`, which changes three.js's own fog). The air
 glows towards the sun: the sky just above the horizon is split into an even part and a part that follows how haze throws light forward. The picture's exposure opens as the light falls,
 to 2.4 times at most (`light()` in `sky.js`); how far is judged by eye.
+
+## The tide on the move
+
+The fly-around tide scene (`src/around/scenes.js`) takes the sea from the lowest to the highest the St Mary's gauge has recorded: 3.31 m below mean
+sea level (20 March 2007, 11:45 GMT) to 3.25 m above (30 March 2006, 05:15 GMT). The readings are the British Oceanographic Data Centre's, by way of
+[GESLA](https://uhslc.soest.hawaii.edu/erddap/tabledap/global_hourly_gesla.html). The gauge's record starts in 1968 with a gap from about 1989 to 1994;
+a reading 4 cm higher on 3 February 2014 is in a stretch the Centre marks as suspect, so it is not used.
+
+`src/sea/tides.js` solves the swell, the wind sea's fetch, the stream, the surf and the rocks that throw spray for eight heights up the range (five on a
+phone), in workers, each about 6 s of one core. The sea is then read from the two heights either side of the water, on the graphics card and on the processor alike,
+so boats ride what is drawn. The six hours of the flood play in a minute, but waves and stream run at their own speed.
+
+- The level is the same everywhere, so low ground behind a bank or dune floods as if the sea could reach it. Weather's part in the two records (a surge, a high barometer) is in the levels, not in the sky.
+- The Scillonian and Lyonesse Lady are left out of the scene: there is too little water at the quay for them at the bottom of it.
+- A few boats drawn up on the beaches and the campsite's bag trailer stand below the highest level and go under.
+- The solved water round the eye (L) is off while the tide moves.

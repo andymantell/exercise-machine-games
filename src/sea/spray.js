@@ -4,7 +4,6 @@
 // It is for the eye only. A rock's bursts come when a crest of the sea (waves.js) reaches it and go as high as that crest
 // was, times how the rock there throws it: that, the number of puffs and their sizes are by eye.
 import * as THREE from 'three';
-import { GROUND_AREA } from './waves.js';
 
 export const DROP = 0, MIST = 1, SHEET = 2; // sheet: heavy white water still holding together
 const DRAG = [0.5, 1.5, 0.45]; // per second: mist is stopped by the air sooner
@@ -80,29 +79,13 @@ export class Spray {
     if (strength > 0.4) this.emit(x, y + 0.1, z, vx * 0.1, 0.5, vz * 0.1, 0.2, 0.5, MIST);
   }
 
-  // The rocks a sea can burst on: steep ground at the water's edge with waves reaching it. shore: field.js shoreField's,
-  // for the way to open water.
-  // How high: Hunt's (1959) rule for run-up, the shore's steepness times the root of the wave's height times its deep-water
-  // length, so a long swell goes far higher than a wind sea of the same height.
-  setSea(waves, wind, heights, shore) {
-    const long = Math.max(...waves.plan.swell.map((w) => (2 * Math.PI * 9.81) / w.w ** 2 * 0.7), 1), short = 0.55 * (2 * Math.PI * wind.speed ** 2) / 9.81 + 3;
-    const a = (wind.from * Math.PI) / 180, A = GROUND_AREA, c = A.size / (A.n - 1), out = [], n = A.n;
-    this.wind = [-Math.sin(a) * wind.speed, Math.cos(a) * wind.speed]; this.blow = wind.speed; this.level = waves.level;
+  // sites: burstSites (field.js), the rocks this sea can burst on.
+  setSea(waves, wind, sites) {
+    const a = (wind.from * Math.PI) / 180; this.wind = [-Math.sin(a) * wind.speed, Math.cos(a) * wind.speed]; this.blow = wind.speed; this.level = waves.level;
     this.uniforms.uBlow.value.set(this.wind[0] * 0.7, 0, this.wind[1] * 0.7); // the wind is less this near the sea than at its measured 10 m
-    for (let j = 2; j < n - 2; j++) for (let i = 2; i < n - 2; i++) {
-      const o = j * n + i, d = waves.level - heights[o]; if (d < 0.1 || d > 9) continue;
-      const e = heights[o + 1], w = heights[o - 1], q = heights[o - n], s = heights[o + n], top = Math.max(e, w, q, s);
-      if (top < waves.level + 0.2 || Math.hypot(e - w, s - q) / (2 * c) < 0.12) continue;
-      const nx = shore ? shore[o * 4 + 2] / 127.5 - 1 : 0, nz = shore ? shore[o * 4 + 3] / 127.5 - 1 : 0, wild = Math.abs(Math.sin(i * 12.9898 + j * 78.233) * 43758.5453) % 1;
-      // Some rocks throw the sea much higher than others: a gully, an overhang, a ledge at the right height.
-      out.push({ x: A.x0 + i * c, z: A.z0 + j * c, nx, nz, hs: 0, /* rock is steeper than 15 m cells can show: twice what they do */ steep: Math.min(1, Math.hypot(e - w, s - q) / c), throws: 0.45 + 1.5 * wild * wild, last: 0, wait: 0 });
-    }
-    this.sites = out.filter((s) => {
-      const h = waves.hs(s.x + s.nx * 10, s.z + s.nz * 10); s.hs = h.all; if (h.all < 0.4) return false;
-      s.up = 1.1 * (0.35 + 0.65 * s.steep) * Math.sqrt(h.all * (long * h.swell ** 2 + short * h.wind ** 2) / h.all ** 2); return true;
-    });
-    this.near = []; this.look = 0; this.bursts = [];
+    this.setSites(sites); this.near = []; this.bursts = [];
   }
+  setSites(sites) { this.sites = sites; this.look = 0; }
 
   burst(q, crest, t, far) {
     const R = Math.random, high = Math.min(38, q.up * q.throws * Math.min(1.4, crest / q.hs) * (0.4 + 0.9 * R())); if (high < 0.8) return;
