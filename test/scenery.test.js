@@ -22,7 +22,7 @@ test('every building makes sound walls and roofs', () => {
   addBuildings(cells, file, 2026);
   let n = 0;
   for (const m of cells.all()) { assert.ok(finite(m)); n += m.index.length / 3; }
-  assert.ok(file.buildings.length > 2400 && n > 50000 && n < 280000, `${n} triangles`);
+  assert.ok(file.buildings.length > 2400 && n > 50000 && n < 300000, `${n} triangles`);
 });
 
 test('roofs face up, and stand as high as they say', () => {

@@ -118,6 +118,7 @@ export const PLACES = [
   ...CLIFF.map(([x, z, turn, y], i) => ({ name: i % 2 ? 'earthcliff2' : 'earthcliff', x, z, turn, y })),
   { name: 'lumber', x: 1951.0, z: -6026.4, turn: 1.2 }, { name: 'groundsheet', x: 1954.6, z: -6034.1, turn: 0.5, size: 1.35 }, { name: 'kayak', tint: 0x4f8fd8, x: 1966.0, z: -6030.2, turn: 0.4, long: 3.4 },
   { name: 'trough', x: 1947.4, z: -6035.3, turn: 1.9, size: 0.55, tint: 0x2f9a74, pale: 0.9 }, { name: 'buoy', x: 1946.7, z: -6037.1, turn: 0.4, size: 0.5, tint: 0xff5a1e, pale: 1 }, { name: 'can', x: 1945.5, z: -6036.2, turn: 0.9, size: 0.6, tint: 0xd8342a, pale: 0.9 }, { name: 'can', x: 1946.5, z: -6035.6, turn: 2.1, size: 0.6, tint: 0x2f9a4a, pale: 0.9 }, { name: 'coil', x: 1946.8, z: -6034.4, turn: 0.2, size: 1.1 },
+  { name: 'kayak', tint: 0x35b4e0, x: 1467.0, z: -6155.6, turn: 1.925, long: 3.4, over: 0.43, pale: 0.35 }, { name: 'kayak', tint: 0x1c5fc6, x: 1468.0, z: -6155.0, turn: 2.05, long: 3.4, over: 0.43, pale: 0.35 }, // laid upside down on the turf above Lower Town Quay (P297)
   ...PUNTS.map(([dye, x, z, turn, long]) => ({ name: 'drawnpunt', dye, turn, long, size: long / 4.25, pale: 0.35, x: x - Math.cos(turn) * long / 2, z: z - Math.sin(turn) * long / 2 })),
   // The old Zetor, in front of the barn by the road where the campsite's owners kept other things (Andy's own point on the map), and the campsite's Ford 1920 with its trailer at the
   // landward end of Lower Town Quay, clear of spring tides (docs/tractors.md). Their origins are under their (back) axles.
@@ -160,7 +161,7 @@ const MIDDLE = 60, BY = 28, LEAST = 0.7; // m: how far the middle one is drawn, 
 const base = import.meta.env?.BASE_URL ?? './';
 
 // How it lies: ends and sides on the ground beneath.
-export function lay({ x, z, turn, y, long, end = 0, up: lift = 0, size = 1, rise = 0, lean = 0 }, heightAt) {
+export function lay({ x, z, turn, y, long, end = 0, up: lift = 0, size = 1, rise = 0, lean = 0, over = 0 }, heightAt) { // over: how high it is, when it lies upside down
   const u = new THREE.Vector3(Math.cos(turn), 0, Math.sin(turn)), v = new THREE.Vector3(-u.z, 0, u.x), at = new THREE.Vector3(x, y ?? 0, z);
   u.y = rise; v.y = lean;
   if (y === undefined && !long) at.y = heightAt(x, z); // small things stand upright
@@ -169,6 +170,7 @@ export function lay({ x, z, turn, y, long, end = 0, up: lift = 0, size = 1, rise
     u.y = (fore - aft) / (a1 - a0); v.y = (h(a0, w) + h(a1, w) - h(a0, -w) - h(a1, -w)) / (4 * w); at.y = aft - u.y * a0;
   }
   u.normalize(); const up = new THREE.Vector3().crossVectors(v, u).normalize(); v.crossVectors(u, up); if (end) { const w = u.clone(); u.multiplyScalar(Math.cos(end)).addScaledVector(up, Math.sin(end)); up.multiplyScalar(Math.cos(end)).addScaledVector(w, -Math.sin(end)); }
+  if (over) { at.addScaledVector(up, over); up.negate(); v.negate(); }
   at.y += lift; return new THREE.Matrix4().makeBasis(u, up, v).setPosition(at).scale(new THREE.Vector3(size, size, size));
 }
 

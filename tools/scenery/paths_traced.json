@@ -224,11 +224,25 @@
    "roads": true,
    "paths": [
     {
+     "what": "The concrete drive's steep head by the road, cast in deep ribs (P725, P764)",
+     "kind": 8,
+     "instead": true,
+     "half": 2.1,
+     "line": [[1916.9, -6178.0], [1918.1, -6172.2]]
+    },
+    {
      "what": "The concrete drive, down between the hedges: 2.6 m wide beside the small sign in P780, with grass either side",
      "kind": 6,
      "instead": true,
      "half": 1.3,
-     "line": [[1916.8, -6176.5], [1918.2, -6171.5], [1919.1, -6167.0], [1919.7, -6160.0], [1920.8, -6150.0]]
+     "line": [[1918.1, -6172.2], [1919.1, -6167.0], [1919.8, -6159.3], [1920.3, -6155.0]]
+    },
+    {
+     "what": "Its last five metres, going under the sand of the wheel tracks: by eye",
+     "kind": 9,
+     "instead": true,
+     "half": 1.3,
+     "line": [[1920.3, -6155.0], [1920.8, -6150.0]]
     },
     {
      "what": "Below that two sandy wheel tracks with worn grass between, as in an older photograph (P957) looking down them",
