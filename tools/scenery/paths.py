@@ -3,7 +3,7 @@
 usage: paths.py WORKDIR OUTDIR   writes paths.json; after cover.py
 A path is [kind, half its width, x, z, x, z, ...] in decimetres. kind 0 trodden earth and turf, 1 pale granite gravel,
 2 made up (concrete, paving), 3 tarmac, 4 a track of two ruts with turf between, 5 bare sand through the dunes,
-6 a lane of pale concrete with crisp edges (St Martin's).
+6 a lane of pale concrete with crisp edges (St Martin's), 7 as 4, but the ruts worn down to pale sand.
 """
 import json
 import os
@@ -33,6 +33,7 @@ traced = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),
 known = unary_union([Polygon(p["seen"]) for p in traced] + [LineString(t["line"]).buffer(7) for p in traced for t in p["paths"]])
 roads = unary_union([LineString(t["line"]).buffer(8) for p in traced if p.get("roads") for t in p["paths"]])  # where it shows the roads too
 shown = unary_union([Polygon(p["seen"]) for p in traced if p.get("roads")])  # and the ground whose tracks it shows, all of them traced
+instead = unary_union([LineString(t["line"]).buffer(6, cap_style="flat") for p in traced for t in p["paths"] if t.get("instead")])  # what was there before the map's lane
 lines = [LineString(t["line"]) for p in traced for t in p["paths"]]
 rows = [[t["kind"], t["half"], LineString(t["line"])] for p in traced for t in p["paths"]]
 
@@ -60,7 +61,7 @@ for f in json.load(open(f"{WORK}/features.json"))["lines"]:
         lane = road not in ("track", "pedestrian") and st_martins(*f["pts"][0])
         if lane:
             kind = 6
-        rest = LineString(f["pts"]) if lane else LineString(f["pts"]).difference(roads.union(shown) if road == "track" else roads)
+        rest = LineString(f["pts"]).difference(instead) if lane else LineString(f["pts"]).difference(roads.union(shown) if road == "track" else roads)
         for line in rest.geoms if isinstance(rest, MultiLineString) else [rest]:
             if line.length > 3:
                 rows.append([kind, float(tags["width"]) / 2 if tags.get("width", "").replace(".", "").isdigit() else 1.5 if lane else ROADS[road], line])

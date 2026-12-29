@@ -106,7 +106,12 @@ for i, r in enumerate(found):
                 add = np.array([[*to, *r[-1 if last else 0, 2:]]])
                 r = found[i] = np.vstack([r, add] if last else [add, r])
                 joined += 1
+# Newer than the photograph a place is drawn from: x from, x to, z from, z to. The end of the hedge between the campsite's path and field on St Martin's (P957).
+GONE = [(1928, 1938.6, -6110, -6105)]
 for r in found:
+    r = r[~np.any([(r[:, 0] > a) & (r[:, 0] < b) & (r[:, 1] > c) & (r[:, 1] < d) for a, b, c, d in GONE], 0)]  # only ever the end of a run
+    if len(r) < 2:
+        continue
     runs.append(np.column_stack([r[:, :2] * 2, cell(ground, r[:, 0], r[:, 1]), r[:, 2:] * 10]).round().astype("<i2"))
     metres += LineString(r[:, :2]).length
 print("ends joined", joined)
@@ -149,4 +154,7 @@ for low, high, gap, kind in ((6, 40, 7, 0), (2.6, 6, 5, 0), (1.5, 2.6, 5, 2)):
     r = (h * 0.42).clip(1.2, 5.5) if kind == 0 else (h * 1.1).clip(1.6, 2.8)
     rows.append(np.column_stack([(i + 0.5 + X0) * 2, (j + 0.5 + Z0) * 2, ground[j, i], h * 10, r * 10, kinds]))
     print("trees", low, "to", high, "m:", len(j))
+later = np.array([t for p in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "trees_traced.json")))["places"] for t in p["trees"]])
+at = ((later[:, 1] - Z0).astype(int), (later[:, 0] - X0).astype(int))
+rows.append(np.column_stack([later[:, 0] * 2, later[:, 1] * 2, ground[at], later[:, 2] * 10, later[:, 3] * 10, later[:, 4]]))
 np.concatenate(rows).round().astype("<i2").tofile(f"{OUT}/trees.bin")
