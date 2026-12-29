@@ -109,7 +109,7 @@ cover[under & (seabed <= 0.28)] = C["rock"]          # weed: the game puts it on
 cover[under & (seabed > 0.28) & (seabed <= 0.6)] = C["weedy"]
 
 for a in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "ground_traced.json")))["areas"]:
-    cover[burn([Polygon([(x, -z) for x, z in a["ring"]])]) & ((cover != C["rock"]) | (a["kind"] in ("shingle", "paved", "sand", "wood")))] = C[a["kind"]]
+    cover[burn([Polygon([(x, -z) for x, z in a["ring"]])]) & ((cover != C["rock"]) | (a.get("over_rock", a["kind"] in ("shingle", "paved", "sand", "wood"))))] = C[a["kind"]]
 
 # The game bares any wild ground this low to the rock, as on a shore. Behind a bank it is pasture.
 cover[hollow & np.isin(cover, [C[k] for k in ("rough", "grass", "heath", "bracken", "dune", "rock")])] = C["field"]
