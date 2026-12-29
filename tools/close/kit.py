@@ -87,7 +87,7 @@ class Model:
         for s in (-1, 1):
             for k in range(5): a = k * 2 * math.pi / 5; self.turned([(0, 0.013), (0.014, 0.013), (0.016, 0.009)], V(at) + x * s * h * 0.45 + (y * math.cos(a) + z * math.sin(a)) * q * 0.28, x * s, rim, 6)
 
-    def done(self, looks):
+    def done(self, looks, crisp=False):  # crisp: a flat face stays flat up to its rounded edge (each corner looks the way its biggest face does)
         bm = bmesh.new()
         for me in self.parts: bm.from_mesh(me); bpy.data.meshes.remove(me)
         
@@ -95,7 +95,9 @@ class Model:
             if len(e.link_faces) == 2 and e.calc_face_angle(0) > 0.65: e.smooth = False
         me = bpy.data.meshes.new(self.name); bm.to_mesh(me); bm.free(); o = bpy.data.objects.new(self.name, me); bpy.context.scene.collection.objects.link(o)
         for name in self.mats: me.materials.append(surface(name, looks[name]))
-        bpy.context.view_layer.objects.active = o; o.select_set(True); return o
+        bpy.context.view_layer.objects.active = o; o.select_set(True)
+        if crisp: w = o.modifiers.new('crisp', 'WEIGHTED_NORMAL'); w.keep_sharp = True; w.weight = 100; bpy.ops.object.modifier_apply(modifier='crisp')
+        return o
 
 
 # ---- surfaces: each look is a function of a Paint, which returns colour, roughness, metal and height (m)

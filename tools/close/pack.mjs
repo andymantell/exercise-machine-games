@@ -11,6 +11,7 @@ import { MeshoptDecoder, MeshoptEncoder, MeshoptSimplifier } from 'meshoptimizer
 import { letters } from './letters.mjs';
 
 const FROM = process.argv[2], TO = fileURLToPath(new URL('../../public/models/close/', import.meta.url)), LITE = +(process.env.LITE || 5000), SMALL = +(process.env.SMALL || 256), PAINTED = !!process.env.PAINTED; // triangles; the picture the corners take their colour from
+// THIN: for leaves, seen from both sides
 Logger.DEFAULT_INSTANCE = new Logger(Logger.Verbosity.WARN);
 await Promise.all([MeshoptDecoder.ready, MeshoptEncoder.ready, MeshoptSimplifier.ready]); MeshoptSimplifier.useExperimentalFeatures = true;
 const io = new NodeIO().registerExtensions([EXTMeshoptCompression, KHRMeshQuantization, EXTTextureWebP]).registerDependencies({ 'meshopt.decoder': MeshoptDecoder, 'meshopt.encoder': MeshoptEncoder });
@@ -30,6 +31,10 @@ const panes = (doc, name) => {
 for (const name of process.argv.slice(3)) {
   const doc = await io.read(`${FROM}/${name}.glb`); await doc.transform(dedup(), weld(), prune());
   const node = doc.getRoot().listNodes().find((n) => n.getMesh()), prim = node.getMesh().listPrimitives()[0], mat = prim.getMaterial();
+  if (process.env.THIN) { // leaves take the light as the ground under them does, from both sides alike
+    const up = prim.getAttribute('NORMAL'), i = prim.getIndices(), a = i.getArray(), n = up.getArray().map((v, k) => (k % 3 === 1 ? 0.97 : v * 0.24)), both = new Uint32Array(a.length * 2);
+    both.set(a); for (let t = 0; t < a.length; t += 3) both.set([a[t], a[t + 2], a[t + 1]], a.length + t); up.setArray(new Float32Array(n)); i.setArray(both); mat.setDoubleSided(false);
+  }
   const P = prim.getAttribute('POSITION').getArray(), N = prim.getAttribute('NORMAL').getArray(), U = prim.getAttribute('TEXCOORD_0').getArray(), all = new Uint32Array(prim.getIndices().getArray());
 
   // The light one. Corners at one place facing much the same way are made one, with the mean of their colours, so that nothing holds the simplifier back.
