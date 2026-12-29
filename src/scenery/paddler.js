@@ -73,7 +73,7 @@ export class Paddler {
     const { skin } = look; add('torso', parts.torso, look.top);
     const v = vest(); add('torso', v.foam, look.vest); add('torso', v.web, look.web);
     for (const s of ['L', 'R']) {
-      add(`upper${s}`, parts.upperArm, skin, 'skin'); add(`upper${s}`, parts.sleeve, look.top); add(`fore${s}`, parts.foreArm, look.arms ?? skin, look.arms ? 'cloth' : 'skin'); add(`hand${s}`, parts.hand, skin, 'skin');
+      add(`upper${s}`, parts.upperArm, look.arms ?? skin, look.arms ? 'cloth' : 'skin'); add(`upper${s}`, parts.sleeve, look.top); add(`fore${s}`, parts.foreArm, look.arms ?? skin, look.arms ? 'cloth' : 'skin'); add(`hand${s}`, parts.hand, skin, 'skin');
       if (!seat.rim) { add(`thigh${s}`, parts.thigh, look.legs); add(`shin${s}`, parts.shin, look.legs); add(`foot${s}`, parts.foot, look.feet ?? '#1c1d20'); }
     }
     if (seat.rim) add('boat', skirt(seat.rim, seat), look.deck);
