@@ -69,7 +69,11 @@ const EXTRAS = { none: 'Incidental detail not checked yet', some: 'Incidental de
 const PLACED = { good: 'Lined up', rough: 'Lined up roughly', wait: 'Waiting to be lined up', none: 'Reference only' };
 const placedOf = (p) => (p.view ? (byAndy(p) || /rough/i.test(p.status || '') ? 'rough' : 'good') : /^(boat reference|set aside)/i.test(p.status || '') ? 'none' : 'wait');
 const linedWords = (p) => (!p.view ? '' : byAndy(p) ? 'lined up roughly by you' : /rough/i.test(p.status || '') ? 'lined up roughly' : 'lined up');
-const taken = () => photosAt ??= list().flatMap(([id, p]) => { const at = p.view?.eye ?? p.shot?.at; return at ? [{ id, p, x: at[0], z: p.view ? at[2] : at[1], way: p.view ? Math.atan2(at[3] - at[0], at[5] - at[2]) : p.shot.face === undefined ? null : Math.PI - p.shot.face * Math.PI / 180 }] : []; });
+const kept = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage[k] || 'null'); localStorage[k] = JSON.stringify(v); } catch { /* no store */ } return null; };
+// Photos kept only for reference stay out of the list, off the map, and out of the previous and next buttons, until ticked. A list that is about them, or about comments still to read, shows them anyway.
+const refs = $('refs'); refs.checked = !!kept('refs'); refs.onchange = () => { kept('refs', refs.checked); photosAt = null; hang3(); draw(); home(); };
+const listed = (p) => refs.checked || placedOf(p) !== 'none';
+const taken = () => photosAt ??= list().filter(([, p]) => listed(p)).flatMap(([id, p]) => { const at = p.view?.eye ?? p.shot?.at; return at ? [{ id, p, x: at[0], z: p.view ? at[2] : at[1], way: p.view ? Math.atan2(at[3] - at[0], at[5] - at[2]) : p.shot.face === undefined ? null : Math.PI - p.shot.face * Math.PI / 180 }] : []; });
 let photosAt = null, heaps = [];
 function thumb(id, p) {
   let i = small.get(id); if (i?.of === p.thumb) return i; i = new Image(); i.of = p.thumb; i.onload = draw; i.src = blob(p.thumb); small.set(id, i); return i;
@@ -402,7 +406,7 @@ $('lined').onclick = () => lineup(cur);
 $('three').onclick = () => three(!shown);
 $('pins3').onclick = () => { pinned = !pinned; $('pins3').classList.toggle('on', pinned); $('pins3').setAttribute('aria-pressed', pinned); $('pins3').textContent = pinned ? 'Hide the grades' : 'Show the grades'; pins3(); if (pinned) toast('Pink is poor, amber is fair, green is good. Red has a comment.'); };
 
-$('photos3').onclick = () => { hung = !hung; $('photos3').classList.toggle('on', hung); $('photos3').setAttribute('aria-pressed', hung); hang3(); draw(); const n = photos.size - taken().length; if (hung && n) toast(`${n} of your ${photos.size} photos are not lined up yet, so they have no place.`); };
+$('photos3').onclick = () => { hung = !hung; $('photos3').classList.toggle('on', hung); $('photos3').setAttribute('aria-pressed', hung); hang3(); draw(); const all = list().filter(([, p]) => listed(p)).length, n = all - taken().length; if (hung && n) toast(`${n} of your ${all} photos are not lined up yet, so they have no place.`); };
 
 function hint() {
   const t = sel && thing(sel), h = $('hint'), touch = matchMedia('(pointer:coarse)').matches;
@@ -593,7 +597,7 @@ function home() {
   $('sub').textContent = `Of the ${all.toLocaleString()} that can be seen from a boat within about 1.5 km, ${got.toLocaleString()} have a wall clear enough in a photo to read its windows, though ${bare.toLocaleString()} of those have a side nobody has. Another ${part.toLocaleString()} show only their colours or roof, or were read off a 360. Worked out from where each photo was taken.`;
   $('mine').hidden = !photos.size;
   const every = list(), many = (u) => every.filter(([, p]) => usedOf(p) === u).length, had = (u) => every.filter(([, p]) => extrasOf(p) === u).length, [what, pick] = $('usedby').value.split(' ');
-  const has = (id) => talk.onPhoto(id), fits = (id, p) => !pick || (what === 'comments' ? (pick === 'none' ? !has(id).length : pick === 'open' ? has(id).some((o) => o.state !== 'done') : has(id).some((o) => o.state === pick)) : (what === 'extras' ? extrasOf(p) : what === 'placed' ? placedOf(p) : usedOf(p)) === pick), shown1 = every.filter(([id, p]) => fits(id, p));
+  const has = (id) => talk.onPhoto(id), fits = (id, p) => !pick || (what === 'comments' ? (pick === 'none' ? !has(id).length : pick === 'open' ? has(id).some((o) => o.state !== 'done') : has(id).some((o) => o.state === pick)) : (what === 'extras' ? extrasOf(p) : what === 'placed' ? placedOf(p) : usedOf(p)) === pick), all1 = pick === 'open' || pick === 'look' || $('usedby').value === 'placed none', shown1 = every.filter(([id, p]) => fits(id, p) && (all1 || listed(p)));
   const put = (u) => every.filter(([, p]) => placedOf(p) === u).length;
   $('usedsum').textContent = `${put('good')} photos lined up, ${put('rough')} roughly, ${put('wait')} waiting to be, and ${put('none')} kept only for reference. Detail taken into the model: ${many('most')} photos used, ${many('some')} partly used, ${many('none')} not used yet. Incidental detail, such as parked boats: ${had('done')} done, ${had('some')} with some to bring in, ${had('none')} not checked yet.`;
   $('grid').replaceChildren(...shown1.map(([id, p]) => { const n = tally(covers.get(id)).all || of(id).length, open1 = has(id).filter((o) => o.state !== 'done').length; return make('button', { onclick: () => { walking = pick ? { ids: shown1.map((e) => e[0]), what: `in "${$('usedby').selectedOptions[0].textContent}"` } : null; open(id); } }, make('img', { src: blob(p.thumb), alt: p.note || p.name || 'Photo', loading: 'lazy' }), make('span', { className: n || p.view ? '' : 'no' }, make('i', { className: `u ${usedOf(p)}`, title: `${USED[usedOf(p)]}. ${EXTRAS[extrasOf(p)]}` }), make('b', { textContent: num(p) }), ' ', n || p.view ? `${p.year || yearOf(p) ? `${p.year || yearOf(p)}, ` : ''}${[linedWords(p), n && `${n} building${n > 1 ? 's' : ''}`].filter(Boolean).join(', ')}` : PLACED[placedOf(p)].toLowerCase(), open1 ? make('b', { className: 'talks', textContent: `, ${open1} comment${open1 > 1 ? 's' : ''}` }) : '')); }));
@@ -612,7 +616,7 @@ function shows(id) {
 }
 // Back and Next go through every photo, or those that the list was showing when this one was opened from it.
 let walking = null;
-const walk = () => { const some = walking?.ids.filter((id) => photos.has(id)); if (some?.includes(cur)) return some; walking = null; return list().map((e) => e[0]); };
+const walk = () => { const some = walking?.ids.filter((id) => photos.has(id)); if (some?.includes(cur)) return some; walking = null; return list().filter(([id, p]) => id === cur || listed(p)).map((e) => e[0]); };
 function info() {
   const p = photos.get(cur); if (!p) return; const all = of(cur), ids = walk(), at = ids.indexOf(cur), n = all.length; said();
   $('where').replaceChildren(make('b', { textContent: num(p) }), ` (${at + 1} of ${ids.length}${walking ? ` ${walking.what}` : ''})`); $('prev').disabled = at <= 0; $('next').disabled = at >= ids.length - 1; $('undo').disabled = !undos.length;
@@ -746,7 +750,6 @@ const arrive = async () => { if (went || !ready || !map) return; went = true; aw
 addEventListener('hashchange', follows);
 
 // Each link opens the page afresh, so the 3D view is put back as it was left: whether it was up, and where it looked from. `opening` stays set if it never came up, and then it is not tried again.
-const kept = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage[k] || 'null'); localStorage[k] = JSON.stringify(v); } catch { /* no store */ } return null; };
 async function back() {
   const last = kept('place'); if (last?.eye?.length === 6 && last.eye.every(Number.isFinite) && last.shown && !shown && !kept('opening')) {
     kept('opening', true); await three(true, null); if (world && shown) world.stand(last.eye);

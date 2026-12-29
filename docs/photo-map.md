@@ -45,7 +45,7 @@ Five collections in the page's own store, read with the artifact tools (`db_list
 For the review, once a photo's detail has been taken (Andy, 2026-12-28): **Comment on this photo** (or C), then click what was missed or drag a box
 round it, and say so. The photo stays in sight with the words under it, and on a lined-up photo the same mark stands at the same place in the 3D view beside
 it, as does the pointer. Saving one leaves the page ready for the next. "About the whole photo" needs no mark. Each has a letter that stays its own,
-so P226 B is the second comment on P226. The list of photos can show those with a comment open, those Claude has answered and those with none, and
+so P226 B is the second comment on P226. Photos kept only for reference (no `view`, and a `status` starting "Boat reference" or "Set aside") are out of the list and off the map unless the tickbox under Show is on (Andy, 2026-12-29); a link or a search for one still opens it. The list of photos can show those with a comment open, those Claude has answered and those with none, and
 the arrows then go through just these.
 
 - **Claude is not woken for each**, as a look through the photos makes many. They wait with `told` empty until Andy presses "Tell Claude about 5 comments"; that
