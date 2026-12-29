@@ -132,5 +132,5 @@ def photos(o, shots, name):  # drawn from where each photograph was taken, to la
     for shot, c, (x0, y0, x1, y1) in shots:
         if want and shot not in want: continue
         eye, to, f = V(c[:3]), V(c[3:6]), math.exp(c[6]); w, h = x1 - x0, y1 - y0; k = 1200 / w; picture(o, f'/tmp/s/{name}_{shot}.png', eye, to, 50, 64, 32, 1); s = bpy.context.scene; d = s.camera.data
-        d.sensor_width = 36; d.lens = f / w * 36; d.clip_end = 1000; d.shift_x, d.shift_y = ((x0 + x1) / 2 - c[7]) / w, (c[8] - (y0 + y1) / 2) / w; s.camera.matrix_world = Matrix.Translation(eye) @ ((to - eye).to_track_quat('-Z', 'Y').to_matrix().to_4x4() @ Matrix.Rotation(-c[9], 4, 'Z'))
+        d.sensor_fit = 'HORIZONTAL'; d.sensor_width = 36; d.lens = f / w * 36; d.clip_end = 1000; d.shift_x, d.shift_y = ((x0 + x1) / 2 - c[7]) / w, (c[8] - (y0 + y1) / 2) / w; s.camera.matrix_world = Matrix.Translation(eye) @ ((to - eye).to_track_quat('-Z', 'Y').to_matrix().to_4x4() @ Matrix.Rotation(-c[9], 4, 'Z'))
         s.render.resolution_x, s.render.resolution_y = (int(v * float(os.environ.get('PART', 1))) for v in (1200, h * k)); s.cycles.samples = 6; bpy.ops.render.render(write_still=True)
