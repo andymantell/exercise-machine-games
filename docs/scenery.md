@@ -325,7 +325,7 @@ occlusion with roughness and metal. The colours and shapes are read from one pho
 |---|---|
 | `kit.py` | shapes (boxes, beams, tubes, panes, tyres, sheets), the `Paint` tools surfaces are written with, baking, and a quick picture |
 | `looks.py` | the surfaces by name: boat paint, rust, galvanising, tarred boards, cement dash, roof sheets, lichen, canvas |
-| `building.py` | parts any building can use: walls of real stones on mortar, boarding, corrugated roofs |
+| `building.py` | parts any building can use: walls of real stones on mortar (`rag`: how ragged the stones' outlines are; `pointed`, `warm` and `lime` in `looks.py` colour them), boarding, corrugated roofs |
 | `hut.py`, `sheds.py`, `boats.py`, `kayak.py`, `skip.py`, `yard.py`, `trolley.py` (the gigs' launching trolley, from Andy's photograph P784, which also gave the place it stands) | the models |
 | `toilets.py`, `campsite.py` | St Martin's campsite: the toilet block, the old sign, the small sign, the boulders along the drive |
 | `dinghies.py`, `earthcliff.py` | the beach below St Martin's campsite: a Laser with her sail up and with it rolled, a small dinghy with her sail wound round the mast, a board; the cliff of orange earth, in lengths of 10 m that do for any such shore |
@@ -346,6 +346,7 @@ occlusion with roughness and metal. The colours and shapes are read from one pho
 | `BOARDS=1` before `pack.mjs` | for a boarded wall: the light version loses most of its boards, so the dark sheet behind takes their colour. Without it the long barn and the big shed at Middle Town were black on phones and from afar. `BOARDS=2` does it for stone walls and slates as well: with `LITE=15000` it is how the buildings of St Martin's are packed, so that doors, walls and roofs look the same from far off. `DOUBLE=1` is for one sheet of cloth seen from both sides (the dome tent) |
 | `compare.html` | every full model beside its light one, from two sides, under `npm run dev`: `/tools/close/compare.html?n=barn,toilets`. Look here after packing anything |
 | `flat.mjs`, after `flatten` in `kit.py` | the light and middle versions of a house of separate stones and slates, in place of `mid.mjs` and of the light one from `pack.mjs`: its plain shape wearing baked pictures of the stones (one picture for the light, three for the middle). Thinned from the full one, they lost most of their stones and slates. Name it in `test/close.test.js` |
+| `reflat.py` | the same plain shape and pictures for a building baked before, from its baked files, without baking it again; then `flat.mjs`. `LITE=15800` for one with many boards |
 | `mid.mjs` | `NAME-mid.glb`, for ordinary machines close to (put `LETTERS=0.012` before it for a thing with lettering, which is then kept whole): made from `NAME.glb`, up to about 16,000 triangles (more where a building will not simplify), with the same scanned surfaces in smaller pictures |
 
 To make one again: `pip install bpy`, `python fetch.py FOLDER`, then with `SCANS=FOLDER` `python yard.py cart` (add `look` for a quick picture instead), `python pictures.py /tmp/close cart`,
@@ -391,6 +392,11 @@ The tree grows by rule towards a crown of the size surveyed (`windtree`, and `wi
 gable from P751. The front of the store agrees with the map and the laser survey to about 10 cm, the house to about 30. **Judged:** the house's west end and what plants hide, the store's back and its
 chimney's height. The garden wall and the plants beside it and across the lane are placed from P288 by eye (`middletown` in `gardens.json`), with the bank's fuchsia and agapanthus from P833 of the 2010s; what kinds the shrubs
 are is a guess. Today's tall hedges there are left out (`GONE` in `plants.py`).
+Runs laid by hand from photographs are in `HAND` there: the hedge up to the Old Stable's corner (P730) and the tall one across the lane from it (P851).
+
+**Masonry.** Stones were too dark, too alike and set in black joints. The cause was the pictures: thousands of small pieces on a black ground, whose edges bled into the joints when seen small. A wall is now unwrapped as one piece (`mark` and `unwrap` in `kit.py`), its stones are cut ragged, and its pointing is pale and nearly flush. The barn by the campsite, the toilet block, the stone shelter, the old store and the Old Stable have it. `lanewall` and `lanewall2` (`shelter.py`) are heaped boulder walls for a lane's side (P721, P730).
+
+**Concrete.** Lanes and drives of concrete meet as one surface, ribbed across; kind 10 in `paths_traced.json` is a yard with square ends, floated smooth. The grass within a stride of a made lane is short (`grass.js`).
 
 Whatever stands in `PLACES` keeps the bracken 0.5 m off, and no grass grows under it: it is worn short for 1.6 m round (`stands`, painted into the grass's picture of heights).
 

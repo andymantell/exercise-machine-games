@@ -5,11 +5,11 @@ from boats import *
 DYE = (0.0, 0.7, 0.0)
 off = lambda p, q=1: (p.x, p.y * q, p.z)
 
-def jockey(m, h, K, axle, long, wheel='redhub', r=0.21, track=0.7):  # a launching trolley: two wheels under the boat's middle, a tube forward to a crossed handle
+def jockey(m, h, K, axle, long, wheel='redhub', r=0.21):  # a launching trolley: two wheels under the boat's middle, a tube forward to a crossed handle
     z = r + 0.02
-    m.tube([(axle, 0.08 - track, z), (axle, track - 0.08, z)], 0.021, 'galv', 12); m.tube([(axle, 0, z), (long * 0.72, 0, z + 0.03), (long + 0.02, 0, z - 0.02)], 0.021, 'galv', 12)
+    m.tube([(axle, -0.62, z), (axle, 0.62, z)], 0.021, 'galv', 12); m.tube([(axle, 0, z), (long * 0.72, 0, z + 0.03), (long + 0.02, 0, z - 0.02)], 0.021, 'galv', 12)
     for q in (1, -1):
-        m.tyre((axle, q * track, r), r, 0.1, rim=wheel); m.tube([(axle, q * 0.5, z), (long * 0.6, q * 0.05, z + 0.02)], 0.017, 'galv', 10); p = h.at(axle / h.L, 0.42); m.beam((axle - 0.16, q * p.y, p.z + K - 0.045), (axle + 0.16, q * p.y, p.z + K - 0.045), 0.07, 0.05, 'rubber', (0, -q * 0.5, 0.8)); m.tube([(axle, q * p.y, z), (axle, q * p.y, p.z + K - 0.06)], 0.017, 'galv', 10)
+        m.tyre((axle, q * 0.7, r), r, 0.1, rim=wheel); m.tube([(axle, q * 0.5, z), (long * 0.6, q * 0.05, z + 0.02)], 0.017, 'galv', 10); p = h.at(axle / h.L, 0.42); m.beam((axle - 0.16, q * p.y, p.z + K - 0.045), (axle + 0.16, q * p.y, p.z + K - 0.045), 0.07, 0.05, 'rubber', (0, -q * 0.5, 0.8)); m.tube([(axle, q * p.y, z), (axle, q * p.y, p.z + K - 0.06)], 0.017, 'galv', 10)
     m.tube([(long + 0.02, 0, z - 0.02), (long + 0.0, 0, 0.0)], 0.019, 'galv', 10); m.tube([(long + 0.02, 0, z - 0.02), (long + 0.1, 0, z + 0.44)], 0.02, 'galv', 12); m.tube([(long + 0.1, -0.26, z + 0.44), (long + 0.1, 0.26, z + 0.44)], 0.019, 'galv', 12)
     for q in (1, -1): m.tube([(long + 0.1, q * 0.15, z + 0.44), (long + 0.1, q * 0.28, z + 0.44)], 0.024, 'grip', 12)
 
@@ -43,7 +43,7 @@ def upturned():  # a dinghy lying keel up on two old timbers
     return m.done({'paint': L.gloss(DYE, 0.3, 0.12, 0.25, (0.5, 0.48, 0.42), 0.32), 'inside': L.inside((0.5, 0.5, 0.47)), 'rail': L.timber, 'slot': L.black, 'timber': L.timber})
 
 def rowdinghy():  # a white moulded dinghy with three thwarts and fenders along its sides, on a trolley with red wheels
-    m = Model('rowdinghy'); K = 0.27; h = Hull(3.2, 1.45, 0.86, (0.56, 0.53, 0.72), 0.12, 0.34, 2.35, 0.6); m.at = Matrix.Translation((0, 0, K)); skin(m, h, 'white', 'inside', 0.028, strakes=6, step=0.008, n=56); transom(m, h, 'white', 'inside', 0.04, dip=0.07)
+    m = Model('rowdinghy'); K = 0.36; h = Hull(3.2, 1.45, 0.86, (0.56, 0.53, 0.72), 0.12, 0.34, 2.35, 0.6); m.at = Matrix.Translation((0, 0, K)); skin(m, h, 'white', 'inside', 0.028, strakes=6, step=0.008, n=56); transom(m, h, 'white', 'inside', 0.04, dip=0.07)
     for q in (1, -1):
         rail(m, h, 0.016, 'navy', q, dz=0.004, out=0.012)
         rows = [[off(h.at(t, 1) + V((0, (0.0 if w else 0.01) - w, 0.016 + (0.0 if w else 0))), q) for w in (0.0, 0.035, 0.07)] for t in np.linspace(0.0, 0.93, 40)]; m.sheet(rows, 'white', 0.012, flip=q > 0)
@@ -54,7 +54,7 @@ def rowdinghy():  # a white moulded dinghy with three thwarts and fenders along 
     for x0, x1, z, shut in ((0.05, 0.48, 0.36, True), (1.25, 1.52, 0.34, False), (2.3, 2.62, 0.4, True)):
         rows = [[(x, width(h, x, z, 0.03) * w, z) for w in np.linspace(-1, 1, 9)] for x in np.linspace(x0, x1, 6)]; m.sheet(rows, 'inside', 0.02, flip=False)
         for x in ((x0, x1) if not shut else (x1,) if x0 < 1 else (x0,)): b = width(h, x, z, 0.035); c = width(h, x, 0.1, 0.03); m.slab([(x, -b, z - 0.01), (x, b, z - 0.01), (x, c, 0.08), (x, -c, 0.08)], (0.014, 0, 0), 'inside', 0)
-    m.at = Matrix(); jockey(m, h, K, 0.62, 3.2, r=0.19, track=0.82); e = h.at(0.96, 1); m.tube([(3.15, 0, e.z + K + 0.02), (3.24, 0.02, 0.9), (3.3, 0.03, 0.62), (3.28, -0.02, 0.4), (3.31, 0.0, 0.2)], 0.008, 'rope', 6)
+    m.at = Matrix(); jockey(m, h, K, 0.95, 3.2); e = h.at(0.96, 1); m.tube([(3.15, 0, e.z + K + 0.02), (3.24, 0.02, 0.9), (3.3, 0.03, 0.62), (3.28, -0.02, 0.4), (3.31, 0.0, 0.2)], 0.008, 'rope', 6)
     return m.done({'white': L.white, 'inside': L.inside((0.62, 0.62, 0.58), 0.35), 'navy': L.gloss((0.02, 0.03, 0.09), 0.2, 0.3, 0.2), 'fender': L.gloss((0.45, 0.46, 0.46), 0.3, 0.2, 0.1, rough=0.5), 'galv': L.galv, 'redhub': L.gloss((0.42, 0.012, 0.015), 0.2, 0.2, 0.2), 'rubber': L.rubber, 'grip': L.gloss((0.42, 0.012, 0.015), 0.2, 0.2, 0.2), 'rope': L.twine((0.05, 0.2, 0.22), (0.16, 0.42, 0.44))})
 
 def lumber():  # a heap of what is kept in case it comes in useful: masts, planks, a broken pallet, a rudder, a scrap of green net
