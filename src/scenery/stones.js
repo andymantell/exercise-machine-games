@@ -105,7 +105,7 @@ const COLOUR = /* glsl */ `
   // The gaps between blocks are dark, and so is a foot in its hollow.
   float over = vBlock.y, inn = mix(1.0, 0.16, smoothstep(0.10, -0.32, over) * smoothstep(0.75, 0.35, up)); inn *= mix(0.62, 1.0, smoothstep(-0.1, 0.55, over + 0.5 * max(up, 0.0))); inn *= 0.8 + 0.2 * smoothstep(-0.7, 0.3, up);
   c *= inn;
-  vec2 wash = washAt(vWorld, 1.0 - 0.6 * max(up, 0.0), broad, mid, uNoise, vec2(xz.x + xz.y, y)); float wet = max(wash.y, 0.75 * (1.0 - smoothstep(0.1, 0.9, y - uTide)));
+  vec2 wash = washAt(vWorld, 1.0 - 0.6 * max(up, 0.0), broad, mid, uNoise, vec2(xz.x + xz.y, y + 0.5 * (xz.x - xz.y))); float wet = max(wash.y, 0.75 * (1.0 - smoothstep(0.1, 0.9, y - uTide)));
   c = mix(c * (1.0 - 0.45 * wet), vec3(0.80, 0.82, 0.82), wash.x * 0.93); gRough = mix(mix(0.92, mix(0.72 + 0.28 * r2, r1, shore), close), 0.38, max(0.75 * wet, wrack * 0.7));
   gBump = mix(t2 * 1.2, t1 * 2.4, shore) * close * (1.0 - 0.6 * wrack) * (1.0 - wash.x); gBump += vec3(strand - 0.5, 0.0, fine.b - 0.5) * wrack * 0.9;
   diffuseColor.rgb = c;`;

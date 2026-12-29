@@ -96,7 +96,7 @@ float sunAt(vec3 p) {
 vec3 froth(vec2 f, float foam, float foot) {
   const mat2 M = mat2(0.819, 0.574, -0.574, 0.819); float l = log2(max(foot, 1e-3) * 256.0);
   float lace = textureLod(uFoamTex, f / 7.3, max(0.0, l - 2.87)).r * 0.55 + textureLod(uFoamTex, M * f / 2.3, max(0.0, l - 1.2)).r * 0.45, small = textureLod(uFoamTex, f / 1.6, max(0.0, l - 0.68)).g, tiny = textureLod(uFoamTex, M * f / 0.63, max(0.0, l + 0.67)).g;
-  float bubbles = 1.0 - (0.6 * small + 0.4 * tiny), full = 1.10 - foam * (0.80 + 0.28 * smoothstep(0.8, 1.0, foam)), body = smoothstep(full - 0.05, full + 0.33, lace + 0.08 * (bubbles - 0.5)), heap = smoothstep(0.30, 0.72, textureLod(uFoamTex, f / 0.93, max(0.0, l + 0.1)).b); body = sqrt(body);
+  float bubbles = 1.0 - (0.6 * small + 0.4 * tiny), full = 1.10 - foam * (0.72 + 0.30 * smoothstep(0.85, 1.0, foam)), body = smoothstep(full - 0.05, full + 0.33, lace + 0.08 * (bubbles - 0.5)), heap = smoothstep(0.30, 0.72, textureLod(uFoamTex, f / 0.93, max(0.0, l + 0.1)).b); body = sqrt(body);
   return vec3(body * (0.40 + 0.48 * heap + 0.12 * bubbles), smoothstep(0.02, 0.50, 0.55 * small + 0.45 * tiny) * (0.6 + 0.4 * heap), lace);
 }
 void main() {
@@ -286,12 +286,12 @@ void main() {
     if (close_ > 0.0) {
       // Close to, the foam is a layer lying on the water, some centimetres thick: the look goes in through its top and meets
       // its side, it has a shadow beside it, and it is made of bubbles.
-      float deep_ = mix(0.012, 0.050, smoothstep(0.35, 1.0, foam)) * mix(0.6, 1.0, sand), up = 1.0; vec2 f1 = f, in_ = -V.xz / max(V.y, 0.22) * deep_; vec3 h = froth(f - in_, foam, fp);
+      float deep_ = mix(0.006, 0.034, smoothstep(0.45, 1.0, foam)) * mix(0.6, 1.0, sand), up = 1.0; vec2 f1 = f, in_ = -V.xz / max(V.y, 0.22) * deep_; vec3 h = froth(f - in_, foam, fp);
       vec2 f0 = f - in_;
       for (int i = 0; i < FROTH; i++) { if (h.x >= up) break; float over_ = up - h.x; up -= 1.0 / float(FROTH); f1 = f0 + in_ * (1.0 - up); h = froth(f1, foam, fp); if (h.x >= up) { up += (h.x - up) / (h.x - up + over_) / float(FROTH); f1 = f0 + in_ * (1.0 - up); h = froth(f1, foam, fp); break; } }
       float a = smoothstep(0.02, 0.30, h.x); vec2 e = vec2(max(0.004, fp * 1.2), 0.0);
       lump = vec2(froth(f1 + e.xy, foam, fp).x - h.x, froth(f1 + e.yx, foam, fp).x - h.x) * deep_ / e.x; lump *= min(1.0, 1.0 / max(length(lump), 1e-3)) * close_;
-      shade = close_ * smoothstep(0.05, 0.6, froth(f + uSunDir.xz / max(uSunDir.y, 0.25) * deep_ * 0.8, foam, fp).x) * (1.0 - a); pit = mix(0.5, h.y, close_); k = mix(k, a, close_ * mix(0.6, 1.0, sand));
+      shade = close_ * smoothstep(0.05, 0.6, froth(f + uSunDir.xz / max(uSunDir.y, 0.25) * deep_ * 0.8, foam, fp).x) * (1.0 - a); pit = mix(0.5, h.y, close_); a *= mix(0.42, 1.0, smoothstep(0.30, 0.80, h.x)) * mix(0.62, 1.0, smoothstep(0.10, 0.55, h.y)); k = mix(k, a, close_ * mix(0.6, 1.0, sand)); // thin foam, and the middles of its bubbles, let the water show through
       // Its very front goes forward in lobes.
       if (!deep) lobes = 1.0 - (1.0 - smoothstep(-0.08, 0.10, h.x - 0.80 * (1.0 - smoothstep(0.0, 0.055, film)))) * close_ * sand * smoothstep(0.6, 0.9, foam); }
     col *= 1.0 - 0.45 * shade;
