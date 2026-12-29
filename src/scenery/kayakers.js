@@ -32,10 +32,14 @@ export const KAYAKS = {
   tekno: { hips: [0.985, 0.17], deck: '#17181a', paddle: 'red', rate: 0.5, waggle: 0.1 }, charleston: { hips: [2.06, 0.16], deck: '#6c7074', paddle: 'orange', rate: 0.42, waggle: 0.02 },
   freedom: { hips: [1.63, 0.262], feet: { x: 2.40, y: 0.24, z: 0.17 }, paddle: 'white', rate: 0.42, waggle: 0.025 }, dancer: { hips: [1.66, 0.155], deck: '#1b1c1f', paddle: 'navy', rate: 0.45, waggle: 0.035 },
 };
-// Who goes out together, and in what
+// Who goes out together, and in what: the only groups there are. The orange boat's paddler goes with any of the others; without that one, only the yellow and the white boat go out, as a pair.
+// The white boat and the blue one change hands. Four boats, so never more than four people.
 export const TRIPS = [
-  { tekno: 'cap', charleston: 'shades' }, { freedom: 'greenhat', charleston: 'shades' }, { freedom: 'wetsuit', charleston: 'shades' }, { dancer: 'wetsuit', tekno: 'cap' },
-  { tekno: 'cap', charleston: 'shades', freedom: 'wetsuit', dancer: 'whitehat' },
+  { tekno: 'cap', charleston: 'shades' }, { freedom: 'greenhat', charleston: 'shades' }, { tekno: 'cap', freedom: 'wetsuit' }, { tekno: 'cap', dancer: 'wetsuit' },
+  { tekno: 'cap', charleston: 'shades', freedom: 'wetsuit', dancer: 'whitehat' }, { tekno: 'cap', dancer: 'whitehat' }, { tekno: 'cap', freedom: 'wetsuit', dancer: 'whitehat' }, { tekno: 'cap', freedom: 'greenhat' },
+  { tekno: 'cap', charleston: 'shades', freedom: 'greenhat' }, { tekno: 'cap', charleston: 'shades', freedom: 'wetsuit' }, { tekno: 'cap', charleston: 'shades', dancer: 'whitehat' },
+  { tekno: 'cap', freedom: 'greenhat', dancer: 'wetsuit' }, { tekno: 'cap', freedom: 'greenhat', dancer: 'whitehat' },
+  { tekno: 'cap', charleston: 'shades', freedom: 'greenhat', dancer: 'wetsuit' }, { tekno: 'cap', charleston: 'shades', freedom: 'greenhat', dancer: 'whitehat' },
 ];
 
 // A way by water through these places in turn, over ground at least DEEP under this level; null if there is none. Points about 4 m apart.

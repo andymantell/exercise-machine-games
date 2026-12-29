@@ -26,6 +26,13 @@ test('every trip has a boat and a paddle for each person, and nobody is in two',
   for (const t of TRIPS) { const who = Object.values(t); assert.ok(who.length > 1); assert.equal(new Set(who).size, who.length); for (const [b, p] of Object.entries(t)) assert.ok(PEOPLE[p] && PADDLES[KAYAKS[b].paddle], `${b} ${p}`); }
 });
 
+test('only the groups there are go out: with the orange boat, or the yellow and white pair', () => {
+  const groups = TRIPS.map((t) => Object.values(t).sort().join()), others = ['shades', 'greenhat', 'wetsuit', 'whitehat'];
+  const real = Array.from({ length: 15 }, (_, i) => ['cap', ...others.filter((_, k) => (i + 1) & (1 << k))]).filter((g) => !['greenhat', 'wetsuit', 'whitehat'].every((p) => g.includes(p))); // three people, two boats
+  assert.deepEqual([...new Set(groups)].sort(), [...real, ['greenhat', 'shades']].map((g) => g.sort().join()).sort());
+  for (const t of TRIPS) { assert.ok(!t.tekno || t.tekno === 'cap'); assert.ok(!t.charleston || t.charleston === 'shades'); assert.ok(!t.dancer || t.dancer !== 'greenhat'); }
+});
+
 test('they keep to water deep enough for them at any tide, and clear of the races; at low tide they stay ashore', async () => {
   const at = await land, courses = COURSES.map((d) => new Course(d));
   for (const level of [2.9, 1.5, 0.5, 0, -0.3]) for (const n of [0, 1, 2]) {
