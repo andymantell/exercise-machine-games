@@ -36,9 +36,9 @@ export const CONDITIONS = Object.fromEntries(Object.entries(presets).map(([id, c
 
 // Conditions as one short word for a web address, and back: how a comment made in a live sea finds that sea again.
 // as:wind speed,from,hs,cloud,visibility,rain:swell hs,tp,from,spread:...
-export const seaWord = (c) => `as:${[c.wind.speed, c.wind.from, c.wind.hs ?? '', c.cloud, c.visibility, c.rain].join()}${c.swell.map((s) => `:${[s.hs, s.tp, s.from, s.spread ?? 35].join()}`).join('')}`;
+export const seaWord = (c) => `as${c.live ? `@${c.date}T${c.time.replace(':', '.')}` : ''}:${[c.wind.speed, c.wind.from, c.wind.hs ?? '', c.cloud, c.visibility, c.rain].join()}${c.swell.map((s) => `:${[s.hs, s.tp, s.from, s.spread ?? 35].join()}`).join('')}`;
 export function seaFrom(word) {
-  if (!word?.startsWith('as:')) return CONDITIONS[word] ?? null;
-  const [w, ...t] = word.slice(3).split(':').map((p) => p.split(',').map((v) => (v === '' ? undefined : +v)));
-  return { name: 'As it was', wind: { speed: w[0], from: w[1], hs: w[2] }, swell: t.map(([hs, tp, from, spread]) => ({ hs, tp, from, spread })), cloud: w[3], visibility: w[4], rain: w[5], date: CONDITIONS.light.date, time: CONDITIONS.light.time };
+  const as = /^as(?:@(\d{4}-\d\d-\d\d)T(\d\d)\.(\d\d))?:/.exec(word); if (!as) return CONDITIONS[word] ?? null; // a live sea keeps its hour, for the sun
+  const [w, ...t] = word.slice(as[0].length).split(':').map((p) => p.split(',').map((v) => (v === '' ? undefined : +v)));
+  return { name: 'As it was', wind: { speed: w[0], from: w[1], hs: w[2] }, swell: t.map(([hs, tp, from, spread]) => ({ hs, tp, from, spread })), cloud: w[3], visibility: w[4], rain: w[5], ...(as[1] ? { live: true, date: as[1], time: `${as[2]}:${as[3]}` } : { date: CONDITIONS.light.date, time: CONDITIONS.light.time }) };
 }

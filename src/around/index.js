@@ -92,12 +92,13 @@ export class Around {
 
   // place: as debug/fly.js where() gives it. scene: an id, begun at `at` (0 to 1) and held there.
   // height (m from mean sea level) and time ('HH:MM'): the tide and the hour to begin with, or as they are.
-  begin({ place = START, scene = null, at = null, height = null, time = null } = {}) {
+  begin({ place = START, scene = null, at = null, height = null, time = null, pace = null, panel = true } = {}) {
     if (this.on) return; this.on = true; const { ui, air } = this, sky = this.enter(), list = this.weathers(); document.body.classList.add('around');
-    this.fly.brief = true; this.fly.pace(40); this.fly.begin(place); this.ui.all.hidden = false; this.menu(true);
-    if (!list.some((w) => w.id === sky.id)) list.unshift({ id: '', name: sky.conditions.name });
+    this.fly.brief = true; this.fly.pace(pace || 40); this.fly.begin(place); this.ui.all.hidden = false; this.menu(panel);
+    if (!list.some((w) => w.id === sky.id)) list.unshift({ id: sky.id ?? '', name: sky.conditions.name });
     ui.weather.replaceChildren(...list.map((w) => new Option(w.name, w.id))); ui.weather.value = sky.id ?? ''; air.begin({ ...sky, height, time });
     const s = SCENES.find((q) => q.id === scene); if (s) { this.open(s); if (at !== null) { this.u = Math.min(1, Math.max(0, +at || 0)); this.playing = false; } }
+    if (!panel) this.menu(false);
   }
   end() {
     if (!this.on) return; this.close(false); this.on = false; this.air.end(); Object.assign(this.fly.pad, { x: 0, y: 0, z: 0 });
@@ -139,5 +140,5 @@ export class Around {
 
   // The switches that bring it back as it is.
   stand() { if (!this.on) return {}; const { base, time } = this.air;
-    return { around: 1, tide: 'day', date: base.date.slice(5), time: time ?? base.time, height: this.air.level.toFixed(2), ...(this.scene ? { scene: this.scene.id, at: this.u.toFixed(4) } : {}) }; }
+    return { around: 1, tide: 'day', date: base.date, time: time ?? base.time, height: this.air.level.toFixed(2), ...(this.scene ? { scene: this.scene.id, at: this.u.toFixed(4) } : {}), ...(this.ui.menu.hidden ? { panel: 0 } : {}) }; }
 }
