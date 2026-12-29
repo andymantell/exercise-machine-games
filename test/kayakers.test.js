@@ -13,7 +13,7 @@ import FIT from '../src/scenery/kayaks-fit.js';
 import { Paddler } from '../src/scenery/paddler.js';
 
 const reader = MeshoptDecoder.ready.then(() => new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.decoder': MeshoptDecoder }));
-const land = Heights.load(async (name) => new Response(await readFile(new URL(`../public/scilly/${name}`, import.meta.url)))).then(async (map) => { await map.want(1950, -5750, 500); for (const p of Object.values(PLACES)) for (const [x, z] of p.beside ?? [[p.x, p.z]]) await map.want(x, z, 120); return (x, z) => map.at(x, z); });
+const land = Heights.load(async (name) => new Response(await readFile(new URL(`../public/scilly/${name}`, import.meta.url)))).then(async (map) => { await map.want(1950, -5750, 500); map.maxFine = 400; for (const p of Object.values(PLACES)) for (const [x, z] of p.by ?? [[p.x, p.z]]) await map.want(x, z, 250); return (x, z) => map.at(x, z); });
 
 test('the kayaks have the makers\' lengths and beams, and float on the weight aboard', () => {
   for (const [name, long, beam] of [['tekno', 2.06, 0.62], ['charleston', 4.55, 0.63], ['freedom', 4.0, 0.78], ['dancer', 3.53, 0.61]]) {
@@ -38,15 +38,15 @@ test('every trip starts from the campsite beach, over water deep enough at any t
   for (const level of [2.9, 1.5, 0.5, 0, -0.3]) for (const [name, to] of Object.entries(PLACES)) {
     const t = trip(at, level, name), [a, b] = edge(at, level), { way } = t ?? {}; assert.ok(way, `a way to ${name} at ${level}`); assert.ok(Math.hypot(way[0][0] - a, way[0][1] - b) < 1);
     for (const [x, z] of way) { assert.ok(level - at(x, z) > 0.1, `${(level - at(x, z)).toFixed(2)} m at ${x.toFixed(0)}, ${z.toFixed(0)}, to ${name}, tide ${level}`); for (const [mx, mz, r] of moorings) assert.ok(Math.hypot(x - mx, z - mz) > r, `${name} through the moorings`); }
-    if (to.beside) { assert.ok(Math.hypot(way.at(-1)[0] - a, way.at(-1)[1] - b) < 1); assert.ok(t.rest > 300 && t.rest < way.length * 4 - 300, `${name}: ${t.rest}`); }
+    if (to.by) { assert.ok(Math.hypot(way.at(-1)[0] - a, way.at(-1)[1] - b) < 1); assert.ok(t.rest > 300 && t.rest < way.length * 4 - 300, `${name}: ${t.rest}`); to.by.forEach(([x, z], i) => { const p = way[t.marks[i] / 4]; assert.ok(Math.hypot(p[0] - x, p[1] - z) < 30 && (!i || t.marks[i] > t.marks[i - 1]), `${name} by ${x}, ${z}`); }); }
     else { const [x, z] = hauled(at, level, to); assert.ok(at(x, z) > level + 0.1 && at(x, z) < level + 2.2, `${name}: ${at(x, z).toFixed(1)} at ${level}`); }
   }
   for (const name in PLACES) assert.equal(trip(at, -2.5, name), null); assert.ok(edge(at, 2)[1] < edge(at, 0)[1]); // the tide comes up the beach
 });
 
 test('the Eastern Isles, Tean and the ledges are the usual trips, St Mary\'s and Tresco now and then, and there is always one clear of a race', async () => {
-  const at = await land, often = (...names) => names.reduce((s, n) => s + PLACES[n].often, 0), ledges = Object.keys(PLACES).filter((n) => PLACES[n].beside), rare = often('mary', 'tresco');
-  for (const usual of [often('ganilly', 'arthur'), often('tean'), often(...ledges)]) assert.ok(usual > rare);
+  const at = await land, often = (...names) => names.reduce((s, n) => s + PLACES[n].often, 0), rare = often('mary', 'tresco'), isles = often('isles', 'arthurs'), landing = often('ganilly', 'arthur');
+  for (const usual of [isles + landing, often('pool', 'tean'), often('rounds', 'moths', 'pigs', 'parks', 'wra', 'higher', 'guthers')]) assert.ok(usual > rare); assert.ok(isles > 3 * landing); // mostly in among them and round them
   for (const c of COURSES.map((d) => new Course(d))) assert.ok(Object.keys(PLACES).filter((n) => PLACES[n].often && trip(at, 1, n).way.every(([x, z]) => c.project(x, z).d > 150)).length > 5, c.def.id);
 });
 
@@ -58,16 +58,16 @@ const outing = async (place, tide, minutes, each) => {
 };
 
 test('they go there, rest or land, and come home to the campsite beach, without a jump', async () => {
-  for (const [place, tide] of [['moths', () => 1], ['parks', () => 1], ['ganilly', () => 1], ['ganilly', (t) => 2 - t / 2400]]) {
+  for (const [place, tide] of [['moths', () => 1], ['isles', (t) => 1.6 - t / 4000], ['parks', () => 1], ['ganilly', () => 1], ['ganilly', (t) => 2 - t / 2400]]) {
     const states = [], last = {}; let rested = 0, apart = 9;
-    await outing(place, tide, 105, ({ day, boats }, t) => {
-      if (states.at(-1) !== day.state) { states.push(day.state); if (['landed', 'waiting', 'ashore'].includes(day.state)) for (const b of boats) delete last[b.name]; if (states.length === 4 && !PLACES[place].beside) for (const b of boats) delete last[b.name]; }
+    await outing(place, tide, 125, ({ day, boats }, t) => {
+      if (states.at(-1) !== day.state) { states.push(day.state); if (['landed', 'waiting', 'ashore'].includes(day.state)) for (const b of boats) delete last[b.name]; if (states.length === 4 && !PLACES[place].by) for (const b of boats) delete last[b.name]; }
       if (day.state === 'out' && day.pace < 0.02) rested += 0.25;
       if (day.state === 'out') for (const b of boats) { if (last[b.name] && b.v !== 0) assert.ok(Math.hypot(b.x - last[b.name][0], b.z - last[b.name][1]) < 1.6, `${b.name} jumps ${Math.hypot(b.x - last[b.name][0], b.z - last[b.name][1]).toFixed(1)} m on the way to ${place}, ${t} s`); last[b.name] = [b.x, b.z]; }
       if (day.state === 'out' && day.s > 20 && day.s < day.long - 20) for (const b of boats) for (const c of boats) if (b.i < c.i) apart = Math.min(apart, Math.hypot(b.x - c.x, b.z - c.z));
     });
-    assert.deepEqual(states.slice(0, PLACES[place].beside ? 3 : 5), PLACES[place].beside ? ['waiting', 'out', 'waiting'] : ['waiting', 'out', 'landed', 'out', 'waiting'], `${place}: ${states}`);
-    assert.ok(apart > 1.1, `${place}: ${apart.toFixed(2)} m between two boats`); if (PLACES[place].beside) assert.ok(rested > 120, `rested ${rested} s`);
+    assert.deepEqual(states.slice(0, PLACES[place].by ? 3 : 5), PLACES[place].by ? ['waiting', 'out', 'waiting'] : ['waiting', 'out', 'landed', 'out', 'waiting'], `${place}: ${states}`);
+    assert.ok(apart > 1.1, `${place}: ${apart.toFixed(2)} m between two boats`); if (PLACES[place].by) assert.ok(rested > 120, `rested ${rested} s`);
   }
 });
 
