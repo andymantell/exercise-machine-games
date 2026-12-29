@@ -80,6 +80,14 @@ const SURPRISE = { helm: [0.22, 0.72, 10.6 - 7.145, 0, 1], seats: [
   ...[-1.0, -0.5, 0.5, 1.0].map((x) => [x, 0.72, 3.99 - 7.145, 0, 0]), ...[-1.05, -0.35, 0.3, 1.0].map((x) => [x, 0.72, 8.24 - 7.145, Math.PI, 0]),
   ...[5.85, 6.35, 6.85, 7.25].flatMap((at) => [1, -1].map((s) => [0.42 * s, 0.815, at - 7.145, 1.57 * s, 0])), ...[8.75, 9.25, 9.8].flatMap((at) => [1, -1].map((s) => [0.28 * s, 1.0, at - 7.145, 1.57 * s, 0])),
 ] };
+// Firethorn's: on the benches round her after deck and on the hatch in the middle of it; in the cabin, down each side facing in and back to back in the middle; before the cabin, and down each side of the bow. The skipper sits at the wheel.
+// The benches in the cabin, and most of the after deck, are judged
+const FIRETHORN = { helm: [0, 2.72, 7.56 - 9, 0, 0], seats: [
+  ...[1, -1].flatMap((s) => [[1.44, 2.1], [1.94, 2.17], [2.43, 2.22], [2.93, 2.27], [3.42, 2.31], [3.92, 2.34], [4.42, 2.37]].map(([at, y]) => [y * s, 1.42, at - 9, -1.57 * s, 0])),
+  ...[2.6, 3.25, 3.9].flatMap((at) => [1, -1].map((s) => [0.48 * s, 1.34, at - 9, 1.57 * s, 0])), ...[-1.05, 1.05].map((x) => [x, 1.42, 5.85 - 9, Math.PI, 0]),
+  ...[9.6, 10.15, 10.7, 11.25, 11.8, 12.35, 12.9].flatMap((at) => [1, -1].flatMap((s) => [[(1.62 - (at - 8.2) * 0.075 - 0.34) * s, 1.17, at - 9, -1.57 * s, 0], [0.24 * s, 1.17, at - 9, 1.57 * s, 0]])),
+  ...[-0.75, -0.25, 0.3, 0.8].map((x) => [x, 1.42, 14.03 - 9, 0, 0]), ...[1, -1].flatMap((s) => [[14.75, 1.4, -1.2], [15.25, 1.17, -1.1], [15.7, 0.92, -1.0]].map(([at, y, turn]) => [y * s, 1.42, at - 9, turn * s, 0])),
+] };
 // Osprey's: on the benches down each side of her well and across her stern, facing in, and on the boxes down the middle, facing out; a few standing, some under the roof behind the wheelhouse; the helmsman at the wheel inside.
 // The benches are judged. She may carry ninety-three
 const OSPREY = { helm: [-0.45, 1.37, 11.1 - 7.4, 0, 1], seats: [
@@ -289,8 +297,14 @@ export const FERRIES = [
     [SMBA, K50, SIMPLON, RACE('GAGE_221')], ['dims.draught', 'liveries: how she looked before and after 2008', 'model: the benches in her well, the back and inside of her wheelhouse, the console and ladder of the deck above, what is under water'],
     'Jeremy Phillips\'s boat in July 2008, for 100 passengers. Drawn from two photographs of that month and an older one, solved together.'),
     model: { url: 'models/close/meridian-lite.glb', fine: 'models/close/meridian.glb' }, seats: MERIDIAN },
-  ferry('firethorn', 'Firethorn of Bryher', 1991, 'Chapman and Hewitt, Wadebridge', 'Bryher', 1991, null, D(18.0, 5.6, 1.3), 'firethorn', [[1991, null, 'blue, white upperworks']],
-    ['https://www.vesselfinder.com/vessels/details/235003726', SIMPLON], ['dims.draught', 'service', 'liveries.0.from']),
+  { ...ferry('firethorn', 'Firethorn of Bryher', 1991, 'Chapman and Hewitt, Wadebridge', 'Bryher', 1991, null, D(18.0, 5.6, 1.3), 'firethorn', [],
+    ['https://www.vesselfinder.com/vessels/details/235003726', 'https://www.geograph.org.uk/photo/3446754', 'https://www.geograph.org.uk/photo/1968528', 'https://www.flickr.com/photos/traumahawk/20786996320/'],
+    ['dims.draught', 'service', 'liveries.0.from: the light blue is seen from 2005', 'liveries.2.from: seen in 2022, dark blue in October 2015', 'model: her cabin and wheelhouse inside, much of her after deck, what is under water'],
+    'A steel boat. Drawn from eight photographs of 2010 to 2022 solved together.'),
+    model: { url: 'models/close/firethorn-late-lite.glb', fine: 'models/close/firethorn-late.glb' }, seats: FIRETHORN, liveries: [
+      { from: 1991, to: 2009, name: 'light blue', url: 'models/close/firethorn-early-lite.glb', fine: 'models/close/firethorn-early.glb' },
+      { from: 2010, to: 2018, name: 'dark blue', url: 'models/close/firethorn-2012-lite.glb', fine: 'models/close/firethorn-2012.glb' },
+      { from: 2019, to: null, name: 'bright blue, blue band over the screens' }] },
 
   // --- Smaller launches that came to watch
   { ...ferry('springfield', 'Springfield', null, null, null, 1990, 1999, D(9.0, 3.0, 0.8), 'springfield', [[1990, 1999, 'white, green lines']],
