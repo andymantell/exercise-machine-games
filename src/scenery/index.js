@@ -84,7 +84,7 @@ export async function createScenery(ctx, geography) {
     lifeboat.update(camera, sea, time, ctx.year); kayakers.update(camera, dt, sea, time);
     plants.update(camera); rocks.update(camera, stones); stones?.update(camera);
     built.begin(ctx.year); built.update(camera); // the photo map changes the year
-    grass?.update(camera); bracken?.update(camera); close.update(camera);
+    grass?.update(camera); bracken?.update(camera); close.update(camera, sea?.conditions?.date);
     ctx.env.shade.update(ctx.renderer, camera, [group, geography.group], ctx.query.has('shot'));
   } };
 }
