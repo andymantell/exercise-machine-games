@@ -21,6 +21,7 @@ import { sceneryMaterial } from './material.js';
 import { createLifeboat } from './lifeboat.js';
 import { Mesh } from './mesh.js';
 import { createPlants } from './plants.js';
+import { quaysOf, skin } from './quays.js';
 import { carver } from '../scilly/carve.js';
 import { FEET } from './made/feet.js';
 import { createRocks } from './rocks.js';
@@ -52,6 +53,12 @@ export async function createScenery(ctx, geography) {
   for (const g of [plants.group, rocks.group]) g.traverse((o) => { if (o.isMesh) o.castShadow = o.receiveShadow = true; });
   plants.close.traverse((o) => { o.castShadow = false; });
   const stones = geography.setStones && await createStones(ctx); if (stones) { stones.loose = rocks.loose; geography.setStones(stones); group.add(stones.group); }
+  for (const q of quaysOf(quayFile, ctx.year ?? 9999)) {
+    const s = skin(q); if (!s) continue;
+    const g = new THREE.BufferGeometry(); for (const [k, v] of Object.entries(s)) g.setAttribute(k, new THREE.Float32BufferAttribute(v, k === 'uv' ? 2 : 3));
+    const map = await new THREE.TextureLoader().loadAsync(new URL('scenery/quay-wall.webp', new URL(import.meta.env?.BASE_URL ?? '/', location.href)).href); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 8;
+    const wall = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ map, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 })); wall.receiveShadow = true; wall.name = 'quay wall'; group.add(wall);
+  }
   geography.setMaterial?.(ground);
   geography.setCarve?.(carver([...quayFile.quays, ...FEET], geography.heightAt));
   const close = await createClose(ctx, geography.heightAt); group.add(close.group);

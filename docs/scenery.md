@@ -52,6 +52,10 @@ Made one at a time. Positions, plans and heights are off the LiDAR and OpenStree
 | Power station chimney | a 1 MW set "requiring a larger chimney" was agreed in September 1971 (SWEB chronology, wpehs.org.uk supplement 28); a photograph of 1972 has no chimney, so it is shown from 1973 | 32 m, give or take 2, **measured on a photograph** against the church and Buzza Tower |
 | Telegraph masts | | heights and the year 1970 are **estimated** |
 
+**Old concrete** (path kinds 6, 8 and 9 in ground.js) is ribbed across where it was tamped, laid in bays with moss in the joints, cracked and dirty at its
+edges, after the lane and the campsite's drive on St Martin's (P721, P725, P764). Kind 8 is a drive's steep head with deep ribs, 9 its end going under sand.
+The spacing of ribs and bays and where the cracks run are **by eye**.
+
 ## Quays (`src/scenery/quays.js`, `tools/scenery/quays.py`)
 
 Outlines traced on the LiDAR, deck heights measured from it. St Mary's Quay is about 25 m shorter before 2015, when it was extended
@@ -65,7 +69,8 @@ Lower Town Quay is made from photographs of its deck and its sides: pale concret
 grooves are, where their slant changes, and the rings' places along the edge are **by eye**. The land beside any quay is drawn in half
 metre squares close to (`finer` in `src/scilly/mesh.js`), so that a beach meets a wall in a line and not in teeth.
 Its mooring irons sit in cutouts let into the edge (`irons` in quays.json: metres along the west edge, **by eye**), and its walls
-are cast concrete with pour lines, rust below the irons and weed near the water. The bank south of its head is turf with boulders
+are cast concrete with a pour line, runs, rust below the irons and weed near the water: a painted skin (`tools/scenery/quay_wall.py`,
+`skin` in quays.js) read off P78 as far as 31 m along, a **guess** from there out. The bank south of its head is turf with boulders
 along its foot, off two photographs (P297, P860); which boulder lies where is a **guess**.
 
 ## What walls and roofs are made of
