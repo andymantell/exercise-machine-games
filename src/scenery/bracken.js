@@ -128,11 +128,14 @@ function material(env, { colour, noise }, reach) {
   return m;
 }
 
-export async function createBracken(ctx, heightAt, stands, stones) {
+// On the deck of a quay: the cover map is too coarse to tell one from the dune beside it.
+export const onDeck = (quays, x, z) => quays.some(({ ring }) => ring.reduce((is, [a, b], i) => { const [c, d] = ring.at(i - 1); return (b > z) !== (d > z) && x < (c - a) * (z - b) / (d - b) + a ? !is : is; }, false));
+
+export async function createBracken(ctx, heightAt, stands, stones, quays = []) {
   const pictures = await groundTextures(), shapes = { bracken: [clump(5, 11), clump(5, 5), clump(4, 1)], tussock: [tussock(46, 4, 0.006), tussock(26, 2, 0.016), tussock(12, 2, 0.045)] }, reach = { value: 0 }, stuff = material(ctx.env, pictures, reach);
   const group = new THREE.Group(), squares = new Map(), seen = new THREE.Vector3(Infinity); let was = 0, left = []; group.name = 'grass'; // the photo (photo/capture.js) takes it as grass
   const make = (i, j) => {
-    const x = i * SIDE, z = j * SIDE, stand = plant(x, z, { ...pictures, heightAt, stands, onRock: stones?.on }), n = (stand.bracken.place.length + stand.tussock.place.length) / 4; if (!n) return { n };
+    const x = i * SIDE, z = j * SIDE, stand = plant(x, z, { ...pictures, heightAt, stands, onRock: (x, z) => stones?.on(x, z) || onDeck(quays, x, z) }), n = (stand.bracken.place.length + stand.tussock.place.length) / 4; if (!n) return { n };
     let low = Infinity, high = -Infinity; for (const { place } of Object.values(stand)) for (let k = 1; k < place.length; k += 4) { low = Math.min(low, place[k]); high = Math.max(high, place[k]); }
     const ball = new THREE.Sphere(new THREE.Vector3(x + SIDE / 2, (low + high) / 2 + 0.5, z + SIDE / 2), Math.hypot(SIDE * 0.75, (high - low) / 2 + 1)), meshes = [];
     for (const [kind, { place, look }] of Object.entries(stand)) {
@@ -144,7 +147,8 @@ export async function createBracken(ctx, heightAt, stands, stones) {
     }
     return { n, meshes, ball, ground: heightAt(x + SIDE / 2, z + SIDE / 2) };
   };
-  const drop = (key) => { const s = squares.get(key); for (const m of s.meshes ?? []) { group.remove(m); m.geometry.dispose(); } squares.delete(key); };
+  const drop = (key) => { const s = squares.get(key); for (const m of s.meshes ?? []) { group.remove(m); m.geometry.dispose(); } squares.delete(key); fresh = true; };
+  let fresh = true; const chosen = { finer: 0, p: new THREE.Vector3() }; // whether squares have come or gone, and where from the levels were last chosen
   function update(camera, all = false) {
     const finer = ctx.detail?.finer ?? 1, p = camera.position; group.visible = finer >= FINE; if (!group.visible) return;
     const far = reach.value = REACH * finer;
@@ -155,12 +159,14 @@ export async function createBracken(ctx, heightAt, stands, stones) {
       for (let j = J - n; j <= J + n; j++) for (let i = I - n; i <= I + n; i++) { const d = Math.hypot((i + 0.5) * SIDE - p.x, (j + 0.5) * SIDE - p.z); if (d < far + SIDE * 0.7 && !squares.has(`${i},${j}`)) left.push([d, i, j]); }
       left.sort((a, b) => b[0] - a[0]);
     }
-    for (let k = all ? Infinity : 3; k > 0 && left.length; k--) { const [, i, j] = left.pop(); squares.set(`${i},${j}`, make(i, j)); }
+    for (let k = all ? Infinity : 3; k > 0 && left.length; k--) { const [, i, j] = left.pop(); squares.set(`${i},${j}`, make(i, j)); fresh = true; }
+    if (!fresh && chosen.finer === finer && chosen.p.distanceToSquared(p) < 1) return; fresh = false; chosen.finer = finer; chosen.p.copy(p); const on = [];
     for (const s of squares.values()) {
       if (!s.n) continue;
       const d = Math.max(0, s.ball.center.distanceTo(p) - s.ball.radius), want = d > far ? -1 : LEVELS.find(([out]) => d < out * Math.min(1.2, finer / 2))[1], share = 1 - 0.55 * Math.min(1, Math.max(0, (d - 90) / 170));
-      for (const m of s.meshes) { m.visible = m.userData.level === want; if (m.visible) m.geometry.instanceCount = Math.ceil(m.userData.many * share); }
+      for (const m of s.meshes) { m.visible = m.userData.level === want; if (m.visible) { m.geometry.instanceCount = Math.ceil(m.userData.many * share); on.push(m); } }
     }
+    group.children = on; // only what shows, as three.js goes through them all several times a frame
   }
   return { group, update, settle: async (camera) => update(camera, true) };
 }

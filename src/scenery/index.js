@@ -63,7 +63,7 @@ export async function createScenery(ctx, geography) {
   geography.setCarve?.(carver([...quayFile.quays, ...FEET], geography.heightAt));
   const close = await createClose(ctx, geography.heightAt); group.add(close.group);
   const grass = geography.land && ctx.renderer ? await createGrass(ctx, geography, close.stands.filter((s) => !s.grown)) : null; if (grass) group.add(grass.group);
-  const bracken = grass && await createBracken(ctx, geography.heightAt, close.stands, stones); if (bracken) group.add(bracken.group);
+  const bracken = grass && await createBracken(ctx, geography.heightAt, close.stands, stones, quayFile.quays); if (bracken) group.add(bracken.group);
   const moored = await createHarbour(ctx, geography.heightAt); group.add(moored.group);
   const lifeboat = await createLifeboat(ctx, geography.heightAt); group.add(lifeboat.group);
   const kayakers = await createKayakers(ctx, geography.heightAt); // not in the group, as that is what the shadow maps of still things hold
@@ -84,14 +84,14 @@ export async function createScenery(ctx, geography) {
     const earth = richGround && now === rich ? richGround : ground; if (land !== earth) { land = earth; geography.setMaterial?.(earth); }
     return want ? asked : null;
   };
-  for (const g of [plants.group, rocks.group]) g.updateMatrixWorld = () => {}; // thousands of blocks that never move and stand where they are made
+  for (const g of [plants.group, rocks.group, stones?.group, bracken?.group]) if (g) g.updateMatrixWorld = () => {}; // thousands of blocks that never move and stand where they are made
   return { group, kayakers, moored, plainer: (camera) => stones?.update(camera, 0.7), groundMaterial: ground, buildings: buildings.buildings, settle: (camera) => Promise.all([dress()?.then(dress), built.settle(camera), close.settle(camera), lifeboat.settle(camera), kayakers.settle(camera), moored.settle(camera), bracken?.settle(camera), stones?.settle()]), update: (camera, dt, sea, time) => {
     dress();
     moored.update(camera, sea, time, ctx.year, ctx.raceYear);
     lifeboat.update(camera, sea, time, ctx.year); kayakers.update(camera, dt, sea, time);
     plants.update(camera); rocks.update(camera, stones); stones?.update(camera);
     built.begin(ctx.year); built.update(camera); // the photo map changes the year
-    grass?.update(camera); bracken?.update(camera); close.update(camera);
+    grass?.update(camera); bracken?.update(camera); close.update(camera, sea?.conditions?.date);
     ctx.env.shade.update(ctx.renderer, camera, [group, geography.group], ctx.query.has('shot'));
   } };
 }

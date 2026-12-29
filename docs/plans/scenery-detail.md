@@ -163,7 +163,11 @@ Worst frames were 24 to 33 ms, and in the longest up to 19.3 ms was the islands.
 
 The islands' own update went from 3.6 to 0.7 ms at Hugh Town in the cloud, and its 1 in 100 frame from 17.4 to 6.7 ms gliding. Not yet timed on the phone.
 
-**The rule from this:** a thing that stands still must cost no script. Put it in a group that is not updated, and never draw the world again with other layers or lights.
+At Campsite beach at the finest detail (2.8), which the materials thread had timed at about 17 ms a frame on Andy's PC, most of it script, the scene held 18,945 things, 10,887 of them rocks at levels not on show. three.js goes through them all several
+times a frame. Now the groups of rocks, plants and bracken hold only what shows, the land's and the stones' places are not worked out again each frame, and the small shadow map round the boat tries only what stands within 6 m of it, not every piece of every island.
+Script with the graphics card's work left out, in the cloud: 28.3 to 15.6 ms. What is left there is mostly the 1,020 things drawn, 369 of them land.
+
+**The rule from this:** a thing that stands still must cost no script. Put it in a group that is not updated, never draw the world again with other layers or lights, and keep what is not on show out of its group's list.
 
 The phone has 16.7 ms a frame, so script is its tight spot: more detail there must not cost more work a frame on the page's own thread. One of its five places was lost when it slept.
 

@@ -52,12 +52,14 @@ export async function createRocks(file, material) {
     // They are sorted biggest first, so with distance the small ones are left off the end.
     update(camera, stones) {
       if (looked && stones?.turn === turn && looked.distanceToSquared(camera.position) < 4) return; looked = (looked ?? new THREE.Vector3()).copy(camera.position); turn = stones?.turn;
+      const on = [];
       for (const b of blocks) {
         const gap = Math.max(0, b.at.center.distanceTo(camera.position) - b.at.radius), want = gap > FAR ? -1 : gap < 20 ? 0 : gap < 250 ? 1 : 2, least = gap / 600;
         let n = b.size.length;
         if (least > b.size[n - 1]) { let lo = 0; while (lo < n) { const m = (lo + n) >> 1; if (b.size[m] >= least) lo = m + 1; else n = m; } }
-        b.levels.forEach((l, i) => { l.visible = i === want && n > 0 && !stones?.shows(b.square); if (l.visible) l.count = n; });
+        b.levels.forEach((l, i) => { l.visible = i === want && n > 0 && !stones?.shows(b.square); if (l.visible) { l.count = n; on.push(l); } });
       }
+      group.children = on; // three.js goes through a group's list several times a frame, and nearly all of these are away
     },
   };
 }

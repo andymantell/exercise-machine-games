@@ -37,6 +37,10 @@ const ENTERPRISE = { helm: [-0.73, 0.27, 0.67, 0, 1], seats: [
 const CYCLONE = { helm: [0.6, 0.35, 1.25, 0, 1], seats: [
   ...[1, -1].flatMap((s) => [1.31, 2.16, 2.63, 3.10, 3.57].map((at) => [0.42 * s, 0.89, at - 5.6, 1.57 * s, 0])), ...[1, -1].map((s) => [0.32 * s, 0.67, -1.5, 0, 0]),
 ] };
+// Lightning's: ten on the pads down each side of the box in her well, facing out, and two behind the cabin; the helmsman stands at the wheel
+const LIGHTNING = { helm: [0.6, 0.35, 1.25, 0, 1], seats: [
+  ...[1, -1].flatMap((s) => [1.12, 1.62, 2.37, 2.86, 3.42].map((at) => [0.42 * s, 0.965, at - 5.6, 1.57 * s, 0])), ...[1, -1].map((s) => [0.34 * s, 0.71, 4.13 - 5.6, 0, 0]),
+] };
 // Faldore's: on the benches round her well, facing in, and on the engine box, facing out; the helmsman stands at the wheel, on her port side
 const FALDORE = { helm: [0.62, 0.24, 1.98, 0, 1], seats: [
   ...[1, -1].flatMap((s) => [0.95, 1.5, 2.05, 2.6, 3.15, 3.7, 4.25, 4.75].map((at) => [1.4 * s, 0.685, at - 5.75, -1.57 * s, 0])), ...[0.75, 0.2, -0.35, -0.85].map((x) => [x, 0.685, 0.16 - 5.75, 0, 0]),
@@ -87,6 +91,21 @@ const FIRETHORN = { helm: [0, 2.72, 7.56 - 9, 0, 0], seats: [
   ...[2.6, 3.25, 3.9].flatMap((at) => [1, -1].map((s) => [0.48 * s, 1.34, at - 9, 1.57 * s, 0])), ...[-1.05, 1.05].map((x) => [x, 1.42, 5.85 - 9, Math.PI, 0]),
   ...[9.6, 10.15, 10.7, 11.25, 11.8, 12.35, 12.9].flatMap((at) => [1, -1].flatMap((s) => [[(1.62 - (at - 8.2) * 0.075 - 0.34) * s, 1.17, at - 9, -1.57 * s, 0], [0.24 * s, 1.17, at - 9, 1.57 * s, 0]])),
   ...[-0.75, -0.25, 0.3, 0.8].map((x) => [x, 1.42, 14.03 - 9, 0, 0]), ...[1, -1].flatMap((s) => [[14.75, 1.4, -1.2], [15.25, 1.17, -1.1], [15.7, 0.92, -1.0]].map(([at, y, turn]) => [y * s, 1.42, at - 9, turn * s, 0])),
+] };
+// Swordfish II's: on the slatted benches down each side, facing in, on her thwarts, round the engine's casing and, while she was open, on the broad slatted seat aft of it; from 1992 inside the cabin and on the bench on top of it too, but not
+// under the ladder. The helmsman on his feet at the wheel behind the screen. She carried seventy-two
+const SWORDFISH = (cabin) => ({ helm: [0.3, 0.3, 10.72 - 6.86, 0, 1], seats: [
+  ...[1, -1].flatMap((s) => [[1.2, 1.12], [1.7, 1.18], [2.65, 1.26], [3.15, 1.3], [3.65, 1.32], [4.15, 1.35], [4.65, 1.37], [5.15, 1.38], [6.3, 1.4], [6.8, 1.41], [7.3, 1.41], [8.4, 1.37], [8.9, 1.34], [9.4, 1.31], [9.9, 1.26]]
+    .filter(([at]) => !cabin || at > (s > 0 ? 6 : 6.5)).map(([at, y]) => [y * s, 0.72, at - 6.86, -1.57 * s, 0])),
+  ...[...(cabin ? [] : [2.26]), 5.78, 7.92].flatMap((at) => [-0.95, -0.4, 0.2, 0.8].filter((x) => !cabin || at > 6 || x > -0.7).map((x) => [x, 0.765, at - 6.86, at > 7 ? Math.PI : 0, 0])),
+  ...[6.65, 7.2].flatMap((at) => [[0.5, 0.86, at - 6.86, 1.57, 0], [-0.64, 0.86, at - 6.86, -1.57, 0]]),
+  ...(cabin ? [1.6, 2.1, 2.6, 3.1, 3.6, 4.1].flatMap((at) => [1, -1].map((s) => [(1.03 + (at - 1.6) * 0.07) * s, 0.765, at - 6.86, -1.57 * s, 0])) : [3.55, 4.05, 4.55].flatMap((at) => [[0.24, 0.72, at - 6.86, 1.57, 0], [-0.27, 0.72, at - 6.86, -1.57, 0]])),
+  ...(cabin ? [2.05, 2.55, 3.05, 3.5].flatMap((at) => [[0.6, 2.8, at - 6.86, 1.57, 0], [0.2, 2.8, at - 6.86, -1.57, 0]]) : []),
+] });
+// Pegasus's: on the six seats of the frame abaft the cabin, back to back and facing outboard, and in the cabin facing forward, where the seats are judged; two on their feet behind the cabin, as in the photograph; the pilot's man at the wheel to port
+const PEGASUS = { helm: [0.62, 0.92, 7.12 - 5.71, 0, 0], seats: [
+  ...[2.49, 3.01, 3.53].flatMap((at) => [1, -1].map((s) => [0.36 * s, 0.95, at - 5.71, 1.57 * s, 0])), ...[5.54, 6.06, 6.58].flatMap((at) => [1, -1].map((s) => [0.66 * s, 0.92, at - 5.71, 0, 0])), [-0.62, 0.92, 7.12 - 5.71, 0, 0],
+  ...[1, -1].map((s) => [0.75 * s, 0.19, 4.5 - 5.71, 0.4 * s, 1]),
 ] };
 // Osprey's: on the benches down each side of her well and across her stern, facing in, and on the boxes down the middle, facing out; a few standing, some under the roof behind the wheelhouse; the helmsman at the wheel inside.
 // The benches are judged. She may carry ninety-three
@@ -189,6 +208,11 @@ export const FERRIES = [
     ['built', 'service', 'liveries', 'dims: taken as Cyclone\'s, which fits', 'model: what is under water, inside her cabin, her seats and her stern'],
     'Cyclone\'s sister, "nearly identical in age and specification" to their seller. She came from the Boatmen\'s Association on St Mary\'s, where she was Wizard, by July 2008. Drawn as photographed in October 2010 and April 2013; how she looked before and after is not known.'),
     model: { url: 'models/close/hurricane-lite.glb', fine: 'models/close/hurricane.glb' }, seats: CYCLONE },
+  { ...ferry('lightning', 'Lightning', null, 'Mainstay Marine', "St Martin's", 2008, null, D(11.2, 3.9, 0.5), 'lightning', [[2008, null, 'orange cabin with a green band, green and black tubes']],
+    ['https://www.flickr.com/photos/sh_johnson1980/23482975371/', 'https://www.flickr.com/photos/108060546@N06/10760289514/', 'https://www.flickr.com/photos/seaslater/6198706820/', SIMPLON],
+    ['builder: from her likeness to Cyclone and Hurricane', 'service', 'liveries: the same in 2010, 2013 and 2015; before and after is not known', "dims: taken as Cyclone's, which fits", 'model: what is under water, inside her cabin, its back, and her stern'],
+    "St Martin's Boat Services' jet boat, on the same hull as Hurricane. Drawn as photographed in June 2010, November 2013 and October 2015."),
+    model: { url: 'models/close/lightning-lite.glb', fine: 'models/close/lightning.glb' }, seats: LIGHTNING },
   { ...ferry('faldore', 'Faldore', 1981, 'Aquastar, Guernsey', 'Tresco', 2021, null, D(11.58, 3.95, 0.75), 'faldore', [[2021, null, 'blue, white house, black rubbers']],
     ['https://www.findafishingboat.com/faldore/ad-132970', SIMPLON],
     ['service.0.from', 'service.0.to', 'dims.draught: the hull alone, without her keel', 'model: what is under water, her starboard side and her cuddy'],
@@ -253,8 +277,11 @@ export const FERRIES = [
     'Came to the Isles of Scilly Steamship Company first, and to the St Mary\'s boatmen in about 1968. Roy Duncan\'s boat in July 2008, for 72 passengers. Drawn from six photographs solved together; the pale blue is from the 1990s.'),
     model: { url: 'models/close/goldenspray-lite.glb', fine: 'models/close/goldenspray.glb' }, seats: GOLDENSPRAY, liveries: [
       { from: null, to: 1999, name: 'pale blue all over', url: glb('golden-spray-1990s') }, { from: 2000, to: null, name: 'white, pale blue lines' }] },
-  ferry('swordfish-ii', 'Swordfish II', null, 'liberty boat of HMS Woolwich', STM, 1962, 1991, D(13.72, 3.45, 0.9), 'swordfish-ii', [[1962, 1991, 'blue, white band, red rail']],
-    ['https://www.scillyoldboatman.uk/', SMBA], ['dims.beam', 'dims.draught'], 'Given a cabin and sold on after 1991.'),
+  { ...ferry('swordfish-ii', 'Swordfish II', null, 'liberty boat of HMS Woolwich', STM, 1962, 1997, D(13.72, 3.5, 0.72), 'swordfish-ii', [],
+    ['https://www.scillyoldboatman.uk/', 'https://www.flickr.com/photos/jhluxton/39987162843/', SMBA], ['dims.draught', 'model: her bottom, the inside and after end of the cabin, what is under her foredeck', 'liveries.0.from: no picture of the 1960s in colour'],
+    'Bought from the Navy in about 1960 and converted over the winter of 1961 to 1962, for 72 passengers. A cabin with a deck on top was built over the winter of 1991 to 1992. Drawn from six photographs solved together.'),
+    model: { url: 'models/close/swordfish-open-lite.glb', fine: 'models/close/swordfish-open.glb' }, seats: SWORDFISH(false), liveries: [
+      { from: 1962, to: 1991, name: 'blue, white band, red rail, open' }, { from: 1992, to: null, name: 'blue, white band, red rail, cabin aft', url: 'models/close/swordfish-cabin-lite.glb', fine: 'models/close/swordfish-cabin.glb', seats: SWORDFISH(true) }] },
   ferry('lily-of-laguna', 'Lily of Laguna', 1927, null, STM, 1958, 2000, D(13.7, 3.9, 0.95), 'lily-of-laguna',
     [[1958, 1979, 'white over rust red'], [1980, 2000, 'pale green, white bow', 'lily-of-laguna-1990s']], [SMBA, HISTORY, RACE('PUDDI_192'), RACE('PUDDI_256')], ['dims', 'liveries.0.to', 'liveries.1.from']),
   ferry('southern-queen', 'Southern Queen', 1926, 'Short Brothers', STM, 1962, 1995, D(15.53, 3.66, 1.0), 'southern-queen', [[1962, 1995, 'green, estimated']],
@@ -307,6 +334,11 @@ export const FERRIES = [
       { from: 2019, to: null, name: 'bright blue, blue band over the screens' }] },
 
   // --- Smaller launches that came to watch
+  { ...ferry('pegasus', 'Pegasus', 2007, 'Mustang Marine (Ocean Dynamics)', STM, 2007, 2025, D(11.5, 3.81, 0.65), 'pegasus', [[2007, 2025, 'black, orange cabin']],
+    ['https://maritimejournal.com/news101/vessel-build-and-maintenance/vessel-launch/pegasus_flies_in_poseidons_isles_of_scilly', 'https://www.flickr.com/photos/108060546@N06/10760289514/', 'https://workboat365.com/duchy-of-cornwall-invests-in-new-pilot-vessel-for-isles-of-scilly/', SIMPLON],
+    ['her name: the photograph shows "ST .MARY\'S HARBOUR" and "PILOTS" only', 'liveries', 'service.to: her successor John Guy was due late in 2025', 'model: her starboard side, the back and inside of the cabin, her stern, what is under water'],
+    "The harbour's pilot boat, a RIBworker like Cyclone and Hurricane. Drawn from one photograph of her port side. She lies at her mooring whatever year the race is."), kind: 'work',
+    model: { url: 'models/close/pegasus-lite.glb', fine: 'models/close/pegasus.glb' }, seats: PEGASUS },
   { ...ferry('springfield', 'Springfield', null, null, null, 1990, 1999, D(9.0, 3.0, 0.8), 'springfield', [[1990, 1999, 'white, green lines']],
     [RACE('PUDDI_148'), RACE('PUDDI_157')], ['dims', 'service'], 'Known only from photographs of the 1990s, where her name can be read.'), kind: 'pleasure' },
   { ...ferry('pale-blue-launch', 'Pale blue launch (name not known)', null, null, null, 1997, 1999, D(14.0, 4.1, 0.95), 'pale-blue-launch', [[1997, 1999, 'pale blue, white wheelhouse']],

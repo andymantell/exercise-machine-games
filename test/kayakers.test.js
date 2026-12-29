@@ -8,12 +8,12 @@ import { MeshoptDecoder } from 'meshoptimizer';
 import * as THREE from 'three';
 import { COURSES, Course } from '../src/race/courses.js';
 import { Heights } from '../src/scilly/heights.js';
-import { crossing, edge, hauled, KAYAKS, PADDLES, PEOPLE, trip, TRIPS } from '../src/scenery/kayakers.js';
+import { createKayakers, edge, hauled, KAYAKS, PADDLES, PEOPLE, PLACES, trip, TRIPS } from '../src/scenery/kayakers.js';
 import FIT from '../src/scenery/kayaks-fit.js';
 import { Paddler } from '../src/scenery/paddler.js';
 
 const reader = MeshoptDecoder.ready.then(() => new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.decoder': MeshoptDecoder }));
-const land = Heights.load(async (name) => new Response(await readFile(new URL(`../public/scilly/${name}`, import.meta.url)))).then(async (map) => { await map.want(1950, -5750, 500); await map.want(600, -6360, 200); return (x, z) => map.at(x, z); });
+const land = Heights.load(async (name) => new Response(await readFile(new URL(`../public/scilly/${name}`, import.meta.url)))).then(async (map) => { await map.want(1950, -5750, 500); for (const p of Object.values(PLACES)) for (const [x, z] of p.beside ?? [[p.x, p.z]]) await map.want(x, z, 120); return (x, z) => map.at(x, z); });
 
 test('the kayaks have the makers\' lengths and beams, and float on the weight aboard', () => {
   for (const [name, long, beam] of [['tekno', 2.06, 0.62], ['charleston', 4.55, 0.63], ['freedom', 4.0, 0.78], ['dancer', 3.53, 0.61]]) {
@@ -33,14 +33,42 @@ test('only the groups there are go out: with the orange boat, or the yellow and 
   for (const t of TRIPS) { assert.ok(!t.tekno || t.tekno === 'cap'); assert.ok(!t.charleston || t.charleston === 'shades'); assert.ok(!t.dancer || t.dancer !== 'greenhat'); }
 });
 
-test('they keep to water deep enough for them at any tide, and clear of the races; at low tide they stay ashore', async () => {
-  const at = await land, courses = COURSES.map((d) => new Course(d));
-  for (const level of [2.9, 1.5, 0.5, 0, -0.3]) for (const n of [0, 1, 2]) {
-    const way = trip(at, level, n); assert.ok(way, `a way at ${level}`); assert.ok(way.length * 4 > 500);
-    for (const [x, z] of way) assert.ok(level - at(x, z) > 0.2, `${(level - at(x, z)).toFixed(2)} m at ${x.toFixed(0)}, ${z.toFixed(0)}, tide ${level}`);
-    for (const c of courses) for (let q = 0; q < c.length; q += 25) { const p = c.at(q); for (let i = 0; i < way.length; i += 8) assert.ok(Math.hypot(p.x - way[i][0], p.z - way[i][1]) > 150, c.id); }
+test('every trip starts from the campsite beach, over water deep enough at any tide, and can come home; at low tide they stay ashore', async () => {
+  const at = await land, moorings = [[1400, -6050, 250], [3230, -5190, 220]];
+  for (const level of [2.9, 1.5, 0.5, 0, -0.3]) for (const [name, to] of Object.entries(PLACES)) {
+    const t = trip(at, level, name), [a, b] = edge(at, level), { way } = t ?? {}; assert.ok(way, `a way to ${name} at ${level}`); assert.ok(Math.hypot(way[0][0] - a, way[0][1] - b) < 1);
+    for (const [x, z] of way) { assert.ok(level - at(x, z) > 0.1, `${(level - at(x, z)).toFixed(2)} m at ${x.toFixed(0)}, ${z.toFixed(0)}, to ${name}, tide ${level}`); for (const [mx, mz, r] of moorings) assert.ok(Math.hypot(x - mx, z - mz) > r, `${name} through the moorings`); }
+    if (to.beside) { assert.ok(Math.hypot(way.at(-1)[0] - a, way.at(-1)[1] - b) < 1); assert.ok(t.rest > 300 && t.rest < way.length * 4 - 300, `${name}: ${t.rest}`); }
+    else { const [x, z] = hauled(at, level, to); assert.ok(at(x, z) > level + 0.1 && at(x, z) < level + 2.2, `${name}: ${at(x, z).toFixed(1)} at ${level}`); }
   }
-  assert.equal(trip(at, -2.5, 0), null); assert.ok(edge(at, 2)[1] < edge(at, 0)[1]); // the tide comes up the beach
+  for (const name in PLACES) assert.equal(trip(at, -2.5, name), null); assert.ok(edge(at, 2)[1] < edge(at, 0)[1]); // the tide comes up the beach
+});
+
+test('the Eastern Isles, Tean and the ledges are the usual trips, St Mary\'s and Tresco now and then, and there is always one clear of a race', async () => {
+  const at = await land, often = (...names) => names.reduce((s, n) => s + PLACES[n].often, 0), ledges = Object.keys(PLACES).filter((n) => PLACES[n].beside), rare = often('mary', 'tresco');
+  for (const usual of [often('ganilly', 'arthur'), often('tean'), often(...ledges)]) assert.ok(usual > rare);
+  for (const c of COURSES.map((d) => new Course(d))) assert.ok(Object.keys(PLACES).filter((n) => PLACES[n].often && trip(at, 1, n).way.every(([x, z]) => c.project(x, z).d > 150)).length > 5, c.def.id);
+});
+
+// The whole of a trip, run fast, with a sea that is flat and no models.
+const outing = async (place, tide, minutes, each) => {
+  const at = await land, sea = { conditions: { tide: { level: tide(0) }, wind: { speed: 3 } }, height: () => sea.conditions.tide.level }, ctx = { query: new URLSearchParams(`kayaks=start&kayakto=${place}&kayakers=4`), env: { uniforms: { uSunDir: { value: new THREE.Vector3(0, 1, 0) } } }, year: 2010, detail: { finer: 1 } };
+  const warn = console.warn; console.warn = () => {}; const k = await createKayakers(ctx, at, () => 0.5), camera = new THREE.PerspectiveCamera(); camera.position.set(3000, 300, -5000); // too far off to be seen, so that time runs but nothing is drawn
+  for (let t = 0; t < minutes * 60; t += 0.25) { sea.conditions.tide.level = tide(t); k.update(camera, 0.25, sea, t); each(k, t); } console.warn = warn; return k;
+};
+
+test('they go there, rest or land, and come home to the campsite beach, without a jump', async () => {
+  for (const [place, tide] of [['moths', () => 1], ['parks', () => 1], ['ganilly', () => 1], ['ganilly', (t) => 2 - t / 2400]]) {
+    const states = [], last = {}; let rested = 0, apart = 9;
+    await outing(place, tide, 105, ({ day, boats }, t) => {
+      if (states.at(-1) !== day.state) { states.push(day.state); if (['landed', 'waiting', 'ashore'].includes(day.state)) for (const b of boats) delete last[b.name]; if (states.length === 4 && !PLACES[place].beside) for (const b of boats) delete last[b.name]; }
+      if (day.state === 'out' && day.pace < 0.02) rested += 0.25;
+      if (day.state === 'out') for (const b of boats) { if (last[b.name] && b.v !== 0) assert.ok(Math.hypot(b.x - last[b.name][0], b.z - last[b.name][1]) < 1.6, `${b.name} jumps ${Math.hypot(b.x - last[b.name][0], b.z - last[b.name][1]).toFixed(1)} m on the way to ${place}, ${t} s`); last[b.name] = [b.x, b.z]; }
+      if (day.state === 'out' && day.s > 20 && day.s < day.long - 20) for (const b of boats) for (const c of boats) if (b.i < c.i) apart = Math.min(apart, Math.hypot(b.x - c.x, b.z - c.z));
+    });
+    assert.deepEqual(states.slice(0, PLACES[place].beside ? 3 : 5), PLACES[place].beside ? ['waiting', 'out', 'waiting'] : ['waiting', 'out', 'landed', 'out', 'waiting'], `${place}: ${states}`);
+    assert.ok(apart > 1.1, `${place}: ${apart.toFixed(2)} m between two boats`); if (PLACES[place].beside) assert.ok(rested > 120, `rested ${rested} s`);
+  }
 });
 
 test('the paddle goes in by the feet on one side, comes out by the hip, and is clear of the water on the other', () => {
@@ -50,15 +78,6 @@ test('the paddle goes in by the feet on one side, comes out by the hip, and is c
     const [left, right] = at(Math.PI / 2); assert.ok(left.y < water - 0.02 && right.y > water + 0.5, `${name}: ${left.y.toFixed(2)} ${right.y.toFixed(2)}`); assert.ok(left.z < 0 && right.z > 0); // z is to starboard
     const first = at(0.5)[0].x, last = at(Math.PI - 0.5)[0].x; assert.ok(first - last > 0.6, `${name} pulls ${(first - last).toFixed(2)}`); assert.ok(at(-Math.PI / 2)[1].y < water - 0.02);
     assert.ok(Number.isFinite(p.mesh.geometry.attributes.position.array.reduce((s, v) => s + v, 0)));
-  }
-});
-
-test('they can cross to Tean, keeping out of the moorings, and leave the boats above the tide there', async () => {
-  const at = await land;
-  for (const level of [2.9, 1.5, 0, -0.5]) {
-    const way = crossing(at, level); assert.ok(way, `a way at ${level}`);
-    for (const [x, z] of way) { assert.ok(level - at(x, z) > 0.15, `${(level - at(x, z)).toFixed(2)} m at ${x.toFixed(0)}, ${z.toFixed(0)}, tide ${level}`); assert.ok(Math.hypot(x - 1400, z + 6050) > 250); }
-    const [x, z] = hauled(at, level); assert.ok(at(x, z) > level + 0.1 && at(x, z) < level + 2.2, `${at(x, z).toFixed(1)} at ${level}`);
   }
 });
 

@@ -104,7 +104,7 @@ const modelKey = (b, year) => (liveryFor(b, year)?.url ?? b.model?.url ?? '').sp
 // Where everyone is: [{ x, y, z, yaw, stand, crew }]. full: how many of the seats are taken, 0 to 1. towards: which
 // side the race is on, +1 to port (+X), -1 to starboard, 0 for neither.
 export function places(b, year, { seed = 1, full = 0.8, towards = 0 } = {}) {
-  const at = b.seats ?? SEATS[modelKey(b, year)], rnd = rng(seed + 1), out = [];
+  const at = liveryFor(b, year)?.seats ?? b.seats ?? SEATS[modelKey(b, year)], rnd = rng(seed + 1), out = [];
   if (!at) return out;
   for (const [x, y, z, yaw, up] of at.seats) {
     if (rnd() > full) continue;
