@@ -178,7 +178,7 @@ export async function groundMaterial(env, stones = false) {
           else if (kind == 13.0) { // bracken: waist-high fronds, pale at the tips over dark gaps, in drifts
             float tip = smoothstep(0.25, 0.8, close.b * 0.7 + close.a * 0.3); d *= (0.45 + 1.0 * tip) * (0.85 + 0.35 * mix(mid.r, 0.5, even)); d = mix(d, d * vec3(1.45, 1.15, 0.8), mix(smoothstep(0.45, 0.7, mid.b), 0.4, even) * 0.3); d *= mix(1.0, 0.12 + 1.45 * frond, leafy); bump = tip * 0.6 + frond * 0.25 * leafy; }
           else if (kind == 14.0) { // marram on the dunes: straw-green tussocks with sand between
-            float tuft = smoothstep(0.3, 0.6, close.b); d = mix(vec3(0.36, 0.31, 0.23) * (0.9 + 0.15 * close.a), mix(d * 1.1, vec3(0.115, 0.13, 0.055), 0.75) * (0.55 + 0.8 * close.b), max(tuft, 0.62 + 0.38 * mid.r)); bump = close.b * 0.5; }
+            float tuft = smoothstep(0.3, 0.6, close.b); d = mix(vec3(0.36, 0.31, 0.23) * (0.9 + 0.15 * close.a), mix(d * 1.1, vec3(0.10, 0.118, 0.045), 0.78) * (0.55 + 0.8 * close.b), max(tuft, 0.62 + 0.38 * mid.r)); bump = close.b * 0.5; }
           else if (kind == 9.0) d *= 0.92 + 0.16 * close.a;
           else if (kind == 8.0) d *= 0.6 + 0.5 * close.b;
           else { d *= 0.82 + 0.36 * close.b * (0.6 + 0.8 * close.a); if (kind == 6.0) d *= vec3(2.0, 1.85, 1.35); bump = close.b * 0.1; } // mown turf is paler than the ground round it that the satellite's pixels mix in
@@ -189,8 +189,9 @@ export async function groundMaterial(env, stones = false) {
           if (kind == 9.0 && path.y != 3.0) path.x = 0.0; // of these only tarmac shows on paving
           if (path.x > 0.0) {
             float worn = 0.66 + 0.24 * close.a + 0.3 * mid.b + 0.2 * close.b; // sand and grit, trodden
-            vec3 p = path.y == 1.0 ? mix(vec3(0.33, 0.285, 0.225) * worn, c, 0.85 * smoothstep(0.5, 0.62, close.b * 0.55 + mid.g * 0.25 + 0.22 * path.z)) // turf creeps in from its sides : path.y == 2.0 ? vec3(0.27, 0.26, 0.245) * (0.9 + 0.2 * close.a) : path.y == 3.0 ? vec3(0.15, 0.147, 0.142) * (0.88 + 0.16 * close.a + 0.12 * mid.r)
+            vec3 p = path.y == 1.0 ? mix(vec3(0.33, 0.285, 0.225) * worn, c, 0.85 * smoothstep(0.5, 0.62, close.b * 0.55 + mid.g * 0.25 + 0.22 * path.z)) /* turf creeps in from its sides */ : path.y == 2.0 ? vec3(0.27, 0.26, 0.245) * (0.9 + 0.2 * close.a) : path.y == 3.0 ? vec3(0.15, 0.147, 0.142) * (0.88 + 0.16 * close.a + 0.12 * mid.r)
               : path.y == 4.0 ? mix(vec3(0.30, 0.26, 0.205) * worn, c, (1.0 - smoothstep(0.2, 0.42, path.z + (close.b - 0.5) * 0.3)) * 0.8) // two ruts, turf between
+              : path.y == 5.0 ? vec3(0.45, 0.395, 0.30) * (0.80 + 0.14 * close.a + 0.14 * close.b) // dry sand, churned by wheels and feet
               : mix(vec3(0.24, 0.18, 0.11), c * vec3(1.45, 1.2, 0.9), smoothstep(0.3, 0.75, close.b * 0.6 + mid.b * 0.4) * 0.75) * (0.7 + 0.5 * close.a); // worn turf over brown earth
             float much = path.x * (1.0 - (path.y > 1.5 ? 0.0 : 0.75) * rock); c = mix(c, p, much); bump *= 1.0 - 0.85 * much;
           }
