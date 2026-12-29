@@ -93,6 +93,9 @@ in the middle one, with some spread; the reason is not known.
 Many files give no time. The Tide slider in the line-up panel sets the sea by hand (Andy, 2026-12-29); it is kept as `show.tide` (`level` above mean sea level, `hour`, `range`)
 and goes before the prediction.
 
+**Asking Andy.** Put the question in `ask` on a photo that cannot be placed. It shows on the photo until it has a view, and the first page has a button that steps through them all
+(a link from a chat loads the whole page again, which the page cannot help).
+
 **Moving on.** Going from one lined-up photo to the next flies there, turning and zooming on the way.
 
 **Which buildings each photo shows** (Andy, 2026-12-28: without this "we aren't fully tracking which buildings aren't covered"). After lining photos up or
