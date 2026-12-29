@@ -68,7 +68,7 @@ Of all the land, 7% has a close photograph, 27% a fair one, 41% only a far one, 
 
 <!-- buildings -->
 Written by `tools/photomap/covers.py`, not by hand: worked out from where each lined-up photo was taken, for the 1641 buildings a boat can see.
-575 have a wall clear enough to read its windows, but 509 of those have a side in no photo; 411 show only colours, shape or roof; 655 are in none, though some of
+575 have a wall clear enough to read its windows, but 509 of those have a side in no photo; 415 show only colours, shape or roof; 651 are in none, though some of
 those had their colours read off the 360s.
 
 | Area | Buildings | In no photo | Colours or roof only | A wall clear | Of those, a side missing |
@@ -90,14 +90,14 @@ those had their colours read off the 360s.
 | Lower Town and Periglis, St Agnes | 20 | 14 | 2 | 4 | 4 |
 | Troy Town, St Agnes | 15 | 14 | 1 | 0 | 0 |
 | Middle Town, St Martin's | 40 | 13 | 7 | 20 | 20 |
-| Higher Town Quay and Par Beach | 33 | 12 | 10 | 11 | 5 |
 | Abbey Farm shore, Tresco | 18 | 12 | 0 | 6 | 6 |
+| Higher Town Quay and Par Beach | 33 | 11 | 11 | 11 | 5 |
 | Old Grimsby | 64 | 10 | 29 | 25 | 23 |
 | Hugh Town, behind the fronts | 157 | 9 | 66 | 82 | 67 |
-| Higher Town, St Martin's | 89 | 8 | 62 | 19 | 18 |
 | Lighthouses, daymark and the empty islands | 22 | 7 | 5 | 10 | 7 |
 | Lower Town, St Martin's | 37 | 6 | 13 | 18 | 17 |
 | Dolphin Town, Tresco | 8 | 6 | 2 | 0 | 0 |
+| Higher Town, St Martin's | 89 | 5 | 65 | 19 | 18 |
 | Hugh Town harbour front | 114 | 2 | 12 | 100 | 74 |
 | Porthmellon | 57 | 2 | 12 | 43 | 43 |
 | St Mary's Quay and Rat Island | 10 | 1 | 5 | 4 | 2 |
@@ -185,7 +185,7 @@ buildings. This table is written from it by `tools/photomap/report.mjs`, not by 
 | Higher Town Quay and Par Beach | St Martin's | 22 of 36 | 1 | I1 |
 | Lower Town, St Martin's | St Martin's | 18 of 34 | 1 | I2 |
 | New Grimsby | Tresco | 17 of 33 | 0 | I7 |
-| Old Grimsby | Tresco | 26 of 49 | 0 | I6 |
+| Old Grimsby | Tresco | 27 of 49 | 0 | I6 |
 | The Town, Bryher | Bryher | 25 of 50 | 0 | I5 |
 | Porth Conger and the Turk's Head | St Agnes | 4 of 12 | 2 | I4 |
 | Porthcressa front | St Mary's | 30 of 39 | 0 |  |
