@@ -64,15 +64,15 @@ const slim = [...fold.values()], known = new Map(), inside = (x, z) => { const a
 const inWay = (b) => { let worst = 0; for (const h of HEADS) for (const p of rounds(b, h)) { worst = Math.max(worst, inside(p[0], p[1]) + p[2]); for (const v of lifeboats) if (!b.service || ((b.home.from ?? 0) <= (v.to ?? 1e9) && (b.home.to ?? 1e9) >= v.from && b.service.some((y) => (y.from ?? 0) <= (v.to ?? 1e9) && (y.to ?? 1e9) >= v.from))) for (const w of v.spots) worst = Math.max(worst, 4 + p[2] - Math.hypot(w[0] - p[0], w[1] - p[1])); } return worst; };
 
 // The launches first, longest first: each as near the place given for her in moorings.js as she can lie afloat at low water, clear of everybody.
-const launches = [], said = [], LOW = { martins: 1.9 }; // m below the survey's zero that the tide leaves: 2.5 at low springs, but off Higher Town there is no such depth, so there a launch may touch then
+const launches = [], said = [], LOW = 2.5; // m below the survey's zero that the tide leaves at low springs
 const both = (a, b) => a.service.some((p) => b.service.some((q) => (p.from ?? 0) <= (q.to ?? 9999) && (q.from ?? 0) <= (p.to ?? 9999))) && (a.home.to ?? 9999) >= (b.home.from ?? 0) && (b.home.to ?? 9999) >= (a.home.from ?? 0);
 const shallowest = async (b) => { let v = -99; for (const h of HEADS) for (const p of rounds(b, h)) v = Math.max(v, await deep(p[0], p[1])); return v; };
-const order = { seen: 0, likely: 1, guess: 2 }, asked = Object.entries(HOMES).flatMap(([id, homes]) => homes.map((home) => ({ id, home, ...BOATS.find((b) => b.id === id) }))).sort((a, b) => order[a.home.sure] - order[b.home.sure] || b.dims.length - a.dims.length);
+const order = { seen: 0, likely: 1, told: 2, guess: 3 }, asked = Object.entries(HOMES).flatMap(([id, homes]) => homes.map((home) => ({ id, home, ...BOATS.find((b) => b.id === id) }))).sort((a, b) => order[a.home.sure] - order[b.home.sure] || b.dims.length - a.dims.length);
 for (const { id, home, dims, service } of asked) {
   const l = { id, home, service, long: dims.length, back: dims.length / 2 + LEAD, ...berth(home, dims.length) }; let best = null;
   for (let r = 0; r <= 320 && !best; r += 4) for (let k = 0; k < (r ? 16 : 1) && !best; k++) {
     const q = { ...l, x: l.x + Math.cos(k * 0.3927 + r) * r, z: l.z + Math.sin(k * 0.3927 + r) * r, moved: r };
-    if (inWay(q) <= 0 && !launches.some((o) => both(q, o) && clash(q, o) > 0) && (await shallowest(q)) < -(LOW[home.at] ?? 2.5) - dims.draught) best = q;
+    if (inWay(q) <= 0 && !launches.some((o) => both(q, o) && clash(q, o) > 0) && (await shallowest(q)) < -LOW - dims.draught) best = q;
   }
   if (!best) { said.push(`launch ${id}: no berth near ${home.x}, ${home.z}`); continue; }
   launches.push(best); if (best.moved) said.push(`launch ${id} (${home.at}, ${home.sure}): ${best.moved} m from the place given, at ${n(best.x)}, ${n(best.z)}`);
@@ -83,7 +83,7 @@ const add = async (id, rows, bow, keep = () => true) => {
   const d = along(bow), list = (out[id] ??= []);
   for (const [x, z, long0, kind0, colour] of rows) {
     if (!keep(x, z, long0, kind0)) continue;
-    if (launches.some((l) => l.home.at === id && l.home.sure !== 'guess' && Math.hypot(l.home.x - x, l.home.z - z) < 2)) continue; // she is that launch
+    if (launches.some((l) => l.home.at === id && !['guess', 'told'].includes(l.home.sure) && Math.hypot(l.home.x - x, l.home.z - z) < 2)) continue; // she is that launch
     const long1 = long0 ?? (/dinghy/.test(kind0) ? 3 : 4.6), kind = typeOf(kind0, long1), t = KINDS[kind], size = Math.max(0.74, Math.min(1.2, long1 / t.long)), long = t.long * size, back = long / 2 + t.lead * size;
     const b = { kind, size, long, back, x: x + d.x * back, z: z + d.z * back, hull: HULLS[FROM_ABOVE[colour] ?? pick(ROUGH)], float: pick(FLOATS) };
     // Try where she was, then a little way off in widening rings.
