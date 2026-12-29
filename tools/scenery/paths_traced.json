@@ -224,9 +224,10 @@
    "roads": true,
    "paths": [
     {
-     "what": "The concrete drive, down between the hedges",
+     "what": "The concrete drive, down between the hedges: 2.6 m wide beside the small sign in P780, with grass either side",
      "kind": 6,
-     "half": 1.2,
+     "instead": true,
+     "half": 1.3,
      "line": [[1916.8, -6176.5], [1918.2, -6171.5], [1919.1, -6167.0], [1919.7, -6160.0], [1920.8, -6150.0]]
     },
     {
