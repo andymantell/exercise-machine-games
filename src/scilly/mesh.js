@@ -68,9 +68,9 @@ export class LandMesh {
     const own = p.mesh && !(p.split && p.kids.every(ready));
     const close = !!(own && p.close?.on && p.close.mesh);
     if (p.mesh) p.mesh.visible = !!own && !close;
-    if (p.close?.mesh) p.close.mesh.visible = close;
+    if (p.close?.mesh) { p.close.mesh.visible = close; this.close.stones?.show(p.close.name, close && !!p.close.rocks); }
     if (!p.kids) return;
-    if (own) { for (const k of p.kids) each(k, (q) => { if (p.split) { if (q.mesh) q.mesh.visible = false; if (q.close?.mesh) q.close.mesh.visible = false; } else this.drop(q); }); } else p.kids.forEach((k) => this.show(k));
+    if (own) { for (const k of p.kids) each(k, (q) => { if (p.split) { if (q.mesh) q.mesh.visible = false; if (q.close?.mesh) { q.close.mesh.visible = false; this.close.stones?.show(q.close.name, false); } } else this.drop(q); }); } else p.kids.forEach((k) => this.show(k));
   }
 
   drop(p) {

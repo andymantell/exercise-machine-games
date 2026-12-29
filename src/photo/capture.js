@@ -35,11 +35,11 @@ function listen(gl, take) {
 export async function capture({ ctx, sea, scenery, geography }, { width: W, height: H, say = () => {} }) {
   const { renderer: r, scene, camera: c, env } = ctx, gl = r.getContext(), u = { value: 0 }, undo = [], keep = (o, k, v) => { const old = o[k]; undo.push(() => { o[k] = old; }); o[k] = v; };
   if (!gl.getExtension('EXT_color_buffer_float') && !gl.getExtension('EXT_color_buffer_half_float')) throw new Error('this graphics card cannot draw to half-float pictures');
-  c.updateMatrixWorld(); taken++;
+  c.updateMatrixWorld(); taken++; scenery.plainer?.(c); // millions of triangles of rock at full detail would not fit
   const P = c.projectionMatrix.elements, V = c.matrixWorldInverse.elements;
 
   // Only what the picture shows, and what stands near enough to it to throw a shadow or a colour.
-  let tag = ''; const soups = {}, parts = {}, NEAR = { grass: 0, land: 400, rocks: 300, water: 60 };
+  let tag = ''; const soups = {}, parts = {}, NEAR = { grass: 0, land: 400, rocks: 100, water: 60 };
   const take = (d) => {
     const near = NEAR[tag] ?? 220; let k = 0;
     for (let o = 0; o < d.length; o += 36) {

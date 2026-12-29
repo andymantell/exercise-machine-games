@@ -44,7 +44,7 @@ export function clump(fronds, pinnae) {
 }
 
 // Where the clumps stand in the square whose corner is x0, z0: x, y, z, turn for each, and size, how light. In a mixed order, so the first few are spread about.
-export function plant(x0, z0, { kindAt, noise, paths, heightAt, stands = [] }) {
+export function plant(x0, z0, { kindAt, noise, paths, heightAt, stands = [], onRock = () => false }) {
   const n = Math.round(SIDE / STEP), out = [], data = noise.image.data, N = noise.image.width;
   const tile = (x, z, scale, k) => { const u = x * scale * N - 0.5, v = z * scale * N - 0.5, i = Math.floor(u), j = Math.floor(v), a = u - i, b = v - j, q = (p, r) => data[((((r % N) + N) % N) * N + (((p % N) + N) % N)) * 4 + k] / 255; return (q(i, j) * (1 - a) + q(i + 1, j) * a) * (1 - b) + (q(i, j + 1) * (1 - a) + q(i + 1, j + 1) * a) * b; };
   for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
@@ -53,7 +53,7 @@ export function plant(x0, z0, { kindAt, noise, paths, heightAt, stands = [] }) {
     const broad = tile(x, z, 0.0071, 0), mid = tile(x, z, 0.031, 0), cr = tile(x, z, 0.17, 0), cb = tile(x, z, 0.17, 2), kind = kindAt(x + (mid - 0.5) * 9 + (cr - 0.5) * 3, z + (broad - 0.5) * 9 + (cb - 0.5) * 3);
     if (kind !== 13 && !(kind === 5 && mid + broad * 0.5 > 0.86 && chance(a, b, 3) < 0.6)) continue;
     const y = heightAt(x, z); if (y < 3.6 || Math.abs(heightAt(x + 0.8, z) - heightAt(x - 0.8, z)) + Math.abs(heightAt(x, z + 0.8) - heightAt(x, z - 0.8)) > 1.7) continue;
-    if (offPath(paths, x, z) < 0.45 || offStands(stands, x, z) < 0.5) continue;
+    if (offPath(paths, x, z) < 0.45 || offStands(stands, x, z) < 0.5 || onRock(x, z)) continue;
     const drift = tile(x, z, 0.031, 2), size = (0.72 + 0.4 * chance(a, b, 5)) * (0.78 + 0.45 * drift) * (kind === 5 ? 0.75 : 1);
     out.push([chance(a, b, 6), x, y, z, chance(a, b, 7) * 6.2832, size, chance(a, b, 8)]);
   }
@@ -97,11 +97,11 @@ function material(env, { colour, noise }, reach) {
   return m;
 }
 
-export async function createBracken(ctx, heightAt, stands) {
+export async function createBracken(ctx, heightAt, stands, stones) {
   const pictures = await groundTextures(), shapes = [clump(5, 11), clump(5, 5), clump(4, 1)], reach = { value: 0 }, stuff = material(ctx.env, pictures, reach);
   const group = new THREE.Group(), squares = new Map(), seen = new THREE.Vector3(Infinity); let was = 0, left = []; group.name = 'grass'; // the photo (photo/capture.js) takes it as grass
   const make = (i, j) => {
-    const x = i * SIDE, z = j * SIDE, { place, look } = plant(x, z, { ...pictures, heightAt, stands }), n = place.length / 4; if (!n) return { n };
+    const x = i * SIDE, z = j * SIDE, { place, look } = plant(x, z, { ...pictures, heightAt, stands, onRock: stones?.on }), n = place.length / 4; if (!n) return { n };
     let low = Infinity, high = -Infinity; for (let k = 0; k < n; k++) { low = Math.min(low, place[k * 4 + 1]); high = Math.max(high, place[k * 4 + 1]); }
     const ball = new THREE.Sphere(new THREE.Vector3(x + SIDE / 2, (low + high) / 2 + 0.5, z + SIDE / 2), Math.hypot(SIDE * 0.75, (high - low) / 2 + 1)), a = new THREE.InstancedBufferAttribute(place, 4), b = new THREE.InstancedBufferAttribute(look, 2);
     const meshes = shapes.map((s) => {
@@ -114,6 +114,7 @@ export async function createBracken(ctx, heightAt, stands) {
   function update(camera, all = false) {
     const finer = ctx.detail?.finer ?? 1, p = camera.position; group.visible = finer >= FINE; if (!group.visible) return;
     const far = reach.value = REACH * finer;
+    for (const [x, z] of stones?.fresh.splice(0) ?? []) { seen.set(Infinity, 0, 0); for (const key of [...squares.keys()]) { const [i, j] = key.split(',').map((v) => v * SIDE); if (i < x + 256 && i + SIDE > x && j < z + 256 && j + SIDE > z) drop(key); } } // rock has come in there
     if (was !== finer || seen.distanceTo(p) > 6 || all) {
       was = finer; seen.copy(p); left = []; const n = Math.ceil(far / SIDE), I = Math.floor(p.x / SIDE), J = Math.floor(p.z / SIDE);
       for (const [key, s] of squares) { const [i, j] = key.split(',').map(Number), x = (i + 0.5) * SIDE, z = (j + 0.5) * SIDE; if (Math.hypot(x - p.x, z - p.z) > far + 3 * SIDE || (s.n && Math.abs(heightAt(x, z) - s.ground) > 0.02)) drop(key); } // the land comes in more finely as the eye nears it

@@ -26,7 +26,7 @@ export async function createGeography(ctx) {
   const dir = `${import.meta.env.BASE_URL}scilly/`;
   const [heights, list] = await Promise.all([Heights.load((name) => fetch(dir + name)), fetch(`${dir}close.json`).then((r) => r.json())]);
   const land = new LandMesh(heights, plainGround()), canvas = ctx.renderer?.domElement, finer = () => ctx.detail?.finer ?? 1; // app/detail.js
-  land.setClose(new CloseLand({ list, dir: new URL(dir, document.baseURI).href, tall: () => (canvas?.height || 1080) * finer(), group: land.group }));
+  land.setClose(new CloseLand({ list, dir: new URL(dir, document.baseURI).href, tall: () => (canvas?.height || 1080) * finer(), finer, group: land.group }));
   const n = heights.nBase, metres = Float32Array.from(heights.baseMap, (h) => h * heights.step);
   const texture = new THREE.DataTexture(metres, n, n, THREE.RedFormat, THREE.FloatType);
   texture.needsUpdate = true;
@@ -45,6 +45,7 @@ export async function createGeography(ctx) {
   let first = true;
   return {
     group, heights, land: land.group,
+    setStones: (stones) => { land.close.stones = stones; }, // scenery/stones.js
     heightAt: (x, z) => heights.at(x, z),
     depthTexture: { texture, minx: heights.x0, minz: heights.z0, size: heights.size, cell: heights.base },
     places,
