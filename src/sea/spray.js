@@ -4,16 +4,17 @@
 // It is for the eye only. A rock's bursts come when a crest of the sea (waves.js) reaches it and go as high as that crest
 // was, times how the rock there throws it: that, the number of puffs and their sizes are by eye.
 import * as THREE from 'three';
+import { Bursts } from './burst.js';
 
 export const DROP = 0, MIST = 1, SHEET = 2; // sheet: heavy white water still holding together
 const DRAG = [0.5, 1.5, 0.45]; // per second: mist is stopped by the air sooner
 
-// r: soft lumps, g: finer ones, to eat the puffs' edges away with.
-function lumps(size = 128) {
+// r: soft lumps, g: finer ones, to eat the puffs' edges away with. b: specks, for drops too small to draw one by one (burst.js).
+export function lumps(size = 128) {
   let s = 77; const rnd = () => { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; return s / 4294967296; }, f = (t) => t * t * (3 - 2 * t);
   const value = (per) => { const g = Float32Array.from({ length: per * per }, rnd); return (x, y) => { x *= per; y *= per; const i = x | 0, j = y | 0, a = f(x - i), b = f(y - j), I = (i + 1) % per, J = (j + 1) % per; return (g[j * per + i] * (1 - a) + g[j * per + I] * a) * (1 - b) + (g[J * per + i] * (1 - a) + g[J * per + I] * a) * b; }; };
-  const a = [5, 11, 23].map(value), b = [17, 37, 64].map(value), mix = (v, x, y) => v[0](x, y) * 0.5 + v[1](x, y) * 0.3 + v[2](x, y) * 0.2, d = new Uint8Array(size * size * 4);
-  for (let j = 0, o = 0; j < size; j++) for (let i = 0; i < size; i++, o += 4) { d[o] = 255 * mix(a, i / size, j / size); d[o + 1] = 255 * mix(b, i / size, j / size); d[o + 3] = 255; }
+  const a = [5, 11, 23].map(value), b = [17, 37, 64].map(value), specks = value(size), clots = value(43), mix = (v, x, y) => v[0](x, y) * 0.5 + v[1](x, y) * 0.3 + v[2](x, y) * 0.2, d = new Uint8Array(size * size * 4);
+  for (let j = 0, o = 0; j < size; j++) for (let i = 0; i < size; i++, o += 4) { d[o] = 255 * mix(a, i / size, j / size); d[o + 1] = 255 * mix(b, i / size, j / size); d[o + 2] = 255 * (specks(i / size, j / size) * 0.6 + clots(i / size, j / size) * 0.4); d[o + 3] = 255; }
   const t = new THREE.DataTexture(d, size, size); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; t.needsUpdate = true;
   return t;
 }
@@ -54,7 +55,7 @@ void main() {
   o = linearToOutputTexel(o); }`;
 
 export class Spray {
-  constructor(sea, env, surface, { puffs = 6000, far = 1200 } = {}) {
+  constructor(sea, env, surface, { puffs = 6000, far = 1200, burst = 0 } = {}, heightAt) {
     this.sea = sea; this.wind = [0, 0]; this.sites = []; this.near = []; this.bursts = []; this.turn = 0; this.next = 0; this.n = puffs; this.far = far; this.rich = Math.min(1, puffs / 12000);
     const g = new THREE.InstancedBufferGeometry(); g.instanceCount = puffs;
     g.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0], 3)); g.setIndex([0, 1, 2, 0, 2, 3]);
@@ -63,6 +64,7 @@ export class Spray {
     this.uniforms = { ...env.uniforms, uSkyE: surface.uniforms.uSkyE, uRes: surface.uniforms.uRes, uDepth: surface.uniforms.uDepth, uLumps: { value: lumps() }, uBlow: { value: new THREE.Vector3() }, uNow: { value: 0 } };
     this.points = new THREE.Mesh(g, new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, transparent: true, depthWrite: false, side: THREE.DoubleSide, uniforms: this.uniforms, vertexShader: VERT, fragmentShader: FRAG }));
     this.points.frustumCulled = false; this.now = 0;
+    this.big = burst ? new Bursts(this.uniforms, heightAt, burst) : null; // burst.js: for machines that can
   }
 
   // ago: s since it was thrown.
@@ -83,12 +85,17 @@ export class Spray {
   setSea(waves, wind, sites) {
     const a = (wind.from * Math.PI) / 180; this.wind = [-Math.sin(a) * wind.speed, Math.cos(a) * wind.speed]; this.blow = wind.speed; this.level = waves.level;
     this.uniforms.uBlow.value.set(this.wind[0] * 0.7, 0, this.wind[1] * 0.7); // the wind is less this near the sea than at its measured 10 m
-    this.setSites(sites); this.near = []; this.bursts = [];
+    this.setSites(sites); this.near = []; this.bursts = []; this.big?.clear();
   }
   setSites(sites) { this.sites = sites; this.look = 0; }
 
   burst(q, crest, t, far) {
-    const R = Math.random, high = Math.min(38, q.up * q.throws * Math.min(1.4, crest / q.hs) * (0.4 + 0.9 * R())); if (high < 0.8) return;
+    const R = Math.random, high = Math.min(38, q.up * q.throws * Math.min(1.4, (crest / q.hs) * (this.big ? 1.5 : 1)) * (0.4 + 0.9 * R())); if (high < 0.8) return;
+    if (this.big && high > 3) {
+      const wide = 5 + high * (0.5 + 0.8 * R()); if (!this.big.add({ x: q.x, z: q.z, y: this.level + crest * 0.4, nx: q.nx, nz: q.nz, high, wide, t }, this.eye)) return;
+      for (const s of this.near) if (Math.abs(s.x - q.x) + Math.abs(s.z - q.z) < wide * 1.5) s.wait = Math.max(s.wait, t + 4); // the same sea: one burst along the whole rock
+      return;
+    }
     const width = 5 + Math.min(16, high * 0.9) * (0.5 + R()), big = Math.sqrt(high);
     this.bursts.push({ q, high, width, big, t, lasts: 0.35 + 0.12 * big, left: Math.round(Math.min(260, (22 + 10 * high) * (0.3 + 0.7 * this.rich) * (far > 600 ? 0.5 : 1))), far, y: this.level + crest * 0.6 });
   }
@@ -107,7 +114,9 @@ export class Spray {
     });
   }
 
-  update(dt, t, eye, hulls) {
+  // camera: for which bursts are worth drawing.
+  update(dt, t, eye, hulls, camera) {
+    this.eye = camera;
     const R = Math.random, s = {}, { sea } = this; this.now = t; this.uniforms.uNow.value = t;
     for (const h of hulls) {
       const hit = h.plunge - 0.7;
@@ -122,7 +131,7 @@ export class Spray {
     // Rocks near enough to see, looked at in turn; the list is sorted out again every couple of seconds.
     if ((this.look -= dt) <= 0) {
       this.look = 2; const away = (q) => Math.hypot(q.x - eye.x, q.z - eye.z);
-      this.near = this.sites.filter((q) => (q.away = away(q)) < this.far).sort((a, b) => a.away - b.away).slice(0, 400);
+      this.near = this.sites.filter((q) => (q.away = away(q)) < this.far).sort(this.big ? (a, b) => b.up * b.throws / (b.away + 500) - a.up * a.throws / (a.away + 500) : (a, b) => a.away - b.away).slice(0, 400);
     }
     // Every site a few times a second, however long the frames are.
     for (let i = 0, n = Math.min(this.near.length, Math.ceil(this.near.length * dt * 4)); i < n; i++) {
@@ -139,7 +148,7 @@ export class Spray {
       const steep = 1 - s.ny; if (steep < 0.045 || s.depth < 1 || s.vx * s.nx + s.vz * s.nz < 0) continue; // the front of a crest, or nothing
       for (let k = 0, m = 2 + (this.blow - 9) * 0.5; k < m; k++) this.emit(x + (R() - 0.5) * 2, s.y + 0.1 + R() * 0.3, z + (R() - 0.5) * 2, this.wind[0] * (0.4 + 0.4 * R()), 0.6 + 1.6 * R(), this.wind[1] * (0.4 + 0.4 * R()), 0.18 + R() * 0.4, 0.8 + R() * 1.2, MIST);
     }
-    if (this.bursts.length) this.pour(dt);
+    this.big?.update(t); if (this.bursts.length) this.pour(dt);
     if (this.dirty.length) {
       // three forgets the ranges once it has sent them, which may be several updates from now.
       for (const a of this.at) { if (a.updateRanges.length > 12) { a.clearUpdateRanges(); a.addUpdateRange(0, this.n * 4); } else for (const [i, n] of this.dirty) a.addUpdateRange(i * 4, n * 4); a.needsUpdate = true; }
