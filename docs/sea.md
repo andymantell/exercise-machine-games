@@ -17,6 +17,7 @@ Owned by the sea thread. The contract with boats and scenery is in [conventions.
 | `kelvin.js`, `wake.js` | wakes from ship-wave theory, laid along each boat's track; oars' puddles |
 | `spray.js` | drops off blades and bows, seas bursting on the rocks, spindrift |
 | `burst.js` | the big bursts on the rocks, for machines with graphics to spare (`mid` and `high`) |
+| `beach.js` | the small waves that run up beaches and slide back, at every level of detail |
 | `stream.js` | the tidal stream among the islands |
 | `conditions.js` | the presets, and any sea as a word for a web address (`?sea=as:...`) |
 | `live.js` | the weather and sea off Scilly now, from the Met Office |
@@ -62,6 +63,11 @@ than its 15 m cells. From it come, their sizes set by eye unless said:
   added up in a picture of its own. 48 at once; the largest and nearest win. What it looks like is by eye, against gale photographs taken from
   Tresco's north shore. Cameras for those, with `tools` stills at 3:2: eye -1488.9,13.55,-6561 to -1407.42,13.5,-6618.97 at 3.47 degrees
   (Round Island) and -1531,14.5,-6540.4 to -1464,13.8,-6614.6 at 4.11 (Men-a-vaur). Not timed on a real graphics card yet.
+- beaches (`beach.js`): where the shore rises more gently than about 1 in 3, and within about 110 m of the eye, the sum of waves gives
+  way at the water's edge to one wave after another. Each arrives when its crest has had time to run in over the slope, is no higher than
+  the depth allows, and runs up by Stockdon and others' (2006) rule, 0.35 x slope x root(wave height x deep-water length). The sheet's
+  shape, its thick edge, its lace of foam and how one wave differs from the next are by eye, set against two photographs of a shingle cove.
+  It is for the eye only: boats still ride `waves.js`. Not modelled: water parting round single boulders, or stones rolling.
 
 **Spindrift** blows off breaking crests from about 9 m/s of wind.
 

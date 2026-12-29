@@ -21,7 +21,7 @@ The kinds and their fittings are from photographs at sea level of August 1993 an
 
 - **The boats themselves.** An aerial shows a length and a colour, not a make. Each is the nearest of twelve typical models (`tools/close/moorings.py`), scaled to her length. Those white from
   above have hull sides coloured in rough shares, as do the floats.
-- **The year.** One layout serves every year: none before 1970, half then, all by 1995.
+- **The year.** One layout serves every year: none before 1970, half then, all by 1995. The game shows today's whatever year is raced; only the launches at home follow the race's year.
 - **The season.** Local moorings are laid from April to October ([harbour's guide](https://stmarys-harbour.co.uk/wp-content/uploads/2024/08/Swinging-Mooring-Guide.pdf)). The game keeps the summer's boats all year. Photographs agree: none off Higher Town in November 2009 and one in April 2015, against 10 to 13 on three summer days.
 - **Room.** `tools/harbours/layout.mjs` moves a boat up to 12 m, or leaves her out and says so, where she would swing into another, a quay, the ships' ways in, the lifeboats' way out or a
   race's finish. Eleven of the 211 are left out in the Pool, mostly round Star of Life's buoy.
@@ -63,4 +63,4 @@ Within 90 m of the eye (more on a PC) a boat is laid on the sea every frame. Fur
 
 1. `python3 tools/close/moorings.py KIND`, then `pictures.py` and `pack.mjs` as for any close model (`LITE=6000`). Hulls are pure green and floats pure magenta in the pictures; the game dyes them.
 2. `node tools/harbours/layout.mjs` writes `src/scenery/made/harbours.gen.js`, after any change to `seen.json`, `HOMES`, a quay or a course.
-3. `node tools/harbours/afar.mjs` writes `public/models/close/afar.glb`, the one or two thousand triangles a boat has far off (`LOOSE` is how far its outline may move, in metres), after any change to a typical boat or a launch.
+3. `node tools/harbours/afar.mjs` writes `public/models/close/afar.glb`, the one or two thousand triangles a boat has far off (`LOOSE` is how far its outline may move, in metres), after any change to a typical boat or a launch. It also writes `lifeboats-afar.glb`, for the lifeboats.

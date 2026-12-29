@@ -32,7 +32,7 @@ export async function createGeography(ctx) {
   texture.needsUpdate = true;
   const group = new THREE.Group(), places = {};
   let marks, marked;
-  const mark = () => { // the race menu can change the year
+  const mark = () => { // the photo map changes the year
     if (marks) { group.remove(marks.group); marks.dispose(); }
     marks = createMarks(ctx); marked = ctx.year;
     group.add(marks.group);

@@ -94,12 +94,14 @@ kind of shrub from end to end, and what shows between its leaves is more leaves 
 
 ## Years
 
+The game shows the islands as they are today, whatever year is raced (Andy, 2026-12-29: the year can't be kept up for all the islands' details). The photo map and `?islands=1960` still use what follows.
+
 `ctx.year` leaves out what was not built or had gone. A building row carries `from` and `to` (0 when not known), set in `facts.json`. A building with no date always stands.
 
 `tools/scenery/survey1906.py` lays today's outlines on the Ordnance Survey 25 inch map of about 1906 (the National Library of Scotland's
 scan, looked at and not shipped) and sorts them: 667 were there, 990 were not and are left out before 1907. The other 879, mostly sheds
 under 30 square metres, could not be told and always stand. It was checked by eye at Hugh Town, Old Town, Lower Town and New Grimsby.
-What was built between 1907 and today mostly has **no known year**, so a race in the 1960s shows some houses that came later. Buildings
+What was built between 1907 and today mostly has **no known year**, so the islands of the 1960s show some houses that came later. Buildings
 that have gone since, such as Carn Thomas school, are not drawn yet. St Martin's Hotel stands from 1989; it was there by 1990, and the
 exact year is **not confirmed**.
 
@@ -322,12 +324,14 @@ occlusion with roughness and metal. The colours and shapes are read from one pho
 | `shelter.py`, `packshed.py` | St Martin's campsite: the stone shelter with its low roof, the red hut, the bench, the end of old wall with its post and flagpole, and two lengths of low wall of rounded boulders for any field; the long boarded barn the Zetor stands in front of, and what is kept along its wall |
 | `glassshed.py`, `glasshouse.py`, `lane.py`, `k6.py` | Middle Town, St Martin's: the big boarded shed with a greenhouse and a low shop against it; the white glasshouse with a slate-roofed store and a small granite house on its end; the gatepost and the wind-spread tree by the lane; the telephone box, a K6 for every island. Whitened panes go in `NAME_wash.json` |
 | `tractor.py`, `ford.py`, `bags.py`, `fergie.py`, `carts.py` | three tractors, three trailers and the campers' bags on St Martin's ([tractors.md](tractors.md)). Panes to see through go in `NAME_glass.json`, which `pack.mjs` adds as tinted glass |
+| `mule.py` | the Kawasaki Mule ambulances of the four off islands ([mule.md](mule.md)) |
 | `kayaks.py` | the four kayaks off the campsite beach, with their paddlers ([kayakers.md](kayakers.md)) |
-| `heads.py`, `heads.mjs` | the kayakers' heads, hair, hats and sunglasses ([kayakers.md](kayakers.md)); a way to make any person's face |
+| `people.py`, `people.mjs`, with `heads.py`, `faces.py`, `bodies.py`, `pose.py` | the kayakers, whole ([kayakers.md](kayakers.md)); a way to make any person |
 | `gear.py` | fishing gear for any yard or quay: creel, tub, bucket, trough, float, rope, sacks, mooring block, timber, sea kayak, fuel can, ivy for the foot of any wall (its shape made up), hung rope, lettered float, and the old punt sunk in the grass (its lie fitted to the photograph's edges within a pixel; what is buried is judged). It says if any face is inside out |
 | `rest.mjs` | how each thing in `PLACES` lies on the 1 m ground, written to `made/rests.gen.js`. Run it after moving anything; a test says when it is out of date |
 | `pictures.py`, `pack.mjs` | the packing: `NAME.glb` in full, and `NAME-lite.glb` simplified from it to about 5,000 triangles with colours in its corners |
 | `far.mjs`, `far.py` | finds light versions far darker than their full ones (`far.mjs` opens them, `far.py` makes the small pictures, then `far.mjs FOLDER check`): one packed before `pictures.py` had been run on its bake turns black from afar. `FAR=1 LITE=n node pack.mjs FOLDER NAME` writes the light one again alone, without its panes of glass |
+| `BOARDS=1` before `pack.mjs` | for a boarded wall: the light version loses most of its boards, so the dark sheet behind takes their colour. Without it the long barn and the big shed at Middle Town were black on phones and from afar |
 | `mid.mjs` | `NAME-mid.glb`, for ordinary machines close to (put `LETTERS=0.012` before it for a thing with lettering, which is then kept whole): made from `NAME.glb`, up to about 16,000 triangles (more where a building will not simplify), with the same scanned surfaces in smaller pictures |
 
 To make one again: `pip install bpy`, `python fetch.py FOLDER`, then with `SCANS=FOLDER` `python yard.py cart` (add `look` for a quick picture instead), `python pictures.py /tmp/close cart`,

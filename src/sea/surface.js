@@ -195,9 +195,9 @@ void main() {
   // The swash: white water against whatever rock or sand the sea meets, found from the depth under this very pixel, so it
   // fits every boulder. It runs up as a crest comes in and drains back to a thin line.
   vec2 band = textureLod(uShore, ((vQ - vec2(${GROUND_AREA.x0}.0, ${GROUND_AREA.z0}.0)) / ${GROUND_AREA.size}.0 * ${GROUND_AREA.n - 1}.0 + 0.5) / ${GROUND_AREA.n}.0, 0.0).rg; float edge = band.x;
-  if (edge > 0.01 && !deep) {
+  if (edge > 0.01 && !deep && s.z < 0.99) {
     float run = 0.12 + edge * (0.55 + 0.9 * smoothstep(-0.3, 0.6, vP.y - uTide)) ; run *= 0.25 + 1.5 * smoothstep(0.25, 0.75, textureLod(uFoamTex, vQ / 37.0 + uTime * 0.013, 1.0).b);
-    foam = max(foam, smoothstep(0.0, 0.25, edge) * (0.55 + 0.45 * edge) * (1.0 - smoothstep(run * 0.35, run, film)));
+    foam = max(foam, (1.0 - s.z) * smoothstep(0.0, 0.25, edge) * (0.55 + 0.45 * edge) * (1.0 - smoothstep(run * 0.35, run, film)));
   }
   // Further out, in quiet weather, the foam gathers into long thin lines where the water draws together, and they go off with the drift.
   if (band.y > 0.015) {
@@ -268,10 +268,15 @@ void main() {
     float broad = clamp(foam * (0.45 + 1.1 * textureLod(uFoamTex, f / 41.0, max(1.0, fl - 5.36)).r), 0.0, 1.0), edge = 0.90 - broad * 0.73;
     // Close by, the holes themselves; too far off to see them, the share of the water they leave white.
     float torn = textureLod(uFoamTex, M * f / 19.0, max(0.0, fl - 4.25)).r * 0.6 + textureLod(uFoamTex, f / 9.1, max(0.0, fl - 3.2)).b * 0.4; // thick foam is still marbled with water, and heaped
-    edge += 0.42 * (1.0 - smoothstep(0.30, 0.62, torn)) * (1.0 - 0.5 * smoothstep(0.8, 1.0, foam));
+    edge += 0.42 * (1.0 - smoothstep(0.30, 0.62, torn)) * (1.0 - mix(0.5, 0.92, s.z) * smoothstep(0.8, 1.0, foam));
     float k = mix(smoothstep(edge - 0.10, edge + 0.22, lace + fine * 0.12) * smoothstep(0.02, 0.2, foam), smoothstep(0.15, 1.0, broad) * 0.9, clamp(foot * 0.6 - 0.1, 0.0, 1.0)); k *= mix(1.0, 0.55 + 0.6 * smoothstep(0.2, 0.55, torn), clamp(foot * 0.6 - 0.1, 0.0, 1.0));
-    vec3 fn = normalize(vec3(-slope.x * 1.2, 1.0, -slope.y * 1.2));
-    vec3 white = vec3(0.78, 0.80, 0.80) * (sun * max(dot(fn, uSunDir), 0.0) + uSkyE) * 0.31831 * (0.80 + 0.25 * fine) * (0.74 + 0.36 * torn);
+    vec2 lump = vec2(0.0);
+    if (foot < 0.03) { // close to, it stands up in lumps and bubbles
+      vec2 e = vec2(0.012, 0.0); float near_ = 1.0 - smoothstep(0.008, 0.03, foot);
+      #define THICK(a) (texture(uFoamTex, (f + a) / 2.9).r * 0.045 + texture(uFoamTex, M * (f + a) / 0.9).r * 0.020 + texture(uFoamTex, (f + a) / 1.1).g * 0.006)
+      float t0 = THICK(vec2(0.0)); lump = vec2(THICK(e.xy) - t0, THICK(e.yx) - t0) / e.x * near_ * k; }
+    vec2 lie = slope * 1.2; lie *= mix(1.0, min(1.0, 0.45 / max(length(lie), 1e-3)), s.z); vec3 fn = normalize(vec3(-lie.x - lump.x, 1.0, -lie.y - lump.y)); // a beach's froth is lit through as well as from outside
+    vec3 white = vec3(0.78, 0.80, 0.80) * (sun * max(mix(dot(fn, uSunDir), 0.6 * dot(fn, uSunDir) + 0.4 * uSunDir.y, s.z), 0.0) + uSkyE) * 0.31831 * (0.80 + 0.25 * fine) * (0.74 + 0.36 * torn);
     col = mix(col, white, min(k, 1.0) * 0.94);
   }
   // Haze: toward the horizon's own colour in that direction.
@@ -279,7 +284,7 @@ void main() {
   col = mix(skyLod(away, 5.0), col, exp(-1.978 * fd));
   // The very edge, where the film of water is thinner than a hand: let it thin out to the wet ground.
   o = vec4(col, 1.0);
-  float thin = deep ? 1.0 : smoothstep(0.0, 0.05, film); o.rgb = mix(textureLod(uScene, uv, 0.0).rgb * 0.8, o.rgb, thin);
+  float thin = deep ? 1.0 : smoothstep(0.0, mix(0.05, 0.012, clamp(s.z, 0.0, 1.0)), film); o.rgb = mix(textureLod(uScene, uv, 0.0).rgb * 0.8, o.rgb, thin);
 #ifdef TONE_MAPPING
   o.rgb = toneMapping(o.rgb);
 #endif

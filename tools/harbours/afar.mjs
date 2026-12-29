@@ -1,5 +1,6 @@
 // The boats as they are drawn far off: node tools/harbours/afar.mjs. Every typical boat (public/models/close/moor-*-lite.glb) and every launch with a home mooring, each simplified from
 // her light model to one or two thousand triangles, with her colours in her corners, all in one file: public/models/close/afar.glb, a mesh each, by the light file's name.
+// The lifeboats (src/scenery/lifeboat.js) have a file of their own, made the same way: lifeboats-afar.glb.
 import { readdirSync, statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { Document, Logger, NodeIO } from '@gltf-transform/core';
@@ -7,9 +8,10 @@ import { EXTMeshoptCompression, EXTTextureWebP, KHRMeshQuantization } from '@glt
 import { dequantize, meshopt } from '@gltf-transform/functions';
 import { MeshoptDecoder, MeshoptEncoder, MeshoptSimplifier } from 'meshoptimizer';
 import { BOATS } from '../../src/boats/catalogue.js';
+import { VISITORS } from '../../src/scenery/lifeboat.js';
 import { HOMES } from '../../src/scenery/moorings.js';
 
-const PUBLIC = fileURLToPath(new URL('../../public/', import.meta.url)), OUT = `${PUBLIC}models/close/afar.glb`, LOOSE = +(process.env.LOOSE || 0.045); // m her outline may be out by
+const PUBLIC = fileURLToPath(new URL('../../public/', import.meta.url)), LOOSE = +(process.env.LOOSE || 0.045); // m her outline may be out by
 Logger.DEFAULT_INSTANCE = new Logger(Logger.Verbosity.WARN);
 await Promise.all([MeshoptDecoder.ready, MeshoptEncoder.ready, MeshoptSimplifier.ready]); MeshoptSimplifier.useExperimentalFeatures = true;
 const io = new NodeIO().registerExtensions([EXTMeshoptCompression, KHRMeshQuantization, EXTTextureWebP]).registerDependencies({ 'meshopt.decoder': MeshoptDecoder, 'meshopt.encoder': MeshoptEncoder });
@@ -64,29 +66,33 @@ function thin(pos, attr, idx, loose) {
 
 const jobs = new Map(readdirSync(`${PUBLIC}models/close`).filter((f) => /^moor-.*-lite\.glb$/.test(f)).map((f) => [`models/close/${f}`, {}]));
 for (const id of Object.keys(HOMES)) { const b = BOATS.find((o) => o.id === id); for (const u of [b.model?.url, ...b.liveries.map((l) => l.url)]) if (u) jobs.set(u, { colours: b.liveries.at(-1)?.colours }); }
-const out = new Document(), buffer = out.createBuffer(), scene = out.createScene(), mats = new Map(), paint = (r) => { const k = r.toFixed(2); if (!mats.has(k)) mats.set(k, out.createMaterial(`afar ${k}`).setRoughnessFactor(+k).setMetallicFactor(0).setDoubleSided(false)); return mats.get(k); }, acc = (a, t) => out.createAccessor().setType(t).setArray(a).setBuffer(buffer);
-for (const [url, { colours }] of [...jobs].sort()) {
-  const doc = await io.read(PUBLIC + url); await doc.transform(dequantize());
-  const pos = [], attr = [], idx = [], key = new Map(); let rough = 0, whole = 0; // how dull she is: the mean over her
-  for (const node of doc.getRoot().listNodes()) {
-    if (!node.getMesh() || /watermask/.test(node.getName() + node.getMesh().getName())) continue;
-    const m = node.getWorldMatrix(), dir = (x, y, z) => { const v = [0, 1, 2].map((i) => m[i] * x + m[4 + i] * y + m[8 + i] * z), l = Math.hypot(...v) || 1; return v.map((q) => q / l); };
-    for (const p of node.getMesh().listPrimitives()) {
-      const P = p.getAttribute('POSITION'), N = p.getAttribute('NORMAL'), C = p.getAttribute('COLOR_0'), I = p.getIndices(), mt = p.getMaterial(), own = colours?.[mt?.getName()], base = own ? hex(own) : (mt?.getBaseColorFactor() ?? [1, 1, 1]), e = [], at = [];
-      for (let i = 0; i < P.getCount(); i++) {
-        P.getElement(i, e); const w = [0, 1, 2].map((q) => m[q] * e[0] + m[4 + q] * e[1] + m[8 + q] * e[2] + m[12 + q]); N.getElement(i, e); const n = dir(e[0], e[1], e[2]); const c = C ? C.getElement(i, []).slice(0, 3) : [1, 1, 1];
-        const col = c.map((v, q) => v * base[q]), k = `${w.map((v) => Math.round(v * 200))},${n.map((v) => Math.round(v * 1.2))},${col.map((v) => Math.round(v * 6))}`;
-        if (!key.has(k)) { key.set(k, pos.length / 3); pos.push(...w); attr.push(...n, ...col); }
-        at.push(key.get(k));
+async function make(file, jobs) {
+  const out = new Document(), buffer = out.createBuffer(), scene = out.createScene(), mats = new Map(), paint = (r) => { const k = r.toFixed(2); if (!mats.has(k)) mats.set(k, out.createMaterial(`afar ${k}`).setRoughnessFactor(+k).setMetallicFactor(0).setDoubleSided(false)); return mats.get(k); }, acc = (a, t) => out.createAccessor().setType(t).setArray(a).setBuffer(buffer);
+  for (const [url, { colours }] of [...jobs].sort()) {
+    const doc = await io.read(PUBLIC + url); await doc.transform(dequantize());
+    const pos = [], attr = [], idx = [], key = new Map(); let rough = 0, whole = 0; // how dull she is: the mean over her
+    for (const node of doc.getRoot().listNodes()) {
+      if (!node.getMesh() || /watermask/.test(node.getName() + node.getMesh().getName())) continue;
+      const m = node.getWorldMatrix(), dir = (x, y, z) => { const v = [0, 1, 2].map((i) => m[i] * x + m[4 + i] * y + m[8 + i] * z), l = Math.hypot(...v) || 1; return v.map((q) => q / l); };
+      for (const p of node.getMesh().listPrimitives()) {
+        const P = p.getAttribute('POSITION'), N = p.getAttribute('NORMAL'), C = p.getAttribute('COLOR_0'), I = p.getIndices(), mt = p.getMaterial(), own = colours?.[mt?.getName()], base = own ? hex(own) : (mt?.getBaseColorFactor() ?? [1, 1, 1]), e = [], at = [];
+        for (let i = 0; i < P.getCount(); i++) {
+          P.getElement(i, e); const w = [0, 1, 2].map((q) => m[q] * e[0] + m[4 + q] * e[1] + m[8 + q] * e[2] + m[12 + q]); N.getElement(i, e); const n = dir(e[0], e[1], e[2]); const c = C ? C.getElement(i, []).slice(0, 3) : [1, 1, 1];
+          const col = c.map((v, q) => v * base[q]), k = `${w.map((v) => Math.round(v * 200))},${n.map((v) => Math.round(v * 1.2))},${col.map((v) => Math.round(v * 6))}`;
+          if (!key.has(k)) { key.set(k, pos.length / 3); pos.push(...w); attr.push(...n, ...col); }
+          at.push(key.get(k));
+        }
+        for (let i = 0; i < (I ? I.getCount() : at.length); i += 3) { const t = [0, 1, 2].map((q) => at[I ? I.getScalar(i + q) : i + q]); if (t[0] !== t[1] && t[1] !== t[2] && t[0] !== t[2]) { idx.push(...t); const a = area(pos, t); rough += a * (mt?.getRoughnessFactor() ?? 0.5); whole += a; } }
       }
-      for (let i = 0; i < (I ? I.getCount() : at.length); i += 3) { const t = [0, 1, 2].map((q) => at[I ? I.getScalar(i + q) : i + q]); if (t[0] !== t[1] && t[1] !== t[2] && t[0] !== t[2]) { idx.push(...t); const a = area(pos, t); rough += a * (mt?.getRoughnessFactor() ?? 0.5); whole += a; } }
     }
+    const { index: ix, vertices: from, error } = thin(pos, attr, idx, LOOSE), name = url.replace(/^.*\/|\.glb$/g, '');
+    const prim = out.createPrimitive().setIndices(acc(new Uint16Array(ix), 'SCALAR')).setAttribute('POSITION', acc(new Float32Array(from.flatMap((v) => v.p)), 'VEC3'))
+      .setAttribute('NORMAL', acc(new Float32Array(from.flatMap((v) => v.n)), 'VEC3')).setAttribute('COLOR_0', acc(new Float32Array(from.flatMap((v) => v.c)), 'VEC3')).setMaterial(paint(rough / Math.max(1e-9, whole)));
+    scene.addChild(out.createNode(name).setMesh(out.createMesh(name).addPrimitive(prim)));
+    console.log(name, idx.length / 3, '->', ix.length / 3, `${(error * 100).toFixed(1)} % off`);
   }
-  const { index: ix, vertices: from, error } = thin(pos, attr, idx, LOOSE), name = url.replace(/^.*\/|\.glb$/g, '');
-  const prim = out.createPrimitive().setIndices(acc(new Uint16Array(ix), 'SCALAR')).setAttribute('POSITION', acc(new Float32Array(from.flatMap((v) => v.p)), 'VEC3'))
-    .setAttribute('NORMAL', acc(new Float32Array(from.flatMap((v) => v.n)), 'VEC3')).setAttribute('COLOR_0', acc(new Float32Array(from.flatMap((v) => v.c)), 'VEC3')).setMaterial(paint(rough / Math.max(1e-9, whole)));
-  scene.addChild(out.createNode(name).setMesh(out.createMesh(name).addPrimitive(prim)));
-  console.log(name, idx.length / 3, '->', ix.length / 3, `${(error * 100).toFixed(1)} % off`);
+  await out.transform(meshopt({ encoder: MeshoptEncoder, level: 'medium', quantizePosition: 14, quantizeNormal: 8, quantizeColor: 8 })); await io.write(file, out);
+  console.log(jobs.size, 'boats', (statSync(file).size / 1000).toFixed(0), 'kB');
 }
-await out.transform(meshopt({ encoder: MeshoptEncoder, level: 'medium', quantizePosition: 14, quantizeNormal: 8, quantizeColor: 8 })); await io.write(OUT, out);
-console.log(jobs.size, 'boats', (statSync(OUT).size / 1000).toFixed(0), 'kB');
+await make(`${PUBLIC}models/close/afar.glb`, jobs);
+await make(`${PUBLIC}models/close/lifeboats-afar.glb`, new Map(['lifeboat', ...VISITORS.map((b) => b.name)].map((n) => [`models/close/${n}-lite.glb`, {}])));

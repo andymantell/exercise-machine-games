@@ -21,12 +21,17 @@ there is no way out, and all four boats are on the sand.
 order and at about the spot of one of the photographs (lined up to within about 30 m), or further up when the tide is in (`hauled`). They may also be there from the start, and then wait for water to get home.
 Nobody is seen to climb in or out: if the camera is near, they rest afloat at the edge instead.
 
-**Faces.** Each person has a head of their own, `head-NAME.glb` for close to and `head-NAME-lite.glb` (4,000 triangles, 0.1 MB) from 14 m off and on phones, one draw each. The faces are blended from MakeHuman's CC0 shapes
-and skins, picked to be ordinary and unlike one another, not from the photographs. The hats and sunglasses are worked out from each head: a hat's band goes round the forehead above the brows, and the brim
-stands out clear of the eyes in front and droops at the sides and back. A test holds them to that, and keeps the paddle off them through the whole stroke.
+**The people.** Each is one body, `person-NAME.glb` for close to and `person-NAME-lite.glb` (about 11,000 triangles, 0.3 MB) from 14 m off and on phones. The full ones are 2.6 to 4.7 MB and are only fetched when the
+camera comes near one. The bodies are blended from MakeHuman's CC0 shapes, picked to be ordinary and unlike one another, not from the photographs. The skin is painted for each (its own skin pictures have lashes, light and
+shade in them, which made the faces look like masks), the eyes are balls with a cornea, the hair is some thousands of locks grown from the scalp, and the shirt is draped as cloth in Blender with the arms on the paddle.
+Hats and sunglasses are worked out from each head: a hat's band goes round the forehead above the brows, and the brim stands out clear of the eyes. `paddler.js` moves the arms so that both hands stay on the shaft. A test holds
+all that, and keeps the paddle off heads and hats through the whole stroke.
+
+**Stated approximations:** the folds in a shirt are set, not moving; light under the skin is a red-tinted softening of the sun's edge (`src/scenery/people-look.js`); the bright sky in the eyes is painted by a formula; the light
+thrown up by the water is a set lift; the hands' fingers do not move.
 
 ## Looking at them
-`?kayaks=start`, `out`, `tean` or `ashore` says what they are doing, and `&kayakers=0` to `4` who is out (the order of `TRIPS`). For example `?go&year=2010&kayaks=start&kayakers=4&tide=mid&fly=1978,2.4,-5930,-2.8,-0.1`.
+`?kayaks=start`, `out`, `tean` or `ashore` says what they are doing, and `&kayakers=0` to `4` who is out (the order of `TRIPS`). For example `?go&kayaks=start&kayakers=4&tide=mid&fly=1978,2.4,-5930,-2.8,-0.1`.
 
 ## Making them again
     pip install bpy scipy
@@ -36,8 +41,6 @@ stands out clear of the eyes in front and droops at the sides and back. A test h
     export LETTERS=0.006 LITE=9000 SMALL=2048 PAINTED=1 MOST=14000 OFF=0.002; N="kayak-tekno kayak-charleston kayak-freedom kayak-dancer"
     python pictures.py /tmp/close $N; node pack.mjs /tmp/close $N; node mid.mjs $N
 
-The heads (MPFB is a zip whose `data` folder is wanted, the system assets another; both are linked in [assets.md](assets.md)):
+The people (MPFB is a zip whose `data` folder is wanted, the system assets another; the eyebrows' pack goes in `packs/eyebrows01_cc0` two folders above `data`; all are linked in [assets.md](assets.md)). About a minute and a half each:
 
-    python heads.py MPFB/data SYSTEM_ASSETS /tmp/heads && node heads.mjs /tmp/heads cap shades wetsuit whitehat greenhat   # from tools/close
-
-It prints each face's colour, which goes in `PEOPLE` as `skin` for the hands and arms.
+    python people.py M/data SYSTEM_ASSETS /tmp/people cap shades wetsuit whitehat greenhat && node people.mjs /tmp/people cap shades wetsuit whitehat greenhat   # from tools/close

@@ -8,6 +8,7 @@ import { Race } from '../src/race/race.js';
 import { createHull } from '../src/sea/hull.js';
 import { GIGS } from '../src/boats/gigs/index.js';
 import { Heights } from '../src/scilly/heights.js';
+import { resolve } from '../src/race/ui.js';
 import { LOWEST, conditionsFor, raceDay } from '../src/race/when.js';
 import { CONDITIONS } from '../src/sea/conditions.js';
 import { sunAt } from '../src/sea/sun.js';
@@ -143,4 +144,12 @@ for (const { id } of COURSES) test(`${id}: eight crews race it, stay in clear wa
   // The strongest crew should be near the front, but a race is a race.
   const best = race.boats[w.indexOf(Math.max(...w))].boat.name;
   assert.ok(r.findIndex((x) => x.name === best) < 3);
+});
+
+test('the race year changes the gigs, and neither the day, the tide nor the sun', () => {
+  const at = (year, more) => resolve({ course: 'nut-rock', year, gig: 'dolphin', level: 'fair', others: 5, sea: 'light', tide: 'day', ...more }), old = at(1970), now = at(2020);
+  assert.notDeepEqual(old.fleet.map((b) => b.id), now.fleet.map((b) => b.id));
+  assert.deepEqual(old.sea, now.sea); assert.equal(old.sea.date.slice(0, 4), `${new Date().getFullYear()}`);
+  assert.equal(at(2020, { date: '1983-08-05' }).sea.date, '1983-08-05');
+  assert.equal(at(1970, { date: '08-05' }).sea.date, `${new Date().getFullYear()}-08-05`);
 });
