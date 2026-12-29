@@ -1,6 +1,7 @@
 // The race's own screens: choosing a race, the strip shown while racing, and the result.
 import { TIDES, conditionsFor } from './when.js';
 import { BOATS, inService, liveryFor } from '../boats/catalogue.js';
+import { SCILLONIANS } from '../boats/scillonians/index.js';
 import { COURSES, courseById } from './courses.js';
 import { LEVELS, levelById } from './field.js';
 import { CONDITIONS, describe, seaFrom } from '../sea/index.js';
@@ -27,7 +28,7 @@ const bottomColour = (b, year) => liveryFor(b, year)?.colours?.bottom ?? hullCol
 
 // Builds the menu. choice() gives { course, year, gig, level, others, sea, trueWatts }.
 export function raceMenu(el) {
-  let c = { course: 'nut-rock', year: THIS_YEAR, gig: 'dolphin', level: 'fair', others: 7, sea: 'live', tide: 'now', lifeboats: 'all', trueWatts: false };
+  let c = { course: 'nut-rock', year: THIS_YEAR, gig: 'dolphin', level: 'fair', others: 7, sea: 'live', tide: 'now', lifeboats: 'all', ship: 'today', trueWatts: false };
   try { const old = JSON.parse(localStorage.getItem(STORE) || '{}'); if (!(old.saved >= 2) && !CONDITIONS[old.sea]?.measured) delete old.sea; if (!(old.saved >= 3)) delete old.lifeboats; c = { ...c, ...old, saved: SAVED }; if (c.lifeboats !== 'all') c.lifeboats = 'today'; } catch { /* a bad save: start afresh */ }
   el.innerHTML = `<h2>Race</h2><div class="chips course"></div><p class="blurb"></p>
     <h2>Year of the gigs and launches</h2><div class="year"><b class="num"></b><input type="range" min="${FIRST}" max="${THIS_YEAR}" aria-label="Year"></div><p class="hint fleet"></p>
@@ -37,6 +38,7 @@ export function raceMenu(el) {
     <h2>Tide</h2><div class="chips tides"></div>
     <div class="when"><label>Day <input type="date" class="date" min="${FIRST}-01-01" max="${THIS_YEAR}-12-31"></label><label>Start <input type="time" class="time" step="600"></label></div><p class="hint tide"></p>
     <h2>Lifeboats in the harbour</h2><div class="chips lifeboats"></div><p class="hint boats"></p>
+    <h2>Scillonian</h2><div class="chips ships"></div><p class="hint ship"></p>
     <div class="opts"><label>Crews against you <input type="number" class="others" min="1" max="11"></label>
     <label><input type="checkbox" class="true"> True watts, no handicap</label></div>`;
   const $ = (q) => el.querySelector(q);
@@ -60,6 +62,9 @@ export function raceMenu(el) {
     $('.lifeboats').innerHTML = chips([{ id: 'all', name: 'All of them' }, { id: 'today', name: 'Today’s' }], c.lifeboats, 'lifeboats');
     const there = VISITORS.filter((b) => b.chance === 1);
     $('.boats').textContent = c.lifeboats === 'all' ? `St Mary’s own boats together: ${[...new Set(there.map((b) => (b.title === 'Henry Dundas' ? 'four called Henry Dundas' : b.title)).reverse())].join(', ')} and The Whiteheads. ${there.at(-1).title} came in ${there.at(-1).from}.` : 'The Whiteheads, on her mooring.';
+    const present = SCILLONIANS.find((b) => inService(b, THIS_YEAR)), picked = SCILLONIANS.find((b) => b.id === c.ship && b !== present) ?? present, ran = picked.service[0];
+    $('.ships').innerHTML = chips(SCILLONIANS.map((b) => (b === present ? { id: 'today', name: 'Today’s' } : b)), picked === present ? 'today' : picked.id, 'ship');
+    $('.ship').textContent = `${picked.name}${picked === present ? '' : ran.to ? `, on the run from ${ran.from} to ${ran.to}` : `, due on the run in ${ran.from}`}. She lies at St Mary’s Quay during a race, and comes in while you train.`;
     const day = resolve(c).sea;
     $('.when').hidden = c.tide !== 'day';
     date.value = day.date; time.value = day.time; date.disabled = time.disabled = !!day.measured;
@@ -96,9 +101,9 @@ export function raceMenu(el) {
 }
 
 // Turn a saved or typed choice into the things themselves. The year is for the gigs and launches: the day, with its tide and sun, is this year's unless the date brings its own.
-export function resolve({ course, year, gig, level, others, sea, trueWatts, date, time, tide = 'now', lifeboats = 'all' }) {
+export function resolve({ course, year, gig, level, others, sea, trueWatts, date, time, tide = 'now', lifeboats = 'all', ship = 'today' }) {
   const fleet = fleetIn(+year);
-  return { course: courseById(course), year: +year, gig: [...fleet, ...visitorsIn(+year)].find((b) => b.id === gig) ?? fleet[0], fleet, level: levelById(level), others: +others, sea: conditionsFor(seaOf(sea), { year: THIS_YEAR, date, time, tide }), tide, lifeboats, trueWatts: !!trueWatts };
+  return { course: courseById(course), year: +year, gig: [...fleet, ...visitorsIn(+year)].find((b) => b.id === gig) ?? fleet[0], fleet, level: levelById(level), others: +others, sea: conditionsFor(seaOf(sea), { year: THIS_YEAR, date, time, tide }), tide, lifeboats, ship, trueWatts: !!trueWatts };
 }
 
 // The strip shown while racing: your place, what is left, the gap, and every gig along the course.

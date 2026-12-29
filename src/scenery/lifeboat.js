@@ -90,7 +90,7 @@ export async function createLifeboat(ctx, heightAt = () => -20) {
   const lights = ctx.env.shade?.lights ?? []; // the first map, the boats' own, is drawn every frame
   const dress = (scene, { own, then, was }) => scene.traverse((o) => { if (!o.isMesh) return; o.castShadow = o.receiveShadow = true; mirror(o.material, ctx.env); steady(o.material, was); o.onBeforeShadow = (r, q, c, eye) => { const i = lights.findIndex((l) => l.shadow.camera === eye); if (i < 0) return; (then[i + 1] ??= new THREE.Matrix4()).copy(own.matrixWorld); was[i + 1].identity(); }; for (const t of [o.material.map, o.material.normalMap, o.material.roughnessMap]) if (t) t.anisotropy = 8; });
   const load = async (name, b) => {
-    const { scene } = await loader.loadAsync(`${base}models/close/${name}.glb`); dress(scene, b);
+    const { own } = b, { scene } = await loader.loadAsync(`${base}models/close/${name}.glb`); dress(scene, b);
     // The ropes to her mooring hang ahead of her stem. They are put last, so that they can be left out when she is under way.
     if (ABOARD[name.replace('-lite', '')]) { scene.updateMatrixWorld(true); const p = new THREE.Vector3(), long = BOATS[name.replace('-lite', '')].long + 0.09; scene.traverse((o) => {
       const g = o.isMesh && o.geometry, at = g?.attributes.position; if (!g?.index) return; const on = [], rope = [], i = g.index.array;
