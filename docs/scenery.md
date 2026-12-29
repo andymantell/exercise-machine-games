@@ -332,6 +332,7 @@ occlusion with roughness and metal. The colours and shapes are read from one pho
 | `barn.py`, `store.py` | St Martin's: the granite barn and boarded shed by the road above the campsite; the boats, sheet and timber laid up beside the toilet block |
 | `shelter.py`, `packshed.py` | St Martin's campsite: the stone shelter with its low roof, the red hut, the bench, the end of old wall with its post and flagpole, and two lengths of low wall of rounded boulders for any field; the long boarded barn the Zetor stands in front of, and what is kept along its wall |
 | `glassshed.py`, `glasshouse.py`, `lane.py`, `k6.py` | Middle Town, St Martin's: the big boarded shed with a greenhouse and a low shop against it; the white glasshouse with a slate-roofed store and a small granite house on its end; the gatepost and the wind-spread tree by the lane; the telephone box, a K6 for every island. Whitened panes go in `NAME_wash.json` |
+| `slatehouse.py`, `lanestore.py` | Middle Town, St Martin's, as in 1993: the slate-roofed granite house below the lane with its red porch and green shed; the old granite store across from it, boarded and patched |
 | `tents.py` | the campsite's tents, for any campsite: old frame tents with awnings, ridge, tunnel, dome and bell tents, a striped windbreak, and camp chairs with a cool box; pure green in them takes the first colour and pure magenta the second (`TENTS` in `close.js`) |
 | `tractor.py`, `ford.py`, `bags.py`, `fergie.py`, `carts.py`, `dexta.py` | four tractors, four trailers and the campers' bags on St Martin's ([tractors.md](tractors.md)). Panes to see through go in `NAME_glass.json`, which `pack.mjs` adds as tinted glass |
 | `mule.py` | the Kawasaki Mule ambulances of the four off islands ([mule.md](mule.md)) |
@@ -343,6 +344,7 @@ occlusion with roughness and metal. The colours and shapes are read from one pho
 | `far.mjs`, `far.py` | finds light versions far darker than their full ones (`far.mjs` opens them, `far.py` makes the small pictures, then `far.mjs FOLDER check`): one packed before `pictures.py` had been run on its bake turns black from afar. `FAR=1 LITE=n node pack.mjs FOLDER NAME` writes the light one again alone, without its panes of glass |
 | `BOARDS=1` before `pack.mjs` | for a boarded wall: the light version loses most of its boards, so the dark sheet behind takes their colour. Without it the long barn and the big shed at Middle Town were black on phones and from afar. `BOARDS=2` does it for stone walls and slates as well: with `LITE=15000` it is how the buildings of St Martin's are packed, so that doors, walls and roofs look the same from far off. `DOUBLE=1` is for one sheet of cloth seen from both sides (the dome tent) |
 | `compare.html` | every full model beside its light one, from two sides, under `npm run dev`: `/tools/close/compare.html?n=barn,toilets`. Look here after packing anything |
+| `flat.mjs`, after `flatten` in `kit.py` | the light and middle versions of a house of separate stones and slates, in place of `mid.mjs` and of the light one from `pack.mjs`: its plain shape wearing baked pictures of the stones (one picture for the light, three for the middle). Thinned from the full one, they lost most of their stones and slates. Name it in `test/close.test.js` |
 | `mid.mjs` | `NAME-mid.glb`, for ordinary machines close to (put `LETTERS=0.012` before it for a thing with lettering, which is then kept whole): made from `NAME.glb`, up to about 16,000 triangles (more where a building will not simplify), with the same scanned surfaces in smaller pictures |
 
 To make one again: `pip install bpy`, `python fetch.py FOLDER`, then with `SCANS=FOLDER` `python yard.py cart` (add `look` for a quick picture instead), `python pictures.py /tmp/close cart`,
@@ -377,6 +379,11 @@ are good to about 25 cm. **Judged:** the shed's north end and west side, the gra
 The red tractor and blue box before the glasshouse in 2014 are left out until the tractors are gone over. The K6's sizes are the Post Office's own of 1936
 ([Post Office Electrical Engineers' Journal, vol. 29](https://www.britishtelephones.com/documents/poeej_vol_29_3_oct_1936_kiosks.pdf)); its mouldings are by eye, and its plain back is to the south here, as in the photographs.
 The tree grows by rule towards a crown of the size surveyed (`windtree`, and `windtreefar` with fewer, bigger leaves, which is packed as its light and middle versions); its kind is not known.
+
+**The slate house and the store across the lane** are as in one photograph of 1993 (P288), before the store was made into rooms; the house's south side is from P370 and P752 and the store's north
+gable from P751. The front of the store agrees with the map and the laser survey to about 10 cm, the house to about 30. **Judged:** the house's west end and what plants hide, the store's back and its
+chimney's height. The garden wall and the plants beside it and across the lane are placed from P288 by eye (`middletown` in `gardens.json`), with the bank's fuchsia and agapanthus from P833 of the 2010s; what kinds the shrubs
+are is a guess. Today's tall hedges there are left out (`GONE` in `plants.py`).
 
 Whatever stands in `PLACES` keeps the bracken 0.5 m off, and no grass grows under it: it is worn short for 1.6 m round (`stands`, painted into the grass's picture of heights).
 

@@ -12,6 +12,7 @@ class Wall:
     # Stones fitted together in a region with no hollow corners, on a bed of mortar. size: middling stone, wide and high (m).
     def rubble(s, region, size=(0.36, 0.25), mat='granite', bed='mortar', proud=(0.006, 0.036), gap=0.006, wild=(0.48, 0.48, 0.09), flush=0.0):  # flush: how far the pointing stands out over the stones' edges. wild: how far stones stray along and up from even courses, and how they differ in size
         s.plate([(p[0] + (0.002 if p[0] == min(q[0] for q in region) else -0.002 if p[0] == max(q[0] for q in region) else 0), p[1]) for p in region], -0.25, flush, bed, 0); r = s.r; area = sum(p[0] * q[1] - q[0] * p[1] for p, q in zip(region, region[1:] + region[:1])); region = region if area > 0 else region[::-1]
+        if FLAT[0]: return
         lo, hi = [min(p[i] for p in region) for i in (0, 1)], [max(p[i] for p in region) for i in (0, 1)]; seeds, z, row = [], lo[1] + size[1] * 0.4, 0
         while z < hi[1] + size[1] * 0.4:
             a = lo[0] + size[0] * (0.25 + 0.5 * (row % 2) * 0.9)
@@ -56,6 +57,7 @@ class Wall:
                 for c, d in zip(outline, outline[1:] + outline[:1]): box = clip(box, c, d) if len(box) > 2 else box
                 box = [p for i, p in enumerate(box) if math.hypot(p[0] - box[i - 1][0], p[1] - box[i - 1][1]) > 1e-4]; z = q1
                 if len(box) > 2: s.plate(box, -thick, flush, bed, 0)
+        if FLAT[0]: return
         nx, nz = math.ceil((hi[0] - lo[0]) / cell), math.ceil((hi[1] - lo[1]) / cell); cx, cz = (hi[0] - lo[0]) / nx, (hi[1] - lo[1]) / nz; free = [[not any(h[0] - 0.01 < lo[0] + (i + 0.5) * cx < h[1] + 0.01 and h[2] - 0.01 < lo[1] + (j + 0.5) * cz < h[3] + 0.01 for h in holes) for i in range(nx)] for j in range(nz)]
         def lay(i, j, w, h):
             w, h = min(w, nx - i), min(h, nz - j); k = 0
@@ -173,6 +175,7 @@ def clip(poly, a, b):  # keeps what lies left of the line from a to b
 
 def slates(m, at, n, shapes, seed, long):  # slates in courses down a slope. at(a, u): a point, a along the eaves and u down from the ridge; shapes: convex outlines in (a, u), running anticlockwise
     r, GAUGE, WIDE = random.Random(seed), 0.232, 0.31; k = 0
+    if FLAT[0]: [m.slab([at(q[0], q[1]) + n * 0.012 for q in s], n * 0.004, 'slate', 0) for s in shapes]; return
     while k * GAUGE < long:
         u1 = long - k * GAUGE + 0.012; u0 = u1 - GAUGE - 0.06; a = -6.2 + (k % 2) * WIDE / 2; k += 1
         while a < 6.2:
