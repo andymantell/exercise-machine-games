@@ -188,7 +188,7 @@ export class Sky {
     const el = s.elevation * R, az = s.azimuth * R;
     eu.uSunDir.value.set(Math.sin(az) * Math.cos(el), Math.sin(el), -Math.cos(az) * Math.cos(el));
     this.sun = s; this.c = c;
-    u.uHaze.value = Math.min(6, 30000 / Math.max(c.visibility, 3000));
+    u.uHaze.value = Math.min(6, Math.max(1, 30000 / Math.max(c.visibility, 3000)));
     u.uCover.value = c.cloud; u.uThick.value = 500 + 700 * c.cloud; u.uCirrus.value = c.cirrus ?? 0.5;
     u.uFogK.value = c.visibility < 3000 ? 3.0 / c.visibility : 0;
     const a = (c.wind.from * Math.PI) / 180, v = Math.max(3, c.wind.speed) * 1.3;
@@ -244,7 +244,7 @@ export class Sky {
     r.toneMappingExposure = Math.min(2.4, Math.max(1, (FULL / Math.max(fall, 1e-3)) ** 0.42)); this.fall = fall;
     env.uniforms.uSkyHorizon.value.setRGB(...hor.map((x) => x / hz)); env.uniforms.uSkyTop.value.setRGB(...zen.map((x) => x / zn));
     env.uniforms.uFogColor.value.setRGB(...fit(row, W, s)); // and what glows round the sun goes to app/air.js
-    env.uniforms.uFogDensity.value = 1.978 / c.visibility; // 2 % contrast left at the visibility (Koschmieder)
+    env.uniforms.uFogDensity.value = 1.978 / c.visibility; if (env.fog) env.fog.density = 1.978 / c.visibility; // 2 % contrast left at the visibility (Koschmieder)
   }
   sunColour(sinEl) {
     const haze = this.paint.uniforms.uHaze.value, el = (Math.asin(sinEl) * 180) / Math.PI;
