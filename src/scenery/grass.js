@@ -91,7 +91,7 @@ function layer(ctx, { colour, kinds, noise, paths }, heights, { cell, out }) {
         if (c.b > 0.16 && kind != 14.0) tall = 0.0; c = min(c, vec3(0.32, 0.31, 0.15)); // the picture is 4 m a dot, so sand beside the grass gets into it
         vec3 lie = vec3(top(xz - vec2(0.35, 0.0)) - top(xz + vec2(0.35, 0.0)), 0.7, top(xz - vec2(0.0, 0.35)) - top(xz + vec2(0.0, 0.35))); lie = normalize(lie);
         if (tall > 0.0 && (lie.y < 0.72 || y + uPlace.y + (mid.r - 0.5) * 0.9 < 3.3)) tall = 0.0;
-        if (tall > 0.0) { vec3 path = pathAt(xz, (close.r - 0.5) * 1.2 + (close.b - 0.5) * 0.7 + (mid.b - 0.5) * 0.8, 0.05); if (path.y == 4.0) path.x *= smoothstep(0.2, 0.42, path.z); if (path.x > 0.3) tall = path.x > 0.6 && !(path.y == 0.0 && luck.z > 0.6) ? 0.0 : tall * 0.4; }
+        if (tall > 0.0) { vec3 path = pathAt(xz, (close.r - 0.5) * 1.2 + (close.b - 0.5) * 0.7 + (mid.b - 0.5) * 0.8, 0.05); if (path.y == 4.0 || path.y == 7.0) path.x *= smoothstep(0.2, 0.42, path.z); if (path.x > 0.3) tall = path.x > 0.6 && !(path.y == 0.0 && luck.z > 0.6) ? 0.0 : tall * 0.4; }
         float gone = far / uReach; if (luck.w > thick || luck.z < gone * 1.6 - 0.85) tall = 0.0; // thins out to its edge, with the last ones low
         if (kept > 0.92 - 0.12 * luck.z) tall = 0.0; tall *= 1.0 - 0.7 * smoothstep(0.0, 0.85, kept); // none under a boat, and worn short round it
         tall *= (0.7 + 0.6 * luck.y) * how.z * (1.0 - smoothstep(0.6, 1.0, gone)); wide *= 1.0 + far * 0.24; // never much under a pixel across
