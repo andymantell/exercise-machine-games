@@ -701,47 +701,6 @@ def ring(outline):
     return outline if a < 0 else outline[::-1]
 
 
-def firethorn():
-    H = Hull(18.0, 5.6, .8, sheer=[(0, 1.75), (.25, 1.60), (.5, 1.62), (.7, 1.85), (.85, 2.15), (1, 2.60)],
-             strake=[(0, 1.73), (.5, 1.60), (1, 2.58)], rake=1.1, foot=.7, transom=.1, form=K50)
-    H.keel, H.stemhead = 1.3, .05
-    b = Boat(H); M = b.M
-    H.skin(M, boot=lambda s: .10 + .12 * s ** 2, n=50)
-    fore, sole = .40, .55
-    H.floor(M, .40, .975, 0, 'deck', .1, 18, .03, .55)
-    H.inside(M, .40, .97, 1.2, th=.1)
-    H.floor(M, 0, .02, 0, 'inside', .02, 2, 0, 0)
-    H.bulkhead(M, .018, sole, H.sheer(0), 'inside', 1, .08)
-    H.bulkhead(M, fore, sole, H.sheer(fore) - .5, 'cabin', -1, .1)
-    well(b, .018, fore, sole, mid='slats')
-    H.bar(M, 'rail', None, 0, .995, (.05, .10), inner=.2, transom=True)
-    H.bar(M, 'hull', lambda s: .75 + .12 * s, .01, .72, (.10, .14), round_=True)
-    H.bar(M, 'hull', lambda s: .87 + 3.4 * (s - .72), .72, .90, (.09, .12), round_=True, n=14)
-    # low saloon forward, wheelhouse behind and above it
-    z0, z1 = b.z(.56, 2), b.z(.85, 2)
-    sw = lambda W, h: [rect(W * a, h * .5, W * (a + .11), h - .22) for a in (.05, .21, .37, .53, .69, .85)]
-    out = grp_house(b, z0, z1, 1.7, 1.25, 2.95, front=2, lean=.2, side=sw, sill=.45, wf=1.2)
-    slab(M, ring(grow(out, .05)), 2.95, 3.03, 'cabin', camber=.05, under='cabin_in')
-    wz0, wz1 = b.z(.42, 2), b.z(.565, 2)
-    out = grp_house(b, wz0, wz1, 1.6, 1.25, 3.75, front=5, lean=.12, sill=.74, wf=1.05)
-    o = ring(grow(out, .16))
-    slab(M, o, 3.75, 3.97, 'roof', camber=.05, under='cabin_in')
-    flat_text(M, 'FIRETHORN  OF  BRYHER', .15, '#e8ecf0', SERIF, (0, 3.86, max(p[1] for p in o) + .015), (1, 0, 0), (0, 1, 0), 1.05)
-    b.helm = [.4, 2.05, wz1 - .8, 0, 1]
-    zm = (wz0 + wz1) / 2
-    M.tube([(0, 4.0, zm), (0, 4.9, zm)], [.28, .14], WHITE, 12); M.tube([(0, 4.9, zm), (0, 5.0, zm)], .3, WHITE, 12); radar(M, (0, 5.12, zm), .28); M.tube([(0, 5.2, zm), (0, 5.8, zm)], .02, WHITE, 6)
-    for x in (-1.0, 1.0): lifebuoy(M, (x, 4.12, zm + .3), 'y')
-    for sd in (1, -1):
-        M.tube([(sd * 1.0, 1.75, z1 + .2), (sd * 1.0, 2.75, z1 + .2), (sd * 1.0, 2.75, z1 - .3)], .035, WHITE, 6)
-        H.text(M, 'FIRETHORN', .30, 1.32, .18, '#e8ecf0', SERIF, sd, 1.1, H.sheer)
-    fenders(b, (.86,), .24, '#e8472f'); fenders(b, (.1,), .2, '#22305e', (1,)); pulpit(b, .88, .4, 3)
-    for z in [z0 + .5 + .8 * i for i in range(5)]:
-        for x in (-1.15, -.7, .7, 1.15): b.seats.append([x, 1.95, z, 0, 0])
-    M.poly([[V(-1.6, 1.5, z0), V(1.6, 1.5, z0), V(1.4, 1.5, z1 - .3), V(-1.4, 1.5, z1 - .3)]], 'sole', V(0, 1, 0))
-    flagstaff(b, x=.0, h=1.4, hoist=.65, fly=1.15)
-    return b
-
-
 # Colours by model file. Names the livery can repaint: hull, topstrake, boot, antifoul, strake, rail, deck, inside,
 # seat, cabin, roof, wood, stem, transom.
 BASE = dict(stem='#ece9e0', transom=None, antifoul='#6d2327', boot='#ece9e0', strake='#a3232a', rail='#2f6fb5', deck='#b9c4c6', inside='#c9d8da',
@@ -764,5 +723,4 @@ BUILDS = {
     'pale-blue-launch': (pale_blue_launch, dict(hull='#6fbfe6', topstrake='#efece2', boot='#6fbfe6', antifoul='#4a2226', strake='#b8402f', rail='#26211f', deck='#c4c9c6', inside='#e6e2d6', seat='#b9b2a2', stem='#efece2')),
     'springfield': (springfield, dict(hull='#f1f2ee', topstrake='#f1f2ee', boot='#4a5560', antifoul='#4a5560', strake='#1f5a3c', rail='#2f8a58', deck='#dfe3dc', inside='#e6e8e0', seat='#c9bda2', roof='#f1f2ee', stem='#f1f2ee')),
     'southern-queen': (southern_queen, dict(hull='#2f5b3c', topstrake='#e9e7df', boot='#ece9e0', antifoul='#5b2226', strake='#e9e7df', rail='#a5895f', deck='#9d9a8c', inside='#d5d8d2', seat='#b79a72', stem='#2f5b3c')),
-    'firethorn': (firethorn, dict(hull='#1f62b4', topstrake='#1f62b4', boot='#eceae2', antifoul='#eceae2', rail='#e6e6e0', roof='#1d5aa6', deck='#c9cbc8', inside='#5a3b2e', seat='#8d8a80', stem='#eceae2', sole='#8d8a80')),
 }
