@@ -6,6 +6,8 @@ and keeps comments about either as conversations with Claude.
 
 **The page:** <https://claude.ai/artifact/WpFY2NtJfVubnHzvBeuANj> (only Andy can open it). Its files are in `tools/photomap/page/`,
 and `npx vite build --config tools/photomap/vite.config.js` makes what is published, in `tools/photomap/dist/`.
+The page may hold 256 MiB in one version. The models came to that on 29 December 2026, so the build squeezes them with gzip (`squeeze` in `pack.mjs`) and
+`page/squeezed.js` opens them as they load.
 
 **The photos stay there.** This repo and the game are public and the photos are mostly other people's, so no photo, file name
 or note of Andy's comes here. Only the lines do: `tools/photomap/links.json`.
