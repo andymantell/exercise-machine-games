@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { CONDITIONS } from './conditions.js';
 import { planWaves, makeWaves, solveSwell, rasterLookup, GROUND_AREA } from './waves.js';
-import { coastMap, shoreField, underfoot } from './field.js';
+import { burstSites, coastMap, shoreField, underfoot } from './field.js';
 import { solveStream } from './stream.js';
 import { SeaGpu } from './gpu.js';
 import { Sky } from './sky.js';
@@ -13,6 +13,7 @@ import { Wakes } from './wake.js';
 import { NearWater } from './near.js';
 import { Spray } from './spray.js';
 import { fromHigh } from './high.js';
+import { Tides } from './tides.js';
 
 export { CONDITIONS, seaFrom, seaWord } from './conditions.js';
 export { liveConditions, describe } from './live.js';
@@ -71,7 +72,8 @@ export function machine(gpu, phone = globalThis.matchMedia?.('(pointer: coarse)'
   return /RTX|RX [5-9]\d{3}|Arc\(?.* A7|Arc.* B[57]|Apple M\d+ (Pro|Max|Ultra)/i.test(gpu) ? 'high' : 'mid';
 }
 
-export async function createSea({ renderer, scene, env, bathymetry = () => -20, conditions = CONDITIONS.light, query }) {
+// depth: geography.depthTexture, for tides(); left out, the tide can only stand still.
+export async function createSea({ renderer, scene, env, bathymetry = () => -20, depth = null, conditions = CONDITIONS.light, query }) {
   // The ground's heights once, on a 15 m grid: for the swell's solve and for the waves in shallow water.
   const A = GROUND_AREA, heights = new Float32Array(A.n * A.n), step = A.size / (A.n - 1);
   for (let j = 0, o = 0; j < A.n; j++) for (let i = 0; i < A.n; i++) heights[o++] = bathymetry(A.x0 + i * step, A.z0 + j * step);
@@ -100,12 +102,13 @@ export async function createSea({ renderer, scene, env, bathymetry = () => -20, 
   const size = new THREE.Vector2(), wakes = new Wakes(renderer, gpu), s0 = {};
   let spray = null;
   const wet = new THREE.Scene(), shown = (o) => { for (; o; o = o.parent) if (!o.visible) return false; return true; }; wet.matrixWorldAutoUpdate = false; surface.mesh.layers.enable(7);
-  let masks = [], frame = 0, job = 0, owed = 0, now = 0;
+  let masks = [], frame = 0, job = 0, owed = 0, now = 0, tides = null, solving = false; // solving: whether to go back to the solved water after the tide has run
 
   const sea = {
     conditions: null, waves: null, ground: bathymetry, sky, gpu, surface, over, wakes, get near() { return near; },
     // Solved water on or off; says which it is now, or null if this machine cannot.
     solve(on = !near?.on) {
+      if (tides) return false; // it is solved for one height of the tide
       if (near) near.show(on); else if (on && begin()) near.setSea(heights, sea.conditions.tide.level);
       sea.waves.near = near; return near && near.on;
     },
@@ -114,19 +117,31 @@ export async function createSea({ renderer, scene, env, bathymetry = () => -20, 
     async setConditions(c) {
       const id = ++job, plan = planWaves(c), [envs, stream] = await Promise.all([swell(heights, ground, plan, c.tide.level), tide(heights, c.tide)]);
       if (id !== job) return;
+      if (tides) { tides.end(); tides = null; if (solving) near.show(true); }
       sea.conditions = c;
       sea.waves = makeWaves({ conditions: c, plan, field: { envs }, ground, felt, stream });
       sea.waves.near = near;
       gpu.setWaves(sea.waves, c.wind);
       const shore = shoreField({ heights, level: c.tide.level, area: A, hs: (x, z) => sea.waves.hs(x, z).all, fine: bathymetry, coast: coastMap({ heights, level: c.tide.level, area: A }) });
       gpu.setShore(shore); near?.setSea(heights, c.tide.level);
-      spray.setSea(sea.waves, c.wind, heights, shore);
+      spray.setSea(sea.waves, c.wind, burstSites({ waves: sea.waves, wind: c.wind, heights, shore, area: A }));
       sky.set(c);
       if (sky.dome.parent !== scene) scene.add(sky.dome);
       const u = surface.uniforms, a = (c.wind.from * Math.PI) / 180;
       u.uTide.value = c.tide.level; u.uShore.value = gpu.pSurf.uniforms.uShore.value; u.uWind.value.set(-Math.sin(a), Math.cos(a)).multiplyScalar(Math.max(1, c.wind.speed) * 0.6);
       u.uSkyE.value.fromArray(sky.skyE);
       u.uMilk.value = Math.min(0.25, (c.wind.speed / 15) ** 3 * 0.12); // fine bubbles mixed down by a hard blow: estimated
+    },
+    // The tide on the move between two heights (tides.js), until the next setConditions. The weather stays as it is.
+    tides({ low, high }) {
+      if (tides) tides.end(); else solving = !!near?.on;
+      job++; near?.show(false); let last = null; // job: a sea still being worked out is not wanted now
+      const { width: n } = depth.texture.image, plan = sea.waves.plan, c = sea.conditions;
+      return (tides = new Tides({ low, high, heights, conditions: c, plan, count: d === DETAIL.low && !soft ? 5 : 8, depth: { data: depth.texture.image.data, x0: depth.minx, z0: depth.minz, size: (n - 1) * depth.cell, n }, use(tide, from, to, mix) {
+        sea.conditions = { ...c, tide }; sea.waves.setTide(tide.level, from, to, mix); gpu.setTide(tide.level, from, to, mix);
+        surface.uniforms.uTide.value = spray.level = tide.level; surface.uniforms.uShore.value = gpu.pSurf.uniforms.uShore.value;
+        const s = mix > 0.5 ? to : from; if (s && s !== last) { last = s; spray.setSites(s.sites); }
+      } }));
     },
     sample: (x, z, t, out) => sea.waves.sample(x, z, t, out),
     height: (x, z, t) => sea.waves.height(x, z, t), // the y of sample, for less work

@@ -9,6 +9,7 @@ import { ND, NFETCH, BREAK } from './field.js';
 import { SURGE, SURGE_CELLS } from './wash.js';
 import { NEAR_GLSL } from './near.js';
 import { LONG_GLSL } from './long.js';
+import { packFetch, packSwell } from './pack.js';
 
 export const LEVELS = 4, CELL = [0.25, 1, 4, 16];
 export const RIPPLE = 6; // m, the ripple patch
@@ -17,7 +18,7 @@ const TAU = Math.PI * 2;
 
 const HEAD = /* glsl */ `in vec2 vUv; out vec4 o;`;
 const SHAPE = /* glsl */ `${HEAD}
-uniform sampler2D uComp; uniform sampler2DArray uEnv; uniform sampler2DArray uFetch; uniform sampler2D uAmp; uniform sampler2D uGround; uniform sampler2DArray uWake; uniform int uLayer;
+uniform sampler2D uComp; uniform sampler2DArray uEnv; uniform sampler2DArray uFetch; uniform sampler2D uAmp; uniform sampler2D uGround; uniform sampler2DArray uWake; uniform int uLayer; uniform sampler2DArray uEnvTo, uFetchTo; uniform float uMix; // where the tide is going, and how far it is there
 uniform vec2 uCentre; uniform float uCell, uLevel, uCap; uniform int uRow, uNS, uN; uniform vec3 uSwellArea, uFetchArea, uGroundArea;
 ${NEAR_GLSL}${LONG_GLSL}
 vec2 au(vec2 p, vec3 a, float n) { return ((p - a.xy) / a.z * (n - 1.0) + 0.5) / n; }
@@ -30,7 +31,7 @@ void main() {
   vec2 eu = au(p, uSwellArea, ${SWELL_AREA.n}.0);
   for (int l = 0; l < ${NSWELL / 2}; l++) {
     if (l * 2 >= uNS) break;
-    vec4 e = texture(uEnv, vec3(eu, float(l)));
+    vec4 e = texture(uEnv, vec3(eu, float(l))); if (uMix > 0.0) e = mix(e, texture(uEnvTo, vec3(eu, float(l))), uMix);
     vec4 c = texelFetch(uComp, ivec2(l * 2, uRow), 0), u = texelFetch(uComp, ivec2(l * 2, 0), 0);
     float a = dot(c.xy, x) + c.z, co = cos(a), si = sin(a), f = min(2.5, inversesqrt(tanh(max(u.z * depth, 0.02)))); c.w *= mix(1.0, thin * (1.0 - longWave(u.z)), near.y);
     h += (e.x * co - e.y * si) * c.w; d -= u.xy * ((e.x * si + e.y * co) * f * c.w);
@@ -41,6 +42,7 @@ void main() {
   float hs = h;
   vec2 fu = au(p, uFetchArea, ${FETCH_AREA.n}.0);
   vec4 f0 = texture(uFetch, vec3(fu, 0.0)), f1 = texture(uFetch, vec3(fu, 1.0)), g0 = texture(uFetch, vec3(fu, 2.0)), g1 = texture(uFetch, vec3(fu, 3.0));
+  if (uMix > 0.0) { f0 = mix(f0, texture(uFetchTo, vec3(fu, 0.0)), uMix); f1 = mix(f1, texture(uFetchTo, vec3(fu, 1.0)), uMix); g0 = mix(g0, texture(uFetchTo, vec3(fu, 2.0)), uMix); g1 = mix(g1, texture(uFetchTo, vec3(fu, 3.0)), uMix); }
   float cap = min(1.0, depth * uCap);
   for (int i = uNS; i < uN; i++) {
     vec4 c = texelFetch(uComp, ivec2(i, uRow), 0);
@@ -113,6 +115,11 @@ function dataTex(data, w, h, format, type, filter = THREE.NearestFilter, depth =
 }
 const half = (a) => { const o = new Uint16Array(a.length), f = THREE.DataUtils.toHalfFloat; for (let i = 0; i < a.length; i++) o[i] = f(Math.max(-65000, Math.min(65000, a[i]))); return o; };
 
+const envTex = (d) => dataTex(d, SWELL_AREA.n, SWELL_AREA.n, THREE.RGBAFormat, THREE.HalfFloatType, THREE.LinearFilter, NSWELL / 2);
+const fetchTex = (d) => dataTex(d, FETCH_AREA.n, FETCH_AREA.n, THREE.RGBAFormat, THREE.HalfFloatType, THREE.LinearFilter, 4);
+const shoreTex = (d) => dataTex(d, GROUND_AREA.n, GROUND_AREA.n, THREE.RGBAFormat, THREE.UnsignedByteType, THREE.LinearFilter);
+const MIX = `${HEAD} uniform sampler2D uA; uniform sampler2D uB; uniform float uMix; void main() { ivec2 c = ivec2(gl_FragCoord.xy); o = mix(texelFetch(uA, c, 0), texelFetch(uB, c, 0), uMix); }`;
+
 export class SeaGpu {
   constructor(renderer, { n = 256 } = {}) {
     this.renderer = renderer; this.n = n;
@@ -122,7 +129,7 @@ export class SeaGpu {
     this.ripple = new THREE.WebGLRenderTarget(256, 256, { ...opt, wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping, minFilter: THREE.LinearMipmapLinearFilter, generateMipmaps: true, anisotropy: 8 });
     const v3 = (a) => ({ value: new THREE.Vector3(a.x0, a.z0, a.size) });
     const src = (s) => s.replaceAll('float(N_)', `${n}.0`).replaceAll('N_', `${n}`);
-    this.pShape = new Pass(src(SHAPE), { uComp: { value: null }, uEnv: { value: null }, uFetch: { value: null }, uAmp: { value: null }, uGround: { value: null }, uCentre: { value: new THREE.Vector2() }, uCell: { value: 1 }, uLevel: { value: 0 }, uCap: { value: 1 }, uRow: { value: 1 }, uLayer: { value: 0 }, uWake: { value: null }, uNS: { value: 0 }, uN: { value: 0 }, uSwellArea: v3(SWELL_AREA), uFetchArea: v3(FETCH_AREA), uGroundArea: v3(GROUND_AREA) });
+    this.pShape = new Pass(src(SHAPE), { uComp: { value: null }, uEnv: { value: null }, uFetch: { value: null }, uAmp: { value: null }, uEnvTo: { value: null }, uFetchTo: { value: null }, uMix: { value: 0 }, uGround: { value: null }, uCentre: { value: new THREE.Vector2() }, uCell: { value: 1 }, uLevel: { value: 0 }, uCap: { value: 1 }, uRow: { value: 1 }, uLayer: { value: 0 }, uWake: { value: null }, uNS: { value: 0 }, uN: { value: 0 }, uSwellArea: v3(SWELL_AREA), uFetchArea: v3(FETCH_AREA), uGroundArea: v3(GROUND_AREA) });
     this.pSurf = new Pass(src(SURF), { uShape: { value: this.shape.texture }, uOld: { value: null }, uWake: { value: null }, uLayer: { value: 0 }, uShift: { value: new THREE.Vector2() }, uCell: { value: 1 }, uFade: { value: 1 }, uThresh: { value: 0 }, uSoft: { value: 0.15 }, uKeep: { value: 0 }, uTime: { value: 0 }, uShore: { value: null }, uCentre: this.pShape.uniforms.uCentre, uGroundArea: this.pShape.uniforms.uGroundArea });
     this.pSurge = new Pass(src(SURGE), { uShape: { value: this.shape.texture }, uOld: { value: null }, uShore: this.pSurf.uniforms.uShore, uCentre: this.pShape.uniforms.uCentre, uShift: { value: new THREE.Vector2() }, uGroundArea: this.pShape.uniforms.uGroundArea, uCell: { value: 1 }, uDt: { value: 0 }, uKeep: { value: 0 }, uTime: { value: 0 }, uNG: { value: GROUND_AREA.n }, uLayer: { value: 0 }, uFrom: { value: 0 } });
     this.rip = dataTex(new Float32Array(NR * 4), NR, 1, THREE.RGBAFormat, THREE.FloatType);
@@ -144,14 +151,10 @@ export class SeaGpu {
   setWaves(w, wind) {
     this.waves = w; this.first = true;
     const to = (wind.from * Math.PI) / 180; this.blown = [-Math.sin(to) * wind.speed * 0.02, Math.cos(to) * wind.speed * 0.02];
-    const u = this.pShape.uniforms, { ns, count: N } = w, n2 = SWELL_AREA.n ** 2, f2 = FETCH_AREA.n ** 2;
-    for (const k of ['uComp', 'uEnv', 'uFetch', 'uAmp']) u[k].value?.dispose();
-    const env = new Uint16Array(n2 * 4 * NSWELL / 2), H = THREE.DataUtils.toHalfFloat;
-    for (let m = 0; m < ns; m++) { const e = w.field.envs[m], b = (m >> 1) * n2 * 4 + (m & 1) * 2; for (let i = 0; i < n2; i++) { env[b + i * 4] = H(e[i * 2]); env[b + i * 4 + 1] = H(e[i * 2 + 1]); } }
-    u.uEnv.value = dataTex(env, SWELL_AREA.n, SWELL_AREA.n, THREE.RGBAFormat, THREE.HalfFloatType, THREE.LinearFilter, NSWELL / 2);
-    const fe = new Uint16Array(f2 * ND * 2); // the fetch's table rows, then what the stream makes of each direction
-    for (let d = 0; d < ND; d++) { const F = w.fetch[d], b = (d >> 2) * f2 * 4 + (d & 3); for (let i = 0; i < f2; i++) { fe[b + i * 4] = H(F[i]); fe[b + (f2 * ND) + i * 4] = H(w.gain[d][i]); } }
-    u.uFetch.value = dataTex(fe, FETCH_AREA.n, FETCH_AREA.n, THREE.RGBAFormat, THREE.HalfFloatType, THREE.LinearFilter, 4);
+    const u = this.pShape.uniforms, { ns, count: N } = w;
+    for (const k of ['uComp', 'uEnv', 'uFetch', 'uAmp', 'uEnvTo', 'uFetchTo']) u[k].value?.dispose();
+    u.uEnvTo.value = u.uFetchTo.value = null; u.uMix.value = 0;
+    u.uEnv.value = envTex(packSwell(w.field.envs)); u.uFetch.value = fetchTex(packFetch(w.fetch, w.gain));
     u.uAmp.value = dataTex(half(w.amps), NFETCH, w.nw, THREE.RedFormat, THREE.HalfFloatType, THREE.LinearFilter);
     this.comp = new Float32Array(N * (LEVELS + 2) * 4);
     u.uComp.value = dataTex(this.comp, N, LEVELS + 2, THREE.RGBAFormat, THREE.FloatType);
@@ -175,8 +178,22 @@ export class SeaGpu {
   }
 
   setShore(data) {
-    this.pSurf.uniforms.uShore.value?.dispose();
-    this.pSurf.uniforms.uShore.value = dataTex(data, GROUND_AREA.n, GROUND_AREA.n, THREE.RGBAFormat, THREE.UnsignedByteType, THREE.LinearFilter);
+    this.pSurf.uniforms.uShore.value?.dispose(); this.between?.dispose(); this.between = null;
+    this.pSurf.uniforms.uShore.value = shoreTex(data);
+  }
+
+  // The tide on the move (tides.js): its height, the two sets of maps it stands between, and how far it is from the first to the second.
+  setTide(level, from, to, mix) {
+    const u = this.pShape.uniforms, s = this.pSurf.uniforms; u.uLevel.value = level; if (!from) return;
+    for (const k of [from, to]) if (k && !k.tex) k.tex = { env: envTex(k.packed), fetch: fetchTex(k.fetchPacked), shore: shoreTex(k.shore) };
+    if (!this.between) { // the maps of the sea as it was are done with
+      u.uEnv.value.dispose(); u.uFetch.value.dispose(); s.uShore.value.dispose();
+      this.between = new THREE.WebGLRenderTarget(GROUND_AREA.n, GROUND_AREA.n, { depthBuffer: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter }); s.uShore.value = this.between.texture;
+      this.pMix ??= new Pass(MIX, { uA: { value: null }, uB: { value: null }, uMix: { value: 0 } }); this.mixed = {};
+    }
+    u.uEnv.value = from.tex.env; u.uFetch.value = from.tex.fetch; u.uEnvTo.value = to?.tex.env ?? null; u.uFetchTo.value = to?.tex.fetch ?? null; u.uMix.value = mix;
+    const m = this.mixed; // the shore's map is large, so it is drawn again only when it has something new to show
+    if (m.from !== from || m.to !== to || Math.abs(m.mix - mix) > 0.01) { const p = this.pMix.uniforms; p.uA.value = from.tex.shore; p.uB.value = (to ?? from).tex.shore; p.uMix.value = mix; this.pMix.render(this.renderer, this.between); this.mixed = { from, to, mix }; }
   }
 
   setRipples(mss, wind) {
