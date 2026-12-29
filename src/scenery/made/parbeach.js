@@ -56,6 +56,7 @@ export const PAR_BEACH = {
   233562843: () => {}, // the big boarded shed at Middle Town
   233562828: () => {}, // the glasshouse there, with the store and house on its end
   1329040009: (mesh, level) => plant(mesh, gardens.middletown, level), // the slate house below it: here only its garden and the bank across the lane
+  1329040167: () => {}, // the newer pavilion on the cricket field: the white one of 2012 stands there instead (P807)
   1329040008: () => {}, // the old store across the lane
   233561990: () => {}, // the Old Stable by the campsite lane
   233562829: (mesh, level) => plant(mesh, gardens.campsite, level), // and so is the toilet block at the campsite: here only the cabbage palm at its entrance

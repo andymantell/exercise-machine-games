@@ -47,9 +47,9 @@ const BEACHED = [
 const BESIDE = [[0xe2391f, 2014.1, -5948.7, 1.7], [0x2f69ad, 2009.7, -5949.7, 1.52], [0x58b83a, 2008.4, -5950.9, 1.35], [0xf0a81c, 2002.0, -5950.7, 1.63], [0xf0a81c, 1996.2, -5952.4, 1.5], [0xf0bd1c, 2000.8, -5949.0, 1.68], [0xee7a28, 1994.6, -5953.0, 1.4], [0x8cc6ea, 1972.5, -5946.8, 1.58], [0xf4f4f0, 1970.8, -5945.0, 1.72], [0xf0bd1c, 1952.0, -5948.3, 1.5], [0xee5a28, 1950.8, -5949.9, 1.55]];
 // The orange earth cliff at the beach's east end, in lengths of 10 m along the edge in the laser survey: the foot of each, which way it runs, its ground.
 const CLIFF = [[2151.2, -5886.1, -2.356, 4.58], [2157.0, -5879.8, -2.338, 4.32], [2162.8, -5873.6, -1.925, 4.15], [2165.0, -5865.1, -1.7, 3.58], [2162.6, -5856.4, -1.566, 3.78], [2164.7, -5847.9, -1.595, 3.77], [2164.7, -5839.3, -1.617, 3.66], [2163.3, -5830.3, -1.752, 3.37], [2167.8, -5822.4, -1.905, 3.1], [2169.5, -5813.8, -1.933, 2.86]];
-// Boats laid up along the hedge at the end of the cricket field by Par Beach, most of them under blue covers, off the aerial photograph (P54): name, the middle of each, which way it points, its length, its cover's colour.
-const PARKED = [['cloaked', 3036.6, -5315.5, 1.15, 4.3, 0x1f7fd0], ['cloaked', 3033.6, -5321.0, 0.95, 4.3, 0x2a86d6], ['cloaked', 3040.4, -5321.6, 0.2, 4.3, 0x8fa9c0], ['white', 3034.2, -5328.4, 0.3, 4.4], ['cloaked', 3028.2, -5327.2, 0.7, 4.3, 0x9fb4c4], ['cloaked', 3027.2, -5334.0, 0.45, 4.3, 0xd9dcdc],
-  ['cloaked', 3018.6, -5341.0, 1.0, 4.3, 0xc9ccc9], ['cloaked', 3004.6, -5359.5, 0.5, 4.3, 0x1f8ae0], ['clinker', 3038.6, -5338.6, -0.65, 5]];
+// Boats laid up along the hedge at the end of the cricket field by Par Beach, in the order P807 (2012) has them, bows to the field, with the yellow one across the field and the one beyond the wall off the aerial photograph P54: name, the stern of each, which way it points, its length, its paint or its cover's, how far it is chocked up, its size.
+const PARKED = [['cloaked', 3040.1, -5303.9, -0.33, 4.3, 0x4a86cc, 0, 1.35], ['cloaked', 3037.8, -5306.3, -0.45, 4.3, 0x1f5fd0, 0, 1.4], ['laidpilothouse', 3037.0, -5307.7, -0.33, 6.1, 0xf0efe9, 0.34, 0.95], ['trailer', 3035.0, -5310.9, -0.5, 4.2], ['laidcuddy', 3033.0, -5314.2, -0.38, 4.6, 0x1c2740, 0.25, 0.95],
+  ['cloaked', 3028.6, -5322.2, 0.2, 3.4, 0x6f7f92], ['clinker', 3069.4, -5362.4, 0.05, 5], ['cloaked', 3004.6, -5359.5, 0.5, 4.3, 0x1f8ae0]];
 const BLUE = 0x2272b4, ORANGE = 0xee7a3c, RED = 0xd4574e, PALE = 0xf2ece0, RUSTY = 0xa07a62;
 const GEAR = [ // fishing gear behind the boats, solved from the same photograph: name, x, z, which way it points, how far off the ground, its size, its colour
   ['block', 2996.3, -5248.95, 0.12], ['block', 2996.25, -5248.28, 0.16, -0.08], ['block', 2996.05, -5247.58, 0.14, -0.05], ['block', 2997.35, -5247.75, 0.95, -0.12, 1, RUSTY], ['block', 2997.98, -5246.87, 0.95, -0.12, 1, RUSTY],
@@ -101,6 +101,7 @@ const WALLS = [[1898.31, -6022.4, -1.566, 3.46, 0.013], [1898.33, -6026.19, -1.5
   [1981.65, -6041.4, 1.074, 4.75, -0.118, 0.72], [1983.0, -6039.25, 0.936, 4.53, -0.018, 0.62], [1984.35, -6037.15, 1.056, 4.56, 0.119, 0.7], [1985.6, -6034.9, 1.071, 4.74, -0.088, 0.66], // on the sandy bank by the toilet block (P785)
   [1935.9, -6187.6, -0.365, 9.35, -0.012, 1.13], [1939.8, -6189.1, -0.365, 9.29, -0.018, 1.13], [1943.7, -6190.6, -0.365, 9.22, -0.011, 1.13], // by the lane east of the campsite's entrance (P721)
   [1818.59, -6153.54, -3.089, 8.97, -0.042, 0.91], [1815.17, -6153.72, -3.089, 8.96, 0.032, 0.91], [1811.75, -6153.90, -3.089, 9.13, 0.056, 0.91], [1808.33, -6154.08, -3.089, 9.29, 0.029, 0.91], [1804.91, -6154.26, -3.089, 9.32, -0.006, 0.91],
+  [3030.51, -5317.31, -2.164, 3.84, 0.028, 1.2], [3027.89, -5321.20, -2.164, 3.94, 0.023, 1.2], [3025.32, -5325.02, -2.164, 4.11, 0.038, 1.2], [3019.30, -5340.04, -0.736, 4.19, -0.015, 1.2], [3022.79, -5343.20, -0.736, 4.23, 0.047, 1.2], [3026.27, -5346.35, -0.736, 4.43, -0.040, 1.2], // behind the pavilion at Par Beach, along the hedge and up the field's north side (P807)
 ]; // and along the lane's edge below the hedge by the Old Stable (P730, P851)
 // The tents on St Martin's campsite in its season: where they stand from the campsite's video, seen from the air, and from the hill (P817, P987): a ring along the wall, the bank and the hedges,
 // often touching, with the middle open, mostly white, cream, grey and blue. An old frame tent and two ridge tents are where photographs of the 1990s have them. [name, x, z, the way in, cloth, second colour, size]
@@ -136,7 +137,7 @@ export const PLACES = [
   ...GEAR.map(([name, x, z, turn, up = 0, size = 1, tint]) => ({ name, x, z, turn, up, size, tint, long: { baulk: 3.3, canoe: 4.1 }[name] ?? 0 })),
   ...[...KAYAKS, ...BESIDE.map((k) => [...k, 0, 0.6])].map(([tint, x, z, turn, end = 0, pale]) => ({ name: 'kayak', tint, end, pale, turn, long: 3.4, x: x - Math.cos(turn) * Math.cos(end) * 1.7, z: z - Math.sin(turn) * Math.cos(end) * 1.7 })),
   ...TENDERS.map(([x, z, turn]) => ({ name: 'tender', turn, long: 3, pale: 0.35, x: x - Math.cos(turn) * 1.5, z: z - Math.sin(turn) * 1.5 })),
-  ...[...LAID, ...PARKED].map(([name, x, z, turn, long, dye]) => ({ name, x, z, turn, long, dye, pale: 0.35, ...(name === 'drawnpunt' ? { size: long / 4.25 } : {}) })),
+  ...[...LAID, ...PARKED].map(([name, x, z, turn, long, dye, up, size]) => ({ name, x, z, turn, long, dye, pale: 0.35, ...(name === 'drawnpunt' ? { size: long / 4.25 } : {}), ...(size && { up, size }) })),
   ...BEACHED.map(([name, x, z, turn, long, dye]) => ({ name, turn, long, dye, pale: 0.35, x: x - Math.cos(turn) * long / 2, z: z - Math.sin(turn) * long / 2 })),
   ...CLIFF.map(([x, z, turn, y], i) => ({ name: i % 2 ? 'earthcliff2' : 'earthcliff', x, z, turn, y })),
   { name: 'lumber', x: 1951.0, z: -6026.4, turn: 1.2 }, { name: 'groundsheet', x: 1954.6, z: -6034.1, turn: 0.5, size: 1.35 }, { name: 'kayak', tint: 0x4f8fd8, x: 1966.0, z: -6030.2, turn: 0.4, long: 3.4 },
@@ -146,6 +147,9 @@ export const PLACES = [
   // The old Zetor, in front of the barn by the road where the campsite's owners kept other things (Andy's own point on the map), and the campsite's Ford 1920 with its trailer at the
   // landward end of Lower Town Quay, clear of spring tides (docs/tractors.md). Their origins are under their (back) axles.
   // St Martin's campsite: its board of before 2014 and the boulders along the drive, solved from two photographs; the toilet block, from two more and the laser survey.
+  { name: 'pavilion', x: 3027.2, z: -5328.3, turn: -2.094, y: 4.31 }, // the cricket field by Par Beach, as in P807 (2012)
+  { name: 'wicket', x: 3112.0, z: -5338.5, turn: 2.823, y: 0 }, // its heights are its own
+  { name: 'goal', x: 3033.7, z: -5324.1, turn: -2.165 }, { name: 'nets', x: 3015.3, z: -5345.3, turn: -0.736, grown: true }, { name: 'scorebox', x: 3018.6, z: -5337.8, turn: -0.716 }, { name: 'plank', x: 3025.9, z: -5339.3, turn: -0.754 },
   { name: 'campsign', x: 1921.789, z: -6175.022, turn: 1.877, y: 8.33 },
   { name: 'smallsign', x: 1917.2, z: -6162.4, turn: 3.31, y: 7.31 },
   { name: 'edging', x: 1919.8, z: -6175, turn: 0, y: 8.5 },
