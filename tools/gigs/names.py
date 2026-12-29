@@ -19,6 +19,7 @@ OUT = os.path.join(HERE, "../../src/boats/gigs/names.gen.js")
 FACES = {
     "serif": ("gelasio", 700, "normal", 0.0),
     "roman": ("tinos", 400, "normal", 0.05),  # Galatea's: thin serifs and a pointed A, set a little wide (Andy's photographs)
+    "sloped": ("tinos", 400, "italic", 0.05),  # Czar's now: thin and leaning, set a little wide (Andy's photograph)
     "italic": ("gelasio", 700, "italic", 0.0),
 }
 
@@ -35,7 +36,7 @@ def word(font, text, track):
 
 def main(fonts):
     src = open(os.path.join(HERE, "../../src/boats/gigs/index.js"), encoding="utf-8").read()
-    found = {(m[0], m[1]) for m in re.findall(r"(serif|roman)\('([^']+)'", src)} | {("italic", t) for t in re.findall(r"text: '([^']+)'[^}]*face: 'italic'", src)}
+    found = {(m[0], m[1]) for m in re.findall(r"(serif|roman|sloped)\('([^']+)'", src)} | {("italic", t) for t in re.findall(r"text: '([^']+)'[^}]*face: 'italic'", src)}
     out = {}
     for face, text in sorted(found):
         name, weight, style, track = FACES[face]

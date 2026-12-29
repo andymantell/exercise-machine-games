@@ -4,8 +4,9 @@
 // and beam and in the paint she wore that year. Beside the schema's fields:
 //   service                           the years she was on Scilly, so not Newquay's years (1953 to 1963) of the old gigs
 //   look: { pins?, fender? }          fittings that differ (build.js)
+//   visitor: true                     not one of Scilly's: the player can choose her, the islands' own field never has her
 //   livery.colours                    hull, bottom, band (the top plank), strake (the rubbing strake under it), rail,
-//                                     inside, thwart, rudder, blade; paint.js says what each covers
+//                                     inside, thwart, rudder, rudderEdge?, blade, tip? (of the blade); paint.js says what each covers
 //   livery.boot                       how far the bottom paint comes up above the waterline, metres
 //   livery.name / transom             the lettering: { text, colour, shadow?, face: 'block' | 'serif' | 'italic', height, gap? }
 //   livery.photos                     the photographs the colours were read from (cornishmemory.com/item/<id>)
@@ -26,6 +27,7 @@ const CETEWAYO = 'https://www.wpgc.uk/cetewayo.html';
 const WHITE = '#ece9df', WOOD = '#a8713a', VARNISH = '#8a5427', PALE = '#d9d5c6', OAR = '#c08a4e', BLACK = '#17181a';
 const block = (text, colour, more) => ({ text, colour, face: 'block', height: 0.19, ...more });
 const roman = (text, colour, more) => ({ text, colour, face: 'roman', height: 0.215, from: 0.7, ...more });
+const sloped = (text, colour, more) => ({ text, colour, face: 'sloped', height: 0.23, from: 0.75, ...more });
 const serif = (text, colour, more) => ({ text, colour, face: 'serif', height: 0.21, ...more });
 
 function gig(g) {
@@ -92,9 +94,10 @@ export const GIGS = [
       { from: 1879, to: 1961, boot: 0.05, colours: { hull: '#1c1d1f', bottom: '#1c1d1f', strake: PALE, inside: PALE }, name: null, photos: ['NMM G13986 (1910, black and white)'] },
       { from: 1962, to: 2000, boot: 0.06, colours: { hull: '#b3202a', bottom: WHITE, strake: '#e0a63a', band: '#b3202a', rail: '#e0a63a' }, name: block('CZAR', '#f2f2ec'),
         photos: ['CPGA_GKING_017', 'GIBS90_071', 'GIBS94_065'] },
-      { from: 2001, to: null, boot: 0.06, colours: { hull: '#c81d25', bottom: WHITE, strake: WHITE, rail: WHITE }, name: serif('CZAR', '#f2f2ec'), photos: ['Porths and Gigs, "Czar racing over a century later"'] },
+      { from: 2001, to: 2010, boot: 0.06, colours: { hull: '#c81d25', bottom: WHITE, strake: WHITE, rail: WHITE }, name: serif('CZAR', '#f2f2ec'), photos: ['Porths and Gigs, "Czar racing over a century later"'] },
+      { from: 2011, to: null, boot: 0.06, fender: '#f1f1ee', colours: { hull: '#a81e1b', bottom: WHITE, band: '#f1f1ee', rail: '#f1f1ee', strake: '#1c2240', head: '#f1f1ee' }, name: sloped('CZAR', '#f2f2ec'), photos: ['one of Andy\'s own, not in the repo'] },
     ],
-    sources: [TRESBRY, PORTHS, CPGA], estimated: ['liveries before 1978', 'the year her yellow trim became white'],
+    sources: [TRESBRY, PORTHS, CPGA], estimated: ['liveries before 1978', 'the years her yellow trim became white and her top plank after it'],
     notes: 'The only historic gig never kept away from Scilly. First fitted for seven oars; raced with six. Kept by Bryher and Tresco together.',
   }),
   gig({
@@ -234,5 +237,24 @@ export const GIGS = [
       { from: 1877, to: null, boot: 0, colours: { hull: '#17191b', bottom: '#17191b', band: '#5c6f78', strake: '#d8cfa8', rail: '#d8cfa8', inside: '#cfc6a4', thwart: '#b99a63' }, name: null, photos: ['CPGA_GAGE_140', 'CPGA_GAGE_145'] },
     ],
     sources: [PORTHS, CPGA], estimated: ['service to 1938', 'dims', 'liveries (as she stands in the museum)'],
+  }),
+  // Visitors, from Andy's photographs of them off Scilly. Nothing else about either was found: neither is in the results of the 2019 or 2026 championships.
+  gig({
+    id: 'tearaway', name: 'Tearaway', visitor: true, look: { fender: false },
+    service: [{ from: 2011, to: null, role: 'visiting' }],
+    liveries: [
+      { from: 2011, to: null, boot: 0, colours: { hull: '#2a74cc', bottom: '#2a74cc', band: '#f1f1ee', rail: '#f1f1ee', strake: '#f1f1ee', head: '#f1f1ee', blade: '#f2f2ee', tip: '#c9382b' }, name: { text: 'TEARAWAY', colour: '#f2f2ec', face: 'italic', height: 0.2, from: 0.55 }, photos: ['one of Andy\'s own, not in the repo'] },
+    ],
+    estimated: ['service', 'the paint below the water', 'her shape (taken as the standard one)'],
+    notes: 'Her club, builder and year were not found.',
+  }),
+  gig({
+    id: 'trenya', name: 'Trenya', visitor: true, look: { fender: false },
+    service: [{ from: 2011, to: null, role: 'visiting' }],
+    liveries: [
+      { from: 2011, to: null, boot: 0, colours: { hull: '#46aeb0', bottom: '#46aeb0', band: '#f1f1ee', rail: '#f1f1ee', strake: '#5b2f6e', rudderEdge: '#f1f1ee', head: '#f1f1ee' }, name: block('TRENYA', '#f0eef4', { height: 0.2, stroke: 0.8, gap: 1.5, from: 0.75 }), photos: ['one of Andy\'s own, not in the repo'] },
+    ],
+    estimated: ['service', 'the paint below the water', 'her shape (taken as the standard one)'],
+    notes: 'Her club, builder and year were not found.',
   }),
 ];

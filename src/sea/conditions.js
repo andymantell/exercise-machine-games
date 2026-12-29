@@ -12,15 +12,16 @@
 // your own may leave hour out for slack water.
 import { tideFor } from '../scilly/tide.js';
 
-const fair = { cloud: 0.3, visibility: 30000, rain: 0 };
+// 55 km: the middle of 79 dated photographs lined up with the land, by how the darkest things pale with distance (docs/sea.md); half of them lie between 35 and 117 km.
+const fair = { cloud: 0.3, visibility: 55000, rain: 0 };
 
 const presets = {
   // Chosen for play, not measured on a day.
   calm: { name: 'Flat calm', wind: { speed: 1.5, from: 225 }, swell: [{ hs: 0.35, tp: 9, from: 265 }], date: '2026-07-10', time: '11:30', ...fair, cloud: 0.15 },
   light: { name: 'Light breeze', wind: { speed: 5, from: 225 }, swell: [{ hs: 0.9, tp: 9, from: 265 }], date: '2026-05-02', time: '16:00', ...fair },
   fresh: { name: 'Fresh breeze', wind: { speed: 9.5, from: 240 }, swell: [{ hs: 1.6, tp: 10, from: 265 }], date: '2026-05-02', time: '17:00', ...fair, cloud: 0.55 },
-  rough: { name: 'Rough', wind: { speed: 14, from: 250 }, swell: [{ hs: 2.8, tp: 11, from: 265 }], date: '2026-04-12', time: '15:30', ...fair, cloud: 0.75, visibility: 14000 },
-  gale: { name: 'Winter gale', wind: { speed: 19, from: 260 }, swell: [{ hs: 5.5, tp: 14, from: 270, spread: 25 }], date: '2026-02-14', time: '13:30', ...fair, cloud: 0.7, visibility: 11000 },
+  rough: { name: 'Rough', wind: { speed: 14, from: 250 }, swell: [{ hs: 2.8, tp: 11, from: 265 }], date: '2026-04-12', time: '15:30', ...fair, cloud: 0.75, visibility: 28000 },
+  gale: { name: 'Winter gale', wind: { speed: 19, from: 260 }, swell: [{ hs: 5.5, tp: 14, from: 270, spread: 25 }], date: '2026-02-14', time: '13:30', ...fair, cloud: 0.7, visibility: 22000 },
   evening: { name: 'Evening race', wind: { speed: 3.5, from: 250 }, swell: [{ hs: 0.8, tp: 10, from: 275 }], date: '2026-06-19', time: '20:00', ...fair, cloud: 0.35 },
   fog: { name: 'Sea fog', wind: { speed: 3, from: 200 }, swell: [{ hs: 0.7, tp: 9, from: 250 }], date: '2026-04-29', time: '14:00', cloud: 1, visibility: 400, rain: 0 },
 
