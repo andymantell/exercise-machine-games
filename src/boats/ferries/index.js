@@ -66,6 +66,14 @@ const SAPPHIRE = { helm: [-0.45, 1.12, 11.45 - 7.5, 0, 1], seats: [
   ...[[2.32, 3.58], [4.1, 5.15], [6.55, 7.62]].flatMap(([a, b]) => [0.63, 0.12, -0.42].flatMap((x) => [[x, 1.395, a + 0.2 - 7.5, Math.PI, 0], [x, 1.395, b - 0.2 - 7.5, 0, 0]])),
   ...[1.7, 5.74].flatMap((at) => [-0.85, -0.3, 0.3, 0.85].map((x) => [x, 1.43, at - 7.5, at < 3 ? 0 : Math.PI, 0])), ...[7.95, 8.5, 9.05].flatMap((at) => [[1.0, 1.41, at - 7.5, 1.57, 0], [-0.57, 1.41, at - 7.5, -1.57, 0]]),
 ] };
+// Osprey's: on the benches down each side of her well and across her stern, facing in, and on the boxes down the middle, facing out; a few standing, some under the roof behind the wheelhouse; the helmsman at the wheel inside.
+// The benches are judged. She may carry ninety-three
+const OSPREY = { helm: [-0.45, 1.37, 11.1 - 7.4, 0, 1], seats: [
+  ...[1, -1].flatMap((s) => [0.95, 1.4, 1.85, 2.3, 2.75, 3.2, 3.65, 4.1, 4.55, 5.0, 5.45].map((at) => [2.0 * s, 1.375, at - 7.4, -1.57 * s, 0])),
+  ...[-1.35, -0.9, -0.45, 0, 0.45, 0.9, 1.35].map((x) => [x, 1.375, 0.52 - 7.4, 0, 0]),
+  ...[1.75, 2.2, 2.65, 3.15, 4.35, 4.85, 5.35, 5.85, 6.35].flatMap((at) => [1, -1].map((s) => [0.33 * s, 1.393, at - 7.4, 1.57 * s, 0])),
+  ...[[1.1, 6.9, 0.3], [-1.2, 6.6, 2.8], [0.2, 7.2, -0.4], [1.3, 6.2, 1.9], [-1.15, 3.8, 0.8], [1.2, 3.85, -1.2], [-0.1, 1.15, 2.6], [-1.7, 7.0, -0.9], [1.65, 8.4, 1.4], [-1.65, 9.3, -1.6]].map(([x, at, a]) => [x, at > 7.6 ? 1.355 : 0.965, at - 7.4, a, 1]),
+] };
 // Kingfisher's: on the benches down each side of her well and across its after end, facing in, on the engine's box, facing out, and a few standing at the rail; the helmsman in the wheelhouse.
 // The benches and the box are judged. She may carry eighty
 const KINGFISHER = { helm: [-0.42, 1.34, 11.2 - 7.4, 0, 1], seats: [
@@ -194,7 +202,10 @@ export const FERRIES = [
   { ...ferry('sapphire', 'Sapphire', 2000, 'Kingfisher Boats (K50)', STM, 2000, null, D(15.0, 4.95, 1.0), 'sapphire', [[2000, null, 'dark blue, varnished rail']], [SMBA, K50, SIMPLON], ['dims.draught', 'model: what is under water, and inside her wheelhouse'],
     'Joe Pender\'s boat in July 2008, for 90 passengers. Drawn from five photographs of that month solved together; how she looked before and after is not checked.'),
     model: { url: 'models/close/sapphire-lite.glb', fine: 'models/close/sapphire.glb' }, seats: SAPPHIRE },
-  ferry('osprey', "Osprey of St Mary's", 2003, 'Kingfisher Boats (K50)', STM, 2003, null, D(15.0, 4.95, 1.05), 'osprey', [[2003, null, 'dark blue, white band']], [SMBA, K50, SIMPLON], ['dims.draught']),
+  { ...ferry('osprey', "Osprey of St Mary's", 2003, 'Kingfisher Boats (K50)', STM, 2003, null, D(15.0, 4.95, 1.05), 'osprey', [[2003, null, 'dark blue, white band']],
+    [SMBA, K50, SIMPLON], ['dims.draught', 'liveries: how she looked before and after 2008', 'model: the benches in her well, the back and inside of her wheelhouse, the deck of her flying bridge, what is under water'],
+    'Andy Howells\'s boat in July 2008, for 93 passengers. Drawn from four photographs of that month solved together.'),
+    model: { url: 'models/close/osprey-lite.glb', fine: 'models/close/osprey.glb' }, seats: OSPREY },
   ferry('meridian', 'Meridian', 2003, 'Kingfisher Boats (K50)', STM, 2003, null, D(15.0, 4.95, 1.05), 'meridian', [[2003, null, 'green']], [SMBA, K50, SIMPLON, RACE('GAGE_221')], ['dims.draught']),
   ferry('firethorn', 'Firethorn of Bryher', 1991, 'Chapman and Hewitt, Wadebridge', 'Bryher', 1991, null, D(18.0, 5.6, 1.3), 'firethorn', [[1991, null, 'blue, white upperworks']],
     ['https://www.vesselfinder.com/vessels/details/235003726', SIMPLON], ['dims.draught', 'service', 'liveries.0.from']),
