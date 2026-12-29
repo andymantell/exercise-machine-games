@@ -90,6 +90,14 @@ const KINGFISHER = { helm: [-0.42, 1.34, 11.2 - 7.4, 0, 1], seats: [
   ...[-1.05, -0.55, 0, 0.55, 1.05].map((x) => [x, 1.16, 1.1 - 7.4, 0, 0]), ...[6.2, 6.8, 7.4, 7.95].flatMap((at) => [1, -1].map((s) => [0.42 * s, 1.165, at - 7.4, 1.57 * s, 0])),
   ...[[0.4, 9.1, 0.2], [-0.5, 9.4, 2.6], [0.9, 3.6, 1.4], [-0.7, 2.6, -1.3], [0.2, 4.6, 0.5], [-0.3, 3.4, 2.2]].map(([x, at, a]) => [x, 0.74, at - 7.4, a, 1]),
 ] };
+// Golden Spray's: on the side benches of her open well, facing in, on the boxes down the middle, facing out, and on the thwarts, facing forward; the helmsman stands behind the screen.
+// All of it is in photographs of her empty. She may carry seventy-two
+const GOLDENSPRAY = { helm: [0.76, 0.22, 10.62 - 6.86, 0, 1], seats: [
+  ...[[1.6, 1.12], [2.1, 1.22], [2.6, 1.3], [3.1, 1.36], [4.3, 1.45], [4.8, 1.46], [5.3, 1.46], [5.8, 1.46], [6.3, 1.45], [7.6, 1.4], [8.1, 1.36], [8.6, 1.31], [9.1, 1.24]]
+    .flatMap(([at, x]) => [1, -1].filter((s) => s > 0 || (at !== 4.3 && at !== 7.6)).map((s) => [x * s, 0.5 + 0.026 * (at - 1.6), at - 6.86, -1.57 * s, 0])),
+  ...[2.2, 2.75, 4.25, 4.8, 5.3, 6.0, 8.4, 9.0].flatMap((at) => [1, -1].map((s) => [0.2 * s, at < 7 ? 0.55 : 0.66, at - 6.86, 1.57 * s, 0])),
+  ...[[3.7, 0.56, 1.25], [7.0, 0.65, 0.95], [9.9, 0.73, 0.95]].flatMap(([at, y, w]) => [-w, w].map((x) => [x, y, at - 6.86, 0, 0])),
+] };
 const D = (length, beam, draught) => ({ length, beam, draught });
 
 export const FERRIES = [
@@ -175,9 +183,11 @@ export const FERRIES = [
     'The accident report says built 1949 at Chichester; National Historic Ships says 1945 at Christchurch.'),
   ferry('sea-king', 'Sea King', 1947, 'Mashford, Cremyll', STM, 1963, null, D(17.37, 4.1, 1.0), 'sea-king', [[1963, null, 'red, blue deck']],
     [SMBA, HISTORY, SIMPLON], ['dims.beam', 'dims.draught', 'liveries'], 'Her colours are those of 2008; earlier ones are not known.'),
-  ferry('golden-spray', 'Golden Spray', 1947, 'Margate', STM, null, null, D(13.72, 3.7, 0.85), 'golden-spray',
-    [[null, 1999, 'pale blue all over', 'golden-spray-1990s'], [2000, null, 'white, pale blue lines']], [SMBA, HISTORY, RACE('PUDDI_195'), SIMPLON], ['dims.beam', 'dims.draught', 'service', 'liveries.0.from', 'liveries.1.from'],
-    'Came to the Isles of Scilly Steamship Company first; the year is not known. The pale blue is from the 1990s.'),
+  { ...ferry('golden-spray', 'Golden Spray', 1947, 'Margate', STM, null, null, D(13.72, 3.75, 0.7), 'golden-spray', [],
+    [SMBA, HISTORY, RACE('PUDDI_195'), SIMPLON], ['dims.draught', 'service', 'liveries.0.from', 'liveries.1.from', 'model: before 2000 a simple shape; after, what is under water and under her foredeck'],
+    'Came to the Isles of Scilly Steamship Company first, and to the St Mary\'s boatmen in about 1968. Roy Duncan\'s boat in July 2008, for 72 passengers. Drawn from six photographs solved together; the pale blue is from the 1990s.'),
+    model: { url: 'models/close/goldenspray-lite.glb', fine: 'models/close/goldenspray.glb' }, seats: GOLDENSPRAY, liveries: [
+      { from: null, to: 1999, name: 'pale blue all over', url: glb('golden-spray-1990s') }, { from: 2000, to: null, name: 'white, pale blue lines' }] },
   ferry('swordfish-ii', 'Swordfish II', null, 'liberty boat of HMS Woolwich', STM, 1962, 1991, D(13.72, 3.45, 0.9), 'swordfish-ii', [[1962, 1991, 'blue, white band, red rail']],
     ['https://www.scillyoldboatman.uk/', SMBA], ['dims.beam', 'dims.draught'], 'Given a cabin and sold on after 1991.'),
   ferry('lily-of-laguna', 'Lily of Laguna', 1927, null, STM, 1958, 2000, D(13.7, 3.9, 0.95), 'lily-of-laguna',

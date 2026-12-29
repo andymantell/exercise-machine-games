@@ -33,7 +33,7 @@ Photographs were looked at, not copied: none are in the game or the repository.
 | Boats | Seen in |
 |---|---|
 | Today's fleet, and the wooden launches still working | [Ian Boyle's pages at Simplon](https://www.simplonpc.co.uk/Scilly2008.html), July 2008 |
-| Kingsley II, Golden Spray, Lily of Laguna, Buccaneer, Surprise, Kingfisher and Springfield in the 1990s, and the unnamed pale blue launch | race photographs in the [Cornish Pilot Gig Association collection](https://www.cornishmemory.com/): each boat's `sources` gives the numbers |
+| Kingsley II, Golden Spray (to 1999), Lily of Laguna, Buccaneer, Surprise, Kingfisher and Springfield in the 1990s, and the unnamed pale blue launch | race photographs in the [Cornish Pilot Gig Association collection](https://www.cornishmemory.com/): each boat's `sources` gives the numbers |
 | Commodore, white wheelhouse | the photograph Andy sent, and New Britannic as she came away from Scilly |
 | Commodore, brown wheelhouse | race photographs of the 1990s, and the Scilly blog's of 2010 |
 | Nemo, Gondolier, Lily of Laguna in the 1960s | a coloured postcard of the Old Quay, about 1960 |
@@ -47,6 +47,7 @@ Photographs were looked at, not copied: none are in the game or the repository.
 | Kingfisher of St Mary's | [Ian Boyle's pages at Simplon](https://www.simplonpc.co.uk/Scilly2008.html), 22 July 2008: fourteen photographs, four of them measured |
 | Osprey of St Mary's | [Ian Boyle's pages at Simplon](https://www.simplonpc.co.uk/Scilly2008.html), 22 July 2008: eight photographs, four of them measured |
 | Meridian | [Ian Boyle's pages at Simplon](https://www.simplonpc.co.uk/Scilly2008.html): two photographs of 22 July 2008 and an older one, all three measured |
+| Golden Spray, 2000 on | [Ian Boyle's pages at Simplon](https://www.simplonpc.co.uk/Scilly2008.html): five photographs of July 2008 and one of 2007, all six measured |
 | Sea Quest | [Michael Day on Flickr, 13 May 2009](https://www.flickr.com/photos/13706945@N00/6339534382/); [her own website](https://seaquestscilly.co.uk/about), about 2025; [Isles of Scilly Travel](https://www.islesofscilly-travel.co.uk/experiences/sea-quest/), from above |
 | Faldore | nine photographs in her sale advert after her refit of 2021 (findafishingboat, ad-132970). A light blue boat [called Faldore on Flickr](https://www.flickr.com/photos/are_me/11652681993/) has an upright stem and no cuddy: another boat, so not used |
 | Swordfish II | [scillyoldboatman.uk](https://www.scillyoldboatman.uk/) |
@@ -86,7 +87,9 @@ porch, and her colours before 2026. The ensign is from photographs of 2011 and 2
 
     cd tools/close && SCANS=folder python3 spirit.py look side bow        # quick looks, into /tmp/s
     SCANS=folder python3 spirit.py                                        # bakes her, about 8 min, into /tmp/close
-    SMALL=4096 LITE=16000 PAINTED=1 python3 pictures.py /tmp/close spirit # then pack.mjs with the same settings
+    SMALL=4096 LITE=26000 PAINTED=1 python3 pictures.py /tmp/close spirit # then pack.mjs with the same settings
+
+`pack.mjs` finds the lettering (`letters.mjs`) and keeps its shapes in the light model, so that a name can be read on a phone. It used to be thinned with the rest and turned ragged.
 
 Voyager of St Martin's is done the same way (`voyager.py`), from four photographs of 2002, 2014 and 2017: typically within
 3 cm of where they put each part. `navy.py` turns the baked blue into her earlier navy, so the two liveries are two sets
@@ -136,6 +139,10 @@ Her Celtic lettering is no font to be had, so its letters are drawn stroke by st
 Meridian (`meridian.py`, on `osprey.py`) is the newest of the four, says Ian Boyle, and has a deck for passengers over her wheelhouse and behind it. Two of the photographs of 22 July 2008, of her port bow and port side, and an older one of her starboard bow were solved together: about 100 points on her agree to a pixel in the middle, 1 to 2 cm.
 She starts from Osprey's hull, with her stem, stern and rail tied to it for the scale. The foot of her stem is 13 cm further aft and her bow is a little finer. She has a second rubber along the step in her bow, and drain slots of her own. Her two sides differ: to starboard there is a short window over a varnished door.
 Her name is close to Palatino, so it is drawn from TeX Gyre Pagella Bold (`apt install fonts-texgyre`). The smoked screen above is drawn solid. No photograph looks down into her or at her from behind: the benches and boxes in her well, the back and inside of the wheelhouse, the console above, the foot of the ladder and what is under water are judged.
+
+Golden Spray (`goldenspray.py`) is an open wooden boat of 45 feet, built at Margate in 1947. Six photographs of 2007 and 2008 were solved together, from both bows and looking down into her: about 70 points on her agree to a pixel in the middle, about 1 cm. Her length, 13.72 m, sets the scale; her beam came out at 3.75 m.
+So her well is as it was: the benches, thwarts and boxes, the steps to come aboard by, the wheel and white seats, the raft and the fenders. Her name is Liberation Serif Bold, the nearest to it. The clear panes of her screen are left open. Judged: the port side of the well low down, under the foredeck, most of the floor, her name on the starboard bow, and what is under water.
+Before 2000 she is the older simple shape in pale blue, because the race photographs of her then are too small to measure. The year she was painted white is not known.
 
 Sea Quest (`seaquest.py`) is the glass-bottomed boat, 30 feet long says [her own website](https://seaquestscilly.co.uk/about). Three photographs were solved together: her port side and stern in 2009, her port side about 2025, and her roof from above.
 They agree to 2 or 3 cm in length and height; her beam, 3.4 m, is known only to about 10 cm. `seaquest.py old` is her as in 2009, with pale blue lettering, dolphins and a lighthouse badge; without it she has the plain white lettering of 2025.
