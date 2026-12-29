@@ -130,7 +130,7 @@ those had their colours read off the 360s.
 | [ ] | F3 | **Vanguard** (St Martin's, late 1970s): any photo | not in the game |
 | [~] | F5 | **Southern Queen**, 1970s and 80s: side view, in colour. One of 1993 is found: dark hull, orange line, pale top strake | her looks and green paint are a guess |
 | [ ] | F6 | **Race days with the launches in shot**, 1960s and 70s | the launches of those years rest on very few photos |
-| [~] | F7 | **The Tresco jetboats.** Cyclone is done, from Andy's photograph and her sale advert. Still wanted: Hurricane and the later ones close to, and Cyclone before 2015 | Cyclone is in the game as she was in 2023; the others are not |
+| [~] | F7 | **The Tresco jetboats.** Cyclone is done, before and after 2015, and Hurricane from photographs of 2010 and 2013. Still wanted: Hurricane's stern, either boat's passenger seats before 2016, Hurricane after 2013, and the later jetboats close to | Hurricane keeps her looks of 2010 throughout; the later boats are not in the game |
 
 ## The lifeboats
 

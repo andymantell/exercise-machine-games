@@ -24,7 +24,7 @@ part of it is. Andy grew up with these boats: Andy's word wins.
    **Voyager of St Martin's** (1996): no published size found; she measures 16.9 m by 5.5 m off photographs. She was navy
    in October 2002 and June 2014 and a lighter blue by June 2017; the year she was repainted, her first colour, and whether
    she still runs, are not known.
-4. **Not modelled yet, for want of good references:** Hurricane and Tresco's later jetboats, Faldore II, and the
+4. **Not modelled yet, for want of good references:** Tresco's later jetboats, Faldore II, and the
    12-passenger boats of today (Sea Quest, Calypso, Crusader, Blue Hunter).
 
 ## Where the looks come from
@@ -85,8 +85,13 @@ Voyager of St Martin's is done the same way (`voyager.py`), from four photograph
 of files. Judged: under water, the inside of her cabin, the deck's surface. Fenders hang where they did in June 2017.
 
 Cyclone, the Tresco jetboat (`cyclone.py`), 11.2 m by 3.9 m, is from Andy's photograph and four of her sale advert: typically
-within 2 cm. She is drawn as she was in July 2023. Before December 2015 she had older, darker tubes, and in 2007 and 2013 she
-was lettered Bryher Boat Services; neither is modelled. Judged: under water, and the inside of her cabin.
+within 2 cm. From 2016 she is drawn as she was in July 2023. To 2015 (`cyclone.py old`) she has the navy tubes, yellow bars and Bryher
+Boat Services lettering of Geograph [1766306](https://www.geograph.org.uk/photo/1766306) (September 2007) and [3734605](https://www.geograph.org.uk/photo/3734605) (November 2013); her advert says the tubes
+were replaced in December 2015. Judged: under water, the inside of her cabin, and before 2016 her seats, of which only the black head pads show.
+
+Hurricane (`cyclone.py hurricane`) is her sister, and [their seller](https://www.rib.net/forum/f21/commercially-coded-mainstay-marine-ribworker-for-sale-90632.html) calls the two "nearly identical in age and specification". Geograph [2173736](https://www.geograph.org.uk/photo/2173736) and [2168754](https://www.geograph.org.uk/photo/2168754) (October 2010) and
+[3442219](https://www.geograph.org.uk/photo/3442219) (April 2013) were solved together: her cabin's side windows are Cyclone's to 3 cm, so her hull is taken as Cyclone's too. Her own are the three-sided windscreen, the square
+bow with its rubber face, the rail over the foredeck, the slotted toe rail and all on her roof, mostly within 3 cm. Judged: her stern, which no photograph shows, her seats, and her looks before 2010 and after 2013.
 
 Enterprise (`enterprise.py`) is from two small photographs, [May 2019](https://www.geograph.org.uk/photo/6141571) and
 [November 2012](https://www.geograph.org.uk/photo/3241664): mostly within 2 cm of one another. They give her shape and not her size. [Ship trackers](https://www.vesselfinder.com/vessels/details/235050799)
