@@ -45,10 +45,10 @@ export async function createScenery(ctx, geography) {
   plants.close.traverse((o) => { o.castShadow = false; });
   geography.setMaterial?.(ground);
   geography.setCarve?.(carver([...quayFile.quays, ...FEET], geography.heightAt));
-  const grass = geography.land && ctx.renderer ? await createGrass(ctx, geography) : null; if (grass) group.add(grass.group);
-  const bracken = grass && await createBracken(ctx, geography.heightAt); if (bracken) group.add(bracken.group);
-  const moored = createMoored(stuff, geometry, geography.heightAt); group.add(moored.group);
   const close = await createClose(ctx, geography.heightAt); group.add(close.group);
+  const grass = geography.land && ctx.renderer ? await createGrass(ctx, geography, close.stands) : null; if (grass) group.add(grass.group);
+  const bracken = grass && await createBracken(ctx, geography.heightAt, close.stands); if (bracken) group.add(bracken.group);
+  const moored = createMoored(stuff, geometry, geography.heightAt); group.add(moored.group);
   const lifeboat = await createLifeboat(ctx); group.add(lifeboat.group);
   for (const g of [plants.group, rocks.group]) g.updateMatrixWorld = () => {}; // thousands of blocks that never move and stand where they are made
   return { group, groundMaterial: ground, buildings: buildings.buildings, settle: (camera) => Promise.all([built.settle(camera), close.settle(camera), lifeboat.settle(camera), bracken?.settle(camera)]), update: (camera, dt, sea, time) => {
