@@ -18,6 +18,7 @@ export function makeEnv(scene) {
   };
   scene.fog = new THREE.FogExp2(0, uniforms.uFogDensity.value);
   scene.fog.color = uniforms.uFogColor.value;
+  const fog = scene.fog; // its density is a number of its own: whoever changes uFogDensity sets it too, or the land keeps the old haze (src/sea/sky.js)
   const around = new THREE.LightProbe(); // what falls from the sky and comes back off the ground, by direction: the sea's sky works it out (src/sea/sky.js)
   around.sh.coefficients[0].set(1.1, 1.2, 1.3);
   const sun = new THREE.DirectionalLight(0xfff0dd, 2.8);
@@ -28,7 +29,7 @@ export function makeEnv(scene) {
   scene.add(around, sun, sun.target);
   const lx = new THREE.Vector3(), ly = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0), t = new THREE.Vector3();
   const env = {
-    uniforms, around, sun,
+    uniforms, around, sun, fog,
     // Keep the shadow box round the player's boat, moved in whole shadow texels so shadows do not shimmer.
     follow(p) {
       const dir = uniforms.uSunDir.value, texel = 28 / 2048;

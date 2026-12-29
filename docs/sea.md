@@ -234,6 +234,10 @@ Things seen through d metres of air keep exp(-3.912 d / visibility) of their lig
 glows towards the sun: the sky just above the horizon is split into an even part and a part that follows how haze throws light forward. The picture's exposure opens as the light falls,
 to 2.4 times at most (`light()` in `sky.js`); how far is judged by eye.
 
+Fair weather has 55 km of visibility. That is the middle of 79 dated Flickr photographs of the islands lined up with the land (2026-12-29): the darkest things in each were read in steps of
+distance, from the laser survey, against the sky just above the horizon. Half of the photographs lie between 35 and 117 km. They were taken on days people like to photograph, and some were edited
+for contrast. The rough sea's 28 km and the gale's 22 km are guesses.
+
 ## The tide on the move
 
 The fly-around tide scene (`src/around/scenes.js`) takes the sea from the lowest to the highest the St Mary's gauge has recorded: 3.31 m below mean
