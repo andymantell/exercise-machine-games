@@ -163,5 +163,6 @@ export function createComments({ name, go, changed, view, closed, say, photo }) 
   return { onPhoto, pin, get begun() { return fresh.has(photo.id); },
     get at() { return here() ? { id: open, mark: draft?.mark ?? (open ? marked(all.get(open)) : null) } : null; }, // the comment that is open beside the photo
     leave(id) { if (here() || $('side').classList.contains('both')) if ((all.get(open) ?? draft)?.photo !== id) close(); }, // another photo, or none, is about to be opened
+    untoldOn: (ids) => untold().filter((c) => ids.includes(c.photo)), noted: (list, told) => Promise.all(list.map((c) => talk.here.db.doc(`comments/${c.id}`).update({ told }))), // comments that went with something else
     wake: (text) => talk.wake(text), list, show, write, close, stop, draw, shown, attach, on: (thing) => [...all.values()].filter((c) => c.thing === thing), get open() { return [...all.values()].filter((c) => stateOf(c) !== 'done'); }, stateOf };
 }
