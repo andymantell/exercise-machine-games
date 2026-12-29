@@ -96,6 +96,19 @@ const RANK = [
 // The low wall of boulders round the camping field: along the foot of the bank on its west side, from two old photographs, and from the stone shelter up to the road, from two of the 2010s.
 const WALLS = [[1898.31, -6022.4, -1.566, 3.46, 0.013], [1898.33, -6026.19, -1.566, 3.49, 0.007], [1898.35, -6029.98, -1.566, 3.52, 0.005], [1898.37, -6033.77, -1.566, 3.54, 0.008], [1898.39, -6037.56, -1.566, 3.64, 0.042], [1898.58, -6041.35, -1.472, 3.88, 0.085], [1898.98, -6045.12, -1.457, 4.31, 0.142], [1978.57, -6076.46, -1.97, 3.62, -0.03], [1977.01, -6080.43, -1.922, 3.31, -0.116], [1975.56, -6084.44, -1.911, 3.08, 0.01], [1974.17, -6088.48, -1.893, 2.86, -0.113],
   [2098.1, -6148.45, 0.964, 11.72, 0.09], [2100.15, -6145.5, 0.964, 12.02, 0.05]];
+// The tents on St Martin's campsite in its season: where they stand from the campsite's video, seen from the air, thinned out, with an old frame tent and two ridge tents where
+// photographs of the 1990s have them. [name, x, z, the way in, cloth, second colour, size]
+const TENTS = [
+  ['tentframe', 1953.6, -6126.5, 2.75, 0x0f4a35, 0xe6dcc2], ['tentframe', 1957.2, -6117.0, 2.8, 0xc99a5a, 0xefe4c6], ['tentframe', 1960.6, -6107.3, 2.75, 0x2f7fb8, 0xe9e6da], ['tentframe', 1964.0, -6097.4, 2.8, 0x15583f, 0xe3d9bd],
+  ['tenttunnel', 1968.2, -6087.6, 2.95, 0x2767b0, 0x1c3a7a], ['tentbell', 1946.6, -6138.6, 1.9, 0, 0, 0.95], ['tenttunnel', 1940.8, -6129.6, 1.0, 0x8f9896, 0x4d5558], ['tentdome', 1944.6, -6121.4, 0.4, 0x4c86b8, 0x24405f, 1.1],
+  ['tentbell', 1943.4, -6101.6, 2.2, 0, 0], ['tentdome', 1935.6, -6098.6, 1.7, 0x7d8a86, 0x39424a, 1.15], ['tenttunnel', 1912.6, -6098.2, 1.5, 0xc79a4e, 0xb58642, 0.95], ['tentridge', 1919.4, -6096.6, 1.35, 0xc9a227, 0],
+  ['tentframe', 1904.0, -6095.2, 0.6, 0xc4602a, 0x8a4420, 0.9], ['tentdome', 1903.4, -6087.2, 0.1, 0xa8261f, 0x4a1a1c], ['tentdome', 1904.6, -6081.4, -0.2, 0x6a4a9a, 0x3a2a5c, 1.05], ['tentdome', 1914.6, -6079.6, -1.6, 0x2a52b8, 0x16264f, 1.2],
+  ['tentridge', 1923.4, -6080.6, -1.45, 0x35603f, 0], ['tenttunnel', 1932.4, -6080.6, -1.7, 0x6b9a46, 0x3f5f34, 0.9], ['tentdome', 1941.2, -6079.4, -1.5, 0x7a5aa8, 0x8e8aa6, 1.25], ['tentdome', 1947.0, -6080.6, -1.8, 0x3f474c, 0x8f3f38], ['tenttunnel', 1955.6, -6080.4, -2.3, 0x4f9ccc, 0x2c4f8c, 0.92],
+  ['tentframe', 1914.2, -6032.0, 0.25, 0x1d6fc4, 0x1b2f78], ['tentridge', 1920.8, -6036.0, 0.1, 0xb39a5c, 0], ['tentridge', 1903.4, -6045.4, 0.5, 0x3f6a4c, 0], ['tentdome', 1906.0, -6025.6, 0.6, 0xd8772a, 0x4a4f52, 0.95], ['tentdome', 1934.6, -6047.6, 1.4, 0x35713f, 0xb8bdb2, 1.05],
+  ['tentframe', 1931.4, -6025.6, -1.5, 0x8a5a34, 0xe2cfa4, 0.95], ['tentbell', 1922.6, -6049.0, 1.8, 0, 0, 0.9], ['tentdome', 1939.8, -6027.4, -1.9, 0x2f8f9c, 0x25404a],
+  ['windbreak', 1954.0, -6101.8, 1.2], ['windbreak', 1919.2, -6029.2, 1.5], ['windbreak', 1909.8, -6085.2, 0.4], ['campkit', 1949.4, -6128.4, 2.9], ['campkit', 1956.6, -6105.2, 2.4], ['campkit', 1960.2, -6095.2, 3.4], ['campkit', 1908.6, -6092.6, 0.7], ['campkit', 1919.4, -6032.4, 0.6], ['campkit', 1941.4, -6105.2, 1.2], ['campkit', 1927.8, -6029.4, 2.6],
+];
+export const pitched = (date) => { const d = (date ?? '').slice(5); return d >= '04-01' && d <= '09-30'; }; // the season is judged: about Easter to the end of September
 export const PLACES = [
   { name: 'hut', x: 3010.6, z: -5271.5, turn: Math.atan2(-2.6, 5), y: 5.5, long: 5.64 },
   { name: 'stoneshed', x: 3018.45, z: -5257.7, turn: 0.5386, y: 7.15, long: 9.55 },
@@ -126,7 +139,7 @@ export const PLACES = [
   { name: 'smallsign', x: 1917.2, z: -6162.4, turn: 3.31, y: 7.31 },
   { name: 'edging', x: 1919.8, z: -6175, turn: 0, y: 8.5 },
   { name: 'toilets', x: 1980.28, z: -6026.8, turn: -0.1627, y: 3.456 },
-  { name: 'zetor', x: 2046.35, z: -6193.8, turn: Math.PI, y: 8.845, rise: -0.045, lean: 0.08, grown: true },
+  { name: 'zetor', x: 2046.35, z: -6193.8, turn: Math.PI, y: 8.845, rise: -0.045, lean: 0.08 },
   // The stone shelter at the edge of the lower field, the red hut by the toilet block, and the bench and the end of old wall between them, from five photographs and the laser survey.
   { name: 'shelter', x: 1977.6, z: -6071.5, turn: -0.045, y: 3.78 },
   { name: 'redhut', x: 1976.4, z: -6044.4, turn: 0.165, y: 4.12 },
@@ -157,16 +170,19 @@ export const PLACES = [
   ...Object.entries(DEAD).map(([name, [x, z, turn]]) => ({ name, x, z, turn, grown: true, ...{ fergie: { y: 3.89, rise: 0.04, lean: -0.025 }, tealcart: { y: 3.7, rise: 0.058, lean: 0 }, redcart: { y: 2.98, rise: 0.15, lean: -0.03 } }[name] })),
   ...RANK.map(([whose, a, b, size], i) => { const [x, z, t] = DEAD[whose], c = Math.cos(t), k = Math.sin(t); return { name: 'tussock', x: x + c * a - k * b, z: z + k * a + c * b, turn: i * 2.4, long: 0, size, grown: true }; }),
   ...HEAPS.flatMap(heap),
+  ...TENTS.map(([name, x, z, turn, dye, trim, size = 1]) => ({ name, x, z, turn, size, flat: name === 'campkit' || name === 'windbreak' ? 0.8 : 1.6, summer: true, grown: true, ...(dye ? { dye, trim: trim || dye } : {}), pale: 0.3 })),
 ];
 const SEEN = 2500, SMALL = 350, REACH = 90, FINE = 1.3; // m: how far the light one is drawn, and of small gear; and the full one, at detail 1; the least detail that gets full ones at all
 const MIDDLE = 60, BY = 28, LEAST = 0.7; // m: how far the middle one is drawn, and of small gear, at detail 1; the least detail that gets it
 const base = import.meta.env?.BASE_URL ?? './';
 
 // How it lies: ends and sides on the ground beneath.
-export function lay({ x, z, turn, y, long, end = 0, up: lift = 0, size = 1, rise = 0, lean = 0 }, heightAt) {
+export function lay({ x, z, turn, y, long, flat, end = 0, up: lift = 0, size = 1, rise = 0, lean = 0 }, heightAt) {
   const u = new THREE.Vector3(Math.cos(turn), 0, Math.sin(turn)), v = new THREE.Vector3(-u.z, 0, u.x), at = new THREE.Vector3(x, y ?? 0, z);
   u.y = rise; v.y = lean;
-  if (y === undefined && !long) at.y = heightAt(x, z); // small things stand upright
+  if (flat) { // pitched on the grass: along the slope beneath it, both ways
+    const h = (a, b) => heightAt(x + u.x * a + v.x * b, z + u.z * a + v.z * b), [e, w, s, n] = [h(flat, 0), h(-flat, 0), h(0, flat), h(0, -flat)]; u.y = (e - w) / (2 * flat); v.y = (s - n) / (2 * flat); at.y = (e + w + s + n) / 4;
+  } else if (y === undefined && !long) at.y = heightAt(x, z); // small things stand upright
   else if (y === undefined) {
     const h = (a, b) => heightAt(x + u.x * a + v.x * b, z + u.z * a + v.z * b), a0 = long * 0.12, a1 = long * 0.78, w = 0.9, aft = (h(a0, w) + h(a0, -w)) / 2, fore = (h(a1, w) + h(a1, -w)) / 2;
     u.y = (fore - aft) / (a1 - a0); v.y = (h(a0, w) + h(a1, w) - h(a0, -w) - h(a1, -w)) / (4 * w); at.y = aft - u.y * a0;
@@ -211,10 +227,10 @@ export function mirror(m, env, bright = 0) { // bright: light thrown up on it by
 export const DYE = /* glsl */`vec3 dyed( vec3 k, vec3 hull, vec3 buoy ) {
   float a = clamp( ( k.g - max( k.r, k.b ) ) / 0.7, 0.0, 1.0 ), b = clamp( ( min( k.r, k.b ) - k.g ) / 0.7, 0.0, 1.0 );
   return max( k - 0.7 * vec3( b, a, b ), 0.0 ) + a * hull + b * buoy; }`;
-function painted(m, hex) {
-  const old = m.onBeforeCompile, uHull = { value: new THREE.Color(hex) }, was = m.customProgramCacheKey();
+function painted(m, hex, second = 0) {
+  const old = m.onBeforeCompile, uHull = { value: new THREE.Color(hex) }, uTrim = { value: new THREE.Color(second) }, was = m.customProgramCacheKey();
   m.customProgramCacheKey = () => `painted ${was}`;
-  m.onBeforeCompile = (s, r) => { old.call(m, s, r); s.uniforms.uHull = uHull; s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nuniform vec3 uHull;\n${DYE}`).replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb = dyed( diffuseColor.rgb, uHull, vec3( 0.0 ) );'); };
+  m.onBeforeCompile = (s, r) => { old.call(m, s, r); s.uniforms.uHull = uHull; s.uniforms.uTrim = uTrim; s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nuniform vec3 uHull, uTrim;\n${DYE}`).replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb = dyed( diffuseColor.rgb, uHull, uTrim );'); };
   return m;
 }
 
@@ -228,22 +244,23 @@ export async function createClose(ctx, heightAt) {
     }));
     return files.get(name);
   };
-  const tints = new Map(), dyed = (m, { tint, pale, dye }) => { const k = `${m.uuid} ${tint} ${pale} ${dye}`; if (!tints.has(k)) { const d = mirror(m.clone(), ctx.env, pale); if (tint !== undefined) d.color.multiply(new THREE.Color(tint)); if (dye !== undefined) painted(d, dye); tints.set(k, d); } return tints.get(k); }; // one white model in many colours
+  const tints = new Map(), dyed = (m, { tint, pale, dye, trim }) => { const k = `${m.uuid} ${tint} ${pale} ${dye} ${trim}`; if (!tints.has(k)) { const d = mirror(m.clone(), ctx.env, pale); if (tint !== undefined) d.color.multiply(new THREE.Color(tint)); if (dye !== undefined) painted(d, dye, trim); tints.set(k, d); } return tints.get(k); }; // one white model in many colours
   const place = (scene, matrix, p) => { const o = scene.clone(); if (p.tint !== undefined || p.pale) o.traverse((k) => { if (k.isMesh) k.material = dyed(k.material, p); }); o.matrix.copy(matrix); o.matrixAutoUpdate = false; o.updateMatrixWorld(true); o.traverse((k) => { k.matrixAutoUpdate = false; }); o.updateMatrixWorld = () => {}; group.add(o); return o; };
   const one = async (p) => {
     const rest = RESTS[restKey(p)], matrix = rest ? new THREE.Matrix4().fromArray(rest) : lay(p, heightAt);
     try { const s = await load(`${p.name}-lite`); return { ...p, matrix, box: new THREE.Box3().setFromObject(s), lite: place(s, matrix, p), mid: null, full: null, asked: {} }; } catch (e) { console.warn(`${p.name}: no model, so it is left out`, e); return null; } // the game goes on without it
   };
   const things = (await Promise.all(PLACES.map(one))).filter(Boolean);
-  const update = (camera) => {
+  let date; const update = (camera, day = date) => {
+    date = day;
     const finer = ctx.detail?.finer ?? 1, waits = [];
     for (const t of things) {
-      const d = Math.hypot(camera.position.x - t.x, camera.position.y - t.matrix.elements[13], camera.position.z - t.z), here = (ctx.year ?? 9999) >= (t.since ?? 0);
-      const want = !here || finer < LEAST ? null : finer >= FINE ? (d < REACH * finer ? 'full' : null) : d < ((t.size && t.dye === undefined) || t.tint !== undefined ? BY : MIDDLE) * finer ? 'mid' : null;
+      const d = Math.hypot(camera.position.x - t.x, camera.position.y - t.matrix.elements[13], camera.position.z - t.z), here = (ctx.year ?? 9999) >= (t.since ?? 0) && (!t.summer || pitched(date));
+      const want = !here || finer < LEAST ? null : finer >= FINE ? (d < REACH * finer ? 'full' : null) : d < ((t.size && t.dye === undefined && t.name !== 'tentbell') || t.tint !== undefined ? BY : MIDDLE) * finer ? 'mid' : null;
       if (want && !t[want]) waits.push(t.asked[want] ??= load(want === 'full' ? t.name : `${t.name}-mid`).then((s) => { t[want] = place(s, t.matrix, t); t[want].visible = false; }, (e) => { console.warn(`${t.name}: the ${want} model did not load`, e); }));
       const show = want && t[want] ? want : null;
       for (const k of ['mid', 'full']) if (t[k]) t[k].visible = k === show;
-      t.lite.visible = here && d < (t.size && t.dye === undefined ? SMALL : SEEN) && !show;
+      t.lite.visible = here && d < (t.size && t.dye === undefined && t.name !== 'tentbell' ? SMALL : SEEN) && !show;
     }
     return waits;
   };
