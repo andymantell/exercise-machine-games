@@ -5,7 +5,7 @@
 // covers/<photo>, the buildings each lined-up photo shows, worked out by covers.py (covers.js),
 // and comments/<id>, conversations with Claude (comments.js). The 3D view is world.js.
 import { crop, turnBack, twinOf, wantK } from './marks.js';
-import { angleOf, holds, paneAngle, photoAngle, readCamera, seaOf, tideWords, toGame } from './camera.js';
+import { angleOf, holds, levelWords, paneAngle, photoAngle, readCamera, seaOf, tideOf, tideWords, toGame } from './camera.js';
 import { createComments } from './comments.js';
 import { gather, reach, sidesOf, tally, words } from './covers.js';
 import { readPlace } from './places.js';
@@ -384,14 +384,24 @@ function lay(id) {
   $('l-stop').textContent = p.view ? 'Close' : 'Cancel';
   $('l-save').disabled = !!p.view; laidAt = JSON.stringify(p.view || null); byHand = false; rings();
   $('l-free').hidden = !p.fixes?.length; $('l-free').textContent = 'Hold the point again';
-  world.asAt(seaOf(p)); world.inYear(p.show?.year);
+  tided(p); world.inYear(p.show?.year);
   if (p.view) go(p); else if (p.shot?.at) world.start(p.shot);
 }
+// The sea stands as in the photo. The slider sets it where the file gives no time (Andy, 2026-12-29: rock ledges cannot be lined up at the wrong tide); it is kept with the photo at once.
+const high = () => { $('l-high').textContent = levelWords(+$('l-tide').value); };
+let tideAsLaid;
+function tided(p) { tideAsLaid = JSON.stringify(p.show?.tide); const sea = seaOf(p); world.asAt(sea); $('l-tide').value = sea ? sea.tide.level : world.tide; high(); }
+$('l-tide').oninput = high;
+$('l-tide').onchange = (e) => {
+  const p = photos.get(laid); if (!p) return; const show = { ...p.show, tide: tideOf(+e.target.value) };
+  world.asAt(seaOf({ ...p, show })); if (ready && laid === cur) save('show', show); else toast('Not connected yet, so the tide is not saved.');
+};
 // The camera goes to where the photo was taken, and the photo comes up when it gets there. passing: from one lined-up photo to another.
 const lensOf = (p) => (p.view.round ? angleIn(p) : paneAngle(angleIn(p), tall(p)));
 function go(p) { const id = laid; away = true; cover(); world.fly(p.view.eye, lensOf(p), () => { if (laid !== id) return; away = false; cover(); }); }
 // A line-up saved elsewhere, by Claude say, while it is on show: the view goes over to it, unless it is being moved by hand here.
 function follow() {
+  const q = laid && photos.get(laid); if (q && JSON.stringify(q.show?.tide) !== tideAsLaid) tided(q);
   const p = laid && photos.get(laid), now = p && JSON.stringify(p.view || null); if (!p?.view || now === laidAt) return; laidAt = now;
   if (byHand) return toast('This line-up has just been updated. Close it and open it again to see the new one.');
   $('l-lens').value = 98 - angleIn(p); go(p); toast('The line-up has just been updated.');
@@ -588,6 +598,9 @@ async function loadSeen() {
     make('b', { textContent: `Near ${p.n}` }), make('small', { textContent: `${p.ha} hectares without a fair photo${p.none ? `, ${p.none} of them with none` : ''}.` })))));
   card();
 }
+// Photos Claude could not place, with what it asks of each (`ask`), to step through without leaving the page: a link from a chat loads it all again (Andy, 2026-12-29).
+const needsHelp = (p) => !!p.ask && !p.view;
+$('helps').onclick = () => { const ids = list().filter(([, p]) => needsHelp(p)).map((e) => e[0]); if (!ids.length) return; walking = { ids, what: 'that Claude needs help with' }; open(ids[0]); };
 $('usedby').onchange = () => home();
 $('more').onclick = () => { many += 30; worst(); };
 function home() {
@@ -596,8 +609,9 @@ function home() {
   $('total').textContent = `${(all - got - part).toLocaleString()} buildings are in no photo yet`;
   $('sub').textContent = `Of the ${all.toLocaleString()} that can be seen from a boat within about 1.5 km, ${got.toLocaleString()} have a wall clear enough in a photo to read its windows, though ${bare.toLocaleString()} of those have a side nobody has. Another ${part.toLocaleString()} show only their colours or roof, or were read off a 360. Worked out from where each photo was taken.`;
   $('mine').hidden = !photos.size;
+  const stuck = list().filter(([, p]) => needsHelp(p)).length; $('helps').hidden = !stuck; $('helps').textContent = stuck === 1 ? 'Help Claude line up 1 photo' : `Help Claude line up ${stuck} photos`;
   const every = list(), many = (u) => every.filter(([, p]) => usedOf(p) === u).length, had = (u) => every.filter(([, p]) => extrasOf(p) === u).length, [what, pick] = $('usedby').value.split(' ');
-  const has = (id) => talk.onPhoto(id), fits = (id, p) => !pick || (what === 'comments' ? (pick === 'none' ? !has(id).length : pick === 'open' ? has(id).some((o) => o.state !== 'done') : has(id).some((o) => o.state === pick)) : (what === 'extras' ? extrasOf(p) : what === 'placed' ? placedOf(p) : usedOf(p)) === pick), all1 = pick === 'open' || pick === 'look' || $('usedby').value === 'placed none', shown1 = every.filter(([id, p]) => fits(id, p) && (all1 || listed(p)));
+  const has = (id) => talk.onPhoto(id), fits = (id, p) => !pick || (what === 'ask' ? needsHelp(p) : what === 'comments' ? (pick === 'none' ? !has(id).length : pick === 'open' ? has(id).some((o) => o.state !== 'done') : has(id).some((o) => o.state === pick)) : (what === 'extras' ? extrasOf(p) : what === 'placed' ? placedOf(p) : usedOf(p)) === pick), all1 = pick === 'open' || pick === 'look' || $('usedby').value === 'placed none', shown1 = every.filter(([id, p]) => fits(id, p) && (all1 || listed(p)));
   const put = (u) => every.filter(([, p]) => placedOf(p) === u).length;
   $('usedsum').textContent = `${put('good')} photos lined up, ${put('rough')} roughly, ${put('wait')} waiting to be, and ${put('none')} kept only for reference. Detail taken into the model: ${many('most')} photos used, ${many('some')} partly used, ${many('none')} not used yet. Incidental detail, such as parked boats: ${had('done')} done, ${had('some')} with some to bring in, ${had('none')} not checked yet.`;
   $('grid').replaceChildren(...shown1.map(([id, p]) => { const n = tally(covers.get(id)).all || of(id).length, open1 = has(id).filter((o) => o.state !== 'done').length; return make('button', { onclick: () => { walking = pick ? { ids: shown1.map((e) => e[0]), what: `in "${$('usedby').selectedOptions[0].textContent}"` } : null; open(id); } }, make('img', { src: blob(p.thumb), alt: p.note || p.name || 'Photo', loading: 'lazy' }), make('span', { className: n || p.view ? '' : 'no' }, make('i', { className: `u ${usedOf(p)}`, title: `${USED[usedOf(p)]}. ${EXTRAS[extrasOf(p)]}` }), make('b', { textContent: num(p) }), ' ', n || p.view ? `${p.year || yearOf(p) ? `${p.year || yearOf(p)}, ` : ''}${[linedWords(p), n && `${n} building${n > 1 ? 's' : ''}`].filter(Boolean).join(', ')}` : PLACED[placedOf(p)].toLowerCase(), open1 ? make('b', { className: 'talks', textContent: `, ${open1} comment${open1 > 1 ? 's' : ''}` }) : '')); }));
@@ -620,7 +634,7 @@ const walk = () => { const some = walking?.ids.filter((id) => photos.has(id)); i
 function info() {
   const p = photos.get(cur); if (!p) return; const all = of(cur), ids = walk(), at = ids.indexOf(cur), n = all.length; said();
   $('where').replaceChildren(make('b', { textContent: num(p) }), ` (${at + 1} of ${ids.length}${walking ? ` ${walking.what}` : ''})`); $('prev').disabled = at <= 0; $('next').disabled = at >= ids.length - 1; $('undo').disabled = !undos.length;
-  $('lined').hidden = !p.view || laid === cur; $('holds').textContent = holds(p); $('used').textContent = `${USED[usedOf(p)]}${usedOf(p) === 'none' ? ': its detail is not in the model.' : '.'}${p.left ? ` Still to take: ${p.left}` : ''}`; $('extras').textContent = `${EXTRAS[extrasOf(p)]}${p.seen ? `: ${p.seen}` : '.'}`; $('tide').textContent = tideWords(p); $('tide').hidden = !p.taken; const wait = placedOf(p) === 'wait'; $('doing').hidden = !wait && !byAndy(p) && (!p.status || p.status === 'Lined up.'); $('doing').textContent = wait ? 'Waiting to be lined up. Claude does this before building what it shows, or you can line it up roughly now.' : byAndy(p) ? 'Your rough line-up. Claude has not fitted it exactly yet.' : p.status ? `Claude: ${p.status}` : '';
+  $('lined').hidden = !p.view || laid === cur; $('holds').textContent = holds(p); $('used').textContent = `${USED[usedOf(p)]}${usedOf(p) === 'none' ? ': its detail is not in the model.' : '.'}${p.left ? ` Still to take: ${p.left}` : ''}`; $('extras').textContent = `${EXTRAS[extrasOf(p)]}${p.seen ? `: ${p.seen}` : '.'}`; $('ask').hidden = !needsHelp(p); $('ask').textContent = needsHelp(p) ? p.ask : ''; $('tide').textContent = tideWords(p); $('tide').hidden = !p.taken && !p.show?.tide; const wait = placedOf(p) === 'wait'; $('doing').hidden = !wait && !byAndy(p) && (!p.status || p.status === 'Lined up.'); $('doing').textContent = wait ? 'Waiting to be lined up. Claude does this before building what it shows, or you can line it up roughly now.' : byAndy(p) ? 'Your rough line-up. Claude has not fitted it exactly yet.' : p.status ? `Claude: ${p.status}` : '';
   $('sum').textContent = `${p.year || yearOf(p) ? `${p.year || yearOf(p)}. ` : ''}${shows(cur) || (n ? `${n} matched` : 'Year, notes and credit')}`;
   for (const f of ['year', 'note', 'credit', 'link']) if (document.activeElement !== $(f)) $(f).value = p[f] || '';
   const from = /^https?:\/\/\S+$/i.test(p.link || '') ? p.link : ''; $('source').hidden = !from; if (from) { $('source').href = from; $('source').textContent = `Open where it came from (${new URL(from).hostname})`; }

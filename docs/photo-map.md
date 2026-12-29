@@ -90,6 +90,11 @@ If a site answers with a check for bots, do not work round it: say so in `status
 they always show). The height is the game's own prediction for St Mary's (`src/scilly/tide.js`), taking the camera's clock as right and as British time.
 With the photo laid over it, the 3D sea stands at that height and the sun where it was. In 13 photos where the tide's edge could be measured the best fit was 0.3 m under the prediction
 in the middle one, with some spread; the reason is not known.
+Many files give no time. The Tide slider in the line-up panel sets the sea by hand (Andy, 2026-12-29); it is kept as `show.tide` (`level` above mean sea level, `hour`, `range`)
+and goes before the prediction.
+
+**Asking Andy.** Put the question in `ask` on a photo that cannot be placed. It shows on the photo until it has a view, and the first page has a button that steps through them all
+(a link from a chat loads the whole page again, which the page cannot help).
 
 **Moving on.** Going from one lined-up photo to the next flies there, turning and zooming on the way.
 

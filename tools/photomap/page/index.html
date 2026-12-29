@@ -47,6 +47,7 @@ small{font-size:14px;color:var(--soft)}
 #card .why{margin:4px 0 0;padding:0;list-style:none;font-size:15px}
 .row{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.row button{border:1px solid var(--line)}.row .main{border-color:transparent}
 #over{transition:opacity .5s}#over,#edge{position:absolute;z-index:1;pointer-events:none}#edge{display:none;outline:2px solid #ffd400}#over:not([hidden])+#edge{display:block}
+#helps:not([hidden]){display:block;margin:12px 0}
 #lay{position:absolute;z-index:2;left:10px;right:10px;bottom:10px;max-width:460px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;box-shadow:0 6px 20px #0003}#lay p{margin:0 0 6px}
 #lay label{display:grid;grid-template-columns:130px 1fr;align-items:center}#lay input{padding:0;border:0;height:32px;accent-color:var(--have)}
 #answers{background:var(--have);color:var(--on);font-weight:700}
@@ -132,7 +133,7 @@ summary{padding:9px 12px;cursor:pointer;font-weight:700}
 <div id="key"><div><i style="background:var(--miss)"></i>no photo yet</div><div><i style="background:var(--have)"></i>a wall clear in a photo</div><div><i style="background:var(--part)"></i>only its colours or roof</div><div><i style="background:linear-gradient(var(--miss) 0 5px,var(--have) 5px)"></i>close in: a red wall is in no photo</div><div><i style="background:var(--other)"></i>read off a 360 or a book</div><div><i style="background:var(--hid)"></i>no photo, and no boat sees it</div><div>© OpenStreetMap contributors</div></div>
 <div id="key2" hidden><div><i style="background:#b2183c"></i>no photo</div><div><i style="background:#f08228"></i>only far off</div><div><i style="background:#fad75a"></i>fair</div><div><i style="background:#3c9646"></i>close enough for paths and boulders</div></div>
 <div id="lay" hidden><p id="l-how"></p>
-<label>Photo<input id="l-see" type="range" min="0" max="100" value="0"></label><label>Zoom of the lens<input id="l-lens" type="range" min="8" max="94" step="0.1" value="50"></label>
+<label>Photo<input id="l-see" type="range" min="0" max="100" value="0"></label><label>Zoom of the lens<input id="l-lens" type="range" min="8" max="94" step="0.1" value="50"></label><label><span>Tide: <output id="l-high" for="l-tide"></output></span><input id="l-tide" type="range" min="-3" max="3" step="0.1" value="0"></label>
 <div id="l-pin" hidden><label>Height of the point<input id="l-up" type="range" min="0" max="20" step="0.25" value="1.5"></label></div>
 <div class="row"><button id="l-save" class="main">Save and tell Claude</button><button id="l-free" hidden></button><button id="l-stop">Cancel</button></div></div>
 <div id="card" hidden></div>
@@ -140,10 +141,11 @@ summary{padding:9px 12px;cursor:pointer;font-weight:700}
 <section id="side">
 <div id="home">
 <h2 id="total">Loading the map</h2><small id="sub"></small>
+<button id="helps" class="main" hidden></button>
 <div id="comments" hidden><h3>Your comments</h3><div id="c-list"></div></div>
 <div class="drop"><span class="desk">Drop photos here, paste one with Ctrl+V, or</span><button id="add2" class="main">Choose photos</button><small>Only you can see them. Any year is useful, and old ones most of all.</small>
 <form id="byurl"><label for="url">Or give Claude a link to one, to fetch and credit</label><input id="url" type="url" inputmode="url" placeholder="https://" required><button>Add link</button></form><ul id="wants"></ul></div>
-<div id="mine" hidden><h3>Your photos</h3><small id="usedsum"></small><label id="usedpick">Show <select id="usedby"><option value="">every photo</option><option value="comments open">with a comment still open</option><option value="comments look">where Claude has answered</option><option value="comments none">no comment from you</option><option value="placed wait">waiting to be lined up</option><option value="placed rough">lined up roughly</option><option value="placed good">lined up</option><option value="placed none">kept only for reference</option><option value="used none">not used yet</option><option value="used some">partly used</option><option value="used most">used</option><option value="extras none">incidental detail not checked</option><option value="extras some">incidental detail to bring in</option><option value="extras done">incidental detail done</option></select></label><label id="refpick"><input type="checkbox" id="refs"> Show photos kept only for reference</label><div id="grid"></div></div>
+<div id="mine" hidden><h3>Your photos</h3><small id="usedsum"></small><label id="usedpick">Show <select id="usedby"><option value="">every photo</option><option value="ask yes">that Claude needs help with</option><option value="comments open">with a comment still open</option><option value="comments look">where Claude has answered</option><option value="comments none">no comment from you</option><option value="placed wait">waiting to be lined up</option><option value="placed rough">lined up roughly</option><option value="placed good">lined up</option><option value="placed none">kept only for reference</option><option value="used none">not used yet</option><option value="used some">partly used</option><option value="used most">used</option><option value="extras none">incidental detail not checked</option><option value="extras some">incidental detail to bring in</option><option value="extras done">incidental detail done</option></select></label><label id="refpick"><input type="checkbox" id="refs"> Show photos kept only for reference</label><div id="grid"></div></div>
 <h3>Worst buildings first</h3><small>Graded on how much about each is a guess, and how much of it shows from a race. The windows and doors are made up on all but the landmarks. Click one to go to it.</small>
 <ol id="worst"></ol><button id="more">Show more</button>
 <h3>Ground most in need of photos</h3><small id="share"></small>
@@ -157,6 +159,7 @@ summary{padding:9px 12px;cursor:pointer;font-weight:700}
 <div id="saying"><button id="say"></button><button id="whole" hidden>About the whole photo</button><button id="again" hidden>Back to the photo's view</button></div>
 <div id="noted"></div>
 <button id="lined" class="main" hidden>See the lined-up view</button>
+<p id="ask" hidden></p>
 <div id="hint"></div>
 <form id="fix" hidden><label for="f-at">Is this point on Google Maps? Right-click it there, click the numbers to copy them, and paste them here. A plus code works too.</label><input id="f-at" autocomplete="off" placeholder="49.91462, -6.31564"><button class="main">Hold it there</button><p id="f-no" role="alert" hidden></p></form>
 <p id="doing" role="status" hidden></p>
