@@ -36,3 +36,8 @@ test('the haze is split into an even part and a glow about the sun', () => {
   fit(row, n, sun).forEach((v, k) => assert.ok(Math.abs(v - [0.3, 0.4, 0.5][k]) < 1e-3));
   [2, 1.5, 1].forEach((v, k) => assert.ok(Math.abs(air.glow[k] - v) < 1e-2));
 });
+
+test('no material lets out a colour that is no number, endless or below nothing', () => {
+  const c = THREE.ShaderChunk.opaque_fragment, at = (s) => { const i = c.indexOf(s); assert.ok(i >= 0, s); return i; };
+  assert.ok(at('floatBitsToUint( outgoingLight )') < at('clamp( outgoingLight') && at('clamp( outgoingLight') < at('gl_FragColor ='));
+});
