@@ -157,7 +157,7 @@ close photograph. The west side to the yard is plain, no photograph shows it. Th
 
 **Par Beach by hand** (`src/scenery/made/parbeach.js`). The three boat sheds, the hut, two long sheds behind the hedge and about 50 things lying about, off a
 photograph from Cruthers Hill (P226) and one from the sand (P224). Things lie to a metre or two of where they were (`parbeach` in `gardens.json`), drawn by
-`src/scenery/clutter.js` and `dinghies.js` in typical sizes; the two photographs are of different years, so not all lay there at once. 15 boats ride on moorings (`moored.js`), good to about
+`src/scenery/clutter.js` and `dinghies.js` in typical sizes; the two photographs are of different years, so not all lay there at once. 15 boats ride on moorings (`docs/harbours.md`), good to about
 5 m. Bracken, turf, the yard and the lanes are traced (`ground_traced.json`, where `colour` overrules the satellite's); marram is greener and closer everywhere because of these photographs. Judged: backs and sides, how tall the turf in the yard is.
 
 **New Grimsby by hand** (`src/scenery/made/newgrimsby.js`). The terrace, the cottages, the shop, the quay cafe and its garden, and the
@@ -170,7 +170,7 @@ patches of gorse in flower with brown between, which is likely the last year's b
 **Town Beach by hand** (`src/scenery/made/townbeach.js`). The thirteen buildings on the sand are finished from the same photograph: two are made whole there with the
 flats' tiled top floor, and the rest `edit` what the files say of a building or `add` to it. The laser survey gave the roofs' heights, and moved the Customs House
 about a metre from its outline. How far bays and balconies stand out is judged, and so are the sides and backs, which no photograph shows. The 25 boats on the sand
-(`gardens.json`) and the 25 on moorings (`src/scenery/moored.js`) lie where the photograph had them, to a metre or two; their shapes are typical ones.
+(`gardens.json`) lie where the photograph had them, to a metre or two; their shapes are typical ones. Those afloat are in `docs/harbours.md`.
 
 **Close to, every building** gets boards and gutters under its eaves, ridge tiles, a rim to a flat roof and rain pipes by rule (`src/scenery/trim.js`), and windows from
 `fronts.json` get real frames. No survey has those details; their sizes and colours are judged.
