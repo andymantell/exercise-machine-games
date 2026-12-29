@@ -56,7 +56,7 @@ export async function createScenery(ctx, geography) {
   geography.setCarve?.(carver([...quayFile.quays, ...FEET], geography.heightAt));
   const close = await createClose(ctx, geography.heightAt); group.add(close.group);
   const grass = geography.land && ctx.renderer ? await createGrass(ctx, geography, close.stands.filter((s) => !s.grown)) : null; if (grass) group.add(grass.group);
-  const bracken = grass && await createBracken(ctx, geography.heightAt, close.stands, stones); if (bracken) group.add(bracken.group);
+  const bracken = grass && await createBracken(ctx, geography.heightAt, close.stands, stones, quayFile.quays); if (bracken) group.add(bracken.group);
   const moored = await createHarbour(ctx, geography.heightAt); group.add(moored.group);
   const lifeboat = await createLifeboat(ctx, geography.heightAt); group.add(lifeboat.group);
   const kayakers = await createKayakers(ctx, geography.heightAt); // not in the group, as that is what the shadow maps of still things hold
