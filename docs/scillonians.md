@@ -41,10 +41,20 @@ The order is from [Wikipedia](https://en.wikipedia.org/wiki/RMV_Scillonian_III) 
 | 1977 to ≈1989 | White, with buff funnel, crane, davits and masts. Orange dodgers on the bridge wings |
 | ≈1990 to ≈1991 | Dark blue up to the upper deck; blue funnel with a white band and the house flag; blue crane and davits, white masts |
 | ≈1992 to ≈1999 | White hull again, the blue funnel, crane and davits kept |
-| ≈2000 to 2009 | Buff again, with the house flag on the funnel. No clear photograph of this one: its flag is placed as in the 1990s |
+| ≈2000 to 2009 | Golden buff, with a black rim to the funnel and a large house flag on it, as on [17 May 2008](https://www.geograph.org.uk/photo/812175) |
 | 2010 to 2026 | White funnel with a black top and the company's mark, and the mark on her side |
 
-Guessed: her shape under water, the seats' colour, the name on her stern, what cargo is on deck.
+Guessed: her shape under water, the name on her stern, what cargo is on deck.
+
+### Rust, runs and grime
+
+`tools/scillonians/wear.py` draws a picture (`scillonian-iii-wear.webp`) that multiplies her white, red and green paint. Where the rust
+is comes from photographs on Wikimedia Commons, chiefly three of July 2026: from both anchors to the waterline, down her stem, below the
+mooring rollers, and under the two black strakes, thickest where the lower one ends. Thin runs under windows, grey rain streaks and
+the marks on deck are drawn at random. Before 2010 she wears a lighter version: photographs of 1993 and 2002 show the same places, less of it.
+On a touch screen the picture is half the size. After changing a model or the picture, run `python3 wear.py` and `python3 scillonian_iii.py`.
+
+The benches on the open decks are dark slats on white frames, from a photograph along the bridge deck.
 
 ## Coming in to St Mary's
 

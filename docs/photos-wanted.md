@@ -150,7 +150,6 @@ those had their colours read off the 360s.
 |---|---|---|---|
 | [ ] | S1 | **The 1926 ship in colour**, or a written description of her colours | every colour is a guess from black and white |
 | [ ] | S2 | **Scillonian III, dated, about 1988 to 2010:** when the dark blue hull and the blue funnel came and went | changes at about 1990, 1992 and 2000 are estimates |
-| [ ] | S3 | **Scillonian III in the 2000s:** a clear view of the buff funnel with the house flag | the flag is placed as in the 1990s |
 | [ ] | S4 | **The 1926 ship's stern, starboard side and decks** | starboard is copied from port; the small deck fittings are estimated |
 | [ ] | S5 | **The 1956 ship's bow, dated:** with or without the crest and blue streaks | they appear in 1965, a guess |
 | [ ] | S6 | **The 1956 ship's decks, in colour** | deck colours come from a plan's written notes |
@@ -275,5 +274,6 @@ buildings. This table is written from it by `tools/photomap/report.mjs`, not by 
 | [ ] | F17 | **Golden Spray** (St Mary's): any larger view of her when she was pale blue, in the 1990s; when she was painted white; her starboard bow with the name; out of the water | white: modelled from six photographs of 2007 and 2008. Pale blue: a simple shape only |
 | [ ] | F18 | **Seahorse** (St Mary's): her starboard side; her stern; down into the well; inside the saloon and wheelhouse; her colours before 2007 and today; out of the water | modelled from five photographs of 2007 and 2008, all of her port side and bow |
 | [ ] | F19 | **Guiding Star** (St Mary's): her stern from behind; the floor and forward end of her well; inside the cabin; when she was white and open, before 2000; her colours today (one of [August 2015](https://www.flickr.com/photos/traumahawk/20965199652/) is on Flickr, not yet looked at); out of the water | blue: modelled from six photographs of July 2008. White: a simple shape only |
+| S3 | [St Mary's Harbour, 17 May 2008](https://www.geograph.org.uk/photo/812175): buff funnel with a black rim and a large house flag. Small, but clear enough to draw from | 2026-12-29, Tony Atkin on Geograph |
 | S2, one more date | [Scillonian III, 23 October 2002](https://www.flickr.com/photos/jhluxton/47488661222/): white hull, yellow crane and mast. The funnel is hidden | 2026-12-28, John Luxton on Flickr |
 | Not on the list | [Swordfish II](https://www.flickr.com/photos/jhluxton/39987162843/), whole side, August 1993; Gry Maritha (modelled, tools/close/gry.py) at Penzance, [November 1990](https://www.flickr.com/photos/jhluxton/43115991590/) and [April 1993](https://www.flickr.com/photos/jhluxton/44213619974/) | 2026-12-28, John Luxton on Flickr |

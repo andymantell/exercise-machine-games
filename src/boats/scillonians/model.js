@@ -26,8 +26,22 @@ const fetchOne = (file) => {
   return cache.get(file);
 };
 
-export async function shipModel(file) {
-  const [near, far] = await Promise.all([fetchOne(file), fetchOne(`${file}-far`)]);
+// Rust and grime: a picture that multiplies her paint, laid on by the texture coordinates in the model (tools/scillonians/wear.py).
+const worn = new Map();
+function wearPicture(name) {
+  const small = globalThis.matchMedia?.('(pointer: coarse)').matches ? '-small' : '';
+  if (!worn.has(name)) {
+    worn.set(name, new THREE.TextureLoader().loadAsync(`${import.meta.env?.BASE_URL ?? './'}models/scillonians/${name}${small}.webp`).then((t) => {
+      t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+      return t;
+    }, (e) => { console.error(`${name} did not load; she stays clean`, e); return null; }));
+  }
+  return worn.get(name);
+}
+
+export async function shipModel(file, wear = null) {
+  const [near, far, map] = await Promise.all([fetchOne(file), fetchOne(`${file}-far`), wear && wearPicture(wear)]);
+  if (map) for (const g of [near, far]) g.traverse((o) => { if (o.isMesh && o.geometry.attributes.uv && !o.material.map) { o.material.map = map; o.material.needsUpdate = true; } });
   const lod = new THREE.LOD();
   lod.addLevel(near.clone(true), 0, 0.05);
   lod.addLevel(far.clone(true), FAR, 0.05);

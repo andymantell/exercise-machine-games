@@ -4,14 +4,15 @@ Measured off her builder's general arrangement of 1977 at 18.15 pixels a metre, 
 right and so do her frames, 600 mm apart. S(px, py) reads a point off the profile and D(px, py) one off the bridge
 deck plan, so each number can be checked against the drawing. The hull under the waterline is a fair guess between her
 keel, her beam and her deck: no lines plan has been found. What changed over the years comes from dated photographs.
-No drawing or photograph is in the model.
+No drawing or photograph is in the model. Her rust and grime are a picture laid over the paint: wear.py.
 
   1977  as built: orange dodgers on the bridge wings, a white and blue rescue boat on the port side only
   1990  blue funnel with a white band and the house flag, blue crane and davits, white masts
-  2000  buff again, with the house flag on her funnel and the mark of the bow thruster fitted in 1998
+  2000  buff again, with a big house flag on her funnel, a black rim to it and the mark of the bow thruster fitted in 1998
   2010  the company's mark on her side and funnel, orange boats, blue covers, a black cab on the crane
 """
 import sys
+import wear
 from kit import *
 from out import finish
 from scillonian_iv import mark, ensign
@@ -34,7 +35,7 @@ def build(detail=0, era=2010):
     late = era >= 2010
     for n, c, r in (('hull', '#f0f0ec', .4), ('hull_low', '#f0f0ec', .4), ('white', '#eeeeea', .45), ('boot', '#b3221e', .55), ('bottom', '#7c2320', .6),
                     ('black', '#1c1d1f', .6), ('deck_green', '#2f6f57', .8), ('deck_grey', '#7f8688', .8), ('glass', '#26343a', .08), ('trim', '#d6d8d5', .5),
-                    ('rail', '#eceeec', .45), ('seat', '#d9dcd8', .55), ('funnel', '#d9a45a', .5), ('funnel_band', '#d9a45a', .5), ('funnel_upper', '#d9a45a', .5), ('funnel_top', '#d9a45a', .5), ('plant', '#d9a45a', .5), ('funnel_flag', '#16213f', .5), ('crane', '#d9a45a', .5),
+                    ('rail', '#eceeec', .45), ('slat', '#4b2e1e', .6), ('funnel', '#d9a45a', .5), ('funnel_band', '#d9a45a', .5), ('funnel_upper', '#d9a45a', .5), ('funnel_top', '#d9a45a', .5), ('plant', '#d9a45a', .5), ('funnel_flag', '#16213f', .5), ('crane', '#d9a45a', .5),
                     ('mast', '#d9a45a', .5), ('davit', '#d9a45a', .5), ('grille', '#4a4035', .8), ('lettering', '#1a1b1d', .5), ('dodger', '#17191b', .5),
                     ('orange', '#e2571f', .5), ('blue', '#1f4aa8', .6), ('tarp', '#7a3a2c', .8), ('steel', '#77756f', .45), ('logo_blue', '#1b4f9c', .4),
                     ('logo_red', '#cf2231', .4), ('crest_edge', '#2a2320', .5), ('crest_sky', '#3f8fc9', .5), ('crest_gold', '#d8a92c', .5), ('crest_green', '#2e8f4e', .5),
@@ -47,8 +48,14 @@ def build(detail=0, era=2010):
         paint = {**dict.fromkeys(('funnel', 'funnel_band', 'funnel_upper'), '#f0f0ec'), 'funnel_top': '#1b1c1f'}
     if era != 1990:  # the buff of her first years was paler than today's golden yellow
         paint = {**dict.fromkeys(('crane', 'mast', 'davit', 'plant', 'funnel', 'funnel_band', 'funnel_upper', 'funnel_top'), '#d9aa66' if era < 2010 else '#d9a03e'), **paint}
+    if era == 2000:  # golden, with a black rim to the funnel (May 2008)
+        paint = {**dict.fromkeys(paint, '#d9a03e'), 'funnel_top': '#1b1c1f'}
     for n, c in paint.items():
         s.material(n, c, .5)
+
+    bench = lambda x0, x1, y, z, back=1: s.slatted((x0, z), (x1, z), y, (0, back))  # across her, looking forward when back is 1
+    for n in wear.SKINNED:
+        s.skins[n] = wear.place(n)
 
     # --- hull -------------------------------------------------------------------------------------------------------
     L = lambda pts: [(Z(px), Y(py, px), b) for px, py, b in pts]
@@ -152,10 +159,11 @@ def build(detail=0, era=2010):
     s.box('white', DX(186), DX(208), BRIDGE, BRIDGE + 1.3, DZ(399), DZ(462))   # lifejacket lockers, port
     s.box('white', DX(279), DX(293), BRIDGE, BRIDGE + .95, DZ(399), DZ(462))   # life raft lockers, starboard
     for a, b in ((463, 575), (590, 648)):  # the locker seats along her starboard side
-        s.box('seat', DX(278), DX(289), BRIDGE, BRIDGE + .48, DZ(a), DZ(b))
+        s.slatted((DX(284), DZ(a)), (DX(284), DZ(b)), BRIDGE, (-1, 0))
     s.box('white', DX(197), DX(208), BRIDGE, BRIDGE + .9, DZ(590), DZ(648))
     s.box('white', DX(284), DX(299), BRIDGE, BRIDGE + 1.1, DZ(678), DZ(711))
-    s.box('seat', DX(210), DX(271), BRIDGE, BRIDGE + .48, DZ(387), DZ(396))
+    s.slatted((DX(210), DZ(391)), (DX(271), DZ(391)), BRIDGE, (0, -1))
+    s.slatted((-WB + .5, DZ(650)), (-WB + .5, DZ(677)), BRIDGE, (1, 0))  # by the rail, abaft the bridge
     # forward cabins widen the house to the full breadth under the bridge
     s.box('white', DX(208), DX(284), BRIDGE, NAV - .1, DZ(679), DZ(780))
     # the plant on the after end of its roof
@@ -310,12 +318,13 @@ def build(detail=0, era=2010):
                 a = math.pi / 4 + i * math.pi / 2
                 s.patch('lettering', side, [c, (c[0] + .32 * math.cos(a - .32), c[1] + .32 * math.sin(a - .32)), (c[0] + .32 * math.cos(a + .32), c[1] + .32 * math.sin(a + .32))], .054)
         if era in (1990, 2000):  # the house flag, a white cross on dark blue, seen as four squares
-            c = S(533, 235)
+            # in 2008 it was a good deal bigger than in the 1990s
+            c, fw, fh = (S(541, 235), 1.95, 1.2) if era == 2000 else (S(533, 235), 1.12, .96)
             if era == 2000:
-                s.patch('white', side, rounded(*c, 1.12, 1.0, .02), .03)
+                s.patch('white', side, rounded(*c, fw, fh, .02), .03)
             for i in (-1, 1):
                 for j in (-1, 1):
-                    s.patch('funnel_flag', side, rounded(c[0] + i * .33, c[1] + j * .29, .46, .38, .02), .045)
+                    s.patch('funnel_flag', side, rounded(c[0] + i * (fw / 4 + .05), c[1] + j * (fh / 4 + .05), fw / 2 - .1, fh / 2 - .1, .02), .045)
         if era == 1990:  # Royal Mail plate
             s.patch('light_red', side, rounded(*S(772, 314), 1.5, .42, .04), .03, 3)
         if late:
@@ -445,7 +454,7 @@ def build(detail=0, era=2010):
     wy = Y(368) + .02
     for px in (118, 140, 160):
         for a, b in ((.9, 3.6), (-3.6, -.9)):
-            s.bench(a, b, wy, Z(px))
+            bench(a, b, wy, Z(px))
     for side in (1, -1):
         s.bitts(side * 3.7, wy, Z(88)); s.bitts(side * 4.6, wy, Z(150), s=.9)
         s.box('white', side * 3.0 - .5, side * 3.0 + .5, wy, wy + 1.1, Z(200), Z(222))
@@ -476,11 +485,11 @@ def build(detail=0, era=2010):
             continue
         lifeboat(s, 4.15, BRIDGE + .5, DZ(545))
     s.rail([(-1.65, BRIDGE, Z(232)), (-1.65, BRIDGE, Z(232.5))], 1.08, 4)
-    dbl = lambda x0, x1, p: (s.bench(x0, x1, BRIDGE, DZ(p) + .3, back=1), s.bench(x0, x1, BRIDGE, DZ(p) - .3, back=-1))
-    dbl(DX(179), DX(145), 262); s.bench(DX(179), DX(145), BRIDGE, DZ(290), back=1); s.bench(DX(195), DX(145), BRIDGE, DZ(231), back=-1)
-    dbl(DX(336), DX(302), 263); s.bench(DX(336), DX(287), BRIDGE, DZ(231), back=-1)
+    dbl = lambda x0, x1, p: (bench(x0, x1, BRIDGE, DZ(p) + .3, back=1), bench(x0, x1, BRIDGE, DZ(p) - .3, back=-1))
+    dbl(DX(179), DX(145), 262); bench(DX(179), DX(145), BRIDGE, DZ(290), back=1); bench(DX(195), DX(145), BRIDGE, DZ(231), back=-1)
+    dbl(DX(336), DX(302), 263); bench(DX(336), DX(287), BRIDGE, DZ(231), back=-1)
     if not late:
-        s.bench(DX(171), DX(145), BRIDGE, DZ(435), back=1); s.bench(DX(171), DX(145), BRIDGE, DZ(598), back=-1)
+        bench(DX(171), DX(145), BRIDGE, DZ(435), back=1); bench(DX(171), DX(145), BRIDGE, DZ(598), back=-1)
         for p in (437, 476, 515, 554, 593):
             dbl(DX(337), DX(312), p)
     for a, b in ((197, 217), (266, 286)):  # the two deck vents with a seat between
@@ -490,7 +499,7 @@ def build(detail=0, era=2010):
             s.poly('grille', o[::-1] if f < 0 else o)
     dbl(DX(264), DX(219), 351)
     for p in (268, 312):
-        s.bench(DX(274), DX(207), BRIDGE, DZ(p), back=1 if p > 290 else -1)
+        bench(DX(274), DX(207), BRIDGE, DZ(p), back=1 if p > 290 else -1)
     s.tube('white', (DX(200), BRIDGE, DZ(388)), (DX(200), BRIDGE + 1.3, DZ(388)), .3, n=10)
     s.tube('white', (DX(281), BRIDGE, DZ(388)), (DX(281), BRIDGE + 1.3, DZ(388)), .3, n=10)
     for x in (-1.3, 1.3):
