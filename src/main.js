@@ -5,7 +5,7 @@ import { makeEnv } from './app/env.js';
 import { Cameras, VIEWS } from './app/cameras.js';
 import { bearingOf } from './app/grid.js';
 import { problemBox } from './app/problem.js';
-import { CONDITIONS, createSea, createHull, liveConditions, seaWord } from './sea/index.js';
+import { CONDITIONS, createSea, createHull, liveConditions, seaWord, smoothEdges } from './sea/index.js';
 import { createGeography } from './scilly/index.js';
 import { createScenery } from './scenery/index.js';
 import { loadBoat, setWorld } from './boats/load.js';
@@ -47,7 +47,7 @@ const STEP = 1 / 120; // s, the boats' physics step
 async function start() {
   // The weather on Scilly now, asked for at once so that it is here by the time the islands are.
   const live = q.has('go') && q.get('sea') !== 'live' ? null : liveConditions().catch((e) => { console.warn('no live weather:', e.message); return null; }).then((c) => { setLive(c); return c; });
-  const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: q.has('shot') });
+  const renderer = new THREE.WebGLRenderer({ antialias: !smoothEdges(q), powerPreference: 'high-performance', preserveDrawingBuffer: q.has('shot') });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, +(q.get('dpr') ?? 1.75)));
   renderer.setSize(window.innerWidth, window.innerHeight);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;

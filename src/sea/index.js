@@ -18,7 +18,23 @@ export { CONDITIONS, seaFrom, seaWord } from './conditions.js';
 export { liveConditions, describe } from './live.js';
 export { createHull } from './hull.js';
 
-// The solid world onto the canvas, with its depth. Where a boat's edge is smoothed against the seabed behind her, the
+// How the sea meets what stands in it. Smooth: the water is drawn into the same picture as the solid world, every sample of a pixel
+// against its own depth, and the whole goes to the canvas once done; so a gunwale or a rope against the sea is as smooth as one against the sky.
+// Plain, for phones: the solid world goes to the canvas first and the water over it, whole pixels at a time, as the picture there is
+// kept in the graphics chip's own small memory, and going back to it costs dear. ?edges=plain or smooth overrides the guess.
+// main.js asks before the canvas is made: only the plain way needs a canvas that smooths edges itself.
+export const smoothEdges = (query, phone = globalThis.matchMedia?.('(pointer: coarse)').matches) => { const e = query?.get('edges'); return e ? e !== 'plain' : !phone; };
+
+// The finished picture onto the canvas, with its depth for the spray.
+const SHOW = `in vec2 vUv; out vec4 o; uniform sampler2D uScene; uniform sampler2D uDepth;
+void main() {
+  ivec2 c = ivec2(gl_FragCoord.xy); o = vec4(texelFetch(uScene, c, 0).rgb, 1.0); gl_FragDepth = texelFetch(uDepth, c, 0).r;
+#ifdef TONE_MAPPING
+  o.rgb = toneMapping(o.rgb);
+#endif
+  o = linearToOutputTexel(o); }`;
+
+// Plain: the solid world onto the canvas, with its depth. Where a boat's edge is smoothed against the seabed behind her, the
 // seabed's share would show as a bright rim round the hull once the water covers the rest: there the hull's own colour
 // is taken from the next pixel in.
 const COPY = `in vec2 vUv; out vec4 o; uniform sampler2D uScene; uniform sampler2D uDepth; uniform mat4 uProj; uniform float uEyeY, uTide; uniform vec3 uUp;
@@ -74,15 +90,16 @@ export async function createSea({ renderer, scene, env, bathymetry = () => -20, 
   const [across, cell] = (query?.get('near') ?? '').split(',').map(Number);
   const begin = () => (near ??= gl.getExtension('EXT_color_buffer_float') ? new NearWater(renderer, gpu, bathymetry, { n: across > 1 ? across : 1024, cell: cell || 0.5 }) : null);
   if (query?.has('near')) begin();
-  const surface = new Surface(env, sky, gpu, d);
+  const smooth = !gl.getContextAttributes().antialias, surface = new Surface(env, sky, gpu, { ...d, smooth });
   const target = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 4, generateMipmaps: d.fine, minFilter: d.fine ? THREE.LinearMipmapLinearFilter : THREE.LinearFilter, depthTexture: new THREE.DepthTexture(4, 4, THREE.UnsignedIntType) });
-  const copy = new Pass(COPY, { uScene: { value: target.texture }, uDepth: { value: target.depthTexture }, uProj: { value: new THREE.Matrix4() }, uEyeY: { value: 0 }, uTide: { value: 0 }, uUp: { value: new THREE.Vector3() } }, { depthTest: true, depthWrite: true, depthFunc: THREE.AlwaysDepth });
+  const onto = { depthTest: true, depthWrite: true, depthFunc: THREE.AlwaysDepth };
+  const copy = smooth ? new Pass(SHOW, { uScene: { value: target.texture }, uDepth: { value: target.depthTexture } }, onto) : new Pass(COPY, { uScene: { value: target.texture }, uDepth: { value: target.depthTexture }, uProj: { value: new THREE.Matrix4() }, uEyeY: { value: 0 }, uTide: { value: 0 }, uUp: { value: new THREE.Vector3() } }, onto);
   surface.uniforms.uScene.value = target.texture; surface.uniforms.uDepth.value = target.depthTexture;
   const over = new THREE.Scene(); // drawn after the water, with its own tone mapping: spray and the like
-  const dry = new THREE.MeshBasicMaterial({ colorWrite: false, side: THREE.DoubleSide }); // keeps the sea out of open boats
+  const dry = new THREE.MeshBasicMaterial({ colorWrite: false, side: THREE.DoubleSide }); // keeps the sea out of open boats: drawn before it, in one go with it
   const size = new THREE.Vector2(), wakes = new Wakes(renderer, gpu), s0 = {};
   let spray = null;
-  const dryScene = new THREE.Scene(), shown = (o) => { for (; o; o = o.parent) if (!o.visible) return false; return true; }; dryScene.overrideMaterial = dry; dryScene.matrixWorldAutoUpdate = false;
+  const wet = new THREE.Scene(), shown = (o) => { for (; o; o = o.parent) if (!o.visible) return false; return true; }; wet.matrixWorldAutoUpdate = false; surface.mesh.layers.enable(7);
   let masks = [], frame = 0, job = 0, owed = 0, now = 0;
 
   const sea = {
@@ -127,22 +144,25 @@ export async function createSea({ renderer, scene, env, bathymetry = () => -20, 
       owed = 0;
       renderer.getDrawingBufferSize(size);
       if (target.width !== size.x || target.height !== size.y) { target.setSize(size.x, size.y); surface.uniforms.uRes.value.copy(size); }
-      if (frame++ % 60 === 0) { masks = []; world.traverse((o) => { if (o.isMesh && /^water_?mask/i.test(o.name)) { o.layers.set(7); masks.push(o); } }); }
+      if (frame++ % 60 === 0) { masks = []; world.traverse((o) => { if (o.isMesh && /^water_?mask/i.test(o.name)) { o.layers.set(7); o.material = dry; o.renderOrder = -1; masks.push(o); } }); }
       camera.updateMatrixWorld();
       renderer.setRenderTarget(target); renderer.render(world, camera); renderer.setRenderTarget(null);
-      const k = copy.uniforms, v = camera.matrixWorldInverse.elements;
-      k.uProj.value.copy(camera.projectionMatrix); k.uEyeY.value = camera.position.y; k.uTide.value = surface.uniforms.uTide.value; k.uUp.value.set(v[4], v[5], v[6]);
-      copy.render(renderer, null);
-      const auto = renderer.autoClear, shadows = renderer.shadowMap.autoUpdate;
-      renderer.autoClear = false; renderer.shadowMap.autoUpdate = false;
-      if (masks.length) {
-        const layers = camera.layers.mask;
-        // In a scene of their own: going through the whole world again takes long, and a look that sees no lights has three.js work out every material's program again.
-        dryScene.children = masks.filter(shown);
-        camera.layers.set(7); renderer.render(dryScene, camera); camera.layers.mask = layers;
+      if (!smooth) {
+        const k = copy.uniforms, v = camera.matrixWorldInverse.elements;
+        k.uProj.value.copy(camera.projectionMatrix); k.uEyeY.value = camera.position.y; k.uTide.value = surface.uniforms.uTide.value; k.uUp.value.set(v[4], v[5], v[6]);
+        copy.render(renderer, null);
       }
+      const auto = renderer.autoClear, shadows = renderer.shadowMap.autoUpdate, layers = camera.layers.mask, mips = target.texture.generateMipmaps;
+      renderer.autoClear = false; renderer.shadowMap.autoUpdate = false;
       surface.aim(camera); surface.shade(env.shade?.lights);
-      renderer.render(surface.scene, camera);
+      // In a scene of their own: going through the whole world again takes long, and a look that sees no lights has three.js work out every material's program again.
+      wet.children = [...masks.filter(shown), surface.mesh]; camera.layers.set(7);
+      if (smooth) {
+        // The water reads the picture as it was before it, which three.js has just gathered into the texture, and draws into the many-sampled one behind that.
+        target.texture.generateMipmaps = false; renderer.setRenderTarget(target); renderer.render(wet, camera); renderer.setRenderTarget(null); target.texture.generateMipmaps = mips;
+        copy.render(renderer, null);
+      } else renderer.render(wet, camera);
+      camera.layers.mask = layers;
       renderer.render(over, camera);
       renderer.autoClear = auto; renderer.shadowMap.autoUpdate = shadows; down();
     },
