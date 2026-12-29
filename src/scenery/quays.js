@@ -53,17 +53,50 @@ function ribbed(m, tri, { ribs, ring }, top, low) {
   });
 }
 
+// Lower Town Quay's walls as P78 shows them from the water: cast in lifts with a line where one was poured on another, pale at the top, weathered olive and brown
+// under it, weed at the foot near the beach, and rust run down from the irons. A colour for a place on them.
+const hash = (i, j) => { const s = Math.sin(i * 127.1 + j * 311.7) * 43758.5453; return s - Math.floor(s); };
+const mottle = (x, y) => { const i = Math.floor(x), j = Math.floor(y), a = (x - i) ** 2 * (3 - 2 * (x - i)), b = (y - j) ** 2 * (3 - 2 * (y - j)); return (hash(i, j) * (1 - a) + hash(i + 1, j) * a) * (1 - b) + (hash(i, j + 1) * (1 - a) + hash(i + 1, j + 1) * a) * b; };
+const LIFT = [0, 0.16, 0.3, 0.325, 0.6, 0.9, 1.25, 1.65, 2.1, 2.7, 3.5]; // m below the top
+const OLIVE = lin(0x7a7050), MOSS = lin(0x4a5a26), RUN = lin(0x8a5230);
+const cast = (pale, along, top, irons) => ([x, h, z]) => {
+  const s = along(x, z), d = top(s) - h, ease = (v) => { const t = Math.min(1, Math.max(0, v)); return t * t * (3 - 2 * t); }, mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
+  const long = mottle(s * 0.28, 3.5), drip = mottle(s * 2.1, 9.5 + d * 0.2), near = mottle(s * 1.6, h * 2.6 + 40);
+  let c = pale.map((v) => v * (0.8 + 0.24 * near)); if (d > 0.31 && d < 0.33) c = c.map((v) => v * 0.55);
+  c = mix(c, OLIVE, ease((d - 0.28) / 0.35) * (0.2 + 0.65 * ease((long * 0.5 + drip * 0.7 - 0.4) / 0.4))); c = mix(c, OLIVE.map((v) => v * 0.45), 0.8 * ease((0.75 - h + 0.7 * (drip - 0.5)) / 0.9));
+  const high = 0.6 + 0.45 * mottle(s * 0.8, 31) + 0.5 * (near - 0.5); c = mix(c, MOSS.map((v) => v * (0.6 + 0.7 * drip)), 0.6 * ease((high - h) / 0.3) * ease((s - 4) / 4) * ease((21 - s) / 5) * ease((d - 0.35) / 0.3));
+  for (const i of irons) c = mix(c, RUN, 0.8 * Math.exp(-(((s - i) / 0.085) ** 2)) * Math.exp(-d / 0.75));
+  return c;
+};
+// The irons there: bent bars let into little cutouts in the quay's edge, open to the side, red with rust (P859, and Andy).
+const NOTCH = { deep: 0.15, half: 0.24, plan: [[-0.24, -0.05], [-0.23, 0.13], [-0.1, 0.24], [0.09, 0.27], [0.21, 0.18], [0.24, -0.05]] }; // m along the edge, and in from it
+
+// What is left of a flat shape outside another that has no hollows, seen from above.
+function without(shape, hole) {
+  const left = []; let rest = shape;
+  hole.forEach(([ax, az], i) => { if (rest.length < 3) return; const [bx, bz] = hole[(i + 1) % hole.length], f = (p) => (p[0] - ax) * (bz - az) - (p[2] - az) * (bx - ax), off = cut(rest, f); if (off.length > 2) left.push(off); rest = cut(rest, (p) => -f(p)); });
+  return left;
+}
+
 function addQuay(m, q) {
   const n = q.ring.length, paint = (look, c) => (c ? { ...look, color: lin(c) } : look), wall = paint(WALL[q.walls], q.colour), deck = paint(DECK[q.walls], q.deck ?? q.colour), clear = q.clear ?? 0, tint = tidal(wall.color, 1, clear * 0.6), bands = BANDS.map((b, i) => (i ? b - clear * 0.6 : b)), iron = q.galvanised ? GALVANISED : IRON;
   const area = q.ring.reduce((s, p, i) => { const r = q.ring[(i + 1) % n]; return s + p[0] * r[1] - r[0] * p[1]; }, 0), way = Math.sign(area);
   const flat = q.ring.flatMap(([x, z]) => [x, z]), top = tidal(deck.color, clear ? 0.35 : 0, clear), low = tidal(GROOVE.color, 0, clear + 1);
   const P = (i) => { const [x, z, y] = q.ring[i]; return [x, y, z]; };
+  const along = q.ribs && ((x, z) => { const [x0, z0, x1, z1] = q.ribs.along, l = Math.hypot(x1 - x0, z1 - z0); return ((x - x0) * (x1 - x0) + (z - z0) * (z1 - z0)) / l; }), edge = q.irons && q.ring.slice(0, n / 2).map(([x, z, y]) => [along(x, z), y]);
+  const topAt = (s) => { let i = 1; while (i < edge.length - 1 && edge[i][0] < s) i++; const [a, b] = [edge[i - 1], edge[i]]; return a[1] + ((b[1] - a[1]) * (s - a[0])) / (b[0] - a[0]); }, sides = q.irons && cast(wall.color, along, topAt, q.irons);
+  const notches = (q.irons ?? []).map((s) => {
+    const i = Math.max(1, edge.findIndex((e) => e[0] > s)) - 1, [ax, az] = q.ring[i], [bx, bz] = q.ring[i + 1], l = Math.hypot(bx - ax, bz - az), dx = (bx - ax) / l, dz = (bz - az) / l, u = ((s - edge[i][0]) / (edge[i + 1][0] - edge[i][0])) * l, at = (g, w) => [ax + dx * (u + g) - dz * way * w, az + dz * (u + g) + dx * way * w];
+    return { i, u, at, y: topAt(s), hole: NOTCH.plan.map(([g, w]) => at(g, w)) };
+  });
   // A ribbed slip is flat from side to side, so its two edges are joined point by point; ears cut anyhow would crease it.
   const across = q.ribs && Array.from({ length: n / 2 - 1 }, (_, i) => [i, i + 1, n - 2 - i, i, n - 2 - i, n - 1 - i]).flat();
   for (let t = across ?? Earcut.triangulate(flat), i = 0; i < t.length; i += 3) {
     const [a, b, c] = [P(t[i]), P(t[i + 1]), P(t[i + 2])], up = (b[2] - a[2]) * (c[0] - a[0]) - (b[0] - a[0]) * (c[2] - a[2]) > 0;
     const flatTop = up ? [a, b, c] : [a, c, b], look = { ...deck, color: top, uv: (p) => [p[0], p[2]] };
-    if (q.ribs) ribbed(m, flatTop, q, look, { ...look, color: low }); else m.poly(flatTop, look);
+    if (!q.ribs) { m.poly(flatTop, look); continue; }
+    let parts = [flatTop]; for (const { hole } of notches) parts = parts.flatMap((p) => (hole.some(([x, z]) => x > Math.min(...p.map((c) => c[0])) - 0.5 && x < Math.max(...p.map((c) => c[0])) + 0.5) ? without(p, hole) : [p]));
+    for (const p of parts) ribbed(m, p, q, look, { ...look, color: low });
   }
   for (let i = 0; i < n; i++) {
     const a = P(i), b = P((i + 1) % n), L = Math.hypot(b[0] - a[0], b[2] - a[2]), dx = (b[0] - a[0]) / L, dz = (b[2] - a[2]) / L, ox = dz * way, oz = -dx * way; // outwards
@@ -71,8 +104,14 @@ function addQuay(m, q) {
     const out = (j) => { const p = P((j + n) % n), r = P((j + 1) % n), l = Math.hypot(r[0] - p[0], r[2] - p[2]); return [((r[2] - p[2]) / l) * way, (-(r[0] - p[0]) / l) * way]; };
     const mitre = (j) => { const o = out(j), k = 1 + o[0] * ox + o[1] * oz; return slope(j) !== lean || k < 0.4 ? [ox, oz] : [(ox + o[0]) / k, (oz + o[1]) / k]; }, m0 = mitre(i - 1), m1 = mitre(i + 1); // faces that lean out as they go down still meet at a corner
     const at = (p, y) => { const k = (p[1] - y) * lean, t = ((p[0] - a[0]) * dx + (p[2] - a[2]) * dz) / L; return [p[0] + (m0[0] + (m1[0] - m0[0]) * t) * k, y, p[2] + (m0[1] + (m1[1] - m0[1]) * t) * k]; };
-    const face = (p0, p1, y0a, y1a, y0b, y1b) => { const q4 = [at(p0, y0a), at(p1, y0b), at(p1, y1b), at(p0, y1a)]; m.poly(way > 0 ? q4.reverse() : q4, { ...wall, color: tint, uv: (p) => [(p[0] - a[0]) * dx + (p[2] - a[2]) * dz, p[1]] }); };
-    for (let k = 0; k < bands.length; k++) {
+    const face = (p0, p1, y0a, y1a, y0b, y1b, color = tint) => { const q4 = [at(p0, y0a), at(p1, y0b), at(p1, y1b), at(p0, y1a)]; m.poly(way > 0 ? q4.reverse() : q4, { ...wall, color, uv: (p) => [(p[0] - a[0]) * dx + (p[2] - a[2]) * dz, p[1]] }); };
+    if (sides) {
+      const mine = notches.filter((k) => k.i === i), us = [...Array.from({ length: Math.ceil(L / 0.3) + 1 }, (_, k) => Math.min(L, k * 0.3)), ...mine.flatMap(({ u }) => [-NOTCH.half, -0.1, -0.03, 0.03, 0.1, NOTCH.half].map((g) => u + g))].filter((u) => u >= 0 && u <= L).sort((p, r) => p - r), on = (u) => a.map((v, c) => v + ((b[c] - v) * u) / L);
+      for (let c = 1; c < us.length; c++) {
+        if (us[c] - us[c - 1] < 0.004) continue; const p = on(us[c - 1]), r = on(us[c]), mid = (us[c] + us[c - 1]) / 2, bite = mine.some(({ u }) => Math.abs(mid - u) < NOTCH.half) ? NOTCH.deep : 0;
+        LIFT.forEach((d, k) => { const from = Math.max(d, bite), to = LIFT[k + 1]; if (to !== undefined && to <= from) return; const foot = (y) => (to === undefined ? FOOT : y - to); face(p, r, foot(p[1]), p[1] - from, foot(r[1]), r[1] - from, sides); });
+      }
+    } else for (let k = 0; k < bands.length; k++) {
       const lo = bands[k], hi = bands[k + 1] ?? 99;
       if (lo >= Math.max(a[1], b[1])) continue;
       const cuts = Math.max(1, Math.round(L / 1.6)), on = (u) => a.map((v, c) => v + (b[c] - v) * u); // short pieces, so that the stains vary along it; the same ones at every height, or a slip that runs down through a band parts from its wall
@@ -92,6 +131,12 @@ function addQuay(m, q) {
       const c = mid(u, -0.2, 0);
       m.box({ x: c[0], z: c[2], a: Math.atan2(dz, dx), l: 0.36, w: 0.34, y0: FOOT, y1: c[1] + 0.25, ...DARK });
     }
+  }
+  for (const { at, y, hole } of notches) {
+    const rust = { ...wall, uv: (p) => [p[0] + p[1], p[2]] }, floor = NOTCH.plan.map(([g, w]) => at(g, Math.max(0.002, w))).map(([x, z]) => [x, y - NOTCH.deep, z]), up = (f) => { const [a, b, c] = f; return (b[2] - a[2]) * (c[0] - a[0]) - (b[0] - a[0]) * (c[2] - a[2]) > 0 ? f : [...f].reverse(); }, mid = at(0, 0.1);
+    m.poly(up(floor), { ...rust, color: lin(0x6b4430) });
+    for (let k = 0; k + 1 < hole.length; k++) { const [a, b] = [hole[k], hole[k + 1]], f = [[a[0], y - NOTCH.deep, a[1]], [b[0], y - NOTCH.deep, b[1]], [b[0], y + 0.03, b[1]], [a[0], y + 0.03, a[1]]], turned = (b[0] - a[0]) * (mid[1] - a[1]) - (b[1] - a[1]) * (mid[0] - a[0]); m.poly((turned > 0 ? f : f.reverse()).map(([x, h, z]) => [x, Math.min(h, topAt(along(x, z))), z]), { ...rust, color: lin(0x8c6547) }); }
+    const bar = (k) => { const u = (k / 12) * Math.PI, [x, z] = at(0.075 * Math.cos(u), 0.09 + 0.02 * Math.sin(u)); return [x, y - NOTCH.deep + (k === 0 || k === 12 ? 0 : 0.13 + 0.085 * Math.sin(u)), z]; }; for (let k = 0; k < 12; k++) m.bar(bar(k), bar(k + 1), 0.019, { ...IRON, color: lin(0x3b2a22) }, 6);
   }
 }
 
@@ -121,15 +166,9 @@ function newGrimsbyFittings(m) {
   for (const h of [0.55, 1.05]) m.bar(at(0, h), at(1, h), 0.03, GALVANISED, 5);
 }
 
-// Lower Town Quay from P859: mooring rings set in rusty pockets along its western edge, and at the end a post with two black cones, point to point.
+// At the end of Lower Town Quay, a post with two black cones, point to point (P859, P779).
 function lowerTownFittings(m) {
-  const at = (s, t) => [1456 - 0.9196 * s + 0.3929 * t, -6181.8 - 0.3929 * s - 0.9196 * t], edge = [[7.6, 2.73], [15.3, 2.11], [23, 1.5], [30.9, 0.86], [45, 0.14], [59.5, -0.6], [71.8, -1]];
-  const deck = (s) => { const i = Math.max(1, edge.findIndex((e) => e[0] >= s)), [a, b] = [edge[i - 1], edge[i]]; return a[1] + ((b[1] - a[1]) * (s - a[0])) / (b[0] - a[0]); };
-  for (const s of [29.3, 35.6, 41.9, 48.2, 54.5, 60.8]) {
-    const [x, z] = at(s, -1.1), y = deck(s), a = Math.atan2(-0.3929, -0.9196);
-    m.box({ x, z, a, l: 0.4, w: 0.28, y0: y - 0.1, y1: y + 0.008, ...RUST_ }); // the pocket
-    const ring = (i) => { const u = (i / 8) * Math.PI; return [x - 0.9196 * 0.1 * Math.cos(u), y + 0.16 * Math.sin(u), z - 0.3929 * 0.1 * Math.cos(u)]; }; for (let i = 0; i < 8; i++) m.bar(ring(i), ring(i + 1), 0.022, RUST_, 6);
-  }
+  const at = (s, t) => [1456 - 0.9196 * s + 0.3929 * t, -6181.8 - 0.3929 * s - 0.9196 * t];
   const [x, z] = at(71.2, 0.3), y = -1; m.bar([x, y - 0.5, z], [x, y + 6.2, z], 0.045, GALVANISED, 8);
   m.lathe({ x, z, sides: 12, rings: [[0.24, y + 5.35], [0.02, y + 5.8]], ...IRON }); m.lathe({ x, z, sides: 12, rings: [[0.02, y + 5.85], [0.24, y + 6.3], [0.01, y + 6.31]], ...IRON }); m.lathe({ x, z, sides: 12, rings: [[0.01, y + 5.34], [0.24, y + 5.35]], ...IRON });
 }

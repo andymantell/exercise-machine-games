@@ -64,6 +64,9 @@ Lower Town Quay is made from photographs of its deck and its sides: pale concret
 (`ribs` in quays.json), mooring rings in rusty pockets along the west edge and a post with black cones at the end. How far apart the
 grooves are, where their slant changes, and the rings' places along the edge are **by eye**. The land beside any quay is drawn in half
 metre squares close to (`finer` in `src/scilly/mesh.js`), so that a beach meets a wall in a line and not in teeth.
+Its mooring irons sit in cutouts let into the edge (`irons` in quays.json: metres along the west edge, **by eye**), and its walls
+are cast concrete with pour lines, rust below the irons and weed near the water. The bank south of its head is turf with boulders
+along its foot, off two photographs (P297, P860); which boulder lies where is a **guess**.
 
 ## What walls and roofs are made of
 

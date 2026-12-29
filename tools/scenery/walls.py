@@ -23,6 +23,9 @@ MORE = [
     [(412, -591), (440, -599.5), (480, -611.5), (492, -611), (505, -620), (530, -630), (550, -642), (570, -654), (588, -669), (600, -686), (605, -701), (607, -715)],  # Town Beach
 ]
 
+# Field walls read off photographs, as they are written: 0, then x, z, top, foot, width (decimetres) a post.
+READ = [[0, 14650, -61813, 54, 40, 6, 14690, -61797, 64, 48, 6, 14750, -61796, 69, 54, 6, 14810, -61796, 73, 58, 6]]  # up the side of Lower Town Quay's head, with the lifebuoy on it (P78)
+
 BY_HAND = ("w1329040092", "w1329040093", "w1329040094",  # the ruin by the Daymark: landmarks.js
            "w992434227", "w992434228",  # the garden of the Customs House: made/townbeach.js
            "w991175110",  # the gate pier of the quay: made/westfront.js
@@ -137,5 +140,6 @@ for f in features["lines"]:
         build(line, 1)
 for line in MORE:
     build(line, 1)
+walls += READ
 json.dump({"source": "Lines (c) OpenStreetMap contributors, ODbL. Heights: Environment Agency LiDAR, OGL v3.", "walls": walls}, open(OUT, "w"), separators=(",", ":"))
 print(len(walls), "walls,", count, "posts")

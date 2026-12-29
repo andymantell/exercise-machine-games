@@ -137,7 +137,15 @@ const THINGS = {
       m.blade([at(i, j), at(i + 1, j), at(i + 1, j + 1), at(i, j + 1)], [0, 1, 0], { layer: LAYER.render, color: c < 0.2 ? RED : c < 0.34 ? W : d < 0.07 ? RED : d < 0.2 ? W : BLUE });
     }
   },
-  buoy(m, x, y, z, size) { m.box({ x, z, a: 0.4, l: size, w: 0.25, y0: y + 0.4, y1: y + 0.4 + size * 1.2, layer: LAYER.render, color: lin(0xd8262a) }); m.bar([x, y - 0.3, z], [x, y + 0.5, z], 0.05, LOOK.black, 5); },
+  // A lifebuoy in its red plastic housing (P78): a square with round corners, the ring's shape moulded in its face, a white notice. turn: the way its foot runs; it faces to the right of that.
+  buoy(m, x, y, z, size, turn = 0) {
+    const c = Math.cos(turn), s = Math.sin(turn), R = lin(0xc42227), D = lin(0x8f171c), at = (u, h, o) => [x + c * u * size - s * o, y + (h + 0.55) * size, z + s * u * size + c * o], look = { layer: LAYER.render, color: R };
+    const edge = (k, o) => Array.from({ length: 24 }, (_, i) => { const a = (i / 24) * Math.PI * 2, f = (v) => Math.sign(v) * Math.abs(v) ** 0.45; return at(0.5 * k * f(Math.cos(a)), 0.55 * k * f(Math.sin(a)), o); }), ring = (r, o) => Array.from({ length: 24 }, (_, i) => { const a = (i / 24) * Math.PI * 2; return at(r * Math.cos(a), 0.04 + r * Math.sin(a), o); });
+    const band = (a, b, l) => a.forEach((p, i) => { const n = (i + 1) % a.length; m.poly([p, a[n], b[n], b[i]], l); });
+    band(edge(1, 0), edge(1, 0.13), look); band(edge(1, 0.13), edge(0.9, 0.17), look); m.poly(edge(0.9, 0.17), look);
+    band(ring(0.36, 0.172), ring(0.29, 0.215), look); band(ring(0.29, 0.215), ring(0.2, 0.215), look); band(ring(0.2, 0.215), ring(0.14, 0.174), { ...look, color: D });
+    m.poly([at(-0.09, -0.02, 0.176), at(0.09, -0.02, 0.176), at(0.09, 0.1, 0.176), at(-0.09, 0.1, 0.176)], { ...look, color: lin(0xe6e4dc) });
+  },
   stone(m, x, y, z, size) { m.lathe({ x, z, sides: 7, rings: [[size, y - 0.2], [size * 1.05, y + size * 0.35], [size * 0.75, y + size * 0.8], [size * 0.25, y + size * 0.95]], layer: LAYER.concrete, color: lin(0xb3a284) }); },
 };
 
