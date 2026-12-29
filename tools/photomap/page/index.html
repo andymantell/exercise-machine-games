@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en-GB"><head><meta charset="utf-8">
 <title>Scilly photo map</title>
-<meta name="claude:search" content="A working map of the Isles of Scilly drawn like a sea chart, beside a pane of photographs. Add photos, click a building and drag a line to where it is in the photo. It keeps a list, area by area, of the buildings that no photo shows yet. Also: photo matching tool, building survey, photo hunt checklist.">
+<meta name="claude:search" content="A working map of the Isles of Scilly drawn like a sea chart, beside a pane of photographs. Add photos, click a building and draw an arrow to where it is in the photo. It keeps a list, area by area, of the buildings that no photo shows yet. Also: photo matching tool, building survey, photo hunt checklist.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;1,500&display=swap">
 <style>
@@ -99,8 +99,8 @@ textarea{font:inherit;color:inherit;border:1px solid var(--line);border-radius:6
 #flick{flex:none;display:grid;grid-template-columns:minmax(76px,22%) minmax(0,1fr) minmax(76px,22%);min-height:64px}#flick button:hover{background:var(--line)}#flick button{background:var(--lift);font-size:60px;line-height:1;font-weight:700;border-radius:0;border-width:1px 0;height:auto;touch-action:manipulation}#placed{display:flex;align-items:center;justify-content:center;text-align:center;margin:0;padding:6px 10px;font-size:19px;line-height:1.25;font-weight:700;color:var(--on);background:var(--good)}#placed.rough{background:var(--fair)}#placed.wait{background:var(--miss)}#placed.none{background:var(--lift);color:var(--ink)}#placed::before{content:'✓';margin-inline-end:.5em}#placed.rough::before{content:'≈'}#placed.wait::before{content:'✗'}#placed.none::before{content:'–'}
 #stage{flex:1;position:relative;overflow:hidden;background:#20262b;touch-action:none;cursor:crosshair;min-height:120px}
 #stage img{position:absolute;left:0;top:0;transform-origin:0 0;user-select:none;-webkit-user-drag:none;max-width:none}
-.pin{position:absolute;width:28px;height:28px;min-height:0;margin:-14px 0 0 -14px;border-radius:50%;background:var(--have);color:var(--on);border:2px solid #fff;font-size:14px;font-weight:700;line-height:1;padding:0;box-shadow:0 1px 5px #0008;touch-action:none;cursor:move}
-.pin.act{background:#ffd400;color:#111}.pin.wait{background:var(--miss);color:#fff}.pin:hover{background:#ffd400;color:#111}
+.pin{position:absolute;width:32px;height:32px;min-height:0;margin:-16px 0 0 -16px;border-radius:50%;background:none;border:0;padding:0;touch-action:none;cursor:move;--dot:var(--have)}
+.pin::before,#links .n::before{content:'';display:block;box-sizing:border-box;width:12px;height:12px;margin:auto;border-radius:50%;background:var(--dot);border:2px solid #fff;box-shadow:0 0 0 1px #0006}.pin.act::before,.pin:hover::before,.pin:focus-visible::before{width:16px;height:16px;--dot:#ffd400}.pin.wait::before{width:16px;height:16px;--dot:var(--miss)}
 #hint{flex:none;padding:7px 12px;background:var(--lift);font-size:15px}
 #info{flex:none;max-height:38%;overflow:auto;border-top:1px solid var(--line)}
 summary{padding:9px 12px;cursor:pointer;font-weight:700}
@@ -108,10 +108,9 @@ summary{padding:9px 12px;cursor:pointer;font-weight:700}
 .form{display:grid;grid-template-columns:110px minmax(0,1fr);gap:8px;padding:0 12px 10px}.form label{font-size:14px;color:var(--soft)}
 #byurl{display:grid;grid-template-columns:1fr auto;gap:4px 8px;width:100%}#byurl label{grid-column:1/3;font-size:14px}#wants{list-style:none;margin:0;padding:0;width:100%;font-size:14px}#wants li{display:flex;gap:8px;align-items:center;overflow-wrap:anywhere}#wants span{flex:1}#wants:empty{display:none}#holds,#tide{margin:0;padding:6px 10px;font-size:14px}#tide{padding-top:0}#doing{margin:0;padding:6px 10px;color:var(--have);font-size:14px}#exif,#source{grid-column:1/3}#source{color:var(--have);overflow-wrap:anywhere}#exif button{min-height:32px;text-decoration:underline;padding:0 6px}
 #links{list-style:none;margin:0;padding:0 12px 10px}#links li{display:grid;grid-template-columns:28px minmax(0,1fr) minmax(0,1fr) 40px;gap:8px;align-items:center;padding:3px 0}
-#links .n{width:26px;height:26px;min-height:0;border-radius:50%;background:var(--have);color:var(--on);padding:0;font-weight:700;font-size:14px}#links .act .n{background:#ffd400;color:#111}
+#links .n{width:28px;height:32px;min-height:0;background:none;border:0;padding:0;--dot:var(--have)}#links .act .n{--dot:#ffd400}
 #links .x{padding:0;font-size:20px}
-#wires{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:hidden}
-#wires path{fill:none;stroke-linecap:round}
+#wires{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:hidden;fill:none;stroke-linecap:round;stroke-linejoin:round}
 #lens{position:absolute;width:132px;height:132px;border-radius:50%;border:3px solid #fff;box-shadow:0 3px 14px #000a;pointer-events:none;background-repeat:no-repeat;background-color:#20262b}
 #lens::after{content:"";position:absolute;left:50%;top:50%;width:14px;height:14px;margin:-7px;border:2px solid #ffd400;border-radius:50%}
 #toast{pointer-events:none;position:absolute;left:50%;bottom:14px;translate:-50% 0;background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:8px;max-width:88%;z-index:8}
@@ -142,7 +141,7 @@ summary{padding:9px 12px;cursor:pointer;font-weight:700}
 <section id="map" aria-label="Map of the Isles of Scilly">
 <canvas></canvas>
 <div id="world" hidden><div id="pad" hidden></div><div id="rim" hidden></div><img id="over" alt="" hidden><div id="edge"></div><i id="dot" hidden></i><div id="marks3" aria-hidden="true"></div><i id="aim" hidden></i></div>
-<div id="tools"><button id="three">See it in 3D</button><button id="ground" aria-pressed="false" hidden>Show photo cover</button><button id="photos3" class="on" aria-pressed="true">Photos</button><button id="beaches" class="on" aria-pressed="true">Place names</button><button id="spot">Mark something not on the map</button><button id="match" hidden>Line this photo up</button><button id="boxed" hidden>Comment on a box (C)</button><button id="pins3" hidden aria-pressed="false">Show the grades</button></div>
+<div id="tools"><button id="three">See it in 3D</button><button id="ground" aria-pressed="false" hidden>Show photo cover</button><button id="photos3" class="on" aria-pressed="true">Photos</button><button id="beaches" class="on" aria-pressed="true">Place names</button><button id="arrows" hidden>Arrows</button><button id="spot">Mark something not on the map</button><button id="match" hidden>Line this photo up</button><button id="boxed" hidden>Comment on a box (C)</button><button id="pins3" hidden aria-pressed="false">Show the grades</button></div>
 <div class="zoom"><button id="in" aria-label="Zoom in">+</button><button id="out" aria-label="Zoom out">−</button></div>
 <div id="key"><div><i style="background:var(--miss)"></i>no photo yet</div><div><i style="background:var(--have)"></i>a wall clear in a photo</div><div><i style="background:var(--part)"></i>only its colours or roof</div><div><i style="background:linear-gradient(var(--miss) 0 5px,var(--have) 5px)"></i>close in: a red wall is in no photo</div><div><i style="background:var(--other)"></i>read off a 360 or a book</div><div><i style="background:var(--hid)"></i>no photo, and no boat sees it</div><div>© OpenStreetMap contributors</div></div>
 <div id="key2" hidden><div><i style="--c:rgb(178 24 60/0.647)"></i>no photo</div><div><i style="--c:rgb(240 130 40/0.588)"></i>only far off</div><div><i style="--c:rgb(250 215 90/0.471)"></i>fair</div><div><i style="--c:rgb(40 140 60/0.647)"></i>close enough for paths and boulders</div></div>

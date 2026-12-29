@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { angleOf, holds, levelWords, paneAngle, photoAngle, readCamera, seaOf, tideOf, tideWords, toGame } from '../tools/photomap/page/camera.js';
 import { gather, reach, sidesOf, tally, words } from '../tools/photomap/page/covers.js';
-import { crop, twinOf, wantK } from '../tools/photomap/page/marks.js';
+import { arrow, crop, twinOf, wantK } from '../tools/photomap/page/marks.js';
 import { readPlace } from '../tools/photomap/page/places.js';
 import { NUMBERS, PHOTOS, whole } from '../tools/photomap/page/whole.js';
 import { heap, notesOf, photosOf } from '../tools/photomap/page/reviews.js';
@@ -115,4 +115,8 @@ test('a collection of more than 1,000 is read whole, in parts', () => {
   subs[3](true); assert.equal(heard.at(-1).metadata.fromCache, true); subs[3](false);
   assert.deepEqual([heard.at(-1).docs.length, new Set(heard.at(-1).docs.map((d) => d.id)).size, heard.at(-1).metadata.fromCache, full], [2500, 2500, false, 0]);
   for (const cuts of [NUMBERS, PHOTOS]) assert.deepEqual([...cuts].sort((a, b) => (a < b ? -1 : 1)), cuts);
+});
+
+test('an arrow ends on its point, and its line stops inside its head', () => {
+  const [line, head] = arrow([0, 0], [100, 0], 10); assert.equal(line, 'M0.0,0.0L93.0,0.0'); assert.ok(head.startsWith('M100.0,0.0L90.0,')); assert.ok(!/NaN/.test(arrow([5, 5], [5, 5]).join('')));
 });

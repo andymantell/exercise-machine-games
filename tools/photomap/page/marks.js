@@ -22,3 +22,9 @@ export function wantK(m, p, [W, H]) {
   const fit = Math.min(W / p.w, H / p.h), k = m.w ? Math.min(W * 0.5 / (m.w * p.w), H * 0.5 / (m.h * p.h)) : fit * 2;
   return Math.min(fit * 3, Math.max(fit, k));
 }
+
+// An arrow from one point of the screen to another, as two SVG paths: its line, and its head with the tip on the second point. The line stops inside the head, so that the tip stays sharp.
+export function arrow([x, y], [u, v], size = 11) {
+  const far = Math.hypot(u - x, v - y) || 1, s = Math.min(size, far), c = (u - x) / far, d = (v - y) / far, at = (back, across) => `${(u - c * back - d * across).toFixed(1)},${(v - d * back + c * across).toFixed(1)}`;
+  return [`M${x.toFixed(1)},${y.toFixed(1)}L${at(s * 0.7, 0)}`, `M${at(0, 0)}L${at(s, s * 0.45)}L${at(s, -s * 0.45)}Z`];
+}
