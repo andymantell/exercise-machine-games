@@ -18,7 +18,7 @@ import { HARBOURS, KINDS, atHome, lying } from './moorings.js';
 import { Risers } from './risers.js';
 
 const SEEN = 1900, LITE = 90, FULL = 36, LAUNCH = 170, FINE = 1.3; // m past a harbour's edge that its boats are drawn; within which a typical boat is the light one, and the full one, and a launch the light one, all at detail 1; the least detail that gets full ones
-const RIDE = 90, SOME = 8; // m within which a boat rides every wave, at detail 1; further off she is looked at once in so many frames
+const RIDE = 90, SOME = 8, GLIDE = 0.25; // m within which a boat rides every wave, at detail 1. Further off the sea under her is looked up once in so many seconds, or frames if they are slow, for where she will be then, and she glides there (Andy, 2026-12-29: "they should tween between the positions")
 const SOFT = 0.7; // s over which one model gives way to the next
 const FIRST = 1970, ALL = 1995, MOULDED = { rib: 1985, speedboat: 1985 }; // years: nearly all these are glass fibre with outboards, so none before the first, half then, and the whole harbour by the second. Judged
 const c = (r, g, b) => new THREE.Color(r, g, b);
@@ -122,8 +122,10 @@ export async function createHarbour(ctx, heightAt) {
   const risers = new Risers(boats.length + marks.length + 60, heightAt, (m) => mirror(m, ctx.env)), top = new THREE.Vector3(), afloat = marks.map(() => 0); group.add(risers.group);
 
   const m4 = new THREE.Matrix4(), p = new THREE.Vector3(), q = new THREE.Quaternion(), turn = new THREE.Quaternion(), UP = new THREE.Vector3(0, 1, 0), n = new THREE.Vector3(), size = new THREE.Vector3(), s = {}, ball = new THREE.Sphere(), frustum = new THREE.Frustum(), at = { x: 0, z: 0 }, sight = new THREE.Matrix4();
+  const place = () => ({ p: new THREE.Vector3(), q: new THREE.Quaternion(), p0: new THREE.Vector3(), q0: new THREE.Quaternion(), p1: new THREE.Vector3(), q1: new THREE.Quaternion(), shown: NaN, since: 0, until: 0 });
+  const lies = marks.map(place);
   let frame = 0, last = null; let only = ctx.query?.get('moored'); // ?moored=far, lite or full: every boat as that model, to compare them
-  // Where she lies now: into b.matrix.
+  // Where she lies at time t: into p and q.
   const pose = (b, wind, sea, t, level, close) => {
     const h = wind + 0.07 * Math.sin(t * 0.09 + (b.x + b.z) * 0.013) + 0.16 * (b.share - 0.5); lying(b.x, b.z, b.back, h, at);
     const lean = b.long > 9 ? 0.2 : 0.5; let y = level; n.set(0, 1, 0); // how much of the slope at one spot she answers to: most of it is ripples
@@ -135,7 +137,12 @@ export async function createHarbour(ctx, heightAt) {
       const bed = heightAt(at.x, at.z) - 0.04 + b.draught, on = THREE.MathUtils.clamp((bed - y) / 0.25, 0, 1);
       if (on > 0) { const heel = (b.share > 0.5 ? 1 : -1) * 0.17 * on; n.x += on * (heightAt(at.x - 1.2, at.z) - heightAt(at.x + 1.2, at.z)) / 2.4 + Math.cos(h) * heel; n.z += on * (heightAt(at.x, at.z - 1.2) - heightAt(at.x, at.z + 1.2)) / 2.4 - Math.sin(h) * heel; y = Math.max(y, bed); }
     }
-    q.setFromUnitVectors(UP, n.normalize()).multiply(turn.setFromAxisAngle(UP, h)); (b.matrix ??= new THREE.Matrix4()).compose(p.set(at.x, y, at.z), q, size.setScalar(b.size ?? 1));
+    q.setFromUnitVectors(UP, n.normalize()).multiply(turn.setFromAxisAngle(UP, h)); p.set(at.x, y, at.z);
+  };
+  const glides = (o, t, gap, ahead) => { // o.p and o.q are where it is shown. ahead(t) puts where it will be at t into p and q
+    if (!(t - o.shown < 1)) { ahead(t); o.p.copy(p); o.q.copy(q); o.shown = o.until = t; } // not seen for a while
+    if (t >= o.until) { o.p0.copy(o.p); o.q0.copy(o.q); o.since = o.shown; o.until = t + gap; ahead(o.until); o.p1.copy(p); o.q1.copy(q); }
+    const f = (t - o.since) / (o.until - o.since); o.p.lerpVectors(o.p0, o.p1, f); o.q.slerpQuaternions(o.q0, o.q1, f); o.shown = t;
   };
   const write = (m, b, fade = 1) => { m.setMatrixAt(m.count, b.matrix); if (m.geometry.attributes.aHull) { b.hull.toArray(m.geometry.attributes.aHull.array, m.count * 3); b.float.toArray(m.geometry.attributes.aBuoy.array, m.count * 3); m.geometry.attributes.aFade.array[m.count] = fade; } m.count++; };
   const sent = (m) => { m.visible = m.count > 0; m.instanceMatrix.needsUpdate = true; for (const k of ['aHull', 'aBuoy', 'aFade']) if (m.geometry.attributes[k]) m.geometry.attributes[k].needsUpdate = true; };
@@ -143,14 +150,16 @@ export async function createHarbour(ctx, heightAt) {
 
   const update = (camera, sea, t = 0, year = 2026) => {
     const finer = ctx.detail?.finer ?? 1, eye = camera.position, waits = [], wind = facing(sea?.conditions?.wind?.from ?? 240, t), level = sea?.conditions?.tide?.level ?? 0, busy = ctx.lifeboats === 'all' || ctx.query?.get('lifeboats') === 'all';
-    const jump = last === null || t < last || t - last > 1 || !sea; const step = jump || only ? 9 : (t - last) / SOFT; last = t; frame++; const recast = jump || frame % 60 === 1; // the stand-ins, whose maps are seldom drawn
+    const jump = last === null || t < last || t - last > 1 || !sea; const step = jump || only ? 9 : (t - last) / SOFT, pace = jump ? 0 : t - last; last = t; frame++; const recast = jump || frame % 60 === 1; // the stand-ins, whose maps are seldom drawn
     camera.updateMatrixWorld(); frustum.setFromProjectionMatrix(sight.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
     const open = new Set(HARBOURS.filter((h) => Math.hypot(eye.x - h.x, eye.z - h.z) < SEEN + h.reach)); group.visible = open.size > 0; if (!group.visible) return waits;
     list(year, new Set(ctx.traffic?.()?.following ?? []));
     const part = year < FIRST ? 0 : Math.min(1, 0.5 + (0.5 * (year - FIRST)) / (ALL - FIRST)), here = (b) => open.has(b.harbour) && !(busy && b.harbour.id === 'mary' && lifeboats.some(([x, z]) => Math.hypot(b.x - x, b.z - z) < 14 + b.long));
     const up = facing(sea?.conditions?.wind?.from ?? 240, 0), ux = Math.sin(up), uz = Math.cos(up), tie = (b, d) => { if (d < SEEN) risers.add(top.set(0, -0.12, b.back / (b.size ?? 1)).applyMatrix4(b.matrix), b.x, b.z, ux, uz, level, b.size ? 0.02 + 0.0012 * b.long : 0.034); }; risers.begin(eye, finer, t);
     const toward = (k, on) => Math.min(1, Math.max(0, (k ?? (on ? 1 : 0)) + (on ? step : -step)));
-    const seat = (b, i, d) => { const near = d < RIDE * finer; if (jump || !b.matrix || near || (frame + i) % SOME === 0) pose(b, wind, sea, t, level, near && (b.long > 9 || d < 40 * finer)); };
+    const seat = (b, i, d) => { const near = d < RIDE * finer, o = (b.lies ??= place());
+      if (jump || near) { pose(b, wind, sea, t, level, near && (b.long > 9 || d < 40 * finer)); o.p.copy(p); o.q.copy(q); o.shown = o.until = t; } else glides(o, t, Math.max(GLIDE, SOME * pace) * (0.8 + 0.4 * (((i * 5) % SOME) / SOME)), (then) => pose(b, wind, sea, then, level)); // not all in the same frame
+      (b.matrix ??= new THREE.Matrix4()).compose(o.p, o.q, size.setScalar(b.size ?? 1)); };
     for (const [name, k] of Object.entries(kinds)) {
       k.far.count = 0; if (k.lite) k.lite.count = 0; if (recast) k.cast.count = 0;
       k.own.forEach((b, i) => {
@@ -170,7 +179,11 @@ export async function createHarbour(ctx, heightAt) {
       l.root.visible = here(l); if (!l.root.visible) return; const d = Math.hypot(eye.x - l.x, eye.y, eye.z - l.z), lite = only ? only !== 'far' : d < LAUNCH * finer; seat(l, i, d); tie(l, d); l.root.matrix.copy(l.matrix); l.root.matrixWorldNeedsUpdate = true; hold(l);
       if (lite && !l.lite) waits.push(wantLaunch(l)); l.mid = toward(l.mid ?? 0, lite && !!l.lite); if (l.lite) { l.lite.visible = l.mid > 0; l.fade.value = l.mid || 1; } if (l.far) { l.far.visible = l.mid < 1; l.gone.value = -l.mid || 1; }
     });
-    if (jump || frame % 3 === 0) { buoys.visible = year >= FIRST && marks.some((b) => open.has(b[4])); if (buoys.visible) marks.forEach(([x, z, big], i) => { const w = sea?.sample && Math.hypot(eye.x - x, eye.z - z) < 180 * finer ? sea.sample(x, z, t, s) : null; q.setFromUnitVectors(UP, n.set(w ? w.nx : 0, 1, w ? w.nz : 0).normalize()); afloat[i] = w ? w.y : level; buoys.setMatrixAt(i, m4.compose(p.set(x, afloat[i], z), q, size.setScalar(big))); }); buoys.instanceMatrix.needsUpdate = true; }
+    buoys.visible = year >= FIRST && marks.some((b) => open.has(b[4]));
+    if (buoys.visible) marks.forEach(([x, z, big], i) => {
+      const rides = sea?.sample && Math.hypot(eye.x - x, eye.z - z) < 180 * finer; if (!rides && !jump && (frame + i) % SOME) return; const o = lies[i], sit = (then) => { const w = rides ? sea.sample(x, z, then, s) : null; q.setFromUnitVectors(UP, n.set(w ? w.nx : 0, 1, w ? w.nz : 0).normalize()); p.set(x, w ? w.y : level, z); };
+      if (jump) o.shown = NaN; glides(o, t, Math.max(0.1, 3 * pace) * (0.8 + 0.2 * (i % 3)), sit); afloat[i] = o.p.y; buoys.setMatrixAt(i, m4.compose(o.p, o.q, size.setScalar(big))); buoys.instanceMatrix.needsUpdate = true;
+    });
     if (buoys.visible) marks.forEach(([x, z, big, , at], i) => { if (open.has(at)) risers.add(top.set(x, Math.max(afloat[i], heightAt(x, z)) - 0.2 * big, z), x, z, ux, uz, level, 0.02 + 0.012 * big); }); risers.end();
     return waits;
   };
