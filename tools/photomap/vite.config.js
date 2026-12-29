@@ -19,9 +19,9 @@ export default defineConfig(({ command }) => ({
   worker: { format: 'es' },
   plugins: [{
     name: 'data', apply: 'build',
-    closeBundle() { // only the land and what stands on it: the boats are not in this view
+    closeBundle() { // the land, what stands on it, and the boats and things modelled close to: the gigs are not in this view
       for (const f of ['map.json', 'seen.json', 'seen.png']) cpSync(resolve(root, f), resolve(outDir, f));
-      for (const d of ['scenery', 'scilly']) cpSync(resolve(game, d), resolve(outDir, d), { recursive: true });
+      for (const d of ['scenery', 'scilly', 'models/close']) cpSync(resolve(game, d), resolve(outDir, d), { recursive: true });
       pack(resolve(outDir, 'scilly'));
     },
   }],
