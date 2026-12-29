@@ -84,43 +84,12 @@
      {"what": [["bush", 1, 2.6]], "many": 0.16, "ring": [[1486, -6194], [1492.5, -6190.6], [1492, -6185], [1485.4, -6187]]}, 
     {"what": [["bush", 0.7, 0.9],
     ["agapanthus", 0.3, 0.8]], "many": 0.8, "ring": [[1474, -6182.8], [1480, -6182.2], [1486, -6184.4], [1492, -6187], [1492.4, -6185], [1486, -6182.4], [1480, -6180.8], [1474.4, -6181.4]]}]},
- "townbeach": {
-  "from": "Boats on Town Beach, Hugh Town: P24, places good to a metre or two",
-  "items": [
-   ["rib", 372.4, -583.9, 3.2, -1.9],
-   ["dinghy white", 370.7, -583.4, 2.8, -2.6],
-   ["rib", 369, -582.6, 3, -1.2],
-   ["dinghy teal", 367.4, -582.4, 2.6, -1.5],
-   ["rib", 364.8, -581.9, 3.1, -2.0],
-   ["rib", 362.4, -581, 3, -1.3],
-   ["dinghy teal", 351.5, -578.6, 2.5, 0.3],
-   ["dinghy cream", 341.8, -578.7, 2.7, -1.7],
-   ["rib", 335.7, -579.4, 3.3, -1.5],
-   ["rib", 330.8, -579.9, 3, -0.6],
-   ["dinghy blue", 323.9, -580.4, 3, 0.1],
-   ["dinghy green", 317.2, -581, 2.9, -1.2],
-   ["rib", 312.6, -583.2, 3.2, -1.6],
-   ["rib", 297.8, -584.3, 3.3, -1.5],
-   ["dinghy red", 290, -586.2, 2.6, 0.3],
-   ["dinghy white", 283.8, -586.8, 3, -1.0],
-   ["rib", 268.8, -592, 3.3, -1.7],
-   ["dinghy white", 402.4, -592.1, 3.1, -2.4],
-   ["dinghy white", 378.1, -585.4, 3.4, -2.5],
-   ["dinghy white", 375.5, -595.8, 3.2, -1.6],
-   ["dinghy cream", 408.7, -597.2, 2.9, -2.4],
-   ["dinghy white", 424.1, -598.5, 3.2, -2.6],
-   ["dinghy white", 427.5, -600, 3.2, -2.6]
-  ],
-  "fill": []
- },
  "parbeach": {"from": "Par Beach, St Martin's: P226 (the working ground behind the boat sheds) and P224 (the beach in front of them), places good to a metre or two", "items": [
    ["axle", 3023.0, -5267.4, 0.36, 0.5],
    ["sacks", 3001.3, -5233.2, 0.9, 1.3],
    ["gate", 2998.6, -5232.4, 2.6, 1.15],
    ["post", 2986.7, -5252.1, 1.1, 0],
    ["pole", 3047.5, -5237.7, 3.6, 0],
-   ["dinghy white", 3028.9, -5232.2, 3.1, 1.0],
-   ["dinghy white", 3029.8, -5234.4, 2.9, 1.2],
    ["post", 3045.0, -5253.1, 1.1, 0]
   ], "fill": []},
   "hughstreet": {"from": "Hugh Street from The Bank (P214) and from its other end (P190), and the laser survey", "items": [

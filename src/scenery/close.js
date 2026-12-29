@@ -33,6 +33,9 @@ const KAYAKS = [ // colour, the middle of it, which way it points, and how steep
   [0x2f69ad, 357.6, -580.6, -1.0], // two on the beach below the Karma hotel
   [0xf0bd1c, 356.8, -580.4, -1.0],
 ];
+// Small boats drawn up on Town Beach, where the photograph P24 had them, and two on Par Beach (P224), to a metre or two; the boats themselves are typical ones. The middle of each and which way it points; a punt's paint and length.
+const TENDERS = [[372.4, -583.9, -1.9], [369, -582.6, -1.2], [364.8, -581.9, -2], [362.4, -581, -1.3], [335.7, -579.4, -1.5], [330.8, -579.9, -0.6], [312.6, -583.2, -1.6], [297.8, -584.3, -1.5], [268.8, -592, -1.7]];
+const PUNTS = [[0xeeeeea, 370.7, -583.4, -2.6, 2.8], [0x3f8f92, 367.4, -582.4, -1.5, 2.6], [0x3f8f92, 351.5, -578.6, 0.3, 2.5], [0xe6dcc0, 341.8, -578.7, -1.7, 2.7], [0x3a6ea5, 323.9, -580.4, 0.1, 3], [0x2f6b4a, 317.2, -581, -1.2, 2.9], [0xa83228, 290, -586.2, 0.3, 2.6], [0xeeeeea, 283.8, -586.8, -1, 3], [0xeeeeea, 402.4, -592.1, -2.4, 3.1], [0xeeeeea, 378.1, -585.4, -2.5, 3.4], [0xeeeeea, 375.5, -595.8, -1.6, 3.2], [0xe6dcc0, 408.7, -597.2, -2.4, 2.9], [0xeeeeea, 424.1, -598.5, -2.6, 3.2], [0xeeeeea, 427.5, -600, -2.6, 3.2], [0xeeeeea, 3028.9, -5232.2, 1, 3.1], [0xeeeeea, 3029.8, -5234.4, 1.2, 2.9]];
 const BLUE = 0x2272b4, ORANGE = 0xee7a3c, RED = 0xd4574e, PALE = 0xf2ece0, RUSTY = 0xa07a62;
 const GEAR = [ // fishing gear behind the boats, solved from the same photograph: name, x, z, which way it points, how far off the ground, its size, its colour
   ['block', 2996.3, -5248.95, 0.12], ['block', 2996.25, -5248.28, 0.16, -0.08], ['block', 2996.05, -5247.58, 0.14, -0.05], ['block', 2997.35, -5247.75, 0.95, -0.12, 1, RUSTY], ['block', 2997.98, -5246.87, 0.95, -0.12, 1, RUSTY],
@@ -84,6 +87,8 @@ export const PLACES = [
   { name: 'skip', x: 3003.85, z: -5236.73, turn: 2.552, y: 6.58, long: 1 },
   ...GEAR.map(([name, x, z, turn, up = 0, size = 1, tint]) => ({ name, x, z, turn, up, size, tint, long: { baulk: 3.3, canoe: 4.1 }[name] ?? 0 })),
   ...KAYAKS.map(([tint, x, z, turn, end = 0]) => ({ name: 'kayak', tint, end, turn, long: 3.4, x: x - Math.cos(turn) * Math.cos(end) * 1.7, z: z - Math.sin(turn) * Math.cos(end) * 1.7 })),
+  ...TENDERS.map(([x, z, turn]) => ({ name: 'tender', turn, long: 3, pale: 0.35, x: x - Math.cos(turn) * 1.5, z: z - Math.sin(turn) * 1.5 })),
+  ...PUNTS.map(([dye, x, z, turn, long]) => ({ name: 'drawnpunt', dye, turn, long, size: long / 4.25, pale: 0.35, x: x - Math.cos(turn) * long / 2, z: z - Math.sin(turn) * long / 2 })),
   // The old Zetor, by the road at the entrance to St Martin's campsite, across the drive from its sign, and the campsite's Ford 1920 with its trailer at the
   // landward end of Lower Town Quay, clear of spring tides (docs/tractors.md). Their origins are under their (back) axles.
   { name: 'zetor', x: 1913.4, z: -6171.3, turn: -1.5, y: 8.576, rise: 0.173, lean: -0.029 },
@@ -140,6 +145,17 @@ export function mirror(m, env, pale = 0) { // pale: light thrown up on it by bri
   return m;
 }
 
+// A model whose paint differs from one to the next has its hull in pure green (and a moored boat's float in pure magenta), 0.7 of each. How much of either is in a colour is how much of the paint goes there.
+export const DYE = /* glsl */`vec3 dyed( vec3 k, vec3 hull, vec3 buoy ) {
+  float a = clamp( ( k.g - max( k.r, k.b ) ) / 0.7, 0.0, 1.0 ), b = clamp( ( min( k.r, k.b ) - k.g ) / 0.7, 0.0, 1.0 );
+  return max( k - 0.7 * vec3( b, a, b ), 0.0 ) + a * hull + b * buoy; }`;
+function painted(m, hex) {
+  const old = m.onBeforeCompile, uHull = { value: new THREE.Color(hex) }, was = m.customProgramCacheKey();
+  m.customProgramCacheKey = () => `painted ${was}`;
+  m.onBeforeCompile = (s, r) => { old.call(m, s, r); s.uniforms.uHull = uHull; s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nuniform vec3 uHull;\n${DYE}`).replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb = dyed( diffuseColor.rgb, uHull, vec3( 0.0 ) );'); };
+  return m;
+}
+
 export async function createClose(ctx, heightAt) {
   const group = new THREE.Group(), loader = new GLTFLoader(), files = new Map(); group.name = 'close';
   loader.setMeshoptDecoder(MeshoptDecoder);
@@ -150,7 +166,7 @@ export async function createClose(ctx, heightAt) {
     }));
     return files.get(name);
   };
-  const tints = new Map(), dyed = (m, { tint, pale }) => { const k = `${m.uuid} ${tint} ${pale}`; if (!tints.has(k)) { const d = mirror(m.clone(), ctx.env, pale); if (tint !== undefined) d.color.multiply(new THREE.Color(tint)); tints.set(k, d); } return tints.get(k); }; // one white model in many colours
+  const tints = new Map(), dyed = (m, { tint, pale, dye }) => { const k = `${m.uuid} ${tint} ${pale} ${dye}`; if (!tints.has(k)) { const d = mirror(m.clone(), ctx.env, pale); if (tint !== undefined) d.color.multiply(new THREE.Color(tint)); if (dye !== undefined) painted(d, dye); tints.set(k, d); } return tints.get(k); }; // one white model in many colours
   const place = (scene, matrix, p) => { const o = scene.clone(); if (p.tint !== undefined || p.pale) o.traverse((k) => { if (k.isMesh) k.material = dyed(k.material, p); }); o.matrix.copy(matrix); o.matrixAutoUpdate = false; o.updateMatrixWorld(true); o.traverse((k) => { k.matrixAutoUpdate = false; }); o.updateMatrixWorld = () => {}; group.add(o); return o; };
   const one = async (p) => {
     const rest = RESTS[restKey(p)], matrix = rest ? new THREE.Matrix4().fromArray(rest) : lay(p, heightAt);
@@ -161,11 +177,11 @@ export async function createClose(ctx, heightAt) {
     const finer = ctx.detail?.finer ?? 1, waits = [];
     for (const t of things) {
       const d = Math.hypot(camera.position.x - t.x, camera.position.y - t.matrix.elements[13], camera.position.z - t.z), here = (ctx.year ?? 9999) >= (t.since ?? 0);
-      const want = !here || finer < LEAST ? null : finer >= FINE ? (d < REACH * finer ? 'full' : null) : d < (t.size || t.tint !== undefined ? BY : MIDDLE) * finer ? 'mid' : null;
+      const want = !here || finer < LEAST ? null : finer >= FINE ? (d < REACH * finer ? 'full' : null) : d < ((t.size && t.dye === undefined) || t.tint !== undefined ? BY : MIDDLE) * finer ? 'mid' : null;
       if (want && !t[want]) waits.push(t.asked[want] ??= load(want === 'full' ? t.name : `${t.name}-mid`).then((s) => { t[want] = place(s, t.matrix, t); t[want].visible = false; }, (e) => { console.warn(`${t.name}: the ${want} model did not load`, e); }));
       const show = want && t[want] ? want : null;
       for (const k of ['mid', 'full']) if (t[k]) t[k].visible = k === show;
-      t.lite.visible = here && d < (t.size ? SMALL : SEEN) && !show;
+      t.lite.visible = here && d < (t.size && t.dye === undefined ? SMALL : SEEN) && !show;
     }
     return waits;
   };

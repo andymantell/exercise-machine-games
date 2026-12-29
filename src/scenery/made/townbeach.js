@@ -2,10 +2,8 @@
 // good to about 0.3 m) and roofs by the laser survey; here is what those two do not hold: bays, balconies, dormers, a roof of tiles that leans back, garden
 // walls. Depths, and everything on the sides and backs, are judged. Heights are metres above mean sea level unless they follow `b.base`.
 import { COVERS, Frame, LOOK, WALLS, lin } from '../parts.js';
-import { plant } from '../garden.js';
 import { LAYER } from '../textures.js';
 import { BROWNSTONE, GABLE, GREYSLATE, porch, put } from './middle.js';
-import gardens from './gardens.gen.js';
 
 const TILES = { layer: LAYER.slate, color: lin(0x8a7048) }, HUNG = { layer: LAYER.slate, color: lin(0x74787a) }, WHITE = WALLS.white, STONE = { layer: LAYER.squared, color: lin(0xb9ab94) };
 const FELT = { layer: LAYER.concrete, color: lin(0x98a0a5) }, LICHENED = { layer: LAYER.slate, color: lin(0x77705f) }, TEAL = { layer: LAYER.render, color: lin(0x5d8f93) }, ORANGE = { layer: LAYER.concrete, color: lin(0xb4643a) };
@@ -140,9 +138,6 @@ function wallTop(m, f, line, y0, wide, look) {
   }
 }
 
-// The boats drawn up on the sand go with the house in the middle of them.
-const withBoats = (build) => (mesh, level, b, Maker) => { build(new Maker(mesh, level), level, b); plant(mesh, gardens.townbeach, level); };
-
 const keep = (b, drop) => { const out = []; for (let i = 0; i < b.fronts.length; i += 6) { const w = b.fronts.slice(i, i + 6); if (!drop(w)) out.push(...w); } return out; };
 const block = (b, i, more) => b.blocks.map((k, j) => (j === i ? { ...k, ...more } : k));
 
@@ -150,7 +145,7 @@ export const TOWN_BEACH = {
   232927544: wrap(parkHouse),
   992434342: () => {}, // its roof is the second of the two in parkHouse
   232913828: wrap(flats(2, { battens: 3, plinth: 3.95, bays: [{ u0: 1.42, u1: 4.68, y0: 6.55, y1: 9.0, deep: 0.45, hung: [[6.5, 7.22]] }, { u0: 12.65, u1: 15.9, y0: 6.55, y1: 9.0, deep: 0.45, hung: [[6.5, 7.22]] }] })),
-  992434336: withBoats(flats(1, { battens: 2, bays: [{ u0: 8.95, u1: 15.2, y0: 3.95, y1: 9.02, deep: 0.55, hung: [[6.35, 7.2]] }] })),
+  992434336: wrap(flats(1, { battens: 2, bays: [{ u0: 8.95, u1: 15.2, y0: 3.95, y1: 9.02, deep: 0.55, hung: [[6.35, 7.2]] }] })),
   // The big stone house: by the laser survey its front part is 8 m wide, not the map's 11, and flat.
   232829948: {
     edit(b) {
