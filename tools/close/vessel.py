@@ -100,10 +100,10 @@ def ringed(m, c, r, n, mat='frame'):  # a frame round an open window: she is gla
         for i in range(4): p, a, b = c[i], (c[i - 1] - c[i]).normalized(), (c[(i + 1) % 4] - c[i]).normalized(); k = p - (a + b) * g; rr = max(0.005, r + g); s, e = k + a * rr, k + b * rr; out += [s * (1 - t) ** 2 + k * 2 * t * (1 - t) + e * t * t + n * z for t in np.linspace(0, 1, 7)]
         return out
     return ring
-def wall(m, o, c, r=0.09, thick=0.035, mat='white'):  # a panel of four corners with a round-cornered hole of four corners in it, bottom left first as seen from outside
+def wall(m, o, c, r=0.09, thick=0.035, mat='white', seal=1.0):  # a panel of four corners with a round-cornered hole of four corners in it, bottom left first as seen from outside. seal: how broad its black rubber is
     o, c = [V(p) for p in o], [V(p) for p in c]; n = (o[1] - o[0]).cross(o[3] - o[0]).normalized(); c = [p - n * (p - o[0]).dot(n) for p in c]; ring = ringed(m, c, r, n); w = ring(0.0, 0.0); outer = [p for p in o for _ in range(7)]; close = lambda q: q + q[:1]
     back = lambda q: [p - n * thick for p in q]; m.sheet([close(outer), close(w)], mat, smooth=False); m.sheet([close(back(outer)), close(back(w))], mat, smooth=False, flip=True); m.sheet([close(w), close(back(w))], mat)
-    m.sheet([close(ring(g, z)) for g, z in ((-0.012, -0.02), (-0.012, 0.006), (0.0, 0.009))], 'black'); m.sheet([close(ring(g, z)) for g, z in ((0.0, 0.004), (0.004, 0.012), (0.026, 0.012), (0.032, 0.0))], 'frame'); m.sheet([close(ring(g, -thick - z)) for g, z in ((0.036, 0.0), (0.03, 0.01), (-0.004, 0.01), (-0.006, -0.012))], 'frame')
+    m.sheet([close(ring(g, z)) for g, z in ((-0.012, -0.02), (-0.012, 0.006), (0.0, 0.009))], 'black'); m.sheet([close(ring(g * seal, z)) for g, z in ((0.0, 0.004), (0.004, 0.012), (0.026, 0.012), (0.032, 0.0))], 'frame'); m.sheet([close(ring(g, -thick - z)) for g, z in ((0.036, 0.0), (0.03, 0.01), (-0.004, 0.01), (-0.006, -0.012))], 'frame')
     return n
 
 def coil(m, c, r, n, axis, long=1.0, mat='rope'):  # a coil of rope lying or hanging
