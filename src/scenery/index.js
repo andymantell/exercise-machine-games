@@ -16,14 +16,17 @@ import { groundMaterial } from './ground.js';
 import { createHarbour } from './harbour.js';
 import { sceneryMaterial } from './material.js';
 import { createLifeboat } from './lifeboat.js';
+import { Mesh } from './mesh.js';
 import { createPlants } from './plants.js';
 import { carver } from './quays.js';
 import { FEET } from './made/feet.js';
 import { createRocks } from './rocks.js';
+import { loadScans } from './scans.js';
 import { createSlabs } from './slabs.js';
 import { BuiltStream } from './stream.js';
-import { makeTextures } from './textures.js';
+import { LAYER, makeTextures } from './textures.js';
 
+const SCANNED = 1.3; // the detail setting from which built things get their scanned surfaces
 const file = (name) => fetch(`${import.meta.env?.BASE_URL ?? '/'}scenery/${name}`).then((r) => { if (!r.ok) throw new Error(`${name}: ${r.status}`); return r; });
 
 function geometry(a) { // of a Mesh's arrays()
@@ -35,7 +38,7 @@ function geometry(a) { // of a Mesh's arrays()
 export async function createScenery(ctx, geography) {
   const group = new THREE.Group();
   const [buildings, quayFile, walls, plants, ground, stone, slabs] = await Promise.all([file('buildings.json').then((r) => r.json()), file('quays.json').then((r) => r.json()), file('walls.json').then((r) => r.json()), createPlants(ctx, file), groundMaterial(ctx.env), groundMaterial(ctx.env, true), file('slabs.json').then((r) => r.json())]);
-  const rocks = await createRocks(file, stone), stuff = sceneryMaterial(ctx.env, makeTextures());
+  const rocks = await createRocks(file, stone), marks = makeTextures(), stuff = sceneryMaterial(ctx.env, marks);
   const canvas = ctx.renderer?.domElement;
   const built = new BuiltStream({ files: { buildings, quays: quayFile, walls }, material: stuff, group, tall: () => (canvas?.height || 1080) * (ctx.detail?.finer ?? 1) });
   await built.begin(ctx.year);
@@ -50,8 +53,21 @@ export async function createScenery(ctx, geography) {
   const bracken = grass && await createBracken(ctx, geography.heightAt, close.stands); if (bracken) group.add(bracken.group);
   const moored = await createHarbour(ctx, geography.heightAt); group.add(moored.group);
   const lifeboat = await createLifeboat(ctx); group.add(lifeboat.group);
+  // The scanned surfaces come once this machine has shown it has power to spare, and go again if it turns out not to.
+  let rich = null, asked = null; const hand = !ctx.query?.get('detail') && globalThis.matchMedia?.('(pointer: coarse)').matches; // phones keep the light one: these are 11 MB to fetch and 140 MB on the graphics card
+  const dress = () => {
+    const finer = ctx.detail?.finer ?? 1, want = finer >= SCANNED && !hand;
+    if (want && !asked) asked = loadScans(Object.keys(LAYER).map((n) => (n === 'glasshouse' ? null : n))).then(async (scans) => {
+      const m = sceneryMaterial(ctx.env, marks, scans), probe = new THREE.Mesh(geometry(new Mesh().arrays()), m); probe.receiveShadow = true;
+      await ctx.renderer?.compileAsync?.(probe, ctx.camera, ctx.scene); rich = m;
+    }).catch((e) => { console.warn('scenery: no scanned surfaces, so the light ones stay', e); });
+    const now = rich && (want || (built.material === rich && finer >= 1)) ? rich : stuff;
+    if (built.material !== now) { built.material = now; group.traverse((o) => { if (o.material === stuff || o.material === rich) o.material = now; }); }
+    return want ? asked : null;
+  };
   for (const g of [plants.group, rocks.group]) g.updateMatrixWorld = () => {}; // thousands of blocks that never move and stand where they are made
-  return { group, groundMaterial: ground, buildings: buildings.buildings, settle: (camera) => Promise.all([built.settle(camera), close.settle(camera), lifeboat.settle(camera), moored.settle(camera), bracken?.settle(camera)]), update: (camera, dt, sea, time) => {
+  return { group, groundMaterial: ground, buildings: buildings.buildings, settle: (camera) => Promise.all([dress()?.then(dress), built.settle(camera), close.settle(camera), lifeboat.settle(camera), moored.settle(camera), bracken?.settle(camera)]), update: (camera, dt, sea, time) => {
+    dress();
     moored.update(camera, sea, time, ctx.year);
     lifeboat.update(camera, sea, time, ctx.year);
     plants.update(camera); rocks.update(camera);

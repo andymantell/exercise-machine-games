@@ -60,6 +60,18 @@ Anneka's Quay on Bryher was built in 1990. The others have no date here and alwa
 St Mary's Quay are placed **by eye**, and the containers' first year (1980) is a **guess**. The land's own lump at each quay is drawn
 sunk, by `carver`; the heights that boats meet are not changed. The lifeboat lies on her mooring off it: [lifeboat.md](lifeboat.md).
 
+## What walls and roofs are made of
+
+Everything built shares one material (`src/scenery/material.js`), so a change there reaches every island. There are two of it. The light one, for phones, reads
+small pictures made at load (`textures.js`). From detail 1.3 up, on anything but a touch screen (`?detail=2` forces it), the scanned one takes over: physically
+based, with colour, relief and roughness from scans (`scans.js`), joints that sink in and shade each other near by, and glass that mirrors the sky that is there.
+Names of layers and the looks' colours are the same for both, and the scanned one is held to the light one's average brightness, so a colour judged once holds for both.
+
+`python tools/scenery/scans.py CACHE` packs the scans (Poly Haven, CC0) into `public/scenery/scans/`. A row there is a surface: its scan, the metres it is laid over, how deep its
+relief is. Slates are laid larger than scanned, to be nearer those in the photographs. **No scan of a Scilly granite wall was found**, so the four mortared granites are laid stone by
+stone in `granite.py`, after photographs of real walls on the islands (Geograph 5777266, 6143055, 6176154, 5438141), from scanned grit, crystals, mortar and lichen: sizes, colours
+and how much lichen are **judged by eye**. Field walls (`dry`) are a scan of a rough stone wall. Greenhouse glass is still drawn by rule.
+
 ## Years
 
 `ctx.year` leaves out what was not built or had gone. A building row carries `from` and `to` (0 when not known), set in `facts.json`. A building with no date always stands.
