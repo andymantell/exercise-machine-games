@@ -89,6 +89,8 @@ const RANK = [
   ['redcart', -1.15, 0.5, 1], ['redcart', -1.2, 0.1, 0.9], ['redcart', -1.15, -0.4, 1.05], ['redcart', -0.35, 0.85, 1.05], ['redcart', 0.42, 0.88, 1], ['redcart', -0.33, -0.86, 0.85], ['redcart', 0.4, -0.85, 0.95], ['redcart', -0.9, 0.85, 1.1], ['redcart', 1.4, 0.2, 1.1], ['redcart', 1.0, 0.8, 1.15], ['redcart', -1.3, -0.75, 0.8],
 ];
 // After a change here run `node tools/close/rest.mjs`, which works out how each lies on the 1 m ground: that has not loaded when they are placed.
+// The low wall of boulders round the camping field: along the foot of the bank on its west side, from two old photographs, and from the stone shelter up to the road, from two of the 2010s.
+const WALLS = [[1898.31, -6022.4, -1.566, 3.46, 0.013], [1898.33, -6026.19, -1.566, 3.49, 0.007], [1898.35, -6029.98, -1.566, 3.52, 0.005], [1898.37, -6033.77, -1.566, 3.54, 0.008], [1898.39, -6037.56, -1.566, 3.64, 0.042], [1898.58, -6041.35, -1.472, 3.88, 0.085], [1898.98, -6045.12, -1.457, 4.31, 0.142], [1978.57, -6076.46, -1.97, 3.62, -0.03], [1977.01, -6080.43, -1.922, 3.31, -0.116], [1975.56, -6084.44, -1.911, 3.08, 0.01], [1974.17, -6088.48, -1.893, 2.86, -0.113]];
 export const PLACES = [
   { name: 'hut', x: 3010.6, z: -5271.5, turn: Math.atan2(-2.6, 5), y: 5.5, long: 5.64 },
   { name: 'stoneshed', x: 3018.45, z: -5257.7, turn: 0.5386, y: 7.15, long: 9.55 },
@@ -120,6 +122,15 @@ export const PLACES = [
   { name: 'edging', x: 1919.8, z: -6175, turn: 0, y: 8.5 },
   { name: 'toilets', x: 1980.28, z: -6026.8, turn: -0.1627, y: 3.456 },
   { name: 'zetor', x: 2046.35, z: -6193.8, turn: Math.PI, y: 8.845, rise: -0.045, lean: 0.08, grown: true },
+  // The stone shelter at the edge of the lower field, the red hut by the toilet block, and the bench and the end of old wall between them, from five photographs and the laser survey.
+  { name: 'shelter', x: 1977.6, z: -6071.5, turn: -0.045, y: 3.78 },
+  { name: 'redhut', x: 1976.4, z: -6044.4, turn: 0.165, y: 4.12 },
+  { name: 'bench', x: 1977.5, z: -6061.4, turn: 0.12, y: 5.0 },
+  { name: 'stub', x: 1974.0, z: -6059.6, turn: 0.1, y: 5.12 },
+  // The long barn the Zetor stands in front of, and what is kept along its wall (judged: the photographs show it only from far off).
+  { name: 'packshed', x: 2035.0, z: -6191.2, turn: 0, y: 8.55 },
+  { name: 'clutter', x: 2035.4, z: -6191.45, turn: 0, y: 8.6 },
+  ...WALLS.map(([x, z, turn, y, rise], i) => ({ name: i % 2 ? 'fieldwall2' : 'fieldwall', x, z, turn, y, rise })),
   { name: 'barn', x: 1899.73, z: -6175.67, turn: -0.2714, y: 9.65 }, // the stone barn and boarded shed by the road, from one photograph and the laser survey
   { name: 'ford', x: 1458.38, z: -6181.27, turn: 0.342, y: 3.317, rise: 0.145, lean: -0.032, pale: 0.3, since: 1987 },
   { name: 'bagtrailer', x: 1455.2, z: -6182.4, turn: 0.342, y: 2.956, rise: 0.096, lean: -0.027, pale: 0.3, since: 1987 },

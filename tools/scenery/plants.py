@@ -106,8 +106,9 @@ for i, r in enumerate(found):
                 add = np.array([[*to, *r[-1 if last else 0, 2:]]])
                 r = found[i] = np.vstack([r, add] if last else [add, r])
                 joined += 1
-# Newer than the photograph a place is drawn from: x from, x to, z from, z to. The end of the hedge between the campsite's path and field on St Martin's (P957).
-GONE = [(1928, 1938.6, -6110, -6105)]
+# Newer than the photograph a place is drawn from: x from, x to, z from, z to. The end of the hedge between the campsite's path and field on St Martin's (P957),
+# and the one across the camping field, which was one open field in the older photographs the campsite is drawn from.
+GONE = [(1928, 1938.6, -6110, -6105), (1914, 1918.5, -6048, -6019)]
 for r in found:
     r = r[~np.any([(r[:, 0] > a) & (r[:, 0] < b) & (r[:, 1] > c) & (r[:, 1] < d) for a, b, c, d in GONE], 0)]  # only ever the end of a run
     if len(r) < 2:
