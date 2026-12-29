@@ -68,30 +68,30 @@ Of all the land, 7% has a close photograph, 27% a fair one, 41% only a far one, 
 
 <!-- buildings -->
 Written by `tools/photomap/covers.py`, not by hand: worked out from where each lined-up photo was taken, for the 1641 buildings a boat can see.
-570 have a wall clear enough to read its windows, but 508 of those have a side in no photo; 399 show only colours, shape or roof; 672 are in none, though some of
+572 have a wall clear enough to read its windows, but 507 of those have a side in no photo; 408 show only colours, shape or roof; 661 are in none, though some of
 those had their colours read off the 360s.
 
 | Area | Buildings | In no photo | Colours or roof only | A wall clear | Of those, a side missing |
 |---|---|---|---|---|---|
-| Buzza, the hospital and Peninnis | 88 | 69 | 5 | 14 | 14 |
+| Buzza, the hospital and Peninnis | 88 | 68 | 6 | 14 | 14 |
 | Old Town | 104 | 67 | 18 | 19 | 19 |
 | Middle Town and the lighthouse, St Agnes | 82 | 64 | 6 | 12 | 11 |
 | Telegraph and Bar Point | 77 | 55 | 13 | 9 | 9 |
-| Porthloo and Newford | 77 | 53 | 22 | 2 | 2 |
+| Porthloo and Newford | 77 | 43 | 32 | 2 | 2 |
 | Higher Town, St Agnes | 44 | 37 | 1 | 6 | 6 |
 | New Grimsby | 61 | 35 | 9 | 17 | 16 |
 | Longstone, Normandy and the airport | 57 | 35 | 17 | 5 | 5 |
-| The Garrison | 126 | 33 | 34 | 59 | 59 |
+| The Garrison | 126 | 33 | 33 | 60 | 60 |
 | The Pool and Hell Bay, Bryher | 38 | 33 | 2 | 3 | 3 |
 | Pelistry and Holy Vale | 23 | 21 | 2 | 0 | 0 |
 | The Town, Bryher | 58 | 17 | 5 | 36 | 36 |
-| Old Grimsby | 64 | 16 | 27 | 21 | 21 |
+| Old Grimsby | 64 | 16 | 26 | 22 | 21 |
 | Borough and Pentle Bay, Tresco | 15 | 15 | 0 | 0 | 0 |
 | Bryher church and the south | 41 | 14 | 21 | 6 | 6 |
 | Lower Town and Periglis, St Agnes | 20 | 14 | 2 | 4 | 4 |
 | Troy Town, St Agnes | 15 | 14 | 1 | 0 | 0 |
 | Middle Town, St Martin's | 40 | 13 | 7 | 20 | 20 |
-| Higher Town Quay and Par Beach | 33 | 12 | 10 | 11 | 7 |
+| Higher Town Quay and Par Beach | 33 | 12 | 10 | 11 | 5 |
 | Abbey Farm shore, Tresco | 18 | 12 | 0 | 6 | 6 |
 | Hugh Town, behind the fronts | 157 | 9 | 66 | 82 | 67 |
 | Higher Town, St Martin's | 89 | 8 | 62 | 19 | 18 |
@@ -178,20 +178,20 @@ buildings. This table is written from it by `tools/photomap/report.mjs`, not by 
 <!-- photo map -->
 | Area | Island | Buildings matched | Old photos (to 1995) | See also |
 |---|---|---|---|---|
-| Hugh Town harbour front | St Mary's | 92 of 103 | 0 | I3, I9 |
+| Hugh Town harbour front | St Mary's | 99 of 110 | 0 | I3, I9 |
 | St Mary's Quay and Rat Island | St Mary's | 4 of 7 | 1 | I3 |
 | Higher Town, St Martin's | St Martin's | 79 of 95 | 2 | I1 |
-| Higher Town Quay and Par Beach | St Martin's | 20 of 34 | 1 | I1 |
+| Higher Town Quay and Par Beach | St Martin's | 22 of 36 | 1 | I1 |
 | Lower Town, St Martin's | St Martin's | 18 of 34 | 1 | I2 |
-| New Grimsby | Tresco | 16 of 33 | 0 | I7 |
+| New Grimsby | Tresco | 17 of 33 | 0 | I7 |
 | Old Grimsby | Tresco | 23 of 46 | 0 | I6 |
 | The Town, Bryher | Bryher | 21 of 47 | 0 | I5 |
 | Porth Conger and the Turk's Head | St Agnes | 4 of 12 | 2 | I4 |
 | Porthcressa front | St Mary's | 30 of 39 | 0 |  |
 | Old Town | St Mary's | 16 of 65 | 0 |  |
-| Porthloo and Newford | St Mary's | 4 of 64 | 0 |  |
+| Porthloo and Newford | St Mary's | 14 of 68 | 0 |  |
 | Porthmellon | St Mary's | 52 of 59 | 0 |  |
-| The Garrison | St Mary's | 36 of 96 | 0 |  |
+| The Garrison | St Mary's | 41 of 98 | 0 |  |
 | Bryher church and the south | Bryher | 5 of 22 | 0 |  |
 | The Pool and Hell Bay, Bryher | Bryher | 5 of 32 | 0 |  |
 | Tresco Abbey and the gardens | Tresco | 5 of 7 | 0 | I8 |
@@ -208,7 +208,7 @@ buildings. This table is written from it by `tools/photomap/report.mjs`, not by 
 | Telegraph and Bar Point | St Mary's | 10 of 78 | 0 |  |
 | Pelistry and Holy Vale | St Mary's | 2 of 25 | 0 |  |
 | Longstone, Normandy and the airport | St Mary's | 7 of 61 | 0 |  |
-| Lighthouses, daymark and the empty islands | Out of the way | 8 of 20 | 0 |  |
+| Lighthouses, daymark and the empty islands | Out of the way | 9 of 20 | 0 |  |
 <!-- /photo map -->
 
 ## Buoys and beacons
