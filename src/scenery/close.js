@@ -162,6 +162,7 @@ export const PLACES = [
   // Middle Town: the big boarded shed, the white glasshouse with the slate store and granite house behind it, and the telephone box, its door to the north.
   { name: 'glassshed', x: 2054.75, z: -6218.2, turn: 1.2986, y: 10.2 },
   { name: 'lanestore', x: 2079.9, z: -6187.3, turn: 1.0884, y: 9.9 }, // and the old store across the lane
+  { name: 'oldstable', x: 1821.7, z: -6153.8, turn: 0, y: 8.0 }, // the Old Stable by the lane near the campsite
   { name: 'slatehouse', x: 2078.5, z: -6161.4, turn: 0, y: 8.7 }, // the slate house below them, as it was in 1993
   { name: 'glasshouse', x: 2096.21, z: -6163.84, turn: 1.3245, y: 12.2 },
   { name: 'k6', x: 2096.25, z: -6152.6, turn: -1.83, y: 11.75 },
