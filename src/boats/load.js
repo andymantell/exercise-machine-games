@@ -46,7 +46,7 @@ export const setWorld = (ctx) => { world = ctx; };
 const near = new THREE.Vector3();
 export const wantsFine = (distance, finer) => finer >= FINE && distance < REACH * finer;
 
-function withFine(lite, url) {
+function withFine(lite, url, dress) {
   const both = new THREE.Group(); both.add(lite);
   let fine = null, asked = false;
   const look = (renderer, scene, camera) => { // when either is drawn; what it changes shows from the next frame on
@@ -59,7 +59,7 @@ function withFine(lite, url) {
   };
   const watch = (o) => o.traverse((k) => {
     if (!k.isMesh) return;
-    k.onBeforeRender = look; if (world) mirror(k.material, world.env);
+    k.onBeforeRender = look; if (world) mirror(k.material, world.env); dress?.(k, o === fine);
     for (const t of [k.material.map, k.material.normalMap, k.material.roughnessMap]) if (t) t.anisotropy = 8;
   });
   watch(lite);
@@ -67,8 +67,8 @@ function withFine(lite, url) {
 }
 
 // Returns an Object3D: bow towards +Z, origin amidships at the waterline. Safe to add to the scene more than once
-// (each call is its own copy; geometry is shared).
-export async function loadBoat(b, year = new Date().getFullYear()) {
+// (each call is its own copy; geometry is shared). dress(mesh, fine) sees every mesh as it comes, to change how it is drawn.
+export async function loadBoat(b, year = new Date().getFullYear(), dress = null) {
   const livery = liveryFor(b, year);
   const url = livery?.url ?? b.model?.url;
   let object;
@@ -79,9 +79,10 @@ export async function loadBoat(b, year = new Date().getFullYear()) {
     object = placeholderHull(b);
   }
   const fine = livery?.url ? livery.fine : b.model?.fine;
-  if (fine) object = withFine(object, fine);
+  if (fine) object = withFine(object, fine, dress);
   object.name = b.id;
   if (livery?.colours) paint(object, livery.colours);
+  if (!fine && dress) object.traverse((o) => { if (o.isMesh) dress(o, false); });
   return object;
 }
 

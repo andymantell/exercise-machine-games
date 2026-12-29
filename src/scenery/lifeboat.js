@@ -74,14 +74,14 @@ export function floated(height, at, turn) {
 
 // The shadow maps of what stands still (app/shade.js) are drawn now and then, and she has moved since. Each point of her is therefore looked up where it was when each map
 // was drawn, or she would throw stripes of shadow on herself. was[i] takes a place in the world now to where it was then.
-function steady(m, was) {
+export function steady(m, was, key = 'lifeboat') {
   const old = m.onBeforeCompile, line = 'shadowWorldPosition = worldPosition +';
   m.onBeforeCompile = (s, r) => {
     old.call(m, s, r); s.uniforms.uWas = { value: was };
     const part = THREE.ShaderChunk.shadowmap_vertex; if (!part.includes(line)) throw new Error('three.js has changed how it looks up shadows: see src/scenery/lifeboat.js');
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform mat4 uWas[ 3 ];').replace('#include <shadowmap_vertex>', part.replace(line, 'shadowWorldPosition = ( UNROLLED_LOOP_INDEX < 3 ? uWas[ i ] * worldPosition : worldPosition ) +'));
   };
-  m.customProgramCacheKey = () => 'lifeboat';
+  m.customProgramCacheKey = () => key;
 }
 
 export async function createLifeboat(ctx) {

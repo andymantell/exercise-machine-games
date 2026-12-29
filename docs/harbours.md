@@ -1,0 +1,46 @@
+# The boats in the harbours
+
+St Mary's Pool, New Grimsby Sound between Bryher and Tresco, Tean Sound, and Higher Town, St Martin's, have their moored boats, and each island's launches lie at home unless
+they are out. `src/scenery/harbour.js` draws them, `src/scenery/moorings.js` says who lives where.
+
+## What is seen
+
+Places, lengths and colours from above are read off aerial photographs and kept in `tools/harbours/seen.json`. The photographs themselves are for looking at only.
+
+| Harbour | From | Boats | Good to |
+|---|---|---|---|
+| St Mary's Pool | P82 (date not known, by its boats about 2018) | 211, and 22 yellow visitors' buoys | a few metres |
+| New Grimsby Sound | P8 (25 September 2018), and the visiting yachts at the north end from P434 (26 August 2017) | 26 and 10 | 15 to 20 m |
+| Tean Sound | P26 (26 June 2018) | 19 | a few metres near, 15 m far |
+| Higher Town | P226, off the hill behind | 15 | 5 m |
+
+A second count of the Pool, from an aerial of June 2011 (Flickr 13125507754), gave 150 boats of the same mix: small open boats most of all, then cabin boats, dinghies and a dozen yachts.
+The kinds and their fittings are from photographs at sea level of August 1993 and June 2017 (Geograph 5438096).
+
+## What is judged
+
+- **The boats themselves.** An aerial shows a length and a colour, not a make. Each is the nearest of twelve typical models (`tools/close/moorings.py`), scaled to her length. Those white from
+  above have hull sides coloured in rough shares, as do the floats.
+- **The year.** One layout serves every year: none before 1970, half then, all by 1995.
+- **The season.** Local moorings are laid from April to October ([harbour's guide](https://stmarys-harbour.co.uk/wp-content/uploads/2024/08/Swinging-Mooring-Guide.pdf)). The game keeps the summer's boats all year.
+- **Room.** `tools/harbours/layout.mjs` moves a boat up to 12 m, or leaves her out and says so, where she would swing into another, a quay, the ships' ways in, the lifeboats' way out or a
+  race's finish. Eleven of the 211 are left out in the Pool, mostly round Star of Life's buoy.
+
+## The launches' home moorings
+
+`HOMES` in `moorings.js`. 'Seen': she is on the photograph there. 'Likely': a boat like her is. 'Guess': only her island is known.
+
+- Seen: Sea King.
+- Likely, by size and colour in P82: Guiding Star, Seahorse, Golden Spray, Kingfisher, Sapphire, Blue Hunter; and Britannia, by a red open launch in 2011.
+- Guess: every other boat of St Mary's; Voyager, both Commodores and Enterprise (to 2007) off Higher Town quay; Spirit of St Agnes and Enterprise (from 2008) in Porth Conger; Cyclone and
+  Faldore off New Grimsby quay; Hurricane and Firethorn off Bryher.
+- Springfield and the pale blue launch have no known island, so no mooring.
+
+A launch that follows a race is not on her mooring. That is the only time they go out so far: they keep no timetable yet.
+Star of Life, Lyonesse Lady, the ships and the lifeboats have their own places (`docs/scillonians.md`, `docs/lifeboat.md`).
+
+## Making them
+
+1. `python3 tools/close/moorings.py KIND`, then `pictures.py` and `pack.mjs` as for any close model (`LITE=6000`). Hulls are pure green and floats pure magenta in the pictures; the game dyes them.
+2. `node tools/harbours/layout.mjs` writes `src/scenery/made/harbours.gen.js`, after any change to `seen.json`, `HOMES`, a quay or a course.
+3. `node tools/harbours/afar.mjs` writes `public/models/close/afar.glb`, the few hundred triangles a boat has far off, after any change to a typical boat or a launch.

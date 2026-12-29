@@ -37,6 +37,8 @@ const MOVED = 0.22; // of the half width: how far the middle may be from where i
 const SMALL = 2048; // where the machine is a phone
 const LOOK = 60; // frames between looks at whether anything standing there has changed
 
+export const STAND_IN = 5; // the layer of things that throw a shadow in these two maps and are never seen: simple shapes for boats at their moorings
+
 export function makeShade(scene, env) {
   const phone = globalThis.matchMedia?.('(pointer: coarse)').matches;
   const lights = MAPS.map(({ size: most }) => {
@@ -48,7 +50,7 @@ export function makeShade(scene, env) {
   });
   const drawn = MAPS.map(() => null), stale = MAPS.map(() => false), things = new THREE.Scene(), nowhere = new THREE.WebGLRenderTarget(1, 1), blind = new THREE.PerspectiveCamera(1, 1, 0.1, 0.2), ahead = new THREE.Vector3(), mid = new THREE.Vector3(), lx = new THREE.Vector3(), ly = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0);
   let frame = 0, seen = 0;
-  things.matrixWorldAutoUpdate = false; blind.position.set(0, -9000, 0); blind.rotation.x = -Math.PI / 2; blind.updateMatrixWorld();
+  things.matrixWorldAutoUpdate = false; blind.layers.enable(STAND_IN); blind.position.set(0, -9000, 0); blind.rotation.x = -Math.PI / 2; blind.updateMatrixWorld();
   // The leaves near the eye throw no shadow, and how many of a block's boulders show only says how many small ones are left out far off: neither counts.
   const count = () => { let n = 0; things.traverseVisible((o) => { if (o.isMesh && o.castShadow) n = (n * 31 + o.geometry.id) | 0; }); return n; };
   return {
