@@ -18,6 +18,7 @@ test('every modelled thing has its full version, and a light one a phone can car
   for (const { name } of PLACES) {
     const full = json(name), lite = json(`${name}-lite`);
     assert.ok(triangles(lite) <= (/zetor|ford|bag/.test(name) ? 16000 : 6000), `${name}: ${triangles(lite)} triangles`); assert.ok(triangles(full) > triangles(lite) * 1.5, name);
+    const mid = json(`${name}-mid`); assert.ok(triangles(mid) <= triangles(full) && triangles(mid) <= 60000, `${name}: ${triangles(mid)} triangles in the middle one`); assert.equal(mid.images.length, 3, `${name}: run node tools/close/mid.mjs ${name}`);
     assert.equal(lite.images, undefined, `${name}: the light one has no pictures`); assert.equal(full.images.length, 3);
   }
 });

@@ -1,5 +1,6 @@
 // The things modelled in Blender (tools/close): each with real thickness, scanned surfaces and its own pictures. A light version made from the same model
-// stands there on every machine; one that has power to spare changes to the full one when the eye comes near.
+// stands there on every machine. When the eye comes near, one that has power to spare changes to the full one, and an ordinary one to a middle one that has the same
+// surfaces in smaller pictures (tools/close/mid.mjs).
 //
 // createClose(ctx, heightAt) resolves to { group, stands, update(camera), settle(camera) }. stands: the ground each covers, for the grass to keep off.
 import * as THREE from 'three';
@@ -92,6 +93,7 @@ export const PLACES = [
   ...HEAPS.flatMap(heap),
 ];
 const SEEN = 2500, SMALL = 350, REACH = 90, FINE = 1.3; // m: how far the light one is drawn, and of small gear; and the full one, at detail 1; the least detail that gets full ones at all
+const MIDDLE = 60, BY = 28, LEAST = 0.7; // m: how far the middle one is drawn, and of small gear, at detail 1; the least detail that gets it
 const base = import.meta.env?.BASE_URL ?? './';
 
 // How it lies: ends and sides on the ground beneath.
@@ -152,16 +154,18 @@ export async function createClose(ctx, heightAt) {
   const place = (scene, matrix, p) => { const o = scene.clone(); if (p.tint !== undefined || p.pale) o.traverse((k) => { if (k.isMesh) k.material = dyed(k.material, p); }); o.matrix.copy(matrix); o.matrixAutoUpdate = false; o.updateMatrixWorld(true); o.traverse((k) => { k.matrixAutoUpdate = false; }); o.updateMatrixWorld = () => {}; group.add(o); return o; };
   const one = async (p) => {
     const rest = RESTS[restKey(p)], matrix = rest ? new THREE.Matrix4().fromArray(rest) : lay(p, heightAt);
-    try { const s = await load(`${p.name}-lite`); return { ...p, matrix, box: new THREE.Box3().setFromObject(s), lite: place(s, matrix, p), full: null, asked: null }; } catch (e) { console.warn(`${p.name}: no model, so it is left out`, e); return null; } // the game goes on without it
+    try { const s = await load(`${p.name}-lite`); return { ...p, matrix, box: new THREE.Box3().setFromObject(s), lite: place(s, matrix, p), mid: null, full: null, asked: {} }; } catch (e) { console.warn(`${p.name}: no model, so it is left out`, e); return null; } // the game goes on without it
   };
   const things = (await Promise.all(PLACES.map(one))).filter(Boolean);
   const update = (camera) => {
     const finer = ctx.detail?.finer ?? 1, waits = [];
     for (const t of things) {
-      const d = Math.hypot(camera.position.x - t.x, camera.position.y - t.matrix.elements[13], camera.position.z - t.z), here = (ctx.year ?? 9999) >= (t.since ?? 0), near = here && finer >= FINE && d < REACH * finer;
-      if (near && !t.full) waits.push(t.asked ??= load(t.name).then((s) => { t.full = place(s, t.matrix, t); t.full.visible = false; }, (e) => { console.warn(`${t.name}: the full model did not load`, e); }));
-      if (t.full) t.full.visible = near;
-      t.lite.visible = here && d < (t.size ? SMALL : SEEN) && !(near && t.full);
+      const d = Math.hypot(camera.position.x - t.x, camera.position.y - t.matrix.elements[13], camera.position.z - t.z), here = (ctx.year ?? 9999) >= (t.since ?? 0);
+      const want = !here || finer < LEAST ? null : finer >= FINE ? (d < REACH * finer ? 'full' : null) : d < (t.size || t.tint !== undefined ? BY : MIDDLE) * finer ? 'mid' : null;
+      if (want && !t[want]) waits.push(t.asked[want] ??= load(want === 'full' ? t.name : `${t.name}-mid`).then((s) => { t[want] = place(s, t.matrix, t); t[want].visible = false; }, (e) => { console.warn(`${t.name}: the ${want} model did not load`, e); }));
+      const show = want && t[want] ? want : null;
+      for (const k of ['mid', 'full']) if (t[k]) t[k].visible = k === show;
+      t.lite.visible = here && d < (t.size ? SMALL : SEEN) && !show;
     }
     return waits;
   };
