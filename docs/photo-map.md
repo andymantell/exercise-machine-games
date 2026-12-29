@@ -1,6 +1,6 @@
 # The photo map
 
-A private page where Andy adds photographs, clicks a building on a map of Scilly and drags a line to where it is in the
+A private page where Andy adds photographs, clicks a building on a map of Scilly and draws an arrow to where it is in the
 photo. It shows what no photo covers yet, area by area, lists the buildings worst first, has the islands in 3D as the game has them,
 and keeps comments about either as conversations with Claude.
 
@@ -23,7 +23,7 @@ Six collections in the page's own store, read with the artifact tools (`db_list`
 | `photos/<id>` | `no` (its number, shown as P24: given once, one more than the highest so far, and never changed; Andy calls photos by it), `asset`, `thumb` (ids of the stored pictures), `w`, `h`, `name`, `bytes`, `year` (Andy's words, such as "about 1985"), `note`, `taken` (the date in the file, which may be a scan's), `time` (the camera's clock, for the tide), `view`, `shot` (below), `credit` (whose it is, and the licence), `link` (where it came from), `status` (what Claude is doing with it, shown on the page as it changes) |
 | | and on a photo: `used` (`none`, `some` or `most` of its detail is in the model; empty counts as none) and `left` (what is still to take from it), which Claude keeps up to date as it works (Andy, 2026-12-28: every photo is meant to be looked at and have its detail taken); `extras` (`none`, `some` or `done`; empty counts as none) and `seen`, the same for incidental detail such as parked boats and stored kayaks (what counts: docs/scenery.md, "What to take from a photograph"), checked as a pass of its own; `fixes`, points of the photo whose place on the ground Andy has given: `x`, `y`, `at` (game metres), `up` (metres above the ground there), `rough` (metres it may be out by); `show`, what the 3D view is set to when the photo has no date of its own: `year`, and `tide` as { level, hour, range } |
 | `wants/<id>` | a link Andy gave for Claude to fetch: `url`, `at`, `status` |
-| `links/<photo>_<thing>` | `photo`, `thing`, `label`, `x`, `y`, `note`, `at`, and `by`: `claude` for one Claude added. With no `by` it is Andy's: never change or delete those |
+| `links/<photo>_<thing>` | `photo`, `thing`, `label`, `x`, `y`, `note`, `at`, `on` if the building was clicked in the 3D view: the very point, `[x, y, z]` in the game, which makes a good tie for a line-up; and `by`: `claude` for one Claude added. With no `by` it is Andy's: never change or delete those |
 | `covers/<photo>` | which buildings a lined-up photo shows, written by `covers.py` (below): `no`, `eye` (the view it was worked out for: the page ignores it if the photo has been lined up again), `things`: by building, how clear its north, east, south and west walls and its roof are, in tenths of a pixel to the metre |
 | `comments/<id>` | a conversation, as in the game: [debug-tools.md](debug-tools.md), "Answering one". `thing`, the building it is about, or null; `on`: `map`, `3d` or `photo`; `photo`, the one that was open; `eye`, the 3D view's camera and what it looked at (x y z each); `box`, what the game has there; `picture`; and on a photo `mark` and `told` (below) |
 | `reviews/<id>` | a place for Andy to look over, tick off or send back: "Andy's review queue" below |
@@ -109,6 +109,10 @@ npx vite build --config tools/photomap/vite.config.js
 
 **A photo lined up by hand.** "Save and tell Claude" keeps the `view` and wakes Claude as a comment does, with the photo's id. Take the view
 as a first guess, fit it closer (below) with any `links` on that photo as ties, and set `status` as you go.
+
+**The arrows** (Andy, 2026-12-29: "instead of numbers, let's have little arrows joining the two"). Each match is an arrow from its dot on the photo to
+the building, on the map or in the 3D view, whichever is up, and one follows the pointer while it is being drawn. The Arrows button hides them all,
+except the one being drawn or just made. A view being moved by hand is kept in the browser, so an update of the page does not lose it (`draft` in `app.js`).
 
 **Where the photos were taken.** Each photo with a `view`, or with a place in its file, hangs in the 3D view as a thumbnail with lines for what it
 saw, and stands on the map with a wedge. Clicking one opens it lined up. The "Photos" button hides them.

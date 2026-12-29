@@ -19,8 +19,8 @@ const COLOURS = { poor: 0xe0117f, fair: 0xffb000, good: 0x1f9d55, wrong: 0xff2a1
 
 // host: what it fills. say(text): how the loading is going. onPick(id | null, [x, z]): what was clicked, 'w' and a building's
 // number, and where.
-// onPhoto(id): the thumbnail that was clicked.
-export async function createWorld(host, { say, onPick, onPhoto }) {
+// onPhoto(id): the thumbnail that was clicked. onFrame(): after each picture, for what is drawn over it.
+export async function createWorld(host, { say, onPick, onPhoto, onFrame = () => {} }) {
   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
@@ -135,7 +135,7 @@ export async function createWorld(host, { say, onPick, onPhoto }) {
     if (!down || e.button || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 5) return;
     const h = hit(e), photo = photoUnder(e, h); if (photo) return onPhoto(photo);
     const on = h && h.object.name === 'built' ? buildingAt(scenery.buildings, ctx.year, h.point.x, h.point.z) : null, id = on && on.replace('building ', '');
-    choose(id); onPick(id, h && [h.point.x, h.point.z]);
+    choose(id); onPick(id, h && [h.point.x, h.point.z], h && h.point.toArray());
   });
   el.addEventListener('pointermove', (e) => { if (!e.buttons && e.pointerType === 'mouse') { const id = photoUnder(e); el.style.cursor = id ? 'pointer' : ''; el.title = id ? shots.get(id).name : ''; } });
   el.addEventListener('dblclick', (e) => { const h = hit(e); if (h && !photoUnder(e, h)) goto(h.point.x, h.point.z, Math.max(25, h.distance * 0.45), h.point.y); });
@@ -202,6 +202,12 @@ export async function createWorld(host, { say, onPick, onPhoto }) {
     const k = f.t * f.t * f.t * (f.t * (f.t * 6 - 15) + 10); camera.position.lerpVectors(f.from[0], f.p, k); camera.position.y += f.over * Math.sin(Math.PI * k);
     camera.quaternion.slerpQuaternions(f.from[1], f.q, k); camera.fov = f.from[2] * (f.deg / f.from[2]) ** k; camera.updateProjectionMatrix(); orbit.target.copy(camera.position).addScaledVector(camera.getWorldDirection(v), 60);
   }
+  // Where a thing is in the picture, as fractions across and down it, past its edges too; null behind the viewer. At the point `on` ([x, y, z]), or else half way up a building, or on the ground at [x, z].
+  const mids = new Map();
+  function see(id, [x, z], on) {
+    if (on) spot.fromArray(on); else { if (!mids.has(id)) { const b = shape(id); mids.set(id, b && [b.x, (b.base + b.top) / 2, b.z]); } const m = mids.get(id); if (m) spot.fromArray(m); else spot.set(x, ground(x, z) + 1, z); }
+    camera.updateMatrixWorld(); spot.applyMatrix4(camera.matrixWorldInverse); if (spot.z > -camera.near) return null; spot.applyMatrix4(camera.projectionMatrix); return [(spot.x + 1) / 2, (1 - spot.y) / 2];
+  }
   let on = false, time = 0, last = 0, now = JSON.stringify(CONDITIONS.calm);
   function step(dt) {
     time += dt; env.uniforms.uTime.value = time;
@@ -222,7 +228,8 @@ export async function createWorld(host, { say, onPick, onPhoto }) {
     geography.update(camera, dt, sea, time); scenery.update(camera, dt, sea, time); sea.update(dt, time, camera); sea.render(scene, camera);
     renderer.autoClear = false; if (hangs.visible || names.visible || held) renderer.render(aloft, camera); if (hung) renderer.render(front, camera); renderer.autoClear = true;
   }
-  function frame(t) { if (!on) return; step(Math.min(0.066, (t - last) / 1000 || 0)); last = t; requestAnimationFrame(frame); }
+  function frame(t) { // t can be before `last` when the page has been busy, and time run backwards throws the view miles off
+     if (!on) return; step(Math.min(0.066, Math.max(0, (t - last) / 1000 || 0))); last = t; onFrame(); requestAnimationFrame(frame); }
 
   return {
     names(yes) { names.visible = yes; }, // whether their names show
@@ -231,7 +238,7 @@ export async function createWorld(host, { say, onPick, onPhoto }) {
     run(yes) { if (yes === on) return; on = yes; keys.clear(); last = performance.now(); if (on) { fit(); requestAnimationFrame(frame); } },
     // For stills: everything near the camera at its full detail, then one frame.
     async still() { on = false; if (trip) { trip.t = 1; } step(0.01); await geography.settle(camera.position); await scenery.settle(camera); step(0.03); },
-    snap, where, settle() { if (flight) land(); if (trip) { trip.t = 1; step(0); } }, // no longer on the way somewhere
+    see, snap, where, settle() { if (flight) land(); if (trip) { trip.t = 1; step(0); } }, // no longer on the way somewhere
     // The angle the camera sees from top to bottom, in degrees: a long lens sees little.
     lens(deg = LENS) { if (flight) { flight.deg = deg; return; } camera.fov = deg; camera.updateProjectionMatrix(); },
     // Where a photo's file says it was taken: from a hand 1.7 m up, or a drone, which knows its height above where it took off, likely the highest ground near.
