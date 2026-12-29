@@ -5,7 +5,7 @@
 // covers/<photo>, the buildings each lined-up photo shows, worked out by covers.py (covers.js),
 // comments/<id>, conversations with Claude (comments.js), and reviews/<id>, the places waiting for Andy to look over (reviews.js). The 3D view is world.js.
 import './squeezed.js';
-import { crop, turnBack, twinOf, wantK } from './marks.js';
+import { arrow, crop, turnBack, twinOf, wantK } from './marks.js';
 import { BEACHES, ISLANDS } from './beaches.js';
 import { angleOf, holds, levelWords, paneAngle, photoAngle, readCamera, seaOf, tideOf, tideWords, toGame } from './camera.js';
 import { createComments } from './comments.js';
@@ -190,11 +190,10 @@ function paintMap() {
     if (p.big) { g.moveTo(x, y - r); g.lineTo(x + r, y); g.lineTo(x, y + r); g.lineTo(x - r, y); g.closePath(); } else g.arc(x, y, on ? 7 : r, 0, 7);
     g.fillStyle = on ? '#ffd400' : p.had ? paint.have : p.big ? paint.ink : paint.deep; g.fill(); g.lineWidth = 1.5; g.strokeStyle = p.big ? paint.deep : paint.ink; g.stroke();
   }
-  if (cur) of(cur).forEach((l, i) => {
-    const t = thing(l.thing), x = sx(t.c[0]), y = sy(t.c[1]);
-    g.beginPath(); g.arc(x, y, 9, 0, 7); g.fillStyle = l.id === active ? '#ffd400' : paint.have; g.fill(); g.lineWidth = 1.5; g.strokeStyle = '#fff'; g.stroke();
-    g.font = `700 12px ${face}`; g.fillStyle = l.id === active ? '#111' : paint.deep; g.fillText(i + 1, x, y + 1); boxes.push([x, y, 11, 11]);
-  });
+  if (cur) for (const l of of(cur)) { // where each arrow ends
+    if (!arrows && l.id !== active) continue; const t = thing(l.thing), x = sx(t.c[0]), y = sy(t.c[1]);
+    g.beginPath(); g.arc(x, y, 5, 0, 7); g.fillStyle = l.id === active ? '#ffd400' : paint.have; g.fill(); g.lineWidth = 1.5; g.strokeStyle = '#fff'; g.stroke(); boxes.push([x, y, 7, 7]);
+  }
   if (beachy) for (const [n, bx, bz, size] of ISLANDS) { const x = sx(bx), y = sy(bz); if (k > [9, 0.03, 0.1, 0.3][size] && x > 0 && y > 0 && x < W && y < H) label(n, x, y, paint.ink, `700 ${size === 1 ? 21 : 16}px ${face}`, boxes); }
   if (beachy && k < 1.3) for (const a of map.areas) { if (a.c && a.key !== 'lights') label(W < 480 ? `${a.name.split(',')[0]} ${a.got}/${a.all}` : `${a.name}  ${a.got}/${a.all}`, sx(a.c[0]), sy(a.c[1]) - 12, a.got < a.all ? paint.miss : paint.have, `700 15px ${face}`, boxes); }
   if (beachy && k > 1.6) for (const t of map.things) { if (!t.n) continue; const x = sx(t.c[0]), y = sy(t.c[1]); if (x > 0 && y > 0 && x < W && y < H) label(t.n, x, y + (boxes.length && cur ? 18 : 0), paint.ink, `500 14px ${face}`, boxes); }
@@ -287,8 +286,9 @@ const endDrag = () => { drag = null; $('lens').hidden = true; draw(); };
 const spot = (on) => { spotting = on; $('spot').classList.toggle('on', on); $('spot').textContent = on ? 'Now click where it stood' : 'Mark something not on the map'; };
 
 // ---- choosing, and joining a building to a place in the photo
+let picked = null; // the very point of a building that was clicked in the 3D view: { id, at: [x, y, z] }
 function choose(id) {
-  sel = id; active = id && cur && links.has(`${cur}_${id}`) ? `${cur}_${id}` : null;
+  if (picked?.id !== id) picked = null; sel = id; active = id && cur && links.has(`${cur}_${id}`) ? `${cur}_${id}` : null;
   if (id && wait && cur) { const at = wait; wait = null; return join(id, at); }
   if (world && world.chosen !== id) world.choose(id);
   card(); hint(); pins(); draw(); named();
@@ -362,10 +362,10 @@ async function three(yes, t = sel && thing(sel)) {
   if (!yes) return world?.run(false);
   if (!world) {
     const note = $('world').querySelector('#wait') || $('world').appendChild(make('div', { id: 'wait' }));
-    making ||= import('./world.js').then((m) => m.createWorld($('world'), { say: (s) => { note.textContent = s; }, onPick: (id, at) => { // or the landmark or other place nearest to where it was
+    making ||= import('./world.js').then((m) => m.createWorld($('world'), { say: (s) => { note.textContent = s; }, onPick: (id, at, point) => { // or the landmark or other place nearest to where it was
       const near = (list, r) => list.map((p) => [Math.hypot(p.c[0] - at[0], p.c[1] - at[1]), p.i]).filter((p) => p[0] < r).sort((a, b) => a[0] - b[0])[0]?.[1];
-      choose(id && things.has(id) ? id : (at && (near(map.places.filter((p) => p.big), 15) || near(map.places, 25))) || null);
-    }, onPhoto: openAt }));
+      const it = id && things.has(id) ? id : (at && (near(map.places.filter((p) => p.big), 15) || near(map.places, 25))) || null; picked = it && point ? { id: it, at: point.map((n) => +n.toFixed(1)) } : null; choose(it);
+    }, onPhoto: openAt, onFrame: () => { if (cur) paintWires(); } }));
     note.textContent = 'Loading the islands';
     try { world = await making; world.names(beachy); } catch (e) { making = null; $('world').querySelectorAll('canvas').forEach((c) => c.remove()); note.textContent = `The 3D view did not start: ${e?.message || 'no answer'}. Go back to the map and try again.`; console.error(e); return; }
     note.remove(); pins3(); hang3();
@@ -414,8 +414,12 @@ function lay(id) {
   $('l-save').disabled = !!p.view; laidAt = JSON.stringify(p.view || null); byHand = false; rings();
   $('l-free').hidden = !p.fixes?.length; $('l-free').textContent = 'Hold the point again';
   tided(p); world.inYear(p.show?.year);
-  if (p.view) go(p); else if (p.shot?.at) world.start(p.shot);
+  const left = draft; draft = null;
+  if (left?.id === id && left.was === laidAt && Date.now() - left.at < 36e5) { // half done when the page was loaded again, by a new version of it say
+    away = false; world.stand(left.eye); $('l-lens').value = left.lens; setLens(); cover(); touched(); toast('Your line-up is as you left it. It is not saved yet.');
+  } else if (p.view) go(p); else if (p.shot?.at) world.start(p.shot);
 }
+let draft = null; // the view being moved by hand: { id, eye, lens, was: the view it had, at }
 // The sea stands as in the photo. The slider sets it where the file gives no time (Andy, 2026-12-29: rock ledges cannot be lined up at the wrong tide); it is kept with the photo at once.
 const high = () => { $('l-high').textContent = levelWords(+$('l-tide').value); };
 let tideAsLaid;
@@ -436,11 +440,12 @@ function follow() {
   $('l-lens').value = 98 - angleIn(p); go(p); toast('The line-up has just been updated.');
 }
 function touched() { if (laid && !(marking && !byHand && away)) { byHand = true; $('l-save').disabled = false; rings(); } } // only then is there something to save
-for (const e of ['pointerdown', 'wheel']) $('world').addEventListener(e, touched, { passive: true }); $('l-lens').addEventListener('input', touched);
+$('world').addEventListener('wheel', touched, { passive: true }); let pressed = null; // a click only picks a building, and moves nothing
+$('world').addEventListener('pointerdown', (e) => { pressed = [e.clientX, e.clientY]; }); $('world').addEventListener('pointermove', (e) => { if (e.buttons && pressed && Math.hypot(e.clientX - pressed[0], e.clientY - pressed[1]) > 5) touched(); }); $('l-lens').addEventListener('input', touched);
 $('match').onclick = () => lay(cur); $('l-stop').onclick = () => { lay(null); info(); }; $('l-see').oninput = cover; $('l-lens').oninput = setLens;
 $('l-save').onclick = () => { keepUp(); const id = laid, p = photos.get(id); if (!ready) return toast('Not connected yet, so nothing can be saved.'); const telling = talk.wake(`Photo ${num(p)} (${id}) has been ${p.view ? 'lined up again' : 'lined up'} by hand. Its view is saved: take it from there.`); world.settle(); save('view', { by: 'you', eye: world.where(), angle: angle(), ...(p.view?.round && { round: p.view.round }), ...(p.view?.tilt && { tilt: p.view.tilt }) }); lay(null); toast('Saved. Telling Claude.', true); telling.then((told) => toast(told ? 'Saved. Claude has been told.' : 'Saved, but Claude has not been told. Say so in the chat when you are done.')); };
 new ResizeObserver(() => { cover(); setLens(); seat(); }).observe($('world'));
-async function lineup(id) { if (!shown) await three(true); if (cur === id && shown) { lay(id); info(); } }
+async function lineup(id) { if (!shown || !world) await three(true); if (cur === id && shown) { lay(id); info(); } }
 $('lined').onclick = () => lineup(cur);
 $('three').onclick = () => three(!shown);
 $('pins3').onclick = () => { pinned = !pinned; $('pins3').classList.toggle('on', pinned); $('pins3').setAttribute('aria-pressed', pinned); $('pins3').textContent = pinned ? 'Hide the grades' : 'Show the grades'; pins3(); if (pinned) toast('Pink is poor, amber is fair, green is good. Red has a comment.'); };
@@ -452,7 +457,7 @@ function hint() {
   const t = sel && thing(sel), h = $('hint'), touch = matchMedia('(pointer:coarse)').matches;
   $('fix').hidden = !wait; if (!wait) $('f-no').hidden = true;
   h.textContent = marking ? `${touch ? 'Tap' : 'Click'} what is missing or wrong in the photo, or drag a box round it. ${touch ? 'Two fingers move and zoom.' : 'The wheel zooms, and a right drag moves the photo.'}`
-    : wait ? (touch ? 'Now tap that building on the map, or say where it is:' : 'Now click that building on the map, or say where it is:')
+    : wait ? `Now ${touch ? 'tap' : 'click'} that building ${shown ? 'in the 3D view' : 'on the map'}, or say where it is:`
     : t && cur && !links.has(`${cur}_${sel}`) ? `${shown ? 'Now' : `Drag from ${called(t)} to the photo, or`} ${touch ? 'tap' : 'click'} it in the photo.`
     : shown ? 'Pick a building in the 3D view, then where it is in the photo.' : 'Drag from a building, or from any point on the map, to where it is in the photo. For a whole view at once, go to 3D and line the photo up.';
 }
@@ -462,8 +467,8 @@ function join(id, at) {
   if (!ready) return toast('Not connected yet, so nothing can be saved.');
   const key = `${cur}_${id}`, was = bare(links.get(key)), t = thing(id);
   undos.push([key, was]);
-  put(key, { photo: cur, thing: id, label: called(t), x: +at[0].toFixed(5), y: +at[1].toFixed(5), note: was?.note || '', at: was?.at || Date.now() }).catch(failed);
-  sel = null; active = key; card(); hint(); pins(); draw();
+  put(key, { photo: cur, thing: id, label: called(t), x: +at[0].toFixed(5), y: +at[1].toFixed(5), ...(picked?.id === id && { on: picked.at }), note: was?.note || '', at: was?.at || Date.now() }).catch(failed);
+  sel = picked = null; active = key; card(); hint(); pins(); draw();
   if (t.k === 'spot' && !was) { $('info').open = true; info(); document.querySelector('#links .act input')?.focus(); }
 }
 function undo() {
@@ -495,14 +500,19 @@ function inPhoto(cx, cy) { const p = photos.get(cur); if (!p) return null; const
 const pinAt = (l) => { const p = photos.get(cur); return [shot.x + l.x * p.w * shot.k, shot.y + l.y * p.h * shot.k]; };
 let pinDrag = null;
 function pins() {
-  const all = cur ? of(cur) : [], host = $('pins'); if (pinDrag) return;
+  const all = cur ? of(cur).filter((l) => arrows || l.id === active) : [], host = $('pins'); $('arrows').hidden = !cur; if (pinDrag) return;
   while (host.children.length > all.length + (wait ? 1 : 0)) host.lastChild.remove();
   all.forEach((l, i) => {
-    let b = host.children[i]; if (!b) { b = make('button'); host.append(b); }
-    const [x, y] = pinAt(l); b.className = `pin${l.id === active ? ' act' : ''}`; b.textContent = i + 1; b.dataset.id = l.id; b.title = l.note || called(thing(l.thing)); b.style.left = `${x}px`; b.style.top = `${y}px`;
+    const what = l.note || called(thing(l.thing)); let b = host.children[i]; if (!b) { b = make('button'); host.append(b); }
+    const [x, y] = pinAt(l); b.className = `pin${l.id === active ? ' act' : ''}`; b.dataset.id = l.id; b.title = what; b.ariaLabel = `Arrow to ${what}`; b.style.left = `${x}px`; b.style.top = `${y}px`;
   });
-  if (wait) { let b = host.children[all.length]; if (!b) { b = make('button'); host.append(b); } const [x, y] = pinAt({ x: wait[0], y: wait[1] }); b.className = 'pin wait'; b.textContent = '?'; b.dataset.id = ''; b.style.left = `${x}px`; b.style.top = `${y}px`; }
+  if (wait) { let b = host.children[all.length]; if (!b) { b = make('button'); host.append(b); } const [x, y] = pinAt({ x: wait[0], y: wait[1] }); b.className = 'pin wait'; b.dataset.id = ''; b.title = b.ariaLabel = 'Waiting for its building'; b.style.left = `${x}px`; b.style.top = `${y}px`; }
 }
+
+// The arrows, all of them or only the one just made or picked out, which always shows. The one being drawn does too.
+let arrows = kept('arrows') !== false;
+const showArrows = () => { $('arrows').classList.toggle('on', arrows); $('arrows').setAttribute('aria-pressed', arrows); };
+$('arrows').onclick = () => { arrows = !arrows; kept('arrows', arrows); if (!arrows) active = null; showArrows(); pins(); info(); draw(); }; showArrows();
 
 // ---- marks on the photo: what Andy's comments are on. With the photo lined up, each shows at the same place in the 3D view too.
 let marking = false, drawing = null; // whether a click marks a spot, and the box being drawn
@@ -586,7 +596,7 @@ const letGo = (e) => {
 stage.addEventListener('pointerup', letGo); stage.addEventListener('pointercancel', letGo);
 function zoomPhoto(f, x, y) { const k = Math.min(Math.max(shot.fit * 12, 4), Math.max(shot.fit, shot.k * f)); shot.x = x - (x - shot.x) * k / shot.k; shot.y = y - (y - shot.y) * k / shot.k; shot.k = k; place(); }
 stage.addEventListener('wheel', (e) => { e.preventDefault(); zoomPhoto(Math.exp(-e.deltaY * (e.deltaMode ? 0.05 : 0.0018)), ...local(e, stage)); }, { passive: false });
-function light(id) { active = active === id ? null : id; sel = null; card(); if (active) { const t = thing(links.get(id).thing), x = sx(t.c[0]), y = sy(t.c[1]); if (view.k < 0.5 || x < 20 || y < 20 || x > canvas.clientWidth - 20 || y > canvas.clientHeight - 20) flyTo([t], 60); } pins(); info(); draw(); }
+function light(id) { active = active === id ? null : id; sel = null; card(); if (active) { const t = thing(links.get(id).thing), x = sx(t.c[0]), y = sy(t.c[1]); if (laid) { /* the 3D view is in use, and stays where it is */ } else if (view.k < 0.5 || x < 20 || y < 20 || x > canvas.clientWidth - 20 || y > canvas.clientHeight - 20) flyTo([t], 60); } pins(); info(); draw(); }
 function lens() {
   const at = drag.touch && inPhoto(drag.x, drag.y), el = $('lens'); el.hidden = !at; if (!at) return;
   const p = photos.get(cur), k = Math.max(shot.k * 2.2, 0.5), b = work.getBoundingClientRect(), up = drag.y - b.top > 170 ? -96 : 96;
@@ -594,17 +604,25 @@ function lens() {
   el.style.backgroundImage = `url("${blob(p.asset)}")`; el.style.backgroundSize = `${p.w * k}px ${p.h * k}px`; el.style.backgroundPosition = `${63 - at[0] * p.w * k}px ${63 - at[1] * p.h * k}px`;
 }
 
-// The lines. An end that is out of sight stops at the edge of its pane.
+// The arrows: from each point of the photo to what it shows, on the map or in the 3D view, whichever is up. An end that is out of sight stops at the edge of its pane; behind the viewer there is none.
+let tip = null, wired = ''; // the pointer, and the arrows as they were last drawn
 function paintWires() {
-  const svg = $('wires'); if (shown || !cur || !photos.has(cur) || !map) return svg.replaceChildren();
-  const o = work.getBoundingClientRect(), m = canvas.getBoundingClientRect(), s = box(), lim = (v, a, b) => Math.min(b, Math.max(a, v)), out = [];
-  const wire = (a, b, on) => { for (const [c, w] of [['#fff', on ? 7 : 3.5], [on ? '#e0a800' : 'var(--have)', on ? 4 : 1.8]]) { const p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); p.setAttribute('d', `M${a}L${b}`); p.setAttribute('style', `stroke:${c};stroke-width:${w};opacity:${on ? 1 : active ? 0.25 : 0.75}`); out.push(p); } };
-  const onMap = (t) => [lim(sx(t.c[0]), 2, m.width - 2) + m.left - o.left, lim(sy(t.c[1]), 2, m.height - 2) + m.top - o.top];
-  const all = of(cur).sort((a, b) => (a.id === active) - (b.id === active));
-  for (const l of all) { const [x, y] = pinAt(pinDrag?.id === l.id ? { x: pinDrag.at[0], y: pinDrag.at[1] } : l); wire(onMap(thing(l.thing)), [lim(x, 0, s.width) + s.left - o.left, lim(y, 0, s.height) + s.top - o.top], l.id === active); }
-  if (drag) wire(onMap(thing(drag.id)), [drag.x - o.left, drag.y - o.top], true);
-  svg.replaceChildren(...out);
+  const svg = $('wires'), all = cur && photos.has(cur) && map && !marking && !(shown && (!world || away)) ? of(cur).sort((a, b) => (a.id === active) - (b.id === active)) : [], out = [];
+  if (all.length || cur && map && (drag || sel || wait)) {
+    const o = work.getBoundingClientRect(), m = (shown ? $('world') : canvas).getBoundingClientRect(), s = box(), lim = (v, a, b) => Math.min(b, Math.max(a, v));
+    const into = (r, x, y) => [lim(x, 2, r.width - 2) + r.left - o.left, lim(y, 2, r.height - 2) + r.top - o.top], over = (r) => tip && tip[0] > r.left && tip[0] < r.right && tip[1] > r.top && tip[1] < r.bottom;
+    const there = (t, on) => { if (!shown) return into(m, sx(t.c[0]), sy(t.c[1])); const at = world?.see(t.i, t.c, on); return at && into(m, at[0] * m.width, at[1] * m.height); };
+    const here = (at) => into(s, ...pinAt({ x: at[0], y: at[1] })), free = () => [tip[0] - o.left, tip[1] - o.top];
+    const wire = (a, b, on) => { if (!a || !b) return; const [line, head] = arrow(a, b, on ? 16 : 11), c = on ? '#e0a800' : 'var(--have)'; out.push(`<g style="opacity:${on || !active ? 0.95 : 0.35}"><path d="${line}" stroke="#fff" stroke-width="${on ? 5.5 : 3.5}"/><path d="${head}" fill="#fff" stroke="#fff" stroke-width="3"/><path d="${line}" stroke="${c}" stroke-width="${on ? 3 : 1.6}"/><path d="${head}" fill="${c}"/></g>`); };
+    for (const l of all) { const moving = pinDrag?.id === l.id; if (arrows || moving || l.id === active) wire(here(moving ? pinDrag.at : [l.x, l.y]), there(thing(l.thing), l.on), moving || l.id === active); }
+    if (drag) wire([drag.x - o.left, drag.y - o.top], there(thing(drag.id)), true); // drawn from the map
+    else if (sel && over(s) && !marking) wire(free(), there(thing(sel), picked?.at), true); // its building is chosen: to where the pointer is in the photo
+    else if (wait && over(m)) wire(here(wait), free(), true); // its place in the photo is chosen: to where the pointer is among the buildings
+  }
+  const now = out.join(''); if (now !== wired) svg.innerHTML = wired = now;
 }
+for (const e of ['pointermove', 'pointerdown']) work.addEventListener(e, (ev) => { tip = ev.pointerType === 'mouse' || ev.buttons ? [ev.clientX, ev.clientY] : null; if (cur && (sel || wait)) draw(); });
+work.addEventListener('pointerleave', () => { tip = null; if (sel || wait) draw(); });
 
 // ---- the lists
 let many = 10;
@@ -670,9 +688,9 @@ function info() {
   const from = /^https?:\/\/\S+$/i.test(p.link || '') ? p.link : ''; $('source').hidden = !from; if (from) { $('source').href = from; $('source').textContent = `Open where it came from (${new URL(from).hostname})`; }
   $('year').placeholder = p.taken ? p.taken.slice(0, 4) : 'about 1985'; $('exif').textContent = p.taken && !p.year ? `Taken as ${p.taken.slice(0, 4)}, from the file's date of ${p.taken}. Type another year if that is only when it was scanned.` : '';
   if ($('links').contains(document.activeElement) && document.activeElement.tagName === 'INPUT') return;
-  $('links').replaceChildren(...all.map((l, i) => {
+  $('links').replaceChildren(...all.map((l) => {
     const t = thing(l.thing), note = make('input', { value: l.note || '', placeholder: t.k === 'spot' ? 'What is it?' : 'Note', ariaLabel: `Note about ${called(t)}`, onchange: () => { const now = links.get(l.id); if (now) put(l.id, { ...bare(now), note: note.value.trim() }).catch(failed); } });
-    return make('li', { className: l.id === active ? 'act' : '' }, make('button', { className: 'n', textContent: i + 1, ariaLabel: `Show line ${i + 1}`, onclick: () => light(l.id) }), make('span', { textContent: called(t) }), note, make('button', { className: 'x', textContent: '×', ariaLabel: `Remove line ${i + 1}`, onclick: () => { undos.push([l.id, bare(links.get(l.id))]); if (active === l.id) active = null; put(l.id, null).catch(failed); } }));
+    return make('li', { className: l.id === active ? 'act' : '' }, make('button', { className: 'n', ariaLabel: `Show the arrow to ${called(t)}`, onclick: () => light(l.id) }), make('span', { textContent: called(t) }), note, make('button', { className: 'x', textContent: '×', ariaLabel: `Remove the arrow to ${called(t)}`, onclick: () => { undos.push([l.id, bare(links.get(l.id))]); if (active === l.id) active = null; put(l.id, null).catch(failed); } }));
   }));
 }
 let saving; const save = (f, v) => { const id = cur, p = photos.get(id); if (!p || !ready || (p[f] || '') === v) return; photos.set(id, { ...p, [f]: v }); db.doc(`photos/${id}`).update({ [f]: v }).catch(failed); changed(); };
@@ -687,7 +705,7 @@ function show(id) {
 function open(id) { const to = photos.get(id).view; passing = shown && !!to; show(id); passing = false; if (to) return lineup(id); const on = of(id).map((l) => thing(l.thing)); if (on.length) flyTo(on, 60); }
 let armed = false;
 $('del').onclick = async () => {
-  if (!armed) { armed = true; const n = of(cur).length; $('del').textContent = n ? `Delete the photo and its ${n} line${n > 1 ? 's' : ''} for good?` : 'Delete it for good?'; return; }
+  if (!armed) { armed = true; const n = of(cur).length; $('del').textContent = n ? `Delete the photo and its ${n} arrow${n > 1 ? 's' : ''} for good?` : 'Delete it for good?'; return; }
   const id = cur, p = photos.get(id), mine = [...links.values()].filter((l) => l.photo === id);
   try { for (const l of mine) await db.doc(`links/${l.id}`).delete(); await db.doc(`photos/${id}`).delete(); if (covers.has(id)) await db.doc(`covers/${id}`).delete(); for (const a of [p.asset, p.thumb]) await assets?.delete(a).catch(() => {}); } catch (e) { failed(e); }
 };
@@ -797,13 +815,13 @@ addEventListener('hashchange', follows);
 
 // Each link opens the page afresh, so the 3D view is put back as it was left: whether it was up, and where it looked from. `opening` stays set if it never came up, and then it is not tried again.
 async function back() {
-  const last = kept('place'); if (last?.eye?.length === 6 && last.eye.every(Number.isFinite) && last.shown && !shown && !kept('opening')) {
+  const last = kept('place'); draft = last?.draft?.eye?.length === 6 && last.draft.eye.every(Number.isFinite) ? last.draft : null; if (last?.eye?.length === 6 && last.eye.every(Number.isFinite) && last.shown && !shown && !kept('opening')) {
     kept('opening', true); await three(true, null); if (world && shown) world.stand(last.eye);
   }
   kept('opening', false); setInterval(stay, 1000); addEventListener('pagehide', stay);
 }
 let stood = '';
-function stay() { if (shown && !world) return; const now = { shown, eye: world ? world.where() : kept('place')?.eye }, s = JSON.stringify(now); if (s !== stood) { stood = s; kept('place', now); } }
+function stay() { if (shown && !world) return; const now = { shown, eye: world ? world.where() : kept('place')?.eye, draft: laid && byHand ? { id: laid, eye: world.where(), lens: +$('l-lens').value, was: laidAt } : draft }, s = JSON.stringify(now); if (s !== stood) { stood = s; if (laid && byHand) now.draft.at = Date.now(); kept('place', now); } }
 document.fonts?.ready.then(draw);
 loadMap().catch(() => { $('total').textContent = 'The map did not load. Reload the page to try again.'; toast($('total').textContent, true); });
 connect().catch(failed);
