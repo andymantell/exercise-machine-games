@@ -132,7 +132,7 @@ summary{padding:9px 12px;cursor:pointer;font-weight:700}
 <div id="key"><div><i style="background:var(--miss)"></i>no photo yet</div><div><i style="background:var(--have)"></i>a wall clear in a photo</div><div><i style="background:var(--part)"></i>only its colours or roof</div><div><i style="background:linear-gradient(var(--miss) 0 5px,var(--have) 5px)"></i>close in: a red wall is in no photo</div><div><i style="background:var(--other)"></i>read off a 360 or a book</div><div><i style="background:var(--hid)"></i>no photo, and no boat sees it</div><div>© OpenStreetMap contributors</div></div>
 <div id="key2" hidden><div><i style="background:#b2183c"></i>no photo</div><div><i style="background:#f08228"></i>only far off</div><div><i style="background:#fad75a"></i>fair</div><div><i style="background:#3c9646"></i>close enough for paths and boulders</div></div>
 <div id="lay" hidden><p id="l-how"></p>
-<label>Photo<input id="l-see" type="range" min="0" max="100" value="0"></label><label>Zoom of the lens<input id="l-lens" type="range" min="8" max="94" step="0.1" value="50"></label>
+<label>Photo<input id="l-see" type="range" min="0" max="100" value="0"></label><label>Zoom of the lens<input id="l-lens" type="range" min="8" max="94" step="0.1" value="50"></label><label><span>Tide: <output id="l-high" for="l-tide"></output></span><input id="l-tide" type="range" min="-3" max="3" step="0.1" value="0"></label>
 <div id="l-pin" hidden><label>Height of the point<input id="l-up" type="range" min="0" max="20" step="0.25" value="1.5"></label></div>
 <div class="row"><button id="l-save" class="main">Save and tell Claude</button><button id="l-free" hidden></button><button id="l-stop">Cancel</button></div></div>
 <div id="card" hidden></div>

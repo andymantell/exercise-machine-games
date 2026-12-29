@@ -222,6 +222,7 @@ export async function createWorld(host, { say, onPick, onPhoto }) {
     },
     // The sea and the sun as they were for a photo ({ date, time, tide }), or as they come.
     asAt(when) { const c = { ...CONDITIONS.calm, ...when }, key = JSON.stringify(c); if (key !== now) { now = key; return sea.setConditions(c); } },
+    get tide() { return sea.conditions.tide.level; },
     inYear(y = new Date().getFullYear()) { ctx.year = y; }, // what stands, and which boats lie in the harbour, as in that year
     // To a photo's own camera, `eye` and its lens `deg`: moving, turning and zooming all together, over the top of what lies between. then(): on arrival, or if stopped.
     fly(eye, deg, then) {
