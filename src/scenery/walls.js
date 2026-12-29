@@ -4,7 +4,7 @@ import { lin } from './buildings.js';
 import { LAYER } from './textures.js';
 
 // Field walls are grey with lichen and half grown over, and their tops are turf and ivy: from the air they are darker than the fields.
-const DRY = { layer: LAYER.rubble, color: lin(0x827d6c) }, TOP = { layer: LAYER.rubble, color: lin(0x5d6440) }, FACED = { layer: LAYER.squared, color: lin(0xb9ac97) }, CAP = { layer: LAYER.concrete, color: lin(0xa39c8d) };
+const DRY = { layer: LAYER.dry, color: lin(0x827d6c) }, TOP = { layer: LAYER.dry, color: lin(0x5d6440) }, FACED = { layer: LAYER.squared, color: lin(0xb9ac97) }, CAP = { layer: LAYER.concrete, color: lin(0xa39c8d) };
 
 export function addWall(m, row) {
   const faced = row[0] === 1, P = [];

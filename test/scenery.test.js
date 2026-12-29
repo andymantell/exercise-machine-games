@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { addBuilding, addBuildings, COVERS, meshCells, unpack, WALLS } from '../src/scenery/buildings.js';
 import { addLandmarks, LANDMARKS } from '../src/scenery/landmarks.js';
 import { Mesh } from '../src/scenery/mesh.js';
@@ -167,4 +167,11 @@ test('grass: every tuft is in one slice, and only slices the eye faces are drawn
     const k = sliceOf(i, j); assert.ok(k >= 0 && k < 16);
     if (f.containsPoint(p.set(100 + i * 0.21, 3.5, -200 + j * 0.21))) assert.ok(seen[k], `${i}, ${j} is in view but not drawn`);
   }
+});
+
+test('every wall and roof layer but greenhouse glass has a scanned surface, and the light one', async () => {
+  const facts = JSON.parse(readFileSync(new URL('../public/scenery/scans/scans.json', import.meta.url))), { LAYER, makeTextures } = await import('../src/scenery/textures.js');
+  const names = Object.keys(LAYER); assert.deepEqual(names.filter((n) => !facts[n]), ['glasshouse']);
+  for (const n of Object.keys(facts)) { assert.ok(facts[n].size.every((v) => v > 0.5 && v < 10), n); assert.ok(facts[n].deep >= 0 && facts[n].deep < 0.1, n); for (const k of 'cs') assert.ok(existsSync(new URL(`../public/scenery/scans/${n}-${k}.webp`, import.meta.url)), n); }
+  const { image } = makeTextures(32); assert.equal(image.depth, names.length); assert.deepEqual(Object.values(LAYER), names.map((_, i) => i));
 });

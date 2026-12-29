@@ -1,6 +1,11 @@
 // The one material every built thing uses: stone, slate and boards from the texture array, and windows and doors drawn
 // on the walls by rule, so a cottage costs its walls and roof and nothing more. Lit, shadowed and hazed by three.js.
+// There are two of it. sceneryMaterial(env, textures) is light, for phones. Given scans as well (scans.js) it is physically based, for machines with
+// power to spare: scanned colour, relief and roughness under the same looks, joints that sink in and shade each other, and the sky mirrored in glass.
 import * as THREE from 'three';
+import { mirror } from './close.js';
+import { SIDE } from './scans.js';
+import { LAYER } from './textures.js';
 
 const VARY = `
 varying vec2 vWall; varying vec2 vFace; varying vec4 vKind;`;
@@ -82,24 +87,101 @@ vec4 openings(vec2 p, vec2 face, float type, float seed, float door, vec2 px) {
   return vec4(pane, all - pane, 0.0, pane * smoothstep(h.y - 0.3, h.y, c.y));
 }`;
 
-export function sceneryMaterial(env, textures) {
-  const m = new THREE.MeshLambertMaterial({ vertexColors: true });
+// With scans: the surface at a point of a wall. A tile repeats every few metres, so a second one, slid along its courses, shows through in patches; which
+// of the two is on top goes by height too, so the change falls in the joints. Where one is laid over all kinds of stone (loose), it slides up as well.
+const SCAN = `
+uniform mediump sampler2DArray uScanColour; uniform mediump sampler2DArray uScanShape; uniform vec3 uScanSize[LAYERS]; uniform vec3 uLevel[LAYERS]; uniform vec3 uSunDir;
+struct Skin { vec3 colour; vec2 lean; float rough; float open; };
+vec4 gAlong; // the pixel's reach in tiles, the way three.js counts it: taken once, as the look-ups slide
+float relief(vec2 q, float layer) { return textureGrad(uScanColour, vec3(q, layer), gAlong.xy, gAlong.zw).a; }
+Skin skin(vec2 q, vec2 slid, float two, float layer) {
+  vec4 c = textureGrad(uScanColour, vec3(q, layer), gAlong.xy, gAlong.zw), s = textureGrad(uScanShape, vec3(q, layer), gAlong.xy, gAlong.zw);
+  if (two > 0.0) {
+    vec4 c2 = textureGrad(uScanColour, vec3(q + slid, layer), gAlong.xy, gAlong.zw), s2 = textureGrad(uScanShape, vec3(q + slid, layer), gAlong.xy, gAlong.zw);
+    float k = smoothstep(0.4, 0.6, two + (c2.a - c.a) * 0.35); c = mix(c, c2, k); s = mix(s, s2, k);
+  }
+  return Skin(c.rgb * 2.0, s.xy * 2.0 - 1.0, s.z, s.w);
+}`;
+
+// The mean of what the light material makes of each layer, so that a look keeps the brightness it was judged by.
+function levels(textures) {
+  const { data, width, height, depth } = textures.image, out = [], n = width * height * 4;
+  for (let l = 0; l < depth; l++) {
+    const sum = [0, 0, 0]; let count = 0;
+    for (let i = l * n; i < (l + 1) * n; i += 4 * 37) {
+      const b = (data[i] / 255) * 1.275, g = data[i + 1] / 255, rust = l === LAYER.rubble || l === LAYER.dry ? [0.86 + 0.31 * g, 0.96 + 0.02 * g, 1.08 - 0.3 * g] : [1, 1, 1];
+      [0.93 + 0.14 * g, 0.98 + 0.03 * g, 1.08 - 0.18 * g].forEach((t, k) => { sum[k] += b * t * rust[k]; }); count++;
+    }
+    out.push(new THREE.Vector3(...sum.map((v) => v / count)));
+  }
+  return out;
+}
+
+const AXES = `vec3 dpx = dFdx(-vViewPosition), dpy = dFdy(-vViewPosition); vec2 dx = dFdx(vWall), dy = dFdy(vWall);
+          float det = dx.x * dy.y - dx.y * dy.x; bool laid = abs(det) > 1e-9; float turn = sign(det);
+          vec3 T = laid ? normalize((dpx * dy.y - dpy * dx.y) * turn) : vec3(1.0, 0.0, 0.0), B = laid ? normalize((dpy * dx.x - dpx * dy.x) * turn) : vec3(0.0, 1.0, 0.0);`;
+
+// Glass is nearly a mirror, each pane leaning a hair its own way; frames and doors are painted.
+const PANE = `
+          rough = mix(rough, 0.45, clamp(o.y + o.z, 0.0, 1.0)); open = mix(open, 1.0, smoothed); lit = mix(lit, 1.0, smoothed);
+          if (o.x > 0.0) { rough = mix(rough, 0.03, o.x); sheen = o.x; vec2 pane = vKind.y > 6.5 ? vec2(s, floor(vFace.x * 20.0 + 0.5)) : floor(vWall / vec2(0.62, 0.8)); tex.ba += (vec2(hash1(pane.x + pane.y * 7.1), hash1(pane.y + pane.x * 3.7 + 2.0)) - 0.5) * 0.02 * o.x; }`;
+
+const STONE = `
+        vec4 tex = texture(uStone, vec3(vWall * 0.25, floor(vKind.x + 0.5)));
+        vec3 stone = vColor.rgb * tex.r * 1.275 * mix(vec3(0.93, 0.98, 1.08), vec3(1.07, 1.01, 0.9), tex.g);
+        if (vKind.x < 0.5 || vKind.x > 11.5) stone *= mix(vec3(0.86, 0.96, 1.08), vec3(1.17, 0.98, 0.78), tex.g); // field stone runs from grey through buff to rust`;
+
+const SCANNED = `
+        ${AXES}
+        int layer = int(vKind.x + 0.5); vec3 size = uScanSize[layer]; vec2 at = vWall; vec4 tex = vec4(0.0, 0.0, 0.5, 0.5);
+        float rough = 0.85, open = 1.0, lit = 1.0, sheen = 0.0; vec3 stone;
+        if (size.x > 0.0) {
+          vec2 q = vWall / size.xy; gAlong = vec4(dx / size.xy, dy / size.xy);
+          float away = length(vViewPosition), wide = max(length(gAlong.xy), length(gAlong.zw)) * ${SIDE}.0;
+          bool loose = layer == ${LAYER.dry} || layer == ${LAYER.limewash} || layer == ${LAYER.render} || layer == ${LAYER.concrete};
+          float two = layer == ${LAYER.sheet} ? 0.0 : texture(uStone, vec3(vWall * vec2(0.083, 0.061) + 0.17, 8.0)).r; two = smoothstep(0.60, 0.84, two); // sheets are pressed all alike
+          vec2 slid = vec2(0.437, loose ? 0.361 : 0.0);
+          // Joints sink in: walk the line of sight down to the stone. Near by only, and only as far as pixels can show it.
+          float sink = size.z * (1.0 - smoothstep(12.0, 30.0, away)) * (1.0 - smoothstep(1.0, 3.0, wide));
+          sink *= 1.0 - two; if (laid && sink > 0.0005) {
+            vec3 V = normalize(vViewPosition), N0 = normalize(vNormal); vec3 ray = vec3(dot(V, T), dot(V, B), max(dot(V, N0), 0.25));
+            vec2 slope = -ray.xy / ray.z * sink / size.xy; float n = 14.0, d = 0.0, h = 1.0 - relief(q, vKind.x), d0 = 0.0, h0 = h;
+            for (int i = 0; i < 14 && d < h; i++) { d0 = d; h0 = h; d += 1.0 / n; h = 1.0 - relief(q + slope * d, floor(vKind.x + 0.5)); }
+            float back = (h0 - d0) / max((h0 - d0) + (d - h), 1e-4); d = mix(d0, d, clamp(back, 0.0, 1.0)); q += slope * d; at = q * size.xy;
+            vec3 S = (viewMatrix * vec4(uSunDir, 0.0)).xyz; vec3 sun = vec3(dot(S, T), dot(S, B), dot(S, N0)); // and up again to the sun, for the shade stones throw on their joints
+            if (sun.z > 0.02) {
+              vec2 climb = sun.xy / max(sun.z, 0.15) * sink / size.xy; float deepest = 0.0;
+              for (int i = 1; i <= 6; i++) { float t = float(i) / 6.0; deepest = max(deepest, (d - t * d) - (1.0 - relief(q + climb * d * t, floor(vKind.x + 0.5)))); }
+              lit = 1.0 - 0.85 * smoothstep(0.02, 0.16, deepest) * (1.0 - smoothstep(12.0, 30.0, away));
+            }
+          }
+          Skin k = skin(q, slid, two, floor(vKind.x + 0.5));
+          stone = vColor.rgb * uLevel[layer] * k.colour; rough = mix(k.rough, max(k.rough, 0.82), smoothstep(1.0, 8.0, wide)); /* what is too fine to see still scatters */ open = k.open; tex.ba = k.lean * 0.5 + 0.5;
+        } else {
+          tex = texture(uStone, vec3(vWall * 0.25, floor(vKind.x + 0.5)));
+          stone = vColor.rgb * tex.r * 1.275 * mix(vec3(0.93, 0.98, 1.08), vec3(1.07, 1.01, 0.9), tex.g); if (layer == ${LAYER.glasshouse}) rough = 0.2;
+        }`;
+
+export function sceneryMaterial(env, textures, scans = null) {
+  const m = scans ? new THREE.MeshStandardMaterial({ vertexColors: true, metalness: 0 }) : new THREE.MeshLambertMaterial({ vertexColors: true });
+  if (scans) mirror(m, env);
+  const sky = scans ? m.onBeforeCompile : null; if (scans) m.customProgramCacheKey = () => 'scenery scanned';
+  const known = scans ? levels(textures) : null;
   m.onBeforeCompile = (s) => {
-    Object.assign(s.uniforms, { uStone: { value: textures }, uSkyHorizon: env.uniforms.uSkyHorizon, uSkyTop: env.uniforms.uSkyTop });
+    sky?.(s);
+    Object.assign(s.uniforms, { uStone: { value: textures }, uSkyHorizon: env.uniforms.uSkyHorizon, uSkyTop: env.uniforms.uSkyTop, ...(scans ? { ...scans, uLevel: { value: known }, uSunDir: env.uniforms.uSunDir } : {}) });
     s.vertexShader = s.vertexShader
       .replace('#include <common>', `#include <common>\nattribute vec2 face; attribute vec4 kind;${VARY}`)
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvWall = uv; vFace = face; vKind = kind;');
     s.fragmentShader = s.fragmentShader
-      .replace('#include <common>', `#include <common>${VARY}${FRAG}`)
+      .replace('#include <common>', `#include <common>${VARY}${FRAG}${scans ? SCAN.replaceAll('LAYERS', known.length) : ''}`)
       .replace('#include <color_fragment>', `
-        vec4 tex = texture(uStone, vec3(vWall * 0.25, floor(vKind.x + 0.5)));
-        vec3 stone = vColor.rgb * tex.r * 1.275 * mix(vec3(0.93, 0.98, 1.08), vec3(1.07, 1.01, 0.9), tex.g);
-        if (vKind.x < 0.5) stone *= mix(vec3(0.86, 0.96, 1.08), vec3(1.17, 0.98, 0.78), tex.g); // field stone runs from grey through buff to rust
+${scans ? SCANNED : STONE}
         if (vKind.y < 0.5 && vKind.z > 0.5 && (abs(vKind.x - 4.0) < 0.5 || abs(vKind.x - 8.0) < 0.5)) {
           float up = inverseTransformDirection(normalize(vNormal), viewMatrix).y;
           if (up > 0.25) stone = weathered(stone, vWall, floor(vKind.z + 0.5), up);
         }
-        if (vKind.y < 5.5 && (vKind.x < 3.5 || abs(vKind.x - 10.0) < 0.5)) stone = stained(stone, vWall, floor(vKind.z + 0.5), abs(vKind.x - 2.5) < 0.6);
+        if (vKind.y < 5.5 && (vKind.x < 3.5 || abs(vKind.x - 10.0) < 0.5 || vKind.x > 11.5)) stone = stained(stone, vWall, floor(vKind.z + 0.5), abs(vKind.x - 2.5) < 0.6);
         vec2 px = max(fwidth(vWall), vec2(1e-4));
         float shine = 0.0;
         if (vKind.y > 0.5) {
@@ -114,10 +196,12 @@ export function sceneryMaterial(env, textures) {
             room = mix(room, vec3(0.3, 0.29, 0.26) * fold * (1.0 - 0.6 * o.w), cloth);
           }
           stone = mix(stone, room, o.x); shine = o.x * (1.0 - 0.7 * o.w);
-          tex.ba = mix(tex.ba, vec2(0.5), clamp(o.x + o.y, 0.0, 1.0));
-        }
+          float smoothed = clamp(o.x + o.y, 0.0, 1.0); tex.ba = mix(tex.ba, vec2(0.5), smoothed);
+${scans ? PANE : ''}        }
         diffuseColor.rgb = stone;`)
-      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = rough;')
+      .replace('#include <normal_fragment_maps>', scans ? `#include <normal_fragment_maps>
+        if (laid) { vec2 lean = tex.ba * 2.0 - 1.0; normal = normalize(normal * sqrt(max(0.05, 1.0 - dot(lean, lean))) + T * lean.x + B * lean.y); }` : `#include <normal_fragment_maps>
         { // lean the normal by the texture's, on axes taken from how the wall's metres run across the screen
           vec3 dpx = dFdx(-vViewPosition), dpy = dFdy(-vViewPosition); vec2 dx = dFdx(vWall), dy = dFdy(vWall);
           float det = dx.x * dy.y - dx.y * dy.x;
@@ -127,14 +211,20 @@ export function sceneryMaterial(env, textures) {
             normal = normalize(normal + (T * lean.x + B * lean.y) * 1.2);
           }
         }`)
+      .replace('#include <lights_physical_fragment>', `#include <lights_physical_fragment>
+        material.specularColor = mix(material.specularColor, vec3(vKind.y > 6.5 ? 0.13 : 0.08), sheen);
+        material.specularF90 = mix(1.0, 0.25, smoothstep(0.4, 0.75, rough) * (1.0 - sheen)); // seen along it, a rough face hides its own glare`)
+      .replace('#include <aomap_fragment>', !scans ? '#include <aomap_fragment>' : `
+        reflectedLight.directDiffuse *= lit; reflectedLight.directSpecular *= lit; reflectedLight.indirectDiffuse *= open; reflectedLight.indirectSpecular *= mix(open * open, 1.0, sheen);`)
       .replace('#include <opaque_fragment>', `
+        ${scans ? 'shine = 0.0; float bounce = open;' : 'float bounce = 1.0;'}
         if (shine > 0.0) {
           vec3 V = normalize(vViewPosition), R = inverseTransformDirection(reflect(-V, normal), viewMatrix);
           float f0 = vKind.y > 6.5 ? 0.13 : 0.05, F = f0 + (1.0 - f0) * pow(1.0 - max(dot(normal, V), 0.0), 5.0);
           outgoingLight += mix(uSkyHorizon, uSkyTop, clamp(R.y, 0.0, 1.0)) * F * shine * (R.y > -0.05 ? 1.0 : 0.3);
         }
         // Light thrown back up by sand, granite and grass: warm, and what keeps a wall in shade from going blue.
-        outgoingLight += diffuseColor.rgb * vec3(1.0, 0.88, 0.7) * dot(uSkyHorizon, vec3(0.333)) * 0.42 * (1.0 - 0.6 * abs(inverseTransformDirection(normal, viewMatrix).y));
+        outgoingLight += diffuseColor.rgb * vec3(1.0, 0.88, 0.7) * dot(uSkyHorizon, vec3(0.333)) * 0.42 * bounce * (1.0 - 0.6 * abs(inverseTransformDirection(normal, viewMatrix).y));
         #include <opaque_fragment>`);
   };
   return m;
