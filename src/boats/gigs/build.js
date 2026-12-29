@@ -283,6 +283,8 @@ function rudder(lines, col, z) {
     pts.push(V(0, y, post - chord / 2)); w.push(chord); up.push(V(0, 0, 1));
   }
   m.paint(col.rudder).bar(pts, X, up, 0.026, (u) => w[Math.round(u * (w.length - 1))]);
+  if (col.rudderEdge) m.paint(col.rudderEdge).bar(pts.slice(0, -1).map((q, i) => V(0, q.y, q.z - w[i] / 2)), X, up.slice(0, -1), 0.03, 0.025);
+  m.paint(col.rudder);
   const ty = h + 0.14, tz = pts.at(-1).z;
   m.bar([V(-0.26, ty, tz), V(-0.1, ty + 0.012, tz), V(0.1, ty + 0.012, tz), V(0.26, ty, tz)], V(0, 0, 1), V(0, 1, 0), 0.06, 0.022);
   return { geometry: m.geometry(), yoke: V(0.24, ty, tz + z) };
@@ -298,8 +300,8 @@ function oarGeometry(col, inboard, length) {
   // The blade: narrow at the neck, widest near the tip, curved towards the stern so that it cups the water.
   const nx = 10, rows = [], sp = (u) => 0.055 * u * u, half = (u) => 0.018 + 0.072 * smooth(0, 0.75, u) - 0.012 * smooth(0.85, 1, u);
   for (let i = 0; i <= nx; i++) { const u = i / nx, x = x1 - blade + blade * u; rows.push([V(x, -half(u), -sp(u)), V(x, half(u), -sp(u))]); }
-  m.paint(col.blade);
   for (const f of [1, -1]) for (let i = 0; i < nx; i++) {
+    m.paint(col.tip && i < 3 ? '#c08a4e' : col.tip && i === nx - 1 ? col.tip : col.blade); // a blade with a painted tip is varnished at its neck
     const off = V(0, 0, f * 0.006), [a, b] = rows[i].map((v) => v.clone().add(off)), [d, c] = rows[i + 1].map((v) => v.clone().add(off));
     if (f > 0) m.quad(a, d, c, b); else m.quad(b, c, d, a);
   }
