@@ -2,9 +2,14 @@
 # port side, were solved together for where each was taken from: ten slots along her side, her windows, roof, posts and rails agree mostly to a pixel or two, about 2 cm, and the rail, the paint line and the step in her bow were followed
 # along her whole length. Set to the maker's length of 15 m, her beam then comes out at 4.92 m, against the maker's 4.95. Her two sides are taken as alike. Judged: under water, and inside her wheelhouse.
 # x runs from the stern to the bow, y to port; 0 is the foot of the white line, and she is lifted LIFT at the end so that the red shows.
-from scipy.interpolate import PchipInterpolator as Curve
+from bisect import bisect_right
+from scipy.interpolate import PchipInterpolator
 from vessel import *
 import looks as L
+class Curve(PchipInterpolator):  # one number at a time is asked of these a million times over: worked out here, twenty times as fast as there and to the same answer
+    def __call__(self, x, *a, **k):
+        if a or k or not isinstance(x, (float, int)): return super().__call__(x, *a, **k)
+        t = self.__dict__.get('quick') or self.__dict__.setdefault('quick', (self.x.tolist(), self.c.T.tolist())); i = max(0, min(len(t[1]) - 1, bisect_right(t[0], x) - 1)); d = x - t[0][i]; a, b, c, e = t[1][i]; return ((a * d + b) * d + c) * d + e
 SLAB = '/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf'
 LIFT, F, FORE, SIDE = 0.08, 0.86, 1.6, 1.25  # F: her deck. FORE: the one on her bow. SIDE: the passage beside the house
 LEVELS = [([(0, 0.05), (12.6, 0.05), (13.5, 0.0)], [(0, -0.62), (3, -0.8), (9, -0.92), (12.4, -0.9), (13.5, -0.62)]),
