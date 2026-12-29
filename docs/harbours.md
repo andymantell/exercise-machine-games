@@ -26,6 +26,10 @@ The kinds and their fittings are from photographs at sea level of August 1993 an
 - **Room.** `tools/harbours/layout.mjs` moves a boat up to 12 m, or leaves her out and says so, where she would swing into another, a quay, the ships' ways in, the lifeboats' way out or a
   race's finish. Eleven of the 211 are left out in the Pool, mostly round Star of Life's buoy.
 
+### Down to the seabed
+
+Every float, buoy and moored boat has a rope from under it to a sinker on the bed (`src/scenery/risers.js`; Andy, 2026-12-29: "mooring ropes should go to the bottom of the seabed"): the boats and empty floats here, the launches at home, the lifeboat's ring, the older lifeboats and Star of Life's buoy. The sinker lies to windward. The rope is long enough for the top of a spring tide, so it stands steep at high water and trails at low, and where the harbour dries it lies on the sand. How such a mooring is laid is general practice; the length, thickness, weed and sinker are judged, as no photograph of the ground tackle has been found.
+
 ## The launches' home moorings
 
 `HOMES` in `moorings.js`. 'Seen': she is on the photograph there. 'Likely': a boat like her is. 'Told': Andy, who knows the islands,

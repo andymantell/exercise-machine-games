@@ -56,7 +56,7 @@ export async function createScenery(ctx, geography) {
   const grass = geography.land && ctx.renderer ? await createGrass(ctx, geography, close.stands) : null; if (grass) group.add(grass.group);
   const bracken = grass && await createBracken(ctx, geography.heightAt, close.stands, stones); if (bracken) group.add(bracken.group);
   const moored = await createHarbour(ctx, geography.heightAt); group.add(moored.group);
-  const lifeboat = await createLifeboat(ctx); group.add(lifeboat.group);
+  const lifeboat = await createLifeboat(ctx, geography.heightAt); group.add(lifeboat.group);
   // The scanned surfaces come once this machine has shown it has power to spare, and go again if it turns out not to.
   let rich = null, richGround = null, asked = null; const hand = !ctx.query?.get('detail') && globalThis.matchMedia?.('(pointer: coarse)').matches; // phones keep the light one: these are 11 MB to fetch and 140 MB on the graphics card
   let land = ground;

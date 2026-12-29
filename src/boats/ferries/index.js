@@ -121,6 +121,11 @@ const SEAKING = { helm: [0.52, 0.14, 13.25 - 8.685, 0, 1], seats: [
   ...[-0.66, 0.3, 0.8].map((x) => [x, 0.875, 6.3 - 8.685, Math.PI, 0]), ...[-0.85, -0.45].map((x) => [x, 0.875, 7.8 - 8.685, 0, 0]), ...[1.2, -1.2].map((x) => [x, 0.58, 8.4 - 8.685, 0, 0]),
   ...[9.2, 9.8, 10.4].map((at) => [0.25, 0.72, at - 8.685, 1.57, 0]), ...[-0.85, 0.8].map((x) => [x, 0.58, 1.9 - 8.685, 0, 0]),
 ] };
+// The brown Commodore's: on the benches down both sides of her well, facing in, and down the middle, facing out; the helmsman stands at the wheel, to starboard. The benches are judged from how high people sat in the 1990s
+const COMMODORE = { helm: [-0.62, 0.26, 9.45 - 6.24, 0, 1], seats: [
+  ...[1.6, 2.15, 2.7, 3.25, 3.8, 4.35, 4.9, 5.45, 6.0, 6.55, 7.1, 7.6].flatMap((at) => [1, -1].map((s) => [(1.45 - 0.016 * (at - 3.8) ** 2) * s, 0.65, at - 6.24, -1.57 * s, 0])),
+  ...[3.6, 4.2, 4.8, 5.4, 6.0, 6.6].flatMap((at) => [1, -1].map((s) => [0.26 * s, 0.65, at - 6.24, 1.57 * s, 0])),
+] };
 const D = (length, beam, draught) => ({ length, beam, draught });
 
 export const FERRIES = [
@@ -137,9 +142,10 @@ export const FERRIES = [
       { from: 1993, to: 2007, name: 'blue, white band, red line, brown wood', url: 'models/close/enterprise-martins-lite.glb', fine: 'models/close/enterprise-martins.glb' },
       { from: 2008, to: 2015, name: 'white, brown wood, blue canvas', url: 'models/close/enterprise-blue-lite.glb', fine: 'models/close/enterprise-blue.glb' },
       { from: 2016, to: null, name: 'white, brown wood, white canvas edged in orange' }] },
-  ferry('commodore-brown', 'Commodore', null, null, "St Martin's", 1992, 1999, D(14.3, 3.9, 0.95), 'commodore-brown', [[1992, 1999, 'blue, white band, varnished wheelhouse']],
-    [RACE('PUDDI_018'), RACE('PUDDI_201'), RACE('DPEARCE_029')], ['dims', 'service'],
-    "The later Commodore, named by Andy and by a Scilly blog that met her at Falmouth in 2010. At the races in 1994 and in other 1990s photographs. Her years are set to follow New Britannic's."),
+  { ...ferry('commodore-brown', 'Commodore', null, null, "St Martin's", 1992, 1999, D(12.48, 3.6, 0.95), 'commodore-brown', [],
+    [RACE('PUDDI_018'), RACE('PUDDI_201'), RACE('DPEARCE_029'), 'http://scillywebcam.blogspot.com/2010/07/blog-post_27.html'], ['dims', 'service', 'model: her width, the benches and floor, inside her wheelhouse, and what is under water'],
+    "The later Commodore, named by Andy and by a Scilly blog that met her at Falmouth in 2010. At the races in 1994 and in other 1990s photographs. Drawn from four photographs solved together; her length is judged from the gigs beside her. Her years are set to follow New Britannic's."),
+    model: { url: 'models/close/commodore-brown-lite.glb', fine: 'models/close/commodore-brown.glb' }, seats: COMMODORE, liveries: [{ from: 1992, to: 1999, name: 'blue, white band, varnished wheelhouse' }] },
   { ...ferry('voyager', "Voyager of St Martin's", 1996, null, "St Martin's", 1996, null, D(16.9, 5.5, 1.1), 'voyager', [],
     ['https://www.geograph.org.uk/photo/5441087', 'https://www.geograph.org.uk/photo/5446180', 'https://www.flickr.com/photos/jhluxton/40766411973/', SIMPLON],
     ['dims', 'service.0.to', 'liveries.0.from', 'liveries.0.to', 'liveries.1.from', 'model: what is under water, and inside her cabin'],
