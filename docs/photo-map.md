@@ -7,8 +7,9 @@ and keeps comments about either as conversations with Claude.
 **The page:** <https://claude.ai/artifact/WpFY2NtJfVubnHzvBeuANj> (only Andy can open it). Its files are in `tools/photomap/page/`,
 and `npx vite build --config tools/photomap/vite.config.js` makes what is published, in `tools/photomap/dist/`.
 The page may hold 256 MiB in one version. The models came to that on 29 December 2026, so the build squeezes them with gzip (`squeeze` in `pack.mjs`) and
-leaves out the middle versions (`-mid.glb`); `page/squeezed.js` opens them as they load, and gives the full model where a middle one is asked for. That left it at
-252 MB of 268 the same day. Check with `du -sb tools/photomap/dist` before publishing.
+leaves out the middle versions (`-mid.glb`); `page/squeezed.js` opens them as they load, and gives the full model where a middle one is asked for.
+The build also halves the models' big shine pictures (roughness and metal, `lighter` in `pack.mjs`). That left it at 249 MB of the 268 the same day, tractors
+included. When that fills, the next thing to shrink is the 4096 colour pictures, which are 64 MB of it. Check with `du -sb tools/photomap/dist` before publishing.
 
 **The photos stay there.** This repo and the game are public and the photos are mostly other people's, so no photo, file name
 or note of Andy's comes here. Only the lines do: `tools/photomap/links.json`.
