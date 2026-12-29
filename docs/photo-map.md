@@ -22,7 +22,7 @@ Six collections in the page's own store, read with the artifact tools (`db_list`
 | `photos/<id>` | `no` (its number, shown as P24: given once, one more than the highest so far, and never changed; Andy calls photos by it), `asset`, `thumb` (ids of the stored pictures), `w`, `h`, `name`, `bytes`, `year` (Andy's words, such as "about 1985"), `note`, `taken` (the date in the file, which may be a scan's), `time` (the camera's clock, for the tide), `view`, `shot` (below), `credit` (whose it is, and the licence), `link` (where it came from), `status` (what Claude is doing with it, shown on the page as it changes) |
 | | and on a photo: `used` (`none`, `some` or `most` of its detail is in the model; empty counts as none) and `left` (what is still to take from it), which Claude keeps up to date as it works (Andy, 2026-12-28: every photo is meant to be looked at and have its detail taken); `extras` (`none`, `some` or `done`; empty counts as none) and `seen`, the same for incidental detail such as parked boats and stored kayaks (what counts: docs/scenery.md, "What to take from a photograph"), checked as a pass of its own; `fixes`, points of the photo whose place on the ground Andy has given: `x`, `y`, `at` (game metres), `up` (metres above the ground there), `rough` (metres it may be out by); `show`, what the 3D view is set to when the photo has no date of its own: `year`, and `tide` as { level, hour, range } |
 | `wants/<id>` | a link Andy gave for Claude to fetch: `url`, `at`, `status` |
-| `links/<photo>_<thing>` | `photo`, `thing`, `label`, `x`, `y`, `note`, `at` |
+| `links/<photo>_<thing>` | `photo`, `thing`, `label`, `x`, `y`, `note`, `at`, and `by`: `claude` for one Claude added. With no `by` it is Andy's: never change or delete those |
 | `covers/<photo>` | which buildings a lined-up photo shows, written by `covers.py` (below): `no`, `eye` (the view it was worked out for: the page ignores it if the photo has been lined up again), `things`: by building, how clear its north, east, south and west walls and its roof are, in tenths of a pixel to the metre |
 | `comments/<id>` | a conversation, as in the game: [debug-tools.md](debug-tools.md), "Answering one". `thing`, the building it is about, or null; `on`: `map`, `3d` or `photo`; `photo`, the one that was open; `eye`, the 3D view's camera and what it looked at (x y z each); `box`, what the game has there; `picture`; and on a photo `mark` and `told` (below) |
 | `reviews/<id>` | a place for Andy to look over, tick off or send back: "Andy's review queue" below |
@@ -33,7 +33,7 @@ Six collections in the page's own store, read with the artifact tools (`db_list`
 - The year is Andy's, or the one in `taken` where `year` is empty (Andy, 2026-12-27).
 - `view` is a whole photo lined up at once with the 3D view: `eye` as above, and `angle`, what the photo sees from top to bottom
   in degrees. The camera looks at the middle of the photo, with no lens distortion. `tilt`, if it is
-  there, is how far the camera leaned sideways, in degrees: the page turns the photo by that, and keeps the 3D view level. `by` is `you` for a view Andy saved, `claude` for
+  there, is how far the camera leaned sideways, in degrees (for a point `u` right and `up` above the middle of a level view, the photo has it at `u cos t + up sin t` across: tools that fit a view must save it with this sign): the page turns the photo by that, and keeps the 3D view level. `by` is `you` for a view Andy saved, `claude` for
   one fitted by the tools: the page calls the first "lined up roughly by you" until it is fitted (Andy, 2026-12-28). With no `by`, a photo with no `status` is Andy's. One saved before
   27 December 2026, 23:50, has `lens` (the angle of the whole pane), `pane` and `rect` (where the photo lay on it) instead.
 - A stitched panorama is not what one camera sees. Its `view` also has `round`: `face`, `tip`, `focal`, `stretch` from `lineup.py`. The page
@@ -133,6 +133,12 @@ over the laser survey, so what is behind other roofs or trees does not count. 5 
 read off P24 and P54. The map colours each building by it, draws the walls no photo shows in red when close in, and says the sides on the building's card. It also writes the
 table by area in [photos-wanted.md](photos-wanted.md). It is worked out, not looked at: trees are as in 2023, and an old photo is taken to show buildings that were not there yet.
 Lines drawn by hand now only count for photos that are not lined up.
+
+**Linking the buildings** (Andy, 2026-12-29: a step of its own, after lining up). Work out where each building falls in each lined-up photo, draw the outlines over the photo,
+and look at every one before saving it: put the point on the building itself where the outline is a little out, and leave it out if a hedge hides it, if it is too small to be
+sure of, or if the outline is so far out that it could be the house next door. Skip photos lined up roughly by Andy or marked rough. A link to a photo that is lined up again has
+to be looked at again. Then save both collections, one document to a line, and run `node tools/photomap/report.mjs photos.jsonl links.jsonl`.
+For the table by area above, run `covers.py` over photos fitted by Claude only: a rough view names the wrong walls.
 
 **Ground cover.** `views.json` holds where each lined-up photo was taken from (position, angle and size only). After lining photos up, add them there and run
 `python3 tools/photomap/coverage.py DSM.tif`: it looks out from each camera over the laser survey and writes `page/seen.png` and `seen.json` (the "Show photo cover" shading and
