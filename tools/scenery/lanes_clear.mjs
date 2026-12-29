@@ -5,7 +5,7 @@ import fs from 'node:fs';
 const DIR = process.argv[2] ?? new URL('../../public/scenery', import.meta.url).pathname, { paths } = JSON.parse(fs.readFileSync(`${DIR}/paths.json`, 'utf8'));
 const CELL = 16, bins = new Map(), key = (i, j) => i * 65536 + j;
 for (const [kind, half, ...p] of paths) if (kind !== 5) for (let i = 0; i + 3 < p.length; i += 2) {
-  const s = [p[i] / 10, p[i + 1] / 10, p[i + 2] / 10, p[i + 3] / 10, half / 10, kind === 2 || kind === 3 || kind === 6];
+  const s = [p[i] / 10, p[i + 1] / 10, p[i + 2] / 10, p[i + 3] / 10, half / 10, kind === 2 || kind === 3 || kind === 6 || kind >= 8];
   for (let a = Math.floor((Math.min(s[0], s[2]) - 6) / CELL); a <= Math.floor((Math.max(s[0], s[2]) + 6) / CELL); a++) for (let b = Math.floor((Math.min(s[1], s[3]) - 6) / CELL); b <= Math.floor((Math.max(s[1], s[3]) + 6) / CELL); b++) { const k = key(a + 2000, b + 2000); if (!bins.has(k)) bins.set(k, []); bins.get(k).push(s); }
 }
 // Beside a road, turf before the leaves begin: P730 and P851 have 0.5 to 1 m of it each side of a lane 3 m wide, and a hedge's leaves are drawn 0.35 m beyond its width.
