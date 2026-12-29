@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { makeEnv } from '../../../src/app/env.js';
+import { BEACHES, ISLANDS } from './beaches.js';
 import { CONDITIONS, createSea } from '../../../src/sea/index.js';
 import { createGeography } from '../../../src/scilly/index.js';
 import { createScenery } from '../../../src/scenery/index.js';
@@ -86,6 +87,24 @@ export async function createWorld(host, { say, onPick, onPhoto }) {
     for (const s of shots.values()) {
       const far = s.group.position.distanceTo(camera.position), h = each * far * TALL * Math.min(1, Math.max(0.5, Math.sqrt(500 / far))), rimmed = each * far * 4;
       s.group.visible = far > 6; s.face.scale.set(h * s.shape, h, 1); s.back.scale.set(h * s.shape + rimmed, h + rimmed, 1); s.lines.scale.setScalar(h * 1.6);
+    }
+  }
+
+  // The names of the islands (white) and beaches (yellow) over them, a fixed size on the screen. Those that would run into a nearer one are left out.
+  const names = new THREE.Group(); aloft.add(names);
+  for (const [name, x, z, size = 0] of [...ISLANDS, ...BEACHES]) {
+    const c = document.createElement('canvas'), g = c.getContext('2d'), font = '700 44px "Alegreya Sans", sans-serif'; g.font = font; c.width = Math.ceil(g.measureText(name).width) + 24; c.height = 64;
+    g.font = font; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = 9; g.strokeStyle = 'rgba(8, 36, 56, 0.85)'; g.strokeText(name, 12, 33); g.fillStyle = size ? '#fff' : '#ffe9a8'; g.fillText(name, 12, 33);
+    const map = new THREE.CanvasTexture(c); map.colorSpace = THREE.SRGBColorSpace; map.generateMipmaps = false; map.minFilter = THREE.LinearFilter;
+    const s = new THREE.Sprite(new THREE.SpriteMaterial({ map, toneMapped: false, fog: false, depthWrite: false })); s.center.set(0.5, 0); s.position.set(x, geography.heightAt(x, z), z); Object.assign(s.userData, { wide: c.width / c.height, size, y: s.position.y }); s.raycast = () => {}; names.add(s);
+  }
+  const spot = new THREE.Vector3(), taken = [], REACH = [2600, 1e5, 9000, 3500], rank = (s) => s.position.distanceTo(camera.position) + (s.userData.size === 1 ? -1e6 : s.userData.size === 2 ? -1e5 : 0); // the big islands' names go first
+  function sizeNames() {
+    if (!names.visible) return; const H = el.clientHeight || 1, each = 2 * Math.tan(camera.fov * Math.PI / 360) / H, tide = sea.conditions.tide.level; taken.length = 0; camera.updateMatrixWorld();
+    for (const s of names.children.toSorted((a, b) => rank(a) - rank(b))) {
+      s.position.y = Math.max(s.userData.y, tide) + (s.userData.size ? 25 : 7); const far = s.position.distanceTo(camera.position), px = s.userData.size === 1 ? 38 : far < 1200 ? 26 : 21, h = each * far * px;
+      s.scale.set(h * s.userData.wide, h, 1); spot.copy(s.position).project(camera); const x = spot.x * H * camera.aspect / 2, y = spot.y * H / 2, w = px * s.userData.wide / 2 + 6;
+      s.visible = spot.z < 1 && far > 15 && far * Math.tan(camera.fov * Math.PI / 360) < REACH[s.userData.size] && !taken.some((t) => Math.abs(t[0] - x) < t[2] + w && Math.abs(t[1] - y) < 30); if (s.visible) taken.push([x, y, w]);
     }
   }
   const photoUnder = (e, solid) => { if (!hangs.visible) return null; const r = el.getBoundingClientRect(); ray.setFromCamera(ndc.set((e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2), camera); ray.far = 20000; const h = ray.intersectObjects([...shots.values()].filter((s) => s.group.visible).map((s) => s.face), false)[0]; return h && !(solid && solid.distance < h.distance) ? h.object.userData.photo : null; };
@@ -199,13 +218,14 @@ export async function createWorld(host, { say, onPick, onPhoto }) {
     if (held && !flight) aim();
     if (mark.visible) mark.rotation.y = time * 1.5;
     const pinSize = Math.max(1, p.distanceTo(orbit.target) / 160); if (mark.visible) mark.scale.setScalar(1.5 * pinSize);
-    sizePhotos(); env.follow(orbit.target);
+    sizePhotos(); sizeNames(); env.follow(orbit.target);
     geography.update(camera, dt, sea, time); scenery.update(camera, dt, sea, time); sea.update(dt, time, camera); sea.render(scene, camera);
-    renderer.autoClear = false; if (hangs.visible || held) renderer.render(aloft, camera); if (hung) renderer.render(front, camera); renderer.autoClear = true;
+    renderer.autoClear = false; if (hangs.visible || names.visible || held) renderer.render(aloft, camera); if (hung) renderer.render(front, camera); renderer.autoClear = true;
   }
   function frame(t) { if (!on) return; step(Math.min(0.066, (t - last) / 1000 || 0)); last = t; requestAnimationFrame(frame); }
 
   return {
+    names(yes) { names.visible = yes; }, // whether their names show
     photos, hang(yes) { hangs.visible = yes; }, // the thumbnails, and whether they show
     has: (id) => rows.has(id), choose, look, goto, show, get chosen() { return chosen; },
     run(yes) { if (yes === on) return; on = yes; keys.clear(); last = performance.now(); if (on) { fit(); requestAnimationFrame(frame); } },

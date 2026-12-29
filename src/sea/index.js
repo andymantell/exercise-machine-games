@@ -12,6 +12,7 @@ import { Pass } from './pass.js';
 import { Wakes } from './wake.js';
 import { NearWater } from './near.js';
 import { Spray } from './spray.js';
+import { fromHigh } from './high.js';
 
 export { CONDITIONS, seaFrom, seaWord } from './conditions.js';
 export { liveConditions, describe } from './live.js';
@@ -115,6 +116,7 @@ export async function createSea({ renderer, scene, env, bathymetry = () => -20, 
     // The graphics card's work waits for render, so tools can step the game quickly without drawing.
     update(dt, t, camera) { owed += dt; now = t; gpu.advance(dt, camera.position.x, camera.position.z); wakes.update(dt); spray.update(dt, t, camera.position, wakes.boats.keys()); },
     render(world, camera) {
+      const { x, y, z } = camera.position, down = fromHigh(camera, env, world.fog, y - Math.max(bathymetry(x, z), sea.conditions.tide.level));
       sky.update(owed);
       gpu.move(now, camera.position.x, camera.position.z);
       wakes.render();
@@ -142,7 +144,7 @@ export async function createSea({ renderer, scene, env, bathymetry = () => -20, 
       surface.aim(camera); surface.shade(env.shade?.lights);
       renderer.render(surface.scene, camera);
       renderer.render(over, camera);
-      renderer.autoClear = auto; renderer.shadowMap.autoUpdate = shadows;
+      renderer.autoClear = auto; renderer.shadowMap.autoUpdate = shadows; down();
     },
     get spray() { return spray; },
     addWake(hull) { wakes.add(hull); },

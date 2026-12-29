@@ -169,7 +169,7 @@ export class Sky {
     this.dome = new THREE.Mesh(new THREE.SphereGeometry(1, 48, 24), new THREE.ShaderMaterial({
       glslVersion: THREE.GLSL3, side: THREE.BackSide, depthWrite: false, depthTest: false,
       uniforms: { ...env.uniforms, ...this.uniforms },
-      vertexShader: 'out vec3 vD; void main() { vD = position; gl_Position = projectionMatrix * vec4(mat3(viewMatrix) * position * 10.0, 1.0); }',
+      vertexShader: 'out vec3 vD; void main() { vD = position; gl_Position = projectionMatrix * vec4(mat3(viewMatrix) * position * 2000.0, 1.0); }', // beyond the near plane however high the eye is (high.js)
       fragmentShader: `precision highp float; in vec3 vD; out vec4 o; uniform vec3 uSunDir, uSunDisc; ${SKY_GLSL}
         void main() { vec3 d = normalize(vD); vec2 uv = skyUv(d); vec4 a = mix(textureLod(uSkyA, uv, 0.0), textureLod(uSkyB, uv, 0.0), uSkyMix);
           // The sun's disc (half a degree), and the glare round it that an eye or a lens adds.
