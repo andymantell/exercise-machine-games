@@ -43,6 +43,28 @@ const GEAR = [ // fishing gear behind the boats, solved from the same photograph
   ['buoy', 3000.2, -5243.5, 0.4, 0, 0.8, ORANGE], ['buoy', 3000.5, -5243.9, 2, 0, 0.7, PALE], ['buoy', 2996.0, -5249.6, 1.4, 0, 0.8, ORANGE], ['buoy', 3001.8, -5237.7, 0.9, 0, 1.2, 0xf0562c],
   ['baulk', 3001.84, -5250.42, 1.74, 0, 0.82], ['baulk', 3001.74, -5246.33, 0.755, 0, 1.12], ['baulk', 3001.6, -5246.0, 0.72, 0, 0.9], ['baulk', 3001.34, -5243.39, 2.2, 0, 0.55], ['canoe', 3000.6, -5241.75, 0.23, 0.05, 1, 0x3a9cd6],
 ];
+const HEAPS = [ // fishing gear stacked either side of the gap in the dunes below St Martin's campsite, read off a photograph with the old Zetor between them: where a heap lies, its ground, how much that climbs ahead and to its right; and in it each thing's name, how far ahead and to the right its middle is, which way it points from there, how far off the ground, its size, its colour
+  [2037.24, -5959.22, -1.405, 6.82, 0.17, -0.09, [
+    ['pot', 0.66, 0.44, 1.52, 0, 1.25], ['pot', 0.61, 0.45, 1.60, 0.53, 1.25], ['pot', 0.64, -0.44, 1.58, 0, 1.25], ['pot', 0.64, -0.47, 1.53, 0.53, 1.25], ['pot', -0.00, 0.49, 1.60, 0, 1.25], ['pot', 0.03, 0.44, 1.58, 0.53, 1.25],
+    ['pot', -0.00, -0.44, 1.52, 0, 1.25], ['pot', -0.03, -0.46, 1.55, 0.53, 1.25], ['pot', -0.64, 0.45, 1.57, 0, 1.25], ['pot', -0.63, 0.50, 1.51, 0.53, 1.25], ['pot', -0.64, -0.43, 1.57, 0, 1.25], ['pot', -0.60, -0.47, 1.53, 0.53, 1.25],
+    ['pot', -0.35, 0.10, 1.82, 1.06, 1.2], ['hank', 0.96, 0.58, 1.67, 0.17, 1], ['hank', 0.98, -0.00, 1.47, 0.2, 1], ['hank', 0.96, -0.62, 1.62, 0.16, 1], ['hank', 0.20, 0.97, 3.14, 0.17, 1], ['coil', 0.30, -0.45, 0.60, 1.04, 1.1],
+    ['coil', 0.55, 0.25, 2.10, 1.04, 0.9], ['portbuoy', 1.21, 0.28, 0.90, 0.03, 0.73, 0xf2607a], ['portbuoy', 1.06, 0.15, 2.60, 0.62, 0.85, 0xf0452e], ['buoy', 0.80, 0.38, 1.00, 1.03, 0.72, 0xf0452e], ['buoy', 1.08, -0.62, 2.20, 0.36, 0.95, 0xf2607a], ['buoy', 1.03, -0.14, 0.40, 0.47, 0.6, 0xe8dcb4],
+    ['buoy', 1.11, -0.32, 2.00, 0.62, 0.42, 0xf2607a], ['buoy', 1.17, -0.24, 1.20, 0.36, 0.42, 0x4f9c86], ['buoy', 1.25, -0.50, 0.30, 0.03, 0.6, 0xe3a81c], ['buoy', 0.98, 0.58, 2.90, 0.7, 0.55, 0xc9b98c], ['buoy', 0.99, 0.44, 0.50, 0.42, 0.4, 0xe8dcb4], ['buoy', 1.13, -0.80, 1.50, 0.1, 0.45, 0xe8dcb4],
+  ]],
+  [2040.83, -5958.82, -1.405, 6.825, 0.2, 0.06, [
+    ['portbuoy', 0.72, -0.30, 2.30, 0, 0.8, 0xf0452e], ['portbuoy', 0.05, 0.45, 0.50, 0.22, 0.72, 0xf2607a], ['buoy', -0.45, 0.25, 2.60, 0.05, 0.75, 0xf2607a], ['buoy', -0.05, -0.05, 0.90, 0, 0.75, 0xe8dcb4], ['buoy', -0.60, -0.15, 3.60, 0, 0.7, 0xf2607a], ['buoy', -0.25, -0.25, 1.60, 0, 0.5, 0xf2607a],
+    ['buoy', -0.10, 0.25, 4.20, 0.02, 0.45, 0x4f9c86], ['buoy', -0.35, 0.05, 5.20, 0.2, 0.42, 0xc9b98c], ['buoy', 0.15, 0.20, 0.20, 0, 0.4, 0xc9b98c], ['buoy', 0.50, 0.15, 3.00, 0, 0.38, 0xe8dcb4], ['buoy', -0.75, 0.10, 2.20, 0, 0.42, 0xe8dcb4], ['buoy', 0.25, 0.70, 1.90, 0, 0.5, 0x4f9c86],
+    ['coil', -0.15, 0.50, 1.00, 0, 1.1],
+  ]],
+  [2043.01, -5958.56, -1.405, 6.915, 0.21, 0, [
+    ['pot', 0.37, -0.42, 1.60, 0, 1.25], ['pot', 0.37, -0.42, 1.61, 0.53, 1.25], ['pot', 0.34, 0.50, 1.63, 0, 1.25], ['pot', 0.33, 0.51, 1.60, 0.53, 1.25], ['pot', -0.28, -0.40, 1.57, 0, 1.25], ['pot', -0.25, -0.40, 1.61, 0.53, 1.25],
+    ['pot', -0.29, 0.51, 1.62, 0, 1.25], ['pot', -0.28, 0.53, 1.62, 0.53, 1.25], ['hank', 0.68, -0.60, 1.57, 0.17, 1], ['hank', 0.68, -0.10, 1.47, 0.13, 1], ['hank', 0.10, -0.87, 0.00, 0.17, 1], ['coil', 0.00, -0.30, 0.40, 1.04, 1.1],
+  ]],
+];
+const heap = ([x, z, turn, y, rise, lean, things]) => things.map(([name, a, b, t, up, size, tint]) => {
+  const c = Math.cos(turn), s = Math.sin(turn), off = name === 'pot' ? 0.36 * size : 0; a -= Math.cos(t) * off; b -= Math.sin(t) * off; // a pot's own origin is at its end
+  return { name, x: x + c * a - s * b, z: z + s * a + c * b, turn: turn + t, y: y + rise * a + lean * b, rise: rise * Math.cos(t) + lean * Math.sin(t), lean: lean * Math.cos(t) - rise * Math.sin(t), up, size, tint, long: 0, pale: /buoy/.test(name) ? 1 : 0.4 }; // the sun shines through a float as well
+});
 // After a change here run `node tools/close/rest.mjs`, which works out how each lies on the 1 m ground: that has not loaded when they are placed.
 export const PLACES = [
   { name: 'hut', x: 3010.6, z: -5271.5, turn: Math.atan2(-2.6, 5), y: 5.5, long: 5.64 },
@@ -60,11 +82,13 @@ export const PLACES = [
   { name: 'skip', x: 3003.85, z: -5236.73, turn: 2.552, y: 6.58, long: 1 },
   ...GEAR.map(([name, x, z, turn, up = 0, size = 1, tint]) => ({ name, x, z, turn, up, size, tint, long: { baulk: 3.3, canoe: 4.1 }[name] ?? 0 })),
   ...KAYAKS.map(([tint, x, z, turn, end = 0]) => ({ name: 'kayak', tint, end, turn, long: 3.4, x: x - Math.cos(turn) * Math.cos(end) * 1.7, z: z - Math.sin(turn) * Math.cos(end) * 1.7 })),
-  // The old Zetor, in the gap where the track from St Martin's campsite comes down through the dunes to the beach, and the campsite's Ford 1920 with its trailer at the
+  // The old Zetor, by the road at the entrance to St Martin's campsite, across the drive from its sign, and the campsite's Ford 1920 with its trailer at the
   // landward end of Lower Town Quay, clear of spring tides (docs/tractors.md). Their origins are under their (back) axles.
-  { name: 'zetor', x: 2039.1, z: -5958.2, turn: -1.405, y: 6.585, rise: 0.20, lean: -0.01, pale: 0.4 },
+  { name: 'zetor', x: 1913.4, z: -6171.3, turn: -1.5, y: 8.576, rise: 0.173, lean: -0.029 },
   { name: 'ford', x: 1458.38, z: -6181.27, turn: 0.342, y: 3.317, rise: 0.145, lean: -0.032, pale: 0.3, since: 1987 },
   { name: 'bagtrailer', x: 1455.2, z: -6182.4, turn: 0.342, y: 2.956, rise: 0.096, lean: -0.027, pale: 0.3, since: 1987 },
+  { name: 'bags', x: 1455.2, z: -6182.4, turn: 0.342, y: 2.956, rise: 0.096, lean: -0.027, pale: 0.3, since: 1987 },
+  ...HEAPS.flatMap(heap),
 ];
 const SEEN = 2500, SMALL = 350, REACH = 90, FINE = 1.3; // m: how far the light one is drawn, and of small gear; and the full one, at detail 1; the least detail that gets full ones at all
 const base = import.meta.env?.BASE_URL ?? './';
@@ -118,23 +142,23 @@ export async function createClose(ctx, heightAt) {
   loader.setMeshoptDecoder(MeshoptDecoder);
   const load = (name) => {
     if (!files.has(name)) files.set(name, loader.loadAsync(`${base}models/close/${name}.glb`).then((g) => {
-      g.scene.traverse((o) => { if (!o.isMesh) return; o.castShadow = o.receiveShadow = !o.material.transparent; mirror(o.material, ctx.env, PLACES.find((p) => p.name === name.replace('-lite', '')).pale); for (const t of [o.material.map, o.material.normalMap, o.material.roughnessMap]) if (t) t.anisotropy = 8; });
+      g.scene.traverse((o) => { if (!o.isMesh) return; o.castShadow = o.receiveShadow = !o.material.transparent; mirror(o.material, ctx.env); for (const t of [o.material.map, o.material.normalMap, o.material.roughnessMap]) if (t) t.anisotropy = 8; });
       return g.scene;
     }));
     return files.get(name);
   };
-  const tints = new Map(), dyed = (m, tint) => { const k = `${m.uuid} ${tint}`; if (!tints.has(k)) { const d = mirror(m.clone(), ctx.env); d.color.multiply(new THREE.Color(tint)); tints.set(k, d); } return tints.get(k); }; // one white model in many colours
-  const place = (scene, matrix, tint) => { const o = scene.clone(); if (tint) o.traverse((k) => { if (k.isMesh) k.material = dyed(k.material, tint); }); o.matrix.copy(matrix); o.matrixAutoUpdate = false; o.updateMatrixWorld(true); o.traverse((k) => { k.matrixAutoUpdate = false; }); o.updateMatrixWorld = () => {}; group.add(o); return o; };
+  const tints = new Map(), dyed = (m, { tint, pale }) => { const k = `${m.uuid} ${tint} ${pale}`; if (!tints.has(k)) { const d = mirror(m.clone(), ctx.env, pale); if (tint !== undefined) d.color.multiply(new THREE.Color(tint)); tints.set(k, d); } return tints.get(k); }; // one white model in many colours
+  const place = (scene, matrix, p) => { const o = scene.clone(); if (p.tint !== undefined || p.pale) o.traverse((k) => { if (k.isMesh) k.material = dyed(k.material, p); }); o.matrix.copy(matrix); o.matrixAutoUpdate = false; o.updateMatrixWorld(true); o.traverse((k) => { k.matrixAutoUpdate = false; }); o.updateMatrixWorld = () => {}; group.add(o); return o; };
   const one = async (p) => {
     const rest = RESTS[restKey(p)], matrix = rest ? new THREE.Matrix4().fromArray(rest) : lay(p, heightAt);
-    try { const s = await load(`${p.name}-lite`); return { ...p, matrix, box: new THREE.Box3().setFromObject(s), lite: place(s, matrix, p.tint), full: null, asked: null }; } catch (e) { console.warn(`${p.name}: no model, so it is left out`, e); return null; } // the game goes on without it
+    try { const s = await load(`${p.name}-lite`); return { ...p, matrix, box: new THREE.Box3().setFromObject(s), lite: place(s, matrix, p), full: null, asked: null }; } catch (e) { console.warn(`${p.name}: no model, so it is left out`, e); return null; } // the game goes on without it
   };
   const things = (await Promise.all(PLACES.map(one))).filter(Boolean);
   const update = (camera) => {
     const finer = ctx.detail?.finer ?? 1, waits = [];
     for (const t of things) {
       const d = Math.hypot(camera.position.x - t.x, camera.position.y - t.matrix.elements[13], camera.position.z - t.z), here = (ctx.year ?? 9999) >= (t.since ?? 0), near = here && finer >= FINE && d < REACH * finer;
-      if (near && !t.full) waits.push(t.asked ??= load(t.name).then((s) => { t.full = place(s, t.matrix, t.tint); t.full.visible = false; }, (e) => { console.warn(`${t.name}: the full model did not load`, e); }));
+      if (near && !t.full) waits.push(t.asked ??= load(t.name).then((s) => { t.full = place(s, t.matrix, t); t.full.visible = false; }, (e) => { console.warn(`${t.name}: the full model did not load`, e); }));
       if (t.full) t.full.visible = near;
       t.lite.visible = here && d < (t.size ? SMALL : SEEN) && !(near && t.full);
     }
