@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { makeEnv } from '../../../src/app/env.js';
 import { BEACHES, ISLANDS } from './beaches.js';
+import { roads as ROADS } from './roads.json';
 import { CONDITIONS, createSea } from '../../../src/sea/index.js';
 import { createGeography } from '../../../src/scilly/index.js';
 import { createScenery } from '../../../src/scenery/index.js';
@@ -98,11 +99,22 @@ export async function createWorld(host, { say, onPick, onPhoto, onFrame = () => 
     const map = new THREE.CanvasTexture(c); map.colorSpace = THREE.SRGBColorSpace; map.generateMipmaps = false; map.minFilter = THREE.LinearFilter;
     const s = new THREE.Sprite(new THREE.SpriteMaterial({ map, toneMapped: false, fog: false, depthWrite: false })); s.center.set(0.5, 0); s.position.set(x, geography.heightAt(x, z), z); Object.assign(s.userData, { wide: c.width / c.height, size, y: s.position.y }); s.raycast = () => {}; names.add(s);
   }
-  const spot = new THREE.Vector3(), taken = [], REACH = [2600, 1e5, 9000, 3500], rank = (s) => s.position.distanceTo(camera.position) + (s.userData.size === 1 ? -1e6 : s.userData.size === 2 ? -1e5 : 0); // the big islands' names go first
+  // The roads' names, on white plates like a street's: every 250 m or so along each, over the roofs when seen from above and lower down from the road.
+  for (const [name, , ...r] of ROADS) {
+    const at = [0]; for (let i = 2; i < r.length; i += 2) at.push(at.at(-1) + Math.hypot(r[i] - r[i - 2], r[i + 1] - r[i - 1])); const n = Math.max(1, Math.round(at.at(-1) / 250));
+    const c = document.createElement('canvas'), g = c.getContext('2d'), font = '700 40px "Alegreya Sans", sans-serif'; g.font = font; c.width = Math.ceil(g.measureText(name).width) + 32; c.height = 60;
+    g.fillStyle = '#16242e'; g.beginPath(); g.roundRect(0, 0, c.width, 60, 10); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.roundRect(3, 3, c.width - 6, 54, 8); g.fill(); g.font = font; g.textBaseline = 'middle'; g.fillStyle = '#16242e'; g.fillText(name, 16, 32);
+    const map = new THREE.CanvasTexture(c); map.colorSpace = THREE.SRGBColorSpace; map.generateMipmaps = false; map.minFilter = THREE.LinearFilter; const plate = new THREE.SpriteMaterial({ map, toneMapped: false, fog: false, depthWrite: false });
+    for (let k = 0; k < n; k++) {
+      const d = at.at(-1) * (k + 0.5) / n; let i = 1; while (i < at.length - 1 && at[i] < d) i++; const t = (d - at[i - 1]) / (at[i] - at[i - 1] || 1), x = r[i * 2 - 2] + (r[i * 2] - r[i * 2 - 2]) * t, z = r[i * 2 - 1] + (r[i * 2 + 1] - r[i * 2 - 1]) * t;
+      const s = new THREE.Sprite(plate); s.center.set(0.5, 0); s.position.set(x, geography.heightAt(x, z), z); Object.assign(s.userData, { wide: c.width / 60, size: 4, y: s.position.y }); s.raycast = () => {}; names.add(s);
+    }
+  }
+  const spot = new THREE.Vector3(), taken = [], REACH = [2600, 1e5, 9000, 3500, 350], rank = (s) => s.position.distanceTo(camera.position) + (s.userData.size === 1 ? -1e6 : s.userData.size === 2 ? -1e5 : s.userData.size === 4 ? 1e5 : 0); // the big islands' names go first, the roads' last
   function sizeNames() {
     if (!names.visible) return; const H = el.clientHeight || 1, each = 2 * Math.tan(camera.fov * Math.PI / 360) / H, tide = sea.conditions.tide.level; taken.length = 0; camera.updateMatrixWorld();
     for (const s of names.children.toSorted((a, b) => rank(a) - rank(b))) {
-      s.position.y = Math.max(s.userData.y, tide) + (s.userData.size ? 25 : 7); const far = s.position.distanceTo(camera.position), px = s.userData.size === 1 ? 38 : far < 1200 ? 26 : 21, h = each * far * px;
+      s.position.y = Math.max(s.userData.y, tide) + (s.userData.size === 4 ? 4 + Math.min(10, Math.max(0, camera.position.y - s.userData.y - 10) / 5) : s.userData.size ? 25 : 7); const far = s.position.distanceTo(camera.position), px = s.userData.size === 1 ? 38 : s.userData.size === 4 ? 20 : far < 1200 ? 26 : 21, h = each * far * px;
       s.scale.set(h * s.userData.wide, h, 1); spot.copy(s.position).project(camera); const x = spot.x * H * camera.aspect / 2, y = spot.y * H / 2, w = px * s.userData.wide / 2 + 6;
       s.visible = spot.z < 1 && far > 15 && far * Math.tan(camera.fov * Math.PI / 360) < REACH[s.userData.size] && !taken.some((t) => Math.abs(t[0] - x) < t[2] + w && Math.abs(t[1] - y) < 30); if (s.visible) taken.push([x, y, w]);
     }

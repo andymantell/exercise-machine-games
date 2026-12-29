@@ -213,5 +213,7 @@ The list is ordered by the fault times how large the building looks from the nea
 
 **Compass.** At the top right (Andy, 2026-12-29). North is always up on the map; in the 3D view the dial turns with the camera, also while lining a photo up, with the way it looks under it (SW 231°). It is the British grid's north, about 3 degrees from true north here.
 
+**Road names.** `page/roads.json` has the names OpenStreetMap gives (Andy, 2026-12-29), written along the roads on the map once it is close enough, and on white plates in the 3D view. The Place names button hides them too. Made with `python3 tools/photomap/roads.py WORK/features.json tools/photomap/page/map.json tools/photomap/page/roads.json`; run it again when the OpenStreetMap data is fetched anew.
+
 **Place names.** `page/beaches.js` lists the islands and beaches shown over the map and the 3D view (Andy, 2026-12-29); the Place names button hides them, and on the map every other name too: areas with their counts, buildings, landmarks and sea marks. Their diamonds and rings stay. Names and places
 are OpenStreetMap's, except Par Beach.
