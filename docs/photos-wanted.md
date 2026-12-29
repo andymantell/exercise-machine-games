@@ -119,6 +119,7 @@ those had their colours read off the 360s.
 | [~] | G9 | **A lines plan of any gig**, or a gig ashore square on to the bow and stern. Square side views are found | the hull is measured off photos, and most gigs share one shape |
 | [ ] | G10 | **Queen** (Peters, 1903), on St Martin's in 1954: any photo | not in the game |
 | [ ] | G11 | **Dolphin's gig shed at Higher Town, St Martin's, in the 1990s:** its doors, roof and colours | drawn as the building stands today |
+| [ ] | G12 | **Tearaway and Trenya**, visiting gigs in Andy's photographs: whose they are, who built them and when; and the year of Czar's present paint | chosen from 2011, a guess, with club and builder left blank |
 
 ## Ferries and launches
 
