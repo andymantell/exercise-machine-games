@@ -7,7 +7,7 @@ Two tractors that stood by the campsite, and the trailer that carried the camper
 |---|---|---|
 | `zetor` | by the road at the campsite's entrance, across the drive from its sign | An old Zetor, most likely a 3011 (1960 to 1967). The wheelbase read off three photographs rules out the 2011 but not the 4011; the height of the steering wheel and the tyre sizes favour the 3011. The plate on the bonnet can't be read |
 | `ford` | the landward end of Lower Town Quay, facing up the slip | A Ford 1920 with a cab (the number is on the bonnet). Built from 1987, so it is not there in earlier years |
-| `bagtrailer` | hitched to it | A galvanised box trailer with a mesh cage. The faded name on its side is read as "Lizard Trailers"; that is uncertain |
+| `bagtrailer` | hitched to it | A galvanised box trailer with a mesh cage. The faded name on its side reads LIZARD TRAILERS, with a small creature at each end whose shape is judged |
 
 ## Sizes
 
@@ -23,6 +23,10 @@ Published sizes came first, then the photographs were solved together (camera pl
 - The Ford's points come back to within a few pixels in all three photographs, about 1 to 3 cm.
 - The trailer is measured from one photograph that shows it with the Ford: box 3.57 m by 1.28 m, solid to 1.42 m, cage to 2.67 m, good to about 5 cm.
 
+- The lettering is traced: `1920` and `FORD` from the photograph of the Ford's left side, and the trailer's name, now read as LIZARD TRAILERS in plain serif capitals, from the one of its right side. To pack either again:
+  (the Zetor's badge wants `KEEP=2.329,1.167,0,0.05,1,0.28,0` in front of both as well)
+  `LETTERS=0.008 LITE=15900 SMALL=2048 PAINTED=1 node tools/close/pack.mjs FOLDER ford`, then `LETTERS=0.008 MOST=40000 OFF=0.0015 SIDE=2048 node tools/close/mid.mjs ford`, or the letters turn ragged and the bonnet's stripe smears in the lighter versions.
+
 ## Judged, not seen
 
 - Zetor: the underside, and the far side of the engine.
@@ -31,8 +35,8 @@ Published sizes came first, then the photographs were solved together (camera pl
 
 ## Where they stand
 
-- **Zetor.** By the road at the entrance, on the other side of the drive from the campsite's sign, as remembered (2026-12-29). The exact spot is judged: the open corner between the road and the
-  first of the hedge on that side, which is the only room there. Which way she faced is judged too. She was photographed another time in the gap in the dunes below the campsite, and first stood there in the game.
+- **Zetor.** By the road at the entrance, on the other side of the drive from the campsite's sign, as remembered (2026-12-29). The exact spot is judged: the grass just past the end of the
+  hedge on that side. She first stood nearer the drive, where the photographs of the entrance (P725, P726) have since shown a hedge. Which way she faced is judged too. She was photographed another time in the gap in the dunes below the campsite, and first stood there in the game.
 - **Pots, rope and buoys.** In that gap, either side of the track, as in the photograph of her between them. OpenStreetMap has one vehicle track crossing the dunes to this beach, at the one clear
   notch in the laser survey. Their places come from the camera's place, solved from the tractor: good to about 0.3 m for the nearer stack, less for the far side. The pots are the Par Beach creel
   (`gear.py`) a quarter larger. New there: `hank` (rope hung in loops) and `portbuoy` (lettered SC, for Scilly; the numbers after it can't be read, so there are none).
