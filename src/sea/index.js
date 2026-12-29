@@ -64,8 +64,8 @@ void main() {
 // slopes and longer reflections, the sky's picture, and how much spray there can be and how far off. ?water=low, mid or high overrides the guess.
 const DETAIL = {
   low: { cells: 256, radial: 224, around: 192, fine: false, sky: 2048, puffs: 2500, far: 700 },
-  mid: { cells: 256, radial: 320, around: 288, fine: true, sky: 3072, puffs: 6000, far: 1200 },
-  high: { cells: 512, radial: 640, around: 576, fine: true, sky: 4096, puffs: 14000, far: 2200 },
+  mid: { cells: 256, radial: 320, around: 288, fine: true, sky: 3072, puffs: 6000, far: 1200, burst: 4000 },
+  high: { cells: 512, radial: 640, around: 576, fine: true, sky: 4096, puffs: 14000, far: 2200, burst: 12000 },
 };
 export function machine(gpu, phone = globalThis.matchMedia?.('(pointer: coarse)').matches) {
   if (phone || /swiftshader|llvmpipe|software/i.test(gpu)) return 'low';
@@ -148,7 +148,7 @@ export async function createSea({ renderer, scene, env, bathymetry = () => -20, 
     sample: (x, z, t, out) => sea.waves.sample(x, z, t, out),
     height: (x, z, t) => sea.waves.height(x, z, t), // the y of sample, for less work
     // The graphics card's work waits for render, so tools can step the game quickly without drawing.
-    update(dt, t, camera) { owed += dt; now = t; gpu.advance(dt, camera.position.x, camera.position.z); wakes.update(dt); spray.update(dt, t, camera.position, wakes.boats.keys()); },
+    update(dt, t, camera) { owed += dt; now = t; gpu.advance(dt, camera.position.x, camera.position.z); wakes.update(dt); spray.update(dt, t, camera.position, wakes.boats.keys(), camera); },
     render(world, camera) {
       const { x, y, z } = camera.position, down = fromHigh(camera, env, world.fog, y - Math.max(bathymetry(x, z), sea.conditions.tide.level));
       sky.update(owed);
@@ -180,6 +180,7 @@ export async function createSea({ renderer, scene, env, bathymetry = () => -20, 
         copy.render(renderer, null);
       } else renderer.render(wet, camera);
       camera.layers.mask = layers;
+      spray.big?.render(renderer, camera);
       renderer.render(over, camera);
       renderer.autoClear = auto; renderer.shadowMap.autoUpdate = shadows; down();
     },
@@ -188,7 +189,7 @@ export async function createSea({ renderer, scene, env, bathymetry = () => -20, 
     removeWake(hull) { wakes.remove(hull); }, // or stop stepping her: her wake goes after a few seconds
     splash(p) { wakes.splash(p); spray.splash(p, sea.sample(p.x, p.z, now, s0).y); },
   };
-  spray = new Spray(sea, env, surface, d); over.add(spray.points);
+  spray = new Spray(sea, env, surface, d, bathymetry); over.add(spray.points);
   await sea.setConditions(conditions);
   return sea;
 }
