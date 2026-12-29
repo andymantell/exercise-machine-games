@@ -228,28 +228,14 @@
      "kind": 8,
      "instead": true,
      "half": 2.1,
-     "line": [[1916.9, -6178.0], [1918.1, -6172.2]]
+     "line": [[1916.9, -6177.6], [1918.1, -6172.2]]
     },
     {
-     "what": "The concrete drive, down between the hedges: 2.6 m wide beside the small sign in P780, with grass either side",
+     "what": "The concrete drive, down between the hedges to where the hedge round the lawn ends, ribbed the whole way: 2.6 m wide beside the small sign in P780, with grass either side; its end from P727",
      "kind": 6,
      "instead": true,
      "half": 1.3,
-     "line": [[1918.1, -6172.2], [1919.1, -6167.0], [1919.8, -6159.3], [1920.3, -6155.0]]
-    },
-    {
-     "what": "Its last five metres, going under the sand of the wheel tracks: by eye",
-     "kind": 9,
-     "instead": true,
-     "half": 1.3,
-     "line": [[1920.3, -6155.0], [1920.8, -6150.0]]
-    },
-    {
-     "what": "Below that two sandy wheel tracks with worn grass between, as in an older photograph (P957) looking down them",
-     "kind": 7,
-     "instead": true,
-     "half": 1.1,
-     "line": [[1920.8, -6150.0], [1922.6, -6138.5], [1925.6, -6125.0], [1925.9, -6119.7], [1926.5, -6107.0], [1926.8, -6100.0]]
+     "line": [[1918.1, -6172.2], [1919.1, -6167.0], [1919.8, -6159.3], [1920.8, -6150.0], [1922.6, -6138.5], [1925.6, -6125.0], [1926.2, -6119.7], [1926.8, -6107.0], [1927.0, -6103.4]]
     },
     {
      "what": "Its mouth, spreading to meet the lane",
@@ -258,10 +244,11 @@
      "line": [[1915.8, -6177.4], [1917.4, -6175.6], [1918.3, -6173.6]]
     },
     {
-     "what": "The lane past it",
+     "what": "The lane past it, bent a metre north of the map's line where the boulders of the drive's edge stand (P764, P721)",
      "kind": 6,
-     "half": 1.6,
-     "line": [[1890.0, -6167.9], [1915.5, -6177.6], [1941.0, -6187.3]]
+     "instead": true,
+     "half": 1.4,
+     "line": [[1890.0, -6167.9], [1908.0, -6175.2], [1914.0, -6178.8], [1919.5, -6181.2], [1927.0, -6183.4], [1941.0, -6187.3]]
     },
     {
      "what": "The concrete yard before the stone barn and the boarded shed (P729)",
