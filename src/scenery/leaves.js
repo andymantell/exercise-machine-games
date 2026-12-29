@@ -91,12 +91,12 @@ function wall(plain) {
   const quad = (a, b, d, e, m, s) => { for (const q of [a, b, d, a, d, e]) put(q, m, s * (0.3 + 0.7 * q[1]), [0, 0], 0); };
   for (const s of [-1, 1]) quad([-0.5, 0, s * 0.76], [0.5, 0, s * 0.76], [0.5, 0.84, s * 0.68], [-0.5, 0.84, s * 0.68], [0, 0.2, s], 0.42); // the dark inside
   quad([-0.5, 0.84, -0.68], [0.5, 0.84, -0.68], [0.5, 0.84, 0.68], [-0.5, 0.84, 0.68], [0, 1, 0], 0.5);
-  const side = plain ? 82 : 250, top = plain ? 46 : 190;
+  const side = plain ? 110 : 330, top = plain ? 46 : 190;
   for (let i = 0; i < side * 2 + top; i++) {
-    const k = i * 9 + 5000, up = i >= side * 2, s = i % 2 ? 1 : -1, j = up ? i - side * 2 : i >> 1, all = up ? top : side, x = ((j * 0.618034 + 0.3 * rand(k)) % 1) - 0.5, v = (j + rand(k + 1)) / all, tile = [0, 0.5];
-    const at = up ? [x, 0.84 + 0.12 * rand(k + 2), (v * 2 - 1) * 0.86] : [x, v * 0.95, s * (0.8 + 0.14 * rand(k + 2) - 0.1 * v ** 6)], o = up ? [0, 1, at[2] * 0.4] : [0, 0.2 + 0.5 * v ** 5, s];
-    const grow = unit(up ? [0.9 * (rand(k + 3) - 0.5), 1, 0.9 * (rand(k + 4) - 0.5) + at[2] * 0.4] : [1.1 * (rand(k + 3) - 0.5), 0.75, s * (0.25 + 0.5 * rand(k + 4))]), t = rand(k + 5) * 6.28, size = (plain ? 0.27 : 0.16) * (0.75 + 0.6 * rand(k + 6)) * (up ? 1.12 : 1);
-    const wide = unit(up ? cross(grow, [Math.cos(t), 0, Math.sin(t)]) : cross(grow, [0.5 * Math.cos(t), 0.5 * Math.sin(t), s])).map((q) => q * size * 0.62), shade = up ? 0.95 + 0.3 * rand(k + 7) : (0.3 + 0.42 * v ** 1.6) * (0.75 + 0.5 * rand(k + 7)), m = unit(o);
+    const k = i * 9 + 5000, up = i >= side * 2, s = i % 2 ? 1 : -1, j = up ? i - side * 2 : i >> 1, all = up ? top : side, x = ((j * 0.618034 + 0.3 * rand(k)) % 1) - 0.5, v = up ? (j + rand(k + 1)) / all : ((j + rand(k + 1)) / all) ** 1.25, tile = [0, 0.5];
+    const at = up ? [x, 0.84 + 0.12 * rand(k + 2), (v * 2 - 1) * 0.86] : [x, v * 0.95, s * (0.8 + 0.08 * rand(k + 2) - 0.06 * v ** 6)], o = up ? [0, 1, at[2] * 0.4] : [0, 0.2 + 0.5 * v ** 5, s];
+    const grow = unit(up ? [0.9 * (rand(k + 3) - 0.5), 1, 0.9 * (rand(k + 4) - 0.5) + at[2] * 0.4] : [1.1 * (rand(k + 3) - 0.5), 0.75, s * (0.12 + 0.3 * rand(k + 4))]), t = rand(k + 5) * 6.28, size = (plain ? 0.27 : 0.16) * (0.75 + 0.6 * rand(k + 6)) * (up ? 1.12 : 1);
+    const wide = unit(up ? cross(grow, [Math.cos(t), 0, Math.sin(t)]) : cross(grow, [0.5 * Math.cos(t), 0.5 * Math.sin(t), s])).map((q) => q * size * 0.62), shade = up ? 0.95 + 0.3 * rand(k + 7) : (0.5 + 0.32 * v) * (0.75 + 0.5 * rand(k + 7)), m = unit(o);
     for (const [a, w] of [[-1, 0], [1, 0], [1, 1], [-1, 0], [1, 1], [-1, 1]]) put(at, m, shade * (0.72 + 0.28 * w), [tile[0] + 0.01 + 0.24 * (a + 1), tile[1] + 0.01 + 0.48 * w], 1, [0, 1, 2].map((q) => wide[q] * a + grow[q] * size * 1.25 * w));
   }
   const g = new THREE.BufferGeometry();
@@ -111,17 +111,18 @@ function material(env, bloom = false) {
   const m = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), map = sprays(256, bloom);
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, { uLeaves: { value: map }, uTime: env.uniforms.uTime, uSunDir: env.uniforms.uSunDir, uSkyHorizon: env.uniforms.uSkyHorizon });
-    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float leaf; attribute vec3 hang; varying float vLeaf; varying vec2 vSpray; uniform float uTime; uniform vec3 uSunDir;')
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float leaf; attribute vec3 hang; varying float vLeaf; varying vec2 vSpray; varying vec3 vHere; uniform float uTime; uniform vec3 uSunDir;')
       .replace('#include <begin_vertex>', `#include <begin_vertex>
         vec3 big = vec3(length(instanceMatrix[0].xyz), length(instanceMatrix[1].xyz), length(instanceMatrix[2].xyz)); // a tall plant has more leaves up it, not longer ones
         transformed += hang * clamp(pow(big.x * big.y * big.z, 0.3333), 0.8, 2.5) / big;
-        vLeaf = leaf; vSpray = uv; vec3 root = instanceMatrix[3].xyz; float stir = uTime * 1.6 + dot(root.xz, vec2(0.11, 0.07)) + position.x * 4.0 + position.y * 5.0;
+        vLeaf = leaf; vSpray = uv; vHere = (instanceMatrix * vec4(transformed, 1.0)).xyz; vec3 root = instanceMatrix[3].xyz; float stir = uTime * 1.6 + dot(root.xz, vec2(0.11, 0.07)) + position.x * 4.0 + position.y * 5.0;
         if (leaf > 0.5 && leaf < 1.5) transformed += vec3(sin(stir), 0.4 * sin(stir * 1.7 + position.z * 9.0), cos(stir * 0.8)) * 0.011 * position.y;`)
       .replace('#include <shadowmap_vertex>', 'worldPosition.xyz += uSunDir * 0.7; // clear of the shadow of its own lump\n#include <shadowmap_vertex>');
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vLeaf; varying vec2 vSpray; uniform sampler2D uLeaves; uniform vec3 uSkyHorizon;')
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vLeaf; varying vec2 vSpray; varying vec3 vHere; uniform sampler2D uLeaves; uniform vec3 uSkyHorizon;')
       .replace('#include <color_fragment>', `#include <color_fragment>
         vec4 spray = vec4(0.6, 0.5, 0.5, 1.0); vec2 across = vSpray * 512.0; float level = 0.5 * log2(max(dot(dFdx(across), dFdx(across)), dot(dFdy(across), dFdy(across))) + 1e-6);
-        if (vLeaf > 1.5) diffuseColor.rgb = vec3(0.085, 0.07, 0.052);
+        if (vLeaf < 0.5) { vec3 at = vHere * 0.9; vec4 s0 = texture2D(uLeaves, fract(at.xy + at.zz * 0.37) * 0.46 + vec2(0.01, 0.51)); if (s0.a < 0.35 && abs(dot(normalize(vNormal), normalize(vViewPosition))) < 0.55) discard; diffuseColor.rgb *= 0.35 + 1.5 * s0.r * s0.a; } // the dark middle: leaves too, and no clean edge to it
+        else if (vLeaf > 1.5) diffuseColor.rgb = vec3(0.085, 0.07, 0.052);
         else if (vLeaf > 0.5) {
           spray = texture2D(uLeaves, vSpray); if (spray.a * (1.0 + max(0.0, level) * 0.3) < 0.45) discard; // leaves shrink away in the small pictures unless let count for more
           diffuseColor.rgb *= (0.35 + 2.4 * spray.r * spray.r) * vec3(1.22, 1.1, 0.72); diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1.45, 1.12, 0.62), spray.g * spray.g * 0.7);${bloom ? '\n          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.62, 0.035, 0.10) * (0.35 + 0.9 * spray.r) * (0.4 + 0.6 * vColor.g / max(vColor.g, 0.03)), smoothstep(0.7, 0.9, spray.b));' : ''}
@@ -159,8 +160,12 @@ export class CloseLeaves {
     found.sort((a, b) => a[0] - b[0]); r.set(eye.x, eye.y, eye.z, found.length > most ? found[most][0] : far);
     for (const m of this.meshes) m.count = 0;
     for (const [d, b, i] of found.slice(0, most)) {
-      const f = b.full.instanceMatrix.array, m = this.meshes[(b.kind === 'wall' ? WALL : b.kind === 'bloom' ? BLOOM : b.kind) + (d > HALF * Math.min(2.4, Math.max(1, finer)) * Math.hypot(f[i * 16], f[i * 16 + 2]) ? 5 : 0)], k = m.count++;
-      m.instanceMatrix.array.set(f.subarray(i * 16, i * 16 + 16), k * 16); m.instanceColor.array.set(b.full.instanceColor.array.subarray(i * 3, i * 3 + 3), k * 3);
+      const f = b.full.instanceMatrix.array, m = this.meshes[(b.kind === 'wall' ? WALL : b.kind === 'bloom' ? BLOOM : b.kind) + (d > HALF * Math.min(2.4, Math.max(1, finer)) * Math.hypot(f[i * 16], f[i * 16 + 2]) ? 5 : 0)], big = b.kind === 'wall' ? 0 : Math.cbrt(f[i * 16 + 5] * (f[i * 16] ** 2 + f[i * 16 + 2] ** 2)), coats = big > 5.5 ? 4 : big > 4 ? 3 : big > 2.9 ? 2 : 1;
+      for (let j = 0; j < coats && m.count < m.instanceMatrix.count; j++) { // a big crown wears several coats of leaves, each turned from the last: leaves do not grow with the tree
+        const k = m.count++, a = m.instanceMatrix.array, c = Math.cos(j * 1.9), s = Math.sin(j * 1.9);
+        a.set(f.subarray(i * 16, i * 16 + 16), k * 16); m.instanceColor.array.set(b.full.instanceColor.array.subarray(i * 3, i * 3 + 3), k * 3);
+        if (j) for (let q = 0; q < 3; q++) { const x = f[i * 16 + q], z = f[i * 16 + 8 + q]; a[k * 16 + q] = x * c - z * s; a[k * 16 + 8 + q] = x * s + z * c; }
+      }
     }
     for (const m of this.meshes) { for (const a of [m.instanceMatrix, m.instanceColor]) { a.clearUpdateRanges(); a.addUpdateRange(0, m.count * a.itemSize); a.needsUpdate = true; } m.visible = m.count > 0; } // only as much as is used goes to the graphics card
   }

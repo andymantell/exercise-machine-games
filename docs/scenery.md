@@ -80,6 +80,13 @@ and how much lichen are **judged by eye**. Field walls (`dry`) are a scan of a r
 The ground has the same two (`ground.js`): the scanned one lays the grain of sand, turf, tarmac and grit over the colours the light one works out, and lets wet sand shine,
 but nothing under the tide, as the sea has that reflection. Which ground is where, and its colour, are unchanged. `node tools/scenery/time.mjs` times the scans on the machine it runs on.
 
+**Light in the shade** (2026-12-29, after a review against P726, P765, P785 and P786 found shaded walls nearly black). `sea/sky.js` adds up what comes from each part of the sky, and what the sunlit
+ground throws back, into a light probe (`env.around`): a wall in shade gets about as much from the ground as from the sky, and it is warm, not blue. All ground is taken to throw back
+24, 22 and 15 % of red, green and blue, between turf and sand (**an estimate**; over open water it is too much). `LIFT` in `app/air.js` then holds dark tones nearer to light ones than ACES would, as a camera does: **by eye**.
+
+**Leaves close to** (`leaves.js`). Crowns over about 3 m wear two to four coats of leaves, as leaves do not grow with the tree. Every `bush` in `gardens.gen.js` is drawn there leaf by leaf too, over a small dark middle from
+`garden.js`; one planted any other way must pass `bare` to `plant`, or it stays bare.
+
 ## Years
 
 `ctx.year` leaves out what was not built or had gone. A building row carries `from` and `to` (0 when not known), set in `facts.json`. A building with no date always stands.

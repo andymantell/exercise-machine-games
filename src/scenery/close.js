@@ -173,7 +173,8 @@ export function offStands(stands, x, z) {
 }
 
 // Smooth things mirror the sky that is there (sea/sky.js), and the ground below it.
-export function mirror(m, env, pale = 0) { // pale: light thrown up on it by bright ground, as a share of what falls there
+export function mirror(m, env, bright = 0) { // bright: light thrown up on it by bright ground, as a share of what falls there. All ground is taken to throw up a fifth (sea/sky.js): this adds the rest
+  const pale = Math.max(0, bright - 0.2);
   if (pale) m.customProgramCacheKey = () => `mirror ${pale}`;
   m.onBeforeCompile = (s) => {
     if (!env.sky) return;

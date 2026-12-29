@@ -32,6 +32,7 @@ function leafMaterial(env, noise, instanced, reach) {
       .replace('#include <opaque_fragment>', `outgoingLight += diffuseColor.rgb * uSkyHorizon * 0.32; // light through and between the leaves, so a wood against the sun is dark but not black
         #include <opaque_fragment>`);
   };
+  m.customProgramCacheKey = () => `plants ${instanced} ${!!reach}`; // or three.js takes them for one program, and whichever is drawn first (a palm, say) keeps every lump from folding away
   return m;
 }
 
@@ -39,7 +40,7 @@ function leafMaterial(env, noise, instanced, reach) {
 // photograph off Cruthers Hill (P226); which grows where is not known.
 export function shrub(x, z, n) {
   const t = 0.6 * rand(Math.floor(x / 9) * 3.1 + Math.floor(z / 9) * 7.7) + 0.4 * rand(n);
-  return t < 0.45 ? [0.06, 0.084, 0.056] : t < 0.7 ? [0.034, 0.057, 0.025] : [0.058, 0.084, 0.02];
+  return t < 0.45 ? [0.092, 0.125, 0.076] : t < 0.7 ? [0.042, 0.072, 0.028] : [0.07, 0.106, 0.026];
 }
 
 // Hedges of escallonia, dark and let grow, with small red flowers, where photographs show it: x and z from, x and z to, how much taller than the laser survey's.
@@ -75,7 +76,7 @@ function hedgeCells(data) {
       if (i) for (let k = 0; k < 6; k++) { const e = at + (i - 1) * 7 + k; m.i.push(e, e + 1, e + 7, e + 1, e + 8, e + 7); }
       // what leaves.js hangs on it close to: lengths of clipped wall, one across each end of the run, or where it is let go a bush every so often
       const stand = (px, py, pz, ax, ay, az, H, half, v) => { const l = Math.hypot(ax, az), q = hue(px, pz, run); m.wall.push(ax, ay, az, 0, 0, H, 0, 0, (-az / l) * half, 0, (ax / l) * half, 0, px, py - 0.3, pz, 1); m.shade.push(q[0] * v, q[1] * v, q[2] * v); };
-      if (!free && (i === 0 || i === n - 1)) stand(x + ((b[0] - a[0]) / L) * (i ? -0.25 : 0.25), y, z + ((b[1] - a[1]) / L) * (i ? -0.25 : 0.25), nx * w * 0.78, 0, nz * w * 0.78, h + 0.3, 0.42, 1);
+      if (!free && (i === 0 || i === n - 1)) stand(x + ((b[0] - a[0]) / L) * (i ? -0.3 : 0.3), y, z + ((b[1] - a[1]) / L) * (i ? -0.3 : 0.3), nx * w * 0.96, 0, nz * w * 0.96, h * 0.99 + 0.3, 0.38, 1);
       if (i < n - 1 && !free) {
         const dx = b[0] - x, dz = b[1] - z, parts = Math.max(1, Math.round(Math.hypot(dx, dz) / 1.4));
         for (let j = 0; j < parts; j++) { const t = (j + 0.5) / parts, r = rand(run + i * 13 + j), way = rand(run + i * 3 + j * 5) < 0.5 ? 1.08 : -1.08; stand(x + dx * t, y + (b[4] - y) * t, z + dz * t, (dx / parts) * way, ((b[4] - y) / parts) * way, (dz / parts) * way, (h + (b[2] - h) * t) * (0.97 + 0.07 * r) + 0.3, (w + (b[3] - w) * t) * 0.56, 0.88 + 0.26 * rand(run + i * 7 + j)); }
@@ -175,10 +176,13 @@ export async function createPlants(ctx, load) {
     for (const l of levels) { l.instanceColor = full.instanceColor; l.instanceMatrix = full.instanceMatrix; l.boundingSphere = full.boundingSphere; group.add(l); }
     blocks.push({ levels, full, kind, at: full.boundingSphere, wide: key.split(',').map((v, i) => (i < 2 ? Math.floor(v / 5) : v)).join() });
   }
-  // The bushes in the Karma hotel's garden (garden.js), which came with it in 1989, are in the last block.
-  const bushes = gardens.karma.filter((r) => r[0] === 'bush'), bed = new THREE.Box3().setFromPoints(bushes.map((r) => new THREE.Vector3(r[1], r[3], r[2]))).getBoundingSphere(new THREE.Sphere());
-  const garden = { kind: 2, at: bed, full: { instanceMatrix: { array: new Float32Array(bushes.flatMap(([, x, z, y, size, turn]) => { const r = size * 0.78, c = Math.cos(turn), s = Math.sin(turn); return [r * c, 0, -r * s, 0, 0, size * 0.86, 0, 0, r * s, 0, r * c, 0, x, y - 0.12, z, 1]; })) }, instanceColor: { array: new Float32Array(bushes.flatMap((r) => { const v = 0.8 + 0.5 * rand(r[1]); return rand(r[2]) < 0.3 ? [0.095 * v, 0.125 * v, 0.05 * v] : [0.05 * v, 0.085 * v, 0.032 * v]; })) } } };
-  const leafy = [...blocks, ...[...runs.values()].flatMap((m) => [[2, m.bush, m.tint], ['bloom', m.bloom, m.dark], ['wall', m.wall, m.shade]].map(([kind, place, tint]) => ({ kind, at: m.at, full: { instanceMatrix: { array: new Float32Array(place) }, instanceColor: { array: new Float32Array(tint) } } }))), garden];
+  // The bushes of the gardens made by hand (garden.js), which draws only a small dark middle for each close to: a block a garden. The Karma hotel's came with it in 1989.
+  const beds = Object.entries(gardens).map(([name, rows]) => [name, Array.isArray(rows[0]) ? rows.filter((r) => r[0] === 'bush') : []]).filter(([, rows]) => rows.length).map(([name, rows]) => ({
+    name, kind: 2, at: new THREE.Box3().setFromPoints(rows.map((r) => new THREE.Vector3(r[1], r[3], r[2]))).getBoundingSphere(new THREE.Sphere()), full: {
+      instanceMatrix: { array: new Float32Array(rows.flatMap(([, x, z, y, size, turn, lift]) => { const r = size * 0.78, c = Math.cos(turn), s = Math.sin(turn); return [r * c, 0, -r * s, 0, 0, size * 0.86, 0, 0, r * s, 0, r * c, 0, x, y + (lift ?? 0) - 0.12, z, 1]; })) },
+      instanceColor: { array: new Float32Array(rows.flatMap((r) => { const v = 0.8 + 0.5 * rand(r[1]); return rand(r[2]) < 0.3 ? [0.095 * v, 0.125 * v, 0.05 * v] : [0.05 * v, 0.085 * v, 0.032 * v]; })) } } }));
+  const leafy = [...blocks, ...[...runs.values()].flatMap((m) => [[2, m.bush, m.tint], ['bloom', m.bloom, m.dark], ['wall', m.wall, m.shade]].map(([kind, place, tint]) => ({ kind, at: m.at, full: { instanceMatrix: { array: new Float32Array(place) }, instanceColor: { array: new Float32Array(tint) } } }))), ...beds];
+  const early = leafy.filter((b) => b.name !== 'karma');
   // Far off, five blocks by five are drawn as one, to save draw calls, and farther still some of them are left out:
   // they are put in a mixed order, so that those left are spread about.
   const wide = new Map();
@@ -194,7 +198,7 @@ export async function createPlants(ctx, load) {
   return {
     group, close: close.group,
     update(camera) {
-      close.update(camera.position, ctx.year < 1989 ? leafy.slice(0, -1) : leafy, ctx.detail?.finer);
+      close.update(camera.position, ctx.year < 1989 ? early : leafy, ctx.detail?.finer);
       const less = Math.min(1, ctx.detail?.finer ?? 1); // a slower machine has the coarser crowns nearer
       for (const g of groups) {
         const off = Math.max(0, g.at.center.distanceTo(camera.position) - g.at.radius), whole = off > 450;
