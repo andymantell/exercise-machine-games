@@ -9,8 +9,10 @@ const swap = (code, from, to) => { if (!code.includes(from)) throw new Error(`th
 const pause = () => new Promise((r) => setTimeout(r, 0));
 
 // While on, each draw by a program that gives vCapP is run once more into a buffer, which is read back and handed to take().
+// mine: those programs. Kept from one photograph to the next, since three.js keeps the programs too and does not link them again.
+const mine = new WeakMap(); let taken = 0;
 function listen(gl, take) {
-  const mine = new WeakMap(), code = new WeakMap(), was = {}, tf = gl.createTransformFeedback(), buf = gl.createBuffer(); let cur = null, on = false;
+  const code = new WeakMap(), was = {}, tf = gl.createTransformFeedback(), buf = gl.createBuffer(); let cur = null, on = false;
   const over = (name, f) => { was[name] = Object.hasOwn(gl, name) ? gl[name] : null; const real = gl[name].bind(gl); gl[name] = f(real); };
   over('shaderSource', (real) => (s, t) => { code.set(s, t); real(s, t); });
   over('attachShader', (real) => (p, s) => { if (/(out|varying) vec3 vCapP;/.test(code.get(s)) && /gl_Position/.test(code.get(s))) mine.set(p, true); real(p, s); });
@@ -33,7 +35,7 @@ function listen(gl, take) {
 export async function capture({ ctx, sea, scenery, geography }, { width: W, height: H, say = () => {} }) {
   const { renderer: r, scene, camera: c, env } = ctx, gl = r.getContext(), u = { value: 0 }, undo = [], keep = (o, k, v) => { const old = o[k]; undo.push(() => { o[k] = old; }); o[k] = v; };
   if (!gl.getExtension('EXT_color_buffer_float') && !gl.getExtension('EXT_color_buffer_half_float')) throw new Error('this graphics card cannot draw to half-float pictures');
-  c.updateMatrixWorld();
+  c.updateMatrixWorld(); taken++;
   const P = c.projectionMatrix.elements, V = c.matrixWorldInverse.elements;
 
   // Only what the picture shows, and what stands near enough to it to throw a shadow or a colour.
@@ -61,7 +63,7 @@ export async function capture({ ctx, sea, scenery, geography }, { width: W, heig
   const teach = (m) => {
     if (seen.has(m)) return; seen.add(m);
     if (m.isShaderMaterial || !(m.isMeshStandardMaterial || m.isMeshLambertMaterial || m.isMeshPhongMaterial)) { skipped.add(m); return; }
-    const old = m.onBeforeCompile, had = Object.hasOwn(m, 'onBeforeCompile'), key = m.customProgramCacheKey, ownKey = Object.hasOwn(m, 'customProgramCacheKey'), name = key.call(m);
+    const old = m.onBeforeCompile, had = Object.hasOwn(m, 'onBeforeCompile'), key = m.customProgramCacheKey, ownKey = Object.hasOwn(m, 'customProgramCacheKey'), name = key.call(m), turn = taken;
     m.onBeforeCompile = (s, x) => {
       old.call(m, s, x); s.uniforms.uCap = u;
       const own = m.isMeshStandardMaterial, head = own ? `\nuniform vec3 uCapTint;${m.map ? ' uniform sampler2D map;' : ''}` : ''; if (own) s.uniforms.uCapTint = { value: m.color };
@@ -77,7 +79,8 @@ export async function capture({ ctx, sea, scenery, geography }, { width: W, heig
         if (uCap > 0.5 && uCap < 1.5) gl_FragColor = vec4(diffuseColor.rgb, length(vViewPosition));
         if (uCap > 1.5) gl_FragColor = vec4(inverseTransformDirection(normal, viewMatrix), ${rough});`);
     };
-    m.customProgramCacheKey = () => 'photo ' + name; m.needsUpdate = true;
+    m.customProgramCacheKey = () => `photo ${turn} ${name}`; // its own each time: for a key it knows, three.js would not call the above, and uCap would stay the last photograph's
+    m.needsUpdate = true;
     undo.push(() => { if (had) m.onBeforeCompile = old; else delete m.onBeforeCompile; if (ownKey) m.customProgramCacheKey = key; else delete m.customProgramCacheKey; m.needsUpdate = true; });
   };
 
@@ -142,6 +145,8 @@ export async function capture({ ctx, sea, scenery, geography }, { width: W, heig
       const all = soups[k] = new Float32Array(n); let at = 0; for (const p of parts[k]) { all.set(p, at); at += p.length; }
       delete parts[k];
     }
+
+    if (!soups.land && !soups.water) throw new Error('nothing was found in the view'); // better than a picture of haze
 
     // The sky's upper half, evenly in height.
     const w1 = 4096, h1 = 1024, sky = new THREE.WebGLRenderTarget(w1, h1, { type: THREE.HalfFloatType, depthBuffer: false }), quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, depthTest: false, uniforms: { ...sea.sky.uniforms },

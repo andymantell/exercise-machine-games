@@ -1,6 +1,6 @@
 """Hedges, trees and bushes where the LiDAR and the map put them, each with its measured height.
 
-usage: plants.py WORKDIR DTM.tif DSM.tif OUTDIR   writes hedges.bin, trees.bin (int16) and WORKDIR/canopy.npy
+usage: plants.py WORKDIR DTM.tif DSM.tif OUTDIR [hedges]   writes hedges.bin, trees.bin (int16) and WORKDIR/canopy.npy
 hedges.bin: runs of [count, then count x (x, z, ground, height, width)], x and z in half metres, the rest in decimetres,
 ground above mean sea level.
 trees.bin: x, z (half metres), ground, height, crown radius (dm), kind (0 broadleaf, 1 pine, 2 bush, 3 palm) each.
@@ -15,7 +15,9 @@ from PIL import Image
 from rasterio.features import rasterize
 from rasterio.transform import from_origin
 from scipy import ndimage
-from shapely.geometry import LineString, Polygon
+from shapely import STRtree
+from shapely.geometry import LineString, Point, Polygon
+from shapely.ops import nearest_points
 
 from cover_grid import CELL, CLASSES, SIZE, X0 as X0C, Z0 as Z0C
 
@@ -52,7 +54,7 @@ np.save(f"{WORK}/canopy.npy", (tall * 10).astype("u1"))
 
 # Hedges: walk each mapped line, take the height the survey found beside it, and leave out what is not there now.
 cell = lambda a, x, z: a[np.clip((z - Z0).astype(int), 0, N - 1), np.clip((x - X0).astype(int), 0, N - 1)]
-runs, lines, metres = [], [], 0
+runs, lines, found, metres = [], [], [], 0
 for f in features["lines"]:
     kind = f["tags"].get("barrier")
     if f.get("id") in ("w992434227", "w992434228"):  # made by hand, src/scenery/made/townbeach.js
@@ -60,31 +62,60 @@ for f in features["lines"]:
     if kind not in ("hedge", "wall") and f["tags"].get("natural") != "tree_row":
         continue
     line = LineString(f["pts"])
-    count = max(2, int(line.length / 4) + 1)
+    count = max(3, int(line.length / 2) + 1)
     s = np.linspace(0, line.length, count)
     p = np.array([line.interpolate(d).coords[0] for d in s])
     d = np.gradient(p, axis=0)
     n = np.stack([-d[:, 1], d[:, 0]], 1) / np.maximum(np.hypot(*d.T), 1e-6)[:, None]
-    across = np.stack([cell(tall, *(p + n * o).T) for o in np.arange(-3, 3.1, 0.5)], 1)
-    height = np.sort(across, 1)[:, -3]             # near the top, but not one stray return
-    height = ndimage.median_filter(height, 3, mode="nearest")
-    width = ((across > height[:, None] * 0.5).sum(1) * 0.5).clip(0.9, 4)
-    keep = height > (0.9 if kind != "wall" else 1.4)
+    # A line on the map runs a metre or two beside the hedge itself: move it to the middle of what the survey found there, evenly along its length.
+    over = np.arange(-3, 3.1, 0.5)
+    across = np.stack([cell(tall, *(p + n * o).T) for o in over], 1)
+    body = (across - 0.5 * across.max(1, keepdims=True)).clip(0) * (across.max(1, keepdims=True) > 0.6) * np.exp(-((over / 2.2) ** 2))
+    smooth = lambda v: ndimage.uniform_filter1d(v, 9, mode="nearest")
+    off = (smooth(body @ over) / np.maximum(smooth(body.sum(1)), 0.05)).clip(-2, 2)
+    p = p + n * off[:, None]
+    across = np.stack([cell(tall, *(p + n * o).T) for o in np.arange(-2, 2.1, 0.5)], 1)
+    height = np.sort(across, 1)[:, -2]
+    there = height > (1.4 if kind == "wall" else 0.45)          # the map's hedges are newer than the survey: a low one then was young or just clipped
+    even = np.array([np.median(height[max(0, i - 5):i + 6][there[max(0, i - 5):i + 6]]) if there[i] else 0 for i in range(count)])  # a clipped hedge has an even top
+    width = ndimage.median_filter(((across > even[:, None] * 0.5).sum(1) * 0.5).clip(0.9, 4), 7, mode="nearest")
     lines.append(LineString(up(f["pts"])))
-    start = None
-    for i in range(count + 1):
-        if i < count and keep[i]:
-            start = i if start is None else start
-        elif start is not None:
-            if i - start >= 2:
-                q = slice(start, i)
-                runs.append(np.column_stack([p[q] * 2, cell(ground, *p[q].T), height[q] * 10, width[q] * 10]).round().astype("<i2"))
-                metres += (i - start - 1) * 4
-            start = None
+    for i, j in ((g[0], g[-1] + 1) for g in np.split(np.arange(count), np.flatnonzero(np.diff(there)) + 1) if there[g[0]]):
+        if j - i >= 2:
+            q = np.unique(np.append(np.arange(i, j, 2), j - 1))
+            found.append(np.column_stack([p[q], even[q].clip(1.1), width[q]]))
+# Fields are closed: an end near another hedge, or near its own beginning, is carried on to it if the survey shows leaves all the way. A gateway shows none.
+near = STRtree([LineString(r[:, :2]) for r in found])
+joined = 0
+for i, r in enumerate(found):
+    for last in (False, True):
+        end = Point(r[-1 if last else 0, :2])
+        best = None
+        for j in near.query(end.buffer(7)):
+            other = near.geometries[j] if j != i else LineString(r[:-3, :2] if last else r[3:, :2]) if len(r) > 5 else None
+            gap = end.distance(other) if other else 0
+            if 0.3 < gap < 7 and (best is None or gap < best[0]):
+                best = gap, nearest_points(end, other)[1]
+        if best:
+            to = np.array(best[1].coords[0])
+            t = np.linspace(0, 1, max(3, int(best[0] / 0.5)))[:, None]
+            way = np.array(end.coords[0]) * (1 - t) + to * t
+            leaves = np.max([cell(tall, way[:, 0] + a, way[:, 1] + b) for a in (-1, 0, 1) for b in (-1, 0, 1)], 0)
+            if leaves.min() > 0.45:
+                add = np.array([[*to, *r[-1 if last else 0, 2:]]])
+                r = found[i] = np.vstack([r, add] if last else [add, r])
+                joined += 1
+for r in found:
+    runs.append(np.column_stack([r[:, :2] * 2, cell(ground, r[:, 0], r[:, 1]), r[:, 2:] * 10]).round().astype("<i2"))
+    metres += LineString(r[:, :2]).length
+print("ends joined", joined)
 with open(f"{OUT}/hedges.bin", "wb") as out:
     for r in runs:
         out.write(np.array([len(r)], "<i2").tobytes() + r.tobytes())
-print("hedges", len(runs), "runs", metres // 1000, "km", sum(map(len, runs)), "points; height", np.percentile(np.concatenate(runs)[:, 3] / 10, [10, 50, 90]))
+print("hedges", len(runs), "runs", int(metres // 1000), "km", sum(map(len, runs)), "points; height", np.percentile(np.concatenate(runs)[:, 3] / 10, [10, 50, 90]))
+
+if "hedges" in sys.argv[5:]:
+    sys.exit()
 
 # Trees: the tops of what stands clear of the ground away from buildings and hedges.
 rest = tall.copy()

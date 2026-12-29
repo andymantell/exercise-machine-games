@@ -265,7 +265,7 @@ buildings. This table is written from it by `tools/photomap/report.mjs`, not by 
 | G7 | Nornour square on, [on Porthmellon beach](https://www.flickr.com/photos/visitislesofscilly/40830759800/), July 2017, and [racing](https://www.flickr.com/photos/nspaul/37086838455/) beside Islander and Serica, August 2017 | 2026-12-28, Visit Isles of Scilly; Paul on Flickr |
 | G9, in part | Square side views of [Tregarthen's](https://www.flickr.com/photos/jhluxton/50914830233/), April 2003, and [Melusine](https://www.flickr.com/photos/jhluxton/31413256840/), October 2015 | 2026-12-28, John Luxton on Flickr |
 | F8 | [Faldore](https://www.flickr.com/photos/are_me/11652681993/) at the St Agnes quay, whole side, year not given. That completes the list, though Calypso II is not square on | 2026-12-28, John H Hutchinson on Flickr |
-| [ ] | F10 | **Star of Life**, the boat ambulance, dated, July 2008 to April 2011: when her green hull became yellow. Also where she lands a patient at St Mary's | the change is at 2010, a guess; she goes straight back to her buoy |
+| [ ] | F10 | **Star of Life**, the boat ambulance: where she lands a patient at St Mary's | she goes straight back to her buoy |
 | [ ] | F11 | **Faldore II** (Bryher, then Tresco's Faldore) before her refit of 2021, and her starboard side at any date | she is in the game from 2021 only |
 | [ ] | F12 | **Blue Hunter** (Paul Osborne, St Mary's): her after deck and inside her cabin, and anything that says her make or the years she ran | modelled from four photographs of 2009 to 2011 |
 | [ ] | F13 | **Crusader** (St Mary's): her stern, inside her well, and how she looks now | modelled from four photographs of 2009 to 2011 |

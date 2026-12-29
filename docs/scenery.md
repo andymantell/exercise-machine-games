@@ -21,7 +21,7 @@ It is made to be seen from a boat. Nothing here is meant to be walked round.
 | Footpaths | OpenStreetMap, 120 km, and round St Martin's Daymark an aerial photograph lined up with the land (`paths.py`, `paths_traced.json`) | where they go measured; how wide and what they are made of mostly by rule: the map seldom says |
 | Bare granite round the Daymark | 80 outlines traced by eye on two aerial photographs lined up with the land (`slabs_traced.json`, `slabs.py`) | place good to a metre or two, height off the LiDAR; how far each edge stands out of the turf is **judged by eye** |
 | Short turf round the Daymark | the same photographs (`ground_traced.json`, read by `cover.py`): the satellite's 10 m squares had it as heather | the edge is by eye |
-| Roads, lanes and tracks | OpenStreetMap lines (`paths.py`), drawn with crisp edges | where they go measured; **width and surface are by rule** from the kind of road: tarmac on St Mary's, pale lanes on the other islands, tracks as two ruts |
+| Roads, lanes and tracks | OpenStreetMap lines (`paths.py`), drawn with crisp edges | where they go measured; **width and surface are by rule** from the kind of road: tarmac on St Mary's, pale lanes on the other islands, tracks as two ruts. St Martin's are concrete, one vehicle wide, as in every photograph of them |
 | Lawns, car park and promenade at Porthcressa; shingle, weedy boulders and boat park at Green Bay, Bryher; reef and concrete walkway at Old Grimsby; dune edge, rocks and paths on Tean; the path round the bay on Gugh | five aerial photographs of 2018 and 2019 lined up with the land (`ground_traced.json`, `paths_traced.json`) | edges by eye, good to a few metres |
 | Sand and weed on the seabed | four summer Sentinel-2 passes, held against the surveyed depth and the tide at each pass (`seabed.py`): sand sends light back, weed hardly any. The keyhole of sand off St Agnes, the beds off Old Grimsby and Par Beach, and the clear bay at Bryher fall where 2018 drone photographs show them | measured at 10 m, to about 15 m deep; edges and clumps in between are invented. Beds move and thin from year to year |
 | Bracken and dry grass on the Daymark's north slope | an aerial photograph of 28 June 2018, lined up with the land (`ground_traced.json`) | the edges are by eye |
@@ -71,6 +71,9 @@ Names of layers and the looks' colours are the same for both, and the scanned on
 relief is. Slates are laid larger than scanned, to be nearer those in the photographs. **No scan of a Scilly granite wall was found**, so the four mortared granites are laid stone by
 stone in `granite.py`, after photographs of real walls on the islands (Geograph 5777266, 6143055, 6176154, 5438141), from scanned grit, crystals, mortar and lichen: sizes, colours
 and how much lichen are **judged by eye**. Field walls (`dry`) are a scan of a rough stone wall. Greenhouse glass is still drawn by rule.
+
+The ground has the same two (`ground.js`): the scanned one lays the grain of sand, turf, tarmac and grit over the colours the light one works out, and lets wet sand shine,
+but nothing under the tide, as the sea has that reflection. Which ground is where, and its colour, are unchanged. `node tools/scenery/time.mjs` times the scans on the machine it runs on.
 
 ## Years
 
@@ -236,7 +239,7 @@ The pictures are not dated, so that is judged from the plants. Everything from h
 | Airport and Porth Hellick side | straw-green mown grass, dark patches of heath, tan rocky shore |
 | Lower Moors | flat reed marsh, olive-gold, with clumps of willow |
 
-**Fields and hedges.** Strips 10 to 20 m wide between clipped evergreen hedges on Bryher, St Martin's (Higher and Lower Town), St Agnes and at Old
+**Fields and hedges.** (A mapped hedge is moved on to the ridge of leaves in the laser survey, kept wherever that is over 0.45 m, and its ends carried on to the next hedge within 7 m where there are leaves all the way: `plants.py`, argument `hedges` for these alone.) Strips 10 to 20 m wide between clipped evergreen hedges on Bryher, St Martin's (Higher and Lower Town), St Agnes and at Old
 Grimsby. The hedges are dense and dark green, 2 to 4 m high and 1 to 2 m thick. On Bryher some are only banks, lower and brown; on St Agnes they are taller, looser,
 rounder and grey-green; St Martin's has silver-grey shrubs among them. Fields are straw-gold after cutting and lime to olive green later, with brown tilled strips,
 one strip in yellow flower on Bryher, rows of vines east of Higher Town, and polytunnels on Bryher and at Higher Town.
@@ -296,10 +299,11 @@ occlusion with roughness and metal. The colours and shapes are read from one pho
 | `gear.py` | fishing gear for any yard or quay: creel, tub, bucket, trough, float, rope, sacks, mooring block, timber, sea kayak, fuel can, ivy for the foot of any wall (its shape made up), hung rope, lettered float, and the old punt sunk in the grass (its lie fitted to the photograph's edges within a pixel; what is buried is judged). It says if any face is inside out |
 | `rest.mjs` | how each thing in `PLACES` lies on the 1 m ground, written to `made/rests.gen.js`. Run it after moving anything; a test says when it is out of date |
 | `pictures.py`, `pack.mjs` | the packing: `NAME.glb` in full, and `NAME-lite.glb` simplified from it to about 5,000 triangles with colours in its corners |
+| `mid.mjs` | `NAME-mid.glb`, for ordinary machines close to: made from `NAME.glb`, up to about 16,000 triangles (more where a building will not simplify), with the same scanned surfaces in smaller pictures |
 
 To make one again: `pip install bpy`, `python fetch.py FOLDER`, then with `SCANS=FOLDER` `python yard.py cart` (add `look` for a quick picture instead), `python pictures.py /tmp/close cart`,
-`node pack.mjs /tmp/close cart`. A bake takes about 5 minutes. Where each stands is `PLACES` in `close.js`. The light one is drawn on every machine; the full one within 90 m times
-the detail setting, and only where that is 1.3 or more, so phones never fetch it. A model that does not load is left out.
+`node pack.mjs /tmp/close cart`, `node mid.mjs cart`. A bake takes about 5 minutes. Where each stands is `PLACES` in `close.js`. The light one is drawn on every machine; the full one within 90 m times
+the detail setting, and only where that is 1.3 or more, so phones never fetch it. Below that, from detail 0.7, the middle one is drawn within 60 m, and small gear within 28 m. A model that does not load is left out.
 
 The three boat sheds stand by the laser survey's outlines; the stone one's track side is also seen close to in a private photograph. Their seaward gables are partly judged. The far one's landward end, with its wide opening, brown sheet doors and the round stone on its ridge, is from a private photograph of the gig Dolphin being brought out; the view from Cruthers Hill, of another (unknown) year, has narrower grey doors there and no stone.
 The yellow skip's size, place and turn were solved from its ten corners in the photograph (within a pixel, about 5 cm). The kayak is one white model, coloured where it is placed.

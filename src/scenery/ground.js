@@ -1,8 +1,10 @@
 // What the land looks like: a material for the terrain mesh, whoever makes it. Colour from space every 4 m, the kind of
 // ground from the cover map, stone, sand, turf and heather close to, and the footpaths (paths.js). It reads the world position only, so the mesh
 // needs no texture coordinates.
-//   groundMaterial(env) -> Promise<MeshLambertMaterial>;  groundMaterial(env, true) is the same for loose stones (rocks.js)
+//   groundMaterial(env) -> Promise<MeshLambertMaterial>;  groundMaterial(env, false, scans) is physically based, with scanned sand, turf, tarmac and grit (scans.js), for machines with power to spare
+//    groundMaterial(env, true) is the same for loose stones (rocks.js)
 import * as THREE from 'three';
+import { mirror } from './close.js';
 import { pathShader, pathTextures } from './paths.js';
 import { WASH_GLSL } from '../sea/wash.js';
 
@@ -103,14 +105,28 @@ vec3 granite(vec2 r, float face, float soft) { // soft: how far a pixel reaches 
   return vec3(big.x * mix(1.0, small.x, 0.5), 0.65 * big.y + 0.35 * small.y, smoothstep(0.25, 0.75, texture2D(uNoise, q * 0.037 + 0.13).r * 0.6 + big.y * 0.4));
 }`;
 
-export async function groundMaterial(env, stones = false) {
+// With scans: the same ground, with their grain laid over its colours. Wet sand and rock shine; turf and dry sand hardly do.
+export const GROUND_SCANS = ['sand', 'turf', 'tarmac', 'grit'];
+const SCAN = `
+uniform mediump sampler2DArray uScanColour; uniform mediump sampler2DArray uScanShape; uniform vec3 uScanSize[${GROUND_SCANS.length}];
+// One scan at a place: its colour over its mean, then how it leans (east, south), how rough, how open. A second one lies turned across it in patches, as a tile would show from a hill.
+void lay(int k, vec2 xz, float patch_, float much, inout vec3 colour, inout vec4 shape) {
+  if (much < 0.01) return;
+  const mat2 TURN = mat2(0.788, 0.616, -0.616, 0.788); vec2 p = vec2(xz.x, -xz.y) / uScanSize[k].xy, q = TURN * p * 0.87 + 0.31; float l = float(k), w = smoothstep(0.42, 0.58, patch_);
+  vec4 a = texture(uScanColour, vec3(p, l)), b = texture(uScanColour, vec3(q, l)), s = texture(uScanShape, vec3(p, l)), t = texture(uScanShape, vec3(q, l));
+  vec2 n = mix(s.xy * 2.0 - 1.0, (t.xy * 2.0 - 1.0) * TURN, w); vec2 rest = mix(s.zw, t.zw, w);
+  colour += mix(a.rgb, b.rgb, w) * 2.0 * much; shape += vec4(n.x, -n.y, rest) * much;
+}`;
+
+export async function groundMaterial(env, stones = false, scans = null) {
   const { colour, kinds, noise, paths, bed } = await groundTextures();
-  const m = new THREE.MeshLambertMaterial({ color: 0xffffff });
+  const m = scans ? mirror(new THREE.MeshStandardMaterial({ color: 0xffffff }), env) : new THREE.MeshLambertMaterial({ color: 0xffffff }), sky = scans && m.onBeforeCompile;
   m.onBeforeCompile = (s) => {
+    if (scans) { sky(s); Object.assign(s.uniforms, scans); }
     Object.assign(s.uniforms, { uGround: { value: colour }, uKinds: { value: kinds }, uNoise: { value: noise }, uBed: { value: bed }, uTime: env.uniforms.uTime, uSkyHorizon: env.uniforms.uSkyHorizon, uSkyTop: env.uniforms.uSkyTop, uTide: env.uniforms.uTide, uSurge: env.uniforms.uSurge, uSurgeAt: env.uniforms.uSurgeAt, ...(stones ? {} : { uPathCells: { value: paths.cells }, uPaths: { value: paths.pieces } }) });
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nvarying vec3 vWorld;${stones ? '' : ' attribute vec4 under; varying vec4 vUnder;'}`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>\nvWorld = (modelMatrix * ${stones ? 'instanceMatrix * ' : ''}vec4(position, 1.0)).xyz;${stones ? '' : ' vUnder = under;'}`);
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>${FRAG}${WASH_GLSL}${stones ? '' : `varying vec4 vUnder;${pathShader(paths.most)}`}`)
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>${FRAG}${WASH_GLSL}${scans ? SCAN : ''}${stones ? '' : `varying vec4 vUnder;${pathShader(paths.most)}`}`)
       .replace('#include <color_fragment>', `
         vec2 xz = vWorld.xz; float far = length(vWorld - cameraPosition);
         vec4 broad = texture2D(uNoise, xz * 0.0071), mid = texture2D(uNoise, xz * 0.031), close = texture2D(uNoise, xz * 0.17);
@@ -128,7 +144,7 @@ export async function groundMaterial(env, stones = false) {
         float rock = ${stones ? '1.0' : 'kind == 3.0 ? 1.0 : 0.0'}, land = ${stones ? '0.0' : 'step(3.5, kind)'};
         rock = max(rock, land * smoothstep(0.27, 0.42, slope + (close.g - 0.5) * 0.3)); // too steep for turf
         if ((kind > 3.5 && kind < 6.5) || kind > 12.5) rock = max(rock, 1.0 - smoothstep(2.6, 3.5, y)); // nor does it grow where spring tides reach
-        vec3 up = vec3(1.0);
+        vec3 up = vec3(1.0); float damp = 0.0, tar = 0.0, grit = 0.0, drenched = 0.0, above = 1.0; // what the scans are laid by
         if (rock > 0.0) { // on steep faces take the stone from the side, or it would smear
           vec3 w = abs(lie); vec2 side = w.x > w.z ? vWorld.zy : vWorld.xy;
           vec2 r = w.y > 0.6 ? xz : side; float b = texture2D(uNoise, r * 0.19 + 0.37 + (close.r - 0.5) * 0.12).b, g = close.a;
@@ -156,7 +172,7 @@ export async function groundMaterial(env, stones = false) {
         if (rock < 1.0) {
           vec3 d = c;
           float leafy = 1.0 - smoothstep(70.0, 260.0, far), frond = leafy > 0.0 ? mix(texture2D(uNoise, xz * 0.93 + 0.4).b, texture2D(uNoise, mat2(1.9, 1.3, -1.3, 1.9) * xz).b, 0.4) : 0.5; // the leaves themselves, as far as they show
-          if (kind == 1.0) { d *= (0.94 + 0.1 * close.a) * mix(vec3(1.0), vec3(1.06, 0.98, 0.86), smoothstep(4.0, 6.0, vWorld.y)); float wet = 1.0 - smoothstep(0.2, 1.6, y); d *= mix(vec3(1.0), vec3(0.66, 0.61, 0.54), wet); // wet sand
+          if (kind == 1.0) { d *= (0.94 + 0.1 * close.a) * mix(vec3(1.0), vec3(1.06, 0.98, 0.86), smoothstep(4.0, 6.0, vWorld.y)); float wet = 1.0 - smoothstep(0.2, 1.6, y); d *= mix(vec3(1.0), vec3(0.66, 0.61, 0.54), wet); damp = wet; // wet sand
             // Weed the tides left: a thick line low down and thinner, broken ones above, each wandering a little up and down the beach.
             // Measured along the beach and not up it, or on flat sand the lines would curl about.
             float rise = max(0.035, sqrt(max(0.0, 1.0 - lie.y * lie.y))), high = vWorld.y; ${stones ? '' : 'if (vUnder.y > 0.5 && vUnder.z > 0.0 && vUnder.z < 1.0) { rise = max(0.02, vUnder.w * 0.25); high = 0.5 + 2.55 * vUnder.z; }'}
@@ -195,8 +211,9 @@ export async function groundMaterial(env, stones = false) {
             vec3 p = path.y == 1.0 ? mix(vec3(0.33, 0.285, 0.225) * worn, c, 0.85 * smoothstep(0.5, 0.62, close.b * 0.55 + mid.g * 0.25 + 0.22 * path.z)) /* turf creeps in from its sides */ : path.y == 2.0 ? vec3(0.27, 0.26, 0.245) * (0.9 + 0.2 * close.a) : path.y == 3.0 ? vec3(0.15, 0.147, 0.142) * (0.88 + 0.16 * close.a + 0.12 * mid.r)
               : path.y == 4.0 ? mix(vec3(0.30, 0.26, 0.205) * worn, c, (1.0 - smoothstep(0.2, 0.42, path.z + (close.b - 0.5) * 0.3)) * 0.8) // two ruts, turf between
               : path.y == 5.0 ? vec3(0.45, 0.395, 0.30) * (0.80 + 0.14 * close.a + 0.14 * close.b) // dry sand, churned by wheels and feet
+              : path.y == 6.0 ? vec3(0.35, 0.32, 0.275) * (0.80 + 0.12 * close.a + 0.10 * mid.b + 0.16 * broad.r) * mix(1.0, 0.72, smoothstep(0.80, 1.0, path.z + close.b * 0.12)) // old concrete, dirt along its edges
               : mix(vec3(0.24, 0.18, 0.11), c * vec3(1.45, 1.2, 0.9), smoothstep(0.3, 0.75, close.b * 0.6 + mid.b * 0.4) * 0.75) * (0.7 + 0.5 * close.a); // worn turf over brown earth
-            float much = path.x * (1.0 - (path.y > 1.5 ? 0.0 : 0.75) * rock); c = mix(c, p, much); bump *= 1.0 - 0.85 * much;
+            float much = path.x * (1.0 - (path.y > 1.5 ? 0.0 : 0.75) * rock); c = mix(c, p, much); bump *= 1.0 - 0.85 * much; if (path.y == 2.0 || path.y == 3.0) tar = much; else grit = much * 0.8;
           }
         }`}
         // Below low water the bed is sand and weed by share, one thinning into the other, not the shore's kinds with their edges.
@@ -221,10 +238,22 @@ export async function groundMaterial(env, stones = false) {
         { // the sea breaking on it
           vec3 w = abs(lie); vec2 across = w.y > 0.7 ? xz : vec2(w.x > w.z ? vWorld.z : vWorld.x, vWorld.y);
           vec2 wash = washAt(vWorld, smoothstep(0.03, 0.3, slope), broad, mid, uNoise, across);
-          c = mix(c * (1.0 - 0.45 * wash.y), vec3(0.80, 0.82, 0.82), wash.x * 0.93); bump *= 1.0 - 0.8 * wash.x;
+          drenched = wash.y; c = mix(c * (1.0 - 0.45 * wash.y), vec3(0.80, 0.82, 0.82), wash.x * 0.93); bump *= 1.0 - 0.8 * wash.x;
         }
         c = mix(c, vec3(0.012, 0.022, 0.026) * (0.8 + 0.4 * broad.b), pool); bump *= 1.0 - pool;
+${scans ? `
+        vec3 grain = vec3(0.0); vec4 shape = vec4(0.0); float bareSand = max(kind == 1.0 ? 1.0 - rock : 0.0, sunk), green = kind > 3.5 && kind != 9.0 && kind != 12.0 ? (1.0 - rock) * (1.0 - sunk) : 0.0; bareSand *= 1.0 - tar - grit; green *= 1.0 - tar - grit;
+        float pave = max(tar, kind == 9.0 ? 1.0 - grit : 0.0), plain = max(0.0, 1.0 - bareSand - green - pave - grit), patch_ = close.r * 0.6 + mid.b * 0.4;
+        lay(0, xz, patch_, bareSand, grain, shape); lay(1, xz, patch_, green, grain, shape); lay(2, xz, patch_, pave, grain, shape); lay(3, xz, patch_, grit, grain, shape);
+        c *= grain + plain; shape += vec4(0.0, 0.0, 0.8, 1.0) * plain;
+        above = smoothstep(uTide - 0.05, uTide + 0.12, y); // nothing under the water shines: the sea has the sky's reflection
+        float soaked = above * max(drenched, damp * damp * smoothstep(0.25, 0.6, mid.r * 0.5 + close.b * 0.3 + 0.2 * damp)) * (1.0 - pool);
+        float rough = mix(max(shape.z, 0.8), mix(0.42, 0.24, bareSand), soaked), open = mix(shape.w, 1.0, soaked * 0.5); shape.xy *= 1.0 - 0.8 * soaked;` : ''}
         diffuseColor.rgb = c;`)
+      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = rough;')
+      .replace('#include <lights_physical_fragment>', `#include <lights_physical_fragment>
+        material.specularF90 = mix(1.0, 0.2, smoothstep(0.35, 0.75, rough)); material.specularColor *= (1.0 - pool) * above;`)
+      .replace('#include <aomap_fragment>', scans ? 'reflectedLight.indirectDiffuse *= open; reflectedLight.indirectSpecular *= open * open * (1.0 - pool) * above;' : '#include <aomap_fragment>')
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
         { // the bump's slope, by the way it changes across the screen, let go as it gets finer than a pixel
           vec3 sx = dFdx(-vViewPosition), sy = dFdy(-vViewPosition), R1 = cross(sy, normal), R2 = cross(normal, sx);
@@ -234,10 +263,11 @@ export async function groundMaterial(env, stones = false) {
           normal = normalize(abs(det) * normal - g * exp(-far * 0.02));
           if (pool > 0.0) { vec2 a = texture2D(uNoise, xz * 0.11 + uTime * vec2(0.021, 0.013)).rb, b = texture2D(uNoise, xz.yx * 0.37 - uTime * vec2(0.03, 0.017)).gb; normal = normalize(mix(normal, (viewMatrix * vec4((a.x + b.x - 1.0) * 0.09, 1.0, (a.y + b.y - 1.0) * 0.09, 0.0)).xyz, pool)); }
         }`)
+      .replace('#include <clearcoat_normal_fragment_begin>', scans ? 'normal = normalize(normal + (viewMatrix * vec4(shape.x, 0.0, shape.y, 0.0)).xyz * 0.9 * (1.0 - pool));' : '#include <clearcoat_normal_fragment_begin>')
       .replace('#include <opaque_fragment>', `outgoingLight += diffuseColor.rgb * vec3(1.0, 0.9, 0.76) * dot(uSkyHorizon, vec3(0.333)) * (0.25 + 0.6 * smoothstep(0.12, 0.32, dot(diffuseColor.rgb, vec3(0.333)))); // light thrown back by the walls, haze and ground about it: shade is not black, least of all on pale sand
         if (pool > 0.0) { vec3 R = inverseTransformDirection(reflect(-normalize(vViewPosition), normal), viewMatrix); float F = 0.02 + 0.98 * pow(1.0 - clamp(dot(normalize(vViewPosition), normal), 0.0, 1.0), 5.0); outgoingLight = mix(outgoingLight, mix(uSkyHorizon, uSkyTop, sqrt(clamp(R.y, 0.0, 1.0))), F * pool); }
         #include <opaque_fragment>`);
   };
-  m.customProgramCacheKey = () => `ground ${stones}`;
+  m.customProgramCacheKey = () => `ground ${stones} ${!!scans}`;
   return m;
 }

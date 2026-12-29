@@ -10,7 +10,7 @@ const base = `${import.meta.env?.BASE_URL ?? '/'}scenery/scans/`;
 export const SIDE = 1024; // pixels a tile, as in scans.py
 
 const picture = (data, layers, colorSpace) => Object.assign(new THREE.DataArrayTexture(data, SIDE, SIDE, layers), {
-  colorSpace, wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping, magFilter: THREE.LinearFilter, minFilter: THREE.LinearMipmapLinearFilter, generateMipmaps: true, anisotropy: 8, needsUpdate: true });
+  colorSpace, wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping, magFilter: THREE.LinearFilter, minFilter: THREE.LinearMipmapLinearFilter, generateMipmaps: true, anisotropy: 16, needsUpdate: true });
 
 export async function loadScans(names) {
   const r = await fetch(`${base}scans.json`); if (!r.ok) throw new Error(`scans.json: ${r.status}`);
