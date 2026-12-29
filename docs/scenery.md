@@ -300,6 +300,8 @@ A tool that takes a still must `await scenery.settle(camera)` first. The plan fo
 
 ## Buildings made by hand
 
+**Start with [building-kit.md](building-kit.md)**: the kit's parts, whole houses from a short list, and when a building should have a model of its own.
+
 `src/scenery/made/` holds buildings made part by part from photographs, by OpenStreetMap id; `addBuilding` uses them in place of the row in `buildings.json` at every level but the far one.
 `src/scenery/parts.js` is the kit: walls with real holes, windows with frames, box and bay windows, copings, gutters, quoins, railings, in a frame of metres along, out from and up a wall.
 
@@ -326,6 +328,7 @@ occlusion with roughness and metal. The colours and shapes are read from one pho
 | `kit.py` | shapes (boxes, beams, tubes, panes, tyres, sheets), the `Paint` tools surfaces are written with, baking, and a quick picture |
 | `looks.py` | the surfaces by name: boat paint, rust, galvanising, tarred boards, cement dash, roof sheets, lichen, canvas |
 | `building.py` | parts any building can use: walls of real stones on mortar (`rag`: how ragged the stones' outlines are; `pointed`, `warm` and `lime` in `looks.py` colour them), boarding, corrugated roofs |
+| `house.py` | slate slopes, chimneys, sash and roof windows, for any model ([building-kit.md](building-kit.md)) |
 | `hut.py`, `sheds.py`, `boats.py`, `kayak.py`, `skip.py`, `yard.py`, `trolley.py` (the gigs' launching trolley, from Andy's photograph P784, which also gave the place it stands) | the models |
 | `toilets.py`, `campsite.py` | St Martin's campsite: the toilet block, the old sign, the small sign, the boulders along the drive |
 | `dinghies.py`, `earthcliff.py` | the beach below St Martin's campsite: a Laser with her sail up and with it rolled, a small dinghy with her sail wound round the mast, a board; the cliff of orange earth, in lengths of 10 m that do for any such shore |

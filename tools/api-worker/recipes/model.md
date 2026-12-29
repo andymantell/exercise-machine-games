@@ -4,6 +4,7 @@ Build what the brief names, in Blender (Python's `bpy`, already installed), to t
 
 - Work from the photographs, all of them. Read off sizes, counts and places: windows, doors, panes, chimneys, roof covering and its courses, gutters, colour and size of stone, pointing, lichen, what stands about. Write the list down before modelling, and go through it again at the end.
 - Take in what makes the place look lived in and stays put. Leave out what is plainly temporary, such as scaffolding and bins.
+- **An ordinary house is not a Blender model.** Read docs/building-kit.md first: it is `cottage({ ... })` in src/scenery/made/, from sizes and choices read off the photos, with only what is its own made by hand. Blender is for heroes, and for walls no kit part can be.
 - Use the kit where its parts fit. Where one does not, make a new part; do not bend the building to the kit. Signs need real letter shapes.
 - Model what is seen. What no photo shows is kept plain, and listed as judged.
 - 10 cm is a large error on something seen close to. Take plan and heights from the survey and the lined-up photos.

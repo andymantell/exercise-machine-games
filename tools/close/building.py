@@ -207,12 +207,12 @@ def clip(poly, a, b):  # keeps what lies left of the line from a to b
         if (e > 1e-9 and f < -1e-9) or (e < -1e-9 and f > 1e-9): t = e / (e - f); out.append((p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t))
     return out
 
-def slates(m, at, n, shapes, seed, long):  # slates in courses down a slope. at(a, u): a point, a along the eaves and u down from the ridge; shapes: convex outlines in (a, u), running anticlockwise
-    r, GAUGE, WIDE = random.Random(seed), 0.232, 0.31; k = 0
+def slates(m, at, n, shapes, seed, long, gauge=0.232, wide=0.31):  # slates in courses down a slope, each showing `gauge` of its length and `wide` across. at(a, u): a point, a along the eaves and u down from the ridge; shapes: convex outlines in (a, u), running anticlockwise
+    r, GAUGE, WIDE = random.Random(seed), gauge, wide; k = 0; far = max(6.2, *(abs(p[0]) for s in shapes for p in s)); far = 6.2 + WIDE * math.ceil((far - 6.2) / WIDE - 1e-6)
     if FLAT[0]: [m.slab([at(q[0], q[1]) + n * 0.012 for q in s], n * 0.004, 'slate', 0) for s in shapes]; return
     while k * GAUGE < long:
-        u1 = long - k * GAUGE + 0.012; u0 = u1 - GAUGE - 0.06; a = -6.2 + (k % 2) * WIDE / 2; k += 1
-        while a < 6.2:
+        u1 = long - k * GAUGE + 0.012; u0 = u1 - GAUGE - 0.06; a = -far + (k % 2) * WIDE / 2; k += 1
+        while a < far:
             b = a + WIDE; cut, slip, tilt = r.uniform(0.001, 0.0035), r.uniform(-0.006, 0.006), r.uniform(-0.0015, 0.0015)
             for s in shapes:
                 p = [(a + cut, u0), (b - cut, u0), (b - cut, u1 + slip + tilt * 2), (a + cut, u1 + slip - tilt * 2)]

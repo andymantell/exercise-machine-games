@@ -104,7 +104,7 @@ function wallWithMarks(mesh, { a, b, u0, u1, foot, ya, yb, wall, over, strip, se
       c = [a[0] + inX, a[1] + inZ]; e = [b[0] + inX, b[1] + inZ];
       const under = over.filter((m) => m.kind >= 50 && m.y0 < mid && m.y1 > mid).at(-1);
       reveal(mesh, a, b, c, e, y0, y1, pane, u0, u1, under ? BANDS[under.kind - 50] : wall);
-      if (pane.kind !== 20) continue; // its frame and glass come later, in one piece
+      continue; // its frame and glass come later, in one piece
     }
     mesh.poly([[c[0], y0, c[1]], [e[0], y0, e[1]], [e[0], y1, e[1]], [c[0], y1, c[1]]], {
       ...wall, open: 6, door: STYLES[pane.kind] ? STYLES[pane.kind].split.length + 1 : pane.kind, seed, face: [pane.z - pane.a, pane.y1 - pane.y0],
@@ -125,13 +125,14 @@ function glazing(mesh, k, base) {
 }
 
 // The frames and glass of the windows read off a photograph, each in the hole wallWithMarks left for it.
-function frames(mesh, p, q, marks, roof) {
-  const f = new Frame(p[0], p[1], q[0] - p[0], q[1] - p[1]), m = new Maker(mesh, 2);
+function frames(mesh, p, q, marks, roof, level) {
+  const f = new Frame(p[0], p[1], q[0] - p[0], q[1] - p[1]), m = new Maker(mesh, level);
   for (const { a, z, y0, y1, kind } of marks) {
     const top = Math.min(y1, roof((a + z) / 2)), lights = kind % 10 || 1;
-    if (kind >= 50 || kind === 20 || top - y0 < 0.03 || z - a < 0.03) continue;
+    if (kind >= 50 || top - y0 < 0.03 || z - a < 0.03) continue;
+    if (kind === 20) { m.door(f, -SET_BACK, { u0: a, u1: z, y0, y1: top }); continue; }
     m.window(f, -SET_BACK, { u0: a, u1: z, y0, y1: top, style: kind > 10 && kind < 20 ? 'tall' : STYLES[kind] ?? lights });
-    if (kind < 30) m.box(f, a - 0.07, z + 0.07, -0.02, 0.06, y0 - 0.08, y0, LOOK.coping, { under: true });
+    if (kind < 30 && top - y0 > 0.3) m.box(f, a - 0.07, z + 0.07, -0.02, 0.06, y0 - 0.08, y0, LOOK.coping, { under: true });
   }
 }
 
@@ -193,10 +194,10 @@ export function addBuilding(mesh, b, level = 1) {
       else if (wall === WALLS.glass) { const y = Math.min(ya, yb, b.base + 0.5); strip(b.foot, b.foot, y, y, WALLS.concrete); strip(y, y, ya, yb, wall); } // glass stands on a low wall, which goes down with the ground
       else strip(b.foot, b.foot, ya, yb, wall);
     }
-    if (level > 1 && marks.length) frames(mesh, p, q, marks, (u) => { let k = 1; while (k < ts.length - 1 && ts[k] * len < u) k++; return b.base + height[k - 1] + ((height[k] - height[k - 1]) * (u / len - ts[k - 1])) / (ts[k] - ts[k - 1] || 1); });
+    if (level > 1 && marks.length) frames(mesh, p, q, marks, (u) => { let k = 1; while (k < ts.length - 1 && ts[k] * len < u) k++; return b.base + height[k - 1] + ((height[k] - height[k - 1]) * (u / len - ts[k - 1])) / (ts[k] - ts[k - 1] || 1); }, level);
   }
   innerWalls(mesh, b, wall.hung ?? wall, seed);
-  if (level > 1 && COVERS.glass !== cover) trim(mesh, b, (x, z) => within(b.outline, x, z), hash(b.id + 17), b.trim);
+  if (level > 1 && COVERS.glass !== cover) trim(mesh, b, (x, z) => within(b.outline, x, z), hash(b.id + 17), { slate: cover.layer === LAYER.slate ? cover : null, ...b.trim }, level);
   for (const k of b.blocks) for (const f of roofFaces(k)) mesh.poly(f.map(([x, y, z]) => [x, y + b.base, z]), { ...(k.cover ?? cover), seed: 1 + (seed % 254) });
   if (level > 1 && COVERS.glass === cover) for (const k of b.blocks) if (k.roof === 1) glazing(mesh, k, b.base);
   for (const d of read) readDormer(new Maker(mesh, level), d, b, top, cover);
@@ -217,6 +218,7 @@ export function addBuilding(mesh, b, level = 1) {
   for (let i = 0; i < b.stacks.length; i += 4) { // chimneys: x, z from the first corner, top above the base (dm), kind
     const [x, z, y, kind] = b.stacks.slice(i, i + 4), cx = pts[0][0] + x / 10, cz = pts[0][1] + z / 10, a = b.blocks[0].a + (b.blocks[0].turn * Math.PI) / 2;
     const look = kind === 1 ? { layer: LAYER.ashlar, color: BRICK } : kind === 2 ? wall : WALLS.granite, y1 = b.base + y / 10;
+    if (level > 2) { new Maker(mesh, level).chimney(new Frame(cx, cz, Math.cos(a), Math.sin(a)), { u: 0, o: 0, y0: y1 - 2, y1, l: 0.95, w: 0.62, look }); continue; }
     mesh.box({ x: cx, z: cz, a, l: 0.62, w: 0.95, y0: y1 - 2, y1, ...look });
     for (const s of [-0.22, 0.22]) mesh.box({ x: cx - Math.sin(a) * s, z: cz + Math.cos(a) * s, a, l: 0.2, w: 0.2, y0: y1, y1: y1 + 0.32, layer: LAYER.render, color: BRICK });
   }

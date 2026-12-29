@@ -1,12 +1,13 @@
 // Which built things are drawn, and how closely made: squares of 1 km far off, of 250 m nearer, and of 62.5 m round the eye,
 // each of those in detail or plain by its own distance. Built in a worker as they are wanted and let go when far behind. docs/plans/scenery-detail.md.
 import * as THREE from 'three';
-import { CLOSE, DETAIL, FAR, NEAR, PLAIN, Squares, WIDE } from './squares.js';
+import { CLOSE, DETAIL, FAR, FINE, NEAR, PLAIN, Squares, WIDE } from './squares.js';
 
 const WALLS_SEEN = 2200; // m: a field wall is less than a pixel high beyond this
 const SMALLEST = 1; // m: what the far level leaves out or guesses is about this big, so it takes over where that is a pixel
 const LEAST = 350, MOST = 6000; // m: and never nearer or further than these
 const DEPTH = 0.1, DETAIL_LEAST = 60, DETAIL_MOST = 1500; // m: how far a window is set back, and the same limits for drawing it so
+const JOINT = 0.035, FINE_LEAST = 14, FINE_MOST = 90; // m: a window's bar, and the same for the kit's own joints (kit.js)
 const HOLD = 1.15, LET_GO = 1.6; // a square is kept this much past its reach, on show and then in memory
 const AT_ONCE = 2; // squares asked of the worker at a time, so that a nearer one can still go first
 
@@ -103,6 +104,7 @@ export class BuiltStream {
     const reach = Math.min(MOST, Math.max(LEAST, this.pixel(SMALLEST, camera))), wanted = [];
     const near = (s, far) => { const d = gap(s, p); s.on = d < far * (s.on ? HOLD : 1); return d; };
     const fine = Math.min(DETAIL_MOST, Math.max(DETAIL_LEAST, this.pixel(DEPTH, camera)));
+    const joints = Math.min(FINE_MOST, Math.max(FINE_LEAST, this.pixel(JOINT, camera)));
     const hide = (s) => { if (s.mesh) s.mesh.visible = false; s.kids?.forEach(hide); };
     // Every building is drawn once: a square gives way to its quarters when all of them are here.
     const show = (s, far) => {
@@ -116,7 +118,7 @@ export class BuiltStream {
     for (const w of set.wide) {
       if (!show(w, reach)) { w.kids.forEach(hide); continue; }
       for (const n of w.kids) {
-        for (const c of n.kids) { const d = near(c, fine); c.level = c.on ? DETAIL : PLAIN; if (c.mesh && c.made !== c.level) wanted.push([d, c]); }
+        for (const c of n.kids) { const d = near(c, fine); c.fine = d < joints * (c.fine ? HOLD : 1); c.level = c.fine ? FINE : c.on ? DETAIL : PLAIN; if (c.mesh && c.made !== c.level) wanted.push([d, c]); }
         const split = show(n, fine);
         for (const c of n.kids) if (c.mesh) c.mesh.visible = split;
       }

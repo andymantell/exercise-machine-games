@@ -5,7 +5,7 @@ from building import *
 import looks as L, json
 from toilets import slate, render
 from shelter import lump
-from slatehouse import stack
+from house import stack
 CLEAR = []; LONG, DEEP, STEP, EAVE, RIDGE, LOW = 9.48, 4.74, 3.65, 4.05, 5.82, -1.0; HALF = DEEP / 2; FOOT = 2.83  # STEP: where the lean-to ends and the tall part begins
 
 def lanestore():
