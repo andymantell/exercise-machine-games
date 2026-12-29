@@ -2,20 +2,20 @@
 // docs/conventions.md "Boats" explains each field. Plain data, no three.js, so tests and tools can read it.
 //
 // {
-//   id: 'dolphin', name: 'Dolphin', kind: 'gig' | 'ferry' | 'pleasure' | 'ship',
+//   id: 'dolphin', name: 'Dolphin', kind: 'gig' | 'ferry' | 'pleasure' | 'ship' | 'work', // work: lies at her mooring whatever year the race is, and follows none
 //   built: 1969 | null, builder: string | null, island: string | null,
 //   service: [{ from: 1969, to: null, island?, role? }],      // to: null = still in service
 //   dims: { length, beam, draught },                          // metres; draught is what the model floats at
 //   mass: kg | undefined,                                     // all up, as raced or in normal use
 //   model: { url: 'models/gigs/dolphin.glb' } | { build: async () => THREE.Object3D } | null, // null = placeholder
 //                                                             // fine beside url: the same boat in full, for strong machines close to (tools/close)
-//   seats: { seats, helm } | undefined,                       // where people sit, when not in ferries/seats.js
+//   seats: { seats, helm } | undefined,                       // where people sit, when not in ferries/seats.js; a livery may have its own
 //   liveries: [{ from, to, name?, colours: { materialName: '#rrggbb' }, url? }], // url: a whole other model
 //   sources: ['https://…' or a book and page],
 //   estimated: ['dims.draught', 'liveries', …],               // what is a judgement, not from a source
 //   notes?: string,
 // }
-export const KINDS = ['gig', 'ferry', 'pleasure', 'ship'];
+export const KINDS = ['gig', 'ferry', 'pleasure', 'ship', 'work'];
 
 const span = (s) => s && (s.from === null || Number.isFinite(s.from)) && (s.to === null || Number.isFinite(s.to)) && !(s.from !== null && s.to !== null && s.to < s.from);
 

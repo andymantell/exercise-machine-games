@@ -331,32 +331,6 @@ def golden_spray(modern=True):
     return b
 
 
-def swordfish_ii():
-    """A 45 ft liberty boat off HMS Woolwich, as she was from 1962 until John Hicks put a cabin on her for 1992."""
-    H = Hull(13.72, 3.45, .52,
-             sheer=[(0, 1.14), (.2, 1.05), (.45, 1.06), (.7, 1.26), (.85, 1.52), (1, 1.90)],
-             strake=[(0, .90), (.2, .82), (.45, .83), (.7, 1.00), (.85, 1.23), (1, 1.58)], rake=.34, foot=.35, transom=.25)
-    H.keel, H.stemhead = .9, .13
-    b = Boat(H); M = b.M
-    H.skin(M, boot=lambda s: .05 + .12 * s ** 3)
-    fore, aft, sole = .80, .09, .02
-    decks(b, fore, aft, sole)
-    well(b, aft, fore, sole)
-    H.bar(M, 'rail', None, 0, .995, (.05, .07), inner=.13, transom=True)
-    H.bar(M, 'hull', lambda s: .42 + .36 * max(0, s - .3) ** 1.4, .01, .97, (.05, .08), round_=True)
-    windscreen(b, .845, 1.9, .55, H.sheer(.83) - .02, 'strake', rake=.22, wing=1.0); wheel(b, (.45, 1.15, b.z(.80) - .35))
-    post(M, (0, H.sheer(.935) - .05, b.z(.935)), .28, .055, 'strake')
-    for sd in (1, -1): post(M, (sd * .9, H.sheer(.05) - .05, b.z(.05)), .28, .055, 'strake')
-    lifebuoy(M, (-.25, H.sheer(.885) + .06, b.z(.885)), 'y', base='#d95a2b')
-    M.tube([(0, .6, b.z(.13)), (0, 2.2, b.z(.13))], .025, 'strake', 6); M.box((0, 2.1, b.z(.13)), (.7, .05, .05), 'strake')
-    for x in (-.28, .28): M.ball((x, 2.22, b.z(.13)), .09, BLACK, 1, 8, 6)
-    flagstaff(b, x=.6)
-    for sd in (1, -1):
-        for s in (.36, .52, .68): sausage(M, H, s, sd, '#23346e', .3, .55, .11)
-        H.text(M, 'SWORDFISH II', .93, 1.55, .15, '#a3232a', SANS, sd, 1.08, H.strake)
-    return b
-
-
 def buccaneer():
     """From a photograph of her on her mooring on race day in 1997: pale green, open, two white rubbing strakes and her
     name on a varnished board."""
@@ -712,7 +686,6 @@ BUILDS = {
     'surprise-1966': (lambda: surprise(), dict(hull='#7c1722', topstrake='#f0eee8', boot='#f0eee8', antifoul='#1f2f73', strake='#22305e', rail='#23559f', deck='#8cc3de', inside='#8cc8e4', seat='#5ea9d2', roof='#f0eee8', stem='#7c1722')),
     'surprise-1990s': (lambda: surprise(), dict(hull='#b01f2b', topstrake='#f0eee8', boot='#f0eee8', antifoul='#1f2f73', strake='#6fb4e0', rail='#3f8fd0', deck='#8cc3de', inside='#8cc8e4', seat='#5ea9d2', roof='#f0eee8', stem='#f0eee8')),
     'golden-spray-1990s': (lambda: golden_spray(False), dict(hull='#8ecbe2', topstrake='#8ecbe2', boot='#7a1f26', antifoul='#7a1f26', strake='#b8d9e2', rail='#a86a58', deck='#a8d8ea', inside='#c4dfe6', seat='#a8c4cc', stem='#7a5a34')),
-    'swordfish-ii': (swordfish_ii, dict(hull='#1f4aa8', topstrake='#f1efe8', boot='#f1efe8', antifoul='#5b2226', strake='#a3262b', rail='#a3262b', deck='#6fa3c8', inside='#a9cbd8', seat='#c3ccca', stem='#a3262b')),
     'buccaneer': (buccaneer, dict(hull='#8fd9bb', topstrake='#8fd9bb', boot='#a83330', antifoul='#a83330', strake='#eef0e6', rail='#eef0e6', deck='#c9ddd0', inside='#dfe9e0', seat='#c9bda2', stem='#eef0e6')),
     'kingsley-ii': (kingsley_ii, dict(hull='#efede5', topstrake='#efede5', boot='#2a55a0', antifoul='#2a55a0', strake='#a83a2c', rail='#3f7cc4', deck='#c9d3d8', inside='#cfdde2', seat='#8fc3e2', stem='#efede5')),
     'black-swan': (black_swan, dict(hull='#efe8d2', topstrake='#efe8d2', boot='#1f2a4d', antifoul='#1f2a4d', strake='#1f2a4d', rail='#1f2a4d', deck='#e0dac6', inside='#86bfe2', seat='#86bfe2', roof='#efe8d2', cabin='#efe8d2', stem='#efe8d2')),

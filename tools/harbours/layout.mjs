@@ -65,11 +65,11 @@ const inWay = (b) => { let worst = 0; for (const h of HEADS) for (const p of rou
 
 // The launches first, longest first: each as near the place given for her in moorings.js as she can lie afloat at low water, clear of everybody.
 const launches = [], said = [], LOW = 2.5; // m below the survey's zero that the tide leaves at low springs
-const both = (a, b) => a.service.some((p) => b.service.some((q) => (p.from ?? 0) <= (q.to ?? 9999) && (q.from ?? 0) <= (p.to ?? 9999))) && (a.home.to ?? 9999) >= (b.home.from ?? 0) && (b.home.to ?? 9999) >= (a.home.from ?? 0);
+const both = (a, b) => (a.kind === 'work' || b.kind === 'work' || a.service.some((p) => b.service.some((q) => (p.from ?? 0) <= (q.to ?? 9999) && (q.from ?? 0) <= (p.to ?? 9999)))) && (a.home.to ?? 9999) >= (b.home.from ?? 0) && (b.home.to ?? 9999) >= (a.home.from ?? 0);
 const shallowest = async (b) => { let v = -99; for (const h of HEADS) for (const p of rounds(b, h)) v = Math.max(v, await deep(p[0], p[1])); return v; };
 const order = { seen: 0, likely: 1, told: 2, guess: 3 }, asked = Object.entries(HOMES).flatMap(([id, homes]) => homes.map((home) => ({ id, home, ...BOATS.find((b) => b.id === id) }))).sort((a, b) => order[a.home.sure] - order[b.home.sure] || b.dims.length - a.dims.length);
-for (const { id, home, dims, service } of asked) {
-  const l = { id, home, service, long: dims.length, back: dims.length / 2 + LEAD, ...berth(home, dims.length) }; let best = null;
+for (const { id, home, dims, service, kind } of asked) {
+  const l = { id, home, service, kind, long: dims.length, back: dims.length / 2 + LEAD, ...berth(home, dims.length) }; let best = null;
   for (let r = 0; r <= 320 && !best; r += 4) for (let k = 0; k < (r ? 16 : 1) && !best; k++) {
     const q = { ...l, x: l.x + Math.cos(k * 0.3927 + r) * r, z: l.z + Math.sin(k * 0.3927 + r) * r, moved: r };
     if (inWay(q) <= 0 && !launches.some((o) => both(q, o) && clash(q, o) > 0) && (await shallowest(q)) < -LOW - dims.draught) best = q;
