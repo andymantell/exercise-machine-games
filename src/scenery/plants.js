@@ -35,6 +35,13 @@ function leafMaterial(env, noise, instanced, reach) {
   return m;
 }
 
+// What shrubs and small trees are coloured like: silver-leaved ones (Olearia), dark waxy ones, and yellow-green ones, a few of a kind together. By eye from the
+// photograph off Cruthers Hill (P226); which grows where is not known.
+export function shrub(x, z, n) {
+  const t = 0.6 * rand(Math.floor(x / 9) * 3.1 + Math.floor(z / 9) * 7.7) + 0.4 * rand(n);
+  return t < 0.45 ? [0.06, 0.084, 0.056] : t < 0.7 ? [0.034, 0.057, 0.025] : [0.058, 0.084, 0.02];
+}
+
 // Runs of hedge as one mesh a cell: a rounded section, bulged by noise, that follows the ground and the measured height.
 function hedgeCells(data) {
   const cells = new Map(), ring = [[-0.5, 0], [-0.56, 0.45], [-0.42, 0.85], [0, 1], [0.42, 0.85], [0.56, 0.45], [0.5, 0]];
@@ -51,13 +58,13 @@ function hedgeCells(data) {
         const j = 0.8 + 0.4 * rand(o + i * 7 + k * 3), s = u * w * j * end, t = v * h * (v > 0.5 ? 0.88 + 0.24 * rand(o + i * 5 + k) : 1) * (0.75 + 0.25 * end);
         m.p.push(x + nx * s, y - 0.8 + t * (1 + 0.8 / h), z + nz * s);
         const l = Math.hypot(u * 2, v * 0.9); m.n.push((nx * u * 2) / l, (v * 0.9) / l, (nz * u * 2) / l);
-        const d = 0.45 + 0.55 * v, q = bank ? [0.13, 0.12, 0.06] : grey ? (martins ? [0.17, 0.2, 0.15] : [0.095, 0.125, 0.07]) : [0.037 + 0.025 * tone, 0.064 + 0.028 * tone, 0.027]; m.c.push(q[0] * d, q[1] * d, q[2] * d);
+        const d = 0.45 + 0.55 * v, q = bank ? [0.13, 0.12, 0.06] : grey && !martins ? [0.095, 0.125, 0.07] : shrub(x, z, o); m.c.push(q[0] * d, q[1] * d, q[2] * d);
       });
       if (i) for (let k = 0; k < 6; k++) { const e = at + (i - 1) * 7 + k; m.i.push(e, e + 1, e + 7, e + 1, e + 8, e + 7); }
       // what leaves.js hangs on it close to: a bush every so often along the run
       for (const long = Math.hypot(b[0] - x, b[1] - z), step = Math.max(0.5, w * 0.5); i < n - 1; gone += step) {
         if (gone >= long) { gone -= long; break; }
-        const t = gone / long, k = m.bush.length + o, r = w * (0.66 + 0.12 * rand(k)), H = (h + (b[2] - h) * t) * (0.98 + 0.2 * rand(k + 1)) + 0.4, turn = rand(k + 2) * 6.28, c = Math.cos(turn), s = Math.sin(turn), q = bank ? [0.13, 0.12, 0.06] : grey ? (martins ? [0.17, 0.2, 0.15] : [0.095, 0.125, 0.07]) : [0.037 + 0.025 * tone, 0.064 + 0.028 * tone, 0.027], v = 0.85 + 0.35 * rand(k + 3);
+        const t = gone / long, k = m.bush.length + o, r = w * (0.66 + 0.12 * rand(k)), H = (h + (b[2] - h) * t) * (0.98 + 0.2 * rand(k + 1)) + 0.4, turn = rand(k + 2) * 6.28, c = Math.cos(turn), s = Math.sin(turn), q = bank ? [0.13, 0.12, 0.06] : grey && !martins ? [0.095, 0.125, 0.07] : shrub(x + (b[0] - x) * t, z + (b[1] - z) * t, k), v = 0.85 + 0.35 * rand(k + 3);
         m.bush.push(r * c, 0, -r * s, 0, 0, H, 0, 0, r * s, 0, r * c, 0, x + (b[0] - x) * t, y + (b[4] - y) * t - 0.4, z + (b[1] - z) * t, 1); m.tint.push(q[0] * v, q[1] * v, q[2] * v);
       }
     }
@@ -141,7 +148,7 @@ export async function createPlants(ctx, load) {
     for (const i of list) {
       const x = d[i] / 2, z = d[i + 1] / 2, h = d[i + 3] / 10, r = d[i + 4] / 10;
       P.set(x, d[i + 2] / 10 - 0.5, z); Q.setFromAxisAngle(up, rand(i) * 6.28); const wide = kind === 3 ? 1.5 / r : 0.85 + 0.35 * rand(i + 3); S.set(r * 1.25 * wide, h * 1.02 + 0.5, r * 1.25 * (kind === 3 ? wide : 2.05 - wide)); M.compose(P, Q, S);
-      const v = 0.75 + 0.5 * rand(i + 9); kind === 1 ? C.setRGB(0.043 * v, 0.066 * v, 0.033 * v) : kind === 2 ? C.setRGB(0.066 * v, 0.092 * v, 0.038 * v) : kind === 3 ? C.setRGB(0.13 * v, 0.18 * v, 0.08 * v) : C.setRGB(0.047 * v, 0.076 * v, 0.031 * v);
+      const v = 0.75 + 0.5 * rand(i + 9); const q = shrub(x, z, i); kind === 1 ? C.setRGB(0.043 * v, 0.066 * v, 0.033 * v) : kind === 2 || (kind === 0 && h < 6) ? C.setRGB(q[0] * v, q[1] * v, q[2] * v) : kind === 3 ? C.setRGB(0.13 * v, 0.18 * v, 0.08 * v) : C.setRGB(0.047 * v, 0.076 * v, 0.031 * v);
       full.setMatrixAt(k, M); full.setColorAt(k, C); k++;
     }
     full.computeBoundingSphere();
