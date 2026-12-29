@@ -31,7 +31,7 @@ all that, and keeps the paddle off heads and hats through the whole stroke.
 thrown up by the water is a set lift; the hands' fingers do not move.
 
 ## Looking at them
-`?kayaks=start`, `out`, `tean` or `ashore` says what they are doing, and `&kayakers=0` to `4` who is out (the order of `TRIPS`). For example `?go&year=2010&kayaks=start&kayakers=4&tide=mid&fly=1978,2.4,-5930,-2.8,-0.1`.
+`?kayaks=start`, `out`, `tean` or `ashore` says what they are doing, and `&kayakers=0` to `4` who is out (the order of `TRIPS`). For example `?go&kayaks=start&kayakers=4&tide=mid&fly=1978,2.4,-5930,-2.8,-0.1`.
 
 ## Making them again
     pip install bpy scipy

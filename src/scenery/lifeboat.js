@@ -1,7 +1,7 @@
 // The lifeboats in St Mary's Pool. 17-11 The Whiteheads lies on the RNLI's mooring all year and is launched from there. Fast Afloat Boat 3, the yellow prototype of her class,
 // turns up now and then where a photograph shows her. From 1981 to 1997 the station's boat was the Arun class 52-18 Robert Edgar, and at times her sister 52-25 stood in for her.
 // The boats before those lived in the boathouse at Carn Thomas. Here each lies in the Pool in her own years, to be seen, in rows ahead of where the Arun lay later: Cunard, 1930 to 1953,
-// and Elsie, 1919 to 1930. The menu can bring all of them out at once (ctx.lifeboats = 'all').
+// and Elsie, 1919 to 1930. The menu brings all of them out at once unless told not to (ctx.lifeboats = 'all'); ctx.year, today's in the game, chooses otherwise.
 // What is known, from where, and what is judged: docs/lifeboat.md. Models: tools/close/lifeboat.py, fab3.py, arun.py, guyclare.py, cunard.py, elsie.py and dundas.py.
 //
 // Now and then the station's boat goes out on a shout (shout.js), with her crew at the upper wheel, her blue light flashing and the water flying off her.

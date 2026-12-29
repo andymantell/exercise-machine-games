@@ -94,12 +94,14 @@ kind of shrub from end to end, and what shows between its leaves is more leaves 
 
 ## Years
 
+The game shows the islands as they are today, whatever year is raced (Andy, 2026-12-29: the year can't be kept up for all the islands' details). The photo map and `?islands=1960` still use what follows.
+
 `ctx.year` leaves out what was not built or had gone. A building row carries `from` and `to` (0 when not known), set in `facts.json`. A building with no date always stands.
 
 `tools/scenery/survey1906.py` lays today's outlines on the Ordnance Survey 25 inch map of about 1906 (the National Library of Scotland's
 scan, looked at and not shipped) and sorts them: 667 were there, 990 were not and are left out before 1907. The other 879, mostly sheds
 under 30 square metres, could not be told and always stand. It was checked by eye at Hugh Town, Old Town, Lower Town and New Grimsby.
-What was built between 1907 and today mostly has **no known year**, so a race in the 1960s shows some houses that came later. Buildings
+What was built between 1907 and today mostly has **no known year**, so the islands of the 1960s show some houses that came later. Buildings
 that have gone since, such as Carn Thomas school, are not drawn yet. St Martin's Hotel stands from 1989; it was there by 1990, and the
 exact year is **not confirmed**.
 

@@ -15,8 +15,9 @@ runs the frame. Each part starts as a placeholder that keeps to the contract bel
 | `src/debug/` | flying, comments and replies to them, for finding what needs fixing | `docs/debug-tools.md` |
 | `src/trainers/`, `src/game/machine.js`, `src/workout/` | exercise machines and sessions | `docs/trainers.md`, `docs/plans/workouts.md` |
 
-`ctx` is `{ renderer, scene, camera, env, year, query }`. `ctx.year` is the year being raced in: leave out what was not
-there yet, and draw what has since gone.
+`ctx` is `{ renderer, scene, camera, env, year, raceYear, query }`. `ctx.raceYear` is the year picked on the race menu. It is
+for the gigs, their crews and the launches (ferries and spectator boats) alone (Andy, 2026-12-29). Everything else goes by `ctx.year`,
+which in the game is always today's; the photo map sets it to a photograph's year, and `?islands=1960` does so by hand.
 
 ## Space
 

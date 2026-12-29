@@ -66,7 +66,8 @@ async function start() {
   });
   const env = makeEnv(scene);
   const detail = new Detail(+q.get('detail') || (q.has('shot') ? 1 : 0)); // how finely this machine can draw the islands
-  const ctx = { renderer, scene, camera, env, detail, year: +(q.get('year') ?? new Date().getFullYear()), lifeboats: q.get('lifeboats') ?? 'all', query: q };
+  // raceYear, the menu's year, is for the gigs and the launches alone (Andy, 2026-12-29). The islands, the ships and all else go by `year`, which is today's; ?islands=1960 is for looking back.
+  const TODAY = new Date().getFullYear(), ctx = { renderer, scene, camera, env, detail, year: +(q.get('islands') ?? TODAY), raceYear: +(q.get('year') ?? TODAY), lifeboats: q.get('lifeboats') ?? 'all', query: q };
   setWorld(ctx);
 
   status('Charting the islands…');
@@ -77,7 +78,7 @@ async function start() {
   scene.add(scenery.group, scenery.kayakers.group);
   // The row to be ready for: the one asked for in the address, or the one last picked on the menu.
   const races = raceMenu($('#race-menu'));
-  const asked = { year: ctx.year, date: q.get('date'), time: q.get('time'), gig: q.get('gig') ?? 'dolphin', sea: q.get('sea') ?? 'light',
+  const asked = { year: ctx.raceYear, date: q.get('date'), time: q.get('time'), gig: q.get('gig') ?? 'dolphin', sea: q.get('sea') ?? 'light',
     tide: q.get('tide') ?? (['shot', 'date', 'time'].some((k) => q.has(k)) ? 'day' : 'now') }; // stills keep one tide
   if (live && (q.has('go') || races.sea() === 'live')) { status('Asking the Met Office about the sea…'); await Promise.race([live, new Promise((r) => setTimeout(r, 6000))]); }
   live?.then(() => races.draw());
@@ -101,7 +102,7 @@ async function start() {
   const cameras = new Cameras(camera);
   const sound = new WaterSound();
   // Everything afloat for this row: { race, boats, crews, marks, spectators }. launch() makes it.
-  let fleet = null, year = ctx.year, raced = false;
+  let fleet = null, year = ctx.raceYear, raced = false;
 
   // A real machine over Bluetooth: each stroke it reports drives the crew, with its power.
   const machineLog = new MachineLog();
@@ -137,12 +138,12 @@ async function start() {
   ctx.traffic = () => fleet && { race: fleet.race, following: fleet.spectators?.boats.map((b) => b.boat.id) ?? [], launches: [...(fleet.spectators?.boats.map((b) => b.hull) ?? []), ...(lyonesse.group.visible ? [lyonesse.hull] : []), ...(ambulance.all.visible ? [ambulance.hull] : [])], ship: scillonian.ship }; // for the lifeboat (scenery/lifeboat.js)
   // Put gigs on the water. pick: from raceMenu, or the same shape with a course of our own.
   const launch = async (pick, entries) => {
-    year = ctx.year = pick.year; ctx.lifeboats = q.get('lifeboats') ?? pick.lifeboats;
+    year = ctx.raceYear = pick.year; ctx.lifeboats = q.get('lifeboats') ?? pick.lifeboats;
     if (JSON.stringify(pick.sea) !== JSON.stringify(sea.conditions)) await sea.setConditions(pick.sea);
     const course = new Course(pick.course);
-    await scillonian.begin({ year, date: pick.sea.date, time: pick.sea.time, racing: !!pick.level });
-    await lyonesse.begin({ year, date: pick.sea.date, time: pick.sea.time, level: pick.sea.tide.level });
-    await ambulance.begin({ year, level: pick.sea.tide.level, racing: !!pick.level, free: lyonesse.idle });
+    await scillonian.begin({ year: ctx.year, date: pick.sea.date, time: pick.sea.time, racing: !!pick.level });
+    await lyonesse.begin({ year: ctx.year, date: pick.sea.date, time: pick.sea.time, level: pick.sea.tide.level });
+    await ambulance.begin({ year: ctx.year, level: pick.sea.tide.level, racing: !!pick.level, free: lyonesse.idle });
     await Promise.all(entries.map(async (e) => {
       e.model = await loadBoat(e.boat, year);
       e.hull = createHull({ ...e.boat.dims, mass: e.boat.mass ?? 950 }); // kg with her crew; estimated unless she has her own
@@ -157,7 +158,7 @@ async function start() {
     const marks = pick.level ? new Marks(course, entries.length) : null;
     if (marks) scene.add(marks.group);
     const spectators = pick.level && q.get('launches') !== '0'
-      ? await createSpectators({ year, lifeboats: ctx.lifeboats, course, gigs: race.boats, createHull, seed: pick.seed, level: pick.sea.tide.level, heightAt: geography.heightAt }) : null;
+      ? await createSpectators({ year, today: ctx.year, lifeboats: ctx.lifeboats, course, gigs: race.boats, createHull, seed: pick.seed, level: pick.sea.tide.level, heightAt: geography.heightAt }) : null;
     for (const b of spectators?.boats ?? []) { scene.add(b.model); sea.addWake(b.hull); }
     // The gig that lay behind the menu goes home.
     if (fleet) {
@@ -214,7 +215,7 @@ async function start() {
     }
     const { race, player, pick } = fleet, home = raced && player.finish !== null;
     if (raced) $('#finish-title').textContent = home ? `${ordinal(race.order().indexOf(player) + 1)} in ${player.boat.name}` : 'Race given up';
-    const title = raced ? `${pick.course.name}, ${pick.course.from} to ${pick.course.to}, ${pick.sea.measured ? '' : `${pick.sea.name.toLowerCase()}, `}${pick.tide === 'day' || pick.sea.measured ? dayWords(pick.sea) : year}. Tide: ${pick.sea.tideText.replace(/^At St Mary's now: /, '')}` : `${session.name}, ${(rowed / 1000).toFixed(2)} km over the ground.`;
+    const title = raced ? `${pick.course.name}, ${pick.course.from} to ${pick.course.to}, ${pick.sea.measured ? '' : `${pick.sea.name.toLowerCase()}, `}${pick.tide === 'day' || pick.sea.measured ? `${dayWords(pick.sea)}, ` : ''}the gigs of ${year}. Tide: ${pick.sea.tideText.replace(/^At St Mary's now: /, '')}` : `${session.name}, ${(rowed / 1000).toFixed(2)} km over the ground.`;
     $('#summary').innerHTML = (home ? resultHtml(race, year) : '') + summaryHtml(workout, title, machineLog.describe(), extra);
     $('#finish').hidden = false;
     $('#session').hidden = true; $('#race').hidden = true;
@@ -335,7 +336,7 @@ async function start() {
   const bench = timed ? createBench({ renderer, meter, detail, gpuName, camera, tour: q.has('bench'), sea: () => sea.conditions.name, build: __BUILD__, look: (place) => fly.begin(place) }) : null;
   // Just flying: the gig that lay behind the menu is put away with her crew, and nothing races, until the start screen is wanted again.
   let moored = null;
-  const day = () => { const { year, sea: { date, time } } = moored.pick; return { year, date, time }; };
+  const day = () => { const { date, time } = moored.pick.sea; return { year: ctx.year, date, time }; };
   let berthed = true, moving = Promise.resolve(); // the Scillonian and Lyonesse Lady at St Mary's quay
   const around = new Around({ fly,
     enter() {
@@ -352,11 +353,11 @@ async function start() {
     world: { sea,
       // One after another, as a ship still loading would otherwise turn up after she had been sent away.
       ships: (on) => { if (on !== berthed) { berthed = on; moving = moving.then(() => { const d = on ? day() : { year: 0 }; return Promise.all([scillonian.begin({ ...d, racing: false }), lyonesse.begin({ ...d, level: on ? sea.conditions.tide.level : 0 })]); }).catch((e) => console.error('the ships:', e)); } },
-      find: (id) => raceDay(seaOf(id), { year, water: false }),
+      find: (id) => raceDay(seaOf(id), { year: TODAY, water: false }),
     },
   });
   $('#just-fly').addEventListener('click', () => around.begin());
-  const picker = new Picker({ camera, scene, sea, geography, scenery, year: () => year, named: () => [
+  const picker = new Picker({ camera, scene, sea, geography, scenery, year: () => ctx.year, named: () => [
     ...fleet.race.boats.map((b) => [b.model, b.boat.name]), ...(fleet.spectators?.boats ?? []).map((b) => [b.model, b.boat.name]),
     [fleet.crews.group, 'a crew'], ...(fleet.marks ? [[fleet.marks.group, 'a race mark']] : []), [scillonian.group, scillonian.ship.boat?.name ?? 'the Scillonian'], [lyonesse.group, 'Lyonesse Lady'], [ambulance.group, 'Star of Life'], [scenery.kayakers.group, 'a kayaker'],
     ...geography.group.children.map((o) => [o, o.name === 'land' ? 'the ground' : 'marks']),
@@ -367,7 +368,7 @@ async function start() {
     const p = fleet.pick ?? races.choice(), c = sea.conditions, seaId = Object.keys(CONDITIONS).find((k) => CONDITIONS[k].name === c.name) ?? seaWord(c);
     // A tide taken from the clock cannot be had again, so the nearest of the held ones stands in for it.
     const tide = p.tide === 'now' ? (c.tide.level < -1.2 ? 'low' : c.tide.level > 1.2 ? 'high' : 'mid') : p.tide;
-    return new URLSearchParams({ ...(fleet.pick ? { race: p.course.id, level: p.level.id, others: p.others, seed: p.seed } : {}), gig: fleet.player.boat.id, year, sea: seaId, tide, ...(tide === 'day' ? { date: c.date.slice(5), time: c.time } : {}), ...around.stand(), fly: where(camera).join() });
+    return new URLSearchParams({ ...(fleet.pick ? { race: p.course.id, level: p.level.id, others: p.others, seed: p.seed } : {}), gig: fleet.player.boat.id, year, sea: seaId, tide, ...(tide === 'day' ? { date: c.date, time: c.time } : {}), ...around.stand(), fly: where(camera).join() });
   };
   const comments = new Comments({ canvas: renderer.domElement, camera, draw: () => sea.render(scene, camera), picker, time: () => time, about: () => {
     const p = fleet.pick, c = sea.conditions;
