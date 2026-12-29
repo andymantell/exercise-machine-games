@@ -64,11 +64,18 @@ export const FERRIES = [
       { from: 2017, to: null, name: 'mid blue, white houses, red strake' }] },
 
   // --- Tresco and Bryher
-  { ...ferry('cyclone', 'Cyclone', 2003, 'Mainstay Marine', 'Tresco', 2003, null, D(11.2, 3.9, 0.5), 'cyclone', [[2003, null, 'yellow cabin, blue and black tubes']],
+  { ...ferry('cyclone', 'Cyclone', 2003, 'Mainstay Marine', 'Tresco', 2003, null, D(11.2, 3.9, 0.5), 'cyclone', [],
     ['https://www.findafishingboat.com/cyclone/ad-135471', 'https://www.rib.net/forum/f21/commercially-coded-mainstay-marine-ribworker-for-sale-90632.html', 'https://www.geograph.org.uk/photo/3734605', 'https://www.geograph.org.uk/photo/1766306'],
-    ['service', 'liveries', 'model: what is under water, and inside her cabin'],
-    'A jet boat, one of a pair with Hurricane, for 12 passengers. Drawn as in July 2023, when she was for sale; whether she has left the islands is not known. In 2007 and 2013 she was lettered Bryher Boat Services, with darker tubes; those were renewed in December 2015.'),
-    model: { url: 'models/close/cyclone-lite.glb', fine: 'models/close/cyclone.glb' }, seats: CYCLONE },
+    ['service', 'liveries: when her lettering changed', 'model: what is under water, inside her cabin, and her seats before 2016'],
+    'A jet boat, one of a pair with Hurricane, for 12 passengers. To 2015 as photographed in 2007 and 2013; her tubes were renewed in December 2015, and from then she is drawn as in July 2023, when she was for sale. Whether she has left the islands is not known.'),
+    model: { url: 'models/close/cyclone-lite.glb', fine: 'models/close/cyclone.glb' }, seats: CYCLONE, liveries: [
+      { from: 2003, to: 2015, name: 'yellow cabin, navy tubes with yellow bars, Bryher Boat Services', url: 'models/close/cyclone-old-lite.glb', fine: 'models/close/cyclone-old.glb' },
+      { from: 2016, to: null, name: 'yellow cabin, blue and black tubes, Tresco Boat Services' }] },
+  { ...ferry('hurricane', 'Hurricane', 2003, 'Mainstay Marine', 'Bryher', 2003, null, D(11.2, 3.9, 0.5), 'hurricane', [[2003, null, 'yellow cabin, sky blue and black tubes, Bryher Boat Services']],
+    ['https://www.geograph.org.uk/photo/2173736', 'https://www.geograph.org.uk/photo/2168754', 'https://www.geograph.org.uk/photo/3442219', 'https://www.rib.net/forum/f21/commercially-coded-mainstay-marine-ribworker-for-sale-90632.html'],
+    ['built', 'service', 'liveries', 'dims: taken as Cyclone\'s, which fits', 'model: what is under water, inside her cabin, her seats and her stern'],
+    'Cyclone\'s sister, "nearly identical in age and specification" to their seller. Drawn as photographed in October 2010 and April 2013; how she looked before and after is not known.'),
+    model: { url: 'models/close/hurricane-lite.glb', fine: 'models/close/hurricane.glb' }, seats: CYCLONE },
 
   // --- St Mary's Boatmen's Association, wooden launches
   ferry('guiding-star', 'Guiding Star', 1933, 'Percy Mitchell, Portmellon', STM, 1963, null, D(15.24, 3.32, 0.92), 'guiding-star',
