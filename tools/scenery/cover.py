@@ -59,6 +59,11 @@ cover[land & (rough > 3.2)] = C["rock"]             # broken ground this steep o
 cover[shore] = C["rock"]
 cover[shore & (rough < 0.8) & np.where(np.isfinite(seabed), seabed > 0.42, bright > 0.12)] = C["sand"]
 cover[shore & (rough >= 0.8) & (rough < 1.6) & (bright > 0.12)] = C["shingle"]
+# Beds of weed on the low shore: dark from space where clean sand is bright. OpenStreetMap's beaches run over them down to low water, so they are kept
+# from those. Weed gives out about 0.7 m above mean level here, and a patch smaller than a satellite's pixel is noise.
+beds = shore & (height < 0.7) & (seabed <= 0.42)
+beds = ndimage.binary_opening(beds, np.ones((3, 3)))
+cover[beds & (rough < 0.3)] = C["weedy"]            # smooth, so stones and sand with weed on, not a reef
 for key, values, name in (
     ("landuse", ("residential",), "garden"), ("natural", ("grassland",), "rough"), ("natural", ("scrub",), "rough"),
     ("landuse", ("meadow", "grass", "recreation_ground", "cemetery"), "grass"), ("leisure", ("pitch", "golf_course", "park"), "grass"),
@@ -73,6 +78,8 @@ for key, values, name in (
         m &= land
     if name == "sand":
         m &= rough < 2.2
+        strewn = m & beds                           # still a beach, to what grows behind it
+        m &= ~beds
     cover[m] = C[name]
 roads = [LineString(up(f["pts"])).buffer(w / 2) for f in feats["lines"] for w in [
     float(f["tags"].get("width", 8)) if "aeroway" in f["tags"] else 0] if w]           # other roads are lines drawn over the ground: paths.py
@@ -84,7 +91,7 @@ cover[airfield & (cover == C["rough"])] = C["grass"]
 summer, rise = (ndimage.zoom(ndimage.gaussian_filter(b, 0.7), 8 // CELL, order=1, grid_mode=True, mode="nearest") for b in np.load(f"{WORK}/season.npy"))
 red = ndimage.zoom(ndimage.gaussian_filter(s2[0] / np.maximum(s2[1], 0.01), 0.7), 8 // CELL, order=1, grid_mode=True, mode="nearest")
 wild = np.isin(cover, [C["heath"], C["rough"]])
-beach = ndimage.binary_opening(cover == C["sand"], iterations=3)
+beach = ndimage.binary_opening((cover == C["sand"]) | strewn, iterations=3)
 strand = ndimage.distance_transform_edt(~beach) * CELL < 90
 cover[wild & (red > 0.85) & (summer < 0.82)] = C["heath"]                  # brown in midsummer: heather
 cover[wild & strand & (height < 11) & (rough < 1.6) & (red > 0.72) & (rise < 0.3)] = C["dune"]

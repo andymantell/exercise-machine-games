@@ -95,7 +95,6 @@ rough = np.sqrt(np.maximum(0, ndimage.uniform_filter((fine_h - ndimage.gaussian_
 gz, gx = np.gradient(ndimage.uniform_filter(fine_h, 3))
 weedy = np.kron(np.array(Image.open(f'{OUT}/scenery/cover.png')) == CLASSES.index('weedy'), np.ones((CELL, CELL), bool))
 near = (ndimage.gaussian_filter(rock.astype('f4'), 1.5) > 0.5) | (weedy & near_rock(rock, 25))
-del weedy
 low = np.clip((6 - fine_h) / 3, 0, 1); high = np.clip((fine_h - 12) / 8, 0, 1)  # above the spray turf grows on whatever is smooth enough to hold it (photographs of Round Island show it)
 stony = near & ((rough > 0.035 + 0.12 * (1 - low) + 0.15 * high) | (np.hypot(gx, gz) > 0.3 + 0.6 * (1 - low) + 0.3 * high))
 del low, high
@@ -120,8 +119,8 @@ del w, low
 gz, gx = np.gradient(h)
 stony |= (np.hypot(gx, gz) > 0.45) & (h > SEA + 0.1) & near_rock(stony) & (h < 4) & ~burn(built)  # the rim that comes from the 2 m map
 stony &= h > SEA
-craggy = (h > -1) & (cover | (np.hypot(gx, gz) > STEEP))
-del gx, gz
+craggy = (h > -1) & (cover | weedy | (np.hypot(gx, gz) > STEEP))  # beds of weed on a beach are drawn frond by frond too
+del gx, gz, weedy
 os.makedirs(f'{OUT}/scilly/close', exist_ok=True)
 for f in glob.glob(f'{OUT}/scilly/close/*'):
     os.remove(f)
