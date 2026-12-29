@@ -141,7 +141,7 @@ async function start() {
     year = ctx.raceYear = pick.year; ctx.lifeboats = q.get('lifeboats') ?? pick.lifeboats;
     if (JSON.stringify(pick.sea) !== JSON.stringify(sea.conditions)) await sea.setConditions(pick.sea);
     const course = new Course(pick.course);
-    await scillonian.begin({ year: ctx.year, date: pick.sea.date, time: pick.sea.time, racing: !!pick.level });
+    await scillonian.begin({ year: ctx.year, date: pick.sea.date, time: pick.sea.time, racing: !!pick.level, which: pick.ship });
     await lyonesse.begin({ year: ctx.year, date: pick.sea.date, time: pick.sea.time, level: pick.sea.tide.level });
     await ambulance.begin({ year: ctx.year, level: pick.sea.tide.level, racing: !!pick.level, free: lyonesse.idle });
     await Promise.all(entries.map(async (e) => {
@@ -336,7 +336,7 @@ async function start() {
   const bench = timed ? createBench({ renderer, meter, detail, gpuName, camera, tour: q.has('bench'), sea: () => sea.conditions.name, build: __BUILD__, look: (place) => fly.begin(place) }) : null;
   // Just flying: the gig that lay behind the menu is put away with her crew, and nothing races, until the start screen is wanted again.
   let moored = null;
-  const day = () => { const { date, time } = moored.pick.sea; return { year: ctx.year, date, time }; };
+  const day = () => { const { ship, sea: { date, time } } = moored.pick; return { year: ctx.year, date, time, which: ship }; };
   let berthed = true, moving = Promise.resolve(); // the Scillonian and Lyonesse Lady at St Mary's quay
   const around = new Around({ fly,
     enter() {
@@ -368,7 +368,7 @@ async function start() {
     const p = fleet.pick ?? races.choice(), c = sea.conditions, seaId = Object.keys(CONDITIONS).find((k) => CONDITIONS[k].name === c.name) ?? seaWord(c);
     // A tide taken from the clock cannot be had again, so the nearest of the held ones stands in for it.
     const tide = p.tide === 'now' ? (c.tide.level < -1.2 ? 'low' : c.tide.level > 1.2 ? 'high' : 'mid') : p.tide;
-    return new URLSearchParams({ ...(fleet.pick ? { race: p.course.id, level: p.level.id, others: p.others, seed: p.seed } : {}), gig: fleet.player.boat.id, year, sea: seaId, tide, ...(tide === 'day' ? { date: c.date, time: c.time } : {}), ...around.stand(), fly: where(camera).join() });
+    return new URLSearchParams({ ...(fleet.pick ? { race: p.course.id, level: p.level.id, others: p.others, seed: p.seed } : {}), ...((p.ship ?? 'today') === 'today' ? {} : { ship: p.ship }), gig: fleet.player.boat.id, year, sea: seaId, tide, ...(tide === 'day' ? { date: c.date, time: c.time } : {}), ...around.stand(), fly: where(camera).join() });
   };
   const comments = new Comments({ canvas: renderer.domElement, camera, draw: () => sea.render(scene, camera), picker, time: () => time, about: () => {
     const p = fleet.pick, c = sea.conditions;

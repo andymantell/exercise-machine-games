@@ -153,3 +153,8 @@ test('the race year changes the gigs, and neither the day, the tide nor the sun'
   assert.equal(at(2020, { date: '1983-08-05' }).sea.date, '1983-08-05');
   assert.equal(at(1970, { date: '08-05' }).sea.date, `${new Date().getFullYear()}-08-05`);
 });
+
+test('the menu can put out any Scillonian, and else today\'s', () => {
+  assert.equal(resolve({ course: 'nut-rock', year: 1970, sea: 'light' }).ship, 'today');
+  assert.equal(resolve({ course: 'nut-rock', year: 2020, sea: 'light', ship: 'scillonian-i' }).ship, 'scillonian-i');
+});
