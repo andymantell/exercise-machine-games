@@ -128,7 +128,18 @@ void main() {
 
   // What is under the surface, through it.
   vec2 uv = gl_FragCoord.xy / uRes; float here = dot(vP - cameraPosition, -vec3(uView[0][2], uView[1][2], uView[2][2]));
-  float z0 = viewZ(uv), under = max(z0 - here, 0.0);
+  float z0 = viewZ(uv);
+#ifdef SMOOTH
+  // On the edge of a boat the pixel's one depth may be hers, nearer than this water: what lies under it is seen from the pixel beside.
+  // Only for what stands clear of the water: a beach's own edge must go on thinning out, or it gets a dark line.
+  if ((here - z0) / here * (cameraPosition.y - vP.y) > 0.15 + here * 0.0005) {
+    vec2 e = 1.0 / uRes, at = uv; float q;
+    q = viewZ(uv + vec2(e.x, 0.0)); if (q > z0) { z0 = q; at = uv + vec2(e.x, 0.0); } q = viewZ(uv - vec2(e.x, 0.0)); if (q > z0) { z0 = q; at = uv - vec2(e.x, 0.0); }
+    q = viewZ(uv + vec2(0.0, e.y)); if (q > z0) { z0 = q; at = uv + vec2(0.0, e.y); } q = viewZ(uv - vec2(0.0, e.y)); if (q > z0) { z0 = q; at = uv - vec2(0.0, e.y); }
+    uv = at;
+  }
+#endif
+  float under = max(z0 - here, 0.0);
   vec2 bend = (uView * vec4(N - vec3(0.0, 1.0, 0.0), 0.0)).xy * min(under, 2.5) * 0.28 / max(here, 0.5) * vec2(uProj[0][0], uProj[1][1]) * 0.5;
   vec2 uv2 = clamp(uv + bend, vec2(0.001), vec2(0.999)); float z1 = viewZ(uv2);
   if (z1 < here) { uv2 = uv; z1 = z0; }
@@ -276,7 +287,7 @@ void main() {
 }`;
 
 export class Surface {
-  constructor(env, sky, gpu, { radial = 320, around = 288, fine = false } = {}) {
+  constructor(env, sky, gpu, { radial = 320, around = 288, fine = false, smooth = false } = {}) {
     // A fan in front of the eye, its rings growing with distance, turned to face where the camera looks.
     const pos = new Float32Array((radial + 1) * (around + 1) * 3), idx = new Uint32Array(radial * around * 6);
     let o = 0;
@@ -294,7 +305,7 @@ export class Surface {
       uShore: { value: null }, uShadeNear: { value: null }, uShadeFar: { value: null }, uShadeNearAt: { value: new THREE.Matrix4() }, uShadeFarAt: { value: new THREE.Matrix4() }, uShadeOn: { value: new THREE.Vector2() }, uFan: { value: new THREE.Vector4() }, uEye: { value: new THREE.Vector2() },
     };
     this.material = new THREE.ShaderMaterial({
-      glslVersion: THREE.GLSL3, uniforms: this.uniforms, defines: fine ? { FINE: '', REFLECT: 48, GROW: 1.135 } : { REFLECT: 24, GROW: 1.28 }, side: THREE.DoubleSide,
+      glslVersion: THREE.GLSL3, uniforms: this.uniforms, defines: { ...(fine ? { FINE: '', REFLECT: 48, GROW: 1.135 } : { REFLECT: 24, GROW: 1.28 }), ...(smooth && { SMOOTH: '' }) }, side: THREE.DoubleSide,
       vertexShader: /* glsl */ `
         precision highp sampler2DArray;
         uniform vec4 uFan; uniform vec2 uEye; uniform float uTide; ${WINDOW_GLSL}

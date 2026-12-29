@@ -77,6 +77,14 @@ clumps close to (`src/scenery/ground.js`).
 
 `DETAIL` in `index.js`, chosen by the name of the graphics card; `?water=low`, `mid` or `high` overrides it.
 
+### Edges against the water
+
+The water reads the solid world's picture to see through itself, so that has to be finished first. Laying the water over it on the canvas
+then decides whole pixels at a time, which undid the smoothing of every edge with sea behind it, and broke thin oars and ropes into dashes.
+So the water is drawn back into the same many-sampled picture (4 samples a pixel), each sample against its own depth, and the whole then goes to
+the canvas. Spray still goes on last. Phones keep the plain way, as going back to a picture costs them much memory traffic (not measured on one).
+`?edges=plain` or `smooth` overrides it, for comparing. The leaves' and bracken's cut-out edges are not smoothed by this.
+
 | | low (phones, no graphics card) | mid | high (strong cards) |
 |---|---|---|---|
 | cells across each window of waves | 256 | 256 | 512 |
