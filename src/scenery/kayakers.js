@@ -1,5 +1,5 @@
-// Kayakers off the campsite beach on St Martin's. Four kayaks live there. Each visit some of them are out: they set off from the water's edge, always from that beach, paddle to one of PLACES,
-// land there or go round the ledge, and come home to the same beach; the rest lie drawn up on the sand. Who paddles what changes from one trip to the next. With the tide out there is no water to paddle in, so all four are on the sand.
+// Kayakers off the campsite beach on St Martin's. Four kayaks live there. Each visit some of them are out: they set off from the water's edge, always from that beach, go to one of PLACES,
+// paddle in among the islands or land there, and come home to the same beach; the rest lie drawn up on the sand. Who paddles what changes from one trip to the next. With the tide out there is no water to paddle in, so all four are on the sand.
 // Where things come from and what is judged: docs/kayakers.md. Models: tools/close/kayaks.py. The people: paddler.js.
 //
 // createKayakers(ctx, heightAt) resolves to { group, update(camera, dt, sea, time), settle(camera), shade(camera, otherwise) }.
@@ -19,14 +19,19 @@ const DEEP = 0.3; // m of water a route needs: they draw 0.14
 export const BEACH = { x: 1984, z: -5950, dx: 0, dz: 1 };
 // Moorings they keep out of: Tean Sound's and Higher Town's
 const KEEP = [{ x: 1400, z: -6050, r: 275 }, { x: 3230, z: -5190, r: 245 }];
-// Where they go. often: how often, against the others. wind: m/s, the most they go there in. A beach has a way down, and they land; a ledge has two places in the water beside it: they go round between the two and rest at the second.
+// Where they go. often: how often, against the others. wind: m/s, the most they go there in. Mostly they paddle in among the islands and round them, by a list of places in the water (by), and rest afloat for a while just short of
+// one of them (rest, its number, or the second). Now and then they land: a beach has a way down it instead.
 export const PLACES = {
-  tean: { name: 'Tean', often: 4, wind: 11, x: 540, z: -6396, dx: 0.923, dz: 0.385 },
-  ganilly: { name: 'West Porth, Great Ganilly', often: 2, wind: 8, x: 4775, z: -4325, dx: -0.97, dz: -0.243 },
-  arthur: { name: 'Little Arthur, Eastern Isles', often: 2, wind: 8, x: 4077, z: -3889, dx: -0.866, dz: -0.5 },
-  moths: { name: 'Moths Ledge', often: 1, wind: 10, beside: [[1900, -5200], [2030, -5110]] }, pigs: { name: 'Pigs Ledge', often: 1, wind: 10, beside: [[2415, -5160], [2500, -5090]] },
-  parks: { name: 'Parks Ledge', often: 1, wind: 10, beside: [[1580, -5110], [1620, -5010]] }, wra: { name: 'Wra Ledge', often: 1, wind: 10, beside: [[2560, -4930], [2650, -4900]] },
-  higher: { name: 'Higher Ledge', often: 1, wind: 8, beside: [[1575, -4470], [1640, -4370]] }, guthers: { name: "Guther's Island", often: 1, wind: 8, beside: [[1960, -4330], [1830, -4310]] },
+  isles: { name: 'In among the Eastern Isles', often: 2, wind: 8, rest: 3, by: [[3750, -4400], [4200, -4330], [4480, -4060], [4830, -3960], [5130, -4330], [4950, -4635], [4500, -5010], [4050, -4760]] },
+  arthurs: { name: 'Round the Arthurs and the Ganinicks', often: 2, wind: 8, rest: 5, by: [[3050, -4050], [3385, -3727], [3700, -3640], [4180, -3290], [4560, -3480], [4480, -4060], [4200, -4330], [3750, -4400]] },
+  pool: { name: "Tean's west side and St Helen's Pool", often: 2, wind: 10, rest: 2, by: [[380, -6050], [350, -6420], [230, -6660], [-60, -6420], [230, -6000]] },
+  rounds: { name: 'The ledges, one after another', often: 2, wind: 9, rest: 3, by: [[1580, -5110], [1560, -4700], [1700, -4330], [1840, -4300], [2010, -4400], [2540, -4920], [2415, -5160]] },
+  tean: { name: 'Tean', often: 2, wind: 11, x: 540, z: -6396, dx: 0.923, dz: 0.385 },
+  ganilly: { name: 'West Porth, Great Ganilly', often: 0.5, wind: 8, x: 4775, z: -4325, dx: -0.97, dz: -0.243 },
+  arthur: { name: 'Little Arthur, Eastern Isles', often: 0.5, wind: 8, x: 4077, z: -3889, dx: -0.866, dz: -0.5 },
+  moths: { name: 'Moths Ledge', often: 0.5, wind: 10, by: [[1900, -5200], [2030, -5110]] }, pigs: { name: 'Pigs Ledge', often: 0.5, wind: 10, by: [[2415, -5160], [2500, -5090]] },
+  parks: { name: 'Parks Ledge', often: 0.5, wind: 10, by: [[1580, -5110], [1620, -5010]] }, wra: { name: 'Wra Ledge', often: 0.5, wind: 10, by: [[2560, -4930], [2650, -4900]] },
+  higher: { name: 'Higher Ledge', often: 0.5, wind: 8, by: [[1575, -4470], [1640, -4370]] }, guthers: { name: "Guther's Island", often: 0.5, wind: 8, by: [[1960, -4330], [1830, -4310]] },
   mary: { name: "Bar Point, St Mary's", often: 1, wind: 7, x: 1843, z: -2879, dx: 0.866, dz: -0.5 },
   tresco: { name: 'Rushy Porth, Tresco', often: 1, wind: 7, x: 65, z: -5030, dx: 0.97, dz: -0.243 },
 };
@@ -56,11 +61,12 @@ export const TRIPS = [
 // A way by water through these places in turn, over ground at least DEEP under this level; null if there is none. Points about 4 m apart.
 export function route(heightAt, level, stops, deep = DEEP) {
   const xs = stops.map((p) => p[0]), zs = stops.map((p) => p[1]), x0 = Math.min(...xs) - 260, x1 = Math.max(...xs) + 260, z0 = Math.min(...zs) - 260, z1 = Math.max(...zs) + 260, cell = clamp(Math.sqrt((x1 - x0) * (z1 - z0) / 24000), 8, 16), w = Math.round((x1 - x0) / cell) + 1, h = Math.round((z1 - z0) / cell) + 1, wet = new Uint8Array(w * h), at = (x, z) => clamp(Math.round((z - z0) / cell), 0, h - 1) * w + clamp(Math.round((x - x0) / cell), 0, w - 1);
-  for (let i = 0; i < w * h; i++) wet[i] = level - heightAt(x0 + (i % w) * cell, z0 + Math.floor(i / w) * cell) > deep ? 1 : 0;
+  const deeper = (x, z, by) => level - heightAt(x, z) > by, q = cell / 3; // where it is shallow, a rock can stand between one cell's middle and the next
+  for (let i = 0; i < w * h; i++) { const x = x0 + (i % w) * cell, z = z0 + Math.floor(i / w) * cell; wet[i] = deeper(x, z, 3.5) || (deeper(x, z, deep) && deeper(x - q, z - q, deep) && deeper(x + q, z - q, deep) && deeper(x - q, z + q, deep) && deeper(x + q, z + q, deep)) ? 1 : 0; }
   for (const keep of KEEP) for (let i = 0; i < w * h; i++) if (Math.hypot(x0 + (i % w) * cell - keep.x, z0 + Math.floor(i / w) * cell - keep.z) < keep.r) wet[i] = 0;
   // Cells beside dry ones are left alone too, but at the beaches themselves.
   const narrow = wet.slice(); for (let i = 0; i < w * h; i++) if (narrow[i] && stops.every(([x, z]) => Math.hypot(x0 + (i % w) * cell - x, z0 + Math.floor(i / w) * cell - z) > Math.max(30, cell * 2.5))) for (const d of [1, -1, w, -w]) if (narrow[i + d] === 0) wet[i] = 0;
-  for (const p of stops) wet[at(...p)] = 1;
+  for (const p of [stops[0], stops.at(-1)]) wet[at(...p)] = 1;
   const place = (i) => [x0 + (i % w) * cell, z0 + Math.floor(i / w) * cell], dry = (x, z) => level - heightAt(x, z) <= deep;
   const clear = ([ax, az], [bx, bz]) => { const n = Math.ceil(Math.hypot(bx - ax, bz - az) / 3); for (let k = 1; k < n; k++) if (!wet[at(ax + ((bx - ax) * k) / n, az + ((bz - az) * k) / n)]) return false; return true; };
   const leg = (a, b) => { // the fewest cells, then pulled straight
@@ -78,14 +84,15 @@ export function route(heightAt, level, stops, deep = DEEP) {
 }
 // The water's edge off the beach: the first place, going out, with enough water to float in. null if that is far out over the sand.
 export function edge(heightAt, level, { x, z, dx, dz } = BEACH, deep = DEEP) { const wet = (d) => level - heightAt(x + dx * d, z + dz * d) > deep; for (let d = -10; d < 110; d++) if (wet(d) && wet(d + 6)) return [x + dx * (d + 2), z + dz * (d + 2)]; return null; }
-// The way to a place in PLACES from the campsite beach: { way, rest }, null when the tide is too low. To a beach it ends there, and home is the same way back; round a ledge it ends at home, and rest is how far along they stop.
+// The way to a place in PLACES from the campsite beach: { way, rest }, null when the tide is too low. To a beach it ends there, and home is the same way back; by a list of places it ends at home; marks is how far along each of those is, and rest where they stop.
 export function trip(heightAt, level, name) {
   const to = PLACES[name], a = edge(heightAt, level); if (!a) return null;
-  if (!to.beside) { const b = edge(heightAt, level, to), way = b && route(heightAt, level, [a, b]); return way && { way, rest: null }; }
-  const way = route(heightAt, level, [a, ...to.beside, a]); return way && { way, rest: nearest(way, to.beside[1]) * 4 - SHORT };
+  if (!to.by) { const b = edge(heightAt, level, to), way = b && route(heightAt, level, [a, b]); return way && { way, rest: null, marks: [] }; }
+  const way = route(heightAt, level, [a, ...to.by, a]); if (!way) return null; const marks = passing(way, to.by); return { way, marks, rest: marks[to.rest ?? 1] - SHORT };
 }
 const SHORT = 28; // m before the second place, where the way is still straight
-const nearest = (way, [x, z]) => way.reduce((m, p, i) => { const d = Math.hypot(p[0] - x, p[1] - z); return d < m[1] ? [i, d] : m; }, [0, 1e9])[0];
+// How far along a way it comes by each of these places, in m. They come in turn, as a way may pass one of them twice.
+const passing = (way, by, from = 0) => by.map(([x, z]) => { let best = from, least = 1e9; for (let i = from; i < way.length; i++) { const d = Math.hypot(way[i][0] - x, way[i][1] - z); if (d < least - 0.01) { least = d; best = i; } else if (least < 12 && d > least + 40) break; } from = best; return best * 4; });
 // Where they pull the boats up on a beach: beyond the tide, but not far. The order and the way they point are a photograph's, of Tean; on another beach they lie the same way to the slope.
 const [ACROSS_X, ACROSS_Z] = [0.42, 0.9], TEAN = Math.atan2(PLACES.tean.dz, PLACES.tean.dx), swung = ({ dx, dz }) => { const a = Math.atan2(dz, dx) - TEAN, c = Math.cos(a), s = Math.sin(a); return { a, x: ACROSS_X * c - ACROSS_Z * s, z: ACROSS_X * s + ACROSS_Z * c }; };
 export function hauled(heightAt, level, to = PLACES.tean) { const o = swung(to); let d = 52; while (d > 0 && [0, 1.5, 3].some((k) => heightAt(to.x + to.dx * d + o.x * k, to.z + to.dz * d + o.z * k) < level + 0.35)) d--; return [to.x + to.dx * d, to.z + to.dz * d]; }
@@ -105,8 +112,8 @@ export async function createKayakers(ctx, heightAt = () => -20, luck = Math.rand
   // A person, 'full' or 'lite'. Nobody is shown until there is one.
   const wantPerson = (p, who, kind) => ((p.versions ??= {})[kind] ??= load(`person-${who}${kind === 'full' ? '' : '-lite'}`, () => {}).then((s) => { const g = p.wear(s, dress); g.visible = false; p.versions[kind] = g; }, (e) => console.warn(`kayakers: ${who} did not load`, e)));
   // state: 'ashore', all on the sand; 'waiting', afloat at the edge; 'out'; 'landed', the boats pulled up at the other end and nobody with them. to: where, in PLACES. back: on the way home from there.
-  // rest: how far along they stop beside a ledge, until pause has run down. pace: 0 to 1, how much of their speed they have
-  const day = { state: null, way: null, long: 0, s: 0, wait: 0, trips: Math.floor(luck() * 60), crew: {}, to: 'tean', rest: null, pause: 0, pace: 1, course: null }, which = query?.get('kayakers');
+  // rest: how far along they stop and rest afloat, until pause has run down. pace: 0 to 1, how much of their speed they have
+  const day = { state: null, way: null, long: 0, s: 0, wait: 0, trips: Math.floor(luck() * 60), crew: {}, to: 'tean', rest: null, marks: [], pause: 0, pace: 1, course: null }, which = query?.get('kayakers');
   const asked = query?.get('kayaks') === 'tean' ? 'landed' : query?.get('kayaks'), whither = query?.get('kayaks') === 'tean' ? 'tean' : query?.get('kayakto');
   const u = new THREE.Vector3(), up = new THREE.Vector3(), v = new THREE.Vector3(), m = new THREE.Matrix4(), p2 = new THREE.Vector3(); let looked = 0, woke = false, water = null;
   const on = (s) => { const { way } = day, f = clamp(s / 4, 0, way.length - 1.001), i = Math.floor(f), k = f - i, [a, b] = [way[i], way[i + 1]]; return [lerp(a[0], b[0], k), lerp(a[1], b[1], k)]; };
@@ -124,7 +131,7 @@ export async function createKayakers(ctx, heightAt = () => -20, luck = Math.rand
     return null;
   };
   const begin = (sea, first) => {
-    const level = sea.conditions.tide.level, t = asked === 'ashore' || (!asked && !fair(sea)) ? null : choose(sea, level), lands = !PLACES[day.to].beside; day.way = t?.way ?? null; day.rest = t?.rest ?? null; day.pause = 150; day.pace = 1; day.crew = {}; day.back = false; day.level = level; day.stuck = 0;
+    const level = sea.conditions.tide.level, t = asked === 'ashore' || (!asked && !fair(sea)) ? null : choose(sea, level), lands = !PLACES[day.to].by; day.way = t?.way ?? null; day.rest = t?.rest ?? null; day.marks = t?.marks ?? []; day.pause = 150; day.pace = 1; day.crew = {}; day.back = false; day.level = level; day.stuck = 0;
     const there = first && lands && (t || whither) && (asked === 'landed' || (!asked && luck() < 0.25)); // they have landed already, perhaps since before the tide went out
     if (!day.way && !there) { day.state = 'ashore'; day.wait = 30; return; }
     day.crew = TRIPS[which === null || which === undefined ? Math.floor(hash(day.trips * 3.1) * TRIPS.length) : +which % TRIPS.length]; day.long = ((day.way?.length ?? 1) - 1) * 4; day.wait = 25;
@@ -137,18 +144,18 @@ export async function createKayakers(ctx, heightAt = () => -20, luck = Math.rand
   const turn = () => { day.way.reverse(); day.back = true; day.s = day.long - day.s; for (const b of boats) if (b.lane) b.lane = -b.lane; };
   // The tide has dropped: from where they are to what is left of the trip, in deeper water. false if there is no such way.
   const again = (level) => {
-    const i = Math.min(day.way.length - 1, Math.round(day.s / 4)), to = PLACES[day.to], home = edge(heightAt, level), ahead = day.rest !== null && day.pause > 0 && day.s < day.rest, end = to.beside || day.back ? home : edge(heightAt, level, to); if (!end) return false;
-    const more = route(heightAt, level, [day.way[i], ...(ahead ? to.beside.slice(day.s < day.rest - 160 ? 0 : 1) : []), end]); if (!more) return false;
-    day.way = [...day.way.slice(0, i), ...more]; day.long = (day.way.length - 1) * 4; if (ahead) day.rest = nearest(day.way, to.beside[1]) * 4 - SHORT; day.level = level; return true;
+    const i = Math.min(day.way.length - 1, Math.round(day.s / 4)), to = PLACES[day.to], home = edge(heightAt, level), left = day.marks.findIndex((m) => m > day.s + 40), by = left < 0 ? [] : to.by.slice(left), end = to.by || day.back ? home : edge(heightAt, level, to); if (!end) return false;
+    let more = route(heightAt, level, [day.way[i], ...by, end]); const short = !more && by.length; if (short) more = route(heightAt, level, [day.way[i], end]); if (!more) return false; // a gap ahead has dried: straight home
+    day.way = [...day.way.slice(0, i), ...more]; day.long = (day.way.length - 1) * 4; if (short) { day.marks = day.marks.slice(0, left); if (day.s < day.rest) day.rest = null; } else if (left >= 0) { day.marks = [...day.marks.slice(0, left), ...passing(day.way, by, i)]; day.rest = day.marks[to.rest ?? 1] - SHORT; } day.level = level; return true;
   };
   const pose = (own, turn, x, z, { y, pitch, roll }, back) => { // back: how far her stern is from x, z
     const c = Math.cos(turn), s = Math.sin(turn); u.set(c, pitch, s).normalize(); v.set(-s, roll, c); up.crossVectors(v, u).normalize(); v.crossVectors(u, up); own.position.set(x, y, z).addScaledVector(u, -back); own.quaternion.setFromRotationMatrix(m.makeBasis(u, up, v));
   };
   const update = (camera, dt = 0, sea = null, t = 0) => {
     const waits = [], year = ctx.year ?? 2026, finer = ctx.detail?.finer ?? 1, { x: cx0, y: cy0, z: cz0 } = camera.position, from = (x, z) => Math.hypot(cx0 - x, cy0, cz0 - z), d0 = from(1950, -5780), course = ctx.course ?? null; dt = clamp(dt, 0, 0.5); if (sea) water = [sea, t];
-    group.visible = year >= FROM && from(clamp(cx0, 60, 4800), clamp(cz0, -6400, -2790)) < SEEN; if (!group.visible || !sea?.conditions) { if (woke) for (const b of boats) { if (b.waked) sea?.removeWake?.(b.hull); b.waked = false; } woke = false; return waits; }
+    group.visible = year >= FROM && from(clamp(cx0, -100, 5200), clamp(cz0, -6700, -2790)) < SEEN; if (!group.visible || !sea?.conditions) { if (woke) for (const b of boats) { if (b.waked) sea?.removeWake?.(b.hull); b.waked = false; } woke = false; return waits; }
     woke = true; const level = sea.conditions.tide.level;
-    const { x: ex, z: ez } = PLACES[day.to], far = PLACES[day.to].beside ? 0 : from(ex, ez);
+    const { x: ex, z: ez } = PLACES[day.to], far = PLACES[day.to].by ? 0 : from(ex, ez);
     if (course !== day.course) { day.course = course; if (day.way && !clear(day.way)) day.state = null; } // a race is coming through
     if (!day.state) begin(sea, true);
     else if (day.state === 'ashore') { if ((day.wait -= dt) < 0) begin(sea, false); }
@@ -160,7 +167,7 @@ export async function createKayakers(ctx, heightAt = () => -20, luck = Math.rand
       else if (day.state === 'out') {
         const rests = day.rest !== null && day.pause > 0 && day.s >= day.rest - 1, held = rests || day.stuck > 0; if (rests && asked !== 'rest') day.pause -= dt;
         day.pace += ((held ? 0 : 1) - day.pace) * Math.min(1, dt * 0.7); day.s += dt * 1.3 * day.pace;
-        if (day.s > day.long - 1 && !PLACES[day.to].beside && !day.back) { if (far > 300) land(level); else { turn(); day.state = 'waiting'; day.wait = 70; } } // nobody is seen to climb out
+        if (day.s > day.long - 1 && !PLACES[day.to].by && !day.back) { if (far > 300) land(level); else { turn(); day.state = 'waiting'; day.wait = 70; } } // nobody is seen to climb out
         else if (day.s > day.long - 1) { if (d0 > 400) day.trips++; begin(sea, false); if (day.state === 'waiting') day.wait = 70; }
       }
     }
