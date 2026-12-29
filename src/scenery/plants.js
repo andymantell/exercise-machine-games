@@ -142,7 +142,7 @@ function crown(kind, seed, detail) {
       for (let i = 0; i < t.position.count; i++) { p.push(t.position.getX(i), t.position.getY(i) + (kind === 1 ? 0.42 : 0.33), t.position.getZ(i)); n.push(t.normal.getX(i), 0, t.normal.getZ(i)); c.push(1.1, 0.75, 0.9); }
     }
   }
-  const size = kind === 3 || detail > 0 ? 1 : kind === 2 ? 1.09 : detail ? 1.1 : 1.04; for (let i = 0; i < p.length; i++) if (i % 3 !== 1) p[i] *= size; // as wide as the full one, or a plant would shrink as one moves off
+  const size = kind === 3 || detail > 0 ? 1 : kind === 2 ? 1.09 : detail ? 1.1 : 1.04; for (let i = 0; i < p.length; i++) p[i] *= i % 3 !== 1 ? size : kind || detail > 0 ? 1 : detail ? 1.12 : 1.07; // as wide, and a tree as tall, as the full one, or a plant would shrink as one moves off
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(n, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(c, 3));
   g.setAttribute('card', new THREE.Float32BufferAttribute(Array.from({ length: p.length / 3 }, (_, i) => cards[i] ?? 0), 1));
