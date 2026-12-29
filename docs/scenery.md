@@ -260,7 +260,7 @@ The pictures are not dated, so that is judged from the plants. Everything from h
 | Airport and Porth Hellick side | straw-green mown grass, dark patches of heath, tan rocky shore |
 | Lower Moors | flat reed marsh, olive-gold, with clumps of willow |
 
-**Fields and hedges.** (A mapped hedge is moved on to the ridge of leaves in the laser survey, kept wherever that is over 0.45 m, and its ends carried on to the next hedge within 7 m where there are leaves all the way: `plants.py`, argument `hedges` for these alone.) Strips 10 to 20 m wide between clipped evergreen hedges on Bryher, St Martin's (Higher and Lower Town), St Agnes and at Old `lanes_clear.mjs` comes after it: from the air leaves over a lane look like one hedge, so it cuts every hedge a road or path goes through and moves out those that stand in its edge. Run it again when a road is moved.
+**Fields and hedges.** (A mapped hedge is moved on to the ridge of leaves in the laser survey, kept wherever that is over 0.45 m, and its ends carried on to the next hedge within 7 m where there are leaves all the way: `plants.py`, argument `hedges` for these alone.) Strips 10 to 20 m wide between clipped evergreen hedges on Bryher, St Martin's (Higher and Lower Town), St Agnes and at Old `lanes_clear.mjs` comes after it: from the air leaves over a lane look like one hedge, so it cuts every hedge a road or path goes through and moves out those that stand in its edge. Beside a road it leaves about 0.6 m of turf before the leaves begin, as P730 and P851 have it, trims or moves bushes and tree crowns that hang over a lane, and takes down to 6 m the hedges the survey ran up into a tree. Run it again when a road is moved.
 Grimsby. The hedges are dense and dark green, 2 to 4 m high and 1 to 2 m thick. On Bryher some are only banks, lower and brown; on St Agnes they are taller, looser,
 rounder and grey-green; St Martin's has silver-grey shrubs among them. Fields are straw-gold after cutting and lime to olive green later, with brown tilled strips,
 one strip in yellow flower on Bryher, rows of vines east of Higher Town, and polytunnels on Bryher and at Higher Town.
@@ -439,7 +439,8 @@ blocks on cliffs, a carn that stands by itself as courses of rounded ones, loose
 - It reaches 520 m times the detail setting, at most 1,300 m. Beyond that, and in squares by a quay, the painted granite below and the boulders of `rocks.js` serve.
 - The stones' scans are fetched only from a detail setting of 0.9. Stones too small to show are left off, and the photo button takes the rocks at 0.7.
 - A carn on the line between two squares is built whole by the square that has its top, so the worker reads the eight squares round each one (`widen`). A carn over 36 m across is built as cliff.
-- Not done: Round Island's upper half has more turf in photographs than here. What the stones cost a phone is not timed.
+- Round Island's top is turf over the dome with rock standing through it: 0.8 ha, read off two aerial photographs laid on the 1 m survey by how green each metre is (`ground_traced.json`, `over_rock` since the satellite has it all as rock). Where neither photograph looks, on the flat top, smooth ground above 25 m is taken as turf.
+- Not done: what the stones cost a phone is not timed.
 
 Farther off, granite is drawn by `granite()` in `src/scenery/ground.js`: near parallel joints split it into blocks, each a little proud of the next and leaning its own
 way, upright on cliffs and crossing on tops. The pattern is **made up**; the colours, the dark foot, the golden lichen and the turf on ledges above about 20 m follow

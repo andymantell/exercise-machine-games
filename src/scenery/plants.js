@@ -196,11 +196,13 @@ export async function createPlants(ctx, load) {
     all.computeBoundingSphere(); group.add(all);
     return { parts, kind, all, count: all.count, at: all.boundingSphere };
   });
+  let settled = null; // where from, and how coarsely, update last chose
   return {
     group, close: close.group,
     update(camera) {
       close.update(camera.position, ctx.year < 1989 ? early : leafy, ctx.detail?.finer);
       const less = Math.min(1, ctx.detail?.finer ?? 1); // a slower machine has the coarser crowns nearer
+      if (settled && settled.less === less && settled.p.distanceToSquared(camera.position) < 1) return; settled = { less, p: camera.position.clone() };
       for (const g of groups) {
         const off = Math.max(0, g.at.center.distanceTo(camera.position) - g.at.radius), whole = off > 450;
         g.all.visible = whole && !(g.kind === 2 && off > 1100);

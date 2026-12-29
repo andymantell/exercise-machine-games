@@ -231,7 +231,7 @@ void main() {
   vec3 col = (body + bed * T * 0.95) * (1.0 - F);
 
   // Reflection: the sky, or what stands on the water if the ray meets it on screen.
-  vec3 R = reflect(-V, N); R.y = abs(R.y) + sg * 0.55 * (1.0 - nv); R = normalize(R);
+  vec3 R = reflect(-V, N); R.y = abs(R.y) + sg * mix(1.7, 0.55, smoothstep(0.1, 0.35, uSunDir.y)) * (1.0 - nv); R = normalize(R);
   float rl = log2(1.0 + (sg * 260.0 + length(fwidth(slope)) * 160.0));
   vec3 refl = skyLod(R, min(rl, 6.5));
   if (sg < 0.32) {
@@ -268,7 +268,8 @@ void main() {
   vec3 H = normalize(uSunDir + V); float hy = max(H.y, 0.05), m2 = max(var * 1.0, 0.00035);
   vec2 hs = -H.xz / hy - slope; float D = exp(-dot(hs, hs) / m2) / (3.14159 * m2 * hy * hy * hy * hy);
   float Fh = 0.02 + 0.98 * pow(1.0 - max(dot(H, V), 0.0), 5.0);
-  col += sun * min(Fh * D / (4.0 * max(nv, 0.12)), 60.0) * smoothstep(-0.01, 0.03, uSunDir.y);
+  float glint = Fh * D / (4.0 * max(nv, 0.12)); // near the horizon the path would be a flat white block: it is eased off so that it keeps its gold and its ripples
+  col += sun * mix(glint / (1.0 + glint / 4.5), min(glint, 60.0), smoothstep(0.05, 0.3, uSunDir.y)) * smoothstep(-0.01, 0.03, uSunDir.y);
 
   // Foam: thick where it is fresh, a lace of holes as it ages.
   float lobes = 1.0;
