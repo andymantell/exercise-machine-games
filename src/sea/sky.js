@@ -81,9 +81,11 @@ void main() {
     float span = min(t1 - t0, 9000.0), ds = span / 36.0;
     float jit = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
     for (int i = 0; i < 36; i++) {
-      float t = t0 + (float(i) + jit) * ds; vec3 p = p0 + d * t; float h = (length(p) - RG - 650.0) / uThick;
+      float t = t0 + (float(i) + 0.375 + 0.25 * jit) * ds; vec3 p = p0 + d * t; float h = (length(p) - RG - 650.0) / uThick;
       if (h < 0.0 || h > 1.0 || t > 60000.0) continue;
-      float c = cloudAt(p, h, t < 15000.0);
+      // The mean of four places along the step: with one, thin edges came out combed, in the pattern of jit.
+      float c = 0.0;
+      for (int j = 0; j < 4; j++) { vec3 q = p + d * ds * (float(j) * 0.25 - 0.375); float hh = (length(q) - RG - 650.0) / uThick; if (hh > 0.0 && hh < 1.0) c += cloudAt(q, hh, t < 15000.0) * 0.25; }
       if (c <= 0.0) continue;
       float od = 0.0;
       for (int j = 1; j <= 5; j++) { float l = 70.0 * float(j) * float(j) * 0.55; vec3 q = p + uSun * l; float hh = (length(q) - RG - 650.0) / uThick; if (hh < 1.0) od += cloudAt(q, hh, false) * 70.0 * float(j) * 0.8; }
@@ -246,7 +248,7 @@ export class Sky {
   // A strip of the next map each frame; when it is done, ease to it.
   update(dt) {
     this.time += dt;
-    const N = 96, rt = this.maps[2], edge = (i) => Math.floor((i * rt.width) / N); // whole pixels: a strip that ends between two leaves a line in the sky
+    const N = 192, rt = this.maps[2], edge = (i) => Math.floor((i * rt.width) / N); // whole pixels: a strip that ends between two leaves a line in the sky
     if (this.slice < N) {
       rt.scissorTest = true; rt.scissor.set(edge(this.slice), 0, edge(this.slice + 1) - edge(this.slice), rt.height);
       this.paint.render(this.renderer, rt); this.slice++;

@@ -21,7 +21,7 @@ It is made to be seen from a boat. Nothing here is meant to be walked round.
 | Footpaths | OpenStreetMap, 120 km, and round St Martin's Daymark an aerial photograph lined up with the land (`paths.py`, `paths_traced.json`) | where they go measured; how wide and what they are made of mostly by rule: the map seldom says |
 | Bare granite round the Daymark | 80 outlines traced by eye on two aerial photographs lined up with the land (`slabs_traced.json`, `slabs.py`) | place good to a metre or two, height off the LiDAR; how far each edge stands out of the turf is **judged by eye** |
 | Short turf round the Daymark | the same photographs (`ground_traced.json`, read by `cover.py`): the satellite's 10 m squares had it as heather | the edge is by eye |
-| Roads, lanes and tracks | OpenStreetMap lines (`paths.py`), drawn with crisp edges | where they go measured; **width and surface are by rule** from the kind of road: tarmac on St Mary's, pale lanes on the other islands, tracks as two ruts |
+| Roads, lanes and tracks | OpenStreetMap lines (`paths.py`), drawn with crisp edges | where they go measured; **width and surface are by rule** from the kind of road: tarmac on St Mary's, pale lanes on the other islands, tracks as two ruts. St Martin's are concrete, one vehicle wide, as in every photograph of them |
 | Lawns, car park and promenade at Porthcressa; shingle, weedy boulders and boat park at Green Bay, Bryher; reef and concrete walkway at Old Grimsby; dune edge, rocks and paths on Tean; the path round the bay on Gugh | five aerial photographs of 2018 and 2019 lined up with the land (`ground_traced.json`, `paths_traced.json`) | edges by eye, good to a few metres |
 | Sand and weed on the seabed | four summer Sentinel-2 passes, held against the surveyed depth and the tide at each pass (`seabed.py`): sand sends light back, weed hardly any. The keyhole of sand off St Agnes, the beds off Old Grimsby and Par Beach, and the clear bay at Bryher fall where 2018 drone photographs show them | measured at 10 m, to about 15 m deep; edges and clumps in between are invented. Beds move and thin from year to year |
 | Bracken and dry grass on the Daymark's north slope | an aerial photograph of 28 June 2018, lined up with the land (`ground_traced.json`) | the edges are by eye |
@@ -236,7 +236,7 @@ The pictures are not dated, so that is judged from the plants. Everything from h
 | Airport and Porth Hellick side | straw-green mown grass, dark patches of heath, tan rocky shore |
 | Lower Moors | flat reed marsh, olive-gold, with clumps of willow |
 
-**Fields and hedges.** Strips 10 to 20 m wide between clipped evergreen hedges on Bryher, St Martin's (Higher and Lower Town), St Agnes and at Old
+**Fields and hedges.** (A mapped hedge is moved on to the ridge of leaves in the laser survey, kept wherever that is over 0.45 m, and its ends carried on to the next hedge within 7 m where there are leaves all the way: `plants.py`, argument `hedges` for these alone.) Strips 10 to 20 m wide between clipped evergreen hedges on Bryher, St Martin's (Higher and Lower Town), St Agnes and at Old
 Grimsby. The hedges are dense and dark green, 2 to 4 m high and 1 to 2 m thick. On Bryher some are only banks, lower and brown; on St Agnes they are taller, looser,
 rounder and grey-green; St Martin's has silver-grey shrubs among them. Fields are straw-gold after cutting and lime to olive green later, with brown tilled strips,
 one strip in yellow flower on Bryher, rows of vines east of Higher Town, and polytunnels on Bryher and at Higher Town.

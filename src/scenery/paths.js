@@ -5,7 +5,7 @@ import * as THREE from 'three';
 export const GRID = { X0: -7936, Z0: -8448, CELL: 16, N: 864, REACH: 4 }; // REACH: m either side that a path can be drawn over
 const WIDE = 1024;
 
-// Sorts the pieces into cells. Returns { cells: [first, how many] a cell, pieces: [x0, z0, x1, z1, half, kind, 0, 0] each }.
+// Sorts the pieces into cells. Returns { cells: [first, how many] a cell, pieces: [x0, z0, x1, z1, half, kind, 1 if it is the path's first, 1 if its last] each }.
 export function sortPaths(paths) {
   const { X0, Z0, CELL, N, REACH } = GRID, bins = new Map();
   for (const [kind, half, ...p] of paths) for (let i = 0; i + 3 < p.length; i += 2) {
@@ -14,7 +14,7 @@ export function sortPaths(paths) {
     for (let j = Math.max(0, row(Math.min(az, bz) - r)); j <= Math.min(N - 1, row(Math.max(az, bz) + r)); j++) for (let k = Math.max(0, col(Math.min(ax, bx) - r)); k <= Math.min(N - 1, col(Math.max(ax, bx) + r)); k++) {
       const x = X0 + (k + 0.5) * CELL, z = Z0 + (j + 0.5) * CELL, t = Math.min(1, Math.max(0, ((x - ax) * (bx - ax) + (z - az) * (bz - az)) / L2));
       if (Math.hypot(ax + (bx - ax) * t - x, az + (bz - az) * t - z) > CELL * Math.SQRT1_2 + r) continue;
-      const c = j * N + k; if (!bins.has(c)) bins.set(c, []); bins.get(c).push([ax, az, bx, bz, half / 10, kind, 0, 0]);
+      const c = j * N + k; if (!bins.has(c)) bins.set(c, []); bins.get(c).push([ax, az, bx, bz, half / 10, kind, +(i === 0), +(i + 5 >= p.length)]);
     }
   }
   const cells = new Float32Array(N * N * 2), pieces = [];
@@ -48,10 +48,11 @@ vec3 pathAt(vec2 p, float ragged, float pixel) {
   vec2 cell = texelFetch(uPathCells, ivec2(g), 0).rg; int first = int(cell.x), n = int(cell.y);
   for (int i = 0; i < ${Math.max(1, most)}; i++) {
     if (i >= n) break;
-    int at = (first + i) * 2; vec4 s = texelFetch(uPaths, ivec2(at % ${WIDE}, at / ${WIDE}), 0); vec2 w = texelFetch(uPaths, ivec2((at + 1) % ${WIDE}, (at + 1) / ${WIDE}), 0).rg;
-    vec2 d = s.zw - s.xy, o = p - s.xy; float off = length(o - d * clamp(dot(o, d) / max(dot(d, d), 1e-4), 0.0, 1.0)) + ragged * (w.y > 1.5 ? (w.y == 5.0 ? 0.4 : 0.12) : min(w.x, w.y == 1.0 ? 0.5 : 9.0));
+    int at = (first + i) * 2; vec4 s = texelFetch(uPaths, ivec2(at % ${WIDE}, at / ${WIDE}), 0); vec4 w = texelFetch(uPaths, ivec2((at + 1) % ${WIDE}, (at + 1) / ${WIDE}), 0);
+    vec2 d = s.zw - s.xy, o = p - s.xy; float t = dot(o, d) / max(dot(d, d), 1e-4); if (w.y == 4.0 && ((t < 0.0 && w.z > 0.5) || (t > 1.0 && w.w > 0.5))) continue; // ruts end square: rounded off, the two met in a loop
+    float off = length(o - d * clamp(t, 0.0, 1.0)) + ragged * (w.y > 1.5 ? (w.y == 5.0 ? 0.4 : 0.12) : min(w.x, w.y == 1.0 ? 0.5 : 9.0));
     float soft = min(max(pixel, 0.25 + (w.y == 0.0 ? max(0.0, w.x - 1.2) : 0.0)), 5.0), much = smoothstep(-0.5, 0.5, (w.x - off) / soft) * min(1.0, 2.0 * w.x / soft);
-    if (much > best.x) best = vec3(much, w.y, off / w.x);
+    if (much > best.x || (much == best.x && w.y == best.y && off / w.x < best.z)) best = vec3(much, w.y, off / w.x); // the second: where two pieces of one path meet, the nearer middle
   }
   return best;
 }`;
