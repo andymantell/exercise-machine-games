@@ -30,6 +30,19 @@ on the screen for phones, and a menu on the left of scenes. Code: `src/around/`.
   there are no stars, moon or lit windows, so there is no night. The start screen has its own sea back afterwards.
 - `?around` goes straight there; `scene=tide&at=0..1` stands at a place in a scene, `height=` (m from mean sea level) and `time=HH:MM` set the tide and the hour, `sea=` the weather, and `fly=` puts the eye somewhere.
 
+## The address
+
+The game's address follows it: every setting, and where the eye is, is written there as it changes, so a copied one brings the same view back for anyone (Andy, 2026-12-29).
+`src/app/address.js` writes it over itself, so the browser's Back button still leaves the game, once things rest or every other second while they move.
+
+- On the start screen it holds what is picked there, and only what differs from a first visit. An address with any of it wins over what this browser remembers, which stays as it was until something is picked.
+- `row=race` or `row=train` goes straight on to the water with whoever rows on this machine. A race starts from the line, with the same crews (`seed=`); how far it had got is not kept.
+- `around=1` is flying around; `fly=`, `pace=` (m/s), `panel=0` (menu hidden), `cam=` (which view), `auto=1` and `near=` (live water) are the rest.
+- `tide=2026-12-29T18:50` is St Mary's tide at that moment, and `sea=as@...` the live weather as it was, so neither moves on by the time a link is opened.
+- Left out: who is rowing (name, age, watts), whether the cox speaks, the detail level, which each machine finds for itself, the waves' and boats' own movements, and the photo button. In another site's frame, and with `shot` or `bench`, nothing is written.
+
+A new setting must be added to `asItIs` in `src/main.js`, or to the `address()` or `stand()` of the menu it is on, to `OWN` in `address.js`, and be read back at the start.
+
 ## The photo button
 
 **Photo** (or **P**) path traces the view you are looking at, in the page. It shows on machines with a mouse and WebGPU, and is for strong

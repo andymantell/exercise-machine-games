@@ -24,7 +24,7 @@ from shapely import STRtree
 from shapely.geometry import LineString, Point, Polygon, box
 from shapely.ops import unary_union
 
-from blocks import ROOFS, bends, fit, missed, split, turned
+from blocks import ROOFS, bends, fit, glazed, missed, split, turned
 
 WORK, DTM, DSM, OUT = sys.argv[1:5]
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -290,6 +290,8 @@ for k, (b, (centre, own)) in enumerate(zip(buildings, found)):
     tall = max(k[5]["ridge"] for k in blocks)
     wall, cover, opening = looks(tags, poly.area, tall, old, *ring[0])
     wall, cover, opening = fact.get("wall", wall), fact.get("cover", cover), fact.get("open", opening)
+    if cover == "glass":
+        blocks = [g for b in blocks for g in glazed(*b)]
     # Chimneys: where the survey stands clear of the fitted roof at a gable or on the ridge; and on an old house whose
     # pots the survey's one metre grid missed, at its gable ends (every listed cottage here has end stacks).
     stacks = []
