@@ -146,6 +146,11 @@ const FORCE = [[0.3, 'Calm'], [1.6, 'Light air'], [3.4, 'Light breeze'], [5.5, '
 const STATE = [[0.1, 'smooth'], [0.5, 'smooth'], [1.25, 'slight'], [2.5, 'moderate'], [4, 'rough'], [6, 'very rough'], [9, 'high'], [14, 'very high'], [Infinity, 'phenomenal']]; // the Met Office's sea states, by Hs
 const POINTS = 'north north-east east south-east south south-west west north-west'.split(' '), point = (b) => POINTS[Math.round(b / 45) % 8];
 const upTo = (list, v) => list.findIndex(([top]) => v < top), hourIn = (t) => new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(t);
+// The wind and the swell in a few words, for any weather.
+export function inShort(c) {
+  const f = upTo(FORCE, c.wind.speed), hs = Math.hypot(...c.swell.map((s) => s.hs));
+  return `${f ? `Force ${f} wind from the ${point(c.wind.from)}` : "Hardly any wind"}, ${hs.toFixed(1)} m of swell in the open sea.`;
+}
 // A line or two for the menu.
 export function describe(c) {
   const f = upTo(FORCE, c.wind.speed), hs = Math.hypot(c.wind.hs, ...c.swell.map((s) => s.hs)), top = [...c.swell].sort((a, b) => b.hs - a.hs)[0];

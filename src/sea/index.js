@@ -16,7 +16,7 @@ import { fromHigh } from './high.js';
 import { Tides } from './tides.js';
 
 export { CONDITIONS, seaFrom, seaWord } from './conditions.js';
-export { liveConditions, describe } from './live.js';
+export { liveConditions, describe, inShort } from './live.js';
 export { createHull } from './hull.js';
 
 // How the sea meets what stands in it. Smooth: the water is drawn into the same picture as the solid world, every sample of a pixel
@@ -132,13 +132,15 @@ export async function createSea({ renderer, scene, env, bathymetry = () => -20, 
       u.uSkyE.value.fromArray(sky.skyE);
       u.uMilk.value = Math.min(0.25, (c.wind.speed / 15) ** 3 * 0.12); // fine bubbles mixed down by a hard blow: estimated
     },
+    // The same sea at another time of day: only the sun moves, and the sky with it. The tide stays where it is.
+    setTime(date, time) { sea.conditions = { ...sea.conditions, date, time }; sky.set(sea.conditions, true); surface.uniforms.uSkyE.value.fromArray(sky.skyE); },
     // The tide on the move between two heights (tides.js), until the next setConditions. The weather stays as it is.
-    tides({ low, high }) {
+    tides({ low, high, near: first = low }) {
       if (tides) tides.end(); else solving = !!near?.on;
       job++; near?.show(false); let last = null; // job: a sea still being worked out is not wanted now
       const { width: n } = depth.texture.image, plan = sea.waves.plan, c = sea.conditions;
-      return (tides = new Tides({ low, high, heights, conditions: c, plan, count: d === DETAIL.low && !soft ? 5 : 8, depth: { data: depth.texture.image.data, x0: depth.minx, z0: depth.minz, size: (n - 1) * depth.cell, n }, use(tide, from, to, mix) {
-        sea.conditions = { ...c, tide }; sea.waves.setTide(tide.level, from, to, mix); gpu.setTide(tide.level, from, to, mix);
+      return (tides = new Tides({ low, high, near: first, heights, conditions: c, plan, count: d === DETAIL.low && !soft ? 5 : 8, depth: { data: depth.texture.image.data, x0: depth.minx, z0: depth.minz, size: (n - 1) * depth.cell, n }, use(tide, from, to, mix) {
+        sea.conditions = { ...sea.conditions, tide }; sea.waves.setTide(tide.level, from, to, mix); gpu.setTide(tide.level, from, to, mix);
         surface.uniforms.uTide.value = spray.level = tide.level; surface.uniforms.uShore.value = gpu.pSurf.uniforms.uShore.value;
         const s = mix > 0.5 ? to : from; if (s && s !== last) { last = s; spray.setSites(s.sites); }
       } }));

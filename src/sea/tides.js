@@ -19,10 +19,11 @@ export function between(levels, level) {
 
 export class Tides {
   // use(level, from, to, mix): puts it into the sea (index.js). from is null until something has been solved.
-  constructor({ low, high, heights, depth, conditions, plan, count, use }) {
+  // near: the height wanted first.
+  constructor({ low, high, near = low, heights, depth, conditions, plan, count, use }) {
     Object.assign(this, { low, high, range: high - low, use, levels: heightsFor(low, high, count), failed: false });
     this.solved = this.levels.map(() => null); this.held = [];
-    const wanted = this.levels.map((_, i) => i), cores = navigator.hardwareConcurrency || 4;
+    const wanted = this.levels.map((_, i) => i).sort((a, b) => Math.abs(this.levels[a] - near) - Math.abs(this.levels[b] - near)), cores = navigator.hardwareConcurrency || 4;
     this.workers = Array.from({ length: Math.max(1, Math.min(6, cores - 2, count)) }, () => {
       const w = new Worker(new URL('./tides-worker.js', import.meta.url), { type: 'module' });
       const next = () => { const i = w.job = wanted.shift(); if (i === undefined) { w.terminate(); return; } const level = this.levels[i]; w.postMessage({ level, hour: hourAt(level, low, high), range: this.range }); };

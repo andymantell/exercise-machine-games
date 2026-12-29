@@ -182,7 +182,8 @@ export class Sky {
     this.slice = 0; this.hold = 0; this.time = 0;
   }
 
-  set(c) {
+  // still: the clouds stay where they are, as when only the time changes.
+  set(c, still = false) {
     const s = sunAt(c.date, c.time), R = Math.PI / 180, u = this.paint.uniforms, eu = this.env.uniforms;
     const el = s.elevation * R, az = s.azimuth * R;
     eu.uSunDir.value.set(Math.sin(az) * Math.cos(el), Math.sin(el), -Math.cos(az) * Math.cos(el));
@@ -192,6 +193,7 @@ export class Sky {
     u.uFogK.value = c.visibility < 3000 ? 3.0 / c.visibility : 0;
     const a = (c.wind.from * Math.PI) / 180, v = Math.max(3, c.wind.speed) * 1.3;
     this.wind = [Math.sin(a) * v, -Math.cos(a) * v]; // the noise moves the other way
+    if (still) this.drift(-24); // back to where they were in the first of the two maps shown
     this.sliceAll(this.maps[0]); this.drift(12); this.sliceAll(this.maps[1]); this.drift(12);
     this.slice = 0; this.hold = 0;
     this.light();

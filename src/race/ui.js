@@ -10,7 +10,7 @@ const STORE = 'scilly-gigs.race', SAVED = 2; // saves before 2 knew no live sea
 // The weather now: null while it is being asked for, false if it could not be had.
 let live = null;
 export const setLive = (c) => { live = c ?? false; };
-const seaOf = (id) => (id === 'live' ? live || CONDITIONS.light : seaFrom(id) ?? CONDITIONS.light);
+export const seaOf = (id) => (id === 'live' ? live || CONDITIONS.light : seaFrom(id) ?? CONDITIONS.light);
 const FIRST = 1963; // racing between the islands' gigs came back in the early 1960s (docs/races.md)
 const THIS_YEAR = new Date().getFullYear();
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);

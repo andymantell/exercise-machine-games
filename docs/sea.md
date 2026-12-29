@@ -241,4 +241,5 @@ so boats ride what is drawn. The six hours of the flood play in a minute, but wa
 - The level is the same everywhere, so low ground behind a bank or dune floods as if the sea could reach it. Weather's part in the two records (a surge, a high barometer) is in the levels, not in the sky.
 - The Scillonian and Lyonesse Lady are left out of the scene: there is too little water at the quay for them at the bottom of it.
 - A few boats drawn up on the beaches and the campsite's bag trailer stand below the highest level and go under.
-- The solved water round the eye (L) is off while the tide moves.
+- The solved water round the eye (L) is off while the tide moves, and after the menu's tide slider has been dragged, until the weather is changed.
+- That slider uses the same solves, the nearest heights first. Its stream is that of the whole range on record, so it runs harder than on most days. `sea.setTime(date, time)` moves only the sun.
