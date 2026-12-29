@@ -23,13 +23,13 @@ function sameDay(date, year) {
   return at.toISOString().slice(0, 10);
 }
 
-// The conditions for a race. sea: one of the sea's presets; date 'MM-DD' and time 'HH:MM' as asked for, or none for
+// The conditions for a race. sea: one of the sea's presets; date 'MM-DD' (or with a year of its own, 'YYYY-MM-DD') and time 'HH:MM' as asked for, or none for
 // the preset's own. A measured day is left as it was. `waited` is the hour asked for, if the race could not start then.
 // water: false where the tide comes from elsewhere, and only the light matters.
 export function raceDay(sea, { year, date = null, time = null, water = true } = {}) {
   if (sea.measured) return sea;
-  let day = date ? `${year}-${date}` : sameDay(sea.date, year);
-  if (day.endsWith('02-29') && new Date(`${day}T00:00Z`).toISOString().slice(5, 10) !== '02-29') day = `${year}-02-28`;
+  let day = date ? (date.length > 5 ? date : `${year}-${date}`) : sameDay(sea.date, year);
+  if (day.endsWith('02-29') && new Date(`${day}T00:00Z`).toISOString().slice(5, 10) !== '02-29') day = `${day.slice(0, 4)}-02-28`;
   const asked = time ?? sea.time;
   const light = (m) => sunAt(day, clock(m)).elevation >= LIGHT, deep = (m) => !water || tideAt(localTime(day, clock(m))) >= LOWEST;
   // The nearest time by daylight, then on until there is water enough, or back if night comes first.
