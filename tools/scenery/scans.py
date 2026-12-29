@@ -28,6 +28,8 @@ SCANS = {
     'turf':     dict(scan='grass_ground', size=[2.5, 2.5], deep=0.02, hue=0.35, broad=0.3),
     'tarmac':   dict(scan='asphalt_01', size=[2.08, 2.08], deep=0.003, hue=0.2, broad=0.4),
     'grit':     dict(scan='gravel_ground_01', size=[3, 3], deep=0.01, hue=0.5, broad=0.3),
+    'boulder':  dict(scan='rock_boulder_dry', size=[1.9, 1.9], deep=0.05, hue=1, broad=0.8),  # these two for src/scenery/stones.js: granite above the spray,
+    'shore':    dict(scan='seaside_rock', size=[1.7, 1.7], deep=0.05, hue=1, broad=0.8),  # and on the shore
 }
 PARTS = dict(color='Diffuse', rough='Rough', height='Displacement', normal='nor_gl', ao='AO')
 

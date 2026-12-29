@@ -24,6 +24,7 @@ MSL = 0.29     # m above the survey's zero
 STEP = 0.04    # m, one unit of the stored heights: the survey itself is good to 0.1 or so
 PATCH = 256    # m
 LEAST = 400    # m2 of rock or steep ground for a square to be worth it
+FEW = 30       # m2 of rock showing, which is enough by itself: one good boulder
 STEEP = 0.7    # rise over run
 SEA = -1.9     # m: at and below this the 1 m survey may be showing waves; the game's 2 m map takes over, fully 0.8 m above it
 
@@ -56,16 +57,21 @@ def landmarks():
     return json.loads(subprocess.run(['node', '-e', js], cwd=f'{HERE}/../..', capture_output=True, check=True).stdout)
 
 
-def pack(q):
+def pack(q, stony):
     """Each cell against a guess from the three before it (the median of west, north and west + north - north-west),
-    folded so that small changes either way are small numbers; low bytes, then high bytes, gzipped."""
+    folded so that small changes either way are small numbers; low bytes, then high bytes,
+    then a bit a cell for where rock shows, gzipped."""
     a, c, d = np.zeros_like(q), np.zeros_like(q), np.zeros_like(q)
     a[:, 1:], c[1:], d[1:, 1:] = q[:, :-1], q[:-1], q[:-1, :-1]
     p = np.maximum(np.minimum(a, c), np.minimum(np.maximum(a, c), a + c - d))
     p[0], p[1:, 0] = a[0], c[1:, 0]
     e = q - p
     z = np.where(e < 0, -2 * e - 1, 2 * e).astype('<u2')
-    return gzip.compress((z & 255).astype('u1').tobytes() + (z >> 8).astype('u1').tobytes(), 9, mtime=0)
+    return gzip.compress((z & 255).astype('u1').tobytes() + (z >> 8).astype('u1').tobytes() + np.packbits(stony).tobytes(), 9, mtime=0)
+
+
+def near_rock(m, r=6):
+    return np.kron(ndimage.distance_transform_edt(~m[::2, ::2]) * 2 < r, np.ones((2, 2), bool))
 
 
 cover = np.kron(np.isin(np.array(Image.open(f'{OUT}/scenery/cover.png')), [CLASSES.index('rock'), CLASSES.index('shingle')]), np.ones((CELL, CELL), 'u1')) > 0
@@ -75,19 +81,35 @@ quays = [ring(q['ring']) for q in json.load(open(f'{OUT}/scenery/quays.json'))['
 built = []
 for r in json.load(open(f'{OUT}/scenery/buildings.json'))['buildings']:
     built.append(ring([((r[3] + r[11][k]) / 10, (r[4] + r[11][k + 1]) / 10) for k in range(0, len(r[11]), 2)]).buffer(2))
-built += [Point(x - X0, z - Z0).buffer(25) for x, z in landmarks()]
+sites = landmarks()
+built += [Point(x - X0, z - Z0).buffer(25) for x, z in sites]
 h, top = read(DTM), read(DSM)
 # The ground model shaves boulders and small tors off. The surface has them, and buildings too.
 rock = cover & ~burn(built)
 h = np.where(rock & (top - h < 4), np.maximum(h, top), h)
 del top
-# On turf and heath rocks.js draws a boulder on each knob. Take the knob itself away under it, or it would stand as a mound of turf.
+# Where rock shows, to the metre (src/scilly/blocks.js builds it up in blocks there). The cover map only knows it to 4 m, and calls sand between
+# reefs rock too: there the ground must also be rough. Inland it is the knobs that rocks.py found, and whatever is too steep for soil.
+fine_h = np.where(h > -90, h, -90)
+rough = np.sqrt(np.maximum(0, ndimage.uniform_filter((fine_h - ndimage.gaussian_filter(fine_h, 2)) ** 2, 5)))
+gz, gx = np.gradient(ndimage.uniform_filter(fine_h, 3))
+weedy = np.kron(np.array(Image.open(f'{OUT}/scenery/cover.png')) == CLASSES.index('weedy'), np.ones((CELL, CELL), bool))
+near = (ndimage.gaussian_filter(rock.astype('f4'), 1.5) > 0.5) | (weedy & near_rock(rock, 25))
+del weedy
+low = np.clip((6 - fine_h) / 3, 0, 1); high = np.clip((fine_h - 12) / 8, 0, 1)  # above the spray turf grows on whatever is smooth enough to hold it (photographs of Round Island show it)
+stony = near & ((rough > 0.035 + 0.12 * (1 - low) + 0.15 * high) | (np.hypot(gx, gz) > 0.3 + 0.6 * (1 - low) + 0.3 * high))
+del low, high
+stony |= (np.hypot(gx, gz) > 0.45 + 0.75 * np.clip((fine_h - 3) / 3, 0, 1)) & near_rock(rock, 10)
+stony = ndimage.binary_opening(ndimage.binary_closing(stony, iterations=2), iterations=1)
 yy, xx = np.mgrid[-5:6, -5:6]
 for x, z, y, proud, r in np.fromfile(f'{OUT}/scenery/rocks.bin', '<i2').reshape(-1, 5):
     i, j = int(np.floor(x / 2 - X0)), int(np.floor(z / 2 - Z0))
-    if 5 <= i < SIZE - 5 and 5 <= j < SIZE - 5 and not rock[j, i]:
+    if r >= 9 and 5 <= i < SIZE - 5 and 5 <= j < SIZE - 5 and not rock[j, i]:
         part = h[j - 5:j + 6, i - 5:i + 6]
-        part[...] = np.where(np.hypot(yy, xx) < r / 10 + 0.5, np.minimum(part, (y - proud) / 10 + 0.15), part)
+        stony[j - 5:j + 6, i - 5:i + 6] |= (np.hypot(yy, xx) < r / 10 + 0.6) & (part > (y - proud * 0.75) / 10)
+stony |= ndimage.binary_dilation(stony) & (np.hypot(gx, gz) > 0.6)
+stony &= ~burn(built[:-len(sites)] + [Point(x - X0, z - Z0).buffer(11) for x, z in sites]) & (h > SEA)
+del fine_h, rough, near, gx, gz
 low, m = two_metre()
 w = np.clip((h - SEA) / 0.8, 0, 1)
 # The laser saw waves too. The 2 m map kept only what two flights agree is ground, so nothing stands where it has water.
@@ -96,6 +118,8 @@ w = w * w * (3 - 2 * w)
 h = low * (1 - w) + np.maximum(h, -3) * w
 del w, low
 gz, gx = np.gradient(h)
+stony |= (np.hypot(gx, gz) > 0.45) & (h > SEA + 0.1) & near_rock(stony) & (h < 4) & ~burn(built)  # the rim that comes from the 2 m map
+stony &= h > SEA
 craggy = (h > -1) & (cover | (np.hypot(gx, gz) > STEEP))
 del gx, gz
 os.makedirs(f'{OUT}/scilly/close', exist_ok=True)
@@ -105,12 +129,12 @@ kept, total = [], 0
 for j in range(SIZE // PATCH):
     for i in range(SIZE // PATCH):
         a, b = j * PATCH, i * PATCH
-        if not (a and b and a + PATCH < SIZE and b + PATCH < SIZE) or craggy[a:a + PATCH, b:b + PATCH].sum() < LEAST:
+        if not (a and b and a + PATCH < SIZE and b + PATCH < SIZE) or (craggy[a:a + PATCH, b:b + PATCH].sum() < LEAST and stony[a:a + PATCH, b:b + PATCH].sum() < FEW):
             continue
         if any(q.distance(Polygon([(b, a), (b + PATCH, a), (b + PATCH, a + PATCH), (b, a + PATCH)])) < 8 for q in quays):
             continue  # the scenery sinks the land under its quays, in the 2 m mesh
         c, r = i + (X0 - m['x0']) // PATCH, j + (Z0 - m['z0']) // PATCH
-        data = pack(np.round(h[a - 1:a + PATCH + 1, b - 1:b + PATCH + 1] / STEP).astype('i4'))
+        data = pack(np.round(h[a - 1:a + PATCH + 1, b - 1:b + PATCH + 1] / STEP).astype('i4'), stony[a - 1:a + PATCH + 1, b - 1:b + PATCH + 1])
         open(f'{OUT}/scilly/close/{c}_{r}.bin', 'wb').write(data)
         kept.append([c, r]); total += len(data)
 json.dump({'step': STEP, 'patch': PATCH, 'patches': kept}, open(f'{OUT}/scilly/close.json', 'w'), separators=(',', ':'))

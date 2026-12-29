@@ -360,7 +360,19 @@ not three.js's own can read them from `env.shade.lights`: `shadow.map.depthTextu
 
 ## Rock close to
 
-Granite is drawn by `granite()` in `src/scenery/ground.js`: near parallel joints split it into blocks, each a little proud of the next and leaning its own
+Bare rock near the eye is separate stones, not a painted slope (`src/scilly/blocks.js`, `src/scenery/stones.js`). `build_close.py` marks where it shows, to the metre: rough or steep ground where the cover map has
+rock, weedy reefs near it, and the knobs of `rocks.bin`; smooth ground above the spray is left as turf. The worker lays stones there (`fitBlocks`): slabs grown as far as the survey stays on one plane, great
+blocks on cliffs, a carn that stands by itself as courses of rounded ones, loose stones on the shore, and wrack on whatever is below about 0.55 m. The land under them is let down out of sight (`letDown`).
+
+- **Measured**: where rock shows, how high it stands and how far down it goes. **Made up**: each stone's outline and where the joints run.
+- One box is drawn for all of them, and `form()` in `stones.js` makes each its own shape on the graphics card: egg, wedge, taper, skew, seven cuts and wear. Andy found worn boxes "too cuboid" (29 December 2026).
+- Bands by height: wrack, barnacles, clean buff granite, black lichen, orange, then grey with moss. Judged by eye against photographs of Great Bay, Top Rock and Round Island.
+- It reaches 520 m times the detail setting, at most 1,300 m. Beyond that, and in squares by a quay, the painted granite below and the boulders of `rocks.js` serve.
+- The stones' scans are fetched only from a detail setting of 0.9. Stones too small to show are left off, and the photo button takes the rocks at 0.7.
+- A carn on the line between two squares is built whole by the square that has its top, so the worker reads the eight squares round each one (`widen`). A carn over 36 m across is built as cliff.
+- Not done: Round Island's upper half has more turf in photographs than here. What the stones cost a phone is not timed.
+
+Farther off, granite is drawn by `granite()` in `src/scenery/ground.js`: near parallel joints split it into blocks, each a little proud of the next and leaning its own
 way, upright on cliffs and crossing on tops. The pattern is **made up**; the colours, the dark foot, the golden lichen and the turf on ledges above about 20 m follow
 the photographs of Round Island and St Helen's. Boulders come in four shapes. Cobble beaches are round stones (`cobbles()`) within about 50 m. Which way a face lies
 is read from the mesh, not from screen derivatives of world position, which are too coarse 6 km from the map's middle and speckle.

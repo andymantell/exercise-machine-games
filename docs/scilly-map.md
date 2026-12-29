@@ -100,7 +100,7 @@ change from the point to the west, all the low bytes and then all the high bytes
 - `fine/I_J.bin`: 1024 m tiles at 2 m where anything stands above -14 m, fetched within 1.5 km of the camera.
 - `close/I_J.bin`: 256 m squares of rocky ground at 1 m, in units of 4 cm, listed in `close.json`. Each cell is stored as the
   difference from a guess made from its three neighbours before it (`pack` in `build_close.py`). Fetched and simplified in a worker (`src/scilly/close*.js`)
-  to within 8, 20 or 50 cm, by how much of that shows at the screen's height.
+  to within 8, 20 or 50 cm, by how much of that shows at the screen's height. After the heights comes a bit a cell for where rock shows, which `blocks.js` builds in separate stones ([scenery.md](scenery.md), "Rock close to").
 - `far.bin`: 49 km across at 128 m, seabed only.
 
 ## Rebuilding

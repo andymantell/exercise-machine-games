@@ -37,14 +37,14 @@ function keptOff(stands, heights) {
   mesh.frustumCulled = false; return mesh;
 }
 
-// The land from above: how high it stands over `uFrom`, highest first; and in green, 1 where something stands on it, less just round it, where feet go.
+// The land from above: how high it stands over `uFrom`, highest first; and in green, 1 where something stands on it, bare rock too (stones.js), less just round it, where feet go.
 class Heights {
   constructor(land, stands) {
     this.target = new THREE.WebGLRenderTarget(DOTS, DOTS, { type: THREE.HalfFloatType, format: THREE.RGBAFormat, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter });
     this.place = { value: new THREE.Vector3() }; this.scene = new THREE.Scene(); this.scene.children = [land];
     this.scene.overrideMaterial = new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms: { uPlace: this.place },
-      vertexShader: `uniform vec3 uPlace; varying float vY; void main() { vec3 w = (modelMatrix * vec4(position, 1.0)).xyz; vY = w.y - uPlace.y; gl_Position = vec4((w.xz - uPlace.xz) / ${ACROSS / 2}.0, -vY / 400.0, 1.0); }`,
-      fragmentShader: 'varying float vY; void main() { gl_FragColor = vec4(vY, 0.0, 0.0, 1.0); }' });
+      vertexShader: `uniform vec3 uPlace; attribute vec4 under; varying float vY, vRock; void main() { vRock = under.x; vec3 w = (modelMatrix * vec4(position, 1.0)).xyz; vY = w.y - uPlace.y; gl_Position = vec4((w.xz - uPlace.xz) / ${ACROSS / 2}.0, -vY / 400.0, 1.0); }`,
+      fragmentShader: 'varying float vY, vRock; void main() { gl_FragColor = vec4(vY, step(0.45, vRock), 0.0, 1.0); }' });
     this.kept = new THREE.Scene(); this.kept.matrixWorldAutoUpdate = false; if (stands.length) this.kept.add(keptOff(stands, this));
     const h = ACROSS / 2; this.camera = new THREE.OrthographicCamera(-h, h, h, -h, 0, 2000); this.camera.rotation.x = -Math.PI / 2; this.left = 0; this.clear = new THREE.Color();
   }
