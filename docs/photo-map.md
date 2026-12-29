@@ -9,7 +9,11 @@ and `npx vite build --config tools/photomap/vite.config.js` makes what is publis
 The page may hold 256 MiB in one version. The models came to that on 29 December 2026, so the build squeezes them with gzip (`squeeze` in `pack.mjs`) and
 leaves out the middle versions (`-mid.glb`); `page/squeezed.js` opens them as they load, and gives the full model where a middle one is asked for.
 The build also halves the models' big shine pictures (roughness and metal, `lighter` in `pack.mjs`) and packs the 4096 colour pictures
-harder at the same size. That left it at 242 MB of the 268 the same day. When that fills, the same pictures at webp quality 60 would save about 7 MB more. Check with `du -sb tools/photomap/dist` before publishing.
+harder at the same size. That filled again the same day, so the models' pictures of 500 kB and up now live in the
+page's store of assets, which has 1 GB of its own: `lift` in `pack.mjs` takes them out of the models at build time, `models/close/pictures.json` says which asset goes where, and `page/squeezed.js`
+puts them back, byte for byte. The build was 215 MB after that. New models bring new pictures: after a build run `node tools/photomap/pictures.mjs OUTDIR`, upload what it writes with `upload_asset`,
+note their ids with `pictures.mjs --note` in `stored.json` (project files, `scenery-work/photo-tools/`; `STORED` names another), and build again. Lower LEAST from 500000 when room runs short: pictures
+of 200 kB and up come to about 34 MB more. Never delete those assets while a version uses them. Check with `du -sb tools/photomap/dist` before publishing.
 
 **The photos stay there.** This repo and the game are public and the photos are mostly other people's, so no photo, file name
 or note of Andy's comes here. Only the lines do: `tools/photomap/links.json`.

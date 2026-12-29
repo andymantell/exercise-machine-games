@@ -69,7 +69,7 @@ The benches on the open decks are dark slats on white frames, from a photograph 
 Judged: her speeds outside the harbour, the radius of each turn, how long each move takes, and how she rolls and pitches.
 
 In a training row she comes in as you start, stays 20 minutes, and leaves once you are well up St Mary's Road. In a race she is
-alongside. In life she has usually sailed by the time of an evening race. For testing: `?ship=arrive|sound|alongside|sail|off`
+alongside. In life she has usually sailed by the time of an evening race. The race menu's "Scillonian" picks today's ship, which is the default, or any of the others, whatever the year raced; so does `?ship=` with her id, such as `scillonian-ii`. For testing: `?ship=arrive|sound|alongside|sail|off`
 (or a ship's id), `?shipat=` seconds along, `?stay=` seconds at the quay.
 
 The quay was extended by 25 m in 2015 (Maritime Journal, on Red7Marine's works). The berth here is on the quay as it is now, whatever the year.
