@@ -1,3 +1,5 @@
+import { createHash } from 'node:crypto';
+import { lift } from '../tools/photomap/pack.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { angleOf, holds, levelWords, paneAngle, photoAngle, readCamera, seaOf, tideOf, tideWords, toGame } from '../tools/photomap/page/camera.js';
@@ -119,4 +121,12 @@ test('a collection of more than 1,000 is read whole, in parts', () => {
 
 test('an arrow ends on its point, and its line stops inside its head', () => {
   const [line, head] = arrow([0, 0], [100, 0], 10); assert.equal(line, 'M0.0,0.0L93.0,0.0'); assert.ok(head.startsWith('M100.0,0.0L90.0,')); assert.ok(!/NaN/.test(arrow([5, 5], [5, 5]).join('')));
+});
+
+test('a stored picture leaves a gap of its own size in the model, and nothing else changes', () => {
+  const pic = Buffer.from('the bytes of a picture..'), rest = Buffer.from('mesh'), bin = Buffer.concat([rest, pic]), text = Buffer.from(JSON.stringify({ bufferViews: [{ byteLength: 4 }, { byteOffset: 4, byteLength: pic.length }], images: [{ bufferView: 1 }] }).padEnd(120));
+  const head = Buffer.alloc(20), chunk = Buffer.alloc(8); head.writeUInt32LE(text.length, 12); const glb = Buffer.concat([head, text, chunk, bin]);
+  const [out, gone] = lift(glb, { [createHash('sha256').update(pic).digest('hex')]: 'asset' });
+  assert.deepEqual(gone, [[20 + 120 + 8 + 4, pic.length, 'asset']]); assert.ok(out.subarray(gone[0][0]).every((x) => x === 0)); pic.copy(out, gone[0][0]); assert.ok(out.equals(glb));
+  assert.deepEqual(lift(glb, {})[1], []);
 });
