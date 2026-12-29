@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 import test from 'node:test';
-import { clump, plant, tussock } from '../src/scenery/bracken.js';
+import { clump, onDeck, plant, tussock } from '../src/scenery/bracken.js';
 import { noiseTile } from '../src/scenery/ground.js';
 import { offStands, stand } from '../src/scenery/close.js';
 import { Box3, Matrix4, Vector3 } from 'three';
@@ -36,4 +37,9 @@ test('nothing grows through a thing that stands there, whichever way it is turne
   const box = new Box3(new Vector3(-1, 0, -0.5), new Vector3(3, 1, 0.5)), it = stand(new Matrix4().makeRotationY(-Math.PI / 2).setPosition(100, 5, 20), box); // from +x towards +z
   assert.ok(Math.abs(it.x - 100) < 1e-6 && Math.abs(it.z - 21) < 1e-6); assert.equal(offStands([it], 100, 22.9), 0);
   assert.ok(Math.abs(offStands([it], 100, 24) - 1) < 1e-6 && Math.abs(offStands([it], 101.5, 21) - 1) < 1e-6); assert.equal(offStands([], 0, 0), Infinity);
+});
+
+test('nothing grows through the deck of Higher Town Quay', async () => {
+  const { quays } = JSON.parse(await readFile(new URL('../public/scenery/quays.json', import.meta.url)));
+  assert.ok(onDeck(quays, 3058, -5138)); assert.ok(!onDeck(quays, 3058, -5110)); assert.ok(!onDeck(quays, 3020, -5138));
 });

@@ -1,6 +1,7 @@
 # The off islands' ambulances
 
-One Kawasaki Mule for each of the four off islands, none on St Mary's, new in 2026: they show only when the game's year is 2026 or later (`since` in `PLACES`, `src/scenery/close.js`).
+One Kawasaki Mule for each of the four off islands, none on St Mary's, new in 2026: `since` in `PLACES` (`src/scenery/close.js`)
+leaves them out of the photo map's older photos. In the game they are always there: the race year changes only gigs and launches.
 Model: `tools/close/mule.py`. The two photographs it is read from are private and are not in the repository.
 
 ## Sizes
