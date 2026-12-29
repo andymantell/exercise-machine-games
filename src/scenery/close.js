@@ -99,8 +99,8 @@ const WALLS = [[1898.31, -6022.4, -1.566, 3.46, 0.013], [1898.33, -6026.19, -1.5
   [2098.1, -6148.45, 0.964, 11.54, 0.021], [2100.15, -6145.5, 0.964, 11.63, 0.029],
   [2070.75, -6188.36, 0.872, 9.87, -0.034, 0.85], [2072.86, -6185.84, 0.872, 9.79, 0.005], [2075.3, -6182.94, 0.872, 9.88, 0.049], [2077.73, -6180.03, 0.893, 10.15, 0.076], [2080.11, -6177.08, 0.893, 10.31, 0.022], // the garden wall of the slate house at Middle Town
   [1981.65, -6041.4, 1.074, 4.75, -0.118, 0.72], [1983.0, -6039.25, 0.936, 4.53, -0.018, 0.62], [1984.35, -6037.15, 1.056, 4.56, 0.119, 0.7], [1985.6, -6034.9, 1.071, 4.74, -0.088, 0.66], // on the sandy bank by the toilet block (P785)
-  [1935.9, -6187.6, -0.365, 9.35, -0.012, 1.13], [1939.8, -6189.1, -0.365, 9.29, -0.018, 1.13], [1943.7, -6190.6, -0.365, 9.22, -0.011, 1.13], // by the lane east of the campsite's entrance (P721)
-  [1818.59, -6153.54, -3.089, 8.97, -0.042, 0.91], [1815.17, -6153.72, -3.089, 8.96, 0.032, 0.91], [1811.75, -6153.90, -3.089, 9.13, 0.056, 0.91], [1808.33, -6154.08, -3.089, 9.29, 0.029, 0.91], [1804.91, -6154.26, -3.089, 9.32, -0.006, 0.91],
+  [1935.9, -6188.28, -0.27, 9.35, -0.012, 1, 'lanewall'], [1939.65, -6189.33, -0.27, 9.29, -0.018, 1, 'lanewall2'], [1943.2, -6190.6, -0.36, 9.22, -0.011, 1, 'lanewall'], // by the lane east of the campsite's entrance, upright on its green verge (P721)
+  [1819.95, -6153.50, -3.089, 9, 0, 0.78, 'lanewall'], [1816.0, -6153.72, -3.089, 9, 0, 0.78, 'lanewall2'], [1812.25, -6153.92, -3.089, 9, 0, 0.78, 'lanewall'], [1808.5, -6154.12, -3.089, 9, 0, 0.78, 'lanewall2'], [1804.75, -6154.32, -3.089, 9, 0, 0.78, 'lanewall'],
   [3030.51, -5317.31, -2.164, 3.84, 0.028, 1.2], [3027.89, -5321.20, -2.164, 3.94, 0.023, 1.2], [3025.32, -5325.02, -2.164, 4.11, 0.038, 1.2], [3019.30, -5340.04, -0.736, 4.19, -0.015, 1.2], [3022.79, -5343.20, -0.736, 4.23, 0.047, 1.2], [3026.27, -5346.35, -0.736, 4.43, -0.040, 1.2], // behind the pavilion at Par Beach, along the hedge and up the field's north side (P807)
 ]; // and along the lane's edge below the hedge by the Old Stable (P730, P851)
 // The tents on St Martin's campsite in its season: where they stand from the campsite's video, seen from the air, and from the hill (P817, P987): a ring along the wall, the bank and the hedges,
@@ -172,7 +172,7 @@ export const PLACES = [
   { name: 'k6', x: 2096.25, z: -6152.6, turn: -1.83, y: 11.75 },
   { name: 'gatepost', x: 2096.6, z: -6150.75, turn: 0.964, y: 11.5 },
   { name: 'windtree', x: 2096.9, z: -6155.6, turn: 0, y: 12.2, grown: true },
-  ...WALLS.map(([x, z, turn, y, rise, size], i) => ({ name: i % 2 ? 'fieldwall2' : 'fieldwall', x, z, turn, y, rise, ...(size && { size }) })),
+  ...WALLS.map(([x, z, turn, y, rise, size, name], i) => ({ name: name ?? (i % 2 ? 'fieldwall2' : 'fieldwall'), x, z, turn, y, rise, ...(size && { size }) })),
   { name: 'barn', x: 1899.73, z: -6175.67, turn: -0.2714, y: 9.65 }, // the stone barn and boarded shed by the road, from one photograph and the laser survey
   { name: 'ford', x: 1458.38, z: -6181.27, turn: 0.342, y: 3.317, rise: 0.145, lean: -0.032, pale: 0.3, since: 1987 },
   { name: 'bagtrailer', x: 1455.2, z: -6182.4, turn: 0.342, y: 2.956, rise: 0.096, lean: -0.027, pale: 0.3, since: 1987 },

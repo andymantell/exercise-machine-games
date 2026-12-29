@@ -36,7 +36,7 @@ def make():
         for y in (-1, 1): e = V((x * (HX + O + 0.02), y * (HY + O + 0.02), EAVE + 0.0)); tiles((0, y * R, TOP), e); m.turned([(0.0, 0.1), (0.02, 0.1)], e + V((0, 0, 0.03)), (x, y, -0.5), 'hip', 12); m.tube([e + V((x * 0.0, 0, 0.06)), e + V((x * 0.05, y * 0.05, 0.05)), e + V((x * 0.07, y * 0.07, 0.1))], 0.008, 'rust', 6)
     # ---- walls. Wall(foot, along, out): along runs to the right of someone facing it
     W = lambda x, y, along, out, seed: Wall(m, (x, y, 0), along, out, seed); wallN = W(0, HY, (-1, 0, 0), (0, 1, 0), 4); wallS = W(0, -HY, (1, 0, 0), (0, -1, 0), 5); wallW = W(-HX, 0, (0, -1, 0), (-1, 0, 0), 6); wallE = W(HX, 0, (0, 1, 0), (1, 0, 0), 7)
-    bit = lambda w, a, b, top, low=LOW: w.blocks([(a, low), (b, low), (b, top), (a, top)], (), size=(0.42, 0.2), cell=0.055, joint=0.011, small=0.7, flush=0.014, proud=(0.012, 0.022))  # flat rubble, squared more or less, in pale mortar rubbed nearly flush (P785)
+    bit = lambda w, a, b, top, low=LOW: w.blocks([(a, low), (b, low), (b, top), (a, top)], (), size=(0.42, 0.2), cell=0.055, joint=0.012, small=0.8, flush=0.014, proud=(0.004, 0.014), rag=0.7)  # flat rubble, squared more or less, in pale mortar rubbed nearly flush (P785)
     T = EAVE - 0.14
     bit(wallN, -HX, -1.97, T); bit(wallN, 1.97, HX, T); bit(wallS, -HX, -1.97, T); bit(wallS, 1.97, HX, T); bit(wallW, -HY, -2.15, T); bit(wallW, 2.15, HY, T); bit(wallE, -HY, -2.95, T); bit(wallE, 2.95, HY, T)
     # fascias and gutters under the middle's eaves, either side of each porch
@@ -103,10 +103,9 @@ def make():
     k.plate([(a0 + 0.6, 0.45), (a0 + 0.83, 0.45), (a0 + 0.83, 0.74), (a0 + 0.6, 0.74)], 0.0, 0.003, 'green', 0); [k.plate([(a0 + 0.63, z), (a0 + w, z), (a0 + w, z + 0.012), (a0 + 0.63, z + 0.012)], 0.003, 0.0045, 'pale', 0) for z, w in ((0.7, 0.78), (0.66, 0.8), (0.62, 0.74), (0.58, 0.8), (0.54, 0.77), (0.5, 0.79))]
     m.box((1.99, 2.42), (HY + 0.15, HY + 0.7), (0.02, 0.42), 'red', 0.01); m.box((1.97, 2.44), (HY + 0.13, HY + 0.72), (0.42, 0.45), 'red', 0.006)
     m.turned([(0.0, 0.105), (0.01, 0.112), (0.32, 0.118), (0.325, 0.125), (0.37, 0.125), (0.385, 0.11), (0.395, 0.0)], (0.92, PY + 0.2, 0.0), (0, 0, 1), 'cream', 28); m.box((0.86, 0.98), (PY + 0.3, PY + 0.36), (0.01, 0.03), 'black', 0.004)
-    def rubble(p):  # granite in greys and browns, no two stones alike, dry and pale in the sun
-        g = L.granite(p); o = L.own(p); c = p.mix(p.ramp(o, 0.25, 0.75), p.mix(1.0, g[0], (1.12, 1.14, 1.16), 'MULTIPLY'), p.mix(1.0, g[0], (1.25, 1.08, 0.9), 'MULTIPLY')); c = p.mix(p.ramp(p.m('FRACT', p.m('MULTIPLY', o, 7.3)), 0.2, 0.9), p.mix(1.0, c, (0.86, 0.86, 0.87), 'MULTIPLY'), c); return p.mix(0.2, c, (0.33, 0.3, 0.26)), *g[1:]
+    bed = L.lime((0.4, 0.375, 0.32)); rubble = L.pointed(L.warm((0.34, 0.32, 0.28), (0.4, 0.34, 0.265), 0.32), bed, 0.34)  # granite in greys and browns, no two stones alike, dry and pale in the sun (P785)
     flat = lambda c, r=0.5: lambda p: (p.mix(L.grime(p, 0.4), c, tuple(v * 0.3 for v in c)), r, 0.0, 0.0)
-    return m.done({'slate': slate, 'hip': hip, 'granite': rubble, 'mortar': lambda p: (lambda g: (p.mix(0.6, g[0], (0.42, 0.385, 0.32)), *g[1:]))(L.mortar(p)), 'red': L.gloss(RED, 0.25, 0.25, 0.2, rough=0.42), 'black': L.dullblack, 'dark': L.black, 'rust': L.rust, 'frosted': frosted, 'upvc': L.upvc, 'steel': L.steel, 'green': flat((0.03, 0.3, 0.11)), 'galv': L.galv, 'path': L.concrete, 'timber': L.timber, 'render': render,
+    return m.done({'slate': slate, 'hip': hip, 'granite': rubble, 'mortar': bed, 'red': L.gloss(RED, 0.25, 0.25, 0.2, rough=0.42), 'black': L.dullblack, 'dark': L.black, 'rust': L.rust, 'frosted': frosted, 'upvc': L.upvc, 'steel': L.steel, 'green': flat((0.03, 0.3, 0.11)), 'galv': L.galv, 'path': L.concrete, 'timber': L.timber, 'render': render,
                    'fire': L.gloss((0.55, 0.012, 0.014), 0.2, 0.15, 0.15, rough=0.3), 'white': flat((0.75, 0.75, 0.74)), 'ink': L.black, 'pale': flat((0.3, 0.55, 0.36)), 'cream': flat((0.5, 0.46, 0.36))})
 
 if __name__ == '__main__':

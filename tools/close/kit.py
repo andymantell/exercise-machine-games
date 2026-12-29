@@ -145,15 +145,55 @@ def surface(name, look):
     m = bpy.data.materials.new(name); m.use_nodes = True; t = m.node_tree; t.nodes.clear(); p = Paint(t); colour, rough, metal, height = look(p)
     out = t.nodes.new('ShaderNodeOutputMaterial'); out.name = 'out'; s = t.nodes.new('ShaderNodeBsdfPrincipled'); s.name = 'bsdf'
     bump = p.n('ShaderNodeBump', Height=height, Distance=1.0, Strength=1.0); p.put(s.inputs['Base Color'], colour); p.put(s.inputs['Roughness'], rough); p.put(s.inputs['Metallic'], metal); t.links.new(bump.outputs[0], s.inputs['Normal']); t.links.new(s.outputs[0], out.inputs[0])
-    ao = p.n('ShaderNodeAmbientOcclusion', Distance=0.5); ao.samples = 16; c = p.n('ShaderNodeCombineColor'); [p.put(c.inputs[i], v) for i, v in enumerate((ao.outputs['AO'], rough, metal))]
+    ao = p.n('ShaderNodeAmbientOcclusion', Distance=0.5); ao.samples = 16; c = p.n('ShaderNodeCombineColor'); [p.put(c.inputs[i], v) for i, v in enumerate((p.lerp(ao.outputs['AO'], getattr(look, 'open', 0.0), 1.0), rough, metal))]
+    # a look may say how open to the sky it stays in its hollows (open, 0 to 1): pointing goes black where the dark under the stones' edges runs into it on small pictures
     for key, src in (('colour', colour), ('orm', c.outputs[0])): e = t.nodes.new('ShaderNodeEmission'); e.name = key; p.put(e.inputs[0], src)
     return m
 
 
+# Whole walls on the pictures: the stones of a wall (chart: a number for each wall) lie there side by side as they do in it, not each on its own, which left most of the picture to the
+# gaps between them. mark() tells which faces, and where on the wall; unwrap() puts the walls beside everything else, each as big as the room allows.
+def mark(me, number, o, u, scale=1.0, facing=None):
+    uv = me.uv_layers.new(name='plan'); at = me.attributes.new('chart', 'INT', 'FACE'); o = V(o)
+    for f in me.polygons:
+        if facing is not None and f.normal.dot(facing) < 0.5: continue
+        at.data[f.index].value = number
+        for l in f.loop_indices: p = me.vertices[me.loops[l].vertex_index].co - o; uv.data[l].uv = (p.dot(u) * scale, p.z * scale)
+def unwrap(o, margin):
+    me = o.data; at = me.attributes.get('chart'); me.uv_layers.new(name='atlas'); me.uv_layers.active = me.uv_layers['atlas']; me.uv_layers['atlas'].active_render = True
+    which = np.zeros(len(me.polygons), 'i4')
+    if at: at.data.foreach_get('value', which)
+    me.polygons.foreach_set('select', which == 0); bpy.context.tool_settings.mesh_select_mode = (False, False, True); bpy.ops.object.mode_set(mode='EDIT')
+    if not which.any(): bpy.ops.mesh.select_all(action='SELECT')
+    bpy.ops.uv.smart_project(angle_limit=math.radians(60), island_margin=margin, area_weight=0.0, correct_aspect=True, scale_to_bounds=False); bpy.ops.object.mode_set(mode='OBJECT')
+    if not which.any(): return
+    n = len(me.loops); plan, uv = np.zeros(n * 2, 'f4'), np.zeros(n * 2, 'f4'); me.uv_layers['plan'].data.foreach_get('uv', plan); me.uv_layers['atlas'].data.foreach_get('uv', uv); plan, uv = plan.reshape(-1, 2), uv.reshape(-1, 2)
+    many = np.zeros(len(me.polygons), 'i4'); me.polygons.foreach_get('loop_total', many); on = np.repeat(which, many); area = np.zeros(len(me.polygons), 'f4'); me.polygons.foreach_get('area', area)
+    rest = 0.6 / math.sqrt(area[which == 0].sum()); box = {k: (plan[on == k].min(0), plan[on == k].max(0)) for k in np.unique(which[which > 0])}; order = sorted(box, key=lambda k: -min(box[k][1] - box[k][0])); gap = 0.003
+    def fit(f, d):  # shelves in the two strips beside a square of side f; d: picture widths a metre. Walls get up to three times what the rest does
+        put = {}; strips = [[f, 0.0, 1.0, 1.0, 0.0, 0.0], [0.0, f, f, 1.0, 0.0, 0.0]]  # x0 y0 x1 y1, then how far along the shelf and how deep it is
+        for k in order:
+            w, h = (box[k][1] - box[k][0]) * d + gap; done = False
+            for s in strips:
+                for turn in (False, True):
+                    a, b = (h, w) if turn else (w, h)
+                    if s[0] + s[4] + a <= s[2] and s[1] + b <= s[3]: put[k] = (s[0] + s[4], s[1], turn); s[4] += a; s[5] = max(s[5], b); done = True; break
+                    if s[0] + a <= s[2] and s[1] + s[5] + b <= s[3]: s[1] += s[5]; put[k] = (s[0], s[1], turn); s[4], s[5] = a, b; done = True; break
+                if done: break
+            if not done: return None
+        return put
+    best = (0,)
+    for f in np.arange(0.3, 0.9, 0.02):
+        lo, hi = 0.0, 0.5
+        for _ in range(14): d = (lo + hi) / 2; lo, hi = (d, hi) if fit(f, d) else (lo, d)
+        if min(lo, rest * f * 3) > best[0]: best = (min(lo, rest * f * 3), f, lo)
+    _, f, d = best; uv *= f
+    for k, (x, y, turn) in fit(f, d).items(): q = (plan[on == k] - box[k][0]) * d; uv[on == k] = (np.stack((box[k][1][1] * d - box[k][0][1] * d - q[:, 1], q[:, 0]), 1) if turn else q) + (x + gap / 2, y + gap / 2)
+    me.uv_layers['atlas'].data.foreach_set('uv', uv.reshape(-1)); me.uv_layers.remove(me.uv_layers['plan']); print(o.name, 'walls', len(box), 'at', round(1 / d, 1), 'm a picture, the rest in', round(float(f), 2), 'of it')
+
 def bake(o, size=2048, samples=4, out='/tmp/close'):
     os.makedirs(out, exist_ok=True); sc = bpy.context.scene; sc.render.engine = 'CYCLES'; sc.cycles.samples = samples; sc.cycles.use_denoising = False; sc.render.bake.margin = 8; sc.cycles.max_bounces = 0
-    me = o.data; me.uv_layers.new(name='atlas'); bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT')
-    bpy.ops.uv.smart_project(angle_limit=math.radians(60), island_margin=0.0015, area_weight=0.0, correct_aspect=True, scale_to_bounds=False); bpy.ops.object.mode_set(mode='OBJECT')
+    me = o.data; unwrap(o, 0.0015)
     pics = {}
     for key, kind in (('colour', 'EMIT'), ('orm', 'EMIT'), ('normal', 'NORMAL')):
         img = bpy.data.images.new(f'{o.name}_{key}', size, size, alpha=False, float_buffer=False); img.colorspace_settings.name = 'sRGB' if key == 'colour' else 'Non-Color'
@@ -188,7 +228,7 @@ def flatten(o, make, size=1024, out='/tmp/close', reach=0.05):
     o.select_set(False); bpy.ops.export_scene.gltf(filepath=f'{out}/{name}_flat.glb', use_selection=True, export_yup=True, export_image_format='NONE', export_tangents=False); print(name, 'flat;', sum(len(p.vertices) - 2 for p in me.polygons), 'triangles')
 
 
-def picture(o, path, eye, to, lens=50, w=1200, h=750, samples=10, sun=(-0.55, -0.35, 0.6)):  # a quick look, in daylight on sand
+def picture(o, path, eye, to, lens=50, w=1200, h=750, samples=int(os.environ.get("SAMPLES", 10)), sun=(-0.55, -0.35, 0.6)):  # a quick look, in daylight on sand
     sc = bpy.context.scene; sc.render.engine = 'CYCLES'; sc.cycles.samples = samples; sc.cycles.use_denoising = True; sc.cycles.max_bounces = 5; sc.render.resolution_x, sc.render.resolution_y = w, h; sc.view_settings.view_transform = 'AgX'
     if not sc.world:
         sc.world = bpy.data.worlds.new('sky'); sc.world.use_nodes = True; b = next(n for n in sc.world.node_tree.nodes if n.type == 'BACKGROUND'); g = sc.world.node_tree.nodes.new('ShaderNodeTexCoord'); r = sc.world.node_tree.nodes.new('ShaderNodeMix'); r.data_type = 'RGBA'; z = sc.world.node_tree.nodes.new('ShaderNodeSeparateXYZ')

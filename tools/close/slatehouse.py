@@ -37,17 +37,17 @@ def sash(w, a0, a1, z0, z1, two=True, bars=(0.5,), hung=0.0, sill='white', paint
 
 def slatehouse():
     CLEAR.clear(); m = Model('slatehouse'); r = random.Random(88); W = lambda x, y, along, out, seed: Wall(m, (x, y, 0), along, out, seed); LOW = -1.0
-    K = dict(joint=0.013, flush=0.004, proud=(0.005, 0.026)); south, north = ((1, 0, 0), (0, -1, 0)), ((-1, 0, 0), (0, 1, 0))
+    K = dict(joint=0.009, flush=0.004, proud=(0.003, 0.013), rag=0.25); south, north = ((1, 0, 0), (0, -1, 0)), ((-1, 0, 0), (0, 1, 0))
     # ---- the north wall, tall half: s = -x. Brown granite in courses, two sashes above and two windows below
-    N1 = [(-5.11, -4.27, 2.69, 3.97), (-1.76, -0.92, 2.62, 3.95), (-1.5, -0.6, 0.72, 1.92), (-3.3, -2.45, 0.62, 1.93)]; f = W(0, B['n'], *north, 3); f.blocks([(-slant(10.4) + 0.01, LOW), (0.3, LOW), (0.3, B['eave'] - 0.02), (-slant(10.4) + 0.01, B['eave'] - 0.02)], N1, size=(0.5, 0.26), ends=(-1,), small=0.7, **K)
+    N1 = [(-5.11, -4.27, 2.69, 3.97), (-1.76, -0.92, 2.62, 3.95), (-1.5, -0.6, 0.72, 1.92), (-3.3, -2.45, 0.62, 1.93)]; f = W(0, B['n'], *north, 3); f.blocks([(-slant(10.4) + 0.01, LOW), (0.3, LOW), (0.3, B['eave'] - 0.02), (-slant(10.4) + 0.01, B['eave'] - 0.02)], N1, size=(0.62, 0.30), ends=(-1,), small=0.5, **K)
     for a, b, c, d in N1: sash(f, a, b, c, d, part=0.52); f.plate([(a - 0.14, d), (b + 0.14, d), (b + 0.14, min(d + 0.2, B['eave'] - 0.03)), (a - 0.14, min(d + 0.2, B['eave'] - 0.03))], -0.2, 0.024, 'granite', 0.012)
     # ---- the lower half: a sash with its top light pushed out, a low window under it; the pair further west is judged
-    N2 = [(2.22, 3.04, 1.62, 2.76), (2.22, 3.04, 0.62, 1.18), (5.0, 5.8, 1.62, 2.72)]; g = W(0, D['n'], *north, 4); g.blocks([(0, LOW), (7.0, LOW), (7.0, D['eave'] - 0.02), (0, D['eave'] - 0.02)], N2, size=(0.46, 0.24), ends=(-1, 1), small=0.8, **K)
-    sash(g, *N2[0], hung=0.13, part=0.56); sash(g, *N2[1], two=False); sash(g, *N2[2]); e = W(0, B['n'], (0, 1, 0), (1, 0, 0), 5); e.blocks([(0, LOW), (1.0, LOW), (1.0, 2.8), (0, 3.45)], (), size=(0.44, 0.24), small=0.7, **K)
+    N2 = [(2.22, 3.04, 1.62, 2.76), (2.22, 3.04, 0.62, 1.18), (5.0, 5.8, 1.62, 2.72)]; g = W(0, D['n'], *north, 4); g.blocks([(0, LOW), (7.0, LOW), (7.0, D['eave'] - 0.02), (0, D['eave'] - 0.02)], N2, size=(0.58, 0.28), ends=(-1, 1), small=0.5, **K)
+    sash(g, *N2[0], hung=0.13, part=0.56); sash(g, *N2[1], two=False); sash(g, *N2[2]); e = W(0, B['n'], (0, 1, 0), (1, 0, 0), 5); e.blocks([(0, LOW), (1.0, LOW), (1.0, 2.8), (0, 3.45)], (), size=(0.55, 0.28), small=0.5, **K)
     # ---- the south wall: grey granite, the windows deep in it with granite sills
-    S2 = [(-7.1, -6.4, 1.75, 2.95), (-5.05, -4.35, 1.8, 2.95), (-2.45, -1.75, 1.72, 2.95), (-2.45, -1.72, -0.02, 1.1), (-7.1, -6.35, -0.02, 1.08)]; s = W(0, 0, *south, 6); s.blocks([(-9.4, LOW), (0, LOW), (0, C['eave'] - 0.03), (-9.4, C['eave'] - 0.03)], S2, size=(0.46, 0.27), ends=(-1,), small=0.8, **K)
+    S2 = [(-7.1, -6.4, 1.75, 2.95), (-5.05, -4.35, 1.8, 2.95), (-2.45, -1.75, 1.72, 2.95), (-2.45, -1.72, -0.02, 1.1), (-7.1, -6.35, -0.02, 1.08)]; s = W(0, 0, *south, 6); s.blocks([(-9.4, LOW), (0, LOW), (0, C['eave'] - 0.03), (-9.4, C['eave'] - 0.03)], S2, size=(0.58, 0.31), ends=(-1,), small=0.5, **K)
     for q in S2: sash(s, *q)
-    S1 = [(1.65, 2.35, 2.35, 3.95), (3.6, 4.2, 3.2, 3.92), (5.2, 6.2, 3.1, 3.92), (3.2, 4.1, 0.55, 1.75)]; t = W(0, 0, *south, 7); t.blocks([(0, LOW), (8.39, LOW), (8.39, A['eave'] - 0.03), (0, A['eave'] - 0.03)], S1, size=(0.46, 0.27), ends=(-1, 1), small=0.8, **K)
+    S1 = [(1.65, 2.35, 2.35, 3.95), (3.6, 4.2, 3.2, 3.92), (5.2, 6.2, 3.1, 3.92), (3.2, 4.1, 0.55, 1.75)]; t = W(0, 0, *south, 7); t.blocks([(0, LOW), (8.39, LOW), (8.39, A['eave'] - 0.03), (0, A['eave'] - 0.03)], S1, size=(0.58, 0.31), ends=(-1, 1), small=0.5, **K)
     sash(t, *S1[0], bars=(), sill='granite'); sash(t, *S1[1], two=False, bars=(), sill='granite'); sash(t, *S1[2], two=False, bars=(), hung=0.22, sill='granite'); sash(t, *S1[3], sill='granite')
     t.plate([(0, A['eave'] - 0.24), (8.4, A['eave'] - 0.24), (8.4, A['eave'] - 0.08), (0, A['eave'] - 0.08)], 0.005, 0.03, 'green', 0.004)
     # ---- the ends: rendered gables to the east, bare stone where the tall half stands above the low one, the west end judged
@@ -120,13 +120,13 @@ def slatehouse():
     hiptiles(m, (xm, -1.54, R + 0.03), (xm, 0.02, R + 0.03), r, half=0.1); m.box((x0 + 0.02, x1 - 0.02), (y0 - 0.25, 0), (F - 0.6, F), 'concrete', 0.02)
     # ---- what they are made of
     paint = lambda c, worn=0.35: lambda p: (lambda g: (g[0], g[1], 0.0, g[3]))(L.gloss(c, 0.3, 0.2, worn, under=(0.24, 0.2, 0.16), rough=0.4)(p))
-    def stone(p): g = L.granite(p); return p.mix(0.35, g[0], p.mix(L.own(p), (0.13, 0.105, 0.075), (0.3, 0.255, 0.195))), *g[1:]  # browner than most of the island's
+    bed = L.lime((0.4, 0.37, 0.31)); stone = L.pointed(L.warm((0.27, 0.24, 0.2), (0.335, 0.28, 0.205), 0.25), bed, 0.26)  # browner than most of the island's, big and squared, thin pale joints (P370, P833)
     def roof(p):  # slates with orange lichen here and there
         g = slate(p); k = p.ramp(p.m('ADD', p.noise(5, 8, 0.75, (0.6, 1, 1)), p.m('MULTIPLY', p.noise(0.8, 3), 0.35)), 0.79, 0.84); return p.mix(p.m('MULTIPLY', k, 0.7), g[0], (0.42, 0.2, 0.035)), g[1], 0.0, g[3]
     def shaft(p): g = render(p); k = p.ramp(p.noise(7, 8, 0.74, shift=3), 0.45, 0.75); return p.mix(p.m('MULTIPLY', k, 0.6), g[0], (0.13, 0.14, 0.095)), g[1], 0.0, g[3]
     clay = lambda a, b: lambda p: (p.mix(p.m('MULTIPLY', p.ramp(p.noise(9, 8, 0.74), 0.55, 0.75), 0.6), p.mix(L.own(p), a, b), (0.2, 0.17, 0.12)), 0.9, 0.0, p.m('MULTIPLY', p.noise(60, 5), 0.0015))
     fabric = lambda c: lambda p: (p.mix(p.noise(6, 5), tuple(v * 0.75 for v in c), c), 0.95, 0.0, p.m('MULTIPLY', p.noise(200, 2), 0.0004))
-    return m.done({'slate': roof, 'hip': clay((0.3, 0.13, 0.065), (0.42, 0.2, 0.1)), 'clay': clay((0.36, 0.13, 0.07), (0.5, 0.2, 0.11)), 'brick': clay((0.2, 0.06, 0.04), (0.34, 0.11, 0.07)), 'granite': stone, 'mortar': L.mortar, 'render': render, 'stackgrey': shaft, 'white': L.white, 'green': paint((0.1, 0.3, 0.17), 0.5), 'greendark': paint((0.012, 0.075, 0.035), 0.3), 'red': paint((0.17, 0.018, 0.012)),
+    return m.done({'slate': roof, 'hip': clay((0.3, 0.13, 0.065), (0.42, 0.2, 0.1)), 'clay': clay((0.36, 0.13, 0.07), (0.5, 0.2, 0.11)), 'brick': clay((0.2, 0.06, 0.04), (0.34, 0.11, 0.07)), 'granite': stone, 'mortar': bed, 'render': render, 'stackgrey': shaft, 'white': L.white, 'green': paint((0.1, 0.3, 0.17), 0.5), 'greendark': paint((0.012, 0.075, 0.035), 0.3), 'red': paint((0.17, 0.018, 0.012)),
                    'brown': paint((0.16, 0.045, 0.02)), 'room': lambda p: ((0.022, 0.021, 0.02), 0.9, 0.0, 0.0), 'pane': L.pane, 'dark': L.black, 'black': L.dullblack, 'lead': L.zinc, 'zincpale': L.galv, 'flash': L.dullblack, 'concrete': L.concrete, 'felt': L.felt, 'cloth': fabric((0.6, 0.58, 0.52)), 'drape': fabric((0.3, 0.2, 0.15))})
 
 if __name__ == '__main__':

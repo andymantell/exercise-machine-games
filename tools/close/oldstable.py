@@ -7,7 +7,7 @@ CLEAR = []; LONG, DEEP, LOW = 12.9, 5.1, -1.0; HALF = DEEP / 2; EAVE, RIDGE = 2.
 
 def oldstable():
     CLEAR.clear(); m = Model('oldstable'); r = random.Random(17); W = lambda x, y, along, out, seed: Wall(m, (x, y, 0), along, out, seed); box = lambda w, a0, a1, z0, z1, b, f, mat, round=0.004: w.plate([(a0, z0), (a1, z0), (a1, z1), (a0, z1)], b, f, mat, round)
-    GABLE = dict(size=(0.4, 0.25), gap=0.012, proud=(0.012, 0.034), flush=0.012, wild=(0.44, 0.22, 0.16), worn=0.22); LANE = dict(size=(0.46, 0.31), joint=0.034, proud=(0.008, 0.026), flush=0.012, small=0.45); up = lambda y: RIDGE - abs(y + HALF) * (RIDGE - EAVE) / HALF
+    GABLE = dict(size=(0.34, 0.2), cell=0.06, joint=0.045, small=0.8, proud=(0.006, 0.02), flush=0.012, rag=0.8, mat='tawny'); LANE = dict(size=(0.46, 0.31), joint=0.02, proud=(0.004, 0.015), flush=0.012, small=0.6, rag=0.5); up = lambda y: RIDGE - abs(y + HALF) * (RIDGE - EAVE) / HALF
     # ---- the lane side: s = -x. A tall white door near the middle, set back; a white board under the eaves
     D0, D1, SILL, HEAD = -7.12, -6.16, 1.15, 2.70; f = W(0, 0, (-1, 0, 0), (0, 1, 0), 3)
     f.blocks([(-LONG, LOW), (0, LOW), (0, HEAD + 0.02), (-LONG, HEAD + 0.02)], [(D0, D1, SILL, HEAD + 0.02)], ends=(-1, 1), **LANE); box(f, -LONG - 0.02, 0.02, HEAD, HEAD + 0.2, -0.25, 0.045, 'white', 0.006)
@@ -17,7 +17,7 @@ def oldstable():
     f.boards(D0 + 0.075, D1 - 0.075, SILL + 0.04, HEAD, 'white', 0.155, off=-0.15); f.m.turned([(0, 0.026), (0.01, 0.026), (0.02, 0.01), (0.045, 0.01), (0.05, 0.024), (0.07, 0.022), (0.075, 0.0)], f.at(D1 - 0.17, 1.95, -0.125), f.n, 'dark', 16)
     # ---- the gables: loose stones in a sea of pointing, dark boards along the slopes with a diamond where they meet
     for x, out, seed in ((0, (-1, 0, 0), 5), (LONG, (1, 0, 0), 6)):
-        q = out[0]; g = W(x, 0, (0, q, 0), out, seed); s = lambda y: y * q; pts = [(-DEEP, LOW), (0, LOW), (0, up(0) - 0.03), (-HALF, RIDGE - 0.03), (-DEEP, up(0) - 0.03)]; pts = [(s(y), z) for y, z in pts]; g.rubble(pts if q > 0 else pts[::-1], **GABLE)
+        q = out[0]; g = W(x, 0, (0, q, 0), out, seed); s = lambda y: y * q; pts = [(-DEEP, LOW), (0, LOW), (0, up(0) - 0.03), (-HALF, RIDGE - 0.03), (-DEEP, up(0) - 0.03)]; pts = [(s(y), z) for y, z in pts]; g.blocks(pts if q > 0 else pts[::-1], **GABLE)
         for e in (-1, 1):  # e: which slope
             y1 = -HALF + e * (HALF + OUT); n = 9; line = lambda t, d: (s(-HALF + (y1 + HALF) * t), up(-HALF + (y1 + HALF) * t) + d)
             for k in range(n): c = [line(k / n + 0.001, -0.02), line((k + 1) / n - 0.001, -0.02), line((k + 1) / n - 0.001, -0.25), line(k / n + 0.001, -0.25)]; g.plate(c if q * e < 0 else c[::-1], 0.03, 0.052 + 0.002 * (k % 2), 'slateboard', 0.002)
@@ -51,15 +51,14 @@ def oldstable():
     m.turned([(-0.25, 0.115), (0.12, 0.115), (0.13, 0.15), (0.18, 0.15), (0.2, 0.118), (0.56, 0.118), (0.57, 0.17), (0.6, 0.17), (0.62, 0.125), (0.73, 0.125), (0.74, 0.09), (0.7, 0.0)], (11.4, -HALF, RIDGE + 0.2), (0, 0, 1), 'black', 28)
     d = V((0, -1.7, F - T)); lx = V((1, 0, 0)); nn = V((0, F - T, 1.7)).normalized(); nn = nn if nn.z > 0 else -nn; dn = d.normalized(); at = lambda a, u: V((7.35, -DEEP + 0.01, T + 0.03)) + lx * a + dn * u; pantiles(m, at, nn, -1.33, 1.33, d.length + 0.14, 41, wide=0.36, gauge=0.3); m.slab([at(a, u) - nn * 0.035 for a, u in ((-1.28, 0.0), (1.28, 0.0), (1.28, d.length + 0.08), (-1.28, d.length + 0.08))], nn * 0.02, 'dark', 0)
     # ---- what they are made of
-    def stone(p):  # brown granite, one in five of them stained red with iron
-        g = L.granite(p); o = L.own(p); red = p.ramp(p.m('FRACT', p.m('MULTIPLY', o, 5.7)), 0.84, 0.88); n = p.noise(26, 7, 0.75); c = p.mix(0.55, g[0], p.mix(o, (0.17, 0.125, 0.08), (0.29, 0.235, 0.17))); c = p.mix(p.m('MULTIPLY', p.ramp(n, 0.52, 0.7), 0.6), c, (0.09, 0.068, 0.045)); c = p.mix(p.m('MULTIPLY', p.ramp(p.noise(19, 8, 0.75, shift=3), 0.56, 0.68), 0.5), c, (0.4, 0.38, 0.3)); return p.mix(p.m('MULTIPLY', red, 0.6), c, (0.17, 0.08, 0.048)), *g[1:]
     def pointing(p): n = p.noise(5, 8, 0.7); return p.mix(L.grime(p, 0.35), p.mix(n, (0.23, 0.232, 0.225), (0.37, 0.368, 0.352)), (0.15, 0.14, 0.12)), 0.95, 0.0, p.m('ADD', p.m('MULTIPLY', n, 0.006), p.m('MULTIPLY', p.noise(110, 4), 0.0025))
+    pointing.open = 0.75; stone, tawny = L.pointed(L.warm((0.25, 0.215, 0.17), (0.32, 0.25, 0.17), 0.3), pointing, 0.3), L.pointed(L.warm((0.33, 0.26, 0.17), (0.38, 0.27, 0.14), 0.35), pointing, 0.42)  # brown granite, tawnier and smaller in the gable (P730)
     def tile(p):  # orange clay gone brown, every tile its own shade, grey and green lichen on the rolls
         c = p.mix(L.own(p), (0.15, 0.055, 0.034), (0.31, 0.115, 0.06)); c = p.mix(p.ramp(p.noise(16, 6, 0.7), 0.5, 0.8), c, (0.14, 0.06, 0.04)); a = p.ramp(p.m('ADD', p.noise(13, 9, 0.78, (1, 0.45, 0.45)), p.m('MULTIPLY', p.noise(1.1, 3), 0.4)), 0.66, 0.78); b = p.ramp(p.noise(9, 9, 0.76, shift=5), 0.52, 0.64)
         c = p.mix(p.m('MULTIPLY', a, 0.85), c, p.mix(p.noise(30, 4), (0.36, 0.34, 0.27), (0.52, 0.5, 0.44))); c = p.mix(p.m('MULTIPLY', b, 0.5), c, (0.17, 0.17, 0.085)); return p.mix(p.m('MULTIPLY', p.ramp(p.nook(0.06), 0.2, 0.6), 0.7), c, (0.035, 0.025, 0.018)), 0.93, 0.0, p.m('ADD', p.m('MULTIPLY', a, 0.0015), p.m('MULTIPLY', p.noise(120, 3), 0.001))
     def vergetile(p): n = p.noise(7, 8, 0.72); return p.mix(p.ramp(p.noise(12, 8, 0.75, shift=2), 0.6, 0.72), p.mix(n, (0.12, 0.055, 0.045), (0.22, 0.105, 0.08)), (0.3, 0.29, 0.23)), 0.92, 0.0, p.m('MULTIPLY', n, 0.003)
     def ridgetile(p): t = tile(p); k = p.ramp(p.noise(6, 9, 0.75, shift=8), 0.42, 0.6); return p.mix(p.m('MULTIPLY', k, 0.75), t[0], (0.4, 0.38, 0.32)), 0.94, 0.0, t[3]
-    return m.done({'granite': stone, 'mortar': pointing, 'pointing': pointing, 'tile': tile, 'vergetile': vergetile, 'ridgetile': ridgetile, 'slateboard': lambda p: (p.mix(p.noise(5, 6), (0.035, 0.04, 0.048), (0.065, 0.072, 0.082)), 0.6, 0.0, 0.0), 'white': L.white, 'dark': L.black, 'black': L.dullblack, 'flash': L.dullblack, 'lead': L.zinc, 'pane': L.pane, 'skylight': lambda p: ((0.3, 0.36, 0.42), 0.08, 0.0, 0.0)})
+    return m.done({'granite': stone, 'tawny': tawny, 'mortar': pointing, 'pointing': pointing, 'tile': tile, 'vergetile': vergetile, 'ridgetile': ridgetile, 'slateboard': lambda p: (p.mix(p.noise(5, 6), (0.035, 0.04, 0.048), (0.065, 0.072, 0.082)), 0.6, 0.0, 0.0), 'white': L.white, 'dark': L.black, 'black': L.dullblack, 'flash': L.dullblack, 'lead': L.zinc, 'pane': L.pane, 'skylight': lambda p: ((0.3, 0.36, 0.42), 0.08, 0.0, 0.0)})
 
 if __name__ == '__main__':
     o = oldstable(); os.makedirs('/tmp/close', exist_ok=True); json.dump([[[x, z, -y] for x, y, z in q] for q in CLEAR], open('/tmp/close/oldstable_glass.json', 'w'))
