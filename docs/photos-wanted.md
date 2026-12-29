@@ -68,7 +68,7 @@ Of all the land, 7% has a close photograph, 27% a fair one, 41% only a far one, 
 
 <!-- buildings -->
 Written by `tools/photomap/covers.py`, not by hand: worked out from where each lined-up photo was taken, for the 1641 buildings a boat can see.
-575 have a wall clear enough to read its windows, but 509 of those have a side in no photo; 415 show only colours, shape or roof; 651 are in none, though some of
+576 have a wall clear enough to read its windows, but 510 of those have a side in no photo; 415 show only colours, shape or roof; 650 are in none, though some of
 those had their colours read off the 360s.
 
 | Area | Buildings | In no photo | Colours or roof only | A wall clear | Of those, a side missing |
@@ -95,9 +95,9 @@ those had their colours read off the 360s.
 | Old Grimsby | 64 | 10 | 29 | 25 | 23 |
 | Hugh Town, behind the fronts | 157 | 9 | 66 | 82 | 67 |
 | Lighthouses, daymark and the empty islands | 22 | 7 | 5 | 10 | 7 |
-| Lower Town, St Martin's | 37 | 6 | 13 | 18 | 17 |
 | Dolphin Town, Tresco | 8 | 6 | 2 | 0 | 0 |
 | Higher Town, St Martin's | 89 | 5 | 65 | 19 | 18 |
+| Lower Town, St Martin's | 37 | 5 | 13 | 19 | 18 |
 | Hugh Town harbour front | 114 | 2 | 12 | 100 | 74 |
 | Porthmellon | 57 | 2 | 12 | 43 | 43 |
 | St Mary's Quay and Rat Island | 10 | 1 | 5 | 4 | 2 |
