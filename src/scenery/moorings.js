@@ -2,7 +2,7 @@
 // No three.js, so tests and tools can read it. docs/harbours.md says what is seen, judged and guessed.
 //
 // A place is its mooring: { x, z }. The boat lies back from it, bow up to it, whichever way the wind has her.
-import { boatsIn } from '../boats/catalogue.js';
+import { BOATS, boatsIn } from '../boats/catalogue.js';
 import MADE from './made/harbours.gen.js';
 
 export const HARBOURS = [
@@ -29,7 +29,8 @@ export const HOMES = {
   meridian: [mary(479, -990, 'guess')], osprey: [mary(509, -977, 'guess')], britannia: [{ ...mary(494, -906, 'likely'), from: 1998 }, { ...mary(494, -906, 'guess'), to: 1997 }], surprise: [mary(362, -978, 'guess')],
   calypso: [mary(375.2, -937.6, 'guess')], seaquest: [mary(403, -936, 'guess')], 'swordfish-ii': [mary(421, -940, 'guess')], 'lily-of-laguna': [mary(430.2, -913.2, 'guess')], 'southern-queen': [mary(509, -977, 'guess')],
   'kingsley-ii': [mary(403, -936, 'guess')], buccaneer: [mary(375.2, -937.6, 'guess')], 'black-swan': [mary(444.7, -932, 'guess')], nemo: [mary(444.7, -932, 'guess')], gondolier: [mary(479, -990, 'guess')],
-  voyager: [{ at: 'tean', x: 1338, z: -6150, bow: 209, sure: 'told' }], commodore: [{ at: 'tean', x: 1330, z: -6112, bow: 209, sure: 'told' }], 'commodore-brown': [{ at: 'tean', x: 1330, z: -6112, bow: 209, sure: 'told' }],
+  pegasus: [mary(352, -925, 'told')],
+  voyager: [{ at: 'tean', x: 1338, z: -6150, bow: 209, sure: 'told' }], lightning: [{ at: 'tean', x: 1310, z: -6040, bow: 209, sure: 'told' }], commodore: [{ at: 'tean', x: 1330, z: -6112, bow: 209, sure: 'told' }], 'commodore-brown': [{ at: 'tean', x: 1330, z: -6112, bow: 209, sure: 'told' }],
   enterprise: [{ at: 'tean', x: 1322, z: -6076, bow: 209, sure: 'told', to: 2007 }, { at: 'agnes', x: -1530, z: 1360, bow: 240, sure: 'guess', from: 2008 }],
   'spirit-of-st-agnes': [{ at: 'agnes', x: -1545, z: 1390, bow: 240, sure: 'guess' }],
   cyclone: [{ at: 'grimsby', x: -1330, z: -5330, bow: 200, sure: 'guess' }], faldore: [{ at: 'grimsby', x: -1350, z: -5355, bow: 200, sure: 'guess' }],
@@ -42,9 +43,9 @@ export const berth = (home, long) => { const d = along(home.bow), l = long / 2 +
 // Her middle, with her mooring at x, z, `back` metres ahead of it, and her heading h.
 export const lying = (x, z, back, h, out = {}) => { out.x = x - Math.sin(h) * back; out.z = z - Math.cos(h) * back; return out; };
 
-// The launches at home in a year: those in service whose places are known. away: ids of those that are out, as when they follow a race.
+// The launches at home in a year: those in service whose places are known, and the working boats, which are there whatever year the race is (Andy, 2026-12-29). away: ids of those that are out, as when they follow a race.
 export function atHome(year, away = new Set()) {
-  return boatsIn(year, ['ferry', 'pleasure']).filter((b) => !away.has(b.id)).flatMap((boat) => {
+  return [...boatsIn(year, ['ferry', 'pleasure']), ...BOATS.filter((b) => b.kind === 'work')].filter((b) => !away.has(b.id)).flatMap((boat) => {
     const home = HOMES[boat.id]?.find((h) => (h.from ?? -Infinity) <= year && year <= (h.to ?? Infinity));
     const at = home && MADE.launches[`${boat.id} ${home.at}${home.to ? ` to ${home.to}` : ''}`]; // clear of everybody: tools/harbours/layout.mjs
     return at ? [{ boat, home, x: at[0], z: at[1], back: boat.dims.length / 2 + LEAD }] : [];

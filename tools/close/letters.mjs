@@ -42,6 +42,13 @@ export function letters(P, I, colour, { least = +(process.env.LETTERS || 0.035),
     if (found.some(beside)) { found.push(b); for (const c of b.tris) taken[c] = 1; }
   }
 
+  // The dot of an i and a full stop are little squares, no letter by their shape: they are kept where they stand at a letter much bigger than they are.
+  const named = [...found];
+  for (const b of bars) {
+    if (taken[b.tris[0]]) continue; const d = Math.hypot(...sub(b.hi, b.lo)), mid = [0, 1, 2].map((i) => (b.lo[i] + b.hi[i]) / 2), by = (t) => { const h = t.hi[1] - t.lo[1], o = sub(mid, [0, 1, 2].map((i) => (t.lo[i] + t.hi[i]) / 2)); return Math.abs(dot(t.n, b.n)) > 0.98 && d < h * 0.5 && d > h * 0.1 && Math.abs(dot(o, b.n)) < 0.012 && Math.hypot(...o) < h * 1.1; };
+    if (named.some(by)) { found.push(b); for (const c of b.tris) taken[c] = 1; }
+  }
+
   // Which side is stood on: the one with something close behind it.
   const others = []; for (let c = 0; c < I.length; c += 3) if (!taken[c]) others.push(c);
   const near = (o, d) => {
