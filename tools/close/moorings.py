@@ -97,15 +97,17 @@ def cuddy():  # an open boat with a small shelter forward, a windscreen and an o
     for x, w in ((0.55, 0.26), (1.75, 0.26)): m.box((x, x + w), (-m.side(x) + 0.07, m.side(x) - 0.07), (0.36, 0.4), 'white', 0.012); m.box((x + 0.03, x + w - 0.03), (-0.4, 0.4), (0.08, 0.36), 'white', 0.01)
     m.box((2.35, 2.65), (-0.6, -0.2), (0.08, 0.62), 'white', 0.03); m.turned([(0, 0.15), (0.02, 0.16), (0.03, 0.14)], (2.95, -0.4, 0.86), (-1, 0, 0.35), 'black', 20); m.tube([(1.2 + 0.16 * math.cos(a), 0.4 + 0.16 * math.sin(a), 0.1 + a * 0.004) for a in np.linspace(0, 24, 90)], 0.011, 'rope', 5); m.box((0.95, 1.4), (-0.55, -0.25), (0.08, 0.3), 'red2', 0.03)
     m.outboard(0.02, 0.48, 0, 1.0, 0.95); m.pulpit(3.9, 0.3); [m.fender(1.5, q) for q in (1, -1)]; [m.cleat(0.3, q * 0.82, m.top(0.3) + 0.02) for q in (1, -1)]; m.moored('drum'); return m
-def punt():  # what Scilly calls a punt: an open clinker rowing boat, here with a small outboard
-    m = Boat('moor-punt').lines(4.25, 1.62, 0.2, (0.46, 0.42, 0.74), 0.72, 0.3, 0.08, 2.7, 0.62); m.shell('inside', strakes=8, rub='varnish'); m.stem('hull'); m.sole(0.12, 2.9, -0.02, 'timber'); m.slab([(x, -0.02, z) for x, z in ((0.0, -0.2), (3.9, -0.2), (3.7, -0.26), (0.0, -0.3))], (0, 0.04, 0), 'boot', 0.006)
-    for x in (0.75, 1.75, 2.75): w = width(m.h, x, 0.24 + m.D, 0.04); m.box((x, x + 0.22), (-w, w), (0.225, 0.25), 'varnish', 0.006); m.box((x + 0.09, x + 0.13), (-0.02, 0.02), (-0.03, 0.23), 'varnish', 0.004)
+def punt(name='moor-punt', afloat=True):  # what Scilly calls a punt: an open clinker rowing boat, here with a small outboard
+    m = Boat(name).lines(4.25, 1.62, 0.2, (0.46, 0.42, 0.74), 0.72, 0.3, 0.08, 2.7, 0.62); m.shell('inside', strakes=8, rub='varnish'); m.stem('hull'); m.sole(0.12, 2.9, -0.02, 'timber'); m.slab([(x, -0.02, z) for x, z in ((0.0, -0.2), (3.9, -0.2), (3.7, -0.26), (0.0, -0.3))], (0, 0.04, 0), 'boot', 0.006)
+    for x in (0.75, 1.75, 2.75): w = min(width(m.h, x, 0.225 + m.D, 0.04), width(m.h, x + 0.22, 0.225 + m.D, 0.04)); m.box((x, x + 0.22), (-w, w), (0.225, 0.25), 'varnish', 0.006); m.box((x + 0.09, x + 0.13), (-0.02, 0.02), (-0.03, 0.23), 'varnish', 0.004)
     for q in (1, -1):
         rows = [[(x, q * (m.side(x) - d), m.top(x) + z) for d, z in ((0.0, 0.012), (0.075, 0.012), (0.075, -0.03))] for x in np.linspace(0.02, 4.1, 40)]; m.sheet(rows, 'varnish', smooth=False, flip=q > 0)
         for t in np.linspace(0.06, 0.8, 13): m.tube([(lambda p: (p.x, p.y * q, p.z - m.D))(m.h.at(t, v, -0.05)) for v in np.linspace(0.1, 0.97, 10)], 0.011, 'varnish', 5)
         m.box((1.5, 1.62), sorted((q * (m.side(1.55) - 0.09), q * (m.side(1.55) - 0.01))), (m.top(1.55), m.top(1.55) + 0.04), 'varnish', 0.005); m.beam((0.3, q * 0.28, 0.27), (2.6, q * 0.3, 0.28), 0.04, 0.035, 'timber'); m.box((2.55, 3.05), sorted((q * 0.24, q * 0.38)), (0.265, 0.28), 'timber', 0.003)
     m.ball(V((0.5, 0.25, 0.1)), 0.12, 'red2'); m.box((2.1, 2.45), (-0.4, 0.0), (-0.02, 0.2), 'crate', 0.02); m.tube([(3.35 + 0.14 * math.cos(a), 0.14 * math.sin(a), 0.0 + a * 0.004) for a in np.linspace(0, 20, 80)], 0.011, 'rope', 5)
-    m.outboard(0.0, 0.42, 0, 1.0, 0.66); m.moored('ball', 1.0); return m
+    m.outboard(0.0, 0.42, 0, 1.0, 0.66)
+    if afloat: m.moored('ball', 1.0)
+    return m
 def rib():  # a rigid inflatable: black tubes, a coloured hull and seats
     m = Boat('moor-rib'); m.L, m.B, m.D = 6.3, 2.4, 0.35; n = 40; T = np.linspace(0, 1, n)
     P = lambda t: V((0.05 + 5.95 * t, (0.93 * (1 - max(0, (t - 0.55) / 0.45) ** 2.4)), 0.52 + 0.42 * max(0, (t - 0.5) / 0.5) ** 2)); r = 0.245
@@ -202,7 +204,13 @@ def yacht(name, long, beam, draught, sheer, mast, house, cockpit, keel, mizzen=N
 sloop = lambda: yacht('moor-sloop', 9.8, 3.25, 0.5, (0.95, 0.9, 1.3), (5.7, 13.2, 3.7), (3.1, 6.9), (0.9, 3.05), (4.0, 5.9, 1.65))
 ketch = lambda: yacht('moor-ketch', 12.8, 3.9, 0.75, (1.2, 1.02, 1.75), (8.1, 15.0, 4.4), (4.3, 9.4), (2.0, 4.25), (3.2, 8.0, 1.75), mizzen=(1.7, 9.8, 2.6))
 daysailer = lambda: yacht('moor-daysailer', 6.3, 2.25, 0.32, (0.68, 0.64, 0.95), (3.85, 8.2, 2.6), (2.35, 4.7), (0.55, 2.3), (2.5, 3.7, 1.05), hood=False, tilt=1.0)
-KINDS = {k: globals()[k] for k in 'angler pilothouse cuddy punt rib speedboat launch cruiser fishing sloop ketch daysailer'.split()}
+def drawnpunt():  # the same boat drawn up on a beach: leaning on her keel and the turn of her bilge, 1 cm in the sand, her stern at 0
+    m = punt('drawnpunt', False); P = np.array([v.co for me in m.parts for v in me.vertices]); P = P[(P[:, 0] > 0.1) & (P[:, 0] < 3.6)]; best = None
+    for a in np.radians(np.arange(4, 30, 0.25)):
+        y, z = P[:, 1] * math.cos(a) - P[:, 2] * math.sin(a), P[:, 1] * math.sin(a) + P[:, 2] * math.cos(a); keel, bilge = z[abs(P[:, 1]) < 0.03].min(), z[P[:, 1] < -0.2].min()
+        if bilge <= keel: best = a, keel; break
+    a, low = best; print('leans', round(math.degrees(a), 1)); R = Matrix.Translation((0, 0, -low - 0.01)) @ Matrix.Rotation(a, 4, 'X'); [me.transform(R) for me in m.parts]; return m
+KINDS = {k: globals()[k] for k in 'angler pilothouse cuddy punt rib speedboat launch cruiser fishing sloop ketch daysailer drawnpunt'.split()}
 
 def looks():
     flat = lambda c, r=0.4, k=0.0: (lambda p: (c, r, k, 0.0)); g = L.gloss; key = lambda c: (lambda p: g(c, 0.18, 0.12, 0.03, tuple(v * 0.6 + 0.02 for v in c), 0.24)(p))
@@ -218,4 +226,7 @@ if __name__ == '__main__':
     if 'look' in sys.argv:
         l = max(LONG, 6 if kind != 'sloop' else 9.8); bpy.ops.mesh.primitive_plane_add(size=0.01)
         for n, eye, to, lens in (('a', (l * 1.25, l * 0.95, l * 0.42), (LONG / 2 + 0.4, 0, 0.7), 38), ('b', (-l * 0.65, -l * 0.95, l * 0.5), (LONG / 2, 0, 0.6), 38)): picture(o, f'/tmp/s/{o.name}_{n}.png', eye, to, lens, 900, 560, 8)
-    else: bake(o, int(os.environ.get('SIZE', 2048))); o.matrix_world = Matrix.Rotation(-math.pi / 2, 4, 'Z') @ Matrix.Translation((-LONG / 2, 0, 0)); bpy.ops.export_scene.gltf(filepath=f'/tmp/close/{o.name}.glb', use_selection=True, export_yup=True, export_image_format='AUTO', export_tangents=False)
+    else:
+        bake(o, int(os.environ.get('SIZE', 2048)))
+        if kind == 'drawnpunt': sys.exit()  # it stands where src/scenery/close.js puts it, her stern at 0
+        o.matrix_world = Matrix.Rotation(-math.pi / 2, 4, 'Z') @ Matrix.Translation((-LONG / 2, 0, 0)); bpy.ops.export_scene.gltf(filepath=f'/tmp/close/{o.name}.glb', use_selection=True, export_yup=True, export_image_format='AUTO', export_tangents=False)

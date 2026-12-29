@@ -1,5 +1,5 @@
 // What lies about on working ground by a beach: trailers, lobster pots, fish boxes, buoys, old timbers. Each stands where a photograph shows one; sizes are
-// typical ones, by eye. Made in the shared mesh, so they run in the worker too. (m, x, y, z, size, turn, fine), y the ground; turn as for boats (dinghies.js).
+// typical ones, by eye. Made in the shared mesh, so they run in the worker too. (m, x, y, z, size, turn, fine), y the ground; turn is the way a thing points, from +x towards +z.
 import { lin } from './looks.js';
 import { LAYER } from './textures.js';
 

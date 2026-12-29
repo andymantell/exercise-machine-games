@@ -61,7 +61,7 @@ export async function createGeography(ctx) {
     },
     // For tools: everything near a point at full detail before a still is taken.
     async settle(p = camera.position) {
-      for (let i = 0; i < 12; i++) await heights.want(p.x, p.z, FINE_REACH);
+      for (let i = 0; i < 12; i++) { await heights.want(p.x, p.z, FINE_REACH); await Promise.all(heights.pending.values()); } // those asked for from where the eye was before are waited for too, or they hold up these
       while (land.update(p, Infinity, camera.fov, finer()) + land.close.wanted.length) await new Promise((r) => { setTimeout(r, 10); });
     },
   };

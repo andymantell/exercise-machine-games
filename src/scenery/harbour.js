@@ -11,7 +11,7 @@ import { STAND_IN } from '../app/shade.js';
 import { facing } from '../boats/ambulance/calls.js';
 import { loadBoat } from '../boats/load.js';
 import { liveryFor } from '../boats/schema.js';
-import { mirror } from './close.js';
+import { DYE, mirror } from './close.js';
 import { VISITORS, steady } from './lifeboat.js';
 import MADE from './made/harbours.gen.js';
 import { HARBOURS, KINDS, atHome, lying } from './moorings.js';
@@ -24,10 +24,6 @@ export const COLOURS = [c(0.78, 0.79, 0.77), c(0.012, 0.028, 0.095), c(0.02, 0.1
 export const FLOATS = [c(0.78, 0.13, 0.26), c(0.8, 0.17, 0.02), c(0.75, 0.75, 0.72), c(0.55, 0.02, 0.02), c(0.8, 0.52, 0.02), c(0.03, 0.13, 0.5)]; // pink, orange, white, red, yellow, blue
 const base = import.meta.env?.BASE_URL ?? './';
 
-// The models have their hulls in pure green and their floats in pure magenta, 0.7 of each. How much of either is in a colour is how much of the paint goes there.
-const DYE = /* glsl */`vec3 dyed( vec3 k, vec3 hull, vec3 buoy ) {
-  float a = clamp( ( k.g - max( k.r, k.b ) ) / 0.7, 0.0, 1.0 ), b = clamp( ( min( k.r, k.b ) - k.g ) / 0.7, 0.0, 1.0 );
-  return max( k - 0.7 * vec3( b, a, b ), 0.0 ) + a * hull + b * buoy; }`;
 const put = (src, at, more) => { if (!src.includes(at)) throw new Error(`three.js has changed: no ${at} (src/scenery/harbour.js)`); return src.replace(at, more); };
 
 // Lifts the place where the shade is looked up towards the sun, so that a boat which has moved since the maps were drawn takes no shade from where she was. She still takes the quay's and the hill's.
