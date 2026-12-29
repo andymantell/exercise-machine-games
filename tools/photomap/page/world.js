@@ -180,7 +180,12 @@ export async function createWorld(host, { say, onPick, onPhoto, onFrame = () => 
     if (box && !plain) for (const [colour, w] of [['rgba(0,0,0,.6)', 7], ['#ff463c', 4]]) { g.strokeStyle = colour; g.lineWidth = (w * c.height) / 1080 + 1; g.strokeRect(box[0] * c.width, box[1] * c.height, (box[2] - box[0]) * c.width, (box[3] - box[1]) * c.height); }
     return { ...what, eye: where(), canvas: c };
   }
-  const where = () => [...camera.position.toArray(), ...(held ? camera.position.clone().addScaledVector(camera.getWorldDirection(new THREE.Vector3()), 60) : orbit.target).toArray()].map((n) => +n.toFixed(1));
+  // Where the camera is and the place it looks at. Straight down, one is right above the other and the turn would be lost (Andy, 2026-12-29: P1206 opened facing north), so the place is put a hair (0.1 degrees) out, the way the top of the picture points.
+  const where = () => {
+    const eye = camera.position.toArray().map((n) => +n.toFixed(2)), far = held ? 60 : camera.position.distanceTo(orbit.target); camera.updateMatrixWorld(); camera.getWorldDirection(v);
+    if (Math.hypot(v.x, v.z) > 0.002) return [...eye, ...(held ? camera.position.clone().addScaledVector(v, far) : orbit.target).toArray().map((n) => +n.toFixed(2))];
+    const m = camera.matrixWorld.elements, level = Math.hypot(m[0], m[2]) || 1; return [...eye, ...[eye[0] + m[2] / level * far * 0.002, eye[1] - far, eye[2] - m[0] / level * far * 0.002].map((n) => +n.toFixed(5))];
+  };
 
   // A place held under one point of the picture, while the eye goes round it, nearer or further: { at: [x, y, z], see: () => [x, y] across and up the pane, -1 to 1 }.
   let held = null; const post = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.5, 1, 8).translate(0, 0.5, 0), new THREE.MeshBasicMaterial({ color: 0xffd400, toneMapped: false, fog: false, depthTest: false, transparent: true, opacity: 0.9 }));
