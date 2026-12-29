@@ -108,9 +108,9 @@ export async function groundMaterial(env, stones = false) {
   const m = new THREE.MeshLambertMaterial({ color: 0xffffff });
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, { uGround: { value: colour }, uKinds: { value: kinds }, uNoise: { value: noise }, uBed: { value: bed }, uTime: env.uniforms.uTime, uSkyHorizon: env.uniforms.uSkyHorizon, uSkyTop: env.uniforms.uSkyTop, uTide: env.uniforms.uTide, uSurge: env.uniforms.uSurge, uSurgeAt: env.uniforms.uSurgeAt, ...(stones ? {} : { uPathCells: { value: paths.cells }, uPaths: { value: paths.pieces } }) });
-    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWorld;')
-      .replace('#include <begin_vertex>', `#include <begin_vertex>\nvWorld = (modelMatrix * ${stones ? 'instanceMatrix * ' : ''}vec4(position, 1.0)).xyz;`);
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>${FRAG}${WASH_GLSL}${stones ? '' : pathShader(paths.most)}`)
+    s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nvarying vec3 vWorld;${stones ? '' : ' attribute vec4 under; varying vec4 vUnder;'}`)
+      .replace('#include <begin_vertex>', `#include <begin_vertex>\nvWorld = (modelMatrix * ${stones ? 'instanceMatrix * ' : ''}vec4(position, 1.0)).xyz;${stones ? '' : ' vUnder = under;'}`);
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>${FRAG}${WASH_GLSL}${stones ? '' : `varying vec4 vUnder;${pathShader(paths.most)}`}`)
       .replace('#include <color_fragment>', `
         vec2 xz = vWorld.xz; float far = length(vWorld - cameraPosition);
         vec4 broad = texture2D(uNoise, xz * 0.0071), mid = texture2D(uNoise, xz * 0.031), close = texture2D(uNoise, xz * 0.17);
@@ -119,6 +119,7 @@ export async function groundMaterial(env, stones = false) {
         // Look the kind of ground up a little to one side, by noise, so its edges are ragged and not squares.
         vec2 at = xz + (vec2(mid.r, broad.r) - 0.5) * 9.0 + (vec2(close.r, close.b) - 0.5) * 3.0;
         float kind = floor(texture2D(uKinds, (at - GRID.xy) / GRID.z).r * 255.0 + 0.5);
+        ${stones ? '' : 'if (kind == 3.0 && vUnder.y > 0.5 && vUnder.x < 0.4) kind = vWorld.y > 5.0 ? 5.0 : 1.0; // the map of kinds knows rock only to 4 m, the survey to 1'}
         if (kind == 15.0) kind = close.b * 0.45 + mid.b * 0.35 + mid.r * 0.3 > 0.56 ? 3.0 : 1.0; // seabed: weed in clumps on sand
         vec3 c = texture2D(uGround, (mix(xz, at, 0.6) - GRID.xy) / GRID.z).rgb;
         vec3 lie = normalize((vec4(vNormal, 0.0) * viewMatrix).xyz); float slope = 1.0 - abs(lie.y); // from the mesh: working it out across the screen flickers this far from the map's middle
@@ -157,16 +158,18 @@ export async function groundMaterial(env, stones = false) {
           float leafy = 1.0 - smoothstep(70.0, 260.0, far), frond = leafy > 0.0 ? mix(texture2D(uNoise, xz * 0.93 + 0.4).b, texture2D(uNoise, mat2(1.9, 1.3, -1.3, 1.9) * xz).b, 0.4) : 0.5; // the leaves themselves, as far as they show
           if (kind == 1.0) { d *= (0.94 + 0.1 * close.a) * mix(vec3(1.0), vec3(1.06, 0.98, 0.86), smoothstep(4.0, 6.0, vWorld.y)); float wet = 1.0 - smoothstep(0.2, 1.6, y); d *= mix(vec3(1.0), vec3(0.66, 0.61, 0.54), wet); // wet sand
             // Weed the tides left: a thick line low down and thinner, broken ones above, each wandering a little up and down the beach.
-            float wander = vWorld.y + (mid.b - 0.5) * 0.35 + (close.r - 0.5) * 0.12, lines = 0.0;
-            lines = max(lines, (1.0 - smoothstep(0.02, 0.09, abs(wander - 1.32))) * smoothstep(0.34, 0.5, close.b * 0.6 + mid.r * 0.4));
-            lines = max(lines, (1.0 - smoothstep(0.01, 0.045, abs(wander - 1.75))) * smoothstep(0.48, 0.6, close.b * 0.5 + mid.g * 0.5));
-            lines = max(lines, (1.0 - smoothstep(0.01, 0.05, abs(wander - 2.2))) * smoothstep(0.46, 0.58, close.g * 0.5 + mid.r * 0.5));
+            // Measured along the beach and not up it, or on flat sand the lines would curl about.
+            float rise = max(0.035, sqrt(max(0.0, 1.0 - lie.y * lie.y))), high = vWorld.y; ${stones ? '' : 'if (vUnder.y > 0.5 && vUnder.z > 0.0 && vUnder.z < 1.0) { rise = max(0.02, vUnder.w * 0.25); high = 0.5 + 2.55 * vUnder.z; }'}
+            float off = high / rise + (mid.b - 0.5) * 2.6 + (close.r - 0.5) * 1.1, lines = 0.0;
+            lines = max(lines, (1.0 - smoothstep(0.25, 0.95, abs(off - 1.32 / rise))) * smoothstep(0.36, 0.5, close.b * 0.6 + mid.r * 0.4));
+            lines = max(lines, (1.0 - smoothstep(0.1, 0.45, abs(off - 1.75 / rise))) * smoothstep(0.48, 0.6, close.b * 0.5 + mid.g * 0.5));
+            lines = max(lines, (1.0 - smoothstep(0.1, 0.5, abs(off - 2.2 / rise))) * smoothstep(0.46, 0.58, close.g * 0.5 + mid.r * 0.5));
             // Close to, the weed lies in shreds with sand between, and dry sand is trodden in hollows a foot long, apart from each other.
             float near = 1.0 - smoothstep(25.0, 90.0, far), shred = texture2D(uNoise, mat2(0.81, 0.59, -0.42, 0.57) * xz).b * 0.42 + texture2D(uNoise, mat2(-0.77, 1.9, 1.3, 0.53) * xz + 0.3).g * 0.33 + texture2D(uNoise, mat2(3.1, 2.2, -1.5, 2.6) * xz + 0.7).r * 0.25;
-            float bits = mix(0.6, smoothstep(0.36, 0.62, shred), near); lines *= mix(1.0, smoothstep(0.5, 1.0, bits + 0.6 * lines), near);
+            lines *= mix(0.55, 1.0, close.g); float bits = smoothstep(-0.05, 0.05, shred - mix(0.86, 0.40, lines)); lines = mix(0.75 * lines, bits, near); // heaps where it is thick, scraps at the edges
             float dry = near * (1.0 - wet) * (1.0 - smoothstep(0.0, 0.3, lines)); vec2 tread = cobbles(xz * vec2(2.9, 3.3) + (close.rg - 0.5) * 0.6);
             float hollow = smoothstep(0.62, 1.0, tread.x) * step(0.35, tread.y) * smoothstep(0.42, 0.66, mid.b * 0.4 + close.g * 0.6); d *= 1.0 - 0.1 * hollow * dry; bump = max(bump, 0.0) - hollow * dry * 0.03;
-            d = mix(d, vec3(0.055, 0.041, 0.026) * (0.35 + 1.1 * bits), lines * 0.92); } // the strand line
+            d = mix(d, mix(vec3(0.050, 0.034, 0.018), vec3(0.13, 0.085, 0.035), shred * shred * 1.6) * (0.5 + 0.8 * close.b), lines * 0.92); } // the strand line
           else if (kind == 2.0) { // cobbles and pebbles of pale granite, thrown up in banks: each a hand or two across
             vec2 big = cobbles(xz * 2.9), bit = cobbles(xz * 7.3 + 9.0); float whole = smoothstep(0.15, 0.4, big.x) * step(0.25, big.y), away = smoothstep(18.0, 70.0, far);
             vec2 one = mix(vec2(bit.x * 0.5, bit.y), vec2(0.35 + 0.65 * big.x, big.y), whole); float peb = mix(mix(texture2D(uNoise, xz * 0.83).g, texture2D(uNoise, xz.yx * 0.47).g, 0.4), 0.58, smoothstep(25.0, 140.0, far));
@@ -209,6 +212,9 @@ export async function groundMaterial(env, stones = false) {
           vec3 bedded = mix(weeds, floor_, ${stones ? '0.0' : 'bare'});
           c = mix(c, bedded, sunk); bump *= 1.0 - 0.6 * sunk;
         }
+        ${stones ? '' : `if (vUnder.x > 0.0) { // between blocks of rock (stones.js): grit and broken shell on the shore, soil above, in their shade
+          vec3 grit = mix(vec3(0.27, 0.235, 0.185), vec3(0.055, 0.045, 0.022), 1.0 - smoothstep(-0.2, 0.9, y)) * (0.4 + 1.1 * close.a) * (0.6 + 0.8 * close.b);
+          grit = mix(grit, vec3(0.15, 0.142, 0.115) * (0.45 + close.b), smoothstep(4.0, 7.0, y)); float hid = smoothstep(0.1, 0.7, vUnder.x) * (1.0 - 0.85 * smoothstep(7.0, 10.0, y) * smoothstep(0.62, 0.8, lie.y)); /* turf in the hollows of a cliff's top */ c = mix(c, grit, hid); bump *= 1.0 - hid; }`}
         #ifdef USE_COLOR // the slabs' tint (slabs.js)
           c *= vColor.rgb;
         #endif

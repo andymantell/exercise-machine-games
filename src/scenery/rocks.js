@@ -2,7 +2,7 @@
 // own material so that weed, lichen and colour run on from the land they stand on.
 import * as THREE from 'three';
 
-const CELL = 640, FAR = 3200; // m: size of the blocks they are drawn in, and where the last of them stop
+const CELL = 256, FAR = 3200; // m: size of the blocks they are drawn in, and where the last of them stop
 const rand = (n) => { const s = Math.sin(n * 78.233) * 43758.5453; return s - Math.floor(s); };
 
 // A weathered granite block: a ball pushed out towards a cube, cut by a few joint planes, and knocked about.
@@ -25,13 +25,13 @@ function stone(seed, detail) {
 export async function createRocks(file, material) {
   const d = new Int16Array(await (await file('rocks.bin')).arrayBuffer()), cells = new Map(), group = new THREE.Group(), blocks = [];
   for (let i = 0; i < d.length; i += 5) {
-    const key = `${Math.floor(d[i] / 2 / CELL)},${Math.floor(d[i + 1] / 2 / CELL)}`;
+    const key = `${Math.floor(d[i] / 2 / CELL) + 40}_${Math.floor(d[i + 1] / 2 / CELL) + 40}${d[i + 4] < 9 ? ' loose' : ''}`; // the squares of scilly/close.js; loose stones are not in the survey
     if (!cells.has(key)) cells.set(key, []);
     cells.get(key).push(i);
   }
   const kinds = [3, 11, 24, 38].map((seed) => [2, 1, 0].map((detail) => stone(seed, detail)));
   const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), P = new THREE.Vector3(), S = new THREE.Vector3(), C = new THREE.Color(), E = new THREE.Euler();
-  for (const all of cells.values()) for (const [kind, shapes] of kinds.entries()) {
+  for (const [name, all] of cells) for (const [kind, shapes] of kinds.entries()) {
     const list = all.filter((i) => Math.floor(rand(i + 6) * kinds.length) === kind); if (!list.length) continue;
     const levels = shapes.map((s) => new THREE.InstancedMesh(s, material, list.length)), size = [];
     list.forEach((i, k) => {
@@ -42,17 +42,17 @@ export async function createRocks(file, material) {
     });
     levels[0].computeBoundingSphere();
     for (const l of levels) { l.instanceMatrix = levels[0].instanceMatrix; l.instanceColor = levels[0].instanceColor; l.boundingSphere = levels[0].boundingSphere; group.add(l); }
-    blocks.push({ levels, size, at: levels[0].boundingSphere });
+    blocks.push({ name, levels, size, at: levels[0].boundingSphere });
   }
   return {
     group,
     // They are sorted biggest first, so with distance the small ones are left off the end.
-    update(camera) {
+    update(camera, stones) {
       for (const b of blocks) {
         const gap = Math.max(0, b.at.center.distanceTo(camera.position) - b.at.radius), want = gap > FAR ? -1 : gap < 20 ? 0 : gap < 250 ? 1 : 2, least = gap / 600;
         let n = b.size.length;
         if (least > b.size[n - 1]) { let lo = 0; while (lo < n) { const m = (lo + n) >> 1; if (b.size[m] >= least) lo = m + 1; else n = m; } }
-        b.levels.forEach((l, i) => { l.visible = i === want && n > 0; if (l.visible) l.count = n; });
+        b.levels.forEach((l, i) => { l.visible = i === want && n > 0 && !stones?.shows(b.name); if (l.visible) l.count = n; });
       }
     },
   };

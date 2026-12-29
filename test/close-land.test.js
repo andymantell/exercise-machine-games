@@ -5,7 +5,8 @@ import { readFile } from 'node:fs/promises';
 import { Heights } from '../src/scilly/heights.js';
 import { LandMesh } from '../src/scilly/mesh.js';
 import { CloseLand } from '../src/scilly/close.js';
-import { SIDE, UNIT, buildClose, ready, unpackClose } from '../src/scilly/close-build.js';
+import { WEED, fitBlocks } from '../src/scilly/blocks.js';
+import { ROUND, SIDE, UNIT, buildClose, inner, letDown, ready, unpackClose, widen } from '../src/scilly/close-build.js';
 
 const from = (name) => readFile(new URL(`../public/scilly/${name}`, import.meta.url));
 const map = await Heights.load(async (name) => new Response(await from(name)));
@@ -37,7 +38,7 @@ test('no wave is left standing: where the map has deep water, so have the square
 });
 
 test('a mesh has the same edge at every level, faces up, and gets lighter', async () => {
-  const [i, j] = list.patches[Math.floor(list.patches.length / 2)], h = await square(i, j), edges = [], sizes = [];
+  const h = await square(49, 13), edges = [], sizes = []; // Top Rock
   for (const off of [0.08, 0.2, 0.5]) {
     const { position: p, normal, index } = buildClose(h, off), edge = new Set();
     for (let k = 0; k < p.length; k += 4) if (p[k] === 0 || p[k] === SIDE / UNIT || p[k + 2] === 0 || p[k + 2] === SIDE / UNIT) edge.add(`${p[k]},${p[k + 1]},${p[k + 2]}`);
@@ -54,6 +55,31 @@ test('a mesh has the same edge at every level, faces up, and gets lighter', asyn
   }
   assert.ok(edges[0] === edges[1] && edges[1] === edges[2]);
   assert.ok(sizes[0] > 1.4 * sizes[1] && sizes[1] > 1.4 * sizes[2], sizes.join());
+});
+
+const wide = async (i, j) => { const near = {}; for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) near[`${a},${b}`] = has.has(`${i + a},${j + b}`) ? await square(i + a, j + b) : null; return widen(near['0,0'], (a, b) => near[`${a},${b}`]); };
+
+test('a square with its neighbours round it is the same ground seen from either side', async () => {
+  const a = await wide(48, 13), b = await wide(49, 13), W = SIDE + 2 * ROUND;
+  for (let j = ROUND; j < W - ROUND; j += 5) for (let i = 0; i < 2 * ROUND; i++) assert.ok(Math.abs(a[j * W + i + SIDE] - b[j * W + i]) < 1e-4 && a.stony[j * W + i + SIDE] === b.stony[j * W + i], `${i}, ${j}`);
+});
+
+test('blocks of rock stand where the survey has rock, at its height, and hide the ground let down under them', async () => {
+  for (const [i, j] of [[49, 14], [49, 13], [40, 9]]) {
+    const h = await wide(i, j), W = SIDE + 2 * ROUND, f = fitBlocks(h, i * SIDE, j * SIDE), bare = inner(h), top = new Float32Array(SIDE * SIDE).fill(-99);
+    assert.deepEqual(fitBlocks(h, i * SIDE, j * SIDE).big.at, f.big.at, 'the same every time');
+    for (const { at, look, tiles } of [f.big, f.small]) {
+      assert.equal(tiles.reduce((n, t) => n + t[1], 0), at.length / 4);
+      for (let k = 0; k < at.length / 4; k++) {
+        const [x, z, y] = [0, 1, 2].map((q) => at[k * 4 + q] / 100), [a, b] = [look[k * 8] * 0.03, look[k * 8 + 1] * 0.03], t = (look[k * 8 + 4] / 255) * 2 * Math.PI, c = Math.cos(t), s = Math.sin(t);
+        for (let u = -a; u <= a; u += 0.4) for (let v = -b; v <= b; v += 0.4) { const p = Math.floor(x + c * u - s * v), q = Math.floor(z + s * u + c * v); if (p >= 0 && q >= 0 && p < SIDE && q < SIDE) top[q * SIDE + p] = Math.max(top[q * SIDE + p], y); }
+      }
+    }
+    const down = letDown(h); let n = 0, off = 0, naked = 0;
+    for (let q = 2; q < SIDE - 2; q++) for (let p = 2; p < SIDE - 2; p++) { const k = (q + ROUND) * W + p + ROUND, y = h[k]; if (!bare[q * SIDE + p] || y < -1.5) continue; n++; assert.ok(down[k] < y); if (top[q * SIDE + p] < down[k]) naked++; if (Math.abs(top[q * SIDE + p] - y) > 2) off++; }
+    assert.ok(n > 3000 && naked / n < 0.06 && off / n < 0.12, `${i}_${j}: of ${n} m2, ${naked} bare and ${off} far off`);
+    for (let k = 0; k < f.weed.at.length; k += 4) assert.ok(f.weed.at[k + 2] / 100 < WEED + 0.8);
+  }
 });
 
 test('squares take the place of patches near the eye, one or the other, and are let go behind it', async () => {
