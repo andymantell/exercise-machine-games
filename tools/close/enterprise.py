@@ -2,12 +2,13 @@
 # some twenty points of the boat are, her two sides taken as alike: her whole port side in May 2019 (geograph.org.uk 6141571) and her starboard quarter in November 2012 (3241664), mostly within
 # 2 cm of one another. The photographs give her shape but not her size. Ship trackers have her as 10 m by 4 m in whole metres (MMSI 235050799); 10.9 m by 3.7 m agrees with that, and makes the man at her
 # wheel 1.75 m, the draught marks 10 cm high and the buoys 44 cm. So all of her may be 5 % too big or too small. Written at 12.2 m and brought to size at the end (SIZE).
-# `old`: the blue canvas of 2012, and no St Agnes on her stern. How she was painted at St Martin's is not known. Judged: under water, and inside her.
+# `old`: the blue canvas of 2012. `martins`: at St Martin's, for which no photograph has been found. Andy remembers her blue and brown and
+# asked for her to be painted like the brown Commodore: blue hull, white along the top, a thin red line between, brown wood. Then there is no St Agnes on her stern. Judged: under water, and inside her.
 # x runs from the stern to the bow, y to port, 0 is the water.
 from scipy.interpolate import PchipInterpolator as Curve
 from vessel import *
 import looks as L
-OLD = 'old' in sys.argv; F = 0.3  # F: her deck
+MARTINS = 'martins' in sys.argv; OLD = MARTINS or 'old' in sys.argv; F = 0.3  # F: her deck
 SIZE = 10.9 / 12.2
 LEVELS = [([(0, 0.05), (10.4, 0.05), (10.9, 0.0)], [(0, -0.7), (6, -0.82), (10.9, -0.7)]), ([(0, 1.2), (4, 1.5), (7, 1.2), (9, 0.6), (10.6, 0.12), (11.1, 0.0)], [(0, -0.32), (6, -0.42), (11.1, -0.35)]),
     ([(0, 1.42), (2, 1.72), (4, 1.86), (6, 1.78), (7.75, 1.5), (8.7, 1.22), (9.7, 0.84), (10.6, 0.4), (11.28, 0.0)], [(0, 0), (11.28, 0)]),
@@ -48,7 +49,7 @@ def hull(m):
     n = 26; o = [shell(0, t) for t in np.linspace(0, 5, n)]; m.slab([(p.x - 0.003, p.y, p.z) for p in o[::-1]] + [(p.x - 0.003, -p.y, p.z) for p in o], (0.04, 0, 0), 'hull', 0.004); at = lambda z: 0.1 * (1 - z / 1.21)
     for z, h, d, mat in ((1.15, 0.12, 0.05, 'wood'), (1.03, 0.09, 0.05, 'wood'), (1.09, 0.05, 0.07, 'black'), (0.55, 0.07, 0.035, 'wood')): m.box((at(z) - d, at(z)), (-1.66, 1.66), (z - h / 2, z + h / 2), mat, 0.008)
     m.box((-0.04, 0.12), (-1.68, 1.68), (1.21, 1.235), 'wood', 0.006); m.box((0.07, 0.1), (-1.58, 1.58), (F, 1.2), 'inside', 0.004); up = (-0.1 / 1.21, 0, 1)
-    m.title([('ENTERPRISE' if OLD else 'ENTERPRISE OF ST AGNES', 0, 1)], (at(0.86) - 0.004, 0.08, 0.86), (0, -1, 0), up, 0.095, 'ink', wide=0.95 if OLD else 2.05); m.words('SCILLY', (at(0.7) - 0.004, 0.08, 0.68), (0, -1, 0), up, 0.09, 'ink', wide=1.1); m.words('1.0M', (at(0.12) - 0.004, 0.3, 0.14), (0, -1, 0), up, 0.07, 'ink', wide=1)
+    m.title([('ENTERPRISE' if MARTINS else 'ENTERPRISE OF ST AGNES', 0, 1)], (at(0.86) - 0.004, 0.08, 0.86), (0, -1, 0), up, 0.095, 'ink', wide=0.95 if MARTINS else 2.05); m.words('SCILLY', (at(0.7) - 0.004, 0.08, 0.68), (0, -1, 0), up, 0.09, 'ink', wide=1.1); m.words('1.0M', (at(0.12) - 0.004, 0.3, 0.14), (0, -1, 0), up, 0.07, 'ink', wide=1)
     # the deck, and the one round her cabin
     ins = lambda x, z=0.6: high(x, z).y - 0.08; m.sheet([[(x, ins(x) * k, F) for k in np.linspace(-1, 1, 7)] for x in np.linspace(0.1, 7.6, 30)], 'deck', 0.03)
     m.sheet([[(p.x, (p.y - 0.05) * k, p.z - 0.02 + 0.03 * (1 - k * k)) for k in np.linspace(-1, 1, 9)] for p in (edge(x) for x in np.linspace(7.5, 12.1, 30))], 'deck')
@@ -152,16 +153,20 @@ def aboard(m):
     ball(0.75, 0.72, -1, 'orange')
 
 def enterprise():
-    m = Vessel('enterprise-blue' if OLD else 'enterprise'); hull(m); cabin(m); shelter(m); aloft(m); aboard(m)
+    m = Vessel('enterprise-martins' if MARTINS else 'enterprise-blue' if OLD else 'enterprise'); hull(m); cabin(m); shelter(m); aloft(m); aboard(m)
     for me in m.parts: me.transform(Matrix.Scale(SIZE, 4))
     flat = lambda c, r=0.4, k=0.0: (lambda p: (c, r, k, 0.0)); g = L.gloss
     def body(p):
         a, b = g((0.74, 0.74, 0.69), 0.55, 0.25, 0.12, (0.28, 0.2, 0.1), 0.35)(p), g((0.035, 0.035, 0.03), 0.4, 0.4, 0.2, (0.1, 0.09, 0.05), 0.8)(p)
         z = p.m('ADD', 0.1 * SIZE, p.m('ADD', p.m('MULTIPLY', p.ramp(p.sep[0], 7.5 * SIZE, 10.0 * SIZE), 0.09 * SIZE), p.m('MULTIPLY', p.ramp(p.sep[0], 9.6 * SIZE, 11.6 * SIZE), 0.14 * SIZE))); u = p.ramp(p.m('SUBTRACT', p.sep[2], z), -0.012, 0.012); weed = p.m('MULTIPLY', p.ramp(p.noise(5, 8, 0.7), 0.4, 0.65), 0.7)
+        if MARTINS:
+            c, d = g((0.025, 0.17, 0.42), 0.5, 0.25, 0.1, (0.2, 0.2, 0.18), 0.35)(p), g((0.55, 0.025, 0.02), 0.3, 0.2, 0.05, rough=0.35)(p); add = lambda *k: k[0] if len(k) == 1 else p.m('ADD', k[0], add(*k[1:]))
+            h = p.m('SUBTRACT', p.sep[2], add(0.72 * SIZE, p.m('MULTIPLY', p.ramp(p.sep[0], 3 * SIZE, 8 * SIZE), 0.1 * SIZE), p.m('MULTIPLY', p.ramp(p.sep[0], 8 * SIZE, 12.2 * SIZE), 0.3 * SIZE))); lo, hi = p.ramp(h, -0.002, 0.002), p.ramp(h, 0.038, 0.042); a = (p.mix(hi, p.mix(lo, c[0], d[0]), a[0]),) + tuple(a[1:])
         return p.mix(u, p.mix(weed, b[0], (0.03, 0.045, 0.012)), a[0]), p.lerp(u, b[1], a[1]), 0.0, p.lerp(u, b[3], a[3])
-    wood = lambda p: p.worn((0.055, 0.017, 0.013), 0.5, p.m('MULTIPLY', p.noise(14, 6, 0.6, (0.08, 1, 1)), 0.0015), (0.2, 0.12, 0.075), much=0.6); cloth = (0.012, 0.022, 0.09) if OLD else (0.7, 0.71, 0.7)
+    wood = lambda p: p.worn((0.12, 0.042, 0.02) if MARTINS else (0.055, 0.017, 0.013), 0.5, p.m('MULTIPLY', p.noise(14, 6, 0.6, (0.08, 1, 1)), 0.0015), (0.2, 0.12, 0.075), much=0.6); cloth = (0.012, 0.022, 0.09) if OLD else (0.7, 0.71, 0.7)
     m.cut('hull', lambda p: p.z / SIZE - 0.1 - soft(p.x / SIZE, 7.5, 10) * 0.09 - soft(p.x / SIZE, 9.6, 11.6) * 0.14)
-    return m.done({'hull': body, 'wood': wood, 'paint': g((0.05, 0.013, 0.014), 0.3, 0.3, 0.1, (0.2, 0.11, 0.07), 0.3), 'trim': flat((0.3, 0.2, 0.17), 0.5), 'varnish': g((0.33, 0.12, 0.03), 0.3, 0.3, 0.2, (0.22, 0.15, 0.09), 0.35), 'roof': g((0.34, 0.33, 0.31), 0.4, 0.3, 0.1, rough=0.6), 'inside': g((0.075, 0.03, 0.02), 0.3, 0.3, 0.15, (0.2, 0.12, 0.08), 0.5),
+    if MARTINS: band = lambda q: 0.72 + 0.1 * min(1, max(0, (q.x / SIZE - 3) / 5)) + 0.3 * min(1, max(0, (q.x / SIZE - 8) / 4.2)); m.cut('hull', lambda q: q.z - band(q) * SIZE, lambda q: q.z - band(q) * SIZE - 0.04)
+    return m.done({'hull': body, 'wood': wood, 'paint': g((0.1, 0.038, 0.022) if MARTINS else (0.05, 0.013, 0.014), 0.3, 0.3, 0.1, (0.2, 0.11, 0.07), 0.3), 'trim': flat((0.3, 0.2, 0.17), 0.5), 'varnish': g((0.33, 0.12, 0.03), 0.3, 0.3, 0.2, (0.22, 0.15, 0.09), 0.35), 'roof': g((0.34, 0.33, 0.31), 0.4, 0.3, 0.1, rough=0.6), 'inside': g((0.075, 0.03, 0.02), 0.3, 0.3, 0.15, (0.2, 0.12, 0.08), 0.5),
         'deck': lambda p: p.worn((0.2, 0.2, 0.19), 0.8, p.m('MULTIPLY', p.noise(180, 2), 0.001), (0.12, 0.1, 0.08), much=0.4), 'canvas': L.cloth(cloth), 'lining': L.cloth(tuple(k * 0.75 for k in cloth)), 'edge': L.cloth((0.68, 0.1, 0.012) if not OLD else cloth), 'clear': lambda p: (p.mix(p.ramp(p.noise(2, 4), 0.35, 0.7), (0.05, 0.07, 0.1), (0.13, 0.15, 0.17)), 0.1, 0.0, p.m('MULTIPLY', p.noise(5, 3), 0.004)),
         'glass': lambda p: (p.mix(p.ramp(p.noise(1.5, 3), 0.4, 0.7), (0.012, 0.016, 0.02), (0.045, 0.055, 0.06)), 0.05, 0.0, 0.0), 'frame': flat((0.66, 0.67, 0.68), 0.35, 0.3), 'bronze': flat((0.2, 0.16, 0.13), 0.35, 0.6), 'dark': flat((0.02, 0.02, 0.022), 0.55), 'black': L.rubber, 'steel': L.steel, 'tub': g((0.76, 0.77, 0.76), 0.15, 0.12, 0.02), 'white': g((0.7, 0.71, 0.7), 0.3, 0.3, 0.02), 'grey': g((0.42, 0.42, 0.4), 0.4, 0.4, 0.03),
         'orange': g((0.7, 0.055, 0.012), 0.15, 0.4, 0.05, rough=0.45), 'pink': g((0.75, 0.09, 0.09), 0.15, 0.3, 0.02, rough=0.4), 'navy': g((0.012, 0.018, 0.09), 0.2, 0.3, 0.02), 'rope': L.rope, 'ink': flat((0.02, 0.02, 0.022), 0.5)})
