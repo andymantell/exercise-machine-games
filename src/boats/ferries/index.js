@@ -113,6 +113,14 @@ const GUIDINGSTAR = { helm: [-0.5, 0.3, 11.95 - 7.62, 0, 1], seats: [
   ...[-0.35, 0.35].map((x) => [x, 0.76, 6.1 - 7.62, Math.PI, 0]),
   ...[-0.55, 0, 0.55].map((x) => [x, 0.43, 1.05 - 7.62, 0, 0]),
 ] };
+// Sea King's: on the benches down both sides of her well, facing in, along the seat down the middle aft, facing out, on the lids of her engine boxes and of the box forward of them, on the thwart and across the
+// stern, as people sat in 2008; the helmsman stands at the wheel, to port. How high the benches are is judged
+const SEAKING = { helm: [0.52, 0.14, 13.25 - 8.685, 0, 1], seats: [
+  ...[2.7, 3.25, 3.8, 4.35, 4.9, 5.45, 6.0, 6.55, 7.1, 7.65, 9.6, 10.15, 10.7, 11.25, 11.8, 12.35, 12.9].flatMap((at) => [1, -1].map((s) => [(1.53 - 0.0105 * Math.abs(at - 9.8) ** 2) * s, 0.53, at - 8.685, -1.57 * s, 0])),
+  ...[2.7, 3.3, 3.9, 4.5].flatMap((at) => [1, -1].map((s) => [-0.05 + 0.2 * s, 0.58, at - 8.685, 1.57 * s, 0])),
+  ...[-0.66, 0.3, 0.8].map((x) => [x, 0.875, 6.3 - 8.685, Math.PI, 0]), ...[-0.85, -0.45].map((x) => [x, 0.875, 7.8 - 8.685, 0, 0]), ...[1.2, -1.2].map((x) => [x, 0.58, 8.4 - 8.685, 0, 0]),
+  ...[9.2, 9.8, 10.4].map((at) => [0.25, 0.72, at - 8.685, 1.57, 0]), ...[-0.85, 0.8].map((x) => [x, 0.58, 1.9 - 8.685, 0, 0]),
+] };
 const D = (length, beam, draught) => ({ length, beam, draught });
 
 export const FERRIES = [
@@ -201,8 +209,10 @@ export const FERRIES = [
     [[1965, 1987, 'red, white band', 'surprise-1966'], [1988, 2002, 'bright red, pale blue rail', 'surprise-1990s'], [2003, null, 'dark red, blue roof']],
     ['https://assets.publishing.service.gov.uk/media/595352efed915d0baf000074/MAIBInvReport14_2017.pdf', RACE('PUDDI_104'), RACE('HITCH_009'), SIMPLON], ['dims.beam', 'liveries.0', 'liveries.1.from', 'liveries.2.from'],
     'The accident report says built 1949 at Chichester; National Historic Ships says 1945 at Christchurch.'),
-  ferry('sea-king', 'Sea King', 1947, 'Mashford, Cremyll', STM, 1963, null, D(17.37, 4.1, 1.0), 'sea-king', [[1963, null, 'red, blue deck']],
-    [SMBA, HISTORY, SIMPLON], ['dims.beam', 'dims.draught', 'liveries'], 'Her colours are those of 2008; earlier ones are not known.'),
+  { ...ferry('sea-king', 'Sea King', 1947, 'Mashford, Cremyll', STM, 1963, null, D(17.37, 4.0, 1.0), 'sea-king', [], [SMBA, HISTORY, SIMPLON],
+    ['liveries', 'dims.draught', 'dims.beam: 4.0 m over her rubbing strakes, read from photographs', 'model: her starboard side aft, her wheel, what is under her foredeck and under water'],
+    'The longest of the open launches. Drawn as in July 2008 from five photographs solved together. How she looked in earlier years is not known.'),
+    model: { url: 'models/close/seaking-lite.glb', fine: 'models/close/seaking.glb' }, seats: SEAKING, liveries: [{ from: 1963, to: null, name: 'red, blue deck' }] },
   { ...ferry('golden-spray', 'Golden Spray', 1947, 'Margate', STM, null, null, D(13.72, 3.75, 0.7), 'golden-spray', [],
     [SMBA, HISTORY, RACE('PUDDI_195'), SIMPLON], ['dims.draught', 'service', 'liveries.0.from', 'liveries.1.from', 'model: before 2000 a simple shape; after, what is under water and under her foredeck'],
     'Came to the Isles of Scilly Steamship Company first, and to the St Mary\'s boatmen in about 1968. Roy Duncan\'s boat in July 2008, for 72 passengers. Drawn from six photographs solved together; the pale blue is from the 1990s.'),
