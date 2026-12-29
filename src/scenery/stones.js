@@ -207,7 +207,8 @@ export async function createStones(ctx) {
   const group = new THREE.Group(), squares = new Map(), fresh = []; group.name = 'rocks';
   let asked = null, scanned = false; // the scans are only for a machine that has the detail turned up enough to show them
   const fetchScans = () => (asked ??= loadScans(['boulder', 'shore']).then((p) => { for (const k in pictures) pictures[k].value = p[k].value; scanned = true; }, (e) => console.warn('rock:', e.message)));
-  const drop = (name) => { const s = squares.get(name); if (!s) return; group.remove(s.group); for (const t of s.tiles) for (const m of t.levels) m?.geometry.dispose(); squares.delete(name); };
+  let turn = 0, settled = null; // turn: counts changes to which squares there are and show; settled: where from, and how finely, update last chose
+  const drop = (name) => { const s = squares.get(name); if (!s) return; group.remove(s.group); for (const t of s.tiles) for (const m of t.levels) m?.geometry.dispose(); squares.delete(name); turn++; };
   function put(name, x, z, blocks) {
     drop(name); const s = { group: new THREE.Group(), tiles: [], bare: blocks.bare }; fresh.push([x, z]); s.group.position.set(x, 0, z); s.group.visible = false;
     for (const kind of ['big', 'small', 'weed', 'beds']) {
@@ -222,18 +223,19 @@ export async function createStones(ctx) {
         s.tiles.push({ kind, make, size, levels: [], at: new THREE.Vector3(x + tx + side / 2, (low + high) / 2, z + tz + side / 2), half: side / 2 });
       }
     }
-    s.group.updateMatrixWorld(true); s.group.matrixAutoUpdate = false; squares.set(name, s); group.add(s.group);
+    s.group.updateMatrixWorld(true); s.group.matrixAutoUpdate = false; squares.set(name, s); group.add(s.group); turn++;
   }
   // Whether bare rock is drawn at a place in the world. fresh: the corners of squares that have come in, for whoever plants things to take away.
   const rocky = (x, z) => { const i = Math.floor(x / 256), j = Math.floor(z / 256), b = squares.get(`${i + 40}_${j + 40}`)?.bare; return !!b?.[Math.floor(z - j * 256) * 256 + Math.floor(x - i * 256)]; };
   // Where a square has beds of weed (1), shingle (2) and rock (3), a byte every 4 m, for blocks.js.
   const beds = (x, z) => { const n = 64, out = new Uint8Array(n * n); for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) out[j * n + i] = { 15: 1, 2: 2, 3: 3 }[kindAt(x + i * 4 + 2, z + j * 4 + 2)] ?? 0; return out; };
   return {
-    beds, loose: null, fresh, on: rocky, group, material: stuff, put, drop, has: (name) => squares.has(name), shows: (name) => !!squares.get(name)?.group.visible, show: (name, v) => { const s = squares.get(name); if (s) s.group.visible = v; },
+    beds, loose: null, fresh, on: rocky, group, material: stuff, put, drop, has: (name) => squares.has(name), shows: (name) => !!squares.get(name)?.group.visible, show: (name, v) => { const s = squares.get(name); if (s && s.group.visible !== v) { s.group.visible = v; turn++; } }, get turn() { return turn; },
     settle: async () => { if ((ctx.detail?.finer ?? 1) >= FINE) await fetchScans(); },
     // most: no finer than this, whatever the detail is set to.
     update(camera, most = Infinity) {
       const finer = Math.min(most, ctx.detail?.finer ?? 1), p = camera.position; on.value = scanned && finer >= FINE ? 1 : 0; if (finer >= FINE) fetchScans(); reach.value = TUFTS * finer;
+      if (settled && settled.turn === turn && settled.finer === finer && settled.p.distanceToSquared(p) < 1) return; settled = { turn, finer, p: p.clone() };
       for (const s of squares.values()) if (s.group.visible) for (const t of s.tiles) {
         const d = Math.hypot(Math.max(0, Math.abs(p.x - t.at.x) - t.half), p.y - t.at.y, Math.max(0, Math.abs(p.z - t.at.z) - t.half)) / finer; let l;
         if (t.kind === 'weed' || t.kind === 'beds') l = d > TUFTS ? -1 : d < 9 ? 0 : d < 32 ? 1 : 2;

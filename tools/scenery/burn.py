@@ -23,7 +23,7 @@ for a in areas:
     flat = Image.new("L", cover.shape[::-1])
     ImageDraw.Draw(flat).polygon([((x - X0) / CELL - 0.5, (z - Z0) / CELL - 0.5) for x, z in a["ring"]], fill=1)
     m = np.array(flat) > 0
-    cover[m & ((cover != CLASSES.index("rock")) | (a["kind"] in ("shingle", "paved", "sand", "wood")))] = CLASSES.index(a["kind"])
+    cover[m & ((cover != CLASSES.index("rock")) | (a.get("over_rock", a["kind"] in ("shingle", "paved", "sand", "wood"))))] = CLASSES.index(a["kind"])
     if "colour" in a:
         n = albedo.shape[0]
         soft = (ndimage.gaussian_filter(m.astype("f4"), 0.8) * 0.8).reshape(n, k, n, k).mean((1, 3))[..., None]

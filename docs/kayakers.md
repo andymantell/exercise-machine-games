@@ -1,7 +1,8 @@
 # Kayakers off the campsite beach
 
 Four plastic kayaks live on the beach below St Martin's campsite, from 2003 on. On each visit two to four of them are out: they set off from the water's edge, go round the bay side by side, and
-come back. The rest lie on the sand above the tide with a paddle across them. Who is out, and in which boat, changes from trip to trip. `src/scenery/kayakers.js` has the trips and the route, `src/scenery/paddler.js`
+come back. The rest lie on the sand above the tide with a paddle across them. Who is out, and in which boat, changes from trip to trip,
+but only among set groups: the orange boat's paddler with any of the others, or the yellow and the white boat as a pair. With four boats, two groups (four or five people who would need a fifth) are left out. `src/scenery/kayakers.js` has the trips and the route, `src/scenery/paddler.js`
 the people and their stroke, `tools/close/kayaks.py` the boats. The photographs they are read from are private and are not in the repository; the people are generic on purpose.
 
 | Boat | Length, beam | Which one, and how sure |
@@ -31,7 +32,7 @@ all that, and keeps the paddle off heads and hats through the whole stroke.
 thrown up by the water is a set lift; the hands' fingers do not move.
 
 ## Looking at them
-`?kayaks=start`, `out`, `tean` or `ashore` says what they are doing, and `&kayakers=0` to `4` who is out (the order of `TRIPS`). For example `?go&kayaks=start&kayakers=4&tide=mid&fly=1978,2.4,-5930,-2.8,-0.1`.
+`?kayaks=start`, `out`, `tean` or `ashore` says what they are doing, and `&kayakers=0` to `14` who is out (the order of `TRIPS`). For example `?go&kayaks=start&kayakers=4&tide=mid&fly=1978,2.4,-5930,-2.8,-0.1`.
 
 ## Making them again
     pip install bpy scipy

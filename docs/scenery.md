@@ -442,7 +442,8 @@ blocks on cliffs, a carn that stands by itself as courses of rounded ones, loose
 - It reaches 520 m times the detail setting, at most 1,300 m. Beyond that, and in squares by a quay, the painted granite below and the boulders of `rocks.js` serve.
 - The stones' scans are fetched only from a detail setting of 0.9. Stones too small to show are left off, and the photo button takes the rocks at 0.7.
 - A carn on the line between two squares is built whole by the square that has its top, so the worker reads the eight squares round each one (`widen`). A carn over 36 m across is built as cliff.
-- Not done: Round Island's upper half has more turf in photographs than here. What the stones cost a phone is not timed.
+- Round Island's top is turf over the dome with rock standing through it: 0.8 ha, read off two aerial photographs laid on the 1 m survey by how green each metre is (`ground_traced.json`, `over_rock` since the satellite has it all as rock). Where neither photograph looks, on the flat top, smooth ground above 25 m is taken as turf.
+- Not done: what the stones cost a phone is not timed.
 
 Farther off, granite is drawn by `granite()` in `src/scenery/ground.js`: near parallel joints split it into blocks, each a little proud of the next and leaning its own
 way, upright on cliffs and crossing on tops. The pattern is **made up**; the colours, the dark foot, the golden lichen and the turf on ledges above about 20 m follow
