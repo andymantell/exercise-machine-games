@@ -21,6 +21,10 @@ there is no way out, and all four boats are on the sand.
 order and at about the spot of one of the photographs (lined up to within about 30 m), or further up when the tide is in (`hauled`). They may also be there from the start, and then wait for water to get home.
 Nobody is seen to climb in or out: if the camera is near, they rest afloat at the edge instead.
 
+**Faces.** Each person has a head of their own, `head-NAME.glb` for close to and `head-NAME-lite.glb` (4,000 triangles, 0.1 MB) from 14 m off and on phones, one draw each. The faces are blended from MakeHuman's CC0 shapes
+and skins, picked to be ordinary and unlike one another, not from the photographs. The hats and sunglasses are worked out from each head: a hat's band goes round the forehead above the brows, and the brim
+stands out clear of the eyes in front and droops at the sides and back. A test holds them to that, and keeps the paddle off them through the whole stroke.
+
 ## Looking at them
 `?kayaks=start`, `out`, `tean` or `ashore` says what they are doing, and `&kayakers=0` to `4` who is out (the order of `TRIPS`). For example `?go&year=2010&kayaks=start&kayakers=4&tide=mid&fly=1978,2.4,-5930,-2.8,-0.1`.
 
@@ -31,3 +35,9 @@ Nobody is seen to climb in or out: if the camera is near, they rest afloat at th
     for n in tekno charleston freedom dancer; do python kayaks.py $n; done; python kayaks.py fit   # fit writes src/scenery/kayaks-fit.js
     export LETTERS=0.006 LITE=9000 SMALL=2048 PAINTED=1 MOST=14000 OFF=0.002; N="kayak-tekno kayak-charleston kayak-freedom kayak-dancer"
     python pictures.py /tmp/close $N; node pack.mjs /tmp/close $N; node mid.mjs $N
+
+The heads (MPFB is a zip whose `data` folder is wanted, the system assets another; both are linked in [assets.md](assets.md)):
+
+    python heads.py MPFB/data SYSTEM_ASSETS /tmp/heads && node heads.mjs /tmp/heads cap shades wetsuit whitehat greenhat   # from tools/close
+
+It prints each face's colour, which goes in `PEOPLE` as `skin` for the hands and arms.

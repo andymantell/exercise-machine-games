@@ -7,11 +7,13 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { mirror } from './close.js';
+import { lit } from '../race/figure-look.js';
 import { Paddler, paddleMesh } from './paddler.js';
 import FIT from './kayaks-fit.js';
 
 const FROM = 2003; // the newest of the four boats came out in 2002
 const SEEN = 1500, REACH = 45, MID = 0.9, FINE = 1.3; // m: drawn to, and the fuller models at detail 1; the least detail that gets each of those
+const FACE = 14; // m, at detail 1: the full heads, from nearer than this
 const DEEP = 0.3; // m of water a route needs: they draw 0.14
 // The two beaches: a place at the top of each, and the way down it (a unit vector). And the water they keep to: the bay, or all the way to the west end of Tean, round outside the moorings in the Sound
 export const BEACH = { x: 1984, z: -5950, dx: 0, dz: 1 }, TEAN = { x: 540, z: -6396, dx: 0.923, dz: 0.385 };
@@ -23,13 +25,13 @@ export const PADDLES = {
   red: { blade: '#c02a22', shaft: '#17181b', feather: 1.1 }, orange: { blade: '#e0502a', shaft: '#17181b', feather: 1.0 }, white: { blade: '#e6e7e6', shaft: '#2a2c30', middle: '#a9adb1', feather: 0.0 },
   navy: { blade: '#1d3a6b', shaft: '#1b1c20', middle: '#a9adb1', feather: 0.8, mark: true },
 };
-// Five people, by what they have on
+// Five people, by what they have on. Their heads, hats and hair are models, head-NAME (tools/close/heads.py); skin is the colour of their faces
 export const PEOPLE = {
-  cap: { size: 1.0, build: 1.0, skin: '#d9a07c', hair: '#2a1d15', top: '#3a3d42', legs: '#22242a', vest: '#1a1b1e', web: '#3b3d41', hat: 'cap', hatColour: '#1d2840' },
-  shades: { size: 1.0, build: 1.07, skin: '#dba283', hair: '#8f8d88', top: '#1b1c1f', arms: '#1b1c1f', legs: '#1b1c1f', vest: '#59695a', web: '#17181a', shades: true },
-  wetsuit: { size: 0.94, build: 0.93, skin: '#e2b08f', hair: '#33231a', long: true, top: '#2b5a93', arms: '#1d2f52', legs: '#17181c', vest: '#1c1d21', web: '#d9a92a' },
-  whitehat: { size: 0.93, build: 0.93, skin: '#e8b99a', hair: '#2e2019', long: true, top: '#3fa6b4', legs: '#1b2440', vest: '#2360a5', web: '#141519', hat: 'brim', hatColour: '#eceae2' },
-  greenhat: { size: 0.93, build: 0.98, skin: '#e2b08f', hair: '#6b5a48', top: '#54708a', legs: '#23262e', vest: '#2a3a55', web: '#8f979c', hat: 'floppy', hatColour: '#7d8b78' },
+  cap: { size: 1.0, build: 1.0, skin: '#d4a186', top: '#3a3d42', legs: '#22242a', vest: '#1a1b1e', web: '#3b3d41' },
+  shades: { size: 1.0, build: 1.07, skin: '#daa285', top: '#1b1c1f', arms: '#1b1c1f', legs: '#1b1c1f', vest: '#59695a', web: '#17181a' },
+  wetsuit: { size: 0.94, build: 0.93, skin: '#e8a891', top: '#2b5a93', arms: '#1d2f52', legs: '#17181c', vest: '#1c1d21', web: '#d9a92a' },
+  whitehat: { size: 0.93, build: 0.93, skin: '#e0aa93', top: '#3fa6b4', legs: '#1b2440', vest: '#2360a5', web: '#141519' },
+  greenhat: { size: 0.93, build: 0.98, skin: '#dc9e86', top: '#54708a', legs: '#23262e', vest: '#2a3a55', web: '#8f979c' },
 };
 // The boats: hips is how far along and how high whoever is in her sits; feet for the one that is open
 export const KAYAKS = {
@@ -75,13 +77,15 @@ const base = import.meta.env?.BASE_URL ?? './', hash = (n) => { const s = Math.s
 
 export async function createKayakers(ctx, heightAt = () => -20, luck = Math.random) {
   const group = new THREE.Group(), loader = new GLTFLoader(); group.name = 'kayakers'; loader.setMeshoptDecoder(MeshoptDecoder); const { query } = ctx;
-  const load = async (name) => { const { scene } = await loader.loadAsync(`${base}models/close/${name}.glb`); scene.traverse((o) => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; mirror(o.material, ctx.env); } }); return scene; };
+  const load = async (name, dress = (m) => mirror(m, ctx.env)) => { const { scene } = await loader.loadAsync(`${base}models/close/${name}.glb`); scene.traverse((o) => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; dress(o.material); } }); return scene; };
   const boats = Object.entries(KAYAKS).map(([name, k], i) => {
     const own = new THREE.Group(); own.name = 'a kayak'; own.visible = false; group.add(own); const fit = FIT[name];
     return { name, i, own, fit, ...k, models: {}, asked: {}, people: {}, who: null, along: 0, off: 0, h: 0, v: 0, turn: hash(i) * 6, effort: 0, x: 0, z: 0, lie: null, hull: { position: new THREE.Vector3(), velocity: new THREE.Vector3(), heading: 0, speed: 0, yawRate: 0, pitch: 0, plunge: 0, length: fit.long, beam: 2 * Math.max(...fit.half), draught: fit.sits } };
   });
   const want = (b, kind) => (b.asked[kind] ??= load(`kayak-${b.name}${kind === 'full' ? '' : `-${kind}`}`).then((s) => { b.models[kind] = s; b.own.add(s); s.visible = false; }, (e) => console.warn(`kayaks: ${b.name}, ${kind}, did not load`, e)));
-  const seat = (b, who) => (b.people[who] ??= (() => { const { fit, hips: [x, y] } = b, p = new Paddler({ ...PEOPLE[who], deck: b.deck, paddle: PADDLES[b.paddle] }, { x, y, water: fit.sits, rim: fit.rim, feet: b.feet }); b.own.add(p.mesh); return p; })());
+  const seat = (b, who) => (b.people[who] ??= (() => { const { fit, hips: [x, y] } = b, p = new Paddler({ ...PEOPLE[who], deck: b.deck, paddle: PADDLES[b.paddle] }, { x, y, water: fit.sits, rim: fit.rim, feet: b.feet }); b.own.add(p.mesh, p.head); p.mesh.visible = p.head.visible = false; return p; })());
+  // A head, 'full' or 'lite'. Whoever it is for is not shown until there is one.
+  const wantHead = (p, who, kind) => ((p.heads ??= {})[kind] ??= load(`head-${who}${kind === 'full' ? '' : '-lite'}`, lit).then((s) => { s.visible = false; p.head.add(s); p.heads[kind] = s; }, (e) => console.warn(`kayakers: ${who}'s head did not load`, e)));
   // state: 'ashore', all on the sand; 'waiting', afloat at the edge; 'out'; 'landed', the boats pulled up on Tean and nobody with them. back: on the way home from there
   const day = { state: null, way: null, long: 0, s: 0, wait: 0, trips: Math.floor(luck() * 60), crew: {} }, asked = query?.get('kayaks'), which = query?.get('kayakers');
   const u = new THREE.Vector3(), up = new THREE.Vector3(), v = new THREE.Vector3(), m = new THREE.Matrix4(), p2 = new THREE.Vector3(); let looked = 0, woke = false, water = null;
@@ -118,7 +122,7 @@ export async function createKayakers(ctx, heightAt = () => -20, luck = Math.rand
     if ((looked -= dt) < 0) looked = 1; let sand = 0; const landed = day.state === 'landed'; if (landed && (level > day.high + 0.1 || !day.haul || day.hauled !== day.high)) { day.high = Math.max(level, day.high); day.hauled = day.high; day.haul = hauled(heightAt, day.high); }
     for (const b of boats) {
       const { own, fit } = b, who = day.crew[b.name] ?? null, long = fit.long;
-      const over = landed && who; if (b.who !== who || b.over !== over) { b.who = who; b.over = over; b.lie = null; } for (const k in b.people) b.people[k].mesh.visible = k === who && !over;
+      const over = landed && who; if (b.who !== who || b.over !== over) { b.who = who; b.over = over; b.lie = null; } for (const k in b.people) { const p = b.people[k], on = k === who && !over && p.head.children.length > 0; p.mesh.visible = p.head.visible = on; }
       if (!who || over) { // on the sand above the tide, side by side, bows a little down the beach
         const n = over ? 9 : sand++, [down, way] = ROW[b.name], x = over ? day.haul[0] + 0.42 * down : BEACH.x - 13 + n * 1.35 + (n % 2) * 0.2, z = over ? day.haul[1] + 0.9 * down : BEACH.z - 2.2 + 0.5 * hash(n + 5), turn = over ? way : 0.95 + 0.16 * (hash(n + 2) - 0.5), c = Math.cos(turn), s = Math.sin(turn);
         if (!b.lie || b.dry !== n || looked === 1 || !dt) { b.dry = n; const at = (a, o) => heightAt(x + c * a * long - s * o, z + s * a * long + c * o), f = at(0.3, 0), r = at(-0.3, 0), l = at(0, -0.25), q = at(0, 0.25); b.lie = { y: (f + r) / 2 - 0.055, pitch: (f - r) / (0.6 * long), roll: (q - l) / 0.5 }; }
@@ -140,6 +144,9 @@ export async function createKayakers(ctx, heightAt = () => -20, luck = Math.rand
         if (away < 130 && b.effort > 0.6 && dt && sea.splash) for (const [at, i] of [[0.35, 0], [2.7, 0], [Math.PI + 0.35, 1], [Math.PI + 2.7, 1]]) { const full = Math.PI * 2, before = (((was - at) % full) + full) % full, after = (((b.turn - at) % full) + full) % full; if (after < before) { own.updateMatrixWorld(); p2.copy(p.tips[i]).applyMatrix4(own.matrixWorld); sea.splash({ x: p2.x, z: p2.z, vx: vx * 0.4, vz: vz * 0.4, strength: 0.16 }); } }
       }
       const d = Math.hypot(camera.position.x - b.x, camera.position.y - level, camera.position.z - b.z), kind = d > REACH * finer || finer < MID ? 'lite' : finer >= FINE ? 'full' : 'mid'; own.visible = d < SEEN; b.d = d; if (!own.visible) continue;
+      if (who && !over) { // the face, nearer to
+        const p = b.people[who], k = d < FACE * finer && finer >= MID ? 'full' : 'lite'; if (!p.heads?.[k]?.isObject3D) waits.push(wantHead(p, who, k)); const show = p.heads[k].isObject3D ? k : Object.keys(p.heads).find((q) => p.heads[q].isObject3D); for (const q in p.heads) if (p.heads[q].isObject3D) p.heads[q].visible = q === show;
+      }
       if (!b.models[kind]) waits.push(want(b, kind)); const show = b.models[kind] ? kind : Object.keys(b.models)[0]; for (const q in b.models) b.models[q].visible = q === show;
     }
     return waits;
