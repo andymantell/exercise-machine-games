@@ -95,7 +95,8 @@ const RANK = [
 // After a change here run `node tools/close/rest.mjs`, which works out how each lies on the 1 m ground: that has not loaded when they are placed.
 // The low wall of boulders round the camping field: along the foot of the bank on its west side, from two old photographs, and from the stone shelter up to the road, from two of the 2010s.
 const WALLS = [[1898.31, -6022.4, -1.566, 3.46, 0.013], [1898.33, -6026.19, -1.566, 3.49, 0.007], [1898.35, -6029.98, -1.566, 3.52, 0.005], [1898.37, -6033.77, -1.566, 3.54, 0.008], [1898.39, -6037.56, -1.566, 3.64, 0.042], [1898.58, -6041.35, -1.472, 3.88, 0.085], [1898.98, -6045.12, -1.457, 4.31, 0.142], [1978.57, -6076.46, -1.97, 3.62, -0.03], [1977.01, -6080.43, -1.922, 3.31, -0.116], [1975.56, -6084.44, -1.911, 3.08, 0.01], [1974.17, -6088.48, -1.893, 2.86, -0.113],
-  [2098.1, -6148.45, 0.964, 11.72, 0.09], [2100.15, -6145.5, 0.964, 12.02, 0.05]];
+  [2098.1, -6148.45, 0.964, 11.72, 0.09], [2100.15, -6145.5, 0.964, 12.02, 0.05],
+  [1936.2, -6188.5, -0.365, 9.84, 0.0, 1.13], [1940.1, -6190.0, -0.365, 9.84, -0.02, 1.13], [1944.0, -6191.5, -0.365, 9.74, -0.03, 1.13]]; // by the lane east of the campsite's entrance (P721)
 // The tents on St Martin's campsite in its season: where they stand from the campsite's video, seen from the air, thinned out, with an old frame tent and two ridge tents where
 // photographs of the 1990s have them. [name, x, z, the way in, cloth, second colour, size]
 const TENTS = [
@@ -155,7 +156,7 @@ export const PLACES = [
   { name: 'k6', x: 2096.25, z: -6152.6, turn: -1.83, y: 11.75 },
   { name: 'gatepost', x: 2096.6, z: -6150.75, turn: 0.964, y: 11.5 },
   { name: 'windtree', x: 2096.9, z: -6155.6, turn: 0, y: 12.2, grown: true },
-  ...WALLS.map(([x, z, turn, y, rise], i) => ({ name: i % 2 ? 'fieldwall2' : 'fieldwall', x, z, turn, y, rise })),
+  ...WALLS.map(([x, z, turn, y, rise, size], i) => ({ name: i % 2 ? 'fieldwall2' : 'fieldwall', x, z, turn, y, rise, ...(size && { size }) })),
   { name: 'barn', x: 1899.73, z: -6175.67, turn: -0.2714, y: 9.65 }, // the stone barn and boarded shed by the road, from one photograph and the laser survey
   { name: 'ford', x: 1458.38, z: -6181.27, turn: 0.342, y: 3.317, rise: 0.145, lean: -0.032, pale: 0.3, since: 1987 },
   { name: 'bagtrailer', x: 1455.2, z: -6182.4, turn: 0.342, y: 2.956, rise: 0.096, lean: -0.027, pale: 0.3, since: 1987 },

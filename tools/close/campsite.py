@@ -92,8 +92,11 @@ STONES = [('A', 1919.55, 9.72, -6178.29, 0.34, 0.33, 0.2, 0), ('B', 1919.56, 9.8
 def edging():
     from mathutils import noise
     m = Model('edging')
-    for i, (_, gx, gy, gz, w, h, sq, tilt) in enumerate(STONES):
-        r = random.Random(i + 5); bm = bmesh.new(); bmesh.ops.create_icosphere(bm, subdivisions=5 if w > 0.5 else 4, radius=1); deep = min(0.42, max(0.2, 0.72 * min(w, h * 1.2) + 0.08)); at = V((gx - 1919.8, -(gz + 6175.0), gy - 8.5)); off = V((i * 7.3, i * 3.1, 5)); q = 2.3 + 6 * sq; qd = q / (q - 1); w, h = w * 1.08, h * 1.08
+    ground = lambda z: float(np.interp(z, (-6181, -6178, -6175, -6172, -6169), (9.8, 9.3, 8.5, 8.1, 7.8))); q = random.Random(11); more = []
+    for k in range(17): z = -6178.4 + k * 0.45 + q.uniform(-0.1, 0.1); w = q.uniform(0.2, 0.42); h = w * q.uniform(0.6, 0.85); more.append(('', 1919.72 + (z + 6178.4) * 0.085 + 0.27 + q.uniform(-0.05, 0.08), ground(z) + h * q.uniform(0.18, 0.42), z, w, h, q.uniform(0.15, 0.4), q.uniform(-0.3, 0.3)))  # a second row behind on the grass, half sunk: by eye
+    for k in range(26): z = -6178.3 + k * 0.29 + q.uniform(-0.1, 0.1); w = q.uniform(0.09, 0.19); more.append(('', 1919.62 + (z + 6178.4) * 0.085 + q.choice((-0.2, -0.16, 0.12, 0.17)), ground(z) + w * q.uniform(0.15, 0.7), z, w, w * q.uniform(0.55, 0.85), q.uniform(0.1, 0.5), q.uniform(-0.6, 0.6)))  # small ones wedged between and fallen out
+    for i, (_, gx, gy, gz, w, h, sq, tilt) in enumerate(STONES + more):
+        r = random.Random(i + 5); bm = bmesh.new(); bmesh.ops.create_icosphere(bm, subdivisions=5 if w > 0.5 else 4 if w > 0.2 else 3, radius=1); deep = min(0.42, max(0.2, 0.72 * min(w, h * 1.2) + 0.08)); at = V((gx - 1919.8, -(gz + 6175.0), gy - 8.5)); off = V((i * 7.3, i * 3.1, 5)); q = 2.3 + 6 * sq; qd = q / (q - 1); w, h = w * 1.08, h * 1.08
         flats = [(V((r.gauss(0, 1), r.gauss(0, 1), r.gauss(0, 1))).normalized(), r.uniform(0.74, 0.96)) for _ in range(9)]  # worn joints: broad faces the rock split along
         for v in bm.verts:
             d = v.co.normalized(); p = d / (abs(d.x) ** q + abs(d.y) ** q + abs(d.z) ** q) ** (1 / q)
@@ -103,9 +106,9 @@ def edging():
         for v in bm.verts: b = [(v.co[k] - (lo[k] + hi[k]) / 2) / (hi[k] - lo[k]) for k in range(3)]; a, z = b[1] * w, b[2] * h; v.co = at + V((b[0] * deep, a * c - z * s, a * s + z * c))
         m.take(bm, 'stone', smooth=True)
     def stone(p):  # weathered granite: coarse crystals, grey lichen in rounds, a little yellow, dark towards the earth
-        o = L.own(p); f, g = p.noise(210, 3, 0.8), p.noise(75, 4, 0.8, shift=3); c = p.mix(o, (0.37, 0.345, 0.305), (0.47, 0.425, 0.355)); c = p.mix(p.ramp(f, 0.4, 0.62), p.mix(1.0, c, (0.45, 0.44, 0.44), 'MULTIPLY'), p.mix(1.0, c, (1.25, 1.23, 1.2), 'MULTIPLY')); c = p.mix(p.m('MULTIPLY', p.ramp(g, 0.58, 0.7), 0.5), c, (0.6, 0.57, 0.51))
+        o = L.own(p); f, g = p.noise(210, 3, 0.8), p.noise(75, 4, 0.8, shift=3); c = p.mix(o, (0.27, 0.235, 0.195), (0.40, 0.335, 0.27)); c = p.mix(p.ramp(f, 0.4, 0.62), p.mix(1.0, c, (0.45, 0.44, 0.44), 'MULTIPLY'), p.mix(1.0, c, (1.25, 1.23, 1.2), 'MULTIPLY')); c = p.mix(p.m('MULTIPLY', p.ramp(g, 0.58, 0.7), 0.5), c, (0.5, 0.455, 0.40))
         c = p.mix(p.m('MULTIPLY', p.ramp(p.noise(4.5, 8, 0.72), 0.45, 0.7), 0.55), c, p.tint(p.scan('lichen_rock', 0.9), 0.6, 0.75)); a = p.ramp(p.m('ADD', p.noise(15, 8, 0.75, shift=8), p.m('MULTIPLY', p.up(), 0.08)), 0.6, 0.66); c = p.mix(p.m('MULTIPLY', a, 0.6), c, (0.44, 0.45, 0.4)); y = p.ramp(p.noise(9, 9, 0.75, shift=21), 0.64, 0.7); c = p.mix(p.m('MULTIPLY', y, 0.55), c, (0.34, 0.27, 0.1))
-        return p.mix(L.grime(p, 0.55), c, (0.05, 0.05, 0.035)), 0.93, 0.0, p.m('ADD', p.m('ADD', p.m('MULTIPLY', f, 0.0022), p.m('MULTIPLY', g, 0.003)), p.m('ADD', p.m('MULTIPLY', p.scan('lichen_rock', 0.7, 'height'), 0.012), p.m('MULTIPLY', p.noise(24, 7, 0.75), 0.012)))
+        return p.mix(L.grime(p, 0.7), c, (0.05, 0.046, 0.03)), 0.93, 0.0, p.m('ADD', p.m('ADD', p.m('MULTIPLY', f, 0.0022), p.m('MULTIPLY', g, 0.003)), p.m('ADD', p.m('MULTIPLY', p.scan('lichen_rock', 0.7, 'height'), 0.012), p.m('MULTIPLY', p.noise(24, 7, 0.75), 0.012)))
     return m.done({'stone': stone})
 
 if __name__ == '__main__':

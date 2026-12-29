@@ -105,6 +105,11 @@ const PLANTS = {
       }
     }
   },
+  // Dead leaves of a cabbage palm blown together on the ground, `size` metres across: straps lying every way, drier ones paler.
+  strawheap(m, x, y, z, size, seed, fine) {
+    const looks = [0x8a7253, 0x6f573c, 0xa08a68, 0x5a4531].map(flat), n = Math.round((fine ? 130 : 18) * size * size) + (fine ? 14 : 4);
+    for (let i = 0; i < n; i++) { const r = size * 0.62 * Math.sqrt(rand(seed + i)), t = rand(seed + i * 3) * 6.2832, q = rand(seed + i * 5); strap(m, x + Math.cos(t) * r, y + 0.012 + 0.05 * q * (1 - r / size), z + Math.sin(t) * r, rand(seed + i * 7) * 6.2832, { long: 0.3 + 0.45 * q, wide: fine ? 0.035 : 0.08, lean: 1.5, droop: 0.05 + 0.05 * q, look: looks[i % 4] }); }
+  },
   // The cabbage palm of these gardens: a bare trunk that forks, a ball of narrow leaves on each head, dead ones hanging under.
   cordyline(m, x, y, z, size, seed, fine) {
     const bark = { layer: LAYER.rubble, color: lin(0x8a7a66) }, fork = size * 0.62, heads = size > 3.4 ? 3 : size > 3.1 ? 2 : 1;
