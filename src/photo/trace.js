@@ -68,7 +68,7 @@ export async function trace({ view, built, width, height, samples = 1500, onStag
   const far0 = texture(rest, up).r, clear = select(far0.greaterThan(0), exp(metres(far0).mul(-1.978 * view.fog)), float(1)), tan = Math.tan(view.camera.fov * Math.PI / 360);
   const way = uniform(new THREE.Matrix4().makeRotationFromQuaternion(cam.quaternion)).mul(vec4(up.x.mul(2).sub(1).mul(tan * width / height), up.y.mul(2).sub(1).mul(tan), -1, 0)).xyz.normalize();
   const air = vec4(...view.fogColor, 1).rgb.add(vec4(...view.fogGlow, 1).rgb.mul(float(0.0576).div(float(1.5776).sub(way.dot(vec4(...view.sunDir, 0).xyz).mul(1.52))).pow(1.5))); // app/air.js
-  const seen = texture(light.texture, here).rgb.mul(clear).add(air.mul(clear.oneMinus())).mul(bright), opened = seen.mul(exp(seen.dot(vec3(0.2126, 0.7152, 0.0722)).mul(renderer.toneMappingExposure).div(-LIFT.over)).mul(LIFT.most).add(1)); // shade opened as in the game
+  const held = texture(light.texture, here).rgb.mul(clear).add(air.mul(clear.oneMinus())).mul(bright), opened = held.mul(exp(held.dot(vec3(0.2126, 0.7152, 0.0722)).div(-LIFT.over)).mul(LIFT.most).add(1)); // shade opened as in the game
   look.fragmentNode = renderOutput(vec4(opened, 1), THREE.ACESFilmicToneMapping, THREE.SRGBColorSpace);
   // Shown and saved from the same bytes, read back a few times a second: the tracer's own canvas is never put on the page.
   const shown = Object.assign(document.createElement('canvas'), { width, height }), paper = shown.getContext('2d'); let reading = false, stale = true, last = 0;
