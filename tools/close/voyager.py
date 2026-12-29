@@ -178,6 +178,7 @@ def paint(p):  # blue, white from the water down, its edge rising to the stem; b
 
 def voyager():
     m = Vessel('voyager'); m.font = SERIF; lines(m); cabin(m); wheelhouse(m); fittings(m); flat = lambda c, r=0.4, k=0.0: (lambda p: (c, r, k, 0.0))
+    m.cut('hull', lambda p: p.z - 0.11 - soft(p.x, 11.5, 15) * 0.12, lambda p: p.z + 0.075)
     return m.done({'hull': paint, 'blue': L.gloss(BLUE, 0.2, 0.2, 0.08), 'white': L.gloss((0.74, 0.75, 0.74), 0.22, 0.06, 0.06, (0.4, 0.4, 0.38)), 'inside': L.gloss((0.62, 0.63, 0.61), 0.4, 0.2, 0.05), 'deck': lambda p: p.worn((0.20, 0.215, 0.21), 0.85, p.m('MULTIPLY', p.noise(220, 2), 0.0009), (0.13, 0.135, 0.13), much=0.12),
         'cap': L.gloss((0.052, 0.022, 0.017), 0.3, 0.3, 0.1, (0.2, 0.14, 0.11), 0.3), 'room': flat((0.075, 0.07, 0.062), 0.8), 'pew': flat((0.03, 0.013, 0.01), 0.6), 'slat': L.gloss((0.085, 0.034, 0.024), 0.3, 0.4, 0.1, (0.24, 0.15, 0.1), 0.4), 'red': L.gloss((0.42, 0.018, 0.022), 0.2, 0.3, 0.1, (0.3, 0.1, 0.09), 0.3), 'green': flat((0.0, 0.16, 0.06), 0.2), 'glass': lambda p: (p.mix(p.ramp(p.noise(1.2, 3), 0.4, 0.7), (0.012, 0.016, 0.018), (0.035, 0.042, 0.045)), 0.04, 0.0, 0.0),
         'frame': flat((0.5, 0.52, 0.52), 0.4, 0.7), 'black': L.rubber, 'dark': flat((0.008, 0.009, 0.01), 0.7), 'seam': flat((0.004, 0.02, 0.05), 0.6), 'step': L.grey, 'metal': L.galv, 'cream': L.gloss((0.62, 0.58, 0.47), 0.2, 0.2, 0.1), 'orange': L.gloss((0.72, 0.06, 0.012), 0.1, 0.35, 0.05, rough=0.45), 'tape': flat((0.7, 0.71, 0.7), 0.25), 'buoy': L.gloss((0.74, 0.035, 0.03), 0.2, 0.3, 0.0, rough=0.35),
