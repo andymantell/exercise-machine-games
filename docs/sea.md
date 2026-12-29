@@ -16,6 +16,7 @@ Owned by the sea thread. The contract with boats and scenery is in [conventions.
 | `hull.js` | what the water does to a hull |
 | `kelvin.js`, `wake.js` | wakes from ship-wave theory, laid along each boat's track; oars' puddles |
 | `spray.js` | drops off blades and bows, seas bursting on the rocks, spindrift |
+| `burst.js` | the big bursts on the rocks, for machines with graphics to spare (`mid` and `high`) |
 | `stream.js` | the tidal stream among the islands |
 | `conditions.js` | the presets, and any sea as a word for a web address (`?sea=as:...`) |
 | `live.js` | the weather and sea off Scilly now, from the Met Office |
@@ -55,6 +56,12 @@ than its 15 m cells. From it come, their sizes set by eye unless said:
 - bursts (`spray.js`): when a crest reaches a steep rock, water is thrown as high as Hunt's (1959) run-up rule gives for that
   wave and slope, times how well that spot throws it (fixed for each spot) and some luck for each wave, 38 m at most.
   Each puff is thrown once and then falls and blows downwind by itself on the graphics card.
+- on `mid` and `high` any burst over 3 m is a cloud of 4000 or 12,000 lumps (`burst.js`): heavy water, fingers of drops and mist, placed by the
+  graphics card from when the burst began, so the processor only writes a line in a table. It slides over the rock it lands on (a 32 x 32
+  map of the land under each burst), is shaded by the water between it and the sun (drawn first from the sun, in four layers of depth) and is
+  added up in a picture of its own. 48 at once; the largest and nearest win. What it looks like is by eye, against gale photographs taken from
+  Tresco's north shore. Cameras for those, with `tools` stills at 3:2: eye -1488.9,13.55,-6561 to -1407.42,13.5,-6618.97 at 3.47 degrees
+  (Round Island) and -1531,14.5,-6540.4 to -1464,13.8,-6614.6 at 4.11 (Men-a-vaur). Not timed on a real graphics card yet.
 
 **Spindrift** blows off breaking crests from about 9 m/s of wind.
 
@@ -226,6 +233,10 @@ the water, and left out of the picture the water refracts.
 Things seen through d metres of air keep exp(-3.912 d / visibility) of their light (Koschmieder), on land and sea alike (`src/app/air.js`, which changes three.js's own fog). The air
 glows towards the sun: the sky just above the horizon is split into an even part and a part that follows how haze throws light forward. The picture's exposure opens as the light falls,
 to 2.4 times at most (`light()` in `sky.js`); how far is judged by eye.
+
+Fair weather has 55 km of visibility. That is the middle of 79 dated Flickr photographs of the islands lined up with the land (2026-12-29): the darkest things in each were read in steps of
+distance, from the laser survey, against the sky just above the horizon. Half of the photographs lie between 35 and 117 km. They were taken on days people like to photograph, and some were edited
+for contrast. The rough sea's 28 km and the gale's 22 km are guesses.
 
 ## The tide on the move
 

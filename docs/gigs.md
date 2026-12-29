@@ -35,6 +35,12 @@ The photographs are copyright and were looked at only. Nothing in the game is ta
 - Dolphin's present paint (bluer grey, bright blue rail, white letters shadowed in blue) and Galatea's (navy, varnished top
   plank, thin roman letters) are from Andy's own photographs, which are not in the repository. The year Dolphin changed is
   not known: after 2010, drawn from 2011.
+- Czar's present paint (white top plank over a navy line, leaning roman letters) is from one of Andy's photographs, undated:
+  drawn from 2011, a guess.
+- **Visitors.** Tearaway and Trenya are from Andy's photographs of them off Scilly. Their clubs, builders and years were not
+  found, and neither is in the [2019](https://www.gigrower.co.uk/wp-content/uploads/2019/05/19_final_results.pdf) or
+  [2026](http://www.wpgc.uk/uploads/1/2/9/6/129648054/2026_wpgc_results.pdf) championship results. The player can choose
+  them from 2011 (a guess); they never join the islands' own field.
 - Name lettering follows the photographs in place, size, colour and kind. The roman and italic names are outlines made by
   `tools/gigs/names.py` from open typefaces, so every machine draws the same letters. Men-a-Vaur's (rounded, lower case) and
   Emperor's (uncial) are stood in for by the nearest plain letter.
