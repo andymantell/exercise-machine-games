@@ -128,7 +128,31 @@ def punt():  # an old open boat, its bow standing up out of the grass and its st
     for s in (1.02, 1.95): w = b(s) - 0.02; m.sheet([[at(s + d, -w, top(s) - 0.17), at(s + d, w, top(s) - 0.17)] for d in (0, 0.2)], 'rail', 0.024)  # thwarts
     for s in (0.62, 0.9, 1.2, 1.5, 1.8): m.tube([V(p) for p in section(s, 0.02)[1:-1]], 0.011, 'inside', 5)  # ribs
     return m.done({'shell': L.gloss((0.2, 0.172, 0.172), 0.3, 0.6, 0.6, (0.3, 0.26, 0.23), 0.75), 'inside': L.inside((0.52, 0.45, 0.39), 0.5), 'rail': L.silver(0.35)})
-ALL = {f.__name__: f for f in (pot, tub, bucket, trough, buoy, portbuoy, coil, hank, sacks, block, baulk, canoe, punt)}
+def ivy():  # ivy and bramble up the foot of a wall: 1.8 m of it along x, the wall at y = 0, growing out towards -y and thinning to runners at the top. For any old wall; its shape is made up
+    m, r = Model('ivy'), random.Random(12); LONG = 1.8
+    high = lambda x: 0.5 + 0.62 * math.sin(math.pi * min(1, max(0, x / LONG))) ** 0.7 + 0.2 * math.sin(x * 5.1 + 1) + 0.1 * math.sin(x * 13); out = lambda x, z: (0.1 + 0.3 * max(0, 1 - z / high(x)) ** 0.8) * (0.75 + 0.2 * math.sin(x * 7 + z * 5) + 0.12 * math.sin(x * 17 - z * 11)) * min(1, 5 * x / LONG + 0.35, 5 * (1 - x / LONG) + 0.35)
+    m.sheet([[(x, -0.62 * out(x, z * high(x) * 0.94), z * high(x) * 0.94 - 0.1) for z in np.linspace(0, 1, 9)] for x in np.linspace(0.05, LONG - 0.05, 19)], 'dark')
+    for k in range(7):  # runners feeling their way up the stones
+        x = r.uniform(0.2, LONG - 0.2); z = high(x) * 0.8; pts = [(x, -0.04, z)]
+        for i in range(6): x += wave(r, 0.09); z += r.uniform(0.04, 0.13); pts.append((x, -0.025, z))
+        m.tube(pts, 0.004, 'stem', 5)
+        for q in pts[1:]: leaf(m, r, q[0] + wave(r, 0.04), q[1] - 0.02, q[2] + wave(r, 0.03), 0.05)
+    n = 0
+    while n < 1750:
+        x, t = r.uniform(-0.04, LONG + 0.04), r.random() ** 0.85; z = t * high(x)
+        leaf(m, r, x, -out(x, z) * r.uniform(0.72, 1.08) - 0.01, z + 0.02, r.uniform(0.045, 0.085)); n += 1
+    return m.done({'dark': L.under, 'stem': L.timber, 'leaf': L.leaf})
+def leaf(m, r, x, y, z, size):  # one leaf of five points, folded a little along its rib, hanging out and down
+    f = V((wave(r, 0.7), -1, r.uniform(0.0, 0.95))).normalized(); d = V((wave(r, 0.8), 0, -1)); d = (d - f * d.dot(f)).normalized(); s = d.cross(f); o = V((x, y, z)); at = lambda a, b, c: o + s * a * size + d * b * size + f * c * size
+    rib = [at(0, -0.45, 0), at(0, 0.1, -0.1), at(0, 0.62, 0.02)]
+    for q in (-1, 1): edge = [at(q * 0.42, -0.5, 0.08), at(q * 0.52, 0.02, 0.12), at(q * 0.16, 0.3, 0.02)]; m.sheet([rib, edge], 'leaf', flip=q < 0, smooth=False)
+def can():  # a plastic fuel can, faded red
+    m = Model('can'); W, D, H = 0.17, 0.095, 0.33; prof = rounded(W, D, 0.03, 4); rows = [[(0, 0, 0)] * len(prof)]
+    for z, k in ((0, 0.9), (0.012, 1), (0.1, 1), (0.108, 0.975), (0.122, 0.975), (0.13, 1), (0.22, 1), (0.228, 0.975), (0.242, 0.975), (0.25, 1), (0.29, 0.97), (0.315, 0.8), (H, 0.6)): rows.append([(x * k, y * k, z) for x, y in prof])
+    m.sheet(rows + [[(0, 0, H)] * len(prof)], 'skin', flip=True); m.tube([(-0.09, 0, H - 0.02), (-0.075, 0, H + 0.045), (-0.02, 0, H + 0.055), (0.05, 0, H + 0.045), (0.065, 0, H - 0.01)], 0.014, 'skin', 8)
+    m.turned([(-0.03, 0.032), (0.0, 0.032), (0.002, 0.026), (0.03, 0.026), (0.034, 0.022), (0.034, 0.0)], (0.12, 0, H - 0.02), V((0.45, 0, 1)).normalized(), 'cap', 16)
+    return m.done({'skin': L.plastic, 'cap': L.dullblack})
+ALL = {f.__name__: f for f in (pot, tub, bucket, trough, buoy, portbuoy, coil, hank, sacks, block, baulk, canoe, punt, ivy, can)}
 def inside_out(o):  # which of the faces first met from around it have their backs to the eye: they would bake dark
     bpy.context.view_layer.update(); dg = bpy.context.evaluated_depsgraph_get(); bad = n = 0; c = sum((V(p) for p in o.bound_box), V()) / 8; size = max(o.dimensions)
     for i in range(400):
