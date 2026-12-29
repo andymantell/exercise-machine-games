@@ -47,6 +47,9 @@ const BEACHED = [
 const BESIDE = [[0xe2391f, 2014.1, -5948.7, 1.7], [0x2f69ad, 2009.7, -5949.7, 1.52], [0x58b83a, 2008.4, -5950.9, 1.35], [0xf0a81c, 2002.0, -5950.7, 1.63], [0xf0a81c, 1996.2, -5952.4, 1.5], [0xf0bd1c, 2000.8, -5949.0, 1.68], [0xee7a28, 1994.6, -5953.0, 1.4], [0x8cc6ea, 1972.5, -5946.8, 1.58], [0xf4f4f0, 1970.8, -5945.0, 1.72], [0xf0bd1c, 1952.0, -5948.3, 1.5], [0xee5a28, 1950.8, -5949.9, 1.55]];
 // The orange earth cliff at the beach's east end, in lengths of 10 m along the edge in the laser survey: the foot of each, which way it runs, its ground.
 const CLIFF = [[2151.2, -5886.1, -2.356, 4.58], [2157.0, -5879.8, -2.338, 4.32], [2162.8, -5873.6, -1.925, 4.15], [2165.0, -5865.1, -1.7, 3.58], [2162.6, -5856.4, -1.566, 3.78], [2164.7, -5847.9, -1.595, 3.77], [2164.7, -5839.3, -1.617, 3.66], [2163.3, -5830.3, -1.752, 3.37], [2167.8, -5822.4, -1.905, 3.1], [2169.5, -5813.8, -1.933, 2.86]];
+// Boats laid up along the hedge at the end of the cricket field by Par Beach, most of them under blue covers, off the aerial photograph (P54): name, the middle of each, which way it points, its length, its cover's colour.
+const PARKED = [['cloaked', 3036.6, -5315.5, 1.15, 4.3, 0x1f7fd0], ['cloaked', 3033.6, -5321.0, 0.95, 4.3, 0x2a86d6], ['cloaked', 3040.4, -5321.6, 0.2, 4.3, 0x8fa9c0], ['white', 3034.2, -5328.4, 0.3, 4.4], ['cloaked', 3028.2, -5327.2, 0.7, 4.3, 0x9fb4c4], ['cloaked', 3027.2, -5334.0, 0.45, 4.3, 0xd9dcdc],
+  ['cloaked', 3018.6, -5341.0, 1.0, 4.3, 0xc9ccc9], ['cloaked', 3004.6, -5359.5, 0.5, 4.3, 0x1f8ae0], ['clinker', 3038.6, -5338.6, -0.65, 5]];
 const BLUE = 0x2272b4, ORANGE = 0xee7a3c, RED = 0xd4574e, PALE = 0xf2ece0, RUSTY = 0xa07a62;
 const GEAR = [ // fishing gear behind the boats, solved from the same photograph: name, x, z, which way it points, how far off the ground, its size, its colour
   ['block', 2996.3, -5248.95, 0.12], ['block', 2996.25, -5248.28, 0.16, -0.08], ['block', 2996.05, -5247.58, 0.14, -0.05], ['block', 2997.35, -5247.75, 0.95, -0.12, 1, RUSTY], ['block', 2997.98, -5246.87, 0.95, -0.12, 1, RUSTY],
@@ -57,6 +60,7 @@ const GEAR = [ // fishing gear behind the boats, solved from the same photograph
   ['buoy', 2999.1, -5244.35, 0.8, 0.3, 1.2, RED], ['buoy', 2999.45, -5244.05, 2.2, 0, 1.25, RED], ['buoy', 2999.95, -5244.6, 4, 0, 1.2, PALE], ['buoy', 2997.45, -5243.15, 1, 0, 1, PALE], ['buoy', 2998.0, -5243.75, 3, 0, 1, ORANGE], ['buoy', 2997.75, -5243.45, 5, 0, 0.8, RED], ['buoy', 2996.9, -5248.3, 2.6, 0.95, 0.7, 0xf4a21c],
   ['buoy', 3000.2, -5243.5, 0.4, 0, 0.8, ORANGE], ['buoy', 3000.5, -5243.9, 2, 0, 0.7, PALE], ['buoy', 2996.0, -5249.6, 1.4, 0, 0.8, ORANGE], ['buoy', 3001.8, -5237.7, 0.9, 0, 1.2, 0xf0562c],
   ['baulk', 3001.84, -5250.42, 1.74, 0, 0.82], ['baulk', 3001.74, -5246.33, 0.755, 0, 1.12], ['baulk', 3001.6, -5246.0, 0.72, 0, 0.9], ['baulk', 3001.34, -5243.39, 2.2, 0, 0.55], ['canoe', 3000.6, -5241.75, 0.23, 0.05, 1, 0x3a9cd6], ['punt', 3003.2, -5240.35, 1.888],
+  ['axle', 3023.0, -5267.4, 0.5],
   ['ivy', 3017.38, -5255.72, 0.5386, 0, 0.62], ['ivy', 3020.39, -5253.92, 0.5386, 0, 0.55], ['ivy', 3021.85, -5253.05, 0.5386, 0, 0.66], ['ivy', 3022.79, -5252.49, 0.5386, 0, 0.5], ['ivy', 3023.82, -5251.87, 0.5386, 0, 0.68], ['ivy', 3019.54, -5259.61, 2.1094, 0, 0.95], ['can', 3018.5, -5259.5, 0.9, 0, 1, 0xdc9a88], // round the stone shed: along its foot from the hill, on its landward end and the can from the photograph of Dolphin coming out
 ];
 const HEAPS = [ // fishing gear stacked either side of the gap in the dunes below St Martin's campsite, read off a photograph with the old Zetor between them: where a heap lies, its ground, how much that climbs ahead and to its right; and in it each thing's name, how far ahead and to the right its middle is, which way it points from there, how far off the ground, its size, its colour
@@ -108,7 +112,7 @@ export const PLACES = [
   ...GEAR.map(([name, x, z, turn, up = 0, size = 1, tint]) => ({ name, x, z, turn, up, size, tint, long: { baulk: 3.3, canoe: 4.1 }[name] ?? 0 })),
   ...[...KAYAKS, ...BESIDE.map((k) => [...k, 0, 0.6])].map(([tint, x, z, turn, end = 0, pale]) => ({ name: 'kayak', tint, end, pale, turn, long: 3.4, x: x - Math.cos(turn) * Math.cos(end) * 1.7, z: z - Math.sin(turn) * Math.cos(end) * 1.7 })),
   ...TENDERS.map(([x, z, turn]) => ({ name: 'tender', turn, long: 3, pale: 0.35, x: x - Math.cos(turn) * 1.5, z: z - Math.sin(turn) * 1.5 })),
-  ...LAID.map(([name, x, z, turn, long, dye]) => ({ name, x, z, turn, long, dye, pale: 0.35, ...(name === 'drawnpunt' ? { size: long / 4.25 } : {}) })),
+  ...[...LAID, ...PARKED].map(([name, x, z, turn, long, dye]) => ({ name, x, z, turn, long, dye, pale: 0.35, ...(name === 'drawnpunt' ? { size: long / 4.25 } : {}) })),
   ...BEACHED.map(([name, x, z, turn, long, dye]) => ({ name, turn, long, dye, pale: 0.35, x: x - Math.cos(turn) * long / 2, z: z - Math.sin(turn) * long / 2 })),
   ...CLIFF.map(([x, z, turn, y], i) => ({ name: i % 2 ? 'earthcliff2' : 'earthcliff', x, z, turn, y })),
   { name: 'lumber', x: 1951.0, z: -6026.4, turn: 1.2 }, { name: 'groundsheet', x: 1954.6, z: -6034.1, turn: 0.5, size: 1.35 }, { name: 'kayak', tint: 0x4f8fd8, x: 1966.0, z: -6030.2, turn: 0.4, long: 3.4 },
