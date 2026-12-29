@@ -46,6 +46,16 @@ class Vessel(Model):
         for o in self.parts[first:]: n = len(vs); vs += [v.co.copy() for v in o.vertices]; fs += [[n + i for i in p.vertices] for p in o.polygons]
         return BVHTree.FromPolygons(vs, fs)
 
+def frame(m, c, r, bar=None, mat='frame'):  # a window of any four corners, bottom left first as seen from outside: glass, seal, and a pale frame
+    c = [V(p) for p in c]; n = (c[1] - c[0]).cross(c[3] - c[0]).normalized(); mid = sum(c, V((0, 0, 0))) / 4
+    def ring(g, z):
+        out = []
+        for i in range(4):
+            p, a, b = c[i], (c[i - 1] - c[i]).normalized(), (c[(i + 1) % 4] - c[i]).normalized(); k = p - (a + b) * g; rr = max(0.005, r + g); s, e = k + a * rr, k + b * rr; out += [s * (1 - t) ** 2 + k * 2 * t * (1 - t) + e * t * t + n * z for t in np.linspace(0, 1, 6)]
+        return out
+    close = lambda q: q + q[:1]; m.slab(ring(0.004, 0.003), n * 0.004, 'glass', 0); m.sheet([close(ring(g, z)) for g, z in ((-0.01, 0.006), (-0.01, 0.012), (0.004, 0.014))], 'black'); m.sheet([close(ring(g, z)) for g, z in ((0.0, 0.008), (0.002, 0.02), (0.012, 0.024), (0.03, 0.022), (0.036, 0.0))], mat)
+    if bar: a, b = c[0].lerp(c[1], bar), c[3].lerp(c[2], bar); m.beam(a + n * 0.014, b + n * 0.014, 0.035, 0.02, mat, n)
+
 def lifebuoy(m, at, turn=0.0, axis=(0, 0, 1)):  # 30 inches across: orange, four white bands, a grab line. axis: the way it faces
     c = V(at); q = V((0, 0, 1)).rotation_difference(V(axis)).to_matrix() @ Matrix.Rotation(turn, 3, 'Z'); R, r = 0.29, 0.056; n = 48
     m.sheet([[c + q @ V((math.cos(a) * (R + r * 1.25 * math.cos(b)), math.sin(a) * (R + r * 1.25 * math.cos(b)), r * math.sin(b))) for b in np.linspace(0, 2 * math.pi, 15)] for a in np.linspace(0, 2 * math.pi, n + 1)], 'orange', face=lambda i, j: 'tape' if (i + 3) % 12 < 2 else 'orange', flip=True)

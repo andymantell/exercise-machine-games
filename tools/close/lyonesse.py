@@ -68,15 +68,6 @@ def tyre(m, at, r, w, axis):  # a worn tyre with nothing in it
 
 TOP = 3.72
 FOOT, HEAD = [(10.83, 1.88), (12.98, 1.38)], [(10.83, 1.88), (13.58, 1.08)]
-def frame(m, c, r, bar=None, mat='frame'):  # a window of any four corners, bottom left first as seen from outside: glass, seal, and a pale frame
-    c = [V(p) for p in c]; n = (c[1] - c[0]).cross(c[3] - c[0]).normalized(); mid = sum(c, V((0, 0, 0))) / 4
-    def ring(g, z):
-        out = []
-        for i in range(4):
-            p, a, b = c[i], (c[i - 1] - c[i]).normalized(), (c[(i + 1) % 4] - c[i]).normalized(); k = p - (a + b) * g; rr = max(0.005, r + g); s, e = k + a * rr, k + b * rr; out += [s * (1 - t) ** 2 + k * 2 * t * (1 - t) + e * t * t + n * z for t in np.linspace(0, 1, 6)]
-        return out
-    close = lambda q: q + q[:1]; m.slab(ring(0.004, 0.003), n * 0.004, 'glass', 0); m.sheet([close(ring(g, z)) for g, z in ((-0.01, 0.006), (-0.01, 0.012), (0.004, 0.014))], 'black'); m.sheet([close(ring(g, z)) for g, z in ((0.0, 0.008), (0.002, 0.02), (0.012, 0.024), (0.03, 0.022), (0.036, 0.0))], mat)
-    if bar: a, b = c[0].lerp(c[1], bar), c[3].lerp(c[2], bar); m.beam(a + n * 0.014, b + n * 0.014, 0.035, 0.02, mat, n)
 def cabin(m):
     m.box((10.84, 11.0), (-1.86, 1.86), (D, TOP - 0.02), 'paint', 0.004)
     for q in (1, -1):

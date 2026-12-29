@@ -13,6 +13,8 @@ import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { mirror } from './close.js';
 import { board } from '../boats/ferries/passengers.js';
 import { BOATS, Shout } from './shout.js';
+import { fling } from '../boats/spray.js';
+import { BUOY, CLEAR as OFF_AMBULANCE } from '../boats/ambulance/calls.js';
 
 export const MOORING = { x: 408.1, z: -1045.1 }; // OpenStreetMap node "RNLI", an orange buoy, placed from the air
 export const LONG = 17.3, LEAD = 2.5, CLEAR = 42; // m: the boat; from her stem to the middle of the buoy; what others keep from the buoy
@@ -57,7 +59,7 @@ export const sternAt = (turn) => ({ x: MOORING.x - Math.cos(turn) * (LONG + LEAD
 
 // Where a boat bound for x, z should go to keep outside her swing.
 export function aroundLifeboat(x, z, year, all = false) {
-  const rings = [{ ...MOORING, clear: CLEAR, from: FROM }, ...VISITORS.map((b) => ({ ...b, x: b.x - (Math.cos(b.turn) * b.long) / 2, z: b.z - (Math.sin(b.turn) * b.long) / 2 }))];
+  const rings = [{ ...MOORING, clear: CLEAR, from: FROM }, { ...BUOY, clear: OFF_AMBULANCE, from: 2003 }, ...VISITORS.map((b) => ({ ...b, x: b.x - (Math.cos(b.turn) * b.long) / 2, z: b.z - (Math.sin(b.turn) * b.long) / 2 }))];
   for (let i = 0; i < 8; i++) for (const c of rings) { // the rings overlap, so out of one can be into another
     const dx = x - c.x, dz = z - c.z, d = Math.hypot(dx, dz) || 1e-6; if ((all || (year >= c.from && year <= (c.to ?? Infinity))) && d < c.clear) { x = c.x + (dx * c.clear) / d; z = c.z + (dz * c.clear) / d; }
   }
@@ -107,19 +109,6 @@ export async function createLifeboat(ctx) {
     lamp.add(glow, new THREE.Mesh(new THREE.SphereGeometry(0.085, 12, 8), new THREE.MeshBasicMaterial({ color: new THREE.Color(0.6, 1.6, 9), fog: false }))); if (light) { lamp.position.set(...light); out.add(lamp); }
     const { long, beam, draught } = BOATS[b.name]; b.own.add(out);
     return { out, lamp, hull: { position: new THREE.Vector3(), velocity: new THREE.Vector3(), heading: 0, speed: 0, yawRate: 0, pitch: 0, plunge: 0, length: long, beam, draught }, owed: 0 };
-  };
-  // Water thrown off her: sheets from under her shoulders, falling away on each side, and what her propellers throw up astern. Rates, speeds and sizes are by eye.
-  const fling = (r, { long, beam }, q, dt, sea, eye) => {
-    const { spray } = sea, { position: p, heading: h, velocity: w } = r.hull, R = Math.random, far = Math.hypot(p.x - eye.x, p.z - eye.z); if (!spray || q < 0.05 || far > 900) return;
-    const fx = Math.sin(h), fz = Math.cos(h), y = p.y, throw_ = (a, o, out, up, on, size, life, kind) => spray.emit(p.x + fx * a - fz * o, y + 0.15, p.z + fz * a + fx * o, w.x * on - fz * out, up, w.z * on + fx * out, size, life, kind, R() * dt);
-    r.owed += dt * 620 * q * (0.35 + 0.65 * spray.rich) * (far > 350 ? 0.5 : 1);
-    for (; r.owed >= 1; r.owed--) {
-      const side = R() < 0.5 ? -1 : 1, k = R(), a = long * (0.27 - 0.5 * k), o = side * beam * (0.3 + 0.16 * Math.min(1, k * 2)), hard = (1 - 0.55 * k) * (0.6 + 0.4 * q), kind = R();
-      if (R() < 0.24) throw_(-long * 0.5 - 1 - R() * 3, (R() - 0.5) * beam * 0.75, (R() - 0.5) * 1.5, (1.2 + 2.6 * R()) * q, 0.25, 0.35 + 0.5 * R(), 0.8 + 0.6 * R(), kind < 0.6 ? 2 : 1);
-      else if (kind < 0.5) throw_(a, o, side * (2.6 + 4 * R()) * hard, (2 + 4 * R()) * hard, 0.42, 0.35 + 0.55 * R(), 0.9 + 0.7 * R(), 2);
-      else if (kind < 0.72) throw_(a, o, side * (2.5 + 3 * R()) * hard, (2.2 + 4 * R()) * hard, 0.35, 0.4 + 0.6 * R(), 1 + 1 * R(), 1);
-      else throw_(a, o, side * (2.5 + 5 * R()) * hard, (2 + 4.5 * R()) * hard, 0.45, 0.015 + 0.025 * R(), 1.4, 0);
-    }
   };
   const berths = [{ name: 'lifeboat', title: "St Mary's lifeboat", from: FROM }, { name: 'mooring', title: 'lifeboat mooring', from: FROM }, ...VISITORS.filter((b) => visiting(b, ctx.query))];
   const things = berths.map((berth) => {

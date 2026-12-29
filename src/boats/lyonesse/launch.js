@@ -1,5 +1,5 @@
 // Puts Lyonesse Lady on the water: at her berth inside St Mary's Quay, or out on her round when the day and hour say so (round.js).
-// createLyonesse(ctx, sea) -> { group, hull, begin({ year, date, time, level }), update(dt, t, others) }. ?lyonesse=off, or a time of day such as 08:35 that puts her where she would be then.
+// createLyonesse(ctx, sea) -> { group, hull, begin({ year, date, time, level }), update(dt, t, others), idle(seconds) }. ?lyonesse=off, or a time of day such as 08:35 that puts her where she would be then.
 import * as THREE from 'three';
 import { LAUNCHES } from './index.js';
 import { round, departures, enough, BERTHS } from './round.js';
@@ -38,5 +38,6 @@ export function createLyonesse(ctx, sea) {
     group.position.set(p.x, motion.heave.x, p.z); group.quaternion.setFromEuler(turn.set(motion.pitch.x, p.heading, motion.roll.x));
     hull.velocity.set(p.vx * way, motion.heave.v, p.vz * way); Object.assign(hull, { heading: p.heading, yawRate: p.yawRate * way, speed: p.speed * way });
   };
-  return { group, hull, begin, update };
+  const idle = (seconds) => !on || starts.every((s) => s * 60 > clock + seconds || s * 60 + trip.ends < clock); // she stays at the quay that long
+  return { group, hull, begin, update, idle };
 }
