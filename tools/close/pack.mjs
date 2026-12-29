@@ -42,7 +42,11 @@ for (const name of process.argv.slice(3)) {
   }
   for (let j = 0; j < n.length; j++) { const l = Math.hypot(nor[j * 3], nor[j * 3 + 1], nor[j * 3 + 2]) || 1; for (let q = 0; q < 3; q++) { nor[j * 3 + q] /= l; col[j * 3 + q] /= n[j]; } }
   const pp = new Float32Array(pos), at = new Float32Array(n.length * 6); for (let j = 0; j < n.length; j++) for (let q = 0; q < 3; q++) { at[j * 6 + q] = nor[j * 3 + q]; at[j * 6 + 3 + q] = col[j * 3 + q]; }
-  const [few, error] = MeshoptSimplifier.simplifyWithAttributes(idx, pp, 3, at, 6, [0.3, 0.3, 0.3, 0.8, 0.8, 0.8], null, LITE * 3, 0.05, ['Prune', 'Permissive']);
+  const seen = new Map(), keep = new Uint8Array(n.length); // 2: where two colours of paint meet, the line between them stays where it is (meshopt_SimplifyVertex_Protect)
+  if (PAINTED) { const spot = (j) => [0, 1, 2].map((q) => Math.round(pos[j * 3 + q] * 2000)).join(), same = (a, b) => [0, 1, 2].every((q) => Math.abs(col[a * 3 + q] ** (1 / 2.2) - col[b * 3 + q] ** (1 / 2.2)) < 0.2);
+    for (let j = 0; j < n.length; j++) { const k = spot(j); if (!seen.has(k)) seen.set(k, []); seen.get(k).push(j); }
+    for (const at of seen.values()) if (at.some((j) => !same(j, at[0]))) for (const j of at) keep[j] = 2; }
+  const [few, error] = MeshoptSimplifier.simplifyWithAttributes(idx, pp, 3, at, 6, [0.3, 0.3, 0.3, 0.8, 0.8, 0.8], PAINTED ? keep : null, LITE * 3, 0.05, ['Prune', 'Permissive']);
   const used = new Map(), ix = few.map((v) => { if (!used.has(v)) used.set(v, used.size); return used.get(v); }), from = [...used.keys()], pick = (a) => new Float32Array(from.flatMap((v) => [a[v * 3], a[v * 3 + 1], a[v * 3 + 2]]));
   const d = new Document(), b = d.createBuffer(), acc = (a, t) => d.createAccessor().setType(t).setArray(a).setBuffer(b);
   const p = d.createPrimitive().setIndices(acc(new Uint32Array(ix), 'SCALAR')).setAttribute('POSITION', acc(pick(pos), 'VEC3')).setAttribute('NORMAL', acc(pick(nor), 'VEC3')).setAttribute('COLOR_0', acc(pick(col), 'VEC3')).setMaterial(d.createMaterial('lite').setRoughnessFactor(0.6).setMetallicFactor(0));
