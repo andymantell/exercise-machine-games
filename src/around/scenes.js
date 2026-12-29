@@ -4,7 +4,7 @@
 //   long        s from start to end at the speed it plays
 //   ready(u)    whether it can be shown at u, 0 at its start to 1 at its end; it waits there until it can. done: 0 to 1, how much is ready
 //   show(u)     puts it so, every frame; returns what to say: { big, small }
-//   close()     puts the world back
+//   close()     puts the world back, all but the sea: the menu's weather, tide and time come back by themselves (weather.js)
 // world: { sea, ships(on) }, and whatever else a scene comes to need from main.js.
 import { DATUM } from '../race/when.js';
 
@@ -23,12 +23,12 @@ export function tideWords(level) {
 const tide = {
   id: 'tide', name: 'Lowest to highest tide', about: 'The sea rises from the lowest it has been on record to the highest, in one minute. Fly anywhere while it does.',
   open({ sea, ships }) {
-    const was = sea.conditions, t = sea.tides({ low: LOWEST_EVER.level, high: HIGHEST_EVER.level });
+    const t = sea.tides({ low: LOWEST_EVER.level, high: HIGHEST_EVER.level });
     ships(false); // there would be no water under them for the first half
     return {
       long: 60, ready: (u) => t.ready(levelAt(u)), get done() { return t.done; },
       show(u) { const level = levelAt(u); t.set(level); return tideWords(level); },
-      close() { ships(true); return sea.setConditions(was); },
+      close() { ships(true); },
     };
   },
 };

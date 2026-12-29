@@ -14,12 +14,12 @@ import { createLyonesse } from './boats/lyonesse/launch.js';
 import { createAmbulance } from './boats/ambulance/launch.js';
 import { Course, TRAINING } from './race/courses.js';
 import { PacedCrew, fieldWatts, matchUp, seeded } from './race/field.js';
-import { dayWords } from './race/when.js';
+import { dayWords, raceDay } from './race/when.js';
 import { Race } from './race/race.js';
 import { Crews, GigRig, kitFor } from './race/crew.js';
 import { Marks } from './race/marks.js';
 import { createSpectators } from './race/spectators.js';
-import { hullColour, ordinal, raceMenu, raceStrip, resolve, resultHtml, setLive } from './race/ui.js';
+import { hullColour, ordinal, raceMenu, raceStrip, resolve, resultHtml, seaOf, setLive } from './race/ui.js';
 import { ConnectPanel, driveMachine } from './trainers/index.js';
 import { Machine, bindControls } from './game/machine.js';
 import { WaterSound } from './game/sound.js';
@@ -336,18 +336,24 @@ async function start() {
   // Just flying: the gig that lay behind the menu is put away with her crew, and nothing races, until the start screen is wanted again.
   let moored = null;
   const day = () => { const { year, sea: { date, time } } = moored.pick; return { year, date, time }; };
+  let berthed = true, moving = Promise.resolve(); // the Scillonian and Lyonesse Lady at St Mary's quay
   const around = new Around({ fly,
     enter() {
       moored = { fleet, pick: q.has('go') ? resolve(asked) : races.choice() }; $('#intro').hidden = true;
       for (const b of fleet.race.boats) { scene.remove(b.model); sea.removeWake(b.hull); } scene.remove(fleet.crews.group);
       fleet = { player: fleet.player, marks: null, spectators: null, crews: { group: fleet.crews.group, update() {} }, race: { boats: [], course: fleet.race.course, state: 'ready', time: 0, take: () => [], step() {}, update() {} } };
+      return { id: q.has('go') ? asked.sea : races.sea(), conditions: moored.pick.sea };
     },
     leave() {
       fleet = moored.fleet; for (const b of fleet.race.boats) { scene.add(b.model); sea.addWake(b.hull); } scene.add(fleet.crews.group);
       cameras.last = null; $('#intro').hidden = false;
     },
-    // ships: the Scillonian and Lyonesse Lady at St Mary's quay
-    world: { sea, ships: (on) => { const d = on ? day() : { year: 0 }; return Promise.all([scillonian.begin({ ...d, racing: false }), lyonesse.begin({ ...d, level: on ? moored.pick.sea.tide.level : 0 })]); } },
+    weathers: () => [{ id: 'live', name: 'Live now' }, ...Object.entries(CONDITIONS).map(([id, c]) => ({ id, name: c.name }))],
+    world: { sea,
+      // One after another, as a ship still loading would otherwise turn up after she had been sent away.
+      ships: (on) => { if (on !== berthed) { berthed = on; moving = moving.then(() => { const d = on ? day() : { year: 0 }; return Promise.all([scillonian.begin({ ...d, racing: false }), lyonesse.begin({ ...d, level: on ? sea.conditions.tide.level : 0 })]); }).catch((e) => console.error('the ships:', e)); } },
+      find: (id) => raceDay(seaOf(id), { year, water: false }),
+    },
   });
   $('#just-fly').addEventListener('click', () => around.begin());
   const picker = new Picker({ camera, scene, sea, geography, scenery, year: () => year, named: () => [
@@ -361,7 +367,7 @@ async function start() {
     const p = fleet.pick ?? races.choice(), c = sea.conditions, seaId = Object.keys(CONDITIONS).find((k) => CONDITIONS[k].name === c.name) ?? seaWord(c);
     // A tide taken from the clock cannot be had again, so the nearest of the held ones stands in for it.
     const tide = p.tide === 'now' ? (c.tide.level < -1.2 ? 'low' : c.tide.level > 1.2 ? 'high' : 'mid') : p.tide;
-    return new URLSearchParams({ ...(fleet.pick ? { race: p.course.id, level: p.level.id, others: p.others, seed: p.seed } : {}), gig: fleet.player.boat.id, year, sea: seaId, tide, ...(tide === 'day' ? { date: c.date, time: c.time } : {}), ...around.stand(), fly: where(camera).join() });
+    return new URLSearchParams({ ...(fleet.pick ? { race: p.course.id, level: p.level.id, others: p.others, seed: p.seed } : {}), gig: fleet.player.boat.id, year, sea: seaId, tide, ...(tide === 'day' ? { date: c.date.slice(5), time: c.time } : {}), ...around.stand(), fly: where(camera).join() });
   };
   const comments = new Comments({ canvas: renderer.domElement, camera, draw: () => sea.render(scene, camera), picker, time: () => time, about: () => {
     const p = fleet.pick, c = sea.conditions;
@@ -392,7 +398,7 @@ async function start() {
     if (e.code === 'KeyL') { const on = sea.solve(); say(on === null ? 'This machine cannot solve the water' : on ? 'Live water round you' : 'Live water off', 'info'); }
   });
   const spot = q.has('fly') ? q.get('fly').split(',').map(Number) : undefined;
-  if (q.has('around')) around.begin({ place: spot, scene: q.get('scene'), at: q.get('at') }); else if (spot) fly.begin(spot);
+  if (q.has('around')) around.begin({ place: spot, scene: q.get('scene'), at: q.get('at'), height: q.has('height') ? +q.get('height') : null, time: q.get('time') }); else if (spot) fly.begin(spot);
   window.__game = { fly, around, comments, review, ctx, geography, scenery, sea, scillonian, lyonesse, ambulance, machine, controls, frame, get fleet() { return fleet; }, get hull() { return fleet.player.hull; }, finish, get time() { return time; }, get workout() { return workout; } };
   frame();
   window.__ready = true;
