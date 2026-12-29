@@ -15,7 +15,7 @@ or note of Andy's comes here. Only the lines do: `tools/photomap/links.json`.
 
 ## What it keeps
 
-Five collections in the page's own store, read with the artifact tools (`db_list`), and the photos themselves (`read_asset`):
+Six collections in the page's own store, read with the artifact tools (`db_list`), and the photos themselves (`read_asset`):
 
 | Collection | Fields |
 |---|---|
@@ -25,6 +25,7 @@ Five collections in the page's own store, read with the artifact tools (`db_list
 | `links/<photo>_<thing>` | `photo`, `thing`, `label`, `x`, `y`, `note`, `at` |
 | `covers/<photo>` | which buildings a lined-up photo shows, written by `covers.py` (below): `no`, `eye` (the view it was worked out for: the page ignores it if the photo has been lined up again), `things`: by building, how clear its north, east, south and west walls and its roof are, in tenths of a pixel to the metre |
 | `comments/<id>` | a conversation, as in the game: [debug-tools.md](debug-tools.md), "Answering one". `thing`, the building it is about, or null; `on`: `map`, `3d` or `photo`; `photo`, the one that was open; `eye`, the 3D view's camera and what it looked at (x y z each); `box`, what the game has there; `picture`; and on a photo `mark` and `told` (below) |
+| `reviews/<id>` | a place for Andy to look over, tick off or send back: "Andy's review queue" below |
 
 - `thing` is the OpenStreetMap id with its letter, as in `tools/scenery/facts.json` (`w232776301`); `quay:higher-town-quay` for a
   quay; `place:…` for the named landmarks, sea marks, rocks, beaches and hills in `places` of `map.json`; or `spot:X:Z` in game
@@ -42,6 +43,30 @@ Five collections in the page's own store, read with the artifact tools (`db_list
 - `x`, `y` are fractions of the photo's width and height, from the top left.
 
 `links.json` has the same by photo: `{ photo: { asset, w, h, year, things: { thing: [x, y] } } }`.
+
+## Andy's review queue
+
+The last stage of a place (Andy, 2026-12-29): made, critiqued, polished, looked at again, and then Andy sees it beside every photo used and ticks it off. **Only Andy
+ticks.** A place is `reviews/<id>`, `id` being a short name such as `par-beach-yard`:
+
+| Field | |
+|---|---|
+| `title` | what Andy calls it |
+| `photos` | the numbers of **every** photo it was made from, as `[226, 224]` for P226 and P224 |
+| `things` | the ids of its buildings and places, as in `comments` above; may be empty if `eye` is there |
+| `eye` | where the 3D view first looks from, and what at (x y z each, game metres), chosen to show it well |
+| `about` | in a sentence or two, what was built. `left`: what was left out on purpose or guessed |
+| `state` | `ready` for Andy, `back` with Claude, `done` ticked off. Claude writes only `ready` |
+| `at` | when it was last put in the queue, ISO time |
+| `notes` | what was said: `{ <stamp>: { who: 'andy' or 'claude', at, text } }` |
+| `doneAt` | the page's own, when Andy ticked it |
+
+- **To put a place in**: publish the model to the photo map first (its 3D view is what Andy looks at), then `db_write` the document with `state: 'ready'`.
+  `#review-<id>` after the page's address opens it.
+- **Andy sends one back** with words, comments marked on its photos, or both: `state` becomes `back`, the words are the last of `notes`, and Claude is woken once, naming the
+  place. The comments that went with it have `told` set to the time in the message; answer those in themselves, as below.
+- **To answer**: fix it, publish it, then `update` with `state: 'ready'`, a new `at` and a note in `notes` (`who: 'claude'`) saying what changed. Leave Andy's notes there.
+- A tick is not announced: read `state`. Andy can put a ticked place back in the list.
 
 ## Comments on photos
 

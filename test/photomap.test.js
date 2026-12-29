@@ -4,6 +4,7 @@ import { angleOf, holds, levelWords, paneAngle, photoAngle, readCamera, seaOf, t
 import { gather, reach, sidesOf, tally, words } from '../tools/photomap/page/covers.js';
 import { crop, twinOf, wantK } from '../tools/photomap/page/marks.js';
 import { readPlace } from '../tools/photomap/page/places.js';
+import { heap, notesOf, photosOf } from '../tools/photomap/page/reviews.js';
 
 // A JPEG's opening, with what a drone writes: made here, as no photo of Andy's goes in the repo.
 function drone() {
@@ -94,4 +95,13 @@ test('a comment shows its mark with something round it, and never past the edge 
   }
   const all = crop({ x: 0, y: 0, w: 1, h: 1 }, p); assert.ok(all.w >= p.w && all.h >= p.h);
   const fit = 0.25; assert.equal(wantK({ x: 0, y: 0, w: 1, h: 1 }, p, [800, 600]), fit); assert.equal(wantK({ x: 0.5, y: 0.5, w: 0.01, h: 0.01 }, p, [800, 600]), fit * 3);
+});
+
+test('the review queue: the longest waiting first, and every photo found by its number', () => {
+  const all = [{ id: 'a', at: '2', state: 'ready' }, { id: 'b', at: '1' }, { id: 'c', at: '0', state: 'back' }, { id: 'd', state: 'done', doneAt: '3' }, { id: 'e', state: 'done', doneAt: '4' }];
+  assert.deepEqual(['ready', 'back', 'done'].map((h) => heap(all, h).map((r) => r.id).join('')), ['ba', 'c', 'ed']);
+  const photos = new Map([['x', { no: 226 }], ['y', { no: 224 }]]);
+  assert.deepEqual(photosOf({ photos: [224, 'P226', 224, 9] }, photos), [['y', 'x'], ['P9']]);
+  assert.deepEqual(photosOf({}, photos), [[], []]);
+  assert.deepEqual(notesOf({ notes: { b: { at: '2', text: 'two' }, a: { at: '1', text: 'one' } } }).map((n) => n.text), ['one', 'two']);
 });
