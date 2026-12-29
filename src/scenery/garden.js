@@ -73,6 +73,19 @@ const PLANTS = {
       }
     }
   },
+  // A root crop: big crinkled leaves on pale stalks, standing at the heart and lying over at the outside, the oldest yellowing.
+  beet(m, x, y, z, size, seed, fine) {
+    const n = fine ? 18 : 5, greens = [0x3a5f2a, 0x47702f, 0x2f5226, 0x557c38].map(flat), rib = flat(0xa9bd7c);
+    for (let i = 0; i < n; i++) {
+      const q = rand(seed + i), k = (i + 0.5) / n, a = i * 2.39996 + seed + q * 0.5, c = Math.cos(a), s = Math.sin(a), long = size * (0.8 + 0.45 * q), wide = long * (0.19 + 0.09 * rand(seed + i * 3)) * (fine ? 1 : 1.5), look = i === n - 1 && rand(seed) < 0.35 ? flat(0xb5a53e) : greens[(i + (seed * 10 | 0)) % 4];
+      let r = 0.02, h = -0.03, t = 0.15 + 0.75 * k; const step = (l, d) => { r += Math.sin(t) * l; h += Math.cos(t) * l; t += d; return [r, h]; }, P = ([u, v], side = 0, up = 0) => [x + c * u - s * side, y + Math.max(0.02, v + up), z + s * u + c * side], root = [r, h];
+      const line = [step(long * 0.38, 0.3), step(long * 0.2, 0.4), step(long * 0.24, 0.45 + 0.4 * q), step(long * 0.2, 0)], w = [0.12, 0.85, 1, 0.1];
+      if (fine) m.blade([P(root, -0.012), P(root, 0.012), P(line[0], 0.009), P(line[0], -0.009)], unit(c * 0.5, 0.8, s * 0.5), rib, [0.5, 0.5, 1, 1]);
+      for (let j = 0; j < 3; j++) for (const e of [1, -1]) { const lift = 0.35 * wide * (0.6 + 0.6 * rand(seed + i * 7 + j + e)); m.blade([P(line[j]), P(line[j + 1]), P(line[j + 1], e * wide * w[j + 1], lift * w[j + 1]), P(line[j], e * wide * w[j], lift * w[j])], unit(c * 0.4 + s * e * 0.35, 0.85, s * 0.4 - c * e * 0.35), look, [0.55 + 0.12 * j, 0.62 + 0.12 * j, 0.95, 0.8]); }
+    }
+  },
+  potato(m, x, y, z, size, seed, fine) { PLANTS.bush(m, x, y, z, size, seed, fine, [0x55803a, 0x648f42, 0x4a7034, 0x76984a].map(flat), 0.75, 1.6); },
+  marigold(m, x, y, z, size, seed, fine) { PLANTS.bush(m, x, y, z, size, seed, fine, [0x5b7d3a, 0x5b7d3a, 0xf07a1c, 0x6a8a44].map(flat), 0.8, 1.2); },
   poker(m, x, y, z, size, seed, fine) { // red hot pokers over a tuft of straps
     PLANTS.agapanthus(m, x, y, z, size * 0.8, 0.31, false);
     for (let i = 0; i < (fine ? 4 : 2); i++) { const a = rand(seed + i) * 6.28, X = x + 0.3 * Math.cos(a), Z = z + 0.3 * Math.sin(a), h = y + size * (0.95 + 0.25 * rand(seed + i * 3)); m.bar([x, y, z], [X, h, Z], 0.012, STEM, 4); m.lathe({ x: X, z: Z, sides: fine ? 7 : 4, rings: [[0.02, h - 0.02], [0.05, h + 0.02], [0.045, h + 0.14]], ...flat(0xe8c440) }); m.lathe({ x: X, z: Z, sides: fine ? 7 : 4, rings: [[0.045, h + 0.14], [0.03, h + 0.24], [0.005, h + 0.28]], ...flat(0xe07a2c) }); }
@@ -127,9 +140,12 @@ const THINGS = {
   stone(m, x, y, z, size) { m.lathe({ x, z, sides: 7, rings: [[size, y - 0.2], [size * 1.05, y + size * 0.35], [size * 0.75, y + size * 0.8], [size * 0.25, y + size * 0.95]], layer: LAYER.concrete, color: lin(0xb3a284) }); },
 };
 
+const CROPS = new Set(['beet', 'potato', 'marigold']); // a field of them: from afar every third plant, larger
 export function plant(mesh, rows, level) {
-  const fine = level > 1;
-  for (const [kind, x, z, y, size, turn, up] of rows) {
+  const fine = level > 1; let n = 0;
+  for (const [kind, x, z, y, big, turn, up] of rows) {
+    const thin = !fine && CROPS.has(kind), size = thin ? Math.min(big * 1.4, 0.78) : big;
+    if (thin && n++ % 3) continue;
     if (CLUTTER[kind]) { if (fine || BIG.has(kind)) CLUTTER[kind](mesh, x, y, z, size, turn, fine); }
     else if (THINGS[kind]) THINGS[kind](mesh, x, y, z, size, turn, fine);
     else PLANTS[kind](mesh, x, y + (up ?? 0), z, size, rand(x * 3.1 + z * 7.7) * 50, fine);

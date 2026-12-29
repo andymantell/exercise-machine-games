@@ -43,6 +43,13 @@ for name, g in json.load(open(f"{here}/gardens.json")).items():
             got.append((x, z))
             kind, _, size = bed["what"][int(np.searchsorted(share, chance.random() * share[-1]))]
             rows.append([kind, x, z, at(x, z), size * chance.uniform(0.75, 1.25), chance.uniform(0, 6.28)])
+    for n, r in enumerate(g.get("rows", [])):  # crops in straight rows: every row from one end to the other, `apart` metres between plants
+        chance = np.random.default_rng(100 + n)
+        (ax, az), (bx, bz) = r["from"], r["to"]
+        count = int(np.hypot(bx - ax, bz - az) / r["apart"])
+        for i in range(count + 1):
+            x, z = np.array([ax + (bx - ax) * i / count, az + (bz - az) * i / count]) + chance.uniform(-0.07, 0.07, 2)
+            rows.append([r["kind"], x, z, at(x, z), r["size"] * chance.uniform(0.8, 1.2), chance.uniform(0, 6.28)])
     out[name] = [[k, *(round(float(v), 2) for v in r)] for k, *r in rows]
     for line, points in g.get("lines", {}).items():  # kerbs, walls and the like, laid on the ground
         out[f"{name} {line}"] = [[round(float(v), 2) for v in (x, z, at(x, z))] for x, z in points]

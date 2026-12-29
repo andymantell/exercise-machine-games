@@ -1,0 +1,11 @@
+{"about": "Trees that photographs show and the laser survey is too old for: x, z, height, crown radius (m), kind (as in trees.bin). plants.py puts them last.", "places": [
+ {"from": "The row of young elms behind the barns above St Martin's campsite (P729); heights and places by eye along the camera's rays", "trees": [
+  [1887.2, -6172.8, 7.6, 2.0, 0],
+  [1886.4, -6175.3, 8.6, 2.1, 0],
+  [1886.9, -6177.8, 8.2, 1.9, 0],
+  [1886.0, -6180.4, 8.9, 2.2, 0],
+  [1885.4, -6183.0, 8.0, 2.0, 0],
+  [1885.0, -6185.6, 8.6, 2.2, 0],
+  [1889.6, -6170.6, 3.2, 1.5, 2]
+ ]}
+]}
