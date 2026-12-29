@@ -51,7 +51,7 @@ export function letDown(h) {
 }
 
 // The lie of the beach without its hummocks, over some 20 m.
-function smooth(h) {
+export function smooth(h) {
   const N = across(h), a = h.slice(), t = new Float32Array(N * N), R = 7; a.spare = h.spare;
   for (let q = 0; q < 2; q++) for (const [step, line] of [[1, N], [N, 1]]) {
     for (let l = 0; l < N; l++) { let sum = 0, n = 0; for (let i = 0; i < R; i++) { sum += a[l * line + i * step]; n++; } for (let i = 0; i < N; i++) { if (i + R < N) { sum += a[l * line + (i + R) * step]; n++; } if (i - R - 1 >= 0) { sum -= a[l * line + (i - R - 1) * step]; n--; } t[l * line + i * step] = sum / n; } }
@@ -59,7 +59,7 @@ function smooth(h) {
   }
   return a;
 }
-function strand(a, x, z) { // ground.js undoes this: height from 0.5 to 3.05 m, rise over run up to 0.25
+export function strand(a, x, z) { // ground.js undoes this: height from 0.5 to 3.05 m, rise over run up to 0.25
   const N = across(a), MID = a.spare - 0.5, i = Math.min(N - 2, Math.max(1, Math.round(x + MID))), j = Math.min(N - 2, Math.max(1, Math.round(z + MID))), k = j * N + i, cap = (v) => Math.min(255, Math.max(0, Math.round(v)));
   return [cap((a[k] - 0.5) * 100), cap(Math.hypot(a[k + 1] - a[k - 1], a[k + N] - a[k - N]) * 0.5 * 1020)];
 }
