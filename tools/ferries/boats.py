@@ -264,7 +264,7 @@ def guiding_star(modern=True):
     return b
 
 
-def surprise(modern=True):
+def surprise():
     H = Hull(14.29, 3.45, .55,
              sheer=[(0, 1.13), (.2, 1.08), (.36, 1.10), (.41, 1.18), (.50, 1.60), (.6, 1.72), (.8, 1.92), (1, 2.18)],
              strake=[(0, 1.05), (.2, 1.02), (.38, 1.06), (.5, 1.14), (.7, 1.34), (.85, 1.56), (1, 1.84)],
@@ -284,12 +284,6 @@ def surprise(modern=True):
     for sd in (1, -1): post(M, (sd * .9, H.sheer(.04) - .06, b.z(.05)), .26, .05, 'rail')
     lifebuoy(M, (.45, 2.95, b.z(.62)), 'y'); lifebuoy(M, (-.45, 2.95, b.z(.68)), 'y')
     aerial(M, (.6, 2.85, b.z(.6)), 1.9)
-    if modern:
-        scilly_mast(b, (0, 2.86, b.z(.63)), 1.25, WHITE)
-        liferaft(M, (0, 1.60, b.z(.10)), 1.35, .31, 1.1)
-        fenders(b, (.12, .52), .17, '#ea5648'); fenders(b, (.82,), .21, '#ef5a5f')
-        for s in (.27, .33, .39):
-            for sd in (1, -1): sausage(M, H, s, sd, '#23346e', .2, .5, .08)
     flagstaff(b)
     for sd in (1, -1):
         H.text(M, 'SURPRISE', .905, 1.80, .24, '#b3262c', SERIF, sd, 1.08, H.strake)
@@ -756,9 +750,8 @@ BLUE1, PALE = '#2f7fc1', '#a9d3e6'
 BUILDS = {
     'commodore': (commodore, dict(hull='#3f86bd', topstrake='#eeece4', boot='#eeece4', antifoul='#5a2a26', strake='#c5362c', rail='#3a3d45', stem='#b98b3e', deck='#7e848c', inside='#e4e0cc', seat='#8a5a3c', roof='#8f949a')),
     'guiding-star-1963': (lambda: guiding_star(False), dict(hull='#f0eee6', topstrake='#f0eee6', strake='#2b6fae', rail='#2b6fae', deck='#8fb4cc', inside='#cfdcdf', seat='#b79a72', antifoul='#5b2226', stem='#f0eee6')),
-    'surprise': (lambda: surprise(True), dict(hull='#7c1722', topstrake='#f0eee8', boot='#f0eee8', antifoul='#1f2f73', strake='#22305e', rail='#23559f', deck='#8cc3de', inside='#8cc8e4', seat='#5ea9d2', roof='#23559f', stem='#7c1722')),
-    'surprise-1966': (lambda: surprise(False), dict(hull='#7c1722', topstrake='#f0eee8', boot='#f0eee8', antifoul='#1f2f73', strake='#22305e', rail='#23559f', deck='#8cc3de', inside='#8cc8e4', seat='#5ea9d2', roof='#f0eee8', stem='#7c1722')),
-    'surprise-1990s': (lambda: surprise(False), dict(hull='#b01f2b', topstrake='#f0eee8', boot='#f0eee8', antifoul='#1f2f73', strake='#6fb4e0', rail='#3f8fd0', deck='#8cc3de', inside='#8cc8e4', seat='#5ea9d2', roof='#f0eee8', stem='#f0eee8')),
+    'surprise-1966': (lambda: surprise(), dict(hull='#7c1722', topstrake='#f0eee8', boot='#f0eee8', antifoul='#1f2f73', strake='#22305e', rail='#23559f', deck='#8cc3de', inside='#8cc8e4', seat='#5ea9d2', roof='#f0eee8', stem='#7c1722')),
+    'surprise-1990s': (lambda: surprise(), dict(hull='#b01f2b', topstrake='#f0eee8', boot='#f0eee8', antifoul='#1f2f73', strake='#6fb4e0', rail='#3f8fd0', deck='#8cc3de', inside='#8cc8e4', seat='#5ea9d2', roof='#f0eee8', stem='#f0eee8')),
     'golden-spray-1990s': (lambda: golden_spray(False), dict(hull='#8ecbe2', topstrake='#8ecbe2', boot='#7a1f26', antifoul='#7a1f26', strake='#b8d9e2', rail='#a86a58', deck='#a8d8ea', inside='#c4dfe6', seat='#a8c4cc', stem='#7a5a34')),
     'swordfish-ii': (swordfish_ii, dict(hull='#1f4aa8', topstrake='#f1efe8', boot='#f1efe8', antifoul='#5b2226', strake='#a3262b', rail='#a3262b', deck='#6fa3c8', inside='#a9cbd8', seat='#c3ccca', stem='#a3262b')),
     'buccaneer': (buccaneer, dict(hull='#8fd9bb', topstrake='#8fd9bb', boot='#a83330', antifoul='#a83330', strake='#eef0e6', rail='#eef0e6', deck='#c9ddd0', inside='#dfe9e0', seat='#c9bda2', stem='#eef0e6')),

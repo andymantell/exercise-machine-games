@@ -73,6 +73,13 @@ const BRITANNIA = { helm: [0.36, 0.52, 11.25 - 7.165, 0, 1], seats: [
   ...[1, -1].flatMap((s) => [8.7, 9.2, 9.7, 10.2, 10.7].filter((at) => s < 0 || at < 10.6).map((at) => [(at < 10 ? 1.33 : 1.22) * s, 1.02, at - 7.165, -1.5 * s, 0])), ...[8.45, 9.0, 9.5].flatMap((at) => [[0.24, 1.02, at - 7.165, 1.57, 0], [-0.4, 1.02, at - 7.165, -1.57, 0]]),
   ...[3.0, 3.5, 4.0, 4.9, 5.4, 5.85].flatMap((at) => [[0.06, 1.042, at - 7.165, 1.57, 0], [at < 4.5 ? -0.66 : -0.48, 1.042, at - 7.165, -1.57, 0]]),
 ] };
+// Surprise's: on the benches down each side, facing in, on under the roof; on her two thwarts, round the engine's box and the locker, facing out; the helmsman on his feet at the wheel. As seen in 2016, when the box before the after thwart
+// had the place of the slatted seat of 2008, so nobody sits there. The accident report says she may carry 72
+const SURPRISE = { helm: [0.22, 0.72, 10.6 - 7.145, 0, 1], seats: [
+  ...[1, -1].flatMap((s) => [[1.6, 1.33], [2.1, 1.42], [2.6, 1.50], [3.1, 1.57], [3.6, 1.58], [4.4, 1.58], [4.9, 1.58], [5.4, 1.58], [5.9, 1.58], [6.7, 1.58], [7.2, 1.58], [7.7, 1.58], [8.7, 1.55], [9.2, 1.49], [9.7, 1.42]].map(([at, y]) => [y * s, 0.68, at - 7.145, -1.57 * s, 0])),
+  ...[-1.0, -0.5, 0.5, 1.0].map((x) => [x, 0.72, 3.99 - 7.145, 0, 0]), ...[-1.05, -0.35, 0.3, 1.0].map((x) => [x, 0.72, 8.24 - 7.145, Math.PI, 0]),
+  ...[5.85, 6.35, 6.85, 7.25].flatMap((at) => [1, -1].map((s) => [0.42 * s, 0.815, at - 7.145, 1.57 * s, 0])), ...[8.75, 9.25, 9.8].flatMap((at) => [1, -1].map((s) => [0.28 * s, 1.0, at - 7.145, 1.57 * s, 0])),
+] };
 // Osprey's: on the benches down each side of her well and across her stern, facing in, and on the boxes down the middle, facing out; a few standing, some under the roof behind the wheelhouse; the helmsman at the wheel inside.
 // The benches are judged. She may carry ninety-three
 const OSPREY = { helm: [-0.45, 1.37, 11.1 - 7.4, 0, 1], seats: [
@@ -222,10 +229,13 @@ export const FERRIES = [
     model: { url: 'models/close/britannia-lite.glb', fine: 'models/close/britannia.glb' }, seats: BRITANNIA, liveries: [
       { from: 1966, to: 1999, name: 'blue, red line', url: 'models/close/britannia-old-lite.glb', fine: 'models/close/britannia-old.glb' },
       { from: 2000, to: null, name: 'blue, white band, red line' }] },
-  ferry('surprise', 'Surprise', 1949, null, STM, 1965, null, D(14.29, 3.45, 0.74), 'surprise',
-    [[1965, 1987, 'red, white band', 'surprise-1966'], [1988, 2002, 'bright red, pale blue rail', 'surprise-1990s'], [2003, null, 'dark red, blue roof']],
-    ['https://assets.publishing.service.gov.uk/media/595352efed915d0baf000074/MAIBInvReport14_2017.pdf', RACE('PUDDI_104'), RACE('HITCH_009'), SIMPLON], ['dims.beam', 'liveries.0', 'liveries.1.from', 'liveries.2.from'],
-    'The accident report says built 1949 at Chichester; National Historic Ships says 1945 at Christchurch.'),
+  { ...ferry('surprise', 'Surprise', 1949, null, STM, 1965, null, D(14.29, 4.28, 0.74), 'surprise', [],
+    ['https://assets.publishing.service.gov.uk/media/595352efed915d0baf000074/MAIBInvReport14_2017.pdf', RACE('PUDDI_104'), RACE('HITCH_009'), SIMPLON], ['dims.beam: 4.28 m over her rubber, read from photographs', 'liveries.0', 'liveries.1.from', 'liveries.2.from', 'liveries.3.from: the year she changed hands', 'model: the wheelhouse inside as it was in 2008, the well before 2016, what is under water'],
+    'The accident report says built 1949 at Chichester; National Historic Ships says 1945 at Christchurch. Drawn as in July 2008 from four photographs, and as repainted by 2016 from two in the report, all solved together.'),
+    model: { url: 'models/close/surprise-late-lite.glb', fine: 'models/close/surprise-late.glb' }, seats: SURPRISE, liveries: [
+      { from: 1965, to: 1987, name: 'red, white band', url: glb('surprise-1966') }, { from: 1988, to: 2002, name: 'bright red, pale blue rail', url: glb('surprise-1990s') },
+      { from: 2003, to: 2010, name: 'red, light blue rail', url: 'models/close/surprise-2008-lite.glb', fine: 'models/close/surprise-2008.glb' },
+      { from: 2011, to: null, name: 'dark red, navy rail' }] },
   { ...ferry('sea-king', 'Sea King', 1947, 'Mashford, Cremyll', STM, 1963, null, D(17.37, 4.0, 1.0), 'sea-king', [], [SMBA, HISTORY, SIMPLON],
     ['liveries', 'dims.draught', 'dims.beam: 4.0 m over her rubbing strakes, read from photographs', 'model: her starboard side aft, her wheel, what is under her foredeck and under water'],
     'The longest of the open launches. Drawn as in July 2008 from five photographs solved together. How she looked in earlier years is not known.'),
