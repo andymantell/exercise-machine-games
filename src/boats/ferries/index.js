@@ -124,9 +124,10 @@ export const FERRIES = [
   { ...ferry('enterprise', 'Enterprise', 1986, null, "St Martin's", 1993, null, D(10.9, 3.7, 0.73), 'enterprise', [],
     [SIMPLON, 'https://www.ios-wildlifetrust.org.uk/st-agnes-boating', 'https://www.geograph.org.uk/photo/6141571', 'https://www.geograph.org.uk/photo/3241664', 'https://www.vesselfinder.com/vessels/details/235050799'],
     ['dims', 'liveries', 'service.1.to', 'model: what is under water, and inside her'],
-    "St Martin's until 2007, then St Agnes, as Enterprise of St Agnes; 66 passengers. Measured off two photographs solved together, of November 2012 and May 2019. They give her shape; her size is from ship trackers, which have 10 m by 4 m in whole metres, and could be 5 % out. How she was painted at St Martin's is not known: she is drawn then as in 2012, without St Agnes on her stern."),
+    "St Martin's until 2007, then St Agnes, as Enterprise of St Agnes; 66 passengers. Measured off two photographs solved together, of November 2012 and May 2019. They give her shape; her size is from ship trackers, which have 10 m by 4 m in whole metres, and could be 5 % out. At St Martin's she was blue and brown, as Andy remembers her: with no photograph of her then, she is painted like the brown Commodore, as Andy asked."),
     model: { url: 'models/close/enterprise-lite.glb', fine: 'models/close/enterprise.glb' }, seats: ENTERPRISE, service: [{ from: 1993, to: 2007 }, { from: 2008, to: null, island: 'St Agnes' }], liveries: [
-      { from: 1993, to: 2015, name: 'white, brown wood, blue canvas', url: 'models/close/enterprise-blue-lite.glb', fine: 'models/close/enterprise-blue.glb' },
+      { from: 1993, to: 2007, name: 'blue, white band, red line, brown wood', url: 'models/close/enterprise-martins-lite.glb', fine: 'models/close/enterprise-martins.glb' },
+      { from: 2008, to: 2015, name: 'white, brown wood, blue canvas', url: 'models/close/enterprise-blue-lite.glb', fine: 'models/close/enterprise-blue.glb' },
       { from: 2016, to: null, name: 'white, brown wood, white canvas edged in orange' }] },
   ferry('commodore-brown', 'Commodore', null, null, "St Martin's", 1992, 1999, D(14.3, 3.9, 0.95), 'commodore-brown', [[1992, 1999, 'blue, white band, varnished wheelhouse']],
     [RACE('PUDDI_018'), RACE('PUDDI_201'), RACE('DPEARCE_029')], ['dims', 'service'],

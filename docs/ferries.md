@@ -18,8 +18,9 @@ part of it is. Andy grew up with these boats: Andy's word wins.
      too, and thinks she is the same boat repainted. The photographs say otherwise: New Britannic was in Kent by 2010, and
      this boat has one rubbing piece a side, no porthole, and high bows that run much further aft. No photograph shows
      her name. When she took over is not known; 1992 is set to follow the first.
-2. **How was Enterprise painted at St Martin's?** She was there from 1993 to 2007. She is modelled from two photographs of her St Agnes
-   years (below), and drawn at St Martin's as in 2012 but without "of St Agnes" on her stern.
+2. **How exactly was Enterprise painted at St Martin's?** She was there from 1993 to 2007. Andy thinks she was blue and brown (2026-12-29). No
+   photograph of her then has been found, so she is painted like the brown Commodore, as Andy asked: blue hull, white along the top, a thin
+   red line between, brown wood. She changes to white in 2008, when she went to St Agnes, which is a guess too. She is modelled from two photographs of her St Agnes years (below).
 3. **Vanguard** (St Martin's, late 1970s) is not in the game: no picture or size.
    **Voyager of St Martin's** (1996): no published size found; she measures 16.9 m by 5.5 m off photographs. She was navy
    in October 2002 and June 2014 and a lighter blue by June 2017; the year she was repainted, her first colour, and whether
@@ -35,7 +36,7 @@ Photographs were looked at, not copied: none are in the game or the repository.
 | Today's fleet, and the wooden launches still working | [Ian Boyle's pages at Simplon](https://www.simplonpc.co.uk/Scilly2008.html), July 2008 |
 | Kingsley II, Golden Spray (to 1999), Lily of Laguna, Buccaneer, Surprise, Kingfisher and Springfield in the 1990s, and the unnamed pale blue launch | race photographs in the [Cornish Pilot Gig Association collection](https://www.cornishmemory.com/): each boat's `sources` gives the numbers |
 | Commodore, white wheelhouse | the photograph Andy sent, and New Britannic as she came away from Scilly |
-| Commodore, brown wheelhouse | race photographs of the 1990s, and the Scilly blog's of 2010 |
+| Commodore, brown wheelhouse | race photographs of the 1990s, and the Scilly blog's of 2010 ; Andy's of her under way past a naval dock (2026-12-29) |
 | Nemo, Gondolier, Lily of Laguna in the 1960s | a coloured postcard of the Old Quay, about 1960 |
 | Spirit of St Agnes | Geograph [3093886](https://www.geograph.org.uk/photo/3093886), [3442232](https://www.geograph.org.uk/photo/3442232), [3451714](https://www.geograph.org.uk/photo/3451714) and [6140099](https://www.geograph.org.uk/photo/6140099), and photographs on Flickr of 2003, 2012 and April 2026: her `sources` give the pages |
 | Voyager of St Martin's | two photographs Andy sent (June 2014, and one off Higher Town quay), Geograph [5441087](https://www.geograph.org.uk/photo/5441087) and [5446180](https://www.geograph.org.uk/photo/5446180) (June 2017), and [John Luxton's](https://www.flickr.com/photos/jhluxton/40766411973/) of October 2002 |
@@ -164,7 +165,7 @@ Left out: the telephone numbers, and two flaps folded up on her roof where you b
 Enterprise (`enterprise.py`) is from two small photographs, [May 2019](https://www.geograph.org.uk/photo/6141571) and
 [November 2012](https://www.geograph.org.uk/photo/3241664): mostly within 2 cm of one another. They give her shape and not her size. [Ship trackers](https://www.vesselfinder.com/vessels/details/235050799)
 have 10 m by 4 m in whole metres, and 10.9 m by 3.7 m fits both that and the man, buoys and draught marks in the photographs. She could be 5 % out. `enterprise.py old`
-bakes her with the blue canvas of 2012. The year it became white and orange, 2016, is a guess. Judged: under water, and all inside her well.
+bakes her with the blue canvas of 2012, and `martins` in the paint of her St Martin's years. The year it became white and orange, 2016, is a guess. Judged: under water, and all inside her well.
 
 There are two files. `model.url` is the light one, 16,000 triangles, drawn everywhere. `model.fine` is the whole boat,
 104,000 triangles, and takes its place within reach of the eye on a machine with power to spare (`src/boats/load.js`).
