@@ -6,7 +6,7 @@ import { LEVELS, levelById } from './field.js';
 import { CONDITIONS, describe, seaFrom } from '../sea/index.js';
 import { VISITORS } from '../scenery/lifeboat.js';
 
-const STORE = 'scilly-gigs.race', SAVED = 2; // saves before 2 knew no live sea
+const STORE = 'scilly-gigs.race', SAVED = 3; // saves before 2 knew no live sea, and those before 3 had one lifeboat out unless asked for more
 // The weather now: null while it is being asked for, false if it could not be had.
 let live = null;
 export const setLive = (c) => { live = c ?? false; };
@@ -25,8 +25,8 @@ const bottomColour = (b, year) => liveryFor(b, year)?.colours?.bottom ?? hullCol
 
 // Builds the menu. choice() gives { course, year, gig, level, others, sea, trueWatts }.
 export function raceMenu(el) {
-  let c = { course: 'nut-rock', year: THIS_YEAR, gig: 'dolphin', level: 'fair', others: 7, sea: 'live', tide: 'now', lifeboats: 'year', trueWatts: false };
-  try { const old = JSON.parse(localStorage.getItem(STORE) || '{}'); if (old.saved !== SAVED && !CONDITIONS[old.sea]?.measured) delete old.sea; c = { ...c, ...old, saved: SAVED }; } catch { /* a bad save: start afresh */ }
+  let c = { course: 'nut-rock', year: THIS_YEAR, gig: 'dolphin', level: 'fair', others: 7, sea: 'live', tide: 'now', lifeboats: 'all', trueWatts: false };
+  try { const old = JSON.parse(localStorage.getItem(STORE) || '{}'); if (!(old.saved >= 2) && !CONDITIONS[old.sea]?.measured) delete old.sea; if (!(old.saved >= 3)) delete old.lifeboats; c = { ...c, ...old, saved: SAVED }; } catch { /* a bad save: start afresh */ }
   el.innerHTML = `<h2>Race</h2><div class="chips course"></div><p class="blurb"></p>
     <h2>Year</h2><div class="year"><b class="num"></b><input type="range" min="${FIRST}" max="${THIS_YEAR}" aria-label="Year"></div><p class="hint fleet"></p>
     <h2>Your gig</h2><div class="gigs"></div><p class="hint about"></p>
@@ -54,7 +54,7 @@ export function raceMenu(el) {
     $('.sea').innerHTML = chips([{ id: 'live', name: 'Live now' }, ...Object.entries(CONDITIONS).map(([id, s]) => ({ id, name: s.name }))], c.sea, 'sea');
     $('.now').textContent = c.sea !== 'live' ? '' : live ? describe(live) : live === null ? 'Asking the Met Office…' : 'The Met Office could not be reached, so it is a light breeze for now.';
     $('.tides').innerHTML = chips(TIDES, c.tide, 'tide');
-    $('.lifeboats').innerHTML = chips([{ id: 'year', name: 'That year’s' }, { id: 'all', name: 'All of them' }], c.lifeboats, 'lifeboats');
+    $('.lifeboats').innerHTML = chips([{ id: 'all', name: 'All of them' }, { id: 'year', name: 'That year’s' }], c.lifeboats, 'lifeboats');
     const there = VISITORS.filter((b) => b.chance === 1), her = there.find((b) => c.year >= b.from && c.year <= b.to)?.title;
     $('.boats').textContent = c.lifeboats === 'all' ? `St Mary’s own boats together: ${[...new Set(there.map((b) => (b.title === 'Henry Dundas' ? 'four called Henry Dundas' : b.title)).reverse())].join(', ')} and The Whiteheads. ${there.at(-1).title} came in ${there.at(-1).from}.` : c.year > 1997 ? 'The Whiteheads, on her mooring.' : her ? `${her}, St Mary’s boat in ${c.year}.` : '';
     const day = resolve(c).sea;
@@ -93,7 +93,7 @@ export function raceMenu(el) {
 }
 
 // Turn a saved or typed choice into the things themselves.
-export function resolve({ course, year, gig, level, others, sea, trueWatts, date, time, tide = 'now', lifeboats = 'year' }) {
+export function resolve({ course, year, gig, level, others, sea, trueWatts, date, time, tide = 'now', lifeboats = 'all' }) {
   const fleet = fleetIn(+year);
   return { course: courseById(course), year: +year, gig: fleet.find((b) => b.id === gig) ?? fleet[0], fleet, level: levelById(level), others: +others, sea: conditionsFor(seaOf(sea), { year: +year, date, time, tide }), tide, lifeboats, trueWatts: !!trueWatts };
 }

@@ -19,7 +19,7 @@ import { Risers } from './risers.js';
 
 export const MOORING = { x: 408.1, z: -1045.1 }; // OpenStreetMap node "RNLI", an orange buoy, placed from the air
 export const LONG = 17.3, LEAD = 2.5, CLEAR = 42; // m: the boat; from her stem to the middle of the buoy; what others keep from the buoy
-const FROM = 1998, SEEN = 4000, REACH = 130, FINE = 1.3; // she came in December 1997; m the light one is drawn to, and the full one at detail 1; the least detail that gets it
+const FROM = 1998, SEEN = 4000, REACH = 130, FINE = 1.3, AFAR = 180; // she came in December 1997; m the light one is drawn to, and the full one at detail 1; the least detail that gets it; AFAR: m beyond which she is drawn from lifeboats-afar.glb, at detail 1
 // Boats that lie where a photograph shows them: x, z is the stem, turn the way she pointed (from +x towards +z), from and to her years, chance how often she is there, drawn once a
 // visit, sunk how much deeper her stern sat than the model, instead the boat whose place she takes
 const POOL = { long: 15.85, x: 484.6, z: -914.6, turn: (164 * Math.PI) / 180, clear: 28 };
@@ -88,9 +88,9 @@ export function steady(m, was, key = 'lifeboat') {
 export async function createLifeboat(ctx, heightAt = () => -20) {
   const group = new THREE.Group(), loader = new GLTFLoader(); group.name = 'lifeboat'; loader.setMeshoptDecoder(MeshoptDecoder);
   const lights = ctx.env.shade?.lights ?? []; // the first map, the boats' own, is drawn every frame
-  const load = async (name, { own, then, was }) => {
-    const { scene } = await loader.loadAsync(`${base}models/close/${name}.glb`);
-    scene.traverse((o) => { if (!o.isMesh) return; o.castShadow = o.receiveShadow = true; mirror(o.material, ctx.env); steady(o.material, was); o.onBeforeShadow = (r, q, c, eye) => { const i = lights.findIndex((l) => l.shadow.camera === eye); if (i < 0) return; (then[i + 1] ??= new THREE.Matrix4()).copy(own.matrixWorld); was[i + 1].identity(); }; for (const t of [o.material.map, o.material.normalMap, o.material.roughnessMap]) if (t) t.anisotropy = 8; });
+  const dress = (scene, { own, then, was }) => scene.traverse((o) => { if (!o.isMesh) return; o.castShadow = o.receiveShadow = true; mirror(o.material, ctx.env); steady(o.material, was); o.onBeforeShadow = (r, q, c, eye) => { const i = lights.findIndex((l) => l.shadow.camera === eye); if (i < 0) return; (then[i + 1] ??= new THREE.Matrix4()).copy(own.matrixWorld); was[i + 1].identity(); }; for (const t of [o.material.map, o.material.normalMap, o.material.roughnessMap]) if (t) t.anisotropy = 8; });
+  const load = async (name, b) => {
+    const { scene } = await loader.loadAsync(`${base}models/close/${name}.glb`); dress(scene, b);
     // The ropes to her mooring hang ahead of her stem. They are put last, so that they can be left out when she is under way.
     if (ABOARD[name.replace('-lite', '')]) { scene.updateMatrixWorld(true); const p = new THREE.Vector3(), long = BOATS[name.replace('-lite', '')].long + 0.09; scene.traverse((o) => {
       const g = o.isMesh && o.geometry, at = g?.attributes.position; if (!g?.index) return; const on = [], rope = [], i = g.index.array;
@@ -114,11 +114,13 @@ export async function createLifeboat(ctx, heightAt = () => -20) {
   };
   const berths = [{ name: 'lifeboat', title: "St Mary's lifeboat", from: FROM }, { name: 'mooring', title: 'lifeboat mooring', from: FROM }, ...VISITORS.filter((b) => visiting(b, ctx.query))];
   const things = berths.map((berth) => {
-    const k = { ...berth, at: { x: berth.x ?? MOORING.x, z: berth.z ?? MOORING.z }, lie: { y: null, pitch: 0, roll: 0 }, wet: BOATS[berth.name]?.wet ?? 1, own: new THREE.Group(), lite: null, full: null, asked: {}, then: [], was: [0, 1, 2].map(() => new THREE.Matrix4()) };
+    const k = { ...berth, at: { x: berth.x ?? MOORING.x, z: berth.z ?? MOORING.z }, lie: { y: null, pitch: 0, roll: 0 }, wet: BOATS[berth.name]?.wet ?? 1, own: new THREE.Group(), afar: null, lite: null, full: null, asked: {}, then: [], was: [0, 1, 2].map(() => new THREE.Matrix4()) };
     k.own.name = berth.title; group.add(k.own); return k;
-  }), everyone = () => ctx.lifeboats === 'all' || ctx.query?.get('lifeboats') === 'all';
+  }), everyone = () => ctx.lifeboats === 'all'; // the race menu's choice, or ?lifeboats=
+  // Far off each is drawn with about 3,000 triangles, all of them from one file (tools/harbours/afar.mjs)
+  const far = (await loader.loadAsync(`${base}models/close/lifeboats-afar.glb`).catch(() => null))?.scene; for (const b of things) { const o = far?.getObjectByName(`${b.name}-lite`); if (o) { b.afar = o.clone(); b.afar.material = o.material.clone(); dress(b.afar, b); b.own.add(b.afar); } }
   const want = (b, kind) => (b.asked[kind] ??= load(kind === 'full' ? b.name : `${b.name}-lite`, b).then((s) => { b[kind] = s; b.own.add(s); }, (e) => { console.warn(`${b.name}: the ${kind} model did not load`, e); }));
-  await Promise.all(present(things, ctx.year ?? 2026, everyone()).map((b) => want(b, 'lite'))); // the race menu can change the year, and brings in others then
+  await Promise.all(present(things, ctx.year ?? 2026).map((b) => want(b, 'lite'))); // the others' are fetched when somebody comes near
   const u = new THREE.Vector3(), up = new THREE.Vector3(), v = new THREE.Vector3(), m = new THREE.Matrix4(); let last = 0;
   const pose = (own, turn, x, z, { y, pitch, roll }) => {
     const c = Math.cos(turn), s = Math.sin(turn); u.set(c, pitch, s).normalize(); v.set(-s, roll, c); up.crossVectors(v, u).normalize(); v.crossVectors(u, up);
@@ -144,13 +146,13 @@ export async function createLifeboat(ctx, heightAt = () => -20) {
         b.shout.step(Math.min(dt, 1), here.includes(b) ? busy.race : null, busy.others, sea.conditions.tide.level);
         if (b.shout.out) { const s = b.shout; turn = Math.PI / 2 - s.h; at = { x: s.x - Math.cos(turn) * half, z: s.z - Math.sin(turn) * half }; q = THREE.MathUtils.smoothstep(s.speed / BOATS[b.name].top, 0.3, 0.9); }
       }
-      const gone = b.shout?.state === 'away', out = !!b.shout?.out && !gone, d = Math.hypot(camera.position.x - at.x, camera.position.y, camera.position.z - at.z), near = finer >= FINE && d < REACH * finer;
+      const gone = b.shout?.state === 'away', out = !!b.shout?.out && !gone, d = Math.hypot(camera.position.x - at.x, camera.position.y, camera.position.z - at.z), near = finer >= FINE && d < REACH * finer, off = !!b.afar && !out && d > AFAR * finer;
       own.visible = here.includes(b) && d < SEEN && !gone;
       if (out && !b.rig) b.rig = rig(b);
       if (sea && b.rig && b.rig.on !== out) { b.rig.on = b.rig.out.visible = out; if (out) sea.addWake(b.rig.hull); else sea.removeWake(b.rig.hull); }
       for (const s of [b.lite, b.full]) if (s && s.userData.on !== out) { s.userData.on = out; s.traverse((o) => { if (o.userData.loose !== undefined) o.geometry.setDrawRange(0, out ? o.userData.loose : Infinity); }); }
       if (!own.visible) { lie.y = null; continue; }
-      if (!b.lite) waits.push(want(b, 'lite')); else b.lite.visible = !(near && b.full);
+      if (!b.lite && !off) waits.push(want(b, 'lite')); if (b.lite) b.lite.visible = !off && !(near && b.full); if (b.afar) b.afar.visible = off || !(b.lite || (near && b.full));
       if (near && !b.full) waits.push(want(b, 'full'));
       if (b.full) b.full.visible = near;
       if (b.name === 'mooring') {

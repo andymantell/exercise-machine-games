@@ -49,4 +49,4 @@ Star of Life, Lyonesse Lady, the ships and the lifeboats have their own places (
 
 1. `python3 tools/close/moorings.py KIND`, then `pictures.py` and `pack.mjs` as for any close model (`LITE=6000`). Hulls are pure green and floats pure magenta in the pictures; the game dyes them.
 2. `node tools/harbours/layout.mjs` writes `src/scenery/made/harbours.gen.js`, after any change to `seen.json`, `HOMES`, a quay or a course.
-3. `node tools/harbours/afar.mjs` writes `public/models/close/afar.glb`, the few hundred triangles a boat has far off, after any change to a typical boat or a launch.
+3. `node tools/harbours/afar.mjs` writes `public/models/close/afar.glb`, the few hundred triangles a boat has far off, after any change to a typical boat or a launch. It also writes `lifeboats-afar.glb`, for the lifeboats.

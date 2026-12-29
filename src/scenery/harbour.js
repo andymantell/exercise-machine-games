@@ -131,7 +131,7 @@ export async function createHarbour(ctx, heightAt) {
   const lifeboats = VISITORS.map((v) => [v.x - (Math.cos(v.turn) * v.long) / 2, v.z - (Math.sin(v.turn) * v.long) / 2]); // where the menu can bring every lifeboat out at once, the moorings under them are left empty
 
   const update = (camera, sea, t = 0, year = 2026) => {
-    const finer = ctx.detail?.finer ?? 1, eye = camera.position, waits = [], wind = facing(sea?.conditions?.wind?.from ?? 240, t), level = sea?.conditions?.tide?.level ?? 0, busy = ctx.lifeboats === 'all' || ctx.query?.get('lifeboats') === 'all';
+    const finer = ctx.detail?.finer ?? 1, eye = camera.position, waits = [], wind = facing(sea?.conditions?.wind?.from ?? 240, t), level = sea?.conditions?.tide?.level ?? 0, busy = ctx.lifeboats === 'all';
     const jump = last === null || t < last || t - last > 1 || !sea; last = t; frame++; const recast = jump || frame % 60 === 1; // the stand-ins, whose maps are seldom drawn
     camera.updateMatrixWorld(); frustum.setFromProjectionMatrix(sight.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
     const open = new Set(HARBOURS.filter((h) => Math.hypot(eye.x - h.x, eye.z - h.z) < SEEN + h.reach)); group.visible = open.size > 0; if (!group.visible) return waits;

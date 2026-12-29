@@ -65,7 +65,7 @@ async function start() {
   });
   const env = makeEnv(scene);
   const detail = new Detail(+q.get('detail') || (q.has('shot') ? 1 : 0)); // how finely this machine can draw the islands
-  const ctx = { renderer, scene, camera, env, detail, year: +(q.get('year') ?? new Date().getFullYear()), query: q };
+  const ctx = { renderer, scene, camera, env, detail, year: +(q.get('year') ?? new Date().getFullYear()), lifeboats: q.get('lifeboats') ?? 'all', query: q };
   setWorld(ctx);
 
   status('Charting the islands…');
