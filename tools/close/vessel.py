@@ -114,9 +114,9 @@ def lifebuoy(m, at, turn=0.0, axis=(0, 0, 1), R=0.29, r=0.056):  # 30 inches acr
     m.sheet([[c + q @ V((math.cos(a) * (R + r * 1.25 * math.cos(b)), math.sin(a) * (R + r * 1.25 * math.cos(b)), r * math.sin(b))) for b in np.linspace(0, 2 * math.pi, 15)] for a in np.linspace(0, 2 * math.pi, n + 1)], 'orange', face=lambda i, j: 'tape' if (i + 3) % 12 < 2 else 'orange', flip=True)
     m.tube([c + q @ V((math.cos(a) * (R + 0.085 + 0.02 * abs(math.sin(2 * a))), math.sin(a) * (R + 0.085 + 0.02 * abs(math.sin(2 * a))), 0.0)) for a in np.linspace(0, 2 * math.pi, 40)], 0.006, 'white', 6)
 
-def ensign(m, foot):  # the red ensign on its staff, over the stern: seen there in 2011 and 2019
-    top = foot + V((-0.36, 0, 1.12)); m.tube([foot, top], 0.013, 'timber', 10); m.turned([(0, 0.02), (0.02, 0.026), (0.04, 0.012)], top, (-0.3, 0, 1), 'white', 12)
-    W, H = 0.72, 0.36; up = (top - foot).normalized(); out = V((-0.55, 0.05, -0.83)).normalized()  # it hangs from the staff, half filled
+def ensign(m, foot, staff=(-0.36, 0, 1.12), size=(0.72, 0.36), blown=(-0.55, 0.05, -0.83)):  # the red ensign on its staff, over the stern: seen there in 2011 and 2019
+    top = foot + V(staff); m.tube([foot, top], 0.013, 'timber', 10); m.turned([(0, 0.02), (0.02, 0.026), (0.04, 0.012)], top, (-0.3, 0, 1), 'white', 12)
+    W, H = size; up = (top - foot).normalized(); out = V(blown).normalized()  # it hangs from the staff, half filled
     at = lambda u, v, k: top - up * (0.05 + H - v) + out * u + V((0, 1, 0)) * (0.05 * math.sin(u * 9 + v * 3) * min(1, u * 4) + k * 0.0016)
     for k in (1, -1):
         def strip(a, b, w0, w1, n, mat, h): m.sheet([[at(a[0] + (b[0] - a[0]) * t + dx, a[1] + (b[1] - a[1]) * t + dy, k * h) for dx, dy in (w0, w1)] for t in np.linspace(0, 1, n)], mat, flip=k > 0)
