@@ -17,6 +17,7 @@ Owned by the sea thread. The contract with boats and scenery is in [conventions.
 | `kelvin.js`, `wake.js` | wakes from ship-wave theory, laid along each boat's track; oars' puddles |
 | `spray.js` | drops off blades and bows, seas bursting on the rocks, spindrift |
 | `burst.js` | the big bursts on the rocks, for machines with graphics to spare (`mid` and `high`) |
+| `crest.js` | the heaps of foam tumbling on breaking waves in a blow (`mid` and `high`) |
 | `beach.js` | the small waves that run up beaches and slide back, at every level of detail |
 | `stream.js` | the tidal stream among the islands |
 | `conditions.js` | the presets, and any sea as a word for a web address (`?sea=as:...`) |
@@ -62,11 +63,16 @@ than its 15 m cells. From it come, their sizes set by eye unless said:
   map of the land under each burst), is shaded by the water between it and the sun (drawn first from the sun, in four layers of depth) and is
   added up in a picture of its own. 48 at once; the largest and nearest win. What it looks like is by eye, against gale photographs taken from
   Tresco's north shore. Cameras for those, with `tools` stills at 3:2: eye -1488.9,13.55,-6561 to -1407.42,13.5,-6618.97 at 3.47 degrees
-  (Round Island) and -1531,14.5,-6540.4 to -1464,13.8,-6614.6 at 4.11 (Men-a-vaur). Not timed on a real graphics card yet.
+  (Round Island) and -1531,14.5,-6540.4 to -1464,13.8,-6614.6 at 4.11 (Men-a-vaur). On an RTX 5090 at 4K the bursts took about 1 ms where they filled the view (2026-12-29).
+- breaking crests (`crest.js`), on `mid` and `high` in a blow or a big swell: `gpu.js` marks where a crest is breaking now, and lumps of foam on
+  a grid that travels with the waves heap up there, roll and sink back. They share the bursts' picture. Heights and shapes are by eye.
+- colour: waves over 1.5 m stir up the bed, and by 5 m the water is dark green and hides the sand. How much, by eye, from the same photographs.
 - beaches (`beach.js`): where the shore rises more gently than about 1 in 3, and within about 110 m of the eye, the sum of waves gives
   way at the water's edge to one wave after another. Each arrives when its crest has had time to run in over the slope, is no higher than
   the depth allows, and runs up by Stockdon and others' (2006) rule, 0.35 x slope x root(wave height x deep-water length). The sheet's
   shape, its thick edge, its lace of foam and how one wave differs from the next are by eye, set against two photographs of a shingle cove.
+  Foam close to the eye (`froth` in `surface.js`) is a layer up to 5 cm thick lying on the water: the look goes in through its top and meets
+  its side, it is made of bubbles, it shades the water beside it, and on a beach it goes up and down with the sheet.
   It is for the eye only: boats still ride `waves.js`. Not modelled: water parting round single boulders, or stones rolling.
 
 **Spindrift** blows off breaking crests from about 9 m/s of wind.

@@ -38,9 +38,17 @@ vec3 swash(vec2 p) {
   if (d < 0.0) {
     float behind = in_ / slope; // metres in from the edge
     y = in_ > 0.0 ? ground + thick * smoothstep(0.0, 0.10, behind) : ground - 0.03 + 0.6 * in_;
-    foam = in_ > 0.0 ? max((1.08 - 0.5 * back) * exp(-behind / (0.7 + 1.1 * (1.0 - back))), mix(0.74, 0.16, smoothstep(0.1, 0.95, t / P))) : 0.0;
+    foam = in_ > 0.0 ? max((1.08 - 0.5 * back) * exp(-behind / (0.7 + 1.1 * (1.0 - back))), mix(0.74, 0.16, smoothstep(0.1, 0.95, t / P))) : 1.08 - 0.5 * back; // under the sand just ahead, so that the foam goes right to the edge
   } else { float lie = min(edge, 0.4) * 0.4 * exp(-d * 7.0); if (lie > y) y = lie; foam = max(foam, mix(0.70, 0.2, smoothstep(0.1, 0.95, t / P)) * exp(-d * 2.5)); }
   return vec3(y, own, foam);
+}
+// How far the sheet has carried what floats on it up the beach from where it lay, m east and south.
+vec2 ride(vec2 p) {
+  vec2 a = abs(p - uSandAt.xy) * uSandAt.z; if (uSandAt.w <= 0.0 || max(a.x, a.y) > 0.48) return vec2(0.0);
+  const float E = 6.0; float d = uBeach.w - textureLod(uSand, p * uSandAt.z, 0.0).r, own; vec2 b = shoreAt(p, own), g = vec2(textureLod(uSandWide, wideUv(p + vec2(E, 0.0)), 0.0).r - textureLod(uSandWide, wideUv(p - vec2(E, 0.0)), 0.0).r, textureLod(uSandWide, wideUv(p + vec2(0.0, E)), 0.0).r - textureLod(uSandWide, wideUv(p - vec2(0.0, E)), 0.0).r);
+  float P = uBeach.x, tau = uBeach.z + 2.0 * sqrt(max(d, 0.0) / 9.81) / b.x - 9.0 * soft2(p / 61.0) - 1.6 * soft2(p / 17.0 + 9.0), n = floor(tau / P), t = tau - n * P, up = 0.36 * P, x = min(t / up, 1.0), back = clamp((t - up) / (P - up), 0.0, 1.0);
+  float A = (0.55 + 0.65 * hash1(n + 7.0)) * (0.65 + 0.7 * soft2(p / 23.0 + n * 3.7)), top = runUp(b) * A * (0.62 + 0.76 * soft2(p / 4.3 + n * 5.1));
+  return g / (length(g) + 1e-4) * (top / b.x * (x < 1.0 ? 1.0 - (1.0 - x) * (1.0 - x) : 1.0 - pow(back, 1.6)) * 0.8 * exp(-max(d, 0.0) * 3.0));
 }`;
 
 export class Beach {

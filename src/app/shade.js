@@ -74,12 +74,30 @@ export function makeShade(scene, env) {
   };
   // The leaves near the eye throw no shadow, and how many of a block's boulders show only says how many small ones are left out far off: neither counts.
   const count = () => { let n = 0; things.traverseVisible((o) => { if (o.isMesh && o.castShadow) n = (n * 31 + o.geometry.id) | 0; }); return n; };
+  // The small sharp map round the boat is drawn every frame, and three.js would try every piece of every island against it. It gets a short list of those
+  // instead: what stands within MARGIN of it, looked up again when it has moved or some frames have gone by.
+  const wide = new THREE.OrthographicCamera(), round = new THREE.Vector3(Infinity), way = new THREE.Vector3(); let close = [], age = 0, still = null;
+  const near = () => {
+    const { sun } = env, c = sun.shadow.camera; sun.getWorldPosition(mid); way.setFromMatrixPosition(sun.target.matrixWorld).sub(mid);
+    if (age++ % AGAIN && round.distanceToSquared(mid) < (MARGIN / 2) ** 2) return; round.copy(mid); age = 1;
+    Object.assign(wide, { left: c.left - MARGIN, right: c.right + MARGIN, top: c.top + MARGIN, bottom: c.bottom - MARGIN, near: c.near - MARGIN, far: c.far + MARGIN }); wide.updateProjectionMatrix();
+    wide.position.copy(mid); wide.lookAt(way.add(mid)); wide.updateMatrixWorld(); frustum.setFromProjectionMatrix(sight.multiplyMatrices(wide.projectionMatrix, wide.matrixWorldInverse));
+    close = share(still, lone, frustum).flat();
+  };
+  const lone = new THREE.Layers(), shorten = (shadows) => {
+    const draw = shadows.render.bind(shadows);
+    shadows.render = (casters, into, camera) => {
+      if (into !== scene || !still || !shadows.autoUpdate) { draw(casters, into, camera); return; }
+      near(); const all = scene.children; scene.children = [...all.filter((o) => !still.includes(o)), ...close.filter(there)];
+      try { draw(casters, into, camera); } finally { scene.children = all; }
+    };
+  };
   return {
     lights,
     // roots: the groups that hold what stands still. Call once a frame, after they have chosen what to show. whole: draw each map in one go, for stills.
     update(renderer, camera, roots, whole = false) {
       if (!renderer.shadowMap.enabled) return;
-      things.children = roots; if (!renderer.shadowMap.autoUpdate) return;
+      if (!still) shorten(renderer.shadowMap); still = roots; things.children = roots; if (!renderer.shadowMap.autoUpdate) return;
       // Beyond the near map a change is a few texels, so that one looks less often.
       if (frame % LOOK === 0) { const n = count(); MAPS.forEach((_, i) => { if (n !== seen[i] && (whole || frame % (LOOK * (i ? 3 : 1)) === 0)) { seen[i] = n; stale[i] = true; } }); }
       frame++;
@@ -107,6 +125,7 @@ export function makeShade(scene, env) {
   };
 }
 
+const MARGIN = 6, AGAIN = 15; // m round the boat's own map, and frames between looks at what of the islands is in it
 const PART = 90, TRIANGLES = 6000; // as much as one frame draws: things, each counting one more for every so many triangles
 const there = (o) => { while (o.parent) o = o.parent; return o.isScene; }; // not let go since
 const plain = THREE.Object3D.prototype.onBeforeShadow;

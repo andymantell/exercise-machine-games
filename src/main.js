@@ -140,7 +140,7 @@ async function start() {
   const launch = async (pick, entries) => {
     year = ctx.raceYear = pick.year; ctx.lifeboats = q.get('lifeboats') ?? pick.lifeboats;
     if (JSON.stringify(pick.sea) !== JSON.stringify(sea.conditions)) await sea.setConditions(pick.sea);
-    const course = new Course(pick.course);
+    const course = new Course(pick.course); ctx.course = pick.level ? course : null; // the kayakers keep out of a race's way
     await scillonian.begin({ year: ctx.year, date: pick.sea.date, time: pick.sea.time, racing: !!pick.level, which: pick.ship });
     await lyonesse.begin({ year: ctx.year, date: pick.sea.date, time: pick.sea.time, level: pick.sea.tide.level });
     await ambulance.begin({ year: ctx.year, level: pick.sea.tide.level, racing: !!pick.level, free: lyonesse.idle });
