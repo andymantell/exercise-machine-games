@@ -73,12 +73,13 @@ export async function loadBoat(b, year = new Date().getFullYear()) {
   const url = livery?.url ?? b.model?.url;
   let object;
   try {
-    object = url ? (await fetchModel(url)).clone(true) : b.model?.build ? await b.model.build({ year, livery }) : placeholderHull(b);
+    object = url ? (await fetchModel(url)).clone(true) : b.model?.build ? await b.model.build({ year, livery, fine: (world?.detail?.finer ?? 1) >= FINE }) : placeholderHull(b);
   } catch (e) {
     console.error(`${b.name}: her model did not load, drawing a plain hull`, e);
     object = placeholderHull(b);
   }
-  if (b.model?.fine && !livery?.url) object = withFine(object, b.model.fine);
+  const fine = livery?.url ? livery.fine : b.model?.fine;
+  if (fine) object = withFine(object, fine);
   object.name = b.id;
   if (livery?.colours) paint(object, livery.colours);
   return object;

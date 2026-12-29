@@ -3,9 +3,10 @@
 // so the name reads forwards on both.
 //
 // Lettering: 'block' is the plain sign-painter's capitals the island gigs carried in every photograph from the 1950s
-// to the 1990s, drawn here as strokes. 'serif' and 'italic' are for later gigs and use the phone's own serif.
+// to the 1990s, drawn here as strokes. 'serif', 'roman' and 'italic' are for later gigs, their outlines made by tools/gigs/names.py.
 import * as THREE from 'three';
 import { STRAKES } from './lines.js';
+import NAMES from './names.gen.js';
 
 const W = 2048, H = 512;
 
@@ -49,7 +50,7 @@ function drawName(g, name, colour) {
     const k = h / 6, chars = [...name.text];
     const wide = chars.reduce((w, c) => w + GLYPHS[c][0] + gap(name), -gap(name));
     g.scale(k, k); g.translate(-wide / 2, -3);
-    g.strokeStyle = colour; g.lineWidth = STROKE; g.lineJoin = 'miter'; g.miterLimit = 3; g.lineCap = 'butt';
+    g.strokeStyle = colour; g.lineWidth = name.stroke ?? STROKE; g.lineJoin = 'miter'; g.miterLimit = 3; g.lineCap = 'butt';
     let x = 0;
     for (const c of chars) {
       for (const s of GLYPHS[c].slice(1)) {
@@ -62,16 +63,13 @@ function drawName(g, name, colour) {
       x += GLYPHS[c][0] + gap(name);
     }
   } else {
-    // Fonts are laid out in whole units, so draw at 100 to the em and scale down. Capitals are about 0.7 em.
-    const k = h / 70;
-    g.scale(k, k); g.fillStyle = colour; g.textAlign = 'center'; g.textBaseline = 'alphabetic';
-    g.font = `${name.face === 'italic' ? 'italic ' : ''}bold 100px Georgia, "Noto Serif", "Liberation Serif", serif`;
-    g.fillText(name.text, 0, 35);
+    const [wide, path] = NAMES[name.face][name.text], k = h / 1000;
+    g.scale(k, k); g.translate(-wide / 2, 500); g.fillStyle = colour; g.fill(new Path2D(path));
   }
   g.restore();
 }
 export function nameWidth(name) {
-  if (name.face !== 'block') return name.text.length * name.height * 0.98;
+  if (name.face !== 'block') return (NAMES[name.face][name.text][0] * name.height) / 1000;
   return ([...name.text].reduce((w, c) => w + GLYPHS[c][0] + gap(name), -gap(name)) * name.height) / 6;
 }
 
@@ -83,10 +81,11 @@ function texture(c) {
 }
 
 // lines: gigLines(); livery: one of the boat's. The top plank is painted by the fittings, so here it is under them.
-export function sideTexture(lines, livery) {
-  const c = canvas(W, H), g = c.getContext('2d'), half = H / 2, { colours: col } = livery;
+export function sideTexture(lines, livery, sharp = 1) { // sharp: 2 on a machine with power to spare
+  const c = canvas(W * sharp, H * sharp), g = c.getContext('2d'), half = H / 2, { colours: col } = livery;
   const px = (t) => t * W, py = (s) => (1 - s) * half; // within one side, gunwale at the top
   const boot = lines.draught + (livery.boot ?? 0.05);
+  g.scale(sharp, sharp);
   for (const side of [0, 1]) { // 0: port, the lower half of the canvas (v from 0 to 0.5); 1: starboard
     g.save(); g.translate(0, side ? 0 : half);
     g.beginPath(); g.rect(0, 0, W, half); g.clip();
@@ -99,7 +98,7 @@ export function sideTexture(lines, livery) {
     g.lineTo(W, half); g.fill();
     // The name, on the bow, its middle between the rubbing strake and the bottom paint, following the planks.
     if (livery.name) {
-      const n = livery.name, w = nameWidth(n), zEnd = lines.zStem(0.75) - 1.0, zMid = zEnd - w / 2, t = lines.tAt(zMid);
+      const n = livery.name, w = nameWidth(n), zEnd = lines.zStem(0.75) - (n.from ?? 1.0), zMid = zEnd - w / 2, t = lines.tAt(zMid);
       const sTop = 1 - 1.25 / STRAKES, s = (sTop + lines.sAt(t, boot)) / 2;
       const e = 0.01, a = lines.P(t, s - e), b = lines.P(t, s + e), girth = Math.hypot(b[0] - a[0], b[1] - a[1]) / (2 * e);
       const ky = half / girth, kx = W / (lines.L - 0.3);

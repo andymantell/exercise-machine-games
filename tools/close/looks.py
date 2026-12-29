@@ -55,3 +55,41 @@ def cloth(col):  # canvas or tarpaulin: matt, dusty where it lies flat, mildewed
     def f(p): d = p.m('MULTIPLY', p.ramp(p.m('ADD', p.noise(4, 7, 0.7), p.m('MULTIPLY', p.up(), 0.2)), 0.5, 0.95), 0.4); c = p.mix(d, col, (0.3, 0.3, 0.27)); return p.mix(grime(p, 0.6), c, (0.03, 0.035, 0.03)), 0.72, 0.0, p.m('ADD', p.m('MULTIPLY', p.noise(260, 2), 0.0006), p.m('MULTIPLY', p.noise(9, 4), 0.012))
     return f
 def zinc(p): g = galv(p); return p.mix(grime(p, 0.6), p.mix(0.5, g[0], (0.33, 0.36, 0.38)), (0.09, 0.08, 0.06)), g[1], 0.6, g[3]
+
+# ---- for buildings
+def own(p): return p.n('ShaderNodeNewGeometry').outputs['Random Per Island']
+def granite(p):  # Scilly's granite in a wall: each stone its own shade of buff and grey, speckled, with grey and white lichen
+    o = own(p); fine = p.noise(150, 3, 0.8); c = p.mix(p.ramp(o, 0.15, 0.85), (0.17, 0.155, 0.135), (0.36, 0.285, 0.2)); c = p.mix(p.ramp(p.m('FRACT', p.m('MULTIPLY', o, 7.3)), 0.7, 0.95), c, (0.27, 0.25, 0.225)); c = p.mix(p.ramp(fine, 0.35, 0.7), p.mix(1.0, c, (0.55, 0.52, 0.5), 'MULTIPLY'), p.mix(1.0, c, (1.3, 1.27, 1.22), 'MULTIPLY'))
+    c = p.mix(p.m('MULTIPLY', p.ramp(p.noise(5, 7, 0.7), 0.4, 0.75), 0.5), c, p.tint(p.scan('lichen_rock', 1.1), 0.7, 0.75)); spot = p.ramp(p.m('ADD', p.noise(22, 8, 0.78, shift=4), p.m('MULTIPLY', p.noise(1.8, 3), 0.4)), 0.8, 0.86); c = p.mix(p.m('MULTIPLY', spot, 0.8), c, (0.42, 0.42, 0.36))
+    return p.mix(grime(p, 0.5), c, (0.055, 0.052, 0.036)), 0.93, 0.0, p.m('ADD', p.m('MULTIPLY', p.scan('lichen_rock', 0.6, 'height'), 0.02), p.m('MULTIPLY', p.noise(60, 5, 0.75), 0.006))
+def mortar(p): n = p.noise(9, 8, 0.7); return p.mix(grime(p, 0.45), p.mix(n, (0.17, 0.15, 0.12), (0.33, 0.285, 0.225)), (0.06, 0.06, 0.04)), 0.97, 0.0, p.m('ADD', p.m('MULTIPLY', n, 0.02), p.m('MULTIPLY', p.noise(90, 4), 0.005))
+def band(p):  # old concrete, pocked, with stains run down it
+    n, run = p.noise(4, 8, 0.7), p.ramp(p.noise(8, 6, 0.7, (1, 1, 0.12)), 0.48, 0.8); c = p.mix(n, (0.2, 0.175, 0.14), (0.4, 0.36, 0.3)); c = p.mix(p.m('MULTIPLY', run, 0.5), c, (0.1, 0.09, 0.07)); spot = p.ramp(p.noise(26, 8, 0.75), 0.6, 0.68); return p.mix(p.m('MULTIPLY', spot, 0.6), c, (0.44, 0.43, 0.36)), 0.95, 0.0, p.m('ADD', p.m('MULTIPLY', n, 0.008), p.m('MULTIPLY', p.noise(110, 4), 0.004))
+def sheeting(low, high, start=0.0):  # corrugated cement, gone brown and black in the hollows, spotted with lichen
+    def f(p):
+        run = p.noise(5, 7, 0.7, (5, 0.35, 0.35)); c = p.mix(p.ramp(run, 0.25, 0.75), low, high); wave = p.m('MULTIPLY', p.m('ADD', p.m('COSINE', p.m('MULTIPLY', p.m('SUBTRACT', p.sep[0], start), 43.036)), 1.0), 0.5); c = p.mix(p.m('MULTIPLY', p.ramp(p.m('SUBTRACT', wave, p.m('MULTIPLY', p.noise(3, 6), 0.35)), 0.42, -0.1), 0.85), c, tuple(v * 0.3 for v in low)); # dirt lies in the troughs
+        c = p.mix(p.m('MULTIPLY', p.ramp(p.nook(0.09), 0.12, 0.5), 0.72), c, tuple(v * 0.22 for v in low)); wide = p.noise(0.9, 4)
+        a = p.ramp(p.m('ADD', p.noise(30, 8, 0.78), p.m('MULTIPLY', wide, 0.5)), 0.86, 0.92); b = p.ramp(p.m('ADD', p.noise(17, 9, 0.78, shift=7), p.m('MULTIPLY', p.noise(1.3, 3, shift=2), 0.5)), 0.93, 0.98); c = p.mix(p.m('MULTIPLY', a, 0.75), c, (0.5, 0.48, 0.41)); c = p.mix(p.m('MULTIPLY', b, 0.8), c, (0.05, 0.047, 0.04))
+        return c, 0.93, 0.0, p.m('ADD', p.m('MULTIPLY', p.noise(170, 3), 0.0015), p.m('MULTIPLY', a, 0.0015))
+    return f
+def ridge(x):  # the same, with orange lichen thickening towards the sea from about x metres on (0: a little everywhere)
+    def f(p):
+        l = lichen(p); c = sheeting((0.27, 0.24, 0.2), (0.46, 0.41, 0.34))(p); far = p.m('MULTIPLY', p.m('SUBTRACT', p.sep[0], x), 0.05) if x else -0.16; g = p.ramp(p.m('ADD', p.noise(8, 9, 0.75, shift=9), far), 0.52, 0.62); return p.mix(g, c[0], l[0]), 0.94, 0.0, p.m('ADD', c[3], p.m('MULTIPLY', g, 0.004))
+    return f
+def silver(much):  # bare boards gone grey in the weather, dark in the grain. much: how pale
+    def f(p):
+        c = p.tint(p.scan('weathered_planks', 1.5), 0.25, 1.9); g = p.noise(55, 6, 0.72, (1, 1, 0.035)); k = p.mix(0.55, c, p.mix(g, (0.2, 0.2, 0.19), (0.62, 0.62, 0.6))); k = p.mix(1.0, k, p.mix(own(p), (0.72 * much,) * 3, (1.05 * much, 1.03 * much, 1.0 * much)), 'MULTIPLY')
+        k = p.mix(p.m('MULTIPLY', p.ramp(g, 0.42, 0.3), 0.7), k, (0.035, 0.032, 0.028)); k = p.mix(p.m('MULTIPLY', p.ramp(p.sep[2], 0.45, -0.3), p.ramp(p.noise(5, 7), 0.3, 0.6)), k, (0.075, 0.085, 0.05)); return p.mix(grime(p, 0.7), k, (0.04, 0.038, 0.03)), 0.88, 0.0, p.m('ADD', p.m('MULTIPLY', g, 0.0028), p.m('MULTIPLY', p.scan('weathered_planks', 1.5, 'height'), 0.002))
+    return f
+def ply(p):  # a sheet of plywood, orange still, greying where the rain runs
+    g = p.noise(16, 6, 0.65, (1, 1, 0.07)); run = p.ramp(p.noise(4, 8, 0.72, (1, 1, 0.25), 3), 0.42, 0.72); c = p.mix(g, (0.13, 0.06, 0.028), (0.3, 0.165, 0.08)); c = p.mix(p.m('MULTIPLY', run, 0.75), c, (0.27, 0.25, 0.22)); return p.mix(grime(p, 0.6), c, (0.05, 0.04, 0.03)), 0.8, 0.0, p.m('MULTIPLY', g, 0.0012)
+def plastic(p):  # moulded polythene, scuffed along the keel, chalked by the sun; white, to be coloured where it is placed
+    d = p.ramp(p.noise(3, 8, 0.7), 0.45, 0.8); s = p.ramp(p.noise(26, 6, 0.75, (0.12, 1, 1)), 0.55, 0.75); low = p.ramp(p.sep[2], 0.16, 0.02); c = p.mix(p.m('MULTIPLY', d, 0.25), (0.86, 0.86, 0.86), (0.62, 0.62, 0.6)); c = p.mix(p.m('MULTIPLY', p.m('MULTIPLY', s, low), 0.4), c, (0.55, 0.55, 0.53)); return p.mix(grime(p, 0.7), c, (0.2, 0.18, 0.14)), p.lerp(d, 0.3, 0.55), 0.0, p.m('MULTIPLY', s, p.m('MULTIPLY', low, -0.0008))
+def webbing(p): return p.mix(p.noise(8, 6), (0.02, 0.021, 0.024), (0.06, 0.06, 0.062)), 0.85, 0.0, p.m('MULTIPLY', p.noise(220, 2), 0.0008)
+def skippaint(much):  # thick yellow on plate steel: knocked, scraped along its length, rust weeping from every scar
+    def f(p):
+        fade = p.ramp(p.noise(2, 6, 0.65), 0.35, 0.75); weep = p.m('MULTIPLY', p.ramp(p.noise(11, 6, 0.7, (1, 1, 0.07)), 0.55, 0.8), 0.55); c = p.mix(fade, (0.6, 0.29, 0.008), (0.66, 0.36, 0.025)); c = p.mix(weep, c, (0.2, 0.075, 0.02)); c = p.mix(grime(p, 0.6), c, (0.07, 0.045, 0.02)); c = p.mix(p.m('MULTIPLY', p.ramp(p.sep[2], 0.3, 0.0), 0.45), c, (0.2, 0.13, 0.07))
+        scrape = p.m('MULTIPLY', p.ramp(p.noise(24, 7, 0.75, (0.1, 0.4, 1)), 0.6, 0.68), 0.8); c = p.mix(scrape, c, (0.17, 0.065, 0.025)); c = p.mix(p.ramp(p.m('ADD', p.noise(7, 9, 0.75), p.m('MULTIPLY', p.sep[2], -0.05)), 0.58, 0.6), c, (0.13, 0.05, 0.02)); return p.worn(c, p.lerp(fade, 0.36, 0.62), p.m('MULTIPLY', scrape, -0.0006), p.tint(p.scan('rust_coarse_01', 0.8), 0.95, 0.8), 0.9, 0.05, much, 0.0008, 14)
+    return f
+def scoured(p):  # the inside: rust, darker into the corners, a last trace of yellow near the rim
+    c = p.tint(p.scan('rust_coarse_01', 1.1), 0.9, 0.55); c = p.mix(p.m('MULTIPLY', p.ramp(p.m('ADD', p.noise(8, 7, 0.7), p.m('MULTIPLY', p.sep[2], 0.12)), 0.66, 0.72), 0.7), c, (0.45, 0.24, 0.03)); return p.mix(grime(p, 0.5), c, (0.035, 0.022, 0.014)), 0.92, 0.0, p.m('MULTIPLY', p.noise(45, 6, 0.7), 0.0012)

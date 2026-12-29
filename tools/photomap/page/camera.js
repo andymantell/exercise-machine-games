@@ -56,9 +56,9 @@ export function holds({ view, shot, link }) {
 
 // The sea when a photo was taken, or null if the file does not say when to the minute: a sandbank dry at low water is no
 // sandbank at high. By St Mary's tides, taking the camera's clock as right and on the islands' time (docs/photo-map.md).
-export const seaOf = ({ taken, time }) => (taken && time ? { date: taken, time, tide: tideFor(taken, time) } : null);
+export const seaOf = ({ taken, time, show }) => (taken && time ? { date: taken, time, tide: tideFor(taken, time) } : show?.tide ? { tide: show.tide } : null); // show: what is known of a photo from what is in it
 export function tideWords(p) {
-  const s = seaOf(p); if (!s) return p.taken ? 'The file gives no time of day, so the tide is not known.' : '';
+  const s = p.taken && p.time ? seaOf(p) : null; if (!s) return p.taken ? 'The file gives no time of day, so the tide is not known.' : '';
   const level = tideAt(localTime(s.date, s.time)) + DATUM, how = level < 1.5 ? 'very low' : level < 2.4 ? 'low' : level < 4 ? 'about half way' : level < 4.9 ? 'high' : 'very high';
   return `Taken at ${s.time}. The tide was ${how}: ${words(s.date, s.time, s.tide.level).replace(/^[HL]/, (l) => l.toLowerCase())}`;
 }

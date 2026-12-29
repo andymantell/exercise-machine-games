@@ -21,6 +21,16 @@ const SPIRIT = { helm: [0.45, 1.85, 0.5, 0, 1], seats: [
   ...[1, -1].flatMap((s) => [-5.6, -5.05, -4.55].map((z) => [2.5 * s, 1.28, z, -1.57 * s, 0])), ...[0, 0.5, 0.95].map((x) => [x, 1.26, -3.6, Math.PI, 0]),
   ...[[1.3, -4.6, 2.6], [-0.4, -4.9, 1.2], [-1.2, -4.2, -2.2], [1.5, 1.6, 0.2], [0.6, 1.9, -0.3], [1.9, 2.4, 0.9]].map(([x, z, a]) => [x, 0.84, z, a, 1]),
 ] };
+// Voyager's: on the slatted benches down the middle and along the sides of her after deck, across the stern, on the cabin's roof, and standing by the cabin door
+const VOYAGER = { helm: [0, 1.88, 2.7, 0, 1], seats: [
+  ...[0.85, 0.4, -0.4, -0.85].flatMap((x) => [2.75, 3.4, 4.05, 4.7].map((at) => [x, 1.33, at - 8.45, Math.abs(x) > 0.6 ? Math.sign(x) * 1.57 : -Math.sign(x) * 1.57, 0])),
+  ...[1, -1].flatMap((s) => [1.4, 2.1, 2.8, 3.5, 4.2, 4.9].map((at) => [2.12 * s, 1.33, at - 8.45, -1.57 * s, 0])),
+  ...[[1.9, 5.9, 2.8], [-1.9, 7.2, 0.3], [0.9, 5.2, -1.2], [-1.6, 5.3, 1.9], [1.95, 9.2, 0.2]].map(([x, at, a]) => [x, 0.88, at - 8.45, a, 1]),
+] };
+// Cyclone's: ten blue shells on the boxes down her middle, facing out, and two facing forward behind the cabin
+const CYCLONE = { helm: [0.6, 0.35, 1.25, 0, 1], seats: [
+  ...[1, -1].flatMap((s) => [1.31, 2.16, 2.63, 3.10, 3.57].map((at) => [0.42 * s, 0.89, at - 5.6, 1.57 * s, 0])), ...[1, -1].map((s) => [0.32 * s, 0.67, -1.5, 0, 0]),
+] };
 const D = (length, beam, draught) => ({ length, beam, draught });
 
 export const FERRIES = [
@@ -35,9 +45,20 @@ export const FERRIES = [
   ferry('commodore-brown', 'Commodore', null, null, "St Martin's", 1992, 1999, D(14.3, 3.9, 0.95), 'commodore-brown', [[1992, 1999, 'blue, white band, varnished wheelhouse']],
     [RACE('PUDDI_018'), RACE('PUDDI_201'), RACE('DPEARCE_029')], ['dims', 'service'],
     "The later Commodore, named by Andy and by a Scilly blog that met her at Falmouth in 2010. At the races in 1994 and in other 1990s photographs. Her years are set to follow New Britannic's."),
-  ferry('voyager', "Voyager of St Martin's", 1996, null, "St Martin's", 1996, null, D(15.5, 5.0, 1.25), 'voyager', [[1996, null, 'dark blue, white houses, red strake']],
-    [SIMPLON], ['dims', 'service.0.to', 'liveries.0.from', 'liveries.0.to'],
-    'Drawn from a photograph Andy sent, taken in Hugh Town harbour on 30 June 2014. No published size found: measured off the picture.'),
+  { ...ferry('voyager', "Voyager of St Martin's", 1996, null, "St Martin's", 1996, null, D(16.9, 5.5, 1.1), 'voyager', [],
+    ['https://www.geograph.org.uk/photo/5441087', 'https://www.geograph.org.uk/photo/5446180', 'https://www.flickr.com/photos/jhluxton/40766411973/', SIMPLON],
+    ['dims', 'service.0.to', 'liveries.0.from', 'liveries.0.to', 'liveries.1.from', 'model: what is under water, and inside her cabin'],
+    'Measured off four photographs solved together: June 2014 (Andy), June 2017 and October 2002. No published size found. Navy in 2002 and 2014, a lighter blue by June 2017.'),
+    model: { url: 'models/close/voyager-lite.glb', fine: 'models/close/voyager.glb' }, seats: VOYAGER, liveries: [
+      { from: 1996, to: 2016, name: 'navy, white houses, red strake', url: 'models/close/voyager-navy-lite.glb', fine: 'models/close/voyager-navy.glb' },
+      { from: 2017, to: null, name: 'mid blue, white houses, red strake' }] },
+
+  // --- Tresco and Bryher
+  { ...ferry('cyclone', 'Cyclone', 2003, 'Mainstay Marine', 'Tresco', 2003, null, D(11.2, 3.9, 0.5), 'cyclone', [[2003, null, 'yellow cabin, blue and black tubes']],
+    ['https://www.findafishingboat.com/cyclone/ad-135471', 'https://www.rib.net/forum/f21/commercially-coded-mainstay-marine-ribworker-for-sale-90632.html', 'https://www.geograph.org.uk/photo/3734605', 'https://www.geograph.org.uk/photo/1766306'],
+    ['service', 'liveries', 'model: what is under water, and inside her cabin'],
+    'A jet boat, one of a pair with Hurricane, for 12 passengers. Drawn as in July 2023, when she was for sale; whether she has left the islands is not known. In 2007 and 2013 she was lettered Bryher Boat Services, with darker tubes; those were renewed in December 2015.'),
+    model: { url: 'models/close/cyclone-lite.glb', fine: 'models/close/cyclone.glb' }, seats: CYCLONE },
 
   // --- St Mary's Boatmen's Association, wooden launches
   ferry('guiding-star', 'Guiding Star', 1933, 'Percy Mitchell, Portmellon', STM, 1963, null, D(15.24, 3.32, 0.92), 'guiding-star',

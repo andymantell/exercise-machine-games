@@ -371,13 +371,13 @@ $('fix').onsubmit = async (e) => {
 function lay(id) {
   if (fixed) pinTo(null); const was = laid; laid = id && shown && world && photos.has(id) ? id : null; rings(); $('lay').hidden = $('over').hidden = !laid; $('match').hidden = !!laid || !cur || !shown || !world; $('boxed').hidden = $('pins3').hidden = !!laid || !shown || !world;
   world?.hang(hung && !laid);
-  if (!laid) { if (was && passing) world.wrap(null); else if (was) { world.wrap(null); world.asAt(null); world.lens(); card(); } return; }
+  if (!laid) { if (was && passing) world.wrap(null); else if (was) { world.wrap(null); world.asAt(null); world.inYear(); world.lens(); card(); } return; }
   const p = photos.get(id); choose(null); $('over').hidden = !!p.view?.round; world.wrap(p.view?.round ? blob(p.asset) : null, p); $('over').src = blob(p.asset); $('edge').style.transform = $('over').style.transform = p.view?.tilt ? `rotate(${-p.view.tilt}deg)` : ''; $('l-lens').value = 98 - angleIn(p); cover(); if (!p.view) setLens();
   $('l-how').textContent = p.view ? 'Slide Photo to fade between the two. If it is off, move the 3D view until it fits, then save.' : p.shot?.at ? 'Started from where the file says it was taken, which can be 10 m or more out. Move the 3D view until it matches the photo, then save.' : 'Move the 3D view until it matches the photo, then save. Roughly is fine. Slide Photo to lay one over the other.';
   $('l-stop').textContent = p.view ? 'Close' : 'Cancel';
   $('l-save').disabled = !!p.view; laidAt = JSON.stringify(p.view || null); byHand = false; rings();
   $('l-free').hidden = !p.fixes?.length; $('l-free').textContent = 'Hold the point again';
-  world.asAt(seaOf(p));
+  world.asAt(seaOf(p)); world.inYear(p.show?.year);
   if (p.view) go(p); else if (p.shot?.at) world.start(p.shot);
 }
 // The camera goes to where the photo was taken, and the photo comes up when it gets there. passing: from one lined-up photo to another.

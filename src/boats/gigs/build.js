@@ -148,13 +148,14 @@ function fittings(lines, at, col, look, detail) {
   const heights = (list) => [...list, split].sort((a, b) => a - b);
   for (const y of heights([0, 1, 2, 3, 4, 5, 6].map((i) => 0.06 + (0.94 * i) / 6)).reverse()) { add(y, lines.zStern(y) + T / 2 - 0.02, 0, -1); }
   for (let i = 1; i <= 10; i++) add(KEEL - T / 2 + 0.02, THREE.MathUtils.lerp(lines.zStern(0) + 0.05, lines.zStem(KEEL) - 0.02, i / 10), -1, 0);
-  for (const y of heights(Array.from({ length: 12 }, (_, i) => KEEL + (1.03 - KEEL) * ((i + 1) / 12) ** 1.35))) {
+  for (const y of heights(Array.from({ length: 12 }, (_, i) => KEEL + (1.03 - KEEL) * ((i + 1) / 12) ** 1.35).concat(lines.sheer(1) + 0.004))) {
     const dz = (lines.zStem(y + 0.01) - lines.zStem(y - 0.01)) / 0.02, l = Math.hypot(1, dz);
     add(y - (dz / l) * 0.012, lines.zStem(y) + 0.012 / l, -dz / l, 1 / l);
   }
   // The bottom paint covers its lower part, the side's colour the rest. Inside, an apron and keelson hide its back.
   const low = outline.map((q) => q.y <= split + y0 + 1e-6), first = low.indexOf(true), last = low.lastIndexOf(true);
-  for (const [from, to, hex] of [[0, first, col.hull], [first, last, col.bottom], [last, outline.length - 1, col.hull]]) m.paint(hex).bar(outline.slice(from, to + 1), X, out.slice(from, to + 1), 0.036, T);
+  const head = outline.length - 1 - [...outline].reverse().findIndex((q) => q.y <= lines.sheer(1) + 0.005 + y0); // above it the stem stands clear of the rail
+  for (const [from, to, hex] of [[0, first, col.hull], [first, last, col.bottom], [last, head, col.hull], [head, outline.length - 1, col.head ?? col.hull]]) m.paint(hex).bar(outline.slice(from, to + 1), X, out.slice(from, to + 1), 0.036, T);
   const inner = outline.map((q, i) => q.clone().addScaledVector(out[i], -0.048));
   m.paint(col.inside, 0.85).bar(inner.slice(0, -2), X, out.slice(0, -2), 0.024, 0.03);
 
@@ -210,7 +211,7 @@ function fittings(lines, at, col, look, detail) {
       m.paint(col.inside, 0.92).bar(pts, Y, nn, 0.05, 0.016);
     }
     for (const x of [-0.3, -0.15, 0, 0.15, 0.3]) {
-      const pts = []; for (let i = 0; i <= 10; i++) { const z = THREE.MathUtils.lerp(at.cox + 0.1, at.seats[0] + 0.1, i / 10); pts.push(V(x * smooth(-3.6, -2, z) * (1 - 0.45 * smooth(1, 2.8, z)), y0 + KEEL + 0.075 + Math.abs(x) * 0.06, z)); }
+      const pts = []; for (let i = 0; i <= 10; i++) { const z = THREE.MathUtils.lerp(at.cox + 0.1, at.seats[0] + 0.1, i / 10); const y = KEEL + 0.075 + Math.abs(x) * 0.06, w = Math.max(0, lines.halfAt(z, y - 0.01) - 0.07); pts.push(V(Math.sign(x) * Math.min(w, Math.abs(x) * smooth(-3.6, -2, z) * (1 - 0.45 * smooth(1, 2.8, z))), y0 + y, z)); }
       m.paint('#8c6a45', 0.75).bar(pts, X, Y, 0.1, 0.012);
     }
     at.seats.forEach((z, i) => m.paint('#8c6a45').bar([V(-0.42, seatY[i] - 0.23, z - 0.62), V(0.42, seatY[i] - 0.23, z - 0.62)], Y, Z, 0.06, 0.025));
@@ -222,8 +223,15 @@ function fittings(lines, at, col, look, detail) {
     if (detail) m.paint(col.rail, 0.9).box(x, q.y + 0.02, z, 0.05, 0.022, 0.24);
     return V(x, q.y + 0.055, z);
   });
-  // The white fender on the stem head that racing gigs have carried since about 1990.
-  if (look.fender) m.paint('#f3f2ec').rod([V(0, y0 + 0.9, lines.L / 2 - 0.01), V(0, y0 + 0.905, lines.L / 2 + 0.03), V(0, y0 + 0.91, lines.L / 2 + 0.075), V(0, y0 + 0.912, lines.L / 2 + 0.1)], (u) => 0.02 + 0.045 * Math.sin(Math.PI * Math.min(1, 0.18 + u * 0.75)), 10);
+  // Racing gigs have carried a fender on the bow since about 1990. The usual one is a fat bulb ahead of the stem with a horn back along each side,
+  // its thin end lashed at the rubbing strake (Andy's photographs of Dolphin and Galatea).
+  if (look.horned) {
+    const y = lines.sheer(1) - 0.2, z0 = lines.L / 2 - 0.32, t = lines.tAt(z0), y1 = lines.sheer(t) - 0.09, x0 = lines.halfAt(z0, y1) + 0.022, z1 = lines.zStem(y) + 0.09;
+    const k = detail ? 36 : 12, pts = [], at = (u) => Math.sin(Math.PI * u);
+    for (let i = 0; i <= k; i++) { const s = at(i / k); pts.push(V(x0 * Math.cos((Math.PI * i) / k) * (1 + 0.5 * s), y0 + y1 + (y - y1) * smooth(0, 0.8, s), z0 + (z1 - z0) * s ** 0.85)); }
+    m.paint(look.horned).rod(pts, (u) => 0.013 + 0.1 * smooth(0, 1, at(u) ** 0.9), detail ? 18 : 8);
+    for (const side of [1, -1]) m.paint('#c9b7a2').rod([V(side * x0, y0 + y1 - 0.025, z0 - 0.012), V(side * x0, y0 + y1 + 0.03, z0 - 0.002)], 0.017, 6);
+  } else if (look.fender) m.paint('#f3f2ec').rod([V(0, y0 + 0.9, lines.L / 2 - 0.01), V(0, y0 + 0.905, lines.L / 2 + 0.03), V(0, y0 + 0.91, lines.L / 2 + 0.075), V(0, y0 + 0.912, lines.L / 2 + 0.1)], (u) => 0.02 + 0.045 * Math.sin(Math.PI * Math.min(1, 0.18 + u * 0.75)), 10);
   return { geometry: m.geometry(), seatY, coxY, pinAt };
 }
 
@@ -307,11 +315,11 @@ function mirrorX(g) {
 }
 
 // spec: { dims, look, liveries }; { year, livery } as loadBoat gives them.
-export function buildGig(spec, { year, livery }) {
+export function buildGig(spec, { year, livery, fine }) {
   const lines = gigLines(spec.dims), at = stations(spec.dims.length), col = livery.colours;
-  const look = { fender: year >= 1990, boot: livery.boot, ...spec.look };
+  const look = { fender: year >= 1990, horned: livery.fender, boot: livery.boot, ...spec.look };
   const paint = (name, o = {}) => Object.assign(new THREE.MeshStandardMaterial({ roughness: 0.42, metalness: 0, ...o }), { name });
-  const sides = paint('gig-sides', typeof document === 'undefined' ? { color: col.hull } : { map: sideTexture(lines, livery) });
+  const sides = paint('gig-sides', typeof document === 'undefined' ? { color: col.hull } : { map: sideTexture(lines, livery, fine ? 2 : 1) });
   const stern = paint('gig-transom', typeof document === 'undefined' ? { color: col.hull } : { map: transomTexture(lines, livery) });
   const fitted = paint('gig-fittings', { vertexColors: true, roughness: 0.5 }), wood = paint('gig-oars', { vertexColors: true, roughness: 0.38 });
   const g = new THREE.Group();
