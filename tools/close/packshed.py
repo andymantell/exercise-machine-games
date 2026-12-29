@@ -11,7 +11,15 @@ def packshed():
     # ---- the north side: s = -x, from the east end at the left to the west end at the right
     f = W(0, 0, (-1, 0, 0), (0, 1, 0), 3); D0, D1, HEAD, TOP = -7.42, -5.07, 3.02, 3.55; back = lambda w, a, b, z0, z1: w.plate([(a, z0), (b, z0), (b, z1), (a, z1)], -0.06, -0.012, 'dark', 0)
     back(f, -LONG, D0, LOW, TOP); back(f, D1, 0, LOW, TOP); back(f, D0, D1, HEAD, TOP)
-    f.boards(-LONG, -13.05, 0.12, 3.27, 'warm', 0.11, 0.022, 0.0, gap=0.035); f.boards(-13.05, -11.2, 0.06, 3.27, 'pale', 0.15); f.boards(-11.17, -9.62, 0.06, 3.27, 'grey', 0.15); f.boards(-2.95, 0.0, 0.05, 3.27, 'warm', 0.17)
+    P0, P1, SILL, LINTEL = -13.42, -12.52, 0.2, 2.16  # the small door for people, at the left end (Andy's word for it; no photograph yet, so its look is judged)
+    f.boards(-LONG, P0 - 0.07, 0.12, 3.27, 'warm', 0.11, 0.022, 0.0, gap=0.035); f.boards(P1 + 0.07, -11.2, 0.06, 3.27, 'pale', 0.15); f.boards(P0 - 0.07, P1 + 0.07, LINTEL + 0.06, 3.27, 'pale', 0.15)
+    for a, b, z0, z1 in ((P0 - 0.08, P0 - 0.005, 0.08, LINTEL + 0.005), (P1 + 0.005, P1 + 0.08, 0.08, LINTEL + 0.005), (P0 - 0.1, P1 + 0.1, LINTEL + 0.005, LINTEL + 0.1)): f.plate([(a, z0), (b, z0), (b, z1), (a, z1)], -0.02, 0.05, 'bright', 0.004)
+    f.boards(P0, P1, SILL + 0.02, LINTEL - 0.005, 'grey', 0.128, 0.022, 0.0, gap=0.005)
+    for z in (0.52, 1.78): f.strap(P0, z, 1, 0.62, 'rust', off=0.029, high=0.05)
+    f.plate([(P1 - 0.2, 1.1), (P1 - 0.13, 1.1), (P1 - 0.13, 1.32), (P1 - 0.2, 1.32)], 0.026, 0.032, 'rust', 0.002); m.tube([f.at(P1 - 0.165, 1.13, 0.03), f.at(P1 - 0.165, 1.14, 0.065), f.at(P1 - 0.165, 1.27, 0.065), f.at(P1 - 0.165, 1.28, 0.03)], 0.008, 'rust', 8)  # a pull
+    f.plate([(P1 - 0.2, 1.42), (P1 + 0.05, 1.42), (P1 + 0.05, 1.455), (P1 - 0.2, 1.455)], 0.051, 0.057, 'rust', 0.002); m.tube([f.at(P1 + 0.03, 1.45, 0.06), f.at(P1 + 0.03, 1.45, 0.085), f.at(P1 + 0.03, 1.39, 0.085), f.at(P1 + 0.03, 1.39, 0.06)], 0.005, 'galv', 8); f.plate([(P1 + 0.005, 1.33), (P1 + 0.055, 1.33), (P1 + 0.055, 1.385), (P1 + 0.005, 1.385)], 0.062, 0.088, 'galv', 0.004)  # a hasp and its padlock
+    m.box((-P1 - 0.1, -P0 + 0.1), (-0.05, 0.34), (-0.2, SILL), 'step', 0.012)
+    f.boards(-11.17, -9.62, 0.06, 3.27, 'grey', 0.15); f.boards(-2.95, 0.0, 0.05, 3.27, 'warm', 0.17)
     f.plate([(-9.62, 0.08), (-9.53, 0.08), (-9.53, 3.27), (-9.62, 3.27)], -0.01, 0.045, 'grey', 0.005)
     # two sliding doors on one rail: the left one shut, its boards aslant, the right one pushed back over the wall
     for a, b, lean, look, off in ((-9.50, D0 + 0.03, -0.32, 'pale', 0.035), (D1 - 0.02, -2.97, 0.0, 'bright', 0.035)):
@@ -51,7 +59,7 @@ def packshed():
         g = L.sheeting((0.4, 0.4, 0.38), (0.66, 0.665, 0.65), -0.15)(p); d = p.m('ABSOLUTE', p.m('SUBTRACT', p.sep[1], MID)); band = p.m('MULTIPLY', p.m('GREATER_THAN', d, 1.05), p.m('LESS_THAN', d, 2.45)); every = p.m('LESS_THAN', p.m('MODULO', p.m('ADD', p.sep[0], 0.6), 4.09), 1.9); return p.mix(p.m('MULTIPLY', p.m('MULTIPLY', band, every), 0.55), p.mix(0.62, g[0], (0.66, 0.665, 0.66)), (0.55, 0.62, 0.44)), *g[1:]
     pale = lambda k, c=(1.45, 1.42, 1.38): lambda p: (lambda g: (p.mix(1.0, g[0], c, 'MULTIPLY'), *g[1:]))(L.silver(k)(p))
     return m.done({'pale': pale(0.75), 'grey': pale(0.6), 'warm': lambda p: (lambda g: (p.mix(1.0, g[0], (1.6, 1.42, 1.25), 'MULTIPLY'), *g[1:]))(L.silver(0.7)(p)), 'bright': pale(0.95), 'old': L.silver(0.25), 'dark': L.black, 'rust': L.rust, 'black': L.dullblack, 'galv': L.galv, 'orange': L.gloss((0.6, 0.11, 0.02), 0.2, 0.3, 0.2), 'cord': L.twine((0.1, 0.25, 0.3), (0.2, 0.35, 0.4)),
-                   'sheeting': sheeting, 'ridge': L.sheeting((0.4, 0.4, 0.38), (0.6, 0.6, 0.58)), 'trim': L.silver(0.8), 'bolt': L.rust, 'rafter': L.timber, 'earth': lambda p: (p.mix(p.noise(4, 8), (0.05, 0.04, 0.028), (0.13, 0.105, 0.075)), 0.97, 0.0, p.m('MULTIPLY', p.noise(12, 7), 0.01)), 'tray': L.timber})
+                   'sheeting': sheeting, 'ridge': L.sheeting((0.4, 0.4, 0.38), (0.6, 0.6, 0.58)), 'trim': L.silver(0.8), 'bolt': L.rust, 'rafter': L.timber, 'earth': lambda p: (p.mix(p.noise(4, 8), (0.05, 0.04, 0.028), (0.13, 0.105, 0.075)), 0.97, 0.0, p.m('MULTIPLY', p.noise(12, 7), 0.01)), 'tray': L.timber, 'step': lambda p: (p.mix(p.noise(5, 8), (0.2, 0.185, 0.16), (0.34, 0.32, 0.28)), 0.93, 0.0, p.m('MULTIPLY', p.noise(60, 6), 0.004))})
 
 def drum(m, r, x, y, look, tip=False):  # a plastic barrel with two hoops moulded in it
     p = [(0.0, 0.0), (0.0, 0.255), (0.03, 0.275), (0.28, 0.285), (0.3, 0.297), (0.33, 0.297), (0.35, 0.287), (0.56, 0.287), (0.58, 0.299), (0.61, 0.299), (0.63, 0.285), (0.85, 0.272), (0.88, 0.25), (0.885, 0.235), (0.865, 0.225), (0.865, 0.0)]
