@@ -101,5 +101,8 @@ test('detail climbs where there is room, drops where frames are slow, and withou
   const loading = new Detail(); t = run(loading, 8, { gap: 60, cpu: 30 }); run(loading, 20, { gap: 16.7, cpu: 7 }, t); assert.equal(loading.finer, 1, 'the stutter of loading says nothing about the machine');
   const slow = new Detail(); run(slow, 60, { gap: 33, cpu: 10 }); assert.equal(slow.finer, STEPS[0]);
   const crawl = new Detail(); run(crawl, 60, { gap: 900, cpu: 20 }); assert.equal(crawl.finer, STEPS[0]);
+  // A laptop: too much script to draw finer, but time to spare on its graphics card, so it gets the scanned surfaces.
+  const laptop = new Detail(); t = run(laptop, 60, { gap: 10, cpu: 5.5, gpu: 8.3 }); assert.equal(laptop.finer, 1); assert.equal(laptop.spare, true);
+  run(laptop, 5, { gap: 16.7, cpu: 5.5, gpu: 13 }, t); assert.equal(laptop.spare, false); assert.equal(phone.spare, false);
   const still = new Detail(2); run(still, 60, { gap: 33, cpu: 30 }); assert.equal(still.finer, 2);
 });
