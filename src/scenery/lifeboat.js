@@ -2,11 +2,15 @@
 // turns up now and then where a photograph shows her. From 1981 to 1997 the station's boat was the Arun class 52-18 Robert Edgar, and at times her sister 52-25 stood in for her.
 // What is known, from where, and what is judged: docs/lifeboat.md. Models: tools/close/lifeboat.py, fab3.py and arun.py.
 //
+// Now and then the station's boat goes out on a shout (shout.js), with her crew at the upper wheel, her blue light flashing and the water flying off her.
+//
 // createLifeboat(ctx) resolves to { group, update(camera, sea, time, year), settle(camera) }.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { mirror } from './close.js';
+import { board } from '../boats/ferries/passengers.js';
+import { BOATS, Shout } from './shout.js';
 
 export const MOORING = { x: 408.1, z: -1045.1 }; // OpenStreetMap node "RNLI", an orange buoy, placed from the air
 export const LONG = 17.3, LEAD = 2.5, CLEAR = 42; // m: the boat; from her stem to the middle of the buoy; what others keep from the buoy
@@ -26,6 +30,9 @@ export function present(boats, year, all = false) {
 }
 export const visiting = (b, query, luck = Math.random) => (query?.has(b.name) ? query.get(b.name) !== '0' : luck() < b.chance); // ?fab3=1 always, ?fab3=0 never
 const PROBES = [[2, 0], [8.6, 0], [15.2, 0], [8.6, 2.6], [8.6, -2.6]]; // where the water is felt, along from her stern and out to starboard
+// Aboard, x forward from her stern, y up, z to starboard, off the models: her blue light, and the seats at the upper wheel
+const ABOARD = { lifeboat: { light: [7.84, 7.68, 0], seats: [[8.42, 4.98, -0.42], [8.42, 4.98, 0.42]] }, arun: { light: [6.87, 7.14, 0], seats: [[7.92, 4.48, -0.4], [7.92, 4.48, 0.4]] } }; ABOARD.arun25 = ABOARD.arun;
+const DRESS = { coat: '#e8c21c', legs: '#e8c21c', hair: '#e9e9e6' }; // yellow waterproofs and white helmets
 const base = import.meta.env?.BASE_URL ?? './';
 
 // Which way she points, as an angle from +x towards +z: up into the wind, sheering slowly from side to side.
@@ -65,7 +72,38 @@ export async function createLifeboat(ctx) {
   const load = async (name, { own, then, was }) => {
     const { scene } = await loader.loadAsync(`${base}models/close/${name}.glb`);
     scene.traverse((o) => { if (!o.isMesh) return; o.castShadow = o.receiveShadow = true; mirror(o.material, ctx.env); steady(o.material, was); o.onBeforeShadow = (r, q, c, eye) => { const i = lights.findIndex((l) => l.shadow.camera === eye); if (i < 0) return; (then[i + 1] ??= new THREE.Matrix4()).copy(own.matrixWorld); was[i + 1].identity(); }; for (const t of [o.material.map, o.material.normalMap, o.material.roughnessMap]) if (t) t.anisotropy = 8; });
+    // The ropes to her mooring hang ahead of her stem. They are put last, so that they can be left out when she is under way.
+    if (ABOARD[name.replace('-lite', '')]) { scene.updateMatrixWorld(true); const p = new THREE.Vector3(), long = BOATS[name.replace('-lite', '')].long + 0.09; scene.traverse((o) => {
+      const g = o.isMesh && o.geometry, at = g?.attributes.position; if (!g?.index) return; const on = [], rope = [], i = g.index.array;
+      const ahead = (k) => { p.fromBufferAttribute(at, k).applyMatrix4(o.matrixWorld); return p.x > long && p.y < 1.7; };
+      for (let k = 0; k < i.length; k += 3) (ahead(i[k]) || ahead(i[k + 1]) || ahead(i[k + 2]) ? rope : on).push(i[k], i[k + 1], i[k + 2]);
+      if (rope.length) { i.set(on); i.set(rope, on.length); o.userData.loose = on.length; }
+    }); }
     return scene;
+  };
+  // What a boat on a shout has besides: crew, light, and what the sea needs to know to draw her wake.
+  const rig = (b) => {
+    const { light, seats } = ABOARD[b.name], out = new THREE.Group(), n = 32, px = new Uint8Array(n * n * 4); out.visible = false;
+    const crew = board({ seats: { seats: seats.map(([x, y, z]) => [x, y, z, Math.PI / 2, false]) } }, 2000, { full: 1, cheer: 0, wear: DRESS }); if (crew) out.add(crew);
+    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const r = Math.hypot(i - 15.5, j - 15.5) / 15.5, a = Math.max(0, 1 - r) ** 3; px.set([90 * a, 140 * a, 255 * a, 255], (j * n + i) * 4); }
+    const map = new THREE.DataTexture(px, n, n); map.colorSpace = THREE.SRGBColorSpace; map.magFilter = THREE.LinearFilter; map.needsUpdate = true;
+    const lamp = new THREE.Group(), glow = new THREE.Sprite(new THREE.SpriteMaterial({ map, blending: THREE.AdditiveBlending, depthWrite: false, fog: false })); glow.scale.setScalar(1.6); glow.material.color.setScalar(3);
+    lamp.add(glow, new THREE.Mesh(new THREE.SphereGeometry(0.085, 12, 8), new THREE.MeshBasicMaterial({ color: new THREE.Color(0.6, 1.6, 9), fog: false }))); lamp.position.set(...light); out.add(lamp);
+    const { long, beam, draught } = BOATS[b.name]; b.own.add(out);
+    return { out, lamp, hull: { position: new THREE.Vector3(), velocity: new THREE.Vector3(), heading: 0, speed: 0, yawRate: 0, pitch: 0, plunge: 0, length: long, beam, draught }, owed: 0 };
+  };
+  // Water thrown off her: sheets from under her shoulders, falling away on each side, and what her propellers throw up astern. Rates, speeds and sizes are by eye.
+  const fling = (r, { long, beam }, q, dt, sea, eye) => {
+    const { spray } = sea, { position: p, heading: h, velocity: w } = r.hull, R = Math.random, far = Math.hypot(p.x - eye.x, p.z - eye.z); if (!spray || q < 0.05 || far > 900) return;
+    const fx = Math.sin(h), fz = Math.cos(h), y = p.y, throw_ = (a, o, out, up, on, size, life, kind) => spray.emit(p.x + fx * a - fz * o, y + 0.15, p.z + fz * a + fx * o, w.x * on - fz * out, up, w.z * on + fx * out, size, life, kind, R() * dt);
+    r.owed += dt * 620 * q * (0.35 + 0.65 * spray.rich) * (far > 350 ? 0.5 : 1);
+    for (; r.owed >= 1; r.owed--) {
+      const side = R() < 0.5 ? -1 : 1, k = R(), a = long * (0.27 - 0.5 * k), o = side * beam * (0.3 + 0.16 * Math.min(1, k * 2)), hard = (1 - 0.55 * k) * (0.6 + 0.4 * q), kind = R();
+      if (R() < 0.24) throw_(-long * 0.5 - 1 - R() * 3, (R() - 0.5) * beam * 0.75, (R() - 0.5) * 1.5, (1.2 + 2.6 * R()) * q, 0.25, 0.35 + 0.5 * R(), 0.8 + 0.6 * R(), kind < 0.6 ? 2 : 1);
+      else if (kind < 0.5) throw_(a, o, side * (2.6 + 4 * R()) * hard, (2 + 4 * R()) * hard, 0.42, 0.35 + 0.55 * R(), 0.9 + 0.7 * R(), 2);
+      else if (kind < 0.72) throw_(a, o, side * (2.5 + 3 * R()) * hard, (2.2 + 4 * R()) * hard, 0.35, 0.4 + 0.6 * R(), 1 + 1 * R(), 1);
+      else throw_(a, o, side * (2.5 + 5 * R()) * hard, (2 + 4.5 * R()) * hard, 0.45, 0.015 + 0.025 * R(), 1.4, 0);
+    }
   };
   const berths = [{ name: 'lifeboat', title: "St Mary's lifeboat", from: FROM }, { name: 'mooring', title: 'lifeboat mooring', from: FROM }, ...VISITORS.filter((b) => visiting(b, ctx.query))];
   const things = berths.map((berth) => {
@@ -79,12 +117,30 @@ export async function createLifeboat(ctx) {
     const c = Math.cos(turn), s = Math.sin(turn); u.set(c, pitch, s).normalize(); v.set(-s, roll, c); up.crossVectors(v, u).normalize(); v.crossVectors(u, up);
     own.position.set(x, y, z); own.quaternion.setFromRotationMatrix(m.makeBasis(u, up, v));
   };
+  const ground = (sea) => sea.ground ?? (() => -20), asked = ctx.query?.get('shout');
+  // The race she may pass, from main.js: what is on the water, and where
+  const traffic = () => { const f = ctx.traffic?.(); if (!f) return null; const far = (h, keep) => ({ x: h.position.x, z: h.position.z, vx: h.velocity.x, vz: h.velocity.z, keep });
+    const gigs = f.race.boats.map((g) => Object.assign(far(g.hull, 55), { s: g.s, off: g.off, player: g.player, v: Math.max(1.5, Math.hypot(g.hull.velocity.x, g.hull.velocity.z)) }));
+    return { race: { course: f.race.course, state: f.race.state, time: f.race.time, gigs }, others: [...gigs, ...f.launches.map((h) => far(h, 40)), ...(f.ship?.state && f.ship.state !== 'away' ? [far(f.ship, 85)] : [])] }; };
   const update = (camera, sea, t = 0, year = 2026) => {
-    const finer = ctx.detail?.finer ?? 1, waits = [], height = sea?.height ? (x, z) => sea.height(x, z, t) : () => 0, wind = heading(sea?.conditions?.wind?.from ?? 240, t), dt = t - last; last = t;
-    const here = present(things, year, all);
+    const finer = ctx.detail?.finer ?? 1, waits = [], height = sea?.height ? (x, z) => sea.height(x, z, t) : () => 0, wind = heading(sea?.conditions?.wind?.from ?? 240, t), dt = sea ? t - last : 0; if (sea) last = t;
+    const here = present(things, year, all), busy = sea ? traffic() : null;
     for (const b of things) {
-      const { own, lie, then, was, at: stem } = b, d = Math.hypot(camera.position.x - stem.x, camera.position.y, camera.position.z - stem.z), near = finer >= FINE && d < REACH * finer;
-      own.visible = here.includes(b) && d < SEEN; if (!own.visible) { lie.y = null; continue; }
+      const { own, lie, then, was, at: stem } = b;
+      // a visitor lies as she was photographed, whatever the wind, and only sheers a little about her stem
+      let turn = b.long ? b.turn + (heading(0, t) + Math.PI / 2) * 0.35 : wind, at = b.long ? { x: stem.x - Math.cos(turn) * b.long, z: stem.z - Math.sin(turn) * b.long } : sternAt(turn), q = 0;
+      if (BOATS[b.name] && busy && asked !== '0' && year >= b.from && year <= (b.to ?? Infinity)) {
+        const half = BOATS[b.name].long / 2; b.berth = { x: at.x + Math.cos(turn) * half, z: at.z + Math.sin(turn) * half, h: Math.PI / 2 - turn };
+        b.shout ??= new Shout(BOATS[b.name], { heightAt: ground(sea), berth: () => b.berth, always: asked === '1' });
+        b.shout.step(Math.min(dt, 1), here.includes(b) ? busy.race : null, busy.others, sea.conditions.tide.level);
+        if (b.shout.out) { const s = b.shout; turn = Math.PI / 2 - s.h; at = { x: s.x - Math.cos(turn) * half, z: s.z - Math.sin(turn) * half }; q = THREE.MathUtils.smoothstep(s.speed / BOATS[b.name].top, 0.3, 0.9); }
+      }
+      const gone = b.shout?.state === 'away', out = !!b.shout?.out && !gone, d = Math.hypot(camera.position.x - at.x, camera.position.y, camera.position.z - at.z), near = finer >= FINE && d < REACH * finer;
+      own.visible = here.includes(b) && d < SEEN && !gone;
+      if (out && !b.rig) b.rig = rig(b);
+      if (sea && b.rig && b.rig.on !== out) { b.rig.on = b.rig.out.visible = out; if (out) sea.addWake(b.rig.hull); else sea.removeWake(b.rig.hull); }
+      for (const s of [b.lite, b.full]) if (s && s.userData.on !== out) { s.userData.on = out; s.traverse((o) => { if (o.userData.loose !== undefined) o.geometry.setDrawRange(0, out ? o.userData.loose : Infinity); }); }
+      if (!own.visible) { lie.y = null; continue; }
       if (!b.lite) waits.push(want(b, 'lite')); else b.lite.visible = !(near && b.full);
       if (near && !b.full) waits.push(want(b, 'full'));
       if (b.full) b.full.visible = near;
@@ -92,11 +148,16 @@ export async function createLifeboat(ctx) {
         const h = (x, z) => height(stem.x + x, stem.z + z), c = Math.cos(wind), s = Math.sin(wind);
         pose(own, wind, stem.x, stem.z, { y: h(0, 0), pitch: (h(c, s) - h(-c, -s)) / 2, roll: (h(-s, c) - h(s, -c)) / 2 });
       } else {
-        // a visitor lies as she was photographed, whatever the wind, and only sheers a little about her stem
-        const turn = b.long ? b.turn + (heading(0, t) + Math.PI / 2) * 0.35 : wind, at = b.long ? { x: stem.x - Math.cos(turn) * b.long, z: stem.z - Math.sin(turn) * b.long } : sternAt(turn), now = floated(height, at, turn);
+        const now = floated(height, at, turn);
         // 40 tonnes do not follow every ripple: she settles towards the water under her over about half a second (estimated)
         const k = lie.y === null || dt < 0 || dt > 1 ? 1 : 1 - Math.exp(-dt / 0.5); for (const q of ['y', 'pitch', 'roll']) lie[q] += (now[q] - lie[q]) * k;
-        pose(own, turn, at.x, at.z, { ...lie, pitch: lie.pitch + (b.sunk ?? 0) / LONG, y: lie.y - lie.pitch * PROBES[1][0] - (b.sunk ?? 0) }); // her origin is at the stern
+        // At speed she lifts, bow up, and leans into her turns: by eye
+        const trim = 0.07 * q, lift = -0.12 * q; b.bank = (b.bank ?? 0) + ((out ? (b.shout.speed * b.shout.yaw * 0.6) / 9.81 : 0) - (b.bank ?? 0)) * (1 - Math.exp(-Math.max(0, dt) / 0.8));
+        pose(own, turn, at.x, at.z, { roll: lie.roll + b.bank, pitch: lie.pitch + trim + (b.sunk ?? 0) / LONG, y: lie.y + lift - lie.pitch * PROBES[1][0] - trim * 6 - (b.sunk ?? 0) }); // her origin is at the stern
+        if (out && sea) {
+          const { hull, lamp } = b.rig, s = b.shout, v = s.speed; hull.velocity.set(Math.sin(s.h) * v, 0, Math.cos(s.h) * v); hull.position.set(s.x, lie.y, s.z); Object.assign(hull, { heading: s.h, speed: Math.max(0, v), yawRate: s.yaw });
+          lamp.visible = (t % 1) < 0.09 || ((t % 1) > 0.18 && (t % 1) < 0.27); fling(b.rig, BOATS[b.name], q, THREE.MathUtils.clamp(dt, 0, 0.1), sea, camera.position);
+        }
       }
       own.updateMatrixWorld(true); m.copy(own.matrixWorld).invert(); then.forEach((w, i) => was[i].multiplyMatrices(w, m));
     }

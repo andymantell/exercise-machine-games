@@ -17,7 +17,18 @@ The buoy is where OpenStreetMap has it (49.9192493, -6.3146174; game x 408.1, z 
 She lies head to wind with her stem 2.5 m short of the buoy, sheers slowly, and floats on the water under her: a plane fitted to five points, eased over half a second.
 Launches that follow a race keep 42 m from the buoy. `test/lifeboat.test.js` checks that she has water at the lowest tide and that the Scillonians and the race courses pass clear.
 Her shadow on herself is looked up where she was when the still shadow maps were last drawn, or she would be striped as she moves (`steady`).
-Not done: she does not put to sea, and she lies to the wind only, not the tide.
+Not done: she lies to the wind only, not the tide.
+
+## Shouts
+
+Asked for by Andy on 2026-12-28: now and then the station's boat goes out on a shout. About one race or row in four has one (`?shout=1` always, `?shout=0` never), from 40 seconds to five minutes in.
+`src/scenery/shout.js` is the voyage and `lifeboat.js` draws it; `test/shout.test.js` rows a race on every course against it.
+
+- She drops back off her buoy, turns, goes through the Pool at 5 knots and then opens up: 25 knots for The Whiteheads, 18 for the Arun, their classes' top speeds. She goes out by Broad Sound, the North Channel or St Mary's Sound, and comes home some minutes later.
+- Of the ways out that are deep enough, she takes the one that passes nearest to 85 m from the player, and none that would come within 70 m of a gig. If a gig, a launch or the Scillonian still gets in her way she eases down, and stops if she must.
+- Under way she has two crew at the upper wheel, a flashing blue light and no mooring ropes, and lifts her bow. Her wake is the sea's own (`sea/wake.js`), worked out to higher speeds than before. Fast Afloat Boat 3 does not go: she was here on trial.
+
+Judged by eye or guessed: how often, how long she is gone, her speed in the Pool, how fast she gathers way, her trim, the spray, the length of the white water, the crew's clothes and where the blue light is. In life she might well slow down to spare a fleet of gigs her wash; the gigs here do not feel it.
 
 ## What she is taken from
 

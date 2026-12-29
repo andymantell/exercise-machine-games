@@ -22,7 +22,7 @@ const clamp = (x, a, b) => (x < a ? a : x > b ? b : x);
 // box round her, as the ships do.
 export function waveMaking({ length: L, beam = 0, draught = 0, mass = 0.55 * RHO * L * beam * draught }, u) {
   const cw = 0.028 * Math.pow((10 * Math.cbrt(mass / RHO)) / L, 1.5), r = 0.5 / Math.max(u / Math.sqrt(G * L), 0.05);
-  return mass * G * cw * (r > 1 ? Math.exp(-(r * r - 1) * 1.35) : 1);
+  return mass * G * cw * (r > 1 ? Math.exp(-(r * r - 1) * 1.35) : r * r); // past her hump speed a boat rides over her own wave and makes less of it: the fall is estimated
 }
 
 export function createHull({ length: L, beam: B, draught: T, freeboard = 0.5, mass, gm, clinker = B < 2.5, rollDamping, strips = 9 }) {
