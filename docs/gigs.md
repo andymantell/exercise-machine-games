@@ -32,7 +32,11 @@ The photographs are copyright and were looked at only. Nothing in the game is ta
 - A colour is dated from photographs either side of the change; the year of change itself is an estimate, and says so.
 - **Before 1954 no colour evidence was found.** Black and white photographs show dark hulls with a light rubbing strake.
   Black is a guess for all of them.
-- Name lettering follows the photographs in place, size, colour and kind. Men-a-Vaur's (rounded, lower case) and
+- Dolphin's present paint (bluer grey, bright blue rail, white letters shadowed in blue) and Galatea's (navy, varnished top
+  plank, thin roman letters) are from Andy's own photographs, which are not in the repository. The year Dolphin changed is
+  not known: after 2010, drawn from 2011.
+- Name lettering follows the photographs in place, size, colour and kind. The roman and italic names are outlines made by
+  `tools/gigs/names.py` from open typefaces, so every machine draws the same letters. Men-a-Vaur's (rounded, lower case) and
   Emperor's (uncial) are stood in for by the nearest plain letter.
 - Dauntless: no photograph was found. Her colours are a placeholder.
 
@@ -54,7 +58,7 @@ No lines plan that is free to use was found, so the shape is measured off photog
 | Places of the thwarts and pins | side views of Dolphin and Shah (CPGA_PUDDI_270, GIBS95_207), good to about 0.2 m |
 | Bow, 3 and 5 to port; 2, 4 and stroke to starboard | photographs of Dolphin, Shah and Alfie Jenkins |
 | Hard and soft thole pins; 13 ft oars | published descriptions. The inboard length, 1.05 m, is judged |
-| White fender on the stem | seen on racing gigs from about 1990, so drawn from then; not checked boat by boat |
+| White fender on the stem | seen on racing gigs from about 1990, so drawn from then; not checked boat by boat. Dolphin and Galatea have the horned one in their photographs, lashed either side at the rubbing strake |
 | Rib spacing, knees, stretchers, bottom boards | photographs for the look; sizes estimated |
 
 Every gig but Golden Eagle and Slippen has the same shape. The older boats did differ (Nornour is said to be a plank

@@ -27,6 +27,10 @@ const VOYAGER = { helm: [0, 1.88, 2.7, 0, 1], seats: [
   ...[1, -1].flatMap((s) => [1.4, 2.1, 2.8, 3.5, 4.2, 4.9].map((at) => [2.12 * s, 1.33, at - 8.45, -1.57 * s, 0])),
   ...[[1.9, 5.9, 2.8], [-1.9, 7.2, 0.3], [0.9, 5.2, -1.2], [-1.6, 5.3, 1.9], [1.95, 9.2, 0.2]].map(([x, at, a]) => [x, 0.88, at - 8.45, a, 1]),
 ] };
+// Cyclone's: ten blue shells on the boxes down her middle, facing out, and two facing forward behind the cabin
+const CYCLONE = { helm: [0.6, 0.35, 1.25, 0, 1], seats: [
+  ...[1, -1].flatMap((s) => [1.31, 2.16, 2.63, 3.10, 3.57].map((at) => [0.42 * s, 0.89, at - 5.6, 1.57 * s, 0])), ...[1, -1].map((s) => [0.32 * s, 0.67, -1.5, 0, 0]),
+] };
 const D = (length, beam, draught) => ({ length, beam, draught });
 
 export const FERRIES = [
@@ -48,6 +52,13 @@ export const FERRIES = [
     model: { url: 'models/close/voyager-lite.glb', fine: 'models/close/voyager.glb' }, seats: VOYAGER, liveries: [
       { from: 1996, to: 2016, name: 'navy, white houses, red strake', url: 'models/close/voyager-navy-lite.glb', fine: 'models/close/voyager-navy.glb' },
       { from: 2017, to: null, name: 'mid blue, white houses, red strake' }] },
+
+  // --- Tresco and Bryher
+  { ...ferry('cyclone', 'Cyclone', 2003, 'Mainstay Marine', 'Tresco', 2003, null, D(11.2, 3.9, 0.5), 'cyclone', [[2003, null, 'yellow cabin, blue and black tubes']],
+    ['https://www.findafishingboat.com/cyclone/ad-135471', 'https://www.rib.net/forum/f21/commercially-coded-mainstay-marine-ribworker-for-sale-90632.html', 'https://www.geograph.org.uk/photo/3734605', 'https://www.geograph.org.uk/photo/1766306'],
+    ['service', 'liveries', 'model: what is under water, and inside her cabin'],
+    'A jet boat, one of a pair with Hurricane, for 12 passengers. Drawn as in July 2023, when she was for sale; whether she has left the islands is not known. In 2007 and 2013 she was lettered Bryher Boat Services, with darker tubes; those were renewed in December 2015.'),
+    model: { url: 'models/close/cyclone-lite.glb', fine: 'models/close/cyclone.glb' }, seats: CYCLONE },
 
   // --- St Mary's Boatmen's Association, wooden launches
   ferry('guiding-star', 'Guiding Star', 1933, 'Percy Mitchell, Portmellon', STM, 1963, null, D(15.24, 3.32, 0.92), 'guiding-star',
