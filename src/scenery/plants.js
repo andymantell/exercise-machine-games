@@ -196,22 +196,25 @@ export async function createPlants(ctx, load) {
     all.computeBoundingSphere(); group.add(all);
     return { parts, kind, all, count: all.count, at: all.boundingSphere };
   });
-  let settled = null; // where from, and how coarsely, update last chose
+  let others = null, settled = null; // others: what is not chosen here; settled: where from, and how coarsely, update last chose
   return {
     group, close: close.group,
     update(camera) {
       close.update(camera.position, ctx.year < 1989 ? early : leafy, ctx.detail?.finer);
       const less = Math.min(1, ctx.detail?.finer ?? 1); // a slower machine has the coarser crowns nearer
       if (settled && settled.less === less && settled.p.distanceToSquared(camera.position) < 1) return; settled = { less, p: camera.position.clone() };
+      others ??= group.children.filter((o) => !groups.some((g) => g.all === o || g.parts.some((b) => b.levels.includes(o)))); const on = [...others];
       for (const g of groups) {
         const off = Math.max(0, g.at.center.distanceTo(camera.position) - g.at.radius), whole = off > 450;
         g.all.visible = whole && !(g.kind === 2 && off > 1100);
         g.all.count = Math.ceil(g.count * Math.min(1, Math.max(0.3, 1.35 - off / 2400)));
         for (const b of g.parts) {
           const gap = Math.max(0, b.at.center.distanceTo(camera.position) - b.at.radius), want = whole ? -1 : gap < 90 * less ? 0 : gap < 450 * less ? 1 : b.kind === 2 && gap > 1100 ? -1 : 2;
-          b.levels.forEach((l, i) => { l.visible = i === want; });
+          b.levels.forEach((l, i) => { l.visible = i === want; if (l.visible) on.push(l); });
         }
+        if (g.all.visible) on.push(g.all);
       }
+      group.children = on; // only what shows, as three.js goes through them all several times a frame
     },
   };
 }
