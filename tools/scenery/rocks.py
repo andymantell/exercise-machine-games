@@ -66,6 +66,14 @@ for r in (1, 1.5, 2, 2.5, 3, 3.5, 4):
     hit = ~done & (mean < D * 0.35)
     R[hit], done = r, done | hit
 R = R.clip(0.9, 4.5)
+# A low, wide swell by itself in turf or bracken is earth, not a slab: photographs of the banks round St Martin's campsite show only grass on them.
+swell = open_ground[j, i] & (R >= 2.5) & (D < 0.27 * R)
+real = np.zeros((SIZE // CELL,) * 2, bool)
+real[j[~swell] // CELL, i[~swell] // CELL] = True
+real |= rock[::CELL, ::CELL]
+swell &= (ndimage.distance_transform_edt(~real) * CELL > 12)[j // CELL, i // CELL]
+D, R, i, j = [v[~swell] for v in (D, R, i, j)]
+print(int(swell.sum()), "swells of turf left out")
 heap = burn([a["ring"] for a in json.load(open(f"{here}/ground_traced.json"))["areas"] if "stones" in a], 3)[j, i]
 D, R, i, j = [v[~(heap & (D > 1.1))] for v in (D, R, i, j)]  # bushes leaning over a storm beach
 NOT = [(270.5, -586.5)]  # what stood by the boat shed on Town Beach that day: P24 has no rock there
