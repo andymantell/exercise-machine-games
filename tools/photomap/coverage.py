@@ -21,7 +21,7 @@ X0, Z0, SIZE, CELL = -7936, -8448, 13824, 24
 LEVELS = (60, 600, 5000)        # pixels on a square: worked out by eye from what could be told in the 2018 photographs
 BIG = ("St Mary's", "Tresco", "St Martin's", "Bryher", "St Agnes")    # too large to say where
 REACH, STEP = 3000, 3
-COLOURS = ((178, 24, 60, 165), (240, 130, 40, 150), (250, 215, 90, 120), (60, 150, 70, 90))
+COLOURS = ((178, 24, 60, 165), (240, 130, 40, 150), (250, 215, 90, 120), (40, 140, 60, 165))  # the key in page/index.html (#key2) has the same
 
 with rasterio.open(sys.argv[1]) as r:
     top = r.read(1, window=Window(X0 + 10000, Z0 + 10000, SIZE, SIZE)).astype("f4")
