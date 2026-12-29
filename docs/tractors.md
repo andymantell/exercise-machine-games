@@ -41,7 +41,7 @@ Published sizes came first, then the photographs were solved together (camera pl
 
 - The Super Dexta and her trailer are solved from one photograph of 2011, front and left side. The tyres' published sizes set the scale and the sea's horizon the level; of the two published wheelbases 1.87 m
   fitted. Her tyres come back to about 1 pixel (one edge to 4), her trailer to 1 to 6. The trailer's sizes hang on hers: good to about 5 cm.
-- To pack them: `LETTERS=0.008 LITE=15900 SMALL=2048 PAINTED=1` (`LITE=11900` for `dextacart`), then `mid.mjs` with `LETTERS=0.022 STONES=1 MOST=36000 SIDE=2048` and `OFF=` 0.0025 for `dexta`, 0.0015 for `dextacart`,
+- To pack them: `LETTERS=0.008 LITE=15900 SMALL=2048 PAINTED=1` (`LITE=11900` for `dextacart`, and `KEEP=2.145,1.18,0.17,0.034,1,0,0` for `dexta`, or her badge loses its S), then `mid.mjs` with `LETTERS=0.022 STONES=1 MOST=36000 SIDE=2048` and `OFF=` 0.0025 for `dexta`, 0.0015 for `dextacart`,
   0.002 for `dextabags`.
 
 ## Judged, not seen
