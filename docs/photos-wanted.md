@@ -68,7 +68,7 @@ Of all the land, 7% has a close photograph, 27% a fair one, 41% only a far one, 
 
 <!-- buildings -->
 Written by `tools/photomap/covers.py`, not by hand: worked out from where each lined-up photo was taken, for the 1641 buildings a boat can see.
-576 have a wall clear enough to read its windows, but 509 of those have a side in no photo; 415 show only colours, shape or roof; 650 are in none, though some of
+577 have a wall clear enough to read its windows, but 509 of those have a side in no photo; 414 show only colours, shape or roof; 650 are in none, though some of
 those had their colours read off the 360s.
 
 | Area | Buildings | In no photo | Colours or roof only | A wall clear | Of those, a side missing |
@@ -89,12 +89,12 @@ those had their colours read off the 360s.
 | Bryher church and the south | 41 | 14 | 21 | 6 | 6 |
 | Lower Town and Periglis, St Agnes | 20 | 14 | 2 | 4 | 4 |
 | Troy Town, St Agnes | 15 | 14 | 1 | 0 | 0 |
-| Middle Town, St Martin's | 40 | 13 | 7 | 20 | 19 |
+| Middle Town, St Martin's | 40 | 13 | 6 | 21 | 20 |
 | Abbey Farm shore, Tresco | 18 | 12 | 0 | 6 | 6 |
 | Higher Town Quay and Par Beach | 33 | 11 | 11 | 11 | 5 |
 | Old Grimsby | 64 | 10 | 29 | 25 | 23 |
 | Hugh Town, behind the fronts | 157 | 9 | 66 | 82 | 67 |
-| Lighthouses, daymark and the empty islands | 22 | 7 | 5 | 10 | 7 |
+| Lighthouses, daymark and the empty islands | 22 | 7 | 5 | 10 | 6 |
 | Dolphin Town, Tresco | 8 | 6 | 2 | 0 | 0 |
 | Higher Town, St Martin's | 89 | 5 | 65 | 19 | 18 |
 | Lower Town, St Martin's | 37 | 5 | 13 | 19 | 18 |
@@ -201,7 +201,7 @@ buildings. This table is written from it by `tools/photomap/report.mjs`, not by 
 | Middle Town and the lighthouse, St Agnes | St Agnes | 11 of 79 | 2 |  |
 | Higher Town, St Agnes | St Agnes | 3 of 33 | 1 |  |
 | Troy Town, St Agnes | St Agnes | 0 of 15 | 0 |  |
-| Middle Town, St Martin's | St Martin's | 28 of 48 | 1 |  |
+| Middle Town, St Martin's | St Martin's | 29 of 48 | 1 |  |
 | Borough and Pentle Bay, Tresco | Tresco | 0 of 15 | 0 |  |
 | Dolphin Town, Tresco | Tresco | 2 of 9 | 0 |  |
 | Hugh Town, behind the fronts | St Mary's | 89 of 120 | 0 |  |

@@ -64,6 +64,9 @@ Lower Town Quay is made from photographs of its deck and its sides: pale concret
 (`ribs` in quays.json), mooring rings in rusty pockets along the west edge and a post with black cones at the end. How far apart the
 grooves are, where their slant changes, and the rings' places along the edge are **by eye**. The land beside any quay is drawn in half
 metre squares close to (`finer` in `src/scilly/mesh.js`), so that a beach meets a wall in a line and not in teeth.
+Its mooring irons sit in cutouts let into the edge (`irons` in quays.json: metres along the west edge, **by eye**), and its walls
+are cast concrete with pour lines, rust below the irons and weed near the water. The bank south of its head is turf with boulders
+along its foot, off two photographs (P297, P860); which boulder lies where is a **guess**.
 
 ## What walls and roofs are made of
 
@@ -439,7 +442,8 @@ blocks on cliffs, a carn that stands by itself as courses of rounded ones, loose
 - It reaches 520 m times the detail setting, at most 1,300 m. Beyond that, and in squares by a quay, the painted granite below and the boulders of `rocks.js` serve.
 - The stones' scans are fetched only from a detail setting of 0.9. Stones too small to show are left off, and the photo button takes the rocks at 0.7.
 - A carn on the line between two squares is built whole by the square that has its top, so the worker reads the eight squares round each one (`widen`). A carn over 36 m across is built as cliff.
-- Not done: Round Island's upper half has more turf in photographs than here. What the stones cost a phone is not timed.
+- Round Island's top is turf over the dome with rock standing through it: 0.8 ha, read off two aerial photographs laid on the 1 m survey by how green each metre is (`ground_traced.json`, `over_rock` since the satellite has it all as rock). Where neither photograph looks, on the flat top, smooth ground above 25 m is taken as turf.
+- Not done: what the stones cost a phone is not timed.
 
 Farther off, granite is drawn by `granite()` in `src/scenery/ground.js`: near parallel joints split it into blocks, each a little proud of the next and leaning its own
 way, upright on cliffs and crossing on tops. The pattern is **made up**; the colours, the dark foot, the golden lichen and the turf on ledges above about 20 m follow

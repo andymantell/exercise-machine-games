@@ -153,6 +153,16 @@ loading had pushed it down, so it now waits 10 s before it judges.
 In the Winter gale the phone gave 60 to 89 frames a second, script 7.6 to 10.5 ms, worst frame 41.3 ms (gliding). In both seas script reads about 10 ms where the screen ran at 60 a second and 7 to 8 where it ran faster, for the
 same place: probably the phone slows its processor when it has time to spare, so compare script only between runs at the same rate.
 
+On 29 December (main 3990fc8, with the harbours full of boats and the scanned materials) the phone gave 61 to 89 frames a second in the gale at detail 1, script 8.3 to 13.8 ms, 2.7 to 4.4 of it the islands.
+Worst frames were 24 to 33 ms, and in the longest up to 19.3 ms was the islands. Timed in the cloud, by part, at Hugh Town and gliding past it:
+
+- Long frames: each of the land's two shadow maps was drawn in one frame, the far one with some 780 things and 5 M triangles, often straight after the near one. Now a map is drawn a part a frame in a spare one and
+  swapped in when whole (`src/app/shade.js`), about 5 frames for the near map and 20 for the far. The maps come out the same in every texel. The far map also looks for changes a third as often.
+- Every frame: moored boats near by asked the sea for its height each frame, behind the eye too, and lifeboats five times each. Now each looks 0.1 to 0.15 s ahead and goes evenly between.
+- Every frame: rocks, stones and plants chose what to show. Now only when the eye has moved 1 or 2 m, or what is there changes.
+
+The islands' own update went from 3.6 to 0.7 ms at Hugh Town in the cloud, and its 1 in 100 frame from 17.4 to 6.7 ms gliding. Not yet timed on the phone.
+
 **The rule from this:** a thing that stands still must cost no script. Put it in a group that is not updated, and never draw the world again with other layers or lights.
 
 The phone has 16.7 ms a frame, so script is its tight spot: more detail there must not cost more work a frame on the page's own thread. One of its five places was lost when it slept.
