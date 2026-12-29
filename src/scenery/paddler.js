@@ -4,8 +4,7 @@
 // The kayak's axes: x from her stern to her bow, y up from her keel, z to starboard.  new Paddler(look, seat).pose(turn, effort) with turn the stroke's phase in radians.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { BODY, figureParts, rings, tint } from '../race/figure.js';
+import { BODY, figureParts, tint } from '../race/figure.js';
 import { figureMaterial } from '../race/figure-look.js';
 
 const SHAFT = 1.02, GRIP = 0.33, SWEEP = 0.72; // m from the middle of the paddle to a tip, and to a hand; radians it swings each way
@@ -17,13 +16,6 @@ function sheet(rows) { // rows of points, both sides seen
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); return tint(g, 1);
 }
 const twoSided = (g) => { const b = g.clone(), at = b.attributes.position.array, i = b.index.array, n = b.attributes.normal.array; for (let k = 0; k < i.length; k += 3) [i[k], i[k + 1]] = [i[k + 1], i[k]]; for (let k = 0; k < n.length; k++) { n[k] = -n[k]; at[k] += n[k] * 0.004; } return mergeGeometries([g, b]); };
-const strap = (points, wide, thick = 0.012) => { // a flat band along points, its width across x
-  const at = new THREE.CatmullRomCurve3(points.map((p) => V(...p))), rows = [], t = V(), n = V();
-  for (let i = 0; i <= 12; i++) { const p = at.getPointAt(i / 12); at.getTangentAt(i / 12, t); n.crossVectors(SIDE, t).normalize(); rows.push([[-1, -1], [1, -1], [1, 1], [-1, 1], [-1, -1]].map(([a, b]) => [p.x + (a * wide) / 2, p.y + n.y * b * thick / 2, p.z + n.z * b * thick / 2])); }
-  return twoSided(sheet(rows));
-};
-const block = (w, h, d, x, y, z) => { const g = new RoundedBoxGeometry(w, h, d, 2, 0.012).toNonIndexed(); g.setIndex([...Array(g.attributes.position.count).keys()]); return tint(g, 1).translate(x, y, z); };
-
 // One blade, its middle line along +x from `from` to the tip, dished, its face to -z. `cut` slants the tip, as on a touring paddle.
 function blade(from, wide, cut) {
   const long = SHAFT - from, rows = [];
@@ -42,73 +34,83 @@ function paddle({ feather, mark }) {
     return tint(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(c), 24, 0.008, 5), 1).scale(1, s, 1); };
   return { blade: both((s) => blade(SHAFT - 0.46, 0.2, s)), shaft: rod(-SHAFT + 0.42, SHAFT - 0.42, 0.0145), middle: rod(-0.17, 0.17, 0.0152), ...(mark ? { mark: both(S) } : {}) };
 }
-function vest() { // about the torso, whose hips are at 0 and shoulders at 0.49
-  const foam = [rings([[0.15, 0.11, 0.1], [0.186, 0.146, 0.105], [0.194, 0.156, 0.15], [0.19, 0.152, 0.225], [0.196, 0.158, 0.27], [0.192, 0.152, 0.35, 0.004], [0.158, 0.134, 0.405, 0.004], [0.12, 0.1, 0.42]], 28, 3)];
-  foam.push(block(0.115, 0.1, 0.03, -0.075, 0.185, 0.15), block(0.115, 0.1, 0.03, 0.075, 0.185, 0.15));
-  const web = [rings([[0.19, 0.15, 0.222], [0.2, 0.162, 0.226], [0.2, 0.162, 0.252], [0.19, 0.15, 0.256]], 28, 3), strap([[0, 0.12, 0.16], [0, 0.26, 0.17], [0, 0.4, 0.145]], 0.014)];
-  for (const s of [-1, 1]) web.push(strap([[s * 0.095, 0.36, 0.145], [s * 0.1, 0.47, 0.112], [s * 0.105, 0.535, 0.02], [s * 0.1, 0.48, -0.1], [s * 0.095, 0.36, -0.145]], 0.055));
-  return { foam: mergeGeometries(foam), web: mergeGeometries(web) };
-}
 // The spraydeck: from the rim it snaps under, up to a tube round the waist.
 function skirt(rim, seat) {
   const loop = [...rim, rim[0]], c = V(seat.x, 0, 0), top = Math.max(...rim.map((p) => p[2])), rows = [[1.0, -0.03, 0.028], [1.0, 0.004, 0.03], [1.0, 0.014, 0.006], [0.72, 0.022, 0], [0.42, 0.034, 0], [0.16, 0.048, 0], [0, 0.075, 0], [0, 0.13, 0]].map(([k, up, out]) => loop.map(([x, y, z]) => {
-    const a = Math.atan2(-y, x - c.x), l = Math.hypot(x - c.x, y) || 1, wx = c.x + Math.cos(a) * 0.142, wz = Math.sin(a) * 0.182;
+    const a = Math.atan2(-y, x - c.x), l = Math.hypot(x - c.x, y) || 1, wx = c.x + Math.cos(a) * 0.105, wz = Math.sin(a) * 0.14;
     return [wx + (x + ((x - c.x) / l) * out - wx) * k, (k ? z * k + top * (1 - k) : top) + up, wz + (-y - (y / l) * out - wz) * k];
   }));
   return twoSided(sheet(rows));
 }
 
+// Turns, for the bones of a person: as tools/close/pose.py has them.
+const frameOf = (a, b) => { const x = a.clone().normalize(), y = b.clone().addScaledVector(x, -b.dot(x)).normalize(); return new THREE.Matrix4().makeBasis(x, y, V().crossVectors(x, y)); };
+const turned = (a, b, c, d) => new THREE.Quaternion().setFromRotationMatrix(frameOf(c, d).multiply(frameOf(a, b).transpose())); // takes direction a to c, and b as near as may be to d
+const swing = (a, b) => new THREE.Quaternion().setFromUnitVectors(a.clone().normalize(), b.clone().normalize());
+const twist = (q, axis) => 2 * Math.atan2(axis.x * q.x + axis.y * q.y + axis.z * q.z, q.w) , wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
+
 let parts = null;
-// look: { size, build, skin, top, arms (long sleeves), legs, vest, web, deck, paddle }
+// look: { size, legs, deck, paddle }
 // seat: { x, y: the hips; water: how high the water stands on her, as y; rim: the cockpit's, or null for a boat one sits on; feet: { x, y, z } }
 export class Paddler {
   constructor(look, seat) {
-    parts ??= figureParts(); this.look = look; this.seat = seat; this.bones = []; this.at = {};
+    parts ??= figureParts(); this.look = look; this.seat = seat; this.bones = []; this.at = {}; this.last = [0, 0];
     const kinds = { cloth: [], skin: [] }, c = new THREE.Color();
     const add = (bone, geo, colour, kind = 'cloth') => {
       this.at[bone] ??= this.bones.push(new THREE.Bone()) - 1; const g = geo.clone(), n = g.attributes.position.count, k = g.attributes.color, i = this.at[bone]; c.set(colour);
       for (let j = 0; j < n; j++) k.setXYZ(j, k.getX(j) * c.r, k.getY(j) * c.g, k.getZ(j) * c.b);
       g.deleteAttribute('uv'); g.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(new Uint16Array(n * 4).map((_, j) => (j % 4 ? 0 : i)), 4)); g.setAttribute('skinWeight', new THREE.Float32BufferAttribute(new Float32Array(n * 4).map((_, j) => (j % 4 ? 0 : 1)), 4)); kinds[kind].push(g);
     };
-    const { skin } = look; add('torso', parts.torso, look.top);
-    const v = vest(); add('torso', v.foam, look.vest); add('torso', v.web, look.web);
-    for (const s of ['L', 'R']) {
-      add(`upper${s}`, parts.upperArm, look.arms ?? skin, look.arms ? 'cloth' : 'skin'); add(`upper${s}`, parts.sleeve, look.top); add(`fore${s}`, parts.foreArm, look.arms ?? skin, look.arms ? 'cloth' : 'skin'); add(`hand${s}`, parts.hand, skin, 'skin');
-      if (!seat.rim) { add(`thigh${s}`, parts.thigh, look.legs); add(`shin${s}`, parts.shin, look.legs); add(`foot${s}`, parts.foot, look.feet ?? '#1c1d20'); }
-    }
+    if (!seat.rim) for (const s of ['L', 'R']) { add(`thigh${s}`, parts.thigh, look.legs); add(`shin${s}`, parts.shin, look.legs); add(`foot${s}`, parts.foot, look.feet ?? '#1c1d20'); }
     if (seat.rim) add('boat', skirt(seat.rim, seat), look.deck);
     const p = look.paddle, wood = paddle(p); add('paddle', wood.blade, p.blade, 'skin'); add('paddle', wood.shaft, p.shaft, 'skin'); if (p.middle) add('paddle', wood.middle, p.middle, 'skin'); if (wood.mark) add('paddle', wood.mark, '#e8ecef', 'skin');
     const used = Object.keys(kinds).filter((k) => kinds[k].length), whole = mergeGeometries(used.map((k) => mergeGeometries(kinds[k])), true);
-    this.mesh = new THREE.SkinnedMesh(whole, used.map((k) => figureMaterial(k))); this.mesh.name = 'a kayaker'; this.mesh.bindMode = THREE.DetachedBindMode;
-    this.mesh.bind(new THREE.Skeleton(this.bones, this.bones.map(() => new THREE.Matrix4())), new THREE.Matrix4()); this.mesh.castShadow = this.mesh.receiveShadow = true;
-    this.mesh.boundingSphere = new THREE.Sphere(V(seat.x + 0.2, seat.y + 0.3, 0), 1.6);
-    this.head = new THREE.Group(); this.head.name = 'a kayaker'; this.head.matrixAutoUpdate = false;
+    this.mesh = new THREE.SkinnedMesh(whole, used.map((k) => figureMaterial(k))); this.mesh.name = 'a kayaker'; this.bind(this.mesh, new THREE.Skeleton(this.bones, this.bones.map(() => new THREE.Matrix4())), new THREE.Matrix4());
+    this.person = new THREE.Group(); this.person.name = 'a kayaker'; this.fit = null; // who sits there: see wear()
     this.frame = new THREE.Matrix4().makeRotationY(Math.PI / 2).scale(V(look.size, look.size, look.size)).setPosition(seat.x, seat.y, 0); // a person faces +z, with their left at +x
     this.tilt = Math.asin(Math.min(0.85, ((seat.y - seat.water + 0.1) / look.size + 0.37) / (SHAFT - 0.2))); // how far it rocks, so that the blade is covered: the higher the seat, the steeper
     this.m = new THREE.Matrix4(); this.q = new THREE.Quaternion(); this.q2 = new THREE.Quaternion(); this.tips = [V(), V()]; this.pose(0, 0);
   }
+  bind(mesh, skeleton, at) { mesh.bindMode = THREE.DetachedBindMode; mesh.bind(skeleton, at); mesh.castShadow = mesh.receiveShadow = true; mesh.boundingSphere = new THREE.Sphere(V(this.seat.x + 0.2, this.seat.y + 0.3, 0), 1.6); mesh.boundingBox = new THREE.Box3(V(-9, -9, -9), V(9, 9, 9)); }
+  // Puts a loaded person (tools/close/people.py) on the seat, in a group of their own; one skeleton does for every version of them.
+  wear(scene, dress = () => {}) {
+    const out = new THREE.Group(); scene.updateMatrixWorld(true); scene.traverse((o) => { if (o.userData.bones) this.fit ??= this.read(o.userData); });
+    scene.traverse((o) => { if (!o.isMesh) return; const m = new THREE.SkinnedMesh(o.geometry, o.material); m.name = 'a kayaker'; m.matrix.copy(o.matrixWorld); m.matrixAutoUpdate = false; /* packed points: three takes the bind matrix off again after the bones */ this.bind(m, this.body, o.matrixWorld.clone()); dress(o.material); out.add(m); }); this.person.add(out); this.pose(...this.last); return out;
+  }
+  read({ bones, at, grip, little }) {
+    const v = (o) => Object.fromEntries(Object.entries(o).map(([k, p]) => [k, V(...p)])), f = { at: v(at), grip: v(grip), little: v(little), of: {} }; this.limbs = bones.map(() => new THREE.Bone()); bones.forEach((n, i) => { f.of[n] = this.limbs[i]; });
+    this.body = new THREE.Skeleton(this.limbs, bones.map(() => new THREE.Matrix4())); return f;
+  }
+  // A person's bone: turned by q about its joint, which is now at `at`.
+  move(bone, q, at) { const { x, y, z } = this.fit.at[bone]; this.fit.of[bone].matrixWorld.compose(at, q, V(1, 1, 1)).multiply(this.m.makeTranslation(-x, -y, -z)).premultiply(this.frame); }
   put(bone, at, q, size = V(1, 1, 1)) { this.bones[this.at[bone]].matrixWorld.compose(at, q, size).premultiply(this.frame); }
   stick(bone, a, b) { const d = b.clone().sub(a), l = d.length(); this.put(bone, a, this.q2.setFromUnitVectors(UP, d.divideScalar(l)), V(1, l, 1)); }
-  bend(one, two, from, to, la, lb, hint) { // a limb of two bones; returns its joint
-    const d = to.clone().sub(from), l = Math.min(d.length(), (la + lb) * 0.998); d.normalize(); const x = (l * l + la * la - lb * lb) / (2 * l), side = hint.clone().addScaledVector(d, -hint.dot(d)).normalize();
-    const mid = from.clone().addScaledVector(d, x).addScaledVector(side, Math.sqrt(Math.max(0, la * la - x * x))), end = from.clone().addScaledVector(d, l); this.stick(one, from, mid); this.stick(two, mid, end); return [mid, end];
+  bend(from, to, la, lb, hint) { // the joint in the middle of a limb of two bones
+    const d = to.clone().sub(from), l = Math.min(d.length(), (la + lb) * 0.996); d.normalize(); const x = (l * l + la * la - lb * lb) / (2 * l), side = hint.clone().addScaledVector(d, -hint.dot(d)).normalize();
+    return from.clone().addScaledVector(d, x).addScaledVector(side, Math.sqrt(Math.max(0, la * la - x * x)));
   }
   // turn: the stroke. From 0 to pi the left blade is in the water, drawn from by the feet back to the hip; then the right. effort: 1 paddling, 0 at rest with the paddle across the lap.
   pose(turn, effort) {
-    const { look, seat } = this, s = Math.sin(turn), c = Math.cos(turn), e = effort, dip = Math.sign(s) * Math.abs(s) ** 0.75, hips = V(0, 0, 0);
-    const twist = -0.42 * c * e, lean = 0.09 + 0.05 * e, body = new THREE.Quaternion().setFromEuler(new THREE.Euler(lean, twist, -0.05 * s * e, 'YXZ'));
-    this.put('torso', hips, body, V(look.build, 1, look.build)); const up = V(0, BODY.back, 0).applyQuaternion(body), face = new THREE.Quaternion().setFromEuler(new THREE.Euler(0.04, twist * 0.25, 0, 'YXZ'));
-    this.head.matrix.compose(up.clone().add(V(0, 0.075, 0.012)), face, V(1, 1, 1)).premultiply(this.frame); this.head.matrixWorldNeedsUpdate = true;
+    this.last = [turn, effort]; const { look, seat, fit } = this, s = Math.sin(turn), c = Math.cos(turn), e = effort, dip = Math.sign(s) * Math.abs(s) ** 0.75;
+    const wound = -0.42 * c * e, lean = 0.09 + 0.05 * e, body = new THREE.Quaternion().setFromEuler(new THREE.Euler(lean, wound, -0.05 * s * e, 'YXZ'));
     // The paddle: rocked down to the side it pulls on, and swung back through the water. At rest it lies level over the lap.
-    const mid = V(0.13 * s * e, 0.33 + 0.09 * e - 0.05 * Math.abs(s) * e, 0.36), swing = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, -SWEEP * c * e, -this.tilt * dip * e, 'YZX')), along = SIDE.clone().applyQuaternion(swing);
-    const cock = (-look.paddle.feather * (1 - THREE.MathUtils.clamp(s * 1.6, -1, 1))) / 2, held = swing.clone().multiply(new THREE.Quaternion().setFromAxisAngle(SIDE, (cock + 0.1) * e + (1 - e) * 0.9)); // the right wrist turns each blade square to its stroke
+    const mid = V(0.13 * s * e, 0.33 + 0.09 * e - 0.05 * Math.abs(s) * e, 0.36), sweep = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, -SWEEP * c * e, -this.tilt * dip * e, 'YZX')), along = SIDE.clone().applyQuaternion(sweep);
+    const cock = (-look.paddle.feather * (1 - THREE.MathUtils.clamp(s * 1.6, -1, 1))) / 2, held = sweep.clone().multiply(new THREE.Quaternion().setFromAxisAngle(SIDE, (cock + 0.1) * e + (1 - e) * 0.9)); // the right wrist turns each blade square to its stroke
     this.put('paddle', mid, held); this.tips[0].copy(along).multiplyScalar(SHAFT - 0.2).add(mid).applyMatrix4(this.frame); this.tips[1].copy(along).multiplyScalar(-SHAFT + 0.2).add(mid).applyMatrix4(this.frame);
     if (seat.rim) this.bones[this.at.boat].matrixWorld.identity();
+    else ['L', 'R'].forEach((n, i) => {
+      const side = i ? -1 : 1, k = look.size, foot = V((side * seat.feet.z) / k, (seat.feet.y - seat.y) / k, (seat.feet.x - seat.x) / k), hip = V(side * 0.09, 0, 0.02), knee = this.bend(hip, foot, BODY.thigh, BODY.shin, V(side * 0.12, 1, 0)); this.stick(`thigh${n}`, hip, knee); this.stick(`shin${n}`, knee, foot); this.put(`foot${n}`, foot, this.q.setFromAxisAngle(SIDE, -0.95));
+    });
+    if (!fit) return;
+    const { at, grip, little } = fit, go = (p) => p.clone().applyQuaternion(body), face = new THREE.Quaternion().setFromEuler(new THREE.Euler(0.03, wound * 0.25, 0, 'YXZ')), nape = body.clone().slerp(face, 0.5), neck = go(at.neck), inBody = body.clone().invert();
+    this.move('torso', body, go(at.torso)); this.move('neck', nape, neck); this.move('head', face, at.head.clone().sub(at.neck).applyQuaternion(nape).add(neck));
     ['L', 'R'].forEach((n, i) => {
-      const side = i ? -1 : 1, hand = mid.clone().addScaledVector(along, side * GRIP), sh = V(side * BODY.shoulder * look.build, BODY.back - 0.055, 0).applyQuaternion(body), wrist = hand.clone().add(sh.clone().sub(hand).normalize().multiplyScalar(0.045));
-      const [elbow, end] = this.bend(`upper${n}`, `fore${n}`, sh, wrist, BODY.upperArm, BODY.foreArm, V(side * 0.6, -1, -0.25)), x = along.clone().multiplyScalar(side), y = end.sub(elbow); y.addScaledVector(x, -y.dot(x)).normalize();
-      this.put(`hand${n}`, hand, this.q.setFromRotationMatrix(this.m.makeBasis(x, y, V().crossVectors(x, y))));
-      if (!seat.rim) { const k = look.size, foot = V(side * seat.feet.z / k, (seat.feet.y - seat.y) / k, (seat.feet.x - seat.x) / k); this.bend(`thigh${n}`, `shin${n}`, V(side * 0.09, 0, 0.02), foot, BODY.thigh, BODY.shin, V(side * 0.12, 1, 0)); this.put(`foot${n}`, foot, this.q.setFromAxisAngle(SIDE, -0.95)); }
+      const side = i ? -1 : 1, a = at[`upper${n}`], b = at[`fore${n}`], w0 = at[`hand${n}`], one = b.clone().sub(a), two = w0.clone().sub(b), la = one.length(), lb = two.length(), sh = go(a), x = along.clone().multiplyScalar(side), hand = mid.clone().addScaledVector(x, GRIP), palm = w0.clone().sub(grip[n]);
+      let back = sh.clone().sub(hand).add(V(0, 0.1, 0)), elbow, wrist, hq; // the wrist in line with the forearm, as near as the shaft allows
+      for (let k = 0; k < 4; k++) { hq = turned(little[n], palm, x, back); wrist = palm.clone().applyQuaternion(hq).add(hand); elbow = this.bend(sh, wrist, la, lb, V(side * 0.6, -1, -0.25)); back = elbow.clone().sub(wrist); }
+      const up = elbow.clone().sub(sh), fore = wrist.clone().sub(elbow), h0 = V().crossVectors(one, two), h1 = V().crossVectors(up, fore), arm = turned(one, h0, up, h1), low = turned(two, h0, fore, h1), hang = body.clone().multiply(swing(one, up.clone().applyQuaternion(inBody))), axis = fore.clone().normalize();
+      const turnBy = wrap(twist(hq.clone().multiply(low.clone().invert()), axis)), half = new THREE.Quaternion().setFromAxisAngle(axis, turnBy / 2).multiply(low);
+      this.move(`sho${n}`, body.clone().slerp(hang, 0.5), sh); this.move(`upper${n}`, hang, sh); this.move(`arm${n}`, arm, sh); this.move(`fore${n}`, low, elbow); this.move(`turn${n}`, half, elbow); this.move(`hand${n}`, hq, wrist);
     });
   }
 }

@@ -58,7 +58,7 @@ def person(spec):
             if len(p) == 4 and p[0] != '#': v[int(p[0])] += k * np.array([float(x) for x in p[1:]])
     for age, k in (('young', 1 - spec['old']), ('old', spec['old'])):
         add(f"macrodetails/caucasian-{spec['sex']}-{age}", k); add(f"macrodetails/universal-{spec['sex']}-{age}-averagemuscle-averageweight", k)
-    smile = {'mouth-corner-puller': 0.75, 'mouth-elevation': 0.1, 'eye-left-slit': 0.3, 'eye-right-slit': 0.3, 'eyebrows-left-inner-up': 0.22, 'eyebrows-right-inner-up': 0.22}  # at ease, in the sun
+    smile = spec.get('face') or {'mouth-corner-puller': 0.75, 'mouth-elevation': 0.1, 'eye-left-slit': 0.3, 'eye-right-slit': 0.3, 'eyebrows-left-inner-up': 0.22, 'eyebrows-right-inner-up': 0.22}  # at ease, in the sun
     for name, k in smile.items(): add(f'expression/units/caucasian/{name}', k * spec.get('smile', 1))
     for name, k in spec['shape'].items():
         if name[0] == '*': d, n = name[1:].split('/'); [add(f'{d}/{s}-{n}', k) for s in 'lr']
@@ -67,7 +67,7 @@ def person(spec):
 
 
 def worn(folder, body):  # something fitted to the body: each of its points hangs from three of the body's
-    d = f'{SYS}/{folder}'; clo = next(f for f in os.listdir(d) if f.endswith('.mhclo')); scale, points, on = {}, [], False; mesh = None
+    d = os.path.join(SYS, folder); clo = next(f for f in os.listdir(d) if f.endswith('.mhclo')); scale, points, on = {}, [], False; mesh = None
     for l in open(f'{d}/{clo}', encoding='utf-8', errors='replace'):
         p = l.split()
         if not p or p[0] == '#': continue
@@ -191,10 +191,11 @@ def occlude(parts):  # the light each point gets from around it, from 0 to 1, by
     solid = [q for q in parts if q.name != 'lashes']; v = np.vstack([q.p for q in solid]); off = np.cumsum([0] + [len(q.p) for q in solid]); tree = BVHTree.FromPolygons(v.tolist(), np.vstack([q.i + o for q, o in zip(solid, off)]).tolist())
     k = np.arange(48) + 0.5; z = np.sqrt(1 - k / 48); r = np.sqrt(k / 48); t = np.pi * (1 + 5 ** 0.5) * k; rays = np.stack([r * np.cos(t), r * np.sin(t), z], 1)
     for q in parts:
+        few = rays[1::4] if q.name == 'hair' else rays
         for i, (p, n) in enumerate(zip(q.p, q.normals())):
             s = np.cross(n, [0.3, 0.9, 0.31]); s /= np.linalg.norm(s) + 1e-9; m = np.stack([s, np.cross(n, s), n]); o = Vector(p + n * 0.0012); got = 0
-            for d in rays @ m: h = tree.ray_cast(o, Vector(d), 0.13); got += 1 if h[3] is None else (h[3] / 0.13) ** 1.0 * 0.6
-            q.shade[i] = q.look.get('least', 0.12) + (1 - q.look.get('least', 0.12)) * got / 48
+            for d in few @ m: h = tree.ray_cast(o, Vector(d), 0.13); got += 1 if h[3] is None else (h[3] / 0.13) ** 1.0 * 0.6
+            q.shade[i] = q.look.get('least', 0.12) + (1 - q.look.get('least', 0.12)) * got / len(few)
 
 
 def trim(faces, v, off):  # leave these faces out, and run the cut they leave smooth
@@ -273,4 +274,4 @@ def make(name):
     occlude(parts); write(name, [gather(parts)], OUT); print(name, [(x.name, len(x.i)) for x in parts], flush=True); return '#' + ''.join(f'{int(round(c ** (1 / 2.2) * 255)):02x}' for c in tone)
 
 
-names = sys.argv[4:] or list(PEOPLE); tones = {n: make(n) for n in names}; print(tones)
+if __name__ == '__main__': names = sys.argv[4:] or list(PEOPLE); tones = {n: make(n) for n in names}; print(tones)

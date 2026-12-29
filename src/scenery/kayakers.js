@@ -7,7 +7,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { mirror } from './close.js';
-import { lit } from '../race/figure-look.js';
+import { dress } from './people-look.js';
 import { Paddler, paddleMesh } from './paddler.js';
 import FIT from './kayaks-fit.js';
 
@@ -83,9 +83,9 @@ export async function createKayakers(ctx, heightAt = () => -20, luck = Math.rand
     return { name, i, own, fit, ...k, models: {}, asked: {}, people: {}, who: null, along: 0, off: 0, h: 0, v: 0, turn: hash(i) * 6, effort: 0, x: 0, z: 0, lie: null, hull: { position: new THREE.Vector3(), velocity: new THREE.Vector3(), heading: 0, speed: 0, yawRate: 0, pitch: 0, plunge: 0, length: fit.long, beam: 2 * Math.max(...fit.half), draught: fit.sits } };
   });
   const want = (b, kind) => (b.asked[kind] ??= load(`kayak-${b.name}${kind === 'full' ? '' : `-${kind}`}`).then((s) => { b.models[kind] = s; b.own.add(s); s.visible = false; }, (e) => console.warn(`kayaks: ${b.name}, ${kind}, did not load`, e)));
-  const seat = (b, who) => (b.people[who] ??= (() => { const { fit, hips: [x, y] } = b, p = new Paddler({ ...PEOPLE[who], deck: b.deck, paddle: PADDLES[b.paddle] }, { x, y, water: fit.sits, rim: fit.rim, feet: b.feet }); b.own.add(p.mesh, p.head); p.mesh.visible = p.head.visible = false; return p; })());
-  // A head, 'full' or 'lite'. Whoever it is for is not shown until there is one.
-  const wantHead = (p, who, kind) => ((p.heads ??= {})[kind] ??= load(`head-${who}${kind === 'full' ? '' : '-lite'}`, lit).then((s) => { s.visible = false; p.head.add(s); p.heads[kind] = s; }, (e) => console.warn(`kayakers: ${who}'s head did not load`, e)));
+  const seat = (b, who) => (b.people[who] ??= (() => { const { fit, hips: [x, y] } = b, p = new Paddler({ ...PEOPLE[who], deck: b.deck, paddle: PADDLES[b.paddle] }, { x, y, water: fit.sits, rim: fit.rim, feet: b.feet }); b.own.add(p.mesh, p.person); p.mesh.visible = p.person.visible = false; return p; })());
+  // A person, 'full' or 'lite'. Nobody is shown until there is one.
+  const wantPerson = (p, who, kind) => ((p.versions ??= {})[kind] ??= load(`person-${who}${kind === 'full' ? '' : '-lite'}`, () => {}).then((s) => { const g = p.wear(s, dress); g.visible = false; p.versions[kind] = g; }, (e) => console.warn(`kayakers: ${who} did not load`, e)));
   // state: 'ashore', all on the sand; 'waiting', afloat at the edge; 'out'; 'landed', the boats pulled up on Tean and nobody with them. back: on the way home from there
   const day = { state: null, way: null, long: 0, s: 0, wait: 0, trips: Math.floor(luck() * 60), crew: {} }, asked = query?.get('kayaks'), which = query?.get('kayakers');
   const u = new THREE.Vector3(), up = new THREE.Vector3(), v = new THREE.Vector3(), m = new THREE.Matrix4(), p2 = new THREE.Vector3(); let looked = 0, woke = false, water = null;
@@ -122,7 +122,7 @@ export async function createKayakers(ctx, heightAt = () => -20, luck = Math.rand
     if ((looked -= dt) < 0) looked = 1; let sand = 0; const landed = day.state === 'landed'; if (landed && (level > day.high + 0.1 || !day.haul || day.hauled !== day.high)) { day.high = Math.max(level, day.high); day.hauled = day.high; day.haul = hauled(heightAt, day.high); }
     for (const b of boats) {
       const { own, fit } = b, who = day.crew[b.name] ?? null, long = fit.long;
-      const over = landed && who; if (b.who !== who || b.over !== over) { b.who = who; b.over = over; b.lie = null; } for (const k in b.people) { const p = b.people[k], on = k === who && !over && p.head.children.length > 0; p.mesh.visible = p.head.visible = on; }
+      const over = landed && who; if (b.who !== who || b.over !== over) { b.who = who; b.over = over; b.lie = null; } for (const k in b.people) { const p = b.people[k], on = k === who && !over && p.person.children.length > 0; p.mesh.visible = p.person.visible = on; }
       if (!who || over) { // on the sand above the tide, side by side, bows a little down the beach
         const n = over ? 9 : sand++, [down, way] = ROW[b.name], x = over ? day.haul[0] + 0.42 * down : BEACH.x - 13 + n * 1.35 + (n % 2) * 0.2, z = over ? day.haul[1] + 0.9 * down : BEACH.z - 2.2 + 0.5 * hash(n + 5), turn = over ? way : 0.95 + 0.16 * (hash(n + 2) - 0.5), c = Math.cos(turn), s = Math.sin(turn);
         if (!b.lie || b.dry !== n || looked === 1 || !dt) { b.dry = n; const at = (a, o) => heightAt(x + c * a * long - s * o, z + s * a * long + c * o), f = at(0.3, 0), r = at(-0.3, 0), l = at(0, -0.25), q = at(0, 0.25); b.lie = { y: (f + r) / 2 - 0.055, pitch: (f - r) / (0.6 * long), roll: (q - l) / 0.5 }; }
@@ -145,7 +145,7 @@ export async function createKayakers(ctx, heightAt = () => -20, luck = Math.rand
       }
       const d = Math.hypot(camera.position.x - b.x, camera.position.y - level, camera.position.z - b.z), kind = d > REACH * finer || finer < MID ? 'lite' : finer >= FINE ? 'full' : 'mid'; own.visible = d < SEEN; b.d = d; if (!own.visible) continue;
       if (who && !over) { // the face, nearer to
-        const p = b.people[who], k = d < FACE * finer && finer >= MID ? 'full' : 'lite'; if (!p.heads?.[k]?.isObject3D) waits.push(wantHead(p, who, k)); const show = p.heads[k].isObject3D ? k : Object.keys(p.heads).find((q) => p.heads[q].isObject3D); for (const q in p.heads) if (p.heads[q].isObject3D) p.heads[q].visible = q === show;
+        const p = b.people[who], k = d < FACE * finer && finer >= MID ? 'full' : 'lite'; if (!p.versions?.[k]?.isObject3D) waits.push(wantPerson(p, who, k)); const show = p.versions[k].isObject3D ? k : Object.keys(p.versions).find((q) => p.versions[q].isObject3D); for (const q in p.versions) if (p.versions[q].isObject3D) p.versions[q].visible = q === show;
       }
       if (!b.models[kind]) waits.push(want(b, kind)); const show = b.models[kind] ? kind : Object.keys(b.models)[0]; for (const q in b.models) b.models[q].visible = q === show;
     }
