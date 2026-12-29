@@ -10,6 +10,7 @@ import { SURGE, SURGE_CELLS } from './wash.js';
 import { NEAR_GLSL } from './near.js';
 import { LONG_GLSL } from './long.js';
 import { packFetch, packSwell } from './pack.js';
+import { Beach, BEACH_GLSL } from './beach.js';
 
 export const LEVELS = 4, CELL = [0.25, 1, 4, 16];
 export const RIPPLE = 6; // m, the ripple patch
@@ -20,7 +21,7 @@ const HEAD = /* glsl */ `in vec2 vUv; out vec4 o;`;
 const SHAPE = /* glsl */ `${HEAD}
 uniform sampler2D uComp; uniform sampler2DArray uEnv; uniform sampler2DArray uFetch; uniform sampler2D uAmp; uniform sampler2D uGround; uniform sampler2DArray uWake; uniform int uLayer; uniform sampler2DArray uEnvTo, uFetchTo; uniform float uMix; // where the tide is going, and how far it is there
 uniform vec2 uCentre; uniform float uCell, uLevel, uCap; uniform int uRow, uNS, uN; uniform vec3 uSwellArea, uFetchArea, uGroundArea;
-${NEAR_GLSL}${LONG_GLSL}
+${NEAR_GLSL}${LONG_GLSL}${BEACH_GLSL}
 vec2 au(vec2 p, vec3 a, float n) { return ((p - a.xy) / a.z * (n - 1.0) + 0.5) / n; }
 void main() {
   vec2 x = (gl_FragCoord.xy - 0.5 * ${'float(N_)'}) * uCell, p = uCentre + x;
@@ -55,13 +56,14 @@ void main() {
     h += A * cos(a); d -= u.xy * (A * sin(a));
   }
   if (uLayer < 3) h += texelFetch(uWake, ivec3(ivec2(gl_FragCoord.xy), uLayer), 0).r;
+  vec3 sw = uLayer < 3 ? swash(p) : vec3(0.0); sw.y *= 1.0 - near.y; h = mix(h, sw.x, sw.y); d *= 1.0 - sw.y; // on a beach the wave breaks and runs up (beach.js)
   o = vec4(d.x, h + near.x * near.y, d.y, mix(bed.r, max(near.w - near.x, 0.0), near.y));
 }`;
 
 const SURF = /* glsl */ `${HEAD}
 uniform sampler2DArray uShape; uniform sampler2DArray uOld; uniform sampler2DArray uWake; uniform int uLayer; uniform vec2 uShift; uniform float uCell, uFade, uThresh, uSoft, uKeep; uniform sampler2D uShore; uniform vec2 uCentre; uniform vec3 uGroundArea;
 uniform float uTime;
-${NEAR_GLSL}
+${NEAR_GLSL}${BEACH_GLSL}
 float hash(vec2 p) { uvec2 q = uvec2(ivec2(p)) * uvec2(1597334677u, 3812015801u); return float((q.x ^ q.y) * 1597334677u >> 8) / 16777216.0; }
 float noise(vec2 p) { vec2 i = floor(p), f = p - i; f *= f * (3.0 - 2.0 * f); return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + 1.0), f.x), f.y); }
 vec3 at(ivec2 c) { return texelFetch(uShape, ivec3(clamp(c, ivec2(0), ivec2(N_ - 1)), uLayer), 0).xyz; }
@@ -92,7 +94,8 @@ void main() {
   fade *= 1.0 - 0.12 * smoothstep(0.55, 0.9, old); // the thickest goes first
   vec4 near = nearAt(at_, max(0.0, log2(uCell * uNearAt.z * float(textureSize(uNear, 0).x)))); // solved water knows for itself where it breaks
   float foam = mix(max(max(old * fade * uKeep, wake), max(cap, surf)), max(max(near.z, wake), cap), near.y);
-  o = vec4(g, J, foam);
+  vec3 sw = uLayer < 3 ? swash(at_) : vec3(0.0); sw.y *= 1.0 - near.y; foam = mix(foam, max(sw.z, wake), sw.y);
+  o = vec4(g, sw.y, foam); // z: how far this is a beach's wave
 }`;
 
 const RIPPLES = /* glsl */ `${HEAD}
@@ -121,14 +124,14 @@ const shoreTex = (d) => dataTex(d, GROUND_AREA.n, GROUND_AREA.n, THREE.RGBAForma
 const MIX = `${HEAD} uniform sampler2D uA; uniform sampler2D uB; uniform float uMix; void main() { ivec2 c = ivec2(gl_FragCoord.xy); o = mix(texelFetch(uA, c, 0), texelFetch(uB, c, 0), uMix); }`;
 
 export class SeaGpu {
-  constructor(renderer, { n = 256 } = {}) {
+  constructor(renderer, bathymetry, { n = 256 } = {}) {
     this.renderer = renderer; this.n = n;
     const opt = { type: THREE.HalfFloatType, format: THREE.RGBAFormat, depthBuffer: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter };
     const arr = (layers = LEVELS) => new THREE.WebGLArrayRenderTarget(n, n, layers, opt);
     this.shape = arr(); this.surf = [arr(), arr()]; this.surge = [arr(2), arr(2)];
     this.ripple = new THREE.WebGLRenderTarget(256, 256, { ...opt, wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping, minFilter: THREE.LinearMipmapLinearFilter, generateMipmaps: true, anisotropy: 8 });
     const v3 = (a) => ({ value: new THREE.Vector3(a.x0, a.z0, a.size) });
-    const src = (s) => s.replaceAll('float(N_)', `${n}.0`).replaceAll('N_', `${n}`);
+    const src = (s) => s.replaceAll('float(N_)', `${n}.0`).replaceAll('N_', `${n}`).replaceAll('WIDE_', `${GROUND_AREA.n}.0`);
     this.pShape = new Pass(src(SHAPE), { uComp: { value: null }, uEnv: { value: null }, uFetch: { value: null }, uAmp: { value: null }, uEnvTo: { value: null }, uFetchTo: { value: null }, uMix: { value: 0 }, uGround: { value: null }, uCentre: { value: new THREE.Vector2() }, uCell: { value: 1 }, uLevel: { value: 0 }, uCap: { value: 1 }, uRow: { value: 1 }, uLayer: { value: 0 }, uWake: { value: null }, uNS: { value: 0 }, uN: { value: 0 }, uSwellArea: v3(SWELL_AREA), uFetchArea: v3(FETCH_AREA), uGroundArea: v3(GROUND_AREA) });
     this.pSurf = new Pass(src(SURF), { uShape: { value: this.shape.texture }, uOld: { value: null }, uWake: { value: null }, uLayer: { value: 0 }, uShift: { value: new THREE.Vector2() }, uCell: { value: 1 }, uFade: { value: 1 }, uThresh: { value: 0 }, uSoft: { value: 0.15 }, uKeep: { value: 0 }, uTime: { value: 0 }, uShore: { value: null }, uCentre: this.pShape.uniforms.uCentre, uGroundArea: this.pShape.uniforms.uGroundArea });
     this.pSurge = new Pass(src(SURGE), { uShape: { value: this.shape.texture }, uOld: { value: null }, uShore: this.pSurf.uniforms.uShore, uCentre: this.pShape.uniforms.uCentre, uShift: { value: new THREE.Vector2() }, uGroundArea: this.pShape.uniforms.uGroundArea, uCell: { value: 1 }, uDt: { value: 0 }, uKeep: { value: 0 }, uTime: { value: 0 }, uNG: { value: GROUND_AREA.n }, uLayer: { value: 0 }, uFrom: { value: 0 } });
@@ -138,6 +141,8 @@ export class SeaGpu {
     // What the surface's shader needs: each window's centre and cell, and the slopes it cannot show.
     this.uniforms = { uShape: { value: this.shape.texture }, uSurf: { value: this.surf[0].texture }, uRipple: { value: this.ripple.texture }, uWin: { value: CELL.map((c) => new THREE.Vector4(0, 0, 1 / (n * c), 0)) }, uAllMss: { value: 0 }, uNear: { value: dataTex(new Uint8Array(4), 1, 1, THREE.RGBAFormat, THREE.UnsignedByteType) }, uNearAt: { value: new THREE.Vector4() } };
     for (const p of [this.pShape, this.pSurf, this.pSurge]) Object.assign(p.uniforms, { uNear: this.uniforms.uNear, uNearAt: this.uniforms.uNearAt });
+    const { uGround: ground, uShore: shore } = { ...this.pShape.uniforms, uShore: this.pSurf.uniforms.uShore };
+    this.beach = new Beach(bathymetry, { ground, shore }, GROUND_AREA); for (const p of [this.pShape, this.pSurf, this.pSurge]) Object.assign(p.uniforms, this.beach.uniforms);
     this.nearRow = LEVELS + 1; // of the waves' table
     this.flip = 0;
   }
@@ -237,7 +242,7 @@ export class SeaGpu {
         this.comp[b + 2] = (w.kx[m] * cx + w.kz[m] * cz - w.w[m] * t + w.ph[m]) % TAU;
       }
     }
-    u.uComp.value.needsUpdate = true; this.shift = shift; this.t = t;
+    u.uComp.value.needsUpdate = true; this.shift = shift; this.t = t; this.beach.update(t, u.uLevel.value, x, z);
   }
   // The waves' phases at the middle of the near water's square.
   nearPhase(x, z) {
