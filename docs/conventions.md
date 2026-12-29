@@ -11,6 +11,7 @@ runs the frame. Each part starts as a placeholder that keeps to the contract bel
 | `src/boats/gigs/`, `ferries/`, `scillonians/` | the catalogue, one list per fleet; models in `public/models/<fleet>/` | "Boats" below |
 | `src/race/` | rowing, the cox, opponents, courses, results | |
 | `src/app/` | shared light and air, cameras, grid references | |
+| `src/around/` | flying round with no rowing, its on-screen controls and its scenes | `docs/debug-tools.md` "Just flying round"; a scene is one entry in `scenes.js` |
 | `src/debug/` | flying, comments and replies to them, for finding what needs fixing | `docs/debug-tools.md` |
 | `src/trainers/`, `src/game/machine.js`, `src/workout/` | exercise machines and sessions | `docs/trainers.md`, `docs/plans/workouts.md` |
 
@@ -33,6 +34,7 @@ there yet, and draw what has since gone.
 ```js
 const sea = await createSea({ renderer, scene, env, bathymetry, conditions });
 await sea.setConditions(c);                 // src/sea/conditions.js; a second or two, the old sea runs on meanwhile
+const tides = sea.tides({ low, high });     // the tide on the move, until the next setConditions: tides.set(level) every frame (src/sea/tides.js)
 sea.height(x, z, t);                       // only the y of sample, for about half the work: use it where that is all you need
 sea.sample(x, z, t, out);                   // { y, nx, ny, nz, vx, vy, vz, depth } on the CPU, as drawn, any time t
 sea.update(dt, t, camera);                  // once a frame

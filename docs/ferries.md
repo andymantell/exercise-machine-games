@@ -98,6 +98,8 @@ porch, and her colours before 2026. The ensign is from photographs of 2011 and 2
 Voyager of St Martin's is done the same way (`voyager.py`), from four photographs of 2002, 2014 and 2017: typically within
 3 cm of where they put each part. `navy.py` turns the baked blue into her earlier navy, so the two liveries are two sets
 of files. Judged: under water, the inside of her cabin, the deck's surface. Fenders hang where they did in June 2017.
+The small raised T in "S^T." across her stern is really hers: it is plain in Geograph 5441087 (June 2017), smaller than the other letters with its top level with theirs.
+Bake her with `LETTERS=0.01`, or the light model loses her full stops.
 
 Cyclone, the Tresco jetboat (`cyclone.py`), 11.2 m by 3.9 m, is from Andy's photograph and four of her sale advert: typically
 within 2 cm. From 2016 she is drawn as she was in July 2023. To 2015 (`cyclone.py old`) she has the navy tubes, yellow bars and Bryher

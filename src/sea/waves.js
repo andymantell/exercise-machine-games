@@ -4,6 +4,7 @@
 import { G, fetchFor, windSea, random, swellComponents, travel } from './spectrum.js';
 import { streamLookup } from './stream.js';
 import { longWave } from './long.js';
+import { halves, swellAt } from './pack.js';
 import { NSWELL, SWELL_AREA, FETCH_AREA } from './areas.js';
 import { swellField, fetchField, windComponents, seaBearing, ND, NFETCH, FMIN, BREAK } from './field.js';
 
@@ -36,7 +37,7 @@ export function streamGain(r) {
 
 // stream: { u, v } from stream.js, or none for still water. felt: the ground by underfoot (field.js), or none to use ground.
 export function makeWaves({ conditions: c, plan, field, ground, felt = ground, stream = null }) {
-  const level = c.tide.level, still = [0, 0], streamAt = stream ? streamLookup(stream) : () => still;
+  let level = c.tide.level; const still = [0, 0], streamAt = stream ? streamLookup(stream) : () => still;
   const ns = plan.swell.length, nw = plan.wind.comps.length, N = ns + nw;
   const kx = new Float64Array(N), kz = new Float64Array(N), k = new Float64Array(N), ux = new Float64Array(N), uz = new Float64Array(N);
   const w = new Float64Array(N), ph = new Float64Array(N);
@@ -65,27 +66,42 @@ export function makeWaves({ conditions: c, plan, field, ground, felt = ground, s
   const S = SWELL_AREA, FA = FETCH_AREA;
   // near: the solved water there (near.js), which has the long waves already.
   const long = Float64Array.from(k, longWave);
+  // What the maps are read from: these, or while the tide runs (tides.js) two sets solved for heights of the tide either side of its own, and how far it is from the one to the other.
+  let from_ = { envs: field.envs, fetch, gain, streamAt }, to_ = null, mix = 0;
   const yields = (near) => { if (near) for (let m = 0; m < N; m++) { const f = 1 - near.w * long[m]; re[m] *= f; im[m] *= f; } return near; };
   function envelopes(x, z, depth) {
-    let a = Math.min(S.n - 1.001, Math.max(0, ((x - S.x0) * (S.n - 1)) / S.size)), b = Math.min(S.n - 1.001, Math.max(0, ((z - S.z0) * (S.n - 1)) / S.size));
-    let i = a | 0, j = b | 0, o = (j * S.n + i) * 2;
-    a -= i; b -= j;
-    let p = (1 - a) * (1 - b), q = a * (1 - b), r = (1 - a) * b, s = a * b;
-    const dn = S.n * 2;
-    for (let m = 0; m < ns; m++) {
-      const e = field.envs[m];
-      re[m] = e[o] * p + e[o + 2] * q + e[o + dn] * r + e[o + dn + 2] * s;
-      im[m] = e[o + 1] * p + e[o + 3] * q + e[o + dn + 1] * r + e[o + dn + 3] * s;
-    }
-    a = Math.min(FA.n - 1.001, Math.max(0, ((x - FA.x0) * (FA.n - 1)) / FA.size)); b = Math.min(FA.n - 1.001, Math.max(0, ((z - FA.z0) * (FA.n - 1)) / FA.size));
-    i = a | 0; j = b | 0; o = j * FA.n + i; a -= i; b -= j;
-    p = (1 - a) * (1 - b); q = a * (1 - b); r = (1 - a) * b; s = a * b;
-    for (let d = 0; d < ND; d++) { const F = fetch[d], g = gain[d]; rows[d] = F[o] * p + F[o + 1] * q + F[o + FA.n] * r + F[o + FA.n + 1] * s; gains[d] = g[o] * p + g[o + 1] * q + g[o + FA.n] * r + g[o + FA.n + 1] * s; }
+    re.fill(0); im.fill(0); rows.fill(0); gains.fill(0);
+    read(from_, x, z, 1 - mix); if (mix > 0) read(to_, x, z, mix);
     const cap = Math.min(1, Math.max(0, (BREAK * depth) / Math.max(plan.windHs, 0.05)));
     for (let m = 0; m < nw; m++) {
       const f = rows[dirOf[m]], u = f | 0, t = f - u, g = m * NFETCH + u;
-      re[ns + m] = (amps[g] * (1 - t) + amps[g + 1] * t) * gains[dirOf[m]] * cap; im[ns + m] = 0;
+      re[ns + m] = (amps[g] * (1 - t) + amps[g + 1] * t) * gains[dirOf[m]] * cap;
     }
+  }
+  function read({ envs, packed, fetch, gain }, x, z, share) { // share: how much this set counts for
+    let a = Math.min(S.n - 1.001, Math.max(0, ((x - S.x0) * (S.n - 1)) / S.size)), b = Math.min(S.n - 1.001, Math.max(0, ((z - S.z0) * (S.n - 1)) / S.size));
+    let i = a | 0, j = b | 0, o = (j * S.n + i) * 2;
+    a -= i; b -= j;
+    let p = (1 - a) * (1 - b) * share, q = a * (1 - b) * share, r = (1 - a) * b * share, s = a * b * share;
+    if (packed) {
+      const T = halves(), dn = S.n * 4; o *= 2;
+      for (let m = 0; m < ns; m++) {
+        const e = o + swellAt(m);
+        re[m] += T[packed[e]] * p + T[packed[e + 4]] * q + T[packed[e + dn]] * r + T[packed[e + dn + 4]] * s;
+        im[m] += T[packed[e + 1]] * p + T[packed[e + 5]] * q + T[packed[e + dn + 1]] * r + T[packed[e + dn + 5]] * s;
+      }
+    } else {
+      const dn = S.n * 2;
+      for (let m = 0; m < ns; m++) {
+        const e = envs[m];
+        re[m] += e[o] * p + e[o + 2] * q + e[o + dn] * r + e[o + dn + 2] * s;
+        im[m] += e[o + 1] * p + e[o + 3] * q + e[o + dn + 1] * r + e[o + dn + 3] * s;
+      }
+    }
+    a = Math.min(FA.n - 1.001, Math.max(0, ((x - FA.x0) * (FA.n - 1)) / FA.size)); b = Math.min(FA.n - 1.001, Math.max(0, ((z - FA.z0) * (FA.n - 1)) / FA.size));
+    i = a | 0; j = b | 0; o = j * FA.n + i; a -= i; b -= j;
+    p = (1 - a) * (1 - b) * share; q = a * (1 - b) * share; r = (1 - a) * b * share; s = a * b * share;
+    for (let d = 0; d < ND; d++) { const F = fetch[d], g = gain[d]; rows[d] += F[o] * p + F[o + 1] * q + F[o + FA.n] * r + F[o + FA.n + 1] * s; gains[d] += g[o] * p + g[o + 1] * q + g[o + FA.n] * r + g[o + FA.n + 1] * s; }
   }
   // How far the water swings sideways for each metre it rises: 1 in deep water, more over shallows (1 / tanh kd by
   // Eckart's form; held at 2.5, where a wave is breaking anyway).
@@ -111,12 +127,16 @@ export function makeWaves({ conditions: c, plan, field, ground, felt = ground, s
 
   const waves = {
     near: null, // the solved water close to the eye, if there is any (index.js)
-    level, plan, field, fetch, count: N, ns, nw, k, kx, kz, ux, uz, w, ph, streamAt, gain, dirOf, amps,
+    plan, field, fetch, count: N, ns, nw, k, kx, kz, ux, uz, w, ph, gain, dirOf, amps,
+    get level() { return level; },
+    streamAt(x, z) { const a = from_.streamAt(x, z); if (!mix) return a; const b = to_.streamAt(x, z); return [a[0] + (b[0] - a[0]) * mix, a[1] + (b[1] - a[1]) * mix]; },
+    // The tide on the move: its height, and the two sets of maps to read (tides.js); none keeps those there are.
+    setTide(y, from = null, to = null, share = 0) { level = y; if (from) { from_ = from; to_ = to; mix = to ? share : 0; } },
     // The height of the surface over (x, z): what sample gives as y, for about half the work.
     height: (x, z, t) => level + find(x, z, t, Math.max(0, level - felt(x, z))).h,
     // The surface over the world point (x, z).
     sample(x, z, t, out = {}) {
-      const g = ground(x, z), depth = Math.max(0, level - felt(x, z)), [cx, cz] = streamAt(x, z);
+      const g = ground(x, z), depth = Math.max(0, level - felt(x, z)), [cx, cz] = waves.streamAt(x, z);
       const { h, x: px, z: pz, near } = find(x, z, t, depth);
       // Slope and velocity there. The slope is the drawn surface's: the derivative of height over that of position.
       let hx = 0, hz = 0, xx = 1, zz = 1, xz = 0, vx = cx, vy = 0, vz = cz;

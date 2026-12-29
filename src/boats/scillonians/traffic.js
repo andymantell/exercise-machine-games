@@ -21,7 +21,9 @@ export class Motion {
   }
 
   step(dt, sea, t, p, fast) {
-    const s = Math.sin(p.heading), c = Math.cos(p.heading);
+    const s = Math.sin(p.heading), c = Math.cos(p.heading), tide = sea.conditions?.tide?.level ?? 0;
+    if (this.heave.x !== null && this.tide !== undefined) this.heave.x += tide - this.tide; // the tide takes her with it; her own slow heave is for the waves
+    this.tide = tide;
     let y = 0, along = 0, across = 0;
     for (const [b, l] of this.points) {
       const h = sea.height(p.x + s * l + c * b, p.z + c * l - s * b, t);
