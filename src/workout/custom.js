@@ -46,6 +46,14 @@ export function cleanCustom(c = {}) {
   return { id: c.id || `custom-${Math.random().toString(36).slice(2, 10)}`, rows };
 }
 
+// A custom session as a word for a web address, 'own:4x240s.hard.120_1x500m.easy.0', and its rows back again, or null.
+export const customWord = (c) => `own:${c.rows.map((r) => `${r.reps}x${r.amount}${r.by === 'dist' ? 'm' : 's'}.${r.effort}.${r.rest}`).join('_')}`;
+export function customFrom(word) {
+  if (!word?.startsWith('own:')) return null;
+  const rows = word.slice(4).split('_').map((p) => /^(\d+)x(\d+)([ms])\.(\w+)\.(\d+)$/.exec(p)).filter(Boolean);
+  return rows.length ? rows.map(([, reps, amount, by, effort, rest]) => ({ reps: +reps, amount: +amount, by: by === 'm' ? 'dist' : 'time', effort, rest: +rest })) : null;
+}
+
 const amountText = (r) => (r.by === 'dist' ? `${r.amount} m` : r.amount % 60 ? `${showTime(r.amount)}` : `${r.amount / 60} min`);
 const rowText = (r) => `${r.reps > 1 ? `${r.reps} × ` : ''}${amountText(r)} ${EFFORTS[r.effort].name}`;
 

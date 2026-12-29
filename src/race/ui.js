@@ -27,9 +27,12 @@ export const hullColour = (b, year) => liveryFor(b, year)?.colours?.hull ?? '#e9
 const bottomColour = (b, year) => liveryFor(b, year)?.colours?.bottom ?? hullColour(b, year);
 
 // Builds the menu. choice() gives { course, year, gig, level, others, sea, trueWatts }.
-export function raceMenu(el) {
-  let c = { course: 'nut-rock', year: THIS_YEAR, gig: 'dolphin', level: 'fair', others: 7, sea: 'live', tide: 'now', lifeboats: 'all', ship: 'today', trueWatts: false };
-  try { const old = JSON.parse(localStorage.getItem(STORE) || '{}'); if (!(old.saved >= 2) && !CONDITIONS[old.sea]?.measured) delete old.sea; if (!(old.saved >= 3)) delete old.lifeboats; c = { ...c, ...old, saved: SAVED }; if (c.lifeboats !== 'all') c.lifeboats = 'today'; } catch { /* a bad save: start afresh */ }
+// given: what the address asks for, by the names of address(), in place of what was picked last. It is saved only once something is picked.
+export function raceMenu(el, given = null) {
+  const fresh = { course: 'nut-rock', year: THIS_YEAR, gig: 'dolphin', level: 'fair', others: 7, sea: 'live', tide: 'now', lifeboats: 'all', ship: 'today', trueWatts: false };
+  let c = { ...fresh }, picked = !given;
+  if (given) { const { race: course = c.course, true: tw, others = 7, ...more } = given; Object.assign(c, more, { course, saved: SAVED, others: Math.max(1, Math.round(+others) || 7), year: +given.year || c.year, trueWatts: tw !== undefined }); }
+  else try { const old = JSON.parse(localStorage.getItem(STORE) || '{}'); if (!(old.saved >= 2) && !CONDITIONS[old.sea]?.measured) delete old.sea; if (!(old.saved >= 3)) delete old.lifeboats; c = { ...c, ...old, saved: SAVED }; if (c.lifeboats !== 'all') c.lifeboats = 'today'; } catch { /* a bad save: start afresh */ }
   el.innerHTML = `<h2>Race</h2><div class="chips course"></div><p class="blurb"></p>
     <h2>Year of the gigs and launches</h2><div class="year"><b class="num"></b><input type="range" min="${FIRST}" max="${THIS_YEAR}" aria-label="Year"></div><p class="hint fleet"></p>
     <h2>Your gig</h2><div class="gigs"></div><p class="hint from-away">Visiting gigs</p><div class="gigs away"></div><p class="hint about"></p>
@@ -72,6 +75,7 @@ export function raceMenu(el) {
     const most = Math.min(11, Math.max(1, (fleet.length > 1 ? fleet.length : 12) - (gig.visitor ? 0 : 1)));
     others.max = most; others.value = Math.min(c.others, most); tw.checked = c.trueWatts;
   };
+  for (const t of ['click', 'input', 'change']) el.addEventListener(t, () => { picked = true; }, true);
   el.addEventListener('click', (e) => {
     const b = e.target.closest('button');
     if (!b) return;
@@ -93,8 +97,13 @@ export function raceMenu(el) {
   draw();
   return {
     draw, sea: () => c.sea,
+    // What is picked, as switches for the address: only what differs from a first visit.
+    address() {
+      const { course: race, trueWatts, ...o } = c, own = Object.fromEntries(['year', 'gig', 'level', 'others', 'sea', 'tide', 'date', 'time', 'lifeboats', 'ship'].filter((k) => o[k] && o[k] !== fresh[k]).map((k) => [k, o[k]]));
+      return { ...(race !== fresh.course && { race }), ...own, ...(trueWatts && { true: 1 }) };
+    },
     choice() {
-      try { localStorage.setItem(STORE, JSON.stringify(c)); } catch { /* private mode */ }
+      if (picked) try { localStorage.setItem(STORE, JSON.stringify(c)); } catch { /* private mode */ }
       return resolve(c);
     },
   };
