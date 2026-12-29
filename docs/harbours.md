@@ -12,7 +12,7 @@ Places, lengths and colours from above are read off aerial photographs and kept 
 | St Mary's Pool | P82 (date not known, by its boats about 2018) | 211, and 22 yellow visitors' buoys | a few metres |
 | New Grimsby Sound | P8 (25 September 2018), and the visiting yachts at the north end from P434 (26 August 2017) | 26 and 10 | 15 to 20 m |
 | Tean Sound | P26 (26 June 2018) | 19 | a few metres near, 15 m far |
-| Higher Town | P226, off the hill behind | 15 | 5 m |
+| Higher Town | P226, off the hill behind; and the yachts and bigger boats further out, with five empty moorings, from Flickr 15054579455 (23 August 2014) | 15 and 7 | 5 m; about 50 m for the second lot |
 
 A second count of the Pool, from an aerial of June 2011 (Flickr 13125507754), gave 150 boats of the same mix: small open boats most of all, then cabin boats, dinghies and a dozen yachts.
 The kinds and their fittings are from photographs at sea level of August 1993 and June 2017 (Geograph 5438096).
@@ -22,7 +22,7 @@ The kinds and their fittings are from photographs at sea level of August 1993 an
 - **The boats themselves.** An aerial shows a length and a colour, not a make. Each is the nearest of twelve typical models (`tools/close/moorings.py`), scaled to her length. Those white from
   above have hull sides coloured in rough shares, as do the floats.
 - **The year.** One layout serves every year: none before 1970, half then, all by 1995.
-- **The season.** Local moorings are laid from April to October ([harbour's guide](https://stmarys-harbour.co.uk/wp-content/uploads/2024/08/Swinging-Mooring-Guide.pdf)). The game keeps the summer's boats all year.
+- **The season.** Local moorings are laid from April to October ([harbour's guide](https://stmarys-harbour.co.uk/wp-content/uploads/2024/08/Swinging-Mooring-Guide.pdf)). The game keeps the summer's boats all year. Photographs agree: none off Higher Town in November 2009 and one in April 2015, against 10 to 13 on three summer days.
 - **Room.** `tools/harbours/layout.mjs` moves a boat up to 12 m, or leaves her out and says so, where she would swing into another, a quay, the ships' ways in, the lifeboats' way out or a
   race's finish. Eleven of the 211 are left out in the Pool, mostly round Star of Life's buoy.
 

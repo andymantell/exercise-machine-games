@@ -23,12 +23,12 @@ const pick = (rows) => { let r = rnd() * rows.reduce((a, [, w]) => a + w, 0); fo
 // Hull and float colours, by their numbers in the file: COLOURS in src/scenery/harbour.js.
 const HULLS = { white: 0, navy: 1, blue: 2, red: 3, green: 4, black: 5, pale: 6, cream: 7, grey: 8, orange: 9, yellow: 10, brown: 11 };
 const ROUGH = [['white', 50], ['navy', 14], ['blue', 12], ['red', 7], ['green', 5], ['black', 4], ['pale', 5], ['cream', 3]]; // for a boat that is white from above: her deck is, and her sides may be anything. Judged from the harbour's photographs of 1993 and 2017
-const FROM_ABOVE = { yellow: 'yellow', orange: 'orange', grey: 'grey', red: 'red', blue: 'blue', dark: 'black', green: 'green', brown: 'brown', wood: 'brown', pale: 'pale' };
+const FROM_ABOVE = { yellow: 'yellow', orange: 'orange', grey: 'grey', red: 'red', blue: 'blue', dark: 'black', navy: 'navy', green: 'green', brown: 'brown', wood: 'brown', pale: 'pale' };
 const FLOATS = [[0, 40], [1, 22], [2, 14], [3, 10], [4, 8], [5, 6]]; // pink, orange, white, red, yellow, blue
 
 const typeOf = (kind, long) => {
   if (/rib/.test(kind)) return 'rib';
-  if (/yacht|two-masted|sailing/.test(kind)) return long < 8 ? 'daysailer' : long < 11.3 && !/two/.test(kind) ? 'sloop' : 'ketch';
+  if (/yacht|two-masted|sailing/.test(kind)) return long < 8 && !/two/.test(kind) ? 'daysailer' : long < 11.3 && !/two/.test(kind) ? 'sloop' : 'ketch';
   if (/fishing|workboat/.test(kind)) return long < 6 ? 'angler' : 'fishing';
   if (/dinghy/.test(kind) || long < 4) return pick([['punt', 5], ['cuddy', long > 3.6 ? 2 : 0]]);
   if (/work/.test(kind)) return pick([['launch', 4], ['fishing', 4]]);
@@ -102,7 +102,8 @@ await add('grimsby', seen.new_grimsby_2018.boats, 200);
 await add('grimsby', seen.new_grimsby_channel_2017.boats, 200, (x, z, long, kind) => /yacht|two-masted|motor/.test(kind) && !out.grimsby.some((b) => Math.hypot(b.x - x, b.z - z) < 25)); // the visitors of another summer, at the north end where 2018 shows none
 await add('tean', seen.tean_sound_2018.boats, 200);
 await add('martins', seen.par_beach.boats, 0);
+await add('martins', seen.higher_town_2014.boats, 200, (x, z) => !out.martins.some((b) => Math.hypot(b.x - x, b.z - z) < 12)); // the yachts and bigger boats further out, of another summer
 
-const text = `// Made by tools/harbours/layout.mjs from boats seen in aerial photographs. Do not edit.\n// Each: [x and z of her mooring, type, size, hull colour, float colour, 1 if she can touch the bottom]. launches: the moorings of the islands' own.\nexport default {\n${Object.entries(out).map(([id, l]) => `  ${id}: [\n${l.map((b) => `    [${n(b.x)}, ${n(b.z)}, '${b.kind}', ${+b.size.toFixed(2)}, ${b.hull}, ${b.float}, ${b.dries}],`).join('\n')}\n  ],`).join('\n')}\n  launches: {\n${launches.map((l) => `    '${l.id} ${l.home.at}${l.home.to ? ` to ${l.home.to}` : ''}': [${n(l.x)}, ${n(l.z)}],`).join('\n')}\n  },\n  buoys: ${JSON.stringify(seen.st_marys_pool.visitorBuoys.filter(([x, z]) => !out.mary.some((b) => Math.hypot(b.x - x, b.z - z) < 6) && !launches.some((l) => Math.hypot(l.x - x, l.z - z) < 14)))},\n};\n`;
+const text = `// Made by tools/harbours/layout.mjs from boats seen in aerial photographs. Do not edit.\n// Each: [x and z of her mooring, type, size, hull colour, float colour, 1 if she can touch the bottom]. launches: the moorings of the islands' own. floats: moorings with nobody on them. buoys: the visitors'.\nexport default {\n${Object.entries(out).map(([id, l]) => `  ${id}: [\n${l.map((b) => `    [${n(b.x)}, ${n(b.z)}, '${b.kind}', ${+b.size.toFixed(2)}, ${b.hull}, ${b.float}, ${b.dries}],`).join('\n')}\n  ],`).join('\n')}\n  launches: {\n${launches.map((l) => `    '${l.id} ${l.home.at}${l.home.to ? ` to ${l.home.to}` : ''}': [${n(l.x)}, ${n(l.z)}],`).join('\n')}\n  },\n  floats: ${JSON.stringify(seen.higher_town_2014.floats.filter(([x, z]) => !out.martins.some((b) => Math.hypot(b.x - x, b.z - z) < 10) && !launches.some((l) => Math.hypot(l.x - x, l.z - z) < 24)))},\n  buoys: ${JSON.stringify(seen.st_marys_pool.visitorBuoys.filter(([x, z]) => !out.mary.some((b) => Math.hypot(b.x - x, b.z - z) < 6) && !launches.some((l) => Math.hypot(l.x - x, l.z - z) < 14)))},\n};\n`;
 if (process.argv[2] !== 'check') await writeFile(here('../../src/scenery/made/harbours.gen.js'), text);
 console.log(said.join('\n')); for (const [id, l] of Object.entries(out)) { const c = {}; for (const b of l) c[b.kind] = (c[b.kind] ?? 0) + 1; console.log(id, l.length, JSON.stringify(c)); }
