@@ -17,8 +17,12 @@ of the paddle a minute, 1.3 m/s), the loops round the bay, and that nobody sets 
 **The tide.** The bay is shallow and much of it dries. The way is found afresh for each trip over water at least 0.3 m deep (`route`), from the edge as it is then. Below about 0.8 m under mean sea level
 there is no way out, and all four boats are on the sand.
 
+**Tean.** About one trip in three crosses to the beach at Tean's west end and back, round outside the moorings in Tean Sound (`crossing`). The boats lie on the sand there for four minutes or so with nobody by them, in the
+order and at about the spot of one of the photographs (lined up to within about 30 m), or further up when the tide is in (`hauled`). They may also be there from the start, and then wait for water to get home.
+Nobody is seen to climb in or out: if the camera is near, they rest afloat at the edge instead.
+
 ## Looking at them
-`?kayaks=start`, `out` or `ashore` says what they are doing, and `&kayakers=0` to `4` who is out (the order of `TRIPS`). For example `?go&year=2010&kayaks=start&kayakers=4&tide=mid&fly=1978,2.4,-5930,-2.8,-0.1`.
+`?kayaks=start`, `out`, `tean` or `ashore` says what they are doing, and `&kayakers=0` to `4` who is out (the order of `TRIPS`). For example `?go&year=2010&kayaks=start&kayakers=4&tide=mid&fly=1978,2.4,-5930,-2.8,-0.1`.
 
 ## Making them again
     pip install bpy scipy
