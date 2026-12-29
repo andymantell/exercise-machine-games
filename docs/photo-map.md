@@ -8,8 +8,8 @@ and keeps comments about either as conversations with Claude.
 and `npx vite build --config tools/photomap/vite.config.js` makes what is published, in `tools/photomap/dist/`.
 The page may hold 256 MiB in one version. The models came to that on 29 December 2026, so the build squeezes them with gzip (`squeeze` in `pack.mjs`) and
 leaves out the middle versions (`-mid.glb`); `page/squeezed.js` opens them as they load, and gives the full model where a middle one is asked for.
-The build also halves the models' big shine pictures (roughness and metal, `lighter` in `pack.mjs`). That left it at 249 MB of the 268 the same day, tractors
-included. When that fills, the next thing to shrink is the 4096 colour pictures, which are 64 MB of it. Check with `du -sb tools/photomap/dist` before publishing.
+The build also halves the models' big shine pictures (roughness and metal, `lighter` in `pack.mjs`) and packs the 4096 colour pictures
+harder at the same size. That left it at 242 MB of the 268 the same day. When that fills, the same pictures at webp quality 60 would save about 7 MB more. Check with `du -sb tools/photomap/dist` before publishing.
 
 **The photos stay there.** This repo and the game are public and the photos are mostly other people's, so no photo, file name
 or note of Andy's comes here. Only the lines do: `tools/photomap/links.json`.
