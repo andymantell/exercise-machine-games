@@ -39,6 +39,21 @@ const panes = (doc, name, light) => {
   doc.getRoot().listScenes()[0].addChild(doc.createNode('glass').setMesh(doc.createMesh('glass').addPrimitive(p)));
 };
 
+// BOARDS=1, for a boarded wall: the light one loses most of its boards, and the dark sheet behind them showed. Each big dark face with boards close in front of it
+// for the most part takes their mean colour, by the first corner of each of its triangles.
+const behind = (P, I, colour) => {
+  const at = (c) => [0, 1, 2].map((q) => P[I[c] * 3 + q]), less = (a, b) => a.map((v, q) => v - b[q]), dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], out = new Map(), T = [];
+  for (let t = 0; t < I.length; t += 3) { const p = at(t), u = less(at(t + 1), p), v = less(at(t + 2), p), n = cross(u, v), l = Math.hypot(...n); if (l > 1e-7) T.push({ t, p, u, v, n: n.map((x) => x / l), area: l / 2, c: [0, 1, 2].map((q) => (colour(t)[q] + colour(t + 1)[q] + colour(t + 2)[q]) / 3) }); }
+  const dark = (o) => dot(o.c, [0.2126, 0.7152, 0.0722]) < 0.02;
+  for (const o of T) {
+    if (o.area < 0.4 || !dark(o)) continue; let hit = 0; const sum = [0, 0, 0], near = T.filter((b) => dot(b.n, o.n) > 0.95 && !dark(b) && Math.abs(dot(less(b.p, o.p), o.n) - 0.08) < 0.08);
+    for (let k = 0; k < 40; k++) { let a = (k * 0.7548777) % 1, b = (k * 0.5698403) % 1; if (a + b > 1) { a = 1 - a; b = 1 - b; } const p = o.p.map((v, q) => v + o.u[q] * a + o.v[q] * b);
+      const w = near.find((e) => { const d = less(p, e.p), uu = dot(e.u, e.u), uv = dot(e.u, e.v), vv = dot(e.v, e.v), du = dot(d, e.u), dv = dot(d, e.v), D = uu * vv - uv * uv, i = (du * vv - dv * uv) / D, j = (dv * uu - du * uv) / D; return i >= 0 && j >= 0 && i + j <= 1; }); if (w) { hit++; w.c.forEach((v, q) => { sum[q] += v; }); } }
+    if (hit > 22) out.set(o.t, sum.map((v) => (v / hit) * 0.9));
+  }
+  console.log(`${out.size} dark faces took the colour of the boards before them`); return out;
+};
+
 for (const name of process.argv.slice(3)) {
   const doc = await io.read(`${FROM}/${name}.glb`); await doc.transform(dedup(), weld(), prune());
   const node = doc.getRoot().listNodes().find((n) => n.getMesh()), prim = node.getMesh().listPrimitives()[0], mat = prim.getMaterial();
@@ -57,13 +72,14 @@ for (const name of process.argv.slice(3)) {
   const raw = readFileSync(`${FROM}/${name}_small.rgb`), key = new Map(), first = [], pos = [], nor = [], col = [], n = [];
   const read = (u, v) => (Math.min(SMALL - 1, Math.floor(v * SMALL)) * SMALL + Math.min(SMALL - 1, Math.floor(u * SMALL))) * 3;
   const { rest: I, faces } = PAINTED ? letters(P, all, (c) => { const o = read(U[all[c] * 2], U[all[c] * 2 + 1]); return [0, 1, 2].map((q) => (raw[o + q] / 255) ** 2.2); }) : { rest: all, faces: [] }; // lettering is kept as it is (letters.mjs)
+  const lent = process.env.BOARDS ? behind(P, I, (c) => { const o = read(U[I[c] * 2], U[I[c] * 2 + 1]); return [0, 1, 2].map((q) => (raw[o + q] / 255) ** 2.2); }) : new Map();
   const idx = new Uint32Array(I.length), lettered = faces.reduce((a, f) => a + f.index.length / 3, 0);
   for (let c = 0; c < I.length; c++) {
     const i = I[c], t = c - (c % 3), into = PAINTED ? 0.6 : 0, [u, v] = [0, 1].map((q) => U[i * 2 + q] * (1 - into) + ((U[I[t] * 2 + q] + U[I[t + 1] * 2 + q] + U[I[t + 2] * 2 + q]) / 3) * into), at = read(u, v); // a painted corner's colour is read a little inside its own face
     const k = `${[0, 1, 2].map((q) => Math.round(P[i * 3 + q] * 2000))},${[0, 1, 2].map((q) => Math.round(N[i * 3 + q] * 1.2))}`; if (!key.has(k)) key.set(k, []);
     let j = key.get(k).find((o) => !PAINTED || [0, 1, 2].every((q) => Math.abs(first[o * 3 + q] - raw[at + q]) < 45)); // PAINTED: only corners of one colour are made one
     if (j === undefined) { key.get(k).push((j = n.length)); n.push(0); first.push(raw[at], raw[at + 1], raw[at + 2]); pos.push(P[i * 3], P[i * 3 + 1], P[i * 3 + 2]); nor.push(0, 0, 0); col.push(0, 0, 0); }
-    idx[c] = j; n[j]++; for (let q = 0; q < 3; q++) { nor[j * 3 + q] += N[i * 3 + q]; col[j * 3 + q] += (raw[at + q] / 255) ** 2.2; }
+    idx[c] = j; n[j]++; for (let q = 0; q < 3; q++) { nor[j * 3 + q] += N[i * 3 + q]; col[j * 3 + q] += lent.get(t)?.[q] ?? (raw[at + q] / 255) ** 2.2; }
   }
   for (let j = 0; j < n.length; j++) { const l = Math.hypot(nor[j * 3], nor[j * 3 + 1], nor[j * 3 + 2]) || 1; for (let q = 0; q < 3; q++) { nor[j * 3 + q] /= l; col[j * 3 + q] /= n[j]; } }
   const pp = new Float32Array(pos), at = new Float32Array(n.length * 6); for (let j = 0; j < n.length; j++) for (let q = 0; q < 3; q++) { at[j * 6 + q] = nor[j * 3 + q]; at[j * 6 + 3 + q] = col[j * 3 + q]; }
