@@ -66,6 +66,13 @@ const SAPPHIRE = { helm: [-0.45, 1.12, 11.45 - 7.5, 0, 1], seats: [
   ...[[2.32, 3.58], [4.1, 5.15], [6.55, 7.62]].flatMap(([a, b]) => [0.63, 0.12, -0.42].flatMap((x) => [[x, 1.395, a + 0.2 - 7.5, Math.PI, 0], [x, 1.395, b - 0.2 - 7.5, 0, 0]])),
   ...[1.7, 5.74].flatMap((at) => [-0.85, -0.3, 0.3, 0.85].map((x) => [x, 1.43, at - 7.5, at < 3 ? 0 : Math.PI, 0])), ...[7.95, 8.5, 9.05].flatMap((at) => [[1.0, 1.41, at - 7.5, 1.57, 0], [-0.57, 1.41, at - 7.5, -1.57, 0]]),
 ] };
+// Kingfisher's: on the benches down each side of her well and across its after end, facing in, on the engine's box, facing out, and a few standing at the rail; the helmsman in the wheelhouse.
+// The benches and the box are judged. She may carry eighty
+const KINGFISHER = { helm: [-0.42, 1.34, 11.2 - 7.4, 0, 1], seats: [
+  ...[1, -1].flatMap((s) => [1.75, 2.25, 2.75, 3.25, 3.75, 4.25, 4.75, 5.25, 5.75, 6.25, 6.75, 7.25, 7.75, 8.25, 8.75, 9.25].map((at) => [(at < 2 ? 1.72 : 1.8) * s, 1.16, at - 7.4, -1.57 * s, 0])),
+  ...[-1.05, -0.55, 0, 0.55, 1.05].map((x) => [x, 1.16, 1.1 - 7.4, 0, 0]), ...[6.2, 6.8, 7.4, 7.95].flatMap((at) => [1, -1].map((s) => [0.42 * s, 1.165, at - 7.4, 1.57 * s, 0])),
+  ...[[0.4, 9.1, 0.2], [-0.5, 9.4, 2.6], [0.9, 3.6, 1.4], [-0.7, 2.6, -1.3], [0.2, 4.6, 0.5], [-0.3, 3.4, 2.2]].map(([x, at, a]) => [x, 0.74, at - 7.4, a, 1]),
+] };
 const D = (length, beam, draught) => ({ length, beam, draught });
 
 export const FERRIES = [
@@ -179,8 +186,10 @@ export const FERRIES = [
   model: { url: 'models/close/spirit-lite.glb', fine: 'models/close/spirit.glb' }, mass: 20000, seats: SPIRIT },
 
   // --- The fleet of today
-  ferry('kingfisher', "Kingfisher of St Mary's", 1995, 'Kingfisher Boats (K50)', STM, 1995, null, D(15.0, 4.95, 1.0), 'kingfisher', [[1995, null, 'two blues, orange roof']],
-    [SMBA, K50, SIMPLON, RACE('PUDDI_028')], ['dims.draught']),
+  { ...ferry('kingfisher', "Kingfisher of St Mary's", 1995, 'Kingfisher Boats (K50)', STM, 1995, null, D(14.94, 4.95, 1.0), 'kingfisher', [[1995, null, 'two blues, orange roof']],
+    [SMBA, K50, SIMPLON, RACE('PUDDI_028')], ['dims.draught', 'liveries: how she looked before and after 2008', 'model: the benches in her well, what is under water, and inside her wheelhouse'],
+    'Alec Hicks\'s boat in July 2008, for 80 passengers. Drawn from four photographs of that month solved together.'),
+    model: { url: 'models/close/kingfisher-lite.glb', fine: 'models/close/kingfisher.glb' }, seats: KINGFISHER },
   ferry('seahorse', 'Seahorse', 1997, "Peter Martin, St Mary's", STM, 1997, null, D(17.68, 5.0, 1.2), 'seahorse', [[1997, null, 'red, white upperworks']], [SMBA, SIMPLON], ['dims.beam', 'dims.draught']),
   { ...ferry('sapphire', 'Sapphire', 2000, 'Kingfisher Boats (K50)', STM, 2000, null, D(15.0, 4.95, 1.0), 'sapphire', [[2000, null, 'dark blue, varnished rail']], [SMBA, K50, SIMPLON], ['dims.draught', 'model: what is under water, and inside her wheelhouse'],
     'Joe Pender\'s boat in July 2008, for 90 passengers. Drawn from five photographs of that month solved together; how she looked before and after is not checked.'),

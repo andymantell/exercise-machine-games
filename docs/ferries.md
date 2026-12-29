@@ -44,6 +44,7 @@ Photographs were looked at, not copied: none are in the game or the repository.
 | Crusader | Waterford_Man on Flickr, [July 2009](https://www.flickr.com/photos/waterford_man/3869583779/) and [July 2010](https://www.flickr.com/photos/waterford_man/5579439103/); the maker's [brochure](https://www.liverpool.ac.uk/~cmi/boat/mitchell.html), which has a scale drawing |
 | Calypso II | [Mummy Travels](https://www.mummytravels.com/calypso-boat-trip-around-the-isles-of-scilly), August 2015, at a quay; Andrew Abbott on Flickr, [May 2013](https://www.flickr.com/photos/108060546@N06/10823083133/), off Bryher; both sides of another Mitchell 31 Mk III, for sale at De Valk |
 | Sapphire | [Ian Boyle's pages at Simplon](https://www.simplonpc.co.uk/Scilly2008.html), 22 July 2008: five large photographs, from both sides and above |
+| Kingfisher of St Mary's | [Ian Boyle's pages at Simplon](https://www.simplonpc.co.uk/Scilly2008.html), 22 July 2008: fourteen photographs, four of them measured |
 | Sea Quest | [Michael Day on Flickr, 13 May 2009](https://www.flickr.com/photos/13706945@N00/6339534382/); [her own website](https://seaquestscilly.co.uk/about), about 2025; [Isles of Scilly Travel](https://www.islesofscilly-travel.co.uk/experiences/sea-quest/), from above |
 | Faldore | nine photographs in her sale advert after her refit of 2021 (findafishingboat, ad-132970). A light blue boat [called Faldore on Flickr](https://www.flickr.com/photos/are_me/11652681993/) has an upright stem and no cuddy: another boat, so not used |
 | Swordfish II | [scillyoldboatman.uk](https://www.scillyoldboatman.uk/) |
@@ -121,6 +122,10 @@ The small print under her name, a telephone number, is left off. The year she wa
 Sapphire (`k50.py`) is a Kingfisher K50, one of four boats from the same mould on St Mary's. Five photographs that [Ian Boyle](https://www.simplonpc.co.uk/Scilly2008.html) took on 22 July 2008 were solved together, three of her port side and two of her starboard.
 Her drain slots, windows, posts and rails agree mostly to a pixel or two, about 2 cm, and the rail, the white line and the step in her bow were followed right along her. The scale is set by her length, 15.0 m; her beam then comes out at 4.92 m, and the maker says 4.95.
 The hull, deck, seats and rails are written so that Kingfisher, Osprey and Meridian can use them. Judged: below the water, her rudder and propeller, and most of the inside of her wheelhouse.
+
+Kingfisher of St Mary's (`kingfisher.py`, on `k50.py`) is Sapphire's older sister. Four of Ian Boyle's photographs of the same day were solved together: her port bow, starboard bow, port quarter and starboard side. Windows, roof, posts, flaps and paint lines agree mostly to a pixel or two, 1 to 2 cm.
+Her hull was started from Sapphire's and then followed along her own rail, step and white line, because her stem comes down about 30 cm further aft. She measures 14.97 m over her rubbers, and is published as 49 feet, 14.94 m. She lies as she did at her mooring, with the white line rising towards the bow.
+No photograph looks down into her well, so its deck, benches and engine box are judged, as are the parts under water and most of the inside of her wheelhouse. The boxes on her landing platform are the ones stowed there that day.
 
 Sea Quest (`seaquest.py`) is the glass-bottomed boat, 30 feet long says [her own website](https://seaquestscilly.co.uk/about). Three photographs were solved together: her port side and stern in 2009, her port side about 2025, and her roof from above.
 They agree to 2 or 3 cm in length and height; her beam, 3.4 m, is known only to about 10 cm. `seaquest.py old` is her as in 2009, with pale blue lettering, dolphins and a lighthouse badge; without it she has the plain white lettering of 2025.

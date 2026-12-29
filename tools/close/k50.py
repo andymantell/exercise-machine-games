@@ -14,7 +14,6 @@ LEVELS = [([(0, 0.05), (12.6, 0.05), (13.5, 0.0)], [(0, -0.62), (3, -0.8), (9, -
     ([(0, 2.2), (2.4, 2.38), (5, 2.455), (7.5, 2.45), (9, 2.41), (10.5, 2.25), (12, 1.89), (13, 1.35), (13.7, 0.78), (14.2, 0.38), (14.46, 0.0)], [(0, 1.1), (7.5, 1.09), (9, 1.07), (10.5, 1.12), (12, 1.21), (13, 1.26), (14.46, 1.3)]),
     ([(0, 2.2), (2.4, 2.38), (5, 2.455), (7.5, 2.452), (9, 2.45), (10.5, 2.305), (12, 1.955), (13, 1.42), (13.7, 0.84), (14.2, 0.46), (14.53, 0.0)], [(0, 1.1), (7.5, 1.09), (9, 1.075), (10.5, 1.13), (12, 1.225), (13, 1.275), (14.53, 1.315)]),
     ([(0, 2.256), (2, 2.345), (4.5, 2.4), (7, 2.412), (9.2, 2.35), (11.35, 2.322), (12.3, 2.23), (13.05, 2.053), (13.7, 1.748), (14.2, 1.45), (14.505, 1.264), (14.7, 1.04), (14.84, 0.72), (14.91, 0.38), (14.93, 0.0)], [(0, 1.666), (1.9, 1.62), (4.5, 1.565), (7, 1.59), (9.2, 1.698), (11.35, 1.894), (13.05, 2.117), (14.2, 2.28), (14.93, 2.4)])]
-HULL = [(Curve(*zip(*a)), Curve(*zip(*b)), a[-1][0]) for a, b in LEVELS]
 def rake(p): p.x += 0.13 * (1.65 - p.z) * max(0, 1 - p.x / 1.0) ** 2; return p
 def shell(s, t):  # s: along her, 0 to 1; t: 0 keel, 1 bilge, 2 and 3 the white line, 4 and 5 under and over the step, 6 the rail
     i = min(5, int(t)); p = [V((s * e, float(y(s * e)), float(z(s * e)))) for y, z, e in HULL[i:i + 2]]; return rake(p[0].lerp(p[1], t - i))
@@ -26,12 +25,15 @@ def at(x, z):  # on her side, above the white line
         return shell(lo, t)
     for _ in range(24): t = (a + b) / 2; a, b = (t, b) if on(t).z < z else (a, t)
     return on(a)
-END = LEVELS[6][0][-1][0]
 edge = lambda x: V((x, float(HULL[6][0](min(x, END))), float(HULL[6][1](x))))
 def out(x): d = edge(min(x + 0.02, END)) - edge(max(0, x - 0.02)); return V((-d.y, d.x, 0)).normalized()
 flip = lambda p, q: V((p[0], p[1] * q, p[2]))
 S = 1 - (1 - np.linspace(0, 1, 100)) ** 1.5
-RIM = [edge(END * s) for s in S]; NOR = [out(min(p.x, END - 0.004)) if p.x < END - 0.01 else V((1, 0, 0)) for p in RIM]
+def shape(levels):  # the hull that everything above follows from here on: a sister may have lines of her own
+    global HULL, END, RIM, NOR
+    HULL = [(Curve(*zip(*a)), Curve(*zip(*b)), a[-1][0]) for a, b in levels]; END = levels[6][0][-1][0]
+    RIM = [edge(END * s) for s in S]; NOR = [out(min(p.x, END - 0.004)) if p.x < END - 0.01 else V((1, 0, 0)) for p in RIM]
+shape(LEVELS)
 
 def hull(m, stripe=None):
     ts = [0, 0.5, 1, 1.5, 2, 2.5, 3, 3.02, 3.25, 3.5, 3.75, 4, 4.5, 5, 5.03, 5.25, 5.5, 5.75, 6]
@@ -206,20 +208,24 @@ def names(m, text):  # white with a red shadow, on her bows; on her stern
     for s, z in (('1.4M', 0.17), ('1.2M', -0.03)): m.words(s, (x(z) - 0.008, 0.0, z), (0, -1, 0), (-0.13, 0, 1), 0.09, 'letter' if z > 0.1 else 'dark', wide=1.0)
     for q in (1, -1): p = at(13.62, 0.2); d = (at(13.8, 0.2) - at(13.4, 0.2)).normalized(); m.title([('1.4M', 0, 1)], flip(p, q) + V((0, 0, -0.03)), V((-d.x, -d.y, 0)) if q > 0 else V((d.x, -d.y, 0)), (0, 0, 1), 0.09, 'letter', FONT, 0.3, lay=(0.3, q, 0), on=m.skin)
 
+def paints():
+    flat = lambda c, r=0.4, k=0.0: (lambda p: (c, r, k, 0.0)); g = L.gloss
+    mat = lambda c: (lambda p: p.worn(p.mix(p.m('MULTIPLY', p.ramp(p.noise(3, 8, 0.7), 0.45, 0.8), 0.35), c, tuple(k * 1.3 for k in c)), 0.85, p.m('MULTIPLY', p.noise(220, 2), 0.0012), (0.4, 0.4, 0.38), much=0.12)); lineof = lambda c: (lambda p: (p.mix(p.noise(30, 3), c, tuple(k * 0.6 for k in c)), 0.85, 0.0, p.m('MULTIPLY', p.noise(160, 2), 0.003)))
+    grain = lambda a, b, r=0.35, s=(0.12, 1, 1), much=0.2: (lambda p: p.worn(p.mix(p.noise(8, 8, 0.7, s), a, b), r, p.m('MULTIPLY', p.noise(34, 6, 0.7, s), 0.001), (0.3, 0.2, 0.12), much=much))
+    return {'white': g((0.77, 0.77, 0.74), 0.35, 0.12, 0.02, (0.45, 0.4, 0.33), 0.25), 'bone': g((0.7, 0.66, 0.54), 0.4, 0.25, 0.06, (0.35, 0.28, 0.18), 0.45), 'inside': flat((0.5, 0.49, 0.45), 0.6), 'under': flat((0.62, 0.63, 0.64), 0.5), 'roof': g((0.008, 0.012, 0.15), 0.2, 0.06, 0.04, (0.2, 0.22, 0.3), 0.25), 'cap': g((0.012, 0.03, 0.24), 0.3, 0.2, 0.05, (0.2, 0.22, 0.3), 0.3), 'red2': flat((0.2, 0.012, 0.014), 0.6),
+        'sole': mat((0.3, 0.31, 0.31)), 'tread': mat((0.075, 0.08, 0.09)), 'rubber': g((0.03, 0.029, 0.027), 0.35, 0.35, 0.12, (0.1, 0.095, 0.085), 0.5), 'black': flat((0.02, 0.02, 0.022), 0.55), 'gap': flat((0.012, 0.012, 0.012), 0.9), 'dark': flat((0.025, 0.027, 0.03), 0.45), 'dash': flat((0.12, 0.12, 0.12), 0.6), 'frame': flat((0.6, 0.62, 0.63), 0.35, 0.3), 'steel': L.steel, 'bronze': flat((0.35, 0.2, 0.07), 0.4, 0.8), 'pane': flat((0.035, 0.05, 0.05), 0.06),
+        'glass': lambda p: (p.mix(p.ramp(p.noise(1.5, 3), 0.4, 0.7), (0.01, 0.012, 0.014), (0.03, 0.034, 0.036)), 0.05, 0.0, 0.0), 'tub': g((0.8, 0.81, 0.79), 0.25, 0.12, 0.02, rough=0.3), 'whip': flat((0.75, 0.76, 0.75), 0.35), 'slate': flat((0.16, 0.2, 0.26), 0.3), 'glow': flat((0.55, 0.52, 0.25), 0.3), 'letter': flat((0.72, 0.74, 0.72), 0.4), 'faint': flat((0.25, 0.26, 0.45), 0.5), 'marks': flat((0.7, 0.7, 0.67), 0.7), 'navy': flat((0.012, 0.018, 0.09), 0.5), 'red': flat((0.45, 0.012, 0.01), 0.7), 'green': flat((0.0, 0.12, 0.05), 0.3), 'tape': flat((0.62, 0.62, 0.6), 0.45),
+        'orange': g((0.75, 0.13, 0.02), 0.3, 0.3, 0.06, rough=0.45), 'pink': g((0.8, 0.1, 0.07), 0.15, 0.3, 0.02, rough=0.4), 'hose': flat((0.55, 0.07, 0.07), 0.5), 'line': lineof((0.66, 0.63, 0.54)), 'timber': g((0.16, 0.08, 0.04), 0.3, 0.3, 0.12, (0.2, 0.12, 0.07), 0.55), 'post': grain((0.09, 0.03, 0.015), (0.16, 0.06, 0.03), 0.5, (1, 1, 0.12)), 'wood': grain((0.27, 0.085, 0.025), (0.42, 0.15, 0.045), 0.3), 'door': grain((0.16, 0.045, 0.012), (0.26, 0.085, 0.025), 0.3, (1, 1, 0.1), 0.12), 'slat': grain((0.05, 0.028, 0.022), (0.1, 0.055, 0.042), 0.5, (0.3, 0.3, 1))}
+
 def boat(name):
     m = Vessel(name); hull(m); m.skin = m.wall(); names(m, 'SAPPHIRE'); well(m); gear(m); sapphire(m); sapphire_aloft(m)
     c = V((11.62, -1.83, 1.83)); m.turned([(-0.36 * math.cos(a), max(0.001, 0.36 * math.sin(a))) for a in np.linspace(0, math.pi * 0.93, 20)] + [(0.37, 0.05), (0.42, 0.04), (0.43, 0)], c, (0.1, 0.2, 1), 'pink', 32)  # the big buoy she keeps by her wheelhouse
     m.bend(0, lambda p: p + V((0, 0, LIFT)))
-    flat = lambda c, r=0.4, k=0.0: (lambda p: (c, r, k, 0.0)); g = L.gloss; rise = lambda x: 0.041 * max(0, (7 - x) / 7) ** 2 + 0.026 * max(0, (x - 7) / 7) ** 2 - 0.008; hi, lo = (lambda p: p.z - LIFT - 0.14 - rise(p.x)), (lambda p: p.z - LIFT - rise(p.x)); m.cut('hull', hi, lo)
+    g = L.gloss; rise = lambda x: 0.041 * max(0, (7 - x) / 7) ** 2 + 0.026 * max(0, (x - 7) / 7) ** 2 - 0.008; hi, lo = (lambda p: p.z - LIFT - 0.14 - rise(p.x)), (lambda p: p.z - LIFT - rise(p.x)); m.cut('hull', hi, lo)
     def body(p):  # blue, a white line, red below
         a, b, c = g((0.004, 0.005, 0.07), 0.12, 0.03, 0.02, (0.1, 0.11, 0.2), 0.16)(p), g((0.72, 0.74, 0.72), 0.4, 0.2, 0.05, (0.3, 0.25, 0.2), 0.35)(p), g((0.2, 0.012, 0.014), 0.45, 0.5, 0.2, (0.06, 0.05, 0.03), 0.7)(p); sq = lambda d, k: p.m('MULTIPLY', p.m('POWER', p.m('MAXIMUM', d, 0.0), 2.0), k / 49); z = p.m('SUBTRACT', p.m('SUBTRACT', p.sep[2], sq(p.m('SUBTRACT', 7.0, p.sep[0]), 0.041)), sq(p.m('SUBTRACT', p.sep[0], 7.0), 0.026))
         u, v = [p.ramp(p.m('SUBTRACT', z, h + LIFT - 0.008), -0.004, 0.004) for h in (0.0, 0.14)]; return p.mix(v, p.mix(u, c[0], b[0]), a[0]), p.lerp(v, p.lerp(u, c[1], b[1]), a[1]), 0.0, p.lerp(v, p.lerp(u, c[3], b[3]), a[3])
-    mat = lambda c: (lambda p: p.worn(p.mix(p.m('MULTIPLY', p.ramp(p.noise(3, 8, 0.7), 0.45, 0.8), 0.35), c, tuple(k * 1.3 for k in c)), 0.85, p.m('MULTIPLY', p.noise(220, 2), 0.0012), (0.4, 0.4, 0.38), much=0.12)); lineof = lambda c: (lambda p: (p.mix(p.noise(30, 3), c, tuple(k * 0.6 for k in c)), 0.85, 0.0, p.m('MULTIPLY', p.noise(160, 2), 0.003)))
-    grain = lambda a, b, r=0.35, s=(0.12, 1, 1), much=0.2: (lambda p: p.worn(p.mix(p.noise(8, 8, 0.7, s), a, b), r, p.m('MULTIPLY', p.noise(34, 6, 0.7, s), 0.001), (0.3, 0.2, 0.12), much=much))
-    return m.done({'hull': body, 'white': g((0.77, 0.77, 0.74), 0.35, 0.12, 0.02, (0.45, 0.4, 0.33), 0.25), 'bone': g((0.7, 0.66, 0.54), 0.4, 0.25, 0.06, (0.35, 0.28, 0.18), 0.45), 'inside': flat((0.5, 0.49, 0.45), 0.6), 'under': flat((0.62, 0.63, 0.64), 0.5), 'roof': g((0.008, 0.012, 0.15), 0.2, 0.06, 0.04, (0.2, 0.22, 0.3), 0.25), 'cap': g((0.012, 0.03, 0.24), 0.3, 0.2, 0.05, (0.2, 0.22, 0.3), 0.3), 'red2': flat((0.2, 0.012, 0.014), 0.6),
-        'sole': mat((0.3, 0.31, 0.31)), 'tread': mat((0.075, 0.08, 0.09)), 'rubber': g((0.03, 0.029, 0.027), 0.35, 0.35, 0.12, (0.1, 0.095, 0.085), 0.5), 'black': flat((0.02, 0.02, 0.022), 0.55), 'gap': flat((0.012, 0.012, 0.012), 0.9), 'dark': flat((0.025, 0.027, 0.03), 0.45), 'dash': flat((0.12, 0.12, 0.12), 0.6), 'frame': flat((0.6, 0.62, 0.63), 0.35, 0.3), 'steel': L.steel, 'bronze': flat((0.35, 0.2, 0.07), 0.4, 0.8), 'pane': flat((0.035, 0.05, 0.05), 0.06),
-        'glass': lambda p: (p.mix(p.ramp(p.noise(1.5, 3), 0.4, 0.7), (0.01, 0.012, 0.014), (0.03, 0.034, 0.036)), 0.05, 0.0, 0.0), 'tub': g((0.8, 0.81, 0.79), 0.25, 0.12, 0.02, rough=0.3), 'whip': flat((0.75, 0.76, 0.75), 0.35), 'slate': flat((0.16, 0.2, 0.26), 0.3), 'glow': flat((0.55, 0.52, 0.25), 0.3), 'letter': flat((0.72, 0.74, 0.72), 0.4), 'faint': flat((0.25, 0.26, 0.45), 0.5), 'marks': flat((0.7, 0.7, 0.67), 0.7), 'navy': flat((0.012, 0.018, 0.09), 0.5), 'red': flat((0.45, 0.012, 0.01), 0.7), 'green': flat((0.0, 0.12, 0.05), 0.3), 'tape': flat((0.62, 0.62, 0.6), 0.45),
-        'orange': g((0.75, 0.13, 0.02), 0.3, 0.3, 0.06, rough=0.45), 'pink': g((0.8, 0.1, 0.07), 0.15, 0.3, 0.02, rough=0.4), 'hose': flat((0.55, 0.07, 0.07), 0.5), 'line': lineof((0.66, 0.63, 0.54)), 'timber': g((0.16, 0.08, 0.04), 0.3, 0.3, 0.12, (0.2, 0.12, 0.07), 0.55), 'post': grain((0.09, 0.03, 0.015), (0.16, 0.06, 0.03), 0.5, (1, 1, 0.12)), 'wood': grain((0.27, 0.085, 0.025), (0.42, 0.15, 0.045), 0.3), 'door': grain((0.16, 0.045, 0.012), (0.26, 0.085, 0.025), 0.3, (1, 1, 0.1), 0.12), 'slat': grain((0.05, 0.028, 0.022), (0.1, 0.055, 0.042), 0.5, (0.3, 0.3, 1))})
+    return m.done({'hull': body, **paints()})
 
 # where each photograph was taken from (eye, a point it looks at, log of the focal length, centre and tilt, in its own pixels), and the part of it drawn: Simplon's 0401, 0404, 0405, 0391 and 0387
 SHOTS = (('A', (38.6099, 20.9249, 7.7676, 7.5813, -0.4639, 1.9212, 8.4529, 770.0, 513.5, 0.0282), (90, 60, 1540, 920)), ('B', (8.1015, 18.0298, 8.1758, 7.6083, -0.0517, 3.1785, 7.1194, 770.0, 513.5, -0.0018), (260, 200, 1340, 780)), ('C', (-13.8149, 26.7301, 7.6925, 6.4455, -0.6565, 3.6106, 7.8045, 770.0, 513.5, 0.007), (260, 250, 1260, 900)), ('D', (-12.1052, -19.6327, 8.1209, 5.9814, 0.9231, 1.7403, 7.8806, 770.0, 513.5, 0.0193), (200, 60, 1440, 900)), ('E', (27.357, -13.9831, 7.6707, 8.2058, -0.4366, 2.4176, 7.7984, 770.0, 513.5, 0.0205), (240, 60, 1420, 960)))
