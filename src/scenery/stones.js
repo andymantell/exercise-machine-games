@@ -10,7 +10,8 @@ import { loadScans } from './scans.js';
 import { WASH_GLSL } from '../sea/wash.js';
 
 const LEVELS = [[5, 3], [2, 2], [1, 1], [1, 0]]; // each drawing of a block: pieces across the middle of a side, and round each edge
-const BIG = [35, 110, 420], SMALL = [14, 45, 130]; // m, times the detail: how far each of the first three serves
+const BIG = [35, 110, 420], SMALL = [14, 45, 90]; // m, times the detail: how far each of the first three serves
+const LEAST = 0.0026; // of its distance: how big across a small stone must be to be worth drawing
 const FINE = 0.9; // the detail setting from which rock has its scanned surface
 const SPECKS = 420, TUFTS = 110; // m, times the detail: where the small stones and the wrack's own fronds stop
 
@@ -35,17 +36,27 @@ float noise3(vec3 p) { vec3 i = floor(p), f = p - i; f = f * f * (3.0 - 2.0 * f)
 const SHAPE = /* glsl */ `
 attribute vec4 at; attribute vec4 look; attribute vec4 lie;${HASH}
 varying vec3 vWorld; varying vec3 vOwn; varying vec3 vOwnN; varying vec4 vBlock; flat varying vec3 vAlong; flat varying vec3 vUp;
-void stone(out vec3 p, out vec3 n) {
-  vec3 size = look.xzy * 0.03; float id = lie.w, least = min(size.x, min(size.y, size.z)), r = max(0.02, look.w / 255.0 * least), t0 = ${ROUND};
-  vec3 core = size - r, s = sign(position), q = abs(position), d = max(q - t0, 0.0) / (1.0 - t0);
-  p = s * core * min(q / t0, 1.0); n = normalize(s * d + 1e-5); p += n * r;
-  for (int i = 0; i < 4; i++) { // corners and edges knocked off
-    float k = id + float(i) * 57.0; vec3 c = normalize(vec3(hash1(k) - 0.5, (hash1(k + 1.0) - 0.4) * 0.9, hash1(k + 2.0) - 0.5)); float reach = dot(abs(c), core) + r, over = dot(p, c) - reach * (0.70 + 0.24 * hash1(k + 3.0));
-    if (over > 0.0) { p -= c * over; n = normalize(mix(n, c, smoothstep(0.0, 0.06 * least + 0.01, over))); }
+// Where a point of the box ends up. No two sides of the stone are left square to each other: it is swelled towards an egg, drawn in or out towards its top, made
+// thicker at one end, leant, cut across its corners by joints that run any way, and worn.
+vec3 form(vec3 q, vec3 size, float round_, float id) {
+  q /= max(max(abs(q.x), abs(q.y)), abs(q.z)); float least = min(size.x, min(size.y, size.z)), r = max(0.02, round_ * least), t0 = ${ROUND};
+  vec3 core = size - r, s = sign(q), a = abs(q), d = max(a - t0, 0.0) / (1.0 - t0), p = s * core * min(a / t0, 1.0) + normalize(s * d + 1e-5) * r * step(1e-4, dot(d, d));
+  p = mix(p, normalize(q) * size * 1.12, 0.10 + 0.42 * round_ * round_);
+  vec3 u = p / size, k = vec3(hash1(id), hash1(id + 1.7), hash1(id + 3.1)) - 0.5, m = vec3(hash1(id + 4.3), hash1(id + 5.9), hash1(id + 7.7)) - 0.5;
+  p.y *= 1.0 + (0.62 * k.x * u.x + 0.62 * k.y * u.z) * step(0.0, u.y); p.xz *= 1.0 - u.y * (0.10 + 0.34 * vec2(k.z, m.x)); p.x *= 1.0 + 0.5 * m.y * u.z; p.z *= 1.0 + 0.5 * m.z * u.x;
+  p.xz += p.zx * vec2(0.5 * (hash1(id + 9.1) - 0.5), 0.0);
+  float soft = (0.04 + 0.12 * round_) * least;
+  for (int i = 0; i < 7; i++) {
+    float e = id + float(i) * 57.0, turn = (float(i) + 0.9 * hash1(e)) * 1.2566; vec3 c = i < 5 ? normalize(vec3(cos(turn), 0.75 * (hash1(e + 1.0) - 0.4), sin(turn))) : normalize(vec3(hash1(e) - 0.5, 0.55, hash1(e + 1.0) - 0.5));
+    float reach = length(c * size) * (0.74 + 0.34 * hash1(e + 3.0)), over = dot(p, c) - reach; p -= c * 0.5 * (over + sqrt(over * over + soft * soft));
   }
-  vec3 w = (p + id * 7.3) / max(least, 0.35); // dents and swellings, as large as the block is thin
-  float e = 0.12, a = noise3(w * 1.3), b = noise3(w * 1.3 + vec3(e, 0, 0)), g = noise3(w * 1.3 + vec3(0, e, 0)), h = noise3(w * 1.3 + vec3(0, 0, e)), deep = 0.16 * least;
-  p += n * (a - 0.62) * deep; vec3 slope = (vec3(b, g, h) - a) / e * 1.3 * deep / max(least, 0.35); n = normalize(n - (slope - n * dot(slope, n)));
+  vec3 w = (p + id * 7.3) / max(least, 0.35); p += normalize(p / size) * ((noise3(w * 0.9) - 0.5) * 0.30 + (noise3(w * 2.3 + 11.0) - 0.5) * 0.15 + (noise3(w * 5.1 + 23.0) - 0.5) * 0.06) * least;
+  return p;
+}
+void stone(out vec3 p, out vec3 n) {
+  vec3 size = look.xzy * 0.0322, q = position; float id = lie.w, round_ = look.w / 255.0; p = form(q, size, round_, id);
+  vec3 f = abs(q.x) > 0.999 ? vec3(0, 1, 0) : vec3(1, 0, 0), t = normalize(cross(q, f)), v = normalize(cross(q, t)); // how it lies: from two points close by
+  n = normalize(cross(form(q + 0.09 * t, size, round_, id) - form(q - 0.09 * t, size, round_, id), form(q + 0.09 * v, size, round_, id) - form(q - 0.09 * v, size, round_, id))); n *= sign(dot(n, p / size) + 1e-6);
 }
 mat3 laid() { float a = lie.x / 255.0 * 6.2831853, c = cos(a), s = sin(a); vec2 lean = (lie.yz - 128.0) / 127.0 * 1.2; vec3 u = normalize(vec3(1.0, lean.x, 0.0)), v = vec3(0.0, lean.y, 1.0), up = normalize(cross(v, u)); v = cross(u, up);
   mat3 turn = mat3(c, 0, s, 0, 1, 0, -s, 0, c); return turn * mat3(u, up, v); }`;
@@ -94,7 +105,7 @@ const COLOUR = /* glsl */ `
   c *= inn;
   vec2 wash = washAt(vWorld, 1.0 - 0.6 * max(up, 0.0), broad, mid, uNoise, vec2(xz.x + xz.y, y)); float wet = max(wash.y, 0.75 * (1.0 - smoothstep(0.1, 0.9, y - uTide)));
   c = mix(c * (1.0 - 0.45 * wet), vec3(0.80, 0.82, 0.82), wash.x * 0.93); gRough = mix(mix(0.92, mix(r2, r1, shore), close), 0.38, max(0.75 * wet, wrack * 0.7));
-  gBump = mix(t2, t1, shore) * 1.6 * close * (1.0 - 0.6 * wrack) * (1.0 - wash.x); gBump += vec3(strand - 0.5, 0.0, fine.b - 0.5) * wrack * 0.9;
+  gBump = mix(t2, t1, shore) * 2.4 * close * (1.0 - 0.6 * wrack) * (1.0 - wash.x); gBump += vec3(strand - 0.5, 0.0, fine.b - 0.5) * wrack * 0.9;
   diffuseColor.rgb = c;`;
 
 export function stoneMaterial(env, noise, pictures, on) {
@@ -180,7 +191,8 @@ export async function createStones(ctx) {
         const make = (l) => { const g = new THREE.InstancedBufferGeometry(); g.setIndex(live[l].index); for (const k in live[l].attributes) g.setAttribute(k, live[l].attributes[k]);
           g.setAttribute('at', new THREE.InterleavedBufferAttribute(A, 4, first * 4)); g.setAttribute('look', new THREE.InterleavedBufferAttribute(B, 4, first * 8)); g.setAttribute('lie', new THREE.InterleavedBufferAttribute(B, 4, first * 8 + 4)); g.instanceCount = count; g.boundingSphere = ball;
           const m = new THREE.Mesh(g, kind === 'weed' ? wrack : stuff); m.name = kind; m.receiveShadow = true; m.castShadow = kind !== 'weed'; if (m.castShadow) m.customDepthMaterial = stuff.shade; m.visible = false; m.matrixAutoUpdate = false; s.group.add(m); return m; };
-        s.tiles.push({ kind, make, levels: [], at: new THREE.Vector3(x + tx + side / 2, (low + high) / 2, z + tz + side / 2), half: side / 2 });
+        const size = kind === 'small' ? Array.from({ length: count }, (_, i) => Math.sqrt(look[(first + i) * 8] * look[(first + i) * 8 + 1]) * 0.06) : null;
+        s.tiles.push({ kind, make, size, levels: [], at: new THREE.Vector3(x + tx + side / 2, (low + high) / 2, z + tz + side / 2), half: side / 2 });
       }
     }
     s.group.updateMatrixWorld(true); s.group.matrixAutoUpdate = false; squares.set(name, s); group.add(s.group);
@@ -190,13 +202,15 @@ export async function createStones(ctx) {
   return {
     fresh, on: rocky, group, material: stuff, put, drop, has: (name) => squares.has(name), shows: (name) => !!squares.get(name)?.group.visible, show: (name, v) => { const s = squares.get(name); if (s) s.group.visible = v; },
     settle: async () => { if ((ctx.detail?.finer ?? 1) >= FINE) await fetchScans(); },
-    update(camera) {
-      const finer = ctx.detail?.finer ?? 1, p = camera.position; on.value = scanned && finer >= FINE ? 1 : 0; if (finer >= FINE) fetchScans(); reach.value = TUFTS * finer;
+    // most: no finer than this, whatever the detail is set to.
+    update(camera, most = Infinity) {
+      const finer = Math.min(most, ctx.detail?.finer ?? 1), p = camera.position; on.value = scanned && finer >= FINE ? 1 : 0; if (finer >= FINE) fetchScans(); reach.value = TUFTS * finer;
       for (const s of squares.values()) if (s.group.visible) for (const t of s.tiles) {
         const d = Math.hypot(Math.max(0, Math.abs(p.x - t.at.x) - t.half), p.y - t.at.y, Math.max(0, Math.abs(p.z - t.at.z) - t.half)) / finer; let l;
         if (t.kind === 'weed') l = d > TUFTS ? -1 : d < 9 ? 0 : d < 32 ? 1 : 2;
         else { const R = t.kind === 'big' ? BIG : SMALL; l = t.kind === 'small' && d > SPECKS ? -1 : R.findIndex((r) => d < r); if (l < 0 && !(t.kind === 'small' && d > SPECKS)) l = 3; }
-        if (l === t.on) continue; if (t.levels[t.on]) t.levels[t.on].visible = false; t.on = l; if (l >= 0) (t.levels[l] ??= t.make(l)).visible = true;
+        if (l >= 0 && t.size) { let n = t.size.length; if (t.size[n - 1] < d * LEAST) { let lo = 0; while (lo < n) { const m = (lo + n) >> 1; if (t.size[m] >= d * LEAST) lo = m + 1; else n = m; } } t.many = n; if (t.levels[l]) t.levels[l].geometry.instanceCount = n; }
+        if (l === t.on) continue; if (t.levels[t.on]) t.levels[t.on].visible = false; t.on = l; if (l >= 0) { const m = t.levels[l] ??= t.make(l); m.visible = true; if (t.size) m.geometry.instanceCount = t.many; }
       }
     },
   };

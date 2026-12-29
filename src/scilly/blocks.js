@@ -8,7 +8,7 @@
 // fitBlocks(h, x0, z0) -> { big, small, weed }, or null where no rock shows. Each has { at: Int16Array, look: Uint8Array, tiles }:
 //   at    x, z (cm from the square's corner), top y (cm), how far below the top its foot is hidden (cm)        for each block
 //   look  half length, half width, half height (3 cm), roundness | turn, lean ahead, lean across, its own number
-//   tiles [first, count, x, z, side, low, high], runs of them in one part of the square
+//   tiles [first, count, x, z, side, low, high], runs of them in one part of the square, biggest first
 // For weed: x, z, y, reach (cm) | lean ahead, lean across (as above, along x and z), kind, its own number.
 import { ROUND as SPARE, SIDE } from './close-build.js';
 
@@ -67,20 +67,28 @@ export function fitBlocks(h, x0, z0) {
   for (const first of tops) {
     if (been[first] || alone(first % N, (first / N) | 0) * clamp((h[first] - 3) / 3, 0, 1) < 0.35) continue;
     const cells = [first]; been[first] = 1; let k = first, base = h[first], i0 = N, i1 = 0, j0 = N, j1 = 0;
-    for (let q = 0; q < cells.length; q++) for (const d of [1, -1, N, -N, N + 1, N - 1, 1 - N, -1 - N]) { const n = cells[q] + d, i = n % N; if (n < 0 || n >= N * N || i < 1 || i > N - 2 || been[n] || !stony[n]) continue; been[n] = 1; cells.push(n); i0 = Math.min(i0, i); i1 = Math.max(i1, i); j0 = Math.min(j0, (n / N) | 0); j1 = Math.max(j1, (n / N) | 0); base = Math.min(base, h[n]); if (h[n] > h[k] || (h[n] === h[k] && n < k)) k = n; }
+    for (let q = 0; q < cells.length; q++) for (const d of [1, -1, N, -N, N + 1, N - 1, 1 - N, -1 - N]) { const n = cells[q] + d, i = n % N; if (n < 0 || n >= N * N || i < 1 || i > N - 2) continue; if (!stony[n]) base = Math.min(base, h[n]); if (been[n] || !stony[n]) continue; been[n] = 1; cells.push(n); i0 = Math.min(i0, i); i1 = Math.max(i1, i); j0 = Math.min(j0, (n / N) | 0); j1 = Math.max(j1, (n / N) | 0); base = Math.min(base, h[n]); if (h[n] > h[k] || (h[n] === h[k] && n < k)) k = n; }
     if (cells.length < 9 || cells.length > 900 || i1 - i0 > ROUND_CARN || j1 - j0 > ROUND_CARN) continue;
     const own = k % N >= SPARE && k % N < N - SPARE && k >= N * SPARE && k < N * (N - SPARE), rnd = chance(Math.imul(x0 + (k % N), 7919) ^ Math.imul(z0 + ((k / N) | 0), 104729)); // the square that has its top, k, builds all of it
     const turn = way(k) + (rnd() - 0.5) * 0.3, c = Math.cos(turn), s = Math.sin(turn), mx = (k % N) - MID, mz = ((k / N) | 0) - MID, spots = [];
     for (const n of cells) for (const [p, q] of [[0, 0], [0.5, 0], [0, 0.5], [0.5, 0.5]]) { const x = (n % N) - MID - 0.25 + p, z = ((n / N) | 0) - MID - 0.25 + q, dx = x - mx, dz = z - mz; spots.push([c * dx + s * dz, c * dz - s * dx, at(x, z)]); }
     const wide = Math.sqrt(cells.length), su = clamp(wide * 0.7, 2, 6), sv = clamp(wide * 0.5, 1.6, 4); let top = h[k] + 0.1;
     const tilt = [(rnd() - 0.5) * 0.2, (rnd() - 0.5) * 0.2];
-    for (let deep = 0; own && top > base - 0.3 && deep < 14; deep++) {
-      const thick = Math.min(top - base + 0.4, 0.6 + (deep ? 2.4 * rnd() * rnd() : 1.6) * clamp(wide / 8, 0.5, 1.3)), ou = rnd() * su, ov = rnd() * sv, parts = new Map();
-      for (const [u, v, y] of spots) { if (y < top - thick * 0.6) continue; const i = Math.floor((u + ou) / su), j = Math.floor((v + ov + (i & 1) * sv * 0.4) / sv), key = i * 1000 + j; let p = parts.get(key); if (!p) parts.set(key, p = { u0: u, u1: u, v0: v, v1: v, n: 0, buried: 0, y: 0, hi: -99 }); p.u0 = Math.min(p.u0, u); p.u1 = Math.max(p.u1, u); p.v0 = Math.min(p.v0, v); p.v1 = Math.max(p.v1, v); p.n++; p.y += Math.min(top, y); p.hi = Math.max(p.hi, Math.min(top, y)); if (y > top + 1.2) p.buried++; }
+    for (let deep = 0; own && top > base - 0.5 && deep < 16; deep++) {
+      const thick = Math.min(top - base + 0.9, 0.6 + (deep ? 2.4 * rnd() * rnd() : 1.6) * clamp(wide / 8, 0.5, 1.3)), ou = rnd() * su, ov = rnd() * sv, parts = new Map(), seeds = new Map();
+      // Joints run any way: each bit of the course goes to the nearest of some scattered points, and each such patch is one stone, turned as the patch lies.
+      const seed = (i, j) => { const key = i * 1000 + j; let q = seeds.get(key); if (!q) { const r = chance(Math.imul(key + 7, 65537) ^ (k + deep * 911)); seeds.set(key, q = [(i + 0.5 + (r() - 0.5) * 0.95) * su, (j + 0.5 + (r() - 0.5) * 0.95) * sv]); } return q; };
+      for (const [u, v, y] of spots) {
+        if (y < top - thick * 0.6) continue; const U = u + ou, V = v + ov, i = Math.floor(U / su), j = Math.floor(V / sv); let near = Infinity, key = 0;
+        for (let b = j - 1; b <= j + 1; b++) for (let a = i - 1; a <= i + 1; a++) { const [p, q] = seed(a, b), d = (U - p) ** 2 + (V - q) ** 2; if (d < near) { near = d; key = a * 1000 + b; } }
+        let p = parts.get(key); if (!p) parts.set(key, p = { at: [], buried: 0, y: 0, hi: -99 }); p.at.push([u, v]); p.y += Math.min(top, y); p.hi = Math.max(p.hi, Math.min(top, y)); if (y > top + 1.2) p.buried++;
+      }
       for (const p of parts.values()) {
-        if (p.n < 5 || p.buried === p.n) continue; // the core shows where there is too little for a block
-        const a = (p.u1 - p.u0) / 2 + 0.4, b = (p.v1 - p.v0) / 2 + 0.4, u = (p.u0 + p.u1) / 2, v = (p.v0 + p.v1) / 2, x = mx + c * u - s * v, z = mz + s * u + c * v, y = Math.max(p.y / p.n + 0.1, top - thick * 0.45, p.hi - 0.15) + (rnd() - 0.5) * 0.12;
-        out.push({ x, z, y, a, b, h: Math.max(0.35, (thick + 0.25 - (top - y)) / 2), turn: turn + (rnd() - 0.5) * 0.12, gx: tilt[0] + (rnd() - 0.5) * 0.16, gz: tilt[1] + (rnd() - 0.5) * 0.16, round: 0.55 + 0.45 * rnd(), foot: Math.max(0, y - base), whole: true, id: (rnd() * 256) | 0 });
+        const n = p.at.length; if (n < 5 || p.buried === n) continue; // the core shows where there is too little for a block
+        let mu = 0, mv = 0, uu = 0, vv = 0, uv = 0; for (const [u, v] of p.at) { mu += u / n; mv += v / n; } for (const [u, v] of p.at) { uu += (u - mu) ** 2; vv += (v - mv) ** 2; uv += (u - mu) * (v - mv); }
+        const own = 0.5 * Math.atan2(2 * uv, uu - vv), e = Math.cos(own), f = Math.sin(own); let a0 = 0, a1 = 0, b0 = 0, b1 = 0; for (const [u, v] of p.at) { const s = e * (u - mu) + f * (v - mv), t = e * (v - mv) - f * (u - mu); a0 = Math.min(a0, s); a1 = Math.max(a1, s); b0 = Math.min(b0, t); b1 = Math.max(b1, t); }
+        const a = (a1 - a0) / 2 + 0.4, b = (b1 - b0) / 2 + 0.4, u = mu + e * (a0 + a1) / 2 - f * (b0 + b1) / 2, v = mv + f * (a0 + a1) / 2 + e * (b0 + b1) / 2, x = mx + c * u - s * v, z = mz + s * u + c * v, y = Math.max(p.y / n + 0.1, top - thick * 0.45, p.hi - 0.15) + (rnd() - 0.5) * 0.3;
+        out.push({ x, z, y, a, b, h: Math.max(0.35, (thick + 0.35 - (top - y)) / 2), turn: turn + own, gx: tilt[0] + (rnd() - 0.5) * 0.3, gz: tilt[1] + (rnd() - 0.5) * 0.3, round: 0.5 + 0.5 * rnd(), foot: Math.max(0, y - base), id: (rnd() * 256) | 0, whole: true });
       }
       top -= thick;
     }
@@ -89,9 +97,9 @@ export function fitBlocks(h, x0, z0) {
   for (const k of tops) {
     const x = (k % N) - SPARE + rnd(), z = ((k / N) | 0) - SPARE + rnd(), r1 = rnd(), r2 = rnd(), sea = clamp((6 - h[k]) / 4, 0, 1), carn = alone(k % N, (k / N) | 0) * (1 - sea); if (x < 0 || z < 0 || x >= SIDE || z >= SIDE || isTaken(x, z)) continue;
     let gx = (at(x + 2.5, z) - at(x - 2.5, z)) / 5, gz = (at(x, z + 2.5) - at(x, z - 2.5)) / 5; const g = Math.hypot(gx, gz), m = Math.min(g, r2 < 0.4 ? 0.12 : 0.2 + 0.35 * r2) / Math.max(g, 1e-6) * (1 - 0.6 * carn); gx *= m; gz *= m;
-    const turn = way(k) + (rnd() - 0.5) * 0.4 + 0.5 * Math.sin(x * 0.11 + z * 0.07) * Math.sin(z * 0.13 - x * 0.05), c = Math.cos(turn), s = Math.sin(turn), y0 = at(x, z);
+    const turn = way(k) + (rnd() - 0.5) * 0.75 + 0.5 * Math.sin(x * 0.11 + z * 0.07) * Math.sin(z * 0.13 - x * 0.05), c = Math.cos(turn), s = Math.sin(turn), y0 = at(x, z);
     for (const size of [1, 0.62, 0.4]) {
-      const a = (1.3 + 3.4 * r1 * r1 * r1 + 1.6 * carn * (0.5 + r1)) * size, b = a * (0.45 + 0.45 * r2 + 0.1 * carn);
+      const a = (1.4 + 4.4 * r1 * r1 * r1 + 1.6 * carn * (0.5 + r1)) * size, b = a * (0.45 + 0.45 * r2 + 0.1 * carn);
       // slid towards the higher rock, so that it does not hang out over its lower edge by more than a little
       let best = null; for (const [p, q] of [[0, 0], [0.6, 0], [-0.6, 0], [0, 0.6], [0, -0.6], [0.55, 0.55], [-0.55, 0.55], [0.55, -0.55], [-0.55, -0.55]]) {
         const cx = x + c * a * p - s * b * q, cz = z + s * a * p + c * b * q; let on = 0, free = 0; const ys = [];
@@ -102,7 +110,7 @@ export function fitBlocks(h, x0, z0) {
       if (best.good < 13 || best.free < (size > 0.5 ? 9 : 11)) { if (size > 0.5) continue; break; } // they may run into each other, as one rock with joints in it; what is left shows the core
       const { cx, cz, top } = best; let foot = Infinity;
       for (let i = 0; i < 12; i++) { const w = (i / 12) * TAU, e = Math.cos(w) * (a + 0.7), f = Math.sin(w) * (b + 0.7); foot = Math.min(foot, at(cx + c * e - s * f, cz + s * e + c * f)); }
-      emit(cx, cz, top, a, b, Math.max(foot, top - 7), turn, gx, gz, (sea > 0.3 ? 0.12 : 0.2) + 0.25 * rnd() + carn * (0.25 + 0.2 * rnd()), 1.2 + 2.4 * rnd() * rnd() + 0.5 * carn);
+      const up = (1 - sea) * Math.min(1, b); emit(cx, cz, top + (rnd() - 0.45) * 0.7 * up, a, b, Math.max(foot, top - 7), turn, gx + (rnd() - 0.5) * 0.35 * up, gz + (rnd() - 0.5) * 0.35 * up, (sea > 0.3 ? 0.12 : 0.2) + 0.25 * rnd() + carn * (0.25 + 0.2 * rnd()), 1.2 + 2.4 * rnd() * rnd() + 0.5 * carn);
       for (let p = -a * 0.93; p < a * 0.93; p += 0.4) for (let q = -b * 0.93; q < b * 0.93; q += 0.4) { const px = cx + c * p - s * q, pz = cz + s * p + c * q; if (px >= 0 && pz >= 0 && px < SIDE && pz < SIDE && at(px, pz) > top - 1.5) taken[((pz * S) | 0) * M + ((px * S) | 0)] = 1; }
       break;
     }
@@ -116,7 +124,7 @@ export function fitBlocks(h, x0, z0) {
     const low = clamp((3.2 - y) / 2.5, 0, 1); // 1 on the shore that tides cover
     let gx = (at(x + 1.2, z) - at(x - 1.2, z)) / 2.4, gz = (at(x, z + 1.2) - at(x, z - 1.2)) / 2.4; const g = Math.hypot(gx, gz);
     const face = clamp((g - 1.0) / 0.7, 0, 1), k = (Math.min(g, 0.9) / Math.max(g, 1e-6)) * (1 - 0.75 * face); gx *= k; gz *= k; // a steep slope is steps, not one leaning slab
-    const turn = way(cell(x, z)) + (r1 - 0.5) * (0.16 + 0.9 * low * low * (g < 0.3 ? 1 : 0.3)), c = Math.cos(turn), s = Math.sin(turn);
+    const turn = way(cell(x, z)) + (rnd() - 0.5) * (0.8 + 0.9 * low), c = Math.cos(turn), s = Math.sin(turn);
     const biggest = most * (0.45 + 0.55 * r2) * (1 - 0.55 * low * clamp(1.4 - 3 * g, 0, 1)), tol = off + 0.12 * face, half = Math.min(step, 0.3);
     const e = [half, half, half, half], grow = [true, true, true, true]; // ahead, behind, right, left
     const fits = (q) => { // one more step on side q
@@ -144,7 +152,7 @@ export function fitBlocks(h, x0, z0) {
     }
     for (let p = -a + 0.2; p < a; p += 0.4) for (let q = -b + 0.2; q < b; q += 0.4) { const px = cx + c * p - s * q, pz = cz + s * p + c * q; if (px >= 0 && pz >= 0 && px < SIDE && pz < SIDE) taken[((pz * S) | 0) * M + ((px * S) | 0)] = 1; }
     const wide = Math.min(a, b), y1 = sum / n + 0.03 + (r1 - 0.5) * 0.24 * Math.min(1, wide);
-    const round = clamp(low > 0.4 && g < 0.7 ? 0.42 + 0.5 * rnd() - 0.1 * Math.min(2, wide) : face > 0.3 ? 0.1 + 0.16 * rnd() : 0.16 + 0.3 * rnd(), 0.05, 1);
+    const round = clamp(low > 0.4 && g < 0.7 ? 0.6 + 0.45 * rnd() - 0.1 * Math.min(2, wide) : face > 0.3 ? 0.15 + 0.25 * rnd() : 0.25 + 0.4 * rnd(), 0.05, 1);
     emit(cx, cz, y1, a, b, foot, turn, gx, gz, round, 0.6);
   }
   // Loose stones on the shore, in the hollows and over the edge of the rock.
@@ -155,7 +163,7 @@ export function fitBlocks(h, x0, z0) {
     if (p > near) continue;
     const y = at(x, z); if (y < -1.9 || y > 3.4 || flat(x, z) > 0.5) continue;
     const r = 0.13 + 0.42 * q * q * q + 0.1 * t, flatter = 0.5 + 0.35 * rnd();
-    out.push({ x, z, y: y + r * flatter * (near === 1 ? 1.1 : 0.9), a: r * (1 + 0.6 * rnd()), b: r, h: r * flatter, turn: rnd() * TAU, gx: (rnd() - 0.5) * 0.5, gz: (rnd() - 0.5) * 0.5, round: 0.5 + 0.5 * rnd(), foot: r, id: (rnd() * 256) | 0 });
+    out.push({ x, z, y: y + r * flatter * (near === 1 ? 1.1 : 0.9), a: r * (1 + 0.6 * rnd()), b: r, h: r * flatter, turn: rnd() * TAU, gx: (rnd() - 0.5) * 0.5, gz: (rnd() - 0.5) * 0.5, round: 0.65 + 0.35 * rnd(), foot: r, id: (rnd() * 256) | 0 });
   }
   // Wrack over whatever stands below the tide's upper reach: on the tops, hanging over the edges, less of it higher up.
   for (const b of out) {
@@ -163,14 +171,15 @@ export function fitBlocks(h, x0, z0) {
     const area = Math.max(0.25, 4 * b.a * b.b), n = Math.min(60, Math.ceil(area * 4 * much * (0.4 + rnd()))), c = Math.cos(b.turn), s = Math.sin(b.turn), kind = (b.y > WEED - 0.35 ? 160 : 0) + ((rnd() * 90) | 0);
     for (let i = 0; i < n; i++) {
       const p = (rnd() * 2 - 1) * b.a * 0.95, q = (rnd() * 2 - 1) * b.b * 0.95, ex = Math.max(Math.abs(p) / b.a, Math.abs(q) / b.b), px = c * p - s * q, pz = s * p + c * q;
-      weed.push({ x: b.x + px, z: b.z + pz, y: b.y + b.gx * px + b.gz * pz - 0.35 * b.round * Math.min(b.a, b.b, b.h) * ex ** 3, r: 0.2 + 0.25 * rnd(), gx: b.gx - px / b.a * ex ** 4 * 0.7, gz: b.gz - pz / b.b * ex ** 4 * 0.7, kind, id: (rnd() * 256) | 0 });
+      const y = b.y + b.gx * px + b.gz * pz - 0.35 * b.round * Math.min(b.a, b.b, b.h) * ex ** 3; if (y > WEED + 0.6) continue;
+      weed.push({ x: b.x + px, z: b.z + pz, y, r: 0.2 + 0.25 * rnd(), gx: b.gx - px / b.a * ex ** 4 * 0.7, gz: b.gz - pz / b.b * ex ** 4 * 0.7, kind, id: (rnd() * 256) | 0 });
     }
   }
   const inside = (b) => b.whole || b.x >= 0 && b.z >= 0 && b.x < SIDE && b.z < SIDE, lean = (v) => clamp(Math.round((v / LEAN) * 127), -127, 127) + 128;
   const pack = (list, side, put) => {
     list = list.filter(inside);
     const w = SIDE / side, key = (b) => clamp((b.z / side) | 0, 0, w - 1) * w + clamp((b.x / side) | 0, 0, w - 1); for (const b of list) b.key = key(b);
-    list.sort((p, q) => p.key - q.key || q.y - p.y);
+    list.sort((p, q) => p.key - q.key || (p.a ? q.a * q.b - p.a * p.b : 0));
     const at = new Int16Array(list.length * 4), look = new Uint8Array(list.length * 8), tiles = [];
     list.forEach((b, i) => {
       put(b, at, i * 4, look, i * 8); const last = tiles.at(-1), y = b.y;

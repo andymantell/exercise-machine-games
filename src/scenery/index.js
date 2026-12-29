@@ -6,6 +6,7 @@
 //   groundMaterial        what the land's mesh is drawn with (ground.js), already handed to the geography
 //   buildings             the rows of buildings.json, for asking which one is where (src/debug/pick.js)
 //   update(camera, dt, sea, time)    once a frame: floats the moored boats (harbour.js) and the lifeboat (lifeboat.js); also what brings in the built things near the camera (stream.js), and a new ctx.year
+//   plainer(camera)       for the photo button: fewer triangles in the rocks until the next update
 //   settle(camera)        for stills: resolves when all the built things that camera wants are there
 // ctx.year is the year being raced in: what was not built yet, or has gone, is left out.
 import * as THREE from 'three';
@@ -73,7 +74,7 @@ export async function createScenery(ctx, geography) {
     return want ? asked : null;
   };
   for (const g of [plants.group, rocks.group]) g.updateMatrixWorld = () => {}; // thousands of blocks that never move and stand where they are made
-  return { group, groundMaterial: ground, buildings: buildings.buildings, settle: (camera) => Promise.all([dress()?.then(dress), built.settle(camera), close.settle(camera), lifeboat.settle(camera), moored.settle(camera), bracken?.settle(camera), stones?.settle()]), update: (camera, dt, sea, time) => {
+  return { group, plainer: (camera) => stones?.update(camera, 1), groundMaterial: ground, buildings: buildings.buildings, settle: (camera) => Promise.all([dress()?.then(dress), built.settle(camera), close.settle(camera), lifeboat.settle(camera), moored.settle(camera), bracken?.settle(camera), stones?.settle()]), update: (camera, dt, sea, time) => {
     dress();
     moored.update(camera, sea, time, ctx.year);
     lifeboat.update(camera, sea, time, ctx.year);

@@ -76,8 +76,9 @@ test('blocks of rock stand where the survey has rock, at its height, and hide th
       }
     }
     const down = letDown(h); let n = 0, off = 0, naked = 0;
-    for (let q = 2; q < SIDE - 2; q++) for (let p = 2; p < SIDE - 2; p++) { const k = (q + ROUND) * W + p + ROUND, y = h[k]; if (!bare[q * SIDE + p] || y < -1.5) continue; n++; assert.ok(down[k] < y); if (top[q * SIDE + p] < down[k]) naked++; if (Math.abs(top[q * SIDE + p] - y) > 2) off++; }
-    assert.ok(n > 3000 && naked / n < 0.06 && off / n < 0.12, `${i}_${j}: of ${n} m2, ${naked} bare and ${off} far off`);
+    for (let q = 2; q < SIDE - 2; q++) for (let p = 2; p < SIDE - 2; p++) { const k = (q + ROUND) * W + p + ROUND, y = h[k]; if (!bare[q * SIDE + p] || y < -1.5) continue; n++; assert.ok(down[k] < y); if (top[q * SIDE + p] < down[k]) naked++; let lo = y, hi = y; for (let b = -3; b <= 3; b++) for (let a = -3; a <= 3; a++) { const v = h[k + b * W + a]; lo = Math.min(lo, v); hi = Math.max(hi, v); }
+      if (top[q * SIDE + p] < lo - 0.5 || top[q * SIDE + p] > hi + 1) off++; }
+    assert.ok(n > 3000 && naked / n < 0.06 && off / n < 0.04, `${i}_${j}: of ${n} m2, ${naked} bare and ${off} far off`);
     for (let k = 0; k < f.weed.at.length; k += 4) assert.ok(f.weed.at[k + 2] / 100 < WEED + 0.8);
   }
 });
