@@ -21,9 +21,9 @@ part of it is. Andy grew up with these boats: Andy's word wins.
 2. **What did Enterprise look like?** Known: built 1986, at St Martin's 1993 to 2007, then at St Agnes, 66 passengers. No
    photograph found. `enterprise` is an ordinary launch of the right size standing in for her.
 3. **Vanguard** (St Martin's, late 1970s) is not in the game: no picture or size.
-   **Voyager of St Martin's** (1996) is drawn from a photograph Andy sent, dated 30 June 2014 in the file. Her size is
-   measured off it against a lifebuoy and a door, good to about a metre. Whether she was blue from new, and whether she
-   still runs, is not known.
+   **Voyager of St Martin's** (1996): no published size found; she measures 16.9 m by 5.5 m off photographs. She was navy
+   in October 2002 and June 2014 and a lighter blue by June 2017; the year she was repainted, her first colour, and whether
+   she still runs, are not known.
 4. **Not modelled yet, for want of good references:** Tresco's jetboats, Faldore II, and the
    12-passenger boats of today (Sea Quest, Calypso, Crusader, Blue Hunter).
 
@@ -39,7 +39,7 @@ Photographs were looked at, not copied: none are in the game or the repository.
 | Commodore, brown wheelhouse | race photographs of the 1990s, and the Scilly blog's of 2010 |
 | Nemo, Gondolier, Lily of Laguna in the 1960s | a coloured postcard of the Old Quay, about 1960 |
 | Spirit of St Agnes | Geograph [3093886](https://www.geograph.org.uk/photo/3093886), [3442232](https://www.geograph.org.uk/photo/3442232), [3451714](https://www.geograph.org.uk/photo/3451714) and [6140099](https://www.geograph.org.uk/photo/6140099), and photographs on Flickr of 2003, 2012 and April 2026: her `sources` give the pages |
-| Voyager of St Martin's | the photograph Andy sent, 30 June 2014 |
+| Voyager of St Martin's | two photographs Andy sent (June 2014, and one off Higher Town quay), Geograph [5441087](https://www.geograph.org.uk/photo/5441087) and [5446180](https://www.geograph.org.uk/photo/5446180) (June 2017), and [John Luxton's](https://www.flickr.com/photos/jhluxton/40766411973/) of October 2002 |
 | Swordfish II | [scillyoldboatman.uk](https://www.scillyoldboatman.uk/) |
 | Black Swan, Firethorn | single photographs |
 
@@ -56,7 +56,7 @@ there is evidence of.
 `tools/ferries/` draws every boat from her measurements in Blender's Python, with the shading baked in:
 
     python3 -m venv /tmp/bl && /tmp/bl/bin/pip install bpy pillow      # bpy 5.3.1
-    /tmp/bl/bin/python tools/ferries/build.py [name ...]               # 31 models, about 40 s, into tools/ferries/out
+    /tmp/bl/bin/python tools/ferries/build.py [name ...]               # 30 models, about 40 s, into tools/ferries/out
     node tools/ferries/pack.mjs                                        # into public/models/ferries and seats.js
     /tmp/bl/bin/python tools/ferries/look.py DIR name --views side,bow # stills to hold against photographs
 
@@ -79,9 +79,13 @@ porch, and her colours before 2026. The ensign is from photographs of 2011 and 2
     SCANS=folder python3 spirit.py                                        # bakes her, about 8 min, into /tmp/close
     SMALL=4096 LITE=16000 PAINTED=1 python3 pictures.py /tmp/close spirit # then pack.mjs with the same settings
 
+Voyager of St Martin's is done the same way (`voyager.py`), from four photographs of 2002, 2014 and 2017: typically within
+3 cm of where they put each part. `navy.py` turns the baked blue into her earlier navy, so the two liveries are two sets
+of files. Judged: under water, the inside of her cabin, the deck's surface. Fenders hang where they did in June 2017.
+
 There are two files. `model.url` is the light one, 16,000 triangles, drawn everywhere. `model.fine` is the whole boat,
 104,000 triangles, and takes its place within reach of the eye on a machine with power to spare (`src/boats/load.js`).
-Such a boat may say where her people are herself: `seats`, see `src/boats/schema.js`.
+A livery with files of its own names both, `url` and `fine`. Such a boat may say where her people are herself: `seats`, see `src/boats/schema.js`.
 
 ## The people aboard
 

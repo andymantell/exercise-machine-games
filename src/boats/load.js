@@ -78,7 +78,8 @@ export async function loadBoat(b, year = new Date().getFullYear()) {
     console.error(`${b.name}: her model did not load, drawing a plain hull`, e);
     object = placeholderHull(b);
   }
-  if (b.model?.fine && !livery?.url) object = withFine(object, b.model.fine);
+  const fine = livery?.url ? livery.fine : b.model?.fine;
+  if (fine) object = withFine(object, fine);
   object.name = b.id;
   if (livery?.colours) paint(object, livery.colours);
   return object;
