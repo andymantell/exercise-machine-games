@@ -108,7 +108,7 @@ export async function createKayakers(ctx, heightAt = () => -20, luck = Math.rand
       if (b.who !== who) { b.who = who; b.lie = null; } for (const k in b.people) b.people[k].mesh.visible = k === who;
       if (!who) { // on the sand above the tide, side by side, bows a little down the beach
         const n = sand++, x = BEACH.x - 13 + n * 1.35 + (n % 2) * 0.2, z = BEACH.z - 2.2 + 0.5 * hash(n + 5), turn = 0.95 + 0.16 * (hash(n + 2) - 0.5), c = Math.cos(turn), s = Math.sin(turn);
-        if (!b.lie || b.dry !== n || looked === 1) { b.dry = n; const at = (a, o) => heightAt(x + c * a * long - s * o, z + s * a * long + c * o), f = at(0.3, 0), r = at(-0.3, 0), l = at(0, -0.25), q = at(0, 0.25); b.lie = { y: (f + r) / 2 - 0.02, pitch: (f - r) / (0.6 * long), roll: (q - l) / 0.5 }; }
+        if (!b.lie || b.dry !== n || looked === 1 || !dt) { b.dry = n; const at = (a, o) => heightAt(x + c * a * long - s * o, z + s * a * long + c * o), f = at(0.3, 0), r = at(-0.3, 0), l = at(0, -0.25), q = at(0, 0.25); b.lie = { y: (f + r) / 2 - 0.055, pitch: (f - r) / (0.6 * long), roll: (q - l) / 0.5 }; }
         pose(own, turn, x, z, b.lie, long / 2); b.x = x; b.z = z; if (b.waked) { sea.removeWake(b.hull); b.waked = false; }
         if (!b.spare) { b.spare = paddleMesh(PADDLES[b.paddle]); b.spare.castShadow = b.spare.receiveShadow = true; const rim = fit.rim, top = rim ? Math.max(...rim.map((q) => q[2])) + 0.025 : 0.34; b.spare.position.set(b.hips[0] + 0.25, top, 0.1); b.spare.rotation.y = 1.15; own.add(b.spare); } b.spare.visible = true;
       } else {
