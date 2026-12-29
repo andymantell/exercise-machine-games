@@ -92,8 +92,10 @@ def build(detail=0, era=2010):
     top_aft = lambda z: Y(float(np.interp(z, [Z(41), Z(210)], [346, 352])), 100)
     lean = lambda z: (4.5 / K) * max(0, 1 - (z - Z(41.5)) / 3.0)
     for side in (1, -1):
-        v = [((side * half(z), deck_y(z), z), (side * max(0, half(z) - .05), top_aft(z), z + lean(z)), (side * max(0, half(z) - .15), top_aft(z), z + lean(z) + (.1 if z < Z(60) else 0)),
-              (side * max(0, half(z) - .15), deck_y(z), z + (.12 if z < Z(60) else 0))) for z in aft_z]
+        # .05 in at the top and .15 thick, easing to meet the side of the house without a step
+        ease = lambda z: .05 * min(1, max(0, (Z(209) - z) / 1.2))
+        v = [((side * half(z), deck_y(z), z), (side * max(0, half(z) - ease(z)), top_aft(z), z + lean(z)), (side * max(0, half(z) - .1 - ease(z)), top_aft(z), z + lean(z) + (.1 if z < Z(60) else 0)),
+              (side * max(0, half(z) - .1 - ease(z)), deck_y(z), z + (.12 if z < Z(60) else 0))) for z in aft_z]
         for a, b in zip(v[:-1], v[1:]):
             for k in range(3):
                 s.add('hull' if k != 2 else 'white', [a[k], b[k], b[k + 1], a[k + 1]], [(3, 2, 1, 0) if side > 0 else (0, 1, 2, 3)], k != 1)
@@ -255,8 +257,8 @@ def build(detail=0, era=2010):
     if era < 2010:
         s.ring('white', (0, roof + 1.2, Z(824)), .36, .04, 'z')  # direction finding loop
     else:
-        s.tube('white', (1.9, NAV, Z(690)), (1.9, NAV + 2.9, Z(690)), .11, n=8)
-        s.ball('white', (1.9, NAV + 3.5, Z(690)), .62, 12, 8)
+        s.tube('white', (1.62, NAV, Z(690)), (1.62, NAV + 2.9, Z(690)), .11, n=8)
+        s.ball('white', (1.62, NAV + 3.5, Z(690)), .62, 12, 8)
 
     s.freeze('hull', 'hull_low', 'boot', 'white', 'funnel', 'funnel_band', 'funnel_upper', 'funnel_top')
 
@@ -382,7 +384,7 @@ def build(detail=0, era=2010):
         wires = [((0, Y(155, 1150), Z(1150)), (0, Y(322, 1262), Z(1258)))]
         for side in (1, -1):
             wires += [((side * 1.05, Y(152, 1150), Z(1148)), SX(side * 3.4, 1130, 334)), ((side * 1.2, Y(122), Z(295)), (side * 5.3, BRIDGE, Z(252))),
-                      ((0, Y(125), Z(294)), (side * 5.3, BRIDGE, Z(378)))]
+                      ((0, Y(125), Z(294)), (side * 5.3, BRIDGE, Z(370)))]
         for a, b in wires:
             s._bar('black', Vector(a), Vector(b), .022)
     s._bar('rail', Vector(SX(0, 1257, 324)), Vector(SX(0, 1257, 286)), .07)
@@ -446,7 +448,7 @@ def build(detail=0, era=2010):
         s.box('black', w[0] - .5, w[0] + .5, w[1], w[1] + .4, w[2] - .7, w[2] + .7)
         s.tube('black', (w[0] - .55, w[1] + .75, w[2]), (w[0] + .55, w[1] + .75, w[2]), .42, n=10)
         s.tube('black', (w[0] - .75, w[1] + .75, w[2]), (w[0] + .75, w[1] + .75, w[2]), .2, n=8)
-        for x, px in ((3.2, 1090), (4.6, 1035)):
+        for x, px in ((3.2, 1078), (4.6, 1035)):
             s.vent(side * x, dy(px), Z(px), 1.1, .16)
         s.box('white', side * 2.4 - .45, side * 2.4 + .45, dy(1160), dy(1160) + .8, Z(1160) - .5, Z(1160) + .5)
 
@@ -458,7 +460,7 @@ def build(detail=0, era=2010):
     for side in (1, -1):
         s.bitts(side * 3.7, wy, Z(88)); s.bitts(side * 4.6, wy, Z(150), s=.9)
         s.box('white', side * 3.0 - .5, side * 3.0 + .5, wy, wy + 1.1, Z(200), Z(222))
-        s.ring('orange', (side * 5.3, wy + .55, Z(180)), .3, .06)
+        s.lifebuoy(side, lambda z: half(z) - .15, wy + .62, Z(180), .02)
     s.tube('black', (0, wy, Z(75)), (0, wy + .8, Z(75)), .36, .26, 12)
     s.tube('black', (0, wy + .72, Z(75)), (0, wy + .85, Z(75)), .4, n=12)
     s.stairs((.85, wy, Z(192)), (.85, BRIDGE, Z(230)), 1.35, n=10); s.stairs((-.85, wy, Z(192)), (-.85, BRIDGE, Z(230)), 1.35, n=10)
@@ -479,7 +481,7 @@ def build(detail=0, era=2010):
                 s.raft(side * 4.75, BRIDGE + .25, DZ(p), 1.25, .36)
                 s.raft(side * 3.8, BRIDGE + .25, DZ(p), 1.25, .36)
         else:
-            for p in (372, 610):
+            for p in (372, 618):
                 s.raft(side * 4.2, BRIDGE, DZ(p), 1.25, .36)
         if side < 0 or late:
             continue

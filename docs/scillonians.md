@@ -52,7 +52,7 @@ Guessed: her shape under water, the name on her stern, what cargo is on deck.
 is comes from photographs on Wikimedia Commons, chiefly three of July 2026: from both anchors to the waterline, down her stem, below the
 mooring rollers, and under the two black strakes, thickest where the lower one ends. Thin runs under windows, grey rain streaks and
 the marks on deck are drawn at random. Before 2010 she wears a lighter version: photographs of 1993 and 2002 show the same places, less of it.
-On a touch screen the picture is half the size. After changing a model or the picture, run `python3 wear.py` and `python3 scillonian_iii.py`.
+It is drawn at about half the strength of the photographs, by choice. On a touch screen the picture is half the size. After changing a model or the picture, run `python3 wear.py` and `python3 scillonian_iii.py`.
 
 The benches on the open decks are dark slats on white frames, from a photograph along the bridge deck.
 

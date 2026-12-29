@@ -289,7 +289,7 @@ def build(detail=0):
         s.box('black', x - .75, x + .75, MAIN, MAIN + .35, Z(z) - .5, Z(z) + .5)
         s.tube('black', (x - .8, MAIN + .7, Z(z)), (x + .8, MAIN + .7, Z(z)), 0.42, n=10)
         s.tube('black', (x - .95, MAIN + .7, Z(z)), (x + .95, MAIN + .7, Z(z)), 0.22, n=8)
-    for x, tx in ((3.2, 1632), (2.55, 1675), (0.55, 1775), (5.6, 1303)):
+    for x, tx in ((3.2, 1632), (2.55, 1675), (0.55, 1775), (5.6, 1331)):
         for side in (1, -1):
             s.bitts(side * x, MAIN, TZ(tx))
     fm = Z(1853)
@@ -309,8 +309,8 @@ def build(detail=0):
         s.rail([(side * (W - E1), UPPER, Z(352)), (side * (W - E1), UPPER, Z(530))], 1.05, 2, 1.6, pickets=.16)
         s.rail([(side * (W - E1), UPPER, Z(632)), (side * (W - E1), UPPER, Z(1056))], 1.05, 2, 1.6, pickets=.16)
         s.stairs((side * 5.65, MAIN, Z(287)), (side * 5.65, UPPER, Z(345)), 1.25, n=11)
-        s.ring('orange', (side * (W - .02), Y(566), Z(246)), 0.3, 0.07)
-        s.ring('orange', (side * (half(Z(1527)) + .02), Y(566), Z(1527)), 0.3, 0.07)
+        s.lifebuoy(side, lambda z: W - E1, Y(566), Z(246), .03, w=.07)
+        s.lifebuoy(side, lambda z: half(z) - E1, Y(566), Z(1527), .03, w=.07)
         for px in (973, 1032):
             s.raft(side * 5.75, Y(494), Z(px), 1.8, .43)
             
@@ -320,9 +320,9 @@ def build(detail=0):
         s.box('white', side * 5.9, side * 6.35, UPPER, Y(478), Z(826), Z(833))  # embarkation davits, stowed
         s.beam('white', (side * 6.1, Y(464), Z(772)), (side * 6.1, Y(464), Z(832)), 0.2)
         s.beam('white', (side * 6.1, Y(464), Z(829)), (side * 6.1, Y(480), Z(829)), 0.22)
-        s.bitts(side * 5.5, MAIN, Z(160)); s.bitts(side * 3.6, MAIN, Z(190)); s.bitts(side * 5.8, MAIN, Z(128), s=.9)
-        s.box('black', side * .9 - .35, side * .9 + .35, MAIN, MAIN + .6, Z(118) + .05, Z(118) + .3)
-        s.tube('black', (side * 3.6, MAIN, Z(180)), (side * 3.6, MAIN + .8, Z(180)), 0.3, n=10)
+        s.bitts(side * 5.5, MAIN, Z(160)); s.bitts(side * 3.6, MAIN, Z(186)); s.bitts(side * 5.8, MAIN, Z(136), s=.9)
+        s.box('black', side * .9 - .35, side * .9 + .35, MAIN, MAIN + .6, Z(118) + .12, Z(118) + .37)
+        s.tube('black', (side * 3.6, MAIN, Z(160)), (side * 3.6, MAIN + .8, Z(160)), 0.3, n=10)
     s.rail([(HP, TOP, Z(1060)), (HP, TOP, Z(566)), (HS, TOP, Z(566)), (HS, TOP, Z(1060))], .85, 2, 1.8)
     # seats: rows as they stand on the deck plan, after terrace first
     for tx in (222, 239, 262, 282, 302, 322, 341):
