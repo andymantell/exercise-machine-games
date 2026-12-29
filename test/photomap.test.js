@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { lift } from '../tools/photomap/pack.mjs';
 import test from 'node:test';
@@ -129,4 +130,10 @@ test('a stored picture leaves a gap of its own size in the model, and nothing el
   const [out, gone] = lift(glb, { [createHash('sha256').update(pic).digest('hex')]: 'asset' });
   assert.deepEqual(gone, [[20 + 120 + 8 + 4, pic.length, 'asset']]); assert.ok(out.subarray(gone[0][0]).every((x) => x === 0)); pic.copy(out, gone[0][0]); assert.ok(out.equals(glb));
   assert.deepEqual(lift(glb, {})[1], []);
+});
+
+test("roads and lanes have OpenStreetMap's names, each along a line on the map", () => {
+  const { roads } = JSON.parse(readFileSync(new URL('../tools/photomap/page/roads.json', import.meta.url)));
+  for (const n of ['Hugh Street', 'Telegraph Road', 'Church Street']) assert.ok(roads.some((r) => r[0] === n), n);
+  for (const [name, big, ...r] of roads) { assert.ok(name && (big === 0 || big === 1)); assert.ok(r.length >= 4 && r.length % 2 === 0 && r.every((v) => Math.abs(v) < 12000), name); }
 });

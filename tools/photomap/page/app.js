@@ -7,6 +7,7 @@
 import './squeezed.js';
 import { arrow, crop, turnBack, twinOf, wantK } from './marks.js';
 import { BEACHES, ISLANDS } from './beaches.js';
+import { roads as ROADS } from './roads.json';
 import { angleOf, holds, levelWords, paneAngle, photoAngle, readCamera, seaOf, tideOf, tideWords, toGame } from './camera.js';
 import { createComments } from './comments.js';
 import { gather, reach, sidesOf, tally, words } from './covers.js';
@@ -154,6 +155,22 @@ function label(text, x, y, color, font, boxes) {
   if (boxes.some((b) => Math.abs(b[0] - x) < b[2] + w && Math.abs(b[1] - y) < b[3] + h)) return false;
   boxes.push([x, y, w, h]); g.lineWidth = 4; g.strokeStyle = paint.deep; g.strokeText(text, x, y); g.fillStyle = color; g.fillText(text, x, y); return true;
 }
+// A road's name, letter by letter along it: near its middle, or wherever else it is straight enough and free, and again further along a long one. r: a row of roads.json
+function along([name, , ...r], font, boxes, W, H) {
+  const at = [], far = [0]; for (let i = 0; i < r.length; i += 2) { at.push([sx(r[i]), sy(r[i + 1])]); const n = at.length - 1; if (n) far.push(far[n - 1] + Math.hypot(at[n][0] - at[n - 1][0], at[n][1] - at[n - 1][1])); }
+  if (!at.some(([x, y], i) => i && Math.max(x, at[i - 1][0]) > 0 && Math.min(x, at[i - 1][0]) < W && Math.max(y, at[i - 1][1]) > 0 && Math.min(y, at[i - 1][1]) < H)) return;
+  g.font = font; const long = far.at(-1), wide = [...name].map((c) => g.measureText(c).width), w = wide.reduce((a, b) => a + b, 0); if (long < w + 8) return;
+  const on = (d) => { let i = 1; while (i < far.length - 1 && far[i] < d) i++; const [a, b] = [at[i - 1], at[i]], t = (d - far[i - 1]) / (far[i] - far[i - 1] || 1); return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]; };
+  const share = Math.max(1, Math.floor(long / 600)), each = long / share; if (share > 200) return;
+  for (let n = 0; n < share; n++) for (const f of [0.5, 0.35, 0.65, 0.2, 0.8]) {
+    const from = Math.min(long - w - 2, Math.max(2, each * (n + f) - w / 2)), a = on(from), z = on(from + w), back = z[0] < a[0], put = []; if (Math.min(a[0], z[0]) < 4 || Math.max(a[0], z[0]) > W - 4 || Math.min(a[1], z[1]) < 4 || Math.max(a[1], z[1]) > H - 4) continue;
+    let d = 0, ok = true; for (const c of wide) { const u = back ? from + w - d : from + d, v = back ? u - c : u + c, p = on(u), q = on(v), turn = Math.atan2(q[1] - p[1], q[0] - p[0]); if (put.length) { const by = Math.abs(turn - put.at(-1)[2]); if (Math.min(by, 2 * Math.PI - by) > 0.5) ok = false; } put.push([(p[0] + q[0]) / 2, (p[1] + q[1]) / 2, turn]); d += c; }
+    if (!ok || put.some(([x, y]) => boxes.some((b) => Math.abs(b[0] - x) < b[2] + 5 && Math.abs(b[1] - y) < b[3] + 8))) continue;
+    for (const [x, y] of put) boxes.push([x, y, 5, 8]);
+    g.lineWidth = 4; g.strokeStyle = paint.deep; g.fillStyle = paint.ink; for (const pen of ['strokeText', 'fillText']) put.forEach(([x, y, turn], i) => { g.save(); g.translate(x, y); g.rotate(turn); g[pen](name[i], 0, 0); g.restore(); });
+    break;
+  }
+}
 function paintMap() {
   const W = canvas.clientWidth, H = canvas.clientHeight, d = devicePixelRatio || 1;
   if (!W || !map) return;
@@ -196,6 +213,7 @@ function paintMap() {
   }
   if (beachy) for (const [n, bx, bz, size] of ISLANDS) { const x = sx(bx), y = sy(bz); if (k > [9, 0.03, 0.1, 0.3][size] && x > 0 && y > 0 && x < W && y < H) label(n, x, y, paint.ink, `700 ${size === 1 ? 21 : 16}px ${face}`, boxes); }
   if (beachy && k < 1.3) for (const a of map.areas) { if (a.c && a.key !== 'lights') label(W < 480 ? `${a.name.split(',')[0]} ${a.got}/${a.all}` : `${a.name}  ${a.got}/${a.all}`, sx(a.c[0]), sy(a.c[1]) - 12, a.got < a.all ? paint.miss : paint.have, `700 15px ${face}`, boxes); }
+  if (beachy) for (const r of ROADS) if (k > (r[1] ? 0.3 : 0.7)) along(r, `500 14px ${face}`, boxes, W, H);
   if (beachy && k > 1.6) for (const t of map.things) { if (!t.n) continue; const x = sx(t.c[0]), y = sy(t.c[1]); if (x > 0 && y > 0 && x < W && y < H) label(t.n, x, y + (boxes.length && cur ? 18 : 0), paint.ink, `500 14px ${face}`, boxes); }
   if (beachy) for (const [n, bx, bz] of BEACHES) { const x = sx(bx), y = sy(bz); if (k > 0.2 && x > 0 && y > 0 && x < W && y < H) label(n, x, y, '#0b5a8a', `700 15px ${face}`, boxes); }
   if (beachy) for (const big of [1, 0]) if (k > (big ? 0.12 : 0.45)) for (const p of map.places) { if (!!p.big !== !!big || isBeach(p.n) || p.k === 'island') continue; const x = sx(p.c[0]), y = sy(p.c[1]); if (x > 0 && y > 0 && x < W && y < H) label(p.n, x, y + 16, big ? paint.ink : paint.soft, `${big ? 700 : 500} 14px ${face}`, boxes); }
