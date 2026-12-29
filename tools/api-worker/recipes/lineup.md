@@ -19,6 +19,10 @@ What has caught people out:
 - The camera may be at knee height, or tilted a few degrees. A slanting horizon means tilt.
 - A free fit wanders into the sea or the air. Keep the eye tied to the ground unless the photo is plainly from a drone, boat or balcony.
 
+what.py's picture has two halves side by side: look at one half with a `box` at 960 wide, not at both at 1900.
+
+If the points fit only when the middle of the photo is moved, the photo was cropped or straightened, and `view` cannot hold that. Do not go on trying: hand in the best centred view as "rough", and say how far and which way the middle is out.
+
 Good enough: named buildings within about 6 pixels at 960 wide, for photos taken close to a building about 10, and buildings not used as points land as well. If you cannot reach that in about 25 turns, hand in ok false with the best you have and why.
 
 Hand in: out/check.jpg, made by what.py from the final view, and result:

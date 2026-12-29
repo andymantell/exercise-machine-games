@@ -46,7 +46,8 @@ TOOLS = [
          input_schema=dict(type='object', additionalProperties=False, required=['command'],
                            properties=dict(command=dict(type='string'), seconds=dict(type='integer')))),
     dict(name='look', description='Look at a picture file. `box` is an optional crop as fractions [x0, y0, x1, y1]; `width` is the width in pixels '
-         'you see it at (default 1200, at most 2000). Bigger pictures cost more: crop to what matters.',
+         'you see it at (default 960, at most 2000). A picture costs by its area and is paid for again each turn: look at the whole at 960, and for '
+         'detail give a `box` and up to 1400, not the whole picture bigger.',
          input_schema=dict(type='object', additionalProperties=False, required=['path'],
                            properties=dict(path=dict(type='string'), box=dict(type='array', items=dict(type='number')), width=dict(type='integer')))),
     dict(name='finish', description='Hand in the result. Call this once, as the last thing. Files you want kept must be in out/ first. '
@@ -207,7 +208,7 @@ def picture(path, box=None, width=None):
     if box and len(box) == 4:
         x0, y0, x1, y1 = [min(1, max(0, float(v))) for v in box]
         im = im.crop((int(x0 * im.width), int(y0 * im.height), max(int(x1 * im.width), int(x0 * im.width) + 1), max(int(y1 * im.height), int(y0 * im.height) + 1)))
-    w = min(2000, max(200, int(width or 1200)))
+    w = min(2000, max(200, int(width or 960)))
     s = min(w / im.width, 1800 / im.height)
     if s < 1 or (box and s > 1):
         im = im.resize((max(1, round(im.width * s)), max(1, round(im.height * s))), Image.LANCZOS)
@@ -498,7 +499,7 @@ def run(a):
     client = anthropic.Anthropic(api_key=key, base_url=os.environ.get('API_WORKER_URL', 'https://api.anthropic.com'), max_retries=6, timeout=900)
     del key
     todo = [i for i, j, s in jobs(a.id) if (a.id or s['state'] == 'waiting') and s['state'] != 'running' and (not a.kind or j['kind'] == a.kind)]
-    write(STATE / 'running.json', dict(pid=os.getpid(), jobs=todo))
+    write(STATE / f'running-{os.getpid()}.json', dict(pid=os.getpid(), jobs=todo))    # a file a run, as several may go side by side
 
     def one(id):
         try:
@@ -524,8 +525,8 @@ def left():
 def wait(a):
     end = time.time() + a.minutes * 60
     while time.time() < end:
-        r = read(STATE / 'running.json')
-        if not r or not pathlib.Path(f"/proc/{r['pid']}").exists():
+        rs = [read(f) for f in STATE.glob('running-*.json')]
+        if not any(r and pathlib.Path(f"/proc/{r['pid']}").exists() for r in rs):
             break
         time.sleep(5)
     else:
