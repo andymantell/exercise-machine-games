@@ -43,8 +43,19 @@ function grain(h, stony) {
   return (k) => Math.atan2(s[k], c[k]) / 4;
 }
 
+// A bank of big stones tipped along a road: the survey sees a steep, rough slope and takes it for rock. Where many of the big stones laid by
+// themselves lie close together, there is no rock to fit: the stones are the bank. Which cells are so, or nothing.
+function heaps(loose) {
+  const n = new Uint8Array(N * N); let some = false;
+  for (let k = 0; k < (loose?.length ?? 0); k += 3) { if (loose[k + 2] < 40) continue; const i = Math.floor(loose[k] / 100) + SPARE, j = Math.floor(loose[k + 1] / 100) + SPARE; for (let b = -3; b <= 3; b++) for (let a = -3; a <= 3; a++) if (i + a >= 0 && j + b >= 0 && i + a < N && j + b < N && a * a + b * b < 11) n[(j + b) * N + i + a]++; }
+  const on = new Uint8Array(N * N), inside = (i) => clamp(i, SPARE + 1, N - SPARE - 2); // the stones of the squares round about are not known here: their edge goes on as this one's
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) if (n[inside(j) * N + inside(i)] >= 9) { on[j * N + i] = 1; some = true; }
+  return some && on;
+}
+
 export function fitBlocks(h, x0, z0, beds = null, loose = null) {
-  const stony = h.stony, kindAt = (x, z) => (beds && x >= 0 && z >= 0 && x < SIDE && z < SIDE ? beds[(z >> 2) * (SIDE >> 2) + (x >> 2)] : 0), inBed = (x, z) => (kindAt(x, z) & 1) === 1; // where the survey has no rock to go by in rock that is dark from space, it is weedy stones too if (!stony.some((v) => v) && !beds?.some((v) => v === 1 || v === 2) && !loose?.length) return null;
+  let stony = h.stony; const kindAt = (x, z) => (beds && x >= 0 && z >= 0 && x < SIDE && z < SIDE ? beds[(z >> 2) * (SIDE >> 2) + (x >> 2)] : 0), inBed = (x, z) => (kindAt(x, z) & 1) === 1; // where the survey has no rock to go by in rock that is dark from space, it is weedy stones too if (!stony.some((v) => v) && !beds?.some((v) => v === 1 || v === 2) && !loose?.length) return null;
+  const heaped = heaps(loose); if (heaped) h = Object.assign(new Float32Array(h), { stony: stony.map((v, k) => (heaped[k] ? 0 : v)) }), stony = h.stony;
   const rnd = chance(Math.imul(x0, 7919) ^ Math.imul(z0, 104729)), way = grain(h, stony);
   const S = 2, M = SIDE * S, taken = new Uint8Array(M * M); // half-metre cells already under a block
   const at = (x, z) => { const u = clamp(x + MID, 0, N - 1.001), v = clamp(z + MID, 0, N - 1.001), i = u | 0, j = v | 0, a = u - i, b = v - j, k = j * N + i; return (h[k] * (1 - a) + h[k + 1] * a) * (1 - b) + (h[k + N] * (1 - a) + h[k + N + 1] * a) * b; };
@@ -189,13 +200,14 @@ export function fitBlocks(h, x0, z0, beds = null, loose = null) {
     out.push({ x, z, y: y + r * flatter * (near === 1 ? 1.1 : 0.9), a: r * (1 + 0.6 * rnd()), b: r, h: r * flatter, turn: rnd() * TAU, gx: (rnd() - 0.5) * 0.5, gz: (rnd() - 0.5) * 0.5, round: 0.65 + 0.34 * rnd(), foot: r, id: (rnd() * 256) | 0 });
   }
   for (let k = 0; k < (loose?.length ?? 0); k += 3) {
-    const x = loose[k] / 100, z = loose[k + 1] / 100, r = loose[k + 2] / 100, flatter = 0.55 + 0.25 * rnd(); if (rock(x, z) || isTaken(x, z)) continue;
-    out.push({ x, z, y: at(x, z) + r * flatter * 1.2, a: r * (1 + 0.35 * rnd()), b: r * (0.8 + 0.2 * rnd()), h: r * flatter, turn: rnd() * TAU, gx: (rnd() - 0.5) * 0.4, gz: (rnd() - 0.5) * 0.4, round: 0.55 + 0.4 * rnd(), foot: r, id: (rnd() * 256) | 0 });
+    const x = loose[k] / 100, z = loose[k + 1] / 100, r = loose[k + 2] / 100, tip = heaped && heaped[cell(x, z)] && flat(x, z) > 0.3, flatter = tip ? 0.6 + 0.35 * rnd() : 0.55 + 0.25 * rnd(); if (rock(x, z) || isTaken(x, z)) continue;
+    const lie = tip ? 1.1 : 0.4; // tipped: broken stones, any way up, and not worn round
+    out.push({ x, z, y: at(x, z) + r * flatter * (tip ? 1.35 * rnd() + 0.5 : 1.2), a: r * (1 + (tip ? 0.55 : 0.35) * rnd()), b: r * (0.8 + 0.2 * rnd()), h: r * flatter, turn: rnd() * TAU, gx: (rnd() - 0.5) * lie, gz: (rnd() - 0.5) * lie, round: tip ? 0.05 + 0.27 * rnd() : 0.55 + 0.4 * rnd(), foot: r, id: (rnd() * 256) | 0 });
   }
   // Shingle: cobbles side by side, a hand to a couple of feet long, bigger in some places than in others.
   if (beds?.some((v) => v === 2)) for (let v = 0; v < SIDE; v += 0.5) for (let u = 0; u < SIDE; u += 0.5) {
     const x = Math.min(SIDE - 0.01, u + rnd() * 0.5), z = Math.min(SIDE - 0.01, v + rnd() * 0.5), q = rnd(), t = rnd(), edge = 3 * (Math.sin(x * 0.7 + 2 * Math.sin(z * 0.31)) + Math.sin(z * 0.9 + 2 * Math.sin(x * 0.23)));
-    if (kindAt(clamp(x + edge * 0.5, 0, SIDE - 0.1), clamp(z - edge * 0.5, 0, SIDE - 0.1)) !== 2 || rock(x, z) || isTaken(x, z)) continue; const y = at(x, z); if (y < -1.9 || y > 6 || flat(x, z) > 0.7) continue;
+    if (kindAt(clamp(x + edge * 0.5, 0, SIDE - 0.1), clamp(z - edge * 0.5, 0, SIDE - 0.1)) !== 2 || rock(x, z) || isTaken(x, z)) continue; const y = at(x, z); if (y < -1.9 || y > 6 || (flat(x, z) > 0.7 && !heaped?.[cell(x, z)])) continue;
     const coarse = 0.5 + 0.5 * Math.sin(x * 0.11 + 1.9 * Math.sin(z * 0.07 + x0)) * Math.sin(z * 0.09 + 1.6 * Math.sin(x * 0.05 + z0)), r = (0.1 + 0.07 * t + 0.2 * q ** 4) * (0.75 + 0.9 * coarse), flatter = 0.45 + 0.35 * rnd();
     out.push({ x, z, y: y + r * flatter * 1.15, a: r * (1.1 + 0.6 * rnd()), b: r, h: r * flatter, turn: rnd() * TAU, gx: (rnd() - 0.5) * 0.6, gz: (rnd() - 0.5) * 0.6, round: 0.7 + 0.29 * rnd(), foot: r, id: (rnd() * 256) | 0 });
   }
