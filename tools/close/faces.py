@@ -57,6 +57,7 @@ def paint(at, spec, eyes, eye, mouth, lips, scalp, brow):
     for e in eyes:  # the sockets a little darker and warmer, more under the eye with age
         d = np.sqrt(((X - e[0]) / 0.019) ** 2 + ((Y - e[1] + eye[1] - 0.003) / 0.0115) ** 2); c = mix(c, smooth(1.35, 0.6, d) * (0.6 + 0.3 * old), np.array([0.92, 0.80, 0.78]))
         rimd = np.linalg.norm(P - e, axis=-1); c = mix(c, smooth(0.0142, 0.0128, rimd) * 0.7, np.array([0.80, 0.55, 0.52]))  # the lids' wet edges
+        c = mix(c, smooth(0.0158, 0.0149, rimd) * smooth(0.001, 0.003, P[..., 1] - e[1]) * 0.75, np.array([0.30, 0.22, 0.20]))  # the lashes' roots
     c = c * (1 + 0.045 * grain(P, 0.012, 1) + 0.045 * grain(P, 0.004, 2) + 0.05 * grain(P, 0.0014, 3))[..., None]; c = mix(c, smooth(0.25, 1.3, grain(P, 0.02, 4)) * 0.22, red)
     spots = smooth(1.15, 1.7, grain(P, 0.0026, 5)) * smooth(-0.3, 0.8, grain(P, 0.03, 6)) * (0.35 + 0.35 * old); c = mix(c, spots * spec.get('freckles', 0.6), np.array([0.72, 0.58, 0.5]))
     if man: c = mix(c, smooth(-0.036, -0.055, Y) * smooth(-0.13, -0.10, Y) * smooth(-0.02, 0.012, Z) * smooth(0.0, 0.008, np.hypot(X / 0.9, (Y - my) * 1.6) - 0.012) * (0.55 + 0.45 * smooth(-0.6, 1.0, grain(P, 0.0007, 7))) * spec.get('beard', 0.6), np.array([0.70, 0.70, 0.74]))
@@ -71,7 +72,7 @@ def paint(at, spec, eyes, eye, mouth, lips, scalp, brow):
 
 
 def hairline(p, eye, back=0.0, ear=0.0):  # how far inside the hair a point of the head is, about -1 to 1. back: how far it has gone back at the temples and over the brow; ear: 1 on an ear
-    x, y, z = p[..., 0], p[..., 1] - eye[1], p[..., 2]; t = np.degrees(np.arctan2(np.abs(x), z + 0.015)); line = np.interp(t, [0, 20, 38, 52, 66, 78, 90, 104, 118, 150, 180], np.array([0.055, 0.054, 0.050, 0.037, 0.010, -0.014, -0.020, 0.010, -0.012, -0.052, -0.058]) + back * np.array([0.012, 0.016, 0.026, 0.02, 0.006, 0, 0, 0, 0, 0, 0]))
+    x, y, z = p[..., 0], p[..., 1] - eye[1], p[..., 2]; t = np.degrees(np.arctan2(np.abs(x), z + 0.015)); line = np.interp(t, [0, 20, 38, 52, 66, 78, 90, 104, 118, 150, 180], np.array([0.050, 0.049, 0.043, 0.028, 0.002, -0.022, -0.026, 0.008, -0.012, -0.052, -0.058]) + back * np.array([0.012, 0.016, 0.026, 0.02, 0.006, 0, 0, 0, 0, 0, 0]))
     return (y - line) / 0.008 - 12 * smooth(0.15, 0.5, ear)
 
 
@@ -103,8 +104,8 @@ def eyeball(e, r, Part, pic, look=(0, 0)):  # with the cornea standing out; look
 def locks(n=1024, kinds=8):  # a picture of eight locks side by side, roots at the top: many fine hairs, thinning towards the tips. White, with the hairs' own light and dark
     rng = np.random.default_rng(11); s = 2; W = n * s; im = Image.new('L', (W, W)); tone = Image.new('L', (W, W), 150); d, g = ImageDraw.Draw(im), ImageDraw.Draw(tone); cell = W / kinds; y = np.linspace(0, 1, 40)
     for k in range(kinds):
-        for _ in range(int([95, 80, 70, 60, 48, 36, 26, 16][k])):
-            x = rng.uniform(0.1, 0.9); end = 1 - 0.55 * rng.random() ** 2.2; start = 0.10 * rng.random() ** 1.5; b = rng.normal(0, 0.09); c = rng.normal(0, 0.03); t = start + y * (end - start); q = (k + np.clip(0.5 + (x - 0.5) * (1 - 0.35 * t) + b * t * t + c * np.sin(t * 7 + x * 9), 0.03, 0.97)) * cell; pts = list(zip(q, t * W)); w = max(1, int(round(rng.uniform(1.6, 3.4) * s))); v = int(np.clip(rng.normal(150, 34), 60, 240)); d.line(pts, fill=255, width=w); g.line(pts, fill=v, width=w + 2)
+        for _ in range(int([210, 180, 150, 120, 84, 52, 28, 12][k])):
+            x = rng.uniform(0.1, 0.9); end = 1 - 0.55 * rng.random() ** 2.2; start = 0.22 * rng.random() ** 1.3; b = rng.normal(0, 0.09); c = rng.normal(0, 0.03); t = start + y * (end - start); q = (k + np.clip(0.5 + (x - 0.5) * (1 - 0.35 * t) + b * t * t + c * np.sin(t * 7 + x * 9), 0.03, 0.97)) * cell; pts = list(zip(q, t * W)); w = max(1, int(round(rng.uniform(1.0, 2.0) * s))); v = int(np.clip(rng.normal(150, 30), 75, 230)); d.line(pts, fill=255, width=w); g.line(pts, fill=v, width=w + 2)
     im, tone = im.resize((n, n), Image.LANCZOS), tone.resize((n, n), Image.LANCZOS); a = np.asarray(im).astype(float) / 255; k = np.asarray(tone).astype(float) / 150; return k, a
 
 
@@ -133,9 +134,9 @@ class Hair:
         for line, side, nor, u, kind, shade in self.ribbons:
             o = len(p); m = len(line); flip = self.rng.random() < 0.5
             for i in range(m):
-                for k in (-1, 1): p.append(line[i] + side[i] * k); uv.append([(kind + 0.5 + 0.47 * k * (-1 if flip else 1)) / 8, 1 - (0.01 + 0.98 * u[i])]); n.append(unit(nor[i] + unit(side[i]) * k * 0.3)); s.append(shade)
+                for k in (-1, 1): p.append(line[i] + side[i] * k); uv.append([(kind + 0.5 + 0.47 * k * (-1 if flip else 1)) / 8, 1 - (0.01 + 0.98 * u[i])]); n.append(unit(nor[i] + unit(side[i]) * k * 0.12)); s.append(shade)
             f += [[(o + 2 * i, o + 2 * i), (o + 2 * i + 1, o + 2 * i + 1), (o + 2 * i + 3, o + 2 * i + 3), (o + 2 * i + 2, o + 2 * i + 2)] for i in range(m - 1)]
-        q = Part.__new__(Part); q.name, q.picture, q.look = 'hair', pic, dict(rough=0.62, least=0.3, soft=0.4); q.p, q.uv = np.array(p), np.array(uv); q.i = np.array([[a[k][0] for k in t] for a in f for t in ((0, 1, 2), (0, 2, 3))]); q.src = np.arange(len(p)); q.shade = np.ones(len(p)); q.tint = np.array(s); nn = np.array(n); q.normals = lambda: nn; return q
+        q = Part.__new__(Part); q.name, q.picture, q.look = 'hair', pic, dict(rough=0.6, least=0.5, soft=0.35); q.p, q.uv = np.array(p), np.array(uv); q.i = np.array([[a[k][0] for k in t] for a in f for t in ((0, 1, 2), (0, 2, 3))]); q.src = np.arange(len(p)); q.shade = np.ones(len(p)); q.tint = np.array(s); nn = np.array(n); q.normals = lambda: nn; return q
 
 
 def coloured(tint, k, a, spread=1.0):  # the locks' picture in a hair colour
@@ -147,16 +148,16 @@ def ponytail(h, eye):
     for layer, (n, up) in enumerate(((900, 0.0018), (900, 0.0034), (1300, 0.0046))):
         for p in h.roots(n):
             hi = up + r.uniform(0, 0.0014); pull = lambda a, m, s: None if np.linalg.norm(a - tie) < 0.014 else (lambda g: g - m * (g @ m) * 0.85)(unit(tie - a)); line, nor = h.lead(p, pull, 0.24, 0.009, hi * (1 + 0.6 * smooth(0.02, 0.09, p[1] - eye[1])))
-            h.add(line, nor, r.uniform(0.006, 0.011) * (1 if layer < 2 else 0.6) * (0.45 + 0.55 * smooth(0.5, 3, hairline(p, eye))), int(r.choice([0, 1, 2, 3, 4])) if layer < 2 else int(r.choice([3, 4, 5, 6])), r.uniform(0.8, 1.15), 0.7)
-    for p in h.roots(9000, lambda x: float(-0.3 < hairline(x, eye) < 3.5)):  # finer and closer along the front
-        pull = lambda a, m, s: None if np.linalg.norm(a - tie) < 0.014 else (lambda g: g - m * (g @ m) * 0.85)(unit(tie - a)); line, nor = h.lead(p, pull, r.uniform(0.05, 0.11), 0.009, 0.0026 + r.uniform(0, 0.001)); h.add(line, nor, r.uniform(0.003, 0.005), int(r.choice([2, 3, 4, 5])), r.uniform(0.8, 1.15), 0.6)
-    for p in h.roots(700, lambda x: float(hairline(x, eye) < 1.6)):  # short ones that never reach
-        way = lambda a, m, s: unit(tie - a) + m * 0.12 + r.normal(0, 0.1, 3); line, nor = h.lead(p, way, r.uniform(0.02, 0.05), 0.005, 0.0014); h.add(line, nor, 0.0045, int(r.choice([6, 7])), 1.0, 0.4)
-    for p in h.roots(260):  # a few that have worked loose
-        long = r.uniform(0.04, 0.11); stray = r.normal(0, 0.5, 3); way = lambda a, m, s: unit(tie - a) + m * 0.5 * (s < long * 0.5) + stray * 0.35; line, nor = h.lead(p, way, long, 0.007, 0.006, 3.0); h.add(line, nor, 0.0035, 7, 1.1, 0.5)
+            h.add(line, nor, r.uniform(0.006, 0.011) * (1 if layer < 2 else 0.6) * (0.45 + 0.55 * smooth(0.5, 3, hairline(p, eye))), int(r.choice([0, 1, 2, 3, 4])) if layer < 2 else int(r.choice([3, 4, 5, 6])), r.uniform(0.92, 1.08), 0.7)
+    for p in h.roots(15000, lambda x: float(hairline(x, eye) < 3.5)):  # finer and closer along the front
+        pull = lambda a, m, s: None if np.linalg.norm(a - tie) < 0.014 else (lambda g: g - m * (g @ m) * 0.85)(unit(tie - a)); line, nor = h.lead(p, pull, r.uniform(0.05, 0.11), 0.009, 0.0026 + r.uniform(0, 0.001)); h.add(line, nor, r.uniform(0.003, 0.005), int(r.choice([3, 4, 5, 6])) if hairline(p, eye) > 1 else int(r.choice([5, 6, 6, 7])), r.uniform(0.92, 1.08), 0.6)
+    for p in h.roots(1500, lambda x: float(hairline(x, eye) < 1.6)):  # short ones that never reach
+        way = lambda a, m, s: unit(tie - a) + m * 0.12 + r.normal(0, 0.1, 3); line, nor = h.lead(p, way, r.uniform(0.02, 0.05), 0.005, 0.0014); h.add(line, nor, 0.0035, int(r.choice([6, 7])), 1.0, 0.4)
+    for p in h.roots(220):  # a few that have worked loose, lying nearly with the rest
+        long = r.uniform(0.02, 0.05); stray = r.normal(0, 0.12, 3); way = lambda a, m, s: (lambda q: unit(q - m * (q @ m)))(tie - a) + m * 0.10 + stray; line, nor = h.lead(p, way, long, 0.006, 0.0055); h.add(line, nor, 0.003, 7, 1.0, 0.5)
     for i in range(330):  # the tail
         a, q = r.uniform(0, 2 * np.pi), np.sqrt(r.random()); c = np.array([np.cos(a) * q, np.sin(a) * q]); long = r.uniform(0.17, 0.25); u = np.linspace(0, 1, 16); s = u * long; fat = 0.005 + 0.009 * smooth(0, 0.35, u) - 0.009 * smooth(0.5, 1, u); back = 0.034 * (1 - np.exp(-s / 0.03)); down = 0.012 * np.sin(np.minimum(s / 0.03, 1) * np.pi / 2) - np.maximum(0, s - 0.012) * 0.97
-        line = tie + np.stack([c[0] * fat * 1.15 + 0.004 * np.sin(u * 5 + i), down + c[1] * fat * 0.3 * (1 - u), -back + c[1] * fat], 1); nor = np.stack([np.full(16, c[0]), np.full(16, 0.1), np.full(16, c[1] - 0.15)], 1); h.add(line, nor, r.uniform(0.006, 0.011), int(r.choice([0, 1, 2, 3, 4])), r.uniform(0.75, 1.15) * (0.7 + 0.3 * q), 0.55)
+        line = tie + np.stack([c[0] * fat * 1.15 + 0.004 * np.sin(u * 5 + i), down + c[1] * fat * 0.3 * (1 - u), -back + c[1] * fat], 1); nor = np.stack([np.full(16, c[0]), np.full(16, 0.1), np.full(16, c[1] - 0.15)], 1); h.add(line, nor, r.uniform(0.006, 0.011), int(r.choice([0, 1, 2, 3, 4])), r.uniform(0.9, 1.1) * (0.7 + 0.3 * q), 0.55)
     t = np.linspace(0, 2 * np.pi, 14); return tie + np.array([0, 0, -0.003]), t
 
 
@@ -180,10 +181,10 @@ def lashes(v, faces, eyes, Part, tint, r):  # along the edge of each upper lid, 
             c = np.array([rim[k] for k in sorted(rim)])
             if len(c) < 5: continue
             c[1:-1] = c[1:-1] / 2 + (c[:-2] + c[2:]) / 4; x0, x1 = c[0][0], c[-1][0]
-            for x in np.linspace(x0, x1, 62 if up else 30):
+            for x in np.linspace(x0, x1, 74 if up else 30):
                 x += rng.normal(0, 0.0002); root = np.array([np.interp(x, c[:, 0], c[:, k]) for k in range(3)]); o = (x - e[0]) * s / 0.014; long = (0.0062 + 0.0024 * o if up else 0.0032) * rng.uniform(0.75, 1.1); out = unit([(x - e[0]) * 0.9 + s * 0.002 * o + rng.normal(0, 0.0012), 0.0015 if up else -0.0045, 0.012]); side = unit(np.cross(out, [0, 1, 0])); b = len(p)
                 for i, t in enumerate((0, 0.35, 0.7, 1.0)):
-                    q = root + out * (0.0002 + long * t) + np.array([0, (0.55 if up else -0.3) * long * t * t, 0]); w = 0.00017 * (1 - 0.8 * t)
+                    q = root + out * (0.0002 + long * t) + np.array([0, (0.55 if up else -0.3) * long * t * t, 0]); w = 0.00030 * (1 - 0.75 * t)
                     p += [q - side * w, q + side * w]; uv += [[0.5, 0.5]] * 2
                 f += [[(b + 2 * i + k, b + 2 * i + k) for k in (0, 1, 3, 2)] for i in range(3)]
     q = Part.__new__(Part); q.name, q.picture, q.look = 'lashes', Image.new('RGB', (4, 4), tint), dict(rough=1.0, least=0.6); q.p, q.uv = np.array(p), np.array(uv); q.i = np.array([[c[k][0] for k in t] for c in f for t in ((0, 1, 2), (0, 2, 3))]); q.shade = np.ones(len(p)); q.src = np.arange(len(p)); n = np.array([unit(x - min(eyes, key=lambda e: np.linalg.norm(x - e))) for x in q.p]); q.normals = lambda: n; return q

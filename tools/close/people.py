@@ -8,7 +8,7 @@ import faces as F, bodies as B, pose as X
 from scipy.ndimage import gaussian_filter as blur
 from faces import smooth, lin, srgb, unit
 PACKS = os.path.join(os.path.dirname(H.MH.rstrip('/')), '..', 'packs')
-AT_REST = {'eye-left-closure': 0.1, 'eye-right-closure': 0.1, 'mouth-corner-puller': 0.3, 'mouth-compression': 0.0}
+AT_REST = {'eye-left-closure': 0.2, 'eye-right-closure': 0.2, 'mouth-corner-puller': 0.3, 'mouth-compression': 0.0}
 PEOPLE = {
     'wetsuit': dict(sex='female', old=0.12, tone='#dbaa90', tint='#4a3020', iris='#6a6348', top='#2b5a93', arms='#1d2f52', vest='#2b2d33', web='#d9a92a', brow='02', hair='ponytail', face=AT_REST, freckles=0.7,
                     shape={'head/head-oval': 0.45, 'chin/chin-width-decr': 0.3, '*eyes/{}-eye-scale-incr': 0.15, 'nose/nose-scale-horiz-decr': 0.1, 'mouth/mouth-lowerlip-volume-incr': 0.15}),
@@ -101,11 +101,11 @@ def make(name):
     b = B.Body(q, BASE_F, lambda n: q[sorted(GROUPS[n])].mean(0), RIG, bool(s.get('arms'))); nose = np.argmax(np.where(np.abs(q[:, 0]) < 0.01, q[:, 2], -1) * (np.abs(q[:, 1] - EYE[1]) < 0.06) * np.isin(np.arange(len(q)), [a for c in b.skin for a, _ in c])); nose_t = next(t for c in b.skin for a, t in c if a == nose)
     v, vt, f, E = F.rounded(b.v, BASE_UV, b.skin, np.hstack([lips[:, None], ears[:, None], b.w])); E[:, 2:] /= E[:, 2:].sum(1, keepdims=True); face = np.argmin(((v - b.v[nose]) ** 2).sum(1)); vt = packed(vt, f, next(t for c in f for a, t in c if a == face)); skin = Part('skin', v, vt, f, None, rough=0.55); skin.w = E[skin.src, 2:]; say(f'skin {len(skin.i)}')
     sp = F.spread(skin, (2560, 2048), E[skin.src, :2]); d = f'{PACKS}/eyebrows01_cc0/eyebrows/mindfront_eyebrows_{s["brow"]}'; bv, bvt, bf, _ = worn(d, body); bv = place(bv); brow = F.front(bv, bf, sp)
-    line = F.hairline(sp[..., :3], EYE, s.get('back', 0), sp[..., 7]); scalp = smooth(-0.7, 0.9, line + 0.5 * F.grain(sp[..., :3], 0.003, 21)); mouth = v[E[:, 0] > 0.5].mean(0)
+    line = F.hairline(sp[..., :3], EYE, s.get('back', 0), sp[..., 7]); scalp = smooth(-1.0, 1.8, line + 0.7 * F.grain(sp[..., :3], 0.003, 21)); mouth = v[E[:, 0] > 0.5].mean(0)
     c, h = F.paint(sp, s, mid, EYE, mouth, np.clip(sp[..., 6], 0, 1), scalp, brow); skin.picture = Image.fromarray((srgb(c) * 255).round().astype('uint8')); skin.look['relief'] = F.relief(h, sp, None)
     r = 0.56 - 0.12 * np.clip(sp[..., 6], 0, 1) + 0.03 * F.grain(sp[..., :3], 0.004, 31); skin.look['rough_map'] = Image.fromarray(np.dstack([np.full_like(r, 255), np.clip(r, 0, 1) * 255, np.zeros_like(r)]).astype('uint8')); say('paint')
-    look = F.iris(s['iris']); parts = [skin] + [F.eyeball(e, rad, Part, look, (0, -0.02)) for e in mid] + [F.lashes(v, None, mid, Part, '#0c0806', rad)]
-    tc = skin.p[skin.i].mean(1); hair = F.Hair(skin, smooth(-0.6, 0.6, F.hairline(tc, EYE, s.get('back', 0), E[skin.src, 1][skin.i].max(1))), s); getattr(F, s['hair'])(hair, EYE); k, a = F.locks(); parts.append(hair.part(Part, s['tint'], F.coloured(s['tint'], k, a))); say(f'hair {len(hair.ribbons)}')
+    look = F.iris(s['iris']); parts = [skin] + [F.eyeball(e, rad, Part, look, (0.06, -0.03)) for e in mid] + [F.lashes(v, None, mid, Part, '#0c0806', rad)]
+    tc = skin.p[skin.i].mean(1); hair = F.Hair(skin, smooth(-1.3, 1.0, F.hairline(tc, EYE, s.get('back', 0), E[skin.src, 1][skin.i].max(1))), s); getattr(F, s['hair'])(hair, EYE); k, a = F.locks(); parts.append(hair.part(Part, s['tint'], F.coloured(s['tint'], k, a))); say(f'hair {len(hair.ribbons)}')
     # Clothes. One picture, a weave; the colours are the points' own
     weave, knit = cloth(); dress = dict(rough=0.92, relief=knit); sv, sf, bands = b.shirt(); vest = b.vest(); O = b.at['torso']; pose = X.hold(b.at, b.grip, b.little, O + [0, 0.33, 0.37], np.array([1, 0, 0.0]), 0.33)
     top = b.bottom + 0.0; high = max(x[..., 1].max() for k, x in vest if k == 'foam')
