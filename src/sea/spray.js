@@ -64,7 +64,7 @@ export class Spray {
     this.uniforms = { ...env.uniforms, uSkyE: surface.uniforms.uSkyE, uRes: surface.uniforms.uRes, uDepth: surface.uniforms.uDepth, uLumps: { value: lumps() }, uBlow: { value: new THREE.Vector3() }, uNow: { value: 0 } };
     this.points = new THREE.Mesh(g, new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, transparent: true, depthWrite: false, side: THREE.DoubleSide, uniforms: this.uniforms, vertexShader: VERT, fragmentShader: FRAG }));
     this.points.frustumCulled = false; this.now = 0;
-    this.big = burst ? new Bursts(this.uniforms, heightAt, burst) : null; // burst.js: for machines that can
+    this.big = burst ? new Bursts(this.uniforms, heightAt, burst, surface, far) : null; // burst.js: for machines that can
   }
 
   // ago: s since it was thrown.
