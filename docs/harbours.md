@@ -28,11 +28,13 @@ The kinds and their fittings are from photographs at sea level of August 1993 an
 
 ## The launches' home moorings
 
-`HOMES` in `moorings.js`. 'Seen': she is on the photograph there. 'Likely': a boat like her is. 'Guess': only her island is known.
+`HOMES` in `moorings.js`. 'Seen': she is on the photograph there. 'Likely': a boat like her is. 'Told': Andy, who knows the islands,
+says which water (2026-12-29); the spot in it is ours. 'Guess': only her island is known. Andy thinks the guesses about right.
 
 - Seen: Sea King.
 - Likely, by size and colour in P82: Guiding Star, Seahorse, Golden Spray, Kingfisher, Sapphire, Blue Hunter; and Britannia, by a red open launch in 2011.
-- Guess: every other boat of St Mary's; Voyager, both Commodores and Enterprise (to 2007) off Higher Town quay; Spirit of St Agnes and Enterprise (from 2008) in Porth Conger; Cyclone and
+- Told: the St Martin's boats lay in Tean Sound: Voyager, both Commodores and Enterprise (to 2007). They are in the deep water off Lower Town quay.
+- Guess: every other boat of St Mary's; Spirit of St Agnes and Enterprise (from 2008) in Porth Conger; Cyclone and
   Faldore off New Grimsby quay; Hurricane and Firethorn off Bryher.
 - Springfield and the pale blue launch have no known island, so no mooring.
 

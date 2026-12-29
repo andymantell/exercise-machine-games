@@ -113,10 +113,13 @@ export async function createHarbour(ctx, heightAt) {
   const m4 = new THREE.Matrix4(), p = new THREE.Vector3(), q = new THREE.Quaternion(), turn = new THREE.Quaternion(), UP = new THREE.Vector3(0, 1, 0), n = new THREE.Vector3(), size = new THREE.Vector3(), s = {}, ball = new THREE.Sphere(), frustum = new THREE.Frustum(), at = { x: 0, z: 0 }, sight = new THREE.Matrix4();
   let frame = 0, last = null;
   // Where she lies now: into b.matrix.
-  const pose = (b, wind, sea, t, level) => {
+  const pose = (b, wind, sea, t, level, close) => {
     const h = wind + 0.07 * Math.sin(t * 0.09 + (b.x + b.z) * 0.013) + 0.16 * (b.share - 0.5); lying(b.x, b.z, b.back, h, at);
-    const w = sea?.sample ? sea.sample(at.x, at.z, t, s) : null; let y = w ? w.y : level; n.set(w ? w.nx : 0, 1, w ? w.nz : 0);
-    if (b.long > 9) { n.x *= 0.5; n.z *= 0.5; } // a long hull spans the ripples
+    const lean = b.long > 9 ? 0.2 : 0.5; let y = level; n.set(0, 1, 0); // how much of the slope at one spot she answers to: most of it is ripples
+    if (sea?.sample && close) { // near to, she lies on the water at her two ends, so a hull spans the waves shorter than she is
+      const k = b.long * 0.33, sx = Math.sin(h), sz = Math.cos(h); sea.sample(at.x + sx * k, at.z + sz * k, t, s); const fore = s.y; let over = s.nx * sz - s.nz * sx;
+      sea.sample(at.x - sx * k, at.z - sz * k, t, s); over = (over + s.nx * sz - s.nz * sx) * lean * 0.5; const nose = (s.y - fore) / (2 * k); y = (fore + s.y) / 2; n.x = sx * nose + sz * over; n.z = sz * nose - sx * over;
+    } else if (sea?.sample) { sea.sample(at.x, at.z, t, s); y = s.y; n.x = s.nx * lean; n.z = s.nz * lean; } // further off one look at the water does
     if (b.dries) { // on the bottom: along its slope, and over on one bilge
       const bed = heightAt(at.x, at.z) - 0.04 + b.draught, on = THREE.MathUtils.clamp((bed - y) / 0.25, 0, 1);
       if (on > 0) { const heel = (b.share > 0.5 ? 1 : -1) * 0.17 * on; n.x += on * (heightAt(at.x - 1.2, at.z) - heightAt(at.x + 1.2, at.z)) / 2.4 + Math.cos(h) * heel; n.z += on * (heightAt(at.x, at.z - 1.2) - heightAt(at.x, at.z + 1.2)) / 2.4 - Math.sin(h) * heel; y = Math.max(y, bed); }
@@ -134,7 +137,7 @@ export async function createHarbour(ctx, heightAt) {
     const open = new Set(HARBOURS.filter((h) => Math.hypot(eye.x - h.x, eye.z - h.z) < SEEN + h.reach)); group.visible = open.size > 0; if (!group.visible) return waits;
     list(year, new Set(ctx.traffic?.()?.following ?? []));
     const part = year < FIRST ? 0 : Math.min(1, 0.5 + (0.5 * (year - FIRST)) / (ALL - FIRST)), here = (b) => open.has(b.harbour) && !(busy && b.harbour.id === 'mary' && lifeboats.some(([x, z]) => Math.hypot(b.x - x, b.z - z) < 14 + b.long));
-    const seat = (b, i, d) => { if (jump || !b.matrix || d < RIDE * finer || (frame + i) % SOME === 0) pose(b, wind, sea, t, level); };
+    const seat = (b, i, d) => { const near = d < RIDE * finer; if (jump || !b.matrix || near || (frame + i) % SOME === 0) pose(b, wind, sea, t, level, near && (b.long > 9 || d < 40 * finer)); };
     for (const [name, k] of Object.entries(kinds)) {
       k.far.count = 0; if (k.lite) k.lite.count = 0; if (recast) k.cast.count = 0;
       k.own.forEach((b, i) => {

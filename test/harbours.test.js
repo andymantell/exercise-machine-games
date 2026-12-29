@@ -31,5 +31,5 @@ test("each launch with a home lies there while she serves, and isn't there when 
   }
   for (const year of [1970, 2000, 2026]) assert.equal(new Set(atHome(year).map((l) => l.boat.id)).size, atHome(year).length);
   const home = (id, year) => atHome(year).find((l) => l.boat.id === id).home.at;
-  assert.equal(home('enterprise', 2000), 'martins'); assert.equal(home('enterprise', 2020), 'agnes');
+  assert.equal(home('enterprise', 2000), 'tean'); assert.equal(home('voyager', 2020), 'tean'); assert.equal(home('enterprise', 2020), 'agnes');
 });

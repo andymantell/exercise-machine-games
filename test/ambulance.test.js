@@ -13,9 +13,9 @@ import { liveryFor } from '../src/boats/schema.js';
 import { Heights } from '../src/scilly/heights.js';
 
 const [boat] = AMBULANCES, o = {}, KNOT = 0.514444, { length, draught } = boat.dims, map = await Heights.load(async (n) => new Response(await readFile(new URL(`../public/scilly/${n}`, import.meta.url)))), LOW = -0.6;
-test('her models are there, and she was green below until 2009', () => {
+test('her models are there, and she is yellow in every year', () => {
   for (const u of [boat.model, ...boat.liveries]) for (const f of [u.url, u.fine]) if (f) assert.ok(existsSync(new URL(`../public/${f}`, import.meta.url)), f);
-  assert.match(liveryFor(boat, 2008).url, /star-old/); assert.equal(liveryFor(boat, 2011).url, undefined);
+  for (const y of [2003, 2008, 2026]) assert.equal(liveryFor(boat, y).url, undefined);
 });
 test('she lies head to wind', () => { const h = facing(270, 0); assert.ok(Math.sin(h) < -0.9); const p = lying(h); assert.ok(p.x > BUOY.x + 7); });
 test('she swings clear of everyone who uses the quay', async () => {

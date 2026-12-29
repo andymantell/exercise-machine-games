@@ -178,12 +178,9 @@ A livery with files of its own names both, `url` and `fine`. Such a boat may say
 Her first colours are from the maker's photograph (nauticexpo.com, product 23862-95982), Geograph [305054](https://www.geograph.org.uk/photo/305054) of June 2006 and [July 2008](https://www.simplonpc.co.uk/Scilly2008.html). Geograph [3095433](https://www.geograph.org.uk/photo/3095433) of November 2011 and [5849645](https://www.geograph.org.uk/photo/5849645) of June 2018 show her at her buoy.
 `python3 star.py photos A` draws her from where a photograph was taken, `star.py old photos H` in her first colours.
 
-| Years | Colours |
-|---|---|
-| 2003 to ≈2009 (`star.py old`) | Yellow over a green hull, green chequers, AMBULANCE along her side. Photographs from 2003 to July 2008 |
-| ≈2010 on | All yellow, green blocks along the roof. Photographs from April 2011 |
+She is drawn all yellow, with green blocks along the roof, in every year. Photographs from 2003 to July 2008 show a green hull, green chequers and AMBULANCE along her side; Andy doesn't remember that one and asked for yellow throughout (2026-12-29). `star.py old` still makes it.
 
-Guessed: the year of the change, how deep she sits, and what is inside. New in 2003 she had a higher rail at her bow and a metal gate in her side, both gone by 2006 and not drawn.
+Guessed: how deep she sits, and what is inside. New in 2003 she had a higher rail at her bow and a metal gate in her side, both gone by 2006 and not drawn.
 
 **Where she is** (`src/boats/ambulance/`). She lies to a cylindrical buoy off St Mary's Quay, head to wind. The map references of the photographs agree to about 35 m; the place within that is ours, chosen clear of the ships and Lyonesse Lady.
 The buoy is orange until 2009 and yellow after, as photographed in 2008 and 2011.
