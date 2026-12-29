@@ -187,6 +187,31 @@
      "line": [[2042.6, -5985.5], [2040.4, -5976], [2039.2, -5969.9], [2039.3, -5961.9], [2038.2, -5957], [2035.7, -5945.4], [2034.4, -5939]]
     }
    ]
+  },
+  {
+   "from": "Two photographs of the entrance to St Martin's campsite, 2011 and 2013 (P725, P726), their cameras solved from its sign, the hedges and the toilet block's roof",
+   "seen": [[1917, -6170], [1920, -6170], [1920, -6166]],
+   "roads": true,
+   "paths": [
+    {
+     "what": "The concrete drive, down between the hedges",
+     "kind": 6,
+     "half": 1.2,
+     "line": [[1916.8, -6176.5], [1918.2, -6171.5], [1919.1, -6167.0], [1919.7, -6160.0], [1920.8, -6149.0], [1922.0, -6138.5], [1924.2, -6122.0], [1926.4, -6107.0], [1929.0, -6087.0]]
+    },
+    {
+     "what": "Its mouth, spreading to meet the lane",
+     "kind": 6,
+     "half": 1.9,
+     "line": [[1915.8, -6177.4], [1917.4, -6175.6], [1918.3, -6173.6]]
+    },
+    {
+     "what": "The lane past it",
+     "kind": 6,
+     "half": 1.6,
+     "line": [[1890.0, -6167.9], [1915.5, -6177.6], [1941.0, -6187.3]]
+    }
+   ]
   }
  ]
 }

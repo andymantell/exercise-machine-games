@@ -84,6 +84,9 @@
      {"what": [["bush", 1, 2.6]], "many": 0.16, "ring": [[1486, -6194], [1492.5, -6190.6], [1492, -6185], [1485.4, -6187]]}, 
     {"what": [["bush", 0.7, 0.9],
     ["agapanthus", 0.3, 0.8]], "many": 0.8, "ring": [[1474, -6182.8], [1480, -6182.2], [1486, -6184.4], [1492, -6187], [1492.4, -6185], [1486, -6182.4], [1480, -6180.8], [1474.4, -6181.4]]}]},
+ "campsite": {"from": "St Martin's campsite, its entrance: P725, P726; the crown met from both, the trunk judged", "fill": [], "items": [
+   ["cordyline", 1916.3, -6169.4, 4.5, 1]
+ ]},
  "parbeach": {"from": "Par Beach, St Martin's: P226 (the working ground behind the boat sheds) and P224 (the beach in front of them), places good to a metre or two", "items": [
    ["axle", 3023.0, -5267.4, 0.36, 0.5],
    ["sacks", 3001.3, -5233.2, 0.9, 1.3],

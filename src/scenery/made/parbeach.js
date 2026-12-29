@@ -31,6 +31,7 @@ const by = (build) => (mesh, level, b, Maker) => build(new Maker(mesh, level));
 export const PAR_BEACH = {
   233783225: (mesh, level, b, Maker) => { const m = new Maker(mesh, level); boulders(m, STONES, { under: 1.2, pale: true }); plant(mesh, gardens.parbeach, level); },
   1329040165: () => {}, 1329040166: () => {}, // the three boat sheds and the hut are modelled: ../close.js
+  233562829: (mesh, level) => plant(mesh, gardens.campsite, level), // and so is the toilet block at the campsite: here only the cabbage palm at its entrance
   1329040164: by(longShed),
   233783175: by((m) => shed(m, [2970.15, -5205.1], [2977.1, -5210.45], 2.6, { y0: 8, eave: 10.4, ridge: 11.8, looks: [WALLS.granite, WALLS.granite, WALLS.granite], cover: DARK })),
 };

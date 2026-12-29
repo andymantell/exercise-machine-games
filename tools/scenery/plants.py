@@ -49,7 +49,8 @@ for q in json.load(open(f"{OUT}/quays.json"))["quays"]:
     grows &= rasterize([(Polygon(ring).buffer(6), 0)], (N, N), fill=1, dtype="u1") > 0
 tall[~ndimage.binary_dilation(grows, iterations=3)] = 0
 for r in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "bare.json")))["rings"]:  # walls and sheds the map leaves out
-    tall[burn([LineString(up(r["line"])).buffer(r["wide"])]) > 0] = 0
+    if r.get("only") != "rocks":
+        tall[burn([LineString(up(r["line"])).buffer(r["wide"])]) > 0] = 0
 np.save(f"{WORK}/canopy.npy", (tall * 10).astype("u1"))
 
 # Hedges: walk each mapped line, take the height the survey found beside it, and leave out what is not there now.

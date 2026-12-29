@@ -91,6 +91,11 @@ export const PLACES = [
   ...PUNTS.map(([dye, x, z, turn, long]) => ({ name: 'drawnpunt', dye, turn, long, size: long / 4.25, pale: 0.35, x: x - Math.cos(turn) * long / 2, z: z - Math.sin(turn) * long / 2 })),
   // The old Zetor, by the road at the entrance to St Martin's campsite, across the drive from its sign, and the campsite's Ford 1920 with its trailer at the
   // landward end of Lower Town Quay, clear of spring tides (docs/tractors.md). Their origins are under their (back) axles.
+  // St Martin's campsite: its board of before 2014 and the boulders along the drive, solved from two photographs; the toilet block, from two more and the laser survey.
+  { name: 'campsign', x: 1921.789, z: -6175.022, turn: 1.877, y: 8.33 },
+  { name: 'smallsign', x: 1917.2, z: -6162.4, turn: 3.31, y: 7.31 },
+  { name: 'edging', x: 1919.8, z: -6175, turn: 0, y: 8.5 },
+  { name: 'toilets', x: 1980.28, z: -6026.8, turn: -0.1627, y: 3.456 },
   { name: 'zetor', x: 1913.4, z: -6171.3, turn: -1.5, y: 8.576, rise: 0.173, lean: -0.029 },
   { name: 'ford', x: 1458.38, z: -6181.27, turn: 0.342, y: 3.317, rise: 0.145, lean: -0.032, pale: 0.3, since: 1987 },
   { name: 'bagtrailer', x: 1455.2, z: -6182.4, turn: 0.342, y: 2.956, rise: 0.096, lean: -0.027, pale: 0.3, since: 1987 },
