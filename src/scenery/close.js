@@ -159,6 +159,9 @@ export const PLACES = [
   { name: 'ford', x: 1458.38, z: -6181.27, turn: 0.342, y: 3.317, rise: 0.145, lean: -0.032, pale: 0.3, since: 1987 },
   { name: 'bagtrailer', x: 1455.2, z: -6182.4, turn: 0.342, y: 2.956, rise: 0.096, lean: -0.027, pale: 0.3, since: 1987 },
   { name: 'bags', x: 1455.2, z: -6182.4, turn: 0.342, y: 2.956, rise: 0.096, lean: -0.027, pale: 0.3, since: 1987 },
+  // The campsite's Fordson Super Dexta with her trailer full of campers' bags, on Higher Town Quay as in a photograph of 2011, heading for the campsite. Just where on the quay is judged.
+  { name: 'dexta', x: 3058, z: -5138.3, turn: 2.805, y: 3.451, rise: 0.0434, lean: 0 },
+  ...['dextacart', 'dextabags'].map((name) => ({ name, x: 3061.342, z: -5139.022, turn: 2.929, y: 3.296, rise: 0.041, lean: 0 })),
   // The Kawasaki Mule ambulances of 2026, one to each off island, outside the emergency station it is kept at: St Martin's, St Agnes, Tresco, Bryher (docs/mule.md). Just where each
   // stands in its yard, and which way it faces, is judged.
   ...[[2779.2, -5735.8, 2.786, 29.252, -0.017, 0.010], [-1857, 1780.2, 0.384, 14.819, 0.041, 0.026], [-1082, -5310.95, 2.239, 5.824, -0.014, 0.008], [-2116.9, -4965.3, -1.5708, 19.297, -0.040, -0.036]].map(([x, z, turn, y, rise, lean]) => ({ name: 'mule', x, z, turn, y, rise, lean, since: 2026 })),

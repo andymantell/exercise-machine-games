@@ -128,11 +128,14 @@ function material(env, { colour, noise }, reach) {
   return m;
 }
 
-export async function createBracken(ctx, heightAt, stands, stones) {
+// On the deck of a quay: the cover map is too coarse to tell one from the dune beside it.
+export const onDeck = (quays, x, z) => quays.some(({ ring }) => ring.reduce((is, [a, b], i) => { const [c, d] = ring.at(i - 1); return (b > z) !== (d > z) && x < (c - a) * (z - b) / (d - b) + a ? !is : is; }, false));
+
+export async function createBracken(ctx, heightAt, stands, stones, quays = []) {
   const pictures = await groundTextures(), shapes = { bracken: [clump(5, 11), clump(5, 5), clump(4, 1)], tussock: [tussock(46, 4, 0.006), tussock(26, 2, 0.016), tussock(12, 2, 0.045)] }, reach = { value: 0 }, stuff = material(ctx.env, pictures, reach);
   const group = new THREE.Group(), squares = new Map(), seen = new THREE.Vector3(Infinity); let was = 0, left = []; group.name = 'grass'; // the photo (photo/capture.js) takes it as grass
   const make = (i, j) => {
-    const x = i * SIDE, z = j * SIDE, stand = plant(x, z, { ...pictures, heightAt, stands, onRock: stones?.on }), n = (stand.bracken.place.length + stand.tussock.place.length) / 4; if (!n) return { n };
+    const x = i * SIDE, z = j * SIDE, stand = plant(x, z, { ...pictures, heightAt, stands, onRock: (x, z) => stones?.on(x, z) || onDeck(quays, x, z) }), n = (stand.bracken.place.length + stand.tussock.place.length) / 4; if (!n) return { n };
     let low = Infinity, high = -Infinity; for (const { place } of Object.values(stand)) for (let k = 1; k < place.length; k += 4) { low = Math.min(low, place[k]); high = Math.max(high, place[k]); }
     const ball = new THREE.Sphere(new THREE.Vector3(x + SIDE / 2, (low + high) / 2 + 0.5, z + SIDE / 2), Math.hypot(SIDE * 0.75, (high - low) / 2 + 1)), meshes = [];
     for (const [kind, { place, look }] of Object.entries(stand)) {

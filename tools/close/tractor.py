@@ -122,6 +122,13 @@ def open_up(bm, holes):  # each hole: which two axes, its outline in them, and a
             v.co[i], v.co[j] = best.x, best.y
         bmesh.ops.delete(bm, geom=gone, context='FACES')
 
+def hollow(bm, holes, thick):  # a skin given its thickness, by normals from before the holes were made
+    inward = {v: v.normal.copy() for v in bm.verts}; open_up(bm, holes); faces = list(bm.faces); twin = {v: bm.verts.new(v.co - inward[v] * thick) for v in {v for f in faces for v in f.verts}}
+    rim = [(e.verts[0], e.verts[1], e.link_faces[0]) for e in bm.edges if len(e.link_faces) == 1]
+    for f in faces: bm.faces.new([twin[v] for v in reversed(f.verts)])
+    for a, b, f in rim:
+        vs = list(f.verts); a, b = (a, b) if vs[(vs.index(a) + 1) % len(vs)] is b else (b, a); bm.faces.new((b, a, twin[a], twin[b]))
+
 def shell(holes, back=0.99):
     bm = bmesh.new(); xs = list(np.linspace(back, 2.18, 40)); rows = []; r = 0.085
     zs = list(np.linspace(0.592, 1.115, 122)); th = list(np.linspace(0.06, math.pi / 2, 14)); over = list(np.linspace(0.1, 1, 9))
@@ -144,12 +151,7 @@ def shell(holes, back=0.99):
         for j in range(n - 1): bm.faces.new((v[i][j], v[i][j + 1], v[i + 1][j + 1], v[i + 1][j]))
     bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=3e-4); bmesh.ops.dissolve_degenerate(bm, edges=bm.edges, dist=1e-5); bmesh.ops.recalc_face_normals(bm, faces=bm.faces); bm.normal_update()
     if sum(f.normal.x * f.calc_area() for f in bm.faces if f.calc_center_median().x > 2.28) < 0: bmesh.ops.reverse_faces(bm, faces=bm.faces)
-    inward = {v: v.normal.copy() for v in bm.verts}; open_up(bm, holes); faces = list(bm.faces); twin = {v: bm.verts.new(v.co - inward[v] * 0.007) for v in {v for f in faces for v in f.verts}}  # thickness, by normals from before the holes were made
-    rim = [(e.verts[0], e.verts[1], e.link_faces[0]) for e in bm.edges if len(e.link_faces) == 1]
-    for f in faces: bm.faces.new([twin[v] for v in reversed(f.verts)])
-    for a, b, f in rim:
-        vs = list(f.verts); a, b = (a, b) if vs[(vs.index(a) + 1) % len(vs)] is b else (b, a); bm.faces.new((b, a, twin[a], twin[b]))
-    return bm
+    hollow(bm, holes, 0.007); return bm
 
 def grille(m):
     holes = []
