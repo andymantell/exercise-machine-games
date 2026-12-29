@@ -37,7 +37,7 @@ Six collections in the page's own store, read with the artifact tools (`db_list`
   metres for any other point, with what it is in `note`.
 - The year is Andy's, or the one in `taken` where `year` is empty (Andy, 2026-12-27).
 - `view` is a whole photo lined up at once with the 3D view: `eye` as above, and `angle`, what the photo sees from top to bottom
-  in degrees. The camera looks at the middle of the photo, with no lens distortion. `tilt`, if it is
+  in degrees. The camera looks at the middle of the photo, with no lens distortion. Straight down, the place looked at must not be exactly under the camera, or the turn is lost and the photo opens facing north: put it a hair out (0.002 of the height) the way the top of the photo points, to five decimals, as `where()` in `page/world.js` does. `tilt`, if it is
   there, is how far the camera leaned sideways, in degrees (for a point `u` right and `up` above the middle of a level view, the photo has it at `u cos t + up sin t` across: tools that fit a view must save it with this sign): the page turns the photo by that, and keeps the 3D view level. `by` is `you` for a view Andy saved, `claude` for
   one fitted by the tools: the page calls the first "Roughly lined up by you" until it is fitted (Andy, 2026-12-28). With no `by`, a photo with no `status` is Andy's. One saved before
   27 December 2026, 23:50, has `lens` (the angle of the whole pane), `pane` and `rect` (where the photo lay on it) instead.
@@ -212,6 +212,8 @@ The list is ordered by the fault times how large the building looks from the nea
 **Links.** `#P208` after the page's address opens that photo; `#w232699768` or `#quay-new-grimsby-quay` finds that building or place. The address follows what is open. Opened again, the page goes back to the 3D view as it was left (kept in the browser), so a photo with no place yet opens over the last view.
 
 **Compass.** At the top right (Andy, 2026-12-29). North is always up on the map; in the 3D view the dial turns with the camera, also while lining a photo up, with the way it looks under it (SW 231°). It is the British grid's north, about 3 degrees from true north here.
+
+**Road names.** `page/roads.json` has the names OpenStreetMap gives (Andy, 2026-12-29), written along the roads on the map once it is close enough, and on white plates in the 3D view. The Place names button hides them too. Made with `python3 tools/photomap/roads.py WORK/features.json tools/photomap/page/map.json tools/photomap/page/roads.json`; run it again when the OpenStreetMap data is fetched anew.
 
 **Place names.** `page/beaches.js` lists the islands and beaches shown over the map and the 3D view (Andy, 2026-12-29); the Place names button hides them, and on the map every other name too: areas with their counts, buildings, landmarks and sea marks. Their diamonds and rings stay. Names and places
 are OpenStreetMap's, except Par Beach.
