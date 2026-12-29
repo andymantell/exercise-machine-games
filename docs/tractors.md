@@ -1,11 +1,14 @@
 # Tractors on St Martin's
 
-Two tractors that stood by the campsite, and the trailer that carried the campers' bags. Models: `tools/close/tractor.py` (the Zetor) and `tools/close/ford.py`
-(the Ford and the trailer), `bags.py`; places: `PLACES` in `src/scenery/close.js`. The photographs they are read from are private and are not in the repository.
+Three tractors that stood by the campsite, and their trailers. Models: `tools/close/tractor.py` (the Zetor), `ford.py` (the Ford and the mesh trailer), `bags.py`,
+`fergie.py` (the dead grey Ferguson) and `carts.py` (the teal and red trailers, and the long grass round them); places: `PLACES` in `src/scenery/close.js`. The photographs they are read from are private and are not in the repository.
 
 | Thing | Where | Which one, and how sure |
 |---|---|---|
-| `zetor` | by the road at the campsite's entrance, across the drive from its sign | An old Zetor, most likely a 3011 (1960 to 1967). The wheelbase read off three photographs rules out the 2011 but not the 4011; the height of the steering wheel and the tyre sizes favour the 3011. The plate on the bonnet can't be read |
+| `fergie` | half way down the campsite's path, in the grass by the hedge | A Ferguson of the TE20 family, grey, more rust than paint. Which of the family (TE, TEA, TED) can't be told from the photographs |
+| `tealcart` | still hitched behind her | A home-made or farm-made box trailer, 2.93 m by 1.5 m, its tail open |
+| `redcart` | beside the hedge further down, tail to the road | A small tipping trailer, make unknown |
+| `zetor` | in front of the barn by the road, 49.966271, -6.295985 | An old Zetor, most likely a 3011 (1960 to 1967). The wheelbase read off three photographs rules out the 2011 but not the 4011; the height of the steering wheel and the tyre sizes favour the 3011. The plate on the bonnet can't be read |
 | `ford` | the landward end of Lower Town Quay, facing up the slip | A Ford 1920 with a cab (the number is on the bonnet). Built from 1987, so it is not there in earlier years |
 | `bagtrailer` | hitched to it | A galvanised box trailer with a mesh cage. The faded name on its side reads LIZARD TRAILERS, with a small creature at each end whose shape is judged |
 
@@ -13,12 +16,12 @@ Two tractors that stood by the campsite, and the trailer that carried the camper
 
 Published sizes came first, then the photographs were solved together (camera places and the tractor's points at once) with the wheelbase held.
 
-| | Zetor 3011 | Ford 1920 |
-|---|---|---|
-| Wheelbase | 1.92 m | 1.77 m |
-| Length, published | 3.01 m | 3.21 m |
-| Tyres, front and back | 6.00-16, 11-28 | 7-16, 13.6-24 |
-| Source | [TractorData](https://www.tractordata.com/farm-tractors/001/7/4/1746-zetor-3011-dimensions.html), [Koneviesti](https://www.koneviesti.fi/en/konedata/traktorit/zetor-zts/zetor-2011-4045) | [TractorData](https://tractordata.com/farm-tractors/005/9/3/5932-ford-1920-dimensions.html) |
+| | Zetor 3011 | Ford 1920 | Ferguson TE20 family |
+|---|---|---|---|
+| Wheelbase | 1.92 m | 1.77 m | 1.78 m |
+| Length, published | 3.01 m | 3.21 m | 2.92 m, 1.32 m to the bonnet's height |
+| Tyres, front and back | 6.00-16, 11-28 | 7-16, 13.6-24 | 4.00-19, 10-28 |
+| Source | [TractorData](https://www.tractordata.com/farm-tractors/001/7/4/1746-zetor-3011-dimensions.html), [Koneviesti](https://www.koneviesti.fi/en/konedata/traktorit/zetor-zts/zetor-2011-4045) | [TractorData](https://tractordata.com/farm-tractors/005/9/3/5932-ford-1920-dimensions.html) | [TractorData](https://www.tractordata.com/farm-tractors/005/0/4/5040-ferguson-tea-20-dimensions.html) |
 
 - The Ford's points come back to within a few pixels in all three photographs, about 1 to 3 cm.
 - The trailer is measured from one photograph that shows it with the Ford: box 3.57 m by 1.28 m, solid to 1.42 m, cage to 2.67 m, good to about 5 cm.
@@ -27,16 +30,28 @@ Published sizes came first, then the photographs were solved together (camera pl
   (the Zetor's badge wants `KEEP=2.329,1.167,0,0.05,1,0.28,0` in front of both as well)
   `LETTERS=0.008 LITE=15900 SMALL=2048 PAINTED=1 node tools/close/pack.mjs FOLDER ford`, then `LETTERS=0.008 MOST=40000 OFF=0.0015 SIDE=2048 node tools/close/mid.mjs ford`, or the letters turn ragged and the bonnet's stripe smears in the lighter versions.
 
+- The Ferguson was solved from two close photographs together, to 1 to 5 pixels, about 1 cm. A third, of her driving some years earlier, was not used for that and fits the result to a few pixels; it gave the
+  hitch, the holes in the left mudguard, the front wheels and the narrower front tyres.
+- The teal trailer is solved from the third and one of the path, with the tractor as the rule: about 3 cm. The photograph of its back shows the open tail and the bare grey insides.
+- The red trailer is small in one photograph: about 1.35 m by 2 m, good to 15 cm.
+- To pack them: `LETTERS=0.008 LITE=15900 SMALL=2048 PAINTED=1` and `mid.mjs` with `LETTERS=0.008 MOST=50000 OFF=0.0025 SIDE=2048` for `fergie`; `LITE=11900 SMALL=2048 PAINTED=1` and
+  `MOST=36000 OFF=0.0015 SIDE=2048` for the trailers; `THIN=1 LITE=1000 SMALL=256 PAINTED=1` for `tussock`.
+
 ## Judged, not seen
 
+- Ferguson: the left side of the engine and her underside, from others of the kind.
+- Teal trailer: the hedge side (taken as the other) and part of the chassis. Red trailer: the front, the drawbar and the inside.
 - Zetor: the underside, and the far side of the engine.
 - Ford: the inside of the cab, the gearbox and front axle, and the right side of the bonnet behind the door post.
 - Trailer: the front end, the floor and the drawbar. The left side is taken to match the right.
 
 ## Where they stand
 
-- **Zetor.** By the road at the entrance, on the other side of the drive from the campsite's sign, as remembered (2026-12-29). The exact spot is judged: the grass just past the end of the
-  hedge on that side. She first stood nearer the drive, where the photographs of the entrance (P725, P726) have since shown a hedge. Which way she faced is judged too. She was photographed another time in the gap in the dunes below the campsite, and first stood there in the game.
+- **Ferguson and teal trailer.** Beside the path as remembered and as in the photograph of it (P957), whose camera gives the place: about 10 m along the path, 1 m across. She did not drive any more, so grass comes up
+  through and round them (`grown` in `close.js`, and `tussock`). Her frame lies about 1 degree nose down on level ground, as solved.
+- **Red trailer.** From the same photograph, about 17 m further down.
+- **Zetor.** On a point given on the map from memory (2026-12-29): in front of the barn where the campsite's owners kept other things. Which way she faces is judged. The building behind her is still drawn as an
+  ordinary house. She was photographed another time in the gap in the dunes below the campsite, and first stood there in the game, then by the entrance.
 - **Pots, rope and buoys.** In that gap, either side of the track, as in the photograph of her between them. OpenStreetMap has one vehicle track crossing the dunes to this beach, at the one clear
   notch in the laser survey. Their places come from the camera's place, solved from the tractor: good to about 0.3 m for the nearer stack, less for the far side. The pots are the Par Beach creel
   (`gear.py`) a quarter larger. New there: `hank` (rope hung in loops) and `portbuoy` (lettered SC, for Scilly; the numbers after it can't be read, so there are none).
@@ -48,4 +63,5 @@ They have their ground written in (`y`, `rise`, `lean`), because the heights kno
 
 ## Left out
 
-The drop-side trailer by the barn, the strap lying on the sand by the Zetor, the red tractor behind her, and the red slurry tanker the Ford is hitched to in one photograph.
+The blue crate on the Ferguson's far side (it looked temporary), a strap across the teal trailer's back corner that was there when she drove and not later, the tents,
+the drop-side trailer by the barn, the strap lying on the sand by the Zetor, the red tractor behind her, and the red slurry tanker the Ford is hitched to in one photograph.

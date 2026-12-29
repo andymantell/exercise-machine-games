@@ -2,7 +2,7 @@
 // stands there on every machine. When the eye comes near, one that has power to spare changes to the full one, and an ordinary one to a middle one that has the same
 // surfaces in smaller pictures (tools/close/mid.mjs).
 //
-// createClose(ctx, heightAt) resolves to { group, stands, update(camera), settle(camera) }. stands: the ground each covers, for the grass to keep off.
+// createClose(ctx, heightAt) resolves to { group, stands, update(camera), settle(camera) }. stands: the ground each covers, for the grass to keep off, unless it is `grown`: then grass comes up through it.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
@@ -81,6 +81,13 @@ const heap = ([x, z, turn, y, rise, lean, things]) => things.map(([name, a, b, t
   const c = Math.cos(turn), s = Math.sin(turn), off = name === 'pot' ? 0.36 * size : 0; a -= Math.cos(t) * off; b -= Math.sin(t) * off; // a pot's own origin is at its end
   return { name, x: x + c * a - s * b, z: z + s * a + c * b, turn: turn + t, y: y + rise * a + lean * b, rise: rise * Math.cos(t) + lean * Math.sin(t), lean: lean * Math.cos(t) - rise * Math.sin(t), up, size, tint, long: 0, pale: /buoy/.test(name) ? 1 : 0.4 }; // the sun shines through a float as well
 });
+// Long grass up round the wheels of what nobody has moved for years, and along the hedge side of it: [whose, how far forward of its origin, to its right, size].
+const DEAD = { fergie: [1923.4, -6124.6, -1.62], tealcart: [1923.55, -6121.44, -1.62], redcart: [1924.2, -6107, 1.6] };
+const RANK = [
+  ['fergie', 0.62, 0.72, 0.9], ['fergie', -0.6, 0.6, 1.05], ['fergie', 0.12, 0.88, 0.7], ['fergie', 0.55, -0.66, 1.1], ['fergie', -0.62, -0.62, 1], ['fergie', 2.12, 0.62, 0.8], ['fergie', 1.45, 0.7, 0.75], ['fergie', 2.1, -0.6, 1], ['fergie', 1.42, -0.62, 1], ['fergie', 0.9, 0.05, 0.8], ['fergie', 1.7, 0.1, 0.9], ['fergie', 0.35, -0.95, 1.1],
+  ['tealcart', 0.38, 0.86, 0.85], ['tealcart', -0.4, 0.9, 1], ['tealcart', 0.4, -0.9, 1.1], ['tealcart', -0.38, -0.86, 1.1], ['tealcart', 1.85, -0.12, 0.9], ['tealcart', -1.3, 0.55, 0.8], ['tealcart', -1.35, -0.6, 1], ['tealcart', 0.9, 0.3, 0.85], ['tealcart', -0.8, -0.95, 1.1],
+  ['redcart', -1.15, 0.5, 1], ['redcart', -1.2, 0.1, 0.9], ['redcart', -1.15, -0.4, 1.05], ['redcart', -0.35, 0.85, 1.05], ['redcart', 0.42, 0.88, 1], ['redcart', -0.33, -0.86, 0.85], ['redcart', 0.4, -0.85, 0.95], ['redcart', -0.9, 0.85, 1.1], ['redcart', 1.4, 0.2, 1.1], ['redcart', 1.0, 0.8, 1.15], ['redcart', -1.3, -0.75, 0.8],
+];
 // After a change here run `node tools/close/rest.mjs`, which works out how each lies on the 1 m ground: that has not loaded when they are placed.
 export const PLACES = [
   { name: 'hut', x: 3010.6, z: -5271.5, turn: Math.atan2(-2.6, 5), y: 5.5, long: 5.64 },
@@ -105,18 +112,22 @@ export const PLACES = [
   { name: 'lumber', x: 1951.0, z: -6026.4, turn: 1.2 }, { name: 'groundsheet', x: 1954.6, z: -6034.1, turn: 0.5, size: 1.35 }, { name: 'kayak', tint: 0x4f8fd8, x: 1966.0, z: -6030.2, turn: 0.4, long: 3.4 },
   { name: 'trough', x: 1947.4, z: -6035.3, turn: 1.9, size: 0.55, tint: 0x2f9a74, pale: 0.9 }, { name: 'buoy', x: 1946.7, z: -6037.1, turn: 0.4, size: 0.5, tint: 0xff5a1e, pale: 1 }, { name: 'can', x: 1945.5, z: -6036.2, turn: 0.9, size: 0.6, tint: 0xd8342a, pale: 0.9 }, { name: 'can', x: 1946.5, z: -6035.6, turn: 2.1, size: 0.6, tint: 0x2f9a4a, pale: 0.9 }, { name: 'coil', x: 1946.8, z: -6034.4, turn: 0.2, size: 1.1 },
   ...PUNTS.map(([dye, x, z, turn, long]) => ({ name: 'drawnpunt', dye, turn, long, size: long / 4.25, pale: 0.35, x: x - Math.cos(turn) * long / 2, z: z - Math.sin(turn) * long / 2 })),
-  // The old Zetor, by the road at the entrance to St Martin's campsite, across the drive from its sign, and the campsite's Ford 1920 with its trailer at the
+  // The old Zetor, in front of the barn by the road where the campsite's owners kept other things (Andy's own point on the map), and the campsite's Ford 1920 with its trailer at the
   // landward end of Lower Town Quay, clear of spring tides (docs/tractors.md). Their origins are under their (back) axles.
   // St Martin's campsite: its board of before 2014 and the boulders along the drive, solved from two photographs; the toilet block, from two more and the laser survey.
   { name: 'campsign', x: 1921.789, z: -6175.022, turn: 1.877, y: 8.33 },
   { name: 'smallsign', x: 1917.2, z: -6162.4, turn: 3.31, y: 7.31 },
   { name: 'edging', x: 1919.8, z: -6175, turn: 0, y: 8.5 },
   { name: 'toilets', x: 1980.28, z: -6026.8, turn: -0.1627, y: 3.456 },
-  { name: 'zetor', x: 1909.0, z: -6166.5, turn: -1.5, y: 8.005, rise: 0.105, lean: -0.062 },
+  { name: 'zetor', x: 2046.35, z: -6193.8, turn: Math.PI, y: 8.845, rise: -0.045, lean: 0.08, grown: true },
   { name: 'barn', x: 1899.73, z: -6175.67, turn: -0.2714, y: 9.65 }, // the stone barn and boarded shed by the road, from one photograph and the laser survey
   { name: 'ford', x: 1458.38, z: -6181.27, turn: 0.342, y: 3.317, rise: 0.145, lean: -0.032, pale: 0.3, since: 1987 },
   { name: 'bagtrailer', x: 1455.2, z: -6182.4, turn: 0.342, y: 2.956, rise: 0.096, lean: -0.027, pale: 0.3, since: 1987 },
   { name: 'bags', x: 1455.2, z: -6182.4, turn: 0.342, y: 2.956, rise: 0.096, lean: -0.027, pale: 0.3, since: 1987 },
+  // The dead grey Ferguson half way down the campsite's path, in the grass on its west side, with the tall trailer still behind her and the low red one by the
+  // hedge further down. Nobody has moved them for years, so grass grows round and under them, long where the wheels keep the mower off.
+  ...Object.entries(DEAD).map(([name, [x, z, turn]]) => ({ name, x, z, turn, grown: true, ...{ fergie: { y: 3.89, rise: 0.04, lean: -0.025 }, tealcart: { y: 3.7, rise: 0.058, lean: 0 }, redcart: { y: 2.98, rise: 0.15, lean: -0.03 } }[name] })),
+  ...RANK.map(([whose, a, b, size], i) => { const [x, z, t] = DEAD[whose], c = Math.cos(t), k = Math.sin(t); return { name: 'tussock', x: x + c * a - k * b, z: z + k * a + c * b, turn: i * 2.4, long: 0, size, grown: true }; }),
   ...HEAPS.flatMap(heap),
 ];
 const SEEN = 2500, SMALL = 350, REACH = 90, FINE = 1.3; // m: how far the light one is drawn, and of small gear; and the full one, at detail 1; the least detail that gets full ones at all
@@ -207,6 +218,6 @@ export async function createClose(ctx, heightAt) {
     }
     return waits;
   };
-  const stands = things.map((t) => stand(t.matrix, t.box));
+  const stands = things.map((t) => ({ ...stand(t.matrix, t.box), grown: t.grown }));
   return { group, stands, update, settle: async (camera) => { await Promise.all(update(camera)); update(camera); } };
 }
