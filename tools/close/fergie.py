@@ -11,30 +11,32 @@ def inter(x, xs, ys): return float(np.interp(x, xs, ys))
 def crease(x): return 1.099 - 0.0425 * (x - 0.926)  # the line along her bonnet where the lid shuts
 def crown_(x): return inter(x, [0.9, 1.0, 1.23, 1.52, 1.8, 2.06], [1.272, 1.277, 1.283, 1.272, 1.25, 1.222])
 
-def back(m, o):  # a rear wheel: 10-28 tyre, the bars bent at the shoulder and run down the wall, a dished centre held to the rim by six lugs
-    m.at = place((0, o * RY, RAX)); R, w, rim, crown, tall = 0.63, 0.275, 0.362, 0.03, 0.036; spun(m, carcass(R - tall, w, rim, crown), 'rubber', 80); top = R - tall; n = 16; h2 = w / 2
+def bars(m, R, w, rim, crown, tall, n=16):  # a farm tyre, the bars bent at the shoulder and run down the wall
+    spun(m, carcass(R - tall, w, rim, crown), 'rubber', 80); top = R - tall; h2 = w / 2
     for side in (1, -1):
         for k in range(n):
             a0 = (k + (0.5 if side < 0 else 0)) * 2 * math.pi / n; line = []
             for q in (-0.03, 0.15, 0.35, 0.55, 0.75, 0.9, 1.0): line.append((a0 + 0.25 * max(0, q), (R - 0.016 * max(0, q) ** 2, side * q * (h2 + 0.002)), (top - 0.012 - 0.07 * max(0, q) ** 3, side * q * h2 * 0.86), 0.018 + 0.003 * max(0, q)))
-            line += [(a0 + 0.285, (0.582, side * (h2 + 0.012)), (0.54, side * h2 * 0.9), 0.0185), (a0 + 0.335, (0.53, side * (h2 + 0.012)), (0.51, side * h2 * 0.9), 0.0145), (a0 + 0.37, (0.482, side * (h2 + 0.006)), (0.475, side * h2 * 0.92), 0.009)]; F, H = [], []; bm = bmesh.new()
+            line += [(a0 + 0.285, (R - 0.048, side * (h2 + 0.012)), (R - 0.09, side * h2 * 0.9), 0.0185), (a0 + 0.335, (R - 0.1, side * (h2 + 0.012)), (R - 0.12, side * h2 * 0.9), 0.0145), (a0 + 0.37, (R - 0.148, side * (h2 + 0.006)), (R - 0.155, side * h2 * 0.92), 0.009)]; F, H = [], []; bm = bmesh.new()
             for a, (ru, yu), (rd, yd), q in line: F.append([bm.verts.new(polar(b, rd, yd)) for b in (a - q * 1.4 / R, a + q * 1.4 / R)]); H.append([bm.verts.new(polar(b, ru, yu)) for b in (a - q / R, a + q / R)])
             for i in range(len(line) - 1):
                 bm.faces.new((H[i][0], H[i][1], H[i + 1][1], H[i + 1][0])); bm.faces.new((F[i][0], H[i][0], H[i + 1][0], F[i + 1][0])); bm.faces.new((F[i][1], H[i][1], H[i + 1][1], F[i + 1][1]))
             for i in (0, -1): bm.faces.new((F[i][0], F[i][1], H[i][1], H[i][0]))
             bmesh.ops.recalc_face_normals(bm, faces=bm.faces); m.take(bm, 'rubber', smooth=False)
-            a = a0 + 0.35 + math.pi / n; c = [V(polar(a + da, 0.512 + dr, side * h2 * 0.99)) for da, dr in ((-0.026, 0), (0, 0.02), (0.026, 0), (0, -0.02))]; tip = V(polar(a, 0.512, side * (h2 + 0.009))); bm = bmesh.new(); v = [bm.verts.new(p) for p in c]; t = bm.verts.new(tip); [bm.faces.new((v[i], v[(i + 1) % 4], t)) for i in range(4)]; bmesh.ops.recalc_face_normals(bm, faces=bm.faces); bm.normal_update()
+            a = a0 + 0.35 + math.pi / n; c = [V(polar(a + da, R - 0.118 + dr, side * h2 * 0.99)) for da, dr in ((-0.026, 0), (0, 0.02), (0.026, 0), (0, -0.02))]; tip = V(polar(a, R - 0.118, side * (h2 + 0.009))); bm = bmesh.new(); v = [bm.verts.new(p) for p in c]; t = bm.verts.new(tip); [bm.faces.new((v[i], v[(i + 1) % 4], t)) for i in range(4)]; bmesh.ops.recalc_face_normals(bm, faces=bm.faces); bm.normal_update()
             if sum(f.normal.y * side for f in bm.faces) < 0: bmesh.ops.reverse_faces(bm, faces=bm.faces)
             m.take(bm, 'rubber')
+def back(m, o, at=(RY, RAX), R=0.63, w=0.275, bolts='rust', drum='dark'):  # a rear wheel on a 28 in rim: a dished centre held to the rim by six lugs
+    m.at = place((0, o * at[0], at[1])); bars(m, R, w, 0.362, 0.03, 0.036)
     e = w / 2 * 0.84; spun(m, [(-e - 0.006, 0.386), (-e - 0.014, 0.379), (-e - 0.006, 0.358), (-e * 0.72, 0.35), (-e * 0.34, 0.33), (e * 0.34, 0.33), (e * 0.72, 0.35), (e + 0.006, 0.358), (e + 0.014, 0.379), (e + 0.006, 0.386), (e, 0.38), (e * 0.74, 0.357), (e * 0.34, 0.337), (-e * 0.34, 0.337), (-e * 0.74, 0.357), (-e, 0.38)], 'rim', 80)
     star = np.linspace(0, 2 * math.pi, 97); edge = lambda a: 0.274 + 0.03 * max(0, math.cos(3 * (a - 0.35)) ** 2 - 0.72) / 0.28
     dish = [(1.0, 0.0), (0.985, 0.022), (0.93, 0.06), (0.84, 0.092), (0.72, 0.116), (0.6, 0.126), (0.53, 0.126), (0.485, 0.122), (0.46, 0.112), (0.445, 0.1), (0.0, 0.1)]
     m.sheet([[(math.cos(a) * r, o * y, math.sin(a) * r) for a in star for r in [q * (0.274 + (edge(a) - 0.274) * max(0, (q - 0.9) / 0.1))]] for q, y in dish], 'dish', 0.008, flip=o > 0)
     for k in range(6):  # the lugs from rim to centre, each with its bolt
-        a = 0.35 + k * math.pi / 3; d = V((math.cos(a), 0, math.sin(a))); m.beam(d * 0.27 + V((0, o * 0.012, 0)), d * 0.336 + V((0, o * 0.012, 0)), 0.06, 0.014, 'rim', up=(0, 1, 0)); bolt(m, d * 0.306 + V((0, o * 0.02, 0)), (0, o, 0), 0.015, 'rust', 0.03); m.turned([(0.03, 0.009), (0.05, 0.009), (0.052, 0.006)], d * 0.306 + V((0, o * 0.02, 0)), (0, o, 0), 'rust', 10)
-    for k in range(8): a = k * math.pi / 4 + 0.2; bolt(m, (math.cos(a) * 0.1016, o * 0.1, math.sin(a) * 0.1016), (0, o, 0), 0.0155, 'rust', 0.017); m.turned([(0.017, 0.008), (0.025, 0.008), (0.027, 0.005)], (math.cos(a) * 0.1016, o * 0.1, math.sin(a) * 0.1016), (0, o, 0), 'rust', 10)
-    m.turned([(0.0, 0.07), (0.006, 0.07), (0.009, 0.064), (0.004, 0.058), (0.004, 0.04), (0.012, 0.03), (0.014, 0.004)], (0, o * 0.1, 0), (0, o, 0), 'rust', 32)
-    m.turned([(-0.16, 0.08), (-0.155, 0.185), (-0.05, 0.19), (-0.04, 0.17), (0.0, 0.12)], (0, 0, 0), (0, o, 0), 'dark', 36); m.at = Matrix()
+        a = 0.35 + k * math.pi / 3; d = V((math.cos(a), 0, math.sin(a))); m.beam(d * 0.27 + V((0, o * 0.012, 0)), d * 0.336 + V((0, o * 0.012, 0)), 0.06, 0.014, 'rim', up=(0, 1, 0)); bolt(m, d * 0.306 + V((0, o * 0.02, 0)), (0, o, 0), 0.015, bolts, 0.03); m.turned([(0.03, 0.009), (0.05, 0.009), (0.052, 0.006)], d * 0.306 + V((0, o * 0.02, 0)), (0, o, 0), bolts, 10)
+    for k in range(8): a = k * math.pi / 4 + 0.2; bolt(m, (math.cos(a) * 0.1016, o * 0.1, math.sin(a) * 0.1016), (0, o, 0), 0.0155, bolts, 0.017); m.turned([(0.017, 0.008), (0.025, 0.008), (0.027, 0.005)], (math.cos(a) * 0.1016, o * 0.1, math.sin(a) * 0.1016), (0, o, 0), bolts, 10)
+    m.turned([(0.0, 0.07), (0.006, 0.07), (0.009, 0.064), (0.004, 0.058), (0.004, 0.04), (0.012, 0.03), (0.014, 0.004)], (0, o * 0.1, 0), (0, o, 0), bolts, 32)
+    m.turned([(-0.16, 0.08), (-0.155, 0.185), (-0.05, 0.19), (-0.04, 0.17), (0.0, 0.12)], (0, 0, 0), (0, o, 0), drum, 36); m.at = Matrix()
 
 def fore(m, o, steer):  # a front wheel: a narrow 4.00-19 with three deep ribs, the middle one proud
     R, w = 0.345, 0.122; m.at = place((FAX, o * FY, 0.385), steer, -o * 0.03); rim = 0.252; p = carcass(R - 0.026, w, rim, 0.012); mid = [(-0.06, 0.312), (-0.056, 0.326), (-0.05, 0.331), (-0.033, 0.334), (-0.028, 0.329), (-0.022, 0.314), (-0.015, 0.315), (-0.011, 0.339), (-0.007, 0.345), (0.007, 0.345), (0.011, 0.339), (0.015, 0.315), (0.022, 0.314), (0.028, 0.329), (0.033, 0.334), (0.05, 0.331), (0.056, 0.326), (0.06, 0.312)]
@@ -103,13 +105,13 @@ def guards(m):  # mudguards: a deep shell over the inner half of each rear tyre,
         m.sheet([[at(a, j, o) for j in range(J)] for a in A], 'guard', 0.0025, flip=o < 0, face=face); m.tube([V(at(a, 0, o)) for a in A], 0.0065, 'guard', 10)
         m.beam((0.05, o * 0.35, 0.72), (0.05, o * 0.35, 1.1), 0.07, 0.008, 'rust', up=(0, 1, 0)); m.box((-0.05, 0.12), sorted((o * 0.3, o * 0.36)), (0.7, 0.735), 'rust', 0.006); [bolt(m, (0.05, o * 0.348, z), (0, -o, 0), 0.011, 'rust', 0.012) for z in (0.82, 1.0)]
 
-def casing(m):  # gearbox, back axle and engine: the frame of her
+def casing(m, sump=0.31):  # gearbox, back axle and engine: the frame of her
     def loft(cs, mat):  # cs: (x, half width, low, high, corner)
         m.sheet([[(x, y, z) for y, z in soft([(-w, a), (w, a), (w, b), (-w, b)], r, 5) + [soft([(-w, a), (w, a), (w, b), (-w, b)], r, 5)[0]]] for x, w, a, b, r in cs], mat, flip=True)
         for x, w, a, b, r in (cs[0], cs[-1]): m.slab([(x, y, z) for y, z in soft([(-w, a), (w, a), (w, b), (-w, b)], r, 5)], (0.004 if x == cs[0][0] else -0.004, 0, 0), mat, 0)
     loft([(-0.19, 0.115, 0.42, 0.85, 0.09), (-0.16, 0.135, 0.39, 0.86, 0.08), (0.12, 0.135, 0.39, 0.86, 0.06), (0.2, 0.11, 0.4, 0.835, 0.05), (0.54, 0.107, 0.42, 0.83, 0.05), (0.575, 0.14, 0.4, 0.835, 0.06), (0.606, 0.146, 0.39, 0.84, 0.06)], 'ochre')
     loft([(0.608, 0.146, 0.39, 0.84, 0.06), (0.636, 0.146, 0.39, 0.84, 0.06), (0.642, 0.118, 0.42, 0.79, 0.04), (0.93, 0.112, 0.42, 0.785, 0.04), (1.02, 0.13, 0.41, 0.8, 0.06), (1.16, 0.185, 0.36, 0.86, 0.13), (1.22, 0.2, 0.35, 0.87, 0.15), (1.262, 0.2, 0.35, 0.87, 0.15)], 'alloy')
-    loft([(1.264, 0.2, 0.35, 0.87, 0.15), (1.28, 0.2, 0.35, 0.87, 0.15), (1.284, 0.115, 0.4, 0.92, 0.03), (1.79, 0.115, 0.4, 0.92, 0.03)], 'engine'); m.box((1.3, 1.78), (-0.1, 0.1), (0.31, 0.41), 'engine', 0.03); m.box((1.29, 1.79), (-0.112, 0.112), (0.925, 1.0), 'engine', 0.008); m.box((1.33, 1.75), (-0.055, 0.085), (1.0, 1.06), 'dark', 0.02)
+    loft([(1.264, 0.2, 0.35, 0.87, 0.15), (1.28, 0.2, 0.35, 0.87, 0.15), (1.284, 0.115, 0.4, 0.92, 0.03), (1.79, 0.115, 0.4, 0.92, 0.03)], 'engine'); m.box((1.3, 1.78), (-0.1, 0.1), (sump, 0.41), 'engine', min(0.03, (0.41 - sump) / 3)); m.box((1.29, 1.79), (-0.112, 0.112), (0.925, 1.0), 'engine', 0.008); m.box((1.33, 1.75), (-0.055, 0.085), (1.0, 1.06), 'dark', 0.02)
     for y in (-0.131, 0.131):
         for z in (0.45, 0.6, 0.73): q = 1 if y > 0 else -1; m.turned([(0, 0.019), (0.02, 0.018), (0.022, 0.012)], (0.608, y, z), (0, q, 0), 'alloy', 16); bolt(m, (0.622, y * 1.1, z), (0, q, 0), 0.0135, 'rust', 0.014)
     for q in (1, -1):  # the round covers in her flanks: her right one's paint has come off in a flap

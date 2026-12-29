@@ -52,6 +52,10 @@ Made one at a time. Positions, plans and heights are off the LiDAR and OpenStree
 | Power station chimney | a 1 MW set "requiring a larger chimney" was agreed in September 1971 (SWEB chronology, wpehs.org.uk supplement 28); a photograph of 1972 has no chimney, so it is shown from 1973 | 32 m, give or take 2, **measured on a photograph** against the church and Buzza Tower |
 | Telegraph masts | | heights and the year 1970 are **estimated** |
 
+**Old concrete** (path kinds 6, 8 and 9 in ground.js) is ribbed across where it was tamped, laid in bays with moss in the joints, cracked and dirty at its
+edges, after the lane and the campsite's drive on St Martin's (P721, P725, P764). Kind 8 is a drive's steep head with deep ribs, 9 its end going under sand.
+The spacing of ribs and bays and where the cracks run are **by eye**.
+
 ## Quays (`src/scenery/quays.js`, `tools/scenery/quays.py`)
 
 Outlines traced on the LiDAR, deck heights measured from it. St Mary's Quay is about 25 m shorter before 2015, when it was extended
@@ -64,6 +68,10 @@ Lower Town Quay is made from photographs of its deck and its sides: pale concret
 (`ribs` in quays.json), mooring rings in rusty pockets along the west edge and a post with black cones at the end. How far apart the
 grooves are, where their slant changes, and the rings' places along the edge are **by eye**. The land beside any quay is drawn in half
 metre squares close to (`finer` in `src/scilly/mesh.js`), so that a beach meets a wall in a line and not in teeth.
+Its mooring irons sit in cutouts let into the edge (`irons` in quays.json: metres along the west edge, **by eye**), and its walls
+are cast concrete with a pour line, runs, rust below the irons and weed near the water: a painted skin (`tools/scenery/quay_wall.py`,
+`skin` in quays.js) read off P78 as far as 31 m along, a **guess** from there out. The bank south of its head is turf with boulders
+along its foot, off two photographs (P297, P860); which boulder lies where is a **guess**.
 
 ## What walls and roofs are made of
 
@@ -323,7 +331,8 @@ occlusion with roughness and metal. The colours and shapes are read from one pho
 | `barn.py`, `store.py` | St Martin's: the granite barn and boarded shed by the road above the campsite; the boats, sheet and timber laid up beside the toilet block |
 | `shelter.py`, `packshed.py` | St Martin's campsite: the stone shelter with its low roof, the red hut, the bench, the end of old wall with its post and flagpole, and two lengths of low wall of rounded boulders for any field; the long boarded barn the Zetor stands in front of, and what is kept along its wall |
 | `glassshed.py`, `glasshouse.py`, `lane.py`, `k6.py` | Middle Town, St Martin's: the big boarded shed with a greenhouse and a low shop against it; the white glasshouse with a slate-roofed store and a small granite house on its end; the gatepost and the wind-spread tree by the lane; the telephone box, a K6 for every island. Whitened panes go in `NAME_wash.json` |
-| `tractor.py`, `ford.py`, `bags.py`, `fergie.py`, `carts.py` | three tractors, three trailers and the campers' bags on St Martin's ([tractors.md](tractors.md)). Panes to see through go in `NAME_glass.json`, which `pack.mjs` adds as tinted glass |
+| `tents.py` | the campsite's tents, for any campsite: old frame tents with awnings, ridge, tunnel, dome and bell tents, a striped windbreak, and camp chairs with a cool box; pure green in them takes the first colour and pure magenta the second (`TENTS` in `close.js`) |
+| `tractor.py`, `ford.py`, `bags.py`, `fergie.py`, `carts.py`, `dexta.py` | four tractors, four trailers and the campers' bags on St Martin's ([tractors.md](tractors.md)). Panes to see through go in `NAME_glass.json`, which `pack.mjs` adds as tinted glass |
 | `mule.py` | the Kawasaki Mule ambulances of the four off islands ([mule.md](mule.md)) |
 | `kayaks.py` | the four kayaks off the campsite beach, with their paddlers ([kayakers.md](kayakers.md)) |
 | `people.py`, `people.mjs`, with `heads.py`, `faces.py`, `bodies.py`, `pose.py` | the kayakers, whole ([kayakers.md](kayakers.md)); a way to make any person |
@@ -346,7 +355,8 @@ side is judged. The wooden deck of P785 is left out. New kit parts from it in `b
 the committed `cover.png` and `ground.webp`, or the colour goes on twice.
 The **barn and shed** by the road (`barn.py`) were solved from P729 with the laser survey; their front and the barn's south end are read from it, their backs and the shed's far end are judged. New kit parts: `Wall.blocks` (roughly squared stone with small stones packed between and dressed corners), `Wall.boards`
 with every other board on top, `slanted` boards for doors, `light` (a sash that can hang open), `strap` hinges and `pantiles`. The trees behind them are younger than the laser survey: `trees_traced.json` lists trees placed by eye, and `plants.py` adds them last.
-The **stone shelter, red hut, bench and wall end** (`shelter.py`) stand where P726, P727 and the laser survey agree, within about 20 cm; the inside of the shelter, its south and east sides and the hut's door are judged. The **low walls** (`WALLS` in `close.js`) follow older photographs on the west side of the camping field, good to a few metres, and P726 and P727 up to the road. The camping field is one open field, as in the older photographs: today's hedge across it is left out (`GONE` in `tools/scenery/plants.py`). The **long barn** (`packshed.py`) has its size from the laser survey and its north side, sliding doors and roof from P736 and P737, both from some way off; its gables, south side, inside and everything along its wall are judged. `drywall` and `fieldwall` in `shelter.py` lay each stone on those beneath it.
+The **stone shelter, red hut, bench and wall end** (`shelter.py`) stand where P726, P727 and the laser survey agree, within about 20 cm; the inside of the shelter, its south and east sides and the hut's door are judged. The **low walls** (`WALLS` in `close.js`) follow older photographs on the west side of the camping field, good to a few metres, and P726 and P727 up to the road. The camping field is one open field, as in the older photographs: today's hedge across it is left out (`GONE` in `tools/scenery/plants.py`). The **long barn** (`packshed.py`) has its size from the laser survey and its north side, sliding doors and roof from P736 and P737, both from some way off; the small door at its east end and the concrete yard before it are Andy's word, their look and edges judged until a photograph turns up; its gables, south side, inside and everything along its wall are judged. `drywall` and `fieldwall` in `shelter.py` lay each stone on those beneath it.
+The **tents** (`TENTS`) stand on the camping field from 1 April to 30 September by the game's date (`pitched`) and are gone the rest of the year. The season's dates are a **guess**. Kinds, sizes and the row along the hedge follow photographs of the field; which tent stands exactly where, and its colours, are judged, and none is a maker's model.
 
 The **boats laid up beside the toilet block** (`store.py`, `LAID` in `close.js`) were solved from P777, the near ones within about half a metre, the far ones within a metre or two. A model with a part painted pure green (0, 0.7, 0) has that part given another colour where it is placed (`dye`).
 The **beach below the campsite** follows photographs of about 2004 to 2015 (P778, P953, P954). The boats lie across the sand as in P778 (`BEACHED`, `BESIDE`); that photograph's camera is judged from

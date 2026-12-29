@@ -13,7 +13,7 @@ const HIDDEN = -45; // m: a patch with nothing above this is too deep to see
 export class LandMesh {
   constructor(heights, material) {
     this.heights = heights; this.material = material;
-    this.group = new THREE.Group(); this.group.name = 'land';
+    this.group = new THREE.Group(); this.group.name = 'land'; this.group.updateMatrixWorld = () => {}; // each piece is put in its place once, below
     this.index = new Map();
     const { baseMap: a, nBase: n } = heights;
     this.maps = [a, coarser(a, n)]; // 8 m, 16 m, 32 m

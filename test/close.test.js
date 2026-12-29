@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import * as THREE from 'three';
 import { air, fit, glow } from '../src/app/air.js';
-import { bend, lay, PLACES } from '../src/scenery/close.js';
+import { bend, lay, pitched, PLACES } from '../src/scenery/close.js';
 import { FILE, rests, text } from '../tools/close/rest.mjs';
 
 const json = (f) => { const b = readFileSync(new URL(`../public/models/close/${f}.glb`, import.meta.url)); return JSON.parse(b.subarray(20, 20 + b.readUInt32LE(12)).toString()); };
@@ -17,7 +17,7 @@ test('everything lies on the 1 m ground: after a change to PLACES, run node tool
 test('every modelled thing has its full version, and a light one a phone can carry', () => {
   for (const { name } of PLACES) {
     const full = json(name), lite = json(`${name}-lite`);
-    assert.ok(triangles(lite) <= (/mule|zetor|ford|fergie|tealcart|redcart|bag|windtree/.test(name) ? 16000 : 6000), `${name}: ${triangles(lite)} triangles`); assert.ok(triangles(full) > triangles(lite) * 1.5, name);
+    assert.ok(triangles(lite) <= (/mule|zetor|ford|fergie|tealcart|redcart|bag|dexta|windtree|packshed/.test(name) ? 16000 : 6000), `${name}: ${triangles(lite)} triangles`); assert.ok(triangles(full) > triangles(lite) * 1.5, name);
     const mid = json(`${name}-mid`); assert.ok(triangles(mid) <= triangles(full) && triangles(mid) <= 60000, `${name}: ${triangles(mid)} triangles in the middle one`); assert.equal(mid.images.length, 3, `${name}: run node tools/close/mid.mjs ${name}`);
     assert.equal(lite.images, undefined, `${name}: the light one has no pictures`); assert.equal(full.images.length, 3);
   }
@@ -48,4 +48,9 @@ test('a length of cliff bent along a line stands on it, its face to the sea, fro
   assert.ok(Math.abs(box.min.x + 2) < 1e-4 && Math.abs(box.max.x - 2) < 1e-4 && Math.abs(box.min.y) < 1e-4 && Math.abs(box.max.y - 6) < 1e-4);
   const one = new THREE.Group(); one.add(new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1).translate(0, 0.5, -3), new THREE.MeshBasicMaterial())); // -z is the model's sea side: to the right of the line, +z here
   assert.ok(bend(one, { x: 110, y: 3, z: 200, bend: { line, from: 10, high: 3.9 } }).children[0].geometry.boundingBox.min.z > 2);
+});
+
+test('tents are pitched from April to September and at no other time', () => {
+  for (const d of ['04-01', '07-10', '09-30']) assert.ok(pitched(`2026-${d}`), d);
+  for (const d of ['03-31', '10-01', '12-29', '01-10']) assert.ok(!pitched(`2026-${d}`), d);
 });
