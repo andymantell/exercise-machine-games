@@ -211,5 +211,7 @@ The list is ordered by the fault times how large the building looks from the nea
 
 **Links.** `#P208` after the page's address opens that photo; `#w232699768` or `#quay-new-grimsby-quay` finds that building or place. The address follows what is open. Opened again, the page goes back to the 3D view as it was left (kept in the browser), so a photo with no place yet opens over the last view.
 
+**Compass.** At the top right (Andy, 2026-12-29). North is always up on the map; in the 3D view the dial turns with the camera, also while lining a photo up, with the way it looks under it (SW 231°). It is the British grid's north, about 3 degrees from true north here.
+
 **Place names.** `page/beaches.js` lists the islands and beaches shown over the map and the 3D view (Andy, 2026-12-29); the Place names button hides them, and on the map every other name too: areas with their counts, buildings, landmarks and sea marks. Their diamonds and rings stay. Names and places
 are OpenStreetMap's, except Par Beach.

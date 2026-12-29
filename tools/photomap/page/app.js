@@ -354,18 +354,26 @@ const reviews = createReviews({
 
 // ---- the 3D view
 let world = null, shown = false, making = null, pinned = false, panned = true;
+// The compass. The map always has north at the top; in the 3D view the dial turns so that its N points north, with the way the camera looks written under it. way: degrees clockwise from north, or null on the map
+let faced;
+function compass(way) {
+  const d = way === null ? null : Math.round(way) % 360; if (d === faced) return; faced = d;
+  $('c-dial').style.transform = `rotate(${-(d ?? 0)}deg)`; $('c-way').hidden = d === null;
+  if (d !== null) $('c-way').textContent = `${['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'][Math.round(d / 45) % 8]} ${d}°`;
+}
 const pins3 = () => world?.show([...(pinned ? map.things.filter((t) => t.h).map((t) => [t.i, gradeOf(t)]) : []), ...new Set(talk.open.map((c) => c.thing).filter(Boolean))].map((x) => (Array.isArray(x) ? x : [x, 'wrong'])));
 async function three(yes, t = sel && thing(sel)) {
   const reach = Math.min(900, Math.max(60, canvas.clientWidth / view.k / 2)); // how much of the map was on show
   shown = yes; $('world').hidden = !yes; canvas.hidden = yes; document.querySelector('.zoom').hidden = yes; $('spot').hidden = yes; lay(null); talk.stop();
   $('three').textContent = yes ? 'Back to the map' : 'See it in 3D'; $('three').classList.toggle('on', yes); spot(false); card(); hint(); draw(); talk.draw();
+  compass(yes ? world?.heading ?? 0 : null);
   if (!yes) return world?.run(false);
   if (!world) {
     const note = $('world').querySelector('#wait') || $('world').appendChild(make('div', { id: 'wait' }));
     making ||= import('./world.js').then((m) => m.createWorld($('world'), { say: (s) => { note.textContent = s; }, onPick: (id, at, point) => { // or the landmark or other place nearest to where it was
       const near = (list, r) => list.map((p) => [Math.hypot(p.c[0] - at[0], p.c[1] - at[1]), p.i]).filter((p) => p[0] < r).sort((a, b) => a[0] - b[0])[0]?.[1];
       const it = id && things.has(id) ? id : (at && (near(map.places.filter((p) => p.big), 15) || near(map.places, 25))) || null; picked = it && point ? { id: it, at: point.map((n) => +n.toFixed(1)) } : null; choose(it);
-    }, onPhoto: openAt, onFrame: () => { if (cur) paintWires(); } }));
+    }, onPhoto: openAt, onFrame: () => { compass(world?.heading ?? 0); if (cur) paintWires(); } }));
     note.textContent = 'Loading the islands';
     try { world = await making; world.names(beachy); } catch (e) { making = null; $('world').querySelectorAll('canvas').forEach((c) => c.remove()); note.textContent = `The 3D view did not start: ${e?.message || 'no answer'}. Go back to the map and try again.`; console.error(e); return; }
     note.remove(); pins3(); hang3();
