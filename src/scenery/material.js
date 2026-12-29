@@ -11,7 +11,7 @@ const VARY = `
 varying vec2 vWall; varying vec2 vFace; varying vec4 vKind;`;
 
 const FRAG = `
-uniform mediump sampler2DArray uStone; uniform vec3 uSkyHorizon; uniform vec3 uSkyTop;
+uniform mediump sampler2DArray uStone; uniform vec2 uTile[TILES]; uniform vec3 uSkyHorizon; uniform vec3 uSkyTop;
 float hash1(float n) { return fract(sin(n * 91.345) * 47453.5453); }
 // 1 inside a box of half size h about 0, softened by a pixel.
 float inBox(vec2 p, vec2 h, vec2 px) { vec2 d = smoothstep(-px, px, h - abs(p)); return d.x * d.y; }
@@ -127,7 +127,7 @@ const PANE = `
           if (o.x > 0.0) { rough = mix(rough, 0.03, o.x); sheen = o.x; vec2 pane = vKind.y > 6.5 ? vec2(s, floor(vFace.x * 20.0 + 0.5)) : floor(vWall / vec2(0.62, 0.8)); tex.ba += (vec2(hash1(pane.x + pane.y * 7.1), hash1(pane.y + pane.x * 3.7 + 2.0)) - 0.5) * 0.02 * o.x; }`;
 
 const STONE = `
-        vec4 tex = texture(uStone, vec3(vWall * 0.25, floor(vKind.x + 0.5)));
+        vec4 tex = texture(uStone, vec3(vWall / uTile[int(vKind.x + 0.5)], floor(vKind.x + 0.5)));
         vec3 stone = vColor.rgb * tex.r * 1.275 * mix(vec3(0.93, 0.98, 1.08), vec3(1.07, 1.01, 0.9), tex.g);
         if (vKind.x < 0.5 || vKind.x > 11.5) stone *= mix(vec3(0.86, 0.96, 1.08), vec3(1.17, 0.98, 0.78), tex.g); // field stone runs from grey through buff to rust`;
 
@@ -162,19 +162,20 @@ const SCANNED = `
           stone = vColor.rgb * tex.r * 1.275 * mix(vec3(0.93, 0.98, 1.08), vec3(1.07, 1.01, 0.9), tex.g); if (layer == ${LAYER.glasshouse}) rough = 0.2;
         }`;
 
-export function sceneryMaterial(env, textures, scans = null) {
+// tiles: the metres across and up that each layer of the textures covers, where that is not 4 (scans.js, lighten).
+export function sceneryMaterial(env, textures, scans = null, tiles = null) {
   const m = scans ? new THREE.MeshStandardMaterial({ vertexColors: true, metalness: 0 }) : new THREE.MeshLambertMaterial({ vertexColors: true });
   if (scans) mirror(m, env);
   const sky = scans ? m.onBeforeCompile : null; if (scans) m.customProgramCacheKey = () => 'scenery scanned';
   const known = scans ? levels(textures) : null;
   m.onBeforeCompile = (s) => {
     sky?.(s);
-    Object.assign(s.uniforms, { uStone: { value: textures }, uSkyHorizon: env.uniforms.uSkyHorizon, uSkyTop: env.uniforms.uSkyTop, ...(scans ? { ...scans, uLevel: { value: known }, uSunDir: env.uniforms.uSunDir } : {}) });
+    Object.assign(s.uniforms, { uStone: { value: textures }, uTile: { value: tiles ?? Array.from({ length: textures.image.depth }, () => new THREE.Vector2(4, 4)) }, uSkyHorizon: env.uniforms.uSkyHorizon, uSkyTop: env.uniforms.uSkyTop, ...(scans ? { ...scans, uLevel: { value: known }, uSunDir: env.uniforms.uSunDir } : {}) });
     s.vertexShader = s.vertexShader
       .replace('#include <common>', `#include <common>\nattribute vec2 face; attribute vec4 kind;${VARY}`)
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvWall = uv; vFace = face; vKind = kind;');
     s.fragmentShader = s.fragmentShader
-      .replace('#include <common>', `#include <common>${VARY}${FRAG}${scans ? SCAN.replaceAll('LAYERS', known.length) : ''}`)
+      .replace('#include <common>', `#include <common>${VARY}${FRAG.replace('TILES', textures.image.depth)}${scans ? SCAN.replaceAll('LAYERS', known.length) : ''}`)
       .replace('#include <color_fragment>', `
 ${scans ? SCANNED : STONE}
         if (vKind.y < 0.5 && vKind.z > 0.5 && (abs(vKind.x - 4.0) < 0.5 || abs(vKind.x - 8.0) < 0.5)) {

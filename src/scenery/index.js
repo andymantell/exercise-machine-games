@@ -21,7 +21,7 @@ import { createPlants } from './plants.js';
 import { carver } from './quays.js';
 import { FEET } from './made/feet.js';
 import { createRocks } from './rocks.js';
-import { loadScans } from './scans.js';
+import { lighten, loadScans } from './scans.js';
 import { createSlabs } from './slabs.js';
 import { BuiltStream } from './stream.js';
 import { LAYER, makeTextures } from './textures.js';
@@ -38,7 +38,8 @@ function geometry(a) { // of a Mesh's arrays()
 export async function createScenery(ctx, geography) {
   const group = new THREE.Group();
   const [buildings, quayFile, walls, plants, ground, stone, slabs] = await Promise.all([file('buildings.json').then((r) => r.json()), file('quays.json').then((r) => r.json()), file('walls.json').then((r) => r.json()), createPlants(ctx, file), groundMaterial(ctx.env), groundMaterial(ctx.env, true), file('slabs.json').then((r) => r.json())]);
-  const rocks = await createRocks(file, stone), marks = makeTextures(), stuff = sceneryMaterial(ctx.env, marks);
+  const rocks = await createRocks(file, stone), marks = makeTextures();
+  const stuff = sceneryMaterial(ctx.env, marks, null, await lighten(marks, LAYER).catch((e) => { console.warn('scenery: walls and roofs stay as drawn', e); return null; }));
   const canvas = ctx.renderer?.domElement;
   const built = new BuiltStream({ files: { buildings, quays: quayFile, walls }, material: stuff, group, tall: () => (canvas?.height || 1080) * (ctx.detail?.finer ?? 1) });
   await built.begin(ctx.year);

@@ -12,17 +12,27 @@ export const SIDE = 1024; // pixels a tile, as in scans.py
 const picture = (data, layers, colorSpace) => Object.assign(new THREE.DataArrayTexture(data, SIDE, SIDE, layers), {
   colorSpace, wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping, magFilter: THREE.LinearFilter, minFilter: THREE.LinearMipmapLinearFilter, generateMipmaps: true, anisotropy: 16, needsUpdate: true });
 
+const work = (message) => new Promise((ok, no) => {
+  const w = new Worker(new URL('./scans-worker.js', import.meta.url), { type: 'module' });
+  w.onmessage = ({ data }) => { w.terminate(); if (data.error) no(new Error(data.error)); else ok(data); };
+  w.onerror = (e) => { w.terminate(); no(new Error(e.message || 'the scans did not load')); };
+  w.postMessage(message);
+});
+const facts = () => fetch(`${base}scans.json`).then((r) => { if (!r.ok) throw new Error(`scans.json: ${r.status}`); return r.json(); });
+
+// The light material's own pictures (textures.js) with the scans brought down into them: the same size and the same one read a pixel, so a phone pays nothing
+// more a frame. Resolves to the metres each layer's tile covers. What is not here stays as drawn: concrete, as its noise weathers all the others, and glasshouses.
+export const LIGHT = ['rubble', 'ashlar', 'limewash', 'render', 'slate', 'pantile', 'sheet', 'boards', 'coursed', 'squared', 'dry']; // as in tools/scenery/light.py
+export async function lighten(textures, LAYER) {
+  const { width, depth } = textures.image, [sizes, { data }] = await Promise.all([facts(), work({ light: { url: new URL(`${base}light.webp`, location.href).href, size: width, rows: LIGHT.map((n) => LAYER[n]), data: textures.image.data } })]);
+  textures.image.data = data; textures.needsUpdate = true;
+  return Array.from({ length: depth }, (_, i) => { const n = LIGHT.find((k) => LAYER[k] === i); return n ? new THREE.Vector2(...sizes[n].size) : new THREE.Vector2(4, 4); });
+}
+
 export async function loadScans(names) {
-  const r = await fetch(`${base}scans.json`); if (!r.ok) throw new Error(`scans.json: ${r.status}`);
-  const facts = await r.json(), here = new URL(base, location.href).href;
-  const { colour, shape } = await new Promise((ok, no) => {
-    const w = new Worker(new URL('./scans-worker.js', import.meta.url), { type: 'module' });
-    w.onmessage = ({ data }) => { w.terminate(); if (data.error) no(new Error(data.error)); else ok(data); };
-    w.onerror = (e) => { w.terminate(); no(new Error(e.message || 'the scans did not load')); };
-    w.postMessage({ names, base: here, side: SIDE });
-  });
+  const [known, { colour, shape }] = await Promise.all([facts(), work({ names, base: new URL(base, location.href).href, side: SIDE })]);
   return {
     uScanColour: { value: picture(colour, names.length, THREE.SRGBColorSpace) }, uScanShape: { value: picture(shape, names.length, THREE.NoColorSpace) },
-    uScanSize: { value: names.map((n) => (n ? new THREE.Vector3(...facts[n].size, facts[n].deep) : new THREE.Vector3())) },
+    uScanSize: { value: names.map((n) => (n ? new THREE.Vector3(...known[n].size, known[n].deep) : new THREE.Vector3())) },
   };
 }
