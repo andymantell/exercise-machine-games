@@ -105,6 +105,14 @@ const SEAHORSE = { helm: [-0.3, 3.2, 8.93 - 8.84, 0, 1], seats: [
   ...[-1.35, -0.8, 0.75, 1.3].map((x) => [x, 1.09, 0.38 - 8.84, 0, 0]),
   ...[5.7, 6.4].map((at) => [-0.85, 2.36, at - 8.84, 1.57, 1]),
 ] };
+// Guiding Star's: on the benches down both sides of her well, facing in, along the slatted seat down the middle, facing out, round the engine box and across the stern; the helmsman stands at the wheel, a little to
+// starboard, as in 2008. The benches are as seen from above with her empty; how high they are is judged
+const GUIDINGSTAR = { helm: [-0.5, 0.3, 11.95 - 7.62, 0, 1], seats: [
+  ...[1.7, 2.25, 2.8, 3.35, 3.9, 4.45, 5.0, 5.55, 6.1, 7.2, 7.75, 8.3, 8.85, 9.4, 9.95].flatMap((at) => [1, -1].map((s) => [(1.3 - 0.018 * (at - 7) ** 2) * s, 0.42, at - 7.62, -1.57 * s, 0])),
+  ...[7.8, 8.35, 8.9, 9.45, 10.0].flatMap((at) => [1, -1].map((s) => [0.3 * s, 0.42, at - 7.62, 1.57 * s, 0])),
+  ...[-0.35, 0.35].map((x) => [x, 0.76, 6.1 - 7.62, Math.PI, 0]),
+  ...[-0.55, 0, 0.55].map((x) => [x, 0.43, 1.05 - 7.62, 0, 0]),
+] };
 const D = (length, beam, draught) => ({ length, beam, draught });
 
 export const FERRIES = [
@@ -180,8 +188,12 @@ export const FERRIES = [
     model: { url: 'models/close/seaquest-lite.glb', fine: 'models/close/seaquest.glb' }, seats: SEAQUEST },
 
   // --- St Mary's Boatmen's Association, wooden launches
-  ferry('guiding-star', 'Guiding Star', 1933, 'Percy Mitchell, Portmellon', STM, 1963, null, D(15.24, 3.32, 0.92), 'guiding-star',
-    [[1963, 1999, 'white, open', 'guiding-star-1963'], [2000, null, 'blue, white band']], [NHS(324), SMBA, SIMPLON], ['liveries.0', 'liveries.1.from']),
+  { ...ferry('guiding-star', 'Guiding Star', 1933, 'Percy Mitchell, Portmellon', STM, 1963, null, D(15.24, 3.6, 0.92), 'guiding-star', [], [NHS(324), SMBA, SIMPLON],
+    ['liveries.0', 'liveries.1.from', 'dims.beam: 3.6 m over her rubbing strakes, read from photographs', 'model: her stern, the forward end of her well, inside her cabin and what is under water'],
+    'The oldest of the launches, for 72 passengers. Drawn as in July 2008 from six photographs of that day, solved together. The register gives her beam as 3.32 m; she measures 3.4 m at the waterline and 3.6 m over her rubbing strakes. How she looked before is not known in any detail.'),
+    model: { url: 'models/close/guidingstar-lite.glb', fine: 'models/close/guidingstar.glb' }, seats: GUIDINGSTAR, liveries: [
+      { from: 1963, to: 1999, name: 'white, open', url: glb('guiding-star-1963') },
+      { from: 2000, to: null, name: 'blue, white band' }] },
   ferry('britannia', 'Britannia', 1944, 'for the Admiralty', STM, 1966, null, D(14.33, 3.4, 0.9), 'britannia',
     [[1966, 1999, 'blue, red line', 'britannia-1967'], [2000, null, 'blue, white band, red line']], [SMBA, HISTORY, SIMPLON], ['dims.beam', 'dims.draught', 'liveries.0', 'liveries.1.from']),
   ferry('surprise', 'Surprise', 1949, null, STM, 1965, null, D(14.29, 3.45, 0.74), 'surprise',
