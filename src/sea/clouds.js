@@ -10,7 +10,7 @@ import { Pass } from './pass.js';
 export const BASE = 650, REACH = 40000, HIGH = 2200; // m: the clouds' base; how far off, and how high, the light among them is known
 
 export const AIR_GLSL = /* glsl */ `
-uniform vec3 uSun; uniform float uSunE, uHaze;
+uniform vec3 uSun, uSunE; uniform float uHaze; // the sun, or by night the moon
 const float RG = 6360e3, RT = 6460e3;
 const vec3 BR = vec3(5.802e-6, 13.558e-6, 33.1e-6); const vec3 OZ = vec3(0.650e-6, 1.881e-6, 0.085e-6);
 const vec3 BM = 3.996e-6 * vec3(0.78, 1.0, 1.28); // haze takes more of the blue than the red (Angstrom's exponent 1.2 or so), which is half of a red sunset

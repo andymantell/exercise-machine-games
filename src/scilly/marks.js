@@ -197,8 +197,7 @@ export function createMarks({ year, env, renderer }) {
         lean.setFromUnitVectors(UP, normal.set(w.nx * 0.7, 1, w.nz * 0.7).normalize());
         b.quaternion.copy(lean).multiply(turn.setFromAxisAngle(UP, (b.position.x * 0.7) % 6.28));
       }
-      const sun = env.uniforms.uSunDir.value.y;
-      points.material.uniforms.uDay.value = Math.max(0, Math.min(1, (sun + 0.05) / 0.3));
+      points.material.uniforms.uDay.value = env.uniforms.uNight ? 1 - env.uniforms.uNight.value : 1;
       points.material.uniforms.uPixel.value = renderer?.getPixelRatio() ?? 1;
       lamps.forEach((l, i) => {
         info[i * 3] = shine(l.rhythm, t + l.late);

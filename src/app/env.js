@@ -2,6 +2,7 @@
 // one change to the sun or the haze reaches the sea, the land and the boats together.
 import * as THREE from 'three';
 import './air.js';
+import './lamps.js';
 import { makeShade } from './shade.js';
 
 export function makeEnv(scene) {
@@ -13,6 +14,9 @@ export function makeEnv(scene) {
     uSkyHorizon: { value: new THREE.Color(0.66, 0.79, 0.9) },
     uFogColor: { value: new THREE.Color(0.66, 0.78, 0.88) },
     uFogDensity: { value: 0.00009 }, // FogExp2's density: about 9 km of clear air
+    uNight: { value: 0 }, // 0 by day to 1 by night, as lamps are lit: by the sun's height alone, whichever of sun and moon uSunDir points to
+    uDark: { value: 0 }, // 0 to 1 as the eye loses its colours, later than lamps are lit
+    uLit: { value: new THREE.Vector4() }, // lit windows: x the share of them, y how bright, z night (app/lamps.js)
     uTide: { value: 0 }, // m above mean sea level; the sea sets this and the next two
     uSurge: { value: null }, uSurgeAt: { value: [new THREE.Vector4(), new THREE.Vector4()] }, // how high the water stands on the rocks (src/sea/wash.js)
   };

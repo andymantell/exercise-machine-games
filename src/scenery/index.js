@@ -11,6 +11,7 @@
 //   settle(camera)        for stills: resolves when all the built things that camera wants are there
 // ctx.year is the year the islands are shown as, today's in the game: what was not built yet, or has gone, is left out. ctx.raceYear, where there is one, is the race menu's, for the launches at their moorings.
 import * as THREE from 'three';
+import { Lamps } from '../app/lamps.js';
 import { createBracken } from './bracken.js';
 import { createClose } from './close.js';
 import { createGrass } from './grass.js';
@@ -47,6 +48,7 @@ export async function createScenery(ctx, geography) {
   const canvas = ctx.renderer?.domElement;
   const built = new BuiltStream({ files: { buildings, quays: quayFile, walls }, material: stuff, group, tall: () => (canvas?.height || 1080) * (ctx.detail?.finer ?? 1) });
   await built.begin(ctx.year);
+  const lamps = new Lamps({ env: ctx.env, ask: (year) => built.ask({ windows: year }), phone: globalThis.matchMedia?.('(pointer: coarse)').matches });
   plants.group.name = 'plants'; rocks.group.name = 'rocks';
   group.add(plants.group, rocks.group, createSlabs(slabs, stone));
   for (const g of [plants.group, rocks.group]) g.traverse((o) => { if (o.isMesh) o.castShadow = o.receiveShadow = true; });
@@ -54,11 +56,12 @@ export async function createScenery(ctx, geography) {
   const stones = geography.setStones && await createStones(ctx); if (stones) { stones.loose = rocks.loose; geography.setStones(stones); group.add(stones.group); }
   geography.setMaterial?.(ground);
   geography.setCarve?.(carver([...quayFile.quays, ...FEET], geography.heightAt));
-  const close = await createClose(ctx, geography.heightAt); group.add(close.group);
+  const close = await createClose(ctx, geography.heightAt); group.add(close.group); lamps.more = close.lights;
   const grass = geography.land && ctx.renderer ? await createGrass(ctx, geography, close.stands.filter((s) => !s.grown)) : null; if (grass) group.add(grass.group);
   const bracken = grass && await createBracken(ctx, geography.heightAt, close.stands, stones); if (bracken) group.add(bracken.group);
   const moored = await createHarbour(ctx, geography.heightAt); group.add(moored.group);
   const lifeboat = await createLifeboat(ctx, geography.heightAt); group.add(lifeboat.group);
+  group.add(lamps.group);
   const kayakers = await createKayakers(ctx, geography.heightAt); // not in the group, as that is what the shadow maps of still things hold
   // The scanned surfaces come once this machine has shown it has power to spare, and go again if it turns out not to.
   let rich = null, richGround = null, asked = null; const hand = !ctx.query?.get('detail') && globalThis.matchMedia?.('(pointer: coarse)').matches; // phones keep the light one: these are 11 MB to fetch and 140 MB on the graphics card
@@ -78,8 +81,8 @@ export async function createScenery(ctx, geography) {
     return want ? asked : null;
   };
   for (const g of [plants.group, rocks.group]) g.updateMatrixWorld = () => {}; // thousands of blocks that never move and stand where they are made
-  return { group, kayakers, moored, plainer: (camera) => stones?.update(camera, 0.7), groundMaterial: ground, buildings: buildings.buildings, settle: (camera) => Promise.all([dress()?.then(dress), built.settle(camera), close.settle(camera), lifeboat.settle(camera), kayakers.settle(camera), moored.settle(camera), bracken?.settle(camera), stones?.settle()]), update: (camera, dt, sea, time) => {
-    dress();
+  return { group, kayakers, lamps, moored, plainer: (camera) => stones?.update(camera, 0.7), groundMaterial: ground, buildings: buildings.buildings, settle: (camera) => Promise.all([dress()?.then(dress), built.settle(camera), close.settle(camera), lifeboat.settle(camera), kayakers.settle(camera), moored.settle(camera), bracken?.settle(camera), stones?.settle()]), update: (camera, dt, sea, time) => {
+    dress(); lamps.update(ctx.renderer, camera, ctx.year, sea?.conditions?.time);
     moored.update(camera, sea, time, ctx.year, ctx.raceYear);
     lifeboat.update(camera, sea, time, ctx.year); kayakers.update(camera, dt, sea, time);
     plants.update(camera); rocks.update(camera, stones); stones?.update(camera);

@@ -7,14 +7,14 @@ import { sunAt } from '../sea/sun.js';
 import { HIGHEST_EVER, LOWEST_EVER } from './scenes.js';
 
 export const LOW = LOWEST_EVER.level, HIGH = HIGHEST_EVER.level;
-const EDGE = -0.83, DUSK = -2.5; // degrees: the sun's middle as its rim leaves the horizon; and as low as it goes here, as there are no stars, moon or lit windows yet
+const EDGE = -0.83; // degrees: the sun's middle as its rim leaves the horizon
 const two = (n) => String(n).padStart(2, '0');
 export const clock = (m) => `${two(Math.floor(m / 60))}:${two(m % 60)}`, minutes = (t) => { const [h, m] = t.split(':').map(Number); return h * 60 + m; };
 
-// The day's light in minutes from midnight: first and last, a little before the sun is up and after it is down, and rise and set.
+// What the slider runs over, in minutes from midnight: the whole of a day and its night; and when the sun rises and sets.
 export function light(date) {
-  const over = (el) => { const up = []; for (let m = 0; m < 1440; m += 5) if (sunAt(date, clock(m)).elevation >= el) up.push(m); return [up[0], up.at(-1)]; };
-  const [first, last] = over(DUSK), [rise, set] = over(EDGE); return { first, last, rise, set };
+  const up = []; for (let m = 0; m < 1440; m += 5) if (sunAt(date, clock(m)).elevation >= EDGE) up.push(m);
+  return { first: 0, last: 1435, rise: up[0], set: up.at(-1) };
 }
 
 export class Weather {
@@ -31,7 +31,7 @@ export class Weather {
 
   get level() { return this.height ?? this.base.tide.level; }
   get minute() { return minutes(this.want().time); }
-  // The time asked for stays through a change of weather, as near as that day's light allows.
+  // The time asked for stays through a change of weather.
   day() { this.light = light(this.base.date); if (this.time) this.time = clock(Math.min(this.light.last, Math.max(this.light.first, minutes(this.time)))); }
   want() {
     const { base, height } = this;

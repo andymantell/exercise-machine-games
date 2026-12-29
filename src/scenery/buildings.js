@@ -3,7 +3,7 @@ import { Mesh } from './mesh.js';
 import { LAYER } from './textures.js';
 import { COVERS, WALLS, lin } from './looks.js';
 import { MADE } from './made/index.js';
-import { Frame, LOOK, Maker } from './parts.js';
+import { Frame, LOOK, Maker, paneSeed } from './parts.js';
 import { trim } from './trim.js';
 import { breaks, corners, roofAt, roofFaces } from './roofs.js';
 
@@ -107,7 +107,7 @@ function wallWithMarks(mesh, { a, b, u0, u1, foot, ya, yb, wall, over, strip, se
       if (pane.kind !== 20) continue; // its frame and glass come later, in one piece
     }
     mesh.poly([[c[0], y0, c[1]], [e[0], y0, e[1]], [e[0], y1, e[1]], [c[0], y1, c[1]]], {
-      ...wall, open: 6, door: STYLES[pane.kind] ? STYLES[pane.kind].split.length + 1 : pane.kind, seed, face: [pane.z - pane.a, pane.y1 - pane.y0],
+      ...wall, open: 6, door: STYLES[pane.kind] ? STYLES[pane.kind].split.length + 1 : pane.kind, seed: Math.floor(pane.kind / 10) === 2 ? seed : paneSeed(pane.a, pane.y0), face: [pane.z - pane.a, pane.y1 - pane.y0],
       uv: (r) => [u0 - pane.a + (Math.hypot(r[0] - c[0], r[2] - c[1]) > (u1 - u0) / 2 ? u1 - u0 : 0), r[1] - pane.y0],
     });
   }

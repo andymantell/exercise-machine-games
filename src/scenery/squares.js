@@ -6,6 +6,7 @@ import { addLandmarks } from './landmarks.js';
 import { Mesh } from './mesh.js';
 import { addQuays, quaysOf } from './quays.js';
 import { addWall } from './walls.js';
+import { windowsOf } from './windows.js';
 
 export const CLOSE = 62.5, NEAR = 250, WIDE = 1000; // m: a side of the squares things are built in: beside the eye, near it, and far off
 export const FAR = 0, PLAIN = 1, DETAIL = 2; // levels of detail (addBuilding)
@@ -17,7 +18,7 @@ const stands = (row, year) => !((row[1] && year < row[1]) || (row[2] && year >= 
 export class Squares {
   // The files buildings.json, quays.json and walls.json, read.
   constructor({ buildings, quays, walls }) {
-    this.quays = quays; this.rows = {};
+    this.quays = quays; this.rows = {}; this.all = buildings.buildings;
     const corner = (r) => [(r[3] + r[11][0]) / 10, (r[4] + r[11][1]) / 10], post = (w) => [w[1] / 10, w[2] / 10];
     this.faced = walls.walls.filter((w) => w[0] === 1);
     for (const side of [CLOSE, NEAR, WIDE]) this.rows[side] = sort(buildings.buildings, side, corner);
@@ -41,6 +42,9 @@ export class Squares {
     const on = (side) => [...new Set([...this.special(side, year).keys(), ...[...this.rows[side]].filter(([, rows]) => rows.some((r) => stands(r, year))).map(([k]) => k)])];
     return { built: { [CLOSE]: on(CLOSE), [NEAR]: on(NEAR), [WIDE]: on(WIDE) }, field: [...this.fields.keys()] };
   }
+
+  // Every window of a year (windows.js), for the light out of them.
+  windows(year) { return windowsOf(this.all, year); }
 
   // kind 'built' or 'field'
   build({ kind, key, side, level, year }) {

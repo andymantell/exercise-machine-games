@@ -17,6 +17,8 @@ export const LOOK = {
 const GLASS = { layer: LAYER.render, color: lin(0xffffff) };
 const PAINTED = 6, PANE = 7; // kinds of opening in material.js
 
+export const paneSeed = (u, y) => Math.abs(Math.round(u * 7 + y * 13)) & 255; // a number of a window's own, the same at every level of detail: whether it is lit goes by it (material.js)
+
 export class Frame {
   // x, z: where u and o are nothing. (tx, tz) along the wall; out is to its right hand as seen from above with north up... see `n`.
   constructor(x, z, tx, tz) { const l = Math.hypot(tx, tz); this.x = x; this.z = z; this.t = [tx / l, tz / l]; this.n = [-tz / l, tx / l]; }
@@ -80,7 +82,7 @@ export class Maker {
   // equal lights, or { split: where the uprights stand (0..1), vent: where each light has a bar (0..1 up, 0 for none), grid: [across, up] small panes }.
   window(f, o, { u0, u1, y0, y1, style = 'cross', frame = 0.065, look = LOOK.white }) {
     const own = typeof style === 'object', lights = own ? style.split.length + 1 : typeof style === 'number' ? style : { cross: 2, pair: 2, tall: 1, one: 1, door: 2 }[style], bar = style === 'cross' || style === 'tall' ? y0 + (y1 - y0) * 0.6 : 0;
-    const pane = (kind, door) => ({ ...GLASS, open: kind, door, seed: Math.abs(Math.round(u0 * 7 + y0 * 13)) & 255, face: [u1 - u0, y1 - y0], uv: (p) => [(p[0] - f.x) * f.t[0] + (p[2] - f.z) * f.t[1] - u0, p[1] - y0] });
+    const pane = (kind, door) => ({ ...GLASS, open: kind, door, seed: paneSeed(u0, y0), face: [u1 - u0, y1 - y0], uv: (p) => [(p[0] - f.x) * f.t[0] + (p[2] - f.z) * f.t[1] - u0, p[1] - y0] });
     const quad = [[u0, o, y0], [u1, o, y0], [u1, o, y1], [u0, o, y1]];
     if (this.level < 2) { this.flat(f, quad, [0, 1, 0], pane(PAINTED, (bar ? 10 : 0) + lights)); return; }
     this.flat(f, quad, [0, 1, 0], pane(PANE, style === 'door' ? 1 : 0));
