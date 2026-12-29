@@ -25,6 +25,14 @@ swap('opaque_fragment', 'gl_FragColor =', `if ( any( equal( floatBitsToUint( out
 outgoingLight = clamp( outgoingLight, 0.0, ${MOST.toFixed(1)} );
 gl_FragColor =`);
 
+// Things in shade are held a little nearer to things in the sun than ACES has them, whose dark end is made for film: a camera opens its shadows so, and the eye does more.
+export const LIFT = { most: 0.9, over: 0.16 }; // up to 1.9 times as bright, falling away by a third with every `over` of light. The photo button does the same (photo/trace.js); the water, set by photographs as it was, does not
+swap('tonemapping_pars_fragment', 'color *= toneMappingExposure / 0.6;', `color *= toneMappingExposure;
+#ifndef PLAIN_TONE
+color *= ( 1.0 + ${LIFT.most.toFixed(2)} * exp( - dot( color, vec3( 0.2126, 0.7152, 0.0722 ) ) / ${LIFT.over.toFixed(3)} ) );
+#endif
+color /= 0.6;`);
+
 // From the sky just above the horizon, `row` of n colours round from north by east (as sky.js maps it), split into an even part, returned, and what glows.
 export function fit(row, n, sun) {
   const flat = Math.hypot(sun.x, sun.z) || 1e-6, even = [0, 0, 0]; let sg = 0, sgg = 0; const g = [];
