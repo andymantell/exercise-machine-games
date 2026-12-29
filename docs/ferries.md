@@ -97,6 +97,26 @@ There are two files. `model.url` is the light one, 16,000 triangles, drawn every
 104,000 triangles, and takes its place within reach of the eye on a machine with power to spare (`src/boats/load.js`).
 A livery with files of its own names both, `url` and `fine`. Such a boat may say where her people are herself: `seats`, see `src/boats/schema.js`.
 
+## Star of Life, the boat ambulance
+
+11.4 m, built by Alnmaritec and new in 2003, for a technician and a coxswain ([ukemergency](https://www.ukemergency.co.uk/?p=3227)). Made by `tools/close/star.py` from six photographs solved together
+(four of [May 2011](https://www.ukemergency.co.uk/?p=3227), Geograph [2373517](https://www.geograph.org.uk/photo/2373517) of April 2011 and [July 2012](https://www.flickr.com/photos/nickkaye/7902353062)), within about 2 cm of one another, port and starboard alike to 4 cm.
+Her first colours are from the maker's photograph (nauticexpo.com, product 23862-95982), Geograph [305054](https://www.geograph.org.uk/photo/305054) of June 2006 and [July 2008](https://www.simplonpc.co.uk/Scilly2008.html). Geograph [3095433](https://www.geograph.org.uk/photo/3095433) of November 2011 and [5849645](https://www.geograph.org.uk/photo/5849645) of June 2018 show her at her buoy.
+`python3 star.py photos A` draws her from where a photograph was taken, `star.py old photos H` in her first colours.
+
+| Years | Colours |
+|---|---|
+| 2003 to ≈2009 (`star.py old`) | Yellow over a green hull, green chequers, AMBULANCE along her side. Photographs from 2003 to July 2008 |
+| ≈2010 on | All yellow, green blocks along the roof. Photographs from April 2011 |
+
+Guessed: the year of the change, how deep she sits, and what is inside. New in 2003 she had a higher rail at her bow and a metal gate in her side, both gone by 2006 and not drawn.
+
+**Where she is** (`src/boats/ambulance/`). She lies to a cylindrical buoy off St Mary's Quay, head to wind. The map references of the photographs agree to about 35 m; the place within that is ours, chosen clear of the ships and Lyonesse Lady.
+The buoy is orange until 2009 and yellow after, as photographed in 2008 and 2011.
+In three training rows out of ten, she slips and goes to a patient on St Agnes or at Carn Near, Tresco, at 22 knots with her blue light on, and is home some twenty minutes after. In a race she stays at her buoy. She keeps to one side of gigs and launches and slows as she passes.
+Her maker's figure is up to 25 knots. Ours, not history: how often she is called, where to, how long she stays, and how she lies at the island quays. Not known, so not drawn: where she lands a patient at St Mary's.
+For testing: `?ambulance=agnes` or `carn` calls her at once, `&ambat=200` starts 200 s into it, `?ambulance=off` leaves her out.
+
 ## The people aboard
 
 They are not in the models. `board(boat, year, { seed, full, towards, cheer })` in `src/boats/ferries/passengers.js`
