@@ -264,46 +264,7 @@ def guiding_star(modern=True):
     return b
 
 
-def britannia(modern=True):
-    """A 45 ft Admiralty launch: high straight bow, knuckle rubber low on her side, square transom."""
-    H = Hull(14.33, 3.4, .52,
-             sheer=[(0, 1.16), (.2, 1.06), (.45, 1.05), (.7, 1.22), (.85, 1.45), (1, 1.80)],
-             strake=[(0, .93), (.2, .83), (.45, .82), (.7, .98), (.85, 1.20), (1, 1.52)],
-             rake=.30, foot=.35, transom=.22,
-             form=dict(deck=[(0, .84), (.12, .92), (.3, .985), (.48, 1), (.65, .965), (.8, .80), (.9, .55), (.96, .30), (1, .03)]))
-    H.keel, H.stemhead = .9, .12
-    b = Boat(H); M = b.M
-    H.skin(M, boot=.05)
-    fore, aft, sole = .80, .10, .03
-    decks(b, fore, aft, sole, drop=.05)
-    well(b, aft, fore, sole, ribs=.45, mid='thwarts')
-    H.bar(M, 'strake', H.sheer if modern else H.strake, .0, .995, (.06, .075), round_=True, transom=False)
-    H.bar(M, 'rail', None, 0, .995, (.03, .06), inner=.14, transom=True)
-    H.bar(M, 'hull', lambda s: .42 + .32 * max(0, s - .3) ** 1.4, .01, .97, (.05, .08), round_=True)
-    for sd in (1, -1): post(M, (sd * .9, H.sheer(.05) - .05, b.z(.05)), .3, .065, '#a3232a')
-    post(M, (0, H.sheer(.93) - .05, b.z(.93)), .36, .065, '#a3232a')
-    if modern:
-        # console and a small glass screen to port, radar on a pole
-        z = b.z(.80)
-        M.box((.55, 1.42, z - .02), (.75, .3, .4), 'rail'); windscreen(b, .815, 1.75, .34, H.sheer(.81) - .02, 'inside', wing=.3)
-        wheel(b, (.45, 1.1, z - .36)); scilly_mast(b, (.0, 1.4, z + .1), 1.35, 'rail')
-        liferaft(M, (0, 1.62, b.z(.055)), 1.35, .31, 1.12)
-        fenders(b, (.12, .22, .33, .44, .56, .74), .13); fenders(b, (.64,), .14, '#e4575a')
-        flagstaff(b, h=1.35, lean=.35, x=.62)
-        for x, zz in ((.0, .35), (.0, .6)): M.tube([(x, .5, b.z(zz)), (x, 1.75, b.z(zz))], .018, BLACK, 5)
-        for q, w in ((.0, 1),):
-            M.box((0, 1.05, H.z(0, 1.05) - .008), (.78, .19, .02), WHITE); flat_text(M, 'BRITANNIA', .15, '#a3232a', SANS, (0, 1.05, H.z(0, 1.05) - .02), (-1, 0, 0), (0, 1, 0))
-        lifebuoy(M, (.2, .62, b.z(.62)), 'y')
-    else:
-        windscreen(b, .815, 1.8, .5, H.sheer(.81) - .02, 'strake'); wheel(b, (.45, 1.15, b.z(.80) - .42))
-        flagstaff(b)
-        for s in (.3, .55): tyre(M, H, s, 1); tyre(M, H, s, -1)
-        lifebuoy(M, (0, 1.18, b.z(.05)), 'y')
-    for sd in (1, -1): H.text(M, 'BRITANNIA', .935, 1.48, .17, '#a3232a' if modern else WHITE, SANS, sd, 1.05, H.strake)
-    return b
-
-
-def surprise(modern=True):
+def surprise():
     H = Hull(14.29, 3.45, .55,
              sheer=[(0, 1.13), (.2, 1.08), (.36, 1.10), (.41, 1.18), (.50, 1.60), (.6, 1.72), (.8, 1.92), (1, 2.18)],
              strake=[(0, 1.05), (.2, 1.02), (.38, 1.06), (.5, 1.14), (.7, 1.34), (.85, 1.56), (1, 1.84)],
@@ -323,47 +284,9 @@ def surprise(modern=True):
     for sd in (1, -1): post(M, (sd * .9, H.sheer(.04) - .06, b.z(.05)), .26, .05, 'rail')
     lifebuoy(M, (.45, 2.95, b.z(.62)), 'y'); lifebuoy(M, (-.45, 2.95, b.z(.68)), 'y')
     aerial(M, (.6, 2.85, b.z(.6)), 1.9)
-    if modern:
-        scilly_mast(b, (0, 2.86, b.z(.63)), 1.25, WHITE)
-        liferaft(M, (0, 1.60, b.z(.10)), 1.35, .31, 1.1)
-        fenders(b, (.12, .52), .17, '#ea5648'); fenders(b, (.82,), .21, '#ef5a5f')
-        for s in (.27, .33, .39):
-            for sd in (1, -1): sausage(M, H, s, sd, '#23346e', .2, .5, .08)
     flagstaff(b)
     for sd in (1, -1):
         H.text(M, 'SURPRISE', .905, 1.80, .24, '#b3262c', SERIF, sd, 1.08, H.strake)
-    return b
-
-
-def sea_king(modern=True):
-    H = Hull(17.37, 4.1, .6,
-             sheer=[(0, 1.06), (.2, .98), (.45, .98), (.65, 1.12), (.82, 1.42), (1, 1.86)],
-             strake=[(0, .88), (.2, .80), (.45, .80), (.65, .92), (.82, 1.19), (1, 1.56)],
-             rake=.42, foot=.7, transom=.62,
-             form=dict(deck=[(0, .70), (.12, .86), (.3, .98), (.48, 1), (.65, .97), (.8, .84), (.9, .62), (.96, .37), (1, .03)]))
-    H.keel, H.stemhead = 1.0, .10
-    b = Boat(H); M = b.M
-    H.skin(M, boot=lambda s: .06 + .14 * s ** 2)
-    fore, aft, sole = .845, .11, -.05
-    decks(b, fore, aft, sole, drop=.03, face='panel')
-    well(b, aft, fore, sole, front='panel')
-    H.bar(M, 'strake', None, .80, .995, (.06, .10), round_=True)
-    H.bar(M, 'rail', None, 0, .995, (.05, .07), inner=.15, transom=True)
-    windscreen(b, .865, 2.5, .62, H.sheer(.86) - .02, 'seat', rake=.2, wing=1.15, taper=.86)
-    wheel(b, (.5, 1.1, b.z(.845) - .3))
-    post(M, (0, H.sheer(.935) - .04, b.z(.935)), .3, .06, 'rail', square=False)
-    rope_coil(M, (.35, H.sheer(.91) + .03, b.z(.91)), .26)
-    for sd in (1, -1):
-        for s in (.16, .5): post(M, (sd * (H.deck(s) - .08), H.sheer(s), b.z(s)), .5 if s > .4 else .3, .03 if s > .4 else .05, 'seat')
-    flagstaff(b, x=.7)
-    lifebuoy(M, (0, .62, b.z(.62)), 'y')
-    if modern:
-        liferaft(M, (0, 1.50, b.z(.06)), 1.5, .34, 1.03)
-        M.tube([(0, 1.4, b.z(.868)), (0, 3.0, b.z(.868))], .03, '#6b625a', 7); M.box((0, 2.55, b.z(.868)), (.8, .04, .04), WHITE); aerial(M, (0, 3.0, b.z(.868)), .9)
-        fenders(b, (.13, .34, .66), .15); fenders(b, (.52, .60, .72), .15, '#e9a02c')
-    else:
-        for s in (.3, .55): tyre(M, H, s, 1); tyre(M, H, s, -1)
-    for sd in (1, -1): H.text(M, 'SEA KING', .935, 1.48, .22, '#b3262c', SERIF, sd, 1.08, H.strake, .15)
     return b
 
 
@@ -626,40 +549,6 @@ def lily_of_laguna_1990s():
     return b
 
 
-def commodore_brown():
-    """The later Commodore of St Martin's: Andy knows her by this name, and so did a Scilly writer who met her at
-    Falmouth in 2010. Seen at the races in 1994 and through the 1990s with her varnished house. Lines measured off the
-    Falmouth picture. No photograph shows her name on her bow, so it is on her stern only, which is a guess."""
-    H = Hull(14.3, 3.9, .55,
-             sheer=[(0, 1.02), (.2, .95), (.42, .98), (.50, 1.06), (.57, 1.32), (.7, 1.48), (.85, 1.70), (1, 2.02)],
-             strake=[(0, .86), (.2, .79), (.42, .81), (.57, .88), (.7, 1.0), (.85, 1.17), (1, 1.42)], rake=.14, foot=.5, transom=.35)
-    H.keel, H.stemhead = .95, .12
-    b = Boat(H); M = b.M
-    H.skin(M, boot=.05)
-    fore, aft, sole = .60, .085, .04
-    decks(b, fore, aft, sole, drop=.05)
-    well(b, aft, fore, sole)
-    H.bar(M, 'strake', H.strake, .004, .995, (.05, .075), round_=True, transom=True)
-    H.bar(M, 'hull', lambda s: .42 + .10 * max(0, s - .3), .12, .56, (.04, .07), round_=True, n=24)  # the rubbing piece on her quarter
-    H.bar(M, 'rail', None, 0, .995, (.05, .07), inner=.14, transom=True)
-    open_house(b, b.z(.555), b.z(.80), 1.42, 1.12, 1.24, 1.56, 2.62, mats=('wood', 'wood', 'wood'), rake=.42, tumble=.13, hood=.50, wing=.34, camber=.07, split=.42,
-               side=lambda W, h: [[(W * .06, h * .22), (W * .40, h * .27), (W * .40, h * .86), (W * .06, h * .86)], [(W * .45, h * .28), (W * .76, h * .33), (W * .76, h * .86), (W * .45, h * .86)],
-                                  [(W * .81, h * .34), (W * .97, h * .37), (W * .97, h * .86), (W * .81, h * .86)]])
-    for sd in (1, -1): M.tube([(sd * .95, 2.70, b.z(.55)), (sd * .84, 2.70, b.z(.74))], .02, 'wood', 5)  # grab rails
-    M.box((0, 2.80, b.z(.70)), (.34, .16, .34), WHITE); radar(M, (0, 2.95, b.z(.70)), .3)
-    M.tube([(.25, 2.66, b.z(.665)), (.25, 3.85, b.z(.665) - .30)], [.05, .035], 'wood', 6); M.box((.25, 3.5, b.z(.665) - .2), (.5, .03, .03), 'wood')
-    aerial(M, (-.5, 2.68, b.z(.63)), 1.8)
-    post(M, (0, H.sheer(.945) - .05, b.z(.945)), .3, .055, '#6b4a30')
-    for sd in (1, -1): post(M, (sd * .95, H.sheer(.05) - .05, b.z(.05)), .28, .055, '#6b4a30')
-    rope_coil(M, (.35, H.sheer(.9) - .02, b.z(.9)))
-    flagstaff(b)
-    fenders(b, (.12, .32), .14, '#d9402f'); fenders(b, (.66,), .2, '#d9402f')
-    for sd in (1, -1):
-        sausage(M, H, .48, sd, WHITE, .4, .6, .1)
-    flat_text(M, 'COMMODORE', .15, WHITE, SANS, (0, .62, H.z(0, .62) - .012), (-1, 0, 0), (0, 1, 0), 1.1)
-    return b
-
-
 def pale_blue_launch():
     """Another regular of the late 1990s photographs (1997 and after) whose yellow name board can't be read: pale blue,
     black and red mouldings, a white house open at the back."""
@@ -752,34 +641,6 @@ K50 = dict(deck=[(0, .90), (.06, .955), (.2, .99), (.45, 1), (.65, .985), (.8, .
            flat=[(0, .84), (.3, .86), (.5, .86), (.7, .74), (.85, .55), (1, .5)])
 
 
-def k50(strake, stern=1.62):
-    H = Hull(15.0, 4.95, .62, sheer=[(0, stern), (.25, 1.56), (.5, 1.58), (.7, 1.75), (.85, 2.02), (1, 2.45)],
-             strake=strake, rake=1.35, foot=.6, transom=.08, form=K50, stem=.05)
-    H.keel, H.stemhead = 1.05, .0
-    b = Boat(H); H.skin(b.M, boot=lambda s: .10 + .10 * s ** 2, n=50)
-    return b
-
-
-def k50_well(b, fore, sole=.52, aft=.0, mid='slats'):
-    """The deep white well. The GRP inner moulding runs right forward past the house, with the sole at one level."""
-    H, M = b.H, b.M
-    H.floor(M, fore, .985, 0, 'deck', .12, 12, 0, .62)
-    H.inside(M, fore, .992, H.sheer(fore) - .75, th=.10, n=16)
-    H.bulkhead(M, fore, sole, H.sheer(fore) - .62, 'inside', -1, .12)
-    H.bulkhead(M, .018, sole, H.sheer(0), 'inside', 1, .1)
-    H.floor(M, 0, .02, 0, 'inside', .02, 2, 0, .0)
-    well(b, .018, fore, sole, mid=mid, soles='sole')
-
-
-def rails(b, s0, s1, h=.32, n=7, inset=.12):
-    H, M = b.H, b.M
-    for sd in (1, -1):
-        P = lambda s, y: V(sd * (H.deck(s) - inset), H.sheer(s) + y, H.z(s, H.sheer(s)))
-        S = [lerp(s0, s1, i / 16) for i in range(17)]
-        M.tube([P(S[0], .02), *[P(s, h) for s in S], P(S[-1], .02)], .019, STEEL, 6)
-        for i in range(1, n): s = lerp(s0, s1, i / n); M.tube([P(s, 0), P(s, h)], .014, STEEL, 5, False)
-
-
 def pulpit(b, s0, h=.5, n=5):
     H, M = b.H, b.M
     P = lambda s, sd, y: V(sd * max(H.deck(s) - .1, .0), H.sheer(s) + y, H.z(s, H.sheer(s)) - .08)
@@ -840,192 +701,6 @@ def ring(outline):
     return outline if a < 0 else outline[::-1]
 
 
-def bus(b, s, y, mat=WHITE): pass
-
-
-def kingfisher():
-    b = k50([(0, .98), (.3, .96), (.6, 1.04), (.8, 1.28), (1, 1.80)])
-    H, M = b.H, b.M
-    k50_well(b, .74)
-    H.bar(M, 'rail', None, 0, .995, (.09, .13), inner=.12, round_=False, transom=True)
-    H.bar(M, 'rail', lambda s: .33 + .1 * s ** 2, .0, .74, (.08, .12), round_=True)
-    y0 = H.sheer(.76) - .62
-    z1, z0 = b.z(.835, 2), b.z(.675, 2)
-    out = grp_house(b, z0, z1, 1.08, .52, 3.28, front=2, lean=.22, sill=.60, foot=H.sheer(.74) - .60, well_to=b.z(.74, 1))
-    o = ring(grow(out, .16))
-    slab(M, o, 3.28, 3.44, 'roof', camber=.06, under='cabin_in')
-    M.box((0, 3.36, max(p[1] for p in o) + .01), (1.35, .12, .02), WHITE); flat_text(M, 'KINGFISHER of ST. MARYS', .085, '#2d5f9e', SANS, (0, 3.36, max(p[1] for p in o) + .02), (1, 0, 0), (0, 1, 0))
-    b.helm = [.35, 1.2, z1 - .9, 0, 1]
-    M.box((0, 3.6, z0 + .3), (.9, .16, .6), '#d9752c', bevel=.04)
-    M.box((0, 3.62, z1 - .75), (.7, .22, .35), WHITE); radar(M, (0, 3.82, z1 - .75), .3); M.tube([(0, 3.9, z1 - .75), (0, 4.4, z1 - .75)], .02, WHITE, 6)
-    for x in (.95, -.95): aerial(M, (x, 3.45, z0 + .5), 1.9)
-    # stern platform and its rails
-    M.box((0, .28, b.z(0, .3) - .42), (3.6, .1, .8), WHITE)
-    for x in (-1.7, -.6, .6, 1.7): M.tube([(x, .33, b.z(0, .3) - .78), (x, 1.2, b.z(0, .3) - .78)], .018, STEEL, 5)
-    for y in (.8, 1.2): M.tube([(-1.7, y, b.z(0, .3) - .78), (1.7, y, b.z(0, .3) - .78)], .018, STEEL, 5)
-    for sd in (1, -1):
-        for s in (.06, .22, .5, .62): post(M, (sd * (H.deck(s) - .1), H.sheer(s), b.z(s)), .2, .05, '#8d8a80')
-        for k in range(6): p = H.at(.08 + k * .075, .70, sd, .008); M.box((p.x, p.y, p.z), (.012, .2, .3), '#7fb4dc')
-        H.text(M, 'KINGFISHER of ST. MARYS', .865, 1.63, .21, '#dfe8f0', SANS, sd, 1.0, H.strake)
-    flagstaff(b, x=.4)
-    return b
-
-
-def sapphire():
-    b = k50([(0, 1.60), (.5, 1.56), (.8, 1.9), (1, 2.43)])
-    H, M = b.H, b.M
-    k50_well(b, .74)
-    H.bar(M, 'strake', lambda s: H.sheer(s) - .08, 0, .995, (.08, .12), round_=True, transom=True)
-    H.bar(M, 'rail', None, 0, .99, (.05, .05), inner=.24, transom=True)
-    H.bar(M, 'strake', lambda s: .34 + .14 * s ** 2, .0, .72, (.08, .12), round_=True)
-    z1, z0 = b.z(.835, 2), b.z(.665, 2)
-    out = grp_house(b, z0, z1, 1.42, .52, 3.22, front=5, lean=-.26, sill=.60, foot=H.sheer(.74) - .60, well_to=b.z(.74, 1))
-    o = ring(grow(out, .3))
-    slab(M, o, 3.22, 3.40, 'roof', camber=.10, under='cabin_in')
-    flat_text(M, 'SAPPHIRE', .13, '#dfe3ea', SERIF, (0, 3.31, max(p[1] for p in o) + .015), (1, 0, 0), (0, 1, 0), 1.1)
-    b.helm = [.4, 1.2, z1 - .95, 0, 1]
-    for x, z in ((.9, z0 + .5), (-.9, z0 + .5), (0, z1 - .35)): lifebuoy(M, (x, 3.56, z), 'y')
-    zm = z0 + .75
-    for x in (-.22, .22): M.tube([(x, 3.45, zm), (x * .4, 4.75, zm - .1)], .035, WHITE, 6)
-    M.box((0, 4.15, zm + .2), (.5, .04, .5), WHITE); radar(M, (0, 4.27, zm + .25), .3); M.box((0, 4.78, zm - .1), (.9, .04, .05), WHITE)
-    for x in (-.4, .4): aerial(M, (x, 4.8, zm - .1), 1.5, (x * .4, 0))
-    M.box((-.55, 3.56, z0 + .12), (.6, .22, .34), WHITE, bevel=.05)
-    rails(b, .03, .60, .28); pulpit(b, .82, .42)
-    for sd in (1, -1):
-        for s in (.10, .16, .23, .30, .37, .44, .52, .60, .68): p = H.at(s, .98 + .3 * s, sd, .006); M.box((p.x, p.y, p.z), (.02, .05, .34), '#cfd2d8', math.atan2(H.at(s + .01, 1).x * sd - H.at(s - .01, 1).x * sd, .3))
-        H.text(M, 'SAPPHIRE', .875, 1.80, .23, '#d9dde6', SERIF, sd, 1.15, H.sheer)
-    flagstaff(b, x=.3, up=.05)
-    return b
-
-
-def flybridge(b, name, words, z0, z1, w, roof_y, fly_h, font, canopy, sub=None, name_at=.88, name_size=.34, longer=0.0, band=None, fore=.6):
-    H, M = b.H, b.M
-    side = lambda W, h: [rect(.1 + k * (W - .12) / 5, h * .58, (k + 1) * (W - .12) / 5, h - .12) for k in range(5)]
-    out = grp_house(b, z0, z1, w, .52, roof_y, front=5, lean=.16, side=side, sill=.58, foot=H.sheer(.80) - .60, well_to=b.z(fore, 1))
-    o = grow(out, .10)
-    slab(M, ring(o), roof_y, roof_y + .06, 'roof', under='cabin_in')
-    # The coaming of the upper steering position: flares in, long and low
-    base = [(x, roof_y + .06, z) for x, z in o]
-    za = min(p[1] for p in o) + .15 - longer
-    up = [(x * .82, roof_y + fly_h * (1 if z > (z0 + z1) / 2 else .82), z - .42 if z > z1 - 1 else z + .1) for x, z in o]
-    for i in range(5):
-        a, c = base[i], base[i + 1]
-        wall(M, (c, a, up[i], up[i + 1]), [], 'roof', 'cabin_in', th=.05)
-    fz = lambda t: V(0, lerp(base[2][1], up[2][1], t), lerp(base[2][2], up[2][2], t))
-    n = V(0, -(up[2][2] - base[2][2]), up[2][1] - base[2][1])
-    flat_text(M, words, .30, '#e8eaee', font, fz(.60) + V(0, 0, .015), (1, 0, 0), fz(1) - fz(0))
-    if sub: flat_text(M, sub, .14, '#e8eaee', font, fz(.2) + V(0, 0, .015), (1, 0, 0), fz(1) - fz(0))
-    if band:
-        for i in (0, 4):
-            a, c, d, e = [Vector(p) for p in (base[i], base[i + 1], up[i + 1], up[i])]
-            q = [a.lerp(e, .30), c.lerp(d, .30), c.lerp(d, .42), a.lerp(e, .42)]
-            nn = (q[1] - q[0]).cross(q[3] - q[0]).normalized() * .006
-            M.poly([[p + nn for p in q]], band, nn)
-    # smoked screen round the front of it
-    for i in (1, 2, 3):
-        a, c = Vector(up[i]), Vector(up[i + 1])
-        M.poly([[a, c, c + V(0, .24, .08), a + V(0, .24, .08)]], 'glass', V(0, .2, 1))
-        M.tube([a + V(0, .24, .08), c + V(0, .24, .08)], .014, STEEL, 5)
-    b.helm = [.4, roof_y + .08, z1 - 1.15, 0, 1]
-    M.box((.4, roof_y + .55, z1 - .72), (.8, .8, .3), 'cabin_in')
-    # awning aft of the house, on two legs
-    if canopy:
-        M.box((0, roof_y + .03, z0 - canopy / 2), (2 * w * .95, .05, canopy), 'roof')
-        for sd in (1, -1): M.tube([(sd * w * .9, .9, z0 - canopy + .08), (sd * w * .9, roof_y, z0 - canopy + .08)], .025, STEEL, 6)
-    # arch with radar and aerials
-    za, ya = z0 + .55, roof_y + .06
-    for sd in (1, -1):
-        for d in (0, .45): M.tube([(sd * w * .82, ya + fly_h * .5, za + d), (sd * w * .66, ya + 1.75, za + .3)], .022, STEEL, 6)
-        lifebuoy(M, (sd * w * .86, ya + .75, za - .1), 'x', base='#e0532f')
-    M.box((0, ya + 1.77, za + .3), (w * 1.4, .04, .3), WHITE); radar(M, (0, ya + 1.95, za + .3), .3)
-    for x in (-.8, .8): aerial(M, (x, ya + 1.8, za + .3), 1.7)
-    rails(b, .03, .52, .26); pulpit(b, .80, .45)
-    for sd in (1, -1):
-        for s in (.08, .13, .19, .26, .33, .40, .48): p = H.at(s, 1.02 + .2 * s, sd, .006); M.box((p.x, p.y, p.z), (.02, .05, .26), '#c4c8cc')
-        for s in (.05, .52): post(M, (sd * (H.deck(s) - .12), H.sheer(s), b.z(s)), .2, .055, '#6d3b26')
-    flagstaff(b, x=.3, up=.05)
-
-
-def osprey():
-    b = k50([(0, 1.18), (.3, 1.10), (.6, 1.14), (.8, 1.38), (1, 1.86)])
-    H, M = b.H, b.M
-    k50_well(b, .62)
-    H.bar(M, 'rail', None, 0, .995, (.09, .12), inner=.16, transom=True)
-    H.bar(M, 'rail', lambda s: .32 + .14 * s ** 2, .0, .70, (.08, .12), round_=True)
-    flybridge(b, 'OSPREY', 'Osprey', b.z(.565, 2), b.z(.84, 2), 1.55, 2.95, .95, SANS, 1.5, 'of St Mary\'s', band='#d9dce2', fore=.62)
-    for sd in (1, -1): H.text(M, 'Osprey', .865, 1.80, .40, '#1d2140', SANS, sd, 1.0, H.strake)
-    fenders(b, (.70,), .22, '#e9a02c', (1,))
-    for sd in (1, -1): sausage(M, H, .012, sd, '#24379a', .55, .8, .17)
-    return b
-
-
-def meridian():
-    b = k50([(0, 1.60), (.5, 1.56), (.8, 1.9), (1, 2.43)])
-    H, M = b.H, b.M
-    k50_well(b, .58)
-    H.bar(M, 'strake', None, 0, .995, (.09, .12), inner=.16, transom=True)
-    H.bar(M, 'strake', lambda s: .32 + .14 * s ** 2, .0, .78, (.08, .12), round_=True)
-    flybridge(b, 'MERIDIAN', 'Meridian', b.z(.515, 2), b.z(.845, 2), 1.55, 2.95, .95, ITALIC, 1.2, fore=.58)
-    for sd in (1, -1): H.text(M, 'Meridian', .87, 1.78, .34, '#e6e9e4', ITALIC, sd, 1.0, H.sheer)
-    n = 0
-    for x in (-.6, 0, .6): b.seats.append([x, 3.45, b.z(.555, 2) + .35, 0, 0])
-    M.box((0, 3.43, b.z(.555, 2) + .33), (1.9, .05, .4), 'seat')
-    return b
-
-
-def seahorse():
-    H = Hull(17.68, 5.0, .7, sheer=[(0, 1.62), (.25, 1.55), (.5, 1.62), (.75, 1.95), (1, 2.42)],
-             strake=[(0, 1.42), (.25, 1.36), (.5, 1.43), (.75, 1.74), (1, 2.18)], rake=1.0, foot=.6, transom=.12,
-             form=dict(deck=K50['deck'], flat=[(0, .8), (.3, .86), (.5, .88), (.7, .7), (.85, .5), (1, .5)]))
-    H.keel, H.stemhead = 1.2, .16
-    b = Boat(H); M = b.M
-    H.skin(M, boot=lambda s: .10 + .10 * s ** 2, n=50)
-    fore, sole = .36, .45
-    H.floor(M, .36, .975, 0, 'deck', .1, 18, .03, .45)
-    H.inside(M, .36, .97, 1.2, th=.1, mat='cabin_in')
-    H.floor(M, 0, .02, 0, 'inside', .02, 2, 0, 0)
-    H.bulkhead(M, .018, sole, H.sheer(0), 'inside', 1, .08)
-    H.bulkhead(M, fore, sole, H.sheer(fore) - .4, 'cabin', -1, .1)
-    well(b, .018, fore, sole, mid='slats')
-    H.bar(M, 'rail', None, 0, .995, (.06, .09), inner=.16, transom=True)
-    H.bar(M, 'strake', lambda s: .66 + .1 * s, .02, .74, (.09, .12), round_=True)
-    H.bar(M, 'hull', lambda s: .95 + .1 * s, .10, .36, (.05, .07), round_=True, n=20)
-    z0, z1, w = b.z(.375, 2), b.z(.815, 2), 1.75
-    sw = lambda W, h: [rect(W * a, h * .52, W * c, h - .14) for a, c in ((.02, .08), (.11, .24), (.27, .40), (.45, .52), (.55, .62), (.68, .78), (.83, .88), (.91, .97))]
-    y0 = 1.25
-    out = grp_house(b, z0, z1, w, y0, 3.25, front=5, lean=.18, side=sw, sill=.52, wf=1.0, taper=.06)
-    slab(M, ring(grow(out, .06)), 3.25, 3.33, 'cabin', camber=.06, under='cabin_in')
-    # the bridge on top
-    bz0, bz1 = b.z(.385, 2), b.z(.60, 2)
-    out = grp_house(b, bz0, bz1, 1.15, 3.33, 5.15, front=5, lean=-.24, sill=.52, side=lambda W, h: [rect(W * a, h * .52, W * c, h - .14) for a, c in ((.04, .30), (.36, .62), (.68, .95))])
-    o = ring(grow(out, .14))
-    slab(M, o, 5.15, 5.30, 'cabin', camber=.05, under='cabin_in')
-    flat_text(M, 'SEAHORSE', .11, '#b3262c', SERIF, (0, 5.225, max(p[1] for p in o) + .015), (1, 0, 0), (0, 1, 0), 1.1)
-    for sd in (1, -1):
-        for y, m in ((3.62, 'strake'), (3.70, '#b3262c')): M.box((sd * 1.165, y, (bz0 + bz1 - .4) / 2), (.02, .06, bz1 - bz0 - .4), m)
-    b.helm = [.35, 3.36, bz1 - .9, 0, 1]
-    zm = bz0 + .55
-    M.sweep([[V(.12, y, zm - .15 - (y - 5.3) * .25), V(.12, y, zm + .15 - (y - 5.3) * .25), V(-.12, y, zm + .15 - (y - 5.3) * .25), V(-.12, y, zm - .15 - (y - 5.3) * .25)] for y in (5.3, 6.5)], WHITE)
-    M.box((0, 5.95, zm + .25), (.4, .05, .5), WHITE); M.box((0, 6.08, zm + .3), (1.1, .12, .12), WHITE); M.tube([(0, 6.5, zm - .3), (0, 7.1, zm - .3)], .03, WHITE, 6)
-    for x in (-1, 1): aerial(M, (x, 5.3, zm - .2), 1.8, (x * .1, 0))
-    liferaft(M, (0, 3.72, b.z(.68, 2)), 1.3, .33, 3.3)
-    # upper after deck with its rails
-    M.box((0, 3.30, z0 - .55), (3.0, .06, 1.1), 'cabin')
-    for y in (3.75, 4.2): M.tube([(1.45, y, z0 + .1), (1.45, y, z0 - 1.05), (-1.45, y, z0 - 1.05), (-1.45, y, z0 + .1)], .02, WHITE, 6)
-    for x in (-1.45, -.5, .5, 1.45): M.tube([(x, 3.3, z0 - 1.05), (x, 4.2, z0 - 1.05)], .02, WHITE, 6)
-    for sd in (1, -1): M.tube([(sd * 1.4, .5, z0 - 1.0), (sd * 1.4, 3.28, z0 - 1.0)], .03, WHITE, 6); lifebuoy(M, (sd * 1.49, 3.85, z0 - .5), 'x')
-    for sd in (1, -1):
-        for s in (.05, .30): post(M, (sd * (H.deck(s) - .1), H.sheer(s), b.z(s)), .22, .055, '#2c5fa8')
-        H.text(M, 'SEAHORSE', .89, 2.06, .20, '#b3262c', SERIF, sd, 1.1, H.strake)
-    # people in the saloon show through its windows
-    for z in [z0 + .9 + .8 * i for i in range(7)]:
-        for x in (-1.2, -.75, .75, 1.2): b.seats.append([x, 1.95, z, 0, 0])
-    for x in (-.98, .98): M.box((x, 1.92, (z0 + z1) / 2 - .2), (.95, .06, z1 - z0 - 1.4), 'seat')
-    M.poly([[V(-w * .97, 1.5, z0), V(w * .97, 1.5, z0), V(w * .97, 1.5, z1 - .5), V(-w * .97, 1.5, z1 - .5)]], 'sole', V(0, 1, 0))
-    flagstaff(b, x=.0, h=1.5, hoist=.7, fly=1.25)
-    return b
-
-
 def firethorn():
     H = Hull(18.0, 5.6, .8, sheer=[(0, 1.75), (.25, 1.60), (.5, 1.62), (.7, 1.85), (.85, 2.15), (1, 2.60)],
              strake=[(0, 1.73), (.5, 1.60), (1, 2.58)], rake=1.1, foot=.7, transom=.1, form=K50)
@@ -1074,15 +749,9 @@ BASE = dict(stem='#ece9e0', transom=None, antifoul='#6d2327', boot='#ece9e0', st
 BLUE1, PALE = '#2f7fc1', '#a9d3e6'
 BUILDS = {
     'commodore': (commodore, dict(hull='#3f86bd', topstrake='#eeece4', boot='#eeece4', antifoul='#5a2a26', strake='#c5362c', rail='#3a3d45', stem='#b98b3e', deck='#7e848c', inside='#e4e0cc', seat='#8a5a3c', roof='#8f949a')),
-    'guiding-star': (lambda: guiding_star(True), dict(hull='#2b86c9', topstrake='#f1efe8', strake='#b3262c', rail='#3a94d2', deck='#3a94d2', inside='#b07a3e', seat='#7fb7d8', antifoul='#5b2226', roof='#3a94d2', stem='#6f5a48', sole='#8d8576')),
     'guiding-star-1963': (lambda: guiding_star(False), dict(hull='#f0eee6', topstrake='#f0eee6', strake='#2b6fae', rail='#2b6fae', deck='#8fb4cc', inside='#cfdcdf', seat='#b79a72', antifoul='#5b2226', stem='#f0eee6')),
-    'britannia': (lambda: britannia(True), dict(hull='#1d4fae', topstrake='#f1efe8', boot='#6d2327', strake='#a3232a', rail='#2467c0', deck='#2467c0', inside=PALE, seat='#c4cacc', stem='#1b1c20')),
-    'britannia-1967': (lambda: britannia(False), dict(hull='#1d4fae', topstrake='#1d4fae', boot='#ece9e0', strake='#a3232a', rail='#1d4fae', deck='#7fa6c8', inside='#c9d8da', seat='#b79a72', stem='#1d4fae')),
-    'surprise': (lambda: surprise(True), dict(hull='#7c1722', topstrake='#f0eee8', boot='#f0eee8', antifoul='#1f2f73', strake='#22305e', rail='#23559f', deck='#8cc3de', inside='#8cc8e4', seat='#5ea9d2', roof='#23559f', stem='#7c1722')),
-    'surprise-1966': (lambda: surprise(False), dict(hull='#7c1722', topstrake='#f0eee8', boot='#f0eee8', antifoul='#1f2f73', strake='#22305e', rail='#23559f', deck='#8cc3de', inside='#8cc8e4', seat='#5ea9d2', roof='#f0eee8', stem='#7c1722')),
-    'surprise-1990s': (lambda: surprise(False), dict(hull='#b01f2b', topstrake='#f0eee8', boot='#f0eee8', antifoul='#1f2f73', strake='#6fb4e0', rail='#3f8fd0', deck='#8cc3de', inside='#8cc8e4', seat='#5ea9d2', roof='#f0eee8', stem='#f0eee8')),
-    'sea-king': (lambda: sea_king(True), dict(hull='#c01f27', topstrake='#f1efe8', boot='#f1efe8', antifoul='#22305e', strake='#1b1c20', rail='#5fa9dc', deck='#9fd0ec', inside='#b81f26', seat='#c3252c', panel='#e8d59c', stem='#f1efe8', transom='#c01f27')),
-    'golden-spray': (lambda: golden_spray(True), dict(hull='#f1f0ea', topstrake='#f1f0ea', boot='#7a1f26', antifoul='#7a1f26', strake='#4aa6d8', rail='#4aa6d8', deck='#a8d8ea', inside='#d9eef2', seat='#a8d8ea', stem='#f1f0ea')),
+    'surprise-1966': (lambda: surprise(), dict(hull='#7c1722', topstrake='#f0eee8', boot='#f0eee8', antifoul='#1f2f73', strake='#22305e', rail='#23559f', deck='#8cc3de', inside='#8cc8e4', seat='#5ea9d2', roof='#f0eee8', stem='#7c1722')),
+    'surprise-1990s': (lambda: surprise(), dict(hull='#b01f2b', topstrake='#f0eee8', boot='#f0eee8', antifoul='#1f2f73', strake='#6fb4e0', rail='#3f8fd0', deck='#8cc3de', inside='#8cc8e4', seat='#5ea9d2', roof='#f0eee8', stem='#f0eee8')),
     'golden-spray-1990s': (lambda: golden_spray(False), dict(hull='#8ecbe2', topstrake='#8ecbe2', boot='#7a1f26', antifoul='#7a1f26', strake='#b8d9e2', rail='#a86a58', deck='#a8d8ea', inside='#c4dfe6', seat='#a8c4cc', stem='#7a5a34')),
     'swordfish-ii': (swordfish_ii, dict(hull='#1f4aa8', topstrake='#f1efe8', boot='#f1efe8', antifoul='#5b2226', strake='#a3262b', rail='#a3262b', deck='#6fa3c8', inside='#a9cbd8', seat='#c3ccca', stem='#a3262b')),
     'buccaneer': (buccaneer, dict(hull='#8fd9bb', topstrake='#8fd9bb', boot='#a83330', antifoul='#a83330', strake='#eef0e6', rail='#eef0e6', deck='#c9ddd0', inside='#dfe9e0', seat='#c9bda2', stem='#eef0e6')),
@@ -1092,14 +761,8 @@ BUILDS = {
     'gondolier': (gondolier, dict(hull='#5c7c92', topstrake='#1f2226', boot='#c4ccd0', antifoul='#3a2f2c', strake='#1f2226', rail='#8a6a43', deck='#a5794a', inside='#8a5a33', seat='#8a5a33', wood='#8f4a26', stem='#5c7c92')),
     'lily-of-laguna': (lily_of_laguna, dict(hull='#9c4a34', topstrake='#e9e7df', boot='#9c4a34', antifoul='#6d2327', strake='#e9e7df', rail='#a5895f', deck='#a5895f', inside='#e2e2da', seat='#a5895f', stem='#e9e7df')),
     'lily-of-laguna-1990s': (lily_of_laguna_1990s, dict(hull='#a5dcae', topstrake='#f1efe8', boot='#f1efe8', antifoul='#5b2226', strake='#a83a2c', rail='#f1efe8', deck='#cfd8d0', inside='#dfe6e0', seat='#c9bda2', roof='#f1efe8', stem='#f1efe8')),
-    'commodore-brown': (commodore_brown, dict(hull='#2f7fc4', topstrake='#f1efe8', boot='#2f7fc4', antifoul='#5b2226', strake='#c03a30', rail='#3a2720', wood='#6b3d26', deck='#a9b4b8', inside='#c9d3d2', seat='#b79a72', stem='#2f7fc4')),
     'pale-blue-launch': (pale_blue_launch, dict(hull='#6fbfe6', topstrake='#efece2', boot='#6fbfe6', antifoul='#4a2226', strake='#b8402f', rail='#26211f', deck='#c4c9c6', inside='#e6e2d6', seat='#b9b2a2', stem='#efece2')),
     'springfield': (springfield, dict(hull='#f1f2ee', topstrake='#f1f2ee', boot='#4a5560', antifoul='#4a5560', strake='#1f5a3c', rail='#2f8a58', deck='#dfe3dc', inside='#e6e8e0', seat='#c9bda2', roof='#f1f2ee', stem='#f1f2ee')),
     'southern-queen': (southern_queen, dict(hull='#2f5b3c', topstrake='#e9e7df', boot='#ece9e0', antifoul='#5b2226', strake='#e9e7df', rail='#a5895f', deck='#9d9a8c', inside='#d5d8d2', seat='#b79a72', stem='#2f5b3c')),
-    'kingfisher': (kingfisher, dict(hull='#62a0d4', topstrake='#1f3a68', boot='#e9e7df', antifoul='#1c2c5c', rail='#1e2124', roof='#ee8a3a', deck='#e4e4de', inside='#ecebe5', seat='#dcdcd4', stem='#62a0d4', sole='#b4b2a8')),
-    'sapphire': (sapphire, dict(hull='#1d1b5e', topstrake='#1d1b5e', boot='#e9e7df', antifoul='#7a1f26', strake='#1b1c20', rail='#a5683a', roof='#24246e', deck='#a6a7a2', inside='#dedad0', seat='#a89f90', stem='#1d1b5e', sole='#84807a')),
-    'osprey': (osprey, dict(hull='#1b2360', topstrake='#e9e6da', boot='#3f8a6a', antifoul='#8fb8b4', rail='#3a2c26', roof='#262b74', deck='#c9c8c0', inside='#e6e2d6', seat='#d6d2c4', stem='#1b2360', sole='#a5a298')),
-    'meridian': (meridian, dict(hull='#1f5a43', topstrake='#1f5a43', boot='#a9c4c0', antifoul='#8fb0b0', strake='#1b1c20', rail='#1b1c20', roof='#2c6b52', deck='#cfcec6', inside='#e6e2d6', seat='#d6d2c4', stem='#1f5a43', sole='#a5a298')),
-    'seahorse': (seahorse, dict(hull='#cc1f25', topstrake='#f1efe8', boot='#f1efe8', antifoul='#22305e', strake='#22375e', rail='#22455f', deck='#c4cdd2', inside='#e6d58c', seat='#c9b98a', stem='#cc1f25', sole='#8d8a80')),
     'firethorn': (firethorn, dict(hull='#1f62b4', topstrake='#1f62b4', boot='#eceae2', antifoul='#eceae2', rail='#e6e6e0', roof='#1d5aa6', deck='#c9cbc8', inside='#5a3b2e', seat='#8d8a80', stem='#eceae2', sole='#8d8a80')),
 }

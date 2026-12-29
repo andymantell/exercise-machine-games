@@ -2,13 +2,43 @@
 # (docs/tractors.md). x runs forward from the rear axle (the trailer: from its own), y to the left, the ground is 0. A bake: SCANS=folder python ford.py ford,bagtrailer
 import json
 from tractor import *
-FONT = '/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf'
+from shapely.geometry import LineString, Point, Polygon
+from shapely.ops import unary_union
+FONT = '/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf'; SERIF = '/usr/share/fonts/truetype/liberation/LiberationSerif-Regular.ttf'
 GLASS = []  # panes to see through: four corners each. pack.mjs gives them a surface of their own
 
-def letters(m, text, at, along, up, width, high, mat='letter'):  # a line of lettering `width` long from `at`, running `along`
-    c = bpy.data.curves.new('t', 'FONT'); c.body = text; c.font = bpy.data.fonts.load(FONT, check_existing=True); c.extrude = 0.0006; c.offset = 0.012; c.resolution_u = 4; o = bpy.data.objects.new('t', c); bpy.context.scene.collection.objects.link(o); bpy.context.view_layer.update()
+def letters(m, text, at, along, up, width, high, mat='letter', font=FONT, bold=0.012):  # a line of lettering `width` long from `at`, running `along`
+    c = bpy.data.curves.new('t', 'FONT'); c.body = text; c.font = bpy.data.fonts.load(font, check_existing=True); c.offset = bold; c.resolution_u = 4; lay(m, c, at, along, up, width, high, mat)
+def lay(m, c, at, along, up, width, high, mat):  # a flat outline, cut out and stuck on
+    c.extrude = 0.0006; o = bpy.data.objects.new('t', c); bpy.context.scene.collection.objects.link(o); bpy.context.view_layer.update()
     me = bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get())); bpy.data.objects.remove(o); bm = bmesh.new(); bm.from_mesh(me); xs, ys = [[v.co[i] for v in bm.verts] for i in (0, 1)]
     x, y = V(along).normalized(), V(up).normalized(); n = x.cross(y); a = Matrix((x * width / (max(xs) - min(xs)), y * high / (max(ys) - min(ys)), n)).transposed().to_4x4(); a.translation = V(at) - (x * width / (max(xs) - min(xs))) * min(xs) - (y * high / (max(ys) - min(ys))) * min(ys); bm.transform(a); m.take(bm, mat)
+# The maker's own letters on the bonnet, traced from the photograph of its left side: broad, with heavy uprights and thin bars. The height is 1; each is its outline and its holes.
+def blob(x0, x1, y0, y1, r, corners=(1, 1, 1, 1)):  # a box with rounded corners: bottom left, bottom right, top right, top left
+    p = []
+    for k, (cx, cy) in enumerate(((x0, y0), (x1, y0), (x1, y1), (x0, y1))):
+        q = r * corners[k]; ox, oy = cx + (q if k in (0, 3) else -q), cy + (q if k < 2 else -q); p += [(ox + q * math.cos(a), oy + q * math.sin(a)) for a in np.linspace(math.pi * (1 + k / 2), math.pi * (1.5 + k / 2), 9)] if q else [(cx, cy)]
+    return Polygon(p)
+bar = lambda x0, x1, y0, y1: blob(x0, x1, y0, y1, 0)
+def GLYPHS():
+    nine = blob(0, 1.32, 0, 1, 0.4) - blob(0.5, 0.8, 0.63, 0.82, 0.09) - bar(-0.1, 0.5, 0.22, 0.38) - blob(0.4, 0.8, 0.22, 0.38, 0.06, (0, 1, 1, 0))
+    two = unary_union([bar(0, 1.3, 0, 0.23), blob(0, 1.3, 0.38, 1, 0.31, (0, 1, 1, 0.9)) - blob(0.5, 0.78, 0.68, 0.8, 0.055) - bar(-0.1, 0.5, 0.56, 0.68), blob(0, 0.62, 0, 0.56, 0.24, (0, 0, 0, 1))])
+    return {'F': (1.55, unary_union([bar(0, 0.64, 0, 1), bar(0, 1.55, 0.73, 1), bar(0, 1.5, 0.31, 0.58)])), 'O': (1.79, blob(0, 1.79, 0, 1, 0.43) - blob(0.6, 1.19, 0.25, 0.75, 0.1)),
+        'R': (1.75, unary_union([bar(0, 0.6, 0, 1), blob(0, 1.72, 0.32, 1, 0.3, (0, 0.75, 1, 0)), blob(1.13, 1.75, 0, 0.5, 0.2, (0, 0, 1, 0))]) - blob(0.6, 1.1, 0.59, 0.76, 0.07, (0, 1, 1, 0))), 'D': (1.7, blob(0, 1.7, 0, 1, 0.45, (0, 1, 1, 0)) - blob(0.6, 1.12, 0.25, 0.75, 0.12, (0, 1, 1, 0))),
+        '1': (0.47, bar(0, 0.47, 0, 1)), '9': (1.32, nine), '2': (1.3, two), '0': (1.32, blob(0, 1.32, 0, 1, 0.42) - blob(0.5, 0.82, 0.21, 0.79, 0.16))}
+def traced(shapes):  # shapes, each with how far along it stands, as one flat outline
+    c = bpy.data.curves.new('t', 'CURVE'); c.dimensions = '2D'; c.fill_mode = 'BOTH'
+    for g, x in shapes:
+        for q in getattr(g, 'geoms', [g]):
+            for ring in (q.exterior, *q.interiors): p = list(ring.coords)[:-1]; s = c.splines.new('POLY'); s.points.add(len(p) - 1); s.use_cyclic_u = True; [setattr(v, 'co', (a + x, b, 0, 1)) for v, (a, b) in zip(s.points, p)]
+    return c
+def badge(m, text, at, along, width, high, gap):
+    G = GLYPHS(); x, o = 0, []
+    for ch in text: o.append((G[ch][1], x)); x += G[ch][0] + gap
+    lay(m, traced(o), at, along, (0, 0, 1), width, high, 'letter')
+def lizard():  # the small dark creature at each end of the trailer's name: only its size and a few legs can be made out, so its shape is judged
+    line = lambda p, r: LineString([tuple(q) for q in curve(p, 5)]).buffer(r, 4)
+    return unary_union([line([(0.2, 0.62, 0), (0.45, 0.5, 0), (0.75, 0.6, 0)], 0.1), Point(0.86, 0.66).buffer(0.11), line([(0.25, 0.6, 0), (0.05, 0.4, 0), (0.12, 0.15, 0), (0.35, 0.08, 0)], 0.04)] + [line(p, 0.035) for p in ([(0.3, 0.55, 0), (0.3, 0.8, 0), (0.18, 0.9, 0)], [(0.65, 0.55, 0), (0.62, 0.85, 0), (0.75, 0.95, 0)], [(0.35, 0.5, 0), (0.48, 0.28, 0), (0.42, 0.18, 0)], [(0.7, 0.55, 0), (0.85, 0.35, 0), (0.98, 0.33, 0)])]).simplify(0.01)
 def both(f): [f(s) for s in (1, -1)]
 def rope3(p, n=8): return curve(p, n)
 
@@ -32,8 +62,9 @@ def bonnet(m):
     for y in (0.124, -0.124):  # square lamps let into the black band
         x = nose(1.125); m.box((x - 0.02, x + 0.012), (y - 0.069, y + 0.069), (1.08, 1.165), 'black', 0.008); m.box((x - 0.01, x + 0.016), (y - 0.06, y + 0.06), (1.089, 1.156), 'lamp', 0.012)
     m.turned([(0, 0.02), (0.006, 0.02), (0.008, 0.016)], (nose(1.125) + 0.001, 0, 1.125), (1, 0, 0), 'badge', 24, (1.0, 1.9)); letters(m, 'Ford', (nose(1.125) + 0.0088, -0.021, 1.118), (0, 1, 0), (0, 0, 1), 0.042, 0.014)
-    y = 0.2362; letters(m, '1920', (2.24, y, 1.109), (-1, 0, 0), (0, 0, 1), 0.205, 0.041); letters(m, 'FORD', (1.92, y, 1.106), (-1, 0, 0), (0, 0, 1), 0.33, 0.05)
-    letters(m, 'FORD', (1.55, -y, 1.106), (1, 0, 0), (0, 0, 1), 0.33, 0.05); letters(m, '1920', (2.035, -y, 1.109), (1, 0, 0), (0, 0, 1), 0.205, 0.041)
+    y = 0.2362
+    for q in (1, -1):  # 1920 to the front and FORD behind it on the left; the other way about on the right
+        go = (-q, 0, 0); badge(m, '1920', (2.24 if q > 0 else 2.03, q * y, 1.109), go, 0.21, 0.0385, 0.35); badge(m, 'FORD', (1.92 if q > 0 else 1.55, q * y, 1.1065), go, 0.33, 0.0435, 0.28)
 
 def wheel(m, at, s, R, w, tall, n, thick, rim, steer=0.0):  # a chevron tyre on a white rim
     m.at = place(at, steer); spun(m, carcass(R - tall, w, rim, 0.028 * w / 0.3), 'rubber', 72); lugs(m, R, w, 0.028 * w / 0.3, tall, n, 0.62 * w, thick, 1); h = w / 2 * 0.84; k = rim / 0.327
@@ -172,7 +203,9 @@ def bagtrailer():
         m.sheet([[(x, s * (HW - 0.003), z), (x, s * 0.81, z), (x, s * 0.83, z - 0.008), (x, s * 0.835, z - 0.035)] for x, z in arc], 'zinc', 0.002, flip=s > 0); m.box((-0.52, -0.44), (min(s * 0.62, s * 0.7), max(s * 0.62, s * 0.7)), (0.36, 0.42), g, 0.004)
         yl = s * 0.685; m.tube([(-1.5, yl, 0.26), (-1.5, yl, 0.95)], 0.017, g, 14); m.turned([(0, 0.05), (0.008, 0.05), (0.01, 0.02)], (-1.5, yl, 0.25), (0, 0, 1), g, 20); m.box((-1.53, -1.47), (yl - 0.03, yl + 0.03), (0.3, 0.38), g, 0.006); m.box((-1.62, -1.5), (min(s * 0.63, yl), max(s * 0.63, yl)), (0.32, 0.36), g, 0.004)
         m.box((-1.36, -1.26), (min(s * 0.638, s * 0.655), max(s * 0.638, s * 0.655)), (0.475, 0.52), 'orange', 0.006); m.turned([(0, 0.022), (0.02, 0.02), (0.022, 0.012)], (X0 + 0.02, y, 1.2), (0, s, 0), 'rust', 14); m.turned([(0, 0.02), (0.018, 0.018)], (X1 - 0.02, y, 1.2), (0, s, 0), 'rust', 14)
-        letters(m, 'LIZARD TRAILERS', (-0.95 if s < 0 else -0.45, y + s * -0.0035, 1.135), (1 if s < 0 else -1, 0, 0), (0, 0, 1), 0.5, 0.03, 'decal')
+        go, x0, f = (-s, 0, 0), -0.914 if s > 0 else -1.284, y + s * -0.0035  # where the photograph has it on the right side
+        letters(m, 'LIZARD TRAILERS', (x0, f, 1.1205), go, (0, 0, 1), 0.37, 0.0205, 'decal', SERIF, 0.004)
+        for end in (-0.054, 0.391): lay(m, traced([(lizard(), 0)]), (x0 - s * end, f, 1.114), go, (0, 0, 1), 0.033, 0.03, 'decal')
     # ends: the front solid below, two mesh doors behind, full height
     m.sheet([[(X1 - 0.004 - d, y, z) for y in np.linspace(-HW + 0.03, HW - 0.03, 3)] for d, z in ribs], g, 0.002, smooth=False)
     for x in (X0 + 0.02, X1 - 0.02): bar((x, -HW, ZT - 0.02), (x, HW, ZT - 0.02)); bar((x, -HW, ZB - 0.01), (x, HW, ZB - 0.01), 0.05, 0.05)

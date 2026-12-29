@@ -126,9 +126,9 @@ export class Maker {
   }
 
   // A wall standing up through the roof at the end of a bay, with a coping of cast stone and a kneeler at the foot of each side.
-  parapet(f, { u, wide = 0.32, mid = 0, ridge, front, back, y0, look, rise = 0.24, cope = LOOK.coping, capped = LOOK.lichen }) {
+  parapet(f, { u, wide = 0.32, mid = 0, ridge, front, back, y0, look, rise = 0.24, band = 0, cope = LOOK.coping, capped = LOOK.lichen }) { // band: only this much of its faces under the roof's line, where a wall with windows stands behind
     const a = u - wide / 2, b = u + wide / 2, top = ridge + rise;
-    for (const [way, at] of [[-1, a], [1, b]]) this.flat(f, [[at, front[0], y0], [at, front[0], front[1] + rise], [at, mid, top], [at, back[0], back[1] + rise], [at, back[0], y0]], [way, 0, 0], look);
+    for (const [way, at] of [[-1, a], [1, b]]) if (band) for (const end of [front, back]) this.flat(f, [[at, end[0], end[1] - band], [at, end[0], end[1] + rise], [at, mid, top], [at, mid, ridge - band]], [way, 0, 0], look); else this.flat(f, [[at, front[0], y0], [at, front[0], front[1] + rise], [at, mid, top], [at, back[0], back[1] + rise], [at, back[0], y0]], [way, 0, 0], look);
     for (const [s, end] of [[1, front], [-1, back]]) {
       this.flat(f, [[a, end[0], y0], [b, end[0], y0], [b, end[0], end[1] + rise], [a, end[0], end[1] + rise]], [0, s, 0], look);
       const c = a - 0.05, d = b + 0.05, T = 0.1, e = [end[0] + s * 0.07, end[1] + rise - 0.03], up = [0, s * 0.7, 1];
@@ -199,7 +199,10 @@ export class Maker {
   railing(f, line, y, { high = 1.05, gap = 0.135, board = 0.085, look = LOOK.tarred } = {}) {
     for (let i = 1; i < line.length; i++) {
       const [a, p, yp = y] = line[i - 1], [b, q, yq = y] = line[i], L = Math.hypot(b - a, q - p), P = f.at(a, p, 0), Q = f.at(b, q, 0), g = new Frame(P[0], P[2], Q[0] - P[0], Q[2] - P[2]), h = (u) => yp + ((yq - yp) * u) / L;
-      if (this.level < 2) { this.flat(g, [[0, 0, h(0)], [L, 0, h(L)], [L, 0, h(L) + high], [0, 0, h(0) + high]], [0, 1, 0], look); this.flat(g, [[0, 0, h(0)], [L, 0, h(L)], [L, 0, h(L) + high], [0, 0, h(0) + high]], [0, -1, 0], look); continue; }
+      if (this.level < 2) { // from afar: its two rails and a third as many boards, so that what is behind still shows through
+        const slip = (u0, u1, lo, hi) => { for (const s of [1, -1]) this.flat(g, [[u0, 0, h(u0) + lo], [u1, 0, h(u1) + lo], [u1, 0, h(u1) + hi], [u0, 0, h(u0) + hi]], [0, s, 0], look); };
+        slip(0, L, high - 0.09, high); slip(0, L, 0, 0.12); const n = Math.max(1, Math.round(L / (gap * 3))); for (let i = 0; i < n; i++) slip(((i + 0.5) * L) / n - board * 0.9, ((i + 0.5) * L) / n + board * 0.9, 0, high); continue;
+      }
       for (let u = gap / 2; u < L; u += gap) this.box(g, u - board / 2, u + board / 2, -0.012, 0.012, h(u) + 0.02, h(u) + high - 0.05, look, { back: true });
       for (const [lo, hi, w] of [[high - 0.06, high, 0.05], [0.08, 0.16, 0.035]]) {
         for (const s of [1, -1]) this.flat(g, [[0, s * w, h(0) + lo], [L, s * w, h(L) + lo], [L, s * w, h(L) + hi], [0, s * w, h(0) + hi]], [0, s, 0], look);

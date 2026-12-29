@@ -21,7 +21,7 @@ function bay(m, f, { u0, u1, ridge, front, back, look, holes = [], behind = [] }
 function gable(m, f, { u, way, mid = 0, ridge, front, back, look = STONE, holes = [] }) {
   const g = f.across(u, mid, way), s = way > 0 ? -1 : 1, ends = [[s * (front[0] - mid), front[1]], [s * (back[0] - mid), back[1]]].sort((a, b) => a[0] - b[0]);
   m.wall(g, { u0: ends[0][0], u1: ends[1][0], y0: FOOT, top: [ends[0], [0, ridge], ends[1]], look, holes: holes.map((h) => ({ lintel: LOOK.coping, ...h })) });
-  m.parapet(f, { u: u - way * 0.13, mid, ridge, front, back, y0: ridge - 5, look, rise: 0.2 });
+  m.parapet(f, { u: u - way * 0.13, mid, ridge, front, back, y0: ridge - 5, look, rise: 0.2, band: 0.3 });
   return g;
 }
 
@@ -82,11 +82,14 @@ export function karma(mesh, level) {
   m.quoins(B, { u: -0.16, o: 4.01, y0: FLOOR, y1: 11.7 });
   m.chimney(B, { u: 0, o: -0.7, y0: 14, y1: 15.55, look: RENDER });
   for (const [u, o] of [[-0.35, 3.6], [1.12, 3.95], [4.3, 3.95], [7.5, 3.95]]) m.pipe(B, u, o, FOOT, 11.95);
-  const N = gable(m, B, { u: -5.5, way: -1, ridge: 14.55, front: [3.6, 12.0], back: [-4.2, 11.6], holes: [up(-1.5, 0.9, 9.45, 11.55, { style: 3, sill: false }), down(-1.2, 0.3, 7.1, 9.0)] });
-  for (const k of [[[-1.9, 0], [-0.3, 0.75]], [[1.3, 0], [-0.3, 0.75]]]) m.flat(N, [[k[0][0], 0.02, 11.65], [k[1][0], k[1][1], 11.7], [-0.3, 0.02, 12.85]], [Math.sign(k[0][0]), 1, 1], SLATE); // the pointed hood over the doors
-  m.box(N, -2.9, 2.6, 0, 1.6, 9.18, 9.4, LOOK.tarred, { under: true });
-  m.railing(N, [[-2.86, 0], [-2.86, 1.56], [2.56, 1.56], [2.56, 0]], 9.4);
-  for (const u of [-2.75, 2.45]) m.box(N, u - 0.1, u + 0.1, 1.3, 1.5, FOOT, 9.18, LOOK.coping, { back: true });
+  // Its end, from P68: glazed doors under a slate hood onto a balcony that runs from left of them to the corner, a white door and a small window below.
+  const N = gable(m, B, { u: -5.5, way: -1, ridge: 14.55, front: [3.6, 12.0], back: [-4.2, 11.6], holes: [up(-1.1, 1.6, 9.42, 11.5, { style: 2, sill: false, lintel: null }), down(-0.2, 1.3, 7.75, 8.95), down(-1.85, -1.05, 7.0, 9.0, { style: 'door', sill: false })] });
+  const hood = [[-1.45, 0.02], [-1.15, 0.85], [1.65, 0.85], [1.95, 0.02]]; // hipped, on a white board
+  for (let i = 0; i < 3; i++) { const [p, q] = [hood[i], hood[i + 1]], out = i - 1; m.flat(N, [[...p, 11.72], [...q, 11.72], [0.25, 0.02, 13.0]], [out, 1, 1], SLATE); m.flat(N, [[...p, 11.58], [...q, 11.58], [...q, 11.73], [...p, 11.73]], [out, i === 1 ? 1 : 0.3, 0], LOOK.white); }
+  m.flat(N, hood.map((p) => [...p, 11.58]), [0, 0, -1], LOOK.white);
+  m.box(N, -1.5, 3.55, 0, 1.6, 9.12, 9.4, LOOK.tarred, { under: true });
+  m.railing(N, [[-1.46, 0], [-1.46, 1.56], [3.51, 1.56], [3.51, 0]], 9.4);
+  m.box(N, -1.48, -1.24, 1.3, 1.54, FOOT, 9.12, LOOK.coping, { back: true });
 
   // The ranges behind, from the survey: [ridge from x, z, to x, z, half its width, eaves, ridge, finish, which ends show a gable].
   for (const [ax, az, bx, bz, half, eave, ridge, look, ends, holes = [], extra] of [

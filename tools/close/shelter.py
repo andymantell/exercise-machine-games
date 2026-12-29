@@ -1,0 +1,122 @@
+# Small things at St Martin's campsite: the stone shelter at the edge of the lower field with a pale roof sitting low inside its walls and a slatted gate (shelter), the
+# red boarded hut with a flat roof beside the toilet block (redhut), the bench on the bank between them (bench) and the end of old wall by the path (stub); and
+# lengths of the low wall of boulders round the camping field (fieldwall), from two old photographs. x points east and y north, the ground is 0.
+# Sizes from five photographs of about 2003 to 2019 and the mapped outlines, good to 20 cm. What is inside the shelter, and its south and east sides, have not been seen.
+from building import *
+import looks as L
+
+gaps = lambda p: (p.mix(p.noise(8, 5), (0.035, 0.032, 0.024), (0.11, 0.1, 0.075)), 0.97, 0.0, 0.0)  # the dark between the stones
+
+def lump(m, r, at, size, mat='granite'):  # one loose stone, knocked about, its flattest side down
+    bm = bmesh.new(); bmesh.ops.create_icosphere(bm, subdivisions=3, radius=1.0); f = [V((r.gauss(0, 1), r.gauss(0, 1), r.gauss(0, 1))).normalized() for _ in range(9)]; k = [r.uniform(0.62, 0.9) for _ in f]; a = r.uniform(0, 6.3); c, s = math.cos(a), math.sin(a)
+    for v in bm.verts:
+        p = v.co.copy()
+        for q, h in zip(f, k):
+            d = p.dot(q) - h
+            if d > 0: p -= q * d * 0.93
+        x, y, z = p.x * size[0], p.y * size[1], p.z * size[2]; v.co = V(at) + V((x, y, z)) if len(size) == 3 else V(at) + V((x * c - y * s, x * s + y * c, z))
+    m.take(bm, mat, smooth=True)
+
+def drywall(m, r, a, b, high, thick=0.5, low=-0.35, seed=1, ends=(True, True)):  # laid without mortar from a to b, both faces, its top left rough
+    a, b = V((*a, 0)), V((*b, 0)); u = (b - a).normalized(); n = V((-u.y, u.x, 0)); long = (b - a).length; kw = dict(size=(0.235, 0.145), bed='gaps', proud=(0.0, 0.08), gap=0.012, wild=(0.5, 0.42, 0.1), flush=-0.03)
+    for q, o in ((1, a + n * thick / 2), (-1, a - n * thick / 2)):
+        w = Wall(m, o if q < 0 else o + u * long, u if q < 0 else -u, n * q, seed + q); w.rubble([(0, low), (long, low), (long, high - 0.05), (0, high - 0.05)], **kw)
+    for on, o, d in ((ends[0], a, -u), (ends[1], b, u)):
+        if on: side = V((-d.y, d.x, 0)); w = Wall(m, o - side * thick / 2, side, d, seed + 7); w.rubble([(0, low), (thick, low), (thick, high - 0.05), (0, high - 0.05)], **kw)
+    s = 0.0
+    while s < long:  # what lies along the top
+        wide = r.choice((0.15, 0.2, 0.26, 0.34, 0.44)) * r.uniform(0.85, 1.15)
+        for o in (-0.14, 0.13): p = a + u * min(long - 0.08, s + wide / 2 + r.uniform(-0.04, 0.04)) + n * (o + r.uniform(-0.03, 0.03)); h = r.uniform(0.06, 0.1) + wide * 0.12; lump(m, r, (p.x, p.y, high - 0.05 + h * 0.45), (wide * 0.6 * abs(u.x) + 0.17 * abs(u.y), wide * 0.6 * abs(u.y) + 0.17 * abs(u.x), h))
+        s += wide * 0.95
+
+def shelter():  # the origin is its north-west corner, nearest the road
+    m = Model('shelter'); r = random.Random(6); W, D, H, T = 4.1, 5.2, 1.36, 0.5; t = T / 2
+    drywall(m, r, (0.0, -t), (W, -t), H, T, seed=3); drywall(m, r, (W - t, -T), (W - t, -D), H, T, seed=13, ends=(False, True)); drywall(m, r, (t, -T), (t, -3.45), H, T, seed=23, ends=(False, True)); drywall(m, r, (t, -4.62), (t, -D), H + 0.04, T, seed=33, ends=(True, True)); drywall(m, r, (T, -D + t), (W - T, -D + t), H, T, seed=43, ends=(False, False))
+    # the slatted gate, grey and bare, tied between the two ends of wall
+    g = Wall(m, (0.12, 0, 0), (0, -1, 0), (-1, 0, 0), 9)
+    for a in (3.5, 4.0, 4.5): g.plate([(a, 0.06), (a + 0.075, 0.06), (a + 0.075, 1.52), (a, 1.5)], -0.045, 0.0, 'bare', 0.004)
+    for k in range(8): z = 0.12 + k * 0.185; j = r.uniform(-0.008, 0.008); g.plate([(3.46, z + j), (4.61, z - j), (4.61, z + 0.092 - j), (3.46, z + 0.092 + j)], 0.0, 0.02, 'bare', 0.003)
+    for z in (0.4, 1.2): m.tube([g.at(3.52, z, -0.03), g.at(3.45, z + 0.02, 0.05), g.at(3.4, z, -0.02), g.at(3.5, z - 0.02, -0.05)], 0.007, 'cord', 6)
+    # what it stands round: a low block-built housing under a shallow hipped lid of white sheet, streaked and green at the laps
+    x0, x1, y0, y1, E, P = 1.2, 3.4, -4.4, -0.72, 1.56, 1.96; m.box((x0 + 0.12, x1 - 0.12), (y0 + 0.12, y1 - 0.12), (-0.2, E - 0.05), 'render', 0.01)
+    m.box((x0 + 0.05, x1 - 0.05), (y0 + 0.05, y1 - 0.05), (E - 0.14, E - 0.02), 'fascia', 0.004)
+    rx, ry0, ry1 = (x0 + x1) / 2, y0 + 1.15, y1 - 1.15; k = 0.16; c = [V((x0, y0, E)), V((x1, y0, E)), V((x1, y1, E)), V((x0, y1, E))]; top = [V((rx - k, ry0, P)), V((rx + k, ry0, P)), V((rx + k, ry1, P)), V((rx - k, ry1, P))]
+    for i in range(4):
+        a, b, d, e = c[i], c[(i + 1) % 4], top[(i + 1) % 4], top[i]; n = (b - a).cross(e - a).normalized(); long = (b - a).length; N = max(1, round(long / 1.1))
+        m.slab([a, b, d, e], n * 0.022, 'lid', 0.004)
+        out = V((n.x, n.y, 0)).normalized(); m.slab([a + out * 0.004, b + out * 0.004, b + out * 0.004 - V((0, 0, 0.075)), a + out * 0.004 - V((0, 0, 0.075))], out * 0.018, 'lid', 0.004)
+        m.tube([a + n * 0.024, e + n * 0.024], 0.022, 'lid', 8)
+        for j in range(1, N): q = j / N; p = a.lerp(b, q); l = e.lerp(d, min(1, max(0, (p - e).dot((d - e).normalized()) / max(0.01, (d - e).length)))); m.beam(p + n * 0.026, l + n * 0.026, 0.035, 0.01, 'lid', up=n)
+    m.box((rx - k - 0.03, rx + k + 0.03), (ry0 - 0.03, ry1 + 0.03), (P - 0.004, P + 0.026), 'lid', 0.006)
+    # the mast behind it, stayed to the wall
+    m.tube([(2.9, -5.36, -0.4), (2.9, -5.36, 2.4)], 0.03, 'galv', 12); m.tube([(2.9, -5.36, 2.3), (2.91, -5.35, 5.3)], 0.017, 'galv', 10); m.box((2.86, 2.94), (-5.4, -5.32), (2.28, 2.42), 'galv', 0.006); m.turned([(0, 0.0), (0.0, 0.03), (0.05, 0.03), (0.07, 0.0)], (2.91, -5.35, 5.29), (0, 0, 1), 'galv', 10)
+    # a few stones that have come down, along the foot
+    for x, y, q in ((0.5, 0.3, 0.13), (1.25, 0.22, 0.1), (3.1, 0.34, 0.15), (-0.28, -1.3, 0.12), (-0.24, -5.0, 0.16), (4.4, -2.2, 0.14)): lump(m, r, (x, y, q * 0.3), (q * 1.3, q, q * 0.75))
+    def lid(p): n = p.noise(5, 8, 0.72); run = p.ramp(p.noise(9, 6, 0.7), 0.45, 0.8); return p.mix(L.grime(p, 0.55), p.mix(p.m('MULTIPLY', run, 0.5), p.mix(n, (0.5, 0.5, 0.47), (0.68, 0.68, 0.65)), (0.3, 0.31, 0.25)), (0.12, 0.13, 0.09)), 0.6, 0.0, p.m('MULTIPLY', n, 0.003)
+    return m.done({'granite': L.granite, 'gaps': gaps, 'bare': L.silver(0.45), 'cord': L.twine((0.03, 0.16, 0.35), (0.08, 0.25, 0.4)), 'render': L.concrete, 'fascia': L.silver(0.3), 'lid': lid, 'galv': L.galv})
+
+def redhut():  # the origin is the middle of its floor; it faces north
+    m = Model('redhut'); X, Y, HI, LO = 1.95, 1.62, 2.42, 2.28; r = random.Random(4); W = lambda x, y, along, out, seed: Wall(m, (x, y, 0), along, out, seed); top = lambda y: LO + (HI - LO) * (y + Y) / (2 * Y)
+    sides = [(W(0, Y, (-1, 0, 0), (0, 1, 0), 1), X, lambda a: HI), (W(0, -Y, (1, 0, 0), (0, -1, 0), 2), X, lambda a: LO), (W(X, 0, (0, 1, 0), (1, 0, 0), 3), Y, lambda a: top(a)), (W(-X, 0, (0, -1, 0), (-1, 0, 0), 4), Y, lambda a: top(-a))]
+    for i, (w, H, t) in enumerate(sides):
+        w.plate([(-H + 0.02, -0.3), (H - 0.02, -0.3), (H - 0.02, t(H) - 0.03), (-H + 0.02, t(-H) - 0.03)], -0.12, -0.012, 'dark', 0)
+        if i == 0: w.lap(-H, -0.47, 0.1, HI - 0.04); w.lap(0.47, H, 0.1, HI - 0.04); w.lap(-0.47, 0.47, 2.06, HI - 0.04)
+        else: w.lap(-H, H, 0.1, min(t(-H), t(H)) - 0.04); w.plate([(-H, min(t(-H), t(H)) - 0.06), (H, min(t(-H), t(H)) - 0.06), (H, t(H) - 0.02), (-H, t(-H) - 0.02)], -0.02, 0.012, 'red', 0)
+        for a, b in ((-H - (0.034 if i < 2 else -0.001), 0.07 - H), (H - 0.07, H + (0.034 if i < 2 else -0.001))): w.plate([(a, 0.1), (b, 0.1), (b, t(H if b > 0 else -H) - 0.02), (a, t(H if b > 0 else -H) - 0.02)], -0.02, 0.034, 'red', 0.004)
+        o = 0.12; w.plate([(-H - o, t(-H) - 0.06), (H + o, t(H) - 0.06), (H + o, t(H) + 0.11), (-H - o, t(-H) + 0.11)], o - 0.024, o, 'red', 0.004)
+    m.box((-X - 0.02, X + 0.02), (-Y - 0.02, Y + 0.02), (-0.35, 0.095), 'blocks', 0.01); f = sides[0][0]  # the door: upright boards, ledges, a hasp
+    for k in range(6): a = -0.4 + k * 0.134; f.plate([(a, 0.13), (a + 0.13, 0.13), (a + 0.13, 2.02), (a, 2.02)], -0.011, 0.008 + 0.002 * r.random(), 'red', 0.003)
+    for a0, a1, z0, z1 in ((-0.47, -0.4, 0.1, 2.06), (0.4, 0.47, 0.1, 2.06), (-0.49, 0.49, 2.01, 2.08)): f.plate([(a0, z0), (a1, z0), (a1, z1), (a0, z1)], -0.011, 0.03 if z0 < 1 else 0.034, 'red', 0.004)
+    f.plate([(0.3, 1.02), (0.42, 1.02), (0.42, 1.06), (0.3, 1.06)], 0.008, 0.016, 'galv', 0.002); m.turned([(0, 0.022), (0.02, 0.022)], f.at(0.37, 1.0, 0.014), (0, 1, 0), 'galv', 12)
+    e = W(X, 0, (0, 1, 0), (1, 0, 0), 5); c = [e.at(a, z, 0.04) for a, z in ((-0.45, 1.25), (0.45, 1.25), (0.45, 1.8), (-0.45, 1.8))]; m.pane(c, (0.08, 0.92, 0.12, 0.88), 0.05, 'red', 0.004, 'glass')
+    o = 0.1; m.slab([(-X - o, -Y - o, LO + 0.05), (X + o, -Y - o, LO + 0.05), (X + o, Y + o, HI + 0.05), (-X - o, Y + o, HI + 0.05)], (0, 0, 0.03), 'roof', 0.004)
+    for k in (-1, 1): m.beam((k * 0.66, -Y - o, LO + 0.082), (k * 0.66, Y + o, HI + 0.082), 0.09, 0.006, 'roof')
+    def roof(p): n = p.noise(4, 9, 0.75); g = p.ramp(p.noise(2.2, 7, 0.7, shift=4), 0.5, 0.68); return p.mix(p.m('MULTIPLY', g, 0.5), p.mix(n, (0.2, 0.205, 0.2), (0.36, 0.365, 0.355)), (0.1, 0.12, 0.07)), 0.93, 0.0, p.m('MULTIPLY', p.noise(130, 3), 0.002)
+    return m.done({'red': L.gloss((0.2, 0.02, 0.016), 0.25, 0.1, 0.25, rough=0.45), 'dark': L.black, 'blocks': L.concrete, 'galv': L.galv, 'glass': L.pane, 'roof': roof})
+
+def bench():  # a park bench gone silver: the origin on the ground under its middle, facing north
+    m = Model('bench'); r = random.Random(2); L2 = 0.76
+    for x in (-L2, L2):
+        m.beam((x, 0.27, -0.2), (x, 0.27, 0.62), 0.065, 0.065, 'bare'); m.beam((x, -0.22, -0.2), (x, -0.24, 0.45), 0.065, 0.065, 'bare', up=(0, 1, 0)); m.beam((x, -0.24, 0.44), (x, -0.35, 0.95), 0.065, 0.06, 'bare', up=(0, 1, 0)); m.beam((x, 0.27, 0.36), (x, -0.23, 0.33), 0.05, 0.075, 'bare'); m.beam((x, 0.31, 0.635), (x, -0.27, 0.61), 0.075, 0.03, 'bare'); m.beam((x, 0.27, 0.13), (x, -0.22, 0.13), 0.04, 0.05, 'bare')
+    m.beam((-L2, 0.02, 0.13), (L2, 0.02, 0.13), 0.04, 0.05, 'bare'); m.beam((-L2, 0.27, 0.36), (L2, 0.27, 0.36), 0.03, 0.075, 'bare')
+    for k in range(6): y = 0.29 - k * 0.095; z = 0.415 - k * 0.006 + r.uniform(-0.002, 0.002); m.beam((-L2 + 0.034, y, z), (L2 - 0.034, y, z), 0.068, 0.022, 'bare')
+    m.beam((-L2, -0.342, 0.93), (L2, -0.342, 0.93), 0.035, 0.085, 'bare'); m.beam((-L2, -0.262, 0.53), (L2, -0.262, 0.53), 0.03, 0.055, 'bare')
+    for k in range(13): x = -L2 + 0.115 + k * 0.1145; m.beam((x, -0.264, 0.54), (x, -0.336, 0.9), 0.052, 0.016, 'bare', up=(0, 1, 0))
+    m.box((-0.07, 0.07), (-0.327, -0.32), (0.905, 0.95), 'brass', 0.001)
+    return m.done({'bare': L.silver(0.42), 'brass': lambda p: ((0.35, 0.27, 0.12), 0.45, 0.8, 0.0)})
+
+def stub():  # the end of old wall where the path comes in from the toilet block, a stone post at its end and the green flagpole beside it: the origin is the post's foot, the wall runs east
+    m = Model('stub'); r = random.Random(12); drywall(m, r, (0.24, 0.0), (3.2, 0.0), 0.86, 0.5, seed=53)
+    m.box((-0.11, 0.12), (-0.1, 0.11), (-0.4, 1.16), 'granite', 0.03, turn=None); X = -0.75
+    m.tube([(X, 0.1, -0.4), (X, 0.1, 2.6)], 0.034, 'green', 12); m.tube([(X, 0.1, 2.55), (X, 0.1, 4.9)], 0.024, 'green', 12); m.turned([(0, 0.0), (0.0, 0.03), (0.03, 0.045), (0.07, 0.03), (0.085, 0.0)], (X, 0.1, 4.89), (0, 0, 1), 'green', 12)
+    m.beam((X + 0.03, 0.1, 1.05), (X + 0.1, 0.1, 1.05), 0.02, 0.02, 'green'); m.tube([(X + 0.045, 0.1, 1.05), (X + 0.05, 0.12, 2.6), (X + 0.035, 0.1, 4.82)], 0.005, 'cord', 5); m.tube([(X + 0.07, 0.09, 1.07), (X + 0.06, 0.075, 2.6), (X + 0.035, 0.09, 4.82)], 0.005, 'cord', 5)
+    return m.done({'granite': L.granite, 'gaps': gaps, 'green': L.gloss((0.03, 0.12, 0.07), 0.3, 0.25, 0.3, rough=0.4), 'cord': L.twine((0.5, 0.5, 0.47), (0.65, 0.64, 0.6))})
+
+def fieldwall(name='fieldwall', seed=31, gaps_at=()):  # four metres of the low field wall: rounded boulders piled two and three high. It runs along x, its foot is 0
+    m = Model(name); r = random.Random(seed); laid = []  # stones already down, (x, y, z, half width, half depth, half height)
+    def rests(x, y, w):  # how high the stones under this one reach, and whether they hold it under its middle as well as at an edge
+        tops = []
+        for u in (-0.55, 0, 0.55):
+            tops.append(0.0)
+            for a, b, c, p, q, h in laid:
+                d = ((x + u * w - a) / p) ** 2 + ((y - b) / q) ** 2
+                if d < 0.8: tops[-1] = max(tops[-1], c + h * (1 - d) ** 0.5)
+        return max(tops), max(tops) - tops[1] < 0.07 and max(tops) - min(tops) < 0.3
+    for course, (big, most) in enumerate((((0.17, 0.3), 1), ((0.14, 0.27), 1), ((0.12, 0.22), 0.9), ((0.08, 0.12), 0.12))):
+        for side in (-1, 1):
+            x = -2.05 + r.uniform(0, 0.15)
+            while x < 2.0:
+                w = r.uniform(*big); h = w * r.uniform(0.62, 0.95); y = side * (0.2 - course * 0.035) + r.uniform(-0.04, 0.04)
+                low, held = rests(x + w, y, w); z = low + h * (0.28 if low else 0.72)
+                if held and r.random() < most and z + h < 1.02 and not (course > 1 and any(a < x + w < b for a, b in gaps_at)):
+                    size = (w * 1.12, max(0.15, w * 0.85), h); lump(m, r, (x + w, y, z), size); laid.append((x + w, y, z, *size))
+                x += w * 1.75
+    m.box((-1.95, 1.95), (-0.1, 0.1), (-0.3, 0.34), 'gaps', 0.05)
+    return m.done({'granite': L.granite, 'gaps': gaps})
+def fieldwall2(): return fieldwall('fieldwall2', 57, ((-1.3, -0.5), (0.9, 1.4)))
+
+if __name__ == '__main__':
+    n = next(a for a in sys.argv if a in ('shelter', 'redhut', 'bench', 'stub', 'fieldwall', 'fieldwall2')); o = globals()[n]()
+    if 'look' in sys.argv:
+        eye, to, lens = {'shelter': ((-7.5, 7, 2.6), (1.6, -2.2, 0.8), 42), 'redhut': ((-4.5, 7, 2.2), (0, 0, 1.1), 45), 'bench': ((-1.6, 2.6, 1.3), (0, 0, 0.45), 45), 'stub': ((-1.5, 7, 1.7), (1, 0, 1.4), 40), 'fieldwall': ((-1.2, -5, 1.7), (0, 0, 0.35), 38), 'fieldwall2': ((-1.2, -5, 1.7), (0, 0, 0.35), 38)}[n]; picture(o, f'/tmp/s/{n}.png', eye, to, lens, 900, 560)
+    else: bake(o, int(os.environ.get('SIZE', 2048)))

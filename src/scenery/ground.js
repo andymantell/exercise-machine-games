@@ -4,11 +4,14 @@
 //   groundMaterial(env) -> Promise<MeshLambertMaterial>;  groundMaterial(env, false, scans) is physically based, with scanned sand, turf, tarmac and grit (scans.js), for machines with power to spare
 //    groundMaterial(env, true) is the same for loose stones (rocks.js)
 import * as THREE from 'three';
+import { GREENED } from '../app/air.js';
 import { mirror } from './close.js';
 import { pathShader, pathTextures } from './paths.js';
 import { WASH_GLSL } from '../sea/wash.js';
 
 export const COVER = { X0: -7936, Z0: -8448, SIZE: 13824, CELL: 4 }; // tools/scenery/cover_grid.py has the same numbers
+// How much of the noise is sand and not weed where a bed grows, by how dark it is from space. stones.js grows its weed by the same rule.
+export const WEEDY = (at) => `mix(0.44, 0.64, textureLod(uBed, ${at}, 0.0).r)`;
 export const KINDS = ['none', 'sand', 'shingle', 'rock', 'heath', 'rough', 'grass', 'field', 'wood', 'paved', 'garden', 'marsh', 'pool', 'bracken', 'dune', 'weedy'];
 
 const base = () => import.meta.env?.BASE_URL ?? '/';
@@ -126,7 +129,7 @@ export async function groundMaterial(env, stones = false, scans = null) {
     Object.assign(s.uniforms, { uGround: { value: colour }, uKinds: { value: kinds }, uNoise: { value: noise }, uBed: { value: bed }, uTime: env.uniforms.uTime, uSkyHorizon: env.uniforms.uSkyHorizon, uSkyTop: env.uniforms.uSkyTop, uTide: env.uniforms.uTide, uSurge: env.uniforms.uSurge, uSurgeAt: env.uniforms.uSurgeAt, ...(stones ? {} : { uPathCells: { value: paths.cells }, uPaths: { value: paths.pieces } }) });
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nvarying vec3 vWorld;${stones ? '' : ' attribute vec4 under; varying vec4 vUnder;'}`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>\nvWorld = (modelMatrix * ${stones ? 'instanceMatrix * ' : ''}vec4(position, 1.0)).xyz;${stones ? '' : ' vUnder = under;'}`);
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>${FRAG}${WASH_GLSL}${scans ? SCAN : ''}${stones ? '' : `varying vec4 vUnder;${pathShader(paths.most)}`}`)
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>${FRAG}${GREENED}${WASH_GLSL}${scans ? SCAN : ''}${stones ? '' : `varying vec4 vUnder;${pathShader(paths.most)}`}`)
       .replace('#include <color_fragment>', `
         vec2 xz = vWorld.xz; float far = length(vWorld - cameraPosition);
         vec4 broad = texture2D(uNoise, xz * 0.0071), mid = texture2D(uNoise, xz * 0.031), close = texture2D(uNoise, xz * 0.17);
@@ -135,15 +138,15 @@ export async function groundMaterial(env, stones = false, scans = null) {
         // Look the kind of ground up a little to one side, by noise, so its edges are ragged and not squares.
         vec2 at = xz + (vec2(mid.r, broad.r) - 0.5) * 9.0 + (vec2(close.r, close.b) - 0.5) * 3.0;
         float kind = floor(texture2D(uKinds, (at - GRID.xy) / GRID.z).r * 255.0 + 0.5);
-        ${stones ? '' : 'if (kind == 3.0 && vUnder.y > 0.5 && vUnder.x < 0.4) kind = vWorld.y > 5.0 ? 5.0 : 1.0; // the map of kinds knows rock only to 4 m, the survey to 1'}
-        if (kind == 15.0) kind = close.b * 0.45 + mid.b * 0.35 + mid.r * 0.3 > 0.56 ? 3.0 : 1.0; // seabed: weed in clumps on sand
+        ${stones ? '' : 'if (kind == 3.0 && vUnder.y > 0.5 && vUnder.x < 0.4) kind = vWorld.y > 5.0 ? 5.0 : vWorld.y < 0.7 ? 15.0 : 1.0; // the map of kinds knows rock only to 4 m, the survey to 1'}
+        if (kind == 15.0) kind = close.b * 0.45 + mid.b * 0.35 + mid.r * 0.3 > ${WEEDY('(xz - GRID.xy) / GRID.z')} ? 3.0 : 1.0; // seabed: weed in clumps on sand
         vec3 c = texture2D(uGround, (mix(xz, at, 0.6) - GRID.xy) / GRID.z).rgb;
         vec3 lie = normalize((vec4(vNormal, 0.0) * viewMatrix).xyz); float slope = 1.0 - abs(lie.y); // from the mesh: working it out across the screen flickers this far from the map's middle
         float pool = ${stones ? '0.0' : 'kind == 12.0 ? 1.0 - smoothstep(0.03, 0.12, slope) : 0.0'}; // still, peaty water, with reeds and mud for a brink
         float bump = 0.0, y = vWorld.y + (mid.r - 0.5) * 0.9;
         float rock = ${stones ? '1.0' : 'kind == 3.0 ? 1.0 : 0.0'}, land = ${stones ? '0.0' : 'step(3.5, kind)'};
         rock = max(rock, land * smoothstep(0.27, 0.42, slope + (close.g - 0.5) * 0.3)); // too steep for turf
-        if ((kind > 3.5 && kind < 6.5) || kind > 12.5) rock = max(rock, 1.0 - smoothstep(2.6, 3.5, y)); // nor does it grow where spring tides reach
+        if (${stones ? '' : '(vUnder.y < 0.5 || vUnder.x > 0.4) && '}((kind > 3.5 && kind < 6.5) || kind > 12.5)) rock = max(rock, 1.0 - smoothstep(2.6, 3.5, y)); // nor does it grow where spring tides reach; but the survey knows low fields behind a dune from rock
         vec3 up = vec3(1.0); float damp = 0.0, tar = 0.0, grit = 0.0, sandy = 0.0, drenched = 0.0, above = 1.0; // what the scans are laid by
         if (rock > 0.0) { // on steep faces take the stone from the side, or it would smear
           vec3 w = abs(lie); vec2 side = w.x > w.z ? vWorld.zy : vWorld.xy;
@@ -197,11 +200,11 @@ export async function groundMaterial(env, stones = false, scans = null) {
           else if (kind == 13.0) { // bracken: waist-high fronds, pale at the tips over dark gaps, in drifts
             float tip = smoothstep(0.25, 0.8, close.b * 0.7 + close.a * 0.3); d *= (0.45 + 1.0 * tip) * (0.85 + 0.35 * mix(mid.r, 0.5, even)); d = mix(d, d * vec3(1.45, 1.15, 0.8), mix(smoothstep(0.45, 0.7, mid.b), 0.4, even) * 0.3); d *= mix(1.0, 0.12 + 1.45 * frond, leafy); bump = tip * 0.6 + frond * 0.25 * leafy; }
           else if (kind == 14.0) { // marram on the dunes: straw-green tussocks with sand between
-            float tuft = smoothstep(0.3, 0.6, close.b); d = mix(vec3(0.36, 0.31, 0.23) * (0.9 + 0.15 * close.a), mix(d * 1.1, vec3(0.10, 0.118, 0.045), 0.78) * (0.55 + 0.8 * close.b), max(tuft, 0.62 + 0.38 * mid.r)); bump = close.b * 0.5; }
+            float tuft = smoothstep(0.3, 0.6, close.b); d = mix(vec3(0.36, 0.31, 0.23) * (0.9 + 0.15 * close.a), mix(d * 1.1, vec3(0.074, 0.082, 0.02), 0.9) * (0.55 + 0.8 * close.b), max(tuft, 0.62 + 0.38 * mid.r)); bump = close.b * 0.5; }
           else if (kind == 9.0) d *= 0.92 + 0.16 * close.a;
           else if (kind == 8.0) d *= 0.6 + 0.5 * close.b;
           else { d *= 0.82 + 0.36 * close.b * (0.6 + 0.8 * close.a); if (kind == 6.0) d *= vec3(2.0, 1.85, 1.35); bump = close.b * 0.1; } // mown turf is paler than the ground round it that the satellite's pixels mix in
-          c = mix(d, c, rock);
+          c = mix(greened(d, kind), c, rock);
         }
         ${stones ? '' : `if (kind > 3.5) { // roads and footpaths: where a footpath crosses bare rock it hardly shows
           vec3 path = pathAt(xz, (close.r - 0.5) * 1.2 + (close.b - 0.5) * 0.7 + (mid.b - 0.5) * 0.8, far * 0.0011);
@@ -210,10 +213,11 @@ export async function groundMaterial(env, stones = false, scans = null) {
             float worn = 0.66 + 0.24 * close.a + 0.3 * mid.b + 0.2 * close.b; // sand and grit, trodden
             vec3 p = path.y == 1.0 ? mix(vec3(0.33, 0.285, 0.225) * worn, c, 0.85 * smoothstep(0.5, 0.62, close.b * 0.55 + mid.g * 0.25 + 0.22 * path.z)) /* turf creeps in from its sides */ : path.y == 2.0 ? vec3(0.27, 0.26, 0.245) * (0.9 + 0.2 * close.a) : path.y == 3.0 ? vec3(0.15, 0.147, 0.142) * (0.88 + 0.16 * close.a + 0.12 * mid.r)
               : path.y == 4.0 ? mix(vec3(0.30, 0.26, 0.205) * worn, c, (1.0 - smoothstep(0.2, 0.42, path.z + (close.b - 0.5) * 0.3)) * 0.8) // two ruts, turf between
+              : path.y == 7.0 ? mix(vec3(0.43, 0.375, 0.29) * (0.80 + 0.16 * close.a + 0.12 * mid.r), mix(c, vec3(0.20, 0.17, 0.085), 0.3 * mid.g), 1.0 - smoothstep(0.28, 0.5, path.z + (close.b - 0.5) * 0.35 + (mid.r - 0.5) * 0.25)) // the same worn down to sand, the turf dry
               : path.y == 5.0 ? vec3(0.45, 0.395, 0.30) * (0.80 + 0.14 * close.a + 0.14 * close.b) // dry sand, churned by wheels and feet
-              : path.y == 6.0 ? vec3(0.35, 0.32, 0.275) * (0.80 + 0.12 * close.a + 0.10 * mid.b + 0.16 * broad.r) * mix(1.0, 0.72, smoothstep(0.80, 1.0, path.z + close.b * 0.12)) // old concrete, dirt along its edges
+              : path.y == 6.0 ? vec3(0.27, 0.248, 0.212) * (0.80 + 0.12 * close.a + 0.10 * mid.b + 0.16 * broad.r) * mix(1.0, 0.72, smoothstep(0.80, 1.0, path.z + close.b * 0.12)) // old concrete, dirt along its edges
               : mix(vec3(0.24, 0.18, 0.11), c * vec3(1.45, 1.2, 0.9), smoothstep(0.3, 0.75, close.b * 0.6 + mid.b * 0.4) * 0.75) * (0.7 + 0.5 * close.a); // worn turf over brown earth
-            float much = path.x * (1.0 - (path.y > 1.5 ? 0.0 : 0.75) * rock); c = mix(c, p, much); bump *= 1.0 - 0.85 * much; if (path.y == 2.0 || path.y == 3.0 || path.y == 6.0) tar = much; else if (path.y == 5.0) sandy = much; else grit = much * 0.8;
+            float much = path.x * (1.0 - (path.y > 1.5 ? 0.0 : 0.75) * rock); c = mix(c, p, much); bump *= 1.0 - 0.85 * much; if (path.y == 2.0 || path.y == 3.0 || path.y == 6.0) tar = much; else if (path.y == 5.0) sandy = much; else if (path.y == 7.0) sandy = much * smoothstep(0.28, 0.5, path.z); else grit = much * 0.8;
           }
         }`}
         // Below low water the bed is sand and weed by share, one thinning into the other, not the shore's kinds with their edges.

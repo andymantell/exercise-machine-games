@@ -6,14 +6,14 @@ import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometr
 const bump = (d, w) => Math.exp(-(d * d) / (w * w));
 const step = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 
-function tint(geo, r, g = r, b = r) {
+export function tint(geo, r, g = r, b = r) {
   const n = geo.attributes.position.count, c = new Float32Array(n * 3);
   for (let i = 0; i < n; i++) c.set([r, g, b], i * 3);
   geo.setAttribute('color', new THREE.BufferAttribute(c, 3));
   geo.deleteAttribute('uv');
   return geo;
 }
-const ball = (rx, ry, rz, x, y, z, w = 10, h = 8) => new THREE.SphereGeometry(1, w, h).scale(rx, ry, rz).translate(x, y, z);
+export const ball = (rx, ry, rz, x, y, z, w = 10, h = 8) => new THREE.SphereGeometry(1, w, h).scale(rx, ry, rz).translate(x, y, z);
 
 // A point of the skull for a direction n from its middle. Faces +z.
 function skull(n, out) {
@@ -70,7 +70,7 @@ function hair(long) {
 }
 
 // Rings of an oval (half width, half depth, y, forward) joined into a closed tube.
-function rings(list, n = 22, square = 2.5) {
+export function rings(list, n = 22, square = 2.5) {
   const pos = [], idx = [];
   for (const [w, d, y, f = 0] of list) for (let j = 0; j < n; j++) {
     const a = (j / n) * Math.PI * 2, c = Math.cos(a), s = Math.sin(a), k = (Math.abs(c) ** square + Math.abs(s) ** square) ** (-1 / square);

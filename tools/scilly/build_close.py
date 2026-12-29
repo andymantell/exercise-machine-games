@@ -13,7 +13,7 @@ from PIL import Image
 from rasterio.features import rasterize
 from rasterio.windows import Window
 from scipy import ndimage
-from shapely.geometry import Point, Polygon
+from shapely.geometry import LineString, Point, Polygon
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, f'{HERE}/../scenery')
@@ -26,6 +26,7 @@ PATCH = 256    # m
 LEAST = 400    # m2 of rock or steep ground for a square to be worth it
 FEW = 30       # m2 of rock showing, which is enough by itself: one good boulder
 STEEP = 0.7    # rise over run
+EARTH = [[(2154, -5884), (2165, -5862), (2165, -5840), (2168, -5822), (2171, -5812)]]   # the east end of Campsite beach, St Martin's
 SEA = -1.9     # m: at and below this the 1 m survey may be showing waves; the game's 2 m map takes over, fully 0.8 m above it
 
 
@@ -86,6 +87,7 @@ built += [Point(x - X0, z - Z0).buffer(25) for x, z in sites]
 h, top = read(DTM), read(DSM)
 # The ground model shaves boulders and small tors off. The surface has them, and buildings too.
 rock = cover & ~burn(built)
+top[-960 - Z0:-585 - Z0, 195 - X0:620 - X0] = -99   # St Mary's harbour: what stands on the bed there is boats
 h = np.where(rock & (top - h < 4), np.maximum(h, top), h)
 del top
 # Where rock shows, to the metre (src/scilly/blocks.js builds it up in blocks there). The cover map only knows it to 4 m, and calls sand between
@@ -95,7 +97,6 @@ rough = np.sqrt(np.maximum(0, ndimage.uniform_filter((fine_h - ndimage.gaussian_
 gz, gx = np.gradient(ndimage.uniform_filter(fine_h, 3))
 weedy = np.kron(np.array(Image.open(f'{OUT}/scenery/cover.png')) == CLASSES.index('weedy'), np.ones((CELL, CELL), bool))
 near = (ndimage.gaussian_filter(rock.astype('f4'), 1.5) > 0.5) | (weedy & near_rock(rock, 25))
-del weedy
 low = np.clip((6 - fine_h) / 3, 0, 1); high = np.clip((fine_h - 12) / 8, 0, 1)  # above the spray turf grows on whatever is smooth enough to hold it (photographs of Round Island show it)
 stony = near & ((rough > 0.035 + 0.12 * (1 - low) + 0.15 * high) | (np.hypot(gx, gz) > 0.3 + 0.6 * (1 - low) + 0.3 * high))
 del low, high
@@ -120,8 +121,16 @@ del w, low
 gz, gx = np.gradient(h)
 stony |= (np.hypot(gx, gz) > 0.45) & (h > SEA + 0.1) & near_rock(stony) & (h < 4) & ~burn(built)  # the rim that comes from the 2 m map
 stony &= h > SEA
-craggy = (h > -1) & (cover | (np.hypot(gx, gz) > STEEP))
-del gx, gz
+# Beside a quay the survey smears its wall over the beach, which looks like steep rock. The land there is drawn as it is 4 m out (src/scilly/carve.js), so is the rock.
+wall = burn([q.buffer(4) for q in quays])
+out = ndimage.distance_transform_edt(wall, return_distances=False, return_indices=True)
+stony = stony[out[0], out[1]] & ~burn([q.buffer(0.3) for q in quays])
+del wall, out
+# Cliffs of earth, by photographs: no rock shows for 5 m either side of these lines, above the boulders at their feet.
+for line in EARTH:
+    stony &= ~(burn([LineString([(x - X0, z - Z0) for x, z in line]).buffer(5)]) & (h > 2.8))
+craggy = (h > -1) & (cover | weedy | (np.hypot(gx, gz) > STEEP))  # beds of weed on a beach are drawn frond by frond too
+del gx, gz, weedy
 os.makedirs(f'{OUT}/scilly/close', exist_ok=True)
 for f in glob.glob(f'{OUT}/scilly/close/*'):
     os.remove(f)
@@ -131,8 +140,6 @@ for j in range(SIZE // PATCH):
         a, b = j * PATCH, i * PATCH
         if not (a and b and a + PATCH < SIZE and b + PATCH < SIZE) or (craggy[a:a + PATCH, b:b + PATCH].sum() < LEAST and stony[a:a + PATCH, b:b + PATCH].sum() < FEW):
             continue
-        if any(q.distance(Polygon([(b, a), (b + PATCH, a), (b + PATCH, a + PATCH), (b, a + PATCH)])) < 8 for q in quays):
-            continue  # the scenery sinks the land under its quays, in the 2 m mesh
         c, r = i + (X0 - m['x0']) // PATCH, j + (Z0 - m['z0']) // PATCH
         data = pack(np.round(h[a - 1:a + PATCH + 1, b - 1:b + PATCH + 1] / STEP).astype('i4'), stony[a - 1:a + PATCH + 1, b - 1:b + PATCH + 1])
         open(f'{OUT}/scilly/close/{c}_{r}.bin', 'wb').write(data)

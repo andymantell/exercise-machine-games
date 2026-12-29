@@ -1,9 +1,10 @@
 // The photograph: the scene from build.js, path traced on the graphics card by three-gpu-pathtracer (WebGPU).
 import * as THREE from 'three/webgpu';
-import { attribute, exp, float, normalWorld, positionWorld, renderOutput, select, texture, transformNormalToView, uniform, uv, vec2, vec4 } from 'three/tsl';
+import { attribute, exp, float, normalWorld, positionWorld, renderOutput, select, texture, transformNormalToView, uniform, uv, vec2, vec3, vec4 } from 'three/tsl';
 import { WebGPUPathTracer } from 'three-gpu-pathtracer/webgpu';
 import { sprays } from '../scenery/leaves.js';
 import { FAR } from './build.js';
+import { LIFT } from '../app/air.js';
 
 // three-gpu-pathtracer 0.0.31 copies a picture into its atlas from a clone, and three.js's clone() counts as a change to the original. A picture
 // read by a node material is then taken for a new one every frame, and the atlas grows until the graphics card is full. So a clone changes nothing here.
@@ -67,7 +68,8 @@ export async function trace({ view, built, width, height, samples = 1500, onStag
   const far0 = texture(rest, up).r, clear = select(far0.greaterThan(0), exp(metres(far0).mul(-1.978 * view.fog)), float(1)), tan = Math.tan(view.camera.fov * Math.PI / 360);
   const way = uniform(new THREE.Matrix4().makeRotationFromQuaternion(cam.quaternion)).mul(vec4(up.x.mul(2).sub(1).mul(tan * width / height), up.y.mul(2).sub(1).mul(tan), -1, 0)).xyz.normalize();
   const air = vec4(...view.fogColor, 1).rgb.add(vec4(...view.fogGlow, 1).rgb.mul(float(0.0576).div(float(1.5776).sub(way.dot(vec4(...view.sunDir, 0).xyz).mul(1.52))).pow(1.5))); // app/air.js
-  look.fragmentNode = renderOutput(vec4(texture(light.texture, here).rgb.mul(clear).add(air.mul(clear.oneMinus())).mul(bright), 1), THREE.ACESFilmicToneMapping, THREE.SRGBColorSpace);
+  const held = texture(light.texture, here).rgb.mul(clear).add(air.mul(clear.oneMinus())).mul(bright), opened = held.mul(exp(held.dot(vec3(0.2126, 0.7152, 0.0722)).div(-LIFT.over)).mul(LIFT.most).add(1)); // shade opened as in the game
+  look.fragmentNode = renderOutput(vec4(opened, 1), THREE.ACESFilmicToneMapping, THREE.SRGBColorSpace);
   // Shown and saved from the same bytes, read back a few times a second: the tracer's own canvas is never put on the page.
   const shown = Object.assign(document.createElement('canvas'), { width, height }), paper = shown.getContext('2d'); let reading = false, stale = true, last = 0;
   const finish = async () => {

@@ -25,6 +25,27 @@ swap('opaque_fragment', 'gl_FragColor =', `if ( any( equal( floatBitsToUint( out
 outgoingLight = clamp( outgoingLight, 0.0, ${MOST.toFixed(1)} );
 gl_FragColor =`);
 
+// Things in shade are held a little nearer to things in the sun than ACES has them, whose dark end is made for film: a camera opens its shadows so, and the eye does more.
+export const LIFT = { most: 0.9, over: 0.16 }; // up to 1.9 times as bright, falling away by a third with every `over` of light. The photo button does the same (photo/trace.js); the water, set by photographs as it was, does not
+swap('tonemapping_pars_fragment', 'color *= toneMappingExposure / 0.6;', `color *= toneMappingExposure;
+#ifndef PLAIN_TONE
+#ifndef LIFT_MOST
+#define LIFT_MOST ${LIFT.most.toFixed(2)}
+#endif
+color *= ( 1.0 + LIFT_MOST * exp( - dot( color, vec3( 0.2126, 0.7152, 0.0722 ) ) / ${LIFT.over.toFixed(3)} ) );
+#endif
+color /= 0.6;`);
+
+// Leaves and grass are darker and greener than the satellite and our first colours had them: set by the ratio of hedge, turf and hillside to the concrete, sand and
+// walls beside them in photographs (P226, P725, P726, P764, P780, P875). Their shade is opened less, too. leafy: hedges, bushes, trees, bracken.
+export const leafy = [0.5, 0.6, 0.55], greenery = (m) => { m.defines = { ...m.defines, LIFT_MOST: '0.35' }; return m; };
+export const LEAFY = `vec3( ${leafy.join(', ')} )`;
+// The same for the ground, by its kind (ground.js); sand between the grass, which is pale in the blue too, keeps its colour.
+export const GREENED = `vec3 greened( vec3 c, float kind ) {
+  if ( kind < 3.5 || kind == 9.0 || kind == 12.0 ) return c;
+  return c * mix( kind == 6.0 || kind == 7.0 || kind == 10.0 ? vec3( 0.68, 0.80, 0.84 ) : kind == 14.0 ? vec3( 0.75 ) : vec3( 0.55, 0.64, 0.6 ), vec3( 1.0 ), smoothstep( 0.11, 0.2, c.b ) );
+}`;
+
 // From the sky just above the horizon, `row` of n colours round from north by east (as sky.js maps it), split into an even part, returned, and what glows.
 export function fit(row, n, sun) {
   const flat = Math.hypot(sun.x, sun.z) || 1e-6, even = [0, 0, 0]; let sg = 0, sgg = 0; const g = [];

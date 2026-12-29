@@ -13,8 +13,13 @@ const RELIEF = {
     float h = .0006 * lock;`,
 };
 const ROUGH = { cloth: 0.95, limbCloth: 0.95, hair: 0.62, skin: 0.6 };
-const BOUNCE = { cloth: '1.2, 1.2, 1.2', limbCloth: '1.2, 1.2, 1.2', hair: '1.25, 1.2, 1.15', skin: '1.55, 1.3, 1.2' };
+const BOUNCE = { cloth: '1.2, 1.2, 1.2', limbCloth: '1.2, 1.2, 1.2', hair: '1.25, 1.2, 1.15', skin: '1.2, 1.05, 1.0' };
 
+// The same lift for a surface with pictures of its own.
+export function lit(m, kind = 'skin') {
+  m.onBeforeCompile = (s) => { s.fragmentShader = s.fragmentShader.replace('#include <lights_fragment_end>', `#include <lights_fragment_end>\nreflectedLight.indirectDiffuse *= vec3(${BOUNCE[kind]});`); };
+  m.customProgramCacheKey = () => `lit-${kind}`; return m;
+}
 export function figureMaterial(kind) {
   const m = new THREE.MeshStandardMaterial({ roughness: ROUGH[kind], vertexColors: true });
   m.onBeforeCompile = (s) => {

@@ -52,7 +52,7 @@ def lines(m):
     n = 24; o = [shell(0, t) for t in np.linspace(0, 4, n)]; m.slab([(p.x - 0.004, p.y, p.z) for p in o[::-1]] + [(p.x - 0.004, -p.y, p.z) for p in o], (0.03, 0, 0), 'hull', 0.004)  # the stern
     m.box((-0.02, 0.1), (-2.33, 2.33), (1.95, 1.978), 'cap', 0.008); m.box((0.07, 0.09), (-2.25, 2.25), (F, 1.94), 'inside', 0.004); m.tube([(0.04, -2.39, 0.89), (0.04, 2.39, 0.89)], 0.055, 'red', 12); m.tube([(0.08, -2.36, 0.19), (0.08, 2.36, 0.19)], 0.065, 'black', 12)
     up = (-0.11 / 1.95, 0, 1); x = lambda z: 0.11 * (1 - z / 1.95) - 0.006
-    m.title((('VOYAGER OF S', 0, 1), ('T.', 0.07, 0.62), ('MARTIN\u2019S', 0, 1)), (x(1.6), 0.135, 1.56), (0, -1, 0), up, 0.165, 'marks', wide=2.81); m.words('SCILLY', (x(1.3), 0.22, 1.24), (0, -1, 0), up, 0.15, 'marks', wide=0.98)
+    m.title((('VOYAGER OF S', 0, 1), ('T.', 0.052, 0.72), ('MARTIN\u2019S', 0, 1)), (x(1.6), 0.045, 1.6), (0, -1, 0), up, 0.185, 'marks', wide=2.81); m.words('SCILLY', (x(1.32), 0.06, 1.28), (0, -1, 0), up, 0.2, 'marks', wide=0.98)  # both as in Geograph 5441087 of June 2017: the T is smaller, and its top is level with the others'
     for y in (1.0, -0.4): m.turned([(0, 0.06), (0.03, 0.06), (0.03, 0.04), (0.0, 0.035)], (x(0.4) + 0.01, y, 0.4), (-1, 0, 0), 'blue', 18)
     # inside: the deck, the ribs, planks to sit on
     for a, b in ((0.12, 15.0),): xs2 = np.linspace(a, b, 50); m.sheet([[(x, inside(x) * k, F) for k in np.linspace(-1, 1, 9)] for x in xs2], 'deck', 0.03, flip=False)

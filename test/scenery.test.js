@@ -5,7 +5,8 @@ import { addBuilding, addBuildings, COVERS, meshCells, unpack, WALLS } from '../
 import { addLandmarks, LANDMARKS } from '../src/scenery/landmarks.js';
 import { Mesh } from '../src/scenery/mesh.js';
 import { GRID, sortPaths } from '../src/scenery/paths.js';
-import { addQuays, carver, quaysOf } from '../src/scenery/quays.js';
+import { addQuays, quaysOf } from '../src/scenery/quays.js';
+import { carver } from '../src/scilly/carve.js';
 import { addWall } from '../src/scenery/walls.js';
 import { CLOSE, DETAIL, FAR, NEAR, PLAIN, Squares, WIDE } from '../src/scenery/squares.js';
 import { MADE } from '../src/scenery/made/index.js';
@@ -84,7 +85,29 @@ test('quays stand, reach the Scillonian, and take the place of the land', async 
   const off = (p) => { const [a, b] = [face[16], face[17]], L = Math.hypot(b[0] - a[0], b[1] - a[1]); return Math.abs((p.x - a[0]) * (b[1] - a[1]) - (p.z - a[1]) * (b[0] - a[0])) / L; };
   for (const p of Object.values(QUAY).filter((v) => typeof v?.x === 'number' && typeof v?.z === 'number')) assert.ok(off(p) < 0.5, 'the berth is on the quay face');
   const carve = carver(quays.quays, () => -4);
-  assert.equal(carve(204, -880, 4, 2), -3); assert.equal(carve(400, -880, 1, 2), 1); assert.equal(carve(230, -880, -6, 2), -6);
+  assert.equal(carve(204, -880, 4, 2), -4, 'under the quay the seabed beside it runs on'); assert.equal(carve(400, -880, 1, 2), 1); assert.equal(carve(230, -880, -6, 2), -6);
+  const beach = carver([{ ring: [[0, 0, 3], [20, 0, 3], [20, 6, 3], [0, 6, 3]] }], () => 1.5), dune = carver([{ ring: [[0, 0, 3], [20, 0, 3], [20, 6, 3], [0, 6, 3]] }], () => 3.6);
+  assert.equal(beach(10, 2, 3, 2), 1.5, 'sand runs in under the wall, with no gap before it'); assert.ok(dune(10, 2, 3.6, 2) < 2, 'nor does higher ground come through the deck');
+});
+
+test('a quay whose deck slopes down to the beach has no gap between its deck and its walls', () => {
+  const quays = JSON.parse(readFileSync(new URL('../public/scenery/quays.json', import.meta.url)));
+  for (const q of quaysOf(quays, 2026).filter((q) => q.ring[0].length > 2 && Math.min(...q.ring.map((p) => p[2])) < 1)) {
+    const cells = meshCells(); addQuays(cells, [q], 2026);
+    const faces = []; for (const m of cells.all()) for (let i = 0; i < m.index.length; i += 3) faces.push([0, 1, 2].map((j) => m.position.slice(m.index[i + j] * 3, m.index[i + j] * 3 + 3)));
+    const area = q.ring.reduce((s, a, i) => { const b = q.ring[(i + 1) % q.ring.length]; return s + a[0] * b[1] - b[0] * a[1]; }, 0);
+    q.ring.forEach((a, i) => {
+      const b = q.ring[(i + 1) % q.ring.length], L = Math.hypot(b[0] - a[0], b[1] - a[1]);
+      if (L < 2) return;
+      const u = [(b[0] - a[0]) / L, (b[1] - a[1]) / L], n = area > 0 ? [u[1], -u[0]] : [-u[1], u[0]];
+      const near = faces.map((f) => f.map((p) => [(p[0] - a[0]) * u[0] + (p[2] - a[1]) * u[1], p[1], (p[0] - a[0]) * n[0] + (p[2] - a[1]) * n[1]])).filter((f) => f.some((p) => Math.abs(p[2]) < 0.6));
+      for (let s = 0.5; s < L - 0.5; s += 0.7) { // looking straight at the wall, a hand's breadth under the deck
+        const y = a[2] + (b[2] - a[2]) * s / L - 0.12;
+        const hit = near.some((f) => { const k = f.map((p, j) => { const o = f[(j + 1) % 3]; return (o[0] - p[0]) * (y - p[1]) - (o[1] - p[1]) * (s - p[0]); }); return k.every((v) => v >= -1e-6) || k.every((v) => v <= 1e-6); });
+        assert.ok(hit, `${q.name}: a gap ${s.toFixed(1)} m along the wall from ${a}`);
+      }
+    });
+  }
 });
 
 test('every footpath is found from the ground beside it, and no cell has too many to look through', () => {

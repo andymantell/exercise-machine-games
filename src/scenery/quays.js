@@ -14,23 +14,56 @@ const WEED = lin(0x3d3823), STAIN = lin(0x615b4d);
 const patch = (x, z) => { const s = Math.sin(Math.round(x * 2) * 12.9898 + Math.round(z * 2) * 78.233) * 43758.5453; return s - Math.floor(s); };
 const RUST = lin(0x9a7446);
 // Stone by its height above the tide: weed, then a dark stain, then clean, each reaching higher in some places than others, with a little rust.
-const tidal = (dry, runs = 0) => ([x, h, z]) => {
-  const p = patch(x, z), q = patch(z + 40, x), y = h + (p - 0.5) * 0.9 * runs;
+// clear: how many metres lower the tide's marks lie, on a slip kept clean by wheels and feet.
+const tidal = (dry, runs = 0, clear = 0) => ([x, h, z]) => {
+  const p = patch(x, z), q = patch(z + 40, x), y = h + clear + (p - 0.5) * 0.9 * runs;
   const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * Math.min(1, Math.max(0, t)));
   return y < 1.3 ? mix(WEED, STAIN, (y - 0.7) / 0.6) : mix(STAIN, mix(dry, RUST, runs * (q > 0.8 ? 0.5 : 0.12 * p)).map((v) => v * (1 - 0.3 * runs * q)), (y - 1.3) / (HIGH - 1.3));
 };
 const BANDS = [FOOT, 0.7, 1.3, HIGH];
+const GROOVE = { wide: 0.036, deep: 0.011, color: lin(0xab8f68) }; // sand and rust lie in them
 
 export const quaysOf = (file, year) => file.quays.filter((q) => year >= (q.since ?? 0) && year < (q.to ?? 9999));
 
+// The part of a flat shape where f, which changes evenly over it, is not below 0.
+function cut(shape, f) {
+  const out = [];
+  shape.forEach((a, i) => {
+    const b = shape[(i + 1) % shape.length], u = f(a), v = f(b);
+    if (u >= 0) out.push(a);
+    if (u >= 0 !== v >= 0) out.push(a.map((w, k) => w + ((b[k] - w) * u) / (u - v)));
+  });
+  return out;
+}
+
+// One triangle of a deck with grooves cast across it for grip, slanting one way as far as `turn` along it and the other way after.
+function ribbed(m, tri, { ribs, ring }, top, low) {
+  const [x0, z0, x1, z1] = ribs.along, L = Math.hypot(x1 - x0, z1 - z0), dx = (x1 - x0) / L, dz = (z1 - z0) / L, { apart, turn } = ribs, s = (p) => (p[0] - x0) * dx + (p[2] - z0) * dz, t = (p) => (p[2] - z0) * dx - (p[0] - x0) * dz;
+  const rim = (p) => ring.some(([ax, az], i) => { const [bx, bz] = ring[(i + 1) % ring.length], l = Math.hypot(bx - ax, bz - az); return Math.abs(((p[0] - ax) * (bz - az) - (p[2] - az) * (bx - ax)) / l) < 0.004; });
+  ribs.slant.forEach((deg, half) => {
+    const k = Math.tan((deg * Math.PI) / 180), w = (p) => s(p) - k * t(p), part = cut(tri, (p) => (half ? s(p) - turn : turn - s(p))); if (part.length < 3) return;
+    const all = part.map(w), from = Math.floor(Math.min(...all) / apart), to = Math.ceil(Math.max(...all) / apart);
+    for (let i = from; i < to; i++) {
+      const lo = i * apart, mid = lo + apart - GROOVE.wide, hi = lo + apart, slab = (a, b) => cut(cut(part, (p) => w(p) - a), (p) => b - w(p)), rib = slab(lo, mid), dip = slab(mid, hi);
+      if (rib.length > 2) m.poly(rib, top);
+      if (dip.length < 3) continue;
+      const sunk = dip.map(([x, y, z]) => [x, y - GROOVE.deep, z]); m.poly(sunk, low);
+      dip.forEach((a, j) => { const n = (j + 1) % dip.length, b = dip[n], at = [mid, hi].find((v) => Math.abs(w(a) - v) < 1e-3 && Math.abs(w(b) - v) < 1e-3); if (at !== undefined || (rim(a) && rim(b))) m.poly([a, b, sunk[n], sunk[j]], low); }); // its sides, facing in
+    }
+  });
+}
+
 function addQuay(m, q) {
-  const n = q.ring.length, wall = WALL[q.walls], deck = q.deck ? { ...DECK[q.walls], color: lin(q.deck) } : DECK[q.walls], tint = tidal(wall.color, 1), iron = q.galvanised ? GALVANISED : IRON;
+  const n = q.ring.length, paint = (look, c) => (c ? { ...look, color: lin(c) } : look), wall = paint(WALL[q.walls], q.colour), deck = paint(DECK[q.walls], q.deck ?? q.colour), clear = q.clear ?? 0, tint = tidal(wall.color, 1, clear * 0.6), bands = BANDS.map((b, i) => (i ? b - clear * 0.6 : b)), iron = q.galvanised ? GALVANISED : IRON;
   const area = q.ring.reduce((s, p, i) => { const r = q.ring[(i + 1) % n]; return s + p[0] * r[1] - r[0] * p[1]; }, 0), way = Math.sign(area);
-  const flat = q.ring.flatMap(([x, z]) => [x, z]), top = tidal(deck.color);
+  const flat = q.ring.flatMap(([x, z]) => [x, z]), top = tidal(deck.color, clear ? 0.35 : 0, clear), low = tidal(GROOVE.color, 0, clear + 1);
   const P = (i) => { const [x, z, y] = q.ring[i]; return [x, y, z]; };
-  for (let t = Earcut.triangulate(flat), i = 0; i < t.length; i += 3) {
+  // A ribbed slip is flat from side to side, so its two edges are joined point by point; ears cut anyhow would crease it.
+  const across = q.ribs && Array.from({ length: n / 2 - 1 }, (_, i) => [i, i + 1, n - 2 - i, i, n - 2 - i, n - 1 - i]).flat();
+  for (let t = across ?? Earcut.triangulate(flat), i = 0; i < t.length; i += 3) {
     const [a, b, c] = [P(t[i]), P(t[i + 1]), P(t[i + 2])], up = (b[2] - a[2]) * (c[0] - a[0]) - (b[0] - a[0]) * (c[2] - a[2]) > 0;
-    m.poly(up ? [a, b, c] : [a, c, b], { ...deck, color: top, uv: (p) => [p[0], p[2]] });
+    const flatTop = up ? [a, b, c] : [a, c, b], look = { ...deck, color: top, uv: (p) => [p[0], p[2]] };
+    if (q.ribs) ribbed(m, flatTop, q, look, { ...look, color: low }); else m.poly(flatTop, look);
   }
   for (let i = 0; i < n; i++) {
     const a = P(i), b = P((i + 1) % n), L = Math.hypot(b[0] - a[0], b[2] - a[2]), dx = (b[0] - a[0]) / L, dz = (b[2] - a[2]) / L, ox = dz * way, oz = -dx * way; // outwards
@@ -39,10 +72,10 @@ function addQuay(m, q) {
     const mitre = (j) => { const o = out(j), k = 1 + o[0] * ox + o[1] * oz; return slope(j) !== lean || k < 0.4 ? [ox, oz] : [(ox + o[0]) / k, (oz + o[1]) / k]; }, m0 = mitre(i - 1), m1 = mitre(i + 1); // faces that lean out as they go down still meet at a corner
     const at = (p, y) => { const k = (p[1] - y) * lean, t = ((p[0] - a[0]) * dx + (p[2] - a[2]) * dz) / L; return [p[0] + (m0[0] + (m1[0] - m0[0]) * t) * k, y, p[2] + (m0[1] + (m1[1] - m0[1]) * t) * k]; };
     const face = (p0, p1, y0a, y1a, y0b, y1b) => { const q4 = [at(p0, y0a), at(p1, y0b), at(p1, y1b), at(p0, y1a)]; m.poly(way > 0 ? q4.reverse() : q4, { ...wall, color: tint, uv: (p) => [(p[0] - a[0]) * dx + (p[2] - a[2]) * dz, p[1]] }); };
-    for (let k = 0; k < BANDS.length; k++) {
-      const lo = BANDS[k], hi = BANDS[k + 1] ?? 99;
+    for (let k = 0; k < bands.length; k++) {
+      const lo = bands[k], hi = bands[k + 1] ?? 99;
       if (lo >= Math.max(a[1], b[1])) continue;
-      const cuts = k ? Math.max(1, Math.round(L / 1.6)) : 1, on = (u) => a.map((v, c) => v + (b[c] - v) * u); // short pieces, so that the stains vary along it
+      const cuts = Math.max(1, Math.round(L / 1.6)), on = (u) => a.map((v, c) => v + (b[c] - v) * u); // short pieces, so that the stains vary along it; the same ones at every height, or a slip that runs down through a band parts from its wall
       for (let c = 0; c < cuts; c++) { const p = on(c / cuts), r = on((c + 1) / cuts); face(p, r, Math.min(lo, p[1]), Math.min(hi, p[1]), Math.min(lo, r[1]), Math.min(hi, r[1])); }
     }
     const mid = (u, off, y) => [a[0] + dx * u - ox * off, a[1] + (b[1] - a[1]) * (u / L) + y, a[2] + dz * u - oz * off];
@@ -88,6 +121,19 @@ function newGrimsbyFittings(m) {
   for (const h of [0.55, 1.05]) m.bar(at(0, h), at(1, h), 0.03, GALVANISED, 5);
 }
 
+// Lower Town Quay from P859: mooring rings set in rusty pockets along its western edge, and at the end a post with two black cones, point to point.
+function lowerTownFittings(m) {
+  const at = (s, t) => [1456 - 0.9196 * s + 0.3929 * t, -6181.8 - 0.3929 * s - 0.9196 * t], edge = [[7.6, 2.73], [15.3, 2.11], [23, 1.5], [30.9, 0.86], [45, 0.14], [59.5, -0.6], [71.8, -1]];
+  const deck = (s) => { const i = Math.max(1, edge.findIndex((e) => e[0] >= s)), [a, b] = [edge[i - 1], edge[i]]; return a[1] + ((b[1] - a[1]) * (s - a[0])) / (b[0] - a[0]); };
+  for (const s of [29.3, 35.6, 41.9, 48.2, 54.5, 60.8]) {
+    const [x, z] = at(s, -1.1), y = deck(s), a = Math.atan2(-0.3929, -0.9196);
+    m.box({ x, z, a, l: 0.4, w: 0.28, y0: y - 0.1, y1: y + 0.008, ...RUST_ }); // the pocket
+    const ring = (i) => { const u = (i / 8) * Math.PI; return [x - 0.9196 * 0.1 * Math.cos(u), y + 0.16 * Math.sin(u), z - 0.3929 * 0.1 * Math.cos(u)]; }; for (let i = 0; i < 8; i++) m.bar(ring(i), ring(i + 1), 0.022, RUST_, 6);
+  }
+  const [x, z] = at(71.2, 0.3), y = -1; m.bar([x, y - 0.5, z], [x, y + 6.2, z], 0.045, GALVANISED, 8);
+  m.lathe({ x, z, sides: 12, rings: [[0.24, y + 5.35], [0.02, y + 5.8]], ...IRON }); m.lathe({ x, z, sides: 12, rings: [[0.02, y + 5.85], [0.24, y + 6.3], [0.01, y + 6.31]], ...IRON }); m.lathe({ x, z, sides: 12, rings: [[0.01, y + 5.34], [0.24, y + 5.35]], ...IRON });
+}
+
 // The lifeboat's slip at Carn Thomas: a ramp on legs from the head of its pier down below low water.
 function lifeboatSlip(m) {
   const a = [574.4, 4, -786.8], b = [554.5, -2.4, -806.4], L = Math.hypot(b[0] - a[0], b[2] - a[2]), dx = (b[0] - a[0]) / L, dz = (b[2] - a[2]) / L, w = 2;
@@ -102,33 +148,6 @@ export function addQuays(cells, quays, year) {
   for (const q of quays) addQuay(cells.at(q.ring[0][0], q.ring[0][1]), q);
   if (quays.some((q) => q.name === "St Mary's Quay")) stMarysFittings(cells.at(225, -903), year);
   if (year >= 1980) newGrimsbyFittings(cells.at(-1280, -5255));
+  if (quays.some((q) => q.ribs)) lowerTownFittings(cells.at(1420, -6197));
   if (year >= 1899) lifeboatSlip(cells.at(585, -773));
-}
-
-// The land's own shape of a quay is a ridge of points 2 m apart, so it is drawn sunk under the real one. Returns
-// carve(x, z, y, cell): the height to draw the land at. Near a quay's edge coarse land is sunk too, or it would poke out.
-// A building at the back of a beach asks for the same, with the `floor` its land is to be sunk to: the survey runs the ground up over its foot.
-export function carver(quays, heightAt) {
-  const near = new Map(), key = (x, z) => (Math.round(x / 2) + 8192) * 16384 + Math.round(z / 2) + 8192, SUNK = -3;
-  for (const { ring, floor = SUNK } of quays) {
-    const xs = ring.map((p) => p[0]), zs = ring.map((p) => p[1]), R = 7;
-    for (let x = Math.floor((Math.min(...xs) - R) / 2) * 2; x <= Math.max(...xs) + R; x += 2) for (let z = Math.floor((Math.min(...zs) - R) / 2) * 2; z <= Math.max(...zs) + R; z += 2) {
-      let inside = false, d = 1e9, away;
-      for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
-        const [ax, az] = ring[j], [bx, bz] = ring[i];
-        if (az > z !== bz > z && x < ((bx - ax) * (z - az)) / (bz - az) + ax) inside = !inside;
-        const t = Math.min(1, Math.max(0, ((x - ax) * (bx - ax) + (z - az) * (bz - az)) / ((bx - ax) ** 2 + (bz - az) ** 2)));
-        const ex = x - ax - t * (bx - ax), ez = z - az - t * (bz - az), e = Math.hypot(ex, ez);
-        if (e < d) { d = e; away = [ex / (e || 1), ez / (e || 1)]; }
-      }
-      if (inside) d = 0;
-      if (d <= R && !(near.get(key(x, z))?.d < d)) near.set(key(x, z), { d, away, floor });
-    }
-  }
-  return (x, z, y, cell) => {
-    const n = near.get(key(x, z));
-    if (!n || y < n.floor) return y;
-    if (n.d <= (cell > 4 ? cell * 0.75 : 0.3)) return n.floor;
-    return n.d < 3.9 ? Math.min(y, heightAt(x + n.away[0] * 4, z + n.away[1] * 4)) : y; // the survey's smear at the wall's foot
-  };
 }

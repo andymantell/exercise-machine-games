@@ -1,8 +1,9 @@
 // Joins the squares of close ground (scilly/close/*.bin) into one file, close.bin, and says in close.json where each is:
 // the private pages take only so many files at a time.   node tools/photomap/pack.mjs dist/scilly
-import { readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { gzipSync } from 'node:zlib';
+import sharp from 'sharp';
 
 export function pack(dir) {
   const at = {}, parts = []; let n = 0;
@@ -11,8 +12,37 @@ export function pack(dir) {
   writeFileSync(join(dir, 'close.json'), JSON.stringify({ ...JSON.parse(readFileSync(join(dir, 'close.json'))), pack: at }));
   rmSync(join(dir, 'close'), { recursive: true });
 }
-// Squeezes the big models in a folder, keeping its name: page/squeezed.js opens them again. About a fifth smaller.
-export function squeeze(dir) {
-  for (const f of readdirSync(dir)) if (f.endsWith('.glb') && statSync(join(dir, f)).size > 1e6) writeFileSync(join(dir, f), gzipSync(readFileSync(join(dir, f)), { level: 9 }));
+// A model with its big pictures made smaller. Shine (roughness and metal, 2048 and up) at half its size, as it hardly shows. (smartSubsample, or roughness and metal bleed into
+// each other.) Colours of 4096 keep their size and are packed harder, to about two thirds of the bytes and 1 to 2 of 255 off on average. The rest, bumps too, stay as they are.
+// Everything keeps its place in the file: a smaller picture leaves a run of zeros behind it, which gzip takes out.
+export async function lighter(b) {
+  const len = b.readUInt32LE(12), j = JSON.parse(b.toString('utf8', 20, 20 + len)), at = 20 + len + 8, out = Buffer.from(b), done = new Set();
+  const source = (x) => x && (j.textures[x.index].extensions?.EXT_texture_webp?.source ?? j.textures[x.index].source);
+  const colours = new Set(j.materials?.map((m) => source(m.pbrMetallicRoughness?.baseColorTexture))), bumps = new Set(j.materials?.map((m) => source(m.normalTexture)));
+  const shrink = async (n, least, how) => {
+    if (n === undefined || done.has(n) || bumps.has(n)) return; done.add(n);
+    const v = j.bufferViews[j.images[n].bufferView], from = at + (v.byteOffset ?? 0), was = b.subarray(from, from + v.byteLength), { width, height } = await sharp(was).metadata(); if (width < least) return;
+    const now = await how(sharp(was), width, height).toBuffer(); if (now.length >= was.length) return;
+    out.fill(0, from, from + v.byteLength); now.copy(out, from); v.byteLength = now.length;
+  };
+  for (const m of j.materials ?? []) {
+    const shine = source(m.pbrMetallicRoughness?.metallicRoughnessTexture);
+    await shrink(source(m.pbrMetallicRoughness?.baseColorTexture), 4096, (p) => p.webp({ quality: 75, effort: 5 }));
+    if (!colours.has(shine)) await shrink(shine, 2048, (p, w, h) => p.resize(w / 2, h / 2).webp({ quality: 84, effort: 5, smartSubsample: true }));
+  }
+  const text = Buffer.from(JSON.stringify(j)); if (text.length > len) return b; // the sizes only get shorter, so what is said about them fits where it was
+  out.fill(0x20, 20, 20 + len); text.copy(out, 20); return out;
+}
+// Makes the models in a folder fit the page: leaves out the middle versions, which are the full ones with smaller pictures, and squeezes the rest, keeping
+// their names. page/squeezed.js opens them again, and gives the full one where a middle one is asked for.
+export async function squeeze(dir) {
+  const all = new Set(readdirSync(dir)), todo = [...all].filter((f) => f.endsWith('.glb'));
+  const one = async () => {
+    for (let f; (f = todo.pop());) {
+      if (f.endsWith('-mid.glb') && all.has(f.replace('-mid.glb', '.glb'))) rmSync(join(dir, f));
+      else writeFileSync(join(dir, f), gzipSync(await lighter(readFileSync(join(dir, f))), { level: 9 }));
+    }
+  };
+  await Promise.all([one(), one(), one(), one()]);
 }
 if (process.argv[1] === import.meta.filename) pack(process.argv[2]);

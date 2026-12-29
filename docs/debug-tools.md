@@ -19,6 +19,17 @@ All need a keyboard. They are in every build.
   gives a table with a button to copy it for Claude. No keyboard needed. Do not touch the page meanwhile. The graphics card's time is only given where the
   browser offers it. It names the sea, the version and the screen, and for each place what the script's time went on (`meter.mark` in the frame) and its longest frame. `src/debug/bench.js`.
 
+## Just flying round
+
+**I just want to fly around!** on the start screen (Andy, 2026-12-29) puts the rowing away and leaves the flying, with a stick and Up and Down buttons
+on the screen for phones, and a menu on the left of scenes. Code: `src/around/`. C, R, L and P work there; F does not, as there is no boat to go back to.
+
+- A scene is one entry in `src/around/scenes.js`, which says what it must give. The menu, the play button and the slider come by themselves.
+- Under the scenes are the weather, the tide and the time of day (`src/around/weather.js`). The weathers are the start screen's. Each stays put when another
+  changes. A new weather takes some seconds to work out, and a dragged tide moves at once with its waves following. The day runs from just before sunrise to just after sunset:
+  there are no stars, moon or lit windows, so there is no night. The start screen has its own sea back afterwards.
+- `?around` goes straight there; `scene=tide&at=0..1` stands at a place in a scene, `height=` (m from mean sea level) and `time=HH:MM` set the tide and the hour, `sea=` the weather, and `fly=` puts the eye somewhere.
+
 ## The photo button
 
 **Photo** (or **P**) path traces the view you are looking at, in the page. It shows on machines with a mouse and WebGPU, and is for strong

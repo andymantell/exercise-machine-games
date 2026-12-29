@@ -161,6 +161,36 @@
      "kind": 5,
      "half": 1.6,
      "line": [[3010.2, -5230.6], [3003.4, -5232.2], [2999.2, -5232.5], [2996.2, -5232.2]]
+    },
+    {
+     "what": "The worn way from the lane past the sheds to the beach",
+     "kind": 5,
+     "half": 2.7,
+     "line": [[3005, -5262], [3011.5, -5257], [3018.5, -5251.8], [3026, -5247.6], [3033, -5243.8], [3039, -5241]]
+    },
+    {
+     "what": "The way from the sheds to the quay road",
+     "kind": 5,
+     "half": 2.1,
+     "line": [[3011, -5257], [3010, -5249], [3008.8, -5240], [3006.5, -5234], [3003, -5232.2]]
+    },
+    {
+     "what": "A trodden path from the sheds to the lane",
+     "kind": 0,
+     "half": 0.7,
+     "line": [[3021, -5270], [3024, -5277], [3028, -5287], [3033, -5296.5]]
+    },
+    {
+     "what": "Bare ground from the sheds to the hut",
+     "kind": 5,
+     "half": 1.5,
+     "line": [[3011, -5258], [3014, -5263], [3016, -5268.5]]
+    },
+    {
+     "what": "Scraped earth by the hut",
+     "kind": 0,
+     "half": 1.5,
+     "line": [[3012, -5279.5], [3017, -5278], [3021, -5275]]
     }
    ]
   },
@@ -185,6 +215,50 @@
      "kind": 5,
      "half": 2.1,
      "line": [[2042.6, -5985.5], [2040.4, -5976], [2039.2, -5969.9], [2039.3, -5961.9], [2038.2, -5957], [2035.7, -5945.4], [2034.4, -5939]]
+    }
+   ]
+  },
+  {
+   "from": "Two photographs of the entrance to St Martin's campsite, 2011 and 2013 (P725, P726), their cameras solved from its sign, the hedges and the toilet block's roof",
+   "seen": [[1917, -6170], [1920, -6170], [1920, -6166]],
+   "roads": true,
+   "paths": [
+    {
+     "what": "The concrete drive, down between the hedges",
+     "kind": 6,
+     "half": 1.2,
+     "line": [[1916.8, -6176.5], [1918.2, -6171.5], [1919.1, -6167.0], [1919.7, -6160.0], [1920.8, -6150.0]]
+    },
+    {
+     "what": "Below that two sandy wheel tracks with worn grass between, as in an older photograph (P957) looking down them",
+     "kind": 7,
+     "instead": true,
+     "half": 1.1,
+     "line": [[1920.8, -6150.0], [1922.6, -6138.5], [1925.6, -6125.0], [1925.9, -6119.7], [1926.5, -6107.0], [1926.8, -6100.0]]
+    },
+    {
+     "what": "Its mouth, spreading to meet the lane",
+     "kind": 6,
+     "half": 1.9,
+     "line": [[1915.8, -6177.4], [1917.4, -6175.6], [1918.3, -6173.6]]
+    },
+    {
+     "what": "The lane past it",
+     "kind": 6,
+     "half": 1.6,
+     "line": [[1890.0, -6167.9], [1915.5, -6177.6], [1941.0, -6187.3]]
+    },
+    {
+     "what": "The concrete yard before the stone barn and the boarded shed (P729)",
+     "kind": 6,
+     "half": 2.1,
+     "line": [[1902.0, -6175.4], [1900.9, -6181.0]]
+    },
+    {
+     "what": "The yard's other half, down to the lane",
+     "kind": 6,
+     "half": 2.3,
+     "line": [[1905.2, -6175.2], [1904.4, -6178.7]]
     }
    ]
   }

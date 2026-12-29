@@ -2,7 +2,7 @@
 
 All of them lie in the Pool together unless the race menu's "Lifeboats in the harbour" is set to "That year's" (Andy, 2026-12-29), when the year of the race chooses: the station's own boat from 1998 ([The Whiteheads](#the-whiteheads)), her forerunner from 1981 to 1997 ([Robert Edgar](#robert-edgar-the-arun)) with a relief boat that sometimes stands in for her, and the yellow prototype that turns up now and then ([Fast Afloat Boat 3](#fast-afloat-boat-3)). `?lifeboats=year` is the same switch. The yellow one keeps her chance of one visit in five either way.
 
-Each boat has three models: the full one close to on a strong machine, the light one (about 40,000 triangles), and beyond 180 m one of about 3,000 in `lifeboats-afar.glb`. Run `node tools/harbours/afar.mjs` after baking any of them again.
+Each boat has three models: the full one close to on a strong machine, the light one (about 40,000 triangles), and beyond 180 m one of 3,000 to 4,500 in `lifeboats-afar.glb`. Run `node tools/harbours/afar.mjs` after baking any of them again.
 
 ## The Whiteheads
 

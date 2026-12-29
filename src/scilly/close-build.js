@@ -41,7 +41,7 @@ export function inner(h) { const N = across(h), out = new Uint8Array(SIDE * SIDE
 
 // The ground let down under the rock, to lie out of sight behind the blocks that stand in for it (blocks.js).
 export function letDown(h) {
-  const out = h.slice(), S = h.stony, N = across(h); out.down = S; out.spare = h.spare;
+  const out = h.slice(), S = h.stony, N = across(h); out.down = S; out.spare = h.spare; out.sharp = h.sharp;
   for (let j = 1; j < N - 1; j++) for (let i = 1; i < N - 1; i++) {
     const k = j * N + i; if (!S[k]) continue;
     let low = Infinity, top = -Infinity; for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) { const y = h[k + b * N + a]; low = Math.min(low, y); top = Math.max(top, y); }
@@ -50,8 +50,23 @@ export function letDown(h) {
   return out;
 }
 
+// The square with the land sunk under what is built on it (carve.js). make(heightAt) gives the carve, in the world's metres; it is kept, to be asked again
+// between the cells, as a quay's wall is a sharper step than a metre.
+export function lower(h, x0, z0, make) {
+  const N = across(h), MID = h.spare - 0.5, was = h.slice(); was.spare = h.spare;
+  const carve = make((x, z) => between(was, x - x0, z - z0)), out = h.slice(); out.spare = h.spare; out.stony = h.stony;
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) out[j * N + i] = carve(x0 + i - MID, z0 + j - MID, h[j * N + i], 1);
+  out.sharp = (x, z, y) => { const a = between(was, x, z), b = carve(x0 + x, z0 + z, a, 1); return b < a ? Math.min(y, b) : y; };
+  return out;
+}
+// A height between the cells.
+function between(h, x, z) {
+  const N = across(h), MID = h.spare - 0.5, u = Math.min(N - 1, Math.max(0, x + MID)), v = Math.min(N - 1, Math.max(0, z + MID)), i = Math.min(N - 2, Math.floor(u)), j = Math.min(N - 2, Math.floor(v)), s = u - i, t = v - j, k = j * N + i;
+  return (h[k] * (1 - s) + h[k + 1] * s) * (1 - t) + (h[k + N] * (1 - s) + h[k + N + 1] * s) * t;
+}
+
 // The lie of the beach without its hummocks, over some 20 m.
-function smooth(h) {
+export function smooth(h) {
   const N = across(h), a = h.slice(), t = new Float32Array(N * N), R = 7; a.spare = h.spare;
   for (let q = 0; q < 2; q++) for (const [step, line] of [[1, N], [N, 1]]) {
     for (let l = 0; l < N; l++) { let sum = 0, n = 0; for (let i = 0; i < R; i++) { sum += a[l * line + i * step]; n++; } for (let i = 0; i < N; i++) { if (i + R < N) { sum += a[l * line + (i + R) * step]; n++; } if (i - R - 1 >= 0) { sum -= a[l * line + (i - R - 1) * step]; n--; } t[l * line + i * step] = sum / n; } }
@@ -59,7 +74,7 @@ function smooth(h) {
   }
   return a;
 }
-function strand(a, x, z) { // ground.js undoes this: height from 0.5 to 3.05 m, rise over run up to 0.25
+export function strand(a, x, z) { // ground.js undoes this: height from 0.5 to 3.05 m, rise over run up to 0.25
   const N = across(a), MID = a.spare - 0.5, i = Math.min(N - 2, Math.max(1, Math.round(x + MID))), j = Math.min(N - 2, Math.max(1, Math.round(z + MID))), k = j * N + i, cap = (v) => Math.min(255, Math.max(0, Math.round(v)));
   return [cap((a[k] - 0.5) * 100), cap(Math.hypot(a[k + 1] - a[k - 1], a[k + N] - a[k - N]) * 0.5 * 1020)];
 }
@@ -67,14 +82,11 @@ function strand(a, x, z) { // ground.js undoes this: height from 0.5 to 3.05 m, 
 export const ready = MeshoptSimplifier.ready;
 export const UNIT = 0.01; // m, one unit of the positions given back
 
-// off: how far, in metres, the mesh may stand from the survey. -> { position, normal, index, lo, hi, unit }, from the square's corner.
-export function buildClose(h, off) {
+// parts: points to a cell each way, more than one where a quay stands. off: how far, in metres, the mesh may stand from the survey. -> { position, normal, index, lo, hi, unit }, from the square's corner.
+export function buildClose(h, off, parts = 1) {
   // A point at each cell's middle, and a row along each edge halfway to the neighbour's cells, so that neighbours meet.
-  const N = across(h), MID = h.spare - 0.5, w = SIDE + 2, along = (i) => (i === 0 ? 0 : i === w - 1 ? SIDE : i - 0.5);
-  const at = (x, z) => {
-    const u = Math.min(N - 1, Math.max(0, x + MID)), v = Math.min(N - 1, Math.max(0, z + MID)), i = Math.min(N - 2, Math.floor(u)), j = Math.min(N - 2, Math.floor(v)), s = u - i, t = v - j, k = j * N + i;
-    return (h[k] * (1 - s) + h[k + 1] * s) * (1 - t) + (h[k + N] * (1 - s) + h[k + N + 1] * s) * t;
-  };
+  const N = across(h), MID = h.spare - 0.5, w = SIDE * parts + 2, along = (i) => (i === 0 ? 0 : i === w - 1 ? SIDE : (i - 0.5) / parts);
+  const at = (x, z) => { const y = between(h, x, z); return h.sharp && x > 0 && z > 0 && x < SIDE && z < SIDE ? h.sharp(x, z, y) : y; };
   const p = new Float32Array(w * w * 3), idx = new Uint32Array((w - 1) ** 2 * 6);
   for (let j = 0, o = 0; j < w; j++) for (let i = 0; i < w; i++, o += 3) { p[o] = along(i); p[o + 2] = along(j); p[o + 1] = at(p[o], p[o + 2]); }
   for (let j = 0, k = 0; j < w - 1; j++) for (let i = 0; i < w - 1; i++, k += 6) {

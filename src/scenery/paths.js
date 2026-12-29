@@ -49,8 +49,8 @@ vec3 pathAt(vec2 p, float ragged, float pixel) {
   for (int i = 0; i < ${Math.max(1, most)}; i++) {
     if (i >= n) break;
     int at = (first + i) * 2; vec4 s = texelFetch(uPaths, ivec2(at % ${WIDE}, at / ${WIDE}), 0); vec4 w = texelFetch(uPaths, ivec2((at + 1) % ${WIDE}, (at + 1) / ${WIDE}), 0);
-    vec2 d = s.zw - s.xy, o = p - s.xy; float t = dot(o, d) / max(dot(d, d), 1e-4); if (w.y == 4.0 && ((t < 0.0 && w.z > 0.5) || (t > 1.0 && w.w > 0.5))) continue; // ruts end square: rounded off, the two met in a loop
-    float off = length(o - d * clamp(t, 0.0, 1.0)) + ragged * (w.y > 1.5 ? (w.y == 5.0 ? 0.4 : 0.12) : min(w.x, w.y == 1.0 ? 0.5 : 9.0));
+    vec2 d = s.zw - s.xy, o = p - s.xy; float t = dot(o, d) / max(dot(d, d), 1e-4); if ((w.y == 4.0 || w.y == 7.0) && ((t < 0.0 && w.z > 0.5) || (t > 1.0 && w.w > 0.5))) continue; // ruts end square: rounded off, the two met in a loop
+    float off = length(o - d * clamp(t, 0.0, 1.0)) + ragged * (w.y > 1.5 ? (w.y == 5.0 ? 0.4 : w.y == 7.0 ? 0.25 : 0.12) : min(w.x, w.y == 1.0 ? 0.5 : 9.0));
     float soft = min(max(pixel, 0.25 + (w.y == 0.0 ? max(0.0, w.x - 1.2) : 0.0)), 5.0), much = smoothstep(-0.5, 0.5, (w.x - off) / soft) * min(1.0, 2.0 * w.x / soft);
     if (much > best.x || (much == best.x && w.y == best.y && off / w.x < best.z)) best = vec3(much, w.y, off / w.x); // the second: where two pieces of one path meet, the nearer middle
   }

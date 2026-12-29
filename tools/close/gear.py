@@ -152,7 +152,17 @@ def can():  # a plastic fuel can, faded red
     m.sheet(rows + [[(0, 0, H)] * len(prof)], 'skin', flip=True); m.tube([(-0.09, 0, H - 0.02), (-0.075, 0, H + 0.045), (-0.02, 0, H + 0.055), (0.05, 0, H + 0.045), (0.065, 0, H - 0.01)], 0.014, 'skin', 8)
     m.turned([(-0.03, 0.032), (0.0, 0.032), (0.002, 0.026), (0.03, 0.026), (0.034, 0.022), (0.034, 0.0)], (0.12, 0, H - 0.02), V((0.45, 0, 1)).normalized(), 'cap', 16)
     return m.done({'skin': L.plastic, 'cap': L.dullblack})
-ALL = {f.__name__: f for f in (pot, tub, bucket, trough, buoy, portbuoy, coil, hank, sacks, block, baulk, canoe, punt, ivy, can)}
+def axle():  # a loose axle off some old trailer, two worn tyres still on it: a square bar with a stub and hub at each end, the plates its springs sat on, one tyre gone soft
+    m = Model('axle'); R = 0.36; m.beam((0, -0.5, R), (0, 0.5, R + 0.004), 0.075, 0.075, 'rust', round=0.008)
+    for s in (-1, 1):
+        m.turned([(0, 0.045), (0.12, 0.04), (0.125, 0.075), (0.15, 0.08), (0.27, 0.07), (0.29, 0.045), (0.33, 0.04), (0.335, 0.0)], (0, s * 0.48, R), (0, s, 0), 'rust', 20); m.tyre((0, s * 0.68, R), R, 0.21, (0.02 * s, 1, 0.012 * s), mat='rubber' if s > 0 else 'worn')
+        m.box((-0.07, 0.07), (s * 0.34 - 0.045, s * 0.34 + 0.045), (R + 0.037, R + 0.05), 'rust', 0.003)
+        for x in (-0.055, 0.055):
+            for y in (-0.03, 0.03): m.turned([(-0.11, 0.008), (0.03, 0.008), (0.031, 0.0)], (x, s * 0.34 + y, R + 0.05), (0, 0, 1), 'rust', 6)
+        m.box((-0.07, 0.07), (s * 0.34 - 0.045, s * 0.34 + 0.045), (R - 0.052, R - 0.04), 'rust', 0.003)
+    m.tube([(0.03, -0.42, R + 0.03), (0.09, -0.2, R - 0.09), (0.08, 0.1, R - 0.2), (0.12, 0.2, 0.02), (0.3, 0.32, 0.015)], 0.007, 'rubber', 6)
+    return m.done({'rust': L.rust, 'rubber': L.rubber, 'worn': L.rubber})
+ALL = {f.__name__: f for f in (pot, tub, bucket, trough, buoy, portbuoy, coil, hank, sacks, block, baulk, canoe, punt, ivy, can, axle)}
 def inside_out(o):  # which of the faces first met from around it have their backs to the eye: they would bake dark
     bpy.context.view_layer.update(); dg = bpy.context.evaluated_depsgraph_get(); bad = n = 0; c = sum((V(p) for p in o.bound_box), V()) / 8; size = max(o.dimensions)
     for i in range(400):

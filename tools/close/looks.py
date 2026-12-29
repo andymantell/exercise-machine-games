@@ -101,3 +101,9 @@ def sack(p):  # white woven plastic, dusty, with a faded panel of print
 def leaf(p):  # ivy and bramble: dark waxy leaves, some yellow-green or gone red-brown, each its own shade
     k = own(p); c = p.mix(k, (0.026, 0.055, 0.016), (0.075, 0.12, 0.032)); c = p.mix(p.ramp(k, 0.9, 0.97), c, (0.16, 0.13, 0.04)); return p.mix(p.m('MULTIPLY', p.nook(0.06), 0.7), c, (0.01, 0.016, 0.007)), 0.42, 0.0, p.m('MULTIPLY', p.noise(120, 2), 0.0008)
 def under(p): return (0.012, 0.017, 0.008), 0.95, 0.0, 0.0  # the dark behind the leaves
+def tiles(p):  # waved concrete tiles gone grey, dark under each lap, the orange creeping down from the ridge and in from the verges
+    run = p.noise(5, 7, 0.7, (3, 0.5, 0.5)); c = p.mix(p.ramp(run, 0.3, 0.75), (0.13, 0.115, 0.095), (0.27, 0.25, 0.215)); c = p.mix(p.m('MULTIPLY', p.ramp(p.noise(45, 5, 0.75), 0.45, 0.75), 0.5), c, (0.33, 0.31, 0.26)); c = p.mix(p.m('MULTIPLY', p.ramp(p.nook(0.05), 0.1, 0.45), 0.8), c, (0.025, 0.022, 0.018))
+    high = p.ramp(p.sep[2], 3.05, 4.3); ends = p.ramp(p.m('ABSOLUTE', p.m('SUBTRACT', p.sep[0], 2.82)), 2.2, 3.1); f = p.ramp(p.m('ADD', p.noise(6, 9, 0.75, shift=3), p.m('ADD', p.m('MULTIPLY', high, 0.2), p.m('MULTIPLY', ends, 0.13))), 0.66, 0.74); l = lichen(p)
+    return p.mix(f, c, l[0]), 0.92, 0.0, p.m('ADD', p.m('MULTIPLY', p.noise(170, 3), 0.0012), p.m('MULTIPLY', f, 0.003))
+def frosted(p): return p.mix(p.noise(3, 3), (0.13, 0.175, 0.165), (0.2, 0.25, 0.235)), p.lerp(p.noise(60, 3), 0.16, 0.3), 0.0, p.m('MULTIPLY', p.noise(140, 2), 0.0005)
+def hatch(p): c = boards(p); return p.mix(0.6, c[0], (0.085, 0.032, 0.022)), c[1], 0.0, c[3]  # a board painted red-brown

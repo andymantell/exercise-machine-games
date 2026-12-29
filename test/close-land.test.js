@@ -5,8 +5,9 @@ import { readFile } from 'node:fs/promises';
 import { Heights } from '../src/scilly/heights.js';
 import { LandMesh } from '../src/scilly/mesh.js';
 import { CloseLand } from '../src/scilly/close.js';
-import { WEED, fitBlocks } from '../src/scilly/blocks.js';
-import { ROUND, SIDE, UNIT, buildClose, inner, letDown, ready, unpackClose, widen } from '../src/scilly/close-build.js';
+import { BED, CAST, WEED, fitBlocks } from '../src/scilly/blocks.js';
+import { carver } from '../src/scilly/carve.js';
+import { ROUND, SIDE, UNIT, buildClose, inner, letDown, lower, ready, unpackClose, widen } from '../src/scilly/close-build.js';
 
 const from = (name) => readFile(new URL(`../public/scilly/${name}`, import.meta.url));
 const map = await Heights.load(async (name) => new Response(await from(name)));
@@ -79,8 +80,29 @@ test('blocks of rock stand where the survey has rock, at its height, and hide th
     for (let q = 2; q < SIDE - 2; q++) for (let p = 2; p < SIDE - 2; p++) { const k = (q + ROUND) * W + p + ROUND, y = h[k]; if (!bare[q * SIDE + p] || y < -1.5) continue; n++; assert.ok(down[k] < y); if (top[q * SIDE + p] < down[k]) naked++; let lo = y, hi = y; for (let b = -3; b <= 3; b++) for (let a = -3; a <= 3; a++) { const v = h[k + b * W + a]; lo = Math.min(lo, v); hi = Math.max(hi, v); }
       if (top[q * SIDE + p] < lo - 0.5 || top[q * SIDE + p] > hi + 1) off++; }
     assert.ok(n > 3000 && naked / n < 0.06 && off / n < 0.04, `${i}_${j}: of ${n} m2, ${naked} bare and ${off} far off`);
-    for (let k = 0; k < f.weed.at.length; k += 4) assert.ok(f.weed.at[k + 2] / 100 < WEED + 0.8);
+    for (let k = 0; k < f.weed.at.length; k += 4) assert.ok(f.weed.at[k + 2] / 100 < (f.weed.look[k * 2 + 2] < CAST ? WEED + 0.8 : 3.6)); // grown, or thrown up on the beach
   }
+});
+
+test('the great boulder at the end of Campsite beach is one rounded stone', async () => {
+  const { at, look } = fitBlocks(await wide(48, 17), 8 * SIDE, -23 * SIDE).big, there = [];
+  for (let k = 0; k < at.length / 4; k++) if (look[k * 8 + 3] === 255 && Math.hypot(at[k * 4] / 100 + 2048 - 2158, at[k * 4 + 1] / 100 - 5888 + 5793) < 3) there.push(at[k * 4 + 2] / 100);
+  assert.equal(there.length, 1); assert.ok(Math.abs(there[0] - 5.4) < 0.3);
+});
+
+test('beds of weed grow only where the map of kinds has them, below the reach of weed, and leave the rocks be', async () => {
+  const h = await wide(48, 17), on = new Uint8Array(64 * 64), none = fitBlocks(h, 8 * SIDE, -23 * SIDE); for (let j = 0; j < 64; j++) for (let i = 0; i < 32; i++) on[j * 64 + i] = 1;
+  const { beds, big } = fitBlocks(h, 8 * SIDE, -23 * SIDE, on); assert.equal(none.beds.at.length, 0); assert.ok(beds.at.length / 4 > 5000);
+  for (let k = 0; k < beds.at.length; k += 4) assert.ok(beds.look[k * 2 + 2] >= BED && beds.at[k] <= 12800 + 500 && beds.at[k + 2] / 100 < WEED + 0.2);
+  assert.ok(Math.abs(big.at.length - none.big.at.length) < 0.05 * none.big.at.length); // but for a loose stone or two
+});
+
+test('beside a quay the land is sunk under it, and rocks lie up to its walls', async () => {
+  const { quays } = JSON.parse(await readFile(new URL('../public/scenery/quays.json', import.meta.url))), x0 = 1280, z0 = -6400, h = await wide(45, 15), low = lower(h, x0, z0, (at) => carver(quays, at)), q = quays.find((k) => k.name === 'Lower Town Quay');
+  const { position: p } = buildClose(letDown(low), 0.08, 2), { small, big } = fitBlocks(low, x0, z0), on = (x, z) => { let inside = false; for (let i = 0, j = q.ring.length - 1; i < q.ring.length; j = i++) { const [ax, az] = q.ring[j], [bx, bz] = q.ring[i]; if (az > z !== bz > z && x < ((bx - ax) * (z - az)) / (bz - az) + ax) inside = !inside; } return inside; };
+  const top = Math.max(...q.ring.map((r) => r[2])); let under = 0; for (let k = 0; k < p.length; k += 4) if (on(p[k] * UNIT + x0, p[k + 2] * UNIT + z0)) { under++; assert.ok(p[k + 1] * UNIT < top); }
+  assert.ok(under > 20 && big.at.length / 4 > 300 && small.at.length / 4 > 5000);
+  for (const { at } of [big, small]) { let n = 0; for (let k = 0; k < at.length; k += 4) { const x = at[k] / 100 + x0, z = at[k + 1] / 100 + z0; if (on(x, z) && at[k + 2] / 100 > q.ring.reduce((a, b) => (Math.hypot(b[0] - x, b[1] - z) < Math.hypot(a[0] - x, a[1] - z) ? b : a))[2] + 0.2) n++; } assert.ok(n < 3, `${n} on the deck`); }
 });
 
 test('squares take the place of patches near the eye, one or the other, and are let go behind it', async () => {

@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { bearingOf, toGrid } from '../app/grid.js';
 
-const SLOWEST = 1, FASTEST = 600; // m/s, set with the mouse wheel; Shift is four times as fast
+export const SLOWEST = 1, FASTEST = 600; // m/s, set with the mouse wheel; Shift is four times as fast
 const LOOK = 0.0035; // radians a pixel dragged
 const CLEAR = 0.6; // m the eye keeps above the land and the water
 
@@ -15,7 +15,8 @@ export class Fly {
   // el: what is dragged on to look round. free(): whether the keys are the flier's at the moment.
   constructor(camera, el, free = () => true) {
     this.camera = camera; this.on = false; this.speed = 25; this.yaw = this.pitch = 0;
-    this.keys = new Set(); this.v = new THREE.Vector3(); this.want = new THREE.Vector3();
+    this.keys = new Set(); this.pad = { x: 0, y: 0, z: 0 }; this.brief = false; // pad: the controls on the screen (src/around); brief: say only where it is
+    this.v = new THREE.Vector3(); this.want = new THREE.Vector3();
     this.line = document.body.appendChild(Object.assign(document.createElement('div'), { id: 'fly', hidden: true }));
     let drag = null;
     el.addEventListener('pointerdown', (e) => { if (!this.on || drag) return; drag = e; el.setPointerCapture(e.pointerId); });
@@ -25,7 +26,7 @@ export class Fly {
       drag = e;
     });
     for (const t of ['pointerup', 'pointercancel']) el.addEventListener(t, () => { drag = null; });
-    el.addEventListener('wheel', (e) => { if (this.on) this.speed = Math.min(FASTEST, Math.max(SLOWEST, this.speed * (e.deltaY < 0 ? 1.25 : 0.8))); }, { passive: true });
+    el.addEventListener('wheel', (e) => { if (this.on) this.pace(this.speed * (e.deltaY < 0 ? 1.25 : 0.8)); }, { passive: true });
     window.addEventListener('keydown', (e) => {
       if (!this.on || !free() || e.ctrlKey || e.metaKey) return;
       if (e.code === 'Space' || e.code.startsWith('Arrow')) e.preventDefault();
@@ -34,6 +35,8 @@ export class Fly {
     window.addEventListener('keyup', (e) => this.keys.delete(e.code));
     window.addEventListener('blur', () => this.keys.clear());
   }
+
+  pace(v) { this.speed = Math.min(FASTEST, Math.max(SLOWEST, v)); }
 
   // From wherever the camera is now; or put at `place`, [x, y, z, yaw, pitch], as `where` gives it.
   begin(place) {
@@ -54,16 +57,16 @@ export class Fly {
   // heightAt(x, z): the top of the land or the water there.
   update(dt, heightAt) {
     const { keys, want, v, camera } = this, p = camera.position, has = (...k) => k.some((c) => keys.has(c));
-    want.set(0, 0, 0);
+    want.set(this.pad.x, 0, this.pad.z);
     for (const k of keys) if (KEYS[k]) { want.x += KEYS[k][0]; want.z += KEYS[k][2]; }
     want.applyQuaternion(camera.quaternion);
-    want.y += (has('Space', 'KeyE') ? 1 : 0) - (has('KeyX', 'KeyQ') ? 1 : 0);
+    want.y += (has('Space', 'KeyE') ? 1 : 0) - (has('KeyX', 'KeyQ') ? 1 : 0) + this.pad.y;
     want.clampLength(0, 1).multiplyScalar(this.speed * (has('ShiftLeft', 'ShiftRight') ? 4 : 1));
     v.lerp(want, 1 - Math.exp(-dt * 8));
     p.addScaledVector(v, dt);
     const floor = heightAt(p.x, p.z) + CLEAR;
     if (p.y < floor) p.y = floor;
-    this.line.textContent = `Flying at ${Math.round(this.speed)} m/s · ${gridRef(p.x, p.z)}, ${p.y.toFixed(0)} m up, looking ${Math.round(bearingOf(this.yaw + Math.PI)) % 360}° · WASD to move, drag to look, Space up, X down, Shift faster, wheel sets the speed · C to comment · F to go back`;
+    this.line.textContent = this.brief ? `${gridRef(p.x, p.z)} · ${p.y.toFixed(0)} m up · ${Math.round(this.speed)} m/s` : `Flying at ${Math.round(this.speed)} m/s · ${gridRef(p.x, p.z)}, ${p.y.toFixed(0)} m up, looking ${Math.round(bearingOf(this.yaw + Math.PI)) % 360}° · WASD to move, drag to look, Space up, X down, Shift faster, wheel sets the speed · C to comment · F to go back`;
   }
 }
 

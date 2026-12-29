@@ -3,8 +3,9 @@
 import { BIG, CLUTTER } from './clutter.js';
 import { lin, LOOK } from './parts.js';
 import { LAYER } from './textures.js';
+import { leafy } from '../app/air.js';
 
-const flat = (hex) => ({ layer: LAYER.render, color: lin(hex) }), WOOD = { layer: LAYER.boards, color: lin(0x4f3627) }, WHITE = flat(0xf4f3ee), STEM = flat(0x7c8f4a);
+const flat = (hex) => { const c = lin(hex); return { layer: LAYER.render, color: c[1] > c[0] && c[1] > c[2] ? c.map((v, i) => v * leafy[i] * 1.15) : c }; }, WOOD = { layer: LAYER.boards, color: lin(0x4f3627) }, WHITE = flat(0xf4f3ee), STEM = flat(0x7c8f4a);
 const GREENS = [0x5d7434, 0x6c8038, 0x4c6630, 0x7d8a45, 0x566b3a].map(flat);
 const rand = (n) => { const s = Math.sin(n * 12.9898 + 4.1) * 43758.5453; return s - Math.floor(s); };
 const unit = (x, y, z) => { const l = Math.hypot(x, y, z) || 1; return [x / l, y / l, z / l]; };
@@ -37,7 +38,7 @@ const PLANTS = {
       for (let k = 0; k < (fine ? 30 : 4); k++) { const u = rand(seed + k * 3 + i) * 2 - 0.9, b = k * 2.4, e = Math.sqrt(Math.max(0, 1 - u * u)), R = 0.075, d = [Math.cos(b) * e, u, Math.sin(b) * e], w = fine ? 0.02 : 0.07, o = [p[0] + d[0] * R, p[1] + d[1] * R, p[2] + d[2] * R]; m.blade([[o[0] - d[2] * w, o[1] - w, o[2] + d[0] * w], [o[0] + d[2] * w, o[1] - w, o[2] - d[0] * w], [o[0] + d[0] * w, o[1] + w * 1.2, o[2] + d[2] * w]], unit(d[0], d[1] + 0.5, d[2]), look, [0.8, 0.8, 1.15]); }
     }
   },
-  // A bush: a dark lump inside a coat of leaves. The green ones get more, close to, from leaves.js.
+  // A bush: a dark lump inside a coat of leaves. leaves.js draws the green ones of gardens.gen.js leaf by leaf close to, over a small dark middle from here (`plant`).
   bush(m, x, y, z, size, seed, fine, tint = GREENS, low = 0.72, more = 1) {
     const R = size * 0.62, H = size * low, sides = fine ? 8 : 5, dark = { layer: LAYER.render, color: lin(low < 0.5 ? 0x4c5c28 : 0x3b4b25) }, dome = (i, k, s = 0.86) => { const a = (i / sides) * 6.2832 + seed, e = [1, 0.86, 0.5][k], j = 0.85 + 0.3 * rand(seed + i % sides + k * 9); return [x + Math.cos(a) * R * e * s * j, y - 0.15 + H * [0, 0.6, 0.93][k] * s, z + Math.sin(a) * R * e * s * j]; };
     if (fine || size * low >= 0.6) for (let i = 0; i < sides; i++) { for (let k = 0; k < 2; k++) m.poly([dome(i + 1, k), dome(i, k), dome(i, k + 1), dome(i + 1, k + 1)], dark); m.poly([dome(i + 1, 2), dome(i, 2), [x, y + H * 0.88, z]], dark); }
@@ -73,6 +74,19 @@ const PLANTS = {
       }
     }
   },
+  // A root crop: big crinkled leaves on pale stalks, standing at the heart and lying over at the outside, the oldest yellowing.
+  beet(m, x, y, z, size, seed, fine) {
+    const n = fine ? 18 : 5, greens = [0x3a5f2a, 0x47702f, 0x2f5226, 0x557c38].map(flat), rib = flat(0xa9bd7c);
+    for (let i = 0; i < n; i++) {
+      const q = rand(seed + i), k = (i + 0.5) / n, a = i * 2.39996 + seed + q * 0.5, c = Math.cos(a), s = Math.sin(a), long = size * (0.8 + 0.45 * q), wide = long * (0.19 + 0.09 * rand(seed + i * 3)) * (fine ? 1 : 1.5), look = i === n - 1 && rand(seed) < 0.35 ? flat(0xb5a53e) : greens[(i + (seed * 10 | 0)) % 4];
+      let r = 0.02, h = -0.03, t = 0.15 + 0.75 * k; const step = (l, d) => { r += Math.sin(t) * l; h += Math.cos(t) * l; t += d; return [r, h]; }, P = ([u, v], side = 0, up = 0) => [x + c * u - s * side, y + Math.max(0.02, v + up), z + s * u + c * side], root = [r, h];
+      const line = [step(long * 0.38, 0.3), step(long * 0.2, 0.4), step(long * 0.24, 0.45 + 0.4 * q), step(long * 0.2, 0)], w = [0.12, 0.85, 1, 0.1];
+      if (fine) m.blade([P(root, -0.012), P(root, 0.012), P(line[0], 0.009), P(line[0], -0.009)], unit(c * 0.5, 0.8, s * 0.5), rib, [0.5, 0.5, 1, 1]);
+      for (let j = 0; j < 3; j++) for (const e of [1, -1]) { const lift = 0.35 * wide * (0.6 + 0.6 * rand(seed + i * 7 + j + e)); m.blade([P(line[j]), P(line[j + 1]), P(line[j + 1], e * wide * w[j + 1], lift * w[j + 1]), P(line[j], e * wide * w[j], lift * w[j])], unit(c * 0.4 + s * e * 0.35, 0.85, s * 0.4 - c * e * 0.35), look, [0.55 + 0.12 * j, 0.62 + 0.12 * j, 0.95, 0.8]); }
+    }
+  },
+  potato(m, x, y, z, size, seed, fine) { PLANTS.bush(m, x, y, z, size, seed, fine, [0x55803a, 0x648f42, 0x4a7034, 0x76984a].map(flat), 0.75, 1.6); },
+  marigold(m, x, y, z, size, seed, fine) { PLANTS.bush(m, x, y, z, size, seed, fine, [0x5b7d3a, 0x5b7d3a, 0xf07a1c, 0x6a8a44].map(flat), 0.8, 1.2); },
   poker(m, x, y, z, size, seed, fine) { // red hot pokers over a tuft of straps
     PLANTS.agapanthus(m, x, y, z, size * 0.8, 0.31, false);
     for (let i = 0; i < (fine ? 4 : 2); i++) { const a = rand(seed + i) * 6.28, X = x + 0.3 * Math.cos(a), Z = z + 0.3 * Math.sin(a), h = y + size * (0.95 + 0.25 * rand(seed + i * 3)); m.bar([x, y, z], [X, h, Z], 0.012, STEM, 4); m.lathe({ x: X, z: Z, sides: fine ? 7 : 4, rings: [[0.02, h - 0.02], [0.05, h + 0.02], [0.045, h + 0.14]], ...flat(0xe8c440) }); m.lathe({ x: X, z: Z, sides: fine ? 7 : 4, rings: [[0.045, h + 0.14], [0.03, h + 0.24], [0.005, h + 0.28]], ...flat(0xe07a2c) }); }
@@ -127,11 +141,15 @@ const THINGS = {
   stone(m, x, y, z, size) { m.lathe({ x, z, sides: 7, rings: [[size, y - 0.2], [size * 1.05, y + size * 0.35], [size * 0.75, y + size * 0.8], [size * 0.25, y + size * 0.95]], layer: LAYER.concrete, color: lin(0xb3a284) }); },
 };
 
-export function plant(mesh, rows, level) {
-  const fine = level > 1;
-  for (const [kind, x, z, y, size, turn, up] of rows) {
+const CROPS = new Set(['beet', 'potato', 'marigold']); // a field of them: from afar every third plant, larger
+export function plant(mesh, rows, level, bare = false) { // bare: these rows are not in gardens.gen.js, so nothing else puts leaves on them
+  const fine = level > 1; let n = 0;
+  for (const [kind, x, z, y, big, turn, up] of rows) {
+    const thin = !fine && CROPS.has(kind), size = thin ? Math.min(big * 1.4, 0.78) : big;
+    if (thin && n++ % 3) continue;
     if (CLUTTER[kind]) { if (fine || BIG.has(kind)) CLUTTER[kind](mesh, x, y, z, size, turn, fine); }
     else if (THINGS[kind]) THINGS[kind](mesh, x, y, z, size, turn, fine);
+    else if (kind === 'bush' && fine && !bare) PLANTS.bush(mesh, x, y + (up ?? 0) + size * 0.06, z, size * 0.55, rand(x * 3.1 + z * 7.7) * 50, true);
     else PLANTS[kind](mesh, x, y + (up ?? 0), z, size, rand(x * 3.1 + z * 7.7) * 50, fine);
   }
 }

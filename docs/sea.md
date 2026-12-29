@@ -16,6 +16,7 @@ Owned by the sea thread. The contract with boats and scenery is in [conventions.
 | `hull.js` | what the water does to a hull |
 | `kelvin.js`, `wake.js` | wakes from ship-wave theory, laid along each boat's track; oars' puddles |
 | `spray.js` | drops off blades and bows, seas bursting on the rocks, spindrift |
+| `burst.js` | the big bursts on the rocks, for machines with graphics to spare (`mid` and `high`) |
 | `stream.js` | the tidal stream among the islands |
 | `conditions.js` | the presets, and any sea as a word for a web address (`?sea=as:...`) |
 | `live.js` | the weather and sea off Scilly now, from the Met Office |
@@ -34,7 +35,7 @@ al. 1973), taking each direction's energy from the fetch that way (Seymour 1977)
 
 Stated approximations are at the top of each file. The main ones: a reflection is reckoned with only near the
 rock it comes off, as if that rock ran straight, and wind waves have none; short waves do
-not bend over the bed; the tide's height and stream do not change during a race; surf is where linear waves reach breaking height, not a
+not bend over the bed; the tide's height and stream do not change during a race (they do in the tide scene, below); surf is where linear waves reach breaking height, not a
 simulation of a breaker.
 
 **From high up** (`high.js`) the near plane goes out and the haze thins with the eye's height, or sea and seabed show as streaks. The bent ray below is only
@@ -55,6 +56,12 @@ than its 15 m cells. From it come, their sizes set by eye unless said:
 - bursts (`spray.js`): when a crest reaches a steep rock, water is thrown as high as Hunt's (1959) run-up rule gives for that
   wave and slope, times how well that spot throws it (fixed for each spot) and some luck for each wave, 38 m at most.
   Each puff is thrown once and then falls and blows downwind by itself on the graphics card.
+- on `mid` and `high` any burst over 3 m is a cloud of 4000 or 12,000 lumps (`burst.js`): heavy water, fingers of drops and mist, placed by the
+  graphics card from when the burst began, so the processor only writes a line in a table. It slides over the rock it lands on (a 32 x 32
+  map of the land under each burst), is shaded by the water between it and the sun (drawn first from the sun, in four layers of depth) and is
+  added up in a picture of its own. 48 at once; the largest and nearest win. What it looks like is by eye, against gale photographs taken from
+  Tresco's north shore. Cameras for those, with `tools` stills at 3:2: eye -1488.9,13.55,-6561 to -1407.42,13.5,-6618.97 at 3.47 degrees
+  (Round Island) and -1531,14.5,-6540.4 to -1464,13.8,-6614.6 at 4.11 (Men-a-vaur). Not timed on a real graphics card yet.
 
 **Spindrift** blows off breaking crests from about 9 m/s of wind.
 
@@ -76,6 +83,14 @@ clumps close to (`src/scenery/ground.js`).
 ## How finely it is drawn
 
 `DETAIL` in `index.js`, chosen by the name of the graphics card; `?water=low`, `mid` or `high` overrides it.
+
+### Edges against the water
+
+The water reads the solid world's picture to see through itself, so that has to be finished first. Laying the water over it on the canvas
+then decides whole pixels at a time, which undid the smoothing of every edge with sea behind it, and broke thin oars and ropes into dashes.
+So the water is drawn back into the same many-sampled picture (4 samples a pixel), each sample against its own depth, and the whole then goes to
+the canvas. Spray still goes on last. Phones keep the plain way, as going back to a picture costs them much memory traffic (not measured on one).
+`?edges=plain` or `smooth` overrides it, for comparing. The leaves' and bracken's cut-out edges are not smoothed by this.
 
 | | low (phones, no graphics card) | mid | high (strong cards) |
 |---|---|---|---|
@@ -218,3 +233,24 @@ the water, and left out of the picture the water refracts.
 Things seen through d metres of air keep exp(-3.912 d / visibility) of their light (Koschmieder), on land and sea alike (`src/app/air.js`, which changes three.js's own fog). The air
 glows towards the sun: the sky just above the horizon is split into an even part and a part that follows how haze throws light forward. The picture's exposure opens as the light falls,
 to 2.4 times at most (`light()` in `sky.js`); how far is judged by eye.
+
+Fair weather has 55 km of visibility. That is the middle of 79 dated Flickr photographs of the islands lined up with the land (2026-12-29): the darkest things in each were read in steps of
+distance, from the laser survey, against the sky just above the horizon. Half of the photographs lie between 35 and 117 km. They were taken on days people like to photograph, and some were edited
+for contrast. The rough sea's 28 km and the gale's 22 km are guesses.
+
+## The tide on the move
+
+The fly-around tide scene (`src/around/scenes.js`) takes the sea from the lowest to the highest the St Mary's gauge has recorded: 3.31 m below mean
+sea level (20 March 2007, 11:45 GMT) to 3.25 m above (30 March 2006, 05:15 GMT). The readings are the British Oceanographic Data Centre's, by way of
+[GESLA](https://uhslc.soest.hawaii.edu/erddap/tabledap/global_hourly_gesla.html). The gauge's record starts in 1968 with a gap from about 1989 to 1994;
+a reading 4 cm higher on 3 February 2014 is in a stretch the Centre marks as suspect, so it is not used.
+
+`src/sea/tides.js` solves the swell, the wind sea's fetch, the stream, the surf and the rocks that throw spray for eight heights up the range (five on a
+phone), in workers, each about 6 s of one core. The sea is then read from the two heights either side of the water, on the graphics card and on the processor alike,
+so boats ride what is drawn. The six hours of the flood play in a minute, but waves and stream run at their own speed.
+
+- The level is the same everywhere, so low ground behind a bank or dune floods as if the sea could reach it. Weather's part in the two records (a surge, a high barometer) is in the levels, not in the sky.
+- The Scillonian and Lyonesse Lady are left out of the scene: there is too little water at the quay for them at the bottom of it.
+- A few boats drawn up on the beaches and the campsite's bag trailer stand below the highest level and go under.
+- The solved water round the eye (L) is off while the tide moves, and after the menu's tide slider has been dragged, until the weather is changed.
+- That slider uses the same solves, the nearest heights first. Its stream is that of the whole range on record, so it runs harder than on most days. `sea.setTime(date, time)` moves only the sun.

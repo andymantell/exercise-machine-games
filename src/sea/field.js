@@ -212,6 +212,27 @@ export function shoreField({ heights, level, area, hs, fine, coast = null }) {
   return out;
 }
 
+// The rocks a sea can burst on (spray.js): steep ground at the water's edge with waves reaching it. shore: shoreField's, for the
+// way to open water.
+// How high: Hunt's (1959) rule for run-up, the shore's steepness times the root of the wave's height times its deep-water
+// length, so a long swell goes far higher than a wind sea of the same height.
+export function burstSites({ waves, wind, heights, shore, area: A }) {
+  const long = Math.max(...waves.plan.swell.map((w) => (2 * Math.PI * 9.81) / w.w ** 2 * 0.7), 1), short = 0.55 * (2 * Math.PI * wind.speed ** 2) / 9.81 + 3;
+  const c = A.size / (A.n - 1), out = [], n = A.n;
+  for (let j = 2; j < n - 2; j++) for (let i = 2; i < n - 2; i++) {
+    const o = j * n + i, d = waves.level - heights[o]; if (d < 0.1 || d > 9) continue;
+    const e = heights[o + 1], w = heights[o - 1], q = heights[o - n], s = heights[o + n], top = Math.max(e, w, q, s);
+    if (top < waves.level + 0.2 || Math.hypot(e - w, s - q) / (2 * c) < 0.12) continue;
+    const nx = shore ? shore[o * 4 + 2] / 127.5 - 1 : 0, nz = shore ? shore[o * 4 + 3] / 127.5 - 1 : 0, wild = Math.abs(Math.sin(i * 12.9898 + j * 78.233) * 43758.5453) % 1;
+    // Some rocks throw the sea much higher than others: a gully, an overhang, a ledge at the right height.
+    out.push({ x: A.x0 + i * c, z: A.z0 + j * c, nx, nz, hs: 0, /* rock is steeper than 15 m cells can show: twice what they do */ steep: Math.min(1, Math.hypot(e - w, s - q) / c), throws: 0.45 + 1.5 * wild * wild, last: 0, wait: 0 });
+  }
+  return out.filter((s) => {
+    const h = waves.hs(s.x + s.nx * 10, s.z + s.nz * 10); s.hs = h.all; if (h.all < 0.4) return false;
+    s.up = 1.1 * (0.35 + 0.65 * s.steep) * Math.sqrt(h.all * (long * h.swell ** 2 + short * h.wind ** 2) / h.all ** 2); return true;
+  });
+}
+
 // The bearings (from) the wind sea's ND directions stand for, about the wind's own.
 export const seaBearing = (windFrom, i) => windFrom + ((i + 0.5) / ND - 0.5) * 160;
 

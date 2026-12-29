@@ -1,0 +1,43 @@
+# Kayakers off the campsite beach
+
+Four plastic kayaks live on the beach below St Martin's campsite, from 2003 on. On each visit two to four of them are out: they set off from the water's edge, go round the bay side by side, and
+come back. The rest lie on the sand above the tide with a paddle across them. Who is out, and in which boat, changes from trip to trip. `src/scenery/kayakers.js` has the trips and the route, `src/scenery/paddler.js`
+the people and their stroke, `tools/close/kayaks.py` the boats. The photographs they are read from are private and are not in the repository; the people are generic on purpose.
+
+| Boat | Length, beam | Which one, and how sure |
+|---|---|---|
+| `kayak-tekno`, orange | 2.06 m, 0.62 m ([Playak](https://playak.com/buyers-guide/boats-boards/riot-tekno)) | Riot Tekno, a playboat of 2002. Outline measured off the maker's pictures from above and the side |
+| `kayak-charleston`, yellow | 4.55 m, 0.63 m (Dagger's catalogue) | Dagger Charleston: the lettering, sticker, lacing, two hatches and the skeg's cord with its knobs and cleat all match. The 15 is assumed; the 14 is 4.26 m |
+| `kayak-freedom`, white | 4.00 m, 0.78 m (catalogue) | Perception Freedom, one sits on top of it. No hatch in the foredeck, as photographed, only the oval pressed for one |
+| `kayak-dancer`, blue | 3.53 m, 0.61 m (catalogue) | Perception Dancer. Outline measured off a photograph from above and one from the side |
+
+**Judged:** the hulls' shape between those outlines, the seats, the colours of the plastic, the weight of a paddler (78 kg, from which each boat's depth in the water is worked out), the clothes, the stroke (about 25 to 30 turns
+of the paddle a minute, 1.3 m/s), the loops round the bay, and that nobody sets off in the dark or in more than 11 m/s of wind.
+
+**The tide.** The bay is shallow and much of it dries. The way is found afresh for each trip over water at least 0.3 m deep (`route`), from the edge as it is then. Below about 0.8 m under mean sea level
+there is no way out, and all four boats are on the sand.
+
+**Tean.** About one trip in three crosses to the beach at Tean's west end and back, round outside the moorings in Tean Sound (`crossing`). The boats lie on the sand there for four minutes or so with nobody by them, in the
+order and at about the spot of one of the photographs (lined up to within about 30 m), or further up when the tide is in (`hauled`). They may also be there from the start, and then wait for water to get home.
+Nobody is seen to climb in or out: if the camera is near, they rest afloat at the edge instead.
+
+**Faces.** Each person has a head of their own, `head-NAME.glb` for close to and `head-NAME-lite.glb` (4,000 triangles, 0.1 MB) from 14 m off and on phones, one draw each. The faces are blended from MakeHuman's CC0 shapes
+and skins, picked to be ordinary and unlike one another, not from the photographs. The hats and sunglasses are worked out from each head: a hat's band goes round the forehead above the brows, and the brim
+stands out clear of the eyes in front and droops at the sides and back. A test holds them to that, and keeps the paddle off them through the whole stroke.
+
+## Looking at them
+`?kayaks=start`, `out`, `tean` or `ashore` says what they are doing, and `&kayakers=0` to `4` who is out (the order of `TRIPS`). For example `?go&year=2010&kayaks=start&kayakers=4&tide=mid&fly=1978,2.4,-5930,-2.8,-0.1`.
+
+## Making them again
+    pip install bpy scipy
+    curl -L -o /tmp/fonts/damion.ttf https://cdn.jsdelivr.net/fontsource/fonts/damion@latest/latin-400-normal.ttf   # for two of the names
+    cd tools/close && python kayaks.py tekno look      # quick pictures in /tmp/s
+    for n in tekno charleston freedom dancer; do python kayaks.py $n; done; python kayaks.py fit   # fit writes src/scenery/kayaks-fit.js
+    export LETTERS=0.006 LITE=9000 SMALL=2048 PAINTED=1 MOST=14000 OFF=0.002; N="kayak-tekno kayak-charleston kayak-freedom kayak-dancer"
+    python pictures.py /tmp/close $N; node pack.mjs /tmp/close $N; node mid.mjs $N
+
+The heads (MPFB is a zip whose `data` folder is wanted, the system assets another; both are linked in [assets.md](assets.md)):
+
+    python heads.py MPFB/data SYSTEM_ASSETS /tmp/heads && node heads.mjs /tmp/heads cap shades wetsuit whitehat greenhat   # from tools/close
+
+It prints each face's colour, which goes in `PEOPLE` as `skin` for the hands and arms.

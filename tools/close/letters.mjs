@@ -4,8 +4,10 @@ import { MeshoptSimplifier } from 'meshoptimizer';
 
 const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 
-// P: places, I: corners, three to a triangle. colour(c): [r, g, b] at corner c. Returns { rest: the corners without lettering, faces: [{ pos, normal, colour, index }] }.
-export function letters(P, I, colour, { least = 0.035, most = 0.6, thick = 0.006, off = 0.003 } = {}) {
+// least: the smallest letter it looks for, m across; LETTERS=0.012 for a small badge, but on a building that takes bolts and slats for letters too.
+// KEEP=x,y,z,r,nx,ny,nz: a round badge, everything within r of a point, facing n: it is kept too, as seen from in front.
+// P: places, I: corners, three to a triangle. colour(c): [r, g, b] at corner c. Returns { rest: the corners without lettering, faces: [{ pos, normal, colour, index }], whole: the corners of the lettering, for mid.mjs, which keeps it as it is }.
+export function letters(P, I, colour, { least = +(process.env.LETTERS || 0.035), most = 0.6, thick = 0.006, off = 0.003 } = {}) {
   const spot = new Map(), at = [], id = new Uint32Array(I.length), up = [];
   for (let c = 0; c < I.length; c++) {
     const p = [P[I[c] * 3], P[I[c] * 3 + 1], P[I[c] * 3 + 2]], k = p.map((x) => Math.round(x * 20000)).join();
@@ -15,8 +17,13 @@ export function letters(P, I, colour, { least = 0.035, most = 0.6, thick = 0.006
   for (let c = 0; c < I.length; c += 3) { const a = root(id[c]); up[root(id[c + 1])] = a; up[root(id[c + 2])] = a; }
   const parts = new Map(); for (let c = 0; c < I.length; c += 3) { const r = root(id[c]); if (!parts.has(r)) parts.set(r, []); parts.get(r).push(c); }
 
-  const found = [], taken = new Uint8Array(I.length);
+  const found = [], bars = [], taken = new Uint8Array(I.length);
+  const [kx, ky, kz, kr, ...kn] = (process.env.KEEP || '').split(',').map(Number), badge = [];
   for (const tris of parts.values()) {
+    if (kr && tris.every((c) => [0, 1, 2].every((q) => Math.hypot(...sub(at[id[c + q]], [kx, ky, kz])) < kr))) {
+      const l = Math.hypot(...kn), n = kn.map((x) => x / l), front = tris.map((c) => { const [a, b, d] = [0, 1, 2].map((q) => at[id[c + q]]), m = cross(sub(b, a), sub(d, a)); return { c, area: Math.hypot(...m) / 2, faces: dot(m, n) / (Math.hypot(...m) || 1) }; }).filter((t) => t.faces > 0.3);
+      if (front.length) badge.push({ n, front, back: [] }); for (const c of tris) taken[c] = 1; continue;
+    }
     if (tris.length < 12 || tris.length > 4000) continue;
     const lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9]; for (const c of tris) for (let q = 0; q < 3; q++) at[id[c + q]].forEach((x, i) => { lo[i] = Math.min(lo[i], x); hi[i] = Math.max(hi[i], x); });
     const span = Math.hypot(...sub(hi, lo)); if (span < least || span > most) continue;
@@ -26,8 +33,13 @@ export function letters(P, I, colour, { least = 0.035, most = 0.6, thick = 0.006
     const front = of.filter((t) => dot(t.n, n) > 0.9), back = of.filter((t) => dot(t.n, n) < -0.9), A = (s) => s.reduce((a, t) => a + t.area, 0), all = A(of);
     const ends = tris.flatMap((c) => [0, 1, 2].map((q) => dot(at[id[c + q]], n))), deep = Math.max(...ends) - Math.min(...ends);
     if (deep > thick || deep < 0.0004 || Math.abs(A(front) - A(back)) > 0.06 * A(front) || Math.abs(front.length - back.length) > 2) continue; // not a flat plate, the same behind as before
-    if (A(front) + A(back) < all * 0.5 || new Set(front.flatMap((t) => [0, 1, 2].map((q) => id[t.c + q]))).size < 6) continue;
-    found.push({ n, front, back }); for (const c of tris) taken[c] = 1;
+    if (A(front) + A(back) < all * 0.5 || new Set(front.flatMap((t) => [0, 1, 2].map((q) => id[t.c + q]))).size < 6) { bars.push({ n, front, back, tris, lo, hi }); continue; }
+    found.push({ n, front, back, lo, hi }); for (const c of tris) taken[c] = 1;
+  }
+  // A plain bar is an I or a 1 only if a letter of about its height stands beside it.
+  for (const b of bars) {
+    const high = (t) => t.hi[1] - t.lo[1], beside = (t) => Math.abs(dot(t.n, b.n)) > 0.98 && Math.abs(high(t) / high(b) - 1) < 0.25 && [0, 1, 2].every((i) => t.lo[i] - b.hi[i] < high(b) * (i === 1 ? -0.7 : 0.8) && b.lo[i] - t.hi[i] < high(b) * (i === 1 ? -0.7 : 0.8));
+    if (found.some(beside)) { found.push(b); for (const c of b.tris) taken[c] = 1; }
   }
 
   // Which side is stood on: the one with something close behind it.
@@ -41,9 +53,9 @@ export function letters(P, I, colour, { least = 0.035, most = 0.6, thick = 0.006
     return best;
   };
   const faces = [];
-  for (const { n, front, back } of found) {
+  for (const { n, front, back } of [...found, ...badge]) {
     const t = front.reduce((a, b) => (b.area > a.area ? b : a)), m = [0, 1, 2].map((i) => (at[id[t.c]][i] + at[id[t.c + 1]][i] + at[id[t.c + 2]][i]) / 3), gone = n.map((x) => -x), a = near(m, n), b = near(m, gone);
-    for (const [tris, d] of a === b ? [[front, n], [back, gone]] : b < a ? [[front, n]] : [[back, gone]]) {
+    for (const [tris, d] of !back.length ? [[front, n]] : a === b ? [[front, n], [back, gone]] : b < a ? [[front, n]] : [[back, gone]]) {
       const to = new Map(), pos = [], index = [], col = [0, 0, 0]; let w = 0;
       for (const { c, area } of tris) { for (let q = 0; q < 3; q++) { const j = id[c + q]; if (!to.has(j)) { to.set(j, to.size); pos.push(...at[j]); } index.push(to.get(j)); colour(c + q).forEach((x, i) => { col[i] += x * area; }); w += area; } }
       const p = new Float32Array(pos), size = Math.max(...[0, 1, 2].map((i) => { let lo = 1e9, hi = -1e9; for (let j = i; j < p.length; j += 3) { lo = Math.min(lo, p[j]); hi = Math.max(hi, p[j]); } return hi - lo; }));
@@ -52,5 +64,6 @@ export function letters(P, I, colour, { least = 0.035, most = 0.6, thick = 0.006
     }
   }
   const rest = []; for (let c = 0; c < I.length; c += 3) if (!taken[c]) rest.push(I[c], I[c + 1], I[c + 2]);
-  return { rest: new Uint32Array(rest), faces };
+  const whole = []; for (let c = 0; c < I.length; c += 3) if (taken[c]) whole.push(I[c], I[c + 1], I[c + 2]);
+  return { rest: new Uint32Array(rest), faces, whole: new Uint32Array(whole) };
 }

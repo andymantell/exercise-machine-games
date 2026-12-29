@@ -51,6 +51,8 @@ Photographs were looked at, not copied: none are in the game or the repository.
 | Golden Spray, 2000 on | [Ian Boyle's pages at Simplon](https://www.simplonpc.co.uk/Scilly2008.html): five photographs of July 2008 and one of 2007, all six measured |
 | Guiding Star, 2000 on | [Ian Boyle's pages at Simplon](https://www.simplonpc.co.uk/Scilly2008.html), 22 July 2008: twelve photographs, six of them measured; her flag from [the Scillonian Cross](https://en.wikipedia.org/wiki/Scillonian_Cross) |
 | Sea King | [Ian Boyle's pages at Simplon](https://www.simplonpc.co.uk/Scilly2008.html), July 2008: five photographs, all measured |
+| Britannia | [Ian Boyle's pages at Simplon](https://www.simplonpc.co.uk/Scilly2008.html): photographs of 22 July 2008 and an earlier or later one (09-GH-01, by another hand, not dated), five of them measured |
+| Surprise, 2003 on | [Ian Boyle's pages at Simplon](https://www.simplonpc.co.uk/Scilly2008.html), 22 July 2008: four photographs measured; and two in the [accident report 14/2017](https://assets.publishing.service.gov.uk/media/595352efed915d0baf000074/MAIBInvReport14_2017.pdf), of the whole boat at sea and ashore, with one of her wheelhouse inside |
 | Seahorse | [Ian Boyle's pages at Simplon](https://www.simplonpc.co.uk/Scilly2008.html): four photographs of 22 July 2008 and Graham Thorne's of September 2007, all five measured |
 | Sea Quest | [Michael Day on Flickr, 13 May 2009](https://www.flickr.com/photos/13706945@N00/6339534382/); [her own website](https://seaquestscilly.co.uk/about), about 2025; [Isles of Scilly Travel](https://www.islesofscilly-travel.co.uk/experiences/sea-quest/), from above |
 | Faldore | nine photographs in her sale advert after her refit of 2021 (findafishingboat, ad-132970). A light blue boat [called Faldore on Flickr](https://www.flickr.com/photos/are_me/11652681993/) has an upright stem and no cuddy: another boat, so not used |
@@ -70,7 +72,7 @@ there is evidence of.
 `tools/ferries/` draws every boat from her measurements in Blender's Python, with the shading baked in:
 
     python3 -m venv /tmp/bl && /tmp/bl/bin/pip install bpy pillow      # bpy 5.3.1
-    /tmp/bl/bin/python tools/ferries/build.py [name ...]               # 30 models, about 40 s, into tools/ferries/out
+    /tmp/bl/bin/python tools/ferries/build.py [name ...]               # 17 models, under a minute, into tools/ferries/out
     node tools/ferries/pack.mjs                                        # into public/models/ferries and seats.js
     /tmp/bl/bin/python tools/ferries/look.py DIR name --views side,bow # stills to hold against photographs
 
@@ -98,6 +100,8 @@ porch, and her colours before 2026. The ensign is from photographs of 2011 and 2
 Voyager of St Martin's is done the same way (`voyager.py`), from four photographs of 2002, 2014 and 2017: typically within
 3 cm of where they put each part. `navy.py` turns the baked blue into her earlier navy, so the two liveries are two sets
 of files. Judged: under water, the inside of her cabin, the deck's surface. Fenders hang where they did in June 2017.
+The small raised T in "S^T." across her stern is really hers: it is plain in Geograph 5441087 (June 2017), smaller than the other letters with its top level with theirs.
+Bake her with `LETTERS=0.01`, or the light model loses her full stops.
 
 Cyclone, the Tresco jetboat (`cyclone.py`), 11.2 m by 3.9 m, is from Andy's photograph and four of her sale advert: typically
 within 2 cm. From 2016 she is drawn as she was in July 2023. To 2015 (`cyclone.py old`) she has the navy tubes, yellow bars and Bryher
@@ -157,6 +161,16 @@ Sea King (`seaking.py`) is the longest of the open launches, 57 feet, built of w
 Some 30 points and the lines of her deck, strakes and boot agree to about a pixel in the middle, 1 to 2 cm (2 px in the picture from far off). Her length, 17.37 m, sets the scale; her beam came out at 4.0 m over her rubbing strakes.
 Seen and measured: the foredeck with its post, rope and black rubber, the windscreen, mast and lamps, the red coaming, the tall poles and boarding steps amidships, the engine boxes, thwart and seats, the lockers aft, the raft and the fenders. The screen's clear panes are left open. Her name is TeX Gyre Pagella Bold, the nearest to it.
 Judged: her starboard side aft, how high the benches are, the wheel and what stands by it, what is under her foredeck, and what is under water. The white canvas box aft has letters on it, of which only an F can be read, so it is left plain. How she looked before or since is not known, so she is red in every year.
+
+Britannia (`britannia.py`) is an open launch of 47 feet built for the Admiralty in 1944. Five photographs were solved together, her two sides taken to be alike: three from her starboard bow and side, one of her starboard quarter and one from astern, looking down into her.
+About 40 points and four lines along her agree to 1 to 1.5 pixels in the middle, 1 to 2 cm. The pictures had been cropped off centre: solving for the middle of each as well brought them together, and a name board that had not been used then agreed to half a pixel. Her length, 14.33 m, sets the scale; she came out 3.9 m wide over her strakes. Her draught is from the marks on her, 0.7 m at the bow and 1.0 m at the stern.
+Seen and measured: the rail, strakes and paint lines, the name boards and Britannia's gold figure, the raft on its cradle, the loudhailers, flagstaff, posts, poles and fenders, the thwarts and engine casing, the cuddy with its door and notices, the screens, mast and scanner. The screens' clear panes are left open.
+Judged: how high the floor and seats are to about 5 cm, the wheel, the words on the notices, what is under water, and which way round the straps go on the raft. `britannia.py old`, for 1966 to 1999, is the same boat in plain blue with a red line and without her raft, scanner and loudhailers: that is a guess, and so is the year 2000. Her present look has not been checked.
+
+Surprise (`surprise.py`) is a launch of 47 feet with a wheelhouse, once an Admiralty passenger boat. Six photographs were solved together, her two sides taken to be alike: two of each bow in July 2008, and two from the accident report of 2016, one from above her starboard quarter and one ashore, which show the shape of her bottom and stern.
+Her points and lines agree to 1 to 3 pixels in the middle, 1 to 2 cm. Her length, 14.29 m, is the report's and sets the scale; her keel then came out 0.69 m down against the 0.74 m draught it gives. Her beam came out at 4.28 m over her rubber.
+Seen and measured: the sheer with its sloping board, the rubber, strakes and paint lines, the wheelhouse and its windows, the mast with its scanner, lamps and aerials, the guard rail, bitts, poles, raft, loudhailer and fenders, the thwarts, benches, engine box and locker. The letters of her name are no typeface that was found, so they are drawn one by one from the photograph, wedges and all; so is the islands' flag on her bow.
+Judged: the floors, what of the wheelhouse was inside her in 2008 (the picture of it is from 2016), the well before 2016, and her screws, which are placed from the report's words. `surprise.py late` is as in the report: navy rail, white line right round, black rubber along the bow, no guard rail or raft, another mast. When she was repainted is not known: 2011, when she changed hands, is a guess, as is 2003 for the paint before it. The two simple models for 1965 to 2002 are kept: she looked different then, and only race photographs show it. The mooring rope down her stem in the photographs is left out, and so is what was being carried in 2016.
 
 The Commodore with the brown wheelhouse (`commodore.py`) was a St Martin's boat in the 1990s. Four photographs were solved together with her two sides taken to be alike: one of her port side in 1994, two of her starboard side, and one of her port side at Falmouth in July 2010, when only her stem had changed colour (white to blue).
 She is small in all of them. The readings agree to about a pixel, which is 2 to 5 cm along her and up. They are all taken from the side and a little ahead, so she is known across less well, 10 cm or more. What settled the angles was the far half of her windscreen, seen past the near one.

@@ -64,7 +64,10 @@ QUAYS = [
          parapet=[20, 21, 26, 27, 28, 29, 30, 31, 32], batter=[19, 20, 21, 26, 27, 28, 29, 30], rail=[10, 11, 12, 17, 18], piles=[16, 17, 18]),
     dict(name="Higher Town Quay", walls="concrete", ring=[(3041, -5138.5), (3084.5, -5152), (3088, -5146), (3080, -5141.5), (3062, -5128), (3049, -5124.5), (3036, -5126.5)],
          parapet=[1], piles=[2, 3]),
-    dict(name="Lower Town Quay", walls="concrete", line=[(1456, -6181.8), (1431.5, -6192.6), (1390, -6210)]),
+    # Straight-edged and ribbed, as two photographs show it (P859, P863); its line, slope and length are the laser survey's, and its width between that and the photographs'.
+    # clear: how much lower the tide's weed and stain lie on it than on other quays. ribs: from and to along it, m between grooves, and where the ribs change their slant.
+    dict(name="Lower Town Quay", walls="concrete", deck=[2.98, 2.73, 2.11, 1.5, 0.86, 0.14, -0.6, -1.0, -1.0, -0.6, 0.14, 0.86, 1.5, 2.11, 2.73, 2.98], colour=0xc9c1b2, clear=2.0, ribs=dict(along=[1456, -6181.8, 1390, -6210], apart=0.17, turn=42.5, slant=[18, -12.7]),
+         ring=[(1455.7, -6181.1), (1448.4, -6183.5), (1441.4, -6186.5), (1434.3, -6189.5), (1427.0, -6192.6), (1414.0, -6198.1), (1400.7, -6203.8), (1389.4, -6208.7), (1390.6, -6211.6), (1402.0, -6206.7), (1415.3, -6201.0), (1428.3, -6195.5), (1435.5, -6192.4), (1442.6, -6189.4), (1449.7, -6186.3), (1456.5, -6183.3)]),
     dict(name="Head of the Lower Town slip", walls="concrete", ring=[(1455.7, -6181.1), (1461, -6178), (1467, -6175.3), (1475, -6174.6), (1481, -6177), (1481, -6180), (1469, -6180), (1464, -6182), (1456.5, -6184.2)],
          deck=[2.98, 3.75, 4.7, 5.7, 6.2, 6.2, 5.2, 4.2, 2.98]),
     dict(name="New Grimsby Quay", walls="granite", ring=[(-1289, -5296), (-1287.5, -5285), (-1283, -5270), (-1273, -5250), (-1265.5, -5236), (-1264, -5229), (-1267.5, -5227.5), (-1272, -5240), (-1280, -5249), (-1285, -5258), (-1292, -5272), (-1297, -5277), (-1300, -5294)],
@@ -72,7 +75,8 @@ QUAYS = [
     dict(name="Old Grimsby Quay", walls="concrete", line=[(-630, -5621), (-616, -5631), (-590, -5650), (-582.5, -5654), (-577, -5650), (-557.5, -5663.4)]),
     dict(name="Carn Near Quay", walls="concrete", line=[(-701, -3378), (-699.5, -3362), (-696, -3352), (-683, -3340.7), (-672, -3329), (-663.5, -3314)]),
     dict(name="Church Quay, Bryher", walls="concrete", ring=[(-1899, -4914), (-1868.8, -4938.2), (-1870.8, -4942.6), (-1882, -4935.8), (-1911.5, -4916.8), (-1914.3, -4914.2), (-1919.4, -4905.9), (-1911.7, -4905), (-1905.1, -4909.9)], rail=[2]),
-    dict(name="Anneka's Quay, Bryher", since=1990, walls="concrete", line=[(-1759, -5237), (-1728.4, -5251.2), (-1696, -5265.4)]),
+    # The same pale ribbed concrete as Lower Town Quay, as Andy knows it; P152 shows the pale head of it. The ribs' slant and spacing are that quay's.
+    dict(name="Anneka's Quay, Bryher", since=1990, walls="concrete", colour=0xc9c1b2, clear=2.0, ribs=dict(along=[-1759.0, -5237.0, -1696.2, -5266.0], apart=0.17, turn=31, slant=[18, -12.7]), line=[(-1759, -5237), (-1728.4, -5251.2), (-1696, -5265.4)]),
     dict(name="St Agnes Quay", walls="concrete", line=[(-1626, 1441), (-1588.3, 1432.1), (-1564, 1426)]),
     dict(name="Lifeboat slip pier, St Mary's", walls="concrete", ring=[(585.3, -772.9), (572.7, -785.1), (576.1, -788.5), (588.3, -776.6), (594.1, -771), (590.7, -767.5)], flat=True),
 ]

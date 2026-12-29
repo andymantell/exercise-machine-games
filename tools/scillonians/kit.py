@@ -113,16 +113,29 @@ class Ship:
                 f.append((j * n + i, (j + 1) * n + i, (j + 1) * n + k, j * n + k))
         self.add(mat, v, f, True)
 
-    def ring(self, mat, c, r, w, axis='x', n=14, m=6):
-        """A lifebuoy: ring of radius r, thickness w, facing along the axis."""
+    def lifebuoy(self, side, edge, y, z, gap, r=.3, w=.06):
+        """A lifebuoy hung flat inside a rail or bulwark whose inner face stands edge(z) from the centre line, clear of it by `gap`.
+
+        The side of a ship curves in towards her ends, so the ring is turned to lie along it and stood off its middle:
+        one hung square to the ship pokes through (Andy's comment of 2026-12-29)."""
+        a, b = z - r - w, z + r + w
+        d = math.atan2(edge(b) - edge(a), b - a)  # how the side runs here
+        # the nearest the side comes to the straight line through its two ends
+        bow = max(0, max(edge(a) + (edge(b) - edge(a)) * k / 8 - edge(a + (b - a) * k / 8) for k in range(9)))
+        o = gap + w + bow
+        self.ring('orange', (side * (edge(z) - o * math.cos(d)), y, z + o * math.sin(d)), r, w, turn=side * d)
+
+    def ring(self, mat, c, r, w, axis='x', n=14, m=6, turn=0.0):
+        """A lifebuoy: ring of radius r, thickness w, facing along the axis; `turn` swings an 'x' one about the upright."""
         v, f = [], []
+        co, si = math.cos(turn), math.sin(turn)
         for i in range(n):
             t = 2 * math.pi * i / n
             for j in range(m):
                 p = 2 * math.pi * j / m
                 q, o = r + w * math.cos(p), w * math.sin(p)
                 a, b = q * math.cos(t), q * math.sin(t)
-                v.append((c[0] + o, c[1] + a, c[2] + b) if axis == 'x' else (c[0] + b, c[1] + a, c[2] + o))
+                v.append((c[0] + o * co + b * si, c[1] + a, c[2] + b * co - o * si) if axis == 'x' else (c[0] + b, c[1] + a, c[2] + o))
         for i in range(n):
             for j in range(m):
                 f.append(((i + 1) % n * m + j, (i + 1) % n * m + (j + 1) % m, i * m + (j + 1) % m, i * m + j))

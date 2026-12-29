@@ -5,16 +5,21 @@
 // On the low shore the stones are rounder, and loose ones lie among them. Runs in close-worker.js, and in Node for the tests.
 //
 // h is a square widened (widen in close-build.js).
-// fitBlocks(h, x0, z0) -> { big, small, weed }, or null where no rock shows. Each has { at: Int16Array, look: Uint8Array, tiles }:
+// fitBlocks(h, x0, z0) -> { big, small, weed, beds }, or null where no rock shows. Each has { at: Int16Array, look: Uint8Array, tiles }:
 //   at    x, z (cm from the square's corner), top y (cm), how far below the top its foot is hidden (cm)        for each block
 //   look  half length, half width, half height (3 cm), roundness | turn, lean ahead, lean across, its own number
 //   tiles [first, count, x, z, side, low, high], runs of them in one part of the square, biggest first
-// For weed: x, z, y, reach (cm) | lean ahead, lean across (as above, along x and z), kind, its own number.
-import { ROUND as SPARE, SIDE } from './close-build.js';
+// For weed and beds: x, z, y, reach (cm) | lean ahead, lean across (as above, along x and z), kind, its own number. Kinds from CAST are thrown up on sand; from LINE, only
+// where ground.js draws a strand line, and then the first two are strand()'s: stones.js works out where. BED is for the beds of weed in the shallows: long
+// fronds that lie along the top of the water once it is shallow enough.
+// beds: a byte for every 4 m of the square, row by row, 1 where the map of kinds has weed on sand (weedy) 2 where it has shingle and 3 where it has rock, or nothing.
+// loose: the stones by themselves on the shore that rocks.py laid, x, z and radius (cm) each, or nothing.
+import { ROUND as SPARE, SIDE, smooth, strand } from './close-build.js';
 
 const N = SIDE + 2 * SPARE, TAU = Math.PI * 2;
 const MID = SPARE - 0.5, ROUND_CARN = SPARE - 4; // cells: a carn any wider might not be seen whole by both the squares it lies in
 export const WEED = 0.55; // m above mean sea level: about where the wracks give out on a sheltered shore here
+export const CAST = 200, LINE = 230, BED = 250;
 const LEAN = 1.2; // the steepest lean, as a rise over run, that 127 stands for
 
 const chance = (seed) => { let a = seed | 0; return () => { a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
@@ -38,15 +43,15 @@ function grain(h, stony) {
   return (k) => Math.atan2(s[k], c[k]) / 4;
 }
 
-export function fitBlocks(h, x0, z0) {
-  const stony = h.stony; if (!stony.some((v) => v)) return null;
+export function fitBlocks(h, x0, z0, beds = null, loose = null) {
+  const stony = h.stony, kindAt = (x, z) => (beds && x >= 0 && z >= 0 && x < SIDE && z < SIDE ? beds[(z >> 2) * (SIDE >> 2) + (x >> 2)] : 0), inBed = (x, z) => (kindAt(x, z) & 1) === 1; // where the survey has no rock to go by in rock that is dark from space, it is weedy stones too if (!stony.some((v) => v) && !beds?.some((v) => v === 1 || v === 2) && !loose?.length) return null;
   const rnd = chance(Math.imul(x0, 7919) ^ Math.imul(z0, 104729)), way = grain(h, stony);
   const S = 2, M = SIDE * S, taken = new Uint8Array(M * M); // half-metre cells already under a block
   const at = (x, z) => { const u = clamp(x + MID, 0, N - 1.001), v = clamp(z + MID, 0, N - 1.001), i = u | 0, j = v | 0, a = u - i, b = v - j, k = j * N + i; return (h[k] * (1 - a) + h[k + 1] * a) * (1 - b) + (h[k + N] * (1 - a) + h[k + N + 1] * a) * b; };
   const cell = (x, z) => clamp(Math.floor(z + SPARE), 0, N - 1) * N + clamp(Math.floor(x + SPARE), 0, N - 1);
   const rock = (x, z) => stony[cell(x, z)];
   const isTaken = (x, z) => (x < 0 || z < 0 || x >= SIDE || z >= SIDE ? 1 : taken[((z * S) | 0) * M + ((x * S) | 0)]);
-  const out = [], weed = [];
+  const out = [], weed = [], fronds = [];
   const emit = (cx, cz, y1, a, b, foot, turn, gx, gz, round, least) => { // a block, and more under it down to its foot, none much taller than it is wide
     const wide = Math.min(a, b); let top = y1, left = Math.max(0, y1 - foot) + 0.35, k = 0;
     while (left > 0 && k < 5) {
@@ -60,6 +65,22 @@ export function fitBlocks(h, x0, z0) {
   const crag = new Uint8Array(N * N), tops = [];
   for (let j = 2; j < N - 2; j++) for (let i = 2; i < N - 2; i++) { const k = j * N + i; if (!stony[k] || h[k] <= 0.8) continue; let lo = Infinity, hi = -Infinity; for (let b = -2; b <= 2; b++) for (let a = -2; a <= 2; a++) { const y = h[k + b * N + a]; if (y < lo) lo = y; if (y > hi) hi = y; } if (hi - lo > 1.9) { crag[k] = 1; tops.push(k); } }
   tops.sort((p, q) => h[q] - h[p]);
+  // Great single boulders on the shore: a knob that drops away on every side and is no longer one way than twice the other is one stone, not courses.
+  for (const k of tops) {
+    const i = k % N, j = (k / N) | 0, y = h[k]; if (i < 8 || j < 8 || i >= N - 8 || j >= N - 8 || y > 11) continue;
+    let peak = true; for (let b = -3; b <= 3 && peak; b++) for (let a = -3; a <= 3; a++) { const n = k + b * N + a; if (h[n] > y || (h[n] === y && n < k)) { peak = false; break; } }
+    if (!peak) continue;
+    const ring = []; for (let q = 0; q < 24; q++) ring.push(h[Math.round(j + 5.5 * Math.sin((q / 24) * TAU)) * N + Math.round(i + 5.5 * Math.cos((q / 24) * TAU))]); ring.sort((p, q) => p - q);
+    const base = ring[12], tall = y - base; if (tall < 2 || tall > 7 || base > 6 || ring[21] > base + 0.55 * tall) continue;
+    const cells = [k], seen = new Set(cells); let far = false, mx = 0, mz = 0, xx = 0, zz = 0, xz = 0;
+    for (let q = 0; q < cells.length; q++) for (const d of [1, -1, N, -N]) { const n = cells[q] + d; if (seen.has(n) || h[n] < base + 0.42 * tall) continue; seen.add(n); if (Math.hypot((n % N) - i, ((n / N) | 0) - j) > 5) { far = true; continue; } cells.push(n); }
+    const n = cells.length; if (far || n < 5) continue;
+    for (const c of cells) { mx += (c % N) / n; mz += ((c / N) | 0) / n; } for (const c of cells) { const p = (c % N) - mx, q = ((c / N) | 0) - mz; xx += (p * p) / n; zz += (q * q) / n; xz += (p * q) / n; }
+    const turn = 0.5 * Math.atan2(2 * xz, xx - zz), half = Math.hypot((xx - zz) / 2, xz), a = 2 * Math.sqrt((xx + zz) / 2 + half + 0.08), b = 2 * Math.sqrt(Math.max(0, (xx + zz) / 2 - half) + 0.08); if (a > 2.1 * b || tall > 3.2 * b) continue;
+    const x = mx - MID, z = mz - MID, rnd = chance(Math.imul(x0 + i, 7919) ^ Math.imul(z0 + j, 104729)), foot = tall + 0.6;
+    if (i >= SPARE && i < N - SPARE && j >= SPARE && j < N - SPARE) out.push({ x, z, y: y + 0.1, a: a + 0.15, b: b + 0.15, h: foot / 2, turn, gx: (rnd() - 0.5) * 0.16, gz: (rnd() - 0.5) * 0.16, round: 1, foot, id: (rnd() * 256) | 0, whole: true });
+    for (let q = -b; q <= b; q += 0.4) for (let p = -a; p <= a; p += 0.4) { if ((p / a) ** 2 + (q / b) ** 2 > 1) continue; const c = Math.cos(turn), s = Math.sin(turn), u = x + c * p - s * q, v = z + s * p + c * q; if (u >= 0 && v >= 0 && u < SIDE && v < SIDE) taken[((v * S) | 0) * M + ((u * S) | 0)] = 1; }
+  }
   // How much of the ground round about is rock: a carn standing by itself in turf is a few great rounded masses, a cliff is split up small.
   const alone = (i, j) => { let on = 0, n = 0; for (let b = -8; b <= 8; b += 2) for (let a = -8; a <= 8; a += 2) if (a * a + b * b < 70) { n++; on += stony[clamp(j + b, 0, N - 1) * N + clamp(i + a, 0, N - 1)]; } return clamp((0.62 - on / n) / 0.25, 0, 1); };
   // A carn that stands by itself is one mass split into courses, each course into a few great pillows: whatever the survey has above a course's middle is in it.
@@ -88,7 +109,7 @@ export function fitBlocks(h, x0, z0) {
         let mu = 0, mv = 0, uu = 0, vv = 0, uv = 0; for (const [u, v] of p.at) { mu += u / n; mv += v / n; } for (const [u, v] of p.at) { uu += (u - mu) ** 2; vv += (v - mv) ** 2; uv += (u - mu) * (v - mv); }
         const own = 0.5 * Math.atan2(2 * uv, uu - vv), e = Math.cos(own), f = Math.sin(own); let a0 = 0, a1 = 0, b0 = 0, b1 = 0; for (const [u, v] of p.at) { const s = e * (u - mu) + f * (v - mv), t = e * (v - mv) - f * (u - mu); a0 = Math.min(a0, s); a1 = Math.max(a1, s); b0 = Math.min(b0, t); b1 = Math.max(b1, t); }
         const a = (a1 - a0) / 2 + 0.4, b = (b1 - b0) / 2 + 0.4, u = mu + e * (a0 + a1) / 2 - f * (b0 + b1) / 2, v = mv + f * (a0 + a1) / 2 + e * (b0 + b1) / 2, x = mx + c * u - s * v, z = mz + s * u + c * v, y = Math.max(p.y / n + 0.1, top - thick * 0.45, p.hi - 0.15) + (rnd() - 0.5) * 0.3;
-        out.push({ x, z, y, a, b, h: Math.max(0.35, (thick + 0.35 - (top - y)) / 2), turn: turn + own, gx: tilt[0] + (rnd() - 0.5) * 0.3, gz: tilt[1] + (rnd() - 0.5) * 0.3, round: 0.5 + 0.5 * rnd(), foot: Math.max(0, y - base), id: (rnd() * 256) | 0, whole: true });
+        out.push({ x, z, y, a, b, h: Math.max(0.35, (thick + 0.35 - (top - y)) / 2), turn: turn + own, gx: tilt[0] + (rnd() - 0.5) * 0.3, gz: tilt[1] + (rnd() - 0.5) * 0.3, round: 0.5 + 0.49 * rnd(), foot: Math.max(0, y - base), id: (rnd() * 256) | 0, whole: true });
       }
       top -= thick;
     }
@@ -152,7 +173,7 @@ export function fitBlocks(h, x0, z0) {
     }
     for (let p = -a + 0.2; p < a; p += 0.4) for (let q = -b + 0.2; q < b; q += 0.4) { const px = cx + c * p - s * q, pz = cz + s * p + c * q; if (px >= 0 && pz >= 0 && px < SIDE && pz < SIDE) taken[((pz * S) | 0) * M + ((px * S) | 0)] = 1; }
     const wide = Math.min(a, b), y1 = sum / n + 0.03 + (r1 - 0.5) * 0.24 * Math.min(1, wide);
-    const round = clamp(low > 0.4 && g < 0.7 ? 0.6 + 0.45 * rnd() - 0.1 * Math.min(2, wide) : face > 0.3 ? 0.15 + 0.25 * rnd() : 0.25 + 0.4 * rnd(), 0.05, 1);
+    const round = clamp(low > 0.4 && g < 0.7 ? 0.6 + 0.45 * rnd() - 0.1 * Math.min(2, wide) : face > 0.3 ? 0.15 + 0.25 * rnd() : 0.25 + 0.4 * rnd(), 0.05, 0.99);
     emit(cx, cz, y1, a, b, foot, turn, gx, gz, round, 0.6);
   }
   // Loose stones on the shore, in the hollows and over the edge of the rock.
@@ -160,19 +181,50 @@ export function fitBlocks(h, x0, z0) {
   for (let v = 0; v < SIDE; v += 1.25) for (let u = 0; u < SIDE; u += 1.25) {
     const x = Math.min(SIDE - 0.01, u + rnd() * 1.25), z = Math.min(SIDE - 0.01, v + rnd() * 1.25), p = rnd(), q = rnd(), t = rnd();
     let near = rock(x, z) ? 1 : 0; if (!near && (rock(x + 2, z) || rock(x - 2, z) || rock(x, z + 2) || rock(x, z - 2))) near = 0.4; if (!near && (rock(x + 5, z) || rock(x - 5, z) || rock(x, z + 5) || rock(x, z - 5))) near = 0.08;
+    // A bed grows on cobbles in the sand, more where the survey finds the ground uneven.
+    const cobble = near < 0.4 && inBed(x, z); if (cobble) { const k = cell(x, z); let sum = 0; for (const d of [1, -1, N, -N]) sum += Math.abs(h[k + d] + h[k - d] - 2 * h[k]); near = Math.max(near, clamp(sum * 1.6 + 0.35 * Math.sin(x * 0.19 + 1.7 * Math.sin(z * 0.13)) * Math.sin(z * 0.16 + 1.1 * Math.sin(x * 0.09)), kindAt(x, z) === 3 ? 0.3 : 0.03, 0.6)); }
     if (p > near) continue;
     const y = at(x, z); if (y < -1.9 || y > 3.4 || flat(x, z) > 0.5) continue;
-    const r = 0.13 + 0.42 * q * q * q + 0.1 * t, flatter = 0.5 + 0.35 * rnd();
-    out.push({ x, z, y: y + r * flatter * (near === 1 ? 1.1 : 0.9), a: r * (1 + 0.6 * rnd()), b: r, h: r * flatter, turn: rnd() * TAU, gx: (rnd() - 0.5) * 0.5, gz: (rnd() - 0.5) * 0.5, round: 0.65 + 0.35 * rnd(), foot: r, id: (rnd() * 256) | 0 });
+    const r = cobble ? 0.09 + 0.24 * q * q + 0.06 * t : 0.13 + 0.42 * q * q * q + 0.1 * t, flatter = 0.5 + 0.35 * rnd();
+    out.push({ x, z, y: y + r * flatter * (near === 1 ? 1.1 : 0.9), a: r * (1 + 0.6 * rnd()), b: r, h: r * flatter, turn: rnd() * TAU, gx: (rnd() - 0.5) * 0.5, gz: (rnd() - 0.5) * 0.5, round: 0.65 + 0.34 * rnd(), foot: r, id: (rnd() * 256) | 0 });
+  }
+  for (let k = 0; k < (loose?.length ?? 0); k += 3) {
+    const x = loose[k] / 100, z = loose[k + 1] / 100, r = loose[k + 2] / 100, flatter = 0.55 + 0.25 * rnd(); if (rock(x, z) || isTaken(x, z)) continue;
+    out.push({ x, z, y: at(x, z) + r * flatter * 1.2, a: r * (1 + 0.35 * rnd()), b: r * (0.8 + 0.2 * rnd()), h: r * flatter, turn: rnd() * TAU, gx: (rnd() - 0.5) * 0.4, gz: (rnd() - 0.5) * 0.4, round: 0.55 + 0.4 * rnd(), foot: r, id: (rnd() * 256) | 0 });
+  }
+  // Shingle: cobbles side by side, a hand to a couple of feet long, bigger in some places than in others.
+  if (beds?.some((v) => v === 2)) for (let v = 0; v < SIDE; v += 0.5) for (let u = 0; u < SIDE; u += 0.5) {
+    const x = Math.min(SIDE - 0.01, u + rnd() * 0.5), z = Math.min(SIDE - 0.01, v + rnd() * 0.5), q = rnd(), t = rnd(), edge = 3 * (Math.sin(x * 0.7 + 2 * Math.sin(z * 0.31)) + Math.sin(z * 0.9 + 2 * Math.sin(x * 0.23)));
+    if (kindAt(clamp(x + edge * 0.5, 0, SIDE - 0.1), clamp(z - edge * 0.5, 0, SIDE - 0.1)) !== 2 || rock(x, z) || isTaken(x, z)) continue; const y = at(x, z); if (y < -1.9 || y > 6 || flat(x, z) > 0.7) continue;
+    const coarse = 0.5 + 0.5 * Math.sin(x * 0.11 + 1.9 * Math.sin(z * 0.07 + x0)) * Math.sin(z * 0.09 + 1.6 * Math.sin(x * 0.05 + z0)), r = (0.1 + 0.07 * t + 0.2 * q ** 4) * (0.75 + 0.9 * coarse), flatter = 0.45 + 0.35 * rnd();
+    out.push({ x, z, y: y + r * flatter * 1.15, a: r * (1.1 + 0.6 * rnd()), b: r, h: r * flatter, turn: rnd() * TAU, gx: (rnd() - 0.5) * 0.6, gz: (rnd() - 0.5) * 0.6, round: 0.7 + 0.29 * rnd(), foot: r, id: (rnd() * 256) | 0 });
   }
   // Wrack over whatever stands below the tide's upper reach: on the tops, hanging over the edges, less of it higher up.
   for (const b of out) {
     const much = clamp((WEED + 0.45 * (rnd() - 0.5) - b.y) / 0.5, 0, 1); if (!much || b.y < -1.9) continue;
-    const area = Math.max(0.25, 4 * b.a * b.b), n = Math.min(60, Math.ceil(area * 4 * much * (0.4 + rnd()))), c = Math.cos(b.turn), s = Math.sin(b.turn), kind = (b.y > WEED - 0.35 ? 160 : 0) + ((rnd() * 90) | 0);
+    const area = Math.max(0.25, 4 * b.a * b.b), n = Math.min(60, Math.ceil(area * 4 * much * (0.4 + rnd()))), c = Math.cos(b.turn), s = Math.sin(b.turn), kind = b.y > WEED - 0.35 ? 155 + ((rnd() * 40) | 0) : (rnd() * 90) | 0;
     for (let i = 0; i < n; i++) {
       const p = (rnd() * 2 - 1) * b.a * 0.95, q = (rnd() * 2 - 1) * b.b * 0.95, ex = Math.max(Math.abs(p) / b.a, Math.abs(q) / b.b), px = c * p - s * q, pz = s * p + c * q;
       const y = b.y + b.gx * px + b.gz * pz - 0.35 * b.round * Math.min(b.a, b.b, b.h) * ex ** 3; if (y > WEED + 0.6) continue;
       weed.push({ x: b.x + px, z: b.z + pz, y, r: 0.2 + 0.25 * rnd(), gx: b.gx - px / b.a * ex ** 4 * 0.7, gz: b.gz - pz / b.b * ex ** 4 * 0.7, kind, id: (rnd() * 256) | 0 });
+    }
+  }
+  // The beds of weed: stones.js leaves out what stands where ground.js draws bare sand.
+  if (beds) for (let v = 0; v < SIDE; v += 0.65) for (let u = 0; u < SIDE; u += 0.65) {
+    const x = Math.min(SIDE - 0.01, u + rnd() * 0.65), z = Math.min(SIDE - 0.01, v + rnd() * 0.65), r = rnd(); let near = false; for (const d of [-5, 0, 5]) near ||= inBed(clamp(x + d, 0, SIDE - 0.1), z) || inBed(x, clamp(z + d, 0, SIDE - 0.1));
+    const y = at(x, z); if (!near || rock(x, z) || y < -1.9 || y > WEED + 0.25 * (r - 0.5)) continue;
+    fronds.push({ x, z, y: y + 0.01, r: 0.28 + 0.3 * rnd(), gx: clamp(at(x + 0.5, z) - at(x - 0.5, z), -0.4, 0.4), gz: clamp(at(x, z + 0.5) - at(x, z - 0.5), -0.4, 0.4), kind: BED + ((rnd() * 5) | 0), id: (rnd() * 256) | 0 });
+  }
+  // Wrack the sea has thrown up: along the strand lines, and in heaps and scraps over the wet sand below them.
+  const beach = smooth(h), HIGH = [1.32, 1.75, 2.2];
+  const cast = (x, z, r, kind, line) => { const e = clamp(at(x + 0.5, z) - at(x - 0.5, z), -0.4, 0.4), f = clamp(at(x, z + 0.5) - at(x, z - 0.5), -0.4, 0.4); weed.push({ x, z, y: at(x, z) - 0.01, r, gx: e, gz: f, line, kind, id: (rnd() * 256) | 0 }); };
+  for (let v = 0; v < SIDE; v += 0.5) for (let u = 0; u < SIDE; u += 0.5) {
+    const k = cell(u, v), y = beach[k]; if (y < 0.3 || y > 2.9 || stony[k]) continue;
+    const [high, rise] = strand(beach, u, v), up = Math.max(0.02, rise / 1020); if (up > 0.24 || rise < 14) continue; // steeper is no beach, and flatter a field
+    if (HIGH.some((l) => Math.abs(y - l) < 2.6 * up)) cast(u + rnd() * 0.5, v + rnd() * 0.5, 0.12 + 0.2 * rnd(), LINE + ((rnd() * 20) | 0), [high, rise]);
+    if (y < 1.5 && rnd() < 0.034 * (0.12 + 2 * clamp(0.5 + Math.sin(u * 0.13 + 1.3 * Math.sin(v * 0.09 + x0)) * Math.sin(v * 0.11 + 1.7 * Math.sin(u * 0.07 + z0)), 0, 1))) { // a heap: some straps laid along the beach
+      const n = 2 + ((rnd() ** 2 * 16) | 0), way = rnd() * TAU, kind = CAST + ((rnd() * 20) | 0);
+      for (let i = 0; i < n; i++) { const w = rnd() * TAU, d = Math.sqrt(rnd()) * 0.11 * Math.sqrt(n) * 2; const x = u + d * (Math.cos(w) * Math.cos(way) * 1.6 - Math.sin(w) * Math.sin(way) * 0.6), z = v + d * (Math.cos(w) * Math.sin(way) * 1.6 + Math.sin(w) * Math.cos(way) * 0.6); if (x >= 0 && z >= 0 && x < SIDE && z < SIDE) cast(x, z, 0.12 + 0.16 * rnd(), kind); }
     }
   }
   const inside = (b) => b.whole || b.x >= 0 && b.z >= 0 && b.x < SIDE && b.z < SIDE, lean = (v) => clamp(Math.round((v / LEAN) * 127), -127, 127) + 128;
@@ -193,6 +245,6 @@ export function fitBlocks(h, x0, z0) {
     L[j] = clamp(Math.round(b.a / 0.03), 2, 255); L[j + 1] = clamp(Math.round(b.b / 0.03), 2, 255); L[j + 2] = clamp(Math.round(b.h / 0.03), 2, 255); L[j + 3] = Math.round(b.round * 255);
     const c = Math.cos(b.turn), s = Math.sin(b.turn); L[j + 4] = Math.round(((((b.turn / TAU) % 1) + 1) % 1) * 255); L[j + 5] = lean(c * b.gx + s * b.gz); L[j + 6] = lean(c * b.gz - s * b.gx); L[j + 7] = b.id;
   };
-  const tuft = (b, A, i, L, j) => { A[i] = cm(b.x); A[i + 1] = cm(b.z); A[i + 2] = cm(b.y); A[i + 3] = cm(b.r); L[j] = lean(b.gx); L[j + 1] = lean(b.gz); L[j + 2] = b.kind; L[j + 3] = b.id; L[j + 4] = (b.id * 37) & 255; };
-  return { big: pack(out.filter((b) => Math.max(b.a, b.b) > 0.8), 64, block), small: pack(out.filter((b) => Math.max(b.a, b.b) <= 0.8), 32, block), weed: pack(weed, 16, tuft) };
+  const tuft = (b, A, i, L, j) => { A[i] = cm(b.x); A[i + 1] = cm(b.z); A[i + 2] = cm(b.y); A[i + 3] = cm(b.r); L[j] = b.line ? b.line[0] : lean(b.gx); L[j + 1] = b.line ? b.line[1] : lean(b.gz); L[j + 2] = b.kind; L[j + 3] = b.id; L[j + 4] = (b.id * 37) & 255; };
+  return { big: pack(out.filter((b) => Math.max(b.a, b.b) > 0.8), 64, block), small: pack(out.filter((b) => Math.max(b.a, b.b) <= 0.8), 32, block), weed: pack(weed, 16, tuft), beds: pack(fronds, 16, tuft) };
 }

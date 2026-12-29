@@ -266,11 +266,11 @@ def build(detail=0):
         for a in (.875, .9, .92, .936):
             z = Z(a); x = float(np.interp(-z, [-e[1] for e in end], [e[0] for e in end])) - .1
             s.beam('white', (sd * x, MAIN(z), z), (sd * x, deck_(z) - .1, z), .08)
-        for a in (.42, .55, .86, .2):
-            s.ring('orange', (sd * (half(Z(a)) - .16 if a < .85 else sd * 3.75), deck_(Z(a)) + .6, Z(a)), .34, .07) if a < .85 else None
+        for a in (.42, .55, .2):
+            s.lifebuoy(sd, lambda z: half(z) - .07, deck_(Z(a)) + .6, Z(a), .035, .34, .07)
         for a, x in ((.06, 1.5), (.115, 2.6), (.24, 3.7)):
             s.bitts(sd * x, deck_(Z(a)), Z(a), s=.75)
-        s.bitts(sd * 1.9, MAIN(-24.8), -24.8, s=.75)
+        s.bitts(sd * 1.0, MAIN(-24.8), -24.8, s=.75)
         cowl(s, sd * 1.5, deck_(Z(.092)), Z(.092), 1.75, .26)
         cowl(s, sd * 1.35, 4.4, Z(.532), 1.75, .36)
         for a, b in ((.57, .6), (.61, .64), (.65, .68)):  # slatted seats down the middle

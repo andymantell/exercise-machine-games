@@ -117,7 +117,7 @@ export async function createLifeboat(ctx, heightAt = () => -20) {
     const k = { ...berth, at: { x: berth.x ?? MOORING.x, z: berth.z ?? MOORING.z }, lie: { y: null, pitch: 0, roll: 0 }, wet: BOATS[berth.name]?.wet ?? 1, own: new THREE.Group(), afar: null, lite: null, full: null, asked: {}, then: [], was: [0, 1, 2].map(() => new THREE.Matrix4()) };
     k.own.name = berth.title; group.add(k.own); return k;
   }), everyone = () => ctx.lifeboats === 'all'; // the race menu's choice, or ?lifeboats=
-  // Far off each is drawn with about 3,000 triangles, all of them from one file (tools/harbours/afar.mjs)
+  // Far off each is drawn with 3,000 to 4,500 triangles, all of them from one file (tools/harbours/afar.mjs)
   const far = (await loader.loadAsync(`${base}models/close/lifeboats-afar.glb`).catch(() => null))?.scene; for (const b of things) { const o = far?.getObjectByName(`${b.name}-lite`); if (o) { b.afar = o.clone(); b.afar.material = o.material.clone(); dress(b.afar, b); b.own.add(b.afar); } }
   const want = (b, kind) => (b.asked[kind] ??= load(kind === 'full' ? b.name : `${b.name}-lite`, b).then((s) => { b[kind] = s; b.own.add(s); }, (e) => { console.warn(`${b.name}: the ${kind} model did not load`, e); }));
   await Promise.all(present(things, ctx.year ?? 2026).map((b) => want(b, 'lite'))); // the others' are fetched when somebody comes near

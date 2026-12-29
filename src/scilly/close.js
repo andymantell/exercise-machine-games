@@ -22,7 +22,7 @@ function worker() {
 export class CloseLand {
   // list: close.json. dir: where the files are. tall(): the picture's height in pixels.
   constructor({ list, dir, tall, group, finer = () => 1, maker = worker() }) {
-    Object.assign(this, { list, dir, tall, group, finer, maker }); this.stones = null; // scenery/stones.js, once it is there to draw them
+    Object.assign(this, { list, dir, tall, group, finer, maker }); this.carve = null; /* carve.js, once the quays are known */ this.stones = null; // scenery/stones.js, once it is there to draw them
     this.has = new Set(list.patches.map(([i, j]) => `${i}_${j}`));
     this.busy = 0; this.wanted = [];
   }
@@ -61,7 +61,8 @@ export class CloseLand {
     try {
       const [i, j] = c.name.split('_').map(Number), file = (n) => (!this.has.has(n) ? null : this.list.pack ? { url: `${this.dir}close.bin`, part: this.list.pack[n] } : { url: `${this.dir}close/${n}.bin` });
       const near = rocks ? [-1, 0, 1].flatMap((v) => [-1, 0, 1].map((u) => (u || v ? file(`${i + u}_${j + v}`) : null))) : null; // rock runs on over the line
-      const a = await this.maker.ask({ ...file(c.name), near, step: this.list.step, off: OFF[level], blocks: rocks && !this.stones.has(c.name) ? [p.x, p.z] : null });
+      const fresh = rocks && !this.stones.has(c.name);
+      const a = await this.maker.ask({ ...file(c.name), near, step: this.list.step, off: OFF[level], blocks: fresh ? [p.x, p.z] : null, beds: fresh ? this.stones.beds?.(p.x, p.z) : null, loose: fresh ? this.stones.loose?.(c.name) : null, quays: this.carve?.any(p.x, p.z, p.size) ? { x: p.x, z: p.z, rings: this.carve.rings } : null });
       if (p.close !== c) return;
       if (a.blocks) this.stones.put(c.name, p.x, p.z, a.blocks);
       c.rocks = rocks; this.put(p, a, level);
