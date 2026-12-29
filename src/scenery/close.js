@@ -42,6 +42,7 @@ export const PLACES = [
   { name: 'cradle', x: 3001.0, z: -5257.65, turn: -2.86, long: 7.4 },
   { name: 'cart', x: 3010.4, z: -5264.0, turn: -2.33, long: 2.4 },
   { name: 'trailer', x: 2997.4, z: -5266.5, turn: -2.4, long: 4.2 },
+  { name: 'trolley', x: 3011.0, z: -5259.65, turn: 0.895, long: 1.6 }, // the gigs' launching trolley, where it stood when Andy photographed it (P784)
   { name: 'inflatable', x: 3007.5, z: -5247.05, turn: 3.03, long: 2.3 },
   { name: 'skip', x: 3003.85, z: -5236.73, turn: 2.552, y: 6.58, long: 1 },
   ...KAYAKS.map(([tint, x, z, turn, end = 0]) => ({ name: 'kayak', tint, end, turn, long: 3.4, x: x - Math.cos(turn) * Math.cos(end) * 1.7, z: z - Math.sin(turn) * Math.cos(end) * 1.7 })),
