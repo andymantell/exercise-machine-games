@@ -21,7 +21,7 @@ import { sceneryMaterial } from './material.js';
 import { createLifeboat } from './lifeboat.js';
 import { Mesh } from './mesh.js';
 import { createPlants } from './plants.js';
-import { carver } from './quays.js';
+import { carver } from '../scilly/carve.js';
 import { FEET } from './made/feet.js';
 import { createRocks } from './rocks.js';
 import { lighten, loadScans } from './scans.js';
@@ -51,7 +51,7 @@ export async function createScenery(ctx, geography) {
   group.add(plants.group, rocks.group, createSlabs(slabs, stone));
   for (const g of [plants.group, rocks.group]) g.traverse((o) => { if (o.isMesh) o.castShadow = o.receiveShadow = true; });
   plants.close.traverse((o) => { o.castShadow = false; });
-  const stones = geography.setStones && await createStones(ctx); if (stones) { geography.setStones(stones); group.add(stones.group); }
+  const stones = geography.setStones && await createStones(ctx); if (stones) { stones.loose = rocks.loose; geography.setStones(stones); group.add(stones.group); }
   geography.setMaterial?.(ground);
   geography.setCarve?.(carver([...quayFile.quays, ...FEET], geography.heightAt));
   const close = await createClose(ctx, geography.heightAt); group.add(close.group);

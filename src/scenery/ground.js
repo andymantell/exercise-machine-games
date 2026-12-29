@@ -137,7 +137,7 @@ export async function groundMaterial(env, stones = false, scans = null) {
         // Look the kind of ground up a little to one side, by noise, so its edges are ragged and not squares.
         vec2 at = xz + (vec2(mid.r, broad.r) - 0.5) * 9.0 + (vec2(close.r, close.b) - 0.5) * 3.0;
         float kind = floor(texture2D(uKinds, (at - GRID.xy) / GRID.z).r * 255.0 + 0.5);
-        ${stones ? '' : 'if (kind == 3.0 && vUnder.y > 0.5 && vUnder.x < 0.4) kind = vWorld.y > 5.0 ? 5.0 : 1.0; // the map of kinds knows rock only to 4 m, the survey to 1'}
+        ${stones ? '' : 'if (kind == 3.0 && vUnder.y > 0.5 && vUnder.x < 0.4) kind = vWorld.y > 5.0 ? 5.0 : vWorld.y < 0.7 ? 15.0 : 1.0; // the map of kinds knows rock only to 4 m, the survey to 1'}
         if (kind == 15.0) kind = close.b * 0.45 + mid.b * 0.35 + mid.r * 0.3 > ${WEEDY('(xz - GRID.xy) / GRID.z')} ? 3.0 : 1.0; // seabed: weed in clumps on sand
         vec3 c = texture2D(uGround, (mix(xz, at, 0.6) - GRID.xy) / GRID.z).rgb;
         vec3 lie = normalize((vec4(vNormal, 0.0) * viewMatrix).xyz); float slope = 1.0 - abs(lie.y); // from the mesh: working it out across the screen flickers this far from the map's middle

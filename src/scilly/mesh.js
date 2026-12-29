@@ -157,7 +157,7 @@ export class LandMesh {
 
   // carve(x, z, y, cell) gives the height to draw at a point, so that built things (quays) can take the land's place.
   // It changes only what is drawn: the heights that boats meet stay as surveyed.
-  setCarve(carve) { this.carve = carve; for (const r of this.roots) each(r, (p) => { p.level = -1; }); }
+  setCarve(carve) { this.carve = carve; if (this.close) this.close.carve = carve; for (const r of this.roots) each(r, (p) => { p.level = -1; if (p.close && carve?.any?.(p.x, p.z, p.size)) this.close.drop(p); }); }
 
   // close: a CloseLand, or none.
   setClose(close) { this.close = close; close.material = this.material; }
