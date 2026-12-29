@@ -8,6 +8,7 @@ import { Document, Logger, NodeIO } from '@gltf-transform/core';
 import { EXTMeshoptCompression, EXTTextureWebP, KHRMeshQuantization } from '@gltf-transform/extensions';
 import { dedup, meshopt, prune, weld } from '@gltf-transform/functions';
 import { MeshoptDecoder, MeshoptEncoder, MeshoptSimplifier } from 'meshoptimizer';
+import { letters } from './letters.mjs';
 
 const FROM = process.argv[2], TO = fileURLToPath(new URL('../../public/models/close/', import.meta.url)), LITE = +(process.env.LITE || 5000), SMALL = +(process.env.SMALL || 256), PAINTED = !!process.env.PAINTED; // triangles; the picture the corners take their colour from
 Logger.DEFAULT_INSTANCE = new Logger(Logger.Verbosity.WARN);
@@ -29,15 +30,18 @@ const panes = (doc, name) => {
 for (const name of process.argv.slice(3)) {
   const doc = await io.read(`${FROM}/${name}.glb`); await doc.transform(dedup(), weld(), prune());
   const node = doc.getRoot().listNodes().find((n) => n.getMesh()), prim = node.getMesh().listPrimitives()[0], mat = prim.getMaterial();
-  const P = prim.getAttribute('POSITION').getArray(), N = prim.getAttribute('NORMAL').getArray(), U = prim.getAttribute('TEXCOORD_0').getArray(), I = new Uint32Array(prim.getIndices().getArray());
+  const P = prim.getAttribute('POSITION').getArray(), N = prim.getAttribute('NORMAL').getArray(), U = prim.getAttribute('TEXCOORD_0').getArray(), all = new Uint32Array(prim.getIndices().getArray());
 
   // The light one. Corners at one place facing much the same way are made one, with the mean of their colours, so that nothing holds the simplifier back.
-  const raw = readFileSync(`${FROM}/${name}_small.rgb`), key = new Map(), pos = [], nor = [], col = [], n = [];
-  const read = (u, v) => (Math.min(SMALL - 1, Math.floor(v * SMALL)) * SMALL + Math.min(SMALL - 1, Math.floor(u * SMALL))) * 3, idx = new Uint32Array(I.length);
+  const raw = readFileSync(`${FROM}/${name}_small.rgb`), key = new Map(), first = [], pos = [], nor = [], col = [], n = [];
+  const read = (u, v) => (Math.min(SMALL - 1, Math.floor(v * SMALL)) * SMALL + Math.min(SMALL - 1, Math.floor(u * SMALL))) * 3;
+  const { rest: I, faces } = PAINTED ? letters(P, all, (c) => { const o = read(U[all[c] * 2], U[all[c] * 2 + 1]); return [0, 1, 2].map((q) => (raw[o + q] / 255) ** 2.2); }) : { rest: all, faces: [] }; // lettering is kept as it is (letters.mjs)
+  const idx = new Uint32Array(I.length), lettered = faces.reduce((a, f) => a + f.index.length / 3, 0);
   for (let c = 0; c < I.length; c++) {
     const i = I[c], t = c - (c % 3), into = PAINTED ? 0.6 : 0, [u, v] = [0, 1].map((q) => U[i * 2 + q] * (1 - into) + ((U[I[t] * 2 + q] + U[I[t + 1] * 2 + q] + U[I[t + 2] * 2 + q]) / 3) * into), at = read(u, v); // a painted corner's colour is read a little inside its own face
-    const k = `${[0, 1, 2].map((q) => Math.round(P[i * 3 + q] * 2000))},${[0, 1, 2].map((q) => Math.round(N[i * 3 + q] * 1.2))}${PAINTED ? `,${[0, 1, 2].map((q) => Math.round(raw[at + q] / 60))}` : ''}`; let j = key.get(k);
-    if (j === undefined) { key.set(k, (j = n.length)); n.push(0); pos.push(P[i * 3], P[i * 3 + 1], P[i * 3 + 2]); nor.push(0, 0, 0); col.push(0, 0, 0); }
+    const k = `${[0, 1, 2].map((q) => Math.round(P[i * 3 + q] * 2000))},${[0, 1, 2].map((q) => Math.round(N[i * 3 + q] * 1.2))}`; if (!key.has(k)) key.set(k, []);
+    let j = key.get(k).find((o) => !PAINTED || [0, 1, 2].every((q) => Math.abs(first[o * 3 + q] - raw[at + q]) < 45)); // PAINTED: only corners of one colour are made one
+    if (j === undefined) { key.get(k).push((j = n.length)); n.push(0); first.push(raw[at], raw[at + 1], raw[at + 2]); pos.push(P[i * 3], P[i * 3 + 1], P[i * 3 + 2]); nor.push(0, 0, 0); col.push(0, 0, 0); }
     idx[c] = j; n[j]++; for (let q = 0; q < 3; q++) { nor[j * 3 + q] += N[i * 3 + q]; col[j * 3 + q] += (raw[at + q] / 255) ** 2.2; }
   }
   for (let j = 0; j < n.length; j++) { const l = Math.hypot(nor[j * 3], nor[j * 3 + 1], nor[j * 3 + 2]) || 1; for (let q = 0; q < 3; q++) { nor[j * 3 + q] /= l; col[j * 3 + q] /= n[j]; } }
@@ -46,8 +50,9 @@ for (const name of process.argv.slice(3)) {
   if (PAINTED) { const spot = (j) => [0, 1, 2].map((q) => Math.round(pos[j * 3 + q] * 2000)).join(), same = (a, b) => [0, 1, 2].every((q) => Math.abs(col[a * 3 + q] ** (1 / 2.2) - col[b * 3 + q] ** (1 / 2.2)) < 0.2);
     for (let j = 0; j < n.length; j++) { const k = spot(j); if (!seen.has(k)) seen.set(k, []); seen.get(k).push(j); }
     for (const at of seen.values()) if (at.some((j) => !same(j, at[0]))) for (const j of at) keep[j] = 2; }
-  const [few, error] = MeshoptSimplifier.simplifyWithAttributes(idx, pp, 3, at, 6, [0.3, 0.3, 0.3, 0.8, 0.8, 0.8], PAINTED ? keep : null, LITE * 3, 0.05, ['Prune', 'Permissive']);
-  const used = new Map(), ix = few.map((v) => { if (!used.has(v)) used.set(v, used.size); return used.get(v); }), from = [...used.keys()], pick = (a) => new Float32Array(from.flatMap((v) => [a[v * 3], a[v * 3 + 1], a[v * 3 + 2]]));
+  const [few, error] = MeshoptSimplifier.simplifyWithAttributes(idx, pp, 3, at, 6, [0.3, 0.3, 0.3, 0.8, 0.8, 0.8], PAINTED ? keep : null, (LITE - lettered) * 3, 0.05, ['Prune', 'Permissive']);
+  const used = new Map(), whole = [...few]; for (const f of faces) { const o = pos.length / 3; pos.push(...f.pos); for (let j = 0; j < f.pos.length; j += 3) { nor.push(...f.normal); col.push(...f.colour); } whole.push(...f.index.map((j) => j + o)); }
+  const ix = whole.map((v) => { if (!used.has(v)) used.set(v, used.size); return used.get(v); }), from = [...used.keys()], pick = (a) => new Float32Array(from.flatMap((v) => [a[v * 3], a[v * 3 + 1], a[v * 3 + 2]]));
   const d = new Document(), b = d.createBuffer(), acc = (a, t) => d.createAccessor().setType(t).setArray(a).setBuffer(b);
   const p = d.createPrimitive().setIndices(acc(new Uint32Array(ix), 'SCALAR')).setAttribute('POSITION', acc(pick(pos), 'VEC3')).setAttribute('NORMAL', acc(pick(nor), 'VEC3')).setAttribute('COLOR_0', acc(pick(col), 'VEC3')).setMaterial(d.createMaterial('lite').setRoughnessFactor(0.6).setMetallicFactor(0));
   d.createScene().addChild(d.createNode(name).setMesh(d.createMesh(name).addPrimitive(p)).setMatrix(node.getMatrix()));
@@ -58,5 +63,5 @@ for (const name of process.argv.slice(3)) {
   mat.setOcclusionTexture(mat.getMetallicRoughnessTexture()).setMetallicFactor(1).setRoughnessFactor(1);
   panes(doc, name); await squeeze(doc); await io.write(`${TO}${name}.glb`, doc);
   const mb = (f) => (statSync(TO + f).size / 1e6).toFixed(2);
-  console.log(`${name}: ${I.length / 3} triangles, ${mb(`${name}.glb`)} MB; light ${few.length / 3}, ${mb(`${name}-lite.glb`)} MB, ${(error * 100).toFixed(2)} % off`);
+  console.log(`${name}: ${all.length / 3} triangles, ${mb(`${name}.glb`)} MB; light ${whole.length / 3} (lettering ${lettered} in ${faces.length}), ${mb(`${name}-lite.glb`)} MB, ${(error * 100).toFixed(2)} % off`);
 }
