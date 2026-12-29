@@ -10,7 +10,7 @@ class Wall:
     def plate(s, shape, back, front, mat, round=0.004): s.m.slab([s.at(a, z, back) for a, z in shape], s.n * (front - back), mat, round)  # shape: (s, z) corners
 
     # Stones fitted together in a region with no hollow corners, on a bed of mortar. size: middling stone, wide and high (m).
-    def rubble(s, region, size=(0.36, 0.25), mat='granite', bed='mortar', proud=(0.006, 0.036), gap=0.006, wild=(0.48, 0.48, 0.09), flush=0.0):  # flush: how far the pointing stands out over the stones' edges. wild: how far stones stray along and up from even courses, and how they differ in size
+    def rubble(s, region, size=(0.36, 0.25), mat='granite', bed='mortar', proud=(0.006, 0.036), gap=0.006, wild=(0.48, 0.48, 0.09), flush=0.0, worn=0.0):  # worn: field stones with their corners gone, shrunk by about this share of themselves into the pointing. flush: how far the pointing stands out over the stones' edges. wild: how far stones stray along and up from even courses, and how they differ in size
         s.plate([(p[0] + (0.002 if p[0] == min(q[0] for q in region) else -0.002 if p[0] == max(q[0] for q in region) else 0), p[1]) for p in region], -0.25, flush, bed, 0); r = s.r; area = sum(p[0] * q[1] - q[0] * p[1] for p, q in zip(region, region[1:] + region[:1])); region = region if area > 0 else region[::-1]
         if FLAT[0]: return
         lo, hi = [min(p[i] for p in region) for i in (0, 1)], [max(p[i] for p in region) for i in (0, 1)]; seeds, z, row = [], lo[1] + size[1] * 0.4, 0
@@ -32,6 +32,9 @@ class Wall:
             for j, (c, d, v) in enumerate(seeds):
                 if j == i or abs(c - a) > 3 * size[0] or abs(d - b) > 3 * size[0] or len(poly) < 3: continue
                 nx, nz = c - a, (d - b) * k; l = math.hypot(nx, nz); mid = ((c * c + d * d - a * a - b * b) / 2 + (w - v) * size[0]) / l; poly = cut(poly, nx / l, nz / l, mid - gap * r.uniform(0.3, 2.2))
+            if worn and len(poly) > 2:
+                e, f, g = sum(p[0] for p in poly) / len(poly), sum(p[1] for p in poly) / len(poly), 1 - worn * r.uniform(0.35, 1.5); poly = [(e + (p[0] - e) * g + r.uniform(-0.012, 0.012), f + (p[1] - f) * g + r.uniform(-0.012, 0.012)) for p in poly]
+                poly = [(p[0] * t + q[0] * (1 - t) + r.uniform(-0.01, 0.01), p[1] * t + q[1] * (1 - t) + r.uniform(-0.01, 0.01)) for p, q in zip(poly, poly[1:] + poly[:1]) for t in (0.82, 0.5, 0.18)]
             tidy = []
             for p in poly:
                 if not tidy or math.hypot(p[0] - tidy[-1][0], p[1] - tidy[-1][1]) > 0.025: tidy.append(p)
@@ -205,6 +208,7 @@ def hiptiles(m, a, b, r, mat='hip', each=0.42, half=0.125):  # round-backed tile
         h = 0.012 * (k % 2) + r.uniform(-0.004, 0.004); m.sheet([[a + d * (long * (k + s) / n) + side * half * math.sin(t) + up * (half * 0.7 * math.cos(t) - 0.02 + h + (0.012 if s > 0.5 else 0)) for t in np.linspace(-1.75, 1.75, 11)] for s in (-0.02, 1.05)], mat, 0.014, smooth=True)
 
 def pantiles(m, at, n, a0, a1, long, seed, mat='tile', wide=0.332, gauge=0.32):  # concrete double-roll tiles down a slope: two rolls and two flat pans to a tile, each course lapped over the one below. at(a, u) as for slates
+    if FLAT[0]: m.slab([at(a, u) + n * 0.03 for a, u in ((a0, 0.0), (a1, 0.0), (a1, long + 0.03), (a0, long + 0.03))], n * 0.006, mat, 0); return
     r = random.Random(seed); rows, count = max(1, round(long / gauge)), max(1, round((a1 - a0) / wide)); g, w = long / rows, (a1 - a0) / count
     wave = lambda t: 0.034 * max(0.0, math.cos((t * 2 % 1 - 0.5) * math.pi / 0.62)) ** 0.8 if abs(t * 2 % 1 - 0.5) < 0.31 else 0.0
     steps = [0.0, 0.09, 0.12, 0.16, 0.2, 0.25, 0.3, 0.34, 0.38, 0.41, 0.5, 0.59, 0.62, 0.66, 0.7, 0.75, 0.8, 0.84, 0.88, 0.91, 1.0]
