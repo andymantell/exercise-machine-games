@@ -75,7 +75,7 @@ export async function createScenery(ctx, geography) {
     return want ? asked : null;
   };
   for (const g of [plants.group, rocks.group]) g.updateMatrixWorld = () => {}; // thousands of blocks that never move and stand where they are made
-  return { group, plainer: (camera) => stones?.update(camera, 0.7), groundMaterial: ground, buildings: buildings.buildings, settle: (camera) => Promise.all([dress()?.then(dress), built.settle(camera), close.settle(camera), lifeboat.settle(camera), moored.settle(camera), bracken?.settle(camera), stones?.settle()]), update: (camera, dt, sea, time) => {
+  return { group, moored, plainer: (camera) => stones?.update(camera, 0.7), groundMaterial: ground, buildings: buildings.buildings, settle: (camera) => Promise.all([dress()?.then(dress), built.settle(camera), close.settle(camera), lifeboat.settle(camera), moored.settle(camera), bracken?.settle(camera), stones?.settle()]), update: (camera, dt, sea, time) => {
     dress();
     moored.update(camera, sea, time, ctx.year);
     lifeboat.update(camera, sea, time, ctx.year);

@@ -30,6 +30,16 @@ The kinds and their fittings are from photographs at sea level of August 1993 an
 
 Every float, buoy and moored boat has a rope from under it to a sinker on the bed (`src/scenery/risers.js`; Andy, 2026-12-29: "mooring ropes should go to the bottom of the seabed"): the boats and empty floats here, the launches at home, the lifeboat's ring, the older lifeboats and Star of Life's buoy. The sinker lies to windward. The rope is long enough for the top of a spring tide, so it stands steep at high water and trails at low, and where the harbour dries it lies on the sand. How such a mooring is laid is general practice; the length, thickness, weed and sinker are judged, as no photograph of the ground tackle has been found.
 
+### One boat, three models
+
+A boat is drawn as her full model close to (36 m, and only where the machine has room), as a light one to 90 m (a launch 170 m), and as a far one of one or two thousand triangles beyond; each reach is multiplied by the detail setting. Andy (2026-12-29) saw a boat and her buoy change colour between them, so:
+
+- the far models keep every colour's own edge, the floats round, and the fenders, engines and masts. Only what is thinner than a hand or shorter than half a metre is left out (rails, the strop, small lettering), and nothing moves more than 4.5 cm. On the way to the light model a boat's mean colour now changes by 2 per cent or less;
+- each kind is as shiny in all three as her full model is on the whole;
+- one gives way to the next speck by speck over 0.7 s, so there is no jump.
+
+To compare them, add `?moored=far`, `lite` or `full` to the address: every boat is then that model.
+
 ## The launches' home moorings
 
 `HOMES` in `moorings.js`. 'Seen': she is on the photograph there. 'Likely': a boat like her is. 'Told': Andy, who knows the islands,
@@ -49,4 +59,4 @@ Star of Life, Lyonesse Lady, the ships and the lifeboats have their own places (
 
 1. `python3 tools/close/moorings.py KIND`, then `pictures.py` and `pack.mjs` as for any close model (`LITE=6000`). Hulls are pure green and floats pure magenta in the pictures; the game dyes them.
 2. `node tools/harbours/layout.mjs` writes `src/scenery/made/harbours.gen.js`, after any change to `seen.json`, `HOMES`, a quay or a course.
-3. `node tools/harbours/afar.mjs` writes `public/models/close/afar.glb`, the few hundred triangles a boat has far off, after any change to a typical boat or a launch.
+3. `node tools/harbours/afar.mjs` writes `public/models/close/afar.glb`, the one or two thousand triangles a boat has far off (`LOOSE` is how far its outline may move, in metres), after any change to a typical boat or a launch.
