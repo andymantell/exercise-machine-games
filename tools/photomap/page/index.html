@@ -96,6 +96,7 @@ textarea{font:inherit;color:inherit;border:1px solid var(--line);border-radius:6
 #areas small{grid-column:1/3}
 #photo{display:flex;flex-direction:column;flex:1;min-height:0}
 .bar2{display:flex;align-items:center;gap:2px;padding:3px 6px;border-bottom:1px solid var(--line);flex:none}.bar2 span{flex:1;text-align:center;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#flick{flex:none;display:grid;grid-template-columns:minmax(76px,22%) minmax(0,1fr) minmax(76px,22%);min-height:64px}#flick button:hover{background:var(--line)}#flick button{background:var(--lift);font-size:60px;line-height:1;font-weight:700;border-radius:0;border-width:1px 0;height:auto;touch-action:manipulation}#placed{display:flex;align-items:center;justify-content:center;text-align:center;margin:0;padding:6px 10px;font-size:19px;line-height:1.25;font-weight:700;color:var(--on);background:var(--good)}#placed.rough{background:var(--fair)}#placed.wait{background:var(--miss)}#placed.none{background:var(--lift);color:var(--ink)}#placed::before{content:'✓';margin-inline-end:.5em}#placed.rough::before{content:'≈'}#placed.wait::before{content:'✗'}#placed.none::before{content:'–'}
 #stage{flex:1;position:relative;overflow:hidden;background:#20262b;touch-action:none;cursor:crosshair;min-height:120px}
 #stage img{position:absolute;left:0;top:0;transform-origin:0 0;user-select:none;-webkit-user-drag:none;max-width:none}
 .pin{position:absolute;width:28px;height:28px;min-height:0;margin:-14px 0 0 -14px;border-radius:50%;background:var(--have);color:var(--on);border:2px solid #fff;font-size:14px;font-weight:700;line-height:1;padding:0;box-shadow:0 1px 5px #0008;touch-action:none;cursor:move}
@@ -158,7 +159,7 @@ summary{padding:9px 12px;cursor:pointer;font-weight:700}
 <button id="helps" class="main" hidden></button>
 <div class="drop"><span class="desk">Drop photos here, paste one with Ctrl+V, or</span><button id="add2" class="main">Choose photos</button><small>Only you can see them. Any year is useful, and old ones most of all.</small>
 <form id="byurl"><label for="url">Or give Claude a link to one, to fetch and credit</label><input id="url" type="url" inputmode="url" placeholder="https://" required><button>Add link</button></form><ul id="wants"></ul></div>
-<div id="mine" hidden><h3>Your photos</h3><small id="usedsum"></small><label id="usedpick">Show <select id="usedby"><option value="">every photo</option><option value="ask yes">that Claude needs help with</option><option value="comments open">with a comment still open</option><option value="comments look">where Claude has answered</option><option value="comments none">no comment from you</option><option value="placed wait">waiting to be lined up</option><option value="placed rough">lined up roughly</option><option value="placed good">lined up</option><option value="placed none">kept only for reference</option><option value="used none">not used yet</option><option value="used some">partly used</option><option value="used most">used</option><option value="extras none">incidental detail not checked</option><option value="extras some">incidental detail to bring in</option><option value="extras done">incidental detail done</option></select></label><label id="refpick"><input type="checkbox" id="refs"> Show photos kept only for reference</label><div id="grid"></div></div>
+<div id="mine" hidden><h3>Your photos</h3><small id="usedsum"></small><label id="usedpick">Show <select id="usedby"><option value="">every photo</option><option value="ask yes">that Claude needs help with</option><option value="comments open">with a comment still open</option><option value="comments look">where Claude has answered</option><option value="comments none">no comment from you</option><option value="placed wait">waiting to be lined up</option><option value="placed rough">roughly lined up</option><option value="placed good">lined up</option><option value="placed none">kept only for reference</option><option value="used none">not used yet</option><option value="used some">partly used</option><option value="used most">used</option><option value="extras none">incidental detail not checked</option><option value="extras some">incidental detail to bring in</option><option value="extras done">incidental detail done</option></select></label><label id="refpick"><input type="checkbox" id="refs"> Show photos kept only for reference</label><div id="grid"></div></div>
 </div>
 <div class="panel" role="tabpanel" id="p-review" aria-labelledby="tab-review" hidden>
 <p id="none">Nothing to look at yet. Finished places and your comments will be listed here.</p>
@@ -178,7 +179,8 @@ summary{padding:9px 12px;cursor:pointer;font-weight:700}
 </div>
 </div>
 <div id="photo" hidden>
-<div class="bar2"><button id="back">All photos</button><button id="prev" aria-label="Previous photo">‹</button><span id="where"></span><button id="next" aria-label="Next photo">›</button><button id="undo" disabled>Undo</button></div>
+<div class="bar2"><button id="back">All photos</button><span id="where"></span><button id="undo" disabled>Undo</button></div>
+<div id="flick"><button id="prev" aria-label="Previous photo">‹</button><p id="placed" role="status"></p><button id="next" aria-label="Next photo">›</button></div>
 <div id="stage"><img id="pic" alt=""><div id="pins"></div><div id="marks"></div></div>
 <div id="saying"><button id="say"></button><button id="whole" hidden>About the whole photo</button><button id="again" hidden>Back to the photo's view</button></div>
 <div id="noted"></div>
@@ -186,7 +188,7 @@ summary{padding:9px 12px;cursor:pointer;font-weight:700}
 <p id="ask" hidden></p>
 <div id="hint"></div>
 <form id="fix" hidden><label for="f-at">Is this point on Google Maps? Right-click it there, click the numbers to copy them, and paste them here. A plus code works too.</label><input id="f-at" autocomplete="off" placeholder="49.91462, -6.31564"><button class="main">Hold it there</button><p id="f-no" role="alert" hidden></p></form>
-<p id="doing" role="status" hidden></p>
+<p id="doing" hidden></p>
 <p id="used"></p><p id="extras"></p>
 <p id="holds"></p>
 <p id="tide"></p>
