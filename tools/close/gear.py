@@ -113,7 +113,22 @@ def canoe():  # an old glass-fibre sea kayak: a peaked deck, a round cockpit beh
     for q in (-1, 1): m.tube([(x, q * (B(x) + 0.002), sheer(x)) for x in xs[1:-1]], 0.007, 'dark', 6)
     for x, d in ((0.03, -1), (LONG - 0.03, 1)): m.tube([(x, 0, sheer(x)), (x + d * 0.06, 0, sheer(x) + 0.02), (x + d * 0.09, 0, sheer(x) - 0.03)], 0.007, 'dark', 6)
     return m.done({'shell': L.plastic, 'dark': L.black})
-ALL = {f.__name__: f for f in (pot, tub, bucket, trough, buoy, portbuoy, coil, hank, sacks, block, baulk, canoe)}
+def punt():  # an old open boat, its bow standing up out of the grass and its stern sunk in the ground: fitted to the edges the photograph shows, within a pixel. The part that is buried is judged
+    m = Model('punt'); LONG, B, RAKE, UP, HEEL, HIGH = 2.7, 0.56, 0.83, 0.516, -0.154, 0.93; f = lambda s: 1 - min(1, s / 1.5)
+    b = lambda s: B * (1 - f(s) ** 2) ** 0.8 * (1 - 0.1 * max(0, s - 1.7) ** 2) + 0.006; top = lambda s: 0.55 + 0.14 * f(s) ** 2; keel = lambda s: 0.69 * (1 - (min(s, RAKE) / RAKE) ** (1 / 1.7))
+    def at(s, y, z):  # from the boat to the ground it lies in: heeled, then tipped back about the head of the stem
+        z -= 0.69; y, z = y * math.cos(HEEL) - z * math.sin(HEEL), y * math.sin(HEEL) + z * math.cos(HEEL); return (s * math.cos(UP) + z * math.sin(UP), y, HIGH + z * math.cos(UP) - s * math.sin(UP))
+    def section(s, k):  # k: how far in from the outside
+        w, t, lo = max(0.001, b(s) - k), top(s), min(top(s) - 0.004, keel(s) + k * 1.2); return [at(s, w * math.copysign(abs(math.sin(a)) ** 0.75, a), lo + (t - lo) * (1 - math.cos(a))) for a in np.linspace(-math.pi / 2, math.pi / 2, 25)]
+    xs = [LONG * q ** 1.7 for q in np.linspace(0, 1, 44)]; out = [section(s, 0) for s in xs]; inn = [section(max(s, 0.03), 0.014) for s in xs]
+    m.sheet(out, 'shell', flip=True, smooth=True); m.sheet(inn, 'inside', smooth=True)
+    for j in (0, -1): m.tube([row[j] for row in out], 0.019, 'rail', 7); m.tube([row[j] for row in inn[4:]], 0.012, 'rail', 6)  # rubbing strake and inwale
+    m.tube([at(RAKE * q ** 1.7 - 0.006, 0, 0.7 * (1 - q)) for q in np.linspace(0, 1, 14)] + [at(s, 0, -0.008) for s in (1.2, 1.8, LONG)], 0.016, 'shell', 7)  # stem band and keel
+    n = np.linspace(0.02, 0.26, 7); m.sheet([[at(s, -b(s) * 0.94, top(s) - 0.012), at(s, b(s) * 0.94, top(s) - 0.012)] for s in n], 'rail', 0.022)  # the knee in the bow
+    for s in (1.02, 1.95): w = b(s) - 0.02; m.sheet([[at(s + d, -w, top(s) - 0.17), at(s + d, w, top(s) - 0.17)] for d in (0, 0.2)], 'rail', 0.024)  # thwarts
+    for s in (0.62, 0.9, 1.2, 1.5, 1.8): m.tube([V(p) for p in section(s, 0.02)[1:-1]], 0.011, 'inside', 5)  # ribs
+    return m.done({'shell': L.gloss((0.2, 0.172, 0.172), 0.3, 0.6, 0.6, (0.3, 0.26, 0.23), 0.75), 'inside': L.inside((0.52, 0.45, 0.39), 0.5), 'rail': L.silver(0.35)})
+ALL = {f.__name__: f for f in (pot, tub, bucket, trough, buoy, portbuoy, coil, hank, sacks, block, baulk, canoe, punt)}
 def inside_out(o):  # which of the faces first met from around it have their backs to the eye: they would bake dark
     bpy.context.view_layer.update(); dg = bpy.context.evaluated_depsgraph_get(); bad = n = 0; c = sum((V(p) for p in o.bound_box), V()) / 8; size = max(o.dimensions)
     for i in range(400):
@@ -124,5 +139,5 @@ if __name__ == '__main__':
     for name in [a for a in sys.argv[1:] if a in ALL] or ALL:
         o = ALL[name](); print(name, 'inside out:', round(inside_out(o), 3))
         if 'look' in sys.argv:
-            big = name in ('baulk', 'canoe'); picture(o, f'/tmp/s/g_{name}.png', (3.6, -2.6, 1.8) if big else (1.5, -1.5, 1.2), (1.9, 0, 0.1) if big else (0.2 if name in ('pot', 'block') else 0, 0, 0.2), 40 if big else 50, 600, 400, 6); bpy.data.objects.remove(o)
+            big = name in ('baulk', 'canoe', 'punt'); picture(o, f'/tmp/s/g_{name}.png', (3.6, -2.6, 1.8) if big else (1.5, -1.5, 1.2), (1.9, 0, 0.1) if big else (0.2 if name in ('pot', 'block') else 0, 0, 0.2), 40 if big else 50, 600, 400, 6); bpy.data.objects.remove(o)
         else: bake(o, int(os.environ.get('SIZE', 1024))); bpy.data.objects.remove(o)

@@ -19,7 +19,17 @@ export function sprays(size = 256) {
     }
   };
   const kinds = [{ n: 74, long: 0.15, wide: 0.046 }, { n: 330, long: 0.15, wide: 0.0065 }, { n: 210, long: 0.075, wide: 0.022 }, { n: 80, long: 0.22, wide: 0.02 }];
+  const shoots = (t, many, up, long, wide) => { // several shoots from the foot of the card, leaves close along each and gaps between them, so its edge is ragged from afar too
+    for (let s = 0; s < many; s++) {
+      const k = 2000 + t * 900 + s * 60, lean = ((s + 0.5) / many - 0.5) * 1.75 + 0.2 * (rand(k) - 0.5), tall = (0.62 + 0.3 * rand(k + 1)) * (1 - 0.32 * Math.abs(lean)), tone = 0.2 + 0.5 * rand(k + 2);
+      for (let i = 0; i < up; i++) {
+        const f = (i + 0.3) / up, x = 0.5 + Math.sin(lean * (0.55 + 0.45 * f)) * f * tall * 0.78, y = 0.03 + Math.cos(lean * 0.8) * f * tall, side = i % 2 ? 1 : -1;
+        leaf((t % 2) * size, (t >> 1) * size, x, y, Math.PI / 2 - lean + side * (1.05 - 0.75 * f) + 0.5 * (rand(k + i * 3) - 0.5), long * (1.1 - 0.45 * f) * (0.8 + 0.4 * rand(k + i * 3 + 1)), wide, tone * 0.6 + 0.42 * f + 0.2 * rand(k + i * 3 + 2), k + i);
+      }
+    }
+  };
   kinds.forEach((q, t) => { // leaves lie every way but mostly outward from the foot of the card, thinning to its rim, the outer ones last
+    if (t === 0) return shoots(0, 8, 17, 0.12, 0.034); if (t === 2) return shoots(2, 11, 22, 0.07, 0.019);
     for (let i = 0; i < q.n; i++) {
       const k = i + t * 400, up = i / q.n, w = rand(k + 11) * 2 - 1, x = 0.5 + w * Math.abs(w) ** 0.3 * 0.4 * Math.sin(Math.PI * (0.16 + 0.72 * up)), y = 0.06 + 0.76 * up + 0.1 * (rand(k + 12) - 0.5);
       leaf((t % 2) * size, (t >> 1) * size, x, Math.max(0.02, y), Math.atan2(y + 0.25, x - 0.5) + (rand(k + 13) - 0.5) * 2.2, q.long * (0.65 + 0.55 * rand(k + 14)), q.wide, 0.25 + 0.35 * up + 0.4 * rand(k + 15), k);
@@ -49,9 +59,9 @@ function crown(kind, seed, plain) {
     for (let j = 0; j < many; j++) {
       const k = i * 50 + j + seed * 1000, v = 1 - ((j + 0.5) / many) * (flat ? 1.3 : 1.55), a = j * 2.39996 + i, e = Math.sqrt(Math.max(0, 1 - v * v)), o = [Math.cos(a) * e, v, Math.sin(a) * e], out = 0.5 + 0.4 * rand(k);
       const at = [x + o[0] * r * out, y + o[1] * ry * out, z + o[2] * r * out]; if (at[1] < 0.03) continue;
-      const size = (plain ? 0.28 : 0.17) * (0.75 + 0.6 * rand(k + 2)), t = rand(k + 4) * 6.28, grow = unit([o[0] + 0.7 * (rand(k + 5) - 0.5), o[1] * 0.8 + 0.25 + 0.6 * (rand(k + 6) - 0.5), o[2] + 0.7 * (rand(k + 7) - 0.5)]);
+      const size = (plain ? 0.28 : 0.17) * (0.75 + 0.6 * rand(k + 2)), t = rand(k + 4) * 6.28, grow = unit([o[0] * (flat ? 1 : 0.7) + 0.7 * (rand(k + 5) - 0.5), o[1] * 0.8 + (flat ? 0.25 : 0.62) + 0.6 * (rand(k + 6) - 0.5), o[2] * (flat ? 1 : 0.7) + 0.7 * (rand(k + 7) - 0.5)]);
       let side = unit(cross(grow, [Math.cos(t), 0.4 * Math.sin(t * 2), Math.sin(t)])); side = side.map((q) => q * size * 0.62);
-      const whole = [at[0], at[1] - (flat ? 0.7 : 0.25), at[2]], m = unit([whole[0] * 0.8 + o[0] * 0.5, Math.max(0.05, whole[1]) + o[1] * 0.55 + 0.15, whole[2] * 0.8 + o[2] * 0.5]), deep = Math.min(1, Math.hypot(at[0], (at[1] - 0.2) * 1.1, at[2]) / 0.95), shade = (flat ? 0.75 : 0.5) + 0.75 * deep * deep * (0.45 + 0.55 * Math.min(1, at[1] * 1.2));
+      const whole = [at[0], at[1] - (flat ? 0.7 : 0.25), at[2]], m = unit([whole[0] * 0.8 + o[0] * 0.5, Math.max(0.05, whole[1]) + o[1] * 0.55 + 0.15, whole[2] * 0.8 + o[2] * 0.5]), deep = Math.min(1, Math.hypot(at[0], (at[1] - 0.2) * 1.1, at[2]) / 0.95), shade = flat ? 0.75 + 0.75 * deep * deep * (0.45 + 0.55 * Math.min(1, at[1] * 1.2)) : 0.2 + 1.05 * deep * deep * (0.22 + 0.78 * Math.min(1, at[1] * 1.15)); // dark within and low down, as a clipped or wind-cut shrub is
       const P = (u, w) => [0, 1, 2].map((q) => side[q] * u + grow[q] * size * 1.25 * w), T = (u, w) => [tile[0] + 0.01 + 0.48 * u, tile[1] + 0.01 + 0.48 * w];
       for (const [u, w] of [[-1, 0], [1, 0], [1, 1], [-1, 0], [1, 1], [-1, 1]]) put(at, m, shade * (0.72 + 0.28 * w), T((u + 1) / 2, w), 1, P(u, w));
     }
@@ -77,7 +87,7 @@ function material(env) {
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float leaf; attribute vec3 hang; varying float vLeaf; varying vec2 vSpray; uniform float uTime; uniform vec3 uSunDir;')
       .replace('#include <begin_vertex>', `#include <begin_vertex>
         vec3 big = vec3(length(instanceMatrix[0].xyz), length(instanceMatrix[1].xyz), length(instanceMatrix[2].xyz)); // a tall plant has more leaves up it, not longer ones
-        transformed += hang * clamp(pow(big.x * big.y * big.z, 0.3333), 0.8, 3.4) / big;
+        transformed += hang * clamp(pow(big.x * big.y * big.z, 0.3333), 0.8, 2.5) / big;
         vLeaf = leaf; vSpray = uv; vec3 root = instanceMatrix[3].xyz; float stir = uTime * 1.6 + dot(root.xz, vec2(0.11, 0.07)) + position.x * 4.0 + position.y * 5.0;
         if (leaf > 0.5 && leaf < 1.5) transformed += vec3(sin(stir), 0.4 * sin(stir * 1.7 + position.z * 9.0), cos(stir * 0.8)) * 0.011 * position.y;`)
       .replace('#include <shadowmap_vertex>', 'worldPosition.xyz += uSunDir * 0.7; // clear of the shadow of its own lump\n#include <shadowmap_vertex>');
@@ -121,7 +131,7 @@ export class CloseLeaves {
     found.sort((a, b) => a[0] - b[0]); r.set(eye.x, eye.y, eye.z, found.length > most ? found[most][0] : far);
     for (const m of this.meshes) m.count = 0;
     for (const [d, b, i] of found.slice(0, most)) {
-      const f = b.full.instanceMatrix.array, m = this.meshes[b.kind + (d > HALF * Math.hypot(f[i * 16], f[i * 16 + 2]) ? 3 : 0)], k = m.count++;
+      const f = b.full.instanceMatrix.array, m = this.meshes[b.kind + (d > HALF * Math.min(2.4, Math.max(1, finer)) * Math.hypot(f[i * 16], f[i * 16 + 2]) ? 3 : 0)], k = m.count++;
       m.instanceMatrix.array.set(f.subarray(i * 16, i * 16 + 16), k * 16); m.instanceColor.array.set(b.full.instanceColor.array.subarray(i * 3, i * 3 + 3), k * 3);
     }
     for (const m of this.meshes) { for (const a of [m.instanceMatrix, m.instanceColor]) { a.clearUpdateRanges(); a.addUpdateRange(0, m.count * a.itemSize); a.needsUpdate = true; } m.visible = m.count > 0; } // only as much as is used goes to the graphics card
