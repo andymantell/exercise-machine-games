@@ -12,7 +12,7 @@ import * as THREE from 'three';
 import { createBracken } from './bracken.js';
 import { createClose } from './close.js';
 import { createGrass } from './grass.js';
-import { groundMaterial } from './ground.js';
+import { GROUND_SCANS, groundMaterial } from './ground.js';
 import { createHarbour } from './harbour.js';
 import { sceneryMaterial } from './material.js';
 import { createLifeboat } from './lifeboat.js';
@@ -54,15 +54,20 @@ export async function createScenery(ctx, geography) {
   const moored = await createHarbour(ctx, geography.heightAt); group.add(moored.group);
   const lifeboat = await createLifeboat(ctx); group.add(lifeboat.group);
   // The scanned surfaces come once this machine has shown it has power to spare, and go again if it turns out not to.
-  let rich = null, asked = null; const hand = !ctx.query?.get('detail') && globalThis.matchMedia?.('(pointer: coarse)').matches; // phones keep the light one: these are 11 MB to fetch and 140 MB on the graphics card
+  let rich = null, richGround = null, asked = null; const hand = !ctx.query?.get('detail') && globalThis.matchMedia?.('(pointer: coarse)').matches; // phones keep the light one: these are 11 MB to fetch and 140 MB on the graphics card
+  let land = ground;
   const dress = () => {
     const finer = ctx.detail?.finer ?? 1, want = finer >= SCANNED && !hand;
     if (want && !asked) asked = loadScans(Object.keys(LAYER).map((n) => (n === 'glasshouse' ? null : n))).then(async (scans) => {
       const m = sceneryMaterial(ctx.env, marks, scans), probe = new THREE.Mesh(geometry(new Mesh().arrays()), m); probe.receiveShadow = true;
       await ctx.renderer?.compileAsync?.(probe, ctx.camera, ctx.scene); rich = m;
+    }).then(async () => {
+      const m = await groundMaterial(ctx.env, false, await loadScans(GROUND_SCANS)), probe = new THREE.Mesh(new THREE.PlaneGeometry(), m); probe.receiveShadow = true;
+      await ctx.renderer?.compileAsync?.(probe, ctx.camera, ctx.scene); richGround = m;
     }).catch((e) => { console.warn('scenery: no scanned surfaces, so the light ones stay', e); });
     const now = rich && (want || (built.material === rich && finer >= 1)) ? rich : stuff;
     if (built.material !== now) { built.material = now; group.traverse((o) => { if (o.material === stuff || o.material === rich) o.material = now; }); }
+    const earth = richGround && now === rich ? richGround : ground; if (land !== earth) { land = earth; geography.setMaterial?.(earth); }
     return want ? asked : null;
   };
   for (const g of [plants.group, rocks.group]) g.updateMatrixWorld = () => {}; // thousands of blocks that never move and stand where they are made
