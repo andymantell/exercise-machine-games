@@ -89,3 +89,25 @@ and take her out about 09:30 the next day. So she is at the quay instead of the 
 9 November to 14 March, when the Scillonian is laid up (`freightIsIn`). The winter part is judged: she keeps her timetable then too, but weather and tide move it about.
 In a training row she leaves after 20 minutes, once you are clear, ahead and round the head of the quay. Her coming in is not drawn.
 For testing: `?ship=gry-maritha`, with `?shipat=1200` to see her leave.
+
+## Lyonesse Lady, the launch to the off islands
+
+Built in 1991 by Lochabar Marine ([Wikipedia](https://en.wikipedia.org/wiki/Isles_of_Scilly_Steamship_Company)), she takes the freight on from St Mary's. Made by `tools/close/lyonesse.py` from
+five photographs solved together ([August 2015](https://www.flickr.com/photos/traumahawk/20352370424/), [and on her mooring](https://www.flickr.com/photos/traumahawk/20978681301/),
+Geograph [6285533](https://www.geograph.org.uk/photo/6285533) of October 2019, [3095438](https://www.geograph.org.uk/photo/3095438) of November 2011 and
+[3145241](https://www.geograph.org.uk/photo/3145241) of September 2012): some forty points, mostly within 2 cm. `python3 lyonesse.py photos C` draws her from where a photograph was taken.
+15.5 m by 5.3 m: the scale is the draught marks on her bow, and ship trackers have 16 m by 6 m in whole metres. She could be 3 % out.
+
+| Years | Colours |
+|---|---|
+| 1991 to ≈2017 (`lyonesse.py teal`) | Teal, a white band over the red, yellow roof edge and letters. The paint is measured against the white beside it in both photographs of August 2015; in 2011 and 2012 it looks bluer. Before 2011 is a guess |
+| ≈2018 on | Blue, red below, orange-red roof edge, white letters. Photograph of 2019 |
+
+Guessed: the year of the change, what is under water, her deck, and the starboard side behind her wheelhouse. Her crane was teal in September 2012 and is drawn black throughout.
+
+**Where she is** (`src/boats/lyonesse/`). She lies inside the root of St Mary's Quay, bow in, ahead of the Scillonian, as in November 2011. Her launch lists of
+[June 2017](https://www.islesofscilly-travel.co.uk/wp-content/uploads/2017/06/Launch-list.-19.06.17.pdf) have her leave at 08:30 on some mornings for St Agnes (08:45) and Carn Near (09:20), and about 13:00
+on every day but Sunday, first to St Agnes. So on Tuesday, Thursday and Saturday mornings and every afternoon but Sunday's she sails that round, by the hour of the row, unless the tide is under 0.6 m below its mean.
+The way between the quays is found on the seabed by `tools/ferries/legs.mjs`. She stops for gigs, launches and the Scillonian.
+Not drawn yet: the afternoon's calls at St Martin's and at New Grimsby or Bryher, where there is too little water on many tides; she goes to Carn Near then instead.
+Guessed: which mornings, how she lies at Carn Near, how long she stops, and her moves close to a quay. For testing: `?lyonesse=08:40` puts her where she would be at that time, `?lyonesse=off` leaves her out.

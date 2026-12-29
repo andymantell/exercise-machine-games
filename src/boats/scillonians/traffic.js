@@ -9,15 +9,15 @@ const G = 9.81;
 
 // How a ship this size answers the sea: she takes the average slope and height of the water under her, through her own
 // slow roll, pitch and heave. The periods and damping are estimates for a ship of her size, not trial figures.
-class Motion {
-  constructor({ length, beam }) {
+export class Motion {
+  constructor({ length, beam }, [bob = 5.5, sway = 9] = []) { // the periods of her pitch and heave, and of her roll, s
     this.points = [];
     for (const l of [-0.42, -0.21, 0, 0.21, 0.42]) for (const b of [-0.4, 0, 0.4]) this.points.push([b * beam, l * length]);
     this.lxx = this.points.reduce((s, p) => s + p[1] * p[1], 0);
     this.bxx = this.points.reduce((s, p) => s + p[0] * p[0], 0);
-    this.heave = { x: null, v: 0, w: (2 * Math.PI) / 5.5, d: 0.5 };
-    this.pitch = { x: 0, v: 0, w: (2 * Math.PI) / 5.5, d: 0.45 };
-    this.roll = { x: 0, v: 0, w: (2 * Math.PI) / 9, d: 0.22 };
+    this.heave = { x: null, v: 0, w: (2 * Math.PI) / bob, d: 0.5 };
+    this.pitch = { x: 0, v: 0, w: (2 * Math.PI) / bob, d: 0.45 };
+    this.roll = { x: 0, v: 0, w: (2 * Math.PI) / sway, d: 0.22 };
   }
 
   step(dt, sea, t, p, fast) {

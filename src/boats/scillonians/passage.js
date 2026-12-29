@@ -37,7 +37,7 @@ export function berthFor({ length, beam }) {
 }
 
 // Straight legs joined by arcs. Returns points a metre or so apart: { x, z, h, s }.
-function track(corners, step = 2) {
+export function track(corners, step = 2) {
   const out = [];
   let from = corners[0], s = 0;
   const put = (x, z, h) => {
@@ -67,10 +67,10 @@ function track(corners, step = 2) {
   return out;
 }
 
-const smooth = (t) => { const u = Math.min(1, Math.max(0, t)); return u * u * u * (u * (6 * u - 15) + 10); };
+export const smooth = (t) => { const u = Math.min(1, Math.max(0, t)); return u * u * u * (u * (6 * u - 15) + 10); };
 
 // Runs a track at the speeds asked for, no faster than she can gather and lose way, and returns a row every `dt` seconds.
-function run(points, limit, { dt = 0.5, up = 0.05, down = 0.035, astern = false, rows, start = 0, through = false }) {
+export function run(points, limit, { dt = 0.5, up = 0.05, down = 0.035, astern = false, rows, start = 0, through = false }) {
   const total = points.at(-1).s;
   let s = 0, i = 0, t = rows.length ? rows.at(-1).t : 0, v = start;
   while (s < total - 0.02) {
@@ -90,7 +90,7 @@ function run(points, limit, { dt = 0.5, up = 0.05, down = 0.035, astern = false,
 }
 
 // A row's worth of standing still, or of turning on the spot with the thrusters.
-function hold(rows, seconds, turnTo = null, dt = 0.5) {
+export function hold(rows, seconds, turnTo = null, dt = 0.5) {
   const a = rows.at(-1), n = Math.round(seconds / dt), d = turnTo === null ? 0 : wrap(turnTo - a.h);
   for (let i = 1; i <= n; i++) rows.push({ ...a, t: a.t + i * dt, h: a.h + d * smooth(i / n), v: 0 });
 }
@@ -137,7 +137,7 @@ export function passage(dims, { stay = 600 } = {}) {
 }
 
 // The rows as something to ask: where is she at t?
-function timetable(rows, { berth, arrives, sails }) {
+export function timetable(rows, { berth, arrives, sails }) {
   const dt = 0.5, table = [{ ...rows[0], t: 0 }, ...rows];
   return {
     berth, arrives, sails, ends: rows.at(-1).t,
