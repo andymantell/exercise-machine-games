@@ -98,6 +98,13 @@ const GOLDENSPRAY = { helm: [0.76, 0.22, 10.62 - 6.86, 0, 1], seats: [
   ...[2.2, 2.75, 4.25, 4.8, 5.3, 6.0, 8.4, 9.0].flatMap((at) => [1, -1].map((s) => [0.2 * s, at < 7 ? 0.55 : 0.66, at - 6.86, 1.57 * s, 0])),
   ...[[3.7, 0.56, 1.25], [7.0, 0.65, 0.95], [9.9, 0.73, 0.95]].flatMap(([at, y, w]) => [-w, w].map((x) => [x, y, at - 6.86, 0, 0])),
 ] };
+// Seahorse's: on the benches down both sides of her well and across the stern, facing in, and a few standing at the rail of the deck behind the wheelhouse; the helmsman stands at the wheel. No photograph looks
+// down into the well, so the places are judged. Those in the saloon can't be seen from outside
+const SEAHORSE = { helm: [-0.3, 3.2, 8.93 - 8.84, 0, 1], seats: [
+  ...[[1.0, 1.82], [1.5, 1.86], [2.0, 1.9], [2.5, 1.93], [3.0, 1.96], [3.5, 1.99], [4.0, 2.01], [4.5, 2.03], [5.0, 2.05], [6.0, 2.09], [6.6, 2.11]].flatMap(([at, x]) => [1, -1].map((s) => [x * s, 1.09, at - 8.84, -1.57 * s, 0])),
+  ...[-1.35, -0.8, 0.75, 1.3].map((x) => [x, 1.09, 0.38 - 8.84, 0, 0]),
+  ...[5.7, 6.4].map((at) => [-0.85, 2.36, at - 8.84, 1.57, 1]),
+] };
 const D = (length, beam, draught) => ({ length, beam, draught });
 
 export const FERRIES = [
@@ -217,7 +224,10 @@ export const FERRIES = [
     [SMBA, K50, SIMPLON, RACE('PUDDI_028')], ['dims.draught', 'liveries: how she looked before and after 2008', 'model: the benches in her well, what is under water, and inside her wheelhouse'],
     'Alec Hicks\'s boat in July 2008, for 80 passengers. Drawn from four photographs of that month solved together.'),
     model: { url: 'models/close/kingfisher-lite.glb', fine: 'models/close/kingfisher.glb' }, seats: KINGFISHER },
-  ferry('seahorse', 'Seahorse', 1997, "Peter Martin, St Mary's", STM, 1997, null, D(17.68, 5.0, 1.2), 'seahorse', [[1997, null, 'red, white upperworks']], [SMBA, SIMPLON], ['dims.beam', 'dims.draught']),
+  { ...ferry('seahorse', 'Seahorse', 1997, "Peter Martin, St Mary's", STM, 1997, null, D(17.68, 5.1, 1.2), 'seahorse', [[1997, null, 'red, white upperworks']],
+    [SMBA, SIMPLON], ['dims.draught', 'liveries: how she looked before and after 2008', 'model: her starboard side where it could differ, the benches and floor of her well, the stairs, the inside of her saloon and wheelhouse, what is under water'],
+    'The boatmen\'s all-weather boat, of wood, Stephen Hicks\'s in July 2008, for 100 passengers. Drawn from five photographs of 2007 and 2008 solved together.'),
+    model: { url: 'models/close/seahorse-lite.glb', fine: 'models/close/seahorse.glb' }, seats: SEAHORSE },
   { ...ferry('sapphire', 'Sapphire', 2000, 'Kingfisher Boats (K50)', STM, 2000, null, D(15.0, 4.95, 1.0), 'sapphire', [[2000, null, 'dark blue, varnished rail']], [SMBA, K50, SIMPLON], ['dims.draught', 'model: what is under water, and inside her wheelhouse'],
     'Joe Pender\'s boat in July 2008, for 90 passengers. Drawn from five photographs of that month solved together; how she looked before and after is not checked.'),
     model: { url: 'models/close/sapphire-lite.glb', fine: 'models/close/sapphire.glb' }, seats: SAPPHIRE },

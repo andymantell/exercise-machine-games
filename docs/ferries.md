@@ -48,6 +48,7 @@ Photographs were looked at, not copied: none are in the game or the repository.
 | Osprey of St Mary's | [Ian Boyle's pages at Simplon](https://www.simplonpc.co.uk/Scilly2008.html), 22 July 2008: eight photographs, four of them measured |
 | Meridian | [Ian Boyle's pages at Simplon](https://www.simplonpc.co.uk/Scilly2008.html): two photographs of 22 July 2008 and an older one, all three measured |
 | Golden Spray, 2000 on | [Ian Boyle's pages at Simplon](https://www.simplonpc.co.uk/Scilly2008.html): five photographs of July 2008 and one of 2007, all six measured |
+| Seahorse | [Ian Boyle's pages at Simplon](https://www.simplonpc.co.uk/Scilly2008.html): four photographs of 22 July 2008 and Graham Thorne's of September 2007, all five measured |
 | Sea Quest | [Michael Day on Flickr, 13 May 2009](https://www.flickr.com/photos/13706945@N00/6339534382/); [her own website](https://seaquestscilly.co.uk/about), about 2025; [Isles of Scilly Travel](https://www.islesofscilly-travel.co.uk/experiences/sea-quest/), from above |
 | Faldore | nine photographs in her sale advert after her refit of 2021 (findafishingboat, ad-132970). A light blue boat [called Faldore on Flickr](https://www.flickr.com/photos/are_me/11652681993/) has an upright stem and no cuddy: another boat, so not used |
 | Swordfish II | [scillyoldboatman.uk](https://www.scillyoldboatman.uk/) |
@@ -143,6 +144,11 @@ Her name is close to Palatino, so it is drawn from TeX Gyre Pagella Bold (`apt i
 Golden Spray (`goldenspray.py`) is an open wooden boat of 45 feet, built at Margate in 1947. Six photographs of 2007 and 2008 were solved together, from both bows and looking down into her: about 70 points on her agree to a pixel in the middle, about 1 cm. Her length, 13.72 m, sets the scale; her beam came out at 3.75 m.
 So her well is as it was: the benches, thwarts and boxes, the steps to come aboard by, the wheel and white seats, the raft and the fenders. Her name is Liberation Serif Bold, the nearest to it. The clear panes of her screen are left open. Judged: the port side of the well low down, under the foredeck, most of the floor, her name on the starboard bow, and what is under water.
 Before 2000 she is the older simple shape in pale blue, because the race photographs of her then are too small to measure. The year she was painted white is not known.
+
+Seahorse (`seahorse.py`) is the boatmen's all-weather boat, built of wood on St Mary's by Peter Martin in 1997, with a saloon, a wheelhouse over it and an open well behind. Five photographs, all of her port side and bow, were solved together with her two sides taken to be alike.
+About 100 points and the lines of her rail, paint and rubber agree to under a pixel in the middle, 1 to 2 cm. Her length, 17.68 m, sets the scale; her beam came out at about 5.1 m over her rubbers. The raised red band at the corners of her stern and her nearly flat side aft were followed in close-up.
+Her name is TeX Gyre Schola Bold, slanted on the hull and upright on the wheelhouse. It stands about 20 cm further aft in 2008 than in 2007, and is drawn as in 2008. The ensign is from the 2007 photograph.
+No photograph shows her starboard side, her stern or the inside of her well: the starboard side is a mirror of the port one, and the benches, floor, stairs, the back of the house and wheelhouse, everything inside, and what is under water are judged. Her saloon windows are drawn dark, not see-through.
 
 Sea Quest (`seaquest.py`) is the glass-bottomed boat, 30 feet long says [her own website](https://seaquestscilly.co.uk/about). Three photographs were solved together: her port side and stern in 2009, her port side about 2025, and her roof from above.
 They agree to 2 or 3 cm in length and height; her beam, 3.4 m, is known only to about 10 cm. `seaquest.py old` is her as in 2009, with pale blue lettering, dolphins and a lighthouse badge; without it she has the plain white lettering of 2025.
