@@ -172,6 +172,7 @@ From the water is best. About 1960 to 1995 unless it says otherwise.
 | [ ] | I9 | **Carn Thomas school**, before it was replaced, from Town Beach or the Pool | not in the game |
 | [~] | I10 | **The places no 360 shows well**, any year, from any side. A few photos each are found for Holy Vale, Telegraph, Trenoweth, the Garrison walls, Middle Town (St Martin's), the Abbey, and Lower Town (St Agnes). Still nothing for Maypole, Normandy, Borough or the Abbey farm, and little for Dolphin Town and Periglis | walls and roofs are by rule, so guesses |
 | [ ] | I11 | **Houses from close to**, showing windows, doors and porches. The worst first are listed on the [photo map](photo-map.md) | windows and doors are made up on all but the landmarks |
+| [~] | I12 | **St Martin's campsite from inside:** the pitches, the buildings, the entrance, best before 2014. About 35 views from outside, the lanes and the hill are found | what stands inside is a guess |
 
 **Which buildings Andy's photos show** is kept on the [photo map](photo-map.md): photos go in there, with lines drawn to the
 buildings. This table is written from it by `tools/photomap/report.mjs`, not by hand. It counts what can be seen from the water.
