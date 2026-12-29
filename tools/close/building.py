@@ -48,24 +48,33 @@ class Wall:
 
     # A wall of rough blocks, squared more or less and laid level, with small ones pinned into what is left between them; all of a piece round its openings. outline: no hollow
     # corners; holes: (a0, a1, z0, z1). size: the biggest stones, cell: the smallest. ends: which ends are corners of the building (-1, 1), where big stones lie long and short by turns.
-    def blocks(s, outline, holes=(), size=(0.62, 0.34), cell=0.075, mat='granite', bed='mortar', joint=0.018, proud=(0.002, 0.022), flush=0.014, ends=(), thick=0.25, small=0.75):  # small: how many of the stones are small ones packed between the big
-        r = s.r; lo, hi = [min(p[i] for p in outline) for i in (0, 1)], [max(p[i] for p in outline) for i in (0, 1)]; cuts = sorted({lo[0], hi[0], *[c for h in holes for c in h[:2] if lo[0] < c < hi[0]]})
+    def blocks(s, outline, holes=(), size=(0.62, 0.34), cell=0.075, mat='granite', bed='mortar', joint=0.018, proud=(0.002, 0.022), flush=0.014, ends=(), thick=0.25, small=0.75, rag=0.0):  # rag: how far the stones' outlines wander, in cells; with it they are low and ragged, set in mortar spread over their edges (see ragged, and looks.pointed for what they wear). small: how many of the stones are small ones packed between the big
+        r = s.r; lo, hi = [min(p[i] for p in outline) for i in (0, 1)], [max(p[i] for p in outline) for i in (0, 1)]; cuts = sorted({lo[0], hi[0], *[c for h in holes for c in h[:2] if lo[0] < c < hi[0]]}); s.m.sheets = sheet = getattr(s.m, 'sheets', -1) + 2
         for a, b in zip(cuts, cuts[1:]):  # the bed, in upright strips
             z = lo[1]
             for q0, q1 in sorted((h[2], h[3]) for h in holes if h[0] < (a + b) / 2 < h[1]) + [(hi[1] + 1, 0)]:
                 box = [(a, z), (b, z), (b, q0), (a, q0)]
                 for c, d in zip(outline, outline[1:] + outline[:1]): box = clip(box, c, d) if len(box) > 2 else box
                 box = [p for i, p in enumerate(box) if math.hypot(p[0] - box[i - 1][0], p[1] - box[i - 1][1]) > 1e-4]; z = q1
-                if len(box) > 2: s.plate(box, -thick, flush, bed, 0)
+                if len(box) > 2:
+                    s.plate(box, -thick, flush, bed, 0)
+                    if rag and not FLAT[0]: mark(s.m.parts[-1], sheet + 1, s.o, s.u, 0.6, s.n)
         if FLAT[0]: return
         nx, nz = math.ceil((hi[0] - lo[0]) / cell), math.ceil((hi[1] - lo[1]) / cell); cx, cz = (hi[0] - lo[0]) / nx, (hi[1] - lo[1]) / nz; free = [[not any(h[0] - 0.01 < lo[0] + (i + 0.5) * cx < h[1] + 0.01 and h[2] - 0.01 < lo[1] + (j + 0.5) * cz < h[3] + 0.01 for h in holes) for i in range(nx)] for j in range(nz)]
+        if rag:  # the corners of the cells, pushed about; straight along the openings and up the ends
+            ph = [r.uniform(0, 6.283) for _ in range(6)]; sway = lambda x, y, k: 0.5 * math.sin(4.1 * x + 6.3 * y + ph[k]) + 0.5 * math.sin(9.7 * x - 12.1 * y + ph[k + 2]); net = {}; far = flush + 0.006; edge = [(x - far if -1 in ends and x < lo[0] + 0.01 else x + far if 1 in ends and x > hi[0] - 0.01 else x, y) for x, y in outline]  # the corner stones reach out to the other wall's face
+            for j in range(nz + 1):
+                for i in range(nx + 1):
+                    x, y = lo[0] + i * cx, lo[1] + j * cz; near = [free[b][a] for a in (i - 1, i) for b in (j - 1, j) if 0 <= a < nx and 0 <= b < nz]; k = rag if all(near) else 0.0
+                    net[i, j] = (x + (k * cx * (0.35 * sway(x, y, 0) + r.uniform(-0.65, 0.65)) if 0 < i < nx else -far if i == 0 and -1 in ends else far if i == nx and 1 in ends else 0.0), y + k * cz * (0.8 * sway(x, y, 1) + r.uniform(-0.5, 0.5)))
         def lay(i, j, w, h):
             w, h = min(w, nx - i), min(h, nz - j); k = 0
             while k < w and free[j][i + k]: k += 1
             w = k; h = min(h, max(1, round(w * 0.9))); t = 1
             while t < h and all(free[j + t][i:i + w]): t += 1
             for y in range(t): free[j + y][i:i + w] = [False] * w
-            stone(lo[0] + i * cx, lo[0] + (i + w) * cx, lo[1] + j * cz, lo[1] + (j + t) * cz)
+            if rag: s.ragged(sheet, net, rag, i, j, w, t, joint, edge, mat, flush, proud)
+            else: stone(lo[0] + i * cx, lo[0] + (i + w) * cx, lo[1] + j * cz, lo[1] + (j + t) * cz)
         def stone(a0, a1, z0, z1):
             w, h = a1 - a0, z1 - z0; g = joint * r.uniform(0.5, 1.3) / 2; e = min(w, h); f = lambda k: g + r.uniform(0.0, k) * e; poly = []
             for (x, y), (u, v) in (((a0, z0), (1, 1)), ((a1, z0), (-1, 1)), ((a1, z1), (-1, -1)), ((a0, z1), (1, -1))):
@@ -83,6 +92,28 @@ class Wall:
             for i in range(nx):
                 if not free[j][i]: continue
                 big = r.random() ** small; w = 2 + big * (size[0] / cell - 2) * r.uniform(0.6, 1.0); h = max(1, min(size[1] / cell, w * r.uniform(0.4, 0.75))); lay(i, j, max(1, round(w)), max(1, round(h)))
+
+    def ragged(s, sheet, net, rag, i, j, w, h, joint, outline, mat, flush, proud):  # one stone of a pointed wall: its outline follows the cells' corners, its edge lies under the mortar, its face stands a little proud
+        r = s.r; e = min(w, h); g = lambda: joint * r.uniform(0.3, 1.5) / 2; ring = [(i + a, j, 0, 1) for a in range(w)] + [(i + w, j + b, -1, 0) for b in range(h)] + [(i + w - a, j + h, 0, -1) for a in range(w)] + [(i, j + h - b, 1, 0) for b in range(h)]; poly = []; n = len(ring)
+        cell = abs(net[i + 1, j][0] - net[i, j][0]); cx, cz = [sum(net[q[0], q[1]][k] for q in ring) / n for k in (0, 1)]
+        for k, (a, b, u, v) in enumerate(ring):
+            x, y = net[a, b]; corner = a in (i, i + w) and b in (j, j + h)
+            if corner: q = r.uniform(0.05, 0.3) * min(e, 3) * cell * min(1, 0.35 + rag); l = max(1e-6, math.hypot(cx - x, cz - y)); q = min(q, l * 0.3); poly.append((x + (cx - x) / l * q, y + (cz - y) / l * q))
+            elif n < 9 or r.random() < 0.75: poly.append((x + u * g(), y + v * g()))
+        for c, d in zip(outline, outline[1:] + outline[:1]): poly = clip(poly, c, d) if len(poly) > 2 else poly
+        poly = [p for k, p in enumerate(poly) if math.hypot(p[0] - poly[k - 1][0], p[1] - poly[k - 1][1]) > 0.012]
+        if len(poly) < 3 or min(max(p[k] for p in poly) - min(p[k] for p in poly) for k in (0, 1)) < 0.03: return
+        n = len(poly); cx, cz = [sum(p[k] for p in poly) / n for k in (0, 1)]; tall = r.uniform(*proud); tx, tz = r.uniform(-0.05, 0.05), r.uniform(-0.06, 0.06); bm = bmesh.new(); edge = bm.verts.layers.float.new('edge')
+        def put(d, z, k, wob):
+            out = []
+            for x, y in poly: l = max(1e-6, math.hypot(cx - x, cz - y)); q = min(d * r.uniform(0.7, 1.3), l * 0.55 * min(1.0, d / 0.03)); q = q if d > 0 else 0; X, Y = x + (cx - x) / l * q, y + (cz - y) / l * q; t = bm.verts.new(s.at(X, Y, flush + z + ((X - cx) * tx + (Y - cz) * tz) * k + r.uniform(-wob, wob))); t[edge] = k; out.append(t)
+            return out
+        a, b, c = put(0.0, -0.005, 0.0, 0.001), put(0.016, tall * 0.6, 0.45, 0.0015), put(0.045, tall, 1.0, 0.002); top = bm.verts.new(s.at(cx, cz, flush + tall + r.uniform(-0.002, 0.004))); top[edge] = 1.0
+        for p, q in ((a, b), (b, c)):
+            for k in range(n): bm.faces.new((p[k], p[(k + 1) % n], q[(k + 1) % n], q[k]))
+        for k in range(n): bm.faces.new((c[k], c[(k + 1) % n], top))
+        if sum(f.normal.dot(s.n) * f.calc_area() for f in (bm.normal_update(), bm.faces)[1]) < 0: bmesh.ops.reverse_faces(bm, faces=bm.faces)
+        s.m.take(bm, mat, smooth=True); mark(s.m.parts[-1], sheet, s.o, s.u)
 
     def face(s, poly, mat, h):  # one stone: rough at the front, its edges knocked off
         r = s.r; cx, cz = sum(p[0] for p in poly) / len(poly), sum(p[1] for p in poly) / len(poly); wide = max(p[0] for p in poly) - min(p[0] for p in poly); high = max(p[1] for p in poly) - min(p[1] for p in poly); tx, tz = r.uniform(-0.04, 0.04), r.uniform(-0.05, 0.05)

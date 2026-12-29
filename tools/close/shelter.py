@@ -5,11 +5,10 @@
 from building import *
 import looks as L
 
-def brown(p):  # the shelter's stones (P727): the granite browner and duller, no two alike
-    g = L.granite(p); o = L.own(p); return p.mix(p.ramp(o, 0.2, 0.8), p.mix(1.0, g[0], (1.0, 0.96, 0.9), 'MULTIPLY'), p.mix(1.0, g[0], (1.1, 1.0, 0.86), 'MULTIPLY')), *g[1:]
+brown = L.warm((0.31, 0.29, 0.25), (0.37, 0.31, 0.235), 0.25)  # the shelter's stones (P727): the granite browner and duller, no two alike
 def pale(p):  # the field walls' (P960, P961): bleached grey, with lichen
     g = L.granite(p); return p.mix(p.ramp(p.noise(7, 7, 0.75, shift=5), 0.42, 0.66), p.mix(1.0, g[0], (1.12, 1.14, 1.16), 'MULTIPLY'), (0.40, 0.40, 0.36)), *g[1:]
-gaps = lambda p: (p.mix(p.noise(8, 5), (0.06, 0.053, 0.04), (0.15, 0.13, 0.1)), 0.97, 0.0, 0.0)  # the dark between the stones
+gaps = lambda p: (p.mix(p.noise(8, 5), (0.12, 0.108, 0.085), (0.24, 0.215, 0.17)), 0.97, 0.0, 0.0)  # the dark between the stones
 
 def lump(m, r, at, size, mat='granite', hard=0.0):  # one loose stone, knocked about, its flattest side down
     bm = bmesh.new(); bmesh.ops.create_icosphere(bm, subdivisions=3, radius=1.0); f = [V((r.gauss(0, 1), r.gauss(0, 1), r.gauss(0, 1))).normalized() for _ in range(9)]; k = [r.uniform(0.62 - hard, 0.9 - hard) for _ in f]; a = r.uniform(0, 6.3); c, s = math.cos(a), math.sin(a)
@@ -22,7 +21,7 @@ def lump(m, r, at, size, mat='granite', hard=0.0):  # one loose stone, knocked a
     m.take(bm, mat, smooth=True)
 
 def drywall(m, r, a, b, high, thick=0.5, low=-0.35, seed=1, ends=(True, True)):  # laid without mortar from a to b, both faces, its top left rough
-    a, b = V((*a, 0)), V((*b, 0)); u = (b - a).normalized(); n = V((-u.y, u.x, 0)); long = (b - a).length; kw = dict(size=(0.36, 0.15), cell=0.05, bed='gaps', proud=(0.004, 0.034), joint=0.016, small=0.95, flush=-0.012)
+    a, b = V((*a, 0)), V((*b, 0)); u = (b - a).normalized(); n = V((-u.y, u.x, 0)); long = (b - a).length; kw = dict(size=(0.36, 0.15), cell=0.05, bed='gaps', proud=(0.012, 0.036), joint=0.008, small=0.95, flush=-0.012, rag=0.7)
     for q, o in ((1, a + n * thick / 2), (-1, a - n * thick / 2)):
         w = Wall(m, o if q < 0 else o + u * long, u if q < 0 else -u, n * q, seed + q); w.blocks([(0, low), (long, low), (long, high - 0.05), (0, high - 0.05)], ends=(-1, 1), **kw)
     for on, o, d in ((ends[0], a, -u), (ends[1], b, u)):
@@ -96,7 +95,7 @@ def stub():  # the end of old wall where the path comes in from the toilet block
     m.beam((X + 0.03, 0.1, 1.05), (X + 0.1, 0.1, 1.05), 0.02, 0.02, 'green'); m.tube([(X + 0.045, 0.1, 1.05), (X + 0.05, 0.12, 2.6), (X + 0.035, 0.1, 4.82)], 0.005, 'cord', 5); m.tube([(X + 0.07, 0.09, 1.07), (X + 0.06, 0.075, 2.6), (X + 0.035, 0.09, 4.82)], 0.005, 'cord', 5)
     return m.done({'granite': brown, 'gaps': gaps, 'green': L.gloss((0.03, 0.12, 0.07), 0.3, 0.25, 0.3, rough=0.4), 'cord': L.twine((0.5, 0.5, 0.47), (0.65, 0.64, 0.6))})
 
-def fieldwall(name='fieldwall', seed=31, gaps_at=()):  # four metres of the low field wall: angular stones piled two and three high, some on end, the lowest half in the ground (P960, P961). It runs along x, its foot is 0
+def fieldwall(name='fieldwall', seed=31, gaps_at=(), courses=(((0.17, 0.3), 1), ((0.14, 0.27), 1), ((0.12, 0.22), 0.9), ((0.08, 0.12), 0.0)), high=0.86, wide=0.2, taper=0.035, hard=0.1, look=None):  # four metres of the low field wall: angular stones piled two and three high, some on end, the lowest half in the ground (P960, P961). It runs along x, its foot is 0
     m = Model(name); r = random.Random(seed); laid = []  # stones already down, (x, y, z, half width, half depth, half height)
     def rests(x, y, w):  # how high the stones under this one reach, and whether they hold it under its middle as well as at an edge
         tops = []
@@ -106,21 +105,40 @@ def fieldwall(name='fieldwall', seed=31, gaps_at=()):  # four metres of the low 
                 d = ((x + u * w - a) / p) ** 2 + ((y - b) / q) ** 2
                 if d < 0.8: tops[-1] = max(tops[-1], c + h * (1 - d) ** 0.5)
         return max(tops), max(tops) - tops[1] < 0.07 and max(tops) - min(tops) < 0.3
-    for course, (big, most) in enumerate((((0.17, 0.3), 1), ((0.14, 0.27), 1), ((0.12, 0.22), 0.9), ((0.08, 0.12), 0.0))):
+    for course, (big, most) in enumerate(courses):
         for side in (-1, 1):
             x = -2.05 + r.uniform(0, 0.15)
             while x < 2.0:
-                w = r.uniform(*big); h = w * r.uniform(0.5, 0.95); w, h = (h * 0.8, w * 1.05) if r.random() < 0.16 else (w, h); y = side * (0.2 - course * 0.035) + r.uniform(-0.04, 0.04)
+                w = r.uniform(*big); h = w * r.uniform(0.5, 0.95); w, h = (h * 0.8, w * 1.05) if r.random() < 0.16 else (w, h); y = side * (wide - course * taper) + r.uniform(-0.04, 0.04)
                 low, held = rests(x + w, y, w); z = low + h * (0.02 if low else 0.4)
-                if held and r.random() < most and z + h < 0.86 and not (course > 1 and any(a < x + w < b for a, b in gaps_at)):
-                    size = (w * 1.12, max(0.15, w * 0.85), h); lump(m, r, (x + w, y, z), (size[0] * 1.12, size[1] * 1.12, h * 1.14), hard=0.1); laid.append((x + w, y, z, *size))
+                if held and r.random() < most and z + h < high and not (course > 1 and any(a < x + w < b for a, b in gaps_at)):
+                    size = (w * 1.12, max(0.15, w * 0.85), h); lump(m, r, (x + w, y, z), (size[0] * 1.12, size[1] * 1.12, h * 1.14), hard=hard); laid.append((x + w, y, z, *size))
                 x += w * 1.75
-    m.box((-1.95, 1.95), (-0.1, 0.1), (-0.3, 0.3), 'gaps', 0.05)
-    return m.done({'granite': pale, 'gaps': gaps})
+    m.box((-1.95, 1.95), (-0.1, 0.1), (-0.3, high * 0.35 if high < 1 else high * 0.62), 'gaps', 0.05)
+    return m.done({'granite': look or pale, 'gaps': gaps})
 def fieldwall2(): return fieldwall('fieldwall2', 57, ((-1.3, -0.5), (0.9, 1.4)))
+grey = L.warm((0.27, 0.27, 0.255), (0.36, 0.31, 0.25), 0.15)  # rounded and grey with lichen, a few brown or pink
+def lanewall(name='lanewall', seed=71, high=1.0):  # four metres of the wall by the lane at the campsite: boulders worn round, laid dry five and six high, its face upright (P721). Each stone goes down in the lowest gap there is
+    m = Model(name); r = random.Random(seed)
+    for side in (-1, 1):
+        laid = []; top = lambda x: max([0.0] + [c + h * (1 - ((x - a) / w) ** 2) ** 0.5 for a, c, w, h in laid if abs(x - a) < w])
+        for _ in range(400):
+            big = 0.62 + 0.38 * r.random(); best = None
+            for _ in range(14):  # x: its middle, z: as low as it goes there without entering what lies under it
+                w = 0.225 * big * r.uniform(0.75, 1.2); h = w * r.uniform(0.62, 0.95); x = r.uniform(-1.95 + w * 0.6, 1.95 - w * 0.6)
+                z = max(top(x + u * w) + h * (1 - u * u) ** 0.5 for u in (-0.9, -0.7, -0.45, -0.2, 0, 0.2, 0.45, 0.7, 0.9)) - 0.28 * h; z = max(z, h * 0.35)
+                if best is None or z + h * 0.6 < best[0]: best = (z + h * 0.6, x, z, w, h)
+            _, x, z, w, h = best; limit = high + 0.1 * math.sin(x * 2.3 + seed)
+            if z + h > limit + 0.08: 
+                if z - h > limit - 0.12: break
+                continue
+            laid.append((x, z, w, h)); d = max(0.16, w * r.uniform(0.8, 1.0)); lump(m, r, (x, side * (0.24 - 0.05 * z - (d - 0.18)) + r.uniform(-0.03, 0.03), z), (w * 1.3, d * 1.25, h * 1.3), hard=0.03)
+    m.box((-1.85, 1.85), (-0.12, 0.12), (-0.3, high * 0.72), 'gaps', 0.05)
+    return m.done({'granite': grey, 'gaps': gaps})
+def lanewall2(): return lanewall('lanewall2', 77)
 
 if __name__ == '__main__':
-    n = next(a for a in sys.argv if a in ('shelter', 'redhut', 'bench', 'stub', 'fieldwall', 'fieldwall2')); o = globals()[n]()
+    n = next(a for a in sys.argv if a in ('shelter', 'redhut', 'bench', 'stub', 'fieldwall', 'fieldwall2', 'lanewall', 'lanewall2')); o = globals()[n]()
     if 'look' in sys.argv:
-        eye, to, lens = {'shelter': ((-7.5, 7, 2.6), (1.6, -2.2, 0.8), 42), 'redhut': ((-4.5, 7, 2.2), (0, 0, 1.1), 45), 'bench': ((-1.6, 2.6, 1.3), (0, 0, 0.45), 45), 'stub': ((-1.5, 7, 1.7), (1, 0, 1.4), 40), 'fieldwall': ((-1.2, -5, 1.7), (0, 0, 0.35), 38), 'fieldwall2': ((-1.2, -5, 1.7), (0, 0, 0.35), 38)}[n]; picture(o, f'/tmp/s/{n}.png', eye, to, lens, 900, 560)
+        eye, to, lens = {'shelter': ((-7.5, 7, 2.6), (1.6, -2.2, 0.8), 42), 'redhut': ((-4.5, 7, 2.2), (0, 0, 1.1), 45), 'bench': ((-1.6, 2.6, 1.3), (0, 0, 0.45), 45), 'stub': ((-1.5, 7, 1.7), (1, 0, 1.4), 40), 'fieldwall': ((-1.2, -5, 1.7), (0, 0, 0.35), 38), 'fieldwall2': ((-1.2, -5, 1.7), (0, 0, 0.35), 38), 'lanewall': ((-1.2, -5, 1.7), (0, 0, 0.5), 38), 'lanewall2': ((-1.2, -5, 1.7), (0, 0, 0.5), 38)}[n]; picture(o, f'/tmp/s/{n}.png', eye, to, lens, 900, 560)
     else: bake(o, int(os.environ.get('SIZE', 2048)))

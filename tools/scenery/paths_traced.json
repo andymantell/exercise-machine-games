@@ -251,16 +251,10 @@
      "line": [[1890.0, -6167.9], [1908.0, -6175.2], [1914.0, -6178.8], [1919.5, -6181.2], [1927.0, -6183.4], [1941.0, -6187.3]]
     },
     {
-     "what": "The concrete yard before the stone barn and the boarded shed (P729)",
-     "kind": 6,
-     "half": 2.1,
-     "line": [[1902.0, -6175.4], [1900.9, -6181.0]]
-    },
-    {
-     "what": "The yard's other half, down to the lane",
-     "kind": 6,
-     "half": 2.3,
-     "line": [[1905.2, -6175.2], [1904.4, -6178.7]]
+     "what": "The concrete yard before the stone barn and the boarded shed, from the lane to the shed's doors, its sides straight (P729)",
+     "kind": 10,
+     "half": 2.9,
+     "line": [[1903.2, -6174.0], [1900.7, -6183.1]]
     }
    ]
   },

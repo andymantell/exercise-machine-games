@@ -9,7 +9,7 @@ from slatehouse import stack
 CLEAR = []; LONG, DEEP, STEP, EAVE, RIDGE, LOW = 9.48, 4.74, 3.65, 4.05, 5.82, -1.0; HALF = DEEP / 2; FOOT = 2.83  # STEP: where the lean-to ends and the tall part begins
 
 def lanestore():
-    CLEAR.clear(); m = Model('lanestore'); r = random.Random(93); W = lambda x, y, along, out, seed: Wall(m, (x, y, 0), along, out, seed); K = dict(size=(0.5, 0.27), joint=0.013, flush=0.013, small=0.75, proud=(0.004, 0.024))
+    CLEAR.clear(); m = Model('lanestore'); r = random.Random(93); W = lambda x, y, along, out, seed: Wall(m, (x, y, 0), along, out, seed); K = dict(size=(0.55, 0.3), joint=0.006, flush=0.013, small=0.6, proud=(0.002, 0.01), rag=0.3)
     rise = (EAVE - FOOT) / STEP; lean = lambda x: FOOT + rise * x; box = lambda w, a0, a1, z0, z1, b, f, mat, round=0.004: w.plate([(a0, z0), (a1, z0), (a1, z1), (a0, z1)], b, f, mat, round)
     # ---- the front, along the lane
     D1, P1, LW, SW, B2, D2 = (2.40, 3.43, LOW, 2.0), (2.47, 3.61, 2.2, 4.3), (5.32, 6.52, 2.85, 3.92), (4.93, 6.70, 1.31, 2.32), (8.38, 9.30, 2.63, 3.93), (8.13, 9.22, LOW, 2.40)
@@ -63,13 +63,13 @@ def lanestore():
     for z in (0.0, 0.225): m.box((cx - 0.255, cx + 0.255), (cy - 0.165, cy - 0.15), (cz + z, cz + z + 0.03), 'crate', 0.003)
     # ---- what they are made of
     paint = lambda c, worn=0.5, under=(0.2, 0.19, 0.17): L.gloss(c, 0.4, 0.4, worn, under=under, rough=0.55)
-    def stone(p): g = L.granite(p); return p.mix(0.4, p.tint(g[0], 0.55, 1.0), p.mix(L.own(p), (0.14, 0.13, 0.115), (0.34, 0.33, 0.31))), *g[1:]  # greyer than the house opposite
+    bed = L.lime((0.36, 0.345, 0.305)); stone = L.pointed(L.warm((0.34, 0.335, 0.31), (0.39, 0.365, 0.31), 0.1), bed, 0.36)  # greyer than the house opposite, one tight pale face (P288)
     def roof(p): g = slate(p); k = p.ramp(p.noise(6, 8, 0.75), 0.42, 0.7); return p.mix(p.m('MULTIPLY', k, 0.5), p.tint(g[0], 0.8, 0.72), (0.15, 0.155, 0.135)), 0.85, 0.0, p.m('ADD', g[3], p.m('MULTIPLY', p.noise(30, 6, 0.7), 0.003))
     def stained(p):  # pale boards with rust run down them from the sheet
         s = L.silver(0.75)(p); k = p.m('MULTIPLY', p.ramp(p.noise(5, 6, 0.6, (1, 1, 0.08), 2), 0.44, 0.66), p.ramp(p.sep[2], 2.45, 3.25)); return p.mix(k, s[0], (0.38, 0.13, 0.025)), s[1], 0.0, s[3]
     def fillet(p): g = render(p); return p.mix(p.ramp(p.noise(9, 8, 0.75), 0.4, 0.75), p.tint(g[0], 0.9, 1.25), (0.2, 0.2, 0.17)), 0.95, 0.0, g[3]
     def oldwood(p): c = L.timber(p); return p.mix(0.45, c[0], (0.045, 0.034, 0.026)), 0.9, 0.0, c[3]
-    return m.done({'granite': stone, 'boulder': L.granite, 'mortar': L.mortar, 'slate': roof, 'fillet': fillet, 'capping': fillet, 'clay': lambda p: (p.mix(p.noise(8, 7), (0.32, 0.12, 0.06), (0.46, 0.2, 0.11)), 0.9, 0.0, 0.0), 'dark': L.black, 'room': lambda p: ((0.018, 0.017, 0.016), 0.95, 0.0, 0.0), 'inner': lambda p: ((0.06, 0.055, 0.05), 0.95, 0.0, 0.0),
+    return m.done({'granite': stone, 'boulder': L.granite, 'mortar': bed, 'slate': roof, 'fillet': fillet, 'capping': fillet, 'clay': lambda p: (p.mix(p.noise(8, 7), (0.32, 0.12, 0.06), (0.46, 0.2, 0.11)), 0.9, 0.0, 0.0), 'dark': L.black, 'room': lambda p: ((0.018, 0.017, 0.016), 0.95, 0.0, 0.0), 'inner': lambda p: ((0.06, 0.055, 0.05), 0.95, 0.0, 0.0),
                    'silver': L.silver(0.5), 'stained': stained, 'oldwood': oldwood, 'newwood': L.silver(0.95), 'rust': L.rust, 'tarred': L.silver(0.22), 'greyblue': paint((0.22, 0.27, 0.28)), 'greenold': paint((0.022, 0.07, 0.05), 0.4), 'card': lambda p: ((0.6, 0.62, 0.62), 0.8, 0.0, 0.0), 'pane': L.pane, 'crate': lambda p: ((0.62, 0.025, 0.012), 0.45, 0.0, 0.0)})
 
 if __name__ == '__main__':
