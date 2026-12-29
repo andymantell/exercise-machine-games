@@ -71,7 +71,7 @@ export function karma(mesh, level) {
     const look = i ? STONE : RENDER, f = new Frame(...pick(A.at(0, -1.85, 0)), 0.22, 0.9755), front = [w.front[0] + 1.85, w.front[1]], b = [w.back[0] + 1.85, w.back[1]];
     bay(m, f, { ...w, front, back: b, look, holes: i === 0 ? [down(29.6, 30.5, 7.8, 9.3, { style: 'tall' }), down(31.4, 32.3, 7.8, 9.3, { style: 'tall' })] : i === 1 ? [down(35, 35.9, 8, 9.4, { style: 'tall' })] : [] });
     gable(m, f, { u: w.u1, way: 1, ridge: w.ridge, front, back: b, look });
-    if (!i) m.skylight(f, { u0: 27.4, u1: 28.7, mid: 0, ridge: w.ridge, o: front[0], y: front[1], from: 0.3, to: 0.47 });
+    if (!i) m.skylight(f, { u0: 26.55, u1: 27.65, mid: 0, ridge: w.ridge, o: front[0], y: front[1], from: 0.28, to: 0.45 });
   }
 
   // The north-west block: stone with a balcony at its end, then a rendered bay with two box windows, a chimney on the wall between.

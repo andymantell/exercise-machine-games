@@ -228,7 +228,7 @@ def flatten(o, make, size=1024, out='/tmp/close', reach=0.05):
     o.select_set(False); bpy.ops.export_scene.gltf(filepath=f'{out}/{name}_flat.glb', use_selection=True, export_yup=True, export_image_format='NONE', export_tangents=False); print(name, 'flat;', sum(len(p.vertices) - 2 for p in me.polygons), 'triangles')
 
 
-def picture(o, path, eye, to, lens=50, w=1200, h=750, samples=10, sun=(-0.55, -0.35, 0.6)):  # a quick look, in daylight on sand
+def picture(o, path, eye, to, lens=50, w=1200, h=750, samples=int(os.environ.get("SAMPLES", 10)), sun=(-0.55, -0.35, 0.6)):  # a quick look, in daylight on sand
     sc = bpy.context.scene; sc.render.engine = 'CYCLES'; sc.cycles.samples = samples; sc.cycles.use_denoising = True; sc.cycles.max_bounces = 5; sc.render.resolution_x, sc.render.resolution_y = w, h; sc.view_settings.view_transform = 'AgX'
     if not sc.world:
         sc.world = bpy.data.worlds.new('sky'); sc.world.use_nodes = True; b = next(n for n in sc.world.node_tree.nodes if n.type == 'BACKGROUND'); g = sc.world.node_tree.nodes.new('ShaderNodeTexCoord'); r = sc.world.node_tree.nodes.new('ShaderNodeMix'); r.data_type = 'RGBA'; z = sc.world.node_tree.nodes.new('ShaderNodeSeparateXYZ')
