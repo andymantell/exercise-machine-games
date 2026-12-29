@@ -19,7 +19,7 @@ of the paddle a minute, 1.3 m/s), which side of a ledge they go, how long they s
 there is no way out, and all four boats are on the sand.
 
 **Where they go** (`PLACES` in `kayakers.js`). Mostly they paddle in among the islands and round them, and rest afloat for two or three minutes on the way. The usual trips: among the Eastern Isles, round Great Ganilly and Nornour or
-round the Arthurs and between the Ganinicks; past Tean's west side into St Helen's Pool; and the ledges between St Martin's and St Mary's, all in turn or one alone (Parks, Moths, Pigs, Wra, Higher, and Guther's Island; places and names from
+round the Arthurs and past the Ganinicks; past Tean's west side into St Helen's Pool; and the ledges between St Martin's and St Mary's, all in turn or one alone (Parks, Moths, Pigs, Wra, Higher, and Guther's Island; places and names from
 OpenStreetMap). Less often they land: on Tean, on Great Ganilly or Little Arthur. Now and then, about one trip in eight, they go to Bar Point on St Mary's or Rushy Porth on Tresco. The routes and the landing beaches are judged, not known: over water deep enough,
 and sand that is not steep. The trips run in real time, so a turn round the Eastern Isles, 8 km, takes about an hour and three quarters.
 
