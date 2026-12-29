@@ -66,6 +66,13 @@ const SAPPHIRE = { helm: [-0.45, 1.12, 11.45 - 7.5, 0, 1], seats: [
   ...[[2.32, 3.58], [4.1, 5.15], [6.55, 7.62]].flatMap(([a, b]) => [0.63, 0.12, -0.42].flatMap((x) => [[x, 1.395, a + 0.2 - 7.5, Math.PI, 0], [x, 1.395, b - 0.2 - 7.5, 0, 0]])),
   ...[1.7, 5.74].flatMap((at) => [-0.85, -0.3, 0.3, 0.85].map((x) => [x, 1.43, at - 7.5, at < 3 ? 0 : Math.PI, 0])), ...[7.95, 8.5, 9.05].flatMap((at) => [[1.0, 1.41, at - 7.5, 1.57, 0], [-0.57, 1.41, at - 7.5, -1.57, 0]]),
 ] };
+// Britannia's: on her two thwarts, facing either way, along the seats down each side forward of the second, on the slatted one between them and round the engine's casing; the helmsman on his feet at the cuddy's bulkhead.
+// As seen in photographs of July 2008, where people sat on all of these but the casing
+const BRITANNIA = { helm: [0.36, 0.52, 11.25 - 7.165, 0, 1], seats: [
+  ...[-1.05, 0.65, 1.1].map((x) => [x, 1.02, 4.38 - 7.165, 0, 0]), ...[-1.2, -0.7, -0.2, 0.3].map((x) => [x, 1.02, 7.82 - 7.165, Math.PI, 0]),
+  ...[1, -1].flatMap((s) => [8.7, 9.2, 9.7, 10.2, 10.7].filter((at) => s < 0 || at < 10.6).map((at) => [(at < 10 ? 1.33 : 1.22) * s, 1.02, at - 7.165, -1.5 * s, 0])), ...[8.45, 9.0, 9.5].flatMap((at) => [[0.24, 1.02, at - 7.165, 1.57, 0], [-0.4, 1.02, at - 7.165, -1.57, 0]]),
+  ...[3.0, 3.5, 4.0, 4.9, 5.4, 5.85].flatMap((at) => [[0.06, 1.042, at - 7.165, 1.57, 0], [at < 4.5 ? -0.66 : -0.48, 1.042, at - 7.165, -1.57, 0]]),
+] };
 // Osprey's: on the benches down each side of her well and across her stern, facing in, and on the boxes down the middle, facing out; a few standing, some under the roof behind the wheelhouse; the helmsman at the wheel inside.
 // The benches are judged. She may carry ninety-three
 const OSPREY = { helm: [-0.45, 1.37, 11.1 - 7.4, 0, 1], seats: [
@@ -209,8 +216,12 @@ export const FERRIES = [
     model: { url: 'models/close/guidingstar-lite.glb', fine: 'models/close/guidingstar.glb' }, seats: GUIDINGSTAR, liveries: [
       { from: 1963, to: 1999, name: 'white, open', url: glb('guiding-star-1963') },
       { from: 2000, to: null, name: 'blue, white band' }] },
-  ferry('britannia', 'Britannia', 1944, 'for the Admiralty', STM, 1966, null, D(14.33, 3.4, 0.9), 'britannia',
-    [[1966, 1999, 'blue, red line', 'britannia-1967'], [2000, null, 'blue, white band, red line']], [SMBA, HISTORY, SIMPLON], ['dims.beam', 'dims.draught', 'liveries.0', 'liveries.1.from']),
+  { ...ferry('britannia', 'Britannia', 1944, 'for the Admiralty', STM, 1966, null, D(14.33, 3.9, 1.0), 'britannia', [], [SMBA, HISTORY, SIMPLON],
+    ['liveries.0', 'liveries.1.from', 'dims.beam: 3.9 m over her strakes, read from photographs', 'model: her seats aft, her wheel, what is under water, and all her fittings before 2000'],
+    'Drawn as in July 2008 from five photographs solved together. Her draught is from the marks painted on her: 0.7 m at the bow and 1.0 m at the stern. No photograph found shows her before 2000: the plain blue with a red line is a guess.'),
+    model: { url: 'models/close/britannia-lite.glb', fine: 'models/close/britannia.glb' }, seats: BRITANNIA, liveries: [
+      { from: 1966, to: 1999, name: 'blue, red line', url: 'models/close/britannia-old-lite.glb', fine: 'models/close/britannia-old.glb' },
+      { from: 2000, to: null, name: 'blue, white band, red line' }] },
   ferry('surprise', 'Surprise', 1949, null, STM, 1965, null, D(14.29, 3.45, 0.74), 'surprise',
     [[1965, 1987, 'red, white band', 'surprise-1966'], [1988, 2002, 'bright red, pale blue rail', 'surprise-1990s'], [2003, null, 'dark red, blue roof']],
     ['https://assets.publishing.service.gov.uk/media/595352efed915d0baf000074/MAIBInvReport14_2017.pdf', RACE('PUDDI_104'), RACE('HITCH_009'), SIMPLON], ['dims.beam', 'liveries.0', 'liveries.1.from', 'liveries.2.from'],
