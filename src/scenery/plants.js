@@ -142,6 +142,7 @@ function crown(kind, seed, detail) {
       for (let i = 0; i < t.position.count; i++) { p.push(t.position.getX(i), t.position.getY(i) + (kind === 1 ? 0.42 : 0.33), t.position.getZ(i)); n.push(t.normal.getX(i), 0, t.normal.getZ(i)); c.push(1.1, 0.75, 0.9); }
     }
   }
+  const size = kind === 3 || detail > 0 ? 1 : kind === 2 ? 1.09 : detail ? 1.1 : 1.04; for (let i = 0; i < p.length; i++) if (i % 3 !== 1) p[i] *= size; // as wide as the full one, or a plant would shrink as one moves off
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(n, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(c, 3));
   g.setAttribute('card', new THREE.Float32BufferAttribute(Array.from({ length: p.length / 3 }, (_, i) => cards[i] ?? 0), 1));
@@ -187,6 +188,11 @@ export async function createPlants(ctx, load) {
       instanceColor: { array: new Float32Array(rows.flatMap((r) => { const v = 0.8 + 0.5 * rand(r[1]); return rand(r[2]) < 0.3 ? [0.095 * v, 0.125 * v, 0.05 * v] : [0.05 * v, 0.085 * v, 0.032 * v]; })) } } }));
   const leafy = [...blocks, ...[...runs.values()].flatMap((m) => [[2, m.bush, m.tint], ['bloom', m.bloom, m.dark], ['wall', m.wall, m.shade]].map(([kind, place, tint]) => ({ kind, at: m.at, full: { instanceMatrix: { array: new Float32Array(place) }, instanceColor: { array: new Float32Array(tint) } } }))), ...beds];
   const early = leafy.filter((b) => b.name !== 'karma');
+  // Past the leaves' reach each has a lump as big as its coat of leaves was: without one only the dark middle was left, half the size, till the garden's own far version took over.
+  for (const b of beds) {
+    const { instanceMatrix: at, instanceColor: tint } = b.full; b.lump = new THREE.InstancedMesh(mid[2], many, at.array.length / 16);
+    b.lump.instanceMatrix = new THREE.InstancedBufferAttribute(at.array, 16); b.lump.instanceColor = new THREE.InstancedBufferAttribute(tint.array, 3); b.lump.computeBoundingSphere(); group.add(b.lump);
+  }
   // Far off, five blocks by five are drawn as one, to save draw calls, and farther still some of them are left out:
   // they are put in a mixed order, so that those left are spread about.
   const wide = new Map();
@@ -206,6 +212,7 @@ export async function createPlants(ctx, load) {
       close.update(camera.position, ctx.year < 1989 ? early : leafy, ctx.detail?.finer);
       const less = Math.min(1, ctx.detail?.finer ?? 1); // a slower machine has the coarser crowns nearer
       if (settled && settled.less === less && settled.p.distanceToSquared(camera.position) < 1) return; settled = { less, p: camera.position.clone() };
+      for (const b of beds) b.lump.visible = b.at.center.distanceTo(camera.position) - b.at.radius < 450 && !(ctx.year < 1989 && b.name === 'karma');
       others ??= group.children.filter((o) => !groups.some((g) => g.all === o || g.parts.some((b) => b.levels.includes(o)))); const on = [...others];
       for (const g of groups) {
         const off = Math.max(0, g.at.center.distanceTo(camera.position) - g.at.radius), whole = off > 450;
