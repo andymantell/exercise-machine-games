@@ -25,6 +25,7 @@ const CETEWAYO = 'https://www.wpgc.uk/cetewayo.html';
 
 const WHITE = '#ece9df', WOOD = '#a8713a', VARNISH = '#8a5427', PALE = '#d9d5c6', OAR = '#c08a4e', BLACK = '#17181a';
 const block = (text, colour, more) => ({ text, colour, face: 'block', height: 0.19, ...more });
+const roman = (text, colour, more) => ({ text, colour, face: 'roman', height: 0.215, from: 0.7, ...more });
 const serif = (text, colour, more) => ({ text, colour, face: 'serif', height: 0.21, ...more });
 
 function gig(g) {
@@ -43,11 +44,14 @@ export const GIGS = [
     id: 'dolphin', name: 'Dolphin', built: 1969, builder: 'Tom Chudleigh, St Mary\'s', island: "St Martin's",
     service: [{ from: 1969, to: null }],
     liveries: [
-      { from: 1969, to: null, boot: 0.07, colours: { hull: '#a9b0b1', bottom: '#4f9fd0', strake: '#2a5c98', inside: '#dfe6ea', rudder: '#b9c4ca' },
+      { from: 1969, to: 2011, boot: 0.07, colours: { hull: '#a9b0b1', bottom: '#4f9fd0', strake: '#2a5c98', inside: '#dfe6ea', rudder: '#b9c4ca' },
         name: block('DOLPHIN', '#f4f5f2', { shadow: '#5f97bd', gap: 2.1 }), transom: { left: 'DOLPHIN', right: 'SCILLY', colour: '#3c4a5c' },
         photos: ['CPGA_GKING_027', 'CPGA_PUDDI_227', 'CPGA_PUDDI_270', 'GIBS94_065', 'CPGA_GAGE_210'] },
+      { from: 2011, to: null, boot: 0.07, fender: '#eef0ee', colours: { hull: '#8794a0', bottom: '#1f62ad', strake: '#2475cf', inside: '#dfe6ea', rudder: '#8794a0' },
+        name: block('DOLPHIN', '#f4f5f2', { shadow: '#2f6fb5', height: 0.21, stroke: 1.35, gap: 2.35, from: 0.85 }), transom: { left: 'DOLPHIN', right: 'SCILLY', colour: '#f4f5f2' },
+        photos: ['six of Andy\'s own, not in the repo'] },
     ],
-    sources: [STMARTINS, PORTHS, CPGA], estimated: ['liveries before 1983 and after 2010'],
+    sources: [STMARTINS, PORTHS, CPGA], estimated: ['liveries before 1983', 'the year of the bluer paint (2010 has the old one)', 'her rudder and transom in it'],
     notes: 'The club and the Porths and Gigs project say 1969; the captions of the gig association\'s photographs say 1968. Silver grey in every colour photograph found, 1983 to 2010.',
   }),
   gig({
@@ -167,7 +171,8 @@ export const GIGS = [
     id: 'galatea', name: 'Galatea', built: 2001, builder: 'Ralph Bird, Devoran', island: "St Martin's",
     service: [{ from: 2001, to: null }],
     liveries: [
-      { from: 2001, to: null, boot: 0.06, colours: { hull: '#1d3f86', bottom: WHITE, strake: WHITE, rail: WHITE }, name: serif('GALATEA', '#f2f2ec'), photos: ['CPGA_FLE_015', 'CPGA_FLE_101'] },
+      { from: 2001, to: null, boot: 0.06, fender: '#23379b', colours: { hull: '#1b2f7a', bottom: WHITE, strake: WHITE, rail: WHITE, band: '#b98245', head: WHITE }, name: roman('GALATEA', '#f2f2ec'),
+        photos: ['CPGA_FLE_015', 'CPGA_FLE_101', 'six of Andy\'s own, not in the repo'] },
     ],
     sources: [STMARTINS, PORTHS, CPGA], estimated: ['liveries after 2016'],
     notes: 'Carries the transom of Queen (Peters, 1903), the last gig the Peters family built, which lay on St Martin\'s in 1954.',

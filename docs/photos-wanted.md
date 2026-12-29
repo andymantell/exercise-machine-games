@@ -130,7 +130,7 @@ those had their colours read off the 360s.
 | [ ] | F3 | **Vanguard** (St Martin's, late 1970s): any photo | not in the game |
 | [~] | F5 | **Southern Queen**, 1970s and 80s: side view, in colour. One of 1993 is found: dark hull, orange line, pale top strake | her looks and green paint are a guess |
 | [ ] | F6 | **Race days with the launches in shot**, 1960s and 70s | the launches of those years rest on very few photos |
-| [~] | F7 | **The Tresco jetboats.** Two yellow ones found, August 2015: one from the side, Cyclone from behind. Still wanted: Cyclone from the side, and photos of other years | not in the game |
+| [~] | F7 | **The Tresco jetboats.** Cyclone is done, from Andy's photograph and her sale advert. Still wanted: Hurricane and the later ones close to, and Cyclone before 2015 | Cyclone is in the game as she was in 2023; the others are not |
 
 ## The lifeboats
 
@@ -221,6 +221,7 @@ buildings. This table is written from it by `tools/photomap/report.mjs`, not by 
 - [ ] Alf Jenkins, *Gigs and Cutters of the Isles of Scilly* (1975): a copy to look things up in (gig histories, old race courses).
 - [ ] Which buoys and beacons stood in the 1980s and 90s, from memory or an old chart or almanac.
 - [ ] Voyager of St Martin's: her length (16.9 m by the photographs), when she went from navy to the lighter blue (between 2014 and 2017), and whether she still runs.
+- [ ] Dolphin: the year she went from pale silver grey to the bluer grey with big shadowed letters (after 2010).
 
 ## Where to look
 

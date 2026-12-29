@@ -8,7 +8,6 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { boat, boatsIn } from '/src/boats/catalogue.js';
 import { loadBoat } from '/src/boats/load.js';
-import { poseOars } from '/src/race/rowing.js';
 const q = new URLSearchParams(location.search), num = (k, d) => (q.has(k) ? q.get(k).split(',').map(Number) : d);
 const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
 renderer.setSize(innerWidth, innerHeight); renderer.setPixelRatio(devicePixelRatio);
@@ -25,7 +24,6 @@ const year = num('year', [2026])[0], list = q.has('fleet') ? boatsIn(year, ['gig
 let z = 0;
 for (const [i, b] of list.entries()) {
   const m = await loadBoat(b, year); m.position.set((i - (list.length - 1) / 2) * gap, 0, 0); scene.add(m);
-  if (q.has('phase')) poseOars(m, num('phase')[0], true, num('rudder', [0])[0]);
   if (q.has('nooars')) for (let n = 1; n <= 6; n++) m.getObjectByName(`oar_${n}`).visible = false;
 }
 camera.position.set(...num('eye', [11, 3, 7]));

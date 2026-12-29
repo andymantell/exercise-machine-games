@@ -24,7 +24,7 @@ part of it is. Andy grew up with these boats: Andy's word wins.
    **Voyager of St Martin's** (1996): no published size found; she measures 16.9 m by 5.5 m off photographs. She was navy
    in October 2002 and June 2014 and a lighter blue by June 2017; the year she was repainted, her first colour, and whether
    she still runs, are not known.
-4. **Not modelled yet, for want of good references:** Tresco's jetboats, Faldore II, and the
+4. **Not modelled yet, for want of good references:** Hurricane and Tresco's later jetboats, Faldore II, and the
    12-passenger boats of today (Sea Quest, Calypso, Crusader, Blue Hunter).
 
 ## Where the looks come from
@@ -40,6 +40,7 @@ Photographs were looked at, not copied: none are in the game or the repository.
 | Nemo, Gondolier, Lily of Laguna in the 1960s | a coloured postcard of the Old Quay, about 1960 |
 | Spirit of St Agnes | Geograph [3093886](https://www.geograph.org.uk/photo/3093886), [3442232](https://www.geograph.org.uk/photo/3442232), [3451714](https://www.geograph.org.uk/photo/3451714) and [6140099](https://www.geograph.org.uk/photo/6140099), and photographs on Flickr of 2003, 2012 and April 2026: her `sources` give the pages |
 | Voyager of St Martin's | two photographs Andy sent (June 2014, and one off Higher Town quay), Geograph [5441087](https://www.geograph.org.uk/photo/5441087) and [5446180](https://www.geograph.org.uk/photo/5446180) (June 2017), and [John Luxton's](https://www.flickr.com/photos/jhluxton/40766411973/) of October 2002 |
+| Cyclone | a photograph Andy sent; her sale advert of July 2023 (findafishingboat, ad-135471, five views); Geograph [3734605](https://www.geograph.org.uk/photo/3734605) and [1766306](https://www.geograph.org.uk/photo/1766306) |
 | Swordfish II | [scillyoldboatman.uk](https://www.scillyoldboatman.uk/) |
 | Black Swan, Firethorn | single photographs |
 
@@ -82,6 +83,10 @@ porch, and her colours before 2026. The ensign is from photographs of 2011 and 2
 Voyager of St Martin's is done the same way (`voyager.py`), from four photographs of 2002, 2014 and 2017: typically within
 3 cm of where they put each part. `navy.py` turns the baked blue into her earlier navy, so the two liveries are two sets
 of files. Judged: under water, the inside of her cabin, the deck's surface. Fenders hang where they did in June 2017.
+
+Cyclone, the Tresco jetboat (`cyclone.py`), 11.2 m by 3.9 m, is from Andy's photograph and four of her sale advert: typically
+within 2 cm. She is drawn as she was in July 2023. Before December 2015 she had older, darker tubes, and in 2007 and 2013 she
+was lettered Bryher Boat Services; neither is modelled. Judged: under water, and the inside of her cabin.
 
 There are two files. `model.url` is the light one, 16,000 triangles, drawn everywhere. `model.fine` is the whole boat,
 104,000 triangles, and takes its place within reach of the eye on a machine with power to spare (`src/boats/load.js`).
