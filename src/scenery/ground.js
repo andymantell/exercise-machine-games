@@ -4,6 +4,7 @@
 //   groundMaterial(env) -> Promise<MeshLambertMaterial>;  groundMaterial(env, false, scans) is physically based, with scanned sand, turf, tarmac and grit (scans.js), for machines with power to spare
 //    groundMaterial(env, true) is the same for loose stones (rocks.js)
 import * as THREE from 'three';
+import { GREENED } from '../app/air.js';
 import { mirror } from './close.js';
 import { pathShader, pathTextures } from './paths.js';
 import { WASH_GLSL } from '../sea/wash.js';
@@ -128,7 +129,7 @@ export async function groundMaterial(env, stones = false, scans = null) {
     Object.assign(s.uniforms, { uGround: { value: colour }, uKinds: { value: kinds }, uNoise: { value: noise }, uBed: { value: bed }, uTime: env.uniforms.uTime, uSkyHorizon: env.uniforms.uSkyHorizon, uSkyTop: env.uniforms.uSkyTop, uTide: env.uniforms.uTide, uSurge: env.uniforms.uSurge, uSurgeAt: env.uniforms.uSurgeAt, ...(stones ? {} : { uPathCells: { value: paths.cells }, uPaths: { value: paths.pieces } }) });
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nvarying vec3 vWorld;${stones ? '' : ' attribute vec4 under; varying vec4 vUnder;'}`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>\nvWorld = (modelMatrix * ${stones ? 'instanceMatrix * ' : ''}vec4(position, 1.0)).xyz;${stones ? '' : ' vUnder = under;'}`);
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>${FRAG}${WASH_GLSL}${scans ? SCAN : ''}${stones ? '' : `varying vec4 vUnder;${pathShader(paths.most)}`}`)
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>${FRAG}${GREENED}${WASH_GLSL}${scans ? SCAN : ''}${stones ? '' : `varying vec4 vUnder;${pathShader(paths.most)}`}`)
       .replace('#include <color_fragment>', `
         vec2 xz = vWorld.xz; float far = length(vWorld - cameraPosition);
         vec4 broad = texture2D(uNoise, xz * 0.0071), mid = texture2D(uNoise, xz * 0.031), close = texture2D(uNoise, xz * 0.17);
@@ -203,7 +204,7 @@ export async function groundMaterial(env, stones = false, scans = null) {
           else if (kind == 9.0) d *= 0.92 + 0.16 * close.a;
           else if (kind == 8.0) d *= 0.6 + 0.5 * close.b;
           else { d *= 0.82 + 0.36 * close.b * (0.6 + 0.8 * close.a); if (kind == 6.0) d *= vec3(2.0, 1.85, 1.35); bump = close.b * 0.1; } // mown turf is paler than the ground round it that the satellite's pixels mix in
-          c = mix(d, c, rock);
+          c = mix(greened(d, kind), c, rock);
         }
         ${stones ? '' : `if (kind > 3.5) { // roads and footpaths: where a footpath crosses bare rock it hardly shows
           vec3 path = pathAt(xz, (close.r - 0.5) * 1.2 + (close.b - 0.5) * 0.7 + (mid.b - 0.5) * 0.8, far * 0.0011);
