@@ -39,7 +39,10 @@ function leafMaterial(env, noise, instanced, reach) {
 
 // What shrubs and small trees are coloured like: silver-leaved ones (Olearia), dark waxy ones, and yellow-green ones, a few of a kind together. By eye from the
 // photograph off Cruthers Hill (P226); which grows where is not known.
+// Bramble and bracken grown through each other in one low dark cover, a little rust in it: the banks round St Martin's campsite (P817, P987). x and z from, x and z to.
+const SCRUB = [[1740, -6070, 1897, -6004], [1897, -6075, 1969, -6052], [1986, -6074, 2018, -6019]];
 export function shrub(x, z, n) {
+  if (SCRUB.some(([x0, z0, x1, z1]) => x > x0 && x < x1 && z > z0 && z < z1)) { const k = rand(Math.floor(x / 7) * 2.3 + Math.floor(z / 7) * 5.1) * 0.7 + rand(n) * 0.3; return k < 0.62 ? [0.036, 0.054, 0.021] : k < 0.84 ? [0.047, 0.064, 0.024] : [0.066, 0.056, 0.026]; }
   const t = 0.6 * rand(Math.floor(x / 9) * 3.1 + Math.floor(z / 9) * 7.7) + 0.4 * rand(n);
   return t < 0.45 ? [0.092, 0.125, 0.076] : t < 0.7 ? [0.042, 0.072, 0.028] : [0.055, 0.092, 0.027];
 }
@@ -170,7 +173,7 @@ export async function createPlants(ctx, load) {
     for (const i of list) {
       const x = d[i] / 2, z = d[i + 1] / 2, h = d[i + 3] / 10, r = d[i + 4] / 10;
       P.set(x, d[i + 2] / 10 - 0.5, z); Q.setFromAxisAngle(up, rand(i) * 6.28); const wide = kind === 3 ? 1.5 / r : 0.85 + 0.35 * rand(i + 3); S.set(r * 1.25 * wide, h * 1.02 + 0.5, r * 1.25 * (kind === 3 ? wide : 2.05 - wide)); M.compose(P, Q, S);
-      const v = 0.75 + 0.5 * rand(i + 9); const q = shrub(x, z, i); kind === 1 ? C.setRGB(0.043 * v, 0.066 * v, 0.033 * v) : kind === 2 || (kind === 0 && h < 6) ? C.setRGB(q[0] * v, q[1] * v, q[2] * v) : kind === 3 ? C.setRGB(0.13 * v, 0.18 * v, 0.08 * v) : C.setRGB(0.047 * v, 0.076 * v, 0.031 * v);
+      const v = 0.75 + 0.5 * rand(i + 9); const q = x > 1895.4 && x < 1898 && z > -6049 && z < -6019 ? [0.10, 0.060, 0.027] : shrub(x, z, i); /* rust-brown behind the lower field's wall at St Martin's campsite (P960) */ kind === 1 ? C.setRGB(0.043 * v, 0.066 * v, 0.033 * v) : kind === 2 || (kind === 0 && h < 6) ? C.setRGB(q[0] * v, q[1] * v, q[2] * v) : kind === 3 ? C.setRGB(0.13 * v, 0.18 * v, 0.08 * v) : C.setRGB(0.047 * v, 0.076 * v, 0.031 * v);
       full.setMatrixAt(k, M); full.setColorAt(k, C); k++;
     }
     full.computeBoundingSphere();

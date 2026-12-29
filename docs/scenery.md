@@ -370,7 +370,7 @@ The **campsite's path** is as an older photograph (P957) has it, two ruts worn t
 of the map's lane), and not the concrete of the 2010s; the entrance above it keeps its concrete. The hedge beside it is escallonia (`BLOOM` in `src/scenery/plants.js`), and the
 crop comes from `rows` in `gardens.json`. **Judged:** how far the crop ran to the north, and the marigolds' places. A short hedge across the path, in the
 laser survey, is left out (`GONE` in `plants.py`), since the photograph shows none. Trees younger than the survey are in `trees_traced.json`. A
-model with a wall of separate stones wants `STONES=1` for `mid.mjs`.
+model with a wall of separate stones wants `STONES=1` for `mid.mjs`. The toilet block, the barn and the stone shelter are such models too.
 
 **Middle Town** is from nine photographs (P291, P390, P714, P737, P747, P754, P755, P832, P833; 2010 to 2019), the map's outlines and the laser survey's roofs. The boarded shed and the glasshouse
 are good to about 25 cm. **Judged:** the shed's north end and west side, the granite house's north end, and everything indoors. The sign on the shop is left blank, as no photograph is sharp enough to read it.
@@ -458,3 +458,7 @@ Farther off, granite is drawn by `granite()` in `src/scenery/ground.js`: near pa
 way, upright on cliffs and crossing on tops. The pattern is **made up**; the colours, the dark foot, the golden lichen and the turf on ledges above about 20 m follow
 the photographs of Round Island and St Helen's. Boulders come in four shapes. Cobble beaches are round stones (`cobbles()`) within about 50 m. Which way a face lies
 is read from the mesh, not from screen derivatives of world position, which are too coarse 6 km from the map's middle and speckle.
+
+**Fields lower than the tide.** Both camping fields on St Martin's lie at 1.9 to 2.5 m, under a spring high water, behind dunes the sea does not cross. The sea is drawn wherever the
+land is lower than it, so `src/scenery/index.js` lays a `water_mask` sheet just over the water there (`dry`: x and z from, x and z to). Other hollows behind dunes need a row each,
+on ground above any tide all round.
