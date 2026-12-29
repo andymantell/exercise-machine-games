@@ -4,7 +4,7 @@
 //   groundMaterial(env) -> Promise<MeshLambertMaterial>;  groundMaterial(env, false, scans) is physically based, with scanned sand, turf, tarmac and grit (scans.js), for machines with power to spare
 //    groundMaterial(env, true) is the same for loose stones (rocks.js)
 import * as THREE from 'three';
-import { GREENED } from '../app/air.js';
+import { GREENED, LAWN } from '../app/air.js';
 import { mirror } from './close.js';
 import { pathShader, pathTextures } from './paths.js';
 import { WASH_GLSL } from '../sea/wash.js';
@@ -129,7 +129,7 @@ export async function groundMaterial(env, stones = false, scans = null) {
     Object.assign(s.uniforms, { uGround: { value: colour }, uKinds: { value: kinds }, uNoise: { value: noise }, uBed: { value: bed }, uTime: env.uniforms.uTime, uSkyHorizon: env.uniforms.uSkyHorizon, uSkyTop: env.uniforms.uSkyTop, uTide: env.uniforms.uTide, uSurge: env.uniforms.uSurge, uSurgeAt: env.uniforms.uSurgeAt, ...(stones ? {} : { uPathCells: { value: paths.cells }, uPaths: { value: paths.pieces } }) });
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nvarying vec3 vWorld;${stones ? '' : ' attribute vec4 under; varying vec4 vUnder;'}`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>\nvWorld = (modelMatrix * ${stones ? 'instanceMatrix * ' : ''}vec4(position, 1.0)).xyz;${stones ? '' : ' vUnder = under;'}`);
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>${FRAG}${GREENED}${WASH_GLSL}${scans ? SCAN : ''}${stones ? '' : `varying vec4 vUnder;${pathShader(paths.most)}`}`)
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>${FRAG}${GREENED}${LAWN}${WASH_GLSL}${scans ? SCAN : ''}${stones ? '' : `varying vec4 vUnder;${pathShader(paths.most)}`}`)
       .replace('#include <color_fragment>', `
         vec2 xz = vWorld.xz; float far = length(vWorld - cameraPosition);
         vec4 broad = texture2D(uNoise, xz * 0.0071), mid = texture2D(uNoise, xz * 0.031), close = texture2D(uNoise, xz * 0.17);
@@ -198,12 +198,15 @@ export async function groundMaterial(env, stones = false, scans = null) {
             d *= (0.6 + 0.8 * close.b) * mix(1.0, 0.4 + 1.15 * frond, leafy); d = mix(d, d * vec3(1.35, 1.1, 0.7), mix(smoothstep(0.45, 0.65, mid.r), 0.5, even) * 0.35);
             d *= mix(vec3(0.78, 0.98, 0.72), vec3(1.06, 1.05, 0.76), mix(smoothstep(0.45, 0.75, frond * 0.55 + mid.g * 0.45), 0.4, even)); bump = close.b * 0.45 + frond * 0.12 * leafy; }
           else if (kind == 13.0) { // bracken: waist-high fronds, pale at the tips over dark gaps, in drifts
-            float tip = smoothstep(0.25, 0.8, close.b * 0.7 + close.a * 0.3); d *= (0.45 + 1.0 * tip) * (0.85 + 0.35 * mix(mid.r, 0.5, even)); d = mix(d, d * vec3(1.45, 1.15, 0.8), mix(smoothstep(0.45, 0.7, mid.b), 0.4, even) * 0.3); d *= mix(1.0, 0.12 + 1.45 * frond, leafy); bump = tip * 0.6 + frond * 0.25 * leafy; }
+            float tip = smoothstep(0.25, 0.8, close.b * 0.7 + close.a * 0.3); d *= (0.45 + 1.0 * tip) * (0.85 + 0.35 * mix(mid.r, 0.5, even)); d = mix(d, d * vec3(1.45, 1.15, 0.8), mix(smoothstep(0.45, 0.7, mid.b), 0.4, even) * 0.3); d *= mix(1.0, 0.12 + 1.45 * frond, leafy); float off = smoothstep(90.0, 170.0, far); d *= mix(vec3(1.0), vec3(0.62, 0.70, 0.60) * (0.62 + 0.8 * smoothstep(0.35, 0.68, close.r * 0.5 + mid.b * 0.5)), off); bump = tip * mix(0.6, 1.1, off) + frond * 0.25 * leafy; /* past the last fronds: as dark as they are, in clumps */ }
           else if (kind == 14.0) { // marram on the dunes: straw-green tussocks with sand between
             float tuft = smoothstep(0.3, 0.6, close.b); d = mix(vec3(0.36, 0.31, 0.23) * (0.9 + 0.15 * close.a), mix(d * 1.1, vec3(0.074, 0.082, 0.02), 0.9) * (0.55 + 0.8 * close.b), max(tuft, 0.62 + 0.38 * mid.r)); bump = close.b * 0.5; }
           else if (kind == 9.0) d *= 0.92 + 0.16 * close.a;
           else if (kind == 8.0) d *= 0.6 + 0.5 * close.b;
-          else { d *= 0.82 + 0.36 * close.b * (0.6 + 0.8 * close.a); if (kind == 6.0) d = mix(d, vec3(0.088, 0.106, 0.038) * (0.8 + 0.4 * close.b), smoothstep(0.13, 0.2, d.g)) * vec3(2.0, 1.85, 1.35); /* sand's colour from the next dot of the picture would make it yellow */ bump = close.b * 0.1; } // mown turf is paler than the ground round it that the satellite's pixels mix in
+          else if (kind == 16.0) { d = worn(broad, mid, close); bump = close.b * 0.25; }
+          else if (kind == 6.0) { d = lawn(d, xz, broad, mid, close, far); bump = close.b * 0.1; float drift = daisies(broad, mid, close); // daisies: white dots two to the hand close to, a pale bloom from farther off
+            if (drift > 0.0) { vec2 q = xz * 13.0, w = floor(q), at_ = fract(sin(vec2(dot(w, vec2(127.1, 311.7)), dot(w, vec2(269.5, 183.3)))) * 43758.5453); float dot_ = 1.0 - smoothstep(0.08, 0.13, length(fract(q) - 0.2 - 0.6 * at_)), some = step(1.0 - 0.6 * drift, fract(at_.x * 57.0 + at_.y * 31.0)); d = mix(d, vec3(0.62, 0.62, 0.58), mix(dot_ * some, 0.016 * drift, smoothstep(9.0, 26.0, far))); } }
+          else { d *= 0.82 + 0.36 * close.b * (0.6 + 0.8 * close.a); bump = close.b * 0.1; }
           c = mix(greened(d, kind), c, rock);
         }
         ${stones ? '' : `if (kind > 3.5) { // roads and footpaths: where a footpath crosses bare rock it hardly shows
@@ -216,7 +219,7 @@ export async function groundMaterial(env, stones = false, scans = null) {
               float way = pathWay.x + (close.b - 0.5) * 0.05, deep = path.y == 8.0 ? smoothstep(0.0, 1.6, pathWay.y + (mid.r - 0.5) * 1.2) * (1.0 - smoothstep(0.75, 1.0, path.z)) : 0.0, pitch = path.y == 8.0 ? 0.085 : 0.055, show = 1.0 - smoothstep(0.15, 0.6, far * 0.0011 / pitch);
               float rib = abs(fract(way / pitch + 0.5 * mid.b + 0.5 * close.r) - 0.5) * 2.0, worn_ = mix(smoothstep(0.35, 0.7, close.a * 0.5 + mid.g * 0.5) * 0.2, 0.5 * smoothstep(0.25, 0.55, close.a * 0.5 + mid.g * 0.5), deep);
               slabbed = vec3(0.24, 0.233, 0.215) * (0.76 + 0.14 * close.a + 0.18 * mid.b + 0.16 * broad.r) * (1.0 - worn_ * mix(0.45, smoothstep(0.35, 0.75, rib), show));
-              float bay = min(fract(pathWay.x / 3.6), 1.0 - fract(pathWay.x / 3.6)) * 3.6, joint = 1.0 - smoothstep(0.012, 0.02 + 0.03 * close.b, bay + max(0.0, far * 0.0011 - 0.02)), px = max(far * 0.0011, 0.002), crack = (1.0 - smoothstep(0.004, 0.012 + px, abs(mid.r - 0.5 + 0.03 * (close.b - 0.5)) * px / max(length(vec2(dFdx(mid.r), dFdy(mid.r))), 1e-5))) * smoothstep(0.55, 0.7, broad.g) * (1.0 - smoothstep(8.0, 30.0, far));
+              float bay = min(fract(pathWay.x / 3.6), 1.0 - fract(pathWay.x / 3.6)) * 3.6, joint = 1.0 - smoothstep(0.012, 0.02 + 0.03 * close.b, bay + max(0.0, far * 0.0011 - 0.02)), px = max(far * 0.0011, 0.002), run_ = pathWay.x / 7.3 + 0.55 * (mid.r - 0.5) + 0.05 * (close.g - 0.5) + 0.09 * path.z, crack = (1.0 - smoothstep(0.004, 0.012 + px, abs(fract(run_) - 0.5) * px / max(length(vec2(dFdx(run_), dFdy(run_))), 1e-5))) * smoothstep(0.42, 0.56, broad.g * 0.6 + mid.b * 0.4) * (1.0 - smoothstep(8.0, 30.0, far));
               slabbed = mix(slabbed, mix(vec3(0.07, 0.062, 0.045), vec3(0.085, 0.10, 0.03), smoothstep(0.4, 0.6, mid.g)), (joint * step(path.y, 7.0) * (0.12 + 0.6 * smoothstep(0.35, 0.6, close.g * 0.5 + mid.r * 0.5)))); slabbed *= 1.0 - 0.5 * crack;
               slabbed *= mix(1.0, 0.55, smoothstep(0.74, 1.0, path.z + (close.b - 0.5) * 0.3)); slabbed *= 1.0 - 0.18 * smoothstep(0.5, 0.75, broad.b * 0.5 + mid.r * 0.5); // damp and dirt in blotches
               if (path.y == 9.0) { lost = smoothstep(-0.12, 0.12, pathWay.x / 5.2 - 0.55 + (mid.r - 0.5) * 1.1 + (close.b - 0.5) * 0.8 - 0.25 * (1.0 - path.z)); slabbed = mix(slabbed, vec3(0.40, 0.35, 0.27) * (0.80 + 0.16 * close.a + 0.12 * mid.r), lost); } // going under the sand of a track
