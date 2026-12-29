@@ -3,7 +3,7 @@
 // 3D view that Andy lined the whole photo up with { eye, angle }, shot what the file says of the camera (camera.js) (docs/photo-map.md)
 // and links/<photo>_<thing> { photo, thing, label, x, y, note, at }, x and y as fractions of the photo's width and height,
 // covers/<photo>, the buildings each lined-up photo shows, worked out by covers.py (covers.js),
-// and comments/<id>, conversations with Claude (comments.js). The 3D view is world.js.
+// comments/<id>, conversations with Claude (comments.js), and reviews/<id>, the places waiting for Andy to look over (reviews.js). The 3D view is world.js.
 import './squeezed.js';
 import { crop, turnBack, twinOf, wantK } from './marks.js';
 import { BEACHES, ISLANDS } from './beaches.js';
@@ -11,6 +11,8 @@ import { angleOf, holds, levelWords, paneAngle, photoAngle, readCamera, seaOf, t
 import { createComments } from './comments.js';
 import { gather, reach, sidesOf, tally, words } from './covers.js';
 import { readPlace } from './places.js';
+import { createReviews } from './reviews.js';
+import { NUMBERS, PHOTOS, whole } from './whole.js';
 {
 const $ = (id) => document.getElementById(id);
 const make = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
@@ -328,6 +330,28 @@ const talk = createComments({
   },
 });
 
+// ---- the tabs of the front pane; the one last used comes up again
+const TABS = ['photos', 'review', 'missing', 'worst'];
+function tab(name) { if (!TABS.includes(name)) name = TABS[0]; for (const t of TABS) { const on = t === name; $(`p-${t}`).hidden = !on; $(`tab-${t}`).setAttribute('aria-selected', on); $(`tab-${t}`).tabIndex = on ? 0 : -1; } kept('tab', name); }
+for (const t of TABS) $(`tab-${t}`).onclick = () => tab(t);
+$('tabs').addEventListener('keydown', (e) => { const i = TABS.findIndex((t) => e.target.id === `tab-${t}`), to = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: TABS.length - 1 }[e.key]; if (i < 0 || to === undefined) return; e.preventDefault(); e.stopPropagation(); const t = TABS.at(to % TABS.length); tab(t); $(`tab-${t}`).focus(); });
+tab(kept('tab'));
+// How many wait for Andy: places to review, and comments Claude has answered.
+function toSee() { const n = reviews.waiting + talk.open.filter((c) => talk.stateOf(c) === 'look').length; $('tab-review').replaceChildren('Review', n ? make('i', { textContent: n }) : ''); $('none').hidden = !$('reviews').hidden || !$('comments').hidden; }
+
+// ---- the review queue. A photo opened from it has the model beside it, and Back goes to the place again.
+const reviews = createReviews({
+  photos, comments: talk, say: (s) => toast(s), moved: () => named(), counted: () => toSee(), closed: () => tab('review'),
+  caption: (id) => { const p = photos.get(id), n = talk.onPhoto(id).filter((o) => o.state !== 'done').length; return [num(p), p.year || yearOf(p) || '', linedWords(p) || PLACED[placedOf(p)].toLowerCase(), n && `${n} comment${n > 1 ? 's' : ''}`].filter(Boolean).join(', '); },
+  leave: () => { if (cur) show(null); if (talk.shown()) talk.close(); },
+  openPhoto: (id, ids, r) => { walking = { ids, what: `for ${r.title}`, review: r.id }; open(id); },
+  async visit(r, asked) { // the 3D view by itself only where it is up already or there is power for it, as it is a lot to load
+    const own = (r.things || []).map(thing).filter(Boolean), at = r.eye?.length === 6 ? r.eye : null; if (!own.length && !at) return; if (!map) return;
+    if (!shown && (asked || world || !matchMedia('(pointer:coarse)').matches)) { await three(true, null); if (reviews.at !== r.id) return; }
+    choose(null); if (own.length) flyTo(own, 45); else fly(at[3] - 80, at[5] - 80, at[3] + 80, at[5] + 80); if (at && shown && world) world.stand(at);
+  },
+});
+
 // ---- the 3D view
 let world = null, shown = false, making = null, pinned = false, panned = true;
 const pins3 = () => world?.show([...(pinned ? map.things.filter((t) => t.h).map((t) => [t.i, gradeOf(t)]) : []), ...new Set(talk.open.map((c) => c.thing).filter(Boolean))].map((x) => (Array.isArray(x) ? x : [x, 'wrong'])));
@@ -610,7 +634,7 @@ $('helps').onclick = () => { const ids = list().filter(([, p]) => needsHelp(p)).
 $('usedby').onchange = () => home();
 $('more').onclick = () => { many += 30; worst(); };
 function home() {
-  if (!map) return; worst(); const sum = (f) => map.areas.reduce((n, a) => n + f(a), 0), all = sum((a) => a.all), got = sum((a) => a.got), part = sum((a) => a.part);
+  if (!map) return; worst(); reviews.draw(); toSee(); const sum = (f) => map.areas.reduce((n, a) => n + f(a), 0), all = sum((a) => a.all), got = sum((a) => a.got), part = sum((a) => a.part);
   const bare = map.things.filter((t) => t.s >= SEEN && reach(covered.get(t.i)) === 'clear' && sidesOf(t, covered.get(t.i)).none.length).length;
   $('total').textContent = `${(all - got - part).toLocaleString()} buildings are in no photo yet`;
   $('sub').textContent = `Of the ${all.toLocaleString()} that can be seen from a boat within about 1.5 km, ${got.toLocaleString()} have a wall clear enough in a photo to read its windows, though ${bare.toLocaleString()} of those have a side nobody has. Another ${part.toLocaleString()} show only their colours or roof, or were read off a 360. Worked out from where each photo was taken.`;
@@ -640,7 +664,7 @@ const walk = () => { const some = walking?.ids.filter((id) => photos.has(id)); i
 function info() {
   const p = photos.get(cur); if (!p) return; const all = of(cur), ids = walk(), at = ids.indexOf(cur), n = all.length; said();
   $('where').replaceChildren(make('b', { textContent: num(p) }), ` (${at + 1} of ${ids.length}${walking ? ` ${walking.what}` : ''})`); $('prev').disabled = at <= 0; $('next').disabled = at >= ids.length - 1; $('undo').disabled = !undos.length;
-  $('lined').hidden = !p.view || laid === cur; $('holds').textContent = holds(p); $('used').textContent = `${USED[usedOf(p)]}${usedOf(p) === 'none' ? ': its detail is not in the model.' : '.'}${p.left ? ` Still to take: ${p.left}` : ''}`; $('extras').textContent = `${EXTRAS[extrasOf(p)]}${p.seen ? `: ${p.seen}` : '.'}`; $('ask').hidden = !needsHelp(p); $('ask').textContent = needsHelp(p) ? p.ask : ''; $('tide').textContent = tideWords(p); $('tide').hidden = !p.taken && !p.show?.tide; const wait = placedOf(p) === 'wait'; $('doing').hidden = !wait && !byAndy(p) && (!p.status || p.status === 'Lined up.'); $('doing').textContent = wait ? 'Waiting to be lined up. Claude does this before building what it shows, or you can line it up roughly now.' : byAndy(p) ? 'Your rough line-up. Claude has not fitted it exactly yet.' : p.status ? `Claude: ${p.status}` : '';
+  $('back').textContent = walking?.review ? 'Back to the review' : 'All photos'; $('lined').hidden = !p.view || laid === cur; $('holds').textContent = holds(p); $('used').textContent = `${USED[usedOf(p)]}${usedOf(p) === 'none' ? ': its detail is not in the model.' : '.'}${p.left ? ` Still to take: ${p.left}` : ''}`; $('extras').textContent = `${EXTRAS[extrasOf(p)]}${p.seen ? `: ${p.seen}` : '.'}`; $('ask').hidden = !needsHelp(p); $('ask').textContent = needsHelp(p) ? p.ask : ''; $('tide').textContent = tideWords(p); $('tide').hidden = !p.taken && !p.show?.tide; const wait = placedOf(p) === 'wait'; $('doing').hidden = !wait && !byAndy(p) && (!p.status || p.status === 'Lined up.'); $('doing').textContent = wait ? 'Waiting to be lined up. Claude does this before building what it shows, or you can line it up roughly now.' : byAndy(p) ? 'Your rough line-up. Claude has not fitted it exactly yet.' : p.status ? `Claude: ${p.status}` : '';
   $('sum').textContent = `${p.year || yearOf(p) ? `${p.year || yearOf(p)}. ` : ''}${shows(cur) || (n ? `${n} matched` : 'Year, notes and credit')}`;
   for (const f of ['year', 'note', 'credit', 'link']) if (document.activeElement !== $(f)) $(f).value = p[f] || '';
   const from = /^https?:\/\/\S+$/i.test(p.link || '') ? p.link : ''; $('source').hidden = !from; if (from) { $('source').href = from; $('source').textContent = `Open where it came from (${new URL(from).hostname})`; }
@@ -656,7 +680,7 @@ for (const f of ['year', 'note', 'credit', 'link']) $(f).addEventListener('chang
 function changed() { photosAt = null; follow(); sortThings(); pins3(); hang3(); if (cur && !photos.has(cur)) return show(null); if (cur) { info(); pins(); } else home(); if (sel) card(); draw(); }
 function show(id) {
   if (cur !== id) { undos = []; wait = null; active = null; talk.leave(id); mark(false); }
-  cur = id; sel = null; lay(null); $('photo').hidden = !id; $('home').hidden = !!id; $('del').textContent = 'Delete this photo'; armed = false;
+  reviews.hide(); cur = id; sel = null; lay(null); $('photo').hidden = !id; $('home').hidden = !!id; $('del').textContent = 'Delete this photo'; armed = false;
   named(); card(); rings(); if (!id) { home(); draw(); return; }
   $('info').open = innerWidth > 760; pic.src = blob(photos.get(id).asset); info(); hint(); fit();
 }
@@ -719,7 +743,7 @@ addEventListener('drop', (e) => { e.preventDefault(); $('side').classList.remove
 
 // ---- the rest of the buttons
 $('in').onclick = () => zoom(1.7); $('out').onclick = () => zoom(1 / 1.7); $('spot').onclick = () => spot(!spotting);
-$('back').onclick = () => show(null); $('undo').onclick = undo;
+$('back').onclick = () => { const r = walking?.review; show(null); if (r) reviews.show(r, true); }; $('undo').onclick = undo;
 const turn = (n) => { const ids = walk(), to = ids[ids.indexOf(cur) + n]; if (to) open(to); }; $('prev').onclick = () => turn(-1); $('next').onclick = () => turn(1);
 addEventListener('keydown', (e) => {
   if (/INPUT|TEXTAREA/.test(e.target.tagName)) return;
@@ -754,18 +778,20 @@ async function connect() {
   if (!db) { clearTimeout(slow); for (const b of ['add', 'add2']) $(b).disabled = true; return toast('Photos cannot be saved in this view. Open the page on claude.ai, signed in.', true); }
   const due = new Set([photos, links]); const got = (into) => (snap) => { into.clear(); for (const d of snap.docs) into.set(d.id, into === links ? { ...d.data(), id: d.id } : d.data()); if (!snap.metadata.fromCache && due.delete(into) && !due.size) { ready = true; clearTimeout(slow); $('toast').hidden = !busy; } if (!pinDrag) changed(); arrive(); };
   const lost = (e) => { clearTimeout(slow); ready = false; toast(`The connection to your photos was lost (${e.code}). Reload the page to carry on.`, true); };
-  db.collection('photos').onSnapshot(got(photos), lost); db.collection('links').onSnapshot(got(links), lost);
-  db.collection('covers').onSnapshot((snap) => { covers.clear(); for (const d of snap.docs) covers.set(d.id, d.data()); changed(); }, lost);
+  const full = () => toast('There are more photos or links than the page can read at once, so some are missing. Tell Claude.', true);
+  whole(db.collection('photos'), 'no', NUMBERS, got(photos), lost, full); whole(db.collection('links'), 'photo', PHOTOS, got(links), lost, full);
+  whole(db.collection('covers'), 'no', NUMBERS, (snap) => { covers.clear(); for (const d of snap.docs) covers.set(d.id, d.data()); changed(); }, lost, full);
+  reviews.listen(db);
   db.collection('wants').onSnapshot((snap) => { wants.clear(); for (const d of snap.docs) wants.set(d.id, d.data()); waiting(); }, lost);
 }
 
-// A link into the page: #P208 opens that photo, #w232699768 or #quay-new-grimsby-quay finds that building or place. The address keeps up with the photo that is open.
+// A link into the page: #P208 opens that photo, #review-par-beach that place in the review queue, #w232699768 or #quay-new-grimsby-quay finds that building or place. The address keeps up with the photo that is open.
 let went = false;
 function follows() {
-  const h = decodeURIComponent(location.hash.slice(1)), [id] = [...photos].find(([, p]) => num(p) === h.toUpperCase()) || [], t = things.get(h) || things.get(h.replace('-', ':'));
+  const h = decodeURIComponent(location.hash.slice(1)); if (h.startsWith('review-')) { if (reviews.at !== h.slice(7)) reviews.show(h.slice(7)); return; } const [id] = [...photos].find(([, p]) => num(p) === h.toUpperCase()) || [], t = things.get(h) || things.get(h.replace('-', ':'));
   if (id) { if (id !== cur) openAt(id); } else if (t) { show(null); flyTo([t], 70); choose(t.i); } else if (h) toast('That link is to something the map does not hold.');
 }
-const named = () => { const h = cur ? `#${num(photos.get(cur))}` : sel && !sel.startsWith('spot:') ? `#${sel.replace(':', '-')}` : ''; if (went && location.hash !== h) history.replaceState(null, '', h || location.pathname + location.search); };
+const named = () => { const h = reviews.at ? `#review-${reviews.at}` : cur ? `#${num(photos.get(cur))}` : sel && !sel.startsWith('spot:') ? `#${sel.replace(':', '-')}` : ''; if (went && location.hash !== h) history.replaceState(null, '', h || location.pathname + location.search); };
 const arrive = async () => { if (went || !ready || !map) return; went = true; await back(); if (location.hash) follows(); };
 addEventListener('hashchange', follows);
 
@@ -779,6 +805,6 @@ async function back() {
 let stood = '';
 function stay() { if (shown && !world) return; const now = { shown, eye: world ? world.where() : kept('place')?.eye }, s = JSON.stringify(now); if (s !== stood) { stood = s; kept('place', now); } }
 document.fonts?.ready.then(draw);
-loadMap().catch(() => { $('total').textContent = 'The map did not load. Reload the page to try again.'; });
+loadMap().catch(() => { $('total').textContent = 'The map did not load. Reload the page to try again.'; toast($('total').textContent, true); });
 connect().catch(failed);
 }

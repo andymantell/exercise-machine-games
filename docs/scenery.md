@@ -301,9 +301,11 @@ occlusion with roughness and metal. The colours and shapes are read from one pho
 | `building.py` | parts any building can use: walls of real stones on mortar, boarding, corrugated roofs |
 | `hut.py`, `sheds.py`, `boats.py`, `kayak.py`, `skip.py`, `yard.py`, `trolley.py` (the gigs' launching trolley, from Andy's photograph P784, which also gave the place it stands) | the models |
 | `toilets.py`, `campsite.py` | St Martin's campsite: the toilet block, the old sign, the small sign, the boulders along the drive |
+| `dinghies.py`, `earthcliff.py` | the beach below St Martin's campsite: a Laser with her sail up and with it rolled, a small dinghy with her sail wound round the mast, a board; the cliff of orange earth, in lengths of 10 m that do for any such shore |
 | `barn.py`, `store.py` | St Martin's: the granite barn and boarded shed by the road above the campsite; the boats, sheet and timber laid up beside the toilet block |
-| `tractor.py`, `ford.py`, `bags.py` | two tractors and a trailer of campers' bags on St Martin's ([tractors.md](tractors.md)). Panes to see through go in `NAME_glass.json`, which `pack.mjs` adds as tinted glass |
+| `tractor.py`, `ford.py`, `bags.py`, `fergie.py`, `carts.py` | three tractors, three trailers and the campers' bags on St Martin's ([tractors.md](tractors.md)). Panes to see through go in `NAME_glass.json`, which `pack.mjs` adds as tinted glass |
 | `kayaks.py` | the four kayaks off the campsite beach, with their paddlers ([kayakers.md](kayakers.md)) |
+| `heads.py`, `heads.mjs` | the kayakers' heads, hair, hats and sunglasses ([kayakers.md](kayakers.md)); a way to make any person's face |
 | `gear.py` | fishing gear for any yard or quay: creel, tub, bucket, trough, float, rope, sacks, mooring block, timber, sea kayak, fuel can, ivy for the foot of any wall (its shape made up), hung rope, lettered float, and the old punt sunk in the grass (its lie fitted to the photograph's edges within a pixel; what is buried is judged). It says if any face is inside out |
 | `rest.mjs` | how each thing in `PLACES` lies on the 1 m ground, written to `made/rests.gen.js`. Run it after moving anything; a test says when it is out of date |
 | `pictures.py`, `pack.mjs` | the packing: `NAME.glb` in full, and `NAME-lite.glb` simplified from it to about 5,000 triangles with colours in its corners |
@@ -322,6 +324,11 @@ the committed `cover.png` and `ground.webp`, or the colour goes on twice.
 The **barn and shed** by the road (`barn.py`) were solved from P729 with the laser survey; their front and the barn's south end are read from it, their backs and the shed's far end are judged. New kit parts: `Wall.blocks` (roughly squared stone with small stones packed between and dressed corners), `Wall.boards`
 with every other board on top, `slanted` boards for doors, `light` (a sash that can hang open), `strap` hinges and `pantiles`. The trees behind them are younger than the laser survey: `trees_traced.json` lists trees placed by eye, and `plants.py` adds them last.
 The **boats laid up beside the toilet block** (`store.py`, `LAID` in `close.js`) were solved from P777, the near ones within about half a metre, the far ones within a metre or two. A model with a part painted pure green (0, 0.7, 0) has that part given another colour where it is placed (`dye`).
+The **beach below the campsite** follows photographs of about 2004 to 2015 (P778, P953, P954). The boats lie across the sand as in P778 (`BEACHED`, `BESIDE`); that photograph's camera is judged from
+the boats' own lengths, so they are good to about a metre near it and several further off, and their place along the beach to some 20 m. The two inflatables, bags and nets in it are left out as things of the day, and so
+are the makers' names. The earth cliff (`CLIFF`) stands on the step in the laser survey; the photograph shows its southern 30 m, the rest is **judged** to be the same. `gone` in `trees_traced.json` takes
+away the bushes the survey's step was taken for.
+
 The **campsite's path** is as an older photograph (P957) has it, two ruts worn to sand (kind 7 in `paths.py`; a traced path marked `instead` also takes the place
 of the map's lane), and not the concrete of the 2010s; the entrance above it keeps its concrete. The hedge beside it is escallonia (`BLOOM` in `src/scenery/plants.js`), and the
 crop comes from `rows` in `gardens.json`. **Judged:** how far the crop ran to the north, and the marigolds' places. A short hedge across the path, in the

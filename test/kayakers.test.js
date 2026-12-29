@@ -2,6 +2,9 @@ import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
+import { NodeIO } from '@gltf-transform/core';
+import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
+import { MeshoptDecoder } from 'meshoptimizer';
 import * as THREE from 'three';
 import { COURSES, Course } from '../src/race/courses.js';
 import { Heights } from '../src/scilly/heights.js';
@@ -49,5 +52,19 @@ test('they can cross to Tean, keeping out of the moorings, and leave the boats a
     const way = crossing(at, level); assert.ok(way, `a way at ${level}`);
     for (const [x, z] of way) { assert.ok(level - at(x, z) > 0.15, `${(level - at(x, z)).toFixed(2)} m at ${x.toFixed(0)}, ${z.toFixed(0)}, tide ${level}`); assert.ok(Math.hypot(x - 1400, z + 6050) > 250); }
     const [x, z] = hauled(at, level); assert.ok(at(x, z) > level + 0.1 && at(x, z) < level + 2.2, `${at(x, z).toFixed(1)} at ${level}`);
+  }
+});
+
+test('nobody\'s hat is in front of their face, and the paddle never touches it', async () => {
+  await MeshoptDecoder.ready; const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.decoder': MeshoptDecoder }), v = new THREE.Vector3(), m = new THREE.Matrix4();
+  for (const who of Object.keys(PEOPLE)) for (const kind of ['', '-lite']) {
+    const doc = await io.read(new URL(`../public/models/close/head-${who}${kind}.glb`, import.meta.url).pathname), node = doc.getRoot().listNodes().find((n) => n.getMesh()), at = node.getMesh().listPrimitives()[0].getAttribute('POSITION'), points = []; m.fromArray(node.getWorldMatrix());
+    for (let i = 0; i < at.getCount(); i++) points.push(v.fromArray(at.getElement(i, [])).applyMatrix4(m).clone());
+    // Seen from in front and from 15 degrees above, the eyes (0.132 up, 0.075 forward) are clear of anything ahead of them. Sunglasses are nearer than 3 cm.
+    for (const p of points) { const ahead = p.z - 0.075; assert.ok(ahead < 0.045 || Math.abs(p.x) > 0.045 || p.y - 0.132 > ahead * Math.tan(0.26) || p.y < 0.12, `${who}${kind}: ${p.toArray().map((q) => q.toFixed(3))}`); }
+    if (kind) for (const [name, k] of Object.entries(KAYAKS)) {
+      const p = new Paddler({ ...PEOPLE[who], deck: '#000', paddle: PADDLES[k.paddle] }, { x: k.hips[0], y: k.hips[1], water: FIT[name].sits, rim: FIT[name].rim, feet: k.feet }), a = new THREE.Vector3(), b = new THREE.Vector3(), line = new THREE.Line3(), near = new THREE.Vector3();
+      for (let t = 0; t < 24; t++) { p.pose((t / 24) * Math.PI * 2, 1); const d = a.copy(p.tips[0]).sub(p.tips[1]).normalize(); line.set(b.copy(p.tips[1]).addScaledVector(d, -0.2), a.copy(p.tips[0]).addScaledVector(d, 0.2)); let least = 9; for (const q of points) { v.copy(q).applyMatrix4(p.head.matrix); least = Math.min(least, line.closestPointToPoint(v, true, near).distanceTo(v)); } assert.ok(least > 0.11, `${who} in the ${name}, stroke ${t}: ${least.toFixed(3)} m`); } // a blade is 0.1 either side
+    }
   }
 });

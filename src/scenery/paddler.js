@@ -1,10 +1,11 @@
-// A person sitting in a kayak and paddling it: the gig crews' body parts (race/figure.js) with a buoyancy aid, a hat, a spraydeck and a paddle, all one skinned mesh,
-// so each paddler costs three draws. Nobody in particular: sizes, dress and the stroke are judged (docs/kayakers.md).
+// A person sitting in a kayak and paddling it: the gig crews' body parts (race/figure.js) with a buoyancy aid, a spraydeck and a paddle, all one skinned mesh, and a head with its
+// hair and hat, which is a model (tools/close/heads.py) for kayakers.js to load into `head`. Nobody in particular: sizes, dress and the stroke are judged (docs/kayakers.md).
 //
 // The kayak's axes: x from her stern to her bow, y up from her keel, z to starboard.  new Paddler(look, seat).pose(turn, effort) with turn the stroke's phase in radians.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { BODY, ball, figureParts, rings, tint } from '../race/figure.js';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { BODY, figureParts, rings, tint } from '../race/figure.js';
 import { figureMaterial } from '../race/figure-look.js';
 
 const SHAFT = 1.02, GRIP = 0.33, SWEEP = 0.72; // m from the middle of the paddle to a tip, and to a hand; radians it swings each way
@@ -21,7 +22,7 @@ const strap = (points, wide, thick = 0.012) => { // a flat band along points, it
   for (let i = 0; i <= 12; i++) { const p = at.getPointAt(i / 12); at.getTangentAt(i / 12, t); n.crossVectors(SIDE, t).normalize(); rows.push([[-1, -1], [1, -1], [1, 1], [-1, 1], [-1, -1]].map(([a, b]) => [p.x + (a * wide) / 2, p.y + n.y * b * thick / 2, p.z + n.z * b * thick / 2])); }
   return twoSided(sheet(rows));
 };
-const block = (w, h, d, x, y, z) => tint(new THREE.SphereGeometry(1, 14, 10).scale(1, 1, 1), 1).applyMatrix4(new THREE.Matrix4().makeScale(w / 2, h / 2, d / 2)).translate(x, y, z);
+const block = (w, h, d, x, y, z) => { const g = new RoundedBoxGeometry(w, h, d, 2, 0.012).toNonIndexed(); g.setIndex([...Array(g.attributes.position.count).keys()]); return tint(g, 1).translate(x, y, z); };
 
 // One blade, its middle line along +x from `from` to the tip, dished, its face to -z. `cut` slants the tip, as on a touring paddle.
 function blade(from, wide, cut) {
@@ -43,25 +44,11 @@ function paddle({ feather, mark }) {
 }
 function vest() { // about the torso, whose hips are at 0 and shoulders at 0.49
   const foam = [rings([[0.15, 0.11, 0.1], [0.186, 0.146, 0.105], [0.194, 0.156, 0.15], [0.19, 0.152, 0.225], [0.196, 0.158, 0.27], [0.192, 0.152, 0.35, 0.004], [0.158, 0.134, 0.405, 0.004], [0.12, 0.1, 0.42]], 28, 3)];
-  foam.push(block(0.13, 0.1, 0.05, -0.08, 0.31, 0.15), block(0.13, 0.1, 0.05, 0.08, 0.31, 0.15));
+  foam.push(block(0.115, 0.1, 0.03, -0.075, 0.185, 0.15), block(0.115, 0.1, 0.03, 0.075, 0.185, 0.15));
   const web = [rings([[0.19, 0.15, 0.222], [0.2, 0.162, 0.226], [0.2, 0.162, 0.252], [0.19, 0.15, 0.256]], 28, 3), strap([[0, 0.12, 0.16], [0, 0.26, 0.17], [0, 0.4, 0.145]], 0.014)];
   for (const s of [-1, 1]) web.push(strap([[s * 0.095, 0.36, 0.145], [s * 0.1, 0.47, 0.112], [s * 0.105, 0.535, 0.02], [s * 0.1, 0.48, -0.1], [s * 0.095, 0.36, -0.145]], 0.055));
   return { foam: mergeGeometries(foam), web: mergeGeometries(web) };
 }
-// Hats sit on the skull, whose middle is 0.115 over the neck.
-function brimmed(droop, wide) {
-  const rows = [], n = 36;
-  for (const [r, y] of [[0.001, 0.142], [0.055, 0.138], [0.085, 0.112], [0.097, 0.07], [0.1, 0.045]]) rows.push([r, y, 0]);
-  for (const k of [0.35, 0.7, 1]) rows.push([0.1 + wide * k, 0.045 - droop * k * k, k]);
-  return twoSided(sheet(rows.map(([r, y, k]) => Array.from({ length: n + 1 }, (_, i) => { const a = (i / n) * Math.PI * 2, wave = k * k * (0.014 * Math.sin(3 * a + 1) + 0.008 * Math.sin(5 * a)); return [Math.sin(a) * r, y + wave + 0.115, Math.cos(a) * r * 1.16 - 0.006]; }))));
-}
-function cap() {
-  const dome = [[0.001, 0.136], [0.05, 0.13], [0.08, 0.108], [0.094, 0.07], [0.096, 0.036]].map(([r, y]) => Array.from({ length: 29 }, (_, i) => { const a = (i / 28) * Math.PI * 2; return [Math.sin(a) * r, y + 0.115, Math.cos(a) * r * 1.17 - 0.006]; }));
-  const peak = [0, 0.5, 1].map((k) => Array.from({ length: 13 }, (_, i) => { const a = (i / 12 - 0.5) * 2.1; return [Math.sin(a) * 0.09, 0.158 - 0.018 * k - 0.02 * Math.sin(a) ** 2, Math.cos(a) * 0.1 + 0.075 * k * Math.cos(a) ** 0.6]; }));
-  return mergeGeometries([twoSided(sheet(dome)), twoSided(sheet(peak))]);
-}
-const shades = () => mergeGeometries([-1, 1].flatMap((s) => [tint(ball(0.024, 0.018, 0.009, s * 0.031, 0.13, 0.094), 1), tint(new THREE.BoxGeometry(0.004, 0.007, 0.1).translate(s * 0.079, 0.136, 0.045), 1)]));
-
 // The spraydeck: from the rim it snaps under, up to a tube round the waist.
 function skirt(rim, seat) {
   const loop = [...rim, rim[0]], c = V(seat.x, 0, 0), top = Math.max(...rim.map((p) => p[2])), rows = [[1.0, -0.03, 0.028], [1.0, 0.004, 0.03], [1.0, 0.014, 0.006], [0.72, 0.022, 0], [0.42, 0.034, 0], [0.16, 0.048, 0], [0, 0.075, 0], [0, 0.13, 0]].map(([k, up, out]) => loop.map(([x, y, z]) => {
@@ -72,22 +59,21 @@ function skirt(rim, seat) {
 }
 
 let parts = null;
-// look: { size, build, skin, hair, long, top, arms (long sleeves: 'top'), legs, vest, web, hat: 'cap' | 'brim' | 'floppy' | 'shades' | null, hatColour, shades, deck, paddle }
+// look: { size, build, skin, top, arms (long sleeves), legs, vest, web, deck, paddle }
 // seat: { x, y: the hips; water: how high the water stands on her, as y; rim: the cockpit's, or null for a boat one sits on; feet: { x, y, z } }
 export class Paddler {
   constructor(look, seat) {
     parts ??= figureParts(); this.look = look; this.seat = seat; this.bones = []; this.at = {};
-    const kinds = { cloth: [], hair: [], skin: [] }, c = new THREE.Color();
+    const kinds = { cloth: [], skin: [] }, c = new THREE.Color();
     const add = (bone, geo, colour, kind = 'cloth') => {
       this.at[bone] ??= this.bones.push(new THREE.Bone()) - 1; const g = geo.clone(), n = g.attributes.position.count, k = g.attributes.color, i = this.at[bone]; c.set(colour);
       for (let j = 0; j < n; j++) k.setXYZ(j, k.getX(j) * c.r, k.getY(j) * c.g, k.getZ(j) * c.b);
       g.deleteAttribute('uv'); g.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(new Uint16Array(n * 4).map((_, j) => (j % 4 ? 0 : i)), 4)); g.setAttribute('skinWeight', new THREE.Float32BufferAttribute(new Float32Array(n * 4).map((_, j) => (j % 4 ? 0 : 1)), 4)); kinds[kind].push(g);
     };
-    const { skin } = look; add('torso', parts.torso, look.top); add('neck', parts.neck, skin, 'skin'); add('head', parts.head, skin, 'skin'); add('head', look.long ? parts.hairLong : parts.hairShort, look.hair, 'hair');
+    const { skin } = look; add('torso', parts.torso, look.top);
     const v = vest(); add('torso', v.foam, look.vest); add('torso', v.web, look.web);
-    const HAT = { cap, brim: () => brimmed(0.03, 0.062), floppy: () => brimmed(0.055, 0.085) }; if (look.hat) add('head', HAT[look.hat](), look.hatColour); if (look.shades) add('head', shades(), '#141416', 'skin');
     for (const s of ['L', 'R']) {
-      add(`upper${s}`, parts.upperArm, skin, 'skin'); add(`upper${s}`, parts.sleeve, look.top); add(`fore${s}`, parts.foreArm, look.arms ?? skin, look.arms ? 'cloth' : 'skin'); add(`hand${s}`, parts.hand, skin, 'skin');
+      add(`upper${s}`, parts.upperArm, look.arms ?? skin, look.arms ? 'cloth' : 'skin'); add(`upper${s}`, parts.sleeve, look.top); add(`fore${s}`, parts.foreArm, look.arms ?? skin, look.arms ? 'cloth' : 'skin'); add(`hand${s}`, parts.hand, skin, 'skin');
       if (!seat.rim) { add(`thigh${s}`, parts.thigh, look.legs); add(`shin${s}`, parts.shin, look.legs); add(`foot${s}`, parts.foot, look.feet ?? '#1c1d20'); }
     }
     if (seat.rim) add('boat', skirt(seat.rim, seat), look.deck);
@@ -96,6 +82,7 @@ export class Paddler {
     this.mesh = new THREE.SkinnedMesh(whole, used.map((k) => figureMaterial(k))); this.mesh.name = 'a kayaker'; this.mesh.bindMode = THREE.DetachedBindMode;
     this.mesh.bind(new THREE.Skeleton(this.bones, this.bones.map(() => new THREE.Matrix4())), new THREE.Matrix4()); this.mesh.castShadow = this.mesh.receiveShadow = true;
     this.mesh.boundingSphere = new THREE.Sphere(V(seat.x + 0.2, seat.y + 0.3, 0), 1.6);
+    this.head = new THREE.Group(); this.head.name = 'a kayaker'; this.head.matrixAutoUpdate = false;
     this.frame = new THREE.Matrix4().makeRotationY(Math.PI / 2).scale(V(look.size, look.size, look.size)).setPosition(seat.x, seat.y, 0); // a person faces +z, with their left at +x
     this.tilt = Math.asin(Math.min(0.85, ((seat.y - seat.water + 0.1) / look.size + 0.37) / (SHAFT - 0.2))); // how far it rocks, so that the blade is covered: the higher the seat, the steeper
     this.m = new THREE.Matrix4(); this.q = new THREE.Quaternion(); this.q2 = new THREE.Quaternion(); this.tips = [V(), V()]; this.pose(0, 0);
@@ -111,7 +98,7 @@ export class Paddler {
     const { look, seat } = this, s = Math.sin(turn), c = Math.cos(turn), e = effort, dip = Math.sign(s) * Math.abs(s) ** 0.75, hips = V(0, 0, 0);
     const twist = -0.42 * c * e, lean = 0.09 + 0.05 * e, body = new THREE.Quaternion().setFromEuler(new THREE.Euler(lean, twist, -0.05 * s * e, 'YXZ'));
     this.put('torso', hips, body, V(look.build, 1, look.build)); const up = V(0, BODY.back, 0).applyQuaternion(body), face = new THREE.Quaternion().setFromEuler(new THREE.Euler(0.04, twist * 0.25, 0, 'YXZ'));
-    this.put('neck', up.clone().add(V(0, 0.02, 0)), face); this.put('head', up.clone().add(V(0, 0.075, 0.012)), face);
+    this.head.matrix.compose(up.clone().add(V(0, 0.075, 0.012)), face, V(1, 1, 1)).premultiply(this.frame); this.head.matrixWorldNeedsUpdate = true;
     // The paddle: rocked down to the side it pulls on, and swung back through the water. At rest it lies level over the lap.
     const mid = V(0.13 * s * e, 0.33 + 0.09 * e - 0.05 * Math.abs(s) * e, 0.36), swing = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, -SWEEP * c * e, -this.tilt * dip * e, 'YZX')), along = SIDE.clone().applyQuaternion(swing);
     const cock = (-look.paddle.feather * (1 - THREE.MathUtils.clamp(s * 1.6, -1, 1))) / 2, held = swing.clone().multiply(new THREE.Quaternion().setFromAxisAngle(SIDE, (cock + 0.1) * e + (1 - e) * 0.9)); // the right wrist turns each blade square to its stroke
