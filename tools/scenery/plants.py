@@ -107,7 +107,7 @@ for i, r in enumerate(found):
                 r = found[i] = np.vstack([r, add] if last else [add, r])
                 joined += 1
 # Newer than the photograph a place is drawn from: x from, x to, z from, z to. The hedge across the camping field, which was one open field in the older photographs the campsite is drawn from.
-GONE = [(1914, 1918.5, -6048, -6019)]
+GONE = [(1914, 1918.5, -6048, -6019), (2086, 2093, -6179, -6167), (2066, 2078, -6191.6, -6180), (2064.5, 2066.4, -6192, -6183.5)]  # the last three: Middle Town as in 1993, where gardens.json plants what a photograph shows
 # (The low hedge along the lane by the campsite's entrance, from (1950, -6187) to (1931, -6179.5), was moved 1 m towards the lane and made 1.5 m high in hedges.bin itself, from P721.)
 # Where photographs have a hedge's end elsewhere: from the first place to the second, less and less over so many metres. St Martin's campsite: the gap beside it is under 2 m in P726, P764 and P727.
 GREW = [((1930.5, -6152.0), (1933.0, -6153.2), 14)]

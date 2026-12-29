@@ -91,6 +91,40 @@ const PLANTS = {
     PLANTS.agapanthus(m, x, y, z, size * 0.8, 0.31, false);
     for (let i = 0; i < (fine ? 4 : 2); i++) { const a = rand(seed + i) * 6.28, X = x + 0.3 * Math.cos(a), Z = z + 0.3 * Math.sin(a), h = y + size * (0.95 + 0.25 * rand(seed + i * 3)); m.bar([x, y, z], [X, h, Z], 0.012, STEM, 4); m.lathe({ x: X, z: Z, sides: fine ? 7 : 4, rings: [[0.02, h - 0.02], [0.05, h + 0.02], [0.045, h + 0.14]], ...flat(0xe8c440) }); m.lathe({ x: X, z: Z, sides: fine ? 7 : 4, rings: [[0.045, h + 0.14], [0.03, h + 0.24], [0.005, h + 0.28]], ...flat(0xe07a2c) }); }
   },
+  // Fuchsia in flower: small red drops hung over a `bush` planted at the same place, `size` that bush's.
+  fuchsia(m, x, y, z, size, seed, fine, tint = [0xc0182c, 0xd83a4c, 0xa01838]) {
+    const n = Math.round((fine ? 70 : 9) * size * size), w = fine ? 0.022 : 0.075, looks = tint.map(flat);
+    for (let i = 0; i < n; i++) { const u = 0.1 + 0.88 * rand(seed + i), a = i * 2.39996 + seed, e = Math.sqrt(1 - u * u) * size * 0.8, c = Math.cos(a), s = Math.sin(a), p = [x + c * e, y - 0.12 + u * size * 0.9, z + s * e]; for (const [ax, az] of fine ? [[c, s], [-s, c]] : [[-s, c]]) m.blade([[p[0] - ax * w, p[1], p[2] - az * w], [p[0] + ax * w, p[1], p[2] + az * w], [p[0], p[1] - w * 3.2, p[2]]], unit(c, 0.6, s), looks[i % 3], [1.05, 1.05, 0.8]); }
+  },
+  roses(m, x, y, z, size, seed, fine) { PLANTS.fuchsia(m, x, y, z, size, seed, fine, [0xc23a72, 0xe6b84a, 0xe9e4d8]); },
+  // Montbretia: a tuft of narrow leaves with sprays of orange over it.
+  montbretia(m, x, y, z, size, seed, fine) {
+    for (let i = 0, n = fine ? 34 : 7; i < n; i++) { const q = rand(seed + i), a = i * 2.4 + q, r = 0.2 * size * Math.sqrt(rand(seed + i * 3)); strap(m, x + Math.cos(a) * r, y - 0.03, z + Math.sin(a) * r, a, { long: size * (0.7 + 0.4 * q), wide: fine ? 0.026 : 0.09, lean: 0.15 + 0.5 * q, droop: 0.3, look: flat(q < 0.5 ? 0x6f8a35 : 0x86963f) }); }
+    for (let i = 0, n = fine ? 13 : 4; i < n; i++) { const a = i * 2.4 + seed, r = size * (0.15 + 0.35 * rand(seed + i * 7)), h = y + size * (0.75 + 0.35 * rand(seed + i * 5)), c = Math.cos(a), s = Math.sin(a), w = fine ? 0.02 : 0.07; for (let k = 0; k < (fine ? 7 : 1); k++) { const X = x + c * (r + k * 0.028), Z = z + s * (r + k * 0.028), Y = h - k * k * 0.0035; m.blade([[X - s * w, Y, Z + c * w], [X + s * w, Y, Z - c * w], [X + c * w * 1.6, Y + w * 1.8, Z + s * w * 1.6]], [0, 1, 0], flat(k % 2 ? 0xe8671c : 0xf08a24)); } }
+  },
+  // A tall echium gone over: a spire of dry brown bracts above a skirt of long hanging leaves.
+  echium(m, x, y, z, size, seed, fine) {
+    const n = fine ? 420 : 46, R = 0.13 + 0.012 * size, foot = size * 0.26, looks = [0x6d6a58, 0x5a5648, 0x7d7a66, 0x5f6b45].map(flat), lean = [0.05 * (rand(seed) - 0.5), 0.05 * (rand(seed + 1) - 0.5)];
+    m.lathe({ x, z, sides: fine ? 7 : 5, rings: [[0.05, y - 0.1], [0.045, y + foot], [R * 0.62, y + foot + 0.25], [R * 0.45, y + size * 0.75], [0.012, y + size]], ...flat(0x4f4d40) });
+    for (let i = 0; i < n; i++) { const k = (i + 0.5) / n, h = foot + (size - foot) * k, r = R * Math.min(1, k * 9 + 0.35) * (1 - k) ** 0.42, a = i * 2.39996, c = Math.cos(a), s = Math.sin(a), l = (fine ? 0.07 : 0.2) * (0.7 + 0.6 * rand(seed + i)) * (1 - 0.5 * k), w = fine ? 0.02 : 0.07, X = x + c * r * 0.6 + lean[0] * h * k, Z = z + s * r * 0.6 + lean[1] * h * k; m.blade([[X - s * w, y + h, Z + c * w], [X + s * w, y + h, Z - c * w], [X + c * l, y + h + l * 0.45, Z + s * l]], unit(c, 0.4, s), looks[i % 4], [0.7, 0.7, 1.15]); }
+    for (let i = 0; i < (fine ? 30 : 9); i++) { const q = rand(seed + i * 3); strap(m, x, y + foot * (0.3 + 0.9 * q), z, i * 2.4, { long: 0.42 + 0.3 * q, wide: fine ? 0.075 : 0.14, lean: 1.0, droop: 0.45, look: GREENS[i % 5] }); }
+  },
+  // A shrub of stiff rosettes, dark and broad-leaved, many of its heads gone to brown seed.
+  rosettes(m, x, y, z, size, seed, fine) {
+    const heads = Math.round((fine ? 26 : 9) * size * size), dark = [0x3f5c35, 0x4d6b3c, 0x5c7a45, 0x36502f].map(flat);
+    for (let h = 0; h < heads; h++) {
+      const u = (h + 0.4) / heads, a = h * 2.39996 + seed, e = Math.sqrt(1 - (1 - u) ** 2) * size * 0.75, t = [x + Math.cos(a) * e, y + size * (0.32 + 0.6 * (1 - u)) * (0.85 + 0.3 * rand(seed + h)), z + Math.sin(a) * e]; if (fine) m.bar([x + Math.cos(a) * e * 0.3, y, z + Math.sin(a) * e * 0.3], t, 0.012, flat(0x5a4c38), 4);
+      for (let i = 0, n = fine ? 15 : 5; i < n; i++) { const q = rand(seed + i + h * 20); strap(m, ...t, i * 2.4 + h, { long: 0.17 + 0.13 * q, wide: fine ? 0.042 : 0.11, lean: 0.45 + 1.0 * (i / n), droop: 0.22, look: dark[(i + h) % 4], bits: 2 }); }
+      if (h % 3 === 0) for (let i = 0; i < (fine ? 16 : 3); i++) { const b = i * 2.4, k = i / 16, w = fine ? 0.022 : 0.06, X = t[0] + Math.cos(b) * 0.04, Z = t[2] + Math.sin(b) * 0.04, Y = t[1] + 0.02 + 0.2 * k; m.blade([[X - w, Y, Z], [X + w, Y, Z], [X + Math.cos(b) * 0.03, Y + 0.05, Z + Math.sin(b) * 0.03]], unit(Math.cos(b), 0.5, Math.sin(b)), flat(i % 2 ? 0x4a3a2c : 0x63503c)); }
+    }
+  },
+  // A young shrub of a few long upright shoots with grey-green leaves up them.
+  shoots(m, x, y, z, size, seed, fine) {
+    for (let k = 0, n = fine ? 9 : 5; k < n; k++) {
+      const a = k * 2.4 + seed, top = size * (0.6 + 0.4 * rand(seed + k)), out = 0.28 * size * rand(seed + k * 3), at = (t) => [x + Math.cos(a) * out * t, y + top * t, z + Math.sin(a) * out * t]; m.bar(at(0), at(1), 0.01, flat(0x7a7358), 4);
+      for (let i = 0, c = fine ? 34 : 7; i < c; i++) { const t = 0.15 + 0.85 * i / c; strap(m, ...at(t), i * 2.4 + k, { long: 0.09 + 0.05 * rand(seed + i), wide: fine ? 0.036 : 0.1, lean: 0.7 + 0.3 * (1 - t), droop: 0.2, look: flat(i % 3 ? 0x8d9c78 : 0xa7b392), bits: 2 }); }
+    }
+  },
   // An old cabbage palm that has been cut or blown down and come again: many stems from one root, a head on each from the knee to the top, so
   // the leaves hang almost to the ground all round. `size` is how high the top head's middle stands.
   palmclump(m, x, y, z, size, seed, fine) {
