@@ -84,6 +84,11 @@ but nothing under the tide, as the sea has that reflection. Which ground is wher
 ground throws back, into a light probe (`env.around`): a wall in shade gets about as much from the ground as from the sky, and it is warm, not blue. All ground is taken to throw back
 24, 22 and 15 % of red, green and blue, between turf and sand (**an estimate**; over open water it is too much). `LIFT` in `app/air.js` then holds dark tones nearer to light ones than ACES would, as a camera does: **by eye**.
 
+**How dark green is** (2026-12-29). Hedges, bracken, grass and hillsides came out pale lime at midday. In P726 a sunlit hedge has 0.31 of the light of the concrete drive beside it, in P780
+0.23, mown turf 0.57 and 0.95; ours had 0.38 and 0.75, too yellow. `leafy` and `greened()` in `app/air.js` are now one place for it: factors by which leaves, bracken, garden plants and
+the ground's green kinds are darkened, and `LIFT_MOST`, by which their shade is opened less than a wall's. The photo button's leaves take the same (`photo/build.js`). A clipped hedge is one
+kind of shrub from end to end, and what shows between its leaves is more leaves in shade, not black.
+
 **Leaves close to** (`leaves.js`). Crowns over about 3 m wear two to four coats of leaves, as leaves do not grow with the tree. Every `bush` in `gardens.gen.js` is drawn there leaf by leaf too, over a small dark middle from
 `garden.js`; one planted any other way must pass `bare` to `plant`, or it stays bare.
 

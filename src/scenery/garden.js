@@ -3,8 +3,9 @@
 import { BIG, CLUTTER } from './clutter.js';
 import { lin, LOOK } from './parts.js';
 import { LAYER } from './textures.js';
+import { leafy } from '../app/air.js';
 
-const flat = (hex) => ({ layer: LAYER.render, color: lin(hex) }), WOOD = { layer: LAYER.boards, color: lin(0x4f3627) }, WHITE = flat(0xf4f3ee), STEM = flat(0x7c8f4a);
+const flat = (hex) => { const c = lin(hex); return { layer: LAYER.render, color: c[1] > c[0] && c[1] > c[2] ? c.map((v, i) => v * leafy[i] * 1.15) : c }; }, WOOD = { layer: LAYER.boards, color: lin(0x4f3627) }, WHITE = flat(0xf4f3ee), STEM = flat(0x7c8f4a);
 const GREENS = [0x5d7434, 0x6c8038, 0x4c6630, 0x7d8a45, 0x566b3a].map(flat);
 const rand = (n) => { const s = Math.sin(n * 12.9898 + 4.1) * 43758.5453; return s - Math.floor(s); };
 const unit = (x, y, z) => { const l = Math.hypot(x, y, z) || 1; return [x / l, y / l, z / l]; };

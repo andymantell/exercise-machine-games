@@ -4,6 +4,7 @@
 // Only on a machine with power to spare (app/detail.js): elsewhere grass.js draws broad blades near the eye, as before.
 // Sizes are those of the plant (Pteridium aquilinum) at midsummer: a bare stalk, then a triangular blade that arches over, waist high. Judged by eye.
 import * as THREE from 'three';
+import { greenery, LEAFY } from '../app/air.js';
 import { COVER, groundTextures } from './ground.js';
 import { offPath } from './paths.js';
 import { offStands } from './close.js';
@@ -90,7 +91,7 @@ export function plant(x0, z0, { kindAt, noise, paths, heightAt, stands = [], onR
 }
 
 function material(env, { colour, noise }, reach) {
-  const m = new THREE.MeshLambertMaterial({ side: THREE.DoubleSide });
+  const m = greenery(new THREE.MeshLambertMaterial({ side: THREE.DoubleSide }));
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, { uGround: { value: colour }, uNoise: { value: noise }, uReach: reach, uTime: env.uniforms.uTime, uSkyHorizon: env.uniforms.uSkyHorizon });
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>
@@ -108,7 +109,7 @@ function material(env, { colour, noise }, reach) {
         c *= (0.75 + 0.5 * leaf.w) * (0.8 + 0.4 * look.y); c = mix(c, c * vec3(1.35, 1.12, 0.7), smoothstep(0.45, 0.7, mid) * 0.45); c = mix(c, vec3(0.17, 0.105, 0.045), step(0.965, fract(leaf.w * 7.0 + look.y * 13.0)) * 0.8); // here and there a frond has turned
         if (leaf.x < 0.0) { // a blade of grass: fresh green, blue-green or straw, dark at its foot; on wet green ground greener
           c = mix(vec3(0.105, 0.128, 0.034), vec3(0.075, 0.105, 0.045), look.y); c = mix(c, vec3(0.30, 0.235, 0.10), step(0.66, leaf.w + 0.25 * (mid - 0.5)) * (0.45 + 0.55 * look.y)); c *= (0.8 + 0.4 * wide) * mix(0.3, 1.0, smoothstep(-1.0, -1.45, leaf.x)); }
-        vBlade = c * leaf.z * (leaf.x < 0.0 ? 1.0 : mix(0.22, 1.45, smoothstep(0.1, 0.95, position.y))); vPinna = vec3(leaf.xy, far);`);
+        vBlade = c * ${LEAFY} * leaf.z * (leaf.x < 0.0 ? 1.0 : mix(0.22, 1.45, smoothstep(0.1, 0.95, position.y))); vPinna = vec3(leaf.xy, far);`);
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vBlade; varying vec3 vPinna; uniform vec3 uSkyHorizon;')
       .replace('#include <color_fragment>', `diffuseColor.rgb = vBlade;
         if (vPinna.z < 14.0 && vPinna.x > 0.0) { // each leaflet is cut into its own row of small ones

@@ -1,6 +1,7 @@
 // Hedges, trees and bushes, each where the LiDAR found it and as tall (tools/scenery/plants.py). Hedges are lumpy walls of
 // leaves; trees and bushes are instances of a few clumps. Near ones are drawn full, far ones from a plainer clump.
 import * as THREE from 'three';
+import { greenery, LEAFY } from '../app/air.js';
 import { groundTextures } from './ground.js';
 import { CloseLeaves } from './leaves.js';
 import gardens from './made/gardens.gen.js';
@@ -11,7 +12,7 @@ const rand = (n) => { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return
 // Leaves for every plant: dark in the hollows, lit at the tips, with a ragged edge where the surface turns away.
 // reach: within it leaves.js draws the plant and the lump here folds away, or for a hedge draws in behind the leaves.
 function leafMaterial(env, noise, instanced, reach) {
-  const m = new THREE.MeshLambertMaterial({ vertexColors: true });
+  const m = greenery(new THREE.MeshLambertMaterial({ vertexColors: true }));
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, { uNoise: { value: noise }, uTime: env.uniforms.uTime, uSkyHorizon: env.uniforms.uSkyHorizon, ...(reach && { uReach: reach }) });
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWorld; varying vec3 vOut; varying float vCard; attribute float card; uniform float uTime; uniform vec4 uReach;')
@@ -24,7 +25,7 @@ function leafMaterial(env, noise, instanced, reach) {
         vec4 a = texture2D(uNoise, q * 0.23), b = texture2D(uNoise, q * 0.71 + 0.3);
         float leaf = a.b * 0.55 + b.b * 0.45, dist = length(vWorld - cameraPosition);
         if (vCard < 0.5 && dist < 500.0 && abs(dot(normalize(vOut), normalize(cameraPosition - vWorld))) < (leaf < 0.55 ? 0.34 : 0.1) * (1.0 - dist / 500.0)) discard;
-        diffuseColor.rgb *= (0.3 + 1.35 * smoothstep(0.25, 0.85, leaf)) * vec3(1.22, 1.1, 0.72); diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1.35, 1.15, 0.6), a.r * 0.5);
+        diffuseColor.rgb *= (0.3 + 1.35 * smoothstep(0.25, 0.85, leaf)) * vec3(1.22, 1.1, 0.72); diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1.35, 1.15, 0.6), a.r * 0.5); diffuseColor.rgb *= ${LEAFY};
         float bump = leaf * 0.8;`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
         { vec3 sx = dFdx(-vViewPosition), sy = dFdy(-vViewPosition), R1 = cross(sy, normal), R2 = cross(normal, sx); float det = dot(sx, R1);
@@ -40,7 +41,7 @@ function leafMaterial(env, noise, instanced, reach) {
 // photograph off Cruthers Hill (P226); which grows where is not known.
 export function shrub(x, z, n) {
   const t = 0.6 * rand(Math.floor(x / 9) * 3.1 + Math.floor(z / 9) * 7.7) + 0.4 * rand(n);
-  return t < 0.45 ? [0.092, 0.125, 0.076] : t < 0.7 ? [0.042, 0.072, 0.028] : [0.07, 0.106, 0.026];
+  return t < 0.45 ? [0.092, 0.125, 0.076] : t < 0.7 ? [0.042, 0.072, 0.028] : [0.055, 0.092, 0.027];
 }
 
 // Hedges of escallonia, dark and let grow, with small red flowers, where photographs show it: x and z from, x and z to, how much taller than the laser survey's.
@@ -63,7 +64,7 @@ function hedgeCells(data) {
     const key = `${Math.floor(pts[0][0] / CELL)},${Math.floor(pts[0][1] / CELL)}`;
     if (!cells.has(key)) cells.set(key, { p: [], n: [], c: [], i: [], bush: [], tint: [], wall: [], shade: [], bloom: [], dark: [] });
     const m = cells.get(key), at = m.p.length / 3; let gone = 0; const tone = rand(o), [hx, hz] = pts[0], agnes = hz > 0, martins = hx > 300 && hz < -5500, grey = tone > (agnes ? 0.5 : martins ? 0.72 : 0.93), bank = hx < -1600 && hz < -2800 && pts[0][2] < 1.3; // greyer on St Agnes, some silver on St Martin's, low brown banks on Bryher
-    const run = o, loose = (x, z) => bank || !!flowering(x, z) || rand(Math.floor(x / 11) * 5.3 + Math.floor(z / 11) * 2.9 + 17) < (agnes ? 0.7 : 0.28), hue = (x, z, k) => (flowering(x, z) ? [0.03, 0.05, 0.026] : bank ? [0.13, 0.12, 0.06] : grey && !martins ? [0.095, 0.125, 0.07] : shrub(x, z, k));
+    const run = o, loose = (x, z) => bank || !!flowering(x, z) || rand(Math.floor(x / 11) * 5.3 + Math.floor(z / 11) * 2.9 + 17) < (agnes ? 0.7 : 0.28), hue = (x, z, k) => (flowering(x, z) ? [0.03, 0.05, 0.026] : bank ? [0.13, 0.12, 0.06] : grey && !martins ? [0.095, 0.125, 0.07] : shrub(...(loose(x, z) ? [x, z] : [hx, hz]), k)); // a clipped hedge was planted as one kind, end to end
     for (let i = 0; i < n; i++) {
       const [x, z, h, w, y] = pts[i], free = loose(x, z), ring = free ? round : square, a = pts[Math.max(0, i - 1)], b = pts[Math.min(n - 1, i + 1)], L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
       const nx = -(b[1] - a[1]) / L, nz = (b[0] - a[0]) / L, end = i === 0 || i === n - 1 ? 0.55 : 1;
