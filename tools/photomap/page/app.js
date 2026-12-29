@@ -194,10 +194,10 @@ function paintMap() {
     g.font = `700 12px ${face}`; g.fillStyle = l.id === active ? '#111' : paint.deep; g.fillText(i + 1, x, y + 1); boxes.push([x, y, 11, 11]);
   });
   if (beachy) for (const [n, bx, bz, size] of ISLANDS) { const x = sx(bx), y = sy(bz); if (k > [9, 0.03, 0.1, 0.3][size] && x > 0 && y > 0 && x < W && y < H) label(n, x, y, paint.ink, `700 ${size === 1 ? 21 : 16}px ${face}`, boxes); }
-  if (k < 1.3) for (const a of map.areas) { if (a.c && a.key !== 'lights') label(W < 480 ? `${a.name.split(',')[0]} ${a.got}/${a.all}` : `${a.name}  ${a.got}/${a.all}`, sx(a.c[0]), sy(a.c[1]) - 12, a.got < a.all ? paint.miss : paint.have, `700 15px ${face}`, boxes); }
-  if (k > 1.6) for (const t of map.things) { if (!t.n) continue; const x = sx(t.c[0]), y = sy(t.c[1]); if (x > 0 && y > 0 && x < W && y < H) label(t.n, x, y + (boxes.length && cur ? 18 : 0), paint.ink, `500 14px ${face}`, boxes); }
+  if (beachy && k < 1.3) for (const a of map.areas) { if (a.c && a.key !== 'lights') label(W < 480 ? `${a.name.split(',')[0]} ${a.got}/${a.all}` : `${a.name}  ${a.got}/${a.all}`, sx(a.c[0]), sy(a.c[1]) - 12, a.got < a.all ? paint.miss : paint.have, `700 15px ${face}`, boxes); }
+  if (beachy && k > 1.6) for (const t of map.things) { if (!t.n) continue; const x = sx(t.c[0]), y = sy(t.c[1]); if (x > 0 && y > 0 && x < W && y < H) label(t.n, x, y + (boxes.length && cur ? 18 : 0), paint.ink, `500 14px ${face}`, boxes); }
   if (beachy) for (const [n, bx, bz] of BEACHES) { const x = sx(bx), y = sy(bz); if (k > 0.2 && x > 0 && y > 0 && x < W && y < H) label(n, x, y, '#0b5a8a', `700 15px ${face}`, boxes); }
-  for (const big of [1, 0]) if (k > (big ? 0.12 : 0.45)) for (const p of map.places) { if (!!p.big !== !!big || isBeach(p.n) || p.k === 'island') continue; const x = sx(p.c[0]), y = sy(p.c[1]); if (x > 0 && y > 0 && x < W && y < H) label(p.n, x, y + 16, big ? paint.ink : paint.soft, `${big ? 700 : 500} 14px ${face}`, boxes); }
+  if (beachy) for (const big of [1, 0]) if (k > (big ? 0.12 : 0.45)) for (const p of map.places) { if (!!p.big !== !!big || isBeach(p.n) || p.k === 'island') continue; const x = sx(p.c[0]), y = sy(p.c[1]); if (x > 0 && y > 0 && x < W && y < H) label(p.n, x, y + 16, big ? paint.ink : paint.soft, `${big ? 700 : 500} 14px ${face}`, boxes); }
   paintPhotos(W, H, face);
   const step = [5, 10, 20, 50, 100, 200, 500, 1000, 2000].find((v) => v * k > 60) || 2000;
   g.lineWidth = 2; g.strokeStyle = paint.ink; g.beginPath(); g.moveTo(W - 14, H - 14); g.lineTo(W - 14 - step * k, H - 14); g.stroke(); g.font = `500 14px ${face}`; g.fillStyle = paint.ink; g.fillText(step < 1000 ? `${step} m` : `${step / 1000} km`, W - 14 - step * k / 2, H - 25);
