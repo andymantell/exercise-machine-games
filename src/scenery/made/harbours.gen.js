@@ -1,5 +1,5 @@
 // Made by tools/harbours/layout.mjs from boats seen in aerial photographs. Do not edit.
-// Each: [x and z of her mooring, type, size, hull colour, float colour, 1 if she can touch the bottom]. launches: the moorings of the islands' own.
+// Each: [x and z of her mooring, type, size, hull colour, float colour, 1 if she can touch the bottom]. launches: the moorings of the islands' own. floats: moorings with nobody on them. buoys: the visitors'.
 export default {
   mary: [
     [283.6, -621.8, 'punt', 0.74, 5, 1, 1],
@@ -270,6 +270,12 @@ export default {
     [3079, -5177.4, 'punt', 0.75, 0, 0, 1],
     [3108, -5210.8, 'punt', 0.74, 3, 1, 1],
     [3352.7, -5297, 'punt', 0.89, 6, 0, 1],
+    [3680.4, -5018.8, 'ketch', 1.05, 0, 0, 1],
+    [3378.6, -5157.4, 'fishing', 0.84, 10, 2, 1],
+    [3383.2, -5099.2, 'pilothouse', 1.09, 1, 0, 1],
+    [3532.3, -5147.8, 'rib', 1.05, 1, 4, 1],
+    [3592.4, -5161.2, 'rib', 0.98, 5, 4, 1],
+    [3568.7, -5073.8, 'launch', 0.9, 5, 0, 1],
   ],
   launches: {
     'sea-king mary': [499.3, -932.5],
@@ -307,5 +313,6 @@ export default {
     'calypso mary': [371.5, -930.8],
     'seaquest mary': [399.3, -929.4],
   },
+  floats: [[3280.9,-5214.3],[3290.9,-5185.5],[3197.2,-5237.6],[3331.2,-5232.7],[3474.3,-5012.2]],
   buoys: [[530.1,-1008.2],[491.5,-1055.3],[545.6,-1000.2],[522.5,-1041.5],[565.3,-991.5],[542.6,-1022.5],[562.7,-1013.7],[514,-1077.6],[579.4,-1003.4],[557.7,-1039.1],[540.5,-1066.4],[598.8,-1001.7],[590.1,-1021.3],[570.3,-1054.7],[534.4,-1101.2],[610.9,-1017.1],[588.4,-1045.4],[560.9,-1089.8],[603.6,-1038.3],[502.3,-1019.3],[573.8,-1030.5],[473.4,-1030.3]],
 };
