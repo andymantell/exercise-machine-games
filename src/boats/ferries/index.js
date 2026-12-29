@@ -50,6 +50,10 @@ const HUNTER = { helm: [-0.5, 0.5, -0.45, 0, 1], seats: [
 const CRUSADER = { helm: [0.6, 0.22, 0.42, 0, 1], seats: [
   ...[[1, 0.8], [1, 1.4], [1, 2.55], [-1, 0.95], [-1, 1.95], [-1, 2.5]].map(([s, at]) => [(at < 1.2 ? 0.77 : 0.88) * s, 0.69, at - 4.7, -1.57 * s, 0]), [0.2, 0.69, 0.5 - 4.7, 0, 0], [-0.1, 0.75, 2.5 - 4.7, Math.PI, 0], ...[[0.5, 1.9, -2.2], [0.1, 3.95, 0.3]].map(([x, at, a]) => [x, 0.22, at - 4.7, a, 1]),
 ] };
+// Calypso II's: on the bench down each side of her well, four standing at either end of the engine box; the helmsman inside at the wheel. A dozen passengers
+const CALYPSO = { helm: [0.5, 0.22, 4.55 - 4.7, 0, 1], seats: [
+  ...[1, -1].flatMap((s) => [0.8, 1.35, 1.9, 2.45].map((at) => [0.92 * s, 0.68, at - 4.7, -1.57 * s, 0])), ...[[0.35, 1.12, 0.2], [-0.33, 1.15, -0.3], [0.1, 2.95, 0.1], [-0.45, 2.9, 0.6]].map(([x, at, a]) => [x, 0.22, at - 4.7, a, 1]),
+] };
 // Sea Quest's: on the benches down each side of her well and across its after end, looking in and down at the glass; the helmsman at the wheel. A dozen passengers
 const SEAQUEST = { helm: [0.38, 0.2, 0.3, 0, 1], seats: [
   ...[1, -1].flatMap((s) => [0.95, 1.4, 1.85, 2.3].map((at) => [1.17 * s, 0.645, at - 4.57, -1.57 * s, 0])), ...[0.75, 0.25, -0.25, -0.75].map((x) => [x, 0.645, 0.47 - 4.57, 0, 0]),
@@ -110,6 +114,12 @@ export const FERRIES = [
     ['built', 'service.0.from', 'dims.draught: as deep as she floats in 2009', 'liveries: how she looked after 2010', 'model: inside her, and her stern'],
     'A Mitchell 31 Mk II for 12 passengers, run by Paul Hicks in July 2008 and still taking trips in 2024. Drawn from the maker\'s scale drawing and four photographs. The maker\'s brochure gives her beam as 3.35 m, but its drawing and the photographs both make it 3.1 m.'),
     model: { url: 'models/close/crusader-lite.glb', fine: 'models/close/crusader.glb' }, seats: CRUSADER },
+
+  { ...ferry('calypso', 'Calypso II', null, 'Mitchell Mouldings, Essex', STM, 2008, null, D(9.45, 3.1, 0.91), 'calypso', [[2008, null, 'black, white line, blue below, white house']],
+    ['https://www.mummytravels.com/calypso-boat-trip-around-the-isles-of-scilly', 'https://www.flickr.com/photos/108060546@N06/10823083133/', SIMPLON, 'https://www.liverpool.ac.uk/~cmi/boat/mitchell.html'],
+    ['built', 'service.0.from', 'dims.beam: 3.1 m, as her sister boat Crusader', 'dims.draught', 'liveries: before 2013 and after 2015', 'model: her well, inside her, her stern and her port side'],
+    'A Mitchell 31 Mk III for 12 passengers, run by Tim Fortey in July 2008. Drawn from two photographs of her, of 2013 and 2015, and two of another boat of the same make.'),
+    model: { url: 'models/close/calypso-lite.glb', fine: 'models/close/calypso.glb' }, seats: CALYPSO },
 
   // Sea Quest, whose passengers look at the bottom through her glass
   { ...ferry('seaquest', 'Sea Quest', null, null, STM, 2008, null, D(9.14, 3.4, 0.7), 'seaquest', [[2008, null, '']],

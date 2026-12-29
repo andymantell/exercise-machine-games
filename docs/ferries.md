@@ -24,8 +24,7 @@ part of it is. Andy grew up with these boats: Andy's word wins.
    **Voyager of St Martin's** (1996): no published size found; she measures 16.9 m by 5.5 m off photographs. She was navy
    in October 2002 and June 2014 and a lighter blue by June 2017; the year she was repainted, her first colour, and whether
    she still runs, are not known.
-4. **Not modelled yet, for want of good references:** Tresco's later jetboats, and the
-   12-passenger boat Calypso II of St Mary's.
+4. **Not modelled yet, for want of good references:** Tresco's later jetboats.
 
 ## Where the looks come from
 
@@ -43,6 +42,7 @@ Photographs were looked at, not copied: none are in the game or the repository.
 | Cyclone | a photograph Andy sent; her sale advert of July 2023 (findafishingboat, ad-135471, five views); Geograph [3734605](https://www.geograph.org.uk/photo/3734605) and [1766306](https://www.geograph.org.uk/photo/1766306) |
 | Blue Hunter | Geograph 2379731 and 2379732, April 2011; Michael Day (May 2009) and Chris Baines (June 2010) on Flickr |
 | Crusader | Waterford_Man on Flickr, [July 2009](https://www.flickr.com/photos/waterford_man/3869583779/) and [July 2010](https://www.flickr.com/photos/waterford_man/5579439103/); the maker's [brochure](https://www.liverpool.ac.uk/~cmi/boat/mitchell.html), which has a scale drawing |
+| Calypso II | [Mummy Travels](https://www.mummytravels.com/calypso-boat-trip-around-the-isles-of-scilly), August 2015, at a quay; Andrew Abbott on Flickr, [May 2013](https://www.flickr.com/photos/108060546@N06/10823083133/), off Bryher; both sides of another Mitchell 31 Mk III, for sale at De Valk |
 | Sea Quest | [Michael Day on Flickr, 13 May 2009](https://www.flickr.com/photos/13706945@N00/6339534382/); [her own website](https://seaquestscilly.co.uk/about), about 2025; [Isles of Scilly Travel](https://www.islesofscilly-travel.co.uk/experiences/sea-quest/), from above |
 | Faldore | nine photographs in her sale advert after her refit of 2021 (findafishingboat, ad-132970). A light blue boat [called Faldore on Flickr](https://www.flickr.com/photos/are_me/11652681993/) has an upright stem and no cuddy: another boat, so not used |
 | Swordfish II | [scillyoldboatman.uk](https://www.scillyoldboatman.uk/) |
@@ -111,6 +111,11 @@ Crusader (`crusader.py`) is a Mitchell 31 Mk II, says [Ian Boyle](https://www.si
 of metres. Her two photographs were solved together with the drawing, and agree with it to about 3 cm; two more, of [July 2010](https://www.flickr.com/photos/waterford_man/5616753280/) and [April 2011](https://www.flickr.com/photos/8225010@N03/5766032658/), bear it out and show her port side and her flag. Hers differ in two places: her wheelhouse windows start 17 cm further aft, and her lower rubbing strip is half a metre longer. The brochure's figure for
 her beam, 3.35 m, does not match its own drawing, which measures 3.1 m; the photographs agree with the drawing. She floats 12 cm deeper than drawn. Judged: inside her, her stern, and the after part of her port side. The telephone number in her lettering is left off.
 The rolled flag on her roof is in the second photograph only.
+
+Calypso II (`calypso.py`) is a Mitchell 31 Mk III, says [Ian Boyle](https://www.simplonpc.co.uk/Scilly2008.html), who lists her under Tim Fortey in July 2008. She has Crusader's hull, from the same drawing, and a longer house of her own.
+That was measured from four photographs solved together: [her at a quay in August 2015](https://www.mummytravels.com/calypso-boat-trip-around-the-isles-of-scilly), [her off Bryher in May 2013](https://www.flickr.com/photos/108060546@N06/10823083133/), and both sides of another Mk III. The corners agree to 1 or 2 cm.
+No photograph found shows her stern, her well or her port side close to. Her after end, with a wooden bulkhead and a door between two windows, follows the other boat, and her port side is her starboard one turned over. The insides are judged. The hanging fenders are in the 2013 photograph.
+The small print under her name, a telephone number, is left off. The year she was built, and her looks before 2013 and after 2015, are not known.
 
 Sea Quest (`seaquest.py`) is the glass-bottomed boat, 30 feet long says [her own website](https://seaquestscilly.co.uk/about). Three photographs were solved together: her port side and stern in 2009, her port side about 2025, and her roof from above.
 They agree to 2 or 3 cm in length and height; her beam, 3.4 m, is known only to about 10 cm. `seaquest.py old` is her as in 2009, with pale blue lettering, dolphins and a lighthouse badge; without it she has the plain white lettering of 2025.

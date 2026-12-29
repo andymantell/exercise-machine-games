@@ -57,7 +57,7 @@ def hull(m):
     # the white moulding round her well: up from the rubber and rolled over, its outside swept in to the wheelhouse from 3 m
     IN = Curve(*zip((0.3, 0.86), (0.4, 0.93), (0.75, 0.985), (1.75, 1.11), (2.75, 1.2), (3.2, 1.2), (3.5, 1.03), (3.7, 0.99))); rows = []
     for x in [*np.linspace(3.8, 0.3, 40), 0.2, 0.1, 0.02]:
-        e = edge(x); k = soft(x, 3.05, 3.75); z0 = e.z + 0.05 * soft(x, 2.95, 3.1); foot = V((x, e.y + (1.16 - e.y) * k, z0 - 0.004)); n = out(x).lerp(V((0, 1, 0)), k); inn = float(IN(min(max(x, 0.3), 3.7))); t = V((x, foot.y - 0.13 + 0.03 * k, G + 0.012)); i = V((max(x, 0.3), min(inn, t.y - 0.03), G + 0.012))
+        e = edge(x); k = soft(x, 3.05, 3.75); z0 = e.z + 0.05 * soft(x, 2.95, 3.1); foot = V((x, e.y + (1.16 - e.y) * k, z0 - 0.004)); n = out(x).lerp(V((0, 1, 0)), k); inn = float(IN(min(max(x, 0.3), 3.7))); t = V((max(x, 0.12), foot.y - 0.13 + 0.03 * k, G + 0.012)); i = V((max(x, 0.3), min(inn, t.y - 0.03), G + 0.012))
         rows.append([foot, foot - n * 0.02 + V((0, 0, 0.07)), foot - n * 0.055 + V((0, 0, 0.16)), foot.lerp(t, 0.82) + V((0, 0, 0.035)), t, t.lerp(i, 0.5) + V((0, 0, 0.004)), i, i - V((0, 0.018, 0.03)), i - V((0, 0.02, 0.5)), i - V((0, 0.02, 0.88))])
     for y in (1.06, 0.8, 0.5, 0.2, 0.0): foot = V((stern(y), y, 0.951)); t = V((0.13 + stern(y), min(y, 0.99), G + 0.012)); i = V((0.3, min(y, 0.86), G + 0.012)); d = V((1, 0, 0)); rows.append([foot, foot + d * 0.02 + V((0, 0, 0.07)), foot + d * 0.055 + V((0, 0, 0.16)), foot.lerp(t, 0.82) + V((0, 0, 0.035)), t, t.lerp(i, 0.5) + V((0, 0, 0.004)), i, i + V((0.018, 0, -0.03)), i + V((0.02, 0, -0.5)), i + V((0.02, 0, -0.88))])
     for q in (1, -1): m.sheet([[flip(p, q) for p in r] for r in rows], 'white')
