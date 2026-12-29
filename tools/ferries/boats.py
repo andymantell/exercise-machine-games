@@ -227,26 +227,6 @@ def commodore():
     return b
 
 
-def enterprise():
-    """PROVISIONAL. Nothing but her build year, her years at St Martin's and St Agnes, and her 66 passengers is known
-    to us; no photograph has been found. An open launch of the usual Scilly kind stands in for her, sized to seat 66."""
-    H = Hull(13.1, 3.9, .5, sheer=[(0, 1.02), (.35, .94), (.6, 1.02), (.8, 1.3), (1, 1.72)], rake=.45, foot=.6, transom=.2)
-    H.keel = .85
-    b = Boat(H); M = b.M
-    H.skin(M)
-    fore, aft, sole = .76, .08, .0
-    decks(b, fore, aft, sole)
-    well(b, aft, fore, sole)
-    H.bar(M, 'strake', H.strake, .004, .995, (.045, .07), round_=True, transom=True)
-    H.bar(M, 'rail', None, 0, .995, (.05, .065), inner=.12, transom=True)
-    open_house(b, b.z(.70), b.z(.825), 1.1, .98, 1.1, 1.3, 2.35, rake=.25)
-    post(M, (0, H.sheer(.93) - .05, b.z(.93)), .34, .05, '#6b4a30')
-    flagstaff(b)
-    fenders(b, (.2, .4, .6), colour=WHITE)
-    for sd in (1, -1): H.text(M, 'ENTERPRISE', .90, 1.36, .17, '#1c1e22', SANS, sd, 1.1, H.strake)
-    return b
-
-
 # --- St Mary's Boatmen's Association: the wooden launches -----------------------------------------------------------
 
 def guiding_star(modern=True):
@@ -1094,7 +1074,6 @@ BASE = dict(stem='#ece9e0', transom=None, antifoul='#6d2327', boot='#ece9e0', st
 BLUE1, PALE = '#2f7fc1', '#a9d3e6'
 BUILDS = {
     'commodore': (commodore, dict(hull='#3f86bd', topstrake='#eeece4', boot='#eeece4', antifoul='#5a2a26', strake='#c5362c', rail='#3a3d45', stem='#b98b3e', deck='#7e848c', inside='#e4e0cc', seat='#8a5a3c', roof='#8f949a')),
-    'enterprise': (enterprise, dict(hull='#e9e7df', topstrake='#e9e7df', boot='#27407a', antifoul='#27407a', strake='#27407a', rail='#27407a', deck='#9db4c4', inside='#d5dde0', seat='#c3ccca')),
     'guiding-star': (lambda: guiding_star(True), dict(hull='#2b86c9', topstrake='#f1efe8', strake='#b3262c', rail='#3a94d2', deck='#3a94d2', inside='#b07a3e', seat='#7fb7d8', antifoul='#5b2226', roof='#3a94d2', stem='#6f5a48', sole='#8d8576')),
     'guiding-star-1963': (lambda: guiding_star(False), dict(hull='#f0eee6', topstrake='#f0eee6', strake='#2b6fae', rail='#2b6fae', deck='#8fb4cc', inside='#cfdcdf', seat='#b79a72', antifoul='#5b2226', stem='#f0eee6')),
     'britannia': (lambda: britannia(True), dict(hull='#1d4fae', topstrake='#f1efe8', boot='#6d2327', strake='#a3232a', rail='#2467c0', deck='#2467c0', inside=PALE, seat='#c4cacc', stem='#1b1c20')),
