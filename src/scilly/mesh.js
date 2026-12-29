@@ -120,6 +120,7 @@ export class LandMesh {
     g.setAttribute('normal', new THREE.BufferAttribute(nor, 4, true));
     if (!this.index.has(n)) this.index.set(n, skirted(n));
     g.setIndex(this.index.get(n));
+    if (level === 0 && this.carve?.any?.(p.x, p.z, p.size)) this.finer(g, p, n, c);
     g.boundingBox = new THREE.Box3(new THREE.Vector3(-out, p.lo - 60, -out), new THREE.Vector3(p.size + out, p.hi + 15, p.size + out));
     g.boundingSphere = g.boundingBox.getBoundingSphere(new THREE.Sphere());
     if (p.mesh) { p.mesh.geometry.setIndex(null); p.mesh.geometry.dispose(); p.mesh.geometry = g; }
@@ -130,6 +131,28 @@ export class LandMesh {
       this.group.add(p.mesh);
     }
     p.level = level;
+  }
+
+  // The squares of a patch that a quay's wall goes through, cut in four each way. Along an edge shared with a square left whole the new points lie on that square's own edge.
+  finer(g, p, n, c) {
+    const PARTS = 4, w = n + 1, pos = g.attributes.position.array, nor = g.attributes.normal.array, cut = new Set(), P = [], N = [], index = [];
+    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) if (this.carve.fine(p.x + i * c, p.z + j * c, c)) cut.add(j * w + i);
+    if (!cut.size) return;
+    const old = g.index.array; for (let q = 0; q < n * n; q++) if (!cut.has(Math.floor(q / n) * w + (q % n))) for (let k = 0; k < 6; k++) index.push(old[q * 6 + k]);
+    for (let k = n * n * 6; k < old.length; k++) index.push(old[k]);
+    const { heights: h } = this, first = pos.length / 3;
+    for (const at of cut) {
+      const i = at % w, j = Math.floor(at / w), four = [at, at + 1, at + w, at + w + 1], start = first + P.length / 3;
+      const whole = [!(i > 0 && cut.has(at - 1)), !(i < n - 1 && cut.has(at + 1)), !(j > 0 && cut.has(at - w)), !(j < n - 1 && cut.has(at + w))];
+      for (let v = 0; v <= PARTS; v++) for (let u = 0; u <= PARTS; u++) {
+        const s = u / PARTS, t = v / PARTS, mix = (a, size, q) => (a[four[0] * size + q] * (1 - s) + a[four[1] * size + q] * s) * (1 - t) + (a[four[2] * size + q] * (1 - s) + a[four[3] * size + q] * s) * t;
+        const x = (i + s) * c, z = (j + t) * c, edge = (u === 0 && whole[0]) || (u === PARTS && whole[1]) || (v === 0 && whole[2]) || (v === PARTS && whole[3]) || (u % PARTS === 0 && v % PARTS === 0);
+        P.push(x, edge ? mix(pos, 3, 1) : this.carve(p.x + x, p.z + z, h.at(p.x + x, p.z + z), c), z); for (let q = 0; q < 4; q++) N.push(mix(nor, 4, q));
+      }
+      for (let v = 0; v < PARTS; v++) for (let u = 0; u < PARTS; u++) { const a = start + v * (PARTS + 1) + u, b = a + PARTS + 1; index.push(a, b, a + 1, a + 1, b, b + 1); }
+    }
+    const pos2 = new Float32Array(pos.length + P.length), nor2 = new Int8Array(nor.length + N.length); pos2.set(pos); pos2.set(P, pos.length); nor2.set(nor); nor2.set(N, nor.length);
+    g.setAttribute('position', new THREE.BufferAttribute(pos2, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nor2, 4, true)); g.setIndex(index);
   }
 
   // carve(x, z, y, cell) gives the height to draw at a point, so that built things (quays) can take the land's place.

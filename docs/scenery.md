@@ -60,6 +60,11 @@ Anneka's Quay on Bryher was built in 1990. The others have no date here and alwa
 St Mary's Quay are placed **by eye**, and the containers' first year (1980) is a **guess**. The land's own lump at each quay is drawn
 sunk, by `carver`; the heights that boats meet are not changed. The lifeboat lies on her mooring off it: [lifeboat.md](lifeboat.md).
 
+Lower Town Quay is made from photographs of its deck and its sides: pale concrete, grooved crosswise with a crease part way out
+(`ribs` in quays.json), mooring rings in rusty pockets along the west edge and a post with black cones at the end. How far apart the
+grooves are, where their slant changes, and the rings' places along the edge are **by eye**. The land beside any quay is drawn in half
+metre squares close to (`finer` in `src/scilly/mesh.js`), so that a beach meets a wall in a line and not in teeth.
+
 ## What walls and roofs are made of
 
 Everything built shares one material (`src/scenery/material.js`), so a change there reaches every island. There are two of it. The light one, for phones and ordinary machines, reads
