@@ -46,6 +46,13 @@ export function shrub(x, z, n) {
 const BLOOM = [[1916, -6152, 1926, -6109, 1.15]];
 const flowering = (x, z) => BLOOM.find(([x0, z0, x1, z1]) => x > x0 && x < x1 && z > z0 && z < z1);
 
+// How far east that hedge may reach, by z: cut back where the old tractor and her trailers stand (DEAD in close.js), so that no leaves grow through them.
+const TRIM = [[-6131, 1922.3], [-6123, 1922.35], [-6121.5, 1922.6], [-6118, 1922.65], [-6116, 1924.3], [-6114, 1923.7], [-6109, 1923.5]];
+function trim(x, z) {
+  const i = flowering(x, z) ? TRIM.findIndex(([at]) => at > z) : 0; if (i < 1) return Infinity;
+  const [[z0, a], [z1, b]] = [TRIM[i - 1], TRIM[i]]; return a + ((b - a) * (z - z0)) / (z1 - z0);
+}
+
 // Runs of hedge as one mesh a cell, that follows the ground and the measured height: clipped square for most of its length, and here and there let go, round and bulged.
 function hedgeCells(data) {
   const cells = new Map(), round = [[-0.5, 0], [-0.56, 0.45], [-0.42, 0.85], [0, 1], [0.42, 0.85], [0.56, 0.45], [0.5, 0]], square = [[-0.5, 0], [-0.52, 0.5], [-0.46, 0.94], [0, 1], [0.46, 0.94], [0.52, 0.5], [0.5, 0]];
@@ -61,7 +68,7 @@ function hedgeCells(data) {
       const nx = -(b[1] - a[1]) / L, nz = (b[0] - a[0]) / L, end = i === 0 || i === n - 1 ? 0.55 : 1;
       ring.forEach(([u, v], k) => {
         const j = free ? 0.8 + 0.4 * rand(o + i * 7 + k * 3) : 0.95 + 0.1 * rand(o + i * 7 + k * 3), s = u * w * j * end, t = v * h * (v > 0.5 ? (free ? 0.88 + 0.24 * rand(o + i * 5 + k) : 0.96 + 0.08 * rand(o + i * 5 + k)) : 1) * (0.75 + 0.25 * end);
-        m.p.push(x + nx * s, y - 0.8 + t * (1 + 0.8 / h), z + nz * s);
+        m.p.push(Math.min(x + nx * s, trim(x, z) - 0.2), y - 0.8 + t * (1 + 0.8 / h), z + nz * s);
         const l = Math.hypot(u * 2, v * 0.9); m.n.push((nx * u * 2) / l, (v * 0.9) / l, (nz * u * 2) / l);
         const d = free ? 0.45 + 0.55 * v : 0.35 + 0.65 * v ** 3, q = hue(x, z, run); m.c.push(q[0] * d, q[1] * d, q[2] * d);
       });
@@ -76,9 +83,9 @@ function hedgeCells(data) {
       }
       for (const long = Math.hypot(b[0] - x, b[1] - z), step = Math.max(0.5, w * 0.5); i < n - 1; gone += step) {
         if (gone >= long) { gone -= long; break; }
-        const t = gone / long, k = m.bush.length + m.bloom.length + o, r = w * (0.66 + 0.12 * rand(k)), H = (h + (b[2] - h) * t) * (0.98 + 0.2 * rand(k + 1)) + 0.4, turn = rand(k + 2) * 6.28, c = Math.cos(turn), s = Math.sin(turn), q = hue(x + (b[0] - x) * t, z + (b[1] - z) * t, k), v = 0.85 + 0.35 * rand(k + 3);
+        const t = gone / long, k = m.bush.length + m.bloom.length + o, X = x + (b[0] - x) * t, Z = z + (b[1] - z) * t, wide = w * (0.66 + 0.12 * rand(k)), over = Math.max(0, X + wide - trim(X, Z)) / 2, r = wide - over, H = (h + (b[2] - h) * t) * (0.98 + 0.2 * rand(k + 1)) + 0.4, turn = rand(k + 2) * 6.28, c = Math.cos(turn), s = Math.sin(turn), q = hue(X, Z, k), v = 0.85 + 0.35 * rand(k + 3);
         const red = flowering(x, z) && rand(k + 5) > 0.12; if (flowering(x, z) && !red) q.splice(0, 3, 0.085, 0.105, 0.075); // a silver one here and there among them
-        (red ? m.bloom : m.bush).push(r * c, 0, -r * s, 0, 0, H, 0, 0, r * s, 0, r * c, 0, x + (b[0] - x) * t, y + (b[4] - y) * t - 0.4, z + (b[1] - z) * t, 1); (red ? m.dark : m.tint).push(q[0] * v, q[1] * v, q[2] * v);
+        (red ? m.bloom : m.bush).push(r * c, 0, -r * s, 0, 0, H, 0, 0, r * s, 0, r * c, 0, X - over, y + (b[4] - y) * t - 0.4, Z, 1); (red ? m.dark : m.tint).push(q[0] * v, q[1] * v, q[2] * v);
       }
     }
   }
