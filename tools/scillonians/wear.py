@@ -199,7 +199,8 @@ def picture(strength, seed=3):
 
 if __name__ == '__main__':
     out = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'public', 'models', 'scillonians')
-    for name, strength in (('scillonian-iii-wear', 1.0), ('scillonian-iii-wear-light', .5)):
+    # 1 is as bad as the photographs of July 2026; Andy wanted about half of that (2026-12-29)
+    for name, strength in (('scillonian-iii-wear', .5), ('scillonian-iii-wear-light', .25)):
         im = picture(strength)
         im.save(f'{out}/{name}.webp', quality=82, method=6)
         im.resize((W // 2, H * 2), Image.LANCZOS).save(f'{out}/{name}-small.webp', quality=82, method=6)
