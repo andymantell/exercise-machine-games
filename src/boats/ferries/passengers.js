@@ -120,11 +120,11 @@ export function places(b, year, { seed = 1, full = 0.8, towards = 0 } = {}) {
 }
 
 // The people for boat b in a year, to be added to the object loadBoat(b, year) returned. cheer: how many of them have
-// an arm in the air, 0 to 1. Null for a boat with no seats on record.
+// an arm in the air, 0 to 1. wear: { coat, legs, hair }, one colour each for everyone aboard, for a crew in uniform. Null for a boat with no seats on record.
 export function board(b, year, options = {}) {
   const list = places(b, year, options);
   if (!list.length) return null;
-  const { seed = 1, towards = 0, cheer = 0.12 } = options, rnd = rng(seed + 77), pick = (a) => a[Math.floor(rnd() * a.length)];
+  const { seed = 1, towards = 0, cheer = 0.12, wear = {} } = options, rnd = rng(seed + 77), pick = (a) => a[Math.floor(rnd() * a.length)];
   const coats = last(COATS, year), P = parts(), group = new THREE.Group();
   group.name = 'passengers';
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), c = new THREE.Color();
@@ -143,7 +143,7 @@ export function board(b, year, options = {}) {
       const coat = p.crew ? '#1f2c4c' : pick(coats);
       const worn = 0.82 + 0.18 * rnd(); // salt and sun
       for (const [name, hex] of [['coat', coat], ['legs', pick(LEGS)], ['skin', pick(SKIN)], ['hair', rnd() < 0.22 ? pick(coats) : pick(HAIR)]]) { // a fifth have a hat or a hood up
-        c.set(hex);
+        c.set(wear[name] ?? hex);
         if (name !== 'skin') { const l = 0.3 * c.r + 0.59 * c.g + 0.11 * c.b, f = 0.72; c.setRGB((l + (c.r - l) * f) * worn, (l + (c.g - l) * f) * worn, (l + (c.b - l) * f) * worn); }
         own[name].setXYZ(i, c.r, c.g, c.b);
       }
