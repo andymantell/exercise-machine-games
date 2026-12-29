@@ -85,6 +85,6 @@ export async function createScenery(ctx, geography) {
     plants.update(camera); rocks.update(camera, stones); stones?.update(camera);
     built.begin(ctx.year); built.update(camera); // the photo map changes the year
     grass?.update(camera); bracken?.update(camera); close.update(camera);
-    ctx.env.shade.update(ctx.renderer, camera, [group, geography.group]);
+    ctx.env.shade.update(ctx.renderer, camera, [group, geography.group], ctx.query.has('shot'));
   } };
 }

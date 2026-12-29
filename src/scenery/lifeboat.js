@@ -131,10 +131,17 @@ export async function createLifeboat(ctx, heightAt = () => -20) {
   const traffic = () => { const f = ctx.traffic?.(); if (!f) return null; const far = (h, keep) => ({ x: h.position.x, z: h.position.z, vx: h.velocity.x, vz: h.velocity.z, keep });
     const gigs = f.race.boats.map((g) => Object.assign(far(g.hull, 55), { s: g.s, off: g.off, player: g.player, v: Math.max(1.5, Math.hypot(g.hull.velocity.x, g.hull.velocity.z)) }));
     return { race: { course: f.race.course, state: f.race.state, time: f.race.time, gigs }, others: [...gigs, ...f.launches.map((h) => far(h, 40)), ...(f.ship?.state && f.ship.state !== 'away' ? [far(f.ship, 85)] : [])] }; };
+  // How a boat lies at t, from how she will lie at two moments, look(then), that far apart (s). Looking at the sea is dear, and in so short a time she goes evenly. No gap: look now.
+  const soon = (b, t, gap, look) => {
+    const o = (b.soon ??= { from: 0, to: -1, a: null, b: null });
+    if (!gap || !o.b || t < o.from || t > o.to + 0.5) { o.a = o.b = look(t); o.from = o.to = t; return o.b; }
+    if (t >= o.to) { o.a = o.b; o.from = o.to; o.to = t + gap * (0.8 + 0.4 * ((things.indexOf(b) * 0.37) % 1)); o.b = look(o.to); }
+    const f = (t - o.from) / (o.to - o.from), mix = (k) => o.a[k] + (o.b[k] - o.a[k]) * f; return { y: mix('y'), pitch: mix('pitch'), roll: mix('roll') };
+  };
   const risers = new Risers(8, heightAt, (o) => mirror(o, ctx.env)), low = new THREE.Vector3(); group.add(risers.group);
   const update = (camera, sea, t = 0, year = 2026) => {
     const blow = heading(sea?.conditions?.wind?.from ?? 240, 0), tide = sea?.conditions?.tide?.level ?? 0, down = (x, z, turn, r) => risers.add(low, x, z, Math.cos(turn), Math.sin(turn), tide, r); risers.begin(camera.position, ctx.detail?.finer ?? 1, t);
-    const finer = ctx.detail?.finer ?? 1, waits = [], height = sea?.height ? (x, z) => sea.height(x, z, t) : () => 0, wind = heading(sea?.conditions?.wind?.from ?? 240, t), dt = sea ? t - last : 0; if (sea) last = t;
+    const finer = ctx.detail?.finer ?? 1, waits = [], height = (x, z, then) => (sea?.height ? sea.height(x, z, then) : 0), wind = heading(sea?.conditions?.wind?.from ?? 240, t), dt = sea ? t - last : 0; if (sea) last = t;
     const here = present(things, year, everyone()), busy = sea ? traffic() : null;
     for (const b of things) {
       const { own, lie, then, was, wet, at: stem } = b;
@@ -156,10 +163,10 @@ export async function createLifeboat(ctx, heightAt = () => -20) {
       if (near && !b.full) waits.push(want(b, 'full'));
       if (b.full) b.full.visible = near;
       if (b.name === 'mooring') {
-        const h = (x, z) => height(stem.x + x, stem.z + z), c = Math.cos(wind), s = Math.sin(wind);
-        pose(own, wind, stem.x, stem.z, { y: h(0, 0), pitch: (h(c, s) - h(-c, -s)) / 2, roll: (h(-s, c) - h(s, -c)) / 2 }); low.set(0, -1.1, 0).applyQuaternion(own.quaternion).add(own.position); down(stem.x, stem.z, blow, 0.045);
+        const c = Math.cos(wind), s = Math.sin(wind);
+        pose(own, wind, stem.x, stem.z, soon(b, t, sea && 0.1, (then) => { const h = (x, z) => height(stem.x + x, stem.z + z, then); return { y: h(0, 0), pitch: (h(c, s) - h(-c, -s)) / 2, roll: (h(-s, c) - h(s, -c)) / 2 }; })); low.set(0, -1.1, 0).applyQuaternion(own.quaternion).add(own.position); down(stem.x, stem.z, blow, 0.045);
       } else {
-        const now = floated(height, at, turn);
+        const now = soon(b, t, sea && !out && lie.y !== null && (d < 300 ? 0.15 : 0.4), (then) => floated((x, z) => height(x, z, then), at, turn));
         // 40 tonnes do not follow every ripple: she settles towards the water under her over about half a second (estimated)
         const k = lie.y === null || dt < 0 || dt > 1 ? 1 : 1 - Math.exp(-dt / 0.5); for (const q of ['y', 'pitch', 'roll']) lie[q] += (now[q] - lie[q]) * k;
         // At speed she lifts, bow up, and leans into her turns: by eye

@@ -44,12 +44,14 @@ export async function createRocks(file, material) {
     for (const l of levels) { l.instanceMatrix = levels[0].instanceMatrix; l.instanceColor = levels[0].instanceColor; l.boundingSphere = levels[0].boundingSphere; group.add(l); }
     blocks.push({ square: name.split(' ')[0], levels, size, at: levels[0].boundingSphere });
   }
+  let looked = null, turn; // where from, and at which turn of the stones, what to show was last settled
   return {
     group,
     // The loose stones in one of those squares, for scilly/blocks.js to lay in their stead: x and z from its corner and radius, cm.
     loose: (name) => { const [x, z] = name.split('_').map((v) => (v - 40) * CELL), all = cells.get(`${name} loose`); return all ? Float32Array.from(all.flatMap((i) => [(d[i] / 2 - x) * 100, (d[i + 1] / 2 - z) * 100, d[i + 4] * 10])) : null; },
     // They are sorted biggest first, so with distance the small ones are left off the end.
     update(camera, stones) {
+      if (looked && stones?.turn === turn && looked.distanceToSquared(camera.position) < 4) return; looked = (looked ?? new THREE.Vector3()).copy(camera.position); turn = stones?.turn;
       for (const b of blocks) {
         const gap = Math.max(0, b.at.center.distanceTo(camera.position) - b.at.radius), want = gap > FAR ? -1 : gap < 20 ? 0 : gap < 250 ? 1 : 2, least = gap / 600;
         let n = b.size.length;
