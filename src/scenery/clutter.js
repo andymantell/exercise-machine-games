@@ -64,15 +64,10 @@ export const CLUTTER = {
   floats(m, x, y, z, size, turn, fine) { for (let i = 0; i < size; i++) { const a = i * 2.4 + turn, r = 0.24 * Math.sqrt(i); ball(m, x + Math.cos(a) * r, y + (i % 5 === 4 ? 0.22 : 0), z + Math.sin(a) * r, 0.14 + 0.07 * rand(i + z), FLOATS[i % FLOATS.length]); } },
   sacks(m, x, y, z, size, turn) { for (let i = 0; i < 3; i++) m.box({ x: x + 0.05 * i, z, a: turn + 0.1 * i, l: size - 0.1 * i, w: size * 0.7, y0: y + 0.2 * i, y1: y + 0.2 * i + 0.19, taper: 0.06, ...WHITE }); },
   blocks(m, x, y, z, long, turn) { m.box({ x, z, a: turn, l: long, w: 0.45, y0: y - 0.1, y1: y + 0.66, ...BLOCK }); },
-  skip(m, x, y, z, size, turn) { // a tipping skip, narrow at the foot, empty
-    const P = place(x, y, z, turn), foot = size * 0.32, top = size * 0.6, h = size * 0.62, look = paint(0xc99418), at = (r, i, y0, k = 0.72) => P([-1, 1, 1, -1][i % 4] * r, [-1, -1, 1, 1][i % 4] * r * k, y0);
-    for (let i = 0; i < 4; i++) { const o = [[0, -1], [1, 0], [0, 1], [-1, 0]][i], n = [Math.cos(turn) * o[0] - Math.sin(turn) * o[1], -0.4, Math.sin(turn) * o[0] + Math.cos(turn) * o[1]]; m.blade([at(foot, i, 0.05), at(foot, i + 1, 0.05), at(top, i + 1, h), at(top, i, h)], n, look); m.blade([at(foot - 0.04, i, 0.1), at(foot - 0.04, i + 1, 0.1), at(top - 0.04, i + 1, h), at(top - 0.04, i, h)], [-n[0], 0.4, -n[2]], RUST); }
-    m.blade([0, 1, 2, 3].map((i) => at(foot, i, 0.12)), [0, 1, 0], RUST);
-  },
   gate(m, x, y, z, long, turn) { // a field gate of five bars
     const P = place(x, y, z, turn); for (const u of [-0.5, 0.5]) beam(m, P(u * long, 0, -0.2), P(u * long, 0, 1.25), 0.07, DARKWOOD);
     for (let i = 0; i < 5; i++) beam(m, P(-long / 2, 0, 0.18 + i * 0.22), P(long / 2, 0, 0.18 + i * 0.22), 0.03, DARKWOOD); beam(m, P(-long / 2, 0, 0.18), P(long / 2, 0, 1.06), 0.03, DARKWOOD);
   },
   tyres(m, x, y, z, size, turn) { for (let i = 0; i < size; i++) m.lathe({ x: x + (i % 2) * 0.5, z: z + (i % 3 ? 0 : 0.12), sides: 10, rings: [[0.2, y + Math.floor(i / 2) * 0.2], [0.34, y + Math.floor(i / 2) * 0.2 + 0.02], [0.34, y + Math.floor(i / 2) * 0.2 + 0.17], [0.2, y + Math.floor(i / 2) * 0.2 + 0.19]], ...TYRE }); },
 };
-export const BIG = new Set(['trailer', 'cradle', 'skip', 'cart']); // seen from further off: the rest is only made close to
+export const BIG = new Set(['trailer', 'cradle', 'cart']); // seen from further off: the rest is only made close to

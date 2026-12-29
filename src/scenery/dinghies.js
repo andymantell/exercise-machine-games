@@ -1,4 +1,4 @@
-// The small boats that lie on a beach and on moorings off it: clinker punts and dinghies, grey inflatables, kayaks. Shapes and sizes are
+// The small boats that lie on a beach and on moorings off it: clinker punts and dinghies, grey inflatables. (Kayaks: close.js.) Shapes and sizes are
 // typical ones, by eye; which lie where comes from photographs. Made in the shared mesh, so they run in the worker too.
 import { lin } from './looks.js';
 import { LAYER } from './textures.js';
@@ -6,15 +6,10 @@ import { LAYER } from './textures.js';
 const paint = (hex) => ({ layer: LAYER.render, color: lin(hex) }), WOOD = { layer: LAYER.boards, color: lin(0x9a7a50) }, INSIDE = paint(0xc9c4b4), GREY = paint(0xa5abae), DARK = paint(0x2c3034);
 export const HULLS = { white: 0xeeeeea, cream: 0xe6dcc0, blue: 0x3a6ea5, pale: 0x9cc4d4, teal: 0x3f8f92, red: 0xa83228, green: 0x2f6b4a, dark: 0x40342c, yellow: 0xe8b81c, scarlet: 0xc4201c, lime: 0x9ed65a, aqua: 0x2f9fc0, sky: 0x8cc0e4, orange: 0xe8562a, pink: 0xd84a78 };
 
-// kind: 'dinghy', 'covered' (a dinghy under its tarpaulin), 'launch' (longer, with a little cuddy), 'workboat' (with a wheelhouse to stand in), 'rib' or 'kayak'. y is the keel; turn is the way the bow points, from +x towards +z.
+// kind: 'dinghy', 'covered' (a dinghy under its tarpaulin), 'launch' (longer, with a little cuddy), 'workboat' (with a wheelhouse to stand in) or 'rib'. y is the keel; turn is the way the bow points, from +x towards +z.
 export function boat(m, { kind = 'dinghy', x = 0, y = 0, z = 0, long = 3.6, turn = 0, hull = 'white', fine = true, engine = true, heel = 0 }) {
   const c = Math.cos(turn), s = Math.sin(turn), h = Math.sin(heel), P = (u, v, w) => [x + c * u - s * v, y + w + v * h, z + s * u + c * v];
   const face = (points, look) => m.blade(points, up(points), look);
-  if (kind === 'kayak') {
-    const n = fine ? 8 : 3, L = 3.4, look = paint(HULLS[hull]), at = (i) => { const t = i / n, b = 0.33 * Math.sin(Math.PI * Math.min(0.97, Math.max(0.03, t))) ** 0.6; return [(t - 0.5) * L, b, 0.1 + 0.18 * Math.abs(t - 0.5) ** 2 * 4]; };
-    for (let i = 0; i < n; i++) { const [u, b, k] = at(i), [v, d, l] = at(i + 1); for (const q of [1, -1]) { face([P(u, q * b, k + 0.12), P(v, q * d, l + 0.12), P(v, 0, l + 0.2), P(u, 0, k + 0.2)], look); face([P(u, q * b, k + 0.12), P(v, q * d, l + 0.12), P(v, 0, l - 0.1), P(u, 0, k - 0.1)], look); } }
-    m.box({ x, z, a: turn, l: 0.75, w: 0.42, y0: y + 0.2, y1: y + 0.31, ...DARK }); return;
-  }
   if (kind === 'rib') { // two tubes that meet at the bow, a board across the stern
     const B = long * 0.2, r = long * 0.058, line = [[-0.5, B], [0.12, B], [0.32, B * 0.8], [0.45, B * 0.42], [0.5, 0]], sides = fine ? 8 : 4, tube = hull === 'white' ? GREY : paint(HULLS[hull]);
     for (const q of [1, -1]) for (let i = 1; i < line.length; i++) { const [a, b] = line[i - 1], [d, e] = line[i], lift = (t) => r + 0.02 + Math.max(0, t - 0.1) * long * 0.13; m.bar(P(a * long, q * b, lift(a)), P(d * long, q * e, lift(d)), r, tube, sides); }

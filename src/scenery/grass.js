@@ -22,14 +22,30 @@ function tuft() {
   return { at, how, index };
 }
 
-// The land from above: how high it stands over `uFrom`, highest first.
+// A square of ground round each thing that stands there, painted into the picture of heights.
+const ROUND = 1.6;
+function keptOff(stands, heights) {
+  const at = [], how = [], index = [];
+  for (const { x, z, u, a, b } of stands) {
+    const A = a + ROUND, B = b + ROUND, o = at.length / 3; index.push(o, o + 1, o + 2, o, o + 2, o + 3);
+    for (const [p, q] of [[-A, -B], [A, -B], [A, B], [-A, B]]) { at.push(x + u[0] * p - u[1] * q, 0, z + u[1] * p + u[0] * q); how.push(p, q, a, b); }
+  }
+  const g = new THREE.BufferGeometry().setIndex(index).setAttribute('position', new THREE.Float32BufferAttribute(at, 3)).setAttribute('how', new THREE.Float32BufferAttribute(how, 4)), mesh = new THREE.Mesh(g, new THREE.ShaderMaterial({
+    side: THREE.DoubleSide, depthTest: false, depthWrite: false, transparent: true, blending: THREE.CustomBlending, blendEquation: THREE.MaxEquation, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, blendEquationAlpha: THREE.AddEquation, uniforms: { uPlace: heights.place },
+    vertexShader: `attribute vec4 how; uniform vec3 uPlace; varying vec4 vHow; void main() { vHow = how; gl_Position = vec4((position.xz - uPlace.xz) / ${ACROSS / 2}.0, 0.0, 1.0); }`,
+    fragmentShader: `varying vec4 vHow; void main() { gl_FragColor = vec4(-1000.0, 1.0 - length(max(abs(vHow.xy) - vHow.zw, 0.0)) / ${ROUND.toFixed(1)}, 0.0, 0.0); }` }));
+  mesh.frustumCulled = false; return mesh;
+}
+
+// The land from above: how high it stands over `uFrom`, highest first; and in green, 1 where something stands on it, less just round it, where feet go.
 class Heights {
-  constructor(land) {
+  constructor(land, stands) {
     this.target = new THREE.WebGLRenderTarget(DOTS, DOTS, { type: THREE.HalfFloatType, format: THREE.RGBAFormat, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter });
     this.place = { value: new THREE.Vector3() }; this.scene = new THREE.Scene(); this.scene.children = [land];
     this.scene.overrideMaterial = new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms: { uPlace: this.place },
       vertexShader: `uniform vec3 uPlace; varying float vY; void main() { vec3 w = (modelMatrix * vec4(position, 1.0)).xyz; vY = w.y - uPlace.y; gl_Position = vec4((w.xz - uPlace.xz) / ${ACROSS / 2}.0, -vY / 400.0, 1.0); }`,
       fragmentShader: 'varying float vY; void main() { gl_FragColor = vec4(vY, 0.0, 0.0, 1.0); }' });
+    this.kept = new THREE.Scene(); this.kept.matrixWorldAutoUpdate = false; if (stands.length) this.kept.add(keptOff(stands, this));
     const h = ACROSS / 2; this.camera = new THREE.OrthographicCamera(-h, h, h, -h, 0, 2000); this.camera.rotation.x = -Math.PI / 2; this.left = 0; this.clear = new THREE.Color();
   }
 
@@ -38,7 +54,7 @@ class Heights {
     if (Math.hypot(eye.x - p.x, eye.z - p.z) < MOVED && Math.abs(eye.y - p.y) < 20 && this.left-- > 0) return;
     this.left = AGAIN; p.copy(eye); this.camera.position.set(eye.x, eye.y + 1000, eye.z); this.camera.updateMatrixWorld();
     const old = renderer.getRenderTarget(), auto = renderer.autoClear, alpha = renderer.getClearAlpha(); renderer.getClearColor(this.clear);
-    renderer.setRenderTarget(this.target); renderer.setClearColor(0x000000, 0); renderer.autoClear = true; renderer.render(this.scene, this.camera);
+    renderer.setRenderTarget(this.target); renderer.setClearColor(0x000000, 0); renderer.autoClear = true; renderer.render(this.scene, this.camera); renderer.autoClear = false; renderer.render(this.kept, this.camera);
     renderer.setRenderTarget(old); renderer.setClearColor(this.clear, alpha); renderer.autoClear = auto;
   }
 }
@@ -60,7 +76,7 @@ function layer(ctx, { colour, kinds, noise, paths }, heights, { cell, out }) {
       float top(vec2 p) { return textureLod(uTop, (p - uPlace.xz) / ${ACROSS}.0 + 0.5, 0.0).r; }${pathShader(paths.most)}`)
       .replace('#include <beginnormal_vertex>', `
         vec2 mine = floor(cameraPosition.xz / ${cell}) + cell, seed = mod(mine, 4096.0); vec4 luck = vec4(chance(seed), chance(seed + 17.0), chance(seed + 41.0), chance(seed + 83.0));
-        vec2 xz = (mine + luck.xy) * ${cell}; float y = top(xz), far = length(vec3(xz.x, y + uPlace.y, xz.y) - cameraPosition), tall = 0.0, wide = 0.0038, thick = 1.0;
+        vec2 xz = (mine + luck.xy) * ${cell}; float y = top(xz), kept = textureLod(uTop, (xz - uPlace.xz) / ${ACROSS}.0 + 0.5, 0.0).g, far = length(vec3(xz.x, y + uPlace.y, xz.y) - cameraPosition), tall = 0.0, wide = 0.0038, thick = 1.0;
         // The kind of ground and its colour, as ground.js finds them.
         vec4 broad = textureLod(uNoise, xz * 0.0071, 0.0), mid = textureLod(uNoise, xz * 0.031, 0.0), close = textureLod(uNoise, xz * 0.17, 0.0);
         vec2 at = xz + (vec2(mid.r, broad.r) - 0.5) * 9.0 + (vec2(close.r, close.b) - 0.5) * 3.0; float kind = floor(textureLod(uKinds, (at - GRID.xy) / GRID.z, 0.0).r * 255.0 + 0.5);
@@ -77,6 +93,7 @@ function layer(ctx, { colour, kinds, noise, paths }, heights, { cell, out }) {
         if (tall > 0.0 && (lie.y < 0.72 || y + uPlace.y + (mid.r - 0.5) * 0.9 < 3.3)) tall = 0.0;
         if (tall > 0.0) { vec3 path = pathAt(xz, (close.r - 0.5) * 1.2 + (close.b - 0.5) * 0.7 + (mid.b - 0.5) * 0.8, 0.05); if (path.y == 4.0) path.x *= smoothstep(0.2, 0.42, path.z); if (path.x > 0.3) tall = path.x > 0.6 && !(path.y == 0.0 && luck.z > 0.6) ? 0.0 : tall * 0.4; }
         float gone = far / uReach; if (luck.w > thick || luck.z < gone * 1.6 - 0.85) tall = 0.0; // thins out to its edge, with the last ones low
+        if (kept > 0.92 - 0.12 * luck.z) tall = 0.0; tall *= 1.0 - 0.7 * smoothstep(0.0, 0.85, kept); // none under a boat, and worn short round it
         tall *= (0.7 + 0.6 * luck.y) * how.z * (1.0 - smoothstep(0.6, 1.0, gone)); wide *= 1.0 + far * 0.24; // never much under a pixel across
         vec3 objectNormal = normalize(lie + vec3(cos(how.y), 0.0, sin(how.y)) * 0.25);`)
       .replace('#include <begin_vertex>', `
@@ -119,8 +136,8 @@ export function facing(frustum, eye, k, out, low, high) {
   return true;
 }
 
-export async function createGrass(ctx, { land, heightAt }) {
-  const pictures = await groundTextures(), heights = new Heights(land), layers = LAYERS.map((l) => layer(ctx, pictures, heights, l)), group = new THREE.Group();
+export async function createGrass(ctx, { land, heightAt }, stands = []) {
+  const pictures = await groundTextures(), heights = new Heights(land, stands), layers = LAYERS.map((l) => layer(ctx, pictures, heights, l)), group = new THREE.Group();
   group.add(...layers.flatMap((l) => l.meshes)); group.name = 'grass';
   const frustum = new THREE.Frustum(), view = new THREE.Matrix4(), seen = new THREE.Vector3(Infinity), ground = Array.from({ length: SLICES }, () => [0, 0]);
   return {

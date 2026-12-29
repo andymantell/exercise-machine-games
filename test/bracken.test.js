@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { clump, plant } from '../src/scenery/bracken.js';
 import { noiseTile } from '../src/scenery/ground.js';
+import { offStands, stand } from '../src/scenery/close.js';
+import { Box3, Matrix4, Vector3 } from 'three';
 import { offPath, pathTextures } from '../src/scenery/paths.js';
 
 const noise = noiseTile(64), paths = pathTextures([[1, 10, 0, 120, 240, 120]]); // a track 2 m wide along z = 12
@@ -22,4 +24,10 @@ test('bracken grows only on its own ground, off the tracks and the cliffs', () =
   assert.equal(on(() => 13, () => 1).place.length, 0); // the shore
   assert.equal(on(() => 13, (x) => 10 + x * 2).place.length, 0); // too steep
   assert.deepEqual(on(() => 13, () => 10), many); // the same each time
+});
+
+test('nothing grows through a thing that stands there, whichever way it is turned', () => {
+  const box = new Box3(new Vector3(-1, 0, -0.5), new Vector3(3, 1, 0.5)), it = stand(new Matrix4().makeRotationY(-Math.PI / 2).setPosition(100, 5, 20), box); // from +x towards +z
+  assert.ok(Math.abs(it.x - 100) < 1e-6 && Math.abs(it.z - 21) < 1e-6); assert.equal(offStands([it], 100, 22.9), 0);
+  assert.ok(Math.abs(offStands([it], 100, 24) - 1) < 1e-6 && Math.abs(offStands([it], 101.5, 21) - 1) < 1e-6); assert.equal(offStands([], 0, 0), Infinity);
 });
