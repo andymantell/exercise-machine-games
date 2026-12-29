@@ -65,7 +65,7 @@ void main() {
 const DETAIL = {
   low: { cells: 256, radial: 224, around: 192, fine: false, sky: 2048, puffs: 2500, far: 700 },
   mid: { cells: 256, radial: 320, around: 288, fine: true, sky: 3072, puffs: 6000, far: 1200, burst: 4000 },
-  high: { cells: 512, radial: 640, around: 576, fine: true, sky: 4096, puffs: 14000, far: 2200, burst: 12000 },
+  high: { cells: 512, radial: 640, around: 576, fine: true, sky: 3072, clouds: { steps: 80, shaft: 24, scale: 0.5 }, puffs: 14000, far: 2200, burst: 12000 },
 };
 export function machine(gpu, phone = globalThis.matchMedia?.('(pointer: coarse)').matches) {
   if (phone || /swiftshader|llvmpipe|software/i.test(gpu)) return 'low';
@@ -83,7 +83,7 @@ export async function createSea({ renderer, scene, env, bathymetry = () => -20, 
   const gl = renderer.getContext(), gpuExt = gl.getExtension('WEBGL_debug_renderer_info');
   const soft = /swiftshader|llvmpipe|software/i.test(gpuExt ? gl.getParameter(gpuExt.UNMASKED_RENDERER_WEBGL) : '');
   const d = DETAIL[query?.get('water')] ?? DETAIL[machine(gpuExt ? gl.getParameter(gpuExt.UNMASKED_RENDERER_WEBGL) : '')];
-  const sky = new Sky(renderer, env, { width: +(query?.get('sky') ?? 0) || (soft ? 1024 : d.sky) });
+  const sky = new Sky(renderer, env, { width: +(query?.get('sky') ?? 0) || (soft ? 1024 : d.sky), noise: d === DETAIL.low ? 64 : 128, clouds: query?.get('clouds') === 'map' ? null : d.clouds });
   env.sky = sky.uniforms; // for what mirrors it (scenery/close.js)
   const gpu = new SeaGpu(renderer, bathymetry, { n: d.cells });
   gpu.setGround(heights, low);
@@ -151,7 +151,7 @@ export async function createSea({ renderer, scene, env, bathymetry = () => -20, 
     update(dt, t, camera) { owed += dt; now = t; gpu.advance(dt, camera.position.x, camera.position.z); wakes.update(dt); spray.update(dt, t, camera.position, wakes.boats.keys(), camera); },
     render(world, camera) {
       const { x, y, z } = camera.position, down = fromHigh(camera, env, world.fog, y - Math.max(bathymetry(x, z), sea.conditions.tide.level));
-      sky.update(owed);
+      const since = owed; sky.update(owed);
       gpu.move(now, camera.position.x, camera.position.z);
       wakes.render();
       near?.update(owed, camera.position.x, camera.position.z);
@@ -163,7 +163,8 @@ export async function createSea({ renderer, scene, env, bathymetry = () => -20, 
       if (target.width !== size.x || target.height !== size.y) { target.setSize(size.x, size.y); surface.uniforms.uRes.value.copy(size); }
       if (frame++ % 60 === 0) { masks = []; world.traverse((o) => { if (o.isMesh && /^water_?mask/i.test(o.name)) { o.layers.set(7); o.material = dry; o.renderOrder = -1; masks.push(o); } }); }
       camera.updateMatrixWorld();
-      renderer.setRenderTarget(target); renderer.render(world, camera); renderer.setRenderTarget(null);
+      sky.meter(camera, since); sky.view(camera, size.x, size.y);
+      renderer.setRenderTarget(target); renderer.render(world, camera); renderer.setRenderTarget(null); sky.done();
       if (!smooth) {
         const k = copy.uniforms, v = camera.matrixWorldInverse.elements;
         k.uProj.value.copy(camera.projectionMatrix); k.uEyeY.value = camera.position.y; k.uTide.value = surface.uniforms.uTide.value; k.uUp.value.set(v[4], v[5], v[6]);

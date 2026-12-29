@@ -234,6 +234,17 @@ the water, and left out of the picture the water refracts.
 - Whitecaps: Monahan and O'Muircheartaigh 1980. Slopes and glitter: Cox and Munk 1954. Air: Bruneton and Neyret 2008,
   Hillaire 2020. Water colour: Copernicus Sentinel-2 (contains modified Copernicus Sentinel data).
 
+## Clouds and the low sun
+
+`src/sea/clouds.js` walks a ray through a layer of 3D noise (made by the graphics card at the start) from 650 m up, with the sun's light worked out through the cloud between. `sky.js` paints the
+result into its map, for the water, the lights, and the background on phones and lesser machines. On the best machines (`DETAIL.high`) the clouds are walked again for every pixel of the view, at half
+its size, and bettered from frame to frame; `?clouds=map` turns that off, to compare. How much sun gets through to each place in the air is kept as a volume of its own (`Light`), a layer a frame,
+for the shafts. The share of the sky hidden comes out within a few hundredths of the `cloud` asked for (measured from 0.1 to 1).
+
+When the sun is lower than 16 degrees (`uLow`) more things change, all judged by eye against six photographs of sunrise at Old Grimsby: the exposure follows how bright the sky looked at is (`meter()`),
+shade is opened a little to make up for it, the band over the horizon is made more orange, distant cloud thins so that it does not hide the sun, and the sun's path on the water is eased off
+(`surface.js`). In a gale with much cloud a dark bank stands low across the sky from the sun.
+
 ## Haze and exposure
 
 Things seen through d metres of air keep exp(-3.912 d / visibility) of their light (Koschmieder), on land and sea alike (`src/app/air.js`, which changes three.js's own fog). The air
