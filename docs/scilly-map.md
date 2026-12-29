@@ -109,6 +109,7 @@ change from the point to the west, all the low bytes and then all the high bytes
     python3 tools/scilly/fetch.py RAW
     python3 tools/scilly/build_terrain.py RAW public/scilly
     python3 tools/scilly/build_close.py DTM.tif DSM.tif public
+    python3 tools/scilly/unspike.py public/scilly
 
 The last needs the scenery's files too (`cover.png`, `quays.json`, `buildings.json`, `rocks.bin`), and is run again when they or the land change.
 

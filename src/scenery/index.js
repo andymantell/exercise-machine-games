@@ -9,7 +9,7 @@
 //   update(camera, dt, sea, time)    once a frame: floats the moored boats (harbour.js) and the lifeboat (lifeboat.js); also what brings in the built things near the camera (stream.js), and a new ctx.year
 //   plainer(camera)       for the photo button: fewer triangles in the rocks until the next update
 //   settle(camera)        for stills: resolves when all the built things that camera wants are there
-// ctx.year is the year being raced in: what was not built yet, or has gone, is left out.
+// ctx.year is the year the islands are shown as, today's in the game: what was not built yet, or has gone, is left out. ctx.raceYear, where there is one, is the race menu's, for the launches at their moorings.
 import * as THREE from 'three';
 import { createBracken } from './bracken.js';
 import { createClose } from './close.js';
@@ -80,10 +80,10 @@ export async function createScenery(ctx, geography) {
   for (const g of [plants.group, rocks.group]) g.updateMatrixWorld = () => {}; // thousands of blocks that never move and stand where they are made
   return { group, kayakers, moored, plainer: (camera) => stones?.update(camera, 0.7), groundMaterial: ground, buildings: buildings.buildings, settle: (camera) => Promise.all([dress()?.then(dress), built.settle(camera), close.settle(camera), lifeboat.settle(camera), kayakers.settle(camera), moored.settle(camera), bracken?.settle(camera), stones?.settle()]), update: (camera, dt, sea, time) => {
     dress();
-    moored.update(camera, sea, time, ctx.year);
+    moored.update(camera, sea, time, ctx.year, ctx.raceYear);
     lifeboat.update(camera, sea, time, ctx.year); kayakers.update(camera, dt, sea, time);
     plants.update(camera); rocks.update(camera, stones); stones?.update(camera);
-    built.begin(ctx.year); built.update(camera); // the race menu can change the year
+    built.begin(ctx.year); built.update(camera); // the photo map changes the year
     grass?.update(camera); bracken?.update(camera); close.update(camera);
     ctx.env.shade.update(ctx.renderer, camera, [group, geography.group]);
   } };

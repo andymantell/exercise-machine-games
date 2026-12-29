@@ -57,7 +57,8 @@ Photographs were looked at, not copied: none are in the game or the repository.
 | Sea Quest | [Michael Day on Flickr, 13 May 2009](https://www.flickr.com/photos/13706945@N00/6339534382/); [her own website](https://seaquestscilly.co.uk/about), about 2025; [Isles of Scilly Travel](https://www.islesofscilly-travel.co.uk/experiences/sea-quest/), from above |
 | Faldore | nine photographs in her sale advert after her refit of 2021 (findafishingboat, ad-132970). A light blue boat [called Faldore on Flickr](https://www.flickr.com/photos/are_me/11652681993/) has an upright stem and no cuddy: another boat, so not used |
 | Swordfish II | [scillyoldboatman.uk](https://www.scillyoldboatman.uk/) |
-| Black Swan, Firethorn | single photographs |
+| Black Swan | a single photograph |
+| Firethorn | Geograph [3446754](https://www.geograph.org.uk/photo/3446754), [3447707](https://www.geograph.org.uk/photo/3447707) (May 2013) and [1968528](https://www.geograph.org.uk/photo/1968528) (June 2010); four on Flickr, of [April 2011](https://www.flickr.com/photo.gne?id=5731768530), [August 2012](https://www.flickr.com/photo.gne?id=7902906602), [August 2015](https://www.flickr.com/photos/traumahawk/20786996320/) and [October 2015](https://www.flickr.com/photo.gne?id=23200605889); one on a ship spotters' page, 2022: all eight measured |
 
 Lengths, and most years, are from the [Association's own history](https://www.scillyboating.co.uk/history), National
 Historic Ships, the accident report on Surprise and Wikipedia. Beams and hull shapes were mostly measured off
@@ -72,7 +73,7 @@ there is evidence of.
 `tools/ferries/` draws every boat from her measurements in Blender's Python, with the shading baked in:
 
     python3 -m venv /tmp/bl && /tmp/bl/bin/pip install bpy pillow      # bpy 5.3.1
-    /tmp/bl/bin/python tools/ferries/build.py [name ...]               # 17 models, under a minute, into tools/ferries/out
+    /tmp/bl/bin/python tools/ferries/build.py [name ...]               # 16 models, under a minute, into tools/ferries/out
     node tools/ferries/pack.mjs                                        # into public/models/ferries and seats.js
     /tmp/bl/bin/python tools/ferries/look.py DIR name --views side,bow # stills to hold against photographs
 
@@ -171,6 +172,11 @@ Surprise (`surprise.py`) is a launch of 47 feet with a wheelhouse, once an Admir
 Her points and lines agree to 1 to 3 pixels in the middle, 1 to 2 cm. Her length, 14.29 m, is the report's and sets the scale; her keel then came out 0.69 m down against the 0.74 m draught it gives. Her beam came out at 4.28 m over her rubber.
 Seen and measured: the sheer with its sloping board, the rubber, strakes and paint lines, the wheelhouse and its windows, the mast with its scanner, lamps and aerials, the guard rail, bitts, poles, raft, loudhailer and fenders, the thwarts, benches, engine box and locker. The letters of her name are no typeface that was found, so they are drawn one by one from the photograph, wedges and all; so is the islands' flag on her bow.
 Judged: the floors, what of the wheelhouse was inside her in 2008 (the picture of it is from 2016), the well before 2016, and her screws, which are placed from the report's words. `surprise.py late` is as in the report: navy rail, white line right round, black rubber along the bow, no guard rail or raft, another mast. When she was repainted is not known: 2011, when she changed hands, is a guess, as is 2003 for the paint before it. The two simple models for 1965 to 2002 are kept: she looked different then, and only race photographs show it. The mooring rope down her stem in the photographs is left out, and so is what was being carried in 2016.
+
+Firethorn of Bryher (`firethorn.py`) is a steel launch of 18 m, a cabin forward with the wheelhouse above and behind it. Eight photographs from 2010 to 2022 were solved together, her two sides taken to be alike. Points and lines agree to 1 to 1.5 pixels in the middle, 1 to 4 cm.
+The ship registers' length sets the scale, and her beam (5.6 m over the strakes) and the size of her scanners then come out right. The rounding of her bow is read off the photograph from above, and two rails that throw the spray down off the one from ahead.
+Seen and measured: the sheer, strakes, rubber and gates, the cabin and its windows, the wheelhouse, mast, scanners, raft, lifebuoys, boxes, bow pipe, rollers and fenders. Judged: the cabin and wheelhouse inside, most of the after deck and its benches, her stern, and what is under water. Her cabin doors and gates are drawn shut.
+`early` is the light blue seen from 2005 to 2009, taken back to 1991 as a guess; without a word she is dark blue, 2010 to 2015; `late` is bright blue with white letters on a blue band, a hoop over the bow and one scanner, seen in 2022. The year between is not known: 2019 is a guess. The hoop was there by October 2015 but comes with `late`. The telephone number on her side is left out.
 
 The Commodore with the brown wheelhouse (`commodore.py`) was a St Martin's boat in the 1990s. Four photographs were solved together with her two sides taken to be alike: one of her port side in 1994, two of her starboard side, and one of her port side at Falmouth in July 2010, when only her stem had changed colour (white to blue).
 She is small in all of them. The readings agree to about a pixel, which is 2 to 5 cm along her and up. They are all taken from the side and a little ahead, so she is known across less well, 10 cm or more. What settled the angles was the far half of her windscreen, seen past the near one.

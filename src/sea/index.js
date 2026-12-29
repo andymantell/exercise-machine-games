@@ -85,7 +85,7 @@ export async function createSea({ renderer, scene, env, bathymetry = () => -20, 
   const d = DETAIL[query?.get('water')] ?? DETAIL[machine(gpuExt ? gl.getParameter(gpuExt.UNMASKED_RENDERER_WEBGL) : '')];
   const sky = new Sky(renderer, env, { width: +(query?.get('sky') ?? 0) || (soft ? 1024 : d.sky) });
   env.sky = sky.uniforms; // for what mirrors it (scenery/close.js)
-  const gpu = new SeaGpu(renderer, { n: d.cells });
+  const gpu = new SeaGpu(renderer, bathymetry, { n: d.cells });
   gpu.setGround(heights, low);
   // Solved water round the eye, on trial: made when first asked for, by ?near or solve(). ?near=512,1 for 512 cells across of 1 m.
   let near = null;
@@ -121,7 +121,7 @@ export async function createSea({ renderer, scene, env, bathymetry = () => -20, 
       sea.conditions = c;
       sea.waves = makeWaves({ conditions: c, plan, field: { envs }, ground, felt, stream });
       sea.waves.near = near;
-      gpu.setWaves(sea.waves, c.wind);
+      gpu.setWaves(sea.waves, c.wind); gpu.beach.setSea(c);
       const shore = shoreField({ heights, level: c.tide.level, area: A, hs: (x, z) => sea.waves.hs(x, z).all, fine: bathymetry, coast: coastMap({ heights, level: c.tide.level, area: A }) });
       gpu.setShore(shore); near?.setSea(heights, c.tide.level);
       spray.setSea(sea.waves, c.wind, burstSites({ waves: sea.waves, wind: c.wind, heights, shore, area: A }));

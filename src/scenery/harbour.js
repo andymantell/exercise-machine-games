@@ -3,7 +3,7 @@
 // They lie to the wind, ride the sea, and at low water sit on the sand.
 //
 // How much is drawn follows the machine: far off, a few hundred triangles a boat; nearer, the light model; close to on a strong machine, the full one.
-// createHarbour(ctx, heightAt) resolves to { group, update(camera, sea, time, year), settle(camera) }.
+// createHarbour(ctx, heightAt) resolves to { group, update(camera, sea, time, year, raceYear), settle(camera) }. raceYear: whose launches lie at home, if not that year's.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
@@ -148,12 +148,12 @@ export async function createHarbour(ctx, heightAt) {
   const sent = (m) => { m.visible = m.count > 0; m.instanceMatrix.needsUpdate = true; for (const k of ['aHull', 'aBuoy', 'aFade']) if (m.geometry.attributes[k]) m.geometry.attributes[k].needsUpdate = true; };
   const lifeboats = VISITORS.map((v) => [v.x - (Math.cos(v.turn) * v.long) / 2, v.z - (Math.sin(v.turn) * v.long) / 2]); // where the menu can bring every lifeboat out at once, the moorings under them are left empty
 
-  const update = (camera, sea, t = 0, year = 2026) => {
+  const update = (camera, sea, t = 0, year = 2026, raceYear = year) => {
     const finer = ctx.detail?.finer ?? 1, eye = camera.position, waits = [], wind = facing(sea?.conditions?.wind?.from ?? 240, t), level = sea?.conditions?.tide?.level ?? 0, busy = ctx.lifeboats === 'all';
     const jump = last === null || t < last || t - last > 1 || !sea; const step = jump || only ? 9 : (t - last) / SOFT, pace = jump ? 0 : t - last; last = t; frame++; const recast = jump || frame % 60 === 1; // the stand-ins, whose maps are seldom drawn
     camera.updateMatrixWorld(); frustum.setFromProjectionMatrix(sight.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
     const open = new Set(HARBOURS.filter((h) => Math.hypot(eye.x - h.x, eye.z - h.z) < SEEN + h.reach)); group.visible = open.size > 0; if (!group.visible) return waits;
-    list(year, new Set(ctx.traffic?.()?.following ?? []));
+    list(raceYear, new Set(ctx.traffic?.()?.following ?? []));
     const part = year < FIRST ? 0 : Math.min(1, 0.5 + (0.5 * (year - FIRST)) / (ALL - FIRST)), here = (b) => open.has(b.harbour) && !(busy && b.harbour.id === 'mary' && lifeboats.some(([x, z]) => Math.hypot(b.x - x, b.z - z) < 14 + b.long));
     const up = facing(sea?.conditions?.wind?.from ?? 240, 0), ux = Math.sin(up), uz = Math.cos(up), tie = (b, d) => { if (d < SEEN) risers.add(top.set(0, -0.12, b.back / (b.size ?? 1)).applyMatrix4(b.matrix), b.x, b.z, ux, uz, level, b.size ? 0.02 + 0.0012 * b.long : 0.034); }; risers.begin(eye, finer, t);
     const toward = (k, on) => Math.min(1, Math.max(0, (k ?? (on ? 1 : 0)) + (on ? step : -step)));
@@ -187,5 +187,5 @@ export async function createHarbour(ctx, heightAt) {
     if (buoys.visible) marks.forEach(([x, z, big, , at], i) => { if (open.has(at)) risers.add(top.set(x, Math.max(afloat[i], heightAt(x, z)) - 0.2 * big, z), x, z, ux, uz, level, 0.02 + 0.012 * big); }); risers.end();
     return waits;
   };
-  return { group, update, as: (model) => { only = model; }, settle: async (camera) => { for (let i = 0; i < 2; i++) await Promise.all(update(camera, null, 0, ctx.year)); last = null; } };
+  return { group, update, as: (model) => { only = model; }, settle: async (camera) => { for (let i = 0; i < 2; i++) await Promise.all(update(camera, null, 0, ctx.year, ctx.raceYear)); last = null; } };
 }

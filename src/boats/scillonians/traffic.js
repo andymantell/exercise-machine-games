@@ -50,9 +50,9 @@ export class Motion {
 export const clearToSail = (p) => p.z < -1500 && p.x > -900;
 
 /**
- * createScillonian(ctx, sea) -> { group, ship, begin({ year, date, time, racing }), update(dt, t, player) }
+ * createScillonian(ctx, sea) -> { group, ship, begin({ year, date, time, racing, which }), update(dt, t, player) }
  *
- * begin() puts out the ship of that year, or none in a year with no ship. In a training row she comes in by the
+ * begin() puts out the ship of that year, or none in a year with no ship; or the one whose id is in `which`, as picked on the race menu. In a training row she comes in by the
  * buoys as you start, lies at the quay for `stay` seconds and leaves again; in a race she is alongside already, out of the
  * gigs' way. At night, early and in winter it is the freight ship that lies there (index.js, freightIsIn). ?ship= arrive, sound (from right outside), alongside, sail, off, or a ship's id says otherwise, and
  * ?shipat= moves her that many seconds along.
@@ -68,10 +68,10 @@ export function createScillonian(ctx, sea) {
   const p = {}, turn = new THREE.Euler(0, 0, 0, 'YXZ');
   let run = null, motion = null, clock = 0, last = null, shown = null, first = true;
 
-  const begin = async ({ year, date = null, time = null, racing = false }) => {
-    const want = ctx.query.get('ship') ?? (racing ? 'alongside' : 'arrive');
-    const freight = FREIGHT.find((b) => b.id === want) ?? (['alongside', 'arrive'].includes(want) && !ctx.query.has('ship') && freightIsIn({ year, date, time }) ? FREIGHT.find((b) => inService(b, year)) : null);
-    const boat = want === 'off' ? null : freight ?? SCILLONIANS.find((b) => b.id === want) ?? SCILLONIANS.find((b) => inService(b, year)) ?? null;
+  const begin = async ({ year, date = null, time = null, racing = false, which = 'today' }) => {
+    const asked = ctx.query.get('ship'), id = [...SCILLONIANS, ...FREIGHT].some((b) => b.id === asked) ? asked : which, want = (id !== asked && asked) || (racing ? 'alongside' : 'arrive');
+    const freight = FREIGHT.find((b) => b.id === id) ?? (id === 'today' && !asked && freightIsIn({ year, date, time }) ? FREIGHT.find((b) => inService(b, year)) : null);
+    const boat = want === 'off' ? null : freight ?? SCILLONIANS.find((b) => b.id === id) ?? SCILLONIANS.find((b) => inService(b, year)) ?? null;
     run = null; group.visible = false; ship.state = 'away';
     if (!boat) return;
     const livery = liveryFor(boat, year), key = `${boat.id} ${livery?.name}`;

@@ -1,7 +1,7 @@
 // The lifeboats in St Mary's Pool. 17-11 The Whiteheads lies on the RNLI's mooring all year and is launched from there. Fast Afloat Boat 3, the yellow prototype of her class,
 // turns up now and then where a photograph shows her. From 1981 to 1997 the station's boat was the Arun class 52-18 Robert Edgar, and at times her sister 52-25 stood in for her.
 // The boats before those lived in the boathouse at Carn Thomas. Here each lies in the Pool in her own years, to be seen, in rows ahead of where the Arun lay later: Cunard, 1930 to 1953,
-// and Elsie, 1919 to 1930. The menu can bring all of them out at once (ctx.lifeboats = 'all').
+// and Elsie, 1919 to 1930. The menu brings all of them out at once unless told not to (ctx.lifeboats = 'all'); ctx.year, today's in the game, chooses otherwise.
 // What is known, from where, and what is judged: docs/lifeboat.md. Models: tools/close/lifeboat.py, fab3.py, arun.py, guyclare.py, cunard.py, elsie.py and dundas.py.
 //
 // Now and then the station's boat goes out on a shout (shout.js), with her crew at the upper wheel, her blue light flashing and the water flying off her.
@@ -90,7 +90,7 @@ export async function createLifeboat(ctx, heightAt = () => -20) {
   const lights = ctx.env.shade?.lights ?? []; // the first map, the boats' own, is drawn every frame
   const dress = (scene, { own, then, was }) => scene.traverse((o) => { if (!o.isMesh) return; o.castShadow = o.receiveShadow = true; mirror(o.material, ctx.env); steady(o.material, was); o.onBeforeShadow = (r, q, c, eye) => { const i = lights.findIndex((l) => l.shadow.camera === eye); if (i < 0) return; (then[i + 1] ??= new THREE.Matrix4()).copy(own.matrixWorld); was[i + 1].identity(); }; for (const t of [o.material.map, o.material.normalMap, o.material.roughnessMap]) if (t) t.anisotropy = 8; });
   const load = async (name, b) => {
-    const { scene } = await loader.loadAsync(`${base}models/close/${name}.glb`); dress(scene, b);
+    const { own } = b, { scene } = await loader.loadAsync(`${base}models/close/${name}.glb`); dress(scene, b);
     // The ropes to her mooring hang ahead of her stem. They are put last, so that they can be left out when she is under way.
     if (ABOARD[name.replace('-lite', '')]) { scene.updateMatrixWorld(true); const p = new THREE.Vector3(), long = BOATS[name.replace('-lite', '')].long + 0.09; scene.traverse((o) => {
       const g = o.isMesh && o.geometry, at = g?.attributes.position; if (!g?.index) return; const on = [], rope = [], i = g.index.array;
