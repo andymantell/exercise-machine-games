@@ -18,10 +18,8 @@ part of it is. Andy grew up with these boats: Andy's word wins.
      too, and thinks she is the same boat repainted. The photographs say otherwise: New Britannic was in Kent by 2010, and
      this boat has one rubbing piece a side, no porthole, and high bows that run much further aft. No photograph shows
      her name. When she took over is not known; 1992 is set to follow the first.
-2. **What did Enterprise look like?** Known: built 1986, at St Martin's 1993 to 2007, then at St Agnes, 66 passengers. Found
-   since, both as Enterprise of St Agnes: [her whole port side, May 2019](https://www.geograph.org.uk/photo/6141571) and
-   [her starboard quarter, November 2012](https://www.geograph.org.uk/photo/3241664). White, with brown wood trim. Her colours before 2007 are not known.
-   `enterprise` is still an ordinary launch of the right size, until she is modelled from them.
+2. **How was Enterprise painted at St Martin's?** She was there from 1993 to 2007. She is modelled from two photographs of her St Agnes
+   years (below), and drawn at St Martin's as in 2012 but without "of St Agnes" on her stern.
 3. **Vanguard** (St Martin's, late 1970s) is not in the game: no picture or size.
    **Voyager of St Martin's** (1996): no published size found; she measures 16.9 m by 5.5 m off photographs. She was navy
    in October 2002 and June 2014 and a lighter blue by June 2017; the year she was repainted, her first colour, and whether
@@ -89,6 +87,11 @@ of files. Judged: under water, the inside of her cabin, the deck's surface. Fend
 Cyclone, the Tresco jetboat (`cyclone.py`), 11.2 m by 3.9 m, is from Andy's photograph and four of her sale advert: typically
 within 2 cm. She is drawn as she was in July 2023. Before December 2015 she had older, darker tubes, and in 2007 and 2013 she
 was lettered Bryher Boat Services; neither is modelled. Judged: under water, and the inside of her cabin.
+
+Enterprise (`enterprise.py`) is from two small photographs, [May 2019](https://www.geograph.org.uk/photo/6141571) and
+[November 2012](https://www.geograph.org.uk/photo/3241664): mostly within 2 cm of one another. They give her shape and not her size. [Ship trackers](https://www.vesselfinder.com/vessels/details/235050799)
+have 10 m by 4 m in whole metres, and 10.9 m by 3.7 m fits both that and the man, buoys and draught marks in the photographs. She could be 5 % out. `enterprise.py old`
+bakes her with the blue canvas of 2012. The year it became white and orange, 2016, is a guess. Judged: under water, and all inside her well.
 
 There are two files. `model.url` is the light one, 16,000 triangles, drawn everywhere. `model.fine` is the whole boat,
 104,000 triangles, and takes its place within reach of the eye on a machine with power to spare (`src/boats/load.js`).

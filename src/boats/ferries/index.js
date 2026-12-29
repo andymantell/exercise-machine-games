@@ -27,6 +27,12 @@ const VOYAGER = { helm: [0, 1.88, 2.7, 0, 1], seats: [
   ...[1, -1].flatMap((s) => [1.4, 2.1, 2.8, 3.5, 4.2, 4.9].map((at) => [2.12 * s, 1.33, at - 8.45, -1.57 * s, 0])),
   ...[[1.9, 5.9, 2.8], [-1.9, 7.2, 0.3], [0.9, 5.2, -1.2], [-1.6, 5.3, 1.9], [1.95, 9.2, 0.2]].map(([x, at, a]) => [x, 0.88, at - 8.45, a, 1]),
 ] };
+// Enterprise's: on the benches down each side of her well and the engine box amidships, and standing under the canvas and at the stern (judged: no photograph looks into her)
+const ENTERPRISE = { helm: [-0.73, 0.27, 0.67, 0, 1], seats: [
+  ...[1, -1].flatMap((s) => [0.85, 1.4, 1.95, 2.5, 3.05, 3.6, 4.15, 4.6].map((at) => [(at < 1.8 ? 1.34 : 1.45) * s, 0.66, at - 5.45, -1.57 * s, 0])),
+  ...[2.6, 3.15, 3.7].flatMap((at) => [0.27, -0.27].map((x) => [x, 0.75, at - 5.45, Math.sign(x) * 1.57, 0])),
+  ...[[0.63, 5.7, 2.9], [0.2, 5.1, 0.4], [0.9, 5.0, -1.9], [-0.5, 1.4, 0.1]].map(([x, at, a]) => [x, 0.27, at - 5.45, a, 1]),
+] };
 // Cyclone's: ten blue shells on the boxes down her middle, facing out, and two facing forward behind the cabin
 const CYCLONE = { helm: [0.6, 0.35, 1.25, 0, 1], seats: [
   ...[1, -1].flatMap((s) => [1.31, 2.16, 2.63, 3.10, 3.57].map((at) => [0.42 * s, 0.89, at - 5.6, 1.57 * s, 0])), ...[1, -1].map((s) => [0.32 * s, 0.67, -1.5, 0, 0]),
@@ -39,9 +45,13 @@ export const FERRIES = [
     [[1976, 1991, 'blue, white band, white wheelhouse']],
     [NHS(543), 'https://www.adls.org.uk/new-britannic', 'https://en.wikipedia.org/wiki/Tresco_Boat_Services'], ['liveries', 'service'],
     'New Britannic of Ramsgate, a Dunkirk Little Ship, renamed for Scilly. Drawn from a photograph Andy found, with her name on the wheelhouse. Her name passed to a second boat: see commodore-brown.'),
-  ferry('enterprise', 'Enterprise', 1986, null, "St Martin's", 1993, 2007, D(13.1, 3.9, 0.85), 'enterprise', [[1993, 2007, 'stand-in colours']],
-    [SIMPLON, 'https://www.ios-wildlifetrust.org.uk/'], ['dims', 'liveries', 'model'],
-    "No photograph found yet. Her year, her years at St Martin's and her 66 passengers are sourced; her looks are a stand-in."),
+  { ...ferry('enterprise', 'Enterprise', 1986, null, "St Martin's", 1993, null, D(10.9, 3.7, 0.73), 'enterprise', [],
+    [SIMPLON, 'https://www.ios-wildlifetrust.org.uk/st-agnes-boating', 'https://www.geograph.org.uk/photo/6141571', 'https://www.geograph.org.uk/photo/3241664', 'https://www.vesselfinder.com/vessels/details/235050799'],
+    ['dims', 'liveries', 'service.1.to', 'model: what is under water, and inside her'],
+    "St Martin's until 2007, then St Agnes, as Enterprise of St Agnes; 66 passengers. Measured off two photographs solved together, of November 2012 and May 2019. They give her shape; her size is from ship trackers, which have 10 m by 4 m in whole metres, and could be 5 % out. How she was painted at St Martin's is not known: she is drawn then as in 2012, without St Agnes on her stern."),
+    model: { url: 'models/close/enterprise-lite.glb', fine: 'models/close/enterprise.glb' }, seats: ENTERPRISE, service: [{ from: 1993, to: 2007 }, { from: 2008, to: null, island: 'St Agnes' }], liveries: [
+      { from: 1993, to: 2015, name: 'white, brown wood, blue canvas', url: 'models/close/enterprise-blue-lite.glb', fine: 'models/close/enterprise-blue.glb' },
+      { from: 2016, to: null, name: 'white, brown wood, white canvas edged in orange' }] },
   ferry('commodore-brown', 'Commodore', null, null, "St Martin's", 1992, 1999, D(14.3, 3.9, 0.95), 'commodore-brown', [[1992, 1999, 'blue, white band, varnished wheelhouse']],
     [RACE('PUDDI_018'), RACE('PUDDI_201'), RACE('DPEARCE_029')], ['dims', 'service'],
     "The later Commodore, named by Andy and by a Scilly blog that met her at Falmouth in 2010. At the races in 1994 and in other 1990s photographs. Her years are set to follow New Britannic's."),

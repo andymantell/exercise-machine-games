@@ -125,7 +125,7 @@ those had their colours read off the 360s.
 
 | | No. | Wanted | What the game does until then |
 |---|---|---|---|
-| [ ] | F1 | **Enterprise** (built 1986; St Martin's 1993 to 2007, then St Agnes): her colours at St Martin's. Found for her St Agnes years: [2019](https://www.geograph.org.uk/photo/6141571), [2012](https://www.geograph.org.uk/photo/3241664) | an ordinary launch of the right size stands in |
+| [~] | F1 | **Enterprise** (built 1986; St Martin's 1993 to 2007, then St Agnes): her colours at St Martin's. Found for her St Agnes years: [2019](https://www.geograph.org.uk/photo/6141571), [2012](https://www.geograph.org.uk/photo/3241664) | modelled from those two; at St Martin's she is drawn as in 2012 |
 | [~] | F2 | **Commodore.** The white-wheelhouse boat is found. Still wanted: the **brown-wheelhouse** boat with her name readable, and any dated photo of either at St Martin's, late 1970s to mid 1990s | two boats, changing over in 1992, which is a guess |
 | [ ] | F3 | **Vanguard** (St Martin's, late 1970s): any photo | not in the game |
 | [~] | F5 | **Southern Queen**, 1970s and 80s: side view, in colour. One of 1993 is found: dark hull, orange line, pale top strake | her looks and green paint are a guess |
