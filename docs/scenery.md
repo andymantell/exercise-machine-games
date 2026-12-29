@@ -60,6 +60,11 @@ Anneka's Quay on Bryher was built in 1990. The others have no date here and alwa
 St Mary's Quay are placed **by eye**, and the containers' first year (1980) is a **guess**. The land's own lump at each quay is drawn
 sunk, by `carver`; the heights that boats meet are not changed. The lifeboat lies on her mooring off it: [lifeboat.md](lifeboat.md).
 
+Lower Town Quay is made from photographs of its deck and its sides: pale concrete, grooved crosswise with a crease part way out
+(`ribs` in quays.json), mooring rings in rusty pockets along the west edge and a post with black cones at the end. How far apart the
+grooves are, where their slant changes, and the rings' places along the edge are **by eye**. The land beside any quay is drawn in half
+metre squares close to (`finer` in `src/scilly/mesh.js`), so that a beach meets a wall in a line and not in teeth.
+
 ## What walls and roofs are made of
 
 Everything built shares one material (`src/scenery/material.js`), so a change there reaches every island. There are two of it. The light one, for phones and ordinary machines, reads
@@ -296,7 +301,9 @@ occlusion with roughness and metal. The colours and shapes are read from one pho
 | `building.py` | parts any building can use: walls of real stones on mortar, boarding, corrugated roofs |
 | `hut.py`, `sheds.py`, `boats.py`, `kayak.py`, `skip.py`, `yard.py`, `trolley.py` (the gigs' launching trolley, from Andy's photograph P784, which also gave the place it stands) | the models |
 | `toilets.py`, `campsite.py` | St Martin's campsite: the toilet block, the old sign, the small sign, the boulders along the drive |
+| `barn.py`, `store.py` | St Martin's: the granite barn and boarded shed by the road above the campsite; the boats, sheet and timber laid up beside the toilet block |
 | `tractor.py`, `ford.py`, `bags.py` | two tractors and a trailer of campers' bags on St Martin's ([tractors.md](tractors.md)). Panes to see through go in `NAME_glass.json`, which `pack.mjs` adds as tinted glass |
+| `kayaks.py` | the four kayaks off the campsite beach, with their paddlers ([kayakers.md](kayakers.md)) |
 | `gear.py` | fishing gear for any yard or quay: creel, tub, bucket, trough, float, rope, sacks, mooring block, timber, sea kayak, fuel can, ivy for the foot of any wall (its shape made up), hung rope, lettered float, and the old punt sunk in the grass (its lie fitted to the photograph's edges within a pixel; what is buried is judged). It says if any face is inside out |
 | `rest.mjs` | how each thing in `PLACES` lies on the 1 m ground, written to `made/rests.gen.js`. Run it after moving anything; a test says when it is out of date |
 | `pictures.py`, `pack.mjs` | the packing: `NAME.glb` in full, and `NAME-lite.glb` simplified from it to about 5,000 triangles with colours in its corners |
@@ -312,6 +319,15 @@ The yellow skip's size, place and turn were solved from its ten corners in the p
 wants it, in the nearest open typefaces (Caudex, Buenard, Carlito). The small board across the drive cannot be read, so it is left without words. The toilet block's size comes from P785 and P777 with the laser survey, within about 10 cm; its east side is known only by its north end and its south
 side is judged. The wooden deck of P785 is left out. New kit parts from it in `building.py`: slate roofs, hip tiles, gutters and downpipes, lapped boards, and rubble in courses (`wild`). `python tools/scenery/burn.py public/scenery "Martin's campsite"` puts one place's rings of `ground_traced.json` into the ground maps without running `cover.py` whole; start from
 the committed `cover.png` and `ground.webp`, or the colour goes on twice.
+The **barn and shed** by the road (`barn.py`) were solved from P729 with the laser survey; their front and the barn's south end are read from it, their backs and the shed's far end are judged. New kit parts: `Wall.blocks` (roughly squared stone with small stones packed between and dressed corners), `Wall.boards`
+with every other board on top, `slanted` boards for doors, `light` (a sash that can hang open), `strap` hinges and `pantiles`. The trees behind them are younger than the laser survey: `trees_traced.json` lists trees placed by eye, and `plants.py` adds them last.
+The **boats laid up beside the toilet block** (`store.py`, `LAID` in `close.js`) were solved from P777, the near ones within about half a metre, the far ones within a metre or two. A model with a part painted pure green (0, 0.7, 0) has that part given another colour where it is placed (`dye`).
+The **campsite's path** is as an older photograph (P957) has it, two ruts worn to sand (kind 7 in `paths.py`; a traced path marked `instead` also takes the place
+of the map's lane), and not the concrete of the 2010s; the entrance above it keeps its concrete. The hedge beside it is escallonia (`BLOOM` in `src/scenery/plants.js`), and the
+crop comes from `rows` in `gardens.json`. **Judged:** how far the crop ran to the north, and the marigolds' places. A short hedge across the path, in the
+laser survey, is left out (`GONE` in `plants.py`), since the photograph shows none. Trees younger than the survey are in `trees_traced.json`. A
+model with a wall of separate stones wants `STONES=1` for `mid.mjs`.
+
 Whatever stands in `PLACES` keeps the bracken 0.5 m off, and no grass grows under it: it is worn short for 1.6 m round (`stands`, painted into the grass's picture of heights).
 
 ## Rebuilding the data

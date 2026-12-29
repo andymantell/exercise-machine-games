@@ -10,7 +10,7 @@ import sharp from 'sharp';
 import { PLACES } from '../../src/scenery/close.js';
 import { letters } from './letters.mjs';
 
-const AT = fileURLToPath(new URL('../../public/models/close/', import.meta.url)), MOST = +(process.env.MOST || 16000), OFF = +(process.env.OFF || 0.004), SIDE = +(process.env.SIDE || 1024); // triangles aimed at, how far off a shape may be (of the model's size), and the colours' side. A machine with a painted stripe wants MOST=40000 OFF=0.0015 SIDE=2048
+const AT = fileURLToPath(new URL('../../public/models/close/', import.meta.url)), MOST = +(process.env.MOST || 16000), OFF = +(process.env.OFF || 0.004), SIDE = +(process.env.SIDE || 1024); // triangles aimed at, how far off a shape may be (of the model's size), and the colours' side. A machine with a painted stripe wants MOST=40000 OFF=0.0015 SIDE=2048; a wall of separate stones wants STONES=1, or their seams keep every corner
 Logger.DEFAULT_INSTANCE = new Logger(Logger.Verbosity.WARN);
 await Promise.all([MeshoptDecoder.ready, MeshoptEncoder.ready, MeshoptSimplifier.ready]);
 const io = new NodeIO().registerExtensions([EXTMeshoptCompression, KHRMeshQuantization, EXTTextureWebP]).registerDependencies({ 'meshopt.decoder': MeshoptDecoder, 'meshopt.encoder': MeshoptEncoder });
@@ -27,7 +27,7 @@ for (const name of names) {
   let kept = 0;
   for (const p of doc.getRoot().listMeshes().flatMap((m) => m.listPrimitives())) { // with LETTERS=0.012 (letters.mjs), all but the lettering, which would turn ragged
     const P = new Float32Array(p.getAttribute('POSITION').getArray()), all = new Uint32Array(p.getIndices().getArray()), { rest, whole } = process.env.LETTERS ? letters(metres(doc, p, P), all, () => [0, 0, 0]) : { rest: all, whole: [] }, most = Math.max(3, Math.floor((rest.length / 3) * Math.min(1, MOST / before)) * 3);
-    const [few] = rest.length ? MeshoptSimplifier.simplifyWithAttributes(rest, P, 3, looks(p, P.length / 3), 5, [0.3, 0.3, 0.3, 1, 1], null, most, OFF) : [rest]; kept += whole.length / 3; p.getIndices().setArray(new Uint32Array([...few, ...whole])); compactPrimitive(p);
+    const [few] = rest.length ? MeshoptSimplifier.simplifyWithAttributes(rest, P, 3, looks(p, P.length / 3), 5, [0.3, 0.3, 0.3, 1, 1], null, most, OFF, process.env.STONES ? ['Prune', 'Permissive'] : []) : [rest]; kept += whole.length / 3; p.getIndices().setArray(new Uint32Array([...few, ...whole])); compactPrimitive(p);
   }
   await doc.transform(prune());
   for (const t of doc.getRoot().listTextures()) { // all at 1024 for the big ones and 512 for small gear, bumps and shine at half that

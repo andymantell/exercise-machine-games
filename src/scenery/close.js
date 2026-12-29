@@ -36,6 +36,9 @@ const KAYAKS = [ // colour, the middle of it, which way it points, and how steep
 // Small boats drawn up on Town Beach, where the photograph P24 had them, and two on Par Beach (P224), to a metre or two; the boats themselves are typical ones. The middle of each and which way it points; a punt's paint and length.
 const TENDERS = [[372.4, -583.9, -1.9], [369, -582.6, -1.2], [364.8, -581.9, -2], [362.4, -581, -1.3], [335.7, -579.4, -1.5], [330.8, -579.9, -0.6], [312.6, -583.2, -1.6], [297.8, -584.3, -1.5], [268.8, -592, -1.7]];
 const PUNTS = [[0xeeeeea, 370.7, -583.4, -2.6, 2.8], [0x3f8f92, 367.4, -582.4, -1.5, 2.6], [0x3f8f92, 351.5, -578.6, 0.3, 2.5], [0xe6dcc0, 341.8, -578.7, -1.7, 2.7], [0x3a6ea5, 323.9, -580.4, 0.1, 3], [0x2f6b4a, 317.2, -581, -1.2, 2.9], [0xa83228, 290, -586.2, 0.3, 2.6], [0xeeeeea, 283.8, -586.8, -1, 3], [0xeeeeea, 402.4, -592.1, -2.4, 3.1], [0xeeeeea, 378.1, -585.4, -2.5, 3.4], [0xeeeeea, 375.5, -595.8, -1.6, 3.2], [0xe6dcc0, 408.7, -597.2, -2.4, 2.9], [0xeeeeea, 424.1, -598.5, -2.6, 3.2], [0xeeeeea, 427.5, -600, -2.6, 3.2], [0xeeeeea, 3028.9, -5232.2, 1, 3.1], [0xeeeeea, 3029.8, -5234.4, 1.2, 2.9]];
+// Boats laid up beside the toilet block at St Martin's campsite, solved from one photograph of about 2010, those farthest back to a metre or two: name, x, z of the stern, which way it points, its length, its paint or its cover's.
+const LAID = [['cloaked', 1954.28, -6030.0, 1.44, 4.3, 0x24527f], ['cloaked', 1957.2, -6029.0, 1.55, 4.3, 0x26397c], ['cloaked', 1959.9, -6028.7, 1.39, 4.3, 0xd8d2bf], ['cloaked', 1962.99, -6026.9, 1.23, 4.3, 0x4a7fc0], ['cloaked', 1960.6, -6016.9, 3.1, 4.3, 0x4f8f78], ['rowdinghy', 1948.33, -6033.9, 2.61, 3.2],
+  ['upturned', 1964.5, -6019.6, 2.3, 3.9, 0xe8c81e], ['upturned', 1957.2, -6023.4, 1.85, 3.9, 0xe6e6e2], ['upturned', 1969.5, -6017.6, 0.1, 3.9, 0xb0484a], ['drawnpunt', 1953.2, -6030.9, -0.68, 3.4, 0x1f6fb2], ['covered', 1968.7, -6024.1, -0.42, 4.2], ['white', 1971.5, -6020.6, 0.15, 4.4], ['trailer', 1960.9, -6033.2, 2.8, 4.2]];
 const BLUE = 0x2272b4, ORANGE = 0xee7a3c, RED = 0xd4574e, PALE = 0xf2ece0, RUSTY = 0xa07a62;
 const GEAR = [ // fishing gear behind the boats, solved from the same photograph: name, x, z, which way it points, how far off the ground, its size, its colour
   ['block', 2996.3, -5248.95, 0.12], ['block', 2996.25, -5248.28, 0.16, -0.08], ['block', 2996.05, -5247.58, 0.14, -0.05], ['block', 2997.35, -5247.75, 0.95, -0.12, 1, RUSTY], ['block', 2997.98, -5246.87, 0.95, -0.12, 1, RUSTY],
@@ -88,6 +91,9 @@ export const PLACES = [
   ...GEAR.map(([name, x, z, turn, up = 0, size = 1, tint]) => ({ name, x, z, turn, up, size, tint, long: { baulk: 3.3, canoe: 4.1 }[name] ?? 0 })),
   ...KAYAKS.map(([tint, x, z, turn, end = 0]) => ({ name: 'kayak', tint, end, turn, long: 3.4, x: x - Math.cos(turn) * Math.cos(end) * 1.7, z: z - Math.sin(turn) * Math.cos(end) * 1.7 })),
   ...TENDERS.map(([x, z, turn]) => ({ name: 'tender', turn, long: 3, pale: 0.35, x: x - Math.cos(turn) * 1.5, z: z - Math.sin(turn) * 1.5 })),
+  ...LAID.map(([name, x, z, turn, long, dye]) => ({ name, x, z, turn, long, dye, pale: 0.35, ...(name === 'drawnpunt' ? { size: long / 4.25 } : {}) })),
+  { name: 'lumber', x: 1951.0, z: -6026.4, turn: 1.2 }, { name: 'groundsheet', x: 1954.6, z: -6034.1, turn: 0.5, size: 1.35 }, { name: 'kayak', tint: 0x4f8fd8, x: 1966.0, z: -6030.2, turn: 0.4, long: 3.4 },
+  { name: 'trough', x: 1947.4, z: -6035.3, turn: 1.9, size: 0.55, tint: 0x2f9a74, pale: 0.9 }, { name: 'buoy', x: 1946.7, z: -6037.1, turn: 0.4, size: 0.5, tint: 0xff5a1e, pale: 1 }, { name: 'can', x: 1945.5, z: -6036.2, turn: 0.9, size: 0.6, tint: 0xd8342a, pale: 0.9 }, { name: 'can', x: 1946.5, z: -6035.6, turn: 2.1, size: 0.6, tint: 0x2f9a4a, pale: 0.9 }, { name: 'coil', x: 1946.8, z: -6034.4, turn: 0.2, size: 1.1 },
   ...PUNTS.map(([dye, x, z, turn, long]) => ({ name: 'drawnpunt', dye, turn, long, size: long / 4.25, pale: 0.35, x: x - Math.cos(turn) * long / 2, z: z - Math.sin(turn) * long / 2 })),
   // The old Zetor, by the road at the entrance to St Martin's campsite, across the drive from its sign, and the campsite's Ford 1920 with its trailer at the
   // landward end of Lower Town Quay, clear of spring tides (docs/tractors.md). Their origins are under their (back) axles.
@@ -97,6 +103,7 @@ export const PLACES = [
   { name: 'edging', x: 1919.8, z: -6175, turn: 0, y: 8.5 },
   { name: 'toilets', x: 1980.28, z: -6026.8, turn: -0.1627, y: 3.456 },
   { name: 'zetor', x: 1909.0, z: -6166.5, turn: -1.5, y: 8.005, rise: 0.105, lean: -0.062 },
+  { name: 'barn', x: 1899.73, z: -6175.67, turn: -0.2714, y: 9.65 }, // the stone barn and boarded shed by the road, from one photograph and the laser survey
   { name: 'ford', x: 1458.38, z: -6181.27, turn: 0.342, y: 3.317, rise: 0.145, lean: -0.032, pale: 0.3, since: 1987 },
   { name: 'bagtrailer', x: 1455.2, z: -6182.4, turn: 0.342, y: 2.956, rise: 0.096, lean: -0.027, pale: 0.3, since: 1987 },
   { name: 'bags', x: 1455.2, z: -6182.4, turn: 0.342, y: 2.956, rise: 0.096, lean: -0.027, pale: 0.3, since: 1987 },

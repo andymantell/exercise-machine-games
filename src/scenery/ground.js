@@ -212,10 +212,11 @@ export async function groundMaterial(env, stones = false, scans = null) {
             float worn = 0.66 + 0.24 * close.a + 0.3 * mid.b + 0.2 * close.b; // sand and grit, trodden
             vec3 p = path.y == 1.0 ? mix(vec3(0.33, 0.285, 0.225) * worn, c, 0.85 * smoothstep(0.5, 0.62, close.b * 0.55 + mid.g * 0.25 + 0.22 * path.z)) /* turf creeps in from its sides */ : path.y == 2.0 ? vec3(0.27, 0.26, 0.245) * (0.9 + 0.2 * close.a) : path.y == 3.0 ? vec3(0.15, 0.147, 0.142) * (0.88 + 0.16 * close.a + 0.12 * mid.r)
               : path.y == 4.0 ? mix(vec3(0.30, 0.26, 0.205) * worn, c, (1.0 - smoothstep(0.2, 0.42, path.z + (close.b - 0.5) * 0.3)) * 0.8) // two ruts, turf between
+              : path.y == 7.0 ? mix(vec3(0.43, 0.375, 0.29) * (0.80 + 0.16 * close.a + 0.12 * mid.r), mix(c, vec3(0.20, 0.17, 0.085), 0.3 * mid.g), 1.0 - smoothstep(0.28, 0.5, path.z + (close.b - 0.5) * 0.35 + (mid.r - 0.5) * 0.25)) // the same worn down to sand, the turf dry
               : path.y == 5.0 ? vec3(0.45, 0.395, 0.30) * (0.80 + 0.14 * close.a + 0.14 * close.b) // dry sand, churned by wheels and feet
               : path.y == 6.0 ? vec3(0.27, 0.248, 0.212) * (0.80 + 0.12 * close.a + 0.10 * mid.b + 0.16 * broad.r) * mix(1.0, 0.72, smoothstep(0.80, 1.0, path.z + close.b * 0.12)) // old concrete, dirt along its edges
               : mix(vec3(0.24, 0.18, 0.11), c * vec3(1.45, 1.2, 0.9), smoothstep(0.3, 0.75, close.b * 0.6 + mid.b * 0.4) * 0.75) * (0.7 + 0.5 * close.a); // worn turf over brown earth
-            float much = path.x * (1.0 - (path.y > 1.5 ? 0.0 : 0.75) * rock); c = mix(c, p, much); bump *= 1.0 - 0.85 * much; if (path.y == 2.0 || path.y == 3.0 || path.y == 6.0) tar = much; else if (path.y == 5.0) sandy = much; else grit = much * 0.8;
+            float much = path.x * (1.0 - (path.y > 1.5 ? 0.0 : 0.75) * rock); c = mix(c, p, much); bump *= 1.0 - 0.85 * much; if (path.y == 2.0 || path.y == 3.0 || path.y == 6.0) tar = much; else if (path.y == 5.0) sandy = much; else if (path.y == 7.0) sandy = much * smoothstep(0.28, 0.5, path.z); else grit = much * 0.8;
           }
         }`}
         // Below low water the bed is sand and weed by share, one thinning into the other, not the shore's kinds with their edges.

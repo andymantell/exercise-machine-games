@@ -197,7 +197,14 @@
      "what": "The concrete drive, down between the hedges",
      "kind": 6,
      "half": 1.2,
-     "line": [[1916.8, -6176.5], [1918.2, -6171.5], [1919.1, -6167.0], [1919.7, -6160.0], [1920.8, -6149.0], [1922.0, -6138.5], [1924.2, -6122.0], [1926.4, -6107.0], [1929.0, -6087.0]]
+     "line": [[1916.8, -6176.5], [1918.2, -6171.5], [1919.1, -6167.0], [1919.7, -6160.0], [1920.8, -6150.0]]
+    },
+    {
+     "what": "Below that two sandy wheel tracks with worn grass between, as in an older photograph (P957) looking down them",
+     "kind": 7,
+     "instead": true,
+     "half": 1.1,
+     "line": [[1920.8, -6150.0], [1922.6, -6138.5], [1925.6, -6125.0], [1925.9, -6119.7], [1926.5, -6107.0], [1926.8, -6100.0]]
     },
     {
      "what": "Its mouth, spreading to meet the lane",
@@ -210,6 +217,18 @@
      "kind": 6,
      "half": 1.6,
      "line": [[1890.0, -6167.9], [1915.5, -6177.6], [1941.0, -6187.3]]
+    },
+    {
+     "what": "The concrete yard before the stone barn and the boarded shed (P729)",
+     "kind": 6,
+     "half": 2.1,
+     "line": [[1902.0, -6175.4], [1900.9, -6181.0]]
+    },
+    {
+     "what": "The yard's other half, down to the lane",
+     "kind": 6,
+     "half": 2.3,
+     "line": [[1905.2, -6175.2], [1904.4, -6178.7]]
     }
    ]
   }
