@@ -4,6 +4,7 @@ Everything here takes game coordinates: x to port, y up from the waterline, z to
 A Ship collects faces by material; `export` writes one mesh per material to a .glb.
 """
 import math
+import re
 import bpy
 import numpy as np
 from mathutils import Vector
@@ -12,6 +13,9 @@ from mathutils.geometry import tessellate_polygon
 
 FONT_BOLD = '/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf'
 FONT = '/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf'
+
+
+FLAT = re.compile(r'glass|band|trim|grille|lettering|logo_|light_|crest_|funnel_flag|dodger|streak')
 
 
 def pchip(xs, ys):
@@ -42,6 +46,7 @@ class Ship:
         self.name, self.detail = name, detail  # detail 0 = close to, 1 = far off
         self.mats, self.parts = {}, {}
         self.tree = None
+        self.skins = {}  # material -> fn(point, normal, face centre) giving its place in the ship's wear picture (wear.py)
         self.end = None  # z to look from when laying things on an end wall that has something in front of it
 
     # --- materials and raw faces -------------------------------------------------------------------------------
@@ -394,6 +399,26 @@ class Ship:
             for x in np.linspace(x0 + 0.15, x1 - 0.15, max(2, round((x1 - x0) / 1.2) + 1)):
                 self.box(mat, x - 0.03, x + 0.03, y, y + 0.42, z - 0.18, z + 0.18)
 
+    def slatted(self, a, b, y, face, wood='slat', iron='rail'):
+        """A deck bench of dark slats on white iron frames, from (x, z) to (x, z); face is the (x, z) way it looks."""
+        a, b, f = Vector((a[0], 0, a[1])), Vector((b[0], 0, b[1])), Vector((face[0], 0, face[1])).normalized()
+        up = Vector((0, 1, 0))
+        slat = lambda out, h, w, t: self.beam(wood, a + f * out + up * (y + h), b + f * out + up * (y + h), w, t)
+        if self.detail:
+            slat(0, 0.44, 0.42, 0.04)
+            slat(-0.24, 0.72, 0.04, 0.3)
+            return
+        for i in range(5):
+            slat(-0.17 + i * 0.09, 0.44 + 0.006 * abs(i - 2), 0.07, 0.03)
+        for i in range(3):
+            slat(-0.225 - i * 0.022, 0.6 + i * 0.12, 0.028, 0.085)
+        n = max(2, round((b - a).length / 1.3) + 1)
+        for i in range(n):
+            p = a.lerp(b, (0.12 + (n - 1.24) * i / (n - 1)) / (n - 1)) + up * y
+            q = lambda out, h: p + f * out + up * h
+            for u, v in ((q(0.17, 0), q(0.13, 0.41)), (q(-0.2, 0), q(-0.16, 0.41)), (q(-0.2, 0.41), q(0.2, 0.41)), (q(-0.19, 0.41), q(-0.285, 0.9))):
+                self.beam(iron, u, v, 0.045)
+
     def bitts(self, x, y, z, along='z', mat='black', s=1.0):
         d = (0, 0.32 * s) if along == 'z' else (0.32 * s, 0)
         self.box(mat, x - 0.18 * s - d[0], x + 0.18 * s + d[0], y, y + 0.07, z - 0.18 * s - d[1], z + 0.18 * s + d[1])
@@ -427,6 +452,13 @@ class Ship:
             ob = bpy.data.objects.new(f'{self.name}_{mat}', me)
             bpy.context.collection.objects.link(ob)
             weld(me)
+            if mat in self.skins:
+                uv = me.uv_layers.new(name='wear')
+                for p in me.polygons:
+                    n = p.normal
+                    for li in p.loop_indices:
+                        c = me.vertices[me.loops[li].vertex_index].co
+                        uv.data[li].uv = self.skins[mat]((c.x, c.z, -c.y), (n.x, n.z, -n.y), (p.center.x, p.center.z, -p.center.y))
             me.set_sharp_from_angle(angle=math.radians(32))
             objs.append(ob)
         if ao:
@@ -437,6 +469,8 @@ class Ship:
         """Ambient occlusion by casting rays from each corner, stored as vertex colour."""
         V, F = [], []
         for ob in objs:
+            if FLAT.match(ob.data.materials[0].name):
+                continue  # laid on the plating: it would black out the plate's corners just behind it
             o = len(V)
             V += [v.co.copy() for v in ob.data.vertices]
             F += [tuple(i + o for i in p.vertices) for p in ob.data.polygons]
@@ -477,7 +511,7 @@ def export(path, objs):
     for o in objs:
         o.select_set(True)
     bpy.ops.export_scene.gltf(filepath=path, export_format='GLB', use_selection=True, export_yup=True, export_apply=True,
-                              export_vertex_color='ACTIVE', export_all_vertex_colors=False, export_texcoords=False, export_animations=False)
+                              export_vertex_color='ACTIVE', export_all_vertex_colors=False, export_texcoords=any(o.data.uv_layers for o in objs), export_animations=False)
 
 
 def weld(me, dist=1e-4):

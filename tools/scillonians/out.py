@@ -74,7 +74,7 @@ def finish(build, name):
         path = os.path.join(ROOT, f'{name}{tail}.glb')
         export(path, objs)
         if shutil.which('gltfpack'):  # npm i -g gltfpack: a quarter of the size
-            subprocess.run(['gltfpack', '-i', path, '-o', path, '-cc', '-km', '-vp', '14'], check=True)
+            subprocess.run(['gltfpack', '-i', path, '-o', path, '-cc', '-km', '-vp', '14', *(['-kv', '-vtf'] if s.skins else [])], check=True)
         else:
             print('gltfpack not found: left uncompressed')
         print(f'{name}{tail}: {s.tris()} triangles, {os.path.getsize(path) // 1024} KB, {time.time() - t:.0f} s')

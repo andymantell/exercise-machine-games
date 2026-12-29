@@ -60,6 +60,10 @@ for (const b of SCILLONIANS) {
   });
 }
 
+test('Scillonian III has her rust, in full and for phones', () => {
+  for (const f of ['wear', 'wear-small', 'wear-light', 'wear-light-small']) assert.ok(existsSync(new URL(`../public/models/scillonians/scillonian-iii-${f}.webp`, import.meta.url)), f);
+});
+
 test('the right ship for the year', () => {
   const on = (y) => SCILLONIANS.filter((b) => inService(b, y)).map((b) => b.id);
   assert.deepEqual(on(1935), ['scillonian-i']);

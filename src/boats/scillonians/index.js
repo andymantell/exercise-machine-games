@@ -12,7 +12,7 @@ export const SCILLONIANS = [
     built: 1977, builder: 'Appledore Shipbuilders, yard no. 421', island: "St Mary's",
     service: [{ from: 1977, to: 2026, role: 'Penzance to St Mary\'s, passengers and cargo' }], // 19 May 1977 to 8 November 2026
     dims: { length: 68.0, beam: 11.85, draught: 2.89 },
-    model: { build: ({ livery }) => shipModel(`scillonian-iii-${livery.model ?? livery.from}`) },
+    model: { build: ({ livery }) => shipModel(`scillonian-iii-${livery.model ?? livery.from}`, livery.from >= 2010 ? 'scillonian-iii-wear' : 'scillonian-iii-wear-light') },
     liveries: [
       { from: 1977, to: 1989, name: 'As built: white, with buff funnel, crane, davits and masts', colours: {} },
       { from: 1990, to: 1991, name: 'Dark blue lower hull, blue funnel with a white band and the house flag, blue crane and davits', colours: { hull_low: '#344a94', lettering: '#eeeeea' } },
