@@ -159,6 +159,7 @@
    ]
   },
   {"what": "St Martin's campsite, by the road: the survey's hedge had gone by 2011 (P725, P726)", "wide": 2.5, "line": [[1918, -6176], [1930, -6180.5]]},
+  {"what": "St Martin's, the lane east of the campsite: a boulder wall and bracken stand where the survey has a low hedge (P721)", "wide": 2.5, "line": [[1927, -6185.6], [1935, -6188.6]]},
   {"what": "St Martin's campsite: the gap between two hedges, left of the drive (P725, P726)", "wide": 1.5, "line": [[1933.2, -6156.2], [1936.0, -6149.8]]},
   {"what": "St Martin's campsite: its lawns, bank and boat store, where no photograph shows a boulder", "wide": 26, "only": "rocks", "line": [[1908, -6140], [1922, -6090], [1925, -6040], [1965, -6045]]}
 ]

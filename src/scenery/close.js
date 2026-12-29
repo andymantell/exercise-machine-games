@@ -95,7 +95,8 @@ const RANK = [
 // After a change here run `node tools/close/rest.mjs`, which works out how each lies on the 1 m ground: that has not loaded when they are placed.
 // The low wall of boulders round the camping field: along the foot of the bank on its west side, from two old photographs, and from the stone shelter up to the road, from two of the 2010s.
 const WALLS = [[1898.31, -6022.4, -1.566, 3.46, 0.013], [1898.33, -6026.19, -1.566, 3.49, 0.007], [1898.35, -6029.98, -1.566, 3.52, 0.005], [1898.37, -6033.77, -1.566, 3.54, 0.008], [1898.39, -6037.56, -1.566, 3.64, 0.042], [1898.58, -6041.35, -1.472, 3.88, 0.085], [1898.98, -6045.12, -1.457, 4.31, 0.142], [1978.57, -6076.46, -1.97, 3.62, -0.03], [1977.01, -6080.43, -1.922, 3.31, -0.116], [1975.56, -6084.44, -1.911, 3.08, 0.01], [1974.17, -6088.48, -1.893, 2.86, -0.113],
-  [2098.1, -6148.45, 0.964, 11.72, 0.09], [2100.15, -6145.5, 0.964, 12.02, 0.05]];
+  [2098.1, -6148.45, 0.964, 11.72, 0.09], [2100.15, -6145.5, 0.964, 12.02, 0.05],
+  [1936.2, -6188.5, -0.365, 9.84, 0.0, 1.13], [1940.1, -6190.0, -0.365, 9.84, -0.02, 1.13], [1944.0, -6191.5, -0.365, 9.74, -0.03, 1.13]]; // by the lane east of the campsite's entrance (P721)
 // The tents on St Martin's campsite in its season: where they stand from the campsite's video, seen from the air, thinned out, with an old frame tent and two ridge tents where
 // photographs of the 1990s have them. [name, x, z, the way in, cloth, second colour, size]
 const TENTS = [
@@ -131,6 +132,7 @@ export const PLACES = [
   ...CLIFF.map(([x, z, turn, y], i) => ({ name: i % 2 ? 'earthcliff2' : 'earthcliff', x, z, turn, y })),
   { name: 'lumber', x: 1951.0, z: -6026.4, turn: 1.2 }, { name: 'groundsheet', x: 1954.6, z: -6034.1, turn: 0.5, size: 1.35 }, { name: 'kayak', tint: 0x4f8fd8, x: 1966.0, z: -6030.2, turn: 0.4, long: 3.4 },
   { name: 'trough', x: 1947.4, z: -6035.3, turn: 1.9, size: 0.55, tint: 0x2f9a74, pale: 0.9 }, { name: 'buoy', x: 1946.7, z: -6037.1, turn: 0.4, size: 0.5, tint: 0xff5a1e, pale: 1 }, { name: 'can', x: 1945.5, z: -6036.2, turn: 0.9, size: 0.6, tint: 0xd8342a, pale: 0.9 }, { name: 'can', x: 1946.5, z: -6035.6, turn: 2.1, size: 0.6, tint: 0x2f9a4a, pale: 0.9 }, { name: 'coil', x: 1946.8, z: -6034.4, turn: 0.2, size: 1.1 },
+  { name: 'kayak', tint: 0x35b4e0, x: 1467.0, z: -6155.6, turn: 1.925, long: 3.4, over: 0.43, pale: 0.35 }, { name: 'kayak', tint: 0x1c5fc6, x: 1468.0, z: -6155.0, turn: 2.05, long: 3.4, over: 0.43, pale: 0.35 }, // laid upside down on the turf above Lower Town Quay (P297)
   ...PUNTS.map(([dye, x, z, turn, long]) => ({ name: 'drawnpunt', dye, turn, long, size: long / 4.25, pale: 0.35, x: x - Math.cos(turn) * long / 2, z: z - Math.sin(turn) * long / 2 })),
   // The old Zetor, in front of the barn by the road where the campsite's owners kept other things (Andy's own point on the map), and the campsite's Ford 1920 with its trailer at the
   // landward end of Lower Town Quay, clear of spring tides (docs/tractors.md). Their origins are under their (back) axles.
@@ -154,11 +156,14 @@ export const PLACES = [
   { name: 'k6', x: 2096.25, z: -6152.6, turn: -1.83, y: 11.75 },
   { name: 'gatepost', x: 2096.6, z: -6150.75, turn: 0.964, y: 11.5 },
   { name: 'windtree', x: 2096.9, z: -6155.6, turn: 0, y: 12.2, grown: true },
-  ...WALLS.map(([x, z, turn, y, rise], i) => ({ name: i % 2 ? 'fieldwall2' : 'fieldwall', x, z, turn, y, rise })),
+  ...WALLS.map(([x, z, turn, y, rise, size], i) => ({ name: i % 2 ? 'fieldwall2' : 'fieldwall', x, z, turn, y, rise, ...(size && { size }) })),
   { name: 'barn', x: 1899.73, z: -6175.67, turn: -0.2714, y: 9.65 }, // the stone barn and boarded shed by the road, from one photograph and the laser survey
   { name: 'ford', x: 1458.38, z: -6181.27, turn: 0.342, y: 3.317, rise: 0.145, lean: -0.032, pale: 0.3, since: 1987 },
   { name: 'bagtrailer', x: 1455.2, z: -6182.4, turn: 0.342, y: 2.956, rise: 0.096, lean: -0.027, pale: 0.3, since: 1987 },
   { name: 'bags', x: 1455.2, z: -6182.4, turn: 0.342, y: 2.956, rise: 0.096, lean: -0.027, pale: 0.3, since: 1987 },
+  // The campsite's Fordson Super Dexta with her trailer full of campers' bags, on Higher Town Quay as in a photograph of 2011, heading for the campsite. Just where on the quay is judged.
+  { name: 'dexta', x: 3058, z: -5138.3, turn: 2.805, y: 3.451, rise: 0.0434, lean: 0 },
+  ...['dextacart', 'dextabags'].map((name) => ({ name, x: 3061.342, z: -5139.022, turn: 2.929, y: 3.296, rise: 0.041, lean: 0 })),
   // The Kawasaki Mule ambulances of 2026, one to each off island, outside the emergency station it is kept at: St Martin's, St Agnes, Tresco, Bryher (docs/mule.md). Just where each
   // stands in its yard, and which way it faces, is judged.
   ...[[2779.2, -5735.8, 2.786, 29.252, -0.017, 0.010], [-1857, 1780.2, 0.384, 14.819, 0.041, 0.026], [-1082, -5310.95, 2.239, 5.824, -0.014, 0.008], [-2116.9, -4965.3, -1.5708, 19.297, -0.040, -0.036]].map(([x, z, turn, y, rise, lean]) => ({ name: 'mule', x, z, turn, y, rise, lean, since: 2026 })),
@@ -174,7 +179,7 @@ const MIDDLE = 60, BY = 28, LEAST = 0.7; // m: how far the middle one is drawn, 
 const base = import.meta.env?.BASE_URL ?? './';
 
 // How it lies: ends and sides on the ground beneath.
-export function lay({ x, z, turn, y, long, flat, end = 0, up: lift = 0, size = 1, rise = 0, lean = 0 }, heightAt) {
+export function lay({ x, z, turn, y, long, flat, end = 0, up: lift = 0, size = 1, rise = 0, lean = 0, over = 0 }, heightAt) { // over: how high it is, when it lies upside down
   const u = new THREE.Vector3(Math.cos(turn), 0, Math.sin(turn)), v = new THREE.Vector3(-u.z, 0, u.x), at = new THREE.Vector3(x, y ?? 0, z);
   u.y = rise; v.y = lean;
   if (flat) { // pitched on the grass: along the slope beneath it, both ways
@@ -185,6 +190,7 @@ export function lay({ x, z, turn, y, long, flat, end = 0, up: lift = 0, size = 1
     u.y = (fore - aft) / (a1 - a0); v.y = (h(a0, w) + h(a1, w) - h(a0, -w) - h(a1, -w)) / (4 * w); at.y = aft - u.y * a0;
   }
   u.normalize(); const up = new THREE.Vector3().crossVectors(v, u).normalize(); v.crossVectors(u, up); if (end) { const w = u.clone(); u.multiplyScalar(Math.cos(end)).addScaledVector(up, Math.sin(end)); up.multiplyScalar(Math.cos(end)).addScaledVector(w, -Math.sin(end)); }
+  if (over) { at.addScaledVector(up, over); up.negate(); v.negate(); }
   at.y += lift; return new THREE.Matrix4().makeBasis(u, up, v).setPosition(at).scale(new THREE.Vector3(size, size, size));
 }
 

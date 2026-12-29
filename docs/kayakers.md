@@ -18,12 +18,12 @@ of the paddle a minute, 1.3 m/s), which side of a ledge they go, how long they s
 **The tide.** The bay is shallow and much of it dries. The way is found afresh for each trip over water at least 0.3 m deep (`route`), from the edge as it is then, and again when the tide drops while they are out. Below about 0.8 m under mean sea level
 there is no way out, and all four boats are on the sand.
 
-**Where they go** (`PLACES` in `kayakers.js`). Usually, and about equally often: Tean; the Eastern Isles (the beach on Great Ganilly's west side, or Little Arthur's); a ledge between St Martin's and St Mary's (Parks, Moths, Pigs, Wra or
-Higher Ledge, or Guther's Island; places and names from OpenStreetMap). A ledge comes up a little more often than either of the other two. Now and then, about one trip in eight: Bar Point on St Mary's, or Rushy Porth on Tresco.
-Which beach on each island is a judgement: sand, facing St Martin's, and not steep. The trips run in real time, so the Eastern Isles are some 35 to 45 minutes each way.
+**Where they go** (`PLACES` in `kayakers.js`). Mostly they paddle in among the islands and round them, and rest afloat for two or three minutes on the way. The usual trips: among the Eastern Isles, round Great Ganilly and Nornour or
+round the Arthurs and past the Ganinicks; past Tean's west side into St Helen's Pool; and the ledges between St Martin's and St Mary's, all in turn or one alone (Parks, Moths, Pigs, Wra, Higher, and Guther's Island; places and names from
+OpenStreetMap). Less often they land: on Tean, on Great Ganilly or Little Arthur. Now and then, about one trip in eight, they go to Bar Point on St Mary's or Rushy Porth on Tresco. The routes and the landing beaches are judged, not known: over water deep enough,
+and sand that is not steep. The trips run in real time, so a turn round the Eastern Isles, 8 km, takes about an hour and three quarters.
 
-At a beach the boats lie on the sand for ten minutes or so with nobody by them, in the order of a photograph of them on Tean (its spot there lined up to within about 30 m), or further up when the tide is in (`hauled`). At a ledge they go
-round it and rest afloat for two or three minutes, as the rock is mostly under water. They keep out of the moorings in Tean Sound and off Higher Town, and while there is a race they go nowhere that crosses its course.
+At a beach the boats lie on the sand for ten minutes or so with nobody by them, in the order of a photograph of them on Tean (its spot there lined up to within about 30 m), or further up when the tide is in (`hauled`). They keep out of the moorings in Tean Sound and off Higher Town, and while there is a race they go nowhere that crosses its course.
 Nobody is seen to climb in or out: if the camera is near, they rest afloat at the edge instead.
 
 **The people.** Each is one body, `person-NAME.glb` for close to and `person-NAME-lite.glb` (about 11,000 triangles, 0.3 MB) from 14 m off and on phones. The full ones are 2.6 to 4.7 MB and are only fetched when the

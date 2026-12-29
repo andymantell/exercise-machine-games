@@ -224,11 +224,25 @@
    "roads": true,
    "paths": [
     {
+     "what": "The concrete drive's steep head by the road, cast in deep ribs (P725, P764)",
+     "kind": 8,
+     "instead": true,
+     "half": 2.1,
+     "line": [[1916.9, -6178.0], [1918.1, -6172.2]]
+    },
+    {
      "what": "The concrete drive, down between the hedges: 2.6 m wide beside the small sign in P780, with grass either side",
      "kind": 6,
      "instead": true,
      "half": 1.3,
-     "line": [[1916.8, -6176.5], [1918.2, -6171.5], [1919.1, -6167.0], [1919.7, -6160.0], [1920.8, -6150.0]]
+     "line": [[1918.1, -6172.2], [1919.1, -6167.0], [1919.8, -6159.3], [1920.3, -6155.0]]
+    },
+    {
+     "what": "Its last five metres, going under the sand of the wheel tracks: by eye",
+     "kind": 9,
+     "instead": true,
+     "half": 1.3,
+     "line": [[1920.3, -6155.0], [1920.8, -6150.0]]
     },
     {
      "what": "Below that two sandy wheel tracks with worn grass between, as in an older photograph (P957) looking down them",
@@ -264,6 +278,7 @@
    ]
   },
   {"from": "Photographs of the glasshouse at Middle Town, St Martin's, 2010 to 2019 (P291, P714, P754, P755)", "seen": [[2101.5, -6136], [2102, -6136], [2102, -6135.5]], "paths": [{"what": "The concrete in front of the glasshouse", "kind": 6, "half": 2.1, "line": [[2101.8, -6133.6], [2105.6, -6135.6], [2108.4, -6139.4], [2109.0, -6142.0]]}]},
-  {"from": "The barn the old Zetor stands in front of, between St Martin's campsite and Middle Town: Andy's word that its yard is concrete. Its edges are judged, from the barn, the hedges either side of the opening and the lane", "seen": [[2044, -6194], [2044.5, -6194], [2044.5, -6193.5]], "paths": [{"what": "The concrete along the front of the barn", "kind": 6, "half": 2.2, "line": [[2036.8, -6192.6], [2047.4, -6192.6]]}, {"what": "And out through the opening to the lane", "kind": 6, "half": 1.9, "line": [[2042.0, -6195.4], [2046.2, -6195.4]]}]}
+  {"from": "The barn the old Zetor stands in front of, between St Martin's campsite and Middle Town: Andy's word that its yard is concrete. Its edges are judged, from the barn, the hedges either side of the opening and the lane", "seen": [[2044, -6194], [2044.5, -6194], [2044.5, -6193.5]], "paths": [{"what": "The concrete along the front of the barn", "kind": 6, "half": 2.2, "line": [[2036.8, -6192.6], [2047.4, -6192.6]]}, {"what": "And out through the opening to the lane", "kind": 6, "half": 1.9, "line": [[2042.0, -6195.4], [2046.2, -6195.4]]}]},
+  {"from": "The head of Lower Town Quay, St Martin's (P78, P297): the lane comes down the middle of the ramp; the map has it 3 m off on the sand beside it", "seen": [[1470, -6178], [1471, -6178], [1471, -6177]], "paths": [{"what": "The lane down the ramp", "kind": 6, "instead": true, "half": 1.5, "line": [[1498.6, -6181.8], [1483, -6179.5], [1474, -6177.5], [1466, -6178.3], [1457.4, -6182]]}]}
 ]
 }
