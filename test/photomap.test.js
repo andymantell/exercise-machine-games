@@ -1,6 +1,9 @@
-import { readFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { gunzipSync } from 'node:zlib';
 import { createHash } from 'node:crypto';
-import { lift } from '../tools/photomap/pack.mjs';
+import { lift, squeeze } from '../tools/photomap/pack.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { angleOf, holds, levelWords, paneAngle, photoAngle, readCamera, seaOf, tideOf, tideWords, toGame } from '../tools/photomap/page/camera.js';
@@ -136,4 +139,15 @@ test("roads and lanes have OpenStreetMap's names, each along a line on the map",
   const { roads } = JSON.parse(readFileSync(new URL('../tools/photomap/page/roads.json', import.meta.url)));
   for (const n of ['Hugh Street', 'Telegraph Road', 'Church Street']) assert.ok(roads.some((r) => r[0] === n), n);
   for (const [name, big, ...r] of roads) { assert.ok(name && (big === 0 || big === 1)); assert.ok(r.length >= 4 && r.length % 2 === 0 && r.every((v) => Math.abs(v) < 12000), name); }
+});
+
+test('small models go together in one file, and each comes out of it whole', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'small-')), glb = (text) => { const j = Buffer.from(JSON.stringify({ asset: { version: '2.0' }, extras: text }).padEnd(80)), head = Buffer.alloc(28); head.write('glTF', 0); head.writeUInt32LE(j.length, 12); j.copy(head, 20, 0, 0); return Buffer.concat([head.subarray(0, 20), j, Buffer.alloc(8), Buffer.from(text)]); };
+  const was = { 'a.glb': glb('one'), 'b-lite.glb': glb('two'), 'c.glb': glb([...Array(4000)].map((_, i) => createHash('md5').update(`${i}`).digest('hex')).join('')) };
+  try {
+    for (const [f, b] of Object.entries(was)) writeFileSync(join(dir, f), b); await squeeze(dir);
+    assert.deepEqual(readdirSync(dir).sort(), ['c.glb', 'pictures.json', 'small.bin', 'small.json']);
+    const at = JSON.parse(readFileSync(join(dir, 'small.json'))), all = readFileSync(join(dir, 'small.bin'));
+    for (const f of ['a.glb', 'b-lite.glb']) assert.deepEqual(gunzipSync(all.subarray(...at[f])), was[f]);
+  } finally { rmSync(dir, { recursive: true }); }
 });

@@ -13,7 +13,7 @@ harder at the same size. That filled again the same day, so the models' pictures
 page's store of assets, which has 1 GB of its own: `lift` in `pack.mjs` takes them out of the models at build time, `models/close/pictures.json` says which asset goes where, and `page/squeezed.js`
 puts them back, byte for byte. The build was 215 MB after that. New models bring new pictures: after a build run `node tools/photomap/pictures.mjs OUTDIR`, upload what it writes with `upload_asset`,
 note their ids with `pictures.mjs --note` in `stored.json` (project files, `scenery-work/photo-tools/`; `STORED` names another), and build again. Lower LEAST from 500000 when room runs short: pictures
-of 200 kB and up come to about 34 MB more. Never delete those assets while a version uses them. Check with `du -sb tools/photomap/dist` before publishing.
+of 200 kB and up come to about 34 MB more. Never delete those assets while a version uses them. Check with `du -sb tools/photomap/dist` before publishing. It may also hold no more than 512 files, which it reached that evening: the build puts the models under 60 kB (squeezed) together in `models/close/small.bin`, with `small.json` to say where each is, which left 448. Raise `small` in `squeeze` when they run short again.
 
 **The photos stay there.** This repo and the game are public and the photos are mostly other people's, so no photo, file name
 or note of Andy's comes here. Only the lines do: `tools/photomap/links.json`.
