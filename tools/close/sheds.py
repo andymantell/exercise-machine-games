@@ -1,0 +1,53 @@
+# The three gig sheds at the head of Par Beach. x runs from the landward gable to the seaward one, -y is towards the track, the ground at the landward end is 0.
+# Sizes from the laser survey. The rest from the photograph off Cruthers Hill and photographs of the gig Dolphin going out; the seaward ends are partly judged.
+from building import *
+import looks as L
+
+def stoneshed():  # the one by the track: rubble with a band of concrete on top
+    LONG, HALF, EAVE, RIDGE, LOW = 9.55, 2.2, 1.6, 2.9, -1.3; m = Model('stoneshed'); gable = lambda a: RIDGE - 0.05 - abs(a) * (RIDGE - EAVE) / HALF
+    for q in (-1, 1):
+        w = Wall(m, (0, q * HALF, 0), (-q, 0, 0), (0, q, 0), 5 + q); a, b = (0, LONG) if q < 0 else (-LONG, 0); w.rubble([(a, LOW), (b, LOW), (b, EAVE - 0.42), (a, EAVE - 0.42)])
+        n = 4
+        for k in range(n): w.plate([(a + (b - a) * k / n + 0.002, EAVE - 0.43), (a + (b - a) * (k + 1) / n - 0.002, EAVE - 0.43), (a + (b - a) * (k + 1) / n - 0.002, EAVE + 0.02), (a + (b - a) * k / n + 0.002, EAVE + 0.02)], -0.25, 0.028 + 0.006 * (k % 2), 'band', 0.012)
+    w = Wall(m, (0, 0, 0), (0, -1, 0), (-1, 0, 0), 11); d0, d1, top = -0.42, 0.42, 1.62  # s runs to the reader's right, towards the track
+    w.rubble([(-HALF, LOW), (d0 - 0.06, LOW), (d0 - 0.06, gable(d0)), (-HALF, EAVE - 0.05)]); w.rubble([(d1 + 0.06, LOW), (HALF, LOW), (HALF, EAVE - 0.05), (d1 + 0.06, gable(d1))]); w.rubble([(d0 - 0.06, 2.24), (d1 + 0.06, 2.24), (d1 + 0.06, gable(d1)), (0, gable(0)), (d0 - 0.06, gable(d0))], (0.26, 0.17))
+    for a in (d0 - 0.06, d1): w.plate([(a, -0.3), (a + 0.06, -0.3), (a + 0.06, 2.24), (a, 2.24)], -0.2, 0.035, 'frame')
+    w.plate([(d0 - 0.12, top + 0.01), (d1 + 0.12, top + 0.01), (d1 + 0.12, top + 0.16), (d0 - 0.12, top + 0.16)], -0.2, 0.05, 'frame'); w.plate([(d0, -0.3), (d1, -0.3), (d1, 0.02), (d0, 0.02)], -0.2, 0.0, 'band')
+    w.plate([(d0, top + 0.16), (d1, top + 0.16), (d1, 2.24), (d0, 2.24)], -0.2, -0.12, 'dark', 0); w.door(d0 + 0.005, d1 - 0.005, 0.03, top, 'doorboards', 1, off=-0.05)
+    for k in range(6): z = top + 0.2 + k * 0.075; m.slab([w.at(d0, z, -0.09), w.at(d1, z, -0.09), w.at(d1, z + 0.075, -0.02), w.at(d0, z + 0.075, -0.02)], (0.008, 0, 0.004), 'frame', 0.002)
+    e = Wall(m, (LONG, 0, 0), (0, 1, 0), (1, 0, 0), 12); e.rubble([(-HALF, LOW), (HALF, LOW), (HALF, 0.1), (-HALF, 0.1)]); e.plate([(-HALF + 0.26, 0.0), (HALF - 0.26, 0.0), (HALF - 0.26, gable(HALF - 0.26)), (0, gable(0)), (0.26 - HALF, gable(HALF - 0.26))], -0.2, -0.03, 'dark', 0)
+    e.boards(-HALF, -1.0, -0.35, gable, 'red'); e.boards(1.0, HALF, -0.35, gable, 'red'); e.boards(-1.0, 1.0, 1.5, gable, 'red')
+    e.door(-0.99, -0.005, -0.4, 1.5, 'red', -1); e.door(0.005, 0.99, -0.4, 1.5, 'red', 1)
+    corrugated(m, 0, LONG, HALF, EAVE, RIDGE); s = Wall(m, (0, -HALF, 0), (1, 0, 0), (0, -1, 0))
+    s.plate([(0.42, 1.18), (1.5, 1.18), (1.5, 1.6), (0.42, 1.6)], 0.036, 0.05, 'board'); s.plate([(0.52, 1.43), (0.6, 1.36), (0.8, 1.34), (0.93, 1.36), (1.0, 1.44), (0.8, 1.405), (0.65, 1.405)], 0.05, 0.0515, 'ink', 0); [s.plate([(1.06, z), (b, z), (b, z + 0.022), (1.06, z + 0.022)], 0.05, 0.0515, 'faded', 0) for z, b in ((1.47, 1.42), (1.42, 1.38), (1.37, 1.4), (1.32, 1.3))]
+    s.plate([(4.0, 1.0), (4.42, 1.0), (4.42, 1.36), (4.0, 1.36)], 0.036, 0.046, 'board'); [s.plate([(4.05, z), (4.36, z), (4.36, z + 0.03), (4.05, z + 0.03)], 0.046, 0.0475, 'faded', 0) for z in (1.08, 1.16, 1.24)]
+    return m.done({'granite': L.granite, 'mortar': L.mortar, 'band': L.band, 'sheeting': L.sheeting((0.2, 0.17, 0.14), (0.36, 0.31, 0.26), -0.2), 'ridge': L.ridge(4.0), 'trim': L.ridge(0.0), 'bolt': L.rust, 'rafter': L.timber, 'frame': L.gloss((0.1, 0.14, 0.12), 0.4, 0.4, 0.6), 'dark': L.black, 'doorboards': L.silver(0.33), 'red': L.gloss((0.2, 0.032, 0.022), 0.4, 0.35, 0.45, rough=0.5), 'rust': L.rust, 'board': L.gloss((0.66, 0.67, 0.66), 0.4, 0.1, 0.2), 'ink': L.black, 'faded': L.gloss((0.24, 0.27, 0.32), 0.1, 0.3, 0.1)})
+
+def boardsheds():  # the pair beside it, of grey boards, with a valley between them
+    HALF, EAVE, RIDGE, LOW = 2.1, 1.35, 2.5, -1.4; m = Model('boardsheds'); gable = lambda a: RIDGE - 0.05 - abs(a) * (RIDGE - EAVE) / HALF
+    for j, (x0, LONG, y) in enumerate(((0.0, 10.4, 0.0), (0.58, 9.83, 4.3))):
+        for q in (-1, 1): w = Wall(m, (x0, y + q * HALF, 0), (-q, 0, 0), (0, q, 0), 20 + 3 * j + q); a, b = (0, LONG) if q < 0 else (-LONG, 0); w.rubble([(a, LOW), (b, LOW), (b, EAVE - 0.18), (a, EAVE - 0.18)]); w.plate([(a, EAVE - 0.2), (b, EAVE - 0.2), (b, EAVE + 0.02), (a, EAVE + 0.02)], -0.12, 0.0, 'grey')
+        w = Wall(m, (x0, y, 0), (0, -1, 0), (-1, 0, 0), 31 + j); e = Wall(m, (x0 + LONG, y, 0), (0, 1, 0), (1, 0, 0), 41 + j)
+        for f in (w, e): f.plate([(-HALF + 0.26, LOW), (HALF - 0.26, LOW), (HALF - 0.26, gable(HALF - 0.26)), (0, gable(0)), (0.26 - HALF, gable(HALF - 0.26))], -0.2, -0.004, 'dark', 0)
+        w.boards(-HALF, -0.96, -0.5, gable, 'grey', 0.17); w.boards(0.96, HALF, -0.5, gable, 'grey', 0.17); w.boards(-0.96, 0.96, 1.72, gable, 'grey', 0.17); w.plate([(-1.02, 1.68), (1.02, 1.68), (1.02, 1.78), (-1.02, 1.78)], 0.02, 0.05, 'grey')
+        w.door(-0.95, -0.004, -0.42, 1.68, 'grey', -1, w=0.16)
+        if j: w.door(0.004, 0.95, -0.42, 1.68, 'grey', 1, w=0.16)
+        else: w.door(0.004, 0.95, -0.42, 1.68, 'ply', 1, sheet=True)
+        e.boards(-1.28, 1.28, 1.5, gable, 'pale', 0.15); e.boards(-HALF, -1.28, -1.1, gable, 'pale', 0.15); e.boards(1.28, HALF, -1.1, gable, 'pale', 0.15); e.plate([(-1.34, 1.42), (1.34, 1.42), (1.34, 1.53), (-1.34, 1.53)], 0.018, 0.05, 'pale')
+        for a, s in ((-1.27, -1), (0.005, 1)): e.door(a, a + 1.265, -0.9, 1.42, 'ply', s, sheet=True)
+        for f, off in ((w, 0.03), (e, 0.03)):  # broad boards up the edges of the gable, bolted on
+            for q in (-1, 1):
+                z = lambda a: RIDGE + 0.02 - a * (RIDGE - EAVE) / HALF; c = [(0.0, z(0) - 0.25), (HALF + 0.16, z(HALF + 0.16) - 0.25), (HALF + 0.16, z(HALF + 0.16)), (0.0, z(0))]; f.plate([(q * a, h) for a, h in c][::q], off, off + 0.03, 'verge')
+                for t in (0.12, 0.55, 1.0, 1.5, 2.0): m.turned([(0, 0.017), (0.01, 0.014), (0.012, 0.002)], f.at(q * t, z(t) - 0.12, off + 0.03), f.n, 'rust', 8)
+        corrugated(m, x0, x0 + LONG, HALF, EAVE, RIDGE, over=0.03, verge=0.09, seed=6 + j, y=y)
+    m.turned([(-0.05, 0.02), (-0.05, 0.13), (-0.03, 0.15), (0.05, 0.15), (0.07, 0.13), (0.07, 0.02)], (0.58 + 9.83 + 0.06, 4.3, RIDGE + 0.24), (1, 0, 0), 'band', 28)  # the round stone on the seaward end of the far one's ridge
+    m.box((0.5, 9.9), (HALF - 0.02, HALF + 0.12), (EAVE - 0.08, EAVE - 0.05), 'galv', 0.004)
+    return m.done({'granite': L.granite, 'mortar': L.mortar, 'band': L.band, 'sheeting': L.sheeting((0.27, 0.24, 0.2), (0.48, 0.42, 0.34), -0.09), 'ridge': L.ridge(9.0), 'trim': L.ridge(0.0), 'bolt': L.rust, 'rafter': L.timber, 'dark': L.black, 'grey': L.silver(0.55), 'pale': L.silver(1.0), 'verge': L.silver(0.75), 'ply': L.ply, 'rust': L.rust, 'galv': L.galv})
+
+ALL = {'stoneshed': stoneshed, 'boardsheds': boardsheds}
+if __name__ == '__main__':
+    for name in [a for a in sys.argv[1:] if a in ALL] or ALL:
+        o = ALL[name]()
+        if 'look' in sys.argv:
+            B = name == 'boardsheds'; picture(o, f'/tmp/s/{name}1.png', (-7, -7.5, 1.9), (2.6, 0.6 if B else -0.6, 1.0), 38); picture(o, f'/tmp/s/{name}2.png', (17, -4.5, 1.5) if B else (13, -7, 1.3), (8, 1.6 if B else -0.3, 1.0), 38)
+        else: bake(o, int(os.environ.get('SIZE', 4096)))

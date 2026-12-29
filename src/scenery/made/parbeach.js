@@ -1,15 +1,14 @@
-// Par Beach, St Martin's: the three boat sheds at the top of the sand, the hut behind them, two long sheds under corrugated roofs, and what lies about on the
+// Par Beach, St Martin's: round the boat sheds (which are modelled: ../close.js): two long sheds under corrugated roofs, and what lies about on the
 // working ground between. Plans and ridges come from the laser survey, doors and stuff from one photograph off the hill and one off the sand (places in
 // tools/scenery/gardens.json). The sides no photograph shows are judged. Heights are above mean sea level.
-import { WALLS, LOOK, lin } from '../parts.js';
+import { WALLS, lin } from '../parts.js';
 import { plant } from '../garden.js';
 import { LAYER } from '../textures.js';
 import gardens from './gardens.gen.js';
 import { boulders } from './newgrimsby.js';
 import { side } from './westfront.js';
 
-const SHEET = { layer: LAYER.sheet, color: lin(0x8c857a) }, DARK = { layer: LAYER.sheet, color: lin(0x6c665f) }, BROWN = { layer: LAYER.sheet, color: lin(0x5a4a3e) }, GREY = { layer: LAYER.boards, color: lin(0x8f897d) }, RED = { layer: LAYER.boards, color: lin(0x7a2a22) };
-const TAN = { layer: LAYER.boards, color: lin(0xa88a5a) }, BLACK = { layer: LAYER.boards, color: lin(0x39281f) }, PALE = { layer: LAYER.render, color: lin(0xb9bfb4) }, DOOR = { layer: LAYER.render, color: lin(0x231e1b) }, GRIT = { layer: LAYER.render, color: lin(0xa9a598) };
+const SHEET = { layer: LAYER.sheet, color: lin(0x8c857a) }, DARK = { layer: LAYER.sheet, color: lin(0x6c665f) }, PALE = { layer: LAYER.render, color: lin(0xb9bfb4) }, GRIT = { layer: LAYER.render, color: lin(0xa9a598) };
 
 // A shed under one ridge from a to b. looks: the wall at a, the wall at b, the long sides.
 function shed(m, a, b, half, { y0, eave, ridge, looks: [first, last, sides], cover = SHEET, verge = 0.18 }) {
@@ -19,19 +18,7 @@ function shed(m, a, b, half, { y0, eave, ridge, looks: [first, last, sides], cov
   m.roof(f, { u0: -verge, u1: long + verge, ridge, front: [half, eave], back: [-half, eave], cover, gutter: false, tiles: null });
   return { f, long, ends };
 }
-const door = (m, f, u0, u1, y0, y1, look) => m.box(f, u0, u1, -0.02, 0.05, y0, y1, look); // planked, standing a little proud
 
-function south(m) { // the lowest of the three: rubble walls, its seaward gable of red boards
-  const { ends: [w, e] } = shed(m, [3018.45, -5257.7], [3026.65, -5252.8], 2.2, { y0: 6.2, eave: 8.75, ridge: 10.05, looks: [WALLS.granite, RED, WALLS.granite] });
-  door(m, w, -0.2, 0.75, 7.3, 9.05, DOOR); door(m, w, -0.35, 0.1, 9.3, 9.6, DOOR); door(m, e, -1.05, 0.35, 6.8, 8.7, DOOR);
-}
-function pair(m) { // two more beside it, of grey boards, sharing a valley
-  for (const [a, b, seaward] of [[[3023.5, -5262.9], [3031.0, -5255.7], 1], [[3026.9, -5265.6], [3034.0, -5258.8], 0]]) {
-    const { ends: [w, e] } = shed(m, a, b, 2.1, { y0: 6.2, eave: 8.6, ridge: 9.75, looks: [GREY, GREY, WALLS.granite] });
-    for (const u of [-0.95, 0.03]) door(m, w, u, u + 0.92, 7.3, 9.0, seaward && u > 0 ? TAN : { ...GREY, color: lin(0x7c766b) });
-    if (seaward) door(m, e, -0.5, 0.6, 6.7, 8.8, DOOR); else m.window(e, 0.02, { u0: -0.3, u1: 0.45, y0: 7.9, y1: 8.6, style: 'one' });
-  }
-}
 function longShed(m) { // behind the hedge by the lane, three pale sheets let into its roof
   const { f, long } = shed(m, [2981.95, -5212.9], [2995.05, -5223], 3.6, { y0: 6.6, eave: 9.3, ridge: 11.2, looks: [GRIT, GRIT, GRIT], cover: DARK });
   for (const k of [0.2, 0.5, 0.8]) { const at = (u, o) => [u, o, 11.2 + (o * 1.9) / 3.6 + 0.115]; m.flat(f, [at(k * long - 0.6, -0.5), at(k * long + 0.6, -0.5), at(k * long + 0.6, -2), at(k * long - 0.6, -2)], [0, -0.5, 1], PALE); }
@@ -42,8 +29,8 @@ const STONES = [[3035.0, -5243.5, 0.5, 5.35], [3036.0, -5244.5, 0.75, 5.5], [303
 
 const by = (build) => (mesh, level, b, Maker) => build(new Maker(mesh, level));
 export const PAR_BEACH = {
-  233783225: (mesh, level, b, Maker) => { const m = new Maker(mesh, level); south(m); boulders(m, STONES, { under: 1.2, pale: true }); plant(mesh, gardens.parbeach, level); },
-  1329040165: by(pair), 1329040166: () => {}, // the hut is modelled: ../close.js
+  233783225: (mesh, level, b, Maker) => { const m = new Maker(mesh, level); boulders(m, STONES, { under: 1.2, pale: true }); plant(mesh, gardens.parbeach, level); },
+  1329040165: () => {}, 1329040166: () => {}, // the three boat sheds and the hut are modelled: ../close.js
   1329040164: by(longShed),
   233783175: by((m) => shed(m, [2970.15, -5205.1], [2977.1, -5210.45], 2.6, { y0: 8, eave: 10.4, ridge: 11.8, looks: [WALLS.granite, WALLS.granite, WALLS.granite], cover: DARK })),
 };
