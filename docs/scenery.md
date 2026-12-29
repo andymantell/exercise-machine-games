@@ -56,7 +56,7 @@ Made one at a time. Positions, plans and heights are off the LiDAR and OpenStree
 
 Outlines traced on the LiDAR, deck heights measured from it. St Mary's Quay is about 25 m shorter before 2015, when it was extended
 (the Harbour works of 2014 to 2015); its harbour face is the line the Scillonians berth on (`QUAY` in `src/boats/scillonians/passage.js`).
-Anneka's Quay on Bryher was built in 1990. The others have no date here and always stand. Lamps, bollards and containers on
+Anneka's Quay on Bryher was built in 1990. Its deck is the same pale ribbed concrete as Lower Town Quay's (P152 shows the head of it, pale with faint ribs; their spacing and slant are borrowed). The others have no date here and always stand. Lamps, bollards and containers on
 St Mary's Quay are placed **by eye**, and the containers' first year (1980) is a **guess**. The land's own lump at each quay is drawn
 sunk, by `carver`; the heights that boats meet are not changed. The lifeboat lies on her mooring off it: [lifeboat.md](lifeboat.md).
 
@@ -416,6 +416,7 @@ blocks on cliffs, a carn that stands by itself as courses of rounded ones, loose
 - Round the quays too: the 18 squares with a quay or slip in them were left out of all this until 2026-12-29, as the scenery sinks the land under its quays and only the 2 m mesh knew how (Andy found the painted shingle beside Lower Town Quay). `scilly/carve.js` does it for both meshes now, in the worker at half a metre a point, and `build_close.py` takes no wall for rock.
 - Shingle is cobbles laid side by side, and ground the map has as rock but the survey shows smooth is a weedy bed below 0.7 m. The loose stones of `rocks.bin` are laid by `fitBlocks` wherever it lays a square; `rocks.js` draws them only farther off. How big and how close the cobbles are is by eye.
 - Cliffs of earth, where no rock shows: `EARTH` in `build_close.py`.
+- A low, wide swell in turf or bracken with no other rock within 12 m is earth: `rocks.py` leaves those out (1,247 of them), after photographs of the banks round St Martin's campsite. Elsewhere nobody has checked them one by one.
 - It reaches 520 m times the detail setting, at most 1,300 m. Beyond that, and in squares by a quay, the painted granite below and the boulders of `rocks.js` serve.
 - The stones' scans are fetched only from a detail setting of 0.9. Stones too small to show are left off, and the photo button takes the rocks at 0.7.
 - A carn on the line between two squares is built whole by the square that has its top, so the worker reads the eight squares round each one (`widen`). A carn over 36 m across is built as cliff.
