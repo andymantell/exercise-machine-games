@@ -4,6 +4,7 @@
 // createScenery(ctx, geography) resolves to:
 //   group                 what is drawn
 //   groundMaterial        what the land's mesh is drawn with (ground.js), already handed to the geography
+//   kayakers              off the campsite beach (kayakers.js): its group is for the caller to add to the scene
 //   buildings             the rows of buildings.json, for asking which one is where (src/debug/pick.js)
 //   update(camera, dt, sea, time)    once a frame: floats the moored boats (harbour.js) and the lifeboat (lifeboat.js); also what brings in the built things near the camera (stream.js), and a new ctx.year
 //   plainer(camera)       for the photo button: fewer triangles in the rocks until the next update
@@ -15,6 +16,7 @@ import { createClose } from './close.js';
 import { createGrass } from './grass.js';
 import { GROUND_SCANS, groundMaterial } from './ground.js';
 import { createHarbour } from './harbour.js';
+import { createKayakers } from './kayakers.js';
 import { sceneryMaterial } from './material.js';
 import { createLifeboat } from './lifeboat.js';
 import { Mesh } from './mesh.js';
@@ -57,6 +59,7 @@ export async function createScenery(ctx, geography) {
   const bracken = grass && await createBracken(ctx, geography.heightAt, close.stands, stones); if (bracken) group.add(bracken.group);
   const moored = await createHarbour(ctx, geography.heightAt); group.add(moored.group);
   const lifeboat = await createLifeboat(ctx, geography.heightAt); group.add(lifeboat.group);
+  const kayakers = await createKayakers(ctx, geography.heightAt); // not in the group, as that is what the shadow maps of still things hold
   // The scanned surfaces come once this machine has shown it has power to spare, and go again if it turns out not to.
   let rich = null, richGround = null, asked = null; const hand = !ctx.query?.get('detail') && globalThis.matchMedia?.('(pointer: coarse)').matches; // phones keep the light one: these are 11 MB to fetch and 140 MB on the graphics card
   let land = ground;
@@ -75,10 +78,10 @@ export async function createScenery(ctx, geography) {
     return want ? asked : null;
   };
   for (const g of [plants.group, rocks.group]) g.updateMatrixWorld = () => {}; // thousands of blocks that never move and stand where they are made
-  return { group, moored, plainer: (camera) => stones?.update(camera, 0.7), groundMaterial: ground, buildings: buildings.buildings, settle: (camera) => Promise.all([dress()?.then(dress), built.settle(camera), close.settle(camera), lifeboat.settle(camera), moored.settle(camera), bracken?.settle(camera), stones?.settle()]), update: (camera, dt, sea, time) => {
+  return { group, kayakers, moored, plainer: (camera) => stones?.update(camera, 0.7), groundMaterial: ground, buildings: buildings.buildings, settle: (camera) => Promise.all([dress()?.then(dress), built.settle(camera), close.settle(camera), lifeboat.settle(camera), kayakers.settle(camera), moored.settle(camera), bracken?.settle(camera), stones?.settle()]), update: (camera, dt, sea, time) => {
     dress();
     moored.update(camera, sea, time, ctx.year);
-    lifeboat.update(camera, sea, time, ctx.year);
+    lifeboat.update(camera, sea, time, ctx.year); kayakers.update(camera, dt, sea, time);
     plants.update(camera); rocks.update(camera, stones); stones?.update(camera);
     built.begin(ctx.year); built.update(camera); // the race menu can change the year
     grass?.update(camera); bracken?.update(camera); close.update(camera);

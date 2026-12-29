@@ -73,7 +73,7 @@ async function start() {
   scene.add(geography.group);
   status('Building the quays…');
   const scenery = await createScenery(ctx, geography);
-  scene.add(scenery.group);
+  scene.add(scenery.group, scenery.kayakers.group);
   // The row to be ready for: the one asked for in the address, or the one last picked on the menu.
   const races = raceMenu($('#race-menu'));
   const asked = { year: ctx.year, date: q.get('date'), time: q.get('time'), gig: q.get('gig') ?? 'dolphin', sea: q.get('sea') ?? 'light',
@@ -304,7 +304,7 @@ async function start() {
     crews.update(fly.on || view.who === undefined ? null : { gig: race.boats.indexOf(player), who: view.who }, q.has('shot') ? null : camera); // after the camera has moved. Tools may move it again, so they get every crew
     meter.mark('boats and crews');
     review.update();
-    env.follow(hull.position);
+    env.follow(scenery.kayakers.shade(camera, hull.position));
     geography.update(camera, dt, sea, time);
     scenery.update(camera, dt, sea, time); meter.mark('islands');
     scillonian.update(dt, time, hull);
@@ -333,7 +333,7 @@ async function start() {
   const bench = timed ? createBench({ renderer, meter, detail, gpuName, camera, tour: q.has('bench'), sea: () => sea.conditions.name, build: __BUILD__, look: (place) => fly.begin(place) }) : null;
   const picker = new Picker({ camera, scene, sea, geography, scenery, year: () => year, named: () => [
     ...fleet.race.boats.map((b) => [b.model, b.boat.name]), ...(fleet.spectators?.boats ?? []).map((b) => [b.model, b.boat.name]),
-    [fleet.crews.group, 'a crew'], ...(fleet.marks ? [[fleet.marks.group, 'a race mark']] : []), [scillonian.group, scillonian.ship.boat?.name ?? 'the Scillonian'], [lyonesse.group, 'Lyonesse Lady'], [ambulance.group, 'Star of Life'],
+    [fleet.crews.group, 'a crew'], ...(fleet.marks ? [[fleet.marks.group, 'a race mark']] : []), [scillonian.group, scillonian.ship.boat?.name ?? 'the Scillonian'], [lyonesse.group, 'Lyonesse Lady'], [ambulance.group, 'Star of Life'], [scenery.kayakers.group, 'a kayaker'],
     ...geography.group.children.map((o) => [o, o.name === 'land' ? 'the ground' : 'marks']),
     ...scenery.group.children.map((o) => [o, { plants: 'a tree or hedge', rocks: 'a rock' }[o.name] ?? o.name]),
   ] });
