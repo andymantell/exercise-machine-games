@@ -2,7 +2,8 @@
 
 usage: paths.py WORKDIR OUTDIR   writes paths.json; after cover.py
 A path is [kind, half its width, x, z, x, z, ...] in decimetres. kind 0 trodden earth and turf, 1 pale granite gravel,
-2 made up (concrete, paving), 3 tarmac, 4 a track of two ruts with turf between, 5 bare sand through the dunes.
+2 made up (concrete, paving), 3 tarmac, 4 a track of two ruts with turf between, 5 bare sand through the dunes,
+6 a lane of pale concrete with crisp edges (St Martin's).
 """
 import json
 import os
@@ -22,6 +23,8 @@ HALF = {"path": 0.45, "footway": 0.55, "steps": 0.6, "bridleway": 0.8, "cycleway
 # lanes of the other islands show pale in the photographs of Bryher and St Agnes.
 ROADS = {"primary": 2.6, "tertiary": 2.4, "residential": 2.2, "unclassified": 1.8, "service": 1.7, "pedestrian": 1.7, "track": 1.3}
 st_marys = lambda x, z: x > -400 and z > -3700
+# St Martin's roads are one vehicle wide, of concrete, in every photograph of them from 1972 to 2019.
+st_martins = lambda x, z: x > 1000 and z < -4300
 cover = np.array(Image.open(f"{OUT}/cover.png"))
 town = [CLASSES.index(c) for c in ("paved", "garden")]
 traced = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "paths_traced.json")))["photos"]
@@ -29,6 +32,7 @@ traced = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),
 # Where a photograph shows the ground, it is right about what is there and what is not; next to a traced path, the map's is the same one.
 known = unary_union([Polygon(p["seen"]) for p in traced] + [LineString(t["line"]).buffer(7) for p in traced for t in p["paths"]])
 roads = unary_union([LineString(t["line"]).buffer(8) for p in traced if p.get("roads") for t in p["paths"]])  # where it shows the roads too
+shown = unary_union([Polygon(p["seen"]) for p in traced if p.get("roads")])  # and the ground whose tracks it shows, all of them traced
 lines = [LineString(t["line"]) for p in traced for t in p["paths"]]
 rows = [[t["kind"], t["half"], LineString(t["line"])] for p in traced for t in p["paths"]]
 
@@ -53,10 +57,13 @@ for f in json.load(open(f"{WORK}/features.json"))["lines"]:
         kind = next((k for k, v in SURFACES.items() if tags.get("surface") in v and tags["surface"] != "asphalt"), None)
         if kind is None:
             kind = 0 if tags.get("surface") in ("dirt", "ground", "grass", "earth", "sand") else 4 if road == "track" else 2 if road == "pedestrian" else 3 if st_marys(*f["pts"][0]) else 1
-        rest = LineString(f["pts"]).difference(roads)
+        lane = road not in ("track", "pedestrian") and st_martins(*f["pts"][0])
+        if lane:
+            kind = 6
+        rest = LineString(f["pts"]) if lane else LineString(f["pts"]).difference(roads.union(shown) if road == "track" else roads)
         for line in rest.geoms if isinstance(rest, MultiLineString) else [rest]:
             if line.length > 3:
-                rows.append([kind, float(tags["width"]) / 2 if tags.get("width", "").replace(".", "").isdigit() else ROADS[road], line])
+                rows.append([kind, float(tags["width"]) / 2 if tags.get("width", "").replace(".", "").isdigit() else 1.5 if lane else ROADS[road], line])
     if tags.get("highway") not in HALF or "bridge" in tags or "tunnel" in tags:
         continue
     whole = LineString(f["pts"])
@@ -70,6 +77,7 @@ for f in json.load(open(f"{WORK}/features.json"))["lines"]:
             kind = 2 if "surface" not in tags and cover[int((m.y - Z0) / CELL), int((m.x - X0) / CELL)] in town else 0
         rows.append([kind, float(tags["width"]) / 2 if tags.get("width", "").replace(".", "").isdigit() else HALF[tags["highway"]], reach(line) if left is not whole else line])
 
+rows.sort(key=lambda r: r[0] != 6)  # where two meet the first shows: sand from a track stops at the concrete
 out = [[k, round(h * 10), *(int(round(v * 10)) for p in line.simplify(0.25).coords for v in p)] for k, h, line in rows]
 with open(f"{OUT}/paths.json", "w") as f:
     f.write('{"source":"Map data (c) OpenStreetMap contributors, ODbL","paths":[\n' + ",\n".join(json.dumps(r, separators=(",", ":")) for r in out) + "\n]}\n")
