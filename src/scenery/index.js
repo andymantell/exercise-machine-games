@@ -62,6 +62,9 @@ export async function createScenery(ctx, geography) {
   geography.setMaterial?.(ground);
   geography.setCarve?.(carver([...quayFile.quays, ...FEET], geography.heightAt));
   const close = await createClose(ctx, geography.heightAt); group.add(close.group);
+  // Fields behind the dunes that lie lower than a spring tide, where no sea gets in: a sheet just over the water there, which the sea is not drawn under (sea/index.js finds
+  // it by its name). x and z from, x and z to: round the hollows, on ground above any tide, none of the sea in it.
+  const dry = [[1790, -6130, 2046, -6008]].map(([x0, z0, x1, z1]) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(x1 - x0, z1 - z0).rotateX(-Math.PI / 2)); m.name = 'water_mask fields'; m.position.set((x0 + x1) / 2, 0, (z0 + z1) / 2); m.layers.set(7); group.add(m); return m; }); // St Martin's campsite
   const grass = geography.land && ctx.renderer ? await createGrass(ctx, geography, close.stands.filter((s) => !s.grown)) : null; if (grass) group.add(grass.group);
   const bracken = grass && await createBracken(ctx, geography.heightAt, close.stands, stones, quayFile.quays); if (bracken) group.add(bracken.group);
   const moored = await createHarbour(ctx, geography.heightAt); group.add(moored.group);
@@ -89,6 +92,7 @@ export async function createScenery(ctx, geography) {
     dress();
     moored.update(camera, sea, time, ctx.year, ctx.raceYear);
     lifeboat.update(camera, sea, time, ctx.year); kayakers.update(camera, dt, sea, time);
+    for (const m of dry) m.position.y = (ctx.env.uniforms.uTide?.value ?? 0) + 0.45;
     plants.update(camera); rocks.update(camera, stones); stones?.update(camera);
     built.begin(ctx.year); built.update(camera); // the photo map changes the year
     grass?.update(camera); bracken?.update(camera); close.update(camera, sea?.conditions?.date);
