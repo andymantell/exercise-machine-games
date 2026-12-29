@@ -63,4 +63,4 @@ Within 90 m of the eye (more on a PC) a boat is laid on the sea every frame. Fur
 
 1. `python3 tools/close/moorings.py KIND`, then `pictures.py` and `pack.mjs` as for any close model (`LITE=6000`). Hulls are pure green and floats pure magenta in the pictures; the game dyes them.
 2. `node tools/harbours/layout.mjs` writes `src/scenery/made/harbours.gen.js`, after any change to `seen.json`, `HOMES`, a quay or a course.
-3. `node tools/harbours/afar.mjs` writes `public/models/close/afar.glb`, the one or two thousand triangles a boat has far off (`LOOSE` is how far its outline may move, in metres), after any change to a typical boat or a launch.
+3. `node tools/harbours/afar.mjs` writes `public/models/close/afar.glb`, the one or two thousand triangles a boat has far off (`LOOSE` is how far its outline may move, in metres), after any change to a typical boat or a launch. It also writes `lifeboats-afar.glb`, for the lifeboats.

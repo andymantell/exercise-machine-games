@@ -94,7 +94,8 @@ const RANK = [
 ];
 // After a change here run `node tools/close/rest.mjs`, which works out how each lies on the 1 m ground: that has not loaded when they are placed.
 // The low wall of boulders round the camping field: along the foot of the bank on its west side, from two old photographs, and from the stone shelter up to the road, from two of the 2010s.
-const WALLS = [[1898.31, -6022.4, -1.566, 3.46, 0.013], [1898.33, -6026.19, -1.566, 3.49, 0.007], [1898.35, -6029.98, -1.566, 3.52, 0.005], [1898.37, -6033.77, -1.566, 3.54, 0.008], [1898.39, -6037.56, -1.566, 3.64, 0.042], [1898.58, -6041.35, -1.472, 3.88, 0.085], [1898.98, -6045.12, -1.457, 4.31, 0.142], [1978.57, -6076.46, -1.97, 3.62, -0.03], [1977.01, -6080.43, -1.922, 3.31, -0.116], [1975.56, -6084.44, -1.911, 3.08, 0.01], [1974.17, -6088.48, -1.893, 2.86, -0.113]];
+const WALLS = [[1898.31, -6022.4, -1.566, 3.46, 0.013], [1898.33, -6026.19, -1.566, 3.49, 0.007], [1898.35, -6029.98, -1.566, 3.52, 0.005], [1898.37, -6033.77, -1.566, 3.54, 0.008], [1898.39, -6037.56, -1.566, 3.64, 0.042], [1898.58, -6041.35, -1.472, 3.88, 0.085], [1898.98, -6045.12, -1.457, 4.31, 0.142], [1978.57, -6076.46, -1.97, 3.62, -0.03], [1977.01, -6080.43, -1.922, 3.31, -0.116], [1975.56, -6084.44, -1.911, 3.08, 0.01], [1974.17, -6088.48, -1.893, 2.86, -0.113],
+  [2098.1, -6148.45, 0.964, 11.72, 0.09], [2100.15, -6145.5, 0.964, 12.02, 0.05]];
 export const PLACES = [
   { name: 'hut', x: 3010.6, z: -5271.5, turn: Math.atan2(-2.6, 5), y: 5.5, long: 5.64 },
   { name: 'stoneshed', x: 3018.45, z: -5257.7, turn: 0.5386, y: 7.15, long: 9.55 },
@@ -134,11 +135,20 @@ export const PLACES = [
   // The long barn the Zetor stands in front of, and what is kept along its wall (judged: the photographs show it only from far off).
   { name: 'packshed', x: 2035.0, z: -6191.2, turn: 0, y: 8.55 },
   { name: 'clutter', x: 2035.4, z: -6191.45, turn: 0, y: 8.6 },
+  // Middle Town: the big boarded shed, the white glasshouse with the slate store and granite house behind it, and the telephone box, its door to the north.
+  { name: 'glassshed', x: 2054.75, z: -6218.2, turn: 1.2986, y: 10.2 },
+  { name: 'glasshouse', x: 2096.21, z: -6163.84, turn: 1.3245, y: 12.2 },
+  { name: 'k6', x: 2096.25, z: -6152.6, turn: -1.83, y: 11.75 },
+  { name: 'gatepost', x: 2096.6, z: -6150.75, turn: 0.964, y: 11.5 },
+  { name: 'windtree', x: 2096.9, z: -6155.6, turn: 0, y: 12.2, grown: true },
   ...WALLS.map(([x, z, turn, y, rise], i) => ({ name: i % 2 ? 'fieldwall2' : 'fieldwall', x, z, turn, y, rise })),
   { name: 'barn', x: 1899.73, z: -6175.67, turn: -0.2714, y: 9.65 }, // the stone barn and boarded shed by the road, from one photograph and the laser survey
   { name: 'ford', x: 1458.38, z: -6181.27, turn: 0.342, y: 3.317, rise: 0.145, lean: -0.032, pale: 0.3, since: 1987 },
   { name: 'bagtrailer', x: 1455.2, z: -6182.4, turn: 0.342, y: 2.956, rise: 0.096, lean: -0.027, pale: 0.3, since: 1987 },
   { name: 'bags', x: 1455.2, z: -6182.4, turn: 0.342, y: 2.956, rise: 0.096, lean: -0.027, pale: 0.3, since: 1987 },
+  // The Kawasaki Mule ambulances of 2026, one to each off island, outside the emergency station it is kept at: St Martin's, St Agnes, Tresco, Bryher (docs/mule.md). Just where each
+  // stands in its yard, and which way it faces, is judged.
+  ...[[2779.2, -5735.8, 2.786, 29.252, -0.017, 0.010], [-1857, 1780.2, 0.384, 14.819, 0.041, 0.026], [-1082, -5310.95, 2.239, 5.824, -0.014, 0.008], [-2116.9, -4965.3, -1.5708, 19.297, -0.040, -0.036]].map(([x, z, turn, y, rise, lean]) => ({ name: 'mule', x, z, turn, y, rise, lean, since: 2026 })),
   // The dead grey Ferguson half way down the campsite's path, in the grass on its west side, with the tall trailer still behind her and the low red one by the
   // hedge further down. Nobody has moved them for years, so grass grows round and under them, long where the wheels keep the mower off.
   ...Object.entries(DEAD).map(([name, [x, z, turn]]) => ({ name, x, z, turn, grown: true, ...{ fergie: { y: 3.89, rise: 0.04, lean: -0.025 }, tealcart: { y: 3.7, rise: 0.058, lean: 0 }, redcart: { y: 2.98, rise: 0.15, lean: -0.03 } }[name] })),

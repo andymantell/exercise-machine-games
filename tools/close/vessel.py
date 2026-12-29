@@ -75,7 +75,7 @@ class Vessel(Model):
                 for f in bm.faces:
                     if f.material_index == k and where(f.calc_center_median()): f.material_index = self.mats.setdefault(into, len(self.mats))
             bm.to_mesh(me); bm.free()
-    def done(self, looks): self.outward(); return super().done(looks)
+    def done(self, looks, **k): self.outward(); return super().done(looks, **k)
     def wall(self, first=0):  # everything made so far, to throw rays at
         from mathutils.bvhtree import BVHTree
         vs, fs = [], []
