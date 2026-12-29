@@ -44,14 +44,17 @@ void main() {
   vec2 fu = au(p, uFetchArea, ${FETCH_AREA.n}.0);
   vec4 f0 = texture(uFetch, vec3(fu, 0.0)), f1 = texture(uFetch, vec3(fu, 1.0)), g0 = texture(uFetch, vec3(fu, 2.0)), g1 = texture(uFetch, vec3(fu, 3.0));
   if (uMix > 0.0) { f0 = mix(f0, texture(uFetchTo, vec3(fu, 0.0)), uMix); f1 = mix(f1, texture(uFetchTo, vec3(fu, 1.0)), uMix); g0 = mix(g0, texture(uFetchTo, vec3(fu, 2.0)), uMix); g1 = mix(g1, texture(uFetchTo, vec3(fu, 3.0)), uMix); }
-  float cap = min(1.0, depth * uCap);
+  // Broken by the depth where it is too high for it: its own height here, from the table's last ${ND} rows (waves.js).
+  vec4 v0 = (vec4(0.0, 1.0, 2.0, 3.0) + float(uN - uNS) + 0.5) / float(uN - uNS + ${ND}), v1 = v0 + 4.0 / float(uN - uNS + ${ND}), r0 = (f0 + 0.5) / ${NFETCH}.0, r1 = (f1 + 0.5) / ${NFETCH}.0;
+  vec4 e0 = vec4(texture(uAmp, vec2(r0.x, v0.x)).r, texture(uAmp, vec2(r0.y, v0.y)).r, texture(uAmp, vec2(r0.z, v0.z)).r, texture(uAmp, vec2(r0.w, v0.w)).r) * g0, e1 = vec4(texture(uAmp, vec2(r1.x, v1.x)).r, texture(uAmp, vec2(r1.y, v1.y)).r, texture(uAmp, vec2(r1.z, v1.z)).r, texture(uAmp, vec2(r1.w, v1.w)).r) * g1;
+  float cap = min(1.0, depth * uCap / max(4.0 * sqrt(0.5 * (dot(e0, e0) + dot(e1, e1))), 0.05));
   for (int i = uNS; i < uN; i++) {
     vec4 c = texelFetch(uComp, ivec2(i, uRow), 0);
     if (c.w <= 0.0) continue;
     vec4 u = texelFetch(uComp, ivec2(i, 0), 0);
     int q = int(u.w); vec4 pick = vec4(equal(ivec4(q & 3), ivec4(0, 1, 2, 3)));
     float row = q < 4 ? dot(f0, pick) : dot(f1, pick), gain = q < 4 ? dot(g0, pick) : dot(g1, pick);
-    float A = texture(uAmp, vec2((row + 0.5) / ${NFETCH}.0, (float(i - uNS) + 0.5) / float(uN - uNS))).r * gain * cap * c.w * mix(1.0, thin * (1.0 - longWave(u.z)), near.y);
+    float A = texture(uAmp, vec2((row + 0.5) / ${NFETCH}.0, (float(i - uNS) + 0.5) / float(uN - uNS + ${ND}))).r * gain * cap * c.w * mix(1.0, thin * (1.0 - longWave(u.z)), near.y);
     float a = dot(c.xy, x) + c.z;
     h += A * cos(a); d -= u.xy * (A * sin(a));
   }
@@ -162,10 +165,10 @@ export class SeaGpu {
     for (const k of ['uComp', 'uEnv', 'uFetch', 'uAmp', 'uEnvTo', 'uFetchTo']) u[k].value?.dispose();
     u.uEnvTo.value = u.uFetchTo.value = null; u.uMix.value = 0;
     u.uEnv.value = envTex(packSwell(w.field.envs)); u.uFetch.value = fetchTex(packFetch(w.fetch, w.gain));
-    u.uAmp.value = dataTex(half(w.amps), NFETCH, w.nw, THREE.RedFormat, THREE.HalfFloatType, THREE.LinearFilter);
+    u.uAmp.value = dataTex(half([...w.amps, ...w.power]), NFETCH, w.nw + ND, THREE.RedFormat, THREE.HalfFloatType, THREE.LinearFilter);
     this.comp = new Float32Array(N * (LEVELS + 2) * 4);
     u.uComp.value = dataTex(this.comp, N, LEVELS + 2, THREE.RGBAFormat, THREE.FloatType);
-    u.uNS.value = ns; u.uN.value = N; u.uLevel.value = w.level; u.uCap.value = BREAK / Math.max(w.plan.windHs, 0.05);
+    u.uNS.value = ns; u.uN.value = N; u.uLevel.value = w.level; u.uCap.value = BREAK;
     // Which waves each window can carry (four cells or more a wave), and the spread of the surface's folding in it.
     this.weight = CELL.map((c) => Array.from(w.k, (k) => { const t = Math.min(1, Math.max(0, (TAU / k / c - 3) / 3)); return t * t * (3 - 2 * t); }));
     const amp = Array.from({ length: N }, (_, m) => (m < ns ? w.plan.swell[m].amp : w.amps[(m - ns) * NFETCH + NFETCH - 1]));
