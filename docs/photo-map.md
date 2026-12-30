@@ -42,6 +42,7 @@ Six collections in the page's own store, read with the artifact tools (`db_list`
   there, is how far the camera leaned sideways, in degrees (for a point `u` right and `up` above the middle of a level view, the photo has it at `u cos t + up sin t` across: tools that fit a view must save it with this sign): the page turns the photo by that, and keeps the 3D view level. `by` is `you` for a view Andy saved, `claude` for
   one fitted by the tools: the page calls the first "Roughly lined up by you" until it is fitted (Andy, 2026-12-28). One of Claude's whose `status` says "roughly" is in the list "roughly lined up by Claude, for you to look at" until Andy presses "Looks right", which sets `checked` to `yes` (Andy, 2026-12-30): empty `checked` whenever such a photo is fitted again and is still rough. A photo with `keep_until` (the day its copy must be deleted by) comes first in these lists. With no `by`, a photo with no `status` is Andy's. One saved before
   27 December 2026, 23:50, has `lens` (the angle of the whole pane), `pane` and `rect` (where the photo lay on it) instead.
+- "Clear the line-up" (Andy, 2026-12-30) empties `view`, `status` and `checked`, so the photo is waiting again; what they were is kept in `cleared`.
 - A stitched panorama is not what one camera sees. Its `view` also has `round`: `face`, `tip`, `focal`, `stretch` from `lineup.py`. The page
   hangs it round the eye instead of laying it flat.
 - `shot` is what the file says of the camera, if it says anything (`page/camera.js`): `lens35`, `at` (game metres), and from a

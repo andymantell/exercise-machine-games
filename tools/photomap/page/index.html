@@ -113,6 +113,7 @@ summary{padding:9px 12px;cursor:pointer;font-weight:700}
 #links{list-style:none;margin:0;padding:0 12px 10px}#links li{display:grid;grid-template-columns:28px minmax(0,1fr) minmax(0,1fr) 40px;gap:8px;align-items:center;padding:3px 0}
 #links .n{width:28px;height:32px;min-height:0;background:none;border:0;padding:0;--dot:var(--have)}#links .act .n{--dot:#ffd400}
 #links .x{padding:0;font-size:20px}
+#unline{flex:none;align-self:flex-start;border:1px solid var(--line);margin:7px 12px}
 #heads{position:absolute;inset:0;overflow:hidden;pointer-events:none}.head{position:absolute;width:30px;height:30px;min-height:0;margin:-15px 0 0 -15px;padding:0;border-radius:50%;background:none;touch-action:none;cursor:move;pointer-events:auto}.head:hover{background:none;box-shadow:0 0 0 2px #fff,0 0 0 4px #0008}
 #wires{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:hidden;fill:none;stroke-linecap:round;stroke-linejoin:round}
 #lens{position:absolute;width:132px;height:132px;border-radius:50%;border:3px solid #fff;box-shadow:0 3px 14px #000a;pointer-events:none;background-repeat:no-repeat;background-color:#20262b}
@@ -191,6 +192,7 @@ summary{padding:9px 12px;cursor:pointer;font-weight:700}
 <div id="saying"><button id="say"></button><button id="whole" hidden>About the whole photo</button><button id="again" hidden>Back to the photo's view</button></div>
 <div id="noted"></div>
 <button id="lined" class="main" hidden>See the lined-up view</button>
+<button id="unline" hidden>Clear the line-up</button>
 <p id="ask" hidden></p>
 <div id="hint"></div>
 <form id="fix" hidden><label for="f-at">Is this point on Google Maps? Right-click it there, click the numbers to copy them, and paste them here. A plus code works too.</label><input id="f-at" autocomplete="off" placeholder="49.91462, -6.31564"><button class="main">Hold it there</button><p id="f-no" role="alert" hidden></p></form>
