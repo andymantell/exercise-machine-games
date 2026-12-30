@@ -26,7 +26,7 @@ ones (`scans.js`). Paint, brass, iron and clay are `open: 8` in `material.js`: s
 | `window` | any size. `style`: `one`, `tall`, `pair`, `cross`, a number of lights, or `{ split, vent, grid }`; `make`: `sash` or `casement` (by its shape if not said); `bars: [across, up]`; `paint` (`PAINTS`); one in six has a light standing ajar (`ajar: false` stops it) |
 | `door` | `boards`, `stable`, `panel`, `half`, `glazed`, `garage`; `paint`; two leaves over 1.25 m wide; a step |
 | `chimney` | any size and finish; `pots`; `pot`: `roll`, `taper`, `tall`, `short`; `drip` slates; `clay`: a colour of `PAINTS` for its pots |
-| `porch` | `gabled`, `lean` (both closed, with windows and a door to the front or side), `open` (posts), `hood` (brackets); its own wall and cover; or `glazed: { dwarf, n, sides, rails, side, from, leaf, panes }` for one of glass over a low wall |
+| `porch` | `gabled`, `lean` (both closed, with windows and a door to the front or side), `open` (posts), `hood` (brackets); its own wall and cover, `trim` for its boards, `blind` for no side windows; or `glazed: { dwarf, n, sides, rails, side, from, leaf, panes }` for one of glass over a low wall |
 | `glazing` | glass in a painted frame cut to a sloping top, with posts and rails where asked: porches, gables, garden rooms |
 | `gutter`, `pipe` | half round on brackets; a rain pipe with its bend, collars and shoe |
 | `ridge`, `slateEdge` | ridge tiles one by one; the ragged edge of the slates at the eaves |

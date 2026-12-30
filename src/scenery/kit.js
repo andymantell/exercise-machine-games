@@ -201,14 +201,14 @@ function glassWalls(m, f, o, { u0, u1, y0, deep, high, rise, lean, wall, look, f
   }
 }
 
-export function porch(m, f, o, { u0, u1, y0, deep = 1.4, high = 2.1, rise = 0.6, kind = 'gabled', wall, cover, look = PAINTS.white, door: where = 'front', leaf, doorLook, glazed, foot = 0.5, tiles }) {
+export function porch(m, f, o, { u0, u1, y0, deep = 1.4, high = 2.1, rise = 0.6, kind = 'gabled', wall, cover, look = PAINTS.white, door: where = 'front', leaf, doorLook, glazed, foot = 0.5, tiles, blind = false, trim = look }) {
   const c = (u0 + u1) / 2, e = o + deep, y1 = y0 + high, B = (a, b, p, q, h, t, l = look) => block(m, f, a, b, p, q, h, t, l, { back: true, c: 0.006 }), closed = !glazed && (kind === 'gabled' || kind === 'lean');
   if (glazed) glassWalls(m, f, o, { u0, u1, y0, deep, high, rise, lean: kind === 'lean', wall, look, foot }, glazed);
   if (kind === 'open') for (const u of [u0 + 0.06, u1 - 0.06]) { B(u - 0.05, u + 0.05, e - 0.12, e - 0.02, y0, y1); B(u - 0.07, u + 0.07, e - 0.14, e, y0, y0 + 0.14, STONE); }
   if (kind === 'hood') for (const u of [u0 + 0.05, u1 - 0.05]) { B(u - 0.035, u + 0.035, o, o + 0.05, y1 - 0.65, y1); B(u - 0.035, u + 0.035, o, e - 0.05, y1 - 0.07, y1); m.mesh.bar(f.at(u, o + 0.04, y1 - 0.6), f.at(u, e - 0.12, y1 - 0.06), 0.035, look, 4); }
   if (closed) {
     const sill = y0 + 0.85, side = (s, u) => f.across(u, o, s), W = Math.min(0.92, (u1 - u0) * 0.5), at = where === 'front' ? [c - W / 2, c + W / 2] : null, walls = (g, a, b, hole, top) => {
-      const holes = []; for (const [p, q] of hole ? [[a, hole[0]], [hole[1], b]] : [[a, b]]) if (q - p > 0.35) holes.push({ u0: p + 0.12, u1: q - 0.12, y0: sill, y1: y1 - 0.12, deep: 0.08, style: Math.max(1, Math.round((q - p - 0.24) / 0.62)) });
+      const holes = []; for (const [p, q] of hole ? [[a, hole[0]], [hole[1], b]] : [[a, b]]) if (!blind && q - p > 0.35) holes.push({ u0: p + 0.12, u1: q - 0.12, y0: sill, y1: y1 - 0.12, deep: 0.08, style: Math.max(1, Math.round((q - p - 0.24) / 0.62)) });
       m.wall(g, { u0: a, u1: b, o: 0, y0: y0 - 0.5, top, look: wall, holes: [...holes, ...(hole ? [{ u0: hole[0], u1: hole[1], y0, y1: y0 + 2, deep: 0.08, style: 'door', leaf, paint: doorLook, sill: false }] : [])] });
     };
     const front = new f.constructor(f.at(0, e, 0)[0], f.at(0, e, 0)[2], ...f.t), up = kind === 'lean' ? [[u0, y1], [u1, y1]] : [[u0, y1], [c, y1 + rise], [u1, y1]]; walls(front, u0, u1, at, up);
@@ -220,8 +220,8 @@ export function porch(m, f, o, { u0, u1, y0, deep = 1.4, high = 2.1, rise = 0.6,
   if (kind === 'lean') { const fall = rise / deep, q = (u, a, h) => [u, o + a, y1 + rise - a * fall + h]; m.flat(f, [q(u0 - over, 0, T), q(u1 + over, 0, T), q(u1 + over, deep + over, T), q(u0 - over, deep + over, T)], [0, fall, 1], cover); m.flat(f, [q(u0 - over, 0, 0), q(u1 + over, 0, 0), q(u1 + over, deep + over, 0), q(u0 - over, deep + over, 0)], [0, 0, -1], DARK); slateEdge(m, f, u0 - over, u1 + over, e + over, y1 - over * fall + T, fall, cover); for (const u of [u0 - over, u1 + over - 0.03]) block(m, f, u, u + 0.03, 0, deep + over, -0.1, T - 0.012, look, { c: 0.004, back: true, way: ([a, p, h]) => [a, o + p, y1 + rise - p * fall + h] }); return; }
   const g = f.across(c, e + over, 1), sg = Math.sign((g.at(1, 0, 0)[0] - g.at(0, 0, 0)[0]) * f.n[0] + (g.at(1, 0, 0)[2] - g.at(0, 0, 0)[2]) * f.n[1]) || 1, L = deep + over, [a, b] = sg > 0 ? [-L, 0] : [0, L], half = c - u0 + over, fall = rise / (c - u0), top = y1 + rise + T;
   for (const s of [1, -1]) {
-    const q = (u, p, h) => [u, s * p, top - p * fall + h]; m.flat(g, [q(a, 0, 0), q(b, 0, 0), q(b, half, 0), q(a, half, 0)], [0, s * fall, 1], cover); m.flat(g, [q(a, 0, -T), q(b, 0, -T), q(b, half, -T), q(a, half, -T)], [0, 0, -1], look); slateEdge(m, g, a, b, s * half, top - half * fall, fall, cover, { way: s });
-    block(m, f, 0, half + 0.02, e + over - 0.03, e + over, -0.15, 0.0, look, { back: true, c: 0.004, way: ([u, p, h]) => [c + s * u, p, top - u * fall + h] }); // the boards up its gable
+    const q = (u, p, h) => [u, s * p, top - p * fall + h]; m.flat(g, [q(a, 0, 0), q(b, 0, 0), q(b, half, 0), q(a, half, 0)], [0, s * fall, 1], cover); m.flat(g, [q(a, 0, -T), q(b, 0, -T), q(b, half, -T), q(a, half, -T)], [0, 0, -1], look); if (trim !== look) block(m, g, a, b, s > 0 ? half - 0.02 : -half - 0.005, s > 0 ? half + 0.005 : -half + 0.02, top - half * fall - 0.17, top - half * fall - 0.01, trim, { back: true }); slateEdge(m, g, a, b, s * half, top - half * fall, fall, cover, { way: s });
+    block(m, f, 0, half + 0.02, e + over - 0.03, e + over, -0.15, 0.0, trim, { back: true, c: 0.004, way: ([u, p, h]) => [c + s * u, p, top - u * fall + h] }); // the boards up its gable
   }
   ridge(m, g, a, b, 0, top + 0.07, fall, tile, { r: 0.1, long: 0.35 });
   if (!closed && !glazed) m.flat(f, [[u0, e - 0.01, y1], [u1, e - 0.01, y1], [c, e - 0.01, y1 + rise]], [0, 1, 0], look);
