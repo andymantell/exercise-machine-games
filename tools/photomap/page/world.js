@@ -139,10 +139,22 @@ export async function createWorld(host, { say, onPick, onPhoto, onFrame = () => 
     else if (at) goto(...at, 60);
   }
 
+  // While a photo is being lined up, hedges and bushes near the camera are see-through (Andy, 2026-12-30): most of their dots are left out, all of them again from CLEAR[1] m on. A click goes through them too.
+  // Their materials are the ones greenery() in src/app/air.js makes. They are only changed the first time, and the game itself never has this.
+  const CLEAR = [12, 18], uClear = { value: 0 }, green = new Set();
+  function thin() {
+    scenery.group.traverse((o) => { for (const m of [o.material].flat()) if (m?.defines?.LIFT_MOST && !green.has(m)) {
+      green.add(m); const old = m.onBeforeCompile, key = m.customProgramCacheKey.call(m);
+      m.onBeforeCompile = (s, r) => { old.call(m, s, r); s.uniforms.uClear = uClear; s.fragmentShader = s.fragmentShader.replace('void main() {', `uniform float uClear;\nvoid main() {
+        if ( uClear > 0.5 && fract( 52.9829189 * fract( dot( gl_FragCoord.xy, vec2( 0.06711056, 0.00583715 ) ) ) ) > mix( 0.1, 1.0, smoothstep( ${CLEAR[0]}.0, ${CLEAR[1]}.0, length( vViewPosition ) ) ) ) discard;`); };
+      m.customProgramCacheKey = () => `clear ${key}`; m.needsUpdate = true;
+    } });
+  }
+
   // A click picks, a drag does not.
   const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(); let down = null;
   const solids = () => { const all = []; for (const o of [scenery.group, geography.group]) o.traverseVisible((m) => { if (m.isMesh) all.push(m); }); return all; };
-  const hit = (e) => { const r = el.getBoundingClientRect(); ray.setFromCamera(ndc.set((e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2), camera); ray.far = 20000; return ray.intersectObjects(solids(), false)[0]; };
+  const hit = (e) => { const r = el.getBoundingClientRect(); ray.setFromCamera(ndc.set((e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2), camera); ray.far = 20000; return ray.intersectObjects(solids(), false).find((h) => !(careful && h.distance < CLEAR[0] && green.has(h.object.material))); };
   el.addEventListener('pointerdown', (e) => { if (flight) land(true); trip = null; down = e.isPrimary ? [e.clientX, e.clientY] : null; });
   const under = (h) => { const on = h && h.object.name === 'built' ? buildingAt(scenery.buildings, ctx.year, h.point.x, h.point.z) : null; return [on && on.replace('building ', ''), h && [h.point.x, h.point.z], h && h.point.toArray()]; }; // the building at a hit, and where the hit is
   el.addEventListener('pointerup', (e) => {
@@ -251,7 +263,7 @@ export async function createWorld(host, { say, onPick, onPhoto, onFrame = () => 
 
   return {
     names(yes) { names.visible = yes; }, // whether their names show
-    careful(yes) { careful = yes; }, // small steps by key, and the view keeps its tip
+    careful(yes) { careful = yes; uClear.value = +yes; if (yes) thin(); }, // small steps by key, the view keeps its tip, and near hedges are see-through
     under: (e) => under(hit(e)), // what a click there would pick
     photos, hang(yes) { hangs.visible = yes; }, // the thumbnails, and whether they show
     has: (id) => rows.has(id), choose, look, goto, show, get chosen() { return chosen; },
