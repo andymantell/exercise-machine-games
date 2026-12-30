@@ -1,6 +1,6 @@
 # The ground under the wicket on the cricket field by Par Beach, every half metre along its right edge, middle and left edge: python tools/close/pitch_ground.py DTM.tif (1 m heights, cm) -> /tmp/close/wicket_ground.json. pitch.py reads it.
 import json, sys, numpy as np, rasterio
-A, B, MEAN = (3112.0, -5338.5), (3084.1, -5329.3), 29  # its ends (P54); cm from the survey's zero to mean sea level
+A, B, MEAN = (3106.17, -5359.75), (3080.84, -5346.71), 29  # its ends (P807, P809 and P54); cm from the survey's zero to mean sea level
 g = (rasterio.open(sys.argv[1]).read(1).astype(float) - MEAN) / 100
 def at(x, z): x, z = x + 10000 - 0.5, z + 10000 - 0.5; i, j = int(x), int(z); a, b = x - i, z - j; return (g[j, i] * (1 - a) + g[j, i + 1] * a) * (1 - b) + (g[j + 1, i] * (1 - a) + g[j + 1, i + 1] * a) * b
 d = np.subtract(B, A) / np.hypot(*np.subtract(B, A)); left = (d[1], -d[0])  # pitch.py's +y

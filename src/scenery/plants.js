@@ -58,16 +58,26 @@ function trim(x, z) {
   const [[z0, a], [z1, b]] = [TRIM[i - 1], TRIM[i]]; return a + ((b - a) * (z - z0)) / (z1 - z0);
 }
 
+// Hedges nobody clips, silver-leaved bushes and dark ones grown together into a ragged bank, where photographs show it: x and z from, x and z to.
+const RAGGED = [[3006, -5352, 3042, -5298]]; // behind the boats and the pavilion on the cricket field by Par Beach (P807, P808)
+const mixed = (x, z, k) => { const t = 0.5 * rand(Math.floor(x / 5) * 3.1 + Math.floor(z / 5) * 7.7) + 0.5 * rand(k); return t < 0.62 ? [0.062, 0.083, 0.051] : t < 0.85 ? [0.031, 0.049, 0.022] : [0.044, 0.066, 0.023]; };
+const ragged = (x, z) => RAGGED.some(([x0, z0, x1, z1]) => x > x0 && x < x1 && z > z0 && z < z1);
+
 // Runs of hedge as one mesh a cell, that follows the ground and the measured height: clipped square for most of its length, and here and there let go, round and bulged.
 function hedgeCells(data) {
   const cells = new Map(), round = [[-0.5, 0], [-0.56, 0.45], [-0.42, 0.85], [0, 1], [0.42, 0.85], [0.56, 0.45], [0.5, 0]], square = [[-0.5, 0], [-0.52, 0.5], [-0.46, 0.94], [0, 1], [0.46, 0.94], [0.52, 0.5], [0.5, 0]];
   for (let o = 0; o < data.length;) {
-    const n = data[o++], pts = [];
-    for (let i = 0; i < n; i++, o += 5) pts.push([data[o] / 2, data[o + 1] / 2, (data[o + 3] / 10) * (flowering(data[o] / 2, data[o + 1] / 2)?.[4] ?? 1), data[o + 4] / 10, data[o + 2] / 10]);
+    const count = data[o++], pts = [];
+    for (let i = 0; i < count; i++, o += 5) pts.push([data[o] / 2, data[o + 1] / 2, (data[o + 3] / 10) * (flowering(data[o] / 2, data[o + 1] / 2)?.[4] ?? 1), data[o + 4] / 10, data[o + 2] / 10]);
+    if (pts.some(([x, z]) => ragged(x, z))) for (let i = pts.length - 1; i > 0; i--) { // a point every metre and a half, no two as high or as wide, or from afar it looks clipped
+      const a = pts[i - 1], b = pts[i], many = Math.max(1, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / 1.5)), more = [];
+      for (let k = 0; k < many; k++) { const t = k / many, p = a.map((v, q) => v + (b[q] - v) * t); if (ragged(p[0], p[1])) { p[2] *= 0.7 + 0.28 * rand(o + i * 9 + k * 4); p[3] *= 0.78 + 0.3 * rand(o + i * 5 + k * 7); } more.push(p); }
+      pts.splice(i - 1, 1, ...more);
+    }
     const key = `${Math.floor(pts[0][0] / CELL)},${Math.floor(pts[0][1] / CELL)}`;
     if (!cells.has(key)) cells.set(key, { p: [], n: [], c: [], i: [], bush: [], tint: [], wall: [], shade: [], bloom: [], dark: [] });
-    const m = cells.get(key), at = m.p.length / 3; let gone = 0; const tone = rand(o), [hx, hz] = pts[0], agnes = hz > 0, martins = hx > 300 && hz < -5500, grey = tone > (agnes ? 0.5 : martins ? 0.72 : 0.93), bank = hx < -1600 && hz < -2800 && pts[0][2] < 1.3; // greyer on St Agnes, some silver on St Martin's, low brown banks on Bryher
-    const run = o, loose = (x, z) => bank || !!flowering(x, z) || rand(Math.floor(x / 11) * 5.3 + Math.floor(z / 11) * 2.9 + 17) < (agnes ? 0.7 : 0.28), hue = (x, z, k) => (flowering(x, z) ? [0.03, 0.05, 0.026] : bank ? [0.13, 0.12, 0.06] : grey && !martins ? [0.095, 0.125, 0.07] : shrub(...(loose(x, z) ? [x, z] : [hx, hz]), k)); // a clipped hedge was planted as one kind, end to end
+    const m = cells.get(key), at = m.p.length / 3; let gone = 0; const tone = rand(o), [hx, hz] = pts[0], n = pts.length, agnes = hz > 0, martins = hx > 300 && hz < -5500, grey = tone > (agnes ? 0.5 : martins ? 0.72 : 0.93), bank = hx < -1600 && hz < -2800 && pts[0][2] < 1.3; // greyer on St Agnes, some silver on St Martin's, low brown banks on Bryher
+    const run = o, loose = (x, z) => bank || !!flowering(x, z) || ragged(x, z) || rand(Math.floor(x / 11) * 5.3 + Math.floor(z / 11) * 2.9 + 17) < (agnes ? 0.7 : 0.28), hue = (x, z, k) => (flowering(x, z) ? [0.03, 0.05, 0.026] : ragged(x, z) ? mixed(x, z, k) : bank ? [0.13, 0.12, 0.06] : grey && !martins ? [0.095, 0.125, 0.07] : shrub(...(loose(x, z) ? [x, z] : [hx, hz]), k)); // a clipped hedge was planted as one kind, end to end
     for (let i = 0; i < n; i++) {
       const [x, z, h, w, y] = pts[i], free = loose(x, z), ring = free ? round : square, a = pts[Math.max(0, i - 1)], b = pts[Math.min(n - 1, i + 1)], L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
       const nx = -(b[1] - a[1]) / L, nz = (b[0] - a[0]) / L, end = i === 0 || i === n - 1 ? 0.55 : 1;
@@ -86,9 +96,13 @@ function hedgeCells(data) {
         for (let j = 0; j < parts; j++) { const t = (j + 0.5) / parts, r = rand(run + i * 13 + j), way = rand(run + i * 3 + j * 5) < 0.5 ? 1.08 : -1.08; stand(x + dx * t, y + (b[4] - y) * t, z + dz * t, (dx / parts) * way, ((b[4] - y) / parts) * way, (dz / parts) * way, (h + (b[2] - h) * t) * (0.97 + 0.07 * r) + 0.3, (w + (b[3] - w) * t) * 0.56, 0.88 + 0.26 * rand(run + i * 7 + j)); }
         continue;
       }
-      for (const long = Math.hypot(b[0] - x, b[1] - z), step = Math.max(0.5, w * 0.5); i < n - 1; gone += step) {
+      for (const long = Math.hypot(b[0] - x, b[1] - z), step = Math.max(0.5, w * (ragged(x, z) ? 0.3 : 0.5)); i < n - 1; gone += step) {
         if (gone >= long) { gone -= long; break; }
         const t = gone / long, k = m.bush.length + m.bloom.length + o, X = x + (b[0] - x) * t, Z = z + (b[1] - z) * t, wide = w * (0.66 + 0.12 * rand(k)), over = Math.max(0, X + wide - trim(X, Z)) / 2, r = wide - over, H = (h + (b[2] - h) * t) * (0.98 + 0.2 * rand(k + 1)) + 0.4, turn = rand(k + 2) * 6.28, c = Math.cos(turn), s = Math.sin(turn), q = hue(X, Z, k), v = 0.85 + 0.35 * rand(k + 3);
+        if (ragged(X, Z)) { // three smaller ones abreast, the outer ones lower, so that its face and its top are broken
+          for (const [e, side] of [-1, 0, 1].entries()) { const R = w * (0.3 + 0.14 * rand(k + e + 6)), out = side * w * (0.3 + 0.1 * rand(k + e + 9)), up = H * (side ? 0.5 + 0.4 * rand(k + e + 12) : 0.76 + 0.24 * rand(k + 1)), g = hue(X + nx * out, Z + nz * out, k + e * 5 + 1), V = v * (0.8 + 0.4 * rand(k + e + 15)); m.bush.push(R * c, 0, -R * s, 0, 0, up, 0, 0, R * s, 0, R * c, 0, X + nx * out, y + (b[4] - y) * t - 0.4, Z + nz * out, 1); m.tint.push(g[0] * V, g[1] * V, g[2] * V); }
+          continue;
+        }
         const red = flowering(x, z) && rand(k + 5) > 0.12; if (flowering(x, z) && !red) q.splice(0, 3, 0.085, 0.105, 0.075); // a silver one here and there among them
         (red ? m.bloom : m.bush).push(r * c, 0, -r * s, 0, 0, H, 0, 0, r * s, 0, r * c, 0, X - over, y + (b[4] - y) * t - 0.4, Z, 1); (red ? m.dark : m.tint).push(q[0] * v, q[1] * v, q[2] * v);
       }

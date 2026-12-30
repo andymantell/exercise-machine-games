@@ -57,6 +57,7 @@ export const PAR_BEACH = {
   233562828: () => {}, // the glasshouse there, with the store and house on its end
   1329040009: (mesh, level) => plant(mesh, gardens.middletown, level), // the slate house below it: here only its garden and the bank across the lane
   1329040167: () => {}, // the newer pavilion on the cricket field: the white one of 2012 stands there instead (P807)
+  1329040168: () => {}, // nor the building mapped north of it, about 2024: nothing stands there in the laser survey or in P807, P808, P809 and P54 (2011 to 2016), and its walls, roof and height were guesses. Take this line out to have it back
   1329040008: () => {}, // the old store across the lane
   233561990: () => {}, // the Old Stable by the campsite lane
   233562829: (mesh, level) => plant(mesh, gardens.campsite, level), // and so is the toilet block at the campsite: here only the cabbage palm at its entrance
