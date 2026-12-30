@@ -35,6 +35,7 @@ Six collections in the page's own store, read with the artifact tools (`db_list`
 - `thing` is the OpenStreetMap id with its letter, as in `tools/scenery/facts.json` (`w232776301`); `quay:higher-town-quay` for a
   quay; `place:…` for the named landmarks, sea marks, rocks, beaches and hills in `places` of `map.json`; or `spot:X:Z` in game
   metres for any other point, with what it is in `note`.
+- While a photo is being lined up, hedges and bushes within about 12 m of the camera are see-through, and clicks go through them (Andy, 2026-12-30; `thin()` in `page/world.js`). The game itself is not changed.
 - "Go to coordinates" over the map and the 3D view, and the search box, take what is copied from Google Maps (the numbers, a plus code or a long link) and go there (Andy, 2026-12-30).
 - "Google Maps" over the map and the 3D view opens Google's picture from above at the same place, for Andy to look at (Andy, 2026-12-30). Nothing is read or copied from it.
 - The year is Andy's, or the one in `taken` where `year` is empty (Andy, 2026-12-27).
