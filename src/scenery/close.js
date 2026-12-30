@@ -168,6 +168,7 @@ export const PLACES = [
   { name: 'lanestore', x: 2079.9, z: -6187.3, turn: 1.0884, y: 9.9 }, // and the old store across the lane
   { name: 'oldstable', x: 1821.7, z: -6153.8, turn: 0, y: 8.0 }, // the Old Stable by the lane near the campsite
   { name: 'slatehouse', x: 2078.5, z: -6161.4, turn: 0, y: 8.7 }, // the slate house below them, as it was in 1993
+  { name: 'longbarn', x: 2090.4, z: -6155.6, turn: 1.1866, y: 10 }, // the long slate barn beside the lane, with its white wing
   { name: 'glasshouse', x: 2096.21, z: -6163.84, turn: 1.3245, y: 12.2 },
   { name: 'k6', x: 2096.25, z: -6152.6, turn: -1.83, y: 11.75 },
   { name: 'gatepost', x: 2096.6, z: -6150.75, turn: 0.964, y: 11.5 },
