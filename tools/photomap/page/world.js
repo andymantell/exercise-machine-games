@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { makeEnv } from '../../../src/app/env.js';
 import { BEACHES, ISLANDS } from './beaches.js';
+import { paceOf } from './camera.js';
 import { roads as ROADS } from './roads.json';
 import { CONDITIONS, createSea } from '../../../src/sea/index.js';
 import { createGeography } from '../../../src/scilly/index.js';
@@ -151,9 +152,9 @@ export async function createWorld(host, { say, onPick, onPhoto, onFrame = () => 
   });
   el.addEventListener('pointermove', (e) => { if (!e.buttons && e.pointerType === 'mouse') { const id = photoUnder(e); el.style.cursor = id ? 'pointer' : ''; el.title = id ? shots.get(id).name : ''; } });
   el.addEventListener('dblclick', (e) => { const h = hit(e); if (h && !photoUnder(e, h)) goto(h.point.x, h.point.z, Math.max(25, h.distance * 0.45), h.point.y); });
-  const keys = new Set();
-  addEventListener('keydown', (e) => { if (on && KEYS[e.code] && !/INPUT|TEXTAREA/.test(e.target.tagName) && !e.ctrlKey && !e.metaKey) { keys.add(e.code); trip = null; e.preventDefault(); } });
-  addEventListener('keyup', (e) => keys.delete(e.code)); addEventListener('blur', () => keys.clear());
+  const keys = new Set(); let fast = false, pressed = 0, careful = false; // Shift, how long the keys have been held, and whether a photo is being lined up
+  addEventListener('keydown', (e) => { fast = e.shiftKey; if (on && KEYS[e.code] && !/INPUT|TEXTAREA/.test(e.target.tagName) && !e.ctrlKey && !e.metaKey) { keys.add(e.code); trip = null; e.preventDefault(); } });
+  addEventListener('keyup', (e) => { fast = e.shiftKey; keys.delete(e.code); }); addEventListener('blur', () => keys.clear());
 
   const fit = () => { const w = host.clientWidth, h = host.clientHeight; if (!w || !h) return; renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.75)); renderer.setSize(w, h); camera.aspect = w / h; camera.updateProjectionMatrix(); };
   new ResizeObserver(fit).observe(host); fit();
@@ -230,11 +231,11 @@ export async function createWorld(host, { say, onPick, onPhoto, onFrame = () => 
     time += dt; env.uniforms.uTime.value = time;
     if (flight && keys.size) land(true); if (flight) flying(dt);
     if (trip) { trip.t = Math.min(1, trip.t + dt / 0.9); const k = trip.t * trip.t * (3 - 2 * trip.t); camera.position.lerpVectors(trip.from[0], trip.to[0], k); orbit.target.lerpVectors(trip.from[1], trip.to[1], k); if (trip.t === 1) trip = null; }
-    if (keys.size) { // along the ground, faster from higher up
-      let f = 0, r = 0; for (const k of keys) { r += KEYS[k][0]; f += KEYS[k][1]; }
+    if (!keys.size) pressed = 0; else { // along the ground, faster from higher up, slower through a long lens, and gently at first: a tap is a small step (Andy, 2026-12-30)
+      let f = 0, r = 0, go; for (const k of keys) { r += KEYS[k][0]; f += KEYS[k][1]; }
       camera.getWorldDirection(v); v.y = 0; v.normalize(); side.set(-v.z, 0, v.x);
-      const far = camera.position.distanceTo(orbit.target), go = dt * Math.max(12, far * 0.9); v.multiplyScalar(f * go).addScaledVector(side, r * go);
-      camera.position.add(v); if (!held) { orbit.target.add(v); orbit.target.y += (ground(orbit.target.x, orbit.target.z) + 2 - orbit.target.y) * Math.min(1, dt * 3); }
+      go = dt * paceOf({ far: camera.position.distanceTo(orbit.target), high: camera.position.y - ground(camera.position.x, camera.position.z), deg: camera.fov, pressed: pressed += dt, careful, fast }); v.multiplyScalar(f * go).addScaledVector(side, r * go);
+      camera.position.add(v); if (!held) { orbit.target.add(v); if (!careful) orbit.target.y += (ground(orbit.target.x, orbit.target.z) + 2 - orbit.target.y) * Math.min(1, dt * 3); }
     }
     if (!flight) orbit.update();
     const p = camera.position, floor = ground(p.x, p.z) + LOW; if (p.y < floor) { p.y = floor; if (!flight) camera.lookAt(orbit.target); }
@@ -250,6 +251,7 @@ export async function createWorld(host, { say, onPick, onPhoto, onFrame = () => 
 
   return {
     names(yes) { names.visible = yes; }, // whether their names show
+    careful(yes) { careful = yes; }, // small steps by key, and the view keeps its tip
     under: (e) => under(hit(e)), // what a click there would pick
     photos, hang(yes) { hangs.visible = yes; }, // the thumbnails, and whether they show
     has: (id) => rows.has(id), choose, look, goto, show, get chosen() { return chosen; },
