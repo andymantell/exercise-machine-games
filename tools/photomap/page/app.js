@@ -392,7 +392,7 @@ function framed() {
 }
 function here() { const at = framed(); flying = 0; Object.assign(view, at); moved(); panned = false; }
 // Google Maps at the place on show, in a tab of its own (Andy, 2026-12-30). Its address is made as it is pressed
-for (const on of ['pointerdown', 'focus', 'click', 'contextmenu']) $('google').addEventListener(on, () => { const at = shown && world ? framed() : view; $('google').href = googleMaps(at.x, at.z, at.k); }, true);
+for (const on of ['pointerdown', 'focus', 'click', 'contextmenu']) $('google').addEventListener(on, () => { const at = shown && world ? framed() : view; $('google').href = googleMaps(at.x, at.z, shown ? Math.max(5.2, at.k) : at.k); }, true); // from 3D close enough to tell single roofs, which is what Andy checks there
 async function three(yes, t = sel && thing(sel)) {
   const reach = Math.min(900, Math.max(60, canvas.clientWidth / view.k / 2)); // how much of the map was on show
   if (!yes && shown && world) here();
