@@ -406,9 +406,11 @@ class Job:
                 s.update(messages=messages, size=0, counted=0, handing=False)
                 self.log('started afresh from its notes')
                 continue
-            if left < max(0.25 * all, 0.30) and not s['warned']:
+            # `ask` refuses once the whole conversation written to the cache anew would pass the budget, so the warning has to come well before that
+            anew = s['size'] * (PRICE['write1h'] if self.kind['ttl'] == '1h' else PRICE['write5']) / 1e6
+            if left < max(0.25 * all, 0.30, anew + 0.30) and not s['warned']:
                 s['warned'] = True
-                back.append(dict(type='text', text='Three quarters of what this job may cost is used. Finish what you are on, put the best you have in out/, and call finish within a few turns, saying plainly what is not done.'))
+                back.append(dict(type='text', text='Most of what this job may cost is used. Finish what you are on, put the best you have in out/, and call finish within a few turns, saying plainly what is not done.'))
             if not back:
                 back.append(dict(type='text', text='Go on, or call finish if the job is done.'))
             s['messages'].append(dict(role='user', content=back))
