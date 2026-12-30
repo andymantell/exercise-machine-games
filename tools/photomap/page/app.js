@@ -866,8 +866,16 @@ addEventListener('keydown', (e) => {
   if ((e.ctrlKey || e.metaKey) && e.key === 'z' && cur) { e.preventDefault(); undo(); }
   else if (e.key === 'Escape') { wait = null; active = null; spot(false); choose(null); } else if (cur && !shown && e.key === 'ArrowLeft') turn(-1); else if (cur && !shown && e.key === 'ArrowRight') turn(1);
 });
+// To a place copied from Google Maps, on the map or in the 3D view, whichever is up (Andy, 2026-12-30). While a photo is being lined up only the view goes there.
+function goTo({ lat, lon }) {
+  const [x, z] = toGame(lat, lon), t = spotAt(`spot:${Math.round(x)}:${Math.round(z)}`); flyTo([t], 60); if (laid) touched(); else choose(t.i);
+}
+$('coords').onclick = () => { const f = $('to'); f.hidden = !f.hidden; $('coords').classList.toggle('on', !f.hidden); $('to-no').hidden = true; if (!f.hidden) { $('to-at').value = ''; $('to-at').focus(); } };
+$('to').onsubmit = (e) => { e.preventDefault(); const got = readPlace($('to-at').value); $('to-no').hidden = !got.error; $('to-no').textContent = got.error || ''; if (got.error) return; $('coords').click(); goTo(got); };
+$('to-at').onpaste = () => setTimeout(() => { if (!readPlace($('to-at').value).error) $('to').requestSubmit(); });
+$('to-at').onkeydown = (e) => { if (e.key === 'Escape') $('coords').click(); };
 $('q').oninput = () => {
-  const q = $('q').value.trim().toLowerCase(), out = []; if (q.length > 1 && map) { for (const [id, p] of photos) if (num(p).toLowerCase() === q) out.push([num(p), 'Photo', () => openAt(id)]); for (const a of map.areas) if (a.name.toLowerCase().includes(q)) out.push([a.name, 'Area', () => flyTo(map.things.filter((t) => map.areas[t.a] === a), 25)]); for (const t of things.values()) if (t.n.toLowerCase().includes(q)) out.push([t.n, map.areas[t.a]?.name || t.k, () => { flyTo([t], 70); choose(t.i); }]); }
+  const q = $('q').value.trim().toLowerCase(), out = [], at = readPlace($('q').value); if (!at.error && map) out.push([`${at.lat.toFixed(5)}, ${at.lon.toFixed(5)}`, 'Go to this place', () => goTo(at)]); if (q.length > 1 && map) { for (const [id, p] of photos) if (num(p).toLowerCase() === q) out.push([num(p), 'Photo', () => openAt(id)]); for (const a of map.areas) if (a.name.toLowerCase().includes(q)) out.push([a.name, 'Area', () => flyTo(map.things.filter((t) => map.areas[t.a] === a), 25)]); for (const t of things.values()) if (t.n.toLowerCase().includes(q)) out.push([t.n, map.areas[t.a]?.name || t.k, () => { flyTo([t], 70); choose(t.i); }]); }
   $('hits').hidden = q.length < 2; $('hits').replaceChildren(...(out.length ? out.slice(0, 12).map(([n, w, go]) => make('button', { onclick: () => { $('hits').hidden = true; $('q').value = ''; $('q').blur(); go(); } }, n, ' ', make('small', { textContent: w }))) : [make('button', { textContent: 'Nothing by that name', disabled: true })]));
 };
 $('q').onkeydown = (e) => { if (e.key === 'Enter') $('hits').querySelector('button:not(:disabled)')?.click(); if (e.key === 'Escape') { $('q').value = ''; $('hits').hidden = true; } };
