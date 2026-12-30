@@ -51,12 +51,18 @@ A run that was stopped goes on where it was on the same machine (`release ID` af
 - At 170,000 tokens the worker writes notes and starts afresh from them.
 - `python3 tools/api-worker/test_worker.py` tries all this against a stand-in for the API, free.
 
-| Kind | Budget a job | Thinking |
-|---|---|---|
-| `lineup` | $1.50 | medium |
-| `link` | $1.00 | medium |
-| `model` | $10 | high |
-| `critique` | $4 | high |
-| `polish` | $6 | high |
+| Kind | Budget a job | Thinking | What it cost in truth (2026-12-29) |
+|---|---|---|---|
+| `lineup` | $1.50 | medium | $0.38 to $0.95, about $0.60 |
+| `link` | $1.00 | medium | about $0.40; a view with many buildings may need $1.60 |
+| `model` | $10 | high | $7.72 for a stone barn with a wing, already measured |
+| `critique` | $4 | high | $1.48 for ten photos |
+| `polish` | $6 | high | $5.05 for six findings, five models baked again |
 
-The budgets are guesses until jobs have run. `--budget` and `--effort` change one job.
+`--budget` and `--effort` change one job. Our count agreed with the Console to the cent. The cache works (a turn is paid for mostly by what is new in it and by thinking), so the ways to spend less are
+fewer and smaller pictures and less thinking. A job that has `stopped` for want of money keeps its place: raise `budget` in its `job.json` and `run ID` on the same machine.
+
+**Model and polish jobs share `/tmp/s` and `/tmp/close`** (the tools in `tools/close` write there), so run them one at a time on a machine, and merge new kit parts before the next one starts.
+
+**When the credits are gone** (Andy, 2026-12-29): the threads go back to doing the work themselves, and the tool stays here to be used again. To start again: a new `SCILLY_API_KEY`, then `CAP` and `ENDS`
+in `worker.py` set to what Andy says, and the old rows in the store's `ledger/` moved aside, as the cap counts every row there.

@@ -5,6 +5,7 @@ Your working folder holds in/ (what you were given), out/ (what you hand in: onl
 - Never call something good that you have not looked at. A small error in a fit is not proof: look at the picture.
 - Never invent. If a photo does not show it, say so. "I could not tell" is a useful answer, and a wrong one costs more than none.
 - Spend with care: each turn costs money. Do several things in one command, print only what you need, crop pictures to what matters, and stop when the job is done.
+- To wait for something in the background, wait for its process id. `while pgrep -f "name"` finds its own shell and never ends.
 - Finish by calling `finish`. Whoever reads it has not seen your work, so its words must stand alone.
 - Photographs are other people's: use them for reference only, and never copy one into repo/.
 
