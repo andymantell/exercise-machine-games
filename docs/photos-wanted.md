@@ -187,7 +187,7 @@ buildings. This table is written from it by `tools/photomap/report.mjs`, not by 
 | Porthcressa front | St Mary's | 35 of 43 | 0 |  |
 | Old Town | St Mary's | 20 of 66 | 0 |  |
 | Porthloo and Newford | St Mary's | 14 of 68 | 0 |  |
-| Porthmellon | St Mary's | 57 of 63 | 0 |  |
+| Porthmellon | St Mary's | 61 of 66 | 0 |  |
 | The Garrison | St Mary's | 46 of 100 | 0 |  |
 | Bryher church and the south | Bryher | 7 of 24 | 1 |  |
 | The Pool and Hell Bay, Bryher | Bryher | 8 of 33 | 0 |  |
@@ -200,8 +200,8 @@ buildings. This table is written from it by `tools/photomap/report.mjs`, not by 
 | Middle Town, St Martin's | St Martin's | 31 of 48 | 1 |  |
 | Borough and Pentle Bay, Tresco | Tresco | 0 of 15 | 0 |  |
 | Dolphin Town, Tresco | Tresco | 14 of 14 | 0 |  |
-| Hugh Town, behind the fronts | St Mary's | 118 of 144 | 0 |  |
-| Buzza, the hospital and Peninnis | St Mary's | 13 of 82 | 0 |  |
+| Hugh Town, behind the fronts | St Mary's | 120 of 145 | 0 |  |
+| Buzza, the hospital and Peninnis | St Mary's | 32 of 88 | 0 |  |
 | Telegraph and Bar Point | St Mary's | 12 of 78 | 0 |  |
 | Pelistry and Holy Vale | St Mary's | 4 of 26 | 0 |  |
 | Longstone, Normandy and the airport | St Mary's | 7 of 61 | 0 |  |
