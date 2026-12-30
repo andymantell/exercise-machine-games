@@ -143,11 +143,11 @@ export async function createWorld(host, { say, onPick, onPhoto, onFrame = () => 
   const solids = () => { const all = []; for (const o of [scenery.group, geography.group]) o.traverseVisible((m) => { if (m.isMesh) all.push(m); }); return all; };
   const hit = (e) => { const r = el.getBoundingClientRect(); ray.setFromCamera(ndc.set((e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2), camera); ray.far = 20000; return ray.intersectObjects(solids(), false)[0]; };
   el.addEventListener('pointerdown', (e) => { if (flight) land(true); trip = null; down = e.isPrimary ? [e.clientX, e.clientY] : null; });
+  const under = (h) => { const on = h && h.object.name === 'built' ? buildingAt(scenery.buildings, ctx.year, h.point.x, h.point.z) : null; return [on && on.replace('building ', ''), h && [h.point.x, h.point.z], h && h.point.toArray()]; }; // the building at a hit, and where the hit is
   el.addEventListener('pointerup', (e) => {
     if (!down || e.button || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 5) return;
     const h = hit(e), photo = photoUnder(e, h); if (photo) return onPhoto(photo);
-    const on = h && h.object.name === 'built' ? buildingAt(scenery.buildings, ctx.year, h.point.x, h.point.z) : null, id = on && on.replace('building ', '');
-    choose(id); onPick(id, h && [h.point.x, h.point.z], h && h.point.toArray());
+    const got = under(h); choose(got[0]); onPick(...got);
   });
   el.addEventListener('pointermove', (e) => { if (!e.buttons && e.pointerType === 'mouse') { const id = photoUnder(e); el.style.cursor = id ? 'pointer' : ''; el.title = id ? shots.get(id).name : ''; } });
   el.addEventListener('dblclick', (e) => { const h = hit(e); if (h && !photoUnder(e, h)) goto(h.point.x, h.point.z, Math.max(25, h.distance * 0.45), h.point.y); });
@@ -250,6 +250,7 @@ export async function createWorld(host, { say, onPick, onPhoto, onFrame = () => 
 
   return {
     names(yes) { names.visible = yes; }, // whether their names show
+    under: (e) => under(hit(e)), // what a click there would pick
     photos, hang(yes) { hangs.visible = yes; }, // the thumbnails, and whether they show
     has: (id) => rows.has(id), choose, look, goto, show, get chosen() { return chosen; },
     run(yes) { if (yes === on) return; on = yes; keys.clear(); last = performance.now(); if (on) { fit(); requestAnimationFrame(frame); } },

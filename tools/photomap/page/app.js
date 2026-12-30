@@ -393,6 +393,11 @@ function framed() {
 function here() { const at = framed(); flying = 0; Object.assign(view, at); moved(); panned = false; }
 // Google Maps at the place on show, in a tab of its own (Andy, 2026-12-30). Its address is made as it is pressed
 for (const on of ['pointerdown', 'focus', 'click', 'contextmenu']) $('google').addEventListener(on, () => { const at = shown && world ? framed() : view; $('google').href = googleMaps(at.x, at.z, shown ? Math.max(5.2, at.k) : at.k); }, true); // from 3D close enough to tell single roofs, which is what Andy checks there
+// What a click in the 3D view means: the building, or the landmark or other place nearest to where it was, and the very point
+function meant(id, at, point) {
+  const near = (list, r) => list.map((p) => [Math.hypot(p.c[0] - at[0], p.c[1] - at[1]), p.i]).filter((p) => p[0] < r).sort((a, b) => a[0] - b[0])[0]?.[1];
+  const it = id && things.has(id) ? id : (at && (near(map.places.filter((p) => p.big), 15) || near(map.places, 25))) || null; return it && point ? { id: it, at: point.map((n) => +n.toFixed(1)) } : null;
+}
 async function three(yes, t = sel && thing(sel)) {
   const reach = Math.min(900, Math.max(60, canvas.clientWidth / view.k / 2)); // how much of the map was on show
   if (!yes && shown && world) here();
@@ -402,10 +407,7 @@ async function three(yes, t = sel && thing(sel)) {
   if (!yes) return world?.run(false);
   if (!world) {
     const note = $('world').querySelector('#wait') || $('world').appendChild(make('div', { id: 'wait' }));
-    making ||= import('./world.js').then((m) => m.createWorld($('world'), { say: (s) => { note.textContent = s; }, onPick: (id, at, point) => { // or the landmark or other place nearest to where it was
-      const near = (list, r) => list.map((p) => [Math.hypot(p.c[0] - at[0], p.c[1] - at[1]), p.i]).filter((p) => p[0] < r).sort((a, b) => a[0] - b[0])[0]?.[1];
-      const it = id && things.has(id) ? id : (at && (near(map.places.filter((p) => p.big), 15) || near(map.places, 25))) || null; picked = it && point ? { id: it, at: point.map((n) => +n.toFixed(1)) } : null; choose(it);
-    }, onPhoto: openAt, onFrame: () => { compass(world?.heading ?? 0); if (cur) paintWires(); } }));
+    making ||= import('./world.js').then((m) => m.createWorld($('world'), { say: (s) => { note.textContent = s; }, onPick: (...got) => { const it = meant(...got); picked = it; choose(it?.id ?? null); }, onPhoto: openAt, onFrame: () => { compass(world?.heading ?? 0); if (cur) paintWires(); } }));
     note.textContent = 'Loading the islands';
     try { world = await making; world.names(beachy); } catch (e) { making = null; $('world').querySelectorAll('canvas').forEach((c) => c.remove()); note.textContent = `The 3D view did not start: ${e?.message || 'no answer'}. Go back to the map and try again.`; console.error(e); return; }
     note.remove(); pins3(); hang3();
@@ -514,7 +516,7 @@ function join(id, at) {
   if (t.k === 'spot' && !was) { $('info').open = true; info(); document.querySelector('#links .act input')?.focus(); }
 }
 function undo() {
-  while (undos.length) { const [key, was] = undos.pop(); if (!was && !links.has(key)) continue; if (was && !photos.has(was.photo)) continue; put(key, was).catch(failed); break; }
+  while (undos.length) { const [key, was, old] = undos.pop(); if (!was && !links.has(key)) continue; if (was && !photos.has(was.photo)) continue; if (old) put(...old).catch(failed); put(key, was).catch(failed); break; } // old: where an arrow moved to another building was before
   active = null; info(); hint();
 }
 
@@ -627,7 +629,7 @@ const letGo = (e) => {
   const drew = drawing; drawing = null; if (!h || e.type === 'pointercancel') { rings(); return pins(); }
   const tidy = (m) => Object.fromEntries(Object.entries(m).map(([f, v]) => [f, +v.toFixed(5)]));
   if (h.mark) { const at = inPhoto(e.clientX, e.clientY); if (drew && drew.w * photos.get(cur).w * shot.k > 8 && drew.h * photos.get(cur).h * shot.k > 8) talk.pin(tidy(drew)); else if (at) talk.pin(tidy({ x: at[0], y: at[1] })); return rings(); }
-  if (moving) { const l = links.get(moving.id); if (l) { undos.push([l.id, bare(l)]); active = l.id; put(l.id, { ...bare(l), x: +moving.at[0].toFixed(5), y: +moving.at[1].toFixed(5) }).catch(failed); } return; }
+  if (moving) { const l = links.get(moving.id); if (l) { undos.push([l.id, bare(l)]); active = l.id; put(l.id, { ...mine(l), x: +moving.at[0].toFixed(5), y: +moving.at[1].toFixed(5) }).catch(failed); } return; }
   if (h.moved) return;
   if (h.note >= 0) { const o = talk.onPhoto(cur).filter((n) => n.mark)[h.note]; if (o) talk.show(o.c.id); return; }
   if (h.pin) return light(h.pin.dataset.id);
@@ -646,22 +648,60 @@ function lens() {
   el.style.backgroundImage = `url("${blob(p.asset)}")`; el.style.backgroundSize = `${p.w * k}px ${p.h * k}px`; el.style.backgroundPosition = `${63 - at[0] * p.w * k}px ${63 - at[1] * p.h * k}px`;
 }
 
+// The building's end of each arrow is a handle too: dragged to another building it moves the arrow there, whoever made it (Andy, 2026-12-30). It is Andy's from then on.
+const mine = (l) => { const { by: _, ...rest } = bare(l); return rest; };
+let headDrag = null; const heads = new Map(); // the end being dragged: { id, x, y, moved, touch }, and the handles by arrow
+function moveHead(id, to, on) {
+  const l = links.get(id); if (!l || to === l.thing && !on) return;
+  if (to === l.thing) { undos.push([id, bare(l)]); active = id; return put(id, { ...mine(l), on }).catch(failed); } // in the 3D view, another point of the same building
+  const key = `${l.photo}_${to}`, t = thing(to);
+  if (links.has(key)) return toast(`${called(t)} already has an arrow in this photo. Take one of the two away with its X first.`);
+  const { on: _, ...rest } = mine(l); undos.push([key, null, [id, bare(l)]]);
+  put(key, { ...rest, thing: to, label: called(t), ...(on && { on }) }).then(() => put(id, null)).catch(failed); links.delete(id); changed();
+  sel = picked = null; active = key; card(); hint(); pins(); info(); draw(); toast(`Moved to ${called(t)}. Undo puts it back.`);
+}
+function headUnder(e) { // what the pointer is over, on the map or in the 3D view: { id, at }
+  const m = (shown ? $('world') : canvas).getBoundingClientRect(); if (e.clientX < m.left || e.clientX > m.right || e.clientY < m.top || e.clientY > m.bottom) return null;
+  if (shown) return world ? meant(...world.under(e)) : null; const id = pick(e.clientX - m.left, e.clientY - m.top, 6); return id && { id };
+}
+function handle(id) {
+  const b = make('button', { className: 'head', tabIndex: -1 }), stop = () => { headDrag = null; hover = null; $('lens').hidden = true; draw(); };
+  b.addEventListener('pointerdown', (e) => { if (e.button || headDrag) return; e.preventDefault(); b.setPointerCapture(e.pointerId); headDrag = { id, by: e.pointerId, from: [e.clientX, e.clientY], x: e.clientX, y: e.clientY, moved: false }; });
+  b.addEventListener('pointermove', (e) => { const d = headDrag; if (d?.by !== e.pointerId) return; d.x = e.clientX; d.y = e.clientY; d.moved ||= Math.hypot(d.x - d.from[0], d.y - d.from[1]) > 6; if (!d.moved) return; if (!shown) hover = headUnder(e)?.id ?? null; draw(); });
+  b.addEventListener('pointerup', (e) => {
+    const d = headDrag; if (d?.by !== e.pointerId) return; stop(); const l = links.get(id); if (!l) return;
+    if (!d.moved) return choose(l.thing); if (!ready) return toast('Not connected yet, so nothing can be saved.');
+    const at = inPhoto(e.clientX, e.clientY); if (at) return join(l.thing, at); const to = headUnder(e); if (to) moveHead(id, to.id, to.at); else toast('Let go of it on a building to move it there.');
+  });
+  b.addEventListener('pointercancel', stop);
+  b.addEventListener('wheel', (e) => { e.preventDefault(); (shown ? $('world').querySelector('canvas') : canvas).dispatchEvent(new WheelEvent('wheel', e)); }, { passive: false });
+  $('heads').append(b); return b;
+}
+function paintHeads(at) { // at: by arrow, where its end is in the pane
+  for (const [id, b] of heads) if (!at.has(id) && headDrag?.id !== id) { b.remove(); heads.delete(id); }
+  for (const [id, [x, y]] of at) { let b = heads.get(id); if (!b) heads.set(id, b = handle(id)); const what = `Drag to move this arrow to another building than ${called(thing(links.get(id).thing))}`; if (b.title !== what) b.title = b.ariaLabel = what; b.style.left = `${x}px`; b.style.top = `${y}px`; }
+}
+
 // The arrows: from each point of the photo to what it shows, on the map or in the 3D view, whichever is up. An end that is out of sight stops at the edge of its pane; behind the viewer there is none.
 let tip = null, wired = ''; // the pointer, and the arrows as they were last drawn
 function paintWires() {
-  const svg = $('wires'), all = cur && photos.has(cur) && map && !marking && !(shown && (!world || away)) ? of(cur).sort((a, b) => (a.id === active) - (b.id === active)) : [], out = [];
+  const svg = $('wires'), all = cur && photos.has(cur) && map && !marking && !(shown && (!world || away)) ? of(cur).sort((a, b) => (a.id === active) - (b.id === active)) : [], out = [], ends = new Map();
   if (all.length || cur && map && (drag || sel || wait)) {
     const o = work.getBoundingClientRect(), m = (shown ? $('world') : canvas).getBoundingClientRect(), s = box(), lim = (v, a, b) => Math.min(b, Math.max(a, v));
     const into = (r, x, y) => [lim(x, 2, r.width - 2) + r.left - o.left, lim(y, 2, r.height - 2) + r.top - o.top], over = (r) => tip && tip[0] > r.left && tip[0] < r.right && tip[1] > r.top && tip[1] < r.bottom;
     const there = (t, on) => { if (!shown) return into(m, sx(t.c[0]), sy(t.c[1])); const at = world?.see(t.i, t.c, on); return at && into(m, at[0] * m.width, at[1] * m.height); };
     const here = (at) => into(s, ...pinAt({ x: at[0], y: at[1] })), free = () => [tip[0] - o.left, tip[1] - o.top];
     const wire = (a, b, on) => { if (!a || !b) return; const [line, head] = arrow(a, b, on ? 16 : 11), c = on ? '#e0a800' : 'var(--have)'; out.push(`<g style="opacity:${on || !active ? 0.95 : 0.35}"><path d="${line}" stroke="#fff" stroke-width="${on ? 5.5 : 3.5}"/><path d="${head}" fill="#fff" stroke="#fff" stroke-width="3"/><path d="${line}" stroke="${c}" stroke-width="${on ? 3 : 1.6}"/><path d="${head}" fill="${c}"/></g>`); };
-    for (const l of all) { const moving = pinDrag?.id === l.id; if (arrows || moving || l.id === active) wire(here(moving ? pinDrag.at : [l.x, l.y]), there(thing(l.thing), l.on), moving || l.id === active); }
+    for (const l of all) {
+      const moving = pinDrag?.id === l.id, held = headDrag?.moved && headDrag.id === l.id; if (!(arrows || moving || held || l.id === active)) continue;
+      const end = held ? [headDrag.x - o.left, headDrag.y - o.top] : there(thing(l.thing), l.on); wire(here(moving ? pinDrag.at : [l.x, l.y]), end, moving || held || l.id === active);
+      const x = end && end[0] + o.left - m.left, y = end && end[1] + o.top - m.top; if (!held && !spotting && end && x > 3 && y > 3 && x < m.width - 3 && y < m.height - 3) ends.set(l.id, [x, y]);
+    }
     if (drag) wire([drag.x - o.left, drag.y - o.top], there(thing(drag.id)), true); // drawn from the map
     else if (sel && over(s) && !marking) wire(free(), there(thing(sel), picked?.at), true); // its building is chosen: to where the pointer is in the photo
     else if (wait && over(m)) wire(here(wait), free(), true); // its place in the photo is chosen: to where the pointer is among the buildings
   }
-  const now = out.join(''); if (now !== wired) svg.innerHTML = wired = now;
+  const now = out.join(''); if (now !== wired) svg.innerHTML = wired = now; paintHeads(ends);
 }
 for (const e of ['pointermove', 'pointerdown']) work.addEventListener(e, (ev) => { tip = ev.pointerType === 'mouse' || ev.buttons ? [ev.clientX, ev.clientY] : null; if (cur && (sel || wait)) draw(); });
 work.addEventListener('pointerleave', () => { tip = null; if (sel || wait) draw(); });
