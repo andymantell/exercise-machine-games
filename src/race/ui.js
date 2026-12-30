@@ -20,9 +20,9 @@ export const ordinal = (n) => `${n}${n % 100 > 10 && n % 100 < 14 ? 'th' : ['th'
 const notPlaceholder = (b) => !b.id.startsWith('placeholder');
 const realGigs = () => { const g = BOATS.filter((b) => b.kind === 'gig'); const r = g.filter(notPlaceholder); return r.length ? r : g; };
 // The gigs that raced on Scilly in a year.
-export const fleetIn = (year) => realGigs().filter((b) => inService(b, year) && !b.visitor && !b.service.every((s) => /championship/i.test(s.role ?? '')));
-// Gigs from elsewhere: yours to choose, never among the crews against you.
-export const visitorsIn = (year) => realGigs().filter((b) => b.visitor && inService(b, year));
+export const fleetIn = (year) => realGigs().filter((b) => inService(b, year) && !b.training && !b.service.every((s) => /championship/i.test(s.role ?? '')));
+// The clubs' training gigs: yours to choose, never among the crews against you.
+export const trainingIn = (year) => realGigs().filter((b) => b.training && inService(b, year));
 export const hullColour = (b, year) => liveryFor(b, year)?.colours?.hull ?? '#e9e4d6';
 const bottomColour = (b, year) => liveryFor(b, year)?.colours?.bottom ?? hullColour(b, year);
 
@@ -35,7 +35,7 @@ export function raceMenu(el, given = null) {
   else try { const old = JSON.parse(localStorage.getItem(STORE) || '{}'); if (!(old.saved >= 2) && !CONDITIONS[old.sea]?.measured) delete old.sea; if (!(old.saved >= 3)) delete old.lifeboats; c = { ...c, ...old, saved: SAVED }; if (c.lifeboats !== 'all') c.lifeboats = 'today'; } catch { /* a bad save: start afresh */ }
   el.innerHTML = `<h2>Race</h2><div class="chips course"></div><p class="blurb"></p>
     <h2>Year of the gigs and launches</h2><div class="year"><b class="num"></b><input type="range" min="${FIRST}" max="${THIS_YEAR}" aria-label="Year"></div><p class="hint fleet"></p>
-    <h2>Your gig</h2><div class="gigs"></div><p class="hint from-away">Visiting gigs</p><div class="gigs away"></div><p class="hint about"></p>
+    <h2>Your gig</h2><div class="gigs"></div><p class="hint trainers">Training gigs</p><div class="gigs training"></div><p class="hint about"></p>
     <h2>The other crews</h2><div class="chips level"></div><p class="hint lvl"></p>
     <h2>Sea</h2><div class="chips sea"></div><p class="hint now"></p>
     <h2>Tide</h2><div class="chips tides"></div>
@@ -48,15 +48,15 @@ export function raceMenu(el, given = null) {
   const date = $('.date'), time = $('.time'), range = $('.year input'), others = $('.others'), tw = $('.true');
   const chips = (list, on, attr) => list.map((x) => `<button type="button" data-${attr}="${x.id}" aria-pressed="${x.id === on}">${esc(x.name)}</button>`).join('');
   const draw = () => {
-    const fleet = fleetIn(c.year), away = visitorsIn(c.year), course = courseById(c.course);
-    const gig = [...fleet, ...away].find((b) => b.id === c.gig) ?? fleet[0];
+    const fleet = fleetIn(c.year), trainers = trainingIn(c.year), course = courseById(c.course);
+    const gig = [...fleet, ...trainers].find((b) => b.id === c.gig) ?? fleet[0];
     $('.course').innerHTML = chips(COURSES, course.id, 'course');
     $('.blurb').textContent = `${course.blurb} ${course.nm} nautical miles.`;
     $('.year b').textContent = c.year; range.value = c.year;
     $('.fleet').textContent = `${fleet.length} gig${fleet.length === 1 ? '' : 's'} on Scilly in ${c.year}. The islands stay as they are today.`;
     const paints = (list) => list.map((b) => `<button type="button" data-gig="${b.id}" aria-pressed="${b === gig}" style="--paint:${hullColour(b, c.year)};--bottom:${bottomColour(b, c.year)}"><i></i>${esc(b.name)}</button>`).join('');
-    $('.gigs').innerHTML = paints(fleet); $('.away').innerHTML = paints(away); $('.from-away').hidden = !away.length;
-    $('.about').textContent = gig?.visitor ? gig.notes : gig ? [gig.built && `Built ${gig.built}`, gig.builder && `by ${gig.builder}`].filter(Boolean).join(' ') + (gig.island ? `. ${gig.island}.` : '') : '';
+    $('.gigs').innerHTML = paints(fleet); $('.training').innerHTML = paints(trainers); $('.trainers').hidden = !trainers.length;
+    $('.about').textContent = gig?.training ? gig.notes : gig ? [gig.built && `Built ${gig.built}`, gig.builder && `by ${gig.builder}`].filter(Boolean).join(' ') + (gig.island ? `. ${gig.island}.` : '') : '';
     $('.level').innerHTML = chips(LEVELS, levelById(c.level).id, 'level');
     $('.lvl').textContent = c.trueWatts ? 'Everyone rows on true watts: a club crew holds about 200 W each.' : levelById(c.level).blurb;
     $('.sea').innerHTML = chips([{ id: 'live', name: 'Live now' }, ...Object.entries(CONDITIONS).map(([id, s]) => ({ id, name: s.name }))], c.sea, 'sea');
@@ -72,7 +72,7 @@ export function raceMenu(el, given = null) {
     $('.when').hidden = c.tide !== 'day';
     date.value = day.date; time.value = day.time; date.disabled = time.disabled = !!day.measured;
     $('.tide').textContent = [day.waited && (day.live && c.tide !== 'day' ? `It is dark on Scilly now, so you row by the light of ${day.time}.` : day.waited.dark ? `${day.waited.asked} is dark that day, so you start at ${day.time}.` : `Too little water at ${day.waited.asked}, so you start at ${day.time}.`), day.tideText].filter(Boolean).join(' ');
-    const most = Math.min(11, Math.max(1, (fleet.length > 1 ? fleet.length : 12) - (gig.visitor ? 0 : 1)));
+    const most = Math.min(11, Math.max(1, (fleet.length > 1 ? fleet.length : 12) - (gig.training ? 0 : 1)));
     others.max = most; others.value = Math.min(c.others, most); tw.checked = c.trueWatts;
   };
   for (const t of ['click', 'input', 'change']) el.addEventListener(t, () => { picked = true; }, true);
@@ -112,7 +112,7 @@ export function raceMenu(el, given = null) {
 // Turn a saved or typed choice into the things themselves. The year is for the gigs and launches: the day, with its tide and sun, is this year's unless the date brings its own.
 export function resolve({ course, year, gig, level, others, sea, trueWatts, date, time, tide = 'now', lifeboats = 'all', ship = 'today' }) {
   const fleet = fleetIn(+year);
-  return { course: courseById(course), year: +year, gig: [...fleet, ...visitorsIn(+year)].find((b) => b.id === gig) ?? fleet[0], fleet, level: levelById(level), others: +others, sea: conditionsFor(seaOf(sea), { year: THIS_YEAR, date, time, tide }), tide, lifeboats, ship, trueWatts: !!trueWatts };
+  return { course: courseById(course), year: +year, gig: [...fleet, ...trainingIn(+year)].find((b) => b.id === gig) ?? fleet[0], fleet, level: levelById(level), others: +others, sea: conditionsFor(seaOf(sea), { year: THIS_YEAR, date, time, tide }), tide, lifeboats, ship, trueWatts: !!trueWatts };
 }
 
 // The strip shown while racing: your place, what is left, the gap, and every gig along the course.
