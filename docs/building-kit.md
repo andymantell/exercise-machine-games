@@ -24,14 +24,17 @@ ones (`scans.js`). Paint, brass, iron and clay are `open: 8` in `material.js`: s
 | Part | Choices |
 |---|---|
 | `window` | any size. `style`: `one`, `tall`, `pair`, `cross`, a number of lights, or `{ split, vent, grid }`; `make`: `sash` or `casement` (by its shape if not said); `bars: [across, up]`; `paint` (`PAINTS`); one in six has a light standing ajar (`ajar: false` stops it) |
-| `door` | `boards`, `stable`, `panel`, `half`, `glazed`, `garage`; `paint`; two leaves over 1.25 m wide; a step |
+| `door` | `farm` (small panes over upright boards), `boards`, `stable`, `panel`, `half`, `glazed`, `garage`; `paint`; two leaves over 1.25 m wide, or `leaves`; a step |
 | `chimney` | any size and finish; `pots`; `pot`: `roll`, `taper`, `tall`, `short`; `drip` slates; `clay`: a colour of `PAINTS` for its pots |
-| `porch` | `gabled`, `lean` (both closed, with windows and a door to the front or side), `open` (posts), `hood` (brackets); its own wall and cover, `trim` for its boards, `blind` for no side windows; or `glazed: { dwarf, n, sides, rails, side, from, leaf, panes }` for one of glass over a low wall |
+| `porch` | `gabled`, `lean` (both closed, with windows and a door to the front or side), `open` (posts), `hood` (brackets); its own wall and cover, `trim` for its boards, `blind` for no side windows, `over` for how far its roof stands out, `surround`; or `glazed: { dwarf, n, sides, rails, side, from, leaf, panes }` for one of glass over a low wall |
 | `glazing` | glass in a painted frame cut to a sloping top, with posts and rails where asked: porches, gables, garden rooms |
+| `coping` | coping stones and kneelers on a gable that stands up through its roof; a house's `coped: { look, up, wide, kneel }` puts them on both ends (`left: false` leaves one out) |
+| `breast` | a chimney on the outside of a wall: slated shoulders, corner stones, a stone slab and a cowl |
+| `lamp` | a small black bulkhead lamp |
 | `gutter`, `pipe` | half round on brackets; a rain pipe with its bend, collars and shoe |
 | `ridge`, `slateEdge` | ridge tiles one by one; the ragged edge of the slates at the eaves |
 | `block` | a box with its edges taken off, which may lean or turn (`way`): what all the rest is made of |
-| in `parts.js` | `dormer`, `bay`, `boxWindow`, `parapet`, `quoins`, `railing`, `skylight` |
+| in `parts.js` | `dormer` (`trim`, `lip`, `over`, `seams` for sheet lead, `ridge`; a house's dormer takes them in `more`), `bay`, `boxWindow`, `parapet`, `quoins`, `railing`, `skylight` |
 
 Which light is ajar, which door colour or pot: by the place, so it is always the same one. **These are guesses** where nobody has said: give `paint`, `door` and `pot` when a photograph shows them.
 
@@ -48,12 +51,13 @@ In `src/scenery/made/`, by OpenStreetMap id:
 - `type`: `double`, `single`, `low`, `bungalow` (`TYPES`): what is not said comes from there. Add a type when three houses share it.
 - `at` is its middle; `along` the way its length runs, the front to its right hand. `u` is metres from the left end of a wall seen from outside, `y` above the floor. `base` and `foot` come from the survey.
 - `wall`, `ends`, `rear`, `cover`: names in `looks.js`. `quoins`, `lintel`, `verge`, `tiles`, `spout`, `eaves`, `deep` (how far windows stand in).
+- `surround: { look, w, sill }`, for the house or one opening: a flat band of stone round it.
 - `hip: { left, right }`: an end where the roof slopes too, and how far in the ridge begins. `behind`: how far back the rear wall stands from the ridge, when the roof runs lower there. `panels`: bands of another finish on a wall (slates hung between windows, a strip of render). `pipes`: where rain pipes stand. A cover with `stain` (point => colour) has lichen in places.
 - `dormers`, `rooflights`, `chimneys`, `porch`, `wings` (lower parts built on at `left`, `right` or `back`, each with the same choices), `joined` (an end the next house stands against), `more(m, f, s)`.
 
 `tools/kit/examples.js` has four houses that share the recipe; `/tools/kit/sheet.html?n=granite,white` draws them under `npm run dev` (`eye=`, `to=`, `fov=`, `level=`, `&light` for a phone's material). `test/kit.test.js` builds every part.
-`?made=<id>&ground=<its height>&eye=&to=&fov=` draws a real one from where a photograph was taken. Real houses made this way: `src/scenery/made/highertown.js`.
-Not in the kit yet: shop fronts, garden gates, stone lintels with a cut face, corner stones for rubble.
+`?made=<id>&ground=<its height>&eye=&to=&fov=` draws a real one from where a photograph was taken. Real houses made this way: `src/scenery/made/highertown.js`, `stmarys.js`. Furniture for their gardens: `dining`, `deckchair`, `seat` in `src/scenery/garden.js`.
+Not in the kit yet: shop fronts, garden gates, stone lintels with a cut face, bay windows of sashes with a cornice and a street door between pilasters (P1371 needs both).
 
 ## In Blender (`tools/close/`)
 

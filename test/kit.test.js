@@ -23,7 +23,7 @@ test('windows and doors of every style fill their hole and no more', () => {
     const mesh = made((m) => window(m, f, 0, { ...hole, style, make, ajar: false })), [a, b] = span(mesh, 0), [c, d] = span(mesh, 1); sound(mesh, JSON.stringify(style));
     assert.ok(a > 0.999 && b < 2.101 && c > 0.98 && d < 2.401, `${JSON.stringify(style)} ${make}: ${[a, b, c, d]}`); assert.ok(mesh.kind.some((v, i) => i % 4 === 1 && v === 7), 'it has glass');
   }
-  for (const kind of ['boards', 'stable', 'panel', 'half', 'glazed', 'garage']) for (const w of [0.7, 0.9, 1.6, 2.6]) { const mesh = made((m) => door(m, f, 0, { u0: 0, u1: w, y0: 0, y1: 2.05, kind, step: false })), [a, b] = span(mesh, 0); sound(mesh, kind); assert.ok(a > -0.001 && b < w + 0.001, `${kind} ${w}: ${a} ${b}`); }
+  for (const kind of ['boards', 'stable', 'panel', 'half', 'farm', 'glazed', 'garage']) for (const w of [0.7, 0.9, 1.6, 2.6]) { const mesh = made((m) => door(m, f, 0, { u0: 0, u1: w, y0: 0, y1: 2.05, kind, step: false })), [a, b] = span(mesh, 0); sound(mesh, kind); assert.ok(a > -0.001 && b < w + 0.001, `${kind} ${w}: ${a} ${b}`); }
 });
 
 test('every type and example builds at every level, and near by costs what a house may', () => {
