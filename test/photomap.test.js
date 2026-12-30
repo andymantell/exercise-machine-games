@@ -6,7 +6,7 @@ import { createHash } from 'node:crypto';
 import { lift, squeeze } from '../tools/photomap/pack.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { angleOf, holds, levelWords, paneAngle, photoAngle, readCamera, seaOf, tideOf, tideWords, toGame } from '../tools/photomap/page/camera.js';
+import { angleOf, fromGame, googleMaps, holds, levelWords, paneAngle, photoAngle, readCamera, seaOf, tideOf, tideWords, toGame } from '../tools/photomap/page/camera.js';
 import { gather, reach, sidesOf, tally, words } from '../tools/photomap/page/covers.js';
 import { arrow, crop, twinOf, wantK } from '../tools/photomap/page/marks.js';
 import { readPlace } from '../tools/photomap/page/places.js';
@@ -41,6 +41,8 @@ test('the lens is the same whatever the shape of the window', () => {
   for (const part of [0.3, 0.44, 1]) assert.ok(Math.abs(photoAngle(paneAngle(51.6, part), part) - 51.6) < 1e-9);
   assert.ok(paneAngle(51.6, 0.4376) > 90);
   assert.ok(Math.hypot(toGame(49.93, -6.3)[0] - 1521, toGame(49.93, -6.3)[1] + 2179) < 1);
+  for (const [x, z] of [[-1981, 1798], [4188.5, -6099.5], [183, -7719]]) { const [gx, gz] = toGame(...fromGame(x, z)); assert.ok(Math.hypot(gx - x, gz - z) < 0.01); } // and back, from one end of the islands to the other
+  assert.match(googleMaps(1521, -2179.1, 2), /center=49\.930000%2C-6\.300000&zoom=18&basemap=satellite$/);
 });
 
 test('the page says whether a photo can be placed from its file alone', () => {

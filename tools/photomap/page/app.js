@@ -8,7 +8,7 @@ import './squeezed.js';
 import { arrow, crop, turnBack, twinOf, wantK } from './marks.js';
 import { BEACHES, ISLANDS } from './beaches.js';
 import { roads as ROADS } from './roads.json';
-import { angleOf, holds, levelWords, paneAngle, photoAngle, readCamera, seaOf, tideOf, tideWords, toGame } from './camera.js';
+import { angleOf, googleMaps, holds, levelWords, paneAngle, photoAngle, readCamera, seaOf, tideOf, tideWords, toGame } from './camera.js';
 import { createComments } from './comments.js';
 import { gather, reach, sidesOf, tally, words } from './covers.js';
 import { readPlace } from './places.js';
@@ -386,10 +386,13 @@ function compass(way) {
 }
 const pins3 = () => world?.show([...(pinned ? map.things.filter((t) => t.h).map((t) => [t.i, gradeOf(t)]) : []), ...new Set(talk.open.map((c) => c.thing).filter(Boolean))].map((x) => (Array.isArray(x) ? x : [x, 'wrong'])));
 // Back from the 3D view, the map shows where the camera stood and what it looked at (Andy, 2026-12-30). It doesn't count as moving the map, so going back to 3D gives the same view.
-function here() {
+function framed() {
   const [x, , z, tx, , tz] = world.where(), far = Math.hypot(tx - x, tz - z), ahead = Math.min(1, 300 / (far || 1)), ex = x + (tx - x) * ahead, ez = z + (tz - z) * ahead;
-  flying = 0; view.x = (x + ex) / 2; view.z = (z + ez) / 2; view.k = Math.min(5, Math.min(canvas.clientWidth || $('world').clientWidth, canvas.clientHeight || $('world').clientHeight) * 0.6 / Math.max(80, far * ahead)); moved(); panned = false;
+  return { x: (x + ex) / 2, z: (z + ez) / 2, k: Math.min(5, Math.min(canvas.clientWidth || $('world').clientWidth, canvas.clientHeight || $('world').clientHeight) * 0.6 / Math.max(80, far * ahead)) };
 }
+function here() { const at = framed(); flying = 0; Object.assign(view, at); moved(); panned = false; }
+// Google Maps at the place on show, in a tab of its own (Andy, 2026-12-30). Its address is made as it is pressed
+for (const on of ['pointerdown', 'focus', 'click', 'contextmenu']) $('google').addEventListener(on, () => { const at = shown && world ? framed() : view; $('google').href = googleMaps(at.x, at.z, at.k); }, true);
 async function three(yes, t = sel && thing(sel)) {
   const reach = Math.min(900, Math.max(60, canvas.clientWidth / view.k / 2)); // how much of the map was on show
   if (!yes && shown && world) here();
