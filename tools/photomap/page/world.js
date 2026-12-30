@@ -42,7 +42,8 @@ export async function createWorld(host, { say, onPick, onPhoto, onFrame = () => 
   const shape = (id) => { const r = rows.get(id); if (!r) return null; const b = unpack(r), n = b.outline.length; return { ...b, x: b.outline.reduce((s, p) => s + p[0], 0) / n, z: b.outline.reduce((s, p) => s + p[1], 0) / n, top: b.base + Math.max(...b.blocks.map((k) => k.ridge)) }; };
 
   const orbit = new OrbitControls(camera, el);
-  Object.assign(orbit, { enableDamping: true, dampingFactor: 0.12, maxPolarAngle: 1.75, minDistance: 4, maxDistance: 6000, zoomSpeed: 1.4 });
+  // maxPolarAngle: as much as 47 degrees above level. At 10, 26 photos taken looking up at a house jumped up into the air as they were opened (P1391, Andy, 2026-12-30)
+  Object.assign(orbit, { enableDamping: true, dampingFactor: 0.12, maxPolarAngle: 2.4, minDistance: 4, maxDistance: 6000, zoomSpeed: 1.4 });
 
   // What marks things: a pin over each graded building, and over the chosen one a larger pin with its walls lit.
   const pin = new THREE.ConeGeometry(0.8, 2.2, 4).rotateX(Math.PI).translate(0, 2.4, 0), plain = () => new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false, fog: false });
