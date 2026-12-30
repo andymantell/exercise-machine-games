@@ -6,7 +6,7 @@ import { createHash } from 'node:crypto';
 import { lift, squeeze } from '../tools/photomap/pack.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { angleOf, fromGame, googleMaps, holds, levelWords, paneAngle, photoAngle, readCamera, seaOf, tideOf, tideWords, toGame } from '../tools/photomap/page/camera.js';
+import { angleOf, fromGame, googleMaps, holds, levelWords, paceOf, paneAngle, photoAngle, readCamera, seaOf, tideOf, tideWords, toGame } from '../tools/photomap/page/camera.js';
 import { gather, reach, sidesOf, tally, words } from '../tools/photomap/page/covers.js';
 import { arrow, crop, twinOf, wantK } from '../tools/photomap/page/marks.js';
 import { readPlace } from '../tools/photomap/page/places.js';
@@ -152,4 +152,13 @@ test('small models go together in one file, and each comes out of it whole', asy
     const at = JSON.parse(readFileSync(join(dir, 'small.json'))), all = readFileSync(join(dir, 'small.bin'));
     for (const f of ['a.glb', 'b-lite.glb']) assert.deepEqual(gunzipSync(all.subarray(...at[f])), was[f]);
   } finally { rmSync(dir, { recursive: true }); }
+});
+
+test('the keys move the 3D view in proportion to the zoom', () => {
+  const at = { far: 60, high: 28, deg: 50, pressed: 1 }, pace = (o) => paceOf({ ...at, ...o });
+  assert.ok(Math.abs(pace({ far: 30 }) * 2 - pace({})) < 1e-9); // half as far off, half as fast
+  assert.ok(pace({ deg: 10 }) < pace({}) / 5); // a long lens
+  assert.ok(pace({ far: 100, high: 1.6 }) < 8); // on foot, looking at something far off
+  assert.ok(pace({ far: 100, high: 1.6, pressed: 0.05, careful: true }) * 0.08 < 0.06); // a tap while lining up: a few centimetres
+  assert.ok(pace({ fast: true }) === pace({}) * 4);
 });
