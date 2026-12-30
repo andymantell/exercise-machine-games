@@ -113,6 +113,7 @@ summary{padding:9px 12px;cursor:pointer;font-weight:700}
 #links{list-style:none;margin:0;padding:0 12px 10px}#links li{display:grid;grid-template-columns:28px minmax(0,1fr) minmax(0,1fr) 40px;gap:8px;align-items:center;padding:3px 0}
 #links .n{width:28px;height:32px;min-height:0;background:none;border:0;padding:0;--dot:var(--have)}#links .act .n{--dot:#ffd400}
 #links .x{padding:0;font-size:20px}
+#heads{position:absolute;inset:0;overflow:hidden;pointer-events:none}.head{position:absolute;width:30px;height:30px;min-height:0;margin:-15px 0 0 -15px;padding:0;border-radius:50%;background:none;touch-action:none;cursor:move;pointer-events:auto}.head:hover{background:none;box-shadow:0 0 0 2px #fff,0 0 0 4px #0008}
 #wires{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:hidden;fill:none;stroke-linecap:round;stroke-linejoin:round}
 #lens{position:absolute;width:132px;height:132px;border-radius:50%;border:3px solid #fff;box-shadow:0 3px 14px #000a;pointer-events:none;background-repeat:no-repeat;background-color:#20262b}
 #lens::after{content:"";position:absolute;left:50%;top:50%;width:14px;height:14px;margin:-7px;border:2px solid #ffd400;border-radius:50%}
@@ -144,6 +145,7 @@ summary{padding:9px 12px;cursor:pointer;font-weight:700}
 <section id="map" aria-label="Map of the Isles of Scilly">
 <canvas></canvas>
 <div id="world" hidden><div id="pad" hidden></div><div id="rim" hidden></div><img id="over" alt="" hidden><div id="edge"></div><i id="dot" hidden></i><div id="marks3" aria-hidden="true"></div><i id="aim" hidden></i></div>
+<div id="heads"></div>
 <div id="tools"><button id="three">See it in 3D</button><button id="ground" aria-pressed="false" hidden>Show photo cover</button><button id="photos3" class="on" aria-pressed="true">Photos</button><button id="beaches" class="on" aria-pressed="true">Place names</button><button id="arrows" hidden>Arrows</button><button id="spot">Mark something not on the map</button><button id="match" hidden>Line this photo up</button><button id="boxed" hidden>Comment on a box (C)</button><button id="pins3" hidden aria-pressed="false">Show the grades</button><a id="google" href="https://www.google.com/maps" target="_blank" rel="noopener noreferrer">Google Maps ↗</a></div>
 <div id="compass"><svg id="c-dial" viewBox="-26 -26 52 52" aria-hidden="true"><circle r="25"/><path class="n" d="M0-15 4.5 0h-9z"/><path class="s" d="M0 15 4.5 0h-9z"/><text y="-15.5">N</text><text x="19" y="3.5">E</text><text y="23.5">S</text><text x="-19" y="3.5">W</text></svg><span id="c-way" hidden></span></div>
 <div class="zoom"><button id="in" aria-label="Zoom in">+</button><button id="out" aria-label="Zoom out">−</button></div>
