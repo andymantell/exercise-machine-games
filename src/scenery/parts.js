@@ -82,7 +82,7 @@ export class Maker {
   // Glass and its frame, standing at o. Styles: cross (two lights with a bar across), pair, tall (one light with a bar), one, door, a number of
   // equal lights, or { split: where the uprights stand (0..1), vent: where each light has a bar (0..1 up, 0 for none), grid: [across, up] small panes }.
   window(f, o, { u0, u1, y0, y1, style = 'cross', frame = 0.065, look = LOOK.white, ...more }) {
-    if (style === 'door' && this.level > 1) { this.door(f, o, { u0, u1, y0, y1, kind: more.leaf, look: more.paint, step: more.step }); return; }
+    if (style === 'door' && this.level > 1) { this.door(f, o, { u0, u1, y0, y1, kind: more.leaf, look: more.paint, step: more.step, panes: more.panes }); return; }
     if (more.paint) look = more.paint;
     if (this.level > 2) { kit.window(this, f, o, { ...more, u0, u1, y0, y1, style, frame, look }); return; }
     const own = typeof style === 'object', lights = own ? style.split.length + 1 : typeof style === 'number' ? style : { cross: 2, pair: 2, tall: 1, one: 1, door: 2 }[style], bar = style === 'cross' || style === 'tall' ? y0 + (y1 - y0) * 0.6 : 0;
@@ -109,6 +109,7 @@ export class Maker {
     if (this.level > 2) { kit.door(this, f, o, d); return; }
     const { u0, u1, y0, y1, look = kit.doorPaint(f, u0, y0) } = d, w = 0.05, q = (a, b, c, e, h, l) => this.flat(f, [[a, h, c], [b, h, c], [b, h, e], [a, h, e]], [0, 1, 0], l);
     q(u0, u1, y0, y1, o, kit.PAINTS.white); q(u0 + w, u1 - w, y0, y1 - w, o + 0.012, look);
+    if (d.kind === 'glazed' || d.kind === 'half') q(u0 + 0.15, u1 - 0.15, y0 + (d.kind === 'half' ? 1.05 : 0.3), y1 - 0.16, o + 0.02, { ...GLASS, open: PANE, door: 1, seed: 90, face: [u1 - u0, y1 - y0], uv: (p) => [(p[0] - f.x) * f.t[0] + (p[2] - f.z) * f.t[1] - u0, p[1] - y0] });
   }
 
   porch(f, o, p) { kit.porch(this, f, o, p); }
@@ -129,17 +130,29 @@ export class Maker {
   }
 
   // A roof of two slopes from u0 to u1, its ridge at `mid`; sides [o, y] are where each meets the head of its wall.
-  roof(f, { u0, u1, mid = 0, ridge, front, back, cover = COVERS.slate, eaves = 0.2, gutter = true, tiles = LOOK.lichen, spout = LOOK.black }) {
+  roof(f, { u0, u1, mid = 0, ridge, front, back, cover = COVERS.slate, eaves = 0.2, gutter = true, tiles = LOOK.lichen, spout = LOOK.black, hip = {} }) { // hip: { left, right }: how far in from that end the ridge begins, where the roof falls to the end too
     const fine = this.level > 2;
     for (const [s, end] of [[1, front], [-1, back]]) {
       if (!end) continue;
       const fall = (ridge - end[1]) / Math.abs(end[0] - mid), o = end[0] + s * eaves, y = end[1] - fall * eaves, T = fine ? 0.05 : 0.09;
-      this.flat(f, [[u0, mid, ridge + T], [u1, mid, ridge + T], [u1, o, y + T], [u0, o, y + T]], [0, s * fall, 1], cover);
+      const slope = [[u0 + (hip.left ?? 0), mid, ridge + T], [u1 - (hip.right ?? 0), mid, ridge + T], [u1, o, y + T], [u0, o, y + T]];
+      if (cover.stain && this.level > 1) { // a cover whose colour changes from place to place, `stain`: point => colour, is drawn in squares of about 0.7 m, for colours are kept at corners
+        const across = Math.ceil((u1 - u0) / 0.7), down = Math.ceil(Math.abs(o - mid) / 0.6), on = (i, j) => { const [a, b, c, d] = slope, h = i / across, v = j / down; return a.map((_, k) => (a[k] * (1 - h) + b[k] * h) * (1 - v) + (d[k] * (1 - h) + c[k] * h) * v); };
+        for (let i = 0; i < across; i++) for (let j = 0; j < down; j++) this.flat(f, [on(i, j), on(i + 1, j), on(i + 1, j + 1), on(i, j + 1)], [0, s * fall, 1], { ...cover, color: cover.stain });
+      } else this.flat(f, slope, [0, s * fall, 1], cover);
       this.flat(f, [[u0, o, y], [u1, o, y], [u1, o, y + T], [u0, o, y + T]], [0, s, 0], LOOK.black);
       this.flat(f, [[u0, o, y], [u1, o, y], [u1, end[0], end[1] - 0.02], [u0, end[0], end[1] - 0.02]], [0, 0, -1], LOOK.black);
       if (fine) { if (gutter) kit.gutter(this, f, u0, u1, o, y + 0.02, spout, s); if (cover.layer === LAYER.slate) kit.slateEdge(this, f, u0, u1, o, y + T, fall, cover, { way: s }); }
-      else if (gutter && this.level > 1) this.box(f, u0, u1, Math.min(o, o + s * 0.11), Math.max(o, o + s * 0.11), y - 0.07, y + 0.05, LOOK.black, { under: true, back: true });
+      else if (gutter && this.level > 1) this.box(f, u0, u1, Math.min(o, o + s * 0.11), Math.max(o, o + s * 0.11), y - 0.07, y + 0.05, spout, { under: true, back: true });
     }
+    for (const [run, u, way] of [[hip.left, u0, -1], [hip.right, u1, 1]]) if (run) {
+      const T = fine ? 0.05 : 0.09, foot = [front, back].map((end, i) => { const s = i ? -1 : 1, fall = (ridge - end[1]) / Math.abs(end[0] - mid); return [u, end[0] + s * eaves, end[1] - fall * eaves]; }), tip = [u - way * run, mid, ridge + T], lift = ([a, b, c]) => [a, b, c + T];
+      this.flat(f, [lift(foot[0]), lift(foot[1]), tip], [way, 0, 1], cover); this.flat(f, [foot[0], foot[1], lift(foot[1]), lift(foot[0])], [way, 0, 0], LOOK.black);
+      this.flat(f, [foot[0], foot[1], [u - way * eaves, back[0], back[1] - 0.02], [u - way * eaves, front[0], front[1] - 0.02]], [0, 0, -1], LOOK.black);
+      if (gutter && fine) { const g = f.across(u, mid, way), at = foot.map((p) => { const q = f.at(...p); return (q[0] - g.x) * g.t[0] + (q[2] - g.z) * g.t[1]; }); kit.gutter(this, g, Math.min(...at), Math.max(...at), 0, foot[0][2] + 0.02, spout); }
+      if (tiles && this.level > 1) for (const p of foot) this.mesh.bar(f.at(...lift(p)), f.at(...tip), 0.1, tiles, 6);
+    }
+    u0 += hip.left ?? 0; u1 -= hip.right ?? 0;
     if (tiles && fine) kit.ridge(this, f, u0, u1, mid, ridge + 0.12, front ? (ridge - front[1]) / Math.abs(front[0] - mid) : 0.7, tiles);
     else if (tiles && this.level > 1) for (const s of [1, -1]) this.flat(f, [[u0, mid, ridge + 0.17], [u1, mid, ridge + 0.17], [u1, mid + s * 0.15, ridge + 0.05], [u0, mid + s * 0.15, ridge + 0.05]], [0, s, 1], tiles);
   }
@@ -212,7 +225,7 @@ export class Maker {
     }
   }
 
-  pipe(f, u, o, y0, y1) { if (this.level > 2) kit.pipe(this, f, u, o, y0, y1, LOOK.black); else if (this.level > 1) this.mesh.bar(f.at(u, o + 0.07, y0), f.at(u, o + 0.07, y1), 0.04, LOOK.black, 6); }
+  pipe(f, u, o, y0, y1, look = LOOK.black) { if (this.level > 2) kit.pipe(this, f, u, o, y0, y1, look); else if (this.level > 1) this.mesh.bar(f.at(u, o + 0.07, y0), f.at(u, o + 0.07, y1), 0.04, look, 6); }
 
   // Railings of upright boards along a line of [u, o] points, their feet at y.
   railing(f, line, y, { high = 1.05, gap = 0.135, board = 0.085, look = LOOK.tarred } = {}) {
@@ -234,7 +247,7 @@ export class Maker {
     if (this.level > 2) { kit.chimney(this, f, { ...more, u, o, y0, y1, l, w, look, pots }); return; }
     this.box(f, u - w / 2, u + w / 2, o - l / 2, o + l / 2, y0, y1, look, { back: true });
     this.box(f, u - w / 2 - 0.07, u + w / 2 + 0.07, o - l / 2 - 0.07, o + l / 2 + 0.07, y1, y1 + 0.12, LOOK.coping, { back: true, under: true });
-    if (this.level > 1) for (let i = 0; i < pots; i++) { const c = o + (i - (pots - 1) / 2) * 0.4; this.mesh.bar(f.at(u, c, y1 + 0.1), f.at(u, c, y1 + 0.42), 0.11, { layer: LAYER.render, color: lin(0x9a5c48) }, 8); }
+    if (this.level > 1) for (let i = 0; i < pots; i++) { const c = o + (i - (pots - 1) / 2) * 0.4; this.mesh.bar(f.at(u, c, y1 + 0.1), f.at(u, c, y1 + 0.42), 0.11, kit.PAINTS[more.clay] ?? { layer: LAYER.render, color: lin(0x9a5c48) }, 8); }
   }
 
   // A window lying in a slope that falls from [mid, ridge] to [o, y]: a dark frame standing out of the slates, plain glass in it, and grey flashing round it.

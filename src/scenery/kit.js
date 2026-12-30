@@ -73,7 +73,7 @@ export function window(m, f, o, { u0, u1, y0, y1, style = 'cross', frame = 0.065
 export const doorPaint = (f, u, y) => PAINTS[DOORS[Math.floor(chance(seedOf(f, u, y) + 11) ** 1.3 * DOORS.length)]];
 
 // A door in the hole u0..u1, y0..y1, its back at o. kind: 'boards', 'stable' (in two halves), 'panel', 'half' (glass above), 'glazed', 'garage', or by its size and luck.
-export function door(m, f, o, { u0, u1, y0, y1, kind, look, frame = PAINTS.white, step = true }) {
+export function door(m, f, o, { u0, u1, y0, y1, kind, look, frame = PAINTS.white, step = true, panes }) {
   const W = u1 - u0, s = seedOf(f, u0, y0), k = chance(s + 2); look ??= doorPaint(f, u0, y0); kind ??= W > 1.9 ? 'garage' : W > 1.25 ? 'boards' : k < 0.34 ? 'boards' : k < 0.5 ? 'stable' : k < 0.75 ? 'half' : 'panel';
   const w = Math.min(0.065, W * 0.08), B = (a, b, c, d, t, l = look, from = -0.02, e = 0.004) => block(m, f, a, b, o + from, o + t, c, d, l, { c: e }), all = { u0, u1, y0, y1, seed: Math.floor(k * 255) };
   m.flat(f, [[u0, o - 0.02, y0], [u1, o - 0.02, y0], [u1, o - 0.02, y1], [u0, o - 0.02, y1]], [0, 1, 0], DARK);
@@ -89,9 +89,9 @@ export function door(m, f, o, { u0, u1, y0, y1, kind, look, frame = PAINTS.white
     else {
       const e = 0.1, glass = kind === 'glazed' ? y + 0.22 : kind === 'half' ? y + H * 0.46 : Infinity, rails = kind === 'panel' ? [y, y + H * 0.42, y + H * 0.76, top] : kind === 'half' ? [y, glass, top] : [y, top];
       B(a, a + e, y, top, 0.03); B(b - e, b, y, top, 0.03); rails.forEach((r, j) => { const h = j === 0 ? [r, r + 0.2] : j === rails.length - 1 ? [r - 0.11, r] : [r - 0.09, r + 0.09]; B(a + e, b - e, h[0], h[1], 0.03); });
-      if (glass < Infinity) light(m, f, a + e - 0.03, b - e + 0.03, o - 0.012, glass + (kind === 'half' ? 0.06 : 0), top - 0.08, look, all, { bar: 0.045, thick: 0.034, grid: kind === 'half' ? [2, k < 0.62 ? 2 : 3] : [1, 1] });
+      if (glass < Infinity) light(m, f, a + e - 0.03, b - e + 0.03, o - 0.012, glass + (kind === 'half' ? 0.06 : 0), top - 0.08, look, all, { bar: 0.045, thick: 0.034, grid: panes ?? (kind === 'half' ? [2, k < 0.62 ? 2 : 3] : [1, 1]) });
       const c = (a + b) / 2; rails.slice(1).forEach((r, j) => {
-        const p = rails[j] + (j ? 0.09 : 0.2), q = r - (j === rails.length - 2 ? 0.11 : 0.09); if (p >= glass) return;
+        const p = rails[j] + (j ? 0.09 : 0.2), q = r - (j === rails.length - 2 ? 0.11 : 0.09); if (q > glass) return;
         B(c - 0.045, c + 0.045, p, q, 0.03); for (const [g, h] of [[a + e, c - 0.045], [c + 0.045, b - e]]) { B(g, h, p, q, 0.006); B(g + 0.035, h - 0.035, p + 0.035, q - 0.035, 0.018, look, 0, 0.012); } // a panel, raised in its middle
       });
       B(c - 0.13, c + 0.13, y + H * (kind === 'panel' ? 0.42 : 0.43) - 0.02, y + H * (kind === 'panel' ? 0.42 : 0.43) + 0.02, 0.036, BRASS, 0.02, 0.003);
@@ -110,13 +110,13 @@ function turned(m, f, u, o, rings, look, { sides = 14, hole = 0 } = {}) {
 export const POTS = { roll: [[0.13, 0], [0.115, 0.04], [0.105, 0.26], [0.13, 0.28], [0.135, 0.31], [0.12, 0.33]], taper: [[0.14, 0], [0.14, 0.05], [0.12, 0.06], [0.1, 0.36], [0.115, 0.37], [0.115, 0.4]], tall: [[0.14, 0], [0.125, 0.05], [0.115, 0.3], [0.135, 0.31], [0.135, 0.35], [0.112, 0.37], [0.105, 0.6], [0.13, 0.62], [0.13, 0.66]], short: [[0.12, 0], [0.12, 0.14], [0.135, 0.15], [0.135, 0.18]] };
 
 // A chimney from y0 to y1, w along u and l across. look: its shaft's finish. drip: how far up slates are bedded round it to throw the rain clear of the roof.
-export function chimney(m, f, { u, o, y0, y1, l = 0.9, w = 0.55, look, pots = 2, pot, drip = true, cope = STONE }) {
+export function chimney(m, f, { u, o, y0, y1, l = 0.9, w = 0.55, look, pots = 2, pot, clay: fired, drip = true, cope = STONE }) {
   const s = seedOf(f, u, o), B = (g, a, b, k, c = 0.012) => block(m, f, u - w / 2 - g, u + w / 2 + g, o - l / 2 - g, o + l / 2 + g, a, b, k, { c, back: true }), names = Object.keys(POTS), kind = pot ?? names[Math.floor(chance(s) * names.length)];
   B(0, y0, y1 - 0.14, look, 0.015); B(0.035, y1 - 0.14, y1 - 0.07, look); B(0.06, y1 - 0.07, y1, cope);
   if (drip) for (const d of [0, 0.016]) B(0.055 - d, y1 - 0.62 + d, y1 - 0.605 + d, LEAD, 0.004);
   const long = l >= w, n = pots; m.flat(f, [[u - w / 2 + 0.02, o - l / 2 + 0.02, y1 + 0.004], [u + w / 2 - 0.02, o - l / 2 + 0.02, y1 + 0.004], [u + w / 2 - 0.02, o + l / 2 - 0.02, y1 + 0.004], [u - w / 2 + 0.02, o + l / 2 - 0.02, y1 + 0.004]], [0, 0, 1], cope);
   for (let i = 0; i < n; i++) {
-    const c = (i - (n - 1) / 2) * Math.min(0.42, ((long ? l : w) - 0.1) / n), U = long ? u : u + c, O = long ? o + c : o, rings = POTS[kind], clay = CLAY[Math.floor(chance(s + 1 + (chance(s + 9) < 0.2 ? i : 0)) * CLAY.length)];
+    const c = (i - (n - 1) / 2) * Math.min(0.42, ((long ? l : w) - 0.1) / n), U = long ? u : u + c, O = long ? o + c : o, rings = POTS[kind], clay = PAINTS[fired] ?? CLAY[Math.floor(chance(s + 1 + (chance(s + 9) < 0.2 ? i : 0)) * CLAY.length)];
     turned(m, f, U, O, [[0.22, y1], [0.19, y1 + 0.05], [0.125, y1 + 0.1]], cope, { sides: 12 }); turned(m, f, U, O, rings.map(([r, y]) => [r, y1 + 0.04 + y]), clay, { hole: rings.at(-1)[0] - 0.03 });
   }
 }
@@ -169,8 +169,41 @@ export function slateEdge(m, f, u0, u1, o, y, fall, look, { wide = 0.28, way = 1
 
 // A porch against the wall at o. kind: 'gabled' (closed: low walls, windows, a door in its end), 'open' (a gabled roof on posts), 'hood' (a gabled roof on brackets) or 'lean' (closed, under one slope).
 // wall: its low walls' finish; door: 'front' or 'side'.
-export function porch(m, f, o, { u0, u1, y0, deep = 1.4, high = 2.1, rise = 0.6, kind = 'gabled', wall, cover, look = PAINTS.white, door: where = 'front', leaf, doorLook }) {
-  const c = (u0 + u1) / 2, e = o + deep, y1 = y0 + high, B = (a, b, p, q, h, t, l = look) => block(m, f, a, b, p, q, h, t, l, { back: true, c: 0.006 }), closed = kind === 'gabled' || kind === 'lean';
+// Glass in a painted frame from y0 up to `top`, a line of [u, y] from left to right that may slope: posts at `at` (their middles, between u0 and u1), rails right
+// across at the heights `rails`. For porches, gables and garden rooms, whose glass is cut to the roof.
+export function glazing(m, f, o, { u0, u1, y0, top, at = [], rails = [], look = PAINTS.white, w = 0.075, seed = 90 }) {
+  const roof = (u) => { for (let i = 1; i < top.length; i++) if (u <= top[i][0] + 1e-6) { const [a, p] = top[i - 1], [b, q] = top[i]; return p + ((q - p) * (u - a)) / (b - a || 1); } return top.at(-1)[1]; };
+  const inside = top.filter(([u, y], i) => u > u0 + 1e-3 && u < u1 - 1e-3 && i), pts = [[u0, y0], [u1, y0], [u1, roof(u1)], ...inside.slice().reverse(), [u0, roof(u0)]].map(([u, y]) => [u, o - 0.03, y]);
+  m.flat(f, pts, [0, 1, 0], { ...GLASS, seed, face: [u1 - u0, Math.max(...pts.map((p) => p[2])) - y0], uv: (p) => [(p[0] - f.x) * f.t[0] + (p[2] - f.z) * f.t[1] - u0, p[1] - y0] });
+  const h = w / 2, far = m.level < 2, slope = (a, b, d, t) => block(m, f, a, b, o - 0.035, o + t, -d, 0, look, { way: ([u, p, y]) => [u, p, roof(u) + y] });
+  for (const [a, b] of [[u0, u0 + w], [u1 - w, u1], ...(far ? [] : at.map((u) => [u - h, u + h]))]) { const H = Math.min(roof(a), roof(b)) - y0; block(m, f, a, b, o - 0.035, o + 0.02, 0, H, look, { way: ([u, p, y]) => [u, p, y > H / 2 ? roof(u) - H + y : y0 + y] }); }
+  const line = [u0, ...inside.map((p) => p[0]), u1]; for (let i = 1; i < line.length; i++) slope(line[i - 1], line[i], w, 0.022);
+  block(m, f, u0 - 0.02, u1 + 0.02, o - 0.035, o + 0.07, y0 - 0.02, y0 + 0.045, look);
+  if (!far) for (const y of rails) { // a rail stops where the roof cuts it off
+    let a = u0, b = u1; while (a < b && roof(a) < y + h) a += 0.02; while (b > a && roof(b) < y + h) b -= 0.02;
+    if (b - a > 0.15) block(m, f, a, b, o - 0.035, o + 0.014, y - h * 0.8, y + h * 0.8, look);
+  }
+}
+
+// The walls of a glazed porch: glass over a low wall, `dwarf` high, its front in `n` lights, its door in one side (`side`: 'left' or 'right', `from` out from the house) or none.
+function glassWalls(m, f, o, { u0, u1, y0, deep, high, rise, lean, wall, look, foot }, { dwarf = 0.6, n = 3, sides = 2, rails = [], gable = [], side = null, from = 0.06, wide = 0.82, tall = 1.98, leaf = 'glazed', panes, doorLook = look }) {
+  const e = o + deep, y1 = y0 + high, low = y0 - foot, c = (u0 + u1) / 2, split = (a, b, k) => Array.from({ length: k - 1 }, (_, i) => a + ((b - a) * (i + 1)) / k), front = new f.constructor(f.at(0, e, 0)[0], f.at(0, e, 0)[2], ...f.t), up = lean ? [[u0, y1], [u1, y1]] : [[u0, y1], [c, y1 + rise], [u1, y1]];
+  const under = (g, a, b, at) => { if (b - a < 0.02) return; m.flat(g, [[a, at, low], [b, at, low], [b, at, y0 + dwarf], [a, at, y0 + dwarf]], [0, 1, 0], wall); m.flat(g, [[a, at, y0 + dwarf], [b, at, y0 + dwarf], [b, at - 0.12, y0 + dwarf], [a, at - 0.12, y0 + dwarf]], [0, 0, 1], look); };
+  const marks = rails.map((r) => y0 + r); under(front, u0, u1, 0); glazing(m, front, -0.04, { u0, u1, y0: y0 + dwarf, top: up, at: split(u0, u1, n), rails: lean ? marks : [...marks, ...gable.map((r) => y0 + r), y1], look });
+  for (const [s, u, name] of [[1, u1, 'right'], [-1, u0, 'left']]) {
+    const g = f.across(u, o, s), sg = Math.sign((g.at(1, 0, 0)[0] - g.at(0, 0, 0)[0]) * f.n[0] + (g.at(1, 0, 0)[2] - g.at(0, 0, 0)[2]) * f.n[1]) || 1, R = (a, b) => (sg > 0 ? [a, b] : [-b, -a]), h = (a) => (lean ? y1 + rise * (1 - Math.abs(a) / deep) : y1);
+    const glass = (a, b, bottom, k) => { const [p, q] = R(a, b); glazing(m, g, -0.04, { u0: p, u1: q, y0: bottom, top: [[p, h(p)], [q, h(q)]], at: split(p, q, k), rails: bottom > y0 + 1 ? [] : marks, look }); };
+    if (side !== name) { const [p, q] = R(0, deep); under(g, p, q, 0); glass(0, deep, y0 + dwarf, sides); continue; }
+    const [p, q] = R(from, from + wide), [a, b] = R(0, deep); m.flat(g, [[a, -0.02, low], [b, -0.02, low], [b, -0.02, y0], [a, -0.02, y0]], [0, 1, 0], wall); m.door(g, -0.06, { u0: p, u1: q, y0, y1: y0 + tall, kind: leaf, look: doorLook, panes });
+    if (from > 0.2) { const [i, j] = R(0, from); under(g, i, j, 0); glass(0, from, y0 + dwarf, 1); } else if (from > 0.01) { const [i, j] = R(0, from); block(m, g, i, j, -0.08, -0.02, y0, h(from), look); }
+    if (deep - from - wide > 0.2) { const [i, j] = R(from + wide, deep); under(g, i, j, 0); glass(from + wide, deep, y0 + dwarf, Math.max(1, sides - 1)); } else { const [i, j] = R(from + wide, deep); block(m, g, i, j, -0.08, 0, y0, h(deep), look); }
+    if (h(from + wide) - y0 - tall > 0.12) glass(from, from + wide, y0 + tall, 1);
+  }
+}
+
+export function porch(m, f, o, { u0, u1, y0, deep = 1.4, high = 2.1, rise = 0.6, kind = 'gabled', wall, cover, look = PAINTS.white, door: where = 'front', leaf, doorLook, glazed, foot = 0.5, tiles }) {
+  const c = (u0 + u1) / 2, e = o + deep, y1 = y0 + high, B = (a, b, p, q, h, t, l = look) => block(m, f, a, b, p, q, h, t, l, { back: true, c: 0.006 }), closed = !glazed && (kind === 'gabled' || kind === 'lean');
+  if (glazed) glassWalls(m, f, o, { u0, u1, y0, deep, high, rise, lean: kind === 'lean', wall, look, foot }, glazed);
   if (kind === 'open') for (const u of [u0 + 0.06, u1 - 0.06]) { B(u - 0.05, u + 0.05, e - 0.12, e - 0.02, y0, y1); B(u - 0.07, u + 0.07, e - 0.14, e, y0, y0 + 0.14, STONE); }
   if (kind === 'hood') for (const u of [u0 + 0.05, u1 - 0.05]) { B(u - 0.035, u + 0.035, o, o + 0.05, y1 - 0.65, y1); B(u - 0.035, u + 0.035, o, e - 0.05, y1 - 0.07, y1); m.mesh.bar(f.at(u, o + 0.04, y1 - 0.6), f.at(u, e - 0.12, y1 - 0.06), 0.035, look, 4); }
   if (closed) {
@@ -183,7 +216,7 @@ export function porch(m, f, o, { u0, u1, y0, deep = 1.4, high = 2.1, rise = 0.6,
     for (const [s, u] of [[1, u1], [-1, u0]]) { const g = side(s, u), sg = Math.sign((g.at(1, 0, 0)[0] - g.at(0, 0, 0)[0]) * f.n[0] + (g.at(1, 0, 0)[2] - g.at(0, 0, 0)[2]) * f.n[1]) || 1, [a, b] = sg > 0 ? [0, deep] : [-deep, 0]; walls(g, a, b, where === 'side' && s === 1 ? [(a + b) / 2 - 0.42, (a + b) / 2 + 0.42] : null, [[a, lean(Math.abs(a))], [b, lean(Math.abs(b))]]); }
   }
   // its roof
-  const T = 0.05, over = 0.12, tile = { layer: LAYER.concrete, color: lin(0x8c6a52) };
+  const T = 0.05, over = 0.12, tile = tiles ?? { layer: LAYER.concrete, color: lin(0x8c6a52) };
   if (kind === 'lean') { const fall = rise / deep, q = (u, a, h) => [u, o + a, y1 + rise - a * fall + h]; m.flat(f, [q(u0 - over, 0, T), q(u1 + over, 0, T), q(u1 + over, deep + over, T), q(u0 - over, deep + over, T)], [0, fall, 1], cover); m.flat(f, [q(u0 - over, 0, 0), q(u1 + over, 0, 0), q(u1 + over, deep + over, 0), q(u0 - over, deep + over, 0)], [0, 0, -1], DARK); slateEdge(m, f, u0 - over, u1 + over, e + over, y1 - over * fall + T, fall, cover); for (const u of [u0 - over, u1 + over - 0.03]) block(m, f, u, u + 0.03, 0, deep + over, -0.1, T - 0.012, look, { c: 0.004, back: true, way: ([a, p, h]) => [a, o + p, y1 + rise - p * fall + h] }); return; }
   const g = f.across(c, e + over, 1), sg = Math.sign((g.at(1, 0, 0)[0] - g.at(0, 0, 0)[0]) * f.n[0] + (g.at(1, 0, 0)[2] - g.at(0, 0, 0)[2]) * f.n[1]) || 1, L = deep + over, [a, b] = sg > 0 ? [-L, 0] : [0, L], half = c - u0 + over, fall = rise / (c - u0), top = y1 + rise + T;
   for (const s of [1, -1]) {
@@ -191,5 +224,5 @@ export function porch(m, f, o, { u0, u1, y0, deep = 1.4, high = 2.1, rise = 0.6,
     block(m, f, 0, half + 0.02, e + over - 0.03, e + over, -0.15, 0.0, look, { back: true, c: 0.004, way: ([u, p, h]) => [c + s * u, p, top - u * fall + h] }); // the boards up its gable
   }
   ridge(m, g, a, b, 0, top + 0.07, fall, tile, { r: 0.1, long: 0.35 });
-  if (!closed) m.flat(f, [[u0, e - 0.01, y1], [u1, e - 0.01, y1], [c, e - 0.01, y1 + rise]], [0, 1, 0], look);
+  if (!closed && !glazed) m.flat(f, [[u0, e - 0.01, y1], [u1, e - 0.01, y1], [c, e - 0.01, y1 + rise]], [0, 1, 0], look);
 }
