@@ -68,7 +68,7 @@ Of all the land, 7% has a close photograph, 27% a fair one, 41% only a far one, 
 
 <!-- buildings -->
 Written by `tools/photomap/covers.py`, not by hand: worked out from where each lined-up photo was taken, for the 1641 buildings a boat can see.
-706 have a wall clear enough to read its windows, but 605 of those have a side in no photo; 370 show only colours, shape or roof; 565 are in none, though some of
+708 have a wall clear enough to read its windows, but 605 of those have a side in no photo; 369 show only colours, shape or roof; 564 are in none, though some of
 those had their colours read off the 360s.
 
 | Area | Buildings | In no photo | Colours or roof only | A wall clear | Of those, a side missing |
@@ -81,7 +81,7 @@ those had their colours read off the 360s.
 | Longstone, Normandy and the airport | 57 | 35 | 17 | 5 | 5 |
 | Higher Town, St Agnes | 44 | 32 | 1 | 11 | 11 |
 | The Garrison | 126 | 31 | 31 | 64 | 63 |
-| The Pool and Hell Bay, Bryher | 38 | 30 | 1 | 7 | 7 |
+| The Pool and Hell Bay, Bryher | 38 | 29 | 1 | 8 | 8 |
 | Pelistry and Holy Vale | 23 | 19 | 3 | 1 | 1 |
 | The Town, Bryher | 58 | 17 | 5 | 36 | 36 |
 | Borough and Pentle Bay, Tresco | 15 | 15 | 0 | 0 | 0 |
@@ -95,7 +95,7 @@ those had their colours read off the 360s.
 | Hugh Town, behind the fronts | 157 | 6 | 59 | 92 | 75 |
 | Higher Town, St Martin's | 89 | 5 | 62 | 22 | 21 |
 | Lower Town, St Martin's | 37 | 5 | 13 | 19 | 18 |
-| Old Grimsby | 64 | 4 | 10 | 50 | 31 |
+| Old Grimsby | 64 | 4 | 10 | 50 | 30 |
 | Hugh Town harbour front | 114 | 2 | 10 | 102 | 75 |
 | Porth Conger and the Turk's Head | 13 | 1 | 4 | 8 | 8 |
 | Tresco Abbey and the gardens | 5 | 1 | 2 | 2 | 2 |
@@ -203,7 +203,7 @@ buildings. This table is written from it by `tools/photomap/report.mjs`, not by 
 | Hugh Town, behind the fronts | St Mary's | 120 of 145 | 0 |  |
 | Buzza, the hospital and Peninnis | St Mary's | 32 of 88 | 0 |  |
 | Telegraph and Bar Point | St Mary's | 12 of 78 | 0 |  |
-| Pelistry and Holy Vale | St Mary's | 4 of 26 | 0 |  |
+| Pelistry and Holy Vale | St Mary's | 5 of 27 | 0 |  |
 | Longstone, Normandy and the airport | St Mary's | 7 of 61 | 0 |  |
 | Lighthouses, daymark and the empty islands | Out of the way | 9 of 20 | 0 |  |
 <!-- /photo map -->
