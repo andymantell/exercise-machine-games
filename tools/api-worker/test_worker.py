@@ -125,7 +125,7 @@ class Tests(unittest.TestCase):
         s, _ = self.go('lineup', 'e', *[tool(use('run', command='true'), usage=dear) for _ in range(9)], budget=.6)
         self.assertEqual(s['state'], 'stopped')
         self.assertLessEqual(s['cost'], .6)
-        self.assertTrue(any('Three quarters' in text(i) for i in range(1, len(asked))))
+        self.assertTrue(any('Most of what this job' in text(i) for i in range(1, len(asked))))
         for a in asked:
             self.assertLessEqual(a['max_tokens'], .6 / 20 * 1e6)
 
