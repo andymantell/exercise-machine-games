@@ -35,6 +35,7 @@ Six collections in the page's own store, read with the artifact tools (`db_list`
 - `thing` is the OpenStreetMap id with its letter, as in `tools/scenery/facts.json` (`w232776301`); `quay:higher-town-quay` for a
   quay; `place:…` for the named landmarks, sea marks, rocks, beaches and hills in `places` of `map.json`; or `spot:X:Z` in game
   metres for any other point, with what it is in `note`.
+- "Google Maps" over the map and the 3D view opens Google's picture from above at the same place, for Andy to look at (Andy, 2026-12-30). Nothing is read or copied from it.
 - The year is Andy's, or the one in `taken` where `year` is empty (Andy, 2026-12-27).
 - `view` is a whole photo lined up at once with the 3D view: `eye` as above, and `angle`, what the photo sees from top to bottom
   in degrees. The camera looks at the middle of the photo, with no lens distortion. Straight down, the place looked at must not be exactly under the camera, or the turn is lost and the photo opens facing north: put it a hair out (0.002 of the height) the way the top of the photo points, to five decimals, as `where()` in `page/world.js` does. `tilt`, if it is

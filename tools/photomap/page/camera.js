@@ -6,6 +6,10 @@ import { DATUM, words } from '../../../src/race/when.js';
 const RAD = Math.PI / 180;
 // Latitude and longitude (WGS84) to game metres: a fit to the Ordnance Survey's own conversion, within 0.2 m anywhere in Scilly.
 export function toGame(lat, lon) { const u = lon + 6.3, v = lat - 49.93; return [1521 + 71738.5 * u + 6394.5 * v - 1491.2 * u * v + 8.2 * u * u, -2179.1 + 4128.1 * u - 111132.7 * v - 25.3 * u * v - 481.4 * v * v]; }
+// and back, by stepping nearer: three steps are good to a millimetre
+export function fromGame(x, z) { let lat = 49.93, lon = -6.3; for (let i = 0; i < 4; i++) { const [gx, gz] = toGame(lat, lon), a = x - gx, b = z - gz, d = 71738.5 * -111132.7 - 6394.5 * 4128.1; lon += (a * -111132.7 - 6394.5 * b) / d; lat += (71738.5 * b - 4128.1 * a) / d; } return [lat, lon]; }
+// Google Maps from above at a place in the game, k: pixels to the metre. Only for Andy to look at: nothing is read from it.
+export const googleMaps = (x, z, k) => { const [lat, lon] = fromGame(x, z); return `https://www.google.com/maps/@?api=1&map_action=map&center=${lat.toFixed(6)}%2C${lon.toFixed(6)}&zoom=${Math.min(20, Math.max(10, Math.round(Math.log2(156543 * Math.cos(lat * Math.PI / 180) * k))))}&basemap=satellite`; };
 const scilly = (lat, lon) => (lat > 49.8 && lat < 50.05 && lon > -6.5 && lon < -6.15 ? { at: toGame(lat, lon).map((n) => +n.toFixed(1)) } : {}); // elsewhere is no use here
 
 // How much a photo sees from top to bottom, in degrees, from its lens as if on 35 mm film (whose frame is 43.27 mm across the corners).
