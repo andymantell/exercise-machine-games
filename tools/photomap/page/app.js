@@ -489,6 +489,17 @@ $('l-save').onclick = () => { keepUp(); const id = laid, p = photos.get(id); if 
 new ResizeObserver(() => { cover(); setLens(); seat(); }).observe($('world'));
 async function lineup(id) { if (!shown || !world) await three(true); if (cur === id && shown) { lay(id); info(); } }
 $('lined').onclick = () => lineup(cur);
+// Takes a photo's line-up away, so that it can be placed afresh (Andy, 2026-12-30: easier than putting an old one right). With the 3D view up, placing starts at once. What was there stays in `cleared`, and Undo brings it back.
+const PLAIN = { view: null, status: '', checked: '' };
+function relay(id, now) {
+  const p = photos.get(id); if (!p) return; photos.set(id, { ...p, ...now }); db.doc(`photos/${id}`).update(now).catch(failed); changed();
+  if (cur !== id) return; if (shown && world) { lay(null); lay(id); } info(); draw();
+}
+$('unline').onclick = () => {
+  const id = cur, p = photos.get(id); if (!p?.view) return; if (!ready) return toast('Not connected yet, so nothing can be saved.');
+  const was = { view: p.view, status: p.status || '', checked: p.checked || '' }; undos.push(['', null, null, () => relay(id, was)]);
+  relay(id, { ...PLAIN, cleared: was }); toast(`${num(p)} is no longer lined up. ${shown ? 'Move the 3D view until it matches, then save.' : 'Go to 3D to place it.'} Undo puts the old line-up back.`);
+};
 // One press says that Claude's rough line-up has the right place and direction. In a list, the next photo comes up by itself.
 $('right').onclick = () => { const p = photos.get(cur), yes = p.checked !== 'yes'; if (!ready) return toast('Not connected yet, so nothing can be saved.'); save('checked', yes ? 'yes' : ''); if (yes && walking) turn(1); toast(yes ? `${num(p)} looks right. Claude fits it exactly from here.` : `${num(p)} is back with the ones to look at.`); };
 $('three').onclick = () => three(!shown);
@@ -516,7 +527,7 @@ function join(id, at) {
   if (t.k === 'spot' && !was) { $('info').open = true; info(); document.querySelector('#links .act input')?.focus(); }
 }
 function undo() {
-  while (undos.length) { const [key, was, old] = undos.pop(); if (!was && !links.has(key)) continue; if (was && !photos.has(was.photo)) continue; if (old) put(...old).catch(failed); put(key, was).catch(failed); break; } // old: where an arrow moved to another building was before
+  while (undos.length) { const [key, was, old, back] = undos.pop(); if (back) { back(); break; } if (!was && !links.has(key)) continue; if (was && !photos.has(was.photo)) continue; if (old) put(...old).catch(failed); put(key, was).catch(failed); break; } // old: where an arrow moved to another building was before
   active = null; info(); hint();
 }
 
@@ -766,7 +777,7 @@ const rows = new Map(); // a row for each of the photo's arrows, kept while it i
 function info() {
   const p = photos.get(cur); if (!p) return; const all = of(cur), ids = walk(), at = ids.indexOf(cur), n = all.length; said();
   $('where').replaceChildren(make('b', { textContent: num(p) }), ` (${at + 1} of ${ids.length}${walking ? ` ${walking.what}` : ''})`); $('prev').disabled = at <= 0; $('next').disabled = at >= ids.length - 1; $('undo').disabled = !undos.length;
-  $('back').textContent = walking?.review ? 'Back to the review' : 'All photos'; $('lined').hidden = !p.view || laid === cur; $('holds').hidden = !!p.view; $('holds').textContent = p.view ? '' : holds(p); $('used').textContent = `${USED[usedOf(p)]}${usedOf(p) === 'none' ? ': its detail is not in the model.' : '.'}${p.left ? ` Still to take: ${p.left}` : ''}`; $('extras').textContent = `${EXTRAS[extrasOf(p)]}${p.seen ? `: ${p.seen}` : '.'}`; $('ask').hidden = !needsHelp(p); $('ask').textContent = needsHelp(p) ? p.ask : ''; $('tide').textContent = tideWords(p); $('tide').hidden = !p.taken && !p.show?.tide; const state = placedOf(p), wait = state === 'wait'; $('placed').className = state; const pile = pileOf(p); $('placed').textContent = PILES[pile]; $('right').hidden = pile !== 'claude' && pile !== 'right'; $('right').className = pile === 'claude' ? 'main' : ''; $('right').textContent = pile === 'claude' ? 'Looks right' : 'Take back “looks right”'; $('doing').hidden = !wait && !byAndy(p) && (!p.status || p.status === 'Lined up.'); $('doing').textContent = wait ? 'Claude lines a photo up before building what it shows, or you can line it up roughly now.' : byAndy(p) ? 'Claude has not fitted your line-up exactly yet.' : p.status ? `Claude: ${p.status}` : '';
+  $('back').textContent = walking?.review ? 'Back to the review' : 'All photos'; $('lined').hidden = !p.view || laid === cur; $('unline').hidden = !p.view; $('holds').hidden = !!p.view; $('holds').textContent = p.view ? '' : holds(p); $('used').textContent = `${USED[usedOf(p)]}${usedOf(p) === 'none' ? ': its detail is not in the model.' : '.'}${p.left ? ` Still to take: ${p.left}` : ''}`; $('extras').textContent = `${EXTRAS[extrasOf(p)]}${p.seen ? `: ${p.seen}` : '.'}`; $('ask').hidden = !needsHelp(p); $('ask').textContent = needsHelp(p) ? p.ask : ''; $('tide').textContent = tideWords(p); $('tide').hidden = !p.taken && !p.show?.tide; const state = placedOf(p), wait = state === 'wait'; $('placed').className = state; const pile = pileOf(p); $('placed').textContent = PILES[pile]; $('right').hidden = pile !== 'claude' && pile !== 'right'; $('right').className = pile === 'claude' ? 'main' : ''; $('right').textContent = pile === 'claude' ? 'Looks right' : 'Take back “looks right”'; $('doing').hidden = !wait && !byAndy(p) && (!p.status || p.status === 'Lined up.'); $('doing').textContent = wait ? 'Claude lines a photo up before building what it shows, or you can line it up roughly now.' : byAndy(p) ? 'Claude has not fitted your line-up exactly yet.' : p.status ? `Claude: ${p.status}` : '';
   $('sum').textContent = `${p.year || yearOf(p) ? `${p.year || yearOf(p)}. ` : ''}${shows(cur) || (n ? `${n} matched` : 'Year, notes and credit')}`;
   for (const f of ['year', 'note', 'credit', 'link']) if (document.activeElement !== $(f)) $(f).value = p[f] || '';
   const from = /^https?:\/\/\S+$/i.test(p.link || '') ? p.link : ''; $('source').hidden = !from; if (from) { $('source').href = from; $('source').textContent = `Open where it came from (${new URL(from).hostname})`; }
