@@ -178,23 +178,23 @@ buildings. This table is written from it by `tools/photomap/report.mjs`, not by 
 | Hugh Town harbour front | St Mary's | 114 of 122 | 0 | I3, I9 |
 | St Mary's Quay and Rat Island | St Mary's | 6 of 9 | 1 | I3 |
 | Higher Town, St Martin's | St Martin's | 79 of 95 | 2 | I1 |
-| Higher Town Quay and Par Beach | St Martin's | 28 of 42 | 1 | I1 |
+| Higher Town Quay and Par Beach | St Martin's | 28 of 42 | 2 | I1 |
 | Lower Town, St Martin's | St Martin's | 22 of 37 | 1 | I2 |
 | New Grimsby | Tresco | 50 of 61 | 0 | I7 |
 | Old Grimsby | Tresco | 54 of 60 | 0 | I6 |
 | The Town, Bryher | Bryher | 25 of 50 | 0 | I5 |
 | Porth Conger and the Turk's Head | St Agnes | 5 of 12 | 2 | I4 |
 | Porthcressa front | St Mary's | 35 of 43 | 0 |  |
-| Old Town | St Mary's | 20 of 66 | 0 |  |
+| Old Town | St Mary's | 26 of 72 | 0 |  |
 | Porthloo and Newford | St Mary's | 14 of 68 | 0 |  |
 | Porthmellon | St Mary's | 61 of 66 | 0 |  |
-| The Garrison | St Mary's | 46 of 100 | 0 |  |
+| The Garrison | St Mary's | 54 of 106 | 0 |  |
 | Bryher church and the south | Bryher | 7 of 24 | 1 |  |
 | The Pool and Hell Bay, Bryher | Bryher | 8 of 33 | 0 |  |
 | Tresco Abbey and the gardens | Tresco | 5 of 7 | 0 | I8 |
 | Abbey Farm shore, Tresco | Tresco | 24 of 24 | 0 |  |
 | Lower Town and Periglis, St Agnes | St Agnes | 7 of 20 | 0 |  |
-| Middle Town and the lighthouse, St Agnes | St Agnes | 12 of 80 | 2 |  |
+| Middle Town and the lighthouse, St Agnes | St Agnes | 13 of 80 | 2 |  |
 | Higher Town, St Agnes | St Agnes | 7 of 35 | 1 |  |
 | Troy Town, St Agnes | St Agnes | 0 of 15 | 0 |  |
 | Middle Town, St Martin's | St Martin's | 31 of 48 | 1 |  |
