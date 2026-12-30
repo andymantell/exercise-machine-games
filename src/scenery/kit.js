@@ -72,14 +72,14 @@ export function window(m, f, o, { u0, u1, y0, y1, style = 'cross', frame = 0.065
 
 export const doorPaint = (f, u, y) => PAINTS[DOORS[Math.floor(chance(seedOf(f, u, y) + 11) ** 1.3 * DOORS.length)]];
 
-// A door in the hole u0..u1, y0..y1, its back at o. kind: 'boards', 'stable' (in two halves), 'panel', 'half' (glass above), 'glazed', 'garage', or by its size and luck.
-export function door(m, f, o, { u0, u1, y0, y1, kind, look, frame = PAINTS.white, step = true, panes }) {
+// A door in the hole u0..u1, y0..y1, its back at o. kind: 'farm' (glass in small panes over upright boards), 'boards', 'stable' (in two halves), 'panel', 'half' (glass above), 'glazed', 'garage', or by its size and luck.
+export function door(m, f, o, { u0, u1, y0, y1, kind, look, frame = PAINTS.white, step = true, panes, leaves = u1 - u0 > 1.25 ? 2 : 1 }) {
   const W = u1 - u0, s = seedOf(f, u0, y0), k = chance(s + 2); look ??= doorPaint(f, u0, y0); kind ??= W > 1.9 ? 'garage' : W > 1.25 ? 'boards' : k < 0.34 ? 'boards' : k < 0.5 ? 'stable' : k < 0.75 ? 'half' : 'panel';
   const w = Math.min(0.065, W * 0.08), B = (a, b, c, d, t, l = look, from = -0.02, e = 0.004) => block(m, f, a, b, o + from, o + t, c, d, l, { c: e }), all = { u0, u1, y0, y1, seed: Math.floor(k * 255) };
   m.flat(f, [[u0, o - 0.02, y0], [u1, o - 0.02, y0], [u1, o - 0.02, y1], [u0, o - 0.02, y1]], [0, 1, 0], DARK);
   B(u0, u0 + w, y0, y1, 0.07, frame); B(u1 - w, u1, y0, y1, 0.07, frame); B(u0 + w, u1 - w, y1 - w, y1, 0.07, frame);
   if (step) block(m, f, u0 - 0.03, u1 + 0.03, o - 0.02, o + 0.17, y0 - 0.06, y0 + 0.035, STONE, { c: 0.012 });
-  const leaves = W > 1.25 ? 2 : 1, y = y0 + 0.045, top = y1 - w - 0.004;
+  const y = y0 + 0.045, top = y1 - w - 0.004;
   for (let i = 0; i < leaves; i++) {
     const L = (u1 - u0 - 2 * w) / leaves, a = u0 + w + L * i + 0.003, b = a + L - 0.006, right = leaves > 1 ? i === 0 : k * 7 % 1 < 0.5, H = top - y, lock = right ? b - 0.06 : a + 0.06, hinge = right ? 1 : -1;
     const boards = (p, q) => { const n = Math.max(3, Math.round((b - a) / 0.125)); for (let j = 0; j < n; j++) B(a + ((b - a) * j) / n + 0.001, a + ((b - a) * (j + 1)) / n - 0.001, p, q, 0.026 + 0.002 * chance(s + j)); };
@@ -87,14 +87,15 @@ export function door(m, f, o, { u0, u1, y0, y1, kind, look, frame = PAINTS.white
     if (kind === 'boards' || kind === 'garage') { boards(y, top); for (const h of kind === 'garage' ? [0.12, 0.5, 0.88] : [0.14, 0.86]) strap(y + H * h); }
     else if (kind === 'stable') { const h = y + H * 0.52; boards(y, h - 0.003); boards(h + 0.003, top); B(a, b, h - 0.04, h - 0.005, 0.045, look, 0.02); for (const g of [0.1, 0.42, 0.62, 0.92]) strap(y + H * g); }
     else {
-      const e = 0.1, glass = kind === 'glazed' ? y + 0.22 : kind === 'half' ? y + H * 0.46 : Infinity, rails = kind === 'panel' ? [y, y + H * 0.42, y + H * 0.76, top] : kind === 'half' ? [y, glass, top] : [y, top];
+      const e = kind === 'farm' ? 0.075 : 0.1, glass = kind === 'glazed' ? y + 0.22 : kind === 'half' ? y + H * 0.46 : kind === 'farm' ? y + H * 0.42 : Infinity, rails = kind === 'panel' ? [y, y + H * 0.42, y + H * 0.76, top] : kind === 'half' || kind === 'farm' ? [y, glass, top] : [y, top];
       B(a, a + e, y, top, 0.03); B(b - e, b, y, top, 0.03); rails.forEach((r, j) => { const h = j === 0 ? [r, r + 0.2] : j === rails.length - 1 ? [r - 0.11, r] : [r - 0.09, r + 0.09]; B(a + e, b - e, h[0], h[1], 0.03); });
-      if (glass < Infinity) light(m, f, a + e - 0.03, b - e + 0.03, o - 0.012, glass + (kind === 'half' ? 0.06 : 0), top - 0.08, look, all, { bar: 0.045, thick: 0.034, grid: panes ?? (kind === 'half' ? [2, k < 0.62 ? 2 : 3] : [1, 1]) });
+      if (glass < Infinity) light(m, f, a + e - 0.03, b - e + 0.03, o - 0.012, glass + (kind === 'glazed' ? 0 : 0.06), top - 0.08, look, all, { bar: 0.045, thick: 0.034, grid: panes ?? (kind === 'half' ? [2, k < 0.62 ? 2 : 3] : kind === 'farm' ? [2, 3] : [1, 1]) });
       const c = (a + b) / 2; rails.slice(1).forEach((r, j) => {
         const p = rails[j] + (j ? 0.09 : 0.2), q = r - (j === rails.length - 2 ? 0.11 : 0.09); if (q > glass) return;
+        if (kind === 'farm') { const n = Math.max(3, Math.round((b - a - 2 * e) / 0.09)), l = (b - a - 2 * e) / n; for (let t = 0; t < n; t++) B(a + e + l * t + 0.002, a + e + l * (t + 1) - 0.002, p, q, 0.016); return; }
         B(c - 0.045, c + 0.045, p, q, 0.03); for (const [g, h] of [[a + e, c - 0.045], [c + 0.045, b - e]]) { B(g, h, p, q, 0.006); B(g + 0.035, h - 0.035, p + 0.035, q - 0.035, 0.018, look, 0, 0.012); } // a panel, raised in its middle
       });
-      B(c - 0.13, c + 0.13, y + H * (kind === 'panel' ? 0.42 : 0.43) - 0.02, y + H * (kind === 'panel' ? 0.42 : 0.43) + 0.02, 0.036, BRASS, 0.02, 0.003);
+      if (kind !== 'farm') B(c - 0.13, c + 0.13, y + H * (kind === 'panel' ? 0.42 : 0.43) - 0.02, y + H * (kind === 'panel' ? 0.42 : 0.43) + 0.02, 0.036, BRASS, 0.02, 0.003);
     }
     if (kind !== 'garage' || i === 0) { const h = y + Math.min(1.02, H * 0.5); B(lock - 0.02, lock + 0.02, h - 0.09, h + 0.09, 0.038, kind === 'boards' || kind === 'stable' ? IRON : BRASS, 0.02, 0.003); B(lock - (right ? 0.1 : 0.01), lock + (right ? 0.01 : 0.1), h + 0.015, h + 0.035, 0.075, kind === 'boards' || kind === 'stable' ? IRON : BRASS, 0.055, 0.006); }
   }
@@ -201,22 +202,54 @@ function glassWalls(m, f, o, { u0, u1, y0, deep, high, rise, lean, wall, look, f
   }
 }
 
-export function porch(m, f, o, { u0, u1, y0, deep = 1.4, high = 2.1, rise = 0.6, kind = 'gabled', wall, cover, look = PAINTS.white, door: where = 'front', leaf, doorLook, glazed, foot = 0.5, tiles, blind = false, trim = look }) {
+// Coping stones along the top of a gable that stands above its roof, in a frame that looks out of it (f, its face at o): from the ridge at [mid, top] down to `ends`, two
+// [u, y] of the roof's line at the walls. up: how far they stand above that line; wide: how far back they reach; kneel: the length of the flat stone at each foot.
+export function coping(m, f, o, { mid = 0, top, ends, up = 0.13, wide = 0.3, thick = 0.12, over = 0.04, long = 0.85, kneel = 0, look = STONE }) {
+  ends.forEach(([u, y], i) => {
+    const s = Math.sign(u - mid), run = Math.abs(u - mid) + over, fall = (top - y) / Math.abs(u - mid), n = m.level > 1 ? Math.max(1, Math.round(run / long)) : 1, slope = ([x, p, h]) => [x, p, top + up - Math.abs(x - mid) * fall + h];
+    for (let k = 0; k < n; k++) { const q = chance(k * 3.7 + i * 11 + top), tone = m.level > 2 ? 0.9 + 0.2 * q : 1; const a = mid + s * ((run * k) / n + (k ? 0.002 : 0)), b = mid + s * (run * (k + 1)) / n; block(m, f, Math.min(a, b), Math.max(a, b), o - wide, o + over, -thick, 0.004 * q, { ...look, color: look.color.map((c) => Math.min(255, c * tone)) }, { way: slope, back: true, c: 0.012 }); }
+    if (kneel && m.level > 0) block(m, f, Math.min(u - s * (kneel - over * 2), u + s * over * 2), Math.max(u - s * (kneel - over * 2), u + s * over * 2), o - wide, o + over * 0.7, y - 0.2, y + up - thick + 0.02, look, { back: true, c: 0.012 });
+  });
+}
+
+// A chimney breast on the outside of a wall: `w` wide and `deep` from the ground to y1, drawn in by slated shoulders to `neck` at y2, then a shaft that goes on up to y3,
+// reaching `into` the house above the roof. pot: 'cowl' (a clay pot under a round hood) or none; corners: the finish of its larger corner stones.
+export function breast(m, f, o, { u, w = 1.7, neck = 1.3, deep = 0.55, into = 0.35, y0, y1, y2, y3, look, corners, cope = STONE, slab = 0.16, pot = 'cowl', slates = { layer: LAYER.slate, color: lin(0x565a5f) } }) {
+  const a = w / 2, b = neck / 2, e = o + deep, flat = (pts, out, l = look) => m.flat(f, pts.map(([x, p, y]) => [u + x, p, y]), out, l);
+  flat([[-a, e, y0], [a, e, y0], [a, e, y1], [-a, e, y1]], [0, 1, 0]); flat([[-a, e, y1], [a, e, y1], [b, e, y2], [-b, e, y2]], [0, 1, 0]); flat([[-b, e, y2], [b, e, y2], [b, e, y3], [-b, e, y3]], [0, 1, 0]);
+  for (const s of [-1, 1]) { flat([[s * a, o, y0], [s * a, e, y0], [s * a, e, y1], [s * a, o, y1]], [s, 0, 0]); flat([[s * a, o, y1], [s * a, e, y1], [s * b, e, y2], [s * b, o, y2]], [s, 0, 1], slates); flat([[s * b, o - into, y2], [s * b, e, y2], [s * b, e, y3], [s * b, o - into, y3]], [s, 0, 0]); }
+  flat([[-b, o - into, y2], [b, o - into, y2], [b, o - into, y3], [-b, o - into, y3]], [0, -1, 0]);
+  block(m, f, u - b - 0.05, u + b + 0.05, o - into - 0.05, e + 0.05, y3, y3 + slab, cope, { c: 0.015, back: true }); if (m.level < 2) return;
+  if (m.level > 2) for (const s of [-1, 1]) block(m, f, 0, Math.hypot(a - b, y2 - y1) + 0.05, o, e + 0.03, 0, 0.018, slates, { way: ([l, p, h]) => { const d = Math.hypot(a - b, y2 - y1), c = (a - b) / d, t = (y2 - y1) / d; return [u + s * (a + 0.03 - l * c + h * t), p, y1 - 0.02 + l * t + h * c]; } }); // a slate laid on each shoulder
+  if (corners) for (const [h, p, q] of [[a, y0, y1 - 0.02], [b, y2 + 0.02, y3]]) for (let y = p, i = 0; y + 0.2 < q; i++) { const H = Math.min(q - y, 0.24 + 0.14 * chance(i * 5.1 + h)); for (const s of [-1, 1]) { const l = 0.2 + 0.2 * ((i + (s > 0)) % 2) + 0.06 * chance(i + h + s), g = 0.92 + 0.2 * chance(i * 3 + s), c = { ...corners, color: corners.color.map((v) => Math.min(255, v * g)) }; block(m, f, s > 0 ? u + h - l : u - h - 0.008, s > 0 ? u + h + 0.008 : u - h + l, e - 0.42 + 0.2 * ((i + (s > 0)) % 2), e + 0.008, y + 0.008, y + H - 0.008, c, { c: 0.012 }); } y += H; }
+  const O = o + (deep - into) / 2, y = y3 + slab; turned(m, f, u, O, [[0.22, y], [0.2, y + 0.03], [0.13, y + 0.07]], cope); if (pot !== 'cowl') return;
+  const clay = paint(0x7b4438, 0.8); turned(m, f, u, O, [[0.12, y + 0.05], [0.12, y + 0.17], [0.09, y + 0.18]], clay); turned(m, f, u, O, [[0.085, y + 0.17], [0.085, y + 0.24]], DARK); turned(m, f, u, O, [[0.09, y + 0.225], [0.18, y + 0.235], [0.17, y + 0.265], [0.07, y + 0.31], [0.05, y + 0.34]], clay);
+}
+
+// A bulkhead lamp on a wall at o: a black dome on a short arm, its glass under it. y: the top of the dome.
+export function lamp(m, f, u, o, y, look = PAINTS.black) {
+  if (m.level < 2) return;
+  block(m, f, u - 0.04, u + 0.04, o, o + 0.02, y - 0.13, y - 0.01, look); m.mesh.bar(f.at(u, o + 0.01, y - 0.05), f.at(u, o + 0.1, y - 0.03), 0.014, look, 6);
+  turned(m, f, u, o + 0.115, [[0.045, y - 0.23], [0.048, y - 0.15], [0.048, y - 0.075]], { ...PAINTS.cream, color: lin(0xcfccc0) }, { sides: 10 }); turned(m, f, u, o + 0.115, [[0.056, y - 0.09], [0.078, y - 0.08], [0.066, y - 0.035], [0.03, y - 0.005]], look, { sides: 12 });
+  if (m.level > 2) for (let i = 0; i < 4; i++) { const t = i * 1.571 + 0.78, [x, , z] = f.at(u, o + 0.115, 0), c = Math.cos(t) * 0.053, s = Math.sin(t) * 0.053; m.mesh.bar([x + c, y - 0.235, z + s], [x + c, y - 0.08, z + s], 0.004, look, 4); }
+}
+
+export function porch(m, f, o, { over = 0.12, surround, frame, wide = 0.92, u0, u1, y0, deep = 1.4, high = 2.1, rise = 0.6, kind = 'gabled', wall, cover, look = PAINTS.white, door: where = 'front', leaf, doorLook, glazed, foot = 0.5, tiles, blind = false, trim = look }) {
   const c = (u0 + u1) / 2, e = o + deep, y1 = y0 + high, B = (a, b, p, q, h, t, l = look) => block(m, f, a, b, p, q, h, t, l, { back: true, c: 0.006 }), closed = !glazed && (kind === 'gabled' || kind === 'lean');
   if (glazed) glassWalls(m, f, o, { u0, u1, y0, deep, high, rise, lean: kind === 'lean', wall, look, foot }, glazed);
   if (kind === 'open') for (const u of [u0 + 0.06, u1 - 0.06]) { B(u - 0.05, u + 0.05, e - 0.12, e - 0.02, y0, y1); B(u - 0.07, u + 0.07, e - 0.14, e, y0, y0 + 0.14, STONE); }
   if (kind === 'hood') for (const u of [u0 + 0.05, u1 - 0.05]) { B(u - 0.035, u + 0.035, o, o + 0.05, y1 - 0.65, y1); B(u - 0.035, u + 0.035, o, e - 0.05, y1 - 0.07, y1); m.mesh.bar(f.at(u, o + 0.04, y1 - 0.6), f.at(u, e - 0.12, y1 - 0.06), 0.035, look, 4); }
   if (closed) {
-    const sill = y0 + 0.85, side = (s, u) => f.across(u, o, s), W = Math.min(0.92, (u1 - u0) * 0.5), at = where === 'front' ? [c - W / 2, c + W / 2] : null, walls = (g, a, b, hole, top) => {
+    const sill = y0 + 0.85, side = (s, u) => f.across(u, o, s), W = Math.min(wide, (u1 - u0) * 0.5), at = where === 'front' ? [c - W / 2, c + W / 2] : null, walls = (g, a, b, hole, top) => {
       const holes = []; for (const [p, q] of hole ? [[a, hole[0]], [hole[1], b]] : [[a, b]]) if (!blind && q - p > 0.35) holes.push({ u0: p + 0.12, u1: q - 0.12, y0: sill, y1: y1 - 0.12, deep: 0.08, style: Math.max(1, Math.round((q - p - 0.24) / 0.62)) });
-      m.wall(g, { u0: a, u1: b, o: 0, y0: y0 - 0.5, top, look: wall, holes: [...holes, ...(hole ? [{ u0: hole[0], u1: hole[1], y0, y1: y0 + 2, deep: 0.08, style: 'door', leaf, paint: doorLook, sill: false }] : [])] });
+      m.wall(g, { u0: a, u1: b, o: 0, y0: y0 - 0.5, top, look: wall, holes: [...holes, ...(hole ? [{ u0: hole[0], u1: hole[1], y0, y1: y0 + 2, deep: surround ? 0.2 : 0.08, style: 'door', leaf, paint: doorLook, sill: false, surround, frame }] : [])] });
     };
     const front = new f.constructor(f.at(0, e, 0)[0], f.at(0, e, 0)[2], ...f.t), up = kind === 'lean' ? [[u0, y1], [u1, y1]] : [[u0, y1], [c, y1 + rise], [u1, y1]]; walls(front, u0, u1, at, up);
     const lean = (a) => (kind === 'lean' ? y1 + rise * (1 - a / deep) : y1); // a: out from the wall
     for (const [s, u] of [[1, u1], [-1, u0]]) { const g = side(s, u), sg = Math.sign((g.at(1, 0, 0)[0] - g.at(0, 0, 0)[0]) * f.n[0] + (g.at(1, 0, 0)[2] - g.at(0, 0, 0)[2]) * f.n[1]) || 1, [a, b] = sg > 0 ? [0, deep] : [-deep, 0]; walls(g, a, b, where === 'side' && s === 1 ? [(a + b) / 2 - 0.42, (a + b) / 2 + 0.42] : null, [[a, lean(Math.abs(a))], [b, lean(Math.abs(b))]]); }
   }
   // its roof
-  const T = 0.05, over = 0.12, tile = tiles ?? { layer: LAYER.concrete, color: lin(0x8c6a52) };
+  const T = 0.05, tile = tiles ?? { layer: LAYER.concrete, color: lin(0x8c6a52) };
   if (kind === 'lean') { const fall = rise / deep, q = (u, a, h) => [u, o + a, y1 + rise - a * fall + h]; m.flat(f, [q(u0 - over, 0, T), q(u1 + over, 0, T), q(u1 + over, deep + over, T), q(u0 - over, deep + over, T)], [0, fall, 1], cover); m.flat(f, [q(u0 - over, 0, 0), q(u1 + over, 0, 0), q(u1 + over, deep + over, 0), q(u0 - over, deep + over, 0)], [0, 0, -1], DARK); slateEdge(m, f, u0 - over, u1 + over, e + over, y1 - over * fall + T, fall, cover); for (const u of [u0 - over, u1 + over - 0.03]) block(m, f, u, u + 0.03, 0, deep + over, -0.1, T - 0.012, look, { c: 0.004, back: true, way: ([a, p, h]) => [a, o + p, y1 + rise - p * fall + h] }); return; }
   const g = f.across(c, e + over, 1), sg = Math.sign((g.at(1, 0, 0)[0] - g.at(0, 0, 0)[0]) * f.n[0] + (g.at(1, 0, 0)[2] - g.at(0, 0, 0)[2]) * f.n[1]) || 1, L = deep + over, [a, b] = sg > 0 ? [-L, 0] : [0, L], half = c - u0 + over, fall = rise / (c - u0), top = y1 + rise + T;
   for (const s of [1, -1]) {

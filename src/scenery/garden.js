@@ -175,6 +175,37 @@ const THINGS = {
       for (const u of [-0.12, 0, 0.12]) { const [lx, lz] = at(0.21, u); m.box({ x: lx, z: lz, a, l: 0.025, w: 0.06, y0: y + 0.45, y1: y + 0.85, ...WOOD }); }
     }
   },
+  // A long table with three teak chairs a side, round the pole of a square canvas parasol (P1391). turn: the way it runs.
+  dining(m, x, y, z, size, turn, fine) {
+    const teak = { layer: LAYER.boards, color: lin(0xa06a3c) }, canvas = { layer: LAYER.render, color: lin(0xe6e0d0) }, c = Math.cos(turn), s = Math.sin(turn), at = (u, v) => [x + c * u - s * v, z + s * u + c * v], box = (u, v, l, w, lo, hi, look = teak) => { const [px, pz] = at(u, v); m.box({ x: px, z: pz, a: turn, l, w, y0: y + lo, y1: y + hi, ...look }); };
+    const L = size, half = L / 2; box(0, 0, L, 0.9, 0.7, 0.74); if (fine) { for (const u of [-1, 1]) for (const v of [-1, 1]) box(u * (half - 0.08), v * 0.38, 0.07, 0.07, -0.05, 0.7); box(0, 0.4, L - 0.2, 0.03, 0.62, 0.7); box(0, -0.4, L - 0.2, 0.03, 0.62, 0.7); }
+    const chair = (u, v, du, dv) => { // sits at u, v with its back towards du, dv
+      const p = (a, b) => [u + du * a - dv * b, v + dv * a + du * b], part = (a, b, l, w, lo, hi) => { const [q, r] = p(a, b); box(q, r, du ? l : w, du ? w : l, lo, hi); };
+      part(0, 0, 0.46, 0.5, 0.41, 0.45);
+      for (const b of [-0.23, 0.23]) { part(-0.2, b, 0.045, 0.045, -0.05, 0.63); part(0.22, b, 0.045, 0.045, -0.05, 0.87); part(0, b, 0.46, 0.055, 0.62, 0.645); }
+      for (let i = 0; i < 4; i++) part(0.22, 0, 0.022, 0.42, 0.5 + i * 0.095, 0.58 + i * 0.095);
+    };
+    if (fine) for (const u of [-0.52, 0.12]) for (const v of [-1, 1]) chair(u, v * 0.72, 0, v); if (fine) { chair(-half - 0.3, 0.05, -1, 0); chair(half + 0.3, -0.05, 1, 0); }
+    m.bar([x, y - 0.05, z], [x, y + 2.75, z], 0.024, teak, 6); m.lathe({ x, z, sides: 10, rings: [[0.25, y - 0.05], [0.25, y + 0.05], [0.05, y + 0.07]], layer: LAYER.concrete, color: lin(0x4a4744) });
+    const n = 8, rim = (i, k, h) => { const a = ((i + 0.5) / n) * 6.2832, r = 1.62 * k * (i % 2 ? 1 : 1), [px, pz] = at(Math.cos(a) * r, Math.sin(a) * r); return [px, y + h, pz]; };
+    for (let i = 0; i < n; i++) { for (const [p, q] of [[[1, 2.05], [0.32, 2.5]], [[0.36, 2.56], [0, 2.72]]]) { const f = q[0] ? [rim(i + 1, ...p), rim(i, ...p), rim(i, ...q), rim(i + 1, ...q)] : [rim(i + 1, ...p), rim(i, ...p), rim(i, ...q)]; m.poly(f, canvas); m.poly(f.slice().reverse(), { ...canvas, color: lin(0xb9b2a2) }); } if (fine) m.bar(rim(i, 1, 2.05), rim(i, 0.05, 2.62), 0.01, teak, 4); }
+  },
+  // A folding deckchair: a wooden frame and a sling of cloth. turn: the way its sitter looks.
+  deckchair(m, x, y, z, size, turn, fine) {
+    if (!fine) return; // too thin to be seen from further off
+    const wood = { layer: LAYER.boards, color: lin(0xc79a62) }, cloth = { layer: LAYER.render, color: lin(0xb59a8a) }, c = Math.cos(turn), s = Math.sin(turn), P = (u, v, h) => [x + c * u - s * v, y + h, z + s * u + c * v];
+    for (const v of [-0.28, 0.28]) { m.bar(P(0.55, v, 0.36), P(-0.62, v * 0.96, -0.02), 0.018, wood, 4); m.bar(P(-0.45, v, 0.98), P(0.5, v, -0.02), 0.02, wood, 4); m.bar(P(-0.28, v, 0.8), P(-0.55, v, 0.02), 0.013, wood, 4); }
+    m.bar(P(-0.45, -0.3, 0.98), P(-0.45, 0.3, 0.98), 0.018, wood, 4); m.bar(P(0.55, -0.3, 0.36), P(0.55, 0.3, 0.36), 0.018, wood, 4); m.bar(P(0.48, -0.28, 0), P(0.48, 0.28, 0), 0.014, wood, 4);
+    const line = [[-0.45, 0.98], [-0.33, 0.7], [-0.2, 0.45], [-0.04, 0.3], [0.15, 0.25], [0.36, 0.28], [0.55, 0.36]]; for (let i = 1; i < line.length; i++) { const [a, p] = line[i - 1], [b, q] = line[i], f = [P(a, -0.24, p), P(a, 0.24, p), P(b, 0.24, q), P(b, -0.24, q)]; m.poly(f, cloth); m.poly(f.reverse(), cloth); }
+  },
+  // A garden seat of weathered teak, `size` long (P1390). turn: the way its sitter looks.
+  seat(m, x, y, z, size, turn, fine) {
+    if (!fine) return;
+    const grey = { layer: LAYER.boards, color: lin(0xa39a8a) }, c = Math.cos(turn), s = Math.sin(turn), h = size / 2, box = (u, v, l, w, lo, hi) => m.box({ x: x + c * u - s * v, z: z + s * u + c * v, a: turn, l, w, y0: y + lo, y1: y + hi, ...grey });
+    for (let i = 0; i < 4; i++) box(-0.18 + i * 0.12, 0, 0.1, size, 0.4, 0.425); box(-0.27, 0, 0.035, size, 0.82, 0.9); box(-0.27, 0, 0.035, size, 0.45, 0.51);
+    for (const v of [-h + 0.03, h - 0.03]) { box(-0.27, v, 0.055, 0.055, -0.05, 0.9); box(0.22, v, 0.055, 0.055, -0.05, 0.62); box(-0.01, v, 0.56, 0.065, 0.62, 0.65); box(-0.02, v, 0.46, 0.04, 0.33, 0.4); }
+    const n = Math.round(size / 0.1); for (let i = 1; i < n; i++) box(-0.27, -h + (size * i) / n, 0.016, 0.045, 0.51, 0.82);
+  },
   lounger(m, x, y, z, size, a, fine) {
     const c = Math.cos(a), s = Math.sin(a), P = (u, v, h) => [x + c * u - s * v, y + h, z + s * u + c * v];
     for (const [u0, h0, u1, h1] of [[-0.95, 0.32, 0.25, 0.32], [0.25, 0.32, 0.85, 0.75]]) for (let i = 0, n = fine ? 6 : 1; i < n; i++) { const g = fine ? 0.82 : 1, k0 = i / n, k1 = (i + g) / n, q = (k) => [u0 + (u1 - u0) * k, h0 + (h1 - h0) * k]; const [a0, b0] = q(k0), [a1, b1] = q(k1); m.blade([P(a0, -0.3, b0), P(a0, 0.3, b0), P(a1, 0.3, b1), P(a1, -0.3, b1)], [0, 1, 0], WHITE); }
@@ -208,10 +239,11 @@ const THINGS = {
 
 const CROPS = new Set(['beet', 'potato', 'marigold']); // a field of them: from afar every third plant, larger
 export function plant(mesh, rows, level, bare = false) { // bare: these rows are not in gardens.gen.js, so nothing else puts leaves on them
-  const fine = level > 1; let n = 0;
+  const fine = level > 1; let n = 0, straps = 0;
   for (const [kind, x, z, y, big, turn, up] of rows) {
     const thin = !fine && CROPS.has(kind), size = thin ? Math.min(big * 1.4, 0.78) : big;
     if (thin && n++ % 3) continue;
+    if (!fine && kind === 'agapanthus' && straps++ % 2) continue; // from afar every other clump
     if (CLUTTER[kind]) { if (fine || BIG.has(kind)) CLUTTER[kind](mesh, x, y, z, size, turn, fine); }
     else if (THINGS[kind]) THINGS[kind](mesh, x, y, z, size, turn, fine);
     else if (kind === 'bush' && fine && !bare) PLANTS.bush(mesh, x, y + (up ?? 0) + size * 0.06, z, size * 0.55, rand(x * 3.1 + z * 7.7) * 50, true);

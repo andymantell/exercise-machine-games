@@ -68,12 +68,18 @@ export class Maker {
     for (const h of holes) this.opening(f, o, h, look);
   }
 
-  opening(f, o, { u0, u1, y0, y1, style = 'cross', deep = 0.13, sill = true, lintel = null, ...more }, look) {
+  opening(f, o, { u0, u1, y0, y1, style = 'cross', deep = 0.13, sill = true, lintel = null, surround = null, ...more }, look) { // surround: { look, w, sill }: a flat band of stone round it on every side, and a thicker stone under it
     const back = o - deep;
     this.flat(f, [[u0, o, y0], [u0, back, y0], [u0, back, y1], [u0, o, y1]], [1, 0, 0], look);
     this.flat(f, [[u1, o, y0], [u1, back, y0], [u1, back, y1], [u1, o, y1]], [-1, 0, 0], look);
     this.flat(f, [[u0, o, y1], [u1, o, y1], [u1, back, y1], [u0, back, y1]], [0, 0, -1], look);
     this.flat(f, [[u0, o, y0], [u1, o, y0], [u1, back, y0], [u0, back, y0]], [0, 0, 1], LOOK.coping);
+    if (surround) {
+      const { look: band, w = 0.2, sill: ledge = sill } = surround, p = o + 0.008, foot = y0 - (ledge ? 0.14 : 0), b = (a, c, y, z) => (this.level > 2 ? kit.block(this, f, a, c, o - 0.05, p, y, z, band, { c: 0.006 }) : this.flat(f, [[a, p, y], [c, p, y], [c, p, z], [a, p, z]], [0, 1, 0], band));
+      b(u0 - w, u0, y0, y1); b(u1, u1 + w, y0, y1); b(u0 - w, u1 + w, y1, y1 + w); if (ledge && this.level > 0) this.box(f, u0 - w - 0.02, u1 + w + 0.02, o - 0.05, o + 0.07, foot, y0, band, { under: true });
+      for (const [u, s] of [[u0, 1], [u1, -1]]) this.flat(f, [[u + s * 0.002, p, y0], [u + s * 0.002, back, y0], [u + s * 0.002, back, y1], [u + s * 0.002, p, y1]], [s, 0, 0], band); this.flat(f, [[u0, p, y1 - 0.002], [u1, p, y1 - 0.002], [u1, back, y1 - 0.002], [u0, back, y1 - 0.002]], [0, 0, -1], band);
+      sill = false;
+    }
     if (this.level > 1 && sill) this.box(f, u0 - 0.06, u1 + 0.06, o - 0.02, o + 0.06, y0 - 0.09, y0, LOOK.coping, { under: true });
     if (this.level > 1 && lintel) this.box(f, u0 - 0.16, u1 + 0.16, o - 0.02, o + 0.012, y1, y1 + 0.24, lintel, { under: true });
     this.window(f, back, { ...more, u0, u1, y0, y1, style });
@@ -82,7 +88,7 @@ export class Maker {
   // Glass and its frame, standing at o. Styles: cross (two lights with a bar across), pair, tall (one light with a bar), one, door, a number of
   // equal lights, or { split: where the uprights stand (0..1), vent: where each light has a bar (0..1 up, 0 for none), grid: [across, up] small panes }.
   window(f, o, { u0, u1, y0, y1, style = 'cross', frame = 0.065, look = LOOK.white, ...more }) {
-    if (style === 'door' && this.level > 1) { this.door(f, o, { u0, u1, y0, y1, kind: more.leaf, look: more.paint, step: more.step, panes: more.panes }); return; }
+    if (style === 'door' && this.level > 1) { this.door(f, o, { u0, u1, y0, y1, kind: more.leaf, look: more.paint, step: more.step, panes: more.panes, leaves: more.leaves, ...(typeof frame === 'object' && { frame }) }); return; }
     if (more.paint) look = more.paint;
     if (this.level > 2) { kit.window(this, f, o, { ...more, u0, u1, y0, y1, style, frame, look }); return; }
     const own = typeof style === 'object', lights = own ? style.split.length + 1 : typeof style === 'number' ? style : { cross: 2, pair: 2, tall: 1, one: 1, door: 2 }[style], bar = style === 'cross' || style === 'tall' ? y0 + (y1 - y0) * 0.6 : 0;
@@ -109,23 +115,29 @@ export class Maker {
     if (this.level > 2) { kit.door(this, f, o, d); return; }
     const { u0, u1, y0, y1, look = kit.doorPaint(f, u0, y0) } = d, w = 0.05, q = (a, b, c, e, h, l) => this.flat(f, [[a, h, c], [b, h, c], [b, h, e], [a, h, e]], [0, 1, 0], l);
     q(u0, u1, y0, y1, o, kit.PAINTS.white); q(u0 + w, u1 - w, y0, y1 - w, o + 0.012, look);
-    if (d.kind === 'glazed' || d.kind === 'half') q(u0 + 0.15, u1 - 0.15, y0 + (d.kind === 'half' ? 1.05 : 0.3), y1 - 0.16, o + 0.02, { ...GLASS, open: PANE, door: 1, seed: 90, face: [u1 - u0, y1 - y0], uv: (p) => [(p[0] - f.x) * f.t[0] + (p[2] - f.z) * f.t[1] - u0, p[1] - y0] });
+    if (d.kind === 'glazed' || d.kind === 'half' || d.kind === 'farm') q(u0 + 0.15, u1 - 0.15, y0 + (d.kind === 'glazed' ? 0.3 : 1.05), y1 - 0.16, o + 0.02, { ...GLASS, open: PANE, door: 1, seed: 90, face: [u1 - u0, y1 - y0], uv: (p) => [(p[0] - f.x) * f.t[0] + (p[2] - f.z) * f.t[1] - u0, p[1] - y0] });
   }
 
   porch(f, o, p) { kit.porch(this, f, o, p); }
+  coping(f, o, p) { kit.coping(this, f, o, p); }
+  breast(f, o, p) { kit.breast(this, f, o, p); }
+  lamp(f, u, o, y, look) { kit.lamp(this, f, u, o, y, look); }
 
   // A window standing up out of a roof, its face at o, with its own little roof running back `into` the slope: gabled when `peak`, else flat.
-  dormer(f, o, { u0, u1, y0, y1, peak = 0, into = 2.5, wide = 0.22, style = 2, look = LOOK.white, cheeks = look, cover = COVERS.slate, foot = 0.9 }) {
+  dormer(f, o, { u0, u1, y0, y1, peak = 0, into = 2.5, wide = 0.22, style = 2, look = LOOK.white, cheeks = look, cover = COVERS.slate, foot = 0.9, trim = look, lip = 0.12, over = 0.1, seams = false, ridge = null, ...more }) { // trim: the boards up its gable; lip, over: how far its roof stands out at the sides and before; seams: rolls in sheet lead
     const a = u0 - wide, b = u1 + wide, m = (u0 + u1) / 2, y = y1 + 0.16;
-    this.wall(f, { u0: a, u1: b, o, y0: y0 - foot, top: peak ? [[a, y], [m, y + peak], [b, y]] : [[a, y], [b, y]], look, holes: [{ u0, u1, y0, y1, style, deep: 0.07 }] });
+    this.wall(f, { u0: a, u1: b, o, y0: y0 - foot, top: peak ? [[a, y], [m, y + peak], [b, y]] : [[a, y], [b, y]], look, holes: [{ deep: 0.07, ...more, u0, u1, y0, y1, style }] });
     for (const [s, u] of [[-1, a], [1, b]]) this.flat(f, [[u, o, y0 - foot], [u, o - into, y0 - foot], [u, o - into, y], [u, o, y]], [s, 0, 0], cheeks);
     if (!peak) { this.box(f, a - 0.08, b + 0.08, o - into, o + 0.12, y - 0.02, y + 0.12, look, { under: true }); return; }
-    const lip = 0.12, fall = peak / (m - a);
+    const fall = peak / (m - a);
+    if (seams && this.level > 1) { const roll = (p, q) => this.mesh.bar(f.at(...p), f.at(...q), 0.014, cheeks, 6); roll([m, o, y1 + 0.08], [m, o, y + peak - 0.05]); for (const u of [a, b]) for (let d = 0.02; d < into * 0.75; d += 0.6) roll([u, o - d, y0 - foot], [u, o - d, y]); }
+    if (ridge && this.level > 1) this.mesh.bar(f.at(m, o + over, y + peak + 0.06), f.at(m, o - into, y + peak + 0.06), 0.035, ridge, 8);
+    if (trim !== look) for (const [s, u] of [[-1, a - lip], [1, b + lip]]) this.flat(f, [[m, o + over, y + peak - 0.02], [m, o - into, y + peak - 0.02], [u, o - into, y - lip * fall - 0.02], [u, o + over, y - lip * fall - 0.02]], [-s * fall, 0, -1], trim); // the underside
     for (const [s, u] of [[-1, a - lip], [1, b + lip]]) {
       const e = y - lip * fall;
-      this.flat(f, [[m, o + 0.1, y + peak + 0.06], [m, o - into, y + peak + 0.06], [u, o - into, e + 0.06], [u, o + 0.1, e + 0.06]], [s * fall, 0, 1], cover);
-      if (this.level > 2) { kit.block(this, f, 0, Math.abs(u - m), o + 0.075, o + 0.1, -0.1, 0.045, look, { back: true, way: ([a, p, h]) => [m + s * a, p, y + peak - a * fall + h] }); continue; }
-      this.flat(f, [[m, o + 0.1, y + peak - 0.08], [m, o + 0.1, y + peak + 0.06], [u, o + 0.1, e + 0.06], [u, o + 0.1, e - 0.08]], [0, 1, 0], look);
+      this.flat(f, [[m, o + over, y + peak + 0.06], [m, o - into, y + peak + 0.06], [u, o - into, e + 0.06], [u, o + over, e + 0.06]], [s * fall, 0, 1], cover);
+      if (this.level > 2) { kit.block(this, f, 0, Math.abs(u - m), o + 0.075, o + over, trim === look ? -0.1 : -0.15, 0.045, trim, { back: true, way: ([a, p, h]) => [m + s * a, p, y + peak - a * fall + h] }); continue; }
+      this.flat(f, [[m, o + over, y + peak - 0.08], [m, o + over, y + peak + 0.06], [u, o + over, e + 0.06], [u, o + over, e - 0.08]], [0, 1, 0], trim);
     }
   }
 
@@ -251,13 +263,14 @@ export class Maker {
   }
 
   // A window lying in a slope that falls from [mid, ridge] to [o, y]: a dark frame standing out of the slates, plain glass in it, and grey flashing round it.
-  skylight(f, { u0, u1, mid, ridge, o, y, from, to }) {
+  skylight(f, { u0, u1, mid, ridge, o, y, from, to, bar = false }) {
     const long = Math.hypot(o - mid, y - ridge), up = [(ridge - y) / long * Math.sign(o - mid), Math.abs(o - mid) / long], out = [0, up[0], up[1]];
     const at = (u, k, h) => [u, mid + (o - mid) * k + up[0] * h, ridge + (y - ridge) * k + up[1] * h], w = 0.07, e = w / long;
     const lying = (a, b, k, l, h, look) => this.flat(f, [at(a, k, h), at(b, k, h), at(b, l, h), at(a, l, h)], out, look);
     lying(u0 - 0.1, u1 + 0.1, from - 0.07 / long, to + 0.16 / long, 0.1, LOOK.lead);
     for (const [a, b, k, l] of [[u0, u1, from, from + e], [u0, u1, to - e, to], [u0, u0 + w, from + e, to - e], [u1 - w, u1, from + e, to - e]]) lying(a, b, k, l, 0.2, SASH);
     for (const [p, q, way] of [[[u0, from], [u1, from], [0, -(o - mid), ridge - y]], [[u0, to], [u1, to], [0, o - mid, y - ridge]], [[u0, from], [u0, to], [-1, 0, 0]], [[u1, from], [u1, to], [1, 0, 0]]]) this.flat(f, [at(...p, 0.05), at(...q, 0.05), at(...q, 0.2), at(...p, 0.2)], way, SASH);
+    if (bar) lying((u0 + u1) / 2 - 0.018, (u0 + u1) / 2 + 0.018, from + e, to - e, 0.185, SASH);
     lying(u0 + w, u1 - w, from + e, to - e, 0.17, { ...GLASS, open: PANE, door: 0, seed: 3, face: [0.6, 1], uv: () => [0.3, 0] }); // too narrow, as the paint is told, for curtains (material.js): they would cover it all with folds
   }
 }
