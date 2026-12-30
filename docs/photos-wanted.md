@@ -191,7 +191,7 @@ buildings. This table is written from it by `tools/photomap/report.mjs`, not by 
 | Porthmellon | St Mary's | 54 of 60 | 0 |  |
 | The Garrison | St Mary's | 45 of 100 | 0 |  |
 | Bryher church and the south | Bryher | 7 of 24 | 1 |  |
-| The Pool and Hell Bay, Bryher | Bryher | 6 of 32 | 0 |  |
+| The Pool and Hell Bay, Bryher | Bryher | 7 of 32 | 0 |  |
 | Tresco Abbey and the gardens | Tresco | 5 of 7 | 0 | I8 |
 | Abbey Farm shore, Tresco | Tresco | 24 of 24 | 0 |  |
 | Lower Town and Periglis, St Agnes | St Agnes | 7 of 20 | 0 |  |
