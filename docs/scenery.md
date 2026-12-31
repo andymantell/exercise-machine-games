@@ -291,8 +291,8 @@ Porthcressa promenade wall, wooden steps to the beach, a run of pastel cottages 
 
 ## How the built things are drawn
 
-`stream.js` keeps the whole of Scilly in squares of 1 km at the far level, and swaps each for its 250 m squares at the plain level when a metre there is more than about a pixel
-(from 700 m to 6 km, by the screen's height and the lens). A worker builds them (`squares-worker.js`), so the frame never waits. Field walls come within 2.2 km.
+`stream.js` keeps the whole of Scilly in squares of 1 km at the far level, and swaps each for its 250 m squares when a metre there is more than about a pixel
+(from 700 m to 6 km, by the screen's height and the lens): at the light level, which leaves out what is narrower than 25 cm and draws a garden as lumps of colour, then at the plain one where 25 cm is more than a pixel. A worker builds them (`squares-worker.js`), so the frame never waits. Field walls come within 2.2 km.
 Round the eye those give way to squares of 62.5 m, in detail where 10 cm is more than a pixel.
 `addBuilding(mesh, b, level)`: 0 has no dormers, chimneys or openings read off photographs, 1 has everything known, drawn flat, and 2 is the detail: windows and doors from
 `fronts.json` stand 12 cm in from the wall (**judged**, no photograph gives the depth). A new `ctx.year` rebuilds the lot and swaps it in whole.

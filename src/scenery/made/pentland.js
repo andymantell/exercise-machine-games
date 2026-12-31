@@ -68,7 +68,7 @@ export function pentland(m) {
   m.box(f, 17.4, 18.5, -1.05, -0.4, 11.3, 13.2, S, { back: true }); m.box(f, 17.34, 18.56, -1.11, -0.34, 13.42, 13.54, COPE, { back: true, under: true }); for (const u of [17.4, 17.77, 18.14, 18.4]) m.box(f, u, u + 0.12, -1.02, -0.42, 13.2, 13.42, S, { back: true });
 
   // the pavement and its kerb, the yellow line, two tubs by the bay and one by the bed, which is thick with lily turf
-  if (m.level < 1) return;
+  if (m.level === 0) return;
   const flat = new Frame(0, 0, 1, 0), P = (u, o, y) => { const [x, , z] = f.at(u, o, 0); return [x, z, y]; }, edge = (u) => 2.25 - 0.14 * (Math.max(3, u) - 4.1) * (u < 11.3 ? 1 : 0.45) - (u < 11.3 ? 0 : 0.55), N = fine ? 17 : 1;
   for (let i = 0; i < N; i++) {
     const a = (L * i) / N, b = (L * (i + 1)) / N, [c, d] = [walk(a), walk(b)], [g, h] = [edge(a), edge(b)], k = KERB[i % 3];

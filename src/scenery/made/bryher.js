@@ -74,7 +74,7 @@ function chafford(m) {
   m.wall(S.back(0, 0), { u0: -B - nl, u1: -B, o: -l0, y0: 12.9, top: [[-B - nl, a1], [-B, a0]], look: WHITE, holes: [{ u0: -B - 1.6, u1: -B - 0.75, y0: 13.35, y1: half - 0.42, style: 'door', leaf: 'stable', paint: SLATY, sill: false }] });
 
   // the terrace of flags before the garden room, a low wall of boulders at its edge, and the things kept there
-  if (m.level < 1) return;
+  if (m.level === 0) return;
   const y0 = 13.72, edge = [[gs, -0.6], [gs, 6.35], [-0.3, 6.75], [-1.35, 7.3], [-1.95, 6.95], [-2.0, 6.2], [-2.75, 5.0], [-3.1, 3.6], [-3.1, -0.6]]; m.flat(S, edge.map(([s, e]) => [s, e, y0]), [0, 0, 1], FLAGS); m.flat(S, [[gs, 5.31, y0 + 0.004], [3.5, 5.31, y0 + 0.004], [3.5, 7.0, y0 + 0.004], [gs, 6.35, y0 + 0.004]], [0, 0, 1], FLAGS);
   for (let i = 0; i < edge.length; i++) { const [a, b] = edge[i], [k, q] = edge[(i + 1) % edge.length], du = k - a, dv = q - b; m.flat(S, [[a, b, y0 - 0.7], [k, q, y0 - 0.7], [k, q, y0], [a, b, y0]], [dv, -du, 0], STONE); }
   if (fine) { // stones: along the terrace's edge, a second course over the first; then the great boulder below it with small ones on either side. [s, e, foot, long, wide, high]

@@ -57,13 +57,13 @@ export class Maker {
   // A wall from u0 to u1 at o, from y0 up to `top`, a line of [u, y] from left to right, with holes for its windows:
   // { u0, u1, y0, y1, style, sill, lintel, deep }. `look` is the wall's finish.
   wall(f, { u0, u1, o = 0, y0, top, look, holes = [] }) {
-    const roof = (u) => { for (let i = 1; i < top.length; i++) if (u <= top[i][0] + 1e-6) { const [a, p] = top[i - 1], [b, q] = top[i]; return p + ((q - p) * (u - a)) / (b - a || 1); } return top.at(-1)[1]; };
+    const face = { ...look, whole: true }, roof = (u) => { for (let i = 1; i < top.length; i++) if (u <= top[i][0] + 1e-6) { const [a, p] = top[i - 1], [b, q] = top[i]; return p + ((q - p) * (u - a)) / (b - a || 1); } return top.at(-1)[1]; };
     const us = [...new Set([u0, u1, ...top.map((t) => t[0]), ...holes.flatMap((h) => [h.u0, h.u1])].filter((u) => u >= u0 && u <= u1))].sort((a, b) => a - b);
     for (let i = 1; i < us.length; i++) {
       const a = us[i - 1], b = us[i], mid = (a + b) / 2, cut = holes.filter((h) => h.u0 < mid && h.u1 > mid).sort((p, q) => p.y0 - q.y0); let y = y0;
       if (b - a < 1e-4) continue;
-      for (const h of cut) { if (h.y0 > y + 1e-3) this.flat(f, [[a, o, y], [b, o, y], [b, o, h.y0], [a, o, h.y0]], [0, 1, 0], look); y = h.y1; }
-      this.flat(f, [[a, o, y], [b, o, y], [b, o, roof(b - 1e-6)], [a, o, roof(a + 1e-6)]], [0, 1, 0], look);
+      for (const h of cut) { if (h.y0 > y + 1e-3) this.flat(f, [[a, o, y], [b, o, y], [b, o, h.y0], [a, o, h.y0]], [0, 1, 0], face); y = h.y1; }
+      this.flat(f, [[a, o, y], [b, o, y], [b, o, roof(b - 1e-6)], [a, o, roof(a + 1e-6)]], [0, 1, 0], face);
     }
     for (const h of holes) this.opening(f, o, h, look);
   }
@@ -92,7 +92,7 @@ export class Maker {
     if (more.paint) look = more.paint;
     if (this.level > 2) { kit.window(this, f, o, { ...more, u0, u1, y0, y1, style, frame, look }); return; }
     const own = typeof style === 'object', lights = own ? style.split.length + 1 : typeof style === 'number' ? style : { cross: 2, pair: 2, tall: 1, one: 1, door: 2 }[style], bar = style === 'cross' || style === 'tall' ? y0 + (y1 - y0) * 0.6 : 0;
-    const pane = (kind, door) => ({ ...GLASS, open: kind, door, seed: Math.abs(Math.round(u0 * 7 + y0 * 13)) & 255, face: [u1 - u0, y1 - y0], uv: (p) => [(p[0] - f.x) * f.t[0] + (p[2] - f.z) * f.t[1] - u0, p[1] - y0] });
+    const pane = (kind, door) => ({ ...GLASS, whole: true, open: kind, door, seed: Math.abs(Math.round(u0 * 7 + y0 * 13)) & 255, face: [u1 - u0, y1 - y0], uv: (p) => [(p[0] - f.x) * f.t[0] + (p[2] - f.z) * f.t[1] - u0, p[1] - y0] });
     const quad = [[u0, o, y0], [u1, o, y0], [u1, o, y1], [u0, o, y1]];
     if (this.level < 2) { this.flat(f, quad, [0, 1, 0], pane(PAINTED, (bar ? 10 : 0) + lights)); return; }
     this.flat(f, quad, [0, 1, 0], pane(PANE, style === 'door' ? 1 : 0));
@@ -154,7 +154,7 @@ export class Maker {
       if (cover.stain && this.level > 1) { // a cover whose colour changes from place to place, `stain`: point => colour, is drawn in squares of about 0.7 m, for colours are kept at corners
         const across = Math.ceil((u1 - u0) / 0.7), down = Math.ceil(Math.abs(o - mid) / 0.6), on = (i, j) => { const [a, b, c, d] = slope, h = i / across, v = j / down; return a.map((_, k) => (a[k] * (1 - h) + b[k] * h) * (1 - v) + (d[k] * (1 - h) + c[k] * h) * v); };
         for (let i = 0; i < across; i++) for (let j = 0; j < down; j++) this.flat(f, [on(i, j), on(i + 1, j), on(i + 1, j + 1), on(i, j + 1)], [0, s * fall, 1], { ...cover, color: cover.stain });
-      } else this.flat(f, slope, [0, s * fall, 1], cover);
+      } else this.flat(f, slope, [0, s * fall, 1], { ...cover, whole: true });
       this.flat(f, [[u0, o, y], [u1, o, y], [u1, o, y + T], [u0, o, y + T]], [0, s, 0], LOOK.black);
       this.flat(f, [[u0, o, y], [u1, o, y], [u1, end[0], end[1] - 0.02], [u0, end[0], end[1] - 0.02]], [0, 0, -1], LOOK.black);
       if (fine) { if (gutter) kit.gutter(this, f, u0, u1, o, y + 0.02, spout, s); if (cover.layer === LAYER.slate) kit.slateEdge(this, f, u0, u1, o, y + T, fall, cover, { way: s }); }

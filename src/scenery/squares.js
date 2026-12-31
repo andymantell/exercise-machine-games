@@ -8,7 +8,8 @@ import { addQuays, quaysOf } from './quays.js';
 import { addWall } from './walls.js';
 
 export const CLOSE = 62.5, NEAR = 250, WIDE = 1000; // m: a side of the squares things are built in: beside the eye, near it, and far off
-export const FAR = 0, PLAIN = 1, DETAIL = 2, FINE = 3; // levels of detail (addBuilding)
+export const FAR = 0, LIGHT = 0.5, PLAIN = 1, DETAIL = 2, FINE = 3; // levels of detail (addBuilding)
+export const LEAST = { [LIGHT]: 0.25, [PLAIN]: 0.1 }; // m: a level leaves out every face narrower than this, so it is for where this is a pixel or less (stream.js)
 
 const keyOf = (x, z, side) => `${Math.floor(x / side)},${Math.floor(z / side)}`;
 const sort = (list, side, at) => { const m = new Map(); for (const o of list) { const k = keyOf(...at(o), side); if (!m.has(k)) m.set(k, []); m.get(k).push(o); } return m; };
@@ -44,7 +45,7 @@ export class Squares {
 
   // kind 'built' or 'field'
   build({ kind, key, side, level, year }) {
-    const m = new Mesh();
+    const m = new Mesh(LEAST[level]);
     if (kind === 'field') for (const w of this.fields.get(key) ?? []) addWall(m, w);
     else {
       append(m, this.special(side, year).get(key));
