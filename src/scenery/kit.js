@@ -435,7 +435,7 @@ export function moulding(m, f, plan, line, look) {
 }
 const lid = (m, f, plan, g, y, look, up = 1) => m.flat(f, outset(plan, g).map(([u, o]) => [u, o, y]), [0, 0, up], look);
 const CROWN = [[0.012, -0.25], [0.012, -0.16], [0.03, -0.155], [0.03, -0.105], [0.055, -0.1], [0.065, -0.075], [0.1, -0.045], [0.115, -0.03], [0.115, 0]]; // a cornice, down from its top
-function dentils(m, f, plan, g, y0, y1, look, { pitch = 0.062, out = 0.022 } = {}) { // a row of small square teeth under a cornice
+export function dentils(m, f, plan, g, y0, y1, look, { pitch = 0.062, out = 0.022 } = {}) { // a row of small square teeth under a cornice
   const P = outset(plan, g);
   for (let k = 1; k < P.length; k++) {
     const [a, p] = P[k - 1], [b, q] = P[k], L = Math.hypot(b - a, q - p), t = [(b - a) / L, (q - p) / L], n = [-t[1], t[0]], N = Math.floor(L / pitch), at = (l, o, y) => [a + t[0] * l + n[0] * o, p + t[1] * l + n[1] * o, y];

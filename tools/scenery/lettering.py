@@ -54,6 +54,8 @@ SIGNS = {
     "neap tide": ("NEAP TIDE", "libre-baskerville", 400, 0.95, 0.05, 0.05, 0.012),
     "appletree": ("Appletree", "open-sans", 700, 1.0, 0.03, 0, 0),  # white on a small slate; its typeface is a guess, and a second, smaller line cannot be read (P1481)
     "smugglers ride": ("Smugglers Ride", "tinos", 400, 0.98, 0.03, 0.03, 0.006),  # white on slate at its corner (P1410, P1420)
+    "sandpiper": ("SANDPIPER", "cinzel", 700, 0.86, 0.0, 0, 0),  # in the shop window, a flared roman (P1123)
+    "sandpiper wall": ("sandpiper", "uncial-antiqua", 400, 1.0, 0.06, 0, 0),  # pale blue round letters painted under it (P1123)
 }
 FINE = 0.012  # how far a curve may stray from its chords, in capitals
 
