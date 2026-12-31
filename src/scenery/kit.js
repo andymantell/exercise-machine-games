@@ -63,7 +63,7 @@ export function window(m, f, o, { u0, u1, y0, y1, style = 'cross', frame = 0.065
     const sash = make ? make === 'sash' : own ? !!style.grid && tall > wide * 1.25 : style === 'tall' || (n === 1 && tall > wide * 1.3) || (style === 'cross' && tall > wide * 1.7);
     if (sash) { // two sashes, the upper before the lower, with horns on its stiles
       const mid = low + tall * (style.vent?.[i] || 0.5), up = i === open ? 0.05 + chance(s + 5) * Math.min(0.22, tall * 0.2) : 0, g = [grid[0], Math.max(1, Math.round(grid[1] / 2))];
-      light(m, f, a, b, o - 0.035, low + up, mid + 0.02 + up, paint, all, { bar: 0.042, thick: 0.034, grid: g, foot: 1.7, net: own && style.net }); light(m, f, a, b, o + 0.004, mid - 0.02, high, paint, all, { bar: 0.042, thick: 0.034, grid: g, foot: 0.9 });
+      light(m, f, a, b, o - 0.035, low + up, mid + 0.02 + up, paint, all, { bar: 0.042, thick: 0.034, grid: g, foot: 1.7, net: own && style.net }); light(m, f, a, b, o + 0.004, mid - 0.02, high, paint, all, { bar: 0.042, thick: 0.034, grid: g, foot: 0.9, net: own && style.net === 'full' });
       for (const u of [a, b - 0.034]) block(m, f, u, u + 0.034, o + 0.006, o + 0.034, mid - 0.075, mid - 0.018, paint, { c: 0.01 });
     } else if (vent) { // an opening light over a fixed one
       const mid = low + tall * vent; B(a, b, mid - w * 0.42, mid + w * 0.42, 0.058, -0.05);
@@ -78,7 +78,7 @@ export function window(m, f, o, { u0, u1, y0, y1, style = 'cross', frame = 0.065
 export const doorPaint = (f, u, y) => PAINTS[DOORS[Math.floor(chance(seedOf(f, u, y) + 11) ** 1.3 * DOORS.length)]];
 
 // A door in the hole u0..u1, y0..y1, its back at o. kind: 'farm' (glass in small panes over upright boards), 'boards', 'stable' (in two halves), 'panel', 'half' (glass above), 'glazed', 'slit' (flat, with a small pane), 'garage', or by its size and luck. lock: the side its handle is on, 'left' or 'right', where a photograph shows it; plain: one flat panel in place of raised ones, as in plastic doors.
-export function door(m, f, o, { u0, u1, y0, y1, kind, look, frame = PAINTS.white, step = true, panes, pane = [0.16, 1.3, 1.67], lock: side, plain = false, leaves = u1 - u0 > 1.25 ? 2 : 1 }) {
+export function door(m, f, o, { u0, u1, y0, y1, kind, look, frame = PAINTS.white, step = true, panes, pane = [0.16, 1.3, 1.67], lock: side, plain = false, boarded = false, straps = true, leaves = u1 - u0 > 1.25 ? 2 : 1 }) {
   const W = u1 - u0, s = seedOf(f, u0, y0), k = chance(s + 2); look ??= doorPaint(f, u0, y0); kind ??= W > 1.9 ? 'garage' : W > 1.25 ? 'boards' : k < 0.34 ? 'boards' : k < 0.5 ? 'stable' : k < 0.75 ? 'half' : 'panel';
   const w = Math.min(0.065, W * 0.08), B = (a, b, c, d, t, l = look, from = -0.02, e = 0.004) => block(m, f, a, b, o + from, o + t, c, d, l, { c: e }), all = { u0, u1, y0, y1, seed: Math.floor(k * 255) };
   m.flat(f, [[u0, o - 0.02, y0], [u1, o - 0.02, y0], [u1, o - 0.02, y1], [u0, o - 0.02, y1]], [0, 1, 0], DARK);
@@ -89,9 +89,10 @@ export function door(m, f, o, { u0, u1, y0, y1, kind, look, frame = PAINTS.white
     const L = (u1 - u0 - 2 * w) / leaves, a = u0 + w + L * i + 0.003, b = a + L - 0.006, right = leaves > 1 ? i === 0 : side ? side === 'right' : k * 7 % 1 < 0.5, H = top - y, lock = right ? b - 0.06 : a + 0.06, hinge = right ? 1 : -1;
     const boards = (p, q) => { const n = Math.max(3, Math.round((b - a) / 0.125)); for (let j = 0; j < n; j++) B(a + ((b - a) * j) / n + 0.001, a + ((b - a) * (j + 1)) / n - 0.001, p, q, 0.026 + 0.002 * chance(s + j)); };
     const strap = (h) => { const e = right ? a : b, l = (b - a) * 0.62; B(Math.min(e, e + hinge * l), Math.max(e, e + hinge * l), h - 0.018, h + 0.018, 0.034, IRON, 0.02, 0.003); };
-    if (kind === 'slit') { // one flat leaf with a small upright pane high up in its middle: `pane`, [wide, foot, head] above the floor (P1533)
-      const [pw, p0, p1] = pane, c = (a + b) / 2, l = c - pw / 2, r = c + pw / 2; B(a, l, y, top, 0.03); B(r, b, y, top, 0.03); B(l, r, y, y0 + p0, 0.03); B(l, r, y0 + p1, top, 0.03); light(m, f, l - 0.022, r + 0.022, o - 0.004, y0 + p0 - 0.022, y0 + p1 + 0.022, look, all, { bar: 0.022, thick: 0.044, foot: 1 });
-    } else if (kind === 'boards' || kind === 'garage') { boards(y, top); for (const h of kind === 'garage' ? [0.12, 0.5, 0.88] : [0.14, 0.86]) strap(y + H * h); }
+    if (kind === 'slit') { // one flat leaf, or of upright boards if `boarded` (P1393), with a small upright pane high up in its middle: `pane`, [wide, foot, head] above the floor (P1533)
+      const [pw, p0, p1] = pane, c = (a + b) / 2, l = c - pw / 2, r = c + pw / 2; const n = boarded ? Math.max(3, Math.round((b - a) / 0.1)) : 0, leaf = (g, h, p, q) => { if (!n) B(g, h, p, q, 0.03); else for (let j = 0; j < n; j++) { const e = Math.max(g, a + ((b - a) * j) / n + 0.0015), d = Math.min(h, a + ((b - a) * (j + 1)) / n - 0.0015); if (d - e > 0.004) B(e, d, p, q, 0.029 + 0.002 * chance(s + j)); } };
+      leaf(a, l, y, top); leaf(r, b, y, top); leaf(l, r, y, y0 + p0); leaf(l, r, y0 + p1, top); light(m, f, l - 0.022, r + 0.022, o - 0.004, y0 + p0 - 0.022, y0 + p1 + 0.022, look, all, { bar: 0.022, thick: 0.044, foot: 1 });
+    } else if (kind === 'boards' || kind === 'garage') { boards(y, top); if (straps) for (const h of kind === 'garage' ? [0.12, 0.5, 0.88] : [0.14, 0.86]) strap(y + H * h); }
     else if (kind === 'stable') { const h = y + H * 0.52; boards(y, h - 0.003); boards(h + 0.003, top); B(a, b, h - 0.04, h - 0.005, 0.045, look, 0.02); for (const g of [0.1, 0.42, 0.62, 0.92]) strap(y + H * g); }
     else {
       const e = kind === 'farm' ? 0.075 : 0.1, glass = kind === 'glazed' ? y + 0.22 : kind === 'half' ? y + H * 0.46 : kind === 'farm' ? y + H * 0.42 : Infinity, rails = kind === 'panel' ? [y, y + H * 0.42, y + H * 0.76, top] : kind === 'half' || kind === 'farm' ? [y, glass, top] : [y, top];
@@ -379,4 +380,10 @@ export function streetDoor(m, f, o, { u0, u1, y0, y1, pil = 0.33, out = 0.2, dee
 // A flower tub: a tapering pot under a thick rim, its earth, `size` metres across the rim. Plants are put in it by whoever stands it there.
 export function tub(m, f, u, o, y, size = 0.42, look = CLAY[0]) {
   const r = size / 2, h = size * 0.82; turned(m, f, u, o, [[r * 0.68, y], [r * 0.7, y + 0.01], [r * 0.9, y + h - size * 0.17], [r, y + h - size * 0.165], [r, y + h - 0.01], [r * 0.97, y + h], [r * 0.88, y + h]], look, { sides: m.level > 2 ? 18 : 8, hole: r * 0.88 });
+}
+
+// One of the boulders a wall is laid of: rounded underneath as well as above, its middle at u, o, y in a frame. [long, wide, high]
+export function cobble(m, f, u, o, y, [l, w, h], turn, seed, skin) {
+  const [x, , z] = f.at(u, o, 0), U = m.level > 2 ? 10 : 7, V = m.level > 2 ? 6 : 4, c = Math.cos(turn), k = Math.sin(turn), P = (i, j) => { const a = ((i % U) / U) * 6.2832, b = -1.25 + (j / V) * 2.65, q = 1 + 0.1 * Math.sin(a * 2 + seed * 1.7) + 0.08 * Math.sin(a * 3 + b * 3 + seed), r = Math.cos(b) ** 0.55 * q, p = Math.cos(a) * r * l / 2, v = Math.sin(a) * r * w / 2; return [x + c * p - k * v, y + (h / 2) * Math.sin(b) * (j === V ? 1 : q), z + k * p + c * v]; };
+  for (let j = 0; j < V; j++) for (let i = 0; i < U; i++) { const q = [P(i + 1, j), P(i, j), P(i, j + 1), P(i + 1, j + 1)]; m.mesh.poly(q, skin); } m.mesh.poly(Array.from({ length: U }, (_, i) => P(U - 1 - i, V)), skin);
 }

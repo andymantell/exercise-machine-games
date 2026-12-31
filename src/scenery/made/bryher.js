@@ -2,7 +2,7 @@
 // roofs and ground from the laser survey of 2018. What no photograph shows is judged, and said to be. Heights are above mean sea level.
 import gardens from './gardens.gen.js';
 import { clippedHedge, plant } from '../garden.js';
-import { PAINTS, block, chance, glazing, gutter, ridge } from '../kit.js';
+import { PAINTS, block, chance, cobble, glazing, gutter, ridge } from '../kit.js';
 import { house } from '../kit-house.js';
 import { LAYER } from '../textures.js';
 import { Frame, LOOK, lin } from '../parts.js';
@@ -95,11 +95,6 @@ function rock(m, s, e, foot, [l, w, h], turn, seed, skin = GRANITE[seed % 4]) {
   const [x, , z] = S.at(s, e, 0), big = l > 1, U = m.level > 1 ? (big ? 16 : 9) : 6, V = m.level > 1 ? (big ? 7 : 4) : 3, c = Math.cos(turn), k = Math.sin(turn), wob = (a, b) => 1 + 0.13 * Math.sin(a * 2 + seed * 1.7) + 0.09 * Math.sin(a * 3 + b * 4 + seed) + 0.05 * Math.sin(a * 5 + b * 7 + seed * 3);
   const P = (i, j) => { const a = ((i % U) / U) * 6.2832, b = (j / V) * 1.5, r = Math.cos(b) ** 0.7 * wob(a, b), u = Math.cos(a) * r * l / 2, v = Math.sin(a) * r * w / 2; return [x + c * u - k * v, foot + h * Math.sin(b) * (0.9 + 0.1 * wob(a * 1.3, b)) - (j ? 0 : 0.15), z + k * u + c * v]; };
   for (let j = 0; j < V; j++) for (let i = 0; i < U; i++) m.mesh.poly([P(i + 1, j), P(i, j), P(i, j + 1), P(i + 1, j + 1)], skin); m.mesh.poly(Array.from({ length: U }, (_, i) => P(i, V)), skin);
-}
-// One of the boulders a wall is laid of: rounded underneath as well as above, its middle at u, o, y in a frame. [long, wide, high]
-function cobble(m, f, u, o, y, [l, w, h], turn, seed, skin) {
-  const [x, , z] = f.at(u, o, 0), U = m.level > 2 ? 10 : 7, V = m.level > 2 ? 6 : 4, c = Math.cos(turn), k = Math.sin(turn), P = (i, j) => { const a = ((i % U) / U) * 6.2832, b = -1.25 + (j / V) * 2.65, q = 1 + 0.1 * Math.sin(a * 2 + seed * 1.7) + 0.08 * Math.sin(a * 3 + b * 3 + seed), r = Math.cos(b) ** 0.55 * q, p = Math.cos(a) * r * l / 2, v = Math.sin(a) * r * w / 2; return [x + c * p - k * v, y + (h / 2) * Math.sin(b) * q, z + k * p + c * v]; };
-  for (let j = 0; j < V; j++) for (let i = 0; i < U; i++) { const q = [P(i + 1, j), P(i, j), P(i, j + 1), P(i + 1, j + 1)]; m.mesh.poly(q, skin); } m.mesh.poly(Array.from({ length: U }, (_, i) => P(i, V)), skin);
 }
 
 // Glenhope, the long house by the lane above Church Quay (P1459 from up the lane, P1458 from below it, P1460 close to: one front, three cameras tied to it together and to

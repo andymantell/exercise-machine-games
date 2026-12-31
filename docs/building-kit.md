@@ -23,8 +23,8 @@ ones (`scans.js`). Paint, brass, iron and clay are `open: 8` in `material.js`: s
 
 | Part | Choices |
 |---|---|
-| `window` | any size. `style`: `one`, `tall`, `pair`, `cross`, a number of lights, or `{ split, vent, grid }`; `make`: `sash` or `casement` (by its shape if not said); `bars: [across, up]`; `paint` (`PAINTS`); `net: true` in the style hangs lace behind the lower sashes; one in six has a light standing ajar (`ajar: false` stops it) |
-| `door` | `farm` (small panes over upright boards), `boards`, `stable`, `panel`, `half`, `glazed`, `slit` (flat, with a small upright `pane: [wide, foot, head]`), `garage`; `paint`; two leaves over 1.25 m wide, or `leaves`; `lock`, the side its handle is on; `plain`, one flat panel as plastic doors have; a step |
+| `window` | any size. `style`: `one`, `tall`, `pair`, `cross`, a number of lights, or `{ split, vent, grid }`; `make`: `sash` or `casement` (by its shape if not said); `bars: [across, up]`; `paint` (`PAINTS`); `net: true` in the style hangs lace behind the lower sashes, `net: 'full'` behind both; one in six has a light standing ajar (`ajar: false` stops it) |
+| `door` | `farm` (small panes over upright boards), `boards` (`straps: false` for no iron hinges across), `stable`, `panel`, `half`, `glazed`, `slit` (flat, with a small upright `pane: [wide, foot, head]`; `boarded` makes it of upright boards), `garage`; `paint`; two leaves over 1.25 m wide, or `leaves`; `lock`, the side its handle is on; `plain`, one flat panel as plastic doors have; a step |
 | `chimney` | any size and finish; `pots`; `pot`: `roll`, `taper`, `tall`, `short`; `drip` slates; `clay`: a colour of `PAINTS`, or a look, for its pots; `plain`: one block, with no courses standing out round its top |
 | `porch` | `gabled`, `lean` (both closed, with windows and a door to the front or side), `open` (posts), `hood` (brackets); its own wall and cover, `trim` for its boards, `blind` for no side windows, `over` for how far its roof stands out, `surround`; or `glazed: { dwarf, n, sides, rails, side, from, leaf, panes }` for one of glass over a low wall |
 | `glazing` | glass in a painted frame cut to a sloping top, with posts and rails where asked: porches, gables, garden rooms |
@@ -38,6 +38,7 @@ ones (`scans.js`). Paint, brass, iron and clay are `open: 8` in `material.js`: s
 | `lamp` | a small black bulkhead lamp |
 | `gutter`, `pipe` | half round on brackets; a rain pipe with its bend, collars and shoe |
 | `ridge`, `slateEdge` | ridge tiles one by one; the ragged edge of the slates at the eaves |
+| `cobble` | one boulder of a dry wall, or set on end; about 130 triangles close to, so only for walls beside a photograph's camera |
 | `block` | a box with its edges taken off, which may lean or turn (`way`): what all the rest is made of |
 | in `parts.js` | `dormer` (`trim`, `lip`, `over`, `seams` for sheet lead, `ridge`; a house's dormer takes them in `more`), `bay`, `boxWindow`, `parapet`, `quoins`, `railing`, `skylight` |
 
@@ -61,7 +62,7 @@ In `src/scenery/made/`, by OpenStreetMap id:
 - `dormers`, `rooflights`, `chimneys`, `porch`, `wings` (lower parts built on at `left`, `right` or `back`, each with the same choices), `joined` (an end the next house stands against), `more(m, f, s)`.
 
 `tools/kit/examples.js` has four houses that share the recipe; `/tools/kit/sheet.html?n=granite,white` draws them under `npm run dev` (`eye=`, `to=`, `fov=`, `level=`, `&light` for a phone's material). `test/kit.test.js` builds every part.
-`?made=<id>&ground=<its height>&eye=&to=&fov=` draws a real one from where a photograph was taken. Real houses made this way: `src/scenery/made/highertown.js`, `stmarys.js`, `pentland.js`, `bryher.js`. Furniture for their gardens: `dining`, `teaset`, `deckchair`, `seat`, `bench` (the same in oiled brown, its back boarded across) in `src/scenery/garden.js`; `hydrangea`, `cabbage` (an old forked cabbage palm) and `mophead` (a young one, a single mop) grow there too. Where the survey runs the ground up between close houses, sink it with a ring in `feet.js`; where a yard is paved, add a path of kind 2 so no grass grows in it.
+`?made=<id>&ground=<its height>&eye=&to=&fov=` draws a real one from where a photograph was taken. Real houses made this way: `src/scenery/made/highertown.js`, `stmarys.js`, `pentland.js`, `bryher.js`, `paintedterrace.js` (three under one roof). Furniture for their gardens: `dining`, `teaset`, `deckchair`, `seat`, `bench` (the same in oiled brown, its back boarded across), `redbench` in `src/scenery/garden.js`; `hydrangea`, `cabbage` (an old forked cabbage palm) and `mophead` (a young one, a single mop), `straps` (agapanthus in leaf) and `alyssum` grow there too; `spindle`, `russet`, `daisies` and `stonecrop` are small leaves or flowers to lay over a `bush` at the same place. Where the survey runs the ground up between close houses, sink it with a ring in `feet.js`; where a yard is paved, add a path of kind 2 so no grass grows in it.
 Not in the kit yet: shop fronts, garden gates, stone lintels with a cut face.
 
 ## In Blender (`tools/close/`)
