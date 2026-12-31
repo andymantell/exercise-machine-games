@@ -11,7 +11,7 @@ import { gather, reach, sidesOf, tally, words } from '../tools/photomap/page/cov
 import { arrow, crop, twinOf, wantK } from '../tools/photomap/page/marks.js';
 import { readPlace } from '../tools/photomap/page/places.js';
 import { cutOf, NUMBERS, PHOTOS, whole } from '../tools/photomap/page/whole.js';
-import { partOf, placing, toAsk, toCheck } from '../tools/photomap/page/checks.js';
+import { onceOf, partOf, placing, toAsk, toCheck } from '../tools/photomap/page/checks.js';
 import { heap, notesOf, photosOf } from '../tools/photomap/page/reviews.js';
 
 // A JPEG's opening, with what a drone writes: made here, as no photo of Andy's goes in the repo.
@@ -192,6 +192,13 @@ test('the quick checks go through the photos waiting for Andy, neighbours togeth
   const at = (x, more = {}) => ({ pile: 'again', view: { eye: [x, 0, 0, x, 0, -9] }, ...more });
   const all = Object.entries({ far: at(900), near: at(10), first: at(0), soon: at(5, { keep_until: '2027-01-28' }), rough: at(1, { pile: 'claude' }), fine: at(2, { pile: 'good' }), said: at(3, { pile: 'wrong' }), wide: { pile: 'again', view: { eye: [0, 0, 0, 0, 0, 1], round: {} } }, none: { pile: 'stuck' } });
   assert.deepEqual(toCheck(all, (p) => p.pile), ['soon', 'near', 'first', 'far', 'rough']);
+});
+
+test('copies of one picture are asked about once', () => {
+  const at = (no, x, more = {}) => ({ no, w: 1024, h: 598, pile: 'again', view: { eye: [x, 0, 0, x, 0, -9], angle: 53, tilt: 1 }, ...more });
+  const all = Object.entries({ copy: at(9, 1, { w: 1198, h: 700, keep_until: '2027-01-28' }), first: at(4, 1), crop: at(6, 1, { w: 600, h: 600 }), said: at(2, 1, { pile: 'wrong' }), other: at(5, 2) });
+  assert.deepEqual(onceOf(all, (p) => p.pile).map((g) => g.map((e) => e[0])), [['first', 'copy'], ['other'], ['crop']]);
+  assert.deepEqual(toCheck(all, (p) => p.pile), ['first', 'crop', 'other']);
 });
 
 test('a leaning photo fits inside the level view it is cut from, and the two pictures are as large as they go', () => {
