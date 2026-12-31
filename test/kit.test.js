@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { EXAMPLES } from '../tools/kit/examples.js';
-import { ashlar, block, door, faced, lightWall, sashBay, shiplap, streetDoor, tub, window } from '../src/scenery/kit.js';
+import { archDoor, archHoles, ashlar, block, brickStack, door, faced, hippedDormer, lightWall, sashBay, shiplap, streetDoor, tub, window } from '../src/scenery/kit.js';
 import { TYPES, cottage, house } from '../src/scenery/kit-house.js';
 import { plant } from '../src/scenery/garden.js';
 import { Mesh } from '../src/scenery/mesh.js';
@@ -24,7 +24,7 @@ test('windows and doors of every style fill their hole and no more', () => {
     const mesh = made((m) => window(m, f, 0, { ...hole, style, make, ajar: false })), [a, b] = span(mesh, 0), [c, d] = span(mesh, 1); sound(mesh, JSON.stringify(style));
     assert.ok(a > 0.999 && b < 2.101 && c > 0.98 && d < 2.401, `${JSON.stringify(style)} ${make}: ${[a, b, c, d]}`); assert.ok(mesh.kind.some((v, i) => i % 4 === 1 && v === 7), 'it has glass');
   }
-  for (const kind of ['boards', 'stable', 'panel', 'half', 'farm', 'glazed', 'garage']) for (const w of [0.7, 0.9, 1.6, 2.6]) { const mesh = made((m) => door(m, f, 0, { u0: 0, u1: w, y0: 0, y1: 2.05, kind, step: false })), [a, b] = span(mesh, 0); sound(mesh, kind); assert.ok(a > -0.001 && b < w + 0.001, `${kind} ${w}: ${a} ${b}`); }
+  for (const kind of ['boards', 'stable', 'panel', 'half', 'farm', 'glazed', 'twin', 'garage']) for (const w of [0.7, 0.9, 1.6, 2.6]) { const mesh = made((m) => door(m, f, 0, { u0: 0, u1: w, y0: 0, y1: 2.05, kind, step: false })), [a, b] = span(mesh, 0); sound(mesh, kind); assert.ok(a > -0.001 && b < w + 0.001, `${kind} ${w}: ${a} ${b}`); }
 });
 
 test('every type and example builds at every level, and near by costs what a house may', () => {
@@ -47,6 +47,10 @@ test('the parts of a street front and a garden room build at every level and kee
     bay: [(m) => sashBay(m, f, 0, { u0: 1, u1: 3, y0: 1, y1: 3, foot: { y: 0, look } }), [0.8, 3.2, 0, 3.2]],
     door: [(m) => streetDoor(m, f, 0, { u0: 1, u1: 1.8, y0: 0.3, y1: 2.3, top: 2.95, paint: look }), [0.5, 2.3, 0, 3]],
     stones: [(m) => ashlar(m, f, { u0: 0, u1: 4, y0: 0, top: [[0, 3], [4, 3]], holes: [{ u0: 1, u1: 2, y0: 1, y1: 2, style: 'tall' }] }, { look, mortar: look, tones: [look.color], rag: 0.04 }), [-0.001, 4.001, 0, 3.001]],
+    rough: [(m) => ashlar(m, f, { u0: 0, u1: 4, y0: 0, top: [[0, 3], [4, 3]], holes: [{ u0: 1, u1: 2, y0: 1, y1: 2, style: 'tall' }] }, { look, mortar: look, tones: [look.color], rag: 0.05, high: [0.24, 0.46], split: 0.5, swell: 0.03 }), [-0.001, 4.001, 0, 3.001]],
+    stack: [(m) => brickStack(m, f, { u: 1, o: 0, y0: 0, y1: 2, bricks: [look], mortar: look, foot: 0.2 }), [0.6, 1.4, 0, 2.6]],
+    arch: [(m) => { const d = { u0: 1, u1: 1.8, y0: 0.3, y1: 2.1, spring: 2.1, foot: 0.1 }; m.wall(f, { u0: 0, u1: 3, y0: 0, top: [[0, 3], [3, 3]], look, holes: archHoles(d) }); archDoor(m, f, 0, { ...d, look, paint: look }); }, [-0.001, 3.001, -0.001, 3.001]],
+    dormer: [(m) => hippedDormer(m, f, 0.02, { a0: 1, a1: 1.8, u0: 1.08, u1: 1.72, y0: 0, step: 0.5, eave: 1.1, glass: [1.2, 1.6, 0.15, 0.95], roof: (o) => 0.45 - o * 0.75, cheeks: look, cover: look }), [0.8, 2, -0.1, 1.65]],
     boulder: [(m) => faced(m, f, 0, 1, 0, 0, 0.6, 0.1, 3, look), [-0.12, 1.12, -0.08, 0.68]],
     glass: [(m) => lightWall(m, f, 0, { u0: 0, u1: 4, y0: 1, y1: 3, at: [1, 2, 3], rail: 2.6, ajar: [1] }), [-0.03, 4.03, 0.86, 3.01]], 
     boards: [(m) => { const wall = { u0: 0, u1: 4, y0: 0, top: [[0, 3], [4, 3]], holes: [{ u0: 1, u1: 2, y0: 1, y1: 2, style: 'one', sill: false }] }; m.wall(f, { ...wall, look }); shiplap(m, f, { y0: 0, y1: 3, span: (y) => [0.1 * y, 4 - 0.1 * y], holes: wall.holes }, look); }, [-0.001, 4.001, 0, 3.001]], tub: [(m) => tub(m, f, 0, 0, 0), [-0.22, 0.22, 0, 0.4]],
@@ -57,7 +61,7 @@ test('the parts of a street front and a garden room build at every level and kee
 });
 
 test('stones of a roughly squared wall all face outward', () => {
-  const mesh = made((m) => ashlar(m, f, { u0: 0, u1: 6, y0: 0, top: [[0, 4], [6, 4]] }, { look: { layer: 3, color: [9, 9, 9] }, mortar: { layer: 3, color: [9, 9, 9] }, tones: [[9, 9, 9]], rag: 0.05 })); for (let i = 2; i < mesh.normal.length; i += 3) assert.ok(mesh.normal[i] * f.n[1] > 0.99);
+  for (const split of [0, 0.5]) { const mesh = made((m) => ashlar(m, f, { u0: 0, u1: 6, y0: 0, top: [[0, 4], [6, 4]] }, { look: { layer: 3, color: [9, 9, 9] }, mortar: { layer: 3, color: [9, 9, 9] }, tones: [[9, 9, 9]], rag: 0.05, split })); for (let i = 2; i < mesh.normal.length; i += 3) assert.ok(mesh.normal[i] * f.n[1] > 0.99); }
 });
 
 test('the plants and things of Chafford and Pentland House grow above their ground', () => {

@@ -78,8 +78,8 @@ export function window(m, f, o, { u0, u1, y0, y1, style = 'cross', frame = 0.065
 
 export const doorPaint = (f, u, y) => PAINTS[DOORS[Math.floor(chance(seedOf(f, u, y) + 11) ** 1.3 * DOORS.length)]];
 
-// A door in the hole u0..u1, y0..y1, its back at o. kind: 'farm' (glass in small panes over upright boards), 'boards', 'stable' (in two halves), 'panel', 'half' (glass above), 'glazed', 'slit' (flat, with a small pane), 'garage', or by its size and luck. lock: the side its handle is on, 'left' or 'right', where a photograph shows it; plain: one flat panel in place of raised ones, as in plastic doors.
-export function door(m, f, o, { u0, u1, y0, y1, kind, look, frame = PAINTS.white, step = true, panes, pane = [0.16, 1.3, 1.67], lock: side, plain = false, boarded = false, straps = true, leaves = u1 - u0 > 1.25 ? 2 : 1 }) {
+// A door in the hole u0..u1, y0..y1, its back at o. kind: 'farm' (glass in small panes over upright boards), 'boards', 'stable' (in two halves), 'panel', 'half' (glass above), 'glazed', 'twin' (two tall lights over two panels), 'slit' (flat, with a small pane), 'garage', or by its size and luck. lock: the side its handle is on, 'left' or 'right', where a photograph shows it; plain: one flat panel in place of raised ones, as in plastic doors; metal: what its handle is of.
+export function door(m, f, o, { u0, u1, y0, y1, kind, look, frame = PAINTS.white, step = true, panes, pane = [0.16, 1.3, 1.67], lock: side, plain = false, boarded = false, straps = true, metal = BRASS, leaves = u1 - u0 > 1.25 ? 2 : 1 }) {
   const W = u1 - u0, s = seedOf(f, u0, y0), k = chance(s + 2); look ??= doorPaint(f, u0, y0); kind ??= W > 1.9 ? 'garage' : W > 1.25 ? 'boards' : k < 0.34 ? 'boards' : k < 0.5 ? 'stable' : k < 0.75 ? 'half' : 'panel';
   const w = Math.min(0.065, W * 0.08), B = (a, b, c, d, t, l = look, from = -0.02, e = 0.004) => block(m, f, a, b, o + from, o + t, c, d, l, { c: e }), all = { u0, u1, y0, y1, seed: HALL };
   m.flat(f, [[u0, o - 0.02, y0], [u1, o - 0.02, y0], [u1, o - 0.02, y1], [u0, o - 0.02, y1]], [0, 1, 0], DARK);
@@ -93,6 +93,9 @@ export function door(m, f, o, { u0, u1, y0, y1, kind, look, frame = PAINTS.white
     if (kind === 'slit') { // one flat leaf, or of upright boards if `boarded` (P1393), with a small upright pane high up in its middle: `pane`, [wide, foot, head] above the floor (P1533)
       const [pw, p0, p1] = pane, c = (a + b) / 2, l = c - pw / 2, r = c + pw / 2; const n = boarded ? Math.max(3, Math.round((b - a) / 0.1)) : 0, leaf = (g, h, p, q) => { if (!n) B(g, h, p, q, 0.03); else for (let j = 0; j < n; j++) { const e = Math.max(g, a + ((b - a) * j) / n + 0.0015), d = Math.min(h, a + ((b - a) * (j + 1)) / n - 0.0015); if (d - e > 0.004) B(e, d, p, q, 0.029 + 0.002 * chance(s + j)); } };
       leaf(a, l, y, top); leaf(r, b, y, top); leaf(l, r, y, y0 + p0); leaf(l, r, y0 + p1, top); light(m, f, l - 0.022, r + 0.022, o - 0.004, y0 + p0 - 0.022, y0 + p1 + 0.022, look, all, { bar: 0.022, thick: 0.044, foot: 1 });
+    } else if (kind === 'twin') { // two tall lights side by side over two sunk panels, as in a new composite door (P1496)
+      const c = (a + b) / 2, e = 0.05, h = y + H * 0.46, t = top - 0.05, P = (g, d, p, q) => B(g, d, p, q, 0.03); P(a, a + e, y, top); P(b - e, b, y, top); P(c - 0.032, c + 0.032, y, top); for (const [g, d] of [[a + e, c - 0.032], [c + 0.032, b - e]]) {
+        P(g, d, y, y + 0.09); P(g, d, h - 0.035, h + 0.035); P(g, d, t, top); light(m, f, g, d, o - 0.012, h + 0.035, t, look, all, { bar: 0.012, thick: 0.036, foot: 1 }); B(g, d, y + 0.09, h - 0.035, 0.01); B(g + 0.02, d - 0.02, y + 0.11, h - 0.055, 0.02, look, 0, 0.008); }
     } else if (kind === 'boards' || kind === 'garage') { boards(y, top); if (straps) for (const h of kind === 'garage' ? [0.12, 0.5, 0.88] : [0.14, 0.86]) strap(y + H * h); }
     else if (kind === 'stable') { const h = y + H * 0.52; boards(y, h - 0.003); boards(h + 0.003, top); B(a, b, h - 0.04, h - 0.005, 0.045, look, 0.02); for (const g of [0.1, 0.42, 0.62, 0.92]) strap(y + H * g); }
     else {
@@ -107,7 +110,7 @@ export function door(m, f, o, { u0, u1, y0, y1, kind, look, frame = PAINTS.white
       });
       if (kind !== 'farm') B(c - 0.13, c + 0.13, y + H * (kind === 'panel' ? 0.42 : 0.43) - 0.02, y + H * (kind === 'panel' ? 0.42 : 0.43) + 0.02, 0.036, BRASS, 0.02, 0.003);
     }
-    if (kind !== 'garage' || i === 0) { const h = y + Math.min(1.02, H * 0.5); B(lock - 0.02, lock + 0.02, h - 0.09, h + 0.09, 0.038, kind === 'boards' || kind === 'stable' ? IRON : BRASS, 0.02, 0.003); B(lock - (right ? 0.1 : 0.01), lock + (right ? 0.01 : 0.1), h + 0.015, h + 0.035, 0.075, kind === 'boards' || kind === 'stable' ? IRON : BRASS, 0.055, 0.006); }
+    if (kind !== 'garage' || i === 0) { const h = y + Math.min(1.02, H * 0.5); B(lock - 0.02, lock + 0.02, h - 0.09, h + 0.09, 0.038, kind === 'boards' || kind === 'stable' ? IRON : metal, 0.02, 0.003); B(lock - (right ? 0.1 : 0.01), lock + (right ? 0.01 : 0.1), h + 0.015, h + 0.035, 0.075, kind === 'boards' || kind === 'stable' ? IRON : metal, 0.055, 0.006); }
   }
 }
 
@@ -118,11 +121,11 @@ function turned(m, f, u, o, rings, look, { sides = 14, hole = 0 } = {}) {
 }
 
 // Chimney pots: a roll top, a taper, a tall one with bands, a square-shouldered one under a cowl.
-export const POTS = { roll: [[0.13, 0], [0.115, 0.04], [0.105, 0.26], [0.13, 0.28], [0.135, 0.31], [0.12, 0.33]], taper: [[0.14, 0], [0.14, 0.05], [0.12, 0.06], [0.1, 0.36], [0.115, 0.37], [0.115, 0.4]], tall: [[0.14, 0], [0.125, 0.05], [0.115, 0.3], [0.135, 0.31], [0.135, 0.35], [0.112, 0.37], [0.105, 0.6], [0.13, 0.62], [0.13, 0.66]], short: [[0.12, 0], [0.12, 0.14], [0.135, 0.15], [0.135, 0.18]] };
+export const POTS = { roll: [[0.13, 0], [0.115, 0.04], [0.105, 0.26], [0.13, 0.28], [0.135, 0.31], [0.12, 0.33]], taper: [[0.14, 0], [0.14, 0.05], [0.12, 0.06], [0.1, 0.36], [0.115, 0.37], [0.115, 0.4]], tall: [[0.14, 0], [0.125, 0.05], [0.115, 0.3], [0.135, 0.31], [0.135, 0.35], [0.112, 0.37], [0.105, 0.6], [0.13, 0.62], [0.13, 0.66]], short: [[0.12, 0], [0.12, 0.14], [0.135, 0.15], [0.135, 0.18]], rolled: [[0.135, 0], [0.125, 0.04], [0.105, 0.44], [0.13, 0.465], [0.14, 0.49], [0.14, 0.51], [0.12, 0.53]] };
 
 // A chimney from y0 to y1, w along u and l across. look: its shaft's finish. drip: how far up slates are bedded round it to throw the rain clear of the roof.
 export function chimney(m, f, { u, o, y0, y1, l = 0.9, w = 0.55, look, pots = 2, pot, clay: fired, drip = true, cope = STONE, plain = false }) {
-  const s = seedOf(f, u, o), B = (g, a, b, k, c = 0.012) => block(m, f, u - w / 2 - g, u + w / 2 + g, o - l / 2 - g, o + l / 2 + g, a, b, k, { c, back: true }), names = Object.keys(POTS), kind = pot ?? names[Math.floor(chance(s) * names.length)];
+  const s = seedOf(f, u, o), B = (g, a, b, k, c = 0.012) => block(m, f, u - w / 2 - g, u + w / 2 + g, o - l / 2 - g, o + l / 2 + g, a, b, k, { c, back: true }), names = ['roll', 'taper', 'tall', 'short'], kind = pot ?? names[Math.floor(chance(s) * names.length)];
   if (plain) B(0, y0, y1, look, 0.03); // one block of bare cement
   else { B(0, y0, y1 - 0.14, look, 0.015); B(0.035, y1 - 0.14, y1 - 0.07, look); B(0.06, y1 - 0.07, y1, cope); }
   if (drip) for (const d of [0, 0.016]) B(0.055 - d, y1 - 0.62 + d, y1 - 0.605 + d, LEAD, 0.004);
@@ -131,6 +134,60 @@ export function chimney(m, f, { u, o, y0, y1, l = 0.9, w = 0.55, look, pots = 2,
     const c = (i - (n - 1) / 2) * Math.min(0.42, ((long ? l : w) - 0.1) / n), U = long ? u : u + c, O = long ? o + c : o, rings = POTS[kind], clay = fired?.color ? fired : PAINTS[fired] ?? CLAY[Math.floor(chance(s + 1 + (chance(s + 9) < 0.2 ? i : 0)) * CLAY.length)];
     turned(m, f, U, O, [[0.22, y1], [0.19, y1 + 0.05], [0.125, y1 + 0.1]], cope, { sides: 12 }); turned(m, f, U, O, rings.map(([r, y]) => [r, y1 + 0.04 + y]), clay, { hole: rings.at(-1)[0] - 0.03 });
   }
+}
+
+// A chimney of brick, laid brick by brick close to, stretchers with a header now and then: w along u, l across, y0 to y1, two courses standing out round its top. bricks: their colours.
+// pots: how many, in a row along its longer side; pot, clay: as in chimney. foot: the height of the lead (or cement) it stands in, over y0; footing: that skirt's look.
+export function brickStack(m, f, { u, o, y0, y1, w = 0.45, l = 1.1, bricks, mortar, pots = 2, pot = 'rolled', clay = CLAY[1], foot = 0, footing = LEAD, seed = 1 }) {
+  const c = 0.075, box = (g, a, b, look, e = 0.006) => block(m, f, u - w / 2 - g, u + w / 2 + g, o - l / 2 - g, o + l / 2 + g, a, b, look, { c: e, back: true }), mean = [0, 1, 2].map((i) => bricks.reduce((t, b) => t + b.color[i], 0) / bricks.length), near = m.level > 2;
+  box(near ? -0.006 : 0, y0, y1, near ? mortar : { ...bricks[0], color: mean }); if (foot) box(0.03, y0, y0 + foot, footing);
+  if (m.level > 1) { box(0.03, y1 - 4 * c, y1 - 2 * c, near ? mortar : { ...bricks[0], color: mean }); box(0.012, y1 - 0.02, y1 + 0.03, mortar, 0.02); }
+  if (near) for (let y = y1 - c, i = 0; y > y0 + foot - c; y -= c, i++) { // four sides, each its own row, the bond broken from course to course
+    const g = i === 2 || i === 3 ? 0.036 : 0, h = Math.max(y, y0 + foot);
+    for (const [way, half, wide] of [[0, l / 2, w / 2], [1, w / 2, l / 2], [2, l / 2, w / 2], [3, w / 2, l / 2]]) {
+      const side = way === 0 ? new Turn(f, u, o, 1, 0) : way === 1 ? new Turn(f, u, o, 0, -1) : way === 2 ? new Turn(f, u, o, -1, 0) : new Turn(f, u, o, 0, 1), e = wide + g;
+      for (let a = -e - (i % 2) * 0.1125, k = 0; a < e - 0.02; k++) { const L = chance(seed + i * 7.1 + k * 3.3 + way) < 0.16 ? 0.1125 : 0.225, p = Math.max(-e, a + 0.005), q = Math.min(e, a + L - 0.005), b = bricks[Math.floor(chance(seed + i * 3.7 + k * 11.3 + way * 5) * bricks.length)]; a += L; if (q - p > 0.02) m.flat(side, [[p, half + g, h + 0.005], [q, half + g, h + 0.005], [q, half + g, y + c - 0.005], [p, half + g, y + c - 0.005]], [0, 1, 0], { ...b, color: b.color.map((v) => v * (0.86 + 0.28 * chance(seed + i * 5.3 + k * 1.9 + way))) }); }
+    }
+  }
+  const long = l >= w, step = Math.min(0.42, ((long ? l : w) - 0.06) / pots), rings = POTS[pot];
+  for (let i = 0; i < pots; i++) {
+    const d = (i - (pots - 1) / 2) * step, U = long ? u : u + d, O = long ? o + d : o, fat = Math.min(1, step / 0.29), tone = { ...clay, color: clay.color.map((v) => v * (0.85 + 0.3 * chance(seed + i * 2.7))) };
+    if (!near) { m.mesh.bar(f.at(U, O, y1), f.at(U, O, y1 + 0.03 + rings.at(-1)[1]), 0.115 * fat, tone, m.level > 1 ? 8 : 4); continue; }
+    turned(m, f, U, O, [[0.19 * fat, y1 + 0.02], [0.17 * fat, y1 + 0.06], [0.125 * fat, y1 + 0.1]], mortar, { sides: 12 }); turned(m, f, U, O, rings.map(([r, y]) => [r * fat, y1 + 0.03 + y]), tone, { hole: (rings.at(-1)[0] - 0.03) * fat });
+  }
+}
+// A frame turned about a point of another: its u runs along (du, d0) of that one's u and o, and its o to the right hand of it.
+class Turn { constructor(f, u, o, du, d) { const [x, , z] = f.at(u, o, 0); this.x = x; this.z = z; this.t = [f.t[0] * du + f.n[0] * d, f.t[1] * du + f.n[1] * d]; this.n = [-this.t[1], this.t[0]]; } at(u, o, y) { return [this.x + this.t[0] * u + this.n[0] * o, y, this.z + this.t[1] * u + this.n[1] * o]; } }
+
+// A street door set back in a round-headed opening, a broad flat band of plaster round it (P1361). u0, u1: the opening; y0: the leaf's foot; y1: its head; spring: where the round begins;
+// deep: how far back the leaf stands; band: the plaster's width, standing `out` from the wall; foot: where the band ends; sill: the look of the step inside. The wall wants the holes archHoles gives.
+export const archHoles = ({ u0, u1, spring, foot }) => { const c = (u0 + u1) / 2, r = (u1 - u0) / 2, more = { style: null, sill: false, deep: 0.02 }; return [{ u0, u1, y0: foot, y1: spring + r * 0.7, ...more }, { u0: c - r * 0.7, u1: c + r * 0.7, y0: spring + r * 0.7, y1: spring + r, ...more }]; };
+export function archDoor(m, f, o, { u0, u1, y0, y1, spring, deep = 0.45, band = 0.13, out = 0.035, foot, look, sill = STONE, paint: leaf, kind = 'panel', reveal = look, lock }) {
+  const c = (u0 + u1) / 2, r = (u1 - u0) / 2, n = m.level > 2 ? 24 : m.level > 1 ? 12 : 6, e = o + out, b = o - deep, at = (i, R) => { const t = Math.PI * (1 - i / n); return [c + R * Math.cos(t), spring + R * Math.sin(t)]; };
+  for (const [a, z, s] of [[u0 - band, u0, -1], [u1, u1 + band, 1]]) { m.flat(f, [[a, e, foot], [z, e, foot], [z, e, spring], [a, e, spring]], [0, 1, 0], look); const x = s < 0 ? a : z, i = s < 0 ? z : a; m.flat(f, [[x, o - 0.02, foot], [x, e, foot], [x, e, spring], [x, o - 0.02, spring]], [s, 0, 0], look); m.flat(f, [[i, b, foot], [i, e, foot], [i, e, spring], [i, b, spring]], [-s, 0, 0], reveal); }
+  for (let i = 0; i < n; i++) {
+    const [p, h] = at(i, r), [q, t] = at(i + 1, r), [p2, h2] = at(i, r + band), [q2, t2] = at(i + 1, r + band), mid = [(p + q) / 2 - c, (h + t) / 2 - spring];
+    m.flat(f, [[p, e, h], [q, e, t], [q2, e, t2], [p2, e, h2]], [0, 1, 0], look); m.flat(f, [[p2, o - 0.02, h2], [q2, o - 0.02, t2], [q2, e, t2], [p2, e, h2]], [mid[0], 0, mid[1]], look); m.flat(f, [[p, b, h], [q, b, t], [q, e, t], [p, e, h]], [-mid[0], 0, -mid[1]], reveal);
+  }
+  // the light over the leaf, its frame, and the leaf
+  const R = r - 0.035, base = y1 + 0.06, half = Array.from({ length: n + 1 }, (_, i) => at(i, R)).filter(([, h]) => h > base); if (half.length > 1) { const w = Math.sqrt(Math.max(0, R * R - (base - spring) ** 2)); m.flat(f, [[c - w, b - 0.03, base], ...half.map(([u, h]) => [u, b - 0.03, h]), [c + w, b - 0.03, base]].reverse(), [0, 1, 0], { ...GLASS, seed: HALL, face: [2 * R, R], uv: () => [0.4, 0.3] }); }
+  if (m.level > 1) { for (let i = 0; i < n; i++) { const [p, h] = at(i, r), [q, t] = at(i + 1, r), [p2, h2] = at(i, R), [q2, t2] = at(i + 1, R); m.flat(f, [[p2, b, h2], [q2, b, t2], [q, b, t], [p, b, h]], [0, 1, 0], PAINTS.white); } block(m, f, u0, u1, b - 0.05, b + 0.03, y1, base, PAINTS.white); }
+  m.door(f, b - 0.03, { u0, u1, y0, y1, kind, look: leaf, step: false, leaves: 1, lock }); block(m, f, u0, u1, b - 0.05, o - 0.1, foot - 0.1, y0, sill, { c: 0.015 });
+}
+
+// A dormer that rises flush out of the wall through the eaves, under a small roof hipped in front (P1361): one sash in a broad white board face, narrower where it passes the slates' edge.
+// a0, a1: its face over the slates; u0, u1 between y0 and `step`, below them; glass: [u0, u1, y0, y1] of the sash; eave: the foot of its own roof; rise: how high that goes; roof: o => the height of the big slope.
+export function hippedDormer(m, f, o, { a0, a1, u0, u1, y0, step, eave, rise = 0.4, glass: [g0, g1, h0, h1], roof, look = PAINTS.white, cheeks, cover, style = { split: [], grid: [3, 4] }, cap = LEAD }) {
+  const e = o + 0.05, far = (y) => { let a = o; while (roof(a) < y && a > o - 4) a -= 0.02; return a; }, B = (a, b, y, z, t = e) => block(m, f, a, b, o - 0.08, t, y, z, look, { c: 0.004 }), c = (a0 + a1) / 2, w = 0.03, z = o + 0.085, top = eave + rise;
+  if (m.level < 2) { m.flat(f, [[u0, e, y0], [u1, e, y0], [u1, e, step], [a1, e, step], [a1, e, eave], [a0, e, eave], [a0, e, step], [u0, e, step]].slice(0, 4), [0, 1, 0], look); m.flat(f, [[a0, e, step], [a1, e, step], [a1, e, eave], [a0, e, eave]], [0, 1, 0], look); m.window(f, e + 0.01, { u0: g0, u1: g1, y0: h0, y1: h1, style, paint: look }); }
+  else { B(u0, g0, y0, step); B(g1, u1, y0, step); B(a0, g0, step, eave); B(g1, a1, step, eave); B(g0, g1, y0, h0); B(g0, g1, h1, eave); m.window(f, o - 0.02, { u0: g0, u1: g1, y0: h0, y1: h1, style, make: 'sash', paint: look, frame: 0.045, ajar: false }); B(u0 - 0.03, u1 + 0.03, y0 - 0.035, y0, e + 0.03); }
+  const p = far(eave), q = far(top); for (const [s, u] of [[-1, a0], [1, a1]]) {
+    m.flat(f, [[u, o + 0.02, roof(o + 0.02) - 0.05], [u, p, eave], [u, o + 0.02, eave]], [s, 0, 0], cheeks);
+    if (m.level > 2) for (let y = step + 0.1; y < eave - 0.03; y += 0.12) m.box(f, Math.min(u, u + s * 0.012), Math.max(u, u + s * 0.012), Math.max(p, far(y)), o + 0.02, y, y + 0.012, cheeks, { under: true }); // the laps of what hangs on them
+  }
+  const l = a0 - w, r = a1 + w, tip = [c, o - (a1 - a0) / 2, top];
+  m.flat(f, [[l, z, eave], [r, z, eave], tip], [0, 0.6, 1], cover); for (const [s, u] of [[-1, l], [1, r]]) { m.flat(f, [[u, z, eave], tip, [c, q, top], [u, p, eave]], [s, 0, 1], cover); }
+  if (m.level > 1) { m.flat(f, [[l, z, eave - 0.03], [r, z, eave - 0.03], [r, z, eave], [l, z, eave]], [0, 1, 0], cheeks); m.flat(f, [[l, z, eave - 0.03], [r, z, eave - 0.03], [r, p, eave - 0.03], [l, p, eave - 0.03]], [0, 0, -1], look); m.mesh.bar(f.at(c, tip[1] + 0.03, top), f.at(c, q, top), 0.03, cap, 6); for (const u of [l, r]) m.mesh.bar(f.at(u, z, eave), f.at(...tip), 0.022, cover, 5); }
 }
 
 // A strip bent to a line of [o, y] points and run from u0 to u1, seen from outside; both: and from inside.
@@ -287,7 +344,7 @@ export function porch(m, f, o, { over = 0.12, surround, frame, wide = 0.92, u0, 
 // tones are the blocks' colours, high and long their least and greatest size; `low` the height the darker foot reaches; rag: how far a corner may stray, for stones only roughly squared;
 // vary: how unlike each other in shade; skin: the texture of their faces; swell: how far the middle of a stone bellies out before its edges, close to, as rough faces do under paint (P1378).
 const odd = (a, b) => { const t = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return t - Math.floor(t); };
-export function ashlar(m, f, wall, { tones, look: far, mortar, high = [0.24, 0.4], long = [0.35, 0.95], seed = 1, low = 0, joint = 0.011, rag = 0, vary = 0.24, skin = LAYER.concrete, swell = 0 } = {}) {
+export function ashlar(m, f, wall, { tones, look: far, mortar, high = [0.24, 0.4], long = [0.35, 0.95], seed = 1, low = 0, joint = 0.011, rag = 0, vary = 0.24, skin = LAYER.concrete, swell = 0, split = 0 } = {}) {
   if (m.level < 2) { m.wall(f, { ...wall, look: far }); return; }
   m.wall(f, { ...wall, look: mortar });
   const { u0, u1, o = 0, y0, top, holes = [] } = wall, roof = (u) => { for (let i = 1; i < top.length; i++) if (u <= top[i][0] + 1e-6) { const [a, p] = top[i - 1], [b, q] = top[i]; return p + ((q - p) * (u - a)) / (b - a || 1); } return top.at(-1)[1]; };
@@ -299,27 +356,56 @@ export function ashlar(m, f, wall, { tones, look: far, mortar, high = [0.24, 0.4
       // what of the block is left beside the openings, and under a sloping head
       let parts = [[Math.max(u0, u) + J, Math.min(u1, u + w) - J]]; u += w;
       for (const q of holes) if (q.y0 < y + h - 0.03 && q.y1 > y + 0.03) parts = parts.flatMap(([a, b]) => (q.u1 <= a || q.u0 >= b ? [[a, b]] : [[a, q.u0], [q.u1, b]]));
-      for (const [a, b] of parts) {
-        const p = Math.min(y + h - J, roof(a) - 0.01), q = Math.min(y + h - J, roof(b) - 0.01); if (b - a < 0.05 || Math.max(p, q) < y + J + 0.03) continue;
-        const e = 0.02 * odd(k, i + seed), c = (v) => Math.max(y + J, v); // a corner knocked off here and there
-        if (!rag || b - a < 0.2) { m.flat(f, [[a, P, y + J], [b, P, y + J + e], [b, P, c(q)], [a, P, c(p - e)]], [0, 1, 0], look); continue; }
-        const r = (n) => rag * odd(k * 7 + n, i * 3 + seed + n), s = Math.min(0.09, (b - a) * 0.2), F = P + 0.012 * odd(k, i + 40); // eight sides, none quite true, and its face a little forward of its neighbour's
-        const ring = [[a + s + r(9), F, y + J + r(1) * 0.4], [b - s - r(10), F, y + J + r(2) * 0.4], [b - r(3) * 0.4, F, y + J + rag * 0.4 + r(4) * 1.4 + 0.002], [b - r(5) * 0.4, F, c(q - r(6) * 1.6)], [b - s - r(11), F, c(q - r(7) * 0.4)], [a + s + r(12), F, c(p - r(8) * 0.4)], [a + r(13) * 0.4, F, c(p - r(14) * 1.6)], [a + r(15) * 0.4, F, y + J + r(16) * 1.6]];
-        if (!swell || m.level < 3) { m.flat(f, ring, [0, 1, 0], look); continue; }
-        const cu = (a + b) / 2, cy = ring.reduce((t, v) => t + v[2], 0) / 8, out = F + swell * (0.35 + 0.65 * r(17) / rag), face = ring.map(([u, , v], n) => { const g = 0.45 + 0.42 * odd(k + n, i * 5 + seed); return [cu + (u - cu) * g, out + swell * 0.8 * (odd(n + k * 3, i + seed) - 0.5), cy + (v - cy) * g]; }), tip = [cu, out, cy];
-        ring.forEach((v, n) => { const e2 = (n + 1) % 8; m.flat(f, [v, ring[e2], face[e2], face[n]], [0, 1, 0], look); m.flat(f, [face[n], face[e2], tip], [0, 1, 0], look); });
-      }
+      // in rough walls one place in the course may hold two stones, one on the other, and the smaller of them two side by side (P1496)
+      const cutAt = h > 0.22 && odd(k * 11 + 3, i + seed) < split ? 0.36 + 0.3 * odd(k, i * 9 + seed) : 0, stones = !cutAt ? parts.map(([a, b]) => [a, b, y, h, look, 0]) : parts.flatMap(([a, b]) => { const c = a + (b - a) * (0.35 + 0.3 * odd(k + 5, i + seed)), t2 = tones[Math.floor(odd(i * 7 + k, seed + 11) * tones.length)], other = { layer: skin, color: t2.map((v) => v * shade) }, low2 = cutAt < 0.5 && b - a > 0.3, up2 = !low2 && b - a > 0.3, row = (two, y2, h2, l, n) => (two ? [[a, c - J, y2, h2, l, n], [c + J, b, y2, h2, look, n + 1]] : [[a, b, y2, h2, l, n]]); return [...row(low2, y, h * cutAt, look, 20), ...row(up2, y + h * cutAt, h * (1 - cutAt), other, 30)]; });
+      for (const [a, b, y1, h1, look1, own] of stones) stone(a, b, y1, h1, look1, i, k + own, own > 0);
     }
     y += h;
   }
+  function stone(a, b, y, h, look, i, k, small) {
+    while (a < b && roof(a) < y + J + 0.03) a += 0.02; while (b > a && roof(b) < y + J + 0.03) b -= 0.02; // no stone's foot stands out past a gable's slope
+    const p = Math.min(y + h - J, roof(a) - 0.01), q = Math.min(y + h - J, roof(b) - 0.01); if (b - a < 0.05 || Math.max(p, q) < y + J + 0.03) return;
+    const e = 0.02 * odd(k, i + seed), c = (v) => Math.max(y + J, v); // a corner knocked off here and there
+    if (!rag || b - a < Math.min(0.2, rag * 3.3)) { m.flat(f, [[a, P, y + J], [b, P, y + J + e], [b, P, c(q)], [a, P, c(p - e)]], [0, 1, 0], look); return; }
+    const R = small ? Math.min(rag, (h - 2 * J) * 0.26, (b - a) * 0.17) : rag, r = (n) => R * odd(k * 7 + n, i * 3 + seed + n), s = Math.min(0.09, (b - a) * 0.2), F = P + 0.012 * odd(k, i + 40); // eight sides, none quite true, and its face a little forward of its neighbour's
+    const ring = [[a + s + r(9), F, y + J + r(1) * 0.4], [b - s - r(10), F, y + J + r(2) * 0.4], [b - r(3) * 0.4, F, y + J + R * 0.4 + r(4) * 1.4 + 0.002], [b - r(5) * 0.4, F, c(q - r(6) * 1.6)], [b - s - r(11), F, c(q - r(7) * 0.4)], [a + s + r(12), F, c(p - r(8) * 0.4)], [a + r(13) * 0.4, F, c(p - r(14) * 1.6)], [a + r(15) * 0.4, F, y + J + r(16) * 1.6]];
+    if (!swell || m.level < 3) { m.flat(f, ring, [0, 1, 0], look); return; }
+    const cu = (a + b) / 2, cy = ring.reduce((t, v) => t + v[2], 0) / 8, out = F + swell * (0.35 + 0.65 * r(17) / R), face = ring.map(([u, , v], n) => { const g = 0.45 + 0.42 * odd(k + n, i * 5 + seed); return [cu + (u - cu) * g, out + swell * 0.8 * (odd(n + k * 3, i + seed) - 0.5), cy + (v - cy) * g]; }), tip = [cu, out, cy];
+    ring.forEach((v, n) => { const e2 = (n + 1) % 8; m.flat(f, [v, ring[e2], face[e2], face[n]], [0, 1, 0], look); m.flat(f, [face[n], face[e2], tip], [0, 1, 0], look); });
+  }
+}
+
+// The curved head of an opening `w` in a wall (P1478): what the wall fills in above a flat arch that springs `rise` below the hole's top, its underside `depth` deep, and the
+// window's own frame following it at the back. Lay it over a hole cut square to the arch's crown.
+export function segment(m, f, w, { o = 0, rise = 0.12, look, paint = null, depth = 0.13 }) {
+  const n = m.level > 2 ? 12 : 6, W = w.u1 - w.u0, r = (W * W) / 8 / rise + rise / 2, at = (i, g = 0) => { const u = w.u0 + (W * i) / n, d = u - (w.u0 + w.u1) / 2; return [u, w.y1 - r + Math.sqrt(r * r - d * d) - g]; }, back = o - depth, q = (pts, out, l) => m.flat(f, pts, out, l);
+  for (let i = 0; i < n; i++) {
+    const [a, y] = at(i), [b, z] = at(i + 1); q([[a, o, y], [b, o, z], [b, o, w.y1 + 1e-3], [a, o, w.y1 + 1e-3]], [0, 1, 0], look); q([[a, back, y], [b, back, z], [b, o, z], [a, o, y]], [0, 0, -1], look);
+    if (paint) q([[a, back + 0.068, y - 0.05], [b, back + 0.068, z - 0.05], [b, back + 0.068, z], [a, back + 0.068, y]], [0, 1, 0], paint);
+  }
+}
+
+// A black carriage lamp on a bracket, standing `out` from the wall at o, its cap's foot at y (P1512, P1478).
+export function carriageLamp(m, f, u, o, y, out = 0.16) {
+  const g = o + out, [x, , z] = f.at(u, g, 0), black = PAINTS.black, lathe = (rings, look, sides = 6) => m.mesh.lathe({ x, z, sides, rings, ...look }); if (m.level < 2) return;
+  block(m, f, u - 0.05, u + 0.05, o, o + 0.04, y - 0.22, y - 0.02, black); m.mesh.bar(f.at(u, o + 0.03, y), f.at(u, g, y + 0.03), 0.012, black, 5);
+  lathe([[0.04, y - 0.36], [0.06, y - 0.34], [0.065, y - 0.32]], black); lathe([[0.058, y - 0.32], [0.075, y - 0.08]], { ...PAINTS.cream, color: lin(0xb9b7a8) }); lathe([[0.095, y - 0.08], [0.09, y - 0.06], [0.03, y + 0.02], [0.012, y + 0.06], [0.001, y + 0.07]], black);
+  if (m.level > 2) for (let i = 0; i < 6; i++) { const a = (i / 6) * 6.2832; m.mesh.bar([x + Math.cos(a) * 0.06, y - 0.32, z + Math.sin(a) * 0.06], [x + Math.cos(a) * 0.078, y - 0.08, z + Math.sin(a) * 0.078], 0.006, black, 4); }
+}
+
+// Bare or oiled wood of colour `hex` in frame f: the grain runs along the piece, 'u' the wall's way, 'o' out from it or 'y' upright.
+export function timber(f, hex, way = 'u', seed = 0) {
+  const flat = (p) => (p[0] - f.x) * f.t[0] + (p[2] - f.z) * f.t[1], out = (p) => (p[0] - f.x) * f.n[0] + (p[2] - f.z) * f.n[1];
+  const uv = { u: (p) => [flat(p) * 0.2 + seed, (p[1] + out(p)) * 4.5], o: (p) => [out(p) * 0.2 + seed, (p[1] + flat(p)) * 4.5], y: (p) => [p[1] * 0.2 + seed, (flat(p) + out(p)) * 4.5] }[way];
+  return { layer: LAYER.concrete, color: lin(hex), uv };
 }
 
 // Shiplap: painted boards laid level, each with a hollow along its top that catches the light and a lip that throws a shadow line. span: y => [left, right], so that a wall may
-// narrow, lean or run up into a gable; holes as in Maker.wall, which draws the wall behind and its windows. high: how much of a board shows (P1435: 18.5 cm).
-export function shiplap(m, f, { o = 0, y0, y1, span, holes = [] }, look, { high = 0.185, thick = 0.02, seed = 1 } = {}) {
+// narrow, lean or run up into a gable; holes as in Maker.wall, which draws the wall behind and its windows. high: how much of a board shows (P1435: 18.5 cm). vary: how far one board's tone strays from the next's.
+export function shiplap(m, f, { o = 0, y0, y1, span, holes = [] }, look, { high = 0.185, thick = 0.02, seed = 1, vary = 0.06 } = {}) {
   if (m.level < 3) return;
   for (let y = y0, i = 0; y < y1 - 0.02; y += high, i++) {
-    const h = Math.min(high, y1 - y), k = y + h * 0.84, t = y + h, [a, b] = span(y), [p, q] = span(k), [c, d] = span(t), shade = 0.94 + 0.12 * chance(i * 3.7 + seed), tone = (k2) => ({ ...look, color: look.color.map((v) => Math.min(255, v * shade * k2)) }), paint = tone(1), lit = tone(1.3), dim = tone(0.45), z = y + 0.011;
+    const h = Math.min(high, y1 - y), k = y + h * 0.84, t = y + h, [a, b] = span(y), [p, q] = span(k), [c, d] = span(t), shade = 1 - vary + 2 * vary * chance(i * 3.7 + seed), tone = (k2) => ({ ...look, color: look.color.map((v) => Math.min(255, v * shade * k2)) }), paint = tone(1), lit = tone(1.3), dim = tone(0.45), z = y + 0.011;
     if (b - a < 0.05) continue;
     let parts = [[-1e9, 1e9]]; for (const g of holes) if (g.y0 < t - 0.02 && g.y1 > y + 0.02) { // what is left of this board over an opening or under it
       for (const [v, w] of [[y, g.y0], [g.y1, t]]) if (w - v > 0.01) m.flat(f, [[g.u0, o + thick, v], [g.u1, o + thick, v], [g.u1, o + thick, w], [g.u0, o + thick, w]], [0, 1, 0], paint); parts = parts.flatMap(([l, r]) => (g.u1 <= l || g.u0 >= r ? [[l, r]] : [[l, g.u0], [g.u1, r]])); }

@@ -10,6 +10,12 @@
      "kind": 0,
      "half": 0.4,
      "line": [[1453.4, -6106.0], [1451.3, -6112.9], [1449.8, -6115.6], [1449.6, -6119.8], [1449.6, -6123.2], [1448.4, -6126.1], [1447.9, -6129.4], [1448.6, -6133.0], [1450.4, -6135.0]]
+    },
+    {
+     "what": "Trodden earth up to the bench (P70)",
+     "kind": 0,
+     "half": 0.4,
+     "line": [[1455.8, -6114.8], [1454.8, -6112.9], [1453.4, -6112.0], [1451.3, -6112.9]]
     }
    ]
   },
@@ -278,6 +284,10 @@
   {"from": "The Old Stable's garden, St Martin's: the map has a track across it that P730 and P851 do not show", "roads": true, "seen": [[1792, -6162], [1816, -6150], [1816, -6143], [1792, -6150]], "paths": []},
   {"from": "The yard before Connemara Farmhouse, Higher Town, St Martin's (P1443): bare grey concrete up to the garden wall", "seen": [[3115, -5546], [3115.5, -5546], [3115.5, -5545.5]], "paths": [{"what": "The yard", "kind": 10, "half": 1.7, "line": [[3113.3, -5546.4], [3119.6, -5548.0], [3127.4, -5549.5]]}]},
   {"from": "The terrace at the south end of Tamarisk, St Mary's (P1391): grey setts, drawn with the house over this", "seen": [[45, -463], [45.5, -463], [45.5, -462.5]], "paths": [{"what": "Before the gable", "kind": 10, "half": 1.2, "line": [[39.8, -463.3], [46.0, -463.0], [51.6, -463.2]]}, {"what": "Before the west wing", "kind": 10, "half": 1.4, "line": [[40.3, -467.0], [40.5, -464.0]]}]},
-  {"from": "Hugh Street before Pentland House, St Mary's (P1371, and the survey for the house over the road): paved from wall to wall", "seen": [[155, -691], [155.5, -691], [155.5, -690.5]], "paths": [{"what": "The street", "kind": 3, "half": 2.8, "line": [[151.3, -694.8], [156.0, -688.8], [160.5, -682.8], [165.6, -674.6]]}]}
+  {"from": "Hugh Street before Pentland House, St Mary's (P1371, and the survey for the house over the road): paved from wall to wall", "seen": [[155, -691], [155.5, -691], [155.5, -690.5]], "paths": [{"what": "The street", "kind": 3, "half": 2.8, "line": [[151.3, -694.8], [156.0, -688.8], [160.5, -682.8], [165.6, -674.6]]}]},
+    {"from": "Honeysuckle Cottage, Holy Vale (P1512, P1624): the gravel lane that runs on from its flagged court between cottage and barn", "seen": [[1986, -1551.5], [1986.5, -1551.5], [1986.5, -1551]], "paths": [{"what": "The lane", "kind": 1, "half": 0.8, "line": [[1990.2, -1552.5], [1985.3, -1550.8], [1979.6, -1548.8], [1975.8, -1547.4]]}]},
+    {"from": "Belmont, Hugh Town (P1478): flags along its front and out at the right, drawn with the house over this", "seen": [[804, -366], [804.5, -366], [804.5, -365.5]], "paths": [{"what": "Along the front", "kind": 2, "half": 0.8, "line": [[806.8, -360.8], [799.6, -371.5]]}, {"what": "Out to the lawn", "kind": 2, "half": 0.6, "line": [[800.4, -371.3], [805.0, -374.4]]}]},
+  {"from": "The pavement before 2 Spanish Ledge and Spanish Ledge, Hugh Street, St Mary's (P1361): tarmac, drawn with the houses over this", "seen": [[315.2, -525.6], [315.7, -525.6], [315.7, -525.1]], "paths": [{"what": "Before the left house", "kind": 2, "half": 2.2, "line": [[323.6, -521.1], [315.2, -525.6], [312.0, -527.0]]}, {"what": "Before the right house", "kind": 2, "half": 1.6, "line": [[312.2, -526.4], [308.7, -528.3], [303.4, -531.0], [301.5, -531.7]]}]},
+  {"from": "Before Claremont, St Mary's (P1496): concrete to the road, and the drive to Samphire beside it", "seen": [[501.5, -446.8], [502.0, -446.8], [502.0, -446.3]], "paths": [{"what": "Along the row", "kind": 2, "half": 2.2, "line": [[501.1, -459.8], [501.5, -446.8], [501.6, -445.3]]}, {"what": "The drive", "kind": 2, "half": 1.6, "line": [[502.6, -445.9], [506.6, -444.8], [509.6, -444.5]]}]}
 ]
 }
