@@ -26,8 +26,8 @@ on the screen for phones, and a menu on the left of scenes. Code: `src/around/`.
 
 - A scene is one entry in `src/around/scenes.js`, which says what it must give. The menu, the play button and the slider come by themselves.
 - Under the scenes are the weather, the tide and the time of day (`src/around/weather.js`). The weathers are the start screen's. Each stays put when another
-  changes. A new weather takes some seconds to work out, and a dragged tide moves at once with its waves following. The day runs from just before sunrise to just after sunset:
-  there are no stars, moon or lit windows, so there is no night. The start screen has its own sea back afterwards.
+  changes. A new weather takes some seconds to work out, and a dragged tide moves at once with its waves following. The day runs from midnight to midnight, night and all
+  (sea.md, "Night"). The start screen has its own sea back afterwards.
 - `?around` goes straight there; `scene=tide&at=0..1` stands at a place in a scene, `height=` (m from mean sea level) and `time=HH:MM` set the tide and the hour, `sea=` the weather, and `fly=` puts the eye somewhere.
 
 ## The address

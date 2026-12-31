@@ -101,7 +101,7 @@ function narrow(p) {
 }
 const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 const unit = (a) => { const l = Math.hypot(...a) || 1; return a.map((v) => v / l); };
-function normal(a, b, c) {
+export function normal(a, b, c) {
   const n = cross(b.map((v, i) => v - a[i]), c.map((v, i) => v - a[i])), l = Math.hypot(...n);
   return l < 1e-7 ? null : n.map((v) => v / l);
 }

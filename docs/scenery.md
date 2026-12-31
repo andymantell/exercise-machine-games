@@ -298,6 +298,18 @@ Round the eye those give way to squares of 62.5 m, in detail where 10 cm is more
 `fronts.json` stand 12 cm in from the wall (**judged**, no photograph gives the depth). A new `ctx.year` rebuilds the lot and swaps it in whole.
 A tool that takes a still must `await scenery.settle(camera)` first. The plan for more detail: [plans/scenery-detail.md](plans/scenery-detail.md).
 
+## Windows after dark
+
+A lit pane glows in the buildings' own material (`material.js`): most have their curtains drawn, and through the rest, with scanned materials on, a room shows with its walls, floor, ceiling and lamp
+(a box worked out in the shader, not modelled). `windows.js` finds every window of the islands in the worker, about 18,700, and `src/app/lamps.js` makes from them the light that falls on walls,
+ground, plants, boats and people round about, and the points of light that show from miles away. The rule for windows nobody photographed is written twice, in `openings` in `material.js` and in `glassOf` in
+`windows.js`: **change both together**.
+
+- Which windows are lit is chance, by the window's place, and so the same at every level of detail; how many goes by the hour (`HOURS` in `lamps.js`). **Judged, not counted.** In winter many houses there stand empty, and that is not reckoned with.
+- The glass in doors stays dark (`HALL` in `kit.js`), and so do churches. Round Island's houses do too, as the light has no keepers.
+- Glass a building draws itself (`open: 7`) lights like the rest if it is given a `seed`, a `face` and a `uv`.
+- In `close.js`, `lit: 'always'` makes the material named `glass` glow all night and throw light round it: the telephone box at Middle Town.
+
 ## Buildings made by hand
 
 **Start with [building-kit.md](building-kit.md)**: the kit's parts, whole houses from a short list, and when a building should have a model of its own.
