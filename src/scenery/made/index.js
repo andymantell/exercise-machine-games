@@ -17,6 +17,7 @@ import { CLAREMONT } from './claremont.js';
 import { CLARENCE } from './clarence.js';
 import { PENNLYON } from './pennlyon.js';
 import { SEA_SPRAY } from './seaspray.js';
+import { AVOCA } from './avoca.js';
 import { BELMONT } from './belmont.js';
 import { HONEYSUCKLE } from './honeysuckle.js';
 import { SPANISH_LEDGE } from './spanishledge.js';
@@ -26,4 +27,4 @@ import { NEW_GRIMSBY } from './newgrimsby.js';
 import { PAR_BEACH } from './parbeach.js';
 import { WEST_FRONT } from './westfront.js';
 
-export const MADE = { 233546431: karma, ...TOWN_BEACH, ...HARBOUR_LIGHTS, ...SMUGGLERS_RIDE, ...WEST_FRONT, ...MIDDLE, ...NEW_GRIMSBY, ...FLYING_BOAT, ...DOLPHIN_HOUSE, ...PAR_BEACH, ...HARBOURSIDE, ...HUGH_STREET, ...HIGHER_TOWN, ...ST_MARYS, ...BRYHER, ...PAINTED_TERRACE, ...CLAREMONT, ...CLARENCE, ...CARRON_CHALET, ...PENNLYON, ...SEA_SPRAY, ...SPANISH_LEDGE, ...BELL_ROCK, ...OLD_TOWN, ...HONEYSUCKLE, ...BELMONT };
+export const MADE = { 233546431: karma, ...TOWN_BEACH, ...HARBOUR_LIGHTS, ...SMUGGLERS_RIDE, ...WEST_FRONT, ...MIDDLE, ...NEW_GRIMSBY, ...FLYING_BOAT, ...DOLPHIN_HOUSE, ...PAR_BEACH, ...HARBOURSIDE, ...HUGH_STREET, ...HIGHER_TOWN, ...ST_MARYS, ...BRYHER, ...PAINTED_TERRACE, ...CLAREMONT, ...CLARENCE, ...CARRON_CHALET, ...PENNLYON, ...SEA_SPRAY, ...SPANISH_LEDGE, ...BELL_ROCK, ...OLD_TOWN, ...HONEYSUCKLE, ...BELMONT, ...AVOCA };
