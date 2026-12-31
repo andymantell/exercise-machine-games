@@ -16,7 +16,8 @@
     {"for": "between Myrtle Cottage and its garden wall", "floor": 25.2, "ring": [["M", 5.6, -0.3], ["M", 12.9, -0.3], ["M", 12.9, 1.4], ["M", 9.3, 1.9], ["M", 7.2, 1.9], ["M", 5.6, 1.3]]}
   ],
   "ground": [
-    {"for": "the lane past Rose Cottage and its verges, mown and trodden grass (P1087, P1199)", "kind": "grass", "colour": [0.125, 0.14, 0.05], "ring": [["A", -18, -2], ["A", 10.5, -0.5], ["A", 13, -3.2], ["A", 15, -3], ["A", 15, 1], ["A", 12, 5], ["A", 8, 8], ["A", -18, 8]]},
+    {"for": "the lane past Rose Cottage and its verges, mown and trodden grass (P1087, P1199)", "kind": "grass", "colour": [0.125, 0.14, 0.05], "ring": [["A", -18, -5], ["A", 16, -7], ["A", 16, 1], ["A", 12, 5], ["A", 8, 8], ["A", -18, 8]]},
+    {"for": "the lane itself, short where feet and wheels keep it down", "kind": "worn", "ring": [["A", -18, 0.6], ["A", 11.5, 0.6], ["A", 11.5, 4.8], ["A", -18, 5]]},
     {"for": "dry turf before Myrtle Cottage's wall, straw-coloured by July (P1087)", "kind": "grass", "colour": [0.2, 0.165, 0.085], "ring": [["M", -3, 0.5], ["M", 7, 0.5], ["M", 7, 3], ["M", -1, 4.5], ["M", -3, 3]]}
   ],
   "garden": {
