@@ -71,6 +71,33 @@ const PLANTS = {
   darkconifer(m, x, y, z, size, seed, fine) { PLANTS.clipped(m, x, y, z, size, seed, fine, [0x44502c, 0x36441f, 0x2c3820, 0x5a6232, 0x6f7238], 0.5); },
   creeper(m, x, y, z, size, seed, fine) { PLANTS.bush(m, x, y, z, size * 1.7, seed, fine, [0x6f8a3a, 0x8a9a44, 0x5f7a34, 0xa08a48, 0x7d9a48].map(flat), 0.3); },
   gazania(m, x, y, z, size, seed, fine) { PLANTS.bush(m, x, y, z, size, seed, fine, [0x7a8a5a, 0xf0b020, 0x6a7a48, 0xf4c040, 0xeca01c].map(flat), 0.3, 1.8); },
+  // Lampranthus, the ice plant of rockeries here: a low cushion, `size` across, of thin dark leaves almost hidden under open flowers of many narrow petals, each with a pale eye (P1481).
+  iceplant(m, x, y, z, size, seed, fine, tint = [0xda7cd2, 0xc258ba, 0xeba9e2, 0xcb68c8], cover = 1, eye = 0xf3e2b4) {
+    const R = size / 2, H = size * 0.44, U = fine ? 20 : 6, V = fine ? 5 : 3, dark = { layer: LAYER.render, color: lin(cover < 0.5 ? 0x2c3a22 : 0x232c1c) }, lump = (a, b) => 1 + 0.09 * Math.sin(a * 3 + seed) + 0.06 * Math.sin(a * 5 + b * 5 + seed * 2), P = (a, b, k = 1) => { const q = lump(a, b) * k; return [x + Math.cos(a) * Math.cos(b) ** 0.7 * R * q, y - 0.04 + Math.sin(b) * H * q, z + Math.sin(a) * Math.cos(b) ** 0.7 * R * q]; };
+    for (let j = 0; j < V; j++) for (let i = 0; i < U; i++) { const q = (u, v) => P(((u % U) / U) * 6.2832, (v / V) * 1.45 - 0.05, 0.93); m.poly([q(i + 1, j), q(i, j), q(i, j + 1), q(i + 1, j + 1)], fine ? { ...dark, color: lin(tint[(i + j) % 4]).map((v, c) => { const t = Math.min(1, cover) * (j ? 0.05 : 0.02); return v * t + dark.color[c] * (1 - t); }) } : { ...dark, color: lin(tint[(i + j) % 4]).map((v, c) => v * 0.42 * Math.min(1, cover) + dark.color[c] * (1 - 0.6 * Math.min(1, cover))) }); }
+    if (!fine) return;
+    const leaves = [0x46553a, 0x5a6a45, 0x36452e, 0x6b7850].map(flat), looks = tint.map(flat), n = Math.round((cover < 0.5 ? 2600 : 420) * size * size), f = Math.round(1250 * size * size * cover);
+    for (let i = 0; i < n; i++) { const a = i * 2.39996 + seed, b = Math.asin((i + 0.5) / n), p = P(a, b, 0.9 + 0.1 * rand(seed + i)), d = unit(p[0] - x, (p[1] - y) * 1.6 + 0.04, p[2] - z), t = rand(seed + i * 3) * 6.28, l = 0.04 + 0.03 * rand(seed + i * 5), s = [Math.cos(t) * 0.005, 0, Math.sin(t) * 0.005]; m.blade([[p[0] - s[0], p[1], p[2] - s[2]], [p[0] + s[0], p[1], p[2] + s[2]], [p[0] + d[0] * l + s[2] * 4, p[1] + d[1] * l, p[2] + d[2] * l - s[0] * 4]], d, leaves[i % 4], [0.55, 0.55, 1.1]); }
+    for (let i = 0; i < f; i++) { // the flowers lie open to the sky, thinner towards the foot
+      const h = (i + 0.5) / f, a = i * 2.39996 + seed * 1.3 + rand(seed + i) * 0.5, b = Math.asin(Math.min(0.999, h ** 1.05)), p = P(a, b, 1.0 + 0.05 * rand(seed + i * 7)), N = unit((p[0] - x) * 1.1 + (rand(seed + i * 11) - 0.5) * 0.25, (p[1] - y) * 1.1 + 0.22 * R, (p[2] - z) * 1.1 + (rand(seed + i * 13) - 0.5) * 0.25), s = unit(N[1], -N[0], 0), t = [N[1] * s[2] - N[2] * s[1], N[2] * s[0] - N[0] * s[2], N[0] * s[1] - N[1] * s[0]];
+      const r = 0.019 + 0.007 * rand(seed + i * 17), k = 0.7 + 0.29 * rand(seed + i * 19), at = (w, q, up) => [0, 1, 2].map((c) => p[c] + (s[c] * Math.cos(w) + t[c] * Math.sin(w)) * q + N[c] * up), look = looks[Math.floor(rand(seed + i * 23) * 4)], w0 = rand(seed + i * 29) * 6.28;
+      m.blade(Array.from({ length: 10 }, (_, j) => at(w0 + (j / 10) * 6.2832, j % 2 ? r * 0.76 : r, 0.004)), N, look, Array.from({ length: 10 }, (_, j) => k * (j % 2 ? 0.72 : 1.12)), false); m.blade(Array.from({ length: 4 }, (_, j) => at((j / 4) * 6.2832, r * 0.27, 0.007)), N, flat(eye), null, false);
+    }
+  },
+  redice(m, x, y, z, size, seed, fine) { PLANTS.iceplant(m, x, y, z, size, seed, fine, [0xb81d5e, 0xa4164f, 0xc62f74, 0xb02a86], 1.05, 0xe0a85c); }, // crimson
+  purpleice(m, x, y, z, size, seed, fine) { PLANTS.iceplant(m, x, y, z, size, seed, fine, [0xa82aa0, 0x93208f, 0xb93cae, 0x9d2c9c], 0.75, 0xf0d9c0); },
+  yellowcrop(m, x, y, z, size, seed, fine) { PLANTS.iceplant(m, x, y, z, size, seed, fine, [0x7c7b3e, 0x626c37, 0x8f8848, 0x6f7540], 1.2, 0xa99b50); }, // a stonecrop with yellow-green rosettes
+  iceleaves(m, x, y, z, size, seed, fine) { PLANTS.iceplant(m, x, y, z, size, seed, fine, undefined, 0.12); }, // its shaded side, nearly all leaf
+  paleice(m, x, y, z, size, seed, fine) { PLANTS.iceplant(m, x, y, z, size, seed, fine, [0xdcb9b6, 0xe8cfc9, 0xc99fa0, 0xd8b0ae], 0.8, 0xc58a6a); }, // going over
+  // Silver-leaved daisies: a loose mat of narrow grey-green leaves, large white and flushed daisies standing out of it on stalks (P1481).
+  arctotis(m, x, y, z, size, seed, fine) {
+    const leaf = [0x6f7d5f, 0x87927a, 0x586647, 0x9aa38c].map(flat), petal = [0xf3efec, 0xefe2df, 0xe9c7bd, 0xf5f3ee].map(flat), R = size * 0.55, n = fine ? Math.round(420 * size * size) : 12;
+    for (let i = 0; i < n; i++) { const q = rand(seed + i), a = i * 2.39996, r = R * Math.sqrt((i + 0.5) / n); strap(m, x + Math.cos(a) * r, y - 0.02, z + Math.sin(a) * r, a + (q - 0.5) * 2, { long: (0.13 + 0.12 * q) * (1.25 - 0.5 * r / R), wide: fine ? 0.017 : 0.08, lean: 0.25 + 0.7 * rand(seed + i * 3), droop: 0.25, look: leaf[i % 4], bits: 2 }); }
+    for (let i = 0, f = Math.round((fine ? 26 : 5) * size); i < f; i++) {
+      const a = i * 2.39996 + 1, r = R * Math.sqrt(rand(seed + i * 5)), h = 0.15 + 0.13 * rand(seed + i * 9), p = [x + Math.cos(a) * r * 1.08, y + h, z + Math.sin(a) * r * 1.08], T = [(rand(seed + i * 2) - 0.5) * 0.7, 1, (rand(seed + i * 4) - 0.5) * 0.7], N = unit(...T), w = fine ? 0.034 : 0.06, look = petal[i % 4], at = (t, q, up = 0) => { const c = Math.cos(t) * q, s = Math.sin(t) * q; return [p[0] + c + N[0] * up, p[1] - c * T[0] - s * T[2] + up, p[2] + s + N[2] * up]; };
+      if (fine) m.bar([x + Math.cos(a) * r, y, z + Math.sin(a) * r], p, 0.0025, leaf[2], 3); const k = fine ? 18 : 6; m.blade(Array.from({ length: k }, (_, j) => at((j / k) * 6.2832, j % 2 ? w * 0.72 : w)), N, look, Array.from({ length: k }, (_, j) => (j % 2 ? 0.75 : 1.08))); if (fine) m.blade(Array.from({ length: 7 }, (_, j) => at((j / 7) * 6.2832, w * 0.27, 0.005)), N, flat(0x5d4320));
+    }
+  },
   mesem(m, x, y, z, size, seed, fine) { PLANTS.bush(m, x, y, z, size, seed, fine, [0x5f7a40, 0xd77fb6, 0xc85098, 0xdd90c0].map(flat), 0.3, 1.8); },
   // The Canary palm: a thick ringed trunk and a full round head of feathers, each a rib with narrow leaves in a V either side; old ones hang dry.
   palm(m, x, y, z, size, seed, fine) {
@@ -351,6 +378,7 @@ const THINGS = {
   },
   // The same newly oiled, its back in two panels of boards laid across (P1533).
   bench(m, x, y, z, size, turn, fine) { THINGS.seat(m, x, y, z, size, turn, fine, 0x7a4a2c, true); },
+  teak(m, x, y, z, size, turn, fine) { THINGS.seat(m, x, y, z, size, turn, fine, 0x8c6a5c); }, // red-brown, as sold (P1475)
   // And one oiled dark red, its back of upright slats (P1393).
   redbench(m, x, y, z, size, turn, fine) { THINGS.seat(m, x, y, z, size, turn, fine, 0x6a2c1c); },
   // A garden seat of weathered teak, `size` long (P1390). turn: the way its sitter looks.

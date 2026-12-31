@@ -49,6 +49,7 @@ SIGNS = {
     "belmont": ("BELMONT", "tinos", 700, 0.92, 0.05, 0, 0.012),  # gold leaf on the board over the door (P1478)
     "2024": ("2024", "libre-baskerville", 400, 0.95, 0.03, 0, 0.012),  # cut in the date stone on Dolphin House's new end (P1202)
     "avoca": ("AVOCA", "tinos", 700, 0.95, 0.06, 0, 0.012),  # small raised letters by the door, too small on the photograph to be sure of them or their typeface (P1413)
+    "appletree": ("Appletree", "open-sans", 700, 1.0, 0.03, 0, 0),  # white on a small slate; its typeface is a guess, and a second, smaller line cannot be read (P1481)
     "smugglers ride": ("Smugglers Ride", "tinos", 400, 0.98, 0.03, 0.03, 0.006),  # white on slate at its corner (P1410, P1420)
 }
 FINE = 0.012  # how far a curve may stray from its chords, in capitals
