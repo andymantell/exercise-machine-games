@@ -13,9 +13,9 @@ import own from './own.gen.js';
 
 const of = (layer, hex) => ({ layer: LAYER[layer], color: lin(hex) }), gloss = (hex, like = 'white') => ({ ...PAINTS[like], color: lin(hex) });
 const W = 6.472, L = 13.938, FOOT = 5.782, D0 = 1.008, D1 = 5.377, HEAD = 9.188, SIDE = 10.538, CROWN = 10.847, LOW = 4.2;
-const RED = gloss(0x6f2322), IRON = gloss(0x611f1e), PIPE = of('concrete', 0x4d463d), DARK = of('render', 0x16140f), CAST = of('concrete', 0x99948a), BAND = of('concrete', 0x8f8a7c), ORANGE = of('concrete', 0xb07a24), FELT = of('concrete', 0x5b5a54), RUST = of('concrete', 0x5f3b26);
-const WALL = { tones: [0x9d988b, 0x98938a, 0xa09a8c, 0x959086].map(lin), look: of('concrete', 0x9b968a), mortar: of('concrete', 0x827d72), high: [0.45, 0.46], long: [0.86, 0.94], joint: 0.003, vary: 0.05 };
-const SIDES = { ...WALL, tones: [0x908c81, 0x8d897e, 0x928e83, 0x8b877c].map(lin), mortar: of('concrete', 0x7c786d), vary: 0.04 };
+const RED = gloss(0x6f2322), IRON = gloss(0x611f1e), PIPE = of('concrete', 0x4d463d), DARK = of('render', 0x16140f), CAST = of('concrete', 0x8b877e), BAND = of('concrete', 0x827e71), ORANGE = of('concrete', 0xb07a24), FELT = of('concrete', 0x5b5a54), RUST = of('concrete', 0x5f3b26);
+const WALL = { tones: [0x8f8a7e, 0x8a867e, 0x928c7f, 0x88837a].map(lin), look: of('concrete', 0x8d887e), mortar: of('concrete', 0x767268), high: [0.45, 0.46], long: [0.86, 0.94], joint: 0.003, vary: 0.05 };
+const SIDES = { ...WALL, tones: [0x837f75, 0x807d73, 0x858177, 0x7e7b71].map(lin), mortar: of('concrete', 0x716d63), vary: 0.04 };
 export const S = new Frame(-2270.429, 1678.725, 0.3094, 0.9509);
 
 export function lifeboatStation(mesh, level, _, Maker) {
