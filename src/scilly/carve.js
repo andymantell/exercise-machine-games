@@ -45,6 +45,7 @@ export function carver(quays, heightAt) {
   // Whether a square of the land's mesh has a quay's wall through it or beside it: there it is drawn finer (scilly/mesh.js), or the beach meets the wall in saw teeth.
   carve.fine = (x, z, cell) => (nearest(x + cell / 2, z + cell / 2)?.wall ?? Infinity) < cell * 0.71 + 0.8;
   carve.any = (x, z, size) => rings.some((q) => q.floor === undefined && x < q.x1 && x + size > q.x0 && z < q.z1 && z + size > q.z0);
+  carve.over = (x, z, size) => rings.some((q) => x < q.x1 && x + size > q.x0 && z < q.z1 && z + size > q.z0); // the same for land sunk under a building too
   carve.rings = rings.map(({ ring, floor }) => ({ ring, floor })); // for the worker that makes the close squares
   return carve;
 }

@@ -299,10 +299,11 @@ export function ashlar(m, f, wall, { tones, look: far, mortar, high = [0.24, 0.4
       // what of the block is left beside the openings, and under a sloping head
       let parts = [[Math.max(u0, u) + J, Math.min(u1, u + w) - J]]; u += w;
       for (const q of holes) if (q.y0 < y + h - 0.03 && q.y1 > y + 0.03) parts = parts.flatMap(([a, b]) => (q.u1 <= a || q.u0 >= b ? [[a, b]] : [[a, q.u0], [q.u1, b]]));
-      for (const [a, b] of parts) {
+      for (let [a, b] of parts) {
+        while (a < b && roof(a) < y + J + 0.03) a += 0.02; while (b > a && roof(b) < y + J + 0.03) b -= 0.02; // no stone's foot stands out past a gable's slope
         const p = Math.min(y + h - J, roof(a) - 0.01), q = Math.min(y + h - J, roof(b) - 0.01); if (b - a < 0.05 || Math.max(p, q) < y + J + 0.03) continue;
         const e = 0.02 * odd(k, i + seed), c = (v) => Math.max(y + J, v); // a corner knocked off here and there
-        if (!rag || b - a < 0.2) { m.flat(f, [[a, P, y + J], [b, P, y + J + e], [b, P, c(q)], [a, P, c(p - e)]], [0, 1, 0], look); continue; }
+        if (!rag || b - a < Math.min(0.2, rag * 3.3)) { m.flat(f, [[a, P, y + J], [b, P, y + J + e], [b, P, c(q)], [a, P, c(p - e)]], [0, 1, 0], look); continue; }
         const r = (n) => rag * odd(k * 7 + n, i * 3 + seed + n), s = Math.min(0.09, (b - a) * 0.2), F = P + 0.012 * odd(k, i + 40); // eight sides, none quite true, and its face a little forward of its neighbour's
         const ring = [[a + s + r(9), F, y + J + r(1) * 0.4], [b - s - r(10), F, y + J + r(2) * 0.4], [b - r(3) * 0.4, F, y + J + rag * 0.4 + r(4) * 1.4 + 0.002], [b - r(5) * 0.4, F, c(q - r(6) * 1.6)], [b - s - r(11), F, c(q - r(7) * 0.4)], [a + s + r(12), F, c(p - r(8) * 0.4)], [a + r(13) * 0.4, F, c(p - r(14) * 1.6)], [a + r(15) * 0.4, F, y + J + r(16) * 1.6]];
         if (!swell || m.level < 3) { m.flat(f, ring, [0, 1, 0], look); continue; }
@@ -314,12 +315,37 @@ export function ashlar(m, f, wall, { tones, look: far, mortar, high = [0.24, 0.4
   }
 }
 
+// The curved head of an opening `w` in a wall (P1478): what the wall fills in above a flat arch that springs `rise` below the hole's top, its underside `depth` deep, and the
+// window's own frame following it at the back. Lay it over a hole cut square to the arch's crown.
+export function segment(m, f, w, { o = 0, rise = 0.12, look, paint = null, depth = 0.13 }) {
+  const n = m.level > 2 ? 12 : 6, W = w.u1 - w.u0, r = (W * W) / 8 / rise + rise / 2, at = (i, g = 0) => { const u = w.u0 + (W * i) / n, d = u - (w.u0 + w.u1) / 2; return [u, w.y1 - r + Math.sqrt(r * r - d * d) - g]; }, back = o - depth, q = (pts, out, l) => m.flat(f, pts, out, l);
+  for (let i = 0; i < n; i++) {
+    const [a, y] = at(i), [b, z] = at(i + 1); q([[a, o, y], [b, o, z], [b, o, w.y1 + 1e-3], [a, o, w.y1 + 1e-3]], [0, 1, 0], look); q([[a, back, y], [b, back, z], [b, o, z], [a, o, y]], [0, 0, -1], look);
+    if (paint) q([[a, back + 0.068, y - 0.05], [b, back + 0.068, z - 0.05], [b, back + 0.068, z], [a, back + 0.068, y]], [0, 1, 0], paint);
+  }
+}
+
+// A black carriage lamp on a bracket, standing `out` from the wall at o, its cap's foot at y (P1512, P1478).
+export function carriageLamp(m, f, u, o, y, out = 0.16) {
+  const g = o + out, [x, , z] = f.at(u, g, 0), black = PAINTS.black, lathe = (rings, look, sides = 6) => m.mesh.lathe({ x, z, sides, rings, ...look }); if (m.level < 2) return;
+  block(m, f, u - 0.05, u + 0.05, o, o + 0.04, y - 0.22, y - 0.02, black); m.mesh.bar(f.at(u, o + 0.03, y), f.at(u, g, y + 0.03), 0.012, black, 5);
+  lathe([[0.04, y - 0.36], [0.06, y - 0.34], [0.065, y - 0.32]], black); lathe([[0.058, y - 0.32], [0.075, y - 0.08]], { ...PAINTS.cream, color: lin(0xb9b7a8) }); lathe([[0.095, y - 0.08], [0.09, y - 0.06], [0.03, y + 0.02], [0.012, y + 0.06], [0.001, y + 0.07]], black);
+  if (m.level > 2) for (let i = 0; i < 6; i++) { const a = (i / 6) * 6.2832; m.mesh.bar([x + Math.cos(a) * 0.06, y - 0.32, z + Math.sin(a) * 0.06], [x + Math.cos(a) * 0.078, y - 0.08, z + Math.sin(a) * 0.078], 0.006, black, 4); }
+}
+
+// Bare or oiled wood of colour `hex` in frame f: the grain runs along the piece, 'u' the wall's way, 'o' out from it or 'y' upright.
+export function timber(f, hex, way = 'u', seed = 0) {
+  const flat = (p) => (p[0] - f.x) * f.t[0] + (p[2] - f.z) * f.t[1], out = (p) => (p[0] - f.x) * f.n[0] + (p[2] - f.z) * f.n[1];
+  const uv = { u: (p) => [flat(p) * 0.2 + seed, (p[1] + out(p)) * 4.5], o: (p) => [out(p) * 0.2 + seed, (p[1] + flat(p)) * 4.5], y: (p) => [p[1] * 0.2 + seed, (flat(p) + out(p)) * 4.5] }[way];
+  return { layer: LAYER.concrete, color: lin(hex), uv };
+}
+
 // Shiplap: painted boards laid level, each with a hollow along its top that catches the light and a lip that throws a shadow line. span: y => [left, right], so that a wall may
-// narrow, lean or run up into a gable; holes as in Maker.wall, which draws the wall behind and its windows. high: how much of a board shows (P1435: 18.5 cm).
-export function shiplap(m, f, { o = 0, y0, y1, span, holes = [] }, look, { high = 0.185, thick = 0.02, seed = 1 } = {}) {
+// narrow, lean or run up into a gable; holes as in Maker.wall, which draws the wall behind and its windows. high: how much of a board shows (P1435: 18.5 cm). vary: how far one board's tone strays from the next's.
+export function shiplap(m, f, { o = 0, y0, y1, span, holes = [] }, look, { high = 0.185, thick = 0.02, seed = 1, vary = 0.06 } = {}) {
   if (m.level < 3) return;
   for (let y = y0, i = 0; y < y1 - 0.02; y += high, i++) {
-    const h = Math.min(high, y1 - y), k = y + h * 0.84, t = y + h, [a, b] = span(y), [p, q] = span(k), [c, d] = span(t), shade = 0.94 + 0.12 * chance(i * 3.7 + seed), tone = (k2) => ({ ...look, color: look.color.map((v) => Math.min(255, v * shade * k2)) }), paint = tone(1), lit = tone(1.3), dim = tone(0.45), z = y + 0.011;
+    const h = Math.min(high, y1 - y), k = y + h * 0.84, t = y + h, [a, b] = span(y), [p, q] = span(k), [c, d] = span(t), shade = 1 - vary + 2 * vary * chance(i * 3.7 + seed), tone = (k2) => ({ ...look, color: look.color.map((v) => Math.min(255, v * shade * k2)) }), paint = tone(1), lit = tone(1.3), dim = tone(0.45), z = y + 0.011;
     if (b - a < 0.05) continue;
     let parts = [[-1e9, 1e9]]; for (const g of holes) if (g.y0 < t - 0.02 && g.y1 > y + 0.02) { // what is left of this board over an opening or under it
       for (const [v, w] of [[y, g.y0], [g.y1, t]]) if (w - v > 0.01) m.flat(f, [[g.u0, o + thick, v], [g.u1, o + thick, v], [g.u1, o + thick, w], [g.u0, o + thick, w]], [0, 1, 0], paint); parts = parts.flatMap(([l, r]) => (g.u1 <= l || g.u0 >= r ? [[l, r]] : [[l, g.u0], [g.u1, r]])); }

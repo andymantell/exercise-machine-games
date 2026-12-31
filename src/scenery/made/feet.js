@@ -11,4 +11,5 @@ export const FEET = [
   { floor: 5.75, ring: [[167.0, -637.4], [160.1, -636.9], [159.7, -642.6], [166.5, -643.1]] }, // Anchor Cottage's yard, glazed room and outhouse: the survey runs the ground up between the houses
   { floor: 1.1, ring: [[215.6, -614], [209.4, -623], [208.8, -629], [210.6, -636], [205, -636], [203, -628], [205, -619], [211, -611]] }, // the hotel's bar
   { floor: 8.18, ring: [[639.9, -684.3], [645.6, -685.6], [646.3, -682.5], [643.9, -681.7], [644.3, -680.0], [640.1, -679.0], [639.1, -683.3], [640.1, -683.5]] }, // before Sea Spray's door: the survey runs over the tops of its wall and bushes
+  { floor: 13.1, ring: [[1998.2, -1549.8], [1997.1, -1547.6], [1994.1, -1546.6], [1992.9, -1549.7], [1987.9, -1548], [1987, -1550.4], [1990.6, -1551.6], [1990.1, -1553.3], [1996.3, -1555.4]] }, // Honeysuckle Cottage's flagged court and the sunken way to its door
 ];
