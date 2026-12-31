@@ -6,9 +6,10 @@ import { COVERS, Frame, LOOK, WALLS, lin } from '../parts.js';
 import { plant } from '../garden.js';
 import { stoneWall } from '../seawall.js';
 import { LAYER } from '../textures.js';
+import { GRIMSBY_TERRACE } from './grimsbyterrace.js';
 import { drain, guess, house, side } from './westfront.js';
 
-const GRANITE = { layer: LAYER.squared, color: lin(0xa39a8b) }, GREY = { layer: LAYER.squared, color: lin(0x9a958b) }, DUN = { layer: LAYER.render, color: lin(0xa39a89) }, ROUGHCAST = { layer: LAYER.render, color: lin(0xefece2) };
+const GRANITE = { layer: LAYER.squared, color: lin(0xa39a8b) }, GREY = { layer: LAYER.squared, color: lin(0x9a958b) }, ROUGHCAST = { layer: LAYER.render, color: lin(0xefece2) };
 const TILES = { layer: LAYER.pantile, color: lin(0x8a5440) }, DULL = { layer: LAYER.pantile, color: lin(0x6f4537) }, SLATES = { layer: LAYER.slate, color: lin(0x63666a) }, PALE = { layer: LAYER.slate, color: lin(0x7f8a8a) }, MOSSY = { layer: LAYER.slate, color: lin(0x6b685e) }, SHEET = { layer: LAYER.sheet, color: lin(0x8a7458) };
 const STACK = { layer: LAYER.squared, color: lin(0x9c9179) }, BOARD = { layer: LAYER.boards, color: lin(0xeeece4) }, GREEN = { layer: LAYER.render, color: lin(0x2d5f4c) }, DOOR = { layer: LAYER.render, color: lin(0x6d7478) }, SHELL = { layer: LAYER.concrete, color: lin(0xd2c4ab) }, SLAB = { layer: LAYER.concrete, color: lin(0x6f7a7d) }, PLANK = { layer: LAYER.boards, color: lin(0x6b4a44) }, POST = { layer: LAYER.boards, color: lin(0x7b7264) }, BLOCK = { layer: LAYER.concrete, color: lin(0xa39178) }, CEMENT = { layer: LAYER.concrete, color: lin(0xa8a498) };
 const SASH = 'tall', win = (u0, u1, y0, y1, style = SASH) => ({ u0, u1, y0, y1, style });
@@ -24,18 +25,6 @@ function porch(m, f, o, { u, half = 1.05, out = 1.7, y0, eave, peak, look, cover
     m.flat(f, [[u, o, peak + 0.08], [u, e + 0.15, peak + 0.08], [x, e + 0.15, y + 0.08], [x, o, y + 0.08]], [s * fall, 0, 1], cover);
     m.flat(f, [[u, e + 0.16, peak - 0.1], [x, e + 0.16, y - 0.1], [x, e + 0.16, y + 0.1], [u, e + 0.16, peak + 0.1]], [0, 1, 0], LOOK.white);
   }
-}
-
-// The long terrace: a stretch under red tiles, one under slate, a lower one at the south end.
-function terrace(m) {
-  const N = [-1167.2, -5311.9], S = [-1137.9, -5281.8], { f, long } = side(N, S), p = (u) => { const q = f.at(u, 0, 0); return [q[0], q[2]]; }, half = 3.5, foot = 3.6;
-  const part = (a, b, eave, ridge, cover, look, ups, y, downs, ends) => house(m, p(b), p(a), half, { y0: foot, eave, ridge, look, cover, verge: 0.06, ends, front: () => [...row(ups.map((u) => u - a), 0.68, y, y + 0.92), ...row(downs.map((u) => u - a), 0.75, 4.75, 5.85)], back: (l) => guess(l, 4.9, 1, [0, 2.4], SASH, 3.4).map((w) => ({ ...w, u0: w.u0 - l, u1: w.u1 - l })) });
-  part(0, 17, 8.45, 10.5, TILES, GRANITE, [2.6, 4.7, 7.6, 9.9, 12.4, 15.0], 7.15, [2.6, 7.6, 9.9, 15.0], [[win(-0.4, 0.4, 7.3, 8.3)], []]);
-  part(17, 34, 8.15, 10.0, SLATES, GREY, [19, 21.4, 23.7, 26.9, 29.2, 31.5], 7.0, [19, 25.4, 27.6], [[], []]);
-  part(34, long, 7.55, 9.1, MOSSY, DUN, [35, 37, 39.3], 6.55, [35.2, 39.8], [[], [win(-1.4, -0.7, 6.5, 7.4)]]);
-  for (const [u, eave, peak] of [[22.4, 5.5, 6.55], [31.4, 5.55, 6.75], [37.6, 5.45, 6.4]]) porch(m, f, half, { u, y0: foot, eave, peak, look: GREY, half: 1.25, out: 2.2 });
-  for (const [u, y] of [[0.5, 10.5], [8.3, 10.5], [16.6, 10.5], [24.2, 10.0], [33.6, 10.0], [39.0, 9.1]]) m.chimney(f, { u, o: 0, y0: y - 0.5, y1: y + 0.85, l: 1.0, w: 0.72, look: STACK, pots: 1 });
-  drain(m, f, 25.3, half, foot, 7.9, LOOK.white); drain(m, f, 16.8, half, foot, 8.2, LOOK.black);
 }
 
 // Four low cottages in a row under slate, the roof in three stretches with a white upstand between them.
@@ -175,7 +164,7 @@ function front(m) {
 }
 
 export const NEW_GRIMSBY = {
-  232603878: (mesh, level, b, Maker) => { const m = new Maker(mesh, level); terrace(m); stoneWall(mesh, NORTH, { seed: 2, road: 0.85 }, level); },
+  232603878: (mesh, level, b, Maker) => { const m = new Maker(mesh, level); GRIMSBY_TERRACE(m); stoneWall(mesh, NORTH, { seed: 2, road: 0.85 }, level); },
   232603977: (mesh, level, b, Maker) => { const m = new Maker(mesh, level); cottages(m); stoneWall(mesh, SOUTH, { seed: 3, road: 1.1 }, level); front(m); },
   232603973: (mesh, level, b, Maker) => shop(new Maker(mesh, level)),
   232609994: (mesh, level, b, Maker) => gable(new Maker(mesh, level)),

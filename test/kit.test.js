@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { text as settings } from '../tools/kit/index.mjs';
 import { SAMPLES } from '../tools/kit/samples.js';
 import { EXAMPLES } from '../tools/kit/examples.js';
-import { archDoor, archHoles, ashlar, block, brickStack, door, faced, hippedDormer, lightWall, sashBay, shiplap, streetDoor, tub, window } from '../src/scenery/kit.js';
+import { PAINTS, archDoor, archHoles, ashlar, block, brickStack, door, faced, hippedDormer, lightWall, sashBay, shiplap, streetDoor, tub, window } from '../src/scenery/kit.js';
 import { TYPES, cottage, house } from '../src/scenery/kit-house.js';
 import { plant } from '../src/scenery/garden.js';
 import { Mesh } from '../src/scenery/mesh.js';
@@ -73,6 +73,13 @@ test('the plants and things of Chafford and Pentland House grow above their grou
   for (const kind of ['teaset', 'fatsia', 'aeonium', 'geranium', 'tuft', 'darkcrown', 'shadecrown', 'plume', 'euonymus', 'rosemary', 'hebe', 'palehydrangea', 'euryops']) for (const level of [1, 2]) { const mesh = new Mesh(); plant(mesh, [[kind, 0, 0, 10, 1, 0]], level); sound(mesh, kind); const [lo, hi] = span(mesh, 1); assert.ok(lo > (/crown|plume/.test(kind) ? 9 : 9.7) && hi < 13, `${kind}: ${lo} ${hi}`); }
 });
 
+test('a block asked for a back has one at every level', () => { // the bell's arch over the Garrison Gate stood open from behind at the middle level
+  for (const level of [0.5, 1, 2, 3]) for (const back of [true, false]) {
+    const a = made((m) => block(m, f, 0, 1, 0, 0.5, 0, 1, PAINTS.white, { back }), level).arrays(); let behind = 0;
+    for (let i = 0; i < a.index.length; i += 3) if ([0, 1, 2].every((k) => Math.abs(a.position[a.index[i + k] * 3 + 2] - f.at(0, 0, 0)[2]) < 1e-4)) behind++;
+    assert.equal(behind > 0, back, `level ${level}, back ${back}`);
+  }
+});
 test('the page of the kit\'s settings says what the source does', () => {
   assert.equal(readFileSync(new URL('../docs/kit/settings.md', import.meta.url), 'utf8'), settings(), 'run node tools/kit/index.mjs');
 });

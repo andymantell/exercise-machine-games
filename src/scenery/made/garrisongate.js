@@ -93,7 +93,7 @@ function inside(m) {
   const I = round(0, near ? 9 : 5), y = (u) => { for (let i = 0; i < n; i++) { const a = V(i)[1], b = V(i + 1)[1]; if ((u - a[0]) * (u - b[0]) <= 0) return a[2] + ((b[2] - a[2]) * (u - a[0])) / (b[0] - a[0] || 1); } return spring; }, Z = (a, b, p, q) => m.flat(X, [[a, BACK, p], [b, BACK, q], [b, BACK, y(b)], [a, BACK, y(a)]], [0, -1, 0], { ...VAULT, whole: true });
   const us = [...I.slice(1, -1).map((p) => p[0]), ...A.map((_, i) => V(i)[1][0]).filter((u) => u > I[1][0] && u < I.at(-2)[0])].sort((a, b) => a - b), head = (u) => { for (let i = 2; i < I.length - 1; i++) if (u <= I[i][0] + 1e-6) { const [a, p] = I[i - 1], [b, q] = I[i]; return p + ((q - p) * (u - a)) / (b - a || 1); } return I.at(-2)[1]; };
   for (let i = 1; i < us.length; i++) if (us[i] - us[i - 1] > 1e-4) Z(us[i - 1], us[i], head(us[i - 1]), head(us[i])); const lo = V(n)[1][0], hi = V(0)[1][0]; for (const [a, b] of [[lo + 0.001, E0], [E1, hi - 0.001]]) { const on = [a, ...A.map((_, i) => V(i)[1][0]).filter((u) => u > a && u < b).sort((p, q) => p - q), b]; for (let i = 1; i < on.length; i++) m.flat(X, [[on[i - 1], BACK, 19.2], [on[i], BACK, 19.2], [on[i], BACK, y(on[i])], [on[i - 1], BACK, y(on[i - 1])]], [0, -1, 0], { ...VAULT, whole: true }); }
-  if (m.level < 1) return; // the doors: blue boards, long straps, studs
+  // the doors: blue boards, long straps, studs
   for (const s of [-1, 1]) {
     const [x, z] = xz(X, s < 0 ? E0 - 0.05 : E1 + 0.05, BACK - 0.05), a = 0.34, d = [-X.n[0] * Math.cos(a) + s * X.t[0] * Math.sin(a), -X.n[1] * Math.cos(a) + s * X.t[1] * Math.sin(a)], g = new Frame(x, z, ...d), l = 1.14, y0 = 19.8, y1 = 22.62, k = near ? 7 : 1;
     for (let i = 0; i < k; i++) block(m, g, (l * i) / k + (near ? 0.002 : 0), (l * (i + 1)) / k - (near ? 0.002 : 0), -0.03, 0.03, y0 + 0.02 * chance(i + s), y1, BLUE, { back: true, c: 0.005 }); if (!fine) continue;
@@ -150,6 +150,6 @@ function approach(m) {
 }
 
 // Plants of a place: all of them close to, and from further off only those a metre or more across.
-export const grow = (m, name) => { const rows = own.gardens[name] ?? []; if (m.level > 0) plant(m.mesh, m.level > 1 ? rows : rows.filter((r) => r[4] >= (m.level < 1 ? 1.05 : 0.9)), m.level); };
+export const grow = (m, name) => { const rows = own.gardens[name] ?? []; if (m.level > 0) plant(m.mesh, m.level > 1 ? rows : rows.filter((r) => r[4] >= (m.level < 1 ? 0.97 : 0.9)), m.level); };
 
 export const GARRISON_GATE = { 991175061: (mesh, level, b, Maker) => { const m = new Maker(mesh, level); outside(m); inside(m); over(m); bell(m); approach(m); bare(m); grow(m, 'garrisongate'); } };
