@@ -6,6 +6,7 @@ import { Heights } from '../src/scilly/heights.js';
 import { LandMesh } from '../src/scilly/mesh.js';
 import { CloseLand } from '../src/scilly/close.js';
 import { BED, CAST, MAT, WEED, fitBlocks } from '../src/scilly/blocks.js';
+import shores from '../src/scilly/shores.js';
 import { carver } from '../src/scilly/carve.js';
 import { ROUND, SIDE, UNIT, buildClose, inner, letDown, lower, ready, unpackClose, widen } from '../src/scilly/close-build.js';
 
@@ -103,6 +104,13 @@ test('beside a quay the land is sunk under it, and rocks lie up to its walls', a
   const top = Math.max(...q.ring.map((r) => r[2])); let under = 0; for (let k = 0; k < p.length; k += 4) if (on(p[k] * UNIT + x0, p[k + 2] * UNIT + z0)) { under++; assert.ok(p[k + 1] * UNIT < top); }
   assert.ok(under > 20 && big.at.length / 4 > 300 && small.at.length / 4 > 5000);
   for (const { at } of [big, small]) { let n = 0; for (let k = 0; k < at.length; k += 4) { const x = at[k] / 100 + x0, z = at[k + 1] / 100 + z0; if (on(x, z) && at[k + 2] / 100 > q.ring.reduce((a, b) => (Math.hypot(b[0] - x, b[1] - z) < Math.hypot(a[0] - x, a[1] - z) ? b : a))[2] + 0.2) n++; } assert.ok(n < 3, `${n} on the deck`); }
+});
+
+test('the bank south of Lower Town Quay has its stones from photographs, set in the ground, and no others', async () => {
+  const bank = shores[1], x0 = 1280, z0 = -6144, h = await wide(45, 16), { big, small } = fitBlocks(h, x0, z0), laid = [];
+  for (const { at } of [big, small]) for (let k = 0; k < at.length; k += 4) { const x = at[k] / 100 + x0, z = at[k + 1] / 100 + z0; if (x > 1443 && x < 1457 && z > -6130 && z < -6106) laid.push([x, z, at[k + 3]]); }
+  const near = (x, z) => bank.stones.find((s) => Math.hypot(s[0] - x, s[1] - z) < 0.05);
+  assert.ok(laid.length > 5); for (const [x, z, foot] of laid) { const s = near(x, z); assert.ok(s, `${x}, ${z}`); assert.equal(foot < 0, !!s[6]); }
 });
 
 test('squares take the place of patches near the eye, one or the other, and are let go behind it', async () => {
