@@ -9,6 +9,7 @@ import { arrow, crop, turnBack, twinOf, wantK } from './marks.js';
 import { BEACHES, ISLANDS } from './beaches.js';
 import { roads as ROADS } from './roads.json';
 import { angleOf, googleMaps, holds, levelWords, paneAngle, photoAngle, readCamera, seaOf, tideOf, tideWords, toGame } from './camera.js';
+import { createChecks } from './checks.js';
 import { createComments } from './comments.js';
 import { gather, reach, sidesOf, tally, words } from './covers.js';
 import { readPlace } from './places.js';
@@ -74,9 +75,9 @@ const EXTRAS = { none: 'Incidental detail not checked yet', some: 'Incidental de
 const PLACED = { good: 'Lined up', rough: 'Roughly lined up', wait: 'Waiting to be lined up', none: 'Reference only' };
 const placedOf = (p) => (p.view ? (byAndy(p) || /rough/i.test(p.status || '') ? 'rough' : 'good') : /^(boat reference|set aside)/i.test(p.status || '') ? 'none' : 'wait');
 // The rough ones by whose they are (Andy, 2026-12-30): Claude's wait for Andy to look at, until the button "Looks right" sets `checked`; Andy's and those looked at wait for Claude to fit exactly
-// `queue`, set by Claude when it goes over its rough ones again (Andy, 2026-12-30): `again` for one it has redone, for Andy to double-check, and `stuck` for one it can't manage. Both end when Andy says it looks right or places it
-const pileOf = (p) => { const s = placedOf(p); return s === 'none' ? s : byAndy(p) ? 'you' : p.view && p.checked === 'yes' ? (s === 'rough' ? 'right' : s) : p.queue === 'stuck' ? 'stuck' : p.queue === 'again' && p.view ? 'again' : s === 'rough' ? 'claude' : s; };
-const PILES = { ...PLACED, again: 'Redone by Claude, for you to double-check', stuck: 'Needs your help: Claude is stuck on it', you: 'Roughly lined up by you', claude: 'Roughly lined up by Claude', right: 'Roughly lined up, and you said it looks right' };
+// `queue`, set by Claude when it goes over its rough ones again (Andy, 2026-12-30): `again` for one it has redone, for Andy to double-check, and `stuck` for one it can't manage. Both end when Andy says it looks right or places it. `checked` is `no` where Andy said it is not right (checks.js): Claude's to do again
+const pileOf = (p) => { const s = placedOf(p); return s === 'none' ? s : byAndy(p) ? 'you' : p.view && p.checked === 'yes' ? (s === 'rough' ? 'right' : s) : p.view && p.checked === 'no' ? 'wrong' : p.queue === 'stuck' ? 'stuck' : p.queue === 'again' && p.view ? 'again' : s === 'rough' ? 'claude' : s; };
+const PILES = { ...PLACED, again: 'Redone by Claude, for you to double-check', stuck: 'Needs your help: Claude is stuck on it', you: 'Roughly lined up by you', claude: 'Roughly lined up by Claude', right: 'Roughly lined up, and you said it looks right', wrong: 'You said this is not right, for Claude to do again' };
 const linedWords = (p) => (p.view ? PILES[pileOf(p)].replace(/^./, (a) => a.toLowerCase()) : '');
 // A copy that may only be kept until a day, `keep_until`, comes first in the piles still to work through
 const goes = (p) => (p.keep_until && pileOf(p) !== 'good' && pileOf(p) !== 'none' ? `copy goes ${new Date(`${p.keep_until}T12:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}` : '');
@@ -113,7 +114,7 @@ function openHeap(h) { // one photo opens; several are zoomed in on, or taken in
 }
 const openAt = (id) => { open(id); if (!photos.get(id).view) lineup(id); }; // not lined up yet: started from where its file says
 let beachy = true; const HASBEACH = new Set(BEACHES.map((b) => b[0].toLowerCase().replace(/ beach$/, ''))), isBeach = (n) => HASBEACH.has(n.toLowerCase().replace(/ beach$/, '')) || ['porth cressa', 'porth loo', 'popplestones', "thomas' porth or shark's pit"].includes(n.toLowerCase());
-const hang3 = () => { if (!world) return; world.photos(taken().map(({ id, p }) => ({ id, src: blob(p.thumb), eye: p.view?.eye ?? world.guess(p.shot), name: num(p), deg: angleIn(p), shape: p.w / p.h }))); world.hang(hung && !laid); };
+const hang3 = () => { if (!world || checks.on) return; world.photos(taken().map(({ id, p }) => ({ id, src: blob(p.thumb), eye: p.view?.eye ?? world.guess(p.shot), name: num(p), deg: angleIn(p), shape: p.w / p.h }))); world.hang(hung && !laid); };
 
 // ---- the map
 const css = (name) => { const p = make('i'); p.style.color = `var(--${name})`; document.body.append(p); const c = getComputedStyle(p).color; p.remove(); return c; };
@@ -375,6 +376,15 @@ const reviews = createReviews({
     choose(null); if (own.length) flyTo(own, 45); else fly(at[3] - 80, at[5] - 80, at[3] + 80, at[5] + 80); if (at && shown && world) world.stand(at);
   },
 });
+
+// ---- the quick checks, over everything else (checks.js). The 3D view is kept out of sight behind them, and only draws the stills they ask for.
+const checks = createChecks({
+  photos, blob: (id) => blob(id), num, pileOf, needsHelp: (p) => needsHelp(p), angleIn: (p) => angleIn(p), seaOf, say: (s) => toast(s), ready: () => ready,
+  async world() { if (!shown || !world) { const was = hinted; hinted = true; await three(true, null); hinted = was; world?.run(false); } return world; },
+  async write(id, now) { const was = photos.get(id); photos.set(id, { ...was, ...now }); try { await db.doc(`photos/${id}`).update(now); } catch (e) { photos.set(id, was); throw e; } },
+  shut(id) { if (world) { world.careful(false); world.names(beachy); world.hang(hung); world.asAt(null); world.inYear(); world.lens(); } changed(); if (id && photos.has(id)) openAt(id); else { show(null); if (shown && world) world.run(true); } named(); },
+});
+$('checking').onclick = () => { if (talk.shown()) talk.close(); show(null); checks.open(); named(); };
 
 // ---- the 3D view
 let world = null, shown = false, making = null, pinned = false, panned = true;
@@ -742,7 +752,7 @@ async function loadSeen() {
   card();
 }
 // Photos Claude could not place, with what it asks of each (`ask`), to step through without leaving the page: a link from a chat loads it all again (Andy, 2026-12-29).
-const needsHelp = (p) => pileOf(p) === 'stuck' || !!p.ask && !p.view;
+const needsHelp = (p) => !p.answer && (pileOf(p) === 'stuck' || !!p.ask && !p.view); // `answer`: what Andy said to it, for Claude to read
 $('helps').onclick = () => { const ids = list().filter(([, p]) => needsHelp(p)).map((e) => e[0]); if (!ids.length) return; walking = { ids, what: 'that Claude needs help with' }; open(ids[0]); };
 $('usedby').onchange = () => home();
 $('more').onclick = () => { many += 30; worst(); };
@@ -757,7 +767,7 @@ function home() {
   const has = (id) => talk.onPhoto(id), fits = (id, p) => !pick || (what === 'ask' ? needsHelp(p) : what === 'comments' ? (pick === 'none' ? !has(id).length : pick === 'open' ? has(id).some((o) => o.state !== 'done') : has(id).some((o) => o.state === pick)) : (what === 'extras' ? extrasOf(p) : what === 'placed' ? pileOf(p) : usedOf(p)) === pick), all1 = pick === 'open' || pick === 'look' || $('usedby').value === 'placed none', shown1 = every.filter(([id, p]) => fits(id, p) && (all1 || listed(p)));
   if (what === 'placed' || what === 'ask') shown1.sort((a, b) => !!goes(b[1]) - !!goes(a[1]));
   const put = (u) => every.filter(([, p]) => pileOf(p) === u).length;
-  $('usedsum').textContent = `${put('good')} photos lined up, ${put('again')} redone by Claude for you to double-check, ${every.filter(([, p]) => needsHelp(p)).length} that Claude needs help with, ${put('claude')} roughly by Claude for you to look at, ${put('right')} roughly by Claude that you said look right, ${put('you')} roughly by you, ${put('wait')} waiting to be, and ${put('none')} kept only for reference. Detail taken into the model: ${many('most')} photos used, ${many('some')} partly used, ${many('none')} not used yet. Incidental detail, such as parked boats: ${had('done')} done, ${had('some')} with some to bring in, ${had('none')} not checked yet.`;
+  $('usedsum').textContent = `${put('good')} photos lined up, ${put('again')} redone by Claude for you to double-check, ${every.filter(([, p]) => needsHelp(p)).length} that Claude needs help with, ${put('claude')} roughly by Claude for you to look at, ${put('right')} roughly by Claude that you said look right, ${put('you')} roughly by you, ${put('wrong')} that you said are not right, ${put('wait')} waiting to be, and ${put('none')} kept only for reference. Detail taken into the model: ${many('most')} photos used, ${many('some')} partly used, ${many('none')} not used yet. Incidental detail, such as parked boats: ${had('done')} done, ${had('some')} with some to bring in, ${had('none')} not checked yet.`;
   $('grid').replaceChildren(...shown1.map(([id, p]) => { const n = tally(covers.get(id)).all || of(id).length, open1 = has(id).filter((o) => o.state !== 'done').length; return make('button', { onclick: () => { walking = pick ? { ids: shown1.map((e) => e[0]), what: `in "${$('usedby').selectedOptions[0].textContent}"` } : null; open(id); } }, make('img', { src: blob(p.thumb), alt: p.note || p.name || 'Photo', loading: 'lazy' }), make('span', { className: n || p.view ? '' : 'no' }, make('i', { className: `u ${usedOf(p)}`, title: `${USED[usedOf(p)]}. ${EXTRAS[extrasOf(p)]}` }), make('b', { textContent: num(p) }), ' ', n || p.view ? `${p.year || yearOf(p) ? `${p.year || yearOf(p)}, ` : ''}${[linedWords(p), n && `${n} building${n > 1 ? 's' : ''}`].filter(Boolean).join(', ')}` : PILES[pileOf(p)].replace(/^./, (a) => a.toLowerCase()), (what === 'placed' || what === 'ask') && goes(p) ? `, ${goes(p)}` : '', open1 ? make('b', { className: 'talks', textContent: `, ${open1} comment${open1 > 1 ? 's' : ''}` }) : '')); }));
   const left = (a) => a.got < a.all || a.wanted.some(() => !a.old.size);
   $('areas').replaceChildren(...map.areas.filter((a) => a.all).sort((a, b) => left(b) - left(a)).map((a) => {
@@ -777,9 +787,9 @@ let walking = null;
 const walk = () => { const some = walking?.ids.filter((id) => photos.has(id)); if (some?.includes(cur)) return some; walking = null; return list().filter(([id, p]) => id === cur || listed(p)).map((e) => e[0]); };
 const rows = new Map(); // a row for each of the photo's arrows, kept while it is there: a row made afresh as its note is saved loses the press on its X (Andy, 2026-12-29)
 function info() {
-  const p = photos.get(cur); if (!p) return; const all = of(cur), ids = walk(), at = ids.indexOf(cur), n = all.length; said();
+  const p = photos.get(cur); if (!p) return; const all = of(cur), ids = walk(), at = ids.indexOf(cur), n = all.length, pile0 = pileOf(p); said();
   $('where').replaceChildren(make('b', { textContent: num(p) }), ` (${at + 1} of ${ids.length}${walking ? ` ${walking.what}` : ''})`); $('prev').disabled = at <= 0; $('next').disabled = at >= ids.length - 1; $('undo').disabled = !undos.length;
-  $('back').textContent = walking?.review ? 'Back to the review' : 'All photos'; offer(); $('unline').hidden = !p.view; $('holds').hidden = !!p.view; $('holds').textContent = p.view ? '' : holds(p); $('used').textContent = `${USED[usedOf(p)]}${usedOf(p) === 'none' ? ': its detail is not in the model.' : '.'}${p.left ? ` Still to take: ${p.left}` : ''}`; $('extras').textContent = `${EXTRAS[extrasOf(p)]}${p.seen ? `: ${p.seen}` : '.'}`; $('ask').hidden = !needsHelp(p); $('ask').textContent = needsHelp(p) ? p.ask || 'Claude could not find where this was taken from. A rough line-up from you is enough.' : ''; $('tide').textContent = tideWords(p); $('tide').hidden = !p.taken && !p.show?.tide; const state = placedOf(p), wait = state === 'wait'; $('placed').className = state; const pile = pileOf(p); $('placed').textContent = PILES[pile]; const toLook = ['claude', 'again', 'stuck'].includes(pile); $('right').hidden = !p.view || byAndy(p) || !toLook && p.checked !== 'yes'; $('right').className = toLook ? 'main' : ''; $('right').textContent = toLook ? 'Looks right' : 'Take back “looks right”'; $('doing').hidden = !wait && !byAndy(p) && (!p.status || p.status === 'Lined up.'); $('doing').textContent = wait ? 'Claude lines a photo up before building what it shows, or you can line it up roughly now.' : byAndy(p) ? 'Claude has not fitted your line-up exactly yet.' : p.status ? `Claude: ${p.status}` : '';
+  $('back').textContent = walking?.review ? 'Back to the review' : 'All photos'; offer(); $('unline').hidden = !p.view; $('holds').hidden = !!p.view; $('holds').textContent = p.view ? '' : holds(p); $('used').textContent = `${USED[usedOf(p)]}${usedOf(p) === 'none' ? ': its detail is not in the model.' : '.'}${p.left ? ` Still to take: ${p.left}` : ''}`; $('extras').textContent = `${EXTRAS[extrasOf(p)]}${p.seen ? `: ${p.seen}` : '.'}`; $('ask').hidden = !needsHelp(p) && !p.answer && pile0 !== 'wrong'; $('ask').textContent = pile0 === 'wrong' ? `You said: ${p.wrong || 'not right'}` : p.answer ? `${p.ask ? `${p.ask} ` : ''}You answered: ${p.answer}` : needsHelp(p) ? p.ask || 'Claude could not find where this was taken from. A rough line-up from you is enough.' : ''; $('tide').textContent = tideWords(p); $('tide').hidden = !p.taken && !p.show?.tide; const state = placedOf(p), wait = state === 'wait'; const pile = pileOf(p); $('placed').className = pile === 'wrong' ? 'rough' : state; $('placed').textContent = PILES[pile]; const toLook = ['claude', 'again', 'stuck', 'wrong'].includes(pile); $('right').hidden = !p.view || byAndy(p) || !toLook && p.checked !== 'yes'; $('right').className = toLook ? 'main' : ''; $('right').textContent = toLook ? 'Looks right' : 'Take back “looks right”'; $('doing').hidden = !wait && !byAndy(p) && (!p.status || p.status === 'Lined up.'); $('doing').textContent = wait ? 'Claude lines a photo up before building what it shows, or you can line it up roughly now.' : byAndy(p) ? 'Claude has not fitted your line-up exactly yet.' : p.status ? `Claude: ${p.status}` : '';
   $('sum').textContent = `${p.year || yearOf(p) ? `${p.year || yearOf(p)}. ` : ''}${shows(cur) || (n ? `${n} matched` : 'Year, notes and credit')}`;
   for (const f of ['year', 'note', 'credit', 'link']) if (document.activeElement !== $(f)) $(f).value = p[f] || '';
   const from = /^https?:\/\/\S+$/i.test(p.link || '') ? p.link : ''; $('source').hidden = !from; if (from) { $('source').href = from; $('source').textContent = `Open where it came from (${new URL(from).hostname})`; }
@@ -795,7 +805,7 @@ function info() {
 }
 let saving; const save = (f, v) => { const id = cur, p = photos.get(id); if (!p || !ready || (p[f] || '') === v) return; photos.set(id, { ...p, [f]: v }); db.doc(`photos/${id}`).update({ [f]: v }).catch(failed); changed(); };
 for (const f of ['year', 'note', 'credit', 'link']) $(f).addEventListener('change', (e) => save(f, e.target.value.trim()));
-function changed() { photosAt = null; follow(); sortThings(); pins3(); hang3(); if (cur && !photos.has(cur)) return show(null); if (cur) { info(); pins(); } else home(); if (sel) card(); draw(); }
+function changed() { photosAt = null; checks.changed(); if (checks.on) return; follow(); sortThings(); pins3(); hang3(); if (cur && !photos.has(cur)) return show(null); if (cur) { info(); pins(); } else home(); if (sel) card(); draw(); }
 function show(id) {
   if (cur !== id) { undos = []; wait = null; active = null; talk.leave(id); mark(false); }
   reviews.hide(); cur = id; sel = null; lay(null); $('photo').hidden = !id; $('home').hidden = !!id; $('del').textContent = 'Delete this photo'; armed = false;
@@ -907,18 +917,18 @@ async function connect() {
   const full = () => toast('One photo has more links than the page can read at once, so some are missing. Tell Claude.', true);
   whole(db.collection('photos'), 'no', NUMBERS, got(photos), lost, full); whole(db.collection('links'), 'photo', PHOTOS, got(links), lost, full);
   whole(db.collection('covers'), 'no', NUMBERS, (snap) => { covers.clear(); for (const d of snap.docs) covers.set(d.id, d.data()); changed(); }, lost, full);
-  reviews.listen(db);
+  reviews.listen(db); checks.listen(db);
   db.collection('wants').onSnapshot((snap) => { wants.clear(); for (const d of snap.docs) wants.set(d.id, d.data()); waiting(); }, lost);
 }
 
 // A link into the page: #P208 opens that photo, #review-par-beach that place in the review queue, #w232699768 or #quay-new-grimsby-quay finds that building or place. The address keeps up with the photo that is open.
 let went = false;
 function follows() {
-  const h = decodeURIComponent(location.hash.slice(1)); if (h.startsWith('review-')) { if (reviews.at !== h.slice(7)) reviews.show(h.slice(7)); return; } const [id] = [...photos].find(([, p]) => num(p) === h.toUpperCase()) || [], t = things.get(h) || things.get(h.replace('-', ':'));
+  const h = decodeURIComponent(location.hash.slice(1)); if (h === 'checks' || h === 'questions') return checks.open(h === 'questions' ? 'ask' : 'fit'); if (h.startsWith('review-')) { if (reviews.at !== h.slice(7)) reviews.show(h.slice(7)); return; } const [id] = [...photos].find(([, p]) => num(p) === h.toUpperCase()) || [], t = things.get(h) || things.get(h.replace('-', ':'));
   if (id) { if (id !== cur) openAt(id); } else if (t) { show(null); flyTo([t], 70); choose(t.i); } else if (h) toast('That link is to something the map does not hold.');
 }
-const named = () => { const h = reviews.at ? `#review-${reviews.at}` : cur ? `#${num(photos.get(cur))}` : sel && !sel.startsWith('spot:') ? `#${sel.replace(':', '-')}` : ''; if (went && location.hash !== h) history.replaceState(null, '', h || location.pathname + location.search); };
-const arrive = async () => { if (went || !ready || !map) return; went = true; await back(); if (location.hash) follows(); };
+const named = () => { const h = checks.on ? (checks.tab === 'ask' ? '#questions' : '#checks') : reviews.at ? `#review-${reviews.at}` : cur ? `#${num(photos.get(cur))}` : sel && !sel.startsWith('spot:') ? `#${sel.replace(':', '-')}` : ''; if (went && location.hash !== h) history.replaceState(null, '', h || location.pathname + location.search); };
+const arrive = async () => { if (went || !ready || !map) return; went = true; if (/^#(checks|questions)$/.test(location.hash)) { follows(); keeping(); } else { await back(); if (location.hash) follows(); } };
 addEventListener('hashchange', follows);
 
 // Each link opens the page afresh, so the 3D view is put back as it was left: whether it was up, and where it looked from. `opening` stays set if it never came up, and then it is not tried again.
@@ -926,10 +936,11 @@ async function back() {
   const last = kept('place'); draft = last?.draft?.eye?.length === 6 && last.draft.eye.every(Number.isFinite) ? last.draft : null; if (last?.eye?.length === 6 && last.eye.every(Number.isFinite) && last.shown && !shown && !kept('opening')) {
     kept('opening', true); await three(true, null); if (world && shown) world.stand(last.eye);
   }
-  kept('opening', false); setInterval(stay, 1000); addEventListener('pagehide', stay);
+  kept('opening', false); keeping();
 }
+const keeping = () => { setInterval(stay, 1000); addEventListener('pagehide', stay); };
 let stood = '';
-function stay() { if (shown && !world) return; const now = { shown, eye: world ? world.where() : kept('place')?.eye, draft: laid && byHand ? { id: laid, eye: world.where(), lens: +$('l-lens').value, was: laidAt } : draft }, s = JSON.stringify(now); if (s !== stood) { stood = s; if (laid && byHand) now.draft.at = Date.now(); kept('place', now); } }
+function stay() { if (shown && !world || checks.on) return; const now = { shown, eye: world ? world.where() : kept('place')?.eye, draft: laid && byHand ? { id: laid, eye: world.where(), lens: +$('l-lens').value, was: laidAt } : draft }, s = JSON.stringify(now); if (s !== stood) { stood = s; if (laid && byHand) now.draft.at = Date.now(); kept('place', now); } }
 document.fonts?.ready.then(draw);
 loadMap().catch(() => { $('total').textContent = 'The map did not load. Reload the page to try again.'; toast($('total').textContent, true); });
 connect().catch(failed);

@@ -131,6 +131,19 @@ summary{padding:9px 12px;cursor:pointer;font-weight:700}
 #r-photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:10px;margin:8px 0}#r-photos button{padding:0;text-align:start}#r-photos img{display:block;width:100%;aspect-ratio:4/3;object-fit:contain;background:#20262b;border-radius:6px}#r-photos span{display:block;padding:3px 2px;font-size:14px}
 #r-foot{flex:none;padding:10px 14px 14px;border-top:1px solid var(--line)}#r-foot label{font-weight:700}#r-foot textarea{min-height:56px}#r-note{display:block}#r-tick.main{background:var(--good)}
 @media(max-width:760px) and (orientation:portrait){#review{overflow:auto}#review .bar2{position:sticky;top:0;z-index:1;background:var(--bg)}#r-body{flex:none;overflow:visible}}
+/* the quick checks: for a thumb, and the pictures as large as they go */
+#checks{position:fixed;inset:0 0 auto;height:100%;z-index:10;display:flex;flex-direction:column;background:var(--bg)}
+body.checking #world{position:fixed;inset:0 auto auto 0;visibility:hidden}body.checking #world *{visibility:hidden}body.checking #toast{position:fixed;top:60px;bottom:auto;z-index:11;width:max-content}
+.k-bar{flex:none;display:flex;gap:4px;padding:4px;border-bottom:1px solid var(--line)}.k-bar button{min-height:48px}#k-t-fit,#k-t-ask{flex:1;padding:0 4px}.k-bar [aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:700}#k-shut{width:48px;padding:0;font-size:20px}
+#k-none{flex:1;display:grid;place-content:center;text-align:center;padding:20px;margin:0;font-size:20px}
+#k-view{flex:1;min-height:0;display:flex;gap:4px;align-items:center;justify-content:center;background:#20262b;overflow:hidden}
+.k-pic{position:relative;flex:none;overflow:hidden;background:#12191e;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}.k-pic img,.k-pic canvas{position:absolute;left:0;top:0;width:100%;height:100%;transform-origin:0 0;pointer-events:none}
+.k-pic span{position:absolute;left:6px;top:6px;padding:2px 8px;border-radius:5px;background:#000a;color:#fff;font-size:14px;pointer-events:none}#k-wait{position:absolute;inset:0;margin:0;padding:30px 16px 0;display:grid;place-content:center;justify-items:center;gap:8px;text-align:center;color:#fff;font-size:17px}#k-wait button{background:#fff;color:#111}
+#k-foot{flex:none;max-height:62%;overflow:auto;padding:4px 10px calc(10px + env(safe-area-inset-bottom))}#k-foot p{margin:0 0 8px;font-size:17px}#k-q{font-weight:700}
+.k-line{display:flex;align-items:center;gap:8px}.k-line span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;color:var(--soft)}#k-full{flex:none;color:var(--have);padding:0 6px}
+.k-row{display:grid;grid-template-columns:1fr auto 1fr;gap:8px}.k-row button{min-height:60px;font-size:18px;font-weight:700;border:1px solid var(--line);border-radius:10px;touch-action:manipulation}#k-no{color:var(--miss);border-color:var(--miss)}#k-yes{background:var(--good);color:var(--on)}#k-send{background:var(--have);color:var(--on)}
+#k-thumbs{flex:none;margin:0;padding:4px;background:#20262b}#k-view[hidden]~#k-foot{flex:1;max-height:none;padding-top:56px}#k-foot #k-about{font-size:16px;white-space:pre-wrap}#k-link{display:inline-flex;align-items:center;min-height:44px;color:var(--have);font-weight:700}#k-options{display:grid;gap:6px;margin:0 0 8px}#k-options:empty{display:none}#k-options button{min-height:50px;border:1px solid var(--have);border-radius:10px;font-size:17px;font-weight:700;color:var(--have)}
+#k-fit:has(#k-why:not([hidden]))>:not(#k-why){display:none}#k-reasons{display:grid;gap:6px}#k-reasons button{min-height:50px;border:1px solid var(--line);border-radius:10px;text-align:start;font-size:17px}.k-say{display:grid;grid-template-columns:1fr auto;gap:6px;margin:8px 0}.k-say input,.k-say button{height:48px}.k-say button{background:var(--have);color:var(--on);font-weight:700}#k-back{width:100%;border:1px solid var(--line)}#k-text{margin:0 0 8px;min-height:56px}
 /* see-through over the land, as seen.png is on the map: its colours and how solid they are come from COLOURS in coverage.py */
 #key2 i{background:linear-gradient(var(--c),var(--c)) var(--land)}
 </style></head><body>
@@ -141,6 +154,7 @@ summary{padding:9px 12px;cursor:pointer;font-weight:700}
 <button id="tell" hidden></button>
 <button id="answers" hidden></button>
 <button id="queue" class="main" hidden></button>
+<button id="checking" class="main" hidden></button>
 <input id="file" type="file" accept="image/*" multiple hidden>
 </claude-header>
 <main id="work">
@@ -166,7 +180,7 @@ summary{padding:9px 12px;cursor:pointer;font-weight:700}
 <button id="helps" class="main" hidden></button>
 <div class="drop"><span class="desk">Drop photos here, paste one with Ctrl+V, or</span><button id="add2" class="main">Choose photos</button><small>Only you can see them. Any year is useful, and old ones most of all.</small>
 <form id="byurl"><label for="url">Or give Claude a link to one, to fetch and credit</label><input id="url" type="url" inputmode="url" placeholder="https://" required><button>Add link</button></form><ul id="wants"></ul></div>
-<div id="mine" hidden><h3>Your photos</h3><small id="usedsum"></small><label id="usedpick">Show <select id="usedby"><option value="">every photo</option><option value="placed again">redone by Claude, for you to double-check</option><option value="ask yes">that Claude is stuck on and needs help with</option><option value="placed claude">roughly lined up by Claude, for you to look at</option><option value="placed wait">waiting to be lined up</option><option value="placed you">roughly lined up by you</option><option value="placed right">roughly by Claude, and you said right</option><option value="comments open">with a comment still open</option><option value="comments look">where Claude has answered</option><option value="comments none">no comment from you</option><option value="placed good">lined up</option><option value="placed none">kept only for reference</option><option value="used none">not used yet</option><option value="used some">partly used</option><option value="used most">used</option><option value="extras none">incidental detail not checked</option><option value="extras some">incidental detail to bring in</option><option value="extras done">incidental detail done</option></select></label><label id="refpick"><input type="checkbox" id="refs"> Show photos kept only for reference</label><div id="grid"></div></div>
+<div id="mine" hidden><h3>Your photos</h3><small id="usedsum"></small><label id="usedpick">Show <select id="usedby"><option value="">every photo</option><option value="placed again">redone by Claude, for you to double-check</option><option value="ask yes">that Claude is stuck on and needs help with</option><option value="placed claude">roughly lined up by Claude, for you to look at</option><option value="placed wait">waiting to be lined up</option><option value="placed you">roughly lined up by you</option><option value="placed wrong">that you said are not right</option><option value="placed right">roughly by Claude, and you said right</option><option value="comments open">with a comment still open</option><option value="comments look">where Claude has answered</option><option value="comments none">no comment from you</option><option value="placed good">lined up</option><option value="placed none">kept only for reference</option><option value="used none">not used yet</option><option value="used some">partly used</option><option value="used most">used</option><option value="extras none">incidental detail not checked</option><option value="extras some">incidental detail to bring in</option><option value="extras done">incidental detail done</option></select></label><label id="refpick"><input type="checkbox" id="refs"> Show photos kept only for reference</label><div id="grid"></div></div>
 </div>
 <div class="panel" role="tabpanel" id="p-review" aria-labelledby="tab-review" hidden>
 <p id="none">Nothing to look at yet. Finished places and your comments will be listed here.</p>
@@ -223,5 +237,17 @@ summary{padding:9px 12px;cursor:pointer;font-weight:700}
 <svg id="wires" aria-hidden="true"></svg>
 <div id="lens" hidden></div><div id="toast" role="status" hidden></div>
 </main>
+<section id="checks" aria-label="Quick checks" hidden>
+<div class="k-bar"><button id="k-shut" aria-label="Close the quick checks">✕</button><button id="k-t-fit" aria-pressed="true"></button><button id="k-t-ask" aria-pressed="false"></button><button id="k-undo" disabled>Undo</button></div>
+<p id="k-none" hidden></p>
+<div id="k-view"><div id="k-photo" class="k-pic"><img id="k-pic" alt="The photo"><span id="k-l-photo">Photo</span></div><div id="k-model" class="k-pic"><p id="k-wait" role="status" hidden></p><img id="k-over" alt="" hidden><span id="k-l-model">3D model, hold to see the photo here</span></div></div>
+<div id="k-thumbs" class="thumbs" hidden></div>
+<div id="k-foot">
+<div class="k-line"><span id="k-name"></span><button id="k-full">Full page</button></div>
+<div id="k-fit"><p>Do these show the same place from the same spot?</p><div class="k-row"><button id="k-no">✗ Not right</button><button id="k-skip">Skip</button><button id="k-yes">✓ Looks right</button></div>
+<div id="k-why" hidden><p>What is wrong?</p><div id="k-reasons"></div><div class="k-say"><input id="k-more" maxlength="500" placeholder="Something else, or more" aria-label="Something else, or more"><button id="k-other">Send</button></div><button id="k-back">Go back</button></div></div>
+<div id="k-ask" hidden><p id="k-q"></p><p id="k-about"></p><a id="k-link" target="_blank" rel="noopener noreferrer" hidden>See it in the game ↗</a><div id="k-options"></div><textarea id="k-text" maxlength="2000" aria-label="Your answer" placeholder="Anything you know helps"></textarea><div class="k-row"><button id="k-dunno">I don’t know</button><button id="k-skip2">Skip</button><button id="k-send">Send</button></div></div>
+</div>
+</section>
 <script type="module" src="./app.js"></script>
 </body></html>
