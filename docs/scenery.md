@@ -481,6 +481,8 @@ the eye, wider from high up. They hold what stands still (land, buildings, walls
 `castShadow`), and are drawn again only when the eye has moved well across them, the sun has moved or what stands there has changed. A shader that is
 not three.js's own can read them from `env.shade.lights`: `shadow.map.depthTexture` (depths compared by the card), `shadow.matrix`, and
 `shadow.camera.right` for the half width. Phones get maps of half the size. Rowing past, they are drawn again about 20 times in 100 m, never two in a frame (it was 100 before 28 December 2026: leaves and boulders coming and going counted as a change). A phone has not been timed.
+What comes in late (a house in detail in place of its plain form) is in them within a second or two. A still taken sooner shows the plain form's shadows: thin dark lines
+over roofs where two houses meet, and dormers without shade. So `scenery.settle` has them drawn afresh for the next frame (`shade.again`).
 
 ## Rock close to
 

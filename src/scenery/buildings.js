@@ -4,6 +4,7 @@ import { LAYER } from './textures.js';
 import { COVERS, WALLS, lin } from './looks.js';
 import { MADE } from './made/index.js';
 import { Frame, LOOK, Maker, paneSeed } from './parts.js';
+import { doorPaint } from './kit.js';
 import { trim } from './trim.js';
 import { breaks, corners, roofAt, roofFaces } from './roofs.js';
 
@@ -90,7 +91,7 @@ function reveal(mesh, a, b, c, e, y0, y1, pane, u0, u1, look) {
 }
 
 // One upright strip of a wall that has marks across its whole width: cut at their tops and bottoms.
-function wallWithMarks(mesh, { a, b, u0, u1, foot, ya, yb, wall, over, strip, seed, level }) {
+function wallWithMarks(mesh, { f, a, b, u0, u1, foot, ya, yb, wall, over, strip, seed, level }) {
   const L = Math.hypot(b[0] - a[0], b[1] - a[1]), inX = ((b[1] - a[1]) / L) * SET_BACK, inZ = (-(b[0] - a[0]) / L) * SET_BACK;
   const roof = Math.min(ya, yb), ys = [foot, ...over.flatMap((m) => [m.y0, m.y1]).filter((y) => y > foot + 0.02 && y < roof - 0.02), roof].sort((s, t) => s - t);
   for (let i = 1; i <= ys.length; i++) {
@@ -107,7 +108,7 @@ function wallWithMarks(mesh, { a, b, u0, u1, foot, ya, yb, wall, over, strip, se
       continue; // its frame and glass come later, in one piece
     }
     mesh.poly([[c[0], y0, c[1]], [e[0], y0, e[1]], [e[0], y1, e[1]], [c[0], y1, c[1]]], {
-      ...wall, whole: true, open: 6, door: STYLES[pane.kind] ? STYLES[pane.kind].split.length + 1 : pane.kind, seed: Math.floor(pane.kind / 10) === 2 ? seed : paneSeed(pane.a, pane.y0), face: [pane.z - pane.a, pane.y1 - pane.y0],
+      ...wall, color: (pane.kind === 20 ? doorPaint(f, pane.a, pane.y0) : LOOK.white).color, whole: true, open: 6, door: STYLES[pane.kind] ? STYLES[pane.kind].split.length + 1 : pane.kind, seed: Math.floor(pane.kind / 10) === 2 ? seed : paneSeed(pane.a, pane.y0), face: [pane.z - pane.a, pane.y1 - pane.y0],
       uv: (r) => [u0 - pane.a + (Math.hypot(r[0] - c[0], r[2] - c[1]) > (u1 - u0) / 2 ? u1 - u0 : 0), r[1] - pane.y0],
     });
   }
@@ -190,7 +191,7 @@ export function addBuilding(mesh, b, level = 1) {
       });
       const ya = b.base + height[k - 1], yb = b.base + height[k], first = b.base + eaves / 2;
       const over = marks.filter((m) => m.a < u0 + 0.01 && m.z > ts[k] * len - 0.01);
-      if (over.length) wallWithMarks(mesh, { a: [ax, az], b: [bx, bz], u0, u1: ts[k] * len, foot: b.foot, ya, yb, wall, over, strip, seed, level });
+      if (over.length) wallWithMarks(mesh, { f: new Frame(p[0], p[1], q[0] - p[0], q[1] - p[1]), a: [ax, az], b: [bx, bz], u0, u1: ts[k] * len, foot: b.foot, ya, yb, wall, over, strip, seed, level });
       else if (wall.hung && side > 1 && Math.min(ya, yb) > first + 0.5) { strip(b.foot, b.foot, first, first, wall); strip(first, first, ya, yb, wall.hung); }
       else if (wall === WALLS.glass) { const y = Math.min(ya, yb, b.base + 0.5); strip(b.foot, b.foot, y, y, WALLS.concrete); strip(y, y, ya, yb, wall); } // glass stands on a low wall, which goes down with the ground
       else strip(b.foot, b.foot, ya, yb, wall);

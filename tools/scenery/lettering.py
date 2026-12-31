@@ -61,10 +61,27 @@ SIGNS = {
     "man of war": ("Man of War", "manufacturing-consent", 400, 1.0, 0.03, 0.06, 0.012),  # gold black letter on the green board (P1407)
     "bicycle hire": ("Bicycle Hire".upper(), "cabin", 700, 0.92, 0.03, 0.05, 0),  # dark capitals on orange, the first of each word larger; its small line above is too soft to be sure of its typeface (P192), as is the next
     "st marys": ("St Mary's", "tinos", 400, 1.0, 0.05, 0.05, 0),
+    "fraggle": ("Fraggle", "architects-daughter", 400, 1.0, 0.0, 0, 0.02),  # pen writing on the bar's painted sign (P49), as is the next; the chalk of its boards below is the same hand here
+    "rock bar": ("Rock Bar", "architects-daughter", 400, 1.0, 0.0, 0, 0.02),
+    "fraggle rock": ("Fraggle Rock", "architects-daughter", 400, 1.0, 0.0, 0, 0.01),
+    "bar open": ("Bar open", "architects-daughter", 400, 1.0, 0.0, 0, 0),
+    "lunch": ("Lunch", "architects-daughter", 400, 1.0, 0.0, 0, 0.02),
+    "dinner": ("Dinner", "architects-daughter", 400, 1.0, 0.0, 0, 0.02),
+    "lunch hours": ("12.00-14.00", "architects-daughter", 400, 1.0, 0.0, 0, 0),
+    "dinner hours": ("19.00-20.30", "architects-daughter", 400, 1.0, 0.0, 0, 0),
+    "cornish": ("CORNISH", "cabin", 700, 1.05, 0.03, 0, 0),  # on a black sign by the gable (P49), as is the next
+    "coffee": ("COFFEE", "cabin", 700, 1.05, 0.03, 0, 0),
+    "tresco boat": ("TRESCO BOAT SERVICE", "tinos", 700, 1.0, 0.03, 0.05, 0),  # white on the blue board on the white wall (P49), as are the next two; its number is left out
+    "boat names": ("FIRETHORN, HURRICANE AND CALYPSO", "tinos", 700, 1.0, 0.03, 0.05, 0),
+    "telephone": ("TELEPHONE", "tinos", 700, 1.0, 0.03, 0, 0),
     "warleggan": ("WARLEGGAN", "tinos", 400, 1.0, 0.06, 0, 0),  # pale letters on small slates by the doors of Church Street's terrace (P1424), as is the next
     "minalto": ("MINALTO", "tinos", 400, 1.0, 0.06, 0, 0),
     "grenofen": ("GRENOFEN", "tinos", 400, 1.0, 0.04, 0, 0),  # white, cut in a slate in the garden wall (P1517)
     "seapink": ("SEAPINK", "tinos", 400, 1.0, 0.05, 0, 0.004),  # white, cut in a slate on the wall by the gate (P1303)
+    "samphire": ("SAMPHIRE", "tinos", 400, 1.0, 0.05, 0, 0.004),  # its neighbours' (P1309)
+    "starfish": ("STARFISH", "tinos", 400, 1.0, 0.05, 0, 0.004),  # its neighbours' (P1309)
+    "seahorse": ("SEA HORSE", "tinos", 400, 1.0, 0.05, 0, 0.004),  # its neighbours' (P1295)
+    "sunfish": ("SUNFISH", "tinos", 400, 1.0, 0.05, 0, 0.004),  # its neighbours' (P1352)
     "sandpiper": ("SANDPIPER", "cinzel", 700, 0.86, 0.0, 0, 0),  # in the shop window, a flared roman (P1123)
     "sandpiper wall": ("sandpiper", "uncial-antiqua", 400, 1.0, 0.06, 0, 0),  # pale blue round letters painted under it (P1123)
 }

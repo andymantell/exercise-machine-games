@@ -1,9 +1,14 @@
 // Buildings made by hand from photographs, by OpenStreetMap id: (mesh, level) => adds it. They stand in for what buildings.json gives by rule, except far off.
+import { AGNES_HIGHER_TOWN } from './agneshighertown.js';
 import { GARRISON_GATE } from './garrisongate.js';
 import { GATEHOUSE_COTTAGE } from './gatehousecottage.js';
 import { GARRISON_HOUSES } from './garrisonhouses.js';
 import { POLREATH } from './polreath.js';
+import { PARADE } from './parade.js';
+import { RIVIERA_HOUSE } from './riviera.js';
+import { SHEARWATER } from './shearwater.js';
 import { HELL_BAY } from './hellbay.js';
+import { FRAGGLE_ROCK } from './fragglerock.js';
 import { ALTAMIRA } from './altamira.js';
 import { NEAP_TIDE } from './neaptide.js';
 import { PROSPECT } from './prospect.js';
@@ -51,6 +56,7 @@ import { MIDDLE_TOWN } from './middletown.js';
 import { NEW_GRIMSBY } from './newgrimsby.js';
 import { RED_ROOFS } from './redroofs.js';
 import { SEA_GARDEN } from './seagarden.js';
+import { SEA_GARDEN_SLATE } from './seagardenslate.js';
 import { LIFEBOAT_STATION } from './lifeboatstation.js';
 import { ST_AGNES_CHURCH } from './stagneschurch.js'; // w234155614 has no row in buildings.json: landmarks.js draws it
 import { PAR_BEACH } from './parbeach.js';
@@ -77,6 +83,7 @@ export const MADE = {
   ...BRYHER,
   ...THE_FORGE,
   ...HELL_BAY,
+  ...FRAGGLE_ROCK,
   ...PAINTED_TERRACE,
   ...CHURCH_STREET,
   ...CLAREMONT,
@@ -110,10 +117,15 @@ export const MADE = {
   ...TURKS_HEAD,
   ...RED_ROOFS,
   ...SEA_GARDEN,
+  ...SEA_GARDEN_SLATE,
   ...ST_AGNES_CHURCH,
   ...LIFEBOAT_STATION,
+  ...AGNES_HIGHER_TOWN,
   ...GARRISON_GATE,
   ...GATEHOUSE_COTTAGE,
   ...GARRISON_HOUSES,
   ...POLREATH,
+  ...PARADE,
+  ...RIVIERA_HOUSE,
+  ...SHEARWATER,
 };
