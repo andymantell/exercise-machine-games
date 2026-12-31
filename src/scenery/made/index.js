@@ -42,6 +42,7 @@ import { MIDDLE } from './middle.js';
 import { MIDDLE_TOWN } from './middletown.js';
 import { NEW_GRIMSBY } from './newgrimsby.js';
 import { RED_ROOFS } from './redroofs.js';
+import { SEA_GARDEN } from './seagarden.js';
 import { PAR_BEACH } from './parbeach.js';
 import { GRENOFEN } from './grenofen.js';
 import { WEST_FRONT } from './westfront.js';
@@ -94,4 +95,5 @@ export const MADE = {
   ...GRENOFEN,
   ...TURKS_HEAD,
   ...RED_ROOFS,
+  ...SEA_GARDEN,
 };

@@ -86,7 +86,7 @@ Made by `node tools/kit/index.mjs` from the source. Do not edit. What each part 
 - `back(u = 0, o = 0)`
 
 ## Plants and furniture for `garden` rows (garden.js)
-`flax`, `fern`, `agapanthus`, `tuft`, `bush`, `clipped`, `goldconifer`, `darkconifer`, `creeper`, `gazania`, `iceplant`, `purpleice`, `arctotis`, `mesem`, `palm`, `beet`, `potato`, `marigold`, `fuchsia`, `roses`, `flecks`, `spindle`, `russet`, `laurel`, `valerian`, `olearia`, `heathery`, `darkpetunias`, `daisies`, `euonymus`, `rosemary`, `silverbush`, `sourfig`, `rustcrop`, `mirrorbush`, `agapleaves`, `berries`, `lavender`, `blossom`, `copperleaf`, `hebe`, `plume`, `alyssum`, `straps`, `camellia`, `gladioli`, `montbretia`, `echium`, `fatsia`, `aeonium`, `geranium`, `rosettes`, `shoots`, `palmclump`, `cordyline`
+`flax`, `fern`, `agapanthus`, `tuft`, `bush`, `clipped`, `goldconifer`, `darkconifer`, `creeper`, `gazania`, `iceplant`, `purpleice`, `arctotis`, `mesem`, `palm`, `beet`, `potato`, `marigold`, `fuchsia`, `roses`, `spindle`, `russet`, `laurel`, `valerian`, `olearia`, `heathery`, `darkpetunias`, `daisies`, `euonymus`, `rosemary`, `silverbush`, `sourfig`, `rustcrop`, `silvermat`, `goldmat`, `pelargonium`, `pinkpelargonium`, `daisybush`, `goldheath`, `mirrorbush`, `agapleaves`, `berries`, `lavender`, `blossom`, `copperleaf`, `hebe`, `plume`, `alyssum`, `straps`, `camellia`, `gladioli`, `montbretia`, `echium`, `fatsia`, `aeonium`, `geranium`, `rosettes`, `shoots`, `palmclump`, `cordyline`
 
 - `greenflax`: the plain green kind, old leaves going straw (P1210)
 - `whiteagapanthus`: the white kind (P1494)
@@ -99,9 +99,11 @@ Made by `node tools/kit/index.mjs` from the source. Do not edit. What each part 
 - `palehydrangea`: faded pinks over a coat of leaves (P400)
 - `fadedhydrangea`: purple and mauve heads going brown among leaves turning red (P1413)
 - `hydrangea`: florets: more than 26 makes each head of smaller ones, less even, as they look going over
+- `flecks`: `low`: how high it stands for its size; under 0.6 a flat carpet, as thick in the middle as at its edge
 - `stonecrop`: (P1393)
 - `deadheath`: a cushion that has died back, grey-brown (P1517)
 - `leafy`: a small shrub under a coat of bright leaves
 - `petunias`: over a `bush` in a flower box (P1478)
+- `redfuchsia`: a hardy fuchsia grown tall: small leaves, red bells hanging (P1559)
 - `cloud`: leaves and flowers all through a ball `size` across its half, not only on its skin
 - `roundbush`: a dense round shrub kept in shape (P1522)
