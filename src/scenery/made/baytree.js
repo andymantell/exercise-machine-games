@@ -69,9 +69,8 @@ function garden(m) {
   const f = F, some = m.level > 0.5, fine = m.level > 1, near = m.level > 2, flat = (pts, y, look) => m.flat(f, pts.map(([u, o, h = 0]) => [u, o, y + h]), [0, 0, 1], look), Y = G + 0.02;
   const paved = [[0.05, 4.4, 0, 1.28], [3.4, 4.43, 1.28, 5.75], [4.43, 6.75, 1.46, 1.8]]; for (const [a, b, p, q] of paved) flat([[a, p], [b, p], [b, q], [a, q]], Y - (near ? 0.008 : 0), near ? JOINT : BLOCKS[1]);
   if (near) for (const [a, b, p, q] of paved) for (let o = p, r = 0; o < q - 0.03; o += 0.105, r++) for (let u = a - (r % 2) * 0.105, i = 0; u < b - 0.02; u += 0.21, i++) { const c = Math.max(a, u) + 0.004, d = Math.min(b, u + 0.21) - 0.004, k = r * 17.3 + i * 3.1 + a, t = 0.86 + 0.26 * chance(k), look = BLOCKS[Math.floor(chance(k * 1.7) * 5)]; if (d - c > 0.03) flat([[c, o + 0.004], [d, o + 0.004], [d, Math.min(q, o + 0.101)], [c, Math.min(q, o + 0.101)]], Y + 0.003 * chance(k * 2.9), { ...look, color: look.color.map((v) => v * t) }); }
-  if (!some) return;
   if (near) m.box(f, 3.98, 4.4, 0.18, 0.86, Y, Y + 0.02, DARK); // the mat
-  const soil = (pts) => flat(pts, Y + 0.05, BED); soil([[0.05, 1.28], [3.4, 1.28], [3.4, 5.4], [0.05, 5.4]]); soil([[4.43, 1.8], [6.75, 1.8], [6.75, 5.1], [4.43, 5.5]]); soil([[6.75, 0.1], [11.2, 0.1], [11.2, 3.0], [6.75, 5.0]]);
+  const soil = (pts) => flat(pts, Y + 0.05, BED); if (some) { soil([[0.05, 1.28], [3.4, 1.28], [3.4, 5.4], [0.05, 5.4]]); soil([[4.43, 1.8], [6.75, 1.8], [6.75, 5.1], [4.43, 5.5]]); soil([[6.75, 0.1], [11.2, 0.1], [11.2, 3.0], [6.75, 5.0]]); }
   if (fine) { m.box(f, 3.32, 3.4, 1.28, 5.4, G - 0.05, Y + 0.09, BLOCKS[0]); m.box(f, 4.43, 4.5, 1.8, 5.5, G - 0.05, Y + 0.09, BLOCKS[0]); m.box(f, 0.05, 3.32, 1.28, 1.35, G - 0.05, Y + 0.09, BLOCKS[0]); m.box(f, 4.5, 6.75, 1.8, 1.87, G - 0.05, Y + 0.09, BLOCKS[0]); }
   // the lane wall: from the gate up along the lane, then round behind the tree
   const line = [[4.62, 5.86], [6.2, 5.2], [8.6, 4.2], [11.3, 2.95], [11.65, 1.2], [11.6, -3.2]], tone = (k) => { const c = lin([0xb9ad97, 0xa89c88, 0xc9beaa, 0x9c907c, 0xb3a58d][Math.floor(chance(k * 5.3) * 5)]); return { layer: LAYER.concrete, color: c.map((v) => v * (0.85 + 0.3 * chance(k * 2.3))) }; };
@@ -87,7 +86,7 @@ function garden(m) {
     const ZINC = gloss(0xa9b3bd, 'grey', 110), bar = (a, b, r = 0.012) => m.mesh.bar(f.at(...a), f.at(...b), r, ZINC, near ? 8 : 5), [p, q, o] = [3.42, 4.78, 5.66]; for (const y of [4.86, 5.44]) bar([p, o, y], [q, o, y]); for (const u of [p, q]) bar([u, o, 4.8], [u, o, u === q ? 5.72 : 5.56], 0.018); for (let i = 1; i < 11; i++) { const u = p + ((q - p) * i) / 11; bar([u, o, 4.86], [u, o, 5.44], 0.007); }
     const n = near ? 14 : 6, rail = (i) => [p + (4.44 - p) * (i / n), o, 5.56 + 0.05 * Math.sin((i / n) * Math.PI)], curl = (i) => { const t = (i / n) * 5.2 - 1.9, r = 0.105 * (1 - 0.6 * (i / n)); return [4.5 + Math.cos(t) * r, o, 5.665 + Math.sin(t) * r]; }; for (let i = 0; i < n; i++) { bar(rail(i), rail(i + 1), 0.016); bar(curl(i), curl(i + 1), 0.014); } bar([4.6, o, 5.66], [q, o, 5.7], 0.016);
   }
-  if (m.level < 1) return;
+  if (m.level < 1) { plant(m.mesh, (gardens.baytree ?? []).filter(([k]) => k === 'bush'), m.level); return; }
   const at = (kind, u, o, size, h = Y + 0.05, a = u + o) => { const [x, , z] = f.at(u, o, 0); return [kind, x, z, h, size, a, 0]; }, rows = [];
   // lavender on both sides of the path; the bushes and straps of gardens.json, and berries over the eleven that hang on the wall
   for (const [u, o, k] of [[3.05, 1.75, 0.62], [2.75, 2.2, 0.6], [3.08, 2.45, 0.66], [2.95, 3.1, 0.66], [3.1, 3.7, 0.6], [4.8, 2.3, 0.6], [5.25, 2.25, 0.55], [4.78, 2.85, 0.65], [5.2, 3.1, 0.6], [4.8, 3.45, 0.6]]) rows.push(at('lavender', u, o, k));
