@@ -73,6 +73,8 @@ Look here for the nearest thing to what your photograph shows, and open only tha
 ## Bryher
 
 - `bryher.js`
+- `soleildor.js` (Soleil d'Or) is a long bungalow under broad flat concrete tiles laid course by course, gold with lichen on the ridge and one edge (`grown`), dark boards up its gables, a door set back in the front, a rail of pales; its cabbage palms are lists of heads and flower heads read off the photograph (`PALMS`)
+- `soleilbeach.js` is the land below it: boulders each blown up from its outline in one photograph (`stone`), a bank of long grass, fig and shrubs on the survey's own ground, a flowering hedge, and a low boarded shed under grey sheets
 - `theforge.js`: old rough granite stone by stone, by outlines traced from photographs or boxes with their corners knocked off (`hewn.js`), S-shaped pantiles whose lichen runs on from tile to tile, mortared gable tops, two worn stacks, a five-barred gate with its posts, and a bank of bracken, brambles, long grass and an open shrub along the lane (`thicket.js`).
 
 ## St Agnes
