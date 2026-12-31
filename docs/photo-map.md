@@ -20,7 +20,7 @@ or note of Andy's comes here. Only the lines do: `tools/photomap/links.json`.
 
 ## What it keeps
 
-Six collections in the page's own store, read with the artifact tools (`db_list`), and the photos themselves (`read_asset`):
+Seven collections in the page's own store, read with the artifact tools (`db_list`), and the photos themselves (`read_asset`):
 
 | Collection | Fields |
 |---|---|
@@ -31,6 +31,7 @@ Six collections in the page's own store, read with the artifact tools (`db_list`
 | `covers/<photo>` | which buildings a lined-up photo shows, written by `covers.py` (below): `no`, `eye` (the view it was worked out for: the page ignores it if the photo has been lined up again), `things`: by building, how clear its north, east, south and west walls and its roof are, in tenths of a pixel to the metre |
 | `comments/<id>` | a conversation, as in the game: [debug-tools.md](debug-tools.md), "Answering one". `thing`, the building it is about, or null; `on`: `map`, `3d` or `photo`; `photo`, the one that was open; `eye`, the 3D view's camera and what it looked at (x y z each); `box`, what the game has there; `picture`; and on a photo `mark` and `told` (below) |
 | `reviews/<id>` | a place for Andy to look over, tick off or send back: "Andy's review queue" below |
+| `questions/<id>` | something a thread needs to know from Andy: "Quick checks" below |
 
 - `thing` is the OpenStreetMap id with its letter, as in `tools/scenery/facts.json` (`w232776301`); `quay:higher-town-quay` for a
   quay; `place:…` for the named landmarks, sea marks, rocks, beaches and hills in `places` of `map.json`; or `spot:X:Z` in game
@@ -84,6 +85,31 @@ ticks.** A place is `reviews/<id>`, `id` being a short name such as `par-beach-y
   place. The comments that went with it have `told` set to the time in the message; answer those in themselves, as below.
 - **To answer**: fix it, publish it, then `update` with `state: 'ready'`, a new `at` and a note in `notes` (`who: 'claude'`) saying what changed. Leave Andy's notes there.
 - A tick is not announced: read `state`. Andy can put a ticked place back in the list.
+
+## Quick checks
+
+One photo or question at a time over the whole screen, for a phone (Andy, 2026-12-31: "it's hard on mobile"; the questions so that Andy "can answer them asynchronously"). `page/checks.js`. The button
+"Quick checks" at the top opens it, as do `#checks` and `#questions` after the page's address. Nothing in it wakes Claude: **whoever starts a shift looks for the answers.**
+
+- **Line-ups**: every photo of the piles "redone by Claude" and "roughly lined up by Claude" (panoramas aside), those with `keep_until` first, and neighbours together. The photo and a still of the 3D view from
+  its `view` are shown at one size and zoom together; a finger held on the model shows the photo in its place. "Looks right" sets `checked` to `yes`, as in the full page. "Not right" sets `checked` to `no`,
+  `wrong` (what Andy chose or wrote) and `wrongAt`: the photo is then in the list "that you said are not right", which is **Claude's to do again**. Empty `checked` and `wrong` when it has been, with `queue: 'again'`, and it comes back to Andy.
+- **Questions**: photos with an `ask` (or `queue: 'stuck'`), and `questions/<id>`. An answer to an `ask` goes in `answer` and `answeredAt` on the photo, which leaves the list. Use it, then empty `ask` and `answer`; to ask again, write a new `ask` and empty `answer`.
+- "I don’t know" is an answer too (`I don’t know.`): don't ask the same again. Undo puts back what was there. Skip saves nothing, and puts it last until the page is loaded again.
+
+**To ask Andy something**, `db_write` `set` `questions/<id>`, `id` being a short name such as `rocks`. One question each, in plain words that stand on their own, as Andy may read it days later:
+
+| Field | |
+|---|---|
+| `text` | the question. `about`: a sentence or two of what is needed to answer it, or left out |
+| `kind` | `choose` (work waits for it), `look` (what Andy thinks of something), `know` (a fact), `place` (where a photo was taken). They come in that order; a `place` question goes by itself once all its photos have a `view` |
+| `photos` | numbers of photos in the map, `[1646]`. `pictures`: ids of other pictures, put in the page's store with `upload_asset`. Both may be left out |
+| `options` | answers to press, best at most four. There is always room to write as well |
+| `link` | an https address to look at, such as the game at a place |
+| `for` | whose it is: `0` to `5` for the steps of the production line, or a word such as `rocks` |
+| `at` | when it was asked, ISO time. `answer`: empty |
+
+**To read the answers**, `db_query` `questions` where `for` is yours, and take those with an `answer`. When it has been acted on, set `state` to `closed`; do the same to one that no longer needs an answer. Never write an `answer` for Andy.
 
 ## Comments on photos
 
