@@ -8,7 +8,7 @@ import { GRID, sortPaths } from '../src/scenery/paths.js';
 import { addQuays, quaysOf } from '../src/scenery/quays.js';
 import { carver } from '../src/scilly/carve.js';
 import { addWall } from '../src/scenery/walls.js';
-import { CLOSE, DETAIL, FAR, NEAR, PLAIN, Squares, WIDE } from '../src/scenery/squares.js';
+import { CLOSE, DETAIL, FAR, LEAST, LIGHT, NEAR, PLAIN, Squares, WIDE } from '../src/scenery/squares.js';
 import { MADE } from '../src/scenery/made/index.js';
 import { roofAt, roofFaces } from '../src/scenery/roofs.js';
 
@@ -22,7 +22,27 @@ test('every building makes sound walls and roofs', () => {
   addBuildings(cells, file, 2026);
   let n = 0;
   for (const m of cells.all()) { assert.ok(finite(m)); n += m.index.length / 3; }
-  assert.ok(file.buildings.length > 2400 && n > 50000 && n < 300000, `${n} triangles`);
+  assert.ok(file.buildings.length > 2400 && n > 50000, `${n} triangles`);
+});
+
+// What buildings may cost, by what is drawn at once and not by the islands' whole sum, which grows with every house made and is never drawn: docs/plans/scenery-detail.md, "Budgets".
+test('buildings keep to their budgets, each one and from the worst place for a phone', () => {
+  const PHONE = 1421 / (2 * Math.tan((55 * Math.PI) / 360)), seen = (size) => size * PHONE; // m: how far off `size` is a pixel, on Andy's phone
+  const [toDetail, toPlain, toLight] = [seen(0.1), seen(LEAST[LIGHT]), seen(1)], LARGE = { 233546431: [5000, 47000] }, EACH = [1200, 9000]; // the Karma hotel and its garden of 1,349 plants
+  const all = file.buildings.map((row) => {
+    const b = unpack(row), count = (level) => { const m = new Mesh(LEAST[level]); addBuilding(m, b, level); return m.index.length / 3; };
+    return { id: b.id, x: b.outline[0][0], z: b.outline[0][1], far: count(FAR), light: count(LIGHT), plain: count(PLAIN) };
+  });
+  for (const b of all) { const [light, plain] = LARGE[b.id] ?? EACH; assert.ok(b.light <= light && b.plain <= plain, `${b.id}: ${b.light} triangles light, ${b.plain} plain`); }
+  const sum = (k) => all.reduce((n, b) => n + b[k], 0);
+  assert.ok(sum('far') < 160000, `${sum('far')} far off: always there, and hand-made houses add nothing to it`);
+  let worst = [0];
+  for (let x = -5000; x <= 5000; x += 200) for (let z = -8000; z <= 3000; z += 200) {
+    let n = 0;
+    for (const b of all) { const d = Math.hypot(b.x - x, b.z - z); if (d > toDetail) n += d < toPlain ? b.plain : d < toLight ? b.light : b.far; }
+    if (n > worst[0]) worst = [n, x, z];
+  }
+  assert.ok(worst[0] < 1000000, `${worst[0]} triangles beyond ${Math.round(toDetail)} m, all round the eye at ${worst.slice(1)}`);
 });
 
 test('roofs face up, and stand as high as they say', () => {
@@ -138,8 +158,8 @@ test('squares hold every building once at each level, less far off, and follow t
   const read = (n) => JSON.parse(readFileSync(new URL(`../public/scenery/${n}.json`, import.meta.url)));
   const s = new Squares({ buildings: file, quays: read('quays'), walls: read('walls') });
   const sum = (year, side, level) => s.keys(year).built[side].reduce((n, key) => n + s.build({ kind: 'built', key, side, level, year }).index.length / 3, 0);
-  const near = sum(2026, NEAR, PLAIN), wide = sum(2026, WIDE, PLAIN), far = sum(2026, WIDE, FAR);
-  assert.equal(near, wide); assert.equal(sum(2026, CLOSE, PLAIN), near); assert.ok(sum(2026, CLOSE, DETAIL) > near); assert.ok(far < near * 0.9, `${far} of ${near} triangles`);
+  const near = sum(2026, NEAR, PLAIN), wide = sum(2026, WIDE, PLAIN), far = sum(2026, WIDE, FAR), light = sum(2026, NEAR, LIGHT);
+  assert.equal(near, wide); assert.equal(sum(2026, CLOSE, PLAIN), near); assert.ok(sum(2026, CLOSE, DETAIL) > near); assert.ok(far < near * 0.9 && light < near * 0.7, `${far} and ${light} of ${near} triangles`);
   assert.ok(sum(1900, WIDE, FAR) < far * 0.8);
   // Packed places come back to within a centimetre near, and the bounds hold them.
   const key = '1,-3', a = s.build({ kind: 'built', key, side: NEAR, level: PLAIN, year: 2026 });
@@ -178,6 +198,24 @@ test('close to, a window read off a photograph is set back, and no wall is left 
     }
   }
   assert.ok(whole > 200, `${whole} looks at glass`);
+});
+
+test('from afar no wall is left with a gap: what is too narrow to see is only ever something standing on it', async () => {
+  const THREE = await import('three'), { MeshBVH } = await import('three-mesh-bvh');
+  let looked = 0;
+  for (const r of file.buildings.filter((r, i) => MADE[r[0]] || r[15]?.length || i % 40 === 0)) {
+    const b = unpack(r), xs = b.outline.map((p) => p[0]), zs = b.outline.map((p) => p[1]), [x0, x1, z0, z1] = [Math.min(...xs), Math.max(...xs), Math.min(...zs), Math.max(...zs)], wide = (x1 - x0 + z1 - z0) * 0.8;
+    const solid = (level, least) => { const m = new Mesh(least), g = new THREE.BufferGeometry(); m.blade = () => {}; addBuilding(m, b, level); g.setAttribute('position', new THREE.Float32BufferAttribute(m.position, 3)); g.setIndex(m.index); return new MeshBVH(g); };
+    const all = solid(PLAIN, 0), less = [PLAIN, LIGHT].map((l) => solid(l, LEAST[l])), through = [0, 0]; let n = 0;
+    for (let a = 0.1; a < 6.3; a += Math.PI / 6) for (let i = 0; i < 40; i++) for (let j = 0; j < 8; j++) { // level looks from twelve sides
+      const c = Math.cos(a), s = Math.sin(a), u = ((i + 0.5) / 40 - 0.5) * wide, ray = new THREE.Ray(new THREE.Vector3((x0 + x1) / 2 - c * 200 - s * u, b.base + 0.8 + j * 0.8, (z0 + z1) / 2 - s * 200 + c * u), new THREE.Vector3(c, 0, s));
+      const far = (t) => t.raycastFirst(ray, THREE.FrontSide)?.distance ?? Infinity, d = far(all);
+      if (d < Infinity) { n++; less.forEach((t, k) => { if (far(t) > d + 1.5) through[k]++; }); }
+    }
+    if (n < 500) continue; // only posts and the like: the thing itself is a model (close.js)
+    looked++; assert.ok(through[0] < n * 0.06 && through[1] < n * 0.08, `building ${b.id}: ${through} of ${n} looks go through`);
+  }
+  assert.ok(looked > 100, `${looked}`);
 });
 
 test('grass: every tuft is in one slice, and only slices the eye faces are drawn', async () => {

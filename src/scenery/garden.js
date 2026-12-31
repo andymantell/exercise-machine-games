@@ -2,6 +2,7 @@
 // in the shared mesh (mesh.js), so it runs in the worker. level 1 is a plainer one of each.
 import { BIG, CLUTTER } from './clutter.js';
 import { lin, LOOK } from './parts.js';
+import { Mesh } from './mesh.js';
 import { LAYER } from './textures.js';
 import { leafy } from '../app/air.js';
 
@@ -291,8 +292,37 @@ export function clippedHedge(m, points, { high = 1.8, wide = 1.1, tint = [0x4660
   }
 }
 
+// A garden from where a hand's breadth is less than a pixel (squares.js LIGHT): one lump for the low things in each 2 m of it and one for each tall thing. Each is as big, as
+// high and of the colour that those things come to when they are made plainly and measured, so a new kind of plant needs nothing said about it here.
+const PATCH = 2, TALL = 1.6; // m
+function lumps(mesh, rows) {
+  const patches = new Map();
+  rows.forEach((row, k) => {
+    const one = new Mesh(0.1); plant(one, [row], 1); // poles and stems are too thin to count
+    const p = one.position, t = [], ground = row[3]; let high = 0;
+    for (let i = 0; i < one.index.length; i += 3) {
+      const [a, b, c] = [0, 1, 2].map((j) => one.index[i + j] * 3), u = [0, 1, 2].map((j) => p[b + j] - p[a + j]), v = [0, 1, 2].map((j) => p[c + j] - p[a + j]);
+      t.push([Math.hypot(u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]), ...[0, 1, 2].map((j) => (p[a + j] + p[b + j] + p[c + j]) / 3), ...[0, 1, 2].map((j) => (one.color[a + j] + one.color[b + j] + one.color[c + j]) / 3)]);
+      high = Math.max(high, p[a + 1] - ground);
+    }
+    const key = high > TALL ? k : `${Math.floor(row[1] / PATCH)},${Math.floor(row[2] / PATCH)}`, q = patches.get(key) ?? { t: [], ground, tall: high > TALL, stem: high > TALL && !!PLANTS[row[0]] };
+    q.t.push(...t); q.ground = Math.min(q.ground, ground); patches.set(key, q);
+  });
+  for (const { t, ground, tall, stem } of patches.values()) {
+    const all = t.reduce((s, r) => s + r[0], 0); if (!all) continue;
+    const mean = (j) => t.reduce((s, r) => s + r[0] * r[j], 0) / all, [x, y, z] = [1, 2, 3].map(mean), [W, h, D] = [[1, x], [2, y], [3, z]].map(([j, c]) => 1.3 * Math.sqrt(t.reduce((s, r) => s + r[0] * (r[j] - c) ** 2, 0) / all));
+    const full = Math.min(1, Math.max(0.5, Math.sqrt(all / (8 * W * D)))), w = W * full, d = D * full; // a thin scatter of leaves or a few boards hide less than all the ground they stand on
+    if (Math.max(w, d) < 0.2 || w + d + h < 0.6) continue; // too small to see
+    const look = { layer: LAYER.render, color: [4, 5, 6].map(mean) }, low = tall ? y - h : ground - 0.1, C = [[-1, -1], [-1, 1], [1, 1], [1, -1]], at = (i, k, e) => [x + C[i % 4][0] * w * k, e, z + C[i % 4][1] * d * k];
+    for (let i = 0; i < 4; i++) { const [a, b] = [C[i], C[(i + 1) % 4]]; mesh.blade([at(i, 1, low), at(i + 1, 1, low), at(i + 1, 0.6, y + h), at(i, 0.6, y + h)], unit(a[0] + b[0], 2.2, a[1] + b[1]), look, [0.75, 0.75, 1, 1], true); }
+    mesh.blade([0, 1, 2, 3].map((i) => at(i, 0.6, y + h)), [0, 1, 0], look, null, true);
+    if (stem && low - ground > 0.4) mesh.bar([x, ground, z], [x, low + 0.1, z], 0.08, WOOD, 3);
+  }
+}
+
 const CROPS = new Set(['beet', 'potato', 'marigold']); // a field of them: from afar every third plant, larger
 export function plant(mesh, rows, level, bare = false) { // bare: these rows are not in gardens.gen.js, so nothing else puts leaves on them
+  if (level > 0 && level < 1) { lumps(mesh, rows); return; }
   const fine = level > 1; let n = 0, straps = 0;
   for (const [kind, x, z, y, big, turn, up] of rows) {
     const thin = !fine && CROPS.has(kind), size = thin ? Math.min(big * 1.4, 0.78) : big;

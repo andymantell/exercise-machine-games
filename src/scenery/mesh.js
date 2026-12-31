@@ -4,12 +4,15 @@
 //   face    length of the wall and height of its eaves (m), 0 0 when the face has no openings
 //   kind    [texture layer, openings (0 none, 1 house, 2 shed, 3 shop or hall, 4 church, 5 dormer), seed, door bay + 1, or 200 for a back wall] bytes
 export class Mesh {
-  constructor() { this.position = []; this.normal = []; this.color = []; this.uv = []; this.face = []; this.kind = []; this.index = []; }
+  // least: metres; faces (not leaves) narrower than this are left out, for what is drawn where that is under a pixel.
+  constructor(least = 0) { this.least = least; this.position = []; this.normal = []; this.color = []; this.uv = []; this.face = []; this.kind = []; this.index = []; }
 
   get vertices() { return this.position.length / 3; }
 
+  // whole: it is a slice of a wall or roof, or glass in one, so without it there would be a gap; kept however narrow.
   // A flat polygon (convex, anticlockwise seen from outside). uv is a function of the point, or found from the slope.
-  poly(points, { color, layer, uv, face = [0, 0], open = 0, seed = 0, door = 0 }) {
+  poly(points, { color, layer, uv, face = [0, 0], open = 0, seed = 0, door = 0, whole = false }) {
+    if (this.least && !whole && narrow(points) < this.least) return;
     const [a, b] = points;
     let n = null;
     for (let i = 2; i < points.length && !n; i++) n = normal(a, points[i - 1], points[i]) ?? normal(b, points[i - 1], points[i]);
@@ -22,14 +25,14 @@ export class Mesh {
     for (let i = 2; i < points.length; i++) this.index.push(at, at + i - 1, at + i);
   }
 
-  // A leaf: a thin flat piece seen from both sides, lit as if it faced `n`. shade[i] darkens each corner.
-  blade(points, n, { color, layer }, shade) {
+  // A leaf: a thin flat piece seen from both sides, lit as if it faced `n`. shade[i] darkens each corner. once: it has one side, seen anticlockwise.
+  blade(points, n, { color, layer }, shade, once = false) {
     const at = this.vertices;
     points.forEach((p, i) => {
       const k = shade?.[i] ?? 1;
       this.position.push(p[0], p[1], p[2]); this.normal.push(n[0], n[1], n[2]); this.color.push(color[0] * k, color[1] * k, color[2] * k); this.uv.push(p[0], p[2]); this.face.push(0, 0); this.kind.push(layer, 0, 0, 0);
     });
-    for (let i = 2; i < points.length; i++) this.index.push(at, at + i - 1, at + i, at, at + i, at + i - 1);
+    for (let i = 2; i < points.length; i++) { this.index.push(at, at + i - 1, at + i); if (!once) this.index.push(at, at + i, at + i - 1); }
   }
 
   // A box on its own axes: centre x, z, size l (along angle a) by w, from y0 to y1.
@@ -86,6 +89,16 @@ export class Mesh {
   }
 }
 
+// How wide a flat face is across its narrowest: its area over its greatest length.
+function narrow(p) {
+  let x = 0, y = 0, z = 0, long = 0;
+  for (let i = 0; i < p.length; i++) {
+    for (let j = 0; j < i; j++) long = Math.max(long, Math.hypot(p[i][0] - p[j][0], p[i][1] - p[j][1], p[i][2] - p[j][2]));
+    if (i < 2) continue;
+    const n = cross(p[i - 1].map((v, k) => v - p[0][k]), p[i].map((v, k) => v - p[0][k])); x += n[0]; y += n[1]; z += n[2];
+  }
+  return long ? Math.hypot(x, y, z) / 2 / long : 0;
+}
 const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 const unit = (a) => { const l = Math.hypot(...a) || 1; return a.map((v) => v / l); };
 function normal(a, b, c) {
