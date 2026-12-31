@@ -183,7 +183,7 @@ const PLANTS = {
   laurel(m, x, y, z, size, seed, fine) { PLANTS.bush(m, x, y, z, size, seed, fine, [0x35502a, 0x3f5c2f, 0x2f4726].map(flat)); if (fine) PLANTS.flecks(m, x, y, z, size * 0.94, seed, fine, [0x385224, 0x43602a, 0x2e4520, 0x587238, 0x344d23], 480, 0.056); },
   // Red valerian: grey-green leaves up slender stems, each ending in a loose head of small deep pink flowers (P980).
   valerian(m, x, y, z, size, seed, fine) {
-    const leaf = [0x5b7446, 0x6d8652, 0x4d643b, 0x7a9260].map(flat), pink = [0xa3305c, 0xb8487a, 0x8c264e, 0xc4688e].map(flat), n = Math.round((fine ? 52 : 7) * size); if (fine) PLANTS.bush(m, x, y, z, size * 0.52, seed, fine, leaf);
+    const leaf = [0x5b7446, 0x6d8652, 0x4d643b, 0x7a9260].map(flat), pink = [0x86204c, 0x9c3466, 0x72183e, 0xb0527e].map(flat), n = Math.round((fine ? 52 : 7) * size); if (fine) PLANTS.bush(m, x, y, z, size * 0.6, seed, fine, leaf);
     for (let i = 0; i < n; i++) {
       const q = rand(seed + i * 3), a = i * 2.39996 + seed, k0 = Math.sqrt((i + 0.5) / n), r = 0.5 * size * k0, h = size * (0.5 + 0.34 * q) * (1.05 - 0.55 * k0 * k0), c = Math.cos(a), s = Math.sin(a), at = (t) => [x + c * r * (0.55 + 0.6 * t * t), y + h * t, z + s * r * (0.55 + 0.6 * t * t)];
       if (fine) m.bar(at(0.3), at(1), 0.003, leaf[1], 3);

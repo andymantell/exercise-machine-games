@@ -1,6 +1,6 @@
 // Ashvale Farm, Lower Town, St Martin's: the farmhouse and the workshop built against its west side (P980 from the lane, P983 from behind, P858 the corner between them, P1064 from the south).
 // Three cameras and the house were solved together, with the laser survey as a guide: openings, eaves and stacks agree with the photographs to a few centimetres on the near walls and about 0.1 m elsewhere.
-// Judged: the east side, the farmhouse front behind the big bush (two windows), the south gable but for the one window seen, the workshop's north window's left half, rooms. The name on the sign and
+// Judged: the shed right of the path, which the map has and the photograph's bush hides, the east side, the farmhouse front behind the big bush (two windows), the south gable but for the one window seen, the workshop's north window's left half, rooms. The name on the sign and
 // in the window is left off. u runs east, o out to the south; heights are above mean sea level.
 import { plant } from '../garden.js';
 import { PAINTS, block, boulder, brickStack, carriageLamp, chance, gutter, packed, pipe, ridge, rolltiles, timber, tub } from '../kit.js';
@@ -9,7 +9,7 @@ import { COVERS, Frame, Maker, lin } from '../parts.js';
 
 const of = (layer, hex) => ({ layer: LAYER[layer], color: lin(hex) }), F = new Frame(1594.8, -6161.8, 16, -0.1);
 const SAND = lin(0x967f5a), PALE = lin(0xb4b0a5), POINT = of('concrete', 0x7b6b52);
-const GABLE = { tones: [0x8d8474, 0xa1998a, 0x7f7667, 0x9b8b6e, 0x74695a, 0xada490].map(lin), look: of('rubble', 0xb3a58e), mortar: POINT, size: [0.44, 0.25], big: 0.13, grain: 0.04, vary: 0.34, joint: 0.015, swell: 0.042, round: 0.38, stain: { color: SAND, much: 0.42 }, lichen: { color: PALE, much: 0.12 } };
+const GABLE = { tones: [0x979081, 0xaaa395, 0x898174, 0xa3967c, 0x7f7668, 0xb5ae9d].map(lin), look: of('rubble', 0xb3a58e), mortar: POINT, size: [0.44, 0.25], big: 0.13, grain: 0.04, vary: 0.34, joint: 0.015, swell: 0.042, round: 0.38, stain: { color: SAND, much: 0.3 }, lichen: { color: PALE, much: 0.12 } };
 const NORTH = { ...GABLE, tones: [0x7b7672, 0x86817c, 0x6f6a66, 0x8b8274, 0x7f7975, 0x928b80].map(lin), look: of('rubble', 0x9d9281), mortar: of('concrete', 0x988a72), size: [0.46, 0.33], big: 0.1, joint: 0.02, round: 0.45, stain: { color: lin(0x957a52), much: 0.3 }, lichen: { color: lin(0xb9b8b0), much: 0.06 } };
 const HOUSE = { ...GABLE, tones: [0x8f8373, 0x857b6c, 0x9a8c74, 0x8c867c, 0x7a7061, 0xa19679].map(lin), look: of('rubble', 0xb09c7c), size: [0.42, 0.21], big: 0.05, grain: 0.07, joint: 0.014, swell: 0.035, round: 0.5, stain: { color: lin(0x957a52), much: 0.42 }, lichen: null };
 const ROCK = { tones: [0x777268, 0x858073, 0x6b665c, 0x918a7b, 0x73695a].map(lin), lichen: { color: PALE, much: 0.14 } };
@@ -123,4 +123,6 @@ function glasshouse(m) {
 }
 
 const make = (...parts) => (mesh, level) => { const m = new Maker(mesh, level); for (const p of parts) p(m); };
-export const ASHVALE = { 233561746: make(farmhouse, workshop, garden), 233561995: make(glasshouse) };
+export const ASHVALE = { 233561746: make(farmhouse, workshop, garden), 233561995: make(glasshouse),
+  1337986734: { edit: (b) => ({ ...b, blocks: b.blocks.map((k) => ({ ...k, eave: 1.45, ridge: 1.95 })) }) }, // the shed in the garden: neither the laser survey nor P980 shows it standing higher than a man's chest above the path, so it is kept low (judged)
+};
