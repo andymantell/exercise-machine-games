@@ -314,6 +314,7 @@ async function start() {
     marks?.update(sea, time);
     around.update(dt);
     if (fly.on) fly.update(dt, ground); else cameras.update(dt, controls.camera, hull, player.model, ground);
+    around.moved();
     crews.update(fly.on || view.who === undefined ? null : { gig: race.boats.indexOf(player), who: view.who }, q.has('shot') ? null : camera); // after the camera has moved. Tools may move it again, so they get every crew
     meter.mark('boats and crews');
     review.update();
@@ -360,7 +361,7 @@ async function start() {
       cameras.last = null; $('#intro').hidden = false;
     },
     weathers: () => [{ id: 'live', name: 'Live now' }, ...Object.entries(CONDITIONS).map(([id, c]) => ({ id, name: c.name }))],
-    world: { sea,
+    world: { sea, heightAt: (x, z) => geography.heightAt(x, z),
       // One after another, as a ship still loading would otherwise turn up after she had been sent away.
       ships: (on) => { if (on !== berthed) { berthed = on; moving = moving.then(() => { const d = on ? day() : { year: 0 }; return Promise.all([scillonian.begin({ ...d, racing: false }), lyonesse.begin({ ...d, level: on ? sea.conditions.tide.level : 0 })]); }).catch((e) => console.error('the ships:', e)); } },
       find: (id) => raceDay(seaOf(id), { year: TODAY, water: false }),
@@ -397,7 +398,7 @@ async function start() {
     catch (e) {
       console.error(e);
       if (!await outOfDate(import.meta.url)) say('The photo button could not load. Is the internet there?', 'info');
-      else if (around.on) { const back = new URLSearchParams(location.search); for (const k of ['scene', 'at']) back.delete(k); standing().forEach((v, k) => back.set(k, v)); back.set('go', ''); offerReload('The game has been updated since you opened it. Load the new one to take photos.', 'Load it and come back here', `${location.pathname}?${back}`); }
+      else if (around.on) { const back = new URLSearchParams(location.search); for (const k of ['scene', 'at', 'story']) back.delete(k); standing().forEach((v, k) => back.set(k, v)); back.set('go', ''); offerReload('The game has been updated since you opened it. Load the new one to take photos.', 'Load it and come back here', `${location.pathname}?${back}`); }
       else offerReload(`The game has been updated since you opened it. Load the new one to take photos.${running && !finished ? ' That ends this row.' : ''}`, 'Load the new one');
     }
     finally { shooting = false; clock.getDelta(); }
@@ -422,7 +423,7 @@ async function start() {
     return { ...own, ...(fly.on && { fly: eye, pace: Math.round(fly.speed) }), cam: controls.camera % VIEWS.length || null, auto: machine.auto ? 1 : null, ...(sea.near?.on && { near: q.get('near') || 1 }) };
   };
   const spot = q.has('fly') ? q.get('fly').split(',').map(Number) : undefined;
-  if (q.has('around')) around.begin({ place: spot, scene: q.get('scene'), at: q.get('at'), height: q.has('height') ? +q.get('height') : null, time: q.get('time'), pace: +q.get('pace'), panel: q.get('panel') !== '0' }); else if (spot) { fly.begin(spot); if (q.has('pace')) fly.pace(+q.get('pace')); }
+  if (q.has('around')) around.begin({ place: spot, scene: q.get('scene'), at: q.get('at'), height: q.has('height') ? +q.get('height') : null, time: q.get('time'), pace: +q.get('pace'), panel: q.get('panel') !== '0', story: q.get('story') }); else if (spot) { fly.begin(spot); if (q.has('pace')) fly.pace(+q.get('pace')); }
   const address = has('shot', 'bench') ? { leave: () => location.reload() } : keepAddress(q, asItIs);
   window.__game = { fly, around, comments, review, ctx, geography, scenery, sea, scillonian, lyonesse, ambulance, machine, controls, frame, get fleet() { return fleet; }, get hull() { return fleet.player.hull; }, finish, get time() { return time; }, get workout() { return workout; } };
   frame();

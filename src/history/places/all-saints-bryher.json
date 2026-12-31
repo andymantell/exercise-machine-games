@@ -1,0 +1,42 @@
+{
+  "id": "all-saints-bryher",
+  "name": "All Saints' Church",
+  "island": "Bryher",
+  "about": "The parish church, dedicated in 1742",
+  "landmark": "All Saints' Church, Bryher",
+  "at": [-2008, -4909],
+  "up": 11,
+  "view": [-2044, 18, -4882, -0.927, -0.2],
+  "sections": [
+    { "title": "The first church", "parts": [
+      { "says": "The dedication is written in the parish register of St Mary's.", "from": [{ "source": "north-1850", "where": "page 86", "quote": "Scilly, November 21st, 1742. Bryher Chapel was dedicated to the pious memory of All Saints, By me, Paul Hathaway, minister to the Islands of Scilly." }] },
+      { "says": "It also served the people of Samson.", "from": [{ "source": "wiki-bryher" }] },
+      { "differ": "How big was it?", "versions": [
+        { "says": "Inside, it was 22 feet by 14, and seven and a half feet high: the smallest church in Scilly.", "from": [{ "source": "woodley-1822", "where": "page 307" }] },
+        { "says": "It was about 24 feet by 13.", "from": [{ "source": "wiki-bryher" }] }
+      ] }
+    ] },
+    { "title": "The church you see", "parts": [
+      { "says": "In 1821 a society for building churches gave £250 towards rebuilding it. Work was going on when Woodley's book came out in 1822.", "from": [{ "source": "woodley-1822", "where": "page 308" }] },
+      { "differ": "Rebuilt or made bigger?", "versions": [
+        { "says": "It was rebuilt in 1821 and 1822.", "from": [{ "source": "wiki-listed-bryher" }] },
+        { "says": "It was rebuilt in about 1821.", "from": [{ "source": "conservation-2024", "where": "page 82" }] },
+        { "says": "It was enlarged in 1822 by the surveyor Christopher Strick, to seat 154 people.", "from": [{ "source": "wiki-bryher" }] }
+      ] },
+      { "says": "The tower and porch were added in 1860.", "from": [{ "source": "wiki-bryher" }] },
+      { "differ": "What was done later in the 1800s?", "versions": [
+        { "says": "There were additions and alterations in 1882, and a new chancel in 1897.", "from": [{ "source": "wiki-bryher" }] },
+        { "says": "It was renovated in 1860 and 1861 and altered in 1897 and 1898.", "from": [{ "source": "wiki-listed-bryher" }] }
+      ] },
+      { "says": "A new roof in 1930 was six feet higher than the old one. The stained glass was finished in 2007.", "from": [{ "source": "wiki-bryher" }] }
+    ] },
+    { "title": "Church and chapel", "parts": [
+      { "says": "In 1910 Bryher was the only inhabited island with no clergyman living on it. One came over from Tresco for a service every Sunday afternoon and one evening in the week.", "from": [{ "source": "mothersole-1910", "where": "page 94" }] },
+      { "says": "Jessie Mothersole asked an islander whether more people went to church or to chapel.", "from": [{ "source": "mothersole-1910", "where": "page 95", "quote": "the people as goes to church is the people as goes to chapel; and the people as don't go to both don't go anywhere at all." }] }
+    ] }
+  ],
+  "links": [
+    { "to": "bryher-chapel", "says": "The chapel where, in 1910, the same people went on Sunday mornings and evenings.", "from": [{ "source": "mothersole-1910", "where": "page 95" }] }
+  ],
+  "missing": ["whether the chapel's people came here when the chapel closed"]
+}

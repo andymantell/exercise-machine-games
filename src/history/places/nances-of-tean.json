@@ -1,0 +1,211 @@
+{
+  "id": "nances-of-tean",
+  "name": "The Nances of Teän",
+  "island": "Teän",
+  "about": "The family who brought kelp making to Scilly in 1684",
+  "at": [820, -6368],
+  "up": 4,
+  "view": [862, 15, -6308, 0.61, -0.2],
+  "sections": [
+    {
+      "title": "A family comes to Teän",
+      "parts": [
+        {
+          "says": "In 1684 a Mr Nance came to Scilly from Cornwall to make kelp, the ash of burnt seaweed. William Borlase heard this from Nance's own son, who was then eighty and living on St Martin's. The son had come over with his father.",
+          "from": [
+            {
+              "source": "borlase-1756",
+              "where": "page 123",
+              "quote": "who is still remembered in Scilly with gratitude"
+            }
+          ]
+        },
+        {
+          "differ": "Where in Cornwall did they come from?",
+          "versions": [
+            {
+              "says": "“Cornwall”, with no town named.",
+              "from": [
+                {
+                  "source": "borlase-1756",
+                  "where": "pages 52 and 123"
+                },
+                {
+                  "source": "woodley-1822",
+                  "where": "pages 119 and 280"
+                },
+                {
+                  "source": "troutbeck-1796"
+                }
+              ]
+            },
+            {
+              "says": "Falmouth.",
+              "from": [
+                {
+                  "source": "framework-2019",
+                  "where": "page 220, summarising Over 1987"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "says": "In 1684 Mr Nance had a thatched cottage between East Porth and West Porth.",
+          "from": [
+            {
+              "source": "wiki-tean"
+            }
+          ]
+        },
+        {
+          "ours": "This sign stands at the building that the Ordnance Survey's map of about 1906 draws between the two beaches. No source we have read says that it was the Nances' house.",
+          "from": [
+            {
+              "source": "os-1906"
+            },
+            {
+              "source": "wiki-tean"
+            }
+          ]
+        },
+        {
+          "says": "Archaeologists record three houses on Teän: the remains of the Nance family's home, a house already ruined before 1652, and a farmstead of the late 1700s.",
+          "from": [
+            {
+              "source": "conservation-2024",
+              "where": "page 70, citing Thomas and Johns 2018"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Making kelp",
+      "parts": [
+        {
+          "says": "The work was done in June and July. People cut the weed from ledges out at sea, dried it on the beach like hay and burnt it in a stone-lined pit seven feet across and three feet deep. They stirred it with iron rakes until it melted, and it set in a lump.",
+          "from": [
+            {
+              "source": "borlase-1756",
+              "where": "pages 119 to 121"
+            }
+          ]
+        },
+        {
+          "says": "It was shipped to Bristol and other places for making glass, alum and soap. In 1751 it brought £500 into the islands.",
+          "from": [
+            {
+              "source": "borlase-1756",
+              "where": "page 119"
+            }
+          ]
+        },
+        {
+          "says": "A hard-working man might earn five or six pounds in the two months.",
+          "from": [
+            {
+              "source": "borlase-1756",
+              "where": "page 122"
+            }
+          ]
+        },
+        {
+          "says": "Each island had its own limits for gathering weed, and guarded them.",
+          "from": [
+            {
+              "source": "borlase-1756",
+              "where": "page 120",
+              "quote": "exceeding jealous"
+            }
+          ]
+        },
+        {
+          "says": "In 1787 three St Martin's people, Thomas Woodcock, his son and James Ashford, were accused of trespassing on Nance's “preserves”. The court decided that cutting weed and making kelp on Teän was Nance's right, and fined them 2s 6d each.",
+          "from": [
+            {
+              "source": "wiki-tean",
+              "where": "citing Vivian 1960"
+            }
+          ]
+        },
+        {
+          "says": "Kelp making in Scilly ended in 1835.",
+          "from": [
+            {
+              "source": "framework-2019",
+              "where": "page 221"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Leaving the island",
+      "parts": [
+        {
+          "differ": "When was Teän lived on?",
+          "versions": [
+            {
+              "says": "Ten people lived there in 1717.",
+              "from": [
+                {
+                  "source": "wiki-tean",
+                  "where": "citing Parslow 2007"
+                }
+              ]
+            },
+            {
+              "says": "A book of 1756 calls it uninhabited, with “some ruins and fields of Corn and Pasture”.",
+              "from": [
+                {
+                  "source": "borlase-1756",
+                  "where": "page 52"
+                }
+              ]
+            },
+            {
+              "says": "A book of 1796 calls it uninhabited, with a good house that had been lived in until lately.",
+              "from": [
+                {
+                  "source": "troutbeck-1796"
+                }
+              ]
+            },
+            {
+              "says": "A book of 1822 says people lived there until forty or fifty years before. The Nances had stayed “down to the last generation”, and their house was still standing.",
+              "from": [
+                {
+                  "source": "woodley-1822",
+                  "where": "page 280"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "says": "By 1822 the Nances lived on St Martin's. They still held Teän, where they farmed a few acres and kept sheep.",
+          "from": [
+            {
+              "source": "woodley-1822",
+              "where": "page 280"
+            }
+          ]
+        },
+        {
+          "says": "The islands' museum says the Nances of Scilly are now spread all over the world. It counts master mariners, smugglers and flower farmers among them. In 2023 a day on St Martin's gathered what local people know of the family.",
+          "from": [
+            {
+              "source": "museum-2023"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "links": [],
+  "missing": [
+    "Mr Nance's first name",
+    "who lived in the late 1700s farmstead"
+  ]
+}

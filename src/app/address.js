@@ -3,7 +3,7 @@
 
 // The switches written here. Any other that the page was opened with stays as it was.
 const OWN = ['go', 'row', 'mode', 'race', 'year', 'gig', 'level', 'others', 'true', 'seed', 'sea', 'tide', 'date', 'time', 'lifeboats', 'session', 'nowarm', 'steady', 'int', 'age',
-  'around', 'scene', 'at', 'height', 'fly', 'pace', 'panel', 'cam', 'auto', 'near'];
+  'around', 'scene', 'at', 'story', 'height', 'fly', 'pace', 'panel', 'cam', 'auto', 'near'];
 const REST = 250, LONG = 2000; // ms: how often it is looked at; and between two writes while something goes on changing, as browsers allow only so many
 
 // The address's query. query: what the page was opened with, a URLSearchParams. now: the switches as things stand; undefined, null and '' are left out.

@@ -1,0 +1,38 @@
+{
+  "id": "the-forge",
+  "name": "The Forge",
+  "island": "Bryher",
+  "about": "A one-storey house of the 1700s, and the prayer meetings of the 1850s",
+  "building": "w232451869",
+  "at": [-2191.7, -4757.1],
+  "up": 6,
+  "view": [-2181, 17.5, -4740, 0.56, -0.25],
+  "sections": [
+    { "title": "The house", "parts": [
+      { "says": "This was built as a house in the 18th century and was later an outbuilding. It is granite under a pantile roof, one storey high and two bays wide, with the doorway in the middle. It is a Grade II listed building.", "from": [{ "source": "wiki-listed-bryher" }] },
+      { "says": "Most single-storey houses on Scilly had two rooms under a low loft: a small kitchen, and a parlour or chamber. Many survive only as the core of a bigger house.", "from": [{ "source": "conservation-2024", "where": "page 85" }] },
+      { "says": "Red clay tiles came into use on the islands in the 18th century, shipped from Bridgwater in Somerset. Before that came rope thatch.", "from": [{ "source": "conservation-2024", "where": "page 85" }] },
+      { "says": "In 1822 George Woodley saw how the thatched houses of the islands stood up to the wind. Pegs were driven between the stones of the walls, and straw ropes tied to them crossed the roof both ways.", "from": [{ "source": "woodley-1822", "where": "page 165", "quote": "if the ropes hold, the roof cannot be blown away without taking with it the top part of the wall!" }] },
+      { "says": "The Ordnance Survey's map of about 1906 draws this building but writes no name beside it.", "from": [{ "source": "os-1906" }] }
+    ] },
+    { "title": "Prayer meetings at the Hicks home", "parts": [
+      { "ours": "No source says outright that the Hicks home and The Forge are the same house. We put them together. A church history site gives a map reference for the cottage where a lay preacher held services, and it falls about five metres from this house. Photographs of that cottage and of the Hicks home both match this house.", "from": [{ "source": "churches-uk", "where": "Bryher, SV 87812 14753" }, { "source": "conservation-2024", "where": "page 117, figure 144" }] },
+      { "says": "From about 1850 to 1860 a coastguard, who was also a Wesleyan lay preacher, led prayer meetings in a two-room house at South'ard, one storey high with a loft. It was the home of Mary Ann Hicks, born Mary Ann Woodcock.", "from": [{ "source": "conservation-2024", "where": "page 114, citing Easton 2020" }] },
+      { "says": "Her sister Elizabeth came too. Elizabeth's obituary says the adults met in the “bedroom-parlour”, while the children could be with Mary Ann in the kitchen as she got dinner ready.", "from": [{ "source": "conservation-2024", "where": "page 114, citing Easton 2020", "quote": "a rare glimpse of the traditional house layout in operation" }] },
+      { "says": "The report says Elizabeth “had married Richard's brother Samuel”. It doesn't say who Richard was.", "from": [{ "source": "conservation-2024", "where": "page 114" }] },
+      { "differ": "Whose meetings were they?", "versions": [
+        { "says": "They were led by a Wesleyan lay preacher.", "from": [{ "source": "conservation-2024", "where": "page 114" }] },
+        { "says": "They were Baptist meetings.", "from": [{ "source": "conservation-2024", "where": "page 147" }] },
+        { "says": "Bryher's Baptist chapel had been abandoned, and a Methodist lay preacher then held services in a cottage.", "from": [{ "source": "churches-uk", "where": "Bryher" }, { "source": "cornish-story" }] }
+      ] }
+    ] },
+    { "title": "Bryher at the time", "parts": [
+      { "says": "A book of 1852 counted thirty families on Bryher, 119 people in all.", "from": [{ "source": "whitfeld-1852", "where": "page 75" }] }
+    ] }
+  ],
+  "links": [
+    { "to": "bryher-chapel", "says": "After the services in the cottage, a new chapel was built.", "from": [{ "source": "churches-uk", "where": "Bryher" }, { "source": "cornish-story" }] }
+  ],
+  "missing": ["when it was a forge, and who worked it", "the coastguard's name", "whether this house was ever thatched", "when the Hicks family came and when they left"],
+  "more": [{ "source": "nhle-1141235", "says": "The official description. That site asks automated readers to keep out, so nothing on this page is quoted from it." }]
+}

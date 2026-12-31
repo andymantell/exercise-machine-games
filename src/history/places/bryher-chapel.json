@@ -1,0 +1,288 @@
+{
+  "id": "bryher-chapel",
+  "name": "The Nonconformist chapel",
+  "island": "Bryher",
+  "about": "Built by Bryher men with timber from the sea",
+  "building": "w232236287",
+  "at": [-2107, -5022],
+  "up": 9,
+  "view": [-2137, 33, -4990, -0.753, -0.3],
+  "sections": [
+    {
+      "title": "Before this chapel",
+      "parts": [
+        {
+          "says": "Baptists came to Scilly in the early 1800s and began to meet on Bryher. Around 1830 they moved to a chapel built for them. It isn't said where either place stood.",
+          "from": [
+            {
+              "source": "history-files-6"
+            }
+          ]
+        },
+        {
+          "says": "A Baptist society made Scilly its first missionary station, with chapels on all the inhabited islands.",
+          "from": [
+            {
+              "source": "framework-2019",
+              "where": "page 225, citing Gill 1975"
+            }
+          ]
+        },
+        {
+          "differ": "What happened in 1843?",
+          "versions": [
+            {
+              "says": "Augustus Smith, the Lord Proprietor, fell out with the Baptists and expelled them.",
+              "from": [
+                {
+                  "source": "history-files-6"
+                }
+              ]
+            },
+            {
+              "says": "Smith “caused notice to be served at all the chapels”, and they closed.",
+              "from": [
+                {
+                  "source": "framework-2019",
+                  "where": "page 225, citing Gill 1975"
+                },
+                {
+                  "source": "cornish-story"
+                }
+              ]
+            },
+            {
+              "says": "The Baptist Home Ministry, which ran the chapel, withdrew from the island.",
+              "from": [
+                {
+                  "source": "churches-uk",
+                  "where": "Bryher"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "says": "Prayer meetings went on without a minister for some time before the old chapel was abandoned. A Methodist lay preacher then held services in a cottage.",
+          "from": [
+            {
+              "source": "churches-uk",
+              "where": "Bryher"
+            },
+            {
+              "source": "cornish-story"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Building it",
+      "parts": [
+        {
+          "says": "Bryher men built this chapel on a new site, with a builder from St Mary's hired to lead the work. It is recorded that they used timber washed up by the sea. The wide floorboards are still there.",
+          "from": [
+            {
+              "source": "conservation-2024",
+              "where": "page 114, citing Easton"
+            }
+          ]
+        },
+        {
+          "differ": "When was it built?",
+          "versions": [
+            {
+              "says": "1874",
+              "from": [
+                {
+                  "source": "history-files-6"
+                },
+                {
+                  "source": "framework-2019",
+                  "where": "page 225, citing Gill 1975"
+                }
+              ]
+            },
+            {
+              "says": "1876",
+              "from": [
+                {
+                  "source": "conservation-2024",
+                  "where": "page 114"
+                }
+              ]
+            },
+            {
+              "says": "1876 to 1877",
+              "from": [
+                {
+                  "source": "churches-uk",
+                  "where": "Bryher"
+                }
+              ]
+            },
+            {
+              "says": "1877",
+              "from": [
+                {
+                  "source": "conservation-2024",
+                  "where": "page 147"
+                }
+              ]
+            },
+            {
+              "says": "1877, but perhaps 1874",
+              "from": [
+                {
+                  "source": "history-files-7"
+                },
+                {
+                  "source": "cornish-story"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "In use",
+      "parts": [
+        {
+          "differ": "Who used it?",
+          "versions": [
+            {
+              "says": "It was the Baptists' chapel.",
+              "from": [
+                {
+                  "source": "conservation-2024",
+                  "where": "page 147"
+                }
+              ]
+            },
+            {
+              "says": "The Bible Christians and Methodists used it as well.",
+              "from": [
+                {
+                  "source": "churches-uk",
+                  "where": "Bryher"
+                }
+              ]
+            },
+            {
+              "says": "The Bible Christians and Methodists may have used it as well.",
+              "from": [
+                {
+                  "source": "history-files-7"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "says": "The Ordnance Survey's map of about 1906 marks it here as “Nonconformist Chapel”.",
+          "from": [
+            {
+              "source": "os-1906"
+            }
+          ]
+        },
+        {
+          "says": "Jessie Mothersole wrote in 1910 that one of the island's fishermen-farmers led a service in the chapel every Sunday morning and evening. She was told that Spurgeon's sermons were read there.",
+          "from": [
+            {
+              "source": "mothersole-1910",
+              "where": "pages 94 and 95",
+              "quote": "We've been having them forty years, and we aren't tired of them yet."
+            }
+          ]
+        },
+        {
+          "says": "In 1913 it was formally made a Baptist church.",
+          "from": [
+            {
+              "source": "cornish-story"
+            }
+          ]
+        },
+        {
+          "differ": "When did it close?",
+          "versions": [
+            {
+              "says": "It closed in 1967 and was made into a house in 1972.",
+              "from": [
+                {
+                  "source": "cornish-story"
+                }
+              ]
+            },
+            {
+              "says": "It closed in 1971.",
+              "from": [
+                {
+                  "source": "conservation-2024",
+                  "where": "page 147"
+                }
+              ]
+            },
+            {
+              "says": "It had closed by 1972.",
+              "from": [
+                {
+                  "source": "history-files-7"
+                }
+              ]
+            },
+            {
+              "says": "It was in use for nearly a century and became a private house in 1972.",
+              "from": [
+                {
+                  "source": "framework-2019",
+                  "where": "page 225, citing Gill 1975"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "says": "It is now a private home.",
+          "from": [
+            {
+              "source": "churches-uk",
+              "where": "Bryher"
+            },
+            {
+              "source": "history-files-7"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "links": [
+    {
+      "to": "the-forge",
+      "says": "Before this chapel was built, a lay preacher held services in a cottage. We think it was The Forge; that page says why.",
+      "from": [
+        {
+          "source": "churches-uk",
+          "where": "Bryher, SV 87812 14753"
+        }
+      ]
+    },
+    {
+      "to": "all-saints-bryher",
+      "says": "In 1910 an islander said the same people went to both church and chapel, which were never open at the same time.",
+      "from": [
+        {
+          "source": "mothersole-1910",
+          "where": "page 95"
+        }
+      ]
+    }
+  ],
+  "missing": [
+    "where the first meeting place and the chapel of about 1830 stood",
+    "where the people who met here went after it closed"
+  ]
+}
