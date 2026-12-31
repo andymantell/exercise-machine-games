@@ -75,6 +75,8 @@ than its 15 m cells. From it come, their sizes set by eye unless said:
   shape, its thick edge, its lace of foam and how one wave differs from the next are by eye, set against two photographs of a shingle cove.
   Foam close to the eye (`froth` in `surface.js`) is a layer up to 5 cm thick lying on the water: the look goes in through its top and meets
   its side, it is made of bubbles, it shades the water beside it, and on a beach it goes up and down with the sheet.
+  How high the waves are is the most `waves.js` has within about 150 m, so a sheltered beach stays quieter than an open one, and a rougher day
+  brings higher waves, further up, with more foam left behind. Campsite beach, tide 0.85 m: about 0.2 m in the light breeze, 0.4 m in rough, 0.5 m in the gale.
   It is for the eye only: boats still ride `waves.js`. Not modelled: water parting round single boulders, or stones rolling.
 
 **Spindrift** blows off breaking crests from about 9 m/s of wind.

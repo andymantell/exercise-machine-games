@@ -3,10 +3,10 @@
 // walls. Depths, and everything on the sides and backs, are judged. Heights are metres above mean sea level unless they follow `b.base`.
 import { COVERS, Frame, LOOK, WALLS, lin } from '../parts.js';
 import { LAYER } from '../textures.js';
-import { BROWNSTONE, GABLE, GREYSLATE, porch, put } from './middle.js';
+import { BROWNSTONE, GABLE, GREYSLATE, put } from './middle.js';
 
 const TILES = { layer: LAYER.slate, color: lin(0x8a7048) }, HUNG = { layer: LAYER.slate, color: lin(0x74787a) }, WHITE = WALLS.white, STONE = { layer: LAYER.squared, color: lin(0xb9ab94) };
-const FELT = { layer: LAYER.concrete, color: lin(0x98a0a5) }, LICHENED = { layer: LAYER.slate, color: lin(0x77705f) }, TEAL = { layer: LAYER.render, color: lin(0x5d8f93) }, ORANGE = { layer: LAYER.concrete, color: lin(0xb4643a) };
+const FELT = { layer: LAYER.concrete, color: lin(0x98a0a5) }, LICHENED = { layer: LAYER.slate, color: lin(0x77705f) }, TEAL = { layer: LAYER.render, color: lin(0x5d8f93) };
 const STYLE = { 1: 1, 2: 2, 40: { split: [0.66], vent: [0, 0.7] }, 41: { split: [0.34], vent: [0.7, 0] }, 42: { split: [0.22, 0.78], vent: [0.7, 0, 0.7] }, 43: { split: [], vent: [0.74] }, 46: { split: [0.5], vent: [0.45, 0.45] } };
 
 // Wall e of a building: its frame, u from the left as seen from outside, its length, and what fronts.json has on it.
@@ -156,26 +156,6 @@ export const TOWN_BEACH = {
     },
   },
   232913852: { edit: (b) => ({ ...b, trim: { board: LOOK.white, gutter: LOOK.white, tiles: LOOK.lichen } }) },
-  // The narrow house with a clipped gable, orange tiles on its ridge and a timber balcony.
-  992434333: {
-    edit: (b) => ({ ...b, wall: 'brownstone', stacks: [], blocks: block(b, 0, { roof: 4, eave: 5.9, ridge: 8.9 }), trim: { board: LOOK.tarred, gutter: LOOK.black, tiles: ORANGE } }),
-    add(m, b) {
-      const { f } = face(b, 1), y = b.base + 2.65, u0 = 1.05, u1 = 4.95;
-      m.box(f, u0, u1, 0, 0.95, y - 0.16, y, LOOK.tarred, { under: true }); m.railing(f, [[u0 + 0.05, 0.05], [u0 + 0.05, 0.9], [u1 - 0.05, 0.9], [u1 - 0.05, 0.05]], y, { high: 0.95 });
-      for (const u of [u0 + 0.1, u1 - 0.2]) m.box(f, u, u + 0.12, 0, 0.8, y - 0.36, y - 0.16, LOOK.tarred, { under: true });
-      const t = b.base + 4.55; m.box(f, 1.9, 3.95, 0, 0.45, t - 0.1, t, LOOK.tarred, { under: true }); m.railing(f, [[1.95, 0.02], [1.95, 0.42], [3.9, 0.42], [3.9, 0.02]], t, { high: 0.85, gap: 0.16, board: 0.04 });
-    },
-  },
-  // Stone, with slate between its windows, and a gable hung with it.
-  992434332: {
-    edit: (b) => ({ ...b, wall: 'brownstone', dormers: [], stacks: [], blocks: [{ ...b.blocks[1], roof: 1, eave: 7.0, ridge: 9.9, cover: GREYSLATE }], fronts: [...b.fronts, 1, 485, 698, 970, 300, 53], trim: { board: LOOK.white, gutter: LOOK.white, tiles: LOOK.lichen } }),
-    add(m, b) {
-      const { f, long } = face(b, 1), y = b.base, mid = long / 2, at = { mid, ridge: y + 9.9, y: y + 7 };
-      porch(m);
-      const roof = f.across(mid, 0, 1); // its o runs against u; its u runs back from the front
-      for (const [s, u, k] of [[1, 3, 0.25], [1, 4.6, 0.55], [-1, 2.6, 0.3]]) m.skylight(roof, { u0: u, u1: u + 0.75, mid: 0, ridge: at.ridge, o: s * mid, y: at.y, from: k, to: k + 0.24 });
-    },
-  },
   // Stone in front under one slope; behind it a floor higher with a strip of windows.
   992434331: {
     edit: (b) => ({ ...b, wall: 'brownstone', blocks: block(b, 0, { roof: 3, turn: 1, eave: 6.62, ridge: 7.6, cover: LICHENED }), trim: { board: LOOK.white, gutter: LOOK.white } }),
