@@ -17,7 +17,7 @@ from scipy import ndimage
 from shapely import contains_xy
 from shapely.geometry import LineString, Polygon
 
-from cover_grid import CELL, CLASSES, SIZE, X0, Z0
+from cover_grid import CELL, CLASSES, SIZE, X0, Z0, leaves
 
 DTM, DSM, OUT = sys.argv[1:4]
 
@@ -42,7 +42,7 @@ burn = lambda rings, grow=0: rasterize([(Polygon([(p[0] - X0, p[1] - Z0) for p i
 rock |= burn([a["ring"] for a in json.load(open(f"{here}/ground_traced.json"))["areas"] if a.get("boulders")])
 h = ground = read(DTM)
 top = read(DSM)
-h = np.where(rock & (top - h < 4), np.maximum(h, top), h)  # the ground model shaves boulders off; the surface has them
+h = np.where(rock & (top - h < 4) & ~leaves(cover, top - h), np.maximum(h, top), h)  # the ground model shaves boulders off; the surface has them
 BLOCKHOUSE = [(-271.6, -5467.5), (-263, -5471.7), (-260.9, -5465), (-264.6, -5459.6), (-268.3, -5457.2), (-271.2, -5461)]  # on its crag: landmarks.js
 quay = burn([q["ring"] for q in json.load(open(f"{OUT}/quays.json"))["quays"]], 7) | burn([BLOCKHOUSE])
 # Nor by a house: what stands proud there is sheds, steps, walls and boats (P25 shows none of the stones that came out on Town Beach).
@@ -97,7 +97,8 @@ print(int(swell.sum()), "swells of turf left out")
 heap = burn([a["ring"] for a in json.load(open(f"{here}/ground_traced.json"))["areas"] if "stones" in a], 3)[j, i]
 D, R, i, j = [v[~(heap & (D > 1.1))] for v in (D, R, i, j)]  # bushes leaning over a storm beach
 NOT = [(270.5, -586.5), (1830.5, -6159.5)]  # what stood by the boat shed on Town Beach that day: P24 has no rock there; a bush on the bank across from the Old Stable (P730)
-keep = np.all([np.hypot(i + X0 + 0.5 - x, j + Z0 + 0.5 - z) > 1 for x, z in NOT], 0)
+EARTH = np.array([p[:2] for line in json.loads(open(f"{here}/../../src/scenery/made/earthcliffs.gen.js").read().split("default ")[1].rstrip(";\n")).values() for p in line])  # an edge of earth is no knob of rock
+keep = (np.hypot(i[:, None] + X0 + 0.5 - EARTH[:, 0], j[:, None] + Z0 + 0.5 - EARTH[:, 1]).min(1) > 2.5) & np.all([np.hypot(i + X0 + 0.5 - x, j + Z0 + 0.5 - z) > 1 for x, z in NOT], 0)
 D, R, i, j = [v[keep] for v in (D, R, i, j)]
 rows = np.stack([(i + X0 + 0.5) * 2, (j + Z0 + 0.5) * 2, h[j, i] * 10, D * 10, R * 10], 1)
 # Storm beaches of stones too small for the survey, scattered where photographs show them: their number and size by eye, their places by chance.

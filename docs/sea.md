@@ -13,6 +13,8 @@ Owned by the sea thread. The contract with boats and scenery is in [conventions.
 | `near.js`, `long.js` | on trial: the water close to the eye solved as it goes, instead of added up |
 | `surface.js`, `wash.js` | the water's look; white water on the rocks |
 | `sky.js`, `sun.js` | sun position for the date, air, clouds, fog, and the scene's lights taken from them |
+| `heavens.js`, `night.js`, `sky-map.js` | where the moon, planets and stars are; how they are drawn; the sky's map as shaders read it |
+| `streaks.js` | the streaks of light that lamps lay on the water at night |
 | `hull.js` | what the water does to a hull |
 | `kelvin.js`, `wake.js` | wakes from ship-wave theory, laid along each boat's track; oars' puddles |
 | `spray.js` | drops off blades and bows, seas bursting on the rocks, spindrift |
@@ -262,6 +264,21 @@ to 2.4 times at most (`light()` in `sky.js`); how far is judged by eye.
 Fair weather has 55 km of visibility. That is the middle of 79 dated Flickr photographs of the islands lined up with the land (2026-12-29): the darkest things in each were read in steps of
 distance, from the laser survey, against the sky just above the horizon. Half of the photographs lie between 35 and 117 km. They were taken on days people like to photograph, and some were edited
 for contrast. The rough sea's 28 km and the gale's 22 km are guesses.
+
+## Night
+
+`heavens.js` puts the moon (Astronomical Almanac's short formulae, about 0.3 of a degree), four planets (the Jet Propulsion Laboratory's approximate elements) and the stars where they are over
+Scilly at the date and hour. `test/night.test.js` checks it by the eclipse of 12 August 2026, a full moon and the Pole Star. The 8,404 stars are the Bright Star Catalogue's, each with its own
+brightness and colour; the Milky Way and the moon's face are NASA's pictures. `tools/sea/night.py` makes `public/sky/` from them ([assets.md](assets.md)).
+
+- **One key light.** With the sun lower than 5 degrees under the horizon, `uSunDir` and `uSunColor` are the moon's, so its shadows, its path on the sea and the light in the clouds come by the sun's own code.
+- **How bright.** Real light falls about 400,000 times from noon to a moonlit night. What is drawn is what eyes used to the dark would make of it, **judged by eye**: moonlight at a share of its
+  true strength (`MOON_E`), a sky that is never quite black (`DARK`), and colours that fade towards a bluish grey, as they do in the dark, except where a lamp falls (`src/app/lamps.js`).
+- **Lamps.** Windows are in [scenery.md](scenery.md). `streaks.js` draws each light as a strip on the water from under the eye to under the lamp, by the same sum as the sun's glitter, into a picture
+  of its own; the water reads that off the slope of its ripples. The lights shine far stronger there beside the moon than their panes are drawn, and still weaker than real ones (`GAIN`, by eye).
+  A light hidden from the eye is taken as hidden from the water before it as well. Off the screen it is taken as in plain sight.
+- **Left out:** beams sweeping from the lighthouses (they flash by their charted rhythms), street lamps (none are mapped yet), lights on boats, haze lit up by the town, and the bending of light by the air near the horizon.
+- The live sea still keeps the day's last light after dark (`live.js`). Not timed yet on a real graphics card.
 
 ## The tide on the move
 

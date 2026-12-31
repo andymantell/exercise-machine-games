@@ -10,6 +10,7 @@ const paint = (hex, rough = 0.42) => ({ layer: LAYER.render, color: lin(hex), op
 export const PAINTS = { white: paint(0xf1efe8), cream: paint(0xe9dfc4), blue: paint(0x34588a), navy: paint(0x24344f), green: paint(0x2f5a44), sage: paint(0x8fa38c), red: paint(0x8d2f28), grey: paint(0x8b9296), brown: paint(0x5c3c28), black: paint(0x1d1d1e, 0.35), varnish: paint(0x8a5a30, 0.3) };
 const DARK = paint(0x0b0b0c, 0.95), IRON = paint(0x1a1a1b, 0.5), BRASS = paint(0xa88a45, 0.25), LEAD = paint(0x858a90, 0.7), CLAY = [0xa5603f, 0x9a5c48, 0xb77a50, 0xc9ab80].map((c) => paint(c, 0.9)), STONE = { layer: LAYER.concrete, color: lin(0xb9ad98) };
 const GLASS = { layer: LAYER.render, color: lin(0xffffff), open: 7 };
+export const HALL = 90; // the seed of a door's glass, one that never lights after dark (scenery/windows.js), as few leave the light on in the porch
 const DOORS = ['blue', 'green', 'white', 'grey', 'navy', 'red', 'sage', 'varnish'];
 
 export const chance = (n) => { const s = Math.sin(n * 12.9898 + 4.1) * 43758.5453; return s - Math.floor(s); };
@@ -50,9 +51,9 @@ function light(m, f, u0, u1, o, y0, y1, look, all, { bar = 0.045, thick = 0.04, 
 }
 
 // A window in the hole u0..u1, y0..y1, its back at o. style: as Maker.window has them. make: 'sash' or 'casement', or by its shape. ajar: whether one of its lights may stand open.
-export function window(m, f, o, { u0, u1, y0, y1, style = 'cross', frame = 0.065, look, make, ajar = true, bars }) {
+export function window(m, f, o, { u0, u1, y0, y1, style = 'cross', frame = 0.065, look, make, ajar = true, bars, seed }) {
   const paint = look && look.open === PAINT ? look : look ? { ...PAINTS.white, color: look.color } : PAINTS.white, own = typeof style === 'object', W = u1 - u0, H = y1 - y0, n = own ? style.split.length + 1 : typeof style === 'number' ? style : { cross: 2, pair: 2, tall: 1, one: 1, door: 2 }[style] ?? 1;
-  const s = seedOf(f, u0, y0), all = { u0, u1, y0, y1, seed: Math.floor(chance(s) * 255) }, B = (a, b, c, d, t = 0.05, from = 0) => block(m, f, a, b, o + from, o + t, c, d, paint), w = Math.min(frame * 0.75, W * 0.1), edge = [u0 + w];
+  const s = seedOf(f, u0, y0), all = { u0, u1, y0, y1, seed: seed ?? Math.floor(chance(s) * 255) }, B = (a, b, c, d, t = 0.05, from = 0) => block(m, f, a, b, o + from, o + t, c, d, paint), w = Math.min(frame * 0.75, W * 0.1), edge = [u0 + w];
   m.flat(f, [[u0, o - 0.05, y0], [u1, o - 0.05, y0], [u1, o - 0.05, y1], [u0, o - 0.05, y1]], [0, 1, 0], DARK);
   B(u0, u0 + w, y0, y1, 0.062, -0.05); B(u1 - w, u1, y0, y1, 0.062, -0.05); B(u0 + w, u1 - w, y1 - w, y1, 0.062, -0.05); block(m, f, u0, u1, o - 0.05, o + 0.095, y0, y0 + w * 0.9, paint, { way: ([u, p, y]) => [u, p, y > y0 + 0.02 ? y - (p - o) * 0.16 : y] }); // its own sill falls outward
   for (let i = 1; i < n; i++) { const c = u0 + W * (own ? style.split[i - 1] : i / n); B(c - w * 0.5, c + w * 0.5, y0 + w * 0.9, y1 - w, 0.062, -0.05); edge.push(c); }
@@ -80,7 +81,7 @@ export const doorPaint = (f, u, y) => PAINTS[DOORS[Math.floor(chance(seedOf(f, u
 // A door in the hole u0..u1, y0..y1, its back at o. kind: 'farm' (glass in small panes over upright boards), 'boards', 'stable' (in two halves), 'panel', 'half' (glass above), 'glazed', 'slit' (flat, with a small pane), 'garage', or by its size and luck. lock: the side its handle is on, 'left' or 'right', where a photograph shows it; plain: one flat panel in place of raised ones, as in plastic doors.
 export function door(m, f, o, { u0, u1, y0, y1, kind, look, frame = PAINTS.white, step = true, panes, pane = [0.16, 1.3, 1.67], lock: side, plain = false, boarded = false, straps = true, leaves = u1 - u0 > 1.25 ? 2 : 1 }) {
   const W = u1 - u0, s = seedOf(f, u0, y0), k = chance(s + 2); look ??= doorPaint(f, u0, y0); kind ??= W > 1.9 ? 'garage' : W > 1.25 ? 'boards' : k < 0.34 ? 'boards' : k < 0.5 ? 'stable' : k < 0.75 ? 'half' : 'panel';
-  const w = Math.min(0.065, W * 0.08), B = (a, b, c, d, t, l = look, from = -0.02, e = 0.004) => block(m, f, a, b, o + from, o + t, c, d, l, { c: e }), all = { u0, u1, y0, y1, seed: Math.floor(k * 255) };
+  const w = Math.min(0.065, W * 0.08), B = (a, b, c, d, t, l = look, from = -0.02, e = 0.004) => block(m, f, a, b, o + from, o + t, c, d, l, { c: e }), all = { u0, u1, y0, y1, seed: HALL };
   m.flat(f, [[u0, o - 0.02, y0], [u1, o - 0.02, y0], [u1, o - 0.02, y1], [u0, o - 0.02, y1]], [0, 1, 0], DARK);
   B(u0, u0 + w, y0, y1, 0.07, frame); B(u1 - w, u1, y0, y1, 0.07, frame); B(u0 + w, u1 - w, y1 - w, y1, 0.07, frame);
   if (step) block(m, f, u0 - 0.03, u1 + 0.03, o - 0.02, o + 0.17, y0 - 0.06, y0 + 0.035, STONE, { c: 0.012 });

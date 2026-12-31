@@ -298,6 +298,18 @@ Round the eye those give way to squares of 62.5 m, in detail where 10 cm is more
 `fronts.json` stand 12 cm in from the wall (**judged**, no photograph gives the depth). A new `ctx.year` rebuilds the lot and swaps it in whole.
 A tool that takes a still must `await scenery.settle(camera)` first. The plan for more detail: [plans/scenery-detail.md](plans/scenery-detail.md).
 
+## Windows after dark
+
+A lit pane glows in the buildings' own material (`material.js`): most have their curtains drawn, and through the rest, with scanned materials on, a room shows with its walls, floor, ceiling and lamp
+(a box worked out in the shader, not modelled). `windows.js` finds every window of the islands in the worker, about 18,700, and `src/app/lamps.js` makes from them the light that falls on walls,
+ground, plants, boats and people round about, and the points of light that show from miles away. The rule for windows nobody photographed is written twice, in `openings` in `material.js` and in `glassOf` in
+`windows.js`: **change both together**.
+
+- Which windows are lit is chance, by the window's place, and so the same at every level of detail; how many goes by the hour (`HOURS` in `lamps.js`). **Judged, not counted.** In winter many houses there stand empty, and that is not reckoned with.
+- The glass in doors stays dark (`HALL` in `kit.js`), and so do churches. Round Island's houses do too, as the light has no keepers.
+- Glass a building draws itself (`open: 7`) lights like the rest if it is given a `seed`, a `face` and a `uv`.
+- In `close.js`, `lit: 'always'` makes the material named `glass` glow all night and throw light round it: the telephone box at Middle Town.
+
 ## Buildings made by hand
 
 **Start with [building-kit.md](building-kit.md)**: the kit's parts, whole houses from a short list, and when a building should have a model of its own.
@@ -331,7 +343,7 @@ occlusion with roughness and metal. The colours and shapes are read from one pho
 | `house.py` | slate slopes, chimneys, sash and roof windows, for any model ([building-kit.md](building-kit.md)) |
 | `hut.py`, `sheds.py`, `boats.py`, `kayak.py`, `skip.py`, `yard.py`, `trolley.py` (the gigs' launching trolley, from Andy's photograph P784, which also gave the place it stands) | the models |
 | `toilets.py`, `campsite.py` | St Martin's campsite: the toilet block, the old sign, the small sign, the boulders along the drive |
-| `dinghies.py`, `earthcliff.py` | the beach below St Martin's campsite: a Laser with her sail up and with it rolled, a small dinghy with her sail wound round the mast, a board; the cliff of orange earth, in lengths of 10 m that do for any such shore |
+| `dinghies.py`, `earthcliff.py` | the beach below St Martin's campsite: a Laser with her sail up and with it rolled, a small dinghy with her sail wound round the mast, a board; the cliff of orange earth, in lengths of 10 m that do for any such shore, bent along its edge (`bend` in `close.js`) |
 | `barn.py`, `store.py` | St Martin's: the granite barn and boarded shed by the road above the campsite; the boats, sheet and timber laid up beside the toilet block |
 | `shelter.py`, `packshed.py` | St Martin's campsite: the stone shelter with its low roof, the red hut, the bench, the end of old wall with its post and flagpole, and two lengths of low wall of rounded boulders for any field; the long boarded barn the Zetor stands in front of, and what is kept along its wall |
 | `glassshed.py`, `glasshouse.py`, `lane.py`, `k6.py` | Middle Town, St Martin's: the big boarded shed with a greenhouse and a low shop against it; the white glasshouse with a slate-roofed store and a small granite house on its end; the gatepost and the wind-spread tree by the lane; the telephone box, a K6 for every island. Whitened panes go in `NAME_wash.json` |
@@ -372,7 +384,7 @@ The **tents** (`TENTS`) stand on the camping field from 1 April to 30 September 
 The **boats laid up beside the toilet block** (`store.py`, `LAID` in `close.js`) were solved from P777, the near ones within about half a metre, the far ones within a metre or two. A model with a part painted pure green (0, 0.7, 0) has that part given another colour where it is placed (`dye`).
 The **beach below the campsite** follows photographs of about 2004 to 2015 (P778, P953, P954). The boats lie across the sand as in P778 (`BEACHED`, `BESIDE`); that photograph's camera is judged from
 the boats' own lengths, so they are good to about a metre near it and several further off, and their place along the beach to some 20 m. The two inflatables, bags and nets in it are left out as things of the day, and so
-are the makers' names. The earth cliff (`CLIFF`) stands on the step in the laser survey; the photograph shows its southern 30 m, the rest is **judged** to be the same. `gone` in `trees_traced.json` takes
+are the makers' names. The earth cliff follows the step in the laser survey (`tools/scilly/earth.py`: a rough line for each cliff, the survey does the rest), drawn up to its height there; P953 and the aerial P1021 show it, one unbroken face, bushes hanging over its north half. `gone` in `trees_traced.json` takes
 away the bushes the survey's step was taken for.
 
 The **campsite's path** is ribbed concrete all the way down to the end of the hedge round the lawn (P726, P727), where it stops at the grass. Until 29 December
@@ -468,8 +480,12 @@ blocks on cliffs, a carn that stands by itself as courses of rounded ones, loose
 - Beds of weed in the shallows: off a beach the satellite has them as dark ground (`seabed.py`), but OpenStreetMap's beaches run over them down to low water, so the map of kinds had sand there. `cover.py` now keeps low shore (under 0.7 m) that is dark from space out of those beaches: `weedy` where it is smooth, rock where it is rough. Off Campsite beach that falls where photographs have it, and at Higher Town Bay where a 2005 aerial photograph has it; the other shores, Porth Hellick the largest, rest on the satellite alone.
 - On `weedy` ground `fitBlocks` lays cobbles, more where the survey is uneven, and long fronds (kinds from `BED`). `stones.js` stands a frond in the water up to the surface and lays the rest of it along the top, all much the same way; at low tide they lie on the sand, at high tide they stand under water. Fronds grow only where `ground.js` draws a clump (`WEEDY`). Their length, width and number are by eye.
 - Round the quays too: the 18 squares with a quay or slip in them were left out of all this until 2026-12-29, as the scenery sinks the land under its quays and only the 2 m mesh knew how (Andy found the painted shingle beside Lower Town Quay). `scilly/carve.js` does it for both meshes now, in the worker at half a metre a point, and `build_close.py` takes no wall for rock.
+- What only photographs show of a shore, finer than the map of kinds' 4 m and against the survey if need be, is in `src/scilly/shores.js`: which metres are clean sand, single stones, lines of wrack, green weed grown thick over low stones, stones strewn with wrack. `blocks.js` lays them and `build_close.py` leaves the rock out. So far Lower Town Quay's two sides (P4 from straight above, P72, P78, P859; the weed also in P860 of 1993 and P1002). How big the stones are and how thick the weed is are **by eye**; P4 was taken with little of the green weed there, so it comes and goes.
+- After `build_close.py`, `level_lanes.py` levels the lanes in its squares again. Keep only what it writes to `public/scilly/close`: the 2 m tiles, hedges, trees and walls are level already.
 - Shingle is cobbles laid side by side, and ground the map has as rock but the survey shows smooth is a weedy bed below 0.7 m. The loose stones of `rocks.bin` are laid by `fitBlocks` wherever it lays a square; `rocks.js` draws them only farther off. How big and how close the cobbles are is by eye.
-- Cliffs of earth, where no rock shows: `EARTH` in `build_close.py`.
+- Cliffs of earth, where no rock shows: `earth.py`. `build_close.py` cuts the land back behind them, and `plants.py` sets bushes that hang over the beach back on to their edge.
+- Bushes the 4 m map calls rock: `leaves` in `cover_grid.py` leaves out what stands in one piece mostly on ground where things grow (4,500 m2; from space it is four times as green as what is kept).
+- A wide even slope low on the shore is a bed of stones, not one slab, unless it is smooth and stands out of what is round it (`blocks.js`). A single boulder one metre wide is a stone, not a cone of ground (`knob` in `build_close.py`).
 - Banks of tipped stone (the quay road at Par Beach, P811): the survey sees rock. Where rocks.bin has its big stones close together (`heaps` in `blocks.js`), the stones are the bank and no rock is fitted. A ring with `stones` in `ground_traced.json`, no stone over 0.85 m in radius, makes one. `tools/scilly/unspike.py` takes out a post the survey has as a spike of land.
 - A low, wide swell in turf or bracken with no other rock within 12 m is earth: `rocks.py` leaves those out (990 of them). About 400 of the places were looked at in lined-up photographs, many of them small and far off: nearly all are turf, bracken, heather or bushes, and 22 are rock (St Martin's Head, St Helen's, Tean, the south and north of Tresco, the top of Gugh). Those are listed in `ROCK` and stay. How many other stones stand near does not tell the two apart, so the list is by hand. **Not checked**: the rest, which no photograph shows well enough, including several of the biggest, on the Eastern Isles, Gugh, St Agnes and by Giant's Castle.
 - Peaks at sea level far from any land were waves the laser caught (837), not rocks: no seabed within 24 m of them comes nearer the surface than 10 m.

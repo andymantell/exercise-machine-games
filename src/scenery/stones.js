@@ -5,7 +5,7 @@
 // createStones(ctx) resolves to { group, material, put(name, x, z, blocks), drop(name), show(name, on), update(camera) }
 import * as THREE from 'three';
 import { COVER, WEEDY, groundTextures } from './ground.js';
-import { CAST, LINE, BED } from '../scilly/blocks.js';
+import { CAST, MAT, LINE, BED } from '../scilly/blocks.js';
 import { mirror } from './close.js';
 import { loadScans } from './scans.js';
 import { WASH_GLSL } from '../sea/wash.js';
@@ -159,6 +159,7 @@ function weedMaterial(env, noise, kinds, bed, reach) {
           vec2 xz = there.xz; vec4 mid = textureLod(uNoise, xz * 0.031, 0.0), broad = textureLod(uNoise, xz * 0.0071, 0.0), close = textureLod(uNoise, xz * 0.17, 0.0);
           vec2 to = xz + (vec2(mid.r, broad.r) - 0.5) * 9.0 + (vec2(close.r, close.b) - 0.5) * 3.0; float kind = floor(textureLod(uKinds, (to - vec2(${COVER.X0}.0, ${COVER.Z0}.0)) / ${COVER.SIZE}.0, 0.0).r * 255.0 + 0.5), on = kind == 1.0 ? 1.0 : 0.0;
           if (look.z > ${BED - 0.5}) on = kind == 15.0 || kind == 3.0 ? smoothstep(-0.02, 0.05, close.b * 0.45 + mid.b * 0.35 + mid.r * 0.3 - ${WEEDY('(xz - vec2(' + COVER.X0 + '.0, ' + COVER.Z0 + '.0)) / ' + COVER.SIZE + '.0')}) : 0.0; // as ground.js does
+          else if (look.z > ${MAT - 0.5} && look.z < ${LINE - 0.5}) on = 1.0; // photographs have it there
           else if (look.z > ${LINE - 0.5}) {
             float rise = max(0.02, look.y / 1020.0), off = (0.5 + look.x * 0.01) / rise + (mid.b - 0.5) * 2.6 + (close.r - 0.5) * 1.1, lines = 0.0; lean = vec2(0.0);
             lines = max(lines, (1.0 - smoothstep(0.25, 0.95, abs(off - 1.32 / rise))) * smoothstep(0.36, 0.5, close.b * 0.6 + mid.r * 0.4));
@@ -189,7 +190,7 @@ function weedMaterial(env, noise, kinds, bed, reach) {
         #endif
         float mid = textureLod(uNoise, there.xz * 0.031 + 0.3, 0.0).b, broad = textureLod(uNoise, there.xz * 0.0071, 0.0).r, green = smoothstep(0.54, 0.62, mid * 0.6 + broad * 0.4) * step(0.45, look.w / 255.0);
         vec3 dark = vec3(0.085, 0.052, 0.017), gold = vec3(0.27, 0.165, 0.032), olive = vec3(0.15, 0.115, 0.030); float pick = look.z > ${BED - 0.5} ? 0.1 + 0.4 * lie.x / 255.0 : look.z > 199.0 ? 0.35 * fract(look.z * 0.37) : look.z > 150.0 ? 0.25 : look.z / 90.0; // spiral wrack above, serrated and knotted below
-        vHue = mix(mix(dark, olive, smoothstep(0.0, 0.6, pick)), gold, smoothstep(0.55, 1.0, pick * 0.7 + 0.45 * leaf.z)); vHue = mix(vHue, vec3(0.115, 0.145, 0.028), green * (look.z > 199.0 ? 0.25 : 0.8)); vHue *= 0.7 + 0.6 * leaf.z; vHue *= mix(0.45, 1.25, smoothstep(0.0, 0.8, leaf.y));
+        vHue = mix(mix(dark, olive, smoothstep(0.0, 0.6, pick)), gold, smoothstep(0.55, 1.0, pick * 0.7 + 0.45 * leaf.z)); vHue = mix(vHue, vec3(0.115, 0.145, 0.028), green * (look.z > 199.0 ? 0.25 : 0.8)); if (look.z > ${MAT - 0.5} && look.z < ${LINE - 0.5}) vHue = mix(vec3(0.036, 0.072, 0.006), mix(vec3(0.115, 0.180, 0.013), vec3(0.19, 0.225, 0.022), step(${MAT + 7}.0, look.z)), 0.3 + 0.7 * fract(leaf.z * 3.1 + mid * 2.0)); vHue *= 0.7 + 0.6 * leaf.z; vHue *= mix(0.45, 1.25, smoothstep(0.0, 0.8, leaf.y));
         vStrap = vec4(leaf.xy, far, green);`);
     s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', 'vec3 normal = normalize(vNormal), nonPerturbedNormal = normal;') // the same from either side
       .replace('#include <common>', '#include <common>\nvarying vec4 vStrap; varying vec3 vHue; uniform vec3 uSkyHorizon;')

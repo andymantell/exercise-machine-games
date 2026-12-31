@@ -54,6 +54,8 @@ front of it) goes in `sea.over`.
 
 The sea owns everything the water does to a hull. The race owns what the crew does. `env` (`src/app/env.js`) holds
 the uniforms for sun, sky and haze and the scene's lights: the sea sets their values, everyone else only reads them.
+By night `uSunDir` and `uSunColor` are the moon's; `uNight` goes
+from 0 to 1 as lamps are lit, `uDark` as colours fade, and `uLit` says which windows are lit and how strongly (`src/app/lamps.js`). Any material three.js lights takes lamplight by itself.
 Use the uniform objects themselves in a shader, not copies. `uTide` is the water's level; `uSurge` and `uSurgeAt` say how high the
 sea is running up each bit of shore: `src/sea/wash.js` turns them into white water and wet stone for anything standing at the edge.
 

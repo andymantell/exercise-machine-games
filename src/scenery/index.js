@@ -11,6 +11,7 @@
 //   settle(camera)        for stills: resolves when all the built things that camera wants are there
 // ctx.year is the year the islands are shown as, today's in the game: what was not built yet, or has gone, is left out. ctx.raceYear, where there is one, is the race menu's, for the launches at their moorings.
 import * as THREE from 'three';
+import { Lamps } from '../app/lamps.js';
 import { createBracken } from './bracken.js';
 import { createClose } from './close.js';
 import { createGrass } from './grass.js';
@@ -48,6 +49,7 @@ export async function createScenery(ctx, geography) {
   const canvas = ctx.renderer?.domElement;
   const built = new BuiltStream({ files: { buildings, quays: quayFile, walls }, material: stuff, group, tall: () => (canvas?.height || 1080) * (ctx.detail?.finer ?? 1) });
   await built.begin(ctx.year);
+  const lamps = new Lamps({ env: ctx.env, ask: (year) => built.ask({ windows: year }), phone: globalThis.matchMedia?.('(pointer: coarse)').matches });
   plants.group.name = 'plants'; rocks.group.name = 'rocks';
   group.add(plants.group, rocks.group, createSlabs(slabs, stone));
   for (const g of [plants.group, rocks.group]) g.traverse((o) => { if (o.isMesh) o.castShadow = o.receiveShadow = true; });
@@ -61,7 +63,7 @@ export async function createScenery(ctx, geography) {
   }
   geography.setMaterial?.(ground);
   geography.setCarve?.(carver([...quayFile.quays, ...FEET], geography.heightAt));
-  const close = await createClose(ctx, geography.heightAt); group.add(close.group);
+  const close = await createClose(ctx, geography.heightAt); group.add(close.group); lamps.more = close.lights;
   // Fields behind the dunes that lie lower than a spring tide, where no sea gets in: a sheet just over the water there, which the sea is not drawn under (sea/index.js finds
   // it by its name). x and z from, x and z to: round the hollows, on ground above any tide, none of the sea in it.
   const dry = [[1790, -6130, 2046, -6008]].map(([x0, z0, x1, z1]) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(x1 - x0, z1 - z0).rotateX(-Math.PI / 2)); m.name = 'water_mask fields'; m.position.set((x0 + x1) / 2, 0, (z0 + z1) / 2); m.layers.set(7); group.add(m); return m; }); // St Martin's campsite
@@ -69,6 +71,7 @@ export async function createScenery(ctx, geography) {
   const bracken = grass && await createBracken(ctx, geography.heightAt, close.stands, stones, quayFile.quays); if (bracken) group.add(bracken.group);
   const moored = await createHarbour(ctx, geography.heightAt); group.add(moored.group);
   const lifeboat = await createLifeboat(ctx, geography.heightAt); group.add(lifeboat.group);
+  group.add(lamps.group);
   const kayakers = await createKayakers(ctx, geography.heightAt); // not in the group, as that is what the shadow maps of still things hold
   // The scanned surfaces come once this machine has shown it has power to spare, and go again if it turns out not to.
   let rich = null, richGround = null, asked = null; const hand = !ctx.query?.get('detail') && globalThis.matchMedia?.('(pointer: coarse)').matches; // phones keep the light one: these are 11 MB to fetch and 140 MB on the graphics card
@@ -88,8 +91,8 @@ export async function createScenery(ctx, geography) {
     return want ? asked : null;
   };
   for (const g of [plants.group, rocks.group, stones?.group, bracken?.group]) if (g) g.updateMatrixWorld = () => {}; // thousands of blocks that never move and stand where they are made
-  return { group, kayakers, moored, plainer: (camera) => stones?.update(camera, 0.7), groundMaterial: ground, buildings: buildings.buildings, settle: (camera) => Promise.all([dress()?.then(dress), built.settle(camera), close.settle(camera), lifeboat.settle(camera), kayakers.settle(camera), moored.settle(camera), bracken?.settle(camera), stones?.settle()]), update: (camera, dt, sea, time) => {
-    dress();
+  return { group, kayakers, lamps, moored, plainer: (camera) => stones?.update(camera, 0.7), groundMaterial: ground, buildings: buildings.buildings, settle: (camera) => Promise.all([dress()?.then(dress), built.settle(camera), close.settle(camera), lifeboat.settle(camera), kayakers.settle(camera), moored.settle(camera), bracken?.settle(camera), stones?.settle()]), update: (camera, dt, sea, time) => {
+    dress(); lamps.update(ctx.renderer, camera, ctx.year, sea?.conditions?.time);
     moored.update(camera, sea, time, ctx.year, ctx.raceYear);
     lifeboat.update(camera, sea, time, ctx.year); kayakers.update(camera, dt, sea, time);
     for (const m of dry) m.position.y = (ctx.env.uniforms.uTide?.value ?? 0) + 0.45;

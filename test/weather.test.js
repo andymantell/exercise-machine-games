@@ -15,7 +15,7 @@ function rig() {
 test('the light of a day in winter and in summer', () => {
   const w = light('2026-12-21'), s = light('2026-06-21');
   assert.ok(Math.abs(w.rise - minutes('08:20')) <= 15 && Math.abs(w.set - minutes('16:25')) <= 15, `${clock(w.rise)} ${clock(w.set)}`); // Scilly's almanac hours, roughly
-  assert.ok(s.last - s.first > 16 * 60 && s.first < s.rise && s.last > s.set);
+  assert.ok(s.set - s.rise > 16 * 60 && s.first === 0 && s.last > 23 * 60 + 50); // and the slider runs on through the night
 });
 
 test('weather, tide and time change one at a time, and the others stay', async () => {
@@ -31,8 +31,8 @@ test('what is asked for while the sea is being worked out is not lost', async ()
   air.update(false); assert.equal(sea.berthed, false); // too little water at the quay
 });
 
-test('a late summer hour is brought back into a winter day, and leaving puts the sea back', async () => {
+test('an hour of the night stays through a change of weather, and leaving puts the sea back', async () => {
   const { sea, air } = rig(), was = sea.conditions; await air.setWeather('evening'); air.setTime(minutes('21:30')); await air.setWeather('gale');
-  assert.equal(minutes(sea.conditions.time), light(sea.conditions.date).last); assert.ok(LOW < HIGH);
+  assert.equal(sea.conditions.time, '21:30'); assert.ok(LOW < HIGH);
   air.end(); await tick(); await tick(); assert.equal(sea.conditions, was); assert.equal(sea.berthed, true);
 });
