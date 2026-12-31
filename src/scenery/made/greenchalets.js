@@ -17,7 +17,7 @@ const of = (layer, hex) => ({ layer: LAYER[layer], color: lin(hex) }), WHITE = {
 const CARRON = 25.73;
 const FELT = { felt: of('concrete', 0x5f9f99), seams: lin(0x528d87) };
 const LOOK = {
-  ...FELT, fall: 0.183, barge: { ...PAINTS.white, color: lin(0xb9bab4) }, gutter: WHITE, frames: WHITE, blocks: [0xb3a48c, 0xa99b84, 0xbbae97].map(lin),
+  ...FELT, paint: 0x431b1f, fall: 0.183, barge: { ...PAINTS.white, color: lin(0xb9bab4) }, gutter: WHITE, frames: WHITE, blocks: [0xb3a48c, 0xa99b84, 0xbbae97].map(lin),
   big: [0.68, 4.08, 23.2, 24.66, [0.2, 0.72], [0.745, 0, 0.745]], small: [5.2, 7.0, 23.68, 24.66, [0.5], [0, 0.61]], strips: [[4.22, 4.3, FOOT(0.1)], [4.96, 5.05, FOOT(0.06)], [4.05, 4.09, 24.84]],
   drapes: [[-0.012, [[0.78, 1.34], [1.44, 1.9], [2.72, 3.06], [3.2, 3.98]], 23.33, 24.55], [-0.012, [[5.3, 5.8], [6.2, 6.9]], 23.78, 24.55]],
   south: [], pipes: ['south'], aerial: false, slab: false,
