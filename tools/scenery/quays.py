@@ -65,7 +65,7 @@ QUAYS = [
     dict(name="Higher Town Quay", walls="concrete", ring=[(3041, -5138.5), (3084.5, -5152), (3088, -5146), (3080, -5141.5), (3062, -5128), (3049, -5124.5), (3036, -5126.5)],
          parapet=[1], piles=[2, 3]),
     # Straight-edged and ribbed, as two photographs show it (P859, P863); its line, slope and length are the laser survey's, and its width between that and the photographs'.
-    # clear: how much lower the tide's weed and stain lie on it than on other quays. ribs: from and to along it, m between grooves, and where the ribs change their slant.
+    # clear: how much lower the tide's weed and stain lie on it than on other quays. ribs: from and to along it, m between grooves, and where the ribs change their slant. across: its two edges are joined point by point, so that nothing creases it.
     dict(name="Lower Town Quay", walls="concrete", deck=[2.98, 2.73, 2.11, 1.5, 0.86, 0.14, -0.6, -0.92, -0.93, -1.0, -1.0, -0.93, -0.92, -0.6, 0.14, 0.86, 1.5, 2.11, 2.73, 2.98], colour=0xc9c1b2, clear=2.0, ribs=dict(along=[1456, -6181.8, 1390, -6210], apart=0.17, turn=42.5, slant=[18, -12.7]),
          # m along it of the irons let into its side (P859, P78, P779); its end steps in on that side (P779)
          irons=[0.9, 5, 11, 16.5, 22, 28.8, 35.6, 41.9, 48.2, 54.5, 60.8, 68.3],
@@ -82,7 +82,7 @@ QUAYS = [
     dict(name="St Agnes Quay", walls="concrete", line=[(-1626, 1441), (-1588.3, 1432.1), (-1564, 1426)]),
     dict(name="Lifeboat slip pier, St Mary's", walls="concrete", ring=[(585.3, -772.9), (572.7, -785.1), (576.1, -788.5), (588.3, -776.6), (594.1, -771), (590.7, -767.5)], flat=True),
     # The Flying Boat station's slip at New Grimsby, and the yard of brick at its head (P1210, P1222, P1228); its line and slope from the survey, and on under water at the same slope, which is judged.
-    dict(name="Flying Boat slip, New Grimsby", walls="concrete", colour=0xb8a893, clear=1.4, ring=[(-1068.4, -4975.0), (-1074.7, -4977.1), (-1083.2, -4980.1), (-1091.7, -4983.1), (-1101.1, -4986.4), (-1112.4, -4990.3), (-1114.1, -4985.6), (-1102.8, -4981.6), (-1093.3, -4978.3), (-1084.8, -4975.4), (-1076.3, -4972.4), (-1071.1, -4970.6)],
+    dict(name="Flying Boat slip, New Grimsby", walls="concrete", colour=0xb8a893, clear=1.4, across=True, ring=[(-1068.4, -4975.0), (-1074.7, -4977.1), (-1083.2, -4980.1), (-1091.7, -4983.1), (-1101.1, -4986.4), (-1112.4, -4990.3), (-1114.1, -4985.6), (-1102.8, -4981.6), (-1093.3, -4978.3), (-1084.8, -4975.4), (-1076.3, -4972.4), (-1071.1, -4970.6)],
          deck=[4.36, 3.5, 2.5, 1.45, 0.28, -1.1, -1.1, 0.28, 1.45, 2.5, 3.5, 4.27]),
     dict(name="Flying Boat yard, New Grimsby", walls="concrete", colour=0x75564b, clear=2.5, ring=[(-1051.0, -4969.0), (-1057.6, -4971.3), (-1065.2, -4974.0), (-1068.4, -4975.1), (-1071.4, -4969.7), (-1067.2, -4968.3), (-1059.6, -4965.6), (-1053.0, -4963.3)],
          deck=[5.26, 5.07, 4.72, 4.38, 4.27, 4.72, 5.07, 5.26]),

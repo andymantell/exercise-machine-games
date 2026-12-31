@@ -93,8 +93,8 @@ function addQuay(m, q) {
     const i = Math.max(1, edge.findIndex((e) => e[0] > s)) - 1, [ax, az] = q.ring[i], [bx, bz] = q.ring[i + 1], l = Math.hypot(bx - ax, bz - az), dx = (bx - ax) / l, dz = (bz - az) / l, u = ((s - edge[i][0]) / (edge[i + 1][0] - edge[i][0])) * l, at = (g, w) => [ax + dx * (u + g) - dz * way * w, az + dz * (u + g) + dx * way * w];
     return { i, u, at, y: topAt(s), hole: NOTCH.plan.map(([g, w]) => at(g, w)) };
   });
-  // A ribbed slip is flat from side to side, so its two edges are joined point by point; ears cut anyhow would crease it.
-  const across = q.ribs && Array.from({ length: n / 2 - 1 }, (_, i) => [i, i + 1, n - 2 - i, i, n - 2 - i, n - 1 - i]).flat();
+  // A slip is flat from side to side, so its two edges are joined point by point; ears cut anyhow would crease it, by up to 9 cm on the Flying Boat slip.
+  const across = (q.ribs || q.across) && Array.from({ length: n / 2 - 1 }, (_, i) => [i, i + 1, n - 2 - i, i, n - 2 - i, n - 1 - i]).flat();
   for (let t = across ?? Earcut.triangulate(flat), i = 0; i < t.length; i += 3) {
     const [a, b, c] = [P(t[i]), P(t[i + 1]), P(t[i + 2])], up = (b[2] - a[2]) * (c[0] - a[0]) - (b[0] - a[0]) * (c[2] - a[2]) > 0;
     const flatTop = up ? [a, b, c] : [a, c, b], look = { ...deck, color: top, uv: (p) => [p[0], p[2]] };
