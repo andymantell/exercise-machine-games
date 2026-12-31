@@ -1,0 +1,52 @@
+# Recipes: finishes that have been tried
+
+Settings and small functions in `src/scenery/recipes.js`. Start from one, then set `tones` from a small crop of your photograph. **Try it on a patch first**: copy a line in `tools/kit/samples.js` and draw it, which takes seconds, before a whole wall gets it:
+
+    npm run dev, then /tools/kit/sheet.html?sample=coursed&eye=1.2,1.25,3.3&to=1.2,0.9,0&fov=34&sun=0.5,0.6,0.6
+
+Each picture below is 2.4 m of wall or roof. The sheet's light is harsher than the game's, and greens come out paler: judge colours once more in the game.
+
+## Granite
+
+| `coursed` | `squared` | `packed` |
+|---|---|---|
+| ![](pictures/coursed.jpg) | ![](pictures/squared.jpg) | ![](pictures/packed.jpg) |
+| Courses that wander, stones of all sizes: ordinary old cottages | Cut blocks, true courses, hairline joints: villas and later fronts | No courses, each stone fitted to the next: barns and the oldest cottages |
+| 600 triangles a square metre close to | 250 | 1,300: only walls seen from near; `grain: 0.1` elsewhere |
+
+    granite(m, f, { u0: 0, u1: L, y0: FOOT, top: [[0, T], [L, T]], holes }, 'coursed', { tones: [...].map(lin), seed: 3 })
+
+- Too much mortar showing? `rag` (how far corners stray) is nearly always why, more than `joint`. At 0.075 the first try of this recipe was half mortar; at 0.034 it is a wall.
+- More small stones between the big ones: `split` up. Rounder faces: `swell`. Stones like putty: give them a split face with `rough: 0.012` (Silver Street), or the face of one scanned stone each (`skin` in `made/theforge.js`).
+- A wall whose stones can be read one by one off the photograph: `faced` (Gilstone, Harbour Lights) or `theforge.js`.
+
+## Pointing
+
+| `POINTING.tan` | `POINTING.pale` | `POINTING.dark` |
+|---|---|---|
+| ![](pictures/pointing-tan.jpg) | ![](pictures/pointing-pale.jpg) | ![](pictures/pointing-dark.jpg) |
+| Old lime, close to the stone's own colour: most walls | New or limewashed joints | Deep, dry or washed-out joints |
+
+    granite(m, f, wall, 'coursed', { mortar: POINTING.pale, joint: 0.009 })
+
+`POINTING.brown` goes with `squared`. The pointing decides how a wall reads from across a street: compare it with the photograph at that distance too.
+
+## Tiles with lichen
+
+| none | `lichen()` | `lichen({ ridge: 0.95, all: 0.45 })` |
+|---|---|---|
+| ![](pictures/tiles-new.jpg) | ![](pictures/tiles.jpg) | ![](pictures/tiles-gold.jpg) |
+
+    pantiles(m, f, { u0, u1, top: [TOP, R], foot: [EAVE, front(EAVE)], grown: lichen({ ridge: 0.9, all: 0.2, left: 0.3, long: L }), seed: 11 })
+
+`all` is how much everywhere, `ridge` along the top, `left` and `right` at the ends. The lichen still shows from further off, as squares of colour. Slates with lichen: a cover's `stain` in `kit-house.js`; clay tiles with a roll: `rolltiles`.
+
+## Old wood
+
+| `OLD_WOOD.silver` | `OLD_WOOD.brown`, `way: 'u'` | `OLD_WOOD.tarred` |
+|---|---|---|
+| ![](pictures/silver.jpg) | ![](pictures/brown.jpg) | ![](pictures/tarred.jpg) |
+
+    oldBoards(m, f, { u0, u1, o: 0.01, y0, y1, way: 'y', wide: 0.15, wood: OLD_WOOD.silver, seed: 2 })
+
+`loose: 0` for boards kept in order, 2 for a shed near its end. Single pieces, posts and furniture: `timber(f, hex, way, seed)`. Painted boards: `shiplap`.

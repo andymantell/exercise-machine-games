@@ -8,18 +8,18 @@ import { LAYER } from '../textures.js';
 import { clippedHedge, plant } from '../garden.js';
 import { boulderWall } from '../drywall.js';
 import own from './own.gen.js';
-import { lichen, pantiles } from '../recipes.js';
+import { GRANITE, POINTING as JOINTS, lichen, pantiles } from '../recipes.js';
 
 const of = (layer, hex) => ({ layer: LAYER[layer], color: lin(hex) }), gloss = (hex, like = 'white') => ({ ...PAINTS[like], color: lin(hex) });
 const WHITE = gloss(0xf2f3f1), BLACK = gloss(0x24221f, 'black'), LEAD = of('render', 0x9a9c98), GOLD = of('concrete', 0xaf752a), CAST = of('concrete', 0x9c9179), SILL = of('concrete', 0x77706a);
-const RUBBLE = of('coursed', 0x93816a), POINTING = of('concrete', 0x8f806a), STONES = [0x91806c, 0x86765f, 0xa08f79, 0x796a59, 0x957d63, 0x8b8174, 0xa99b87, 0x80746a, 0x6f6356].map(lin), CAST_ON = of('render', 0xa5937b), PALE = of('render', 0xe7e4dc), BEIGE = of('render', 0xb9a78e);
+const RUBBLE = GRANITE.coursed.look, POINTING = JOINTS.tan, CAST_ON = of('render', 0xa5937b), PALE = of('render', 0xe7e4dc), BEIGE = of('render', 0xb9a78e);
 const L = 9.57, EAVE = 0.24, TOP = -2.79, REAR = -5.41, LOW = -7.93, SIDE = 6.65, LINK = -3.7, FRONT = -3.0, CREST = -5.52, FOOT = 5.5, F1 = 0.766, F2 = 0.848, F3 = 0.79; // where walls and ridges stand; the falls of the front, the back and the link's front slope
 const H = {
   maiden: { at: [-1099.09, -4870.98, 0.8409, 0.5411], R: 13.24, floor: 6.72, up: [[2.09, 2.95], [4, 4.73], [7.48, 8.2]], low: [[2.09, 2.95, 7.5, 8.83], [7.46, 8.2, 7.5, 8.83]], door: [4.03, 4.73, 6.8, 8.83], slide: [-2.62, -1.0, 6.98, 8.78], pipe: 9.38, stony: true, flue: [-0.12, 14.2, 0x8f8a80] },
   mincarlo: { at: [-1093.13, -4855.58, 0.843, 0.5379], R: 13.24, floor: 6.62, up: [[2.16, 3.02], [4.05, 4.77], [7.54, 8.27]], low: [[2.13, 3.01, 7.33, 8.78], [7.51, 8.25, 7.33, 8.78]], door: [4.05, 4.81, 6.68, 8.78], lamp: [4.42, 8.95], slide: [-2.55, -0.95, 6.83, 8.75], pipe: 9.48, flue: [-0.2, 14.55, 0x4a4744] },
   merrick: { at: [-1083.07, -4846.82, 0.8432, 0.5376], R: 13.02, floor: 6.42, up: [[1.8, 2.67], [3.88, 4.62], [7.41, 8.13]], low: [[1.8, 2.67, 7.08, 8.52], [7.41, 8.15, 7.08, 8.52]], door: [3.9, 4.62, 6.5, 8.52], lamp: [4.27, 8.72], slide: [-2.8, -1.13, 6.75, 8.5], pipe: 0.2 },
 };
-const BLOCKS = { tones: STONES, look: RUBBLE, mortar: POINTING, high: [0.14, 0.3], long: [0.16, 0.55], rag: 0.075, joint: 0.009, vary: 0.24, swell: 0.02, split: 0.45 };
+const BLOCKS = GRANITE.coursed;
 const sash = (u0, u1, y0, y1, more) => ({ u0, u1, y0, y1, style: { split: [], grid: [2, 2] }, make: 'sash', paint: WHITE, frame: 0.075, deep: 0.1, sill: false, ajar: false, ...more });
 
 function house(m, h, n) {
