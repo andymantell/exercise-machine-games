@@ -544,8 +544,8 @@ export function plant(mesh, rows, level, bare = false) { // bare: these rows are
     const thin = !fine && CROPS.has(kind), size = thin ? Math.min(big * 1.4, 0.78) : big;
     if (thin && n++ % 3) continue;
     if (!fine && kind === 'agapanthus' && straps++ % 2) continue; // from afar every other clump
-    if (CLUTTER[kind]) { if (fine || BIG.has(kind)) CLUTTER[kind](mesh, x, y, z, size, turn, fine); }
-    else if (THINGS[kind]) THINGS[kind](mesh, x, y, z, size, turn, fine);
+    if (CLUTTER[kind]) { if (fine || BIG.has(kind)) CLUTTER[kind](mesh, x, y + (up ?? 0), z, size, turn, fine); }
+    else if (THINGS[kind]) THINGS[kind](mesh, x, y + (up ?? 0), z, size, turn, fine);
     else if (kind === 'bush' && fine && !bare) PLANTS.bush(mesh, x, y + (up ?? 0) + size * 0.06, z, size * 0.55, rand(x * 3.1 + z * 7.7) * 50, true);
     else PLANTS[kind](mesh, x, y + (up ?? 0), z, size, rand(x * 3.1 + z * 7.7) * 50, fine);
   }

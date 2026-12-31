@@ -22,6 +22,7 @@ import { PAINTED_TERRACE } from './paintedterrace.js';
 import { OLD_TOWN } from './oldtown.js';
 import { CARRON_CHALET } from './carronchalet.js';
 import { CHY_CARN } from './chycarn.js';
+import { CHURCH_STREET } from './churchstreet.js';
 import { CLAREMONT } from './claremont.js';
 import { CLARENCE } from './clarence.js';
 import { PEACEHAVEN } from './peacehaven.js';
@@ -66,6 +67,7 @@ export const MADE = {
   ...BRYHER,
   ...THE_FORGE,
   ...PAINTED_TERRACE,
+  ...CHURCH_STREET,
   ...CLAREMONT,
   ...CLARENCE,
   ...CARRON_CHALET,
