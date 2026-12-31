@@ -4,7 +4,8 @@
 // made up), the garage but for its slope and dark door, how far path and fence run on.
 // u runs along the front from its left corner as seen from the lawn, o out to the lawn; heights are above mean sea level.
 import { plant } from '../garden.js';
-import { PAINTS, block, carriageLamp, chance, moulding, outset, ridge, segment } from '../kit.js';
+import { PAINTS, block, carriageLamp, chance, ridge, segment } from '../kit.js';
+import { cantedBay, raised } from '../kit-villa.js';
 import { LAYER } from '../textures.js';
 import { Frame, lin } from '../parts.js';
 import { lettering } from './lettering.js';
@@ -26,10 +27,9 @@ function house(m) {
   if (fine) for (const w of [...ups, door]) segment(m, f, w, { rise: w === door ? 0.16 : RISE, look: WHITE, paint: w === door ? null : PAINT, depth: 0.13 });
   if (some) for (const [a, b] of [[1.19, 3.62], [4.67, 6.06], [7.1, 9.48]]) block(m, f, a, b, -0.02, 0.1, 29.82, UP0 + 0.005, RAISED, { c: 0.015 });
   // raised blocks: long and short up the corners and beside every opening, a flat band over the heads
-  const B = (a, b, y, z) => (near ? block(m, f, a, b, -0.01, 0.02, y + 0.006, z - 0.006, RAISED, { c: 0.008 }) : m.flat(f, [[a, 0.012, y], [b, 0.012, y], [b, 0.012, z], [a, 0.012, z]], [0, 1, 0], RAISED));
+  const { one: B, run } = raised(m, f, RAISED);
   if (fine) {
     for (let i = 0, y = WALL - 0.33; y > BAND - 0.2; y -= 0.3, i++) { const w = i % 2 ? 0.25 : 0.49, z = Math.max(BAND + 0.01, y); B(0, w, z, y + 0.3); B(L - w, L, z, y + 0.3); }
-    const run = (a, s, y0, y1, long, short, from = 0) => { for (let i = from, y = y0; y < y1 - 0.05; y += 0.3, i++) { const w = i % 2 ? short : long, z = Math.min(y1, y + 0.3); B(Math.min(a, a + s * w), Math.max(a, a + s * w), y, z); } };
     for (const [a, b] of [[1.32, 3.33], [4.84, 5.8], [7.27, 9.25]]) { run(a, -1, UP0, 31.7, 0.42, 0.24); run(b, 1, UP0, 31.7, 0.42, 0.24); B(a - 0.24, b + 0.24, 31.7, WALL - 0.05); }
     for (const [a, b] of [[2.11, 2.54], [8.05, 8.47]]) for (let y = UP0; y < 31.65; y += 0.3) B(a, b, y, Math.min(31.7, y + 0.3));
     run(door.u0, -1, BAND + 0.02, 28.75, 0.35, 0.22); run(door.u1, 1, BAND + 0.02, 28.75, 0.35, 0.22);
@@ -67,18 +67,17 @@ function house(m) {
   m.roof(f.across(mid, 0, 1), { u0: 9.33, u1: 15.6, ridge: crest, front: [g[1] - mid, side], back: [g[0] - mid, side], cover: of('slate', 0x55575b), eaves: 0.12, spout: PAINT, tiles: GREY });
 }
 
-// A canted bay: a white panel on the ochre foot, a sill all round, three sashes under curved heads, a cornice of many steps and a lead roof.
+// A canted bay: a white panel on the ochre foot, a sill all round, three sashes under curved heads with their flower boxes, a cornice of many steps and a lead roof.
 function bay(m, a) {
-  const f = F, D = 0.52, W = 2.75, S = 0.62, plan = [[a, 0], [a + S, D], [a + W - S, D], [a + W, 0]], some = m.level > 0.5, fine = m.level > 1, y0 = 26.88, y1 = 28.86, top = 29.5;
-  for (let k = 1; k < 4; k++) {
-    const A = f.at(...plan[k - 1], 0), B = f.at(...plan[k], 0), g = new Frame(A[0], A[2], B[0] - A[0], B[2] - A[2]), l = Math.hypot(B[0] - A[0], B[2] - A[2]), w = k === 2 ? 0.59 : 0.22, h = { ...sash(l / 2 - w, l / 2 + w, y0, y1, undefined), style: { split: [], grid: k === 2 ? [2, 2] : [1, 2] } };
-    m.wall(g, { u0: 0, u1: l, y0: BAND, top: [[0, top - 0.05], [l, top - 0.05]], look: WHITE, holes: [h] }); m.flat(g, [[-0.005, 0.014, G - 0.3], [l + 0.005, 0.014, G - 0.3], [l + 0.005, 0.014, BAND], [-0.005, 0.014, BAND]], [0, 1, 0], OCHRE); if (fine) segment(m, g, h, { rise: k === 2 ? 0.14 : 0.1, look: WHITE, paint: PAINT, depth: 0.13 });
-    if (fine && k === 2) { m.box(g, l / 2 - 0.13, l / 2 + 0.13, 0.01, 0.022, 25.96, 26.12, OCHRE, { under: true }); for (let i = 0; i < 3; i++) m.box(g, l / 2 - 0.1, l / 2 + 0.1, 0.015, 0.024, 25.985 + i * 0.042, 26.003 + i * 0.042, DARK, { under: true }); } // an air brick
-    if (some) { m.box(g, l / 2 - w - 0.02, l / 2 + w + 0.02, 0.05, 0.2, y0 - 0.02, y0 + 0.13, BOX, { under: true }); }
-  }
-  if (!some) { m.flat(f, plan.map(([u, o]) => [u, o, top]), [0, 0, 1], LEAD); return; }
-  moulding(m, f, plan, [[0, 26.66], [0.05, 26.68], [0.07, 26.7], [0.07, 26.8], [0.0, 26.84]], RAISED); moulding(m, f, plan, fine ? [[0, 29.14], [0.03, 29.15], [0.03, 29.2], [0.06, 29.22], [0.07, 29.27], [0.07, 29.31], [0.11, 29.34], [0.14, 29.39], [0.14, 29.46], [0.16, 29.47], [0.16, top], [0.12, top + 0.01]] : [[0, 29.2], [0.14, 29.35], [0.14, top]], RAISED);
-  const out = outset(plan, 0.13), n = 4; for (let k = 1; k < n; k++) { const [p, q] = [out[k - 1], out[k]], c = (u) => Math.max(a + 0.5, Math.min(a + W - 0.5, u)); m.flat(f, [[...p, top], [...q, top], [c(q[0]), 0.0, 29.7], ...(Math.abs(c(p[0]) - c(q[0])) > 0.01 ? [[c(p[0]), 0.0, 29.7]] : [])], [p[1] - q[1], q[0] - p[0], 2], WHITE); }
+  const fine = m.level > 1, y0 = 26.88, y1 = 28.86, top = 29.5, w = (k) => (k === 2 ? 0.59 : 0.22);
+  cantedBay(m, F, a, { wide: 2.75, splay: 0.62, deep: 0.52, ground: G, band: BAND, top, lid: 29.7, over: 0.13, look: WHITE, foot: OCHRE, trim: RAISED, paint: PAINT, lead: LEAD, rise: (k) => (k === 2 ? 0.14 : 0.1),
+    win: (l, k) => ({ ...sash(l / 2 - w(k), l / 2 + w(k), y0, y1, undefined), style: { split: [], grid: k === 2 ? [2, 2] : [1, 2] } }),
+    each: (g, l, k) => {
+      if (fine && k === 2) { m.box(g, l / 2 - 0.13, l / 2 + 0.13, 0.01, 0.022, 25.96, 26.12, OCHRE, { under: true }); for (let i = 0; i < 3; i++) m.box(g, l / 2 - 0.1, l / 2 + 0.1, 0.015, 0.024, 25.985 + i * 0.042, 26.003 + i * 0.042, DARK, { under: true }); } // an air brick
+      if (m.level > 0.5) m.box(g, l / 2 - w(k) - 0.02, l / 2 + w(k) + 0.02, 0.05, 0.2, y0 - 0.02, y0 + 0.13, BOX, { under: true });
+    },
+    sill: [[0, 26.66], [0.05, 26.68], [0.07, 26.7], [0.07, 26.8], [0.0, 26.84]], plain: [[0, 29.2], [0.14, 29.35], [0.14, top]],
+    cornice: [[0, 29.14], [0.03, 29.15], [0.03, 29.2], [0.06, 29.22], [0.07, 29.27], [0.07, 29.31], [0.11, 29.34], [0.14, 29.39], [0.14, 29.46], [0.16, 29.47], [0.16, top], [0.12, top + 0.01]] });
 }
 
 // An egg-shaped lump, for the frog and the pebbles: its middle, its half sizes along the wall, out and up, `lean` how far it tips up towards +u.

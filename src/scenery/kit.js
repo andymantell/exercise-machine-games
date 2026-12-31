@@ -60,7 +60,7 @@ export function window(m, f, o, { u0, u1, y0, y1, style = 'cross', frame = 0.065
   edge.push(u1 - w);
   const luck = chance(s + 7), open = ajar && luck < 0.16 ? Math.floor(chance(s + 3) * n) : -1, low = y0 + w * 0.9, high = y1 - w;
   for (let i = 0; i < n; i++) {
-    const a = edge[i] + (i ? w * 0.5 : 0), b = edge[i + 1] - (i < n - 1 ? w * 0.5 : 0), wide = b - a, tall = high - low, vent = own ? style.vent?.[i] : style === 'cross' || style === 'tall' ? 0.6 : 0, grid = (own && style.grid) || bars || [1, 1];
+    const a = edge[i] + (i ? w * 0.5 : 0), b = edge[i + 1] - (i < n - 1 ? w * 0.5 : 0), wide = b - a, tall = high - low, vent = own ? style.vent?.[i] : style === 'cross' || style === 'tall' ? 0.6 : 0, grid = (own && style.grid) || bars || [1, 1], net = own && style.net === 'full';
     const sash = make ? make === 'sash' : own ? !!style.grid && tall > wide * 1.25 : style === 'tall' || (n === 1 && tall > wide * 1.3) || (style === 'cross' && tall > wide * 1.7);
     if (sash) { // two sashes, the upper before the lower, with horns on its stiles
       const mid = low + tall * (style.vent?.[i] || 0.5), up = i === open ? 0.05 + chance(s + 5) * Math.min(0.22, tall * 0.2) : 0, g = [grid[0], Math.max(1, Math.round(grid[1] / 2))];
@@ -68,10 +68,10 @@ export function window(m, f, o, { u0, u1, y0, y1, style = 'cross', frame = 0.065
       for (const u of [a, b - 0.034]) block(m, f, u, u + 0.034, o + 0.006, o + 0.034, mid - 0.075, mid - 0.018, paint, { c: 0.01 });
     } else if (vent) { // an opening light over a fixed one
       const mid = low + tall * vent; B(a, b, mid - w * 0.42, mid + w * 0.42, 0.058, -0.05);
-      light(m, f, a, b, o - 0.005, low, mid - w * 0.42, paint, all, { bar: 0.03, grid }); light(m, f, a + 0.003, b - 0.003, o + 0.022, mid + w * 0.42 + 0.003, high - 0.003, paint, all, { bar: 0.045, way: i === open ? LEAN(high, 0.25 + 0.3 * luck / 0.16) : same });
+      light(m, f, a, b, o - 0.005, low, mid - w * 0.42, paint, all, { bar: 0.03, grid, net }); light(m, f, a + 0.003, b - 0.003, o + 0.022, mid + w * 0.42 + 0.003, high - 0.003, paint, all, { bar: 0.045, net, way: i === open ? LEAN(high, 0.25 + 0.3 * luck / 0.16) : same });
     } else { // a casement, hung at its outer side
       const opens = n < 3 || i === 0 || i === n - 1, way = i === open && opens && wide < 0.8 ? (i ? SWING(b, 0.35 + luck * 2) : SWING(a, 0.35 + luck * 2)) : same;
-      light(m, f, a + (opens ? 0.003 : 0), b - (opens ? 0.003 : 0), opens ? o + 0.022 : o, low + (opens ? 0.003 : 0), high - (opens ? 0.003 : 0), paint, all, { bar: opens ? 0.048 : 0.03, grid, way });
+      light(m, f, a + (opens ? 0.003 : 0), b - (opens ? 0.003 : 0), opens ? o + 0.022 : o, low + (opens ? 0.003 : 0), high - (opens ? 0.003 : 0), paint, all, { bar: opens ? 0.048 : 0.03, grid, way, net });
     }
   }
 }

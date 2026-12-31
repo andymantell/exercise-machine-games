@@ -58,14 +58,17 @@ const PLANTS = {
     }
   },
   // The clipped head of a small tree, `size` across, y at its middle: a ball of short dark leaves, paler where they catch the sky. Its stems are made by hand (P1398).
-  clipped(m, x, y, z, size, seed, fine) {
-    const R = size / 2, tint = [0x3c4d32, 0x4b5f3b, 0x2f4026, 0x60754b, 0x7a8e64].map(flat), n = fine ? Math.round(1300 * size * size) : 46, dark = { layer: LAYER.render, color: lin(0x121a0e) }, U = fine ? 10 : 6, V = fine ? 5 : 3, lump = (a, b) => 1 + 0.1 * Math.sin(a * 3 + seed) * Math.cos(b * 2) + 0.07 * Math.sin(a * 5 + b * 4 + seed * 2), at = (i, j, k) => { const a = ((i % U) / U) * 6.2832, b = -1.45 + (j / V) * 2.9, r = R * k * lump(a, b); return [x + Math.cos(a) * Math.cos(b) * r, y + Math.sin(b) * r * 0.85, z + Math.sin(a) * Math.cos(b) * r]; };
+  clipped(m, x, y, z, size, seed, fine, shades = [0x3c4d32, 0x4b5f3b, 0x2f4026, 0x60754b, 0x7a8e64], small = 1) {
+    const R = size / 2, tint = shades.map(flat), n = fine ? Math.round((1300 * size * size) / small ** 1.6) : 46, dark = { layer: LAYER.render, color: lin(0x121a0e) }, U = fine ? 10 : 6, V = fine ? 5 : 3, lump = (a, b) => 1 + 0.1 * Math.sin(a * 3 + seed) * Math.cos(b * 2) + 0.07 * Math.sin(a * 5 + b * 4 + seed * 2), at = (i, j, k) => { const a = ((i % U) / U) * 6.2832, b = -1.45 + (j / V) * 2.9, r = R * k * lump(a, b); return [x + Math.cos(a) * Math.cos(b) * r, y + Math.sin(b) * r * 0.85, z + Math.sin(a) * Math.cos(b) * r]; };
     for (let j = 0; j < V; j++) for (let i = 0; i < U; i++) m.poly([at(i + 1, j, 0.5), at(i, j, 0.5), at(i, j + 1, 0.5), at(i + 1, j + 1, 0.5)], dark);
     for (let i = 0; i < n; i++) {
-      const s = 1 - (2 * (i + 0.5)) / n, a = i * 2.39996, b = Math.asin(s), q = rand(seed + i * 1.7), r = R * lump(a, b) * (0.7 + 0.34 * Math.sqrt(q)), d = [Math.cos(a) * Math.cos(b), s, Math.sin(a) * Math.cos(b)], p = [x + d[0] * r, y + d[1] * r * 0.85, z + d[2] * r], t = rand(seed + i * 3) * 6.28, w = (fine ? 0.054 : 0.2) * (0.8 + 0.5 * q), k = (0.62 + 0.38 * s) * (0.7 + 0.45 * q), v = unit(d[0] + Math.cos(t) * 0.8, d[1] * 0.6 + 0.3 + 0.25 * s, d[2] + Math.sin(t) * 0.8), e = [Math.cos(t + 1.57) * w * 0.45, 0, Math.sin(t + 1.57) * w * 0.45];
+      const s = 1 - (2 * (i + 0.5)) / n, a = i * 2.39996, b = Math.asin(s), q = rand(seed + i * 1.7), r = R * lump(a, b) * (0.7 + 0.34 * Math.sqrt(q)), d = [Math.cos(a) * Math.cos(b), s, Math.sin(a) * Math.cos(b)], p = [x + d[0] * r, y + d[1] * r * 0.85, z + d[2] * r], t = rand(seed + i * 3) * 6.28, w = (fine ? 0.054 * small : 0.2) * (0.8 + 0.5 * q), k = (0.62 + 0.38 * s) * (0.7 + 0.45 * q), v = unit(d[0] + Math.cos(t) * 0.8, d[1] * 0.6 + 0.3 + 0.25 * s, d[2] + Math.sin(t) * 0.8), e = [Math.cos(t + 1.57) * w * 0.45, 0, Math.sin(t + 1.57) * w * 0.45];
       m.blade([[p[0] - e[0], p[1], p[2] - e[2]], [p[0] + e[0], p[1], p[2] + e[2]], [p[0] + v[0] * w * 1.8, p[1] + v[1] * w * 1.8, p[2] + v[2] * w * 1.8]], unit(d[0], d[1] + 0.35, d[2]), tint[(i * 7) % (s > 0.2 ? 5 : 3)], [k * 0.75, k * 0.75, k * 1.2]);
     }
   },
+  // Small clipped conifers of close fine sprays: the gold kind and the dark (P1413).
+  goldconifer(m, x, y, z, size, seed, fine) { PLANTS.clipped(m, x, y, z, size, seed, fine, [0x8d8a2c, 0x6f7a2c, 0x5c6a2a, 0xb5a836, 0xc9b840], 0.5); },
+  darkconifer(m, x, y, z, size, seed, fine) { PLANTS.clipped(m, x, y, z, size, seed, fine, [0x44502c, 0x36441f, 0x2c3820, 0x5a6232, 0x6f7238], 0.5); },
   creeper(m, x, y, z, size, seed, fine) { PLANTS.bush(m, x, y, z, size * 1.7, seed, fine, [0x6f8a3a, 0x8a9a44, 0x5f7a34, 0xa08a48, 0x7d9a48].map(flat), 0.3); },
   gazania(m, x, y, z, size, seed, fine) { PLANTS.bush(m, x, y, z, size, seed, fine, [0x7a8a5a, 0xf0b020, 0x6a7a48, 0xf4c040, 0xeca01c].map(flat), 0.3, 1.8); },
   mesem(m, x, y, z, size, seed, fine) { PLANTS.bush(m, x, y, z, size, seed, fine, [0x5f7a40, 0xd77fb6, 0xc85098, 0xdd90c0].map(flat), 0.3, 1.8); },
@@ -115,6 +118,7 @@ const PLANTS = {
   },
   // Hydrangea: a leafy bush under round heads of flower, pink going to violet on one plant (P1532). `size` as a bush's.
   palehydrangea(m, x, y, z, size, seed, fine) { PLANTS.hydrangea(m, x, y, z, size, seed, fine, [0xd9b3c8, 0xc79bbd, 0xe2cfd2, 0xb79ac6, 0xd4c9c0], 26); if (fine) PLANTS.flecks(m, x, y, z, size * 0.86, seed, fine, [0x4f6a30, 0x5f7a3a, 0x43592a, 0x6d8748], 420, 0.045); }, // faded pinks over a coat of leaves (P400)
+  fadedhydrangea(m, x, y, z, size, seed, fine) { PLANTS.hydrangea(m, x, y, z, size, seed, fine, [0x9a2f86, 0xa58a80, 0x86308e, 0xb09a78, 0x9b7d8c], 38); if (fine) PLANTS.flecks(m, x, y, z, size * 0.84, seed, fine, [0x5a6a30, 0x8a4a2c, 0x6b7a3a, 0xa05a34], 300, 0.045); }, // purple and mauve heads going brown among leaves turning red (P1413)
   hydrangea(m, x, y, z, size, seed, fine, tint = [0xb0628a, 0x9a5c9c, 0xc07a94, 0x8468a8, 0xa8587c], many = 34) {
     PLANTS.bush(m, x, y, z, size, seed, fine, [0x4f6a30, 0x5f7a3a, 0x43592a].map(flat));
     const heads = Math.round((fine ? many : 9) * size * size), looks = tint.map(flat);
@@ -132,6 +136,8 @@ const PLANTS = {
   spindle(m, x, y, z, size, seed, fine) { PLANTS.flecks(m, x, y, z, size, seed, fine, [0xc07a28, 0xa8562a, 0xb8902f, 0x8a6a2c], 1300, 0.026); },
   russet(m, x, y, z, size, seed, fine) { PLANTS.flecks(m, x, y, z, size, seed, fine, [0x7a3a26, 0x8f4a30, 0x5f3a24, 0x6a5a2c], 1300, 0.026); },
   stonecrop(m, x, y, z, size, seed, fine) { PLANTS.flecks(m, x, y, z, size, seed, fine, [0x5f6a38, 0x77804a, 0x4c5a30, 0x6b5a40, 0x68743c], 900, 0.016); }, // (P1393)
+  // Heathers and other low growth going over: olive leaves with brown ends among them (P1413).
+  heathery(m, x, y, z, size, seed, fine) { PLANTS.bush(m, x, y, z, size * 0.95, seed, fine, [0x4a5228, 0x39451f, 0x5a5c2c, 0x4a4426].map(flat)); if (fine) PLANTS.flecks(m, x, y, z, size * 0.95, seed, fine, [0x66702f, 0x4f5c28, 0x7d7a3a, 0x6b4f30, 0x586a2c], 620, 0.036); },
   leafy(m, x, y, z, size, seed, fine) { PLANTS.bush(m, x, y, z, size * 0.9, seed, fine, [0x35502a, 0x3f5c2f, 0x2f4726].map(flat)); if (fine) PLANTS.flecks(m, x, y, z, size, seed, fine, [0x5f8a34, 0x6f9a3e, 0x4d7630, 0x7fa84a], 560, 0.055); }, // a small shrub under a coat of bright leaves
   petunias(m, x, y, z, size, seed, fine) { PLANTS.flecks(m, x, y, z, size, seed, fine, [0xd02c6e, 0xe0608f, 0xb81c50, 0xe58aa8], 520, 0.05); }, // over a `bush` in a flower box (P1478)
   darkpetunias(m, x, y, z, size, seed, fine) { PLANTS.flecks(m, x, y, z, size, seed, fine, [0x4a2c6e, 0x6a3f8c, 0x39245a, 0x7d5a9c], 380, 0.05); },
