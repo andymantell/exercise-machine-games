@@ -112,7 +112,8 @@ function flags(m, s0, s1, o0, o1, h) {
 const palm = (m, s, o, foot, head, size, lean = [0, 0]) => { const a = ROW.at(s, o, foot - 0.2), b = ROW.at(s + lean[0], o + lean[1], head); m.mesh.bar(a, b, 0.075, of('rubble', 0x9a8b76), m.level > 2 ? 8 : 4); return ['saltcrown', b[0], b[2], head + 0.1, size, s]; };
 
 const FINE_LAWN = { rough: 0.16, thick: 60, tall: 0, leaf: 0.42, leaves: [0x587431, 0x678039, 0x4c662a], under: [0x4d682b, 0x587232, 0x435b26] }, GREEN = { leaves: [0x536628, 0x62752d, 0x445723, 0x707c38, 0x3a4c20], under: [0x43531f, 0x4f6026, 0x37471b], thick: 34, tall: 0.3, long: 0.42, blades: [0x68773a, 0x8a8a58, 0x55682e] };
-const DRY = { rough: 0.9, thick: 40, tall: 0.72, long: 0.62, leaves: [0x8a8a4a, 0x76803f, 0x9a915a], under: [0x7d7448, 0x8d8154, 0x6b663e], blades: [0xb5a677, 0xa3976a, 0xc4b488, 0x8f8a58] };
+const DRY = { rough: 0.9, thick: 40, tall: 0.72, long: 0.62, leaves: [0x6a7038, 0x55652e, 0x7b7646], under: [0x565a30, 0x676239, 0x474f29], blades: [0x968a60, 0x6f7640, 0xa89a70, 0x5f6b38, 0x857c52] };
+const BOULDERS = [0xc9bda8, 0xb8ab97, 0xd6cbb8, 0xa89c8a, 0xc4b198].map(lin); // paler than those before the trunks (P1255)
 function garden(m, id) {
   const f = ROW, fine = m.level > 1, near = m.level > 2, i = Object.keys(COTTAGE).indexOf(String(id)), rows = [], [s0, s1] = COTTAGE[id].s;
   if (m.level > 0) {
@@ -123,7 +124,7 @@ function garden(m, id) {
   }
   down(m, DOWN[i], i);
   // stones heaped along the foot of the bank
-  if (fine) for (let s = [4.4, 10.9, 18.9][i], n = i * 40; s < [10.9, 17.3, 28.3][i]; n++) { const r = 0.26 + 0.24 * chance(n * 3.7 + 1); crag(m, f.at(s, 11.35 + 0.25 * chance(n + 9), 0), r, 3.72 + 0.22 * chance(n + 5), n + 500); if (near && n % 3) crag(m, f.at(s + 0.1, 10.95, 0), r * 0.85, 4.05 + 0.15 * chance(n + 3), n + 600); s += r * (near ? 1.85 : 2.6); }
+  if (fine) for (let s = [4.4, 10.9, 18.9][i], n = i * 40; s < [10.9, 17.3, 28.3][i]; n++) { const r = 0.26 + 0.24 * chance(n * 3.7 + 1); crag(m, f.at(s, 11.35 + 0.25 * chance(n + 9), 0), r, 3.72 + 0.22 * chance(n + 5), n + 500, BOULDERS); if (near && n % 3) crag(m, f.at(s + 0.1, 10.95, 0), r * 0.85, 4.05 + 0.15 * chance(n + 3), n + 600, BOULDERS); s += r * (near ? 1.85 : 2.6); }
   if (i === 0) {
     // a deck at the door, boarded to the north, slatted to the sea, and pale blue steps down from it
     flags(m, 0.2, 10.6, -W0, 2.4, PAVED); if (m.level > 0) {
