@@ -60,6 +60,8 @@ export function makeWaves({ conditions: c, plan, field, ground, felt = ground, s
     return g;
   });
   const dirOf = plan.wind.comps.map((q) => q.dir), amps = plan.wind.amps;
+  // What each direction's waves come to together at each fetch: a sea is broken by the depth according to its own height there, not the open sea's.
+  const power = new Float32Array(ND * NFETCH); dirOf.forEach((d, m) => { for (let f = 0; f < NFETCH; f++) power[d * NFETCH + f] += amps[m * NFETCH + f] ** 2; }); for (let i = 0; i < power.length; i++) power[i] = Math.sqrt(power[i]);
 
   const re = new Float64Array(N), im = new Float64Array(N); // each wave's envelope at a point
   const rows = new Float64Array(ND), gains = new Float64Array(ND);
@@ -72,7 +74,8 @@ export function makeWaves({ conditions: c, plan, field, ground, felt = ground, s
   function envelopes(x, z, depth) {
     re.fill(0); im.fill(0); rows.fill(0); gains.fill(0);
     read(from_, x, z, 1 - mix); if (mix > 0) read(to_, x, z, mix);
-    const cap = Math.min(1, Math.max(0, (BREAK * depth) / Math.max(plan.windHs, 0.05)));
+    let e = 0; for (let d = 0; d < ND; d++) { const f = rows[d], u = f | 0, t = f - u, g = d * NFETCH + u; e += ((power[g] * (1 - t) + (power[g + 1] ?? 0) * t) * gains[d]) ** 2; }
+    const cap = Math.min(1, Math.max(0, (BREAK * depth) / Math.max(4 * Math.sqrt(e / 2), 0.05)));
     for (let m = 0; m < nw; m++) {
       const f = rows[dirOf[m]], u = f | 0, t = f - u, g = m * NFETCH + u;
       re[ns + m] = (amps[g] * (1 - t) + amps[g + 1] * t) * gains[dirOf[m]] * cap;
@@ -127,7 +130,7 @@ export function makeWaves({ conditions: c, plan, field, ground, felt = ground, s
 
   const waves = {
     near: null, // the solved water close to the eye, if there is any (index.js)
-    plan, field, fetch, count: N, ns, nw, k, kx, kz, ux, uz, w, ph, gain, dirOf, amps,
+    plan, field, fetch, count: N, ns, nw, k, kx, kz, ux, uz, w, ph, gain, dirOf, amps, power,
     get level() { return level; },
     streamAt(x, z) { const a = from_.streamAt(x, z); if (!mix) return a; const b = to_.streamAt(x, z); return [a[0] + (b[0] - a[0]) * mix, a[1] + (b[1] - a[1]) * mix]; },
     // The tide on the move: its height, and the two sets of maps to read (tides.js); none keeps those there are.
