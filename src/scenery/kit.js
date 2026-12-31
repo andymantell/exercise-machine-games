@@ -284,9 +284,9 @@ export function porch(m, f, o, { over = 0.12, surround, frame, wide = 0.92, u0, 
 
 // Squared granite laid in courses, every block its own shade and a finger's breadth proud of the mortar: a wall of the kit with stones over it.
 // tones are the blocks' colours, high and long their least and greatest size; `low` the height the darker foot reaches; rag: how far a corner may stray, for stones only roughly squared;
-// vary: how unlike each other in shade; skin: the texture of their faces.
+// vary: how unlike each other in shade; skin: the texture of their faces; swell: how far the middle of a stone bellies out before its edges, close to, as rough faces do under paint (P1378).
 const odd = (a, b) => { const t = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return t - Math.floor(t); };
-export function ashlar(m, f, wall, { tones, look: far, mortar, high = [0.24, 0.4], long = [0.35, 0.95], seed = 1, low = 0, joint = 0.011, rag = 0, vary = 0.24, skin = LAYER.concrete } = {}) {
+export function ashlar(m, f, wall, { tones, look: far, mortar, high = [0.24, 0.4], long = [0.35, 0.95], seed = 1, low = 0, joint = 0.011, rag = 0, vary = 0.24, skin = LAYER.concrete, swell = 0 } = {}) {
   if (m.level < 2) { m.wall(f, { ...wall, look: far }); return; }
   m.wall(f, { ...wall, look: mortar });
   const { u0, u1, o = 0, y0, top, holes = [] } = wall, roof = (u) => { for (let i = 1; i < top.length; i++) if (u <= top[i][0] + 1e-6) { const [a, p] = top[i - 1], [b, q] = top[i]; return p + ((q - p) * (u - a)) / (b - a || 1); } return top.at(-1)[1]; };
@@ -303,7 +303,10 @@ export function ashlar(m, f, wall, { tones, look: far, mortar, high = [0.24, 0.4
         const e = 0.02 * odd(k, i + seed), c = (v) => Math.max(y + J, v); // a corner knocked off here and there
         if (!rag || b - a < 0.2) { m.flat(f, [[a, P, y + J], [b, P, y + J + e], [b, P, c(q)], [a, P, c(p - e)]], [0, 1, 0], look); continue; }
         const r = (n) => rag * odd(k * 7 + n, i * 3 + seed + n), s = Math.min(0.09, (b - a) * 0.2), F = P + 0.012 * odd(k, i + 40); // eight sides, none quite true, and its face a little forward of its neighbour's
-        m.flat(f, [[a + s + r(9), F, y + J + r(1) * 0.4], [b - s - r(10), F, y + J + r(2) * 0.4], [b - r(3) * 0.4, F, y + J + rag * 0.4 + r(4) * 1.4 + 0.002], [b - r(5) * 0.4, F, c(q - r(6) * 1.6)], [b - s - r(11), F, c(q - r(7) * 0.4)], [a + s + r(12), F, c(p - r(8) * 0.4)], [a + r(13) * 0.4, F, c(p - r(14) * 1.6)], [a + r(15) * 0.4, F, y + J + r(16) * 1.6]], [0, 1, 0], look);
+        const ring = [[a + s + r(9), F, y + J + r(1) * 0.4], [b - s - r(10), F, y + J + r(2) * 0.4], [b - r(3) * 0.4, F, y + J + rag * 0.4 + r(4) * 1.4 + 0.002], [b - r(5) * 0.4, F, c(q - r(6) * 1.6)], [b - s - r(11), F, c(q - r(7) * 0.4)], [a + s + r(12), F, c(p - r(8) * 0.4)], [a + r(13) * 0.4, F, c(p - r(14) * 1.6)], [a + r(15) * 0.4, F, y + J + r(16) * 1.6]];
+        if (!swell || m.level < 3) { m.flat(f, ring, [0, 1, 0], look); continue; }
+        const cu = (a + b) / 2, cy = ring.reduce((t, v) => t + v[2], 0) / 8, out = F + swell * (0.35 + 0.65 * r(17) / rag), face = ring.map(([u, , v], n) => { const g = 0.45 + 0.42 * odd(k + n, i * 5 + seed); return [cu + (u - cu) * g, out + swell * 0.8 * (odd(n + k * 3, i + seed) - 0.5), cy + (v - cy) * g]; }), tip = [cu, out, cy];
+        ring.forEach((v, n) => { const e2 = (n + 1) % 8; m.flat(f, [v, ring[e2], face[e2], face[n]], [0, 1, 0], look); m.flat(f, [face[n], face[e2], tip], [0, 1, 0], look); });
       }
     }
     y += h;

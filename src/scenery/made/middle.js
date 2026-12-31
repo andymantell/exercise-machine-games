@@ -133,13 +133,6 @@ export const MIDDLE = {
   2326999225: (mesh, level, b, Maker) => bar(new Maker(mesh, level)),
 };
 
-// Finishing touches to the houses beside it that townbeach.js makes: their gable windows, the white wall and the red door in the gap.
+// Gable windows of the house beside it that townbeach.js makes.
 export const GABLE = [[268.6, -582.95, 8.45, 1.1, 1.05, 1], [269.3, -584.8, 8.4, 1.0, 1.1, 2], [268.6, -583, 5.9, 1.0, 1.1, 2], [269.4, -585.1, 3.9, 1.1, 0.75, 1]]; // [x, z, y, wide, high, kind]
 export { PINK, STONE as BROWNSTONE, MOSSY, GREYSLATE, put };
-export function porch(m) { // between the stone house and the flats: white render over a lean-to of slate with a red door
-  const w = side([306.15, -580.3], [303.35, -567.8]); // the house's side wall, left end nearest the sea
-  m.wall(w.f, { u0: 0, u1: w.long, o: 0.05, y0: 2.4, top: [[0, 10], [w.long, 10]], look: WALLS.white, holes: [win(4.2, 5.2, 8.3, 9.6, { split: [], vent: [0.8] }), win(4.1, 5.2, 5.75, 6.9, { split: [], vent: [0.8] })] });
-  const p = side([306.2, -578.6], [303.2, -579.3]), top = 5.1; // its front, set back behind the corner of the house
-  m.wall(p.f, { u0: 0, u1: p.long, y0: 2.2, top: [[0, top - 0.55], [p.long, top - 0.55]], look: STONE }); m.box(p.f, 1.0, 1.95, 0, 0.04, 2.6, 4.45, { layer: LAYER.boards, color: lin(0x7e2229) }); m.box(p.f, 2.05, 2.6, 0, 0.03, 3.2, 4.4, LOOK.white); m.window(p.f, 0.035, { u0: 2.1, u1: 2.55, y0: 3.25, y1: 4.35, style: 1 });
-  m.flat(p.f, [[-0.1, 0.2, top - 0.6], [p.long + 0.1, 0.2, top - 0.6], [p.long + 0.1, -4, top + 0.7], [-0.1, -4, top + 0.7]], [0, 1, 2], GREYSLATE); m.box(p.f, -0.1, p.long + 0.1, 0.14, 0.24, top - 0.74, top - 0.58, LOOK.black, { under: true });
-}
