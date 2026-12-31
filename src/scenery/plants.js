@@ -9,6 +9,8 @@ import own from './made/own.gen.js';
 
 const CELL = 320;
 const rand = (n) => { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
+// What a plant's own shape and shade are picked by: where it stands, never its place in the file, or every garden after it would change when one is planted elsewhere.
+export const seedAt = (x, z) => Math.floor(rand(x * 2.37 + z * 11.93) * 1e6);
 
 // Leaves for every plant: dark in the hollows, lit at the tips, with a ragged edge where the surface turns away.
 // reach: within it leaves.js draws the plant and the lump here folds away, or for a hedge draws in behind the leaves.
@@ -65,25 +67,26 @@ const mixed = (x, z, k) => { const t = 0.5 * rand(Math.floor(x / 5) * 3.1 + Math
 const ragged = (x, z) => RAGGED.some(([x0, z0, x1, z1]) => x > x0 && x < x1 && z > z0 && z < z1);
 
 // Runs of hedge as one mesh a cell, that follows the ground and the measured height: clipped square for most of its length, and here and there let go, round and bulged.
-function hedgeCells(data) {
+export function hedgeCells(data) {
   const cells = new Map(), round = [[-0.5, 0], [-0.56, 0.45], [-0.42, 0.85], [0, 1], [0.42, 0.85], [0.56, 0.45], [0.5, 0]], square = [[-0.5, 0], [-0.52, 0.5], [-0.46, 0.94], [0, 1], [0.46, 0.94], [0.52, 0.5], [0.5, 0]];
   for (let o = 0; o < data.length;) {
     const count = data[o++], pts = [];
     for (let i = 0; i < count; i++, o += 5) pts.push([data[o] / 2, data[o + 1] / 2, (data[o + 3] / 10) * (flowering(data[o] / 2, data[o + 1] / 2)?.[4] ?? 1), data[o + 4] / 10, data[o + 2] / 10]);
+    const run = seedAt(pts[0][0], pts[0][1]); let hung = 0; // hung: bushes on this hedge so far
     if (pts.some(([x, z]) => ragged(x, z))) for (let i = pts.length - 1; i > 0; i--) { // a point every metre and a half, no two as high or as wide, or from afar it looks clipped
       const a = pts[i - 1], b = pts[i], many = Math.max(1, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / 1.5)), more = [];
-      for (let k = 0; k < many; k++) { const t = k / many, p = a.map((v, q) => v + (b[q] - v) * t); if (ragged(p[0], p[1])) { p[2] *= 0.7 + 0.28 * rand(o + i * 9 + k * 4); p[3] *= 0.78 + 0.3 * rand(o + i * 5 + k * 7); } more.push(p); }
+      for (let k = 0; k < many; k++) { const t = k / many, p = a.map((v, q) => v + (b[q] - v) * t); if (ragged(p[0], p[1])) { p[2] *= 0.7 + 0.28 * rand(run + i * 9 + k * 4); p[3] *= 0.78 + 0.3 * rand(run + i * 5 + k * 7); } more.push(p); }
       pts.splice(i - 1, 1, ...more);
     }
     const key = `${Math.floor(pts[0][0] / CELL)},${Math.floor(pts[0][1] / CELL)}`;
     if (!cells.has(key)) cells.set(key, { p: [], n: [], c: [], i: [], bush: [], tint: [], wall: [], shade: [], bloom: [], dark: [] });
-    const m = cells.get(key), at = m.p.length / 3; let gone = 0; const tone = rand(o), [hx, hz] = pts[0], n = pts.length, agnes = hz > 0, martins = hx > 300 && hz < -5500, grey = tone > (agnes ? 0.5 : martins ? 0.72 : 0.93), bank = hx < -1600 && hz < -2800 && pts[0][2] < 1.3; // greyer on St Agnes, some silver on St Martin's, low brown banks on Bryher
-    const run = o, loose = (x, z) => bank || !!flowering(x, z) || ragged(x, z) || rand(Math.floor(x / 11) * 5.3 + Math.floor(z / 11) * 2.9 + 17) < (agnes ? 0.7 : 0.28), hue = (x, z, k) => (flowering(x, z) ? [0.03, 0.05, 0.026] : ragged(x, z) ? mixed(x, z, k) : bank ? [0.13, 0.12, 0.06] : grey && !martins ? [0.095, 0.125, 0.07] : shrub(...(loose(x, z) ? [x, z] : [hx, hz]), k)); // a clipped hedge was planted as one kind, end to end
+    const m = cells.get(key), at = m.p.length / 3; let gone = 0; const tone = rand(run), [hx, hz] = pts[0], n = pts.length, agnes = hz > 0, martins = hx > 300 && hz < -5500, grey = tone > (agnes ? 0.5 : martins ? 0.72 : 0.93), bank = hx < -1600 && hz < -2800 && pts[0][2] < 1.3; // greyer on St Agnes, some silver on St Martin's, low brown banks on Bryher
+    const loose = (x, z) => bank || !!flowering(x, z) || ragged(x, z) || rand(Math.floor(x / 11) * 5.3 + Math.floor(z / 11) * 2.9 + 17) < (agnes ? 0.7 : 0.28), hue = (x, z, k) => (flowering(x, z) ? [0.03, 0.05, 0.026] : ragged(x, z) ? mixed(x, z, k) : bank ? [0.13, 0.12, 0.06] : grey && !martins ? [0.095, 0.125, 0.07] : shrub(...(loose(x, z) ? [x, z] : [hx, hz]), k)); // a clipped hedge was planted as one kind, end to end
     for (let i = 0; i < n; i++) {
       const [x, z, h, w, y] = pts[i], free = loose(x, z), ring = free ? round : square, a = pts[Math.max(0, i - 1)], b = pts[Math.min(n - 1, i + 1)], L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
       const nx = -(b[1] - a[1]) / L, nz = (b[0] - a[0]) / L, end = i === 0 || i === n - 1 ? 0.55 : 1;
       ring.forEach(([u, v], k) => {
-        const j = free ? 0.8 + 0.4 * rand(o + i * 7 + k * 3) : 0.95 + 0.1 * rand(o + i * 7 + k * 3), s = u * w * j * end, t = v * h * (v > 0.5 ? (free ? 0.88 + 0.24 * rand(o + i * 5 + k) : 0.96 + 0.08 * rand(o + i * 5 + k)) : 1) * (0.75 + 0.25 * end);
+        const j = free ? 0.8 + 0.4 * rand(run + i * 7 + k * 3) : 0.95 + 0.1 * rand(run + i * 7 + k * 3), s = u * w * j * end, t = v * h * (v > 0.5 ? (free ? 0.88 + 0.24 * rand(run + i * 5 + k) : 0.96 + 0.08 * rand(run + i * 5 + k)) : 1) * (0.75 + 0.25 * end);
         m.p.push(Math.min(x + nx * s, trim(x, z) - 0.2), y - 0.8 + t * (1 + 0.8 / h), z + nz * s);
         const l = Math.hypot(u * 2, v * 0.9); m.n.push((nx * u * 2) / l, (v * 0.9) / l, (nz * u * 2) / l);
         const d = free ? 0.45 + 0.55 * v : 0.35 + 0.65 * v ** 3, q = hue(x, z, run); m.c.push(q[0] * d, q[1] * d, q[2] * d);
@@ -97,9 +100,9 @@ function hedgeCells(data) {
         for (let j = 0; j < parts; j++) { const t = (j + 0.5) / parts, r = rand(run + i * 13 + j), way = rand(run + i * 3 + j * 5) < 0.5 ? 1.08 : -1.08; stand(x + dx * t, y + (b[4] - y) * t, z + dz * t, (dx / parts) * way, ((b[4] - y) / parts) * way, (dz / parts) * way, (h + (b[2] - h) * t) * (0.97 + 0.07 * r) + 0.3, (w + (b[3] - w) * t) * 0.56, 0.88 + 0.26 * rand(run + i * 7 + j)); }
         continue;
       }
-      for (const long = Math.hypot(b[0] - x, b[1] - z), step = Math.max(0.5, w * (ragged(x, z) ? 0.3 : 0.5)); i < n - 1; gone += step) {
+      for (const long = Math.hypot(b[0] - x, b[1] - z), step = Math.max(0.5, w * (ragged(x, z) ? 0.3 : 0.5)); i < n - 1; gone += step, hung += 3) {
         if (gone >= long) { gone -= long; break; }
-        const t = gone / long, k = m.bush.length + m.bloom.length + o, X = x + (b[0] - x) * t, Z = z + (b[1] - z) * t, wide = w * (0.66 + 0.12 * rand(k)), over = Math.max(0, X + wide - trim(X, Z)) / 2, r = wide - over, H = (h + (b[2] - h) * t) * (0.98 + 0.2 * rand(k + 1)) + 0.4, turn = rand(k + 2) * 6.28, c = Math.cos(turn), s = Math.sin(turn), q = hue(X, Z, k), v = 0.85 + 0.35 * rand(k + 3);
+        const t = gone / long, k = run + hung, X = x + (b[0] - x) * t, Z = z + (b[1] - z) * t, wide = w * (0.66 + 0.12 * rand(k)), over = Math.max(0, X + wide - trim(X, Z)) / 2, r = wide - over, H = (h + (b[2] - h) * t) * (0.98 + 0.2 * rand(k + 1)) + 0.4, turn = rand(k + 2) * 6.28, c = Math.cos(turn), s = Math.sin(turn), q = hue(X, Z, k), v = 0.85 + 0.35 * rand(k + 3);
         if (ragged(X, Z)) { // three smaller ones abreast, the outer ones lower, so that its face and its top are broken
           for (const [e, side] of [-1, 0, 1].entries()) { const R = w * (0.3 + 0.14 * rand(k + e + 6)), out = side * w * (0.3 + 0.1 * rand(k + e + 9)), up = H * (side ? 0.5 + 0.4 * rand(k + e + 12) : 0.76 + 0.24 * rand(k + 1)), g = hue(X + nx * out, Z + nz * out, k + e * 5 + 1), V = v * (0.8 + 0.4 * rand(k + e + 15)); m.bush.push(R * c, 0, -R * s, 0, 0, up, 0, 0, R * s, 0, R * c, 0, X + nx * out, y + (b[4] - y) * t - 0.4, Z + nz * out, 1); m.tint.push(g[0] * V, g[1] * V, g[2] * V); }
           continue;
@@ -187,9 +190,9 @@ export async function createPlants(ctx, load) {
     const kind = +key.split(',')[2], levels = [near, mid, far].map((g) => new THREE.InstancedMesh(g[kind], kind === 3 ? palm : many, list.length)), [full] = levels;
     let k = 0;
     for (const i of list) {
-      const x = d[i] / 2, z = d[i + 1] / 2, h = d[i + 3] / 10, r = d[i + 4] / 10;
-      P.set(x, d[i + 2] / 10 - 0.5, z); Q.setFromAxisAngle(up, rand(i) * 6.28); const wide = kind === 3 ? 1.5 / r : 0.85 + 0.35 * rand(i + 3); S.set(r * 1.25 * wide, h * 1.02 + 0.5, r * 1.25 * (kind === 3 ? wide : 2.05 - wide)); M.compose(P, Q, S);
-      const v = 0.75 + 0.5 * rand(i + 9); const q = x > 1895.4 && x < 1898 && z > -6049 && z < -6019 ? [0.10, 0.060, 0.027] : shrub(x, z, i); /* rust-brown behind the lower field's wall at St Martin's campsite (P960) */ kind === 1 ? C.setRGB(0.043 * v, 0.066 * v, 0.033 * v) : kind === 2 || (kind === 0 && h < 6) ? C.setRGB(q[0] * v, q[1] * v, q[2] * v) : kind === 3 ? C.setRGB(0.13 * v, 0.18 * v, 0.08 * v) : C.setRGB(0.047 * v, 0.076 * v, 0.031 * v);
+      const x = d[i] / 2, z = d[i + 1] / 2, h = d[i + 3] / 10, r = d[i + 4] / 10, n = seedAt(x, z);
+      P.set(x, d[i + 2] / 10 - 0.5, z); Q.setFromAxisAngle(up, rand(n) * 6.28); const wide = kind === 3 ? 1.5 / r : 0.85 + 0.35 * rand(n + 3); S.set(r * 1.25 * wide, h * 1.02 + 0.5, r * 1.25 * (kind === 3 ? wide : 2.05 - wide)); M.compose(P, Q, S);
+      const v = 0.75 + 0.5 * rand(n + 9); const q = x > 1895.4 && x < 1898 && z > -6049 && z < -6019 ? [0.10, 0.060, 0.027] : shrub(x, z, n); /* rust-brown behind the lower field's wall at St Martin's campsite (P960) */ kind === 1 ? C.setRGB(0.043 * v, 0.066 * v, 0.033 * v) : kind === 2 || (kind === 0 && h < 6) ? C.setRGB(q[0] * v, q[1] * v, q[2] * v) : kind === 3 ? C.setRGB(0.13 * v, 0.18 * v, 0.08 * v) : C.setRGB(0.047 * v, 0.076 * v, 0.031 * v);
       full.setMatrixAt(k, M); full.setColorAt(k, C); k++;
     }
     full.computeBoundingSphere();

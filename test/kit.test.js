@@ -15,6 +15,13 @@ const f = new Frame(0, 0, 1, 0), made = (build, level = 3) => { const mesh = new
 const span = (mesh, k) => { const v = mesh.position.filter((_, i) => i % 3 === k); return [v.reduce((a, b) => Math.min(a, b)), v.reduce((a, b) => Math.max(a, b))]; };
 const sound = (mesh, what) => { assert.ok(mesh.index.length, `${what}: something is drawn`); for (const k of ['position', 'normal', 'color', 'uv', 'face', 'kind']) assert.ok(mesh[k].every(Number.isFinite), `${what}: ${k} are numbers`); };
 
+test('from afar a window and a door keep their own paint', () => {
+  const at = { u0: 0, u1: 1, y0: 0, y1: 2 }, far = (more) => { const mesh = made((m) => m.window(f, 0, { ...at, ...more }), 1); return [mesh.color.slice(0, 3), mesh.kind[3]]; };
+  assert.deepEqual(far({ style: 'pair', look: PAINTS.brown }), [PAINTS.brown.color, 2]); assert.deepEqual(far({ style: 'cross', paint: PAINTS.navy }), [PAINTS.navy.color, 12]);
+  assert.deepEqual(far({ style: 'door', paint: PAINTS.red }), [PAINTS.red.color, 20]); assert.deepEqual(far({ style: 'door', paint: PAINTS.blue, leaf: 'half' }), [PAINTS.blue.color, 21]);
+  assert.deepEqual(far({ style: 'door', paint: PAINTS.navy, leaf: 'glazed', frame: PAINTS.black }), [PAINTS.navy.color, 26]);
+});
+
 test('a block is closed and its faces look out', () => {
   const mesh = made((m) => block(m, f, 0, 1, 0, 0.5, 0, 2, { layer: 3, color: [255, 255, 255] }, { c: 0.01, back: true })), p = (i) => mesh.position.slice(i * 3, i * 3 + 3); let volume = 0;
   for (let i = 0; i < mesh.index.length; i += 3) { const [a, b, c] = [0, 1, 2].map((k) => p(mesh.index[i + k])); volume += (a[0] * (b[1] * c[2] - b[2] * c[1]) + a[1] * (b[2] * c[0] - b[0] * c[2]) + a[2] * (b[0] * c[1] - b[1] * c[0])) / 6; }

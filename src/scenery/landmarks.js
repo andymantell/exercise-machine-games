@@ -3,6 +3,7 @@
 // Heights are metres above mean sea level. A turned frame `a` has u = x cos a + z sin a, v = -x sin a + z cos a.
 import { Maker } from './parts.js';
 import { stAgnesChurch as MADE_CHURCH } from './made/stagneschurch.js';
+import * as DAYMARK from './made/daymark.js';
 import { addBuilding, COVERS, lin, WALLS } from './buildings.js';
 import { LAYER } from './textures.js';
 
@@ -90,22 +91,17 @@ function lathe(m, x, z, segments, sides) { // segments: [[r, y], look for the pa
 
 // ---- Seamarks -------------------------------------------------------------------------------------------------------
 
-function daymark(m) { // 1683; red and white bands since the 19th century. Measured off two aerial photographs: a drum that draws in a little, a ledge of bare stone, a blunt cone
-  const x = 4188.5, z = -6098.5, red = paint(0xe2566a), stone = paint(0x8d7a62, LAYER.concrete);
-  lathe(m, x, z, [[[2.26, 47]], [[2.14, 50.52], WHITE], [[2.11, 52.11], red], [[2.04, 54.23], WHITE], [[2.04, 54.3], stone], [[1.91, 54.36], stone], [[1.43, 55.69], red], [[0.72, 57.8], WHITE], [[0.27, 59.56], red], [[0, 59.6], red]], 32);
-  for (let i = 0; i < 44; i++) { // two rough rings of flat stones round its foot, nearly level with the turf
-    const outer = i % 2, t = (i / 44) * Math.PI * 2, k = Math.sin(i * 12.9), l = Math.sin(i * 7.3), r = 2.45 + 0.42 * outer + 0.1 * k;
-    m.box({ x: x + Math.cos(t) * r, z: z + Math.sin(t) * r, a: t + 0.3 * l, l: 0.42 + 0.1 * l, w: 0.62 + 0.14 * k, y0: 47.2, y1: 48.24 - 0.1 * outer + 0.05 * l, ...GRANITE });
-  }
+function daymark(m) { // 1683; red and white bands since the 19th century. Its measures are made/daymark.js's, off six photographs and the laser survey
+  m.lathe({ x: 4188.42, z: -6098.7, sides: 32, rings: [[2.42, 47], ...DAYMARK.RINGS, [0, 60.1]], looks: [WHITE, ...DAYMARK.BANDS, DAYMARK.BANDS.at(-1)], ...WHITE });
 }
 function trigPillar(m) { // the standard concrete one, about 1.2 m high; its place is off a photograph
-  const x = 4190.24, z = -6086.4, y = 46.08, a = 0.55, look = paint(0xd6d2c6, LAYER.concrete), c = Math.cos(a), s = Math.sin(a);
+  const x = 4192.4, z = -6087.5, y = 46.17, a = 0.53, look = paint(0xd6d2c6, LAYER.concrete), c = Math.cos(a), s = Math.sin(a);
   const at = (r, up) => [[-r, -r], [r, -r], [r, r], [-r, r]].map(([p, q]) => [x + p * c - q * s, y + up, z + p * s + q * c]), low = at(0.31, -0.4), top = at(0.18, 1.2);
   m.poly([...top].reverse(), look); top.forEach((p, i) => { const j = (i + 1) % 4; m.poly([p, top[j], low[j], low[i]], look); });
+  m.box({ x, z, a, l: 1.5, w: 1.5, y0: y - 0.4, y1: y + 0.03, ...GRANITE }); m.box({ x, z, a, l: 0.5, w: 0.5, y0: y - 0.4, y1: y + 0.2, ...look });
 }
 
-// The ruin east of the Daymark and the concrete slab by it. Where the walls stand is off the map and the LiDAR; their tops, off
-// the same photograph. What the building was is not known here.
+// The signal station's ruin east of the Daymark and the concrete slab by it, and the smaller one south of it, as seen from far off; close to they are made/daymark.js's.
 function ragged(m, line, tops, w = 0.55, foot = 0.6, look = GRANITE) { // line: [x, z, ground]; tops: how high it stands, evenly along each stretch
   for (let i = 1; i < line.length; i++) {
     const [x0, z0, y0] = line[i - 1], [x1, z1, y1] = line[i], len = Math.hypot(x1 - x0, z1 - z0), nx = -(z1 - z0) / len, nz = (x1 - x0) / len, n = Math.max(3, Math.round(len / 0.28)), t = tops[i - 1];
@@ -121,13 +117,14 @@ function ragged(m, line, tops, w = 0.55, foot = 0.6, look = GRANITE) { // line: 
   }
 }
 function daymarkRuin(m) {
-  ragged(m, [[4220.1, -6078.7, 44.4], [4218.2, -6082.3, 44.7], [4215.9, -6081, 44.85]], [[0.9, 1.5, 1.7, 1.6], [1.5, 1.95, 1.9, 1.3]]); // the corner on the left of the doorway
-  ragged(m, [[4214.7, -6080.4, 44.87], [4212, -6079, 44.87], [4215.1, -6072.9, 44.35], [4216, -6073.4, 44.3]], [[0.6, 1.6, 1.9, 1.9], [2.8, 2.7, 1.7, 1.5, 1.2, 1.2, 1.3, 1.4, 1.5], [1.4, 1]]);
-  ragged(m, [[4217.4, -6074.1, 44.33], [4221.4, -6076.2, 44.25], [4220.9, -6077.3, 44.33]], [[1.6, 1.6, 1.2, 0.8], [0.7, 0.4]]);
-  ragged(m, [[4221.9, -6091.2, 44.75], [4219.8, -6089.6, 44.85]], [[1.1, 1.3, 1.2]], 1.6); // a stump on its own
+  ragged(m, [[4212.2, -6078.7, 44.9], [4214.9, -6080.1, 44.9]], [[1.8, 1.8, 1.7, 0.6]]); ragged(m, [[4215.8, -6080.6, 44.8], [4218.5, -6082, 44.6]], [[0.6, 1.9, 2.1, 0.6]]);
+  ragged(m, [[4212.4, -6078.7, 44.9], [4215.4, -6072.7, 44.5], [4216.1, -6073, 44.5]], [[1.8, 1.4, 1, 1.1, 2.1], [2, 1.8]]); ragged(m, [[4218.4, -6074.3, 44.3], [4221.4, -6075.9, 44.3], [4220.9, -6077.1, 44.3]], [[0.5, 0.8, 1.4, 1.5], [1.5, 1]]);
+  ragged(m, [[4216, -6076.2, 44.5], [4217.4, -6077.1, 44.5]], [[2, 2.1]]); ragged(m, [[4219.4, -6091.4, 44.8], [4222.3, -6090, 44.8]], [[1.1, 1, 1.3]], 1);
   const top = [[4217.7, 46.05, -6118.2], [4218.9, 46.02, -6116.4], [4216, 45.98, -6114.5], [4214.8, 46.05, -6116.3]], look = paint(0xc9c6bc, LAYER.concrete), low = top.map(([x, y, z]) => [x, y - 0.5, z]);
   m.poly([...top].reverse(), look); top.forEach((p, i) => { const j = (i + 1) % 4; m.poly([low[i], low[j], top[j], p], look); m.poly([p, top[j], low[j], low[i]], look); });
 }
+
+function smallRuin(m) { ragged(m, [[4228.9, -6048.4, 42.5], [4231.1, -6049.8, 42.5]], [[1.5, 1.2, 1.2]]); ragged(m, [[4231.9, -6050.3, 42.5], [4233.9, -6051.5, 42.5], [4235.4, -6052.4, 42.4]], [[1.2, 1.3], [0.8, 1.1]]); }
 
 function bishopRock(m, year) {
   const x = -9293.6, z = 3558.1, stone = paint(0xbdb6a6, LAYER.ashlar), wet = paint(0x5d5a50, LAYER.ashlar);
@@ -376,9 +373,10 @@ function telegraphMasts(m) {
 
 // What stands, and from when. A year is given only where a source gives one.
 export const LANDMARKS = [
-  { name: "St Martin's Daymark", from: 1683, at: [4188, -6098], make: daymark },
-  { name: 'Trig pillar by the Daymark', from: 1936, at: [4190, -6086], make: trigPillar },
-  { name: 'Ruin by the Daymark', from: 0, at: [4216, -6078], make: daymarkRuin },
+  { name: "St Martin's Daymark", from: 1683, at: [4188, -6098], make: daymark, near: DAYMARK.daymark },
+  { name: 'Trig pillar by the Daymark', from: 1936, at: [4192, -6087], make: trigPillar, near: DAYMARK.pillar },
+  { name: 'Ruin by the Daymark', from: 0, at: [4216, -6078], make: daymarkRuin, near: DAYMARK.ruin },
+  { name: 'Smaller ruin by the Daymark', from: 0, at: [4232, -6050], make: smallRuin, near: DAYMARK.secondRuin },
   { name: 'Bishop Rock Lighthouse', from: 1887, at: [-9294, 3558], make: bishopRock },
   { name: 'Round Island Lighthouse', from: 1887, at: [183, -7718], make: roundIsland },
   { name: 'St Agnes Lighthouse', from: 1680, at: [-1980, 1798], make: stAgnesLight },
