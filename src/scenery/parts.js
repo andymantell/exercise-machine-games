@@ -19,6 +19,8 @@ const GLASS = { layer: LAYER.render, color: lin(0xffffff) };
 const SASH = { layer: LAYER.render, color: lin(0x3a3d42) }; // a roof window's frame
 const PAINTED = 6, PANE = 7; // kinds of opening in material.js
 
+export const paneSeed = (u, y) => Math.abs(Math.round(u * 7 + y * 13)) & 255; // a number of a window's own, the same at every level of detail: whether it is lit goes by it (material.js)
+
 export class Frame {
   // x, z: where u and o are nothing. (tx, tz) along the wall; out is to its right hand as seen from above with north up... see `n`.
   constructor(x, z, tx, tz) { const l = Math.hypot(tx, tz); this.x = x; this.z = z; this.t = [tx / l, tz / l]; this.n = [-tz / l, tx / l]; }
@@ -90,9 +92,9 @@ export class Maker {
   window(f, o, { u0, u1, y0, y1, style = 'cross', frame = 0.065, look = LOOK.white, ...more }) {
     if (style === 'door' && this.level > 1) { this.door(f, o, { u0, u1, y0, y1, kind: more.leaf, look: more.paint, step: more.step, panes: more.panes, pane: more.pane, lock: more.lock, plain: more.plain, boarded: more.boarded, straps: more.straps, leaves: more.leaves, ...(typeof frame === 'object' && { frame }) }); return; }
     if (more.paint) look = more.paint;
-    if (this.level > 2) { kit.window(this, f, o, { ...more, u0, u1, y0, y1, style, frame, look }); return; }
+    if (this.level > 2) { kit.window(this, f, o, { seed: paneSeed(u0, y0), ...more, u0, u1, y0, y1, style, frame, look }); return; }
     const own = typeof style === 'object', lights = own ? style.split.length + 1 : typeof style === 'number' ? style : { cross: 2, pair: 2, tall: 1, one: 1, door: 2 }[style], bar = style === 'cross' || style === 'tall' ? y0 + (y1 - y0) * 0.6 : 0;
-    const pane = (kind, door) => ({ ...GLASS, whole: true, open: kind, door, seed: Math.abs(Math.round(u0 * 7 + y0 * 13)) & 255, face: [u1 - u0, y1 - y0], uv: (p) => [(p[0] - f.x) * f.t[0] + (p[2] - f.z) * f.t[1] - u0, p[1] - y0] });
+    const pane = (kind, door) => ({ ...GLASS, whole: true, open: kind, door, seed: style === 'door' ? kit.HALL : paneSeed(u0, y0), face: [u1 - u0, y1 - y0], uv: (p) => [(p[0] - f.x) * f.t[0] + (p[2] - f.z) * f.t[1] - u0, p[1] - y0] });
     const quad = [[u0, o, y0], [u1, o, y0], [u1, o, y1], [u0, o, y1]];
     if (this.level < 2) { this.flat(f, quad, [0, 1, 0], pane(PAINTED, (bar ? 10 : 0) + lights)); return; }
     this.flat(f, quad, [0, 1, 0], pane(PANE, style === 'door' ? 1 : 0));
@@ -116,7 +118,7 @@ export class Maker {
     const { u0, u1, y0, y1, look = kit.doorPaint(f, u0, y0) } = d, w = 0.05, q = (a, b, c, e, h, l) => this.flat(f, [[a, h, c], [b, h, c], [b, h, e], [a, h, e]], [0, 1, 0], l);
     q(u0, u1, y0, y1, o, kit.PAINTS.white); q(u0 + w, u1 - w, y0, y1 - w, o + 0.012, look);
     if (d.kind === 'slit') { const c = (u0 + u1) / 2, [pw, p0, p1] = d.pane ?? [0.16, 1.3, 1.67]; q(c - pw / 2, c + pw / 2, y0 + p0, y0 + p1, o + 0.02, LOOK.black); }
-    if (d.kind === 'glazed' || d.kind === 'half' || d.kind === 'farm') q(u0 + 0.15, u1 - 0.15, y0 + (d.kind === 'glazed' ? 0.3 : 1.05), y1 - 0.16, o + 0.02, { ...GLASS, open: PANE, door: 1, seed: 90, face: [u1 - u0, y1 - y0], uv: (p) => [(p[0] - f.x) * f.t[0] + (p[2] - f.z) * f.t[1] - u0, p[1] - y0] });
+    if (d.kind === 'glazed' || d.kind === 'half' || d.kind === 'farm') q(u0 + 0.15, u1 - 0.15, y0 + (d.kind === 'glazed' ? 0.3 : 1.05), y1 - 0.16, o + 0.02, { ...GLASS, open: PANE, door: 1, seed: kit.HALL, face: [u1 - u0, y1 - y0], uv: (p) => [(p[0] - f.x) * f.t[0] + (p[2] - f.z) * f.t[1] - u0, p[1] - y0] });
   }
 
   porch(f, o, p) { kit.porch(this, f, o, p); }

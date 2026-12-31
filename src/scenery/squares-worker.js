@@ -2,8 +2,9 @@
 import { Squares, buffers } from './squares.js';
 
 let squares;
-onmessage = ({ data: { id, files, keys, job } }) => {
+onmessage = ({ data: { id, files, keys, windows, job } }) => {
   if (files) squares = new Squares(files);
   if (keys !== undefined) postMessage({ id, done: squares.keys(keys) });
+  if (windows !== undefined) { const done = squares.windows(windows); postMessage({ id, done }, [done.buffer]); }
   if (job) { const done = squares.build(job); postMessage({ id, done }, buffers(done)); }
 };

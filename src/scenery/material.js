@@ -11,7 +11,10 @@ const VARY = `
 varying vec2 vWall; varying vec2 vFace; varying vec4 vKind;`;
 
 const FRAG = `
-uniform mediump sampler2DArray uStone; uniform vec2 uTile[TILES]; uniform vec3 uSkyHorizon; uniform vec3 uSkyTop;
+uniform mediump sampler2DArray uStone; uniform vec2 uTile[TILES]; uniform vec3 uSkyHorizon; uniform vec3 uSkyTop; uniform vec4 uLit;
+// The same whole number gives the same share on every machine, and in windows.js, which must know where the windows are.
+float pick(float n) { float m = mod(floor(n + 0.5), 251.0); return floor(mod(m * m * 13.0 + m * 71.0 + 17.0, 251.0) + 0.5) / 251.0; }
+float gNo; // which windows are lit first, 0 to 1, for the one at this point (windows.js)
 float hash1(float n) { return fract(sin(n * 91.345) * 47453.5453); }
 // 1 inside a box of half size h about 0, softened by a pixel.
 float inBox(vec2 p, vec2 h, vec2 px) { vec2 d = smoothstep(-px, px, h - abs(p)); return d.x * d.y; }
@@ -47,6 +50,7 @@ vec3 stained(vec3 c, vec2 at, float seed, bool painted) {
 }
 // Windows and doors: x glass, y frame, z door, w shade under the lintel. p is metres along and up the wall.
 vec4 openings(vec2 p, vec2 face, float type, float seed, float door, vec2 px) {
+  gNo = pick(seed * 7.0 + 3.0);
   if (type > 6.5) return vec4(1.0, 0.0, 0.0, smoothstep(face.y - 0.22, face.y, p.y) * 0.8); // bare glass: its frame is made (parts.js)
   if (type > 5.5) { // a window or door read off a photograph, filling its piece of wall: door says which (tools/scenery/place.py)
     float style = floor(door / 10.0 + 0.01), lights = max(1.0, door - style * 10.0); vec2 h = face * 0.5, c = p - h;
@@ -64,10 +68,11 @@ vec4 openings(vec2 p, vec2 face, float type, float seed, float door, vec2 px) {
     return vec4(pane, all - pane, 0.0, pane * smoothstep(h.y - 0.25, h.y, c.y));
   }
   float n = type > 3.5 ? 1.0 : clamp(floor((face.y + 0.5) / 2.5), 1.0, 5.0), storey = face.y / n;
-  float want = type > 3.5 ? 3.2 : type > 2.5 ? 2.4 : 2.3 + hash1(seed + 0.3) * 0.7;
+  float want = type > 3.5 ? 3.2 : type > 2.5 ? 2.4 : 2.3 + pick(seed * 3.0 + 1.0) * 0.7;
   float bays = floor((face.x - 0.6) / want + 0.25);
   if (bays < 1.0 || p.y > face.y || p.y < 0.0) return vec4(0.0);
   float bw = face.x / bays, bay = floor(p.x / bw), floorN = floor(p.y / storey);
+  gNo = pick(seed * 7.0 + bay * 37.0 + floorN * 101.0 + 3.0); if (type > 2.5) gNo = type > 3.5 ? 9.0 : min(1.0, 0.25 + gNo);
   vec2 q = vec2(p.x - (bay + 0.5) * bw, p.y - floorN * storey);
   if (type > 1.5 && type < 2.5) { // a shed: one wide plank door
     float d = bay == 0.0 && door > 0.5 ? inBox(q - vec2(0.0, 1.05), vec2(min(0.9, bw * 0.4), 1.05), px) : 0.0;
@@ -77,14 +82,30 @@ vec4 openings(vec2 p, vec2 face, float type, float seed, float door, vec2 px) {
     float d = inBox(q - vec2(0.0, 1.02), vec2(0.46, 1.02), px), f = inBox(q - vec2(0.0, 1.05), vec2(0.54, 1.09), px);
     return vec4(0.0, f - d, d, 0.0);
   }
-  if (type < 1.5 && hash1(seed + bay * 3.1 + floorN * 7.7) > (door < 0.5 ? 0.4 : door > 150.0 ? 0.8 : 0.97)) return vec4(0.0); // backs have fewer, gables fewer still
-  vec2 h = type > 3.5 ? vec2(0.42, min(1.25, storey * 0.3)) : vec2(type > 2.5 ? 0.62 : 0.44 + 0.16 * step(0.6, hash1(seed + 1.7)), min(0.62, storey * 0.27));
+  if (type < 1.5 && pick(seed + bay * 31.0 + floorN * 77.0 + 5.0) > (door < 0.5 ? 0.4 : door > 150.0 ? 0.8 : 0.97)) return vec4(0.0); // backs have fewer, gables fewer still
+  vec2 h = type > 3.5 ? vec2(0.42, min(1.25, storey * 0.3)) : vec2(type > 2.5 ? 0.62 : 0.44 + 0.16 * step(0.6, pick(seed * 5.0 + 2.0)), min(0.62, storey * 0.27));
   vec2 c = q - vec2(0.0, type > 3.5 ? storey * 0.55 : min(1.5, storey * 0.58));
   float all = inBox(c, h, px), pane = inBox(c, h - 0.055, px);
   vec2 bar = abs(fract(vec2(c.x / h.x, c.y / h.y) * 1.0 + 0.5) - 0.5) * h; // a glazing bar each way
   float bars = 1.0 - smoothstep(vec2(0.018), vec2(0.018) + px, bar).x * smoothstep(vec2(0.018), vec2(0.018) + px, bar).y;
   pane *= 1.0 - bars * step(px.x, 0.12);
   return vec4(pane, all - pane, 0.0, pane * smoothstep(h.y - 0.3, h.y, c.y));
+}`;
+
+// Inside a lit room, seen through the glass: a box of a room behind it, its lamp hung near the middle.
+const ROOM = `
+vec3 room_(vec3 lamp, float seed) {
+  vec3 dpx = dFdx(-vViewPosition), dpy = dFdy(-vViewPosition); vec2 dx = dFdx(vWall), dy = dFdy(vWall); float det = dx.x * dy.y - dx.y * dy.x; if (abs(det) < 1e-9) return lamp * 0.5;
+  vec3 T = normalize((dpx * dy.y - dpy * dx.y) * sign(det)), B = normalize((dpy * dx.x - dpx * dy.x) * sign(det)), V = normalize(-vViewPosition), N = cross(T, B);
+  vec3 d = vec3(dot(V, T), dot(V, B), max(-dot(V, N), 0.05)), size = vec3(3.6, 2.4, 3.4); vec2 mid = vKind.y > 4.5 ? vFace * 0.5 : floor(vWall / 2.4 + 0.5) * 2.4;
+  vec3 p = vec3(vWall.x - mid.x + (pick(seed + 90.0) - 0.5) * 1.6 + size.x * 0.5, clamp(vWall.y - mid.y + 1.35, 0.05, 2.35), 0.0); p.x = clamp(p.x, 0.05, size.x - 0.05);
+  vec3 t = (mix(vec3(0.0), size, step(0.0, d)) - p) / (sign(d) * max(abs(d), 1e-4)); float k = min(t.x, min(t.y, t.z)); vec3 q = p + d * k, hang = vec3(size.x * 0.5, 1.9, 1.7);
+  vec3 wall = k == t.y ? (d.y > 0.0 ? vec3(0.95) : vec3(0.32, 0.22, 0.15)) : mix(vec3(0.85, 0.80, 0.70), vec3(0.62, 0.66, 0.60), pick(seed + 30.0));
+  if (k != t.y && q.y < 0.9 && pick(seed + floor(q.x * 1.1) * 13.0 + (k == t.z ? 0.0 : 40.0)) < 0.55) wall *= 0.35; // furniture along the walls, as shapes
+  if (k == t.z && abs(q.x - 1.1 - pick(seed + 8.0)) < 0.4 && abs(q.y - 1.5) < 0.28) wall *= 0.45; // a picture
+  vec3 l = hang - q; float e = 0.35 + 2.0 / (1.0 + dot(l, l)); vec3 c = lamp * wall * e * 0.62;
+  vec3 w = hang - p; float along = dot(w, d), off = length(w - d * along); if (along < k) c = mix(c, mix(lamp, vec3(1.0), 0.4) * 2.6, 1.0 - smoothstep(0.12, 0.17, off)); // the shade itself
+  return c;
 }`;
 
 // With scans: the surface at a point of a wall. A tile repeats every few metres, so a second one, slid along its courses, shows through in patches; which
@@ -170,12 +191,12 @@ export function sceneryMaterial(env, textures, scans = null, tiles = null) {
   const known = scans ? levels(textures) : null;
   m.onBeforeCompile = (s) => {
     sky?.(s);
-    Object.assign(s.uniforms, { uStone: { value: textures }, uTile: { value: tiles ?? Array.from({ length: textures.image.depth }, () => new THREE.Vector2(4, 4)) }, uSkyHorizon: env.uniforms.uSkyHorizon, uSkyTop: env.uniforms.uSkyTop, ...(scans ? { ...scans, uLevel: { value: known }, uSunDir: env.uniforms.uSunDir } : {}) });
+    Object.assign(s.uniforms, { uStone: { value: textures }, uTile: { value: tiles ?? Array.from({ length: textures.image.depth }, () => new THREE.Vector2(4, 4)) }, uSkyHorizon: env.uniforms.uSkyHorizon, uSkyTop: env.uniforms.uSkyTop, uLit: env.uniforms.uLit, ...(scans ? { ...scans, uLevel: { value: known }, uSunDir: env.uniforms.uSunDir } : {}) });
     s.vertexShader = s.vertexShader
       .replace('#include <common>', `#include <common>\nattribute vec2 face; attribute vec4 kind;${VARY}`)
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvWall = uv; vFace = face; vKind = kind;');
     s.fragmentShader = s.fragmentShader
-      .replace('#include <common>', `#include <common>${VARY}${FRAG.replace('TILES', textures.image.depth)}${scans ? SCAN.replaceAll('LAYERS', known.length) : ''}`)
+      .replace('#include <common>', `#include <common>${VARY}${FRAG.replace('TILES', textures.image.depth)}${scans ? ROOM : 'vec3 room_(vec3 lamp, float seed) { return lamp * 0.6; }'}${scans ? SCAN.replaceAll('LAYERS', known.length) : ''}`)
       .replace('#include <color_fragment>', `
 ${scans ? SCANNED : STONE}
         if (vKind.y < 0.5 && vKind.z > 0.5 && (abs(vKind.x - 4.0) < 0.5 || abs(vKind.x - 8.0) < 0.5)) {
@@ -183,7 +204,7 @@ ${scans ? SCANNED : STONE}
           if (up > 0.25) stone = weathered(stone, vWall, floor(vKind.z + 0.5), up);
         }
         if (vKind.y < 5.5 && (vKind.x < 3.5 || abs(vKind.x - 10.0) < 0.5 || vKind.x > 11.5)) stone = stained(stone, vWall, floor(vKind.z + 0.5), abs(vKind.x - 2.5) < 0.6);
-        vec2 px = max(fwidth(vWall), vec2(1e-4));
+        vec3 glow = vec3(0.0); vec2 px = max(fwidth(vWall), vec2(1e-4));
         float shine = 0.0;
         if (vKind.y > 0.5 && vKind.y < 7.5) {
           vec4 o = openings(vWall, vFace, floor(vKind.y + 0.5), floor(vKind.z + 0.5), floor(vKind.w + 0.5), px);
@@ -197,6 +218,13 @@ ${scans ? SCANNED : STONE}
             room = mix(room, vec3(0.3, 0.29, 0.26) * fold * (1.0 - 0.6 * o.w), cloth);
           }
           stone = mix(stone, room, o.x); shine = o.x * (1.0 - 0.7 * o.w);
+          // A lit room (app/lamps.js): most behind drawn curtains, the rest open to see into. Further off than a pane can be drawn, points of light take over.
+          if (uLit.y > 0.0 && o.x > 0.0 && gNo < uLit.x) {
+            float no = pick(floor(gNo * 251.0 + 0.5) + 11.0), warm = pick(floor(gNo * 251.0 + 0.5) + 57.0); vec3 lamp = mix(vec3(1.0, 0.50, 0.17), vec3(1.0, 0.72, 0.42), warm * warm);
+            vec2 a = vKind.y > 4.5 ? vWall / vFace : fract(vWall / 2.4 + 0.5); float fold = 0.86 + 0.14 * sin(vWall.x * 47.0 + 3.0 * sin(vWall.x * 9.0 + s));
+            glow = no < 0.55 ? lamp * mix(vec3(0.62, 0.42, 0.30), vec3(0.72), warm) * fold * (0.62 + 0.38 * smoothstep(0.0, 0.7, a.y)) : room_(lamp, s);
+            glow *= uLit.y * o.x * (1.0 - 0.35 * o.w) * (1.0 - smoothstep(0.30, 0.60, max(px.x, px.y)));
+          }
           float smoothed = clamp(o.x + o.y, 0.0, 1.0); tex.ba = mix(tex.ba, vec2(0.5), smoothed);
 ${scans ? PANE : ''}        }
         if (vKind.y > 7.5) { // smooth paint or metal, as kit.js has it: the seed byte is free, the door byte how rough it is
@@ -228,6 +256,7 @@ ${scans ? '          rough = clamp(vKind.w / 255.0 + (g.g - 0.5) * 0.12, 0.05, 1
           float f0 = vKind.y > 6.5 ? 0.13 : 0.05, F = f0 + (1.0 - f0) * pow(1.0 - max(dot(normal, V), 0.0), 5.0);
           outgoingLight += mix(uSkyHorizon, uSkyTop, clamp(R.y, 0.0, 1.0)) * F * shine * (R.y > -0.05 ? 1.0 : 0.3);
         }
+        outgoingLight += glow;
         // Light thrown back up by sand, granite and grass: warm, and what keeps a wall in shade from going blue.
         outgoingLight += diffuseColor.rgb * vec3(1.0, 0.88, 0.7) * dot(uSkyHorizon, vec3(0.333)) * 0.42 * bounce * (1.0 - 0.6 * abs(inverseTransformDirection(normal, viewMatrix).y));
         #include <opaque_fragment>`);

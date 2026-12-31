@@ -11,7 +11,7 @@ import RESTS from './made/rests.gen.js';
 import EARTHCLIFFS from './made/earthcliffs.gen.js';
 
 // name, where its origin stands (the stern of a boat, a gable of the hut), where it points from +x towards +z. y: its ground, when that is levelled or known from the 1 m survey,
-// with rise and lean, how much it climbs forward and to its right (m a metre); else it is laid on the land as known when the game starts, 8 m cells, which only suits level places. since: the first year it could be there. pale: the share of light the ground round it sends back, where that is sand or concrete.
+// with rise and lean, how much it climbs forward and to its right (m a metre); else it is laid on the land as known when the game starts, 8 m cells, which only suits level places. since: the first year it could be there. lit: 'always' for one whose lamp is on all night: whatever of it is made of the material named glass glows (app/lamps.js has the light that falls round it, by `lights`). pale: the share of light the ground round it sends back, where that is sand or concrete.
 // Read off the photograph from Cruthers Hill, the place of each found by meeting its pixels with the ground: good to about half a metre across the view and a metre along it.
 const KAYAKS = [ // colour, the middle of it, which way it points, and how steeply it is stood on end
   [0xf0bd1c, 2993.2, -5270.4, 1.33],
@@ -171,7 +171,7 @@ export const PLACES = [
   { name: 'slatehouse', x: 2078.5, z: -6161.4, turn: 0, y: 8.7 }, // the slate house below them, as it was in 1993
   { name: 'longbarn', x: 2090.4, z: -6155.6, turn: 1.1866, y: 10 }, // the long slate barn beside the lane, with its white wing
   { name: 'glasshouse', x: 2096.21, z: -6163.84, turn: 1.3245, y: 12.2 },
-  { name: 'k6', x: 2096.25, z: -6152.6, turn: -1.83, y: 11.75 },
+  { name: 'k6', x: 2096.25, z: -6152.6, turn: -1.83, y: 11.75, lit: 'always' },
   { name: 'gatepost', x: 2096.6, z: -6150.75, turn: 0.964, y: 11.5 },
   { name: 'windtree', x: 2096.9, z: -6155.6, turn: 0, y: 12.2, grown: true },
   ...WALLS.map(([x, z, turn, y, rise, size, name], i) => ({ name: name ?? (i % 2 ? 'fieldwall2' : 'fieldwall'), x, z, turn, y, rise, ...(size && { size }) })),
@@ -285,8 +285,9 @@ export async function createClose(ctx, heightAt) {
     }));
     return files.get(name);
   };
+  const lit = new Map(), glowing = (m) => { if (!lit.has(m)) { const g = mirror(m.clone(), ctx.env); g.emissive.setRGB(1, 0.86, 0.62); g.emissiveIntensity = 0; lit.set(m, g); } return lit.get(m); };
   const tints = new Map(), dyed = (m, { tint, pale, dye, trim }) => { const k = `${m.uuid} ${tint} ${pale} ${dye} ${trim}`; if (!tints.has(k)) { const d = mirror(m.clone(), ctx.env, pale); if (tint !== undefined) d.color.multiply(new THREE.Color(tint)); if (dye !== undefined) painted(d, dye, trim); tints.set(k, d); } return tints.get(k); }; // one white model in many colours
-  const place = (scene, matrix, p) => { const o = p.bend ? bend(scene, p) : scene.clone(); if (p.tint !== undefined || p.pale) o.traverse((k) => { if (k.isMesh) k.material = dyed(k.material, p); }); o.matrix.copy(matrix); o.matrixAutoUpdate = false; o.updateMatrixWorld(true); o.traverse((k) => { k.matrixAutoUpdate = false; }); o.updateMatrixWorld = () => {}; group.add(o); return o; };
+  const place = (scene, matrix, p) => { const o = p.bend ? bend(scene, p) : scene.clone(); if (p.tint !== undefined || p.pale) o.traverse((k) => { if (k.isMesh) k.material = dyed(k.material, p); }); if (p.lit) o.traverse((k) => { if (k.isMesh && k.material.name === 'glass') k.material = glowing(k.material); }); o.matrix.copy(matrix); o.matrixAutoUpdate = false; o.updateMatrixWorld(true); o.traverse((k) => { k.matrixAutoUpdate = false; }); o.updateMatrixWorld = () => {}; group.add(o); return o; };
   const one = async (p) => {
     const rest = RESTS[restKey(p)], matrix = rest ? new THREE.Matrix4().fromArray(rest) : lay(p, heightAt);
     try { const s = await load(`${p.name}-lite`), lite = place(s, matrix, p); return { ...p, matrix, box: p.bend ? lite.children.reduce((b, m) => b.union(m.geometry.boundingBox), new THREE.Box3()) : new THREE.Box3().setFromObject(s), lite, mid: null, full: null, asked: {} }; } catch (e) { console.warn(`${p.name}: no model, so it is left out`, e); return null; } // the game goes on without it
@@ -294,7 +295,7 @@ export async function createClose(ctx, heightAt) {
   const things = (await Promise.all(PLACES.map(one))).filter(Boolean);
   let date; const update = (camera, day = date) => {
     date = day;
-    const finer = ctx.detail?.finer ?? 1, waits = [];
+    const finer = ctx.detail?.finer ?? 1, waits = []; for (const m of lit.values()) m.emissiveIntensity = 0.5 * ctx.env.uniforms.uNight.value;
     for (const t of things) {
       const d = Math.hypot(camera.position.x - t.x, camera.position.y - t.matrix.elements[13], camera.position.z - t.z), here = (ctx.year ?? 9999) >= (t.since ?? 0) && (!t.summer || pitched(date));
       const want = !here || finer < LEAST ? null : finer >= FINE ? (d < REACH * finer ? 'full' : null) : d < ((t.size && t.dye === undefined && t.name !== 'tentbell') || t.tint !== undefined ? BY : MIDDLE) * finer ? 'mid' : null;
@@ -306,5 +307,6 @@ export async function createClose(ctx, heightAt) {
     return waits;
   };
   const stands = things.map((t) => ({ ...stand(t.matrix, t.box), grown: t.grown }));
-  return { group, stands, update, settle: async (camera) => { await Promise.all(update(camera)); update(camera); } };
+  const lights = PLACES.filter((p) => p.lit).flatMap((p) => [0, 1, 2, 3].flatMap((i) => { const a = p.turn + i * Math.PI / 2, c = Math.cos(a), s = Math.sin(a); return [p.x + c * 0.5, p.y + 1.3, p.z + s * 0.5, c, s, 0.6, 1.5, 0, 1.3]; })); // as windows.js has them
+  return { group, stands, lights, update, settle: async (camera) => { await Promise.all(update(camera)); update(camera); } };
 }

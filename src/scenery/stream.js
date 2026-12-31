@@ -12,10 +12,10 @@ const JOINT = 0.035, FINE_LEAST = 14, FINE_MOST = 90; // m: a window's bar, and 
 const HOLD = 1.15, LET_GO = 1.6; // a square is kept this much past its reach, on show and then in memory
 const AT_ONCE = 2; // squares asked of the worker at a time, so that a nearer one can still go first
 
-// Where one job is done: ask({ keys } | { job }) resolves to the answer.
+// Where one job is done: ask({ keys } | { windows } | { job }) resolves to the answer.
 function maker(files) {
   let here = null; const waiting = new Map(); let next = 0;
-  const self = ({ keys, job }) => { here ??= new Squares(files); return keys !== undefined ? here.keys(keys) : here.build(job); };
+  const self = ({ keys, windows, job }) => { here ??= new Squares(files); return windows !== undefined ? here.windows(windows) : keys !== undefined ? here.keys(keys) : here.build(job); };
   let w = null;
   const fail = (e) => {
     if (!w) return;
