@@ -32,7 +32,6 @@ import { MachineLog } from './workout/machine-log.js';
 import { Coach } from './workout/coach.js';
 import { Fly, where } from './debug/fly.js';
 import { Around } from './around/index.js';
-import { Histories } from './history/index.js';
 import { offerReload, outOfDate } from './app/newer.js';
 import { Detail } from './app/detail.js';
 import { Meter, createBench } from './debug/bench.js';
@@ -315,7 +314,7 @@ async function start() {
     marks?.update(sea, time);
     around.update(dt);
     if (fly.on) fly.update(dt, ground); else cameras.update(dt, controls.camera, hull, player.model, ground);
-    if (around.on) around.histories.update(); // after the camera has moved, or their signs would trail behind
+    around.moved();
     crews.update(fly.on || view.who === undefined ? null : { gig: race.boats.indexOf(player), who: view.who }, q.has('shot') ? null : camera); // after the camera has moved. Tools may move it again, so they get every crew
     meter.mark('boats and crews');
     review.update();
@@ -361,9 +360,8 @@ async function start() {
       fleet = moored.fleet; for (const b of fleet.race.boats) { scene.add(b.model); sea.addWake(b.hull); } scene.add(fleet.crews.group);
       cameras.last = null; $('#intro').hidden = false;
     },
-    histories: (slots) => new Histories({ ...slots, camera, heightAt: (x, z) => geography.heightAt(x, z), go: (place) => fly.begin(place) }),
     weathers: () => [{ id: 'live', name: 'Live now' }, ...Object.entries(CONDITIONS).map(([id, c]) => ({ id, name: c.name }))],
-    world: { sea,
+    world: { sea, heightAt: (x, z) => geography.heightAt(x, z),
       // One after another, as a ship still loading would otherwise turn up after she had been sent away.
       ships: (on) => { if (on !== berthed) { berthed = on; moving = moving.then(() => { const d = on ? day() : { year: 0 }; return Promise.all([scillonian.begin({ ...d, racing: false }), lyonesse.begin({ ...d, level: on ? sea.conditions.tide.level : 0 })]); }).catch((e) => console.error('the ships:', e)); } },
       find: (id) => raceDay(seaOf(id), { year: TODAY, water: false }),

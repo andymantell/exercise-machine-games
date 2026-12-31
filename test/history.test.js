@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { outside } from '../src/debug/pick.js';
-import { pageHtml, statements } from '../src/history/page.js';
+import { pageHtml, statements } from '../src/explore/history-page.js';
 import { LANDMARKS } from '../src/scenery/landmarks.js';
 import { unpack } from '../src/scenery/buildings.js';
 

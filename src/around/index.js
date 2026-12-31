@@ -1,6 +1,7 @@
 // "I just want to fly around!" (Andy, 2026-12-29): the rowing gets out of the way and there is only flying, with a menu of scenes on the left (scenes.js)
 // and controls on the screen, so that it works on a phone as well as with a keyboard and mouse.
 import { FASTEST, SLOWEST } from '../debug/fly.js';
+import { Histories } from '../explore/history.js';
 import { SCENES, tideWords } from './scenes.js';
 import { HIGH, LOW, Weather, clock } from './weather.js';
 import { inShort } from '../sea/index.js';
@@ -54,8 +55,8 @@ const span = Math.log(FASTEST / SLOWEST), toSlide = (v) => Math.log(v / SLOWEST)
 
 export class Around {
   // fly: debug/fly.js. world: what the scenes work on. enter() and leave(): main.js puts the rowing away and brings it back.
-  // weathers: () => [{ id, name }], what the menu offers. histories(slots): makes what tells of places (src/history), or leave it out.
-  constructor({ fly, world, weathers, enter, leave, histories }) {
+  // weathers: () => [{ id, name }], what the menu offers.
+  constructor({ fly, world, weathers, enter, leave }) {
     Object.assign(this, { fly, world, weathers, enter, leave, air: new Weather(world), on: false, scene: null, run: null, u: 0, playing: false, shown: false });
     document.body.insertAdjacentHTML('beforeend', HTML);
     const ui = this.ui = Object.fromEntries(['menu', 'open', 'shut', 'scenes', 'speed', 'home', 'weather', 'air', 'tide', 'level', 'time', 'clock', 'sun', 'said', 'player', 'play', 'at', 'stick', 'up', 'down'].map((k) => [k, document.getElementById(`a-${k}`)])); ui.all = document.getElementById('around');
@@ -64,7 +65,7 @@ export class Around {
       b.append(Object.assign(document.createElement('small'), { textContent: s.about })); b.onclick = () => (this.scene === s ? this.close() : this.open(s)); ui.scenes.append(b);
     }
     ui.all.addEventListener('click', (e) => { if (e.detail && e.target !== ui.weather) document.activeElement?.blur(); }); // or the next key would work the button and not the flying
-    this.histories = histories?.({ root: ui.all, menu: document.getElementById('a-histories'), opened: () => { if (innerWidth <= 900 || innerHeight <= 460) this.menu(false); } });
+    this.histories = new Histories({ root: ui.all, menu: document.getElementById('a-histories'), camera: fly.camera, heightAt: world.heightAt, go: (place) => fly.begin(place), opened: () => { if (innerWidth <= 900 || innerHeight <= 460) this.menu(false); } });
     ui.shut.onclick = () => this.menu(false); ui.open.onclick = () => this.menu(true); ui.home.onclick = () => this.end();
     ui.speed.oninput = () => fly.pace(toSpeed(+ui.speed.value));
     // A scene carries on in the new weather from where it was. Taking hold of the tide ends one, as it is the scene that moves the tide.
@@ -90,7 +91,7 @@ export class Around {
     }
   }
 
-  menu(open) { if (open && innerWidth <= 900) this.histories?.close(); this.ui.menu.hidden = !open; this.ui.open.hidden = open; }
+  menu(open) { if (open && innerWidth <= 900) this.histories.close(); this.ui.menu.hidden = !open; this.ui.open.hidden = open; }
 
   // place: as debug/fly.js where() gives it. scene: an id, begun at `at` (0 to 1) and held there.
   // story: the id of a history, opened; the eye goes to it unless there is a place.
@@ -101,10 +102,10 @@ export class Around {
     if (!list.some((w) => w.id === sky.id)) list.unshift({ id: sky.id ?? '', name: sky.conditions.name });
     ui.weather.replaceChildren(...list.map((w) => new Option(w.name, w.id))); ui.weather.value = sky.id ?? ''; air.begin({ ...sky, height, time });
     const s = SCENES.find((q) => q.id === scene); if (s) { this.open(s); if (at !== null) { this.u = Math.min(1, Math.max(0, +at || 0)); this.playing = false; } }
-    if (story) this.histories?.open(story, !place); if (!panel) this.menu(false);
+    if (story) this.histories.open(story, !place); if (!panel) this.menu(false);
   }
   end() {
-    if (!this.on) return; this.close(false); this.histories?.close(); this.on = false; this.air.end(); Object.assign(this.fly.pad, { x: 0, y: 0, z: 0 });
+    if (!this.on) return; this.close(false); this.histories.close(); this.on = false; this.air.end(); Object.assign(this.fly.pad, { x: 0, y: 0, z: 0 });
     this.fly.brief = false; this.fly.end(); this.ui.all.hidden = true; document.body.classList.remove('around'); this.leave();
   }
 
@@ -141,7 +142,10 @@ export class Around {
     if (document.activeElement !== ui.at || this.playing) ui.at.value = this.u; put(ui.play, this.u >= 1 ? 'Play again' : this.playing ? 'Pause' : 'Play');
   }
 
+  // Every frame, once the eye has moved: the signs over places would trail behind it otherwise.
+  moved() { if (this.on) this.histories.update(); }
+
   // The switches that bring it back as it is.
   stand() { if (!this.on) return {}; const { base, time } = this.air;
-    return { around: 1, tide: 'day', date: base.date, time: time ?? base.time, height: this.air.level.toFixed(2), ...(this.scene ? { scene: this.scene.id, at: this.u.toFixed(4) } : {}), ...(this.histories?.place ? { story: this.histories.place.id } : {}), ...(this.ui.menu.hidden ? { panel: 0 } : {}) }; }
+    return { around: 1, tide: 'day', date: base.date, time: time ?? base.time, height: this.air.level.toFixed(2), ...(this.scene ? { scene: this.scene.id, at: this.u.toFixed(4) } : {}), ...(this.histories.place ? { story: this.histories.place.id } : {}), ...(this.ui.menu.hidden ? { panel: 0 } : {}) }; }
 }

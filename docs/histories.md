@@ -20,10 +20,11 @@ link to them if it helps, but do not read them by machine. Say who a source is i
 |---|---|
 | `src/history/places/<id>.json` | one place; adding a file adds the place |
 | `src/history/sources.json` | every source, once: title, who by, year, a short name, address, rights |
-| `src/history/page.js` | a place's page as HTML; no browser needed |
-| `src/history/index.js` | the signs, the page and the list; it imports nothing from the rest of the game |
+| `src/history/index.js` | gathers those two. The folder is plain data and imports nothing from the rest of the game |
+| `src/explore/history-page.js` | a place's page as HTML; no browser needed |
+| `src/explore/history.js` | the signs, the page and the list |
 
-Outside the folder only `src/main.js` (makes it, and moves its signs each frame) and `src/around/index.js` (its place on the menu, and `story=` in the address) know of it.
+`src/around/index.js` starts it, gives it its place on the menu and keeps `story=` in the address. The rowing knows nothing of it.
 `test/history.test.js` fails if a statement has no source, a source is not listed, a link leads nowhere, or a place is not at its building.
 
 A place:
@@ -50,10 +51,10 @@ A place:
 
 None is researched yet. What is said here is only why it looks promising, from the two reports and the books above.
 
-- **Samson**: the houses left when the island was cleared by 1855; a visitor of 1822 and later books describe the people. Excavated houses, so a good deal in print.
+- **Samson**: the houses left when the island was cleared by 1855. Woodley (1822) and later books describe the island, and the houses have been surveyed.
 - **The Pest House, St Helen's**: its walls are described by Whitfeld in 1852 and Mothersole in 1910.
 - **St Martin's chapel**: a chapel of 1822, then one of 1836 that is still in use.
-- **The Daymark, St Martin's**, and **St Agnes' lighthouse**: the 1680s, both by the same steward.
+- **The Daymark, St Martin's**, and **St Agnes' lighthouse**: built in 1683 and 1680, in one steward's time.
 - **Old Town Church, St Mary's**: described by Troutbeck and by North, with the parish register.
 - **Dolphin House, Tresco**: a clergyman's house of about 1820.
 - **The Garrison and Star Castle, St Mary's**: a great deal in print.
