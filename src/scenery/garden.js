@@ -201,6 +201,10 @@ const PLANTS = {
   petunias(m, x, y, z, size, seed, fine) { PLANTS.flecks(m, x, y, z, size, seed, fine, [0xd02c6e, 0xe0608f, 0xb81c50, 0xe58aa8], 520, 0.05); }, // over a `bush` in a flower box (P1478)
   darkpetunias(m, x, y, z, size, seed, fine) { PLANTS.flecks(m, x, y, z, size, seed, fine, [0x4a2c6e, 0x6a3f8c, 0x39245a, 0x7d5a9c], 380, 0.05); },
   daisies(m, x, y, z, size, seed, fine) { PLANTS.flecks(m, x, y, z, size, seed, fine, [0xf4f0f4, 0xe6cfe6, 0xf6f4f2, 0xd9b4d6], 130, 0.032); },
+  // Daisies out in mown turf, a patch `size` in radius (P1091): each a small white disc just over the grass. Close to only.
+  turfdaisies(m, x, y, z, size, seed, fine) {
+    if (!fine) return; const n = Math.round(150 * size * size); for (let i = 0; i < n; i++) { const a = i * 2.39996 + seed, r = size * Math.sqrt((i + rand(seed + i)) / n), h = 0.045 + 0.035 * rand(seed + i * 3), w = 0.009 + 0.006 * rand(seed + i * 5), px = x + Math.cos(a) * r, pz = z + Math.sin(a) * r, t = 0.012 * (rand(seed + i * 7) - 0.5); m.blade(Array.from({ length: 6 }, (_, k) => [px + w * Math.cos(k * 1.0472), y + h + t * Math.cos(k * 1.0472), pz - w * Math.sin(k * 1.0472)]), [0, 1, 0], WHITE, null, true); }
+  },
   // Yellow-edged euonymus, clipped round: gold leaves over green ones (P1412).
   euonymus(m, x, y, z, size, seed, fine) { PLANTS.bush(m, x, y, z, size, seed, fine, [0xc9b52c, 0x7d8f34, 0xd8c640, 0x5d7430].map(flat)); if (fine) PLANTS.flecks(m, x, y, z, size * 0.84, seed, fine, [0xd2be34, 0xbba92c, 0xddcd50, 0x98982e, 0x7c8a30], 1100, 0.03); },
   // Rosemary and its like: a dark mound of thin upright shoots (P1412).
