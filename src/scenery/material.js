@@ -54,7 +54,11 @@ vec4 openings(vec2 p, vec2 face, float type, float seed, float door, vec2 px) {
   if (type > 6.5) return vec4(1.0, 0.0, 0.0, smoothstep(face.y - 0.22, face.y, p.y) * 0.8); // bare glass: its frame is made (parts.js)
   if (type > 5.5) { // a window or door read off a photograph, filling its piece of wall: door says which (tools/scenery/place.py)
     float style = floor(door / 10.0 + 0.01), lights = max(1.0, door - style * 10.0); vec2 h = face * 0.5, c = p - h;
-    if (style > 1.5 && style < 2.5) { float d = inBox(c + vec2(0.0, 0.03), h - vec2(0.07, 0.04), px); return vec4(0.0, 1.0 - d, d, 0.0); }
+    if (style > 1.5 && style < 2.5) { // a door (farDoor in parts.js): of planks, or with glass above "low"; its frame white or as the leaf
+      float kind = door - 20.0, own = step(3.5, kind), d = inBox(c + vec2(0.0, 0.03), h - vec2(0.07, 0.04), px); kind -= own * 4.0;
+      float low = kind > 1.5 ? 0.3 : face.y * 0.5, tall = (face.y - 0.17 - low) * 0.5, pane = kind > 0.5 && tall > 0.0 ? d * inBox(vec2(c.x, p.y - low - tall), vec2(max(h.x - 0.17, h.x * 0.4), tall), px) : 0.0;
+      return vec4(pane, (1.0 - d) * (1.0 - own), d - pane + (1.0 - d) * own, 0.0);
+    }
     float edge = min(0.1, h.x * 0.25), pane = inBox(c, h - edge, px), x = p.x / face.x * lights, bar = abs(fract(x + 0.5) - 0.5) * face.x / lights;
     if (x > 0.5 && x < lights - 0.5) pane *= smoothstep(0.045 - px.x, 0.045 + px.x, bar);
     if (style > 2.5) pane *= smoothstep(0.02 - px.y, 0.02 + px.y, abs(fract(p.y / 0.42) - 0.5) * 0.42) * step(0.3, p.y); // glazed doors, small panes over a rail
@@ -210,6 +214,7 @@ ${scans ? SCANNED : STONE}
           vec4 o = openings(vWall, vFace, floor(vKind.y + 0.5), floor(vKind.z + 0.5), floor(vKind.w + 0.5), px);
           float s = floor(vKind.z + 0.5), dc = hash1(s + 9.0);
           vec3 trim = vec3(0.82), wood = dc < 0.3 ? vec3(0.03, 0.09, 0.2) : dc < 0.55 ? vec3(0.03, 0.12, 0.08) : dc < 0.75 ? vec3(0.6) : vec3(0.16, 0.08, 0.04);
+          if (vKind.y > 5.5 && vKind.y < 6.5) { wood = vColor.rgb * 0.94; if (vKind.w < 19.5 || vKind.w > 29.5) trim = wood; } // its own paint, at the mean of what smooth paint has below, so that it is the same from near and far
           stone = mix(stone, trim, o.y); stone = mix(stone, wood, o.z);
           vec3 room = vec3(0.015, 0.02, 0.025) * (1.0 - 0.6 * o.w);
           if (vKind.y > 6.5) { // curtains drawn back to each side, in most rooms
