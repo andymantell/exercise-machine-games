@@ -2,6 +2,18 @@
  "about": "Footpaths traced by eye on photographs whose camera was worked out from the land's outline (docs/photo-map.md, Lining up). Game metres. kind and half: paths.py. seen: the ground the photograph shows well enough that a path missing from it is not there.",
  "photos": [
   {
+   "from": "The bank south of Lower Town Quay, from the air (P70) and from the path itself (P860)",
+   "seen": [[1446, -6134], [1452, -6134], [1453, -6114], [1447, -6114]],
+   "paths": [
+    {
+     "what": "Trodden earth between the rocks and the marram",
+     "kind": 0,
+     "half": 0.4,
+     "line": [[1453.4, -6106.0], [1451.3, -6112.9], [1449.8, -6115.6], [1449.6, -6119.8], [1449.6, -6123.2], [1448.4, -6126.1], [1447.9, -6129.4], [1448.6, -6133.0], [1450.4, -6135.0]]
+    }
+   ]
+  },
+  {
    "from": "An aerial photograph of St Martin's Daymark, 28 June 2018",
    "seen": [[4150, -6118], [4212, -6130], [4225, -6110], [4307, -5957], [4300, -5950], [4139, -5836], [4120, -5910], [4095, -6010]],
    "paths": [

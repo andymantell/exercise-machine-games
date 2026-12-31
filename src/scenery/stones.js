@@ -82,7 +82,7 @@ const COLOUR = /* glsl */ `
   float far = length(vWorld - cameraPosition), id = floor(vBlock.x + 0.5), y = vWorld.y; vec3 own = vOwn + id * vec3(1.37, 2.11, 0.73), ownN = normalize(vOwnN); vec2 xz = vWorld.xz;
   vec4 broad = texture2D(uNoise, xz * 0.0071), mid = texture2D(uNoise, xz * 0.031 + 0.3), fine = texture2D(uNoise, own.xz * 0.37 + own.y * 0.21); gBump = vec3(0.0); gRough = 0.9;
   float up = normalize((vec4(vNormal, 0.0) * viewMatrix).xyz).y, own1 = hash1(id), own2 = hash1(id + 9.0), wander = (mid.r - 0.5) * 1.1 + (fine.r - 0.5) * 0.5;
-  float shore = 1.0 - smoothstep(4.5, 9.0, y + wander * 3.0), weedy = 1.0 - smoothstep(0.15, 0.85, y + wander);
+  float shore = (1.0 - smoothstep(4.5, 9.0, y + wander * 3.0)) * (1.0 - vBlock.w), weedy = 1.0 - smoothstep(0.15, 0.85, y + wander);
   vec3 t1 = vec3(0.0), t2 = vec3(0.0); float r1 = 0.9, r2 = 0.9; vec4 grey = vec4(1.0, 1.0, 1.0, 0.5), raw = grey; float close = 1.0 - smoothstep(120.0, 260.0, far);
   if (uScans > 0.5 && close > 0.0) { raw = scan(1.0, own, ownN, 1.7, t1, r1); if (shore < 1.0) grey = scan(0.0, own, ownN, 1.9, t2, r2); raw = mix(vec4(1.0, 1.0, 1.0, 0.5), raw, close); grey = mix(vec4(1.0, 1.0, 1.0, 0.5), grey, close); }
   // Clean granite of the shore: buff to pale grey, each stone its own.
@@ -92,10 +92,11 @@ const COLOUR = /* glsl */ `
   float crust = smoothstep(0.5, 0.62, fine.r * 0.55 + grey.a * 0.3 + mid.b * 0.25); old = mix(old, vec3(0.36, 0.36, 0.31) * (0.75 + 0.3 * fine.b), crust * 0.45);
   float moss = smoothstep(0.56, 0.7, mid.g * 0.4 + fine.b * 0.45 + 0.25 * up); old = mix(old, vec3(0.13, 0.13, 0.055), moss * 0.5);
   float turf = smoothstep(11.0, 17.0, y + wander * 5.0) * smoothstep(0.75, 0.95, up) * smoothstep(0.52, 0.72, mid.b * 0.75 + fine.b * 0.25); old = mix(old, mix(vec3(0.055, 0.075, 0.018), vec3(0.12, 0.125, 0.04), fine.a), turf * 0.5); // cushions of thrift and grass
+  old = mix(old, vec3(0.33, 0.33, 0.29) * (0.6 + 0.6 * raw.g) * (0.75 + 0.4 * fine.b), 0.9 * vBlock.w * smoothstep(0.44, 0.58, fine.r * 0.5 + grey.a * 0.3 + mid.b * 0.2)); // where a photograph shows it, more white crust than stone
   vec3 c = mix(old, clean, shore);
   float black = smoothstep(1.7, 2.3, y + wander * 0.6) * (1.0 - smoothstep(2.9, 4.4, y + wander)); c = mix(c, vec3(0.045, 0.043, 0.04) * (0.7 + raw.g * 0.4), black * smoothstep(0.42, 0.6, fine.b * 0.5 + mid.r * 0.5) * 0.75);
   c = mix(c, c * vec3(0.42, 0.36, 0.30), smoothstep(2.2, 3.5, y + wander) * (1.0 - smoothstep(6.0, 13.0, y + wander * 4.0)) * smoothstep(0.35, 0.6, broad.r * 0.5 + mid.g * 0.5) * 0.55); // damp and dark over the lower cliffs, in broad patches
-  float orange = smoothstep(3.0, 4.2, y + wander) * (1.0 - smoothstep(10.0, 24.0, y)) * smoothstep(0.68, 0.82, fine.b * 0.6 + mid.b * 0.4 + 0.07 * up); c = mix(c, vec3(0.36, 0.185, 0.035) * (0.6 + 0.5 * fine.g), orange * 0.42);
+  float orange = smoothstep(3.0, 4.2, y + wander) * (1.0 - smoothstep(10.0, 24.0, y)) * smoothstep(0.68, 0.82, fine.b * 0.6 + mid.b * 0.4 + 0.07 * up); c = mix(c, vec3(0.36, 0.185, 0.035) * (0.6 + 0.5 * fine.g), orange * mix(0.42, 0.75 * smoothstep(0.52, 0.62, mid.g), vBlock.w));
   // Below: barnacles, then wrack, with gutweed where it is freshest.
   float barnacle = smoothstep(-1.4, 0.2, y) * (1.0 - smoothstep(0.9, 1.6, y + wander)); c = mix(c, vec3(0.30, 0.27, 0.215) * (0.6 + 0.8 * texture2D(uNoise, own.xz * 1.9 + own.y).a), barnacle * 0.55);
   float hang = smoothstep(0.30, 0.52, fine.b * 0.6 + texture2D(uNoise, vec2(own.x + own.z, own.y * 0.3) * 0.9).b * 0.4 + weedy * 0.45 - 0.22 + 0.12 * up - 0.18 * own1), wrack = weedy * hang;
@@ -116,7 +117,7 @@ export function stoneMaterial(env, noise, pictures, on) {
     before(s); Object.assign(s.uniforms, { uNoise: { value: noise }, uTime: env.uniforms.uTime, uSkyHorizon: env.uniforms.uSkyHorizon, uTide: env.uniforms.uTide, uSurge: env.uniforms.uSurge, uSurgeAt: env.uniforms.uSurgeAt, uScanColour: pictures.uScanColour, uScanShape: pictures.uScanShape, uScans: on });
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>${SHAPE}`)
       .replace('#include <beginnormal_vertex>', `${PLACE} vec3 objectNormal = way * ownN;`)
-      .replace('#include <begin_vertex>', 'vWorld = (modelMatrix * vec4(transformed, 1.0)).xyz; vOwn = own; vOwnN = ownN; vBlock = vec4(lie.w, transformed.y - (at.z - at.w) * 0.01, look.w / 255.0, 0.0); vAlong = way[0]; vUp = way[1];');
+      .replace('#include <begin_vertex>', 'vWorld = (modelMatrix * vec4(transformed, 1.0)).xyz; vOwn = own; vOwnN = ownN; vBlock = vec4(lie.w, transformed.y - (at.z - abs(at.w)) * 0.01, look.w / 255.0, step(at.w, -0.5)); vAlong = way[0]; vUp = way[1];');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>${LOOKS}`).replace('#include <color_fragment>', COLOUR)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = clamp(gRough, 0.2, 1.0);')
       .replace('#include <normal_fragment_maps>', `{ // the scan's own bumps, turned as the block is

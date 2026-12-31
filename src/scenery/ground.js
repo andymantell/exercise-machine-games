@@ -145,7 +145,7 @@ export async function groundMaterial(env, stones = false, scans = null) {
         float pool = ${stones ? '0.0' : 'kind == 12.0 ? 1.0 - smoothstep(0.03, 0.12, slope) : 0.0'}; // still, peaty water, with reeds and mud for a brink
         float bump = 0.0, y = vWorld.y + (mid.r - 0.5) * 0.9;
         float rock = ${stones ? '1.0' : 'kind == 3.0 ? 1.0 : 0.0'}, land = ${stones ? '0.0' : 'step(3.5, kind)'};
-        rock = max(rock, land * smoothstep(0.27, 0.42, slope + (close.g - 0.5) * 0.3)); // too steep for turf
+        rock = max(rock, land * smoothstep(0.27, 0.42, slope + (close.g - 0.5) * 0.3${stones ? '' : ' - (vUnder.y > 0.5 && vUnder.x < 0.1 ? 0.12 : 0.0)'})); // too steep for turf, which holds on a steeper bank where the survey finds no rock
         if (${stones ? '' : '(vUnder.y < 0.5 || vUnder.x > 0.4) && '}((kind > 3.5 && kind < 6.5) || kind > 12.5)) rock = max(rock, 1.0 - smoothstep(2.6, 3.5, y)); // nor does it grow where spring tides reach; but the survey knows low fields behind a dune from rock
         vec3 up = vec3(1.0); float damp = 0.0, tar = 0.0, grit = 0.0, sandy = 0.0, drenched = 0.0, above = 1.0; // what the scans are laid by
         if (rock > 0.0) { // on steep faces take the stone from the side, or it would smear

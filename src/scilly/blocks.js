@@ -6,7 +6,7 @@
 //
 // h is a square widened (widen in close-build.js).
 // fitBlocks(h, x0, z0) -> { big, small, weed, beds }, or null where no rock shows. Each has { at: Int16Array, look: Uint8Array, tiles }:
-//   at    x, z (cm from the square's corner), top y (cm), how far below the top its foot is hidden (cm)        for each block
+//   at    x, z (cm from the square's corner), top y (cm), how far below the top its foot is hidden (cm; less than nothing: lichen has it, however low)        for each block
 //   look  half length, half width, half height (3 cm), roundness | turn, lean ahead, lean across, its own number
 //   tiles [first, count, x, z, side, low, high], runs of them in one part of the square, biggest first
 // For weed and beds: x, z, y, reach (cm) | lean ahead, lean across (as above, along x and z), kind, its own number. Kinds from CAST are thrown up on sand; from LINE, only
@@ -239,7 +239,12 @@ export function fitBlocks(h, x0, z0, beds = null, loose = null) {
   // What photographs have there.
   const lay = (x, z, y, r, kind) => weed.push({ x, z, y, r, gx: clamp(at(x + 0.5, z) - at(x - 0.5, z), -0.4, 0.4), gz: clamp(at(x, z + 0.5) - at(x, z - 0.5), -0.4, 0.4), kind, id: (rnd() * 256) | 0 });
   for (const s of here) {
-    for (const [x, z, a, b, half, turn] of s.stones) { const y = at(x - x0, z - z0); out.push({ x: x - x0, z: z - z0, y: y + half * 1.3, a, b, h: half, turn, gx: 0.08, gz: -0.05, round: 0.6, foot: half * 1.3, id: 90 }); }
+    for (const [x, z, a, b, half, turn, grown, round = 0.6] of s.stones) {
+      // Set in the ground as it is round the stone (the survey has the stone's own hump), and deeper on a slope, or its lower side would hang in the air.
+      let y = 0, low = Infinity; for (let i = 0; i < 8; i++) { const g = at(x - x0 + (a + 0.7) * Math.cos(i * TAU / 8), z - z0 + (a + 0.7) * Math.sin(i * TAU / 8)); y += g / 8; low = Math.min(low, g); }
+      y = Math.min(y, at(x - x0, z - z0)); y -= Math.min(half * 0.6, 0.4 * Math.max(0, y - low));
+      const w = rnd(), v = rnd(); out.push({ x: x - x0, z: z - z0, y: y + half * 1.3, a, b, h: half, turn, gx: (w - 0.5) * 0.3, gz: (v - 0.5) * 0.3, round, foot: half * 1.3 * (grown ? -1 : 1), id: (rnd() * 256) | 0 });
+    }
     for (const [x1, z1, x2, z2, wide] of s.lines) { const l = Math.hypot(x2 - x1, z2 - z1), n = Math.ceil(l * (14 + 50 * wide)), wave = rnd() * TAU; for (let i = 0; i < n; i++) { const t = rnd(), o = (rnd() + rnd() - 1) * wide * (0.5 + 0.5 * Math.sin(t * l * 3.1 + wave)) * Math.sin(Math.PI * (0.08 + 0.84 * t)) + 0.22 * Math.sin(t * l * 1.3 + wave), x = x1 - x0 + (x2 - x1) * t - ((z2 - z1) / l) * o, z = z1 - z0 + (z2 - z1) * t + ((x2 - x1) / l) * o; lay(x, z, at(x, z) - 0.01, 0.12 + 0.16 * rnd(), 150 + ((rnd() * 45) | 0)); } }
     for (const [ring, kind, every] of [[s.mat, 2, 0.5], [s.strewn, 3, 0.45]]) {
       const xs = ring.map((p) => p[0] - x0), zs = ring.map((p) => p[1] - z0);
