@@ -1,0 +1,175 @@
+{
+ "from": "The green chalets and the old shed above them, Middle Town, St Martin's: P816, P995, P992, P820, P723. The cabbage palms stand where the laser survey has bumps by themselves and those photographs have palms; the survey's end of a hedge at the first of them was the palm itself. The hedge before the chalets is as high as the survey has it, which is what hides their walls from the hill (P816, P995)",
+ "hedgesGone": [
+  {
+   "line": [
+    [
+     2106,
+     -6062.5
+    ],
+    [
+     2104,
+     -6066.5
+    ]
+   ],
+   "within": 1.6
+  },
+  {
+   "line": [
+    [
+     2068,
+     -6058
+    ],
+    [
+     2067.5,
+     -6074
+    ],
+    [
+     2067,
+     -6088
+    ]
+   ],
+   "within": 0.9
+  }
+ ],
+ "treesGone": [
+  {
+   "line": [
+    [
+     2089.5,
+     -6119.5
+    ]
+   ],
+   "within": 0.8
+  },
+  {
+   "line": [
+    [
+     2106.5,
+     -6085.5
+    ]
+   ],
+   "within": 0.8
+  }
+ ],
+ "hedges": [
+  [
+   [
+    2068,
+    -6056,
+    2.65,
+    1.6
+   ],
+   [
+    2068,
+    -6060,
+    2.75,
+    1.4
+   ],
+   [
+    2068,
+    -6064,
+    2.75,
+    1.4
+   ],
+   [
+    2067.9,
+    -6068,
+    2.85,
+    1.4
+   ],
+   [
+    2067.6,
+    -6072,
+    2.85,
+    1.4
+   ],
+   [
+    2067.5,
+    -6076,
+    2.95,
+    1.4
+   ],
+   [
+    2067.2,
+    -6080,
+    2.95,
+    1.4
+   ],
+   [
+    2067,
+    -6084,
+    2.95,
+    1.4
+   ],
+   [
+    2067,
+    -6088,
+    2.95,
+    1.8
+   ]
+  ]
+ ],
+ "garden": {
+  "greenchalets": [
+   [
+    "palmclump",
+    2106,
+    -6061.6,
+    5.2,
+    0.4
+   ],
+   [
+    "cabbage",
+    2102.6,
+    -6073,
+    4.3,
+    1.1
+   ],
+   [
+    "mophead",
+    2105.4,
+    -6086.4,
+    3.3,
+    2
+   ],
+   [
+    "mophead",
+    2104.6,
+    -6090,
+    1.4,
+    4
+   ]
+  ],
+  "oldshed": [
+   [
+    "cabbage",
+    2089.5,
+    -6119.7,
+    5.4,
+    0.3
+   ],
+   [
+    "mophead",
+    2090.6,
+    -6120.8,
+    3.6,
+    1
+   ],
+   [
+    "cabbage",
+    2096.2,
+    -6118.6,
+    3.9,
+    2.2
+   ],
+   [
+    "mophead",
+    2097.4,
+    -6114.6,
+    3.0,
+    5
+   ]
+  ]
+ }
+}
