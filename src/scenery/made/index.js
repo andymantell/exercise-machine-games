@@ -23,6 +23,7 @@ import { CARRON_CHALET } from './carronchalet.js';
 import { CHY_CARN } from './chycarn.js';
 import { CLAREMONT } from './claremont.js';
 import { CLARENCE } from './clarence.js';
+import { PEACEHAVEN } from './peacehaven.js';
 import { PENNLYON } from './pennlyon.js';
 import { SEA_SPRAY } from './seaspray.js';
 import { APPLETREE } from './appletree.js';
@@ -36,4 +37,4 @@ import { NEW_GRIMSBY } from './newgrimsby.js';
 import { PAR_BEACH } from './parbeach.js';
 import { WEST_FRONT } from './westfront.js';
 
-export const MADE = { 233546431: karma, ...TOWN_BEACH, ...MARYS_HALL, ...HARBOUR_LIGHTS, ...SMUGGLERS_RIDE, ...WEST_FRONT, ...MIDDLE, ...NEW_GRIMSBY, ...FLYING_BOAT, ...DOLPHIN_HOUSE, ...PAR_BEACH, ...HARBOURSIDE, ...HUGH_STREET, ...HIGHER_TOWN, ...ST_MARYS, ...BRYHER, ...PAINTED_TERRACE, ...CLAREMONT, ...CLARENCE, ...CARRON_CHALET, ...PENNLYON, ...SEA_SPRAY, ...SPANISH_LEDGE, ...BELL_ROCK, ...OLD_TOWN, ...HONEYSUCKLE, ...BELMONT, ...AVOCA, ...ALTAMIRA, ...NEAP_TIDE, ...PROSPECT, ...BAY_TREE, ...APPLETREE, ...CHY_CARN, ...SLIP_COTTAGES, ...SLIP_TERRACE };
+export const MADE = { 233546431: karma, ...TOWN_BEACH, ...MARYS_HALL, ...HARBOUR_LIGHTS, ...SMUGGLERS_RIDE, ...WEST_FRONT, ...MIDDLE, ...NEW_GRIMSBY, ...FLYING_BOAT, ...DOLPHIN_HOUSE, ...PAR_BEACH, ...HARBOURSIDE, ...HUGH_STREET, ...HIGHER_TOWN, ...ST_MARYS, ...BRYHER, ...PAINTED_TERRACE, ...CLAREMONT, ...CLARENCE, ...CARRON_CHALET, ...PEACEHAVEN, ...PENNLYON, ...SEA_SPRAY, ...SPANISH_LEDGE, ...BELL_ROCK, ...OLD_TOWN, ...HONEYSUCKLE, ...BELMONT, ...AVOCA, ...ALTAMIRA, ...NEAP_TIDE, ...PROSPECT, ...BAY_TREE, ...APPLETREE, ...CHY_CARN, ...SLIP_COTTAGES, ...SLIP_TERRACE };

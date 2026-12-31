@@ -306,9 +306,10 @@ const THINGS = {
   },
   // The head alone, for a trunk made by hand: a ball of narrow leaves about `size` across, the lowest hanging and some of them dead (P1494).
   darkcrown(m, x, y, z, size, turn, fine) { THINGS.crown(m, x, y, z, size, turn, fine, [0x4c5c26, 0x3c4d20, 0x667334, 0x30401c]); }, // the same, an old one (P1412)
-  crown(m, x, y, z, size, turn, fine, tint = [0x81953a, 0x6b8133, 0x949f48, 0x51692c]) {
-    const greens = tint.map(flat), old = [0x8f7a48, 0xa38a58].map(flat), n = fine ? Math.round(60 + 90 * size) : 16;
-    for (let i = 0; i < n; i++) { const k = i / n, q = rand(i * 1.3 + x), low = k > 0.8; strap(m, x, y - 0.1 * size * k, z, i * 2.4 + turn, { long: size * (0.46 + 0.16 * q), wide: (fine ? 0.036 : 0.13) * Math.sqrt(size), lean: 0.08 + 2.1 * k + 0.25 * q, droop: 0.16, look: low && q < 0.5 ? old[i % 2] : greens[i % 4], bits: 3 }); }
+  shadecrown(m, x, y, z, size, turn, fine) { THINGS.crown(m, x, y, z, size, turn, fine, [0x2b3518, 0x222b14, 0x39441f, 0x1b2310], [0x4a402a, 0x5a4d30], 0.6); }, // one deep in the shade of an old palm, its dead leaves brown (P1513)
+  crown(m, x, y, z, size, turn, fine, tint = [0x81953a, 0x6b8133, 0x949f48, 0x51692c], dry = [0x8f7a48, 0xa38a58], share = 1) {
+    const greens = tint.map(flat), old = dry.map(flat), n = fine ? Math.round((60 + 90 * size) * share) : 16;
+    for (let i = 0; i < n; i++) { const k = i / n, q = rand(i * 1.3 + x), low = k > 0.8; strap(m, x, y - 0.1 * size * k, z, i * 2.4 + turn, { long: size * (0.46 + 0.16 * q), wide: ((fine ? 0.036 : 0.13) * Math.sqrt(size)) / share, lean: 0.08 + 2.1 * k + 0.25 * q, droop: 0.16, look: low && q < 0.5 ? old[i % 2] : greens[i % 4], bits: 3 }); }
   },
   cabbage(m, x, y, z, size, turn, fine) {
     const bark = { layer: LAYER.rubble, color: lin(0x96897a) }, greens = [0x6c8038, 0x566b3a, 0x7d8a45, 0x47602f].map(flat), old = [0x9a8f4a, 0xa58a4c].map(flat), fork = y + size * 0.47;
