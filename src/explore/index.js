@@ -1,6 +1,8 @@
-// "I just want to fly around!" (Andy, 2026-12-29): the rowing gets out of the way and there is only flying, with a menu of scenes on the left (scenes.js)
+// "I just want to fly around!" (Andy, 2026-12-29): only flying, with a menu of scenes, histories, weather and boats on the left,
 // and controls on the screen, so that it works on a phone as well as with a keyboard and mouse.
 import { FASTEST, SLOWEST } from '../debug/fly.js';
+import { credits } from '../app/credits.js';
+import { Harbour } from './harbour.js';
 import { Histories } from './history.js';
 import { SCENES, tideWords } from './scenes.js';
 import { HIGH, LOW, Weather, clock } from './weather.js';
@@ -11,7 +13,6 @@ const REACH = 46; // px the stick goes from its middle
 
 const HTML = `<style>
 #around[hidden], #around [hidden] { display: none; }
-body.around :is(#hud, #hud-course, #session, #race, #controls, .card:not(#loading)) { display: none; }
 body.around #fly { white-space: nowrap; bottom: max(14px, env(safe-area-inset-bottom)); font-variant-numeric: tabular-nums; }
 #a-menu { position: fixed; top: max(12px, env(safe-area-inset-top)); left: max(12px, env(safe-area-inset-left)); width: min(270px, calc(100vw - 24px)); max-height: calc(100vh - 24px); overflow-y: auto; touch-action: pan-y; background: rgba(12, 28, 42, .82); backdrop-filter: blur(6px); border-radius: 14px; padding: 12px; }
 #a-menu h2 { margin: 0; font: 700 26px/1 'Barlow Condensed', sans-serif; } #a-menu h3 { margin: 14px 0 6px; font: 700 15px Barlow, sans-serif; }
@@ -20,7 +21,8 @@ body.around #fly { white-space: nowrap; bottom: max(14px, env(safe-area-inset-bo
 #a-menu .scene[aria-pressed="true"] { border-color: var(--orange); background: rgba(232, 80, 31, .3); }
 #a-menu label { display: block; margin-top: 12px; font-size: 14px; font-weight: 600; } #around input[type=range] { width: 100%; height: 32px; margin: 0; accent-color: var(--orange); touch-action: none; }
 #a-menu label output { float: right; font-variant-numeric: tabular-nums; } #a-menu input[type=range] { touch-action: pan-y; } #a-menu .hint { margin: 2px 0 0; font-size: 13px; opacity: .85; }
-#a-weather { display: block; width: 100%; height: 44px; margin-top: 5px; padding: 0 10px; font: 600 15px Barlow, sans-serif; color: inherit; background: rgba(12, 28, 42, .9); border: 2px solid rgba(244, 247, 246, .35); border-radius: 12px; } #a-weather option { color: #f4f7f6; background: #0c1c2a; }
+#a-menu select { display: block; width: 100%; height: 44px; margin-top: 5px; padding: 0 10px; font: 600 15px Barlow, sans-serif; color: inherit; background: rgba(12, 28, 42, .9); border: 2px solid rgba(244, 247, 246, .35); border-radius: 12px; } #a-menu option { color: #f4f7f6; background: #0c1c2a; }
+#a-menu details { margin-top: 14px; font-size: 14px; } #a-menu summary { min-height: 32px; font-weight: 600; cursor: pointer; } #a-menu .credits { font-size: 13px; } #a-menu .credits p { margin: 4px 0; } #a-menu .credits a { color: inherit; }
 #a-home { width: 100%; margin-top: 10px; } #a-keys { margin: 8px 0 0; font-size: 13px; opacity: .85; }
 #a-open { position: fixed; top: max(12px, env(safe-area-inset-top)); left: max(12px, env(safe-area-inset-left)); }
 #a-said { position: fixed; top: max(14px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); text-align: center; pointer-events: none; text-shadow: 0 1px 8px rgba(0,0,0,.75), 0 0 2px rgba(0,0,0,.6); white-space: nowrap; }
@@ -31,8 +33,7 @@ body.around #fly { white-space: nowrap; bottom: max(14px, env(safe-area-inset-bo
 #a-lift { position: fixed; right: max(16px, env(safe-area-inset-right)); bottom: calc(max(14px, env(safe-area-inset-bottom)) + 46px); display: grid; gap: 10px; } #a-lift button { width: 76px; min-height: 57px; touch-action: none; }
 #around:has(#a-menu:not([hidden])) #a-stick { left: calc(max(12px, env(safe-area-inset-left)) + 286px); } /* the menu can reach the bottom of the screen */
 #around:has(#a-menu:not([hidden])) #a-player { left: calc(50% + 150px); width: min(460px, calc(100vw - 580px)); }
-@media (max-width: 760px) and (max-height: 820px) { #around:has(#a-menu:not([hidden])) #a-stick { display: none; } }
-@media (max-width: 760px) { #around:has(#a-menu:not([hidden])) #a-stick { left: 20px; } #around:has(#a-menu:not([hidden])) #a-player { display: none; } #a-player { width: calc(100vw - 24px); bottom: calc(max(14px, env(safe-area-inset-bottom)) + 184px); } #a-said { top: calc(max(12px, env(safe-area-inset-top)) + 54px); } #a-said b { font-size: 27px; } body.around #btn-photo { top: 34%; } }
+@media (max-width: 760px) { #around:has(#a-menu:not([hidden])) #a-stick { display: none; } #around:has(#a-menu:not([hidden])) #a-player { display: none; } #a-player { width: calc(100vw - 24px); bottom: calc(max(14px, env(safe-area-inset-bottom)) + 184px); } #a-said { top: calc(max(12px, env(safe-area-inset-top)) + 54px); } #a-said b { font-size: 27px; } body.around #btn-photo { top: 34%; } }
 @media (max-height: 460px) { #a-said b { font-size: 24px; } #a-said span { font-size: 13px; } #a-stick { bottom: 14px; } #a-lift { bottom: 14px; } #a-player { bottom: 54px; } #around:has(#a-menu:not([hidden])) #a-player { display: none; } body:has(#around:not([hidden]) #a-menu:not([hidden])) #fly { display: none; } }
 @media (pointer: coarse) { #a-keys { display: none; } }
 </style><div id="around" hidden>
@@ -44,8 +45,10 @@ body.around #fly { white-space: nowrap; bottom: max(14px, env(safe-area-inset-bo
 <label>Tide<output id="a-level"></output><input id="a-tide" type="range" min="${LOW}" max="${HIGH}" step="0.01"></label>
 <label>Time of day<output id="a-clock"></output><input id="a-time" type="range" step="5"></label><p class="hint" id="a-sun"></p>
 <label>Flying speed<input id="a-speed" type="range" min="0" max="1" step="0.01"></label>
+<details id="a-harbour"></details>
 <p id="a-keys">Drag to look round. WASD or the arrows fly, Space goes up and X down, Shift is faster and the wheel sets the speed.</p>
-<button id="a-home" class="small">Back to the start screen</button></section>
+<button id="a-home" class="small">Row a gig</button>
+<details class="credits"></details></section>
 <div id="a-said" hidden><b></b><span role="status"></span></div>
 <div id="a-player" hidden><button id="a-play" class="small">Pause</button><input id="a-at" type="range" min="0" max="1" step="0.001" aria-label="How far through the scene"></div>
 <div id="a-stick" role="img" aria-label="Drag to fly"><i></i></div>
@@ -54,19 +57,20 @@ body.around #fly { white-space: nowrap; bottom: max(14px, env(safe-area-inset-bo
 const span = Math.log(FASTEST / SLOWEST), toSlide = (v) => Math.log(v / SLOWEST) / span, toSpeed = (s) => SLOWEST * Math.exp(s * span);
 
 export class Around {
-  // fly: debug/fly.js. world: what the scenes work on. enter() and leave(): main.js puts the rowing away and brings it back.
-  // weathers: () => [{ id, name }], what the menu offers.
-  constructor({ fly, world, weathers, enter, leave }) {
-    Object.assign(this, { fly, world, weathers, enter, leave, air: new Weather(world), on: false, scene: null, run: null, u: 0, playing: false, shown: false });
+  // fly: debug/fly.js. world: what the scenes work on. weathers: () => [{ id, name }], what the menu offers.
+  // harbour: what harbour.js needs. home(): to the rowing.
+  constructor({ fly, world, weathers, harbour, home }) {
+    Object.assign(this, { fly, world, weathers, air: new Weather(world), on: false, scene: null, run: null, u: 0, playing: false, shown: false });
     document.body.insertAdjacentHTML('beforeend', HTML);
     const ui = this.ui = Object.fromEntries(['menu', 'open', 'shut', 'scenes', 'speed', 'home', 'weather', 'air', 'tide', 'level', 'time', 'clock', 'sun', 'said', 'player', 'play', 'at', 'stick', 'up', 'down'].map((k) => [k, document.getElementById(`a-${k}`)])); ui.all = document.getElementById('around');
     for (const s of SCENES) {
       const b = Object.assign(document.createElement('button'), { className: 'scene', type: 'button', textContent: s.name }); b.dataset.scene = s.id; b.setAttribute('aria-pressed', false);
       b.append(Object.assign(document.createElement('small'), { textContent: s.about })); b.onclick = () => (this.scene === s ? this.close() : this.open(s)); ui.scenes.append(b);
     }
-    ui.all.addEventListener('click', (e) => { if (e.detail && e.target !== ui.weather) document.activeElement?.blur(); }); // or the next key would work the button and not the flying
+    ui.all.addEventListener('click', (e) => { if (e.detail && !e.target.matches('select, option')) document.activeElement?.blur(); }); // or the next key would work the button and not the flying
     this.histories = new Histories({ root: ui.all, menu: document.getElementById('a-histories'), camera: fly.camera, heightAt: world.heightAt, go: (place) => fly.begin(place), opened: () => { if (innerWidth <= 900 || innerHeight <= 460) this.menu(false); } });
-    ui.shut.onclick = () => this.menu(false); ui.open.onclick = () => this.menu(true); ui.home.onclick = () => this.end();
+    ui.shut.onclick = () => this.menu(false); ui.open.onclick = () => this.menu(true); ui.home.onclick = home;
+    this.harbour = new Harbour(document.getElementById('a-harbour'), harbour); credits(ui.menu.querySelector('.credits'));
     ui.speed.oninput = () => fly.pace(toSpeed(+ui.speed.value));
     // A scene carries on in the new weather from where it was. Taking hold of the tide ends one, as it is the scene that moves the tide.
     ui.weather.onchange = async () => {
@@ -96,17 +100,14 @@ export class Around {
   // place: as debug/fly.js where() gives it. scene: an id, begun at `at` (0 to 1) and held there.
   // story: the id of a history, opened; the eye goes to it unless there is a place.
   // height (m from mean sea level) and time ('HH:MM'): the tide and the hour to begin with, or as they are.
-  begin({ place = null, scene = null, at = null, height = null, time = null, pace = null, panel = true, story = null } = {}) {
-    if (this.on) return; this.on = true; const { ui, air } = this, sky = this.enter(), list = this.weathers(); document.body.classList.add('around');
+  // sky: { id, conditions }, the weather there is.
+  begin({ sky, place = null, scene = null, at = null, height = null, time = null, pace = null, panel = true, story = null }) {
+    if (this.on) return; this.on = true; const { ui, air } = this, list = this.weathers(); document.body.classList.add('around');
     this.fly.brief = true; this.fly.pace(pace || 40); this.fly.begin(place ?? START); this.ui.all.hidden = false; this.menu(panel);
     if (!list.some((w) => w.id === sky.id)) list.unshift({ id: sky.id ?? '', name: sky.conditions.name });
     ui.weather.replaceChildren(...list.map((w) => new Option(w.name, w.id))); ui.weather.value = sky.id ?? ''; air.begin({ ...sky, height, time });
     const s = SCENES.find((q) => q.id === scene); if (s) { this.open(s); if (at !== null) { this.u = Math.min(1, Math.max(0, +at || 0)); this.playing = false; } }
     if (story) this.histories.open(story, !place); if (!panel) this.menu(false);
-  }
-  end() {
-    if (!this.on) return; this.close(false); this.histories.close(); this.on = false; this.air.end(); Object.assign(this.fly.pad, { x: 0, y: 0, z: 0 });
-    this.fly.brief = false; this.fly.end(); this.ui.all.hidden = true; document.body.classList.remove('around'); this.leave();
   }
 
   open(s) {
@@ -147,5 +148,5 @@ export class Around {
 
   // The switches that bring it back as it is.
   stand() { if (!this.on) return {}; const { base, time } = this.air;
-    return { around: 1, tide: 'day', date: base.date, time: time ?? base.time, height: this.air.level.toFixed(2), ...(this.scene ? { scene: this.scene.id, at: this.u.toFixed(4) } : {}), ...(this.histories.place ? { story: this.histories.place.id } : {}), ...(this.ui.menu.hidden ? { panel: 0 } : {}) }; }
+    return { around: 1, tide: 'day', date: base.date, time: time ?? base.time, height: this.air.level.toFixed(2), ...this.harbour.stand(), ...(this.scene ? { scene: this.scene.id, at: this.u.toFixed(4) } : {}), ...(this.histories.place ? { story: this.histories.place.id } : {}), ...(this.ui.menu.hidden ? { panel: 0 } : {}) }; }
 }

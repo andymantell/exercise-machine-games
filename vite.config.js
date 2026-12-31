@@ -9,5 +9,5 @@ try { build = execSync('git rev-parse --short HEAD', { encoding: 'utf8' }).trim(
 export default defineConfig({
   base: './',
   define: { __BUILD__: JSON.stringify(build) },
-  build: { target: 'es2022', chunkSizeWarningLimit: 1200, rollupOptions: { input: { main: 'index.html' } } },
+  build: { target: 'es2022', chunkSizeWarningLimit: 1200, rollupOptions: { input: { main: 'index.html', explore: 'explore.html' } } },
 });

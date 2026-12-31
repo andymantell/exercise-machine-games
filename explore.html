@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#10293d">
+<title>Explore Scilly</title>
+<meta name="claude:search" content="Fly round the Isles of Scilly in 3D: real islands, quays, houses and sea, with the weather, the tide and the time of day to choose, scenes to watch and the histories of places to read. Nothing to do with rowing: that is Scilly Gigs, beside it.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;700&family=Barlow:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./src/app/page.css">
+</head>
+<body>
+<div id="view"></div>
+<div id="callout" aria-live="polite"></div>
+<button id="btn-photo" title="Take a photo of this view (P)" hidden><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.6"/></svg>Take a photo</button>
+<div id="loading" class="card"><div class="tag"><h1>Explore Scilly</h1><p id="load-status">Loading…</p></div></div>
+<script type="module" src="./src/explore/main.js"></script>
+</body>
+</html>

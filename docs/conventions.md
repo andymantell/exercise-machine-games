@@ -1,7 +1,28 @@
 # Conventions: how the parts of the gig racing game fit together
 
-Read this before adding to the game. `src/main.js` is the app: it makes the renderer, asks each part for its piece and
-runs the frame. Each part starts as a placeholder that keeps to the contract below, and is replaced in place.
+## Three parts
+
+Andy wants the islands, the rowing and the exploring to be separate repositories one day (2026-12-30), and so apart from each other in this one now (2026-12-31).
+`test/apart.test.js` fails when one uses another that it must do without, and when a new folder of `src/` is in no part.
+
+| Part | Folders | May use |
+|---|---|---|
+| The world: islands, sea, boats, and the tools for looking | `src/app/`, `scilly/`, `scenery/`, `sea/`, `boats/`, `debug/`, `photo/` | itself alone |
+| The machines | `src/trainers/`, `workout/` | themselves alone |
+| The histories | `src/history/` | nothing: it is plain data |
+| The rowing, `index.html` | `src/main.js`, `src/race/`, `game/` | the world and the machines |
+| The explorer, `explore.html` | `src/explore/` | flying round with no rowing: its page, on-screen controls, scenes, weather, boats in the harbour and the histories' panel | `docs/debug-tools.md` "Just flying round"; a scene is one entry in `scenes.js` |
+| `src/history/` | the histories of places | `docs/histories.md` |
+
+The photo map (`tools/photomap/`) shows the world and uses neither the rowing nor the explorer.
+
+`src/app/world.js` is where a page starts: `createWorld` makes the renderer, asks each part of the world for its piece and runs the frame. A page hands it what it adds:
+the weather to begin with, what is afloat, what to do each frame, and the switches that bring its view back. The world never asks what page it is on. Both pages share
+`src/app/page.css`, the credits (`credits.js`) and the switches (`address.js`). A page must stay at the top of the repository, as the models are fetched from beside it.
+
+## The folders
+
+Read this before adding to the game. Each part starts as a placeholder that keeps to the contract below, and is replaced in place.
 
 | Folder | What | Contract |
 |---|---|---|
@@ -9,11 +30,13 @@ runs the frame. Each part starts as a placeholder that keeps to the contract bel
 | `src/scenery/` | buildings, quays, walls, plants | `createScenery(ctx, geography)`, documented in `index.js` |
 | `src/sea/` | sea, sky, light, weather, what the water does to a hull | "The sea" below |
 | `src/boats/gigs/`, `ferries/`, `scillonians/` | the catalogue, one list per fleet; models in `public/models/<fleet>/` | "Boats" below |
-| `src/race/` | rowing, the cox, opponents, courses, results | |
-| `src/app/` | shared light and air, cameras, grid references | |
-| `src/explore/` | flying round with no rowing, its on-screen controls and its scenes | `docs/debug-tools.md` "Just flying round"; a scene is one entry in `scenes.js` |
+| `src/race/` | rowing, the cox, opponents, courses, results, the views from the gig | |
+| `src/app/` | the world put together (`world.js`), shared light and air, grid references, the address | "Three parts" above |
+| `src/explore/` | flying round with no rowing: its page, on-screen controls, scenes, weather, boats in the harbour and the histories' panel | `docs/debug-tools.md` "Just flying round"; a scene is one entry in `scenes.js` |
+| `src/history/` | the histories of places | `docs/histories.md` |
 | `src/history/` | histories of buildings and places, plain data | `docs/histories.md`; a place is one file in `places/` |
-| `src/explore/` | what belongs to the explorer mode alone: so far the page and signs that show the histories | `docs/histories.md`; imports nothing from the rowing |
+| `src/explore/` | flying round with no rowing: its page, on-screen controls, scenes, weather, boats in the harbour and the histories' panel | `docs/debug-tools.md` "Just flying round"; a scene is one entry in `scenes.js` |
+| `src/history/` | the histories of places | `docs/histories.md` |
 | `src/debug/` | flying, comments and replies to them, for finding what needs fixing | `docs/debug-tools.md` |
 | `src/trainers/`, `src/game/machine.js`, `src/workout/` | exercise machines and sessions | `docs/trainers.md`, `docs/plans/workouts.md` |
 
@@ -103,7 +126,7 @@ side from the sign of the oar's x, and each rower sits on the side away from the
 
 ## Working together
 
-- Keep to your own folder. `src/main.js`, `index.html` and `src/app/` are the race thread's: ask, or make the change
+- Keep to your own folder. `src/main.js`, `index.html`, `explore.html` and `src/app/` are shared by all: ask, or make the change
   small. To change a contract, tell the threads on both sides of it and change this page in the same PR.
 - There are no checks on GitHub: run `npm test` and `npx vite build --config vite.pages.config.js` before merging.
 - Every push to main publishes <https://andymantell.github.io/exercise-machine-games/>.

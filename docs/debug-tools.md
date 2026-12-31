@@ -21,15 +21,17 @@ All need a keyboard. They are in every build.
 
 ## Just flying round
 
-**I just want to fly around!** on the start screen (Andy, 2026-12-29) puts the rowing away and leaves the flying, with a stick and Up and Down buttons
+**I just want to fly around!** (Andy, 2026-12-29) has been a page of its own since 2026-12-31: `explore.html`, "Explore Scilly". The button on the rowing's start screen opens it, in the weather and
+with the boats picked there; one on the loading screen opens it without waiting. There is only the flying, with a stick and Up and Down buttons
 on the screen for phones, and a menu on the left of scenes. Code: `src/explore/`. C, R, L and P work there; F does not, as there is no boat to go back to.
 
 - A scene is one entry in `src/explore/scenes.js`, which says what it must give. The menu, the play button and the slider come by themselves.
-- Under the scenes are the weather, the tide and the time of day (`src/explore/weather.js`). The weathers are the start screen's. Each stays put when another
+- Under the scenes are the weather, the tide and the time of day (`src/explore/weather.js`). The weathers are the rowing's (`src/sea/choice.js`). Each stays put when another
   changes. A new weather takes some seconds to work out, and a dragged tide moves at once with its waves following. The day runs from midnight to midnight, night and all
-  (sea.md, "Night"). The start screen has its own sea back afterwards.
+  (sea.md, "Night").
 - Under them too are the histories of places (`docs/histories.md`); `story=the-forge` opens one.
-- `?around` goes straight there; `scene=tide&at=0..1` stands at a place in a scene, `height=` (m from mean sea level) and `time=HH:MM` set the tide and the hour, `sea=` the weather, and `fly=` puts the eye somewhere.
+- **Boats in the harbour** picks the Scillonian, the lifeboats and whose year's launches lie moored (`src/explore/harbour.js`): `ship=`, `lifeboats=today`, `year=`.
+- Addresses with `?around` (or `#around`) are from before it had a page. `index.html` sends them on to `explore.html` with all they say, so they go on working. `scene=tide&at=0..1` stands at a place in a scene, `height=` (m from mean sea level) and `time=HH:MM` set the tide and the hour, `sea=` the weather, and `fly=` puts the eye somewhere.
 
 ## The address
 
@@ -38,11 +40,11 @@ The game's address follows it: every setting, and where the eye is, is written t
 
 - On the start screen it holds what is picked there, and only what differs from a first visit. An address with any of it wins over what this browser remembers, which stays as it was until something is picked.
 - `row=race` or `row=train` goes straight on to the water with whoever rows on this machine. A race starts from the line, with the same crews (`seed=`); how far it had got is not kept.
-- `around=1` is flying around; `fly=`, `pace=` (m/s), `panel=0` (menu hidden), `cam=` (which view), `auto=1` and `near=` (live water) are the rest.
+- On `explore.html`, `height=`, `scene=`, `at=`, `story=` and the boats in the harbour are as under "Just flying round". `fly=`, `pace=` (m/s), `panel=0` (menu hidden), `cam=` (which view), `auto=1` and `near=` (live water) are the rest.
 - `tide=2026-12-29T18:50` is St Mary's tide at that moment, and `sea=as@...` the live weather as it was, so neither moves on by the time a link is opened.
 - Left out: who is rowing (name, age, watts), whether the cox speaks, the detail level, which each machine finds for itself, the waves' and boats' own movements, and the photo button. In another site's frame, and with `shot` or `bench`, nothing is written.
 
-A new setting must be added to `asItIs` in `src/main.js`, or to the `address()` or `stand()` of the menu it is on, to `OWN` in `address.js`, and be read back at the start.
+A new setting must be added to `asItIs` in `src/main.js` for the rowing, to `standing` in `src/explore/main.js` for the explorer, or to the `address()` or `stand()` of the menu it is on, to `OWN` in `address.js`, and be read back at the start.
 
 ## The photo button
 

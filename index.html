@@ -5,15 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <meta name="theme-color" content="#10293d">
 <title>Scilly Gigs</title>
-<meta name="claude:search" content="A 3D rowing race game in the Isles of Scilly: six-oared pilot gigs on a real sea between islands, quays and rocks, seen from a chase camera, the cox or a rower. Pick a course, year, gig and tide, then row. Also has a flying camera and a box-and-comment tool for reporting what looks wrong.">
+<script>
+// Flying round had this address before it had a page of its own, so links to it are sent on with all they say.
+if (/[?&#]around(?=[=&#]|$)/.test(location.search + location.hash)) { window.__gone = true; location.replace('explore.html' + location.search + location.hash); }
+</script>
+<meta name="claude:search" content="A 3D rowing race game in the Isles of Scilly: six-oared pilot gigs on a real sea between islands, quays and rocks, seen from a chase camera, the cox or a rower. Pick a course, year, gig and tide, then row. Flying round the islands has its own page, Explore Scilly.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;700&family=Barlow:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./src/app/page.css">
 <style>
-:root { --orange: #e2561b; --deep: #10293d; --foam: #f7f4ec; --ink: #14222d; }
-* { box-sizing: border-box; }
-html, body { margin: 0; height: 100%; overflow: hidden; background: var(--deep); color: var(--foam); font: 16px/1.4 Barlow, system-ui, sans-serif; touch-action: none; user-select: none; -webkit-user-select: none; }
-#view, #view canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
-.num { font-family: 'Barlow Condensed', system-ui, sans-serif; font-weight: 700; }
 #hud { position: fixed; top: max(10px, env(safe-area-inset-top)); left: 12px; display: flex; gap: 8px; flex-wrap: wrap; pointer-events: none; }
 .stat { background: rgba(12, 28, 42, 0.62); backdrop-filter: blur(6px); border-radius: 10px; padding: 6px 12px 7px; min-width: 76px; }
 .stat b { display: block; font: 700 28px/1 'Barlow Condensed', system-ui, sans-serif; letter-spacing: 0.01em; }
@@ -21,28 +21,9 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: var(--deep);
 #hud-course { position: fixed; top: max(14px, env(safe-area-inset-top)); right: 14px; font: 700 22px/1 'Barlow Condensed', sans-serif; text-shadow: 0 1px 6px rgba(0,0,0,.6); pointer-events: none; }
 #controls { position: fixed; left: 0; right: 0; bottom: max(14px, env(safe-area-inset-bottom)); display: flex; justify-content: space-between; align-items: flex-end; padding: 0 14px; pointer-events: none; }
 #controls .group { display: flex; gap: 10px; align-items: flex-end; pointer-events: auto; }
-button { font: 600 16px Barlow, sans-serif; color: var(--foam); background: rgba(12, 28, 42, 0.62); border: 2px solid rgba(244, 247, 246, 0.35); border-radius: 14px; min-width: 56px; min-height: 56px; padding: 0 14px; cursor: pointer; backdrop-filter: blur(6px); }
-#btn-photo { position: fixed; right: 14px; top: 50%; transform: translateY(-50%); display: flex; align-items: center; gap: 9px; } /* on its own, so that it stays when flying puts the rowing buttons away */
-#btn-photo[hidden], body:has(#intro:not([hidden])) #btn-photo, body:has(#loading:not([hidden])) #btn-photo, body:has(#finish:not([hidden])) #btn-photo { display: none; }
-button:focus-visible { outline: 3px solid var(--orange); outline-offset: 2px; }
-button.on { border-color: var(--orange); background: rgba(232, 80, 31, 0.3); }
 #btn-stroke { width: 112px; height: 112px; border-radius: 50%; background: var(--orange); border: 0; font: 700 22px 'Barlow Condensed', sans-serif; box-shadow: 0 6px 20px rgba(0,0,0,.35); }
 #btn-stroke:active { transform: scale(0.95); }
-.small { min-height: 44px; font-size: 14px; white-space: nowrap; padding: 0 11px; }
-.card { position: fixed; inset: 0; display: grid; place-items: center; background: radial-gradient(circle at 50% 30%, rgba(16, 41, 61, 0.25), rgba(8, 20, 32, 0.72)); padding: 20px; }
-.card[hidden] { display: none; }
-.tag { max-width: 440px; width: 100%; background: var(--foam); color: var(--ink); border-radius: 18px; padding: 26px 24px 22px; box-shadow: 0 20px 60px rgba(0,0,0,.5); position: relative; }
-.tag h1 { margin: 0 0 4px; font: 700 48px/1 'Barlow Condensed', sans-serif; color: var(--deep); }
-.tag p { margin: 6px 0 12px; }
-.tag dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; margin: 14px 0 18px; font-size: 15px; }
-.tag dt { font-weight: 600; color: var(--orange); white-space: nowrap; }
-.tag dd { margin: 0; }
-.tag button { width: 100%; background: var(--orange); border: 0; font: 700 22px 'Barlow Condensed', sans-serif; color: #fff; }
-.tag .fine { font-size: 13px; opacity: 0.7; margin-top: 12px; }
-#loading .tag { text-align: center; }
-#load-status { font: 600 18px Barlow, sans-serif; }
 #finish-time { font: 700 72px/1 'Barlow Condensed', sans-serif; color: var(--orange); }
-.tag { max-height: calc(100vh - 40px); overflow-y: auto; }
 #intro h2 { margin: 14px 0 6px; font: 700 15px Barlow, sans-serif; letter-spacing: .06em; text-transform: uppercase; color: var(--orange); }
 #intro .chips { display: flex; flex-wrap: wrap; gap: 6px; }
 #intro .chips button { width: auto; min-height: 40px; background: #fff; color: var(--ink); border: 2px solid #cfd0c8; font: 600 15px Barlow, sans-serif; border-radius: 10px; padding: 0 12px; backdrop-filter: none; }
@@ -57,11 +38,6 @@ button.on { border-color: var(--orange); background: rgba(232, 80, 31, 0.3); }
 #session .tgt b { font: 700 20px 'Barlow Condensed', sans-serif; padding: 0 6px; border-radius: 6px; }
 #session .low b { background: #2f6fd6; } #session .ok b { background: #2e9d5a; } #session .high b { background: var(--orange); }
 #session .next { font-size: 13px; opacity: .75; margin-top: 4px; }
-#callout { position: fixed; left: 50%; top: 22%; transform: translate(-50%, -8px); opacity: 0; pointer-events: none; transition: opacity .3s, transform .3s; font: 700 34px 'Barlow Condensed', sans-serif; color: #fff; text-shadow: 0 2px 10px rgba(0,0,0,.6); white-space: nowrap; }
-#newer { position: fixed; left: 50%; top: 22%; transform: translateX(-50%); z-index: 41; width: min(400px, calc(100vw - 32px)); padding: 16px 18px; border-radius: 12px; background: rgba(12, 28, 42, .94); }
-#newer p { margin: 0 0 12px; font-size: 17px; } #newer div { display: flex; flex-wrap: wrap; gap: 10px; }
-#callout.on { opacity: 1; transform: translate(-50%, 0); }
-#callout.low { color: #ffb38f; } #callout.high { color: #9fd3ff; } #callout.good { color: #a6f0b4; }
 #intro .opts input[type=text] { width: 130px; font: 600 16px Barlow, sans-serif; padding: 6px; border: 2px solid #cfd0c8; border-radius: 8px; }
 #intro .hint, #summary .note { font-size: 14px; opacity: .8; margin: 4px 0 6px; }
 #session-menu .custom-edit { background: #efece2; border-radius: 10px; padding: 8px 10px; margin: 6px 0; }
@@ -112,11 +88,8 @@ body.in-race #hud-course { display: none; } body.in-race #session { display: non
 #summary th:first-child, #summary td:first-child { text-align: left; }
 #summary .tot { font: 700 30px 'Barlow Condensed', sans-serif; color: var(--orange); }
 @media (max-width: 600px) { .stat { min-width: 62px; padding: 5px 9px; } .stat b { font-size: 23px; } #hud-course { top: auto; bottom: 150px; right: 14px; } }
-#problem { position: fixed; left: 8px; right: 8px; top: 90px; max-height: 45vh; overflow: auto; z-index: 2000; background: rgba(20,10,10,.88); color: #fdd; font: 11px/1.35 monospace; padding: 10px; border-radius: 8px; white-space: pre-wrap; }
-#fps { position: fixed; left: 8px; bottom: 8px; z-index: 1500; background: rgba(0,0,0,.6); color: #fff; font: 12px/1.3 monospace; padding: 4px 8px; border-radius: 6px; pointer-events: none; max-width: 70vw; }
-#fps pre { white-space: pre-wrap; margin: 0 0 6px; font: inherit; pointer-events: auto; user-select: text; -webkit-user-select: text; } #fps button { pointer-events: auto; margin: 0 0 6px; padding: 10px 16px; font: inherit; }
-@media (max-width: 600px) { #race { top: calc(max(10px, env(safe-area-inset-top)) + 62px); left: 12px; right: 12px; width: auto; } #callout { top: 27%; } #btn-stroke { width: 88px; height: 88px; } #controls { padding: 0 10px; gap: 6px; } #controls .group { gap: 6px; } .small { padding: 0 8px; min-width: 48px; font-size: 13px; } }
-@media (max-height: 460px) { #btn-stroke { width: 84px; height: 84px; } .stat b { font-size: 22px; } .stat { min-width: 58px; padding: 5px 9px; } #race .place b { font-size: 30px; } #callout { top: 30%; font-size: 28px; } }
+@media (max-width: 600px) { #race { top: calc(max(10px, env(safe-area-inset-top)) + 62px); left: 12px; right: 12px; width: auto; } #btn-stroke { width: 88px; height: 88px; } #controls { padding: 0 10px; gap: 6px; } #controls .group { gap: 6px; } .small { padding: 0 8px; min-width: 48px; font-size: 13px; } }
+@media (max-height: 460px) { #btn-stroke { width: 84px; height: 84px; } .stat b { font-size: 22px; } .stat { min-width: 58px; padding: 5px 9px; } #race .place b { font-size: 30px; } }
 </style>
 </head>
 <body>
@@ -141,7 +114,7 @@ body.in-race #hud-course { display: none; } body.in-race #session { display: non
     <button id="btn-stroke">ROW</button>
   </div>
 </div>
-<div id="loading" class="card"><div class="tag"><h1>Scilly Gigs</h1><p id="load-status">Loading…</p></div></div>
+<div id="loading" class="card"><div class="tag"><h1>Scilly Gigs</h1><p id="load-status">Loading…</p><a id="skip-to-fly" class="wide" href="./explore.html">I just want to fly around!</a></div></div>
 <div id="intro" class="card racing" hidden>
   <div class="tag">
     <h1>Scilly Gigs</h1>
@@ -149,19 +122,7 @@ body.in-race #hud-course { display: none; } body.in-race #session { display: non
     <div id="mode"><button type="button" data-mode="race" aria-pressed="true">Race</button><button type="button" data-mode="train" aria-pressed="false">Train</button></div>
     <div id="session-menu"></div>
     <div id="race-menu"></div>
-    <details class="credits"><summary>Maps and credits</summary>
-      <p>Not for navigation.</p>
-      <p>Land heights: © Environment Agency copyright and/or database right 2023. All rights reserved. <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/">Open Government Licence v3.0</a>.</p>
-      <p>Foreshore: contains OS data © Crown copyright and database right 2026. Open Government Licence v3.0.</p>
-      <p>Shallows: data courtesy of the Southwest Regional Coastal Monitoring Programme, © Teignbridge District Council. Open Government Licence v3.0.</p>
-      <p>Tide: <a href="https://doi.org/10.17882/109129">TICON-4</a>, Hart-Davis and others (2025), <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>
-      <p>Harbour and deeper water: contains United Kingdom Hydrographic Office data © Crown copyright and database right (<a href="https://seabed.admiralty.co.uk/">ADMIRALTY Seabed Mapping Service</a>), adapted.</p>
-      <p>Seabed between those surveys: <a href="https://doi.org/10.12770/ff3aff8a-cff1-44a3-a2c8-1910bf109f85">EMODnet Bathymetry Consortium (2022), EMODnet Digital Bathymetry</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, adapted.</p>
-      <p>Quays, rocks, buoys, buildings, hedges and land use: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, ODbL.</p>
-      <p>Live weather and waves: British Crown copyright 2023-2025, the <a href="https://registry.opendata.aws/met-office-nws-wave/">Met Office</a>, licensed under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>, adapted.</p>
-      <p>Ground colour: contains modified Copernicus Sentinel data. Listed buildings: © Historic England, Open Government Licence v3.0.</p>
-      <p><a href="https://github.com/andymantell/exercise-machine-games/blob/main/docs/assets.md">Everything else, and where it came from</a></p>
-    </details>
+    <details class="credits"></details>
     <div class="go"><button id="start">Shove off</button><button id="intro-connect" class="small">Connect a machine</button><button id="just-fly">I just want to fly around!</button></div>
   </div>
 </div>

@@ -1,7 +1,15 @@
 // The page's address holds the game as it stands, so that a copied one brings the same view back, here or for someone else (Andy, 2026-12-29).
 // What the switches mean, and which are left out: docs/debug-tools.md, "The address".
 
-// The switches written here. Any other that the page was opened with stays as it was.
+// The switches: they come from ?a=b, or from #a=b as some hosts keep only the hash.
+export function readSwitches({ search, hash }) {
+  const q = new URLSearchParams(search);
+  for (const [k, v] of new URLSearchParams(hash.slice(1))) if (!q.has(k)) q.set(k, v);
+  return q;
+}
+
+// The switches written here, by the rowing and by the explorer: one list, as people go from the one to the other and what only the first knows is not to trail along.
+// Any other that the page was opened with stays as it was.
 const OWN = ['go', 'row', 'mode', 'race', 'year', 'gig', 'level', 'others', 'true', 'seed', 'sea', 'tide', 'date', 'time', 'lifeboats', 'session', 'nowarm', 'steady', 'int', 'age',
   'around', 'scene', 'at', 'story', 'height', 'fly', 'pace', 'panel', 'cam', 'auto', 'near'];
 const REST = 250, LONG = 2000; // ms: how often it is looked at; and between two writes while something goes on changing, as browsers allow only so many
