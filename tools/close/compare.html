@@ -1,0 +1,10 @@
+<!doctype html><script type="module">
+import * as T from 'three'; import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js'; import {MeshoptDecoder} from 'three/examples/jsm/libs/meshopt_decoder.module.js';
+const L=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), q=new URLSearchParams(location.search), names=q.get('n').split(',');
+const W=300,H=220, r=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true}); r.setSize(W*4,H*names.length); r.setClearColor(0x9fc0dd); r.toneMapping=T.ACESFilmicToneMapping; document.body.style.margin=0; document.body.append(r.domElement); r.setScissorTest(true); r.autoClear=false;
+const s=new T.Scene(); s.add(new T.HemisphereLight(0xcfe4ff,0x8a7f6a,2.2)); const d=new T.DirectionalLight(0xfff0dd,2.5); d.position.set(.4,1,.6); s.add(d);
+let y=names.length-1; for(const n of names){ const B=new T.Box3(); const m=[]; for(const e of ['','-lite']){ try{m.push((await L.loadAsync('/models/close/'+n+e+'.glb')).scene)}catch(x){m.push(new T.Group())} }
+ B.setFromObject(m[0]); const c=B.getCenter(new T.Vector3()), R=B.getSize(new T.Vector3()).length()/2;
+ let k=0; for(const a of [0.9,0.9+Math.PI]) for(const o of m){ s.add(o); const cam=new T.PerspectiveCamera(28,W/H,.01,500); const D=R/Math.tan(14*Math.PI/180)*.95; cam.position.set(c.x+Math.cos(a)*D*.95,c.y+D*.18,c.z+Math.sin(a)*D*.95); cam.lookAt(c); r.setViewport(k*W,y*H,W,H); r.setScissor(k*W,y*H,W,H); r.clear(); r.render(s,cam); s.remove(o); k++; } y--; m.forEach(o=>o.traverse(x=>{x.geometry?.dispose();x.material?.map?.dispose()})); }
+document.title='done';
+</script>

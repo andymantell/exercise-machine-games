@@ -3,6 +3,7 @@
 import { LAYER } from './textures.js';
 import { lin } from './looks.js';
 import { Frame, LOOK, Maker } from './parts.js';
+import { gutter as hang, pipe, ridge, slateEdge } from './kit.js';
 import { roofAt } from './roofs.js';
 
 const TILES = [0x8c8478, 0x6f6c69, 0x9c7552, 0x7d7668].map((c) => ({ layer: LAYER.concrete, color: lin(c) }));
@@ -19,8 +20,8 @@ function runs(L, shows) {
 }
 
 // b is a building as unpack() gives it, within(x, z) says whether a place is inside its outline, pick is 0..1 and its own.
-export function trim(mesh, b, within, pick, { tiles = TILES[Math.floor(pick * TILES.length)], board = pick * 7 % 1 < 0.65 ? LOOK.white : LOOK.lead, gutter = pick * 13 % 1 < 0.5 ? LOOK.black : LOOK.lead } = {}) {
-  const m = new Maker(mesh, 2), over = (x, z, y, own) => b.blocks.some((o) => o !== own && roofAt(o, x, z, 0) > y);
+export function trim(mesh, b, within, pick, { tiles = TILES[Math.floor(pick * TILES.length)], board = pick * 7 % 1 < 0.65 ? LOOK.white : LOOK.lead, gutter = pick * 13 % 1 < 0.5 ? LOOK.black : LOOK.lead, slate = null } = {}, level = 2) {
+  const m = new Maker(mesh, level), fine = level > 2, over = (x, z, y, own) => b.blocks.some((o) => o !== own && roofAt(o, x, z, 0) > y);
   for (const k of b.blocks) {
     if (k.roof === 0) continue;
     const a = k.a + (k.turn * Math.PI) / 2, odd = k.turn % 2 === 1, hl = (odd ? k.w : k.l) / 2, hw = (odd ? k.l : k.w) / 2, H = k.ridge - k.eave, c = Math.cos(a), s = Math.sin(a);
@@ -30,6 +31,7 @@ export function trim(mesh, b, within, pick, { tiles = TILES[Math.floor(pick * TI
       for (const [u0, u1] of seen) {
         if (u1 - u0 < 0.9) continue;
         m.box(f, u0, u1, half - 0.02, half + OVER - 0.015, low - 0.15, low - 0.012, board, { under: true });
+        if (fine) { hang(m, f, u0, u1, half + OVER - 0.015, low - 0.03, gutter); if (slate) slateEdge(m, f, u0, u1, half + OVER - 0.02, low + 0.004, slope, slate); if (u1 - u0 > 3) pipe(m, f, u1 - 0.25, half, b.foot + 0.1, low - 0.07, gutter, half + OVER + 0.04); continue; }
         m.box(f, u0, u1, half + OVER - 0.015, half + OVER + 0.09, low - 0.1, low - 0.005, gutter, { under: true });
         if (u1 - u0 > 3) m.mesh.bar(f.at(u1 - 0.25, half + 0.07, b.base), f.at(u1 - 0.25, half + 0.07, low - 0.1), 0.038, gutter, 5);
       }
@@ -47,7 +49,7 @@ export function trim(mesh, b, within, pick, { tiles = TILES[Math.floor(pick * TI
     // ridge tiles
     if (k.roof !== 3 && H > 0.3) {
       const half = hip ? Math.max(0, hl - hw) : k.roof === 4 ? L - hw / 2 : L, f = new Frame(k.x - c * half, k.z - s * half, c, s);
-      for (const [u0, u1] of half ? runs(2 * half, (u) => { const [x, , z] = f.at(u, 0, 0); return !over(x, z, k.ridge - 0.02, k); }) : []) for (const way of [1, -1]) {
+      for (const [u0, u1] of half ? runs(2 * half, (u) => { const [x, , z] = f.at(u, 0, 0); return !over(x, z, k.ridge - 0.02, k); }) : []) if (fine) ridge(m, f, u0, u1, 0, b.base + k.ridge + 0.09, slope, tiles); else for (const way of [1, -1]) {
         m.flat(f, [[u0, 0, b.base + k.ridge + 0.08], [u1, 0, b.base + k.ridge + 0.08], [u1, way * 0.16, b.base + k.ridge + 0.03 - 0.16 * slope], [u0, way * 0.16, b.base + k.ridge + 0.03 - 0.16 * slope]], [0, way, 1], tiles);
       }
     }

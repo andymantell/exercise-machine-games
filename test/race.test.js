@@ -8,7 +8,7 @@ import { Race } from '../src/race/race.js';
 import { createHull } from '../src/sea/hull.js';
 import { GIGS } from '../src/boats/gigs/index.js';
 import { Heights } from '../src/scilly/heights.js';
-import { resolve } from '../src/race/ui.js';
+import { fleetIn, resolve, trainingIn } from '../src/race/ui.js';
 import { LOWEST, conditionsFor, raceDay } from '../src/race/when.js';
 import { CONDITIONS } from '../src/sea/conditions.js';
 import { sunAt } from '../src/sea/sun.js';
@@ -157,4 +157,9 @@ test('the race year changes the gigs, and neither the day, the tide nor the sun'
 test('the menu can put out any Scillonian, and else today\'s', () => {
   assert.equal(resolve({ course: 'nut-rock', year: 1970, sea: 'light' }).ship, 'today');
   assert.equal(resolve({ course: 'nut-rock', year: 2020, sea: 'light', ship: 'scillonian-i' }).ship, 'scillonian-i');
+});
+
+test('training gigs are yours to choose but never race against you', () => {
+  const names = trainingIn(2026).map((b) => b.name); assert.deepEqual(names, ['Tearaway', 'Trenya']);
+  for (const b of trainingIn(2026)) { assert.equal(b.island, "St Mary's"); assert.ok(!fleetIn(2026).includes(b)); }
 });

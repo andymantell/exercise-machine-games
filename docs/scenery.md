@@ -9,6 +9,7 @@ It is made to be seen from a boat. Nothing here is meant to be walked round.
 |---|---|---|
 | Where buildings stand and their outline | OpenStreetMap | mapped by hand from the air; shifted to fit the laser survey (about 0.5 m) |
 | Roof shape and height | fitted to the 1 m LiDAR (`tools/scenery/blocks.py`) | measured for 2,103 buildings, half of them within 0.5 m. 397 were too small or new to measure and have a **guessed** height |
+| Glasshouses | a run of pitched glass roofs along the longer side on a low wall, more than one ridge when wide (`glazed` in `blocks.py`; `tools/scenery/glass.py` puts it on the buildings already placed) | the laser goes through glass, so 78 of 84 have **judged** heights: eaves 1.6 to 2 m, slopes of 28 degrees, after the one below Higher Town (P54, P224) |
 | Buildings that turn as they go | each wing gets its own angle (`turned` in `blocks.py`, 37 buildings); the Karma hotel's 13 wings are read off the LiDAR one by one (`wings` in `facts.json`) and its walls follow them | ridges and heights measured; small bays and porches of the mapped outline are left out at the Karma |
 | Wall and roof material, colour | `tools/scenery/facts.json` where a photograph or listing shows it | everything else is **by rule** from use, size and age, so **estimated**. Old means listed, or on the Ordnance Survey's 25 inch map of about 1906 |
 | Windows, doors | drawn by rule (`material.js`): fronts, backs, gable ends and walls joined to a neighbour are told apart from the map | **invented** pattern, except on landmarks and on the buildings in `fronts.json` (65 in Hugh Town, 19 at Higher Town on St Martin's) |
@@ -247,7 +248,7 @@ These finishes were added to `WALLS` for them:
 
 At 184 outlines the 2023 laser survey finds nothing standing (gone, newer, or very low). Glasshouses are kept, since the laser goes through glass. So are any the
 360s show. Of the rest, 45 with flat ground are left out, and 12 whose map number is later than the survey are
-drawn from 2024 (**an inference** from the number, not a known date). A swimming pool drawn as a building is left out too.
+drawn from 2024 (**an inference** from the number, not a known date). One of these, 1329040168 north of the white pavilion on Par Beach's cricket field, is left out (`made/parbeach.js`): the field is shown as in 2012, nothing stands there in the laser survey or in four photographs of 2011 to 2016, and its walls, roof and height were guesses. A swimming pool drawn as a building is left out too.
 
 Where a 360 and an earlier photograph disagreed, the roof was taken from the 360, which looks down on it, and the wall from the photograph, which is nearer. One Bryher polytunnel outline (row 2100 of `buildings.json` before this) is an open field in the 360. The café on Porthcressa has a curved
 roof with plants growing on it. Harry's Walls, one other ruin and four sunken bunkers were being drawn as roofed buildings, and are left out.
@@ -290,14 +291,16 @@ Porthcressa promenade wall, wooden steps to the beach, a run of pastel cottages 
 
 ## How the built things are drawn
 
-`stream.js` keeps the whole of Scilly in squares of 1 km at the far level, and swaps each for its 250 m squares at the plain level when a metre there is more than about a pixel
-(from 700 m to 6 km, by the screen's height and the lens). A worker builds them (`squares-worker.js`), so the frame never waits. Field walls come within 2.2 km.
+`stream.js` keeps the whole of Scilly in squares of 1 km at the far level, and swaps each for its 250 m squares when a metre there is more than about a pixel
+(from 700 m to 6 km, by the screen's height and the lens): at the light level, which leaves out what is narrower than 25 cm and draws a garden as lumps of colour, then at the plain one where 25 cm is more than a pixel. A worker builds them (`squares-worker.js`), so the frame never waits. Field walls come within 2.2 km.
 Round the eye those give way to squares of 62.5 m, in detail where 10 cm is more than a pixel.
 `addBuilding(mesh, b, level)`: 0 has no dormers, chimneys or openings read off photographs, 1 has everything known, drawn flat, and 2 is the detail: windows and doors from
 `fronts.json` stand 12 cm in from the wall (**judged**, no photograph gives the depth). A new `ctx.year` rebuilds the lot and swaps it in whole.
 A tool that takes a still must `await scenery.settle(camera)` first. The plan for more detail: [plans/scenery-detail.md](plans/scenery-detail.md).
 
 ## Buildings made by hand
+
+**Start with [building-kit.md](building-kit.md)**: the kit's parts, whole houses from a short list, and when a building should have a model of its own.
 
 `src/scenery/made/` holds buildings made part by part from photographs, by OpenStreetMap id; `addBuilding` uses them in place of the row in `buildings.json` at every level but the far one.
 `src/scenery/parts.js` is the kit: walls with real holes, windows with frames, box and bay windows, copings, gutters, quoins, railings, in a frame of metres along, out from and up a wall.
@@ -324,13 +327,18 @@ occlusion with roughness and metal. The colours and shapes are read from one pho
 |---|---|
 | `kit.py` | shapes (boxes, beams, tubes, panes, tyres, sheets), the `Paint` tools surfaces are written with, baking, and a quick picture |
 | `looks.py` | the surfaces by name: boat paint, rust, galvanising, tarred boards, cement dash, roof sheets, lichen, canvas |
-| `building.py` | parts any building can use: walls of real stones on mortar, boarding, corrugated roofs |
+| `building.py` | parts any building can use: walls of real stones on mortar (`rag`: how ragged the stones' outlines are; `pointed`, `warm` and `lime` in `looks.py` colour them), boarding, corrugated roofs |
+| `house.py` | slate slopes, chimneys, sash and roof windows, for any model ([building-kit.md](building-kit.md)) |
 | `hut.py`, `sheds.py`, `boats.py`, `kayak.py`, `skip.py`, `yard.py`, `trolley.py` (the gigs' launching trolley, from Andy's photograph P784, which also gave the place it stands) | the models |
 | `toilets.py`, `campsite.py` | St Martin's campsite: the toilet block, the old sign, the small sign, the boulders along the drive |
 | `dinghies.py`, `earthcliff.py` | the beach below St Martin's campsite: a Laser with her sail up and with it rolled, a small dinghy with her sail wound round the mast, a board; the cliff of orange earth, in lengths of 10 m that do for any such shore |
 | `barn.py`, `store.py` | St Martin's: the granite barn and boarded shed by the road above the campsite; the boats, sheet and timber laid up beside the toilet block |
 | `shelter.py`, `packshed.py` | St Martin's campsite: the stone shelter with its low roof, the red hut, the bench, the end of old wall with its post and flagpole, and two lengths of low wall of rounded boulders for any field; the long boarded barn the Zetor stands in front of, and what is kept along its wall |
 | `glassshed.py`, `glasshouse.py`, `lane.py`, `k6.py` | Middle Town, St Martin's: the big boarded shed with a greenhouse and a low shop against it; the white glasshouse with a slate-roofed store and a small granite house on its end; the gatepost and the wind-spread tree by the lane; the telephone box, a K6 for every island. Whitened panes go in `NAME_wash.json` |
+| `pitch.py` (`pitch_ground.py` first, for the ground under the wicket) | The cricket field by Par Beach as in P807 (2012): white flat-roofed pavilion, green artificial wicket, goal, frame of the practice nets, green store, long bench. Places and sizes are from P807, P808 and P809 with their cameras solved anew (the photo map's own were up to 20 m out, and so was the field at first), and agree with the aerial photograph P54 and the 1 m heights to a metre or two; the nets' distance is looser, 3 m or more. The wicket lies 7 cm up, because the ground is drawn up to 8 cm off the survey and came through it. The hedge behind is let grow ragged by `RAGGED` in `plants.js`. The boats behind are `moorings.py laidpilothouse` and `laidcuddy`, the harbour's boats without their buoys. Judged: the pavilion's back, the look of its door, the nets' depth |
+| `oldstable.py` | The Old Stable by the lane near the campsite, St Martin's: brown granite rubble, old lichened pantiles, a tall white door under a long rooflight. The south and east sides are judged |
+| `slatehouse.py`, `lanestore.py` | Middle Town, St Martin's, as in 1993: the slate-roofed granite house below the lane with its red porch and green shed; the old granite store across from it, boarded and patched |
+| `longbarn.py` | Middle Town, St Martin's, as in 1993: the long slate barn beside the lane (hipped at its south end, two roof windows) and its lower wing with the whitewashed gable. `OUT=folder` bakes somewhere other than `/tmp/close`, for when two bakes run at once. The roof climbs 2.3 cm a metre southwards, as surveyed. Build a turned part square and turn it at the end (`me.transform`), not with `m.at`: `mark()` reads the wall's own directions, and turned walls came out squeezed on the pictures. Look at white walls in the game too: inside-out faces look right in Blender and black here. Judged: the garden side, the south end, the wing's south and west walls; no doors are made there as no photo shows any |
 | `tents.py` | the campsite's tents, for any campsite: old frame tents with awnings, ridge, tunnel, dome and bell tents, a striped windbreak, and camp chairs with a cool box; pure green in them takes the first colour and pure magenta the second (`TENTS` in `close.js`) |
 | `tractor.py`, `ford.py`, `bags.py`, `fergie.py`, `carts.py`, `dexta.py` | four tractors, four trailers and the campers' bags on St Martin's ([tractors.md](tractors.md)). Panes to see through go in `NAME_glass.json`, which `pack.mjs` adds as tinted glass |
 | `mule.py` | the Kawasaki Mule ambulances of the four off islands ([mule.md](mule.md)) |
@@ -340,7 +348,10 @@ occlusion with roughness and metal. The colours and shapes are read from one pho
 | `rest.mjs` | how each thing in `PLACES` lies on the 1 m ground, written to `made/rests.gen.js`. Run it after moving anything; a test says when it is out of date |
 | `pictures.py`, `pack.mjs` | the packing: `NAME.glb` in full, and `NAME-lite.glb` simplified from it to about 5,000 triangles with colours in its corners |
 | `far.mjs`, `far.py` | finds light versions far darker than their full ones (`far.mjs` opens them, `far.py` makes the small pictures, then `far.mjs FOLDER check`): one packed before `pictures.py` had been run on its bake turns black from afar. `FAR=1 LITE=n node pack.mjs FOLDER NAME` writes the light one again alone, without its panes of glass |
-| `BOARDS=1` before `pack.mjs` | for a boarded wall: the light version loses most of its boards, so the dark sheet behind takes their colour. Without it the long barn and the big shed at Middle Town were black on phones and from afar |
+| `BOARDS=1` before `pack.mjs` | for a boarded wall: the light version loses most of its boards, so the dark sheet behind takes their colour. Without it the long barn and the big shed at Middle Town were black on phones and from afar. `BOARDS=2` does it for stone walls and slates as well: with `LITE=15000` it is how the buildings of St Martin's are packed, so that doors, walls and roofs look the same from far off. `DOUBLE=1` is for one sheet of cloth seen from both sides (the dome tent) |
+| `compare.html` | every full model beside its light one, from two sides, under `npm run dev`: `/tools/close/compare.html?n=barn,toilets`. Look here after packing anything |
+| `flat.mjs`, after `flatten` in `kit.py` | the light and middle versions of a house of separate stones and slates, in place of `mid.mjs` and of the light one from `pack.mjs`: its plain shape wearing baked pictures of the stones (one picture for the light, three for the middle). Thinned from the full one, they lost most of their stones and slates. Name it in `test/close.test.js` |
+| `reflat.py` | the same plain shape and pictures for a building baked before, from its baked files, without baking it again; then `flat.mjs`. `LITE=15800` for one with many boards |
 | `mid.mjs` | `NAME-mid.glb`, for ordinary machines close to (put `LETTERS=0.012` before it for a thing with lettering, which is then kept whole): made from `NAME.glb`, up to about 16,000 triangles (more where a building will not simplify), with the same scanned surfaces in smaller pictures |
 
 To make one again: `pip install bpy`, `python fetch.py FOLDER`, then with `SCANS=FOLDER` `python yard.py cart` (add `look` for a quick picture instead), `python pictures.py /tmp/close cart`,
@@ -364,17 +375,33 @@ the boats' own lengths, so they are good to about a metre near it and several fu
 are the makers' names. The earth cliff (`CLIFF`) stands on the step in the laser survey; the photograph shows its southern 30 m, the rest is **judged** to be the same. `gone` in `trees_traced.json` takes
 away the bushes the survey's step was taken for.
 
-The **campsite's path** is as an older photograph (P957) has it, two ruts worn to sand (kind 7 in `paths.py`; a traced path marked `instead` also takes the place
-of the map's lane), and not the concrete of the 2010s; the entrance above it keeps its concrete. The hedge beside it is escallonia (`BLOOM` in `src/scenery/plants.js`), and the
-crop comes from `rows` in `gardens.json`. **Judged:** how far the crop ran to the north, and the marigolds' places. A short hedge across the path, in the
-laser survey, is left out (`GONE` in `plants.py`), since the photograph shows none. Trees younger than the survey are in `trees_traced.json`. A
-model with a wall of separate stones wants `STONES=1` for `mid.mjs`.
+The **campsite's path** is ribbed concrete all the way down to the end of the hedge round the lawn (P726, P727), where it stops at the grass. Until 29 December
+2026 the lower half was drawn as two sandy ruts beside a crop, as an older photograph (P957) has it; the project's owner chose the concrete and the hedge of the 2010s. (Kind 7
+in `paths.py`, and `rows` of crops in `gardens.json`, still draw the older look if it is wanted.) The hedge beside it is escallonia (`BLOOM` in `src/scenery/plants.js`).
+The gap in the hedge is 1.7 m, from P726 and P764 (`GREW` in `plants.py`). **Judged:** the last metre or two of the concrete.
+
+**Lanes lie level from side to side.** The laser survey takes the banks beside St Martin's concrete lanes into its cells, so a lane drawn on it leaned by up to 1 in 7.
+`tools/scilly/level_lanes.py` sets the ground under each to the height along its middle, in the 2 m and the 1 m heights, and moves the hedges, trees and walls beside it by as much.
+Run it after the terrain or the paths are made again, then `node tools/close/rest.mjs`. At the Old Stable (P730, P851) the lane's line was moved a metre to run by its wall.
+
+Trees younger than the survey are in `trees_traced.json`. A
+model with a wall of separate stones wants `STONES=1` for `mid.mjs`. The toilet block, the barn and the stone shelter are such models too.
 
 **Middle Town** is from nine photographs (P291, P390, P714, P737, P747, P754, P755, P832, P833; 2010 to 2019), the map's outlines and the laser survey's roofs. The boarded shed and the glasshouse
 are good to about 25 cm. **Judged:** the shed's north end and west side, the granite house's north end, and everything indoors. The sign on the shop is left blank, as no photograph is sharp enough to read it.
 The red tractor and blue box before the glasshouse in 2014 are left out until the tractors are gone over. The K6's sizes are the Post Office's own of 1936
 ([Post Office Electrical Engineers' Journal, vol. 29](https://www.britishtelephones.com/documents/poeej_vol_29_3_oct_1936_kiosks.pdf)); its mouldings are by eye, and its plain back is to the south here, as in the photographs.
 The tree grows by rule towards a crown of the size surveyed (`windtree`, and `windtreefar` with fewer, bigger leaves, which is packed as its light and middle versions); its kind is not known.
+
+**The slate house and the store across the lane** are as in one photograph of 1993 (P288), before the store was made into rooms; the house's south side is from P370 and P752 and the store's north
+gable from P751. The front of the store agrees with the map and the laser survey to about 10 cm, the house to about 30. **Judged:** the house's west end and what plants hide, the store's back and its
+chimney's height. The garden wall and the plants beside it and across the lane are placed from P288 by eye (`middletown` in `gardens.json`), with the bank's fuchsia and agapanthus from P833 of the 2010s; what kinds the shrubs
+are is a guess. Today's tall hedges there are left out (`GONE` in `plants.py`).
+Runs laid by hand from photographs are in `HAND` there: the hedge up to the Old Stable's corner (P730) and the tall one across the lane from it (P851).
+
+**Masonry.** Stones were too dark, too alike and set in black joints. The cause was the pictures: thousands of small pieces on a black ground, whose edges bled into the joints when seen small. A wall is now unwrapped as one piece (`mark` and `unwrap` in `kit.py`), its stones are cut ragged, and its pointing is pale and nearly flush. The barn by the campsite, the toilet block, the stone shelter, the old store and the Old Stable have it. `lanewall` and `lanewall2` (`shelter.py`) are heaped boulder walls for a lane's side (P721, P730).
+
+**Concrete.** Lanes and drives of concrete meet as one surface, ribbed across; kind 10 in `paths_traced.json` is a yard with square ends, floated smooth. The grass within a stride of a made lane is short (`grass.js`).
 
 Whatever stands in `PLACES` keeps the bracken 0.5 m off, and no grass grows under it: it is worn short for 1.6 m round (`stands`, painted into the grass's picture of heights).
 
@@ -456,3 +483,7 @@ Farther off, granite is drawn by `granite()` in `src/scenery/ground.js`: near pa
 way, upright on cliffs and crossing on tops. The pattern is **made up**; the colours, the dark foot, the golden lichen and the turf on ledges above about 20 m follow
 the photographs of Round Island and St Helen's. Boulders come in four shapes. Cobble beaches are round stones (`cobbles()`) within about 50 m. Which way a face lies
 is read from the mesh, not from screen derivatives of world position, which are too coarse 6 km from the map's middle and speckle.
+
+**Fields lower than the tide.** Both camping fields on St Martin's lie at 1.9 to 2.5 m, under a spring high water, behind dunes the sea does not cross. The sea is drawn wherever the
+land is lower than it, so `src/scenery/index.js` lays a `water_mask` sheet just over the water there (`dry`: x and z from, x and z to). Other hollows behind dunes need a row each,
+on ground above any tide all round.

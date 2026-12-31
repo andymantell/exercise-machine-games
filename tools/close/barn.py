@@ -10,7 +10,7 @@ def barn():
     m = Model('barn'); r = random.Random(4); W = lambda x, y, along, out, seed: Wall(m, (x, y, 0), along, out, seed)
     # ---- the front: s runs from the near corner to the shed
     f = W(0, 0, (0, 1, 0), (1, 0, 0), 5); D0, D1, BEAM = 3.72, 6.16, 1.68
-    f.blocks(size=(0.75, 0.42), cell=0.06, small=1.25, flush=0.017, proud=(0.013, 0.027), outline=[(0, LOW), (LONG, LOW), (LONG, EAVE), (0, EAVE)], holes=[(1.68, 2.27, 0.9, 1.6), (D0, D1, LOW, BEAM), (3.82, 5.94, BEAM, EAVE), (2.27, LONG, BEAM, BEAM + 0.1)], ends=(-1,))
+    f.blocks(size=(0.68, 0.34), cell=0.055, small=1.3, joint=0.014, flush=0.016, proud=(0.004, 0.016), rag=0.75, outline=[(0, LOW), (LONG, LOW), (LONG, EAVE), (0, EAVE)], holes=[(1.68, 2.27, 0.9, 1.6), (D0, D1, LOW, BEAM), (3.82, 5.94, BEAM, EAVE), (2.27, LONG, BEAM, BEAM + 0.1)], ends=(-1,))
     f.plate([(1.68, 0.86), (2.27, 0.86), (2.27, 0.91), (1.68, 0.91)], -0.2, 0.012, 'cement', 0.006); f.plate([(1.68, 0.9), (2.27, 0.9), (2.27, 1.6), (1.68, 1.6)], -0.25, -0.2, 'dark', 0)
     f.light(1.70, 2.25, 0.915, 1.59, 0.055, 'black', -0.03, 0.06, None); f.light(1.76, 2.19, 0.975, 1.53, 0.035, 'oldwhite', -0.045, 0.035, 'blind')
     # the beam over the doors, a weathered plank along the wall and on to the shed
@@ -34,9 +34,9 @@ def barn():
     S = (RIDGE - EAVE) / (DEEP / 2); top = lambda s: RIDGE - 0.02 - S * abs(s); O0, O1 = -1.4, -0.72
     for wall, holes in ((W(-DEEP / 2, 0, (1, 0, 0), (0, -1, 0), 8), True), (W(-DEEP / 2, LONG, (-1, 0, 0), (0, 1, 0), 9), False)):
         H = DEEP / 2
-        if holes: wall.blocks(small=1.2, flush=0.017, proud=(0.013, 0.027), outline=[(-H, LOW), (H, LOW), (H, EAVE - 0.02), (0, top(0)), (-H, EAVE - 0.02)], holes=[(O0, O1, 2.31, 3.92)], ends=(-1, 1)); wall.plate([(O0, 2.31), (O1, 2.31), (O1, 3.92), (O0, 3.92)], -0.2, -0.13, 'ply', 0); wall.plate([(O0 - 0.03, 2.25), (O1 + 0.03, 2.25), (O1 + 0.03, 2.31), (O0 - 0.03, 2.31)], -0.2, 0.05, 'slate', 0.006)
-        else: wall.blocks(small=1.2, flush=0.017, proud=(0.013, 0.027), outline=[(-H, 2.6), (H, 2.6), (H, EAVE - 0.02), (0, top(0)), (-H, EAVE - 0.02)])
-    b = W(-DEEP, 0, (0, -1, 0), (-1, 0, 0), 10); b.blocks(small=1.2, flush=0.017, proud=(0.013, 0.027), outline=[(-LONG, LOW), (0, LOW), (0, EAVE), (-LONG, EAVE)], ends=(-1, 1))
+        if holes: wall.blocks(size=(0.6, 0.32), cell=0.06, small=1.25, joint=0.014, flush=0.016, proud=(0.004, 0.016), rag=0.75, outline=[(-H, LOW), (H, LOW), (H, EAVE - 0.02), (0, top(0)), (-H, EAVE - 0.02)], holes=[(O0, O1, 2.31, 3.92)], ends=(-1, 1)); wall.plate([(O0, 2.31), (O1, 2.31), (O1, 3.92), (O0, 3.92)], -0.2, -0.13, 'ply', 0); wall.plate([(O0 - 0.03, 2.25), (O1 + 0.03, 2.25), (O1 + 0.03, 2.31), (O0 - 0.03, 2.31)], -0.2, 0.05, 'slate', 0.006)
+        else: wall.blocks(size=(0.6, 0.32), cell=0.06, small=1.25, joint=0.014, flush=0.016, proud=(0.004, 0.016), rag=0.75, outline=[(-H, 2.6), (H, 2.6), (H, EAVE - 0.02), (0, top(0)), (-H, EAVE - 0.02)])
+    b = W(-DEEP, 0, (0, -1, 0), (-1, 0, 0), 10); b.blocks(size=(0.6, 0.32), cell=0.06, small=1.25, joint=0.014, flush=0.016, proud=(0.004, 0.016), rag=0.75, outline=[(-LONG, LOW), (0, LOW), (0, EAVE), (-LONG, EAVE)], ends=(-1, 1))
     # ---- the roof: brown tiles between two cement copings
     for q in (1, -1):
         d = V((q * DEEP / 2, 0, EAVE - RIDGE)).normalized(); n = V((-q * d.z, 0, abs(d.x))).normalized(); o = V((-DEEP / 2, 0, RIDGE)); long = math.hypot(DEEP / 2, RIDGE - EAVE); C0, C1 = 0.36, LONG - 0.24
@@ -95,21 +95,16 @@ def barn():
     for a in (-0.06, 0.36): m.turned([(-0.02, 0.05), (-0.025, 0.1), (0.0, 0.115), (0.025, 0.1), (0.02, 0.05)], T(a, 0.07, -0.05), (0, 1, 0), 'rubber', 20)
     m.tube([T(-0.08, 0.07, -0.05), T(0.38, 0.07, -0.05)], 0.01, 'rust', 8)
 
-    def stone(p):  # big rough stones, golden brown to grey, paler where lichen has them
-        g = L.granite(p); o = L.own(p); bed = pointing(p); coarse = p.noise(34, 7, 0.8); c = p.mix(0.45, g[0], (0.43, 0.395, 0.33))
-        c = p.mix(p.ramp(p.m('FRACT', p.m('MULTIPLY', o, 5.1)), 0.35, 0.95), p.mix(1.0, c, (1.0, 1.0, 0.99), 'MULTIPLY'), p.mix(1.0, c, (1.1, 0.98, 0.78), 'MULTIPLY')); c = p.mix(p.ramp(p.m('FRACT', p.m('MULTIPLY', o, 11.7)), 0.72, 0.9), c, p.mix(1.0, c, (0.62, 0.6, 0.58), 'MULTIPLY'))
-        c = p.mix(p.m('MULTIPLY', p.ramp(coarse, 0.3, 0.62), 0.45), p.mix(1.0, c, (0.62, 0.59, 0.55), 'MULTIPLY'), c); smear = p.ramp(p.m('ADD', p.nook(0.05), p.m('MULTIPLY', p.noise(11, 7, 0.75, shift=3), 0.5)), 0.42, 0.62)  # the pointing smeared over the stones' edges
-        return p.mix(p.m('MULTIPLY', smear, 0.85), c, bed[0]), 0.95, 0.0, p.m('ADD', g[3], p.m('MULTIPLY', coarse, 0.02))
+    bed = L.lime((0.4, 0.375, 0.32)); stone = L.pointed(L.warm((0.37, 0.35, 0.3), (0.43, 0.37, 0.28), 0.2), bed, 0.36)  # rough stones, golden brown to grey (P729)
     def tile(p):  # concrete tiles, dark red-brown gone browner in the weather, grit and white specks on them
         o = L.own(p); run = p.noise(3, 7, 0.7, (1, 1, 0.5)); c = p.mix(p.ramp(o, 0.1, 0.9), (0.075, 0.036, 0.031), (0.1, 0.048, 0.039)); c = p.mix(p.m('MULTIPLY', p.ramp(run, 0.4, 0.75), 0.55), c, (0.06, 0.042, 0.036)); s = p.ramp(p.m('ADD', p.noise(38, 6, 0.75), p.m('MULTIPLY', p.noise(1.4, 3), 0.4)), 0.88, 0.93); c = p.mix(p.m('MULTIPLY', s, 0.7), c, (0.4, 0.4, 0.36)); return p.mix(L.grime(p, 0.6), c, (0.02, 0.018, 0.014)), p.lerp(run, 0.62, 0.85), 0.0, p.m('MULTIPLY', p.noise(160, 3), 0.0012)
     def ridge(p): c = tile(p); g = p.ramp(p.noise(14, 9, 0.75), 0.4, 0.56); return p.mix(g, c[0], (0.17, 0.15, 0.125)), 0.92, 0.0, p.m('ADD', c[3], p.m('MULTIPLY', g, 0.004))
-    def coping(p):  # cement, floated smooth, orange lichen and moss towards the ridge
-        n = p.noise(3, 8, 0.7); far = p.ramp(p.m('ADD', p.noise(5, 9, 0.75), p.m('MULTIPLY', p.m('SUBTRACT', p.sep[2], 4.6), 0.3)), 0.5, 0.66); l = L.lichen(p); c = p.mix(n, (0.27, 0.265, 0.245), (0.42, 0.41, 0.38)); s = p.ramp(p.noise(28, 8, 0.78), 0.6, 0.68); c = p.mix(p.m('MULTIPLY', s, 0.5), c, (0.13, 0.125, 0.105)); c = p.mix(p.m('MULTIPLY', p.ramp(p.noise(6, 9, 0.78, shift=5), 0.45, 0.7), 0.55), c, (0.12, 0.115, 0.09)); return p.mix(p.m('MULTIPLY', far, 0.75), c, l[0]), 0.94, 0.0, p.m('ADD', p.m('MULTIPLY', p.noise(45, 5), 0.005), p.m('MULTIPLY', far, 0.006))
+    def coping(p):  # grey cement floated on by hand, rough and stained, lichen in rounds, orange lichen and moss towards the ridge
+        n = p.noise(3, 8, 0.7); far = p.ramp(p.m('ADD', p.noise(5, 9, 0.75), p.m('MULTIPLY', p.m('SUBTRACT', p.sep[2], 4.6), 0.3)), 0.5, 0.66); l = L.lichen(p); c = p.mix(n, (0.19, 0.185, 0.165), (0.32, 0.31, 0.28)); s = p.ramp(p.noise(28, 8, 0.78), 0.55, 0.64); c = p.mix(p.m('MULTIPLY', s, 0.7), c, (0.11, 0.105, 0.085)); r_ = p.ramp(p.noise(13, 9, 0.8, shift=12), 0.56, 0.62); c = p.mix(p.m('MULTIPLY', r_, 0.7), c, (0.40, 0.40, 0.35)); c = p.mix(p.m('MULTIPLY', p.ramp(p.noise(6, 9, 0.78, shift=5), 0.45, 0.7), 0.55), c, (0.12, 0.115, 0.09)); return p.mix(p.m('MULTIPLY', far, 0.75), c, l[0]), 0.94, 0.0, p.m('ADD', p.m('MULTIPLY', p.noise(45, 5), 0.012), p.m('MULTIPLY', far, 0.006))
     def pebbly(p): c = coping(p); g = p.noise(55, 4, 0.7); return p.mix(p.ramp(g, 0.38, 0.6), (0.13, 0.12, 0.1), c[0]), 0.96, 0.0, p.m('MULTIPLY', g, 0.02)
-    def pointing(p): g = L.mortar(p); return p.mix(0.72, g[0], (0.41, 0.395, 0.36)), *g[1:]
     def new(p): g = p.noise(30, 5, 0.7, (1, 1, 0.05)); return p.mix(L.grime(p, 0.4), p.mix(g, (0.42, 0.25, 0.12), (0.58, 0.4, 0.22)), (0.1, 0.07, 0.045)), 0.8, 0.0, p.m('MULTIPLY', g, 0.0012)
     clear = lambda a, b: lambda p: (p.mix(p.ramp(p.noise(2.2, 5, 0.6), 0.35, 0.7), a, b), p.lerp(p.noise(6, 6), 0.04, 0.16), 0.0, 0.0)
-    return m.done({'granite': stone, 'mortar': pointing, 'tile': tile, 'ridge': ridge, 'coping': coping, 'pebbly': pebbly, 'cement': L.band, 'slate': L.dullblack, 'ply': new, 'new': new, 'grey': L.silver(0.92), 'pale': L.silver(1.25), 'plank': L.silver(0.72), 'timber': L.timber, 'black': L.dullblack, 'tar': L.black, 'dark': L.black, 'oldwhite': L.gloss((0.34, 0.34, 0.31), 0.6, 0.2, 0.8, (0.16, 0.13, 0.1), 0.5), 'glass': clear((0.02, 0.025, 0.028), (0.06, 0.07, 0.075)), 'pane': clear((0.012, 0.012, 0.012), (0.035, 0.03, 0.026)), 'blind': clear((0.12, 0.14, 0.15), (0.2, 0.22, 0.23)),
+    return m.done({'granite': stone, 'mortar': bed, 'tile': tile, 'ridge': ridge, 'coping': coping, 'pebbly': pebbly, 'cement': L.band, 'slate': L.dullblack, 'ply': new, 'new': new, 'grey': L.silver(0.92), 'pale': L.silver(1.25), 'plank': L.silver(0.72), 'timber': L.timber, 'black': L.dullblack, 'tar': L.black, 'dark': L.black, 'oldwhite': L.gloss((0.34, 0.34, 0.31), 0.6, 0.2, 0.8, (0.16, 0.13, 0.1), 0.5), 'glass': clear((0.02, 0.025, 0.028), (0.06, 0.07, 0.075)), 'pane': clear((0.012, 0.012, 0.012), (0.035, 0.03, 0.026)), 'blind': clear((0.12, 0.14, 0.15), (0.2, 0.22, 0.23)),
                    'rust': L.rust, 'galv': L.galv, 'zinc': lambda p: (lambda g: (p.mix(0.55, g[0], (0.07, 0.078, 0.08)), 0.6, 0.35, g[3]))(L.zinc(p)), 'sheeting': L.sheeting((0.12, 0.115, 0.105), (0.24, 0.23, 0.21), 0.0), 'trim': L.sheeting((0.12, 0.115, 0.105), (0.24, 0.23, 0.21), 0.0), 'bolt': L.galv, 'rafter': L.timber, 'paper': L.gloss((0.62, 0.61, 0.52), 0.5, 0.2, 0.3), 'ink': L.black, 'rubber': L.rubber})
 
 if __name__ == '__main__':

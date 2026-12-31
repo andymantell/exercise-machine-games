@@ -226,11 +226,13 @@ def looks():
         'red': flat((0.55, 0.02, 0.025), 0.7), 'red2': g((0.5, 0.03, 0.025), 0.25, 0.2, 0.05, (0.3, 0.1, 0.08), 0.4), 'coral': g((0.72, 0.06, 0.06), 0.2, 0.12, 0.04, (0.5, 0.2, 0.18), 0.4), 'orange': g((0.75, 0.13, 0.015), 0.2, 0.1, 0.03, (0.5, 0.2, 0.1), 0.45), 'tape': flat((0.7, 0.7, 0.68), 0.5), 'navy': flat((0.015, 0.02, 0.12), 0.7), 'marks': flat((0.75, 0.75, 0.75), 0.6), 'frame': flat((0.5, 0.5, 0.5), 0.4)}
 
 if __name__ == '__main__':
-    kind = sys.argv[1]; m = KINDS[kind](); LONG = m.L; o = m.done(looks()); print(kind, 'triangles', sum(len(p.vertices) - 2 for p in o.data.polygons))
+    kind = sys.argv[1]; ashore = kind.startswith('laid')  # laidpilothouse, laidcuddy: the same boats without a buoy, laid up on land by src/scenery/close.js
+    if ashore: Boat.moored = lambda *a, **k: None; kind = kind[4:]
+    m = KINDS[kind](); LONG = m.L; o = m.done(looks()); o.name = f'laid{kind}' if ashore else o.name; print(kind, 'triangles', sum(len(p.vertices) - 2 for p in o.data.polygons))
     if 'look' in sys.argv:
         l = max(LONG, 6 if kind != 'sloop' else 9.8); bpy.ops.mesh.primitive_plane_add(size=0.01)
         for n, eye, to, lens in (('a', (l * 1.25, l * 0.95, l * 0.42), (LONG / 2 + 0.4, 0, 0.7), 38), ('b', (-l * 0.65, -l * 0.95, l * 0.5), (LONG / 2, 0, 0.6), 38)): picture(o, f'/tmp/s/{o.name}_{n}.png', eye, to, lens, 900, 560, 8)
     else:
         bake(o, int(os.environ.get('SIZE', 2048)))
-        if kind == 'drawnpunt': sys.exit()  # it stands where src/scenery/close.js puts it, her stern at 0
+        if ashore or kind == 'drawnpunt': sys.exit()  # it stands where src/scenery/close.js puts it, her stern at 0
         o.matrix_world = Matrix.Rotation(-math.pi / 2, 4, 'Z') @ Matrix.Translation((-LONG / 2, 0, 0)); bpy.ops.export_scene.gltf(filepath=f'/tmp/close/{o.name}.glb', use_selection=True, export_yup=True, export_image_format='AUTO', export_tangents=False)

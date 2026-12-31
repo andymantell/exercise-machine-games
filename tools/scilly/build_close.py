@@ -26,7 +26,8 @@ PATCH = 256    # m
 LEAST = 400    # m2 of rock or steep ground for a square to be worth it
 FEW = 30       # m2 of rock showing, which is enough by itself: one good boulder
 STEEP = 0.7    # rise over run
-EARTH = [[(2154, -5884), (2165, -5862), (2165, -5840), (2168, -5822), (2171, -5812)]]   # the east end of Campsite beach, St Martin's
+EARTH = [[(2154, -5884), (2165, -5862), (2165, -5840), (2168, -5822), (2171, -5812)],   # the east end of Campsite beach, St Martin's
+         [(1816, -6162), (1846, -6163)]]   # the bank across the lane from the Old Stable there: turf, ferns and bushes (P730, P851)
 SEA = -1.9     # m: at and below this the 1 m survey may be showing waves; the game's 2 m map takes over, fully 0.8 m above it
 
 

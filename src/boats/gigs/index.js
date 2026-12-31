@@ -4,7 +4,7 @@
 // and beam and in the paint she wore that year. Beside the schema's fields:
 //   service                           the years she was on Scilly, so not Newquay's years (1953 to 1963) of the old gigs
 //   look: { pins?, fender? }          fittings that differ (build.js)
-//   visitor: true                     not one of Scilly's: the player can choose her, the islands' own field never has her
+//   training: true                    a club's training gig: the player can choose her, the islands' own field never has her
 //   livery.colours                    hull, bottom, band (the top plank), strake (the rubbing strake under it), rail,
 //                                     inside, thwart, rudder, rudderEdge?, blade, tip? (of the blade); paint.js says what each covers
 //   livery.boot                       how far the bottom paint comes up above the waterline, metres
@@ -238,23 +238,23 @@ export const GIGS = [
     ],
     sources: [PORTHS, CPGA], estimated: ['service to 1938', 'dims', 'liveries (as she stands in the museum)'],
   }),
-  // Visitors, from Andy's photographs of them off Scilly. Nothing else about either was found: neither is in the results of the 2019 or 2026 championships.
+  // St Mary's training gigs (Andy's finding), painted from Andy's photographs of them. Neither is in any championship results posted for 2008 to 2026.
   gig({
-    id: 'tearaway', name: 'Tearaway', visitor: true, look: { fender: false },
-    service: [{ from: 2011, to: null, role: 'visiting' }],
+    id: 'tearaway', name: 'Tearaway', training: true, island: "St Mary's", look: { fender: false },
+    service: [{ from: 2011, to: null, role: 'training' }],
     liveries: [
       { from: 2011, to: null, boot: 0, colours: { hull: '#2a74cc', bottom: '#2a74cc', band: '#f1f1ee', rail: '#f1f1ee', strake: '#f1f1ee', head: '#f1f1ee', blade: '#f2f2ee', tip: '#c9382b' }, name: { text: 'TEARAWAY', colour: '#f2f2ec', face: 'italic', height: 0.2, from: 0.55 }, photos: ['one of Andy\'s own, not in the repo'] },
     ],
     estimated: ['service', 'the paint below the water', 'her shape (taken as the standard one)'],
-    notes: 'Her club, builder and year were not found.',
+    notes: 'A St Mary\'s training gig. Her builder and year were not found.',
   }),
   gig({
-    id: 'trenya', name: 'Trenya', visitor: true, look: { fender: false },
-    service: [{ from: 2011, to: null, role: 'visiting' }],
+    id: 'trenya', name: 'Trenya', training: true, island: "St Mary's", look: { fender: false },
+    service: [{ from: 2011, to: null, role: 'training' }],
     liveries: [
       { from: 2011, to: null, boot: 0, colours: { hull: '#46aeb0', bottom: '#46aeb0', band: '#f1f1ee', rail: '#f1f1ee', strake: '#5b2f6e', rudderEdge: '#f1f1ee', head: '#f1f1ee' }, name: block('TRENYA', '#f0eef4', { height: 0.2, stroke: 0.8, gap: 1.5, from: 0.75 }), photos: ['one of Andy\'s own, not in the repo'] },
     ],
     estimated: ['service', 'the paint below the water', 'her shape (taken as the standard one)'],
-    notes: 'Her club, builder and year were not found.',
+    notes: 'A St Mary\'s training gig. Her builder and year were not found.',
   }),
 ];
