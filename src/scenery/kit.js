@@ -382,6 +382,14 @@ export function tub(m, f, u, o, y, size = 0.42, look = CLAY[0]) {
   const r = size / 2, h = size * 0.82; turned(m, f, u, o, [[r * 0.68, y], [r * 0.7, y + 0.01], [r * 0.9, y + h - size * 0.17], [r, y + h - size * 0.165], [r, y + h - 0.01], [r * 0.97, y + h], [r * 0.88, y + h]], look, { sides: m.level > 2 ? 18 : 8, hole: r * 0.88 });
 }
 
+// One stone of a wall as seen from in front: a pillow with its own uneven outline, so that a boulder wall need not have backs to its stones. At o, its face standing `out`; about 60 triangles close to, 18 from further off (P1507).
+export function faced(m, f, u0, u1, o, y0, y1, out, seed, look) {
+  const n = m.level > 2 ? 11 : 6, rings = m.level > 2 ? [[1, -0.6], [0.93, 0.35], [0.7, 0.85]] : [[1, -0.4], [0.72, 0.8]], cu = (u0 + u1) / 2, cy = (y0 + y1) / 2, w = (u1 - u0) / 2, h = (y1 - y0) / 2;
+  const P = (i, [k, d]) => { const a = ((i % n) / n) * 6.2832 + 0.35, c = Math.cos(a), s = Math.sin(a), r = 1 / (Math.abs(c) ** 5 + Math.abs(s) ** 5) ** 0.2, q = k * r * (0.97 + 0.07 * Math.sin(a * 2 + seed * 1.7) + 0.05 * Math.sin(a * 5 + seed)); return f.at(cu + c * q * w, o + out * (d + 0.25 * Math.sin(a * 3 + seed * 2.3 + k * 4) * (1 - k * 0.6)), cy + s * q * h); };
+  for (let j = 1; j < rings.length; j++) for (let i = 0; i < n; i++) m.mesh.poly([P(i, rings[j - 1]), P(i + 1, rings[j - 1]), P(i + 1, rings[j]), P(i, rings[j])], look);
+  const tip = f.at(cu + 0.2 * w * Math.sin(seed), o + out, cy + 0.2 * h * Math.cos(seed * 1.3)); for (let i = 0; i < n; i++) m.mesh.poly([P(i, rings.at(-1)), P(i + 1, rings.at(-1)), tip], look);
+}
+
 // One of the boulders a wall is laid of: rounded underneath as well as above, its middle at u, o, y in a frame. [long, wide, high]
 export function cobble(m, f, u, o, y, [l, w, h], turn, seed, skin) {
   const [x, , z] = f.at(u, o, 0), U = m.level > 2 ? 10 : 7, V = m.level > 2 ? 6 : 4, c = Math.cos(turn), k = Math.sin(turn), P = (i, j) => { const a = ((i % U) / U) * 6.2832, b = -1.25 + (j / V) * 2.65, q = 1 + 0.1 * Math.sin(a * 2 + seed * 1.7) + 0.08 * Math.sin(a * 3 + b * 3 + seed), r = Math.cos(b) ** 0.55 * q, p = Math.cos(a) * r * l / 2, v = Math.sin(a) * r * w / 2; return [x + c * p - k * v, y + (h / 2) * Math.sin(b) * (j === V ? 1 : q), z + k * p + c * v]; };
