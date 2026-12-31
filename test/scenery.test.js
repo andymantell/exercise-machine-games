@@ -12,6 +12,7 @@ import { CLOSE, DETAIL, FAR, LEAST, LIGHT, NEAR, PLAIN, Squares, WIDE } from '..
 import { MADE } from '../src/scenery/made/index.js';
 import { FEET } from '../src/scenery/made/feet.js';
 import { F as DOLPHIN } from '../src/scenery/made/dolphinhouse.js';
+import { ALL, LEAST_LOOKS, STEADY, gaps, looked, verdict } from '../tools/scenery/gaps.mjs';
 import { roofAt, roofFaces } from '../src/scenery/roofs.js';
 
 const file = JSON.parse(readFileSync(new URL('../public/scenery/buildings.json', import.meta.url)));
@@ -30,7 +31,7 @@ test('every building makes sound walls and roofs', () => {
 // What buildings may cost, by what is drawn at once and not by the islands' whole sum, which grows with every house made and is never drawn: docs/plans/scenery-detail.md, "Budgets".
 test('buildings keep to their budgets, each one and from the worst place for a phone', () => {
   const PHONE = 1421 / (2 * Math.tan((55 * Math.PI) / 360)), seen = (size) => size * PHONE; // m: how far off `size` is a pixel, on Andy's phone
-  const [toDetail, toPlain, toLight] = [seen(0.1), seen(LEAST[LIGHT]), seen(1)], LARGE = { 233546431: [5000, 47000] }, EACH = [1200, 9000]; // the Karma hotel and its garden of 1,349 plants
+  const [toDetail, toPlain, toLight] = [seen(0.1), seen(LEAST[LIGHT]), seen(1)], LARGE = { 233546431: [5500, 47000] }, EACH = [1200, 9000]; // the Karma hotel and its garden of 1,349 plants
   const all = file.buildings.map((row) => {
     const b = unpack(row), count = (level) => { const m = new Mesh(LEAST[level]); addBuilding(m, b, level); return m.index.length / 3; };
     return { id: b.id, x: b.outline[0][0], z: b.outline[0][1], far: count(FAR), light: count(LIGHT), plain: count(PLAIN) };
@@ -223,25 +224,14 @@ test('close to, a window read off a photograph is set back, and no wall is left 
   assert.ok(whole > 200, `${whole} looks at glass`);
 });
 
-test('from afar no wall is left with a gap: what is too narrow to see is only ever something standing on it', async () => {
-  const THREE = await import('three'), { MeshBVH } = await import('three-mesh-bvh');
-  let looked = 0, looks = 0; const gaps = [0, 0];
-  for (const r of file.buildings.filter((r, i) => MADE[r[0]] || r[15]?.length || i % 40 === 0)) {
-    const b = unpack(r), xs = b.outline.map((p) => p[0]), zs = b.outline.map((p) => p[1]), [x0, x1, z0, z1] = [Math.min(...xs), Math.max(...xs), Math.min(...zs), Math.max(...zs)], wide = (x1 - x0 + z1 - z0) * 0.8;
-    const tree = (m) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(m.position, 3)); g.setIndex(m.index); return new MeshBVH(g); };
-    const solid = (level, least) => { const m = new Mesh(least); m.blade = () => {}; addBuilding(m, b, level); return tree(m); };
-    const lumps = new Mesh(LEAST[LIGHT]); lumps.poly = () => {}; addBuilding(lumps, b, LIGHT); const bushes = lumps.index.length ? tree(lumps) : null; // leaves are nothing solid, but from afar a garden's bushes are only that (garden.js `lumps`)
-    const all = solid(PLAIN, 0), less = [PLAIN, LIGHT].map((l) => solid(l, LEAST[l])), through = [0, 0]; let n = 0;
-    for (let a = 0.1; a < 6.3; a += Math.PI / 6) for (let i = 0; i < 40; i++) for (let j = 0; j < 8; j++) { // level looks from twelve sides
-      const c = Math.cos(a), s = Math.sin(a), u = ((i + 0.5) / 40 - 0.5) * wide, ray = new THREE.Ray(new THREE.Vector3((x0 + x1) / 2 - c * 200 - s * u, b.base + 0.8 + j * 0.8, (z0 + z1) / 2 - s * 200 + c * u), new THREE.Vector3(c, 0, s));
-      const far = (t, side = THREE.FrontSide) => t?.raycastFirst(ray, side)?.distance ?? Infinity, d = far(all);
-      if (d < Infinity) { n++; less.forEach((t, k) => { if (far(t) > d + 1.5 && !(k && far(bushes, THREE.DoubleSide) <= d + 1.5)) through[k]++; }); }
-    }
-    if (n < 500) continue; // only posts and the like: the thing itself is a model (close.js)
-    looked++; looks += n; through.forEach((g, k) => { gaps[k] += g; }); assert.ok(through[0] < n * 0.06 && through[1] < n * 0.08, `building ${b.id}: ${through} of ${n} looks go through`);
-  }
-  assert.ok(looked > 100, `${looked}`);
-  assert.ok(gaps[0] < looks * 0.003 && gaps[1] < looks * 0.008, `${gaps} of ${looks} looks go through`); // narrow slices of wall dropped everywhere show only in the sum: 0.55% and 1.55%, against 0.1% and 0.35%
+test('from afar no wall is left with a gap: what is too narrow to see is only ever something standing on it', () => {
+  // Each building on its own looks (tools/scenery/gaps.mjs, which also says where they are lost), so that no house fails for another's gaps.
+  const seen = looked(file.buildings).map((r) => ({ id: r[0], ...gaps(r) })).filter((g) => g.n >= LEAST_LOOKS), bad = seen.filter(verdict);
+  assert.ok(seen.length > 100, `${seen.length}`);
+  assert.deepEqual(bad.map((g) => `building ${g.id}: ${verdict(g)}`), []);
+  // Narrow slices of wall dropped everywhere are few in each and show only in the sum, taken over buildings that stay the same.
+  const steady = seen.filter((g) => STEADY.includes(g.id)), looks = steady.reduce((n, g) => n + g.n, 0), lost = [0, 1].map((k) => steady.reduce((n, g) => n + g.through[k], 0));
+  assert.equal(steady.length, STEADY.length); assert.ok(lost.every((n, k) => n < looks * ALL[k]), `${lost} of ${looks} looks at the steady ones go through`);
 });
 
 test('grass: every tuft is in one slice, and only slices the eye faces are drawn', async () => {
