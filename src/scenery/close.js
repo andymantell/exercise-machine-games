@@ -51,6 +51,9 @@ const LAP = 7.6, CLIFF = Object.values(EARTHCLIFFS).flatMap((line) => { const n 
 // Boats laid up along the hedge at the end of the cricket field by Par Beach, in the order P807 (2012) has them, on the grass with their bows to the field, two under green netting at the near end left out; the yellow one by the north wall and the one beyond the pavilion are off the aerial photograph P54 (2016): name, the stern of each, which way it points, its length, its paint or its cover's, how far it is chocked up, its size.
 const PARKED = [['cloaked', 3034.68, -5308.30, -0.62, 6.2, 0x7ba4d8, -0.1, 1.5], ['cloaked', 3033.41, -5310.29, -0.68, 6.4, 0x1f5fd0, -0.1, 1.62], ['laidpilothouse', 3032.15, -5313.73, -0.5, 4.9, 0xf0efe9, 0.25, 0.8], ['trailer', 3030.61, -5316.80, -0.55, 4.2], ['laidcuddy', 3030.02, -5320.75, -0.5, 5.2, 0x1c2740, 0.35, 1.15],
   ['cloaked', 3024.00, -5328.32, -0.35, 3.4, 0x6f7f92, 0, 0.8], ['clinker', 3066.7, -5377.9, -0.44, 3.5, undefined, 0, 0.72], ['cloaked', 3003.3, -5357.6, -0.8, 5.5, 0x1f8ae0, 0, 1.28]];
+// By the Flying Boat slip at New Grimsby: inflatables and a kayak along the foot of the trunks and at the slip's head (P1228), more beside the yard (P1210), two paddle boards under the boulders (P1222). The stern of each, as in LAID.
+const FLYING_BOATS = [['inflatable', -1079.66, -4966.92, 0.44, 2.3], ['inflatable', -1080.27, -4964.85, 0.22, 2.3], ['kayak', -1081.23, -4963.89, 0.79, 3.4, 0x5fd02c], ['inflatable', -1081.73, -4961.00, 0.29, 2.3], ['inflatable', -1082.10, -4956.12, -0.89, 2.3], ['inflatable', -1082.65, -4952.28, 2.41, 2.3, 0x3c5a44],
+  ['inflatable', -1068.89, -4974.62, 0.59, 2.3], ['kayak', -1061.75, -4973.15, 0.22, 3.4, 0x39b3ad], ['inflatable', -1059.27, -4971.19, 0.04, 2.3], ['inflatable', -1056.81, -4970.49, 0.44, 2.3], ['board', -1063.52, -5002.47, 1.96, 3.2, 0xc8323a], ['board', -1064.63, -4999.56, 2.03, 3.2, 0xf0efe9]];
 const BLUE = 0x2272b4, ORANGE = 0xee7a3c, RED = 0xd4574e, PALE = 0xf2ece0, RUSTY = 0xa07a62;
 const GEAR = [ // fishing gear behind the boats, solved from the same photograph: name, x, z, which way it points, how far off the ground, its size, its colour
   ['block', 2996.3, -5248.95, 0.12], ['block', 2996.25, -5248.28, 0.16, -0.08], ['block', 2996.05, -5247.58, 0.14, -0.05], ['block', 2997.35, -5247.75, 0.95, -0.12, 1, RUSTY], ['block', 2997.98, -5246.87, 0.95, -0.12, 1, RUSTY],
@@ -140,6 +143,7 @@ export const PLACES = [
   ...TENDERS.map(([x, z, turn]) => ({ name: 'tender', turn, long: 3, pale: 0.35, x: x - Math.cos(turn) * 1.5, z: z - Math.sin(turn) * 1.5 })),
   ...[...LAID, ...PARKED].map(([name, x, z, turn, long, dye, up, size]) => ({ name, x, z, turn, long, dye, pale: 0.35, ...(name === 'drawnpunt' ? { size: long / 4.25 } : {}), ...(size && { up, size }) })),
   ...BEACHED.map(([name, x, z, turn, long, dye]) => ({ name, turn, long, dye, pale: 0.35, x: x - Math.cos(turn) * long / 2, z: z - Math.sin(turn) * long / 2 })),
+  ...FLYING_BOATS.map(([name, x, z, turn, long, tint]) => ({ name, x, z, turn, long, ...(name === 'inflatable' ? { drab: tint ?? 0xc4c6c4 } : { tint, dye: tint, pale: 0.35 }) })),
   ...CLIFF,
   { name: 'lumber', x: 1951.0, z: -6026.4, turn: 1.2 }, { name: 'groundsheet', x: 1954.6, z: -6034.1, turn: 0.5, size: 1.35 }, { name: 'kayak', tint: 0x4f8fd8, x: 1966.0, z: -6030.2, turn: 0.4, long: 3.4 },
   { name: 'trough', x: 1947.4, z: -6035.3, turn: 1.9, size: 0.55, tint: 0x2f9a74, pale: 0.9 }, { name: 'buoy', x: 1946.7, z: -6037.1, turn: 0.4, size: 0.5, tint: 0xff5a1e, pale: 1 }, { name: 'can', x: 1945.5, z: -6036.2, turn: 0.9, size: 0.6, tint: 0xd8342a, pale: 0.9 }, { name: 'can', x: 1946.5, z: -6035.6, turn: 2.1, size: 0.6, tint: 0x2f9a4a, pale: 0.9 }, { name: 'coil', x: 1946.8, z: -6034.4, turn: 0.2, size: 1.1 },
@@ -275,6 +279,14 @@ function painted(m, hex, second = 0) {
   return m;
 }
 
+// One whose own colours are not wanted: their light and shade, on this paint instead.
+function drab(m, hex) {
+  const old = m.onBeforeCompile, uDrab = { value: new THREE.Color(hex) }, was = m.customProgramCacheKey();
+  m.customProgramCacheKey = () => `drab ${was}`;
+  m.onBeforeCompile = (s, r) => { old.call(m, s, r); s.uniforms.uDrab = uDrab; s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 uDrab;').replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb = max( diffuseColor.r, max( diffuseColor.g, diffuseColor.b ) ) * uDrab;'); };
+  return m;
+}
+
 export async function createClose(ctx, heightAt) {
   const group = new THREE.Group(), loader = new GLTFLoader(), files = new Map(); group.name = 'close';
   loader.setMeshoptDecoder(MeshoptDecoder);
@@ -286,8 +298,8 @@ export async function createClose(ctx, heightAt) {
     return files.get(name);
   };
   const lit = new Map(), glowing = (m) => { if (!lit.has(m)) { const g = mirror(m.clone(), ctx.env); g.emissive.setRGB(1, 0.86, 0.62); g.emissiveIntensity = 0; lit.set(m, g); } return lit.get(m); };
-  const tints = new Map(), dyed = (m, { tint, pale, dye, trim }) => { const k = `${m.uuid} ${tint} ${pale} ${dye} ${trim}`; if (!tints.has(k)) { const d = mirror(m.clone(), ctx.env, pale); if (tint !== undefined) d.color.multiply(new THREE.Color(tint)); if (dye !== undefined) painted(d, dye, trim); tints.set(k, d); } return tints.get(k); }; // one white model in many colours
-  const place = (scene, matrix, p) => { const o = p.bend ? bend(scene, p) : scene.clone(); if (p.tint !== undefined || p.pale) o.traverse((k) => { if (k.isMesh) k.material = dyed(k.material, p); }); if (p.lit) o.traverse((k) => { if (k.isMesh && k.material.name === 'glass') k.material = glowing(k.material); }); o.matrix.copy(matrix); o.matrixAutoUpdate = false; o.updateMatrixWorld(true); o.traverse((k) => { k.matrixAutoUpdate = false; }); o.updateMatrixWorld = () => {}; group.add(o); return o; };
+  const tints = new Map(), dyed = (m, { tint, pale, dye, trim, drab: grey }) => { const k = `${m.uuid} ${tint} ${pale} ${dye} ${trim} ${grey}`; if (!tints.has(k)) { const d = mirror(m.clone(), ctx.env, pale); if (tint !== undefined) d.color.multiply(new THREE.Color(tint)); if (dye !== undefined) painted(d, dye, trim); if (grey !== undefined) drab(d, grey); tints.set(k, d); } return tints.get(k); }; // one white model in many colours
+  const place = (scene, matrix, p) => { const o = p.bend ? bend(scene, p) : scene.clone(); if (p.tint !== undefined || p.pale || p.drab) o.traverse((k) => { if (k.isMesh) k.material = dyed(k.material, p); }); if (p.lit) o.traverse((k) => { if (k.isMesh && k.material.name === 'glass') k.material = glowing(k.material); }); o.matrix.copy(matrix); o.matrixAutoUpdate = false; o.updateMatrixWorld(true); o.traverse((k) => { k.matrixAutoUpdate = false; }); o.updateMatrixWorld = () => {}; group.add(o); return o; };
   const one = async (p) => {
     const rest = RESTS[restKey(p)], matrix = rest ? new THREE.Matrix4().fromArray(rest) : lay(p, heightAt);
     try { const s = await load(`${p.name}-lite`), lite = place(s, matrix, p); return { ...p, matrix, box: p.bend ? lite.children.reduce((b, m) => b.union(m.geometry.boundingBox), new THREE.Box3()) : new THREE.Box3().setFromObject(s), lite, mid: null, full: null, asked: {} }; } catch (e) { console.warn(`${p.name}: no model, so it is left out`, e); return null; } // the game goes on without it
