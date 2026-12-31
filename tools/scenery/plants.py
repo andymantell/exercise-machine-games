@@ -58,6 +58,8 @@ cell = lambda a, x, z: a[np.clip((z - Z0).astype(int), 0, N - 1), np.clip((x - X
 runs, lines, found, metres = [], [], [], 0
 for f in features["lines"]:
     kind = f["tags"].get("barrier")
+    if f.get("id") in ("w1337986836", "w1337986837"):  # walls lost in bushes that hang over the beach below St Martin's campsite (P1021): drawn as those
+        continue
     if f.get("id") in ("w992434227", "w992434228"):  # made by hand, src/scenery/made/townbeach.js
         continue
     if kind not in ("hedge", "wall") and f["tags"].get("natural") != "tree_row":
@@ -171,4 +173,24 @@ for p in traced:  # and those a photograph shows are not there
 later = np.array([t for p in traced for t in p["trees"]])
 at = ((later[:, 1] - Z0).astype(int), (later[:, 0] - X0).astype(int))
 rows.append(np.column_stack([later[:, 0] * 2, later[:, 1] * 2, ground[at], later[:, 2] * 10, later[:, 3] * 10, later[:, 4]]))
-np.concatenate(rows).round().astype("<i2").tofile(f"{OUT}/trees.bin")
+rows = np.concatenate(rows)
+# Bushes that hang out over a cliff of earth are seen above the beach, but grow from its edge: they are set back on to it, as tall as their tops say.
+for line in json.loads(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../src/scenery/made/earthcliffs.gen.js")).read().split("default ")[1].rstrip(";\n")).values():
+    line = np.array(line)
+    way = np.gradient(line[:, :2], axis=0)
+    way /= np.hypot(*way.T)[:, None]
+    taken, stay = [], np.ones(len(rows), bool)
+    for t in np.flatnonzero((np.abs(rows[:, 0] / 2 - line[:, 0].mean()) < 200) & (np.abs(rows[:, 1] / 2 - line[:, 1].mean()) < 200)):
+        x, z, foot, high, crown = rows[t, :5] / [2, 2, 10, 10, 10]
+        k = np.hypot(x - line[:, 0], z - line[:, 1]).argmin()
+        sea = (z - line[k, 1]) * way[k, 0] - (x - line[k, 0]) * way[k, 1]
+        if not (0 < k < len(line) - 1 and -1.8 < sea < 7):
+            continue
+        x, z = line[k, 0] + way[k, 1] * 1.8, line[k, 1] - way[k, 0] * 1.8
+        high = foot + high - line[k, 3]
+        stay[t] = high > 1 and all(np.hypot(x - a, z - b) > 1.8 for a, b in taken)
+        if stay[t]:
+            taken.append((x, z))
+            rows[t, :5] = np.array([x, z, line[k, 3], high, min(crown, max(1.3, high * 0.65))]) * [2, 2, 10, 10, 10]
+    rows = rows[stay]
+rows.round().astype("<i2").tofile(f"{OUT}/trees.bin")
