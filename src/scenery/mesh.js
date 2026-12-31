@@ -12,7 +12,7 @@ export class Mesh {
   // whole: it is a slice of a wall or roof, or glass in one, so without it there would be a gap; kept however narrow.
   // A flat polygon (convex, anticlockwise seen from outside). uv is a function of the point, or found from the slope.
   poly(points, { color, layer, uv, face = [0, 0], open = 0, seed = 0, door = 0, whole = false }) {
-    if (this.least && !whole && narrow(points) < this.least) return;
+    if (this.least && !whole) { const [w, size] = narrow(points); if (w < this.least && !(w > SLIM && size > LARGE)) return; }
     const [a, b] = points;
     let n = null;
     for (let i = 2; i < points.length && !n; i++) n = normal(a, points[i - 1], points[i]) ?? normal(b, points[i - 1], points[i]);
@@ -89,7 +89,10 @@ export class Mesh {
   }
 }
 
-// How wide a flat face is across its narrowest: its area over its greatest length.
+// A long strip shows however slim: the edge of a roof is 10 cm high and 7 m long, and without it there is a slot under the slates.
+const SLIM = 0.08, LARGE = 0.24; // m and m2
+
+// How wide a flat face is across its narrowest, which is its area over its greatest length; and its area.
 function narrow(p) {
   let x = 0, y = 0, z = 0, long = 0;
   for (let i = 0; i < p.length; i++) {
@@ -97,7 +100,7 @@ function narrow(p) {
     if (i < 2) continue;
     const n = cross(p[i - 1].map((v, k) => v - p[0][k]), p[i].map((v, k) => v - p[0][k])); x += n[0]; y += n[1]; z += n[2];
   }
-  return long ? Math.hypot(x, y, z) / 2 / long : 0;
+  const area = Math.hypot(x, y, z) / 2; return [long ? area / long : 0, area];
 }
 const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 const unit = (a) => { const l = Math.hypot(...a) || 1; return a.map((v) => v / l); };
