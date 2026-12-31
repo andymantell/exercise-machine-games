@@ -36,6 +36,10 @@ export class Frame {
 
 const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 
+const apart = (a, b) => Math.hypot(...a.color.map((v, i) => v - b.color[i]));
+// A door from afar, as a number for `openings` in material.js: 20 a plank one, 21 glass in its upper half, 22 glass nearly to its foot; 4 more where its frame is nearer the leaf's colour than white.
+export const farDoor = (kind, leaf, frame) => 20 + ({ half: 1, farm: 1, twin: 1, glazed: 2 }[kind] ?? 0) + (frame?.color && apart(frame, leaf) < apart(frame, LOOK.white) ? 4 : 0);
+
 export class Maker {
   constructor(mesh, level) { this.mesh = mesh; this.level = level; }
 
@@ -96,7 +100,10 @@ export class Maker {
     const own = typeof style === 'object', lights = own ? style.split.length + 1 : typeof style === 'number' ? style : { cross: 2, pair: 2, tall: 1, one: 1, door: 2 }[style], bar = style === 'cross' || style === 'tall' ? y0 + (y1 - y0) * 0.6 : 0;
     const pane = (kind, door) => ({ ...GLASS, whole: true, open: kind, door, seed: style === 'door' ? kit.HALL : paneSeed(u0, y0), face: [u1 - u0, y1 - y0], uv: (p) => [(p[0] - f.x) * f.t[0] + (p[2] - f.z) * f.t[1] - u0, p[1] - y0] });
     const quad = [[u0, o, y0], [u1, o, y0], [u1, o, y1], [u0, o, y1]];
-    if (this.level < 2) { this.flat(f, quad, [0, 1, 0], pane(PAINTED, (bar ? 10 : 0) + lights)); return; }
+    if (this.level < 2) { // in its own paint, which the vertex colour carries
+      const leaf = style === 'door' && (more.paint ?? kit.doorPaint(f, u0, y0));
+      this.flat(f, quad, [0, 1, 0], { ...pane(PAINTED, leaf ? farDoor(more.leaf, leaf, frame) : (bar ? 10 : 0) + lights), color: (leaf || look).color }); return;
+    }
     this.flat(f, quad, [0, 1, 0], pane(PANE, style === 'door' ? 1 : 0));
     const w = frame, t = o + 0.05, b = (a, c, y, z, q = t) => this.box(f, a, c, o, q, y, z, look, { under: y > y0 });
     b(u0, u1, y0, y0 + w); b(u0, u1, y1 - w, y1); b(u0, u0 + w, y0 + w, y1 - w); b(u1 - w, u1, y0 + w, y1 - w);

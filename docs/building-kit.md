@@ -18,6 +18,7 @@ Andy (2026-12-29): use the kit, as this has to reach 1,500 buildings and more; k
 `addBuilding(mesh, b, level)`: 0 far off, 0.5 and 1 flat (0.5 from 340 m off on a phone: the same without what is under a pixel there, done by itself), 2 set in and framed, **3 the kit** (`FINE`, where 3.5 cm is more than a pixel: 14 to 90 m by the screen). `Maker` in `parts.js` hands
 its windows, boxes, chimneys, roofs, dormers and pipes to `kit.js` at level 3, so every building made by hand or read into `fronts.json` has them already. The walls and slates are the scanned
 ones (`scans.js`). Paint, brass, iron and clay are `open: 8` in `material.js`: smooth, with the roughness in the door byte. On phones the shapes are the same, with the light material.
+At levels 0.5 and 1 a window or door is one flat piece in its own paint (its vertex colour), with a door's glass and frame told by `farDoor` in `parts.js`.
 
 ## The parts
 
