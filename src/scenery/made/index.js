@@ -8,6 +8,7 @@ import { PARADE } from './parade.js';
 import { RIVIERA_HOUSE } from './riviera.js';
 import { SHEARWATER } from './shearwater.js';
 import { HELL_BAY } from './hellbay.js';
+import { FRAGGLE_ROCK } from './fragglerock.js';
 import { ALTAMIRA } from './altamira.js';
 import { NEAP_TIDE } from './neaptide.js';
 import { PROSPECT } from './prospect.js';
@@ -82,6 +83,7 @@ export const MADE = {
   ...BRYHER,
   ...THE_FORGE,
   ...HELL_BAY,
+  ...FRAGGLE_ROCK,
   ...PAINTED_TERRACE,
   ...CHURCH_STREET,
   ...CLAREMONT,
