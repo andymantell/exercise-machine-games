@@ -35,4 +35,4 @@ if (!touched(BASE, 'tools/scenery/own/').length) for (const file of touched(...B
   git('add', '--', BASE + n); console.log(`${file}: changed on main itself, taken into base/`);
 }
 console.log('own.mjs:', run('tools/scenery/own.mjs')); console.log('rest.mjs:', run('tools/close/rest.mjs'));
-git('add', '--', ...BUILT); git('commit', '--no-edit'); console.log(`Merged: ${words('log', '-1', '--format=%h %s')}. Now run the tests.`);
+git('add', '--', ...BUILT); git('commit', '--no-edit'); console.log(`Merged: ${words('log', '-1', '--format=%h %s')}. Push and merge: your own tests passing once is enough, another house's merge needs no second run.`);

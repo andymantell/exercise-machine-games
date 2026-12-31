@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { Heights } from '../src/scilly/heights.js';
 import { LandMesh } from '../src/scilly/mesh.js';
-import { CloseLand } from '../src/scilly/close.js';
+import { CloseLand, workers } from '../src/scilly/close.js';
 import { BED, CAST, MAT, WEED, fitBlocks } from '../src/scilly/blocks.js';
 import shores from '../src/scilly/shores.js';
 import { carver } from '../src/scilly/carve.js';
@@ -135,4 +135,11 @@ test("beside Lower Town Quay the sand is clean to the north and green weed grows
   for (const [x, z] of [[1424, -6200.5], [1434, -6195], [1455, -6190]]) assert.equal(near(f.big, x, z, 2) + near(f.small, x, z, 2), 0, `a stone at ${x} ${z}`);
   assert.ok(near(f.big, 1448.4, -6190.3, 0.5) === 1, 'the one boulder there');
   assert.ok(near(f.weed, 1444, -6182, 2, green) > 150); assert.equal(near(f.weed, 1444, -6193, 2, green), 0);
+});
+
+test('several workers share the squares out, and one that fails is noticed', () => {
+  const asked = [[], [], []]; let n = 0; const made = [], pool = workers(3, () => { const i = n++, w = { works: true, ask: (what) => { asked[i].push(what); return Promise.resolve(what); } }; made.push(w); return w; });
+  for (let k = 0; k < 7; k++) pool.ask(k);
+  assert.deepEqual(asked, [[0, 3, 6], [1, 4], [2, 5]]); assert.equal(pool.n, 3); assert.equal(pool.works, true);
+  made[1].works = false; assert.equal(pool.works, false);
 });
