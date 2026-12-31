@@ -43,5 +43,7 @@
   {"from": "The Flying Boat houses, Tresco (P1210, P1563): no trees before the granite row", "gone": {"line": [[-1083.42, -4913.78], [-1086.48, -4907.43]], "within": 0.7}},
  {"from": "Neap Tide and The Tides (P1154): no big bush before the end wall by the road; the low hedge, shrubs and palm there are in src/scenery/made/neaptide.js", "gone": {"line": [[799, -618.5], [799.1, -618.5]], "within": 1.2}, "trees": []},
  {"from": "Neap Tide and The Tides (P1154): no big bush before the end wall by the road; the low hedge, shrubs and palm there are in src/scenery/made/neaptide.js", "gone": {"line": [[799, -618.5], [799.1, -618.5]], "within": 1.2}, "trees": []},
- {"from": "Peacehaven, St Mary's (P1513): the two old cabbage palms before it are made with the house, so the trees the survey has there go", "gone": {"line": [[2219.5, -2226.5], [2219.5, -2224], [2217.5, -2222], [2221.5, -2223]], "within": 3.6}, "trees": []}
+ {"from": "Peacehaven, St Mary's (P1513): the two old cabbage palms before it are made with the house, so the trees the survey has there go", "gone": {"line": [[2219.5, -2226.5], [2219.5, -2224], [2217.5, -2222], [2221.5, -2223]], "within": 3.6}, "trees": []},
+    {"from": "The granite row beside Endeavour, Tresco (P1255, P1563): the bushes the survey has before its doors, on its bank and at its south end are made with the house (src/scenery/made/graniterow.js)", "gone": {"line": [[-1089.5, -4900.5], [-1092.5, -4895.5], [-1094.5, -4885.5], [-1091.5, -4883.5]], "within": 1.6}, "trees": []},
+    {"from": "The granite row beside Endeavour, Tresco (P1255, P1563): the big bushes on its bank, made with the house", "gone": {"line": [[-1105.5, -4892.5], [-1103.5, -4889.5]], "within": 1.2}, "trees": []}
 ]}
