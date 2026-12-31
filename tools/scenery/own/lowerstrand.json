@@ -13,7 +13,7 @@
     {"floor": 4.48, "ring": [["C", 7.8, -0.5], ["C", 11.6, -0.5], ["C", 11.6, 1.4], ["C", 7.8, 1.4]], "for": "the pavement"},
     {"floor": 4.46, "ring": [["C", 11.6, -0.5], ["C", 15.4, -0.5], ["C", 15.4, 1.4], ["C", 11.6, 1.4]], "for": "the pavement"}],
   "ground": [
-    {"for": "the road from the kerb to the green, tar and concrete right across (P192, P320), so that no grass comes up along it", "kind": "paved", "colour": [0.24, 0.23, 0.215], "ring": [["A", -9, -2], ["A", 0, -2], ["A", 0, 1.4], ["C", 0, 1.4], ["C", 15.4, 1.4], ["C", 34, 1.4], ["C", 34, 9], ["C", -6, 9.5], ["A", 12, 11], ["A", 3, 16], ["A", -9, 16]]},
+    {"for": "the road from the kerb to the green, tar and concrete right across (P192, P320), so that no grass comes up along it", "kind": "paved", "colour": [0.24, 0.23, 0.215], "ring": [["A", -9, -2], ["A", 0, -3], ["C", 0, -3], ["C", 15.4, -3], ["C", 15.4, 1.4], ["C", 34, 1.4], ["C", 34, 9], ["C", -6, 9.5], ["A", 12, 11], ["A", 3, 16], ["A", -9, 16]]},
     {"for": "the lane beside the gable", "kind": "paved", "colour": [0.2, 0.19, 0.18], "ring": [["A", -4.5, -11], ["A", -0.3, -11], ["A", 0, 1], ["A", -4.5, 1]]},
     {"for": "the mown green across the road (seen in a photograph taken from it)", "kind": "grass", "colour": [0.085, 0.115, 0.03], "ring": [["A", 15, 12.5], ["C", -4, 11.5], ["C", 30, 11.5], ["C", 30, 24], ["C", -4, 24]]}
   ]}
