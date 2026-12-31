@@ -110,14 +110,14 @@ function beach(m) {
   if (fine) { const [x, y, z] = f.at(-2.75, -11.9, 11.25); m.mesh.bar([x, 9.6, z], [x, 11.3, z], 0.03, GREY, 6); const d = rear.n, a = Math.atan2(d[1], d[0]) + 0.5, t = [Math.cos(a) * 0.9, 0.43, Math.sin(a) * 0.9], q = [-Math.sin(a), 0, Math.cos(a)], w = [t[1] * q[2] - t[2] * q[1], t[2] * q[0] - t[0] * q[2], t[0] * q[1] - t[1] * q[0]], n = near ? 16 : 8, pt = (rr, i) => { const c = Math.cos((i / n) * 6.2832) * rr, s = Math.sin((i / n) * 6.2832) * rr, g = 0.1 + rr * rr * 0.5; return [x + q[0] * c + w[0] * s + t[0] * g, y + q[1] * c + w[1] * s + t[1] * g, z + q[2] * c + w[2] * s + t[2] * g]; }; const MESH = gloss(0x4c4e50, 'grey'); for (let i = 0; i < n; i++) for (const [p0, p1] of near ? [[0.02, 0.25], [0.25, 0.45]] : [[0.02, 0.45]]) { const v = [pt(p0, i), pt(p0, i + 1), pt(p1, i + 1), pt(p1, i)]; m.mesh.poly(v, MESH); m.mesh.poly(v.slice().reverse(), MESH); } }
 }
 
-// The bed by the door, walled with rough granite, which turns the corner along the next house's foot (P1420, P1125).
-const BED = [[0.37, 0.05], [0.37, 1.5], [-0.75, 2.8], [-3.0, 2.95]];
-const PLANTS = [['bush', -0.02, 0.35, 0.9, 5.15], ['bush', -0.05, 0.2, 0.65, 5.75], ['bush', -0.12, 0.6, 0.8, 5.45], ['bush', -0.05, 1.0, 0.7, 5.0], ['hebe', -0.1, 1.75, 0.9, 4.85], ['straps', 0.02, 0.85, 0.75, 5.3], ['straps', -0.15, 1.4, 0.8, 5.35], ['gazania', 0.3, 0.5, 0.3, 5.05], ['mesem', 0.08, 1.95, 0.4, 4.8], ['hebe', -0.45, 2.45, 0.95, 4.6], ['bush', -0.95, 2.85, 1.0, 4.45], ['bush', -1.35, 2.85, 0.9, 4.55], ['hebe', -1.75, 2.95, 1.05, 4.4], ['bush', -2.3, 2.95, 1.05, 4.4], ['bush', -2.75, 2.95, 0.9, 4.45], ['euonymus', -0.75, 3.1, 0.5, 4.2], ['hebe', -1.4, 3.15, 0.85, 3.95], ['bush', -2.2, 3.2, 0.9, 3.9]];
+// The bed by the door, walled with rough granite, which turns the corner along the next house's foot to its cellar door (P1420, P1125, P1410; the daisies there are in smugglersride.js).
+const BED = [[0.37, 0.05], [0.37, 1.5], [-0.75, 2.8], [-2.26, 2.15]];
+const PLANTS = [['bush', -0.02, 0.35, 0.9, 5.15], ['bush', -0.05, 0.2, 0.65, 5.75], ['bush', -0.12, 0.6, 0.8, 5.45], ['bush', -0.05, 1.0, 0.7, 5.0], ['hebe', -0.1, 1.75, 0.9, 4.85], ['straps', 0.02, 0.85, 0.75, 5.3], ['straps', -0.15, 1.4, 0.8, 5.35], ['gazania', 0.3, 0.5, 0.3, 5.05], ['mesem', 0.08, 1.95, 0.4, 4.8], ['hebe', -0.45, 2.3, 0.8, 4.7], ['mesem', -0.8, 2.2, 0.8, 4.75], ['hebe', -0.7, 2.75, 0.6, 4.3]];
 function bed(m) {
   if (m.level < 1) return; const f = F, T = 0.24;
   for (let i = 1; i < BED.length; i++) { const [a, p] = BED[i - 1], [b, q] = BED[i], A = f.at(b, q, 0), B = f.at(a, p, 0), g = new Frame(A[0], A[2], B[0] - A[0], B[2] - A[2]), long = Math.hypot(A[0] - B[0], A[2] - B[2]), y = i === 1 ? 5.17 : i === 2 ? 5.0 : 4.75, z = i === 1 ? 5.17 : i === 2 ? 5.17 : 5.0, top = [[0, y - 0.06], [long, z - 0.06]];
     ashlar(m, g, { u0: 0, u1: long, y0: 3.5, top }, { tones: BROWN, look: RUBBLE, mortar: MORTAR, high: [0.24, 0.42], long: [0.4, 0.9], seed: 30 + i, rag: 0.05, joint: 0.014, vary: 0.35 }); block(m, g, -0.02, long + 0.02, -T, 0.035, -0.08, 0, { ...GRANITE[3], color: lin(0x776b59) }, { c: 0.025, back: true, way: ([u, o, h]) => [u, o, y + ((z - y) * u) / long + h] }); }
-  m.flat(f, [[0.2, 0, 4.98], [0.2, 1.5, 4.98], [-0.8, 2.6, 4.85], [-0.8, 0, 4.98]], [0, 0, 1], of('concrete', 0x43372b)); m.flat(f, [[-0.8, 2.2, 4.85], [-0.8, 2.65, 4.85], [-3.0, 2.8, 4.65], [-3.0, 2.2, 4.65]], [0, 0, 1], of('concrete', 0x43372b));
+  m.flat(f, [[0.2, 0, 4.98], [0.2, 1.5, 4.98], [-0.8, 2.6, 4.85], [-0.8, 0, 4.98]], [0, 0, 1], of('concrete', 0x43372b)); m.flat(f, [[-0.8, 0.3, 4.98], [-0.8, 2.65, 4.85], [-2.3, 2.1, 4.85], [-2.3, 0.65, 4.98]], [0, 0, 1], of('concrete', 0x43372b));
 }
 
 // The store. Its front stands a little askew: `S` runs along it.
