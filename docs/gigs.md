@@ -37,10 +37,10 @@ The photographs are copyright and were looked at only. Nothing in the game is ta
   not known: after 2010, drawn from 2011.
 - Czar's present paint (white top plank over a navy line, leaning roman letters) is from one of Andy's photographs, undated:
   drawn from 2011, a guess.
-- **Visitors.** Tearaway and Trenya are from Andy's photographs of them off Scilly. Their clubs, builders and years were not
-  found, and neither is in the [2019](https://www.gigrower.co.uk/wp-content/uploads/2019/05/19_final_results.pdf) or
-  [2026](http://www.wpgc.uk/uploads/1/2/9/6/129648054/2026_wpgc_results.pdf) championship results. The player can choose
-  them from 2011 (a guess); they never join the islands' own field.
+- **Training gigs.** Tearaway and Trenya are St Mary's training gigs: Andy found that out on 30 December 2026, and their paint
+  is from Andy's photographs. Who built them and when is not known. Neither is in any of the
+  [championship results](https://www.wpgc.uk/past-results.html) posted for 2008 to 2026. The player can choose them from 2011
+  (a guess); they never join the islands' own field.
 - Name lettering follows the photographs in place, size, colour and kind. The roman and italic names are outlines made by
   `tools/gigs/names.py` from open typefaces, so every machine draws the same letters. Men-a-Vaur's (rounded, lower case) and
   Emperor's (uncial) are stood in for by the nearest plain letter.

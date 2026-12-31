@@ -1,0 +1,66 @@
+// The kit for houses (src/scenery/kit.js, kit-house.js): every part builds, faces outward, and stays inside its hole.
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { EXAMPLES } from '../tools/kit/examples.js';
+import { ashlar, block, door, faced, lightWall, sashBay, streetDoor, tub, window } from '../src/scenery/kit.js';
+import { TYPES, cottage, house } from '../src/scenery/kit-house.js';
+import { plant } from '../src/scenery/garden.js';
+import { Mesh } from '../src/scenery/mesh.js';
+import { Frame, Maker } from '../src/scenery/parts.js';
+
+const f = new Frame(0, 0, 1, 0), made = (build, level = 3) => { const mesh = new Mesh(), m = new Maker(mesh, level); build(m); return mesh; };
+const span = (mesh, k) => { const v = mesh.position.filter((_, i) => i % 3 === k); return [v.reduce((a, b) => Math.min(a, b)), v.reduce((a, b) => Math.max(a, b))]; };
+const sound = (mesh, what) => { assert.ok(mesh.index.length, `${what}: something is drawn`); for (const k of ['position', 'normal', 'color', 'uv', 'face', 'kind']) assert.ok(mesh[k].every(Number.isFinite), `${what}: ${k} are numbers`); };
+
+test('a block is closed and its faces look out', () => {
+  const mesh = made((m) => block(m, f, 0, 1, 0, 0.5, 0, 2, { layer: 3, color: [255, 255, 255] }, { c: 0.01, back: true })), p = (i) => mesh.position.slice(i * 3, i * 3 + 3); let volume = 0;
+  for (let i = 0; i < mesh.index.length; i += 3) { const [a, b, c] = [0, 1, 2].map((k) => p(mesh.index[i + k])); volume += (a[0] * (b[1] * c[2] - b[2] * c[1]) + a[1] * (b[2] * c[0] - b[0] * c[2]) + a[2] * (b[0] * c[1] - b[1] * c[0])) / 6; }
+  assert.ok(volume > 0.985 && volume < 1, `${volume} of 1 cubic metre`);
+});
+
+test('windows and doors of every style fill their hole and no more', () => {
+  const hole = { u0: 1, u1: 2.1, y0: 1, y1: 2.4 };
+  for (const style of ['cross', 'pair', 'tall', 'one', 3, 5, { split: [0.3, 0.7], vent: [0.7, 0, 0.7] }, { split: [], grid: [3, 4] }]) for (const make of [undefined, 'sash', 'casement']) {
+    const mesh = made((m) => window(m, f, 0, { ...hole, style, make, ajar: false })), [a, b] = span(mesh, 0), [c, d] = span(mesh, 1); sound(mesh, JSON.stringify(style));
+    assert.ok(a > 0.999 && b < 2.101 && c > 0.98 && d < 2.401, `${JSON.stringify(style)} ${make}: ${[a, b, c, d]}`); assert.ok(mesh.kind.some((v, i) => i % 4 === 1 && v === 7), 'it has glass');
+  }
+  for (const kind of ['boards', 'stable', 'panel', 'half', 'farm', 'glazed', 'garage']) for (const w of [0.7, 0.9, 1.6, 2.6]) { const mesh = made((m) => door(m, f, 0, { u0: 0, u1: w, y0: 0, y1: 2.05, kind, step: false })), [a, b] = span(mesh, 0); sound(mesh, kind); assert.ok(a > -0.001 && b < w + 0.001, `${kind} ${w}: ${a} ${b}`); }
+});
+
+test('every type and example builds at every level, and near by costs what a house may', () => {
+  for (const [name, spec] of [...Object.keys(TYPES).map((type) => [type, { type }]), ...Object.entries(EXAMPLES)]) for (const level of [0, 1, 2, 3]) {
+    const mesh = made((m) => house(m, { at: [0, 0], base: 0, ...spec }), level); sound(mesh, `${name} at ${level}`); assert.ok(mesh.index.length / 3 < [600, 600, 4000, 25000][level], `${name} at ${level}: ${mesh.index.length / 3} triangles`);
+  }
+});
+
+test('a cottage takes its height and ground from the building it stands for', () => {
+  const mesh = new Mesh(); cottage({ type: 'low', at: [10, 20] })(mesh, 1, { base: 30, foot: 28 }, Maker); const [lo, hi] = span(mesh, 1);
+  assert.equal(lo, 28); assert.ok(hi > 34 && hi < 38, `${hi}`);
+});
+
+test('a window has the same luck every time it is built', () => {
+  const a = made((m) => house(m, { ...EXAMPLES.granite })), b = made((m) => house(m, { ...EXAMPLES.granite })); assert.deepEqual(a.position, b.position); assert.deepEqual(a.color, b.color);
+});
+
+test('the parts of a street front and a garden room build at every level and keep to their place', () => {
+  const look = { layer: 3, color: [200, 200, 200] }, parts = {
+    bay: [(m) => sashBay(m, f, 0, { u0: 1, u1: 3, y0: 1, y1: 3, foot: { y: 0, look } }), [0.8, 3.2, 0, 3.2]],
+    door: [(m) => streetDoor(m, f, 0, { u0: 1, u1: 1.8, y0: 0.3, y1: 2.3, top: 2.95, paint: look }), [0.5, 2.3, 0, 3]],
+    stones: [(m) => ashlar(m, f, { u0: 0, u1: 4, y0: 0, top: [[0, 3], [4, 3]], holes: [{ u0: 1, u1: 2, y0: 1, y1: 2, style: 'tall' }] }, { look, mortar: look, tones: [look.color], rag: 0.04 }), [-0.001, 4.001, 0, 3.001]],
+    boulder: [(m) => faced(m, f, 0, 1, 0, 0, 0.6, 0.1, 3, look), [-0.12, 1.12, -0.08, 0.68]],
+    glass: [(m) => lightWall(m, f, 0, { u0: 0, u1: 4, y0: 1, y1: 3, at: [1, 2, 3], rail: 2.6, ajar: [1] }), [-0.03, 4.03, 0.86, 3.01]], tub: [(m) => tub(m, f, 0, 0, 0), [-0.22, 0.22, 0, 0.4]],
+  };
+  for (const [name, [build, box]] of Object.entries(parts)) for (const level of [0, 1, 2, 3]) {
+    const mesh = made(build, level), [a, b] = span(mesh, 0), [c, d] = span(mesh, 1); sound(mesh, `${name} at ${level}`); assert.ok(a >= box[0] && b <= box[1] && c >= box[2] - 0.001 && d <= box[3], `${name} at ${level}: ${[a, b, c, d]}`);
+  }
+});
+
+test('stones of a roughly squared wall all face outward', () => {
+  const mesh = made((m) => ashlar(m, f, { u0: 0, u1: 6, y0: 0, top: [[0, 4], [6, 4]] }, { look: { layer: 3, color: [9, 9, 9] }, mortar: { layer: 3, color: [9, 9, 9] }, tones: [[9, 9, 9]], rag: 0.05 })); for (let i = 2; i < mesh.normal.length; i += 3) assert.ok(mesh.normal[i] * f.n[1] > 0.99);
+});
+
+test('the plants and things of Chafford and Pentland House grow above their ground', () => {
+  for (const [kind, high] of [['picnic', 0.78], ['armchair', 1.07]]) { const mesh = new Mesh(); plant(mesh, [[kind, 0, 0, 10, 1.4, 0]], 2); sound(mesh, kind); const [lo, hi] = span(mesh, 1); assert.ok(lo > 9.95 && hi > 9.9 + high && hi < 10 + high, `${kind}: ${lo} ${hi}`); }
+  for (const level of [1, 2]) { const mesh = new Mesh(); plant(mesh, [['clipped', 0, 0, 10, 1, 0]], level); sound(mesh, 'clipped'); const [lo, hi] = span(mesh, 1); assert.ok(lo > 9.3 && lo < 9.8 && hi > 10.3 && hi < 10.8, `clipped: ${lo} ${hi}`); } // hung about its middle
+  for (const kind of ['teaset', 'fatsia', 'aeonium', 'geranium', 'tuft', 'darkcrown', 'plume', 'euonymus', 'rosemary', 'hebe', 'palehydrangea', 'euryops']) for (const level of [1, 2]) { const mesh = new Mesh(); plant(mesh, [[kind, 0, 0, 10, 1, 0]], level); sound(mesh, kind); const [lo, hi] = span(mesh, 1); assert.ok(lo > (/crown|plume/.test(kind) ? 9 : 9.7) && hi < 13, `${kind}: ${lo} ${hi}`); }
+});

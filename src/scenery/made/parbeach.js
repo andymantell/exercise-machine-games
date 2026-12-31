@@ -55,6 +55,12 @@ export const PAR_BEACH = {
   233771833: () => {}, // and its red hut
   233562843: () => {}, // the big boarded shed at Middle Town
   233562828: () => {}, // the glasshouse there, with the store and house on its end
+  1329040009: (mesh, level) => plant(mesh, gardens.middletown, level), // the slate house below it: here only its garden and the bank across the lane
+  233562823: (mesh, level) => plant(mesh, gardens.longbarn, level), // the long slate barn beside the lane: here only the flowers along its wall
+  1329040167: () => {}, // the newer pavilion on the cricket field: the white one of 2012 stands there instead (P807)
+  1329040168: () => {}, // nor the building mapped north of it, about 2024: nothing stands there in the laser survey or in P807, P808, P809 and P54 (2011 to 2016), and its walls, roof and height were guesses. Take this line out to have it back
+  1329040008: () => {}, // the old store across the lane
+  233561990: () => {}, // the Old Stable by the campsite lane
   233562829: (mesh, level) => plant(mesh, gardens.campsite, level), // and so is the toilet block at the campsite: here only the cabbage palm at its entrance
   1329040164: by(longShed),
   233783175: by((m) => shed(m, [2970.15, -5205.1], [2977.1, -5210.45], 2.6, { y0: 8, eave: 10.4, ridge: 11.8, looks: [WALLS.granite, WALLS.granite, WALLS.granite], cover: DARK })),

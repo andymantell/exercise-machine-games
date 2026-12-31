@@ -47,9 +47,9 @@ const BEACHED = [
 const BESIDE = [[0xe2391f, 2014.1, -5948.7, 1.7], [0x2f69ad, 2009.7, -5949.7, 1.52], [0x58b83a, 2008.4, -5950.9, 1.35], [0xf0a81c, 2002.0, -5950.7, 1.63], [0xf0a81c, 1996.2, -5952.4, 1.5], [0xf0bd1c, 2000.8, -5949.0, 1.68], [0xee7a28, 1994.6, -5953.0, 1.4], [0x8cc6ea, 1972.5, -5946.8, 1.58], [0xf4f4f0, 1970.8, -5945.0, 1.72], [0xf0bd1c, 1952.0, -5948.3, 1.5], [0xee5a28, 1950.8, -5949.9, 1.55]];
 // The orange earth cliff at the beach's east end, in lengths of 10 m along the edge in the laser survey: the foot of each, which way it runs, its ground.
 const CLIFF = [[2151.2, -5886.1, -2.356, 4.58], [2157.0, -5879.8, -2.338, 4.32], [2162.8, -5873.6, -1.925, 4.15], [2165.0, -5865.1, -1.7, 3.58], [2162.6, -5856.4, -1.566, 3.78], [2164.7, -5847.9, -1.595, 3.77], [2164.7, -5839.3, -1.617, 3.66], [2163.3, -5830.3, -1.752, 3.37], [2167.8, -5822.4, -1.905, 3.1], [2169.5, -5813.8, -1.933, 2.86]];
-// Boats laid up along the hedge at the end of the cricket field by Par Beach, most of them under blue covers, off the aerial photograph (P54): name, the middle of each, which way it points, its length, its cover's colour.
-const PARKED = [['cloaked', 3036.6, -5315.5, 1.15, 4.3, 0x1f7fd0], ['cloaked', 3033.6, -5321.0, 0.95, 4.3, 0x2a86d6], ['cloaked', 3040.4, -5321.6, 0.2, 4.3, 0x8fa9c0], ['white', 3034.2, -5328.4, 0.3, 4.4], ['cloaked', 3028.2, -5327.2, 0.7, 4.3, 0x9fb4c4], ['cloaked', 3027.2, -5334.0, 0.45, 4.3, 0xd9dcdc],
-  ['cloaked', 3018.6, -5341.0, 1.0, 4.3, 0xc9ccc9], ['cloaked', 3004.6, -5359.5, 0.5, 4.3, 0x1f8ae0], ['clinker', 3038.6, -5338.6, -0.65, 5]];
+// Boats laid up along the hedge at the end of the cricket field by Par Beach, in the order P807 (2012) has them, on the grass with their bows to the field, two under green netting at the near end left out; the yellow one by the north wall and the one beyond the pavilion are off the aerial photograph P54 (2016): name, the stern of each, which way it points, its length, its paint or its cover's, how far it is chocked up, its size.
+const PARKED = [['cloaked', 3034.68, -5308.30, -0.62, 6.2, 0x7ba4d8, -0.1, 1.5], ['cloaked', 3033.41, -5310.29, -0.68, 6.4, 0x1f5fd0, -0.1, 1.62], ['laidpilothouse', 3032.15, -5313.73, -0.5, 4.9, 0xf0efe9, 0.25, 0.8], ['trailer', 3030.61, -5316.80, -0.55, 4.2], ['laidcuddy', 3030.02, -5320.75, -0.5, 5.2, 0x1c2740, 0.35, 1.15],
+  ['cloaked', 3024.00, -5328.32, -0.35, 3.4, 0x6f7f92, 0, 0.8], ['clinker', 3066.7, -5377.9, -0.44, 3.5, undefined, 0, 0.72], ['cloaked', 3003.3, -5357.6, -0.8, 5.5, 0x1f8ae0, 0, 1.28]];
 const BLUE = 0x2272b4, ORANGE = 0xee7a3c, RED = 0xd4574e, PALE = 0xf2ece0, RUSTY = 0xa07a62;
 const GEAR = [ // fishing gear behind the boats, solved from the same photograph: name, x, z, which way it points, how far off the ground, its size, its colour
   ['block', 2996.3, -5248.95, 0.12], ['block', 2996.25, -5248.28, 0.16, -0.08], ['block', 2996.05, -5247.58, 0.14, -0.05], ['block', 2997.35, -5247.75, 0.95, -0.12, 1, RUSTY], ['block', 2997.98, -5246.87, 0.95, -0.12, 1, RUSTY],
@@ -95,18 +95,29 @@ const RANK = [
 // After a change here run `node tools/close/rest.mjs`, which works out how each lies on the 1 m ground: that has not loaded when they are placed.
 // The low wall of boulders round the camping field: along the foot of the bank on its west side, from two old photographs, and from the stone shelter up to the road, from two of the 2010s.
 const WALLS = [[1898.31, -6022.4, -1.566, 3.46, 0.013], [1898.33, -6026.19, -1.566, 3.49, 0.007], [1898.35, -6029.98, -1.566, 3.52, 0.005], [1898.37, -6033.77, -1.566, 3.54, 0.008], [1898.39, -6037.56, -1.566, 3.64, 0.042], [1898.58, -6041.35, -1.472, 3.88, 0.085], [1898.98, -6045.12, -1.457, 4.31, 0.142], [1978.57, -6076.46, -1.97, 3.62, -0.03], [1977.01, -6080.43, -1.922, 3.31, -0.116], [1975.56, -6084.44, -1.911, 3.08, 0.01], [1974.17, -6088.48, -1.893, 2.86, -0.113],
-  [2098.1, -6148.45, 0.964, 11.72, 0.09], [2100.15, -6145.5, 0.964, 12.02, 0.05]];
-// The tents on St Martin's campsite in its season: where they stand from the campsite's video, seen from the air, thinned out, with an old frame tent and two ridge tents where
-// photographs of the 1990s have them. [name, x, z, the way in, cloth, second colour, size]
+  [1896.75, -6052.2, -2.034, 5.6, 0.125], [1895.68, -6055.76, -1.686, 5.12, -0.384], [1895.39, -6059.52, -1.613, 3.54, -0.32], [1895.23, -6063.32, -1.614, 2.86, -0.08], [1895.06, -6067.12, -1.616, 2.69, -0.038], [1894.89, -6070.91, -1.616, 2.46, -0.121], [1894.65, -6074.7, -1.652, 2.05, -0.034], [1894.25, -6078.48, -1.7, 2.08, 0.022], [1893.76, -6082.25, -1.7, 2.17, 0.041], [1893.28, -6086.02, -1.696, 2.3, 0.01], [1892.8, -6089.79, -1.695, 2.41, 0.072], [1892.33, -6093.56, -1.695, 2.68, 0.043], [1891.9, -6097.33, -1.671, 2.85, 0.043], [1891.56, -6101.11, -1.654, 2.97, 0.039], // and on along the bank and the main field (P817, P987)
+  [2098.1, -6148.45, 0.964, 11.54, 0.021], [2100.15, -6145.5, 0.964, 11.63, 0.029],
+  [2070.75, -6188.36, 0.872, 9.87, -0.034, 0.85], [2072.86, -6185.84, 0.872, 9.79, 0.005], [2075.3, -6182.94, 0.872, 9.88, 0.049], [2077.73, -6180.03, 0.893, 10.15, 0.076], [2080.11, -6177.08, 0.893, 10.31, 0.022], // the garden wall of the slate house at Middle Town
+  [1981.65, -6041.4, 1.074, 4.75, -0.118, 0.72], [1983.0, -6039.25, 0.936, 4.53, -0.018, 0.62], [1984.35, -6037.15, 1.056, 4.56, 0.119, 0.7], [1985.6, -6034.9, 1.071, 4.74, -0.088, 0.66], // on the sandy bank by the toilet block (P785)
+  [1935.9, -6188.28, -0.27, 9.35, -0.012, 1, 'lanewall'], [1939.65, -6189.33, -0.27, 9.29, -0.018, 1, 'lanewall2'], [1943.2, -6190.6, -0.36, 9.22, -0.011, 1, 'lanewall'], // by the lane east of the campsite's entrance, upright on its green verge (P721)
+  [1819.95, -6153.50, -3.089, 9, 0, 0.78, 'lanewall'], [1816.0, -6153.72, -3.089, 9, 0, 0.78, 'lanewall2'], [1812.25, -6153.92, -3.089, 9, 0, 0.78, 'lanewall'], [1808.5, -6154.12, -3.089, 9, 0, 0.78, 'lanewall2'], [1804.75, -6154.32, -3.089, 9, 0, 0.78, 'lanewall'],
+  [3028.17, -5321.26, -2.070, 3.80, 0.019, 1.2], [3025.92, -5325.39, -2.070, 3.95, 0.036, 1.2], [3023.67, -5329.52, -2.070, 4.24, 0.049, 1.2], [3022.89, -5343.83, -0.888, 4.27, 0.071, 1.2], [3025.86, -5347.47, -0.888, 4.52, -0.046, 1.2], [3028.82, -5351.12, -0.888, 4.41, 0.010, 1.2], [3031.79, -5354.77, -0.888, 4.41, -0.036, 1.2], [3034.76, -5358.41, -0.888, 4.34, 0.013, 1.2], // along the hedge behind the goal, and up the field's north side behind the store (P807, P808)
+]; // and along the lane's edge below the hedge by the Old Stable (P730, P851)
+// The tents on St Martin's campsite in its season: where they stand from the campsite's video, seen from the air, and from the hill (P817, P987): a ring along the wall, the bank and the hedges,
+// often touching, with the middle open, mostly white, cream, grey and blue. An old frame tent and two ridge tents are where photographs of the 1990s have them. [name, x, z, the way in, cloth, second colour, size]
 const TENTS = [
-  ['tentframe', 1953.6, -6126.5, 2.75, 0x0f4a35, 0xe6dcc2], ['tentframe', 1957.2, -6117.0, 2.8, 0xc99a5a, 0xefe4c6], ['tentframe', 1960.6, -6107.3, 2.75, 0x2f7fb8, 0xe9e6da], ['tentframe', 1964.0, -6097.4, 2.8, 0x15583f, 0xe3d9bd],
-  ['tenttunnel', 1968.2, -6087.6, 2.95, 0x2767b0, 0x1c3a7a], ['tentbell', 1946.6, -6138.6, 1.9, 0, 0, 0.95], ['tenttunnel', 1940.8, -6129.6, 1.0, 0x8f9896, 0x4d5558], ['tentdome', 1944.6, -6121.4, 0.4, 0x4c86b8, 0x24405f, 1.1],
-  ['tentbell', 1943.4, -6101.6, 2.2, 0, 0], ['tentdome', 1935.6, -6098.6, 1.7, 0x7d8a86, 0x39424a, 1.15], ['tenttunnel', 1912.6, -6098.2, 1.5, 0xc79a4e, 0xb58642, 0.95], ['tentridge', 1919.4, -6096.6, 1.35, 0xc9a227, 0],
-  ['tentframe', 1904.0, -6095.2, 0.6, 0xc4602a, 0x8a4420, 0.9], ['tentdome', 1903.4, -6087.2, 0.1, 0xa8261f, 0x4a1a1c], ['tentdome', 1904.6, -6081.4, -0.2, 0x6a4a9a, 0x3a2a5c, 1.05], ['tentdome', 1914.6, -6079.6, -1.6, 0x2a52b8, 0x16264f, 1.2],
-  ['tentridge', 1923.4, -6080.6, -1.45, 0x35603f, 0], ['tenttunnel', 1932.4, -6080.6, -1.7, 0x6b9a46, 0x3f5f34, 0.9], ['tentdome', 1941.2, -6079.4, -1.5, 0x7a5aa8, 0x8e8aa6, 1.25], ['tentdome', 1947.0, -6080.6, -1.8, 0x3f474c, 0x8f3f38], ['tenttunnel', 1955.6, -6080.4, -2.3, 0x4f9ccc, 0x2c4f8c, 0.92],
-  ['tentframe', 1914.2, -6032.0, 0.25, 0x1d6fc4, 0x1b2f78], ['tentridge', 1920.8, -6036.0, 0.1, 0xb39a5c, 0], ['tentridge', 1903.4, -6045.4, 0.5, 0x3f6a4c, 0], ['tentdome', 1906.0, -6025.6, 0.6, 0xd8772a, 0x4a4f52, 0.95], ['tentdome', 1934.6, -6047.6, 1.4, 0x35713f, 0xb8bdb2, 1.05],
-  ['tentframe', 1931.4, -6025.6, -1.5, 0x8a5a34, 0xe2cfa4, 0.95], ['tentbell', 1922.6, -6049.0, 1.8, 0, 0, 0.9], ['tentdome', 1939.8, -6027.4, -1.9, 0x2f8f9c, 0x25404a],
-  ['windbreak', 1954.0, -6101.8, 1.2], ['windbreak', 1919.2, -6029.2, 1.5], ['windbreak', 1909.8, -6085.2, 0.4], ['campkit', 1949.4, -6128.4, 2.9], ['campkit', 1956.6, -6105.2, 2.4], ['campkit', 1960.2, -6095.2, 3.4], ['campkit', 1908.6, -6092.6, 0.7], ['campkit', 1919.4, -6032.4, 0.6], ['campkit', 1941.4, -6105.2, 1.2], ['campkit', 1927.8, -6029.4, 2.6],
+  ['tentframe', 1900.6, -6097.0, 0.2, 0xe6e7e3, 0x3a72b4], ['tenttunnel', 1900.8, -6090.8, 0.1, 0x1f2f5c, 0xb9c0c3], ['tentframe', 1901.2, -6084.9, -0.1, 0xe9dfc4, 0xe6e7e3, 0.95], ['tentdome', 1902.0, -6080.0, -0.4, 0xb9c0c3, 0x1f2f5c, 1.1],
+  ['tenttunnel', 1906.6, -6098.9, 1.5, 0xb9c0c3, 0x1f2f5c, 0.95], ['tentframe', 1912.4, -6098.3, 1.6, 0xe9dfc4, 0xc3a878, 0.95], ['tentdome', 1917.2, -6098.0, 1.4, 0x93ad88, 0x4a5f4a, 1.1], ['tentdome', 1907.0, -6078.8, -1.2, 0x3a72b4, 0xe6e7e3, 1.1],
+  ['tentframe', 1912.0, -6079.3, -1.55, 0xe6e7e3, 0x1f2f5c], ['tenttunnel', 1917.6, -6079.0, -1.6, 0x3a72b4, 0x86add0, 0.95], ['tenttunnel', 1922.0, -6079.6, -1.5, 0xb9c0c3, 0x1f2f5c, 0.9], ['tentdome', 1926.2, -6079.4, -1.7, 0xa8261f, 0x4a1a1c],
+  ['tentframe', 1932.6, -6079.8, -1.6, 0xe9dfc4, 0x3a72b4], ['tenttunnel', 1938.4, -6079.6, -1.55, 0x1f2f5c, 0x86add0, 0.95], ['tentdome', 1942.2, -6080.4, -1.4, 0xe6e7e3, 0xb9c0c3, 1.15], ['tentframe', 1947.6, -6080.2, -1.6, 0xe6e7e3, 0xb9c0c3, 0.95],
+  ['tenttunnel', 1953.0, -6080.6, -1.75, 0x86add0, 0x1f2f5c], ['tentridge', 1957.0, -6081.2, -1.7, 0xc3a878, 0], ['tentframe', 1961.6, -6082.4, -1.9, 0xb9c0c3, 0x3a72b4, 0.95], ['tenttunnel', 1968.2, -6086.6, 2.95, 0xe6e7e3, 0x3a72b4, 0.95],
+  ['tentframe', 1966.2, -6091.6, 2.8, 0xe9dfc4, 0xe6e7e3], ['tentframe', 1964.0, -6097.4, 2.8, 0x3a72b4, 0xe6e7e3], ['tentdome', 1962.2, -6102.2, 2.7, 0x93ad88, 0xb9c0c3, 1.1], ['tentframe', 1960.6, -6107.3, 2.75, 0xe6e7e3, 0x86add0],
+  ['tenttunnel', 1958.6, -6112.3, 2.75, 0x1f2f5c, 0x3a72b4, 0.95], ['tentframe', 1957.2, -6117.4, 2.8, 0xe9dfc4, 0xc3a878], ['tenttunnel', 1955.2, -6122.0, 2.75, 0xb9c0c3, 0x93ad88, 0.95], ['tentframe', 1953.4, -6127.3, 2.75, 0xe6e7e3, 0x1f2f5c],
+  ['tentbell', 1946.6, -6138.6, 1.9, 0, 0, 0.95], ['tenttunnel', 1950.8, -6133.6, 2.5, 0x86add0, 0xe6e7e3, 0.9], ['tentdome', 1941.8, -6137.0, 1.5, 0x1f2f5c, 0xb9c0c3, 1.1], ['tentframe', 1940.6, -6129.8, 1.0, 0xe9dfc4, 0x3a72b4, 0.95],
+  ['tentframe', 1914.2, -6032.0, 0.25, 0xe6e7e3, 0x1f2f5c], ['tentridge', 1920.8, -6036.0, 0.1, 0xc3a878, 0], ['tentridge', 1903.4, -6045.4, 0.5, 0xe3d9bd, 0], ['tentdome', 1906.0, -6025.6, 0.6, 0xd8772a, 0x4a4f52, 0.95],
+  ['tentdome', 1934.6, -6047.6, 1.4, 0x93ad88, 0xb8bdb2, 1.05], ['tentframe', 1931.4, -6025.6, -1.5, 0xe9dfc4, 0x3a72b4, 0.95], ['tentbell', 1922.6, -6049.0, 1.8, 0, 0, 0.9], ['tenttunnel', 1939.0, -6027.8, -1.9, 0xe6e7e3, 0xb9c0c3, 0.95],
+  ['tentframe', 1908.6, -6047.2, 1.0, 0xe9dfc4, 0xe6e7e3, 0.9],
+  ['windbreak', 1906.2, -6093.2, 1.2], ['windbreak', 1919.2, -6029.2, 1.5], ['windbreak', 1943.6, -6085.2, 0.1], ['campkit', 1949.0, -6128.8, 2.9], ['campkit', 1956.2, -6106.0, 2.4], ['campkit', 1959.6, -6096.4, 3.4], ['campkit', 1905.6, -6087.4, 0.7], ['campkit', 1919.4, -6032.4, 0.6], ['campkit', 1935.6, -6085.0, 1.2], ['campkit', 1914.4, -6084.2, 0.3], ['campkit', 1927.8, -6029.4, 2.6],
 ];
 export const pitched = (date) => { const d = (date ?? '').slice(5); return d >= '04-01' && d <= '09-30'; }; // the season is judged: about Easter to the end of September
 export const PLACES = [
@@ -126,7 +137,7 @@ export const PLACES = [
   ...GEAR.map(([name, x, z, turn, up = 0, size = 1, tint]) => ({ name, x, z, turn, up, size, tint, long: { baulk: 3.3, canoe: 4.1 }[name] ?? 0 })),
   ...[...KAYAKS, ...BESIDE.map((k) => [...k, 0, 0.6])].map(([tint, x, z, turn, end = 0, pale]) => ({ name: 'kayak', tint, end, pale, turn, long: 3.4, x: x - Math.cos(turn) * Math.cos(end) * 1.7, z: z - Math.sin(turn) * Math.cos(end) * 1.7 })),
   ...TENDERS.map(([x, z, turn]) => ({ name: 'tender', turn, long: 3, pale: 0.35, x: x - Math.cos(turn) * 1.5, z: z - Math.sin(turn) * 1.5 })),
-  ...[...LAID, ...PARKED].map(([name, x, z, turn, long, dye]) => ({ name, x, z, turn, long, dye, pale: 0.35, ...(name === 'drawnpunt' ? { size: long / 4.25 } : {}) })),
+  ...[...LAID, ...PARKED].map(([name, x, z, turn, long, dye, up, size]) => ({ name, x, z, turn, long, dye, pale: 0.35, ...(name === 'drawnpunt' ? { size: long / 4.25 } : {}), ...(size && { up, size }) })),
   ...BEACHED.map(([name, x, z, turn, long, dye]) => ({ name, turn, long, dye, pale: 0.35, x: x - Math.cos(turn) * long / 2, z: z - Math.sin(turn) * long / 2 })),
   ...CLIFF.map(([x, z, turn, y], i) => ({ name: i % 2 ? 'earthcliff2' : 'earthcliff', x, z, turn, y })),
   { name: 'lumber', x: 1951.0, z: -6026.4, turn: 1.2 }, { name: 'groundsheet', x: 1954.6, z: -6034.1, turn: 0.5, size: 1.35 }, { name: 'kayak', tint: 0x4f8fd8, x: 1966.0, z: -6030.2, turn: 0.4, long: 3.4 },
@@ -136,6 +147,9 @@ export const PLACES = [
   // The old Zetor, in front of the barn by the road where the campsite's owners kept other things (Andy's own point on the map), and the campsite's Ford 1920 with its trailer at the
   // landward end of Lower Town Quay, clear of spring tides (docs/tractors.md). Their origins are under their (back) axles.
   // St Martin's campsite: its board of before 2014 and the boulders along the drive, solved from two photographs; the toilet block, from two more and the laser survey.
+  { name: 'pavilion', x: 3024.5, z: -5334.9, turn: -2.06, y: 4.33 }, // the cricket field by Par Beach, as in P807 (2012)
+  { name: 'wicket', x: 3106.17, z: -5359.75, turn: 2.666, y: 0 }, // its heights are its own
+  { name: 'goal', x: 3034.8, z: -5333.2, turn: -1.926 }, { name: 'nets', x: 3022.5, z: -5346.2, turn: -0.888, grown: true }, { name: 'scorebox', x: 3026.4, z: -5344.43, turn: -1.8 }, { name: 'plank', x: 3027.8, z: -5346.0, turn: -1.13 },
   { name: 'campsign', x: 1921.789, z: -6175.022, turn: 1.877, y: 8.33 },
   { name: 'smallsign', x: 1917.2, z: -6162.4, turn: 3.31, y: 7.31 },
   { name: 'edging', x: 1919.8, z: -6175, turn: 0, y: 8.5 },
@@ -151,11 +165,15 @@ export const PLACES = [
   { name: 'clutter', x: 2035.4, z: -6191.45, turn: 0, y: 8.6 },
   // Middle Town: the big boarded shed, the white glasshouse with the slate store and granite house behind it, and the telephone box, its door to the north.
   { name: 'glassshed', x: 2054.75, z: -6218.2, turn: 1.2986, y: 10.2 },
+  { name: 'lanestore', x: 2079.9, z: -6187.3, turn: 1.0884, y: 9.9 }, // and the old store across the lane
+  { name: 'oldstable', x: 1821.7, z: -6153.8, turn: 0, y: 8.0 }, // the Old Stable by the lane near the campsite
+  { name: 'slatehouse', x: 2078.5, z: -6161.4, turn: 0, y: 8.7 }, // the slate house below them, as it was in 1993
+  { name: 'longbarn', x: 2090.4, z: -6155.6, turn: 1.1866, y: 10 }, // the long slate barn beside the lane, with its white wing
   { name: 'glasshouse', x: 2096.21, z: -6163.84, turn: 1.3245, y: 12.2 },
   { name: 'k6', x: 2096.25, z: -6152.6, turn: -1.83, y: 11.75 },
   { name: 'gatepost', x: 2096.6, z: -6150.75, turn: 0.964, y: 11.5 },
   { name: 'windtree', x: 2096.9, z: -6155.6, turn: 0, y: 12.2, grown: true },
-  ...WALLS.map(([x, z, turn, y, rise], i) => ({ name: i % 2 ? 'fieldwall2' : 'fieldwall', x, z, turn, y, rise })),
+  ...WALLS.map(([x, z, turn, y, rise, size, name], i) => ({ name: name ?? (i % 2 ? 'fieldwall2' : 'fieldwall'), x, z, turn, y, rise, ...(size && { size }) })),
   { name: 'barn', x: 1899.73, z: -6175.67, turn: -0.2714, y: 9.65 }, // the stone barn and boarded shed by the road, from one photograph and the laser survey
   { name: 'ford', x: 1458.38, z: -6181.27, turn: 0.342, y: 3.317, rise: 0.145, lean: -0.032, pale: 0.3, since: 1987 },
   { name: 'bagtrailer', x: 1455.2, z: -6182.4, turn: 0.342, y: 2.956, rise: 0.096, lean: -0.027, pale: 0.3, since: 1987 },

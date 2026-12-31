@@ -33,9 +33,13 @@ small{font-size:14px;color:var(--soft)}
 #map canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
 #map canvas.hit{cursor:pointer}
 .zoom{position:absolute;right:10px;top:10px;display:grid;gap:6px}
+#compass{position:absolute;z-index:3;right:10px;top:112px;width:52px;pointer-events:none;text-align:center}#world:not([hidden])~#compass{top:10px}#c-dial{display:block;width:52px;height:52px}#c-dial circle{fill:var(--bg);stroke:var(--line)}#c-dial .n{fill:#d8262c}#c-dial .s{fill:var(--soft)}#c-dial text{font:700 10px 'Alegreya Sans',Optima,sans-serif;fill:var(--ink);text-anchor:middle}
+#c-way{display:block;margin-top:3px;background:var(--bg);border:1px solid var(--line);border-radius:6px;font-size:13px;font-weight:700;line-height:1.5;white-space:nowrap}#c-way[hidden]{display:none}
 .zoom button,#tools button{background:var(--bg);border:1px solid var(--line);font-size:22px;width:44px;height:44px;padding:0}
 #tools{position:absolute;left:10px;top:10px;right:64px;display:flex;flex-wrap:wrap;gap:6px;pointer-events:none}
 #tools button{font-size:15px;width:auto;padding:0 12px;pointer-events:auto}
+#to{flex:0 1 330px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px;pointer-events:auto}#to[hidden]{display:none}#to div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;margin-top:4px}#to input{height:44px}#to p{margin:6px 0 0;font-size:15px}#tools #to .main{background:var(--miss)}
+#tools a{display:inline-flex;align-items:center;height:44px;padding:0 12px;font-size:15px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:6px;text-decoration:none;pointer-events:auto}
 #tools button.on{background:var(--ink);color:var(--bg)}
 #world{position:absolute;inset:0;background:#a9c3d6}#world canvas{cursor:grab}
 #wait{position:absolute;inset:0;display:grid;place-content:center;color:#12222e;font-size:20px;text-align:center;padding:20px}
@@ -110,6 +114,8 @@ summary{padding:9px 12px;cursor:pointer;font-weight:700}
 #links{list-style:none;margin:0;padding:0 12px 10px}#links li{display:grid;grid-template-columns:28px minmax(0,1fr) minmax(0,1fr) 40px;gap:8px;align-items:center;padding:3px 0}
 #links .n{width:28px;height:32px;min-height:0;background:none;border:0;padding:0;--dot:var(--have)}#links .act .n{--dot:#ffd400}
 #links .x{padding:0;font-size:20px}
+#unline{flex:none;align-self:flex-start;border:1px solid var(--line);margin:7px 12px}
+#heads{position:absolute;inset:0;overflow:hidden;pointer-events:none}.head{position:absolute;width:30px;height:30px;min-height:0;margin:-15px 0 0 -15px;padding:0;border-radius:50%;background:none;touch-action:none;cursor:move;pointer-events:auto}.head:hover{background:none;box-shadow:0 0 0 2px #fff,0 0 0 4px #0008}
 #wires{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:hidden;fill:none;stroke-linecap:round;stroke-linejoin:round}
 #lens{position:absolute;width:132px;height:132px;border-radius:50%;border:3px solid #fff;box-shadow:0 3px 14px #000a;pointer-events:none;background-repeat:no-repeat;background-color:#20262b}
 #lens::after{content:"";position:absolute;left:50%;top:50%;width:14px;height:14px;margin:-7px;border:2px solid #ffd400;border-radius:50%}
@@ -141,14 +147,16 @@ summary{padding:9px 12px;cursor:pointer;font-weight:700}
 <section id="map" aria-label="Map of the Isles of Scilly">
 <canvas></canvas>
 <div id="world" hidden><div id="pad" hidden></div><div id="rim" hidden></div><img id="over" alt="" hidden><div id="edge"></div><i id="dot" hidden></i><div id="marks3" aria-hidden="true"></div><i id="aim" hidden></i></div>
-<div id="tools"><button id="three">See it in 3D</button><button id="ground" aria-pressed="false" hidden>Show photo cover</button><button id="photos3" class="on" aria-pressed="true">Photos</button><button id="beaches" class="on" aria-pressed="true">Place names</button><button id="arrows" hidden>Arrows</button><button id="spot">Mark something not on the map</button><button id="match" hidden>Line this photo up</button><button id="boxed" hidden>Comment on a box (C)</button><button id="pins3" hidden aria-pressed="false">Show the grades</button></div>
+<div id="heads"></div>
+<div id="tools"><button id="three">See it in 3D</button><button id="ground" aria-pressed="false" hidden>Show photo cover</button><button id="photos3" class="on" aria-pressed="true">Photos</button><button id="beaches" class="on" aria-pressed="true">Place names</button><button id="arrows" hidden>Arrows</button><button id="spot">Mark something not on the map</button><button id="match" hidden>Line this photo up</button><button id="boxed" hidden>Comment on a box (C)</button><button id="pins3" hidden aria-pressed="false">Show the grades</button><a id="google" href="https://www.google.com/maps" target="_blank" rel="noopener noreferrer">Google Maps ↗</a><button id="coords">Go to coordinates</button><form id="to" hidden><label for="to-at">Paste the numbers from Google Maps</label><div><input id="to-at" autocomplete="off" placeholder="49.90472, -6.30359"><button class="main">Go</button></div><p id="to-no" role="alert" hidden></p></form></div>
+<div id="compass"><svg id="c-dial" viewBox="-26 -26 52 52" aria-hidden="true"><circle r="25"/><path class="n" d="M0-15 4.5 0h-9z"/><path class="s" d="M0 15 4.5 0h-9z"/><text y="-15.5">N</text><text x="19" y="3.5">E</text><text y="23.5">S</text><text x="-19" y="3.5">W</text></svg><span id="c-way" hidden></span></div>
 <div class="zoom"><button id="in" aria-label="Zoom in">+</button><button id="out" aria-label="Zoom out">−</button></div>
 <div id="key"><div><i style="background:var(--miss)"></i>no photo yet</div><div><i style="background:var(--have)"></i>a wall clear in a photo</div><div><i style="background:var(--part)"></i>only its colours or roof</div><div><i style="background:linear-gradient(var(--miss) 0 5px,var(--have) 5px)"></i>close in: a red wall is in no photo</div><div><i style="background:var(--other)"></i>read off a 360 or a book</div><div><i style="background:var(--hid)"></i>no photo, and no boat sees it</div><div>© OpenStreetMap contributors</div></div>
 <div id="key2" hidden><div><i style="--c:rgb(178 24 60/0.647)"></i>no photo</div><div><i style="--c:rgb(240 130 40/0.588)"></i>only far off</div><div><i style="--c:rgb(250 215 90/0.471)"></i>fair</div><div><i style="--c:rgb(40 140 60/0.647)"></i>close enough for paths and boulders</div></div>
 <div id="lay" hidden><p id="l-how"></p>
 <label>Photo<input id="l-see" type="range" min="0" max="100" value="0"></label><label>Zoom of the lens<input id="l-lens" type="range" min="8" max="94" step="0.1" value="50"></label><label><span>Tide: <output id="l-high" for="l-tide"></output></span><input id="l-tide" type="range" min="-3" max="3" step="0.1" value="0"></label>
 <div id="l-pin" hidden><label>Height of the point<input id="l-up" type="range" min="0" max="20" step="0.25" value="1.5"></label></div>
-<div class="row"><button id="l-save" class="main">Save and tell Claude</button><button id="l-free" hidden></button><button id="l-stop">Cancel</button></div></div>
+<div class="row"><button id="l-save" class="main">Save</button><button id="l-free" hidden></button><button id="l-stop">Cancel</button></div></div>
 <div id="card" hidden></div>
 </section>
 <section id="side">
@@ -158,7 +166,7 @@ summary{padding:9px 12px;cursor:pointer;font-weight:700}
 <button id="helps" class="main" hidden></button>
 <div class="drop"><span class="desk">Drop photos here, paste one with Ctrl+V, or</span><button id="add2" class="main">Choose photos</button><small>Only you can see them. Any year is useful, and old ones most of all.</small>
 <form id="byurl"><label for="url">Or give Claude a link to one, to fetch and credit</label><input id="url" type="url" inputmode="url" placeholder="https://" required><button>Add link</button></form><ul id="wants"></ul></div>
-<div id="mine" hidden><h3>Your photos</h3><small id="usedsum"></small><label id="usedpick">Show <select id="usedby"><option value="">every photo</option><option value="ask yes">that Claude needs help with</option><option value="comments open">with a comment still open</option><option value="comments look">where Claude has answered</option><option value="comments none">no comment from you</option><option value="placed wait">waiting to be lined up</option><option value="placed rough">roughly lined up</option><option value="placed good">lined up</option><option value="placed none">kept only for reference</option><option value="used none">not used yet</option><option value="used some">partly used</option><option value="used most">used</option><option value="extras none">incidental detail not checked</option><option value="extras some">incidental detail to bring in</option><option value="extras done">incidental detail done</option></select></label><label id="refpick"><input type="checkbox" id="refs"> Show photos kept only for reference</label><div id="grid"></div></div>
+<div id="mine" hidden><h3>Your photos</h3><small id="usedsum"></small><label id="usedpick">Show <select id="usedby"><option value="">every photo</option><option value="placed again">redone by Claude, for you to double-check</option><option value="ask yes">that Claude is stuck on and needs help with</option><option value="placed claude">roughly lined up by Claude, for you to look at</option><option value="placed wait">waiting to be lined up</option><option value="placed you">roughly lined up by you</option><option value="placed right">roughly by Claude, and you said right</option><option value="comments open">with a comment still open</option><option value="comments look">where Claude has answered</option><option value="comments none">no comment from you</option><option value="placed good">lined up</option><option value="placed none">kept only for reference</option><option value="used none">not used yet</option><option value="used some">partly used</option><option value="used most">used</option><option value="extras none">incidental detail not checked</option><option value="extras some">incidental detail to bring in</option><option value="extras done">incidental detail done</option></select></label><label id="refpick"><input type="checkbox" id="refs"> Show photos kept only for reference</label><div id="grid"></div></div>
 </div>
 <div class="panel" role="tabpanel" id="p-review" aria-labelledby="tab-review" hidden>
 <p id="none">Nothing to look at yet. Finished places and your comments will be listed here.</p>
@@ -180,10 +188,12 @@ summary{padding:9px 12px;cursor:pointer;font-weight:700}
 <div id="photo" hidden>
 <div class="bar2"><button id="back">All photos</button><span id="where"></span><button id="undo" disabled>Undo</button></div>
 <div id="flick"><button id="prev" aria-label="Previous photo">‹</button><p id="placed" role="status"></p><button id="next" aria-label="Next photo">›</button></div>
+<button id="right" hidden></button>
 <div id="stage"><img id="pic" alt=""><div id="pins"></div><div id="marks"></div></div>
 <div id="saying"><button id="say"></button><button id="whole" hidden>About the whole photo</button><button id="again" hidden>Back to the photo's view</button></div>
 <div id="noted"></div>
 <button id="lined" class="main" hidden>See the lined-up view</button>
+<button id="unline" hidden>Clear the line-up</button>
 <p id="ask" hidden></p>
 <div id="hint"></div>
 <form id="fix" hidden><label for="f-at">Is this point on Google Maps? Right-click it there, click the numbers to copy them, and paste them here. A plus code works too.</label><input id="f-at" autocomplete="off" placeholder="49.91462, -6.31564"><button class="main">Hold it there</button><p id="f-no" role="alert" hidden></p></form>

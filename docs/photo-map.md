@@ -13,7 +13,7 @@ harder at the same size. That filled again the same day, so the models' pictures
 page's store of assets, which has 1 GB of its own: `lift` in `pack.mjs` takes them out of the models at build time, `models/close/pictures.json` says which asset goes where, and `page/squeezed.js`
 puts them back, byte for byte. The build was 215 MB after that. New models bring new pictures: after a build run `node tools/photomap/pictures.mjs OUTDIR`, upload what it writes with `upload_asset`,
 note their ids with `pictures.mjs --note` in `stored.json` (project files, `scenery-work/photo-tools/`; `STORED` names another), and build again. Lower LEAST from 500000 when room runs short: pictures
-of 200 kB and up come to about 34 MB more. Never delete those assets while a version uses them. Check with `du -sb tools/photomap/dist` before publishing.
+of 200 kB and up come to about 34 MB more. Never delete those assets while a version uses them. Check with `du -sb tools/photomap/dist` before publishing. It may also hold no more than 512 files, which it reached that evening: the build puts the models under 60 kB (squeezed) together in `models/close/small.bin`, with `small.json` to say where each is, which left 448. Raise `small` in `squeeze` when they run short again.
 
 **The photos stay there.** This repo and the game are public and the photos are mostly other people's, so no photo, file name
 or note of Andy's comes here. Only the lines do: `tools/photomap/links.json`.
@@ -27,7 +27,7 @@ Six collections in the page's own store, read with the artifact tools (`db_list`
 | `photos/<id>` | `no` (its number, shown as P24: given once, one more than the highest so far, and never changed; Andy calls photos by it), `asset`, `thumb` (ids of the stored pictures), `w`, `h`, `name`, `bytes`, `year` (Andy's words, such as "about 1985"), `note`, `taken` (the date in the file, which may be a scan's), `time` (the camera's clock, for the tide), `view`, `shot` (below), `credit` (whose it is, and the licence), `link` (where it came from), `status` (what Claude is doing with it, shown on the page as it changes) |
 | | and on a photo: `used` (`none`, `some` or `most` of its detail is in the model; empty counts as none) and `left` (what is still to take from it), which Claude keeps up to date as it works (Andy, 2026-12-28: every photo is meant to be looked at and have its detail taken); `extras` (`none`, `some` or `done`; empty counts as none) and `seen`, the same for incidental detail such as parked boats and stored kayaks (what counts: docs/scenery.md, "What to take from a photograph"), checked as a pass of its own; `fixes`, points of the photo whose place on the ground Andy has given: `x`, `y`, `at` (game metres), `up` (metres above the ground there), `rough` (metres it may be out by); `show`, what the 3D view is set to when the photo has no date of its own: `year`, and `tide` as { level, hour, range } |
 | `wants/<id>` | a link Andy gave for Claude to fetch: `url`, `at`, `status` |
-| `links/<photo>_<thing>` | `photo`, `thing`, `label`, `x`, `y`, `note`, `at`, `on` if the building was clicked in the 3D view: the very point, `[x, y, z]` in the game, which makes a good tie for a line-up; and `by`: `claude` for one Claude added. With no `by` it is Andy's: never change or delete those |
+| `links/<photo>_<thing>` | `photo`, `thing`, `label`, `x`, `y`, `note`, `at`, `on` if the building was clicked in the 3D view: the very point, `[x, y, z]` in the game, which makes a good tie for a line-up; and `by`: `claude` for one Claude added. With no `by` it is Andy's: never change or delete those. An arrow of Claude's that Andy moves, at either end, loses its `by`; moved to another building, it has that building's id, and the old one is gone: do not add the old one again |
 | `covers/<photo>` | which buildings a lined-up photo shows, written by `covers.py` (below): `no`, `eye` (the view it was worked out for: the page ignores it if the photo has been lined up again), `things`: by building, how clear its north, east, south and west walls and its roof are, in tenths of a pixel to the metre |
 | `comments/<id>` | a conversation, as in the game: [debug-tools.md](debug-tools.md), "Answering one". `thing`, the building it is about, or null; `on`: `map`, `3d` or `photo`; `photo`, the one that was open; `eye`, the 3D view's camera and what it looked at (x y z each); `box`, what the game has there; `picture`; and on a photo `mark` and `told` (below) |
 | `reviews/<id>` | a place for Andy to look over, tick off or send back: "Andy's review queue" below |
@@ -35,12 +35,16 @@ Six collections in the page's own store, read with the artifact tools (`db_list`
 - `thing` is the OpenStreetMap id with its letter, as in `tools/scenery/facts.json` (`w232776301`); `quay:higher-town-quay` for a
   quay; `place:…` for the named landmarks, sea marks, rocks, beaches and hills in `places` of `map.json`; or `spot:X:Z` in game
   metres for any other point, with what it is in `note`.
+- While a photo is being lined up, hedges and bushes within about 12 m of the camera are see-through, and clicks go through them (Andy, 2026-12-30; `thin()` in `page/world.js`). The game itself is not changed.
+- "Go to coordinates" over the map and the 3D view, and the search box, take what is copied from Google Maps (the numbers, a plus code or a long link) and go there (Andy, 2026-12-30).
+- "Google Maps" over the map and the 3D view opens Google's picture from above at the same place, for Andy to look at (Andy, 2026-12-30). Nothing is read or copied from it.
 - The year is Andy's, or the one in `taken` where `year` is empty (Andy, 2026-12-27).
 - `view` is a whole photo lined up at once with the 3D view: `eye` as above, and `angle`, what the photo sees from top to bottom
-  in degrees. The camera looks at the middle of the photo, with no lens distortion. `tilt`, if it is
+  in degrees. The camera looks at the middle of the photo, with no lens distortion. Straight down, the place looked at must not be exactly under the camera, or the turn is lost and the photo opens facing north: put it a hair out (0.002 of the height) the way the top of the photo points, to five decimals, as `where()` in `page/world.js` does. `tilt`, if it is
   there, is how far the camera leaned sideways, in degrees (for a point `u` right and `up` above the middle of a level view, the photo has it at `u cos t + up sin t` across: tools that fit a view must save it with this sign): the page turns the photo by that, and keeps the 3D view level. `by` is `you` for a view Andy saved, `claude` for
-  one fitted by the tools: the page calls the first "Roughly lined up by you" until it is fitted (Andy, 2026-12-28). With no `by`, a photo with no `status` is Andy's. One saved before
+  one fitted by the tools: the page calls the first "Roughly lined up by you" until it is fitted (Andy, 2026-12-28). One of Claude's whose `status` says "roughly" is in the list "roughly lined up by Claude, for you to look at" until Andy presses "Looks right", which sets `checked` to `yes` (Andy, 2026-12-30): empty `checked` whenever such a photo is fitted again and is still rough. When Claude goes over a rough one again it sets `queue`: `again` for one redone, listed as "redone by Claude, for you to double-check" whatever its `status`, or `stuck` for one it can't manage, with or without a `view`, listed with those that have an `ask`, whose words are shown on it. Set `checked` to empty with either. A photo leaves both lists when Andy presses "Looks right" or saves a line-up. A photo with `keep_until` (the day its copy must be deleted by) comes first in these lists. With no `by`, a photo with no `status` is Andy's. One saved before
   27 December 2026, 23:50, has `lens` (the angle of the whole pane), `pane` and `rect` (where the photo lay on it) instead.
+- "Clear the line-up" (Andy, 2026-12-30) empties `view`, `status` and `checked`, so the photo is waiting again; what they were is kept in `cleared`.
 - A stitched panorama is not what one camera sees. Its `view` also has `round`: `face`, `tip`, `focal`, `stretch` from `lineup.py`. The page
   hangs it round the eye instead of laying it flat.
 - `shot` is what the file says of the camera, if it says anything (`page/camera.js`): `lens35`, `at` (game metres), and from a
@@ -111,7 +115,7 @@ python3 tools/photomap/build_map.py WORK DSM.tif tools/photomap/page/map.json   
 npx vite build --config tools/photomap/vite.config.js
 ```
 
-**A photo lined up by hand.** "Save and tell Claude" keeps the `view` and wakes Claude as a comment does, with the photo's id. Take the view
+**A photo lined up by hand.** Save keeps the `view` with `by: 'you'`. It wakes nobody, as each one cost Andy credits (2026-12-29): whoever lines photos up lists the ones by Andy when they start. Take the view
 as a first guess, fit it closer (below) with any `links` on that photo as ties, and set `status` as you go.
 
 **The arrows** (Andy, 2026-12-29: "instead of numbers, let's have little arrows joining the two"). Each match is an arrow from its dot on the photo to
@@ -210,6 +214,10 @@ The list is ordered by the fault times how large the building looks from the nea
 2026-12-27: 1,814 poor, 314 fair, 296 good.
 
 **Links.** `#P208` after the page's address opens that photo; `#w232699768` or `#quay-new-grimsby-quay` finds that building or place. The address follows what is open. Opened again, the page goes back to the 3D view as it was left (kept in the browser), so a photo with no place yet opens over the last view.
+
+**Compass.** At the top right (Andy, 2026-12-29). North is always up on the map; in the 3D view the dial turns with the camera, also while lining a photo up, with the way it looks under it (SW 231°). It is the British grid's north, about 3 degrees from true north here.
+
+**Road names.** `page/roads.json` has the names OpenStreetMap gives (Andy, 2026-12-29), written along the roads on the map once it is close enough, and on white plates in the 3D view. The Place names button hides them too. Made with `python3 tools/photomap/roads.py WORK/features.json tools/photomap/page/map.json tools/photomap/page/roads.json`; run it again when the OpenStreetMap data is fetched anew.
 
 **Place names.** `page/beaches.js` lists the islands and beaches shown over the map and the 3D view (Andy, 2026-12-29); the Place names button hides them, and on the map every other name too: areas with their counts, buildings, landmarks and sea marks. Their diamonds and rings stay. Names and places
 are OpenStreetMap's, except Par Beach.

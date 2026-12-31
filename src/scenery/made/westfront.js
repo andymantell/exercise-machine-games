@@ -4,6 +4,7 @@
 import { COVERS, Frame, LOOK, WALLS, lin } from '../parts.js';
 import { LAYER } from '../textures.js';
 import { lettering } from './lettering.js';
+import { STREET, pentland } from './pentland.js';
 
 const STONE = { layer: LAYER.squared, color: lin(0xc4b7a3) }, REAR = { layer: LAYER.squared, color: lin(0xbcb1a2) }, COURSED = { layer: LAYER.squared, color: lin(0xccbda2) }, BLOCKS = { layer: LAYER.concrete, color: lin(0xc6b9a2) };
 const RENDER = { layer: LAYER.render, color: lin(0xc0b39f) }, WHITE = WALLS.white, SLATES = { layer: LAYER.slate, color: lin(0x75797b) }, ROOF = { layer: LAYER.slate, color: lin(0x6b6c68) }, OLD = { layer: LAYER.slate, color: lin(0x6a655c) };
@@ -17,7 +18,7 @@ export function side([ax, az], [bx, bz]) { const f = new Frame(ax, az, bx - ax, 
 export function block(m, plan, { y0, top, look, walls = [], sunk = 0.45, roof = FELT, cope = LOOK.coping, thick = 0.3 }) {
   const n = plan.length, lid = new Frame(0, 0, 1, 0), up = (p, y) => [p[0], p[1], y];
   plan.forEach((p, i) => {
-    const s = side(p, plan[(i + 1) % n]), w = walls[i] ?? {};
+    const s = side(p, plan[(i + 1) % n]), w = walls[i] ?? {}; if (w.none) return; // none: made elsewhere
     m.wall(s.f, { u0: 0, u1: s.long, y0: w.y0 ?? y0, top: [[0, top], [s.long, top]], look: w.look ?? look, holes: w.holes?.(s) ?? [] });
     m.box(s.f, -0.04, s.long + 0.04, -thick, 0.05, top, top + 0.1, cope, { under: true, back: true });
     if (sunk > 0.1) m.flat(s.f, [[0, -thick, top - sunk], [s.long, -thick, top - sunk], [s.long, -thick, top], [0, -thick, top]], [0, -1, 0], w.look ?? look);
@@ -123,16 +124,17 @@ function mermaid(m) {
 
 // The backs of three houses on Hugh Street behind one long flat-topped granite wall, with brick stacks standing on it, and their boathouse and garden walls.
 function terrace(m) {
-  const B = [175.2, -677.6], A = [158, -703], back = 7.9, r = side(B, A), n = r.f.n, inn = (p) => [p[0] - n[0] * back, p[1] - n[1] * back], w = (a, b, y0, y1, style = SASH) => r.far(a, b, y0, y1, style);
+  const B = [175.2, -677.6], A = [158, -703], back = 7.9, r = side(B, A), w = (a, b, y0, y1, style = SASH) => r.far(a, b, y0, y1, style);
   const small = { split: [], vent: [0.5], grid: [3, 2] }, tall = { split: [], vent: [0.5], grid: [3, 4] };
-  block(m, [B, A, inn(A), inn(B)], { y0: 1.6, top: 11.95, look: REAR, sunk: 0.55, thick: 0.35, walls: [{ holes: () => [
+  block(m, [B, A, STREET[0], STREET[1], [168.7, -674.1]], { y0: 1.6, top: 11.95, look: REAR, sunk: 0.55, thick: 0.35, walls: [{ holes: () => [
     w(2.1, 3.2, 8.5, 10.1), w(4.95, 6.05, 8.6, 9.45, { split: [], vent: [0.5] }), w(7.2, 8.3, 8.5, 10.1), w(11.1, 12, 8.8, 10.2), w(16.1, 17.0, 8.8, 10.1), w(21.2, 22.4, 8.8, 10.2, small), w(23.3, 23.9, 9, 9.9, { split: [], grid: [2, 3] }), w(25.1, 26.2, 7.5, 9.6, tall), w(28.0, 29.2, 8.75, 10.1, small),
     w(2.1, 3.2, 6.5, 7.5), w(3.75, 4.55, 6.2, 7.45, 'one'), w(5, 6, 6.5, 7.45), w(7.2, 8.2, 6.6, 7.5), w(11.1, 11.8, 6.3, 7.5), w(16.1, 17.0, 6.2, 7.5), w(21.2, 22.6, 6.2, 7.6, { split: [0.2, 0.8], grid: [1, 3] }), w(23.8, 24.4, 6.4, 7.1, 'one'), w(27.7, 29.2, 6.2, 7.6, { split: [0.2, 0.8], grid: [1, 3] })] },
-  {}, { look: STONE, holes: (s) => guess(s.long, 5.4, 1.6, [0.6, 3.6]) }] });
+  {}, { none: true }, { look: STONE, holes: (s) => guess(s.long, 5.4, 1.6, [0.6, 3.6]) }] });
+  pentland(m); // the first two houses' front on the street
   const f = r.f, u = (x) => r.long - x;
   m.box(f, 0, r.long, 0, 0.05, 10.92, 11.05, LOOK.coping, { under: true }); // the string course where the roofs begin behind it
   for (const [x, look, high, wide] of [[3.9, BRICK, 13.3, 0.8], [8.9, BRICK, 13.3, 0.8], [17.7, STONE, 13.1, 1.2]]) { m.box(f, u(x) - wide / 2, u(x) + wide / 2, 0, 0.03, 10.9, 11.95, look); m.chimney(f, { u: u(x), o: -0.36, y0: 11.4, y1: high, l: 0.75, w: wide, look, pots: 3 }); }
-  for (const x of [9.3, 18.3]) m.box(f, u(x) - 0.2, u(x) + 0.2, -back, -0.3, 11.2, 12.1, LOOK.coping);
+  for (const x of [9.3, 18.3]) m.box(f, u(x) - 0.2, u(x) + 0.2, 0.9 - back, -0.3, 11.2, 12.1, LOOK.coping);
   if (m.level > 1) { for (const [x, a, b] of [[0.5, 5, 11], [6.35, 7.6, 11], [14.9, 4.6, 11.8], [23.1, 8.2, 12], [23.7, 4.6, 8.0], [29.7, 4.8, 11]]) drain(m, f, u(x), 0, a, b); m.mesh.bar(f.at(u(23.1), 0.07, 8.2), f.at(u(23.7), 0.07, 8.0), 0.045, LOOK.white, 6); m.mesh.bar(f.at(u(4.4), 0.07, 7.75), f.at(u(6.35), 0.07, 7.65), 0.045, LOOK.white, 6); }
   // the closet built out from the middle house: slates, a sloping top, a window of three lights
   const c0 = u(14.3), c1 = u(11.95), co = 2.5, cl = f.across(c0, 0, -1), cr = f.across(c1, 0, 1);

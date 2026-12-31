@@ -1,8 +1,12 @@
+import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { gunzipSync } from 'node:zlib';
 import { createHash } from 'node:crypto';
-import { lift } from '../tools/photomap/pack.mjs';
+import { lift, squeeze } from '../tools/photomap/pack.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { angleOf, holds, levelWords, paneAngle, photoAngle, readCamera, seaOf, tideOf, tideWords, toGame } from '../tools/photomap/page/camera.js';
+import { angleOf, fromGame, googleMaps, holds, levelWords, paceOf, paneAngle, photoAngle, readCamera, seaOf, tideOf, tideWords, toGame } from '../tools/photomap/page/camera.js';
 import { gather, reach, sidesOf, tally, words } from '../tools/photomap/page/covers.js';
 import { arrow, crop, twinOf, wantK } from '../tools/photomap/page/marks.js';
 import { readPlace } from '../tools/photomap/page/places.js';
@@ -37,6 +41,8 @@ test('the lens is the same whatever the shape of the window', () => {
   for (const part of [0.3, 0.44, 1]) assert.ok(Math.abs(photoAngle(paneAngle(51.6, part), part) - 51.6) < 1e-9);
   assert.ok(paneAngle(51.6, 0.4376) > 90);
   assert.ok(Math.hypot(toGame(49.93, -6.3)[0] - 1521, toGame(49.93, -6.3)[1] + 2179) < 1);
+  for (const [x, z] of [[-1981, 1798], [4188.5, -6099.5], [183, -7719]]) { const [gx, gz] = toGame(...fromGame(x, z)); assert.ok(Math.hypot(gx - x, gz - z) < 0.01); } // and back, from one end of the islands to the other
+  assert.match(googleMaps(1521, -2179.1, 2), /center=49\.930000%2C-6\.300000&zoom=18&basemap=satellite$/);
 });
 
 test('the page says whether a photo can be placed from its file alone', () => {
@@ -129,4 +135,30 @@ test('a stored picture leaves a gap of its own size in the model, and nothing el
   const [out, gone] = lift(glb, { [createHash('sha256').update(pic).digest('hex')]: 'asset' });
   assert.deepEqual(gone, [[20 + 120 + 8 + 4, pic.length, 'asset']]); assert.ok(out.subarray(gone[0][0]).every((x) => x === 0)); pic.copy(out, gone[0][0]); assert.ok(out.equals(glb));
   assert.deepEqual(lift(glb, {})[1], []);
+});
+
+test("roads and lanes have OpenStreetMap's names, each along a line on the map", () => {
+  const { roads } = JSON.parse(readFileSync(new URL('../tools/photomap/page/roads.json', import.meta.url)));
+  for (const n of ['Hugh Street', 'Telegraph Road', 'Church Street']) assert.ok(roads.some((r) => r[0] === n), n);
+  for (const [name, big, ...r] of roads) { assert.ok(name && (big === 0 || big === 1)); assert.ok(r.length >= 4 && r.length % 2 === 0 && r.every((v) => Math.abs(v) < 12000), name); }
+});
+
+test('small models go together in one file, and each comes out of it whole', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'small-')), glb = (text) => { const j = Buffer.from(JSON.stringify({ asset: { version: '2.0' }, extras: text }).padEnd(80)), head = Buffer.alloc(28); head.write('glTF', 0); head.writeUInt32LE(j.length, 12); j.copy(head, 20, 0, 0); return Buffer.concat([head.subarray(0, 20), j, Buffer.alloc(8), Buffer.from(text)]); };
+  const was = { 'a.glb': glb('one'), 'b-lite.glb': glb('two'), 'c.glb': glb([...Array(4000)].map((_, i) => createHash('md5').update(`${i}`).digest('hex')).join('')) };
+  try {
+    for (const [f, b] of Object.entries(was)) writeFileSync(join(dir, f), b); await squeeze(dir);
+    assert.deepEqual(readdirSync(dir).sort(), ['c.glb', 'pictures.json', 'small.bin', 'small.json']);
+    const at = JSON.parse(readFileSync(join(dir, 'small.json'))), all = readFileSync(join(dir, 'small.bin'));
+    for (const f of ['a.glb', 'b-lite.glb']) assert.deepEqual(gunzipSync(all.subarray(...at[f])), was[f]);
+  } finally { rmSync(dir, { recursive: true }); }
+});
+
+test('the keys move the 3D view in proportion to the zoom', () => {
+  const at = { far: 60, high: 28, deg: 50, pressed: 1 }, pace = (o) => paceOf({ ...at, ...o });
+  assert.ok(Math.abs(pace({ far: 30 }) * 2 - pace({})) < 1e-9); // half as far off, half as fast
+  assert.ok(pace({ deg: 10 }) < pace({}) / 5); // a long lens
+  assert.ok(pace({ far: 100, high: 1.6 }) < 8); // on foot, looking at something far off
+  assert.ok(pace({ far: 100, high: 1.6, pressed: 0.05, careful: true }) * 0.08 < 0.06); // a tap while lining up: a few centimetres
+  assert.ok(pace({ fast: true }) === pace({}) * 4);
 });
