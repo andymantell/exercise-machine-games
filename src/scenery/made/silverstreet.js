@@ -36,9 +36,12 @@ const low = (h) => h.at + 0.155, HOUSES = [
 HOUSES.forEach((h, i) => { h.from = i ? low(h) : -0.16; h.to = i < 4 ? low(HOUSES[i + 1]) : 32.2; h.first = !i; h.next = HOUSES[i + 1]; h.before = HOUSES[i - 1]; });
 const STREET = [[-1.2, 4.52], [0, 4.44], [3, 4.25], [6, 4.12], [9, 4.01], [12, 3.91], [15, 3.81], [18, 3.73], [21, 3.65], [24, 3.62], [33, 3.6]], line = (pts, u) => { const i = Math.max(1, pts.findIndex(([a]) => a >= u - 1e-6)), [a, p] = pts[i - 1], [b, q] = pts[i]; return p + ((q - p) * (u - a)) / (b - a); }, street = (u) => line(STREET, u);
 
+// From afar a wall is one piece with its windows laid on it: strips too narrow to be drawn at that distance would leave gaps beside them.
+function plain(m, f, { holes = [], ...wall }) { if (m.level >= 1) { m.wall(f, { ...wall, holes }); return; } m.wall(f, wall); for (const h of holes) if (h.style) m.window(f, (wall.o ?? 0) + 0.02, h); }
+
 // Slates hung on a wall one by one, about 16 by 11 cm showing, none quite true, each course breaking the joints of the one below; brown and ochre ones keep company. round: windows with a course of rounded slates under them.
 function slates(m, f, { u0, u1, y0, y1, holes, round = [], seed }) {
-  if (m.level < 2) { m.wall(f, { u0, u1, o: LIP, y0, top: [[u0, y1], [u1, y1]], look: HUNG, holes }); return; }
+  if (m.level < 2) { plain(m, f, { u0, u1, o: LIP, y0, top: [[u0, y1], [u1, y1]], look: HUNG, holes }); return; }
   const near = m.level > 2, high = near ? 0.114 : 0.34, wide = near ? 0.162 : 0.62; m.wall(f, { u0, u1, o: near ? LIP - 0.012 : LIP, y0, top: [[u0, y1], [u1, y1]], look: near ? GAP : HUNG, holes });
   m.flat(f, [[u0, 0, y0], [u1, 0, y0], [u1, LIP + 0.012, y0], [u0, LIP + 0.012, y0]], [0, 0, -1], GAP);
   const pick = (n, grey) => { let r = chance(n) * (grey ? 0.79 : 1); for (const [c, share] of SLATES) if ((r -= share) < 0) return c; return SLATES[0][0]; };
@@ -113,16 +116,17 @@ function front(m, h) {
   const S = h.eave - 0.155, end = h.next ? h.next.at : 31.22, up = h.number2 ? three(h, TWO.up, 7.1, 8.07, 0.005) : [lift(h.up)], over = h.number2 ? { ...h.over, u0: at + h.over.u0, u1: at + h.over.u1 } : lift(h.over); over.y1 = Math.min(over.y1, S);
   const door = { u0: at + TWO.door[0], u1: at + TWO.door[1], y0: 3.77, y1: 5.59, style: 'door', leaf: 'glazed', panes: [2, 2], paint: WHITE, step: false, sill: false, deep: 0.05, lock: 'left', metal: STEEL, plate: [0.1, 0.18], platelook: PLATE };
   const bare = (u0, u1, y0, y1) => ({ u0, u1, y0, y1, style: null, sill: false, deep: 0.02 }), holes = h.number2 ? [...three(h, TWO.low, 4.42, 5.58, 0.05), door] : [bare(at + 1.08, at + 3.45, 4.38 + h.drop, 5.55 + h.drop), bare(at + h.gate[0], at + h.gate[1], street(at + 5) - 0.1, h.foot + 0.02)];
-  ashlar(m, f, { u0: h.from, u1: h.to, y0: FOOT, top: [[h.from, h.foot + 0.03], [h.to, h.foot + 0.03]], holes }, masonry(h));
+  if (m.level < 1) { plain(m, f, { u0: h.from, u1: h.to, y0: FOOT, top: [[h.from, h.eave + 0.15], [h.to, h.eave + 0.15]], look: GRANITE, holes: holes.filter((w) => w.style) }); }
+  else ashlar(m, f, { u0: h.from, u1: h.to, y0: FOOT, top: [[h.from, h.foot + 0.03], [h.to, h.foot + 0.03]], holes }, masonry(h));
   // the slates between the piers, and the wall behind the piers' heads
   const a = at + PIER - 0.03, b = end + 0.03; slates(m, f, { u0: a, u1: b, y0: h.foot, y1: S, holes: [...up, over, bare(over.u0, over.u1, over.y1 - 0.001, S)], round: h.number2 ? [{ ...up[0], u1: up[2].u1 }, over] : [], seed: h.seed });
-  for (const [p, q] of [[h.from, a], [b, h.to]]) m.wall(f, { u0: p, u1: q, o: 0.02, y0: h.foot, top: [[p, S], [q, S]], look: GRANITE });
+  if (m.level >= 1) for (const [p, q] of [[h.from, a], [b, h.to]]) m.wall(f, { u0: p, u1: q, o: 0.02, y0: h.foot, top: [[p, S], [q, S]], look: GRANITE });
   pier(m, at, street(at), S, h.seed); if (h.number2) pier(m, 31.22, street(31), S, 77, 0.34);
   if (some) for (const w of [{ ...up[0], u1: up.at(-1).u1 }, over]) box(w.u0 - 0.035, w.u1 + 0.035, 0, LIP + 0.085, w.y0 - 0.045, w.y0 + 0.004, WHITE);
   if (h.number2) {
     if (some) box(at + 1.42, at + 3.68, -0.03, 0.12, 4.33, 4.42, SILL); box(at + 5.36, at + 6.4, -0.05, 0.05, 3.69, 3.77, TIMBER); if (some) box(at + 5.48, at + 6.29, -0.06, -0.015, 3.77, 3.825, WHITE); if (some) box(at + 5.4, at + 6.36, -0.05, 0.03, 3.5, 3.69, POINTING);
     if (near) { const pts = [[-0.03, 0.03], [-0.02, 0.05], [0.005, 0.056], [0.028, 0.044], [0.03, 0.022], [-0.032, -0.05], [0.034, -0.05]]; block(m, f, at + 5.12, at + 5.33, -0.02, 0.056, 4.81, 5.04, PIERS[1], { c: 0.02 }); for (let i = 1; i < pts.length; i++) { const p = (v) => f.at(at + 5.225 + v[0], 0.057, 4.925 + v[1]); m.mesh.bar(p(pts[i - 1]), p(pts[i]), 0.0065, PLATE, 5); } } // its number, cut in a stone by the door
-  } else { bow(m, h); doorway(m, h); }
+  } else { bow(m, h); if (m.level < 1) m.flat(f, [[at + h.gate[0], 0.03, 3.7 + h.drop], [at + h.gate[1], 0.03, 3.7 + h.drop], [at + h.gate[1], 0.03, h.foot], [at + h.gate[0], 0.03, h.foot]], [0, 1, 0], h.leaf); else doorway(m, h); }
   // the eaves, broken by the gablet
   const l = over.u0 - 0.01, r = over.u1 + 0.01, parts = [[h.from, l], [r, h.to]], E = h.eave;
   for (const [p, q] of parts) {
@@ -162,13 +166,13 @@ function roof(m, h) {
 }
 
 function behind(m, h) {
-  const f = F, B = f.back(0, 0), base = street(h.at + 3), back = h.ridge - h.down * (MID + 7.65) - 0.15, u = (s) => -(h.at + s), some = m.level > 0.5, main = (h.ridge - h.eave) / (EDGE - MID), y = back - 1.2;
+  const f = F, B = f.back(0, 0), base = street(h.at + 3), back = h.ridge - h.down * (MID + 7.65) - 0.15, head = back + (m.level < 1 ? 0.3 : 0), u = (s) => -(h.at + s), some = m.level > 0.5, main = (h.ridge - h.eave) / (EDGE - MID), y = back - 1.2;
   const wide = light(u(2.8), u(0.95), y, back - 0.12, { split: [1 / 3, 2 / 3] }, { deep: 0.04 }), two = light(u(5.75), u(4.75), y + 0.25, back - 0.12, { split: [0.5] }, { deep: 0.04 }), [w0, w1, top, out] = h.wing, inWing = (p, q) => q > -w1 && p < -w0, kitchen = light(u(2.9), u(1.5), base + 1.1, base + 2.1, { split: [0.5] }, { deep: 0.1, sill: true });
-  m.wall(B, { u0: -h.to, u1: -h.from, o: -BACK, y0: base + 2.45, top: [[-h.to, back], [-h.from, back]], look: HUNG, holes: [wide, two] }); m.wall(B, { u0: -h.to, u1: -h.from, o: -BACK, y0: FOOT, top: [[-h.to, base + 2.45], [-h.from, base + 2.45]], look: GRANITE, holes: inWing(kitchen.u0, kitchen.u1) ? [] : [kitchen] });
+  plain(m, B, { u0: -h.to, u1: -h.from, o: -BACK, y0: base + 2.45, top: [[-h.to, head], [-h.from, head]], look: HUNG, holes: [wide, two] }); plain(m, B, { u0: -h.to, u1: -h.from, o: -BACK, y0: FOOT, top: [[-h.to, base + 2.45], [-h.from, base + 2.45]], look: GRANITE, holes: inWing(kitchen.u0, kitchen.u1) ? [] : [kitchen] });
   if (some) for (const w of [wide, two]) m.box(B, w.u0 - 0.04, w.u1 + 0.04, 7.28, 7.38, w.y0 - 0.05, w.y0, WHITE, { under: true });
   // the low flat-roofed room built on behind
-  const O = 7.3 + out, L = f.across(w0, 0, -1), R = f.across(w1, 0, 1), c = -(w0 + w1) / 2; m.wall(B, { u0: -w1, u1: -w0, o: O, y0: FOOT, top: [[-w1, top], [-w0, top]], look: GRANITE, holes: [light(c - 0.5, c + 0.5, base + 1.05, base + 2.05, { split: [0.5] }, { deep: 0.1, sill: true })] });
-  m.wall(L, { u0: -O, u1: BACK, y0: FOOT, top: [[-O, top], [BACK, top]], look: GRANITE }); m.wall(R, { u0: 7.3, u1: O, y0: FOOT, top: [[7.3, top], [O, top]], look: GRANITE }); m.box(f, w0 - 0.06, w1 + 0.06, -O - 0.08, BACK, top - 0.02, top + 0.14, WHITE, { under: true, back: true }); m.flat(f, [[w0, -O, top + 0.145], [w1, -O, top + 0.145], [w1, BACK, top + 0.145], [w0, BACK, top + 0.145]], [0, 0, 1], FELT);
+  const O = 7.3 + out, L = f.across(w0, 0, -1), R = f.across(w1, 0, 1), c = -(w0 + w1) / 2; plain(m, B, { u0: -w1, u1: -w0, o: O, y0: FOOT, top: [[-w1, top], [-w0, top]], look: GRANITE, holes: [light(c - 0.5, c + 0.5, base + 1.05, base + 2.05, { split: [0.5] }, { deep: 0.1, sill: true })] });
+  m.wall(L, { u0: -O, u1: BACK, y0: FOOT, top: [[-O, top], [BACK, top]], look: GRANITE }); m.wall(R, { u0: 7.3, u1: O, y0: FOOT, top: [[7.3, top], [O, top]], look: GRANITE }); m.box(f, w0 - 0.06, w1 + 0.06, -O - 0.08, BACK, top - (m.level < 1 ? 0.2 : 0.02), top + 0.14, WHITE, { under: true, back: true }); m.flat(f, [[w0, -O, top + 0.145], [w1, -O, top + 0.145], [w1, BACK, top + 0.145], [w0, BACK, top + 0.145]], [0, 0, 1], FELT);
   if (h.first) { const g = f.across(0, 0, -1), t = [[BACK, back], [MID, h.ridge - 0.05], [0, h.eave + EDGE * main - 0.02]], wall = { u0: BACK, u1: 0, o: 0.1, y0: FOOT, top: t }; if (m.level > 2) ashlar(m, g, wall, { ...masonry(h), swell: 0, high: [0.2, 0.4], long: [0.25, 0.7], seed: 5 }); else m.wall(g, { ...wall, look: GRANITE }); }
 }
 
