@@ -1,0 +1,36 @@
+/* What every page that shows the islands looks like: the rowing (index.html) and the explorer (explore.html). */
+:root { --orange: #e2561b; --deep: #10293d; --foam: #f7f4ec; --ink: #14222d; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: var(--deep); color: var(--foam); font: 16px/1.4 Barlow, system-ui, sans-serif; touch-action: none; user-select: none; -webkit-user-select: none; }
+#view, #view canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+.num { font-family: 'Barlow Condensed', system-ui, sans-serif; font-weight: 700; }
+button { font: 600 16px Barlow, sans-serif; color: var(--foam); background: rgba(12, 28, 42, 0.62); border: 2px solid rgba(244, 247, 246, 0.35); border-radius: 14px; min-width: 56px; min-height: 56px; padding: 0 14px; cursor: pointer; backdrop-filter: blur(6px); }
+#btn-photo { position: fixed; right: 14px; top: 50%; transform: translateY(-50%); display: flex; align-items: center; gap: 9px; } /* on its own, so that it stays when flying puts the rowing buttons away */
+#btn-photo[hidden], body:has(#intro:not([hidden])) #btn-photo, body:has(#loading:not([hidden])) #btn-photo, body:has(#finish:not([hidden])) #btn-photo { display: none; }
+button:focus-visible { outline: 3px solid var(--orange); outline-offset: 2px; }
+button.on { border-color: var(--orange); background: rgba(232, 80, 31, 0.3); }
+.small { min-height: 44px; font-size: 14px; white-space: nowrap; padding: 0 11px; }
+.card { position: fixed; inset: 0; display: grid; place-items: center; background: radial-gradient(circle at 50% 30%, rgba(16, 41, 61, 0.25), rgba(8, 20, 32, 0.72)); padding: 20px; }
+.card[hidden] { display: none; }
+.tag { max-width: 440px; width: 100%; background: var(--foam); color: var(--ink); border-radius: 18px; padding: 26px 24px 22px; box-shadow: 0 20px 60px rgba(0,0,0,.5); position: relative; }
+.tag h1 { margin: 0 0 4px; font: 700 48px/1 'Barlow Condensed', sans-serif; color: var(--deep); }
+.tag p { margin: 6px 0 12px; }
+.tag dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; margin: 14px 0 18px; font-size: 15px; }
+.tag dt { font-weight: 600; color: var(--orange); white-space: nowrap; }
+.tag dd { margin: 0; }
+.tag button { width: 100%; background: var(--orange); border: 0; font: 700 22px 'Barlow Condensed', sans-serif; color: #fff; }
+.tag .fine { font-size: 13px; opacity: 0.7; margin-top: 12px; }
+#loading .tag { text-align: center; }
+.tag a.wide { display: grid; place-items: center; min-height: 48px; margin-top: 14px; padding: 0 14px; border-radius: 14px; background: var(--deep); color: #fff; font: 700 20px "Barlow Condensed", sans-serif; text-decoration: none; } .tag a.wide[hidden] { display: none; }
+#load-status { font: 600 18px Barlow, sans-serif; }
+.tag { max-height: calc(100vh - 40px); overflow-y: auto; }
+#callout { position: fixed; left: 50%; top: 22%; transform: translate(-50%, -8px); opacity: 0; pointer-events: none; transition: opacity .3s, transform .3s; font: 700 34px 'Barlow Condensed', sans-serif; color: #fff; text-shadow: 0 2px 10px rgba(0,0,0,.6); white-space: nowrap; }
+#newer { position: fixed; left: 50%; top: 22%; transform: translateX(-50%); z-index: 41; width: min(400px, calc(100vw - 32px)); padding: 16px 18px; border-radius: 12px; background: rgba(12, 28, 42, .94); }
+#newer p { margin: 0 0 12px; font-size: 17px; } #newer div { display: flex; flex-wrap: wrap; gap: 10px; }
+#callout.on { opacity: 1; transform: translate(-50%, 0); }
+#callout.low { color: #ffb38f; } #callout.high { color: #9fd3ff; } #callout.good { color: #a6f0b4; }
+#problem { position: fixed; left: 8px; right: 8px; top: 90px; max-height: 45vh; overflow: auto; z-index: 2000; background: rgba(20,10,10,.88); color: #fdd; font: 11px/1.35 monospace; padding: 10px; border-radius: 8px; white-space: pre-wrap; }
+#fps { position: fixed; left: 8px; bottom: 8px; z-index: 1500; background: rgba(0,0,0,.6); color: #fff; font: 12px/1.3 monospace; padding: 4px 8px; border-radius: 6px; pointer-events: none; max-width: 70vw; }
+#fps pre { white-space: pre-wrap; margin: 0 0 6px; font: inherit; pointer-events: auto; user-select: text; -webkit-user-select: text; } #fps button { pointer-events: auto; margin: 0 0 6px; padding: 10px 16px; font: inherit; }
+@media (max-width: 600px) { #callout { top: 27%; } }
+@media (max-height: 460px) { #callout { top: 30%; font-size: 28px; } }

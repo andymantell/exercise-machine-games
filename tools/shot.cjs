@@ -19,7 +19,7 @@ const { chromium } = require('playwright');
     for (let i = 0; i < n; i++) g.frame();
     g.frame(); await g.geography.settle?.(); await g.scenery.settle?.(g.ctx.camera);
     g.sea.render = draw; g.frame();
-    const { hull } = g;
+    const { hull } = g; if (!hull) return { t: g.time }; // the explorer has no boat
     return { t: g.time, x: hull.position.x, y: hull.position.y, z: hull.position.z, knots: Math.hypot(hull.velocity.x, hull.velocity.z) * 1.94384, heading: hull.heading };
   }, Math.round(+seconds * 30));
   console.log(JSON.stringify(info));

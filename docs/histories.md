@@ -1,7 +1,7 @@
 # Histories of buildings and places
 
 Asked for by Andy on 2026-12-31. They are read while flying round: a list on the menu, a sign over each place within 500 m, and a page that says what is known.
-They are in the game for now, but are to go with the explorer mode when it is split from the gigs, so they keep to themselves.
+They belong to the explorer, `explore.html`, and the rowing has none of them.
 
 ## Andy's rules
 
@@ -39,7 +39,7 @@ A place:
 - `from`: `[{ source, where, quote }]`. `where` is the page; `quote` is their own words, shown under the statement.
 - `links`: `[{ to, says, from }]`. `missing`: what was looked for and not found. `more`: sources to read that were not used.
 
-`?around&story=the-forge` opens one directly.
+`explore.html?story=the-forge` opens one directly.
 
 ## Sources that can be read
 

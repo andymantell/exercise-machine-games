@@ -4,6 +4,9 @@
 (PM5) and other Bluetooth machines, on an Android phone in Chrome.
 Play it at <https://andymantell.github.io/exercise-machine-games/>.
 
+**Explore Scilly**, in the same islands with no rowing: fly round, change the weather, the tide and the time of day, and read the histories of places.
+It is at <https://andymantell.github.io/exercise-machine-games/explore.html>.
+
 The game before this one, White Water (rafting down a simulated river), is on the branch
 `archive/white-water-rafting`.
 
@@ -23,7 +26,7 @@ itself; **V** or the view button changes the camera; the left and right arrow ke
 
 **F** flies the camera and **C** makes a comment for Claude, with a picture; in the private copy **R** goes back over them, to read the answers and reply: `docs/debug-tools.md`.
 
-Switches, after `?` or `#`, joined by `&`: `around` (flying only; `docs/debug-tools.md`), `cam=0..3`, `fly=x,y,z,yaw,pitch`, `auto`, `watts=`, `spm=`, `dpr=1`, `fps`, `bench` (times the machine at six places, `docs/debug-tools.md`), `detail=0.5..2.8` (how finely the islands are drawn, otherwise set by the machine's speed). `go` skips the menu; `date=MM-DD` (or `YYYY-MM-DD`) and `time=HH:MM` set the tide and sun; `tide=now, low, mid, high` or `day` picks the tide;
+Switches, after `?` or `#`, joined by `&`: `cam=0..3`, `fly=x,y,z,yaw,pitch`, `auto`, `watts=`, `spm=`, `dpr=1`, `fps`, `bench` (times the machine at six places, `docs/debug-tools.md`), `detail=0.5..2.8` (how finely the islands are drawn, otherwise set by the machine's speed). `go` skips the menu; `date=MM-DD` (or `YYYY-MM-DD`) and `time=HH:MM` set the tide and sun; `tide=now, low, mid, high` or `day` picks the tide;
 with it, `race=nut-rock|st-agnes|turks-head|old-wreck|morley-cup`, `gig=ID`, `year=1970`, `others=7`,
 `level=fun|fair|hard`, `sea=calm|light|fresh|rough`, `seed=1`, or `session=ID` for training.
 
