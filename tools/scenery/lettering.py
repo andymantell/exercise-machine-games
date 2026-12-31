@@ -57,6 +57,7 @@ SIGNS = {
     "turks the": ("The", "milonga", 400, 1.0, 0.0, 0, 0.03),  # white on the hanging sign, a pen letter whose capitals curl (P1647, P262), as are the next two
     "turks": ("Turks", "milonga", 400, 0.95, 0.0, 0, 0.032),
     "turks head": ("Head", "milonga", 400, 0.95, 0.0, 0, 0.032),
+    "hotel entrance": ("Hotel Entrance", "open-sans", 600, 1.0, 0.02, 0, 0),  # white on the navy sign on Hell Bay's gate (P497); too small on it to be sure of the typeface
     "man of war": ("Man of War", "manufacturing-consent", 400, 1.0, 0.03, 0.06, 0.012),  # gold black letter on the green board (P1407)
     "bicycle hire": ("Bicycle Hire".upper(), "cabin", 700, 0.92, 0.03, 0.05, 0),  # dark capitals on orange, the first of each word larger; its small line above is too soft to be sure of its typeface (P192), as is the next
     "st marys": ("St Mary's", "tinos", 400, 1.0, 0.05, 0.05, 0),
