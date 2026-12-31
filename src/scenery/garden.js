@@ -352,6 +352,7 @@ const THINGS = {
   },
   // The head alone, for a trunk made by hand: a ball of narrow leaves about `size` across, the lowest hanging and some of them dead (P1494).
   darkcrown(m, x, y, z, size, turn, fine) { THINGS.crown(m, x, y, z, size, turn, fine, [0x4c5c26, 0x3c4d20, 0x667334, 0x30401c]); }, // the same, an old one (P1412)
+  saltcrown(m, x, y, z, size, turn, fine) { THINGS.crown(m, x, y, z, size, turn, fine, [0x74794a, 0x646e40, 0x8c8a5c, 0x57613a], [0x94845f, 0xa8977a], 1.5); }, // one by the shore, thick, grey-green and half dead (P1255)
   shadecrown(m, x, y, z, size, turn, fine) { THINGS.crown(m, x, y, z, size, turn, fine, [0x2b3518, 0x222b14, 0x39441f, 0x1b2310], [0x4a402a, 0x5a4d30], 0.6); }, // one deep in the shade of an old palm, its dead leaves brown (P1513)
   crown(m, x, y, z, size, turn, fine, tint = [0x81953a, 0x6b8133, 0x949f48, 0x51692c], dry = [0x8f7a48, 0xa38a58], share = 1) {
     const greens = tint.map(flat), old = dry.map(flat), n = fine ? Math.round((60 + 90 * size) * share) : 16;
