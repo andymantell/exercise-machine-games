@@ -32,6 +32,7 @@ import { MachineLog } from './workout/machine-log.js';
 import { Coach } from './workout/coach.js';
 import { Fly, where } from './debug/fly.js';
 import { Around } from './around/index.js';
+import { offerReload, outOfDate } from './app/newer.js';
 import { Detail } from './app/detail.js';
 import { Meter, createBench } from './debug/bench.js';
 import { Comments } from './debug/comment.js';
@@ -393,7 +394,12 @@ async function start() {
     if (shooting || comments.busy) return;
     shooting = true;
     try { await (await import('./photo/index.js')).photograph({ ctx, sea, scenery, geography }, { scale: +(q.get('photoscale') ?? 1), samples: +(q.get('samples') ?? 1500) }); }
-    catch (e) { console.error(e); say('The photo button could not load', 'info'); }
+    catch (e) {
+      console.error(e);
+      if (!await outOfDate(import.meta.url)) say('The photo button could not load. Is the internet there?', 'info');
+      else if (around.on) { const back = new URLSearchParams(location.search); for (const k of ['scene', 'at']) back.delete(k); standing().forEach((v, k) => back.set(k, v)); back.set('go', ''); offerReload('The game has been updated since you opened it. Load the new one to take photos.', 'Load it and come back here', `${location.pathname}?${back}`); }
+      else offerReload(`The game has been updated since you opened it. Load the new one to take photos.${running && !finished ? ' That ends this row.' : ''}`, 'Load the new one');
+    }
     finally { shooting = false; clock.getDelta(); }
   };
   $('#btn-photo').hidden = !(navigator.gpu && matchMedia('(pointer: fine)').matches);

@@ -56,6 +56,8 @@ size against the screen, which is at most 3840 wide.
   [three-gpu-pathtracer](https://github.com/gkjohnson/three-gpu-pathtracer), which none of the rest of the game loads.
 - Not exact: what the eye cannot see is coloured by its corners; leaves and grass let no light through, so their colour is raised by 1.6;
   spray and smoke are left out; the sea's own colour is the game's, and only its mirror is traced.
+- Every push to main takes the last build's files off the site, so a page left open can no longer fetch this. It then asks the site whether there is a newer build
+  (`src/app/newer.js`) and offers to load it, back at the same place when flying around.
 - Two traps. three.js multiplies a node material's colour by the corners' colours if `vertexColors` is on. And version 0.0.31 takes a picture read by a node
   material for a new one every frame, until the graphics card is full (`steady` in `trace.js` stops that); look again when it is updated.
 - `#photo`'s `data-report` has the size, the triangles, and how long each step took. In headless Chromium add
