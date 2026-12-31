@@ -25,6 +25,7 @@ import { ST_MARYS } from './stmarys.js';
 import { PAINTED_TERRACE } from './paintedterrace.js';
 import { OLD_TOWN } from './oldtown.js';
 import { CARRON_CHALET } from './carronchalet.js';
+import { GREEN_CHALETS } from './greenchalets.js';
 import { CHY_CARN } from './chycarn.js';
 import { CHURCH_STREET } from './churchstreet.js';
 import { CLAREMONT } from './claremont.js';
@@ -79,6 +80,7 @@ export const MADE = {
   ...CLAREMONT,
   ...CLARENCE,
   ...CARRON_CHALET,
+  ...GREEN_CHALETS,
   ...PEACEHAVEN,
   ...PENNLYON,
   ...SEA_SPRAY,
