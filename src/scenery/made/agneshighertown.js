@@ -145,7 +145,7 @@ function about(m) {
   if (!fine) return; const SLAB = of('concrete', 0x9c978b), FLAG = stones([0x5c5d5f, 0x66676a]);
   for (const [a, b, c, d, y, k] of [[12.55, 13.9, -5.3, -3.9, 26.06, SLAB], [12.1, 12.62, -4.95, -4.45, 26.08, FLAG[0]], [12.15, 12.75, -4.5, -3.95, 26.09, FLAG[1]], [12.6, 13.1, -4.2, -3.75, 26.085, FLAG[0]]]) box(m, f, a, b, c, d, 25.8, y, k);
   oldBoards(m, f, { u0: 10.38, u1: 10.72, o: 0.5, y0: 26.25, y1: 26.62, way: 'u', wide: 0.12, wood: [0x5a4c3b, 0x665743, 0x4e4234], seed: 5 }); box(m, f, 10.38, 10.72, 0.2, 0.5, 26.2, 26.62, of('concrete', 0x4f4436)); box(m, f, 10.34, 10.76, 0.16, 0.56, 26.62, 26.66, of('concrete', 0x6b6150));
-  for (let i = 0; i < (near ? 130 : 34); i++) { const q = (k) => chance(i * 5.71 + k * 17.3), t = q(1), w = q(2), u = 12.0 + 0.95 * w + 0.15 * t, o = -3.15 + 2.4 * t, y = 26.0 + (1 - w) * 0.3 + 0.05 * t + 0.06 * q(3), s = 0.045 + 0.09 * q(4) ** 2; boulder(m, f, u, o, y, [s * 2, s * 1.5, s * 1.1], q(5) * 6.3, i, { tones: BEACH }); }
+  for (let i = 0; i < (near ? 130 : 34); i++) { const q = (k) => chance(i * 5.71 + k * 17.3), t = q(1), w = q(2), u = 12.0 + 0.95 * w + 0.15 * t, o = -3.15 + 2.4 * t, y = 26.06 + (1 - w) * 0.3 + 0.2 * t - (i % 2) * 0.14 + 0.05 * q(3), s = 0.045 + 0.09 * q(4) ** 2; boulder(m, f, u, o, y, [s * 2, s * 1.5, s * 1.1], q(5) * 6.3, i, { tones: BEACH }); }
 }
 
 // ---- Myrtle Cottage, as repaired in 2016: bare granite, new slates, black gutters. Sizes from its drawings, set 1.04 m lower than they say so as to stand where the photographs have it.
