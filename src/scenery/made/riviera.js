@@ -72,8 +72,9 @@ function yard(m) {
 // The bed of the Park across the road, as P1362 looks over it: a forked cabbage palm, a bench by the lawn, a plinth of granite with a sloping board on it, a gate of pale boards, rubble along the edge.
 const EDGE = [[8.0, 22.6], [9.1, 21.0], [10.0, 19.5], [10.8, 18.1], [12, 16.9], [13.1, 16.4]], LAWN = 3.93, PALM = of('rubble', 0x8f8069);
 function park(m) {
-  const near = m.level > 2, fine = m.level > 1; plant(m.mesh, OWN.gardens.park, m.level); if (!fine) return; const n = near ? 9 : 5, y = LAWN;
+  const near = m.level > 2, fine = m.level > 1; plant(m.mesh, OWN.gardens.park, m.level); const n = near ? 9 : fine ? 5 : 3, y = LAWN;
   for (const [p, q, r] of [[[10.5, 10.7, y - 0.2], [10.45, 10.7, y + 3.3], 0.09], [[10.45, 10.7, y + 3.2], [10.1, 10.75, y + 5.3], 0.06], [[10.45, 10.7, y + 3.2], [10.85, 10.6, y + 5.4], 0.06]]) m.mesh.bar(F.at(...p), F.at(...q), r, PALM, n);
+  if (!fine) return;
   const g = new Frame(...(([x, , z]) => [x, z])(F.at(9.75, 18.55, 0)), F.t[0] * 0.95 + F.n[0] * -0.3, F.t[1] * 0.95 + F.n[1] * -0.3), GR = [0xb0a390, 0xa69885, 0xb9ad9b].map(lin); ashlar(m, g, { u0: 0, u1: 1.05, o: 0, y0: y - 0.2, top: [[0, y + 0.72], [1.05, y + 0.72]] }, { tones: GR, look: of('squared', 0xb0a390), mortar: MORTAR, high: [0.3, 0.34], long: [0.35, 0.6], rag: 0.02, seed: 2 }); block(m, g, 0, 1.05, -0.7, -0.01, y - 0.2, y + 0.73, of('concrete', 0xaa9d8a), { c: 0.01, back: true });
   block(m, g, 0.06, 0.99, -0.62, 0.02, 0, 0.05, WHITE, { back: true, c: 0.006, way: ([u, o, v]) => [u, o, y + 0.78 + (0.02 - o) * 0.75 + v] }); m.flat(g, [[0.14, -0.05, y + 0.888], [0.91, -0.05, y + 0.888], [0.91, -0.55, y + 1.263], [0.14, -0.55, y + 1.263]], [0, 0.75, 1], gloss(0x39454c, 'black')); // its board, dark, too small to read
   // the gate across the way in from the road, open boards on two rails and a brace

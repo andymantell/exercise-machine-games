@@ -70,7 +70,7 @@ function narrow(m) { // 992433965
   // the path to its door between flags, the grey gate with its arched top, a low granite wall
   ground(m, 0, 5.8, h.yard); bank(m, 0, 4.62, 4.75, 4.35, WARM); if (m.level > 1) gate(m, 4.68, 5.6, 4.42, 5.42, GREY, true);
   if (near) { m.box(F, 4.62, 4.68, 3.22, 3.28, 4.3, 5.5, GREY, { back: true }); m.box(F, 5.6, 5.65, 3.22, 3.28, 4.3, 5.5, GREY, { back: true }); }
-  if (fine) m.mesh.bar(F.at(3.6, 1.8, 4.2), F.at(3.6, 1.8, 7.4), 0.07, of('rubble', 0x8c7d68), near ? 8 : 5);
+  m.mesh.bar(F.at(3.6, 1.8, 4.2), F.at(3.6, 1.8, 7.4), 0.07, of('rubble', 0x8c7d68), near ? 8 : fine ? 5 : 3);
   plant(m.mesh, OWN.gardens.narrow, m.level);
 }
 
@@ -90,8 +90,8 @@ function shearwater(m) { // 992433966
   const e = -15.6, r = 9.75, c = 12.9; m.wall(B, { u0: -14.8, u1: -11.6, o: -e, y0: FOOT, top: [[-14.8, 8.4], [-c, r], [-11.6, 8.5]], look: WASH, holes: [sash(-13.6, -12.5, 6.6, 7.9), sash(-13.6, -12.5, 4.4, 5.6)] }); m.wall(F.across(11.6, 0, -1), { u0: e, u1: REAR, y0: FOOT, top: [[e, 8.5], [REAR, 8.5]], look: WASH }); m.wall(F.across(14.8, 0, 1), { u0: -REAR, u1: -e, y0: FOOT, top: [[-REAR, 8.4], [-e, 8.4]], look: WASH });
   for (const [u, y] of [[11.45, 8.37], [14.95, 8.3]]) m.flat(F, [[c, e - 0.1, r + 0.06], [c, -6.2, r + 0.06], [u, -6.2, y + 0.06], [u, e - 0.1, y + 0.06]], [Math.sign(u - c) * 0.8, 0, 1], { ...of('slate', 0x4a4e55), whole: true });
   ground(m, 5.8, 14.6, h.yard); bank(m, 6.0, 10.68, 4.78, 4.25, null, RED); bank(m, 11.58, 14.6, 4.68, 4.2, null, RED); if (m.level > 0.5) { block(m, F, 5.66, 6.0, 3.05, 3.4, 3.8, 5.42, of('concrete', 0x8a8377), { c: 0.08, back: true }); for (const u of [10.68, 11.52]) m.box(F, u, u + 0.06, 3.22, 3.28, 4.2, 5.45, RED, { back: true }); } gate(m, 10.75, 11.51, 4.3, 5.36, RED, false);
-  if (fine) for (const [u, o, y, v, p, z, r2] of [[11.2, 1.7, 4.3, 11.2, 1.65, 6.4, 0.06], [12.05, 1.7, 4.3, 12.1, 1.7, 5.85, 0.06], [9.45, 1.2, 4.3, 9.5, 1.15, 6.35, 0.03]]) m.mesh.bar(F.at(u, o, y), F.at(v, p, z), r2, of('rubble', 0x8c7d68), near ? 8 : 5);
-  if (fine) m.mesh.bar(F.at(13.95, 2, 4.2), F.at(14, 2, 6.2), 0.07, of('rubble', 0x7d7060), near ? 8 : 5);
+  for (const [u, o, y, v, p, z, r2] of [[11.2, 1.7, 4.3, 11.2, 1.65, 6.4, 0.06], [12.05, 1.7, 4.3, 12.1, 1.7, 5.85, 0.06], [9.45, 1.2, 4.3, 9.5, 1.15, 6.35, 0.03]]) m.mesh.bar(F.at(u, o, y), F.at(v, p, z), r2, of('rubble', 0x8c7d68), near ? 8 : fine ? 5 : 3);
+  m.mesh.bar(F.at(13.95, 2, 4.2), F.at(14, 2, 6.2), 0.07, of('rubble', 0x7d7060), near ? 8 : fine ? 5 : 3);
   plant(m.mesh, OWN.gardens.shearwater, m.level);
 }
 
