@@ -109,6 +109,8 @@ Made by `node tools/kit/index.mjs` from the source. Do not edit. What each part 
 - `petunias`: over a `bush` in a flower box (P1478)
 - `redfuchsia`: a hardy fuchsia grown tall: small leaves, red bells hanging (P1559)
 - `cloud`: leaves and flowers all through a ball `size` across its half, not only on its skin
+- `creamplume`: a cabbage palm's flower head, full out (P1466)
+- `tanplume`: the same going over (P1466)
 - `roundbush`: a dense round shrub kept in shape (P1522)
 - `golddaisies`: the same under gold daisies (P1295, P1352)
 - `bronzeflax`: P1309
