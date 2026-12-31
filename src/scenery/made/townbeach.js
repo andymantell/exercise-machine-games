@@ -156,16 +156,6 @@ export const TOWN_BEACH = {
     },
   },
   232913852: { edit: (b) => ({ ...b, trim: { board: LOOK.white, gutter: LOOK.white, tiles: LOOK.lichen } }) },
-  // Stone in front under one slope; behind it a floor higher with a strip of windows.
-  992434331: {
-    edit: (b) => ({ ...b, wall: 'brownstone', blocks: block(b, 0, { roof: 3, turn: 1, eave: 6.62, ridge: 7.6, cover: LICHENED }), trim: { board: LOOK.white, gutter: LOOK.white } }),
-    add(m, b) {
-      const k = b.blocks[1], n = [Math.sin(k.a), -Math.cos(k.a)], t = [Math.cos(k.a), Math.sin(k.a)], s = t[0] < 0 ? 1 : -1, v = Math.abs(n[1]) > Math.abs(t[1]);
-      const dir = v ? t.map((x) => x * s) : n.map((x) => x * (n[0] < 0 ? 1 : -1)), wide = v ? k.l : k.w, deep = v ? k.w : k.l, g = new Frame(k.x - (dir[0] * wide) / 2, k.z - (dir[1] * wide) / 2, ...dir), o = deep / 2, y = b.base + 7.75;
-      m.box(g, 0.1, 2.0, o, o + 0.06, y - 0.1, b.base + 9.45, TILES); m.box(g, 2.0, 9.4, o, o + 0.07, y - 0.1, y + 1.6, LOOK.white, { under: true });
-      for (const [u0, u1, style] of [[2.15, 4.3, { split: [0.3], vent: [0.7, 0] }], [4.5, 6.2, 1], [6.3, 8.0, { split: [0.62], vent: [0, 0.7] }], [8.3, 9.25, 1]]) m.window(g, o + 0.08, { u0, u1, y0: y + 0.05, y1: y + 1.4, style });
-    },
-  },
   // The long pink house: a bay with a balcony on its roof.
   992434329: {
     edit: (b) => ({ ...b, wall: 'pinkrender', stacks: [], blocks: b.blocks.map((k) => ({ ...k, cover: GREYSLATE })), fronts: [...keep(b, (w) => w[5] === 42), ...put(b, GABLE)], trim: { board: LOOK.white, gutter: LOOK.white, tiles: LOOK.lead } }),

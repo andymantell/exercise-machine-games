@@ -68,7 +68,7 @@ Of all the land, 7% has a close photograph, 27% a fair one, 41% only a far one, 
 
 <!-- buildings -->
 Written by `tools/photomap/covers.py`, not by hand: worked out from where each lined-up photo was taken, for the 1641 buildings a boat can see.
-792 have a wall clear enough to read its windows, but 662 of those have a side in no photo; 353 show only colours, shape or roof; 496 are in none, though some of
+797 have a wall clear enough to read its windows, but 667 of those have a side in no photo; 348 show only colours, shape or roof; 496 are in none, though some of
 those had their colours read off the 360s.
 
 | Area | Buildings | In no photo | Colours or roof only | A wall clear | Of those, a side missing |
@@ -86,12 +86,12 @@ those had their colours read off the 360s.
 | The Town, Bryher | 58 | 12 | 7 | 39 | 38 |
 | Lower Town and Periglis, St Agnes | 20 | 12 | 0 | 8 | 8 |
 | Troy Town, St Agnes | 15 | 12 | 2 | 1 | 1 |
-| Higher Town Quay and Par Beach | 33 | 11 | 11 | 11 | 5 |
+| Higher Town Quay and Par Beach | 33 | 11 | 9 | 13 | 7 |
 | Middle Town, St Martin's | 40 | 11 | 7 | 22 | 21 |
 | Bryher church and the south | 41 | 10 | 20 | 11 | 11 |
 | Lighthouses, daymark and the empty islands | 22 | 7 | 5 | 10 | 6 |
 | Hugh Town, behind the fronts | 157 | 6 | 54 | 97 | 80 |
-| Higher Town, St Martin's | 89 | 5 | 62 | 22 | 21 |
+| Higher Town, St Martin's | 89 | 5 | 59 | 25 | 24 |
 | Lower Town, St Martin's | 37 | 5 | 13 | 19 | 18 |
 | The Pool and Hell Bay, Bryher | 38 | 5 | 5 | 28 | 27 |
 | New Grimsby | 61 | 4 | 6 | 51 | 36 |
@@ -165,7 +165,7 @@ From the water is best. About 1960 to 1995 unless it says otherwise.
 | [ ] | I6 | **The Island Hotel, Old Grimsby** | today's buildings |
 | [ ] | I7 | **New Grimsby before the newer cottages** | today's buildings |
 | [ ] | I9 | **Carn Thomas school**, before it was replaced, from Town Beach or the Pool | not in the game |
-| [~] | I10 | **The places no 360 shows well**, any year, from any side. A few photos each are found for Holy Vale, Telegraph, Trenoweth, the Garrison walls, Middle Town (St Martin's), the Abbey, and Lower Town (St Agnes). Still nothing for Maypole, Normandy, Borough or the Abbey farm, and little for Dolphin Town and Periglis | walls and roofs are by rule, so guesses |
+| [~] | I10 | **The places no 360 shows well**, any year, from any side. A few photos each are found for Holy Vale, Telegraph, Trenoweth, the Garrison walls, Middle Town (St Martin's), the Abbey, and Lower Town (St Agnes). Still nothing for Maypole, Normandy, Borough or the Abbey farm, and little for Dolphin Town and Periglis. 2026-12-31: 29 more Geograph views found, mostly St Agnes (Middle, Higher and Lower Town), with a few of Porthloo, Old Town and Longstone | walls and roofs are by rule, so guesses |
 | [ ] | I11 | **Houses from close to**, showing windows, doors and porches. The worst first are listed on the [photo map](photo-map.md) | windows and doors are made up on all but the landmarks |
 | [~] | I12 | **St Martin's campsite from inside:** the buildings close to, and the pitches before 2014. The field itself is found (a blue tractor, a bag trailer and tents; two of the views are 2014), and about 35 views from outside | what stands inside is a guess where no photo shows it |
 
@@ -233,6 +233,7 @@ buildings. This table is written from it by `tools/photomap/report.mjs`, not by 
 - **Flickr:** searched by place name on 2026-12-28, 357 colour photos kept for reference with their links, then by
   boat name. No Flickr photo came up for Dauntless, Campernel, Enterprise, Commodore or Vanguard. Best for the islands: Nicholas Kaye (July 2012) and Ashley Middleton (August 2015). Best for older photos and
   boats: John Luxton (1991 to 2005).
+- **TripAdvisor:** closed to Claude (its robots.txt bans Claude's crawler from the whole site). Andy can look by hand and paste what helps.
 - **Already searched:** the race photos on [Cornish Memory](https://www.cornishmemory.com/), Wikimedia Commons, and
   [Simplon's Scilly pages](https://www.simplonpc.co.uk/Scilly2008.html). What each gave is in the notes for the
   [gigs](gigs.md), [ferries](ferries.md), [Scillonians](scillonians.md), [islands](scenery.md) and [sea marks](scilly-map.md).

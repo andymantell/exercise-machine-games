@@ -314,6 +314,23 @@ export function ashlar(m, f, wall, { tones, look: far, mortar, high = [0.24, 0.4
   }
 }
 
+// Shiplap: painted boards laid level, each with a hollow along its top that catches the light and a lip that throws a shadow line. span: y => [left, right], so that a wall may
+// narrow, lean or run up into a gable; holes as in Maker.wall, which draws the wall behind and its windows. high: how much of a board shows (P1435: 18.5 cm).
+export function shiplap(m, f, { o = 0, y0, y1, span, holes = [] }, look, { high = 0.185, thick = 0.02, seed = 1 } = {}) {
+  if (m.level < 3) return;
+  for (let y = y0, i = 0; y < y1 - 0.02; y += high, i++) {
+    const h = Math.min(high, y1 - y), k = y + h * 0.84, t = y + h, [a, b] = span(y), [p, q] = span(k), [c, d] = span(t), shade = 0.94 + 0.12 * chance(i * 3.7 + seed), tone = (k2) => ({ ...look, color: look.color.map((v) => Math.min(255, v * shade * k2)) }), paint = tone(1), lit = tone(1.3), dim = tone(0.45), z = y + 0.011;
+    if (b - a < 0.05) continue;
+    let parts = [[-1e9, 1e9]]; for (const g of holes) if (g.y0 < t - 0.02 && g.y1 > y + 0.02) { // what is left of this board over an opening or under it
+      for (const [v, w] of [[y, g.y0], [g.y1, t]]) if (w - v > 0.01) m.flat(f, [[g.u0, o + thick, v], [g.u1, o + thick, v], [g.u1, o + thick, w], [g.u0, o + thick, w]], [0, 1, 0], paint); parts = parts.flatMap(([l, r]) => (g.u1 <= l || g.u0 >= r ? [[l, r]] : [[l, g.u0], [g.u1, r]])); }
+    for (const [l, r] of parts) {
+      const L = (u) => Math.max(l, Math.min(u, r)), P = o + thick, A = [L(a), P, y], B = [L(b), P, y], C = [L(q), P, k], D = [L(p), P, k], E = [L(d), o, t], G = [L(c), o, t]; if (B[0] - A[0] < 0.02) continue;
+      const [v, w] = span(z), A2 = [L(v), P, z], B2 = [L(w), P, z]; // the hollow takes the light, the lip lies in its own shadow
+      m.flat(f, [A2, B2, C, D], [0, 1, 0], paint); m.flat(f, [A, B, B2, A2], [0, 1, 0], dim); m.flat(f, [D, C, ...(E[0] - G[0] > 0.01 ? [E, G] : [E])], [0, 1, 1], lit); m.flat(f, [[A[0], o, y], [B[0], o, y], B, A], [0, 0, -1], dim);
+    }
+  }
+}
+
 // A line of [u, o] corners moved out by g, square to each stretch of it, its two ends kept on the wall they meet: for sills and cornices that run round something.
 export function outset(plan, g) {
   const n = plan.slice(1).map(([u, o], i) => { const du = u - plan[i][0], d = o - plan[i][1], L = Math.hypot(du, d); return [-d / L, du / L]; });
