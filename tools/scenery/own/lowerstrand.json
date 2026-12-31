@@ -1,0 +1,23 @@
+{"from": "Lower Strand, Hugh Town (A the Man of War and the bicycle hire shop, B the small shop, C numbers 7, 6 and 5; u along each front, o out to the street): P1407, P192, P320, P207", 
+  "frames": {"A": [500.51, -585.11, -0.89229, 0.45147], "B": [485.596, -577.564, -4.696, 2.471], "C": [480.9, -575.093, -14.338, 5.558]}, 
+  "treesGone": [{"line": [["A", 20.8, 14.3]], "within": 2}],
+  "trees": [["A", 20.4, 15.5, 4.7, 1.4, 3]],
+  "paths": [
+    [3, 2.2, ["A", -1.5, 3.4], ["A", 16.7, 3.4], ["C", 15.4, 3.4]],
+    [3, 3.6, ["A", -8, 11.5], ["A", 11, 11.5]]
+  ],
+  "feet": [
+    {"floor": 4.86, "ring": [["A", 0, -0.5], ["A", 4.2, -0.5], ["A", 4.2, 1.4], ["A", 0, 1.4]], "for": "the pavement"},
+    {"floor": 4.85, "ring": [["A", 4.2, -0.5], ["A", 8.4, -0.5], ["A", 8.4, 1.4], ["A", 4.2, 1.4]], "for": "the pavement"},
+    {"floor": 4.83, "ring": [["A", 8.4, -0.5], ["A", 12.6, -0.5], ["A", 12.6, 1.4], ["A", 8.4, 1.4]], "for": "the pavement"},
+    {"floor": 4.81, "ring": [["A", 12.6, -0.5], ["A", 16.71, -0.5], ["A", 16.71, 1.4], ["A", 12.6, 1.4]], "for": "the pavement"},
+    {"floor": 4.72, "ring": [["B", 0, -0.5], ["B", 5.3, -0.5], ["B", 5.3, 1.4], ["B", 0, 1.4]], "for": "the pavement"},
+    {"floor": 4.61, "ring": [["C", 0, -0.5], ["C", 3.9, -0.5], ["C", 3.9, 1.4], ["C", 0, 1.4]], "for": "the pavement"},
+    {"floor": 4.53, "ring": [["C", 3.9, -0.5], ["C", 7.8, -0.5], ["C", 7.8, 1.4], ["C", 3.9, 1.4]], "for": "the pavement"},
+    {"floor": 4.48, "ring": [["C", 7.8, -0.5], ["C", 11.6, -0.5], ["C", 11.6, 1.4], ["C", 7.8, 1.4]], "for": "the pavement"},
+    {"floor": 4.46, "ring": [["C", 11.6, -0.5], ["C", 15.4, -0.5], ["C", 15.4, 1.4], ["C", 11.6, 1.4]], "for": "the pavement"}],
+  "ground": [
+    {"for": "the road from the kerb to the green, tar and concrete right across (P192, P320), so that no grass comes up along it", "kind": "paved", "colour": [0.24, 0.23, 0.215], "ring": [["A", -9, -2], ["A", 0, -6], ["C", 0, -6], ["C", 15.4, -6], ["C", 15.4, 1.4], ["C", 34, 1.4], ["C", 34, 9], ["C", -6, 9.5], ["A", 14, 12], ["A", 14, 18], ["A", -9, 18]]},
+    {"for": "the lane beside the gable", "kind": "paved", "colour": [0.2, 0.19, 0.18], "ring": [["A", -4.5, -11], ["A", -0.3, -11], ["A", 0, 1], ["A", -4.5, 1]]},
+    {"for": "the mown green across the road (seen in a photograph taken from it)", "kind": "grass", "colour": [0.085, 0.115, 0.03], "ring": [["A", 15, 12.5], ["C", -4, 11.5], ["C", 30, 11.5], ["C", 30, 24], ["C", -4, 24]]}
+  ]}
