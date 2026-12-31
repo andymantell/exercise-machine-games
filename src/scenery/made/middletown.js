@@ -42,15 +42,15 @@ function disused(m) {
   const SHADE = { tones: stones.tones.map((t) => t.map((v) => v * 0.12)), mortar: of('concrete', 0x1d1b18), look: of('rubble', 0x4a463e) };
   const n = f.across(N, 0, -1); m.wall(n, { u0: E, u1: W, y0: FOOT, top: [[E, 6.8], [MID, 8.42], [W, 6.93]], look: OLD.wall }); // its u runs out with o
   const inner = f.across(N + T, 0, 1); rubble(m, inner, { u0: -W, u1: -E, y0: FLOOR - 0.2, top: [[-W, 6.93], [-MID - 0.5, 8.28], [-MID + 0.1, 8.42], [-MID + 0.4, 8.2], [-E, 6.8]] }, { ...stones, seed: 5 });
-  // the tops of the open walls, their inner faces, the floor
-  if (some) {
+  // the tops of the open walls, their inner faces, the floor: from afar too, for half of it has no roof to hide them
+  {
     for (const [p, q, y] of [[W, MID, 6.93], [E, MID, 6.8]]) m.flat(f, [[N, p, y], [N + T, p, y], [N + T, q, 8.42], [N, q, 8.42]], [0, Math.sign(p - q), 1], OLD.cement);
     m.flat(f, [[N + T, W, 6.93], [OPEN + 2.2, W, 6.93], [OPEN + 2.2, W - T, 6.93], [N + T, W - T, 6.93]], [0, 0, 1], OLD.cement); m.flat(f, [[N + T, E, 6.78], [OPEN + 0.4, E, 6.78], [OPEN + 0.4, E + T, 6.78], [N + T, E + T, 6.78]], [0, 0, 1], OLD.cement);
     const w0 = f.back(0, W - T), e0 = f; rubble(m, w0, { u0: e(L - T), u1: e(N + T), y0: FLOOR - 0.2, top: [[e(L - T), 6.93], [e(N + T), 6.93]], holes: [{ ...door, u0: e(door.u1), u1: e(door.u0) }] }, { ...stones, seed: 7 }); for (const [a, b, dim] of [[N + T, OPEN, 1], [OPEN, L - T, 0.3]]) rubble(m, e0, { u0: a, u1: b, o: E + T, y0: FLOOR - 0.2, top: [[a, 6.78], [b, 6.78]] }, dim < 1 ? { ...stones, ...SHADE, seed: 8 } : { ...stones, seed: 8 }); // dark under the roof
     m.flat(f, [[N, W, FLOOR], [L, W, FLOOR], [L, E, FLOOR], [N, E, FLOOR]], [0, 0, 1], of('concrete', 0x4a4335)); const back = f.across(L - T, 0, -1); m.wall(back, { u0: E, u1: W, y0: FLOOR, top: [[E, slope(E) - 0.1], [MID, TOP - 0.1], [W, EAVE - 0.1]], look: SHADE.look });
   }
-  if (some) for (const [u, way, look] of [[OPEN + 0.35, 1, { ...stones, ...SHADE }], [OPEN, -1, stones]]) { const c = f.across(u, 0, way), y = 6.9; rubble(m, c, way > 0 ? { u0: -W + T, u1: -E - T, y0: FLOOR, top: [[-W + T, y], [-E - T, y]] } : { u0: E + T, u1: W - T, y0: FLOOR, top: [[E + T, y], [W - T, y]] }, { ...look, seed: 14 }); } // a wall across, where the roof begins: judged, for the doorway is dark in the photograph
-  if (some) m.flat(f, [[OPEN, E + T, 6.9], [OPEN + 0.35, E + T, 6.9], [OPEN + 0.35, W - T, 6.9], [OPEN, W - T, 6.9]], [0, 0, 1], OLD.cement);
+  for (const [u, way, look] of [[OPEN + 0.35, 1, { ...stones, ...SHADE }], [OPEN, -1, stones]]) { const c = f.across(u, 0, way), y = 6.9; rubble(m, c, way > 0 ? { u0: -W + T, u1: -E - T, y0: FLOOR, top: [[-W + T, y], [-E - T, y]] } : { u0: E + T, u1: W - T, y0: FLOOR, top: [[E + T, y], [W - T, y]] }, { ...look, seed: 14 }); } // a wall across, where the roof begins: judged, for the doorway is dark in the photograph
+  m.flat(f, [[OPEN, E + T, 6.9], [OPEN + 0.35, E + T, 6.9], [OPEN + 0.35, W - T, 6.9], [OPEN, W - T, 6.9]], [0, 0, 1], OLD.cement);
   // the tiles that are left: from the ridge the edge runs back down to the eave, where the lowest row begins only over the door
   const starts = [7.12, 5.55, 5.2, 5.25, 5.3, 5.35, 5.4], A = 3.2, B = L - 0.12, far = { ...COVERS.pantile, color: lin(0x9a6d5e) }, slopes = (o, y, more) => rolltiles(m, f, { u0: A, u1: B, mid: MID, ridge: TOP, o, y, wide: 0.335, courses: 7, tones: RED, lichen: WHITISH, far, ...more });
   slopes(W + 0.16, slope(W + 0.16), { from: (j) => starts[j], skip: (j, i) => j === 5 && i === 16, seed: 3 }); slopes(E - 0.14, slope(E - 0.14), { from: (j) => 5.3 + 0.1 * (j % 3), seed: 21 });

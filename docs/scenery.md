@@ -324,7 +324,7 @@ ground, plants, boats and people round about, and the points of light that show 
 - Which windows are lit is chance, by the window's place, and so the same at every level of detail; how many goes by the hour (`HOURS` in `lamps.js`). **Judged, not counted.** In winter many houses there stand empty, and that is not reckoned with.
 - The glass in doors stays dark (`HALL` in `kit.js`), and so do churches. Round Island's houses do too, as the light has no keepers.
 - Glass a building draws itself (`open: 7`) lights like the rest if it is given a `seed`, a `face` and a `uv`.
-- In `close.js`, `lit: 'always'` makes the material named `glass` glow all night and throw light round it: the telephone box at Middle Town.
+- In `close.js`, `lit: 'always'` makes the material named `glass` glow all night and throw light round it: the telephone boxes at Middle Town and on Bryher (its place is from P269 and the laser survey).
 
 ## Buildings made by hand
 
