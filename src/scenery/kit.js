@@ -177,17 +177,18 @@ export function archDoor(m, f, o, { u0, u1, y0, y1, spring, deep = 0.45, band = 
 
 // A dormer that rises flush out of the wall through the eaves, under a small roof hipped in front (P1361): one sash in a broad white board face, narrower where it passes the slates' edge.
 // a0, a1: its face over the slates; u0, u1 between y0 and `step`, below them; glass: [u0, u1, y0, y1] of the sash; eave: the foot of its own roof; rise: how high that goes; roof: o => the height of the big slope.
-export function hippedDormer(m, f, o, { a0, a1, u0, u1, y0, step, eave, rise = 0.4, glass: [g0, g1, h0, h1], roof, look = PAINTS.white, cheeks, cover, style = { split: [], grid: [3, 4] }, cap = LEAD }) {
-  const e = o + 0.05, far = (y) => { let a = o; while (roof(a) < y && a > o - 4) a -= 0.02; return a; }, B = (a, b, y, z, t = e) => block(m, f, a, b, o - 0.08, t, y, z, look, { c: 0.004 }), c = (a0 + a1) / 2, w = 0.03, z = o + 0.085, top = eave + rise;
+// Standing in the slope, clear of the wall (P192): the same with a0, a1 for u0, u1 and step for y0. make: as in window; lip: how far its roof stands out.
+export function hippedDormer(m, f, o, { a0, a1, u0, u1, y0, step, eave, rise = 0.4, glass: [g0, g1, h0, h1], roof, look = PAINTS.white, cheeks, cover, style = { split: [], grid: [3, 4] }, cap = LEAD, make = 'sash', lip = 0.03 }) {
+  const e = o + 0.05, far = (y) => { let a = o; while (roof(a) < y && a > o - 4) a -= 0.02; return a; }, B = (a, b, y, z, t = e) => block(m, f, a, b, o - 0.08, t, y, z, look, { c: 0.004 }), c = (a0 + a1) / 2, w = lip, z = o + 0.055 + lip, top = eave + rise;
   if (m.level < 2) { m.flat(f, [[u0, e, y0], [u1, e, y0], [u1, e, step], [a1, e, step], [a1, e, eave], [a0, e, eave], [a0, e, step], [u0, e, step]].slice(0, 4), [0, 1, 0], look); m.flat(f, [[a0, e, step], [a1, e, step], [a1, e, eave], [a0, e, eave]], [0, 1, 0], look); m.window(f, e + 0.01, { u0: g0, u1: g1, y0: h0, y1: h1, style, paint: look }); }
-  else { B(u0, g0, y0, step); B(g1, u1, y0, step); B(a0, g0, step, eave); B(g1, a1, step, eave); B(g0, g1, y0, h0); B(g0, g1, h1, eave); m.window(f, o - 0.02, { u0: g0, u1: g1, y0: h0, y1: h1, style, make: 'sash', paint: look, frame: 0.045, ajar: false }); B(u0 - 0.03, u1 + 0.03, y0 - 0.035, y0, e + 0.03); }
+  else { B(u0, g0, y0, step); B(g1, u1, y0, step); B(a0, g0, step, eave); B(g1, a1, step, eave); B(g0, g1, y0, h0); B(g0, g1, h1, eave); m.window(f, o - 0.02, { u0: g0, u1: g1, y0: h0, y1: h1, style, make, paint: look, frame: 0.045, ajar: false }); B(u0 - 0.03, u1 + 0.03, y0 - 0.035, y0, e + 0.03); }
   const p = far(eave), q = far(top); for (const [s, u] of [[-1, a0], [1, a1]]) {
     m.flat(f, [[u, o + 0.02, roof(o + 0.02) - 0.05], [u, p, eave], [u, o + 0.02, eave]], [s, 0, 0], cheeks);
     if (m.level > 2) for (let y = step + 0.1; y < eave - 0.03; y += 0.12) m.box(f, Math.min(u, u + s * 0.012), Math.max(u, u + s * 0.012), Math.max(p, far(y)), o + 0.02, y, y + 0.012, cheeks, { under: true }); // the laps of what hangs on them
   }
   const l = a0 - w, r = a1 + w, tip = [c, o - (a1 - a0) / 2, top];
   m.flat(f, [[l, z, eave], [r, z, eave], tip], [0, 0.6, 1], cover); for (const [s, u] of [[-1, l], [1, r]]) { m.flat(f, [[u, z, eave], tip, [c, q, top], [u, p, eave]], [s, 0, 1], cover); }
-  if (m.level > 1) { m.flat(f, [[l, z, eave - 0.03], [r, z, eave - 0.03], [r, z, eave], [l, z, eave]], [0, 1, 0], cheeks); m.flat(f, [[l, z, eave - 0.03], [r, z, eave - 0.03], [r, p, eave - 0.03], [l, p, eave - 0.03]], [0, 0, -1], look); m.mesh.bar(f.at(c, tip[1] + 0.03, top), f.at(c, q, top), 0.03, cap, 6); for (const u of [l, r]) m.mesh.bar(f.at(u, z, eave), f.at(...tip), 0.022, cover, 5); }
+  if (m.level > 1) { m.flat(f, [[l, z, eave - 0.03], [r, z, eave - 0.03], [r, z, eave], [l, z, eave]], [0, 1, 0], cheeks); m.flat(f, [[l, z, eave - 0.03], [r, z, eave - 0.03], [r, p, eave - 0.03], [l, p, eave - 0.03]], [0, 0, -1], lip > 0.05 ? cheeks : look); m.mesh.bar(f.at(c, tip[1] + 0.03, top), f.at(c, q, top), 0.03, cap, 6); for (const u of [l, r]) m.mesh.bar(f.at(u, z, eave), f.at(...tip), 0.022, cover, 5); }
 }
 
 // A strip bent to a line of [o, y] points and run from u0 to u1, seen from outside; both: and from inside.

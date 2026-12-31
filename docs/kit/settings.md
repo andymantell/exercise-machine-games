@@ -36,7 +36,7 @@ Made by `node tools/kit/index.mjs` from the source. Do not edit. What each part 
 - `brickStack(f, { u, o, y0, y1, w = 0.45, l = 1.1, bricks, mortar, pots = 2, pot = 'rolled', clay = CLAY[1], foot = 0, footing = LEAD, seed = 1 })`
 - `archHoles({ u0, u1, spring, foot })`
 - `archDoor(f, o, { u0, u1, y0, y1, spring, deep = 0.45, band = 0.13, out = 0.035, foot, look, sill = STONE, paint: leaf, kind = 'panel', reveal = look, lock })`
-- `hippedDormer(f, o, { a0, a1, u0, u1, y0, step, eave, rise = 0.4, glass: [g0, g1, h0, h1], roof, look = white, cheeks, cover, style = { split: [], grid: [3, 4] }, cap = LEAD })`
+- `hippedDormer(f, o, { a0, a1, u0, u1, y0, step, eave, rise = 0.4, glass: [g0, g1, h0, h1], roof, look = white, cheeks, cover, style = { split: [], grid: [3, 4] }, cap = LEAD, make = 'sash', lip = 0.03 })`
 - `gutter(f, u0, u1, o, y, look, way = 1)`
 - `pipe(f, u, o, y0, y1, look, o1 = o)`
 - `ridge(f, u0, u1, o, y, fall, look, { long = 0.45, r = 0.13 } = {})`
