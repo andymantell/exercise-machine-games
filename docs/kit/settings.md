@@ -36,7 +36,7 @@ Made by `node tools/kit/index.mjs` from the source. Do not edit. What each part 
 - `brickStack(f, { u, o, y0, y1, w = 0.45, l = 1.1, bricks, mortar, pots = 2, pot = 'rolled', clay = CLAY[1], foot = 0, footing = LEAD, seed = 1 })`
 - `archHoles({ u0, u1, spring, foot })`
 - `archDoor(f, o, { u0, u1, y0, y1, spring, deep = 0.45, band = 0.13, out = 0.035, foot, look, sill = STONE, paint: leaf, kind = 'panel', reveal = look, lock })`
-- `hippedDormer(f, o, { a0, a1, u0, u1, y0, step, eave, rise = 0.4, glass: [g0, g1, h0, h1], roof, look = white, cheeks, cover, style = { split: [], grid: [3, 4] }, cap = LEAD })`
+- `hippedDormer(f, o, { a0, a1, u0, u1, y0, step, eave, rise = 0.4, glass: [g0, g1, h0, h1], roof, look = white, cheeks, cover, style = { split: [], grid: [3, 4] }, make = 'sash', ajar = false, cap = LEAD })`
 - `gutter(f, u0, u1, o, y, look, way = 1)`
 - `pipe(f, u, o, y0, y1, look, o1 = o)`
 - `ridge(f, u0, u1, o, y, fall, look, { long = 0.45, r = 0.13 } = {})`
@@ -49,7 +49,7 @@ Made by `node tools/kit/index.mjs` from the source. Do not edit. What each part 
 - `breast(f, o, { u, w = 1.7, neck = 1.3, deep = 0.55, into = 0.35, y0, y1, y2, y3, look, corners, cope = STONE, slab = 0.16, pot = 'cowl', slates = { layer: LAYER.slate, color: lin(0x565a5f) } })`
 - `lamp(f, u, o, y, look = black)`
 - `porch(f, o, { over = 0.12, surround, frame, wide = 0.92, u0, u1, y0, deep = 1.4, high = 2.1, rise = 0.6, kind = 'gabled', wall, cover, look = white, door: where = 'front', leaf, doorLook, glazed, foot = 0.5, tiles, blind = false, trim = look })`
-- `ashlar(f, wall, { tones, look: far, mortar, high = [0.24, 0.4], long = [0.35, 0.95], seed = 1, low = 0, joint = 0.011, rag = 0, vary = 0.24, skin = LAYER.concrete, swell = 0, split = 0, rough = 0 } = {})`
+- `ashlar(f, wall, { tones, look: far, mortar, high = [0.24, 0.4], long = [0.35, 0.95], seed = 1, low = 0, joint = 0.011, rag = 0, vary = 0.24, skin = LAYER.concrete, swell = 0, split = 0, rough = 0, skip = [] } = {})`
 - `packed(f, wall, { tones, look, mortar, size = [0.42, 0.26], big = 0.14, joint = 0.016, swell = 0.045, round = 0.6, stain = null, lichen = null, vary = 0.22, grain = 0.05, skip = [], seed = 1 })`
 - `boulder(f, u, o, y, [l, w, h], turn, seed, { tones, lichen = null })`
 - `segment(f, w, { o = 0, rise = 0.12, look, paint = null, depth = 0.13 })`
@@ -69,6 +69,7 @@ Made by `node tools/kit/index.mjs` from the source. Do not edit. What each part 
 ## recipes.js, finishes ([recipes.md](recipes.md))
 - `lichen({ ridge = 0.8, all = 0.12, left = 0, right = 0, long = 10, seed = 1 } = {})`
 - `pantiles(f, { u0, u1, top, foot, wide = 0.3, gauge = 0.34, clay = [0x73442e, 0x6a3d2a, 0x7b4933, 0x623929], growth = [0x9b6728, 0x8f5c28, 0xa3702e, 0x7e5a33], grown = lichen(), under = 0x2b221d, thick = 0.05, seed = 1 })`
+- `slated(f, { left, right, top, foot, wide = 0.28, gauge = 0.2, slate = [0x5c5a55, 0x65625b, 0x545350, 0x6c675d], growth = [0x8a7434, 0x95803c, 0x7c6a38, 0xa08a48], grown = lichen(), thick = 0.03, seed = 1 })`
 - `granite(f, wall, kind = 'coursed', more = {})`
 - `oldBoards(f, { u0, u1, o = 0, y0, y1, way = 'y', wide = 0.15, gap = 0.007, thick = 0.022, wood = OLD_WOOD.silver, loose = 1, nails = true, seed = 1 })`
 
@@ -87,7 +88,7 @@ Made by `node tools/kit/index.mjs` from the source. Do not edit. What each part 
 - `back(u = 0, o = 0)`
 
 ## Plants and furniture for `garden` rows (garden.js)
-`flax`, `fern`, `agapanthus`, `tuft`, `bush`, `clipped`, `goldconifer`, `darkconifer`, `creeper`, `gazania`, `iceplant`, `purpleice`, `arctotis`, `mesem`, `palm`, `beet`, `potato`, `marigold`, `fuchsia`, `roses`, `flecks`, `spindle`, `russet`, `laurel`, `valerian`, `olearia`, `heathery`, `darkpetunias`, `daisies`, `euonymus`, `rosemary`, `silverbush`, `sourfig`, `rustcrop`, `mirrorbush`, `agapleaves`, `berries`, `lavender`, `blossom`, `copperleaf`, `hebe`, `plume`, `alyssum`, `straps`, `camellia`, `gladioli`, `montbretia`, `echium`, `fatsia`, `aeonium`, `geranium`, `rosettes`, `shoots`, `palmclump`, `cordyline`
+`flax`, `fern`, `agapanthus`, `tuft`, `bush`, `clipped`, `goldconifer`, `darkconifer`, `creeper`, `gazania`, `iceplant`, `purpleice`, `arctotis`, `mesem`, `palm`, `beet`, `potato`, `marigold`, `fuchsia`, `roses`, `spindle`, `russet`, `laurel`, `valerian`, `olearia`, `heathery`, `darkpetunias`, `daisies`, `turfdaisies`, `euonymus`, `rosemary`, `silverbush`, `sourfig`, `rustcrop`, `silvermat`, `goldmat`, `pelargonium`, `pinkpelargonium`, `daisybush`, `goldheath`, `mirrorbush`, `agapleaves`, `berries`, `lavender`, `blossom`, `copperleaf`, `hebe`, `plume`, `alyssum`, `straps`, `camellia`, `gladioli`, `montbretia`, `echium`, `fatsia`, `aeonium`, `greenaeonium`, `hanger`, `capedaisies`, `geranium`, `rosettes`, `shoots`, `palmclump`, `cordyline`
 
 - `greenflax`: the plain green kind, old leaves going straw (P1210)
 - `whiteagapanthus`: the white kind (P1494)
@@ -100,10 +101,12 @@ Made by `node tools/kit/index.mjs` from the source. Do not edit. What each part 
 - `palehydrangea`: faded pinks over a coat of leaves (P400)
 - `fadedhydrangea`: purple and mauve heads going brown among leaves turning red (P1413)
 - `hydrangea`: florets: more than 26 makes each head of smaller ones, less even, as they look going over
+- `flecks`: `low`: how high it stands for its size; under 0.6 a flat carpet, as thick in the middle as at its edge
 - `stonecrop`: (P1393)
 - `deadheath`: a cushion that has died back, grey-brown (P1517)
 - `leafy`: a small shrub under a coat of bright leaves
 - `bramble`: brambles: small dark leaves, a few of them new (P1707)
 - `petunias`: over a `bush` in a flower box (P1478)
+- `redfuchsia`: a hardy fuchsia grown tall: small leaves, red bells hanging (P1559)
 - `cloud`: leaves and flowers all through a ball `size` across its half, not only on its skin
 - `roundbush`: a dense round shrub kept in shape (P1522)

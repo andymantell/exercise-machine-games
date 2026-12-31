@@ -21,7 +21,7 @@ const same = (p) => p;
 export function block(m, f, u0, u1, o0, o1, y0, y1, look, { c = 0.004, back = false, way = same } = {}) {
   c = Math.min(c, (u1 - u0) * 0.3, (y1 - y0) * 0.3, (o1 - o0) * 0.6); if (!(c > 0)) return;
   const p = (u, o, y) => way([u, o, y]), q = (pts, out) => m.flat(f, pts.map((v) => p(...v)), out, look), a = u0 + c, b = u1 - c, d = y0 + c, e = y1 - c, g = o1 - c;
-  if (m.level < 3) { q([[u0, o1, y0], [u1, o1, y0], [u1, o1, y1], [u0, o1, y1]], [0, 1, 0]); for (const [s, x] of [[-1, u0], [1, u1]]) q([[x, o0, y0], [x, o1, y0], [x, o1, y1], [x, o0, y1]], [s, 0, 0]); if (m.level > 1) for (const [s, y] of [[-1, y0], [1, y1]]) q([[u0, o0, y], [u1, o0, y], [u1, o1, y], [u0, o1, y]], [0, 0, s]); return; } // from further off
+  if (m.level < 3) { q([[u0, o1, y0], [u1, o1, y0], [u1, o1, y1], [u0, o1, y1]], [0, 1, 0]); for (const [s, x] of [[-1, u0], [1, u1]]) q([[x, o0, y0], [x, o1, y0], [x, o1, y1], [x, o0, y1]], [s, 0, 0]); if (m.level > 1) for (const [s, y] of [[-1, y0], [1, y1]]) q([[u0, o0, y], [u1, o0, y], [u1, o1, y], [u0, o1, y]], [0, 0, s]); if (back) q([[u0, o0, y0], [u1, o0, y0], [u1, o0, y1], [u0, o0, y1]], [0, -1, 0]); return; } // from further off
   q([[a, o1, d], [b, o1, d], [b, o1, e], [a, o1, e]], [0, 1, 0]);
   q([[u0, o0, d], [u0, g, d], [u0, g, e], [u0, o0, e]], [-1, 0, 0]); q([[u1, o0, d], [u1, g, d], [u1, g, e], [u1, o0, e]], [1, 0, 0]);
   q([[a, o0, y1], [b, o0, y1], [b, g, y1], [a, g, y1]], [0, 0, 1]); q([[a, o0, y0], [b, o0, y0], [b, g, y0], [a, g, y0]], [0, 0, -1]);
@@ -177,13 +177,13 @@ export function archDoor(m, f, o, { u0, u1, y0, y1, spring, deep = 0.45, band = 
 
 // A dormer that rises flush out of the wall through the eaves, under a small roof hipped in front (P1361): one sash in a broad white board face, narrower where it passes the slates' edge.
 // a0, a1: its face over the slates; u0, u1 between y0 and `step`, below them; glass: [u0, u1, y0, y1] of the sash; eave: the foot of its own roof; rise: how high that goes; roof: o => the height of the big slope.
-export function hippedDormer(m, f, o, { a0, a1, u0, u1, y0, step, eave, rise = 0.4, glass: [g0, g1, h0, h1], roof, look = PAINTS.white, cheeks, cover, style = { split: [], grid: [3, 4] }, cap = LEAD }) {
+export function hippedDormer(m, f, o, { a0, a1, u0, u1, y0, step, eave, rise = 0.4, glass: [g0, g1, h0, h1], roof, look = PAINTS.white, cheeks, cover, style = { split: [], grid: [3, 4] }, make = 'sash', ajar = false, cap = LEAD }) {
   const e = o + 0.05, far = (y) => { let a = o; while (roof(a) < y && a > o - 4) a -= 0.02; return a; }, B = (a, b, y, z, t = e) => block(m, f, a, b, o - 0.08, t, y, z, look, { c: 0.004 }), c = (a0 + a1) / 2, w = 0.03, z = o + 0.085, top = eave + rise;
   if (m.level < 2) { m.flat(f, [[u0, e, y0], [u1, e, y0], [u1, e, step], [a1, e, step], [a1, e, eave], [a0, e, eave], [a0, e, step], [u0, e, step]].slice(0, 4), [0, 1, 0], look); m.flat(f, [[a0, e, step], [a1, e, step], [a1, e, eave], [a0, e, eave]], [0, 1, 0], look); m.window(f, e + 0.01, { u0: g0, u1: g1, y0: h0, y1: h1, style, paint: look }); }
-  else { B(u0, g0, y0, step); B(g1, u1, y0, step); B(a0, g0, step, eave); B(g1, a1, step, eave); B(g0, g1, y0, h0); B(g0, g1, h1, eave); m.window(f, o - 0.02, { u0: g0, u1: g1, y0: h0, y1: h1, style, make: 'sash', paint: look, frame: 0.045, ajar: false }); B(u0 - 0.03, u1 + 0.03, y0 - 0.035, y0, e + 0.03); }
+  else { B(u0, g0, y0, step); B(g1, u1, y0, step); B(a0, g0, step, eave); B(g1, a1, step, eave); B(g0, g1, y0, h0); B(g0, g1, h1, eave); m.window(f, o - 0.02, { u0: g0, u1: g1, y0: h0, y1: h1, style, make, paint: look, frame: 0.045, ajar }); B(u0 - 0.03, u1 + 0.03, y0 - 0.035, y0, e + 0.03); }
   const p = far(eave), q = far(top); for (const [s, u] of [[-1, a0], [1, a1]]) {
     m.flat(f, [[u, o + 0.02, roof(o + 0.02) - 0.05], [u, p, eave], [u, o + 0.02, eave]], [s, 0, 0], cheeks);
-    if (m.level > 2) for (let y = step + 0.1; y < eave - 0.03; y += 0.12) m.box(f, Math.min(u, u + s * 0.012), Math.max(u, u + s * 0.012), Math.max(p, far(y)), o + 0.02, y, y + 0.012, cheeks, { under: true }); // the laps of what hangs on them
+    if (m.level > 2) for (let y = step + 0.1; y < eave - 0.03; y += 0.12) m.box(f, Math.min(u, u + s * 0.012), Math.max(u, u + s * 0.012), Math.max(p, far(y)), o - 0.085, y, y + 0.012, cheeks, { under: true }); // the laps of what hangs on them
   }
   const l = a0 - w, r = a1 + w, tip = [c, o - (a1 - a0) / 2, top];
   m.flat(f, [[l, z, eave], [r, z, eave], tip], [0, 0.6, 1], cover); for (const [s, u] of [[-1, l], [1, r]]) { m.flat(f, [[u, z, eave], tip, [c, q, top], [u, p, eave]], [s, 0, 1], cover); }
@@ -381,11 +381,12 @@ export function porch(m, f, o, { over = 0.12, surround, frame, wide = 0.92, u0, 
 // Squared granite laid in courses, every block its own shade and a finger's breadth proud of the mortar: a wall of the kit with stones over it.
 // tones are the blocks' colours, high and long their least and greatest size; `low` the height the darker foot reaches; rag: how far a corner may stray, for stones only roughly squared;
 // vary: how unlike each other in shade; skin: the texture of their faces; swell: how far the middle of a stone bellies out before its edges, close to, as rough faces do under paint (P1378).
+// skip: { u0, u1, y0, y1 } where something stands out of the wall and no stone may, as a lintel.
 const odd = (a, b) => { const t = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return t - Math.floor(t); };
-export function ashlar(m, f, wall, { tones, look: far, mortar, high = [0.24, 0.4], long = [0.35, 0.95], seed = 1, low = 0, joint = 0.011, rag = 0, vary = 0.24, skin = LAYER.concrete, swell = 0, split = 0, rough = 0 } = {}) {
+export function ashlar(m, f, wall, { tones, look: far, mortar, high = [0.24, 0.4], long = [0.35, 0.95], seed = 1, low = 0, joint = 0.011, rag = 0, vary = 0.24, skin = LAYER.concrete, swell = 0, split = 0, rough = 0, skip = [] } = {}) {
   if (m.level < 2) { m.wall(f, { ...wall, look: far }); return; }
   m.wall(f, { ...wall, look: mortar });
-  const { u0, u1, o = 0, y0, top, holes = [] } = wall, roof = (u) => { for (let i = 1; i < top.length; i++) if (u <= top[i][0] + 1e-6) { const [a, p] = top[i - 1], [b, q] = top[i]; return p + ((q - p) * (u - a)) / (b - a || 1); } return top.at(-1)[1]; };
+  const { u0, u1, o = 0, y0, top } = wall, holes = [...(wall.holes ?? []), ...skip], roof = (u) => { for (let i = 1; i < top.length; i++) if (u <= top[i][0] + 1e-6) { const [a, p] = top[i - 1], [b, q] = top[i]; return p + ((q - p) * (u - a)) / (b - a || 1); } return top.at(-1)[1]; };
   const most = Math.max(...top.map((t) => t[1])), J = joint, P = o + 0.012;
   for (let y = y0, i = 0; y < most - 0.05; i++) {
     const h = Math.min(high[0] + (high[1] - high[0]) * odd(i, seed), most - y);

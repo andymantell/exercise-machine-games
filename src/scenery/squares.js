@@ -2,7 +2,7 @@
 // so it runs in squares-worker.js, in the page if workers fail, and in Node.
 import { DataUtils } from 'three/src/extras/DataUtils.js';
 import { addBuilding, unpack } from './buildings.js';
-import { addLandmarks } from './landmarks.js';
+import { addLandmarks, addNearLandmarks } from './landmarks.js';
 import { Mesh } from './mesh.js';
 import { addQuays, quaysOf } from './quays.js';
 import { addWall } from './walls.js';
@@ -27,7 +27,7 @@ export class Squares {
     this.set = {};
   }
 
-  // Landmarks, quays and faced walls: few, and the same at every level.
+  // Landmarks, quays and faced walls: few, and the same at every level but for the landmarks made by hand (addNearLandmarks).
   special(side, year) {
     const old = this.set[side];
     if (old?.year === year) return old.cells;
@@ -52,7 +52,7 @@ export class Squares {
     const m = new Mesh(LEAST[level]);
     if (kind === 'field') for (const w of this.fields.get(key) ?? []) addWall(m, w);
     else {
-      append(m, this.special(side, year).get(key));
+      append(m, this.special(side, year).get(key)); addNearLandmarks(m, year, level, (x, z) => keyOf(x, z, side) === key);
       for (const r of this.rows[side].get(key) ?? []) if (stands(r, year)) addBuilding(m, unpack(r), level);
     }
     return pack(m);
