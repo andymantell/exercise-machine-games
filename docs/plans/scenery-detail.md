@@ -163,7 +163,11 @@ Worst frames were 24 to 33 ms, and in the longest up to 19.3 ms was the islands.
 
 The islands' own update went from 3.6 to 0.7 ms at Hugh Town in the cloud, and its 1 in 100 frame from 17.4 to 6.7 ms gliding. Not yet timed on the phone.
 
-**The rule from this:** a thing that stands still must cost no script. Put it in a group that is not updated, and never draw the world again with other layers or lights.
+At Campsite beach at the finest detail (2.8), which the materials thread had timed at about 17 ms a frame on Andy's PC, most of it script, the scene held 18,945 things, 10,887 of them rocks at levels not on show. three.js goes through them all several
+times a frame. Now the groups of rocks, plants and bracken hold only what shows, the land's and the stones' places are not worked out again each frame, and the small shadow map round the boat tries only what stands within 6 m of it, not every piece of every island.
+Script with the graphics card's work left out, in the cloud: 28.3 to 15.6 ms. What is left there is mostly the 1,020 things drawn, 369 of them land.
+
+**The rule from this:** a thing that stands still must cost no script. Put it in a group that is not updated, never draw the world again with other layers or lights, and keep what is not on show out of its group's list.
 
 The phone has 16.7 ms a frame, so script is its tight spot: more detail there must not cost more work a frame on the page's own thread. One of its five places was lost when it slept.
 
@@ -189,3 +193,30 @@ So: no cluster renderer now. If cliffs and carns are to have the survey's 1 m de
 piece of rock is ever modelled so finely that a 32 m tile of it is too much to draw whole.
 
 **For the photo thread:** keep adding facts, not triangles, one entry a part (kind, wall, place, size). A new kind of part needs a rule for how it looks at each level.
+
+## Budgets (2026-12-31)
+
+Until now one test held the sum of every building on the islands at the plain level under 300,000 triangles. It stood at 294,944, so it had room for three to six more houses made from photographs. But that sum is never
+drawn: far off, the wide squares leave hand-made houses out altogether and draw every building by rule. What was wrong was the ring between, 136 m to 1.4 km off on a phone, where a garden's leaves and a window's
+sill were drawn at a tenth of a pixel. So there is a level more, and the budget is now what is drawn at once.
+
+| Level | A pixel is about | On Andy's phone (1421 tall, 55 degrees) | What |
+|---|---|---|---|
+| `FINE` 3, `DETAIL` 2 | under 10 cm | to 136 m | as before |
+| `PLAIN` 1 | 10 to 25 cm | 136 to 341 m | as before, without faces narrower than 10 cm |
+| **`LIGHT` 0.5** | 25 cm to 1 m | 341 m to 1.4 km | without faces narrower than 25 cm; a garden is one lump for each 2 m, as big, high and coloured as what grows there |
+| `FAR` 0 | over 1 m | beyond | by rule, no hand-made houses |
+
+It is done to the mesh (`LEAST` in `squares.js`, `lumps` in `garden.js`), so **a new house needs nothing written for it**. Slices of walls and roofs, and glass, are kept however narrow (`whole` in `mesh.js`: without that, one house in Hugh Town had a white slot down its front from 500 m), and a test looks at every hand-made building from twelve sides for gaps. Squares of 250 m change between the two as they come nearer, so there are no more draws than before.
+
+| Triangles | Before | Now |
+|---|---|---|
+| All the buildings, plain | 294,944 | 288,496 |
+| All the buildings, light | | 182,397 |
+| Karma and its garden, 341 m to 1.4 km off | 46,886 | 4,928 |
+| The six kit houses of 30 December, each (mean), at that distance | 2,699 | 497 |
+| All round the worst place for a phone, beyond 136 m | 226,850 | 212,353 |
+| The same if every one of the 2,452 buildings were made like those six, gardens and all | 3.95 M | 1.5 M |
+
+`test/scenery.test.js` now asks: at most 1,200 triangles light and 9,000 plain for any one building (Karma has its own line), and at most 1,000,000 all round the worst place. A phone held upright sees a fraction of that circle, and
+it has held 85 frames a second with 2.55 M triangles in all (above). **The limits are Claude's choice, and this change has not been timed on the phone.** If the last limit is ever reached, look first at gardens at the plain level: leaves are most of it.

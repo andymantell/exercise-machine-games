@@ -40,16 +40,16 @@ const panes = (doc, name, light) => {
 };
 
 // BOARDS=1, for a boarded wall: the light one loses most of its boards, and the dark sheet behind them showed. Each big dark face with boards close in front of it
-// for the most part takes their mean colour, by the first corner of each of its triangles.
+// for the most part takes their mean colour, by the first corner of each of its triangles. BOARDS=2, for stone walls and slates as well: every big face so covered, dark or not.
 const behind = (P, I, colour) => {
   const at = (c) => [0, 1, 2].map((q) => P[I[c] * 3 + q]), less = (a, b) => a.map((v, q) => v - b[q]), dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], out = new Map(), T = [];
   for (let t = 0; t < I.length; t += 3) { const p = at(t), u = less(at(t + 1), p), v = less(at(t + 2), p), n = cross(u, v), l = Math.hypot(...n); if (l > 1e-7) T.push({ t, p, u, v, n: n.map((x) => x / l), area: l / 2, c: [0, 1, 2].map((q) => (colour(t)[q] + colour(t + 1)[q] + colour(t + 2)[q]) / 3) }); }
   const dark = (o) => dot(o.c, [0.2126, 0.7152, 0.0722]) < 0.02;
   for (const o of T) {
-    if (o.area < 0.4 || !dark(o)) continue; let hit = 0; const sum = [0, 0, 0], near = T.filter((b) => dot(b.n, o.n) > 0.95 && !dark(b) && Math.abs(dot(less(b.p, o.p), o.n) - 0.08) < 0.08);
+    if (o.area < 0.4 || (process.env.BOARDS < 2 && !dark(o))) continue; let hit = 0; const sum = [0, 0, 0], ALL = process.env.BOARDS > 1, near = T.filter((b) => dot(b.n, o.n) > (ALL ? 0.6 : 0.95) && !dark(b) && Math.abs(dot(less(b.p, o.p), o.n) - 0.08) < 0.08 && (!ALL || b.area < o.area / 3));
     for (let k = 0; k < 40; k++) { let a = (k * 0.7548777) % 1, b = (k * 0.5698403) % 1; if (a + b > 1) { a = 1 - a; b = 1 - b; } const p = o.p.map((v, q) => v + o.u[q] * a + o.v[q] * b);
       const w = near.find((e) => { const d = less(p, e.p), uu = dot(e.u, e.u), uv = dot(e.u, e.v), vv = dot(e.v, e.v), du = dot(d, e.u), dv = dot(d, e.v), D = uu * vv - uv * uv, i = (du * vv - dv * uv) / D, j = (dv * uu - du * uv) / D; return i >= 0 && j >= 0 && i + j <= 1; }); if (w) { hit++; w.c.forEach((v, q) => { sum[q] += v; }); } }
-    if (hit > 22) out.set(o.t, sum.map((v) => (v / hit) * 0.9));
+    if (hit > (ALL ? 14 : 22)) out.set(o.t, sum.map((v) => (v / hit) * 0.9));
   }
   console.log(`${out.size} dark faces took the colour of the boards before them`); return out;
 };
@@ -91,7 +91,7 @@ for (const name of process.argv.slice(3)) {
   const used = new Map(), whole = [...few]; for (const f of faces) { const o = pos.length / 3; pos.push(...f.pos); for (let j = 0; j < f.pos.length; j += 3) { nor.push(...f.normal); col.push(...f.colour); } whole.push(...f.index.map((j) => j + o)); }
   const ix = whole.map((v) => { if (!used.has(v)) used.set(v, used.size); return used.get(v); }), from = [...used.keys()], pick = (a) => new Float32Array(from.flatMap((v) => [a[v * 3], a[v * 3 + 1], a[v * 3 + 2]]));
   const d = new Document(), b = d.createBuffer(), acc = (a, t) => d.createAccessor().setType(t).setArray(a).setBuffer(b);
-  const p = d.createPrimitive().setIndices(acc(new Uint32Array(ix), 'SCALAR')).setAttribute('POSITION', acc(pick(pos), 'VEC3')).setAttribute('NORMAL', acc(pick(nor), 'VEC3')).setAttribute('COLOR_0', acc(pick(col), 'VEC3')).setMaterial(d.createMaterial('lite').setRoughnessFactor(0.6).setMetallicFactor(0));
+  const p = d.createPrimitive().setIndices(acc(new Uint32Array(ix), 'SCALAR')).setAttribute('POSITION', acc(pick(pos), 'VEC3')).setAttribute('NORMAL', acc(pick(nor), 'VEC3')).setAttribute('COLOR_0', acc(pick(col), 'VEC3')).setMaterial(d.createMaterial('lite').setRoughnessFactor(0.6).setMetallicFactor(0).setDoubleSided(!!process.env.DOUBLE)); // DOUBLE=1: a single sheet of cloth, seen from either side
   d.createScene().addChild(d.createNode(name).setMesh(d.createMesh(name).addPrimitive(p)).setMatrix(node.getMatrix()));
   panes(d, name, true); await squeeze(d); await io.write(`${TO}${name}-lite.glb`, d);
 

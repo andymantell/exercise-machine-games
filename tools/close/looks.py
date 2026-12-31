@@ -63,6 +63,20 @@ def granite(p):  # Scilly's granite in a wall: each stone its own shade of buff 
     c = p.mix(p.m('MULTIPLY', p.ramp(p.noise(5, 7, 0.7), 0.4, 0.75), 0.5), c, p.tint(p.scan('lichen_rock', 1.1), 0.7, 0.75)); spot = p.ramp(p.m('ADD', p.noise(22, 8, 0.78, shift=4), p.m('MULTIPLY', p.noise(1.8, 3), 0.4)), 0.8, 0.86); c = p.mix(p.m('MULTIPLY', spot, 0.8), c, (0.42, 0.42, 0.36))
     return p.mix(grime(p, 0.5), c, (0.055, 0.052, 0.036)), 0.93, 0.0, p.m('ADD', p.m('MULTIPLY', p.scan('lichen_rock', 0.6, 'height'), 0.02), p.m('MULTIPLY', p.noise(60, 5, 0.75), 0.006))
 def mortar(p): n = p.noise(9, 8, 0.7); return p.mix(grime(p, 0.45), p.mix(n, (0.17, 0.15, 0.12), (0.33, 0.285, 0.225)), (0.06, 0.06, 0.04)), 0.97, 0.0, p.m('ADD', p.m('MULTIPLY', n, 0.02), p.m('MULTIPLY', p.noise(90, 4), 0.005))
+def pointed(stone, bed, much=0.5):  # stones with their pointing spread over their edges, more here, less there. For walls laid with rag. much: how far in it reaches, 0 to 1
+    def f(p):
+        g, b = stone(p), bed(p); e = p.n('ShaderNodeAttribute'); e.attribute_name = 'edge'; e = e.outputs['Fac']; n = p.m('ADD', p.m('MULTIPLY', p.noise(5, 3, 0.5, shift=6), 0.9), p.m('MULTIPLY', p.noise(38, 7, 0.75, shift=3), 0.7)); k = p.ramp(p.m('SUBTRACT', p.m('ADD', p.m('MULTIPLY', n, 1.3), much - 0.95), e), -0.05, 0.13)
+        return p.mix(k, g[0], b[0]), 0.95, 0.0, p.m('ADD', p.m('MULTIPLY', p.m('SUBTRACT', 1.0, k), g[3]), p.m('MULTIPLY', k, p.m('ADD', b[3], 0.004)))
+    f.open = 0.75; return f
+def warm(low, high, dark=0.25):  # granite dry in the light: buff, grey and brown, no two stones alike, speckled; low and high: the stones' plain colours at either end. dark: how many are much darker or redder than the rest
+    def f(p):
+        o = own(p); q = lambda k: p.m('FRACT', p.m('MULTIPLY', o, k)); c = p.mix(p.ramp(o, 0.1, 0.9), low, high); c = p.mix(p.ramp(q(7.3), 0.0, 1.0), p.mix(1.0, c, (0.8, 0.8, 0.82), 'MULTIPLY'), p.mix(1.0, c, (1.12, 1.1, 1.06), 'MULTIPLY')); c = p.mix(p.ramp(q(13.7), 1 - dark, 1.0), c, p.mix(1.0, c, (0.8, 0.66, 0.5), 'MULTIPLY'))
+        wide, mid, fine = p.noise(7, 6, 0.65, shift=8), p.noise(34, 7, 0.78, shift=1), p.noise(170, 3, 0.8); c = p.mix(p.ramp(wide, 0.3, 0.7), p.mix(1.0, c, (0.74, 0.7, 0.64), 'MULTIPLY'), p.mix(1.0, c, (1.15, 1.15, 1.14), 'MULTIPLY')); c = p.mix(p.m('MULTIPLY', p.ramp(mid, 0.54, 0.34), 0.72), c, p.mix(1.0, c, (0.42, 0.4, 0.37), 'MULTIPLY')); c = p.mix(p.ramp(fine, 0.35, 0.7), p.mix(1.0, c, (0.72, 0.7, 0.68), 'MULTIPLY'), p.mix(1.0, c, (1.2, 1.19, 1.17), 'MULTIPLY'))
+        spot = p.ramp(p.m('ADD', p.noise(24, 8, 0.78, shift=4), p.m('MULTIPLY', p.noise(1.8, 3), 0.4)), 0.82, 0.88); c = p.mix(p.m('MULTIPLY', spot, 0.6), c, (0.5, 0.49, 0.43)); return p.mix(grime(p, 0.3), c, (0.09, 0.082, 0.062)), 0.93, 0.0, p.m('ADD', p.m('MULTIPLY', p.scan('lichen_rock', 0.6, 'height'), 0.018), p.m('MULTIPLY', mid, 0.012))
+    return f
+def lime(c, stain=0.3):  # pale old pointing, sandy, stained by the rain. c: its plain colour
+    def f(p): n = p.noise(9, 8, 0.7); k = p.mix(n, tuple(v * 0.72 for v in c), tuple(min(1, v * 1.22) for v in c)); k = p.mix(p.m('MULTIPLY', p.ramp(p.noise(2.2, 6, 0.7, shift=11), 0.45, 0.7), stain), k, tuple(v * 0.45 for v in c)); return p.mix(grime(p, 0.25), k, (0.1, 0.095, 0.07)), 0.97, 0.0, p.m('ADD', p.m('MULTIPLY', n, 0.008), p.m('MULTIPLY', p.noise(110, 4), 0.004))
+    f.open = 0.75; return f
 def band(p):  # old concrete, pocked, with stains run down it
     n, run = p.noise(4, 8, 0.7), p.ramp(p.noise(8, 6, 0.7, (1, 1, 0.12)), 0.48, 0.8); c = p.mix(n, (0.2, 0.175, 0.14), (0.4, 0.36, 0.3)); c = p.mix(p.m('MULTIPLY', run, 0.5), c, (0.1, 0.09, 0.07)); spot = p.ramp(p.noise(26, 8, 0.75), 0.6, 0.68); return p.mix(p.m('MULTIPLY', spot, 0.6), c, (0.44, 0.43, 0.36)), 0.95, 0.0, p.m('ADD', p.m('MULTIPLY', n, 0.008), p.m('MULTIPLY', p.noise(110, 4), 0.004))
 def sheeting(low, high, start=0.0):  # corrugated cement, gone brown and black in the hollows, spotted with lichen

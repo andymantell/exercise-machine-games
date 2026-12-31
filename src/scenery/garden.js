@@ -2,6 +2,7 @@
 // in the shared mesh (mesh.js), so it runs in the worker. level 1 is a plainer one of each.
 import { BIG, CLUTTER } from './clutter.js';
 import { lin, LOOK } from './parts.js';
+import { Mesh } from './mesh.js';
 import { LAYER } from './textures.js';
 import { leafy } from '../app/air.js';
 
@@ -28,15 +29,21 @@ const PLANTS = {
       strap(m, x + Math.cos(a) * r, y - 0.05, z + Math.sin(a) * r, a, { long: size * (0.75 + 0.45 * q), wide: (fine ? 0.075 : 0.14) * size * 0.75, lean: 0.12 + 0.75 * (i / n) + 0.15 * q, droop: 0.1 + 0.28 * rand(seed + i * 7), look: flat(warm < 0.3 ? 0xa58a3c : warm < 0.55 ? 0x8f9142 : warm < 0.7 ? 0xa9703a : 0x707d38), tip: 1.1 });
     }
   },
-  agapanthus(m, x, y, z, size, seed, fine) {
+  whiteagapanthus(m, x, y, z, size, seed, fine) { PLANTS.agapanthus(m, x, y, z, size, seed, fine, true); }, // the white kind (P1494)
+  agapanthus(m, x, y, z, size, seed, fine, white = rand(seed) < 0.12) {
     const n = fine ? 18 : 4;
     for (let i = 0; i < n; i++) { const q = rand(seed + i), a = i * 2.4 + q; strap(m, x + Math.cos(a) * 0.08, y - 0.03, z + Math.sin(a) * 0.08, a, { long: size * (0.6 + 0.3 * q), wide: fine ? 0.055 : 0.13, lean: 0.35 + 0.5 * rand(seed + i * 5), droop: 0.42, look: GREENS[(i + (seed | 0)) % 2 ? 0 : 1] }); }
     for (let i = 0; i < (fine ? 4 : seed % 3 < 1 ? 1 : 0); i++) { // a round head of small blue flowers on a tall stem; some white
       if (rand(seed + i * 9) < 0.25) continue;
-      const a = rand(seed + i * 4) * 6.28, r = 0.3 * size, h = size * (1.0 + 0.3 * rand(seed + i * 11)), p = [x + Math.cos(a) * r, y + h, z + Math.sin(a) * r], look = flat(rand(seed) < 0.12 ? 0xe9e8e4 : 0x8a86cc);
+      const a = rand(seed + i * 4) * 6.28, r = 0.3 * size, h = size * (1.0 + 0.3 * rand(seed + i * 11)), p = [x + Math.cos(a) * r, y + h, z + Math.sin(a) * r], look = flat(white ? 0xe9e8e4 : 0x8a86cc);
       if (fine) { m.blade([[x - 0.01, y, z], [x + 0.01, y, z], [p[0] + 0.008, p[1], p[2]], [p[0] - 0.008, p[1], p[2]]], [0, 1, 0], STEM); m.blade([[x, y, z - 0.01], [x, y, z + 0.01], [p[0], p[1], p[2] + 0.008], [p[0], p[1], p[2] - 0.008]], [0, 1, 0], STEM); }
       for (let k = 0; k < (fine ? 30 : 4); k++) { const u = rand(seed + k * 3 + i) * 2 - 0.9, b = k * 2.4, e = Math.sqrt(Math.max(0, 1 - u * u)), R = 0.075, d = [Math.cos(b) * e, u, Math.sin(b) * e], w = fine ? 0.02 : 0.07, o = [p[0] + d[0] * R, p[1] + d[1] * R, p[2] + d[2] * R]; m.blade([[o[0] - d[2] * w, o[1] - w, o[2] + d[0] * w], [o[0] + d[2] * w, o[1] - w, o[2] - d[0] * w], [o[0] + d[0] * w, o[1] + w * 1.2, o[2] + d[2] * w]], unit(d[0], d[1] + 0.5, d[2]), look, [0.8, 0.8, 1.15]); }
     }
+  },
+  // Lily turf and its like: a dense arching tuft of narrow dark leaves (P1371).
+  tuft(m, x, y, z, size, seed, fine) {
+    const n = fine ? 44 : 9;
+    for (let i = 0; i < n; i++) { const q = rand(seed + i), a = i * 2.4 + q, r = 0.13 * size * Math.sqrt(i / n); strap(m, x + Math.cos(a) * r, y - 0.03, z + Math.sin(a) * r, a, { long: size * (0.7 + 0.45 * q), wide: fine ? 0.026 : 0.09, lean: 0.12 + 0.6 * (i / n) + 0.2 * q, droop: 0.2 + 0.32 * rand(seed + i * 7), look: flat([0x3c5230, 0x4a6138, 0x324728, 0x5d7044][i % 4]), bits: fine ? 5 : 2 }); }
   },
   // A bush: a dark lump inside a coat of leaves. leaves.js draws the green ones of gardens.gen.js leaf by leaf close to, over a small dark middle from here (`plant`).
   bush(m, x, y, z, size, seed, fine, tint = GREENS, low = 0.72, more = 1) {
@@ -48,6 +55,15 @@ const PLANTS = {
       const u = (i + 0.5) / n, a = i * 2.39996 + seed, e = Math.sqrt(1 - u * u), d = [Math.cos(a) * e, u, Math.sin(a) * e], j = 0.86 + 0.26 * rand(seed + i), p = [x + d[0] * R * j, y - 0.05 + d[1] * H * j, z + d[2] * R * j], t = rand(seed + i * 3) * 6.28, w = w0 * (0.7 + 0.7 * rand(seed + i * 5));
       const s = [Math.cos(t), 0.35 * Math.sin(t * 3), Math.sin(t)], v = unit(d[0] * 0.9 - s[2] * 0.7, 0.45 + 0.3 * Math.sin(i * 1.7), d[2] * 0.9 + s[0] * 0.7), look = tint[(i * 7 + (seed * 10 | 0)) % tint.length], k = (0.5 + 0.6 * u) * (j - 0.12);
       m.blade([[p[0] - s[0] * w * 0.5, p[1] - s[1] * w * 0.5, p[2] - s[2] * w * 0.5], [p[0] + s[0] * w * 0.5, p[1] + s[1] * w * 0.5, p[2] + s[2] * w * 0.5], [p[0] + v[0] * w * 1.5, p[1] + v[1] * w * 1.5, p[2] + v[2] * w * 1.5]], unit(d[0], d[1] + 0.35, d[2]), look, [k * 0.7, k * 0.7, k * 1.25]);
+    }
+  },
+  // The clipped head of a small tree, `size` across, y at its middle: a ball of short dark leaves, paler where they catch the sky. Its stems are made by hand (P1398).
+  clipped(m, x, y, z, size, seed, fine) {
+    const R = size / 2, tint = [0x3c4d32, 0x4b5f3b, 0x2f4026, 0x60754b, 0x7a8e64].map(flat), n = fine ? Math.round(1300 * size * size) : 46, dark = { layer: LAYER.render, color: lin(0x121a0e) }, U = fine ? 10 : 6, V = fine ? 5 : 3, lump = (a, b) => 1 + 0.1 * Math.sin(a * 3 + seed) * Math.cos(b * 2) + 0.07 * Math.sin(a * 5 + b * 4 + seed * 2), at = (i, j, k) => { const a = ((i % U) / U) * 6.2832, b = -1.45 + (j / V) * 2.9, r = R * k * lump(a, b); return [x + Math.cos(a) * Math.cos(b) * r, y + Math.sin(b) * r * 0.85, z + Math.sin(a) * Math.cos(b) * r]; };
+    for (let j = 0; j < V; j++) for (let i = 0; i < U; i++) m.poly([at(i + 1, j, 0.5), at(i, j, 0.5), at(i, j + 1, 0.5), at(i + 1, j + 1, 0.5)], dark);
+    for (let i = 0; i < n; i++) {
+      const s = 1 - (2 * (i + 0.5)) / n, a = i * 2.39996, b = Math.asin(s), q = rand(seed + i * 1.7), r = R * lump(a, b) * (0.7 + 0.34 * Math.sqrt(q)), d = [Math.cos(a) * Math.cos(b), s, Math.sin(a) * Math.cos(b)], p = [x + d[0] * r, y + d[1] * r * 0.85, z + d[2] * r], t = rand(seed + i * 3) * 6.28, w = (fine ? 0.054 : 0.2) * (0.8 + 0.5 * q), k = (0.62 + 0.38 * s) * (0.7 + 0.45 * q), v = unit(d[0] + Math.cos(t) * 0.8, d[1] * 0.6 + 0.3 + 0.25 * s, d[2] + Math.sin(t) * 0.8), e = [Math.cos(t + 1.57) * w * 0.45, 0, Math.sin(t + 1.57) * w * 0.45];
+      m.blade([[p[0] - e[0], p[1], p[2] - e[2]], [p[0] + e[0], p[1], p[2] + e[2]], [p[0] + v[0] * w * 1.8, p[1] + v[1] * w * 1.8, p[2] + v[2] * w * 1.8]], unit(d[0], d[1] + 0.35, d[2]), tint[(i * 7) % (s > 0.2 ? 5 : 3)], [k * 0.75, k * 0.75, k * 1.2]);
     }
   },
   creeper(m, x, y, z, size, seed, fine) { PLANTS.bush(m, x, y, z, size * 1.7, seed, fine, [0x6f8a3a, 0x8a9a44, 0x5f7a34, 0xa08a48, 0x7d9a48].map(flat), 0.3); },
@@ -87,9 +103,125 @@ const PLANTS = {
   },
   potato(m, x, y, z, size, seed, fine) { PLANTS.bush(m, x, y, z, size, seed, fine, [0x55803a, 0x648f42, 0x4a7034, 0x76984a].map(flat), 0.75, 1.6); },
   marigold(m, x, y, z, size, seed, fine) { PLANTS.bush(m, x, y, z, size, seed, fine, [0x5b7d3a, 0x5b7d3a, 0xf07a1c, 0x6a8a44].map(flat), 0.8, 1.2); },
+  euryops(m, x, y, z, size, seed, fine) { PLANTS.bush(m, x, y, z, size, seed, fine, [0x5b7440, 0xf2c21c, 0xe9b414, 0xf6cd36, 0x6d8448].map(flat), 0.8, fine ? 6 : 1.5); }, // a bush hidden under yellow daisies (P400, P1398)
   poker(m, x, y, z, size, seed, fine) { // red hot pokers over a tuft of straps
     PLANTS.agapanthus(m, x, y, z, size * 0.8, 0.31, false);
     for (let i = 0; i < (fine ? 4 : 2); i++) { const a = rand(seed + i) * 6.28, X = x + 0.3 * Math.cos(a), Z = z + 0.3 * Math.sin(a), h = y + size * (0.95 + 0.25 * rand(seed + i * 3)); m.bar([x, y, z], [X, h, Z], 0.012, STEM, 4); m.lathe({ x: X, z: Z, sides: fine ? 7 : 4, rings: [[0.02, h - 0.02], [0.05, h + 0.02], [0.045, h + 0.14]], ...flat(0xe8c440) }); m.lathe({ x: X, z: Z, sides: fine ? 7 : 4, rings: [[0.045, h + 0.14], [0.03, h + 0.24], [0.005, h + 0.28]], ...flat(0xe07a2c) }); }
+  },
+  // Fuchsia in flower: small red drops hung over a `bush` planted at the same place, `size` that bush's.
+  fuchsia(m, x, y, z, size, seed, fine, tint = [0xc0182c, 0xd83a4c, 0xa01838]) {
+    const n = Math.round((fine ? 70 : 9) * size * size), w = fine ? 0.022 : 0.075, looks = tint.map(flat);
+    for (let i = 0; i < n; i++) { const u = 0.1 + 0.88 * rand(seed + i), a = i * 2.39996 + seed, e = Math.sqrt(1 - u * u) * size * 0.8, c = Math.cos(a), s = Math.sin(a), p = [x + c * e, y - 0.12 + u * size * 0.9, z + s * e]; for (const [ax, az] of fine ? [[c, s], [-s, c]] : [[-s, c]]) m.blade([[p[0] - ax * w, p[1], p[2] - az * w], [p[0] + ax * w, p[1], p[2] + az * w], [p[0], p[1] - w * 3.2, p[2]]], unit(c, 0.6, s), looks[i % 3], [1.05, 1.05, 0.8]); }
+  },
+  // Hydrangea: a leafy bush under round heads of flower, pink going to violet on one plant (P1532). `size` as a bush's.
+  palehydrangea(m, x, y, z, size, seed, fine) { PLANTS.hydrangea(m, x, y, z, size, seed, fine, [0xd9b3c8, 0xc79bbd, 0xe2cfd2, 0xb79ac6, 0xd4c9c0], 26); if (fine) PLANTS.flecks(m, x, y, z, size * 0.86, seed, fine, [0x4f6a30, 0x5f7a3a, 0x43592a, 0x6d8748], 420, 0.045); }, // faded pinks over a coat of leaves (P400)
+  hydrangea(m, x, y, z, size, seed, fine, tint = [0xb0628a, 0x9a5c9c, 0xc07a94, 0x8468a8, 0xa8587c], many = 34) {
+    PLANTS.bush(m, x, y, z, size, seed, fine, [0x4f6a30, 0x5f7a3a, 0x43592a].map(flat));
+    const heads = Math.round((fine ? many : 9) * size * size), looks = tint.map(flat);
+    for (let h = 0; h < heads; h++) {
+      const u = 0.15 + 0.82 * ((h + 0.5) / heads), a = h * 2.39996 + seed, e = Math.sqrt(1 - u * u) * size * 0.66, c = [x + Math.cos(a) * e, y + u * size * 0.76, z + Math.sin(a) * e], R = (fine ? 0.075 : 0.13) * (0.8 + 0.5 * rand(seed + h)), look = looks[Math.floor(rand(seed + h * 3) * 5)];
+      for (let k = 0, n = fine ? 26 : 5; k < n; k++) { const v = 1 - (1.5 * (k + 0.5)) / n, b = k * 2.39996, s = Math.sqrt(1 - v * v), d = [Math.cos(b) * s, v, Math.sin(b) * s], w = R * (fine ? 0.36 : 0.8), p = c.map((q, i) => q + d[i] * R), t = [-d[2], 0, d[0]], l = Math.hypot(...t) || 1, r = t.map((q) => (q / l) * w), o = [d[1] * r[2] - d[2] * r[1], d[2] * r[0] - d[0] * r[2], d[0] * r[1] - d[1] * r[0]]; m.blade([[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([g, i]) => p.map((q, j) => q + r[j] * g * 0.7 + o[j] * i * 0.7)), d, look, [0.75, 0.85, 1.1, 1]); }
+    }
+  },
+  roses(m, x, y, z, size, seed, fine) { PLANTS.fuchsia(m, x, y, z, size, seed, fine, [0xc23a72, 0xe6b84a, 0xe9e4d8]); },
+  // Small leaves or flowers of other colours over a `bush` at the same place, `size` that bush's. spindle: new leaves orange; russet: red-brown (both P1386); daisies: Cape daisies, white and mauve (P1369).
+  flecks(m, x, y, z, size, seed, fine, tint, many, w) {
+    const looks = tint.map(flat), n = Math.round((fine ? many : 10) * size * size); if (!fine) w = 0.08;
+    for (let i = 0; i < n; i++) { const u = 0.12 + 0.86 * rand(seed + i), a = i * 2.39996 + seed, e = Math.sqrt(1 - u * u), d = [Math.cos(a) * e, u, Math.sin(a) * e], r = size * (0.7 + 0.12 * rand(seed + i * 3)), p = [x + d[0] * r, y - 0.1 + u * size * 0.86, z + d[2] * r], t = rand(seed + i * 7) * 6.28, s = [Math.cos(t), 0.3 * Math.sin(t * 2), Math.sin(t)], v = [-s[2] * 0.6 + d[0] * 0.3, 0.75, s[0] * 0.6 + d[2] * 0.3], q = (g, h) => p.map((c, j) => c + s[j] * g * w + v[j] * h * w); m.blade([q(-1, 0), q(0, -1), q(1, 0), q(0, 1)], unit(d[0], d[1] + 0.4, d[2]), looks[i % looks.length]); }
+  },
+  spindle(m, x, y, z, size, seed, fine) { PLANTS.flecks(m, x, y, z, size, seed, fine, [0xc07a28, 0xa8562a, 0xb8902f, 0x8a6a2c], 1300, 0.026); },
+  russet(m, x, y, z, size, seed, fine) { PLANTS.flecks(m, x, y, z, size, seed, fine, [0x7a3a26, 0x8f4a30, 0x5f3a24, 0x6a5a2c], 1300, 0.026); },
+  stonecrop(m, x, y, z, size, seed, fine) { PLANTS.flecks(m, x, y, z, size, seed, fine, [0x5f6a38, 0x77804a, 0x4c5a30, 0x6b5a40, 0x68743c], 900, 0.016); }, // (P1393)
+  daisies(m, x, y, z, size, seed, fine) { PLANTS.flecks(m, x, y, z, size, seed, fine, [0xf4f0f4, 0xe6cfe6, 0xf6f4f2, 0xd9b4d6], 130, 0.032); },
+  // Yellow-edged euonymus, clipped round: gold leaves over green ones (P1412).
+  euonymus(m, x, y, z, size, seed, fine) { PLANTS.bush(m, x, y, z, size, seed, fine, [0xc9b52c, 0x7d8f34, 0xd8c640, 0x5d7430].map(flat)); if (fine) PLANTS.flecks(m, x, y, z, size * 0.84, seed, fine, [0xd2be34, 0xbba92c, 0xddcd50, 0x98982e, 0x7c8a30], 1100, 0.03); },
+  // Rosemary and its like: a dark mound of thin upright shoots (P1412).
+  rosemary(m, x, y, z, size, seed, fine) {
+    PLANTS.bush(m, x, y, z, size, seed, fine, [0x3a4c26, 0x46592b, 0x31421f, 0x546a34].map(flat)); if (!fine) return;
+    const looks = [0x4c6430, 0x3c5028, 0x5d7838, 0x465a2c].map(flat); for (let i = 0, n = Math.round(420 * size * size); i < n; i++) { const u = (i + 0.5) / n, a = i * 2.39996 + seed, e = Math.sqrt(1 - u * u * 0.9), c = Math.cos(a), s = Math.sin(a), r = e * size * 0.6; strap(m, x + c * r, y - 0.05 + u * size * 0.7, z + s * r, a, { long: size * (0.1 + 0.1 * rand(seed + i)), wide: 0.024, lean: 0.1 + 0.8 * e * rand(seed + i * 3), droop: 0, look: looks[i % 4], bits: 1 }); }
+  },
+  // Hebe or its like: a close round shrub of small grey-green leaves (P1402).
+  hebe(m, x, y, z, size, seed, fine) { PLANTS.bush(m, x, y, z, size, seed, fine, [0x5f7342, 0x50643a, 0x728552, 0x445632].map(flat)); if (fine) PLANTS.flecks(m, x, y, z, size * 0.84, seed, fine, [0x667a46, 0x55693c, 0x7a8d58, 0x475a34], 2300, 0.027); },
+  // The flower heads of a cabbage palm gone over: a brown cloud of fine twigs (P1412).
+  plume(m, x, y, z, size, seed, fine) {
+    const S = fine ? 9 : 5, r = size * 0.27; m.lathe({ x, z, sides: S, rings: [[0.001, y - r], [r * 0.75, y - r * 0.65], [r, y], [r * 0.75, y + r * 0.65], [0.001, y + r]], layer: LAYER.render, color: lin(0x33251a) });
+    const looks = [0x6a4c30, 0x7c5b38, 0x573c26, 0x5f5a32].map(flat), n = Math.round((fine ? 2600 : 60) * size), w = fine ? 0.019 : 0.07; for (let i = 0; i < n; i++) { const u = 1 - (2 * (i + 0.5)) / n, a = i * 2.39996 + seed, e = Math.sqrt(1 - u * u), r = size * 0.62 * Math.sqrt(0.2 + 0.8 * rand(seed + i)), d = [Math.cos(a) * e, u, Math.sin(a) * e], p = d.map((v, k) => [x, y, z][k] + v * r), g = rand(seed + i * 5) * 6.28, q = p.map((v, k) => v + (d[k] * 0.6 + [Math.cos(g), 0.3, Math.sin(g)][k]) * w * 4.5), t = [-d[2] * w, w * 0.4, d[0] * w]; m.blade([p.map((v, k) => v - t[k]), p.map((v, k) => v + t[k]), q], d, looks[i % 4], [0.6, 0.6, 1]); }
+  },
+  // Sweet alyssum, which seeds along the foot of walls: a low mat all white with flower (P1369).
+  alyssum(m, x, y, z, size, seed, fine) {
+    for (let i = 0, n = fine ? 150 : 3; i < n; i++) { const r = Math.sqrt(rand(seed + i)) * size, a = i * 2.39996 + seed, h = y + 0.4 * size * (1 - (r / size) ** 2) + 0.03 * rand(seed + i * 3), X = x + r * Math.cos(a), Z = z + r * Math.sin(a), w = fine ? 0.022 : 0.12, t = a * 3; m.blade([[X - w * Math.cos(t), h, Z - w * Math.sin(t)], [X + w * Math.sin(t), h, Z - w * Math.cos(t)], [X + w * Math.cos(t), h + w * 0.5, Z + w * Math.sin(t)], [X - w * Math.sin(t), h + w * 0.7, Z + w * Math.cos(t)]], [0, 1, 0], flat(i % 3 ? 0xf0f0ea : 0x6f8450)); }
+  },
+  // Agapanthus before it flowers: a mound of broad, bright, arching leaves (P1393, P1369).
+  straps(m, x, y, z, size, seed, fine) {
+    for (let i = 0, n = fine ? 60 : 5; i < n; i++) { const q = rand(seed + i), a = i * 2.4 + q, r = 0.16 * size * Math.sqrt(rand(seed + i * 3)); strap(m, x + Math.cos(a) * r, y - 0.03, z + Math.sin(a) * r, a, { long: size * (0.6 + 0.35 * q), wide: fine ? 0.045 : 0.16, lean: 0.2 + 0.6 * rand(seed + i * 5), droop: 0.45, look: flat([0x3f6b22, 0x2f561b, 0x527f28][i % 3]) }); }
+  },
+  // Montbretia: a tuft of narrow leaves with sprays of orange over it.
+  montbretia(m, x, y, z, size, seed, fine) {
+    for (let i = 0, n = fine ? 34 : 7; i < n; i++) { const q = rand(seed + i), a = i * 2.4 + q, r = 0.2 * size * Math.sqrt(rand(seed + i * 3)); strap(m, x + Math.cos(a) * r, y - 0.03, z + Math.sin(a) * r, a, { long: size * (0.7 + 0.4 * q), wide: fine ? 0.026 : 0.09, lean: 0.15 + 0.5 * q, droop: 0.3, look: flat(q < 0.5 ? 0x6f8a35 : 0x86963f) }); }
+    for (let i = 0, n = fine ? 13 : 4; i < n; i++) { const a = i * 2.4 + seed, r = size * (0.15 + 0.35 * rand(seed + i * 7)), h = y + size * (0.75 + 0.35 * rand(seed + i * 5)), c = Math.cos(a), s = Math.sin(a), w = fine ? 0.02 : 0.07; for (let k = 0; k < (fine ? 7 : 1); k++) { const X = x + c * (r + k * 0.028), Z = z + s * (r + k * 0.028), Y = h - k * k * 0.0035; m.blade([[X - s * w, Y, Z + c * w], [X + s * w, Y, Z - c * w], [X + c * w * 1.6, Y + w * 1.8, Z + s * w * 1.6]], [0, 1, 0], flat(k % 2 ? 0xe8671c : 0xf08a24)); } }
+  },
+  // A tall echium gone over: a spire of dry brown bracts above a skirt of long hanging leaves.
+  echium(m, x, y, z, size, seed, fine) {
+    const n = fine ? 420 : 46, R = 0.13 + 0.012 * size, foot = size * 0.26, looks = [0x6d6a58, 0x5a5648, 0x7d7a66, 0x5f6b45].map(flat), lean = [0.05 * (rand(seed) - 0.5), 0.05 * (rand(seed + 1) - 0.5)];
+    m.lathe({ x, z, sides: fine ? 7 : 5, rings: [[0.05, y - 0.1], [0.045, y + foot], [R * 0.62, y + foot + 0.25], [R * 0.45, y + size * 0.75], [0.012, y + size]], ...flat(0x4f4d40) });
+    for (let i = 0; i < n; i++) { const k = (i + 0.5) / n, h = foot + (size - foot) * k, r = R * Math.min(1, k * 9 + 0.35) * (1 - k) ** 0.42, a = i * 2.39996, c = Math.cos(a), s = Math.sin(a), l = (fine ? 0.07 : 0.2) * (0.7 + 0.6 * rand(seed + i)) * (1 - 0.5 * k), w = fine ? 0.02 : 0.07, X = x + c * r * 0.6 + lean[0] * h * k, Z = z + s * r * 0.6 + lean[1] * h * k; m.blade([[X - s * w, y + h, Z + c * w], [X + s * w, y + h, Z - c * w], [X + c * l, y + h + l * 0.45, Z + s * l]], unit(c, 0.4, s), looks[i % 4], [0.7, 0.7, 1.15]); }
+    for (let i = 0; i < (fine ? 30 : 9); i++) { const q = rand(seed + i * 3); strap(m, x, y + foot * (0.3 + 0.9 * q), z, i * 2.4, { long: 0.42 + 0.3 * q, wide: fine ? 0.075 : 0.14, lean: 1.0, droop: 0.45, look: GREENS[i % 5] }); }
+  },
+  // Fatsia: a round shrub of great shining leaves, each cut into fingers (P1457, yellowed by the sun).
+  fatsia(m, x, y, z, size, seed, fine) {
+    const looks = [0x7f922a, 0x68802a, 0x9ba636, 0x4c6424, 0x8a9a30].map(flat), n = Math.round((fine ? 150 : 26) * size * size), core = { layer: LAYER.render, color: lin(0x1c2610) }, S = 7;
+    for (let i = 0; i < S; i++) { const r = (k, h) => { const a = ((i + k) / S) * 6.2832; return [x + Math.cos(a) * size * 0.2, y + h, z + Math.sin(a) * size * 0.2]; }; m.poly([r(1, -0.1), r(0, -0.1), r(0, size * 0.42), r(1, size * 0.42)], core); m.poly([r(1, size * 0.42), r(0, size * 0.42), [x, y + size * 0.6, z]], core); }
+    for (let i = 0; i < n; i++) {
+      const u = (i + 0.5) / n, a = i * 2.39996 + seed, e = Math.sqrt(1 - u * u), j = 0.8 + 0.28 * rand(seed + i), p = [x + Math.cos(a) * e * size * 0.62 * j, y + 0.08 + u * size * 0.82 * j, z + Math.sin(a) * e * size * 0.62 * j], L = (fine ? 0.25 : 0.36) * (0.75 + 0.5 * rand(seed + i * 3)), out = [Math.cos(a) * (0.35 + 0.65 * e), 0.5 * u - 0.12, Math.sin(a) * (0.35 + 0.65 * e)], side = [-Math.sin(a), 0, Math.cos(a)], N = unit(out[0] * 0.5, 0.85, out[2] * 0.5), look = looks[(i * 3) % 5], d = 0.55 + 0.5 * u;
+      const at = (t, r) => [0, 1, 2].map((k) => p[k] + (out[k] * Math.cos(t) + side[k] * Math.sin(t)) * L * r - (k === 1 ? 0.1 * L * r * r * 2 : 0));
+      for (let q = fine ? -3 : -1; q <= (fine ? 3 : 1); q++) { const t = q * (fine ? 0.62 : 1), w = fine ? 0.33 : 0.5; m.blade([p, at(t - w, 0.55), at(t, 1), at(t + w, 0.55)], N, look, [d * 0.8, d, d * 1.1, d]); }
+    }
+  },
+  // Aeoniums: bare branching stems, a flat dark purple rosette on each (P1457).
+  aeonium(m, x, y, z, size, seed, fine) {
+    const heads = Math.round((fine ? 22 : 7) * size * size) + 2, dark = [0x3a1c28, 0x4c2431, 0x2e1822].map(flat), heart = flat(0x5d5a2c), stem = flat(0x8a7a64);
+    for (let h = 0; h < heads; h++) {
+      const q = rand(seed + h), a = h * 2.39996 + seed, r = size * 0.55 * Math.sqrt((h + 0.5) / heads), t = [x + Math.cos(a) * r, y + size * (0.45 + 0.45 * q) * (1.1 - 0.5 * r / size), z + Math.sin(a) * r], R = 0.12 + 0.07 * rand(seed + h * 3), tilt = [Math.cos(a) * 0.35 * (r / size), Math.sin(a) * 0.35 * (r / size)];
+      if (fine) m.bar([x + Math.cos(a) * r * 0.4, y, z + Math.sin(a) * r * 0.4], t, 0.012, stem, 4);
+      for (const [n, k, up, look] of fine ? [[10, 1, 0.012, 0], [6, 0.6, 0.04, 1], [3, 0.26, 0.055, 3]] : [[6, 1.1, 0.02, 0]]) for (let i = 0; i < n; i++) { const b = (i / n) * 6.2832 + k * 5, c = Math.cos(b), s = Math.sin(b), w = (3.4 / n) * 0.5, P = (d, g) => { const X = Math.cos(b + g) * R * k * d, Z = Math.sin(b + g) * R * k * d; return [t[0] + X, t[1] + up * d - X * tilt[0] - Z * tilt[1], t[2] + Z]; }; m.blade([t, P(0.75, -w), P(1.05, 0), P(0.75, w)], unit(c * 0.3, 0.95, s * 0.3), look === 3 ? heart : dark[(i + h + look) % 3], [0.6, 0.95, 1.15, 0.95]); }
+    }
+  },
+  // Geraniums: round leaves under many heads of red.
+  geranium(m, x, y, z, size, seed, fine) {
+    const leaves = [0x4f7034, 0x5f8040, 0x41602b].map(flat), reds = [0xc3202e, 0xd63a42, 0xa81624].map(flat), n = Math.round((fine ? 190 : 22) * size), f = Math.round((fine ? 22 : 8) * size), put = (i, k, lift) => { const a = i * 2.39996 + seed, r = size * 0.5 * Math.sqrt((i + 0.5) / k); return [x + Math.cos(a) * r, y + lift * (1 - 0.6 * (r / size) ** 2) * (0.75 + 0.4 * rand(seed + i * 5)), z + Math.sin(a) * r]; };
+    const disc = (p, w, look, sides, tip) => { const P = (i) => { const a = (i / sides) * 6.2832; return [p[0] + Math.cos(a) * w, p[1] + Math.sin(a) * w * tip, p[2] + Math.sin(a) * w]; }; m.blade(Array.from({ length: sides }, (_, i) => P(-i)), unit(0, 1, -tip), look); };
+    for (let i = 0; i < n; i++) disc(put(i, n, size * 0.42 * (0.25 + 0.75 * rand(seed + i * 9))), fine ? 0.045 : 0.13, leaves[i % 3], fine ? 5 : 4, rand(seed + i) - 0.5);
+    for (let i = 0; i < f; i++) { const p = put(i, f, size * 0.52); if (fine) m.bar([p[0], y + size * 0.2, p[2]], p, 0.004, leaves[0], 3); for (let k = 0; k < (fine ? 6 : 1); k++) { const u = k / 6, a = k * 2.4, e = Math.sqrt(1 - u * u) * 0.04; disc([p[0] + Math.cos(a) * e, p[1] + u * 0.045, p[2] + Math.sin(a) * e], fine ? 0.024 : 0.08, reds[(i + k) % 3], fine ? 5 : 4, 0.4 * Math.sin(a)); } }
+  },
+  // A shrub of stiff rosettes, dark and broad-leaved, many of its heads gone to brown seed.
+  rosettes(m, x, y, z, size, seed, fine) {
+    const heads = Math.round((fine ? 26 : 9) * size * size), dark = [0x3f5c35, 0x4d6b3c, 0x5c7a45, 0x36502f].map(flat);
+    for (let h = 0; h < heads; h++) {
+      const u = (h + 0.4) / heads, a = h * 2.39996 + seed, e = Math.sqrt(1 - (1 - u) ** 2) * size * 0.75, t = [x + Math.cos(a) * e, y + size * (0.32 + 0.6 * (1 - u)) * (0.85 + 0.3 * rand(seed + h)), z + Math.sin(a) * e]; if (fine) m.bar([x + Math.cos(a) * e * 0.3, y, z + Math.sin(a) * e * 0.3], t, 0.012, flat(0x5a4c38), 4);
+      for (let i = 0, n = fine ? 15 : 5; i < n; i++) { const q = rand(seed + i + h * 20); strap(m, ...t, i * 2.4 + h, { long: 0.17 + 0.13 * q, wide: fine ? 0.042 : 0.11, lean: 0.45 + 1.0 * (i / n), droop: 0.22, look: dark[(i + h) % 4], bits: 2 }); }
+      if (h % 3 === 0) for (let i = 0; i < (fine ? 16 : 3); i++) { const b = i * 2.4, k = i / 16, w = fine ? 0.022 : 0.06, X = t[0] + Math.cos(b) * 0.04, Z = t[2] + Math.sin(b) * 0.04, Y = t[1] + 0.02 + 0.2 * k; m.blade([[X - w, Y, Z], [X + w, Y, Z], [X + Math.cos(b) * 0.03, Y + 0.05, Z + Math.sin(b) * 0.03]], unit(Math.cos(b), 0.5, Math.sin(b)), flat(i % 2 ? 0x4a3a2c : 0x63503c)); }
+    }
+  },
+  // A young shrub of a few long upright shoots with grey-green leaves up them.
+  shoots(m, x, y, z, size, seed, fine) {
+    for (let k = 0, n = fine ? 9 : 5; k < n; k++) {
+      const a = k * 2.4 + seed, top = size * (0.6 + 0.4 * rand(seed + k)), out = 0.28 * size * rand(seed + k * 3), at = (t) => [x + Math.cos(a) * out * t, y + top * t, z + Math.sin(a) * out * t]; m.bar(at(0), at(1), 0.01, flat(0x7a7358), 4);
+      for (let i = 0, c = fine ? 34 : 7; i < c; i++) { const t = 0.15 + 0.85 * i / c; strap(m, ...at(t), i * 2.4 + k, { long: 0.09 + 0.05 * rand(seed + i), wide: fine ? 0.036 : 0.1, lean: 0.7 + 0.3 * (1 - t), droop: 0.2, look: flat(i % 3 ? 0x8d9c78 : 0xa7b392), bits: 2 }); }
+    }
+  },
+  // An old cabbage palm that has been cut or blown down and come again: many stems from one root, a head on each from the knee to the top, so
+  // the leaves hang almost to the ground all round. `size` is how high the top head's middle stands.
+  palmclump(m, x, y, z, size, seed, fine) {
+    const bark = { layer: LAYER.rubble, color: lin(0x4d4538) }, greens = [0x55642f, 0x687538, 0x46552b, 0x83864a, 0x99955a].map(flat), dead = [0x9a7f52, 0x86694a].map(flat), heads = fine ? 40 : 18;
+    for (let h = 0; h < heads; h++) {
+      const k = (h + 0.3) / heads, a = h * 2.39996 + seed, phi = 0.1 + 1.95 * Math.sqrt(k), swell = 0.88 + 0.24 * rand(seed + h * 7), out = size * 0.34 * Math.sin(phi) * swell, up = size * Math.max(0.17, 0.42 + 0.56 * Math.cos(phi) * swell), c = Math.cos(a), s = Math.sin(a), t = [x + c * out, y + up, z + s * out], knee = [x + c * out * 0.5, y + up * 0.62, z + s * out * 0.5];
+      m.bar([x + c * 0.2, y - 0.2, z + s * 0.2], knee, 0.08, bark, fine ? 6 : 4); m.bar(knee, t, 0.06, bark, fine ? 6 : 4);
+      const n = fine ? 78 : 20;
+      for (let i = 0; i < n; i++) {
+        const f = i / n, r = rand(seed + i + h * 50), old = f > 0.93, from = 0.35 * f;
+        strap(m, t[0] - c * from * 0.3, t[1] - from, t[2] - s * from * 0.3, i * 2.4 + h, { long: 0.85 + 0.45 * r, wide: fine ? 0.066 : 0.17, lean: 0.1 + 1.6 * f ** 1.2 + 0.25 * r, droop: old ? 0.45 : 0.16 + 0.26 * r, look: old ? dead[i % 2] : greens[(rand(seed + i * 3 + h) * 97 | 0) % 5] });
+      }
+    }
   },
   // The cabbage palm of these gardens: a bare trunk that forks, a ball of narrow leaves on each head, dead ones hanging under.
   cordyline(m, x, y, z, size, seed, fine) {
@@ -105,6 +237,36 @@ const PLANTS = {
 };
 
 const THINGS = {
+  // An old cabbage palm, forked, each head a great shock of leaves with the old ones hanging (P1532). `size` is its whole height; it forks along `turn`, the lower head that way.
+  // A younger one, one great mop of leaves on a trunk that leans the way it is turned, the lowest hanging straight down (P1533). `size` to the middle of the mop.
+  mophead(m, x, y, z, size, turn, fine) {
+    const bark = { layer: LAYER.rubble, color: lin(0x96897a) }, greens = [0x6c8038, 0x5f7a34, 0x86954a, 0x4b6630].map(flat), old = [0xa39a4c, 0xb08f52, 0xc0a566].map(flat), n = fine ? 330 : 34, t = [x + Math.cos(turn) * size * 0.2, y + size, z + Math.sin(turn) * size * 0.2];
+    m.bar([x, y - 0.2, z], t, 0.11, bark, 8);
+    for (let i = 0; i < n; i++) { const k = i / n, q = rand(i * 1.3 + x), low = k > 0.72; strap(m, t[0], t[1] - 0.3 * k, t[2], i * 2.4, { long: 0.85 + 0.4 * q, wide: fine ? 0.05 : 0.17, lean: 0.06 + 2.0 * k ** 1.1 + 0.2 * q, droop: low ? 0.3 : 0.22, look: low && q < 0.55 ? old[i % 3] : greens[i % 4], bits: fine ? 4 : 3 }); }
+  },
+  // The head alone, for a trunk made by hand: a ball of narrow leaves about `size` across, the lowest hanging and some of them dead (P1494).
+  darkcrown(m, x, y, z, size, turn, fine) { THINGS.crown(m, x, y, z, size, turn, fine, [0x4c5c26, 0x3c4d20, 0x667334, 0x30401c]); }, // the same, an old one (P1412)
+  crown(m, x, y, z, size, turn, fine, tint = [0x81953a, 0x6b8133, 0x949f48, 0x51692c]) {
+    const greens = tint.map(flat), old = [0x8f7a48, 0xa38a58].map(flat), n = fine ? Math.round(60 + 90 * size) : 16;
+    for (let i = 0; i < n; i++) { const k = i / n, q = rand(i * 1.3 + x), low = k > 0.8; strap(m, x, y - 0.1 * size * k, z, i * 2.4 + turn, { long: size * (0.46 + 0.16 * q), wide: (fine ? 0.036 : 0.13) * Math.sqrt(size), lean: 0.08 + 2.1 * k + 0.25 * q, droop: 0.16, look: low && q < 0.5 ? old[i % 2] : greens[i % 4], bits: 3 }); }
+  },
+  cabbage(m, x, y, z, size, turn, fine) {
+    const bark = { layer: LAYER.rubble, color: lin(0x96897a) }, greens = [0x6c8038, 0x566b3a, 0x7d8a45, 0x47602f].map(flat), old = [0x9a8f4a, 0xa58a4c].map(flat), fork = y + size * 0.47;
+    m.bar([x, y - 0.2, z], [x + 0.03, fork, z], 0.13, bark, 8);
+    for (const [way, up] of [[-0.42, 0.79], [0.6, 0.735]]) {
+      const t = [x + Math.cos(turn) * way, y + size * up, z + Math.sin(turn) * way], n = fine ? 230 : 46; m.bar([x + 0.03, fork - 0.08, z], t, 0.095, bark, 7);
+      for (let i = 0; i < n; i++) { const k = i / n, q = rand(i * 1.3 + way * 40), low = k > 0.8; strap(m, t[0], t[1] - 0.25 * k, t[2], i * 2.4, { long: 0.95 + 0.4 * q, wide: fine ? 0.055 : 0.15, lean: 0.06 + 2.25 * k ** 1.15 + 0.15 * q, droop: low ? 0.22 : 0.2, look: low && q < 0.6 ? old[i % 2] : greens[i % 4], bits: fine ? 4 : 3 }); }
+    }
+  },
+  // Dead leaves of a cabbage palm blown together flat on the ground, `size` metres across, a hand to a forearm long. fall: how far the ground drops for each metre along z.
+  strawheap(m, x, y, z, size, fall, fine) {
+    const looks = [0x8a7253, 0x6f573c, 0xa08a68, 0x5a4531].map(flat), n = Math.round((fine ? 90 : 16) * size * size) + (fine ? 9 : 2), seed = x * 3.1 + z * 7.7;
+    for (let i = 0; i < n; i++) {
+      const r = size * 1.1 * Math.sqrt(rand(seed + i)), t = rand(seed + i * 3) * 6.2832, q = rand(seed + i * 5), a = 1.57 + (rand(seed + i * 7) - 0.5) * 2.6 + (i % 2) * 3.1416, long = 0.1 + 0.2 * q * q, w = (fine ? 0.0065 : 0.02) * (1 + q), c = Math.cos(a), s = Math.sin(a), px = x + Math.cos(t) * r, pz = z + Math.sin(t) * r, curl = 0.012 * rand(seed + i * 11);
+      const at = (k, side) => [px + c * long * k - s * w * side, y + 0.012 + 0.008 * q + curl * k * k - fall * (pz + s * long * k + c * w * side - z), pz + s * long * k + c * w * side];
+      m.blade([at(0, -0.6), at(0, 0.6), at(0.5, 1), at(0.5, -1)], [0, 1, 0], looks[i % 4], [0.8, 0.8, 1, 1]); m.blade([at(0.5, -1), at(0.5, 1), at(1, 0.15), at(1, -0.15)], [0, 1, 0], looks[i % 4], [1, 1, 0.9, 0.9]);
+    }
+  },
   table(m, x, y, z, size, turn, fine) {
     m.lathe({ x, z, sides: fine ? 16 : 8, rings: [[0.66, y + 0.69], [0.68, y + 0.71], [0.68, y + 0.735]], ...WOOD });
     if (fine) for (let i = 0; i < 4; i++) m.bar([x + Math.cos(i * 1.571) * 0.42, y - 0.1, z + Math.sin(i * 1.571) * 0.42], [x + Math.cos(i * 1.571) * 0.42, y + 0.7, z + Math.sin(i * 1.571) * 0.42], 0.035, WOOD, 4);
@@ -117,6 +279,64 @@ const THINGS = {
       const [bx, bz] = at(0.21, 0); m.box({ x: bx, z: bz, a, l: 0.035, w: 0.46, y0: y + 0.84, y1: y + 0.95, ...WOOD });
       for (const u of [-0.12, 0, 0.12]) { const [lx, lz] = at(0.21, u); m.box({ x: lx, z: lz, a, l: 0.025, w: 0.06, y0: y + 0.45, y1: y + 0.85, ...WOOD }); }
     }
+  },
+  // A long table with three teak chairs a side, round the pole of a square canvas parasol (P1391). turn: the way it runs. `teaset`: the same with armchairs of upright slats, the teak gone grey and the parasol tied up (P1457).
+  teaset(m, x, y, z, size, turn, fine) { THINGS.dining(m, x, y, z, size, turn, fine, true); },
+  dining(m, x, y, z, size, turn, fine, shut = false) {
+    const teak = { layer: LAYER.boards, color: lin(shut ? 0xa9998c : 0xa06a3c) }, canvas = { layer: LAYER.render, color: lin(shut ? 0xe9e7e2 : 0xe6e0d0) }, c = Math.cos(turn), s = Math.sin(turn), at = (u, v) => [x + c * u - s * v, z + s * u + c * v], box = (u, v, l, w, lo, hi, look = teak) => { const [px, pz] = at(u, v); m.box({ x: px, z: pz, a: turn, l, w, y0: y + lo, y1: y + hi, ...look }); };
+    const L = size, half = L / 2; box(0, 0, L, 0.9, 0.7, 0.74); if (fine) { for (const u of [-1, 1]) for (const v of [-1, 1]) box(u * (half - 0.08), v * 0.38, 0.07, 0.07, -0.05, 0.7); box(0, 0.4, L - 0.2, 0.03, 0.62, 0.7); box(0, -0.4, L - 0.2, 0.03, 0.62, 0.7); }
+    const chair = (u, v, du, dv) => { // sits at u, v with its back towards du, dv
+      const p = (a, b) => [u + du * a - dv * b, v + dv * a + du * b], part = (a, b, l, w, lo, hi) => { const [q, r] = p(a, b); box(q, r, du ? l : w, du ? w : l, lo, hi); };
+      part(0, 0, 0.46, 0.5, 0.41, 0.45);
+      for (const b of [-0.23, 0.23]) { part(-0.2, b, 0.045, 0.045, -0.05, 0.63); part(0.22, b, 0.045, 0.045, -0.05, 0.87); part(0, b, 0.46, 0.055, 0.62, 0.645); }
+      if (shut) { part(0.22, 0, 0.03, 0.46, 0.84, 0.92); part(0.22, 0, 0.026, 0.42, 0.45, 0.5); for (let i = 0; i < 7; i++) part(0.22, -0.18 + i * 0.06, 0.016, 0.036, 0.5, 0.85); return; }
+      for (let i = 0; i < 4; i++) part(0.22, 0, 0.022, 0.42, 0.5 + i * 0.095, 0.58 + i * 0.095);
+    };
+    if (fine) for (const u of [-0.52, 0.12]) for (const v of [-1, 1]) chair(u, v * 0.72, 0, v); if (fine) { chair(-half - 0.3, 0.05, -1, 0); chair(half + 0.3, -0.05, 1, 0); }
+    m.bar([x, y - 0.05, z], [x, y + 2.75, z], 0.024, teak, 6); m.lathe({ x, z, sides: 10, rings: [[0.25, y - 0.05], [0.25, y + 0.05], [0.05, y + 0.07]], layer: LAYER.concrete, color: lin(0x4a4744) });
+    if (shut) { // its canvas hangs in folds round the pole, tied at the waist
+      const N = fine ? 16 : 6, rings = [[0.1, 0.72], [0.2, 0.85], [0.17, 1.35], [0.12, 1.75], [0.15, 1.9], [0.13, 2.4], [0.05, 2.85]], P = (i, [r, h]) => { const a = (i / N) * 6.2832, k = r * (i % 2 ? 0.74 : 1.1); return [x + Math.cos(a) * k, y + h, z + Math.sin(a) * k]; };
+      for (let j = 1; j < rings.length; j++) for (let i = 0; i < N; i++) m.poly([P(i + 1, rings[j - 1]), P(i, rings[j - 1]), P(i, rings[j]), P(i + 1, rings[j])], canvas); return;
+    }
+    const n = 8, rim = (i, k, h) => { const a = ((i + 0.5) / n) * 6.2832, r = 1.62 * k * (i % 2 ? 1 : 1), [px, pz] = at(Math.cos(a) * r, Math.sin(a) * r); return [px, y + h, pz]; };
+    for (let i = 0; i < n; i++) { for (const [p, q] of [[[1, 2.05], [0.32, 2.5]], [[0.36, 2.56], [0, 2.72]]]) { const f = q[0] ? [rim(i + 1, ...p), rim(i, ...p), rim(i, ...q), rim(i + 1, ...q)] : [rim(i + 1, ...p), rim(i, ...p), rim(i, ...q)]; m.poly(f, canvas); m.poly(f.slice().reverse(), { ...canvas, color: lin(0xb9b2a2) }); } if (fine) m.bar(rim(i, 1, 2.05), rim(i, 0.05, 2.62), 0.01, teak, 4); }
+  },
+  // A folding deckchair: a wooden frame and a sling of cloth. turn: the way its sitter looks.
+  deckchair(m, x, y, z, size, turn, fine) {
+    if (!fine) return; // too thin to be seen from further off
+    const wood = { layer: LAYER.boards, color: lin(0xc79a62) }, cloth = { layer: LAYER.render, color: lin(0xb59a8a) }, c = Math.cos(turn), s = Math.sin(turn), P = (u, v, h) => [x + c * u - s * v, y + h, z + s * u + c * v];
+    for (const v of [-0.28, 0.28]) { m.bar(P(0.55, v, 0.36), P(-0.62, v * 0.96, -0.02), 0.018, wood, 4); m.bar(P(-0.45, v, 0.98), P(0.5, v, -0.02), 0.02, wood, 4); m.bar(P(-0.28, v, 0.8), P(-0.55, v, 0.02), 0.013, wood, 4); }
+    m.bar(P(-0.45, -0.3, 0.98), P(-0.45, 0.3, 0.98), 0.018, wood, 4); m.bar(P(0.55, -0.3, 0.36), P(0.55, 0.3, 0.36), 0.018, wood, 4); m.bar(P(0.48, -0.28, 0), P(0.48, 0.28, 0), 0.014, wood, 4);
+    const line = [[-0.45, 0.98], [-0.33, 0.7], [-0.2, 0.45], [-0.04, 0.3], [0.15, 0.25], [0.36, 0.28], [0.55, 0.36]]; for (let i = 1; i < line.length; i++) { const [a, p] = line[i - 1], [b, q] = line[i], f = [P(a, -0.24, p), P(a, 0.24, p), P(b, 0.24, q), P(b, -0.24, q)]; m.poly(f, cloth); m.poly(f.reverse(), cloth); }
+  },
+  // A picnic table: planks on two crossed ends with a bench along each side, all in one, `size` long (P1412). turn: the way it runs.
+  picnic(m, x, y, z, size, turn, fine) {
+    if (!fine) return;
+    const wood = { layer: LAYER.boards, color: lin(0x93806a) }, c = Math.cos(turn), s = Math.sin(turn), h = size / 2, P = (u, v, e) => [x + c * u - s * v, y + e, z + s * u + c * v], box = (u, v, l, w, lo, hi) => { const [px, , pz] = P(u, v, 0); m.box({ x: px, z: pz, a: turn, l, w, y0: y + lo, y1: y + hi, ...wood }); };
+    for (let i = 0; i < 5; i++) box(0, -0.29 + i * 0.145, size, 0.135, 0.735, 0.77); for (const v of [-0.68, 0.68]) for (const e of [-0.065, 0.065]) box(0, v + e, size, 0.12, 0.41, 0.445);
+    for (const u of [-h + 0.22, h - 0.22]) { box(u, 0, 0.04, 1.5, 0.32, 0.41); box(u, 0, 0.04, 0.68, 0.65, 0.735); for (const v of [-1, 1]) m.bar(P(u + 0.03, v * 0.26, 0.73), P(u + 0.03, v * 0.66, 0), 0.042, wood, 4); }
+    for (const e of [-1, 1]) m.bar(P(e * (h - 0.24), 0, 0.37), P(e * 0.12, 0, 0.73), 0.03, wood, 4);
+  },
+  // A folding armchair of dark slats with a high back that leans (P1412). turn: the way its sitter looks.
+  armchair(m, x, y, z, size, turn, fine) {
+    if (!fine) return;
+    const wood = { layer: LAYER.boards, color: lin(0x3a2f29) }, c = Math.cos(turn), s = Math.sin(turn), P = (u, v, e) => [x + c * u - s * v, y + e, z + s * u + c * v], bar = (a, b, w) => m.bar(P(...a), P(...b), w, wood, 4);
+    for (const v of [-0.26, 0.26]) { bar([-0.42, v * 0.84, 1.03], [-0.13, v * 0.84, 0.4], 0.02); bar([-0.13, v * 0.84, 0.4], [0.27, v * 0.84, 0.43], 0.02); bar([0.33, v, 0], [-0.02, v, 0.63], 0.02); bar([-0.34, v, 0], [0.2, v, 0.63], 0.02); bar([-0.3, v, 0.635], [0.32, v, 0.65], 0.026); }
+    bar([-0.42, -0.24, 1.03], [-0.42, 0.24, 1.03], 0.026); bar([-0.15, -0.22, 0.46], [-0.15, 0.22, 0.46], 0.02); bar([0.27, -0.26, 0.1], [0.27, 0.26, 0.1], 0.013); bar([-0.26, -0.26, 0.1], [-0.26, 0.26, 0.1], 0.013);
+    for (let i = 0; i < 7; i++) { const v = -0.18 + i * 0.06; bar([-0.41, v, 1.01], [-0.16, v, 0.47], 0.013); } for (let i = 0; i < 6; i++) bar([-0.1 + i * 0.07, -0.21, 0.42 + i * 0.003], [-0.1 + i * 0.07, 0.21, 0.42 + i * 0.003], 0.022);
+  },
+  // The same newly oiled, its back in two panels of boards laid across (P1533).
+  bench(m, x, y, z, size, turn, fine) { THINGS.seat(m, x, y, z, size, turn, fine, 0x7a4a2c, true); },
+  // And one oiled dark red, its back of upright slats (P1393).
+  redbench(m, x, y, z, size, turn, fine) { THINGS.seat(m, x, y, z, size, turn, fine, 0x6a2c1c); },
+  // A garden seat of weathered teak, `size` long (P1390). turn: the way its sitter looks.
+  seat(m, x, y, z, size, turn, fine, tint = 0xa39a8a, across = false) {
+    if (!fine) return;
+    const grey = { layer: LAYER.boards, color: lin(tint) }, c = Math.cos(turn), s = Math.sin(turn), h = size / 2, box = (u, v, l, w, lo, hi) => m.box({ x: x + c * u - s * v, z: z + s * u + c * v, a: turn, l, w, y0: y + lo, y1: y + hi, ...grey });
+    for (let i = 0; i < 4; i++) box(-0.18 + i * 0.12, 0, 0.1, size, 0.4, 0.425); box(-0.27, 0, 0.035, size, 0.82, 0.9); box(-0.27, 0, 0.035, size, 0.45, 0.51);
+    for (const v of [-h + 0.03, h - 0.03]) { box(-0.27, v, 0.055, 0.055, -0.05, 0.9); box(0.22, v, 0.055, 0.055, -0.05, 0.62); box(-0.01, v, 0.56, 0.065, 0.62, 0.65); box(-0.02, v, 0.46, 0.04, 0.33, 0.4); }
+    if (across) { box(-0.27, 0, 0.055, 0.06, 0.45, 0.9); for (let i = 0; i < 4; i++) box(-0.27, 0, 0.02, size, 0.53 + i * 0.078, 0.593 + i * 0.078); return; }
+    const n = Math.round(size / 0.1); for (let i = 1; i < n; i++) box(-0.27, -h + (size * i) / n, 0.016, 0.045, 0.51, 0.82);
   },
   lounger(m, x, y, z, size, a, fine) {
     const c = Math.cos(a), s = Math.sin(a), P = (u, v, h) => [x + c * u - s * v, y + h, z + s * u + c * v];
@@ -137,16 +357,79 @@ const THINGS = {
       m.blade([at(i, j), at(i + 1, j), at(i + 1, j + 1), at(i, j + 1)], [0, 1, 0], { layer: LAYER.render, color: c < 0.2 ? RED : c < 0.34 ? W : d < 0.07 ? RED : d < 0.2 ? W : BLUE });
     }
   },
-  buoy(m, x, y, z, size) { m.box({ x, z, a: 0.4, l: size, w: 0.25, y0: y + 0.4, y1: y + 0.4 + size * 1.2, layer: LAYER.render, color: lin(0xd8262a) }); m.bar([x, y - 0.3, z], [x, y + 0.5, z], 0.05, LOOK.black, 5); },
+  // A lifebuoy in its red plastic housing (P78): a square with round corners, the ring's shape moulded in its face, a white notice. turn: the way its foot runs; it faces to the right of that.
+  buoy(m, x, y, z, size, turn = 0) {
+    const c = Math.cos(turn), s = Math.sin(turn), R = lin(0xc42227), D = lin(0x8f171c), at = (u, h, o) => [x + c * u * size - s * o, y + (h + 0.55) * size, z + s * u * size + c * o], look = { layer: LAYER.render, color: R };
+    const edge = (k, o) => Array.from({ length: 24 }, (_, i) => { const a = (i / 24) * Math.PI * 2, f = (v) => Math.sign(v) * Math.abs(v) ** 0.45; return at(0.5 * k * f(Math.cos(a)), 0.55 * k * f(Math.sin(a)), o); }), ring = (r, o) => Array.from({ length: 24 }, (_, i) => { const a = (i / 24) * Math.PI * 2; return at(r * Math.cos(a), 0.04 + r * Math.sin(a), o); });
+    const band = (a, b, l) => a.forEach((p, i) => { const n = (i + 1) % a.length; m.poly([p, a[n], b[n], b[i]], l); });
+    band(edge(1, 0), edge(1, 0.13), look); band(edge(1, 0.13), edge(0.9, 0.17), look); m.poly(edge(0.9, 0.17), look);
+    band(ring(0.36, 0.172), ring(0.29, 0.215), look); band(ring(0.29, 0.215), ring(0.2, 0.215), look); band(ring(0.2, 0.215), ring(0.14, 0.174), { ...look, color: D });
+    m.poly([at(-0.09, -0.02, 0.176), at(0.09, -0.02, 0.176), at(0.09, 0.1, 0.176), at(-0.09, 0.1, 0.176)], { ...look, color: lin(0xe6e4dc) });
+  },
   stone(m, x, y, z, size) { m.lathe({ x, z, sides: 7, rings: [[size, y - 0.2], [size * 1.05, y + size * 0.35], [size * 0.75, y + size * 0.8], [size * 0.25, y + size * 0.95]], layer: LAYER.concrete, color: lin(0xb3a284) }); },
 };
 
+// A clipped hedge along points [x, z, ground]: a dark body with square shoulders in a close coat of small leaves. high, wide: metres; coat: fewer leaves, each larger, for a big one.
+export function clippedHedge(m, points, { high = 1.8, wide = 1.1, tint = [0x46602c, 0x3a5226, 0x56703a, 0x2f4520], coat = 1 }, level) {
+  const big = 1 / Math.sqrt(coat), looks = tint.map(flat), body = { layer: LAYER.render, color: lin(0x263518) }, h = wide / 2 - (level > 1 ? 0.07 : 0);
+  for (let k = 1; k < points.length; k++) {
+    const [a0, b0, p] = points[k - 1], [c0, d0, q] = points[k], l = Math.hypot(c0 - a0, d0 - b0), i0 = k > 1 ? 0.12 / l : 0, i1 = k < points.length - 1 ? 0.12 / l : 0, [a, b, c, d] = [a0 - (c0 - a0) * i0, b0 - (d0 - b0) * i0, c0 + (c0 - a0) * i1, d0 + (d0 - b0) * i1], L = Math.hypot(c - a, d - b), t = [(c - a) / L, (d - b) / L], P = (u, o, y) => [a + t[0] * u - t[1] * o, p + ((q - p) * u) / L + y, b + t[1] * u + t[0] * o], T = high - 0.07, S = T - 0.18, I = h - 0.16;
+    for (const s of [1, -1]) for (const f of [[[0, h, -0.3], [L, h, -0.3], [L, h, S], [0, h, S]], [[0, h, S], [L, h, S], [L, I, T], [0, I, T]]]) { const w = f.map(([u, o, y]) => P(u, s * o, y)); m.poly(s > 0 ? w : w.reverse(), body); }
+    m.poly([P(0, I, T), P(L, I, T), P(L, -I, T), P(0, -I, T)], body); if (k === 1) m.poly([P(0, -h, -0.3), P(0, h, -0.3), P(0, h, S), P(0, I, T), P(0, -I, T), P(0, -h, S)], body); if (k === points.length - 1) m.poly([P(L, h, -0.3), P(L, -h, -0.3), P(L, -h, S), P(L, -I, T), P(L, I, T), P(L, h, S)], body);
+    if (level < 2) continue;
+    const round = 2 * high + wide * 1.8, n = Math.round(L * round * (level > 2 ? 85 : 40) * coat);
+    for (let i = 0; i < n; i++) {
+      const u = L * rand(i * 1.7 + k * 91), g = round * rand(i * 3.1 + k * 7), side = g < high ? 1 : g < high + wide * 1.8 ? 0 : -1, o = side ? side * (wide / 2 - 0.05) : ((g - high) / 1.8 - wide / 2) * 0.9, y = side ? (side > 0 ? g : round - g) * 0.97 : high - 0.05, j = 0.09 * rand(i * 5.3) - 0.03, at = P(u, o + side * j, y + (side ? 0 : j)), e = rand(i * 9.1) * 6.28, w = ((level > 2 ? 0.034 : 0.05) + 0.025 * rand(i * 2.3)) * big, N = unit(-t[1] * side, side ? 0.45 : 1, t[0] * side);
+      const x = [t[0] * Math.cos(e), Math.sin(e) * (side ? 1 : 0.5), t[1] * Math.cos(e)], v = side ? [-t[0] * Math.sin(e) - t[1] * side * 0.5, Math.cos(e), -t[1] * Math.sin(e) + t[0] * side * 0.5] : [-t[1] * Math.cos(e) - t[0] * Math.sin(e), 0.85, t[0] * Math.cos(e) - t[1] * Math.sin(e)], c2 = 0.6 + 0.5 * (y / high) * (0.6 + 0.4 * rand(i * 4.7));
+      m.blade([0, 1, 2].map((q) => [-1, 1, 0].map((z, r2) => at[q] + (r2 < 2 ? x[q] * z * w : v[q] * w * 2.2))).reduce((A, row) => row.map((z, r2) => [...(A[r2] ?? []), z]), []), N, looks[i % 4], [c2 * 0.7, c2 * 0.7, c2 * 1.2]);
+    }
+    for (let i = 0, c = Math.round(L * (level > 2 ? 60 : 28) * coat); i < c; i++) { // the shoulders, both sides
+      const e = i % 2 ? 1 : -1, d = rand(i * 6.1 + k * 13), a = rand(i * 9.7) * 6.28, w = ((level > 2 ? 0.034 : 0.05) + 0.025 * rand(i * 2.3)) * big, u = L * rand(i * 1.9 + k * 37), R = (g, r) => P(u + Math.cos(g) * r, e * (h - 0.16 * d + 0.03 - Math.sin(g) * r * 0.6), S + 0.18 * d + 0.03 + Math.sin(g) * r * 0.8);
+      m.blade([R(a, w), R(a + 3.14, w), R(a + 1.57, w * 2.2)], unit(-t[1] * e, 0.9, t[0] * e), looks[i % 4], [0.75, 0.75, 1.2]);
+    }
+    for (const e of [k === 1 ? -1 : 0, k === points.length - 1 ? 1 : 0]) if (e) for (let i = 0, c = Math.round(wide * high * (level > 2 ? 110 : 45) * coat); i < c; i++) { // the two ends
+      const o = (rand(i * 2.9 + e) - 0.5) * wide, y = high * rand(i * 4.3 + 7), a = rand(i * 9.1) * 6.28, w = ((level > 2 ? 0.034 : 0.05) + 0.025 * rand(i * 2.3)) * big, c2 = 0.6 + 0.5 * (y / high) * (0.6 + 0.4 * rand(i * 4.7)), u = (e > 0 ? L : 0) + e * (0.02 + 0.06 * rand(i * 5.3)), R = (d, r) => P(u + e * r * 0.3, o + Math.cos(d) * r, y + Math.sin(d) * r);
+      m.blade([R(a, w), R(a + 3.14, w), R(a + 1.57, w * 2.2)], unit(t[0] * e, 0.45, t[1] * e), looks[i % 4], [c2 * 0.7, c2 * 0.7, c2 * 1.2]);
+    }
+  }
+}
+
+// A garden from where a hand's breadth is less than a pixel (squares.js LIGHT): one lump for the low things in each 2 m of it and one for each tall thing. Each is as big, as
+// high and of the colour that those things come to when they are made plainly and measured, so a new kind of plant needs nothing said about it here.
+const PATCH = 2, TALL = 1.6; // m
+function lumps(mesh, rows) {
+  const patches = new Map();
+  rows.forEach((row, k) => {
+    const one = new Mesh(0.1); plant(one, [row], 1); // poles and stems are too thin to count
+    const p = one.position, t = [], ground = row[3]; let high = 0;
+    for (let i = 0; i < one.index.length; i += 3) {
+      const [a, b, c] = [0, 1, 2].map((j) => one.index[i + j] * 3), u = [0, 1, 2].map((j) => p[b + j] - p[a + j]), v = [0, 1, 2].map((j) => p[c + j] - p[a + j]);
+      t.push([Math.hypot(u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]), ...[0, 1, 2].map((j) => (p[a + j] + p[b + j] + p[c + j]) / 3), ...[0, 1, 2].map((j) => (one.color[a + j] + one.color[b + j] + one.color[c + j]) / 3)]);
+      high = Math.max(high, p[a + 1] - ground);
+    }
+    const key = high > TALL ? k : `${Math.floor(row[1] / PATCH)},${Math.floor(row[2] / PATCH)}`, q = patches.get(key) ?? { t: [], ground, tall: high > TALL, stem: high > TALL && !!PLANTS[row[0]] };
+    q.t.push(...t); q.ground = Math.min(q.ground, ground); patches.set(key, q);
+  });
+  for (const { t, ground, tall, stem } of patches.values()) {
+    const all = t.reduce((s, r) => s + r[0], 0); if (!all) continue;
+    const mean = (j) => t.reduce((s, r) => s + r[0] * r[j], 0) / all, [x, y, z] = [1, 2, 3].map(mean), [W, h, D] = [[1, x], [2, y], [3, z]].map(([j, c]) => 1.3 * Math.sqrt(t.reduce((s, r) => s + r[0] * (r[j] - c) ** 2, 0) / all));
+    const full = Math.min(1, Math.max(0.5, Math.sqrt(all / (8 * W * D)))), w = W * full, d = D * full; // a thin scatter of leaves or a few boards hide less than all the ground they stand on
+    if (Math.max(w, d) < 0.2 || w + d + h < 0.6) continue; // too small to see
+    const look = { layer: LAYER.render, color: [4, 5, 6].map(mean) }, low = tall ? y - h : ground - 0.1, C = [[-1, -1], [-1, 1], [1, 1], [1, -1]], at = (i, k, e) => [x + C[i % 4][0] * w * k, e, z + C[i % 4][1] * d * k];
+    for (let i = 0; i < 4; i++) { const [a, b] = [C[i], C[(i + 1) % 4]]; mesh.blade([at(i, 1, low), at(i + 1, 1, low), at(i + 1, 0.6, y + h), at(i, 0.6, y + h)], unit(a[0] + b[0], 2.2, a[1] + b[1]), look, [0.75, 0.75, 1, 1], true); }
+    mesh.blade([0, 1, 2, 3].map((i) => at(i, 0.6, y + h)), [0, 1, 0], look, null, true);
+    if (stem && low - ground > 0.4) mesh.bar([x, ground, z], [x, low + 0.1, z], 0.08, WOOD, 3);
+  }
+}
+
 const CROPS = new Set(['beet', 'potato', 'marigold']); // a field of them: from afar every third plant, larger
 export function plant(mesh, rows, level, bare = false) { // bare: these rows are not in gardens.gen.js, so nothing else puts leaves on them
-  const fine = level > 1; let n = 0;
+  if (level > 0 && level < 1) { lumps(mesh, rows); return; }
+  const fine = level > 1; let n = 0, straps = 0;
   for (const [kind, x, z, y, big, turn, up] of rows) {
     const thin = !fine && CROPS.has(kind), size = thin ? Math.min(big * 1.4, 0.78) : big;
     if (thin && n++ % 3) continue;
+    if (!fine && kind === 'agapanthus' && straps++ % 2) continue; // from afar every other clump
     if (CLUTTER[kind]) { if (fine || BIG.has(kind)) CLUTTER[kind](mesh, x, y, z, size, turn, fine); }
     else if (THINGS[kind]) THINGS[kind](mesh, x, y, z, size, turn, fine);
     else if (kind === 'bush' && fine && !bare) PLANTS.bush(mesh, x, y + (up ?? 0) + size * 0.06, z, size * 0.55, rand(x * 3.1 + z * 7.7) * 50, true);

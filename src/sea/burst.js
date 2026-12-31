@@ -8,6 +8,7 @@
 // The shape of the jets, the lumps' sizes and how white they are is by eye, against photographs of gales on these rocks.
 import * as THREE from 'three';
 import { Pass } from './pass.js';
+import { Crests } from './crest.js';
 
 const SLOTS = 48, ACROSS = 8, DOWN = 6, TILE = 128, LAND = 32, ROW = 4; // ACROSS x DOWN: the bursts' tiles in the sun's picture
 
@@ -74,11 +75,14 @@ void main() {
 #endif
 }`;
 
-const SHAPE = /* glsl */ `precision highp float; precision highp sampler2D; in vec2 vQ; in vec2 vN; in float vTau; in float vD; in float vSoft; in float vAge; flat in float vKind; uniform sampler2D uLumps;
+const SHAPE = /* glsl */ `precision highp float; precision highp sampler2D; in vec2 vQ; in vec2 vN; in float vTau; in float vD; in float vSoft; in float vAge; flat in float vKind; uniform sampler2D uLumps; float heap = 0.5;
 float body() {
   float r = dot(vQ, vQ); if (r > 1.0) return 0.0; float f = 1.0 - r;
   if (vKind > 0.5 && vKind < 1.5) { // a thread of drops
     vec2 u = vQ * vec2(0.075, 0.13) + vN; float n = texture(uLumps, u).b * 0.55 + texture(uLumps, u * 0.37 + 0.3).g * 0.45; return vTau * f * f * smoothstep(0.40, 0.72, n + 0.16 * f) * 3.0; }
+#ifdef CREST
+  { vec2 u = vQ * 0.13 + vN; float n = texture(uLumps, u).g * 0.45 + texture(uLumps, u * 2.7).g * 0.35 + texture(uLumps, u * 4.1).b * 0.20; heap = n; return vTau * smoothstep(0.30 + vAge * 0.35, 0.85 + vAge * 0.35, f + (n - 0.5) * 3.4) * min(1.0, f * 5.0) * 2.0; } // packed bubbles: a hard, ragged edge
+#endif
   vec2 u = vQ * 0.17 + vN; float n = texture(uLumps, u).r * 0.42 + texture(uLumps, u * 2.3).g * 0.33 + texture(uLumps, u * 1.7 + 0.2).b * 0.25;
   return vTau * f * smoothstep(0.10 + vAge * 0.2, 0.95 + vAge * 0.2, f + (n - 0.5) * 2.6) * 2.4; }`;
 const SUN_FRAG = /* glsl */ `${SHAPE} in vec2 vT; flat in float vS; out vec4 o;
@@ -92,6 +96,9 @@ void main() {
   // Sunlight straight in, and what has been round among the drops, which goes much deeper.
   float t = vLit.x, sun = 0.62 * exp(-0.30 * t) + 0.46 / (1.0 + 0.22 * t), facing = 0.86 + 0.22 * dot(vQ, S.xy), glow = pow(max(dot(V, S), 0.0), 6.0) * 1.2 * exp(-0.35 * t);
   vec3 c = 0.90 * 0.31831 * (uSunColor * (sun * facing + glow) + uSkyE * (0.50 + 0.45 * vLit.y + 0.08 * vQ.y)) * mix(vec3(1.0), vec3(0.66, 0.93, 0.88), vLit.z * 0.8); // young heavy water still has the sea's green in it
+#ifdef CREST
+  c *= clamp(1.0 + (heap - 0.5) * 2.2 + 0.30 * dot(vQ, normalize(S.xy + 1e-4)), 0.45, 1.35);
+#endif
   float w = a * min(vFront, 400.0) * 0.1; // kept small: half floats end at 65504
   o = vec4(mix(uFogColor, c, exp(-1.978 * vD * uFogDensity)) * w, w); thick = vec4(a);
 }`;
@@ -105,7 +112,7 @@ void main() {
 
 export class Bursts {
   // each: lumps in a burst. shared: spray.js's uniforms. heightAt: the land.
-  constructor(shared, heightAt, each) {
+  constructor(shared, heightAt, each, surface = null, far = 0) {
     this.each = each; this.heightAt = heightAt; this.live = []; this.free = Array.from({ length: SLOTS }, (_, i) => i); this.size = new THREE.Vector2();
     this.data = new THREE.DataTexture(new Float32Array(SLOTS * ROW * 4), ROW, SLOTS, THREE.RGBAFormat, THREE.FloatType);
     this.land = new THREE.DataArrayTexture(new Uint16Array(LAND * LAND * SLOTS), LAND, LAND, SLOTS); Object.assign(this.land, { format: THREE.RedFormat, type: THREE.HalfFloatType, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, unpackAlignment: 2, needsUpdate: true });
@@ -115,6 +122,7 @@ export class Bursts {
     const g = this.geometry = new THREE.InstancedBufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0], 3)); g.setIndex([0, 1, 2, 0, 2, 3]); g.instanceCount = 0;
     const make = (frag, defines) => { const m = new THREE.Mesh(g, new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, defines, uniforms: this.uniforms, vertexShader: VERT, fragmentShader: frag, transparent: true, depthTest: false, depthWrite: false, side: THREE.DoubleSide, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, blendSrcAlpha: THREE.OneFactor, blendDstAlpha: THREE.OneFactor, toneMapped: false })), s = new THREE.Scene(); m.frustumCulled = false; s.add(m); return s; };
     this.asSun = make(SUN_FRAG, { SUN: '' }); this.asSeen = make(FRAG, {});
+    this.crests = surface ? new Crests(this.uniforms, surface, FRAG) : null; this.far = far;
     this.show = new Pass(SHOW, { uSum: { value: this.sum.textures[0] }, uThick: { value: this.sum.textures[1] } }, { transparent: true, depthTest: false });
   }
 
@@ -142,7 +150,7 @@ export class Bursts {
 
   // After the water, before what else flies: onto the canvas.
   render(renderer, camera) {
-    if (!this.live.length) return;
+    const { crests } = this, foam = crests?.on; if (!this.live.length && !foam) return;
     // Those that are small in the picture are drawn with fewer lumps.
     const { position: c } = camera, tall = (b) => (b.high * camera.projectionMatrix.elements[5] * 0.5 * this.size.y) / Math.hypot(b.x - c.x, b.z - c.z, 1), groups = [[], [], []], draws = [];
     renderer.getDrawingBufferSize(this.size); const share = this.size.y > 1300 ? 0.5 : 1, w = Math.ceil(this.size.x * share), h = Math.ceil(this.size.y * share);
@@ -152,6 +160,7 @@ export class Bursts {
     const a = renderer.getClearAlpha(), was = renderer.getClearColor(new THREE.Color()), auto = renderer.autoClear; renderer.setClearColor(0, 0); renderer.autoClear = false;
     for (const [to, scene] of [[this.sun, this.asSun], [this.sum, this.asSeen]]) { renderer.setRenderTarget(to); renderer.clear(true, false, false);
       for (const [at, count, thin] of draws) { const u = this.uniforms; u.uFirst.value = at; u.uThin.value = thin; u.uEach.value = Math.round(this.each / thin); this.geometry.instanceCount = count * u.uEach.value; renderer.render(scene, camera); } }
+    if (foam) { crests.lay(this.uniforms.uNow.value, camera, h, this.far); if (crests.count) { renderer.setRenderTarget(this.sum); renderer.render(crests.scene, camera); } }
     renderer.setRenderTarget(null); renderer.setClearColor(was, a); renderer.autoClear = auto;
     this.show.render(renderer, null);
   }

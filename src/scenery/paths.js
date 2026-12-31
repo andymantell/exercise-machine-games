@@ -42,6 +42,7 @@ export function offPath({ cells, pieces }, x, z) {
 // its edge is moved, as a share of that half (roads: hardly at all); bare patches wider than a path fade out. pixel: m a pixel covers.
 export const pathShader = (most) => `
 uniform highp sampler2D uPathCells; uniform highp sampler2D uPaths;
+vec2 pathWay = vec2(0.0, 99.0); // m along the piece the last pathAt chose, and m left to the path's end; 200: a yard, floated smooth
 vec3 pathAt(vec2 p, float ragged, float pixel) {
   vec2 g = (p - vec2(${GRID.X0}.0, ${GRID.Z0}.0)) / ${GRID.CELL}.0; vec3 best = vec3(0.0);
   if (g.x < 0.0 || g.y < 0.0 || g.x >= ${GRID.N}.0 || g.y >= ${GRID.N}.0) return best;
@@ -49,10 +50,10 @@ vec3 pathAt(vec2 p, float ragged, float pixel) {
   for (int i = 0; i < ${Math.max(1, most)}; i++) {
     if (i >= n) break;
     int at = (first + i) * 2; vec4 s = texelFetch(uPaths, ivec2(at % ${WIDE}, at / ${WIDE}), 0); vec4 w = texelFetch(uPaths, ivec2((at + 1) % ${WIDE}, (at + 1) / ${WIDE}), 0);
-    vec2 d = s.zw - s.xy, o = p - s.xy; float t = dot(o, d) / max(dot(d, d), 1e-4); if ((w.y == 4.0 || w.y == 7.0) && ((t < 0.0 && w.z > 0.5) || (t > 1.0 && w.w > 0.5))) continue; // ruts end square: rounded off, the two met in a loop
+    vec2 d = s.zw - s.xy, o = p - s.xy; float t = dot(o, d) / max(dot(d, d), 1e-4); if ((w.y == 4.0 || w.y == 7.0 || w.y == 10.0) && ((t < 0.0 && w.z > 0.5) || (t > 1.0 && w.w > 0.5))) continue; bool yard = w.y == 10.0; if (yard) w.y = 6.0; // ruts end square: rounded off, the two met in a loop; and so does a yard (10), concrete like the rest
     float off = length(o - d * clamp(t, 0.0, 1.0)) + ragged * (w.y > 1.5 ? (w.y == 5.0 ? 0.4 : w.y == 7.0 ? 0.25 : 0.12) : min(w.x, w.y == 1.0 ? 0.5 : 9.0));
-    float soft = min(max(pixel, 0.25 + (w.y == 0.0 ? max(0.0, w.x - 1.2) : 0.0)), 5.0), much = smoothstep(-0.5, 0.5, (w.x - off) / soft) * min(1.0, 2.0 * w.x / soft);
-    if (much > best.x || (much == best.x && w.y == best.y && off / w.x < best.z)) best = vec3(much, w.y, off / w.x); // the second: where two pieces of one path meet, the nearer middle
+    float soft = min(max(pixel, w.y == 6.0 || w.y >= 8.0 ? 0.1 : 0.25 + (w.y == 0.0 ? max(0.0, w.x - 1.2) : 0.0)), 5.0), much = smoothstep(-0.5, 0.5, (w.x - off) / soft) * min(1.0, 2.0 * w.x / soft);
+    if (much > best.x || (much == best.x && (w.y == best.y || (w.y >= 6.0 && w.y != 7.0 && best.y >= 6.0 && best.y != 7.0)) && off / w.x < best.z)) { best = vec3(much, w.y, off / w.x); float l = length(d); pathWay = vec2(t * l, yard ? 200.0 : w.w > 0.5 ? (1.0 - t) * l : 99.0); } // the second: where two pieces of one path meet, the nearer middle; and so where one lot of concrete runs into another, with no edge between
   }
   return best;
 }`;

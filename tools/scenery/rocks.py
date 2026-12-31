@@ -96,7 +96,7 @@ D, R, i, j = [v[~swell] for v in (D, R, i, j)]
 print(int(swell.sum()), "swells of turf left out")
 heap = burn([a["ring"] for a in json.load(open(f"{here}/ground_traced.json"))["areas"] if "stones" in a], 3)[j, i]
 D, R, i, j = [v[~(heap & (D > 1.1))] for v in (D, R, i, j)]  # bushes leaning over a storm beach
-NOT = [(270.5, -586.5)]  # what stood by the boat shed on Town Beach that day: P24 has no rock there
+NOT = [(270.5, -586.5), (1830.5, -6159.5)]  # what stood by the boat shed on Town Beach that day: P24 has no rock there; a bush on the bank across from the Old Stable (P730)
 keep = np.all([np.hypot(i + X0 + 0.5 - x, j + Z0 + 0.5 - z) > 1 for x, z in NOT], 0)
 D, R, i, j = [v[keep] for v in (D, R, i, j)]
 rows = np.stack([(i + X0 + 0.5) * 2, (j + Z0 + 0.5) * 2, h[j, i] * 10, D * 10, R * 10], 1)

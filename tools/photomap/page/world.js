@@ -4,6 +4,8 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { makeEnv } from '../../../src/app/env.js';
 import { BEACHES, ISLANDS } from './beaches.js';
+import { paceOf } from './camera.js';
+import { roads as ROADS } from './roads.json';
 import { CONDITIONS, createSea } from '../../../src/sea/index.js';
 import { createGeography } from '../../../src/scilly/index.js';
 import { createScenery } from '../../../src/scenery/index.js';
@@ -40,7 +42,8 @@ export async function createWorld(host, { say, onPick, onPhoto, onFrame = () => 
   const shape = (id) => { const r = rows.get(id); if (!r) return null; const b = unpack(r), n = b.outline.length; return { ...b, x: b.outline.reduce((s, p) => s + p[0], 0) / n, z: b.outline.reduce((s, p) => s + p[1], 0) / n, top: b.base + Math.max(...b.blocks.map((k) => k.ridge)) }; };
 
   const orbit = new OrbitControls(camera, el);
-  Object.assign(orbit, { enableDamping: true, dampingFactor: 0.12, maxPolarAngle: 1.75, minDistance: 4, maxDistance: 6000, zoomSpeed: 1.4 });
+  // maxPolarAngle: as much as 47 degrees above level. At 10, 26 photos taken looking up at a house jumped up into the air as they were opened (P1391, Andy, 2026-12-30)
+  Object.assign(orbit, { enableDamping: true, dampingFactor: 0.12, maxPolarAngle: 2.4, minDistance: 4, maxDistance: 6000, zoomSpeed: 1.4 });
 
   // What marks things: a pin over each graded building, and over the chosen one a larger pin with its walls lit.
   const pin = new THREE.ConeGeometry(0.8, 2.2, 4).rotateX(Math.PI).translate(0, 2.4, 0), plain = () => new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false, fog: false });
@@ -98,11 +101,22 @@ export async function createWorld(host, { say, onPick, onPhoto, onFrame = () => 
     const map = new THREE.CanvasTexture(c); map.colorSpace = THREE.SRGBColorSpace; map.generateMipmaps = false; map.minFilter = THREE.LinearFilter;
     const s = new THREE.Sprite(new THREE.SpriteMaterial({ map, toneMapped: false, fog: false, depthWrite: false })); s.center.set(0.5, 0); s.position.set(x, geography.heightAt(x, z), z); Object.assign(s.userData, { wide: c.width / c.height, size, y: s.position.y }); s.raycast = () => {}; names.add(s);
   }
-  const spot = new THREE.Vector3(), taken = [], REACH = [2600, 1e5, 9000, 3500], rank = (s) => s.position.distanceTo(camera.position) + (s.userData.size === 1 ? -1e6 : s.userData.size === 2 ? -1e5 : 0); // the big islands' names go first
+  // The roads' names, on white plates like a street's: every 250 m or so along each, over the roofs when seen from above and lower down from the road.
+  for (const [name, , ...r] of ROADS) {
+    const at = [0]; for (let i = 2; i < r.length; i += 2) at.push(at.at(-1) + Math.hypot(r[i] - r[i - 2], r[i + 1] - r[i - 1])); const n = Math.max(1, Math.round(at.at(-1) / 250));
+    const c = document.createElement('canvas'), g = c.getContext('2d'), font = '700 40px "Alegreya Sans", sans-serif'; g.font = font; c.width = Math.ceil(g.measureText(name).width) + 32; c.height = 60;
+    g.fillStyle = '#16242e'; g.beginPath(); g.roundRect(0, 0, c.width, 60, 10); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.roundRect(3, 3, c.width - 6, 54, 8); g.fill(); g.font = font; g.textBaseline = 'middle'; g.fillStyle = '#16242e'; g.fillText(name, 16, 32);
+    const map = new THREE.CanvasTexture(c); map.colorSpace = THREE.SRGBColorSpace; map.generateMipmaps = false; map.minFilter = THREE.LinearFilter; const plate = new THREE.SpriteMaterial({ map, toneMapped: false, fog: false, depthWrite: false });
+    for (let k = 0; k < n; k++) {
+      const d = at.at(-1) * (k + 0.5) / n; let i = 1; while (i < at.length - 1 && at[i] < d) i++; const t = (d - at[i - 1]) / (at[i] - at[i - 1] || 1), x = r[i * 2 - 2] + (r[i * 2] - r[i * 2 - 2]) * t, z = r[i * 2 - 1] + (r[i * 2 + 1] - r[i * 2 - 1]) * t;
+      const s = new THREE.Sprite(plate); s.center.set(0.5, 0); s.position.set(x, geography.heightAt(x, z), z); Object.assign(s.userData, { wide: c.width / 60, size: 4, y: s.position.y }); s.raycast = () => {}; names.add(s);
+    }
+  }
+  const spot = new THREE.Vector3(), taken = [], REACH = [2600, 1e5, 9000, 3500, 350], rank = (s) => s.position.distanceTo(camera.position) + (s.userData.size === 1 ? -1e6 : s.userData.size === 2 ? -1e5 : s.userData.size === 4 ? 1e5 : 0); // the big islands' names go first, the roads' last
   function sizeNames() {
     if (!names.visible) return; const H = el.clientHeight || 1, each = 2 * Math.tan(camera.fov * Math.PI / 360) / H, tide = sea.conditions.tide.level; taken.length = 0; camera.updateMatrixWorld();
     for (const s of names.children.toSorted((a, b) => rank(a) - rank(b))) {
-      s.position.y = Math.max(s.userData.y, tide) + (s.userData.size ? 25 : 7); const far = s.position.distanceTo(camera.position), px = s.userData.size === 1 ? 38 : far < 1200 ? 26 : 21, h = each * far * px;
+      s.position.y = Math.max(s.userData.y, tide) + (s.userData.size === 4 ? 4 + Math.min(10, Math.max(0, camera.position.y - s.userData.y - 10) / 5) : s.userData.size ? 25 : 7); const far = s.position.distanceTo(camera.position), px = s.userData.size === 1 ? 38 : s.userData.size === 4 ? 20 : far < 1200 ? 26 : 21, h = each * far * px;
       s.scale.set(h * s.userData.wide, h, 1); spot.copy(s.position).project(camera); const x = spot.x * H * camera.aspect / 2, y = spot.y * H / 2, w = px * s.userData.wide / 2 + 6;
       s.visible = spot.z < 1 && far > 15 && far * Math.tan(camera.fov * Math.PI / 360) < REACH[s.userData.size] && !taken.some((t) => Math.abs(t[0] - x) < t[2] + w && Math.abs(t[1] - y) < 30); if (s.visible) taken.push([x, y, w]);
     }
@@ -126,22 +140,34 @@ export async function createWorld(host, { say, onPick, onPhoto, onFrame = () => 
     else if (at) goto(...at, 60);
   }
 
+  // While a photo is being lined up, hedges and bushes near the camera are see-through (Andy, 2026-12-30): most of their dots are left out, all of them again from CLEAR[1] m on. A click goes through them too.
+  // Their materials are the ones greenery() in src/app/air.js makes. They are only changed the first time, and the game itself never has this.
+  const CLEAR = [12, 18], uClear = { value: 0 }, green = new Set();
+  function thin() {
+    scenery.group.traverse((o) => { for (const m of [o.material].flat()) if (m?.defines?.LIFT_MOST && !green.has(m)) {
+      green.add(m); const old = m.onBeforeCompile, key = m.customProgramCacheKey.call(m);
+      m.onBeforeCompile = (s, r) => { old.call(m, s, r); s.uniforms.uClear = uClear; s.fragmentShader = s.fragmentShader.replace('void main() {', `uniform float uClear;\nvoid main() {
+        if ( uClear > 0.5 && fract( 52.9829189 * fract( dot( gl_FragCoord.xy, vec2( 0.06711056, 0.00583715 ) ) ) ) > mix( 0.1, 1.0, smoothstep( ${CLEAR[0]}.0, ${CLEAR[1]}.0, length( vViewPosition ) ) ) ) discard;`); };
+      m.customProgramCacheKey = () => `clear ${key}`; m.needsUpdate = true;
+    } });
+  }
+
   // A click picks, a drag does not.
   const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(); let down = null;
   const solids = () => { const all = []; for (const o of [scenery.group, geography.group]) o.traverseVisible((m) => { if (m.isMesh) all.push(m); }); return all; };
-  const hit = (e) => { const r = el.getBoundingClientRect(); ray.setFromCamera(ndc.set((e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2), camera); ray.far = 20000; return ray.intersectObjects(solids(), false)[0]; };
+  const hit = (e) => { const r = el.getBoundingClientRect(); ray.setFromCamera(ndc.set((e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2), camera); ray.far = 20000; return ray.intersectObjects(solids(), false).find((h) => !(careful && h.distance < CLEAR[0] && green.has(h.object.material))); };
   el.addEventListener('pointerdown', (e) => { if (flight) land(true); trip = null; down = e.isPrimary ? [e.clientX, e.clientY] : null; });
+  const under = (h) => { const on = h && h.object.name === 'built' ? buildingAt(scenery.buildings, ctx.year, h.point.x, h.point.z) : null; return [on && on.replace('building ', ''), h && [h.point.x, h.point.z], h && h.point.toArray()]; }; // the building at a hit, and where the hit is
   el.addEventListener('pointerup', (e) => {
     if (!down || e.button || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 5) return;
     const h = hit(e), photo = photoUnder(e, h); if (photo) return onPhoto(photo);
-    const on = h && h.object.name === 'built' ? buildingAt(scenery.buildings, ctx.year, h.point.x, h.point.z) : null, id = on && on.replace('building ', '');
-    choose(id); onPick(id, h && [h.point.x, h.point.z], h && h.point.toArray());
+    const got = under(h); choose(got[0]); onPick(...got);
   });
   el.addEventListener('pointermove', (e) => { if (!e.buttons && e.pointerType === 'mouse') { const id = photoUnder(e); el.style.cursor = id ? 'pointer' : ''; el.title = id ? shots.get(id).name : ''; } });
   el.addEventListener('dblclick', (e) => { const h = hit(e); if (h && !photoUnder(e, h)) goto(h.point.x, h.point.z, Math.max(25, h.distance * 0.45), h.point.y); });
-  const keys = new Set();
-  addEventListener('keydown', (e) => { if (on && KEYS[e.code] && !/INPUT|TEXTAREA/.test(e.target.tagName) && !e.ctrlKey && !e.metaKey) { keys.add(e.code); trip = null; e.preventDefault(); } });
-  addEventListener('keyup', (e) => keys.delete(e.code)); addEventListener('blur', () => keys.clear());
+  const keys = new Set(); let fast = false, pressed = 0, careful = false; // Shift, how long the keys have been held, and whether a photo is being lined up
+  addEventListener('keydown', (e) => { fast = e.shiftKey; if (on && KEYS[e.code] && !/INPUT|TEXTAREA/.test(e.target.tagName) && !e.ctrlKey && !e.metaKey) { keys.add(e.code); trip = null; e.preventDefault(); } });
+  addEventListener('keyup', (e) => { fast = e.shiftKey; keys.delete(e.code); }); addEventListener('blur', () => keys.clear());
 
   const fit = () => { const w = host.clientWidth, h = host.clientHeight; if (!w || !h) return; renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.75)); renderer.setSize(w, h); camera.aspect = w / h; camera.updateProjectionMatrix(); };
   new ResizeObserver(fit).observe(host); fit();
@@ -168,7 +194,12 @@ export async function createWorld(host, { say, onPick, onPhoto, onFrame = () => 
     if (box && !plain) for (const [colour, w] of [['rgba(0,0,0,.6)', 7], ['#ff463c', 4]]) { g.strokeStyle = colour; g.lineWidth = (w * c.height) / 1080 + 1; g.strokeRect(box[0] * c.width, box[1] * c.height, (box[2] - box[0]) * c.width, (box[3] - box[1]) * c.height); }
     return { ...what, eye: where(), canvas: c };
   }
-  const where = () => [...camera.position.toArray(), ...(held ? camera.position.clone().addScaledVector(camera.getWorldDirection(new THREE.Vector3()), 60) : orbit.target).toArray()].map((n) => +n.toFixed(1));
+  // Where the camera is and the place it looks at. Straight down, one is right above the other and the turn would be lost (Andy, 2026-12-29: P1206 opened facing north), so the place is put a hair (0.1 degrees) out, the way the top of the picture points.
+  const where = () => {
+    const eye = camera.position.toArray().map((n) => +n.toFixed(2)), far = held ? 60 : camera.position.distanceTo(orbit.target); camera.updateMatrixWorld(); camera.getWorldDirection(v);
+    if (Math.hypot(v.x, v.z) > 0.002) return [...eye, ...(held ? camera.position.clone().addScaledVector(v, far) : orbit.target).toArray().map((n) => +n.toFixed(2))];
+    const m = camera.matrixWorld.elements, level = Math.hypot(m[0], m[2]) || 1; return [...eye, ...[eye[0] + m[2] / level * far * 0.002, eye[1] - far, eye[2] - m[0] / level * far * 0.002].map((n) => +n.toFixed(5))];
+  };
 
   // A place held under one point of the picture, while the eye goes round it, nearer or further: { at: [x, y, z], see: () => [x, y] across and up the pane, -1 to 1 }.
   let held = null; const post = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.5, 1, 8).translate(0, 0.5, 0), new THREE.MeshBasicMaterial({ color: 0xffd400, toneMapped: false, fog: false, depthTest: false, transparent: true, opacity: 0.9 }));
@@ -213,11 +244,11 @@ export async function createWorld(host, { say, onPick, onPhoto, onFrame = () => 
     time += dt; env.uniforms.uTime.value = time;
     if (flight && keys.size) land(true); if (flight) flying(dt);
     if (trip) { trip.t = Math.min(1, trip.t + dt / 0.9); const k = trip.t * trip.t * (3 - 2 * trip.t); camera.position.lerpVectors(trip.from[0], trip.to[0], k); orbit.target.lerpVectors(trip.from[1], trip.to[1], k); if (trip.t === 1) trip = null; }
-    if (keys.size) { // along the ground, faster from higher up
-      let f = 0, r = 0; for (const k of keys) { r += KEYS[k][0]; f += KEYS[k][1]; }
+    if (!keys.size) pressed = 0; else { // along the ground, faster from higher up, slower through a long lens, and gently at first: a tap is a small step (Andy, 2026-12-30)
+      let f = 0, r = 0, go; for (const k of keys) { r += KEYS[k][0]; f += KEYS[k][1]; }
       camera.getWorldDirection(v); v.y = 0; v.normalize(); side.set(-v.z, 0, v.x);
-      const far = camera.position.distanceTo(orbit.target), go = dt * Math.max(12, far * 0.9); v.multiplyScalar(f * go).addScaledVector(side, r * go);
-      camera.position.add(v); if (!held) { orbit.target.add(v); orbit.target.y += (ground(orbit.target.x, orbit.target.z) + 2 - orbit.target.y) * Math.min(1, dt * 3); }
+      go = dt * paceOf({ far: camera.position.distanceTo(orbit.target), high: camera.position.y - ground(camera.position.x, camera.position.z), deg: camera.fov, pressed: pressed += dt, careful, fast }); v.multiplyScalar(f * go).addScaledVector(side, r * go);
+      camera.position.add(v); if (!held) { orbit.target.add(v); if (!careful) orbit.target.y += (ground(orbit.target.x, orbit.target.z) + 2 - orbit.target.y) * Math.min(1, dt * 3); }
     }
     if (!flight) orbit.update();
     const p = camera.position, floor = ground(p.x, p.z) + LOW; if (p.y < floor) { p.y = floor; if (!flight) camera.lookAt(orbit.target); }
@@ -233,6 +264,8 @@ export async function createWorld(host, { say, onPick, onPhoto, onFrame = () => 
 
   return {
     names(yes) { names.visible = yes; }, // whether their names show
+    careful(yes) { careful = yes; uClear.value = +yes; if (yes) thin(); }, // small steps by key, the view keeps its tip, and near hedges are see-through
+    under: (e) => under(hit(e)), // what a click there would pick
     photos, hang(yes) { hangs.visible = yes; }, // the thumbnails, and whether they show
     has: (id) => rows.has(id), choose, look, goto, show, get chosen() { return chosen; },
     run(yes) { if (yes === on) return; on = yes; keys.clear(); last = performance.now(); if (on) { fit(); requestAnimationFrame(frame); } },
@@ -250,6 +283,8 @@ export async function createWorld(host, { say, onPick, onPhoto, onFrame = () => 
     // The sea and the sun as they were for a photo ({ date, time, tide }), or as they come.
     asAt(when) { const c = { ...CONDITIONS.calm, ...when }, key = JSON.stringify(c); if (key !== now) { now = key; return sea.setConditions(c); } },
     get tide() { return sea.conditions.tide.level; },
+    // Which way the camera looks, degrees clockwise from the grid's north (-z). Read off its right-hand side, which stays level when it looks straight down.
+    get heading() { const m = camera.matrixWorld.elements; return (Math.atan2(m[2], m[0]) * 180 / Math.PI + 360) % 360; },
     inYear(y = new Date().getFullYear()) { ctx.year = y; }, // what stands, and which boats lie in the harbour, as in that year
     // To a photo's own camera, `eye` and its lens `deg`: moving, turning and zooming all together, over the top of what lies between. then(): on arrival, or if stopped.
     fly(eye, deg, then) {
