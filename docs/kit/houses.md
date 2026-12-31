@@ -8,6 +8,7 @@ Look here for the nearest thing to what your photograph shows, and open only tha
 - `pentland.js`
 - `paintedterrace.js` (three under one roof)
 - `spanishledge.js` (two joined houses, dormers through the eaves)
+- `churchstreet.js` (the granite terrace of seven on Church Street, one plan with a table of differences: canted bays under slate hips, arched dormers, dressed stones round every opening, iron railings on a kerb of granite, a path of tiles laid cornerwise, round basket chairs, clumps of moss on old slates, lichen on the blocks; its plants, palms and pavement are in `tools/scenery/own/churchstreet.json`)
 - `silverstreet.js` (a row of five of one plan: small slates of many colours hung one by one with a scalloped course under the windows, piers of single stones, shallow bow windows, boarded gablets breaking the eaves; `ashlar`'s `rough` breaks each stone's face as a split one, a door's `plate` places its letter plate)
 - `baytree.js` (rubble cottage, stone porch, cottage garden: `berries` over a bush, `lavender`)
 - `maryshall.js` (a hotel: hipped slates, square bays, a great stack with its flue, wings, tables on the lawn; `cross`, `rear` and `lid` make its many plain walls and flat roofs in a line each; `blossom` and `copperleaf` for small trees seen through)
@@ -57,6 +58,7 @@ Look here for the nearest thing to what your photograph shows, and open only tha
 - `ashvale.js` (rough granite, a clear glasshouse)
 - `carronchalet.js` (a boarded chalet whose end walls run out as leaning fins)
 - `parbeach.js`: Par Beach, St Martin's: round the boat sheds (which are modelled: ../close.js): two long sheds under corrugated roofs, and what lies about on the
+- `polreath.js` (Polreath, Higher Town) has a front of dark squared granite with flat-lidded dormers of slate and lead, a lean-to under a glass roof, a row of low sheds part slate part grey corrugated sheet, a boarded porch, a glasshouse on a stone wall with weatherboards over its door (`glasshouse`), ochre slabs (`paving`), and plants close to: `osteospermums`, `yellowAeonium` (tree aeoniums in flower), `feathery` (a tall tamarisk, in leaf or bare), `silverTree` (Leucadendron), `lemon` (a small tree in a pot) and a cabbage palm made of several crowns. `lump` is a shrub from afar, one shut dome at both the plain and the light level, so `gaps.mjs` finds no holes.
 
 ## Bryher
 
