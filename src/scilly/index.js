@@ -13,7 +13,7 @@
 //   setCarve(fn)          the scenery's say in where the land is not drawn, under its quays (mesh.js)
 //   heights               the maps themselves (heights.js)
 import * as THREE from 'three';
-import { CloseLand } from './close.js';
+import { CloseLand, workers } from './close.js';
 import { Heights } from './heights.js';
 import { LandMesh } from './mesh.js';
 import { plainGround } from './ground.js';
@@ -26,7 +26,7 @@ export async function createGeography(ctx) {
   const dir = `${import.meta.env.BASE_URL}scilly/`;
   const [heights, list] = await Promise.all([Heights.load((name) => fetch(dir + name)), fetch(`${dir}close.json`).then((r) => r.json())]);
   const land = new LandMesh(heights, plainGround()), canvas = ctx.renderer?.domElement, finer = () => ctx.detail?.finer ?? 1; // app/detail.js
-  land.setClose(new CloseLand({ list, dir: new URL(dir, document.baseURI).href, tall: () => (canvas?.height || 1080) * finer(), finer, group: land.group }));
+  land.setClose(new CloseLand({ list, dir: new URL(dir, document.baseURI).href, tall: () => (canvas?.height || 1080) * finer(), finer, group: land.group, ...(ctx.query?.has('shot') && { maker: workers(Math.max(1, Math.min(4, (navigator.hardwareConcurrency || 2) - 1))) }) }));
   const n = heights.nBase, metres = Float32Array.from(heights.baseMap, (h) => h * heights.step);
   const texture = new THREE.DataTexture(metres, n, n, THREE.RedFormat, THREE.FloatType);
   texture.needsUpdate = true;
