@@ -286,14 +286,20 @@ const PLANTS = {
     }
   },
   // Aeoniums: bare branching stems, a flat dark purple rosette on each (P1457).
-  aeonium(m, x, y, z, size, seed, fine) {
-    const heads = Math.round((fine ? 22 : 7) * size * size) + 2, dark = [0x3a1c28, 0x4c2431, 0x2e1822].map(flat), heart = flat(0x5d5a2c), stem = flat(0x8a7a64);
+  aeonium(m, x, y, z, size, seed, fine, tones = [0x3a1c28, 0x4c2431, 0x2e1822], eye = 0x5d5a2c, many = 1) {
+    const heads = Math.round((fine ? 22 : 7) * size * size * many) + 2, dark = tones.map(flat), heart = flat(eye), stem = flat(0x8a7a64);
     for (let h = 0; h < heads; h++) {
       const q = rand(seed + h), a = h * 2.39996 + seed, r = size * 0.55 * Math.sqrt((h + 0.5) / heads), t = [x + Math.cos(a) * r, y + size * (0.45 + 0.45 * q) * (1.1 - 0.5 * r / size), z + Math.sin(a) * r], R = 0.12 + 0.07 * rand(seed + h * 3), tilt = [Math.cos(a) * 0.35 * (r / size), Math.sin(a) * 0.35 * (r / size)];
       if (fine) m.bar([x + Math.cos(a) * r * 0.4, y, z + Math.sin(a) * r * 0.4], t, 0.012, stem, 4);
       for (const [n, k, up, look] of fine ? [[10, 1, 0.012, 0], [6, 0.6, 0.04, 1], [3, 0.26, 0.055, 3]] : [[6, 1.1, 0.02, 0]]) for (let i = 0; i < n; i++) { const b = (i / n) * 6.2832 + k * 5, c = Math.cos(b), s = Math.sin(b), w = (3.4 / n) * 0.5, P = (d, g) => { const X = Math.cos(b + g) * R * k * d, Z = Math.sin(b + g) * R * k * d; return [t[0] + X, t[1] + up * d - X * tilt[0] - Z * tilt[1], t[2] + Z]; }; m.blade([t, P(0.75, -w), P(1.05, 0), P(0.75, w)], unit(c * 0.3, 0.95, s * 0.3), look === 3 ? heart : dark[(i + h + look) % 3], [0.6, 0.95, 1.15, 0.95]); }
     }
   },
+  // The green kind, crowded over old walls: fresh green rosettes gone yellow at the heart (P1363, P1364).
+  greenaeonium(m, x, y, z, size, seed, fine) { PLANTS.cloud(m, x, y + size * 0.05, z, size * 0.55, seed, fine, [0x3f5524, 0x334719, 0x4d6229, 0x5a5a34]); PLANTS.aeonium(m, x, y - size * 0.25, z, size, seed, fine, [0x64802f, 0x55722a, 0x7a9239], 0xa8a647, 3.4); },
+  // What hangs on an old wall by its roots, leaf all round and nothing under it (P324).
+  hanger(m, x, y, z, size, seed, fine) { PLANTS.cloud(m, x, y, z, size * 0.6, seed, fine, [0x4c6a2c, 0x3d5824, 0x638038, 0x7d8a3c]); PLANTS.cloud(m, x, y - size * 0.3, z, size * 0.42, seed + 2, fine, [0x4c6a2c, 0x34491f, 0x6d7436]); },
+  // A low mound of small fresh leaves with a few purple daisies open on it (P1364).
+  capedaisies(m, x, y, z, size, seed, fine) { PLANTS.bush(m, x, y, z, size * 0.95, seed, fine, [0x3f5a28, 0x4a662e, 0x365024].map(flat), 0.42, 0.3); if (!fine) return; PLANTS.flecks(m, x, y, z, size, seed, fine, [0x5a7a35, 0x4b6a2c, 0x6b8a40, 0x3f5c26], 1900, 0.025); PLANTS.flecks(m, x, y + 0.02, z, size * 1.02, seed + 3, fine, [0xa8588f, 0x91447d, 0xb870a4], 9, 0.027); },
   // Geraniums: round leaves under many heads of red.
   geranium(m, x, y, z, size, seed, fine) {
     const leaves = [0x4f7034, 0x5f8040, 0x41602b].map(flat), reds = [0xc3202e, 0xd63a42, 0xa81624].map(flat), n = Math.round((fine ? 190 : 22) * size), f = Math.round((fine ? 22 : 8) * size), put = (i, k, lift) => { const a = i * 2.39996 + seed, r = size * 0.5 * Math.sqrt((i + 0.5) / k); return [x + Math.cos(a) * r, y + lift * (1 - 0.6 * (r / size) ** 2) * (0.75 + 0.4 * rand(seed + i * 5)), z + Math.sin(a) * r]; };
