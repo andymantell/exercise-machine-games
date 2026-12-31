@@ -59,6 +59,7 @@ function house(m) {
   if (fine) { m.mesh.bar(f.at(10.1, -5.5, 11.5), f.at(10.1, -5.5, 12.15), 0.05, UPVC, 9); pipe(m, f, 9.62, W, 5.2, 10.5, UPVC, W + 0.16); gutter(m, rear, -L - 0.05, -STEP, -B + OUT, top(B - OUT) + 0.02, TRIM); }
   // the glazed lean-to on that end: white frames over a low white wall, a roof of ribbed plastic gone cream
   const far = 12.55, a = 7.2, b = 9.7, wallTop = 9.05, eave = 8.63, S = f.across(far, 0, 1), side = f.across(L, 0, -1), sill = 7.35; m.box(R, a, b, 0, far - L, 5.4, sill, WHITE);
+  if (!some) m.box(R, a, b, 0, far - L, sill, eave, gloss(0x6d777c), { back: true }); // from afar one pale block of glass
   if (some) {
     glazing(m, S, 0, { u0: a, u1: b, y0: sill, top: [[a, eave - 0.05], [b, eave - 0.05]], at: [a + 0.83, a + 1.67], rails: [8.2], look: UPVC }); const slope = [[0, wallTop - 0.05], [far - L, eave - 0.05]]; glazing(m, new Frame(...f.at(L, -a, 0).filter((_, i) => i !== 1), ...f.t), 0, { u0: 0, u1: far - L, y0: sill, top: slope, at: [1.0], rails: [8.2], look: UPVC });
     const w = f.at(far, -b, 0); glazing(m, new Frame(w[0], w[2], -f.t[0], -f.t[1]), 0, { u0: 0, u1: far - L, y0: sill, top: slope.map(([u, y]) => [far - L - u, y]).reverse(), at: [1.05], rails: [8.2], look: UPVC });
@@ -87,7 +88,7 @@ function garage(m) {
 
 // The drive, the walls that hold the bed under the windows, the steps, and what grows there.
 function ground(m) {
-  if (m.level < 1) return; const f = F, fine = m.level > 1, near = m.level > 2, mix = (a, b, t) => a + (b - a) * t;
+  const f = F, fine = m.level > 1, near = m.level > 2, mix = (a, b, t) => a + (b - a) * t;
   const level = (u, o) => { const s = (u + 4.2) / 7.2, t = (o + 0.5) / 7.5; return mix(mix(3.98, 4.02, s), mix(3.27, 4.06, s), Math.max(0, t)); }, edge = (o) => (o < 3 ? 4.4 : o < 4 ? 3.6 - (o - 3) * 0.4 : 3.2 - (o - 4) * 0.95); // the bank's foot, on the right
   const end = 7.4, line = [-0.5, 2.9, 3.0, 4.0, end], P = (u, o, h = 0) => [u, o, level(u, o) + h];
   for (let i = 1; i < line.length; i++) { const p = line[i - 1], q = line[i]; m.flat(f, [P(-4.2, p), P(edge(p), p), P(edge(q), q), P(-4.2, q)], [0, 0, 1], near ? JOINT : SETTS[0]); m.flat(f, [P(-4.2, p, -1), P(-4.2, q, -1), P(-4.2, q), P(-4.2, p)], [-1, 0, 0], RUBBLE); } m.flat(f, [P(-4.2, end, -0.6), P(edge(end), end, -0.6), P(edge(end), end), P(-4.2, end)], [0, 1, 0], JOINT);
@@ -103,11 +104,11 @@ function ground(m) {
   m.flat(f, [[6.5, W, 5.06], [10.6, W, 5.2], [10.6, 2.4, 5.2], [6.5, 2.2, 5.06]], [0, 0, 1], CEMENT);
   const at = (kind, u, o, y, size, turn = u * 3 + o) => { const [x, , z] = f.at(u, o, 0); return [kind, x, z, y, size, turn, 0]; }, r = (i, k) => chance(i * 3.7 + k * 11.3), rows = [at('roundbush', 1.25, 2.0, 4.35, 1.4), at('roundbush', 0.75, 2.2, 4.3, 0.95), at('roundbush', 5.2, 1.95, 5.0, 1.5), at('roundbush', 5.85, 2.2, 4.8, 1.1), at('camellia', 12.3, 3.2, 5.9, 2.3)]; const PALM = [[0, 0, 11.75, 2.3], [0.75, 0.25, 11.2, 2.1], [-0.7, 0.4, 11.25, 2.1], [0.15, -0.75, 11.15, 2.1], [-0.2, 0.8, 10.95, 1.9]], TRUNK = of('rubble', 0x8a7a68);
   for (let i = 0; i < 9; i++) rows.push(at(i % 3 ? 'roundbush' : 'tuft', 2.1 + i * 0.32, 1.95 + 0.4 * r(i, 1), 4.36, 0.42 + 0.2 * r(i, 2))); for (let i = 0; i < 6; i++) rows.push(at('laurel', 1.7 + i * 0.75, 0.9 + 0.3 * r(i, 3), 5.05, 0.45));
-  for (let i = 0; i < 110; i++) { // the bank: straps of every size with small leafy things between them, the ice plant in a sheet along its near edge
+  for (let i = 0; i < 96; i++) { // the bank: straps of every size with small leafy things between them, the ice plant in a sheet along its near edge
     const o = 2.5 + 6.6 * r(i, 4), u = edge(o) + 0.6 + 7.2 * r(i, 5) ** 1.35, close = Math.hypot(u - 2.8, o - 9.5) < 2.6, y = 4.1 + Math.max(0, u - 3) * 0.115, k = i % 6; if (close && (k < 2 || Math.hypot(u - 2.8, o - 9.5) < 0.9)) continue;
-    const [kind, size] = close ? ['iceplant', 0.5 + 0.15 * r(i, 6)] : i % 14 === 0 ? ['whiteagapanthus', 0.5] : k < 3 ? ['straps', 0.75 + 0.35 * r(i, 6)] : k === 3 ? ['tuft', 0.6] : k === 4 ? ['roundbush', 0.55 + 0.2 * r(i, 6)] : ['laurel', 0.5 + 0.15 * r(i, 6)]; rows.push(at(kind, u, o, y, size));
+    const [kind, size] = close ? (i % 4 === 1 ? ['purpleice', 0.55] : ['tuft', 0.5]) : i % 14 === 0 ? ['whiteagapanthus', 0.5] : k < 3 ? ['straps', 0.75 + 0.35 * r(i, 6)] : k === 3 ? ['tuft', 0.6] : k === 4 ? ['roundbush', 0.55 + 0.2 * r(i, 6)] : ['laurel', 0.5 + 0.15 * r(i, 6)]; rows.push(at(kind, u, o, y, size));
   }
-  for (let i = 0; i < 22; i++) { const o = 4.2 + 4.6 * (i / 22), u = edge(o) + 0.35 + 0.75 * r(i, 7); rows.push(at('iceplant', u, o, 4.05 + 0.1 * r(i, 8), 0.46 + 0.18 * r(i, 9))); } rows.push(at('gladioli', 4.7, 5.3, 4.35, 0.75), at('gladioli', 6.2, 4.4, 4.5, 0.7));
+  for (let i = 0; i < 9; i++) { const o = 4.4 + 4.6 * (i / 9), u = edge(o) + 0.4 + 0.5 * r(i, 7); rows.push(at('purpleice', u, o, 4.05 + 0.1 * r(i, 8), 0.5 + 0.12 * r(i, 9))); } rows.push(at('gladioli', 4.7, 5.3, 4.35, 0.75), at('gladioli', 6.2, 4.4, 4.5, 0.7));
   // the hedge and low growth between the end wall and the road
   clippedHedge(m.mesh, [[13.0, -3.4, 5.95], [13.4, -7.5, 6.3], [13.3, -12.2, 6.6]].map(([u, o, y]) => { const [x, , z] = f.at(u, o, 0); return [x, z, y]; }), { high: 1.25, wide: 1.3, tint: [0x4f7330, 0x3d5c26, 0x628739, 0x35511f], leaf: 1.5, coat: near ? 1.3 : 0.25 }, m.level);
   for (const [k, u, o, y, z] of [['roundbush', 13.1, -2.3, 6.1, 1.5], ['leafy', 13.3, -0.6, 6.3, 0.9], ['bush', 13.0, 1.0, 6.0, 1.3]]) rows.push(at(k, u, o, y, z));
@@ -115,7 +116,8 @@ function ground(m) {
     for (const [c, o, s] of [[7.25, 1.1, 1], [8.0, 2.0, 0], [8.6, 0.42, 2], [9.25, 1.15, 3]]) { const g = [new Frame(...f.at(c, o, 0).filter((_, i) => i !== 1), ...f.n), new Frame(...f.at(c, o, 0).filter((_, i) => i !== 1), -f.t[0], -f.t[1]), new Frame(...f.at(c, o, 0).filter((_, i) => i !== 1), ...f.t), new Frame(...f.at(c, o, 0).filter((_, i) => i !== 1), -f.n[0], -f.n[1])][s]; // a chair faces along its own o
       block(m, g, -0.25, 0.25, -0.24, 0.24, 5.48, 5.53, CHAIR, { c: 0.01 }); block(m, g, -0.25, 0.25, -0.28, -0.24, 5.5, 5.98, CHAIR, { c: 0.01 }); for (const [u, w] of [[-0.23, -0.24], [0.23, -0.24], [-0.23, 0.22], [0.23, 0.22]]) m.mesh.bar(g.at(u, w, 5.1), g.at(u, w, 5.5), 0.016, CHAIR, 5); for (const u of [-0.25, 0.25]) { m.mesh.bar(g.at(u, -0.26, 5.72), g.at(u, 0.22, 5.72), 0.018, CHAIR, 5); m.mesh.bar(g.at(u, 0.22, 5.72), g.at(u, 0.22, 5.5), 0.014, CHAIR, 5); } } }
   m.mesh.bar(f.at(12.7, -6.2, 5.7), f.at(12.75, -6.2, 9.7), 0.14, TRUNK, near ? 9 : 5); for (const [u, o, y, z] of PALM) { m.mesh.bar(f.at(12.75, -6.2, 9.55), f.at(12.75 + u, -6.2 + o, y - 0.1), 0.085, TRUNK, near ? 7 : 4); rows.push(at('crown', 12.75 + u, -6.2 + o, y, z)); } // the cabbage palm by the road, five heads on one trunk
-  plant(m.mesh, fine ? rows : rows.filter((_, i) => i < 5 || i % 5 === 0 || i > rows.length - 6), near ? 3 : 1, true);
+  if (m.level < 1) { const GREEN = of('render', 0x3f5a2a); m.box(f, 11.1, 13.5, 2.0, 4.4, 5.4, 7.5, GREEN, { back: true }); m.box(f, 12.7, 13.7, -12.2, -3.4, 5.6, 7.75, GREEN, { back: true }); } // the camellia's mass and the hedge's, from afar
+  plant(m.mesh, fine ? rows : rows.filter((_, i) => i < 5 || i % 5 === 0 || i > rows.length - 6), near ? 3 : m.level < 1 ? m.level : 1, true);
 }
 
 export const NEAP_TIDE = { 232961112: (mesh, level, b, Maker) => { const m = new Maker(mesh, level); house(m); garage(m); ground(m); } };

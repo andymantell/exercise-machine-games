@@ -209,8 +209,6 @@ const PLANTS = {
   // Camellia: a tall bush of dark shining leaves with a few full pink flowers left (P1522).
   camellia(m, x, y, z, size, seed, fine) { PLANTS.bush(m, x, y, z, size, seed, fine, [0x3d5a26, 0x54702f, 0x2f4a1f, 0x7a8a3c].map(flat), 0.95, 3.2); PLANTS.flecks(m, x, y, z, size * 0.9, seed, fine, [0xc22a55, 0xd04a70, 0xa81f48], fine ? 16 : 3, 0.06); },
   roundbush(m, x, y, z, size, seed, fine) { PLANTS.bush(m, x, y, z, size, seed, fine, [0x46622f, 0x587638, 0x3a5227].map(flat), 0.85, 1.6); if (fine) PLANTS.flecks(m, x, y, z, size * 0.98, seed, fine, [0x55753a, 0x6b8a48, 0x46642f, 0x7c9a56], 620, 0.036); }, // a dense round shrub kept in shape (P1522)
-  // The magenta ice plant that hangs over walls: fleshy grey-green leaves under a sheet of flowers (P1522).
-  iceplant(m, x, y, z, size, seed, fine) { PLANTS.bush(m, x, y, z, size, seed, fine, [0x5f7a40, 0x6f8848, 0xb0288f, 0x4d6836].map(flat), 0.45, 1.6); if (fine) PLANTS.flecks(m, x, y, z, size * 0.95, seed, fine, [0xa81a8c, 0xb82a9c, 0x8e1678, 0xc23aa8], 460, 0.024); },
   // Wild gladiolus: a fan of narrow upright blades, and spikes of magenta trumpets leaning out of it (P1522).
   gladioli(m, x, y, z, size, seed, fine) {
     for (let i = 0, n = fine ? 22 : 5; i < n; i++) { const q = rand(seed + i), a = i * 2.4 + q, r = 0.18 * size * Math.sqrt(q); strap(m, x + Math.cos(a) * r, y - 0.03, z + Math.sin(a) * r, a, { long: size * (0.75 + 0.5 * q), wide: fine ? 0.028 : 0.1, lean: 0.06 + 0.22 * q, droop: 0.08, look: flat(q < 0.5 ? 0x5f8436 : 0x7c9a48) }); }
