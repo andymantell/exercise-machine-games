@@ -7,6 +7,7 @@ import { burstSites, coastMap, shoreField, underfoot } from './field.js';
 import { solveStream } from './stream.js';
 import { SeaGpu } from './gpu.js';
 import { Sky } from './sky.js';
+import { Streaks } from './streaks.js';
 import { Surface } from './surface.js';
 import { Pass } from './pass.js';
 import { Wakes } from './wake.js';
@@ -97,6 +98,7 @@ export async function createSea({ renderer, scene, env, bathymetry = () => -20, 
   const onto = { depthTest: true, depthWrite: true, depthFunc: THREE.AlwaysDepth };
   const copy = smooth ? new Pass(SHOW, { uScene: { value: target.texture }, uDepth: { value: target.depthTexture } }, onto) : new Pass(COPY, { uScene: { value: target.texture }, uDepth: { value: target.depthTexture }, uProj: { value: new THREE.Matrix4() }, uEyeY: { value: 0 }, uTide: { value: 0 }, uUp: { value: new THREE.Vector3() } }, onto);
   surface.uniforms.uScene.value = target.texture; surface.uniforms.uDepth.value = target.depthTexture;
+  const streaks = new Streaks(env, surface.uniforms);
   const over = new THREE.Scene(); // drawn after the water, with its own tone mapping: spray and the like
   const dry = new THREE.MeshBasicMaterial({ colorWrite: false, side: THREE.DoubleSide }); // keeps the sea out of open boats: drawn before it, in one go with it
   const size = new THREE.Vector2(), wakes = new Wakes(renderer, gpu), s0 = {};
@@ -174,7 +176,7 @@ export async function createSea({ renderer, scene, env, bathymetry = () => -20, 
       }
       const auto = renderer.autoClear, shadows = renderer.shadowMap.autoUpdate, layers = camera.layers.mask, mips = target.texture.generateMipmaps;
       renderer.autoClear = false; renderer.shadowMap.autoUpdate = false;
-      surface.aim(camera); surface.shade(env.shade?.lights);
+      surface.aim(camera); surface.shade(env.shade?.lights); streaks.render(renderer, camera, size.x, size.y);
       // In a scene of their own: going through the whole world again takes long, and a look that sees no lights has three.js work out every material's program again.
       wet.children = [...masks.filter(shown), surface.mesh]; camera.layers.set(7);
       if (smooth) {

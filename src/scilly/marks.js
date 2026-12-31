@@ -180,6 +180,7 @@ export function createMarks({ year, env, renderer }) {
   const n = lamps.length, g = new THREE.BufferGeometry(), pos = new Float32Array(n * 3), info = new Float32Array(n * 3), col = new Float32Array(n * 3);
   lamps.forEach((l, i) => { pos.set([l.x, l.y, l.z], i * 3); info.set([0, l.r, l.power], i * 3); l.colour.toArray(col, i * 3); });
   g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('lamp', new THREE.BufferAttribute(info, 3)); g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  const each = { spot: new THREE.InstancedBufferAttribute(pos, 3), lamp: new THREE.InstancedBufferAttribute(info, 3), color: new THREE.InstancedBufferAttribute(col, 3) }; (env.lights ??= {}).marks = { attributes: each, count: n }; // for their streaks on the sea (sea/streaks.js)
   const points = new THREE.Points(g, lampMaterial(env));
   points.frustumCulled = false; points.renderOrder = 6; points.name = 'lights'; group.add(points);
 
@@ -203,7 +204,7 @@ export function createMarks({ year, env, renderer }) {
         info[i * 3] = shine(l.rhythm, t + l.late);
         if (l.mesh) { tip.set(0, l.up, 0).applyQuaternion(l.mesh.quaternion).add(l.mesh.position).toArray(pos, i * 3); }
       });
-      g.attributes.lamp.needsUpdate = g.attributes.position.needsUpdate = true;
+      g.attributes.lamp.needsUpdate = g.attributes.position.needsUpdate = each.lamp.needsUpdate = each.spot.needsUpdate = true;
     },
   };
 }

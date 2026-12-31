@@ -93,7 +93,7 @@ export class Lamps {
         }`,
       fragmentShader: 'precision highp float; in vec2 vQ; flat in vec3 vC; out vec4 o; void main() { float r = dot(vQ, vQ); o = vec4(vC * max(0.0, exp(-r * 1.6) + 0.02 * exp(-r * 0.16) - 0.0007), 1.0); }',
     }));
-    this.points.frustumCulled = false; this.points.renderOrder = 5; this.group.add(this.points); this.count = n; this.drawn = null;
+    this.points.frustumCulled = false; this.points.renderOrder = 5; this.group.add(this.points); (this.env.lights ??= {}).windows = { attributes: { place: spots.attributes.place, way: spots.attributes.way, pane: spots.attributes.pane }, count: n }; this.count = n; this.drawn = null;
   }
 
   // Once a frame, before the world is drawn. time: 'HH:MM'.

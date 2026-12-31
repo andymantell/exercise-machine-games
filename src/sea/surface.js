@@ -4,6 +4,7 @@
 //   - the sun's glitter from the slopes' own spread (Cox and Munk 1954);
 //   - water colour from absorption and backscatter: no painted "sea blue". The balance of colours is what
 //     Sentinel-2 measured off Scilly, at about four times the brightness: a choice by eye (docs/sea.md).
+import { STREAKS_GLSL } from './streaks.js';
 import * as THREE from 'three';
 import { SKY_GLSL } from './sky.js';
 import { LEVELS, RIPPLE } from './gpu.js';
@@ -80,6 +81,7 @@ in vec3 vP; in vec2 vQ; out vec4 o;
 uniform sampler2D uScene; uniform sampler2D uDepth; uniform sampler2D uRipple; uniform sampler2D uFoamTex;
 uniform vec2 uRes, uDrift, uWind; uniform float uTide; uniform highp sampler2DShadow uShadeNear, uShadeFar; uniform mat4 uShadeNearAt, uShadeFarAt; uniform vec2 uShadeOn; uniform mat4 uProj, uProjInv, uView; uniform vec3 uSunDir, uSunColor, uFogColor, uSkyE, uAbsorb, uBack; uniform float uFogDensity, uTime, uMilk, uAllMss; uniform sampler2D uShore;
 ${SKY_GLSL}${WINDOW_GLSL}${BEACH_GLSL.replaceAll('WIDE_', `${GROUND_AREA.n}.0`)}
+${STREAKS_GLSL}
 float viewZ(vec2 uv) { float d = textureLod(uDepth, uv, 0.0).r * 2.0 - 1.0; return uProj[3][2] / (d + uProj[2][2]); } // metres ahead of the eye
 // Whether the islands stand between here and the sun, from their two shadow maps (src/app/shade.js).
 float shadeIn(highp sampler2DShadow m, vec3 c) {
@@ -264,6 +266,8 @@ void main() {
   }
   col += refl * F;
 
+  if (uStreakOn > 0.0) col += streaks(V, slope, uv);
+
   // The sun's glitter.
   vec3 H = normalize(uSunDir + V); float hy = max(H.y, 0.05), m2 = max(var * 1.0, 0.00035);
   vec2 hs = -H.xz / hy - slope; float D = exp(-dot(hs, hs) / m2) / (3.14159 * m2 * hy * hy * hy * hy);
@@ -327,7 +331,7 @@ export class Surface {
       uDrift: { value: new THREE.Vector2() }, uWind: { value: new THREE.Vector2() }, uSkyE: { value: new THREE.Vector3() }, uMilk: { value: 0 },
       uProj: { value: new THREE.Matrix4() }, uProjInv: { value: new THREE.Matrix4() }, uView: { value: new THREE.Matrix4() },
       uAbsorb: { value: new THREE.Vector3(0.30, 0.060, 0.046) }, uBack: { value: new THREE.Vector3(0.0085, 0.0145, 0.0185) },
-      uShore: { value: null }, uShadeNear: { value: null }, uShadeFar: { value: null }, uShadeNearAt: { value: new THREE.Matrix4() }, uShadeFarAt: { value: new THREE.Matrix4() }, uShadeOn: { value: new THREE.Vector2() }, uFan: { value: new THREE.Vector4() }, uEye: { value: new THREE.Vector2() },
+      uStreaks: { value: null }, uStreakOn: { value: 0 }, uShore: { value: null }, uShadeNear: { value: null }, uShadeFar: { value: null }, uShadeNearAt: { value: new THREE.Matrix4() }, uShadeFarAt: { value: new THREE.Matrix4() }, uShadeOn: { value: new THREE.Vector2() }, uFan: { value: new THREE.Vector4() }, uEye: { value: new THREE.Vector2() },
     };
     this.material = new THREE.ShaderMaterial({
       glslVersion: THREE.GLSL3, uniforms: this.uniforms, defines: { PLAIN_TONE: '', ...(fine ? { FINE: '', REFLECT: 48, GROW: 1.135, FROTH: 12 } : { REFLECT: 24, GROW: 1.28, FROTH: 4 }), ...(smooth && { SMOOTH: '' }) }, side: THREE.DoubleSide,
