@@ -1,6 +1,6 @@
-// Finishes proved on a square metre first, for any building (tools/kit/recipes.html shows each; docs/kit/recipes.md says when to use which): a pantiled roof with its lichen, and the settings
-// for walls of granite that kit.js's `ashlar` lays. New ones go here, with a sample. All sizes are metres, in a Frame: u along the wall, o out of it, y up. No three.js.
-import { chance } from './kit.js';
+// Finishes proved on a small patch first, for any building: granite walls and their pointing, a pantiled roof with its lichen, old wood. docs/kit/recipes.md shows each and says when to use which;
+// tools/kit/samples.js draws them (/tools/kit/sheet.html?sample=NAME). New ones go here, with a sample. All sizes are metres, in a Frame: u along the wall, o out of it, y up. No three.js.
+import { ashlar, block, chance, packed, timber } from './kit.js';
 import { lin } from './looks.js';
 import { LAYER } from './textures.js';
 
@@ -36,5 +36,36 @@ export function pantiles(m, f, { u0, u1, top, foot, wide = 0.3, gauge = 0.34, cl
       const [a, p] = P[k - 1], [b, q] = P[k], xa = x0 + a * W, xb = x0 + b * W, pts = [at(xa, v0, p + 0.002), at(xb, v0, q + 0.002), at(xb, v1, q + 0.014 + tilt), at(xa, v1, p + 0.014 + tilt)], tint = new Map(pts.map((z, c) => [f.at(...z).join(), color(k - (c === 0 || c === 3 ? 1 : 0), c > 1 ? 1 : 0)])), lean = (p - q) / (xb - xa);
       m.flat(f, pts, [lean, n[1], n[2]], { layer: LAYER.concrete, color: (w) => tint.get(w.join()) }); m.flat(f, [at(xa, v1, p + 0.004), at(xb, v1, q + 0.004), at(xb, v1, q + 0.014 + tilt), at(xa, v1, p + 0.014 + tilt)], [0, away, 0], { layer: LAYER.concrete, color: body.map((c) => c * 0.75) });
     }
+  }
+}
+
+const of = (layer, hex) => ({ layer: LAYER[layer], color: lin(hex) });
+// What stands between the stones: tan lime (most old walls), brown and washed out, pale and new, dark where the joints are deep and dry.
+export const POINTING = { tan: of('concrete', 0x8f806a), brown: of('concrete', 0x75664f), pale: of('concrete', 0xb5a88f), dark: of('concrete', 0x5d554d) };
+// Granite walls. `wall` is as in Maker.wall; more: what this house has different, `tones` before all, read off its photograph.
+export const GRANITE = {
+  // courses that wander, stones of every size with their corners off: ordinary old cottages (New Grimsby, P1260)
+  coursed: { tones: tones([0x91806c, 0x86765f, 0xa08f79, 0x796a59, 0x957d63, 0x8b8174, 0xa99b87, 0x80746a, 0x6f6356]), look: of('coursed', 0x93816a), mortar: POINTING.tan, high: [0.15, 0.29], long: [0.17, 0.52], rag: 0.034, joint: 0.005, vary: 0.2, swell: 0.016, split: 0.6 },
+  // cut blocks, true courses and hairline joints: Victorian villas and fronts (Altamira, P1514)
+  squared: { tones: tones([0x9c8f7d, 0x918470, 0xa79a86, 0x887b69, 0x9f8f78]), look: of('squared', 0xb5a68f), mortar: POINTING.brown, high: [0.25, 0.27], long: [0.28, 0.56], joint: 0.007, rag: 0.012, vary: 0.13, swell: 0.012 },
+  // no courses at all, each stone its own shape and fitted to the next: barns, the oldest cottages (Ashvale Farm, P980). Dear: only for walls looked at from near
+  packed: { tones: tones([0x979081, 0xaaa395, 0x898174, 0xa3967c, 0x7f7668, 0xb5ae9d]), look: of('rubble', 0xb3a58e), mortar: POINTING.tan, size: [0.44, 0.25], big: 0.13, grain: 0.05, vary: 0.34, joint: 0.015, swell: 0.042, round: 0.38, stain: { color: lin(0xa08a62), much: 0.3 }, lichen: { color: lin(0xc6c4b8), much: 0.12 } },
+};
+export function granite(m, f, wall, kind = 'coursed', more = {}) {
+  const how = { ...GRANITE[kind], ...more }; if (kind !== 'packed') ashlar(m, f, wall, how); else if (m.level > 2) packed(m, f, wall, how); else m.wall(f, { ...wall, look: how.look });
+}
+// Wood long out of doors: teak and oak gone silver, brown boards that keep some oil, tarred boards worn at the edges.
+export const OLD_WOOD = { silver: [0xa9a192, 0x9b9384, 0xb4ac9c, 0x8f877a], brown: [0x7d6652, 0x6f5946, 0x8b735c, 0x66503f], tarred: [0x3b3632, 0x443e39, 0x332f2c, 0x4d463f] };
+// Old boards over a wall from u0 to u1, y0 to y1, standing o out from it: way 'y' upright, 'u' level. No two alike: each has its own shade, lies a little forward or back, leans, and ends where it likes at the foot. nails: rust marks on two rails.
+export function oldBoards(m, f, { u0, u1, o = 0, y0, y1, way = 'y', wide = 0.15, gap = 0.007, thick = 0.022, wood = OLD_WOOD.silver, loose = 1, nails = true, seed = 1 }) {
+  const up = way === 'y', a0 = up ? u0 : y0, a1 = up ? u1 : y1, n = Math.max(1, Math.round((a1 - a0) / wide)), W = (a1 - a0) / n;
+  if (m.level < 2) { m.box(f, u0, u1, o, o + thick, y0, y1, timber(f, wood[0], way)); return; }
+  if (m.level > 2) m.box(f, u0 + 0.01, u1 - 0.01, o, o + 0.004, y0 + 0.03, y1 - 0.01, of('concrete', 0x24211e)); // what is dark behind the gaps
+  for (let i = 0; i < n; i++) {
+    const r = (k) => chance(seed + i * 3.7 + k * 11.3), hex = wood[Math.floor(r(1) * wood.length)], dim = 0.86 + 0.24 * r(2), look = timber(f, hex, way, i * 0.37 + seed), from = a0 + W * i + gap / 2, to = a0 + W * (i + 1) - gap / 2, end = up ? 0.025 * r(3) * loose : 0, fwd = 0.004 + 0.007 * r(4) * loose, lean = 0.006 * (r(5) - 0.5) * loose; look.color = look.color.map((c) => c * dim);
+    if (m.level < 3) { m.box(f, ...(up ? [from, to, o, o + thick, y0, y1] : [u0, u1, o, o + thick, from, to]), look); continue; }
+    const bent = ([u, p, y]) => { const t = up ? (y - y0) / (y1 - y0) : (u - u0) / (u1 - u0), side = up ? (u - from) / (to - from) - 0.5 : (y - from) / (to - from) - 0.5; return [u + (up ? lean * t : 0), p + side * 0.007 * (r(6) - 0.5) * 2 * loose, y + (up ? 0 : lean * t)]; };
+    block(m, f, ...(up ? [from, to, o + fwd, o + fwd + thick, y0 + end, y1] : [u0, u1, o + fwd, o + fwd + thick, from, to]), look, { c: 0.003, way: bent });
+    if (nails) for (const t of up ? [y0 + (y1 - y0) * 0.16, y0 + (y1 - y0) * 0.84] : [u0 + 0.12, u1 - 0.12]) for (const q of [0.25, 0.75]) { const at = from + (to - from) * q, [u, y] = up ? [at + lean * 0.5, t] : [t, at], e = 0.0045, z = o + fwd + thick + 0.004; m.flat(f, [[u - e, z, y - e * 5], [u + e, z, y - e * 5], [u + e, z, y + e], [u - e, z, y + e]], [0, 1, 0], of('concrete', 0x4a3324)); }
   }
 }

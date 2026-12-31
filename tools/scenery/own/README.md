@@ -32,3 +32,6 @@ Take a place's file away and build: its trees are back. All keys may be left out
 - `ground`: `{ "kind": "bracken", "colour": [0.06, 0.092, 0.03], "ring": [...], "for": "..." }`, what the ground is within `ring` (kinds: `CLASSES` in cover_grid.py) and, if given, its colour as light sent back, 0 to 1. The map has 4 m squares, colours 8 m. Compare with the photo first: ground takes up more of a picture than the house does. Wants Python with numpy, scipy and Pillow.
 - `garden`: kind, place, size, turn, metres off the ground (0 if left out; on a floor of `feet`, off that). Draw it with `plant(m.mesh, OWN.gardens.maiden, m.level)`.
 - Ground heights are filled in by the tool, from the game's own heights.
+
+**Merging main:** commit, then `node tools/scenery/merge.mjs`. It builds again what two places changed at once, and takes in what main changed in the public files themselves. A building's line in `src/scenery/made/index.js` goes on a line of its own; git keeps both sides'.
+**After making the land's own files again** (plants.py, paths.py, cover.py): put what they write into `tools/scenery/base/`, not `public/scenery/`, and run `own.mjs`.

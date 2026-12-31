@@ -1,0 +1,71 @@
+# Houses made by hand, and what each has that another could use
+
+Look here for the nearest thing to what your photograph shows, and open only that file (all in `src/scenery/made/`). Reuse parts; a whole house only where the photographs show true lookalikes. Add a line for each house you make.
+
+## St Mary's
+
+- `stmarys.js`
+- `pentland.js`
+- `paintedterrace.js` (three under one roof)
+- `spanishledge.js` (two joined houses, dormers through the eaves)
+- `silverstreet.js` (a row of five of one plan: small slates of many colours hung one by one with a scalloped course under the windows, piers of single stones, shallow bow windows, boarded gablets breaking the eaves; `ashlar`'s `rough` breaks each stone's face as a split one, a door's `plate` places its letter plate)
+- `baytree.js` (rubble cottage, stone porch, cottage garden: `berries` over a bush, `lavender`)
+- `maryshall.js` (a hotel: hipped slates, square bays, a great stack with its flue, wings, tables on the lawn; `cross`, `rear` and `lid` make its many plain walls and flat roofs in a line each; `blossom` and `copperleaf` for small trees seen through)
+- `claremont.js` (rough granite under new boards)
+- `belmont.js` and its twin `avoca.js` (villas with raised corner blocks and canted bays, both from `src/scenery/kit-villa.js`: `cantedBay`, `raised`; Avoca adds a hipped roof under red tiles, a drive, a bed behind a boulder wall and `buggy.js`, the golf buggy)
+- `appletree.js` (a glazed gable standing forward, a flat lid behind the ridge, a rubble screen, woven chairs)
+- `chycarn.js` (cedar boards in a gable, flush cedar dormers, a porch wing, a flagged terrace)
+- `altamira.js` (a square granite house: two-storey canted bays of varnished timber, boxed eaves, a hipped roof with a wing running into it, an ivied bank: `clippedHedge` with `leaf`, `under` and `back`)
+- `prospect.js` (a white street front: dormers whose faces stand in the wall and break the gutter, a square bay under small stone slates laid one by one, a street lamp on its bracket)
+- `neaptide.js` (smooth white under a long low tiled roof drawn course by course, rails of clear glass, a boarded garage, a glazed lean-to, a drive of single setts; `roundbush`, `camellia`, `gladioli` in garden.js)
+- `oldtown.js`
+- `clarence.js` (a garden wall with a rounded top, cabbage palms on trunks of their own)
+- `pennlyon.js` (a flat-lidded dormer, a deck, two houses under one roof)
+- `peacehaven.js` (a flat-roofed wing with a water tank, a square hipped block, a lean-to under grey sheets, washing on a rotary airer, two old palms of many trunks with their heads placed one by one, a shed)
+- `seaspray.js` (a dormer flush with its wall, solar panels, a slatted gate)
+- `smugglersride.js` (a slate mansard laid slate by slate, two dormers under one lid, a stone porch with steps behind a wall)
+- `harbourlights.js` (granite stones read off a photograph one by one, piers and hung slate, timber balconies)
+- `bellrock.js` (dormers with hipped caps and slate-hung cheeks, raised corner blocks, cut letters 3 cm thick, spearhead railings, a wrought-iron arch with rings and a lantern)
+- `honeysuckle.js` (oiled boards over render and rubble, a timber stair, a court of flags laid one by one, a table and chairs, a barn with a boarded gable)
+- `belmont.js` (raised corner blocks, windows and bays under curved heads, flower boxes, a stone frog)
+- `sandpiper.js` (Harbourside: a harbour front of two stone blocks round a white court, and a street front with stacked bays, a pillared porch and dormers that break the eaves; `lift` raises one side of a house measured apart from the other, `pavement` lays flags and a kerb on the survey's slope).
+- `grenofen.js`: `flags` (broken paving, each stone what lies nearest its own middle, inside any outline), `tamarisk` (crooked stems with fine sprays), a hollowed granite trough, `wall` (rough granite between two points, with stones along its top), a balcony of upright boards. `garden.js` has `reddeckchair`, `whitedeckchair` and `deadheath`, a cushion that has died back.
+- `townbeach.js`: The row of buildings on Town Beach, Hugh Town, as an aerial photograph from over the harbour shows it. Openings were measured on it (tools/scenery/fronts.json,
+- `middle.js`: The middle of Hugh Town's harbour front: the houses on Town Beach that two photographs from the harbour show square on, the tall house by the hotel and
+- `westfront.js`: The west half of Hugh Town's harbour front, from the Mermaid by the quay gate to the Atlantic Hotel on its posts. Openings and heights were read off
+- `harbourside.js`: The Harbourside on St Mary's Quay, with what stands on the quay before it, off two photographs of 2011 lined up with the game's camera (P199 from Town
+- `hughstreet.js`: The corner of Hugh Street and The Bank in Hugh Town, 2011: the street end of the Atlantic Hotel with its glazed bar, the Atlantic Inn beside it, the Kavorna
+
+## Tresco
+
+- `dolphinhouse.js`
+- `slipcottages.js` has `boarded`, a wall of upright boards of uneven tone round its openings
+- `slipterrace.js` has `wing`, a gabled wing that dies into another roof, and `lean`
+- `slipground.js` has `paving`, bricks laid within any outline.
+- `graniterow.js` is three cottages under one roof (Puffin, Tern, Kittiwake), one function with a table of differences. It has `wall`, a garden wall of rough stone with stones set along its head, `flags`, `slats`, and `behind`, rows of clipped hedge with palms.
+- `flyingboat.js` has parts another beach could use: `crag` (a split granite block), `growth` (low plants all over a bank, laid on the survey's heights), `trunks` (a wall of split logs with steps through it), `flight` (one flight of wooden steps with rails), `mat` (a lumpy sheet of low growth between any two lines over any land: lawn, green bank or dry grass, by its options), `bars` (thin iron railings).
+- `redroofs.js` (Maiden Bower, Mincarlo and Merrick, one plan with a table of differences: coursed granite and lichened pantiles from `recipes.js`, low links between, terraces of flags, a fence with a field gate; its plants and ground are in `tools/scenery/own/redroofs.json`)
+- `newgrimsby.js`: New Grimsby, Tresco: the houses round the harbour, its sea wall, and the cafe on the quay with its garden. Openings and heights were read off photographs
+
+## St Martin's
+
+- `karma.js`: The Karma St Martin's hotel at Lower Town. Its shape was solved from seven photographs at once with the ridges in the laser survey
+- `highertown.js`
+- `middletown.js` (old barns and sheds)
+- `ashvale.js` (rough granite, a clear glasshouse)
+- `carronchalet.js` (a boarded chalet whose end walls run out as leaning fins)
+- `parbeach.js`: Par Beach, St Martin's: round the boat sheds (which are modelled: ../close.js): two long sheds under corrugated roofs, and what lies about on the
+
+## Bryher
+
+- `bryher.js`
+- `theforge.js` has a way to lay rough granite that another old cottage could use: every stone is its own block, and each wears the face of one whole stone cut out of the scanned wall (`FACES`, `skin`), so it has real grain and no scanned joint runs across it. `clad` does the same for a chimney's blocks. Its stones were read off photographs into `theforge.gen.js`. Bracken is the plant `fern` in `garden.js`.
+
+## St Agnes
+
+- `src/scenery/drywall.js` has `boulderWall`: a wall of beach boulders laid dry along a line, for one face and its top, in front of the low core of a mapped wall or of a bank (Coastguard Cottages, St Agnes: `coastguards.js`, garden and lane in `coastguardgarden.js`). Plants made for it, in `garden.js`: `silverbush`, `sourfig`, `rustcrop` (a red-tipped stonecrop), `mirrorbush` and `agapleaves` (agapanthus with no flower).
+- `turkshead.js` and `turksyard.js` (the Turk's Head, St Agnes) have a hipped wing that turns a corner with its valley, white-painted stone (`ashlar` with a low `swell` and pale tones), a glass room on a flat roof (`wallOfLights`: tall panes with a small one over each), top-hung lights standing open, a hanging sign with a painted picture, `hoop` (a lifebuoy hung or leaning), `furled` (a sunshade tied shut), a grey teak `chair` and `roundTable`, a ship's propeller. The house was measured from the council's planning drawings as well as photographs: the register at scilly.gov.uk often has "existing" elevations and plans at 1:100. They are looked at, never copied into the repository.
+
+## Anywhere
+
+- `src/scenery/cannon.js` is a ship's gun on its truck carriage, to stand anywhere: `cannon(m, frame, u, o, ground, { turn, up })`. Rockery plants from P1481, in `garden.js`: `iceplant` and its colours `redice`, `purpleice`, `paleice`, `iceleaves` (its shaded side, nearly all leaf), `yellowcrop` (a yellow-green stonecrop) and `arctotis` (silver-leaved daisies); `teak` is `seat` in red-brown, a chair at `size` 0.6. For the plain level pass `plant` level 1: these cushions are 100 times lighter there.

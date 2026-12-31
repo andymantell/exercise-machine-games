@@ -1,6 +1,9 @@
 // The kit for houses (src/scenery/kit.js, kit-house.js): every part builds, faces outward, and stays inside its hole.
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { readFileSync } from 'node:fs';
+import { text as settings } from '../tools/kit/index.mjs';
+import { SAMPLES } from '../tools/kit/samples.js';
 import { EXAMPLES } from '../tools/kit/examples.js';
 import { archDoor, archHoles, ashlar, block, brickStack, door, faced, hippedDormer, lightWall, sashBay, shiplap, streetDoor, tub, window } from '../src/scenery/kit.js';
 import { TYPES, cottage, house } from '../src/scenery/kit-house.js';
@@ -68,4 +71,11 @@ test('the plants and things of Chafford and Pentland House grow above their grou
   for (const [kind, high] of [['picnic', 0.78], ['armchair', 1.07]]) { const mesh = new Mesh(); plant(mesh, [[kind, 0, 0, 10, 1.4, 0]], 2); sound(mesh, kind); const [lo, hi] = span(mesh, 1); assert.ok(lo > 9.95 && hi > 9.9 + high && hi < 10 + high, `${kind}: ${lo} ${hi}`); }
   for (const level of [1, 2]) { const mesh = new Mesh(); plant(mesh, [['clipped', 0, 0, 10, 1, 0]], level); sound(mesh, 'clipped'); const [lo, hi] = span(mesh, 1); assert.ok(lo > 9.3 && lo < 9.8 && hi > 10.3 && hi < 10.8, `clipped: ${lo} ${hi}`); } // hung about its middle
   for (const kind of ['teaset', 'fatsia', 'aeonium', 'geranium', 'tuft', 'darkcrown', 'shadecrown', 'plume', 'euonymus', 'rosemary', 'hebe', 'palehydrangea', 'euryops']) for (const level of [1, 2]) { const mesh = new Mesh(); plant(mesh, [[kind, 0, 0, 10, 1, 0]], level); sound(mesh, kind); const [lo, hi] = span(mesh, 1); assert.ok(lo > (/crown|plume/.test(kind) ? 9 : 9.7) && hi < 13, `${kind}: ${lo} ${hi}`); }
+});
+
+test('the page of the kit\'s settings says what the source does', () => {
+  assert.equal(readFileSync(new URL('../docs/kit/settings.md', import.meta.url), 'utf8'), settings(), 'run node tools/kit/index.mjs');
+});
+test('every sample of a recipe can be drawn at every level, and from further off with less', () => {
+  for (const [name, draw] of Object.entries(SAMPLES)) { const n = [1, 2, 3].map((level) => { const mesh = new Mesh(); draw(new Maker(mesh, level)); const a = mesh.arrays(); assert.ok(a.position.every(Number.isFinite), name); return a.index.length / 3; }); assert.ok(n[0] && n[0] <= n[1] && n[1] <= n[2], `${name}: ${n}`); }
 });
