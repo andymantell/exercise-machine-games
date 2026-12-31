@@ -22,11 +22,12 @@ function strap(m, x, y, z, a, { long, wide, lean, droop, look, tip = 1, bits = 3
 }
 
 const PLANTS = {
-  flax(m, x, y, z, size, seed, fine) {
+  greenflax(m, x, y, z, size, seed, fine) { PLANTS.flax(m, x, y, z, size, seed, fine, [0x6f7440, 0x5f6b38, 0x7d7a48, 0x4f5f34]); }, // the plain green kind, old leaves going straw (P1210)
+  flax(m, x, y, z, size, seed, fine, tones = [0xa58a3c, 0x8f9142, 0xa9703a, 0x707d38]) {
     const n = fine ? 54 : 14;
     for (let i = 0; i < n; i++) {
       const q = rand(seed + i), a = i * 2.4 + q, r = 0.22 * size * Math.sqrt(i / n), warm = rand(seed + i * 3) ;
-      strap(m, x + Math.cos(a) * r, y - 0.05, z + Math.sin(a) * r, a, { long: size * (0.75 + 0.45 * q), wide: (fine ? 0.075 : 0.14) * size * 0.75, lean: 0.12 + 0.75 * (i / n) + 0.15 * q, droop: 0.1 + 0.28 * rand(seed + i * 7), look: flat(warm < 0.3 ? 0xa58a3c : warm < 0.55 ? 0x8f9142 : warm < 0.7 ? 0xa9703a : 0x707d38), tip: 1.1 });
+      strap(m, x + Math.cos(a) * r, y - 0.05, z + Math.sin(a) * r, a, { long: size * (0.75 + 0.45 * q), wide: (fine ? 0.075 : 0.14) * size * 0.75, lean: 0.12 + 0.75 * (i / n) + 0.15 * q, droop: 0.1 + 0.28 * rand(seed + i * 7), look: flat(tones[warm < 0.3 ? 0 : warm < 0.55 ? 1 : warm < 0.7 ? 2 : 3]), tip: 1.1 });
     }
   },
   whiteagapanthus(m, x, y, z, size, seed, fine) { PLANTS.agapanthus(m, x, y, z, size, seed, fine, true); }, // the white kind (P1494)

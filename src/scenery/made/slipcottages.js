@@ -8,7 +8,7 @@ import { plant } from '../garden.js';
 import { Frame, LOOK, lin } from '../parts.js';
 import { LAYER } from '../textures.js';
 import { F } from './flyingboat.js';
-import { terraceOfBrick } from './slipground.js';
+import { terraceOfBrick, yardNorth } from './slipground.js';
 
 const of = (layer, hex) => ({ layer: LAYER[layer], color: lin(hex) }), gloss = (hex) => ({ ...PAINTS.white, color: lin(hex) });
 const BLUE = gloss(0x9fc6d6), WHITE = gloss(0xf1f0ea), BLACK = gloss(0x232427), LEAD = of('render', 0x8f969c), STEEL = gloss(0x8d8f90), TERRACOTTA = of('render', 0xb05f3c), GAP = of('concrete', 0x2b2420);
@@ -96,4 +96,4 @@ function box(m, g, d, near) {
   if (fine) for (let i = 0; i <= 6; i++) { const u = p + ((q - p) * i) / 6; m.mesh.bar(g.at(u, 0, top + 0.008), g.at(u, out + 0.2, eave + 0.028), 0.018, LEAD, near ? 6 : 3); }
 }
 
-export const SLIP_COTTAGES = Object.fromEntries(Object.entries(SIX).map(([id, h]) => [id, (mesh, level, b, Maker) => { const m = new Maker(mesh, level); timberHouse(m, h); if (h.name === 'Phoenix') terraceOfBrick(m); }]));
+export const SLIP_COTTAGES = Object.fromEntries(Object.entries(SIX).map(([id, h]) => [id, (mesh, level, b, Maker) => { const m = new Maker(mesh, level); timberHouse(m, h); if (h.name === 'Phoenix') terraceOfBrick(m); if (h.name === 'Garland') yardNorth(m); }]));

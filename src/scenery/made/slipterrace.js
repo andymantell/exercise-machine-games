@@ -39,7 +39,7 @@ function vents(m, f, list, { mid, R, k }) { for (const [s, d] of list) { const y
 function rails(m, f, line, y0, y1, look, gap = 0.12) { for (let i = 1; i < line.length; i++) { const [a, b] = [line[i - 1], line[i]], n = Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / (m.level > 2 ? gap : gap * 2.4)), P = (t, y) => f.at(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, y); m.mesh.bar(P(0, y1), P(1, y1), 0.025, look, 5); m.mesh.bar(P(0, y0), P(1, y0), 0.016, look, 4); for (let k = 0; k <= n; k++) m.mesh.bar(P(k / n, y0), P(k / n, y1), 0.008, look, m.level > 2 ? 5 : 3); } }
 
 // The two terraces. s runs along the front from its north corner, d back from it. Each is drawn as two houses, the join at `mid`.
-const YELLOW = of('render', 0xddb068), SHADED = of('render', 0xcfa66c), CREAM = of('render', 0xdccaa4), BUTTER = of('render', 0xdcb980), PINK = of('render', 0xcdb8a2), LICHEN = of('render', 0xa8965a);
+const YELLOW = of('render', 0xd9b679), SHADED = of('render', 0xcdab7c), CREAM = of('render', 0xdccaa4), BUTTER = of('render', 0xdcb980), PINK = of('render', 0xcdb8a2), LICHEN = of('render', 0xa8965a);
 const B = { at: [-35.867, -17.282], th: -0.244, L: 13.2, D: 8.2, R: 13.57, E: 10.55, mid: 6.62, look: CREAM, back: PINK, low: [[0.15, 2.05], [6.95, 8.95]], up: [[0.95, 2.4], [7.45, 8.95]], win: [[4.2, 5.1], [10.95, 11.8]], pipe: [6.25, 12.95] };
 const A = { at: [-23.473, -23.682], th: -0.256, L: 13.6, D: 8.7, R: 13.41, E: 10.55, mid: 6.8, look: YELLOW, back: YELLOW, low: [[0.35, 2.35], [7.05, 9.0]], up: [[1.1, 2.65], [7.7, 9.2]], win: [[4.35, 5.2], [10.9, 11.75]], pipe: [6.45, 13.3] };
 
