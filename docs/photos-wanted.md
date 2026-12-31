@@ -68,13 +68,13 @@ Of all the land, 7% has a close photograph, 27% a fair one, 41% only a far one, 
 
 <!-- buildings -->
 Written by `tools/photomap/covers.py`, not by hand: worked out from where each lined-up photo was taken, for the 1641 buildings a boat can see.
-708 have a wall clear enough to read its windows, but 605 of those have a side in no photo; 369 show only colours, shape or roof; 564 are in none, though some of
+716 have a wall clear enough to read its windows, but 606 of those have a side in no photo; 369 show only colours, shape or roof; 556 are in none, though some of
 those had their colours read off the 360s.
 
 | Area | Buildings | In no photo | Colours or roof only | A wall clear | Of those, a side missing |
 |---|---|---|---|---|---|
 | Buzza, the hospital and Peninnis | 88 | 65 | 6 | 17 | 16 |
-| Old Town | 104 | 63 | 18 | 23 | 23 |
+| Old Town | 104 | 64 | 17 | 23 | 23 |
 | Middle Town and the lighthouse, St Agnes | 82 | 61 | 7 | 14 | 13 |
 | Telegraph and Bar Point | 77 | 54 | 12 | 11 | 11 |
 | Porthloo and Newford | 77 | 42 | 31 | 4 | 4 |
@@ -83,19 +83,19 @@ those had their colours read off the 360s.
 | The Garrison | 126 | 31 | 31 | 64 | 63 |
 | The Pool and Hell Bay, Bryher | 38 | 29 | 1 | 8 | 8 |
 | Pelistry and Holy Vale | 23 | 19 | 3 | 1 | 1 |
-| The Town, Bryher | 58 | 17 | 5 | 36 | 36 |
-| Borough and Pentle Bay, Tresco | 15 | 15 | 0 | 0 | 0 |
 | Lower Town and Periglis, St Agnes | 20 | 14 | 0 | 6 | 6 |
 | Troy Town, St Agnes | 15 | 14 | 1 | 0 | 0 |
+| Borough and Pentle Bay, Tresco | 15 | 14 | 0 | 1 | 1 |
+| The Town, Bryher | 58 | 13 | 9 | 36 | 36 |
 | Bryher church and the south | 41 | 13 | 20 | 8 | 8 |
-| Middle Town, St Martin's | 40 | 12 | 6 | 22 | 21 |
 | Higher Town Quay and Par Beach | 33 | 11 | 11 | 11 | 5 |
+| Middle Town, St Martin's | 40 | 11 | 7 | 22 | 21 |
 | Lighthouses, daymark and the empty islands | 22 | 7 | 5 | 10 | 6 |
-| New Grimsby | 61 | 6 | 7 | 48 | 44 |
 | Hugh Town, behind the fronts | 157 | 6 | 59 | 92 | 75 |
 | Higher Town, St Martin's | 89 | 5 | 62 | 22 | 21 |
 | Lower Town, St Martin's | 37 | 5 | 13 | 19 | 18 |
-| Old Grimsby | 64 | 4 | 10 | 50 | 30 |
+| New Grimsby | 61 | 4 | 6 | 51 | 45 |
+| Old Grimsby | 64 | 3 | 7 | 54 | 31 |
 | Hugh Town harbour front | 114 | 2 | 10 | 102 | 75 |
 | Porth Conger and the Turk's Head | 13 | 1 | 4 | 8 | 8 |
 | Tresco Abbey and the gardens | 5 | 1 | 2 | 2 | 2 |
@@ -175,20 +175,20 @@ buildings. This table is written from it by `tools/photomap/report.mjs`, not by 
 <!-- photo map -->
 | Area | Island | Buildings matched | Old photos (to 1995) | See also |
 |---|---|---|---|---|
-| Hugh Town harbour front | St Mary's | 114 of 122 | 0 | I3, I9 |
+| Hugh Town harbour front | St Mary's | 114 of 122 | 1 | I3, I9 |
 | St Mary's Quay and Rat Island | St Mary's | 6 of 9 | 1 | I3 |
-| Higher Town, St Martin's | St Martin's | 79 of 95 | 2 | I1 |
+| Higher Town, St Martin's | St Martin's | 80 of 96 | 2 | I1 |
 | Higher Town Quay and Par Beach | St Martin's | 28 of 42 | 2 | I1 |
 | Lower Town, St Martin's | St Martin's | 22 of 37 | 1 | I2 |
-| New Grimsby | Tresco | 50 of 61 | 0 | I7 |
-| Old Grimsby | Tresco | 54 of 60 | 0 | I6 |
+| New Grimsby | Tresco | 51 of 61 | 0 | I7 |
+| Old Grimsby | Tresco | 56 of 62 | 0 | I6 |
 | The Town, Bryher | Bryher | 25 of 50 | 0 | I5 |
 | Porth Conger and the Turk's Head | St Agnes | 5 of 12 | 2 | I4 |
 | Porthcressa front | St Mary's | 35 of 43 | 0 |  |
 | Old Town | St Mary's | 26 of 72 | 0 |  |
 | Porthloo and Newford | St Mary's | 14 of 68 | 0 |  |
 | Porthmellon | St Mary's | 61 of 66 | 0 |  |
-| The Garrison | St Mary's | 54 of 106 | 0 |  |
+| The Garrison | St Mary's | 54 of 106 | 1 |  |
 | Bryher church and the south | Bryher | 7 of 24 | 1 |  |
 | The Pool and Hell Bay, Bryher | Bryher | 8 of 33 | 0 |  |
 | Tresco Abbey and the gardens | Tresco | 5 of 7 | 0 | I8 |
@@ -197,11 +197,11 @@ buildings. This table is written from it by `tools/photomap/report.mjs`, not by 
 | Middle Town and the lighthouse, St Agnes | St Agnes | 13 of 80 | 2 |  |
 | Higher Town, St Agnes | St Agnes | 7 of 35 | 1 |  |
 | Troy Town, St Agnes | St Agnes | 0 of 15 | 0 |  |
-| Middle Town, St Martin's | St Martin's | 31 of 48 | 1 |  |
-| Borough and Pentle Bay, Tresco | Tresco | 0 of 15 | 0 |  |
+| Middle Town, St Martin's | St Martin's | 33 of 48 | 1 |  |
+| Borough and Pentle Bay, Tresco | Tresco | 2 of 16 | 0 |  |
 | Dolphin Town, Tresco | Tresco | 14 of 14 | 0 |  |
-| Hugh Town, behind the fronts | St Mary's | 120 of 145 | 0 |  |
-| Buzza, the hospital and Peninnis | St Mary's | 32 of 88 | 0 |  |
+| Hugh Town, behind the fronts | St Mary's | 122 of 146 | 1 |  |
+| Buzza, the hospital and Peninnis | St Mary's | 32 of 88 | 1 |  |
 | Telegraph and Bar Point | St Mary's | 12 of 78 | 0 |  |
 | Pelistry and Holy Vale | St Mary's | 5 of 27 | 0 |  |
 | Longstone, Normandy and the airport | St Mary's | 7 of 61 | 0 |  |
