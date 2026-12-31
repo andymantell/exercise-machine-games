@@ -87,7 +87,7 @@ Made by `node tools/kit/index.mjs` from the source. Do not edit. What each part 
 - `back(u = 0, o = 0)`
 
 ## Plants and furniture for `garden` rows (garden.js)
-`flax`, `fern`, `agapanthus`, `tuft`, `bush`, `clipped`, `goldconifer`, `darkconifer`, `creeper`, `gazania`, `iceplant`, `purpleice`, `arctotis`, `mesem`, `palm`, `beet`, `potato`, `marigold`, `fuchsia`, `roses`, `flecks`, `spindle`, `russet`, `laurel`, `valerian`, `olearia`, `heathery`, `darkpetunias`, `daisies`, `euonymus`, `rosemary`, `silverbush`, `sourfig`, `rustcrop`, `mirrorbush`, `agapleaves`, `berries`, `lavender`, `blossom`, `copperleaf`, `hebe`, `plume`, `alyssum`, `straps`, `camellia`, `gladioli`, `montbretia`, `echium`, `fatsia`, `aeonium`, `geranium`, `rosettes`, `shoots`, `palmclump`, `cordyline`
+`flax`, `fern`, `agapanthus`, `tuft`, `bush`, `clipped`, `goldconifer`, `darkconifer`, `creeper`, `gazania`, `iceplant`, `purpleice`, `arctotis`, `mesem`, `palm`, `beet`, `potato`, `marigold`, `fuchsia`, `roses`, `flecks`, `spindle`, `russet`, `laurel`, `valerian`, `olearia`, `heathery`, `darkpetunias`, `daisies`, `turfdaisies`, `euonymus`, `rosemary`, `silverbush`, `sourfig`, `rustcrop`, `mirrorbush`, `agapleaves`, `berries`, `lavender`, `blossom`, `copperleaf`, `hebe`, `plume`, `alyssum`, `straps`, `camellia`, `gladioli`, `montbretia`, `echium`, `fatsia`, `aeonium`, `geranium`, `rosettes`, `shoots`, `palmclump`, `cordyline`
 
 - `greenflax`: the plain green kind, old leaves going straw (P1210)
 - `whiteagapanthus`: the white kind (P1494)

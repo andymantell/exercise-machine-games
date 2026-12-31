@@ -5,6 +5,7 @@
 // that the grey net over the big boat hides.
 import { PAINTS, ashlar, block, chance, timber } from '../kit.js';
 import { armour } from '../armour.js';
+import { dinghy } from '../dinghy.js';
 import { Frame, lin } from '../parts.js';
 import { LAYER } from '../textures.js';
 import { plant } from '../garden.js';
@@ -12,7 +13,7 @@ import own from './own.gen.js';
 
 const of = (layer, hex) => ({ layer: LAYER[layer], color: lin(hex) }), gloss = (hex, like = 'white') => ({ ...PAINTS[like], color: lin(hex) });
 const W = 6.472, L = 13.938, FOOT = 5.782, D0 = 1.008, D1 = 5.377, HEAD = 9.188, SIDE = 10.538, CROWN = 10.847, LOW = 4.2;
-const RED = gloss(0x7d2d2b), IRON = gloss(0x6d2826), PIPE = of('concrete', 0x4d463d), DARK = of('render', 0x16140f), CAST = of('concrete', 0x99948a), BAND = of('concrete', 0x8f8a7c), ORANGE = of('concrete', 0xb07a24), FELT = of('concrete', 0x5b5a54), RUST = of('concrete', 0x5f3b26);
+const RED = gloss(0x6f2322), IRON = gloss(0x611f1e), PIPE = of('concrete', 0x4d463d), DARK = of('render', 0x16140f), CAST = of('concrete', 0x99948a), BAND = of('concrete', 0x8f8a7c), ORANGE = of('concrete', 0xb07a24), FELT = of('concrete', 0x5b5a54), RUST = of('concrete', 0x5f3b26);
 const WALL = { tones: [0x9d988b, 0x98938a, 0xa09a8c, 0x959086].map(lin), look: of('concrete', 0x9b968a), mortar: of('concrete', 0x827d72), high: [0.45, 0.46], long: [0.86, 0.94], joint: 0.003, vary: 0.05 };
 const SIDES = { ...WALL, tones: [0x908c81, 0x8d897e, 0x928e83, 0x8b877c].map(lin), mortar: of('concrete', 0x7c786d), vary: 0.04 };
 export const S = new Frame(-2270.429, 1678.725, 0.3094, 0.9509);
@@ -70,23 +71,26 @@ function apron(m, f, near) {
 }
 
 // The slip: its north edge from low water up to the yard, x, z, top, how wide. P1092 has its grooves, the raised beam along it and the yellow lichen on its edge; the survey its line and heights.
-const SLIP = [[-2337.2, 1656.7, 0.42, 4.6], [-2332.4, 1659.2, 0.95, 4.6], [-2328.6, 1661.3, 1.36, 4.6], [-2324.6, 1663.7, 1.8, 4.6], [-2320.4, 1665.9, 2.3, 4.6], [-2316.2, 1668.4, 2.72, 4.6], [-2312.4, 1670.5, 3.08, 4.6], [-2309, 1672.5, 3.4, 4.6], [-2305.6, 1674.4, 3.75, 4.6], [-2302.3, 1676.2, 4.02, 4.7], [-2299.4, 1677.7, 4.24, 5], [-2296.6, 1679.1, 4.47, 5.6], [-2293.6, 1680.6, 4.68, 6.2], [-2290.2, 1681.6, 4.93, 6.4], [-2286.4, 1682.1, 5.15, 6.4], [-2281.4, 1681.95, 5.42, 5.5]].map(([x, z, y, w]) => ({ x, z, y: y + 0.07, w }));
+const SLIP = [[-2337.2, 1656.7, 0.42, 4.6], [-2332.4, 1659.2, 0.95, 4.6], [-2328.6, 1661.3, 1.36, 4.6], [-2324.6, 1663.7, 1.8, 4.6], [-2320.4, 1665.9, 2.3, 4.6], [-2316.2, 1668.4, 2.72, 4.6], [-2312.4, 1670.5, 3.08, 4.6], [-2309, 1672.5, 3.4, 4.6], [-2305.6, 1674.22, 3.75, 4.75], [-2302.3, 1676.08, 4.02, 4.8], [-2299.4, 1677.7, 4.24, 5], [-2296.6, 1679.1, 4.47, 5.6], [-2293.6, 1680.6, 4.68, 6.2], [-2290.2, 1681.6, 4.93, 6.4], [-2286.4, 1682.1, 5.15, 6.4], [-2281.4, 1681.95, 5.42, 5.5]].map(([x, z, y, w]) => ({ x, z, y: y + 0.07, w }));
 function slip(m, near) {
-  const { level } = m, CONCRETE = of('concrete', 0x9a958a), GROOVE = of('concrete', 0x67635a), BEAM = of('concrete', 0xaaa69b), n = SLIP.length;
+  const { level } = m, CONCRETE = of('concrete', 0x84827b), GROOVE = of('concrete', 0x54524c), BEAM = of('concrete', 0x9b988f), LICHEN = of('concrete', 0x957b36), B0 = 1.09, B1 = 1.38, n = SLIP.length;
   const side = SLIP.map((p, i) => { const a = SLIP[Math.max(0, i - 1)], b = SLIP[Math.min(n - 1, i + 1)], l = Math.hypot(b.x - a.x, b.z - a.z); return [-(b.z - a.z) / l, (b.x - a.x) / l]; }); // to its south side
   const at = (i, t, d, up = 0) => { const p = SLIP[i], q = SLIP[Math.min(n - 1, i + 1)], g = (a, b) => a + (b - a) * t, s = side[i], r = side[Math.min(n - 1, i + 1)], w = g(p.w, q.w), k = d > 90 ? w : d; return [g(p.x, q.x) + g(s[0], r[0]) * k, g(p.y, q.y) + up, g(p.z, q.z) + g(s[1], r[1]) * k]; }, F = new Frame(0, 0, 1, 0), quad = (pts, out, look) => m.flat(F, pts.map(([x, y, z]) => [x, z, y]), out, look), ALL = 99;
   for (let i = 0; i < n - 1; i++) {
     const s = side[i], run = Math.hypot(SLIP[i + 1].x - SLIP[i].x, SLIP[i + 1].z - SLIP[i].z), wet = SLIP[i].y < 1.9 ? 0.72 : SLIP[i].y < 2.8 ? 0.88 : 1, tone = (l, k = 1) => ({ ...l, color: l.color.map((v) => v * wet * k) });
-    const parts = level > 1 ? [[0, 1.2], [1.2, 1.56], [1.56, ALL]] : [[0, ALL]]; for (const [a, b] of parts) { const beam = a === 1.2 && i < n - 3, u = beam ? 0.09 : 0; quad([at(i, 0, a, u), at(i, 1, a, u), at(i, 1, b, u), at(i, 0, b, u)], [0, 0, 1], tone(beam ? BEAM : CONCRETE, 0.96 + 0.08 * chance(i * 3 + a))); if (beam) for (const d of [a, b]) quad([at(i, 0, d), at(i, 1, d), at(i, 1, d, u), at(i, 0, d, u)], [s[0] * (d === a ? -1 : 1), s[1] * (d === a ? -1 : 1), 0], tone(BEAM, 0.8)); }
+    const parts = level > 1 ? [[0, B0], [B0, B1], [B1, ALL]] : [[0, ALL]]; for (const [a, b] of parts) { const beam = a === B0 && i < n - 3, u = beam ? 0.09 : 0; quad([at(i, 0, a, u), at(i, 1, a, u), at(i, 1, b, u), at(i, 0, b, u)], [0, 0, 1], tone(beam ? BEAM : CONCRETE, 0.96 + 0.08 * chance(i * 3 + a))); if (beam) for (const d of [a, b]) quad([at(i, 0, d), at(i, 1, d), at(i, 1, d, u), at(i, 0, d, u)], [s[0] * (d === a ? -1 : 1), s[1] * (d === a ? -1 : 1), 0], tone(BEAM, 0.8)); }
     quad([at(i, 0, 0), at(i, 1, 0), at(i, 1, 0, -2.6), at(i, 0, 0, -2.6)], [-s[0], -s[1], 0], tone(of('concrete', 0x857d6c), wet)); quad([at(i, 0, ALL), at(i, 1, ALL), at(i, 1, ALL, -1.6), at(i, 0, ALL, -1.6)], [s[0], s[1], 0], tone(of('concrete', 0x857d6c), wet)); if (i === n - 2) quad([at(i, 1, 0), at(i, 1, ALL), at(i, 1, ALL, -1), at(i, 1, 0, -1)], [1, 0, 0], tone(CONCRETE)); if (!i) quad([at(0, 0, 0), at(0, 0, ALL), at(0, 0, ALL, -1), at(0, 0, 0, -1)], [-1, -0.5, 0], tone(CONCRETE));
-    if (!near) { if (level > 1 && SLIP[i].y > 2.7) quad([at(i, 0, 0, 0.006), at(i, 1, 0, 0.006), at(i, 1, 0.22, 0.006), at(i, 0, 0.22, 0.006)], [0, 0, 1], ORANGE); continue; }
-    if (i < n - 4) for (let d = 0.08; d < run; d += 0.155) for (const [a, b] of [[0.02, 1.2], [1.56, SLIP[i].w - 0.02]]) { const t = d / run, e = (d + 0.022) / run, j = 0.004; quad([at(i, t, a, j), at(i, e, a, j), at(i, e, b, j), at(i, t, b, j)], [0, 0, 1], tone(GROOVE)); }
-    if (SLIP[i].y > 2.7) for (let d = 0; d < run; d += 0.24) { const R = (k) => chance(i * 41 + d * 7.7 + k), t = d / run, e = Math.min(1, (d + 0.25) / run), w = 0.12 + 0.2 * R(1) + (R(2) < 0.15 ? 0.3 : 0); quad([at(i, t, -0.004, 0.008), at(i, e, -0.004, 0.008), at(i, e, w * (0.6 + 0.6 * R(3)), 0.008), at(i, t, w, 0.008)], [0, 0, 1], { ...ORANGE, color: ORANGE.color.map((v) => v * (0.75 + 0.4 * R(4))) }); quad([at(i, t, -0.006, 0.008), at(i, e, -0.006, 0.008), at(i, e, -0.006, -0.12 - 0.3 * R(5)), at(i, t, -0.006, -0.12 - 0.3 * R(6))], [-s[0], -s[1], 0], { ...ORANGE, color: ORANGE.color.map((v) => v * (0.7 + 0.3 * R(7))) }); }
+    if (!near) { if (level > 1 && SLIP[i].y > 2.7) quad([at(i, 0, 0, 0.006), at(i, 1, 0, 0.006), at(i, 1, 0.11, 0.006), at(i, 0, 0.11, 0.006)], [0, 0, 1], LICHEN); continue; }
+    if (i < n - 4) for (let d = 0.08; d < run; d += 0.155) for (const [a, b] of [[0.02, B0], [B1, SLIP[i].w - 0.02]]) { const t = d / run, e = (d + 0.022) / run, j = 0.004; quad([at(i, t, a, j), at(i, e, a, j), at(i, e, b, j), at(i, t, b, j)], [0, 0, 1], tone(GROOVE)); }
+    if (SLIP[i].y > 2.7) for (let k = 0; k < run * 60; k++) { // lichen: small blots, thick at the edge and thin a hand further in, and down the face
+      const R = (e) => chance(i * 41 + k * 7.7 + e), d = R(1) * run, c = 0.34 * R(2) ** 2.4, size = 0.014 + 0.06 * R(3) ** 1.6 * (1 - 1.6 * c), look = { ...LICHEN, color: LICHEN.color.map((v) => v * (0.7 + 0.6 * R(4))) }, ring = (y) => Array.from({ length: 7 }, (_, q) => { const g = (q / 7) * 6.2832, z = size * (0.6 + 0.6 * R(5 + q)); return y ? at(i, (d + z * Math.cos(g)) / run, -0.006, -c * 0.9 - size + z * Math.sin(g)) : at(i, (d + 1.3 * z * Math.cos(g)) / run, Math.max(-0.004, c + z * Math.sin(g)), 0.006 + 0.002 * R(13)); });
+      quad(ring(false), [0, 0, 1], look); if (k % 3 === 0) quad(ring(true), [-s[0], -s[1], 0], look);
+    }
   }
 }
 // The pale boulders tipped along the bank between the slip and the beach.
-const PALE = [0xb4b3ae, 0xa7a6a2, 0xc0bfb8, 0x9c9b98, 0xb9b4a8].map((h) => of('concrete', h));
-const BANK = { crest: [[-2290.6, 4.95, 1680.6], [-2284, 5.5, 1679.6], [-2277.6, 5.55, 1676.4], [-2271, 5.35, 1671.4], [-2264.5, 5.35, 1667.6], [-2258.5, 5.5, 1664.2]], foot: [[-2293.4, 2.3, 1678.9], [-2290.8, 2.0, 1674.4], [-2285.4, 2.3, 1669.8], [-2277.4, 2.7, 1665.8], [-2269, 2.7, 1662.6], [-2262, 3.1, 1660.2]] };
+const PALE = [0xa3a3a0, 0x8f8f8d, 0xb1b0ab, 0x7f8081, 0xa8a59b].map((h) => of('concrete', h));
+const BANK = { crest: [[-2290.8, 4.7, 1679.3], [-2284.6, 5.15, 1677.8], [-2278, 5.2, 1674.6], [-2271, 5.35, 1671.4], [-2264.5, 5.35, 1667.6], [-2258.5, 5.5, 1664.2]], foot: [[-2293.4, 2.3, 1678.9], [-2290.8, 2.0, 1674.4], [-2285.4, 2.3, 1669.8], [-2277.4, 2.7, 1665.8], [-2269, 2.7, 1662.6], [-2262, 3.1, 1660.2]] };
 
 // What stood round it in P485. The small boats, pots and ropes are rows of close.js.
 function things(m, f, near) {
@@ -94,6 +98,8 @@ function things(m, f, near) {
   tyre(0.46, 5.25, y0, 0.37, 0.21); tyre(0.5, 5.22, y0 + 0.2, 0.37, 0.21);
   // the mast of the covered dinghy, its stays
   const step = f.at(1.9, 3.3, 6.6), head = f.at(1.97, 3.2, 12.1), SPAR = gloss(0xb9bbb8); mesh.bar(step, head, 0.03, SPAR, near ? 8 : 4); if (near) for (const [u, o] of [[1.2, 3.9], [2.6, 3.1], [2.6, 1.5]]) mesh.bar(f.at(u, o, 6.75), f.at(1.95, 3.22, 11.0), 0.003, of('render', 0x6d6f70), 3);
+  // two inflatables: one on its launching wheels before the doors, one stood on its side against the low wall
+  dinghy(mesh, m.level, { at: [-2276.5, 5.66, 1682.75], turn: 0.2, wheels: true }); dinghy(mesh, m.level, { at: [-2271.4, 5.0, 1678.15], turn: 2.7, roll: -1.2, wide: 1.25, tube: 0.19, skin: 0x676b72, dark: 0x3c3f44, stripe: 0xcfc67a });
   // two pairs of trestles, a rusty bar and boards against the wall
   for (const [u, o] of [[-1.95, -2.7], [-1.6, -2.5]]) for (const a of [-0.34, 0.34]) { for (const s of [-1, 1]) mesh.bar(f.at(u + s * 0.32, o + a, 5.0), f.at(u, o + a * 0.7, 6.05), 0.03, of('boards', OLD), 4); mesh.bar(f.at(u - 0.16, o + a, 5.5), f.at(u + 0.16, o + a, 5.5), 0.022, of('boards', OLD), 4); }
   if (near) { mesh.bar(f.at(-0.05, 0.6, 5.0), f.at(0.38, 0.12, 6.75), 0.017, RUST, 6); mesh.bar(f.at(0.2, 0.6, 5.75), f.at(0.52, 0.12, 6.6), 0.02, RUST, 6); mesh.bar(f.at(-1.0, -9.2, 5.2), f.at(-0.12, -8.8, 7.1), 0.035, of('boards', 0x7c7a5f), 5); }

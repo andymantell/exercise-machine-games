@@ -48,13 +48,13 @@ function lancets(m, g, { u0, u1, y0, y1, blue }) {
 const RINGS = [[0.22, 1], [0.42, 0.939], [0.55, 0.755], [0.64, 0.511]];
 const roundHoles = (c, y, r = 0.64) => { const k = r / 0.64, bare = { style: null, sill: false, deep: 0.02 }, out = []; let from = 0; for (const [t, w] of RINGS) { for (const s of from ? [1, -1] : [1]) out.push({ u0: c - w * r, u1: c + w * r, y0: y + (s > 0 ? (from ? from : -t) : -t) * k, y1: y + (s > 0 ? t : -from) * k, ...bare }); from = t; } return out; };
 function belfry(m, g, c, y, seed, r = 0.64) {
-  const near = m.level > 2, n = m.level > 1 ? (near ? 52 : 14) : 10, at = (i, R, o) => { const t = (i / n) * 2 * Math.PI; return [c + R * Math.cos(t), o, y + R * Math.sin(t)]; }, ring = (R) => Array.from({ length: n }, (_, i) => at(i, R, 0.02)), BRICK = [0x745146, 0x68463c, 0x7d5d50, 0x6d4a3f, 0x5e4239, 0x857062];
+  const near = m.level > 2, n = m.level > 1 ? (near ? 52 : 14) : 10, at = (i, R, o) => { const t = (i / n) * 2 * Math.PI; return [c + R * Math.cos(t), o, y + R * Math.sin(t)]; }, ring = (R) => Array.from({ length: n }, (_, i) => at(i, R, 0.02)), BRICK = [0x6a4d42, 0x5d443a, 0x71584b, 0x62483c, 0x553f36, 0x786757];
   if (m.level < 2) { m.flat(g, ring(r + 0.11), [0, 1, 0], of('render', BRICK[0])); m.flat(g, ring(r - 0.02).map(([a, , b]) => [a, 0.04, b]), [0, 1, 0], of('render', 0x4a4a46)); return; }
   for (let i = 0; i < n; i++) {
     const a = i + 0.06, b = i + 0.94, k = of('render', BRICK[Math.floor(chance(i * 3.1 + seed) * 6)]), o = 0.016 + 0.01 * chance(i + seed), t = [Math.cos(((i + 0.5) / n) * 2 * Math.PI), Math.sin(((i + 0.5) / n) * 2 * Math.PI)], K = of('render', BRICK[Math.floor(chance(i * 7.7 + seed) * 6)]);
     m.flat(g, [at(i, r, 0.008), at(i + 1, r, 0.008), at(i + 1, r + 0.12, 0.008), at(i, r + 0.12, 0.008)], [0, 1, 0], of('concrete', 0x7a6c5a));
     m.flat(g, [at(a, r, o), at(b, r, o), at(b, r + 0.112, o), at(a, r + 0.112, o)], [0, 1, 0], k); for (const [p, q, l] of [[o, -0.1, k], [-0.112, -0.21, K], [-0.222, -0.34, k]]) m.flat(g, [at(a, r, p), at(b, r, p), at(b, r, q), at(a, r, q)], [-t[0], 0, -t[1]], l); m.flat(g, [at(i, r + 0.004, 0), at(i + 1, r + 0.004, 0), at(i + 1, r + 0.004, -0.5), at(i, r + 0.004, -0.5)], [-t[0], 0, -t[1]], of('concrete', 0x7a6c5a));
-    const PALE = gloss(0x9a998f); m.flat(g, [at(i, r - 0.12, -0.3), at(i + 1, r - 0.12, -0.3), at(i + 1, r, -0.3), at(i, r, -0.3)], [0, 1, 0], PALE); m.flat(g, [at(i, r - 0.12, -0.3), at(i + 1, r - 0.12, -0.3), at(i + 1, r - 0.12, -0.42), at(i, r - 0.12, -0.42)], [-t[0], 0, -t[1]], PALE);
+    const PALE = gloss(0x7d7c73); m.flat(g, [at(i, r - 0.12, -0.3), at(i + 1, r - 0.12, -0.3), at(i + 1, r, -0.3), at(i, r, -0.3)], [0, 1, 0], PALE); m.flat(g, [at(i, r - 0.12, -0.3), at(i + 1, r - 0.12, -0.3), at(i + 1, r - 0.12, -0.42), at(i, r - 0.12, -0.42)], [-t[0], 0, -t[1]], PALE);
   }
   m.flat(g, ring(r).map(([a, , b]) => [a, -0.46, b]), [0, 1, 0], DARK); const R = r - 0.12, look = timber(g, 0x86837a, 'u', seed);
   for (let i = 0; i < 5; i++) { const h = y - R + (2 * R * (i + 0.2)) / 5, d = Math.sqrt(Math.max(0, R * R - (h + 0.05 - y) ** 2)); if (d < 0.1) continue; m.flat(g, [[c - d, -0.31, h], [c + d, -0.31, h], [c + d, -0.43, h + 0.13], [c - d, -0.43, h + 0.13]], [0, 1, 1], look); m.flat(g, [[c - d, -0.31, h - 0.022], [c + d, -0.31, h - 0.022], [c + d, -0.31, h], [c - d, -0.31, h]], [0, 1, 0], look); }
@@ -69,7 +69,7 @@ function voussoirs(m, g, { c, r, spring, deep, n = 11, wide = 0.27, seed, tones 
   }
 }
 // Rounds of white lichen on the stones: [u, y, across].
-function blobs(m, g, list) { if (m.level < 3) return; list.forEach(([u, y, d], i) => m.flat(g, Array.from({ length: 9 }, (_, k) => { const t = (k / 9) * 6.2832, r = (d / 2) * (0.75 + 0.45 * chance(i * 9 + k)); return [u + r * Math.cos(t), 0.047, y + r * Math.sin(t)]; }), [0, 1, 0], of('concrete', 0xc3c2b6))); }
+function blobs(m, g, list) { if (m.level < 3) return; list.forEach(([u, y, d], i) => m.flat(g, Array.from({ length: 9 }, (_, k) => { const t = (k / 9) * 6.2832, r = (d / 2) * (0.75 + 0.45 * chance(i * 9 + k)); return [u + r * Math.cos(t), 0.047, y + r * Math.sin(t)]; }), [0, 1, 0], of('concrete', 0xa3a298))); }
 
 export function stAgnesChurch(mesh, level, _, Maker) {
   const m = new Maker(mesh, level), f = new Frame(-2262.636, 1712.282, 0.8989, -0.4381), fine = level > 1, near = level > 2, N = f.back(0, -W), G = f.across(0, 0, -1), E = f.across(L, 0, 1), y = EAVE - 0.03;
@@ -99,12 +99,19 @@ export function stAgnesChurch(mesh, level, _, Maker) {
   corner(m, f, T.w, T.s, 1, -1, 7.9, T.ledge, SUNNY.tones, 5); corner(m, f, T.w, T.n, 1, 1, 7.9, T.ledge, WEST.tones, 6); corner(m, f, T.W, T.S, 1, -1, T.ledge + 0.1, T.eave - 0.05, SUNNY.tones, 7); corner(m, f, T.W, T.N, 1, 1, T.ledge + 0.1, T.eave - 0.05, WEST.tones, 8); corner(m, f, T.E, T.S, -1, -1, 15.2, T.eave - 0.05, SUNNY.tones, 9); corner(m, f, T.E, T.N, -1, 1, 15.2, T.eave - 0.05, WEST.tones, 10);
   tower(m, f, fine, near); porch(m, f, fine, near);
   blobs(m, G, [[-2.5, 13.55, 0.24], [-3.25, 12.75, 0.26], [-3.1, 11.55, 0.2], [-1.3, 10.6, 0.13], [-2.2, 11.9, 0.1], [-0.6, 11.2, 0.12]]); blobs(m, f, [[4.3, 11.6, 0.12], [0.5, 10.1, 0.14], [8.3, 12.1, 0.1]]);
-  graves(m, f); if (level >= 1) plant(mesh, own.gardens.stagneschurch, level);
+  graves(m, f); if (level > 1) stile(m); if (level >= 1) plant(mesh, own.gardens.stagneschurch, level);
 }
 
 // Large stones at a corner, long and short by turns; su, so: which way the walls run from it.
+// On the bank south-west of the churchyard, P353 and P1668: what is left of a stile, and a box on a post. Where they stand is good to about a metre.
+function stile(m) {
+  const bar = (p, q, r, hex) => m.mesh.bar(p, q, r, of('boards', hex), 4), u = [0.802, 0.597], P = (a, y, b = 0) => [-2286.4 + u[0] * a - u[1] * b, y, 1739.4 + u[1] * a + u[0] * b], g = 11.1;
+  bar(P(-0.62, g - 0.1), P(-0.68, g + 1.25), 0.05, 0x8a887c); bar(P(-0.2, g + 0.6), P(0.02, g + 1.95), 0.035, 0x8f8d80); bar(P(0.26, g + 0.5), P(0.12, g + 1.7), 0.045, 0x7f7d70); bar(P(0.08, g - 0.1), P(0.03, g + 2.0), 0.05, 0x87857a);
+  bar(P(-0.66, g + 1.02), P(-0.08, g + 1.32), 0.045, 0x99968a); bar(P(-0.05, g + 1.3), P(0.24, g + 1.34), 0.03, 0x5e3a2a);
+  bar([-2289.1, 10.2, 1734.55], [-2289.1, 10.95, 1734.55], 0.05, 0x5c5a50); const F = new Frame(-2289.28, 1734.6, u[0], u[1]); m.box(F, 0, 0.34, -0.26, 0, 10.9, 11.4, of('boards', 0x8d8b84), { under: true, back: true });
+}
 function corner(m, f, u, o, su, so, y0, y1, tones, seed) {
-  if (m.level < 3) return; for (let y = y0, i = 0; y < y1 - 0.12; i++) { const h = Math.min(y1 - y, 0.19 + 0.17 * chance(i * 3.3 + seed)), a = (i % 2 ? 0.28 : 0.56) + 0.12 * chance(i + seed), b = (i % 2 ? 0.52 : 0.26) + 0.12 * chance(i * 7 + seed), e = 0.03 + 0.012 * chance(i * 5 + seed), t = tones[Math.floor(chance(i * 9.1 + seed) * tones.length)], look = { layer: LAYER.concrete, color: t.map((v) => v * (0.78 + 0.24 * chance(i * 2 + seed))) };
+  if (m.level < 3) return; for (let y = y0, i = 0; y < y1 - 0.12; i++) { const h = Math.min(y1 - y, 0.19 + 0.17 * chance(i * 3.3 + seed)), a = (i % 2 ? 0.28 : 0.56) + 0.12 * chance(i + seed), b = (i % 2 ? 0.52 : 0.26) + 0.12 * chance(i * 7 + seed), e = 0.03 + 0.012 * chance(i * 5 + seed), t = tones[Math.floor(chance(i * 9.1 + seed) * tones.length)], look = { layer: LAYER.concrete, color: t.map((v) => v * (0.7 + 0.24 * chance(i * 2 + seed))) };
     const u1 = u - su * e, o1 = o - so * e; block(m, f, Math.min(u1, u + su * a), Math.max(u1, u + su * a), Math.min(o1, o + so * b), Math.max(o1, o + so * b), y + 0.006, y + h - 0.006, look, { c: 0.02, back: true }); y += h; }
 }
 
@@ -114,7 +121,7 @@ function tower(m, f, fine, near) {
   granite(m, G, { u0: T.n, u1: T.s, y0: LOW, top: [[T.n, T.ledge], [T.s, T.ledge]], holes: fine ? archHoles(w) : [{ u0: c - r, u1: c + r, y0: foot, y1: spring + r * 0.8, style: 'door', leaf: 'boards', paint: gloss(0x71808c), sill: false }] }, 'coursed', { ...bare, seed: 11 });
   granite(m, S, { u0: T.w, u1: 0, o: T.s, y0: LOW, top: [[T.w, T.ledge], [0, T.ledge]] }, 'coursed', { ...SUNNY, seed: 12 }); granite(m, N, { u0: 0, u1: -T.w, o: -T.n, y0: LOW, top: [[0, T.ledge], [-T.w, T.ledge]] }, 'coursed', { ...WEST, seed: 13 });
   // the ledge falls outward, a course of long stones
-  const up = T.ledge + 0.13, slope = (g, p, q, d) => m.flat(g, [p, q, d[0], d[1]], [0, 0.6, 1], DRESSED); slope(f, [T.w, T.s, T.ledge], [0, T.s, T.ledge], [[0, T.S, up], [T.W, T.S, up]]); m.flat(f, [[T.w, T.s, T.ledge], [T.w, T.n, T.ledge], [T.W, T.N, up], [T.W, T.S, up]], [-1, 0, 1], DRESSED); m.flat(f, [[T.w, T.n, T.ledge], [0, T.n, T.ledge], [0, T.N, up], [T.W, T.N, up]], [0, -1, 1], DRESSED);
+  const LEDGE = of('concrete', 0x7d786a), up = T.ledge + 0.13, slope = (g, p, q, d) => m.flat(g, [p, q, d[0], d[1]], [0, 0.6, 1], LEDGE); slope(f, [T.w, T.s, T.ledge], [0, T.s, T.ledge], [[0, T.S, up], [T.W, T.S, up]]); m.flat(f, [[T.w, T.s, T.ledge], [T.w, T.n, T.ledge], [T.W, T.N, up], [T.W, T.S, up]], [-1, 0, 1], LEDGE); m.flat(f, [[T.w, T.n, T.ledge], [0, T.n, T.ledge], [0, T.N, up], [T.W, T.N, up]], [0, -1, 1], LEDGE);
   // the bell stage, its east part standing in the roof
   const high = [[-9, T.eave - 0.05], [9, T.eave - 0.05]], cw = (T.S + T.N) / 2 + 0.09, cs = (T.W + T.E) / 2 + 0.045, y = 17.3, top = (a, b) => high.map(([, h], i) => [i ? b : a, h]), hs = (u) => (fine ? roundHoles(u, y) : []);
   const g = f.across(T.W, 0, -1), e = f.across(T.E, 0, 1), s = new Frame(...f.at(0, T.S, 0).filter((_, i) => i !== 1), ...f.t), n = f.back(0, T.N), lowE = 14.6;

@@ -126,8 +126,6 @@ const TENTS = [
 // Round the old lifeboat station, St Agnes, as P485 has them; the orange buoys from P1092. The big boat under netting, the tyres and the trestles are in made/lifeboatstation.js.
 const PERIGLIS = [
   { name: 'cloaked', x: -2275.1, z: 1680.9, turn: 0.245, y: 5.72, long: 4.3, dye: 0x8b8a84, size: 1, pale: 0.35 },
-  { name: 'inflatable', x: -2276.5, z: 1683.0, turn: 0.2, y: 5.62, long: 2.6, drab: 0xaeb2b8 },
-  { name: 'inflatable', x: -2275.0, z: 1679.1, turn: -0.29, y: 5.2, lean: 1.6, long: 2.6, drab: 0x5b5f66 },
   { name: 'upturned', x: -2269.9, z: 1677.2, turn: -0.35, long: 2.9, dye: 0xe6e6e2, pale: 0.35 },
   { name: 'cloaked', x: -2266.2, z: 1674.7, turn: -0.2, long: 4.3, dye: 0x4a6286, pale: 0.35 },
   { name: 'kayak', x: -2269.03, z: 1677.87, turn: -0.314, tint: 0xb03030, long: 3.4, pale: 0.35 },
