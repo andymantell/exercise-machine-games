@@ -96,5 +96,5 @@ export function laid({ u0, u1, y0, top, holes = [] }, { high = [0.13, 0.29], lon
 export function oldwall(m, f, wall, { tones, mortar, pale = 0.25, moss = 0, seed = 1, tint = null, ...how }) {
   const { u0, u1, y0, holes = [] } = wall, line = wall.top, top = typeof line === 'function' ? line : (u) => { for (let i = 1; i < line.length; i++) if (u <= line[i][0] + 1e-6) { const [a, p] = line[i - 1], [b, q] = line[i]; return p + ((q - p) * (u - a)) / (b - a || 1); } return line.at(-1)[1]; };
   m.wall(f, { ...wall, look: m.level > 1 ? mortar : { layer: LAYER.rubble, color: tones[0] } }); if (m.level < 2) return;
-  laid({ u0, u1, y0, top, holes }, { seed, ...how }).forEach((p, i) => hewn(m, f, p, { color: tones[Math.floor(chance(seed + i * 2.7) * tones.length)] }, { seed: seed + i * 1.13, pale: pale * 2 * chance(i * 4.3 + seed), moss, tint, cap: (u) => top(u) - 0.02 }));
+  laid({ u0, u1, y0, top, holes }, { seed, ...how }).forEach((p, i) => hewn(m, f, p, { color: tones[Math.floor(chance(seed + i * 2.7) * tones.length)] }, { seed: seed + i * 1.13, pale: pale * 2 * chance(i * 4.3 + seed), moss, tint, grow: 0.01, cap: (u) => top(u) - 0.02 }));
 }
