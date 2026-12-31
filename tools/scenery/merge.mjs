@@ -1,0 +1,38 @@
+// Brings main into a modelling branch and puts right by itself what two houses made at once always clash over: the files that are built (trees, hedges, paths, walls, ground, own.gen.js, rests.gen.js).
+// Usage: node tools/scenery/merge.mjs [BRANCH, origin/main if left out]. Commit your work first. If it names files it leaves to you, put those right, `git add` them, and run it again.
+import { execFileSync, spawnSync } from 'node:child_process';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { FILES, bytesOf, changed, difference, rowsOf } from './own.mjs';
+
+const root = fileURLToPath(new URL('../../', import.meta.url)), BASE = 'tools/scenery/base/', REST = 'src/scenery/made/rests.gen.js';
+const BUILT = [...FILES, 'cover.png', 'ground.webp'].map((n) => `public/scenery/${n}`).concat('src/scenery/made/own.gen.js', `${BASE}ground.sum`, REST);
+const git = (...a) => execFileSync('git', a, { cwd: root, maxBuffer: 1 << 28 }), words = (...a) => git(...a).toString().trim(), clashing = () => words('diff', '--name-only', '--diff-filter=U').split('\n').filter(Boolean);
+const run = (...a) => execFileSync('node', a, { cwd: root, stdio: ['ignore', 'pipe', 'inherit'] }).toString().trim().split('\n').at(-1);
+
+const merging = existsSync(words('rev-parse', '--path-format=absolute', '--git-path', 'MERGE_HEAD'));
+if (!merging) {
+  if (words('status', '--porcelain', '-uno')) { console.log('Commit your work first.'); process.exit(1); }
+  const other = process.argv[2] ?? 'origin/main'; if (other.startsWith('origin/')) git('fetch', 'origin', other.slice(7));
+  const r = spawnSync('git', ['merge', '--no-commit', '--no-ff', other], { cwd: root }); if (r.status && !clashing().length) { console.log(`${r.stdout}${r.stderr}`); process.exit(1); }
+  if (!existsSync(words('rev-parse', '--path-format=absolute', '--git-path', 'MERGE_HEAD'))) { console.log('Nothing new in', other); process.exit(0); }
+}
+const mine = [];
+for (const file of clashing()) {
+  const n = file.slice(BASE.length);
+  if (BUILT.includes(file)) git('checkout', '--theirs', '--', file); // built again below
+  else if (file.startsWith(BASE) && FILES.includes(n)) { // both changed what everything is built from: the rows of each
+    const [was, ours, theirs] = [1, 2, 3].map((k) => rowsOf(n, git('show', `:${k}:${file}`))), both = changed(theirs.rows, difference(was.rows, ours.rows)); writeFileSync(root + file, bytesOf(n, { ...theirs, rows: both.rows })); if (both.lost) console.log(`${file}: ${both.lost} rows that you took out or changed, they did too`);
+  } else { mine.push(file); continue; }
+  git('add', '--', file);
+}
+if (mine.length) { console.log(`Yours to put right, then git add and run this again:\n  ${mine.join('\n  ')}`); process.exit(1); }
+// Main changed the built files themselves, as was done before there was own/: what it changed goes into base/, which they are built from.
+const theirs = words('rev-parse', 'MERGE_HEAD'), was = words('merge-base', 'HEAD', 'MERGE_HEAD'), touched = (...p) => words('diff', '--name-only', was, theirs, '--', ...p).split('\n').filter(Boolean);
+if (!touched(BASE, 'tools/scenery/own/').length) for (const file of touched(...BUILT.slice(0, 6))) {
+  const n = file.split('/').at(-1), base = root + BASE + n, at = (c) => git('show', `${c}:${file}`);
+  if (FILES.includes(n)) { const now = rowsOf(n, readFileSync(base)), both = changed(now.rows, difference(rowsOf(n, at(was)).rows, rowsOf(n, at(theirs)).rows)); writeFileSync(base, bytesOf(n, { ...now, rows: both.rows })); if (both.lost) console.log(`${file}: ${both.lost} rows it took out are not in base/`); } else writeFileSync(base, at(theirs));
+  git('add', '--', BASE + n); console.log(`${file}: changed on main itself, taken into base/`);
+}
+console.log('own.mjs:', run('tools/scenery/own.mjs')); console.log('rest.mjs:', run('tools/close/rest.mjs'));
+git('add', '--', ...BUILT); git('commit', '--no-edit'); console.log(`Merged: ${words('log', '-1', '--format=%h %s')}. Now run the tests.`);

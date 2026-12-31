@@ -1,0 +1,2 @@
+# One line a place: when two branches each add theirs, git keeps both.
+src/scenery/made/index.js merge=union

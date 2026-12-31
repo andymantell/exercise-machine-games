@@ -4,7 +4,8 @@ import * as THREE from 'three';
 import { greenery, LEAFY } from '../app/air.js';
 import { groundTextures } from './ground.js';
 import { CloseLeaves } from './leaves.js';
-import gardens from './made/gardens.gen.js';
+import planted from './made/gardens.gen.js';
+import own from './made/own.gen.js';
 
 const CELL = 320;
 const rand = (n) => { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
@@ -196,7 +197,7 @@ export async function createPlants(ctx, load) {
     blocks.push({ levels, full, kind, at: full.boundingSphere, wide: key.split(',').map((v, i) => (i < 2 ? Math.floor(v / 5) : v)).join() });
   }
   // The bushes of the gardens made by hand (garden.js), which draws only a small dark middle for each close to: a block a garden. The Karma hotel's came with it in 1989.
-  const beds = Object.entries(gardens).map(([name, rows]) => [name, Array.isArray(rows[0]) ? rows.filter((r) => r[0] === 'bush') : []]).filter(([, rows]) => rows.length).map(([name, rows]) => ({
+  const beds = Object.entries({ ...planted, ...own.gardens }).map(([name, rows]) => [name, Array.isArray(rows[0]) ? rows.filter((r) => r[0] === 'bush') : []]).filter(([, rows]) => rows.length).map(([name, rows]) => ({
     name, kind: 2, at: new THREE.Box3().setFromPoints(rows.map((r) => new THREE.Vector3(r[1], r[3], r[2]))).getBoundingSphere(new THREE.Sphere()), full: {
       instanceMatrix: { array: new Float32Array(rows.flatMap(([, x, z, y, size, turn, lift]) => { const r = size * 0.78, c = Math.cos(turn), s = Math.sin(turn); return [r * c, 0, -r * s, 0, 0, size * 0.86, 0, 0, r * s, 0, r * c, 0, x, y + (lift ?? 0) - 0.12, z, 1]; })) },
       instanceColor: { array: new Float32Array(rows.flatMap((r) => { const v = 0.8 + 0.5 * rand(r[1]); return rand(r[2]) < 0.3 ? [0.095 * v, 0.125 * v, 0.05 * v] : [0.05 * v, 0.085 * v, 0.032 * v]; })) } } }));
