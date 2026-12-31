@@ -19,6 +19,12 @@ function worker() {
   return { ask: (what) => new Promise((ok, no) => { const id = ++next; waiting.set(id, { ok, no }); w.postMessage({ id, ...what }); }), get works() { return !!w; } };
 }
 
+// Several of them at once, for tools that wait for all of the ground and have no game to keep smooth (?shot).
+export function workers(n, make = worker) {
+  const all = Array.from({ length: n }, () => make()); let turn = 0;
+  return { n, ask: (what) => all[turn++ % n].ask(what), get works() { return all.every((w) => w.works); } };
+}
+
 export class CloseLand {
   // list: close.json. dir: where the files are. tall(): the picture's height in pixels.
   constructor({ list, dir, tall, group, finer = () => 1, maker = worker() }) {
@@ -46,7 +52,7 @@ export class CloseLand {
   begin(fov) { this.perMetre = this.tall() / (2 * Math.tan((fov * Math.PI) / 360)); this.wanted = []; }
 
   // Asks for what is missing, nearest first. Returns how many are still to come.
-  flush(most = AT_ONCE) {
+  flush(most = AT_ONCE * (this.maker.n ?? 1)) {
     this.wanted.sort((a, b) => a[0] - b[0]);
     for (const [, p, l, rocks] of this.wanted) {
       if (this.busy >= most) break;

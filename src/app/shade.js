@@ -94,6 +94,8 @@ export function makeShade(scene, env) {
   };
   return {
     lights,
+    // For stills: the next frame draws every map afresh, with what stands there by then. Otherwise a still can lack the shadows of what came in since the last look round.
+    again() { round.setScalar(Infinity); stale.fill(true); },
     // roots: the groups that hold what stands still. Call once a frame, after they have chosen what to show. whole: draw each map in one go, for stills.
     update(renderer, camera, roots, whole = false) {
       if (!renderer.shadowMap.enabled) return;
