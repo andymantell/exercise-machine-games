@@ -21,7 +21,7 @@ const same = (p) => p;
 export function block(m, f, u0, u1, o0, o1, y0, y1, look, { c = 0.004, back = false, way = same } = {}) {
   c = Math.min(c, (u1 - u0) * 0.3, (y1 - y0) * 0.3, (o1 - o0) * 0.6); if (!(c > 0)) return;
   const p = (u, o, y) => way([u, o, y]), q = (pts, out) => m.flat(f, pts.map((v) => p(...v)), out, look), a = u0 + c, b = u1 - c, d = y0 + c, e = y1 - c, g = o1 - c;
-  if (m.level < 3) { q([[u0, o1, y0], [u1, o1, y0], [u1, o1, y1], [u0, o1, y1]], [0, 1, 0]); for (const [s, x] of [[-1, u0], [1, u1]]) q([[x, o0, y0], [x, o1, y0], [x, o1, y1], [x, o0, y1]], [s, 0, 0]); if (m.level > 1) for (const [s, y] of [[-1, y0], [1, y1]]) q([[u0, o0, y], [u1, o0, y], [u1, o1, y], [u0, o1, y]], [0, 0, s]); return; } // from further off
+  if (m.level < 3) { q([[u0, o1, y0], [u1, o1, y0], [u1, o1, y1], [u0, o1, y1]], [0, 1, 0]); for (const [s, x] of [[-1, u0], [1, u1]]) q([[x, o0, y0], [x, o1, y0], [x, o1, y1], [x, o0, y1]], [s, 0, 0]); if (m.level > 1) for (const [s, y] of [[-1, y0], [1, y1]]) q([[u0, o0, y], [u1, o0, y], [u1, o1, y], [u0, o1, y]], [0, 0, s]); if (back) q([[u0, o0, y0], [u1, o0, y0], [u1, o0, y1], [u0, o0, y1]], [0, -1, 0]); return; } // from further off
   q([[a, o1, d], [b, o1, d], [b, o1, e], [a, o1, e]], [0, 1, 0]);
   q([[u0, o0, d], [u0, g, d], [u0, g, e], [u0, o0, e]], [-1, 0, 0]); q([[u1, o0, d], [u1, g, d], [u1, g, e], [u1, o0, e]], [1, 0, 0]);
   q([[a, o0, y1], [b, o0, y1], [b, g, y1], [a, g, y1]], [0, 0, 1]); q([[a, o0, y0], [b, o0, y0], [b, g, y0], [a, g, y0]], [0, 0, -1]);
