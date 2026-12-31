@@ -211,7 +211,6 @@ const level = (m, f, ring, y, look) => { const p = ring.map(([u, o]) => { const 
 
 function gardenFirst(m) { // before and behind Samphire and Starfish
   const f = terrace(); rowsOf(m, 'slates'); const low = { high: 0.95, wide: 1.2, tint: [0x5d6d3a, 0x6f7f48, 0x4d5c30, 0x7f8c55] }; hedge(m, f, [[14.4, -17.4], [9.7, -18.6], [5.3, -19.2], [2.6, -17.0], [1.6, -12.4]], 7.3, low); hedge(m, f, [[19.8, -13.8], [17.3, -15.6]], 7.1, low); hedge(m, f, [[13.9, -11.6], [16.2, -11.2]], 7.3, low); hedge(m, f, [[9.4, -15.0], [5.6, -15.2]], 7.3, { ...low, high: 0.7 });
-  const c = new Frame(...BEHIND); hedge(m, c, [[1.0, -13.4], [4.0, -13.2]], 6.9, low); hedge(m, c, [[5.6, -13.4], [8.2, -13.4]], 6.95, low);
   if (m.level < 2) return; for (const [a, b, o0, o1] of [[6.95, 14.0, 0.02, 7.6], [14.3, 17.2, 0.95, 7.6], [17.2, 21.5, 5.78, 8.2], [12.3, 13.4, -15.5, -6.8], [16.6, 17.8, -12.8, -6.8]]) paving(m, f, a, b, o0, o1, 7.29);
   screen(m, f, 7.0, 5.6, 8.2, 7.25, 8.65); screen(m, f, 14.35, 1.0, 5.4, 7.25, 8.75); screen(m, f, 21.62, 5.9, 8.6, 7.1, 8.6);
   steps(m, f, 8.4, 9.5, 11.2, 7.25, 15.4, 5.85); steps(m, f, 16.4, 17.5, 11.0, 7.22, 14.8, 5.85); shade(m, f, 11.4, 4.6, 7.29); parasol(m, f, 19.6, 7.4, 7.29, 9.6);
@@ -260,6 +259,16 @@ function gardenPink(m) { // Seapink's
   tubChair(m, f, 1.75, 2.9, 7.3, 0.6, 0.62); tubChair(m, f, 2.25, 1.6, 7.3, 2.4, 0.62); { const [x, , z] = f.at(2.2, 5.9, 0); m.mesh.lathe({ x, z, sides: m.level > 2 ? 16 : 7, rings: [[0.17, 7.3], [0.24, 7.62], [0.26, 7.63], [0.26, 7.7], [0.2, 7.69], [0.01, 7.66]], ...of('concrete', 0xa35f41) }); }
 }
 
+// The landward gardens of the row, Cowrie to Compass (P1018): a low granite wall between each two pairs, a clipped hedge between neighbours, brick underfoot, a round table and tub chairs at every door.
+function gardenBehind(m) {
+  const f = new Frame(...BEHIND), y = 7.08; rowsOf(m, 'landward'); for (const u of [4.35, 12.8]) hedge(m, f, [[u, -9.7], [u, -13.2]], y - 0.05, { high: 1.12, wide: 0.9 }); if (m.level < 1) return;
+  for (const [u, far, seed] of [[0.15, -13.4, 401], [8.5, -13.2, 411], [16.95, -19.6, 421]]) for (const way of [1, -1]) { flank(m, f, u + way * 0.19, way, { o0: far, o1: -9.3, y0: 6.6, y1: 8.05, look: STONES.look, stone: true, seed: seed + way }); if (way > 0) { m.box(f, u - 0.17, u + 0.17, far, -9.3, 7.95, 8.07, STONES.look, { back: true }); m.box(f, u - 0.2, u + 0.2, far - 0.06, far + 0.02, 6.6, 8.06, STONES.look, { back: true }); } }
+  // granite below the small windows, a slate sill along it
+  { const g = f.back(0, 0); for (const [a, b, seed] of [[0.36, 1.45, 431], [6.75, 8.28, 433], [8.72, 10.0, 435], [15.4, 16.74, 437]]) { const box = { u0: -b, u1: -a, y0: 6.7, top: [[-b, 8.0], [-a, 8.0]] }, q = f.at(0, -9.6, 0), h = new Frame(q[0], q[2], ...g.t); if (m.level > 1) granite(m, h, box, 'coursed', { ...STONES, seed }); else m.wall(h, { ...box, look: STONES.look }); m.box(h, -b, -a, -0.4, 0, 7.98, 8.0, STONES.look); m.box(h, -b - 0.04, -a + 0.04, -0.4, 0.06, 8.0, 8.07, of('concrete', 0xb5b0a6), { back: true, under: true }); } }
+  if (m.level < 2) return; paving(m, f, 0.36, 8.28, -13.5, -12.2, y); paving(m, f, 8.7, 16.75, -13.3, -12.2, y); for (const u of [4.35, 12.8]) post(m, f, u - 0.32, u + 0.32, -13.36, -13.26, y - 0.1, y + 1.1, 0xa08e78);
+  for (const [u, k] of [[2.5, 1], [7.0, -1], [11.3, 1], [15.4, -1]]) { const [x, , z] = f.at(u, -11.8, 0); m.mesh.lathe({ x, z, sides: m.level > 2 ? 20 : 9, rings: [[0.22, y], [0.05, y + 0.05], [0.05, y + 0.66], [0.52, y + 0.68], [0.52, y + 0.72], [0.01, y + 0.72]], ...of('concrete', 0xa39584) }); tubChair(m, f, u - 0.1 * k, -12.85, y, 0.2 * k); tubChair(m, f, u + 0.98 * k, -11.6, y, 1.4 * k); }
+}
+
 export const SEA_GARDEN_SLATE = {
   493958129: by(seapink, gardenPink),
   493958128: by(samphire, gardenFirst),
@@ -268,6 +277,6 @@ export const SEA_GARDEN_SLATE = {
   493958699: by(sunfish, gardenShore),
   493958701: by(row('cowrie')),
   493958702: by(row('cockle')),
-  493958703: by(row('gimble')),
+  493958703: by(row('gimble'), gardenBehind),
   493958704: by(row('compass')),
 };
