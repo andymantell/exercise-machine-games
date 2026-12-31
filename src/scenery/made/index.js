@@ -1,6 +1,7 @@
 // Buildings made by hand from photographs, by OpenStreetMap id: (mesh, level) => adds it. They stand in for what buildings.json gives by rule, except far off.
 import { BELL_ROCK } from './bellrock.js';
 import { BRYHER } from './bryher.js';
+import { DOLPHIN_HOUSE } from './dolphinhouse.js';
 import { FLYING_BOAT } from './flyingboat.js';
 import { HARBOUR_LIGHTS } from './harbourlights.js';
 import { SMUGGLERS_RIDE } from './smugglersride.js';
@@ -26,4 +27,4 @@ import { NEW_GRIMSBY } from './newgrimsby.js';
 import { PAR_BEACH } from './parbeach.js';
 import { WEST_FRONT } from './westfront.js';
 
-export const MADE = { 233546431: karma, ...TOWN_BEACH, ...HARBOUR_LIGHTS, ...SMUGGLERS_RIDE, ...WEST_FRONT, ...MIDDLE, ...NEW_GRIMSBY, ...FLYING_BOAT, ...PAR_BEACH, ...HARBOURSIDE, ...HUGH_STREET, ...HIGHER_TOWN, ...ST_MARYS, ...BRYHER, ...PAINTED_TERRACE, ...CLAREMONT, ...CLARENCE, ...CARRON_CHALET, ...PENNLYON, ...SEA_SPRAY, ...SPANISH_LEDGE, ...BELL_ROCK, ...OLD_TOWN, ...HONEYSUCKLE, ...BELMONT, ...AVOCA };
+export const MADE = { 233546431: karma, ...TOWN_BEACH, ...HARBOUR_LIGHTS, ...SMUGGLERS_RIDE, ...WEST_FRONT, ...MIDDLE, ...NEW_GRIMSBY, ...FLYING_BOAT, ...DOLPHIN_HOUSE, ...PAR_BEACH, ...HARBOURSIDE, ...HUGH_STREET, ...HIGHER_TOWN, ...ST_MARYS, ...BRYHER, ...PAINTED_TERRACE, ...CLAREMONT, ...CLARENCE, ...CARRON_CHALET, ...PENNLYON, ...SEA_SPRAY, ...SPANISH_LEDGE, ...BELL_ROCK, ...OLD_TOWN, ...HONEYSUCKLE, ...BELMONT, ...AVOCA };

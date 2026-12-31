@@ -192,9 +192,14 @@ photograph from Cruthers Hill (P226) and one from the sand (P224). Things lie to
 
 **The Flying Boat slip, New Grimsby** (`src/scenery/made/flyingboat.js`). The old seaplane slip with its brick yard, Colossus beside it, the wall of split trunks
 with steps to the beach, the granite blocks north of it and the green banks, off P1210, P1222, P1228 and P1563, whose cameras were solved together with the house. The slip
-and the yard are quays; its joints, cracks and weed are drawn on them close to. OpenStreetMap's outlines here lie some metres east of the laser survey and the photographs, so
+and the yard are quays; over the slip lies its own surface (`surface`), ridged as the tamping board left it, worn pale in two lanes, with damp streaks, rust below its iron rings, sand, wrack and weed. OpenStreetMap's outlines here lie some metres east of the laser survey and the photographs, so
 the survey's place is used. Judged: how far the slip runs on under water (at the same slope, to 1.1 m below mean sea level), the south side, the two flights of steps furthest
 south, each plant and small stone. The timber-clad houses either side are still plain.
+
+**Dolphin House, Tresco** (`src/scenery/made/dolphinhouse.js`). The granite house above New Grimsby with its porch, dormers, the rubble wing dated 2024, the white range behind, the terrace,
+drive, walls and garden, off P1201, P1202, P1203 and P1206, whose cameras were solved together with the house (mostly within 2 pixels; the survey agrees to about 0.2 m). The survey is older than the wing
+and the terrace, so `feet.js` cuts them into the hill, `trees_traced.json` takes the survey's trees off them and grows the wood on the hillside behind, and `walls.py` (`OPEN`) drops a wall it read off the back
+of the house. Judged: the back, the right-hand end, the rooms, the drive's way out to the lane, which plants stand where under the trees, and that the three steps from the terrace go up.
 
 **New Grimsby by hand** (`src/scenery/made/newgrimsby.js`). The terrace, the cottages, the shop, the quay cafe and its garden, and the
 houses either side, off seven photographs of 2011 (P159 to P165) lined up together. The sea wall is `src/scenery/seawall.js`: six-sided
