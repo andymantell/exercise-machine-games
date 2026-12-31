@@ -58,6 +58,7 @@ Look here for the nearest thing to what your photograph shows, and open only tha
 
 ## St Martin's
 
+- `daymark.js` (St Martin's Daymark and the ruins by it, drawn by landmarks.js: P1057, P1058, P1615, P1616, P30, P31): stones laid round a tower under paint (`curved`), a dry wall of thin stones whose top is broken off in steps (`broken`: a profile of heights, holes, both faces, ends and loose stones on top), a wall of very large squared stones laid out by their place in a photograph (`lay`; the stones are `boulder` with `square` and `rough`), a boulder made from its outline (`big`), flat stones round a foot (`paving`).
 - `karma.js`: The Karma St Martin's hotel at Lower Town. Its shape was solved from seven photographs at once with the ridges in the laser survey
 - `highertown.js`
 - `middletown.js` (old barns and sheds)

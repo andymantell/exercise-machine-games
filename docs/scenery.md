@@ -36,9 +36,10 @@ Made one at a time. Positions, plans and heights are off the LiDAR and OpenStree
 
 | Landmark | Published fact used | Note |
 |---|---|---|
-| St Martin's Daymark | 1683, about 11 m | drum, ledge, blunt cone and six bands measured off two aerial photographs of 28 June 2018; the ring of stones at its foot is by eye |
-| Trig pillar by it | | place measured on the same photographs, size **the standard pillar's**, 1936 (when the first were built) **assumed** |
-| Ruin and concrete slab by it | | plan and heights off the photographs and the LiDAR; no date found, so it always stands |
+| St Martin's Daymark | 1683, about 11 m | `made/daymark.js`: solved from six photographs with the laser survey; drum, ledge, blunt cone, bands, the walled-up doorway and the carved TE 1637 on its west side; the coursing on the other sides **judged** |
+| Trig pillar by it | | place measured, size **the standard pillar's**, 1936 (when the first were built) **assumed** |
+| Signal station's ruin and concrete slab by it | about 1804 to 1815 | walls, doorway, fireplace and stump measured off the same photographs and the survey; it always stands |
+| Smaller ruin south of it | | every stone of its south face off one photograph (P1058); how deep they go **judged** |
 | Bishop Rock | 1858, raised by 1887; 49 m; light 44 m above high water (Trinity House); helideck 1976 (Wikipedia) | before 1976 it has no helideck. The LiDAR only caught its foot |
 | Round Island | 1887, light 55 m above high water | |
 | St Agnes | first lit 1680 | top 48.8 m above sea by LiDAR |

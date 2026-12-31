@@ -9,6 +9,7 @@ import { addQuays, quaysOf } from '../src/scenery/quays.js';
 import { carver } from '../src/scilly/carve.js';
 import { addWall } from '../src/scenery/walls.js';
 import { CLOSE, DETAIL, FAR, LEAST, LIGHT, NEAR, PLAIN, Squares, WIDE } from '../src/scenery/squares.js';
+import { gap } from '../src/scenery/stream.js';
 import { MADE } from '../src/scenery/made/index.js';
 import { FEET } from '../src/scenery/made/feet.js';
 import { F as DOLPHIN } from '../src/scenery/made/dolphinhouse.js';
@@ -262,4 +263,12 @@ test('every wall and roof layer but greenhouse glass has a scanned surface, and 
   const { LIGHT } = await import('../src/scenery/scans.js'); for (const n of LIGHT) assert.ok(n in LAYER && facts[n], n);
   const py = readFileSync(new URL('../tools/scenery/light.py', import.meta.url), 'utf8'); assert.deepEqual([...py.match(/^LIGHT = \[(.*)\]/m)[1].matchAll(/'(\w+)'/g)].map((m) => m[1]), LIGHT, 'light.py and scans.js name the same rows');
   const { image } = makeTextures(32); assert.equal(image.depth, names.length); assert.deepEqual(Object.values(LAYER), names.map((_, i) => i));
+});
+
+test('what stands on a hill is as near to the eye beside it as by the shore', () => {
+  const at = { x: 0, z: 0, side: 62.5 }, eye = { x: -10, y: 48.6, z: 5 };
+  assert.ok(Math.abs(gap({ ...at, tops: [44, 60] }, eye) - 10) < 1e-9); assert.ok(gap({ ...at, tops: [0, 8] }, eye) > 40); // over it, not beside it
+  assert.ok(Math.abs(gap({ ...at, up: { tops: [44, 60] } }, eye) - 10) < 1e-9); // not built yet: the square it is in knows
+  const daymark = new Squares({ buildings: { buildings: [] }, quays: { quays: [] }, walls: { walls: [] } }).build({ kind: 'built', key: '67,-98', side: 62.5, level: 1, year: 2026 });
+  assert.ok(daymark.tops[0] > 40 && Math.abs(daymark.tops[1] - 60.1) < 0.2, `${daymark.tops}`);
 });
