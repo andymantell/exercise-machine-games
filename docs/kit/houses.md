@@ -55,6 +55,7 @@ Look here for the nearest thing to what your photograph shows, and open only tha
 - `ashvale.js` (rough granite, a clear glasshouse)
 - `carronchalet.js` (a boarded chalet whose end walls run out as leaning fins)
 - `parbeach.js`: Par Beach, St Martin's: round the boat sheds (which are modelled: ../close.js): two long sheds under corrugated roofs, and what lies about on the
+- `polreath.js` (Polreath, Higher Town) has a front of dark squared granite with flat-lidded dormers of slate and lead, a lean-to under a glass roof, a row of low sheds part slate part grey corrugated sheet, a boarded porch, a glasshouse on a stone wall with weatherboards over its door (`glasshouse`), ochre slabs (`paving`), and plants close to: `osteospermums`, `yellowAeonium` (tree aeoniums in flower), `feathery` (a tall tamarisk, in leaf or bare), `silverTree` (Leucadendron), `lemon` (a small tree in a pot) and a cabbage palm made of several crowns. `lump` is a shrub from afar, one shut dome at both the plain and the light level, so `gaps.mjs` finds no holes.
 
 ## Bryher
 
