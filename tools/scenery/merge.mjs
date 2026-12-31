@@ -1,7 +1,7 @@
 // Brings main into a modelling branch and puts right by itself what two houses made at once always clash over: the files that are built (trees, hedges, paths, walls, ground, own.gen.js, rests.gen.js).
 // Usage: node tools/scenery/merge.mjs [BRANCH, origin/main if left out]. Commit your work first. If it names files it leaves to you, put those right, `git add` them, and run it again.
 import { execFileSync, spawnSync } from 'node:child_process';
-import { existsSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { FILES, bytesOf, changed, difference, rowsOf } from './own.mjs';
 
@@ -27,5 +27,12 @@ for (const file of clashing()) {
   git('add', '--', file);
 }
 if (mine.length) { console.log(`Yours to put right, then git add and run this again:\n  ${mine.join('\n  ')}`); process.exit(1); }
+// Main changed the built files themselves, as was done before there was own/: what it changed goes into base/, which they are built from.
+const theirs = words('rev-parse', 'MERGE_HEAD'), was = words('merge-base', 'HEAD', 'MERGE_HEAD'), touched = (...p) => words('diff', '--name-only', was, theirs, '--', ...p).split('\n').filter(Boolean);
+if (!touched(BASE, 'tools/scenery/own/').length) for (const file of touched(...BUILT.slice(0, 6))) {
+  const n = file.split('/').at(-1), base = root + BASE + n, at = (c) => git('show', `${c}:${file}`);
+  if (FILES.includes(n)) { const now = rowsOf(n, readFileSync(base)), both = changed(now.rows, difference(rowsOf(n, at(was)).rows, rowsOf(n, at(theirs)).rows)); writeFileSync(base, bytesOf(n, { ...now, rows: both.rows })); if (both.lost) console.log(`${file}: ${both.lost} rows it took out are not in base/`); } else writeFileSync(base, at(theirs));
+  git('add', '--', BASE + n); console.log(`${file}: changed on main itself, taken into base/`);
+}
 console.log('own.mjs:', run('tools/scenery/own.mjs')); console.log('rest.mjs:', run('tools/close/rest.mjs'));
 git('add', '--', ...BUILT); git('commit', '--no-edit'); console.log(`Merged: ${words('log', '-1', '--format=%h %s')}. Now run the tests.`);
