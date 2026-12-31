@@ -2,7 +2,7 @@
 // How the parts fit together, and which folder is whose: docs/conventions.md.
 import * as THREE from 'three';
 import { makeEnv } from './app/env.js';
-import { Cameras, VIEWS } from './app/cameras.js';
+import { Cameras, VIEWS } from './race/cameras.js';
 import { bearingOf } from './app/grid.js';
 import { problemBox } from './app/problem.js';
 import { keepAddress } from './app/address.js';
@@ -16,12 +16,13 @@ import { createLyonesse } from './boats/lyonesse/launch.js';
 import { createAmbulance } from './boats/ambulance/launch.js';
 import { Course, TRAINING } from './race/courses.js';
 import { PacedCrew, fieldWatts, matchUp, seeded } from './race/field.js';
-import { dayWords, raceDay } from './race/when.js';
+import { dayWords, raceDay } from './sea/when.js';
 import { Race } from './race/race.js';
 import { Crews, GigRig, kitFor } from './race/crew.js';
 import { Marks } from './race/marks.js';
 import { createSpectators } from './race/spectators.js';
-import { hullColour, ordinal, raceMenu, raceStrip, resolve, resultHtml, seaOf, setLive } from './race/ui.js';
+import { hullColour, ordinal, raceMenu, raceStrip, resolve, resultHtml } from './race/ui.js';
+import { seaOf, setLive, weathers } from './sea/choice.js';
 import { ConnectPanel, driveMachine } from './trainers/index.js';
 import { Machine, bindControls } from './game/machine.js';
 import { WaterSound } from './game/sound.js';
@@ -31,7 +32,7 @@ import { sessionMenu, sessionPanel, summaryHtml, fmtTime } from './workout/ui.js
 import { MachineLog } from './workout/machine-log.js';
 import { Coach } from './workout/coach.js';
 import { Fly, where } from './debug/fly.js';
-import { Around } from './around/index.js';
+import { Around } from './explore/index.js';
 import { offerReload, outOfDate } from './app/newer.js';
 import { Detail } from './app/detail.js';
 import { Meter, createBench } from './debug/bench.js';
@@ -360,7 +361,7 @@ async function start() {
       fleet = moored.fleet; for (const b of fleet.race.boats) { scene.add(b.model); sea.addWake(b.hull); } scene.add(fleet.crews.group);
       cameras.last = null; $('#intro').hidden = false;
     },
-    weathers: () => [{ id: 'live', name: 'Live now' }, ...Object.entries(CONDITIONS).map(([id, c]) => ({ id, name: c.name }))],
+    weathers,
     world: { sea, heightAt: (x, z) => geography.heightAt(x, z),
       // One after another, as a ship still loading would otherwise turn up after she had been sent away.
       ships: (on) => { if (on !== berthed) { berthed = on; moving = moving.then(() => { const d = on ? day() : { year: 0 }; return Promise.all([scillonian.begin({ ...d, racing: false }), lyonesse.begin({ ...d, level: on ? sea.conditions.tide.level : 0 })]); }).catch((e) => console.error('the ships:', e)); } },

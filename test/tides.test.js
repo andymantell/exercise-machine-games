@@ -8,7 +8,7 @@ import { makeWaves, planWaves } from '../src/sea/waves.js';
 import { solveStream, streamLookup } from '../src/sea/stream.js';
 import { CONDITIONS } from '../src/sea/conditions.js';
 import { Heights } from '../src/scilly/heights.js';
-import { HIGHEST_EVER, LOWEST_EVER, levelAt, tideWords } from '../src/around/scenes.js';
+import { HIGHEST_EVER, LOWEST_EVER, levelAt, tideWords } from '../src/explore/scenes.js';
 import { lead } from '../src/scenery/risers.js';
 
 test('the tide scene runs from the lowest to the highest on record, and only up', () => {

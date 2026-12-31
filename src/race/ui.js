@@ -1,17 +1,14 @@
 // The race's own screens: choosing a race, the strip shown while racing, and the result.
-import { TIDES, conditionsFor } from './when.js';
+import { TIDES, conditionsFor } from '../sea/when.js';
+import { liveNow, seaOf, weathers } from '../sea/choice.js';
 import { BOATS, inService, liveryFor } from '../boats/catalogue.js';
 import { SCILLONIANS } from '../boats/scillonians/index.js';
 import { COURSES, courseById } from './courses.js';
 import { LEVELS, levelById } from './field.js';
-import { CONDITIONS, describe, seaFrom } from '../sea/index.js';
+import { CONDITIONS, describe } from '../sea/index.js';
 import { VISITORS } from '../scenery/lifeboat.js';
 
 const STORE = 'scilly-gigs.race', SAVED = 3; // saves before 2 knew no live sea, and those before 3 had one lifeboat out unless asked for more
-// The weather now: null while it is being asked for, false if it could not be had.
-let live = null;
-export const setLive = (c) => { live = c ?? false; };
-export const seaOf = (id) => (id === 'live' ? live || CONDITIONS.light : seaFrom(id) ?? CONDITIONS.light);
 const FIRST = 1963; // racing between the islands' gigs came back in the early 1960s (docs/races.md)
 const THIS_YEAR = new Date().getFullYear();
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -59,8 +56,8 @@ export function raceMenu(el, given = null) {
     $('.about').textContent = gig?.training ? gig.notes : gig ? [gig.built && `Built ${gig.built}`, gig.builder && `by ${gig.builder}`].filter(Boolean).join(' ') + (gig.island ? `. ${gig.island}.` : '') : '';
     $('.level').innerHTML = chips(LEVELS, levelById(c.level).id, 'level');
     $('.lvl').textContent = c.trueWatts ? 'Everyone rows on true watts: a club crew holds about 200 W each.' : levelById(c.level).blurb;
-    $('.sea').innerHTML = chips([{ id: 'live', name: 'Live now' }, ...Object.entries(CONDITIONS).map(([id, s]) => ({ id, name: s.name }))], c.sea, 'sea');
-    $('.now').textContent = c.sea !== 'live' ? '' : live ? describe(live) : live === null ? 'Asking the Met Office…' : 'The Met Office could not be reached, so it is a light breeze for now.';
+    $('.sea').innerHTML = chips(weathers(), c.sea, 'sea');
+    const live = liveNow(); $('.now').textContent = c.sea !== 'live' ? '' : live ? describe(live) : live === null ? 'Asking the Met Office…' : 'The Met Office could not be reached, so it is a light breeze for now.';
     $('.tides').innerHTML = chips(TIDES, c.tide, 'tide');
     $('.lifeboats').innerHTML = chips([{ id: 'all', name: 'All of them' }, { id: 'today', name: 'Today’s' }], c.lifeboats, 'lifeboats');
     const there = VISITORS.filter((b) => b.chance === 1);

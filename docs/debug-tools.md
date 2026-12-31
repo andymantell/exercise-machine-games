@@ -22,10 +22,10 @@ All need a keyboard. They are in every build.
 ## Just flying round
 
 **I just want to fly around!** on the start screen (Andy, 2026-12-29) puts the rowing away and leaves the flying, with a stick and Up and Down buttons
-on the screen for phones, and a menu on the left of scenes. Code: `src/around/`. C, R, L and P work there; F does not, as there is no boat to go back to.
+on the screen for phones, and a menu on the left of scenes. Code: `src/explore/`. C, R, L and P work there; F does not, as there is no boat to go back to.
 
-- A scene is one entry in `src/around/scenes.js`, which says what it must give. The menu, the play button and the slider come by themselves.
-- Under the scenes are the weather, the tide and the time of day (`src/around/weather.js`). The weathers are the start screen's. Each stays put when another
+- A scene is one entry in `src/explore/scenes.js`, which says what it must give. The menu, the play button and the slider come by themselves.
+- Under the scenes are the weather, the tide and the time of day (`src/explore/weather.js`). The weathers are the start screen's. Each stays put when another
   changes. A new weather takes some seconds to work out, and a dragged tide moves at once with its waves following. The day runs from midnight to midnight, night and all
   (sea.md, "Night"). The start screen has its own sea back afterwards.
 - Under them too are the histories of places (`docs/histories.md`); `story=the-forge` opens one.

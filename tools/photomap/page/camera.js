@@ -1,7 +1,7 @@
 // What a photo's file says of the camera, and the angles that lining a photo up needs.
 
 import { localTime, tideAt, tideFor } from '../../../src/scilly/tide.js';
-import { DATUM, words } from '../../../src/race/when.js';
+import { DATUM, words } from '../../../src/sea/when.js';
 
 const RAD = Math.PI / 180;
 // Latitude and longitude (WGS84) to game metres: a fit to the Ordnance Survey's own conversion, within 0.2 m anywhere in Scilly.

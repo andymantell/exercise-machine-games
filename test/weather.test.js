@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { HIGH, LOW, Weather, clock, light, minutes } from '../src/around/weather.js';
-import { raceDay } from '../src/race/when.js';
+import { HIGH, LOW, Weather, clock, light, minutes } from '../src/explore/weather.js';
+import { raceDay } from '../src/sea/when.js';
 import { CONDITIONS } from '../src/sea/conditions.js';
 
 const find = (id) => raceDay(CONDITIONS[id], { year: 2026, water: false }), tick = () => new Promise((r) => setTimeout(r, 0));

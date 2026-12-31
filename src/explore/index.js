@@ -1,7 +1,7 @@
 // "I just want to fly around!" (Andy, 2026-12-29): the rowing gets out of the way and there is only flying, with a menu of scenes on the left (scenes.js)
 // and controls on the screen, so that it works on a phone as well as with a keyboard and mouse.
 import { FASTEST, SLOWEST } from '../debug/fly.js';
-import { Histories } from '../explore/history.js';
+import { Histories } from './history.js';
 import { SCENES, tideWords } from './scenes.js';
 import { HIGH, LOW, Weather, clock } from './weather.js';
 import { inShort } from '../sea/index.js';

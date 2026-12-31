@@ -70,7 +70,7 @@ for 7 knots, 200 W for 6.2.
 ## Day, hour and tide
 
 By Andy's choice the tide is the real one at St Mary's as you play, height and stream, and the menu can hold it at low, mid
-or high water of a spring tide instead (`src/race/when.js`). "On the day" takes it from the race's own day and start time,
+or high water of a spring tide instead (`src/sea/when.js`). "On the day" takes it from the race's own day and start time,
 which the championship days do unless another is picked. The day and hour always set the sun. Left alone,
 a race takes its sea's own day, moved to the same day of the week this year, so the evening race stays on a
 Friday. The year of the gigs does not change it; a date picked with an older year does bring that year's tide. The championship days keep their real day, weather and tide.

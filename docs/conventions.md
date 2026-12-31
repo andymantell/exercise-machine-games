@@ -11,7 +11,7 @@ runs the frame. Each part starts as a placeholder that keeps to the contract bel
 | `src/boats/gigs/`, `ferries/`, `scillonians/` | the catalogue, one list per fleet; models in `public/models/<fleet>/` | "Boats" below |
 | `src/race/` | rowing, the cox, opponents, courses, results | |
 | `src/app/` | shared light and air, cameras, grid references | |
-| `src/around/` | flying round with no rowing, its on-screen controls and its scenes | `docs/debug-tools.md` "Just flying round"; a scene is one entry in `scenes.js` |
+| `src/explore/` | flying round with no rowing, its on-screen controls and its scenes | `docs/debug-tools.md` "Just flying round"; a scene is one entry in `scenes.js` |
 | `src/history/` | histories of buildings and places, plain data | `docs/histories.md`; a place is one file in `places/` |
 | `src/explore/` | what belongs to the explorer mode alone: so far the page and signs that show the histories | `docs/histories.md`; imports nothing from the rowing |
 | `src/debug/` | flying, comments and replies to them, for finding what needs fixing | `docs/debug-tools.md` |

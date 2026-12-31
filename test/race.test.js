@@ -9,7 +9,7 @@ import { createHull } from '../src/sea/hull.js';
 import { GIGS } from '../src/boats/gigs/index.js';
 import { Heights } from '../src/scilly/heights.js';
 import { fleetIn, resolve, trainingIn } from '../src/race/ui.js';
-import { LOWEST, conditionsFor, raceDay } from '../src/race/when.js';
+import { LOWEST, conditionsFor, raceDay } from '../src/sea/when.js';
 import { CONDITIONS } from '../src/sea/conditions.js';
 import { sunAt } from '../src/sea/sun.js';
 

@@ -6,7 +6,7 @@
 //   show(u)     puts it so, every frame; returns what to say: { big, small }
 //   close()     puts the world back, all but the sea: the menu's weather, tide and time come back by themselves (weather.js)
 // world: { sea, ships(on) }, and whatever else a scene comes to need from main.js.
-import { DATUM } from '../race/when.js';
+import { DATUM } from '../sea/when.js';
 
 // The lowest and highest the sea has stood at St Mary's by its tide gauge, which goes back to 1968 with a gap from about 1989 to 1994:
 // readings of the British Oceanographic Data Centre, in metres from mean sea level. It read 4 cm higher on 3 February 2014, but the Centre
