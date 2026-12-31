@@ -10,6 +10,8 @@ import { carver } from '../src/scilly/carve.js';
 import { addWall } from '../src/scenery/walls.js';
 import { CLOSE, DETAIL, FAR, LEAST, LIGHT, NEAR, PLAIN, Squares, WIDE } from '../src/scenery/squares.js';
 import { MADE } from '../src/scenery/made/index.js';
+import { FEET } from '../src/scenery/made/feet.js';
+import { F as DOLPHIN } from '../src/scenery/made/dolphinhouse.js';
 import { roofAt, roofFaces } from '../src/scenery/roofs.js';
 
 const file = JSON.parse(readFileSync(new URL('../public/scenery/buildings.json', import.meta.url)));
@@ -138,6 +140,17 @@ test('the Flying Boat slip runs from its brick yard down under the tide, and no 
   const inside = ([x, z], ring) => ring.reduce((c, [ax, az], i) => { const [bx, bz] = ring[(i + 1) % ring.length]; return az > z !== bz > z && x < ((bx - ax) * (z - az)) / (bz - az) + ax ? !c : c; }, false);
   const front = [[-1081, -4965], [-1068, -4968], [-1066, -4960], [-1082, -4919], [-1093, -4923]]; // from the wall of trunks back to the houses, as far south as the photographs show
   for (const ring of [slip, yard, front]) assert.deepEqual(trees.filter((t) => inside(t, ring)), []);
+});
+
+test('Dolphin House has its terrace, wing and drive clear of the survey\'s trees and walls, and the land cut away under them', () => {
+  const at = (u, o) => DOLPHIN.at(u, o, 0), inside = (x, z, ring) => ring.reduce((c, [ax, az], i) => { const [bx, bz] = ring[(i + 1) % ring.length]; return az > z !== bz > z && x < ((bx - ax) * (z - az)) / (bz - az) + ax ? !c : c; }, false);
+  const plots = [[[-15.5, -0.5], [-8, -5.8], [0, -5.8], [0, 1.4], [-15.5, 1.4]], [[8, -11], [8, -8.6], [15.6, -7], [22, -4], [22.8, -12], [18.8, -14.5], [18.6, -11.6]]].map((r) => r.map(([u, o]) => { const [x, , z] = at(u, o); return [x, z]; }));
+  const rows = new Int16Array(readFileSync(new URL('../public/scenery/trees.bin', import.meta.url)).buffer.slice(0)), { walls } = JSON.parse(readFileSync(new URL('../public/scenery/walls.json', import.meta.url)));
+  for (const ring of plots) {
+    for (let i = 0; i < rows.length; i += 6) assert.ok(!inside(rows[i] / 2, rows[i + 1] / 2, ring), `a tree at ${rows[i] / 2}, ${rows[i + 1] / 2}`);
+    for (const w of walls) for (let i = 6; i < w.length; i += 5) for (let k = 0; k <= 8; k++) { const x = (w[i - 5] + ((w[i] - w[i - 5]) * k) / 8) / 10, z = (w[i - 4] + ((w[i + 1] - w[i - 4]) * k) / 8) / 10; assert.ok(!inside(x, z, ring), `a wall at ${x}, ${z}`); }
+  }
+  for (const [u, o] of [[-4, -3], [-12, 0], [-9, 1], [14, -10], [20, -8]]) { const [x, , z] = at(u, o), foot = FEET.find((q) => inside(x, z, q.ring)); assert.ok(foot && foot.floor < 17.95 && foot.floor > 17.7, `${u}, ${o}`); }
 });
 
 test('every footpath is found from the ground beside it, and no cell has too many to look through', () => {

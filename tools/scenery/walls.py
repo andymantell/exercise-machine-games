@@ -26,6 +26,8 @@ MORE = [
 # Field walls read off photographs, as they are written: 0, then x, z, top, foot, width (decimetres) a post.
 READ = [[0, 14650, -61813, 54, 40, 6, 14690, -61797, 64, 48, 6, 14750, -61796, 69, 54, 6, 14810, -61796, 73, 58, 6]]  # up the side of Lower Town Quay's head, with the lifebuoy on it (P78)
 
+# Stretches the survey drew where there is none: (x0, z0, x1, z1) in decimetres; a wall is opened between the posts that fall inside.
+OPEN = [(-9265, -53560, -9055, -53315)]  # behind Dolphin House, Tresco, and across its drive: made/dolphinhouse.js builds its own (P1206)
 MODELLED = [(18955, -60530)]  # where a wall starts (dm) that stands as boulders in src/scenery/close.js: west of St Martin's campsite
 BY_HAND = ("w1329040092", "w1329040093", "w1329040094",  # the ruin by the Daymark: landmarks.js
            "w992434227", "w992434228",  # the garden of the Customs House: made/townbeach.js
@@ -142,5 +144,18 @@ for f in features["lines"]:
 for line in MORE:
     build(line, 1)
 walls = [w for w in walls if tuple(w[1:3]) not in MODELLED] + READ
+for box in OPEN:
+    x0, z0, x1, z1 = box
+    out = []
+    for w in walls:
+        posts, run = [w[i : i + 5] for i in range(1, len(w), 5)], []
+        for q in posts + [None]:
+            if q and not (x0 < q[0] < x1 and z0 < q[1] < z1):
+                run.append(q)
+            elif run:
+                if len(run) > 1 or len(posts) == 1:
+                    out.append([w[0]] + [v for r in run for v in r])
+                run = []
+    walls = out
 json.dump({"source": "Lines (c) OpenStreetMap contributors, ODbL. Heights: Environment Agency LiDAR, OGL v3.", "walls": walls}, open(OUT, "w"), separators=(",", ":"))
 print(len(walls), "walls,", count, "posts")
