@@ -194,7 +194,7 @@ photograph from Cruthers Hill (P226) and one from the sand (P224). Things lie to
 with steps to the beach, the granite blocks north of it and the green banks, off P1210, P1222, P1228 and P1563, whose cameras were solved together with the house. The slip
 and the yard are quays; over the slip lies its own surface (`surface`), ridged as the tamping board left it, worn pale in two lanes, with damp streaks, rust below its iron rings, sand, wrack and weed. OpenStreetMap's outlines here lie some metres east of the laser survey and the photographs, so
 the survey's place is used. Judged: how far the slip runs on under water (at the same slope, to 1.1 m below mean sea level), the south side, the two flights of steps furthest
-south, each plant and small stone. The timber-clad houses either side are still plain.
+south, each plant and small stone.
 
 **The Flying Boat houses** round the slip. `slipcottages.js`: the six of timber (Friendship, Fearless, Phoenix, Pegasus, Seaflower, Garland), one make in mirrored pairs with a valley of lead between them.
 `slipterrace.js`: the two rendered terraces (Flora and Sophie, Gem and Sunbeam), Endeavour, the clubhouse. `slipground.js`: the brick terrace with its teak tables, the yards behind, the thicket and cabbage palms.

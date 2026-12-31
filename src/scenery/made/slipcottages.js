@@ -65,7 +65,7 @@ function timberHouse(m, h) {
   const glass = (y0, y1) => [...[[-1.5, -0.8], [0.7, 1.4]].flatMap((r) => [pane(r, y0, y0 + 0.55), pane(r, y0 + 0.55, y1)]), { u0: -0.8, u1: 0.7, y0, y1, style: 'door', leaf: 'glazed', leaves: 2, paint: BLUE, frame: BLUE, sill: false, deep: 0.05, step: false, metal: STEEL }];
   boarded(m, f, { u0: -W + 0.2, u1: W - 0.2, o: -REC, y0: FOOT, top: [[-W + 0.2, under(W - 0.2)], [0, under(0)], [W - 0.2, under(W - 0.2)]], hex: SILVER, seed: 31 + h.L, holes: [...glass(5.5, 7.62), ...glass(8.17, 10.38)] });
   // the frame that stands before it: two posts, the balcony's edge, a tie across under the gable, a post up to the ridge beam
-  for (const [a, b] of [[-1.83, -1.61], [1.53, 1.74]]) { m.box(f, a, b, -FRONT - 0.21, -FRONT, 5.35, 10.6, post, { back: true }); }
+  const stout = m.level < 1 ? 0.025 : 0; for (const [a, b] of [[-1.83, -1.61], [1.53, 1.74]]) m.box(f, a - stout, b + stout, -FRONT - 0.21 - stout, -FRONT + stout, 5.35, 10.6, post, { back: true }); // a hand stouter from afar, where what is under 25 cm is left out
   m.box(f, -2.05, 2.05, -FRONT - 0.16, -FRONT + 0.04, 10.58, 10.83, pale, { under: true, back: true }); m.box(f, -2.7, 2.7, -FRONT - 0.18, -FRONT - 0.01, 7.97, 8.12, pale, { under: true, back: true }); m.box(f, -2.7, 2.7, -REC, -FRONT - 0.18, 8.05, 8.11, far, { under: true });
   if (fine) { for (const u of [-2.2, -1.1, 0, 1.1, 2.2]) m.box(f, u - 0.03, u + 0.03, -REC, -FRONT - 0.18, 7.93, 8.05, far, { under: true }); m.box(f, -0.11, 0.1, -FRONT - 0.2, -FRONT, 10.83, 12.5, post, { back: true }); m.box(f, -0.11, 0.1, -REC, 0.02, 12.32, 12.56, far, { under: true }); }
   // the roof and its boards: at each end two boards a side, one lapped over the other

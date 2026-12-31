@@ -44,8 +44,9 @@ const B = { at: [-35.867, -17.282], th: -0.244, L: 13.2, D: 8.2, R: 13.57, E: 10
 const A = { at: [-23.473, -23.682], th: -0.256, L: 13.6, D: 8.7, R: 13.41, E: 10.55, mid: 6.8, look: YELLOW, back: YELLOW, low: [[0.35, 2.35], [7.05, 9.0]], up: [[1.1, 2.65], [7.7, 9.2]], win: [[4.35, 5.2], [10.9, 11.75]], pipe: [6.45, 13.3] };
 
 function terrace(m, T, i) {
-  const { L, D, R, E, mid, look } = T, f = frameOf(T), [s0, s1] = i ? [mid, L - 0.05] : [0.05, mid], c = D / 2, k = (R - E) / (c - 0.2), fine = m.level > 1, near = m.level > 2, FOOT = 4.7, W0 = 0.2, W1 = D - 0.2, g = f.back(0, -W0).back(0, 0), Z = f.back(0, -W1), [u0, u1] = T.up[i], [l0, l1] = T.low[i], [w0, w1] = T.win[i];
-  m.wall(g, { u0: s0, u1: s1, y0: FOOT, top: [[s0, E], [s1, E]], look, holes: [french(u0, u1, 8.55, 10.42), french(l0, l1, 5.72, 7.75, 4), casement(w0, w1, 9.3, 10.42), casement(w0 + 0.05, w1 + 0.05, 6.85, 7.8)] });
+  const { L, D, R, E, mid, look } = T, f = frameOf(T), [s0, s1] = i ? [mid, L - 0.05] : [0.05, mid], c = D / 2, k = (R - E) / (c - 0.2), fine = m.level > 1, near = m.level > 2, FOOT = 4.7, TOP = m.level < 1 ? E : 10.42, W0 = 0.2, W1 = D - 0.2, g = f.back(0, -W0).back(0, 0), Z = f.back(0, -W1), [u0, u1] = T.up[i], [l0, l1] = T.low[i], [w0, w1] = T.win[i];
+  // (from afar the strip over the upper windows is too narrow to be drawn, so they reach the eave: TOP)
+  m.wall(g, { u0: s0, u1: s1, y0: FOOT, top: [[s0, E], [s1, E]], look, holes: [french(u0, u1, 8.55, TOP), french(l0, l1, 5.72, 7.75, 4), casement(w0, w1, 9.3, TOP), casement(w0 + 0.05, w1 + 0.05, 6.85, 7.8)] });
   { const G = i ? f.across(s1, 0, 1) : f.across(s0, 0, -1), p = i ? (d) => d : (d) => -d, line = [[p(W0), E], [p(c), R - 0.05], [p(W1), E]].sort((a, b) => a[0] - b[0]); m.wall(G, { u0: line[0][0], u1: line[2][0], y0: FOOT, top: line, look: i ? look : T.back, holes: i || T !== B ? [] : [turn(single(5.62, 6.2, 8.55, 9.85))] }); }
   // the back, with its windows; the wings hide the rest of it
   const rear = T === B ? (i ? [casement(11.35, 12.25, 8.95, 10.1)] : []) : (i ? [single(7.9, 8.5, 8.7, 10.0), single(9.3, 9.95, 8.95, 10.0)] : [casement(1.1, 2.0, 8.6, 10.0)]); m.wall(Z, { u0: -s1, u1: -s0, y0: FOOT, top: [[-s1, E], [-s0, E]], look: T.back, holes: rear.map((h) => turn(h)) });
@@ -74,7 +75,8 @@ function terrace(m, T, i) {
   // the balcony: a deck on a beam, boarded at both ends, on a wall of stone at the north and a post at the south; beside it a stone wall runs out between two gardens
   const b0 = l0 - 0.42, b1 = l0 + 2.72, out = 1.55, o = -W0, e = o + out;
   if (m.level > 0) {
-    m.box(f, b0, b1, o, e, 8.28, 8.42, GREYED, { under: true }); m.box(f, b0 - 0.1, b1 + 0.1, e - 0.2, e, 8.03, 8.28, OAK, { under: true, back: true });
+    if (m.level < 2) m.box(f, b0 - 0.1, b1 + 0.1, o, e, 8.03, 8.42, OAK, { under: true }); // from afar deck and beam are one, or both are too narrow to be drawn
+    else { m.box(f, b0, b1, o, e, 8.28, 8.42, GREYED, { under: true }); m.box(f, b0 - 0.1, b1 + 0.1, e - 0.2, e, 8.03, 8.28, OAK, { under: true, back: true }); }
     for (const s of [b0, b1]) m.box(f, s - 0.03, s + 0.03, o, e, 8.42, 9.5, GREYED, { back: true }); m.box(f, b0 - 0.35, b0 + 0.02, o, e - 0.05, FOOT, 8.03, STONE); m.box(f, b1 - 0.1, b1 + 0.1, e - 0.2, e, 5.0, 8.03, OAK, { back: true });
     m.box(f, b0 - 0.4, b0 - 0.02, e, e + 2.4, FOOT, 7.05, STONE); if (fine) { m.box(f, b0 - 0.44, b0 + 0.02, e, e + 2.44, 7.05, 7.13, CAP, { under: true }); m.box(f, l1 + 0.05, b1 + 0.02, o, o + 0.12, FOOT, 7.95, STONE); }
   }
