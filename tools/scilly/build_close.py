@@ -147,6 +147,8 @@ for line in EARTH:
     line = LineString([(x - X0, z - Z0) for x, z, *_ in line])
     stony &= ~(burn([line.buffer(-5, single_sided=True), line.buffer(1.6)]) & (h > 2.8))
 stony &= ~(burn([LineString([(x - X0, z - Z0) for x, z in line]).buffer(5) for line in BANKS]) & (h > 2.8))
+# Sand, by photographs, whatever the survey has (src/scilly/shores.js).
+stony &= ~burn([ring(s['clear']) for s in json.loads(open(f'{HERE}/../../src/scilly/shores.js').read().split('default ')[1].strip().rstrip(';'))])
 craggy = (h > -1) & (cover | weedy | (np.hypot(gx, gz) > STEEP))  # beds of weed on a beach are drawn frond by frond too
 del gx, gz, weedy
 os.makedirs(f'{OUT}/scilly/close', exist_ok=True)

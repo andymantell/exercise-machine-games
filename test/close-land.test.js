@@ -5,7 +5,7 @@ import { readFile } from 'node:fs/promises';
 import { Heights } from '../src/scilly/heights.js';
 import { LandMesh } from '../src/scilly/mesh.js';
 import { CloseLand } from '../src/scilly/close.js';
-import { BED, CAST, WEED, fitBlocks } from '../src/scilly/blocks.js';
+import { BED, CAST, MAT, WEED, fitBlocks } from '../src/scilly/blocks.js';
 import { carver } from '../src/scilly/carve.js';
 import { ROUND, SIDE, UNIT, buildClose, inner, letDown, lower, ready, unpackClose, widen } from '../src/scilly/close-build.js';
 
@@ -120,4 +120,11 @@ test('squares take the place of patches near the eye, one or the other, and are 
   for (const c of shown()) assert.equal(land.group.children.filter((m) => m.visible && m.position.x === c.position.x && m.position.z === c.position.z).length, 1, 'drawn twice');
   await at(-9000, 9000);
   assert.equal(land.group.children.filter((m) => m.name === 'close').length, 0);
+});
+
+test("beside Lower Town Quay the sand is clean to the north and green weed grows on the south side, as photographs have it", async () => {
+  const x0 = 5 * SIDE, z0 = -25 * SIDE, f = fitBlocks(await wide(45, 15), x0, z0), near = (part, x, z, r, only = () => true) => { let n = 0; for (let i = 0; i < part.at.length / 4; i++) if (Math.hypot(part.at[i * 4] / 100 + x0 - x, part.at[i * 4 + 1] / 100 + z0 - z) < r && only(part.look[i * 8 + 2])) n++; return n; }, green = (k) => k >= MAT && k < MAT + 10;
+  for (const [x, z] of [[1424, -6200.5], [1434, -6195], [1455, -6190]]) assert.equal(near(f.big, x, z, 2) + near(f.small, x, z, 2), 0, `a stone at ${x} ${z}`);
+  assert.ok(near(f.big, 1448.4, -6190.3, 0.5) === 1, 'the one boulder there');
+  assert.ok(near(f.weed, 1444, -6182, 2, green) > 150); assert.equal(near(f.weed, 1444, -6193, 2, green), 0);
 });
