@@ -90,7 +90,7 @@ export class Maker {
   // Glass and its frame, standing at o. Styles: cross (two lights with a bar across), pair, tall (one light with a bar), one, door, a number of
   // equal lights, or { split: where the uprights stand (0..1), vent: where each light has a bar (0..1 up, 0 for none), grid: [across, up] small panes }.
   window(f, o, { u0, u1, y0, y1, style = 'cross', frame = 0.065, look = LOOK.white, ...more }) {
-    if (style === 'door' && this.level > 1) { this.door(f, o, { u0, u1, y0, y1, kind: more.leaf, look: more.paint, step: more.step, panes: more.panes, pane: more.pane, lock: more.lock, plain: more.plain, boarded: more.boarded, straps: more.straps, leaves: more.leaves, metal: more.metal, ...(typeof frame === 'object' && { frame }) }); return; }
+    if (style === 'door' && this.level > 1) { this.door(f, o, { u0, u1, y0, y1, kind: more.leaf, look: more.paint, step: more.step, panes: more.panes, pane: more.pane, lock: more.lock, plain: more.plain, boarded: more.boarded, straps: more.straps, leaves: more.leaves, metal: more.metal, plate: more.plate, platelook: more.platelook, ...(typeof frame === 'object' && { frame }) }); return; }
     if (more.paint) look = more.paint;
     if (this.level > 2) { kit.window(this, f, o, { seed: paneSeed(u0, y0), ...more, u0, u1, y0, y1, style, frame, look }); return; }
     const own = typeof style === 'object', lights = own ? style.split.length + 1 : typeof style === 'number' ? style : { cross: 2, pair: 2, tall: 1, one: 1, door: 2 }[style], bar = style === 'cross' || style === 'tall' ? y0 + (y1 - y0) * 0.6 : 0;
