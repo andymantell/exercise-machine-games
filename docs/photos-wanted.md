@@ -68,7 +68,7 @@ Of all the land, 7% has a close photograph, 27% a fair one, 41% only a far one, 
 
 <!-- buildings -->
 Written by `tools/photomap/covers.py`, not by hand: worked out from where each lined-up photo was taken, for the 1641 buildings a boat can see.
-792 have a wall clear enough to read its windows, but 662 of those have a side in no photo; 353 show only colours, shape or roof; 496 are in none, though some of
+797 have a wall clear enough to read its windows, but 667 of those have a side in no photo; 348 show only colours, shape or roof; 496 are in none, though some of
 those had their colours read off the 360s.
 
 | Area | Buildings | In no photo | Colours or roof only | A wall clear | Of those, a side missing |
@@ -86,12 +86,12 @@ those had their colours read off the 360s.
 | The Town, Bryher | 58 | 12 | 7 | 39 | 38 |
 | Lower Town and Periglis, St Agnes | 20 | 12 | 0 | 8 | 8 |
 | Troy Town, St Agnes | 15 | 12 | 2 | 1 | 1 |
-| Higher Town Quay and Par Beach | 33 | 11 | 11 | 11 | 5 |
+| Higher Town Quay and Par Beach | 33 | 11 | 9 | 13 | 7 |
 | Middle Town, St Martin's | 40 | 11 | 7 | 22 | 21 |
 | Bryher church and the south | 41 | 10 | 20 | 11 | 11 |
 | Lighthouses, daymark and the empty islands | 22 | 7 | 5 | 10 | 6 |
 | Hugh Town, behind the fronts | 157 | 6 | 54 | 97 | 80 |
-| Higher Town, St Martin's | 89 | 5 | 62 | 22 | 21 |
+| Higher Town, St Martin's | 89 | 5 | 59 | 25 | 24 |
 | Lower Town, St Martin's | 37 | 5 | 13 | 19 | 18 |
 | The Pool and Hell Bay, Bryher | 38 | 5 | 5 | 28 | 27 |
 | New Grimsby | 61 | 4 | 6 | 51 | 36 |
