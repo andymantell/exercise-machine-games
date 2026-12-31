@@ -30,11 +30,12 @@ export function block(m, f, u0, u1, o0, o1, y0, y1, look, { c = 0.004, back = fa
   if (back) q([[u0, o0, d], [u0, o0, e], [a, o0, y1], [b, o0, y1], [u1, o0, e], [u1, o0, d], [b, o0, y0], [a, o0, y0]], [0, -1, 0]);
 }
 
+const NET = [0xaeb0aa, 0xbabcb5].map((c) => ({ layer: LAYER.render, color: lin(c) })); // lace as it looks through the glass
 const LEAN = (y1, out) => ([u, o, y]) => [u, o + (y1 - y) * out, y]; // hung at its top, y1, and pushed out
 const SWING = (u0, turn) => ([u, o, y]) => [u0 + (u - u0) * Math.cos(turn), o + Math.abs(u - u0) * Math.sin(turn), y]; // hinged at its side, u0
 
 // One light: a frame of `bar` round its glass, with small bars. all: the whole window, so that its curtains hang right across every light of it.
-function light(m, f, u0, u1, o, y0, y1, look, all, { bar = 0.045, thick = 0.04, grid = [1, 1], way = same, foot = 1.35 } = {}) {
+function light(m, f, u0, u1, o, y0, y1, look, all, { bar = 0.045, thick = 0.04, grid = [1, 1], way = same, foot = 1.35, net = false } = {}) {
   if (u1 - u0 < bar * 2.2 || y1 - y0 < bar * 2.5) return;
   const b = (a, z, p, q, t = thick, c = 0.004) => block(m, f, a, z, o, o + t, p, q, look, { way, c }), i = u0 + bar, j = u1 - bar, k = y0 + bar * foot, l = y1 - bar, w = 0.011;
   b(u0, i, y0, y1); b(j, u1, y0, y1); b(i, j, y0, k); b(i, j, l, y1);
@@ -42,6 +43,10 @@ function light(m, f, u0, u1, o, y0, y1, look, all, { bar = 0.045, thick = 0.04, 
   for (let n = 1; n < grid[1]; n++) { const c = k + ((l - k) * n) / grid[1]; b(i, j, c - w, c + w, thick * 0.8, 0.006); }
   const g = o + thick * 0.4, pts = [[i, g, k], [j, g, k], [j, g, l], [i, g, l]], at = new Map(pts.map((p) => [f.at(...way(p)).join(), [p[0] - all.u0, p[2] - all.y0]]));
   m.flat(f, pts.map(way), [0, 1, 0], { ...GLASS, seed: all.seed, face: [all.u1 - all.u0, all.y1 - all.y0], uv: (p) => at.get(p.join()) });
+  if (net && m.level > 1) { // a net curtain in folds, close behind the glass
+    const N = m.level > 2 ? 2 * Math.round((j - i) / 0.075) : 1, u = (k) => i + ((j - i) * k) / N, d = (k) => g + (k % 2 ? 0.009 : 0.003);
+    for (let q = 0; q < N; q++) m.flat(f, [[u(q), d(q), k], [u(q + 1), d(q + 1), k], [u(q + 1), d(q + 1), l], [u(q), d(q), l]], [0, 1, 0], NET[q % 2]);
+  }
 }
 
 // A window in the hole u0..u1, y0..y1, its back at o. style: as Maker.window has them. make: 'sash' or 'casement', or by its shape. ajar: whether one of its lights may stand open.
@@ -58,7 +63,7 @@ export function window(m, f, o, { u0, u1, y0, y1, style = 'cross', frame = 0.065
     const sash = make ? make === 'sash' : own ? !!style.grid && tall > wide * 1.25 : style === 'tall' || (n === 1 && tall > wide * 1.3) || (style === 'cross' && tall > wide * 1.7);
     if (sash) { // two sashes, the upper before the lower, with horns on its stiles
       const mid = low + tall * (style.vent?.[i] || 0.5), up = i === open ? 0.05 + chance(s + 5) * Math.min(0.22, tall * 0.2) : 0, g = [grid[0], Math.max(1, Math.round(grid[1] / 2))];
-      light(m, f, a, b, o - 0.035, low + up, mid + 0.02 + up, paint, all, { bar: 0.042, thick: 0.034, grid: g, foot: 1.7 }); light(m, f, a, b, o + 0.004, mid - 0.02, high, paint, all, { bar: 0.042, thick: 0.034, grid: g, foot: 0.9 });
+      light(m, f, a, b, o - 0.035, low + up, mid + 0.02 + up, paint, all, { bar: 0.042, thick: 0.034, grid: g, foot: 1.7, net: own && style.net }); light(m, f, a, b, o + 0.004, mid - 0.02, high, paint, all, { bar: 0.042, thick: 0.034, grid: g, foot: 0.9 });
       for (const u of [a, b - 0.034]) block(m, f, u, u + 0.034, o + 0.006, o + 0.034, mid - 0.075, mid - 0.018, paint, { c: 0.01 });
     } else if (vent) { // an opening light over a fixed one
       const mid = low + tall * vent; B(a, b, mid - w * 0.42, mid + w * 0.42, 0.058, -0.05);
@@ -186,6 +191,18 @@ export function glazing(m, f, o, { u0, u1, y0, top, at = [], rails = [], look = 
   }
 }
 
+// The glass wall of a garden room (P1457): tall fixed lights between posts at `at` (their middles), over a rail at `rail` a row of small lights hung at their heads. ajar: which of these
+// stand open. The glass is one window all along, so the room behind it is one room. head: the depth of the board over it all.
+export function lightWall(m, f, o, { u0, u1, y0, y1, at = [], rail, w = 0.075, look = PAINTS.white, vents = look, ajar = [], sill = 0.13, seed = 60 }) {
+  const all = { u0, u1, y0, y1, seed }, B = (a, b, p, q, h, t, l = look) => block(m, f, a, b, o + p, o + q, h, t, l, { c: 0.006 }), edge = [u0, ...at, u1], h = w / 2; B(u0 - 0.02, u1 + 0.02, -0.06, 0.09, y0 - sill, y0);
+  if (m.level < 2) { light(m, f, u0, u1, o - 0.02, y0, y1, look, all, { bar: w, thick: 0.05, grid: [Math.max(1, Math.round(edge.length / 2)), 1] }); return; }
+  for (const u of at) B(u - h, u + h, -0.06, 0.03, y0, y1); if (rail) B(u0, u1, -0.05, 0.022, rail - h, rail + h);
+  for (let i = 1; i < edge.length; i++) {
+    const a = edge[i - 1] + (i > 1 ? h : 0), b = edge[i] - (i < edge.length - 1 ? h : 0); light(m, f, a, b, o - 0.045, y0, rail ? rail - h : y1, look, all, { bar: 0.02, thick: 0.03 });
+    if (rail) light(m, f, a + 0.004, b - 0.004, o - 0.005, rail + h + 0.003, y1 - 0.003, vents, all, { bar: 0.045, thick: 0.035, way: ajar.includes(i - 1) ? LEAN(y1, 0.32) : same });
+  }
+}
+
 // The walls of a glazed porch: glass over a low wall, `dwarf` high, its front in `n` lights, its door in one side (`side`: 'left' or 'right', `from` out from the house) or none.
 function glassWalls(m, f, o, { u0, u1, y0, deep, high, rise, lean, wall, look, foot }, { dwarf = 0.6, n = 3, sides = 2, rails = [], gable = [], side = null, from = 0.06, wide = 0.82, tall = 1.98, leaf = 'glazed', panes, doorLook = look }) {
   const e = o + deep, y1 = y0 + high, low = y0 - foot, c = (u0 + u1) / 2, split = (a, b, k) => Array.from({ length: k - 1 }, (_, i) => a + ((b - a) * (i + 1)) / k), front = new f.constructor(f.at(0, e, 0)[0], f.at(0, e, 0)[2], ...f.t), up = lean ? [[u0, y1], [u1, y1]] : [[u0, y1], [c, y1 + rise], [u1, y1]];
@@ -258,4 +275,104 @@ export function porch(m, f, o, { over = 0.12, surround, frame, wide = 0.92, u0, 
   }
   ridge(m, g, a, b, 0, top + 0.07, fall, tile, { r: 0.1, long: 0.35 });
   if (!closed && !glazed) m.flat(f, [[u0, e - 0.01, y1], [u1, e - 0.01, y1], [c, e - 0.01, y1 + rise]], [0, 1, 0], look);
+}
+
+// Squared granite laid in courses, every block its own shade and a finger's breadth proud of the mortar: a wall of the kit with stones over it.
+// tones are the blocks' colours, high and long their least and greatest size; `low` the height the darker foot reaches; rag: how far a corner may stray, for stones only roughly squared;
+// vary: how unlike each other in shade; skin: the texture of their faces.
+const odd = (a, b) => { const t = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return t - Math.floor(t); };
+export function ashlar(m, f, wall, { tones, look: far, mortar, high = [0.24, 0.4], long = [0.35, 0.95], seed = 1, low = 0, joint = 0.011, rag = 0, vary = 0.24, skin = LAYER.concrete } = {}) {
+  if (m.level < 2) { m.wall(f, { ...wall, look: far }); return; }
+  m.wall(f, { ...wall, look: mortar });
+  const { u0, u1, o = 0, y0, top, holes = [] } = wall, roof = (u) => { for (let i = 1; i < top.length; i++) if (u <= top[i][0] + 1e-6) { const [a, p] = top[i - 1], [b, q] = top[i]; return p + ((q - p) * (u - a)) / (b - a || 1); } return top.at(-1)[1]; };
+  const most = Math.max(...top.map((t) => t[1])), J = joint, P = o + 0.012;
+  for (let y = y0, i = 0; y < most - 0.05; i++) {
+    const h = Math.min(high[0] + (high[1] - high[0]) * odd(i, seed), most - y);
+    for (let u = u0 - long[1] * odd(i, seed + 9), k = 0; u < u1 - 0.02; k++) {
+      const w = long[0] + (long[1] - long[0]) * odd(i * 31 + k, seed + 3), t = tones[Math.floor(odd(i * 17 + k, seed + 5) * tones.length)], shade = (0.98 - vary / 2 + vary * odd(i + k * 13, seed + 7)) * (y < low ? 0.62 : 1), look = { layer: skin, color: t.map((v) => v * shade) };
+      // what of the block is left beside the openings, and under a sloping head
+      let parts = [[Math.max(u0, u) + J, Math.min(u1, u + w) - J]]; u += w;
+      for (const q of holes) if (q.y0 < y + h - 0.03 && q.y1 > y + 0.03) parts = parts.flatMap(([a, b]) => (q.u1 <= a || q.u0 >= b ? [[a, b]] : [[a, q.u0], [q.u1, b]]));
+      for (const [a, b] of parts) {
+        const p = Math.min(y + h - J, roof(a) - 0.01), q = Math.min(y + h - J, roof(b) - 0.01); if (b - a < 0.05 || Math.max(p, q) < y + J + 0.03) continue;
+        const e = 0.02 * odd(k, i + seed), c = (v) => Math.max(y + J, v); // a corner knocked off here and there
+        if (!rag || b - a < 0.2) { m.flat(f, [[a, P, y + J], [b, P, y + J + e], [b, P, c(q)], [a, P, c(p - e)]], [0, 1, 0], look); continue; }
+        const r = (n) => rag * odd(k * 7 + n, i * 3 + seed + n), s = Math.min(0.09, (b - a) * 0.2), F = P + 0.012 * odd(k, i + 40); // eight sides, none quite true, and its face a little forward of its neighbour's
+        m.flat(f, [[a + s + r(9), F, y + J + r(1) * 0.4], [b - s - r(10), F, y + J + r(2) * 0.4], [b - r(3) * 0.4, F, y + J + rag * 0.4 + r(4) * 1.4 + 0.002], [b - r(5) * 0.4, F, c(q - r(6) * 1.6)], [b - s - r(11), F, c(q - r(7) * 0.4)], [a + s + r(12), F, c(p - r(8) * 0.4)], [a + r(13) * 0.4, F, c(p - r(14) * 1.6)], [a + r(15) * 0.4, F, y + J + r(16) * 1.6]], [0, 1, 0], look);
+      }
+    }
+    y += h;
+  }
+}
+
+// A line of [u, o] corners moved out by g, square to each stretch of it, its two ends kept on the wall they meet: for sills and cornices that run round something.
+export function outset(plan, g) {
+  const n = plan.slice(1).map(([u, o], i) => { const du = u - plan[i][0], d = o - plan[i][1], L = Math.hypot(du, d); return [-d / L, du / L]; });
+  return plan.map(([u, o], i) => {
+    if (i && i < plan.length - 1) { const [a, b] = [n[i - 1], n[i]], k = g / (1 + a[0] * b[0] + a[1] * b[1]); return [u + (a[0] + b[0]) * k, o + (a[1] + b[1]) * k]; }
+    const m = n[i ? i - 1 : 0]; return Math.abs(m[0]) < 0.01 ? [u, o + m[1] * g] : [u + g / m[0], o]; // where the moved stretch meets the wall's own line
+  });
+}
+
+// A moulding run round `plan`: its shape is a line of [out, y] from its foot to its top.
+export function moulding(m, f, plan, line, look) {
+  for (let i = 1; i < line.length; i++) {
+    const [g, y] = line[i - 1], [h, z] = line[i], A = outset(plan, g), B = outset(plan, h);
+    for (let k = 1; k < plan.length; k++) { const du = plan[k][0] - plan[k - 1][0], d = plan[k][1] - plan[k - 1][1], L = Math.hypot(du, d); m.flat(f, [[...A[k - 1], y], [...A[k], y], [...B[k], z], [...B[k - 1], z]], [(-d / L) * (z - y), (du / L) * (z - y), g - h], look); }
+  }
+}
+const lid = (m, f, plan, g, y, look, up = 1) => m.flat(f, outset(plan, g).map(([u, o]) => [u, o, y]), [0, 0, up], look);
+const CROWN = [[0.012, -0.25], [0.012, -0.16], [0.03, -0.155], [0.03, -0.105], [0.055, -0.1], [0.065, -0.075], [0.1, -0.045], [0.115, -0.03], [0.115, 0]]; // a cornice, down from its top
+function dentils(m, f, plan, g, y0, y1, look, { pitch = 0.062, out = 0.022 } = {}) { // a row of small square teeth under a cornice
+  const P = outset(plan, g);
+  for (let k = 1; k < P.length; k++) {
+    const [a, p] = P[k - 1], [b, q] = P[k], L = Math.hypot(b - a, q - p), t = [(b - a) / L, (q - p) / L], n = [-t[1], t[0]], N = Math.floor(L / pitch), at = (l, o, y) => [a + t[0] * l + n[0] * o, p + t[1] * l + n[1] * o, y];
+    for (let i = 0; i < N; i++) { const l = (L - N * pitch) / 2 + pitch * (i + 0.22), r = l + pitch * 0.56; m.flat(f, [at(l, out, y0), at(r, out, y0), at(r, out, y1), at(l, out, y1)], [...n, 0], look); m.flat(f, [at(l, 0, y0), at(r, 0, y0), at(r, out, y0), at(l, out, y0)], [0, 0, -1], look); for (const [e, s] of [[l, -1], [r, 1]]) m.flat(f, [at(e, 0, y0), at(e, out, y0), at(e, out, y1), at(e, 0, y1)], [t[0] * s, t[1] * s, 0], look); }
+  }
+}
+
+// A bay of sashes in painted timber, three sides of it, under a cornice with teeth and a flat lead top (P1371). u0..u1: where it meets the wall; it stands `deep` out and its sides slant
+// over `splay`. y0: the underside of its sill; y1: the top of its cornice, under the lead. style: the window of each side; ends: that of the two slanting ones.
+// foot: { y, look, in } a wall under it, or what it stands on; top: false where something stands on it. post, rail, head: the timber beside, under and over the glass.
+export function sashBay(m, f, o, { u0, u1, deep = 0.6, splay = 0.5, y0, y1, look = PAINTS.white, style = { split: [], grid: [2, 2] }, ends = style, post = 0.1, rail = 0.13, head = 0.3, foot = null, top = true, lead = LEAD, teeth = true }) {
+  const plan = [[u0, o], [u0 + splay, o + deep], [u1 - splay, o + deep], [u1, o]], fine = m.level > 1;
+  if (foot) { const P = outset(plan, -(foot.in ?? 0.04)); for (let k = 1; k < 4; k++) { const du = P[k][0] - P[k - 1][0], d = P[k][1] - P[k - 1][1]; m.flat(f, [[...P[k - 1], foot.y], [...P[k], foot.y], [...P[k], y0 + 0.01], [...P[k - 1], y0 + 0.01]], [-d, du, 0], foot.look); } }
+  for (let k = 1; k < 4; k++) {
+    const A = f.at(...plan[k - 1], 0), B = f.at(...plan[k], 0), g = new f.constructor(A[0], A[2], B[0] - A[0], B[2] - A[2]), L = Math.hypot(B[0] - A[0], B[2] - A[2]);
+    m.wall(g, { u0: 0, u1: L, o: 0, y0: y0 + 0.06, top: [[0, y1], [L, y1]], look, holes: [{ u0: post, u1: L - post, y0: y0 + 0.07 + rail, y1: y1 - head, deep: 0.035, sill: false, style: k === 2 ? style : ends, make: 'sash', paint: look, ajar: false }] });
+  }
+  if (fine) { lid(m, f, plan, 0.075, y0, look, -1); moulding(m, f, plan, [[0.075, y0], [0.075, y0 + 0.045], [0.02, y0 + 0.07], [0, y0 + 0.07]], look); moulding(m, f, plan, CROWN.map(([g, y]) => [g, y1 + y]), look); if (teeth) dentils(m, f, plan, 0.012, y1 - 0.215, y1 - 0.165, look); }
+  if (!top) { if (fine) lid(m, f, plan, 0.115, y1, look); return; }
+  if (fine) moulding(m, f, plan, [[0.1, y1], [0.135, y1], [0.135, y1 + 0.035]], lead); lid(m, f, plan, fine ? 0.135 : 0, y1 + 0.035, lead);
+}
+
+// A street door between pilasters, under a cornice (P1371): the leaf stands back between panelled sides, with a half-round light over it. u0, u1: its opening; y0: the leaf's foot;
+// y1: the leaf's head; pil: a pilaster's width, standing `out` from the wall; deep: how far back the leaf is; foot: where the pilasters stand; top: the cornice's top; plinth: the height of their blocks.
+export function streetDoor(m, f, o, { u0, u1, y0, y1, pil = 0.33, out = 0.2, deep = 0.18, foot = y0 - 0.3, top, plinth = 0.46, look = PAINTS.white, paint: leaf, kind = 'panel', knocker = true }) {
+  const e = o + out, b = o - deep, y2 = top - 0.2, B = (a, c, p, q, h, t, l = look, k = 0.006) => block(m, f, a, c, p, q, h, t, l, { c: k }), W = u1 - u0, fine = m.level > 1;
+  for (const [s, a] of [[-1, u0 - pil], [1, u1]]) {
+    const c = a + pil, w = pil * 0.09; B(a, c, o - 0.02, e + 0.025, foot, foot + plinth); B(a + w, c - w, o - 0.02, e, foot + plinth, y2, look, 0.012);
+    if (fine) { B(a + w - 0.012, c - w + 0.012, o - 0.02, e + 0.012, foot + plinth, foot + plinth + 0.035); for (const [lo, hi, g] of [[0.46, 0.41, 0.02], [0.41, 0.14, 0.055], [0.14, 0.05, 0.085], [0.05, 0, 0.11]]) B(a + w * 0.6, c - w * 0.6, o - 0.02, e + g, y2 - lo, y2 - hi, look, 0.012); } // the block that carries the cornice, stepping out
+    const x = s < 0 ? u0 + 0.004 : u1 - 0.004, side = (p, q, h, t, d) => m.flat(f, [[x - s * d, p, h], [x - s * d, q, h], [x - s * d, q, t], [x - s * d, p, t]], [-s, 0, 0], look); side(b, e, foot, y2, 0);
+    if (fine) for (const [lo, hi] of [[0.06, 0.24], [0.29, 0.6], [0.65, 0.96]]) { const h = y0 + (y1 - y0) * lo, t = y0 + (y1 - y0) * hi, p = b + 0.07, q = e - 0.05; const r = (p1, q1, h1, t1, d) => side(p1, q1, h1, t1, d); r(p, q, h, t, 0.001); for (const [i, j, k, l] of [[p, q, h, h + 0.02], [p, q, t - 0.02, t], [p, p + 0.02, h, t], [q - 0.02, q, h, t]]) block(m, f, Math.min(x, x - s * 0.003), Math.max(x, x - s * 0.003), i, j, k, l, look, { c: 0.001, back: true }); }
+  }
+  m.flat(f, [[u0, b, y2], [u1, b, y2], [u1, e, y2], [u0, e, y2]], [0, 0, -1], look); B(u0, u1, o, e - 0.04, y2 - 0.05, y2 + 0.02); // the head of the opening
+  // over the leaf: a board cut to a half round, and the glass behind it
+  const c = (u0 + u1) / 2, r = W / 2 - 0.075, base = y1 + 0.035, rise = Math.min(r * 0.95, y2 - 0.08 - base), n = m.level > 2 ? 14 : 6, at = (i) => { const t = Math.PI * (1 - i / n); return [c + r * Math.cos(t), base + rise * Math.sin(t)]; };
+  if (fine) {
+    for (let i = 0; i < n; i++) { const [p, h] = at(i), [q, t] = at(i + 1); m.flat(f, [[p, b, h], [q, b, t], [q, b, y2], [p, b, y2]], [0, 1, 0], look); m.flat(f, [[p, b, h], [q, b, t], [q, b - 0.05, t], [p, b - 0.05, h]], [c - (p + q) / 2, 0, base - (h + t) / 2], look); }
+    for (const [p, q] of [[u0, c - r], [c + r, u1]]) m.flat(f, [[p, b, base], [q, b, base], [q, b, y2], [p, b, y2]], [0, 1, 0], look); B(u0, u1, b - 0.05, b + 0.02, y1, base);
+    m.flat(f, Array.from({ length: n + 1 }, (_, i) => { const [p, h] = at(i); return [p, b - 0.04, h]; }), [0, 1, 0], { ...GLASS, seed: 3, face: [0.5, 1], uv: () => [0.25, 0.2] });
+  } else m.flat(f, [[u0, b, y1], [u1, b, y1], [u1, b, y2], [u0, b, y2]], [0, 1, 0], look);
+  m.door(f, b - 0.03, { u0, u1, y0, y1, kind, look: leaf, step: false, leaves: 1 });
+  if (knocker && m.level > 2) { const h = y0 + (y1 - y0) * 0.74; B(c - 0.025, c + 0.025, b, b + 0.03, h - 0.02, h + 0.07, BRASS, 0.012); m.mesh.bar(f.at(c - 0.03, b + 0.035, h + 0.02), f.at(c - 0.02, b + 0.04, h - 0.07), 0.008, BRASS, 5); m.mesh.bar(f.at(c + 0.03, b + 0.035, h + 0.02), f.at(c + 0.02, b + 0.04, h - 0.07), 0.008, BRASS, 5); m.mesh.bar(f.at(c - 0.022, b + 0.04, h - 0.07), f.at(c + 0.022, b + 0.04, h - 0.07), 0.012, BRASS, 5); }
+  // the cornice, broken forward over each pilaster, and its sheet of lead
+  const a = u0 - pil, d = u1 + pil, plan = [[a, o], [a, e + 0.03], [d, e + 0.03], [d, o]];
+  if (fine) { lid(m, f, plan, 0, y2, look, -1); moulding(m, f, plan, [[0, y2], [0.012, y2 + 0.03], [0.012, y2 + 0.07], [0.05, y2 + 0.09], [0.075, y2 + 0.13], [0.125, y2 + 0.155], [0.125, top]], look); lid(m, f, plan, 0.13, top, STONE); }
+  else m.box(f, a - 0.05, d + 0.05, o, e + 0.1, y2, top, look, { under: true });
+}
+
+// A flower tub: a tapering pot under a thick rim, its earth, `size` metres across the rim. Plants are put in it by whoever stands it there.
+export function tub(m, f, u, o, y, size = 0.42, look = CLAY[0]) {
+  const r = size / 2, h = size * 0.82; turned(m, f, u, o, [[r * 0.68, y], [r * 0.7, y + 0.01], [r * 0.9, y + h - size * 0.17], [r, y + h - size * 0.165], [r, y + h - 0.01], [r * 0.97, y + h], [r * 0.88, y + h]], look, { sides: m.level > 2 ? 18 : 8, hole: r * 0.88 });
 }
