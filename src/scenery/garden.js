@@ -57,6 +57,15 @@ const PLANTS = {
       m.blade([[p[0] - s[0] * w * 0.5, p[1] - s[1] * w * 0.5, p[2] - s[2] * w * 0.5], [p[0] + s[0] * w * 0.5, p[1] + s[1] * w * 0.5, p[2] + s[2] * w * 0.5], [p[0] + v[0] * w * 1.5, p[1] + v[1] * w * 1.5, p[2] + v[2] * w * 1.5]], unit(d[0], d[1] + 0.35, d[2]), look, [k * 0.7, k * 0.7, k * 1.25]);
     }
   },
+  // The clipped head of a small tree, `size` across, y at its middle: a ball of short dark leaves, paler where they catch the sky. Its stems are made by hand (P1398).
+  clipped(m, x, y, z, size, seed, fine) {
+    const R = size / 2, tint = [0x3c4d32, 0x4b5f3b, 0x2f4026, 0x60754b, 0x7a8e64].map(flat), n = fine ? Math.round(1300 * size * size) : 46, dark = { layer: LAYER.render, color: lin(0x121a0e) }, U = fine ? 10 : 6, V = fine ? 5 : 3, lump = (a, b) => 1 + 0.1 * Math.sin(a * 3 + seed) * Math.cos(b * 2) + 0.07 * Math.sin(a * 5 + b * 4 + seed * 2), at = (i, j, k) => { const a = ((i % U) / U) * 6.2832, b = -1.45 + (j / V) * 2.9, r = R * k * lump(a, b); return [x + Math.cos(a) * Math.cos(b) * r, y + Math.sin(b) * r * 0.85, z + Math.sin(a) * Math.cos(b) * r]; };
+    for (let j = 0; j < V; j++) for (let i = 0; i < U; i++) m.poly([at(i + 1, j, 0.5), at(i, j, 0.5), at(i, j + 1, 0.5), at(i + 1, j + 1, 0.5)], dark);
+    for (let i = 0; i < n; i++) {
+      const s = 1 - (2 * (i + 0.5)) / n, a = i * 2.39996, b = Math.asin(s), q = rand(seed + i * 1.7), r = R * lump(a, b) * (0.7 + 0.34 * Math.sqrt(q)), d = [Math.cos(a) * Math.cos(b), s, Math.sin(a) * Math.cos(b)], p = [x + d[0] * r, y + d[1] * r * 0.85, z + d[2] * r], t = rand(seed + i * 3) * 6.28, w = (fine ? 0.054 : 0.2) * (0.8 + 0.5 * q), k = (0.62 + 0.38 * s) * (0.7 + 0.45 * q), v = unit(d[0] + Math.cos(t) * 0.8, d[1] * 0.6 + 0.3 + 0.25 * s, d[2] + Math.sin(t) * 0.8), e = [Math.cos(t + 1.57) * w * 0.45, 0, Math.sin(t + 1.57) * w * 0.45];
+      m.blade([[p[0] - e[0], p[1], p[2] - e[2]], [p[0] + e[0], p[1], p[2] + e[2]], [p[0] + v[0] * w * 1.8, p[1] + v[1] * w * 1.8, p[2] + v[2] * w * 1.8]], unit(d[0], d[1] + 0.35, d[2]), tint[(i * 7) % (s > 0.2 ? 5 : 3)], [k * 0.75, k * 0.75, k * 1.2]);
+    }
+  },
   creeper(m, x, y, z, size, seed, fine) { PLANTS.bush(m, x, y, z, size * 1.7, seed, fine, [0x6f8a3a, 0x8a9a44, 0x5f7a34, 0xa08a48, 0x7d9a48].map(flat), 0.3); },
   gazania(m, x, y, z, size, seed, fine) { PLANTS.bush(m, x, y, z, size, seed, fine, [0x7a8a5a, 0xf0b020, 0x6a7a48, 0xf4c040, 0xeca01c].map(flat), 0.3, 1.8); },
   mesem(m, x, y, z, size, seed, fine) { PLANTS.bush(m, x, y, z, size, seed, fine, [0x5f7a40, 0xd77fb6, 0xc85098, 0xdd90c0].map(flat), 0.3, 1.8); },
@@ -94,6 +103,7 @@ const PLANTS = {
   },
   potato(m, x, y, z, size, seed, fine) { PLANTS.bush(m, x, y, z, size, seed, fine, [0x55803a, 0x648f42, 0x4a7034, 0x76984a].map(flat), 0.75, 1.6); },
   marigold(m, x, y, z, size, seed, fine) { PLANTS.bush(m, x, y, z, size, seed, fine, [0x5b7d3a, 0x5b7d3a, 0xf07a1c, 0x6a8a44].map(flat), 0.8, 1.2); },
+  euryops(m, x, y, z, size, seed, fine) { PLANTS.bush(m, x, y, z, size, seed, fine, [0x5b7440, 0xf2c21c, 0xe9b414, 0xf6cd36, 0x6d8448].map(flat), 0.8, fine ? 6 : 1.5); }, // a bush hidden under yellow daisies (P400, P1398)
   poker(m, x, y, z, size, seed, fine) { // red hot pokers over a tuft of straps
     PLANTS.agapanthus(m, x, y, z, size * 0.8, 0.31, false);
     for (let i = 0; i < (fine ? 4 : 2); i++) { const a = rand(seed + i) * 6.28, X = x + 0.3 * Math.cos(a), Z = z + 0.3 * Math.sin(a), h = y + size * (0.95 + 0.25 * rand(seed + i * 3)); m.bar([x, y, z], [X, h, Z], 0.012, STEM, 4); m.lathe({ x: X, z: Z, sides: fine ? 7 : 4, rings: [[0.02, h - 0.02], [0.05, h + 0.02], [0.045, h + 0.14]], ...flat(0xe8c440) }); m.lathe({ x: X, z: Z, sides: fine ? 7 : 4, rings: [[0.045, h + 0.14], [0.03, h + 0.24], [0.005, h + 0.28]], ...flat(0xe07a2c) }); }
@@ -104,9 +114,10 @@ const PLANTS = {
     for (let i = 0; i < n; i++) { const u = 0.1 + 0.88 * rand(seed + i), a = i * 2.39996 + seed, e = Math.sqrt(1 - u * u) * size * 0.8, c = Math.cos(a), s = Math.sin(a), p = [x + c * e, y - 0.12 + u * size * 0.9, z + s * e]; for (const [ax, az] of fine ? [[c, s], [-s, c]] : [[-s, c]]) m.blade([[p[0] - ax * w, p[1], p[2] - az * w], [p[0] + ax * w, p[1], p[2] + az * w], [p[0], p[1] - w * 3.2, p[2]]], unit(c, 0.6, s), looks[i % 3], [1.05, 1.05, 0.8]); }
   },
   // Hydrangea: a leafy bush under round heads of flower, pink going to violet on one plant (P1532). `size` as a bush's.
-  hydrangea(m, x, y, z, size, seed, fine) {
+  palehydrangea(m, x, y, z, size, seed, fine) { PLANTS.hydrangea(m, x, y, z, size, seed, fine, [0xd9b3c8, 0xc79bbd, 0xe2cfd2, 0xb79ac6, 0xd4c9c0], 26); if (fine) PLANTS.flecks(m, x, y, z, size * 0.86, seed, fine, [0x4f6a30, 0x5f7a3a, 0x43592a, 0x6d8748], 420, 0.045); }, // faded pinks over a coat of leaves (P400)
+  hydrangea(m, x, y, z, size, seed, fine, tint = [0xb0628a, 0x9a5c9c, 0xc07a94, 0x8468a8, 0xa8587c], many = 34) {
     PLANTS.bush(m, x, y, z, size, seed, fine, [0x4f6a30, 0x5f7a3a, 0x43592a].map(flat));
-    const heads = Math.round((fine ? 34 : 9) * size * size), looks = [0xb0628a, 0x9a5c9c, 0xc07a94, 0x8468a8, 0xa8587c].map(flat);
+    const heads = Math.round((fine ? many : 9) * size * size), looks = tint.map(flat);
     for (let h = 0; h < heads; h++) {
       const u = 0.15 + 0.82 * ((h + 0.5) / heads), a = h * 2.39996 + seed, e = Math.sqrt(1 - u * u) * size * 0.66, c = [x + Math.cos(a) * e, y + u * size * 0.76, z + Math.sin(a) * e], R = (fine ? 0.075 : 0.13) * (0.8 + 0.5 * rand(seed + h)), look = looks[Math.floor(rand(seed + h * 3) * 5)];
       for (let k = 0, n = fine ? 26 : 5; k < n; k++) { const v = 1 - (1.5 * (k + 0.5)) / n, b = k * 2.39996, s = Math.sqrt(1 - v * v), d = [Math.cos(b) * s, v, Math.sin(b) * s], w = R * (fine ? 0.36 : 0.8), p = c.map((q, i) => q + d[i] * R), t = [-d[2], 0, d[0]], l = Math.hypot(...t) || 1, r = t.map((q) => (q / l) * w), o = [d[1] * r[2] - d[2] * r[1], d[2] * r[0] - d[0] * r[2], d[0] * r[1] - d[1] * r[0]]; m.blade([[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([g, i]) => p.map((q, j) => q + r[j] * g * 0.7 + o[j] * i * 0.7)), d, look, [0.75, 0.85, 1.1, 1]); }

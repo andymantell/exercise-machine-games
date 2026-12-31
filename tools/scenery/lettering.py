@@ -31,6 +31,19 @@ SIGNS = {
     "pentland": ("PENTLAND", "tinos", 700, 0.86, 0.06, 0, 0),  # a cast plate by the door (P1371)
     "house": ("HOUSE", "tinos", 700, 0.86, 0.06, 0, 0),
     "sea spray": ("SEA SPRAY", "cabin", 500, 1.05, 0.12, 0.12, 0),  # a small slate-grey plate by the door (P1402)
+    "bell": ("BELL", "domine", 700, 1.0, 0.03, 0, 0),  # bronze letters on the wall, a roman with stout feet (P400, P1398)
+    "rock": ("ROCK", "domine", 700, 1.0, 0.03, 0, 0),
+    "rock hotel": ("HOTEL", "domine", 700, 1.0, 0.03, 0, 0),
+    "bell rock hotel": ("BELL ROCK HOTEL", "bebas-neue", 400, 1.0, 0.02, 0.08, 0.018),  # white on the blue board on the road wall (P1398), as are the next seven
+    "bell rock web": ("www.bellrockhotel.co.uk", "open-sans-condensed", 700, 1.0, 0.02, 0, 0),
+    "bell rock 1": ("\u2022 Relax & enjoy superb food", "open-sans-condensed", 700, 1.0, 0.02, 0.05, 0),
+    "bell rock 2": ("\u2022 Spacious waiter service restaurant", "open-sans-condensed", 700, 1.0, 0.02, 0.05, 0),
+    "bell rock 3": ("\u2022 Fully licensed bar lounge", "open-sans-condensed", 700, 1.0, 0.02, 0.05, 0),
+    "bell rock 4": ("\u2022 Indoor heated pool", "open-sans-condensed", 700, 1.0, 0.02, 0.05, 0),
+    "bell rock 5": ("\u2022 All rooms en-suite", "open-sans-condensed", 700, 1.0, 0.02, 0.05, 0),
+    "bell rock 6": ("ESTABLISHED FOR OVER 100 YEARS", "bebas-neue", 400, 1.0, 0.16, 0.2, 0),
+    "indoor": ("INDOOR", "rokkitt", 700, 0.92, 0.1, 0, 0),  # black on white, a slab serif (P1398)
+    "pool": ("POOL", "rokkitt", 700, 0.92, 0.1, 0, 0),
 }
 FINE = 0.012  # how far a curve may stray from its chords, in capitals
 
