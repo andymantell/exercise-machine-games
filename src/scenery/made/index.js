@@ -26,6 +26,7 @@ import { ST_MARYS } from './stmarys.js';
 import { PAINTED_TERRACE } from './paintedterrace.js';
 import { OLD_TOWN } from './oldtown.js';
 import { CARRON_CHALET } from './carronchalet.js';
+import { GREEN_CHALETS } from './greenchalets.js';
 import { CHY_CARN } from './chycarn.js';
 import { CHURCH_STREET } from './churchstreet.js';
 import { CLAREMONT } from './claremont.js';
@@ -41,6 +42,7 @@ import { HONEYSUCKLE } from './honeysuckle.js';
 import { SILVER_STREET } from './silverstreet.js';
 import { SPANISH_LEDGE } from './spanishledge.js';
 import { COASTGUARDS } from './coastguards.js';
+import { LOWER_STRAND } from './lowerstrand.js';
 import { TURKS_HEAD } from './turkshead.js';
 import { THE_FORGE } from './theforge.js';
 import { TOWN_BEACH } from './townbeach.js';
@@ -80,6 +82,7 @@ export const MADE = {
   ...CLAREMONT,
   ...CLARENCE,
   ...CARRON_CHALET,
+  ...GREEN_CHALETS,
   ...PEACEHAVEN,
   ...PENNLYON,
   ...SEA_SPRAY,
@@ -103,6 +106,7 @@ export const MADE = {
   ...ASHVALE,
   ...SILVER_STREET,
   ...GRENOFEN,
+  ...LOWER_STRAND,
   ...TURKS_HEAD,
   ...RED_ROOFS,
   ...SEA_GARDEN,
