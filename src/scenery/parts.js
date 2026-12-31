@@ -71,7 +71,7 @@ export class Maker {
   }
 
   opening(f, o, { u0, u1, y0, y1, style = 'cross', deep = 0.13, sill = true, lintel = null, surround = null, ...more }, look) { // surround: { look, w, sill }: a flat band of stone round it on every side, and a thicker stone under it
-    const back = o - (this.level < 1 ? Math.min(deep, 0.03) : deep); // from far off the sides of the hole are too narrow to be drawn, and a deep one would let a slanting look in behind the wall
+    const back = style && deep < this.mesh.least && this.level < 1 ? o : o - deep; // from afar its sides are too narrow to be drawn, and the glass set back would let the sky through beside it
     this.flat(f, [[u0, o, y0], [u0, back, y0], [u0, back, y1], [u0, o, y1]], [1, 0, 0], look);
     this.flat(f, [[u1, o, y0], [u1, back, y0], [u1, back, y1], [u1, o, y1]], [-1, 0, 0], look);
     this.flat(f, [[u0, o, y1], [u1, o, y1], [u1, back, y1], [u0, back, y1]], [0, 0, -1], look);

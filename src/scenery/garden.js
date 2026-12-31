@@ -8,6 +8,7 @@ import { leafy } from '../app/air.js';
 
 const flat = (hex) => { const c = lin(hex); return { layer: LAYER.render, color: c[1] > c[0] && c[1] > c[2] ? c.map((v, i) => v * leafy[i] * 1.15) : c }; }, WOOD = { layer: LAYER.boards, color: lin(0x4f3627) }, WHITE = flat(0xf4f3ee), STEM = flat(0x7c8f4a);
 const GREENS = [0x5d7434, 0x6c8038, 0x4c6630, 0x7d8a45, 0x566b3a].map(flat);
+const FERNS = [0x365722, 0x426529, 0x2e4c24, 0x4e7032, 0x28421f].map(flat);
 const rand = (n) => { const s = Math.sin(n * 12.9898 + 4.1) * 43758.5453; return s - Math.floor(s); };
 const unit = (x, y, z) => { const l = Math.hypot(x, y, z) || 1; return [x / l, y / l, z / l]; };
 
@@ -28,6 +29,20 @@ const PLANTS = {
     for (let i = 0; i < n; i++) {
       const q = rand(seed + i), a = i * 2.4 + q, r = 0.22 * size * Math.sqrt(i / n), warm = rand(seed + i * 3) ;
       strap(m, x + Math.cos(a) * r, y - 0.05, z + Math.sin(a) * r, a, { long: size * (0.75 + 0.45 * q), wide: (fine ? 0.075 : 0.14) * size * 0.75, lean: 0.12 + 0.75 * (i / n) + 0.15 * q, droop: 0.1 + 0.28 * rand(seed + i * 7), look: flat(tones[warm < 0.3 ? 0 : warm < 0.55 ? 1 : warm < 0.7 ? 2 : 3]), tip: 1.1 });
+    }
+  },
+  // A clump of bracken `size` high, its fronds arching out all round, each leaflet a blade that hangs a little (P1082).
+  fern(m, x, y, z, size, seed, fine) {
+    const small = size < 0.55, n = fine ? (small ? 6 : 8) : 3, pairs = fine ? (small ? 9 : 14) : 0;
+    for (let i = 0; i < n; i++) {
+      const q = rand(seed + i * 1.7), a = i * 2.4 + q * 1.3, c = Math.cos(a), s = Math.sin(a), long = size * (0.95 + 0.4 * q), look = FERNS[Math.floor(rand(seed + i * 5.1) * FERNS.length)], reach = 0.42 + 0.4 * rand(seed + i * 3.3);
+      const at = (k) => { const r = long * reach * k ** 1.5, h = long * (0.98 * k - 0.36 * k ** 2.6); return [x + c * r, y + h, z + s * r]; }, up = unit(c * 0.35, 0.9, s * 0.35);
+      if (!fine) { const p = at(0.35), t = at(1), w = size * 0.3; m.blade([p, [(p[0] + t[0]) / 2 - s * w, (p[1] + t[1]) / 2 + 0.05, (p[2] + t[2]) / 2 + c * w], t, [(p[0] + t[0]) / 2 + s * w, (p[1] + t[1]) / 2 + 0.05, (p[2] + t[2]) / 2 - c * w]], up, look, [0.4, 0.85, 1.1, 0.85]); continue; }
+      for (let k = 0; k < 3; k++) { const p = at(k / 3), t = at((k + 1) / 3), w = 0.006 * size; m.blade([[p[0] - s * w, p[1], p[2] + c * w], [p[0] + s * w, p[1], p[2] - c * w], [t[0] + s * w, t[1], t[2] - c * w], [t[0] - s * w, t[1], t[2] + c * w]], up, STEM, [0.5, 0.5, 0.8, 0.8]); }
+      for (let j = 0; j < pairs; j++) { // broadest a third of the way up, to nothing at the tip
+        const k = 0.3 + 0.7 * (j + 0.5) / pairs, b = at(k), e = at(Math.min(1, k + 0.05)), t = (k - 0.3) / 0.7, w = long * 0.24 * Math.min(1, 0.55 + t * 2.4) * (1 - t) ** 0.8 + 0.015, d = [e[0] - b[0], e[1] - b[1], e[2] - b[2]], shade = 0.62 + 0.5 * k + 0.16 * (rand(seed + i * 9 + j) - 0.5), droop = 0.2 + 0.25 * q;
+        for (const g of [1, -1]) { const tip = [b[0] - g * s * w + d[0] * 1.3, b[1] - w * droop + d[1], b[2] + g * c * w + d[2] * 1.3], mid = [b[0] - g * s * w * 0.12 + d[0] * 0.95, b[1] + d[1] * 0.95, b[2] + g * c * w * 0.12 + d[2] * 0.95], low = [b[0] - d[0] * 0.05, b[1] - d[1] * 0.05, b[2] - d[2] * 0.05]; m.blade([low, tip, mid], up, look, [shade * 0.7, shade * 1.15, shade]); }
+      }
     }
   },
   whiteagapanthus(m, x, y, z, size, seed, fine) { PLANTS.agapanthus(m, x, y, z, size, seed, fine, true); }, // the white kind (P1494)

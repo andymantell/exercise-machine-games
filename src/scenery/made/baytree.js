@@ -27,7 +27,7 @@ function house(m) {
     for (let i = 0, y = FOOT; y < 8.05; i++) { const h = 0.24 + 0.14 * chance(i * 3.1), w = 0.1 + 0.12 * chance(i * 7.7); block(m, f, -w, 0.02, -0.24, 0.012 * chance(i), y, Math.min(8.13, y + h) - 0.012, { layer: LAYER.concrete, color: STONES[(i * 5) % 9] }, { c: 0.03 }); y += h; }
   }
   // the white house next door: its gable of bare grey cement above these slates, and the broad stack on it
-  if (some) { const top = (o) => (o > -2.95 ? 10.42 + (-0.25 - o) * 0.86 : 12.74 + (o + 2.95) * 0.98); m.flat(f, [[0.006, -0.25, 8.6], [0.006, -5.6, 8.6], [0.006, -5.6, top(-5.6)], [0.006, -2.95, top(-2.95)], [0.006, -0.25, top(-0.25)]], [1, 0, 0], { ...CEMENT, whole: true }); m.box(f, -0.62, 0.02, -3.08, -1.4, 11.2, 13.45, CEMENT, { back: true }); m.box(f, -0.68, 0.08, -3.14, -1.34, 13.45, 13.57, CEMENT, { back: true, under: true }); }
+  { const top = (o) => (o > -2.95 ? 10.42 + (-0.25 - o) * 0.86 : 12.74 + (o + 2.95) * 0.98); m.flat(f, [[0.006, -0.25, 8.6], [0.006, -5.6, 8.6], [0.006, -5.6, top(-5.6)], [0.006, -2.95, top(-2.95)], [0.006, -0.25, top(-0.25)]], [1, 0, 0], { ...CEMENT, whole: true }); if (some) m.box(f, -0.62, 0.02, -3.08, -1.4, 11.2, 13.45, CEMENT, { back: true }); if (some) m.box(f, -0.68, 0.08, -3.14, -1.34, 13.45, 13.57, CEMENT, { back: true, under: true }); }
   // the gable, and the slates running down behind over the low room
   const R = f.across(L, 0, 1), Rx = (o) => { const p = f.at(L, o, 0); return (p[0] - R.x) * R.t[0] + (p[2] - R.z) * R.t[1]; }, slope = (o) => TOP - Math.abs(o - MID) * FALL, B1 = -5.2, gable = [[Rx(0), slope(0)], [Rx(MID), TOP], [Rx(B1), slope(B1)]].sort((a, b) => a[0] - b[0]);
   m.wall(R, { u0: gable[0][0], u1: gable[2][0], y0: FOOT, top: gable, look: GRANITE });
