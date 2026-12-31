@@ -123,6 +123,23 @@ const TENTS = [
   ['tentframe', 1908.6, -6047.2, 1.0, 0xe9dfc4, 0xe6e7e3, 0.9],
   ['windbreak', 1906.2, -6093.2, 1.2], ['windbreak', 1919.2, -6029.2, 1.5], ['windbreak', 1943.6, -6085.2, 0.1], ['campkit', 1949.0, -6128.8, 2.9], ['campkit', 1956.2, -6106.0, 2.4], ['campkit', 1959.6, -6096.4, 3.4], ['campkit', 1905.6, -6087.4, 0.7], ['campkit', 1919.4, -6032.4, 0.6], ['campkit', 1935.6, -6085.0, 1.2], ['campkit', 1914.4, -6084.2, 0.3], ['campkit', 1927.8, -6029.4, 2.6],
 ];
+// Round the old lifeboat station, St Agnes, as P485 has them; the orange buoys from P1092. The big boat under netting, the tyres and the trestles are in made/lifeboatstation.js.
+const PERIGLIS = [
+  { name: 'cloaked', x: -2275.1, z: 1680.9, turn: 0.245, y: 5.72, long: 4.3, dye: 0x8b8a84, size: 1, pale: 0.35 },
+  { name: 'inflatable', x: -2276.5, z: 1683.0, turn: 0.2, y: 5.62, long: 2.6, drab: 0xaeb2b8 },
+  { name: 'inflatable', x: -2275.0, z: 1679.1, turn: -0.29, y: 5.2, lean: 1.6, long: 2.6, drab: 0x5b5f66 },
+  { name: 'upturned', x: -2269.9, z: 1677.2, turn: -0.35, long: 2.9, dye: 0xe6e6e2, pale: 0.35 },
+  { name: 'cloaked', x: -2266.2, z: 1674.7, turn: -0.2, long: 4.3, dye: 0x4a6286, pale: 0.35 },
+  { name: 'kayak', x: -2269.03, z: 1677.87, turn: -0.314, tint: 0xb03030, long: 3.4, pale: 0.35 },
+  { name: 'pot', x: -2272.07, z: 1679.84, turn: 1.2, y: 5.73, size: 1 },
+  { name: 'pot', x: -2272.83, z: 1680.08, turn: 1.4, y: 5.71, size: 1 },
+  { name: 'pot', x: -2272.43, z: 1680.01, turn: 1.0, y: 6.12, size: 1 },
+  { name: 'coil', x: -2275.25, z: 1680.8, turn: 0.4, y: 6.03, size: 1.2 },
+  { name: 'coil', x: -2275.22, z: 1680.81, turn: 2.0, y: 6.1, size: 1 },
+  { name: 'buoy', x: -2271.12, z: 1686.94, turn: 0.5, y: 5.7, size: 1, tint: 0xe8502a, pale: 1 },
+  { name: 'buoy', x: -2271.5, z: 1687.38, turn: 2, y: 5.7, size: 0.9, tint: 0xd83a2a, pale: 1 },
+  { name: 'buoy', x: -2271.75, z: 1686.94, turn: 4, y: 5.7, size: 0.8, tint: 0xe8502a, pale: 1 },
+];
 export const pitched = (date) => { const d = (date ?? '').slice(5); return d >= '04-01' && d <= '09-30'; }; // the season is judged: about Easter to the end of September
 export const PLACES = [
   { name: 'hut', x: 3010.6, z: -5271.5, turn: Math.atan2(-2.6, 5), y: 5.5, long: 5.64 },
@@ -197,6 +214,7 @@ export const PLACES = [
   ...Object.entries(DEAD).map(([name, [x, z, turn]]) => ({ name, x, z, turn, grown: true, ...{ fergie: { y: 3.89, rise: 0.04, lean: -0.025 }, tealcart: { y: 3.7, rise: 0.058, lean: 0 }, redcart: { y: 2.98, rise: 0.15, lean: -0.03 } }[name] })),
   ...RANK.map(([whose, a, b, size], i) => { const [x, z, t] = DEAD[whose], c = Math.cos(t), k = Math.sin(t); return { name: 'tussock', x: x + c * a - k * b, z: z + k * a + c * b, turn: i * 2.4, long: 0, size, grown: true }; }),
   ...HEAPS.flatMap(heap),
+  ...PERIGLIS,
   ...TENTS.map(([name, x, z, turn, dye, trim, size = 1]) => ({ name, x, z, turn, size, flat: name === 'campkit' || name === 'windbreak' ? 0.8 : 1.6, summer: true, grown: true, ...(dye ? { dye, trim: trim || dye } : {}), pale: 0.3 })),
 ];
 const SEEN = 2500, SMALL = 350, REACH = 90, FINE = 1.3; // m: how far the light one is drawn, and of small gear; and the full one, at detail 1; the least detail that gets full ones at all

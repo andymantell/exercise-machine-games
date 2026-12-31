@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { addBuilding, addBuildings, COVERS, meshCells, unpack, WALLS } from '../src/scenery/buildings.js';
-import { addLandmarks, LANDMARKS } from '../src/scenery/landmarks.js';
+import { addLandmarks, addNearLandmarks, LANDMARKS } from '../src/scenery/landmarks.js';
 import { Mesh } from '../src/scenery/mesh.js';
 import { GRID, sortPaths } from '../src/scenery/paths.js';
 import { addQuays, quaysOf } from '../src/scenery/quays.js';
@@ -65,6 +65,15 @@ test('landmarks are where and as high as published', () => {
   }
   assert.ok(Math.abs(top(made('Halangy Down transmitter')) - (34.7 + 87.2)) < 0.5);
   assert.ok(Math.abs(top(made('Bishop Rock Lighthouse')) - 51) < 1.5);
+});
+
+test('a landmark made by hand stands where its far shape does, in few triangles from further off', () => {
+  const near = LANDMARKS.filter((l) => l.near); assert.ok(near.length);
+  for (const l of near) for (const level of [0, 0.5, 1, 2, 3]) {
+    const m = new Mesh(LEAST[level]), other = new Mesh(); addNearLandmarks(m, 2026, level, (x, z) => x === l.at[0] && z === l.at[1]); addNearLandmarks(other, 2026, level, () => false);
+    const n = m.index.length / 3; assert.ok(finite(m) && !other.index.length); assert.ok(n > 20 && n <= ({ 0.5: 1200, 1: 9000 }[level] ?? Infinity), `${l.name}: ${n} triangles at level ${level}`);
+    assert.ok(Math.abs(top(m) - top(made(l.name))) < 2, `${l.name} ${top(m)}`);
+  }
 });
 
 test('years leave out what was not there', () => {

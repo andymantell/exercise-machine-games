@@ -1,6 +1,8 @@
 // The buildings people steer by, made one at a time. Positions and heights are read off the 1 m survey (EA LiDAR), the
 // shapes from photographs; docs/scenery.md says what is published, measured or judged by eye.
 // Heights are metres above mean sea level. A turned frame `a` has u = x cos a + z sin a, v = -x sin a + z cos a.
+import { Maker } from './parts.js';
+import { stAgnesChurch as MADE_CHURCH } from './made/stagneschurch.js';
 import { addBuilding, COVERS, lin, WALLS } from './buildings.js';
 import { LAYER } from './textures.js';
 
@@ -289,7 +291,7 @@ function stMartinsChurch(m) {
   bellcote(m, a, 3049.7, -5507.4, 37, 41.2);
   cross(m, 3065.5 * Math.cos(a) + 5507.4 * Math.sin(a), 37.9, 3065.5 * Math.sin(a) - 5507.4 * Math.cos(a), a);
 }
-function stAgnesChurch(m) {
+function stAgnesChurch(m) { // from far off; closer to it is made/stagneschurch.js
   const a = -0.448, c = { a, foot: 7 };
   hall(m, { ...c, u: [-2781, -2767.5], v: [552.1, 562.8], eave: 13.1, ridge: 16.4, open: 4 });
   hall(m, { ...c, u: [-2783.8, -2780], v: [555.8, 559.6], eave: 17.1, roof: 0 });
@@ -391,7 +393,7 @@ export const LANDMARKS = [
   { name: "St Mary's Church", from: 1838, at: [652, -583], make: stMarysChurch },
   { name: "St Mary's Methodist Church", from: 1899, at: [548, -566], make: methodistChurch },
   { name: "St Martin's Church", from: 0, at: [2843, -5619], make: stMartinsChurch },
-  { name: 'St Agnes Church', from: 0, at: [-2259, 1705], make: stAgnesChurch },
+  { name: 'St Agnes Church', from: 0, at: [-2259, 1705], make: stAgnesChurch, near: MADE_CHURCH },
   { name: "St Nicholas's Church, Tresco", from: 1879, at: [-780, -5415], make: stNicholas },
   { name: "All Saints' Church, Bryher", from: 0, at: [-2008, -4909], make: allSaints },
   { name: 'Old Town Church', from: 0, at: [1110, -44], make: oldChurch },
@@ -402,5 +404,9 @@ export const LANDMARKS = [
 ];
 
 export function addLandmarks(cells, year) {
-  for (const l of LANDMARKS) if (year >= l.from) l.make(cells.at(...l.at), year);
+  for (const l of LANDMARKS) if (year >= l.from) { const m = cells.at(...l.at); if (!l.near) l.make(m, year); }
+}
+// Those made by hand from photographs, `near`, are drawn anew for each level of detail: `make` far off, `near` closer to. here: (x, z) => whether it is in the square being built.
+export function addNearLandmarks(mesh, year, level, here) {
+  for (const l of LANDMARKS) if (l.near && year >= l.from && here(...l.at)) level > 0 ? l.near(mesh, level, null, Maker) : l.make(mesh, year);
 }

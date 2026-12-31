@@ -44,7 +44,8 @@ h = ground = read(DTM)
 top = read(DSM)
 h = np.where(rock & (top - h < 4) & ~leaves(cover, top - h), np.maximum(h, top), h)  # the ground model shaves boulders off; the surface has them
 BLOCKHOUSE = [(-271.6, -5467.5), (-263, -5471.7), (-260.9, -5465), (-264.6, -5459.6), (-268.3, -5457.2), (-271.2, -5461)]  # on its crag: landmarks.js
-quay = burn([q["ring"] for q in json.load(open(f"{OUT}/quays.json"))["quays"]], 7) | burn([BLOCKHOUSE])
+SLIP = [(-2338.4, 1656), (-2332.9, 1657.9), (-2325.1, 1662.5), (-2316.7, 1667.2), (-2309.5, 1671.3), (-2302.9, 1675), (-2297.2, 1677.8), (-2290.6, 1680.3), (-2281, 1680.4), (-2271, 1677.9), (-2268, 1686), (-2272, 1690), (-2284, 1690.5), (-2290.8, 1688.8), (-2297, 1685.2), (-2303.5, 1681.6), (-2311, 1677.6), (-2322.5, 1671.4), (-2331, 1666.4), (-2339, 1662.2)]  # the old lifeboat slip at Periglis, St Agnes: src/scilly/shores.js
+quay = burn([q["ring"] for q in json.load(open(f"{OUT}/quays.json"))["quays"]], 7) | burn([BLOCKHOUSE, SLIP])
 # Nor by a house: what stands proud there is sheds, steps, walls and boats (P25 shows none of the stones that came out on Town Beach).
 house = burn([[(b[3] / 10 + x / 10, b[4] / 10 + z / 10) for x, z in zip(b[11][::2], b[11][1::2])] for b in json.load(open(f"{OUT}/buildings.json"))["buildings"]], 4)
 bare = rasterize([(LineString([(x - X0, z - Z0) for x, z in r["line"]]).buffer(r["wide"]), 1) for r in json.load(open(f"{here}/bare.json"))["rings"]], rock.shape, dtype="u1") > 0

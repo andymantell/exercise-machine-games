@@ -39,7 +39,23 @@ Each picture below is 2.4 m of wall or roof. The sheet's light is harsher than t
 
     pantiles(m, f, { u0, u1, top: [TOP, R], foot: [EAVE, front(EAVE)], grown: lichen({ ridge: 0.9, all: 0.2, left: 0.3, long: L }), seed: 11 })
 
-`all` is how much everywhere, `ridge` along the top, `left` and `right` at the ends. The lichen still shows from further off, as squares of colour. Slates with lichen: a cover's `stain` in `kit-house.js`; clay tiles with a roll: `rolltiles`.
+`all` is how much everywhere, `ridge` along the top, `left` and `right` at the ends. The lichen still shows from further off, as squares of colour. Slates: below; from further off only, a cover's `stain` in `kit-house.js`; clay tiles with a roll: `rolltiles`.
+
+## Slates, one by one
+
+| `slated`, `grown: () => 0.02` | `lichen({ ridge: 0.7, all: 0.2, left: 0.6 })` |
+|---|---|
+| ![](pictures/slates.jpg) | ![](pictures/slates-gold.jpg) |
+
+    slated(m, f, { left: () => -0.1, right: () => L + 0.1, top: [MID, TOP], foot: [0.23, EAVE], grown: lichen({ ridge: 0.6, all: 0.05, left: 0.4, long: L }), wide: 0.29, gauge: 0.205 })
+
+`left` and `right` say where the slope's sides are so many metres down it, so a hip or a pyramid is the same call (the tower of St Agnes Church, `stagneschurch.js`). `slate` and `growth` are the colours. It draws the slope only: ridge, gutter and verges are yours. About 100 triangles a square metre close to.
+
+## Rock armour
+
+![](pictures/armour.jpg)
+
+`armour(mesh, level, { crest, foot, size, looks })` in `src/scenery/armour.js` tips angular quarried boulders between two lines along a shore (Periglis, St Agnes); `splitStone` is one of them.
 
 ## Old wood
 
