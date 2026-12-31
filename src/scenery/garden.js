@@ -151,6 +151,19 @@ const PLANTS = {
     PLANTS.bush(m, x, y, z, size, seed, fine, [0x3a4c26, 0x46592b, 0x31421f, 0x546a34].map(flat)); if (!fine) return;
     const looks = [0x4c6430, 0x3c5028, 0x5d7838, 0x465a2c].map(flat); for (let i = 0, n = Math.round(420 * size * size); i < n; i++) { const u = (i + 0.5) / n, a = i * 2.39996 + seed, e = Math.sqrt(1 - u * u * 0.9), c = Math.cos(a), s = Math.sin(a), r = e * size * 0.6; strap(m, x + c * r, y - 0.05 + u * size * 0.7, z + s * r, a, { long: size * (0.1 + 0.1 * rand(seed + i)), wide: 0.024, lean: 0.1 + 0.8 * e * rand(seed + i * 3), droop: 0, look: looks[i % 4], bits: 1 }); }
   },
+  // The berries of a cotoneaster, orange and red, laid over a bush at the same place (P1506). Lavender out of flower: grey-green spikes on a low mound.
+  berries(m, x, y, z, size, seed, fine) { PLANTS.flecks(m, x, y, z, size, seed, fine, [0x96301a, 0xad4422, 0x7f2412, 0xa8532a], 1500, 0.0095); },
+  lavender(m, x, y, z, size, seed, fine) {
+    PLANTS.bush(m, x, y, z, size, seed, fine, [0x5b6650, 0x6a7560, 0x4a5542, 0x77826c].map(flat)); if (!fine) return;
+    const looks = [0x6d7a66, 0x5c6956, 0x7f8a78, 0x6a6470].map(flat); for (let i = 0, n = Math.round(330 * size * size); i < n; i++) { const u = (i + 0.5) / n, a = i * 2.39996 + seed, e = Math.sqrt(1 - u * u * 0.9), c = Math.cos(a), s = Math.sin(a), r = e * size * 0.58; strap(m, x + c * r, y - 0.05 + u * size * 0.66, z + s * r, a, { long: size * (0.2 + 0.2 * rand(seed + i)), wide: 0.014, lean: 0.05 + 0.6 * e * rand(seed + i * 3), droop: 0, look: looks[i % 4], bits: 1 }); }
+  },
+  // The loose head of a small tree, seen right through: pink blossom among young leaves, and copper leaves just out (both P1490). Set several of different sizes on the ends of its boughs.
+  blossom(m, x, y, z, size, seed, fine) { PLANTS.cloud(m, x, y, z, size, seed, fine, [0xd9a3a8, 0xc98a90, 0xe3bcb8, 0xa86a62, 0x7f8a4c, 0xcf9a9c]); },
+  copperleaf(m, x, y, z, size, seed, fine) { PLANTS.cloud(m, x, y, z, size, seed, fine, [0x8a5a34, 0x9a6a3a, 0x74502e, 0x8f7a3e, 0x6f6a36]); },
+  cloud(m, x, y, z, size, seed, fine, tint) { // leaves and flowers all through a ball `size` across its half, not only on its skin
+    const looks = tint.map(flat), n = Math.round((fine ? 620 : 26) * size * size), w = fine ? 0.045 : 0.2;
+    for (let i = 0; i < n; i++) { const r = size * (0.35 + 0.65 * Math.sqrt(rand(seed + i))), h = 2 * rand(seed + i * 3) - 1, a = i * 2.39996, e = Math.sqrt(1 - h * h), p = [x + Math.cos(a) * e * r, y + size * 0.35 + h * r * 0.7, z + Math.sin(a) * e * r], t = rand(seed + i * 7) * 6.28, s = [Math.cos(t), 0.3 * Math.sin(t * 2), Math.sin(t)], v = [-s[2] * 0.6, 0.7, s[0] * 0.6], q = (g, k) => p.map((c, j) => c + s[j] * g * w + v[j] * k * w); m.blade([q(-1, 0), q(0, -1), q(1, 0), q(0, 1)], unit(Math.cos(a) * e, 0.6 + h * 0.4, Math.sin(a) * e), looks[i % looks.length]); }
+  },
   // Hebe or its like: a close round shrub of small grey-green leaves (P1402).
   hebe(m, x, y, z, size, seed, fine) { PLANTS.bush(m, x, y, z, size, seed, fine, [0x5f7342, 0x50643a, 0x728552, 0x445632].map(flat)); if (fine) PLANTS.flecks(m, x, y, z, size * 0.84, seed, fine, [0x667a46, 0x55693c, 0x7a8d58, 0x475a34], 2300, 0.027); },
   // The flower heads of a cabbage palm gone over: a brown cloud of fine twigs (P1412).
