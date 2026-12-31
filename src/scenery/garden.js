@@ -181,8 +181,21 @@ const PLANTS = {
   stonecrop(m, x, y, z, size, seed, fine) { PLANTS.flecks(m, x, y, z, size, seed, fine, [0x5f6a38, 0x77804a, 0x4c5a30, 0x6b5a40, 0x68743c], 900, 0.016); }, // (P1393)
   // A tall evergreen shrub of broad shining leaves (P1413).
   laurel(m, x, y, z, size, seed, fine) { PLANTS.bush(m, x, y, z, size, seed, fine, [0x35502a, 0x3f5c2f, 0x2f4726].map(flat)); if (fine) PLANTS.flecks(m, x, y, z, size * 0.94, seed, fine, [0x385224, 0x43602a, 0x2e4520, 0x587238, 0x344d23], 480, 0.056); },
+  // Red valerian: grey-green leaves up slender stems, each ending in a loose head of small deep pink flowers (P980).
+  valerian(m, x, y, z, size, seed, fine) {
+    const leaf = [0x5b7446, 0x6d8652, 0x4d643b, 0x7a9260].map(flat), pink = [0x86204c, 0x9c3466, 0x72183e, 0xb0527e].map(flat), n = Math.round((fine ? 52 : 7) * size); if (fine) PLANTS.bush(m, x, y, z, size * 0.6, seed, fine, leaf);
+    for (let i = 0; i < n; i++) {
+      const q = rand(seed + i * 3), a = i * 2.39996 + seed, k0 = Math.sqrt((i + 0.5) / n), r = 0.5 * size * k0, h = size * (0.5 + 0.34 * q) * (1.05 - 0.55 * k0 * k0), c = Math.cos(a), s = Math.sin(a), at = (t) => [x + c * r * (0.55 + 0.6 * t * t), y + h * t, z + s * r * (0.55 + 0.6 * t * t)];
+      if (fine) m.bar(at(0.3), at(1), 0.003, leaf[1], 3);
+      for (let k = 0; k < (fine ? 9 : 3); k++) { const t = fine ? 0.1 + 0.095 * k : 0.2 + 0.25 * k, p = at(t), b = k * 1.9 + a, l = (fine ? 0.1 : 0.2) * (1.2 - 0.5 * t) * (0.6 + 0.5 * size), w = l * 0.27, C = Math.cos(b), S = Math.sin(b), d = 0.55 + 0.5 * t; m.blade([p, [p[0] + C * l * 0.5 - S * w, p[1] + l * 0.22, p[2] + S * l * 0.5 + C * w], [p[0] + C * l, p[1] + l * 0.1, p[2] + S * l], [p[0] + C * l * 0.5 + S * w, p[1] + l * 0.22, p[2] + S * l * 0.5 - C * w]], unit(C * 0.4 + c * 0.3, 0.8, S * 0.4 + s * 0.3), leaf[(i + k) % 4], [0.6 * d, d, 1.15 * d, d]); }
+      if (q > 0.2) for (let k = 0, top = at(1); k < (fine ? 13 : 1); k++) { const b = k * 2.39996, t = k / 13, e = fine ? 0.04 * Math.sqrt(1 - t * t) : 0, w = fine ? 0.016 : 0.06, p = [top[0] + Math.cos(b) * e, top[1] - 0.01 + 0.05 * t, top[2] + Math.sin(b) * e]; m.blade([[p[0] - w, p[1], p[2]], [p[0], p[1] + w * 0.8, p[2] - w], [p[0] + w, p[1], p[2]], [p[0], p[1] - w * 0.5, p[2] + w]], unit(Math.cos(b) * 0.6, 0.8, Math.sin(b) * 0.6), pink[(i * 3 + k) % 4]); }
+    }
+  },
+  // A grey-green evergreen with small stiff leaves, as the coast's hedges are of (P980).
+  olearia(m, x, y, z, size, seed, fine) { PLANTS.bush(m, x, y, z, size, seed, fine, [0x3c4a2c, 0x465535, 0x33412a].map(flat)); if (fine) PLANTS.flecks(m, x, y, z, size * 0.95, seed, fine, [0x5b6f42, 0x6f8355, 0x4b5f36, 0x8a9a70, 0x647a4a], 950, 0.036); },
   // Heathers and other low growth going over: olive leaves with brown ends among them (P1413).
   heathery(m, x, y, z, size, seed, fine) { PLANTS.bush(m, x, y, z, size * 0.95, seed, fine, [0x4a5228, 0x39451f, 0x5a5c2c, 0x4a4426].map(flat)); if (fine) PLANTS.flecks(m, x, y, z, size * 0.95, seed, fine, [0x66702f, 0x4f5c28, 0x7d7a3a, 0x6b4f30, 0x586a2c], 620, 0.036); },
+  deadheath(m, x, y, z, size, seed, fine) { PLANTS.bush(m, x, y, z, size * 0.95, seed, fine, [0x5a4c3c, 0x4b3f33, 0x6a5a46].map(flat)); if (fine) PLANTS.flecks(m, x, y, z, size, seed, fine, [0x75654f, 0x86745c, 0x5e5040, 0x938268, 0x6a6a42], 1000, 0.024); }, // a cushion that has died back, grey-brown (P1517)
   leafy(m, x, y, z, size, seed, fine) { PLANTS.bush(m, x, y, z, size * 0.9, seed, fine, [0x35502a, 0x3f5c2f, 0x2f4726].map(flat)); if (fine) PLANTS.flecks(m, x, y, z, size, seed, fine, [0x5f8a34, 0x6f9a3e, 0x4d7630, 0x7fa84a], 560, 0.055); }, // a small shrub under a coat of bright leaves
   petunias(m, x, y, z, size, seed, fine) { PLANTS.flecks(m, x, y, z, size, seed, fine, [0xd02c6e, 0xe0608f, 0xb81c50, 0xe58aa8], 520, 0.05); }, // over a `bush` in a flower box (P1478)
   darkpetunias(m, x, y, z, size, seed, fine) { PLANTS.flecks(m, x, y, z, size, seed, fine, [0x4a2c6e, 0x6a3f8c, 0x39245a, 0x7d5a9c], 380, 0.05); },
@@ -193,6 +206,25 @@ const PLANTS = {
   rosemary(m, x, y, z, size, seed, fine) {
     PLANTS.bush(m, x, y, z, size, seed, fine, [0x3a4c26, 0x46592b, 0x31421f, 0x546a34].map(flat)); if (!fine) return;
     const looks = [0x4c6430, 0x3c5028, 0x5d7838, 0x465a2c].map(flat); for (let i = 0, n = Math.round(420 * size * size); i < n; i++) { const u = (i + 0.5) / n, a = i * 2.39996 + seed, e = Math.sqrt(1 - u * u * 0.9), c = Math.cos(a), s = Math.sin(a), r = e * size * 0.6; strap(m, x + c * r, y - 0.05 + u * size * 0.7, z + s * r, a, { long: size * (0.1 + 0.1 * rand(seed + i)), wide: 0.024, lean: 0.1 + 0.8 * e * rand(seed + i * 3), droop: 0, look: looks[i % 4], bits: 1 }); }
+  },
+  // From the bank before the Coastguard Cottages, St Agnes (P47, P477): a silver-leaved shrub with a few yellow daisies and dead twigs in it; the upright fleshy fingers and magenta flowers of a sour fig;
+  // a stonecrop gone olive and rust; a big evergreen with glossy yellow-green leaves.
+  silverbush(m, x, y, z, size, seed, fine) {
+    PLANTS.bush(m, x, y, z, size, seed, fine, [0x6d7259, 0x80866c, 0x575d45, 0x93987f].map(flat), 0.8, 0.9); if (!fine) return;
+    PLANTS.flecks(m, x, y, z, size * 0.92, seed, fine, [0x8d927b, 0xa4a893, 0x72785f, 0x60664c, 0xb4b7a6], 2300, 0.022); PLANTS.flecks(m, x, y, z, size * 0.95, seed + 3, fine, [0xe8c21c, 0xf0cf30], 7, 0.03);
+    const twig = flat(0x8a7a68); for (let i = 0; i < 9 * size; i++) { const a = i * 2.4 + seed, r = 0.45 * size, h = size * (0.55 + 0.4 * rand(seed + i)), p = [x + Math.cos(a) * r, y + h * 0.75, z + Math.sin(a) * r], q = [p[0] + Math.cos(a + 1) * 0.12, y + h + 0.16 * size, p[2] + Math.sin(a + 1) * 0.12]; m.bar(p, q, 0.004, twig, 3); m.bar(q, [q[0] + 0.07 * Math.cos(i), q[1] + 0.09, q[2] + 0.07 * Math.sin(i)], 0.0025, twig, 3); }
+  },
+  sourfig(m, x, y, z, size, seed, fine) {
+    const leaf = [0x4d6b2e, 0x5f7f36, 0x42602a, 0x7a7a38, 0x8a5234].map(flat), n = fine ? Math.round(900 * size * size) : 14, R = size * 0.6, H = size * 0.4; if (fine) PLANTS.bush(m, x, y, z, size * 0.8, seed, fine, [0x4d6b2e, 0x3f5a28].map(flat), 0.5, 0.3);
+    for (let i = 0; i < n; i++) { const u = Math.sqrt((i + 0.5) / n), a = i * 2.39996 + seed, q = rand(seed + i), e = Math.sqrt(1 - u * u * 0.96); strap(m, x + Math.cos(a) * u * R, y - 0.04 + H * e, z + Math.sin(a) * u * R, a + q * 3, { long: (fine ? 0.085 : 0.3) * (0.7 + 0.6 * q), wide: fine ? 0.015 : 0.12, lean: 0.15 + 0.55 * u * rand(seed + i * 3), droop: 0.05, look: leaf[Math.floor(q * q * 5)], bits: 2, tip: 1.2 }); }
+    for (let i = 0, f = Math.round(11 * size); i < f; i++) { const a = i * 2.39996 + 1, u = Math.sqrt(rand(seed + i * 5)), p = [x + Math.cos(a) * u * R, y + H * Math.sqrt(1 - u * u * 0.96) + 0.05, z + Math.sin(a) * u * R], T = [Math.cos(a) * u * 0.6, 1, Math.sin(a) * u * 0.6], N = unit(...T), r = fine ? 0.036 : 0.08, k = fine ? 20 : 5; m.blade(Array.from({ length: k }, (_, j) => { const w = (j / k) * 6.2832, q = j % 2 ? r * 0.7 : r, c = Math.cos(w) * q, s = Math.sin(w) * q; return [p[0] + c, p[1] - c * T[0] - s * T[2], p[2] + s]; }), N, flat([0xc937a4, 0xd850b4, 0xb42c94][i % 3]), Array.from({ length: k }, (_, j) => (j % 2 ? 0.75 : 1.1))); if (fine) m.blade([0, 1, 2, 3].map((j) => [p[0] + Math.cos(j * 1.57) * 0.009, p[1] + 0.005, p[2] + Math.sin(j * 1.57) * 0.009]), N, flat(0x6a2a6a)); }
+  },
+  rustcrop(m, x, y, z, size, seed, fine) { PLANTS.bush(m, x, y, z, size, seed, fine, [0x6f6c3c, 0x6a6238, 0x5c5a34].map(flat), 0.5, 0.05); if (fine) PLANTS.flecks(m, x, y, z, size * 0.9, seed, fine, [0x74753c, 0x857c44, 0x5f6234, 0x8a5a36, 0x66452e, 0x8f8850], 5200, 0.0105); },
+  mirrorbush(m, x, y, z, size, seed, fine) { PLANTS.bush(m, x, y, z, size, seed, fine, [0x4c6228, 0x5c742c, 0x3e5222].map(flat), 0.8, 0.25); if (fine) PLANTS.flecks(m, x, y, z, size * 0.95, seed, fine, [0x5f7530, 0x71883c, 0x4c6028, 0x869850, 0x3f5220], 1000, 0.036); },
+  // Agapanthus before or after its flowers: a thick stand of leaves, one in three with a brown seed head (P250, P477).
+  agapleaves(m, x, y, z, size, seed, fine) {
+    for (let i = 0, n = fine ? 26 : 5; i < n; i++) { const q = rand(seed + i), a = i * 2.4 + q; strap(m, x + Math.cos(a) * 0.1, y - 0.03, z + Math.sin(a) * 0.1, a, { long: size * (0.7 + 0.35 * q), wide: fine ? 0.064 : 0.17, lean: 0.15 + 0.85 * rand(seed + i * 5), droop: 0.4, look: GREENS[(i + (seed | 0)) % 3] }); }
+    if (!fine || rand(seed) > 0.33) return; const a = rand(seed + 4) * 6.28, p = [x + Math.cos(a) * 0.25 * size, y + size * 1.15, z + Math.sin(a) * 0.25 * size], look = flat(0x8a7a48); m.bar([x, y, z], p, 0.006, STEM, 4); for (let k = 0; k < 26; k++) { const u = rand(seed + k * 3) * 2 - 0.9, b = k * 2.4, e = Math.sqrt(Math.max(0, 1 - u * u)), q = [p[0] + Math.cos(b) * e * 0.07, p[1] + u * 0.07, p[2] + Math.sin(b) * e * 0.07]; m.bar(p, q, 0.0015, STEM, 3); m.bar(q, [q[0] + Math.cos(b) * e * 0.016, q[1] + u * 0.016, q[2] + Math.sin(b) * e * 0.016], 0.005, look, 3); }
   },
   // The berries of a cotoneaster, orange and red, laid over a bush at the same place (P1506). Lavender out of flower: grey-green spikes on a low mound.
   berries(m, x, y, z, size, seed, fine) { PLANTS.flecks(m, x, y, z, size, seed, fine, [0x96301a, 0xad4422, 0x7f2412, 0xa8532a], 1500, 0.0095); },
@@ -321,6 +353,7 @@ const THINGS = {
   },
   // The head alone, for a trunk made by hand: a ball of narrow leaves about `size` across, the lowest hanging and some of them dead (P1494).
   darkcrown(m, x, y, z, size, turn, fine) { THINGS.crown(m, x, y, z, size, turn, fine, [0x4c5c26, 0x3c4d20, 0x667334, 0x30401c]); }, // the same, an old one (P1412)
+  saltcrown(m, x, y, z, size, turn, fine) { THINGS.crown(m, x, y, z, size, turn, fine, [0x74794a, 0x646e40, 0x8c8a5c, 0x57613a], [0x94845f, 0xa8977a], 1.5); }, // one by the shore, thick, grey-green and half dead (P1255)
   shadecrown(m, x, y, z, size, turn, fine) { THINGS.crown(m, x, y, z, size, turn, fine, [0x2b3518, 0x222b14, 0x39441f, 0x1b2310], [0x4a402a, 0x5a4d30], 0.6); }, // one deep in the shade of an old palm, its dead leaves brown (P1513)
   crown(m, x, y, z, size, turn, fine, tint = [0x81953a, 0x6b8133, 0x949f48, 0x51692c], dry = [0x8f7a48, 0xa38a58], share = 1) {
     const greens = tint.map(flat), old = dry.map(flat), n = fine ? Math.round((60 + 90 * size) * share) : 16;
@@ -378,12 +411,14 @@ const THINGS = {
     for (let i = 0; i < n; i++) { for (const [p, q] of [[[1, 2.05], [0.32, 2.5]], [[0.36, 2.56], [0, 2.72]]]) { const f = q[0] ? [rim(i + 1, ...p), rim(i, ...p), rim(i, ...q), rim(i + 1, ...q)] : [rim(i + 1, ...p), rim(i, ...p), rim(i, ...q)]; m.poly(f, canvas); m.poly(f.slice().reverse(), { ...canvas, color: lin(0xb9b2a2) }); } if (fine) m.bar(rim(i, 1, 2.05), rim(i, 0.05, 2.62), 0.01, teak, 4); }
   },
   // A folding deckchair: a wooden frame and a sling of cloth. turn: the way its sitter looks.
-  deckchair(m, x, y, z, size, turn, fine) {
+  reddeckchair(m, x, y, z, size, turn, fine) { THINGS.deckchair(m, x, y, z, size, turn, fine, 0xb8402c, [0xe9dcc8, 0xb8402c, 0xd0694c]); }, // P1517
+  whitedeckchair(m, x, y, z, size, turn, fine) { THINGS.deckchair(m, x, y, z, size, turn, fine, 0xe8e2d4); },
+  deckchair(m, x, y, z, size, turn, fine, tint = 0xb59a8a, stripes = [tint]) {
     if (!fine) return; // too thin to be seen from further off
-    const wood = { layer: LAYER.boards, color: lin(0xc79a62) }, cloth = { layer: LAYER.render, color: lin(0xb59a8a) }, c = Math.cos(turn), s = Math.sin(turn), P = (u, v, h) => [x + c * u - s * v, y + h, z + s * u + c * v];
+    const wood = { layer: LAYER.boards, color: lin(0xc79a62) }, c = Math.cos(turn), s = Math.sin(turn), P = (u, v, h) => [x + c * u - s * v, y + h, z + s * u + c * v];
     for (const v of [-0.28, 0.28]) { m.bar(P(0.55, v, 0.36), P(-0.62, v * 0.96, -0.02), 0.018, wood, 4); m.bar(P(-0.45, v, 0.98), P(0.5, v, -0.02), 0.02, wood, 4); m.bar(P(-0.28, v, 0.8), P(-0.55, v, 0.02), 0.013, wood, 4); }
     m.bar(P(-0.45, -0.3, 0.98), P(-0.45, 0.3, 0.98), 0.018, wood, 4); m.bar(P(0.55, -0.3, 0.36), P(0.55, 0.3, 0.36), 0.018, wood, 4); m.bar(P(0.48, -0.28, 0), P(0.48, 0.28, 0), 0.014, wood, 4);
-    const line = [[-0.45, 0.98], [-0.33, 0.7], [-0.2, 0.45], [-0.04, 0.3], [0.15, 0.25], [0.36, 0.28], [0.55, 0.36]]; for (let i = 1; i < line.length; i++) { const [a, p] = line[i - 1], [b, q] = line[i], f = [P(a, -0.24, p), P(a, 0.24, p), P(b, 0.24, q), P(b, -0.24, q)]; m.poly(f, cloth); m.poly(f.reverse(), cloth); }
+    const line = [[-0.45, 0.98], [-0.33, 0.7], [-0.2, 0.45], [-0.04, 0.3], [0.15, 0.25], [0.36, 0.28], [0.55, 0.36]]; for (let i = 1; i < line.length; i++) { for (let k = 0, w = 0.48 / stripes.length; k < stripes.length; k++) { const [a, p] = line[i - 1], [b, q] = line[i], v = -0.24 + k * w, f = [P(a, v, p), P(a, v + w, p), P(b, v + w, q), P(b, v, q)], cloth = { layer: LAYER.render, color: lin(stripes[k]) }; m.poly(f, cloth); m.poly(f.reverse(), cloth); } }
   },
   // A picnic table: planks on two crossed ends with a bench along each side, all in one, `size` long (P1412). turn: the way it runs.
   picnic(m, x, y, z, size, turn, fine) {

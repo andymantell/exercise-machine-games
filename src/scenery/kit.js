@@ -78,8 +78,8 @@ export function window(m, f, o, { u0, u1, y0, y1, style = 'cross', frame = 0.065
 
 export const doorPaint = (f, u, y) => PAINTS[DOORS[Math.floor(chance(seedOf(f, u, y) + 11) ** 1.3 * DOORS.length)]];
 
-// A door in the hole u0..u1, y0..y1, its back at o. kind: 'farm' (glass in small panes over upright boards), 'boards', 'stable' (in two halves), 'panel', 'half' (glass above), 'glazed', 'twin' (two tall lights over two panels), 'slit' (flat, with a small pane), 'garage', or by its size and luck. lock: the side its handle is on, 'left' or 'right', where a photograph shows it; plain: one flat panel in place of raised ones, as in plastic doors; metal: what its handle is of.
-export function door(m, f, o, { u0, u1, y0, y1, kind, look, frame = PAINTS.white, step = true, panes, pane = [0.16, 1.3, 1.67], lock: side, plain = false, boarded = false, straps = true, metal = BRASS, leaves = u1 - u0 > 1.25 ? 2 : 1 }) {
+// A door in the hole u0..u1, y0..y1, its back at o. kind: 'farm' (glass in small panes over upright boards), 'boards', 'stable' (in two halves), 'panel', 'half' (glass above), 'glazed', 'twin' (two tall lights over two panels), 'slit' (flat, with a small pane), 'garage', or by its size and luck. lock: the side its handle is on, 'left' or 'right', where a photograph shows it; plain: one flat panel in place of raised ones, as in plastic doors; metal: what its handle is of; plate: [foot, head] of its letter plate above the floor, false for none, of `platelook` (P1381).
+export function door(m, f, o, { u0, u1, y0, y1, kind, look, frame = PAINTS.white, step = true, panes, pane = [0.16, 1.3, 1.67], lock: side, plain = false, boarded = false, straps = true, metal = BRASS, plate, platelook = metal, leaves = u1 - u0 > 1.25 ? 2 : 1 }) {
   const W = u1 - u0, s = seedOf(f, u0, y0), k = chance(s + 2); look ??= doorPaint(f, u0, y0); kind ??= W > 1.9 ? 'garage' : W > 1.25 ? 'boards' : k < 0.34 ? 'boards' : k < 0.5 ? 'stable' : k < 0.75 ? 'half' : 'panel';
   const w = Math.min(0.065, W * 0.08), B = (a, b, c, d, t, l = look, from = -0.02, e = 0.004) => block(m, f, a, b, o + from, o + t, c, d, l, { c: e }), all = { u0, u1, y0, y1, seed: HALL };
   m.flat(f, [[u0, o - 0.02, y0], [u1, o - 0.02, y0], [u1, o - 0.02, y1], [u0, o - 0.02, y1]], [0, 1, 0], DARK);
@@ -99,7 +99,7 @@ export function door(m, f, o, { u0, u1, y0, y1, kind, look, frame = PAINTS.white
     } else if (kind === 'boards' || kind === 'garage') { boards(y, top); if (straps) for (const h of kind === 'garage' ? [0.12, 0.5, 0.88] : [0.14, 0.86]) strap(y + H * h); }
     else if (kind === 'stable') { const h = y + H * 0.52; boards(y, h - 0.003); boards(h + 0.003, top); B(a, b, h - 0.04, h - 0.005, 0.045, look, 0.02); for (const g of [0.1, 0.42, 0.62, 0.92]) strap(y + H * g); }
     else {
-      const e = kind === 'farm' ? 0.075 : 0.1, glass = kind === 'glazed' ? y + 0.22 : kind === 'half' ? y + H * 0.46 : kind === 'farm' ? y + H * 0.42 : Infinity, rails = kind === 'panel' ? [y, y + H * 0.42, y + H * 0.76, top] : kind === 'half' || kind === 'farm' ? [y, glass, top] : [y, top];
+      const e = kind === 'farm' ? 0.075 : 0.1, glass = kind === 'glazed' ? y + 0.2 : kind === 'half' ? y + H * 0.46 : kind === 'farm' ? y + H * 0.42 : Infinity, rails = kind === 'panel' ? [y, y + H * 0.42, y + H * 0.76, top] : kind === 'half' || kind === 'farm' ? [y, glass, top] : [y, top];
       B(a, a + e, y, top, 0.03); B(b - e, b, y, top, 0.03); rails.forEach((r, j) => { const h = j === 0 ? [r, r + 0.2] : j === rails.length - 1 ? [r - 0.11, r] : [r - 0.09, r + 0.09]; B(a + e, b - e, h[0], h[1], 0.03); });
       if (glass < Infinity) light(m, f, a + e - 0.03, b - e + 0.03, o - 0.012, glass + (kind === 'glazed' ? 0 : 0.06), top - 0.08, look, all, { bar: 0.045, thick: 0.034, grid: panes ?? (kind === 'half' ? [2, k < 0.62 ? 2 : 3] : kind === 'farm' ? [2, 3] : [1, 1]) });
       const c = (a + b) / 2; rails.slice(1).forEach((r, j) => {
@@ -108,7 +108,7 @@ export function door(m, f, o, { u0, u1, y0, y1, kind, look, frame = PAINTS.white
         if (kind === 'farm') { const n = Math.max(3, Math.round((b - a - 2 * e) / 0.09)), l = (b - a - 2 * e) / n; for (let t = 0; t < n; t++) B(a + e + l * t + 0.002, a + e + l * (t + 1) - 0.002, p, q, 0.016); return; }
         B(c - 0.045, c + 0.045, p, q, 0.03); for (const [g, h] of [[a + e, c - 0.045], [c + 0.045, b - e]]) { B(g, h, p, q, 0.006); B(g + 0.035, h - 0.035, p + 0.035, q - 0.035, 0.018, look, 0, 0.012); } // a panel, raised in its middle
       });
-      if (kind !== 'farm' && leaves < 2) B(c - 0.13, c + 0.13, y + H * (kind === 'panel' ? 0.42 : 0.43) - 0.02, y + H * (kind === 'panel' ? 0.42 : 0.43) + 0.02, 0.036, BRASS, 0.02, 0.003);
+      if (plate) B(c - 0.13, c + 0.13, y0 + plate[0], y0 + plate[1], 0.036, platelook, 0.02, 0.003); else if (plate !== false && kind !== 'farm' && leaves < 2) B(c - 0.13, c + 0.13, y + H * (kind === 'panel' ? 0.42 : 0.43) - 0.02, y + H * (kind === 'panel' ? 0.42 : 0.43) + 0.02, 0.036, BRASS, 0.02, 0.003);
     }
     if (kind !== 'garage' || i === 0) { const h = y + Math.min(1.02, H * 0.5); B(lock - 0.02, lock + 0.02, h - 0.09, h + 0.09, 0.038, kind === 'boards' || kind === 'stable' ? IRON : metal, 0.02, 0.003); B(lock - (right ? 0.1 : 0.01), lock + (right ? 0.01 : 0.1), h + 0.015, h + 0.035, 0.075, kind === 'boards' || kind === 'stable' ? IRON : metal, 0.055, 0.006); }
   }
@@ -236,6 +236,44 @@ export function slateEdge(m, f, u0, u1, o, y, fall, look, { wide = 0.28, way = 1
   }
 }
 
+// Clay or concrete tiles with rolls in them, laid tile by tile close to, down one side of a roof from its ridge at `mid`, `ridge` to its eave at `o`, `y`; flat and painted from further off.
+// wide, courses: how wide a tile is and how many rows show; rolls: how many each has, `high` (two for a double Roman, one for a pantile); tones; lichen: { color, much, size } over them;
+// from, to: (row, counted from the eave) => where that row begins and ends, for a broken roof; skip: (row, tile) => true for one that is gone; dark: what shows between them.
+export function rolltiles(m, f, { u0, u1, mid, ridge: top, o, y, wide = 0.33, courses, rolls = 2, high = 0.032, tones, lichen, far, seed = 1, from = () => u0, to = () => u1, skip = () => false, thick = 0.02, dark = DARK }) {
+  const long = Math.hypot(o - mid, y - top), dn = [(o - mid) / long, (y - top) / long], up = [-dn[1] * Math.sign(o - mid), Math.abs(dn[0])], n = courses ?? Math.max(1, Math.round(long / 0.33)), g = long / n, P = (u, d, h) => [u, mid + dn[0] * d + up[0] * h, top + dn[1] * d + up[1] * h], out = [0, up[0], up[1]], down = [0, dn[0], dn[1]];
+  const N = Math.max(1, Math.round((u1 - u0) / wide)), w = (u1 - u0) / N;
+  for (let j = 0; j < n; j++) { // the row's bed: all there is from further off
+    const a = from(j), b = to(j), d = long - j * g, h = m.level > 2 ? -0.012 : high * 0.5, look = m.level > 2 ? dark : { ...far, whole: true }; if (b - a < 0.02) continue;
+    m.flat(f, [P(a, d - g, h), P(b, d - g, h), P(b, d, h), P(a, d, h)], out, look); if (m.level < 3 && m.level > 0.5 && (j === 0 || from(j - 1) > a + 0.05)) m.flat(f, [P(a, d, h), P(b, d, h), P(b, d, h - 0.05), P(a, d, h - 0.05)], down, look);
+  }
+  if (m.level < 3) return;
+  const arch = lichen ? [[0, 0], [0.08, 0.62], [0.2, 1], [0.32, 0.62], [0.4, 0], [0.6, 0], [0.8, 0], [1, 0]] : [[0, 0], [0.1, 0.85], [0.3, 0.85], [0.4, 0], [1, 0]], knots = []; for (let r = 0; r < rolls; r++) for (const [x, h] of arch.slice(r ? 1 : 0)) knots.push([(r + x) / rolls, h * high]); // a roll, then the flat between two
+  for (let j = 0; j < n; j++) for (let i = 0; i < N; i++) {
+    const a = u0 + i * w, mid2 = a + w / 2; if (mid2 < from(j) || mid2 > to(j) || skip(j, i)) continue;
+    const s = seed + j * 57.3 + i * 7.9, tone = tones[Math.floor(chance(s) * tones.length)], shade = 0.84 + 0.3 * chance(s + 1), lift = 0.006 * chance(s + 2), slip = (chance(s + 3) - 0.5) * 0.014, turn = (chance(s + 4) - 0.5) * 0.012, much = lichen ? lichen.much * (0.35 + 1.3 * chance(s + 5)) : 0, rows = lichen ? 6 : 1, d1 = long - j * g + slip, d0 = Math.max(0, d1 - g - 0.03);
+    const base = tone.map((v) => Math.min(255, v * shade)), look = (c) => ({ layer: LAYER.concrete, color: c }), spot = (k, r, t) => { const c = chance(s + k * 3.1 + r * 11.7 + t * 5.9), c2 = chance(c * 91 + k), n2 = 0.5 + 0.5 * Math.sin(k * 1.7 + s) * Math.cos(r * 1.1 + s * 2.3), q = c * 0.5 + n2 * 0.5 > much ? 0.12 * c2 * c2 : 0.22 + 0.5 * c2; return look(base.map((b, i2) => (b + (lichen.color[i2] - b) * q) * (0.94 + 0.12 * c))); };
+    const at = (k, v) => { const [x, h] = knots[k], d = d0 + (d1 - d0) * v; return P(a + 0.003 + (w - 0.006) * x, d + turn * (x - 0.5) * 8 * w, h + (thick + lift) * v); };
+    for (let k = 1; k < knots.length; k++) for (let r = 0; r < rows; r++) {
+      const v = r / rows, z = (r + 1) / rows, q = [at(k - 1, v), at(k, v), at(k, z), at(k - 1, z)]; if (!lichen) { m.flat(f, q, out, look(base)); continue; }
+      const cut = chance(s + k + r * 2.3) < 0.5; m.flat(f, cut ? [q[0], q[1], q[2]] : [q[0], q[1], q[3]], out, spot(k, r, 0)); m.flat(f, cut ? [q[0], q[2], q[3]] : [q[1], q[2], q[3]], out, spot(k, r, 1)); // lichen grows in patches with an edge to them
+    }
+    const lip = (k) => { const q = at(k, 1), t = thick + 0.004; return [q[0], q[1] - up[0] * t, q[2] - up[1] * t]; };
+    for (let k = 1; k < knots.length; k++) m.flat(f, [at(k - 1, 1), at(k, 1), lip(k), lip(k - 1)], down, { layer: LAYER.concrete, color: base.map((v) => v * 0.7) });
+  }
+}
+
+// Corrugated iron or plastic on one slope, from its head at o0, y0 to its foot at o1, y1: waves of `pitch` close to, in sheets of ten waves whose tones differ and whose sides lap; a flat painted slope from further off.
+export function corrugated(m, f, { u0, u1, o0, y0, o1, y1 }, look, { pitch = 0.076, deep = 0.018, seed = 1, vary = 0.16, under = { layer: LAYER.concrete, color: lin(0x3f3d39) } } = {}) {
+  const long = Math.hypot(o1 - o0, y1 - y0), s = Math.sign(o1 - o0), up = [((y0 - y1) / long) * s, Math.abs(o1 - o0) / long], out = [0, up[0], up[1]], P = (u, t, h) => [u, o0 + (o1 - o0) * t + up[0] * h, y0 + (y1 - y0) * t + up[1] * h], foot = [0, s, -0.2];
+  if (m.level > 0.5) m.flat(f, [P(u0, 0, -0.012), P(u1, 0, -0.012), P(u1, 1, -0.012), P(u0, 1, -0.012)], [-out[0], -out[1], -out[2]], under);
+  if (m.level < 3) { m.flat(f, [P(u0, 0, deep), P(u1, 0, deep), P(u1, 1, deep), P(u0, 1, deep)], out, { ...look, whole: true }); if (m.level > 0.5) m.flat(f, [P(u0, 1, deep), P(u1, 1, deep), P(u1, 1, -0.012), P(u0, 1, -0.012)], foot, look); return; }
+  const n = Math.max(1, Math.round((u1 - u0) / pitch)), w = (u1 - u0) / n, S = 4, skin = { layer: LAYER.concrete };
+  for (let i = 0; i < n; i++) {
+    const c = Math.floor(i / 10) + seed * 13.7, tone = 1 - vary / 2 + vary * chance(c), lap = i % 10 === 0 ? 0.003 : 0, paint = { ...skin, color: look.color.map((v) => Math.min(255, v * tone * (0.96 + 0.08 * chance(i + c)))) }, slip = 1 + (chance(c + 3) - 0.5) * (0.04 / long);
+    for (let k = 0; k < S; k++) { const h = (q) => (deep / 2) * (1 - Math.cos((q / S) * 6.2832)) + lap, a = u0 + (i + k / S) * w, b = u0 + (i + (k + 1) / S) * w; m.flat(f, [P(a, 0, h(k)), P(b, 0, h(k + 1)), P(b, slip, h(k + 1)), P(a, slip, h(k))], out, paint); m.flat(f, [P(a, slip, h(k)), P(b, slip, h(k + 1)), P(b, slip, h(k + 1) - 0.006), P(a, slip, h(k) - 0.006)], foot, { ...paint, color: paint.color.map((v) => v * 0.55) }); }
+  }
+}
+
 // A porch against the wall at o. kind: 'gabled' (closed: low walls, windows, a door in its end), 'open' (a gabled roof on posts), 'hood' (a gabled roof on brackets) or 'lean' (closed, under one slope).
 // wall: its low walls' finish; door: 'front' or 'side'.
 // Glass in a painted frame from y0 up to `top`, a line of [u, y] from left to right that may slope: posts at `at` (their middles, between u0 and u1), rails right
@@ -344,7 +382,7 @@ export function porch(m, f, o, { over = 0.12, surround, frame, wide = 0.92, u0, 
 // tones are the blocks' colours, high and long their least and greatest size; `low` the height the darker foot reaches; rag: how far a corner may stray, for stones only roughly squared;
 // vary: how unlike each other in shade; skin: the texture of their faces; swell: how far the middle of a stone bellies out before its edges, close to, as rough faces do under paint (P1378).
 const odd = (a, b) => { const t = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return t - Math.floor(t); };
-export function ashlar(m, f, wall, { tones, look: far, mortar, high = [0.24, 0.4], long = [0.35, 0.95], seed = 1, low = 0, joint = 0.011, rag = 0, vary = 0.24, skin = LAYER.concrete, swell = 0, split = 0 } = {}) {
+export function ashlar(m, f, wall, { tones, look: far, mortar, high = [0.24, 0.4], long = [0.35, 0.95], seed = 1, low = 0, joint = 0.011, rag = 0, vary = 0.24, skin = LAYER.concrete, swell = 0, split = 0, rough = 0 } = {}) {
   if (m.level < 2) { m.wall(f, { ...wall, look: far }); return; }
   m.wall(f, { ...wall, look: mortar });
   const { u0, u1, o = 0, y0, top, holes = [] } = wall, roof = (u) => { for (let i = 1; i < top.length; i++) if (u <= top[i][0] + 1e-6) { const [a, p] = top[i - 1], [b, q] = top[i]; return p + ((q - p) * (u - a)) / (b - a || 1); } return top.at(-1)[1]; };
@@ -370,9 +408,69 @@ export function ashlar(m, f, wall, { tones, look: far, mortar, high = [0.24, 0.4
     const R = small ? Math.min(rag, (h - 2 * J) * 0.26, (b - a) * 0.17) : rag, r = (n) => R * odd(k * 7 + n, i * 3 + seed + n), s = Math.min(0.09, (b - a) * 0.2), F = P + 0.012 * odd(k, i + 40); // eight sides, none quite true, and its face a little forward of its neighbour's
     const ring = [[a + s + r(9), F, y + J + r(1) * 0.4], [b - s - r(10), F, y + J + r(2) * 0.4], [b - r(3) * 0.4, F, y + J + R * 0.4 + r(4) * 1.4 + 0.002], [b - r(5) * 0.4, F, c(q - r(6) * 1.6)], [b - s - r(11), F, c(q - r(7) * 0.4)], [a + s + r(12), F, c(p - r(8) * 0.4)], [a + r(13) * 0.4, F, c(p - r(14) * 1.6)], [a + r(15) * 0.4, F, y + J + r(16) * 1.6]];
     if (!swell || m.level < 3) { m.flat(f, ring, [0, 1, 0], look); return; }
+    if (rough) { // a split stone: full nearly to its edge, its face broken into small uneven planes, `rough` deep (P1381)
+      const c0 = (a + b) / 2, c1 = ring.reduce((t, v) => t + v[2], 0) / 8, turn = (n, g, d) => ring.map(([u, , v], j) => { const g2 = g * (0.93 + 0.14 * odd(k * 3 + j, i + seed + n)); return [c0 + (u - c0) * g2, F + swell * d + rough * (odd(j + k * 5, i * 3 + seed + n) - 0.5), c1 + (v - c1) * g2]; }), rows = [ring, turn(1, 0.86, 0.85), turn(2, 0.52, 1)], top = [c0, F + swell + rough * 0.7 * (odd(k, i + seed + 60) - 0.6), c1];
+      for (let j = 0; j < 8; j++) { const e2 = (j + 1) % 8; for (const [p2, q2] of [[rows[0], rows[1]], [rows[1], rows[2]]]) { m.flat(f, [p2[j], p2[e2], q2[e2]], [0, 1, 0], look); m.flat(f, [p2[j], q2[e2], q2[j]], [0, 1, 0], look); } m.flat(f, [rows[2][j], rows[2][e2], top], [0, 1, 0], look); }
+      return;
+    }
     const cu = (a + b) / 2, cy = ring.reduce((t, v) => t + v[2], 0) / 8, out = F + swell * (0.35 + 0.65 * r(17) / R), face = ring.map(([u, , v], n) => { const g = 0.45 + 0.42 * odd(k + n, i * 5 + seed); return [cu + (u - cu) * g, out + swell * 0.8 * (odd(n + k * 3, i + seed) - 0.5), cy + (v - cy) * g]; }), tip = [cu, out, cy];
     ring.forEach((v, n) => { const e2 = (n + 1) % 8; m.flat(f, [v, ring[e2], face[e2], face[n]], [0, 1, 0], look); m.flat(f, [face[n], face[e2], tip], [0, 1, 0], look); });
   }
+}
+
+// A wall of rough stones fitted close together, as the old granite walls of the islands are (P980, P983): big ones, small ones packed between, every face worn round, thin pointing. Close to only; from
+// further off it is the kit's wall in `look`. size: how far apart the stones are, across and up; big: the share of large ones; joint: the pointing between two stones; swell: how far a face stands out;
+// round: 0 leaves the corners sharp, 1 makes boulders; tones: the stones' colours; stain, lichen: what lies over them in patches, a colour and how much of the wall it takes; vary: how unlike in shade;
+// grain: how far apart the points of a face are; skip: { u0, u1, y0, y1 } where something stands out of the wall and no stone may, as a lintel.
+export function packed(m, f, wall, { tones, look, mortar, size = [0.42, 0.26], big = 0.14, joint = 0.016, swell = 0.045, round = 0.6, stain = null, lichen = null, vary = 0.22, grain = 0.05, skip = [], seed = 1 }) {
+  if (m.level < 3) { m.wall(f, { ...wall, look }); return; }
+  m.wall(f, { ...wall, look: mortar }); const { u0, u1, o = 0, y0, top } = wall, holes = [...(wall.holes ?? []), ...skip], [W, H] = size, peak = Math.max(...top.map((t) => t[1])), k = W / H, seeds = [], R = (a, b) => odd(a + seed * 1.37, b + seed * 0.71);
+  // where the stones are: rough courses, then the large ones push their neighbours out
+  for (let y = y0 - H * 0.4, i = 0; y < peak + H; i++) { const h = H * (0.7 + 0.6 * R(i, 1)); for (let u = u0 - W * R(i, 2), j = 0; u < u1 + W; j++) { const w = W * (0.55 + 0.95 * R(i * 41 + j, 3)); seeds.push([u + w / 2, (y + h / 2 + (R(i * 41 + j, 4) - 0.5) * h * 0.3) * k, R(i * 41 + j, 5) < big ? W * (0.75 + 0.45 * R(i * 41 + j, 6)) : 0, i * 41 + j]); u += w; } y += h; }
+  const giants = seeds.filter((s) => s[2]), kept = seeds.filter((s) => !giants.some((g) => g !== s && Math.hypot(g[0] - s[0], g[1] - s[1]) < g[2] && (!s[2] || g[3] < s[3])));
+  const slopes = top.slice(1).map((q, i) => [top[i], q]).filter(([p, q]) => q[0] - p[0] > 1e-6);
+  const clip = (pts, a, b, c) => { const out = []; pts.forEach((p, i) => { const q = pts[(i + 1) % pts.length], s = a * p[0] + b * p[1] - c, t = a * q[0] + b * q[1] - c; if (s <= 0) out.push(p); if (s < 0 !== t < 0 && s !== t) { const r = s / (s - t); out.push([p[0] + (q[0] - p[0]) * r, p[1] + (q[1] - p[1]) * r]); } }); return out; }; // what is left where a·u + b·y is under c
+  const lump = (u, y, n) => Math.sin(u * 23 + n * 9.1 + Math.sin(y * 17 + n)) * Math.sin(y * 27 + n * 4.7 + Math.sin(u * 13));
+  for (const s of kept) {
+    const [su, sy, , id] = s, wide = W * 2.4; let pts = [[su - wide, sy - wide], [su + wide, sy - wide], [su + wide, sy + wide], [su - wide, sy + wide]];
+    for (const g of kept) { const a = g[0] - su, b = g[1] - sy, d2 = a * a + b * b; if (g === s || d2 > wide * wide * 2) continue; const own = (s[2] || W * 0.5) ** 2, other = (g[2] || W * 0.5) ** 2, t = 0.5 + (0.32 * (own - other)) / d2; pts = clip(pts, a, b, a * su + b * sy + d2 * Math.max(0.2, Math.min(0.8, t))); if (pts.length < 3) break; }
+    pts = pts.map(([a, b]) => [a, b / k]); const Y = sy / k; pts = clip(pts, -1, 0, -u0); pts = clip(pts, 1, 0, u1); pts = clip(pts, 0, -1, -y0);
+    for (const [p, q] of slopes) { const g = (q[1] - p[1]) / (q[0] - p[0]); if (slopes.length < 3 || (su >= p[0] && su <= q[0])) pts = clip(pts, -g, 1, p[1] - g * p[0]); }
+    for (const q of holes) { const cut = [[q.u0 - su, 1, 0, q.u0], [su - q.u1, -1, 0, -q.u1], [Y - q.y1, 0, -1, -q.y1], [q.y0 - Y, 0, 1, q.y0]].sort((a, b) => b[0] - a[0])[0]; if (pts.some(([a, b]) => a > q.u0 && a < q.u1 && b > q.y0 && b < q.y1) || (Math.min(...pts.map((p) => p[0])) < q.u1 && Math.max(...pts.map((p) => p[0])) > q.u0 && Math.min(...pts.map((p) => p[1])) < q.y1 && Math.max(...pts.map((p) => p[1])) > q.y0)) pts = clip(pts, cut[1], cut[2], cut[3]); }
+    pts = pts.filter((p, i) => { const q = pts[(i + 1) % pts.length]; return Math.hypot(p[0] - q[0], p[1] - q[1]) > 0.015; }); if (pts.length < 3) continue;
+    let area = 0, cu = 0, cy = 0; pts.forEach((p, i) => { const q = pts[(i + 1) % pts.length], c = p[0] * q[1] - q[0] * p[1]; area += c / 2; cu += ((p[0] + q[0]) * c) / 6; cy += ((p[1] + q[1]) * c) / 6; }); if (area < 0.004) continue; cu /= area; cy /= area;
+    // drawn in for the pointing, its corners worn off, its outline a little uneven
+    const J = joint * (0.35 + 0.5 * R(id, 7));
+    let ring = pts; { const n = pts.length; for (let i = 0; i < n; i++) { const p = pts[i], q = pts[(i + 1) % n], a = q[1] - p[1], b = p[0] - q[0], l = Math.hypot(a, b) || 1; ring = clip(ring, a / l, b / l, (a * p[0] + b * p[1]) / l - J); } } if (ring.length < 3) continue;
+    for (const c1 of [0.1 + 0.12 * round, 0.24]) ring = ring.flatMap((p, i) => { const q = ring[(i + 1) % ring.length], l = Math.hypot(q[0] - p[0], q[1] - p[1]), c = Math.min(c1, (0.05 + 0.07 * round) / (l || 1)); return [[p[0] + (q[0] - p[0]) * c, p[1] + (q[1] - p[1]) * c], [q[0] - (q[0] - p[0]) * c, q[1] - (q[1] - p[1]) * c]]; });
+    // rings of points from the edge in, about `grain` apart all over the face, so that no fan of long thin pieces shows
+    const total = ring.reduce((t, p, i) => t + Math.hypot(p[0] - ring[(i + 1) % ring.length][0], p[1] - ring[(i + 1) % ring.length][1]), 0), reach = Math.sqrt(area), along = (n) => { const out = []; let i = 0, gone = 0; for (let h = 0; h < n; h++) { const want = (total * (h + 0.25)) / n; for (;;) { const p = ring[i % ring.length], q = ring[(i + 1) % ring.length], l = Math.hypot(p[0] - q[0], p[1] - q[1]); if (gone + l >= want || i > ring.length * 2) { const t = l ? (want - gone) / l : 0; out.push([p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t]); break; } gone += l; i++; } } return out; };
+    const T = swell * (0.55 + 0.6 * R(id, 8)) * Math.min(1.3, 0.35 + reach * 1.9), tilt = [(R(id, 9) - 0.5) * 0.09, (R(id, 10) - 0.5) * 0.09], base = tones[Math.floor(R(id, 11) * tones.length)].map((v) => v * (1 - vary / 2 + vary * R(id, 12)));
+    const steps = [[1, 0], [1 - Math.min(0.2, 0.016 / reach), 0.6], [1 - Math.min(0.36, 0.05 / reach), 0.95]], deep = Math.max(1, Math.round((reach * 0.5) / grain) - 1); for (let i = 1; i < deep; i++) steps.push([steps[2][0] * (1 - i / deep), 1.05]); const rows = steps.length, P = [], tri = [], N = [], K = [], UV = [], counts = steps.map(([e]) => Math.max(5, Math.round((total * e) / grain))), start = [], rowOf = [];
+    counts[1] = counts[0]; const rough = (u, y) => lump(u, y, id) + 0.8 * (chance(Math.round(u * 31) * 1.3 + Math.round(y * 31) * 7.7 + id) - 0.5), face = (p, z) => o + 0.004 + T * z + (z ? (p[0] - cu) * tilt[0] + (p[1] - cy) * tilt[1] + T * 0.36 * z * rough(p[0], p[1]) : 0);
+    steps.forEach(([e, z], r) => { start.push(P.length); for (const q of along(counts[r])) { const p = [cu + (q[0] - cu) * e, cy + (q[1] - cy) * e]; P.push([p[0], face(p, z), p[1]]); rowOf.push(r); } }); start.push(P.length); P.push([cu, face([cu, cy], 1.07), cy]); rowOf.push(rows);
+    for (let r = 0; r < rows; r++) { const a = counts[r], b = r === rows - 1 ? 0 : counts[r + 1]; if (!b) { for (let i = 0; i < a; i++) tri.push(start[r] + i, start[r] + ((i + 1) % a), start[rows]); continue; } for (let i = 0, h = 0; i < a || h < b;) if (h >= b || (i < a && (i + 1) / a <= (h + 1) / b)) { tri.push(start[r] + (i % a), start[r] + ((i + 1) % a), start[r + 1] + (h % b)); i++; } else { tri.push(start[r] + (i % a), start[r + 1] + ((h + 1) % b), start[r + 1] + (h % b)); h++; } }
+    const sum = P.map(() => [0, 0, 0]); for (let i = 0; i < tri.length; i += 3) { const [a, b, c] = [P[tri[i]], P[tri[i + 1]], P[tri[i + 2]]], v = b.map((x, j) => x - a[j]), w = c.map((x, j) => x - a[j]), g = [v[1] * w[2] - v[2] * w[1], v[2] * w[0] - v[0] * w[2], v[0] * w[1] - v[1] * w[0]], s2 = g[1] < 0 ? -1 : 1; for (const j of [0, 1, 2]) for (const h of [0, 1, 2]) sum[tri[i + j]][h] += g[h] * s2; }
+    P.forEach((p, i) => {
+      const r = rowOf[i], g = sum[i], l = Math.hypot(...g) || 1, [gu, go, gy] = g.map((v) => v / l); N.push([f.t[0] * gu + f.n[0] * go, gy, f.t[1] * gu + f.n[1] * go]);
+      let c = base.map((v) => v * (r === 0 ? 0.5 : r === 1 ? 0.84 : 1) * (0.76 + 0.48 * R(id * 3 + i, 13))); const over = (q, t) => { c = c.map((v, j) => v + (q[j] - v) * t); };
+      if (stain) over(stain.color, Math.max(0, Math.min(0.75, (lump(p[0] * 0.23, p[2] * 0.21, 3) * 0.5 + 0.5 + 0.35 * (R(id, 14) - 0.5) + stain.much - 1) * 2.2)));
+      if (lichen && r > 0 && R(id * 5 + i, 15) < lichen.much) over(lichen.color, 0.35 + 0.45 * R(id * 5 + i, 16)); K.push(c); UV.push([p[0] * 2 + id * 0.37, p[2] * 2 + id * 0.19]);
+    });
+    m.mesh.patch(P.map(([a, b, c]) => f.at(a, b, c)), N, K, UV, tri, LAYER.concrete);
+  }
+}
+
+// A boulder worn smooth, for walls and gateways of field stones (P980): as cobble, but round to the eye close to. tones: its colours, one chosen; lichen: as in packed.
+export function boulder(m, f, u, o, y, [l, w, h], turn, seed, { tones, lichen = null }) {
+  const near = m.level > 2, U = near ? 18 : 7, V = near ? 9 : 4, c = Math.cos(turn), k = Math.sin(turn), P = [], N = [], K = [], UV = [], tri = [], base = tones[Math.floor(chance(seed * 3.7) * tones.length)].map((v) => v * (0.88 + 0.24 * chance(seed * 1.9)));
+  for (let j = 0; j <= V; j++) for (let i = 0; i <= U; i++) {
+    const a = ((i % U) / U) * 6.28318, b = -1.5708 + (j / V) * 3.14159, C = Math.cos(a), S = Math.sin(a), e = (v, q) => Math.sign(v) * Math.abs(v) ** q, q = 1 + 0.09 * Math.sin(a * 2 + seed * 1.7) + 0.07 * Math.sin(a * 3 + b * 2.4 + seed) + (near && j && j < V ? 0.05 * (chance(i % U + j * 19 + seed * 5) - 0.5) : 0), r = Math.max(0, Math.cos(b)) ** 0.62 * q, p = e(C, 0.8) * r * l / 2, v = e(S, 0.8) * r * w / 2;
+    P.push(f.at(u + c * p - k * v, o + k * p + c * v, y + (h / 2) * e(Math.sin(b), 0.85) * q)); const g = 0.86 + 0.26 * chance(i % U + j * 13 + seed), low = 0.72 + 0.28 * Math.min(1, j / V * 2); let t = base.map((x) => x * g * low); if (lichen && j > V / 3 && chance(i % U * 3 + j * 7 + seed * 2) < lichen.much) t = t.map((x, n) => x + (lichen.color[n] - x) * 0.6); K.push(t); UV.push([(i / U) * (l + w) * 1.5 + seed, (j / V) * h * 1.4]);
+  }
+  for (let j = 0; j < V; j++) for (let i = 0; i < U; i++) { const a = j * (U + 1) + i, b = a + U + 1; if (j) tri.push(a + 1, a, b); if (j < V - 1) tri.push(a + 1, b, b + 1); }
+  const sum = new Map(), key = (i) => { const j = Math.floor(i / (U + 1)); return j === 0 || j === V ? -1 - j : j * (U + 1) + (i % (U + 1)) % U; }; for (let i = 0; i < tri.length; i += 3) { const [a, b, d] = [P[tri[i]], P[tri[i + 1]], P[tri[i + 2]]], v = b.map((x, n) => x - a[n]), z = d.map((x, n) => x - a[n]), g = [v[1] * z[2] - v[2] * z[1], v[2] * z[0] - v[0] * z[2], v[0] * z[1] - v[1] * z[0]]; for (const n of [0, 1, 2]) { const q = key(tri[i + n]), t = sum.get(q) ?? [0, 0, 0]; sum.set(q, t.map((x, d2) => x + g[d2])); } }
+  P.forEach((_, i) => { const g = sum.get(key(i)) ?? [0, 1, 0], z = Math.hypot(...g) || 1; N.push(g.map((x) => x / z)); }); m.mesh.patch(P, N, K, UV, tri, LAYER.concrete);
 }
 
 // The curved head of an opening `w` in a wall (P1478): what the wall fills in above a flat arch that springs `rise` below the hole's top, its underside `depth` deep, and the
@@ -435,7 +533,7 @@ export function moulding(m, f, plan, line, look) {
 }
 const lid = (m, f, plan, g, y, look, up = 1) => m.flat(f, outset(plan, g).map(([u, o]) => [u, o, y]), [0, 0, up], look);
 const CROWN = [[0.012, -0.25], [0.012, -0.16], [0.03, -0.155], [0.03, -0.105], [0.055, -0.1], [0.065, -0.075], [0.1, -0.045], [0.115, -0.03], [0.115, 0]]; // a cornice, down from its top
-function dentils(m, f, plan, g, y0, y1, look, { pitch = 0.062, out = 0.022 } = {}) { // a row of small square teeth under a cornice
+export function dentils(m, f, plan, g, y0, y1, look, { pitch = 0.062, out = 0.022 } = {}) { // a row of small square teeth under a cornice
   const P = outset(plan, g);
   for (let k = 1; k < P.length; k++) {
     const [a, p] = P[k - 1], [b, q] = P[k], L = Math.hypot(b - a, q - p), t = [(b - a) / L, (q - p) / L], n = [-t[1], t[0]], N = Math.floor(L / pitch), at = (l, o, y) => [a + t[0] * l + n[0] * o, p + t[1] * l + n[1] * o, y];

@@ -5,6 +5,7 @@ import { COVERS, Frame, LOOK, WALLS, lin } from '../parts.js';
 import { LAYER } from '../textures.js';
 import { lettering } from './lettering.js';
 import { STREET, pentland } from './pentland.js';
+import { SANDPIPER } from './sandpiper.js';
 
 const STONE = { layer: LAYER.squared, color: lin(0xc4b7a3) }, REAR = { layer: LAYER.squared, color: lin(0xbcb1a2) }, COURSED = { layer: LAYER.squared, color: lin(0xccbda2) }, BLOCKS = { layer: LAYER.concrete, color: lin(0xc6b9a2) };
 const RENDER = { layer: LAYER.render, color: lin(0xc0b39f) }, WHITE = WALLS.white, SLATES = { layer: LAYER.slate, color: lin(0x75797b) }, ROOF = { layer: LAYER.slate, color: lin(0x6b6c68) }, OLD = { layer: LAYER.slate, color: lin(0x6a655c) };
@@ -168,36 +169,24 @@ function terrace(m) {
 
 // Three floors of brown render with wide picture windows, the ground floor stone.
 function rendered(m) {
-  const S = [186.6, -670.4], C = [183.2, -677.6], W = [175.3, -675.9], T = [168.7, -674], K = [172.8, -664.9], fit = (a) => ((a + 0.6) * 8) / 9;
-  const w = (s) => (a, b, y0, y1, style = TRIPLE) => s.far(fit(a), fit(b), y0, y1, style), cap = { layer: LAYER.concrete, color: lin(0xa9a297) };
-  const f1 = (s) => [0.45, 0.45].flatMap((u, i) => [{ u0: u, u1: u + 1.5, y0: i ? 6.6 : 9.15, y1: i ? 8.0 : 10.6, style: TRIPLE }]);
-  block(m, [S, C, W, T, K], { y0: 0.4, top: 11.2, look: RENDER, sunk: 0.2, cope: cap, walls: [
-    { holes: (s) => { const p = w(s); return [p(-0.2, 1.3, 9.15, 10.6), p(2.3, 4.55, 9.2, 10.6), p(6.0, 8.1, 9.3, 10.6), p(-0.1, 1.3, 6.6, 7.95), p(2.3, 4.55, 6.6, 8.0), p(6.3, 7.7, 6.6, 7.95, { split: [0.3, 0.7], grid: [1, 4] }), p(6.3, 7.8, 4.4, 5.5, { split: [0.33, 0.67], vent: [0.75, 0.75, 0.75] }), p(4.5, 4.8, 4.7, 5.3, 'one')]; } },
-    { holes: f1 }, {}, { look: STONE, holes: (s) => guess(s.long, 5.6, 1.4, [0.2, 3], 2) }] });
-  const s = side(S, C), a = s.long - fit(3.95), b = s.long - fit(2.8);
-  m.box(s.f, 0, a, 0, 0.04, 0.8, 5.7, STONE); m.box(s.f, b, s.long, 0, 0.04, 0.8, 5.7, STONE); m.box(s.f, a, b, 0, 0.04, 0.8, 3.4, STONE); m.box(s.f, a, b, 0.0, 0.05, 3.4, 5.4, { layer: LAYER.boards, color: lin(0xb4c3c6) }); m.box(s.f, a - 0.1, b + 0.1, 0, 0.1, 5.4, 5.6, LOOK.tarred, { under: true });
-  const g0 = s.long - fit(7.8), g1 = s.long - fit(6.3); m.window(s.f, 0.05, { u0: g0, u1: g1, y0: 4.4, y1: 5.5, style: { split: [0.33, 0.67], vent: [0.75, 0.75, 0.75] } }); // the stone facing stands in front of the wall
-  steps(m, s.f, a - 0.1, b + 0.1, 0.04, 0.6, 3.35, 8); drain(m, s.f, s.long - 0.2, 0, 5.8, 11); drain(m, s.f, 0.15, 0, 5.8, 11);
-  wallTop(m, [187.9, -671.0], [185.6, -675.9], 0.5, 3.1, 0.4, STONE);
-}
-
-// The flats with balconies: stone below a flat roof, set back dark balconies, stairs down to the beach in a white-walled gap; a taller block behind.
-function balconies(m) {
-  const S = [190.4, -661.3], N = [185.9, -670], NW = [179.8, -667.6], SW = [180.9, -660.2], rail = { high: 0.95, gap: 0.14, board: 0.03, look: LOOK.tarred };
-  block(m, [S, N, NW, SW], { y0: 0.4, top: 7.75, look: STONE, sunk: 0.05, cope: LOOK.white, walls: [{ holes: (s) => [[1.1, 3.2, 5.6, 7.6, 2], [1.2, 3.1, 3.6, 5.1, 2], [7.7, 9.6, 5.6, 7.6, 2], [7.8, 9.6, 4.0, 5.4, 2], [3.9, 5.5, 6.3, 7.55, 2], [3.9, 7.0, 3.6, 5.0, 3]].map((q) => s.far(...q, { deep: 1.1, sill: false })) }] });
-  const s = side(S, N), u = (x) => s.long - x;
-  for (const [a, b, y] of [[1.1, 3.2, 5.6], [7.7, 9.6, 5.6], [1.2, 3.1, 3.6], [7.8, 9.6, 4.0]]) { m.railing(s.f, [[u(b), -0.06], [u(a), -0.06]], y, rail); m.box(s.f, u(b) - 0.05, u(a) + 0.05, -0.1, 0.1, y - 0.2, y, LOOK.tarred, { under: true }); }
-  m.box(s.f, u(6.2), u(3.9), 0, 0.12, 5.2, 6.3, RENDER, { under: true }); m.box(s.f, u(7.1), u(5.6), 0, 0.05, 5.1, 7.6, WHITE); m.box(s.f, 0, s.long, 0, 0.16, 7.62, 7.86, LOOK.white, { under: true });
-  // stairs from its door down along the wall
-  for (let i = 0; i < 9; i++) m.box(s.f, u(5.2 + i * 0.28 + 0.28), u(5.2 + i * 0.28), 0.1, 1.1, 0.8, 3.6 - i * 0.28, STONE);
-  m.box(s.f, u(5.2), u(4), 0, 1.1, 0.8, 3.6, STONE); if (m.level > 1) m.mesh.bar(s.f.at(u(5.2), 1.05, 4.5), s.f.at(u(7.7), 1.05, 2.1), 0.03, LOOK.white, 5);
-  wallTop(m, [191.5, -661.7], [189.7, -665.2], 0.4, 2.7, 0.45, STONE); wallTop(m, [188.1, -668.2], [187.0, -670.3], 0.4, 2.9, 0.45, STONE);
-  house(m, [175.0, -667.2], [179.3, -657.6], 3.0, { y0: 4, eave: 11.55, ridge: 12.95, look: STONE, front: (l) => [[l - 1.7, 10.1, 11.2], [l - 3.9, 10.1, 11.2], [l - 1.6, 8.0, 9.1], [l - 3.9, 8.0, 9.1], [l - 7, 10.1, 11.2], [l - 9.4, 10.1, 11.2]].map(([c, y0, y1]) => ({ u0: c - 0.55, u1: c + 0.55, y0, y1, style: { split: [0.65] } })), back: (l) => guess(l, 6, 1.4, [0.2, 3]).map((w) => ({ ...w, u0: w.u0 - l, u1: w.u1 - l })) });
+  const S = [186.46, -671.1], C = [183.2, -677.6], W = [175.3, -675.9], T = [168.7, -674], K = [172.8, -664.65];
+  const cap = { layer: LAYER.concrete, color: lin(0xa9a297) }, three = { split: [0.33, 0.67], vent: [0.75, 0.75, 0.75] }, w = (u0, u1, y0, y1, style = TRIPLE) => ({ u0, u1, y0, y1, style, sill: false }); // measured from P464 and P188 together with the house on its left
+  const f1 = () => [0.45, 0.45].flatMap((u, i) => [{ u0: u, u1: u + 1.5, y0: i ? 6.6 : 9.15, y1: i ? 8.0 : 10.6, style: TRIPLE }]);
+  block(m, [S, C, W, T, K], { y0: 0.4, top: 11.1, look: RENDER, sunk: 0.2, cope: cap, walls: [
+    { holes: () => [w(0.79, 3.0, 8.97, 10.3), w(4.3, 6.5, 8.86, 10.3), w(1.27, 2.57, 6.47, 7.82, { split: [0.3, 0.7], grid: [1, 4] }), w(4.3, 6.5, 6.32, 7.76)] },
+    { holes: f1 }, {}, { look: STONE, holes: (s) => [...guess(s.long, 5.6, 1.4, [0.2], 2), ...[[4.75, 3.87], [1.74, 0.93]].map(([a, b]) => ({ u0: s.long - a, u1: s.long - b, y0: 8.8, y1: 10.14, style: { split: [], grid: [3, 4] }, make: 'sash' }))] }] });
+  const q = side(T, K); m.box(q.f, 0, q.long, -0.4, 0.065, 10.95, 11.8, STONE, { back: true }); m.box(q.f, -0.03, q.long + 0.03, -0.43, 0.12, 11.8, 11.93, cap, { back: true, under: true }); // its parapet to the street, and the two upper windows there (P1123)
+  const s = side(S, C), a = 4.85, b = 6.05; for (const [y, z, c, d] of [[8.97, 10.3, 0.79, 3.0], [8.86, 10.3, 4.3, 6.5], [6.47, 7.82, 1.27, 2.57], [6.32, 7.76, 4.3, 6.5]]) if (m.level > 1) m.box(s.f, c - 0.06, d + 0.06, 0, 0.07, y - 0.09, y, LOOK.white, { under: true });
+  m.box(s.f, 0, a, 0, 0.04, 0.8, 5.7, STONE); m.box(s.f, b, s.long, 0, 0.04, 0.8, 5.7, STONE); m.box(s.f, a, b, 0, 0.04, 0.8, 3.3, STONE); m.box(s.f, a, b, 0.0, 0.05, 3.3, 5.3, { layer: LAYER.boards, color: lin(0xb4c3c6) }); m.box(s.f, a - 0.1, b + 0.1, 0, 0.1, 5.3, 5.5, LOOK.tarred, { under: true });
+  m.window(s.f, 0.05, { u0: 1.12, u1: 2.72, y0: 4.12, y1: 5.45, style: three }); m.window(s.f, 0.05, { u0: 4.02, u1: 4.44, y0: 4.52, y1: 5.2, style: 'one' }); // the stone facing stands in front of the wall
+  const k = side(K, S); m.box(k.f, k.long - 7.0, k.long, 0, 0.05, 7.84, 11.05, { layer: LAYER.sheet, color: lin(0xa5a49f) }); m.box(k.f, 6.2, k.long - 7.0, 0, 0.03, 7.84, 11.05, { layer: LAYER.render, color: lin(0x7b756c) }); m.box(k.f, 5, k.long, 0, 0.14, 7.8, 8.05, { layer: LAYER.concrete, color: lin(0x7e8287) }); // its side over the flat roof: ribbed sheets, darker render behind (P1542, P464)
+  steps(m, s.f, a - 0.1, b + 0.1, 0.04, 0.6, 3.3, 8); drain(m, s.f, s.long - 0.2, 0, 5.8, 11); drain(m, s.f, 3.75, 0, 5.8, 8.0);
+  m.box(s.f, 0, s.long, 0, 0.5, 0.4, 2.1, STONE); m.box(s.f, 0, s.long, 0, 0.54, 2.1, 2.27, PATH, { under: true });
 }
 
 // The long flats with two rows of white windows, by the slip.
 function flats(m) {
-  const S = [194, -650.2], N = [190.4, -661.5], NW = [184.7, -659.9], SW = [187.3, -648.6], one = { split: [0.24, 0.74], vent: [0.78, 0, 0] }, two = { split: [0.72], vent: [0, 0.7] }, wto = { split: [0.32], vent: [0.7, 0] };
+  const S = [194.5, -650.3], N = [191, -661], NW = [184.8, -658.1], SW = [187.3, -648.6], one = { split: [0.24, 0.74], vent: [0.78, 0, 0] }, two = { split: [0.72], vent: [0, 0.7] }, wto = { split: [0.32], vent: [0.7, 0] };
   const rows = [[1.8, 3.85, one], [4.3, 5.8, wto], [6.3, 7.8, two], [8.25, 10.55, one]];
   block(m, [S, N, NW, SW], { y0: 0.4, top: 8.3, look: STONE, sunk: 0.05, cope: LOOK.white, walls: [
     { holes: (s) => rows.flatMap(([a, b, style]) => [s.far(a, b, 6.8, 7.95, style, { sill: false }), s.far(a, b, 4.45, 5.5, style, { sill: false })]) }, {}, {},
@@ -205,7 +194,7 @@ function flats(m) {
   const s = side(S, N); m.box(s.f, 0, s.long, 0, 0.14, 8.1, 8.42, LOOK.white, { under: true });
   for (const [a, b] of rows) for (const y of [6.8, 4.45]) m.box(s.f, s.long - b - 0.12, s.long - a + 0.12, 0, 0.13, y - 0.12, y, LOOK.white, { under: true });
   m.box(s.f, 1.0, s.long - 1.4, 0, 0.08, 4.16, 4.3, LOOK.white, { under: true }); drain(m, s.f, s.long - 1.3, 0, 2.7, 8);
-  m.box(s.f, -0.5, s.long, 0, 1.3, 0.2, 2.5, STONE); m.box(s.f, -0.5, s.long, 0, 1.4, 2.5, 2.68, PATH, { under: true }); stain(m, s.f, -0.5, s.long, 1.6, 1.3); // the sea wall and its walk
+  m.box(s.f, -0.5, s.long, 0, 1.3, 0.2, 2.0, STONE); m.box(s.f, -0.5, s.long, 0, 1.4, 2.0, 2.16, PATH, { under: true }); stain(m, s.f, -0.5, s.long, 1.6, 1.3); // the sea wall and its walk
   house(m, [180.3, -658.8], [182.1, -644.8], 3.6, { y0: 3.4, eave: 10.4, ridge: 12.8, look: STONE, front: (l) => guess(l, 8.9, 1.2, [0], 2), back: (l) => guess(l, 4.6, 1.5, [0.2, 3.1]).map((w) => ({ ...w, u0: w.u0 - l, u1: w.u1 - l })), ends: [[-1.8, 1].map((u) => ({ u0: u, u1: u + 0.9, y0: 7.6, y1: 9, style: SASH }))] });
 }
 
@@ -252,11 +241,11 @@ export function put(b, list) {
 }
 
 export const WEST_FRONT = {
+  ...SANDPIPER,
   232699768: (mesh, level, b, Maker) => mermaid(new Maker(mesh, level)),
   992434318: (mesh, level, b, Maker) => terrace(new Maker(mesh, level)),
   992434319: () => {}, 992434320: () => {}, // both in the terrace
   992434321: (mesh, level, b, Maker) => rendered(new Maker(mesh, level)),
-  992434322: (mesh, level, b, Maker) => balconies(new Maker(mesh, level)),
   992434323: (mesh, level, b, Maker) => flats(new Maker(mesh, level)),
   2326999223: (mesh, level, b, Maker) => atlantic(new Maker(mesh, level)),
   // The hotel's stone house: black bargeboards, a white door on to the terrace.

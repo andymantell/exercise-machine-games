@@ -162,7 +162,7 @@ export const PLACES = [
   { name: 'zetor', x: 2046.35, z: -6193.8, turn: Math.PI, y: 8.845, rise: -0.045, lean: 0.08 },
   // The stone shelter at the edge of the lower field, the red hut by the toilet block, and the bench and the end of old wall between them, from five photographs and the laser survey.
   { name: 'shelter', x: 1977.6, z: -6071.5, turn: -0.045, y: 3.78 },
-  { name: 'redhut', x: 1976.4, z: -6044.4, turn: 0.165, y: 4.12 },
+  { name: 'redhut', x: 1976.98, z: -6044.63, turn: -0.165, y: 4.0 },
   { name: 'bench', x: 1977.5, z: -6061.4, turn: 0.12, y: 5.0 },
   { name: 'bench', x: 1456.4, z: -6115.7, turn: -2.65, pale: 0.35 }, // by the path above the beach south of Lower Town Quay (P70); its make is the campsite one's
   { name: 'stub', x: 1974.0, z: -6059.6, turn: 0.1, y: 5.12 },
@@ -177,6 +177,7 @@ export const PLACES = [
   { name: 'longbarn', x: 2090.4, z: -6155.6, turn: 1.1866, y: 10 }, // the long slate barn beside the lane, with its white wing
   { name: 'glasshouse', x: 2096.21, z: -6163.84, turn: 1.3245, y: 12.2 },
   { name: 'k6', x: 2096.25, z: -6152.6, turn: -1.83, y: 11.75, lit: 'always' },
+  { name: 'k6', x: -1897.35, z: 1847.6, turn: 3.18, y: 23.97, lit: 'always' }, // Middle Town, St Agnes (P1638, P1665; the height survey has it 2 m from the map's place)
   { name: 'k6', x: -1944.4, z: -5405.35, turn: -0.37, y: 5.3, lit: 'always' }, // Bryher's, on the grass above Fraggle Rock (P269; the laser survey has its roof on the same spot)
   { name: 'gatepost', x: 2096.6, z: -6150.75, turn: 0.964, y: 11.5 },
   { name: 'windtree', x: 2096.9, z: -6155.6, turn: 0, y: 12.2, grown: true },
