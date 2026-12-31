@@ -94,6 +94,7 @@ One photo or question at a time over the whole screen, for a phone (Andy, 2026-1
 - **Line-ups**: every photo of the piles "redone by Claude" and "roughly lined up by Claude" (panoramas aside), those with `keep_until` first, and neighbours together. The photo and a still of the 3D view from
   its `view` are shown at one size and zoom together; a finger held on the model shows the photo in its place. "Looks right" sets `checked` to `yes`, as in the full page. "Not right" sets `checked` to `no`,
   `wrong` (what Andy chose or wrote) and `wrongAt`: the photo is then in the list "that you said are not right", which is **Claude's to do again**. Empty `checked` and `wrong` when it has been, with `queue: 'again'`, and it comes back to Andy.
+  The same picture under several numbers is shown once and a press is saved on them all (Andy, 2026-12-31: "a few duplicates so far"), **as long as their `view` is exactly the same** (`eye`, `angle`, `tilt`): so give a copy the line-up of the first, number for number, never a fit of its own.
 - **Questions**: photos with an `ask` (or `queue: 'stuck'`), and `questions/<id>`. An answer to an `ask` goes in `answer` and `answeredAt` on the photo, which leaves the list. Use it, then empty `ask` and `answer`; to ask again, write a new `ask` and empty `answer`.
 - "I don’t know" is an answer too (`I don’t know.`): don't ask the same again. Undo puts back what was there. Skip saves nothing, and puts it last until the page is loaded again.
 
