@@ -130,6 +130,16 @@ test('a quay whose deck slopes down to the beach has no gap between its deck and
   }
 });
 
+test('the Flying Boat slip runs from its brick yard down under the tide, and no tree of the survey stands on either or before Colossus', () => {
+  const { quays } = JSON.parse(readFileSync(new URL('../public/scenery/quays.json', import.meta.url))), find = (n) => quays.find((q) => q.name.startsWith(n)).ring, slip = find('Flying Boat slip'), yard = find('Flying Boat yard');
+  const high = Math.max(...slip.map((p) => p[2])), low = Math.min(...slip.map((p) => p[2])); assert.ok(low < -0.5 && high > 4.2 && high < 4.5, `${low} to ${high}`);
+  assert.ok(Math.abs(Math.min(...yard.map((p) => p[2])) - Math.min(...slip.filter((p) => p[2] > 4).map((p) => p[2]))) < 0.05, 'the yard meets the slip');
+  const rows = new Int16Array(readFileSync(new URL('../public/scenery/trees.bin', import.meta.url)).buffer.slice(0)), trees = []; for (let i = 0; i < rows.length; i += 6) if (rows[i + 5] !== 2) trees.push([rows[i] / 2, rows[i + 1] / 2]);
+  const inside = ([x, z], ring) => ring.reduce((c, [ax, az], i) => { const [bx, bz] = ring[(i + 1) % ring.length]; return az > z !== bz > z && x < ((bx - ax) * (z - az)) / (bz - az) + ax ? !c : c; }, false);
+  const front = [[-1081, -4965], [-1068, -4968], [-1066, -4960], [-1082, -4919], [-1093, -4923]]; // from the wall of trunks back to the houses, as far south as the photographs show
+  for (const ring of [slip, yard, front]) assert.deepEqual(trees.filter((t) => inside(t, ring)), []);
+});
+
 test('every footpath is found from the ground beside it, and no cell has too many to look through', () => {
   const { paths } = JSON.parse(readFileSync(new URL('../public/scenery/paths.json', import.meta.url))), { cells, pieces, most } = sortPaths(paths);
   assert.ok(paths.length > 700 && most <= 40, `${most} pieces in one cell`);

@@ -190,6 +190,12 @@ photograph from Cruthers Hill (P226) and one from the sand (P224). Things lie to
 `src/scenery/clutter.js` in typical sizes; the two photographs are of different years, so not all lay there at once. 15 boats ride on moorings (`docs/harbours.md`), good to about
 5 m. Bracken, turf, the yard and the lanes are traced (`ground_traced.json`, where `colour` overrules the satellite's); marram is greener and closer everywhere because of these photographs. Judged: backs and sides, how tall the turf in the yard is.
 
+**The Flying Boat slip, New Grimsby** (`src/scenery/made/flyingboat.js`). The old seaplane slip with its brick yard, Colossus beside it, the wall of split trunks
+with steps to the beach, the granite blocks north of it and the green banks, off P1210, P1222, P1228 and P1563, whose cameras were solved together with the house. The slip
+and the yard are quays; its joints, cracks and weed are drawn on them close to. OpenStreetMap's outlines here lie some metres east of the laser survey and the photographs, so
+the survey's place is used. Judged: how far the slip runs on under water (at the same slope, to 1.1 m below mean sea level), the south side, the two flights of steps furthest
+south, each plant and small stone. The timber-clad houses either side are still plain.
+
 **New Grimsby by hand** (`src/scenery/made/newgrimsby.js`). The terrace, the cottages, the shop, the quay cafe and its garden, and the
 houses either side, off seven photographs of 2011 (P159 to P165) lined up together. The sea wall is `src/scenery/seawall.js`: six-sided
 stones in wavering rows, with a cement cap or stones on end, plain further off. The bollards, rings, rails and buoys on the quay are in

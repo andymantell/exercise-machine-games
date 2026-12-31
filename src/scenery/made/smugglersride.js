@@ -76,7 +76,7 @@ function porch(m) {
   const f = F, some = m.level > 0.5, fine = m.level > 1, near = m.level > 2, A = 3.85, B = 6.22, END = 7.6, box = (a, b, p, q, y, z, look, more) => m.box(f, a, b, p, q, y, z, look, { under: true, ...more });
   const east = f.across(B, 0, 1), west = f.across(A, 0, -1), glass = { u0: 4.35, u1: 5.42, y0: 5.84, y1: 7.14, style: { split: [], grid: [5, 4] }, make: 'casement', paint: PAINT, frame: 0.07, deep: 0.08, ajar: false, sill: false };
   ashlar(m, f, { u0: A, u1: END, o: P, y0: FOOT, top: [[A, 7.16], [B, 7.16], [B + 0.001, 5.74], [END, 5.44]], holes: [glass] }, { ...masonry, seed: 21 });
-  ashlar(m, west, { u0: -P, u1: 0, y0: FOOT, top: [[-P, 7.16], [0, 7.16]] }, { ...masonry, seed: 22 });
+  ashlar(m, west, { u0: 0, u1: P, y0: FOOT, top: [[0, 7.16], [P, 7.16]] }, { ...masonry, seed: 22 });
   ashlar(m, east, { u0: -P, u1: 0, y0: LAND, top: [[-P, 7.16], [0, 7.16]], holes: [{ u0: -0.93, u1: -0.08, y0: LAND, y1: 7.12, style: 'door', leaf: 'farm', panes: [2, 4], paint: BLUE, sill: false, deep: 0.08, step: false }] }, { ...masonry, seed: 23 });
   if (some) { box(4.26, 5.5, P - 0.08, P + 0.07, 5.77, 5.84, SILL); }
   if (near) box(5.56, 5.66, P + 0.015, P + 0.05, 6.32, 6.46, PAINT);
@@ -92,9 +92,9 @@ function porch(m) {
   box(3.66, 6.34, P + 0.06, P + 0.1, 7.14, 7.31, PAINT); m.flat(f, [[6.34, 0, 7.14], [6.34, P + 0.1, 7.14], [6.34, P + 0.1, 7.31], [6.34, 0, 7.82]], [1, 0, 0], PAINT);
   if (fine) { box(3.42, 6.42, 0, 0.06, 7.82, 7.9, GREY); m.flat(f, [[6.42, 0.02, 7.8], [6.42, P + 0.12, 7.28], [6.42, P + 0.12, 7.325], [6.42, 0.02, 7.845]], [1, 0, 0], SLATE); m.flat(f, [[3.62, P + 0.12, 7.285], [6.42, P + 0.12, 7.285], [6.42, P + 0.12, 7.325], [3.62, P + 0.12, 7.325]], [0, 1, 0], SLATE); }
   // the low bed on its left, held by a stone wall
-  if (some) { ashlar(m, f, { u0: 2.75, u1: A, o: 0.85, y0: FOOT, top: [[2.75, 4.75], [A, 5.0]] }, { ...masonry, seed: 25 }); m.wall(f.across(2.75, 0, -1), { u0: -0.85, u1: 0, y0: FOOT, top: [[-0.85, 4.75], [0, 4.75]], look: RUBBLE }); m.flat(f, [[2.75, 0, 4.72], [A, 0, 4.97], [A, 0.85, 4.97], [2.75, 0.85, 4.72]], [0, 0, 1], of('concrete', 0x43372b)); }
+  if (some) { ashlar(m, f, { u0: 2.75, u1: A, o: 0.85, y0: FOOT, top: [[2.75, 4.75], [A, 5.0]] }, { ...masonry, seed: 25 }); m.wall(f.across(2.75, 0, -1), { u0: 0, u1: 0.85, y0: FOOT, top: [[0, 4.75], [0.85, 4.75]], look: RUBBLE }); m.flat(f, [[2.75, 0, 4.72], [A, 0, 4.97], [A, 0.85, 4.97], [2.75, 0.85, 4.72]], [0, 0, 1], of('concrete', 0x43372b)); }
   // the floor of the way to the cellar, the wall that holds the flower bed beside it, a tall rough post at its corner, a thin timber one
-  box(END, 8.86, 0, 1.6, FOOT, 3.86, STEP); const bank = f.across(8.86, 0, -1); ashlar(m, bank, { u0: -1.62, u1: 0, y0: FOOT, top: [[-1.62, 4.85], [0, 5.1]] }, { ...masonry, high: [0.24, 0.42], seed: 26 });
+  box(END, 8.86, 0, 1.6, FOOT, 3.86, STEP); const bank = f.across(8.86, 0, -1); ashlar(m, bank, { u0: 0, u1: 1.62, y0: FOOT, top: [[0, 5.1], [1.62, 4.85]] }, { ...masonry, high: [0.24, 0.42], seed: 26 });
   if (fine) { block(m, f, 8.84, 9.16, 1.36, 1.66, 4.35, 5.24, DRESSED[1], { c: 0.05, back: true }); box(8.76, 8.83, 1.42, 1.48, 3.8, 4.95, of('boards', 0x85796a), { back: true }); }
 }
 
