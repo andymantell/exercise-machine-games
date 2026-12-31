@@ -117,6 +117,7 @@
   {"from": "St Martin's campsite, the lower field: turf worn by a summer of tents and wheels (P960, P961)", "kind": "worn", "colour": [0.2, 0.15, 0.08], "ring": [[1900, -6050], [1966, -6048], [1968, -6020], [1940, -6018], [1900, -6019]]},
   {"from": "The yard in front of the toilet block, St Martin's campsite: short turf (P785)", "kind": "grass", "ring": [[1968, -6044], [1980, -6044], [1984, -6036], [1984, -6030], [1968, -6030]]},
   {"from": "St Martin's campsite from the hill and the air (P817, P987): the bank between the two fields, bracken and bramble", "kind": "bracken", "colour": [0.042, 0.056, 0.024], "ring": [[1898, -6072], [1968, -6072], [1968, -6058], [1950, -6054], [1898, -6054]]},
-  {"from": "Coastguard Cottages, St Agnes (P47, P477, P1634): mown grass round the row, up to its walls", "kind": "grass", "ring": [[-2127.8, 1903.2], [-2076.3, 1883.7], [-2068.0, 1905.2], [-2072.2, 1916.5], [-2089.2, 1925.2], [-2095.0, 1910.3], [-2121.1, 1920.5]]}
+  {"from": "Coastguard Cottages, St Agnes (P47, P477, P1634): mown grass round the row, up to its walls", "kind": "grass", "ring": [[-2127.8, 1903.2], [-2076.3, 1883.7], [-2068.0, 1905.2], [-2072.2, 1916.5], [-2089.2, 1925.2], [-2095.0, 1910.3], [-2121.1, 1920.5]]},
+{"from": "Grenofen's garden, Porthloo, St Mary's (P1517): the mown lawn before the house", "kind": "grass", "colour": [0.066, 0.104, 0.026], "ring": [[910.4, -1019.3], [912.0, -1016.9], [911.1, -995.9], [903.8, -995.5], [896.1, -996.8], [896.2, -1009.3], [897.5, -1014.7], [898.6, -1019.0]]}
 ]
 }

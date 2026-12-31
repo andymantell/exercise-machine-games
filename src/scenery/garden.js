@@ -183,6 +183,7 @@ const PLANTS = {
   laurel(m, x, y, z, size, seed, fine) { PLANTS.bush(m, x, y, z, size, seed, fine, [0x35502a, 0x3f5c2f, 0x2f4726].map(flat)); if (fine) PLANTS.flecks(m, x, y, z, size * 0.94, seed, fine, [0x385224, 0x43602a, 0x2e4520, 0x587238, 0x344d23], 480, 0.056); },
   // Heathers and other low growth going over: olive leaves with brown ends among them (P1413).
   heathery(m, x, y, z, size, seed, fine) { PLANTS.bush(m, x, y, z, size * 0.95, seed, fine, [0x4a5228, 0x39451f, 0x5a5c2c, 0x4a4426].map(flat)); if (fine) PLANTS.flecks(m, x, y, z, size * 0.95, seed, fine, [0x66702f, 0x4f5c28, 0x7d7a3a, 0x6b4f30, 0x586a2c], 620, 0.036); },
+  deadheath(m, x, y, z, size, seed, fine) { PLANTS.bush(m, x, y, z, size * 0.95, seed, fine, [0x5a4c3c, 0x4b3f33, 0x6a5a46].map(flat)); if (fine) PLANTS.flecks(m, x, y, z, size, seed, fine, [0x75654f, 0x86745c, 0x5e5040, 0x938268, 0x6a6a42], 1000, 0.024); }, // a cushion that has died back, grey-brown (P1517)
   leafy(m, x, y, z, size, seed, fine) { PLANTS.bush(m, x, y, z, size * 0.9, seed, fine, [0x35502a, 0x3f5c2f, 0x2f4726].map(flat)); if (fine) PLANTS.flecks(m, x, y, z, size, seed, fine, [0x5f8a34, 0x6f9a3e, 0x4d7630, 0x7fa84a], 560, 0.055); }, // a small shrub under a coat of bright leaves
   petunias(m, x, y, z, size, seed, fine) { PLANTS.flecks(m, x, y, z, size, seed, fine, [0xd02c6e, 0xe0608f, 0xb81c50, 0xe58aa8], 520, 0.05); }, // over a `bush` in a flower box (P1478)
   darkpetunias(m, x, y, z, size, seed, fine) { PLANTS.flecks(m, x, y, z, size, seed, fine, [0x4a2c6e, 0x6a3f8c, 0x39245a, 0x7d5a9c], 380, 0.05); },
@@ -398,12 +399,14 @@ const THINGS = {
     for (let i = 0; i < n; i++) { for (const [p, q] of [[[1, 2.05], [0.32, 2.5]], [[0.36, 2.56], [0, 2.72]]]) { const f = q[0] ? [rim(i + 1, ...p), rim(i, ...p), rim(i, ...q), rim(i + 1, ...q)] : [rim(i + 1, ...p), rim(i, ...p), rim(i, ...q)]; m.poly(f, canvas); m.poly(f.slice().reverse(), { ...canvas, color: lin(0xb9b2a2) }); } if (fine) m.bar(rim(i, 1, 2.05), rim(i, 0.05, 2.62), 0.01, teak, 4); }
   },
   // A folding deckchair: a wooden frame and a sling of cloth. turn: the way its sitter looks.
-  deckchair(m, x, y, z, size, turn, fine) {
+  reddeckchair(m, x, y, z, size, turn, fine) { THINGS.deckchair(m, x, y, z, size, turn, fine, 0xb8402c, [0xe9dcc8, 0xb8402c, 0xd0694c]); }, // P1517
+  whitedeckchair(m, x, y, z, size, turn, fine) { THINGS.deckchair(m, x, y, z, size, turn, fine, 0xe8e2d4); },
+  deckchair(m, x, y, z, size, turn, fine, tint = 0xb59a8a, stripes = [tint]) {
     if (!fine) return; // too thin to be seen from further off
-    const wood = { layer: LAYER.boards, color: lin(0xc79a62) }, cloth = { layer: LAYER.render, color: lin(0xb59a8a) }, c = Math.cos(turn), s = Math.sin(turn), P = (u, v, h) => [x + c * u - s * v, y + h, z + s * u + c * v];
+    const wood = { layer: LAYER.boards, color: lin(0xc79a62) }, c = Math.cos(turn), s = Math.sin(turn), P = (u, v, h) => [x + c * u - s * v, y + h, z + s * u + c * v];
     for (const v of [-0.28, 0.28]) { m.bar(P(0.55, v, 0.36), P(-0.62, v * 0.96, -0.02), 0.018, wood, 4); m.bar(P(-0.45, v, 0.98), P(0.5, v, -0.02), 0.02, wood, 4); m.bar(P(-0.28, v, 0.8), P(-0.55, v, 0.02), 0.013, wood, 4); }
     m.bar(P(-0.45, -0.3, 0.98), P(-0.45, 0.3, 0.98), 0.018, wood, 4); m.bar(P(0.55, -0.3, 0.36), P(0.55, 0.3, 0.36), 0.018, wood, 4); m.bar(P(0.48, -0.28, 0), P(0.48, 0.28, 0), 0.014, wood, 4);
-    const line = [[-0.45, 0.98], [-0.33, 0.7], [-0.2, 0.45], [-0.04, 0.3], [0.15, 0.25], [0.36, 0.28], [0.55, 0.36]]; for (let i = 1; i < line.length; i++) { const [a, p] = line[i - 1], [b, q] = line[i], f = [P(a, -0.24, p), P(a, 0.24, p), P(b, 0.24, q), P(b, -0.24, q)]; m.poly(f, cloth); m.poly(f.reverse(), cloth); }
+    const line = [[-0.45, 0.98], [-0.33, 0.7], [-0.2, 0.45], [-0.04, 0.3], [0.15, 0.25], [0.36, 0.28], [0.55, 0.36]]; for (let i = 1; i < line.length; i++) { for (let k = 0, w = 0.48 / stripes.length; k < stripes.length; k++) { const [a, p] = line[i - 1], [b, q] = line[i], v = -0.24 + k * w, f = [P(a, v, p), P(a, v + w, p), P(b, v + w, q), P(b, v, q)], cloth = { layer: LAYER.render, color: lin(stripes[k]) }; m.poly(f, cloth); m.poly(f.reverse(), cloth); } }
   },
   // A picnic table: planks on two crossed ends with a bench along each side, all in one, `size` long (P1412). turn: the way it runs.
   picnic(m, x, y, z, size, turn, fine) {
