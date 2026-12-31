@@ -77,8 +77,8 @@ export function window(m, f, o, { u0, u1, y0, y1, style = 'cross', frame = 0.065
 
 export const doorPaint = (f, u, y) => PAINTS[DOORS[Math.floor(chance(seedOf(f, u, y) + 11) ** 1.3 * DOORS.length)]];
 
-// A door in the hole u0..u1, y0..y1, its back at o. kind: 'farm' (glass in small panes over upright boards), 'boards', 'stable' (in two halves), 'panel', 'half' (glass above), 'glazed', 'garage', or by its size and luck.
-export function door(m, f, o, { u0, u1, y0, y1, kind, look, frame = PAINTS.white, step = true, panes, leaves = u1 - u0 > 1.25 ? 2 : 1 }) {
+// A door in the hole u0..u1, y0..y1, its back at o. kind: 'farm' (glass in small panes over upright boards), 'boards', 'stable' (in two halves), 'panel', 'half' (glass above), 'glazed', 'slit' (flat, with a small pane), 'garage', or by its size and luck. lock: the side its handle is on, 'left' or 'right', where a photograph shows it; plain: one flat panel in place of raised ones, as in plastic doors.
+export function door(m, f, o, { u0, u1, y0, y1, kind, look, frame = PAINTS.white, step = true, panes, pane = [0.16, 1.3, 1.67], lock: side, plain = false, leaves = u1 - u0 > 1.25 ? 2 : 1 }) {
   const W = u1 - u0, s = seedOf(f, u0, y0), k = chance(s + 2); look ??= doorPaint(f, u0, y0); kind ??= W > 1.9 ? 'garage' : W > 1.25 ? 'boards' : k < 0.34 ? 'boards' : k < 0.5 ? 'stable' : k < 0.75 ? 'half' : 'panel';
   const w = Math.min(0.065, W * 0.08), B = (a, b, c, d, t, l = look, from = -0.02, e = 0.004) => block(m, f, a, b, o + from, o + t, c, d, l, { c: e }), all = { u0, u1, y0, y1, seed: Math.floor(k * 255) };
   m.flat(f, [[u0, o - 0.02, y0], [u1, o - 0.02, y0], [u1, o - 0.02, y1], [u0, o - 0.02, y1]], [0, 1, 0], DARK);
@@ -86,10 +86,12 @@ export function door(m, f, o, { u0, u1, y0, y1, kind, look, frame = PAINTS.white
   if (step) block(m, f, u0 - 0.03, u1 + 0.03, o - 0.02, o + 0.17, y0 - 0.06, y0 + 0.035, STONE, { c: 0.012 });
   const y = y0 + 0.045, top = y1 - w - 0.004;
   for (let i = 0; i < leaves; i++) {
-    const L = (u1 - u0 - 2 * w) / leaves, a = u0 + w + L * i + 0.003, b = a + L - 0.006, right = leaves > 1 ? i === 0 : k * 7 % 1 < 0.5, H = top - y, lock = right ? b - 0.06 : a + 0.06, hinge = right ? 1 : -1;
+    const L = (u1 - u0 - 2 * w) / leaves, a = u0 + w + L * i + 0.003, b = a + L - 0.006, right = leaves > 1 ? i === 0 : side ? side === 'right' : k * 7 % 1 < 0.5, H = top - y, lock = right ? b - 0.06 : a + 0.06, hinge = right ? 1 : -1;
     const boards = (p, q) => { const n = Math.max(3, Math.round((b - a) / 0.125)); for (let j = 0; j < n; j++) B(a + ((b - a) * j) / n + 0.001, a + ((b - a) * (j + 1)) / n - 0.001, p, q, 0.026 + 0.002 * chance(s + j)); };
     const strap = (h) => { const e = right ? a : b, l = (b - a) * 0.62; B(Math.min(e, e + hinge * l), Math.max(e, e + hinge * l), h - 0.018, h + 0.018, 0.034, IRON, 0.02, 0.003); };
-    if (kind === 'boards' || kind === 'garage') { boards(y, top); for (const h of kind === 'garage' ? [0.12, 0.5, 0.88] : [0.14, 0.86]) strap(y + H * h); }
+    if (kind === 'slit') { // one flat leaf with a small upright pane high up in its middle: `pane`, [wide, foot, head] above the floor (P1533)
+      const [pw, p0, p1] = pane, c = (a + b) / 2, l = c - pw / 2, r = c + pw / 2; B(a, l, y, top, 0.03); B(r, b, y, top, 0.03); B(l, r, y, y0 + p0, 0.03); B(l, r, y0 + p1, top, 0.03); light(m, f, l - 0.022, r + 0.022, o - 0.004, y0 + p0 - 0.022, y0 + p1 + 0.022, look, all, { bar: 0.022, thick: 0.044, foot: 1 });
+    } else if (kind === 'boards' || kind === 'garage') { boards(y, top); for (const h of kind === 'garage' ? [0.12, 0.5, 0.88] : [0.14, 0.86]) strap(y + H * h); }
     else if (kind === 'stable') { const h = y + H * 0.52; boards(y, h - 0.003); boards(h + 0.003, top); B(a, b, h - 0.04, h - 0.005, 0.045, look, 0.02); for (const g of [0.1, 0.42, 0.62, 0.92]) strap(y + H * g); }
     else {
       const e = kind === 'farm' ? 0.075 : 0.1, glass = kind === 'glazed' ? y + 0.22 : kind === 'half' ? y + H * 0.46 : kind === 'farm' ? y + H * 0.42 : Infinity, rails = kind === 'panel' ? [y, y + H * 0.42, y + H * 0.76, top] : kind === 'half' || kind === 'farm' ? [y, glass, top] : [y, top];
@@ -97,6 +99,7 @@ export function door(m, f, o, { u0, u1, y0, y1, kind, look, frame = PAINTS.white
       if (glass < Infinity) light(m, f, a + e - 0.03, b - e + 0.03, o - 0.012, glass + (kind === 'glazed' ? 0 : 0.06), top - 0.08, look, all, { bar: 0.045, thick: 0.034, grid: panes ?? (kind === 'half' ? [2, k < 0.62 ? 2 : 3] : kind === 'farm' ? [2, 3] : [1, 1]) });
       const c = (a + b) / 2; rails.slice(1).forEach((r, j) => {
         const p = rails[j] + (j ? 0.09 : 0.2), q = r - (j === rails.length - 2 ? 0.11 : 0.09); if (q > glass) return;
+        if (plain) { B(a + e, b - e, p, q, 0.012); return; }
         if (kind === 'farm') { const n = Math.max(3, Math.round((b - a - 2 * e) / 0.09)), l = (b - a - 2 * e) / n; for (let t = 0; t < n; t++) B(a + e + l * t + 0.002, a + e + l * (t + 1) - 0.002, p, q, 0.016); return; }
         B(c - 0.045, c + 0.045, p, q, 0.03); for (const [g, h] of [[a + e, c - 0.045], [c + 0.045, b - e]]) { B(g, h, p, q, 0.006); B(g + 0.035, h - 0.035, p + 0.035, q - 0.035, 0.018, look, 0, 0.012); } // a panel, raised in its middle
       });

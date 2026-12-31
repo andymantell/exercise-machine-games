@@ -195,6 +195,12 @@ const PLANTS = {
 
 const THINGS = {
   // An old cabbage palm, forked, each head a great shock of leaves with the old ones hanging (P1532). `size` is its whole height; it forks along `turn`, the lower head that way.
+  // A younger one, one great mop of leaves on a trunk that leans the way it is turned, the lowest hanging straight down (P1533). `size` to the middle of the mop.
+  mophead(m, x, y, z, size, turn, fine) {
+    const bark = { layer: LAYER.rubble, color: lin(0x96897a) }, greens = [0x6c8038, 0x5f7a34, 0x86954a, 0x4b6630].map(flat), old = [0xa39a4c, 0xb08f52, 0xc0a566].map(flat), n = fine ? 330 : 34, t = [x + Math.cos(turn) * size * 0.2, y + size, z + Math.sin(turn) * size * 0.2];
+    m.bar([x, y - 0.2, z], t, 0.11, bark, 8);
+    for (let i = 0; i < n; i++) { const k = i / n, q = rand(i * 1.3 + x), low = k > 0.72; strap(m, t[0], t[1] - 0.3 * k, t[2], i * 2.4, { long: 0.85 + 0.4 * q, wide: fine ? 0.05 : 0.17, lean: 0.06 + 2.0 * k ** 1.1 + 0.2 * q, droop: low ? 0.3 : 0.22, look: low && q < 0.55 ? old[i % 3] : greens[i % 4], bits: fine ? 4 : 3 }); }
+  },
   cabbage(m, x, y, z, size, turn, fine) {
     const bark = { layer: LAYER.rubble, color: lin(0x96897a) }, greens = [0x6c8038, 0x566b3a, 0x7d8a45, 0x47602f].map(flat), old = [0x9a8f4a, 0xa58a4c].map(flat), fork = y + size * 0.47;
     m.bar([x, y - 0.2, z], [x + 0.03, fork, z], 0.13, bark, 8);
@@ -254,12 +260,15 @@ const THINGS = {
     m.bar(P(-0.45, -0.3, 0.98), P(-0.45, 0.3, 0.98), 0.018, wood, 4); m.bar(P(0.55, -0.3, 0.36), P(0.55, 0.3, 0.36), 0.018, wood, 4); m.bar(P(0.48, -0.28, 0), P(0.48, 0.28, 0), 0.014, wood, 4);
     const line = [[-0.45, 0.98], [-0.33, 0.7], [-0.2, 0.45], [-0.04, 0.3], [0.15, 0.25], [0.36, 0.28], [0.55, 0.36]]; for (let i = 1; i < line.length; i++) { const [a, p] = line[i - 1], [b, q] = line[i], f = [P(a, -0.24, p), P(a, 0.24, p), P(b, 0.24, q), P(b, -0.24, q)]; m.poly(f, cloth); m.poly(f.reverse(), cloth); }
   },
+  // The same newly oiled, its back in two panels of boards laid across (P1533).
+  bench(m, x, y, z, size, turn, fine) { THINGS.seat(m, x, y, z, size, turn, fine, 0x7a4a2c, true); },
   // A garden seat of weathered teak, `size` long (P1390). turn: the way its sitter looks.
-  seat(m, x, y, z, size, turn, fine) {
+  seat(m, x, y, z, size, turn, fine, tint = 0xa39a8a, across = false) {
     if (!fine) return;
-    const grey = { layer: LAYER.boards, color: lin(0xa39a8a) }, c = Math.cos(turn), s = Math.sin(turn), h = size / 2, box = (u, v, l, w, lo, hi) => m.box({ x: x + c * u - s * v, z: z + s * u + c * v, a: turn, l, w, y0: y + lo, y1: y + hi, ...grey });
+    const grey = { layer: LAYER.boards, color: lin(tint) }, c = Math.cos(turn), s = Math.sin(turn), h = size / 2, box = (u, v, l, w, lo, hi) => m.box({ x: x + c * u - s * v, z: z + s * u + c * v, a: turn, l, w, y0: y + lo, y1: y + hi, ...grey });
     for (let i = 0; i < 4; i++) box(-0.18 + i * 0.12, 0, 0.1, size, 0.4, 0.425); box(-0.27, 0, 0.035, size, 0.82, 0.9); box(-0.27, 0, 0.035, size, 0.45, 0.51);
     for (const v of [-h + 0.03, h - 0.03]) { box(-0.27, v, 0.055, 0.055, -0.05, 0.9); box(0.22, v, 0.055, 0.055, -0.05, 0.62); box(-0.01, v, 0.56, 0.065, 0.62, 0.65); box(-0.02, v, 0.46, 0.04, 0.33, 0.4); }
+    if (across) { box(-0.27, 0, 0.055, 0.06, 0.45, 0.9); for (let i = 0; i < 4; i++) box(-0.27, 0, 0.02, size, 0.53 + i * 0.078, 0.593 + i * 0.078); return; }
     const n = Math.round(size / 0.1); for (let i = 1; i < n; i++) box(-0.27, -h + (size * i) / n, 0.016, 0.045, 0.51, 0.82);
   },
   lounger(m, x, y, z, size, a, fine) {
