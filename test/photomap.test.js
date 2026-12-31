@@ -10,7 +10,7 @@ import { angleOf, fromGame, googleMaps, holds, levelWords, paceOf, paneAngle, ph
 import { gather, reach, sidesOf, tally, words } from '../tools/photomap/page/covers.js';
 import { arrow, crop, twinOf, wantK } from '../tools/photomap/page/marks.js';
 import { readPlace } from '../tools/photomap/page/places.js';
-import { NUMBERS, PHOTOS, whole } from '../tools/photomap/page/whole.js';
+import { cutOf, NUMBERS, PHOTOS, whole } from '../tools/photomap/page/whole.js';
 import { heap, notesOf, photosOf } from '../tools/photomap/page/reviews.js';
 
 // A JPEG's opening, with what a drone writes: made here, as no photo of Andy's goes in the repo.
@@ -123,6 +123,30 @@ test('a collection of more than 1,000 is read whole, in parts', () => {
   subs[3](true); assert.equal(heard.at(-1).metadata.fromCache, true); subs[3](false);
   assert.deepEqual([heard.at(-1).docs.length, new Set(heard.at(-1).docs.map((d) => d.id)).size, heard.at(-1).metadata.fromCache, full], [2500, 2500, false, 0]);
   for (const cuts of [NUMBERS, PHOTOS]) assert.deepEqual([...cuts].sort((a, b) => (a < b ? -1 : 1)), cuts);
+});
+
+// A store that answers at once or later, and counts what is being listened to.
+function pretend(rows, later = false) {
+  const live = new Set(), query = (tests, most) => ({ where: (f, op, v) => query([...tests, (r) => (op === '<' ? r[f] < v : r[f] >= v)], most), limit: (n) => query(tests, n),
+    onSnapshot: (f) => { const l = () => f({ docs: rows.filter((r) => tests.every((t) => t(r))).slice(0, most).map((r) => ({ id: r.id, data: () => r })), metadata: { fromCache: false } }); live.add(l); if (!later) l(); return () => live.delete(l); } });
+  return { live, all: query([], 1000), fire: () => { for (const l of [...live]) if (live.has(l)) l(); } };
+}
+
+test('a part of a collection that fills up is cut until none is full', () => {
+  for (const later of [false, true]) {
+    const rows = Array.from({ length: 9000 }, (_, i) => ({ id: `l${i}`, photo: `tc${1000 + (i % 900)}` })), s = pretend(rows, later), heard = []; let full = 0;
+    const stop = whole(s.all, 'photo', PHOTOS, (x) => heard.push(x), () => {}, () => { full++; }); for (let i = 0; later && i < 12; i++) s.fire();
+    const ids = () => heard.at(-1).docs.map((d) => d.id); assert.deepEqual([ids().length, new Set(ids()).size, full], [9000, 9000, 0]); assert.ok(s.live.size < 40, `${s.live.size} reads`);
+    for (let i = 0; i < 3000; i++) rows.push({ id: `m${i}`, photo: `tc${1000 + (i % 7)}` }); // it grows while the page is open
+    for (let i = 0; i < 12; i++) s.fire(); assert.deepEqual([ids().length, new Set(ids()).size, full], [12000, 12000, 0]);
+    stop(); assert.equal(s.live.size, 0);
+  }
+});
+
+test('a part that is all one photo cannot be cut, and the page is told', () => {
+  let full = 0, got = 0; whole(pretend(Array.from({ length: 1200 }, (_, i) => ({ id: `${i}`, photo: 'p5' }))).all, 'photo', ['c'], (s) => { got = s.docs.length; }, () => {}, () => { full++; });
+  assert.deepEqual([got, full], [1000, 1]);
+  assert.deepEqual([cutOf([1, 1, 1, 2]), cutOf([1, 2, 3, 4]), cutOf([2, 1, 1, 1, 1, 1, 1, 1]), cutOf([3, 3])], [2, 4, 2, undefined]);
 });
 
 test('an arrow ends on its point, and its line stops inside its head', () => {
