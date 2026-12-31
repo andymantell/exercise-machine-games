@@ -207,7 +207,7 @@ sill were drawn at a tenth of a pixel. So there is a level more, and the budget 
 | **`LIGHT` 0.5** | 25 cm to 1 m | 341 m to 1.4 km | without faces narrower than 25 cm; a garden is one lump for each 2 m, as big, high and coloured as what grows there |
 | `FAR` 0 | over 1 m | beyond | by rule, no hand-made houses |
 
-It is done to the mesh (`LEAST` in `squares.js`, `lumps` in `garden.js`), so **a new house needs nothing written for it**. Slices of walls and roofs, and glass, are kept however narrow (`whole` in `mesh.js`: without that, one house in Hugh Town had a white slot down its front from 500 m), and a test looks at every hand-made building from twelve sides for gaps. Squares of 250 m change between the two as they come nearer, so there are no more draws than before.
+It is done to the mesh (`LEAST` in `squares.js`, `lumps` in `garden.js`), so **a new house needs nothing written for it**. Slices of walls and roofs, and glass, are kept however narrow (`whole` in `mesh.js`: without that, one house in Hugh Town had a white slot down its front from 500 m), and a test looks at every hand-made building from twelve sides for gaps. A long strip is kept too, however slim (`SLIM`, `LARGE` in `mesh.js`: the edge of a roof is 10 cm by 7 m), and at `LIGHT` glass stands flush with its wall, as the sides of its opening are not drawn. Each building passes or fails on its own gaps; `node tools/scenery/gaps.mjs ID` says how many and which lines of code lost them. The sum is taken only over a fixed set, to catch a slice dropped from every wall, so new houses do not move it. Squares of 250 m change between the two as they come nearer, so there are no more draws than before.
 
 | Triangles | Before | Now |
 |---|---|---|
