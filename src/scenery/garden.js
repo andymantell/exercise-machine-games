@@ -29,12 +29,13 @@ const PLANTS = {
       strap(m, x + Math.cos(a) * r, y - 0.05, z + Math.sin(a) * r, a, { long: size * (0.75 + 0.45 * q), wide: (fine ? 0.075 : 0.14) * size * 0.75, lean: 0.12 + 0.75 * (i / n) + 0.15 * q, droop: 0.1 + 0.28 * rand(seed + i * 7), look: flat(warm < 0.3 ? 0xa58a3c : warm < 0.55 ? 0x8f9142 : warm < 0.7 ? 0xa9703a : 0x707d38), tip: 1.1 });
     }
   },
-  agapanthus(m, x, y, z, size, seed, fine) {
+  whiteagapanthus(m, x, y, z, size, seed, fine) { PLANTS.agapanthus(m, x, y, z, size, seed, fine, true); }, // the white kind (P1494)
+  agapanthus(m, x, y, z, size, seed, fine, white = rand(seed) < 0.12) {
     const n = fine ? 18 : 4;
     for (let i = 0; i < n; i++) { const q = rand(seed + i), a = i * 2.4 + q; strap(m, x + Math.cos(a) * 0.08, y - 0.03, z + Math.sin(a) * 0.08, a, { long: size * (0.6 + 0.3 * q), wide: fine ? 0.055 : 0.13, lean: 0.35 + 0.5 * rand(seed + i * 5), droop: 0.42, look: GREENS[(i + (seed | 0)) % 2 ? 0 : 1] }); }
     for (let i = 0; i < (fine ? 4 : seed % 3 < 1 ? 1 : 0); i++) { // a round head of small blue flowers on a tall stem; some white
       if (rand(seed + i * 9) < 0.25) continue;
-      const a = rand(seed + i * 4) * 6.28, r = 0.3 * size, h = size * (1.0 + 0.3 * rand(seed + i * 11)), p = [x + Math.cos(a) * r, y + h, z + Math.sin(a) * r], look = flat(rand(seed) < 0.12 ? 0xe9e8e4 : 0x8a86cc);
+      const a = rand(seed + i * 4) * 6.28, r = 0.3 * size, h = size * (1.0 + 0.3 * rand(seed + i * 11)), p = [x + Math.cos(a) * r, y + h, z + Math.sin(a) * r], look = flat(white ? 0xe9e8e4 : 0x8a86cc);
       if (fine) { m.blade([[x - 0.01, y, z], [x + 0.01, y, z], [p[0] + 0.008, p[1], p[2]], [p[0] - 0.008, p[1], p[2]]], [0, 1, 0], STEM); m.blade([[x, y, z - 0.01], [x, y, z + 0.01], [p[0], p[1], p[2] + 0.008], [p[0], p[1], p[2] - 0.008]], [0, 1, 0], STEM); }
       for (let k = 0; k < (fine ? 30 : 4); k++) { const u = rand(seed + k * 3 + i) * 2 - 0.9, b = k * 2.4, e = Math.sqrt(Math.max(0, 1 - u * u)), R = 0.075, d = [Math.cos(b) * e, u, Math.sin(b) * e], w = fine ? 0.02 : 0.07, o = [p[0] + d[0] * R, p[1] + d[1] * R, p[2] + d[2] * R]; m.blade([[o[0] - d[2] * w, o[1] - w, o[2] + d[0] * w], [o[0] + d[2] * w, o[1] - w, o[2] - d[0] * w], [o[0] + d[0] * w, o[1] + w * 1.2, o[2] + d[2] * w]], unit(d[0], d[1] + 0.5, d[2]), look, [0.8, 0.8, 1.15]); }
     }
@@ -217,6 +218,11 @@ const THINGS = {
     const bark = { layer: LAYER.rubble, color: lin(0x96897a) }, greens = [0x6c8038, 0x5f7a34, 0x86954a, 0x4b6630].map(flat), old = [0xa39a4c, 0xb08f52, 0xc0a566].map(flat), n = fine ? 330 : 34, t = [x + Math.cos(turn) * size * 0.2, y + size, z + Math.sin(turn) * size * 0.2];
     m.bar([x, y - 0.2, z], t, 0.11, bark, 8);
     for (let i = 0; i < n; i++) { const k = i / n, q = rand(i * 1.3 + x), low = k > 0.72; strap(m, t[0], t[1] - 0.3 * k, t[2], i * 2.4, { long: 0.85 + 0.4 * q, wide: fine ? 0.05 : 0.17, lean: 0.06 + 2.0 * k ** 1.1 + 0.2 * q, droop: low ? 0.3 : 0.22, look: low && q < 0.55 ? old[i % 3] : greens[i % 4], bits: fine ? 4 : 3 }); }
+  },
+  // The head alone, for a trunk made by hand: a ball of narrow leaves about `size` across, the lowest hanging and some of them dead (P1494).
+  crown(m, x, y, z, size, turn, fine) {
+    const greens = [0x81953a, 0x6b8133, 0x949f48, 0x51692c].map(flat), old = [0x8f7a48, 0xa38a58].map(flat), n = fine ? Math.round(60 + 90 * size) : 16;
+    for (let i = 0; i < n; i++) { const k = i / n, q = rand(i * 1.3 + x), low = k > 0.8; strap(m, x, y - 0.1 * size * k, z, i * 2.4 + turn, { long: size * (0.46 + 0.16 * q), wide: (fine ? 0.036 : 0.13) * Math.sqrt(size), lean: 0.08 + 2.1 * k + 0.25 * q, droop: 0.16, look: low && q < 0.5 ? old[i % 2] : greens[i % 4], bits: 3 }); }
   },
   cabbage(m, x, y, z, size, turn, fine) {
     const bark = { layer: LAYER.rubble, color: lin(0x96897a) }, greens = [0x6c8038, 0x566b3a, 0x7d8a45, 0x47602f].map(flat), old = [0x9a8f4a, 0xa58a4c].map(flat), fork = y + size * 0.47;
