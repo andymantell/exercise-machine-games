@@ -382,9 +382,9 @@ export function porch(m, f, o, { over = 0.12, surround, frame, wide = 0.92, u0, 
 // Squared granite laid in courses, every block its own shade and a finger's breadth proud of the mortar: a wall of the kit with stones over it.
 // tones are the blocks' colours, high and long their least and greatest size; `low` the height the darker foot reaches; rag: how far a corner may stray, for stones only roughly squared;
 // vary: how unlike each other in shade; skin: the texture of their faces; swell: how far the middle of a stone bellies out before its edges, close to, as rough faces do under paint (P1378).
-// skip: { u0, u1, y0, y1 } where something stands out of the wall and no stone may, as a lintel.
+// skip: { u0, u1, y0, y1 } where something stands out of the wall and no stone may, as a lintel. fill: thin stones in what a course leaves over and under an opening, which is bare mortar otherwise.
 const odd = (a, b) => { const t = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return t - Math.floor(t); };
-export function ashlar(m, f, wall, { tones, look: far, mortar, high = [0.24, 0.4], long = [0.35, 0.95], seed = 1, low = 0, joint = 0.011, rag = 0, vary = 0.24, skin = LAYER.concrete, swell = 0, split = 0, rough = 0, skip = [] } = {}) {
+export function ashlar(m, f, wall, { tones, look: far, mortar, high = [0.24, 0.4], long = [0.35, 0.95], seed = 1, low = 0, joint = 0.011, rag = 0, vary = 0.24, skin = LAYER.concrete, swell = 0, split = 0, rough = 0, skip = [], fill = false } = {}) {
   if (m.level < 2) { m.wall(f, { ...wall, look: far }); return; }
   m.wall(f, { ...wall, look: mortar });
   const { u0, u1, o = 0, y0, top } = wall, holes = [...(wall.holes ?? []), ...skip], roof = (u) => { for (let i = 1; i < top.length; i++) if (u <= top[i][0] + 1e-6) { const [a, p] = top[i - 1], [b, q] = top[i]; return p + ((q - p) * (u - a)) / (b - a || 1); } return top.at(-1)[1]; };
@@ -394,7 +394,8 @@ export function ashlar(m, f, wall, { tones, look: far, mortar, high = [0.24, 0.4
     for (let u = u0 - long[1] * odd(i, seed + 9), k = 0; u < u1 - 0.02; k++) {
       const w = long[0] + (long[1] - long[0]) * odd(i * 31 + k, seed + 3), t = tones[Math.floor(odd(i * 17 + k, seed + 5) * tones.length)], shade = (0.98 - vary / 2 + vary * odd(i + k * 13, seed + 7)) * (y < low ? 0.62 : 1), look = { layer: skin, color: t.map((v) => v * shade) };
       // what of the block is left beside the openings, and under a sloping head
-      let parts = [[Math.max(u0, u) + J, Math.min(u1, u + w) - J]]; u += w;
+      let parts = [[Math.max(u0, u) + J, Math.min(u1, u + w) - J]]; u += w; const [pa, pb] = parts[0];
+      if (fill) for (const q of holes) if (q.y0 < y + h - 0.03 && q.y1 > y + 0.03) { const a = Math.max(pa, q.u0), b = Math.min(pb, q.u1); if (b - a < 0.05) continue; if (y + h - q.y1 > 0.05) stone(a, b, q.y1, y + h - q.y1, look, i, k + 50, true); if (q.y0 - y > 0.05) stone(a, b, y, q.y0 - y, look, i, k + 60, true); }
       for (const q of holes) if (q.y0 < y + h - 0.03 && q.y1 > y + 0.03) parts = parts.flatMap(([a, b]) => (q.u1 <= a || q.u0 >= b ? [[a, b]] : [[a, q.u0], [q.u1, b]]));
       // in rough walls one place in the course may hold two stones, one on the other, and the smaller of them two side by side (P1496)
       const cutAt = h > 0.22 && odd(k * 11 + 3, i + seed) < split ? 0.36 + 0.3 * odd(k, i * 9 + seed) : 0, stones = !cutAt ? parts.map(([a, b]) => [a, b, y, h, look, 0]) : parts.flatMap(([a, b]) => { const c = a + (b - a) * (0.35 + 0.3 * odd(k + 5, i + seed)), t2 = tones[Math.floor(odd(i * 7 + k, seed + 11) * tones.length)], other = { layer: skin, color: t2.map((v) => v * shade) }, low2 = cutAt < 0.5 && b - a > 0.3, up2 = !low2 && b - a > 0.3, row = (two, y2, h2, l, n) => (two ? [[a, c - J, y2, h2, l, n], [c + J, b, y2, h2, look, n + 1]] : [[a, b, y2, h2, l, n]]); return [...row(low2, y, h * cutAt, look, 20), ...row(up2, y + h * cutAt, h * (1 - cutAt), other, 30)]; });
