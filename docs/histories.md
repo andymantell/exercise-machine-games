@@ -24,7 +24,7 @@ link to them if it helps, but do not read them by machine. Say who a source is i
 | `src/explore/history-page.js` | a place's page as HTML; no browser needed |
 | `src/explore/history.js` | the signs, the page and the list |
 
-`src/around/index.js` starts it, gives it its place on the menu and keeps `story=` in the address. The rowing knows nothing of it.
+`src/explore/index.js` starts it, gives it its place on the menu and keeps `story=` in the address. The rowing knows nothing of it.
 `test/history.test.js` fails if a statement has no source, a source is not listed, a link leads nowhere, or a place is not at its building.
 
 A place:

@@ -4,8 +4,8 @@
 // The kayak's axes: x from her stern to her bow, y up from her keel, z to starboard.  new Paddler(look, seat).pose(turn, effort) with turn the stroke's phase in radians.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { tint } from '../race/figure.js';
-import { figureMaterial } from '../race/figure-look.js';
+import { tint } from './figure.js';
+import { figureMaterial } from './figure-look.js';
 
 const SHAFT = 1.02, GRIP = 0.33, SWEEP = 0.72; // m from the middle of the paddle to a tip, and to a hand; radians it swings each way
 const SIDE = new THREE.Vector3(1, 0, 0), V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);

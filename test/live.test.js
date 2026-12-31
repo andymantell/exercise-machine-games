@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { describe, entry, find, liveConditions, measured, upwave } from '../src/sea/live.js';
 import { CONDITIONS, seaFrom, seaWord } from '../src/sea/conditions.js';
-import { conditionsFor } from '../src/race/when.js';
+import { conditionsFor } from '../src/sea/when.js';
 import { sunAt } from '../src/sea/sun.js';
 
 // A node of the tree that lists a file's blocks, as HDF5's file format (version 1 B-trees, node type 1) lays it out.

@@ -1,7 +1,7 @@
 // The weather, the tide and the time of day on the fly-around menu (Andy, 2026-12-29). Each can be changed alone and the others stay as they were.
 // The weather needs the sea worked out afresh, a few seconds, and the old one carries on meanwhile. The tide moves at once, as it is dragged, over the
 // waves there are, and the waves for the new height follow (../sea/tides.js). The time of day only moves the sun.
-import { LOWEST } from '../race/when.js';
+import { LOWEST } from '../sea/when.js';
 import { hourAt } from '../sea/tides.js';
 import { sunAt } from '../sea/sun.js';
 import { HIGHEST_EVER, LOWEST_EVER } from './scenes.js';

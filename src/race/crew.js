@@ -8,8 +8,8 @@
 // angles that source leaves out are estimated from how gigs are rowed, and so are body sizes.
 import * as THREE from 'three';
 import { seeded } from './field.js';
-import { BODY, figureParts } from './figure.js';
-import { figureMaterial } from './figure-look.js';
+import { BODY, figureParts } from '../scenery/figure.js';
+import { figureMaterial } from '../scenery/figure-look.js';
 
 const CATCH = 0.56, FINISH = -0.36; // radians the oar sweeps: blade to the bow at the catch, to the stern at the finish
 const LEAN = [0.56, -0.55]; // the back: forward to the stern at the catch, laid back at the finish

@@ -1,5 +1,5 @@
 // When a race is rowed: its day and hour, and so the height of the tide, the stream and the sun.
-import { sunAt } from '../sea/sun.js';
+import { sunAt } from './sun.js';
 import { localTime, tideAt, tideFor, turns } from '../scilly/tide.js';
 
 // No race starts with the water lower than this, in metres from mean sea level (0.75 m above chart datum, about mean

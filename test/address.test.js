@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { addressOf } from '../src/app/address.js';
-import { conditionsFor } from '../src/race/when.js';
+import { conditionsFor } from '../src/sea/when.js';
 import { resolve } from '../src/race/ui.js';
 import { CONDITIONS, seaFrom, seaWord } from '../src/sea/conditions.js';
 import { cleanCustom, customFrom, customWord } from '../src/workout/custom.js';

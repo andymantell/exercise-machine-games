@@ -282,7 +282,7 @@ brightness and colour; the Milky Way and the moon's face are NASA's pictures. `t
 
 ## The tide on the move
 
-The fly-around tide scene (`src/around/scenes.js`) takes the sea from the lowest to the highest the St Mary's gauge has recorded: 3.31 m below mean
+The fly-around tide scene (`src/explore/scenes.js`) takes the sea from the lowest to the highest the St Mary's gauge has recorded: 3.31 m below mean
 sea level (20 March 2007, 11:45 GMT) to 3.25 m above (30 March 2006, 05:15 GMT). The readings are the British Oceanographic Data Centre's, by way of
 [GESLA](https://uhslc.soest.hawaii.edu/erddap/tabledap/global_hourly_gesla.html). The gauge's record starts in 1968 with a gap from about 1989 to 1994;
 a reading 4 cm higher on 3 February 2014 is in a stretch the Centre marks as suspect, so it is not used.

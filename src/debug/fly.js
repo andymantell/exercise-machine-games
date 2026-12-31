@@ -15,7 +15,7 @@ export class Fly {
   // el: what is dragged on to look round. free(): whether the keys are the flier's at the moment.
   constructor(camera, el, free = () => true) {
     this.camera = camera; this.on = false; this.speed = 25; this.yaw = this.pitch = 0;
-    this.keys = new Set(); this.pad = { x: 0, y: 0, z: 0 }; this.brief = false; // pad: the controls on the screen (src/around); brief: say only where it is
+    this.keys = new Set(); this.pad = { x: 0, y: 0, z: 0 }; this.brief = false; // pad: the controls on the screen (src/explore); brief: say only where it is
     this.v = new THREE.Vector3(); this.want = new THREE.Vector3();
     this.line = document.body.appendChild(Object.assign(document.createElement('div'), { id: 'fly', hidden: true }));
     let drag = null;
