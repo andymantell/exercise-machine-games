@@ -162,7 +162,7 @@ export const PLACES = [
   { name: 'zetor', x: 2046.35, z: -6193.8, turn: Math.PI, y: 8.845, rise: -0.045, lean: 0.08 },
   // The stone shelter at the edge of the lower field, the red hut by the toilet block, and the bench and the end of old wall between them, from five photographs and the laser survey.
   { name: 'shelter', x: 1977.6, z: -6071.5, turn: -0.045, y: 3.78 },
-  { name: 'redhut', x: 1976.4, z: -6044.4, turn: 0.165, y: 4.12 },
+  { name: 'redhut', x: 1976.98, z: -6044.63, turn: -0.165, y: 4.0 },
   { name: 'bench', x: 1977.5, z: -6061.4, turn: 0.12, y: 5.0 },
   { name: 'bench', x: 1456.4, z: -6115.7, turn: -2.65, pale: 0.35 }, // by the path above the beach south of Lower Town Quay (P70); its make is the campsite one's
   { name: 'stub', x: 1974.0, z: -6059.6, turn: 0.1, y: 5.12 },

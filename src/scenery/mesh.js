@@ -35,6 +35,13 @@ export class Mesh {
     for (let i = 2; i < points.length; i++) { this.index.push(at, at + i - 1, at + i); if (!once) this.index.push(at, at + i, at + i - 1); }
   }
 
+  // A curved patch with a normal, a colour and a place on the texture of its own at every corner; tris: threes of corners, anticlockwise seen from outside.
+  patch(points, normals, colors, uvs, tris, layer) {
+    const at = this.vertices;
+    points.forEach((p, i) => { this.position.push(p[0], p[1], p[2]); this.normal.push(...normals[i]); this.color.push(...colors[i]); this.uv.push(...uvs[i]); this.face.push(0, 0); this.kind.push(layer, 0, 0, 0); });
+    for (const i of tris) this.index.push(at + i);
+  }
+
   // A box on its own axes: centre x, z, size l (along angle a) by w, from y0 to y1.
   box({ x, z, a = 0, l, w, y0, y1, taper = 0, ...look }) {
     const c = Math.cos(a), s = Math.sin(a), P = (u, v, y, k) => [x + u * k * c - v * k * s, y, z + u * k * s + v * k * c];
