@@ -619,5 +619,12 @@
     ["bush", 501.05, -525.55, 0.6, 2.74, 0.04],
     ["bush", 497.79, -522.82, 0.5, 0.67, 0.17],
     ["bush", 497.49, -521.84, 0.45, 1.51, 0.17]],
-    "fill": []}
+    "fill": []},
+  "carronchalet": {"from": "Carron Farm's chalet, Higher Town (P1435): the low dark-leaved bushes at the gap in the hedge, where the survey has them", "items": [
+    ["hebe", 2836.0, -5376.35, 1.75, 5.19],
+    ["hebe", 2836.9, -5377.1, 1.6, 2.96],
+    ["hebe", 2838.0, -5377.7, 1.5, 2.58],
+    ["hebe", 2835.5, -5377.4, 1.5, 4.82]],
+    "fill": [
+]}
 }
