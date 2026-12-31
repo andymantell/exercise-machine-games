@@ -60,5 +60,6 @@ test('stones of a roughly squared wall all face outward', () => {
 });
 
 test('the plants and things of Chafford and Pentland House grow above their ground', () => {
-  for (const kind of ['teaset', 'fatsia', 'aeonium', 'geranium', 'tuft']) for (const level of [1, 2]) { const mesh = new Mesh(); plant(mesh, [[kind, 0, 0, 10, 1, 0]], level); sound(mesh, kind); const [lo, hi] = span(mesh, 1); assert.ok(lo > 9.7 && hi < 13, `${kind}: ${lo} ${hi}`); }
+  for (const [kind, high] of [['picnic', 0.78], ['armchair', 1.07]]) { const mesh = new Mesh(); plant(mesh, [[kind, 0, 0, 10, 1.4, 0]], 2); sound(mesh, kind); const [lo, hi] = span(mesh, 1); assert.ok(lo > 9.95 && hi > 9.9 + high && hi < 10 + high, `${kind}: ${lo} ${hi}`); }
+  for (const kind of ['teaset', 'fatsia', 'aeonium', 'geranium', 'tuft', 'darkcrown', 'plume', 'euonymus', 'rosemary', 'hebe']) for (const level of [1, 2]) { const mesh = new Mesh(); plant(mesh, [[kind, 0, 0, 10, 1, 0]], level); sound(mesh, kind); const [lo, hi] = span(mesh, 1); assert.ok(lo > (/crown|plume/.test(kind) ? 9 : 9.7) && hi < 13, `${kind}: ${lo} ${hi}`); }
 });

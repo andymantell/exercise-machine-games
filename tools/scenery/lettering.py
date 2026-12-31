@@ -30,6 +30,7 @@ SIGNS = {
     "kavorna": ("Kavorna", "gelasio", 400, 1.0, 0.08, 0, 0),  # too small on the photograph to be sure of its typeface (P214)
     "pentland": ("PENTLAND", "tinos", 700, 0.86, 0.06, 0, 0),  # a cast plate by the door (P1371)
     "house": ("HOUSE", "tinos", 700, 0.86, 0.06, 0, 0),
+    "sea spray": ("SEA SPRAY", "cabin", 500, 1.05, 0.12, 0.12, 0),  # a small slate-grey plate by the door (P1402)
 }
 FINE = 0.012  # how far a curve may stray from its chords, in capitals
 

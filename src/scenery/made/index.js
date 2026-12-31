@@ -8,10 +8,12 @@ import { ST_MARYS } from './stmarys.js';
 import { PAINTED_TERRACE } from './paintedterrace.js';
 import { OLD_TOWN } from './oldtown.js';
 import { CLARENCE } from './clarence.js';
+import { PENNLYON } from './pennlyon.js';
+import { SEA_SPRAY } from './seaspray.js';
 import { TOWN_BEACH } from './townbeach.js';
 import { MIDDLE } from './middle.js';
 import { NEW_GRIMSBY } from './newgrimsby.js';
 import { PAR_BEACH } from './parbeach.js';
 import { WEST_FRONT } from './westfront.js';
 
-export const MADE = { 233546431: karma, ...TOWN_BEACH, ...WEST_FRONT, ...MIDDLE, ...NEW_GRIMSBY, ...PAR_BEACH, ...HARBOURSIDE, ...HUGH_STREET, ...HIGHER_TOWN, ...ST_MARYS, ...BRYHER, ...PAINTED_TERRACE, ...CLARENCE, ...OLD_TOWN };
+export const MADE = { 233546431: karma, ...TOWN_BEACH, ...WEST_FRONT, ...MIDDLE, ...NEW_GRIMSBY, ...PAR_BEACH, ...HARBOURSIDE, ...HUGH_STREET, ...HIGHER_TOWN, ...ST_MARYS, ...BRYHER, ...PAINTED_TERRACE, ...CLARENCE, ...PENNLYON, ...SEA_SPRAY, ...OLD_TOWN };
