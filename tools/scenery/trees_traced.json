@@ -36,6 +36,12 @@
  {"from": "Bay Tree Cottage, Old Town (P1506): the evergreen tree inside its lane wall as big as it now is, and none at the left of the gate, where the picture has open sky; the bushes round it are in gardens.json", "gone": {"line": [[1429.49, -269.52], [1427.51, -272.49], [1433.52, -277.51], [1433.52, -280.48]], "within": 1.6}, "trees": [[1435.99, -281.12, 6.0, 2.15, 0]]},
  {"from": "St Mary's Hall Hotel, Hugh Town (P1490): the broad tree before its west bay as big as it now is; the pink one is in src/scenery/made/maryshall.js, the bushes in gardens.json", "gone": {"line": [[597.51, -572.53], [603.44, -573.57], [611.49, -579.52]], "within": 1.6}, "trees": [[604.48, -575.91, 6.2, 3.3, 0]]},
   {"from": "Chy Carn, Hugh Town: the tree by its gable and the two at the garden's end (P1475; heights judged)", "trees": [[733.9, -395.3, 5.8, 1.5, 0], [751.7, -375.2, 6.8, 2.8, 0], [748.5, -372.2, 5.5, 2.2, 0]]},
+  {"from": "The Flying Boat houses, Tresco (P1210, P1563): no trees before the two terraces", "gone": {"line": [[-1039.55, -4994.32], [-1037.66, -4970.9]], "within": 3.0}},
+  {"from": "The Flying Boat houses, Tresco (P1210, P1563): cabbage palms, not trees, behind them (gardens.json)", "gone": {"line": [[-1023.55, -4982.5], [-1019.53, -4971.56]], "within": 1.0}},
+  {"from": "The Flying Boat houses, Tresco (P1210, P1563): nothing in Endeavour's walls", "gone": {"line": [[-1071.48, -4926.45], [-1071.51, -4926.36]], "within": 0.5}},
+  {"from": "The Flying Boat houses, Tresco (P1210, P1563): nor by the clubhouse", "gone": {"line": [[-1042.53, -4968.46], [-1041.52, -4959.53]], "within": 0.5}},
+  {"from": "The Flying Boat houses, Tresco (P1210, P1563): no trees before the granite row", "gone": {"line": [[-1083.42, -4913.78], [-1086.48, -4907.43]], "within": 0.7}},
+ {"from": "Neap Tide and The Tides (P1154): no big bush before the end wall by the road; the low hedge, shrubs and palm there are in src/scenery/made/neaptide.js", "gone": {"line": [[799, -618.5], [799.1, -618.5]], "within": 1.2}, "trees": []},
  {"from": "Neap Tide and The Tides (P1154): no big bush before the end wall by the road; the low hedge, shrubs and palm there are in src/scenery/made/neaptide.js", "gone": {"line": [[799, -618.5], [799.1, -618.5]], "within": 1.2}, "trees": []},
  {"from": "Peacehaven, St Mary's (P1513): the two old cabbage palms before it are made with the house, so the trees the survey has there go", "gone": {"line": [[2219.5, -2226.5], [2219.5, -2224], [2217.5, -2222], [2221.5, -2223]], "within": 3.6}, "trees": []}
 ]}
