@@ -45,6 +45,8 @@ import { AVOCA } from './avoca.js';
 import { BELMONT } from './belmont.js';
 import { HONEYSUCKLE } from './honeysuckle.js';
 import { SILVER_STREET } from './silverstreet.js';
+import { PORTHCRESSA_VIEW } from './porthcressaview.js';
+import { THE_WRASSE } from './thewrasse.js';
 import { SPANISH_LEDGE } from './spanishledge.js';
 import { COASTGUARDS } from './coastguards.js';
 import { LOWER_STRAND } from './lowerstrand.js';
@@ -113,6 +115,8 @@ export const MADE = {
   ...ASHVALE,
   ...SILVER_STREET,
   ...GRENOFEN,
+  ...PORTHCRESSA_VIEW,
+  ...THE_WRASSE,
   ...LOWER_STRAND,
   ...TURKS_HEAD,
   ...RED_ROOFS,
