@@ -50,7 +50,7 @@ function light(m, f, u0, u1, o, y0, y1, look, all, { bar = 0.045, thick = 0.04, 
   }
 }
 
-// A window in the hole u0..u1, y0..y1, its back at o. style: as Maker.window has them. make: 'sash' or 'casement', or by its shape. ajar: whether one of its lights may stand open.
+// A window in the hole u0..u1, y0..y1, its back at o. style: as Maker.window has them. make: 'sash' or 'casement', or by its shape. ajar: whether one of its lights may stand open, or the number of the one that does.
 export function window(m, f, o, { u0, u1, y0, y1, style = 'cross', frame = 0.065, look, make, ajar = true, bars, seed }) {
   const paint = look && look.open === PAINT ? look : look ? { ...PAINTS.white, color: look.color } : PAINTS.white, own = typeof style === 'object', W = u1 - u0, H = y1 - y0, n = own ? style.split.length + 1 : typeof style === 'number' ? style : { cross: 2, pair: 2, tall: 1, one: 1, door: 2 }[style] ?? 1;
   const s = seedOf(f, u0, y0), all = { u0, u1, y0, y1, seed: seed ?? Math.floor(chance(s) * 255) }, B = (a, b, c, d, t = 0.05, from = 0) => block(m, f, a, b, o + from, o + t, c, d, paint), w = Math.min(frame * 0.75, W * 0.1), edge = [u0 + w];
@@ -58,7 +58,7 @@ export function window(m, f, o, { u0, u1, y0, y1, style = 'cross', frame = 0.065
   B(u0, u0 + w, y0, y1, 0.062, -0.05); B(u1 - w, u1, y0, y1, 0.062, -0.05); B(u0 + w, u1 - w, y1 - w, y1, 0.062, -0.05); block(m, f, u0, u1, o - 0.05, o + 0.095, y0, y0 + w * 0.9, paint, { way: ([u, p, y]) => [u, p, y > y0 + 0.02 ? y - (p - o) * 0.16 : y] }); // its own sill falls outward
   for (let i = 1; i < n; i++) { const c = u0 + W * (own ? style.split[i - 1] : i / n); B(c - w * 0.5, c + w * 0.5, y0 + w * 0.9, y1 - w, 0.062, -0.05); edge.push(c); }
   edge.push(u1 - w);
-  const luck = chance(s + 7), open = ajar && luck < 0.16 ? Math.floor(chance(s + 3) * n) : -1, low = y0 + w * 0.9, high = y1 - w;
+  const told = typeof ajar === 'number', luck = told ? 0.08 : chance(s + 7), open = told ? ajar : ajar && luck < 0.16 ? Math.floor(chance(s + 3) * n) : -1, low = y0 + w * 0.9, high = y1 - w;
   for (let i = 0; i < n; i++) {
     const a = edge[i] + (i ? w * 0.5 : 0), b = edge[i + 1] - (i < n - 1 ? w * 0.5 : 0), wide = b - a, tall = high - low, vent = own ? style.vent?.[i] : style === 'cross' || style === 'tall' ? 0.6 : 0, grid = (own && style.grid) || bars || [1, 1], net = own && style.net === 'full';
     const sash = make ? make === 'sash' : own ? !!style.grid && tall > wide * 1.25 : style === 'tall' || (n === 1 && tall > wide * 1.3) || (style === 'cross' && tall > wide * 1.7);
