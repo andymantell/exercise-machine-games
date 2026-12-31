@@ -160,6 +160,7 @@ export const PLACES = [
   { name: 'shelter', x: 1977.6, z: -6071.5, turn: -0.045, y: 3.78 },
   { name: 'redhut', x: 1976.4, z: -6044.4, turn: 0.165, y: 4.12 },
   { name: 'bench', x: 1977.5, z: -6061.4, turn: 0.12, y: 5.0 },
+  { name: 'bench', x: 1456.4, z: -6115.7, turn: -2.65, pale: 0.35 }, // by the path above the beach south of Lower Town Quay (P70); its make is the campsite one's
   { name: 'stub', x: 1974.0, z: -6059.6, turn: 0.1, y: 5.12 },
   // The long barn the Zetor stands in front of, and what is kept along its wall (judged: the photographs show it only from far off).
   { name: 'packshed', x: 2035.0, z: -6191.2, turn: 0, y: 8.55 },
