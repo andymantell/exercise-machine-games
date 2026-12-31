@@ -44,6 +44,7 @@ SIGNS = {
     "bell rock 6": ("ESTABLISHED FOR OVER 100 YEARS", "bebas-neue", 400, 1.0, 0.16, 0.2, 0),
     "indoor": ("INDOOR", "rokkitt", 700, 0.92, 0.1, 0, 0),  # black on white, a slab serif (P1398)
     "pool": ("POOL", "rokkitt", 700, 0.92, 0.1, 0, 0),
+    "claremont": ("CLAREMONT", "cabin", 400, 1.1, 0.42, 0, 0),  # thin, widely spaced capitals on a steel plate by the door (P1496)
     "harbour lights": ("Harbour Lights", "tinos", 400, 0.98, 0.03, 0.03, 0.006),  # white on slate over the door (P1378)
     "belmont": ("BELMONT", "tinos", 700, 0.92, 0.05, 0, 0.012),  # gold leaf on the board over the door (P1478)
     "smugglers ride": ("Smugglers Ride", "tinos", 400, 0.98, 0.03, 0.03, 0.006),  # white on slate at its corner (P1410, P1420)
