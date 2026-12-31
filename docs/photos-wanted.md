@@ -68,13 +68,13 @@ Of all the land, 7% has a close photograph, 27% a fair one, 41% only a far one, 
 
 <!-- buildings -->
 Written by `tools/photomap/covers.py`, not by hand: worked out from where each lined-up photo was taken, for the 1641 buildings a boat can see.
-727 have a wall clear enough to read its windows, but 616 of those have a side in no photo; 366 show only colours, shape or roof; 548 are in none, though some of
+731 have a wall clear enough to read its windows, but 618 of those have a side in no photo; 363 show only colours, shape or roof; 547 are in none, though some of
 those had their colours read off the 360s.
 
 | Area | Buildings | In no photo | Colours or roof only | A wall clear | Of those, a side missing |
 |---|---|---|---|---|---|
-| Old Town | 104 | 64 | 17 | 23 | 23 |
 | Buzza, the hospital and Peninnis | 88 | 64 | 6 | 18 | 17 |
+| Old Town | 104 | 63 | 18 | 23 | 23 |
 | Middle Town and the lighthouse, St Agnes | 82 | 58 | 7 | 17 | 16 |
 | Telegraph and Bar Point | 77 | 54 | 12 | 11 | 11 |
 | Porthloo and Newford | 77 | 42 | 29 | 6 | 6 |
@@ -91,12 +91,12 @@ those had their colours read off the 360s.
 | Higher Town Quay and Par Beach | 33 | 11 | 11 | 11 | 5 |
 | Middle Town, St Martin's | 40 | 11 | 7 | 22 | 21 |
 | Lighthouses, daymark and the empty islands | 22 | 7 | 5 | 10 | 6 |
-| Hugh Town, behind the fronts | 157 | 6 | 59 | 92 | 75 |
+| Hugh Town, behind the fronts | 157 | 6 | 57 | 94 | 77 |
 | Higher Town, St Martin's | 89 | 5 | 62 | 22 | 21 |
 | Lower Town, St Martin's | 37 | 5 | 13 | 19 | 18 |
 | New Grimsby | 61 | 4 | 6 | 51 | 45 |
 | Old Grimsby | 64 | 3 | 7 | 54 | 31 |
-| Hugh Town harbour front | 114 | 2 | 10 | 102 | 75 |
+| Hugh Town harbour front | 114 | 2 | 8 | 104 | 76 |
 | Porth Conger and the Turk's Head | 13 | 1 | 4 | 8 | 8 |
 | Tresco Abbey and the gardens | 5 | 1 | 2 | 2 | 2 |
 <!-- /buildings -->
@@ -175,7 +175,7 @@ buildings. This table is written from it by `tools/photomap/report.mjs`, not by 
 <!-- photo map -->
 | Area | Island | Buildings matched | Old photos (to 1995) | See also |
 |---|---|---|---|---|
-| Hugh Town harbour front | St Mary's | 114 of 122 | 1 | I3, I9 |
+| Hugh Town harbour front | St Mary's | 117 of 124 | 1 | I3, I9 |
 | St Mary's Quay and Rat Island | St Mary's | 6 of 9 | 1 | I3 |
 | Higher Town, St Martin's | St Martin's | 80 of 96 | 2 | I1 |
 | Higher Town Quay and Par Beach | St Martin's | 28 of 42 | 2 | I1 |
@@ -199,8 +199,8 @@ buildings. This table is written from it by `tools/photomap/report.mjs`, not by 
 | Troy Town, St Agnes | St Agnes | 0 of 15 | 0 |  |
 | Middle Town, St Martin's | St Martin's | 33 of 48 | 1 |  |
 | Borough and Pentle Bay, Tresco | Tresco | 2 of 16 | 0 |  |
-| Dolphin Town, Tresco | Tresco | 14 of 14 | 0 |  |
-| Hugh Town, behind the fronts | St Mary's | 123 of 147 | 1 |  |
+| Dolphin Town, Tresco | Tresco | 14 of 14 | 1 |  |
+| Hugh Town, behind the fronts | St Mary's | 126 of 149 | 1 |  |
 | Buzza, the hospital and Peninnis | St Mary's | 33 of 88 | 1 |  |
 | Telegraph and Bar Point | St Mary's | 13 of 79 | 0 |  |
 | Pelistry and Holy Vale | St Mary's | 5 of 27 | 0 |  |
