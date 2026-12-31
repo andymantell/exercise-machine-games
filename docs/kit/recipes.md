@@ -19,6 +19,8 @@ Each picture below is 2.4 m of wall or roof. The sheet's light is harsher than t
 - Too much mortar showing? `rag` (how far corners stray) is nearly always why, more than `joint`. At 0.075 the first try of this recipe was half mortar; at 0.034 it is a wall.
 - More small stones between the big ones: `split` up. Rounder faces: `swell`. Stones like putty: give them a split face with `rough: 0.012` (Silver Street), or the face of one scanned stone each (`skin` in `made/theforge.js`).
 - A wall whose stones can be read one by one off the photograph: `faced` (Gilstone, Harbour Lights) or `theforge.js`.
+- Where a photograph has 150 pixels to a metre or more, trace the stones instead of boxing them: warm pointing stands out from grey stone in the blue-to-yellow channel of the wall laid flat, and a watershed there gives each stone's true outline (The Forge's south wall). At 60 pixels a metre it fails: read boxes by eye.
+- Pointing and stone are often equally light and differ only in warmth. Measure both on the flat picture before choosing: joints drawn too yellow or too dark are what makes a wall look like a toy.
 
 ## Pointing
 
