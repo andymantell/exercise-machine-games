@@ -206,6 +206,14 @@ const PLANTS = {
   straps(m, x, y, z, size, seed, fine) {
     for (let i = 0, n = fine ? 60 : 5; i < n; i++) { const q = rand(seed + i), a = i * 2.4 + q, r = 0.16 * size * Math.sqrt(rand(seed + i * 3)); strap(m, x + Math.cos(a) * r, y - 0.03, z + Math.sin(a) * r, a, { long: size * (0.6 + 0.35 * q), wide: fine ? 0.045 : 0.16, lean: 0.2 + 0.6 * rand(seed + i * 5), droop: 0.45, look: flat([0x3f6b22, 0x2f561b, 0x527f28][i % 3]) }); }
   },
+  // Camellia: a tall bush of dark shining leaves with a few full pink flowers left (P1522).
+  camellia(m, x, y, z, size, seed, fine) { PLANTS.bush(m, x, y, z, size, seed, fine, [0x3d5a26, 0x54702f, 0x2f4a1f, 0x7a8a3c].map(flat), 0.95, 3.2); PLANTS.flecks(m, x, y, z, size * 0.9, seed, fine, [0xc22a55, 0xd04a70, 0xa81f48], fine ? 16 : 3, 0.06); },
+  roundbush(m, x, y, z, size, seed, fine) { PLANTS.bush(m, x, y, z, size, seed, fine, [0x46622f, 0x587638, 0x3a5227].map(flat), 0.85, 1.6); if (fine) PLANTS.flecks(m, x, y, z, size * 0.98, seed, fine, [0x55753a, 0x6b8a48, 0x46642f, 0x7c9a56], 620, 0.036); }, // a dense round shrub kept in shape (P1522)
+  // Wild gladiolus: a fan of narrow upright blades, and spikes of magenta trumpets leaning out of it (P1522).
+  gladioli(m, x, y, z, size, seed, fine) {
+    for (let i = 0, n = fine ? 22 : 5; i < n; i++) { const q = rand(seed + i), a = i * 2.4 + q, r = 0.18 * size * Math.sqrt(q); strap(m, x + Math.cos(a) * r, y - 0.03, z + Math.sin(a) * r, a, { long: size * (0.75 + 0.5 * q), wide: fine ? 0.028 : 0.1, lean: 0.06 + 0.22 * q, droop: 0.08, look: flat(q < 0.5 ? 0x5f8436 : 0x7c9a48) }); }
+    if (fine) for (let i = 0; i < 6; i++) { const a = i * 2.4 + seed, c = Math.cos(a), s = Math.sin(a), r = size * 0.12, h = size * (0.95 + 0.25 * rand(seed + i * 7)); m.bar([x + c * r, y, z + s * r], [x + c * (r + 0.14), y + h, z + s * (r + 0.14)], 0.005, flat(0x5a6a34), 4); for (let k = 0; k < 7; k++) { const t = 0.72 + 0.045 * k, X = x + c * (r + 0.14 * t), Y = y + h * t, Z = z + s * (r + 0.14 * t), b = a + (k % 2 ? 0.7 : -0.7), w = 0.021 - 0.0016 * k; for (const e of [-0.6, 0.6]) m.blade([[X, Y, Z], [X + Math.cos(b + e) * w * 1.6, Y + w * 0.7, Z + Math.sin(b + e) * w * 1.6], [X + Math.cos(b) * w, Y + w * 2, Z + Math.sin(b) * w]], [0, 1, 0], flat(k % 2 ? 0x96124e : 0xa82066)); } }
+  },
   // Montbretia: a tuft of narrow leaves with sprays of orange over it.
   montbretia(m, x, y, z, size, seed, fine) {
     for (let i = 0, n = fine ? 34 : 7; i < n; i++) { const q = rand(seed + i), a = i * 2.4 + q, r = 0.2 * size * Math.sqrt(rand(seed + i * 3)); strap(m, x + Math.cos(a) * r, y - 0.03, z + Math.sin(a) * r, a, { long: size * (0.7 + 0.4 * q), wide: fine ? 0.026 : 0.09, lean: 0.15 + 0.5 * q, droop: 0.3, look: flat(q < 0.5 ? 0x6f8a35 : 0x86963f) }); }
@@ -422,8 +430,8 @@ const THINGS = {
 };
 
 // A clipped hedge along points [x, z, ground]: a dark body with square shoulders in a close coat of small leaves. high, wide: metres; coat: fewer leaves, each larger, for a big one.
-export function clippedHedge(m, points, { high = 1.8, wide = 1.1, tint = [0x46602c, 0x3a5226, 0x56703a, 0x2f4520], coat = 1 }, level) {
-  const big = 1 / Math.sqrt(coat), looks = tint.map(flat), body = { layer: LAYER.render, color: lin(0x263518) }, h = wide / 2 - (level > 1 ? 0.07 : 0);
+export function clippedHedge(m, points, { high = 1.8, wide = 1.1, tint = [0x46602c, 0x3a5226, 0x56703a, 0x2f4520], under = 0x263518, leaf = 1, back = 1, coat = 1 }, level) { // leaf: how large each is; back: the share of them kept on the side to the right of the way the points run
+  const big = leaf / Math.sqrt(coat), looks = tint.map(flat), body = { layer: LAYER.render, color: lin(under) }, h = wide / 2 - (level > 1 ? 0.07 : 0);
   for (let k = 1; k < points.length; k++) {
     const [a0, b0, p] = points[k - 1], [c0, d0, q] = points[k], l = Math.hypot(c0 - a0, d0 - b0), i0 = k > 1 ? 0.12 / l : 0, i1 = k < points.length - 1 ? 0.12 / l : 0, [a, b, c, d] = [a0 - (c0 - a0) * i0, b0 - (d0 - b0) * i0, c0 + (c0 - a0) * i1, d0 + (d0 - b0) * i1], L = Math.hypot(c - a, d - b), t = [(c - a) / L, (d - b) / L], P = (u, o, y) => [a + t[0] * u - t[1] * o, p + ((q - p) * u) / L + y, b + t[1] * u + t[0] * o], T = high - 0.07, S = T - 0.18, I = h - 0.16;
     for (const s of [1, -1]) for (const f of [[[0, h, -0.3], [L, h, -0.3], [L, h, S], [0, h, S]], [[0, h, S], [L, h, S], [L, I, T], [0, I, T]]]) { const w = f.map(([u, o, y]) => P(u, s * o, y)); m.poly(s > 0 ? w : w.reverse(), body); }
@@ -431,7 +439,8 @@ export function clippedHedge(m, points, { high = 1.8, wide = 1.1, tint = [0x4660
     if (level < 2) continue;
     const round = 2 * high + wide * 1.8, n = Math.round(L * round * (level > 2 ? 85 : 40) * coat);
     for (let i = 0; i < n; i++) {
-      const u = L * rand(i * 1.7 + k * 91), g = round * rand(i * 3.1 + k * 7), side = g < high ? 1 : g < high + wide * 1.8 ? 0 : -1, o = side ? side * (wide / 2 - 0.05) : ((g - high) / 1.8 - wide / 2) * 0.9, y = side ? (side > 0 ? g : round - g) * 0.97 : high - 0.05, j = 0.09 * rand(i * 5.3) - 0.03, at = P(u, o + side * j, y + (side ? 0 : j)), e = rand(i * 9.1) * 6.28, w = ((level > 2 ? 0.034 : 0.05) + 0.025 * rand(i * 2.3)) * big, N = unit(-t[1] * side, side ? 0.45 : 1, t[0] * side);
+      const u = L * rand(i * 1.7 + k * 91), g = round * rand(i * 3.1 + k * 7), side = g < high ? 1 : g < high + wide * 1.8 ? 0 : -1; if (side < 0 && back < 1 && rand(i * 2.7) > back) continue;
+      const o = side ? side * (wide / 2 - 0.05) : ((g - high) / 1.8 - wide / 2) * 0.9, y = side ? (side > 0 ? g : round - g) * 0.97 : high - 0.05, j = 0.09 * rand(i * 5.3) - 0.03, at = P(u, o + side * j, y + (side ? 0 : j)), e = rand(i * 9.1) * 6.28, w = ((level > 2 ? 0.034 : 0.05) + 0.025 * rand(i * 2.3)) * big, N = unit(-t[1] * side, side ? 0.45 : 1, t[0] * side);
       const x = [t[0] * Math.cos(e), Math.sin(e) * (side ? 1 : 0.5), t[1] * Math.cos(e)], v = side ? [-t[0] * Math.sin(e) - t[1] * side * 0.5, Math.cos(e), -t[1] * Math.sin(e) + t[0] * side * 0.5] : [-t[1] * Math.cos(e) - t[0] * Math.sin(e), 0.85, t[0] * Math.cos(e) - t[1] * Math.sin(e)], c2 = 0.6 + 0.5 * (y / high) * (0.6 + 0.4 * rand(i * 4.7));
       m.blade([0, 1, 2].map((q) => [-1, 1, 0].map((z, r2) => at[q] + (r2 < 2 ? x[q] * z * w : v[q] * w * 2.2))).reduce((A, row) => row.map((z, r2) => [...(A[r2] ?? []), z]), []), N, looks[i % 4], [c2 * 0.7, c2 * 0.7, c2 * 1.2]);
     }
