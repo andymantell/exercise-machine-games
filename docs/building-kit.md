@@ -78,6 +78,7 @@ In `src/scenery/made/`, by OpenStreetMap id:
 `theforge.js` has a way to lay rough granite that another old cottage could use: every stone is its own block, and each wears the face of one whole stone cut out of the scanned wall (`FACES`, `skin`), so it has real grain and no scanned joint runs across it. `clad` does the same for a chimney's blocks. Its stones were read off photographs into `theforge.gen.js`. Bracken is the plant `fern` in `garden.js`.
 
 `flyingboat.js` has parts another beach could use: `crag` (a split granite block), `growth` (low plants all over a bank, laid on the survey's heights), `trunks` (a wall of split logs with steps through it), `bars` (thin iron railings).
+`src/scenery/drywall.js` has `boulderWall`: a wall of beach boulders laid dry along a line, for one face and its top, in front of the low core of a mapped wall or of a bank (Coastguard Cottages, St Agnes: `coastguards.js`, garden and lane in `coastguardgarden.js`). Plants made for it, in `garden.js`: `silverbush`, `sourfig`, `rustcrop` (a red-tipped stonecrop), `mirrorbush` and `agapleaves` (agapanthus with no flower).
 Not in the kit yet: shop fronts, garden gates (one of pales in `stmarys.js`, one of slats in `seaspray.js`, one of iron in `bellrock.js`), stone lintels with a cut face.
 
 ## In Blender (`tools/close/`)
