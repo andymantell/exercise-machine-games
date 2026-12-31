@@ -121,7 +121,7 @@ export async function createSea({ renderer, scene, env, bathymetry = () => -20, 
       sea.conditions = c;
       sea.waves = makeWaves({ conditions: c, plan, field: { envs }, ground, felt, stream });
       sea.waves.near = near;
-      gpu.setWaves(sea.waves, c.wind); gpu.beach.setSea(c); spray.big?.crests.setSea(c);
+      gpu.setWaves(sea.waves, c.wind); gpu.beach.setSea(c, (x, z) => sea.waves.hs(x, z).all); spray.big?.crests.setSea(c);
       const shore = shoreField({ heights, level: c.tide.level, area: A, hs: (x, z) => sea.waves.hs(x, z).all, fine: bathymetry, coast: coastMap({ heights, level: c.tide.level, area: A }) });
       gpu.setShore(shore); near?.setSea(heights, c.tide.level);
       spray.setSea(sea.waves, c.wind, burstSites({ waves: sea.waves, wind: c.wind, heights, shore, area: A }));

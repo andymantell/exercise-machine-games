@@ -146,8 +146,8 @@ export class SeaGpu {
     // What the surface's shader needs: each window's centre and cell, and the slopes it cannot show.
     this.uniforms = { uShape: { value: this.shape.texture }, uSurf: { value: this.surf[0].texture }, uRipple: { value: this.ripple.texture }, uWin: { value: CELL.map((c) => new THREE.Vector4(0, 0, 1 / (n * c), 0)) }, uAllMss: { value: 0 }, uNear: { value: dataTex(new Uint8Array(4), 1, 1, THREE.RGBAFormat, THREE.UnsignedByteType) }, uNearAt: { value: new THREE.Vector4() } };
     for (const p of [this.pShape, this.pSurf, this.pSurge]) Object.assign(p.uniforms, { uNear: this.uniforms.uNear, uNearAt: this.uniforms.uNearAt });
-    const { uGround: ground, uShore: shore } = { ...this.pShape.uniforms, uShore: this.pSurf.uniforms.uShore };
-    this.beach = new Beach(bathymetry, { ground, shore }, GROUND_AREA); for (const p of [this.pShape, this.pSurf, this.pSurge]) Object.assign(p.uniforms, this.beach.uniforms);
+    const { uGround: ground } = this.pShape.uniforms;
+    this.beach = new Beach(bathymetry, { ground }, GROUND_AREA); for (const p of [this.pShape, this.pSurf, this.pSurge]) Object.assign(p.uniforms, this.beach.uniforms);
     this.nearRow = LEVELS + 1; // of the waves' table
     this.flip = 0;
   }
