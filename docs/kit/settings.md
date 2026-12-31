@@ -104,6 +104,7 @@ Made by `node tools/kit/index.mjs` from the source. Do not edit. What each part 
 - `stonecrop`: (P1393)
 - `deadheath`: a cushion that has died back, grey-brown (P1517)
 - `leafy`: a small shrub under a coat of bright leaves
+- `bramble`: brambles: small dark leaves, a few of them new (P1707)
 - `petunias`: over a `bush` in a flower box (P1478)
 - `redfuchsia`: a hardy fuchsia grown tall: small leaves, red bells hanging (P1559)
 - `cloud`: leaves and flowers all through a ball `size` across its half, not only on its skin
