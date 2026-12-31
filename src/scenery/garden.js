@@ -289,6 +289,14 @@ export function clippedHedge(m, points, { high = 1.8, wide = 1.1, tint = [0x4660
       const x = [t[0] * Math.cos(e), Math.sin(e) * (side ? 1 : 0.5), t[1] * Math.cos(e)], v = side ? [-t[0] * Math.sin(e) - t[1] * side * 0.5, Math.cos(e), -t[1] * Math.sin(e) + t[0] * side * 0.5] : [-t[1] * Math.cos(e) - t[0] * Math.sin(e), 0.85, t[0] * Math.cos(e) - t[1] * Math.sin(e)], c2 = 0.6 + 0.5 * (y / high) * (0.6 + 0.4 * rand(i * 4.7));
       m.blade([0, 1, 2].map((q) => [-1, 1, 0].map((z, r2) => at[q] + (r2 < 2 ? x[q] * z * w : v[q] * w * 2.2))).reduce((A, row) => row.map((z, r2) => [...(A[r2] ?? []), z]), []), N, looks[i % 4], [c2 * 0.7, c2 * 0.7, c2 * 1.2]);
     }
+    for (let i = 0, c = Math.round(L * (level > 2 ? 60 : 28)); i < c; i++) { // the shoulders, both sides
+      const e = i % 2 ? 1 : -1, d = rand(i * 6.1 + k * 13), a = rand(i * 9.7) * 6.28, w = (level > 2 ? 0.034 : 0.05) + 0.025 * rand(i * 2.3), u = L * rand(i * 1.9 + k * 37), R = (g, r) => P(u + Math.cos(g) * r, e * (h - 0.16 * d + 0.03 - Math.sin(g) * r * 0.6), S + 0.18 * d + 0.03 + Math.sin(g) * r * 0.8);
+      m.blade([R(a, w), R(a + 3.14, w), R(a + 1.57, w * 2.2)], unit(-t[1] * e, 0.9, t[0] * e), looks[i % 4], [0.75, 0.75, 1.2]);
+    }
+    for (const e of [k === 1 ? -1 : 0, k === points.length - 1 ? 1 : 0]) if (e) for (let i = 0, c = Math.round(wide * high * (level > 2 ? 110 : 45)); i < c; i++) { // the two ends
+      const o = (rand(i * 2.9 + e) - 0.5) * wide, y = high * rand(i * 4.3 + 7), a = rand(i * 9.1) * 6.28, w = (level > 2 ? 0.034 : 0.05) + 0.025 * rand(i * 2.3), c2 = 0.6 + 0.5 * (y / high) * (0.6 + 0.4 * rand(i * 4.7)), u = (e > 0 ? L : 0) + e * (0.02 + 0.06 * rand(i * 5.3)), R = (d, r) => P(u + e * r * 0.3, o + Math.cos(d) * r, y + Math.sin(d) * r);
+      m.blade([R(a, w), R(a + 3.14, w), R(a + 1.57, w * 2.2)], unit(t[0] * e, 0.45, t[1] * e), looks[i % 4], [c2 * 0.7, c2 * 0.7, c2 * 1.2]);
+    }
   }
 }
 

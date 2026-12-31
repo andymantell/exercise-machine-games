@@ -116,13 +116,14 @@ function turned(m, f, u, o, rings, look, { sides = 14, hole = 0 } = {}) {
 export const POTS = { roll: [[0.13, 0], [0.115, 0.04], [0.105, 0.26], [0.13, 0.28], [0.135, 0.31], [0.12, 0.33]], taper: [[0.14, 0], [0.14, 0.05], [0.12, 0.06], [0.1, 0.36], [0.115, 0.37], [0.115, 0.4]], tall: [[0.14, 0], [0.125, 0.05], [0.115, 0.3], [0.135, 0.31], [0.135, 0.35], [0.112, 0.37], [0.105, 0.6], [0.13, 0.62], [0.13, 0.66]], short: [[0.12, 0], [0.12, 0.14], [0.135, 0.15], [0.135, 0.18]] };
 
 // A chimney from y0 to y1, w along u and l across. look: its shaft's finish. drip: how far up slates are bedded round it to throw the rain clear of the roof.
-export function chimney(m, f, { u, o, y0, y1, l = 0.9, w = 0.55, look, pots = 2, pot, clay: fired, drip = true, cope = STONE }) {
+export function chimney(m, f, { u, o, y0, y1, l = 0.9, w = 0.55, look, pots = 2, pot, clay: fired, drip = true, cope = STONE, plain = false }) {
   const s = seedOf(f, u, o), B = (g, a, b, k, c = 0.012) => block(m, f, u - w / 2 - g, u + w / 2 + g, o - l / 2 - g, o + l / 2 + g, a, b, k, { c, back: true }), names = Object.keys(POTS), kind = pot ?? names[Math.floor(chance(s) * names.length)];
-  B(0, y0, y1 - 0.14, look, 0.015); B(0.035, y1 - 0.14, y1 - 0.07, look); B(0.06, y1 - 0.07, y1, cope);
+  if (plain) B(0, y0, y1, look, 0.03); // one block of bare cement
+  else { B(0, y0, y1 - 0.14, look, 0.015); B(0.035, y1 - 0.14, y1 - 0.07, look); B(0.06, y1 - 0.07, y1, cope); }
   if (drip) for (const d of [0, 0.016]) B(0.055 - d, y1 - 0.62 + d, y1 - 0.605 + d, LEAD, 0.004);
   const long = l >= w, n = pots; m.flat(f, [[u - w / 2 + 0.02, o - l / 2 + 0.02, y1 + 0.004], [u + w / 2 - 0.02, o - l / 2 + 0.02, y1 + 0.004], [u + w / 2 - 0.02, o + l / 2 - 0.02, y1 + 0.004], [u - w / 2 + 0.02, o + l / 2 - 0.02, y1 + 0.004]], [0, 0, 1], cope);
   for (let i = 0; i < n; i++) {
-    const c = (i - (n - 1) / 2) * Math.min(0.42, ((long ? l : w) - 0.1) / n), U = long ? u : u + c, O = long ? o + c : o, rings = POTS[kind], clay = PAINTS[fired] ?? CLAY[Math.floor(chance(s + 1 + (chance(s + 9) < 0.2 ? i : 0)) * CLAY.length)];
+    const c = (i - (n - 1) / 2) * Math.min(0.42, ((long ? l : w) - 0.1) / n), U = long ? u : u + c, O = long ? o + c : o, rings = POTS[kind], clay = fired?.color ? fired : PAINTS[fired] ?? CLAY[Math.floor(chance(s + 1 + (chance(s + 9) < 0.2 ? i : 0)) * CLAY.length)];
     turned(m, f, U, O, [[0.22, y1], [0.19, y1 + 0.05], [0.125, y1 + 0.1]], cope, { sides: 12 }); turned(m, f, U, O, rings.map(([r, y]) => [r, y1 + 0.04 + y]), clay, { hole: rings.at(-1)[0] - 0.03 });
   }
 }

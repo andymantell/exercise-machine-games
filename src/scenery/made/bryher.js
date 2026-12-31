@@ -2,12 +2,12 @@
 // roofs and ground from the laser survey of 2018. What no photograph shows is judged, and said to be. Heights are above mean sea level.
 import gardens from './gardens.gen.js';
 import { clippedHedge, plant } from '../garden.js';
-import { PAINTS, block, glazing, gutter, ridge } from '../kit.js';
+import { PAINTS, block, chance, glazing, gutter, ridge } from '../kit.js';
 import { house } from '../kit-house.js';
 import { LAYER } from '../textures.js';
-import { Frame, lin } from '../parts.js';
+import { Frame, LOOK, lin } from '../parts.js';
 
-const by = (build) => (mesh, level, b, Maker) => build(new Maker(mesh, level)), paint = (hex, layer = LAYER.render) => ({ layer, color: lin(hex) }), gloss = (hex) => ({ ...PAINTS.white, color: lin(hex) });
+const by = (build) => (mesh, level, b, Maker) => build(new Maker(mesh, level)), paint = (hex, layer = LAYER.render) => ({ layer, color: lin(hex) }), gloss = (hex) => ({ ...PAINTS.white, color: lin(hex) }), mix = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t));
 
 // Chafford (P1457 from its lawn, P1456 from the water): a white house of rough painted stone under slates and red ridge tiles; against its south end a garden room, blue framed, glass on two sides
 // over a low stone wall, whose roof runs on down over a side door; a brick porch glazed on its south side. The west and north sides, and the porch's front close to, are judged.
@@ -96,5 +96,60 @@ function rock(m, s, e, foot, [l, w, h], turn, seed, skin = GRANITE[seed % 4]) {
   const P = (i, j) => { const a = ((i % U) / U) * 6.2832, b = (j / V) * 1.5, r = Math.cos(b) ** 0.7 * wob(a, b), u = Math.cos(a) * r * l / 2, v = Math.sin(a) * r * w / 2; return [x + c * u - k * v, foot + h * Math.sin(b) * (0.9 + 0.1 * wob(a * 1.3, b)) - (j ? 0 : 0.15), z + k * u + c * v]; };
   for (let j = 0; j < V; j++) for (let i = 0; i < U; i++) m.mesh.poly([P(i + 1, j), P(i, j), P(i, j + 1), P(i + 1, j + 1)], skin); m.mesh.poly(Array.from({ length: U }, (_, i) => P(i, V)), skin);
 }
+// One of the boulders a wall is laid of: rounded underneath as well as above, its middle at u, o, y in a frame. [long, wide, high]
+function cobble(m, f, u, o, y, [l, w, h], turn, seed, skin) {
+  const [x, , z] = f.at(u, o, 0), U = m.level > 2 ? 10 : 7, V = m.level > 2 ? 6 : 4, c = Math.cos(turn), k = Math.sin(turn), P = (i, j) => { const a = ((i % U) / U) * 6.2832, b = -1.25 + (j / V) * 2.65, q = 1 + 0.1 * Math.sin(a * 2 + seed * 1.7) + 0.08 * Math.sin(a * 3 + b * 3 + seed), r = Math.cos(b) ** 0.55 * q, p = Math.cos(a) * r * l / 2, v = Math.sin(a) * r * w / 2; return [x + c * p - k * v, y + (h / 2) * Math.sin(b) * q, z + k * p + c * v]; };
+  for (let j = 0; j < V; j++) for (let i = 0; i < U; i++) { const q = [P(i + 1, j), P(i, j), P(i, j + 1), P(i + 1, j + 1)]; m.mesh.poly(q, skin); } m.mesh.poly(Array.from({ length: U }, (_, i) => P(i, V)), skin);
+}
 
-export const BRYHER = { 232235671: by(chafford) };
+// Glenhope, the long house by the lane above Church Quay (P1459 from up the lane, P1458 from below it, P1460 close to: one front, three cameras tied to it together and to
+// the ridge and ends in the survey). Two houses in one, the upper a hand higher, rough granite under slates with red ridge tiles, three squat stacks of bare cement and a stone porch.
+// What stands behind is from the survey alone.
+const COTTAGE = { layer: LAYER.rubble, color: lin(0x99938a) }, SLAB = { layer: LAYER.squared, color: lin(0x97928a) }, ROOF = { layer: LAYER.slate, color: lin(0x67656a) }, REDTILE = { layer: LAYER.concrete, color: lin(0x8a4a3c) }, DIM = { ...PAINTS.black, color: lin(0x34343a) }, ZINC = { layer: LAYER.render, color: lin(0x9ea3a4) }, SILL = { layer: LAYER.slate, color: lin(0x6b6d70) }, POT = { layer: LAYER.concrete, color: lin(0xb4583c) }, IVY = [0x3a4a26, 0x4c5c30, 0x5d6a3a, 0x2f3d20].map((c) => paint(c)), SOIL = paint(0x50562f, LAYER.concrete), DARK = paint(0x453e34, LAYER.concrete), WALL = paint(0x8f857b, LAYER.dry), STONES = [0x9a8f86, 0x8b7f76, 0xa79c90, 0x857a74, 0x96877c].map((c) => paint(c, LAYER.concrete));
+function glenhope(m) {
+  const f = new Frame(-2446.4, -4744.9, 13.1, -8.0), base = 5.25, wall = -0.11, w = 4.3, mid = wall - w / 2, ridge1 = 11.08, ridge2 = 11.36, step = 9.32;
+  const stand = (u, l) => { const [x, , z] = f.at(u + l / 2, mid, 0); return { at: [x, z], along: f.t, l, w }; }, stain = (top, c, d) => (p) => mix(c, d, Math.min(1, Math.max(0, 1 - (top - p[1]) / 0.55)) * (0.35 + 0.65 * chance(p[0] * 7.1 + p[2] * 3.3 + p[1])));
+  const stack = (u, o, l, top, ridge, clay) => ({ u, o: o - mid, w: 0.58, l, up: top - ridge, pots: 1, pot: 'tall', clay, drip: false, plain: true, cope: { layer: LAYER.concrete, color: lin(0x85806b) }, look: { layer: LAYER.concrete, color: stain(top, lin(0x7f7d78), lin(0x87805f)) } });
+  const sash = (u0, u1, y0, y1, U, more) => ({ u: (u0 + u1) / 2 - U, y: y0 - base, w: u1 - u0, h: y1 - y0, style: 'tall', make: 'sash', bars: [2, 2], paint: PAINTS.white, deep: 0.09, ajar: false, sill: false, ...more });
+  const all = { base, foot: 4.5, wall: COTTAGE, cover: ROOF, verge: null, eaves: 0.12, tiles: REDTILE, spout: ZINC, pipes: [], deep: 0.1 }, u1 = 0.42, u2 = step;
+  house(m, { ...stand(u1, step - u1), ...all, eave: 9.72 - base, ridge: ridge1 - base, joined: ['right'],
+    front: [sash(2.29, 3.2, 8.4, 9.54, u1), sash(6.41, 7.31, 8.38, 9.56, u1), sash(6.3, 7.14, 5.95, 7.06, u1)], back: [], chimneys: [stack(0.72 - u1, -2.6, 0.73, 12.01, ridge1, POT)] });
+  house(m, { ...stand(step, 15.82 - step), ...all, eave: 10.02 - base, ridge: ridge2 - base, foot: 5.0,
+    front: [sash(9.83, 10.67, 6.85, 7.7, u2, { style: { split: [], grid: [2, 2] }, make: 'casement' }), sash(12.95, 13.97, 8.74, 9.86, u2), sash(12.95, 13.97, 6.7, 8.05, u2)],
+    chimneys: [stack(9.6 - u2, -2.5, 0.7, 11.94, ridge2, POT), stack(15.52 - u2, -2.3, 0.8, 11.95, ridge2, POT)] });
+  // what goes across the front: slabs of slate for sills, long stones over the lower windows, white boards under the gutters, the pipe at the corner
+  for (const [a, b, y] of [[2.29, 3.2, 8.4], [6.41, 7.31, 8.38], [6.3, 7.14, 5.95], [9.83, 10.67, 6.85], [12.95, 13.97, 8.74], [12.95, 13.97, 6.7]]) if (m.level > 1) m.box(f, a - 0.07, b + 0.07, wall - 0.1, wall + 0.09, y - 0.05, y, SILL, { under: true });
+  for (const [a, b, y, h] of [[9.6, 10.95, 7.7, 0.3], [12.7, 14.2, 8.05, 0.3], [6.1, 7.35, 7.06, 0.26]]) if (m.level > 1) m.box(f, a, b, wall - 0.05, wall + 0.018, y, y + h, SLAB, { under: true });
+  for (const [a, b, y] of [[0.42, step, 9.62], [step, 15.8, 9.92]]) { m.box(f, a, b, wall, wall + 0.03, y - 0.09, y, PAINTS.white, { under: true }); m.box(f, a, b, wall, wall + 0.1, y, y + 0.05, ZINC, { under: true }); }
+  m.pipe(f, 1.02, wall, 4.8, 9.5, PAINTS.white); m.flat(f, [[15.82, mid - w / 2, 10.02], [15.86, mid, ridge2 + 0.05], [15.86, mid, ridge2 - 0.14], [15.82, mid - w / 2, 9.84]], [1, 0, 0], DIM); m.flat(f, [[15.86, mid, ridge2 + 0.05], [15.86, wall + 0.13, 9.96], [15.86, wall + 0.13, 9.78], [15.86, mid, ridge2 - 0.14]], [1, 0, 0], DIM);
+  m.flat(f, [[step - 0.08, mid, ridge2 + 0.05], [step - 0.08, wall + 0.13, 9.96], [step - 0.08, wall + 0.13, 9.6], [step - 0.08, mid, ridge1]], [-1, 0, 0], DIM); // the edge of the upper roof over the lower one
+  // the porch
+  if (m.level > 0) {
+    m.porch(f, wall, { u0: 3.68, u1: 5.52, y0: base, deep: 1.5, high: 1.95, rise: 0.98, over: 0.13, wall: COTTAGE, cover: { ...ROOF, color: lin(0x55565d) }, look: DIM, trim: DIM, blind: true, leaf: 'half', doorLook: PAINTS.white, wide: 0.85, frame: PAINTS.white, tiles: { ...LOOK.lead, color: lin(0x3c3d42) } });
+    if (m.level > 1) { m.box(f, 4.02, 5.15, 1.36, 1.43, 7.3, 7.44, SLAB, { under: true }); m.box(f, 4.35, 4.92, 1.385, 1.42, 7.48, 7.66, DIM, { under: true, back: true }); }
+  }
+  // behind: a long low roof falling from the back wall, and one that comes further out behind the upper end
+  const lean = (u0, u1, o1, y0, y1, foot) => { const o0 = mid - w / 2; m.flat(f, [[u0, o0, y0], [u1, o0, y0], [u1, o1 - 0.15, y1], [u0, o1 - 0.15, y1]], [0, -0.1, 1], ROOF); m.box(f, u0 + 0.05, u1 - 0.05, o1, o1 + 0.2, foot, y1 - 0.02, COTTAGE, { back: true }); for (const [u, s] of [[u0 + 0.05, -1], [u1 - 0.05, 1]]) m.flat(f, [[u, o0, foot], [u, o1, foot], [u, o1, y1 - 0.02], [u, o0, y0 - 0.02]], [s, 0, 0], COTTAGE); m.flat(f, [[u0, o1 - 0.15, y1], [u1, o1 - 0.15, y1], [u1, o1 - 0.15, y1 - 0.1], [u0, o1 - 0.15, y1 - 0.1]], [0, -1, 0], DIM); };
+  lean(0.55, 5.7, -7.6, 8.75, 8.05, 4.6); lean(8.75, 14.7, -9.5, 9.2, 8.2, 5.2); lean(5.7, 8.75, -6.1, 8.7, 8.3, 5.0);
+
+  // ivy at both ends of the front, thinning as it climbs
+  if (m.level < 1) return; const fine = m.level > 1;
+  const ivy = (u, y, w, h, n, seed) => { for (let i = 0; i < (fine ? n : n / 9); i++) { const q = (k) => chance(seed + i * 1.37 + k * 31.7), t = q(1) ** 1.35, a = u + (q(2) - 0.5) * w * (1.1 - 0.55 * t) + 0.12 * Math.sin(t * 9 + seed), b = y + h * t, r = (fine ? 0.045 : 0.15) * (0.7 + 0.7 * q(3)), g = q(4) * 6.28, d = wall + 0.025 + 0.05 * q(5), P = (k, e) => [a + Math.cos(g + k) * r * e, d + 0.02 * (k % 2), b + Math.sin(g + k) * r * e]; m.mesh.blade([P(0, 1.2), P(1.6, 0.8), P(3.14, 0.7), P(4.7, 0.8)].map(([p, o, z]) => f.at(p, o, z)), [f.n[0] * 0.9, 0.4, f.n[1] * 0.9], IVY[i % 4], [1, 0.8, 0.6, 0.8].map((v) => v * (0.75 + 0.4 * q(6)))); } };
+  ivy(0.78, 4.9, 0.75, 4.5, 900, 3); ivy(1.5, 7.2, 0.7, 2.0, 170, 11); ivy(14.95, 6.4, 1.3, 3.0, 620, 19); ivy(12.55, 6.3, 0.35, 1.6, 90, 27);
+  // the lane's wall: beach boulders laid on one another against a bank of earth, great rounded ones along the top, down to the gate in front of the porch, where a granite post stands. [u, o, ground]
+  const line = [[5.1, 3.75, 5.1], [7, 3.8, 5.3], [9, 3.7, 5.5], [11, 3.45, 5.85], [12.5, 3.25, 6.1], [13.7, 3.0, 6.3], [14.5, 2.45, 6.45], [15.15, 1.85, 6.6], [15.75, 1.2, 6.75], [16.2, 0.45, 6.85]], P = (d) => { for (let k = 1; k < line.length; k++) { const [a, b] = [line[k - 1], line[k]], l = Math.hypot(b[0] - a[0], b[1] - a[1]); if (d <= l || k === line.length - 1) { const t = Math.min(1, d / l); return [...a.map((v, i) => v + (b[i] - v) * t), Math.atan2(f.t[1] * (b[0] - a[0]) + f.n[1] * (b[1] - a[1]), f.t[0] * (b[0] - a[0]) + f.n[0] * (b[1] - a[1])), [-(b[1] - a[1]) / l, (b[0] - a[0]) / l]]; } d -= l; } };
+  const long = line.slice(1).reduce((t, b, i) => t + Math.hypot(b[0] - line[i][0], b[1] - line[i][1]), 0), high = 1.02;
+  for (let k = 1; k < line.length; k++) { // the bank: up steeply behind the stones, then down into the garden
+    const A = line[k - 1], B = line[k], n = P(line.slice(1, k + 1).reduce((t, b, i) => t + Math.hypot(b[0] - line[i][0], b[1] - line[i][1]), 0) - 0.01)[4], at = ([u, o, y], d, h) => [u - n[0] * d, o - n[1] * d, y + h];
+    for (const [d, h, e, g, up, look = SOIL] of [[0.06, -0.2, 0.24, high - 0.1, [n[0], n[1], 0.2], fine ? DARK : WALL], [0.24, high - 0.1, 0.62, high - 0.12, [0, 0, 1]], [0.62, high - 0.12, 1.25, 0.02, [-n[0], -n[1], 0.7]]]) m.flat(f, [at(A, d, h), at(B, d, h), at(B, e, g), at(A, e, g)], up, look);
+  }
+  if (fine) for (const [row, y, size, tall] of [[0, 0.02, 0.6, 0.4], [1, 0.32, 0.48, 0.34], [2, 0.59, 0.42, 0.3], [3, 0.88, 0.62, 0.42]]) for (let d = 0.1 + 0.17 * (row % 2), i = 0; d < long; i++) {
+    const q = chance(i * 3.7 + row * 17), l = size * (0.7 + 0.65 * q), [u, o, g, turn, n] = P(d + l / 2), back = 0.1 + 0.05 * row; cobble(m, f, u - n[0] * back, o - n[1] * back, g + y + 0.1 * (chance(i * 9.1 + row) - 0.5), [l * 1.1, row === 3 ? 0.5 : 0.42, tall * (0.9 + 0.4 * chance(i + row * 5))], turn + 0.2 * (q - 0.5), i * 5 + row, STONES[(i * 2 + row) % 5]); d += l * (row === 3 ? 1.06 : 0.95);
+  }
+  m.box(f, 4.52, 4.76, 3.5, 3.74, 4.8, 6.7, STONES[0], { back: true });
+  // the clipped hedge below the gate, grown up since the survey, on its line there
+  clippedHedge(m.mesh, [[-1.7, 3.6, 5.1], [0.4, 3.55, 4.95], [1.9, 3.5, 4.65], [3.1, 3.45, 4.3]].map(([u, o, y]) => { const [x, , z] = f.at(u, o, 0); return [x, z, y]; }), { high: 2.35, wide: 1.3 }, m.level);
+  if (gardens.glenhope) plant(m.mesh, gardens.glenhope, m.level);
+}
+
+export const BRYHER = { 232235671: by(chafford), 232374989: by(glenhope) };
