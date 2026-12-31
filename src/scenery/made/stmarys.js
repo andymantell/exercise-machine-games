@@ -42,7 +42,7 @@ function tamarisk(m) {
   }
 }
 
-// Sylina, McFarland's Down (P1532 from its lane, one camera tied to the survey's ridge and ends): a long white bungalow under one steep roof of blue-black slates with a ridge yellow with lichen;
+// Sylina (P1532 from its lane, one camera tied to the survey's ridge and ends): a long white bungalow under one steep roof of blue-black slates with a ridge yellow with lichen;
 // a wide boarded gablet over the middle window, arched heads to the older lights, and a small glazed porch under a roof of its own round the left-hand corner. Everything behind is from the
 // survey alone, its windows judged, as are the porch's far side and its door. u runs along the front, o out from it towards the lane.
 const Y = new Frame(1262.6, -2224.0, -0.2013, -0.9795);
