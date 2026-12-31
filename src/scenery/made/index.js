@@ -1,4 +1,7 @@
 // Buildings made by hand from photographs, by OpenStreetMap id: (mesh, level) => adds it. They stand in for what buildings.json gives by rule, except far off.
+import { GARRISON_GATE } from './garrisongate.js';
+import { GATEHOUSE_COTTAGE } from './gatehousecottage.js';
+import { GARRISON_HOUSES } from './garrisonhouses.js';
 import { POLREATH } from './polreath.js';
 import { ALTAMIRA } from './altamira.js';
 import { NEAP_TIDE } from './neaptide.js';
@@ -45,6 +48,9 @@ import { MIDDLE } from './middle.js';
 import { MIDDLE_TOWN } from './middletown.js';
 import { NEW_GRIMSBY } from './newgrimsby.js';
 import { RED_ROOFS } from './redroofs.js';
+import { SEA_GARDEN } from './seagarden.js';
+import { LIFEBOAT_STATION } from './lifeboatstation.js';
+import { ST_AGNES_CHURCH } from './stagneschurch.js'; // w234155614 has no row in buildings.json: landmarks.js draws it
 import { PAR_BEACH } from './parbeach.js';
 import { GRENOFEN } from './grenofen.js';
 import { WEST_FRONT } from './westfront.js';
@@ -99,5 +105,11 @@ export const MADE = {
   ...LOWER_STRAND,
   ...TURKS_HEAD,
   ...RED_ROOFS,
+  ...SEA_GARDEN,
+  ...ST_AGNES_CHURCH,
+  ...LIFEBOAT_STATION,
+  ...GARRISON_GATE,
+  ...GATEHOUSE_COTTAGE,
+  ...GARRISON_HOUSES,
   ...POLREATH,
 };
