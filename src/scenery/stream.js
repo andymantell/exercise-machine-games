@@ -48,7 +48,10 @@ function toMesh(a, material, name) {
   return mesh;
 }
 
-const gap = (s, p) => Math.hypot(p.y, Math.max(s.x - p.x, 0, p.x - s.x - s.side), Math.max(s.z - p.z, 0, p.z - s.z - s.side));
+// How far a place is from a square: along the ground, and up or down to what stands in it, so that on a hill things are as fine as by the shore. Until a square is built, the larger one it is in says how high that is.
+export const gap = (s, p) => Math.hypot(rise(s, p.y), Math.max(s.x - p.x, 0, p.x - s.x - s.side), Math.max(s.z - p.z, 0, p.z - s.z - s.side));
+
+function rise(s, y) { const b = s.tops ?? s.up?.tops; return b ? Math.max(0, y - b[1], b[0] - y) : y; }
 
 export class BuiltStream {
   // group: what the meshes go in, as its direct children. tall(): the picture's height in pixels.
@@ -68,8 +71,8 @@ export class BuiltStream {
       set.wide = built[WIDE].map(square('built', WIDE, FAR)); set.fields = field.map(square('field', WIDE, FAR));
       const near = built[NEAR].map(square('built', NEAR, LIGHT));
       const close = built[CLOSE].map(square('built', CLOSE, PLAIN)), inside = (list, w) => list.filter((s) => s.x >= w.x && s.x < w.x + w.side && s.z >= w.z && s.z < w.z + w.side);
-      for (const w of set.wide) w.kids = inside(near, w);
-      for (const n of near) n.kids = inside(close, n);
+      for (const w of set.wide) { w.kids = inside(near, w); for (const k of w.kids) k.up = w; }
+      for (const n of near) { n.kids = inside(close, n); for (const k of n.kids) k.up = n; }
       await Promise.all(set.wide.map((s) => this.fetch(s, set)));
       if (this.next !== set) { this.empty(set); return; } // another year was picked meanwhile
       if (this.now) this.empty(this.now);
@@ -86,7 +89,7 @@ export class BuiltStream {
     if (set.gone) return;
     const shown = s.mesh?.visible;
     this.lose(s); // the same square at another level
-    s.made = level;
+    s.made = level; s.tops = a.tops;
     s.mesh = toMesh(a, this.material, s.kind === 'field' ? 'field wall' : 'built');
     s.mesh.visible = !!shown;
     this.group.add(s.mesh);
