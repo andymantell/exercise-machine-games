@@ -23,11 +23,16 @@ ones (`scans.js`). Paint, brass, iron and clay are `open: 8` in `material.js`: s
 
 | Part | Choices |
 |---|---|
-| `window` | any size. `style`: `one`, `tall`, `pair`, `cross`, a number of lights, or `{ split, vent, grid }`; `make`: `sash` or `casement` (by its shape if not said); `bars: [across, up]`; `paint` (`PAINTS`); one in six has a light standing ajar (`ajar: false` stops it) |
+| `window` | any size. `style`: `one`, `tall`, `pair`, `cross`, a number of lights, or `{ split, vent, grid }`; `make`: `sash` or `casement` (by its shape if not said); `bars: [across, up]`; `paint` (`PAINTS`); `net: true` in the style hangs lace behind the lower sashes; one in six has a light standing ajar (`ajar: false` stops it) |
 | `door` | `farm` (small panes over upright boards), `boards`, `stable`, `panel`, `half`, `glazed`, `garage`; `paint`; two leaves over 1.25 m wide, or `leaves`; a step |
 | `chimney` | any size and finish; `pots`; `pot`: `roll`, `taper`, `tall`, `short`; `drip` slates; `clay`: a colour of `PAINTS` for its pots |
 | `porch` | `gabled`, `lean` (both closed, with windows and a door to the front or side), `open` (posts), `hood` (brackets); its own wall and cover, `trim` for its boards, `blind` for no side windows, `over` for how far its roof stands out, `surround`; or `glazed: { dwarf, n, sides, rails, side, from, leaf, panes }` for one of glass over a low wall |
 | `glazing` | glass in a painted frame cut to a sloping top, with posts and rails where asked: porches, gables, garden rooms |
+| `lightWall` | the glass wall of a garden room: tall lights between posts `at`, a row of small ones hung at their heads over `rail`, `ajar` for those that stand open |
+| `sashBay` | a splayed bay of sashes with a sill, dentils, cornice and lead top, over a `foot` of any finish; two can stand one on the other (`top: false` on the lower) |
+| `streetDoor` | a panelled door set back between pilasters, with a half-round light, a cornice and panelled sides |
+| `ashlar` | squared stones laid one by one in courses, each its own shade: `tones`, `high`, `long`, `joint`; `rag` for roughly squared ones, `low` for a darker foot, `skin` for the texture of their faces |
+| `tub`, `moulding`, `dentils` | a flower tub; any profile run round a line of corners |
 | `coping` | coping stones and kneelers on a gable that stands up through its roof; a house's `coped: { look, up, wide, kneel }` puts them on both ends (`left: false` leaves one out) |
 | `breast` | a chimney on the outside of a wall: slated shoulders, corner stones, a stone slab and a cowl |
 | `lamp` | a small black bulkhead lamp |
@@ -56,8 +61,8 @@ In `src/scenery/made/`, by OpenStreetMap id:
 - `dormers`, `rooflights`, `chimneys`, `porch`, `wings` (lower parts built on at `left`, `right` or `back`, each with the same choices), `joined` (an end the next house stands against), `more(m, f, s)`.
 
 `tools/kit/examples.js` has four houses that share the recipe; `/tools/kit/sheet.html?n=granite,white` draws them under `npm run dev` (`eye=`, `to=`, `fov=`, `level=`, `&light` for a phone's material). `test/kit.test.js` builds every part.
-`?made=<id>&ground=<its height>&eye=&to=&fov=` draws a real one from where a photograph was taken. Real houses made this way: `src/scenery/made/highertown.js`, `stmarys.js`. Furniture for their gardens: `dining`, `deckchair`, `seat` in `src/scenery/garden.js`.
-Not in the kit yet: shop fronts, garden gates, stone lintels with a cut face, bay windows of sashes with a cornice and a street door between pilasters (P1371 needs both).
+`?made=<id>&ground=<its height>&eye=&to=&fov=` draws a real one from where a photograph was taken. Real houses made this way: `src/scenery/made/highertown.js`, `stmarys.js`, `pentland.js`, `bryher.js`. Furniture for their gardens: `dining`, `teaset`, `deckchair`, `seat` in `src/scenery/garden.js`.
+Not in the kit yet: shop fronts, garden gates, stone lintels with a cut face.
 
 ## In Blender (`tools/close/`)
 

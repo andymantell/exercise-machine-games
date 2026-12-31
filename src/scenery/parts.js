@@ -82,7 +82,7 @@ export class Maker {
     }
     if (this.level > 1 && sill) this.box(f, u0 - 0.06, u1 + 0.06, o - 0.02, o + 0.06, y0 - 0.09, y0, LOOK.coping, { under: true });
     if (this.level > 1 && lintel) this.box(f, u0 - 0.16, u1 + 0.16, o - 0.02, o + 0.012, y1, y1 + 0.24, lintel, { under: true });
-    this.window(f, back, { ...more, u0, u1, y0, y1, style });
+    if (style) this.window(f, back, { ...more, u0, u1, y0, y1, style }); // style: null leaves a bare hole
   }
 
   // Glass and its frame, standing at o. Styles: cross (two lights with a bar across), pair, tall (one light with a bar), one, door, a number of
@@ -120,6 +120,9 @@ export class Maker {
 
   porch(f, o, p) { kit.porch(this, f, o, p); }
   coping(f, o, p) { kit.coping(this, f, o, p); }
+  sashBay(f, o, p) { kit.sashBay(this, f, o, p); }
+  lightWall(f, o, p) { kit.lightWall(this, f, o, p); }
+  streetDoor(f, o, p) { kit.streetDoor(this, f, o, p); }
   breast(f, o, p) { kit.breast(this, f, o, p); }
   lamp(f, u, o, y, look) { kit.lamp(this, f, u, o, y, look); }
 

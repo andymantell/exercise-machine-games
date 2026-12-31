@@ -2,8 +2,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { EXAMPLES } from '../tools/kit/examples.js';
-import { block, door, window } from '../src/scenery/kit.js';
+import { ashlar, block, door, lightWall, sashBay, streetDoor, tub, window } from '../src/scenery/kit.js';
 import { TYPES, cottage, house } from '../src/scenery/kit-house.js';
+import { plant } from '../src/scenery/garden.js';
 import { Mesh } from '../src/scenery/mesh.js';
 import { Frame, Maker } from '../src/scenery/parts.js';
 
@@ -39,4 +40,24 @@ test('a cottage takes its height and ground from the building it stands for', ()
 
 test('a window has the same luck every time it is built', () => {
   const a = made((m) => house(m, { ...EXAMPLES.granite })), b = made((m) => house(m, { ...EXAMPLES.granite })); assert.deepEqual(a.position, b.position); assert.deepEqual(a.color, b.color);
+});
+
+test('the parts of a street front and a garden room build at every level and keep to their place', () => {
+  const look = { layer: 3, color: [200, 200, 200] }, parts = {
+    bay: [(m) => sashBay(m, f, 0, { u0: 1, u1: 3, y0: 1, y1: 3, foot: { y: 0, look } }), [0.8, 3.2, 0, 3.2]],
+    door: [(m) => streetDoor(m, f, 0, { u0: 1, u1: 1.8, y0: 0.3, y1: 2.3, top: 2.95, paint: look }), [0.5, 2.3, 0, 3]],
+    stones: [(m) => ashlar(m, f, { u0: 0, u1: 4, y0: 0, top: [[0, 3], [4, 3]], holes: [{ u0: 1, u1: 2, y0: 1, y1: 2, style: 'tall' }] }, { look, mortar: look, tones: [look.color], rag: 0.04 }), [-0.001, 4.001, 0, 3.001]],
+    glass: [(m) => lightWall(m, f, 0, { u0: 0, u1: 4, y0: 1, y1: 3, at: [1, 2, 3], rail: 2.6, ajar: [1] }), [-0.03, 4.03, 0.86, 3.01]], tub: [(m) => tub(m, f, 0, 0, 0), [-0.22, 0.22, 0, 0.4]],
+  };
+  for (const [name, [build, box]] of Object.entries(parts)) for (const level of [0, 1, 2, 3]) {
+    const mesh = made(build, level), [a, b] = span(mesh, 0), [c, d] = span(mesh, 1); sound(mesh, `${name} at ${level}`); assert.ok(a >= box[0] && b <= box[1] && c >= box[2] - 0.001 && d <= box[3], `${name} at ${level}: ${[a, b, c, d]}`);
+  }
+});
+
+test('stones of a roughly squared wall all face outward', () => {
+  const mesh = made((m) => ashlar(m, f, { u0: 0, u1: 6, y0: 0, top: [[0, 4], [6, 4]] }, { look: { layer: 3, color: [9, 9, 9] }, mortar: { layer: 3, color: [9, 9, 9] }, tones: [[9, 9, 9]], rag: 0.05 })); for (let i = 2; i < mesh.normal.length; i += 3) assert.ok(mesh.normal[i] * f.n[1] > 0.99);
+});
+
+test('the plants and things of Chafford and Pentland House grow above their ground', () => {
+  for (const kind of ['teaset', 'fatsia', 'aeonium', 'geranium', 'tuft']) for (const level of [1, 2]) { const mesh = new Mesh(); plant(mesh, [[kind, 0, 0, 10, 1, 0]], level); sound(mesh, kind); const [lo, hi] = span(mesh, 1); assert.ok(lo > 9.7 && hi < 13, `${kind}: ${lo} ${hi}`); }
 });
