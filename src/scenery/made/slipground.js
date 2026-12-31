@@ -15,11 +15,11 @@ const inside = (ring, u, o) => { let odd = false; for (let i = 0, j = ring.lengt
 function paving(m, ring, y, bare = []) {
   const os = ring.map((p) => p[1]), us = ring.map((p) => p[0]), O0 = Math.min(...os), O1 = Math.max(...os), near = m.level > 2, step = m.level < 2 ? 1.5 : 0.5, D = 0.21, L = 0.42;
   const spans = (o) => { const x = []; for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) { const [a, p] = ring[i], [b, q] = ring[j]; if (p > o !== q > o) x.push(a + ((b - a) * (o - p)) / (q - p)); } return x.sort((a, b) => a - b); };
-  for (let o = O0; o < O1 - 0.01; o += step) { const e = Math.min(O1, o + step), x = spans((o + e) / 2); for (let i = 1; i < x.length; i += 2) m.flat(F, [[x[i - 1], o, y], [x[i], o, y], [x[i], e, y], [x[i - 1], e, y]], [0, 0, 1], near ? JOINT : BRICK[0]); }
+  for (let o = O0; o < O1 - 0.01; o += step) { const e = Math.min(O1, o + step), x = spans((o + e) / 2), p = spans(o + 0.001), q = spans(e - 0.001), s = p.length === x.length && q.length === x.length; for (let i = 1; i < x.length; i += 2) m.flat(F, [[(s ? p : x)[i - 1], o, y], [(s ? p : x)[i], o, y], [(s ? q : x)[i], e, y], [(s ? q : x)[i - 1], e, y]], [0, 0, 1], near ? JOINT : BRICK[0]); }
   if (!near) return;
-  const U0 = Math.min(...us), U1 = Math.max(...us); for (let j = 0, o = O0; o < O1; j++, o += D) { const x = spans(o + D / 2); for (let i = 0, u = U0 - (j % 2) * (L / 2); u < U1; i++, u += L) for (let k = 1; k < x.length; k += 2) { // two bricks to a piece, cut where the edge runs
-    const a = Math.max(x[k - 1], u + 0.006), b = Math.min(x[k], u + L - 0.006); if (b - a < 0.03 || bare.some((r) => inside(r, (a + b) / 2, o + D / 2))) continue;
-    m.flat(F, [[a, o + 0.006, y + 0.012], [b, o + 0.006, y + 0.012], [b, o + D - 0.006, y + 0.012], [a, o + D - 0.006, y + 0.012]], [0, 0, 1], BRICK[Math.floor(chance(i * 7.3 + j * 3.9 + U0) * BRICK.length)]);
+  const U0 = Math.min(...us), U1 = Math.max(...us); for (let j = 0, o = O0; o < O1; j++, o += D) { const x = spans(o + D / 2), lo = spans(o + 0.006), hi = spans(o + D - 0.006), same = lo.length === x.length && hi.length === x.length, cut = (e, k, v) => (same ? (k % 2 ? Math.min(e[k], v) : Math.max(e[k], v)) : v); for (let i = 0, u = U0 - (j % 2) * (L / 2); u < U1; i++, u += L) for (let k = 1; k < x.length; k += 2) { // two bricks to a piece, cut where the edge runs
+    const l = u + 0.006, t = u + L - 0.006, a = Math.max(x[k - 1], l), b = Math.min(x[k], t), A = same ? [cut(lo, k - 1, l), cut(lo, k, t), cut(hi, k, t), cut(hi, k - 1, l)] : [a, b, b, a]; if (b - a < 0.03 || A[1] < A[0] || A[2] < A[3] || bare.some((r) => inside(r, (a + b) / 2, o + D / 2))) continue;
+    m.flat(F, [[A[0], o + 0.006, y + 0.012], [A[1], o + 0.006, y + 0.012], [A[2], o + D - 0.006, y + 0.012], [A[3], o + D - 0.006, y + 0.012]], [0, 0, 1], BRICK[Math.floor(chance(i * 7.3 + j * 3.9 + U0) * BRICK.length)]);
   } }
 }
 const footprint = (T, s0, s1, d0, d1) => [[s0, d0], [s1, d0], [s1, d1], [s0, d1]].map(([s, d]) => [T.at[0] + s * Math.cos(T.th) + d * Math.sin(T.th), T.at[1] - d * Math.cos(T.th) + s * Math.sin(T.th)]);
@@ -48,10 +48,10 @@ export function yardBehind(m, T, name, ring, wings) { if (!m.level) return; if (
 
 // A bed held up by a wall of boulders without mortar, along `line` ([u, o], its outer side to the right as one walks it), closed by `back`, filled with earth to just under the top.
 const GOLD = [0x9c8461, 0x877150, 0xa8906c, 0x776449, 0x917a58, 0xa19276].map(of), SOIL = of(0x4d4234), GAP = of(0x3a3126);
-function bed(m, line, back, y, top, seed) {
+function bed(m, line, back, y, top, seed, round = true) { // `round`: stones along the back and ends too, where no other bed stands against it
   const near = m.level > 2; m.flat(F, [...line, ...back].map(([u, o]) => [u, o, top - 0.1]), [0, 0, 1], SOIL);
-  for (let i = 1; i < line.length; i++) {
-    const [a, p] = line[i - 1], [b, q] = line[i], L = Math.hypot(b - a, q - p), A = F.at(a, p, 0), B = F.at(b, q, 0), f = new Frame(A[0], A[2], (B[0] - A[0]) / L, (B[2] - A[2]) / L);
+  const run = round ? [...line, ...back, line[0]] : line; for (let i = 1; i < run.length; i++) {
+    const [a, p] = run[i - 1], [b, q] = run[i], L = Math.hypot(b - a, q - p), A = F.at(a, p, 0), B = F.at(b, q, 0), f = new Frame(A[0], A[2], (B[0] - A[0]) / L, (B[2] - A[2]) / L);
     m.wall(f, { u0: 0, u1: L, y0: y - 0.25, top: [[0, top - 0.06], [L, top - 0.06]], look: near ? GAP : GOLD[0] }); m.flat(f, [[0, 0, top - 0.06], [L, 0, top - 0.06], [L, -0.32, top - 0.06], [0, -0.32, top - 0.06]], [0, 0, 1], GOLD[1]); if (m.level < 2) continue;
     for (let h = y - 0.12, j = 0; h < top - 0.08; j++) { const tall = Math.min(top + 0.05 - h, 0.17 + 0.13 * chance(seed + j * 3.3 + i)); for (let u = -0.05, k = 0; u < L; k++) { const w = Math.min(0.2 + 0.36 * chance(seed + i * 7 + j * 5.1 + k * 1.9), L + 0.08 - u), lift = 0.05 * (chance(k * 3.7 + j + seed) - 0.5); faced(m, f, u + 0.006, u + w - 0.006, 0.02, h + 0.008 + lift, h + tall - 0.004 + lift, 0.09 + 0.07 * chance(k + j * 9 + seed), seed + i * 100 + j * 17 + k, GOLD[Math.floor(chance(seed + k * 2.3 + j * 7.9 + i) * GOLD.length)]); u += w; } h += tall; }
   }
@@ -60,7 +60,7 @@ function bed(m, line, back, y, top, seed) {
 export function yardNorth(m) {
   if (!m.level) return; const rows = gardens.slipnorth;
   bed(m, [[-42.7, -28.9], [-43.4, -30.2], [-46.2, -27.6], [-45.8, -26.9]], [[-44.2, -27.8]], 5.95, 6.6, 3); bed(m, [[-46.1, -25.5], [-46.7, -26.7], [-50.3, -22.0], [-49.6, -21.0]], [[-47.9, -22.9]], 5.95, 6.62, 5); bed(m, [[-50.3, -20.1], [-50.9, -21.4], [-52.4, -18.0], [-54.0, -15.4]], [[-53.7, -14.6], [-52.4, -15.6], [-51.4, -18.0]], 5.95, 6.62, 7);
-  bed(m, [[-53.6, -10.8], [-52.8, -7], [-50.9, 0.4]].map(([u, o]) => [u, o]), [[-49.3, 0.2], [-50.8, -5.9], [-52.0, -10.9]], 5.6, 6.5, 9); bed(m, [[-49.3, 0.2], [-50.8, -5.9], [-52.0, -10.9]], [[-53.6, -10.8], [-52.8, -7], [-50.9, 0.4]], 5.55, 6.45, 11);
+  bed(m, [[-53.6, -10.8], [-52.8, -7], [-50.9, 0.4]].map(([u, o]) => [u, o]), [[-49.3, 0.2], [-50.8, -5.9], [-52.0, -10.9]], 5.6, 6.5, 9, false); bed(m, [[-49.3, 0.2], [-50.8, -5.9], [-52.0, -10.9]], [[-53.6, -10.8], [-52.8, -7], [-50.9, 0.4]], 5.55, 6.45, 11, false);
   if (m.level < 1) { plant(m.mesh, rows.filter((r) => r[0] === 'bush'), m.level); return; }
   paving(m, [[-49.9, -14.6], [-38.2, -20.8], [-39.6, -24.5], [-41.2, -28.8], [-41.0, -33.0], [-43.2, -34.4], [-49.6, -28.6], [-56.8, -22.4], [-55.0, -19.6], [-52.6, -18.2], [-50.6, -19.0]], 5.99);
   if (m.level > 1) for (let i = 0; i < 15; i++) { const t = i / 14, u = -49.0 - 3.1 * t, o = -13.3 + 1.6 * t; m.box(F, u - 0.09, u + 0.09, o - 0.03, o + 0.03, 5.6, 6.5 + 0.12 * chance(i * 3), TEAK[i % 3], { back: true }); } // a low fence of split pales
