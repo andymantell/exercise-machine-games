@@ -236,6 +236,44 @@ export function slateEdge(m, f, u0, u1, o, y, fall, look, { wide = 0.28, way = 1
   }
 }
 
+// Clay or concrete tiles with rolls in them, laid tile by tile close to, down one side of a roof from its ridge at `mid`, `ridge` to its eave at `o`, `y`; flat and painted from further off.
+// wide, courses: how wide a tile is and how many rows show; rolls: how many each has, `high` (two for a double Roman, one for a pantile); tones; lichen: { color, much, size } over them;
+// from, to: (row, counted from the eave) => where that row begins and ends, for a broken roof; skip: (row, tile) => true for one that is gone; dark: what shows between them.
+export function rolltiles(m, f, { u0, u1, mid, ridge: top, o, y, wide = 0.33, courses, rolls = 2, high = 0.032, tones, lichen, far, seed = 1, from = () => u0, to = () => u1, skip = () => false, thick = 0.02, dark = DARK }) {
+  const long = Math.hypot(o - mid, y - top), dn = [(o - mid) / long, (y - top) / long], up = [-dn[1] * Math.sign(o - mid), Math.abs(dn[0])], n = courses ?? Math.max(1, Math.round(long / 0.33)), g = long / n, P = (u, d, h) => [u, mid + dn[0] * d + up[0] * h, top + dn[1] * d + up[1] * h], out = [0, up[0], up[1]], down = [0, dn[0], dn[1]];
+  const N = Math.max(1, Math.round((u1 - u0) / wide)), w = (u1 - u0) / N;
+  for (let j = 0; j < n; j++) { // the row's bed: all there is from further off
+    const a = from(j), b = to(j), d = long - j * g, h = m.level > 2 ? -0.012 : high * 0.5, look = m.level > 2 ? dark : { ...far, whole: true }; if (b - a < 0.02) continue;
+    m.flat(f, [P(a, d - g, h), P(b, d - g, h), P(b, d, h), P(a, d, h)], out, look); if (m.level < 3 && m.level > 0.5 && (j === 0 || from(j - 1) > a + 0.05)) m.flat(f, [P(a, d, h), P(b, d, h), P(b, d, h - 0.05), P(a, d, h - 0.05)], down, look);
+  }
+  if (m.level < 3) return;
+  const arch = lichen ? [[0, 0], [0.08, 0.62], [0.2, 1], [0.32, 0.62], [0.4, 0], [0.6, 0], [0.8, 0], [1, 0]] : [[0, 0], [0.1, 0.85], [0.3, 0.85], [0.4, 0], [1, 0]], knots = []; for (let r = 0; r < rolls; r++) for (const [x, h] of arch.slice(r ? 1 : 0)) knots.push([(r + x) / rolls, h * high]); // a roll, then the flat between two
+  for (let j = 0; j < n; j++) for (let i = 0; i < N; i++) {
+    const a = u0 + i * w, mid2 = a + w / 2; if (mid2 < from(j) || mid2 > to(j) || skip(j, i)) continue;
+    const s = seed + j * 57.3 + i * 7.9, tone = tones[Math.floor(chance(s) * tones.length)], shade = 0.84 + 0.3 * chance(s + 1), lift = 0.006 * chance(s + 2), slip = (chance(s + 3) - 0.5) * 0.014, turn = (chance(s + 4) - 0.5) * 0.012, much = lichen ? lichen.much * (0.35 + 1.3 * chance(s + 5)) : 0, rows = lichen ? 6 : 1, d1 = long - j * g + slip, d0 = Math.max(0, d1 - g - 0.03);
+    const base = tone.map((v) => Math.min(255, v * shade)), look = (c) => ({ layer: LAYER.concrete, color: c }), spot = (k, r, t) => { const c = chance(s + k * 3.1 + r * 11.7 + t * 5.9), c2 = chance(c * 91 + k), n2 = 0.5 + 0.5 * Math.sin(k * 1.7 + s) * Math.cos(r * 1.1 + s * 2.3), q = c * 0.5 + n2 * 0.5 > much ? 0.12 * c2 * c2 : 0.22 + 0.5 * c2; return look(base.map((b, i2) => (b + (lichen.color[i2] - b) * q) * (0.94 + 0.12 * c))); };
+    const at = (k, v) => { const [x, h] = knots[k], d = d0 + (d1 - d0) * v; return P(a + 0.003 + (w - 0.006) * x, d + turn * (x - 0.5) * 8 * w, h + (thick + lift) * v); };
+    for (let k = 1; k < knots.length; k++) for (let r = 0; r < rows; r++) {
+      const v = r / rows, z = (r + 1) / rows, q = [at(k - 1, v), at(k, v), at(k, z), at(k - 1, z)]; if (!lichen) { m.flat(f, q, out, look(base)); continue; }
+      const cut = chance(s + k + r * 2.3) < 0.5; m.flat(f, cut ? [q[0], q[1], q[2]] : [q[0], q[1], q[3]], out, spot(k, r, 0)); m.flat(f, cut ? [q[0], q[2], q[3]] : [q[1], q[2], q[3]], out, spot(k, r, 1)); // lichen grows in patches with an edge to them
+    }
+    const lip = (k) => { const q = at(k, 1), t = thick + 0.004; return [q[0], q[1] - up[0] * t, q[2] - up[1] * t]; };
+    for (let k = 1; k < knots.length; k++) m.flat(f, [at(k - 1, 1), at(k, 1), lip(k), lip(k - 1)], down, { layer: LAYER.concrete, color: base.map((v) => v * 0.7) });
+  }
+}
+
+// Corrugated iron or plastic on one slope, from its head at o0, y0 to its foot at o1, y1: waves of `pitch` close to, in sheets of ten waves whose tones differ and whose sides lap; a flat painted slope from further off.
+export function corrugated(m, f, { u0, u1, o0, y0, o1, y1 }, look, { pitch = 0.076, deep = 0.018, seed = 1, vary = 0.16, under = { layer: LAYER.concrete, color: lin(0x3f3d39) } } = {}) {
+  const long = Math.hypot(o1 - o0, y1 - y0), s = Math.sign(o1 - o0), up = [((y0 - y1) / long) * s, Math.abs(o1 - o0) / long], out = [0, up[0], up[1]], P = (u, t, h) => [u, o0 + (o1 - o0) * t + up[0] * h, y0 + (y1 - y0) * t + up[1] * h], foot = [0, s, -0.2];
+  if (m.level > 0.5) m.flat(f, [P(u0, 0, -0.012), P(u1, 0, -0.012), P(u1, 1, -0.012), P(u0, 1, -0.012)], [-out[0], -out[1], -out[2]], under);
+  if (m.level < 3) { m.flat(f, [P(u0, 0, deep), P(u1, 0, deep), P(u1, 1, deep), P(u0, 1, deep)], out, { ...look, whole: true }); if (m.level > 0.5) m.flat(f, [P(u0, 1, deep), P(u1, 1, deep), P(u1, 1, -0.012), P(u0, 1, -0.012)], foot, look); return; }
+  const n = Math.max(1, Math.round((u1 - u0) / pitch)), w = (u1 - u0) / n, S = 4, skin = { layer: LAYER.concrete };
+  for (let i = 0; i < n; i++) {
+    const c = Math.floor(i / 10) + seed * 13.7, tone = 1 - vary / 2 + vary * chance(c), lap = i % 10 === 0 ? 0.003 : 0, paint = { ...skin, color: look.color.map((v) => Math.min(255, v * tone * (0.96 + 0.08 * chance(i + c)))) }, slip = 1 + (chance(c + 3) - 0.5) * (0.04 / long);
+    for (let k = 0; k < S; k++) { const h = (q) => (deep / 2) * (1 - Math.cos((q / S) * 6.2832)) + lap, a = u0 + (i + k / S) * w, b = u0 + (i + (k + 1) / S) * w; m.flat(f, [P(a, 0, h(k)), P(b, 0, h(k + 1)), P(b, slip, h(k + 1)), P(a, slip, h(k))], out, paint); m.flat(f, [P(a, slip, h(k)), P(b, slip, h(k + 1)), P(b, slip, h(k + 1) - 0.006), P(a, slip, h(k) - 0.006)], foot, { ...paint, color: paint.color.map((v) => v * 0.55) }); }
+  }
+}
+
 // A porch against the wall at o. kind: 'gabled' (closed: low walls, windows, a door in its end), 'open' (a gabled roof on posts), 'hood' (a gabled roof on brackets) or 'lean' (closed, under one slope).
 // wall: its low walls' finish; door: 'front' or 'side'.
 // Glass in a painted frame from y0 up to `top`, a line of [u, y] from left to right that may slope: posts at `at` (their middles, between u0 and u1), rails right
@@ -373,6 +411,61 @@ export function ashlar(m, f, wall, { tones, look: far, mortar, high = [0.24, 0.4
     const cu = (a + b) / 2, cy = ring.reduce((t, v) => t + v[2], 0) / 8, out = F + swell * (0.35 + 0.65 * r(17) / R), face = ring.map(([u, , v], n) => { const g = 0.45 + 0.42 * odd(k + n, i * 5 + seed); return [cu + (u - cu) * g, out + swell * 0.8 * (odd(n + k * 3, i + seed) - 0.5), cy + (v - cy) * g]; }), tip = [cu, out, cy];
     ring.forEach((v, n) => { const e2 = (n + 1) % 8; m.flat(f, [v, ring[e2], face[e2], face[n]], [0, 1, 0], look); m.flat(f, [face[n], face[e2], tip], [0, 1, 0], look); });
   }
+}
+
+// A wall of rough stones fitted close together, as the old granite walls of the islands are (P980, P983): big ones, small ones packed between, every face worn round, thin pointing. Close to only; from
+// further off it is the kit's wall in `look`. size: how far apart the stones are, across and up; big: the share of large ones; joint: the pointing between two stones; swell: how far a face stands out;
+// round: 0 leaves the corners sharp, 1 makes boulders; tones: the stones' colours; stain, lichen: what lies over them in patches, a colour and how much of the wall it takes; vary: how unlike in shade;
+// grain: how far apart the points of a face are; skip: { u0, u1, y0, y1 } where something stands out of the wall and no stone may, as a lintel.
+export function packed(m, f, wall, { tones, look, mortar, size = [0.42, 0.26], big = 0.14, joint = 0.016, swell = 0.045, round = 0.6, stain = null, lichen = null, vary = 0.22, grain = 0.05, skip = [], seed = 1 }) {
+  if (m.level < 3) { m.wall(f, { ...wall, look }); return; }
+  m.wall(f, { ...wall, look: mortar }); const { u0, u1, o = 0, y0, top } = wall, holes = [...(wall.holes ?? []), ...skip], [W, H] = size, peak = Math.max(...top.map((t) => t[1])), k = W / H, seeds = [], R = (a, b) => odd(a + seed * 1.37, b + seed * 0.71);
+  // where the stones are: rough courses, then the large ones push their neighbours out
+  for (let y = y0 - H * 0.4, i = 0; y < peak + H; i++) { const h = H * (0.7 + 0.6 * R(i, 1)); for (let u = u0 - W * R(i, 2), j = 0; u < u1 + W; j++) { const w = W * (0.55 + 0.95 * R(i * 41 + j, 3)); seeds.push([u + w / 2, (y + h / 2 + (R(i * 41 + j, 4) - 0.5) * h * 0.3) * k, R(i * 41 + j, 5) < big ? W * (0.75 + 0.45 * R(i * 41 + j, 6)) : 0, i * 41 + j]); u += w; } y += h; }
+  const giants = seeds.filter((s) => s[2]), kept = seeds.filter((s) => !giants.some((g) => g !== s && Math.hypot(g[0] - s[0], g[1] - s[1]) < g[2] && (!s[2] || g[3] < s[3])));
+  const slopes = top.slice(1).map((q, i) => [top[i], q]).filter(([p, q]) => q[0] - p[0] > 1e-6);
+  const clip = (pts, a, b, c) => { const out = []; pts.forEach((p, i) => { const q = pts[(i + 1) % pts.length], s = a * p[0] + b * p[1] - c, t = a * q[0] + b * q[1] - c; if (s <= 0) out.push(p); if (s < 0 !== t < 0 && s !== t) { const r = s / (s - t); out.push([p[0] + (q[0] - p[0]) * r, p[1] + (q[1] - p[1]) * r]); } }); return out; }; // what is left where a·u + b·y is under c
+  const lump = (u, y, n) => Math.sin(u * 23 + n * 9.1 + Math.sin(y * 17 + n)) * Math.sin(y * 27 + n * 4.7 + Math.sin(u * 13));
+  for (const s of kept) {
+    const [su, sy, , id] = s, wide = W * 2.4; let pts = [[su - wide, sy - wide], [su + wide, sy - wide], [su + wide, sy + wide], [su - wide, sy + wide]];
+    for (const g of kept) { const a = g[0] - su, b = g[1] - sy, d2 = a * a + b * b; if (g === s || d2 > wide * wide * 2) continue; const own = (s[2] || W * 0.5) ** 2, other = (g[2] || W * 0.5) ** 2, t = 0.5 + (0.32 * (own - other)) / d2; pts = clip(pts, a, b, a * su + b * sy + d2 * Math.max(0.2, Math.min(0.8, t))); if (pts.length < 3) break; }
+    pts = pts.map(([a, b]) => [a, b / k]); const Y = sy / k; pts = clip(pts, -1, 0, -u0); pts = clip(pts, 1, 0, u1); pts = clip(pts, 0, -1, -y0);
+    for (const [p, q] of slopes) { const g = (q[1] - p[1]) / (q[0] - p[0]); if (slopes.length < 3 || (su >= p[0] && su <= q[0])) pts = clip(pts, -g, 1, p[1] - g * p[0]); }
+    for (const q of holes) { const cut = [[q.u0 - su, 1, 0, q.u0], [su - q.u1, -1, 0, -q.u1], [Y - q.y1, 0, -1, -q.y1], [q.y0 - Y, 0, 1, q.y0]].sort((a, b) => b[0] - a[0])[0]; if (pts.some(([a, b]) => a > q.u0 && a < q.u1 && b > q.y0 && b < q.y1) || (Math.min(...pts.map((p) => p[0])) < q.u1 && Math.max(...pts.map((p) => p[0])) > q.u0 && Math.min(...pts.map((p) => p[1])) < q.y1 && Math.max(...pts.map((p) => p[1])) > q.y0)) pts = clip(pts, cut[1], cut[2], cut[3]); }
+    pts = pts.filter((p, i) => { const q = pts[(i + 1) % pts.length]; return Math.hypot(p[0] - q[0], p[1] - q[1]) > 0.015; }); if (pts.length < 3) continue;
+    let area = 0, cu = 0, cy = 0; pts.forEach((p, i) => { const q = pts[(i + 1) % pts.length], c = p[0] * q[1] - q[0] * p[1]; area += c / 2; cu += ((p[0] + q[0]) * c) / 6; cy += ((p[1] + q[1]) * c) / 6; }); if (area < 0.004) continue; cu /= area; cy /= area;
+    // drawn in for the pointing, its corners worn off, its outline a little uneven
+    const J = joint * (0.35 + 0.5 * R(id, 7));
+    let ring = pts; { const n = pts.length; for (let i = 0; i < n; i++) { const p = pts[i], q = pts[(i + 1) % n], a = q[1] - p[1], b = p[0] - q[0], l = Math.hypot(a, b) || 1; ring = clip(ring, a / l, b / l, (a * p[0] + b * p[1]) / l - J); } } if (ring.length < 3) continue;
+    for (const c1 of [0.1 + 0.12 * round, 0.24]) ring = ring.flatMap((p, i) => { const q = ring[(i + 1) % ring.length], l = Math.hypot(q[0] - p[0], q[1] - p[1]), c = Math.min(c1, (0.05 + 0.07 * round) / (l || 1)); return [[p[0] + (q[0] - p[0]) * c, p[1] + (q[1] - p[1]) * c], [q[0] - (q[0] - p[0]) * c, q[1] - (q[1] - p[1]) * c]]; });
+    // rings of points from the edge in, about `grain` apart all over the face, so that no fan of long thin pieces shows
+    const total = ring.reduce((t, p, i) => t + Math.hypot(p[0] - ring[(i + 1) % ring.length][0], p[1] - ring[(i + 1) % ring.length][1]), 0), reach = Math.sqrt(area), along = (n) => { const out = []; let i = 0, gone = 0; for (let h = 0; h < n; h++) { const want = (total * (h + 0.25)) / n; for (;;) { const p = ring[i % ring.length], q = ring[(i + 1) % ring.length], l = Math.hypot(p[0] - q[0], p[1] - q[1]); if (gone + l >= want || i > ring.length * 2) { const t = l ? (want - gone) / l : 0; out.push([p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t]); break; } gone += l; i++; } } return out; };
+    const T = swell * (0.55 + 0.6 * R(id, 8)) * Math.min(1.3, 0.35 + reach * 1.9), tilt = [(R(id, 9) - 0.5) * 0.09, (R(id, 10) - 0.5) * 0.09], base = tones[Math.floor(R(id, 11) * tones.length)].map((v) => v * (1 - vary / 2 + vary * R(id, 12)));
+    const steps = [[1, 0], [1 - Math.min(0.2, 0.016 / reach), 0.6], [1 - Math.min(0.36, 0.05 / reach), 0.95]], deep = Math.max(1, Math.round((reach * 0.5) / grain) - 1); for (let i = 1; i < deep; i++) steps.push([steps[2][0] * (1 - i / deep), 1.05]); const rows = steps.length, P = [], tri = [], N = [], K = [], UV = [], counts = steps.map(([e]) => Math.max(5, Math.round((total * e) / grain))), start = [], rowOf = [];
+    counts[1] = counts[0]; const rough = (u, y) => lump(u, y, id) + 0.8 * (chance(Math.round(u * 31) * 1.3 + Math.round(y * 31) * 7.7 + id) - 0.5), face = (p, z) => o + 0.004 + T * z + (z ? (p[0] - cu) * tilt[0] + (p[1] - cy) * tilt[1] + T * 0.36 * z * rough(p[0], p[1]) : 0);
+    steps.forEach(([e, z], r) => { start.push(P.length); for (const q of along(counts[r])) { const p = [cu + (q[0] - cu) * e, cy + (q[1] - cy) * e]; P.push([p[0], face(p, z), p[1]]); rowOf.push(r); } }); start.push(P.length); P.push([cu, face([cu, cy], 1.07), cy]); rowOf.push(rows);
+    for (let r = 0; r < rows; r++) { const a = counts[r], b = r === rows - 1 ? 0 : counts[r + 1]; if (!b) { for (let i = 0; i < a; i++) tri.push(start[r] + i, start[r] + ((i + 1) % a), start[rows]); continue; } for (let i = 0, h = 0; i < a || h < b;) if (h >= b || (i < a && (i + 1) / a <= (h + 1) / b)) { tri.push(start[r] + (i % a), start[r] + ((i + 1) % a), start[r + 1] + (h % b)); i++; } else { tri.push(start[r] + (i % a), start[r + 1] + ((h + 1) % b), start[r + 1] + (h % b)); h++; } }
+    const sum = P.map(() => [0, 0, 0]); for (let i = 0; i < tri.length; i += 3) { const [a, b, c] = [P[tri[i]], P[tri[i + 1]], P[tri[i + 2]]], v = b.map((x, j) => x - a[j]), w = c.map((x, j) => x - a[j]), g = [v[1] * w[2] - v[2] * w[1], v[2] * w[0] - v[0] * w[2], v[0] * w[1] - v[1] * w[0]], s2 = g[1] < 0 ? -1 : 1; for (const j of [0, 1, 2]) for (const h of [0, 1, 2]) sum[tri[i + j]][h] += g[h] * s2; }
+    P.forEach((p, i) => {
+      const r = rowOf[i], g = sum[i], l = Math.hypot(...g) || 1, [gu, go, gy] = g.map((v) => v / l); N.push([f.t[0] * gu + f.n[0] * go, gy, f.t[1] * gu + f.n[1] * go]);
+      let c = base.map((v) => v * (r === 0 ? 0.5 : r === 1 ? 0.84 : 1) * (0.76 + 0.48 * R(id * 3 + i, 13))); const over = (q, t) => { c = c.map((v, j) => v + (q[j] - v) * t); };
+      if (stain) over(stain.color, Math.max(0, Math.min(0.75, (lump(p[0] * 0.23, p[2] * 0.21, 3) * 0.5 + 0.5 + 0.35 * (R(id, 14) - 0.5) + stain.much - 1) * 2.2)));
+      if (lichen && r > 0 && R(id * 5 + i, 15) < lichen.much) over(lichen.color, 0.35 + 0.45 * R(id * 5 + i, 16)); K.push(c); UV.push([p[0] * 2 + id * 0.37, p[2] * 2 + id * 0.19]);
+    });
+    m.mesh.patch(P.map(([a, b, c]) => f.at(a, b, c)), N, K, UV, tri, LAYER.concrete);
+  }
+}
+
+// A boulder worn smooth, for walls and gateways of field stones (P980): as cobble, but round to the eye close to. tones: its colours, one chosen; lichen: as in packed.
+export function boulder(m, f, u, o, y, [l, w, h], turn, seed, { tones, lichen = null }) {
+  const near = m.level > 2, U = near ? 18 : 7, V = near ? 9 : 4, c = Math.cos(turn), k = Math.sin(turn), P = [], N = [], K = [], UV = [], tri = [], base = tones[Math.floor(chance(seed * 3.7) * tones.length)].map((v) => v * (0.88 + 0.24 * chance(seed * 1.9)));
+  for (let j = 0; j <= V; j++) for (let i = 0; i <= U; i++) {
+    const a = ((i % U) / U) * 6.28318, b = -1.5708 + (j / V) * 3.14159, C = Math.cos(a), S = Math.sin(a), e = (v, q) => Math.sign(v) * Math.abs(v) ** q, q = 1 + 0.09 * Math.sin(a * 2 + seed * 1.7) + 0.07 * Math.sin(a * 3 + b * 2.4 + seed) + (near && j && j < V ? 0.05 * (chance(i % U + j * 19 + seed * 5) - 0.5) : 0), r = Math.max(0, Math.cos(b)) ** 0.62 * q, p = e(C, 0.8) * r * l / 2, v = e(S, 0.8) * r * w / 2;
+    P.push(f.at(u + c * p - k * v, o + k * p + c * v, y + (h / 2) * e(Math.sin(b), 0.85) * q)); const g = 0.86 + 0.26 * chance(i % U + j * 13 + seed), low = 0.72 + 0.28 * Math.min(1, j / V * 2); let t = base.map((x) => x * g * low); if (lichen && j > V / 3 && chance(i % U * 3 + j * 7 + seed * 2) < lichen.much) t = t.map((x, n) => x + (lichen.color[n] - x) * 0.6); K.push(t); UV.push([(i / U) * (l + w) * 1.5 + seed, (j / V) * h * 1.4]);
+  }
+  for (let j = 0; j < V; j++) for (let i = 0; i < U; i++) { const a = j * (U + 1) + i, b = a + U + 1; if (j) tri.push(a + 1, a, b); if (j < V - 1) tri.push(a + 1, b, b + 1); }
+  const sum = new Map(), key = (i) => { const j = Math.floor(i / (U + 1)); return j === 0 || j === V ? -1 - j : j * (U + 1) + (i % (U + 1)) % U; }; for (let i = 0; i < tri.length; i += 3) { const [a, b, d] = [P[tri[i]], P[tri[i + 1]], P[tri[i + 2]]], v = b.map((x, n) => x - a[n]), z = d.map((x, n) => x - a[n]), g = [v[1] * z[2] - v[2] * z[1], v[2] * z[0] - v[0] * z[2], v[0] * z[1] - v[1] * z[0]]; for (const n of [0, 1, 2]) { const q = key(tri[i + n]), t = sum.get(q) ?? [0, 0, 0]; sum.set(q, t.map((x, d2) => x + g[d2])); } }
+  P.forEach((_, i) => { const g = sum.get(key(i)) ?? [0, 1, 0], z = Math.hypot(...g) || 1; N.push(g.map((x) => x / z)); }); m.mesh.patch(P, N, K, UV, tri, LAYER.concrete);
 }
 
 // The curved head of an opening `w` in a wall (P1478): what the wall fills in above a flat arch that springs `rise` below the hole's top, its underside `depth` deep, and the
