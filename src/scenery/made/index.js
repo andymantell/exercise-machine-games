@@ -48,6 +48,8 @@ import { MIDDLE_TOWN } from './middletown.js';
 import { NEW_GRIMSBY } from './newgrimsby.js';
 import { RED_ROOFS } from './redroofs.js';
 import { SEA_GARDEN } from './seagarden.js';
+import { LIFEBOAT_STATION } from './lifeboatstation.js';
+import { ST_AGNES_CHURCH } from './stagneschurch.js'; // w234155614 has no row in buildings.json: landmarks.js draws it
 import { PAR_BEACH } from './parbeach.js';
 import { GRENOFEN } from './grenofen.js';
 import { WEST_FRONT } from './westfront.js';
@@ -102,6 +104,8 @@ export const MADE = {
   ...TURKS_HEAD,
   ...RED_ROOFS,
   ...SEA_GARDEN,
+  ...ST_AGNES_CHURCH,
+  ...LIFEBOAT_STATION,
   ...GARRISON_GATE,
   ...GATEHOUSE_COTTAGE,
   ...GARRISON_HOUSES,
