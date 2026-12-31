@@ -120,4 +120,4 @@ const lily = (list) => list.map(([u, o, size]) => grow('agapanthus', u, o, size)
   plant(m.mesh, [...lily([[16.4, 0.6, 0.9], [17.6, 1.9, 1.0], [17.9, 3.1, 1.1], [17.3, 4.0, 1.1], [18.0, 5.0, 1.0]]), ...(near ? lily([[17.2, 0.4, 0.9], [17.0, 4.8, 1.0], [18.2, 6.1, 1.0], [17.5, 3.5, 1.1], [17.7, 4.4, 1.0], [17.4, 2.6, 1.0], [16.9, 1.2, 0.9], [18.3, 3.9, 1.0]]) : [])], near ? m.level : fine ? 1 : 0.5, true);
 }
 
-export const CHY_CARN = { 232911347: (mesh, level, b, Maker) => { const m = new Maker(mesh, level); house(m); if (level > 0.5) for (const d of DORMERS) dormer(m, d); porch(m); garden(m); } };
+export const CHY_CARN = { 232911347: (mesh, level, b, Maker) => { const m = new Maker(mesh, level); house(m); for (const d of DORMERS) dormer(m, d); porch(m); garden(m); } };
