@@ -1,7 +1,7 @@
 // The session menu (on the intro card), the panel for the block being rowed, and the summary at the end.
 import { EFFORTS, INTENSITY, YOUNG_UNDER, isYoung, sessionsFor } from './sessions.js';
 import { cleanRider } from './riders.js';
-import { LIMITS, YOUNG_EFFORTS, cleanCustom, cleanRow, customProblem, customSession, loadCustoms, parseTime, saveCustoms, showTime } from './custom.js';
+import { LIMITS, YOUNG_EFFORTS, cleanCustom, cleanRow, customProblem, customFrom, customSession, customWord, loadCustoms, parseTime, saveCustoms, showTime } from './custom.js';
 
 const fmtTime = (s) => {
   s = Math.max(0, Math.round(s));
@@ -17,12 +17,18 @@ const STORE = 'white-water.session';
 // Builds the menu into `el`: who is rowing, then the session. Returns { choice() } giving
 // { session, warmup, rider, young }, and saves the riders. riders: from loadRiders(); save(riders) keeps them.
 // startable(ok): told whether the session picked can be rowed (a custom one may break the rider's limits).
-export function sessionMenu(el, riders, save, startable = () => {}) {
+// given: { session, warmup } from the address, in place of what was picked last.
+export function sessionMenu(el, riders, save, startable = () => {}, given = null) {
   let saved = {};
   try { saved = JSON.parse(localStorage.getItem(STORE) || '{}'); } catch { saved = {}; }
   let rider = riders.list.find((r) => r.id === riders.last) ?? riders.list[0];
   let picked = null;
   const customs = loadCustoms();
+  if (given) {
+    saved = { ...saved, id: given.session, warmup: given.warmup };
+    const rows = customFrom(given.session);
+    if (rows) { let c = customs.find((x) => customWord(x) === given.session); if (!c) customs.push(c = cleanCustom({ rows })); saved.id = c.id; }
+  }
   el.innerHTML = `<h2>Who's rowing</h2><div class="chips riders"></div>
     <div class="opts rider">
       <label>Name <input type="text" id="opt-name" maxlength="24"></label>
@@ -156,6 +162,8 @@ export function sessionMenu(el, riders, save, startable = () => {}) {
   });
   drawRider();
   return {
+    // The session picked, as switches for the address. Who is rowing stays on their own machine.
+    address: () => ({ session: picked.custom ? customWord(picked.custom) : picked.id, ...(warm.checked ? {} : { nowarm: 1 }) }),
     choice() {
       commit();
       if (picked.custom && customProblem(picked.custom, rider.age)) picked = sessionsFor(rider.age)[0];

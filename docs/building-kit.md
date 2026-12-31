@@ -1,0 +1,72 @@
+# The kit for buildings
+
+Andy (2026-12-29): use the kit, as this has to reach 1,500 buildings and more; keep them individual, but start from a kit piece and vary it.
+
+**Why not a Blender model for each.** A stone house from `tools/close/` is 5 to 13 MB with its own pictures. The models took 419 MB on 29 December, and
+[a GitHub Pages site may be no larger than 1 GB](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits). So:
+
+| Building | Made with | Costs |
+|---|---|---|
+| Ordinary: cottage, terrace, bungalow, shop, plain barn | the game's kit: numbers in `fronts.json`, or `cottage({ ... })` in `src/scenery/made/` | about 1 kB, no files; 6,000 to 12,000 triangles close to |
+| One with something of its own | the same, with that thing made in `more(m, f, s)`, or as a small model stood against it in `close.js` | the same, and that one thing |
+| A hero, or one no kit wall can be (heaped boulders, a ruin) | a model of its own in Blender, from `tools/close/house.py` and `building.py` | 5 to 13 MB |
+
+**If a part does not fit, do not bend the building: add the part, or a choice to the part.** Two houses should differ wherever their photographs do. Do not leave a value of a type standing when a photograph shows another.
+
+## How near it is seen
+
+`addBuilding(mesh, b, level)`: 0 far off, 0.5 and 1 flat (0.5 from 340 m off on a phone: the same without what is under a pixel there, done by itself), 2 set in and framed, **3 the kit** (`FINE`, where 3.5 cm is more than a pixel: 14 to 90 m by the screen). `Maker` in `parts.js` hands
+its windows, boxes, chimneys, roofs, dormers and pipes to `kit.js` at level 3, so every building made by hand or read into `fronts.json` has them already. The walls and slates are the scanned
+ones (`scans.js`). Paint, brass, iron and clay are `open: 8` in `material.js`: smooth, with the roughness in the door byte. On phones the shapes are the same, with the light material.
+
+## Parts (`src/scenery/kit.js`)
+
+| Part | Choices |
+|---|---|
+| `window` | any size. `style`: `one`, `tall`, `pair`, `cross`, a number of lights, or `{ split, vent, grid }`; `make`: `sash` or `casement` (by its shape if not said); `bars: [across, up]`; `paint` (`PAINTS`); `net: true` in the style hangs lace behind the lower sashes, `net: 'full'` behind both; one in six has a light standing ajar (`ajar: false` stops it) |
+| `door` | `farm` (small panes over upright boards), `boards` (`straps: false` for no iron hinges across), `stable`, `panel`, `half`, `glazed`, `slit` (flat, with a small upright `pane: [wide, foot, head]`; `boarded` makes it of upright boards), `garage`; `paint`; two leaves over 1.25 m wide, or `leaves`; `lock`, the side its handle is on; `plain`, one flat panel as plastic doors have; a step |
+| `chimney` | any size and finish; `pots`; `pot`: `roll`, `taper`, `tall`, `short`; `drip` slates; `clay`: a colour of `PAINTS`, or a look, for its pots; `plain`: one block, with no courses standing out round its top |
+| `porch` | `gabled`, `lean` (both closed, with windows and a door to the front or side), `open` (posts), `hood` (brackets); its own wall and cover, `trim` for its boards, `blind` for no side windows, `over` for how far its roof stands out, `surround`; or `glazed: { dwarf, n, sides, rails, side, from, leaf, panes }` for one of glass over a low wall |
+| `glazing` | glass in a painted frame cut to a sloping top, with posts and rails where asked: porches, gables, garden rooms |
+| `lightWall` | the glass wall of a garden room: tall lights between posts `at`, a row of small ones hung at their heads over `rail`, `ajar` for those that stand open |
+| `sashBay` | a splayed bay of sashes with a sill, dentils, cornice and lead top, over a `foot` of any finish; two can stand one on the other (`top: false` on the lower) |
+| `streetDoor` | a panelled door set back between pilasters, with a half-round light, a cornice and panelled sides |
+| `ashlar` | squared stones laid one by one in courses, each its own shade: `tones`, `high`, `long`, `joint`; `rag` for roughly squared ones, `low` for a darker foot, `skin` for the texture of their faces |
+| `tub`, `moulding`, `dentils` | a flower tub; any profile run round a line of corners |
+| `coping` | coping stones and kneelers on a gable that stands up through its roof; a house's `coped: { look, up, wide, kneel }` puts them on both ends (`left: false` leaves one out) |
+| `breast` | a chimney on the outside of a wall: slated shoulders, corner stones, a stone slab and a cowl |
+| `lamp` | a small black bulkhead lamp |
+| `gutter`, `pipe` | half round on brackets; a rain pipe with its bend, collars and shoe |
+| `ridge`, `slateEdge` | ridge tiles one by one; the ragged edge of the slates at the eaves |
+| `cobble` | one boulder of a dry wall, or set on end; about 130 triangles close to, so only for walls beside a photograph's camera |
+| `faced` | one stone of a wall seen only from in front, with no back: a pillow of 60 triangles close to, 18 further off. For boulder walls laid stone by stone off a photograph (Gilstone) |
+| `block` | a box with its edges taken off, which may lean or turn (`way`): what all the rest is made of |
+| in `parts.js` | `dormer` (`trim`, `lip`, `over`, `seams` for sheet lead, `ridge`; a house's dormer takes them in `more`), `bay`, `boxWindow`, `parapet`, `quoins`, `railing`, `skylight` |
+
+Which light is ajar, which door colour or pot: by the place, so it is always the same one. **These are guesses** where nobody has said: give `paint`, `door` and `pot` when a photograph shows them.
+
+## A whole house (`src/scenery/kit-house.js`)
+
+In `src/scenery/made/`, by OpenStreetMap id:
+
+```js
+112233: cottage({ type: 'double', at: [2900.1, -5410.4], along: [0.87, -0.49], l: 8.6, eave: 3.7, wall: 'limewash', cover: 'scantle',
+  front: [{ u: 1.8, y: 0.7, w: 1, h: 1.2, style: { split: [], grid: [3, 4] } }, { u: 4.3, y: 0, w: 0.9, h: 2, style: 'door', door: 'half', paint: PAINTS.blue, sill: false }],
+  chimneys: [{ u: 0.4, pots: 1, pot: 'tall' }], porch: { u: 4.3, kind: 'open' } })
+```
+
+- `type`: `double`, `single`, `low`, `bungalow` (`TYPES`): what is not said comes from there. Add a type when three houses share it.
+- `at` is its middle; `along` the way its length runs, the front to its right hand. `u` is metres from the left end of a wall seen from outside, `y` above the floor. `base` and `foot` come from the survey.
+- `wall`, `ends`, `rear`, `cover`: names in `looks.js`. `quoins`, `lintel`, `verge`, `tiles`, `spout`, `eaves`, `deep` (how far windows stand in).
+- `surround: { look, w, sill }`, for the house or one opening: a flat band of stone round it.
+- `hip: { left, right }`: an end where the roof slopes too, and how far in the ridge begins. `behind`: how far back the rear wall stands from the ridge, when the roof runs lower there. `panels`: bands of another finish on a wall (slates hung between windows, a strip of render). `pipes`: where rain pipes stand. A cover with `stain` (point => colour) has lichen in places.
+- `dormers`, `rooflights`, `chimneys`, `porch`, `wings` (lower parts built on at `left`, `right` or `back`, each with the same choices), `joined` (an end the next house stands against), `more(m, f, s)`.
+
+`tools/kit/examples.js` has four houses that share the recipe; `/tools/kit/sheet.html?n=granite,white` draws them under `npm run dev` (`eye=`, `to=`, `fov=`, `level=`, `&light` for a phone's material). `test/kit.test.js` builds every part.
+`?made=<id>&ground=<its height>&eye=&to=&fov=` draws a real one from where a photograph was taken. Real houses made this way: `src/scenery/made/highertown.js`, `stmarys.js`, `pentland.js`, `bryher.js`, `paintedterrace.js` (three under one roof), `oldtown.js`, `clarence.js` (a garden wall with a rounded top, cabbage palms on trunks of their own), `pennlyon.js` (a flat-lidded dormer, a deck, two houses under one roof), `seaspray.js` (a dormer flush with its wall, solar panels, a slatted gate), `bellrock.js` (dormers with hipped caps and slate-hung cheeks, raised corner blocks, cut letters 3 cm thick, spearhead railings, a wrought-iron arch with rings and a lantern). Furniture for their gardens: `dining`, `teaset`, `deckchair`, `seat`, `bench` (the same in oiled brown, its back boarded across), `redbench` in `src/scenery/garden.js`; `hydrangea`, `cabbage` (an old forked cabbage palm) and `mophead` (a young one, a single mop), `crown` (a palm's head alone, for a trunk made by hand), `clipped` (the clipped head of a small tree, its stems made by hand), `palehydrangea`, `euryops` (a bush under yellow daisies), `whiteagapanthus`, `straps` (agapanthus in leaf) and `alyssum` grow there too; `spindle`, `russet`, `daisies` and `stonecrop` are small leaves or flowers to lay over a `bush` at the same place; `picnic` (a picnic table) and `armchair` (dark folding slats, high back), `darkcrown` (an old palm's head), `plume` (its brown flower heads), `euonymus`, `rosemary` and `hebe` (close clipped shrubs) are from P1412 and P1402. `clippedHedge` takes `coat`, the share of its leaves, for a big one. Where the survey runs the ground up between close houses, sink it with a ring in `feet.js`; where a yard is paved, add a path of kind 2 so no grass grows in it.
+Not in the kit yet: shop fronts, garden gates (one of pales in `stmarys.js`, one of slats in `seaspray.js`, one of iron in `bellrock.js`), stone lintels with a cut face.
+
+## In Blender (`tools/close/`)
+
+`building.py`: walls of real stones, boarding, corrugated sheets, pantiles, slates (any length; `gauge`, `wide`), gutters. `house.py`: `slope` (slates down one side of a roof), `stack` (chimney and pots), `sash`, `rooflight`, and `glass(name)`, which writes the panes. `looks.py`: surfaces.
+A part made for one model that another could use is moved there.

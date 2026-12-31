@@ -5,6 +5,8 @@ import { greenery, LEAFY } from '../app/air.js';
 
 const NEAR = 90, HALF = 16, MOST = 5000; // metres out; how many times its own radius off a plant gets plainer; and the most there is room for
 const WALL = 3, PALM = 3, BLOOM = 4; // BLOOM: escallonia, small dark shining leaves and clusters of red flowers. the place of hedges among the meshes here; the kind of plant that is not drawn here
+// How far a crown is drawn in under its leaves, by kind, full and plain: so that a plant keeps its size when one version takes over from another (Andy, 2026-12-29: "the scale of the bushes changes as you zoom").
+const SNUG = [[1, 0.98, 0.95], [0.88, 0.84, 0.87]];
 const rand = (n) => { const s = Math.sin(n * 91.7 + 47.3) * 43758.5453; return s - Math.floor(s); };
 
 // Four sprays in one picture: broad leaves, pine needles, small leaves, and long narrow ones. Red is how light a leaf is, green how yellow, blue its lean.
@@ -81,7 +83,7 @@ function crown(kind, seed, plain, bloom = false) {
   };
   const fork = flat ? 0.6 : 0.24;
   if (kind !== 2) { limb([0, -0.05, 0], [0.03, fork, 0.02], flat ? 0.05 : 0.055, 0.036); for (const [x, y, z] of lobes.slice(0, flat ? 6 : 8)) limb([0.03, fork, 0.02], [x * 0.85, y, z * 0.85], 0.03, 0.01); }
-  const g = new THREE.BufferGeometry();
+  const g = new THREE.BufferGeometry(), snug = SNUG[plain ? 1 : 0][kind]; for (let i = 0; i < p.length; i++) p[i] *= snug;
   for (const [k, a, w] of [['position', p, 3], ['normal', n, 3], ['color', c, 3], ['uv', uv, 2], ['leaf', leaf, 1], ['hang', hang, 3]]) g.setAttribute(k, new THREE.Float32BufferAttribute(a, w));
   return g;
 }
@@ -115,7 +117,7 @@ function material(env, bloom = false) {
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float leaf; attribute vec3 hang; varying float vLeaf; varying vec2 vSpray; varying vec3 vHere; uniform float uTime; uniform vec3 uSunDir;')
       .replace('#include <begin_vertex>', `#include <begin_vertex>
         vec3 big = vec3(length(instanceMatrix[0].xyz), length(instanceMatrix[1].xyz), length(instanceMatrix[2].xyz)); // a tall plant has more leaves up it, not longer ones
-        transformed += hang * clamp(pow(big.x * big.y * big.z, 0.3333), 0.8, 2.5) / big;
+        transformed += hang * clamp(pow(big.x * big.y * big.z, 0.3333), 0.25, 2.5) / big; // and a small one shorter ones, or its leaves would stand out past the lump it is drawn as from farther off
         vLeaf = leaf; vSpray = uv; vHere = (instanceMatrix * vec4(transformed, 1.0)).xyz; vec3 root = instanceMatrix[3].xyz; float stir = uTime * 1.6 + dot(root.xz, vec2(0.11, 0.07)) + position.x * 4.0 + position.y * 5.0;
         if (leaf > 0.5 && leaf < 1.5) transformed += vec3(sin(stir), 0.4 * sin(stir * 1.7 + position.z * 9.0), cos(stir * 0.8)) * 0.011 * position.y;`)
       .replace('#include <shadowmap_vertex>', 'worldPosition.xyz += uSunDir * 0.7; // clear of the shadow of its own lump\n#include <shadowmap_vertex>');
@@ -140,6 +142,14 @@ function material(env, bloom = false) {
   return m;
 }
 
+// How much wider and taller to hang the leaves of a tree of radius r so that it is as large as its lump in plants.js. Leaves keep their size as a tree grows, so
+// a big crown fell a quarter short of its lump, and swelled as one drew away from it. Measured by tools/scenery/outlines.mjs.
+export function fill(kind, r, plain) { // plain: its fewer, bigger leaves are drawn in more (SNUG)
+  const grown = (at, by, most) => Math.min(most, 1 + Math.max(0, r - at) * by);
+  if (kind > 1 || kind === 'wall' || kind === 'bloom') return [1, 1]; const [out, tall] = kind ? [grown(0, 0.06, 1.35), grown(0, 0.022, 1.12)] : [grown(2, 0.13, 1.45), grown(2, 0.033, 1.13)];
+  return plain ? [out * (kind ? 1.1 : grown(2, 0.05, 1.2)), tall * (kind ? 1.12 : grown(1.2, 0.05, 1.09))] : [out, tall];
+}
+
 // The nearest plants, drawn leaf by leaf. reach: xyz where it was worked out from, w how far out, for the lumps to stand aside (plants.js).
 export class CloseLeaves {
   constructor(env) {
@@ -161,11 +171,12 @@ export class CloseLeaves {
     found.sort((a, b) => a[0] - b[0]); r.set(eye.x, eye.y, eye.z, found.length > most ? found[most][0] : far);
     for (const m of this.meshes) m.count = 0;
     for (const [d, b, i] of found.slice(0, most)) {
-      const f = b.full.instanceMatrix.array, m = this.meshes[(b.kind === 'wall' ? WALL : b.kind === 'bloom' ? BLOOM : b.kind) + (d > HALF * Math.min(2.4, Math.max(1, finer)) * Math.hypot(f[i * 16], f[i * 16 + 2]) ? 5 : 0)], big = b.kind === 'wall' ? 0 : Math.cbrt(f[i * 16 + 5] * (f[i * 16] ** 2 + f[i * 16 + 2] ** 2)), coats = big > 5.5 ? 4 : big > 4 ? 3 : big > 2.9 ? 2 : 1;
+      const f = b.full.instanceMatrix.array, wide = Math.hypot(f[i * 16], f[i * 16 + 2]), plain = d > HALF * Math.min(2.4, Math.max(1, finer)) * wide, m = this.meshes[(b.kind === 'wall' ? WALL : b.kind === 'bloom' ? BLOOM : b.kind) + (plain ? 5 : 0)], [out, tall] = fill(b.kind, wide, plain), big = b.kind === 'wall' ? 0 : Math.cbrt(tall * f[i * 16 + 5] * out * out * (f[i * 16] ** 2 + f[i * 16 + 2] ** 2)), coats = big > 5.5 ? 4 : big > 4 ? 3 : big > 2.9 ? 2 : 1;
       for (let j = 0; j < coats && m.count < m.instanceMatrix.count; j++) { // a big crown wears several coats of leaves, each turned from the last: leaves do not grow with the tree
         const k = m.count++, a = m.instanceMatrix.array, c = Math.cos(j * 1.9), s = Math.sin(j * 1.9);
         a.set(f.subarray(i * 16, i * 16 + 16), k * 16); m.instanceColor.array.set(b.full.instanceColor.array.subarray(i * 3, i * 3 + 3), k * 3);
         if (j) for (let q = 0; q < 3; q++) { const x = f[i * 16 + q], z = f[i * 16 + 8 + q]; a[k * 16 + q] = x * c - z * s; a[k * 16 + 8 + q] = x * s + z * c; }
+        if (out > 1 || tall > 1) for (let q = 0; q < 3; q++) { a[k * 16 + q] *= out; a[k * 16 + 4 + q] *= tall; a[k * 16 + 8 + q] *= out; }
       }
     }
     for (const m of this.meshes) { for (const a of [m.instanceMatrix, m.instanceColor]) { a.clearUpdateRanges(); a.addUpdateRange(0, m.count * a.itemSize); a.needsUpdate = true; } m.visible = m.count > 0; } // only as much as is used goes to the graphics card

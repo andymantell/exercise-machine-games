@@ -228,28 +228,14 @@
      "kind": 8,
      "instead": true,
      "half": 2.1,
-     "line": [[1916.9, -6178.0], [1918.1, -6172.2]]
+     "line": [[1916.9, -6177.6], [1918.1, -6172.2]]
     },
     {
-     "what": "The concrete drive, down between the hedges: 2.6 m wide beside the small sign in P780, with grass either side",
+     "what": "The concrete drive, down between the hedges to where the hedge round the lawn ends, ribbed the whole way: 2.6 m wide beside the small sign in P780, with grass either side; its end from P727",
      "kind": 6,
      "instead": true,
      "half": 1.3,
-     "line": [[1918.1, -6172.2], [1919.1, -6167.0], [1919.8, -6159.3], [1920.3, -6155.0]]
-    },
-    {
-     "what": "Its last five metres, going under the sand of the wheel tracks: by eye",
-     "kind": 9,
-     "instead": true,
-     "half": 1.3,
-     "line": [[1920.3, -6155.0], [1920.8, -6150.0]]
-    },
-    {
-     "what": "Below that two sandy wheel tracks with worn grass between, as in an older photograph (P957) looking down them",
-     "kind": 7,
-     "instead": true,
-     "half": 1.1,
-     "line": [[1920.8, -6150.0], [1922.6, -6138.5], [1925.6, -6125.0], [1925.9, -6119.7], [1926.5, -6107.0], [1926.8, -6100.0]]
+     "line": [[1918.1, -6172.2], [1919.1, -6167.0], [1919.8, -6159.3], [1920.8, -6150.0], [1922.6, -6138.5], [1925.6, -6125.0], [1926.2, -6119.7], [1926.8, -6107.0], [1927.0, -6103.4]]
     },
     {
      "what": "Its mouth, spreading to meet the lane",
@@ -258,26 +244,28 @@
      "line": [[1915.8, -6177.4], [1917.4, -6175.6], [1918.3, -6173.6]]
     },
     {
-     "what": "The lane past it",
+     "what": "The lane past it, bent a metre north of the map's line where the boulders of the drive's edge stand (P764, P721)",
      "kind": 6,
-     "half": 1.6,
-     "line": [[1890.0, -6167.9], [1915.5, -6177.6], [1941.0, -6187.3]]
+     "instead": true,
+     "half": 1.4,
+     "line": [[1890.0, -6167.9], [1908.0, -6175.2], [1914.0, -6178.8], [1919.5, -6181.2], [1927.0, -6183.4], [1941.0, -6187.3]]
     },
     {
-     "what": "The concrete yard before the stone barn and the boarded shed (P729)",
-     "kind": 6,
-     "half": 2.1,
-     "line": [[1902.0, -6175.4], [1900.9, -6181.0]]
-    },
-    {
-     "what": "The yard's other half, down to the lane",
-     "kind": 6,
-     "half": 2.3,
-     "line": [[1905.2, -6175.2], [1904.4, -6178.7]]
+     "what": "The concrete yard before the stone barn and the boarded shed, from the lane to the shed's doors, its sides straight (P729)",
+     "kind": 10,
+     "half": 2.9,
+     "line": [[1903.2, -6174.0], [1900.7, -6183.1]]
     }
    ]
   },
   {"from": "Photographs of the glasshouse at Middle Town, St Martin's, 2010 to 2019 (P291, P714, P754, P755)", "seen": [[2101.5, -6136], [2102, -6136], [2102, -6135.5]], "paths": [{"what": "The concrete in front of the glasshouse", "kind": 6, "half": 2.1, "line": [[2101.8, -6133.6], [2105.6, -6135.6], [2108.4, -6139.4], [2109.0, -6142.0]]}]},
-  {"from": "The barn the old Zetor stands in front of, between St Martin's campsite and Middle Town: Andy's word that its yard is concrete. Its edges are judged, from the barn, the hedges either side of the opening and the lane", "seen": [[2044, -6194], [2044.5, -6194], [2044.5, -6193.5]], "paths": [{"what": "The concrete along the front of the barn", "kind": 6, "half": 2.2, "line": [[2036.8, -6192.6], [2047.4, -6192.6]]}, {"what": "And out through the opening to the lane", "kind": 6, "half": 1.9, "line": [[2042.0, -6195.4], [2046.2, -6195.4]]}]}
+  {"from": "The barn the old Zetor stands in front of, between St Martin's campsite and Middle Town: Andy's word that its yard is concrete. Its edges are judged, from the barn, the hedges either side of the opening and the lane", "seen": [[2044, -6194], [2044.5, -6194], [2044.5, -6193.5]], "paths": [{"what": "The concrete along the front of the barn", "kind": 6, "half": 2.2, "line": [[2036.8, -6192.6], [2047.4, -6192.6]]}, {"what": "And out through the opening to the lane", "kind": 6, "half": 1.9, "line": [[2042.0, -6195.4], [2046.2, -6195.4]]}]},
+  {"from": "The head of Lower Town Quay, St Martin's (P78, P297): the lane comes down the middle of the ramp; the map has it 3 m off on the sand beside it", "seen": [[1470, -6178], [1471, -6178], [1471, -6177]], "paths": [{"what": "The lane down the ramp", "kind": 6, "instead": true, "half": 1.5, "line": [[1498.6, -6181.8], [1483, -6179.5], [1474, -6177.5], [1466, -6178.3], [1457.4, -6182]]}]},
+  {"from": "St Martin's campsite: the pale path past the stone shelter and the bench to the toilet block (P727)", "seen": [[1970, -6060], [1971, -6060], [1971, -6059]], "paths": [{"what": "The path", "kind": 1, "half": 0.6, "line": [[1973.8, -6034.5], [1972.2, -6045], [1970.8, -6056], [1970.4, -6066], [1971.2, -6077]]}]},
+  {"from": "The yard in front of the toilet block, St Martin's campsite (P785)", "seen": [[1980, -6038], [1980.5, -6038], [1980.5, -6037.5]], "paths": [{"what": "Trodden sand below the bank", "kind": 1, "half": 1.9, "line": [[1978.8, -6041.8], [1980.6, -6039.2], [1982.1, -6036.6], [1982.6, -6035.2]]}, {"what": "A slab of old concrete", "kind": 6, "half": 0.9, "line": [[1975.2, -6042.2], [1976.2, -6040.8]]}]},
+  {"from": "The Old Stable's garden, St Martin's: the map has a track across it that P730 and P851 do not show", "roads": true, "seen": [[1792, -6162], [1816, -6150], [1816, -6143], [1792, -6150]], "paths": []},
+  {"from": "The yard before Connemara Farmhouse, Higher Town, St Martin's (P1443): bare grey concrete up to the garden wall", "seen": [[3115, -5546], [3115.5, -5546], [3115.5, -5545.5]], "paths": [{"what": "The yard", "kind": 10, "half": 1.7, "line": [[3113.3, -5546.4], [3119.6, -5548.0], [3127.4, -5549.5]]}]},
+  {"from": "The terrace at the south end of Tamarisk, St Mary's (P1391): grey setts, drawn with the house over this", "seen": [[45, -463], [45.5, -463], [45.5, -462.5]], "paths": [{"what": "Before the gable", "kind": 10, "half": 1.2, "line": [[39.8, -463.3], [46.0, -463.0], [51.6, -463.2]]}, {"what": "Before the west wing", "kind": 10, "half": 1.4, "line": [[40.3, -467.0], [40.5, -464.0]]}]},
+  {"from": "Hugh Street before Pentland House, St Mary's (P1371, and the survey for the house over the road): paved from wall to wall", "seen": [[155, -691], [155.5, -691], [155.5, -690.5]], "paths": [{"what": "The street", "kind": 3, "half": 2.8, "line": [[151.3, -694.8], [156.0, -688.8], [160.5, -682.8], [165.6, -674.6]]}]}
 ]
 }

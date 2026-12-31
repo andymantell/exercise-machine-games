@@ -66,14 +66,16 @@ const HELD = {
   high: { tide: { level: 2.5, hour: 0, range: 5 }, text: `High water at springs, ${metres(2.5)}.` },
 };
 
-// The conditions for a race: raceDay's, with the tide asked for and tideText to describe it. now: a Date.
+// The conditions for a race: raceDay's, with the tide asked for and tideText to describe it. now: a Date. A tide of 'YYYY-MM-DDTHH:MM' is St Mary's at that moment,
+// and `moment` says which that was, so that an address can have the same tide again.
 export function conditionsFor(sea, { tide = 'now', now = new Date(), ...day }) {
+  const then = /^(\d{4}-\d\d-\d\d)T(\d\d:\d\d)$/.exec(tide); if (then) now = localTime(then[1], then[2]);
   if (tide === 'day') { const c = raceDay(sea, day); return { ...c, tideText: words(c.date, c.time, c.tide.level) }; }
   const c = raceDay(sea, { year: day.year, water: !sea.live });
   if (HELD[tide]) return { ...c, tide: HELD[tide].tide, tideText: HELD[tide].text };
   const at = new Date(Math.round(+now / 600e3) * 600e3), date = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/London' }).format(at), time = inScilly(at);
   const real = tideFor(date, time), shallow = real.level < LOWEST;
-  return { ...c, tide: { ...real, level: Math.max(real.level, LOWEST) }, tideText: `At St Mary's now: ${words(date, time, real.level).replace(/^[HL]/, (l) => l.toLowerCase())}${shallow ? ` Held at ${metres(LOWEST)} so there is water under the gigs.` : ''}` };
+  return { ...c, moment: `${date}T${time}`, tide: { ...real, level: Math.max(real.level, LOWEST) }, tideText: `At St Mary's ${then ? `on ${then[1]}` : 'now'}: ${words(date, time, real.level).replace(/^[HL]/, (l) => l.toLowerCase())}${shallow ? ` Held at ${metres(LOWEST)} so there is water under the gigs.` : ''}` };
 }
 
 export const dayWords = ({ date, time }) => `${new Intl.DateTimeFormat('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${date}T00:00Z`))}, ${time}`;

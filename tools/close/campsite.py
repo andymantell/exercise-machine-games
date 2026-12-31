@@ -92,8 +92,16 @@ STONES = [('A', 1919.55, 9.72, -6178.29, 0.34, 0.33, 0.2, 0), ('B', 1919.56, 9.8
 def edging():
     from mathutils import noise
     m = Model('edging')
-    for i, (_, gx, gy, gz, w, h, sq, tilt) in enumerate(STONES):
-        r = random.Random(i + 5); bm = bmesh.new(); bmesh.ops.create_icosphere(bm, subdivisions=5 if w > 0.5 else 4, radius=1); deep = min(0.42, max(0.2, 0.72 * min(w, h * 1.2) + 0.08)); at = V((gx - 1919.8, -(gz + 6175.0), gy - 8.5)); off = V((i * 7.3, i * 3.1, 5)); q = 2.3 + 6 * sq; qd = q / (q - 1); w, h = w * 1.08, h * 1.08
+    ground = lambda z, x=1919.6: float(np.interp(z, (-6180, -6178, -6176, -6174.5, -6172, -6170), (9.63, 9.29, 8.79, 8.5, 8.2, 7.98))) - (x - 1919.5) * float(np.interp(z, (-6178, -6176), (0.08, 0.2)))  # the laser survey's; it falls away from the drive
+    q = random.Random(11); more = []; line = lambda z: 1919.72 + (z + 6178.4) * 0.085
+    def add(z, out, w, h, sunk, sq=None): x = line(z) + out; more.append(('', x, ground(z, x) + h * (0.5 - sunk), z, w, h, sq or q.uniform(0.15, 0.4), q.uniform(-0.3, 0.3)))
+    for z, out, w, h, sunk in ((-6178.75, -0.10, 0.62, 0.42, 0.35), (-6178.3, 0.14, 0.66, 0.5, 0.3), (-6178.12, -0.16, 0.5, 0.44, 0.3), (-6177.55, 0.16, 0.7, 0.55, 0.3), (-6177.3, -0.14, 0.5, 0.36, 0.3), (-6176.85, 0.12, 0.6, 0.5, 0.3), (-6179.1, 0.12, 0.36, 0.24, 0.4), (-6179.35, -0.05, 0.24, 0.16, 0.4)): add(z, out, w, h, sunk)  # what the end by the lane stands on, sunk in the turf
+    z = -6176.5
+    while z < -6170.6: w = q.uniform(0.3, 0.62); add(z, q.uniform(0.08, 0.3), w, w * q.uniform(0.6, 0.85), q.uniform(0.2, 0.45)); z += w * 0.62  # behind the front ones on the grass, leaning into them, a third sunk: by eye
+    for k in range(30): z = -6178.5 + k * 0.265 + q.uniform(-0.1, 0.1); w = q.uniform(0.14, 0.3); add(z, q.uniform(0.02, 0.16), w, w * q.uniform(0.6, 0.85), q.uniform(-0.75, 0.1))  # wedged into the gap between the two
+    for k in range(20): z = -6178.6 + k * 0.4 + q.uniform(-0.15, 0.15); w = q.uniform(0.08, 0.17); add(z, q.choice((-0.24, -0.2, 0.36, 0.44)), w, w * q.uniform(0.55, 0.85), q.uniform(0.25, 0.5))  # small ones fallen out
+    for i, (_, gx, gy, gz, w, h, sq, tilt) in enumerate(STONES + more):
+        r = random.Random(i + 5); bm = bmesh.new(); bmesh.ops.create_icosphere(bm, subdivisions=5 if w > 0.5 else 4 if w > 0.2 else 3, radius=1); deep = min(0.42, max(0.2, 0.72 * min(w, h * 1.2) + 0.08)); at = V((gx - 1919.8, -(gz + 6175.0), gy - 8.5)); off = V((i * 7.3, i * 3.1, 5)); q = 2.3 + 6 * sq; qd = q / (q - 1); w, h = w * 1.08, h * 1.08
         flats = [(V((r.gauss(0, 1), r.gauss(0, 1), r.gauss(0, 1))).normalized(), r.uniform(0.74, 0.96)) for _ in range(9)]  # worn joints: broad faces the rock split along
         for v in bm.verts:
             d = v.co.normalized(); p = d / (abs(d.x) ** q + abs(d.y) ** q + abs(d.z) ** q) ** (1 / q)
@@ -103,9 +111,9 @@ def edging():
         for v in bm.verts: b = [(v.co[k] - (lo[k] + hi[k]) / 2) / (hi[k] - lo[k]) for k in range(3)]; a, z = b[1] * w, b[2] * h; v.co = at + V((b[0] * deep, a * c - z * s, a * s + z * c))
         m.take(bm, 'stone', smooth=True)
     def stone(p):  # weathered granite: coarse crystals, grey lichen in rounds, a little yellow, dark towards the earth
-        o = L.own(p); f, g = p.noise(210, 3, 0.8), p.noise(75, 4, 0.8, shift=3); c = p.mix(o, (0.37, 0.345, 0.305), (0.47, 0.425, 0.355)); c = p.mix(p.ramp(f, 0.4, 0.62), p.mix(1.0, c, (0.45, 0.44, 0.44), 'MULTIPLY'), p.mix(1.0, c, (1.25, 1.23, 1.2), 'MULTIPLY')); c = p.mix(p.m('MULTIPLY', p.ramp(g, 0.58, 0.7), 0.5), c, (0.6, 0.57, 0.51))
+        o = L.own(p); f, g = p.noise(210, 3, 0.8), p.noise(75, 4, 0.8, shift=3); c = p.mix(o, (0.27, 0.235, 0.195), (0.40, 0.335, 0.27)); c = p.mix(p.ramp(f, 0.4, 0.62), p.mix(1.0, c, (0.45, 0.44, 0.44), 'MULTIPLY'), p.mix(1.0, c, (1.25, 1.23, 1.2), 'MULTIPLY')); c = p.mix(p.m('MULTIPLY', p.ramp(g, 0.58, 0.7), 0.5), c, (0.5, 0.455, 0.40))
         c = p.mix(p.m('MULTIPLY', p.ramp(p.noise(4.5, 8, 0.72), 0.45, 0.7), 0.55), c, p.tint(p.scan('lichen_rock', 0.9), 0.6, 0.75)); a = p.ramp(p.m('ADD', p.noise(15, 8, 0.75, shift=8), p.m('MULTIPLY', p.up(), 0.08)), 0.6, 0.66); c = p.mix(p.m('MULTIPLY', a, 0.6), c, (0.44, 0.45, 0.4)); y = p.ramp(p.noise(9, 9, 0.75, shift=21), 0.64, 0.7); c = p.mix(p.m('MULTIPLY', y, 0.55), c, (0.34, 0.27, 0.1))
-        return p.mix(L.grime(p, 0.55), c, (0.05, 0.05, 0.035)), 0.93, 0.0, p.m('ADD', p.m('ADD', p.m('MULTIPLY', f, 0.0022), p.m('MULTIPLY', g, 0.003)), p.m('ADD', p.m('MULTIPLY', p.scan('lichen_rock', 0.7, 'height'), 0.012), p.m('MULTIPLY', p.noise(24, 7, 0.75), 0.012)))
+        return p.mix(L.grime(p, 0.7), c, (0.05, 0.046, 0.03)), 0.93, 0.0, p.m('ADD', p.m('ADD', p.m('MULTIPLY', f, 0.0022), p.m('MULTIPLY', g, 0.003)), p.m('ADD', p.m('MULTIPLY', p.scan('lichen_rock', 0.7, 'height'), 0.012), p.m('MULTIPLY', p.noise(24, 7, 0.75), 0.012)))
     return m.done({'stone': stone})
 
 if __name__ == '__main__':

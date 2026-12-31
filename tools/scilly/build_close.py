@@ -27,6 +27,7 @@ LEAST = 400    # m2 of rock or steep ground for a square to be worth it
 FEW = 30       # m2 of rock showing, which is enough by itself: one good boulder
 STEEP = 0.7    # rise over run
 EARTH = list(json.loads(open(f'{HERE}/../../src/scenery/made/earthcliffs.gen.js').read().split('default ')[1].rstrip(';\n')).values())   # x, z, foot and top along low cliffs of earth, a metre apart (earth.py)
+BANKS = [[(1816, -6162), (1846, -6163)]]   # steep but no rock: the bank across the lane from the Old Stable, St Martin's: turf, ferns and bushes (P730, P851)
 SEA = -1.9     # m: at and below this the 1 m survey may be showing waves; the game's 2 m map takes over, fully 0.8 m above it
 
 
@@ -145,6 +146,7 @@ del wall, out
 for line in EARTH:
     line = LineString([(x - X0, z - Z0) for x, z, *_ in line])
     stony &= ~(burn([line.buffer(-5, single_sided=True), line.buffer(1.6)]) & (h > 2.8))
+stony &= ~(burn([LineString([(x - X0, z - Z0) for x, z in line]).buffer(5) for line in BANKS]) & (h > 2.8))
 craggy = (h > -1) & (cover | weedy | (np.hypot(gx, gz) > STEEP))  # beds of weed on a beach are drawn frond by frond too
 del gx, gz, weedy
 os.makedirs(f'{OUT}/scilly/close', exist_ok=True)

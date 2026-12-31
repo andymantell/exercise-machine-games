@@ -46,7 +46,8 @@ export function lift(b, stored) {
 }
 // Makes the models in a folder fit the page: leaves out the middle versions, which are the full ones with smaller pictures, and squeezes the rest, keeping
 // their names. page/squeezed.js opens them again, and gives the full one where a middle one is asked for.
-export async function squeeze(dir, stored = {}) {
+// The small ones go together in small.bin, as the page may hold no more than 512 files; small.json says where each is.
+export async function squeeze(dir, stored = {}, small = 60000) {
   const pictures = {}, all = new Set(readdirSync(dir)), todo = [...all].filter((f) => f.endsWith('.glb'));
   const one = async () => {
     for (let f; (f = todo.pop());) {
@@ -56,5 +57,8 @@ export async function squeeze(dir, stored = {}) {
   };
   await Promise.all([one(), one(), one(), one()]);
   writeFileSync(join(dir, 'pictures.json'), JSON.stringify(Object.fromEntries(Object.entries(pictures).sort(([x], [y]) => (x < y ? -1 : 1)))));
+  const at = {}, parts = []; let n = 0;
+  for (const f of readdirSync(dir).filter((g) => g.endsWith('.glb')).sort()) { const b = readFileSync(join(dir, f)); if (b.length >= small) continue; at[f] = [n, n + b.length]; n += b.length; parts.push(b); rmSync(join(dir, f)); }
+  writeFileSync(join(dir, 'small.bin'), Buffer.concat(parts)); writeFileSync(join(dir, 'small.json'), JSON.stringify(at));
 }
 if (process.argv[1] === import.meta.filename) pack(process.argv[2]);

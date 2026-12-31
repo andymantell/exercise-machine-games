@@ -3,6 +3,7 @@
 // flattened to elevations in metres (good to about 0.3 m); plans and roofs come from the laser survey. The backs are judged. Heights are metres above mean sea level.
 import { WALLS, Frame, LOOK, lin } from '../parts.js';
 import { plant } from '../garden.js';
+import { ashlar } from '../kit.js';
 import { stoneWall } from '../seawall.js';
 import { LAYER } from '../textures.js';
 import gardens from './gardens.gen.js';
@@ -24,30 +25,7 @@ function banded(m, f, holes, o = 0, w = 0.11) {
   for (const { u0, u1, y0, y1 } of holes) for (const [a, b, c, d, e] of [[u0 - w, u0, y0, y1, 0.015], [u1, u1 + w, y0, y1, 0.015], [u0 - w, u1 + w, y1, y1 + w, 0.015], [u0 - w, u1 + w, y0 - w, y0, 0.07]]) m.box(f, a, b, o - 0.01, o + e, c, d, BLACK, { under: true });
 }
 
-// Squared granite laid in courses, every block its own shade and a finger's breadth proud of the mortar: a wall of the kit with stones over it.
-// `tones` are the blocks' colours, high and long their least and greatest size; `low` the height the darker foot reaches.
-const odd = (a, b) => { const t = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return t - Math.floor(t); };
-function granite(m, f, wall, { tones = HOTEL, high = [0.24, 0.4], long = [0.35, 0.95], seed = 1, low = 0 } = {}) {
-  if (m.level < 2) { m.wall(f, { ...wall, look: STONE }); return; }
-  m.wall(f, { ...wall, look: MORTAR });
-  const { u0, u1, o = 0, y0, top, holes = [] } = wall, roof = (u) => { for (let i = 1; i < top.length; i++) if (u <= top[i][0] + 1e-6) { const [a, p] = top[i - 1], [b, q] = top[i]; return p + ((q - p) * (u - a)) / (b - a || 1); } return top.at(-1)[1]; };
-  const most = Math.max(...top.map((t) => t[1])), J = 0.011, P = o + 0.012;
-  for (let y = y0, i = 0; y < most - 0.05; i++) {
-    const h = Math.min(high[0] + (high[1] - high[0]) * odd(i, seed), most - y);
-    for (let u = u0 - long[1] * odd(i, seed + 9), k = 0; u < u1 - 0.02; k++) {
-      const w = long[0] + (long[1] - long[0]) * odd(i * 31 + k, seed + 3), t = tones[Math.floor(odd(i * 17 + k, seed + 5) * tones.length)], shade = (0.86 + 0.24 * odd(i + k * 13, seed + 7)) * (y < low ? 0.62 : 1), look = { layer: LAYER.concrete, color: t.map((v) => v * shade) };
-      // what of the block is left beside the openings, and under a sloping head
-      let parts = [[Math.max(u0, u) + J, Math.min(u1, u + w) - J]]; u += w;
-      for (const q of holes) if (q.y0 < y + h - 0.03 && q.y1 > y + 0.03) parts = parts.flatMap(([a, b]) => (q.u1 <= a || q.u0 >= b ? [[a, b]] : [[a, q.u0], [q.u1, b]]));
-      for (const [a, b] of parts) {
-        const p = Math.min(y + h - J, roof(a) - 0.01), q = Math.min(y + h - J, roof(b) - 0.01); if (b - a < 0.05 || Math.max(p, q) < y + J + 0.03) continue;
-        const e = 0.02 * odd(k, i + seed), c = (v) => Math.max(y + J, v); // a corner knocked off here and there
-        m.flat(f, [[a, P, y + J], [b, P, y + J + e], [b, P, c(q)], [a, P, c(p - e)]], [0, 1, 0], look);
-      }
-    }
-    y += h;
-  }
-}
+const granite = (m, f, wall, more) => ashlar(m, f, wall, { tones: HOTEL, look: STONE, mortar: MORTAR, ...more });
 
 // A pitched roof over a plan of four corners that need not be square: the eave from a to b on one side, d to c on the other. At each end the gable is cut off
 // at `clip` by a hip that starts `back` metres along the ridge.
