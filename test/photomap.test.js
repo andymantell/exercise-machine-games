@@ -11,6 +11,7 @@ import { gather, reach, sidesOf, tally, words } from '../tools/photomap/page/cov
 import { arrow, crop, twinOf, wantK } from '../tools/photomap/page/marks.js';
 import { readPlace } from '../tools/photomap/page/places.js';
 import { cutOf, NUMBERS, PHOTOS, whole } from '../tools/photomap/page/whole.js';
+import { partOf, placing, toAsk, toCheck } from '../tools/photomap/page/checks.js';
 import { heap, notesOf, photosOf } from '../tools/photomap/page/reviews.js';
 
 // A JPEG's opening, with what a drone writes: made here, as no photo of Andy's goes in the repo.
@@ -185,4 +186,28 @@ test('the keys move the 3D view in proportion to the zoom', () => {
   assert.ok(pace({ far: 100, high: 1.6 }) < 8); // on foot, looking at something far off
   assert.ok(pace({ far: 100, high: 1.6, pressed: 0.05, careful: true }) * 0.08 < 0.06); // a tap while lining up: a few centimetres
   assert.ok(pace({ fast: true }) === pace({}) * 4);
+});
+
+test('the quick checks go through the photos waiting for Andy, neighbours together', () => {
+  const at = (x, more = {}) => ({ pile: 'again', view: { eye: [x, 0, 0, x, 0, -9] }, ...more });
+  const all = Object.entries({ far: at(900), near: at(10), first: at(0), soon: at(5, { keep_until: '2027-01-28' }), rough: at(1, { pile: 'claude' }), fine: at(2, { pile: 'good' }), said: at(3, { pile: 'wrong' }), wide: { pile: 'again', view: { eye: [0, 0, 0, 0, 0, 1], round: {} } }, none: { pile: 'stuck' } });
+  assert.deepEqual(toCheck(all, (p) => p.pile), ['soon', 'near', 'first', 'far', 'rough']);
+});
+
+test('a leaning photo fits inside the level view it is cut from, and the two pictures are as large as they go', () => {
+  assert.equal(partOf(1500, 1000), 1);
+  for (const [w, h, t] of [[1500, 1000, 5], [1000, 1500, -8], [3000, 800, 3]]) {
+    const f = partOf(w, h, t), a = t * Math.PI / 180, W = w / f, H = h / f; let most = 0; assert.ok(f < 1);
+    for (const [x, y] of [[w, h], [w, -h]]) { const X = Math.abs(x * Math.cos(a) - y * Math.sin(a)), Y = Math.abs(x * Math.sin(a) + y * Math.cos(a)); assert.ok(X <= W + 1e-6 && Y <= H + 1e-6); most = Math.max(most, X / W, Y / H); }
+    assert.ok(most > 1 - 1e-9); // and no smaller than it need be
+  }
+  assert.deepEqual(placing(1500, 1000, 412, 600), [412, 274, false]);
+  assert.deepEqual(placing(1000, 1500, 412, 560), [204, 306, true]);
+});
+
+test('what waits for an answer: choices first, and nothing answered, closed or found since', () => {
+  const all = [['a', { no: 1 }], ['b', { no: 2, view: {} }], ['c', { no: 3, ask: 'Which gate?' }]];
+  const questions = new Map(Object.entries({ where: { text: 'Where?', kind: 'place', photos: [1, 2] }, found: { text: 'Where?', kind: 'place', photos: [2] }, pick: { text: 'Which?', kind: 'choose', options: ['Yes'], photos: [2] }, said: { text: 'x', answer: 'yes' }, shut: { text: 'x', state: 'closed' }, see: { text: 'Good?', kind: 'look', pictures: ['k'] } }));
+  const got = toAsk(questions, all, (p) => !!p.ask);
+  assert.deepEqual(got.map((q) => q.id), ['q:pick', 'q:see', 'q:where', 'c']); assert.deepEqual(got[0].photos, ['b']);
 });
