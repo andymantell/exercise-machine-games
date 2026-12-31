@@ -57,7 +57,9 @@ Six collections in the page's own store, read with the artifact tools (`db_list`
 Missing photos (by area, and the ground) and Worst buildings. The one last used comes up again. Something new goes in the tab it belongs to, or a tab of its own.
 
 **Over 1,000 of anything.** One read of the store holds 1,000 documents. The page reads photos and covers in parts by `no`, and links by `photo` (`page/whole.js`), so **every
-document must have that field**: one without it is not on the page. If a part ever fills up the page says so, and the cuts there want making finer. `db_list` gives 1,000 a page too: follow `nextCursor`.
+document must have that field**: one without it is not on the page. A part that fills up is cut in two by the page itself (since 2026-12-31, when one part of the links had filled and 563 were
+missing), so nobody has to make the cuts finer; only 1,000 links on one photo would be too many, and then the page says so. `db_list` gives 1,000 a page too: follow `nextCursor` until it is
+empty, and have scripts read every page saved, not just the newest.
 
 ## Andy's review queue
 
