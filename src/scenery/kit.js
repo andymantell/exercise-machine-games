@@ -541,17 +541,41 @@ export function dentils(m, f, plan, g, y0, y1, look, { pitch = 0.062, out = 0.02
   }
 }
 
+// Cast-iron railings set in a wall's top, as Victorian terraces have (Church Street, P1493): round bars under a flat rail, on each a diamond knob and a spearhead, and a stout turned post at each end asked for.
+// They stand along u at o, from foot(u) or foot to rail(u) or rail; ends: [left, right], which have a post. Only near to: further off the bars are too thin to be drawn at all.
+export function castRail(m, f, { u0, u1, o = 0, foot, rail, gap = 0.155, look = PAINTS.black, ends = [true, true] }) {
+  if (m.level < 2) return;
+  const F = typeof foot === 'function' ? foot : () => foot, R = typeof rail === 'function' ? rail : () => rail, near = m.level > 2, n = Math.max(1, Math.round((u1 - u0) / gap)), turnedAt = (u, rings, sides) => { const [x, , z] = f.at(u, o, 0); m.mesh.lathe({ x, z, sides, rings: rings.map(([r, y]) => [r, R(u) + y]), ...look }); };
+  const slip = (a, b, lo, hi) => { for (const s of [1, -1]) m.flat(f, [[a, o, lo(a)], [b, o, lo(b)], [b, o, hi(b)], [a, o, hi(a)]], [0, s, 0], look); };
+  if (near) block(m, f, u0, u1, o - 0.021, o + 0.021, -0.008, 0.008, look, { c: 0.002, back: true, way: ([u, p, y]) => [u, p, R(u) + y] }); else slip(u0, u1, (u) => R(u) - 0.01, (u) => R(u) + 0.01);
+  const w = 0.011;
+  for (let i = 0; i <= n; i++) {
+    const u = u0 + ((u1 - u0) * i) / n, post = (i === 0 && ends[0]) || (i === n && ends[1]); if ((i === 0 || i === n) && !post) continue;
+    if (!near) { slip(u - w * (post ? 2 : 1), u + w * (post ? 2 : 1), F, (v) => R(v) + (post ? 0.3 : 0.22)); if (!post) m.flat(f, [[u - 0.04, o, R(u) + 0.05], [u, o, R(u) + 0.01], [u + 0.04, o, R(u) + 0.05], [u, o, R(u) + 0.09]], [0, 1, 0], look); continue; }
+    m.mesh.bar(f.at(u, o, F(u) - 0.03), f.at(u, o, R(u)), post ? 0.027 : 0.0105, look, post ? 10 : 6);
+    if (post) turnedAt(u, [[0.04, -0.03], [0.044, 0], [0.04, 0.03], [0.026, 0.045], [0.026, 0.07], [0.05, 0.11], [0.05, 0.13], [0.03, 0.17], [0.024, 0.19], [0.042, 0.215], [0.04, 0.24], [0.02, 0.265], [0.024, 0.285], [0.018, 0.31], [0.001, 0.33]], 10);
+    else { turnedAt(u, [[0.014, 0.006], [0.04, 0.05], [0.014, 0.094]], 4); turnedAt(u, [[0.012, 0.092], [0.02, 0.115], [0.013, 0.135], [0.02, 0.152], [0.022, 0.17], [0.001, 0.258]], 6); }
+  }
+}
+
 // A bay of sashes in painted timber, three sides of it, under a cornice with teeth and a flat lead top (P1371). u0..u1: where it meets the wall; it stands `deep` out and its sides slant
 // over `splay`. y0: the underside of its sill; y1: the top of its cornice, under the lead. style: the window of each side; ends: that of the two slanting ones.
 // foot: { y, look, in } a wall under it, or what it stands on; top: false where something stands on it. post, rail, head: the timber beside, under and over the glass.
-export function sashBay(m, f, o, { u0, u1, deep = 0.6, splay = 0.5, y0, y1, look = PAINTS.white, style = { split: [], grid: [2, 2] }, ends = style, post = 0.1, rail = 0.13, head = 0.3, foot = null, top = true, lead = LEAD, teeth = true }) {
+export function sashBay(m, f, o, { u0, u1, deep = 0.6, splay = 0.5, y0, y1, look = PAINTS.white, style = { split: [], grid: [2, 2] }, ends = style, post = 0.1, rail = 0.13, head = 0.3, foot = null, top = true, cap = null, reeds = 0, lead = LEAD, teeth = true }) { // cap: { y, in, over, look, hip }: slates in place of the lead, falling from a flat edge `in` from either end on the wall, at y; reeds: how many round beads run up each corner post
   const plan = [[u0, o], [u0 + splay, o + deep], [u1 - splay, o + deep], [u1, o]], fine = m.level > 1;
   if (foot) { const P = outset(plan, -(foot.in ?? 0.04)); for (let k = 1; k < 4; k++) { const du = P[k][0] - P[k - 1][0], d = P[k][1] - P[k - 1][1]; m.flat(f, [[...P[k - 1], foot.y], [...P[k], foot.y], [...P[k], y0 + 0.01], [...P[k - 1], y0 + 0.01]], [-d, du, 0], foot.look); } }
   for (let k = 1; k < 4; k++) {
     const A = f.at(...plan[k - 1], 0), B = f.at(...plan[k], 0), g = new f.constructor(A[0], A[2], B[0] - A[0], B[2] - A[2]), L = Math.hypot(B[0] - A[0], B[2] - A[2]);
     m.wall(g, { u0: 0, u1: L, o: 0, y0: y0 + 0.06, top: [[0, y1], [L, y1]], look, holes: [{ u0: post, u1: L - post, y0: y0 + 0.07 + rail, y1: y1 - head, deep: 0.035, sill: false, style: k === 2 ? style : ends, make: 'sash', paint: look, ajar: false }] });
+    if (reeds && m.level > 2) for (const c of [post / 2, L - post / 2]) for (let i = 0; i < reeds; i++) { const u = c + (i - (reeds - 1) / 2) * (post * 0.62 / reeds); m.mesh.bar(g.at(u, 0.002, y0 + 0.24), g.at(u, 0.002, y1 - 0.34), post * 0.24 / reeds, look, 6); }
   }
   if (fine) { lid(m, f, plan, 0.075, y0, look, -1); moulding(m, f, plan, [[0.075, y0], [0.075, y0 + 0.045], [0.02, y0 + 0.07], [0, y0 + 0.07]], look); moulding(m, f, plan, CROWN.map(([g, y]) => [g, y1 + y]), look); if (teeth) dentils(m, f, plan, 0.012, y1 - 0.215, y1 - 0.165, look); }
+  if (cap) {
+    const { y, in: far = 0.7, over = 0.17, look: slate, hip = slate } = cap, E = outset(plan, over), T = 0.03, tip = [[u0 + far, o, y], [u1 - far, o, y]], a = E.map(([u, q]) => [u, q, y1 + T]);
+    lid(m, f, plan, over, y1, look, -1); moulding(m, f, plan, [[over, y1], [over, y1 + T]], slate); m.flat(f, [a[0], a[1], tip[0]], [-1, 0.6, 1], slate); m.flat(f, [a[1], a[2], tip[1], tip[0]], [0, 1, 1], slate); m.flat(f, [a[2], a[3], tip[1]], [1, 0.6, 1], slate);
+    if (fine) { for (const [p, q] of [[a[1], tip[0]], [a[2], tip[1]]]) m.mesh.bar(f.at(...p), f.at(...q), 0.022, hip, m.level > 2 ? 6 : 4); m.box(f, tip[0][0] - 0.05, tip[1][0] + 0.05, o - 0.01, o + 0.03, y - 0.02, y + 0.05, hip); }
+    return;
+  }
   if (!top) { if (fine) lid(m, f, plan, 0.115, y1, look); return; }
   if (fine) moulding(m, f, plan, [[0.1, y1], [0.135, y1], [0.135, y1 + 0.035]], lead); lid(m, f, plan, fine ? 0.135 : 0, y1 + 0.035, lead);
 }
