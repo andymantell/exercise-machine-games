@@ -205,12 +205,13 @@ test('from afar no wall is left with a gap: what is too narrow to see is only ev
   let looked = 0;
   for (const r of file.buildings.filter((r, i) => MADE[r[0]] || r[15]?.length || i % 40 === 0)) {
     const b = unpack(r), xs = b.outline.map((p) => p[0]), zs = b.outline.map((p) => p[1]), [x0, x1, z0, z1] = [Math.min(...xs), Math.max(...xs), Math.min(...zs), Math.max(...zs)], wide = (x1 - x0 + z1 - z0) * 0.8;
-    const solid = (level, least) => { const m = new Mesh(least), g = new THREE.BufferGeometry(); m.blade = () => {}; addBuilding(m, b, level); g.setAttribute('position', new THREE.Float32BufferAttribute(m.position, 3)); g.setIndex(m.index); return new MeshBVH(g); };
+    const solid = (level, least) => { // leaves are nothing solid, but a garden's bushes are only that from afar (garden.js `lumps`)
+      const m = new Mesh(least), g = new THREE.BufferGeometry(); if (level !== LIGHT) m.blade = () => {}; addBuilding(m, b, level); g.setAttribute('position', new THREE.Float32BufferAttribute(m.position, 3)); g.setIndex(m.index); return new MeshBVH(g); };
     const all = solid(PLAIN, 0), less = [PLAIN, LIGHT].map((l) => solid(l, LEAST[l])), through = [0, 0]; let n = 0;
     for (let a = 0.1; a < 6.3; a += Math.PI / 6) for (let i = 0; i < 40; i++) for (let j = 0; j < 8; j++) { // level looks from twelve sides
       const c = Math.cos(a), s = Math.sin(a), u = ((i + 0.5) / 40 - 0.5) * wide, ray = new THREE.Ray(new THREE.Vector3((x0 + x1) / 2 - c * 200 - s * u, b.base + 0.8 + j * 0.8, (z0 + z1) / 2 - s * 200 + c * u), new THREE.Vector3(c, 0, s));
-      const far = (t) => t.raycastFirst(ray, THREE.FrontSide)?.distance ?? Infinity, d = far(all);
-      if (d < Infinity) { n++; less.forEach((t, k) => { if (far(t) > d + 1.5) through[k]++; }); }
+      const far = (t, side = THREE.FrontSide) => t.raycastFirst(ray, side)?.distance ?? Infinity, d = far(all);
+      if (d < Infinity) { n++; less.forEach((t, k) => { if (far(t, k ? THREE.DoubleSide : THREE.FrontSide) > d + 1.5) through[k]++; }); }
     }
     if (n < 500) continue; // only posts and the like: the thing itself is a model (close.js)
     looked++; assert.ok(through[0] < n * 0.06 && through[1] < n * 0.08, `building ${b.id}: ${through} of ${n} looks go through`);

@@ -133,9 +133,9 @@ function glenhope(m) {
   lean(0.55, 5.7, -7.6, 8.75, 8.05, 4.6); lean(8.75, 14.7, -9.5, 9.2, 8.2, 5.2); lean(5.7, 8.75, -6.1, 8.7, 8.3, 5.0);
 
   // ivy at both ends of the front, thinning as it climbs
-  if (m.level < 1) return; const fine = m.level > 1;
+  if (m.level === 0) return; const fine = m.level > 1;
   const ivy = (u, y, w, h, n, seed) => { for (let i = 0; i < (fine ? n : n / 9); i++) { const q = (k) => chance(seed + i * 1.37 + k * 31.7), t = q(1) ** 1.35, a = u + (q(2) - 0.5) * w * (1.1 - 0.55 * t) + 0.12 * Math.sin(t * 9 + seed), b = y + h * t, r = (fine ? 0.045 : 0.15) * (0.7 + 0.7 * q(3)), g = q(4) * 6.28, d = wall + 0.025 + 0.05 * q(5), P = (k, e) => [a + Math.cos(g + k) * r * e, d + 0.02 * (k % 2), b + Math.sin(g + k) * r * e]; m.mesh.blade([P(0, 1.2), P(1.6, 0.8), P(3.14, 0.7), P(4.7, 0.8)].map(([p, o, z]) => f.at(p, o, z)), [f.n[0] * 0.9, 0.4, f.n[1] * 0.9], IVY[i % 4], [1, 0.8, 0.6, 0.8].map((v) => v * (0.75 + 0.4 * q(6)))); } };
-  ivy(0.78, 4.9, 0.75, 4.5, 900, 3); ivy(1.5, 7.2, 0.7, 2.0, 170, 11); ivy(14.95, 6.4, 1.3, 3.0, 620, 19); ivy(12.55, 6.3, 0.35, 1.6, 90, 27);
+  if (m.level >= 1) for (const at of [[0.78, 4.9, 0.75, 4.5, 900, 3], [1.5, 7.2, 0.7, 2.0, 170, 11], [14.95, 6.4, 1.3, 3.0, 620, 19], [12.55, 6.3, 0.35, 1.6, 90, 27]]) ivy(...at);
   // the lane's wall: beach boulders laid on one another against a bank of earth, great rounded ones along the top, down to the gate in front of the porch, where a granite post stands. [u, o, ground]
   const line = [[5.1, 3.75, 5.1], [7, 3.8, 5.3], [9, 3.7, 5.5], [11, 3.45, 5.85], [12.5, 3.25, 6.1], [13.7, 3.0, 6.3], [14.5, 2.45, 6.45], [15.15, 1.85, 6.6], [15.75, 1.2, 6.75], [16.2, 0.45, 6.85]], P = (d) => { for (let k = 1; k < line.length; k++) { const [a, b] = [line[k - 1], line[k]], l = Math.hypot(b[0] - a[0], b[1] - a[1]); if (d <= l || k === line.length - 1) { const t = Math.min(1, d / l); return [...a.map((v, i) => v + (b[i] - v) * t), Math.atan2(f.t[1] * (b[0] - a[0]) + f.n[1] * (b[1] - a[1]), f.t[0] * (b[0] - a[0]) + f.n[0] * (b[1] - a[1])), [-(b[1] - a[1]) / l, (b[0] - a[0]) / l]]; } d -= l; } };
   const long = line.slice(1).reduce((t, b, i) => t + Math.hypot(b[0] - line[i][0], b[1] - line[i][1]), 0), high = 1.02;
@@ -146,7 +146,7 @@ function glenhope(m) {
   if (fine) for (const [row, y, size, tall] of [[0, 0.02, 0.6, 0.4], [1, 0.32, 0.48, 0.34], [2, 0.59, 0.42, 0.3], [3, 0.88, 0.62, 0.42]]) for (let d = 0.1 + 0.17 * (row % 2), i = 0; d < long; i++) {
     const q = chance(i * 3.7 + row * 17), l = size * (0.7 + 0.65 * q), [u, o, g, turn, n] = P(d + l / 2), back = 0.1 + 0.05 * row; cobble(m, f, u - n[0] * back, o - n[1] * back, g + y + 0.1 * (chance(i * 9.1 + row) - 0.5), [l * 1.1, row === 3 ? 0.5 : 0.42, tall * (0.9 + 0.4 * chance(i + row * 5))], turn + 0.2 * (q - 0.5), i * 5 + row, STONES[(i * 2 + row) % 5]); d += l * (row === 3 ? 1.06 : 0.95);
   }
-  m.box(f, 4.52, 4.76, 3.5, 3.74, 4.8, 6.7, STONES[0], { back: true });
+  if (m.level >= 1) m.box(f, 4.52, 4.76, 3.5, 3.74, 4.8, 6.7, STONES[0], { back: true });
   // the clipped hedge below the gate, grown up since the survey, on its line there
   clippedHedge(m.mesh, [[-1.7, 3.6, 5.1], [0.4, 3.55, 4.95], [1.9, 3.5, 4.65], [3.1, 3.45, 4.3]].map(([u, o, y]) => { const [x, , z] = f.at(u, o, 0); return [x, z, y]; }), { high: 2.35, wide: 1.3 }, m.level);
   if (gardens.glenhope) plant(m.mesh, gardens.glenhope, m.level);

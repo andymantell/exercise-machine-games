@@ -102,6 +102,15 @@ const PLANTS = {
     const n = Math.round((fine ? 70 : 9) * size * size), w = fine ? 0.022 : 0.075, looks = tint.map(flat);
     for (let i = 0; i < n; i++) { const u = 0.1 + 0.88 * rand(seed + i), a = i * 2.39996 + seed, e = Math.sqrt(1 - u * u) * size * 0.8, c = Math.cos(a), s = Math.sin(a), p = [x + c * e, y - 0.12 + u * size * 0.9, z + s * e]; for (const [ax, az] of fine ? [[c, s], [-s, c]] : [[-s, c]]) m.blade([[p[0] - ax * w, p[1], p[2] - az * w], [p[0] + ax * w, p[1], p[2] + az * w], [p[0], p[1] - w * 3.2, p[2]]], unit(c, 0.6, s), looks[i % 3], [1.05, 1.05, 0.8]); }
   },
+  // Hydrangea: a leafy bush under round heads of flower, pink going to violet on one plant (P1532). `size` as a bush's.
+  hydrangea(m, x, y, z, size, seed, fine) {
+    PLANTS.bush(m, x, y, z, size, seed, fine, [0x4f6a30, 0x5f7a3a, 0x43592a].map(flat));
+    const heads = Math.round((fine ? 34 : 9) * size * size), looks = [0xb0628a, 0x9a5c9c, 0xc07a94, 0x8468a8, 0xa8587c].map(flat);
+    for (let h = 0; h < heads; h++) {
+      const u = 0.15 + 0.82 * ((h + 0.5) / heads), a = h * 2.39996 + seed, e = Math.sqrt(1 - u * u) * size * 0.66, c = [x + Math.cos(a) * e, y + u * size * 0.76, z + Math.sin(a) * e], R = (fine ? 0.075 : 0.13) * (0.8 + 0.5 * rand(seed + h)), look = looks[Math.floor(rand(seed + h * 3) * 5)];
+      for (let k = 0, n = fine ? 26 : 5; k < n; k++) { const v = 1 - (1.5 * (k + 0.5)) / n, b = k * 2.39996, s = Math.sqrt(1 - v * v), d = [Math.cos(b) * s, v, Math.sin(b) * s], w = R * (fine ? 0.36 : 0.8), p = c.map((q, i) => q + d[i] * R), t = [-d[2], 0, d[0]], l = Math.hypot(...t) || 1, r = t.map((q) => (q / l) * w), o = [d[1] * r[2] - d[2] * r[1], d[2] * r[0] - d[0] * r[2], d[0] * r[1] - d[1] * r[0]]; m.blade([[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([g, i]) => p.map((q, j) => q + r[j] * g * 0.7 + o[j] * i * 0.7)), d, look, [0.75, 0.85, 1.1, 1]); }
+    }
+  },
   roses(m, x, y, z, size, seed, fine) { PLANTS.fuchsia(m, x, y, z, size, seed, fine, [0xc23a72, 0xe6b84a, 0xe9e4d8]); },
   // Montbretia: a tuft of narrow leaves with sprays of orange over it.
   montbretia(m, x, y, z, size, seed, fine) {
@@ -185,6 +194,15 @@ const PLANTS = {
 };
 
 const THINGS = {
+  // An old cabbage palm, forked, each head a great shock of leaves with the old ones hanging (P1532). `size` is its whole height; it forks along `turn`, the lower head that way.
+  cabbage(m, x, y, z, size, turn, fine) {
+    const bark = { layer: LAYER.rubble, color: lin(0x96897a) }, greens = [0x6c8038, 0x566b3a, 0x7d8a45, 0x47602f].map(flat), old = [0x9a8f4a, 0xa58a4c].map(flat), fork = y + size * 0.47;
+    m.bar([x, y - 0.2, z], [x + 0.03, fork, z], 0.13, bark, 8);
+    for (const [way, up] of [[-0.42, 0.79], [0.6, 0.735]]) {
+      const t = [x + Math.cos(turn) * way, y + size * up, z + Math.sin(turn) * way], n = fine ? 230 : 46; m.bar([x + 0.03, fork - 0.08, z], t, 0.095, bark, 7);
+      for (let i = 0; i < n; i++) { const k = i / n, q = rand(i * 1.3 + way * 40), low = k > 0.8; strap(m, t[0], t[1] - 0.25 * k, t[2], i * 2.4, { long: 0.95 + 0.4 * q, wide: fine ? 0.055 : 0.15, lean: 0.06 + 2.25 * k ** 1.15 + 0.15 * q, droop: low ? 0.22 : 0.2, look: low && q < 0.6 ? old[i % 2] : greens[i % 4], bits: fine ? 4 : 3 }); }
+    }
+  },
   // Dead leaves of a cabbage palm blown together flat on the ground, `size` metres across, a hand to a forearm long. fall: how far the ground drops for each metre along z.
   strawheap(m, x, y, z, size, fall, fine) {
     const looks = [0x8a7253, 0x6f573c, 0xa08a68, 0x5a4531].map(flat), n = Math.round((fine ? 90 : 16) * size * size) + (fine ? 9 : 2), seed = x * 3.1 + z * 7.7;
