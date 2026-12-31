@@ -25,6 +25,8 @@ ROADS = {"primary": 2.6, "tertiary": 2.4, "residential": 2.2, "unclassified": 1.
 st_marys = lambda x, z: x > -400 and z > -3700
 # St Martin's roads are one vehicle wide, of concrete, in every photograph of them from 1972 to 2019.
 st_martins = lambda x, z: x > 1000 and z < -4300
+# but some are narrower: a point on the lane, and half its width there. The lane below Churchtown Farm is 1.8 to 2.0 m of concrete between two walls 4 m apart (P1437, and the walls in the laser survey).
+NARROW = [((2849.5, -5573.9), 1.1)]
 cover = np.array(Image.open(f"{OUT}/cover.png"))
 town = [CLASSES.index(c) for c in ("paved", "garden")]
 traced = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "paths_traced.json")))["photos"]
@@ -64,7 +66,7 @@ for f in json.load(open(f"{WORK}/features.json"))["lines"]:
         rest = LineString(f["pts"]).difference(instead) if lane else LineString(f["pts"]).difference(roads.union(shown) if road == "track" else roads)
         for line in rest.geoms if isinstance(rest, MultiLineString) else [rest]:
             if line.length > 3:
-                rows.append([kind, float(tags["width"]) / 2 if tags.get("width", "").replace(".", "").isdigit() else 1.5 if lane else ROADS[road], line])
+                rows.append([kind, float(tags["width"]) / 2 if tags.get("width", "").replace(".", "").isdigit() else next((h for at, h in NARROW if line.distance(Point(at)) < 1.5), 1.5) if lane else ROADS[road], line])
     if tags.get("highway") not in HALF or "bridge" in tags or "tunnel" in tags:
         continue
     whole = LineString(f["pts"])

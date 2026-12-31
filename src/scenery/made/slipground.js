@@ -1,0 +1,47 @@
+// The ground round the Flying Boat houses at New Grimsby, Tresco: the brick terrace before the timber ones with its teak tables and planted boulders (P1563, P1331), the brick yards behind the
+// two terraces and the thicket with cabbage palms beyond them (P1210). Places are read off the photos on the survey's ground, in flyingboat.js's frame F. The plants are listed in tools/scenery/gardens.json.
+// Judged: each plant's own place within its bed, the bricks' pattern, where the paving ends under the plants.
+import { chance } from '../kit.js';
+import { plant } from '../garden.js';
+import { lin } from '../parts.js';
+import { LAYER } from '../textures.js';
+import { F, crag } from './flyingboat.js';
+import gardens from './gardens.gen.js';
+
+const of = (hex) => ({ layer: LAYER.concrete, color: lin(hex) }), BRICK = [0x5f4c45, 0x54433e, 0x66524a, 0x4d3f3b, 0x5f5049, 0x6c5a50].map(of), JOINT = of(0x453d38), TEAK = [0xa89d8c, 0x9a8f7f, 0xb0a593].map((h) => ({ layer: LAYER.boards, color: lin(h) })), CHAIR = -Math.PI / 2, POTTERY = of(0xb9b2a2), BLACK = of(0x26272a);
+const inside = (ring, u, o) => { let odd = false; for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) { const [a, p] = ring[i], [b, q] = ring[j]; if (p > o !== q > o && u < a + ((b - a) * (o - p)) / (q - p)) odd = !odd; } return odd; };
+
+// Paving within `ring` at height y: one flat sheet, with the bricks over it close to. The sheet's strips run along u, each as wide as the ring is there.
+function paving(m, ring, y, bare = []) {
+  const os = ring.map((p) => p[1]), us = ring.map((p) => p[0]), O0 = Math.min(...os), O1 = Math.max(...os), near = m.level > 2, step = m.level < 2 ? 1.5 : 0.5, D = 0.21, L = 0.42;
+  const spans = (o) => { const x = []; for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) { const [a, p] = ring[i], [b, q] = ring[j]; if (p > o !== q > o) x.push(a + ((b - a) * (o - p)) / (q - p)); } return x.sort((a, b) => a - b); };
+  for (let o = O0; o < O1 - 0.01; o += step) { const e = Math.min(O1, o + step), x = spans((o + e) / 2); for (let i = 1; i < x.length; i += 2) m.flat(F, [[x[i - 1], o, y], [x[i], o, y], [x[i], e, y], [x[i - 1], e, y]], [0, 0, 1], near ? JOINT : BRICK[0]); }
+  if (!near) return;
+  const U0 = Math.min(...us), U1 = Math.max(...us); for (let j = 0, o = O0; o < O1; j++, o += D) for (let i = 0, u = U0 - (j % 2) * (L / 2); u < U1; i++, u += L) {
+    const a = u + 0.006, b = u + L - 0.006, c = (a + b) / 2, d = o + D / 2; if (!inside(ring, a, d) || !inside(ring, b, d) || bare.some((r) => inside(r, c, d))) continue; // two bricks to a piece
+    m.flat(F, [[a, o + 0.006, y + 0.012], [b, o + 0.006, y + 0.012], [b, o + D - 0.006, y + 0.012], [a, o + D - 0.006, y + 0.012]], [0, 0, 1], BRICK[Math.floor(chance(i * 7.3 + j * 3.9 + U0) * BRICK.length)]);
+  }
+}
+const footprint = (T, s0, s1, d0, d1) => [[s0, d0], [s1, d0], [s1, d1], [s0, d1]].map(([s, d]) => [T.at[0] + s * Math.cos(T.th) + d * Math.sin(T.th), T.at[1] - d * Math.cos(T.th) + s * Math.sin(T.th)]);
+const set = (kind, u, o, y, size, turn = 0) => { const [x, , z] = F.at(u, o, 0); return [kind, x, z, y, size, turn]; };
+const SOUTH = Math.atan2(F.t[1], F.t[0]); // along the houses
+
+// The terrace of brick, from Colossus to Endeavour, along the top of the bank.
+export function terraceOfBrick(m) {
+  if (!m.level) return; if (m.level < 1) { plant(m.mesh, gardens.slippatio.filter((r) => r[0] === 'bush'), m.level); return; }
+  const y = 5.545, near = m.level > 2;
+  paving(m, [[8.3, 1.0], [48.6, 0.6], [48.4, -4.9], [43.4, -5.4], [43.0, -8.2], [37.2, -8.4], [36.4, -4.0], [24.8, -3.2], [24.4, -6.5], [21.6, -6.5], [15.8, -5.0], [9.4, -3.0], [8.3, -3.0]], y);
+  const tables = [[12.2, -0.75], [18.75, -2.3], [26.4, -1.0], [33.0, -2.0], [41.6, -4.1]];
+  if (m.level > 1) tables.forEach(([u, o], i) => { // of teak gone silver: a slatted top 1.8 by 0.9 m, chairs down both sides and at one end or both
+    const w = 0.92, d = 0.46, top = y + 0.73, n = near ? 9 : 1; for (let k = 0; k < n; k++) m.box(F, u - w, u + w, o - d + (2 * d * k) / n + (near ? 0.006 : 0), o - d + (2 * d * (k + 1)) / n - (near ? 0.006 : 0), top - 0.03, top, TEAK[k % 3], { under: true, back: true });
+    for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) m.box(F, u + a * (w - 0.1) - 0.035, u + a * (w - 0.1) + 0.035, o + b * (d - 0.08) - 0.035, o + b * (d - 0.08) + 0.035, y, top - 0.03, TEAK[1], { back: true }); m.box(F, u - w + 0.08, u + w - 0.08, o - d + 0.05, o + d - 0.05, top - 0.11, top - 0.03, TEAK[2], { back: true });
+    const chairs = [[-0.55, 0.78, 0], [0.55, 0.8, 0], [-0.5, -0.8, 2], [0.5, -0.76, 2], ...(i % 2 ? [[1.3, 0.05, 3]] : [[-1.28, 0, 1], [1.32, -0.05, 3]])]; plant(m.mesh, chairs.map(([a, b, q], k) => set('seat', u + a, o + b, y, 0.58, SOUTH + CHAIR + q * 1.5708 + 0.25 * (chance(i * 9 + k) - 0.5))), m.level, true);
+  });
+  // boulders with things planted among them, a pair to each two houses and at the ends of the terrace
+  const ROCKS = [[14.7, -0.5, 0.42, 6.1], [15.2, 0.1, 0.36, 5.9], [15.0, -1.1, 0.33, 5.95], [30.1, -1.0, 0.45, 6.15], [30.6, -0.4, 0.38, 5.95], [29.7, -0.4, 0.3, 5.9], [23.2, -2.9, 0.42, 6.2], [23.6, -2.2, 0.36, 5.95], [22.9, -1.7, 0.36, 5.9], [37.4, -2.4, 0.36, 5.95], [44.4, -1.0, 0.33, 5.9]];
+  if (m.level > 1) ROCKS.forEach(([u, o, r, top], n) => crag(m, F.at(u, o, 0), r, top, n + 300));
+  if (m.level > 1) { for (const u of [45.4, 46.3]) m.box(F, u - 0.32, u + 0.32, -3.55, -3.0, y, y + 0.45, POTTERY, { back: true }); for (const [u, o] of [[16.4, -2.9], [24.5, -4.6]]) { m.box(F, u - 0.3, u + 0.3, o - 0.25, o + 0.25, 6.1, 6.5, BLACK, { under: true, back: true }); for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) m.mesh.bar(F.at(u + a * 0.26, o + b * 0.2, y), F.at(u + a * 0.2, o + b * 0.17, 6.1), 0.018, BLACK, 4); } } // covered grills
+  plant(m.mesh, near || m.level > 1 ? gardens.slippatio : gardens.slippatio.filter((r) => r[0] === 'bush' && r[4] > 1.1), m.level);
+}
+// The yard behind each terrace of rendered houses.
+export function yardBehind(m, T, name, ring, wings) { if (!m.level) return; if (m.level < 1) { plant(m.mesh, gardens[name].filter((r) => r[0] === 'bush'), m.level); return; } paving(m, ring, T.at[0] < -30 ? 5.735 : 5.715, wings.map((w) => footprint(T, ...w))); plant(m.mesh, m.level > 1 ? gardens[name] : gardens[name].filter((r, i) => (r[0] === 'bush' && i % 2) || (r[0] === 'cordyline' && r[4] > 2.5)), m.level); }
