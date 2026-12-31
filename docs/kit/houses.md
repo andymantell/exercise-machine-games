@@ -61,7 +61,7 @@ Look here for the nearest thing to what your photograph shows, and open only tha
 ## Bryher
 
 - `bryher.js`
-- `theforge.js` has a way to lay rough granite that another old cottage could use: every stone is its own block, and each wears the face of one whole stone cut out of the scanned wall (`FACES`, `skin`), so it has real grain and no scanned joint runs across it. `clad` does the same for a chimney's blocks. Its stones were read off photographs into `theforge.gen.js`. Bracken is the plant `fern` in `garden.js`.
+- `theforge.js` has a way to lay rough granite that another old cottage could use: each stone wears the face of one whole stone cut out of the scanned wall (`FACES`, `skin`), so it has real grain and no scanned joint runs across it. `stone` takes either a box, whose corners it knocks off (`worn`), or an outline traced from a photograph (`TRACED` in `theforge.gen.js`), and the stone's own colour. `stack` builds a chimney of great blocks bedded in mortar, row by row; the gables' tops are smoothed over with mortar; `bank` lays bracken over a dark heart between a foot and a wall, so no frond is drawn where none is seen. Plants: `fern` and `bramble` in `garden.js`. Trees, lane and ground: `tools/scenery/own/theforge.json`.
 
 ## St Agnes
 
