@@ -131,8 +131,8 @@ export class Maker {
   lamp(f, u, o, y, look) { kit.lamp(this, f, u, o, y, look); }
 
   // A window standing up out of a roof, its face at o, with its own little roof running back `into` the slope: gabled when `peak`, else flat.
-  dormer(f, o, { u0, u1, y0, y1, peak = 0, into = 2.5, wide = 0.22, style = 2, look = LOOK.white, cheeks = look, cover = COVERS.slate, foot = 0.9, trim = look, lip = 0.12, over = 0.1, seams = false, ridge = null, ...more }) { // trim: the boards up its gable; lip, over: how far its roof stands out at the sides and before; seams: rolls in sheet lead
-    const a = u0 - wide, b = u1 + wide, m = (u0 + u1) / 2, y = y1 + 0.16;
+  dormer(f, o, { u0, u1, y0, y1, peak = 0, into = 2.5, wide = 0.22, style = 2, look = LOOK.white, cheeks = look, cover = COVERS.slate, foot = 0.9, trim = look, lip = 0.12, over = 0.1, seams = false, ridge = null, eave = 0.16, ...more }) { // eave: how far over the window's head its roof begins; below 0 the window runs up into the gable. trim: the boards up its gable; lip, over: how far its roof stands out at the sides and before; seams: rolls in sheet lead
+    const a = u0 - wide, b = u1 + wide, m = (u0 + u1) / 2, y = y1 + eave;
     this.wall(f, { u0: a, u1: b, o, y0: y0 - foot, top: peak ? [[a, y], [m, y + peak], [b, y]] : [[a, y], [b, y]], look, holes: [{ deep: 0.07, ...more, u0, u1, y0, y1, style }] });
     for (const [s, u] of [[-1, a], [1, b]]) this.flat(f, [[u, o, y0 - foot], [u, o - into, y0 - foot], [u, o - into, y], [u, o, y]], [s, 0, 0], cheeks);
     if (!peak) { this.box(f, a - 0.08, b + 0.08, o - into, o + 0.12, y - 0.02, y + 0.12, look, { under: true }); return; }

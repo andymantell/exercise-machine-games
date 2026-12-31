@@ -57,6 +57,8 @@ SIGNS = {
     "turks the": ("The", "milonga", 400, 1.0, 0.0, 0, 0.03),  # white on the hanging sign, a pen letter whose capitals curl (P1647, P262), as are the next two
     "turks": ("Turks", "milonga", 400, 0.95, 0.0, 0, 0.032),
     "turks head": ("Head", "milonga", 400, 0.95, 0.0, 0, 0.032),
+    "warleggan": ("WARLEGGAN", "tinos", 400, 1.0, 0.06, 0, 0),  # pale letters on small slates by the doors of Church Street's terrace (P1424), as is the next
+    "minalto": ("MINALTO", "tinos", 400, 1.0, 0.06, 0, 0),
     "grenofen": ("GRENOFEN", "tinos", 400, 1.0, 0.04, 0, 0),  # white, cut in a slate in the garden wall (P1517)
     "sandpiper": ("SANDPIPER", "cinzel", 700, 0.86, 0.0, 0, 0),  # in the shop window, a flared roman (P1123)
     "sandpiper wall": ("sandpiper", "uncial-antiqua", 400, 1.0, 0.06, 0, 0),  # pale blue round letters painted under it (P1123)

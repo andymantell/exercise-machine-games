@@ -15,7 +15,7 @@ Made by `node tools/kit/index.mjs` from the source. Do not edit. What each part 
 - `streetDoor(f, o, p)`
 - `breast(f, o, p)`
 - `lamp(f, u, o, y, look)`
-- `dormer(f, o, { u0, u1, y0, y1, peak = 0, into = 2.5, wide = 0.22, style = 2, look = white, cheeks = look, cover = COVERS.slate, foot = 0.9, trim = look, lip = 0.12, over = 0.1, seams = false, ridge = null, ...more })`: trim: the boards up its gable; lip, over: how far its roof stands out at the sides and before; seams: rolls in sheet lead
+- `dormer(f, o, { u0, u1, y0, y1, peak = 0, into = 2.5, wide = 0.22, style = 2, look = white, cheeks = look, cover = COVERS.slate, foot = 0.9, trim = look, lip = 0.12, over = 0.1, seams = false, ridge = null, eave = 0.16, ...more })`: eave: how far over the window's head its roof begins; below 0 the window runs up into the gable. trim: the boards up its gable; lip, over: how far its roof stands out at the sides and before; seams: rolls in sheet lead
 - `roof(f, { u0, u1, mid = 0, ridge, front, back, cover = COVERS.slate, eaves = 0.2, gutter = true, tiles = lichen, spout = black, hip = {} })`: hip: { left, right }: how far in from that end the ridge begins, where the roof falls to the end too
 - `parapet(f, { u, wide = 0.32, mid = 0, ridge, front, back, y0, look, rise = 0.24, band = 0, cope = coping, capped = lichen })`: band: only this much of its faces under the roof's line, where a wall with windows stands behind
 - `boxWindow(f, o, { u0, u1, y0, y1, deep = 0.42, peak = 0.85, into = 2.2, cover = COVERS.slate })`
@@ -59,7 +59,8 @@ Made by `node tools/kit/index.mjs` from the source. Do not edit. What each part 
 - `outset(plan, g)`
 - `moulding(f, plan, line, look)`
 - `dentils(f, plan, g, y0, y1, look, { pitch = 0.062, out = 0.022 } = {})`
-- `sashBay(f, o, { u0, u1, deep = 0.6, splay = 0.5, y0, y1, look = white, style = { split: [], grid: [2, 2] }, ends = style, post = 0.1, rail = 0.13, head = 0.3, foot = null, top = true, lead = LEAD, teeth = true })`
+- `castRail(f, { u0, u1, o = 0, foot, rail, gap = 0.155, look = black, ends = [true, true] })`
+- `sashBay(f, o, { u0, u1, deep = 0.6, splay = 0.5, y0, y1, look = white, style = { split: [], grid: [2, 2] }, ends = style, post = 0.1, rail = 0.13, head = 0.3, foot = null, top = true, cap = null, reeds = 0, lead = LEAD, teeth = true })`
 - `streetDoor(f, o, { u0, u1, y0, y1, pil = 0.33, out = 0.2, deep = 0.18, foot = y0 - 0.3, top, plinth = 0.46, look = white, paint: leaf, kind = 'panel', knocker = true })`
 - `tub(f, u, o, y, size = 0.42, look = CLAY[0])`
 - `faced(f, u0, u1, o, y0, y1, out, seed, look)`
@@ -102,6 +103,7 @@ Made by `node tools/kit/index.mjs` from the source. Do not edit. What each part 
 - `stonecrop`: (P1393)
 - `deadheath`: a cushion that has died back, grey-brown (P1517)
 - `leafy`: a small shrub under a coat of bright leaves
+- `bramble`: brambles: small dark leaves, a few of them new (P1707)
 - `petunias`: over a `bush` in a flower box (P1478)
 - `cloud`: leaves and flowers all through a ball `size` across its half, not only on its skin
 - `roundbush`: a dense round shrub kept in shape (P1522)
