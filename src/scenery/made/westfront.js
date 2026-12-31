@@ -174,7 +174,8 @@ function rendered(m) {
   const f1 = () => [0.45, 0.45].flatMap((u, i) => [{ u0: u, u1: u + 1.5, y0: i ? 6.6 : 9.15, y1: i ? 8.0 : 10.6, style: TRIPLE }]);
   block(m, [S, C, W, T, K], { y0: 0.4, top: 11.1, look: RENDER, sunk: 0.2, cope: cap, walls: [
     { holes: () => [w(0.79, 3.0, 8.97, 10.3), w(4.3, 6.5, 8.86, 10.3), w(1.27, 2.57, 6.47, 7.82, { split: [0.3, 0.7], grid: [1, 4] }), w(4.3, 6.5, 6.32, 7.76)] },
-    { holes: f1 }, {}, { look: STONE, holes: (s) => guess(s.long, 5.6, 1.4, [0.2, 3], 2) }] });
+    { holes: f1 }, {}, { look: STONE, holes: (s) => [...guess(s.long, 5.6, 1.4, [0.2], 2), ...[[4.75, 3.87], [1.74, 0.93]].map(([a, b]) => ({ u0: s.long - a, u1: s.long - b, y0: 8.8, y1: 10.14, style: { split: [], grid: [3, 4] }, make: 'sash' }))] }] });
+  const q = side(T, K); m.box(q.f, 0, q.long, -0.4, 0.065, 10.95, 11.8, STONE, { back: true }); m.box(q.f, -0.03, q.long + 0.03, -0.43, 0.12, 11.8, 11.93, cap, { back: true, under: true }); // its parapet to the street, and the two upper windows there (P1123)
   const s = side(S, C), a = 4.85, b = 6.05; for (const [y, z, c, d] of [[8.97, 10.3, 0.79, 3.0], [8.86, 10.3, 4.3, 6.5], [6.47, 7.82, 1.27, 2.57], [6.32, 7.76, 4.3, 6.5]]) if (m.level > 1) m.box(s.f, c - 0.06, d + 0.06, 0, 0.07, y - 0.09, y, LOOK.white, { under: true });
   m.box(s.f, 0, a, 0, 0.04, 0.8, 5.7, STONE); m.box(s.f, b, s.long, 0, 0.04, 0.8, 5.7, STONE); m.box(s.f, a, b, 0, 0.04, 0.8, 3.3, STONE); m.box(s.f, a, b, 0.0, 0.05, 3.3, 5.3, { layer: LAYER.boards, color: lin(0xb4c3c6) }); m.box(s.f, a - 0.1, b + 0.1, 0, 0.1, 5.3, 5.5, LOOK.tarred, { under: true });
   m.window(s.f, 0.05, { u0: 1.12, u1: 2.72, y0: 4.12, y1: 5.45, style: three }); m.window(s.f, 0.05, { u0: 4.02, u1: 4.44, y0: 4.52, y1: 5.2, style: 'one' }); // the stone facing stands in front of the wall

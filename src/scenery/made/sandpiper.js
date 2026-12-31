@@ -137,4 +137,22 @@ function street(m) {
   m.chimney(f, { u: 11.2, o: SPINE, y0: 11.8, y1: 13.45, l: 0.62, w: 0.95, look: of('rubble', 0x6b5f50), pots: 0, plain: true });
 }
 
-export const SANDPIPER = { 992434322: (mesh, level, b, Maker) => { const m = new Maker(mesh, level); harbour(m); street(m); } };
+// The street front was measured off its own photographs and comes out 0.25 m lower than the survey has the street; the back, measured off the harbour's, does not. So the front is lifted, the roof hinging on its ridge.
+function lift(mesh, from) {
+  const p = mesh.position, [ox, , oz] = B.at(0, 0, 0);
+  for (let i = from; i < p.length; i += 3) { const o = (p[i] - ox) * B.n[0] + (p[i + 2] - oz) * B.n[1]; p[i + 1] += 0.25 * Math.min(1, Math.max(0, (o - SPINE) / -SPINE)); }
+}
+
+// The pavement of worn flags and its granite kerb, before this house and the shop to the left (P1123). GROUND: the survey along it, at the wall and at the kerb.
+const GROUND = [[-10, 5.34, 5.5], [-6, 5.35, 5.46], [-3, 5.31, 5.38], [0, 5.19, 5.24], [3, 4.97, 5.08], [6, 4.79, 4.96], [9, 4.63, 4.82], [12, 4.48, 4.69], [15, 4.34, 4.56]], KERB = 2.5, FLAGS = [0x8d877c, 0x7f7a71, 0x989083, 0x857d70, 0x938d85].map((c) => of('concrete', c)), GRANITE = [0x9a958a, 0x8b867c, 0xa39d90].map((c) => of('concrete', c));
+function pavement(m) {
+  if (m.level <= 0.5) return; const f = B, near = m.level > 2, y = (u, o) => { const i = Math.min(GROUND.length - 1, Math.max(1, GROUND.findIndex(([a]) => a >= u))), [a, p, q] = GROUND[i - 1], [b, r, s] = GROUND[i], t = (u - a) / (b - a), wall = p + (r - p) * t, edge = q + (s - q) * t; return wall + ((edge - wall) * o) / KERB + 0.05; };
+  const flag = (a, b, p, q, up, look) => m.flat(f, [[a, p, y(a, p) + up], [b, p, y(b, p) + up], [b, q, y(b, q) + up], [a, q, y(a, q) + up]], [0, 0, 1], look), JOINTS = of('concrete', 0x5f5a50);
+  for (let i = 1; i < GROUND.length; i++) { const a = GROUND[i - 1][0], b = GROUND[i][0]; flag(a, b, 0, KERB - 0.02, near ? -0.012 : 0, near ? JOINTS : FLAGS[1]); if (m.level > 1) m.flat(f, [[a, KERB, y(a, KERB) - 0.3], [b, KERB, y(b, KERB) - 0.3], [b, KERB, y(b, KERB)], [a, KERB, y(a, KERB)]], [0, 1, 0], GRANITE[i % 3]); }
+  if (near) {
+    let o = 0.01; for (let r = 0; o < KERB - 0.3; r++) { const w = Math.min([0.62, 0.48, 0.55, 0.7][r % 4], KERB - 0.24 - o), end = KERB - 0.24 - o - w < 0.25 ? KERB - 0.24 : o + w; for (let u = -10 - 0.5 * chance(r * 3.3), k = 0; u < 15; k++) { const l = 0.45 + 0.75 * chance(r * 17 + k * 2.9), a = Math.max(-10, u), b = Math.min(15, u + l), t = 0.86 + 0.26 * chance(r * 5 + k * 1.7), look = FLAGS[Math.floor(chance(r * 11 + k * 7) * 5)]; if (b - a > 0.08) block(m, f, a + 0.006, b - 0.006, o, end - 0.01, -0.03, 0.006 * chance(r * 9 + k), { ...look, color: look.color.map((c) => c * t) }, { c: 0.007, way: ([p, q, s]) => [p, q, y(p, q) + s] }); u += l; } o = end; }
+    for (let u = -10, k = 0; u < 15; k++) { const b = Math.min(15, u + 0.7 + 0.7 * chance(k * 3.1)); block(m, f, u + 0.005, b - 0.005, KERB - 0.24, KERB + 0.006 * chance(k), -0.3, 0.004, GRANITE[k % 3], { c: 0.018, way: ([p, q, s]) => [p, q, y(p, q) + s] }); u = b; }
+  }
+}
+
+export const SANDPIPER = { 992434322: (mesh, level, b, Maker) => { const m = new Maker(mesh, level); harbour(m); const from = mesh.position.length; street(m); lift(mesh, from); pavement(m); } };
