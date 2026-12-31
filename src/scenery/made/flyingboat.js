@@ -10,6 +10,8 @@ import { Frame, LOOK, lin } from '../parts.js';
 import { LAYER } from '../textures.js';
 
 export const F = new Frame(-1067.6, -4967.04, -0.3293, 0.9442);
+// The tower's own corner and turn. First set too far to the sea by 1.8 m, from cameras tied to nothing on land; the height survey and five photos together put it here.
+const H = (() => { const [x, , z] = F.at(-0.353, -1.818, 0), c = Math.cos(0.009), s = -Math.sin(0.009); return new Frame(x, z, F.t[0] * c + F.n[0] * s, F.t[1] * c + F.n[1] * s); })();
 const of = (layer, hex) => ({ layer: LAYER[layer], color: lin(hex) }), gloss = (hex) => ({ ...PAINTS.white, color: lin(hex) });
 const YELLOW = of('render', 0xddb068), CREAM = of('render', 0xdcd2b4), STONE = of('rubble', 0xab9674), MORTAR = of('concrete', 0xb0a386), CAP = of('slate', 0x7c7d78), BLUE = gloss(0xa6c9da), DOORS = gloss(0x6fa3bd), WHITE = gloss(0xf1f0ea), BLACK = gloss(0x232427), LEAD = of('render', 0x9aa0a4);
 const OAK = of('boards', 0xb29c7c), GREYED = of('boards', 0x8f8674), TERRACOTTA = of('render', 0xa8623f), CLAY = gloss(0xa85a38), DARK = of('concrete', 0x3a342b), EARTH = of('concrete', 0x66753a);
@@ -31,7 +33,7 @@ function bars(m, line, y0, y1, look, gap = 0.11) {
 }
 
 function tower(m) {
-  const f = F, W = 7.46, D = 5.6, FOOT = 4.7, BASE = 7.65, fine = m.level > 1, N = f.across(0, 0, -1), S = f.across(W, 0, 1), E = f.back(0, -D), top = 13;
+  const f = H, W = 7.46, D = 5.6, FOOT = 4.7, BASE = 7.65, fine = m.level > 1, N = f.across(0, 0, -1), S = f.across(W, 0, 1), E = f.back(0, -D), top = 13;
   // its base of granite, the house's own wall above that
   const stones = (g, u0, u1, holes, more, o = 0, head = BASE) => { if (m.level > 2) ashlar(m, g, { u0, u1, o, y0: FOOT, top: [[u0, head], [u1, head]], holes }, { look: STONE, mortar: MORTAR, tones: GRANITE, high: [0.13, 0.3], long: [0.16, 0.6], rag: 0.06, joint: 0.012, vary: 0.25, skin: LAYER.concrete, ...more }); else m.wall(g, { u0, u1, o, y0: FOOT, top: [[u0, head], [u1, head]], look: STONE, holes }); };
   stones(f, 0, W, [french(1.04, 3.05, 5.5, 7.35), french(4.48, 6.48, 5.5, 7.35)], { seed: 3 });
@@ -72,7 +74,7 @@ function tower(m) {
 }
 
 function wing(m) {
-  const w = F.across(0.92, 0, -1), A = -15.35, B = -5.58, BACK = -5.98, MID = -3.03, FOOT = 4.7, EAVE = 10.32, RIDGE = 12.42, G = w.across(A, 0, -1), S = w.back(0, 0), fine = m.level > 1;
+  const w = H.across(0.92, 0, -1), A = -15.35, B = -5.58, BACK = -5.98, MID = -3.03, FOOT = 4.7, EAVE = 10.32, RIDGE = 12.42, G = w.across(A, 0, -1), S = w.back(0, 0), fine = m.level > 1;
   m.wall(w, { u0: A, u1: B, y0: FOOT, top: [[A, EAVE], [B, EAVE]], look: CREAM, holes: [sash(-11.0, -10.38, 8.66, 10.05), sash(-8.1, -7.25, 8.6, 10.1), { u0: -8.9, u1: -6.5, y0: 6.6, y1: 7.6, style: 3, make: 'casement', paint: DOORS, deep: 0.1, ajar: false }, { u0: -11.4, u1: -10.5, y0: 5.27, y1: 7.3, style: 'door', leaf: 'half', paint: DOORS, sill: false, deep: 0.1 }] });
   m.wall(S, { u0: -B, u1: -A, o: -BACK, y0: FOOT, top: [[-B, EAVE], [-A, EAVE]], look: CREAM, holes: [sash(7.2, 8.0, 8.6, 9.9), sash(11.2, 12.0, 8.6, 9.9)] });
   m.wall(G, { u0: BACK, u1: 0, y0: FOOT, top: [[BACK, EAVE], [MID, RIDGE], [0, EAVE]], look: CREAM, holes: [sash(-2.45, -1.54, 8.82, 9.96)] });
@@ -85,7 +87,7 @@ function wing(m) {
 }
 
 // The wall of split trunks along the beach: [u, o] of its face, and the head of it. Flights of steps go down through it to the sand.
-export const LINE = [[-2.2, 8.2, 3.92], [6, 8.3, 3.8], [30, 8.3, 3.7], [36, 9.3, 3.68], [42, 9.4, 3.68], [48, 9.9, 3.66], [54, 10.2, 3.66], [61, 10.2, 3.66]], STEPS = [[15.75, 16.95], [30.6, 31.8], [44.7, 45.9]];
+export const LINE = [[-2.2, 7.5, 3.95], [6, 7.6, 3.85], [30, 7.5, 3.75], [36, 8.4, 3.7], [42, 8.5, 3.7], [48, 9.0, 3.68], [54, 9.4, 3.66], [61, 9.4, 3.66]], STEPS = [[15.75, 16.95], [30.6, 31.8], [44.7, 45.9]];
 const along = (u) => { let i = 1; while (i < LINE.length - 1 && u > LINE[i][0]) i++; const [a, b] = [LINE[i - 1], LINE[i]], t = (u - a[0]) / (b[0] - a[0]); return [a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]; };
 const SAND = 2.45;
 function trunks(m) {
@@ -117,7 +119,7 @@ function trunks(m) {
 
 // A block of granite as it was split: a ball cut by some eight planes, so that it has faces and worn corners. r: half its width; it goes down into the ground below its top.
 const SPLIT = [0xb8a17e, 0xa99270, 0xc3ae8c, 0x9f8a69, 0xb39a78, 0xada189].map(lin);
-function crag(m, [x, , z], r, top, n) {
+export function crag(m, [x, , z], r, top, n) {
   const R = (i) => chance(n * 7.13 + i * 3.77), near = m.level > 2, A = near ? 14 : m.level > 1 ? 7 : 5, B = near ? 8 : m.level > 1 ? 3 : 2, turn = R(1) * 6.28, high = r * (0.72 + 0.3 * R(2)), y = top - high, tone = SPLIT[Math.floor(R(3) * SPLIT.length)];
   const cuts = [[0, 1, 0.92], [Math.PI, 1, 0.92], [Math.PI / 2, 1, 0.75], [-Math.PI / 2, 1, 0.78]].map(([a, , d], i) => { const t = a + turn + (R(i + 10) - 0.5) * 1.1, e = (R(i + 20) - 0.3) * 0.8; return [Math.cos(t) * Math.cos(e), Math.sin(e), Math.sin(t) * Math.cos(e), d * (0.9 + 0.2 * R(i + 30))]; });
   cuts.push([0.22 * (R(40) - 0.5), 1, 0.22 * (R(41) - 0.5), 0.9]); for (let i = 0; i < 4; i++) { const t = R(50 + i) * 6.28; cuts.push([Math.cos(t) * 0.75, 0.66, Math.sin(t) * 0.75, 0.98 + 0.14 * R(60 + i)]); }
@@ -135,7 +137,7 @@ function rocks(m) {
     u -= r * 1.75;
   }
   if (few === 1) for (let o = 4.2, n = 0; o > -5.2; n++) { const r = 0.34 + 0.2 * chance(n + 90); heap.push([-1.05 + 0.25 * chance(n + 70), o, r, (o > 0 ? 4.95 - o * 0.03 : 5.2) + 0.2 * chance(n + 50)]); if (n % 2) heap.push([-0.45, o + 0.2, r, 5.45]); o -= r * 1.7; }
-  heap.forEach(([u, o, r, top], n) => crag(m, F.at(u, o, 0), r, top, n));
+  heap.forEach(([u, o, r, top], n) => crag(m, F.at(u, u < -8.5 ? o - 1.3 : o, 0), r, top, n)); // the survey has the beach's head 1.3 m further in than the photos were first read
 }
 
 // The yard's bricks, laid across it, in a border of concrete: over the bed that quays.js draws.
@@ -174,7 +176,7 @@ function growth(m) {
     }
   };
   const toe = (u) => along(u)[0] - 0.12, crest = () => 1.35, runs = [-0.95, ...STEPS.flatMap(([a, b]) => [a - 0.12, b + 0.12]), 61]; for (let r = 0; r < runs.length; r += 2) patch(runs[r], runs[r + 1], crest, toe);
-  patch(-44, -9.1, () => -4.8, (u) => 3.5 + Math.max(0, -u - 20) * 0.06);
+  patch(-44, -9.1, () => -4.8, (u) => 2.3 + Math.max(0, -u - 20) * 0.06);
 }
 
 // The slip's own surface close to, over the flat bed quays.js draws (Andy, 2026-12-31: "looks a bit smooth?"): the ridges of the board it was tamped with, across it from edge to edge; the face worn off in
@@ -219,7 +221,7 @@ function wear(m) {
 
 // A dark fin of a sculpture on a pale block, on the bank north of the slip, its point leaning to the sea.
 function fin(m) {
-  const f = F, u = -12.6, o = -1.6, y = 6.0, BRONZE = gloss(0x34383a), n = m.level > 2 ? 14 : 5; m.box(f, u - 0.42, u + 0.42, o - 0.35, o + 0.35, y - 0.6, y + 0.22, of('concrete', 0xb9b2a2), { back: true });
+  const f = F, u = -12.5, o = -3.2, y = 6.0, BRONZE = gloss(0x34383a), n = m.level > 2 ? 14 : 5; m.box(f, u - 0.42, u + 0.42, o - 0.35, o + 0.35, y - 0.6, y + 0.22, of('concrete', 0xb9b2a2), { back: true });
   if (m.level < 1) return; const ring = (k) => { const t = k / n, w = 0.4 * Math.sin(Math.PI * Math.min(1, 0.12 + t * 0.88) ** 1.35) + 0.012, d = 0.1 * (1 - t) + 0.012, c = -0.1 + 0.42 * t * t, h = y + 0.22 + 1.75 * t; return [[u, o + c - w, h], [u - d, o + c, h], [u, o + c + w, h], [u + d, o + c, h]]; };
   for (let k = 0; k < n; k++) { const a = ring(k), b = ring(k + 1); for (let i = 0; i < 4; i++) { const j = (i + 1) % 4; m.flat(f, [a[i], a[j], b[j], b[i]], [i === 0 || i === 1 ? -1 : 1, i === 0 || i === 3 ? -0.3 : 0.3, 0], BRONZE); } }
 }
