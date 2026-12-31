@@ -72,9 +72,9 @@ export function fitBlocks(h, x0, z0, beds = null, loose = null) {
     }
   };
   // Crags and carns: where the rock stands up steeply the survey's metres are too coarse to follow, so big blocks are stacked, the highest first, each set at
-  // the height the rock has under most of it. What sticks out over a lower neighbour makes the ledges and overhangs.
+  // the height the rock has under most of it (a bank of earth behind a stone does not make a crag of it). What sticks out over a lower neighbour makes the ledges and overhangs.
   const crag = new Uint8Array(N * N), tops = [];
-  for (let j = 2; j < N - 2; j++) for (let i = 2; i < N - 2; i++) { const k = j * N + i; if (!stony[k] || h[k] <= 0.8) continue; let lo = Infinity, hi = -Infinity; for (let b = -2; b <= 2; b++) for (let a = -2; a <= 2; a++) { const y = h[k + b * N + a]; if (y < lo) lo = y; if (y > hi) hi = y; } if (hi - lo > 1.9) { crag[k] = 1; tops.push(k); } }
+  for (let j = 2; j < N - 2; j++) for (let i = 2; i < N - 2; i++) { const k = j * N + i; if (!stony[k] || h[k] <= 0.8) continue; let lo = Infinity, hi = -Infinity; for (let b = -2; b <= 2; b++) for (let a = -2; a <= 2; a++) { const n = k + b * N + a, y = h[n]; if (y < lo) lo = y; if (y > hi && stony[n]) hi = y; } if (hi - lo > 1.9) { crag[k] = 1; tops.push(k); } }
   tops.sort((p, q) => h[q] - h[p]);
   // Great single boulders on the shore: a knob that drops away on every side and is no longer one way than twice the other is one stone, not courses.
   for (const k of tops) {
@@ -126,6 +126,13 @@ export function fitBlocks(h, x0, z0, beds = null, loose = null) {
     }
     for (const n of cells) { const i = (n % N) - SPARE, j = ((n / N) | 0) - SPARE; if (i < 0 || j < 0 || i >= SIDE || j >= SIDE) continue; for (let q = 0; q < S * S; q++) taken[(j * S + ((q / S) | 0)) * M + i * S + (q % S)] = 1; }
   }
+  // Whether the ground runs on, gently, past the edges of a block laid there: the mean height of what is under it against that of the ring round it, which a slope does not change.
+  const level = (x, z, a, b, c, s) => {
+    let on = 0, n = 0, by = 0, lo = Infinity, hi = -Infinity; const y = (p, q) => at(x + c * p - s * q, z + s * p + c * q);
+    for (let i = -3; i <= 3; i++) for (let j = -3; j <= 3; j++) { on += y((i / 3.5) * a, (j / 3.5) * b); n++; }
+    for (let i = 0; i < 16; i++) { const w = (i / 16) * TAU, v = y(Math.cos(w) * (a * 1.15 + 0.8), Math.sin(w) * (b * 1.15 + 0.8)); by += v; lo = Math.min(lo, v); hi = Math.max(hi, v); }
+    return on / n - by / 16 < 0.25 && hi - lo < 0.5 * 2 * (a + 1);
+  };
   for (const k of tops) {
     const x = (k % N) - SPARE + rnd(), z = ((k / N) | 0) - SPARE + rnd(), r1 = rnd(), r2 = rnd(), sea = clamp((6 - h[k]) / 4, 0, 1), carn = alone(k % N, (k / N) | 0) * (1 - sea); if (x < 0 || z < 0 || x >= SIDE || z >= SIDE || isTaken(x, z)) continue;
     let gx = (at(x + 2.5, z) - at(x - 2.5, z)) / 5, gz = (at(x, z + 2.5) - at(x, z - 2.5)) / 5; const g = Math.hypot(gx, gz), m = Math.min(g, r2 < 0.4 ? 0.12 : 0.2 + 0.35 * r2) / Math.max(g, 1e-6) * (1 - 0.6 * carn); gx *= m; gz *= m;
@@ -141,6 +148,7 @@ export function fitBlocks(h, x0, z0, beds = null, loose = null) {
       }
       if (best.good < 13 || best.free < (size > 0.5 ? 9 : 11)) { if (size > 0.5) continue; break; } // they may run into each other, as one rock with joints in it; what is left shows the core
       const { cx, cz, top } = best; let foot = Infinity;
+      if (top < 4.5 && a > 1.3 && level(cx, cz, a, b, c, s)) continue; // a bed of stones by a boulder: too big for one of them
       for (let i = 0; i < 12; i++) { const w = (i / 12) * TAU, e = Math.cos(w) * (a + 0.7), f = Math.sin(w) * (b + 0.7); foot = Math.min(foot, at(cx + c * e - s * f, cz + s * e + c * f)); }
       const up = (1 - sea) * Math.min(1, b); emit(cx, cz, top + (rnd() - 0.45) * 0.7 * up, a, b, Math.max(foot, top - 7), turn, gx + (rnd() - 0.5) * 0.35 * up, gz + (rnd() - 0.5) * 0.35 * up, (sea > 0.3 ? 0.12 : 0.2) + 0.25 * rnd() + carn * (0.25 + 0.2 * rnd()), 1.2 + 2.4 * rnd() * rnd() + 0.5 * carn);
       for (let p = -a * 0.93; p < a * 0.93; p += 0.4) for (let q = -b * 0.93; q < b * 0.93; q += 0.4) { const px = cx + c * p - s * q, pz = cz + s * p + c * q; if (px >= 0 && pz >= 0 && px < SIDE && pz < SIDE && at(px, pz) > top - 1.5) taken[((pz * S) | 0) * M + ((px * S) | 0)] = 1; }
@@ -176,6 +184,14 @@ export function fitBlocks(h, x0, z0, beds = null, loose = null) {
       e[q] += step; any = true;
     } }
     const a = (e[0] + e[1]) / 2, b = (e[2] + e[3]) / 2, ma = (e[0] - e[1]) / 2, mb = (e[2] - e[3]) / 2, cx = x + c * ma - s * mb, cz = z + s * ma + c * mb;
+    // Low down, a wide even slope is more often a bed of stones in sand than one rock: the survey is smooth over real slabs, and they stand out of what is round them.
+    if (low > 0.4 && g < 0.5 && Math.max(a, b) > 1.2) {
+      let sum = 0, n = 0, flush = 0, m = 0; const off = (p, q) => { const px = cx + c * p - s * q, pz = cz + s * p + c * q; return at(px, pz) - y - gx * (px - x) - gz * (pz - z); }, all = [];
+      for (let p = -a + 0.5; p <= a - 0.4; p += 1) for (let q = -b + 0.5; q <= b - 0.4; q += 1) { const d = off(p, q); all.push(d); sum += d; n++; }
+      const mean = sum / n, rough = Math.sqrt(all.reduce((t, d) => t + (d - mean) ** 2, 0) / n);
+      for (let i = 0; i < 16; i++) { const w = (i / 16) * TAU, t = 1 / Math.max(Math.abs(Math.cos(w)), Math.abs(Math.sin(w))); m++; if (off(Math.cos(w) * t * (a + 1), Math.sin(w) * t * (b + 1)) - mean > -0.12) flush++; }
+      if (rough > 0.06 || flush > m * 0.7) continue;
+    }
     let sum = 0, n = 0, foot = Infinity;
     for (let i = -2; i <= 2; i++) for (let j = -2; j <= 2; j++) {
       const p = (i / 2) * a, q = (j / 2) * b, px = cx + c * p - s * q, pz = cz + s * p + c * q;

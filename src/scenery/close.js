@@ -8,6 +8,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { SKY_GLSL } from '../sea/sky.js';
 import RESTS from './made/rests.gen.js';
+import EARTHCLIFFS from './made/earthcliffs.gen.js';
 
 // name, where its origin stands (the stern of a boat, a gable of the hut), where it points from +x towards +z. y: its ground, when that is levelled or known from the 1 m survey,
 // with rise and lean, how much it climbs forward and to its right (m a metre); else it is laid on the land as known when the game starts, 8 m cells, which only suits level places. since: the first year it could be there. pale: the share of light the ground round it sends back, where that is sand or concrete.
@@ -45,8 +46,8 @@ const BEACHED = [
   ['lasersail', 1959.5, -5943.4, -1.3, 4.23], ['laserlaid', 2019.3, -5947.6, 1.62, 4.23], ['board', 2015.6, -5948.1, -1.5, 3.4, 0xe9e6dc], ['furled', 2011.2, -5949.7, 1.5, 3.4, 0x7a3a94], ['furled', 2004.0, -5946.9, 1.72, 3.4, 0xb9d4e6], ['board', 2006.0, -5948.8, 1.45, 3.4, 0x2f9fc8], ['furled', 2000.0, -5950.5, 1.6, 3.4, 0x3f9fd8], ['furled', 1997.5, -5949.2, 1.5, 3.4, 0xc42a2c], ['laserlaid', 1993.0, -5949.0, 1.66, 4.23], ['furled', 1988.5, -5951.2, 1.55, 3.4, 0xd8402e], ['board', 1969.0, -5947.3, 1.7, 3.4, 0x3a6ea5], ['laserlaid', 1965.0, -5945.8, 1.5, 4.23], ['furled', 1961.0, -5946.2, 1.6, 3.4, 0xd9d4c4], ['furled', 1956.0, -5948.5, 1.48, 3.4, 0x2f69ad],
 ];
 const BESIDE = [[0xe2391f, 2014.1, -5948.7, 1.7], [0x2f69ad, 2009.7, -5949.7, 1.52], [0x58b83a, 2008.4, -5950.9, 1.35], [0xf0a81c, 2002.0, -5950.7, 1.63], [0xf0a81c, 1996.2, -5952.4, 1.5], [0xf0bd1c, 2000.8, -5949.0, 1.68], [0xee7a28, 1994.6, -5953.0, 1.4], [0x8cc6ea, 1972.5, -5946.8, 1.58], [0xf4f4f0, 1970.8, -5945.0, 1.72], [0xf0bd1c, 1952.0, -5948.3, 1.5], [0xee5a28, 1950.8, -5949.9, 1.55]];
-// The orange earth cliff at the beach's east end, in lengths of 10 m along the edge in the laser survey: the foot of each, which way it runs, its ground.
-const CLIFF = [[2151.2, -5886.1, -2.356, 4.58], [2157.0, -5879.8, -2.338, 4.32], [2162.8, -5873.6, -1.925, 4.15], [2165.0, -5865.1, -1.7, 3.58], [2162.6, -5856.4, -1.566, 3.78], [2164.7, -5847.9, -1.595, 3.77], [2164.7, -5839.3, -1.617, 3.66], [2163.3, -5830.3, -1.752, 3.37], [2167.8, -5822.4, -1.905, 3.1], [2169.5, -5813.8, -1.933, 2.86]];
+// Low cliffs of orange earth, unbroken along the edges that tools/scilly/earth.py finds in the laser survey: lengths of 10 m, lapped, each bent along the edge and drawn up to its height there (bend).
+const LAP = 7.6, CLIFF = Object.values(EARTHCLIFFS).flatMap((line) => { const n = Math.ceil((line.length - 9) / LAP); return Array.from({ length: n + 1 }, (_, i) => { const from = 4.5 + ((line.length - 10) * i) / n, [x, z, y] = line[Math.round(from)]; return { name: i % 2 ? 'earthcliff2' : 'earthcliff', x, z, turn: 0, y, bend: { line, from, high: 3.9 } }; }); });
 // Boats laid up along the hedge at the end of the cricket field by Par Beach, in the order P807 (2012) has them, on the grass with their bows to the field, two under green netting at the near end left out; the yellow one by the north wall and the one beyond the pavilion are off the aerial photograph P54 (2016): name, the stern of each, which way it points, its length, its paint or its cover's, how far it is chocked up, its size.
 const PARKED = [['cloaked', 3034.68, -5308.30, -0.62, 6.2, 0x7ba4d8, -0.1, 1.5], ['cloaked', 3033.41, -5310.29, -0.68, 6.4, 0x1f5fd0, -0.1, 1.62], ['laidpilothouse', 3032.15, -5313.73, -0.5, 4.9, 0xf0efe9, 0.25, 0.8], ['trailer', 3030.61, -5316.80, -0.55, 4.2], ['laidcuddy', 3030.02, -5320.75, -0.5, 5.2, 0x1c2740, 0.35, 1.15],
   ['cloaked', 3024.00, -5328.32, -0.35, 3.4, 0x6f7f92, 0, 0.8], ['clinker', 3066.7, -5377.9, -0.44, 3.5, undefined, 0, 0.72], ['cloaked', 3003.3, -5357.6, -0.8, 5.5, 0x1f8ae0, 0, 1.28]];
@@ -139,7 +140,7 @@ export const PLACES = [
   ...TENDERS.map(([x, z, turn]) => ({ name: 'tender', turn, long: 3, pale: 0.35, x: x - Math.cos(turn) * 1.5, z: z - Math.sin(turn) * 1.5 })),
   ...[...LAID, ...PARKED].map(([name, x, z, turn, long, dye, up, size]) => ({ name, x, z, turn, long, dye, pale: 0.35, ...(name === 'drawnpunt' ? { size: long / 4.25 } : {}), ...(size && { up, size }) })),
   ...BEACHED.map(([name, x, z, turn, long, dye]) => ({ name, turn, long, dye, pale: 0.35, x: x - Math.cos(turn) * long / 2, z: z - Math.sin(turn) * long / 2 })),
-  ...CLIFF.map(([x, z, turn, y], i) => ({ name: i % 2 ? 'earthcliff2' : 'earthcliff', x, z, turn, y })),
+  ...CLIFF,
   { name: 'lumber', x: 1951.0, z: -6026.4, turn: 1.2 }, { name: 'groundsheet', x: 1954.6, z: -6034.1, turn: 0.5, size: 1.35 }, { name: 'kayak', tint: 0x4f8fd8, x: 1966.0, z: -6030.2, turn: 0.4, long: 3.4 },
   { name: 'trough', x: 1947.4, z: -6035.3, turn: 1.9, size: 0.55, tint: 0x2f9a74, pale: 0.9 }, { name: 'buoy', x: 1946.7, z: -6037.1, turn: 0.4, size: 0.5, tint: 0xff5a1e, pale: 1 }, { name: 'can', x: 1945.5, z: -6036.2, turn: 0.9, size: 0.6, tint: 0xd8342a, pale: 0.9 }, { name: 'can', x: 1946.5, z: -6035.6, turn: 2.1, size: 0.6, tint: 0x2f9a4a, pale: 0.9 }, { name: 'coil', x: 1946.8, z: -6034.4, turn: 0.2, size: 1.1 },
   { name: 'kayak', tint: 0x35b4e0, x: 1467.0, z: -6155.6, turn: 1.925, long: 3.4, over: 0.43, pale: 0.35 }, { name: 'kayak', tint: 0x1c5fc6, x: 1468.0, z: -6155.0, turn: 2.05, long: 3.4, over: 0.43, pale: 0.35 }, // laid upside down on the turf above Lower Town Quay (P297)
@@ -211,6 +212,26 @@ export function lay({ x, z, turn, y, long, flat, end = 0, up: lift = 0, size = 1
   at.y += lift; return new THREE.Matrix4().makeBasis(u, up, v).setPosition(at).scale(new THREE.Vector3(size, size, size));
 }
 
+// A straight length of something bent along a line on the ground, [x, z, foot, top] a metre apart with the sea on its right hand. The model runs along x with its back to +z; its height,
+// `high`, is drawn out to reach from the foot to the top. The middle of it is `from` metres along. What comes back stands about x, y, z.
+export function bend(scene, { x, y, z, bend: { line, from, high } }) {
+  const to = new THREE.Group(), p = new THREE.Vector3(), n = new THREE.Vector3(), turned = new THREE.Matrix3(), last = line.length - 1;
+  const at = (s) => { const i = Math.min(last - 1, Math.max(0, Math.floor(s))), t = s - i, a = line[i], b = line[i + 1]; return a.map((v, k) => v + (b[k] - v) * (k < 2 ? t : Math.min(1, Math.max(0, t)))); }; // it goes straight on past an end
+  scene.updateMatrixWorld(true);
+  scene.traverse((o) => {
+    if (!o.isMesh) return;
+    const g = o.geometry.clone(), P = g.attributes.position, M = g.attributes.normal, pos = new Float32Array(P.count * 3), nor = new Float32Array(P.count * 3); turned.getNormalMatrix(o.matrixWorld);
+    for (let i = 0; i < P.count; i++) {
+      p.fromBufferAttribute(P, i).applyMatrix4(o.matrixWorld); const s = from - p.x, [cx, cz, foot, top] = at(s), a = at(s - 0.6), b = at(s + 0.6), l = Math.hypot(b[0] - a[0], b[1] - a[1]), dx = (b[0] - a[0]) / l, dz = (b[1] - a[1]) / l, tall = (top - foot) / high;
+      pos[i * 3] = cx + dz * p.z - x; pos[i * 3 + 1] = foot + (p.y > 0 ? p.y * tall : p.y) - y; pos[i * 3 + 2] = cz - dx * p.z - z;
+      if (M) { n.fromBufferAttribute(M, i).applyMatrix3(turned); n.y /= tall; n.normalize(); nor[i * 3] = -dx * n.x + dz * n.z; nor[i * 3 + 1] = n.y; nor[i * 3 + 2] = -dz * n.x - dx * n.z; }
+    }
+    g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); if (M) g.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); g.deleteAttribute('tangent'); g.computeBoundingBox(); g.computeBoundingSphere();
+    const m = new THREE.Mesh(g, o.material); m.castShadow = o.castShadow; m.receiveShadow = o.receiveShadow; to.add(m);
+  });
+  return to;
+}
+
 export const restKey = (p) => `${p.name} ${p.x.toFixed(2)} ${p.z.toFixed(2)}${p.up ? ` ${p.up}` : ''}`;
 
 // The ground a thing covers: the middle of its box, which way it points, and half its length and width: { x, z, u: [x, z], a, b }, m.
@@ -265,10 +286,10 @@ export async function createClose(ctx, heightAt) {
     return files.get(name);
   };
   const tints = new Map(), dyed = (m, { tint, pale, dye, trim }) => { const k = `${m.uuid} ${tint} ${pale} ${dye} ${trim}`; if (!tints.has(k)) { const d = mirror(m.clone(), ctx.env, pale); if (tint !== undefined) d.color.multiply(new THREE.Color(tint)); if (dye !== undefined) painted(d, dye, trim); tints.set(k, d); } return tints.get(k); }; // one white model in many colours
-  const place = (scene, matrix, p) => { const o = scene.clone(); if (p.tint !== undefined || p.pale) o.traverse((k) => { if (k.isMesh) k.material = dyed(k.material, p); }); o.matrix.copy(matrix); o.matrixAutoUpdate = false; o.updateMatrixWorld(true); o.traverse((k) => { k.matrixAutoUpdate = false; }); o.updateMatrixWorld = () => {}; group.add(o); return o; };
+  const place = (scene, matrix, p) => { const o = p.bend ? bend(scene, p) : scene.clone(); if (p.tint !== undefined || p.pale) o.traverse((k) => { if (k.isMesh) k.material = dyed(k.material, p); }); o.matrix.copy(matrix); o.matrixAutoUpdate = false; o.updateMatrixWorld(true); o.traverse((k) => { k.matrixAutoUpdate = false; }); o.updateMatrixWorld = () => {}; group.add(o); return o; };
   const one = async (p) => {
     const rest = RESTS[restKey(p)], matrix = rest ? new THREE.Matrix4().fromArray(rest) : lay(p, heightAt);
-    try { const s = await load(`${p.name}-lite`); return { ...p, matrix, box: new THREE.Box3().setFromObject(s), lite: place(s, matrix, p), mid: null, full: null, asked: {} }; } catch (e) { console.warn(`${p.name}: no model, so it is left out`, e); return null; } // the game goes on without it
+    try { const s = await load(`${p.name}-lite`), lite = place(s, matrix, p); return { ...p, matrix, box: p.bend ? lite.children.reduce((b, m) => b.union(m.geometry.boundingBox), new THREE.Box3()) : new THREE.Box3().setFromObject(s), lite, mid: null, full: null, asked: {} }; } catch (e) { console.warn(`${p.name}: no model, so it is left out`, e); return null; } // the game goes on without it
   };
   const things = (await Promise.all(PLACES.map(one))).filter(Boolean);
   let date; const update = (camera, day = date) => {
