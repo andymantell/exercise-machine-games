@@ -3,12 +3,11 @@
 // with turf and ivy grown over its top in a low bank, down to the ground behind it (the Garrison's from Hugh House to the gate: P44, P1535).
 import { lin } from './buildings.js';
 import { LAYER } from './textures.js';
+import { BANK } from './wallbank.js';
 
 // Field walls are grey with lichen and half grown over, and their tops are turf and ivy: from the air they are darker than the fields.
-const DRY = { layer: LAYER.dry, color: lin(0x827d6c) }, TOP = { layer: LAYER.dry, color: lin(0x5d6440) }, FACED = { layer: LAYER.squared, color: lin(0xb9ac97) }, GROWN = { layer: LAYER.dry, color: lin(0x6a6c38) }, CAP = { layer: LAYER.concrete, color: lin(0xa39c8d) };
+const DRY = { layer: LAYER.dry, color: lin(0x827d6c) }, TOP = { layer: LAYER.dry, color: lin(0x5d6440) }, FACED = { layer: LAYER.squared, color: lin(0xb9ac97) }, GROWN = { layer: LAYER.limewash, color: lin(0x6c6b3c) }, CAP = { layer: LAYER.concrete, color: lin(0xa39c8d) };
 
-// The bank of growth across a wall: how far back from its face, as a share of its width, and how high over the stone.
-const BANK = [[0.02, 0], [0.06, 0.2], [0.25, 0.36], [0.55, 0.38], [0.85, 0.22], [1.15, -0.25], [1.4, -0.9]];
 const bank = ({ hi: [a, b] }, k) => { const [t, up] = BANK[k]; return [a[0] + (b[0] - a[0]) * t, a[1] + up, a[2] + (b[2] - a[2]) * t]; };
 
 export function addWall(m, row) {

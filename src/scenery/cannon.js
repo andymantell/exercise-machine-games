@@ -77,7 +77,7 @@ export function ironGun(m, f, u, o, y, { turn = 0, arms = true } = {}) {
     const at = g.at(p, e * 0.5, y + r), out = [g.n[0] * e, 0, g.n[1] * e], n = near ? 30 : fine ? 14 : 8; spun(m.mesh, at, out, [[0, r - 0.045], [0, r - 0.006], [0.008, r], [0.108, r], [0.116, r - 0.006], [0.116, r - 0.034], [0.05, r - 0.045], [0.05, near ? r - 0.065 : 0.001]], n, IRON);
     if (near) { spun(m.mesh, at, out, [[0.05, r - 0.065], [0.03, r - 0.065]], n, IRON); spun(m.mesh, at, out, [[0.02, r - 0.045], [0.02, 0.001]], n, DARK); for (let i = 0; i < 8; i++) { const t = (i * Math.PI) / 4 + 0.2, C = Math.cos(t), S = Math.sin(t), P = (d) => g.at(p + C * d, e * 0.545, y + r + S * d); m.mesh.bar(P(0.06), P(r - 0.05), 0.017, IRON, 6); } }
     spun(m.mesh, at, out, [[0.05, 0.085], [0.095, 0.08], [0.1, 0.05]], near ? 20 : 8, IRON); spun(m.mesh, at, out, [[0.09, 0.05], [0.195, 0.048], [0.203, 0.04], [0.203, 0.001]], near ? 16 : 7, CAST);
-    if (fine) m.box(turnedPad(g, p, e * 0.56, 0.35 * e + p), -0.24, 0.24, -0.3, 0.3, y - 0.2, y + 0.006, { ...PADS, color: PADS.color.map((v) => v * (1 + 0.07 * e + 0.05 * p)) });
+    if (fine) m.box(turnedPad(g, p, e * 0.56, 0.35 * e + p), -0.24, 0.24, -0.3, 0.3, y - 0.2, y + 0.012, { ...PADS, color: PADS.color.map((v) => v * (1 + 0.07 * e + 0.05 * p)) });
   } }
 }
 const turnedPad = (g, u, o, a) => { const [x, , z] = g.at(u, o, 0), c = Math.cos(a * 0.3), s = Math.sin(a * 0.3); return new Frame(x, z, g.t[0] * c + g.n[0] * s, g.t[1] * c + g.n[1] * s); };

@@ -371,9 +371,9 @@
   {
    "kind": "grass",
    "colour": [
-    0.085,
-    0.125,
-    0.022
+    0.058,
+    0.098,
+    0.018
    ],
    "ring": [
     [
@@ -1027,5 +1027,48 @@
     14
    ]
   ]
- }
+ },
+ "feet": [
+  {
+   "floor": 26.9,
+   "ring": [
+    [
+     "M",
+     -0.2,
+     -1
+    ],
+    [
+     "M",
+     24.2,
+     -1
+    ],
+    [
+     "M",
+     24.2,
+     6.6
+    ],
+    [
+     "M",
+     20.6,
+     9.6
+    ],
+    [
+     "M",
+     1.5,
+     9.6
+    ],
+    [
+     "M",
+     1.5,
+     1.6
+    ],
+    [
+     "M",
+     -0.2,
+     1.6
+    ]
+   ],
+   "for": "the yard before the house, level with its door: the survey runs the ground up towards the house's back"
+  }
+ ]
 }

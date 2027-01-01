@@ -9,6 +9,7 @@ import { built, flipped, gloss, of, outward } from '../kit/basics.js';
 import { slopedStack } from '../kit/chimneys.js';
 import { downpipe } from '../kit/fittings.js';
 import { hippedRoof } from '../kit/roofs.js';
+import { wallGrowth } from '../kit/yardwalls.js';
 import { boxSash } from '../kit/windows.js';
 
 const F = new Frame(55.823, -536.196, -0.10048, -0.99494), L = 10.96, D = 8.3, B = F.back(0, 0), S = outward(F, 0, -1), N = outward(F, L, 1), FOOT = 29.3, FLOOR = 30.2, EAVE = 35.72;
@@ -34,4 +35,5 @@ function roof(m) {
   if (near) m.flat(F, [[2.2, -3.376, 36.9], [2.75, -3.376, 36.9], [2.7, -3.376, 38.45], [2.25, -3.376, 38.5]], [0, 1, 0], of('render', 0xd9c9bd));
   if (fine) { downpipe(m, B, -0.25, D, FLOOR - 0.2, 35.7, BLACK); downpipe(m, B, -L + 0.3, D, FLOOR - 0.2, 35.7, BLACK); m.mesh.bar(F.at(0.3, -D - 0.35, 29.6), F.at(0.3, -D - 0.35, 36.75), 0.03, of('concrete', 0x4a4843), 6); }
 }
-export const VERONICA_LODGE = { 233006940: built(walls, roof) };
+const GARRISON = [[70.9, -528.2, 27.5, 2.2], [71.4, -531.1, 27.6, 2.2], [71.9, -534.1, 27.6, 2.2], [72.4, -537, 27.6, 2.2], [72.9, -540, 27.7, 2.2], [73.3, -542.9, 27.7, 2.2], [73.8, -545.9, 27.7, 2.2], [74.3, -548.8, 27.1, 2.2], [74.8, -551.8, 27.1, 2.2], [75.3, -554.7, 27.1, 2.3], [75.7, -557.6, 27.2, 2.3], [76.2, -560.6, 27.2, 2.3], [76.7, -563.5, 27.2, 2.3], [77.1, -566.4, 27.2, 2.3], [77.6, -569.4, 27, 2.3], [78.1, -572.3, 27, 2.3], [78.6, -575.2, 26.9, 2.3], [79, -578.2, 26.8, 2.3], [79.5, -581.1, 26.7, 2.3], [80, -584, 26.6, 2.3], [80.4, -586.9, 26.6, 2.3], [80.9, -589.9, 26.5, 2.3], [81.4, -592.8, 26.4, 2.3], [81.8, -595.7, 26.3, 2.3], [82.3, -598.7, 26.2, 2.3], [82.8, -601.6, 26.2, 2.3], [83.3, -604.5, 26.1, 2.3], [83.7, -607.5, 26, 2.3]]; // the top of the Garrison wall from here to the gate, overgrown
+export const VERONICA_LODGE = { 233006940: built(walls, roof, (m) => wallGrowth(m, GARRISON)) };

@@ -5,6 +5,7 @@ import { fitted, noise, oldwall, sheet } from '../hewn.js';
 import { ashlar, block, boulder, chance, timber } from '../kit.js';
 import { oval, sward } from '../thicket.js';
 import { Frame, lin, LOOK } from '../parts.js';
+import { BANK } from '../wallbank.js';
 import { granite, oldBoards, POINTING as JOINTS } from '../recipes.js';
 import { LAYER } from '../textures.js';
 import { between, gloss, of, outward as side, stretch, tint, xz } from './basics.js';
@@ -434,4 +435,14 @@ export function lichenPost(m, f, u, o, y0, y1, { r = 0.15, pale = 0.3, dark = 0.
     const c = (w) => chance(i * 1.7 + w * 5.3 + seed * 9.3 + k), d = 0.012 + 0.055 * c(1) ** 2.2, t = c(2) * 6.2832, h = 0.12 + (H - r * 0.5 - 0.12) * c(3), look = looks[Math.floor(c(4) * 3)], ring = Array.from({ length: 9 }, (_, v) => { const a = v * 0.698, q = d * (0.55 + 0.75 * c(6 + v)); return [t + (Math.cos(a) * q) / r, Math.min(H - 0.03, h + Math.sin(a) * q * 1.15)]; }), lift = 0.005 + (k + i) * 1.5e-5;
     m.mesh.patch([[t, h], ...ring].map(([a, b]) => at(a, b, lift)), [[t, h], ...ring].map(([a, b]) => N(a, b)), Array.from({ length: 10 }, () => look), [[t, h], ...ring].map(([a, b]) => [a * r, b]), ring.flatMap((_, v) => [0, ((v + 1) % 9) + 1, v + 1]), LAYER.concrete);
   }
+}
+
+// Ivy and rough turf standing out of the top of a wall of public/scenery/walls.json that is grown over (its kind 2; P44, P1535), leaf by leaf, close to only. line: [x, z, top, width] posts of that wall, its face on the right of the way it runs;
+// thick: leaves a square metre; looks: their colours.
+export function wallGrowth(m, line, { thick = 34, looks = [0x66782c, 0x55702a, 0x7c7a3c, 0x47601f, 0x8a7a48, 0x5d6a2e], seed = 1 } = {}) {
+  if (m.level < 3) return; const L = looks.map((h) => of('render', h)), up = (t) => { for (let i = 1; i < BANK.length; i++) if (t <= BANK[i][0]) { const [a, p] = BANK[i - 1], [b, q] = BANK[i]; return p + ((q - p) * (t - a)) / (b - a); } return BANK.at(-1)[1]; };
+  for (let k = 1; k < line.length; k++) { const [x, z, y, wide] = line[k - 1], [X, Z, Y] = line[k], l = Math.hypot(X - x, Z - z), n = [-(Z - z) / l, (X - x) / l]; for (let i = 0, all = Math.round(l * wide * 1.35 * thick); i < all; i++) {
+    const q = (v) => chance(i * 1.37 + v * 19.1 + k * 7.3 + seed), t = q(1), s = -0.02 + 1.36 * q(2) ** 1.15, a = q(3) * 6.283, o = wide * (0.5 - s), h = 0.07 + 0.1 * q(4), w = 0.045 + 0.05 * q(5), p = [x + (X - x) * t + n[0] * o, y + (Y - y) * t + up(Math.max(0.02, s)) + 0.01, z + (Z - z) * t + n[1] * o], c = Math.cos(a), d = Math.sin(a), g = 0.7 + 0.5 * q(6), out = s < 0.1 ? 0.7 : 0.2;
+    m.mesh.blade([[p[0] - c * w, p[1], p[2] - d * w], [p[0] + c * w, p[1], p[2] + d * w], [p[0] + c * w * 0.5 - d * h + n[0] * out * 0.1, p[1] + h, p[2] + d * w * 0.5 + c * h + n[1] * out * 0.1], [p[0] - c * w * 0.5 - d * h, p[1] + h * 0.9, p[2] - d * w * 0.5 + c * h]], [-d * 0.4 + n[0] * out, 1, c * 0.4 + n[1] * out], L[Math.floor(q(7) * L.length)], [g * 0.7, g * 0.7, g * 1.15, g * 1.1]);
+  } }
 }

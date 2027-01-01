@@ -4,6 +4,8 @@ Look here for the nearest thing to what your photograph shows, and open only tha
 
 ## St Mary's
 
+- `hughhouse.js` (Hugh House, on the Garrison): a long plain granite front with flat splayed lintels (`splayedLintel`), a white door case with a small gable over columns (`pedimentCase`), a stack that slopes in (`slopedStack`), a wall lantern (`bracketLantern`, `size`), a tarred yard with granite posts under lichen (`lichenPost`) and an old iron gun on an iron carriage (`ironGun` in `src/scenery/cannon.js`), a shrub bank made lumpy, and the Garrison wall's ivied top in front (`wallGrowth`).
+- `veronicalodge.js` (Veronica Lodge, next to it): a small white lodge seen from two sides only; short, with few parts.
 - `pierhouse.js` (Pier House annex, the quay road): two old rubble walls in `oldwall`, one squarish and coursed, one of small flat stones with great blocks set by hand up its corner; a hipped wing that dies into a gabled house in a valley, gold with lichen there and blue at its hip; a cement stack with a steel `drumCowl`, a `streetLamp`
 - `escallonia.js` (Escallonia, on the Garrison): a white bungalow under slates hipped up to a wide flat-lidded dormer, a garden room under `glassHips`, a `bowBench` and an `ovalTrestle` table on a daisied lawn
 - `stmarys.js`
