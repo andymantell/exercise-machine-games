@@ -213,3 +213,9 @@ export function slopedStack(m, f, [u0, u1, o0, o1], { foot, top, slope = [0.4, 0
   if (near && grown) { const spot = (g, [a, c], [d, e], o, n, k) => { for (let i = 0; i < n; i++) { const q = (w) => chance(i * 1.9 + w * 7.3 + seed + k), r = 0.02 + 0.07 * q(1) ** 2, u = a + r + (c - a - 2 * r) * q(2), h = d + r + (e - d - 2 * r) * q(3) ** 0.7; m.flat(g, Array.from({ length: 7 }, (_, v) => { const t = (v / 7) * 6.2832, w = r * (0.65 + 0.5 * q(v + 5)); return [u + Math.cos(t) * w, o + 0.004 + i * 1e-5, h + Math.sin(t) * w]; }), [0, 1, 0], of('concrete', grown[Math.floor(q(4) * grown.length)])); } };
     spot(f, [u0 - 0.06, u1 + 0.06], [top, top + 0.1], o1 + 0.07, 40, 1); const g = f.across(side > 0 ? u1 : u0, 0, side), s = Math.sign((g.at(1, 0, 0)[0] - g.at(0, 0, 0)[0]) * f.n[0] + (g.at(1, 0, 0)[2] - g.at(0, 0, 0)[2]) * f.n[1]), e = [s * o0, s * o1].sort((p, q) => p - q); spot(g, e, [foot + (top - foot) * 0.25, top], 0, 130, 3); }
 }
+
+// An H cowl of red clay: a tan pot with a cross piece on it and an open square tube stood up at each end (Lemon Hall's east stack, P1601, P1142). high: to the top of it all; wide: between the two tubes' middles, along u.
+export function hCowl(m, f, u, o, y, { high = 1.25, wide = 0.36, pot = CLAY_TAN, look = CLAY_RED } = {}) {
+  const t = y + high * 0.58; chimneyPot(m, f, u, o, y, high * 0.58, pot, 0.15); if (m.level < 1) return; const B = (a, b, p, q) => m.box(f, a, b, o - 0.1, o + 0.1, p, q, look, { under: true, back: true }); B(u - wide / 2, u + wide / 2, t, t + 0.17); for (const s of [-1, 1]) { const c = u + (s * wide) / 2; B(c - 0.1, c + 0.1, t - 0.16, y + high); if (m.level > 2) m.flat(f, [[c - 0.075, o - 0.075, y + high + 0.003], [c + 0.075, o - 0.075, y + high + 0.003], [c + 0.075, o + 0.075, y + high + 0.003], [c - 0.075, o + 0.075, y + high + 0.003]], [0, 0, 1], gloss(0x151210, 'black')); }
+}
+const CLAY_TAN = of('concrete', 0xb08d5f), CLAY_RED = of('concrete', 0x7c3828);
