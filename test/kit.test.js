@@ -101,3 +101,9 @@ test('the page of the kit\'s settings says what the source does', () => {
 test('every sample of a recipe can be drawn at every level, and from further off with less', () => {
   for (const [name, draw] of Object.entries(SAMPLES)) { const n = [1, 2, 3].map((level) => { const mesh = new Mesh(); draw(new Maker(mesh, level)); const a = mesh.arrays(); assert.ok(a.position.every(Number.isFinite), name); return a.index.length / 3; }); assert.ok(n[0] && n[0] <= n[1] && n[1] <= n[2], `${name}: ${n}`); }
 });
+
+// Two houses made on the same night each brought an `alexanders`: in an object the later one quietly wins.
+test('no two plants or things in the garden have one name', () => {
+  const s = readFileSync(new URL('../src/scenery/garden.js', import.meta.url), 'utf8');
+  for (const part of s.split(/^const \w+ = \{$/m).slice(1)) { const names = [...part.slice(0, part.indexOf('\n};')).matchAll(/^ {2}(\w+)\(/gm)].map((m) => m[1]); assert.deepEqual(names.filter((n, i) => names.indexOf(n) !== i), []); }
+});
