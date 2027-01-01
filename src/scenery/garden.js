@@ -4,6 +4,7 @@ import { BIG, CLUTTER } from './clutter.js';
 import { lin, LOOK } from './parts.js';
 import { Mesh } from './mesh.js';
 import { LAYER } from './textures.js';
+import { clothOn } from './cloth.js';
 import { leafy } from '../app/air.js';
 
 const flat = (hex) => { const c = lin(hex); return { layer: LAYER.render, color: c[1] > c[0] && c[1] > c[2] ? c.map((v, i) => v * leafy[i] * 1.15) : c }; }, WOOD = { layer: LAYER.boards, color: lin(0x4f3627) }, WHITE = flat(0xf4f3ee), STEM = flat(0x7c8f4a);
@@ -976,19 +977,20 @@ const THINGS = {
   stone(m, x, y, z, size) { m.lathe({ x, z, sides: 7, rings: [[size, y - 0.2], [size * 1.05, y + size * 0.35], [size * 0.75, y + size * 0.8], [size * 0.25, y + size * 0.95]], layer: LAYER.concrete, color: lin(0xb3a284) }); },
 };
 
-// The union flag, blowing off to the south east: long by high, in strips with a wave in them, its lower corner by the pole at [x, y, z]. turn: which way it blows, in radians from there.
+// The union flag, blowing off to the south east until the wind takes it (cloth.js): long by high, in strips with a wave in them, its lower corner by the pole at [x, y, z]. turn: which way it blows, in radians from there.
 export function unionFlag(m, [x, y, z], { long: L = 1.6, high: H = 0.8, turn = 0, level = 3 } = {}) {
-  const nx = 32, ny = 16, RED = lin(0xb8202e), BLUE = lin(0x1c2f66), W = lin(0xf0f0ee), a = 0.607 + turn, c = Math.cos(a), s = Math.sin(a), at = (i, j) => { const u = (i / nx) * L, w = Math.sin((u * 8) / L) * 0.056 * L * (u / L + 0.3); return [x + u * c - w * s, y + (j / ny) * H - u * 0.22, z + u * s + w * c]; };
+  const nx = 32, ny = 16, RED = lin(0xb8202e), BLUE = lin(0x1c2f66), W = lin(0xf0f0ee), a = 0.607 + turn, c = Math.cos(a), s = Math.sin(a), cloth = clothOn(m), at = (i, j) => { const u = (i / nx) * L, v = y + (j / ny) * H, w = Math.sin((u * 8) / L) * 0.056 * L * (u / L + 0.3); return cloth.staff([x + u * c - w * s, v - u * 0.22, z + u * s + w * c], [x, v, z], u); };
   if (level < 3) { // from afar: its crosses in as few pieces as show them
     const P = (u, v) => at(u * nx, v * ny), quad = (q, color) => m.blade(q.map(([u, v]) => P(u, v)), [0, 1, 0], { layer: LAYER.render, color }), X = [0, 0.415, 0.45, 0.55, 0.585, 1], Y = [0, 0.33, 0.4, 0.6, 0.67, 1];
     for (let i = 0; i < 5; i++) for (let j = 0; j < 5; j++) if (i % 4 || j % 4) { const r = i === 2 || j === 2; if ((i === 2 && j !== 2) || (j === 2 && i !== 2) || (i === 2 && j === 2) || !r) quad([[X[i], Y[j]], [X[i + 1], Y[j]], [X[i + 1], Y[j + 1]], [X[i], Y[j + 1]]], r ? RED : W); }
     for (const f of [0, 1]) for (const g of [0, 1]) { const t = (u, v) => [f ? 1 - u * 0.415 : u * 0.415, g ? 1 - v * 0.33 : v * 0.33]; quad([t(0, 0), t(0.25, 0), t(1, 0.75), t(1, 1), t(0.75, 1), t(0, 0.25)], W); quad([t(0.25, 0), t(1, 0), t(1, 0.75)], BLUE); quad([t(0, 0.25), t(0.75, 1), t(0, 1)], BLUE); }
-    return;
+    cloth.done(); return;
   }
   for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) {
     const u = (((i + 0.5) / nx) * 2 - 1) * 2, v = ((j + 0.5) / ny) * 2 - 1, d = Math.abs(Math.abs(u) - 2 * Math.abs(v)) / 2.236, e = Math.min(Math.abs(u), Math.abs(v));
     m.blade([at(i, j), at(i + 1, j), at(i + 1, j + 1), at(i, j + 1)], [0, 1, 0], { layer: LAYER.render, color: e < 0.2 ? RED : e < 0.34 ? W : d < 0.07 ? RED : d < 0.2 ? W : BLUE });
   }
+  cloth.done();
 }
 
 // A clipped hedge along points [x, z, ground]: a dark body with square shoulders in a close coat of small leaves. high, wide: metres; coat: fewer leaves, each larger, for a big one.

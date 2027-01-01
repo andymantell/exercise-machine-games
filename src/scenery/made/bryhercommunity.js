@@ -1,6 +1,6 @@
 // The Community Centre, Bryher (OpenStreetMap 232403698): a hall of upright larch boards under a pale metal roof, its west end a step lower, a wing on its north side and a glazed lean-to on its south.
 // Read from P1575 (November 2010, from the track to the west), P94 (from the air, later) and P177 (from Tresco), with the roofs of the laser survey. C: its west gable, u from its north corner to the south, o out to the west; heights are metres over mean sea.
-// Its boards are honey coloured, as they were in 2010; by P94 they had gone silver (BOARDS, below).
+// Its boards have gone silver grey, as P94 shows them and as Andy chose (2026-12-31); in 2010 they were still honey coloured (P1575). Their fine streaks are judged.
 // Judged, for no photograph shows them near to: the north, south and east walls and their windows, the seams of the roof, the north wing's openings, what stands behind the shrub before the gable.
 // Left out: the small flat canopy at the wing's corner (P94 shows only that there is one), the bump in the map's outline on the south side, where the survey finds no roof.
 import { glazing } from '../kit.js';
@@ -15,8 +15,8 @@ import { casement, halfDoor } from '../kit/windows.js';
 import { sleeperBed } from '../kit/yardwalls.js';
 
 const C = new Frame(-2177.68, -4808.59, 0.3925, 0.9198), W = 9.81, MID = 4.91, STEP = -4.67, END = -21.6, FOOT = 17.6, FLOOR = 19.42, box = edged(0.008);
-const BOARDS = { lapped: true, wide: 0.15, out: 0.02, tones: [0xc9a368, 0xbd965d, 0xd3b078, 0xb48c55, 0xccaa70, 0xc29c64], look: of('boards', 0xc09b66), shade: 0.9 };
-const SHEET = of('sheet', 0xa4b0ae), ROOF = { ...of('render', 0xa4b0ae) }, VERGE = of('boards', 0xcdb994), OAK = gloss(0xa0623a, 'brown'), DARK = gloss(0x2b2c2e, 'black'), CREAM = of('render', 0xd8cdb0), PALE = gloss(0xd9d6cb), PLASTIC = gloss(0xeeeee9);
+const BOARDS = { lapped: true, wide: 0.15, out: 0.02, tones: [0xa5a39c, 0x989791, 0xb0aea6, 0x8e8d87, 0xa9a69c, 0x9d9a92], look: of('boards', 0x9f9d96), shade: 0.9 };
+const SHEET = of('sheet', 0xa4b0ae), ROOF = { ...of('render', 0xa4b0ae) }, VERGE = of('boards', 0xb0ada4), OAK = gloss(0xa0623a, 'brown'), DARK = gloss(0x2b2c2e, 'black'), CREAM = of('render', 0xd8cdb0), PALE = gloss(0xd9d6cb), PLASTIC = gloss(0xeeeee9);
 const some = (m, list) => (m.level > 0.5 ? list : []), boards = (holes = []) => ({ boards: BOARDS, holes });
 const lay = (m, f, { u0, u1, top, foot, seed }) => seamedZinc(m, f, { u0, u1, top, foot, pitch: 0.5, look: ROOF, stain: 0.05, thick: 0.03, seed });
 const roof = { lay, cover: SHEET, barge: { look: VERGE, high: 0.27 }, fascia: VERGE, spout: DARK, crest: SHEET };

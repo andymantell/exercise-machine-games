@@ -3,7 +3,7 @@
 // They swing between the wind and the tide (swing.js), ride the sea, and at low water sit on the sand. Some go out and come home (../boats/comings/): while b.out is true a boat is not drawn here, and her float lies on its own.
 //
 // How much is drawn follows the machine: far off, a few hundred triangles a boat; nearer, the light model; close to on a strong machine, the full one.
-// createHarbour(ctx, heightAt) resolves to { group, update(camera, sea, time, year, raceYear), settle(camera), boats, launches(), part(year), there(b), come(b, at, t), lie(b, t, wind), rides(b, sea, t) }: the last five are for the boats that come and go. raceYear: whose launches lie at home, if not that year's.
+// createHarbour(ctx, heightAt) resolves to { group, update(camera, sea, time, year, raceYear), settle(camera), boats (the typical ones: kind, matrix and whether shown), launches(), part(year), there(b), come(b, at, t), lie(b, t, wind), rides(b, sea, t) }: the last five are for the boats that come and go. raceYear: whose launches lie at home, if not that year's.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
@@ -179,7 +179,7 @@ export async function createHarbour(ctx, heightAt) {
       k.far.count = 0; if (k.lite) k.lite.count = 0; if (recast) k.cast.count = 0;
       k.own.forEach((b, i) => {
         const shown = here(b), d = Math.hypot(eye.x - b.x, eye.y, eye.z - b.z), full = shown && (only ? only === 'full' : finer >= FINE && d < FULL * finer);
-        if (full && !k.full) waits.push(want(name, 'full'));
+        b.shown = shown; if (full && !k.full) waits.push(want(name, 'full'));
         b.near = shown ? toward(b.near, full && !!k.full) : 0; if (b.near && !b.root) alone(b); if (b.root) { b.root.visible = b.near > 0; b.fade.value = b.near || 1; }
         if (!shown) { b.mid = undefined; return; } seat(b, i, d); tie(b, d);
         if (b.near) { b.root.matrix.copy(b.matrix); hold(b); } if (b.near < 0.5 && recast) write(k.cast, b);

@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+import { rig, stream } from './ensign.js';
 import { liveryFor } from './schema.js';
 import { placeholderHull } from './placeholder.js';
 import { mirror } from '../scenery/close.js';
@@ -14,23 +15,12 @@ const base = import.meta.env?.BASE_URL ?? './';
 
 // Shadows, and the lid that keeps the sea out of an open boat (docs/conventions.md "Open boats and the sea").
 const lid = new THREE.MeshBasicMaterial({ colorWrite: false, side: THREE.DoubleSide });
-const flying = { value: 0 };
-// The ensign streams from its staff: the picture's u runs from hoist to fly.
-function fly(m) {
-  m.onBeforeCompile = (s) => {
-    s.uniforms.uFlag = flying;
-    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform float uFlag;')
-      .replace('#include <begin_vertex>', `#include <begin_vertex>
-      transformed.x += uv.x * (0.07 * sin(uv.x * 7.0 - uFlag * 7.0) + 0.03 * sin(uv.x * 13.0 + uv.y * 3.0 - uFlag * 11.0)) / length(modelMatrix[0].xyz);`);
-  };
-}
 function ready(scene) {
   scene.traverse((o) => {
     if (!o.isMesh) return;
-    if (o.material.name === 'ensign') { fly(o.material); o.onBeforeRender = () => { flying.value = performance.now() / 1000; }; }
     if (o.name === 'watermask') { o.material = lid; o.renderOrder = 1; } else o.castShadow = o.receiveShadow = !o.material.transparent;
   });
-  return scene;
+  rig(scene); return scene;
 }
 
 const fetchModel = (url) => {
@@ -53,7 +43,7 @@ function withFine(lite, url, dress) {
     const want = wantsFine(both.getWorldPosition(near).distanceTo(camera.position), world?.detail?.finer ?? 1);
     if (want && !asked) {
       asked = true;
-      fetchModel(url).then((scene) => { fine = scene.clone(true); fine.visible = false; both.add(fine); watch(fine); }, (e) => console.error(`${url} did not load; the light model stays`, e));
+      fetchModel(url).then((scene) => { fine = scene.clone(true); fine.visible = false; both.add(fine); watch(fine); stream(fine, world?.env); }, (e) => console.error(`${url} did not load; the light model stays`, e));
     }
     if (fine && fine.visible !== want) { fine.visible = want; lite.visible = !want; }
   };
@@ -83,6 +73,7 @@ export async function loadBoat(b, year = new Date().getFullYear(), dress = null)
   object.name = b.id;
   if (livery?.colours) paint(object, livery.colours);
   if (!fine && dress) object.traverse((o) => { if (o.isMesh) dress(o, false); });
+  stream(object, world?.env); // after the rest, as it adds to whatever the flag is drawn with by now
   return object;
 }
 

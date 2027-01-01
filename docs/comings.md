@@ -23,7 +23,7 @@ actually adding people", so nobody is to be seen aboard any of them). How the mo
 - **The yachts.** The two typical models of `tools/close/moorings.py` with no mooring gear (`way-sloop`, `way-ketch`), and sails made here. No real boat.
 - **The fishing boat.** The typical one, not a real Scilly boat. Which mooring is hers, the four places she has pots, the eight pots to a string 18 m apart, 24 s to bring one up and 17 s to empty and bait it are all made up: we found no source for how Scilly boats work. Nor do we know which buoys they use.
 
-Not done: no boat anchors, none goes to Tean, Porth Conger or Higher Town, the local launches still go out only to follow a race, and nobody fishes with nets or lines.
+Not done: the yachts' ensigns do not move in the wind as other flags do, as they are part of the typical models; no boat anchors, none goes to Tean, Porth Conger or Higher Town, the local launches still go out only to follow a race, and nobody fishes with nets or lines.
 
 ## Rules they keep
 

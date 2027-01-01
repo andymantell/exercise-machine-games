@@ -1,6 +1,7 @@
 // Loads a Scillonian: the full model close to, a plainer one far off.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { rig } from '../ensign.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 
 const loader = new GLTFLoader();
@@ -20,7 +21,7 @@ const fetchOne = (file) => {
         if (LAID_ON.test(m.name)) { m.polygonOffset = true; m.polygonOffsetFactor = m.polygonOffsetUnits = /^(glass|lettering|funnel_flag|crest_[^e])/.test(m.name) ? -4 : -2; }
         o.castShadow = o.receiveShadow = true;
       });
-      return g.scene;
+      rig(g.scene); return g.scene;
     }));
   }
   return cache.get(file);
