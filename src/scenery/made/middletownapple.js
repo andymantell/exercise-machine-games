@@ -69,5 +69,5 @@ function shrubs(m) {
   const at = (u, o, y) => { const [x, , z] = F.at(u, o, 0); return [x, z, y]; }, L = (...l) => l.map((c) => of('render', c));
   leafMound(m, at(10.55, 2.6, 8.9), 0.55, 1.55, { looks: L(0x4a5f30, 0x5b6e3a, 0x6f4a30, 0x3b4e26), many: 700, size: 0.07, loose: 2, core: 0.7, inside: of('render', 0x2a331b), seed: 4 }); leafMound(m, at(11.3, 1.9, 8.9), 0.45, 1.05, { looks: L(0x5b6e3a, 0x6c8044, 0x4a5f30), flowers: 0.1, flower: gloss(0xe0745a), many: 900, size: 0.055, loose: 2, seed: 6 });
 }
-const cover = (m) => m.level > 1 && ironCover(m, F, 12.9, 4.6, 7.7, { w: 0.68, round: true, fall: [0.02, -0.147], look: gloss(0x4e3d33, 'brown') });
+const cover = (m) => m.level > 1 && ironCover(m, F, 12.9, 4.6, 7.645, { w: 0.68, round: true, fall: [0.02, -0.147], look: gloss(0x4e3d33, 'brown') });
 export const MIDDLE_TOWN_APPLE = { 233561743: built(house, fixed, lane, shrubs, cover, (m) => grow(m, 'middletownapple')) };
