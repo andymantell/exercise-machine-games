@@ -20,6 +20,8 @@ from shapely.ops import unary_union
 
 # name: text, package, weight, stretch across, extra space between letters, extra between words (shares of a capital), what is added to every stroke
 SIGNS = {
+    "speros": ("Speros", "nothing-you-could-do", 400, 1.0, 0.0, 0, 0.045),  # white brush writing on a blue-grey board over the door (P456)
+    "tearaway": ("TEARAWAY", "gelasio", "700-italic", 1.0, 0.05, 0, 0),  # a gig's bow (P456 shows its last letters)
     "inn the": ("The", "im-fell-english", 400, 1.0, 0.04, 0, 0.01),  # the Old Town Inn's green sign, big and small capitals (P1545)
     "inn ld": ("LD", "im-fell-english", 400, 1.0, 0.04, 0, 0.01),
     "inn t": ("T", "im-fell-english", 400, 1.0, 0.04, 0, 0.01),
@@ -57,6 +59,9 @@ SIGNS = {
     "closed": ("CLOSED", "cabin", 700, 1.0, 0.02, 0, 0.03),
     "chalk gallery": ("Gallery", "architects-daughter", 400, 1.05, 0.02, 0.1, 0),
     "chalk open": ("OPEN", "architects-daughter", 400, 1.05, 0.08, 0.1, 0),
+    "school house": ("SCHOOL HOUSE", "tinos", 700, 0.95, 0.06, 0.05, 0),  # white on a slate over the gate (P1296)
+    "greenside": ("GREENSIDE", "tinos", 700, 0.95, 0.06, 0, 0),  # by the door (P1294)
+    "beach cottage": ("BEACH COTTAGE", "tinos", 700, 0.95, 0.06, 0.05, 0),  # on the gable (P1221, P1323)
     "carnwethers": ("Carnwethers", "gelasio", 400, 1.0, 0.05, 0, 0.01),  # a slate by the front door, two lines (P1509)
     "carnwethers house": ("House", "gelasio", 400, 1.0, 0.05, 0, 0.01),
     "the seven": ("THE SEVEN", "tinos", 400, 0.82, 0.03, 0.02, 0.012),  # the Seven Stones, a narrow painted roman (P583, P1003)
@@ -231,7 +236,7 @@ if only:
 for name, (text, package, weight, stretch, track, gap, bold) in SIGNS.items():
     if only and name not in only:
         continue
-    font = TTFont(sorted(glob.glob(f"{sys.argv[1]}/{package}/package/files/{package}-latin-{weight}-normal.woff2"))[0])
+    font = TTFont(sorted(glob.glob(f"{sys.argv[1]}/{package}/package/files/{package}-latin-{weight}{'' if 'italic' in str(weight) else '-normal'}.woff2"))[0])
     glyphs, names = font.getGlyphSet(), font.getBestCmap()
     pen = BoundsPen(glyphs)
     glyphs[names[ord("H")]].draw(pen)

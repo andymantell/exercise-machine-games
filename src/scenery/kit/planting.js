@@ -10,13 +10,20 @@ import { oval } from '../thicket.js';
 // The plants of a place by its name in tools/scenery/own/: all of them close to, and from further off only those a metre or more across.
 export const grow = (m, name) => { const rows = own.gardens[name] ?? []; if (m.level > 0) plant(m.mesh, m.level > 1 ? rows : rows.filter((r) => r[4] >= (m.level < 1 ? 0.97 : 0.9)), m.level); };
 
+const DOME = of('render', 0x4c6c2e);
+// The great leafy shrubs of a place (`limeshrub`, `whorlshrub` and others made by `leaved`), which have a lighter shape of their own for the middle distance, and are plain green domes from afar.
+export function growShrubs(m, name) {
+  const rows = own.gardens[name] ?? []; if (m.level >= 1) plant(m.mesh, rows, m.level === 2 ? 1.5 : m.level);
+  else if (m.level > 0) for (const [, x, z, y, size, , up = 0] of rows) { const r = size * 0.55, h = size * 1.05, b = y + up; m.mesh.lathe({ x, z, sides: 6, rings: [[r * 0.9, b - 0.1], [r, b + h * 0.5], [r * 0.7, b + h * 0.85], [0.01, b + h]], ...DOME }); }
+}
+
 // The plants of a garden: from afar only what is big enough to tell.
 const BIG = new Set(['bush', 'roundbush', 'leafy', 'silverbush', 'laurel', 'mirrorbush', 'cabbage', 'mophead', 'hebe', 'olearia', 'euonymus']);
 // The same, where a garden is thick: from further off only its big shrubs and palms, every other one.
 export const growBig = (m, name) => { const rows = own.gardens[name] ?? [], big = rows.filter((r) => BIG.has(r[0]) && r[4] > 1.5); plant(m.mesh, m.level > 1 ? rows : m.level < 1 ? big.filter((r) => !['cabbage', 'mophead'].includes(r[0])) : big.filter((r, i) => (r[0] === 'cabbage' ? r[4] > 4 : i % 2 === 0)), m.level); };
 
-// The same, for gardens of low cushions: from further off only the tall shrubs and palms.
-export const growTall = (m, name) => { const rows = own.gardens[name] ?? [], tall = rows.filter((r) => ['roundbush', 'olearia', 'cabbage', 'pelargonium', 'daisybush', 'redfuchsia', 'flax'].includes(r[0]) && r[4] > 1.2); plant(m.mesh, m.level > 1 ? rows : tall, m.level); };
+// The same, for gardens of low cushions: from further off only the tall shrubs and palms. thin: leaves out every other small one from the middle distance on.
+export const growTall = (m, name, thin = false) => { const rows = own.gardens[name] ?? [], tall = rows.filter((r) => ['roundbush', 'olearia', 'cabbage', 'pelargonium', 'daisybush', 'redfuchsia', 'flax'].includes(r[0]) && r[4] > 1.2); plant(m.mesh, m.level > 2 ? rows : m.level > 1 ? (thin ? rows.filter((r, i) => r[4] > 1.2 || i % 2) : rows) : tall, m.level); };
 
 // Plants given in a frame, on ground that is the model's own: [kind, u, o, y, size, turn].
 export const set = (m, f, rows) => plant(m.mesh, rows.map(([kind, u, o, y, size, turn = 0]) => { const [x, , z] = f.at(u, o, 0); return [kind, x, z, y, size, turn + Math.atan2(f.n[1], f.n[0])]; }), m.level, true);
@@ -121,12 +128,12 @@ export function palmTree(m, f, { low, fork, r = 0.1, heads, kind = 'palecrown', 
 }
 
 const LIMB_BARK = of('concrete', 0x7a6b59);
-// An old cabbage palm built limb by limb, as a photograph has it: its trunk at `at` [u, o] from `foot` to `fork`, r thick, a limb to each of `heads` [u, o, y, size], and its dead flower stalks where `plumes` [u, o, y] says. kind: the leaves, a head of garden.js.
-export function forkedPalm(m, f, { at: [u, o], foot, fork, r = 0.12, heads, plumes = [], kind = 'darkcrown', plume = 0.62 }) {
+// An old cabbage palm built limb by limb, as a photograph has it: its trunk at `at` [u, o] from `foot` to `fork`, r thick, a limb to each of `heads` [u, o, y, size], and its dead flower stalks where `plumes` [u, o, y] says. kind: the leaves, a head of garden.js; bloom: its flowers, `tanplume` going over or `creamplume` full out.
+export function forkedPalm(m, f, { at: [u, o], foot, fork, r = 0.12, heads, plumes = [], kind = 'darkcrown', plume = 0.62, bloom = 'tanplume' }) {
   if (m.level < 1) return; const near = m.level > 2, fine = m.level > 1, S = near ? 12 : 5, rows = [], put = (name, [a, b, y], size, turn) => { const [x, z] = xz(f, a, b); rows.push([name, x, z, y, size, turn, 0]); };
   m.mesh.bar(f.at(u, o, foot - 0.3), f.at(u, o, foot + 0.3), r * 1.3, LIMB_BARK, S); m.mesh.bar(f.at(u, o, foot + 0.2), f.at(u, o, fork), r, LIMB_BARK, S); if (!fine) m.mesh.bar(f.at(u, o, fork - 0.1), f.at(heads[0][0], heads[0][1], heads[0][2]), r * 0.8, LIMB_BARK, S);
   heads.forEach(([a, b, y, s], i) => { if (!fine && i > 2) return; if (fine && heads.length > 1) { const knee = [u + (a - u) * 0.65, o + (b - o) * 0.65, fork + (y - fork) * 0.5]; m.mesh.bar(f.at(u, o, fork - 0.1), f.at(...knee), r * 0.55, LIMB_BARK, near ? 8 : 4); m.mesh.bar(f.at(...knee), f.at(a, b, y - 0.1), r * 0.42, LIMB_BARK, near ? 7 : 4); } put(kind, [a, b, y], s * (fine ? 1 : 1.3), i * 1.7 + u); });
-  if (fine) plumes.forEach((p, i) => { if (near || i % 2) for (let k = 0; k < (near ? 4 : 1); k++) { const q = (v) => (chance(i * 3.7 + k * 1.9 + v) - 0.5) * plume * (near ? 1.5 : 0); put('tanplume', [p[0] + q(1), p[1] + q(2), p[2] + q(3)], plume * (near ? 0.62 : 1), i * 2.3 + k); } }); plant(m.mesh, rows, fine ? m.level : 1, true);
+  if (fine) plumes.forEach((p, i) => { if (near || i % 2) for (let k = 0; k < (near ? 4 : 1); k++) { const q = (v) => (chance(i * 3.7 + k * 1.9 + v) - 0.5) * plume * (near ? 1.5 : 0); put(bloom, [p[0] + q(1), p[1] + q(2), p[2] + q(3)], plume * (near ? 0.62 : 1), i * 2.3 + k); } }); plant(m.mesh, rows, fine ? m.level : 1, true);
 }
 
 // An old palm, its two heads gone brown in the wind (P1240, P1241).
@@ -165,11 +172,11 @@ export function plumedPalm(m, f, u, o, y, heads, plumes = [], fork = 0.55, { cro
   const rows = (kind, l) => l.map(([a, b, h, size], i) => { const [x, , z] = at(a, b, 0); return [kind, x, z, h, size * (kind === 'tanplume' ? 1.3 : 1.12), i * 1.7]; }); plant(m.mesh, rows(crown, heads), m.level); if (m.level > 1) plant(m.mesh, rows('tanplume', plumes), m.level);
 }
 
-const GREY = of('boards', 0x8a7f6f);
-// A cabbage palm as its photograph has it: trunks from the fork to each of its heads, [u, o, height over the sea, how wide across].
-export function cabbagePalm(m, f, u, o, y, fork, heads) {
-  if (m.level < 1) { m.mesh.bar(f.at(u, o, y), f.at(u, o, fork), 0.17, GREY, 3); for (const h of heads.slice(0, 3)) m.mesh.bar(f.at(u, o, fork), f.at(h[0], h[1], h[2]), 0.16, GREY, 3); return; } const B = of('rubble', 0x8d7f6d), far = m.level < 2, q = f.at(u, o, fork); m.mesh.bar(f.at(u, o, y - 0.3), q, 0.16, B, far ? 4 : 9);
-  (far ? heads.slice(0, 3) : heads).forEach(([a, b, h, s], i) => { const t = f.at(a, b, h), k = [0, 1, 2].map((j) => q[j] * 0.45 + t[j] * 0.55 + (j === 1 ? -0.15 : 0)); m.mesh.bar(q, k, 0.095, B, far ? 3 : 7); m.mesh.bar(k, t, 0.075, B, far ? 3 : 7); plant(m.mesh, [['crown', t[0], t[2], t[1], s, i * 1.7]], m.level, true); });
+const PALM_STEM = of('boards', 0x8a7f6f);
+// A cabbage palm (from afar with thicker stems, or they would not be drawn) as its photograph has it: trunks from the fork to each head, [u, o, height over the sea, how wide across]. thick: half the trunk's width.
+export function cabbagePalm(m, f, u, o, y, fork, heads, thick = 0.16) {
+  const bent = (q, t) => [0, 1, 2].map((j) => q[j] * 0.45 + t[j] * 0.55 + (j === 1 ? -0.15 : 0)); if (m.level < 1) { const q = f.at(u, o, fork); m.mesh.bar(f.at(u, o, y), q, 0.17, PALM_STEM, 3); for (const h of heads) { const t = f.at(h[0], h[1], h[2]), k = bent(q, t); if (Math.hypot(t[0] - q[0], t[1] - q[1], t[2] - q[2]) < 1.8) m.mesh.bar(q, t, 0.16, PALM_STEM, 3); else { m.mesh.bar(q, k, 0.16, PALM_STEM, 3); m.mesh.bar(k, t, 0.16, PALM_STEM, 3); } } return; } const B = of('rubble', 0x8d7f6d), far = m.level < 2, q = f.at(u, o, fork); m.mesh.bar(f.at(u, o, y - 0.3), q, far ? 0.16 : thick, B, far ? 4 : 9);
+  (far ? heads.slice(0, 4) : heads).forEach(([a, b, h, s], i) => { const t = f.at(a, b, h), k = bent(q, t); m.mesh.bar(q, k, far ? 0.095 : thick * 0.6, B, far ? 3 : 7); m.mesh.bar(k, t, far ? 0.075 : thick * 0.47, B, far ? 3 : 7); plant(m.mesh, [['crown', t[0], t[2], t[1], s, i * 1.7]], m.level, true); });
 }
 
 // Rank grass and weeds along the foot of a wall: [from, to, how many, how high].
@@ -255,4 +262,11 @@ export function ivyCoat(m, f, { u0, u1, y0, y1, o = 0, spread, deep = 0.22, leav
     const s = seed * 131 + i, u = u0 + (u1 - u0) * chance(s * 1.17), y = y0 + (y1 - y0) * chance(s * 2.31), k = spread(u, y); if (k < 0.15 + 0.85 * chance(s * 3.3)) continue;
     oval(m, f, [u, out(u, y) + 0.05 * chance(s * 5.1), y], [0.7 * (chance(s * 4.7) - 0.5), 1, 0.15 + 0.5 * chance(s * 6.3)], s0 * (0.7 + 0.7 * chance(s * 6.1)), looks[Math.floor(chance(s * 7.7) * looks.length)], 0.55 + 0.35 * lump(u, y) + 0.3 * chance(s * 8.9), s, false, true);
   }
+}
+
+// A nursery tray of bedding plants in flower, for sale or waiting to be planted (P831): a shallow black tray from u0 to u1, o0 to o1, its foot at y; kinds: plants of garden.js, one tuft every 20 cm of whichever comes up.
+export function flowerTray(m, f, [u0, u1], [o0, o1], y, kinds, { high = 0.26, seed = 1 } = {}) {
+  if (m.level < 1) return; m.box(f, u0, u1, o0, o1, y, y + 0.07, of('render', 0x1d1e1f), { back: true }); const rows = [], nu = Math.max(1, Math.round((u1 - u0) / (m.level > 2 ? 0.2 : 0.4))), no = Math.max(1, Math.round((o1 - o0) / (m.level > 2 ? 0.22 : 0.45)));
+  for (let i = 0; i < nu; i++) for (let k = 0; k < no; k++) { const c = (n) => chance(seed + i * 3.3 + k * 11.7 + n * 5.1), u = u0 + ((u1 - u0) * (i + 0.3 + 0.4 * c(1))) / nu, o = o0 + ((o1 - o0) * (k + 0.3 + 0.4 * c(2))) / no, s = high * (0.85 + 0.5 * c(3)) * (m.level > 2 ? 1 : 1.5); rows.push(['leafy', u, o, y + 0.05, s, c(4) * 6]); if (m.level > 1) rows.push([kinds[Math.floor(c(5) * kinds.length)], u, o, y + 0.07, s * 1.12, c(6) * 6]); }
+  set(m, f, rows);
 }

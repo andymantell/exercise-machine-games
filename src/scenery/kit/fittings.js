@@ -1,6 +1,6 @@
 // What is fixed to a house: aerials, lamps, name slates, meters, pipes.
-import { block, chance, timber, PAINTS, gutter } from '../kit.js';
-import { Frame, LOOK, lin } from '../parts.js';
+import { PAINTS, block, chance, gutter, timber } from '../kit.js';
+import { Frame, lin, LOOK } from '../parts.js';
 import { gloss, of, paint } from './basics.js';
 import { lettering } from './lettering.js';
 import { plant, unionFlag } from '../garden.js';
@@ -83,8 +83,8 @@ export const bentPipe = (m, f, places, look = LOOK.white, r = 0.034) => { if (m.
 const TARRED = of('concrete', 0x5d5346);
 const STEPS = of('concrete', 0x3a3836);
 // A telegraph pole at [x, z], from y0 to y1, with two short irons at its head; turn: which way those point.
-export function telegraphPole(m, [x, z], y0, y1, { turn = 0.2, look = TARRED } = {}) {
-  if (m.level < 1) return; m.mesh.bar([x, y0, z], [x, y1, z], 0.13, look, m.level > 2 ? 12 : 5); const c = 0.28 * Math.cos(turn), s = 0.28 * Math.sin(turn);
+export function telegraphPole(m, [x, z], y0, y1, { turn = 0.2, look = TARRED, r = 0.13 } = {}) {
+  m.mesh.bar([x, y0, z], [x, y1, z], r, look, m.level > 2 ? 12 : m.level < 1 ? 4 : 5); if (m.level < 1) return; const c = 0.28 * Math.cos(turn), s = 0.28 * Math.sin(turn);
   if (m.level > 1) for (const d of [0.5, 0.9]) m.mesh.bar([x - c, y1 - d, z - s], [x + c, y1 - d, z + s], 0.025, STEPS, 5);
 }
 
@@ -281,4 +281,24 @@ const STEEL_FLUE = gloss(0x8f979e, 'grey', 70), SOOT = gloss(0x2c2e31, 'black');
 export function steelFlue(m, f, u, o, y, top, r = 0.085) {
   if (m.level < 1) return; const [x, , z] = f.at(u, o, 0), sides = m.level > 2 ? 16 : 6, turned = (rings, look) => m.mesh.lathe({ x, z, sides, rings, ...look });
   turned([[r * 2.1, y - 0.22], [r * 2, y - 0.06], [r * 1.15, y + 0.14], [r, y + 0.16], [r, top - 0.1]], STEEL_FLUE); if (m.level > 1) turned([[r, top - 0.11], [r * 1.5, top - 0.1], [r * 1.5, top - 0.06], [r * 0.9, top - 0.05], [r * 0.9, top - 0.01], [r * 1.7, top], [0.01, top + 0.03]], SOOT);
+}
+
+const NESTWOOD = of('concrete', 0x8c8a82);
+const NESTHOLE = of('concrete', 0x15130f);
+// A long nest box for sparrows up on a wall at o, from u0 to u1: weathered boards, a lid that stands out, `n` round holes in a row under it (P1477).
+export function nestBox(m, f, u0, u1, y0, y1, { o = 0, out = 0.17, n = 5, look = NESTWOOD } = {}) {
+  if (m.level < 1) return; m.box(f, u0, u1, o, o + out, y0, y1 - 0.02, look, { under: true }); if (m.level < 2) return;
+  m.box(f, u0 - 0.03, u1 + 0.03, o, o + out + 0.04, y1 - 0.02, y1 + 0.012, look, { under: true });
+  for (let i = 0; i < n; i++) { const u = u0 + ((u1 - u0) * (i + 0.5)) / n, y = y1 - 0.07; m.flat(f, Array.from({ length: 10 }, (_, k) => [u + 0.022 * Math.cos(k * 0.6283), o + out + 0.003, y + 0.022 * Math.sin(k * 0.6283)]), [0, 1, 0], NESTHOLE); }
+}
+
+// A printed picture on a board, u0 to u1 and y0 to y1, standing o out from a wall: each of `layers`, [hex, height at the left, in the middle, at the right], is a field of colour from that line (shares of the height) down to the
+// foot, the later over the earlier, so that sky, hills and sea come out of three or four of them. bits: [hex, u, y, w, h], small things on it, all shares. back: the board's own colour, for its edge.
+export function picturePanel(m, f, { u0, u1, y0, y1, o = 0, layers, bits = [], back = 0xe8e8e4 }) {
+  if (m.level < 1) return; const W = u1 - u0, H = y1 - y0, n = m.level > 2 ? 10 : 4, U = (s) => u0 + W * s, Y = (s) => y0 + H * Math.min(1, Math.max(0, s)), T = o + 0.022, all = layers.map((l) => lin(l[0])), mean = { ...gloss(0), color: [0, 1, 2].map((i) => (all.reduce((s, c) => s + c[i], 0) / all.length) * 0.85) };
+  if (m.level < 2) { m.flat(f, [[u0, T, y0], [u1, T, y0], [u1, T, y1], [u0, T, y1]], [0, 1, 0], mean); return; }
+  for (const [a, b, n2] of [[[u0, y0], [u1, y0], [0, 0, -1]], [[u1, y0], [u1, y1], [1, 0, 0]], [[u1, y1], [u0, y1], [0, 0, 1]], [[u0, y1], [u0, y0], [-1, 0, 0]]]) m.flat(f, [[a[0], o, a[1]], [b[0], o, b[1]], [b[0], T, b[1]], [a[0], T, a[1]]], n2, gloss(back));
+  const line = ([, a, b, c], s) => Math.min(1, Math.max(0, a * (1 - s) * (1 - 2 * s) + b * 4 * s * (1 - s) + c * s * (2 * s - 1))), over = (k, s) => Math.max(0, ...layers.slice(k + 1).map((l) => line(l, s)));
+  layers.forEach((l, k) => { const look = gloss(l[0]); for (let i = 0; i < n; i++) { const p = i / n, q = (i + 1) / n, a = line(l, p), b = line(l, q), c = Math.min(a, over(k, p)), e = Math.min(b, over(k, q)); if (a - c < 1e-3 && b - e < 1e-3) continue; m.flat(f, [[U(p), T, Y(c)], [U(q), T, Y(e)], [U(q), T, Y(b)], [U(p), T, Y(a)]], [0, 1, 0], look); } });
+  if (m.level > 2) for (const [hex, u, y, w, h] of bits) m.flat(f, [[U(u), T + 0.01, Y(y)], [U(u + w), T + 0.01, Y(y)], [U(u + w), T + 0.01, Y(y + h)], [U(u), T + 0.01, Y(y + h)]], [0, 1, 0], gloss(hex));
 }
