@@ -82,10 +82,12 @@ export const stoneSteps = (m, f, u0, u1, o, y0, y1, n, look = STONE) => { for (l
 // Steps of old sleepers from (o1, y1) at the top down to (o0, y0), between u0 and u1.
 export function sleeperSteps(m, f, u0, u1, o1, y1, o0, y0) { const n = Math.round((y1 - y0) / 0.165); for (let i = 0; i < n; i++) { const o = o1 + ((o0 - o1) * i) / n, y = y1 - ((y1 - y0) * i) / n; m.box(f, u0 + 0.03 * chance(i), u1 - 0.03 * chance(i + 7), Math.min(o, o + (o0 - o1) / n), Math.max(o, o + (o0 - o1) / n) + 0.02, y - 0.75, y, { ...timber(f, [0x94805f, 0x857252, 0xa08d6b][i % 3], 'u', i) }); } }
 
-// A rail of tube in clamps along a line of [u, o, y] from post to post: two rails, feet bolted down. high: of the top rail
-export function tubeRail(m, f, posts, { high = 1.05, r = 0.026, mid = 0.52, look = PAINTS.black } = {}) {
+// A rail of tube in clamps along a line of [u, o, y] from post to post: two rails, feet bolted down. high: of the top rail; loops: [at the first post, at the last], how far its rails run on past it to turn into one another in a half round (P458)
+export function tubeRail(m, f, posts, { high = 1.05, r = 0.026, mid = 0.52, look = PAINTS.black, loops = [0, 0] } = {}) {
   if (m.level < 1) { for (let i = 0; i < posts.length - 1; i += 3) { const a = posts[i], b = posts[Math.min(posts.length - 1, i + 3)], P = ([u, o, y], h) => [u, o, y + h]; for (const s of [1, -1]) for (const h of [high, high * mid]) m.flat(f, [P(a, h - 0.15), P(b, h - 0.15), P(b, h + 0.15), P(a, h + 0.15)], [(a[1] - b[1]) * s, (b[0] - a[0]) * s, 0], { ...look, color: look.color.map((v) => v * 0.45 + 0.17) }); } return; } // from afar two bands, as pale as thin rails look against what is behind them
   const near = m.level > 2, n = near ? 9 : 4, R = m.level < 2 ? 0.072 : r, P = ([u, o, y], h) => f.at(u, o, y + h);
+  loops.forEach((long, k) => { if (!long) return; const e = k ? posts.at(-1) : posts[0], q = k ? posts.at(-2) : posts[1], l = Math.hypot(e[0] - q[0], e[1] - q[1]), d = [0, 1, 2].map((j) => (e[j] - q[j]) / l), half = (high * (1 - mid)) / 2, c = high - half, s = near ? 8 : 3, at = (t, h) => P(e.map((v, j) => v + d[j] * t), h), turn = (j) => at(long - half + half * Math.sin((j / s) * Math.PI), c + half * Math.cos((j / s) * Math.PI));
+    for (const h of [high, high * mid]) m.mesh.bar(P(e, h), at(long - half, h), R, look, n); for (let j = 0; j < s; j++) m.mesh.bar(turn(j), turn(j + 1), R, look, n); });
   posts.forEach((p, i) => { m.mesh.bar(P(p, -0.1), P(p, high), R, look, n); if (near) { m.mesh.bar(P(p, 0), P(p, 0.09), r * 1.5, look, 9); for (const h of [high, high * mid]) m.mesh.bar(P(p, h - 0.045), P(p, h + 0.04), r * 1.4, look, 9); }
     if (i) for (const h of [high, high * mid]) { m.mesh.bar(P(posts[i - 1], h), P(p, h), R, look, n); if (near) for (const [a, b] of [[posts[i - 1], p], [p, posts[i - 1]]]) { const k = 0.06 / Math.hypot(a[0] - b[0], a[1] - b[1]), q = a.map((v, j) => v + (b[j] - v) * k); m.mesh.bar(P(a, h), P(q, h), r * 1.35, look, 9); } } });
 }
@@ -95,4 +97,18 @@ export function hoopGate(m, f, [a, p], [b, q], y, high = 1.15, look = of('concre
   if (m.level < 1) return; const l = Math.hypot(b - a, q - p), near = m.level > 2, n = Math.max(2, Math.round(l / (near ? 0.17 : 0.34))), at = (t, h) => f.at(a + (b - a) * t, p + (q - p) * t, y + h), bar = (v, w, r = 0.01, s = 5) => m.mesh.bar(v, w, r, look, near ? s : 3), neck = high - 0.5 / n * l;
   for (const h of [0.08, 0.5, neck - 0.1]) bar(at(0, h), at(1, h), 0.016); for (const t of [0, 1]) bar(at(t, -0.05), at(t, neck + 0.05), 0.02);
   for (let i = 0; i < n; i++) { const c = (i + 0.5) / n, w = 0.32 / n, s = near ? 6 : 2, arc = (k) => at(c - w * Math.cos((k / s) * Math.PI), neck + (high - neck) * Math.sin((k / s) * Math.PI)); bar(at(c - w, 0.08), at(c - w, neck)); bar(at(c + w, 0.08), at(c + w, neck)); for (let k = 0; k < s; k++) bar(arc(k), arc(k + 1)); }
+}
+
+// A gate of galvanised palisade between two stout posts at u0 and u1: a flat bar every `gap`, each cut to a blunt point, on two angle rails (P458). panel: [from, to, foot, head] of a notice board on it, in `board`.
+export function palisadeGate(m, f, u0, u1, o, y, { high = 1.35, gap = 0.1, look = gloss(0xa7b0b3, 'grey'), panel = null, board = gloss(0xa9c6d2) } = {}) {
+  const near = m.level > 2, box = (...q) => m.box(f, ...q, look, { back: true, under: near }); for (const u of [u0, u1]) box(u - 0.05, u + 0.05, o - 0.05, o + 0.05, y - 0.2, y + high + 0.1);
+  if (m.level < 1) return; for (const h of [0.14, high - 0.22]) box(u0 + 0.06, u1 - 0.06, o - 0.05, o - 0.005, y + h, y + h + 0.05); if (panel) m.box(f, panel[0], panel[1], o + 0.01, o + 0.025, y + panel[2], y + panel[3], board, { back: true, under: true }); if (m.level < 2) return;
+  for (let u = u0 + 0.1, w = 0.032; u < u1 - 0.08; u += gap) { const t = y + high; for (const s of near ? [1, -1] : [1]) m.flat(f, [[u, o, y + 0.05], [u + w * 2, o, y + 0.05], [u + w * 2, o, t - 0.03], [u + w * 1.3, o, t], [u + w * 0.7, o, t], [u, o, t - 0.03]], [0, s, 0], look); }
+}
+
+// A steel gangway laid down a slope, [u, y] of its deck at its two ends: a channel along each side (at o0 and o1), flat treads between them with the light showing through (P458, P128).
+export function cleatWalk(m, f, [a, p], [b, q], o0, o1, { deep = 0.2, step = 0.46, look = gloss(0x97a2a6, 'grey'), tread = gloss(0x808b8f, 'grey') } = {}) {
+  const y = (u) => p + ((q - p) * (u - a)) / (b - a), lo = Math.min(a, b), hi = Math.max(a, b), slab = (u0, u1, v0, v1, top, low, l) => { const A = [u0, v1], B = [u1, v1]; for (const [v, s] of [[v1, 1], [v0, -1]]) m.flat(f, [[u0, v, y(u0) + low], [u1, v, y(u1) + low], [u1, v, y(u1) + top], [u0, v, y(u0) + top]], [0, s, 0], l); for (const [h, s] of [[top, 1], [low, -1]]) m.flat(f, [[A[0], v0, y(u0) + h], [B[0], v0, y(u1) + h], [B[0], v1, y(u1) + h], [A[0], v1, y(u0) + h]], [0, 0, s], l); };
+  if (m.level < 2) { slab(lo, hi, o0, o1, 0.02, -deep, look); return; } for (const v of [o0, o1 - 0.05]) slab(lo, hi, v, v + 0.05, 0.04, -deep, look);
+  const wide = m.level > 2 ? 0.24 : 0.3, n = Math.round((hi - lo) / step); for (let i = 0; i < n; i++) { const u = lo + ((i + 0.5) * (hi - lo)) / n, h = y(u); m.box(f, u - wide / 2, u + wide / 2, o0 + 0.05, o1 - 0.05, h - 0.03, h, tread, { back: true, under: true }); }
 }

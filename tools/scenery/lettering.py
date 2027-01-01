@@ -43,6 +43,13 @@ SIGNS = {
     "inn amazing sunday": ("AMAZING SUNDAY", "patrick-hand-sc", 400, 1, 0.03, 0.05, 0),
     "inn roast": ("ROAST", "patrick-hand-sc", 400, 1, 0.03, 0.05, 0),
     "the new inn": ("THE NEW INN", "goudy-bookletter-1911", 400, 1.0, 0.06, 0.18, 0.01),  # white on the blue board; the curls on its first and last letters are drawn in newinn.js (P1212, P706)
+    "twelve": ("12", "tinos", 400, 1.0, 0.04, 0, 0.01),  # number 12 the Strand's small slate (P1146)
+    "lifeboats": ("Lifeboats", "open-sans", 700, 0.96, -0.02, 0, 0),  # white on navy over St Mary's lifeboat station's door, the RNLI's own rounded sans (P458, P975), as is the next
+    "marys lifeboat station": ("St Mary's lifeboat station", "open-sans", 700, 0.96, -0.02, 0, 0),
+    "rnli r": ("R", "open-sans", 700, 0.92, 0, 0, 0),  # the four letters of the RNLI's flag (P975)
+    "rnli n": ("N", "open-sans", 700, 0.92, 0, 0, 0),
+    "rnli l": ("L", "open-sans", 700, 0.92, 0, 0, 0),
+    "rnli i": ("I", "open-sans", 700, 0.92, 0, 0, 0),
     "high barn": ("HIGH BARN", "domine", 700, 0.95, 0.06, 0.1, 0),  # a small slate by the door (P555)
     "carnwethers": ("Carnwethers", "gelasio", 400, 1.0, 0.05, 0, 0.01),  # a slate by the front door, two lines (P1509)
     "carnwethers house": ("House", "gelasio", 400, 1.0, 0.05, 0, 0.01),

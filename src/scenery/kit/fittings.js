@@ -259,3 +259,19 @@ export function steelFlue(m, f, u, o, y, top, r = 0.085) {
   if (m.level < 1) return; const [x, , z] = f.at(u, o, 0), sides = m.level > 2 ? 16 : 6, turned = (rings, look) => m.mesh.lathe({ x, z, sides, rings, ...look });
   turned([[r * 2.1, y - 0.22], [r * 2, y - 0.06], [r * 1.15, y + 0.14], [r, y + 0.16], [r, top - 0.1]], STEEL_FLUE); if (m.level > 1) turned([[r, top - 0.11], [r * 1.5, top - 0.1], [r * 1.5, top - 0.06], [r * 0.9, top - 0.05], [r * 0.9, top - 0.01], [r * 1.7, top], [0.01, top + 0.03]], SOOT);
 }
+
+const PALE_POLE = gloss(0xeceae0), CAST = gloss(0xb5babb, 'grey');
+// A tall tapered flagpole with a round button on its head, from [u0, o0, y0] to y1, leaning [along u, along o] by its head (P975); `hoist`: the heights a flag is made fast at, for its line.
+export function flagpole(m, f, u, o, y0, y1, { r = 0.085, lean = [0, 0], look = PALE_POLE, hoist = null } = {}) {
+  const at = (y, e = 0) => { const t = (y - y0) / (y1 - y0); return f.at(u + lean[0] * t + e, o + lean[1] * t, y); }, n = m.level > 2 ? 16 : m.level > 1 ? 8 : 4, k = m.level < 2 ? 1.5 : 1, s = m.level > 1 ? 4 : 1;
+  for (let i = 0; i < s; i++) m.mesh.bar(at(y0 + ((y1 - y0) * i) / s), at(y0 + ((y1 - y0) * (i + 1)) / s), r * k * (1 - (0.35 * (i + 0.5)) / s), look, n); if (m.level < 2) return; const [x, , z] = at(y1); m.mesh.lathe({ x, z, sides: n, rings: [[r * 0.6, y1 - 0.03], [r * 0.95, y1], [r * 1.25, y1 + 0.03], [r * 1.25, y1 + 0.06], [r * 0.9, y1 + 0.1], [0.005, y1 + 0.12]], ...look });
+  if (hoist && m.level > 2) m.mesh.bar(at(y0 + 1.1, r), at(hoist, r), 0.006, gloss(0xcfc9b8), 3);
+}
+// A long whip aerial on a wall: a stouter foot in clamps, a thin rod above, from y0 to y1.
+export function whipAerial(m, f, u, o, y0, y1, { clamps = [], r = 0.022, look = PALE_POLE } = {}) {
+  if (m.level < 1) return; const k = m.level > 1 ? 1 : 2.4, mid = y0 + (y1 - y0) * 0.42; m.mesh.bar(f.at(u, o, y0), f.at(u, o, mid), r * k, look, m.level > 2 ? 7 : 4); m.mesh.bar(f.at(u, o, mid), f.at(u, o, y1), r * 0.55 * k, look, m.level > 2 ? 5 : 3); if (m.level > 2) for (const y of clamps) m.box(f, u - 0.05, u + 0.05, 0, o + 0.03, y - 0.025, y + 0.025, CAST, { under: true });
+}
+// A floodlight on a bracket, tipped down: a round shade with its glass.
+export function floodlight(m, f, u, y, { o = 0, look = CAST } = {}) {
+  if (m.level < 2) return; m.mesh.bar(f.at(u, o, y + 0.1), f.at(u, o + 0.16, y + 0.02), 0.014, look, 5); const [x, , z] = f.at(u, o + 0.17, 0); m.mesh.lathe({ x, z, sides: m.level > 2 ? 12 : 6, rings: [[0.02, y + 0.07], [0.07, y + 0.05], [0.12, y - 0.05], [0.125, y - 0.09]], ...look }); m.mesh.lathe({ x, z, sides: m.level > 2 ? 12 : 6, rings: [[0.12, y - 0.088], [0.001, y - 0.085]], ...gloss(0xe9edee) });
+}

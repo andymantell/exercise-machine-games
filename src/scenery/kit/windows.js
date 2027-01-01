@@ -281,3 +281,12 @@ export function roundWindow(m, f, u, y, o = 0, { r = 0.26, ring = 0.42, frame = 
   if (m.level < 2) { disc(ring, 0.012, cement); disc(r + 0.05, 0.02, frame); disc(r - 0.02, 0.028, glass); return; }
   band(ring, 0.014, r + 0.05, 0.014, cement); disc(r + 0.05, 0.016, frame); band(r + 0.05, 0.05, r, 0.05, frame); band(r + 0.05, 0.014, r + 0.049, 0.05, { ...frame }); band(r, 0.05, r - 0.005, 0.018, frame); disc(r, 0.032, glass);
 }
+
+const SEAM = gloss(0x3a0d10, 'red');
+// Tall folding doors of upright boards, as a boathouse has: u0 to u1, y0 to y1, standing at o. seams: where one leaf meets the next; hinges: [[u, ...], [y, ...]], a pair of plates at every crossing (P458, P128).
+export function foldingDoors(m, f, { u0, u1, y0, y1, o = 0, look, seams = [], hinges = [[], []], iron = gloss(0xa79a86, 'grey'), wide = 0.105 }) {
+  if (m.level < 3) { m.flat(f, [[u0, o, y0], [u1, o, y0], [u1, o, y1], [u0, o, y1]], [0, 1, 0], look); if (m.level > 1) for (const u of seams) m.flat(f, [[u - 0.015, o + 0.004, y0], [u + 0.015, o + 0.004, y0], [u + 0.015, o + 0.004, y1], [u - 0.015, o + 0.004, y1]], [0, 1, 0], SEAM); }
+  else { for (const u of seams) m.flat(f, [[u - 0.008, o - 0.011, y0], [u + 0.008, o - 0.011, y0], [u + 0.008, o - 0.011, y1], [u - 0.008, o - 0.011, y1]], [0, 1, 0], SEAM); const edges = [u0, ...seams, u1]; for (let k = 1; k < edges.length; k++) { const a = edges[k - 1] + 0.006, b = edges[k] - 0.006, n = Math.round((b - a) / wide), w = (b - a) / n; for (let i = 0; i < n; i++) { const p = a + i * w, q = p + w, e = 0.011; // each board with a small slope at either edge
+    m.flat(f, [[p + e, o, y0], [q - e, o, y0], [q - e, o, y1], [p + e, o, y1]], [0, 1, 0], look); m.flat(f, [[p, o - 0.011, y0], [p + e, o, y0], [p + e, o, y1], [p, o - 0.011, y1]], [-1, 1, 0], look); m.flat(f, [[q - e, o, y0], [q, o - 0.011, y0], [q, o - 0.011, y1], [q - e, o, y1]], [1, 1, 0], look); } } }
+  if (m.level > 1) for (const u of hinges[0]) for (const y of hinges[1]) { for (const s of [-1, 1]) m.box(f, u + s * 0.07 - 0.045, u + s * 0.07 + 0.045, o, o + 0.014, y - 0.055, y + 0.055, iron, { under: true }); if (m.level > 2) m.mesh.bar(f.at(u, o + 0.016, y - 0.06), f.at(u, o + 0.016, y + 0.06), 0.014, iron, 6); }
+}
