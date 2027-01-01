@@ -167,6 +167,7 @@ import { CONNEMARA_CHALETS } from './connemarachalets.js';
 import { CAMPSITE_WHITE_SHED } from './campsitewhiteshed.js';
 import { AGNES_ISLAND_HALL } from './agnesislandhall.js';
 import { AGNES_SMALLEST_HOUSE } from './agnessmallesthouse.js';
+import { BEHIND_TOWN_HALL } from './behindtownhall.js';
 import { ISLAND_HALL } from './islandhall.js';
 import { MARTINS_STORES } from './martinsstores.js';
 import { CHY_CARN } from './chycarn.js';
@@ -680,4 +681,5 @@ export const MADE = {
   ...GLEN_HOUSE, ...COMMUNITY_CENTRE,
   ...AGNES_ISLAND_HALL,
   ...AGNES_SMALLEST_HOUSE,
+  ...BEHIND_TOWN_HALL,
 };

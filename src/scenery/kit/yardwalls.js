@@ -909,3 +909,14 @@ export function branchArch(m, f, { u, o0, o1, y, half = 1.2, high = 2.5, n = 5, 
   for (let i = 0; i < (near ? 26 : 8); i++) { const t = 0.06 + 0.88 * chance(seed + i * 5.3), d = 0.2 * (chance(seed + i * 9.1) - 0.5), P = Array.from({ length: 5 }, (_, j) => at(Math.min(0.97, Math.max(0.03, t + (d * j) / 4)), o0 - 0.15 + ((o1 - o0 + 0.3) * j) / 4, 400 + i * 9 + j)); draw(P, i + 50, r * (0.35 + 0.4 * chance(seed + i * 2.3)), near ? 5 : 3); }
   if (near) for (let i = 0; i < 40; i++) { const t = 0.04 + 0.92 * chance(seed + i * 4.1), o = o0 + (o1 - o0) * chance(seed + i * 6.7), p = at(t, o, 800 + i), a = Math.PI * t; m.mesh.bar(f.at(...p), f.at(p[0] - Math.cos(a) * 0.3 + jig(i, 0.25), p[1] + jig(i + 9, 0.3), p[2] + Math.sin(a) * 0.3), 0.012, look(i + 90), 4); }
 }
+
+// A raised bed along a lane: a low wall of field stones that holds the earth up, a kerb along its foot, and the bare earth behind it, for plants to stand on at 10 cm below the wall's top (beside the flats behind the Town Hall, P1599). edge: the wall's line, [u, o, top]; inner: the bed's other side, a place [u, o] for each place of edge, where the earth slopes off to `foot`; kerb: how far its bottom lies below the wall's top, 0 for none; face: as for `beddedWall`.
+export function raisedBed(m, f, { edge, inner, foot, kerb = 0, face, wide = 0.34, earth = of('render', 0x5a4836), stone = of('concrete', 0xa39c8e), seed = 1 }) {
+  beddedWall(m, f, edge, { foot, wide, face, seed });
+  for (let i = 1; i < edge.length; i++) {
+    const [p, q] = [edge[i - 1], edge[i]], [a, b] = [inner[i - 1], inner[i]], y = [p[2] - 0.1, q[2] - 0.1], side = Math.sign(p[0] - a[0]) || 1, long = Math.hypot(q[0] - p[0], q[1] - p[1]);
+    m.flat(f, [[p[0], p[1], y[0]], [q[0], q[1], y[1]], [b[0], b[1], y[1]], [a[0], a[1], y[0]]], [0, 0, 1], earth); m.flat(f, [[a[0], a[1], y[0]], [b[0], b[1], y[1]], [b[0] - side * 0.9, b[1], foot], [a[0] - side * 0.9, a[1], foot]], [-side * 0.6, 0, 0.8], earth);
+    if (!kerb || m.level < 2) continue;
+    const s = side * (wide / 2), [g] = stretch(f, [p[0] + s, p[1]], [q[0] + s, q[1]]), n = Math.max(1, Math.round(long / 0.9)); for (let j = 0; j < n; j++) { const v = p[2] + ((q[2] - p[2]) * (j + 0.5)) / n - kerb; m.box(g, (long * j) / n, (long * (j + 1)) / n - 0.01, -0.14, 0.14, v - 0.3, v + 0.08, stone, { back: true }); }
+  }
+}
