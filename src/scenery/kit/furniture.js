@@ -477,6 +477,14 @@ export function adirondack(m, f, u, o, y, turn = 0, tones = SUNWORN) {
   m.box(g, -0.4, 0.4, -0.42, -0.38, y + 0.49, y + 0.53, W(3, 'u'), { under: true, back: true });
 }
 
+// An old oak table on two carved slabs for legs, a bar between them (P831): its middle at u, o, its top `long` along u and `wide` across, `high` over y.
+export function pedestalTable(m, f, u, o, y, { long = 1.5, wide = 0.75, high = 0.72, look = of('boards', 0x7a4520) } = {}) {
+  const box = (...q) => block(m, f, ...q, look, { c: 0.008, back: true }), h = y + high; box(u - long / 2, u + long / 2, o - wide / 2, o + wide / 2, h - 0.035, h); if (m.level < 2) return;
+  const half = [[0, 0.3], [0.05, 0.3], [0.09, 0.15], [0.2, 0.11], [0.32, 0.2], [0.42, 0.22], [0.52, 0.12], [0.6, 0.14], [0.685, 0.26]], scale = high / 0.72;
+  for (const s of [-1, 1]) { const U = u + s * long * 0.36; for (let i = 1; i < half.length; i++) { const [a, p] = half[i - 1], [b, q] = half[i], A = y + a * scale, B = y + b * scale; for (const w of [-1, 1]) m.flat(f, [[U + w * 0.025, o - p, A], [U + w * 0.025, o + p, A], [U + w * 0.025, o + q, B], [U + w * 0.025, o - q, B]], [w, 0, 0], look); for (const w of [-1, 1]) m.flat(f, [[U - 0.025, o + w * p, A], [U + 0.025, o + w * p, A], [U + 0.025, o + w * q, B], [U - 0.025, o + w * q, B]], [0, w, 0], look); } box(U - 0.04, U + 0.04, o - 0.34, o + 0.34, y, y + 0.05); }
+  box(u - long * 0.36, u + long * 0.36, o - 0.02, o + 0.02, y + 0.22 * scale, y + 0.3 * scale);
+}
+
 // An oval table of teak gone grey on crossed legs, its middle at u, o: l long along u turned by `turn`, w wide.
 export function ovalTable(m, f, u, o, l, w, y, turn = 0) {
   const [x, , z] = f.at(u, o, 0), c = Math.cos(turn), s = Math.sin(turn), g = new Frame(x, z, f.t[0] * c - f.n[0] * s, f.t[1] * c - f.n[1] * s), near = m.level > 2, n = near ? 24 : 10, rim = (h) => Array.from({ length: n }, (_, i) => [(l / 2) * Math.cos((i / n) * 6.2832), (w / 2) * Math.sin((i / n) * 6.2832), h]);

@@ -322,3 +322,6 @@ export function portholeDoor(m, f, u0, u1, y0, y1, { o = 0, look, port = 1.5, r 
 export const panelLight = (u0, u1, y0, y1, sill, more) => ({ u0, u1, y0: sill, y1, foot: y0, style: { split: [] }, make: 'casement', paint: UPVC_WHITE, frame: 0.07, deep: 0.07, ajar: false, sill: false, ...more });
 // The panels under the `panelLight`s of a wall at o.
 export const panelled = (m, f, holes, o = 0) => { for (const h of holes) if (h.foot) { m.box(f, h.u0, h.u1, o, o + 0.02, h.foot, h.y0, UPVC_WHITE, { under: true }); if (m.level > 2) m.box(f, h.u0 + 0.1, h.u1 - 0.1, o + 0.02, o + 0.032, h.foot + 0.12, h.y0 - 0.08, UPVC_WHITE, { under: true }); } };
+
+// A wide sash window between two narrow ones in one white frame, one pane to each half (P1070); side: what share of its width each narrow one has.
+export const threeSash = (u0, u1, y0, y1, { side = 0.22, ...more } = {}) => boxSash(u0, u1, y0, y1, 1, { frame: 0.075, ...more, style: { split: [side, 1 - side], grid: [1, 2], ...more.style } });

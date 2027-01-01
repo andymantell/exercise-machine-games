@@ -1,5 +1,5 @@
 // What is fixed to a house: aerials, lamps, name slates, meters, pipes.
-import { block, chance, timber, PAINTS, gutter } from '../kit.js';
+import { block, chance, gutter, PAINTS, timber } from '../kit.js';
 import { Frame, LOOK, lin } from '../parts.js';
 import { gloss, of, paint } from './basics.js';
 import { lettering } from './lettering.js';
@@ -83,8 +83,8 @@ export const bentPipe = (m, f, places, look = LOOK.white, r = 0.034) => { if (m.
 const TARRED = of('concrete', 0x5d5346);
 const STEPS = of('concrete', 0x3a3836);
 // A telegraph pole at [x, z], from y0 to y1, with two short irons at its head; turn: which way those point.
-export function telegraphPole(m, [x, z], y0, y1, { turn = 0.2, look = TARRED } = {}) {
-  if (m.level < 1) return; m.mesh.bar([x, y0, z], [x, y1, z], 0.13, look, m.level > 2 ? 12 : 5); const c = 0.28 * Math.cos(turn), s = 0.28 * Math.sin(turn);
+export function telegraphPole(m, [x, z], y0, y1, { turn = 0.2, look = TARRED, r = 0.13 } = {}) {
+  m.mesh.bar([x, y0, z], [x, y1, z], r, look, m.level > 2 ? 12 : m.level < 1 ? 4 : 5); if (m.level < 1) return; const c = 0.28 * Math.cos(turn), s = 0.28 * Math.sin(turn);
   if (m.level > 1) for (const d of [0.5, 0.9]) m.mesh.bar([x - c, y1 - d, z - s], [x + c, y1 - d, z + s], 0.025, STEPS, 5);
 }
 
@@ -281,4 +281,13 @@ const STEEL_FLUE = gloss(0x8f979e, 'grey', 70), SOOT = gloss(0x2c2e31, 'black');
 export function steelFlue(m, f, u, o, y, top, r = 0.085) {
   if (m.level < 1) return; const [x, , z] = f.at(u, o, 0), sides = m.level > 2 ? 16 : 6, turned = (rings, look) => m.mesh.lathe({ x, z, sides, rings, ...look });
   turned([[r * 2.1, y - 0.22], [r * 2, y - 0.06], [r * 1.15, y + 0.14], [r, y + 0.16], [r, top - 0.1]], STEEL_FLUE); if (m.level > 1) turned([[r, top - 0.11], [r * 1.5, top - 0.1], [r * 1.5, top - 0.06], [r * 0.9, top - 0.05], [r * 0.9, top - 0.01], [r * 1.7, top], [0.01, top + 0.03]], SOOT);
+}
+
+const NESTWOOD = of('concrete', 0x8c8a82);
+const NESTHOLE = of('concrete', 0x15130f);
+// A long nest box for sparrows up on a wall at o, from u0 to u1: weathered boards, a lid that stands out, `n` round holes in a row under it (P1477).
+export function nestBox(m, f, u0, u1, y0, y1, { o = 0, out = 0.17, n = 5, look = NESTWOOD } = {}) {
+  if (m.level < 1) return; m.box(f, u0, u1, o, o + out, y0, y1 - 0.02, look, { under: true }); if (m.level < 2) return;
+  m.box(f, u0 - 0.03, u1 + 0.03, o, o + out + 0.04, y1 - 0.02, y1 + 0.012, look, { under: true });
+  for (let i = 0; i < n; i++) { const u = u0 + ((u1 - u0) * (i + 0.5)) / n, y = y1 - 0.07; m.flat(f, Array.from({ length: 10 }, (_, k) => [u + 0.022 * Math.cos(k * 0.6283), o + out + 0.003, y + 0.022 * Math.sin(k * 0.6283)]), [0, 1, 0], NESTHOLE); }
 }

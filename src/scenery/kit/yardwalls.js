@@ -133,12 +133,12 @@ export function slatPergola(m, f, { u0, u1, rails: [a, b], y, gap = 0.2, look = 
   for (let u = u0 + 0.1; u < u1 - 0.05; u += gap) block(m, f, u, u + 0.045, Math.min(a, b) - 0.1, Math.max(a, b) + 0.14, y, y + 0.025, look, { c: 0.004, back: true });
 }
 
-// Boulders heaped into a wall along [u, o, foot, top] points, each its own shape and smooth, the face at `side` of the line and the top; behind them stands the mapped wall.
-export function heapedWall(m, f, line, { tones, side = 1, wide = 0.6, size = 0.36, seed = 1 }) {
+// Boulders heaped into a wall along [u, o, foot, top] points, each its own shape and smooth, the face at `side` of the line and the top; behind them stands the mapped wall. shape: what else `boulder` may be told of each: { square, cut, rough, sides }.
+export function heapedWall(m, f, line, { tones, side = 1, wide = 0.6, size = 0.36, seed = 1, shape }) {
   if (m.level < 2) return; const big = m.level > 2 ? 1 : 1.35;
   for (let k = 1; k < line.length; k++) { const [a, b] = [line[k - 1], line[k]], d = [b[0] - a[0], b[1] - a[1]], L = Math.hypot(...d), e = [d[0] / L, d[1] / L], n = [-e[1] * side, e[0] * side], turn = Math.atan2(e[1], e[0]), high = Math.max(a[3] - a[2], b[3] - b[2]), rows = Math.round(high / (size * big * 0.6));
     for (let j = 0; j <= rows; j++) for (let c = 0, x = 0; x < L; c++) { const s = seed + k * 91 + j * 13.7 + c * 3.31, l = Math.min(size * big * (0.7 + 0.75 * chance(s)), Math.max(0.15, L - x + 0.05)), t = Math.min(1, (x + l / 2) / L), foot = a[2] + (b[2] - a[2]) * t, top = a[3] + (b[3] - a[3]) * t, crown = j === rows, h = ((top - foot) / rows) * (1.15 + 0.35 * chance(s + 1)), y = crown ? top - h * 0.35 : foot + ((top - foot) * (j + 0.45)) / rows + 0.05 * (chance(s + 2) - 0.5), out = crown ? 0 : (wide / 2 - 0.1) * (1.15 - 0.25 * (j / rows)) + 0.07 * (chance(s + 3) - 0.5);
-      const at = [a[0] + e[0] * (x + l / 2) + n[0] * out, a[1] + e[1] * (x + l / 2) + n[1] * out]; boulder(m, f, ...at, y, [l * 1.12, crown ? wide * 0.95 : 0.34, h], turn + 0.35 * (chance(s + 4) - 0.5), s, { tones }); x += l * 0.98; } }
+      const at = [a[0] + e[0] * (x + l / 2) + n[0] * out, a[1] + e[1] * (x + l / 2) + n[1] * out]; boulder(m, f, ...at, y, [l * 1.12, crown ? wide * 0.95 : 0.34, h], turn + 0.35 * (chance(s + 4) - 0.5), s, { tones, ...shape }); x += l * 0.98; } }
 }
 
 const leaf = (hex) => ({ layer: LAYER.render, color: lin(hex).map((v, i) => v * leafy[i] * 1.15) });
@@ -362,6 +362,14 @@ export function wornPost(m, f, u, o, y0, y1, { wide = 0.5, deep = 0.34, hex = 0x
   const at = (i, j) => { const a = ((i % N) / N) * 6.2832 + 0.2, t = UP[j], e = 0.5, w = t > 0.78 ? Math.max(0, 1 - ((t - 0.78) / 0.22) ** 2.4) ** 0.6 : 1, v = 1 + 0.05 * Math.sin(i * 1.9 + j * 1.3 + seed) + 0.04 * Math.sin(j * 2.7 + seed), q = (k) => Math.sign(k) * Math.abs(k) ** e; return [q(Math.cos(a)) * (wide / 2) * w * v * (1 - 0.1 * t), q(Math.sin(a)) * (deep / 2) * w * v, y0 - 0.3 + (H + 0.3) * t]; };
   const look = { layer: LAYER.concrete, color: ([px, py, pz]) => { const dx = px - x, dz = pz - z, a = dx * g.t[0] + dz * g.t[1], b = dx * g.n[0] + dz * g.n[1], k = 0.84 + 0.2 * Math.min(1, Math.max(0, (py - y0) / 0.5)) + 0.07 * Math.sin(px * 9 + py * 7) * Math.sin(pz * 11 - py * 5), r = rust && b > 0 && Math.abs(a + 0.03 * Math.sin(py * 9)) < wide * 0.13 && py > y0 + rust[0] && py < y0 + rust[1] ? 0.6 : 0; return base.map((v, i) => (v + (IRON[i] - v) * r) * k); }, uv: (p) => [p[0] + p[1] * 0.7, p[2] + p[1] * 0.7] };
   for (let j = 0; j < R; j++) for (let i = 0; i < N; i++) { const p = [at(i, j), at(i + 1, j), at(i + 1, j + 1), at(i, j + 1)], a = ((i + 0.5) / N) * 6.2832 + 0.2; m.flat(g, j === R - 1 ? p.slice(0, 3) : p, [Math.cos(a), Math.sin(a), UP[j] > 0.75 ? 0.9 : 0], look); }
+}
+
+// A field stone lying loose at the middle of its own frame (`turnedAt`), its underside at y0: l long, w across, h thick, its seven or eight sides rough and its top a little domed; lean: how much higher its far end (more u) lies. For a pile of slabs or a boulder that is no ball (P831, P710).
+export function looseStone(m, f, y0, { l, w, h, lean = 0 }, look, seed = 1) {
+  const n = m.level > 2 ? 11 : 6, c = (k) => chance(seed * 3.7 + k * 2.31), rings = m.level > 2 ? [[0.86, 0], [1, 0.3], [0.97, 0.66], [0.84, 0.92], [0.45, 1]] : [[0.95, 0], [1, 0.6], [0.7, 1]], square = (a) => Math.min(1.25, 1 / Math.max(Math.abs(Math.cos(a)), Math.abs(Math.sin(a)))), rim = Array.from({ length: n }, (_, i) => { const a = ((i + 0.35 * (c(i) - 0.5)) / n) * 6.2832; return [Math.cos(a) * square(a) * (0.4 + 0.09 * c(i + 20)) * l, Math.sin(a) * square(a) * (0.4 + 0.09 * c(i + 40)) * w]; });
+  const at = (i, k) => { const [u, o] = rim[i % n], [s, t] = rings[k], g = 0.06 * h * (c(i * 3 + k * 7) - 0.5); return [u * s + g, o * s + g, y0 + h * t * (0.9 + 0.2 * c(i + k * 11)) + lean * (u * s + l / 2)]; }, top = [0, 0, y0 + h * 1.02 + (lean * l) / 2], mid = [0, 0, y0 + h / 2 + (lean * l) / 2];
+  const face = (q, tone) => { const e = q.reduce((v, p) => v.map((x, i) => x + p[i] / q.length), [0, 0, 0]), a = q[1].map((v, i) => v - q[0][i]), b = q[2].map((v, i) => v - q[0][i]), x = [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], s = Math.sign(x.reduce((v, d, i) => v + d * (e[i] - mid[i]), 0)) || 1; m.flat(f, q, x.map((v) => v * s), { ...look, color: look.color.map((v) => v * tone) }); };
+  for (let i = 0; i < n; i++) { for (let k = 1; k < rings.length; k++) { const [A, B, C, E] = [at(i, k - 1), at(i + 1, k - 1), at(i + 1, k), at(i, k)], tone = 0.95 + 0.1 * c(i * 5 + k); face([A, B, C], tone); face([A, C, E], tone); } face([at(i, rings.length - 1), at(i + 1, rings.length - 1), top], 1.03); }
 }
 
 // A gate of painted upright boards on two rails, its head a shallow bow or a hollow. a, b: from where to where along u; rise: how much higher (or, below 0, lower) its middle stands than its sides.
