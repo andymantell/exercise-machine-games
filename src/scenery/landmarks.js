@@ -7,6 +7,7 @@ import { methodistChurch as MADE_CHAPEL } from './made/methodistchurch.js';
 import { allSaints as MADE_ALL_SAINTS } from './made/allsaints.js';
 import { stAgnesLighthouse as MADE_LIGHT } from './made/agneslight.js';
 import * as DAYMARK from './made/daymark.js';
+import { postBoxLane } from './made/oldtownstreet.js';
 import { addBuilding, COVERS, lin, WALLS } from './buildings.js';
 import { LAYER } from './textures.js';
 
@@ -399,6 +400,7 @@ export const LANDMARKS = [
   { name: "All Saints' Church, Bryher", from: 0, at: [-2008, -4909], make: allSaints, near: MADE_ALL_SAINTS },
   { name: 'Old Town Church', from: 0, at: [1110, -44], make: oldChurch },
   { name: 'Tresco Abbey', from: 1834, at: [-475, -4282], make: trescoAbbey },
+  { name: 'Wall and post box, Old Town', from: 0, at: [1422.5, -247.5], make: (m) => postBoxLane(m, 0.5, null, Maker), near: postBoxLane },
   { name: 'Halangy Down transmitter', from: 1969, at: [1156, -2479], make: halangyMast },
   { name: 'Power station chimney', from: 1973, at: [702, -415], make: powerStationChimney },
   { name: 'Telegraph masts', from: 1970, at: [1280, -2050], make: telegraphMasts },

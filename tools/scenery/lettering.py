@@ -99,6 +99,11 @@ SIGNS = {
     "crows": ("CROWS", "tinos", 700, 1.0, 0.08, 0, 0),  # white, on an oval slate by the door (P1130), as is the next
     "nest": ("NEST", "tinos", 700, 1.0, 0.08, 0, 0),
     "daymark": ("TE 1637", "cabin", 700, 0.98, 0.06, 0.12, 0),  # cut in the Daymark's stone and standing out of it under the paint (P1057); plain strokes, their typeface judged
+    "old town": ("OLD TOWN", "tinos", 400, 1.0, 0.1, 0.15, 0.01),  # white on a small slate by the door (P1365)
+    "cottage": ("COTTAGE", "tinos", 400, 1.0, 0.1, 0, 0.01),
+    "calypso": ("CALYPSO", "open-sans-condensed", 700, 1.15, 0.03, 0, 0.02),  # blue, over the list of trips (P1683)
+    "v r": ("V R", "tinos", 700, 1.0, 0.0, 2.2, 0),  # either side of the crown on the post box (P1651)
+    "old town barn": ("OLD TOWN BARN", "tinos", 700, 1.0, 0.08, 0.1, 0),  # too far off in P1651 to be sure of its typeface
     "bakery back": ("BAKERY", "felipa", 400, 1.22, 0.1, 0, 0.03),  # dark chancery capitals with swashes, on the white board between the Island Bakery's back windows (P1709)
     "bakery the": ("THE", "salsa", 400, 1.0, 0.1, 0, 0),  # cut in the board on the grass and gilded, by a brush (P1049), as are the next two; plainer than the real strokes, whose ends are split
     "bakery island": ("ISLAND", "salsa", 400, 1.12, 0.07, 0, 0.015),
