@@ -20,10 +20,12 @@ from shapely.ops import unary_union
 
 # name: text, package, weight, stretch across, extra space between letters, extra between words (shares of a capital), what is added to every stroke
 SIGNS = {
-    "inn the": ("The", "im-fell-english", 400, 0.95, 0.03, 0.05, 0),  # the Old Town Inn's hanging green sign (P1545)
-    "inn ld": ("ld", "im-fell-english", 400, 0.95, 0.03, 0.05, 0),
-    "inn town": ("Town", "im-fell-english", 400, 0.95, 0.03, 0.05, 0),
-    "inn inn": ("Inn", "im-fell-english", 400, 0.95, 0.03, 0.05, 0),
+    "inn the": ("The", "im-fell-english", 400, 1.0, 0.04, 0, 0.01),  # the Old Town Inn's green sign, big and small capitals (P1545)
+    "inn ld": ("LD", "im-fell-english", 400, 1.0, 0.04, 0, 0.01),
+    "inn t": ("T", "im-fell-english", 400, 1.0, 0.04, 0, 0.01),
+    "inn own": ("OWN", "im-fell-english", 400, 1.0, 0.04, 0, 0.01),
+    "inn i": ("I", "im-fell-english", 400, 1.0, 0.04, 0, 0.01),
+    "inn nn": ("NN", "im-fell-english", 400, 1.0, 0.04, 0, 0.01),
     "inn oti": ("OTI", "limelight", 400, 1, 0.03, 0.05, 0),  # its white board of 2019 (P48)
     "inn oldtown": ("The Old Town Inn", "special-elite", 400, 1, 0.03, 0.05, 0),
     "inn pub food": ("Traditional Pub Food", "special-elite", 400, 1, 0.03, 0.05, 0),

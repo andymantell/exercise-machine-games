@@ -28,3 +28,15 @@ const BOX = of('render', 0xe2e3e1);
 const RUBBER = of('render', 0x1d1e20);
 // A white plastic meter box on a wall; stripe: a grey band across its door in place of a lock.
 export function meterBox(m, f, u0, u1, y0, y1, stripe) { if (m.level < 1) return; block(m, f, u0, u1, 0, 0.24, y0, y1, BOX, { c: 0.012 }); if (m.level < 2) return; block(m, f, u0 - 0.012, u1 + 0.012, 0.19, 0.262, y0 + 0.01, y1 + 0.012, BOX, { c: 0.006 }); if (stripe) m.box(f, u0 + 0.16, u1 + 0.005, 0.25, 0.268, y0 + 0.36, y0 + 0.4, of('render', 0x6d7278)); else m.box(f, u0 + 0.08, u0 + 0.11, 0.25, 0.27, y1 - 0.22, y1 - 0.18, RUBBER); }
+
+// A bracket on a wall with a hanging basket on it, the basket's earth at y; its plants are the house's own.
+export function basketBracket(m, f, u, o, y, look = ENAMEL) {
+  if (m.level < 2) return; m.mesh.bar(f.at(u, o + 0.02, y + 0.35), f.at(u, o + 0.02, y), 0.014, look, 5); m.mesh.bar(f.at(u, o + 0.02, y + 0.06), f.at(u, o + 0.28, y + 0.12), 0.01, look, 5);
+  const [x, , z] = f.at(u, o + 0.2, 0); m.mesh.lathe({ x, z, sides: m.level > 2 ? 14 : 7, rings: [[0.001, y - 0.16], [0.1, y - 0.14], [0.17, y - 0.04], [0.18, y], [0.001, y]], ...of('concrete', 0x3c2c20) });
+}
+
+const HOSE = gloss(0x1f5b3a, 'grey');
+// A garden hose hung in a coil on a wall, its middle at u, y.
+export function hoseCoil(m, f, u, y, look = HOSE) {
+  if (m.level < 2) return; const near = m.level > 2, n = near ? 22 : 9; for (let k = 0; k < (near ? 3 : 1); k++) for (let i = 0; i < n; i++) { const p = (j) => { const a = (j / n) * 6.2832; return f.at(u + Math.cos(a) * (0.2 + 0.03 * k), 0.06 + 0.035 * k, y + Math.sin(a) * (0.27 + 0.02 * k)); }; m.mesh.bar(p(i), p(i + 1), near ? 0.016 : 0.05, look, near ? 6 : 4); }
+}

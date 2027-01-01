@@ -202,15 +202,16 @@ const PLANTS = {
   },
   hogweed(m, x, y, z, size, seed, fine) { PLANTS.bankalexanders(m, x, y, z, size, seed, fine, [0xe9e8dc, 0xdcdccb, 0xf2f0e6, 0xcfd0b8]); }, // the same habit under white heads (P716)
   // Red valerian: grey-green leaves up slender stems, each ending in a loose head of small deep pink flowers (P980).
-  valerian(m, x, y, z, size, seed, fine) {
-    const leaf = [0x5b7446, 0x6d8652, 0x4d643b, 0x7a9260].map(flat), pink = [0x86204c, 0x9c3466, 0x72183e, 0xb0527e].map(flat), n = Math.round((fine ? 52 : 7) * size); if (fine) PLANTS.bush(m, x, y, z, size * 0.6, seed, fine, leaf);
+  valerian(m, x, y, z, size, seed, fine, pinks = [0x86204c, 0x9c3466, 0x72183e, 0xb0527e], full = 1) {
+    const leaf = [0x5b7446, 0x6d8652, 0x4d643b, 0x7a9260].map(flat), pink = pinks.map(flat), n = Math.round((fine ? 52 : 7) * size); if (fine) PLANTS.bush(m, x, y, z, size * 0.6, seed, fine, leaf);
     for (let i = 0; i < n; i++) {
       const q = rand(seed + i * 3), a = i * 2.39996 + seed, k0 = Math.sqrt((i + 0.5) / n), r = 0.5 * size * k0, h = size * (0.5 + 0.34 * q) * (1.05 - 0.55 * k0 * k0), c = Math.cos(a), s = Math.sin(a), at = (t) => [x + c * r * (0.55 + 0.6 * t * t), y + h * t, z + s * r * (0.55 + 0.6 * t * t)];
       if (fine) m.bar(at(0.3), at(1), 0.003, leaf[1], 3);
       for (let k = 0; k < (fine ? 9 : 3); k++) { const t = fine ? 0.1 + 0.095 * k : 0.2 + 0.25 * k, p = at(t), b = k * 1.9 + a, l = (fine ? 0.1 : 0.2) * (1.2 - 0.5 * t) * (0.6 + 0.5 * size), w = l * 0.27, C = Math.cos(b), S = Math.sin(b), d = 0.55 + 0.5 * t; m.blade([p, [p[0] + C * l * 0.5 - S * w, p[1] + l * 0.22, p[2] + S * l * 0.5 + C * w], [p[0] + C * l, p[1] + l * 0.1, p[2] + S * l], [p[0] + C * l * 0.5 + S * w, p[1] + l * 0.22, p[2] + S * l * 0.5 - C * w]], unit(C * 0.4 + c * 0.3, 0.8, S * 0.4 + s * 0.3), leaf[(i + k) % 4], [0.6 * d, d, 1.15 * d, d]); }
-      if (q > 0.2) for (let k = 0, top = at(1); k < (fine ? 13 : 1); k++) { const b = k * 2.39996, t = k / 13, e = fine ? 0.04 * Math.sqrt(1 - t * t) : 0, w = fine ? 0.016 : 0.06, p = [top[0] + Math.cos(b) * e, top[1] - 0.01 + 0.05 * t, top[2] + Math.sin(b) * e]; m.blade([[p[0] - w, p[1], p[2]], [p[0], p[1] + w * 0.8, p[2] - w], [p[0] + w, p[1], p[2]], [p[0], p[1] - w * 0.5, p[2] + w]], unit(Math.cos(b) * 0.6, 0.8, Math.sin(b) * 0.6), pink[(i * 3 + k) % 4]); }
+      if (q > 0.2) for (let k = 0, top = at(1); k < (fine ? 13 * full : 1); k++) { const b = k * 2.39996, t = k / 13 / full, e = fine ? 0.04 * Math.sqrt(1 - t * t) : 0, w = fine ? 0.016 : 0.06, p = [top[0] + Math.cos(b) * e, top[1] - 0.01 + 0.05 * full * t, top[2] + Math.sin(b) * e]; m.blade([[p[0] - w, p[1], p[2]], [p[0], p[1] + w * 0.8, p[2] - w], [p[0] + w, p[1], p[2]], [p[0], p[1] - w * 0.5, p[2] + w]], unit(Math.cos(b) * 0.6, 0.8, Math.sin(b) * 0.6), pink[(i * 3 + k) % 4]); }
     }
   },
+  redvalerian(m, x, y, z, size, seed, fine) { PLANTS.valerian(m, x, y, z, size, seed, fine, [0xa01544, 0xb8265a, 0x86103a, 0xc23a68], 1.8); }, // the crimson kind, each head a long full one (P48)
   // A grey-green evergreen with small stiff leaves, as the coast's hedges are of (P980).
   olearia(m, x, y, z, size, seed, fine) { PLANTS.bush(m, x, y, z, size, seed, fine, [0x3c4a2c, 0x465535, 0x33412a].map(flat)); if (fine) PLANTS.flecks(m, x, y, z, size * 0.95, seed, fine, [0x5b6f42, 0x6f8355, 0x4b5f36, 0x8a9a70, 0x647a4a], 950, 0.036); },
   // Heathers and other low growth going over: olive leaves with brown ends among them (P1413).
@@ -321,6 +322,7 @@ const PLANTS = {
   daisybush(m, x, y, z, size, seed, fine) { PLANTS.pelargonium(m, x, y, z, size, seed, fine, [0xe9e8e2, 0xf2f1ec, 0xdcdcd4, 0xe3e1d6], 900, [0x55663a, 0x48582f, 0x63743f]); },
   redfuchsia(m, x, y, z, size, seed, fine) { PLANTS.pelargonium(m, x, y, z, size, seed, fine, [0xa3152a, 0xc02a40, 0x8a1230], 60, [0x4d6330, 0x5d7539, 0x40532a, 0x72823f]); if (fine) { PLANTS.flecks(m, x, y, z, size * 1.02, seed + 5, fine, [0x5d7539, 0x4d6330, 0x72823f], 700, 0.022); PLANTS.fuchsia(m, x, y, z, size * 1.12, seed, fine, [0xa3152a, 0xb8283c, 0x8a1230], 110, 0.0105); } }, // a hardy fuchsia grown tall: small leaves, red bells hanging (P1559)
   goldheath(m, x, y, z, size, seed, fine) { PLANTS.bush(m, x, y, z, size, seed, fine, [0x9a9a20, 0x7f8420].map(flat), 0.36, 0.1); if (fine) PLANTS.flecks(m, x, y, z, size * 0.95, seed, fine, [0xc2b91e, 0xaeac22, 0xd0c62e, 0x95981f], 2600, 0.023, 0.5); },
+  oliveheath(m, x, y, z, size, seed, fine) { PLANTS.bush(m, x, y, z, size, seed, fine, [0x5a5529, 0x4c4b26, 0x655a30].map(flat), 0.72, 0.1); if (fine) PLANTS.flecks(m, x, y, z, size * 0.95, seed, fine, [0x7a7238, 0x6a6a34, 0x8a7a44, 0x5a5c2c, 0x94804c], 2400, 0.024); }, // a heath-like cushion hanging over a wall, olive and brown (P48)
   mirrorbush(m, x, y, z, size, seed, fine) { PLANTS.bush(m, x, y, z, size, seed, fine, [0x4c6228, 0x5c742c, 0x3e5222].map(flat), 0.8, 0.25); if (fine) PLANTS.flecks(m, x, y, z, size * 0.95, seed, fine, [0x5f7530, 0x71883c, 0x4c6028, 0x869850, 0x3f5220], 1000, 0.036); },
   // Bluebells, the Spanish kind of the gardens here: a tuft of soft straps and stems hung with violet-blue bells, one clump in four white (P1525). `size` to the top of the flowers.
   bluebells(m, x, y, z, size, seed, fine) {
