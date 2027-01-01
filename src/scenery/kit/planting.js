@@ -5,7 +5,7 @@ import { chance } from '../kit.js';
 import { Frame, lin } from '../parts.js';
 import { LAYER } from '../textures.js';
 import { of, xz } from './basics.js';
-import { oval, frond } from '../thicket.js';
+import { frond, oval } from '../thicket.js';
 
 // The plants of a place by its name in tools/scenery/own/: all of them close to, and from further off only those a metre or more across.
 export const grow = (m, name) => { const rows = own.gardens[name] ?? []; if (m.level > 0) plant(m.mesh, m.level > 1 ? rows : rows.filter((r) => r[4] >= (m.level < 1 ? 0.97 : 0.9) || r[0] === 'olearhead'), m.level); };
@@ -404,4 +404,22 @@ export function twigBush(m, f, u, o, y, { high = 1.1, wide = 1.2, many = 150, to
   if (m.level < 1) return; const near = m.level > 2, looks = tones.map((h) => of('render', h)), n = near ? many : m.level > 1 ? 40 : 9, r0 = near ? 0.006 : m.level > 1 ? 0.016 : 0.07, K = (i, j) => chance(seed * 13.1 + i * 3.7 + j * 9.3);
   for (let i = 0; i < n; i++) { const a = i * 2.39996 + seed, e = Math.sqrt((i + 0.5) / n), h = high * (1 - 0.45 * e * e) * (0.8 + 0.25 * K(i, 1)), P = (t, b = 0, k = 0) => [u + Math.cos(a + b) * e * (wide / 2) * t ** 0.8 + k * Math.cos(b * 7), o + Math.sin(a + b) * e * (wide / 2) * t ** 0.8 + k * Math.sin(b * 7), y + h * t], L = looks[i % looks.length]; m.mesh.bar(f.at(...P(0)), f.at(...P(0.5)), r0, L, 3); m.mesh.bar(f.at(...P(0.5)), f.at(...P(1)), r0 * 0.7, L, 3);
     if (near) for (let j = 0; j < 5; j++) { const t = 0.35 + 0.12 * j, b = (K(i, j + 2) - 0.5) * 1.1; m.mesh.bar(f.at(...P(t)), f.at(...P(Math.min(1.05, t + 0.28), b * 0.5, 0.05)), 0.0032, looks[(i + j) % looks.length], 3); } }
+}
+
+const RUFF_LEAF = [0x7f9448, 0x6b823c, 0x93a65a, 0x5c7334].map((c) => of('render', c)), ECHIUM_SPIKE = of('render', 0x5d6f62), ECHIUM_BLUE = [0x5a6f9c, 0x4c5f8f, 0x7284a8, 0x8a93ab, 0x6b7f78].map((c) => of('render', c)), ECHIUM_BARK = of('concrete', 0x8b7c6c);
+// An old tree echium in flower that has branched: a bare trunk at `at` [u, o] from `foot` to `fork`, a curving bough to each of heads [u, o, y, top], there a ruff of long leaves, and a tall spike of blue flowers from it up to `top` (P1259).
+export function echiumTree(m, f, { at: [u, o], foot, fork, r = 0.06, heads }) {
+  if (m.level < 1) return; const near = m.level > 2, bar = (a, b, w) => m.mesh.bar(f.at(...a), f.at(...b), w, ECHIUM_BARK, near ? 7 : 4); bar([u, o, foot - 0.2], [u, o, fork], r);
+  heads.forEach(([p, q, y, top], h) => {
+    const k1 = [u + (p - u) * 0.6, o + (q - o) * 0.6, fork + (y - fork) * 0.3]; bar([u, o, fork - 0.04], k1, r * 0.55); bar(k1, [p, q, y], r * 0.45); const L = top - y, R = 0.05 + 0.03 * L, lean = (p - u) * 0.12, mid = (k) => [p + lean * k * k * L, q, y + L * k], wide = (k) => R * Math.min(1, 0.55 + k * 2.2) * (1 - k ** 2.6) + 0.006, rings = near ? 10 : 4;
+    for (let i = 0; i < rings; i++) { const a = mid(i / rings), b = mid((i + 1) / rings); m.mesh.bar(f.at(...a), f.at(...b), wide((i + 0.5) / rings) * 0.8, ECHIUM_SPIKE, near ? 7 : 5); } if (m.level < 2) return;
+    for (let i = 0, n = near ? Math.round(300 * L) : 40; i < n; i++) { // the small flowers, standing out all round
+      const k = (i + 0.5) / n, a = i * 2.39996, [cu, co, cy] = mid(k), w = wide(k), c = Math.cos(a), s = Math.sin(a), e = near ? 0.019 : 0.04, P = (d, t, v) => f.at(cu + c * d - s * t, co + s * d + c * t, cy + v), N = [c * f.t[0] + s * f.n[0], 0.3, c * f.t[1] + s * f.n[1]], l = Math.hypot(...N);
+      m.mesh.blade([P(w * 0.72, -e, -e), P(w * 0.72, e, -e), P(w * 1.12, e * 0.9, e * 1.1), P(w * 1.12, -e * 0.9, e * 1.1)], N.map((v) => v / l), ECHIUM_BLUE[(i * 7 + h) % 5], [0.7, 0.7, 1.1, 1.1]);
+    }
+    for (let i = 0, n = near ? 34 : 12; i < n; i++) { // the ruff under it, its leaves arching out and down
+      const k = i / n, a = i * 2.39996 + h, c = Math.cos(a), s = Math.sin(a), long = 0.34 * (0.7 + 0.5 * chance(i * 3.3 + h)), up = 0.75 - 1.1 * k, w = near ? 0.022 : 0.045, P = (t, x) => { const d = 0.02 + long * t; return f.at(p + c * d - s * x, q + s * d + c * x, y + 0.04 - 0.14 * k + long * (up * t - 0.75 * t * t)); };
+      m.mesh.blade([P(0, -w * 0.5), P(0, w * 0.5), P(0.55, w), P(1, 0), P(0.55, -w)], [0, 1, 0], RUFF_LEAF[(i + h) % 4], [0.5, 0.5, 1, 1.15, 1]);
+    }
+  });
 }

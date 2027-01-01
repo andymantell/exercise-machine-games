@@ -1,12 +1,12 @@
 // Walls of a house: stone, boards, hung slates, piers, and plain ones with their openings; lower blocks and wings.
 import { blunt, hewn, fitted, oldwall } from '../hewn.js';
-import { ashlar, block, boulder, chance, corrugated, ridge, shiplap, timber, gutter } from '../kit.js';
+import { ashlar, block, boulder, chance, ridge, shiplap, timber, corrugated, gutter } from '../kit.js';
 import { Frame, lin, LOOK } from '../parts.js';
-import { granite, POINTING, slated, lichen } from '../recipes.js';
+import { granite, lichen, POINTING, slated } from '../recipes.js';
 import { LAYER } from '../textures.js';
-import { between, flipped, gloss, hexes, lineAt, mirrored, of, outward, edged, paint, tint } from './basics.js';
-import { lichenSlate, slatePitch, crossSlope } from './roofs.js';
-import { ledgesAndHeads, boardTrim } from './windows.js';
+import { between, edged, flipped, gloss, hexes, lineAt, mirrored, of, outward, paint, tint } from './basics.js';
+import { crossSlope, lichenSlate, slatePitch } from './roofs.js';
+import { boardTrim, ledgesAndHeads } from './windows.js';
 
 const BARE = hexes([0x8f8371, 0x7d7264, 0xa0917b, 0x857a6c, 0x9a8a72]);
 // A wall in a frame, of granite, of old masonry (`worn`, settings of `rubbleFace`) or one finish; `top` is [[u, y], ...] from left to right.
@@ -616,4 +616,18 @@ export function stoneCornice(m, f, u0, u1, y0, y1, { out = 0.3, look = of('concr
   m.box(f, u0, u1, 0, in1, y0, a, look, { under: true }); m.flat(f, [[u0, in1, a], [u1, in1, a], [u1, out * 0.9, b], [u0, out * 0.9, b]], [0, 1, -1], look); for (const [s, u] of [[-1, u0], [1, u1]]) m.flat(f, [[u, 0, a], [u, in1, a], [u, out * 0.9, b], [u, 0, b]], [s, 0, 0], look);
   const n = m.level > 2 ? Math.max(1, Math.round((u1 - u0) / 1.15)) : 1; for (let i = 0; i < n; i++) { const p = u0 + ((u1 - u0) * i) / n, q = u0 + ((u1 - u0) * (i + 1)) / n, t = n > 1 ? 0.9 + 0.16 * chance(i * 5.3 + seed) : 1; block(m, f, p + 0.002, q - 0.002, 0, out, b, c, { ...look, color: look.color.map((v) => v * t) }, { c: 0.014, back: true }); }
   m.flat(f, [[u0, out, c - 0.002], [u1, out, c - 0.002], [u1, 0, y1], [u0, 0, y1]], [0, 0.3, 1], grown);
+}
+
+// Tawny granite of every size laid in mortar with no courses, some of it rusty: the Sea Garden's own, for `worn` of `laidWall`, `terraceWall` and `stoneStorey` (Abalone, P1215).
+export const TAWNY_RUBBLE = { tones: [0xb39e82, 0xa58f74, 0xbda98c, 0x98846b, 0xb19170, 0xa69a86, 0xc0af94, 0xa37d58, 0x938571, 0xb7a486].map(lin), mortar: of('concrete', 0xa49070), far: of('rubble', 0xa8947a), lay: fitted, size: [0.36, 0.25], big: 0.26, small: 0.34, joint: 0.032, pale: 0.16, cell: 0.075 };
+// The same, greyer, a stone here and there rusty (Lobster and Oyster, P1259, P1280).
+export const FAWN_RUBBLE = { ...TAWNY_RUBBLE, tones: [0xb0a594, 0xa29888, 0xbdb3a3, 0x968d80, 0xb3a08a, 0xa8a297, 0xc4bcae, 0xa98d70, 0x918a80, 0xb6aa98].map(lin), mortar: of('concrete', 0xa39885), far: of('rubble', 0xa99f90) };
+// The lower storey of a wing that runs out from a house, `way` along o: walls of stone that stand proud of the walls over them, under a ledge of slate that falls outward (Lobster and Oyster, P1259, P1280).
+// half: of its width at its foot; step: how far the wall over it stands in; to: its end, at its foot; y1: the stone's top, where the ledge's edge is; y2: where the ledge meets the wall over it; walls: { low, high, end }, each what `laidWall` takes, its holes in o, o and u.
+export function stoneStorey(m, f, { way, mid, half, from, to, y0, y1, y2, step = 0.15, lip = 0.12, ledge = of('slate', 0x7f8886), walls, seed = 1 }) {
+  const g = way > 0 ? f.across(mid, 0, -1) : f.across(mid, 0, 1), W = g.back(0, 0), U = (o) => way * o, a = U(from), b = U(to), turn = (w, to2) => w && { ...w, holes: (w.holes ?? []).map((h) => ({ ...h, u0: Math.min(to2(h.u0), to2(h.u1)), u1: Math.max(to2(h.u0), to2(h.u1)) })) }, line = (p, q) => [[p, y1], [q, y1]], [front, back] = way > 0 ? [walls.low, walls.high] : [walls.high, walls.low];
+  if (front) laidWall(m, g, { u0: a, u1: b, o: half, y0, top: line(a, b) }, turn(front, U), 1, seed); if (back) laidWall(m, W, { u0: -b, u1: -a, o: half, y0, top: line(-b, -a) }, turn(back, U), -1, seed + 3);
+  if (walls.end) laidWall(m, g.across(b, 0, 1), { u0: -half, u1: half, y0, top: line(-half, half) }, turn(walls.end, (u) => (way > 0 ? u - mid : mid - u)), 1, seed + 7);
+  const i = half - step, e = half + lip, B = b + lip, I = b - step, S = m.level > 2 ? 0.02 : 0; for (const s of [1, -1]) { m.flat(g, [[a, s * i, y2], [I, s * i, y2], [B, s * e, y1 + S], [a, s * e, y1 + S]], [0, s * (y2 - y1), e - i], ledge); if (m.level > 1) m.flat(g, [[a, s * e, y1 - 0.01], [B, s * e, y1 - 0.01], [B, s * e, y1 + S], [a, s * e, y1 + S]], [0, s, 0], ledge); m.flat(g, [[a, s * half, y1 - 0.01], [b, s * half, y1 - 0.01], [B, s * e, y1 - 0.01], [a, s * e, y1 - 0.01]], [0, 0, -1], ledge); }
+  m.flat(g, [[I, -i, y2], [I, i, y2], [B, e, y1 + S], [B, -e, y1 + S]], [y2 - y1, 0, e - i], ledge); m.flat(g, [[b, -half, y1 - 0.01], [b, half, y1 - 0.01], [B, e, y1 - 0.01], [B, -e, y1 - 0.01]], [0, 0, -1], ledge); if (m.level > 1) m.flat(g, [[B, -e, y1 - 0.01], [B, e, y1 - 0.01], [B, e, y1 + S], [B, -e, y1 + S]], [1, 0, 0], ledge);
 }
