@@ -9,8 +9,8 @@ import { LAYER } from '../textures.js';
 import { plant } from '../garden.js';
 import { GRANITE, granite, lichen, slated } from '../recipes.js';
 import own from './own.gen.js';
+import { gloss, of } from '../kit/basics.js';
 
-const of = (layer, hex) => ({ layer: LAYER[layer], color: lin(hex) }), gloss = (hex, like = 'white') => ({ ...PAINTS[like], color: lin(hex) });
 const L = 13.38, W = 10.618, MID = -W / 2, EAVE = 12.647, TOP = 16.403, FALL = (TOP - EAVE) / -MID, LOW = 7.3, roof = (o) => TOP - FALL * Math.abs(o - MID), OVER = 0.23, VERGE = 0.1;
 const T = { w: -2.632, s: -3.969, n: -7.212, ledge: 14.942, W: -2.515, E: 0.682, S: -4.09, N: -6.991, eave: 18.318, tip: 20.784, over: 0.368 };
 const GOLD = of('concrete', 0x9a7c3c), LEAD = of('render', 0x8d8f8c), SLATE = of('concrete', 0x55544f), DARK = of('render', 0x14130f), OAK = 0x7e6a4b, IRON = PAINTS.black, DRESSED = of('concrete', 0x968c7c);

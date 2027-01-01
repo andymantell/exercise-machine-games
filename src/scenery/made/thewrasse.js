@@ -4,14 +4,13 @@
 // The back is only in the air photographs P24 and P1403: walls, dormer and flat-roofed part are read there. Left out: a brown timber stair in the back's inner corner, too small to read; the overhead wires.
 // Not seen, so judged: ground floor openings at the back, the white house's back, its porch door, the rooms.
 // The Wrasse: u runs along its front from west to east, o out to the street. The white house: u from its west end. Heights are above mean sea level.
-import { PAINTS, block, chance, gutter, ridge, slateEdge } from '../kit.js';
+import { block, chance, gutter, ridge, slateEdge } from '../kit.js';
 import { plant } from '../garden.js';
-import { LAYER } from '../textures.js';
 import { Frame, lin } from '../parts.js';
 import OWN from './own.gen.js';
-import { plain, slates } from './silverstreet.js';
+import { gloss, of } from '../kit/basics.js';
+import { hungSlates as slates, plainAfar as plain } from '../kit/walls.js';
 
-const of = (layer, hex) => ({ layer: LAYER[layer], color: lin(hex) }), gloss = (hex, as = 'white') => ({ ...PAINTS[as], color: lin(hex) });
 const UPVC = gloss(0xf0f1f1), GREY = gloss(0x8f9395, 'grey'), DARK = gloss(0x1d1e21, 'black'), OCHRE = of('render', 0xc4871c), WHITE = of('render', 0xeeeeea), SLATE = of('slate', 0x54565b), HUNG = of('slate', 0x74787e), SILL = of('concrete', 0x3f4246), LID = of('concrete', 0x5a5c5e), FELT = of('concrete', 0x77797a), STONE = of('rubble', 0x8f8674);
 const TONES = [[0x6f747a, 34], [0x787d83, 26], [0x676b72, 22], [0x80848a, 12], [0x74736f, 6]].map(([c, n]) => [lin(c), n / 100]);
 const light = (u0, u1, y0, y1, style, more) => ({ u0, u1, y0, y1, style, make: 'casement', paint: UPVC, frame: 0.07, deep: 0.08, ajar: false, sill: false, ...more });

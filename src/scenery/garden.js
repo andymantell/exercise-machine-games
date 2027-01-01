@@ -290,6 +290,15 @@ const PLANTS = {
     } });
     for (let i = 0; i < 7; i++) { const t = tips[(i * 5 + 2) % tips.length], a = i * 2.4, o = [t[0] + Math.cos(a) * 0.17, t[1] + 0.05, t[2] + Math.sin(a) * 0.17], look = flat([0xb51f3c, 0xc62f4c, 0x9c1a34][i % 3]); for (let k = 0; k < 7; k++) { const b = k * 0.8976, c = Math.cos(b), q = Math.sin(b); m.blade([o, [o[0] + 0.045 * Math.cos(b - 0.5), o[1] + 0.022, o[2] + 0.045 * Math.sin(b - 0.5)], [o[0] + 0.052 * c, o[1] + 0.018, o[2] + 0.052 * q], [o[0] + 0.045 * Math.cos(b + 0.5), o[1] + 0.022, o[2] + 0.045 * Math.sin(b + 0.5)]], unit(c * 0.3, 1, q * 0.3), look, [0.6, 1, 1.1, 1]); } m.blade([0, 1, 2, 3].map((k) => [o[0] + 0.014 * Math.cos(k * 1.57), o[1] + 0.026, o[2] + 0.014 * Math.sin(k * 1.57)]), [0, 1, 0], flat(0xd9b53a)); }
   },
+  // One leafy end of a big old tree's bough: a loose ball of separate dark glossy leaves with sky between, `size` across its half. Put some dozens on your own stems (P1356; `bigTree` in seabreeze.js).
+  bough(m, x, y, z, size, seed, fine) {
+    if (!fine) { PLANTS.bush(m, x, y - size * 0.5, z, size * 1.3, seed, fine, [0x35472a, 0x2c3c23, 0x40522f].map(flat)); return; }
+    const looks = [0x4a5a28, 0x3c4b20, 0x5a6b32, 0x4f612a, 0x788a40].map(flat), n = Math.round(330 * size * size + 90);
+    for (let i = 0; i < n; i++) {
+      const u = 1 - (2 * (i + 0.5)) / n, a = i * 2.39996 + seed, e = Math.sqrt(1 - u * u), j = size * (0.3 + 0.75 * Math.sqrt(rand(seed + i))), d = [Math.cos(a) * e, u, Math.sin(a) * e], p = [x + d[0] * j, y + d[1] * j * 0.8, z + d[2] * j], l = 0.13 + 0.07 * rand(i + seed), w = l * 0.3, f = unit(d[0] + 0.7 * Math.cos(i), 0.5 - 1.2 * rand(i * 3 + seed), d[2] + 0.7 * Math.sin(i)), q = unit(-f[2], 0.8 * Math.sin(i * 1.3), f[0]), N = unit(d[0] * 0.6, 0.9, d[2] * 0.6), v = (0.62 + 0.38 * u) * (0.75 + 0.45 * rand(i * 5 + seed)), look = looks[rand(i * 7 + seed) > 0.92 ? 4 : i % 4];
+      m.blade([p, [p[0] + f[0] * l * 0.5 + q[0] * w, p[1] + f[1] * l * 0.5 + q[1] * w, p[2] + f[2] * l * 0.5 + q[2] * w], [p[0] + f[0] * l, p[1] + f[1] * l, p[2] + f[2] * l], [p[0] + f[0] * l * 0.5 - q[0] * w, p[1] + f[1] * l * 0.5 - q[1] * w, p[2] + f[2] * l * 0.5 - q[2] * w]], N, look, [v * 0.85, v, v * 1.15, v]);
+    }
+  },
   // From the bank before the Coastguard Cottages, St Agnes (P47, P477): a silver-leaved shrub with a few yellow daisies and dead twigs in it; the upright fleshy fingers and magenta flowers of a sour fig;
   // a stonecrop gone olive and rust; a big evergreen with glossy yellow-green leaves.
   silverbush(m, x, y, z, size, seed, fine) {
@@ -303,6 +312,8 @@ const PLANTS = {
     for (let i = 0, f = Math.round(11 * size); i < f; i++) { const a = i * 2.39996 + 1, u = Math.sqrt(rand(seed + i * 5)), p = [x + Math.cos(a) * u * R, y + H * Math.sqrt(1 - u * u * 0.96) + 0.05, z + Math.sin(a) * u * R], T = [Math.cos(a) * u * 0.6, 1, Math.sin(a) * u * 0.6], N = unit(...T), r = fine ? 0.036 : 0.08, k = fine ? 20 : 5; m.blade(Array.from({ length: k }, (_, j) => { const w = (j / k) * 6.2832, q = j % 2 ? r * 0.7 : r, c = Math.cos(w) * q, s = Math.sin(w) * q; return [p[0] + c, p[1] - c * T[0] - s * T[2], p[2] + s]; }), N, flat([0xc937a4, 0xd850b4, 0xb42c94][i % 3]), Array.from({ length: k }, (_, j) => (j % 2 ? 0.75 : 1.1))); if (fine) m.blade([0, 1, 2, 3].map((j) => [p[0] + Math.cos(j * 1.57) * 0.009, p[1] + 0.005, p[2] + Math.sin(j * 1.57) * 0.009]), N, flat(0x6a2a6a)); }
   },
   rustcrop(m, x, y, z, size, seed, fine) { PLANTS.bush(m, x, y, z, size, seed, fine, [0x6f6c3c, 0x6a6238, 0x5c5a34].map(flat), 0.42, 0.05); if (fine) PLANTS.flecks(m, x, y, z, size * 0.9, seed, fine, [0x5f6038, 0x6e6640, 0x50532f, 0x654c36, 0x523f2f, 0x726b44], 2700, 0.0145); },
+  redcrop(m, x, y, z, size, seed, fine) { PLANTS.bush(m, x, y, z, size, seed, fine, [0x8a5340, 0x7a4a38, 0x96664a].map(flat), 0.36, 0.06); if (fine) PLANTS.flecks(m, x, y, z, size * 0.95, seed, fine, [0x9a5240, 0xa8664a, 0x7f4436, 0x8f6f48, 0xb07a52, 0x74613c], 900, 0.027, 0.5); }, // a stonecrop gone red, as on a planted roof in June (P750)
+  browncrop(m, x, y, z, size, seed, fine) { PLANTS.bush(m, x, y, z, size, seed, fine, [0x6b5a44, 0x5c4d3a, 0x776650].map(flat), 0.5, 0.06); if (fine) PLANTS.flecks(m, x, y, z, size * 0.95, seed, fine, [0x75624a, 0x85705a, 0x604f3b, 0x7d6b45, 0x6f6244, 0x8f7658], 800, 0.03, 0.6); }, // the same in brown cushions, dry (P750)
   // Low carpets for banks and wall tops: a silver-leaved one, and a stonecrop gone gold and orange (P166).
   silvermat(m, x, y, z, size, seed, fine) { PLANTS.bush(m, x, y, z, size, seed, fine, [0x6d7259, 0x80866c, 0x575d45].map(flat), 0.24, 0.12); if (fine) PLANTS.flecks(m, x, y, z, size * 0.95, seed, fine, [0x80836f, 0x969884, 0x676b56, 0x575c44, 0x757a5e], 1200, 0.031, 0.3); },
   goldmat(m, x, y, z, size, seed, fine) { PLANTS.bush(m, x, y, z, size, seed, fine, [0x7a6c3a, 0x6a6238, 0x5c5a34].map(flat), 0.4, 0.08); if (fine) PLANTS.flecks(m, x, y, z, size * 0.95, seed, fine, [0x8f7648, 0x77683c, 0x9c8154, 0x67623a, 0x855e40, 0x676f42], 1900, 0.023, 0.5); },
@@ -373,6 +384,10 @@ const PLANTS = {
       for (let j = 0, N = fine ? 64 : 5; j < N; j++) { const e = rand(seed + i * 31 + j), b = j * 2.39996 + i, g = (fine ? 0.09 : 0.3) * size * (0.5 + 0.5 * e), o = k.map((v, d) => v + (t[d] - v) * (0.35 + 0.7 * rand(seed + i * 17 + j * 3))), l = (fine ? 0.05 : 0.16) * size * (0.8 + 0.5 * e), w = l * 0.3, c = Math.cos(b), s = Math.sin(b), u = 0.15 + 0.5 * e, P = (d, v) => [o[0] + c * (g * 0.5 + d) - s * v, o[1] + g * 0.25 + d * u, o[2] + s * (g * 0.5 + d) + c * v]; m.blade([P(0, 0), P(l * 0.5, w), P(l, 0), P(l * 0.5, -w)], unit(c * 0.3, 0.9, s * 0.3), T[(i * 3 + j) % 4], [0.75, 1, 1.15, 1]); } }
   },
   // Agapanthus before it flowers: a mound of broad, bright, arching leaves (P1393, P1369).
+  lushstraps(m, x, y, z, size, seed, fine) { // agapanthus in leaf, broad and shining, the outer ones arching to the ground (P583, P788)
+    for (let i = 0, n = fine ? 44 : 5; i < n; i++) { const q = rand(seed + i), a = i * 2.39996 + q, r = 0.17 * size * Math.sqrt(rand(seed + i * 3)), e = i / n; strap(m, x + Math.cos(a) * r, y - 0.03, z + Math.sin(a) * r, a, { long: size * (0.72 + 0.4 * q), wide: fine ? 0.046 : 0.16, lean: 0.12 + 0.75 * e, droop: 0.5 + 0.35 * e, look: flat([0x5d8a2c, 0x77a33a, 0x4b7626, 0x8bb24c][i % 4]) }); }
+  },
+  bronzebush(m, x, y, z, size, seed, fine) { PLANTS.bush(m, x, y, z, size * 0.92, seed, fine, [0x3c3a22, 0x46402a, 0x33361f].map(flat), 0.95, 1.2); if (fine) PLANTS.flecks(m, x, y, z, size, seed, fine, [0x5a5230, 0x4c4a2a, 0x6a5a38, 0x414524], 1500, 0.028); }, // a dense small-leaved shrub, dark and brownish (P583)
   straps(m, x, y, z, size, seed, fine) {
     for (let i = 0, n = fine ? 60 : 5; i < n; i++) { const q = rand(seed + i), a = i * 2.4 + q, r = 0.16 * size * Math.sqrt(rand(seed + i * 3)); strap(m, x + Math.cos(a) * r, y - 0.03, z + Math.sin(a) * r, a, { long: size * (0.6 + 0.35 * q), wide: fine ? 0.045 : 0.16, lean: 0.2 + 0.6 * rand(seed + i * 5), droop: 0.45, look: flat([0x3f6b22, 0x2f561b, 0x527f28][i % 3]) }); }
   },
@@ -390,8 +405,8 @@ const PLANTS = {
     for (let i = 0, n = fine ? 13 : 4; i < n; i++) { const a = i * 2.4 + seed, r = size * (0.15 + 0.35 * rand(seed + i * 7)), h = y + size * (0.75 + 0.35 * rand(seed + i * 5)), c = Math.cos(a), s = Math.sin(a), w = fine ? 0.02 : 0.07; for (let k = 0; k < (fine ? 7 : 1); k++) { const X = x + c * (r + k * 0.028), Z = z + s * (r + k * 0.028), Y = h - k * k * 0.0035; m.blade([[X - s * w, Y, Z + c * w], [X + s * w, Y, Z - c * w], [X + c * w * 1.6, Y + w * 1.8, Z + s * w * 1.6]], [0, 1, 0], flat(k % 2 ? 0xe8671c : 0xf08a24)); } }
   },
   // A tall echium gone over: a spire of dry brown bracts above a skirt of long hanging leaves.
-  echium(m, x, y, z, size, seed, fine, tones = [0x6d6a58, 0x5a5648, 0x7d7a66, 0x5f6b45]) {
-    const n = fine ? 420 : 46, R = 0.13 + 0.012 * size, foot = size * 0.26, looks = tones.map(flat), lean = [0.05 * (rand(seed) - 0.5), 0.05 * (rand(seed + 1) - 0.5)];
+  echium(m, x, y, z, size, seed, fine, tones = [0x6d6a58, 0x5a5648, 0x7d7a66, 0x5f6b45], stout = 1) {
+    const n = fine ? 420 : 46, R = (0.13 + 0.012 * size) * stout, foot = size * 0.26, looks = tones.map(flat), lean = [0.05 * (rand(seed) - 0.5), 0.05 * (rand(seed + 1) - 0.5)];
     m.lathe({ x, z, sides: fine ? 7 : 5, rings: [[0.05, y - 0.1], [0.045, y + foot], [R * 0.62, y + foot + 0.25], [R * 0.45, y + size * 0.75], [0.012, y + size]], ...flat(0x4f4d40) });
     for (let i = 0; i < n; i++) { const k = (i + 0.5) / n, h = foot + (size - foot) * k, r = R * Math.min(1, k * 9 + 0.35) * (1 - k) ** 0.42, a = i * 2.39996, c = Math.cos(a), s = Math.sin(a), l = (fine ? 0.07 : 0.2) * (0.7 + 0.6 * rand(seed + i)) * (1 - 0.5 * k), w = fine ? 0.02 : 0.07, X = x + c * r * 0.6 + lean[0] * h * k, Z = z + s * r * 0.6 + lean[1] * h * k; m.blade([[X - s * w, y + h, Z + c * w], [X + s * w, y + h, Z - c * w], [X + c * l, y + h + l * 0.45, Z + s * l]], unit(c, 0.4, s), looks[i % 4], [0.7, 0.7, 1.15]); }
     for (let i = 0; i < (fine ? 30 : 9); i++) { const q = rand(seed + i * 3); strap(m, x, y + foot * (0.3 + 0.9 * q), z, i * 2.4, { long: 0.42 + 0.3 * q, wide: fine ? 0.075 : 0.14, lean: 1.0, droop: 0.45, look: GREENS[i % 5] }); }
@@ -420,6 +435,8 @@ const PLANTS = {
     const stems = 2 + Math.floor(rand(seed) * 1.99), r = 0.016 * size; for (let i = 0; i < stems; i++) { const a = i * 2.3 + seed, t = 0.12 + 0.2 * rand(seed + i * 3), v = [Math.cos(a) * t, 1, Math.sin(a) * t], h = Math.hypot(...v); limb([x + 0.12 * Math.cos(a), y - 0.2, z + 0.12 * Math.sin(a)], v.map((e) => e / h), size * (close ? 0.4 : fine ? 0.42 : 0.44), r, deepest); }
   },
   // An old clump of tree echiums out of flower: many leaning stems from one root, each a dark green brush to its tip (P1290).
+  echiumbloom(m, x, y, z, size, seed, fine) { PLANTS.echium(m, x, y, z, size, seed, fine, [0x7a6a86, 0x6c5d78, 0x8d7f94, 0x68705a]); }, // the same in flower, mauve (P583)
+  echiumseed(m, x, y, z, size, seed, fine) { PLANTS.echium(m, x, y, z, size, seed, fine, [0x7b7a3a, 0x8a8440, 0x686a34, 0x7e6a3c], 1.45); }, // and gone to seed, a rough green-brown (P1003)
   echiumclump(m, x, y, z, size, seed, fine) {
     const looks = [0x4c5d3a, 0x5c6e46, 0x3f4f31, 0x6b7a54].map(flat), n = fine ? 17 : 7;
     for (let i = 0; i < n; i++) {
@@ -481,6 +498,15 @@ const PLANTS = {
       const u = (h + 0.4) / heads, a = h * 2.39996 + seed, e = Math.sqrt(1 - (1 - u) ** 2) * size * 0.75, t = [x + Math.cos(a) * e, y + size * (0.32 + 0.6 * (1 - u)) * (0.85 + 0.3 * rand(seed + h)), z + Math.sin(a) * e]; if (fine) m.bar([x + Math.cos(a) * e * 0.3, y, z + Math.sin(a) * e * 0.3], t, 0.012, flat(0x5a4c38), 4);
       for (let i = 0, n = fine ? 15 : 5; i < n; i++) { const q = rand(seed + i + h * 20); strap(m, ...t, i * 2.4 + h, { long: 0.17 + 0.13 * q, wide: fine ? 0.042 : 0.11, lean: 0.45 + 1.0 * (i / n), droop: 0.22, look: dark[(i + h) % 4], bits: 2 }); }
       if (h % 3 === 0) for (let i = 0; i < (fine ? 16 : 3); i++) { const b = i * 2.4, k = i / 16, w = fine ? 0.022 : 0.06, X = t[0] + Math.cos(b) * 0.04, Z = t[2] + Math.sin(b) * 0.04, Y = t[1] + 0.02 + 0.2 * k; m.blade([[X - w, Y, Z], [X + w, Y, Z], [X + Math.cos(b) * 0.03, Y + 0.05, Z + Math.sin(b) * 0.03]], unit(Math.cos(b), 0.5, Math.sin(b)), flat(i % 2 ? 0x4a3a2c : 0x63503c)); }
+    }
+  },
+  // A tree aloe spread into a bank: rosettes of thick arching pointed leaves, green gone bronze at the ends, crowded over each other (P1345).
+  aloe(m, x, y, z, size, seed, fine) {
+    const heads = Math.round((fine ? 13 : 6) * size * size) + 2, tones = [0x7d8a4a, 0x8f8a4c, 0x66763e, 0xa08a50, 0x8a6f45].map(flat);
+    if (fine) PLANTS.bush(m, x, y, z, size * 0.95, seed, fine, [0x4c5530, 0x3f4828].map(flat), 0.6, 0.2);
+    for (let h = 0; h < heads; h++) {
+      const u = (h + 0.4) / heads, a = h * 2.39996 + seed, r = Math.sqrt(1 - (1 - u) ** 2) * size * 0.62, t = [x + Math.cos(a) * r, y + size * (0.2 + 0.5 * (1 - u)) * (0.85 + 0.3 * rand(seed + h)), z + Math.sin(a) * r];
+      for (let i = 0, n = fine ? 17 : 6; i < n; i++) { const q = rand(seed + i + h * 20); strap(m, ...t, i * 2.4 + h, { long: 0.3 + 0.16 * q, wide: fine ? 0.055 : 0.13, lean: 0.2 + 1.05 * (i / n), droop: 0.3, look: tones[Math.floor(rand(seed + i * 3 + h * 7) * 5)] }); }
     }
   },
   // A young shrub of a few long upright shoots with grey-green leaves up them.

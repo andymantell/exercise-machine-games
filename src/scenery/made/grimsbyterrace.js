@@ -3,13 +3,12 @@
 // The south end is drawn as in 2011 and 2015, rendered grey; P1108 is later and has it white, with blue windows and a larger porch. Judged: the back's openings downstairs, the north end, the downstairs windows behind hedges and porches.
 import { PAINTS, block } from '../kit.js';
 import { Frame, LOOK, lin } from '../parts.js';
-import { LAYER } from '../textures.js';
 import { clippedHedge, plant } from '../garden.js';
 import { boulderWall } from '../drywall.js';
 import { POINTING, granite } from '../recipes.js';
 import own from './own.gen.js';
+import { hexes as tones, of } from '../kit/basics.js';
 
-const of = (layer, hex) => ({ layer: LAYER[layer], color: lin(hex) }), tones = (l) => l.map(lin);
 const AT = [-1168.41, -5309.71, 0.6964, 0.7177], L = 41.55, J1 = 16.03, J2 = 33.78, TOP = -2.48, FOOT = 3.2;
 const STONE = { tones: tones([0x857c6c, 0x7c7364, 0x8d8474, 0x736b5d, 0x877b68, 0x80786b, 0x928a7a]), look: of('coursed', 0x877d6c), mortar: POINTING.tan, high: [0.2, 0.34], long: [0.28, 0.85], split: 0.35 };
 const RENDER = of('render', 0x8d8c88), PALE = of('render', 0x8f8a7e), LINTEL = of('concrete', 0x958a76), SILL = of('concrete', 0x5f5a52), WHITE = PAINTS.white, RUBBLE = of('rubble', 0x8f826c), CAPS = of('concrete', 0x857d6e), LICHEN = of('concrete', 0x96793f), SOOT = of('squared', 0x6d675b), LIME = of('render', 0xaaa9a2);

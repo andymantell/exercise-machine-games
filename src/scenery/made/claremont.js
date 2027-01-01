@@ -3,13 +3,12 @@
 // The camera was solved from the front's two ends and its level lines. The roof is the laser survey's: slates to the street and to the back, though from the street only the gutter shows.
 // Not seen, so judged: the gable to the lane, everything behind (its shape is the survey's: a long wing of two storeys with a flat roof, a low yard beside it), the rooms.
 // u runs along the front from left to right as seen from the street, o out from it; heights are above mean sea level, less LIFT.
-import { PAINTS, ashlar, block, gutter, pipe, ridge, shiplap, slateEdge } from '../kit.js';
-import { LAYER } from '../textures.js';
+import { ashlar, block, gutter, pipe, ridge, shiplap, slateEdge } from '../kit.js';
 import { Frame, lin } from '../parts.js';
-import { lettering } from './lettering.js';
+import { gloss, of } from '../kit/basics.js';
+import { lettering } from '../kit/lettering.js';
 
 const F = new Frame(503.3, -452.9, 0.0357, 0.99936), W = 5.6, D = 8.5, FOOT = 4.6;
-const of = (layer, hex) => ({ layer: LAYER[layer], color: lin(hex) }), gloss = (hex, as = 'white') => ({ ...PAINTS[as], color: lin(hex) });
 const BLACK = gloss(0x1c1e23, 'black'), STEEL = gloss(0xa9abaa, 'grey'), BOARD = gloss(0xc6cad0), TRIM = gloss(0xb9b5ab), STONES = [0x9b928b, 0xa79e96, 0x8d847e, 0xa8998f, 0x958a83, 0x9f9a95, 0x8f8078, 0xaaa39a].map(lin), GRANITE = of('rubble', 0x9b928a), POINTING = of('concrete', 0xaa9f91), PALE = of('concrete', 0xbab3a6);
 const SLATE = of('slate', 0x50545a), RENDER = of('render', 0xd9d2c0), FLAT = of('concrete', 0x85888a), KERBS = [0xa39d8e, 0x99917f, 0xaaa496, 0x948d7f].map((c) => of('concrete', c)), PAVING = of('concrete', 0xa8a297), PATCH = of('concrete', 0xc0b9ac), BLIND = of('render', 0xb9bdc0), FROST = gloss(0x59616a, 'black'), WARM = of('render', 0xcac5b4);
 const CLAD = 9.85, HEAD = 11.5, EAVE = 11.79, RIDGE = 14.35, MID = -4.2, EDGE = 0.12, UP = (RIDGE - EAVE) / (EDGE - MID), BACK = 12.08, DOWN = (RIDGE - BACK) / (MID + D);

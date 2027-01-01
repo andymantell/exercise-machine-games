@@ -7,7 +7,9 @@ import { blunt, hewn, oldwall } from '../hewn.js';
 import { block, gutter, pipe, ridge } from '../kit.js';
 import { Frame, lin } from '../parts.js';
 import { lichen, slated } from '../recipes.js';
-import { gloss, of, pot, sash } from './parade.js';
+import { boxSash as sash } from '../kit/windows.js';
+import { chimneyPot as pot } from '../kit/chimneys.js';
+import { gloss, of } from '../kit/basics.js';
 
 const F = new Frame(1516.05, -1139.68, 0.9722, -0.234), L = 10.02, FOOT = 23.6, FLOOR = 24.5, R = 33.91, E = 30.13, EO = 0.11, MID = -4.94, BACK = -9.85, FALL = (R - E) / (EO - MID), slope = (o) => R - FALL * Math.abs(o - MID);
 const FRAME = gloss(0x3d414f, 'grey'), WHITE = gloss(0xe2e4e2), SPOUT = gloss(0xc9cdd0), SLATEHUNG = of('slate', 0x464f63), CHEEK = of('slate', 0x3f4654), NAVY = gloss(0x3a4358, 'grey'), LEADED = of('concrete', 0x4a4a4c), SILL = of('concrete', 0x8c867d), CEMENT = of('concrete', 0x8b8780), CREST = of('concrete', 0x9a968f), CLAY = of('concrete', 0xa39d90), MORTAR = of('concrete', 0x8a8072), WALLED = of('coursed', 0x8b8274);

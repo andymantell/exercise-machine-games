@@ -20,6 +20,12 @@ from shapely.ops import unary_union
 
 # name: text, package, weight, stretch across, extra space between letters, extra between words (shares of a capital), what is added to every stroke
 SIGNS = {
+    "carnwethers": ("Carnwethers", "gelasio", 400, 1.0, 0.05, 0, 0.01),  # a slate by the front door, two lines (P1509)
+    "carnwethers house": ("House", "gelasio", 400, 1.0, 0.05, 0, 0.01),
+    "the seven": ("THE SEVEN", "tinos", 400, 0.82, 0.03, 0.02, 0.012),  # the Seven Stones, a narrow painted roman (P583, P1003)
+    "stones inn": ("STONES INN", "tinos", 400, 0.82, 0.03, 0.02, 0.012),
+    "sevenstones": ("SEVENSTONES", "domine", 700, 0.8, 0.0, 0, 0.01),  # yellow on a green board on the gate (P1003)
+    "the seven stones": ("The Seven Stones", "architects-daughter", 400, 1.05, 0.02, 0.1, 0),  # in chalk (P1003)
     "the harbourside": ("The Harbourside", "architects-daughter", 400, 1.05, 0.02, 0.1, 0),  # pen writing on blue (P199)
     "mermaid inn": ("MERMAID INN", "rokkitt", 800, 1.0, 0.03, 0.05, 0),  # a fat slab serif (P188)
     "mermaid bar": ("BAR & RESTAURANT", "rokkitt", 600, 1.0, 0.06, 0.05, 0),
@@ -54,12 +60,18 @@ SIGNS = {
     "claremont": ("CLAREMONT", "cabin", 400, 1.1, 0.42, 0, 0),  # thin, widely spaced capitals on a steel plate by the door (P1496)
     "samphire house": ("Samphire", "tinos", 700, 1.05, 0.05, 0, 0),  # white on a small black plate (P1404)
     "harbour lights": ("Harbour Lights", "tinos", 400, 0.98, 0.03, 0.03, 0.006),  # white on slate over the door (P1378)
+    "ocean view": ("OCEAN VIEW", "tinos", 400, 0.98, 0.05, 0.1, 0.006),  # white on slate by the door (P1268)
+    "seabreeze": ("SEABREEZE", "tinos", 400, 0.98, 0.05, 0, 0.006),  # the same (P1298); too small on it to be sure of the typeface
     "belmont": ("BELMONT", "tinos", 700, 0.92, 0.05, 0, 0.012),  # gold leaf on the board over the door (P1478)
     "2024": ("2024", "libre-baskerville", 400, 0.95, 0.03, 0, 0.012),  # cut in the date stone on Dolphin House's new end (P1202)
     "avoca": ("AVOCA", "tinos", 700, 0.95, 0.06, 0, 0.012),  # small raised letters by the door, too small on the photograph to be sure of them or their typeface (P1413)
     "the": ("THE", "libre-baskerville", 400, 1.02, 0.08, 0, 0.012),  # small white capitals on black plates (P1522), as are the next two
     "tides": ("TIDES", "libre-baskerville", 400, 1.02, 0.08, 0, 0.012),
     "neap tide": ("NEAP TIDE", "libre-baskerville", 400, 0.95, 0.05, 0.05, 0.012),
+    "northwethel": ("Northwethel", "tinos", 700, 1.0, 0.04, 0, 0.012),  # white on a small black plate, too small on the photograph to be sure of its typeface (P1485)
+    "carntop": ("CARNTOP", "tinos", 400, 1.02, 0.07, 0, 0.012),  # white on slate by the door, a roman (P1482)
+    "jasmine": ("JASMINE", "tinos", 400, 0.92, 0.03, 0, 0.02),  # dark red on white by the door, a roman whose first letter is larger (P1476), as is the next
+    "jasmine cottage": ("COTTAGE", "tinos", 400, 0.92, 0.03, 0, 0.02),
     "appletree": ("Appletree", "open-sans", 700, 1.0, 0.03, 0, 0),  # white on a small slate; its typeface is a guess, and a second, smaller line cannot be read (P1481)
     "smugglers ride": ("Smugglers Ride", "tinos", 400, 0.98, 0.03, 0.03, 0.006),  # white on slate at its corner (P1410, P1420)
     "turks the": ("The", "milonga", 400, 1.0, 0.0, 0, 0.03),  # white on the hanging sign, a pen letter whose capitals curl (P1647, P262), as are the next two

@@ -3,44 +3,29 @@
 // survey. The street sides, and whatever stands behind another building, are judged. Heights are metres above mean sea level.
 import { COVERS, Frame, LOOK, WALLS, lin } from '../parts.js';
 import { LAYER } from '../textures.js';
-import { lettering } from './lettering.js';
 import { STREET, pentland } from './pentland.js';
 import { SANDPIPER } from './sandpiper.js';
+import { between as side } from '../kit/basics.js';
+import { downpipe as drain } from '../kit/fittings.js';
+import { evenWindows as guess, flatBlock as block, plainHouse as house } from '../kit/walls.js';
+import { freeWall as wallTop } from '../kit/yardwalls.js';
+import { lettering } from '../kit/lettering.js';
+// Moved to the kit on 2027-01-01; still to be had here for work begun before that. Take them from the kit.
+export { between as side } from '../kit/basics.js';
+export { flatBlock as block, plainHouse as house, evenWindows as guess } from '../kit/walls.js';
+export { downpipe as drain } from '../kit/fittings.js';
+export { freeWall as wallTop } from '../kit/yardwalls.js';
 
 const STONE = { layer: LAYER.squared, color: lin(0xc4b7a3) }, REAR = { layer: LAYER.squared, color: lin(0xbcb1a2) }, COURSED = { layer: LAYER.squared, color: lin(0xccbda2) }, BLOCKS = { layer: LAYER.concrete, color: lin(0xc6b9a2) };
-const RENDER = { layer: LAYER.render, color: lin(0xc0b39f) }, WHITE = WALLS.white, SLATES = { layer: LAYER.slate, color: lin(0x75797b) }, ROOF = { layer: LAYER.slate, color: lin(0x6b6c68) }, OLD = { layer: LAYER.slate, color: lin(0x6a655c) };
+const RENDER = { layer: LAYER.render, color: lin(0xc0b39f) }, WHITE = WALLS.white, SLATES = { layer: LAYER.slate, color: lin(0x75797b) }, OLD = { layer: LAYER.slate, color: lin(0x6a655c) };
 const FELT = { layer: LAYER.concrete, color: lin(0x8b8c88) }, FRAME = { layer: LAYER.render, color: lin(0x8f8b80) }, DOORS = { layer: LAYER.boards, color: lin(0x77766e) }, DARK = { layer: LAYER.render, color: lin(0x23262a) }, BRICK = { layer: LAYER.render, color: lin(0x96695a) }, PATH = { layer: LAYER.concrete, color: lin(0xa39a8b) }, GREEN = { layer: LAYER.boards, color: lin(0x24463c) };
 const SASH = 'tall', PANES = { split: [0.5], vent: [0.5, 0.5], grid: [2, 2] }, TRIPLE = { split: [0.27, 0.73], vent: [0.8, 0, 0.8] };
 
-// A wall between two places, the first on the left as it is seen from outside; `far` turns a distance measured from its right-hand end.
-export function side([ax, az], [bx, bz]) { const f = new Frame(ax, az, bx - ax, bz - az), long = Math.hypot(bx - ax, bz - az); return { f, long, far: (u0, u1, y0, y1, style = 2, more) => ({ u0: long - u1, u1: long - u0, y0, y1, style, ...more }) }; }
 
-// A flat-roofed block on a convex plan, its corners in order with each wall's left first. `walls[i]` = { look, holes(side) }; its roof lies `sunk` below the wall head.
-export function block(m, plan, { y0, top, look, walls = [], sunk = 0.45, roof = FELT, cope = LOOK.coping, thick = 0.3 }) {
-  const n = plan.length, lid = new Frame(0, 0, 1, 0), up = (p, y) => [p[0], p[1], y];
-  plan.forEach((p, i) => {
-    const s = side(p, plan[(i + 1) % n]), w = walls[i] ?? {}; if (w.none) return; // none: made elsewhere
-    m.wall(s.f, { u0: 0, u1: s.long, y0: w.y0 ?? y0, top: [[0, top], [s.long, top]], look: w.look ?? look, holes: w.holes?.(s) ?? [] });
-    m.box(s.f, -0.04, s.long + 0.04, -thick, 0.05, top, top + 0.1, cope, { under: true, back: true });
-    if (sunk > 0.1) m.flat(s.f, [[0, -thick, top - sunk], [s.long, -thick, top - sunk], [s.long, -thick, top], [0, -thick, top]], [0, -1, 0], w.look ?? look);
-  });
-  m.flat(lid, plan.map((p) => up(p, top - sunk + 0.02)), [0, 0, 1], roof);
-}
 
-// A house under one ridge, from a to b, `half` as deep to each side. Its front is on the right hand of a to b turned to look back: n of the frame b to a.
-export function house(m, a, b, half, { y0, eave, ridge, look, cover = ROOF, front = () => [], back = () => [], ends = [], verge = 0.12 }) {
-  const { f, long } = side(b, a), line = [[0, eave], [long, eave]];
-  m.wall(f, { u0: 0, u1: long, o: half, y0, top: line, look, holes: front(long) });
-  m.wall(f.back(0, -half), { u0: -long, u1: 0, y0, top: [[-long, eave], [0, eave]], look, holes: back(long) });
-  for (const [way, u, i] of [[-1, 0, 0], [1, long, 1]]) m.wall(f.across(u, 0, way), { u0: -half, u1: half, y0, top: [[-half, eave], [0, ridge], [half, eave]], look, holes: ends[i] ?? [] });
-  m.roof(f, { u0: -verge, u1: long + verge, ridge, front: [half, eave], back: [-half, eave], cover });
-  return { f, long };
-}
 
 export const WET = { layer: LAYER.squared, color: lin(0x9d917d) }, stain = (m, f, u0, u1, y, o = 0) => m.flat(f, [[u0, o + 0.012, 0.3], [u1, o + 0.012, 0.3], [u1, o + 0.012, y - 0.12], [u0, o + 0.012, y]], [0, 1, 0], WET); // the foot of a wall that spring tides reach
-export const drain = (m, f, u, o, y0, y1, look = LOOK.white) => { if (m.level > 1) { m.mesh.bar(f.at(u, o + 0.07, y0), f.at(u, o + 0.07, y1), 0.045, look, 6); m.box(f, u - 0.1, u + 0.1, o, o + 0.18, y1, y1 + 0.2, look, { under: true }); } };
 const steps = (m, f, u0, u1, o, y0, y1, n, look = STONE) => { for (let i = 0; i < n; i++) m.box(f, u0, u1, o, o + ((n - i) * 0.3), y0, y0 + ((y1 - y0) * (i + 1)) / n - 0.001 * i, look); };
-export const guess = (long, y0, high, floors, style = SASH, gap = 3.1) => { const n = Math.max(1, Math.floor(long / gap)), out = []; for (let k = 0; k < n; k++) for (const y of floors) out.push({ u0: ((k + 0.5) * long) / n - 0.5, u1: ((k + 0.5) * long) / n + 0.5, y0: y0 + y, y1: y0 + y + high, style }); return out; };
 
 // A small inflatable standing on its stern, its inside to the sea: two tubes that meet at the bow, a grey floor, a dark board across the foot.
 function tender(m, f, u, o, y) {
@@ -62,14 +47,6 @@ function courses(m, f, u0, u1, o0, o1, y0, y1) {
   }
 }
 
-export function wallTop(m, a, b, y0, y1, wide, look, y2 = y1) { // a free wall with a rough coping, from height y1 to y2
-  const { f, long } = side(a, b), w = wide / 2;
-  for (const s of [1, -1]) m.flat(f, [[0, s * w, y0], [long, s * w, y0], [long, s * w, y2], [0, s * w, y1]], [0, s, 0], look);
-  for (const s of [1, -1]) m.flat(f, [[0, s * (w + 0.05), y1 - 0.02], [long, s * (w + 0.05), y2 - 0.02], [long, s * (w + 0.05), y2 + 0.1], [0, s * (w + 0.05), y1 + 0.1]], [0, s, 0], LOOK.coping);
-  m.flat(f, [[0, -w - 0.05, y1 + 0.1], [long, -w - 0.05, y2 + 0.1], [long, w + 0.05, y2 + 0.1], [0, w + 0.05, y1 + 0.1]], [0, 0, 1], LOOK.coping);
-  for (const [u, y, s] of [[0, y1, -1], [long, y2, 1]]) m.flat(f, [[u, -w, y0], [u, w, y0], [u, w, y + 0.1], [u, -w, y + 0.1]], [s, 0, 0], look);
-  return { f, long };
-}
 
 // The Mermaid: the tall old house end on to the quay, a flat-topped wing hung with slates that looks over the beach, and a low stone room beside it.
 function mermaid(m) {

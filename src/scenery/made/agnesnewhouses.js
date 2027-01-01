@@ -3,22 +3,22 @@
 // The dry stone walls with turf on them, the gate, fence, quad bike and trailer in the yard are P499's too. The name boards over the doors can't be read on it, so they carry no words.
 // Not seen, so judged: every back wall and the low parts behind, from the map's outline and the survey; the rooms; the yard beyond the walls.
 // Each house has its own frame: u along its front from the left as one faces it, o out to the yard; heights are above mean sea level.
-import { HALL, PAINTS, block, boulder, chance, glazing, gutter, ridge, rolltiles, shiplap, timber } from '../kit.js';
+import { HALL, block, boulder, chance, glazing, gutter, ridge, rolltiles, shiplap, timber } from '../kit.js';
 import { slated } from '../recipes.js';
 import { LAYER } from '../textures.js';
-import { Frame, Maker, lin } from '../parts.js';
+import { Frame, lin } from '../parts.js';
 import { fitted, noise, oldwall, sheet } from '../hewn.js';
 import { BRAMBLE, frond, mound, sward } from '../thicket.js';
 import { leafy } from '../../app/air.js';
 import { plant } from '../garden.js';
 import OWN from './own.gen.js';
+import { built as make, gloss, of, xz } from '../kit/basics.js';
 
 const S = new Frame(-1717.86, 1772.472, 4.895, 6.903), R = new Frame(-1723.099, 1764.86, 5.342, 7.37), B = new Frame(-1741.08, 1777.677, 12.25, -8.59), LS = 8.423, LR = 9.323, LB = 14.984;
-const of = (layer, hex) => ({ layer: LAYER[layer], color: lin(hex) }), gloss = (hex, as = 'white') => ({ ...PAINTS[as], color: lin(hex) }), leaf = (hex) => ({ layer: LAYER.render, color: lin(hex).map((v, i) => v * leafy[i] * 1.15) });
+const leaf = (hex) => ({ layer: LAYER.render, color: lin(hex).map((v, i) => v * leafy[i] * 1.15) });
 const WALL = of('render', 0xf1eee6), BAND = of('render', 0xfaf8f3), WHITE = gloss(0xf6f6f2), SAGE = gloss(0xa3a78a, 'sage'), BLACK = gloss(0x1c1d1f, 'black'), SILL = of('slate', 0x4c5054), SLATES = of('slate', 0x63686a), CLAY = of('render', 0xb85538), FAR_TILES = of('pantile', 0xc2593a), PANEL = { ...gloss(0x11182a, 'navy'), door: 25 }, TIN = of('sheet', 0x3a444c);
 const slate = [0x62676a, 0x585d61, 0x6c7172, 0x5f6363, 0x54595c], tiles = [0xc65a38, 0xcf6540, 0xbb5032, 0xd26c48].map(lin);
 const quad = (m, f, pts, out, look) => m.flat(f, pts, out, look), wash = (look, k) => ({ ...look, color: look.color.map((v) => v * k) });
-const xz = (f, u, o) => { const [x, , z] = f.at(u, o, 0); return [x, z]; };
 
 // One slope of a roof between u0 and u1, from its ridge down to its eave; clay lays red tiles in place of slates.
 function slope(m, f, u0, u1, [mid, top], [o, y], { clay = false, seed = 1 } = {}) {
@@ -183,5 +183,4 @@ function hedge(m) {
 }
 const garden = (m) => { if (m.level > 0.5) plant(m.mesh, OWN.gardens.agnesyard, m.level); };
 
-const make = (...parts) => (mesh, level, b, M = Maker) => { const m = new M(mesh, level); for (const p of parts) p(m); };
 export const AGNES_NEW_HOUSES = { 234965138: make(tall, walls, stones, gate, behind, bike, trailer, hedge, garden), 883614030: make(wing), 234965137: make(bungalow), 234965139: make(store) };

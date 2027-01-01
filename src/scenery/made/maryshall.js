@@ -5,12 +5,11 @@
 // u runs along the front from its left corner as seen from the garden, o out to the garden; heights are above mean sea level.
 import gardens from './gardens.gen.js';
 import { plant } from '../garden.js';
-import { PAINTS, ashlar, block, gutter, hippedDormer } from '../kit.js';
-import { LAYER } from '../textures.js';
+import { ashlar, block, gutter, hippedDormer } from '../kit.js';
 import { Frame, lin } from '../parts.js';
+import { built as by, gloss, of } from '../kit/basics.js';
 
 const F = new Frame(592.6, -579.4, 0.96698, -0.25485), FOOT = 6.6, W = -0.15, B = -10.06, E = 22.28, WEST = 5.55, MID = -5.63, TOP = 19.37, EAVE = 16.13, FALL = (TOP - EAVE) / (W - MID), FLAT = 16.55;
-const of = (layer, hex) => ({ layer: LAYER[layer], color: lin(hex) }), gloss = (hex, as = 'white', rough) => ({ ...PAINTS[as], color: lin(hex), ...(rough && { door: rough }) });
 const STONES = [0x9a8f7f, 0xa4998a, 0x8f8577, 0xab9f8c, 0x958a7d, 0x9f9483, 0x887e72, 0xa3957f].map(lin), GRANITE = of('rubble', 0x9c9182), POINTING = of('concrete', 0x8d8475), PALE = [0xb0a592, 0xbab09c, 0xa89d8b, 0xb5a994].map(lin), SMOKED = [0x857a6e, 0x91867a, 0x7a7067, 0x978b7c, 0x8b7f70].map(lin);
 const SLATE = of('slate', 0x80807e), HUNG = of('slate', 0x4d5157), RED = of('concrete', 0x8f6250), TILE = of('pantile', 0x64605d), WHITE = gloss(0xf1f2ef), GREEN = of('render', 0xdfe3d9), CREAM = of('render', 0xe9e1cc), CHALK = of('render', 0xedece6), FELT = of('concrete', 0x8e8b83), LEAD = of('concrete', 0xa3a3a0), BOARD = of('boards', 0x5a463b), BRICK = of('concrete', 0x5a4a42), STEEL = gloss(0xb9bfc4, 'grey', 110), STAIR = gloss(0x66727c, 'grey', 160), BLACK = gloss(0x22252a, 'black'), DARK = of('render', 0x23211f), CONCRETE = of('concrete', 0x8a8c8a), SHEET = gloss(0x7d93a8, 'grey', 120), POT = of('concrete', 0x8c3f2c), CAP = of('concrete', 0x9d8a5e), BROWN = gloss(0x4a3b34, 'brown', 160);
 const win = (u0, u1, y0, y1, style = { split: [0.5], vent: [0.5, 0.5] }, more) => ({ u0, u1, y0, y1, style, make: 'casement', paint: WHITE, frame: 0.06, deep: 0.12, ajar: false, sill: false, ...more });
@@ -137,5 +136,4 @@ function garden(m) {
   plant(m.mesh, rows, m.level, true);
 }
 
-const by = (build) => (mesh, level, b, Maker) => build(new Maker(mesh, level));
 export const MARYS_HALL = { 232776785: by((m) => { hall(m); stacks(m); wings(m); if (m.level > 0.5) garden(m); if (m.level > 0 && gardens.maryshall) plant(m.mesh, m.level > 1 ? gardens.maryshall : gardens.maryshall.filter(([k, , , , size]) => k === 'bush' && size > 1.25), m.level); }) };

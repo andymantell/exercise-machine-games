@@ -5,14 +5,21 @@
 // Judged: the south side and all that faces the next houses, the rooms, how far the slip runs on under water, the two flights of steps furthest south, the fin's far side.
 // u runs south along Colossus's sea wall from its north corner, o out to the sea; heights are above mean sea level.
 import { plant } from '../garden.js';
-import { PAINTS, ashlar, block, chance } from '../kit.js';
+import { ashlar, block, chance } from '../kit.js';
 import { Frame, LOOK, lin } from '../parts.js';
 import { LAYER } from '../textures.js';
+import { crag } from '../kit/yardwalls.js';
+import { gloss, of } from '../kit/basics.js';
+import { mat } from '../kit/planting.js';
+import { timberSteps as flight } from '../kit/metal.js';
+// Moved to the kit on 2027-01-01; still to be had here for work begun before that. Take them from the kit.
+export { timberSteps as flight } from '../kit/metal.js';
+export { crag } from '../kit/yardwalls.js';
+export { mat } from '../kit/planting.js';
 
 export const F = new Frame(-1067.6, -4967.04, -0.3293, 0.9442);
 // The tower's own corner and turn. First set too far to the sea by 1.8 m, from cameras tied to nothing on land; the height survey and five photos together put it here.
 const H = (() => { const [x, , z] = F.at(-0.353, -1.818, 0), c = Math.cos(0.009), s = -Math.sin(0.009); return new Frame(x, z, F.t[0] * c + F.n[0] * s, F.t[1] * c + F.n[1] * s); })();
-const of = (layer, hex) => ({ layer: LAYER[layer], color: lin(hex) }), gloss = (hex) => ({ ...PAINTS.white, color: lin(hex) });
 const YELLOW = of('render', 0xddb068), CREAM = of('render', 0xdcd2b4), STONE = of('rubble', 0xab9674), MORTAR = of('concrete', 0xb0a386), CAP = of('slate', 0x7c7d78), BLUE = gloss(0xa6c9da), DOORS = gloss(0x6fa3bd), WHITE = gloss(0xf1f0ea), BLACK = gloss(0x232427), LEAD = of('render', 0x9aa0a4);
 const OAK = of('boards', 0xb29c7c), GREYED = of('boards', 0x8f8674), TERRACOTTA = of('render', 0xa8623f), CLAY = gloss(0xa85a38), DARK = of('concrete', 0x3a342b), EARTH = of('concrete', 0x66753a);
 const GRANITE = [0xb59c78, 0xa68d6c, 0xc0a988, 0x9a8364, 0xb08c62, 0xab9a80, 0xc4ae8c].map(lin);
@@ -109,27 +116,7 @@ function trunks(m) {
   for (const [a, b] of STEPS) flight(m, F, [a, b], [along((a + b) / 2)[0] + 0.35, 2.75], [2.1, 5.6]);
 }
 
-// A flight of timber steps between u = a and b, from its foot at [o, y] up to its head, with a board and a handrail up each side.
-export function flight(m, f, [a, b], [o0, y0], [o1, y1], { n = m.level > 1 ? 14 : 5, tread = OAK, side = GREYED, rail = OAK } = {}) {
-  const at = (k) => [o0 + ((o1 - o0) * k) / n, y0 + ((y1 - y0) * k) / n];
-  for (let k = 0; k < n; k++) { const [o, y] = at(k), [p, z] = at(k + 1); m.flat(f, [[a, o, y - 0.05], [b, o, y - 0.05], [b, o, z], [a, o, z]], [0, 1, 0], side); m.flat(f, [[a, o, z], [b, o, z], [b, p, z], [a, p, z]], [0, 0, 1], tread); }
-  for (const [u, s] of [[a, -1], [b, 1]]) { // a board up each side, and a handrail on posts
-    const g = u + s * 0.05; for (const d of [1, -1]) m.flat(f, [[g + d * 0.03, o0, y0 - 0.3], [g + d * 0.03, o1, y1 - 0.2], [g + d * 0.03, o1, y1 + 0.24], [g + d * 0.03, o0, y0 + 0.24]], [d, 0, 0], side);
-    m.flat(f, [[g - 0.03, o0, y0 + 0.24], [g + 0.03, o0, y0 + 0.24], [g + 0.03, o1, y1 + 0.24], [g - 0.03, o1, y1 + 0.24]], [0, 0.4, 1], rail);
-    if (m.level < 2) continue; m.mesh.bar(f.at(g, o0, y0 + 0.95), f.at(g, o1, y1 + 0.95), 0.035, rail, 6); for (const k of [0, n / 2, n]) { const [o, y] = at(k); m.box(f, g - 0.045, g + 0.045, o - 0.045, o + 0.045, y - 0.4, y + 1.0, rail, { back: true }); }
-  }
-}
 
-// A block of granite as it was split: a ball cut by some eight planes, so that it has faces and worn corners. r: half its width; it goes down into the ground below its top.
-const SPLIT = [0xb8a17e, 0xa99270, 0xc3ae8c, 0x9f8a69, 0xb39a78, 0xada189].map(lin);
-export function crag(m, [x, , z], r, top, n, tones = SPLIT) {
-  const R = (i) => chance(n * 7.13 + i * 3.77), near = m.level > 2, A = near ? 14 : m.level > 1 ? 7 : 5, B = near ? 8 : m.level > 1 ? 3 : 2, turn = R(1) * 6.28, high = r * (0.72 + 0.3 * R(2)), y = top - high, tone = tones[Math.floor(R(3) * tones.length)];
-  const cuts = [[0, 1, 0.92], [Math.PI, 1, 0.92], [Math.PI / 2, 1, 0.75], [-Math.PI / 2, 1, 0.78]].map(([a, , d], i) => { const t = a + turn + (R(i + 10) - 0.5) * 1.1, e = (R(i + 20) - 0.3) * 0.8; return [Math.cos(t) * Math.cos(e), Math.sin(e), Math.sin(t) * Math.cos(e), d * (0.9 + 0.2 * R(i + 30))]; });
-  cuts.push([0.22 * (R(40) - 0.5), 1, 0.22 * (R(41) - 0.5), 0.9]); for (let i = 0; i < 4; i++) { const t = R(50 + i) * 6.28; cuts.push([Math.cos(t) * 0.75, 0.66, Math.sin(t) * 0.75, 0.98 + 0.14 * R(60 + i)]); }
-  const at = (i, j) => { const a = ((i % A) / A) * 6.2832, e = -0.7 + (2.27 * j) / B, d = [Math.cos(a) * Math.cos(e), Math.sin(e), Math.sin(a) * Math.cos(e)]; let sum = 1; for (const c of cuts) { const k = (d[0] * c[0] + d[1] * c[1] + d[2] * c[2]) / c[3]; if (k > 0) sum += k ** 40; } const q = (1.02 / sum ** (1 / 40)) * (1 + 0.025 * Math.sin(a * 5 + n) * Math.sin(e * 6 + n)); return [x + d[0] * q * r, y + d[1] * q * high, z + d[2] * q * r]; };
-  const color = ([px, py, pz]) => { const k = 0.82 + 0.3 * Math.min(1, Math.max(0, (py - y) / high)) + 0.1 * Math.sin(px * 7 + pz * 5) * Math.sin(py * 9 + n); return tone.map((v) => v * k); }, look = { layer: LAYER.concrete, color, uv: (p) => [p[0] + p[1] * 0.7, p[2] + p[1] * 0.7] };
-  for (let j = 0; j < B; j++) for (let i = 0; i < A; i++) { const a = at(i, j), b = at(i + 1, j), c = at(i + 1, j + 1), d = at(i, j + 1); m.mesh.poly([a, d, b], look); if (j < B - 1) m.mesh.poly([b, d, c], look); }
-}
 
 // The blocks of granite heaped along the head of the beach north of the slip, and those that edge the yard. [u, o, radius, top] by hand at the slip's head, the rest by rule along the line of them.
 function rocks(m) {
@@ -159,27 +146,6 @@ function bricks(m) {
 // u = -46 and every metre out from o = -6.
 const BANK = [[55,55,55,55,55,54,54,56,55,50,46,41,36,29,25,24,23],[56,56,57,57,57,57,58,59,56,50,44,39,34,27,25,23,22],[56,57,57,57,57,57,58,58,56,49,42,37,30,26,24,23,22],[57,57,57,57,56,55,56,55,53,48,42,36,29,25,24,23,22],[57,57,57,57,57,57,54,52,49,46,41,33,27,25,24,22,21],[57,57,57,58,59,59,57,51,45,42,40,30,26,25,23,22,21],[56,57,58,60,61,60,56,49,44,38,33,28,26,24,23,22,21],[54,56,60,62,61,59,54,49,45,40,33,28,25,24,23,22,21],[52,55,59,61,61,58,53,47,44,40,35,27,25,24,23,22,21],[52,53,60,61,59,57,50,46,43,39,31,27,25,24,23,22,21],[52,55,59,60,59,56,50,46,43,39,31,26,25,23,22,21,21],[52,55,60,60,59,56,50,46,43,38,32,26,25,23,22,21,21],[53,57,61,60,60,58,52,46,44,39,31,26,24,23,22,21,21],[53,58,60,60,60,55,50,47,45,40,32,26,25,23,23,22,21],[53,56,60,61,61,57,51,48,45,40,27,26,25,24,23,22,21],[54,59,61,61,61,59,53,48,44,35,28,27,26,24,23,22,21],[56,60,61,61,61,59,55,49,43,35,29,27,26,25,24,22,21],[55,59,61,61,61,58,54,46,40,35,29,28,27,25,24,23,22],[52,55,57,59,57,56,52,46,40,33,29,27,26,25,24,23,22],[50,50,50,50,50,49,48,47,44,36,31,29,27,26,25,23,22],[50,49,49,48,48,48,47,47,46,44,42,41,40,39,37,35,34],[49,49,49,48,48,47,47,47,46,45,43,42,41,39,38,37,36],[50,50,49,49,49,50,50,49,48,47,46,44,42,40,36,34,33],[52,52,54,56,58,60,57,57,56,56,53,49,45,39,34,32,31],[53,53,54,59,62,62,58,56,58,58,56,52,46,39,32,31,31],[53,54,54,55,57,57,56,56,59,60,57,53,47,41,32,30,29],[54,54,55,55,55,55,56,56,58,61,58,53,47,41,34,30,28],[54,54,54,55,55,56,56,57,61,61,57,53,47,41,34,30,29],[54,54,55,55,55,55,55,55,59,60,57,53,47,41,33,30,28],[54,54,55,55,55,55,54,55,57,58,56,51,46,41,34,30,28],[55,55,55,55,55,55,54,55,57,56,53,49,44,39,34,30,28],[55,55,55,55,55,54,54,54,55,54,49,41,36,33,31,30,28],[55,55,55,55,55,55,55,56,59,58,53,49,45,39,33,30,28],[54,55,55,55,55,55,55,57,59,58,55,51,47,40,32,29,28],[55,55,55,55,55,55,55,57,60,59,55,51,47,41,33,29,28],[55,55,55,55,55,55,55,57,61,59,55,51,47,42,34,30,28],[54,55,55,55,55,55,55,56,59,59,55,51,47,41,34,30,28],[55,55,55,55,55,55,55,55,56,57,55,49,45,39,33,30,28],[55,55,55,55,55,55,55,55,55,55,51,43,37,34,31,29,28],[55,55,55,55,55,55,55,56,59,59,55,50,44,40,35,31,29],[55,55,55,55,55,55,55,56,58,60,57,52,49,45,40,33,29],[55,55,55,55,55,55,55,55,57,59,56,52,49,45,40,33,29],[54,55,55,55,55,56,57,58,60,60,57,52,49,46,42,36,29],[54,54,55,55,55,56,56,56,60,61,57,53,48,45,41,34,30],[55,55,55,54,54,54,54,53,55,54,53,49,41,36,34,31,29],[55,55,55,54,55,55,55,54,54,55,55,52,49,46,41,37,30],[55,55,54,54,55,55,55,55,56,58,60,58,54,49,45,38,31],[55,55,54,55,55,55,58,63,65,65,65,61,56,51,46,39,32],[55,56,55,55,57,61,66,68,68,67,65,61,57,52,48,40,31],[56,56,56,56,57,58,61,64,68,68,67,66,61,55,49,42,34],[55,56,56,56,58,59,59,60,63,65,65,63,60,55,48,39,32],[55,55,55,56,57,58,59,59,59,58,56,54,51,47,42,35,31],[55,55,55,56,56,58,59,59,61,61,60,57,53,46,42,37,33],[57,57,57,58,58,59,60,61,63,64,62,60,58,52,44,38,33],[58,58,59,59,60,60,60,60,61,62,62,61,58,53,44,38,34]];
 const land = (u, o) => { const i = Math.min(BANK.length - 1.001, Math.max(0, (u + 46) / 2)), j = Math.min(15.999, Math.max(0, o + 6)), a = Math.floor(i), b = Math.floor(j), s = i - a, t = j - b; return ((BANK[a][b] * (1 - s) + BANK[a + 1][b] * s) * (1 - t) + (BANK[a][b + 1] * (1 - s) + BANK[a + 1][b + 1] * s) * t) / 10; };
-// A mat of low growth in frame f from u0 to u1, between o = from(u) and to(u): one lumpy sheet over the `land` (u, o => height), with leaves standing out of it close to. rough: how deep its lumps are;
-// thick: leaves a square metre; tall: how many of them are long blades, and `long` how long those are; lip: what it rises by at its far edge.
-const LEAFY = [0x5c7029, 0x6d802f, 0x4a5f25, 0x7a8638, 0x3f5422], BENEATH = [0x4a5c23, 0x586b2a, 0x3c4e1e], STRAW = [0x8f8850, 0x7f8046];
-export function mat(m, f, [u0, u1], from, to, land, { lip = () => 0, rough = 1, thick = 26, tall = 0.07, long = 0.42, leaves = LEAFY, under = BENEATH, blades = STRAW, step = m.level > 2 ? 0.5 : m.level > 1 ? 1.2 : 4, leaf = 1 } = {}) {
-  const GREENS = leaves.map((h) => of('render', h)), BASE = under.map(lin), grass = blades.map((h) => of('render', h));
-  const lump = (u, o) => rough * (0.24 + 0.13 * Math.sin(u * 1.7 + o * 0.9) * Math.sin(o * 1.9 - u * 0.6) + 0.1 * Math.sin(u * 3.9 - o * 2.7) + 0.09 * chance(Math.round(u * 4) * 3.1 + Math.round(o * 4) * 7.7));
-  const color = ([x, , z]) => { const t = 0.5 + 0.5 * Math.sin(x * 0.9 + z * 0.37) * Math.sin(z * 1.1 - x * 0.5), [a, b] = t > 0.5 ? [BASE[0], BASE[1]] : [BASE[2], BASE[0]], k = (t * 2) % 1; return a.map((v, i) => v + (b[i] - v) * k); };
-  const n = Math.max(1, Math.round((u1 - u0) / step)), k = Math.max(2, Math.round((to((u0 + u1) / 2) - from((u0 + u1) / 2)) / step)), at = (i, j) => { const u = u0 + ((u1 - u0) * i) / n, o = from(u) + ((to(u) - from(u)) * j) / k, rim = i === 0 || j === 0 || i === n ? 0 : j === k ? 0.5 : 1; return [u, o, land(u, o) + (rim ? lump(u, o) * rim + 0.08 : -0.06) + (j === k ? lip(u, o) : 0)]; };
-  // one sheet with its normals from its neighbours, so that it is lit as something soft
-  const M = m.mesh, first = M.vertices, e = 0.3; for (let i = 0; i <= n; i++) for (let j = 0; j <= k; j++) {
-    const [u, o, y] = at(i, j), p = f.at(u, o, y), du = (land(u + e, o) + lump(u + e, o) - land(u - e, o) - lump(u - e, o)) / (2 * e), dv = (land(u, o + e) + lump(u, o + e) - land(u, o - e) - lump(u, o - e)) / (2 * e), l = Math.hypot(du, dv, 1), c = color(p), q = 0.72 + Math.min(0.5, Math.max(0, lump(u, o)));
-    M.position.push(...p); M.normal.push((-du * f.t[0] - dv * f.n[0]) / l, 1 / l, (-du * f.t[1] - dv * f.n[1]) / l); M.color.push(...c.map((v) => v * q)); M.uv.push(u, o); M.face.push(0, 0); M.kind.push(LAYER.limewash, 0, 0, 0);
-    if (i && j) { const d = first + i * (k + 1) + j; M.index.push(d, d - 1, d - k - 2, d, d - k - 2, d - k - 1); }
-  }
-  if (m.level < 3) return;
-  const many = Math.round((u1 - u0) * (to(u0) - from(u0)) * thick);
-  for (let i = 0; i < many; i++) {
-    const q = (v) => chance(i * 1.37 + v * 19.1 + u0), u = u0 + 0.1 + (u1 - u0 - 0.2) * q(1), a = from(u), b = to(u), o = a + 0.1 + (b - a - 0.15) * q(2), y = land(u, o) + lump(u, o) + 0.03, t = q(3) * 6.283, high = q(4) > 1 - tall, w = (high ? 0.035 : 0.11) * leaf, h = high ? long * (tall > 0.2 ? 0.6 + 0.6 * q(8) : 1) : (0.16 + 0.1 * q(5)) * leaf, [x, , z] = f.at(u, o, 0), c = Math.cos(t), s = Math.sin(t), g = 0.75 + 0.45 * q(6);
-    m.mesh.blade([[x - c * w, y - 0.04, z - s * w], [x + c * w, y - 0.04, z + s * w], [x - s * h * 0.7, y + h, z + c * h * 0.7]], [-s * 0.35, 1, c * 0.35], high ? grass[i % grass.length] : GREENS[Math.floor(q(7) * GREENS.length)], [g * 0.65, g * 0.65, g * 1.2]);
-  }
-}
 function growth(m) {
   const toe = (u) => along(u)[0] - 0.12, crest = () => 1.35, runs = [-0.95, ...STEPS.flatMap(([a, b]) => [a - 0.12, b + 0.12]), LINE.at(-1)[0]], lip = (u, o) => (u > -2 ? Math.max(0, along(u)[1] - 0.05 - land(u, o)) * 0.8 : 0);
   for (let r = 0; r < runs.length; r += 2) mat(m, F, [runs[r], runs[r + 1]], crest, toe, land, { lip });
