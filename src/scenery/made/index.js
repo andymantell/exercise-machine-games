@@ -103,6 +103,7 @@ import { BRYHER_VERONICA } from './bryherveronica.js';
 import { BRYHER_POST } from './bryherpost.js';
 import { VINE_CAFE } from './vinecafe.js';
 import { VINE_LANE } from './vinelane.js';
+import { VINE_HOUSES } from './vinehouses.js';
 import { BRYHER_SHORE } from './bryhershore.js';
 import { BRYHER_TOWN_HILL } from './bryhertownhill.js';
 import { MOONROCK_HOUSES } from './moonrockhouses.js';
@@ -560,6 +561,7 @@ export const MADE = {
   ...BRYHER_POST,
   ...VINE_CAFE,
   ...VINE_LANE,
+  ...VINE_HOUSES,
   ...BRYHER_SHORE,
   ...BRYHER_TOWN_HILL,
   ...MOONROCK_HOUSES,
