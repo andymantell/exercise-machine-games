@@ -1,7 +1,7 @@
 // What stands in a garden or on a terrace: chairs, tables, parasols, barbecues, pots. Most of it stands at u, o of a frame, at height y; `turn` is round from the way the frame looks.
 import { block, timber, chance, tub } from '../kit.js';
 import { Frame, lin } from '../parts.js';
-import { gloss, of, edged, facing, paint, stretch, turnedAt, xz, tint } from './basics.js';
+import { gloss, of, edged, facing, paint, turnedAt, xz, stretch, tint } from './basics.js';
 import { lettering } from './lettering.js';
 import { LAYER } from '../textures.js';
 import { bulbs, writing } from './fittings.js';
@@ -637,4 +637,14 @@ export function bookBox(m, f, u, o, y, { turn = 0, tub: pot = gloss(0x1f6a4c), t
   if (m.level < 1) return; const g = turnedAt(f, u, o, turn), W = timber(g, tray, 'u', seed), a = 0.34, b = 0.24, t = y + high; m.box(g, -0.3, 0.3, -0.21, 0.21, y, t, pot, { back: true }); m.box(g, -a, a, b - 0.02, b, t, t + 0.15, W, { under: true, back: true }); m.box(g, -a, a, -b, 0.02 - b, t, t + 0.15, W, { under: true, back: true }); m.box(g, -a, 0.02 - a, -b, b, t, t + 0.15, W, { back: true }); m.box(g, a - 0.02, a, -b, b, t, t + 0.15, W, { back: true }); m.flat(g, [[-a, -b, t + 0.03], [a, -b, t + 0.03], [a, b, t + 0.03], [-a, b, t + 0.03]], [0, 0, 1], W); if (m.level < 2) return;
   const SPINES = [0x8c2f2a, 0x2d4a72, 0xd9d2c0, 0x3c5b44, 0xc9a24a, 0x5b3a5e, 0xe6e3d8, 0x22262c, 0xb5623a, 0x7d8f9a]; for (let i = 0; i < 16; i++) { const c = chance(seed + i * 3.1), d = chance(seed + i * 5.7), u0 = -a + 0.03 + i * 0.038, w = 0.03, h = 0.14 + 0.09 * c; for (const [o0, o1] of [[-b + 0.03, -0.02], [0.0, b - 0.03]]) block(m, g, u0, u0 + w, o0 + 0.03 * d, o1, t + 0.03, t + h + (o0 < 0 ? 0.02 : 0), gloss(SPINES[Math.floor(chance(seed + i * 1.9 + o0) * SPINES.length)]), { c: 0.003, back: true }); } for (const [x, z, k] of [[-0.14, 0.05, 1], [0.08, 0.02, 2], [0.2, -0.08, 3]]) block(m, g, x - 0.1, x + 0.1, z - 0.07, z + 0.07, t + 0.22, t + 0.25, gloss(SPINES[(k * 3) % 10]), { c: 0.003, back: true });
   leaningBoard(m, g, { u0: 0.06, u1: 0.29, o: -b - 0.01, y0: t + 0.08, y1: t + 0.43, lean: 0.1, look: gloss(0xe9e7df), thick: 0.012 }, (q) => { for (const [h, w, c] of [[0.28, 0.16, 0x3a5f86], [0.22, 0.12, 0x4a4a4a], [0.17, 0.14, 0x4a4a4a], [0.09, 0.07, 0xb5623a]]) m.flat(q, [[0.175 - w / 2, 0.002, t + 0.08 + h], [0.175 + w / 2, 0.002, t + 0.08 + h], [0.175 + w / 2, 0.002, t + 0.1 + h], [0.175 - w / 2, 0.002, t + 0.1 + h]], [0, 1, 0], gloss(c)); });
+}
+
+const GOALTUBE = gloss(0x9a9ea0, 'grey', 120), GOALSTRAP = gloss(0x24262a, 'black');
+// A football goal of steel tube stood up on its end frames and leant on a wall (P1607). f: the wall's frame; u0, u1: where its posts come; foot, head: heights of its feet and its crossbar; out: how far off the wall its feet stand; twin: how far before the crossbar
+// its second tube runs; stays: thin tubes across it [u, y, u, y]; strap: how far down the first post a strap holds it.
+export function leaningGoal(m, f, { u0, u1, foot, head, out = 0.6, twin = 0.13, stays = [], strap = 0.35, r = 0.028, look = GOALTUBE }) {
+  if (m.level < 1) return; const o = (y) => r + 0.02 + (out * (head - y)) / (head - foot), P = (u, y, d = 0) => f.at(u, o(y) + d, y), bar = (a, b, q = r, l = look) => m.mesh.bar(a, b, q, { ...l, whole: true }, m.level > 2 ? 10 : 4), low = foot - 0.12;
+  for (const d of [0, twin]) { bar(P(u0, head, d), P(u1, head, d)); for (const u of [u0, u1]) bar(P(u, head, d), P(u, low, d)); }
+  for (const u of [u0, u1]) for (const t of [0, 0.55, 0.96]) bar(P(u, head - (head - foot) * t), P(u, head - (head - foot) * t, twin), r * 0.8); for (const [a, p, b, q] of stays) bar(P(a, p, twin / 2), P(b, q, twin / 2), r * 0.4);
+  if (m.level > 2 && strap) { const y = head - strap; for (const d of [-r * 1.3, twin + r * 1.3]) bar(P(u0 - 0.03, y, d), P(u0 + 0.03, y, d), 0.014, GOALSTRAP); for (const s of [-1, 1]) bar(P(u0 + s * 0.034, y, -r), P(u0 + s * 0.034, y, twin + r), 0.012, GOALSTRAP); }
 }
