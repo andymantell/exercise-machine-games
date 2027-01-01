@@ -540,9 +540,9 @@ export function gorseBush(m, f, [u, o, y], r, high, { shoots = 150, flowers = 0,
   }
 }
 
-const SPIRE = [0xc2405c, 0xd15a68, 0xb5364f, 0xdb7468].map((c) => of('render', c)), STRAP = [0x5b7134, 0x4b602b, 0x6a7d3c].map((c) => of('render', c));
+const CORALSPIKE = [0xc2405c, 0xd15a68, 0xb5364f, 0xdb7468].map((c) => of('render', c)), STRAP = [0x5b7134, 0x4b602b, 0x6a7d3c].map((c) => of('render', c));
 // A clump of straps with many flower spikes standing up out of it, each thick with small flowers and tapering to its tip (Porth Hellick House, P594): [x, z, y] its foot, r from its middle, h to the tips. n: how many spikes; looks: the flowers' colours.
-export function spikeClump(m, [x, z, y], r, h, { n = 16, looks = SPIRE, seed = 1 } = {}) {
+export function spikeClump(m, [x, z, y], r, h, { n = 16, looks = CORALSPIKE, seed = 1 } = {}) {
   if (m.level < 1) return; const near = m.level > 2, N = near ? n : Math.ceil(n * 0.6);
   for (let i = 0; i < N * (near ? 3 : 1); i++) { const a = i * 2.39996 + seed, d = r * 0.7 * Math.sqrt(chance(i * 1.3 + seed)), X = x + Math.cos(a) * d, Z = z + Math.sin(a) * d, l = h * (0.45 + 0.25 * chance(i * 2.1 + seed)), c = Math.cos(a), s = Math.sin(a), w = near ? 0.014 : 0.035, b = r * 0.35; m.mesh.blade([[X - s * w, y, Z + c * w], [X + s * w, y, Z - c * w], [X + c * b * 0.5 + s * w, y + l * 0.75, Z + s * b * 0.5 - c * w], [X + c * b, y + l, Z + s * b]], [c * 0.6, 0.6, s * 0.6], STRAP[i % 3], [0.6, 0.6, 0.95, 1]); }
   for (let i = 0; i < N; i++) {
