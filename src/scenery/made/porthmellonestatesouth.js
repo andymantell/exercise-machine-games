@@ -1,7 +1,7 @@
 // The south end of the Porthmellon industrial estate, St Mary's: two white-roofed sheds of two units each (OpenStreetMap 232838229 with 232838235, and 232838233 with 232838234), the long brown one with nine roof lights (232838232) and the grey gabled one by the beach road (232838231).
 // All from P84, from the air over the fields to the north-east, about 9 pixels to a metre, solved together with the laser survey: every roof, its colours and lights, the front of the white shed in the middle and the dark gable of the grey one. The photograph is older than the survey.
 // Judged, as no photograph shows them: every side turned to the south-west, with its doors and shutters; the makes of doors and sheets; what is behind the open bay; the brown shed's walls, hidden by the hedge, and the low part at its back (survey and map only).
-// Left out: a low end at the middle shed's south-east side, in the survey and on the map but not in the photograph; the cars and lorries of that day, but for one tractor and the boats laid up.
+// Left out: a low end at the middle shed's south-east side (992580410, drawn as nothing), in the survey and on the map but not in the photograph; the cars and lorries of that day, but for one tractor and the boats laid up.
 // Each frame runs along a shed's north-east side from its south-east end, o out to the north-east; heights are metres over mean sea level.
 import { corrugated } from '../kit.js';
 import { Frame } from '../parts.js';
@@ -67,4 +67,4 @@ function grey(m) {
 function boats(m) { trailerBoat(m, [909.9, -746.4, 3.5], [905.6, -745.9, 3.5], { beam: 1.7, high: 0.8, hull: [0xe9e9e2, 0xe9e9e2, 0xe9e9e2, 0xe9e9e2, 0xdfe0da, 0xdfe0da], seed: 3 }); trailerBoat(m, [912.1, -748.9, 3.5], [908.9, -749.9, 3.5], { beam: 1.5, high: 0.7, hull: [0xeceae2, 0xeceae2, 0xeceae2, 0xeceae2, 0xeceae2, 0xd8dbd8], seed: 8 }); }
 function tractor(m) { cabTractor(m, D, -3.3, -2.9, 3.05, { turn: Math.PI / 2 }); }
 
-export const PORTHMELLON_ESTATE_SOUTH = { 232838233: built(north), 232838234: built(() => {}), 232838229: built(middle, tractor), 232838235: built(() => {}), 232838232: built(brown), 232838231: built(grey, boats) };
+export const PORTHMELLON_ESTATE_SOUTH = { 232838233: built(north), 232838234: built(() => {}), 232838229: built(middle, tractor), 232838235: built(() => {}), 992580410: built(() => {}), 232838232: built(brown), 232838231: built(grey, boats) };

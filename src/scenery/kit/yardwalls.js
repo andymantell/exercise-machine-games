@@ -423,7 +423,7 @@ export function pointedGate(m, f, u0, u1, o, y, { high = 0.96, pales = 7, wide =
   for (const h of [0.24, high - 0.26]) m.box(f, u0 + 0.01, u1 - 0.01, o - 0.05, o - 0.012, y + h, y + h + 0.085, paint, { back: true, under: true });
   const a = [u0 + 0.08, y + 0.32], b = [u1 - 0.04, y + high - 0.24], t = 0.045, q = [[a[0], a[1] - t], [b[0], b[1] - t], [b[0], b[1] + t], [a[0], a[1] + t]]; for (const [d, s] of [[-0.014, 1], [-0.048, -1]]) m.flat(f, q.map(([u, v]) => [u, o + d, v]), [0, s, 0], paint); m.flat(f, [[...q[3].slice(0, 1), o - 0.048, q[3][1]], [q[2][0], o - 0.048, q[2][1]], [q[2][0], o - 0.014, q[2][1]], [q[3][0], o - 0.014, q[3][1]]], [0, 0, 1], paint);
   for (let i = 0; i < pales; i++) { // each pale a flat board under a point
-    const c = u0 + e + ((i + 0.0) * (u1 - u0 - 2 * e)) / (pales - 1), h = wide / 2, top = y + high - 0.015 * chance(i * 3.7 + u0), look = { ...paint, color: paint.color.map((v) => v * (0.85 + 0.4 * chance(i * 1.9 + u0))) }, line = [[c - h, y + 0.05], [c + h, y + 0.05], [c + h, top - 0.12], [c, top], [c - h, top - 0.12]];
+    const c = u0 + e + ((i + 0.0) * (u1 - u0 - 2 * e)) / (pales - 1), h = wide / 2, top = y + high - 0.015 * chance(i * 3.7 + u0), look = { ...paint, color: paint.color.map((v) => Math.min(v * (0.85 + 0.4 * chance(i * 1.9 + u0)), Math.max(v, 0.98))) }, line = [[c - h, y + 0.05], [c + h, y + 0.05], [c + h, top - 0.12], [c, top], [c - h, top - 0.12]];
     for (const [d, s] of [[0.012, 1], [-0.012, -1]]) m.flat(f, line.map(([u, v]) => [u, o + d, v]), [0, s, 0], look); for (const [j, k, n] of [[1, 2, [1, 0, 0]], [2, 3, [0.7, 0, 0.7]], [3, 4, [-0.7, 0, 0.7]], [4, 0, [-1, 0, 0]]]) m.flat(f, [[line[j][0], o + 0.012, line[j][1]], [line[j][0], o - 0.012, line[j][1]], [line[k][0], o - 0.012, line[k][1]], [line[k][0], o + 0.012, line[k][1]]], n, look);
   }
 }
@@ -932,5 +932,55 @@ export function raisedBed(m, f, { edge, inner, foot, kerb = 0, face, wide = 0.34
     m.flat(f, [[p[0], p[1], y[0]], [q[0], q[1], y[1]], [b[0], b[1], y[1]], [a[0], a[1], y[0]]], [0, 0, 1], earth); m.flat(f, [[a[0], a[1], y[0]], [b[0], b[1], y[1]], [b[0] - side * 0.9, b[1], foot], [a[0] - side * 0.9, a[1], foot]], [-side * 0.6, 0, 0.8], earth);
     if (!kerb || m.level < 2) continue;
     const s = side * (wide / 2), [g] = stretch(f, [p[0] + s, p[1]], [q[0] + s, q[1]]), n = Math.max(1, Math.round(long / 0.9)); for (let j = 0; j < n; j++) { const v = p[2] + ((q[2] - p[2]) * (j + 0.5)) / n - kerb; m.box(g, (long * j) / n, (long * (j + 1)) / n - 0.01, -0.14, 0.14, v - 0.3, v + 0.08, stone, { back: true }); }
+  }
+}
+
+const NETTED = of('render', 0x20221f), NET_BACK = of('render', 0x0f100f), NET_POST = [0x4f473d, 0x453e35, 0x575046], SHED_LID = of('concrete', 0x8f9290);
+// A long low shed of black netting stretched over posts under a flat felted roof, as growers keep plants and gear in (behind the gate on Gugh, P1666). u0, u1, o0, o1: its sides; top: the roof; foot: (u, o) => the ground; posts: metres from one to the next; end: what closes its right end and the last bay of its front, [[from, to, 'pane' or 'boards'], ...] as shares of that end from the front, the rest net; board: how high its foot is boarded.
+export function nettedShed(m, f, { u0, u1, o0, o1, top, foot, posts = 1.9, end = [], board = 0.35, lid = SHED_LID, seed = 1 }) {
+  const near = m.level > 2, fine = m.level > 1, low = Math.min(foot(u0, o0), foot(u1, o0), foot(u0, o1), foot(u1, o1)) - 0.3; m.box(f, u0 - 0.12, u1 + 0.12, o0 - 0.12, o1 + 0.12, top - (fine ? 0.07 : 0.3), top, lid, { back: true, under: true });
+  for (const [g, a, b, last] of [[f, u0, u1, o1], [f.back(0, 0), -u1, -u0, -o0], [f.across(0, 0, 1), -o1, -o0, u1], [f.across(0, 0, -1), o0, o1, -u0]]) {
+    const at = g.at(0, last, 0), h = new Frame(at[0], at[2], ...g.t), right = last === u1 && g !== f, L = b - a; m.wall(h, { u0: a, u1: b, o: fine ? -0.04 : 0, y0: low, top: [[a, top - 0.06], [b, top - 0.06]], look: fine ? NET_BACK : NETTED }); if (!fine) continue;
+    const n = Math.max(1, Math.round(L / posts)), ground = (u) => { const [x, , z] = h.at(u, 0, 0), p = [(x - f.x) * f.t[0] + (z - f.z) * f.t[1], (x - f.x) * f.n[0] + (z - f.z) * f.n[1]]; return foot(...p); };
+    for (let i = 0; i <= n; i++) { const u = a + (L * i) / n, p = Math.min(Math.max(u, a + 0.05), b - 0.05); m.box(h, p - 0.045, p + 0.045, -0.06, 0.035, ground(p) - 0.3, top - 0.05, near ? timber(h, NET_POST[i % 3], 'y', i + seed) : of('boards', NET_POST[i % 3]), { back: true }); }
+    m.box(h, a, b, -0.01, 0.045, top - 0.2, top - 0.09, of('boards', NET_POST[0]), { under: true }); if (board) for (let i = 0; i < n; i++) { const p = a + (L * i) / n, q = a + (L * (i + 1)) / n, y = Math.min(ground(p), ground(q)); m.box(h, p, q, -0.02, 0.03, y - 0.3, y + board, of('boards', NET_POST[(i + 1) % 3]), { under: true }); }
+    if (near) for (let i = 0; i < n * 3; i++) { const p = a + (L * (i + chance(seed + i))) / (n * 3), w = 0.3 + 0.5 * chance(i * 3.1 + seed), y = ground(p) + 0.4, t = top - 0.25, k = chance(i * 1.9 + seed) * 0.4; m.flat(h, [[p, -0.02, y], [Math.min(b, p + w), -0.02, y], [Math.min(b, p + w * 0.8), -0.03, t], [Math.max(a, p - w * 0.2), -0.03, t]], [0, 1, 0], { ...NETTED, color: NETTED.color.map((v) => v * (0.8 + k * 2)) }); } // folds of the net
+    if (right) for (const [s, e, kind] of end) { const p = a + L * s, q = a + L * e, y = ground((p + q) / 2); if (kind === 'pane') m.box(h, p, q, 0, 0.05, y + 0.1, top - 0.1, gloss(0xaebccb, 'varnish'), { under: true }); else boards(m, h, { u0: p, u1: q, o: 0.045, y0: y - 0.2, top: [[p, top - 0.09], [q, top - 0.09]], tones: [0x6b6153, 0x5f574b, 0x776c5d, 0x554d42], seed }); }
+  }
+}
+
+const BATTENED = [0xa9a498, 0x9a958a, 0xb6b1a5, 0x8d887d];
+// A field gate of pale weathered timber hung on one stout post and standing open: four rails with braces up and down between them in a zigzag, the lowest close to the grass (the gateway on Gugh, P1666). [u, o] of the post it hangs on and of its far end; y: the ground at each; high: to its top rail; post: how thick and how high the hanging post is.
+export function zigzagGate(m, f, from, to, y, { high = 1.3, post = [0.11, 1.7], rails = [0.3, 0.58, 0.9, 1], tones = BATTENED, latch = 1.25, dark = 0x5d5a54 } = {}) {
+  const [g, L] = stretch(f, from, to), lean = ([u, o, h]) => [u, o, h + y[0] + ((y[1] - y[0]) * u) / L], wood = (n, way) => timber(g, tones[n % tones.length], way, n * 1.7); m.box(g, -post[0], post[0], -post[0], post[0], y[0] - 0.4, y[0] + post[1], of('boards', dark), { back: true }); if (m.level < 1) return;
+  const bar = (a, b, p, q, lo, hi, n, way) => (m.level > 2 ? block(m, g, a, b, p, q, lo, hi, wood(n, way), { c: 0.006, back: true, way: lean }) : m.box(g, a, b, p, q, lo + y[0], hi + y[0], of('boards', tones[n % tones.length]), { under: true, back: true })), at = rails.map((r) => high * r - 0.045);
+  rails.forEach((r, i) => bar(0.13, L, -0.02, 0.02, high * r - 0.1, high * r, i, 'u')); bar(0.13, 0.25, -0.035, 0.035, 0.1, high + 0.08, 2, 'y'); bar(L - 0.09, L, -0.03, 0.03, 0.1, high + 0.12, 1, 'y'); if (m.level < 2) return;
+  const a = 0.25, b = L - 0.09, w = (b - a) / 4; for (const [p, q, r, s, n] of [[a, at[3], a + w * 1.1, at[0], 0], [a, at[0], a + w * 2, at[3], 1], [a + w * 2, at[3], a + w * 3, at[1], 2], [a + w * 3, at[1], b, at[3], 3]]) { const l = Math.hypot(r - p, s - q), dx = (-(s - q) / l) * 0.045, dy = ((r - p) / l) * 0.045; for (const [k, z] of [[0.034, 1], [-0.034, -1]]) m.flat(g, [[p - dx, k, q - dy], [r - dx, k, s - dy], [r + dx, k, s + dy], [p + dx, k, q + dy]].map(lean), [0, z, 0], wood(n, 'u')); }
+  if (latch) m.box(g, L + 0.06, L + 0.2, -0.07, 0.07, y[1] - 0.4, y[1] + latch, of('boards', tones[3]), { back: true });
+}
+
+// A board of weathered wood cut to a point at one end and nailed across a post, a word painted on both its faces (PRIVATE, by the gateway on Gugh, P1666). u, o: the post; y: [the ground, the board's middle, the post's head]; turn: which way the board's tip points, round from +u; back, tip: how far it reaches from the post; word: in lettering.py, `cap` high and `wide` across.
+export function pointedSign(m, f, u, o, [y, mid, head], { turn = 0, back = 0.3, tip = 1.3, high = 0.24, fall = 0, word, cap = 0.13, wide = 0.9, face = 0xc9c6bb, ink = 0x24262a, post = 0.05 } = {}) {
+  m.mesh.bar(f.at(u, o, y - 0.3), f.at(u, o, head), post, of('boards', 0x8a8378), m.level > 2 ? 10 : 4); const g = new Frame(f.at(u, o, 0)[0], f.at(u, o, 0)[2], f.t[0] * Math.cos(turn) - f.n[0] * Math.sin(turn), f.t[1] * Math.cos(turn) - f.n[1] * Math.sin(turn)), P = [[-back, mid - high / 2], [tip - high * 0.6, mid - high / 2], [tip, mid], [tip - high * 0.6, mid + high / 2], [-back, mid + high / 2]].map(([a, h]) => [a, h - a * fall]), look = { ...of('boards', face), whole: true };
+  for (const [s, d] of [[1, post + 0.03], [-1, post]]) m.flat(g, P.map(([a, h]) => [a, d, h]), [0, s, 0], look); if (m.level < 2) return; P.forEach(([a, h], i) => { const [b, k] = P[(i + 1) % 5]; m.flat(g, [[a, post, h], [b, post, k], [b, post + 0.03, k], [a, post + 0.03, h]], [k - h, 0, a - b], look); });
+  if (word) for (const way of [1, -1]) { const q = way > 0 ? g : g.back(0, 0), c = way * ((tip - high * 0.6 - back) / 2); lettering(m, q, word, { mid: c, o: way > 0 ? post + 0.032 : -post + 0.002, y: mid - cap / 2 - way * c * fall, high: cap, wide, look: gloss(ink, 'black') }); }
+}
+
+const GREEN_MESH = of('render', 0x2f6f63), GREEN_FOLD = of('render', 0x3a8072);
+// A tall screen of green netting stretched between poles, such as shelters a garden or stands round a court (on Gugh, P1667). a, b: its two ends [u, o]; y: the ground at each; high: how tall at each; poles: metres between them; cloth, fold: its colour, and that of every other width of it.
+export function netScreen(m, f, a, b, y, { high = [3.5, 3.5], poles = 3, cloth = GREEN_MESH, fold = GREEN_FOLD } = {}) {
+  const [g, L] = stretch(f, a, b), n = m.level > 1 ? Math.max(1, Math.round(L / poles)) : 1, at = (u, t) => y[0] + ((y[1] - y[0]) * u) / L + t * (high[0] + ((high[1] - high[0]) * u) / L), K = m.level > 2 ? 4 : 1;
+  for (let i = 0; i < n * K; i++) { const p = (L * i) / (n * K), q = (L * (i + 1)) / (n * K), d = (u) => (K > 1 ? 0.06 * Math.sin((u / L) * n * Math.PI) ** 2 : 0); for (const s of [1, -1]) m.flat(g, [[p, d(p) + s * 0.004, at(p, 0.02)], [q, d(q) + s * 0.004, at(q, 0.02)], [q, d(q) + s * 0.004, at(q, 1)], [p, d(p) + s * 0.004, at(p, 1)]], [0, s, 0], { ...(Math.floor(i / K) % 2 ? fold : cloth), whole: true }); }
+  if (m.level > 1) { for (let i = 0; i <= n; i++) { const u = (L * i) / n; m.mesh.bar(g.at(u, -0.06, at(u, 0) - 0.3), g.at(u, -0.06, at(u, 1) + 0.08), 0.035, of('boards', 0x77756a), m.level > 2 ? 8 : 4); } for (const t of [0.26, 1]) m.mesh.bar(g.at(0, 0.03, at(0, t)), g.at(L, 0.03, at(L, t)), 0.012, of('render', 0x7fae9f), 4); }
+}
+
+const WINDNET = of('render', 0x4f86ad);
+// A fence of woven windbreak netting on wooden posts, such as gardens and fowl runs near the shore have (round the pen on Bryher's north track, P94). line: [u, o, ground] at each corner; high: of the netting; gap: from post to post; net: its look, blue if not said.
+// Close to, each stretch hangs a little between its posts and the weave shows in bands; from far off it is one sheet, seen from both sides.
+export function windbreakFence(m, f, line, { high = 1.2, gap = 2.4, net = WINDNET, wood = of('boards', 0x8d8371), seed = 1 } = {}) {
+  const near = m.level > 2, fine = m.level > 1;
+  for (let i = 1; i < line.length; i++) { const [A, B] = [line[i - 1], line[i]], n = fine ? Math.max(1, Math.round(Math.hypot(B[0] - A[0], B[1] - A[1]) / gap)) : 1, out = [A[1] - B[1], B[0] - A[0], 0], l = Math.hypot(...out), P = (t, h) => [0, 1, 2].map((k) => A[k] + (B[k] - A[k]) * t + (k === 2 ? h : 0));
+    for (let k = 0; k < n; k++) { const S = near ? 4 : 1, R = near ? 5 : 1; for (let a = 0; a < S; a++) for (let b = 0; b < R; b++) { const q = (x, h) => P((k + x / S) / n, 0.06 + (high - 0.06) * (h / R) - (near && h === R ? 0.05 * Math.sin((x / S) * Math.PI) : 0)), c = [q(a, b), q(a + 1, b), q(a + 1, b + 1), q(a, b + 1)], look = { ...(near ? tint(net, seed + i * 7 + k * 3.1 + b * 1.7, 0.16) : net), whole: true }; for (const s of [-1, 1]) m.flat(f, c.map(([u, o, y]) => [u + (s * out[0] * 0.006) / l, o + (s * out[1] * 0.006) / l, y]), out.map((v) => v * s), look); } }
+    if (fine) for (let k = i > 1 ? 1 : 0; k <= n; k++) { const p = P(k / n, 0); m.mesh.bar(f.at(p[0], p[1], p[2] - 0.3), f.at(p[0], p[1], p[2] + high + 0.08), 0.04, tint(wood, seed + k * 2.3 + i), near ? 7 : 4); }
   }
 }

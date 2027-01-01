@@ -82,10 +82,10 @@ export function wallEast(m) { wall(m, 9, 15, 31, { behind: [0], band: 5.2 }); }
 // Behind the row: the pole its wires run to, and shrubs on the bank below the Garrison (P1121).
 export function behindRow(m) {
   steppedPole(m, R, 16.6, -10.2, 10.5, [16.5, -10.3, 17.2]); const [x, , z] = R.at(16.6, -10.2, 0), top = [x, 17.0, z]; if (m.level > 2) for (const [u, o, y] of [[7.7, -6.2, 15.0], [13.6, -6.2, 14.7], [5.6, -6.8, 14.3], [24.5, -7.5, 15.1]]) { const [p, , q] = R.at(u, o, 0); slackWire(top, [p, y, q], 0.35, 0.011); }
-  for (const [u, o, y, r, h, i, c] of [[12.9, -12.0, 11.5, 1.4, 1.7, 61], [9.8, -11.9, 11.3, 1.1, 1.3, 62], [4.3, -10.6, 11.0, 1.7, 1.9, 63], [1.6, -10.4, 10.9, 1.7, 1.9, 64], [1.0, -14.4, 11.7, 1.3, 1.3, 65], [0.2, -13.2, 11.4, 0.9, 1.0, 66, CREAMS], [-2.0, -13.2, 11.45, 1.2, 1.2, 67], [-5.2, -13.6, 11.6, 1.4, 1.3, 68]]) mound(m, R, u, o, y - 0.1, r, h, { flowers: c ? 0.3 : 0, flower: c, petal: 0.055, seed: i });
+  for (const [u, o, y, r, h, i, c] of [[12.6, -10.6, 11.0, 1.3, 1.6, 61], [9.8, -11.9, 11.3, 1.1, 1.3, 62], [4.3, -10.6, 11.0, 1.7, 1.9, 63], [1.6, -10.4, 10.9, 1.7, 1.9, 64], [1.0, -14.4, 11.7, 1.3, 1.3, 65], [0.2, -13.2, 11.4, 0.9, 1.0, 66, CREAMS], [-2.0, -13.2, 11.45, 1.2, 1.2, 67], [-5.2, -13.6, 11.6, 1.4, 1.3, 68]]) mound(m, R, u, o, y - 0.1, r, h, { flowers: c ? 0.3 : 0, flower: c, petal: 0.055, seed: i });
 }
 
-// The leafy trees between the white house and the grey shed, green to the ground (P1121).
+// The leafy trees between the white house and the grey shed, green to the ground (P1121): one belt, their crowns run together.
 export function treesBehind(m) {
-  const LEAF = [0x4a642a, 0x577132, 0x3c5422, 0x647d3a, 0x465f27, 0x33491e].map((c) => of('render', c)); for (const [x, z, y, r, high, seed] of [[137.0, -407.4, 11.0, 1.9, 4.6, 3], [138.0, -403.2, 11.0, 2.1, 5.1, 5], [139.6, -399.0, 10.8, 1.8, 4.5, 8], [141.3, -394.0, 10.3, 2.0, 4.7, 13]]) if (m.level < 1) leafMound(m, [x, z, y], r * 1.12, high * 1.08, { afar: LEAF, seed }); else domedTree(m, [x, z, y], { clear: 0.5, r, high, clumps: 7, stems: 3, looks: LEAF, seed });
+  const LEAF = [0x4a642a, 0x577132, 0x3c5422, 0x647d3a, 0x465f27, 0x33491e].map((c) => of('render', c)); for (const [x, z, y, r, high, seed] of [[136.3, -411.3, 11.0, 2.3, 5.6, 21], [137.0, -407.4, 11.0, 2.3, 6.2, 3], [137.6, -405.0, 11.0, 2.0, 5.5, 22], [138.0, -402.8, 11.0, 2.2, 6.0, 5], [138.8, -400.3, 11.0, 1.7, 5.5, 23], [139.6, -398.0, 10.8, 1.9, 5.2, 8], [141.0, -395.5, 10.5, 2.1, 5.4, 24], [142.0, -392.7, 10.3, 2.5, 7.2, 13], [143.0, -389.9, 10.2, 2.5, 6.8, 25]]) if (m.level < 1) leafMound(m, [x, z, y], r * 1.12, high * 1.08, { afar: LEAF, seed }); else domedTree(m, [x, z, y], { clear: 0.5, r, high, clumps: 7, stems: 3, looks: LEAF, seed });
 }
