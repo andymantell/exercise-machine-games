@@ -5,11 +5,12 @@ import { chance, faced } from '../kit.js';
 import { plant } from '../garden.js';
 import { Frame, lin } from '../parts.js';
 import { LAYER } from '../textures.js';
-import { F, crag } from './flyingboat.js';
+import { F } from './flyingboat.js';
 import gardens from './gardens.gen.js';
+import { crag } from '../kit/yardwalls.js';
+import { inside } from '../kit/basics.js';
 
 const of = (hex) => ({ layer: LAYER.concrete, color: lin(hex) }), BRICK = [0x5f4c45, 0x54433e, 0x66524a, 0x4d3f3b, 0x5f5049, 0x6c5a50].map(of), JOINT = of(0x453d38), TEAK = [0xa89d8c, 0x9a8f7f, 0xb0a593].map((h) => ({ layer: LAYER.boards, color: lin(h) })), CHAIR = -Math.PI / 2, POTTERY = of(0xb9b2a2), BLACK = of(0x26272a);
-const inside = (ring, u, o) => { let odd = false; for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) { const [a, p] = ring[i], [b, q] = ring[j]; if (p > o !== q > o && u < a + ((b - a) * (o - p)) / (q - p)) odd = !odd; } return odd; };
 
 // Paving within `ring` at height y: one flat sheet, with the bricks over it close to. The sheet's strips run along u, each as wide as the ring is there.
 function paving(m, ring, y, bare = []) {

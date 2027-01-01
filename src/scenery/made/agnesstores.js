@@ -3,22 +3,23 @@
 // The stones of the gable and the stub are the ones P715 shows, each by its own outline and of the colour P52 gives it in flat light (agnesstores.gen.js), laid with ../hewn.js. Goods in the windows and papers in the door: P52's.
 // Not seen, so judged: everything behind the gable. The long roof and the two wings on its west side have the survey's heights and the map's outline; their walls are kept plain, with no windows made up.
 // u runs along the gable from its east end (the door's) to its west, o out of it to the north; heights are above mean sea level.
-import { HALL, PAINTS, block, boulder, chance, gutter, ridge, timber } from '../kit.js';
+import { HALL, block, boulder, chance, gutter, ridge, timber } from '../kit.js';
 import { slated } from '../recipes.js';
 import { LAYER } from '../textures.js';
-import { Frame, Maker, lin } from '../parts.js';
+import { Frame, lin } from '../parts.js';
 import { LICHENS, blunt, hewn, noise, oldwall, sheet } from '../hewn.js';
 import { sward } from '../thicket.js';
 import { leafy } from '../../app/air.js';
 import { plant } from '../garden.js';
 import OWN from './own.gen.js';
-import { lettering } from './lettering.js';
 import { osteospermums } from './polreath.js';
 import { BOXES, TRACED } from './agnesstores.gen.js';
+import { built as make, gloss, of, xz } from '../kit/basics.js';
+import { lettering } from '../kit/lettering.js';
 
 const F = new Frame(-1813.4797, 1856.8422, -0.9997, -0.0255), W = 5.167, LONG = 17.03, MID = 2.525, TOP = 23.42, E0 = -0.16, E1 = 5.33, YE = 21.61, YW = 21.44, FOOT = 19.2;
 const EAST = (TOP - YE) / (MID - E0), WEST = (TOP - YW) / (E1 - MID), at = (u) => TOP - (u < MID ? (MID - u) * EAST : (u - MID) * WEST); // the top of the slates
-const of = (layer, hex) => ({ layer: LAYER[layer], color: lin(hex) }), gloss = (hex, as = 'white') => ({ ...PAINTS[as], color: lin(hex) }), leaf = (hex) => ({ layer: LAYER.render, color: lin(hex).map((v, i) => v * leafy[i] * 1.15) });
+const leaf = (hex) => ({ layer: LAYER.render, color: lin(hex).map((v, i) => v * leafy[i] * 1.15) });
 const POINTING = of('render', 0x868177), RUBBLE = of('rubble', 0x8c8a84), TONES = [0x77695a, 0x857664, 0x6b6054, 0x8c8171, 0x7d7264, 0x94826c, 0x6f6a60], WHITE = gloss(0xeceeed), SLATES = of('slate', 0x4a4d51), SILL = of('concrete', 0x5f5c57), CAP = of('concrete', 0x34363a), GREY = gloss(0x85888b), OAK = timber(F, 0x8c857c, 'u', 3), CUT = of('render', 0x2f2b28), RED = gloss(0xb3121f, 'red'), FLOOR = of('concrete', 0x6a665e), POST = of('concrete', 0x716a5d);
 const DOOR = { u0: 0.3, u1: 1.14, y0: 19.52, y1: 21.61 }, GLASS = [{ u0: 1.58, u1: 2.88, y0: 20.6, y1: 21.56 }, { u0: 3.37, u1: 4.6, y0: 20.6, y1: 21.56 }], D = -0.2;
 const land = (u, o) => (o < 2 ? 19.95 - 0.13 * o : o < 5 ? 19.69 - 0.2 * (o - 2) : 19.09 - 0.05 * (o - 5)) - 0.02 * Math.abs(u - 2);
@@ -50,7 +51,6 @@ function walls(m) {
   const Q = { b: 11.45, n: -12.55, s: -17.1 }, flat = (o) => 21.95 + (o - Q.s) * -0.08; wall(new Frame(...xz(f, 0, Q.n), ...f.t), W, Q.b, [[W, flat(Q.n)], [Q.b, flat(Q.n)]], 75); wall(f.back(0, Q.s), -Q.b, -W, [[-Q.b, flat(Q.s)], [-W, flat(Q.s)]], 81); wall(f.across(Q.b, 0, 1), -Q.n, -Q.s, [[-Q.n, flat(Q.n)], [-Q.s, flat(Q.s)]], 87);
   const y = [flat(Q.n) + 0.04, flat(Q.s) + 0.04], R = [[W - 0.1, Q.n + 0.1, y[0]], [Q.b + 0.1, Q.n + 0.1, y[0]], [Q.b + 0.1, Q.s - 0.1, y[1]], [W - 0.1, Q.s - 0.1, y[1]]]; m.flat(f, R, [0, 0.08, 1], { ...of('concrete', 0x5d5e5f), whole: true }); if (some) for (const [i, j, n] of [[0, 1, [0, 1, 0]], [1, 2, [1, 0, 0]], [2, 3, [0, -1, 0]]]) m.flat(f, [R[i], R[j], [R[j][0], R[j][1], R[j][2] - 0.14], [R[i][0], R[i][1], R[i][2] - 0.14]], n, GREY);
 }
-const xz = (f, u, o) => { const [x, , z] = f.at(u, o, 0); return [x, z]; };
 
 // Slates, the white boards up the gable with their dark edge of slate, and the grey gutter along the door's side.
 function roof(m) {
@@ -163,5 +163,4 @@ function garden(m) {
   for (let i = 0; i < (near ? 900 : 200); i++) { const y = 19.7 + 2.9 * chance(i * 1.3), a = i * 2.4, k = 0.13 + 0.16 * chance(i * 3.1) * (y < 21.2 || y > 21.9 ? 1 : 0.3); blade(m, [-1.9 + Math.cos(a) * k, 0.6 + Math.sin(a) * k, y], unit([Math.cos(a), Math.sin(a), 0.2]), near ? 0.06 : 0.12, near ? 0.026 : 0.05, GLOSSY[i % 5], 0.7 + 0.5 * chance(i * 7), 0.3, [Math.cos(a), Math.sin(a), 0.2]); }
 }
 
-const make = (...parts) => (mesh, level, b, M = Maker) => { const m = new M(mesh, level); for (const p of parts) p(m); };
 export const AGNES_STORES = { 234961916: make(walls, roof, shop, garden) };

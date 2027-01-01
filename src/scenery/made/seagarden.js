@@ -3,46 +3,28 @@
 // Read from P1018 (the backs, from the air), P1559, P1558 and P709 (the balconies), solved together with the laser survey (photo-tools/house).
 // u runs along the front from its south-west end, o out from it to the sea, metres over mean sea.
 // Judged: the rooms, the inner side of each back porch, what the hedges hide. The sheets of clear glass before the balconies can't be drawn, only their edges.
-import { PAINTS, block, chance, gutter, pipe, ridge, rolltiles, shiplap, timber } from '../kit.js';
-import { Frame, LOOK, lin } from '../parts.js';
-import { LAYER } from '../textures.js';
-import { clippedHedge, plant } from '../garden.js';
+import { block, chance, gutter, pipe, ridge, rolltiles, shiplap, timber } from '../kit.js';
+import { Frame, LOOK } from '../parts.js';
+import { clippedHedge } from '../garden.js';
 import { boulderWall } from '../drywall.js';
-import { lettering } from './lettering.js';
-import { POINTING, granite } from '../recipes.js';
-import own from './own.gen.js';
+import { granite } from '../recipes.js';
+import { brickPaving as paving } from '../kit/ground.js';
+import { built as by, gloss, hexes, of, outward as side, placed as on } from '../kit/basics.js';
+import { granitePier as pier, GREY_LOOSE as LOOSE, GREY_RUBBLE as STONES, post, uprightBoards as boards } from '../kit/walls.js';
+import { growTall as rowsOf } from '../kit/planting.js';
+import { lettering } from '../kit/lettering.js';
+import { tiedParasol as parasol, tubChair, whiteChair as chair, whiteTable as table } from '../kit/furniture.js';
 
-const of = (layer, hex) => ({ layer: LAYER[layer], color: lin(hex) }), gloss = (hex, like = 'white') => ({ ...PAINTS[like], color: lin(hex) }), hexes = (l) => l.map(lin);
 const RED = [-723.74, -5861.06, 0.808, -0.5892];
-const SILVER = [0x918b83, 0x857f77, 0x9b958c, 0x7b756d, 0x8b8479], WARM = [0x7a6350, 0x6c5746, 0x86705c, 0x655243], BOARDS = of('boards', 0x857f76), BROWN = of('boards', 0x74604f), GAP = of('render', 0x2c2824), DIM = of('boards', 0x4d463e);
-const OAK = gloss(0x8a6440, 'brown'), AGED = gloss(0x786552, 'brown'), GREY = gloss(0x6b655d, 'brown'), BLUE = gloss(0x8fb2c4), BLACK = gloss(0x24262a, 'black'), STEEL = of('render', 0xc3c7ca), EDGE = gloss(0x9fbab8), CANVAS = of('render', 0xd9cfb6), WICKER = of('boards', 0x66564a), CUSHION = of('render', 0xb9b4a6);
+const SILVER = [0x918b83, 0x857f77, 0x9b958c, 0x7b756d, 0x8b8479], WARM = [0x7a6350, 0x6c5746, 0x86705c, 0x655243], BOARDS = of('boards', 0x857f76), BROWN = of('boards', 0x74604f), DIM = of('boards', 0x4d463e);
+const OAK = gloss(0x8a6440, 'brown'), AGED = gloss(0x786552, 'brown'), GREY = gloss(0x6b655d, 'brown'), BLUE = gloss(0x8fb2c4), BLACK = gloss(0x24262a, 'black'), STEEL = of('render', 0xc3c7ca), EDGE = gloss(0x9fbab8), WICKER = of('boards', 0x66564a);
 const TONES = [0x764535, 0x6d3d2e, 0x7f4d3b, 0x64382b, 0x855743, 0x5b3d32, 0x734030, 0x79493a], FAR = of('pantile', 0x74463a), CREST = of('concrete', 0x8a5544), GOLDEN = [0x7f5c38, 0x7a5034];
-const STONES = { tones: hexes([0xa1968a, 0x93887b, 0xaca093, 0x857a6d, 0x9b8c78, 0xb3a99b, 0x8d8272]), look: of('rubble', 0x9b8f80), mortar: POINTING.tan, high: [0.14, 0.32], long: [0.18, 0.6], split: 0.45 }, LOOSE = [0xa1968a, 0x93887b, 0xaca093, 0x857a6d, 0x9b8c78].map((h) => of('concrete', h));
 
 // The section of the five: every height and place across them.
 const R = { o: -3.5, y: 15.8 }, E = { o: 0.6, y: 12.86 }, B = { o: -7.66, y: 12.94 }, FRONT = 0.42, INNER = -0.88, WALL = -7.31, PORCH = -9.36, LEAN = { o: -9.61, y: 10.74 }, HEAD = 11.62, DECK = 10.83, RAIL = 11.9;
 const under = (o) => (o > R.o ? R.y - ((R.y - E.y) * (o - R.o)) / (E.o - R.o) : R.y - ((R.y - B.y) * (R.o - o)) / (R.o - B.o)) - 0.05, lean = (o, low = LEAN.y) => HEAD - ((HEAD - low) * (WALL - o)) / (WALL - LEAN.o) - 0.04;
-const side = (f, u, way) => { const g = f.across(u, 0, way), s = Math.sign((g.at(1, 0, 0)[0] - g.at(0, 0, 0)[0]) * f.n[0] + (g.at(1, 0, 0)[2] - g.at(0, 0, 0)[2]) * f.n[1]); return { g, s }; };
-const roofLine = (top) => (u) => { for (let i = 1; i < top.length; i++) if (u <= top[i][0] + 1e-6) { const [a, p] = top[i - 1], [b, q] = top[i]; return p + ((q - p) * (u - a)) / (b - a || 1); } return top.at(-1)[1]; };
 
-// Upright boards on a wall from u0 to u1, cut to the line `top` ([u, y], left to right) and round `holes`, each board of its own shade; one flat wall from further off.
-function boards(m, f, { u0, u1, o = 0, y0, top, holes = [], tones = SILVER, look = BOARDS, wide = 0.11, seed = 1 }) {
-  m.wall(f, { u0, u1, o, y0, top, look: m.level > 2 ? { ...GAP } : look, holes }); if (m.level < 3) return;
-  const n = Math.max(1, Math.round((u1 - u0) / wide)), w = (u1 - u0) / n, y = roofLine(top), T = 0.014;
-  for (let i = 0; i < n; i++) {
-    const a = u0 + i * w + 0.003, b = a + w - 0.006, c = (a + b) / 2, t = timber(f, tones[Math.floor(chance(seed + i * 3.7) * tones.length)], 'y', i * 0.41 + seed), k = 0.86 + 0.26 * chance(seed + i * 5.1), P = o + T + 0.005 * chance(seed + i), skin = { ...t, color: t.color.map((v) => v * k) };
-    let from = y0; for (const h of [...holes.filter((h) => h.u0 < c && h.u1 > c).sort((p, q) => p.y0 - q.y0), null]) { const to = h ? h.y0 : null; if (to === null || to > from + 0.02) { m.flat(f, [[a, P, from], [b, P, from], [b, P, to ?? y(b)], [a, P, to ?? y(a)]], [0, 1, 0], skin); m.flat(f, [[b, P, from], [b, o, from], [b, o, to ?? y(b)], [b, P, to ?? y(b)]], [1, 0, 0], { ...skin, color: skin.color.map((v) => v * 0.6) }); } from = h ? h.y1 : 0; }
-  }
-}
-const post = (m, f, u0, u1, o0, o1, y0, y1, hex = 0x8a847a, way = 'y') => m.box(f, u0, u1, o0, o1, y0, y1, timber(f, hex, way, u0), { under: true, back: true });
 
-// A rough granite pier: its front, its two sides and loose stones on its head.
-function pier(m, f, u0, u1, o0, o1, y0, y1, seed) {
-  if (m.level < 2) { m.box(f, u0, u1, o0, o1, y0, y1, STONES.look); return; }
-  const lay = (g, a, b, o, k) => granite(m, g, { u0: a, u1: b, o, y0, top: [[a, y1], [b, y1]] }, 'coursed', { ...STONES, seed: seed + k }); lay(f, u0, u1, o1, 0);
-  for (const [u, way] of [[u0, -1], [u1, 1]]) { const { g, s } = side(f, u, way); lay(g, Math.min(s * o0, s * o1), Math.max(s * o0, s * o1), 0, way + 3); }
-  m.box(f, u0 + 0.03, u1 - 0.03, o0, o1 - 0.03, y1 - 0.12, y1, LOOSE[1]); if (m.level > 2) for (let i = 0, n = Math.round((o1 - o0) / 0.24); i < n; i++) for (const u of [u0 + 0.1, u1 - 0.1]) { const [x, , z] = f.at(u, o0 + 0.12 + i * 0.24, 0), r = 0.1 + 0.05 * chance(seed + i + u); m.mesh.lathe({ x, z, sides: 7, rings: [[r * 0.8, y1 - 0.03], [r, y1 + r * 0.5], [r * 0.7, y1 + r * 1.05], [0.01, y1 + r * 1.2]], ...LOOSE[Math.floor(chance(i + u) * 5)] }); }
-}
 
 // The timber fin that stands on each pier: upright boards under a sloping cap.
 function fin(m, f, u, foot) {
@@ -51,13 +33,6 @@ function fin(m, f, u, foot) {
   m.flat(f, [[a, o1, foot], [b, o1, foot], [b, o1, y2], [a, o1, y2]], [0, 1, 0], L); m.flat(f, [[a - 0.02, o0, y1 + 0.02], [b + 0.02, o0, y1 + 0.02], [b + 0.02, o1 + 0.03, y2 + 0.01], [a - 0.02, o1 + 0.03, y2 + 0.01]], [0, 1, 0.6], timber(f, 0xa09a90, 'y', u + 3));
 }
 
-// A low tub chair of woven cane with a pale seat, its middle at u, o, looking the way `turn` says.
-function tubChair(m, f, u, o, y, turn, back = 0.42) {
-  const [x, , z] = f.at(u, o, 0), c = Math.cos(turn), s = Math.sin(turn), g = new Frame(x, z, f.t[0] * c - f.n[0] * s, f.t[1] * c - f.n[1] * s), B2 = (...a) => m.box(g, ...a, WICKER, { back: true });
-  B2(-0.32, 0.32, -0.3, 0.3, y + 0.08, y + 0.36); m.box(g, -0.24, 0.24, -0.22, 0.31, y + 0.36, y + 0.44, CUSHION); B2(-0.36, -0.25, -0.32, 0.3, y + 0.05, y + 0.6); B2(0.25, 0.36, -0.32, 0.3, y + 0.05, y + 0.6); B2(-0.34, 0.34, -0.36, -0.25, y + 0.05, y + 0.4 + back);
-}
-// A cream parasol, tied up.
-function parasol(m, f, u, o, y, top) { const [x, , z] = f.at(u, o, 0), k = top - y; m.mesh.lathe({ x, z, sides: m.level > 2 ? 10 : 6, rings: [[0.21, y + k * 0.42], [0.17, y + k * 0.62], [0.12, y + k * 0.8], [0.06, y + k * 0.93], [0.01, y + k * 0.97]], ...CANVAS }); m.mesh.bar([x, y, z], [x, top, z], 0.02, timber(f, 0x8a6f52, 'y'), 6); }
 
 const pane = (u0, u1, y0, y1, more) => ({ u0, u1, y0, y1, make: 'casement', paint: GREY, frame: 0.07, deep: 0.05, sill: false, ajar: false, ...more });
 
@@ -128,17 +103,6 @@ const five = (name) => { const h = UNIT[name], set = name === 'crab' || name ===
 
 // --- What stands round them. The plants are in tools/scenery/own/seagarden.json, placed off P1018's own view of the ground.
 const LEAF = [0x6a7450, 0x7d8762, 0x566143, 0x8f9774];
-const on = (f, line, y) => line.map(([u, o]) => { const [x, , z] = f.at(u, o, 0); return [x, z, y]; });
-const rowsOf = (m, name) => { const rows = own.gardens[name] ?? [], tall = rows.filter((r) => ['roundbush', 'olearia', 'cabbage', 'pelargonium', 'daisybush', 'redfuchsia', 'flax'].includes(r[0]) && r[4] > 1.2); plant(m.mesh, m.level > 1 ? rows : tall, m.level); };
-const PAVE = [0x9b8574, 0x8c7768, 0xa59080, 0x927a68].map((h) => of('concrete', h));
-// Brick paving inside u0..u1, o0..o1: one bed, and close to each brick to itself.
-function paving(m, f, u0, u1, o0, o1, y) {
-  m.box(f, u0, u1, o0, o1, y - 0.35, y, m.level > 2 ? of('concrete', 0x6f6052) : PAVE[0], { back: true }); if (m.level < 3) return;
-  for (let j = 0, o = o0; o < o1 - 0.05; o += 0.21, j++) for (let i = 0, u = u0 - (j % 2) * 0.1; u < u1; u += 0.21, i++) { const a = Math.max(u0, u) + 0.004, b = Math.min(u1, u + 0.21) - 0.004; if (b - a > 0.02) m.flat(f, [[a, o + 0.004, y + 0.005], [b, o + 0.004, y + 0.005], [b, Math.min(o1, o + 0.206), y + 0.005], [a, Math.min(o1, o + 0.206), y + 0.005]], [0, 0, 1], PAVE[Math.floor(chance(i * 3.3 + j * 7.7) * 4)]); }
-}
-// A white garden chair with arms and a table, seen from the air behind the houses.
-function chair(m, f, u, o, y, turn) { const [x, , z] = f.at(u, o, 0), c = Math.cos(turn), s = Math.sin(turn), g = new Frame(x, z, f.t[0] * c - f.n[0] * s, f.t[1] * c - f.n[1] * s), W = of('render', 0xd6d3cc), b = (...a) => m.box(g, ...a, W, { back: true, under: true }); b(-0.25, 0.25, -0.24, 0.24, y + 0.4, y + 0.44); for (const p of [-0.25, 0.21]) for (const q of [-0.24, 0.2]) b(p, p + 0.04, q, q + 0.04, y, y + (q < 0 ? 0.95 : 0.64)); for (let i = 0; i < 5; i++) b(-0.19 + i * 0.09, -0.15 + i * 0.09, -0.24, -0.21, y + 0.46, y + 0.93); b(-0.25, 0.25, -0.25, -0.2, y + 0.9, y + 0.96); for (const p of [-0.27, 0.21]) b(p, p + 0.06, -0.24, 0.26, y + 0.63, y + 0.67); }
-function table(m, f, u, o, y, w = 0.36) { const W = of('render', 0xdedbd4); m.box(f, u - w, u + w, o - w, o + w, y + 0.68, y + 0.72, W, { back: true, under: true }); for (const p of [-1, 1]) for (const q of [-1, 1]) m.box(f, u + p * (w - 0.06) - 0.025, u + p * (w - 0.06) + 0.025, o + q * (w - 0.06) - 0.025, o + q * (w - 0.06) + 0.025, y, y + 0.68, W, { back: true }); }
 
 function gardenRed(m) { // before and behind Scallop, Shrimp and Spindrift
   const f = new Frame(...RED); rowsOf(m, 'reds');
@@ -152,7 +116,6 @@ function gardenBack(m) { // before and behind Crab and Clam
   if (m.level < 2) return; for (const [a, b] of [[-8.2, -4.6], [-3.9, -0.3]]) { paving(m, f, a, b, BACK + INNER, -0.4, 8.42); const u = a + 1.75; parasol(m, f, u, BACK + 2.2, 8.42, 10.62); table(m, f, u - 0.6, BACK + 1.9, 8.42); chair(m, f, u - 1.3, BACK + 1.9, 8.42, -1.5); }
   paving(m, f, -8.4, -0.2, -15.0, BACK + PORCH - 0.02, 8.36); chair(m, f, -1.6, -14.3, 8.36, 2.8);
 }
-const by = (...draw) => (mesh, level, b, Maker) => { const m = new Maker(mesh, level); for (const d of draw) d(m); };
 export const SEA_GARDEN = {
   493958947: by(five('crab'), gardenBack),
   493958946: by(five('clam')),

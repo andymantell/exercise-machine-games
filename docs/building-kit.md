@@ -13,6 +13,23 @@ Andy (2026-12-29): use the kit, as this has to reach 1,500 buildings and more; k
 
 **If a part does not fit, do not bend the building: add the part, or a choice to the part.** Two houses should differ wherever their photographs do. Do not leave a value of a type standing when a photograph shows another.
 
+## Where a part goes
+
+Andy (2027-01-01): "most parts should go into the kit instead of living in individual houses. Only extremely unusual things should be in individual houses".
+
+**A new part goes into the kit as you make it**, in the family it belongs to (`src/scenery/kit/`), not into your house's file:
+
+```js
+// A round black lamp on a wall.                     <- what it is, in a line or two right over it: this becomes its entry in docs/kit/settings.md
+export const roundLamp = (m, f, u, y, o = 0) => { ... };
+```
+
+- It is a part if another house could have one: windows, sills, roofs, stacks, walls, railings, paving, lamps, chairs. It takes its frame, place, sizes and colours as arguments; what your photograph shows is what it does when they are left out.
+- It stays in the house's file if it is only *where things are*: the house's frame, its heights, its openings, its own colours, the function that puts it all together. So does a thing there is one of on the islands (the King's stone on the Garrison Gate).
+- Nothing like it in the families? Look again in settings.md by what it does. If a part is near but not right, give it another setting; leave what it does without that setting alone, as other houses stand on it.
+- Name it for what it is, not for your house; names are unique across all families. Import from the kit, never a part from another house's file.
+- Then `node tools/kit/index.mjs`. If two houses add parts at the same spot, `merge.mjs` keeps both.
+
 ## How near it is seen
 
 `addBuilding(mesh, b, level)`: 0 far off, 0.5 and 1 flat (0.5 from 340 m off on a phone: the same without what is under a pixel there, done by itself), 2 set in and framed, **3 the kit** (`FINE`, where 3.5 cm is more than a pixel: 14 to 90 m by the screen). `Maker` in `parts.js` hands
@@ -24,8 +41,8 @@ At levels 0.5 and 1 a window or door is one flat piece in its own paint (its ver
 
 | Page | What it says |
 |---|---|
-| [kit/parts.md](kit/parts.md) | every part and what it is for |
-| [kit/settings.md](kit/settings.md) | every setting and what it is when left out, read from the source |
+| [kit/parts.md](kit/parts.md) | the families of parts, and what the older ones are for |
+| [kit/settings.md](kit/settings.md) | every part with every setting, what it is when left out, and a line on what it is, read from the source |
 | [kit/recipes.md](kit/recipes.md) | granite, pointing, lichened tiles and old wood, each tried, with a picture |
 | [kit/houses.md](kit/houses.md) | the houses made so far, by island, and what each has that another could use |
 

@@ -4,12 +4,12 @@
 // Not in a photograph, so judged: all that faces away from the court (its shape is the laser survey's), how the sunken way begins, the bed under the low windows, the barn's far sides. The name on the plate by the door is too small to read there, so it is left blank.
 // u runs along the block's front from left to right as seen from the court, o out from it into the court; heights are above mean sea level.
 import { plant } from '../garden.js';
-import { PAINTS, ashlar, block, carriageLamp, chance, gutter, pipe, shiplap, timber } from '../kit.js';
+import { ashlar, block, carriageLamp, chance, gutter, pipe, shiplap, timber } from '../kit.js';
 import { LAYER } from '../textures.js';
 import { Frame, lin } from '../parts.js';
+import { gloss, of } from '../kit/basics.js';
 
 const F = new Frame(1993.0, -1549.8, -0.94665, 0.322264);
-const of = (layer, hex) => ({ layer: LAYER[layer], color: lin(hex) }), gloss = (hex, as = 'white', rough) => ({ ...PAINTS[as], color: lin(hex), ...(rough && { door: rough }) });
 const CLAD = 0x6b4d40, CEDAR = of('concrete', CLAD), WHITE = of('render', 0xf0efec), PLASTIC = gloss(0xf3f3f2), GUTTER = gloss(0xe6e8e6), TEAL = gloss(0x0d6470, 'blue', 90), BLACK = gloss(0x1c1d20, 'black'), GREY = gloss(0x8d949a, 'grey'), PLATE = gloss(0x3a3d42, 'grey');
 const OLD = [0x7a7062, 0x8a7e6c, 0x6c645a, 0x92866f, 0x7f6f5a, 0x666058, 0x857862].map(lin), RUBBLE = of('rubble', 0x8f8171), MORTAR = of('rubble', 0x857c70), BARN = [0xab9a84, 0xb5a690, 0x9a8a76, 0xbdae98, 0xb08c68, 0x8f887c, 0xa3967f].map(lin), LIME = of('rubble', 0xb3a898);
 const SLATE = of('slate', 0x4a4f57), MOSSY = of('slate', 0x5a5b55), VERGE = gloss(0x4b5863, 'grey', 190), FELT = of('concrete', 0x8b9096), CEMENT = of('concrete', 0x8b8174), POT = of('concrete', 0x4b4643), [POST, RAIL, LEAN] = ['y', 'u', 'o'].map((w) => timber(F, 0x817252, w)), TREAD = timber(F, 0x80714d, 'u', 0.4), ALONG = timber(F, 0x84744f, 'o'), FENCE = timber(F, 0x6f5d44, 'y'), NEW = 0xc9ab85, SAGE = gloss(0x7f9793, 'sage'), SILL = of('slate', 0x5b6066);

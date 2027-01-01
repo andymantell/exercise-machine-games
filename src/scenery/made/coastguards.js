@@ -2,14 +2,14 @@
 // Six photographs solved together with the row, within about 2 pixels in 1,000: the garden front from P477 and P47 (both 2019), P1634 and P716 (from across the valley), the north side and the slate-hung west end from P250, the east end from P251.
 // Not in any of them, so judged: the lower north windows behind the porches (made like those beside them), the white wing's sides, the low wall round the tank, the rooms.
 // u runs from the west end along the garden front, o out to the garden (south); heights are above mean sea level.
-import { PAINTS, POTS, block, chance, glazing, gutter, pipe } from '../kit.js';
+import { POTS, block, chance, glazing, gutter, pipe } from '../kit.js';
 import { Frame, lin } from '../parts.js';
 import { LAYER } from '../textures.js';
 import { gardenSide, laneSide } from './coastguardgarden.js';
+import { gloss, of } from '../kit/basics.js';
 
 const F = new Frame(-2109.1, 1912.6, 23.1, -9.0), W0 = -0.29, E0 = 25.68, S = -0.59, N = -6.54, MID = -3.56, RIDGE = 32.22, EAVE = 29.38, FOOT = 23.9, FLOOR = 24.35, FALL = (RIDGE - EAVE) / (S - MID);
 const T0 = 25.25, T1 = 28.06, TB = -3.45, SILL = 32.1; // the lookout
-const of = (layer, hex) => ({ layer: LAYER[layer], color: lin(hex) }), gloss = (hex, as = 'white', rough) => ({ ...PAINTS[as], color: lin(hex), ...(rough && { door: rough }) });
 const WALL = of('render', 0xf2f1ec), WHITE = gloss(0xf3f3ef), BLACK = gloss(0x1b1c1e, 'black', 90), TAR = of('render', 0x23252a), SLATE = of('slate', 0x5b5954), THIN = of('slate', 0x4a4d52), LICHEN = of('concrete', 0x6b6351), STACK = of('concrete', 0x5f5744), DARKSTACK = of('render', 0x34363a), LIME = of('concrete', 0xd6d3c8), LEAD = of('concrete', 0x8794a0), SHELF = of('concrete', 0x6a6862), STEEL = gloss(0x7f8f8a, 'grey', 120), GREY = gloss(0xb9bcbc, 'grey', 120), CREAM = of('concrete', 0xc9b48c), REDCLAY = of('concrete', 0x5e302a), TANK = gloss(0x15161a, 'black', 110), BRICK = of('concrete', 0x8f5a45);
 const COVER = SLATE, AGED = [0x6b6863, 0x66635f, 0x74706a, 0x625f5b].map((h) => of('slate', h)), CRUST = [0x544f42, 0x5c5545, 0x4b473d, 0x62563c, 0x6a5b3b, 0x524d44].map(lin);
 const sash = (u0, u1, y0, y1, grid, more) => ({ u0, u1, y0, y1, style: { split: [], grid }, make: 'sash', paint: WHITE, frame: 0.075, deep: 0.17, ajar: false, sill: false, seed: 12, ...more });

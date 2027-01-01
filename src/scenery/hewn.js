@@ -5,6 +5,7 @@
 //   lump(u0, u1, y0, y1, seed)       the same for one worn rounder: no straight side, no two corners alike
 //   stump(m, f, box, how)           a chimney or pier of the same stone worn to one lump, its joints hardly seen
 //   sheet(m, f, rows, cols, at, color, how)   a curved skin through a net of points, lit smoothly: for mortar, posts, boulders
+//   grained(seed, across, high, ...)  the look of granite for such a skin: { layer, uv }
 //   laid(wall, how)                  outlines for a whole wall: rough courses that wander, stones of every length, slips packed where one falls short
 import { chance } from './kit.js';
 import { lin } from './looks.js';
@@ -19,6 +20,8 @@ const SCAN = 3.2 / 1100, FACES = [[142, 508, 384, 603, 11, 1], [396, 508, 700, 6
   .map(([a, b, c, d, along, up]) => ({ u: (a + 6) * SCAN + along * 3.2, v: (b + 6) * SCAN + up * 3.2, w: (c - a - 12) * SCAN, h: (d - b - 12) * SCAN }));
 const fold = (t, w) => { const k = ((t % (2 * w)) + 2 * w) % (2 * w); return k > w ? 2 * w - k : k; }; // to and fro over a stone larger than the scanned block: the grain keeps its scale however big the stone
 
+// The grain of one scanned block over a stone of any shape, for sheet(): along and up say how a point [u, o, y] lies on it, across and high how far those run from nothing. A stone larger than the block has it drawn larger.
+export const grained = (seed, across, high, along = ([u]) => u, up = ([, , y]) => y) => { const fit = ([f]) => Math.max(1, across / f.w, high / f.h), face = FACES.map((f) => [f]).sort((a, b) => fit(a) - fit(b))[Math.floor(chance(seed * 3.1) * 3)], k = 1 / fit(face), u0 = face[0].u + (face[0].w - across * k) * chance(seed * 1.7), v0 = face[0].v + (face[0].h - high * k) * chance(seed * 2.9); return { layer: LAYER.ashlar, uv: (p, n) => [u0 + along(p, n) * k, v0 + up(p, n) * k] }; };
 const LEAST = 0.005; // no part of a stone's face lies nearer the pointing than this: the pointing would show through it
 const grain = (w, h, seed) => { // a scanned block the stone fits on, turned on its side if need be, so that its grain is not folded back where the eye would see it; for one larger than all of them, the largest
   const all = FACES.flatMap((f) => [[f, false], [f, true]]), over = ([f, t]) => Math.max(0, w - (t ? f.h : f.w)) + Math.max(0, h - (t ? f.w : f.h)), least = Math.min(...all.map(over)), fit = all.filter((a) => over(a) <= least + 0.02);

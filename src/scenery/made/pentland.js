@@ -5,9 +5,9 @@ import { plant } from '../garden.js';
 import { PAINTS, ashlar, tub } from '../kit.js';
 import { Frame, LOOK, lin } from '../parts.js';
 import { LAYER } from '../textures.js';
-import { lettering } from './lettering.js';
+import { lettering } from '../kit/lettering.js';
+import { paint } from '../kit/basics.js';
 
-const paint = (hex, layer = LAYER.render) => ({ layer, color: lin(hex) });
 export const STREET = [[152.4, -697.4], [162.7, -683.9]]; // the two houses' front, from left to right
 const FAR = paint(0xa3967f, LAYER.squared), MORTAR = paint(0x857a66, LAYER.concrete), SMOOTH = [0xaa9b80, 0xaf9f80, 0xa09276, 0xb5a689, 0xab967a, 0x9b8f77, 0xb19e80].map(lin), ROUGH = [0xa4957a, 0xae9e80, 0x9a8c71, 0xb3a285, 0xa48e71, 0x97896f].map(lin), PALE = [0xa39985, 0xa99f8a, 0x9c927d, 0xa49b86].map(lin);
 const COPE = paint(0xa39a86, LAYER.concrete), STEP = paint(0x8f8671, LAYER.concrete), HUNG = paint(0x4b5058, LAYER.render), LEAD = paint(0x9aa1a2), BLACK = { ...PAINTS.black, color: lin(0x1c1e22) }, CREAM = PAINTS.white, BLUE = { ...PAINTS.blue, color: lin(0x1642b4) }, PLATE = { ...PAINTS.navy, color: lin(0x2b3168) }, GOLD = { ...PAINTS.cream, color: lin(0xd9c79a) }, BRICK = paint(0x7a4a36), CLAY = paint(0x80402e), RED = paint(0xa8483a);

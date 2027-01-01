@@ -10,7 +10,11 @@ import { clippedHedge } from '../garden.js';
 import { lin } from '../looks.js';
 import { Frame } from '../parts.js';
 import { granite } from '../recipes.js';
-import { D, OLD, gloss, grow, lineWall, of } from './garrisongate.js';
+import { D } from './garrisongate.js';
+import { OLD_RUBBLE as OLD } from '../kit/walls.js';
+import { gloss, of } from '../kit/basics.js';
+import { grow } from '../kit/planting.js';
+import { lineWall } from '../kit/yardwalls.js';
 
 const WHITE = gloss(0xf2f3f2), BLACK = gloss(0x1c1d1f, 'black'), PALEPIPE = gloss(0xb9bdbb, 'grey'), CUT = [0x8f8475, 0x9a9080, 0x837868].map((c) => of('concrete', c)), CLAY = gloss(0xb0603f, 'brown'), GREYBOX = gloss(0xe6e6e2);
 const sash = (u0, u1, y0, y1, grid, more) => ({ u0, u1, y0, y1, style: { split: [], grid }, make: 'sash', paint: WHITE, frame: 0.08, deep: 0.12, sill: false, ajar: false, ...more });
