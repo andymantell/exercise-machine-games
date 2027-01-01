@@ -54,10 +54,10 @@ export function quayRail(m, f, line, y, high = 1.05) { // iron posts and two bar
 }
 
 const IRON_ROUNDBARS = gloss(0x1a1b1d, 'black');
-// Plain round bars under a rail: line [u, o, foot, top]; gap: between bars; spears: a turned spearhead on each, over the rail; low: a second rail that far over their feet.
+// Plain round bars under a rail: line [u, o, foot, top]; gap: between bars; spears: a turned spearhead on each, over the rail, or a number for how large (1 as at first); low: a second rail that far over their feet.
 export function roundBars(m, f, line, { gap = 0.45, r = 0.009, rail = 0.014, spears = false, low: foot = 0, look = IRON_ROUNDBARS }) {
   if (m.level < 2) return; for (let i = 1; i < line.length; i++) { const a = line[i - 1], b = line[i], n = Math.max(1, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / gap)), P = (t, y) => f.at(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, y), F = (t) => a[2] + (b[2] - a[2]) * t, T = (t) => a[3] + (b[3] - a[3]) * t, near = m.level > 2; m.mesh.bar(P(0, T(0)), P(1, T(1)), rail, look, near ? 6 : 4); if (foot) m.mesh.bar(P(0, F(0) + foot), P(1, F(1) + foot), rail, look, near ? 6 : 4);
-    for (let k = i > 1 ? 1 : 0; k <= n; k += near ? 1 : 2) { const t = k / n, y = T(t) + (spears ? 0.1 : 0); m.mesh.bar(P(t, F(t)), P(t, y), r, look, near ? 6 : 3); if (spears && near) { const [x, , z] = P(t, 0); m.mesh.lathe({ x, z, sides: 5, rings: [[0.01, y - 0.05], [0.026, y - 0.02], [0.012, y + 0.01], [0.024, y + 0.05], [0.001, y + 0.13]], ...look }); } } }
+    for (let k = i > 1 ? 1 : 0; k <= n; k += near ? 1 : 2) { const t = k / n, y = T(t) + 0.1 * spears; m.mesh.bar(P(t, F(t)), P(t, y), r, look, near ? 6 : 3); if (spears && near) { const [x, , z] = P(t, 0); m.mesh.lathe({ x, z, sides: 5, rings: [[0.01, -0.05], [0.026, -0.02], [0.012, 0.01], [0.024, 0.05], [0.001, 0.13]].map(([a, h]) => [Math.max(a * spears, 0.001), y + h * spears]), ...look }); } } }
 }
 
 const STEEL = gloss(0xb9bab4, 'grey', 130);
