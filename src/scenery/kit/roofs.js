@@ -659,3 +659,15 @@ const VENT_BLACK = of('concrete', 0x2c2e31);
 export function ridgeVents(m, f, at, o, y, { fall = 0.42, wide = 0.42, half = 0.2, high = 0.11, look = VENT_BLACK } = {}) {
   if (m.level < 2) return; for (const u of at) { const a = u - wide / 2, b = u + wide / 2, e = y - half * fall; for (const s of [1, -1]) { m.flat(f, [[a, o, y + high], [b, o, y + high], [b, o + s * half, e + high], [a, o + s * half, e + high]], [0, s * fall, 1], look); m.flat(f, [[a, o + s * half, e - 0.02], [b, o + s * half, e - 0.02], [b, o + s * half, e + high], [a, o + s * half, e + high]], [0, s, 0], look); } for (const [q, s] of [[a, -1], [b, 1]]) m.flat(f, [[q, o - half, e - 0.02], [q, o + half, e - 0.02], [q, o + half, e + high], [q, o, y + high], [q, o - half, e + high]], [s, 0, 0], look); }
 }
+
+// The outer corner of an L-shaped roof, where the ridges of two wings meet at `at` [u, o]: one slope falls towards less u, the other behind, and a hip runs down between them to the corner of the walls (Bay House, P1219).
+// side: { y: that slope's ridge, eave: [u, y] }, behind: { y, eave: [o, y] }; slates, cover: as for `gabledBlock`; tones: the tiles up the hip; spout: the gutters.
+export function hipCorner(m, f, { at: [U, O], side: A, behind: B, slates, cover, tones = [0x2d3036, 0x34383f], spout = BLACK, seed = 1 }) {
+  const near = m.level > 2, T = near ? 0.1 : 0.09, ka = (A.y - A.eave[1]) / (U - A.eave[0]), kb = (B.y - B.eave[1]) / (O - B.eave[0]), top = Math.min(A.y, B.y), a = [U - (A.y - top) / ka, O - (B.y - top) / kb], b = [A.eave[0], B.eave[0]], low = Math.max(A.eave[1], B.eave[1]), on = (d) => (q) => [q[0], q[1], q[2] - d];
+  const P = [[U, O, A.y], [...a, top], [...b, A.eave[1]], [b[0], O, A.eave[1]]], Q = [[U, O, B.y], [...a, top], [...b, B.eave[1]], [U, b[1], B.eave[1]]]; m.flat(f, P.map(on(T)), [-ka, 0, 1], cover); m.flat(f, Q.map(on(T)), [0, -kb, 1], cover);
+  if (near && slates) {
+    const { g, s } = outward(f, U, -1), W = f.back(0, 0), la = Math.hypot(U - b[0], A.y - A.eave[1]), lb = Math.hypot(O - b[1], B.y - B.eave[1]), hipO = (v) => a[1] + (b[1] - a[1]) * Math.min(1, v / la), hipU = (v) => a[0] + (b[0] - a[0]) * Math.min(1, v / lb), ends = s > 0 ? { left: hipO, right: () => O } : { left: () => -O, right: (v) => -hipO(v) };
+    slated(m, g, { ...ends, top: [0, A.y - 0.03], foot: [U - b[0], A.eave[1] - 0.03], ...slates, seed }); slated(m, W, { left: () => -U, right: (v) => -hipU(v), top: [-O, B.y - 0.03], foot: [-b[1], B.eave[1] - 0.03], ...slates, ...slates.back, seed: seed + 5 });
+  }
+  if (m.level > 1) { capTiles(m, f, [...b, low + 0.02], [...a, top + 0.03], { tones, much: 0, seed }); const { g, s } = outward(f, b[0], -1), W = f.back(0, 0), run = (e, p, q, o, y) => (near ? gutter(m, e, Math.min(p, q), Math.max(p, q), o, y - 0.02, spout) : m.box(e, Math.min(p, q), Math.max(p, q), o, o + 0.11, y - 0.09, y - 0.01, spout, { under: true, back: true })); run(W, -U, -b[0], -b[1], B.eave[1]); run(g, s * O, s * b[1], 0, A.eave[1]); }
+}

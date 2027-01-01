@@ -772,3 +772,12 @@ export function slabTable(m, f, a, b, y, { wide = 0.5, high = 0.75, thick = 0.05
     if (m.level > 1) m.mesh.bar(g.at(u, 0, y + high * 0.45), g.at(u + s * L * 0.2, 0, h - thick), 0.028, of('boards', tones[2]), 4);
   }
 }
+
+const BLEACHED = [0xd9d0bd, 0xcdc3ae, 0xe2dac8];
+// A bench of great bleached planks by a lane: two slab ends that lean back, a plank to sit on and one broad backboard sawn in a shallow bow (the seats at New Grimsby, P1325, P169). Its middle at u, o; looks along +o, `turn` round from it.
+export function plankSeat(m, f, u, o, y, { long = 1.9, turn = 0, tones = BLEACHED, rise = 0.07 } = {}) {
+  if (m.level < 1) return; const g = turned(f, u, o, turn), h = long / 2, W = (i, way = 'u') => timber(g, tones[i % tones.length], way, u + i), near = m.level > 2, n = near ? 12 : 4, P = { back: true, under: true }, back = (t) => -0.2 - t * 0.16;
+  m.box(g, -h, h, -0.2, 0.26, y + 0.4, y + 0.46, W(0), P);
+  for (const k of [-1, 1]) { const e = k * (h - 0.05), end = [[0.3, 0], [0.18, 0], [-0.02, 0.4], [-0.38, 0.92], [-0.26, 0.92], [0.02, 0.56], [0.22, 0.46]].map(([p, q]) => [p, y + q]); for (const s of [-1, 1]) for (const r of [[0, 1, 2, 6], [2, 3, 4, 5], [2, 5, 6]]) m.flat(g, r.map((i) => [e + s * 0.05, ...end[i]]), [s, 0, 0], W(1, 'y')); end.forEach((p, i) => { const q = end[(i + 1) % end.length]; m.flat(g, [[e - 0.05, ...p], [e + 0.05, ...p], [e + 0.05, ...q], [e - 0.05, ...q]], [p[0] + q[0] > 0 ? 1 : -1, p[0] + q[0] > 0 ? 1 : -1, 0.3].map((v, j) => (j ? v : 0)), W(1, 'y')); }); }
+  for (let i = 0; i < n; i++) { const at = (j) => -h + (long * j) / n, bow = (v) => rise * (1 - (v / h) ** 2), a = at(i), b = at(i + 1), ya = y + 0.94 + bow(a), yb = y + 0.94 + bow(b), lo = y + 0.62, O = (d) => [back(0.5) + d + 0.05, back(1) + d + 0.02]; for (const [d, s] of [[0.05, 1], [-0.02, -1]]) { const [p, q] = O(d); m.flat(g, [[a, p, lo + bow(a) * 0.7], [b, p, lo + bow(b) * 0.7], [b, q, yb], [a, q, ya]], [0, s, 0], W(2)); } m.flat(g, [[a, O(-0.02)[1], ya], [b, O(-0.02)[1], yb], [b, O(0.05)[1], yb], [a, O(0.05)[1], ya]], [0, 0, 1], W(0)); }
+}
