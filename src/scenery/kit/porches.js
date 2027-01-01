@@ -7,7 +7,7 @@ import { LAYER } from '../textures.js';
 import { gloss, of, outward as side, between, hexes as tones, tint, xz, turnedAt } from './basics.js';
 import { tubChair } from './furniture.js';
 import { leafMound } from './planting.js';
-import { sideWall as flank, post, GREY_RUBBLE as STONES, hungSlates, rubbleFace, uprightBoards, laidWall, gabledBlock } from './walls.js';
+import { sideWall as flank, post, GREY_RUBBLE as STONES, hungSlates, rubbleFace, uprightBoards, laidWall, gabledBlock, gabledCross } from './walls.js';
 import { oakLight as oak, roundArch } from './windows.js';
 import { feltedSlope, outSlope, slatePitch, crossSlope, gableCopings, mouldedKneelers } from './roofs.js';
 import { castColumn, scallopBracket, uprightBars } from './metal.js';
@@ -878,4 +878,14 @@ export function boardedBalcony(m, f, { u0, u1, o = 0, out = 1.4, deck, rail = de
   for (const [i, u] of [u0 + 0.045, ...posts, u1 - 0.045].entries()) B(u - 0.045, u + 0.045, e - 0.075, e + 0.02, beam[0] + 0.05, rail - 0.03, i + 1, 'y'); B(u0 - 0.01, u1 + 0.01, e - 0.09, e + 0.035, rail - 0.03, rail + 0.012, 2);
   const c = Math.round((u1 - u0) / (near ? 0.115 : 0.23)); for (let i = 1; i < c; i++) { const u = u0 + ((u1 - u0) * i) / c; m.mesh.bar(f.at(u, e - 0.03, deck), f.at(u, e - 0.03, rail - 0.03), 0.007, steel, near ? 5 : 3); } B(u0, u1, e - 0.055, e - 0.005, deck + 0.05, deck + 0.075, 1);
   for (const [u, s] of [[u0, -1], [u1, 1]]) { B(Math.min(u, u - s * 0.05), Math.max(u, u - s * 0.05), o, e - 0.07, rail - 0.05, rail + 0.01, 3); const w = near ? 0.125 : out, N = Math.max(1, Math.round((out - 0.08) / w)), d = (out - 0.08) / N; for (let i = 0; i < N; i++) m.box(f, u - 0.014 + s * 0.006, u + 0.014 + s * 0.006, o + i * d, o + (i + 1) * d - (near ? 0.004 : 0), deck - 0.03, rail - 0.03, timber(f, tones[Math.floor(chance(seed + i * 2.3 + s) * tones.length)], 'y', seed + i), { under: true, back: true }); }
+}
+
+// An open porch whose gable grows out of the house's own roof and rests on a post at each corner, boards laid level in the gable over a beam (the boarded bungalow by Fraggle Rock, Bryher, P703). u: its middle; half: to the posts; out: to their faces; back: how far behind the wall its ridge runs into the roof; peak: its ridge; tip: [half, y] of its eaves;
+// beam: [foot, head] of the beam on the posts; floor, foot: of its step; boards: a look for gable, posts and ceiling; barge: for the boards up the gable; cover, slates, crest: as for `gabledBlock`.
+export function postedPorch(m, f, { u, half, out, back = 1.5, peak, tip, beam: [b0, b1], floor, foot, boards, barge = WHITE, spout = BLACK, cover = SLATES, slates, crest: tiles, step = of('concrete', 0xa39d92), post: w = 0.13, high = 0.16, seed = 1 }) {
+  gabledCross(m, f, { way: 1, mid: u, half, from: -back, to: out, top: peak, eave: tip, over: 0.14, cover, slates, crest: tiles, foot: b0, spout, barge: { look: barge, high }, seed, walls: { end: { look: boards, foot: b0, boards: { level: true, look: boards, high: 0.2 } } } });
+  m.box(f, u - half, u + half, out - w, out + 0.03, b0, b1, boards, { under: true, back: true }); for (const s of [-1, 1]) m.box(f, Math.min(u + s * half, u + s * (half - w)), Math.max(u + s * half, u + s * (half - w)), 0, out - w, b0, b1, boards, { under: true, back: true });
+  m.flat(f, [[u - half, 0, b0 + 0.04], [u + half, 0, b0 + 0.04], [u + half, out, b0 + 0.04], [u - half, out, b0 + 0.04]], [0, 0, -1], boards);
+  for (const s of [-1, 1]) m.box(f, Math.min(u + s * half, u + s * (half - w)), Math.max(u + s * half, u + s * (half - w)), out - w, out, floor, b0, { ...boards, whole: true }, { back: true });
+  m.box(f, u - half - 0.1, u + half + 0.1, 0, out + 0.15, foot, floor, step, { back: true });
 }
