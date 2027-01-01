@@ -46,6 +46,7 @@ import { BAY_VIEW } from './bayview.js';
 import { ISLAND_OFFICE } from './islandoffice.js';
 import { BEHIND_CHURCH } from './behindchurch.js';
 import { PORTHMELLON_SLOPE } from './porthmellonslope.js';
+import { JACKSONS_HILL } from './jacksonshill.js';
 import { BY_HOSPITAL } from './byhospital.js';
 import { MARYS_HOSPITAL } from './maryshospital.js';
 import { ABBEY_FARM } from './abbeyfarm.js';
@@ -622,6 +623,7 @@ export const MADE = {
   ...TRESCO_ABBEY,
   ...BEHIND_CHURCH,
   ...PORTHMELLON_SLOPE,
+  ...JACKSONS_HILL,
   ...BY_HOSPITAL,
   ...MARYS_HOSPITAL,
   ...AIRPORT,
