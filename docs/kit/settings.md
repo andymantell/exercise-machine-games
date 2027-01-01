@@ -24,7 +24,7 @@ Made by `node tools/kit/index.mjs` from the source. Do not edit. What each part 
 - `pipe(f, u, o, y0, y1, look = black)`
 - `railing(f, line, y, { high = 1.05, gap = 0.135, board = 0.085, look = tarred } = {})`
 - `chimney(f, { u, o, y0, y1, l = 0.9, w = 0.55, look, pots = 2, ...more })`
-- `skylight(f, { u0, u1, mid, ridge, o, y, from, to, bar = false })`
+- `skylight(f, { u0, u1, mid, ridge, o, y, from, to, bar = false, look: sash = SASH })`: look: its frame's, if not dark
 
 ## kit.js: `window(m, f, ...)`
 - `chance(n)`
