@@ -189,6 +189,9 @@ import { ESTATE_OFFICE } from './estateoffice.js';
 import { ROCKPOOL } from './rockpool.js';
 import { BEACH_CAFE } from './ruinbeachcafe.js';
 import { RAVENS_COTTAGE } from './ravenscottage.js';
+import { PORTHLOO_SHEDS } from './porthloosheds.js';
+import { PORTHLOO_STUDIOS } from './porthloostudios.js';
+import { CAMBERDOWN } from './camberdown.js';
 export const MADE = {
   233546431: karma,
   ...TOWN_BEACH,
@@ -378,4 +381,7 @@ export const MADE = {
   ...RAVENS_COTTAGE,
   ...CARRON_FARM,
   ...HIGHER_TOWN_LONG,
+  ...PORTHLOO_SHEDS,
+  ...PORTHLOO_STUDIOS,
+  ...CAMBERDOWN,
 };
