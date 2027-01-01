@@ -312,3 +312,22 @@ export function glassLean(m, f, { u0, u1, top, foot, pane = 0.6, look, glass = G
   const n = Math.max(1, Math.round((u1 - u0) / pane)), d = Math.hypot(foot[0] - top[0], foot[1] - top[1]), up = [0, (top[1] - foot[1]) / d, Math.abs(foot[0] - top[0]) / d]; for (const s of [1, -1]) m.flat(f, [[u0, ...top], [u1, ...top], [u1, ...foot], [u0, ...foot]], up.map((v) => v * s), glass);
   if (m.level < 2) return; for (let i = 0; i <= n; i++) { const u = u0 + ((u1 - u0) * i) / n; m.mesh.bar(f.at(u, top[0], top[1] + 0.02), f.at(u, foot[0], foot[1] + 0.02), 0.022, look, 4); } m.box(f, u0 - 0.03, u1 + 0.03, foot[0] - 0.05, foot[0] + 0.04, foot[1] - 0.1, foot[1] + 0.02, look, { under: true, back: true });
 }
+
+// The line of a half-hipped gable's wall, as [o, y] from the back to the front, for a wall that runs across the house: up both slopes and level at `y` between them. mid, ridge, front, back: as `clippedRoof` has them.
+export const clippedGable = ({ mid, ridge: top, front, back }, y) => { const on = ([o, h]) => [mid + ((o - mid) * (top - y)) / (top - h), y]; return [[...back], on(back), on(front), [...front]]; };
+// A roof of slates whose gables are cut off at the top by small hips, as on old houses in Hugh Town (P308, P398). front, back: [o, y] where each slope meets its wall; left, right: [height of the small hip's
+// foot, how far in the ridge begins], or nothing for a plain gable; over: how far the eaves stand out; skin: the slates, as `slated` has them; verge: the board or mortar up the gables; spouts: front, back.
+export function clippedRoof(m, f, { u0, u1, mid, ridge: top, front, back, left, right, over = 0.14, skin = {}, caps = CREST, verge, spout = BLACK, spouts = [true, true], seed = 1 }) {
+  const e = 0.05, up = 0.045, hips = { ...(left && { left: [left[0] + up, left[1] + e] }), ...(right && { right: [right[0] + up, right[1] + e] }) };
+  for (const [way, [o, y], spouted] of [[1, front, spouts[0]], [-1, back, spouts[1]]]) {
+    const fall = (top - y) / Math.abs(o - mid), q = o + way * over, h = y - over * fall; hippedSlope(m, f, u0 - e, u1 + e, [mid, top + up], [q, h + up], { hips, ...skin, seed: seed + way });
+    m.flat(f, [[u0 - e, o, y - 0.04], [u1 + e, o, y - 0.04], [u1 + e, q, h - 0.02], [u0 - e, q, h - 0.02]], [0, 0, -1], SOFFIT); m.flat(f, [[u0 - e, q, h - (m.level < 2 ? 0.12 : 0.02)], [u1 + e, q, h - (m.level < 2 ? 0.12 : 0.02)], [u1 + e, q, h + up], [u0 - e, q, h + up]], [0, way, 0], spout);
+    if (spouted && m.level > 2) gutter(m, f, u0 - e, u1 + e, q, h + 0.02, spout, way); else if (spouted && m.level > 1) m.box(f, u0 - e, u1 + e, Math.min(q, q + way * 0.11), Math.max(q, q + way * 0.11), h - 0.05, h + 0.05, spout, { under: true, back: true });
+  }
+  for (const [end, u, way] of [[left, u0, -1], [right, u1, 1]]) {
+    const { g, s } = outward(f, u, way), lines = end ? clippedGable({ mid, ridge: top, front, back }, end[0]) : [back, [mid, top], [mid, top], front];
+    if (end) { const lip = [s * lines[1][0], s * lines[2][0]].sort((a, b) => a - b); halfHip(m, g, lip, s * mid, end[0] + up, end[1], top + up, { ...skin, seed: seed + 9 + way }); for (const q of [lines[1], lines[2]]) crest(m, f, [u + way * 0.03, q[0], q[1] + up + 0.02], [u - way * end[1], mid, top + up + 0.02], caps, 0.055); if (m.level > 2) gutter(m, g, lip[0], lip[1], 0.03, end[0] + 0.01, spout); }
+    if (verge && m.level > 0) for (const [p, q] of [[lines[0], lines[1]], [lines[2], lines[3]]]) bargeLine(m, g, [p, q].map(([o, y]) => [s * o, y + 0.05]).sort((a, b) => a[0] - b[0]), e + 0.012, 0.17, verge);
+  }
+  crest(m, f, [u0 + (left?.[1] ?? 0), mid, top + up + 0.02], [u1 - (right?.[1] ?? 0), mid, top + up + 0.02], caps, 0.075);
+}

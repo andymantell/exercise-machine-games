@@ -4,7 +4,7 @@ import { Frame, lin } from '../parts.js';
 import { gloss, of, edged, facing, paint, turnedAt, xz } from './basics.js';
 import { lettering } from './lettering.js';
 import { LAYER } from '../textures.js';
-import { bulbs } from './fittings.js';
+import { bulbs, writing } from './fittings.js';
 import { set } from './planting.js';
 
 const CANVAS = of('render', 0xd9cfb6);
@@ -464,4 +464,16 @@ export function ovalTrestle(m, f, u, o, y, { long = 0.68, wide = 0.48, high = 0.
   for (let i = 0; i < k; i++) { const p = -wide + (2 * wide * (i + 0.06)) / k, q = -wide + (2 * wide * (i + 0.94)) / k, half = long * Math.sqrt(Math.max(0.06, 1 - ((p + q) / 2 / wide) ** 2)); m.box(f, u - half, u + half, o + p, o + q, h - 0.028, h, wood(i), { back: true, under: true }); }
   const n = near ? 28 : 12, on = (i, r, t) => { const a = (i * 6.2832) / n; return [u + r * long * Math.cos(a), o + r * wide * Math.sin(a), t]; }; for (let i = 0; i < n; i++) { const a = ((i + 0.5) * 6.2832) / n; m.flat(f, [on(i, 1.02, h - 0.055), on(i + 1, 1.02, h - 0.055), on(i + 1, 1.02, h + 0.004), on(i, 1.02, h + 0.004)], [Math.cos(a), Math.sin(a), 0], wood(1)); m.flat(f, [on(i, 1.02, h + 0.004), on(i + 1, 1.02, h + 0.004), on(i + 1, 0.9, h + 0.004), on(i, 0.9, h + 0.004)], [0, 0, 1], wood(0)); }
   for (const s of [-1, 1]) { for (const t of [-1, 1]) for (const g of [-0.035, 0.035]) bar([u + s * long * 0.35 + g, o + t * 0.12, h - 0.04], [u + s * long * 0.62 + g, o + t * 0.34, y - 0.05], 0.032, wood(2)); bar([u + s * long * 0.5, o - 0.24, y + 0.3], [u + s * long * 0.5, o + 0.24, y + 0.3], 0.025, wood(1)); } bar([u - long * 0.5, o, y + 0.3], [u + long * 0.5, o, y + 0.3], 0.025, wood(0));
+}
+
+// A long planter of weathered boards laid level, with gaps between them, on a dark plinth (the Parade's, P307): its middle at u, o of f, l long and w wide, h high; plate: a white notice screwed to its front.
+export function boardedPlanter(m, f, u, o, y, { l = 1.5, w = 0.42, h = 0.58, turn = 0, boards = 5, tones = [0x5d5a4c, 0x646052, 0x565346], plate = false, seed = 1 } = {}) {
+  const g = facing(f, u, o, turn), b = h / boards, near = m.level > 2, look = (i) => timber(g, tones[i % tones.length], 'u', seed + i * 0.7); m.box(g, -l / 2 + 0.06, l / 2 - 0.06, -w / 2 + 0.05, w / 2 - 0.05, y - 0.1, y + 0.08, of('boards', 0x2c2823)); m.box(g, -l / 2 + 0.02, l / 2 - 0.02, -w / 2 + 0.02, w / 2 - 0.02, y + 0.06, y + h - 0.06, of('concrete', 0x2f281f), { back: true });
+  if (m.level < 2) { m.box(g, -l / 2, l / 2, -w / 2, w / 2, y + 0.06, y + h - 0.02, look(0), { back: true }); return; }
+  for (let i = 0; i < boards; i++) { const a = y + 0.06 + (h - 0.06) * (i / boards), z = a + b * 0.86, L = look(i), c = { c: near ? 0.008 : 0.004, back: true }; for (const s of [-1, 1]) { block(m, g, -l / 2, l / 2, s > 0 ? w / 2 - 0.045 : -w / 2, s > 0 ? w / 2 : -w / 2 + 0.045, a, z, L, c); block(m, g, s > 0 ? l / 2 - 0.045 : -l / 2, s > 0 ? l / 2 - 0.002 : -l / 2 + 0.045, -w / 2 + 0.045, w / 2 - 0.045, a, z, timber(g, tones[(i + 1) % tones.length], 'o', seed + i), c); } }
+  if (plate) { block(m, g, -0.1, 0.13, w / 2, w / 2 + 0.008, y + h * 0.52, y + h * 0.94, gloss(0xe6e8e8), { c: 0.003 }); writing(m, g, -0.07, 0.1, y + h * 0.58, y + h * 0.88, w / 2 + 0.011, of('concrete', 0x50545a), 0.04, seed); }
+}
+// A trolley of grey steel tube on castors with two trays, as plants for sale stand on (P308): from u0 to u1 and o0 to o1, high tall.
+export function steelTrolley(m, f, u0, u1, o0, o1, y, high = 0.85, look = gloss(0x8e9294, 'grey')) {
+  if (m.level < 2) return; for (const u of [u0, u1]) for (const o of [o0, o1]) { m.mesh.bar(f.at(u, o, y + 0.09), f.at(u, o, y + high), 0.013, look, 6); m.mesh.bar(f.at(u - 0.012, o, y + 0.045), f.at(u + 0.012, o, y + 0.045), 0.045, gloss(0x2a2a2b, 'black'), 8); } for (const h of [0.4, 0.97]) { m.box(f, u0, u1, o0, o1, y + high * h - 0.03, y + high * h, look, { under: true, back: true }); }
 }

@@ -243,6 +243,9 @@ const PLANTS = {
   petunias(m, x, y, z, size, seed, fine) { PLANTS.flecks(m, x, y, z, size, seed, fine, [0xd02c6e, 0xe0608f, 0xb81c50, 0xe58aa8], 520, 0.05); }, // over a `bush` in a flower box (P1478)
   redpetunias(m, x, y, z, size, seed, fine) { PLANTS.flecks(m, x, y, z, size, seed, fine, [0xa8142a, 0x5f7f34, 0xc02a50, 0x8c1024, 0x4d6c2b, 0xdba9ba, 0x6f8f3c, 0xb01c38], 1900, 0.021); }, // red and a few pale ones among their leaves (P1406)
   pinkice(m, x, y, z, size, seed, fine) { PLANTS.iceplant(m, x, y, z, size, seed, fine, [0xc64fc0, 0xb93cae, 0xd468cd, 0x9c1f48], 0.85, 0xf3dcc6); }, // the brighter kind beside `purpleice`, crimson buds among it (P1374)
+  whitepetunias(m, x, y, z, size, seed, fine) { PLANTS.flecks(m, x, y, z, size, seed, fine, [0xf4f3f6, 0xf1eff5, 0xe6e4ec, 0xfbfafa, 0x4d6c2b, 0xefeaf4, 0x5f7f34], 9500, 0.015, 0.8); }, // white, in the Parade's planters (P307), as is the next
+  lobelia(m, x, y, z, size, seed, fine) { PLANTS.flecks(m, x, y, z, size, seed, fine, [0x5a46b0, 0x4d3a9c, 0x6f5cc4, 0x52703a, 0x7d6bd0, 0x46348c], 11000, 0.011, 0.75); }, // violet
+  purplepetunias(m, x, y, z, size, seed, fine) { PLANTS.flecks(m, x, y, z, size, seed, fine, [0x8a3f9c, 0xa45ab4, 0x5f7f34, 0x74308a, 0xb77cc6, 0x4d6c2b, 0x93489f], 5200, 0.017); }, // over the sills of the cream restaurant (P307)
   goldpetunias(m, x, y, z, size, seed, fine) { PLANTS.flecks(m, x, y, z, size, seed, fine, [0xd9b23a, 0x6a3a90, 0x5f7f34, 0xe2c65c, 0x8553a6, 0x4d6c2b], 1300, 0.02); }, // yellow and violet (P1406)
   // A giant echium, `size` tall, in the spring before its flowers open: a tower of short green leaves set close, white buds between, long leaves hanging about its foot (P1406).
   greenechium(m, x, y, z, size, seed, fine) {

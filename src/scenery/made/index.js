@@ -63,6 +63,8 @@ import { karma } from './karma.js';
 import { ST_MARYS } from './stmarys.js';
 import { PAINTED_TERRACE } from './paintedterrace.js';
 import { EVERGREEN } from './evergreen.js';
+import { TIDELINE } from './tideline.js';
+import { CREAM_HOUSE } from './creamhouse.js';
 import { OLD_TOWN } from './oldtown.js';
 import { CARRON_CHALET } from './carronchalet.js';
 import { GREEN_CHALETS } from './greenchalets.js';
@@ -172,6 +174,7 @@ export const MADE = {
   ...SOLEIL_DOR,
   ...SOLEIL_BEACH,
   ...PAINTED_TERRACE, ...EVERGREEN,
+  ...TIDELINE, ...CREAM_HOUSE,
   ...CHURCH_STREET,
   ...BUZZA_STREET,
   ...CLAREMONT,

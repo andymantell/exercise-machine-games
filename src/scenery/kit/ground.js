@@ -115,3 +115,18 @@ export function settPath(m, f, line, { size = [0.21, 0.125], seed = 1, looks = S
       const T = [[p + e, o - h + e], [q - e, o - h + e], [q - e, o + h - e], [p + e, o + h - e]], B = [[p, o - h], [q, o - h], [q, o + h], [p, o + h]]; m.flat(f, T.map(([x, z]) => [x, z, y + up]), [0, 0, 1], look); for (let s = 0; s < 4; s++) { const z = (s + 1) % 4; m.flat(f, [[...B[s], y - 0.012], [...B[z], y - 0.012], [...T[z], y + up], [...T[s], y + up]], [[0, -1], [1, 0], [0, 1], [-1, 0]][s].concat(0.7), { ...look, color: look.color.map((x) => x * 0.8) }); } } }
   }
 }
+
+const WORLD = new Frame(0, 0, 1, 0), KERBSTONES = [0x8f897e, 0x85807a, 0x999388, 0x7d7870].map((h) => of('concrete', h));
+// A strip laid on the ground along places [x, z, y], `wide` across and `up` above it: a painted line on a road, or a band of pale setts or cement across tar. look: a colour, or several that change from one place to the next.
+export function roadStrip(m, line, wide, look, up = 0.022) {
+  if (m.level < 2) return; const side = (i) => { const a = line[Math.max(0, i - 1)], b = line[Math.min(line.length - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [-(b[1] - a[1]) / l, (b[0] - a[0]) / l]; }; for (let i = 1; i < line.length; i++) { const [p, q] = [line[i - 1], line[i]], [g, h] = [side(i - 1), side(i)], w = wide / 2, at = (v, n, s) => [v[0] + n[0] * w * s, v[1] + n[1] * w * s, v[2] + up]; m.flat(WORLD, [at(p, g, -1), at(q, h, -1), at(q, h, 1), at(p, g, 1)], [0, 0, 1], Array.isArray(look) ? look[(i * 7) % look.length] : look); }
+}
+// A kerb of long granite stones along places [x, z, y], each stone from one place to the next, `wide` across and standing `up` over the road; the road is on the side to the left of the line as the map has it.
+export function graniteKerb(m, line, { wide = 0.18, up = 0.1 } = {}) {
+  if (m.level < 1) return;
+  const turn = (i) => { const [a, b, c] = [line[i - 1], line[i], line[i + 1]]; if (!a || !c) return 0; const p = [b[0] - a[0], b[1] - a[1]], q = [c[0] - b[0], c[1] - b[1]]; return Math.tan(Math.atan2(p[0] * q[1] - p[1] * q[0], p[0] * q[0] + p[1] * q[1]) / 2); }; // the stones' ends are cut to the bend, so that they meet
+  for (let i = 1; i < line.length; i++) {
+    const [a, b] = [line[i - 1], line[i]], f = new Frame(a[0], a[1], b[0] - a[0], b[1] - a[1]), l = Math.hypot(b[0] - a[0], b[1] - a[1]), [j, k] = [turn(i - 1), turn(i)];
+    block(m, f, 0.004, l - 0.004, -wide, 0, -0.3, up, KERBSTONES[(i * 7) % 4], { c: 0.014, back: true, way: ([u, o, d]) => [u + o * (j * (1 - u / l) - (k * u) / l), o, a[2] + ((b[2] - a[2]) * u) / l + d] });
+  }
+}
