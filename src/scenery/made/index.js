@@ -36,6 +36,7 @@ import { LONG_SHED } from './longshed.js';
 import { OLD_TOWN_TERRACE } from './oldtownterrace.js';
 import { SCHOOL_HOUSE } from './schoolhouse.js';
 import { NORRARD_HOUSE } from './norrard.js';
+import { SILVERTREE_HOUSE } from './silvertree.js';
 import { BAY_HOUSE } from './bayhouse.js';
 import { CLIFF_COTTAGE } from './cliffcottage.js';
 import { THE_WARREN } from './thewarren.js';
@@ -197,6 +198,7 @@ import { GLEN_HOUSE } from './glen.js';
 import { COMMUNITY_CENTRE } from './communitycentre.js';
 import { SEASPRAY_TRESCO } from './seaspraytresco.js';
 import { NEW_GRIMSBY_SHEDS } from './newgrimsbysheds.js';
+import { BOAT_SHED_NEW_GRIMSBY } from './boatshednewgrimsby.js';
 import { STONE_HOUSE_NEW_GRIMSBY } from './stonehousenewgrimsby.js';
 import { WHITE_TERRACE_NEW_GRIMSBY } from './whiteterracenewgrimsby.js';
 import { IVY_ROSE } from './ivyrose.js';
@@ -494,6 +496,7 @@ export const MADE = {
   ...OLD_TOWN_STREET, ...OLD_TOWN_TERRACE,
   ...SCHOOL_HOUSE,
   ...NORRARD_HOUSE,
+  ...SILVERTREE_HOUSE,
   ...BAY_HOUSE,
   ...CLIFF_COTTAGE,
   ...THE_WARREN,
@@ -635,5 +638,6 @@ export const MADE = {
   ...MUSEUM,
   ...SEASPRAY_TRESCO,
   ...WHITE_TERRACE_NEW_GRIMSBY, ...STONE_HOUSE_NEW_GRIMSBY, ...NEW_GRIMSBY_SHEDS,
+  ...BOAT_SHED_NEW_GRIMSBY,
   ...GLEN_HOUSE, ...COMMUNITY_CENTRE,
 };
