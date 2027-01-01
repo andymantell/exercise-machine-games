@@ -63,3 +63,15 @@ export function castCrack(m, f, line, { o = 0, w = 0.012, look = CRACK, seed = 1
   if (m.level < 3) return; const pts = []; for (let i = 1; i < line.length; i++) { const [a, p] = line[i - 1], [b, q] = line[i], n = Math.max(1, Math.round(Math.hypot(b - a, q - p) / 0.12)); for (let k = i > 1 ? 1 : 0; k <= n; k++) { const j = k && k < n ? 0.035 * (chance(seed + i * 9 + k * 2.3) - 0.5) : 0; pts.push([a + ((b - a) * k) / n + j, p + ((q - p) * k) / n + j]); } }
   for (let i = 1; i < pts.length; i++) { const [a, p] = pts[i - 1], [b, q] = pts[i], l = Math.hypot(b - a, q - p) || 1, x = (-(q - p) / l) * w * 0.5, y = ((b - a) / l) * w * 0.5, k = (j) => 0.35 + 0.65 * Math.sin((Math.PI * j) / (pts.length - 1)), s = k(i - 1), t = k(i); m.flat(f, [[a - x * s, o + 0.003, p - y * s], [b - x * t, o + 0.003, q - y * t], [b + x * t, o + 0.003, q + y * t], [a + x * s, o + 0.003, p + y * s]], [0, 1, 0], look); }
 }
+
+// A flat-roofed hut of bare concrete on a rectangular plan (the fog signal house and the lookouts on Round Island, P1613, P56): walls from y0 up to `top`, and round them the `bands` that stand out, from below up, each [y0, y1, how far it stands out, its look or null for the walls'].
+// u0, u1, o0, o1: its plan; roof: the height of its roof where that lies behind a parapet `rim` thick, or null for a slab as high as the walls; felt: the roof's look; open: sides nobody sees, 0 front, 1 back, 2 left, 3 right; look, stain, boards: as for `castMass`.
+export function castHut(m, f, { u0, u1, o0, o1, y0, top, bands = [], roof = null, rim = 0.28, felt = of('concrete', 0x7f7a70), open = [], look = CAST, stain = {}, boards = 0 }) {
+  const near = m.level > 2, ring = (d) => [[u0 - d, o1 + d], [u1 + d, o1 + d], [u1 + d, o0 - d], [u0 - d, o0 - d]], sides = { 0: 0, 1: 2, 2: 3, 3: 1 }, shut = open.map((i) => sides[i]); // corners run front left, front right, back right, back left
+  castMass(m, f, { ring: ring(0), y0, top: roof === null ? top : top - 0.02, lid: roof === null, nose: roof === null ? 0.04 : 0, look, stain, boards, open: shut });
+  for (const [a, b, d, skin] of bands) castMass(m, f, { ring: ring(d), y0: a, top: b, under: true, nose: near ? Math.min(0.03, (b - a) / 3) : 0, lid: roof === null || b < top - 0.05, look: skin ?? look, stain });
+  if (roof === null) return; const d = bands.at(-1)?.[1] >= top - 0.05 ? bands.at(-1)[2] : 0, a = u0 - d, b = u1 + d, p = o0 - d, q = o1 + d, lip = { ...look, whole: true };
+  m.flat(f, [[a, p, roof], [b, p, roof], [b, q, roof], [a, q, roof]], [0, 0, 1], { ...felt, whole: true });
+  for (const [s, e, g, h] of [[a, b, q - rim, q], [a, b, p, p + rim], [a, a + rim, p + rim, q - rim], [b - rim, b, p + rim, q - rim]]) m.flat(f, [[s, g, top], [e, g, top], [e, h, top], [s, h, top]], [0, 0, 1], lip);
+  if (m.level > 1) for (const [s, e, out] of [[[a + rim, q - rim], [b - rim, q - rim], [0, -1, 0]], [[a + rim, p + rim], [b - rim, p + rim], [0, 1, 0]], [[a + rim, p + rim], [a + rim, q - rim], [1, 0, 0]], [[b - rim, p + rim], [b - rim, q - rim], [-1, 0, 0]]]) m.flat(f, [[...s, roof], [...e, roof], [...e, top], [...s, top]], out, look);
+}
