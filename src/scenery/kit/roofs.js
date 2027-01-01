@@ -1,9 +1,9 @@
 // Roofs: slopes of slates and tiles with their undersides, edges, hips and boards.
-import { block, chance, gutter, rolltiles, ridge, PAINTS, corrugated, shiplap, ashlar } from '../kit.js';
+import { block, chance, gutter, rolltiles, ridge, PAINTS, shiplap, corrugated, ashlar } from '../kit.js';
 import { lin, Frame } from '../parts.js';
 import { lichen, slated } from '../recipes.js';
 import { LAYER } from '../textures.js';
-import { gloss, of, edged, outward, paint, xz, between, mix, tint } from './basics.js';
+import { gloss, of, edged, paint, xz, between, outward, mix, tint } from './basics.js';
 
 const BLACK = gloss(0x24262a, 'black');
 const GLAZED = { ...gloss(0x9fb0b4, 'varnish') };
@@ -546,3 +546,17 @@ export function mortaredHip(m, f, a, b, { wide = 0.16, seed = 1 } = {}) {
   for (let i = 0; i < n; i++) { const r = (k) => chance(seed + i * 3.1 + k * 7.7), t = i / n, v = (i + 0.94) / n, w = wide * (0.55 + 0.7 * r(1)), q = wide * (0.5 + 0.7 * r(2)), h = 0.045 + 0.05 * r(3), look = SLAKED[Math.floor(r(4) * 4)], p = [at(t, w, -0.05), at(v, w * 0.9, -0.05), at(v, 0.02, h), at(t, 0.02, h * 0.8)], s = [at(t, -q, -0.05), at(v, -q * 0.9, -0.05), at(v, 0.02, h), at(t, 0.02, h * 0.8)];
     m.flat(f, p, [side[0], side[1], 1], look); m.flat(f, s, [-side[0], -side[1], 1], tint(look, i)); m.flat(f, [at(v, w * 0.9, -0.05), at(v, 0.02, h), at(v, -q * 0.9, -0.05)], [d[0], d[1], 0], tint(look, i, 0.5)); }
 }
+
+const CURB = of('render', 0x8f8d87), SKY = gloss(0x232f44, 'grey'), DULLED = gloss(0x6d4c41, 'brown', 170);
+// Small lights bolted over a roof of cement sheets in one long row, each a sheet of glass on a raised kerb (the long shed at Old Town, P701). at: [u0, u1] of each; top, foot: [o, y] of the ROOF at the row's upper and lower edge; up: how high the kerb; dull: numbers of
+// those whose glass is a brown sheet in its place.
+export function raisedLights(m, f, { at, top: [o0, y0], foot: [o1, y1], up = 0.16, look = CURB, glass = SKY, dull = [] }) {
+  const L = Math.hypot(o1 - o0, y1 - y0), s = Math.sign(o1 - o0), n = [0, ((y0 - y1) / L) * s, Math.abs(o1 - o0) / L], P = (u, t, h) => [u, o0 + (o1 - o0) * t + n[1] * h, y0 + (y1 - y0) * t + n[2] * h], g = 0.05 / L;
+  at.forEach(([a, b], i) => {
+    const pane = dull.includes(i) ? DULLED : glass; if (m.level < 1) { m.flat(f, [P(a, 0, 0.1), P(b, 0, 0.1), P(b, 1, 0.1), P(a, 1, 0.1)], n, pane); return; }
+    m.flat(f, [P(a, 0, up), P(b, 0, up), P(b, 1, up), P(a, 1, up)], n, look); m.flat(f, [P(a + 0.05, g, up + 0.008), P(b - 0.05, g, up + 0.008), P(b - 0.05, 1 - g, up + 0.008), P(a + 0.05, 1 - g, up + 0.008)], n, pane);
+    for (const [t, d] of [[0, -s], [1, s]]) m.flat(f, [P(a, t, 0), P(b, t, 0), P(b, t, up), P(a, t, up)], [0, d, 0], look); for (const [u, d] of [[a, -1], [b, 1]]) m.flat(f, [P(u, 0, 0), P(u, 1, 0), P(u, 1, up), P(u, 0, up)], [d, 0, 0], look);
+  });
+}
+// The round cap of a drain's vent low on a slope of tiles, the slope's height there y (Old Town, P1073).
+export const roofCap = (m, f, u, o, y, look = gloss(0xc9cac6)) => { if (m.level < 2) return; const [x, , z] = f.at(u, o, 0); m.mesh.lathe({ x, z, sides: m.level > 2 ? 12 : 6, rings: [[0.07, y - 0.1], [0.065, y + 0.14], [0.13, y + 0.15], [0.14, y + 0.2], [0.1, y + 0.25], [0.001, y + 0.27]], ...look }); };

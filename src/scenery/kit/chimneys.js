@@ -1,6 +1,6 @@
 // Chimneys: shafts, pots and cowls.
 import { stump } from '../hewn.js';
-import { block, chance } from '../kit.js';
+import { block, brickStack, chance } from '../kit.js';
 import { gloss, hexes, of, outward as side, tint, xz } from './basics.js';
 import { lin } from '../looks.js';
 import { granite } from '../recipes.js';
@@ -219,3 +219,11 @@ export function hCowl(m, f, u, o, y, { high = 1.25, wide = 0.36, pot = CLAY_TAN,
   const t = y + high * 0.58; chimneyPot(m, f, u, o, y, high * 0.58, pot, 0.15); if (m.level < 1) return; const B = (a, b, p, q) => m.box(f, a, b, o - 0.1, o + 0.1, p, q, look, { under: true, back: true }); B(u - wide / 2, u + wide / 2, t, t + 0.17); for (const s of [-1, 1]) { const c = u + (s * wide) / 2; B(c - 0.1, c + 0.1, t - 0.16, y + high); if (m.level > 2) m.flat(f, [[c - 0.075, o - 0.075, y + high + 0.003], [c + 0.075, o - 0.075, y + high + 0.003], [c + 0.075, o + 0.075, y + high + 0.003], [c - 0.075, o + 0.075, y + high + 0.003]], [0, 0, 1], gloss(0x151210, 'black')); }
 }
 const CLAY_TAN = of('concrete', 0xb08d5f), CLAY_RED = of('concrete', 0x7c3828);
+
+const PAINTED_BRICK = hexes([0xe9e6dd, 0xe2ded3, 0xefece4, 0xdad5c8, 0xe6e2d8, 0xd2cbbd]).map((color) => ({ ...of('concrete', 0xffffff), color })), SOOTED = of('concrete', 0x4b4640), FLASHED = of('render', 0x9da2a3), SQUAT = gloss(0x34302d, 'black');
+// A square stack of brick painted white, the paint wearing off it, under a stained slab, with a squat dark pot and pale lead at its foot (Old Town, P1073, P701). y0: under the roof; lead: to what height the lead goes; y1: the slab's foot; over: how far the slab stands out.
+export function paintedStack(m, f, { u, o, y0, lead, y1, w = 0.68, l = w, slab = 0.1, pot = 0.24, over = 0.02, seed = 1 }) {
+  brickStack(m, f, { u, o, y0, y1, w, l, bricks: PAINTED_BRICK, mortar: of('concrete', 0xcfcabf), pots: 0, foot: lead - y0, footing: FLASHED, seed });
+  m.box(f, u - w / 2 - over, u + w / 2 + over, o - l / 2 - over, o + l / 2 + over, y1, y1 + slab, SOOTED, { under: true, back: true }); const y = y1 + slab;
+  if (m.level > 1 && pot) turnedPot(m, f, u, o, [[0.17, y - 0.01], [0.14, y + 0.04], [0.11, y + 0.05], [0.11, y + pot * 0.55], [0.17, y + pot * 0.6], [0.16, y + pot], [0.1, y + pot + 0.03]], SQUAT);
+}
