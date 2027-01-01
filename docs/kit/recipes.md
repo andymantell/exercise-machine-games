@@ -29,9 +29,9 @@ Each picture below is 2.4 m of wall or roof. The sheet's light is harsher than t
 - Flat faces. A stone built as a fan round its middle point catches the light like folded foil; `hewn` lays a small even net over the face and only its rim is bevelled, a centimetre.
 - One scale of grain. Stretching a scanned stone to fit each block magnifies the big ones; `hewn` keeps the scan's own scale, on a scanned block the stone fits on, and folds the grain to and fro only over a stone larger than all of them. Lichen, moss and dark pits are colour on top, by place on the wall, so they run on from stone to stone.
 - However long a stone, its face stays at least 5 mm off the pointing (`LEAST`), so its ends never sink into the wall.
-- Corners. An outline by eye has too few and cuts them off. Boxes with their corners knocked off (`blunt`) read better than ovals.
+- Corners. An outline by eye has too few and cuts them off. Boxes with their corners knocked off (`blunt`) read better than ovals. For worn walls mix in `lump`, rounder and no two corners alike.
 - Big stones by openings. `fit: true` lets a stone that meets a window or a lintel (`skip`) keep its largest part; without it great blocks leave bare mortar there (Aldersyde).
-- From further off. At the middle level the same tones come out lighter and warmer: pass them greyed there (`greyed` in `aldersyde.js`).
+- From further off. At the middle level the same tones come out warmer (`hewn` itself darkens them to match): pass them a little greyed there (`greyed` in `aldersyde.js`).
 - Slips. Fill the triangles where four stones meet, but only with slips at least twice as long as high, or they look like ladders.
 - No courses at all: give `oldwall` `lay: fitted` (from `hewn.js`; the Island Bakery, P1710). `size` is a middling stone, `small` how many chips fill the gaps, `joint` the lime between them, `quoins: ['left', 'right']` squared blocks up the corners. It lays stones at the wall's own place, so for a wall off its frame move the frame, not `o`.
 - One stone at a time: `hewn(m, f, outline, { color }, { seed, pale, orange, moss, grow, cell, tint })`; `tint: (u, y) => ({ moss, pale, orange })` puts more of them in one place. `stump` is a chimney of the same stone worn to one lump, `sheet` a smooth skin through a net of points (mortar over a gable, a ridge, a post, a tank).

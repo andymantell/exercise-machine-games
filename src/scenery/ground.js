@@ -226,6 +226,7 @@ export async function groundMaterial(env, stones = false, scans = null) {
             }
             vec3 p = path.y == 1.0 ? mix(vec3(0.33, 0.285, 0.225) * worn, c, 0.85 * smoothstep(0.5, 0.62, close.b * 0.55 + mid.g * 0.25 + 0.22 * path.z)) /* turf creeps in from its sides */ : path.y == 2.0 ? vec3(0.27, 0.26, 0.245) * (0.9 + 0.2 * close.a) : path.y == 3.0 ? vec3(0.15, 0.147, 0.142) * (0.88 + 0.16 * close.a + 0.12 * mid.r)
               : path.y == 4.0 ? mix(vec3(0.30, 0.26, 0.205) * worn, c, (1.0 - smoothstep(0.2, 0.42, path.z + (close.b - 0.5) * 0.3)) * 0.8) // two ruts, turf between
+              : path.y > 4.2 && path.y < 4.7 ? mix(vec3(0.175, 0.142, 0.107) * (0.45 + 0.4 * close.a + 0.35 * mid.b + 0.35 * close.b), c, path.y < 4.45 ? (1.0 - smoothstep(0.3, 0.6, path.z + (close.b - 0.5) * 0.35 + (mid.r - 0.5) * 0.3)) * 0.95 : 0.0) // brown earth of a lane under trees and banks (P1707); with turf along its middle
               : path.y == 7.0 ? mix(vec3(0.43, 0.375, 0.29) * (0.80 + 0.16 * close.a + 0.12 * mid.r), mix(c, vec3(0.20, 0.17, 0.085), 0.3 * mid.g), 1.0 - smoothstep(0.28, 0.5, path.z + (close.b - 0.5) * 0.35 + (mid.r - 0.5) * 0.25)) // the same worn down to sand, the turf dry
               : path.y == 5.0 ? vec3(0.45, 0.395, 0.30) * (0.80 + 0.14 * close.a + 0.14 * close.b) // dry sand, churned by wheels and feet
               : path.y == 6.0 || path.y >= 8.0 ? slabbed
