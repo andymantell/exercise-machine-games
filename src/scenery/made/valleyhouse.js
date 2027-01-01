@@ -94,8 +94,8 @@ function rambler(m) {
 }
 function garden(m) {
   if (m.level > 2) grow(m, 'valleyhouse'); else if (m.level > 0.5) plant(m.mesh, own.gardens.valleyhouse.filter((r) => ['bush', 'fern', 'greenechium', 'agapleaves', 'montbretia'].includes(r[0]) && (m.level > 1 || r[4] > 1.1)), m.level); const at = (u, o, y) => { const [x, , z] = F.at(u, o, 0); return [x, z, y]; };
-  const GLOSSY = [0x5c7a2c, 0x6f8f36, 0x48651f, 0x86a344, 0x3c561c, 0x9ab04e].map((c) => of('render', c)); leafMound(m, at(-0.8, -1.7, 7.65), 1.25, 3.5, { looks: GLOSSY, size: 0.095, full: 0.85, core: 1.02, seed: 3 }); // the great glossy shrub against the gable
-  leafMound(m, [2064.2, -6185.0, 8.2], 1.35, 3.1, { looks: GLOSSY, size: 0.1, full: 0.6, core: 1.02, seed: 8 }); // and the round one beyond the echium
+  const GLOSSY = [0x5c7a2c, 0x6f8f36, 0x48651f, 0x86a344, 0x3c561c, 0x9ab04e].map((c) => of('render', c)); leafMound(m, at(-0.8, -1.7, 7.65), 1.25, 3.5, { looks: GLOSSY, size: 0.095, thick: 0.85, core: 1.02, seed: 3 }); // the great glossy shrub against the gable
+  leafMound(m, [2064.2, -6185.0, 8.2], 1.35, 3.1, { looks: GLOSSY, size: 0.1, thick: 0.6, core: 1.02, seed: 8 }); // and the round one beyond the echium
   treeFern(m, F, -2.26, -4.9, 8.75, { high: 2.0, trunk: 0.5, seed: 4 });
   airy(m, F, { at: [1.35, 0.75], floor: () => 7.5, stems: [[0.3, 0.16, 0.95], [2.2, 0.2, 0.9], [4.1, 0.14, 1.05], [5.4, 0.3, 0.75], [1.2, 0.34, 0.7]], forks: 4, thick: 0.014, bark: of('render', 0x5f6a3a), looks: [0x7d9f45, 0x93b356, 0x6a8a38, 0xa6c268].map((c) => of('render', c)), size: 0.06, spray: 6, leafy: 3, seed: 2 }); // a young feathery shrub before the first window
   const RED = [0xa81c2e, 0xbd2c3c, 0x8f1426, 0xc8404c].map((c) => of('render', c)), heads = (list, looks, seed) => roseClusters(m, list.map(([u, o, y, r]) => [...at(u, o, y), r]), { looks, seed }); // red roses in the bed along the front
