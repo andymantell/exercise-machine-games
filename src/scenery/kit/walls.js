@@ -794,6 +794,14 @@ export function flatSheets(m, g, { u0, u1, o = 0, y0, top, holes = [] }, { look,
   for (const u of joints) m.flat(g, [[u - wide / 2, o + 0.004, y0], [u + wide / 2, o + 0.004, y0], [u + wide / 2, o + 0.004, at(u)], [u - wide / 2, o + 0.004, at(u)]], [0, 1, 0], dark);
 }
 
+const IN_SHADE = of('render', 0x1d1e22), BARE_FLOOR = of('concrete', 0x5b5954);
+// The dark room seen through an open bay of a workshop (Porthmellon estate, P84): back, sides, head and floor behind an opening u0..u1, y0..y1 in a wall at o. The wall needs a hole there with `style: null`. deep: how far in its back stands; look: the walls in shade; floor: what one stands on.
+export function openBay(m, f, { u0, u1, y0, y1, o = 0, deep = 2.6, look = IN_SHADE, floor = BARE_FLOOR }) {
+  if (m.level < 1) { m.flat(f, [[u0, o + 0.02, y0], [u1, o + 0.02, y0], [u1, o + 0.02, y1], [u0, o + 0.02, y1]], [0, 1, 0], look); return; } const b = o - deep;
+  m.flat(f, [[u0, b, y0], [u1, b, y0], [u1, b, y1], [u0, b, y1]], [0, 1, 0], look); for (const [u, n] of [[u0, 1], [u1, -1]]) m.flat(f, [[u, b, y0], [u, o, y0], [u, o, y1], [u, b, y1]], [n, 0, 0], look);
+  m.flat(f, [[u0, b, y1], [u1, b, y1], [u1, o, y1], [u0, o, y1]], [0, 0, -1], look); m.flat(f, [[u0, b, y0 + 0.01], [u1, b, y0 + 0.01], [u1, o, y0 + 0.01], [u0, o, y0 + 0.01]], [0, 0, 1], floor);
+}
+
 // A shed or a range under a single slope (the farm shed below the lighthouse on St Agnes, P88): walls by `laidWall`, a roof that falls from `high` to `low`, each [o, y] of the slope at a wall, either way round. walls: { front, back, left, right }, front the one at the larger o, its holes in u, u, o and o; left out where another building stands.
 // over: how far the roof stands out past [left, right, its high side, its low side]; lay: what lies on it, (m, f, { u0, u1, rows: [o, y] from its top edge to its foot }); cover: the same from far off; verge: the boards round its edge, deep: how deep they are; under: what shows from below.
 export function pentBlock(m, f, { u0, u1, high: [oh, yh], low: [ol, yl], foot, walls = {}, over: [pl, pr, ph, pe] = [0.1, 0.1, 0.1, 0.15], lay, cover, verge = of('boards', 0xa9a294), deep = 0.16, under = of('concrete', 0x3f3d39), seed = 1 }) {
