@@ -1,6 +1,6 @@
 // Walls of a house: stone, boards, hung slates, piers, and plain ones with their openings; lower blocks and wings.
 import { blunt, hewn, fitted, oldwall } from '../hewn.js';
-import { ashlar, block, boulder, chance, ridge, shiplap, timber, corrugated } from '../kit.js';
+import { ashlar, block, boulder, chance, ridge, shiplap, timber, corrugated, gutter } from '../kit.js';
 import { Frame, lin, LOOK } from '../parts.js';
 import { granite, lichen, POINTING, slated } from '../recipes.js';
 import { LAYER } from '../textures.js';
@@ -461,12 +461,12 @@ export function gabledCross(m, f, { way, mid, half, from, to, top, eave, walls, 
 }
 
 // Upright boards, every other one laid over its neighbours' edges, on a wall from u0 to u1, cut to the line `top` ([u, y], left to right) and round `holes`; one flat wall from further off.
-// wide: how much of each shows; out: how far the outer ones stand off the inner; tones: hex colours, a board each; fade: how much paler or darker a board is at its foot.
-export function lappedBoards(m, f, { u0, u1, o = 0, y0, top: line, holes = [], look = BOARDS, wide = 0.19, out = 0.024, tones = [0xa09a92, 0x938c84, 0xaaa49c, 0x8b857e], seed = 1 }) {
+// wide: how much of each shows; out: how far the outer ones stand off the inner; tones: hex colours, a board each; shade: how light the inner ones are, which lie in the outer ones' shadow.
+export function lappedBoards(m, f, { u0, u1, o = 0, y0, top: line, holes = [], look = BOARDS, wide = 0.19, out = 0.024, tones = [0xa09a92, 0x938c84, 0xaaa49c, 0x8b857e], shade = 0.78, seed = 1 }) {
   m.wall(f, { u0, u1, o, y0, top: line, look: m.level > 2 ? GAP : look, holes }); if (m.level < 2) return; const top = lineAt(line);
   const n = Math.max(1, Math.round((u1 - u0) / wide)), w = (u1 - u0) / n;
   for (let i = 0; i < n; i++) {
-    const a = u0 + i * w, b = a + w, over = i % 2 === 0, lap = over ? 0.006 : -0.014, p = o + 0.014 + (over ? out : 0), look = timber(f, tones[Math.floor(chance(seed + i * 3.7) * tones.length)], 'y', seed + i * 0.31), tone = (over ? 0.9 : 0.78) + 0.26 * chance(seed + i * 5.3), wood = { ...look, color: look.color.map((v) => v * tone) };
+    const a = u0 + i * w, b = a + w, over = i % 2 === 0, lap = over ? 0.006 : -0.014, p = o + 0.014 + (over ? out : 0), look = timber(f, tones[Math.floor(chance(seed + i * 3.7) * tones.length)], 'y', seed + i * 0.31), tone = (over ? 0.9 : shade) + 0.26 * chance(seed + i * 5.3), wood = { ...look, color: look.color.map((v) => v * tone) };
     let parts = [[a - lap, b + lap, y0, null]];
     for (const h of holes) parts = parts.flatMap(([l, r, y, t]) => { if (h.u1 <= l || h.u0 >= r) return [[l, r, y, t]]; const bits = []; if (h.u0 > l + 0.01) bits.push([l, h.u0, y, t]); if (h.u1 < r - 0.01) bits.push([h.u1, r, y, t]); const c = Math.max(l, h.u0), d = Math.min(r, h.u1); if (h.y0 > y) bits.push([c, d, y, h.y0]); bits.push([c, d, h.y1, t]); return bits; });
     for (const [l, r, y, t] of parts) { const [s, e] = t === null ? [top(l), top(r)] : [t, t]; if (Math.max(s, e) < y + 0.01 || r - l < 0.005) continue;
@@ -529,10 +529,10 @@ export function boardAndBatten(m, f, { u0, u1, o = 0, y0, top, holes = [], tones
 }
 
 // A barn or shed of upright boards under one ridge. ridge: [o, y]; front, back: { o: its wall, eave: [o, y] }; cover: { sheet: a look } for corrugated sheets or { slates: a kind, grown } for slates; walls: for front, back, left and right (the sides at u0 and u1) what is
-// other than boards of `tones`: { look } painted or rendered, { tones, look } other boards, holes (places in u, or in o for the sides), open: no wall there, and dark inside. verge, cap: the boards up the gables and along the ridge.
-export function boardedBarn(m, f, { u0, u1, ridge: [om, ym], front, back, foot, cover, walls = {}, tones = SILVER, look = BOARDS, wide = 0.16, verge = look, cap = verge, over = 0.14, inside = of('render', 0x1c1a19), spout, seed = 1 }) {
+// other than boards of `tones`: { look } painted or rendered, { tones, look } other boards, holes (places in u, or in o for the sides), open: no wall there, and dark inside. verge, cap: the boards up the gables and along the ridge. lapped: settings of `lappedBoards`, for every other board laid over its neighbours.
+export function boardedBarn(m, f, { u0, u1, ridge: [om, ym], front, back, foot, cover, walls = {}, tones = SILVER, look = BOARDS, wide = 0.16, verge = look, cap = verge, over = 0.14, inside = of('render', 0x1c1a19), spout, lapped = false, seed = 1 }) {
   const near = m.level > 2, fine = m.level > 1, drop = (S) => (ym - S.eave[1]) / Math.abs(S.eave[0] - om), y = (o) => ym - 0.09 - drop(o > om ? front : back) * Math.abs(o - om), a = u0 - over, b = u1 + over;
-  const wall = (g, s, place, w, k) => { const W = { ...place, holes: m.level > 0.5 ? flipped(s, w.holes ?? []) : [] }; if (w.open) return; if (w.look && !w.tones) m.wall(g, { ...W, look: w.look }); else uprightBoards(m, g, { ...W, tones: w.tones ?? tones, look: w.look ?? look, wide, seed: seed + k }); };
+  const wall = (g, s, place, w, k) => { const W = { ...place, holes: m.level > 0.5 ? flipped(s, w.holes ?? []) : [] }; if (w.open) return; if (w.look && !w.tones) m.wall(g, { ...W, look: w.look }); else (lapped ? lappedBoards : uprightBoards)(m, g, { ...W, tones: w.tones ?? tones, look: w.look ?? look, wide, seed: seed + k, ...lapped }); };
   const R = f.back(0, 0), F = walls.front ?? {}, B = walls.back ?? {};
   wall(f, 1, { u0, u1, o: front.o, y0: foot, top: [[u0, y(front.o)], [u1, y(front.o)]] }, F, 1); wall(R, -1, { u0: -u1, u1: -u0, o: -back.o, y0: foot, top: [[-u1, y(back.o)], [-u0, y(back.o)]] }, B, 2);
   for (const [u, way, w] of [[u0, -1, walls.left ?? {}], [u1, 1, walls.right ?? {}]]) { const { g, s } = outward(f, u, way), line = [[back.o, y(back.o)], [om, y(om)], [front.o, y(front.o)]].map(([o, v]) => [s * o, v]).sort((p, q) => p[0] - q[0]); wall(g, s, { u0: line[0][0], u1: line[2][0], y0: foot, top: line }, w, 3 + way);
@@ -558,6 +558,23 @@ export function backWing(m, f, { mid, half, top, eave, o0, o1, look, slates, end
   const e = 0.14, fall = (top - eave) / half, low = eave - e * fall, how = { kind: slates, trough: true, lip: 0.1, seed, gold: lichen({ ridge: 0.2, all: 0.08 }) };
   for (const w of [1, -1]) crossSlope(m, f, mid, w, [0, top], [half + e, low], o0 - 0.1, o1, how); if (m.level > 1) m.mesh.bar(f.at(mid, o0 - 0.1, top + 0.05), f.at(mid, o1, top + 0.05), 0.09, WING_RIDGE, 6);
   wallRear(m, f, { u0: mid - half, u1: mid + half, o: o0, y0: foot, top: [[mid - half, eave], [mid, top], [mid + half, eave]], look, holes: end }); wallFlank(m, f, mid + half, 1, { o0, o1, y0: foot, top: eave, look, holes: side }); wallFlank(m, f, mid - half, -1, { o0, o1, y0: foot, top: eave, look, holes: other });
+}
+
+// A whole block under a gambrel roof: each side of it falls gently from the ridge to a knee and then steeply to the eave (beside Garrison Tower, P1685). Its ridge runs along u at o = mid, `top` high; knee, eave: [how far out from the ridge, y]; half: where its side walls stand;
+// over: how far the slates stand out past each end; walls: front, back, left and right (the gables), by `laidWall`, with openings as on `gabledBlock`; slates: settings of `slated`; barge: { look, high } boards up the gables.
+export function gambrelBlock(m, f, { u0, u1, mid = 0, top, knee, eave, half, foot, walls, over = [0, 0], slates, barge, crest: tiles, spout = BLACK, under = of('render', 0x33322f), seed = 1 }) {
+  const a = u0 - over[0], b = u1 + over[1], low = eave[1] + ((knee[1] - eave[1]) * (eave[0] - half)) / (eave[0] - knee[0]) - 0.07, T = 0.07, line = [[-half, low], [-knee[0], knee[1] - T], [0, top - T], [knee[0], knee[1] - T], [half, low]];
+  for (const s of [1, -1]) {
+    const at = (p) => [mid + s * p[0], p[1]], R = at([0, top]), K = at(knee), E = at(eave), run = Math.hypot(eave[0] - knee[0], eave[1] - knee[1]), dip = [(eave[0] - knee[0]) / run, (knee[1] - eave[1]) / run]; // the upper slates lip over the lower ones at the knee
+    slated(m, f, { left: () => a, right: () => b, top: R, foot: [K[0] + s * 0.06, K[1] - 0.025], ...slates, seed: seed + s }); slated(m, f, { left: () => a, right: () => b, top: [K[0] - s * 0.02, K[1] - 0.05], foot: E, ...slates, seed: seed + s * 3 });
+    for (const [p, q, out] of [[R, K, [0, -s * 0.4, -1]], [K, E, [0, -s * dip[1], -dip[0]]]]) m.flat(f, [[a, p[0], p[1] - 0.05], [b, p[0], p[1] - 0.05], [b, q[0], q[1] - 0.05], [a, q[0], q[1] - 0.05]], out, under);
+    m.flat(f, [[a, E[0], E[1] - 0.12], [b, E[0], E[1] - 0.12], [b, E[0], E[1] + 0.03], [a, E[0], E[1] + 0.03]], [0, s, 0], barge?.look ?? LINE); m.flat(f, [[a, mid + s * (half - 0.02), E[1] - 0.12], [b, mid + s * (half - 0.02), E[1] - 0.12], [b, E[0], E[1] - 0.12], [a, E[0], E[1] - 0.12]], [0, 0, -1], barge?.look ?? LINE);
+    if (m.level > 1) { if (m.level > 2) gutter(m, f, a, b, E[0], E[1] - 0.02, spout, s); else m.box(f, a, b, Math.min(E[0], E[0] + s * 0.11), Math.max(E[0], E[0] + s * 0.11), E[1] - 0.09, E[1], spout, { under: true, back: true }); }
+  }
+  if (tiles && m.level > 1) { if (m.level > 2) ridge(m, f, a, b, mid, top + 0.05, (top - knee[1]) / knee[0], tiles, { r: 0.12, long: 0.42 }); else m.box(f, a, b, mid - 0.1, mid + 0.1, top, top + 0.07, tiles, { back: true }); }
+  const W = f.back(0, 0); if (walls.front) laidWall(m, f, { u0, u1, o: mid + half, y0: foot, top: [[u0, low], [u1, low]] }, walls.front, 1, seed); if (walls.back) laidWall(m, W, { u0: -u1, u1: -u0, o: half - mid, y0: foot, top: [[-u1, low], [-u0, low]] }, walls.back, -1, seed + 3);
+  for (const [u, way, w, out] of [[u0, -1, walls.left, over[0]], [u1, 1, walls.right, over[1]]]) { if (!w) continue; const { g, s } = outward(f, u, way), to = ([p, y]) => [s * mid + p, y]; laidWall(m, g, { u0: s * mid - half, u1: s * mid + half, y0: foot, top: line.map(to) }, w, s, seed + 7 * way);
+    const { look, high } = barge ?? { look: w.verge ?? LINE, high: 0.08 }, edge = [[-eave[0], eave[1]], [-knee[0], knee[1]], [0, top], [knee[0], knee[1]], eave].map(to); for (let i = 1; i < edge.length; i++) { const [[p, h], [q, k]] = [edge[i - 1], edge[i]]; m.flat(g, [[p, out + 0.012, h + 0.02], [q, out + 0.012, k + 0.02], [q, out + 0.012, k - high], [p, out + 0.012, h - high]], [0, 1, 0], look); if (out > 0.02) m.flat(g, [[p, 0, h - high], [q, 0, k - high], [q, out + 0.012, k - high], [p, out + 0.012, h - high]], [0, 0, -1], look); } }
 }
 
 // A date stone let into a gable: smooth, its edge a little proud, with a pair of numerals cut in relief at its left (only 1 and 8 are drawn) and a shield with a band across beside them (the Masonic Hall, P1144).
