@@ -96,17 +96,19 @@ function wing(m) {
 // ---- What stands about them
 // The wall along New Lane under its ivy, higher on the far side where the lane drops (P1640), and the low shed in the yard behind it, of which only a pale flat roof shows.
 const NEW_LANE = [[-1900.65, 1836.31, 22.9, 2.0], [-1901.94, 1833.65, 22.7, 2.2], [-1903.28, 1829.62, 22.4, 2.55], [-1905.54, 1824.81, 22.1, 3.0], [-1908.16, 1819.12, 21.9, 3.3]];
-function lane(m) { iviedWall(m, NEW_LANE, { stones: TAWNY, seed: 6 }); if (m.level < 0.5) return; m.box(A, -2.7, -0.2, -9.1, -6.2, 21.3, 24.28, TAWNY.look, { back: true }); m.box(A, -2.85, -0.05, -9.25, -6.05, 24.28, 24.4, of('concrete', 0xa9b2b8), { back: true, under: true }); }
+function lane(m) { iviedWall(m, NEW_LANE, { stones: TAWNY, seed: 6 }); }
+function shed(m) { m.box(A, -2.7, -0.2, -9.1, -6.2, 21.3, 24.28, TAWNY.look, { back: true }); m.box(A, -2.85, -0.05, -9.25, -6.05, 24.28, 24.4, of('concrete', 0xa9b2b8), { back: true, under: true }); }
 // The garden before both houses, a rose gone wild, ivy and brambles in one thicket over an old boulder wall (P252, P1094); round shrubs at the lean-to's corner and by B's north end, that one in cream flower; the big cabbage palm by the wing's end (P1636); the pole by the lane.
 const OLD_WALL = [[-1900.3, 1841.7, 23.45], [-1899.6, 1842.2, 23.5], [-1898.3, 1842.95, 23.55], [-1896.8, 1843.4, 23.55], [-1894.6, 1843.7, 23.5], [-1892.4, 1843.95, 23.45], [-1890, 1844.15, 23.3], [-1888.6, 1844.4, 23.2]], MAP = new Frame(0, 0, 1, 0);
 const SHRUBS = [[A, -5.95, -0.75, 23.3, 0.5, 1.15], [A, -5.75, 0.05, 23.3, 0.55, 1.6], [A, -5.1, 0.5, 23.3, 0.75, 1.75], [A, -4.2, 0.6, 23.3, 0.7, 1.95], [A, -3.2, 0.5, 23.2, 0.7, 2.1], [B, 0.5, 1.15, 22.3, 0.95, 2.75, 0.16], [B, 1.5, 1.35, 22.4, 0.8, 2.3, 0.16], [B, -0.4, 1.9, 22.4, 0.8, 2.5]];
-const PALM = C.at(14.9, -1.55, 0), BOUGHS = [[0, 1.15, 25.9], [1.25, 1.2, 26.1], [2.5, 1.15, 26.25], [3.75, 1.2, 26.0], [5, 1.15, 26.05], [0.6, 0.55, 26.9], [3.2, 0.5, 27]];
+const PALM = C.at(14.9, -1.55, 0), BOUGHS = [[0, 1.15, 25.25], [1.25, 1.2, 25.45], [2.5, 1.15, 25.6], [3.75, 1.2, 25.35], [5, 1.15, 25.4], [0.6, 0.55, 26.25], [3.2, 0.5, 26.35]];
 function garden(m) {
-  const over = thicket(m, { at: [-1902, 1838], base: 22, heights: THICKET, foot: 23.2, wild: (x) => (x < -1898.5 ? 0.25 : -0.12) }); roseHeads(m, over, EYE, BLOOMS);
+  const over = thicket(m, { at: [-1902, 1838], base: 22, heights: THICKET, foot: 23.2, wild: (x) => (x < -1898.5 ? 0.25 : -0.12) });
   for (const [i, [g, u, o, y, r, h, flowers]] of SHRUBS.entries()) { const [x, , z] = g.at(u, o, 0); leafMound(m, [x, z, y], r, h, { looks: i < 2 || i > 4 ? undefined : BRIER, flowers, seed: i + 1 }); }
-  boulderWall(m, MAP, OLD_WALL.map(([x, z, y]) => [x, z, y, y + 0.85]), { looks: [0x8d8472, 0x9c917c, 0x7e7565, 0xa89c84].map((c) => of('concrete', c)), wide: 0.55, size: 0.38, seed: 3, round: true });
-  forkedTrunk(m, [PALM[0], PALM[2]], 21.6, 24.3, BOUGHS); telegraphPole(m, [-1900.6, 1847.9], 22.4, 31);
+  const round = SHRUBS.map(([g, u, o, y, r, h]) => { const [x, , z] = g.at(u, o, 0); return (a, b) => { const d = Math.hypot(a - x, b - z) / r; return d < 1 ? y + h * Math.sqrt(1 - d * d) : -Infinity; }; }); roseHeads(m, (x, z) => Math.max(over(x, z), ...round.map((q) => q(x, z))), EYE, BLOOMS);
+  boulderWall(m, MAP, OLD_WALL.map(([x, z, y]) => [x, z, y, y + 0.85]), { looks: [0x7d7566, 0x8a806e, 0x70685b, 0x958a76].map((c) => of('concrete', c)), wide: 0.55, size: 0.38, seed: 3, round: true });
+  forkedTrunk(m, [PALM[0], PALM[2]], 21.6, 23.95, BOUGHS); telegraphPole(m, [-1900.6, 1847.9], 22.4, 31);
 }
-const BLOOMS = [[-1898.7, 24.08, 1841.02, 0.07], [-1898.02, 24.24, 1841.23, 0.063], [-1897.09, 24.33, 1841.56, 0.064], [-1897.2, 24.35, 1841.49, 0.067], [-1898.74, 23.84, 1841.33, 0.064], [-1899.14, 23.69, 1841.19, 0.053], [-1898.03, 24.09, 1841.42, 0.063], [-1895.18, 24.12, 1842.43, 0.064], [-1894.64, 24.15, 1842.54, 0.062], [-1895.12, 23.93, 1842.65, 0.07], [-1893.75, 24.26, 1842.66, 0.059], [-1893.69, 24.19, 1842.78, 0.062], [-1893.48, 23.99, 1843.07, 0.067], [-1894.81, 23.81, 1842.87, 0.051], [-1896.73, 23.96, 1842.12, 0.064], [-1898.6, 24.11, 1841.08, 0.054], [-1898.41, 24.1, 1841.2, 0.069], [-1898.23, 23.85, 1841.59, 0.064], [-1898.19, 23.76, 1841.73, 0.068]]; // x, y, z and how large
+const BLOOMS = [[0.534, -0.154, -0.832], [0.63, -0.126, -0.766], [0.678, -0.187, -0.71], [0.705, -0.206, -0.679], [0.763, -0.177, -0.621], [0.828, -0.154, -0.539], [0.82, -0.152, -0.551], [0.717, -0.247, -0.652], [0.673, -0.274, -0.687], [0.661, -0.294, -0.691], [0.772, -0.199, -0.604], [0.916, -0.154, -0.37], [0.929, -0.143, -0.341], [0.922, -0.174, -0.346], [0.945, -0.123, -0.305], [0.947, -0.129, -0.293], [0.954, -0.146, -0.261], [0.932, -0.183, -0.314], [0.864, -0.197, -0.463], [0.716, -0.202, -0.669], [0.736, -0.201, -0.647], [0.766, -0.239, -0.597], [0.775, -0.251, -0.58]], EYE = [-1903.74, 25.56, 1845.88]; // which way each white flower lies from where P1094 was taken
 
-export const AGNES_MIDDLE_TOWN = { 234332495: built(house, lean, lane, (m) => grow(m, 'agnesnewlane')), 234332490: built(tall, wing, garden, (m) => grow(m, 'agnesmiddletown')) };
+export const AGNES_MIDDLE_TOWN = { 234332495: built(house, lean, lane, (m) => grow(m, 'agnesnewlane')), 234332490: built(tall, wing, garden, (m) => grow(m, 'agnesmiddletown')), 883614014: built(shed) };

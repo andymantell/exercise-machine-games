@@ -50,6 +50,7 @@ export function mat(m, f, [u0, u1], from, to, land, { lip = () => 0, rough = 1, 
 // Leaf colours of a thicket: brier (a rose gone wild, some of it bronze), bush (brambles and ivy, plain green), and the dark inside.
 export const BRIER = [0x4c662c, 0x5f7c36, 0x3a5224, 0x72904a, 0x5c6a30, 0x88994c, 0x6b5a34].map((c) => of('render', c));
 export const BUSHY = [0x3f5f2c, 0x527838, 0x2f4a22, 0x678c42, 0x466a30].map((c) => of('render', c));
+const AFAR = [0x3a5228, 0x445e2f, 0x34491f].map((c) => of('render', c)); // what the leaves come to, seen from further off
 const INSIDE = of('render', 0x26351a);
 const OVER_ALL = new Frame(0, 0, 1, 0);
 const slow = (x, z, s) => { const n = (p, q) => chance(Math.floor(p) * 1.7 + Math.floor(q) * 9.1 + s), a = x - Math.floor(x), b = z - Math.floor(z), e = a * a * (3 - 2 * a), g = b * b * (3 - 2 * b); return (n(x, z) * (1 - e) + n(x + 1, z) * e) * (1 - g) + (n(x, z + 1) * (1 - e) + n(x + 1, z + 1) * e) * g; }; // 0 to 1, changing slowly from place to place
@@ -63,7 +64,7 @@ export function thicket(m, { at: [X, Z], cell = 0.5, base, heights, foot, wild =
   for (let j = -1; j < heights.length; j++) for (let i = -1; i < heights[0].length; i++) {
     const c = [[i, j], [i + 1, j], [i + 1, j + 1], [i, j + 1]], h = c.map(([a, b]) => v(a, b)), all = h.filter(Boolean); if (!all.length) continue;
     const low = Math.min(Math.min(...all) / 100 + base - 0.3, foot), p = c.map(([a, b], k) => { const x = X + a * cell, z = Z + b * cell; return [x, z, h[k] ? base + h[k] / 100 + lumpy(x, z) : low]; }), sink = fine ? 0.16 : 0.02;
-    for (const t of [[0, 1, 2], [0, 2, 3]]) m.flat(f, t.map((k) => [p[k][0], p[k][1], p[k][2] - sink]), [0, 0, 1], fine ? INSIDE : bush[(i * 3 + j + 4) % 3]); if (!fine) continue;
+    for (const t of [[0, 1, 2], [0, 2, 3]]) m.flat(f, t.map((k) => [p[k][0], p[k][1], p[k][2] - sink]), [0, 0, 1], fine ? INSIDE : AFAR[(i * 3 + j + 4) % 3]); if (!fine) continue;
     const place = (a, b) => [0, 1, 2].map((k) => (p[0][k] * (1 - a) + p[1][k] * a) * (1 - b) + (p[3][k] * (1 - a) + p[2][k] * a) * b), gx = (p[1][2] + p[2][2] - p[0][2] - p[3][2]) / 2 / cell, gz = (p[3][2] + p[2][2] - p[0][2] - p[1][2]) / 2 / cell, slope = Math.hypot(1, gx, gz), N = [-gx / slope, -gz / slope, 1 / slope];
     for (let k = 0; k < cell * cell * (near ? leaves : leaves / 15) * Math.min(3, slope); k++) {
       const s = i * 131 + j * 977 + k * 1.37, q = place(chance(s), chance(s * 1.9 + 3)), e = chance(s * 2.7) * 0.2 - 0.08, rose = slow(q[0] * 0.8, q[1] * 0.8, 21) + wild(q[0], q[1]) > 0.5, set = rose ? brier : bush;
@@ -81,7 +82,7 @@ const CREAMY = of('render', 0xd8d3ae);
 // One round shrub of the thicket's leaves standing by itself, foot at y, r across from its middle and h high. flowers: how many of its leaves are small cream flowers, 0 to 1.
 export function leafMound(m, [x, z, y], r, h, { looks = BUSHY, flowers = 0, flower = CREAMY, seed = 1 } = {}) {
   if (m.level < 0.5) return; const near = m.level > 2, fine = m.level > 1, f = OVER_ALL, e = fine ? 0.84 : 1, n = fine ? 8 : 6, at = (a, b, k = 1) => { const R = r * (1 + 0.16 * Math.sin(a * 3 + seed) + 0.08 * Math.sin(a * 7)) * k; return [x + Math.cos(a) * Math.cos(b) ** 0.6 * R, z + Math.sin(a) * Math.cos(b) ** 0.6 * R, y + Math.sin(b) * h * k]; };
-  for (let i = 0; i < n; i++) for (let j = 0; j < 3; j++) { const [a, b] = [i, i + 1].map((q) => (q / n) * 6.28318), [c, d] = [j, j + 1].map((q) => (q / 3) * 1.5); m.flat(f, [at(a, c, e), at(b, c, e), at(b, d, e), at(a, d, e)], [Math.cos(a + 0.4), Math.sin(a + 0.4), 0.3 + j * 0.5], fine ? INSIDE : looks[seed % 3]); }
+  for (let i = 0; i < n; i++) for (let j = 0; j < 3; j++) { const [a, b] = [i, i + 1].map((q) => (q / n) * 6.28318), [c, d] = [j, j + 1].map((q) => (q / 3) * 1.5); m.flat(f, [at(a, c, e), at(b, c, e), at(b, d, e), at(a, d, e)], [Math.cos(a + 0.4), Math.sin(a + 0.4), 0.3 + j * 0.5], fine ? INSIDE : AFAR[seed % 3]); }
   if (fine) for (let i = 0; i < r * (r + h) * (near ? 2600 : 170); i++) { const s = seed * 313 + i * 1.37, a = chance(s) * 6.28318, b = Math.asin(chance(s * 1.9 + 2)), bloom = chance(s * 9.1) < flowers; oval(m, f, at(a, b, 0.86 + 0.24 * chance(s * 2.7)), [Math.cos(a) * Math.cos(b) + chance(s * 3.1) - 0.5, Math.sin(a) * Math.cos(b) + chance(s * 4.3) - 0.5, Math.sin(b) + 0.3], (near ? (bloom ? 0.035 : 0.06) : 0.18) * (0.65 + 0.7 * chance(s * 5.9)), bloom ? flower : looks[Math.floor(chance(s * 6.7) * looks.length)], 0.6 + 0.6 * chance(s * 7.3), s, false, true); }
 }
 
@@ -91,7 +92,7 @@ const PETAL_HEART = of('render', 0xefe8c8);
 export function roseHeads(m, over, eye, rays, { petal = PETAL, heart = PETAL_HEART, size = 0.055 } = {}) {
   if (m.level < 3) return;
   for (const [i, d] of rays.entries()) {
-    const at = (t) => eye.map((v, n) => v + d[n] * t); let t = 1.5; while (t < 22 && at(t)[1] > over(at(t)[0], at(t)[2]) + 0.13) t += 0.03; if (t >= 22) continue; const [x, y, z] = at(t), r = size * (0.85 + 0.35 * chance(i * 3.3));
+    const at = (t) => eye.map((v, n) => v + d[n] * t); let t = 1.5; while (t < 22 && at(t)[1] > over(at(t)[0], at(t)[2]) + 0.17) t += 0.03; if (t >= 22) continue; const [x, y, z] = at(t), r = size * (0.85 + 0.35 * chance(i * 3.3));
     for (let k = 0; k < 9; k++) { const a = k * 2.4 + i, e = k < 5 ? 0.5 : 0.15; oval(m, OVER_ALL, [x + Math.cos(a) * 0.012, z + Math.sin(a) * 0.012, y], [Math.cos(a) * e - 0.5 * d[0], Math.sin(a) * e - 0.5 * d[2], 0.75], r, k > 6 ? heart : petal, 1, i * 11 + k, true); }
   }
 }
