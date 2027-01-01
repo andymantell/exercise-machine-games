@@ -1,8 +1,8 @@
 // The Foredeck, Silver Street, Hugh Town, as it was about 2010 (P219): a clothes shop in a row of old granite houses, everything painted dark green. Left to right from the street: the lower house with the door, the
 // blackboard and the hanging board (OpenStreetMap 992434215), the shop's glass corner, the gabled house with two bow windows over the street (992434206) and the lower one up the hill (992434207).
 // One photograph, its camera solved with both houses' corners; depths and ridges by the laser survey. P1600 shows the same blinds from the far end.
-// Judged: the backs, which no photograph shows (plain walls), what stands in the windows but the coloured coats and bags, the words chalked on the blackboard. Left out: cars. The grey slate front at the
-// far left of P219 belongs to the curved building next door, and the flat-roofed block at the top of the row (992434211) is not done yet.
+// The backs from the air: the shop's rooflight (P1403, P24), the upper house's pale render with one small window (P1403). Judged: the rest of the backs, what stands in the windows but the coloured coats and bags, the words chalked on the blackboard. Left out: cars. The grey slate front at the
+// far left of P219 belongs to the curved building next door, the flat-roofed block at the top of the row is in silverstreettop.js.
 // Each frame: u along the front, left to right from the street, o out from it; heights are above mean sea level.
 import OWN from './own.gen.js';
 import { block } from '../kit.js';
@@ -12,7 +12,7 @@ import { built, gloss, hexes, of } from '../kit/basics.js';
 import { bentPipe, chalkedBoard, hoopedBlind, hungBoard, ovalSign } from '../kit/fittings.js';
 import { kerbedPavement } from '../kit/ground.js';
 import { gabledBlock, wallFace, wallFlank } from '../kit/walls.js';
-import { bowSash, shopGoods, stoneAndSlate } from '../kit/windows.js';
+import { bowSash, lightPane, shopGoods, stoneAndSlate } from '../kit/windows.js';
 
 const K = new Frame(291.628, -512.826, 0.774, 0.633), N = new Frame(285.1, -518.5, 6.4, 3.7), P = (f, u, o) => { const [x, , z] = f.at(u, o, 0); return [x, z]; };
 const [bx, bz] = P(K, 6.7, 0), [cx, cz] = P(K, 15.5, -0.25), B = new Frame(bx, bz, cx - bx, cz - bz), BL = 8.8;
@@ -31,6 +31,7 @@ function shop(m) {
   const fine = m.level > 1, near = m.level > 2, holes = [panes(0.15, 2.05, 4.0, 5.6, 6, 5), panes(3.65, 5.1, 4.05, 5.5, 5, 4), { u0: 2.9, u1: 3.6, y0: 3.66, y1: 5.55, style: 'door', leaf: 'farm', panes: [3, 4], paint: GREEN, frame: GREEN, deep: 0.14, step: false, lock: 'left', sill: false }];
   gabledBlock(m, K, { u0: 0, u1: A, ridge: [-3.04, 9.98], front: { o: 0, eave: [0.2, 7.97] }, back: { o: -7.0, eave: [-7.18, 7.9] }, over: [0.1, 0.02], foot: FOOT, cover: COVER, slates: SKIN, crest: CAPS, spout: GREY, seed: 3, walls: { front: { stone: TAN, holes }, back: { look: of('coursed', 0x857b6c) }, left: { stone: GABLE }, right: { look: of('coursed', 0x857b6c) } } });
   if (fine) for (const h of holes.slice(0, 2)) m.box(K, h.u0 - 0.06, h.u1 + 0.06, -0.05, 0.07, h.y0 - 0.1, h.y0, of('slate', 0x55585a), { under: true }); coats(m, K, -0.07, [[0.5, 5.45, 0.42, 0.75, 1], [0.95, 5.4, 0.4, 0.8, 4], [1.45, 5.45, 0.42, 0.7, 3], [4.0, 5.35, 0.4, 0.7, 0], [4.5, 5.35, 0.4, 0.75, 1]]); shopGoods(m, K, -0.065, { sill: [0.3, 1.95, 4.1, 0.35], seed: 5 }); shopGoods(m, K, -0.065, { sill: [3.75, 5.0, 4.13, 0.3], seed: 9 });
+  m.skylight(K, { u0: 1.38, u1: 2.02, mid: -3.04, ridge: 9.98, o: -7.18, y: 7.9, from: 0.72, to: 0.93 });
   // the gable's edge: a mortared line of slates, and green boards closing the eave (P219)
   const { mid, top } = { mid: -3.04, top: 9.98 }; for (const [o, y] of [[0.16, 7.99], [-7.14, 7.92]]) { const n = near ? 9 : 1; for (let i = 0; i < n; i++) { const a = i / n, b = (i + 1) / n - 0.004, q = (t) => [mid + (o - mid) * t, top + (y - top) * t]; const [p0, y0] = q(a), [p1, y1] = q(b); m.flat(K, [[-0.13, p0, y0 - 0.19], [-0.13, p1, y1 - 0.19], [-0.13, p1, y1 + 0.02], [-0.13, p0, y0 + 0.02]], [-1, 0, 0], of('slate', i % 3 ? 0x6d6a63 : 0x7d7a71)); } m.flat(K, [[-0.13, mid, top - 0.19], [0, mid, top - 0.19], [0, o, y - 0.19], [-0.13, o, y - 0.19]], [0, 0, -1], CAPS); }
   m.flat(K, [[-0.14, 0.24, 7.92], [-0.14, -0.45, 8.33], [-0.14, -0.45, 7.9], [-0.14, 0.2, 7.72]], [-1, 0, 0], GREEN); m.box(K, -0.13, A, 0.0, 0.17, 7.72, 7.86, GREEN, { under: true });
@@ -55,7 +56,7 @@ function corner(m) {
 // The lower house up the hill: two small windows under little slate roofs breaking the eave, two shop windows, a blue and white board of another business.
 function upper(m) {
   const fine = m.level > 1, holes = [panes(0.65, 1.9, 4.5, 5.85, 4, 4), panes(5.25, 6.5, 4.6, 5.95, 4, 4)], gaps = [[1.58, 2.42], [4.18, 4.92]];
-  gabledBlock(m, B, { u0: 0, u1: BL, ridge: [-2.7, 9.68], front: { o: 0, eave: [0.17, 7.6] }, back: { o: -5.5, eave: [-5.68, 7.5] }, over: [0, 0.08], gaps, foot: FOOT, cover: COVER, slates: { ...SKIN, grown: lichen({ ridge: 0.35, all: 0.14, seed: 8 }) }, crest: CAPS, spout: GREY, seed: 23, walls: { front: { stone: TAN, holes, sill: 7.02 }, back: { look: of('coursed', 0x857b6c) }, right: { stone: TAN } } });
+  gabledBlock(m, B, { u0: 0, u1: BL, ridge: [-2.7, 9.68], front: { o: 0, eave: [0.17, 7.6] }, back: { o: -5.5, eave: [-5.68, 7.5] }, over: [0, 0.08], gaps, foot: FOOT, cover: COVER, slates: { ...SKIN, grown: lichen({ ridge: 0.35, all: 0.14, seed: 8 }) }, crest: CAPS, spout: GREY, seed: 23, walls: { front: { stone: TAN, holes, sill: 7.02 }, back: { look: of('render', 0xc9c3b6), holes: [lightPane(7.2, 7.62, 5.35, 5.78, WHITE)] }, right: { stone: TAN } } });
   for (const [a, b] of gaps) m.dormer(B, 0.02, { u0: a + 0.07, u1: b - 0.07, y0: 7.04, y1: 7.82, style: { split: [0.5], grid: [1, 2] }, make: 'casement', paint: GREEN, frame: 0.05, ajar: false, sill: false, wide: 0.07, eave: 0.06, foot: 0.02, into: 0.9, look: GREEN, cheeks: of('slate', 0x55585a) });
   if (fine) for (const h of holes) stoneAndSlate(m, B, 0, h, 0.12); coats(m, B, -0.07, [[1.0, 5.7, 0.4, 0.7, 5], [1.5, 5.7, 0.4, 0.75, 0], [5.6, 5.8, 0.4, 0.7, 2], [6.1, 5.8, 0.4, 0.7, 4]]);
   for (const [a, b] of [[0.4, 2.2], [5.2, 6.8]]) hoopedBlind(m, B, { u0: a, u1: b, y0: 5.95, y1: 6.6, out: 0.55, words: ['foredeck blind', 0.1, 0.7] });

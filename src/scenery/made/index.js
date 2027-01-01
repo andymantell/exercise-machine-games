@@ -301,6 +301,7 @@ import { HALANGY_POINT } from './halangypoint.js';
 import { SPANISH_LEDGE } from './spanishledge.js';
 import { TOWN_HALL } from './townhall.js';
 import { FOREDECK } from './foredeck.js';
+import { SILVER_STREET_TOP } from './silverstreettop.js';
 import { GALLEY } from './galley.js';
 import { COUNCIL_OFFICES } from './counciloffices.js';
 import { COASTGUARDS } from './coastguards.js';
@@ -397,6 +398,7 @@ import { TERRACE_AND_GABLE } from './terraceandgable.js';
 import { GARRISON_GREY } from './garrisongrey.js';
 import { GARRISON_PINK } from './garrisonpink.js';
 import { GARRISON_WHITE } from './garrisonwhite.js';
+import { CREAM_GREY_GABLES } from './creamgreygables.js';
 import { OLD_TOWN_RED_ROW } from './oldtownredrow.js';
 
 // A line each, so that two branches adding a place do not clash (.gitattributes).
@@ -538,6 +540,7 @@ export const MADE = {
   ...SPANISH_LEDGE,
   ...TOWN_HALL,
   ...FOREDECK,
+  ...SILVER_STREET_TOP,
   ...GALLEY,
   ...COUNCIL_OFFICES,
   ...BELL_ROCK,
@@ -761,6 +764,7 @@ export const MADE = {
   ...GARRISON_GREY,
   ...GARRISON_PINK,
   ...GARRISON_WHITE,
+  ...CREAM_GREY_GABLES,
   ...OLD_TOWN_RED_ROW,
   ...WATCH_HOUSE,
   ...LIGHTHOUSE_COTTAGE,
