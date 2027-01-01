@@ -438,6 +438,22 @@ export function laidWall(m, g, { u0, u1, o = 0, y0, top }, w, s = 1, seed = 1) {
   for (const y of w.lines ?? []) m.box(g, u0, u1, o, o + 0.012, y, y + 0.025, w.drip ?? LINE, { under: true });
 }
 
+// A thick old wall of mortared rubble left standing roofless, both its faces built, its openings cut right through and its broken top of loose stones bedded flat (the Old Blockhouse, P375, P1592). u0..u1 along, o0..o1 across; foot: of the face at o1, back: of the one at o0; top: [u, y] from left to right; worn: the stones, as `laidWall` takes them; holes: { u0, u1, y0, y1 }, or with `blind: depth` only a recess in the face at o1; blocks: long stones [u0, u1, y0, y1] in that face; ends: whether the left and the right end are built; loose: how high the stones along its top stand.
+export function ruinWall(m, f, { u0, u1, o0, o1, foot, back = foot, top, holes = [], blocks = [], worn, block: dressed, ends = [true, true], loose = 0.13, seed = 1 }) {
+  const wide = o1 - o0, cut = (h, deep) => ({ style: null, sill: false, ...h, deep }), near = m.level > 2, line = lineAt(top);
+  laidWall(m, f, { u0, u1, o: o1, y0: foot, top }, { worn, block: dressed, blocks, holes: holes.map((h) => cut(h, h.blind ?? wide)) }, 1, seed);
+  laidWall(m, f.back(0, 0), { u0: -u1, u1: -u0, o: -o0, y0: back, top: top.map(([u, y]) => [-u, y]).reverse() }, { worn, holes: holes.filter((h) => !h.blind).map((h) => cut(h, 0.01)) }, -1, seed + 11);
+  if (near) for (const [a, b, p, q] of blocks) greatStone(m, f, a + 0.005, b - 0.005, p + 0.005, q - 0.005, o1 + 0.045, Math.min(0.5, wide), a * 7 + p, worn.tones);
+  for (const h of holes) if (h.blind) m.flat(f, [[h.u0, o1 - h.blind, h.y0], [h.u1, o1 - h.blind, h.y0], [h.u1, o1 - h.blind, h.y1], [h.u0, o1 - h.blind, h.y1]], [0, 1, 0], { ...worn.far, color: worn.far.color.map((v) => v * 0.45) });
+  ends.forEach((on, i) => { if (on) laidFlank(m, f, i ? u1 : u0, i ? 1 : -1, { o0, o1, y0: Math.min(foot, back), top: top.at(i ? -1 : 0)[1] }, { worn }, seed + 23 + i); });
+  for (let i = 1; i < top.length; i++) { const [a, p] = top[i - 1], [b, q] = top[i]; m.flat(f, [[a, o0, p], [b, o0, q], [b, o1, q], [a, o1, p]], [0, 0, 1], near ? worn.mortar : worn.far); }
+  if (m.level < 2) return;
+  for (let u = u0, i = 0; u < u1 - 0.08; i++) { // the stones that lie along it, one or two across
+    const long = Math.min(u1 - u, 0.24 + 0.34 * chance(i * 3.1 + seed)), mid = u + long / 2, y = line(mid), k = 0.35 + 0.3 * chance(i * 5.3 + seed), lean = (line(Math.min(u1, mid + 0.1)) - line(Math.max(u0, mid - 0.1))) / 0.2; u += long;
+    for (const [o, w] of near ? [[o0 + (wide * k) / 2, wide * k], [o1 - (wide * (1 - k)) / 2, wide * (1 - k)]] : [[(o0 + o1) / 2, wide]]) { const n = i * 7 + seed + o * 13, high = loose * (0.6 + 0.9 * chance(n)); boulder(m, f, mid, o, y + high * 0.3, [long * 1.06, w * 1.06, high + 0.05], 0.1 * (chance(n + 2) - 0.5), n, { tones: worn.tones, sides: [14, 8], square: 0.72, rough: 0.09, way: ([p, q, r]) => [p, q, r + p * Math.max(-1.2, Math.min(1.2, lean))] }); }
+  }
+}
+
 const BLACK = gloss(0x24262a, 'black');
 // A wall by `laidWall` that runs outward from o0 to o1 along u, seen from its `way` side; top (a height, or [[o, y], ...]), its openings and blocks give their places in o. w: as for `laidWall`.
 export function laidFlank(m, f, u, way, { o0, o1, y0, top }, w, seed = 1) { const { g, s } = outward(f, u, way), line = typeof top === 'number' ? [[o0, top], [o1, top]] : top; laidWall(m, g, { u0: Math.min(s * o0, s * o1), u1: Math.max(s * o0, s * o1), y0, top: line.map(([o, y]) => [s * o, y]).sort((p, q) => p[0] - q[0]) }, w, s, seed); }

@@ -5,7 +5,7 @@ import { chance } from '../kit.js';
 import { Frame, lin } from '../parts.js';
 import { LAYER } from '../textures.js';
 import { of, xz, inside } from './basics.js';
-import { frond, oval } from '../thicket.js';
+import { oval, frond } from '../thicket.js';
 import { noise } from '../hewn.js';
 
 // The plants of a place by its name in tools/scenery/own/: all of them close to, and from further off only those a metre or more across.
@@ -600,5 +600,24 @@ export function clippedMass(m, ring, land, { looks = CUT, body = CUT_BODY, many 
     const j = (i + 1) % n, a = ring[i], b = ring[j]; let out = [b[1] - a[1], a[0] - b[0]]; const l = Math.hypot(...out), s = Math.sign(out[0] * (a[0] - mid[0]) + out[1] * (a[1] - mid[1])); out = [(out[0] / l) * s, (out[1] / l) * s, 0.15];
     m.flat(f, [foot[i], foot[j], head[j], head[i]], out, solid); if (m.level < 2) continue; const low = Math.min(foot[i][2], foot[j][2]), high = Math.max(a[2], b[2]) - low, dark = (y) => 0.6 + 0.42 * Math.max(0, (y - low) / high);
     if (!open.includes(i)) { scatter(foot[i], foot[j], head[j], out, dark, i * 2); scatter(foot[i], head[j], head[i], out, dark, i * 2 + 1); } scatter([mid[0], mid[1], ring.reduce((q, p) => q + p[2], 0) / n - e], head[i], head[j], [0, 0, 1], () => 1.05, 50 + i);
+  }
+}
+
+const TRAIL_LEAF = [0x6f7a3e, 0x8a7440, 0x9a6a3c, 0x7f8448, 0x8f5a3a, 0x5f6a38].map((c) => of('render', c)), TRAIL_BLOOM = [0xd58bd0, 0xc873c4, 0xe3a6de, 0xbf66ba].map((c) => of('render', c)), TRAIL_EYE = of('render', 0xf4e6cc), TRAIL_UNDER = of('render', 0x5a4c2c);
+// Mesembryanthemum hanging down a wall in a thick curtain (Smugglers, P1306): stubby fleshy leaves going red and brown, and open flowers of many narrow petals in drifts over them. from, to: where it goes along u; top, foot, out: sums of u, its upper and lower edge and how far out its face stands at the foot (`top` stands at `o`); deep: how thick it is; bloom: how much of it is in flower, 0 to 1; looks, flowers: the colours.
+export function trailingBloom(m, f, { from, to, top, foot, o, out, deep = 0.16, bloom = 0.5, leaves = 7500, flowers = TRAIL_BLOOM, looks = TRAIL_LEAF, big = 0.0165, seed = 1 }) {
+  if (m.level < 0.5) return; const near = m.level > 2, N = near ? Math.ceil((to - from) / 0.035) : m.level > 1 ? Math.ceil((to - from) / 0.3) : Math.ceil((to - from) / 0.9), V = near ? 26 : m.level > 1 ? 4 : 2, whole = { whole: true };
+  const lump = (u, v) => deep * (0.5 + 0.35 * Math.sin(u * 13 + seed + 2.5 * Math.sin(v * 5 + seed)) * Math.cos(v * 9 + u * 3 + seed) + 0.25 * Math.sin(u * 31 + v * 9 + seed) * Math.sin(v * 23 + u * 7)), at = (u, v) => { const w = Math.min(1, Math.max(0, v)), y = top(u) + (foot(u) - top(u)) * w, e = Math.min(1, (u - from) / 0.12, (to - u) / 0.12); return [u, o(u) + (out(u) - o(u)) * w ** 1.3 + (lump(u, w) + deep * 0.3) * Math.max(0, e) * Math.sin(Math.min(1, w * 6) * 1.5708) - 0.02 - 0.3 * (1 - Math.max(0, e)) ** 2, y + 0.07 * Math.min(1, w * 8) * (1 - w)]; }, tone = near ? TRAIL_UNDER : { ...looks[1], ...whole };
+  for (let i = 0; i < N; i++) for (let j = 0; j < V; j++) { const a = from + ((to - from) * i) / N, b = from + ((to - from) * (i + 1)) / N, p = at(a, j / V), q = at(b, j / V), r = at(b, (j + 1) / V), s = at(a, (j + 1) / V), look = near ? tone : chance(i * 3.1 + j * 7.7 + seed) < bloom * 0.7 ? { ...flowers[(i + j) % flowers.length], ...whole } : tone; m.flat(f, [s, r, q, p], [0, 1, 0.4], look); }
+  if (!near) return;
+  const area = (to - from) * 0.9, unit = (v) => { const r = Math.hypot(...v) || 1; return v.map((x) => x / r); }, normal = (u, v) => { const p = at(u, v), a = at(u + 0.02, v), b = at(u, v - 0.03), q = [a[0] - p[0], a[1] - p[1], a[2] - p[2]], r = [b[0] - p[0], b[1] - p[1], b[2] - p[2]], n = unit([q[1] * r[2] - q[2] * r[1], q[2] * r[0] - q[0] * r[2], q[0] * r[1] - q[1] * r[0]]); return n[1] < 0 ? n.map((x) => -x) : n; }, O = f.at(0, 0, 0), turn = (d) => { const p = f.at(d[0], d[1], d[2]); return [p[0] - O[0], p[1] - O[1], p[2] - O[2]]; };
+  for (let i = 0; i < area * leaves; i++) {
+    const c = (k) => chance(i * 2.71 + k * 11.3 + seed), u = from + 0.03 + (to - from - 0.06) * c(1), v = c(2), p = at(u, v), n = normal(u, v), d = unit([n[0] + 0.9 * (c(3) - 0.5), n[1] * 0.8, n[2] + 0.35 + 0.6 * (c(4) - 0.5)]), l = 0.028 + 0.022 * c(5), s = unit([d[1], -d[0], 0.01]), w = 0.006, e = (a, b) => f.at(p[0] + d[0] * a + s[0] * b, p[1] + d[1] * a + s[1] * b, p[2] + d[2] * a + s[2] * b), red = Math.sin(u * 5 + seed) * Math.cos(v * 6 + u) * 0.3 + c(6);
+    m.mesh.blade([e(0, -w), e(l * 0.7, -w * 1.3), e(l, 0), e(l * 0.7, w * 1.3), e(0, w)], turn(unit([n[0], n[1], n[2] + 0.5])), looks[Math.min(looks.length - 1, Math.floor(Math.max(0, Math.min(0.999, red)) * looks.length))], [0.6, 0.95, 1.15, 0.95, 0.6]);
+  }
+  for (let i = 0; i < area * 2400; i++) {
+    const c = (k) => chance(i * 3.37 + k * 7.9 + seed * 2), u = from + 0.03 + (to - from - 0.06) * c(1), v = c(2) * 0.97, drift = 0.5 + 0.5 * Math.sin(u * 6.3 + seed * 2 + 2 * Math.sin(v * 5)) * Math.cos(v * 5.5 + u * 2.3 + seed); if (c(3) > bloom * (0.25 + 1.5 * drift ** 1.5)) continue;
+    const g = at(u, v), n = unit(normal(u, v).map((x, k) => x + (c(4 + k) - 0.5) * 0.7 + (k === 2 ? 0.25 : 0))), s = unit([n[1], -n[0], 0.001]), t = [n[1] * s[2] - n[2] * s[1], n[2] * s[0] - n[0] * s[2], n[0] * s[1] - n[1] * s[0]], r = big * (0.75 + 0.5 * c(8)), w0 = c(9) * 6.28, e = (w, q, up) => f.at(...[0, 1, 2].map((k) => g[k] + (s[k] * Math.cos(w) + t[k] * Math.sin(w)) * q + n[k] * up)), look = flowers[Math.floor(c(10) * flowers.length)], W = turn(n), P = 12;
+    m.mesh.blade(Array.from({ length: P }, (_, j) => e(w0 + (j / P) * 6.2832, j % 2 ? r * 0.7 : r, 0.03)), W, look, Array.from({ length: P }, (_, j) => (j % 2 ? 0.75 : 1.1)), false); m.mesh.blade(Array.from({ length: 5 }, (_, j) => e((j / 5) * 6.2832, r * 0.27, 0.034)), W, TRAIL_EYE, null, false);
   }
 }
