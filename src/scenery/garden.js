@@ -290,6 +290,28 @@ const PLANTS = {
     for (let i = 0; i < n; i++) { const k = (i + 0.5) / n, h = foot + (size - foot) * k, r = R * Math.min(1, k * 9 + 0.35) * (1 - k) ** 0.42, a = i * 2.39996, c = Math.cos(a), s = Math.sin(a), l = (fine ? 0.07 : 0.2) * (0.7 + 0.6 * rand(seed + i)) * (1 - 0.5 * k), w = fine ? 0.02 : 0.07, X = x + c * r * 0.6 + lean[0] * h * k, Z = z + s * r * 0.6 + lean[1] * h * k; m.blade([[X - s * w, y + h, Z + c * w], [X + s * w, y + h, Z - c * w], [X + c * l, y + h + l * 0.45, Z + s * l]], unit(c, 0.4, s), looks[i % 4], [0.7, 0.7, 1.15]); }
     for (let i = 0; i < (fine ? 30 : 9); i++) { const q = rand(seed + i * 3); strap(m, x, y + foot * (0.3 + 0.9 * q), z, i * 2.4, { long: 0.42 + 0.3 * q, wide: fine ? 0.075 : 0.14, lean: 1.0, droop: 0.45, look: GREENS[i % 5] }); }
   },
+  // Alexanders in spring: ribbed green stalks that part, round yellow-green heads at every end, broad leaves low down (P1637, P631).
+  alexanders(m, x, y, z, size, seed, fine) {
+    const leaf = [0x5d7f35, 0x6f8f3c, 0x7f9a45, 0x527230].map(flat), stalk = flat(0x7d9450), head = [0xb4b44e, 0xa3a744, 0xc4c062].map(flat), n = fine ? 7 : 3;
+    for (let i = 0; i < n; i++) {
+      const q = rand(seed + i), a = i * 2.4 + q, c = Math.cos(a), s = Math.sin(a), r = size * (0.1 + 0.22 * q), h = size * (0.7 + 0.35 * rand(seed + i * 3)), mid = [x + c * r * 0.55, y + h * 0.6, z + s * r * 0.55]; m.bar([x + c * 0.03, y - 0.05, z + s * 0.03], mid, 0.011, stalk, fine ? 5 : 3);
+      for (let k = 0; k < (fine ? 4 : 2); k++) { const b = a + k * 1.9, l = size * (0.16 + 0.12 * rand(seed + i + k * 7)), tip = [mid[0] + Math.cos(b) * l * 0.75, y + h * (0.86 + 0.14 * rand(seed + k * 5 + i)), mid[2] + Math.sin(b) * l * 0.75]; m.bar(mid, tip, 0.006, stalk, 3);
+        for (let j = 0, w = 0.016; j < (fine ? 16 : 3); j++) { const t = j * 2.4, e = (fine ? 0.055 : 0.03) * Math.sqrt((j + 0.5) / 16) * (size > 0.8 ? 1.2 : 1), X = tip[0] + Math.cos(t) * e, Z = tip[2] + Math.sin(t) * e, Y = tip[1] + 0.03 - e * e * 6, g = fine ? w : 0.06; m.blade([[X - g, Y, Z - g], [X + g, Y, Z - g], [X + g, Y, Z + g], [X - g, Y, Z + g]], [0, 1, 0], head[(i + j) % 3], [0.8, 1, 1, 0.8]); } }
+      for (let k = 0; k < (fine ? 9 : 3); k++) { const b = a + k * 2.1, o = size * (0.1 + 0.3 * rand(seed + i * 5 + k)), e = y + size * (0.08 + 0.5 * rand(seed + k * 3 + i * 7)), l = size * (fine ? 0.09 : 0.2), C = Math.cos(b), S = Math.sin(b), P = (u, v, w) => [x + C * (o + u * l) - S * v * l, e + w * l, z + S * (o + u * l) + C * v * l]; m.blade([P(-0.8, 0, -0.1), P(0, 0.62, 0.12), P(1, 0, -0.2), P(0, -0.62, 0.12)], [C * 0.3, 0.9, S * 0.3], leaf[(i + k) % 4], [0.65, 1, 0.9, 1]); if (fine && k % 2) m.bar([x + C * 0.03, y + size * 0.05, z + S * 0.03], P(-0.8, 0, -0.1), 0.004, stalk, 3); }
+    }
+  },
+  // A tree still bare, its many stems leaning from the wind and sheared level on top; the first leaves on a few twigs (the row by the keepers' house, P1086). From far off a few stems and a haze of twigs.
+  wintertree(m, x, y, z, size, seed, fine) {
+    const bark = [0x6b6157, 0x786d61, 0x5c5349].map(flat), bud = [0x6f7a3a, 0x838a48].map(flat), close = m.level > 2, deepest = close ? 6 : fine ? 5 : 2; let n = 0;
+    const limb = (p, d, l, r, deep) => {
+      const k = n++, q = p.map((v, i) => v + d[i] * l), tone = bark[k % 3];
+      if (fine && r > (close ? 0.013 : 0.03)) m.bar(p, q, r, tone, r > 0.05 ? 8 : 4); // the twigs, and all of it from far off, are flat slips
+      else { const w = fine ? Math.max(m.level > 2 ? 0.006 : 0.013, r) : Math.max(0.06, r * 0.8), h = Math.hypot(d[0], d[2]) || 1, a = [(-d[2] / h) * w, 0, (d[0] / h) * w], b = q.map((v, i) => v - a[i] * 0.6), c = q.map((v, i) => v + a[i] * 0.6); m.blade([p.map((v, i) => v - a[i]), p.map((v, i) => v + a[i]), c, b], [d[2] / h, 0.5, -d[0] / h], tone); if (!fine) m.blade([[p[0] - w, p[1], p[2]], [p[0] + w, p[1], p[2]], [q[0] + w * 0.6, q[1], q[2]], [q[0] - w * 0.6, q[1], q[2]]], [0.3, 0.5, 0.8], tone); }
+      if (!deep) { if (fine && k % 5 === 0) { const w = 0.022; m.blade([[q[0] - w, q[1], q[2]], [q[0], q[1] + w * 1.6, q[2] + w], [q[0] + w, q[1], q[2]], [q[0], q[1] - w, q[2] - w]], [0, 1, 0], bud[k % 2]); } return; }
+      for (let i = 0, c = fine && !(close && deep === deepest) ? 3 : 2; i < c; i++) { const a = 6.283 * (i / c + rand(seed + k * 1.7 + i)), t = 0.26 + 0.34 * rand(seed + k * 2.9 + i), v = [d[0] + Math.cos(a) * t + 0.05, d[1] + (q[1] - y > size * 0.9 ? -0.12 : 0.1), d[2] + Math.sin(a) * t], h = Math.hypot(...v); limb(q, v.map((e) => e / h), l * (fine ? 0.66 : 0.72) * (0.8 + 0.4 * rand(seed + k * 5.1 + i)), r * 0.62, deep - 1); }
+    };
+    const stems = 2 + Math.floor(rand(seed) * 1.99), r = 0.016 * size; for (let i = 0; i < stems; i++) { const a = i * 2.3 + seed, t = 0.12 + 0.2 * rand(seed + i * 3), v = [Math.cos(a) * t, 1, Math.sin(a) * t], h = Math.hypot(...v); limb([x + 0.12 * Math.cos(a), y - 0.2, z + 0.12 * Math.sin(a)], v.map((e) => e / h), size * (close ? 0.4 : fine ? 0.42 : 0.44), r, deepest); }
+  },
   // An old clump of tree echiums out of flower: many leaning stems from one root, each a dark green brush to its tip (P1290).
   echiumclump(m, x, y, z, size, seed, fine) {
     const looks = [0x4c5d3a, 0x5c6e46, 0x3f4f31, 0x6b7a54].map(flat), n = fine ? 17 : 7;

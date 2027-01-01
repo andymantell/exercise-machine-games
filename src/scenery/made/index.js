@@ -68,6 +68,9 @@ import { RED_ROOFS } from './redroofs.js';
 import { SEA_GARDEN } from './seagarden.js';
 import { SEA_GARDEN_SLATE } from './seagardenslate.js';
 import { LIFEBOAT_STATION } from './lifeboatstation.js';
+import { AGNES_LIGHT } from './agneslight.js'; // w347556590 has no row either: landmarks.js draws it
+import { KEEPERS_HOUSE } from './keepershouse.js';
+import { LIGHT_GATE } from './lightgate.js';
 import { ST_AGNES_CHURCH } from './stagneschurch.js'; // w234155614 has no row in buildings.json: landmarks.js draws it
 import { DAYMARK } from './daymark.js'; // w391275278, the same
 import { PAR_BEACH } from './parbeach.js';
@@ -134,6 +137,9 @@ export const MADE = {
   ...SEA_GARDEN,
   ...SEA_GARDEN_SLATE,
   ...ST_AGNES_CHURCH,
+  ...AGNES_LIGHT,
+  ...KEEPERS_HOUSE,
+  ...LIGHT_GATE,
   ...DAYMARK,
   ...LIFEBOAT_STATION,
   ...AGNES_HIGHER_TOWN,
