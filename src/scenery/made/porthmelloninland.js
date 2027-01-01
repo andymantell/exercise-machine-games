@@ -7,7 +7,7 @@ import { corrugated } from '../kit.js';
 import { Frame } from '../parts.js';
 import { built, gloss, of, outward } from '../kit/basics.js';
 import { boardCrate, laidUpBoat, pallets, tarpaulin } from '../kit/quayside.js';
-import { milkyStrip, paleRuns } from '../kit/roofs.js';
+import { clearSheets, paleRuns } from '../kit/roofs.js';
 import { minibus, smallCar } from '../kit/vehicles.js';
 import { boardedBarn, pentBlock, railDoor, sheetGable } from '../kit/walls.js';
 import { casement } from '../kit/windows.js';
@@ -23,7 +23,7 @@ const G = new Frame(910.09, -657.23, -0.6457, -0.7636), L = new Frame(910.09, -6
 function green(m) {
   const wall = clad(0x5f646e), back = { ...wall }; boardedBarn(m, L, { u0: 0.3, u1: 18.3, ridge: [7.31, 10.08], front: { o: 14.72, eave: [14.98, 8.42] }, back: { o: 0.26, eave: [0, 8.34] }, foot: 1.5, cover: { sheet: GREEN, waves: BIG }, verge: STEEL, cap: sheet(0x6f7a70), inside: NIGHT, over: 0.2, seed: 3, walls: { front: wall, back, right: wall, left: { open: true } } });
   // the front: a wall of blocks with a door and two small windows, the loft open over it between posts, sheets in the gable's head
-  const o = -0.3, pane = (a, b) => casement(a, b, 4.35, 4.95, { split: [] }, { paint: gloss(0xa6abb0, 'grey'), deep: 0.06, frame: 0.05 }); m.wall(G, { u0: 0.26, u1: 14.72, o, y0: 1.5, top: [[0.26, LOFT], [14.72, LOFT]], look: BLOCK, holes: m.level > 0.5 ? [{ u0: 0.7, u1: 1.65, y0: 2.6, y1: 5.0, style: 'door', leaf: 'plain', paint: gloss(0x23272f, 'black'), frame: gloss(0x3a3f47, 'grey'), sill: false, step: false, deep: 0.08 }, pane(10.2, 10.8), pane(11.6, 12.5)] : [] });
+  const o = -0.3, pane = (a, b) => casement(a, b, 4.35, 4.95, { split: [] }, { paint: gloss(0xa6abb0, 'grey'), deep: 0.06, frame: 0.05 }); m.wall(G, { u0: 0.26, u1: 14.72, o, y0: 1.5, top: [[0.26, LOFT], [14.72, LOFT]], look: BLOCK, holes: m.level > 0.5 ? [{ u0: 0.7, u1: 1.65, y0: 2.6, y1: 5.0, style: 'door', leaf: 'boards', paint: gloss(0x23272f, 'black'), frame: gloss(0x3a3f47, 'grey'), sill: false, step: false, deep: 0.08 }, pane(10.2, 10.8), pane(11.6, 12.5)] : [] });
   sheetGable(m, G, { o: o + 0.01, y0: 8.02, top: [[0.26, 8.24], [7.31, 9.95], [14.72, 8.33]] }, STEEL, { pitch: 0.2, deep: 0.03, streaks: 0.12, seed: 5 });
   m.box(L, 0.34, 6, 0.4, 14.6, LOFT - 0.14, LOFT - 0.01, of('boards', 0x4c463e), { back: true }); if (m.level < 1) return;
   m.box(G, 0.26, 14.72, o - 0.02, o + 0.07, 7.9, 8.1, STEEL, { under: true }); for (const u of [0.26, 5.1, 9.9, 14.5]) m.box(G, u, u + 0.2, o - 0.16, o + 0.05, LOFT, 7.95, sheet(0x8d9299), { back: true });
@@ -57,7 +57,7 @@ function white(m) {
 const D = new Frame(953.81, -675.65, -0.2321, -0.9727), SLATY = sheet(0x5a5d6e), DIM = sheet(0xa9ada6), CREAM = of('render', 0xcbbdb2);
 function dark(m) {
   const wall = clad(0x5c5965), near = (o) => 7.86 + ((o + 4.76) * (6.94 - 7.86)) / 4.76, far = (o) => 7.86 - ((-4.76 - o) * (7.86 - 6.92)) / 4.37; boardedBarn(m, D, { u0: 0.22, u1: 17.7, ridge: [-4.76, 7.86], front: { o: -0.24, eave: [0, 6.94] }, back: { o: -8.9, eave: [-9.13, 6.92] }, foot: 2.2, cover: { sheet: SLATY, waves: BIG }, verge: sheet(0x4b4c58), cap: SLATY, over: 0.2, seed: 11, walls: { front: wall, back: wall, left: wall, right: wall } });
-  for (const u of [1.5, 5.65, 10.4, 14.4]) { milkyStrip(m, D, { u0: u, u1: u + 0.85, top: [-4.55, near(-4.55)], foot: [-2.35, near(-2.35)], look: DIM, pitch: 0.2, lift: 0.06 }); milkyStrip(m, D, { u0: u, u1: u + 0.85, top: [-4.98, far(-4.98)], foot: [-7.4, far(-7.4)], look: DIM, pitch: 0.2, lift: 0.06 }); }
+  const at = [1.5, 5.65, 10.4, 14.4].map((u) => [u, u + 0.85]), clear = { at, look: DIM, waves: BIG }; clearSheets(m, D, { ...clear, top: [-4.55, near(-4.55)], foot: [-2.35, near(-2.35)] }); clearSheets(m, D, { ...clear, top: [-4.98, far(-4.98)], foot: [-7.4, far(-7.4)], seed: 6 });
   endDoor(m, D, 17.7, 1, -6.7, -2.5, 3.2, 6.0, { look: sheet(0x65626e), way: 0, seed: 5 });
   // a cream store with a blue edge at the south end, and a low wing towards the fields
   const cream = { look: CREAM }; pentBlock(m, D, { u0: -3.0, u1: 0.22, high: [-6.5, 5.85], low: [-1.3, 5.65], foot: 2.2, walls: { front: cream, back: cream, left: cream }, over: [0.1, 0, 0.1, 0.1], lay: lay(sheet(0xb5b3a2), 3), cover: sheet(0xb5b3a2), verge: gloss(0x5b76b4, 'blue', 120), deep: 0.26, seed: 8 });
@@ -73,7 +73,7 @@ function yard(m) {
 const S = new Frame(914.07, -612.71, -0.7951, -0.6065), MAUVE = sheet(0x7d7a82), CLEAR = sheet(0xdcdde0);
 function long(m) {
   const wall = clad(0x56525d), y = (o) => 7.97 + ((o + 4.92) * (6.97 - 7.97)) / 4.92; boardedBarn(m, S, { u0: 0.22, u1: 22.1, ridge: [-4.92, 7.97], front: { o: -0.24, eave: [0, 6.97] }, back: { o: -9.68, eave: [-9.9, 6.95] }, foot: 1.6, cover: { sheet: MAUVE, waves: { ...BIG, pitch: 0.15 } }, verge: sheet(0x5b5862), cap: sheet(0x85827f), over: 0.2, seed: 15, walls: { front: wall, back: wall, left: wall, right: wall } });
-  for (const [a, b] of [[14.1, 15.22], [18.2, 19.38]]) milkyStrip(m, S, { u0: a, u1: b, top: [-3.3, y(-3.3)], foot: [-0.55, y(-0.55)], look: CLEAR, pitch: 0.15, lift: 0.06 });
+  clearSheets(m, S, { at: [[14.1, 15.22], [18.2, 19.38]], top: [-3.3, y(-3.3)], foot: [-0.55, y(-0.55)], look: CLEAR, waves: { ...BIG, pitch: 0.15 } });
   paleRuns(m, S, { top: [-4.85, 7.98], foot: [0, 6.97], from: 0, lift: 0.06, u0: 0.4, u1: 21.8, to: 1.6, many: 120, look: of('concrete', 0x8d7c6a), seed: 4 }); // lichen along the crest
   endDoor(m, S, 22.1, 1, -7.2, -2.7, 2.3, 5.9, { look: sheet(0x625e69), way: 0, seed: 9 });
   const store = { look: sheet(0x5b5862) }; pentBlock(m, S, { u0: -4.5, u1: 0.22, high: [-0.3, 4.2], low: [-2.5, 4.0], foot: 1.5, walls: { front: store, back: store, left: store }, over: [0.1, 0, 0.1, 0.12], lay: lay(MAUVE, 2), cover: MAUVE, verge: sheet(0x5b5862), seed: 7 });

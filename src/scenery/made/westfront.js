@@ -6,9 +6,9 @@ import { LAYER } from '../textures.js';
 import { chirgwin, nextDoor } from './chirgwin.js';
 import { STREET, pentland } from './pentland.js';
 import { SANDPIPER } from './sandpiper.js';
-import { between as side } from '../kit/basics.js';
-import { downpipe as drain } from '../kit/fittings.js';
-import { evenWindows as guess, flatBlock as block, plainHouse as house, greatCourses as courses, tideStain as stain } from '../kit/walls.js';
+import { between as side, gloss, hexes, of } from '../kit/basics.js';
+import { downpipe as drain, hungBoard } from '../kit/fittings.js';
+import { evenWindows as guess, flatBlock as block, plainHouse as house, greatCourses as courses, tideStain as stain, hungSlates, laidWall } from '../kit/walls.js';
 import { freeWall as wallTop } from '../kit/yardwalls.js';
 import { lettering } from '../kit/lettering.js';
 import { standingTender as tender } from '../kit/furniture.js';
@@ -24,6 +24,7 @@ export { freeWall as wallTop } from '../kit/yardwalls.js';
 const STONE = { layer: LAYER.squared, color: lin(0xc4b7a3) }, REAR = { layer: LAYER.squared, color: lin(0xbcb1a2) }, COURSED = { layer: LAYER.squared, color: lin(0xccbda2) }, BLOCKS = { layer: LAYER.concrete, color: lin(0xc6b9a2) };
 const RENDER = { layer: LAYER.render, color: lin(0xc0b39f) }, WHITE = WALLS.white, SLATES = { layer: LAYER.slate, color: lin(0x75797b) }, OLD = { layer: LAYER.slate, color: lin(0x6a655c) };
 const FELT = { layer: LAYER.concrete, color: lin(0x8b8c88) }, FRAME = { layer: LAYER.render, color: lin(0x8f8b80) }, DOORS = { layer: LAYER.boards, color: lin(0x77766e) }, DARK = { layer: LAYER.render, color: lin(0x23262a) }, BRICK = { layer: LAYER.render, color: lin(0x96695a) }, PATH = { layer: LAYER.concrete, color: lin(0xa39a8b) }, GREEN = { layer: LAYER.boards, color: lin(0x24463c) };
+const HUNG_BLUE = [[0x6f7780, 0.35], [0x626a73, 0.25], [0x7c848c, 0.2], [0x565d66, 0.12], [0x8a7a66, 0.05], [0x75604c, 0.03]].map(([c, n]) => [lin(c), n]);
 const SASH = 'tall', PANES = { split: [0.5], vent: [0.5, 0.5], grid: [2, 2] }, TRIPLE = { split: [0.27, 0.73], vent: [0.8, 0, 0.8] };
 
 
@@ -34,25 +35,76 @@ export const WET = { layer: LAYER.squared, color: lin(0x9d917d) }; // the foot o
 
 
 
+// The Mermaid from the road (P108, P184, P1190, solved together): its gable and the front of the wing are one flush wall of old rubble, 16.1 m long, the gable's windows each of its own size, two of them under black boards.
+const RUBBLE = { worn: { tones: hexes([0x95836c, 0x877866, 0x9f8e79, 0x7b6e5f, 0xa69580, 0x8e7a64, 0x817463, 0x98866f, 0x87705a]), mortar: of('concrete', 0x94846d), far: STONE, fit: true, high: [0.2, 0.4], long: [0.4, 1.15], slips: 0.3, joint: 0.016, out: 0.012, grow: 0.008, moss: 0.05, pale: 0.14, cell: 0.09 } };
+const BLACK = gloss(0x1b1c1e, 'black'), SEABLUE = gloss(0x1668b8), NAVY = gloss(0x111c44), GILT = gloss(0xc9a868), PAPER = gloss(0xeef0f2), SLATE_SILL = of('slate', 0x555b60), PLANKS = of('boards', 0x3a3532);
+const bare = (u0, u1, y0, y1, split, more) => ({ u0, u1, y0, y1, style: { split }, make: 'casement', frame: 0.07, deep: 0.16, sill: false, ajar: false, ...more }), OPEN = (u0, u1, y0, y1, deep = 0.3) => ({ u0, u1, y0, y1, style: null, sill: false, deep });
+const GABLE = (half) => [bare(2.63, 5.0, 12.68, 13.68, [0.72], { style: { split: [0.72], vent: [0, 0.5] } }), bare(2.68, 4.9, 9.5, 10.84, [0.64], { style: { split: [0.64], vent: [0, 0.38] } }), bare(3.1, 4.07, 6.0, 7.45, []), OPEN(3.1, 4.46, 2.6, 5.42)].map((h) => ({ ...h, u0: h.u0 - half, u1: h.u1 - half }));
+// Its long side by the lane: two narrow windows near the corner (P1190); those beyond the Pier House's gable are judged.
+const SIDE = (l) => [bare(2.76, 3.4, 9.08, 10.8, [], { style: { split: [], vent: [0.3] } }), bare(2.8, 3.42, 5.68, 7.34, [], { style: { split: [], vent: [0.3] } }), ...guess(l, 4.4, 1.5, [0.4, 3.4, 6.2]).filter((w) => w.u0 > 5)].map((w) => ({ ...w, u0: w.u0 - l, u1: w.u1 - l }));
+// A blue board with a gold line round it and white words, [[name, foot over y0, capitals' height, width], ...].
+function blueBoard(m, f, u0, u1, y0, y1, words) {
+  m.box(f, u0, u1, 0.03, 0.09, y0, y1, NAVY, { under: true }); if (m.level < 2) return; m.box(f, u0 + 0.045, u1 - 0.045, 0.09, 0.102, y0 + 0.045, y1 - 0.045, GILT, { under: true }); m.box(f, u0 + 0.055, u1 - 0.055, 0.102, 0.114, y0 + 0.055, y1 - 0.055, SEABLUE, { under: true });
+  for (const [name, y, high, wide] of words) lettering(m, f, name, { mid: (u0 + u1) / 2, o: 0.124, y: y0 + y, high, wide, look: PAPER });
+}
+// The hanging sign: a mermaid sitting over an anchor, black and gold on blue.
+function mermaidSign(m, g, mid, y0, W, H) {
+  const P = (pts, look, o) => m.flat(g, pts.map(([x, y]) => [mid + ((x - 577) / 1025) * W, o, y0 + (1 - (y - 330) / 1235) * H]), [0, 1, 0], look), R = (a, b, c, d, look, o) => P([[a, d], [b, d], [b, c], [a, c]], look, o);
+  R(122, 1052, 372, 1518, GILT, 0); R(134, 1040, 384, 1506, SEABLUE, 0.008); lettering(m, g, 'the mermaid', { mid: mid + 0.02, o: 0.02, y: y0 + H * 0.105, high: H * 0.062, wide: W * 0.72, look: PAPER });
+  for (const q of [[[330, 1030], [385, 830], [440, 800], [520, 800], [450, 945], [385, 1040]], [[450, 945], [520, 800], [700, 925], [680, 985], [600, 1012], [530, 995]], [[345, 1040], [250, 1060], [212, 1150], [222, 1275], [345, 1190]], [[350, 1040], [440, 1075], [520, 1160], [530, 1280], [365, 1220]], [[905, 870], [932, 878], [882, 1140], [858, 1140]], [[790, 1060], [830, 1040], [880, 1140], [870, 1180], [820, 1140]], [[870, 1180], [870, 1140], [930, 1090], [955, 1110], [920, 1165]]]) P(q, BLACK, 0.016);
+  for (const q of [[[600, 600], [680, 600], [712, 700], [694, 925], [585, 895], [575, 760]], [[690, 760], [714, 790], [728, 975], [775, 1000], [705, 1000]], [[560, 985], [480, 970], [490, 1000], [585, 990]], [[560, 510], [610, 500], [635, 560], [600, 602], [570, 575]], [[905, 830], [925, 820], [940, 835], [934, 862], [908, 858]], [[242, 1180], [330, 1060], [336, 1068], [252, 1186]], [[372, 1062], [500, 1200], [492, 1206], [366, 1070]]]) P(q, GILT, 0.024);
+  for (const q of [[[528, 520], [580, 462], [650, 468], [690, 540], [640, 560], [600, 498]], [[640, 540], [690, 540], [698, 660], [670, 700], [645, 620]], [[528, 520], [562, 505], [600, 640], [625, 800], [565, 790], [515, 740], [548, 620]]]) P(q, BLACK, 0.032);
+}
+function roadSide(m, { f, long }, half) {
+  const fine = m.level > 1, sill = 6.78, foot = 7.11, head = 8.06, top = 8.37, lights = [[0.06, 0.92], [1.9, 2.98], [4.25, 5.35], [6.62, 7.76]], small = [bare(1.62, 2.55, 4.36, 5.5, [0.25, 0.5, 0.75]), bare(4.05, 4.8, 4.42, 5.55, [1 / 3, 2 / 3])], door = OPEN(7.2, 8.62, 2.6, 5.62);
+  laidWall(m, f, { u0: 0, u1: long, y0: 1.2, top: [[0, sill], [long, sill]] }, { ...RUBBLE, holes: [...small, door] }, 1, 3);
+  const gaps = [0, ...lights.flat(), long]; for (let i = 0; i < gaps.length; i += 2) if (gaps[i + 1] - gaps[i] > 0.05) laidWall(m, f, { u0: gaps[i], u1: gaps[i + 1], y0: sill, top: [[gaps[i], foot + 0.03], [gaps[i + 1], foot + 0.03]] }, RUBBLE, 1, 20 + i);
+  // above the stone slates lean back a little to a black board and gutter; the four windows stand upright behind them, between white cheeks
+  const lean = (y) => 0.05 - 0.085 * Math.max(0, y - foot), w = Object.assign(Object.create(Object.getPrototypeOf(f)), f, { at: (u, o, y) => f.at(u, o + lean(y), y) }), hang = { size: [0.27, 0.24], uneven: 0.15, hung: SLATES, tones: HUNG_BLUE };
+  if (m.level > 0.5) { for (let i = 0; i < gaps.length; i += 2) if (gaps[i + 1] - gaps[i] > 0.05) hungSlates(m, w, { ...hang, u0: gaps[i], u1: gaps[i + 1], y0: foot, y1: head, holes: [], seed: 30 + i }); hungSlates(m, w, { ...hang, u0: 0, u1: long, y0: head, y1: top, holes: [], seed: 41 }); } else m.wall(f, { u0: 0, u1: long, o: 0.03, y0: foot, top: [[0, top], [long, top]], look: SLATES });
+  for (const [a, b] of lights) {
+    if (m.level <= 0.5) continue; m.window(f, -0.2, { ...bare(a, b, sill, head, []), paint: PAPER });
+    for (const [u, s] of [[a, 1], [b, -1]]) m.flat(f, [[u, -0.2, sill], [u, 0.03, sill], [u, 0.06, foot], [u, lean(head) + 0.05, head], [u, -0.2, head]], [s, 0, 0], PAPER);
+    m.box(f, a - 0.05, b + 0.05, -0.2, 0.09, sill - 0.06, sill, SLATE_SILL, { under: true }); m.box(f, a - 0.06, b + 0.06, -0.2, 0.17, head, head + 0.06, PAPER, { under: true });
+  }
+  m.box(f, -0.1, long, -0.15, 0.12, top, 8.55, BLACK, { under: true }); m.box(f, -0.1, long, -0.3, -0.02, 8.5, 8.84, BLACK, { under: true }); m.box(f, -0.14, long, 0.13, 0.25, 8.54, 8.66, BLACK, { under: true });
+  if (fine) { const p = (a, b, look) => m.mesh.bar(f.at(...a), f.at(...b), 0.045, look, 8); p([-0.06, 0.18, 8.55], [-0.02, 0.1, 8.2], BLACK); p([-0.02, 0.1, 8.2], [0.0, 0.08, 7.0], BLACK); p([0, 0.08, 7.0], [0.02, 0.08, 1.8], gloss(0x8d9296, 'grey')); } // black above, grey below
+  for (const h of small) m.box(f, h.u0 - 0.07, h.u1 + 0.07, -0.1, 0.07, h.y0 - 0.07, h.y0, SLATE_SILL, { under: true });
+  // the Slip Inn's door and its boards
+  m.box(f, door.u0, door.u1, -0.3, -0.24, 2.6, door.y1, NAVY, { back: true }); m.box(f, door.u0 - 0.12, door.u1 + 0.16, -0.02, 0.05, door.y1, door.y1 + 0.32, of('concrete', 0x9a8468), { under: true }); m.box(f, door.u0, door.u1, -0.25, 0.03, 2.6, 3.62, STONE);
+  if (fine) for (const u of [door.u0 + 0.12, door.u0 + 0.78]) for (const y of [4.55, 5.0]) m.box(f, u, u + 0.52, -0.24, -0.232, y, y + 0.4, gloss(0x5d7280, 'grey'), { under: true });
+  blueBoard(m, f, 7.12, 8.5, 5.98, 6.54, [['mermaid welcome to', 0.33, 0.1, 0.62], ['slip inn bar', 0.13, 0.14, 1.05]]);
+  for (const [u, names] of [[6.17, [['mermaid real ales', 0.72], ['mermaid great food', 0.43], ['mermaid families', 0.2], ['mermaid welcome', 0.1]]], [8.78, [['mermaid functions', 0.72], ['mermaid dog friendly', 0.43], ['mermaid disabled', 0.2], ['mermaid access', 0.1]]]]) blueBoard(m, f, u, u + 0.84, 4.58, 5.74, [['mermaid welcome to', 1.0, 0.055, 0.3], ['mermaid the mermaid', 0.9, 0.065, 0.5], ...names.map(([n, y]) => [n, y, 0.07, undefined])]);
+  // the gable, in the same plane
+  const mid = f.at(long + half, 0.05, 0), G = new Frame(mid[0], mid[2], ...f.t), holes = GABLE(half), L = half * 2;
+  laidWall(m, G, { u0: -half, u1: half + 0.05, y0: 2.6, top: [[-half, 12.7], [0, 15.5], [half + 0.05, 12.7]] }, { ...RUBBLE, holes }, 1, 9);
+  for (const [a, b, y] of [[2.2, 5.25, 13.72], [2.15, 5.28, 10.88]]) m.box(G, a - half, b - half, 0, 0.13, y, y + 0.2, BLACK, { under: true });
+  for (const h of holes.slice(0, 3)) m.box(G, h.u0 - 0.06, h.u1 + 0.06, -0.12, 0.08, h.y0 - 0.07, h.y0, SLATE_SILL, { under: true });
+  m.box(G, 3.1 - half, 4.46 - half, -0.26, -0.2, 2.6, 5.42, PLANKS, { back: true }); m.box(G, 3.0 - half, 4.6 - half, 0, 0.03, 5.42, 5.72, of('concrete', 0x9a8468), { under: true }); // the cellar door
+  if (fine) { for (let u = 3.22; u < 4.4; u += 0.14) m.box(G, u - half, u - half + 0.008, -0.2, -0.195, 2.7, 5.4, BLACK); m.box(G, 2.25 - half, 2.75 - half, 0, 0.14, 4.92, 5.3, BLACK, { under: true }); m.mesh.bar(G.at(6.2 - half, 0.03, 9.2), G.at(6.2 - half, 0.03, 6.5), 0.012, BLACK, 4); m.mesh.bar(G.at(6.2 - half, 0.03, 8.15), G.at(L - half, 0.03, 8.3), 0.014, BLACK, 4); }
+  hungBoard(m, G, 6.95 - half, { o0: 0.2, o1: 1.15, y0: 8.26, y1: 9.42, thick: 0.07, face: NAVY, edge: NAVY, draw: (q, mid) => mermaidSign(m, q, mid, 8.26, 0.95, 1.16), arm: 9.56, iron: of('boards', 0x3a2f2a) });
+  if (fine) { m.mesh.bar(G.at(6.95 - half, 0.02, 8.3), G.at(6.95 - half, 0.02, 9.9), 0.022, of('boards', 0x4a3227), 5); m.mesh.bar(G.at(6.95 - half, 0.02, 9.9), G.at(6.95 - half, 0.95, 9.58), 0.014, BLACK, 4); for (const y of [8.6, 9.1]) m.mesh.bar(G.at(6.95 - half, 0.02, y), G.at(6.95 - half, 0.22, y), 0.022, of('boards', 0x4a3227), 5); m.box(G, 6.8 - half, 7.1 - half, 0.2, 0.9, 9.66, 9.72, BLACK, { under: true }); }
+}
+
 // The Mermaid: the tall old house end on to the quay, a flat-topped wing hung with slates that looks over the beach, and a low stone room beside it.
 function mermaid(m) {
-  const S = [157, -701.6], N = [149.4, -711.8], half = 3.9, d = side(S, N), n = d.f.n, mid = (p) => [p[0] - n[0] * half, p[1] - n[1] * half];
+  const S = [156.24, -701.28], N = [148.53, -711.37], half = 3.7, d = side(S, N), n = d.f.n, mid = (p) => [p[0] - n[0] * half, p[1] - n[1] * half];
   const { f, long } = house(m, mid(N), mid(S), half, {
-    y0: 2.6, eave: 12.85, ridge: 15.4, look: STONE, verge: 0.05, back: (l) => guess(l, 4.4, 1.5, [0.4, 3.4, 6.2]).map((w) => ({ ...w, u0: w.u0 - l, u1: w.u1 - l })),
-    ends: [[], [-1.9, 1].flatMap((u) => [{ u0: u, u1: u + 1, y0: 7.4, y1: 8.9, style: SASH }, { u0: u, u1: u + 1, y0: 10.3, y1: 11.7, style: SASH }, { u0: u, u1: u + 1.1, y0: 4.3, y1: 5.9, style: SASH }])],
+    y0: 2.6, eave: 12.7, ridge: 15.5, look: STONE, verge: 0.05, back: SIDE,
+    ends: [[], GABLE(half)],
   });
   const at = (a, b) => [long - b, long - a], [d0, d1] = at(2.7, 8.7), o = half - 0.75; // the long dormer of two wide windows, felted black
   m.wall(f, { u0: d0, u1: d1, o, y0: 12.8, top: [[d0, 14.35], [d1, 14.35]], look: DARK, holes: [{ u0: d1 - 2.95, u1: d1 - 0.25, y0: 13.2, y1: 14.15, style: TRIPLE, sill: false, deep: 0.06 }, { u0: d0 + 0.25, u1: d0 + 2.55, y0: 13.2, y1: 14.15, style: TRIPLE, sill: false, deep: 0.06 }] });
   for (const [w, u] of [[-1, d0], [1, d1]]) m.flat(f, [[u, o, 13.2], [u, 0.8, 14.35], [u, o, 14.35]], [w, 0, 0], DARK);
   m.box(f, d0 - 0.12, d1 + 0.12, 0.7, o + 0.15, 14.33, 14.47, DARK, { under: true });
-  for (const u of [long - 0.7, long - 2.2]) m.skylight(f, { u0: u - 0.35, u1: u + 0.35, mid: 0, ridge: 15.4, o: half, y: 12.85, from: 0.55, to: 0.8 });
+  for (const u of [long - 0.7, long - 2.2]) m.skylight(f, { u0: u - 0.35, u1: u + 0.35, mid: 0, ridge: 15.5, o: half, y: 12.7, from: 0.55, to: 0.8 });
   m.chimney(f, { u: 0.35, o: 0, y0: 14.5, y1: 16.1, l: 1.1, w: 0.6, look: STONE });
   const b0 = long - 5.1, b1 = long - 0.2; // the board with its name, under the eaves towards the quay
   for (const [c, y0, y1] of [[0, 11.12, 11.98], [0.17, 10.95, 12.15]]) m.box(f, b0 + c, b1 - c, half, half + 0.08, y0, y1, LOOK.black, { under: true }); // its corners cut square
   lettering(m, f, 'mermaid inn', { mid: (b0 + b1) / 2, o: half + 0.09, y: 11.64, high: 0.35, wide: 3.75 }); lettering(m, f, 'mermaid bar', { mid: (b0 + b1) / 2, o: half + 0.09, y: 11.18, high: 0.24, wide: 3.55, look: { layer: LAYER.render, color: lin(0xb4b3b2) } });
 
   // The wing. Its stone goes up to the floor; above that it is hung with slates, under a black fascia.
-  const E = [169.3, -714.6], C = [165.5, -720.3], W = [155.5, -717.2], foot = 0.4, floor = 7.1, top = 8.5, e = side(E, C), q = side(C, W);
+  const E = [169.3, -714.6], C = [165.5, -720.3], W = [155.43, -716.68], foot = 0.4, floor = 7.1, top = 8.5, e = side(E, C), q = side(C, W);
   const big = e.far(1.68, 4.82, 6.05, 8.45, { split: [0.25, 0.5, 0.75], vent: [0.37, 0.37, 0.37, 0.37] }, { sill: false, deep: 0.1 }), low = e.far(1.66, 4.82, 4.0, 5.3, 4, { deep: 0.1 });
   const lift = (s, holes, u0 = 0, u1 = s.long, y0 = foot) => { m.wall(s.f, { u0, u1, y0, top: [[u0, floor], [u1, floor]], look: STONE, holes: holes.filter((h) => h.y0 < floor).map((h) => ({ ...h, y1: Math.min(h.y1, floor) })).filter((h) => h.y1 < floor) }); };
   lift(e, [low]); // cut round the tall window by hand, as it goes through both
@@ -65,7 +117,8 @@ function mermaid(m) {
   lift(q, [q.far(0.5, 1.5, 3.4, 5.3, 'one', { sill: false }), q.far(4.1, 5.3, 4, 5.3, { split: [0.25, 0.5, 0.75] }), q.far(7.2, 8.4, 4, 5.3, { split: [0.25, 0.5, 0.75] })].map((h) => ({ ...h, u0: q.long - h.u1, u1: q.long - h.u0 })));
   hung(q, [0.9, 3.9, 7.4].map((u) => q.far(q.long - u - 1.0, q.long - u, 7.15, 8.2, 2)));
   drain(m, e.f, e.long - 6.55, 0.05, 2.7, 8.4); drain(m, q.f, q.long - 9.9 + 9.7, 0.05, 6.7, 8.4);
-  const y = side(W, N); m.wall(y.f, { u0: 0, u1: y.long, y0: 2.4, top: [[0, 8.8], [y.long, 8.8]], look: STONE, holes: guess(y.long, 4.6, 1.3, [0, 2.7], 2) });
+  roadSide(m, side(W, N), half);
+  { const b = f.back(0, -half - 0.05); laidWall(m, b, { u0: -long - 0.05, u1: 0, y0: 2.6, top: [[-long - 0.05, 12.7], [0, 12.7]] }, { ...RUBBLE, holes: SIDE(long) }, 1, 50); drain(m, b, 1.85 - long, 0, 3.4, 12.5, BLACK); }
   const I = [162.4, -711.6], K = [161.4, -706.4], lid = new Frame(0, 0, 1, 0), y1 = side(I, E), y2 = side(K, I), y3 = side(S, K); // round its yard
   for (const [s, look] of [[y1, STONE], [y2, STONE], [y3, STONE]]) { m.wall(s.f, { u0: 0, u1: s.long, y0: 3, top: [[0, 8.6], [s.long, 8.6]], look, holes: s === y2 ? [] : guess(s.long, 5.4, 1.2, [0], 2) }); m.box(s.f, 0, s.long, 0, 0.12, 8.5, 8.8, LOOK.black, { under: true }); }
   m.box(y2.f, y2.long - 3.6, y2.long - 0.2, 0, 0.1, 6.9, 8.5, WHITE, { under: true }); // a white boarded screen
