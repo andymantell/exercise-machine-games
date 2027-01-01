@@ -4,9 +4,10 @@
 import { Frame, LOOK, WALLS, lin } from '../parts.js';
 import { LAYER } from '../textures.js';
 import { WET, put } from './westfront.js';
-import { between as side } from '../kit/basics.js';
+import { between as side, of } from '../kit/basics.js';
 import { downpipe as drain } from '../kit/fittings.js';
-import { evenWindows as guess, flatBlock as block, plainHouse as house } from '../kit/walls.js';
+import { evenWindows as guess, flatBlock as block, laidWall, plainHouse as house } from '../kit/walls.js';
+import { OLD } from './harbourwallstore.js';
 import { freeWall as wallTop } from '../kit/yardwalls.js';
 import { lettering } from '../kit/lettering.js';
 
@@ -69,13 +70,16 @@ function tall(m) {
   m.flat(f, [[0, -w, 3], [long, -w, 3], [long, -w, 6.95], [0, -w, 6.95]], [0, -1, 0], DUN);
   m.wall(f, { u0: 0, u1: long, o: w + 0.04, y0: 5.0, top: [[0, 6.9], [long, 6.9]], look: BAND }); m.box(f, -0.02, long + 0.02, w, w + 0.09, 6.84, 6.94, LOOK.coping, { under: true });
   for (const u of [5.95, 6.8, 14.6]) m.box(f, u - 0.17, u + 0.17, w, w + 0.055, 6.2, 6.5, SHADE);
-  m.wall(f, { u0: -0.2, u1: long + 0.2, o: w + 0.16, y0: foot, top: [[-0.2, 5.0], [long + 0.2, 5.0]], look: MIXED }); m.box(f, -0.2, long + 0.2, w, w + 0.2, 4.94, 5.06, LOOK.coping, { under: true });
-  m.flat(f, [[-0.2, w + 0.175, foot], [long + 0.2, w + 0.175, foot], [long + 0.2, w + 0.175, 2.3], [-0.2, w + 0.175, 2.5]], [0, 1, 0], WET); if (m.level > 1) m.box(f, 6.9, 7.25, w + 0.16, w + 0.3, foot, 4.95, WET);
-  for (const [q, s] of [[g, w + 0.16], [h, -w - 0.16]]) m.box(q, Math.min(0, -s), Math.max(0, -s) + (s > 0 ? 0 : 0.0), 0, 0.12, foot, 5.0, MIXED);
+  // the old sea wall under it, one wall with harbourwallstore.js's, with a doorway long since filled and a dark ledge along its head (P735)
+  const sea = { u0: -0.2, u1: long + 0.2, o: w + 0.16, y0: foot, top: [[-0.2, 5.0], [long + 0.2, 5.0]] }, d = long - 7.4;
+  if (m.level > 1) laidWall(m, f, sea, OLD, 1, 47); else m.wall(f, { ...sea, look: OLD.worn.far });
+  m.box(f, -0.2, long + 0.2, w, w + 0.2, 4.97, 5.06, { ...SHADE, whole: true }, { under: true }); if (m.level > 1) m.box(f, d, d + 1.05, w + 0.16, w + 0.2, 1.8, 4.3, of('render', 0x85817a));
+  m.flat(f, [[-0.2, w + 0.21, foot], [long + 0.2, w + 0.21, foot], [long + 0.2, w + 0.21, 2.3], [-0.2, w + 0.21, 2.5]], [0, 1, 0], of('coursed', 0x5c574e));
+  for (const [q, s] of [[g, w + 0.16], [h, -w - 0.16]]) m.box(q, Math.min(0, -s), Math.max(0, -s) + (s > 0 ? 0 : 0.0), 0, 0.12, foot, 5.0, OLD.worn.far);
   drain(m, f, 0.1, w, 1.5, 11.6); drain(m, f, long - 0.1, w, 5, 11.6);
   m.chimney(f, { u: 0.35, o: 0, y0: 13.6, y1: 15.1, l: 0.9, w: 0.6, look: MIXED, pots: 1 }); m.chimney(f, { u: long - 0.3, o: 0, y0: 13.6, y1: 15.3, l: 0.9, w: 0.6, look: MIXED, pots: 1 }); m.skylight(f, { u0: 6.6, u1: 7.3, mid: 0, ridge: 14.35, o: 3.9, y: 11.9, from: 0.35, to: 0.55 });
-  // the sea wall each way: to the boat shed, and round to the hotel's bar
-  for (const [p, q, y1, y2] of [[[252.6, -591], [244.2, -595.8], 4.5, 5.0], [[230.3, -604.6], [225, -608], 5.0, 5.0], [[225, -608], [214.9, -614.6], 4.9, 4.4]]) { const t = wallTop(m, p, q, foot - 0.4, y1, 0.5, MIXED, y2); m.flat(t.f, [[0, 0.265, foot - 0.4], [t.long, 0.265, foot - 0.4], [t.long, 0.265, 2.2], [0, 0.265, 2.4]], [0, 1, 0], WET); }
+  // the sea wall on to the boat shed; the other way it is harbourwallstore.js's
+  for (const [p, q, y1, y2] of [[[252.6, -591], [244.2, -595.8], 4.5, 5.0]]) { const t = wallTop(m, p, q, foot - 0.4, y1, 0.5, MIXED, y2); m.flat(t.f, [[0, 0.265, foot - 0.4], [t.long, 0.265, foot - 0.4], [t.long, 0.265, 2.2], [0, 0.265, 2.4]], [0, 1, 0], WET); }
   // the house behind it on the street, by rule from the survey
   const street = side([233.4, -573.4], [217.9, -588.2]);
   house(m, [218.9, -589.3], [234.4, -574.5], 3.7, { y0: 3.0, eave: 9.9, ridge: 12.8, look: WALLS.white, cover: GREYSLATE, front: (n) => guess(n, 4.2, 1.4, [0, 2.9]), back: (n) => guess(n, 4.2, 1.4, [0, 2.9]).map((v) => ({ ...v, u0: v.u0 - n, u1: v.u1 - n })) });
