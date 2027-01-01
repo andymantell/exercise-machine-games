@@ -292,3 +292,8 @@ export function castPanels(m, f, { u0, u1, o = 0, top, foot = 0.4, joints = [], 
     const edge = { layer: LAYER.concrete, color: base.map((v) => v * 0.55) }; for (const [u, k] of [[a, -1], [b, 1]]) m.flat(f, [[u, o, lo(u)], [u, o + out, lo(u)], [u, o + out, hi(u)], [u, o, hi(u)]], [k, 0, 0], edge); m.flat(f, [[a, o, lo(a)], [b, o, lo(b)], [b, o + out, lo(b)], [a, o + out, lo(a)]], [0, 0, -1], edge); m.flat(f, [[a, o, hi(a)], [b, o, hi(b)], [b, o + out, hi(b)], [a, o + out, hi(a)]], [0, 0, 1], { layer: LAYER.concrete, color: base });
   }
 }
+
+const STANDING = [0x7d7467, 0x6f675c, 0x877d70, 0x766a5a, 0x66615a].map((h) => of('concrete', h));
+// A rough stone set on end, `high` above the ground at y and `wide` at its foot.
+export function standingStone(m, f, u, o, y, high, wide, seed, tones = STANDING) { const [x, , z] = f.at(u, o, 0), n = m.level > 2 ? 11 : 6, k = m.level > 2 ? 7 : 3, look = tones[seed % tones.length], P = (i, j) => { const a = (i * 6.2832) / n, t = j / k, r = (wide / 2) * (1 - 0.35 * t ** 3) * (0.85 + 0.3 * chance(seed + (i % n) * 3.3 + Math.floor(j / 2) * 7)) * (j === k ? 0.45 : 1); return [x + Math.cos(a) * r * 1.15, y - 0.1 + (high + 0.1) * t, z + Math.sin(a) * r * 0.75]; }; if (m.level < 1) { m.box(f, u - wide / 2, u + wide / 2, o - wide / 3, o + wide / 3, y, y + high, look, { back: true }); return; }
+  for (let j = 0; j < k; j++) for (let i = 0; i < n; i++) m.mesh.poly([P(i + 1, j), P(i, j), P(i, j + 1), P(i + 1, j + 1)], { ...look, color: look.color.map((v) => v * (0.88 + 0.24 * chance(seed + i * 5 + j * 11))) }); m.mesh.poly(Array.from({ length: n }, (_, i) => P(n - i, k)), look); }

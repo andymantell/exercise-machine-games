@@ -1,9 +1,9 @@
 // Roofs: slopes of slates and tiles with their undersides, edges, hips and boards.
-import { block, chance, gutter, rolltiles, ridge } from '../kit.js';
+import { block, chance, gutter, rolltiles, ridge, PAINTS } from '../kit.js';
 import { lin, Frame } from '../parts.js';
 import { lichen, slated } from '../recipes.js';
 import { LAYER } from '../textures.js';
-import { between, edged, gloss, of, paint, xz } from './basics.js';
+import { between, edged, gloss, of, paint, xz, outward } from './basics.js';
 
 const BLACK = gloss(0x24262a, 'black');
 const SOFFIT = of('boards', 0x35332f);
@@ -80,6 +80,17 @@ export function tileSlope(m, f, { left, right, top: [o0, y0], foot: [o1, y1], ki
 
 // Slates with the grey-green and orange lichen the sea wind brings, as a cover for `roof`: their colour, the lichen's, how much of it.
 export const lichenSlate = (hex, patch, much) => { const a = lin(hex), b = lin(patch), at = ([x, , z]) => { const s = Math.max(0, Math.sin(x * 1.7 + z * 0.8) * Math.sin(z * 2.2 - x * 0.5) - 0.3) * much; return a.map((v, i) => v + (b[i] - v) * s); }; return { layer: LAYER.slate, color: a, stain: at }; };
+
+// A white domed rooflight on a kerb, over a flat roof whose top is at y.
+export function dome(m, f, u0, u1, o0, o1, y, { up = 0.16, rise = 0.16, kerb = of('render', 0xd9dad8), look = { ...PAINTS.white, color: lin(0xdfe6ea) } } = {}) {
+  if (m.level < 1) return; block(m, f, u0, u1, o0, o1, y - 0.03, y + up, kerb, { c: 0.01, back: true }); const n = m.level > 2 ? 8 : 2, h = (s, t) => y + up + rise * Math.min(1, 1.5 * Math.sin(Math.PI * s)) * Math.min(1, 1.5 * Math.sin(Math.PI * t)), P = (i, j) => [u0 + 0.03 + ((u1 - u0 - 0.06) * i) / n, o0 + 0.03 + ((o1 - o0 - 0.06) * j) / n, h(i / n, j / n)];
+  for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) { const s = (i + 0.5) / n - 0.5, t = (j + 0.5) / n - 0.5; m.flat(f, [P(i, j), P(i + 1, j), P(i + 1, j + 1), P(i, j + 1)], [s * 0.9, t * 0.9, 1], look); }
+}
+
+// A slope of slates down from a ridge that runs out (along o, at u) towards `w`, 1 or -1: top and foot are [how far from the ridge, y]; o0 and o1, its ends, may be sums of how far down it is, 0 to 1.
+export function crossSlope(m, f, u, w, top, foot, o0, o1, more) {
+  const { g, s } = outward(f, u, w), run = Math.hypot(foot[0] - top[0], foot[1] - top[1]), at = (e) => (v) => s * (typeof e === 'number' ? e : e(v / run)), [left, right] = s > 0 ? [at(o0), at(o1)] : [at(o1), at(o0)]; slateSlope(m, g, { top, foot, left, right, ...more }); return { g, s };
+}
 
 // A slope of flat concrete tiles, each course lying on the one below and showing its dark edge, lichen along the top (Santamana, P1486). P(u, k, h): the place at u, a share k down the slope, h over it; out, down: which way the slope and its edges face.
 export function lappedTiles(m, f, P, { out, down, u0: a, u1: b, courses: n, hex = 0xa39d95, edge = 0x45403c }) {
