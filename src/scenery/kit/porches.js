@@ -434,3 +434,12 @@ export function archedShelter(m, f, u0, u1, o, y, { r = 1.5, high = 1.6, tones =
       if (near) { m.flat(f, [[a, ...p], [a, ...q], [c, ...e], [c, ...v]], [-0.8, out[1], out[2]], look); m.flat(f, [[c, ...v], [c, ...e], [b, ...q], [b, ...p]], [0.8, out[1], out[2]], look); } else m.flat(f, [[a, ...p], [a, ...q], [b, ...q], [b, ...p]], out, look); } }
   for (let i = 0; i < n; i++) { const s = (i / n) * 3.1416, t = ((i + 1) / n) * 3.1416, w = (s + t) / 2, p = P(s, 0.985), q = P(t, 0.985); m.flat(f, [[u0, ...p], [u0, ...q], [u1, ...q], [u1, ...p]], [0, Math.cos(w), -Math.sin(w)], inside); }
 }
+
+// A door half of glass, looked right through like `clearLights` (the garden room on the west of Bryher, P38): panes between thin bars over one sunk panel with a letter slot, a handle at its left or, with `hand` 1, its right. u0..u1, y0..y1: the leaf with its frame; sill: where the glass begins; across, up: how many panes.
+export function clearDoor(m, f, o, { u0, u1, y0, y1, sill, across = 2, up = 4, paint = WHITE, hand = -1, slot = true }) {
+  const B = (a, b, c, d, p = -0.045, q = 0.005) => (m.level > 2 ? block(m, f, a, b, o + p, o + q, c, d, paint, { c: 0.005, back: true }) : m.box(f, a, b, o + p, o + q, c, d, paint, { back: true, under: true })), e = 0.05, a = u0 + e + 0.09, b = u1 - e - 0.09, t = y1 - e - 0.1;
+  if (m.level < 2) { m.wall(f, { u0, u1, o, y0, top: [[u0, y1], [u1, y1]], look: paint }); return; }
+  B(u0, u0 + e, y0, y1, -0.07, 0.015); B(u1 - e, u1, y0, y1, -0.07, 0.015); B(u0 + e, u1 - e, y1 - e, y1, -0.07, 0.015); B(u0 + e, a, y0, y1 - e); B(b, u1 - e, y0, y1 - e); B(a, b, t, y1 - e); B(a, b, sill - 0.1, sill); B(a, b, y0, y0 + 0.14); B(a, b, y0 + 0.14, sill - 0.1, -0.035, -0.008);
+  for (let i = 1; i < across; i++) { const u = a + ((b - a) * i) / across; B(u - 0.012, u + 0.012, sill, t, -0.03, 0); } for (let j = 1; j < up; j++) { const y = sill + ((t - sill) * j) / up; B(a, b, y - 0.012, y + 0.012, -0.03, 0); }
+  if (m.level < 3) return; const DIM = of('render', 0x2a2826), u = (hand < 0 ? u0 + e : u1 - e) - hand * 0.045; m.box(f, u - 0.012, u + 0.012, o + 0.005, o + 0.05, sill + 0.06, sill + 0.17, DIM, { under: true }); if (slot) m.box(f, (a + b) / 2 - 0.12, (a + b) / 2 + 0.12, o - 0.008, o + 0.012, sill - 0.17, sill - 0.12, DIM, { under: true });
+}

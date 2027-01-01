@@ -1,6 +1,6 @@
 // What is underfoot: paving, flags, brick.
 import LETTERS from '../made/letters.gen.js';
-import { chance, block, timber } from '../kit.js';
+import { boulder, chance, block, timber } from '../kit.js';
 import { Frame, lin } from '../parts.js';
 import { LAYER } from '../textures.js';
 import { edged, inside, of, gloss, tint } from './basics.js';
@@ -235,4 +235,11 @@ export function torSlab(m, f, outline, { o0, o1, thin = 0.18, lean = 0.2, round 
   const mid = f.at(C[0], (o0 + o1) / 2, C[1]); let out = 0; for (let t = 0; t < tri.length; t += 3) { const [a, b, c] = [0, 1, 2].map((j) => P[tri[t + j]]), g = face(a, b, c); out += g.reduce((w, v, j) => w + v * (a[j] - mid[j]), 0); } if (out < 0) for (let t = 0; t < tri.length; t += 3) [tri[t + 1], tri[t + 2]] = [tri[t + 2], tri[t + 1]];
   for (let t = 0; t < tri.length; t += 3) { const g = face(...[0, 1, 2].map((j) => P[tri[t + j]])); for (const j of [0, 1, 2]) { const q = key(tri[t + j]), s = sum.get(q) ?? [0, 0, 0]; sum.set(q, s.map((v, d) => v + g[d])); } }
   P.forEach((_, i) => { const g = sum.get(key(i)) ?? [0, 1, 0], z = Math.hypot(...g) || 1, h = g.map((v) => v / z); N.push(h); K[i] = K[i].map((v) => v * (0.8 + 0.2 * h[1])); }); m.mesh.patch(P, N, K, UV, tri, LAYER.concrete);
+}
+
+const SEA_WORN = [0xd9d5ca, 0xc9c4b8, 0xe2dfd6, 0xbdb7aa, 0xd2c9b6, 0xaba69b].map(lin);
+// Sea-worn cobbles lying on a beach or at the foot of a bank, close together where there are most (the white beach on the west of Bryher, P38). ring: [u, o] places round them; floor: (u, o) => the ground; many: to a square metre; size: [least, most] length; thin: (u, o) => how many of them stay there, 0 to 1.
+export function seaCobbles(m, f, ring, floor, { many = 4, size = [0.16, 0.5], tones = SEA_WORN, thin = () => 1, seed = 1 } = {}) {
+  if (m.level < 2) return; const us = ring.map((p) => p[0]), os = ring.map((p) => p[1]), U = Math.min(...us), O = Math.min(...os), W = Math.max(...us) - U, H = Math.max(...os) - O, n = Math.round(W * H * many * (m.level > 2 ? 1 : 0.35));
+  for (let i = 0; i < n; i++) { const q = (k) => chance(i * 1.37 + k * 11.3 + seed), u = U + W * q(1), o = O + H * q(2); if (!inside(ring, u, o) || q(3) > thin(u, o)) continue; const l = (size[0] + (size[1] - size[0]) * q(4) ** 2.2) * (m.level > 2 ? 1 : 1.5), h = l * (0.45 + 0.25 * q(5)); boulder(m, f, u, o, floor(u, o) + h * 0.22, [l, l * (0.65 + 0.3 * q(6)), h], q(7) * 3.14, seed + i * 1.9, { tones, sides: [8, 5], square: 0.15 + 0.3 * q(8), rough: 0.05 }); }
 }

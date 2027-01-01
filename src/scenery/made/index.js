@@ -6,6 +6,8 @@ import { AGNES_NEW_HOUSES } from './agnesnewhouses.js';
 import { OLD_LANE } from './oldlane.js';
 import { PERIGLIS_COTTAGE } from './perigliscottage.js';
 import { BULBSHOP } from './bulbshop.js';
+import { NETTED_BARN } from './nettedbarn.js';
+import { WESTERLY_HOUSE } from './westerlyhouse.js';
 import { COVEAN_COTTAGE } from './coveancottage.js';
 import { THE_BARN } from './thebarn.js';
 import { THE_LOOKOUT } from './thelookout.js';
@@ -483,4 +485,6 @@ export const MADE = {
   ...CONNEMARA_COTTAGE,
   ...MASONIC_HALL,
   ...LEMON_HALL,
+  ...NETTED_BARN,
+  ...WESTERLY_HOUSE,
 };
