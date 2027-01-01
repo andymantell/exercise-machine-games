@@ -187,6 +187,8 @@ import { MONAVEEN } from './monaveen.js';
 import { MERRICKTOWN } from './merricktown.js';
 import { ROSEVEAN } from './rosevean.js';
 import { GODOLPHIN } from './godolphin.js';
+import { BEHIND_MANSE } from './behindmanse.js';
+import { STRAND_BACK_HOUSE } from './strandbackhouse.js';
 import { METHODIST_MANSE } from './methodistmanse.js';
 import { PORTHCRESSA_ROW } from './porthcressarow.js';
 import { CLARENCE } from './clarence.js';
@@ -398,6 +400,8 @@ export const MADE = {
   ...MERRICKTOWN,
   ...ROSEVEAN,
   ...GODOLPHIN,
+  ...BEHIND_MANSE,
+  ...STRAND_BACK_HOUSE,
   ...METHODIST_MANSE,
   ...PORTHCRESSA_ROW,
   ...CLARENCE,
