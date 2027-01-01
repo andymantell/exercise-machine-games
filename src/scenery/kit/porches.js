@@ -273,9 +273,9 @@ export function slateHood(m, f, { u0, u1, out, foot, top, low, crest = top + 0.2
   if (!fine) { m.box(f, c0, c1, 0, 0.05, top - 0.02, crest, of('slate', 0x4f5054)); return; } const n = Math.round((c1 - c0) / 0.085); for (let i = 0; i < n; i++) { const a = c0 + ((c1 - c0) * i) / n, q = chance(seed + i * 1.7), t = of('slate', [0x55565b, 0x5f6065, 0x4a4b50][i % 3]); m.box(f, a + 0.003, a + (c1 - c0) / n - 0.003, -0.01, 0.045 + 0.02 * q, top - 0.02, crest - 0.03 * q, t); }
 }
 
+const OAK_VERANDAH = [0x8d7f70, 0x83766a, 0x988a7a, 0x7a6e62];
 // An open verandah of heavy oak (Island Fish): posts at each of `posts` along the line o, a beam over them whose underside is at y, a second beam on the wall at `back`, a brace from each post to the beam on both sides,
 // and rafters laid over the two, `every` so far, their ends standing `out` past the front and cut off slanting. floor: the posts' feet; thick: a post's width; bays: no brace into the bay after the post of these numbers.
-const OAK_VERANDAH = [0x8d7f70, 0x83766a, 0x988a7a, 0x7a6e62];
 export function oakVerandah(m, f, { posts, o, back = 0, y, floor, every = 0.66, out = 0.3, thick = 0.18, beam = 0.13, brace = 0.62, bays = [], tones = OAK_VERANDAH, seed = 1 }) {
   const a = posts[0] - thick / 2 - 0.12, b = posts[posts.length - 1] + thick / 2 + 0.12, near = m.level > 2, some = m.level > 0.5, wood = (way, k) => timber(f, tones[Math.floor(chance(seed + k * 3.7) * tones.length)], way, k * 0.31), all = { under: true, back: true }, h = thick / 2, t = some ? 0 : 0.05;
   posts.forEach((u, i) => { m.box(f, u - h - t, u + h + t, o - h - t, o + h + t, floor, y, wood('y', i), { back: true }); if (!some) return; m.box(f, u - h, u + h, back, back + 0.1, floor, y - 0.1, wood('y', i + 20)); if (m.level < 2) return;
