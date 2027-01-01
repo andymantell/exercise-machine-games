@@ -112,6 +112,7 @@ SIGNS = {
     "cliff": ("CLIFF", "tinos", 400, 1.0, 0.1, 0, 0.01),  # the same in a porch's gable, over the word `cottage` (P1225)
     "norrard": ("NORRARD", "tinos", 400, 1.0, 0.08, 0, 0),  # white on a slate beside the porch (P1265)
     "townshill": ("TOWNSHILL", "tinos", 400, 1.0, 0.1, 0, 0),  # white on the slate by its door (P1313)
+    "rowesfield": ("ROWESFIELD", "tinos", 400, 1.0, 0.08, 0, 0),  # pale on a slate by its west door, seen from the air
     "hill top": ("HILL TOP", "tinos", 400, 1.0, 0.1, 0, 0),  # cut in the oval board on its gate (P1253)
     "speros": ("Speros", "nothing-you-could-do", 400, 1.0, 0.0, 0, 0.045),  # white brush writing on a blue-grey board over the door (P456)
     "tearaway": ("TEARAWAY", "gelasio", "700-italic", 1.0, 0.05, 0, 0),  # a gig's bow (P456 shows its last letters)
@@ -251,6 +252,7 @@ SIGNS = {
     "jasmine": ("JASMINE", "tinos", 400, 0.92, 0.03, 0, 0.02),  # dark red on white by the door, a roman whose first letter is larger (P1476), as is the next
     "jasmine cottage": ("COTTAGE", "tinos", 400, 0.92, 0.03, 0, 0.02),
     "appletree": ("Appletree", "open-sans", 700, 1.0, 0.03, 0, 0),  # white on a small slate; its typeface is a guess, and a second, smaller line cannot be read (P1481)
+    "smugglers": ("SMUGGLERS", "tinos", 400, 1.0, 0.12, 0.0, 0.004),  # pale on a dark slate by its window (P1306)
     "smugglers ride": ("Smugglers Ride", "tinos", 400, 0.98, 0.03, 0.03, 0.006),  # white on slate at its corner (P1410, P1420)
     "turks the": ("The", "milonga", 400, 1.0, 0.0, 0, 0.03),  # white on the hanging sign, a pen letter whose capitals curl (P1647, P262), as are the next two
     "turks": ("Turks", "milonga", 400, 0.95, 0.0, 0, 0.032),

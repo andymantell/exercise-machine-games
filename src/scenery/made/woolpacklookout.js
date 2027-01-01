@@ -1,6 +1,6 @@
 // The lookout of the last war by Woolpack Battery on the Garrison, St Mary's (w991175214): a low room of concrete under a flat slab, half buried in turf, with an open slit all round its seaward side. And the corner of the battery's old wall beside it,
 // of great squared granite blocks, with the pillbox that was built into its top.
-// Read from P235 (2013, from the path to the east), solved with the laser survey within a pixel. Heights are metres over mean sea level. B runs along the lookout's east wall from its south end, o out to the east; C along the head of the battery's south wall from the west, o out of it.
+// Read from P235 (June 2026, from the path to the east), solved with the laser survey within a pixel. Heights are metres over mean sea level. B runs along the lookout's east wall from its south end, o out to the east; C along the head of the battery's south wall from the west, o out of it.
 // Seen: the lookout's east and north walls, its slab and the beam under it, the turf heaped against it and worn away at its corner; seven metres of the battery's wall with its ledge, the raised stones at its corner, the pillbox's east wall with its slit; every plant in the joints; the boulders; the thrift.
 // Judged: the lookout's seaward sides (their plan is the map's, that they stand open is seen through the slit), the two piers there; the battery's west wall and the top of its walls, which the survey gives; the pillbox from every other side.
 import { block } from '../kit.js';

@@ -104,7 +104,7 @@ export class Maker {
       const leaf = style === 'door' && (more.paint ?? kit.doorPaint(f, u0, y0));
       this.flat(f, quad, [0, 1, 0], { ...pane(PAINTED, leaf ? farDoor(more.leaf, leaf, frame) : (bar ? 10 : 0) + lights), color: (leaf || look).color }); return;
     }
-    this.flat(f, quad, [0, 1, 0], pane(PANE, style === 'door' ? 1 : 0));
+    this.flat(f, quad, [0, 1, 0], { ...pane(PANE, style === 'door' ? 1 : 0), ...(own && style.curtains === false && { face: [0.6, 1], uv: () => [0.3, 0] }) }); // without curtains here too where the near one has none
     const w = frame, t = o + 0.05, b = (a, c, y, z, q = t) => this.box(f, a, c, o, q, y, z, look, { under: y > y0 });
     b(u0, u1, y0, y0 + w); b(u0, u1, y1 - w, y1); b(u0, u0 + w, y0 + w, y1 - w); b(u1 - w, u1, y0 + w, y1 - w);
     const edges = [u0 + w * 0.5];
