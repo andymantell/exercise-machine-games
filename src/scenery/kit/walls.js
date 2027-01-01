@@ -5,7 +5,7 @@ import { Frame, lin, LOOK } from '../parts.js';
 import { granite, lichen, POINTING, slated } from '../recipes.js';
 import { LAYER } from '../textures.js';
 import { between, edged, flipped, gloss, hexes, lineAt, mirrored, of, outward, paint, tint, xz } from './basics.js';
-import { crossSlope, lichenSlate, slatePitch } from './roofs.js';
+import { crossSlope, lichenSlate, milkyStrip, rolledRidge, sheetVerge, slatePitch } from './roofs.js';
 import { boardTrim, ledgesAndHeads } from './windows.js';
 
 const BARE = hexes([0x8f8371, 0x7d7264, 0xa0917b, 0x857a6c, 0x9a8a72]);
@@ -687,6 +687,36 @@ export function railDoor(m, f, { u0, u1, y0, y1, o = 0, leaves = 2, way = 1, loo
   m.box(f, u0 - (way < 0 ? w : 0.1), u1 + (way > 0 ? w : 0.1), o, d + 0.07, y1 + 0.02, y1 + 0.14, rail, { under: true });
   for (let i = 0; i < leaves; i++) { const a = u0 + i * w, b = a + w - 0.02, q = d + (i % 2) * 0.03, e = 0.07; m.box(f, a, b, o, q, y0, y1, look, { under: true }); sheetGable(m, f, { o: q + 0.002, y0: y0 + e, top: [[a + e, y1 - e], [b - e, y1 - e]] }, look, { pitch, deep: 0.03, streaks: 0.1, seed: seed + i * 7 });
     for (const [p, r, h, k] of [[a, a + e, y0, y1], [b - e, b, y0, y1], [a + e, b - e, y0, y0 + e], [a + e, b - e, y1 - e, y1]]) m.box(f, p, r, q, q + 0.036, h, k, trim, { under: true }); }
+}
+
+const ESTATE_SHEET = of('concrete', 0x8b8884), ESTATE_LIGHT = gloss(0xd3d8d8, 'grey', 130), ESTATE_BOARD = of('boards', 0x5a5853);
+// A gabled shed under wavy cement sheets, as stand side by side on a working estate (Porthmellon, P84, P1154): its ridge runs along u at [o, y]. front, back: { o: its wall, eave: [o, y] }; foot: of the walls. walls: front, back, left and right (the gables), each either { sheet: a look, streaks, bands } for upright wavy sheets (bands: old ones of several colours side by side, [metres wide, colour], over and over from the left) or a wall as `laidWall` takes it, its holes in u or, on a gable, in o; left out where another building stands.
+// sheet: the roof's look, or { front, back }; lengths: the shares of the slope where one length of sheets laps the next; lights: clear sheets let into the roof, { side: 1 for the front or -1, u0, u1, from, to }, metres out from the ridge; caps: stretches of ridge in another look, [u0, u1, look]; over: how far the sheets stand out past each gable; golden: lichen up the verges, { left, right } from which share of the slope down; spout: gutters.
+export function sheetShed(m, f, { u0, u1, ridge: [om, ym], front, back, foot, walls = {}, sheet = ESTATE_SHEET, lengths = [0.52], waves = {}, lights = [], light = ESTATE_LIGHT, ridgeLook, caps = [], over = 0.16, golden = {}, verge = ESTATE_BOARD, spout = null, seed = 1 }) {
+  const fall = (S) => (ym - S.eave[1]) / Math.abs(S.eave[0] - om), head = (o) => ym - 0.07 - fall(o > om ? front : back) * Math.abs(o - om), a = u0 - over, b = u1 + over, pitch = 0.146, [F, B] = sheet.front ? [sheet.front, sheet.back] : [sheet, sheet], W = f.back(0, 0), fine = m.level > 1;
+  const wall = (g, s, place, w, k) => {
+    if (!w.sheet) { laidWall(m, g, place, w, s, seed + k); return; } const how = { streaks: w.streaks ?? 0.25, seed: seed + k }; if (!w.bands) { sheetGable(m, g, place, w.sheet, how); return; }
+    const at = lineAt(place.top), end = place.top.at(-1)[0]; let p = place.top[0][0]; for (let i = 0; p < end - 0.01; i++) { const [wide, color] = w.bands[i % w.bands.length], q = end - p - wide < 0.3 ? end : p + wide; sheetGable(m, g, { ...place, top: [[p, at(p)], ...place.top.filter(([u]) => u > p + 0.02 && u < q - 0.02), [q, at(q)]] }, { ...w.sheet, color: lin(color) }, how); p = q; }
+  };
+  if (walls.front) wall(f, 1, { u0, u1, o: front.o, y0: walls.front.foot ?? foot, top: [[u0, head(front.o)], [u1, head(front.o)]] }, walls.front, 1); if (walls.back) wall(W, -1, { u0: -u1, u1: -u0, o: -back.o, y0: walls.back.foot ?? foot, top: [[-u1, head(back.o)], [-u0, head(back.o)]] }, walls.back, 2);
+  for (const [u, way, w] of [[u0, -1, walls.left], [u1, 1, walls.right]]) if (w) { const { g, s } = outward(f, u, way), line = [back.o, om, front.o].map((o) => [s * o, head(o)]).sort((p, q) => p[0] - q[0]); wall(g, s, { u0: line[0][0], u1: line[2][0], y0: w.foot ?? foot, top: line }, w, 4 + way); }
+  for (const [S, look, k] of [[front, F, 1], [back, B, 2]]) {
+    const [e, v] = S.eave, way = Math.sign(e - om), at = (t, up = 0) => [om + (e - om) * t, ym + (v - ym) * t + up], cuts = fine ? [0, ...lengths, 1] : [0, 1];
+    for (let i = 1; i < cuts.length; i++) { const P = at(cuts[i - 1] - (i > 1 ? 0.02 : 0)), Q = at(cuts[i], i < cuts.length - 1 ? 0.022 : 0); corrugated(m, f, { u0: a, u1: b, o0: P[0], y0: P[1], o1: Q[0], y1: Q[1] }, look, { pitch, deep: 0.04, seed: seed + k * 3 + i * 7, vary: 0.14, hollow: 0.22, ...waves }); }
+    m.flat(f, [[a, om, ym - 0.05], [b, om, ym - 0.05], [b, e, v - 0.05], [a, e, v - 0.05]], [0, -way * fall(S), -1], verge);
+    const low = head(S.o) + 0.03; m.box(f, u0, u1, Math.min(S.o, S.o + way * 0.05), Math.max(S.o, S.o + way * 0.05), low - (m.level < 1 ? 0.3 : 0.16), low, verge, { under: true }); // the board under the eave, against the wall
+    if (spout && fine) gutter(m, f, a, b, e, v - 0.03, spout, way);
+    for (const [u, side, from] of [[a, -1, golden.left], [b, 1, golden.right]]) sheetVerge(m, f, u, side, [om, ym], [e, v], { look, from: from ?? 1.2, seed: seed + side });
+    for (const l of lights.filter((q) => q.side === way)) { const t = (d) => at(d / Math.abs(e - om)); milkyStrip(m, f, { u0: l.u0, u1: l.u1, top: t(l.from), foot: t(l.to), look: l.look ?? light, lift: 0.05, pitch }); }
+  }
+  const cuts = caps.length ? [] : [[a, b, ridgeLook ?? F]]; let u = a; if (caps.length) { for (const [p, q, l] of caps) { if (p > u + 0.05) cuts.push([u, p, ridgeLook ?? F]); cuts.push([p, q, l]); u = q; } if (b > u + 0.05) cuts.push([u, b, ridgeLook ?? F]); }
+  for (const [p, q, l] of cuts) rolledRidge(m, f, p, q, om, ym, (fall(front) + fall(back)) / 2, l, { pitch, wide: 0.24, seed });
+}
+
+// The inside of a shed or store whose front stands open (the red-roofed store at Porthmellon, P1632): its floor, its walls and its ceiling seen from within, all in one dark look unless `floor` or `walls` say otherwise. u0..u1 by o0..o1, from the floor y0 up to y1; open: the side left out, 'front' at o1 or 'back' at o0.
+export function darkRoom(m, f, { u0, u1, o0, o1, y0, y1, open = 'front', look = of('render', 0x211f1c), walls = look, floor = look }) {
+  const [e, n] = open === 'front' ? [o0, 1] : [o1, -1]; m.flat(f, [[u0, e, y0], [u1, e, y0], [u1, e, y1], [u0, e, y1]], [0, n, 0], walls);
+  for (const [u, s] of [[u0, 1], [u1, -1]]) m.flat(f, [[u, o0, y0], [u, o1, y0], [u, o1, y1], [u, o0, y1]], [s, 0, 0], walls); for (const [y, s, l] of [[y0, 1, floor], [y1, -1, look]]) m.flat(f, [[u0, o0, y], [u1, o0, y], [u1, o1, y], [u0, o1, y]], [0, 0, s], l);
 }
 
 // A crack run through old render, with a stain either side of it: line of [u, y] from top to foot. Close to only.
