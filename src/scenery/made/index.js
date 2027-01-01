@@ -142,6 +142,8 @@ import { BRYHER_COMMUNITY } from './bryhercommunity.js';
 import { BRYHER_HILLSIDE } from './bryherhillside.js';
 import { BRYHER_LANE } from './bryherlane.js';
 import { BRYHER_DORMER_HOUSE } from './bryherdormerhouse.js';
+import { BRYHER_HOTEL_TRACK_SHEDS } from './bryherhoteltracksheds.js';
+import { BRYHER_LONG_LOW_HOUSE } from './bryherlonglowhouse.js';
 import { BRYHER_NORTH_LANE } from './bryhernorthlane.js';
 import { GREAT_PORTH_FARM } from './greatporthfarm.js';
 import { GREAT_PORTH_SHORE } from './greatporthshore.js';
@@ -680,6 +682,8 @@ export const MADE = {
   ...BRYHER_HILLSIDE,
   ...BRYHER_LANE,
   ...BRYHER_DORMER_HOUSE,
+  ...BRYHER_HOTEL_TRACK_SHEDS,
+  ...BRYHER_LONG_LOW_HOUSE,
   ...BRYHER_NORTH_LANE,
   ...GREAT_PORTH_FARM,
   ...GREAT_PORTH_SHORE,
