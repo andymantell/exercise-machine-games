@@ -110,6 +110,17 @@ export function tiledFace(m, f, corners, kind = 'brown', seed = 1) {
   tileSlope(m, g, { left: edge(Math.min), right: edge(Math.max), top: [head, high], foot: [foot, low], kind, seed });
 }
 
+// One face of a slated roof of any shape: `corners` [u, o, y] of a flat piece that bulges outward everywhere and falls square to the house, along o or along u, as `tiledFace` has it for tiles. For roofs whose wings run into each other in hips and valleys
+// (the shop on Hugh Street, P22): cut a face that bends inward into two. slates: settings of `slated`, as { slate, growth, vary }; grown: how much lichen where; bed: the dark sheet under them, which is also what one sees from below.
+export function slatedFace(m, f, corners, { slates = {}, grown = () => 0.1, bed = of('slate', 0x4a4e4c), wide = 0.27, gauge = 0.19, seed = 1 } = {}) {
+  const ys = corners.map((c) => c[2]), high = Math.max(...ys), low = Math.min(...ys), mean = (i, y) => { const l = corners.filter((c) => Math.abs(c[2] - y) < 0.02); return l.reduce((s, c) => s + c[i], 0) / l.length; }, span = (i) => Math.max(...[high, low].map((y) => { const l = corners.filter((c) => Math.abs(c[2] - y) < 0.02).map((c) => c[i]); return Math.max(...l) - Math.min(...l); }));
+  const alongU = span(0) < span(1), g = alongU ? f.across(0, 0, 1) : f, P = alongU ? corners.map(([u, o, y]) => [-o, u, y]) : corners, [head, foot] = alongU ? [mean(0, high), mean(0, low)] : [mean(1, high), mean(1, low)], run = Math.hypot(foot - head, high - low), n = [0, ((high - low) / run) * Math.sign(foot - head), Math.abs(foot - head) / run];
+  const edge = (pick) => (v) => { const y = high + (low - high) * Math.min(0.9999, Math.max(0.0001, v / run)), us = []; P.forEach((p, i) => { const q = P[(i + 1) % P.length]; if ((p[2] - y) * (q[2] - y) < 0) us.push(p[0] + ((q[0] - p[0]) * (y - p[2])) / (q[2] - p[2])); }); return us.length ? pick(...us) : P[0][0]; };
+  const sunk = (d) => P.map(([u, o, y]) => [u, o - n[1] * d, y - n[2] * d]); m.flat(g, sunk(0.05), [0, -n[1], -n[2]], { ...bed, whole: true });
+  if (m.level < 2) { const at = sunk(-0.02), c = (slates.slate ?? [0x5c5a55]).map(lin), l = (slates.growth ?? [0x8a7434]).map(lin), avg = (q, i) => q.reduce((t, v) => t + v[i], 0) / q.length, much = Math.min(0.8, grown(1, run / 2)), k = [0, 1, 2].map((i) => avg(c, i) * (1 - much) + avg(l, i) * much); m.flat(g, at, n, { ...of('slate', 0xffffff), color: k, whole: true }); return; }
+  slated(m, g, { left: edge(Math.min), right: edge(Math.max), top: [head, high], foot: [foot, low], wide, gauge, thick: 0.016, backed: false, ...slates, grown, seed });
+}
+
 // Slates with the grey-green and orange lichen the sea wind brings, as a cover for `roof`: their colour, the lichen's, how much of it.
 export const lichenSlate = (hex, patch, much) => { const a = lin(hex), b = lin(patch), at = ([x, , z]) => { const s = Math.max(0, Math.sin(x * 1.7 + z * 0.8) * Math.sin(z * 2.2 - x * 0.5) - 0.3) * much; return a.map((v, i) => v + (b[i] - v) * s); }; return { layer: LAYER.slate, color: a, stain: at }; };
 
