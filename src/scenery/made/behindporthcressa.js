@@ -1,7 +1,7 @@
 // Three white houses behind Porthcressa beach, Hugh Town. G: the cream gabled house with the long slate roof (OpenStreetMap 310005639); W: the flat-roofed white one built against it (992433938), both seen from the air in P92 and G's roof from behind in P80. S: the pale blue house with two sashes over its low wings (232919316), P1152.
-// Roofs and heights are the laser survey's. P1152's camera was solved on the flats and the boarded house; P92's was set right here by G's own gable.
+// Roofs and heights are the laser survey's. S stands 0.3 m higher at its ridge and eaves than the survey's cells say at first sight, which are read half a metre to each side of the ridge.
 // Seen: G's south gable with its two upper windows, the brown doors and dark doorway below; W's south wall with its four small windows; S's west wall, slates, red ridge and brick stack, and the white-edged gable of its low wing.
-// Judged: every other side, and what stands on the ground before them. The survey has a bump on each of G's slopes, perhaps dormers, which P92 does not show: left out.
+// Judged: every other side, and what stands on the ground before them. G's west wall is a dull grey green in P92, and whether that is paint, slates or only shade it does not show. The survey has a bump on each of G's slopes, perhaps dormers, which P92 does not show: left out.
 // Heights are above mean sea level.
 import { Frame } from '../parts.js';
 import { lichen } from '../recipes.js';
