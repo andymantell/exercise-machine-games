@@ -107,6 +107,8 @@ const PEGASUS = { helm: [0.62, 0.92, 7.12 - 5.71, 0, 0], seats: [
   ...[2.49, 3.01, 3.53].flatMap((at) => [1, -1].map((s) => [0.36 * s, 0.95, at - 5.71, 1.57 * s, 0])), ...[5.54, 6.06, 6.58].flatMap((at) => [1, -1].map((s) => [0.66 * s, 0.92, at - 5.71, 0, 0])), [-0.62, 0.92, 7.12 - 5.71, 0, 0],
   ...[1, -1].map((s) => [0.75 * s, 0.19, 4.5 - 5.71, 0.4 * s, 1]),
 ] };
+// The fishing boats': only their fisherman, on a seat at the wheel, and a second on the other side (judged)
+const FISHER = (floor, at, half, x) => ({ helm: [-x, floor + 0.46, at - half, 0, 0], seats: [[x, floor + 0.46, at - half, 0, 0]] });
 // Osprey's: on the benches down each side of her well and across her stern, facing in, and on the boxes down the middle, facing out; a few standing, some under the roof behind the wheelhouse; the helmsman at the wheel inside.
 // The benches are judged. She may carry ninety-three
 const OSPREY = { helm: [-0.45, 1.37, 11.1 - 7.4, 0, 1], seats: [
@@ -339,6 +341,21 @@ export const FERRIES = [
     ['her name: the photograph shows "ST .MARY\'S HARBOUR" and "PILOTS" only', 'liveries', 'service.to: her successor John Guy was due late in 2025', 'model: her starboard side, the back and inside of the cabin, her stern, what is under water'],
     "The harbour's pilot boat, a RIBworker like Cyclone and Hurricane. Drawn from one photograph of her port side. She lies at her mooring whatever year the race is."), kind: 'work',
     model: { url: 'models/close/pegasus-lite.glb', fine: 'models/close/pegasus.glb' }, seats: PEGASUS },
+  { ...ferry('gallos', "Gallos", 2005, null, STM, 2005, null, D(7.36, 3.14, 0.62), 'gallos', [[2005, null, 'blue and white, tan sail']],
+    ['https://www.flickr.com/photos/95392666@N00/5731772992/', 'https://www.flickr.com/photos/jeremy73/5522982061/', 'https://www.gov.uk/government/statistical-data-sets/uk-fishing-vessel-lists'],
+    ['dims.beam: measured from the photographs', 'dims.draught', 'model: her starboard side, the back of the cabin, the deck, her stern, what is under water'],
+    "Fishing boat SC177. Drawn from two photographs of the spring of 2011. She lies at her mooring whatever year the race is."), kind: 'work',
+    model: { url: 'models/close/gallos-lite.glb', fine: 'models/close/gallos.glb' }, seats: FISHER(0.33, 5.0, 3.68, 0.45) },
+  { ...ferry('karenza', "Our Karenza", 2002, null, null, 2002, null, D(6.16, 2.52, 0.5), 'karenza', [[2002, null, 'turquoise, cream roof']],
+    ['https://www.flickr.com/photos/quartley/2172863647/', 'https://www.gov.uk/government/statistical-data-sets/uk-fishing-vessel-lists'],
+    ['dims.beam: measured from the photograph', 'dims.draught', 'island: seen at New Grimsby, Tresco', 'model: her port side, the back of the cabin, the deck, her stern, what is under water'],
+    "Fishing boat PZ35; her roof has Karenza on it. Drawn from one photograph of September 2006. She lies at her mooring whatever year the race is."), kind: 'work',
+    model: { url: 'models/close/karenza-lite.glb', fine: 'models/close/karenza.glb' }, seats: FISHER(0.3, 4.72, 3.08, 0.3) },
+  { ...ferry('sc169', "SC169 (name not read)", null, null, null, 2006, null, D(9.0, 3.63, 0.95), 'sc169', [[2006, null, 'turquoise, yellow roof']],
+    ['https://www.flickr.com/photos/quartley/2172863647/'],
+    ['dims: her stern is hidden in the photograph', 'service', 'island: seen at New Grimsby, Tresco', 'model: her port side, stern, the back of the cabin, the deck, what is under water'],
+    "A fishing boat. The name on her roof cannot be read. Drawn from one photograph of September 2006. She lies at her mooring whatever year the race is."), kind: 'work',
+    model: { url: 'models/close/sc169-lite.glb', fine: 'models/close/sc169.glb' }, seats: FISHER(0.95, 7.0, 4.5, 0.45) },
   { ...ferry('springfield', 'Springfield', null, null, null, 1990, 1999, D(9.0, 3.0, 0.8), 'springfield', [[1990, 1999, 'white, green lines']],
     [RACE('PUDDI_148'), RACE('PUDDI_157')], ['dims', 'service'], 'Known only from photographs of the 1990s, where her name can be read.'), kind: 'pleasure' },
   { ...ferry('pale-blue-launch', 'Pale blue launch (name not known)', null, null, null, 1997, 1999, D(14.0, 4.1, 0.95), 'pale-blue-launch', [[1997, 1999, 'pale blue, white wheelhouse']],

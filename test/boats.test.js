@@ -23,10 +23,11 @@ test('service years and liveries', () => {
   assert.deepEqual([1950, 1965, 1980, 2026].map((y) => liveryFor(b, y).name), ['old', 'old', 'old', 'new']);
 });
 
+// A small fishing boat has only her fisherman and a hand
 test('every ferry model has seats and someone at the wheel, inside her own hull', () => {
   for (const b of FERRIES) for (const year of new Set(b.liveries.map((l) => l.from ?? b.service[0].to ?? 1990))) {
     const who = places(b, year, { full: 1 });
-    assert.ok(who.length > 10, `${b.id} ${year}: ${who.length} aboard`);
+    assert.ok(who.length > (b.dims.length < 10 && b.kind === 'work' ? 1 : 10), `${b.id} ${year}: ${who.length} aboard`);
     assert.equal(who.filter((p) => p.crew).length, 1, `${b.id} ${year}: nobody steering`);
     for (const p of who) assert.ok(Math.abs(p.x) < b.dims.beam / 2 && Math.abs(p.z) < b.dims.length / 2, `${b.id}: someone overboard at ${p.x}, ${p.z}`);
   }
