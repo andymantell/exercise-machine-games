@@ -47,8 +47,9 @@ export async function createScenery(ctx, geography) {
   const rocks = await createRocks(file, stone), marks = makeTextures();
   const stuff = sceneryMaterial(ctx.env, marks, null, await lighten(marks, LAYER).catch((e) => { console.warn('scenery: walls and roofs stay as drawn', e); return null; }));
   const canvas = ctx.renderer?.domElement;
-  const built = new BuiltStream({ files: { buildings, quays: quayFile, walls }, material: stuff, group, tall: () => (canvas?.height || 1080) * (ctx.detail?.finer ?? 1) });
+  const built = new BuiltStream({ files: { buildings, quays: quayFile, walls }, material: stuff, group, tall: () => (ctx.still?.height ?? (canvas?.height || 1080)) * (ctx.detail?.finer ?? 1) });
   await built.begin(ctx.year);
+  const ahead = ctx.still?.at && { position: new THREE.Vector3(...ctx.still.at), fov: ctx.still.fov }; if (ahead) built.settle(ahead); // a tool's picture: what stands there is made while the rest loads
   const lamps = new Lamps({ env: ctx.env, ask: (year) => built.ask({ windows: year }), phone: globalThis.matchMedia?.('(pointer: coarse)').matches });
   plants.group.name = 'plants'; rocks.group.name = 'rocks';
   group.add(plants.group, rocks.group, createSlabs(slabs, stone));
@@ -63,6 +64,7 @@ export async function createScenery(ctx, geography) {
   }
   geography.setMaterial?.(ground);
   geography.setCarve?.(carver([...quayFile.quays, ...FEET], geography.heightAt));
+  if (ahead) geography.settle?.(ahead.position, ahead.fov);
   const close = await createClose(ctx, geography.heightAt); group.add(close.group); lamps.more = close.lights;
   // Fields behind the dunes that lie lower than a spring tide, where no sea gets in: a sheet just over the water there, which the sea is not drawn under (sea/index.js finds
   // it by its name). x and z from, x and z to: round the hollows, on ground above any tide, none of the sea in it.
