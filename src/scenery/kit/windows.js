@@ -576,3 +576,12 @@ export function foldingDoors(m, f, { u0, u1, y0, y1, o = 0, look, seams = [], hi
     m.flat(f, [[p + e, o, y0], [q - e, o, y0], [q - e, o, y1], [p + e, o, y1]], [0, 1, 0], look); m.flat(f, [[p, o - 0.011, y0], [p + e, o, y0], [p + e, o, y1], [p, o - 0.011, y1]], [-1, 1, 0], look); m.flat(f, [[q - e, o, y0], [q, o - 0.011, y0], [q, o - 0.011, y1], [q - e, o, y1]], [1, 1, 0], look); } } }
   if (m.level > 1) for (const u of hinges[0]) for (const y of hinges[1]) { for (const s of [-1, 1]) m.box(f, u + s * 0.07 - 0.045, u + s * 0.07 + 0.045, o, o + 0.014, y - 0.055, y + 0.055, iron, { under: true }); if (m.level > 2) m.mesh.bar(f.at(u, o + 0.016, y - 0.06), f.at(u, o + 0.016, y + 0.06), 0.014, iron, 6); }
 }
+
+// A narrow white door of boards with two tall clear lights in its upper half, as garden rooms have (Covean Cottage, P630): y: where its glass begins; flap: [u from its left edge, y over its foot] of a cat's door in it. Its glass is left out close to, like that of `clearLights`.
+export function slimLightDoor(m, f, { u0, u1, o = 0, y0, y1, y, paint = WHITE, flap = null }) {
+  const near = m.level > 2, B = (a, b, p, q, c, d, l = paint) => block(m, f, a, b, o + p, o + q, c, d, l, { c: 0.005, back: true }), c = (u0 + u1) / 2;
+  if (!near) m.flat(f, [[u0, o - 0.02, y], [u1, o - 0.02, y], [u1, o - 0.02, y1], [u0, o - 0.02, y1]], [0, 1, 0], { ...PAINTS.black });
+  for (const [a, b] of [[u0, u0 + 0.07], [u1 - 0.07, u1]]) B(a, b, -0.09, 0.05, y0, y1); B(u0 + 0.07, u1 - 0.07, -0.09, 0.05, y1 - 0.06, y1); // its frame
+  B(u0 + 0.075, u1 - 0.075, -0.04, 0.02, y0 + 0.01, y); B(u0 + 0.075, u1 - 0.075, -0.04, 0.02, y1 - 0.17, y1 - 0.065); for (const [a, b] of [[u0 + 0.075, u0 + 0.2], [c - 0.03, c + 0.03], [u1 - 0.2, u1 - 0.075]]) B(a, b, -0.04, 0.02, y, y1 - 0.17);
+  if (!near) return; m.mesh.bar(f.at(u0 + 0.13, o + 0.02, y - 0.06), f.at(u0 + 0.13, o + 0.06, y - 0.06), 0.016, gloss(0xb59a5a, 'grey'), 8); if (flap) { const [a, h] = [u0 + flap[0], y0 + flap[1]]; B(a, a + 0.16, 0.02, 0.026, h, h + 0.2, PAINTS.black); }
+}

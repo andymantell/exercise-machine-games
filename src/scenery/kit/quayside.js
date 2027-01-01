@@ -2,6 +2,7 @@
 import { chance, timber } from '../kit.js';
 import { gigLines, stations } from '../../boats/gigs/lines.js';
 import LETTERS from '../made/letters.gen.js';
+import { Frame } from '../parts.js';
 import { gloss, of } from './basics.js';
 
 const WOOD = [0xa58a62, 0x947a56, 0xb39a72], BLUE = [0x24508c, 0x1f4680, 0x2c5a98];
@@ -61,4 +62,10 @@ export function bareMast(m, foot, high, { lean = [0, 0], stays = [], boom = null
   if (m.level < 1) return; const P = (k) => [foot[0] + lean[0] * k, foot[1] + high * k, foot[2] + lean[1] * k], near = m.level > 2; m.mesh.bar(P(0), P(1), m.level > 1 ? r : r * 1.6, look, near ? 9 : 4); if (m.level < 2) return;
   for (const s of stays) m.mesh.bar(P(0.82), s, near ? 0.004 : 0.008, WIRE, 3); if (boom) m.mesh.bar(P(0.16), boom, r * 0.8, look, near ? 7 : 4);
   if (near) { const q = P(0.985); m.mesh.bar([q[0] - 0.06, q[1], q[2]], [q[0] + 0.06, q[1], q[2]], 0.012, WIRE, 4); }
+}
+
+// Plastic crates as bulb and vegetable growers stack them (P1644): `high` of them one on another, open sided, l by w each, turned a little every one its own way; u, o: the middle of the stack, y its foot; paint: their colour.
+export function growersCrates(m, f, u, o, y, { high = 2, l = 0.6, w = 0.4, h = 0.2, paint = 0xc8432e, turn = 0, seed = 1 } = {}) {
+  if (m.level < 1) return; const look = of('render', paint), near = m.level > 2; for (let i = 0; i < high; i++) { const t = turn + (chance(seed + i * 3.7) - 0.5) * 0.14, [x, , z] = f.at(u, o, 0), c = Math.cos(t), s = Math.sin(t), g = new Frame(x, z, f.t[0] * c - f.n[0] * s, f.t[1] * c - f.n[1] * s), a = y + i * (h + 0.004), B = (...q) => m.box(g, ...q, look, { under: true, back: true }); if (!near) { B(-l / 2, l / 2, -w / 2, w / 2, a, a + h); continue; }
+    B(-l / 2, l / 2, -w / 2, w / 2, a, a + 0.015); for (const q of [-1, 1]) { for (const [k, d] of [[0.02, 0.05], [h * 0.48, 0.03], [h - 0.04, 0.04]]) { B(-l / 2, l / 2, q * w / 2 - 0.008, q * w / 2 + 0.008, a + k, a + k + d); B(q * l / 2 - 0.008, q * l / 2 + 0.008, -w / 2, w / 2, a + k, a + k + d); } for (let j = 0; j <= 4; j++) B(-l / 2 + (l * j) / 4 - 0.012, -l / 2 + (l * j) / 4 + 0.012, q * w / 2 - 0.01, q * w / 2 + 0.01, a, a + h); for (let j = 1; j < 3; j++) B(q * l / 2 - 0.01, q * l / 2 + 0.01, -w / 2 + (w * j) / 3 - 0.012, -w / 2 + (w * j) / 3 + 0.012, a, a + h); } }
 }

@@ -272,3 +272,13 @@ export function slateHood(m, f, { u0, u1, out, foot, top, low, crest = top + 0.2
   slatePitch(m, f, { u0: u0 - 0.07, u1: u1 + 0.07, top: [0.02, top], foot: [e, low], kind: { slate: CANOPY_SLATES, growth: [0x8d8468, 0x7f7a62], thick: 0.022 }, seed, trough: false, fascia: of('slate', 0x4b4845), high: 0.05, wide: 0.26, gauge: 0.22 });
   if (!fine) { m.box(f, c0, c1, 0, 0.05, top - 0.02, crest, of('slate', 0x4f5054)); return; } const n = Math.round((c1 - c0) / 0.085); for (let i = 0; i < n; i++) { const a = c0 + ((c1 - c0) * i) / n, q = chance(seed + i * 1.7), t = of('slate', [0x55565b, 0x5f6065, 0x4a4b50][i % 3]); m.box(f, a + 0.003, a + (c1 - c0) / n - 0.003, -0.01, 0.045 + 0.02 * q, top - 0.02, crest - 0.03 * q, t); }
 }
+
+// The glass wall of an old garden room, looked right through (Covean Cottage, P630, P254): white posts on a white sill, close to with nothing between them, as its glass can't be told from air, and glass from further off. posts: [[its middle, its width], ...] between u0 and u1;
+// y0, y1: the wall's top and the gutter's foot; vents: [[a, b, y], ...], lights in two halves with a bar at y. What stands in the room is the house's own.
+export function clearLights(m, f, o, { u0, u1, y0, y1, posts = [], vents = [], paint = WHITE, seed = 7 }) {
+  if (m.level < 2) { m.window(f, o, { u0, u1, y0, y1, style: posts.length + 1, look: paint }); return; }
+  if (m.level < 3) { glazing(m, f, o, { u0, u1, y0, top: [[u0, y1], [u1, y1]], at: posts.map(([u]) => u), look: paint, bare: true, seed }); return; }
+  const B = (a, b, p, q, c, d) => block(m, f, a, b, o + p, o + q, c, d, paint, { c: 0.006, back: true });
+  B(u0, u1, -0.1, 0.03, y0, y0 + 0.06); B(u0, u1, -0.08, 0.0, y1 - 0.06, y1); for (const [u, w] of [[u0 + 0.035, 0.07], ...posts, [u1 - 0.035, 0.07]]) B(u - w / 2, u + w / 2, -0.045, 0.005, y0 + 0.055, y1 - 0.055);
+  for (const [a, b, y] of vents) { B(a, b, -0.07, 0.012, y - 0.045, y + 0.045); for (const u of [a + 0.03, b - 0.03]) B(u - 0.03, u + 0.03, -0.05, 0.014, y + 0.045, y1 - 0.06); B(a, b, -0.05, 0.014, y1 - 0.11, y1 - 0.06); }
+}

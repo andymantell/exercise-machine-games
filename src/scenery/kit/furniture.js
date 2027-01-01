@@ -325,10 +325,10 @@ export function quayBench(m, f, u, o, y) { // iron ends, boards for a seat and a
 }
 
 // A picnic table with its two benches.
-export function picnicTable(m, f, u, o, y) {
+export function picnicTable(m, f, u, o, y, look = SEAT) { // look: its boards, if not brown
   if (m.level < 2) return;
-  m.box(f, u - 0.85, u + 0.85, o - 0.36, o + 0.36, y + 0.7, y + 0.75, SEAT, { under: true, back: true }); for (const s of [-0.72, 0.72]) m.box(f, u - 0.85, u + 0.85, o + s - 0.13, o + s + 0.13, y + 0.42, y + 0.46, SEAT, { under: true, back: true });
-  for (const s of [-0.6, 0.6]) for (const w of [-1, 1]) m.mesh.bar(f.at(u + s, o + w * 0.75, y), f.at(u + s, o + w * 0.15, y + 0.7), 0.035, SEAT, 4);
+  m.box(f, u - 0.85, u + 0.85, o - 0.36, o + 0.36, y + 0.7, y + 0.75, look, { under: true, back: true }); for (const s of [-0.72, 0.72]) m.box(f, u - 0.85, u + 0.85, o + s - 0.13, o + s + 0.13, y + 0.42, y + 0.46, look, { under: true, back: true });
+  for (const s of [-0.6, 0.6]) for (const w of [-1, 1]) m.mesh.bar(f.at(u + s, o + w * 0.75, y), f.at(u + s, o + w * 0.15, y + 0.7), 0.035, look, 4);
 }
 
 // A square picnic table for eight: a planked top on sloping struts and a bench along each side on its own posts, the whole 2 r across (P182). Close to only.
@@ -396,9 +396,9 @@ export function boardLounge(m, f, u, o, y, turn) {
 }
 
 const TEAK_FURLEDSHADE = of('boards', 0x8d8776);
-// A sunshade tied shut, `high` tall, its cloth in deep folds round the pole.
-export function furledShade(m, f, u, o, y, high, look) {
-  const n = m.level > 2 ? 22 : 8, [x, , z] = f.at(u, o, 0), rings = [[0.03, 0.97], [0.12, 0.93], [0.17, 0.78], [0.13, 0.6], [0.19, 0.4], [0.16, 0.24], [0.2, 0.14]], P = (i, [r, h], j) => { const a = (i / n) * 6.2832 + j * 0.12, q = r * (i % 2 ? 0.62 : 1.06 + 0.12 * Math.sin(i * 2.1 + j)); return [x + Math.cos(a) * q, y + h * high - (i % 2 ? 0 : 0.05 * chance(i + j * 3)), z + Math.sin(a) * q]; };
+// A sunshade tied shut, `high` tall, its cloth in deep folds round the pole. low: the share of its height at which the cloth ends, if not near the ground; full: how much wider than usual it hangs (Covean Cottage, P630).
+export function furledShade(m, f, u, o, y, high, look, { low = 0.14, full = 1 } = {}) {
+  const n = m.level > 2 ? 22 : 8, [x, , z] = f.at(u, o, 0), rings = [[0.03, 0.97], [0.12, 0.93], [0.17, 0.78], [0.13, 0.6], [0.19, 0.4], [0.16, 0.24], [0.2, 0.14]].map(([r, h]) => [r * full, 1 - ((1 - h) * (1 - low)) / 0.86]), P = (i, [r, h], j) => { const a = (i / n) * 6.2832 + j * 0.12, q = r * (i % 2 ? 0.62 : 1.06 + 0.12 * Math.sin(i * 2.1 + j)); return [x + Math.cos(a) * q, y + h * high - (i % 2 ? 0 : 0.05 * chance(i + j * 3)), z + Math.sin(a) * q]; };
   for (let j = 1; j < rings.length; j++) for (let i = 0; i < n; i++) { const k = i % 2 ? 0.8 : 1.05; m.mesh.poly([P(i, rings[j - 1], j - 1), P(i + 1, rings[j - 1], j - 1), P(i + 1, rings[j], j), P(i, rings[j], j)], { ...look, color: look.color.map((v) => v * k) }); }
   m.mesh.bar([x, y, z], [x, y + high, z], 0.022, TEAK_FURLEDSHADE, 5); m.mesh.lathe({ x, z, sides: 8, rings: [[0.03, y + high * 0.96], [0.045, y + high], [0.02, y + high + 0.03], [0.04, y + high + 0.06], [0.001, y + high + 0.12]], ...TEAK_FURLEDSHADE });
 }
@@ -588,4 +588,18 @@ export function boatBench(m, f, u, o, y, turn = 0, { l = 1.45, tones = [0x8d877d
   }
   m.box(g, -h, h, -0.3, 0.16, y + 0.37, y + 0.42, C, { under: true, back: true }); const k = m.level > 2 ? 8 : 3; // the back's board, its top a low bow
   for (let i = 0; i < k; i++) { const c = (v) => -h - 0.1 + ((l + 0.2) * v) / k, top = (v) => y + 0.86 + 0.16 * (1 - ((2 * v) / k - 1) ** 2), p = c(i), q = c(i + 1); for (const [e, way] of [[-0.34, 1], [-0.4, -1]]) m.flat(g, [[p, e, y + 0.66], [q, e, y + 0.66], [q, e, top(i + 1)], [p, e, top(i)]], [0, way, 0], B); m.flat(g, [[p, -0.34, top(i)], [q, -0.34, top(i + 1)], [q, -0.4, top(i + 1)], [p, -0.4, top(i)]], [0, 0, 1], A); m.flat(g, [[p, -0.34, y + 0.66], [q, -0.34, y + 0.66], [q, -0.4, y + 0.66], [p, -0.4, y + 0.66]], [0, 0, -1], C); }
+}
+
+// A china teapot, h tall with its lid, its spout the way `turn` says (Covean Cottage, P254, P630: a row of them on the sill of the tea room). Close to only.
+export function teapot(m, f, u, o, y, { h = 0.17, turn = 0, look = WHITE, lid = look } = {}) {
+  if (m.level < 3) return; const [x, , z] = f.at(u, o, 0), k = h / 0.17, c = Math.cos(turn) * k, s = Math.sin(turn) * k, P = (e, v) => f.at(u + c * e, o + s * e, y + v * k);
+  m.mesh.lathe({ x, z, sides: 14, rings: [[0.035, 0], [0.062, 0.03], [0.072, 0.065], [0.06, 0.105], [0.035, 0.122]].map(([r, v]) => [r * k, y + v * k]), ...look }); m.mesh.lathe({ x, z, sides: 12, rings: [[0.042, 0.12], [0.034, 0.138], [0.01, 0.146], [0.014, 0.158], [0.001, 0.17]].map(([r, v]) => [r * k, y + v * k]), ...lid });
+  for (const [a, b, r] of [[[0.055, 0.05], [0.095, 0.075], 0.015], [[0.095, 0.075], [0.115, 0.12], 0.01]]) m.mesh.bar(P(...a), P(...b), r * k, look, 7); const H = [[-0.055, 0.105], [-0.1, 0.108], [-0.115, 0.075], [-0.095, 0.042], [-0.06, 0.035]]; for (let i = 1; i < H.length; i++) m.mesh.bar(P(...H[i - 1]), P(...H[i]), 0.007 * k, look, 6);
+}
+
+// A cold frame on legs, or standing on the ground: a white-painted box from u0 to u1, o0 to o1, its top falling from y1 at the back to y1 - fall, trays of seedlings in it under green netting (P1644). foot: where its box begins.
+export function seedlingFrame(m, f, u0, u1, o0, o1, foot, y1, { fall = 0.1, look = WHITE, net = of('render', 0x5f9a7c), legs = 0, seed = 1 } = {}) {
+  if (m.level < 1) return; const B = (a, b, p, q, c, d, l = look) => m.box(f, a, b, p, q, c, d, l, { under: true, back: true }); B(u0, u1, o0, o0 + 0.03, foot, y1); B(u0, u1, o1 - 0.03, o1, foot, y1 - fall); for (const [a, b] of [[u0, u0 + 0.03], [u1 - 0.03, u1]]) for (const s of [1, -1]) m.flat(f, [[a + (s > 0 ? 0.03 : 0), o0, foot], [a + (s > 0 ? 0.03 : 0), o1, foot], [a + (s > 0 ? 0.03 : 0), o1, y1 - fall], [a + (s > 0 ? 0.03 : 0), o0, y1]], [s, 0, 0], look);
+  m.flat(f, [[u0 + 0.03, o0 + 0.03, y1 - 0.04], [u1 - 0.03, o0 + 0.03, y1 - 0.04], [u1 - 0.03, o1 - 0.03, y1 - fall - 0.04], [u0 + 0.03, o1 - 0.03, y1 - fall - 0.04]], [0, 0, 1], net); if (legs) for (const u of [u0 + 0.05, u1 - 0.05]) for (const o of [o0 + 0.05, o1 - 0.05]) B(u - 0.03, u + 0.03, o - 0.03, o + 0.03, foot - legs, foot, of('boards', 0x6d6254));
+  if (m.level > 2) for (let i = 0, n = Math.round((u1 - u0) * (o1 - o0) * 90); i < n; i++) { const r = (k) => chance(seed + i * 1.7 + k * 9.1), o = o0 + 0.06 + (o1 - o0 - 0.12) * r(1), u = u0 + 0.06 + (u1 - u0 - 0.12) * r(2), y = y1 - 0.04 - (fall * (o - o0)) / (o1 - o0), a = r(3) * 6.28, l = 0.05 + 0.05 * r(4), c = Math.cos(a) * l, s = Math.sin(a) * l; m.mesh.blade([f.at(u, o, y), f.at(u + c * 0.5 - s * 0.2, o + s * 0.5 + c * 0.2, y + l * 0.9), f.at(u + c, o + s, y + l), f.at(u + c * 0.5 + s * 0.2, o + s * 0.5 - c * 0.2, y + l * 0.9)], [0, 1, 0], of('render', [0x7fae86, 0x6b9c70, 0x93bd95][i % 3]), [0.7, 1, 1.1, 1]); }
 }

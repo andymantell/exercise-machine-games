@@ -2,6 +2,8 @@
 import { AGNES_NEW_HOUSES } from './agnesnewhouses.js';
 import { OLD_LANE } from './oldlane.js';
 import { PERIGLIS_COTTAGE } from './perigliscottage.js';
+import { BULBSHOP } from './bulbshop.js';
+import { COVEAN_COTTAGE } from './coveancottage.js';
 import { THE_BARN } from './thebarn.js';
 import { THE_LOOKOUT } from './thelookout.js';
 import { LONGSTONE_TERRACE } from './longstoneterrace.js';
@@ -384,4 +386,6 @@ export const MADE = {
   ...HIGHER_TOWN_LONG,
   ...OLD_LANE,
   ...PERIGLIS_COTTAGE,
+  ...BULBSHOP,
+  ...COVEAN_COTTAGE,
 };

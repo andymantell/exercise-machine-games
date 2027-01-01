@@ -502,3 +502,9 @@ export function boulderCope(m, f, line, { wide = 0.5, tones = [0x9c8f80, 0x8a7d6
   for (let i = 1; i < line.length; i++) { const [a, p, , h] = line[i - 1], [b, q, , e] = line[i], L = Math.hypot(b - a, q - p), turn = Math.atan2(q - p, b - a), nu = (q - p) / L, no = -(b - a) / L;
     for (let d = 0; d < L - 0.1; n++) { const c = (v) => chance(seed + n * 3.7 + v), up = c(1) < upright, l = (up ? 0.24 + 0.14 * c(2) : long[0] + (long[1] - long[0]) * c(2)) * k, tall = up ? 0.42 + 0.2 * c(3) : 0.2 + 0.2 * c(3), t = Math.min(1, (d + l / 2) / L); boulder(m, f, a + (b - a) * t + nu * wide * 0.5, p + (q - p) * t + no * wide * 0.5, h + (e - h) * t + tall * 0.34, [l * 1.1, wide * (0.85 + 0.35 * c(4)), tall], turn + 0.35 * (c(5) - 0.5), seed + n, { tones, sides: [9, 6], square: 0.45, rough: 0.1, cut: 5 }); d += l * 0.97; } }
 }
+
+// Posts of split driftwood with a slack rope from head to head, along [u, o, foot] places (Covean Cottage, P254); high: of the posts, each a little its own.
+export function ropedPosts(m, f, line, { high = 0.95, r = 0.045, sag = 0.1, wood = 0x8a7d6b, rope = of('concrete', 0xb3a68c), seed = 1 } = {}) {
+  if (m.level < 1) return; const near = m.level > 2, tops = line.map(([u, o, y], i) => { const t = high * (0.88 + 0.24 * chance(seed + i)), e = 0.06 * (chance(seed + i * 3) - 0.5); m.mesh.bar(f.at(u, o, y - 0.1), f.at(u + e, o + e, y + t), r * (0.85 + 0.3 * chance(i + seed * 2)), timber(f, wood, 'y', i), near ? 7 : 4); return [u + e, o + e, y + t - 0.12]; }); if (m.level < 2) return;
+  for (let i = 1; i < tops.length; i++) { const [a, b] = [tops[i - 1], tops[i]], n = near ? 8 : 3, P = (t) => f.at(...a.map((v, k) => v + (b[k] - v) * t - (k === 2 ? 4 * sag * t * (1 - t) : 0))); for (let j = 0; j < n; j++) m.mesh.bar(P(j / n), P((j + 1) / n), near ? 0.011 : 0.014, rope, near ? 5 : 3); }
+}
