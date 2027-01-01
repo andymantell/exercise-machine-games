@@ -4,6 +4,7 @@ import { THE_BARN } from './thebarn.js';
 import { THE_LOOKOUT } from './thelookout.js';
 import { AGNES_STORES } from './agnesstores.js';
 import { BESIDE_BAY_TREE } from './besidebaytree.js';
+import { OLD_TOWN_CAFE } from './oldtowncafe.js';
 import { OLD_TOWN_INN } from './oldtowninn.js';
 import { PORTHMELLON_SHEDS } from './porthmellonsheds.js';
 import { OLD_TOWN_STREET } from './oldtownstreet.js';
@@ -35,6 +36,7 @@ import { SHEARWATER } from './shearwater.js';
 import { MINCARLO } from './mincarlo.js';
 import { CARN_THOMAS } from './carnthomas.js';
 import { HELL_BAY } from './hellbay.js';
+import { HELL_BAY_YARD } from './hellbayyard.js';
 import { FRAGGLE_ROCK } from './fragglerock.js';
 import { PORTHMELLON_LANE } from './porthmellonlane.js';
 import { LEUMEAH } from './leumeah.js';
@@ -45,6 +47,7 @@ import { MOONROCK } from './moonrock.js';
 import { BRYHER_POST } from './bryherpost.js';
 import { MOONROCK_HOUSES } from './moonrockhouses.js';
 import { SOLEIL_BEACH } from './soleilbeach.js';
+import { RED_ROOF } from './redroof.js';
 import { ALTAMIRA } from './altamira.js';
 import { CARNTOP } from './carntop.js';
 import { JASMINE } from './jasmine.js';
@@ -138,6 +141,7 @@ import { LIGHT_GATE } from './lightgate.js';
 import { ST_AGNES_CHURCH } from './stagneschurch.js'; // w234155614 has no row in buildings.json: landmarks.js draws it
 import { STAR_CASTLE } from './starcastle.js'; // nor has w72499436
 import { ST_MARTINS_CHURCH } from './stmartinschurch.js'; // w233563478, the same
+import { OLD_TOWN_CHURCH } from './oldtownchurch.js'; // nor has w112445625
 import { ALL_SAINTS } from './allsaints.js'; // w232404446 has no row in buildings.json either
 import { DAYMARK } from './daymark.js'; // w391275278, the same
 import { PAR_BEACH } from './parbeach.js';
@@ -181,9 +185,11 @@ export const MADE = {
   ...BRYHER,
   ...THE_FORGE,
   ...HELL_BAY,
+  ...HELL_BAY_YARD,
   ...FRAGGLE_ROCK,
   ...SOLEIL_DOR,
   ...SOLEIL_BEACH,
+  ...RED_ROOF,
   ...PAINTED_TERRACE, ...EVERGREEN,
   ...CHURCH_STREET,
   ...QUARTER_DECK,
@@ -256,6 +262,7 @@ export const MADE = {
   ...METHODIST_CHURCH,
   ...SPRINGFIELD,
   ...ALL_SAINTS,
+  ...OLD_TOWN_CHURCH,
   ...AGNES_LIGHT,
   ...KEEPERS_HOUSE,
   ...LIGHT_GATE,
@@ -285,6 +292,7 @@ export const MADE = {
   ...BEACH_COTTAGE,
   ...OLD_TOWN_INN,
   ...BESIDE_BAY_TREE,
+  ...OLD_TOWN_CAFE,
   ...THE_BANK,
   ...BAY_VIEW,
   ...MINCARLO,

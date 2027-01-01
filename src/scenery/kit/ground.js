@@ -1,8 +1,9 @@
 // What is underfoot: paving, flags, brick.
-import { block, chance, timber } from '../kit.js';
+import { chance, block, timber } from '../kit.js';
 import { Frame, lin } from '../parts.js';
 import { LAYER } from '../textures.js';
-import { edged, inside, of, tint } from './basics.js';
+import { edged, gloss, inside, of, tint } from './basics.js';
+import { granite } from '../recipes.js';
 
 const FLAGS = [0x8d8172, 0x978b7a, 0x82776a, 0x9f9382].map((h) => of('concrete', h));
 const BED = of('concrete', 0x6d6356);
@@ -50,11 +51,11 @@ export function gravel(m, f, near, far, land, { look = of('concrete', 0x7d746b),
   }
 }
 
-// Flagstones inside u0..u1, o0..o1, their tops at y: a bed, and close to each stone by itself.
-export function bigFlags(m, f, u0, u1, o0, o1, y, looks, { size = 0.6, deep = 0.5, seed = 1 } = {}) {
+// Flagstones inside u0..u1, o0..o1, their tops at y: a bed, and close to each stone by itself; square: all of one size, in straight rows both ways.
+export function bigFlags(m, f, u0, u1, o0, o1, y, looks, { size = 0.6, deep = 0.5, seed = 1, square = false } = {}) {
   m.box(f, u0, u1, o0, o1, y - deep, y - (m.level > 2 ? 0.012 : 0), m.level > 2 ? of('concrete', 0x5b554b) : looks[0], { back: true }); if (m.level < 3) return;
   const rows = Math.max(1, Math.round((o1 - o0) / size)), d = (o1 - o0) / rows, r = (i, j) => { const v = Math.sin(i * 12.99 + j * 78.23 + seed) * 43758.5; return v - Math.floor(v); };
-  for (let j = 0; j < rows; j++) for (let u = u0, i = 0; u < u1 - 0.01; i++) { const w = size * (0.75 + 0.7 * r(i, j)), e = u1 - u - w < 0.25 ? u1 : u + w; m.flat(f, [[u + 0.006, o0 + j * d + 0.006, y], [e - 0.006, o0 + j * d + 0.006, y], [e - 0.006, o0 + (j + 1) * d - 0.006, y], [u + 0.006, o0 + (j + 1) * d - 0.006, y]], [0, 0, 1], looks[Math.floor(r(j, i + 9) * looks.length)]); u = e; }
+  for (let j = 0; j < rows; j++) for (let u = u0, i = 0; u < u1 - 0.01; i++) { const w = square ? size : size * (0.75 + 0.7 * r(i, j)), e = u1 - u - w < 0.25 ? u1 : u + w; m.flat(f, [[u + 0.006, o0 + j * d + 0.006, y], [e - 0.006, o0 + j * d + 0.006, y], [e - 0.006, o0 + (j + 1) * d - 0.006, y], [u + 0.006, o0 + (j + 1) * d - 0.006, y]], [0, 0, 1], looks[Math.floor(r(j, i + 9) * looks.length)]); u = e; }
 }
 
 const box = edged(0.008);
@@ -140,4 +141,33 @@ export function deck(m, f, ring, y, { wide = 0.14, deep = 0.22, tones = DECKING,
   const span = (o) => { const x = []; for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) { const [a, p] = ring[i], [b, q] = ring[j]; if (p > o !== q > o) x.push(a + ((b - a) * (o - p)) / (q - p)); } return x.sort((a, b) => a - b); };
   if (near) for (let i = 0; i < n; i++) { const a = O0 + i * d + 0.004, b = a + d - 0.008, p = span(a + 1e-4), q = span(b - 1e-4); if (p.length > 1 && q.length > 1) m.flat(f, [[p[0], a, y], [p[1], a, y], [q[1], b, y], [q[0], b, y]], [0, 0, 1], timber(f, tones[Math.floor(chance(seed + i * 3.1) * tones.length)], 'u', i * 0.37)); }
   for (let i = 0; i < ring.length; i++) { const [a, p] = ring[i], [b, q] = ring[(i + 1) % ring.length], r = [[a, p, y - deep], [b, q, y - deep], [b, q, y], [a, p, y]]; m.flat(f, r, [q - p, a - b, 0], B); m.flat(f, r, [p - q, b - a, 0], B); }
+}
+
+const CAST_IRON = of('concrete', 0x57504a);
+// An iron cover let into a road or pavement in its frame, ribbed close to, at height y (P1573): round, `w` across, or w by l.
+export function ironCover(m, f, u, o, y, { w = 0.6, l = w, round = false, look = CAST_IRON } = {}) {
+  if (m.level < 2) return; const k = { ...look, color: look.color.map((v) => v * 0.7) }; if (round) { const [x, , z] = f.at(u, o, 0); m.mesh.lathe({ x, z, sides: m.level > 2 ? 24 : 10, rings: [[w / 2, y - 0.1], [w / 2, y + 0.012], [w / 2 - 0.05, y + 0.014], [w / 2 - 0.055, y + 0.006], [0.001, y + 0.006]], ...look }); } else { m.box(f, u - w / 2, u + w / 2, o - l / 2, o + l / 2, y - 0.1, y + 0.008, look, { back: true }); }
+  if (m.level > 2) for (let i = -3; i <= 3; i++) { const a = (i / 4) * (w / 2), h = round ? Math.sqrt(Math.max(0, (w / 2 - 0.07) ** 2 - a * a)) : l / 2 - 0.04; m.box(f, u + a - 0.012, u + a + 0.012, o - h, o + h, y, y + 0.015, k, { back: true }); }
+}
+
+const SANDY = [0xc9b28d, 0xbfa882, 0xd2bd9a, 0xc4ad88].map((h) => of('concrete', h)), POOL_RIM = of('concrete', 0xdedbd0), POOL_TILE = of('concrete', 0x8fc4d8);
+// A swimming pool inside a ring of [u, o] places, its paving at y: a pale rim of stones `wide` across, a band of tiles down to the water, and the water itself, `down` below the rim; lanes: [u0, o0, u1, o1] dark lines seen through it; pieces: a ring with a hollow corner cut into parts that have none.
+export function swimmingPool(m, f, ring, y, { wide = 0.32, down = 0.16, water = gloss(0x2f9fd0, 'blue', 25), rim = POOL_RIM, tile = POOL_TILE, lanes = [], pieces = [ring] } = {}) {
+  const n = ring.length, area = ring.reduce((a, [u, o], i) => a + u * ring[(i + 1) % n][1] - ring[(i + 1) % n][0] * o, 0), way = Math.sign(area), edge = ring.map(([u, o], i) => { const [a, p] = ring[(i + n - 1) % n], [b, q] = ring[(i + 1) % n], n1 = [(o - p) * way, (a - u) * way], n2 = [(q - o) * way, (u - b) * way], l1 = Math.hypot(...n1), l2 = Math.hypot(...n2), s = [n1[0] / l1 + n2[0] / l2, n1[1] / l1 + n2[1] / l2], k = (2 * wide) / (s[0] ** 2 + s[1] ** 2); return [u + s[0] * k, o + s[1] * k]; });
+  for (const p of pieces) m.flat(f, p.map(([u, o]) => [u, o, y - down]), [0, 0, 1], { ...water, whole: true }); if (m.level < 1) return;
+  const lip = y + 0.03; for (let i = 0; i < n; i++) { const j = (i + 1) % n, [a, p] = ring[i], [b, q] = ring[j], [c, r] = edge[i], [d, s] = edge[j], out = [(q - p) * way, (a - b) * way, 0]; m.flat(f, [[a, p, lip - 0.05], [b, q, lip - 0.05], [b, q, y - down - 0.02], [a, p, y - down - 0.02]], out.map((v) => -v), tile); m.flat(f, [[a, p, lip - 0.05], [b, q, lip - 0.05], [b, q, lip], [a, p, lip]], out.map((v) => -v), rim); m.flat(f, [[c, r, lip - 0.06], [d, s, lip - 0.06], [d, s, lip], [c, r, lip]], out, rim);
+    const long = Math.hypot(b - a, q - p), k = m.level > 2 ? Math.max(1, Math.round(long / 0.6)) : 1, at = (A, B, t) => [A[0] + (B[0] - A[0]) * t, A[1] + (B[1] - A[1]) * t], g = m.level > 2 ? 0.006 / long : 0; for (let t = 0; t < k; t++) { const [x0, x1] = [t / k + g, (t + 1) / k - g], tint = 0.96 + 0.06 * chance(i * 7 + t * 3.1); m.flat(f, [at(ring[i], ring[j], x0), at(ring[i], ring[j], x1), at(edge[i], edge[j], x1), at(edge[i], edge[j], x0)].map((v) => [...v, lip]), [0, 0, 1], { ...rim, color: rim.color.map((v) => v * tint) }); } }
+  for (const [a, p, b, q] of lanes) { const l = Math.hypot(b - a, q - p), s = [(-(q - p) / l) * 0.12, ((b - a) / l) * 0.12]; m.flat(f, [[a - s[0], p - s[1]], [b - s[0], q - s[1]], [b + s[0], q + s[1]], [a + s[0], p + s[1]]].map((v) => [...v, y - down + 0.004]), [0, 0, 1], gloss(0x1f4f80, 'blue', 25)); }
+}
+// Sand-coloured slabs for `bigFlags`.
+export const SAND_SLABS = SANDY;
+
+// The roller a pool's cover winds on: a drum of blue quilted sheet between two stands, its axle from [u0, o0] to [u1, o1].
+export function poolRoller(m, f, [u0, o0], [u1, o1], y, look = of('render', 0x1d4a86)) { if (m.level < 1) return; m.mesh.bar(f.at(u0, o0, y + 0.42), f.at(u1, o1, y + 0.42), 0.2, look, m.level > 2 ? 14 : 6); if (m.level > 1) for (const [u, o] of [[u0, o0], [u1, o1]]) m.box(f, u - 0.05, u + 0.05, o - 0.25, o + 0.25, y, y + 0.48, gloss(0xb9bdbf, 'grey'), { back: true }); }
+
+// A raised floor with a curved front: `line` [u, o] places round its edge from left to right as one looks at it, and `inner` the place they all see; y0 the ground before it, y1 its floor. Rough stone in front, flat stones along the top.
+export function raisedRound(m, f, line, inner, y0, y1, { stone, cope = of('concrete', 0xc9b99c), wide = 0.42, floor = SANDY[0], seed = 1 } = {}) {
+  const c = f.at(...inner, 0); for (let i = 1; i < line.length; i++) { const A = f.at(...line[i - 1], 0), B = f.at(...line[i], 0), g0 = new Frame(A[0], A[2], B[0] - A[0], B[2] - A[2]), out = (c[0] - A[0]) * g0.n[0] + (c[2] - A[2]) * g0.n[1] < 0, g = out ? g0 : new Frame(B[0], B[2], A[0] - B[0], A[2] - B[2]), l = Math.hypot(B[0] - A[0], B[2] - A[2]), W = { u0: 0, u1: l, y0: y0 - 0.3, top: [[0, y1], [l, y1]], holes: [] };
+    if (stone && m.level > 1) granite(m, g, W, 'coursed', { ...stone, seed: seed + i }); else m.wall(g, { ...W, look: stone ? stone.look : cope }); m.flat(f, [[...line[i - 1], y1 - 0.01], [...line[i], y1 - 0.01], [...inner, y1 - 0.01]], [0, 0, 1], floor);
+    if (m.level > 0.5) { const e = wide * 0.22; m.flat(g, [[-e * 0.5, 0.06, y1 + 0.07], [l + e * 0.5, 0.06, y1 + 0.07], [l - e, -wide, y1 + 0.07], [e, -wide, y1 + 0.07]], [0, 0, 1], { ...cope, color: cope.color.map((v) => v * (0.9 + 0.14 * chance(seed + i * 3.7))) }); m.flat(g, [[-e * 0.5, 0.06, y1], [l + e * 0.5, 0.06, y1], [l + e * 0.5, 0.06, y1 + 0.07], [-e * 0.5, 0.06, y1 + 0.07]], [0, 1, 0], cope); m.flat(g, [[e, -wide, y1 - 0.02], [l - e, -wide, y1 - 0.02], [l - e, -wide, y1 + 0.07], [e, -wide, y1 + 0.07]], [0, -1, 0], cope); } }
 }
