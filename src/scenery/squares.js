@@ -49,7 +49,7 @@ export class Squares {
 
   // kind 'built' or 'field'
   build({ kind, key, side, level, year }) {
-    const m = new Mesh(LEAST[level]);
+    const m = new Mesh(LEAST[level]); m.bare = true; // the washing is hung out elsewhere, on washing days (washing.js)
     if (kind === 'field') for (const w of this.fields.get(key) ?? []) addWall(m, w);
     else {
       append(m, this.special(side, year).get(key)); addNearLandmarks(m, year, level, (x, z) => keyOf(x, z, side) === key, (...a) => this.sound(...a));
