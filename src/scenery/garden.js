@@ -258,6 +258,15 @@ const PLANTS = {
     } });
     for (let i = 0; i < 7; i++) { const t = tips[(i * 5 + 2) % tips.length], a = i * 2.4, o = [t[0] + Math.cos(a) * 0.17, t[1] + 0.05, t[2] + Math.sin(a) * 0.17], look = flat([0xb51f3c, 0xc62f4c, 0x9c1a34][i % 3]); for (let k = 0; k < 7; k++) { const b = k * 0.8976, c = Math.cos(b), q = Math.sin(b); m.blade([o, [o[0] + 0.045 * Math.cos(b - 0.5), o[1] + 0.022, o[2] + 0.045 * Math.sin(b - 0.5)], [o[0] + 0.052 * c, o[1] + 0.018, o[2] + 0.052 * q], [o[0] + 0.045 * Math.cos(b + 0.5), o[1] + 0.022, o[2] + 0.045 * Math.sin(b + 0.5)]], unit(c * 0.3, 1, q * 0.3), look, [0.6, 1, 1.1, 1]); } m.blade([0, 1, 2, 3].map((k) => [o[0] + 0.014 * Math.cos(k * 1.57), o[1] + 0.026, o[2] + 0.014 * Math.sin(k * 1.57)]), [0, 1, 0], flat(0xd9b53a)); }
   },
+  // One leafy end of a big old tree's bough: a loose ball of separate dark glossy leaves with sky between, `size` across its half. Put some dozens on your own stems (P1356; `bigTree` in seabreeze.js).
+  bough(m, x, y, z, size, seed, fine) {
+    if (!fine) { PLANTS.bush(m, x, y - size * 0.5, z, size * 1.3, seed, fine, [0x35472a, 0x2c3c23, 0x40522f].map(flat)); return; }
+    const looks = [0x4a5a28, 0x3c4b20, 0x5a6b32, 0x4f612a, 0x788a40].map(flat), n = Math.round(330 * size * size + 90);
+    for (let i = 0; i < n; i++) {
+      const u = 1 - (2 * (i + 0.5)) / n, a = i * 2.39996 + seed, e = Math.sqrt(1 - u * u), j = size * (0.3 + 0.75 * Math.sqrt(rand(seed + i))), d = [Math.cos(a) * e, u, Math.sin(a) * e], p = [x + d[0] * j, y + d[1] * j * 0.8, z + d[2] * j], l = 0.13 + 0.07 * rand(i + seed), w = l * 0.3, f = unit(d[0] + 0.7 * Math.cos(i), 0.5 - 1.2 * rand(i * 3 + seed), d[2] + 0.7 * Math.sin(i)), q = unit(-f[2], 0.8 * Math.sin(i * 1.3), f[0]), N = unit(d[0] * 0.6, 0.9, d[2] * 0.6), v = (0.62 + 0.38 * u) * (0.75 + 0.45 * rand(i * 5 + seed)), look = looks[rand(i * 7 + seed) > 0.92 ? 4 : i % 4];
+      m.blade([p, [p[0] + f[0] * l * 0.5 + q[0] * w, p[1] + f[1] * l * 0.5 + q[1] * w, p[2] + f[2] * l * 0.5 + q[2] * w], [p[0] + f[0] * l, p[1] + f[1] * l, p[2] + f[2] * l], [p[0] + f[0] * l * 0.5 - q[0] * w, p[1] + f[1] * l * 0.5 - q[1] * w, p[2] + f[2] * l * 0.5 - q[2] * w]], N, look, [v * 0.85, v, v * 1.15, v]);
+    }
+  },
   // From the bank before the Coastguard Cottages, St Agnes (P47, P477): a silver-leaved shrub with a few yellow daisies and dead twigs in it; the upright fleshy fingers and magenta flowers of a sour fig;
   // a stonecrop gone olive and rust; a big evergreen with glossy yellow-green leaves.
   silverbush(m, x, y, z, size, seed, fine) {

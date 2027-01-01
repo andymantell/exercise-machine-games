@@ -15,7 +15,7 @@ const AT = [-656.305, -5583.905, 0.6373, -0.7706], J = 6.09, END = 14.58, O = -2
 const DASH = { look: of('render', 0x8c847a), drip: of('render', 0x6a6259) }, STONE = { tones: hexes([0xa3937d, 0x96866f, 0xb0a18b, 0x887a67, 0xa8957a, 0xb9ac98, 0x8f8272]), look: of('rubble', 0xa0907a), mortar: POINTING.tan, high: [0.17, 0.36], long: [0.22, 0.8], split: 0.5 };
 const COVER = of('slate', 0x35404b), SLATE = { slate: [0x2c3743, 0x323d49, 0x28323d, 0x38434e], growth: [0x7d6a35, 0x8a743a, 0x6f6340, 0x94783a], wide: 0.3, gauge: 0.21, vary: 0.12 }, CREST = of('concrete', 0x94702f), VERGE = { look: of('concrete', 0xa89f92), high: 0.13 };
 const STACKS = { look: of('render', 0x9c9382), growth: [0xa8883e, 0x96803f, 0xb5923f] }, CAP = of('concrete', 0xa09470), RED = of('concrete', 0x8f4f3c), LIME = of('slate', 0x5b6873), FLAGS = [0x9c8c7c, 0x8f8071, 0xa79887, 0x94877a].map((h) => of('concrete', h));
-const RUBBLE = [0xb5a58f, 0xa4947e, 0xc2b49f, 0x98897a, 0xad9a80].map((h) => of('concrete', h)), frame = () => new Frame(...AT);
+const RUBBLE = [0xc9b8a4, 0xbba793, 0xd6c8b6, 0xb09f8f, 0xc8ae96].map((h) => of('concrete', h)), frame = () => new Frame(...AT);
 
 export function JUST_HOME(m) {
   const f = frame(), y = lichen({ ridge: 0.85, all: 0.07, long: 10.4, seed: 5 });
@@ -45,14 +45,16 @@ export function PORTH(m) {
 const UP = 5.27, PORTHUP = 5.72, LOW = 3.0;
 export function TERRACE_GARDEN(m) {
   const f = frame(), rows = own.gardens.justhome; plant(m.mesh, m.level > 1 ? rows : rows.filter((r) => r[4] > 1.5 && ['cordyline', 'roundbush', 'flax'].includes(r[0])), m.level);
-  const hedge = (line, how) => clippedHedge(m.mesh, on(f, line.map(([u, o]) => [u, o]), 0).map(([x, z], i) => [x, z, line[i][2]]), { leaf: 0.85, coat: 2, tint: [0x8fa33c, 0xa6b84c, 0x788c33, 0xb9c75f], under: 0x64772b, ...how }, m.level);
+  const hedge = (line, how) => clippedHedge(m.mesh, on(f, line.map(([u, o]) => [u, o]), 0).map(([x, z], i) => [x, z, line[i][2]]), { leaf: 0.85, coat: 3, tint: [0x8fa33c, 0xa6b84c, 0x788c33, 0xb9c75f], under: 0x46581f, ...how }, m.level);
   if (m.level > 0) { hedge([[4.9, 4.6, 4.9], [4.4, 7.4, 4.25]], { high: 1.15, wide: 2.9 }); hedge([[3.95, 7.9, 4.0], [3.5, 12.2, 3.0]], { high: 1.15, wide: 2.3 }); hedge([[-7.0, 7.6, 4.0], [-2.4, 9.3, 3.5]], { high: 1.0, wide: 2.6 }); }
   if (m.level < 2) return;
   flags(m, f, 0.28, 3.3, 0.05, 4.6, UP, FLAGS, { seed: 3 }); flags(m, f, -4.2, 0.28, 3.05, 5.2, UP - 0.1, FLAGS, { seed: 4 }); flags(m, f, 8.9, 13.6, 0.05, 2.9, PORTHUP, FLAGS, { seed: 5 }); flags(m, f, 6.5, 8.0, 0.05, 1.3, PORTHUP, FLAGS, { seed: 6, size: 0.75 });
   flags(m, f, -1.8, 2.5, 8.9, 12.7, LOW, FLAGS, { seed: 7 }); flags(m, f, 4.9, 11.2, 9.1, 13.0, LOW, FLAGS, { seed: 8 });
-  for (let i = 0; i < 17; i++) { const o = 1.3 + i * 0.47, y = PORTHUP - 0.06 - ((PORTHUP - LOW - 0.1) * Math.max(0, i - 1)) / 15.5, u = 7.2 - 0.03 * i + 0.05 * Math.sin(i * 1.7); m.box(f, u - 0.36, u + 0.36, o, o + 0.48, y - 0.5, y, FLAGS[i % 4], { back: true }); }
+  const DOWN = [[1.3, 5.66], [4, 5.45], [6, 5.05], [7, 4.7], [8, 4.1], [8.9, LOW + 0.16]], drop = (o) => { const k = Math.max(1, DOWN.findIndex(([q]) => q >= o)), [a, p] = DOWN[k - 1], [b, q] = DOWN[k]; return p + ((q - p) * (o - a)) / (b - a); };
+  for (let i = 0, o = 1.3; o < 8.85; i++) { const d = o < 6 ? 0.5 : 0.3, u = 7.25 - 0.065 * (o - 1.3) + 0.04 * Math.sin(i * 1.7), y = drop(Math.min(8.9, o + d * 0.5)); m.box(f, u - 0.36, u + 0.36, o, o + d + 0.02, y - 0.5, y, FLAGS[i % 4], { back: true }); o += d; } // the path's flags, as steps where the bank falls (P1345, P1279)
   // walls: under the clipped banks, and the one that holds the patios over the beach
   boulderWall(m, f, [[8.0, 9.0, 2.9, 3.5], [10.3, 8.9, 2.9, 3.65], [13.0, 8.7, 2.9, 3.8]], { looks: RUBBLE, side: 1, wide: 0.4, size: 0.34, seed: 2 }); boulderWall(m, f, [[-1.95, 8.95, 2.9, 3.7], [0.4, 8.9, 2.9, 3.65], [2.55, 8.9, 2.9, 3.6]], { looks: RUBBLE, side: 1, wide: 0.4, size: 0.34, seed: 4 }); boulderWall(m, f, [[2.6, 14.6, 2.0, 2.95], [3.9, 14.85, 1.7, 3.2], [6, 14.95, 1.6, 3.3], [8, 15, 1.5, 3.35], [11.2, 14.9, 1.4, 3.25], [12.1, 13.2, 1.7, 3.2], [13.2, 9.6, 2.2, 3.5]], { looks: RUBBLE, side: 1, wide: 0.5, size: 0.42, seed: 6 });
+  const SCRUB = of('concrete', 0x4d5330); for (const line of [[[-2, 3.6, 4.85], [0, 3.58, 4.9], [2.6, 3.5, 4.75]], [[4.9, 3.2, 4.55], [6.3, 3.35, 4.8]], [[7.55, 3.4, 5.1], [10.3, 3.55, 5.65], [12, 3.6, 5.7], [13.8, 3.7, 5.4]]]) for (let i = 1; i < line.length; i++) { const [a, p, q] = line[i - 1], [b, r, t] = line[i]; m.flat(f, [[a, 8.8, p], [b, 8.8, r], [b, 7.3, t], [a, 7.3, q]], [0, 1, 1], SCRUB); } // the bank's shaded earth under its plants
   const EARTH = of('concrete', 0x6a6743); m.flat(f, [[2.0, 12.7, LOW - 0.02], [11.4, 12.9, LOW - 0.02], [11.2, 14.85, 3.12], [5, 14.85, 3.14], [2.6, 14.6, 2.85]], [0, 0, 1], EARTH);
   // what stands on them
   teakSet(m, f, -0.95, 0.65, 9.55, 10.6, LOW, { side: 2, ends: true }); teakSet(m, f, 6.45, 7.95, 10.35, 11.4, LOW, { side: 2 }); teakSet(m, f, 11.0, 12.5, 1.0, 1.95, PORTHUP, { side: 2 }); parasolAt(m, f, 11.75, 1.47, PORTHUP, { r: 1.35, top: 2.45 }); parasolAt(m, f, 2.9, 1.6, UP, { shut: true, top: 2.3 }); teakChair(m, f, 1.75, 0.75, UP, 0.4); teakChair(m, f, 2.3, 1.7, UP, -2.4);
