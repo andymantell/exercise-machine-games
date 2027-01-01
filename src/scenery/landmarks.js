@@ -389,6 +389,7 @@ export function addLandmarks(cells, year) {
   for (const l of LANDMARKS) if (year >= l.from) { const m = cells.at(...l.at); if (!l.near) l.make(m, year); }
 }
 // Those made by hand from photographs, `near`, are drawn anew for each level of detail: `make` far off, `near` closer to. here: (x, z) => whether it is in the square being built.
-export function addNearLandmarks(mesh, year, level, here) {
-  for (const l of LANDMARKS) if (l.near && year >= l.from && here(...l.at)) level > 0 ? l.near(mesh, level, null, Maker) : l.make(mesh, year);
+// sound: Squares' own, for one with a mistake in it.
+export function addNearLandmarks(mesh, year, level, here, sound = (m, what, make) => make()) {
+  for (const l of LANDMARKS) if (l.near && year >= l.from && here(...l.at)) sound(mesh, `landmark at ${l.at}`, () => (level > 0 ? l.near(mesh, level, null, Maker) : l.make(mesh, year)), () => l.make(mesh, year));
 }
