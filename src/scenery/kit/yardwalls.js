@@ -297,3 +297,26 @@ const STANDING = [0x7d7467, 0x6f675c, 0x877d70, 0x766a5a, 0x66615a].map((h) => o
 // A rough stone set on end, `high` above the ground at y and `wide` at its foot.
 export function standingStone(m, f, u, o, y, high, wide, seed, tones = STANDING) { const [x, , z] = f.at(u, o, 0), n = m.level > 2 ? 11 : 6, k = m.level > 2 ? 7 : 3, look = tones[seed % tones.length], P = (i, j) => { const a = (i * 6.2832) / n, t = j / k, r = (wide / 2) * (1 - 0.35 * t ** 3) * (0.85 + 0.3 * chance(seed + (i % n) * 3.3 + Math.floor(j / 2) * 7)) * (j === k ? 0.45 : 1); return [x + Math.cos(a) * r * 1.15, y - 0.1 + (high + 0.1) * t, z + Math.sin(a) * r * 0.75]; }; if (m.level < 1) { m.box(f, u - wide / 2, u + wide / 2, o - wide / 3, o + wide / 3, y, y + high, look, { back: true }); return; }
   for (let j = 0; j < k; j++) for (let i = 0; i < n; i++) m.mesh.poly([P(i + 1, j), P(i, j), P(i, j + 1), P(i + 1, j + 1)], { ...look, color: look.color.map((v) => v * (0.88 + 0.24 * chance(seed + i * 5 + j * 11))) }); m.mesh.poly(Array.from({ length: n }, (_, i) => P(n - i, k)), look); }
+
+const CEMENT_CAST = of('concrete', 0x8b857c);
+// A garden wall rendered smooth in grey cement, bending as it goes, its top rounded over (P1573, P1564): line: [u, o, foot, top] places; wide: how thick; round: how far down the rounding reaches; ends: a round end at its [beginning, end].
+export function castWall(m, f, line, { wide = 0.3, round = 0.1, look = CEMENT_CAST, cap = of('concrete', 0x9a948a), ends = [true, false] } = {}) {
+  const fine = m.level > 1, h = wide / 2, n = line.length, d = line.slice(1).map((q, i) => { const p = line[i], l = Math.hypot(q[0] - p[0], q[1] - p[1]); return [(q[0] - p[0]) / l, (q[1] - p[1]) / l]; });
+  const out = line.map((_, i) => { const a = d[Math.max(0, i - 1)], b = d[Math.min(n - 2, i)], s = [-(a[1] + b[1]), a[0] + b[0]], l = Math.hypot(...s), k = 1 / Math.max(0.5, (s[0] * -b[1] + s[1] * b[0]) / l); return [(s[0] / l) * k, (s[1] / l) * k]; });
+  const ring = fine ? [[h, null], [h, round], [h * 0.82, round * 0.3], [h * 0.4, 0], [-h * 0.4, 0], [-h * 0.82, round * 0.3], [-h, round], [-h, null]] : [[h, null], [h, 0], [-h, 0], [-h, null]]; // across it: how far out, how far below its top; null: its foot
+  const P = (i, [w, y]) => [line[i][0] + out[i][0] * w, line[i][1] + out[i][1] * w, y === null ? line[i][2] - 0.4 : line[i][3] - y];
+  for (let i = 1; i < n; i++) for (let j = 1; j < ring.length; j++) { const [w, y] = ring[j - 1], [v, z] = ring[j], side = y === null || z === null, s = Math.sign(w + v); m.flat(f, [P(i - 1, ring[j - 1]), P(i, ring[j - 1]), P(i, ring[j]), P(i - 1, ring[j])], side ? [out[i][0] * s, out[i][1] * s, 0] : [out[i][0] * s * 0.3, out[i][1] * s * 0.3, 1], side ? look : cap); }
+  ends.forEach((rounded, e) => { const i = e ? n - 1 : 0, t = e ? d[n - 2] : [-d[0][0], -d[0][1]], k = rounded && fine ? 6 : 1, at = (a) => { const c = Math.cos(a), s = rounded && fine ? Math.sin(a) : 0; return [line[i][0] + (out[i][0] * c + t[0] * s) * h, line[i][1] + (out[i][1] * c + t[1] * s) * h]; }; for (let j = 0; j < k; j++) { const a = at((j / k) * Math.PI), b = at(((j + 1) / k) * Math.PI), y = line[i][3] - (fine ? round * 0.6 : 0); m.flat(f, [[...a, line[i][2] - 0.4], [...b, line[i][2] - 0.4], [...b, y], [...a, y]], [t[0], t[1], 0], look); if (k > 1) m.flat(f, [[...a, y], [...b, y], [line[i][0], line[i][1], line[i][3]]], [0, 0, 1], cap); } });
+}
+
+const CONCRETE_POST = of('concrete', 0xa39d93);
+// A fence of boarded panels let in between concrete posts, each panel level and stepping down with the ground (P1573, P1574). posts: [u, o, foot, top] places; gravel: how high the concrete board under each panel is; tones: its wood.
+export function panelFence(m, f, posts, { gravel = 0.15, tones = [0x9a9186, 0x8d8479, 0xa59c90, 0x857c72], post = CONCRETE_POST, proud = 0.08, seed = 1 } = {}) {
+  const wood = of('boards', tones[0]), fine = m.level > 1, near = m.level > 2;
+  for (let i = 1; i < posts.length; i++) {
+    const p = posts[i - 1], q = posts[i], [g, l] = stretch(f, p, q), y0 = Math.min(p[2], q[2]), y1 = Math.min(p[3], q[3]) - proud, foot = y0 + (fine ? gravel : 0);
+    for (const s of [1, -1]) { const k = s > 0 ? g : g.back(l, 0); if (near) oldBoards(m, k, { u0: 0.05, u1: l - 0.05, o: 0.02, y0: foot, y1: y1 - 0.05, wide: 0.125, gap: 0.003, thick: 0.015, wood: tones, seed: seed + i * 3 + s }); m.flat(k, [[0, 0.018, y0 - 0.3], [l, 0.018, y0 - 0.3], [l, 0.018, y1], [0, 0.018, y1]], [0, 1, 0], wood); }
+    if (fine) { m.box(g, 0.05, l - 0.05, -0.04, 0.045, y1 - 0.05, y1, wood, { back: true, under: true }); m.box(g, 0.05, l - 0.05, -0.025, 0.03, y0 - 0.3, foot, post, { back: true }); }
+  }
+  if (fine) posts.forEach(([u, o, y0, y1], i) => { const a = posts[Math.max(0, i - 1)], b = posts[Math.min(posts.length - 1, i + 1)], g = new Frame(f.at(u, o, 0)[0], f.at(u, o, 0)[2], f.at(b[0], b[1], 0)[0] - f.at(a[0], a[1], 0)[0], f.at(b[0], b[1], 0)[2] - f.at(a[0], a[1], 0)[2]); m.box(g, -0.055, 0.055, -0.055, 0.06, y0 - 0.3, y1, post, { back: true }); });
+}

@@ -2,6 +2,7 @@
 import { AGNES_NEW_HOUSES } from './agnesnewhouses.js';
 import { AGNES_STORES } from './agnesstores.js';
 import { BESIDE_BAY_TREE } from './besidebaytree.js';
+import { OLD_TOWN_CAFE } from './oldtowncafe.js';
 import { OLD_TOWN_INN } from './oldtowninn.js';
 import { OLD_TOWN_STREET } from './oldtownstreet.js';
 import { BAY_VIEW } from './bayview.js';
@@ -255,6 +256,7 @@ export const MADE = {
   ...OLD_TOWN_STREET,
   ...OLD_TOWN_INN,
   ...BESIDE_BAY_TREE,
+  ...OLD_TOWN_CAFE,
   ...THE_BANK,
   ...BAY_VIEW,
   ...MINCARLO,

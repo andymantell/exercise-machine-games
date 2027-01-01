@@ -95,3 +95,10 @@ export function herringbone(m, f, u0, u1, o0, o1, y, { unit = 0.11, tones = [0x8
   if (!near) return; const n = Math.ceil((u1 - u0) / unit), k = Math.ceil((o1 - o0) / unit), g = 0.005;
   for (let i = -1; i < n; i++) for (let j = -1; j < k; j++) { const s = (((i - j) % 4) + 4) % 4; if (s !== 0 && s !== 3) continue; const a = Math.max(u0, u0 + i * unit) + g, b = Math.min(u1, u0 + (i + (s ? 1 : 2)) * unit) - g, p = Math.max(o0, o0 + j * unit) + g, q = Math.min(o1, o0 + (j + (s ? 2 : 1)) * unit) - g; if (b - a < 0.02 || q - p < 0.02 || bare((a + b) / 2, (p + q) / 2)) continue; const c = chance(i * 3.3 + j * 7.7), e = 0.006 + 0.003 * chance(i * 5.1 + j), l = K[Math.floor(c * K.length)], t = 0.9 + 0.2 * chance(i + j * 2.3); m.flat(f, [[a, p, Y(a, p) + e], [b, p, Y(b, p) + e], [b, q, Y(b, q) + e], [a, q, Y(a, q) + e]], [0, 0, 1], { ...l, color: l.color.map((v) => v * t) }); }
 }
+
+const CAST_IRON = of('concrete', 0x57504a);
+// An iron cover let into a road or pavement in its frame, ribbed close to, at height y (P1573): round, `w` across, or w by l.
+export function ironCover(m, f, u, o, y, { w = 0.6, l = w, round = false, look = CAST_IRON } = {}) {
+  if (m.level < 2) return; const k = { ...look, color: look.color.map((v) => v * 0.7) }; if (round) { const [x, , z] = f.at(u, o, 0); m.mesh.lathe({ x, z, sides: m.level > 2 ? 24 : 10, rings: [[w / 2, y - 0.1], [w / 2, y + 0.012], [w / 2 - 0.05, y + 0.014], [w / 2 - 0.055, y + 0.006], [0.001, y + 0.006]], ...look }); } else { m.box(f, u - w / 2, u + w / 2, o - l / 2, o + l / 2, y - 0.1, y + 0.008, look, { back: true }); }
+  if (m.level > 2) for (let i = -3; i <= 3; i++) { const a = (i / 4) * (w / 2), h = round ? Math.sqrt(Math.max(0, (w / 2 - 0.07) ** 2 - a * a)) : l / 2 - 0.04; m.box(f, u + a - 0.012, u + a + 0.012, o - h, o + h, y, y + 0.015, k, { back: true }); }
+}

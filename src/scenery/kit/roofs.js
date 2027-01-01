@@ -1,5 +1,5 @@
 // Roofs: slopes of slates and tiles with their undersides, edges, hips and boards.
-import { block, chance, gutter, rolltiles, ridge, PAINTS } from '../kit.js';
+import { block, chance, gutter, rolltiles, ridge, shiplap, PAINTS } from '../kit.js';
 import { lin, Frame } from '../parts.js';
 import { lichen, slated } from '../recipes.js';
 import { LAYER } from '../textures.js';
@@ -269,4 +269,29 @@ const MORTARED = of('concrete', 0xb5b0a4);
 // The bed of cement along the sloping edge of a slate roof, or where two roofs meet: `line` [[o, y], ...] down the slates at u, `w` wide; side: -1 or 1 where it also shows from the gable on that side.
 export function vergeBed(m, f, u, line, { w = 0.1, look = MORTARED, side = 0 } = {}) {
   if (m.level < 1) return; for (let i = 1; i < line.length; i++) { const [o, y] = line[i - 1], [p, z] = line[i], lean = Math.sign(p - o) * (y > z ? 0.5 : -0.5), a = u - w / 2, b = u + w / 2; m.flat(f, [[a, o, y + 0.055], [b, o, y + 0.055], [b, p, z + 0.055], [a, p, z + 0.055]], [0, lean, 1], look); if (side) { const e = side < 0 ? a : b; m.flat(f, [[e, o, y - 0.14], [e, p, z - 0.14], [e, p, z + 0.055], [e, o, y + 0.055]], [side, 0, 0], look); } }
+}
+
+const DORMER_FELT = of('concrete', 0x6a655d);
+const DORMER_EDGE = gloss(0x453d37, 'brown');
+// A wide dormer in white boards under a nearly flat roof of its own, standing on a slope (P1573, P1574): f looks out of it. Its face stands at o from u0 to u1, y0 up to y1; `slope`: how far the big roof climbs for each metre
+// back, `rise`: how far its own does; the two meet behind. holes: its windows; cheeks: which sides show their boards, [at u0, at u1]; over: how far its roof stands out on each side.
+export function shedDormer(m, f, { u0, u1, o, y0, y1, slope, rise = 0.2, holes = [], look = gloss(0xeceef0), edge = DORMER_EDGE, cover = DORMER_FELT, trim = gloss(0xf3f4f5), over = 0.12, high = 0.15, cheeks = [true, true], ledge = true }) {
+  const back = (y1 - y0) / (slope - rise), yb = y1 + rise * back, boards = { ...of('boards', 0), color: look.color }, p = o + over, k = high, tip = y1 - rise * over;
+  m.wall(f, { u0, u1, o, y0: y0 - 0.15, top: [[u0, y1], [u1, y1]], look: boards, holes: m.level > 0.5 ? holes : [] }); shiplap(m, f, { o, y0, y1, span: () => [u0, u1], holes }, look, { high, thick: 0.018 });
+  for (const [u, s] of [[u0, -1], [u1, 1]]) {
+    if (!cheeks[s < 0 ? 0 : 1]) continue;
+    m.flat(f, [[u, o, y0 - 0.1], [u, o, y1], [u, o - back, yb]], [s, 0, 0], boards); // the boards run back to where the big roof cuts them off
+    const g = f.across(u, 0, s), at = (d) => (s > 0 ? d - o : o - d); // d: metres behind the face
+    shiplap(m, g, { y0, y1: yb, span: (y) => { const a = Math.max(0, (y - y1) / rise), b = Math.min(back, (y - y0) / slope); return s > 0 ? [at(a), at(b)] : [at(b), at(a)]; } }, look, { high, thick: 0.018 });
+    m.flat(f, [[u + s * over, p, tip - k], [u + s * over, p, tip], [u + s * over, o - back, yb], [u + s * over, o - back, yb - k]], [s, 0, 0], edge); m.flat(f, [[u, p, tip - k], [u + s * over, p, tip - k], [u + s * over, o - back, yb - k], [u, o - back, yb - k]], [0, 0, -1], edge);
+  }
+  m.flat(f, [[u0 - over, p, tip], [u1 + over, p, tip], [u1 + over, o - back - 0.1, yb + 0.02], [u0 - over, o - back - 0.1, yb + 0.02]], [0, 0, 1], cover);
+  m.flat(f, [[u0 - over, p, tip - k], [u1 + over, p, tip - k], [u1 + over, p, tip], [u0 - over, p, tip]], [0, 1, 0], trim); m.flat(f, [[u0 - over, o, tip - k], [u1 + over, o, tip - k], [u1 + over, p, tip - k], [u0 - over, p, tip - k]], [0, 0, -1], trim);
+  if (m.level > 2) gutter(m, f, u0 - over, u1 + over, p, tip - 0.02, trim); if (ledge && m.level > 1) for (const h of holes) m.box(f, h.u0 - 0.08, h.u1 + 0.08, o - 0.02, o + 0.07, h.y0 - 0.07, h.y0, trim, { under: true });
+}
+
+// A boxed eave seen from the gable's end: the dark board that closes it, its lower edge a hollow curve from the tip of the eave in to the wall (P1564, P1574). tip, foot: [u, y] of its outer point and where it ends on the wall; top: where its curve begins, up under the verge.
+export function eaveBox(m, f, { tip, foot, top, o = 0.05, look = gloss(0x3b332e, 'brown') }) {
+  const n = m.level > 2 ? 8 : m.level > 1 ? 4 : 1, arc = Array.from({ length: n + 1 }, (_, i) => { const a = (i / n) * Math.PI / 2; return [foot[0] + (top[0] - foot[0]) * (1 - Math.cos(a)), foot[1] + (top[1] - foot[1]) * Math.sin(a)]; });
+  for (let i = 1; i <= n; i++) m.flat(f, [[tip[0], o, tip[1]], [arc[i - 1][0], o, arc[i - 1][1]], [arc[i][0], o, arc[i][1]]], [0, 1, 0], look);
 }

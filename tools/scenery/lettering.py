@@ -20,6 +20,11 @@ from shapely.ops import unary_union
 
 # name: text, package, weight, stretch across, extra space between letters, extra between words (shares of a capital), what is added to every stroke
 SIGNS = {
+    "old town café": ("Old Town Café", "fondamento:italic", 400, 1.12, 0.03, 0.06, 0),  # the cafe's blue board (P1574), and the words that can be read on its painted planks
+    "plank oldtowncafe": ("Old Town Cafe", "special-elite", 400, 1.1, 0.06, 0.1, 0.01),
+    "plank welcome": ("WELCOME", "special-elite", 400, 1.1, 0.12, 0, 0.03),
+    "plank coffee": ("COFFEE", "special-elite", 400, 1.1, 0.12, 0, 0.03),
+    "plank cakes": ("CAKES", "special-elite", 400, 1.1, 0.12, 0, 0.03),
     "inn the": ("The", "im-fell-english", 400, 1.0, 0.04, 0, 0.01),  # the Old Town Inn's green sign, big and small capitals (P1545)
     "inn ld": ("LD", "im-fell-english", 400, 1.0, 0.04, 0, 0.01),
     "inn t": ("T", "im-fell-english", 400, 1.0, 0.04, 0, 0.01),
@@ -213,7 +218,8 @@ if only:
 for name, (text, package, weight, stretch, track, gap, bold) in SIGNS.items():
     if only and name not in only:
         continue
-    font = TTFont(sorted(glob.glob(f"{sys.argv[1]}/{package}/package/files/{package}-latin-{weight}-normal.woff2"))[0])
+    package, _, slant = package.partition(":")  # "fondamento:italic"
+    font = TTFont(sorted(glob.glob(f"{sys.argv[1]}/{package}/package/files/{package}-latin-{weight}-{slant or 'normal'}.woff2"))[0])
     glyphs, names = font.getGlyphSet(), font.getBestCmap()
     pen = BoundsPen(glyphs)
     glyphs[names[ord("H")]].draw(pen)
