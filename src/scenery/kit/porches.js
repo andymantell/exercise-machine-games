@@ -7,9 +7,9 @@ import { LAYER } from '../textures.js';
 import { gloss, of, outward as side, between, hexes as tones, tint, xz, turnedAt } from './basics.js';
 import { tubChair } from './furniture.js';
 import { leafMound } from './planting.js';
-import { sideWall as flank, post, GREY_RUBBLE as STONES, hungSlates, rubbleFace, uprightBoards, laidWall, gabledCross } from './walls.js';
+import { sideWall as flank, post, GREY_RUBBLE as STONES, hungSlates, rubbleFace, uprightBoards, laidWall, gabledBlock, gabledCross } from './walls.js';
 import { oakLight as oak, roundArch } from './windows.js';
-import { outSlope, slatePitch, crossSlope, gableCopings, mouldedKneelers } from './roofs.js';
+import { feltedSlope, outSlope, slatePitch, crossSlope, gableCopings, mouldedKneelers } from './roofs.js';
 import { castColumn, scallopBracket, uprightBars } from './metal.js';
 
 const WALL = of('render', 0xf1eee6);
@@ -781,6 +781,28 @@ export function nissenHut(m, f, { u0, u1, mid, r, spring, foot, ends = [[], []],
   }
 }
 const NISSEN = [0x5a5257, 0x635a5c, 0x524a4e, 0x6a605c, 0x5f5651, 0x6f5c50];
+
+// The open holes of `hutBay` in the end wall of a hut, for the `ends` of `nissenHut`: the two places over the boards and the round light at its head.
+export const hutBayHoles = ({ half = 1.31, foot, sill, head, light }) => [[-half + 0.14, -0.12, sill, head], [0.12, half - 0.05, sill, head], [-half + 0.14, -half / 2, light[0], light[1] - 0.16], [-half / 2, half / 2, light[0], light[1]], [half / 2, half - 0.05, light[0], light[1] - 0.16]].map(([u0, u1, y0, y1]) => ({ u0, u1, y0: Math.max(foot, y0), y1, style: null, sill: false, deep: 0.02 }));
+// The timber front let into the end of a half-round hut that has lost its glass (Bryher, P32): level boards up to the sill, two open places over them between posts, a beam, and the round head of the hut open over that. g: the frame of the end as one looks at it, u from the hut's middle;
+// half: half its width; foot, sill, head: of the boards and of the open places; light: [foot, crown] of the round light; r, spring: the hut's own curve (with `out`), under which a rim closes the light; boards, posts, beam, rim: their looks; leaning: a pale sheet leaning inside the left one, or null.
+export function hutBay(m, g, { half = 1.31, foot, sill, head, light, r, spring, boards = of('boards', 0x9a9482), posts = of('boards', 0xd8d2bd), beam = of('boards', 0xc2b083), rim = of('render', 0xd0c6a0), leaning = of('boards', 0xb9ae85), seed = 1 }) {
+  if (m.level < 1) { m.box(g, -half, half, 0, 0.03, foot, sill, boards); return; }
+  const fine = m.level > 1, high = 0.18, n = fine ? Math.round((sill - foot) / high) : 1, d = (sill - foot) / n;
+  for (let i = 0; i < n; i++) m.box(g, -half, half, 0, 0.035 + 0.008 * chance(seed + i), foot + i * d + (fine ? 0.006 : 0), foot + (i + 1) * d, tint(boards, seed + i * 3.1, 0.22), { under: true });
+  for (const [a, b] of [[-half, -half + 0.14], [-0.12, 0.12], [half - 0.06, half]]) m.box(g, a, b, -0.06, 0.05, sill, head, posts, { under: true, back: true });
+  m.box(g, -half, half, -0.06, 0.06, head, light[0], beam, { under: true, back: true }); if (fine) m.box(g, -half, half, 0.06, 0.07, head, head + 0.07, { ...beam, color: beam.color.map((v) => v * 0.55) }, { under: true });
+  const k = m.level > 2 ? 14 : 6, in2 = light[1] - spring - 0.06; for (let i = 0; i < k; i++) { const P = (t) => -half + 2 * half * t, [a, b] = [P(i / k), P((i + 1) / k)], y = (u, q) => spring + Math.sqrt(q * q - u * u); m.flat(g, [[a, 0.02, y(a, in2)], [b, 0.02, y(b, in2)], [b, 0.02, y(b, r)], [a, 0.02, y(a, r)]], [0, 1, 0], rim); }
+  if (leaning && fine) m.flat(g, [[-half + 0.16, -0.35, sill], [-0.45, -0.35, sill], [-half + 0.3, -0.35, head - 0.05], [-half + 0.16, -0.35, head - 0.05]], [0, 1, 0], leaning);
+}
+
+// A small garden shed: level boards under two slopes of felt, pale boards up its gables and at its corners (beside the hut on Bryher, P32). f: along its front, which looks out at o = 0; u0, u1: its ends; deep: how far back it goes; ridge, eave: heights of the felt over its middle and at its walls;
+// walls: { front, back, left, right }, the holes in each (u along the front, o at the ends, as `gabledBlock` has them); look: the boards, trim: gable boards and corners, null for none; felt: what lies on it.
+export function feltShed(m, f, { u0, u1, deep, ridge, eave, foot, walls = {}, look = of('boards', 0x6b4b34), trim = of('boards', 0xa99a7c), felt = of('concrete', 0x77786a), over = 0.1, seed = 1 }) {
+  const fall = (ridge - eave) / (deep / 2), e = 0.12, w = (holes = []) => ({ boards: { level: true, look, high: 0.135, vary: 0.2 }, look, holes: m.level > 0.5 ? holes : [] }), lay = (M, g, { u0: a, u1: b, top, foot: low }) => feltedSlope(M, g, [[a, ...top], [b, ...top], [b, ...low], [a, ...low]], { out: [0, Math.sign(low[0] - top[0])], look: felt, edge: look, deep: 0.09, thick: 0.02, sides: [false, false], under: look, seed: seed + low[0] });
+  gabledBlock(m, f, { u0, u1, ridge: [-deep / 2, ridge], front: { o: 0, eave: [e, eave - e * fall] }, back: { o: -deep, eave: [-deep - e, eave - e * fall] }, foot, over: [over, over], cover: felt, lay, barge: { look: trim ?? look, high: 0.11 }, spout: null, seed, walls: { front: w(walls.front), back: w(walls.back), left: w(walls.left), right: w(walls.right) } });
+  if (trim && m.level > 1) for (const u of [u0, u1]) for (const o of [0, -deep]) m.box(f, u - 0.035, u + 0.035, o - 0.035, o + 0.035, foot, eave - 0.06, trim, { back: true });
+}
 
 // A strip of old glass let into a half-round roof, along it, in a broad painted frame (the boat shed on Great Porth, P94). The roof is the circle round [o, y] of radius r; u0, u1: the frame's ends; from, to: where on the circle it starts and stops, in degrees from the side of less o over the top; bays: panes along it; rows: panes round it; rim: how broad the frame is; some panes have gone milky.
 export function archedLights(m, f, { u0, u1, o, y, r, from, to, bays = 6, rows = 1, rim = 0.3, lift = 0.05, paint = gloss(0xcfc8bd), glass = gloss(0x3f4d57, 'varnish'), milky = gloss(0x93a0a8, 'varnish'), seed = 1 }) {
