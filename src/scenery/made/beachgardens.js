@@ -61,17 +61,22 @@ export function whiteBungalowGarden(m) {
   m.box(B, 22.3, 27.8, 15.9, 16.35, 5.7, 6.62, WHITE, { back: true }); mound(m, B, 8.6, 8.4, 6.7, 0.6, 0.75, { flowers: 0.4, flower: YELLOW, seed: 41 });
 }
 
+// The grey path runs on along the wall's top from here, between the rail and the white boxes, with weeds at its landward edge (P1431).
+const WALK = { ground: of('concrete', 0x77756d) };
 // The wall and its rail below the two white bungalows.
-export function wallMiddle(m) { wall(m, 4, 8, 11, { band: 4.65 }); rail(m, 3.8, 27); }
+export function wallMiddle(m) { wall(m, 4, 7, 11, { band: 4.65 }); wall(m, 6, 8, 11, { band: 4.65, ...WALK }); rail(m, 3.8, 27); }
 
 // Before the glazed one and the cream one: hedges, a low brick wall, teal fences, hydrangeas (more of them in westgardens.js).
 export function eastGarden(m) {
-  wall(m, 7, 10, 21, { band: 5.1 }); rail(m, 26.9, 37.6); hedge(m, B, [[18.8, 2.2, 6.9], [18.7, 5.6, 6.6], [19.1, 9, 6.3], [17.9, 12.0, 6.2], [15.4, 13.6, 6.2]], { high: 1.3, wide: 1.25 }); hedge(m, B, [[31.3, 0.6, 6.2], [30.8, 4, 6.2], [29.6, 7, 6.1]], { high: 1.55, wide: 1.2 });
-  slattedFence(m, B, [[25.0, 10.8, 5.9, 7.05], [26.9, 9.9, 5.9, 7.05], [28.8, 8.9, 5.9, 7.0], [30.6, 7.4, 5.85, 7.0], [32.2, 5.8, 5.8, 6.95]], { tones: TEAL, seed: 6 }); slattedFence(m, B, [[39.4, 12.4, 5.5, 6.4], [41.6, 12.7, 5.5, 6.4], [43.8, 12.9, 5.5, 6.35], [46.0, 12.9, 5.4, 6.3], [48.4, 12.4, 5.4, 6.3]], { tones: TEAL, seed: 7 });
+  wall(m, 7, 10, 21, { band: 5.1, ...WALK }); rail(m, 26.9, 37.6); hedge(m, B, [[18.8, 2.2, 6.9], [18.7, 5.6, 6.6], [19.1, 9, 6.3], [17.9, 12.0, 6.2], [15.4, 13.6, 6.2]], { high: 1.3, wide: 1.25 }); hedge(m, B, [[31.3, 0.6, 6.2], [30.8, 4, 6.2], [29.6, 7, 6.1]], { high: 1.55, wide: 1.2 });
+  slattedFence(m, B, [[25.0, 10.8, 5.9, 7.05], [26.9, 9.9, 5.9, 7.05], [28.8, 8.9, 5.9, 7.0], [30.6, 7.4, 5.85, 7.0], [32.2, 5.8, 5.8, 6.95]], { tones: TEAL, seed: 6 }); slattedFence(m, B, [[39.4, 12.4, 5.5, 6.4], [41.6, 12.7, 5.5, 6.4], [43.8, 12.9, 5.5, 6.35], [46.0, 12.9, 5.4, 6.3], [48.4, 12.4, 5.4, 6.3]], { tones: TEAL, seed: 7 }); weeds(m);
   m.box(B, 18.0, 18.2, 2.6, 5.2, 6.3, 7.15, of('coursed', 0x9a5238), { back: true }); m.box(B, 30.0, 33.3, 15.9, 16.35, 5.7, 6.6, WHITE, { back: true }); m.box(B, 33.4, 34.1, 15.7, 16.2, 5.7, 6.95, gloss(0x7c2a28, 'red'), { back: true }); m.box(B, 34.2, 36.1, 15.6, 16.2, 5.7, 6.85, of('boards', 0xbdbab0), { back: true });
   for (const [u, o, y, r, h, i, c] of [[33.6, 6.2, 5.8, 1.1, 1.35, 51, MAUVE], [32.6, 8.3, 5.8, 1.0, 1.05, 54], [22.5, 8.2, 6.2, 0.8, 0.8, 55, CREAMS], [24.6, 7.2, 6.2, 0.7, 0.9, 56, PINKS], [20.6, 7.6, 6.3, 0.75, 0.9, 57]]) mound(m, B, u, o, y - 0.1, r, h, { flowers: c ? 0.28 : 0, flower: c, petal: 0.055, seed: i });
 }
 // The wall's east end, under the white bungalows (westbungalows.js), where a bank of grass runs up against it.
+// Weeds along the landward edge of the path, by the white boxes.
+function weeds(m) { if (m.level > 1) for (let i = 0; i < 22; i++) { const u = 23 + i * 0.75, c = i * 7.31 % 1; mound(m, B, u, (u < 36.3 ? 16.5 : 16.15) + 0.14 * c, 5.93, 0.16 + 0.12 * c, 0.14 + 0.16 * ((i * 3.77) % 1), { seed: 90 + i, looks: WEEDS }); } }
+const WEEDS = [0x7a6a3c, 0x6b6a38, 0x8a7646, 0x5d6434].map((c) => of('render', c));
 export function wallEast(m) { wall(m, 9, 15, 31, { behind: [0], band: 5.2 }); }
 
 // Behind the row: the pole its wires run to, and shrubs on the bank below the Garrison (P1121).
