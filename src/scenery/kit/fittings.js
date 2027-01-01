@@ -51,14 +51,14 @@ export function bulbs(m, f, points, { every = 0.32, sag = 0.05, r = 0.024 } = {}
     for (let i = 0; i < n; i++) { const [u, o, y] = at((i + 0.5) / n), [x, , z] = f.at(u, o, 0); m.mesh.lathe({ x, z, sides: m.level > 2 ? 6 : 4, rings: [[0.004, y - 2.6 * r], [r, y - 1.5 * r], [r * 0.6, y - 0.3 * r], [0.004, y]], ...FILAMENT }); }
   }
 }
-// A ball of small leaves and flowers in a wire basket, hung by chains from a bracket on the wall at o. y: the basket's rim.
-export function basket(m, f, u, o, y, { r = 0.27, out = 0.34, leaf = [0x59693f, 0x46552f, 0x6c7a4c, 0x8b9168], bloom = [0xe6dfd8, 0xc9a5b4], seed = u * 7 } = {}) {
-  if (m.level < 1) return; const c = o + out, [x, , z] = f.at(u, c, 0), near = m.level > 2, B = of('render', leaf[1]), b = y + 0.72;
+// A ball of small leaves and flowers in a wire basket, hung by chains from a bracket on the wall at o. y: the basket's rim; full: how much of it is in flower; hang: from its rim up to the bracket.
+export function basket(m, f, u, o, y, { r = 0.27, out = 0.34, full = 0.16, hang = 0.72, leaf = [0x59693f, 0x46552f, 0x6c7a4c, 0x8b9168], bloom = [0xe6dfd8, 0xc9a5b4], seed = u * 7 } = {}) {
+  if (m.level < 1) return; const c = o + out, [x, , z] = f.at(u, c, 0), near = m.level > 2, B = of('render', leaf[1]), b = y + hang;
   m.mesh.lathe({ x, z, sides: near ? 10 : 6, rings: [[0.02, y - r * 0.85], [r * 0.6, y - r * 0.6], [r * 0.86, y - 0.02], [r * 0.6, y + r * 0.45], [0.02, y + r * 0.6]], ...B, color: B.color.map((v) => v * 0.6) }); if (m.level < 2) return;
   m.mesh.bar(f.at(u, o, b), f.at(u, c + 0.05, b + 0.06), 0.016, PAINTS.black, 4); m.mesh.bar(f.at(u, o, b - 0.28), f.at(u, c - 0.06, b + 0.03), 0.012, PAINTS.black, 4); for (let i = 0; i < 3; i++) m.mesh.bar([x + Math.cos(i * 2.1) * r * 0.8, y, z + Math.sin(i * 2.1) * r * 0.8], f.at(u, c, b + 0.04), 0.005, PAINTS.black, 3);
-  for (let i = 0, n = near ? 420 : 110; i < n; i++) {
+  for (let i = 0, n = Math.round((near ? 420 : 110) * (full > 0.16 ? 2.4 * (r / 0.27) ** 2 : 1)); i < n; i++) {
     const a = chance(seed + i * 1.3) * 6.283, h = chance(seed + i * 2.7) * 1.75 - 0.95, k = Math.sqrt(Math.max(0, 1 - h * h * 0.8)), R = r * (0.92 + 0.22 * chance(seed + i * 4.1)), p = [x + Math.cos(a) * k * R, y + h * R * 0.95, z + Math.sin(a) * k * R], w = (near ? 0.022 : 0.045) * (0.8 + 0.6 * chance(seed + i)), e = chance(seed + i * 6.1) * 6.283, N = [Math.cos(a) * k, h + 0.35, Math.sin(a) * k], L = Math.hypot(...N), s = [-Math.sin(a), 0, Math.cos(a)];
-    const q = (g, d) => [p[0] + s[0] * Math.cos(g) * d, p[1] + Math.sin(g) * d, p[2] + s[2] * Math.cos(g) * d], pick = chance(seed + i * 8.3), look = pick > 0.84 ? of('render', bloom[i % bloom.length]) : of('render', leaf[i % leaf.length]); m.mesh.blade([q(e, w), q(e + 2.1, w), q(e + 4.2, w * 1.3)], N.map((v) => v / L), look, h < -0.3 ? [0.6, 0.6, 0.8] : [0.8, 0.8, 1.1]);
+    const q = (g, d) => [p[0] + s[0] * Math.cos(g) * d, p[1] + Math.sin(g) * d, p[2] + s[2] * Math.cos(g) * d], pick = chance(seed + i * 8.3), look = pick > 1 - full ? of('render', bloom[i % bloom.length]) : of('render', leaf[i % leaf.length]); m.mesh.blade([q(e, w), q(e + 2.1, w), q(e + 4.2, w * 1.3)], N.map((v) => v / L), look, h < -0.3 ? [0.6, 0.6, 0.8] : [0.8, 0.8, 1.1]);
   }
 }
 
@@ -369,6 +369,12 @@ export function noticeCase(m, f, { u0, u1, y0, y1, deep = 0.09, look = gloss(0x1
   if (m.level < 1) return; m.box(f, u0, u1, 0, deep * 0.6, y0, y1, look, { under: true }); if (m.level < 2) { m.flat(f, [[u0 + w, deep * 0.62, y0 + w], [u1 - w, deep * 0.62, y0 + w], [u1 - w, deep * 0.62, y1 - w], [u0 + w, deep * 0.62, y1 - w]], [0, 1, 0], of('render', 0xa9b2b4)); return; }
   for (const r of [[u0, u1, y0, y0 + w], [u0, u1, y1 - w, y1], [u0, u0 + w, y0 + w, y1 - w], [u1 - w, u1, y0 + w, y1 - w]]) m.box(f, r[0], r[1], 0, deep, r[2], r[3], look, { under: true });
   const W = u1 - u0 - 2 * w, o = deep * 0.62 + 0.003, q = (a, b, c, d, z, k) => m.flat(f, [[a, z, c], [b, z, c], [b, z, d], [a, z, d]], [0, 1, 0], k); q(u0 + w, u1 - w, y0 + w, y1 - w, o, of('render', back)); papers.forEach(([a, b, c, d, e], i) => q(u0 + w + W * a, u0 + w + W * b, d === undefined ? y0 + w + 0.02 + 0.03 * (i % 2) : y0 + w + (y1 - y0 - 2 * w) * d, e === undefined ? y1 - w - 0.02 : y0 + w + (y1 - y0 - 2 * w) * e, o + 0.003, gloss(c)));
+}
+
+// A small wooden barrel standing on a bar, two hoops' worth of ridges round it, as a pub hangs out over the street (the Atlantic, P230): its foot at [u, o, y].
+export function signBarrel(m, f, u, o, y, { high = 0.36, r = 0.15, look = gloss(0xc98d3c), hoop = gloss(0xa56f2c) } = {}) {
+  if (m.level < 1) return; const [x, , z] = f.at(u, o, 0), at = (rings, k) => m.mesh.lathe({ x, z, sides: m.level > 2 ? 18 : 8, rings: rings.map(([a, b]) => [a * r, y + b * high]), ...k });
+  at([[0.01, 0], [0.84, 0], [0.97, 0.25], [1, 0.5], [0.97, 0.75], [0.84, 1], [0.01, 1]], look); if (m.level > 1) for (const [b, a] of [[0.06, 0.9], [0.26, 1], [0.66, 1], [0.86, 0.95]]) at([[a - 0.06, b - 0.01], [a + 0.05, b], [a + 0.05, b + 0.09], [a - 0.06, b + 0.1]], hoop);
 }
 
 // A dark plastic water butt on the ground or a plinth at y (P1117): ribs round it, a lid, a tap towards +o.
