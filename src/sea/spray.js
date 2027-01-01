@@ -91,6 +91,7 @@ export class Spray {
 
   burst(q, crest, t, far) {
     const R = Math.random, high = Math.min(38, q.up * q.throws * Math.min(1.4, (crest / q.hs) * (this.big ? 1.5 : 1)) * (0.4 + 0.9 * R())); if (high < 0.8) return;
+    this.heard?.(q, high); // ../sound
     if (this.big && high > 3) {
       const wide = 5 + high * (0.5 + 0.8 * R()); if (!this.big.add({ x: q.x, z: q.z, y: this.level + crest * 0.4, nx: q.nx, nz: q.nz, high, wide, t }, this.eye)) return;
       for (const s of this.near) if (Math.abs(s.x - q.x) + Math.abs(s.z - q.z) < wide * 1.5) s.wait = Math.max(s.wait, t + 4); // the same sea: one burst along the whole rock
