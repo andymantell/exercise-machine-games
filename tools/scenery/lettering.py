@@ -20,6 +20,8 @@ from shapely.ops import unary_union
 
 # name: text, package, weight, stretch across, extra space between letters, extra between words (shares of a capital), what is added to every stroke
 SIGNS = {
+    "customs olde": ("YE OLDE", "tinos", 700, 1.0, 0.1, 0.1, 0.0),  # white, bent round the black oval on the Old Customs House behind The Bank, Hugh Town (P1401), as is the next; the year between them can't be read
+    "customs house": ("CUSTOMS HOUSE", "tinos", 700, 1.0, 0.1, 0.1, 0.0),
     "bottle vineyard": ("VINEYARD", "arimo", 700, 1.0, 0.1, 0, 0.05),  # white on the blue board cut like a bottle, by the lane below Higher Town, St Martin's (P800), as is the next
     "bottle shop": ("SHOP", "arimo", 700, 1.0, 0.1, 0, 0.05),
     "tregarthens": ("TREGARTHENS", "tinos", 400, 1.0, 0.16, 0, 0.01),  # thin dark capitals with small feet, standing on the white front of Tregarthen's Hotel (P1606)

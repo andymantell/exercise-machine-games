@@ -524,6 +524,14 @@ export function capTiles(m, f, a, b, { r = 0.11, long = 0.45, tones = CAPS, grow
   const n = Math.max(1, Math.round(l / long)); for (let i = 0; i < n; i++) { const c = chance(seed * 7.7 + i * 3.1), list = chance(seed + i * 5.3) < much ? grown : tones, look = tint(of('concrete', list[Math.floor(c * list.length)]), seed + i, 0.18); m.mesh.bar(at(i / n), at((i + 0.93) / n), r, look, 10); m.mesh.bar(at((i + 0.9) / n), at((i + 1) / n), r * 1.13, look, 10); }
 }
 
+const FOGGED = of('sheet', 0xd7dcd6);
+// Clear sheets let into a roof of corrugated ones, as workshops have them for light (Porthmellon estate, P84): each lies in the roof from `top` to `foot`, the [o, y] of the ROOF at its upper and lower end, and is a flat pale piece from further off. at: [u0, u1] of each; look: the plastic, white when new, yellow or brown when old; waves: as in `corrugated`, the same as the roof's own; lift: how far it lies over the roof, a little more from afar so that the two don't flicker; vary: how much one is paler than the next.
+export function clearSheets(m, f, { at, top: [o0, y0], foot: [o1, y1], look = FOGGED, waves = {}, lift = 0.05, vary = 0.1, seed = 1 }) {
+  if (m.level < 0.5) return; const long = Math.hypot(o1 - o0, y1 - y0), far = m.level < 2 ? lift + 0.1 : m.level < 3 ? lift + 0.05 : lift, a = (far * (y0 - y1) * Math.sign(o1 - o0)) / long, b = (far * Math.abs(o1 - o0)) / long;
+  at.forEach(([p, q], i) => { const tone = 1 - vary / 2 + vary * chance(seed + i * 3.7), paint = { ...look, color: look.color.map((v) => Math.min(255, v * tone)) }, P = { u0: p, u1: q, o0: o0 + a, y0: y0 + b, o1: o1 + a, y1: y1 + b };
+    if (m.level > 2) corrugated(m, f, P, paint, { pitch: 0.15, deep: 0.028, vary: 0.04, ...waves, seed: seed + i }); else m.flat(f, [[p, P.o0, P.y0], [q, P.o0, P.y0], [q, P.o1, P.y1], [p, P.o1, P.y1]], [0, (Math.sign(o1 - o0) * (y0 - y1)) / long, Math.abs(o1 - o0) / long], { ...paint, whole: true }); });
+}
+
 // Pale runs down the slates below a chimney or a sheet of lead, where the rain has carried lime (P1207, P1203). The slope falls from `top` to `foot` ([o, y]); runs from u0 to u1 begin `from` metres down it and reach at most `to`. Close to, and from the middle distance the broad ones.
 export function paleRuns(m, f, { top: [o0, y0], foot: [o1, y1], u0, u1, from, to, many = 16, look = of('concrete', 0x767e86), seed = 1, lift = 0.045 }) {
   if (m.level < 2) return; const run = Math.hypot(o1 - o0, y1 - y0), way = Math.sign(o1 - o0), n = [0, (way * (y0 - y1)) / run, Math.abs(o1 - o0) / run], P = (u, v) => [u, o0 + ((o1 - o0) * v) / run + n[1] * lift, y0 + ((y1 - y0) * v) / run + n[2] * lift], k = m.level > 2 ? many : Math.ceil(many / 3);

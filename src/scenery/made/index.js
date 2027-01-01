@@ -39,6 +39,7 @@ import { BESIDE_BAY_TREE } from './besidebaytree.js';
 import { OLD_TOWN_CAFE } from './oldtowncafe.js';
 import { OLD_TOWN_INN } from './oldtowninn.js';
 import { PORTHMELLON_SHEDS } from './porthmellonsheds.js';
+import { PORTHMELLON_ESTATE_SOUTH } from './porthmellonestatesouth.js';
 import { OLD_TOWN_STREET } from './oldtownstreet.js';
 import { TRESCO_ABBEY } from './trescoabbey.js'; // w232665378 has no row in buildings.json: landmarks.js draws it
 import { LAUNCESTON_CLOSE } from './launcestonclose.js';
@@ -61,9 +62,11 @@ import { ABBEY_GLASSHOUSES } from './abbeyglasshouses.js';
 import { ISLAND_OFFICE } from './islandoffice.js';
 import { PENTLE_HOUSE } from './pentlehouse.js';
 import { BLOCKHOUSE_COTTAGES } from './blockhousecottages.js';
+import { ABOVE_CHURCH } from './abovechurch.js';
 import { BEHIND_CHURCH } from './behindchurch.js';
 import { PORTHMELLON_SLOPE } from './porthmellonslope.js';
 import { JACKSONS_HILL } from './jacksonshill.js';
+import { STRAND_SLOPE } from './strandslope.js';
 import { PORTHMELLON_HILL } from './porthmellonhill.js';
 import { BY_HOSPITAL } from './byhospital.js';
 import { MARYS_HOSPITAL } from './maryshospital.js';
@@ -111,6 +114,7 @@ import { MOONROCK } from './moonrock.js';
 import { BRYHER_COMMUNITY } from './bryhercommunity.js';
 import { BRYHER_HILLSIDE } from './bryherhillside.js';
 import { BRYHER_LANE } from './bryherlane.js';
+import { GREAT_PORTH_FARM } from './greatporthfarm.js';
 import { BRYHER_VERONICA } from './bryherveronica.js';
 import { BRYHER_POST } from './bryherpost.js';
 import { VINE_CAFE } from './vinecafe.js';
@@ -127,6 +131,7 @@ import { JASMINE } from './jasmine.js';
 import { NORTHWETHEL } from './northwethel.js';
 import { NEAP_TIDE } from './neaptide.js';
 import { PROSPECT } from './prospect.js';
+import { CUSTOMS_HOUSE } from './customshouse.js';
 import { BAY_TREE } from './baytree.js';
 import { BELL_ROCK } from './bellrock.js';
 import { MARYS_HALL } from './maryshall.js';
@@ -242,6 +247,7 @@ import { SILVER_STREET } from './silverstreet.js';
 import { PORTHCRESSA_VIEW } from './porthcressaview.js';
 import { THE_WRASSE } from './thewrasse.js';
 import { PORTHCRESSA_CORNER } from './porthcressacorner.js';
+import { HUGH_STREET_BACKS } from './hughstreetbacks.js';
 import { HALANGY_POINT } from './halangypoint.js';
 import { SPANISH_LEDGE } from './spanishledge.js';
 import { TOWN_HALL } from './townhall.js';
@@ -460,6 +466,7 @@ export const MADE = {
   ...NORTHWETHEL,
   ...NEAP_TIDE,
   ...PROSPECT,
+  ...CUSTOMS_HOUSE,
   ...BAY_TREE,
   ...APPLETREE,
   ...CHY_CARN,
@@ -482,6 +489,7 @@ export const MADE = {
   ...PORTHCRESSA_VIEW,
   ...THE_WRASSE,
   ...PORTHCRESSA_CORNER,
+  ...HUGH_STREET_BACKS,
   ...HALANGY_POINT,
   ...LOWER_STRAND,
   ...STRAND_CHURCH,
@@ -594,6 +602,7 @@ export const MADE = {
   ...BRYHER_COMMUNITY,
   ...BRYHER_HILLSIDE,
   ...BRYHER_LANE,
+  ...GREAT_PORTH_FARM,
   ...BRYHER_VERONICA,
   ...BRYHER_POST,
   ...VINE_CAFE,
@@ -606,6 +615,7 @@ export const MADE = {
   ...SANTAMANA,
   ...PORTHMELLON_LANE,
   ...PORTHMELLON_SHEDS,
+  ...PORTHMELLON_ESTATE_SOUTH,
   ...PORTHCRESSA_GLASS,
   ...DIBBLE_AND_GRUB,
   ...TOURIST_INFORMATION,
@@ -701,6 +711,7 @@ export const MADE = {
   ...PENTLE_HOUSE,
   ...BLOCKHOUSE_COTTAGES,
   ...TRESCO_ABBEY,
+  ...ABOVE_CHURCH, ...STRAND_SLOPE,
   ...BEHIND_CHURCH,
   ...PORTHMELLON_SLOPE,
   ...JACKSONS_HILL,
