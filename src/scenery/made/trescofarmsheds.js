@@ -91,7 +91,7 @@ function yard(m) {
   else for (const [u, look] of [[-1.28, gloss(0xc79a66, 'varnish')], [1.32, gloss(0xdedbd4, 'white', 90)]]) smallContainer(m, box, u, 0, 6.5, { long: 5.9, wide: 2.44, high: 2.62, turn: Math.PI / 2, look, roof: look });
   // something tall under blue sheets between the white shed and the longest (the survey, P86, P99 and P1256 have it)
   m.box(w, 0.85, 5.55, 12.95, 14.25, 5.0, 8.6, of('render', 0x7f9fc0), { back: true }); tarpaulinTop(m, w);
-  if (!near) return;
+  if (!near) { const t = new Frame(-939.6, -4980.6, 0.57, 0.82), B = (f, a, b, c, d, y0, y1, hex) => m.box(f, a, b, c, d, y0, y1, of('render', hex), { back: true }); B(t, -0.9, 0.9, -1.1, 2.1, 6.3, 7.7, 0xa83a2c); B(t, -0.7, 0.7, -1, 0.5, 7.7, 8.8, 0x8d8f8e); B(w, -6.2, -1.6, 1.95, 3.85, 6.1, 8.2, 0xdcdedd); B(P, -932.3, -931.1, -4991.3, -4990.3, 6.4, 7.4, 0x2f5fa8); B(TWIN(), -2.6, -1.4, 7.4, 8.4, 6.3, 7.8, 0x2f5fa8); B(P, -925.1, -922.8, -4990.8, -4989.8, 6.4, 7.4, 0xd9dbdc); return; }
   cabTractor(m, new Frame(-939.6, -4980.6, 0.57, 0.82), 0, 0, 6.35); minibus(m, w, -3.9, 2.9, 5.95, { turn: 0.15, long: 4.6, wide: 1.9, high: 2.25 });
   for (const [u, o, k] of [[-2.1, 8.6, 1], [-2.0, 9.9, 2], [-2.6, 11.1, 3]]) sheetedHeap(m, w, u, o, 5.75, { l: 1.5, w: 1.1, high: 0.9, turn: k, look: of('render', 0x3b6ea8), seed: k });
   tarpaulin(m, P, -921.9, -4994.8, 6.9, [1.5, 1.2, 1.0], 4); pallets(m, P, -931.7, -4990.8, 6.5, { high: 7, turn: 0.5, seed: 6 }); pallets(m, TWIN(), -2.0, 7.9, 6.4, { high: 10, turn: 0.1, seed: 8 });
