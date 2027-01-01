@@ -168,6 +168,17 @@ export function lanternArch(m, f, { u0, u1, o = 0, y0, shoulder, top, r = 0.017,
   bar([c, top], [c, H - 0.04], r * 0.8); ring(0.2, 0.3, 0.1, 0.13, look); ring(0.1, 0.13, 0.05, 0.02, look); ring(0.12, 0.82, 0.18, 0.3, glass); ring(0.13, 0.86, 0.13, 0.8, look); m.flat(f, sq(0.2 * size, H - 0.3 * size), [0, 0, -1], look); m.flat(f, sq(0.13 * size, H - 0.86 * size), [0, 0, -1], look); for (const a of [-1, 1]) for (const b of [-1, 1]) m.mesh.bar(f.at(c + a * 0.122 * size, o + b * 0.122 * size, H - 0.83 * size), f.at(c + a * 0.183 * size, o + b * 0.183 * size, H - 0.3 * size), 0.011, look, 4);
 }
 
+const ZINCED = gloss(0xb4babc, 'grey', 120);
+// Galvanised cattle hurdles set end to end along [u, o, foot] places, a hurdle to each stretch: round rails closer together towards the foot, an upright at each end and one in the middle, feet under it (the field at Old Town, P701). high: of the top rail.
+export function cattleHurdles(m, f, line, { high = 1.3, rails = 6, look = ZINCED, r = 0.021 } = {}) {
+  if (m.level < 1) return; const n = m.level > 2 ? 8 : 4, bar = (a, b, k = r) => m.mesh.bar(f.at(...a), f.at(...b), k, look, n);
+  for (let i = 1; i < line.length; i++) {
+    const [a, p, y] = line[i - 1], [b, q, z] = line[i], l = Math.hypot(b - a, q - p), at = (t, h) => [a + (b - a) * t, p + (q - p) * t, y + (z - y) * t + h], e = 0.05 / l, N = m.level > 1 ? rails : 3;
+    for (let k = 0; k < N; k++) { const h = 0.2 + (high - 0.2) * (k / (N - 1)) ** 1.25; bar(at(e, h), at(1 - e, h), k === N - 1 ? r * 1.15 : r); } for (const t of [e, 0.5, 1 - e]) bar(at(t, t === 0.5 ? 0.2 : 0), at(t, high), r * 1.1);
+    if (m.level > 2) for (const t of [e, 1 - e]) { const d = [(-(q - p) / l) * 0.17, ((b - a) / l) * 0.17], [u, o, h] = at(t, 0.02); bar([u - d[0], o - d[1], h], [u + d[0], o + d[1], h]); }
+  }
+}
+
 // A rail of thin upright bars between two flat ones, in panels from post to post, as steel balustrades round a light well have (the White House on the Garrison, P1126). line: [u, o, y] places, its foot on y; high: to its top; gap: from bar to bar.
 export function barRail(m, f, line, { high = 1.0, gap = 0.13, look = { ...PAINTS.black, color: lin(0x8e9394) }, r = 0.008 } = {}) {
   for (let i = 1; i < line.length; i++) {

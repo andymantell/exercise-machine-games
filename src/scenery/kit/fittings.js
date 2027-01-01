@@ -27,6 +27,14 @@ const LETTER = of('render', 0xe8e8e4);
 // A slate with a cottage's name on it, each line of it in white letters: [name, foot, how wide].
 export function nameplate(m, f, u0, u1, y0, y1, lines, high, o = 0) { if (m.level < 2) return; block(m, f, u0, u1, o, o + 0.045, y0, y1, SLATY, { c: 0.004 }); for (const [n, y, wide] of lines) lettering(m, f, n, { mid: (u0 + u1) / 2, o: o + 0.047, y, high, wide, look: LETTER }); }
 
+const OPAL = of('render', 0xb9b8ae), SHELL = gloss(0x1b1c1e, 'black');
+// A bulkhead lamp lying across a wall: an oval of pale glass under a black hood that comes half way down it (Townshill, P1313). u, y: its middle; wide, high: its own.
+export function ovalLamp(m, f, u, y, { o = 0, wide = 0.3, high = 0.19, deep = 0.13 } = {}) { if (m.level < 2) return; const n = m.level > 2 ? 9 : 4, k = m.level > 2 ? 5 : 2, at = (i, j, r) => { const t = (i / n) * Math.PI, e = (j / k) * (Math.PI / 2); return [u + (Math.cos(t) * Math.cos(e) * wide * r) / 2, o + Math.sin(e) * deep * r, y + Math.sin(t) * Math.cos(e) * high * r * 0.5]; }; for (const [s, r, look] of [[1, 1.06, SHELL], [-1, 0.92, OPAL]]) for (let i = 0; i < n; i++) for (let j = 0; j < k; j++) { const q = [[i, j], [i + 1, j], [i + 1, j + 1], [i, j + 1]].map(([a, b]) => { const [p, d, v] = at(a, b, r); return [p, d, y + s * (v - y)]; }), c = q.reduce((a, p) => a.map((v, h) => v + p[h] / 4), [0, 0, 0]); m.flat(f, j === k - 1 ? q.slice(0, 3) : q, [c[0] - u, c[1] - o + 0.01, (c[2] - y) * 1.6], look); } m.flat(f, [[u - wide * 0.53, o, y], [u + wide * 0.53, o, y], [u + wide * 0.4, o + deep * 0.8, y], [u - wide * 0.4, o + deep * 0.8, y]], [0, 0, -1], SHELL); }
+
+const OVAL = of('boards', 0x7a4a26), CUT = of('concrete', 0x2c1d12);
+// An oval board of varnished wood with a house's name cut in it, hung on a gate or a wall at o (Hilltop, P1253). u, y: its middle; wide, high: its own; word: [name, how wide, how high its letters].
+export function ovalBoard(m, f, u, y, word, { o = 0, wide = 0.62, high = 0.26, look = OVAL, cut = CUT } = {}) { if (m.level < 2) return; const n = m.level > 2 ? 28 : 12, at = (t, d) => [u + (Math.cos(t) * wide) / 2, d, y + (Math.sin(t) * high) / 2], T = Array.from({ length: n }, (_, i) => (i * 2 * Math.PI) / n); m.flat(f, T.map((t) => at(t, o + 0.025)), [0, 1, 0], look); for (const [i, t] of T.entries()) { const e = T[(i + 1) % n], c = (t + Math.PI / n); m.flat(f, [at(t, o), at(e, o), at(e, o + 0.025), at(t, o + 0.025)], [Math.cos(c), 0, Math.sin(c)], look); } const [name, w, h] = word; lettering(m, f, name, { mid: u, o: o + 0.027, y: y - h / 2, high: h, wide: w, look: cut }); }
+
 const BOX = of('render', 0xe2e3e1);
 const RUBBER = of('render', 0x1d1e20);
 // A white plastic meter box on a wall; stripe: a grey band across its door in place of a lock.
@@ -56,18 +64,18 @@ export function basket(m, f, u, o, y, { r = 0.27, out = 0.34, leaf = [0x59693f, 
 // Small white lamps on a dark wire, hung in shallow loops from one point [u, o, y] of a frame to another.
 export function fairyLights(m, f, line, seed = 1) { if (m.level < 3) return; const WIRE = gloss(0x202124, 'black'), LAMP = gloss(0xecebe4); const [a, b] = line, l = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]), n = Math.round(l / 0.17), at = (i) => { const t = i / n, s = 0.05 * Math.abs(Math.sin(t * l * 1.9 + seed)); return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t - s]; }; for (let i = 0; i < n; i++) { const p = at(i), q = at(i + 1); m.mesh.bar(f.at(...p), f.at(...q), 0.003, WIRE, 3); m.mesh.bar(f.at(...p), f.at(p[0] + 0.01 * (chance(i + seed) - 0.5), p[1] + 0.008, p[2] - 0.032), 0.006, LAMP, 5); } }
 
-// A wooden telegraph pole, leaning a little, with step irons up it by turns and a black guard over the cable at its foot (P564). top: [u, o, y] of its head; guard: how high the cable's cover goes, and on which side along u.
-export function steppedPole(m, f, u, o, y, top, { r = 0.13, steps = 2.4, guard } = {}) {
-  const W = timber(f, 0x8a8068, 'y', 3), n = m.level > 2 ? 12 : m.level > 1 ? 7 : 4, h = top[2] - y, at = (k, a = 0, b = 0) => f.at(u + (top[0] - u) * k + a, o + (top[1] - o) * k + b, y + h * k), rad = (k) => r * (1 - 0.3 * k); m.mesh.bar(at(-0.02), at(0.34), r * 0.97, W, n); m.mesh.bar(at(0.34), at(0.67), r * 0.86, W, n); m.mesh.bar(at(0.67), at(1), r * 0.75, W, n);
+// A wooden telegraph pole, leaning a little, with step irons up it by turns and a black guard over the cable at its foot (P564). top: [u, o, y] of its head; guard: how high the cable's cover goes, and on which side along u; hex: its wood.
+export function steppedPole(m, f, u, o, y, top, { r = 0.13, steps = 2.4, guard, hex = 0x8a8068 } = {}) {
+  const W = timber(f, hex, 'y', 3), n = m.level > 2 ? 12 : m.level > 1 ? 7 : 4, h = top[2] - y, at = (k, a = 0, b = 0) => f.at(u + (top[0] - u) * k + a, o + (top[1] - o) * k + b, y + h * k), rad = (k) => r * (1 - 0.3 * k); m.mesh.bar(at(-0.02), at(0.34), r * 0.97, W, n); m.mesh.bar(at(0.34), at(0.67), r * 0.86, W, n); m.mesh.bar(at(0.67), at(1), r * 0.75, W, n);
   if (m.level < 2) return; const I = gloss(0x4b4a46, 'black'); for (let q = steps, i = 0; q < h - 1; q += 0.42, i++) { const s = i % 2 ? 1 : -1, k = q / h, a = rad(k) * s * 0.8; m.mesh.bar(at(k, a), at(k, a + s * 0.14), 0.011, I, 5); m.mesh.bar(at(k, a + s * 0.14), at(k + 0.05 / h, a + s * 0.15), 0.011, I, 5); }
   m.mesh.bar(at(1), at(1 + 0.05 / h), r * 0.8, I, n); if (guard) { const [q, s] = guard, k = q / h, a = (v) => s * (rad(v) + 0.03); m.mesh.bar(at(0.06, a(0.06)), at(k, a(k)), 0.055, gloss(0x17191b, 'black'), n); m.mesh.bar(at(0, a(0)), at(0.06, a(0.06)), 0.045, gloss(0x9b9d9c, 'grey'), n); }
 }
 
-// An enamelled oval sign with a rim, both faces, hung across a wall's line from a bracket or under a beam: its middle at u, y. words: [name in lettering.py, foot over the middle, capitals' height].
-export function ovalSign(m, f, u, o, y, [wide, high], { face, rim = ENAMEL_WHITE, words = [] }) {
+// An enamelled oval sign with a rim, both faces, hung across a wall's line from a bracket or under a beam: its middle at u, y. words: [name in lettering.py, foot over the middle, capitals' height]; ink: what they are painted in.
+export function ovalSign(m, f, u, o, y, [wide, high], { face, rim = ENAMEL_WHITE, words = [], ink }) {
   if (m.level < 1) return; const n = m.level > 2 ? 36 : 14, T = 0.014, ring = (k, p) => Array.from({ length: n }, (_, i) => { const a = (i / n) * 6.2832; return [u + (Math.cos(a) * wide * k) / 2, p, y + (Math.sin(a) * high * k) / 2]; });
   for (const s of [1, -1]) { m.flat(f, ring(1, o + s * T), [0, s, 0], rim); m.flat(f, ring(0.94, o + s * (T + 0.002)), [0, s, 0], face); } const p = ring(1, o + T), q = ring(1, o - T); for (let i = 0; i < n; i++) { const j = (i + 1) % n; m.flat(f, [p[i], p[j], q[j], q[i]], [Math.cos((i / n) * 6.2832), 0, Math.sin((i / n) * 6.2832)], rim); }
-  for (const s of [1, -1]) { const g = s > 0 ? f : f.back(0, 0); for (const [name, foot, tall, across] of words) lettering(m, g, name, { mid: s * u, o: s * o + T + 0.0045, y: y + foot, high: tall, wide: across }); }
+  for (const s of [1, -1]) { const g = s > 0 ? f : f.back(0, 0); for (const [name, foot, tall, across] of words) lettering(m, g, name, { mid: s * u, o: s * o + T + 0.0045, y: y + foot, high: tall, wide: across, ...(ink && { look: ink }) }); }
 }
 
 // A glazed notice board of oak on a wall, its doors side by side, papers pinned on a pale back (P702). papers: [u, y, wide, high, colour] over its lower left corner.
@@ -571,4 +579,44 @@ export function browLamp(m, f, u, o, y, { r = 0.15, look = gloss(0x2b2d2f, 'blac
 // A ladder of aluminium or wood, leaning or lying on its side: a and b are the two ends of one rail, `across` the way to its other rail, each [u, o, y]; n: how many rungs (P1442).
 export function leaningLadder(m, f, a, b, across, n = 12, look = gloss(0xa9adb0, 'grey')) {
   if (m.level < 2) return; const near = m.level > 2, to = (p, t) => p.map((v, i) => v + across[i] * t), mid = (t, k) => to(a.map((v, i) => v + (b[i] - v) * t), k), bar = (p, q, r) => m.mesh.bar(f.at(...p), f.at(...q), r, look, near ? 8 : 4); bar(a, b, 0.032); bar(to(a, 1), to(b, 1), 0.032); if (near) for (let i = 0; i < n; i++) bar(mid((i + 0.5) / n, 0), mid((i + 0.5) / n, 1), 0.017);
+}
+
+const POST_RED = gloss(0x8e1522, 'red'), POST_IRON = gloss(0x1a1b1d, 'black');
+// A small letter box on a black post: a red iron case under a cap with a lip, its slot, door and white plate of times towards +o (P36). u, o: the post's middle; y: the ground; foot, head: the case's.
+export function letterBoxOnPost(m, f, u, o, y, { foot, head, wide = 0.37, deep = 0.3 }) {
+  if (m.level < 1) return; const a = u - wide / 2, b = u + wide / 2, p = o + deep / 2, B = (q, r, s, t, v, w, look, c = 0.006) => block(m, f, q, r, s, t, v, w, look, { c, back: true });
+  m.mesh.bar(f.at(u, o - 0.02, y - 0.1), f.at(u, o - 0.02, foot), 0.038, POST_IRON, m.level > 2 ? 12 : 5); if (m.level < 2) { m.box(f, a, b, o - deep / 2, p, foot, head, POST_RED, { back: true, under: true }); return; }
+  B(a, b, o - deep / 2, p, foot, head - 0.05, POST_RED, 0.014); B(a - 0.02, b + 0.02, o - deep / 2 - 0.01, p + 0.05, head - 0.05, head, POST_RED, 0.016); if (m.level < 3) return;
+  B(a + 0.03, b - 0.03, p, p + 0.012, foot + 0.04, head - 0.19, POST_RED); m.box(f, a + 0.05, b - 0.05, p, p + 0.022, head - 0.135, head - 0.1, POST_IRON, { under: true }); B(a + 0.03, b - 0.03, p, p + 0.03, head - 0.098, head - 0.08, POST_RED);
+  B(u + 0.02, b - 0.05, p + 0.012, p + 0.02, foot + 0.1, foot + 0.32, gloss(0xe9e9e4), 0.002); writing(m, f, u + 0.03, b - 0.06, foot + 0.11, foot + 0.31, p + 0.022, POST_IRON, 0.028); m.box(f, a + 0.06, a + 0.085, p + 0.012, p + 0.024, foot + 0.2, foot + 0.24, gloss(0xb9a86a), { under: true });
+}
+
+const AWNING_CASE = gloss(0xeceeec), AWNING_STRIPES = [of('render', 0x2c6b4c), of('render', 0xe3e1d2)];
+// A shop's roller awning on a wall at o (the old Bryher Stores, P270, P1676): its roller in a white case along [from, to] at height y, an end plate each side; `out`: where its front bar is, one or more lengths of it
+// [[u, o, y], [u, o, y]], for it may hang askew with one arm out and the other folded; striped cloth runs from the case down to each length, with a scalloped valance along it, `drop` deep (a length may have its own: [a, b, [from u, to u] on the roller, deep]), and arms from the wall. stripes: two looks; pitch: how wide a stripe is.
+export function rollerAwning(m, f, { from, to, y, o = 0, out, drop = 0.24, stripes = AWNING_STRIPES, pitch = 0.17, look = AWNING_CASE, arms = [] }) {
+  if (m.level < 1) { for (const [a, b] of out) m.flat(f, [[a[0], o + 0.1, y], [b[0], o + 0.1, y], b, a], [0, 0.5, 1], stripes[0]); return; } const near = m.level > 2;
+  m.box(f, from, to, o, o + 0.14, y - 0.08, y + 0.08, look, { under: true, back: true }); if (near) for (const u of [from - 0.02, to - 0.02]) { m.box(f, u, u + 0.05, o, o + 0.2, y - 0.13, y + 0.13, look, { under: true, back: true }); for (const d of [-0.07, 0.07]) m.box(f, u + 0.01, u + 0.04, o + 0.2, o + 0.206, y + d - 0.012, y + d + 0.012, ENAMEL); }
+  const both = (pts, n, l) => { m.flat(f, pts, n, l); m.flat(f, pts.map((p) => p.map((v, i) => v - n[i] * 0.004)), n.map((v) => -v), l); };
+  for (const [a, b, top, deep = drop] of out) {
+    const long = Math.hypot(b[0] - a[0], b[1] - a[1]), n = near ? Math.max(2, Math.round(long / pitch)) : m.level > 1 ? Math.max(2, Math.round(long / pitch)) : 1, at = (t) => a.map((v, i) => v + (b[i] - v) * t), [p, q] = top ?? [Math.max(from, Math.min(a[0], to)), Math.min(to, Math.max(b[0], from))], roll = (t) => [p + (q - p) * t, o + 0.12, y + 0.05];
+    for (let i = 0; i < n; i++) { const s = i / n, t = (i + 1) / n, l = stripes[i % 2]; both([roll(s), roll(t), at(t), at(s)], [0, 0.45, 0.9], l); const c = near ? 4 : 1, e = (v) => { const g = at(v), k = deep * (0.78 + 0.22 * Math.abs(Math.sin(((v * n) / 2) * Math.PI))); return [g[0], g[1] + 0.03 * Math.sin(v * long * 9), g[2] - k]; }; for (let j = 0; j < c; j++) { const v = s + ((t - s) * j) / c, w = s + ((t - s) * (j + 1)) / c; both([at(v), at(w), e(w), e(v)], [0, 1, 0], l); } }
+    if (m.level > 1) { m.mesh.bar(f.at(...a), f.at(...b), 0.035, look, near ? 8 : 4); if (near) for (const g of [a, b]) m.box(f, g[0] - 0.03, g[0] + 0.03, g[1] - 0.06, g[1] + 0.06, g[2] - 0.1, g[2] + 0.06, look, { under: true, back: true }); }
+  }
+  if (near) for (const arm of arms) for (let i = 1; i < arm.length; i++) m.mesh.bar(f.at(...arm[i - 1]), f.at(...arm[i]), 0.02, look, 6);
+}
+
+// A hayrack basket on a wall: a long half round of iron hoops lined with coir, u0 to u1, its rim at y (P1163).
+export function hayrackBasket(m, f, u0, u1, y, { deep = 0.2, high = 0.2, iron = of('concrete', 0x2e2b29), coir = [0x6b4a35, 0x5d402e, 0x775440] } = {}) {
+  if (m.level < 2) return; const n = 5, P = (u, i, k = 1) => { const t = (i / n) * (Math.PI / 2); return [u, Math.cos(t) * deep * k, y - Math.sin(t) * high * k]; }, bays = Math.max(3, Math.round((u1 - u0) / 0.09));
+  for (let j = 0; j < bays; j++) { const a = u0 + ((u1 - u0) * j) / bays, b = u0 + ((u1 - u0) * (j + 1)) / bays, look = of('concrete', coir[j % coir.length]); for (let i = 0; i < n; i++) { const t = ((i + 0.5) / n) * (Math.PI / 2); m.flat(f, [P(a, i, 0.9), P(b, i, 0.9), P(b, i + 1, 0.9), P(a, i + 1, 0.9)], [0, Math.cos(t), -Math.sin(t)], look); } if (m.level > 2) for (let i = 0; i < n; i++) m.mesh.bar(f.at(...P(a, i)), f.at(...P(a, i + 1)), 0.005, iron, 4); }
+  for (const [u, s] of [[u0, -1], [u1, 1]]) m.flat(f, [[u, 0, y], ...[0, 1, 2, 3, 4, 5].map((i) => P(u, i, 0.9))], [s, 0, 0], of('concrete', coir[1]));
+  m.flat(f, [[u0, 0, y - 0.03], [u1, 0, y - 0.03], [u1, deep * 0.9, y - 0.03], [u0, deep * 0.9, y - 0.03]], [0, 0, 1], of('concrete', 0x3b2f27)); for (const [p, q] of [[[u0, deep, y], [u1, deep, y]], [[u0, 0, y], [u0, deep, y]], [[u1, 0, y], [u1, deep, y]]]) m.mesh.bar(f.at(...p), f.at(...q), 0.009, iron, 4);
+}
+
+// A trough for plants standing against a wall: open at its top, earth in it, its sides leaning out a little as they rise (P1163). Its back stands at o.
+export function plantTrough(m, f, { u0, u1, o = 0.02, deep = 0.26, y0, y1, look = of('concrete', 0x8c4f3a), lean = 0.03, rim = 0.02 }) {
+  if (m.level < 2) return; const p = o + deep, t = y1 - 0.035, k = lean, V = { a: [u0 + k, o, y0], b: [u1 - k, o, y0], c: [u1 - k, p - k, y0], d: [u0 + k, p - k, y0], A: [u0, o, y1], B: [u1, o, y1], C: [u1, p, y1], D: [u0, p, y1] };
+  m.flat(f, [V.d, V.c, V.C, V.D], [0, 1, -0.1], look); m.flat(f, [V.a, V.d, V.D, V.A], [-1, 0, 0], look); m.flat(f, [V.b, V.c, V.C, V.B], [1, 0, 0], look); m.flat(f, [[u0, o, t], [u1, o, t], [u1, p, t], [u0, p, t]], [0, 0, 1], of('concrete', 0x3a3029));
+  for (const [a, b, c, d] of [[u0 - rim, u1 + rim, p - 0.015, p + rim], [u0 - rim, u0 + 0.02, o, p], [u1 - 0.02, u1 + rim, o, p]]) m.box(f, a, b, c, d, y1 - 0.05, y1 + 0.008, look, { under: true, back: true });
 }

@@ -337,6 +337,7 @@ const PLANTS = {
   // A feathery evergreen with fine pale leaves, its outer shoots bending over and dead twigs showing under it (P1421). `size`: how broad it is.
   // The same in the yellow-green of new growth (P702).
   limefeather(m, x, y, z, size, seed, fine) { PLANTS.featherbush(m, x, y, z, size, seed, fine, [0x8fb344, 0x7da238, 0xa2c255, 0x6d9132, 0xb0cb66], 0x45602a); },
+  olivefeather(m, x, y, z, size, seed, fine) { PLANTS.featherbush(m, x, y, z, size, seed, fine, [0x5f5626, 0x6d6430, 0x514b22, 0x77673a, 0x48451f], 0x2f2a14); }, // brown olive, a great fine-leaved bush (P171)
   featherbush(m, x, y, z, size, seed, fine, tones = [0x8a9a4a, 0x77883c, 0x9aa85a, 0x66783a, 0xa5ad62], under = 0x3f4a24) {
     if (!fine) { PLANTS.bush(m, x, y, z, size, seed, fine, [0x71803c, 0x5d6d33, 0x84904a, 0x66753a].map(flat), 0.8); return; }
     const looks = tones.map(flat), dry = flat(0x6a5440), core = { layer: LAYER.render, color: lin(under) }, S = 9, R = size * 0.2, q = (i, k) => { const a = (i / S) * 6.2832 + seed, j = 0.8 + 0.4 * rand(seed + (i % S) * 3 + k); return [x + Math.cos(a) * R * [0.5, 1, 0.75][k] * j, y + size * [0.05, 0.2, 0.36][k] * j, z + Math.sin(a) * R * [0.5, 1, 0.75][k] * j]; };
@@ -409,8 +410,9 @@ const PLANTS = {
   oliveheath(m, x, y, z, size, seed, fine) { PLANTS.bush(m, x, y, z, size, seed, fine, [0x5a5529, 0x4c4b26, 0x655a30].map(flat), 0.72, 0.1); if (fine) PLANTS.flecks(m, x, y, z, size * 0.95, seed, fine, [0x7a7238, 0x6a6a34, 0x8a7a44, 0x5a5c2c, 0x94804c], 2400, 0.024); }, // a heath-like cushion hanging over a wall, olive and brown (P48)
   mirrorbush(m, x, y, z, size, seed, fine) { PLANTS.bush(m, x, y, z, size, seed, fine, [0x4c6228, 0x5c742c, 0x3e5222].map(flat), 0.8, 0.25); if (fine) PLANTS.flecks(m, x, y, z, size * 0.95, seed, fine, [0x5f7530, 0x71883c, 0x4c6028, 0x869850, 0x3f5220], 1000, 0.036); },
   // Bluebells, the Spanish kind of the gardens here: a tuft of soft straps and stems hung with violet-blue bells, one clump in four white (P1525). `size` to the top of the flowers.
-  bluebells(m, x, y, z, size, seed, fine) {
-    const white = rand(seed) < 0.25, looks = (white ? [0xe6e8ea, 0xd5dadf] : [0x6f70c4, 0x8384d2, 0x5d5cae]).map(flat);
+  whitebells(m, x, y, z, size, seed, fine) { PLANTS.bluebells(m, x, y, z, size, seed, fine, true); }, // three-cornered leek, the white flower of the islands' banks and lane sides in spring (P36)
+  bluebells(m, x, y, z, size, seed, fine, white = rand(seed) < 0.25) {
+    const looks = (white ? [0xe6e8ea, 0xd5dadf] : [0x6f70c4, 0x8384d2, 0x5d5cae]).map(flat);
     for (let i = 0, n = fine ? 16 : 4; i < n; i++) { const q = rand(seed + i), a = i * 2.4 + q; strap(m, x + Math.cos(a) * 0.05, y - 0.02, z + Math.sin(a) * 0.05, a, { long: size * (0.6 + 0.3 * q), wide: fine ? 0.022 : 0.07, lean: 0.3 + 0.5 * rand(seed + i * 5), droop: 0.3, look: GREENS[i % 5] }); }
     for (let i = 0, n = fine ? 7 : 2; i < n; i++) {
       const a = i * 2.4 + rand(seed + i * 4), r = size * 0.28 * rand(seed + i * 6), c = Math.cos(a), s = Math.sin(a), h = size * (0.8 + 0.25 * rand(seed + i * 11)), p = [x + c * r, y + h, z + s * r]; if (fine) m.blade([[x - s * 0.004, y, z + c * 0.004], [x + s * 0.004, y, z - c * 0.004], [p[0] + s * 0.003, p[1], p[2] - c * 0.003], [p[0] - s * 0.003, p[1], p[2] + c * 0.003]], unit(c, 0.6, s), STEM);
