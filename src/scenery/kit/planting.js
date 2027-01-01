@@ -141,6 +141,13 @@ export function forkedPalm(m, f, { at: [u, o], foot, fork, r = 0.12, heads, plum
   if (fine) plumes.forEach((p, i) => { if (near || i % 2) for (let k = 0; k < (near ? 4 : 1); k++) { const q = (v) => (chance(i * 3.7 + k * 1.9 + v) - 0.5) * plume * (near ? 1.5 : 0); put(bloom, [p[0] + q(1), p[1] + q(2), p[2] + q(3)], plume * (near ? 0.62 : 1), i * 2.3 + k); } }); plant(m.mesh, rows, fine ? m.level : 1, true);
 }
 
+// A small tree grown open by the wind (Townshill, P1313): a stem from `foot` to `fork` at `at` [u, o], a limb to each of `heads` [u, o, y, size], and a loose ball of leaves on each with sky between.
+export function boughTree(m, f, { at: [u, o], foot, fork, r = 0.08, heads }) {
+  if (m.level < 1) return; const near = m.level > 2, fine = m.level > 1, A = f.at(u, o, fork); m.mesh.bar(f.at(u, o, foot - 0.3), A, r, LIMB_BARK, near ? 9 : 4);
+  if (fine) for (const [a, b, y] of heads) { const B = f.at(a, b, y), K = A.map((v, i) => v + (B[i] - v) * (i === 1 ? 0.4 : 0.6)); m.mesh.bar(A, K, r * 0.5, LIMB_BARK, near ? 6 : 3); m.mesh.bar(K, B, r * 0.28, LIMB_BARK, near ? 5 : 3); }
+  plant(m.mesh, heads.filter((h, i) => near || i % 2 === 0).map(([a, b, y, s], i) => { const [x, z] = xz(f, a, b); return ['bough', x, z, y, near ? s : s * 1.3, i * 1.7, 0]; }), fine ? m.level : 1, true);
+}
+
 // An old palm, its two heads gone brown in the wind (P1240, P1241).
 export function brownPalm(m, f, u, o, y, high) { if (m.level < 1) return; const B = of('rubble', 0x96897a), fork = f.at(u, o, y + high * 0.62), base = f.at(u, o, y - 0.2); m.mesh.bar(base, fork, 0.1, B, 7); for (const [a, h] of [[-0.35, 0.95], [0.4, 0.86]]) { const t = f.at(u + a, o - 0.1, y + high * h); m.mesh.bar(fork, t, 0.075, B, 6); plant(m.mesh, [['saltcrown', t[0], t[2], t[1], 1.7, a * 3]], m.level, true); } }
 

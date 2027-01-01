@@ -22,6 +22,13 @@ export function wallFlank(m, f, u, way, { o0, o1, y0, top, holes = [], ...more }
 // The wall behind: u0, u1, o and its holes as seen from the front's own frame.
 export function wallRear(m, f, { u0, u1, o, top, holes = [], ...more }) { const W = f.back(0, 0), H = flipped(-1, holes); wallFace(m, W, { u0: -u1, u1: -u0, o: -o, top: top.map(([u, y]) => [-u, y]).sort((p, q) => p[0] - q[0]), holes: H, ...more }); return W; }
 
+// A low part built on behind a house (or, with o1 before o0, in front of it) under one slope of slates, its two ends and its long wall by `laidWall` (Hilltop, P1285, P548). o0: the house's own wall; o1: the long wall; top: where the slates meet the house, [o, y]; foot: where they end; walls: { left, right, long }, holes in the house's own o and u; over: how far the slates stand out past the ends; slates: as for `slatePitch`.
+export function leanBlock(m, f, { u0, u1, o0, o1, top, foot, base, walls, over = [0.05, 0.05], slates, grown, spout = null, fascia = spout ?? LINE, seed = 1 }) {
+  const way = Math.sign(o1 - o0), at = (o) => top[1] + ((foot[1] - top[1]) * (o - top[0])) / (foot[0] - top[0]) - 0.07; slatePitch(m, f, { u0: u0 - over[0], u1: u1 + over[1], top, foot, kind: slates, ...(grown && { grown }), seed, trough: Boolean(spout), ...(spout && { spout }), fascia });
+  for (const [u, k, w] of [[u0, -1, walls.left], [u1, 1, walls.right]]) { if (!w) continue; const { g, s } = outward(f, u, k), line = [[o0, at(o0)], [o1, at(o1)]].map(([o, y]) => [s * o, y]).sort((p, q) => p[0] - q[0]); laidWall(m, g, { u0: line[0][0], u1: line[1][0], y0: w.foot ?? base, top: line }, w, s, seed + 3 * k); }
+  const g = way < 0 ? f.back(0, 0) : f, [a, b] = way < 0 ? [-u1, -u0] : [u0, u1]; laidWall(m, g, { u0: a, u1: b, o: way * o1, y0: walls.long.foot ?? base, top: [[a, at(o1)], [b, at(o1)]] }, walls.long, way, seed + 7);
+}
+
 // A wall of painted boards laid level: flat, with a shadow line to each board close to. top: a line of [u, y] if it is not square.
 export const paintedBoards = (m, g, o, u0, u1, y0, y1, look, holes = [], top) => { m.wall(g, { u0, u1, o, y0, top: top ?? [[u0, y1], [u1, y1]], look: { ...of('boards', 0), color: look.color }, holes }); if (m.level > 2) shiplap(m, g, { o, y0, y1, span: top ? (y) => { const at = (k) => { for (let i = 1; i < top.length; i++) { const [a, p] = top[k > 0 ? i - 1 : top.length - i], [b, q] = top[k > 0 ? i : top.length - i - 1]; if (Math.max(p, q) > y && p !== q) return p >= y ? a : a + ((b - a) * (y - p)) / (q - p); if (p >= y) return a; } return (u0 + u1) / 2; }; return [at(1) + 0.01, at(-1) - 0.01]; } : () => [u0, u1], holes }, look, { high: 0.15, thick: 0.018 }); };
 
