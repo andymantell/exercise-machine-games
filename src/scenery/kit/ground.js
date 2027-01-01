@@ -1,6 +1,8 @@
 // What is underfoot: paving, flags, brick.
 import { block, chance } from '../kit.js';
-import { of } from './basics.js';
+import { Frame, lin } from '../parts.js';
+import { LAYER } from '../textures.js';
+import { edged, inside, of } from './basics.js';
 
 const FLAGS = [0x8d8172, 0x978b7a, 0x82776a, 0x9f9382].map((h) => of('concrete', h));
 const BED = of('concrete', 0x6d6356);
@@ -20,6 +22,60 @@ export function brickPaving(m, f, u0, u1, o0, o1, y) {
 
 // One level sheet inside a ring of [u, o] at height y: a lawn, a bed, a terrace.
 export const flatRing = (m, f, ring, y, look) => { const p = ring.map(([u, o]) => { const [x, , z] = f.at(u, o, 0); return [x, y, z]; }); let a = 0; for (let i = 0; i < p.length; i++) { const q = p[(i + 1) % p.length]; a += p[i][0] * q[2] - q[0] * p[i][2]; } m.mesh.poly(a < 0 ? p : p.reverse(), look); };
+
+// Gravel of a drive between two lines of [u, o] places, `near` and `far`, as many in each, over the `land` (u, o => height); close to, loose stones on it.
+export function gravel(m, f, near, far, land, { look = of('concrete', 0x7d746b), stones = [0x9a9186, 0x6a625a, 0xb0a79b, 0x857a6e, 0x58524c], many = 130, seed = 1 } = {}) {
+  const at = ([u, o], y = 0) => [u, o, land(u, o) + y], kinds = stones.map((h) => of('concrete', h));
+  for (let i = 1; i < near.length; i++) {
+    const [a, b, c, d] = [near[i - 1], near[i], far[i], far[i - 1]]; for (const t of [[a, b, c], [a, c, d]]) m.flat(f, t.map((p) => at(p)), [0, 0, 1], look); if (m.level < 3) continue;
+    const n = Math.round(many * Math.abs((c[0] - a[0]) * (d[1] - b[1]) - (c[1] - a[1]) * (d[0] - b[0])) / 2);
+    for (let k = 0; k < n; k++) { const q = (j) => chance(seed + i * 31 + k * 1.37 + j * 7.7), g = q(1), h = q(2), u = (a[0] + (b[0] - a[0]) * g) * (1 - h) + (d[0] + (c[0] - d[0]) * g) * h, o = (a[1] + (b[1] - a[1]) * g) * (1 - h) + (d[1] + (c[1] - d[1]) * g) * h, r = 0.008 + 0.014 * q(3) ** 2, y = land(u, o), t = q(4) * 6.28, P = (w, e) => f.at(u + Math.cos(t + w) * r * e, o + Math.sin(t + w) * r * e, y + 0.002); m.mesh.blade([P(0, 1), P(1.5, 0.8), P(3.1, 1.1), P(4.6, 0.75)], [0.25 * Math.cos(t), 0.95, 0.25 * Math.sin(t)], kinds[k % kinds.length], [1, 0.9, 1.1, 1], true); }
+  }
+}
+
+// Flagstones inside u0..u1, o0..o1, their tops at y: a bed, and close to each stone by itself.
+export function bigFlags(m, f, u0, u1, o0, o1, y, looks, { size = 0.6, deep = 0.5, seed = 1 } = {}) {
+  m.box(f, u0, u1, o0, o1, y - deep, y - (m.level > 2 ? 0.012 : 0), m.level > 2 ? of('concrete', 0x5b554b) : looks[0], { back: true }); if (m.level < 3) return;
+  const rows = Math.max(1, Math.round((o1 - o0) / size)), d = (o1 - o0) / rows, r = (i, j) => { const v = Math.sin(i * 12.99 + j * 78.23 + seed) * 43758.5; return v - Math.floor(v); };
+  for (let j = 0; j < rows; j++) for (let u = u0, i = 0; u < u1 - 0.01; i++) { const w = size * (0.75 + 0.7 * r(i, j)), e = u1 - u - w < 0.25 ? u1 : u + w; m.flat(f, [[u + 0.006, o0 + j * d + 0.006, y], [e - 0.006, o0 + j * d + 0.006, y], [e - 0.006, o0 + (j + 1) * d - 0.006, y], [u + 0.006, o0 + (j + 1) * d - 0.006, y]], [0, 0, 1], looks[Math.floor(r(j, i + 9) * looks.length)]); u = e; }
+}
+
+const box = edged(0.008);
+const SLABS = [0x86693d, 0x8c7043, 0x7f6339, 0x8f754a, 0x836740].map((h) => of('concrete', h));
+const BED_SQUARESLABS = of('concrete', 0x5f5138);
+// Square slabs of 60 cm from u0 to u1 and o0 to o1, each its own shade, their tops at y.
+export function squareSlabs(m, f, u0, u1, o0, o1, y, seed) {
+  if (m.level < 1) return; box(m, f, u0, u1, o0, o1, y - 0.4, y - 0.012, m.level > 2 ? BED_SQUARESLABS : SLABS[0]); if (m.level < 3) return;
+  const a = Math.round((u1 - u0) / 0.6), b = Math.round((o1 - o0) / 0.6), w = (u1 - u0) / a, d = (o1 - o0) / b; for (let i = 0; i < a; i++) for (let j = 0; j < b; j++) { const h = y + 0.005 * chance(seed + i * 3.1 + j * 5.7), u = u0 + i * w + 0.006, o = o0 + j * d + 0.006; m.flat(f, [[u, o, h], [u + w - 0.012, o, h], [u + w - 0.012, o + d - 0.012, h], [u, o + d - 0.012, h]], [0, 0, 1], SLABS[Math.floor(chance(seed + i * 7.3 + j * 2.9) * 5)]); }
+}
+
+const concrete = (hex) => ({ layer: LAYER.concrete, color: lin(hex) });
+const BRICK = [0x5f4c45, 0x54433e, 0x66524a, 0x4d3f3b, 0x5f5049, 0x6c5a50].map(concrete);
+const JOINT = concrete(0x453d38);
+// Paving within `ring` at height y: one flat sheet, with the bricks over it close to. The sheet's strips run along u, each as wide as the ring is there.
+export function brickYard(m, f, ring, y, bare = []) {
+  const os = ring.map((p) => p[1]), us = ring.map((p) => p[0]), O0 = Math.min(...os), O1 = Math.max(...os), near = m.level > 2, step = m.level < 2 ? 1.5 : 0.5, D = 0.21, L = 0.42;
+  const spans = (o) => { const x = []; for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) { const [a, p] = ring[i], [b, q] = ring[j]; if (p > o !== q > o) x.push(a + ((b - a) * (o - p)) / (q - p)); } return x.sort((a, b) => a - b); };
+  for (let o = O0; o < O1 - 0.01; o += step) { const e = Math.min(O1, o + step), x = spans((o + e) / 2), p = spans(o + 0.001), q = spans(e - 0.001), s = p.length === x.length && q.length === x.length; for (let i = 1; i < x.length; i += 2) m.flat(f, [[(s ? p : x)[i - 1], o, y], [(s ? p : x)[i], o, y], [(s ? q : x)[i], e, y], [(s ? q : x)[i - 1], e, y]], [0, 0, 1], near ? JOINT : BRICK[0]); }
+  if (!near) return;
+  const U0 = Math.min(...us), U1 = Math.max(...us); for (let j = 0, o = O0; o < O1; j++, o += D) { const x = spans(o + D / 2), lo = spans(o + 0.006), hi = spans(o + D - 0.006), same = lo.length === x.length && hi.length === x.length, cut = (e, k, v) => (same ? (k % 2 ? Math.min(e[k], v) : Math.max(e[k], v)) : v); for (let i = 0, u = U0 - (j % 2) * (L / 2); u < U1; i++, u += L) for (let k = 1; k < x.length; k += 2) { // two bricks to a piece, cut where the edge runs
+    const l = u + 0.006, t = u + L - 0.006, a = Math.max(x[k - 1], l), b = Math.min(x[k], t), A = same ? [cut(lo, k - 1, l), cut(lo, k, t), cut(hi, k, t), cut(hi, k - 1, l)] : [a, b, b, a]; if (b - a < 0.03 || A[1] < A[0] || A[2] < A[3] || bare.some((r) => inside(r, (a + b) / 2, o + D / 2))) continue;
+    m.flat(f, [[A[0], o + 0.006, y + 0.012], [A[1], o + 0.006, y + 0.012], [A[2], o + D - 0.006, y + 0.012], [A[3], o + D - 0.006, y + 0.012]], [0, 0, 1], BRICK[Math.floor(chance(i * 7.3 + j * 3.9 + U0) * BRICK.length)]);
+  } }
+}
+
+const BRICKS = [0x86705c, 0x927c68, 0x7b6653, 0x998573].map((h) => of('concrete', h));
+// A path of bricks that follows the ground along [u, o, height] places, its courses running across it.
+export function brickPath(m, f, line, up, half = 0.35) {
+  if (m.level < 2) return; for (let i = 1; i < line.length; i++) {
+    const [a, b] = [line[i - 1], line[i]], A = f.at(a[0], a[1], 0), B = f.at(b[0], b[1], 0), g = new Frame(A[0], A[2], B[0] - A[0], B[2] - A[2]), L = Math.hypot(b[0] - a[0], b[1] - a[1]), y = (u) => up + a[2] + ((b[2] - a[2]) * u) / L;
+    m.flat(g, [[-0.1, -half, y(0)], [L + 0.1, -half, y(L)], [L + 0.1, half, y(L)], [-0.1, half, y(0)]], [0, 0, 1], m.level > 2 ? of('concrete', 0x5f5348) : BRICKS[0]); if (m.level < 3) continue; const n = Math.round(L / 0.145), w = L / n;
+    for (let j = 0; j < n; j++) for (let k = -1; k < 3; k++) { const c = -half + (k + (j % 2) / 2) * 0.235 + 0.006, p = Math.max(-half, c), q = Math.min(half, c + 0.223), u0 = j * w + 0.005, u1 = (j + 1) * w - 0.005, h = 0.008 + 0.005 * chance(j * 3.1 + k); if (q - p > 0.03) m.flat(g, [[u0, p, y(u0) + h], [u1, p, y(u1) + h], [u1, q, y(u1) + h], [u0, q, y(u0) + h]], [0, 0, 1], BRICKS[Math.floor(chance(j * 7.7 + k * 3.3 + i) * 4)]); }
+  }
+}
+
+// Flags laid down a slope, a length at a time: line: [o, y] places.
+export const flagPath = (m, f, u0, u1, line, seed) => { for (let i = 1; i < line.length; i++) flags(m, f, [[u0, line[i - 1][0]], [u1, line[i - 1][0]], [u1, line[i][0]], [u0, line[i][0]]], line[i - 1][1], seed + i); };
 
 const BAY = [0x66635c, 0x5f5c55, 0x6c6860].map((h) => of('concrete', h)), WET = of('concrete', 0x4a4841), KERB = [0x6e6962, 0x65605a, 0x767069].map((h) => of('concrete', h));
 // A street's pavement along a front from u0 to u1, out to `wide`: grey concrete in long bays, darker along the wall where the rain runs, a granite kerb. y: its height at u, so that it climbs with the street; kerb: how far it stands over the road (0.01 where it is dropped for cars).

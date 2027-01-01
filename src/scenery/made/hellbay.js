@@ -3,17 +3,20 @@
 // gives every roof. M is the front: u from its north corner to the right, o out over the lawn. Heights are metres over mean sea. The wood of the balconies is grey as in P1462, not red as it was in 2013.
 // Judged, for no photograph shows them near to: the wings round the pool side and the court (their windows and doors), the windows of the front's back beyond the few P1461 and P1463 show,
 // the south-west side of the low bedroom wing, the backs of the two houses, and where the hedge hides the ground floor of the blue house.
-import { block, boulder, chance, pipe, shiplap } from '../kit.js';
+import { boulder, chance, pipe, shiplap } from '../kit.js';
 import { house as cottage } from '../kit-house.js';
 import { Frame, lin } from '../parts.js';
 import { clippedHedge, plant } from '../garden.js';
 import own from './own.gen.js';
 import { built as by, gloss, mix, of } from '../kit/basics.js';
 import { lettering } from '../kit/lettering.js';
+import { boardedWall as boarded } from '../kit/walls.js';
+import { foldingChair as sit, tanChair as wicker } from '../kit/furniture.js';
+import { squareStack as stack } from '../kit/chimneys.js';
 
 export const M = new Frame(-2493.767, -4793.533, 0.82397, 0.56664);
-const WHITE = gloss(0xefece2), BLUE = gloss(0x6fa7c4), TRIM = gloss(0x7ba2b7), CREAM = gloss(0xf1efe6), LIME = of('render', 0xecebe5), SHADE = of('render', 0xe4e2d9), BUFF = of('render', 0xb3a38a), OAT = of('render', 0xd6cbb6), CAP = of('concrete', 0x8b8273), BLACK = gloss(0x232527, 'black'), DARK = of('render', 0x1c1f22);
-const SLATE = of('slate', 0x53565e), NEWER = of('slate', 0x4c4f58), GOLD = of('concrete', 0x957f50), POT = gloss(0xa8553a), FELT = of('concrete', 0x8f9aa2), LEAD = of('concrete', 0x7f848a), OAK = of('concrete', 0x6f6354), STEEL = gloss(0x9a9c9c, 'grey'), KERB = of('concrete', 0x9a8c78), PALE = of('concrete', 0xcfc6b4);
+const WHITE = gloss(0xefece2), BLUE = gloss(0x6fa7c4), TRIM = gloss(0x7ba2b7), CREAM = gloss(0xf1efe6), LIME = of('render', 0xecebe5), SHADE = of('render', 0xe4e2d9), OAT = of('render', 0xd6cbb6), BLACK = gloss(0x232527, 'black'), DARK = of('render', 0x1c1f22);
+const SLATE = of('slate', 0x53565e), NEWER = of('slate', 0x4c4f58), GOLD = of('concrete', 0x957f50), FELT = of('concrete', 0x8f9aa2), LEAD = of('concrete', 0x7f848a), OAK = of('concrete', 0x6f6354), STEEL = gloss(0x9a9c9c, 'grey'), KERB = of('concrete', 0x9a8c78), PALE = of('concrete', 0xcfc6b4);
 const rust = [0xb4743a, 0xa8794a, 0x9a6a3c].map(lin), lump = (x, z, k) => Math.sin(x * k + Math.sin(z * k * 0.7) * 1.7) * Math.cos(z * k * 0.9 + Math.sin(x * k * 0.6) * 1.3);
 // slates that the lichen has turned orange on the side away from the sea (P1461): how much of them it takes
 const lichened = (much, base = SLATE) => ({ ...base, stain: (p) => { const t = Math.max(0, Math.min(0.85, much + 0.3 * lump(p[0], p[2], 0.55) + 0.2 * lump(p[0] + 9, p[2], 1.7))); return mix(base.color, rust[Math.floor(3 * chance(p[0] * 3.1 + p[2] * 1.7))], t); } });
@@ -22,21 +25,7 @@ const FOOT = 4.7, W = 15.03, L = 24.72, P = 1.36, RW = 12.36, MW = -3.24, SW = 0
 const white = (o) => RW - Math.abs(o - MW) * SW, blue = (o) => RB - Math.abs(o - MB) * SB;
 const two = { split: [0.5], vent: [0.52, 0.52] }, leaves = { split: [0.5] }, one = { split: [] };
 const win = (u0, u1, y0, y1, paint, style = two, more) => ({ u0, u1, y0, y1, style, make: 'casement', paint, frame: 0.065, deep: 0.05, sill: false, ajar: false, ...more });
-const trim = (m, f, o, h, look, sill = true) => { // the flat boards round an opening, and a sill under a window
-  const w = 0.14, p = o + 0.035, b = (a, c, y, z, q = p) => (m.level > 2 ? block(m, f, a, c, o, q, y, z, look, { c: 0.004 }) : m.flat(f, [[a, q, y], [c, q, y], [c, q, z], [a, q, z]], [0, 1, 0], look));
-  if (m.level < 2) return; b(h.u0 - w, h.u0, h.y0, h.y1); b(h.u1, h.u1 + w, h.y0, h.y1); b(h.u0 - w, h.u1 + w, h.y1, h.y1 + w); if (sill) b(h.u0 - w - 0.03, h.u1 + w + 0.03, h.y0 - 0.09, h.y0, o + 0.09);
-};
-// A wall of painted boards laid level, each drawn close to; band: the look of the boards round its openings
-function boarded(m, f, w, look, band) {
-  m.wall(f, { ...w, look }); const holes = w.holes ?? [], o = w.o ?? 0, ends = (y) => { let a = w.u0, b = w.u1; for (let i = 1; i < w.top.length; i++) { const [p, q] = [w.top[i - 1], w.top[i]]; if (p[1] < y && q[1] > y) a = p[0] + ((q[0] - p[0]) * (y - p[1])) / (q[1] - p[1]); if (p[1] > y && q[1] < y) b = p[0] + ((q[0] - p[0]) * (p[1] - y)) / (p[1] - q[1]); } return [a, b]; };
-  shiplap(m, f, { o, y0: w.y0 + 0.4, y1: Math.max(...w.top.map((t) => t[1])), span: ends, holes }, look, { high: 0.175, thick: 0.022, seed: w.u0 + 3, vary: 0.035 });
-  if (band) for (const h of holes) trim(m, f, o + 0.02, h, band, !h.door);
-}
 const rounded = (m, u, o, y, r, h, look) => { const [x, , z] = M.at(u, o, 0); m.mesh.lathe({ x, z, sides: m.level > 2 ? 12 : 6, rings: [[r, y], [r * 0.93, y + h * 0.8], [r * 1.12, y + h * 0.86], [r * 1.1, y + h], [r * 0.75, y + h], [r * 0.7, y + h - 0.1], [0.001, y + h - 0.1]], ...look }); };
-function stack(m, f, u, o, l, y0, y1, w = 0.62, look = BUFF, pot = 1) { // rendered, square, a slab for its cap, one red pot
-  m.box(f, u - l / 2, u + l / 2, o - w / 2, o + w / 2, y0, y1, look, { back: true }); if (m.level < 1) return; const b = (g, a, c, k) => m.box(f, u - l / 2 - g, u + l / 2 + g, o - w / 2 - g, o + w / 2 + g, a, c, k, { under: true, back: true });
-  b(0.08, y1, y1 + 0.09, CAP); if (m.level > 1) { b(0.03, y0 + 0.28, y0 + 0.34, LEAD); if (pot) { const [x, , z] = f.at(u, o, 0); m.mesh.lathe({ x, z, sides: m.level > 2 ? 14 : 6, rings: [[0.13, y1 + 0.08], [0.12, y1 + 0.27], [0.145, y1 + 0.29], [0.14, y1 + 0.36], [0.1, y1 + 0.36], [0.095, y1 + 0.2], [0.001, y1 + 0.2]], ...POT }); } }
-}
 const lamp = (m, f, u, o, y) => { if (m.level > 1) m.lamp(f, u, o, y, BLACK); };
 
 // A balcony: a deck on two posts between boxed ends, a rail on thin rods that comes back to the wall. o: the wall; u0, u1: its ends; posts: where they stand; look: its boxes' paint.
@@ -55,13 +44,6 @@ function balcony(m, o, { u0, u1, posts, look, boxes = [true, true], y = 8.12, ta
   for (let i = 0; i <= n; i++) { const u = u0 + 0.02 + ((u1 - u0 - 0.04) * i) / n; m.mesh.bar(f.at(u, q - 0.015, foot(u)), f.at(u, q - 0.015, T - 0.04), rod, STEEL, near ? 5 : 3); }
   for (const u of [u0 + 0.02, u1 - 0.02]) if (Math.abs(u - W) > 0.1) for (let i = 1; i < (near ? 9 : 5); i++) { const v = o + (OUT * i) / (near ? 9 : 5); m.mesh.bar(f.at(u, v, foot(u)), f.at(u, v, T - 0.04), rod, STEEL, near ? 5 : 3); }
   if (table) for (const [c, s] of [[table, 0], [table - 0.62, 1], [table + 0.62, -1]]) sit(m, f, c, o + 0.5, y, s);
-}
-// A small slatted table (s 0) or a folding chair looking along s
-function sit(m, f, u, o, y, s) {
-  const b = (...q) => m.box(f, ...q, OAK, { under: true, back: true }), leg = (p, q) => m.mesh.bar(f.at(...p), f.at(...q), 0.014, OAK, 4);
-  if (!s) { for (let i = 0; i < 5; i++) b(u - 0.28 + i * 0.115, u - 0.18 + i * 0.115, o - 0.28, o + 0.28, y + 0.68, y + 0.7); for (const e of [-1, 1]) for (const d of [-1, 1]) leg([u + e * 0.24, o + d * 0.24, y], [u - e * 0.22, o + d * 0.24, y + 0.68]); return; }
-  for (let i = 0; i < 4; i++) b(u - 0.19 + i * 0.1, u - 0.1 + i * 0.1, o - 0.21, o + 0.21, y + 0.42, y + 0.44); for (const d of [-0.2, 0.2]) { leg([u + s * 0.2, o + d, y], [u - s * 0.24, o + d, y + 0.88]); leg([u - s * 0.2, o + d, y], [u + s * 0.18, o + d, y + 0.43]); }
-  for (const h of [0.56, 0.68, 0.8]) { const v = u - s * (h - 0.42) * 0.52 - s * 0.03; b(v - 0.01, v + 0.01, o - 0.2, o + 0.2, y + h, y + h + 0.08); }
 }
 // A boarded screen between two terraces, falling in a curve from the wall outwards under a wooden cap
 function fin(m, u, o, look, out = 1.9, high = 7.5, low = 6.88) {
@@ -112,10 +94,6 @@ function front(m) {
   pales(m, 3.05, 5.46, [[1.2, 7.4], [8.35, 12.25], [13.05, 16.1]]); pales(m, 4.3, 5.46, [[16.5, 21.5], [22.4, 24.2]], 0.74);
   if (some) for (const [a, b, o] of [[7.4, 8.35, 3], [12.25, 13.05, 3], [21.5, 22.4, 4.25]]) { m.box(f, a, b, o - 0.1, o + 0.32, 4.4, 5.16, KERB); m.box(f, a, b, o + 0.32, o + 0.7, 4.3, 4.94, KERB); }
   if (fine) { for (const [u, o, s] of [[7.85, 1.9, 1], [11.3, 1.4, -1], [2.7, 1.7, -1], [18.0, 3.2, 1]]) wicker(m, f, u, o, 5.2, s); for (const u of [12.0, 21.9]) sit(m, f, u, 1.7 + (u > W ? P : 0), 5.2, 0); }
-}
-function wicker(m, f, u, o, y, s) { // an armchair of tan basketwork
-  const T = of('concrete', 0x9a7550), b = (...q) => m.box(f, ...q, T, { under: true, back: true }); b(u - 0.3, u + 0.3, o - 0.28, o + 0.3, y + 0.05, y + 0.4); b(u - 0.32, u + 0.32, o - 0.34, o - 0.25, y + 0.05, y + 0.85); for (const e of [-1, 1]) b(u + e * 0.3 - 0.05, u + e * 0.3 + 0.05, o - 0.28, o + 0.32, y + 0.05, y + 0.62);
-  m.box(f, u - 0.24, u + 0.24, o - 0.24, o + 0.27, y + 0.4, y + 0.48, of('render', 0xe8e0cf));
 }
 
 // A wing under one roof: its ridge runs from a to b; h: half its width from ridge to wall; R: the ridge, s: the slope. sides: [towards n, away from it], holes on each: [u0, u1, y0, y1, style]; ends: [at a, at b].

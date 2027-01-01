@@ -4,15 +4,18 @@
 // Judged: the door in its arch and the nave windows' glass (too dark or too small in every picture), what of the south side the graves hide. The churchyard is allsaintsyard.js.
 import { PAINTS, block, chance, cobble, gutter, timber } from '../kit.js';
 import { Frame } from '../parts.js';
-import { LAYER } from '../textures.js';
-import { granite, lichen, slated } from '../recipes.js';
+import { granite, slated } from '../recipes.js';
 import { yard } from './allsaintsyard.js';
 import { gloss, hexes as shades, of } from '../kit/basics.js';
+import { archStones as dress, leadedLight as leaded, pointedArch as pointed, slimWindow as slim } from '../kit/windows.js';
+import { bigQuoins as corner, lichenFreckles as freckles } from '../kit/walls.js';
+import { stoneCross as cross } from '../kit/fittings.js';
+import { vergeSlates } from '../kit/roofs.js';
 
 export const M = new Frame(-2012.15, -4906.41, 0.9961, 0.088);
 const L = 13.97, W = 9.29, V = 2.53, E = L + 2.08, C1 = -1.9, C2 = -7.44, MID = -W / 2, TOP = 11.87, EAVE = 8.86, OVER = 0.2, FALL = (TOP - EAVE) / (-MID + OVER), roof = (o) => TOP - FALL * Math.abs(o - MID), LOW = 3.9, VERGE = 0.06, VT = 8.22, VE = 6.74;
 const T = { w: -4.71, e: 0.55, n: -1.99, s: 3.28, string: 10.63, eave: 11.54, tip: 14.26, out: 0.09, over: 0.2 };
-const DARK = of('render', 0x14140f), SLATE = of('concrete', 0x50545a), VERGES = [0x6d7782, 0x626c77, 0x78828c, 0x59636e].map((h) => of('concrete', h)), BROWN = gloss(0x3a302b, 'black'), BLACK = gloss(0x25272a, 'black'), LEAD = of('render', 0x8a9096), CREAM = gloss(0xd9cfae), DRESSED = of('concrete', 0x968c7c), TEAL = gloss(0x1e3330, 'black');
+const DARK = of('render', 0x14140f), SLATE = of('concrete', 0x50545a), BROWN = gloss(0x3a302b, 'black'), BLACK = gloss(0x25272a, 'black'), LEAD = of('render', 0x8a9096), CREAM = gloss(0xd9cfae), DRESSED = of('concrete', 0x968c7c), TEAL = gloss(0x1e3330, 'black');
 // Its stones: warm where the sun and the wind dry them, grey on the north and west, black with growth high on the tower.
 const WALL = { high: [0.2, 0.37], long: [0.24, 0.78], rag: 0.022, joint: 0.006, split: 0.45, vary: 0.3, swell: 0.013 };
 const WARM = { ...WALL, look: of('coursed', 0x928d7f), mortar: of('concrete', 0x9b9789), tones: shades([0x8d877b, 0x807b72, 0x999284, 0x857f73, 0x898780, 0x9e9888, 0x77756e, 0x92847a, 0x847d71, 0x9a9589]) };
@@ -22,58 +25,8 @@ const SLATES = { wide: 0.27, gauge: 0.19, slate: [0x5b6066, 0x646a70, 0x53585e, 
 const MOSSY = { wide: 0.27, gauge: 0.17, slate: [0x565a5c, 0x616566, 0x4d5153, 0x6b6e6c], growth: [0x4c4630, 0x413e2c, 0x5a5030, 0x3f3d28] };
 const GOLDEN = { wide: 0.27, gauge: 0.17, slate: [0x5c5d5a, 0x676661, 0x525351], growth: [0x94702f, 0x866629, 0xa37c38, 0x7a6a3c] };
 
-// ---- Openings with a pointed head -------------------------------------------------------------------------------------
-// c: its middle; r: half its width; it rises `rise` from `spring`, two arcs that meet. wide(y) is half its width there.
-function pointed({ c, r, foot, spring, rise }) {
-  const R = (r * r + rise * rise) / (2 * r), end = Math.asin(rise / R), top = spring + rise, wide = (y) => (y <= spring ? r : Math.max(0, r - R + Math.sqrt(Math.max(0, R * R - (y - spring) ** 2))));
-  const arc = (n, more = 0) => { const half = Array.from({ length: n + 1 }, (_, i) => { const t = (end * i) / n, x = r - R + R * Math.cos(t), y = spring + R * Math.sin(t); return [x + more * Math.cos(t), y + more * Math.sin(t)]; }); if (more) half[n] = [0, top + more * 1.25]; return [...half.map(([x, y]) => [c + x, y]), ...half.slice(0, -1).reverse().map(([x, y]) => [c - x, y])]; };
-  const steps = 6, holes = [{ u0: c - r, u1: c + r, y0: foot, y1: spring, style: null, sill: false, deep: 0.01 }]; for (let i = 0; i < steps; i++) { const a = spring + (rise * i) / steps, b = spring + (rise * (i + 1)) / steps, h = Math.max(0.03, wide(a)); holes.push({ u0: c - h, u1: c + h, y0: a, y1: b, style: null, sill: false, deep: 0.01 }); }
-  return { c, r, foot, spring, rise, top, wide, arc, holes };
-}
-// What lines it: cut stones round the head (`ring` wide) and down the sides, their returns `deep` into the wall, and a sill. `plain`: no stones down the sides, the wall's own run up to it.
-function dress(m, f, p, { deep, ring = 0.2, tones, seed = 1, sides = true, sill = true, mortar = WARM.mortar }) {
-  const near = m.level > 2, n = near ? 8 : 3, inner = p.arc(n), outer = p.arc(n, ring), tone = (i) => { const t = tones[Math.floor(chance(i * 3.1 + seed) * tones.length)]; return { layer: LAYER.concrete, color: t.map((v) => v * (0.92 + 0.2 * chance(i * 1.7 + seed))) }; }, o = 0.03, size = near ? 2 : 2;
-  for (let i = 1; i < inner.length; i++) {
-    const a = inner[i - 1], b = inner[i], A = outer[i - 1], B = outer[i], look = tone(Math.floor((i - 1) / size)), cut = near && (i - 1) % size === 0 ? 0.05 : 0, s = (q, z, t) => [q[0] + (z[0] - q[0]) * t, q[1] + (z[1] - q[1]) * t], a2 = s(a, b, cut), A2 = s(A, B, cut);
-    m.flat(f, [[a[0], 0.02, a[1]], [b[0], 0.02, b[1]], [B[0], 0.02, B[1]], [A[0], 0.02, A[1]]], [0, 1, 0], mortar);
-    m.flat(f, [[a2[0], o, a2[1]], [b[0], o, b[1]], [B[0], o, B[1]], [A2[0], o, A2[1]]], [0, 1, 0], look); m.flat(f, [[A[0], o, A[1]], [B[0], o, B[1]], [B[0], 0, B[1]], [A[0], 0, A[1]]], [A[0] - p.c, 0, A[1] - p.spring], look);
-    m.flat(f, [[a[0], o, a[1]], [b[0], o, b[1]], [b[0], -deep, b[1]], [a[0], -deep, a[1]]], [p.c - (a[0] + b[0]) / 2, 0, -0.5], look);
-  }
-  for (const s of [-1, 1]) for (let y = p.foot, i = 0; y < p.spring - 0.02; i++) {
-    const h = near ? Math.min(p.spring - y, 0.24 + 0.2 * chance(i * 2.7 + s + seed)) : p.spring - p.foot, w = ring * (i % 2 ? 0.9 : 1.55), look = tone(i * 5 + s), u = p.c + s * p.r, e = near ? 0.006 : 0;
-    m.flat(f, [[u, o, y], [u, -deep, y], [u, -deep, y + h], [u, o, y + h]], [-s, 0, 0], look); if (sides) { m.flat(f, [[u, o, y + e], [u + s * w, o, y + e], [u + s * w, o, y + h - e], [u, o, y + h - e]], [0, 1, 0], look); m.flat(f, [[u + s * w, o, y], [u + s * w, 0, y], [u + s * w, 0, y + h], [u + s * w, o, y + h]], [s, 0, 0], look); m.flat(f, [[u, 0.022, y], [u + s * w, 0.022, y], [u + s * w, 0.022, y + h], [u, 0.022, y + h]], [0, 1, 0], mortar); } y += h; }
-  if (sill) m.box(f, p.c - p.r - 0.1, p.c + p.r + 0.1, -deep, 0.06, p.foot - 0.15, p.foot, { layer: LAYER.concrete, color: tones[0] }, { under: true });
-}
-// Leaded glass: dark panes in a net of lead, bars of iron across it, a strip of amber in one of them (P303, P143).
-function leaded(m, f, p, o, { bars = [], amber = null, glass = 0x223a3e }) {
-  const n = m.level > 2 ? 8 : 3, look = gloss(glass, 'black'); m.flat(f, [[p.c - p.r, o, p.foot], [p.c + p.r, o, p.foot], ...p.arc(n).map(([u, y]) => [u, o, y])], [0, 1, 0], look);
-  if (amber) m.flat(f, [[p.c - p.r, o + 0.004, amber[0]], [p.c + p.r, o + 0.004, amber[0]], [p.c + p.r, o + 0.004, amber[1]], [p.c - p.r, o + 0.004, amber[1]]], [0, 1, 0], gloss(0x4a3526, 'black'));
-  if (m.level < 3) return; const lead = gloss(0x8b9491), across = 0.105, tall = 0.19, w = 0.0055;
-  for (const s of [1, -1]) for (let k = -Math.ceil((2 * p.r) / across); k < (p.top - p.foot) / tall + (2 * p.r) / across; k++) { // y = foot + tall k + s slope (u - c)
-    const y = (u) => p.foot + tall * k + (s * tall * (u - p.c)) / across, inside = (u) => Math.abs(u - p.c) < p.wide(y(u)) - 1e-4 && y(u) > p.foot && y(u) < p.top; let a = null, b = null; for (let i = 0; i <= 80; i++) { const u = p.c - p.r + (2 * p.r * i) / 80; if (inside(u)) { a ??= u; b = u; } } if (a === null || b - a < 0.02) continue;
-    m.flat(f, [[a, o + 0.008, y(a) - w * 2], [b, o + 0.008, y(b) - w * 2], [b, o + 0.008, y(b) + w * 2], [a, o + 0.008, y(a) + w * 2]], [0, 1, 0], lead); }
-  for (const y of bars) m.box(f, p.c - p.wide(y), p.c + p.wide(y), o + 0.005, o + 0.03, y - 0.012, y + 0.012, of('concrete', 0x7d827c));
-}
 const flip = (p) => pointed({ ...p, c: -p.c });
 
-// ---- The pieces -------------------------------------------------------------------------------------------------------
-// Slates hung flat on a gable under the verge, one here and there longer (P1081, P143): from (a, y) up or down to (b, y).
-function vergeSlates(m, g, [a, ya], [b, yb], seed) {
-  const l = Math.hypot(b - a, yb - ya), n = m.level > 2 ? Math.round(l / 0.33) : m.level > 1 ? Math.max(1, Math.round(l / 1.2)) : 1, at = (t, d, o) => [a + (b - a) * t, o, ya + (yb - ya) * t - d];
-  for (let i = 0; i < n; i++) { const s = i / n + (m.level > 2 ? 0.006 / l : 0), e = (i + 1) / n, d = m.level > 2 ? (chance(i * 3.3 + seed) < 0.24 ? 0.35 : 0.235) : 0.24, o = 0.035 + 0.006 * chance(i + seed), look = VERGES[Math.floor(chance(i * 7.1 + seed) * 4)];
-    m.flat(g, [at(s, -0.01, o), at(e, -0.01, o), at(e, d, o), at(s, d, o)], [0, 1, 0], look); if (m.level > 1) { m.flat(g, [at(s, d, o), at(e, d, o), at(e, d, 0), at(s, d, 0)], [0, 0, -1], look); for (const t of [s, e]) m.flat(g, [at(t, -0.01, o), at(t, d, o), at(t, d, 0), at(t, -0.01, 0)], [t === s ? -1 : 1, 0, 0], look); } }
-}
-// A stone cross, its arms flaring: on a foot, its face in g, at u.
-function cross(m, g, u, o, y, { foot, neck, arms, top, wide, thick = 0.13 }, look) {
-  const h = thick / 2, near = m.level > 1, face = (pts) => { for (const s of [1, -1]) m.flat(g, pts.map(([a, b]) => [u + a, o + s * h, y + b]), [0, s, 0], look); for (let i = 0; i < pts.length; i++) { const [a, b] = pts[i], [c, d] = pts[(i + 1) % pts.length]; m.flat(g, [[u + a, o - h, y + b], [u + c, o - h, y + d], [u + c, o + h, y + d], [u + a, o + h, y + b]], [d - b, 0, a - c], look); } };
-  const q = 0.045, e = 0.075; face([[-foot / 2, 0], [foot / 2, 0], [q, neck], [-q, neck]]); face([[-q * 1.25, neck], [q * 1.25, neck], [q, arms], [e, top], [-e, top], [-q, arms]]);
-  for (const s of [-1, 1]) face([[s * q * 0.5, arms - q], [s * wide / 2, arms - e], [s * wide / 2, arms + e], [s * q * 0.5, arms + q]].slice(0, near ? 4 : 4));
-}
-// Large stones at a corner, long and short by turns; su, so: which way the walls run from it.
-function corner(m, f, u, o, su, so, y0, y1, tones, seed, big = 1) {
-  if (m.level < 3) return; for (let y = y0, i = 0; y < y1 - 0.12; i++) { const h = Math.min(y1 - y, (0.2 + 0.2 * chance(i * 3.3 + seed)) * big), a = (i % 2 ? 0.3 : 0.62) * big + 0.12 * chance(i + seed), b = (i % 2 ? 0.56 : 0.28) * big + 0.12 * chance(i * 7 + seed), e = 0.026 + 0.012 * chance(i * 5 + seed), t = tones[Math.floor(chance(i * 9.1 + seed) * tones.length)], look = { layer: LAYER.concrete, color: t.map((v) => v * (0.82 + 0.24 * chance(i * 2 + seed))) };
-    const p = u - su * e, q = o - so * e; block(m, f, Math.min(p, u + su * a), Math.max(p, u + su * a), Math.min(q, o + so * b), Math.max(q, o + so * b), y + 0.006, y + h - 0.006, look, { c: 0.018, back: true }); y += h; }
-}
 // A slit in the tower with sloping boards in it, cut through both the wall and the stage that stands out over it (every side alike: P1081, P273, P303, P1577).
 const SLIT = (c) => [{ u0: c - 0.25, u1: c + 0.25, y0: 9.93, y1: T.string, style: null, sill: false, deep: 0.22 }], SLOT = (c) => [{ u0: c - 0.23, u1: c + 0.23, y0: T.string, y1: 11.27, style: null, sill: false, deep: 0.3 }];
 function louvres(m, g, c) {
@@ -82,18 +35,7 @@ function louvres(m, g, c) {
   for (const [y, lip, w] of [[10.0, 0.03, 0.25], [10.17, 0.03, 0.25], [10.34, 0.03, 0.25], [10.6, 0.13, 0.25], [11.0, 0.12, 0.23]]) { const up = y > 10.5 ? 0.24 : 0.13, look = { ...of('concrete', y > 10.5 ? 0x62686c : 0x4b5053) };
     m.flat(g, [[c - w, lip, y], [c + w, lip, y], [c + w, -0.2, y + up], [c - w, -0.2, y + up]], [0, 0.6, 1], look); m.flat(g, [[c - w, lip, y - 0.025], [c + w, lip, y - 0.025], [c + w, lip, y], [c - w, lip, y]], [0, 1, 0], look); m.flat(g, [[c - w, lip, y - 0.025], [c + w, lip, y - 0.025], [c + w, -0.2, y + up - 0.03], [c - w, -0.2, y + up - 0.03]], [0, -0.6, -1], DARK); }
 }
-// A tall narrow window of two panes, one over the other, flush in the tower's wall (P303, P1576).
-function slim(m, g, { u0, u1, y0, y1 }, paint) {
-  const mid = (y0 + y1) / 2, w = 0.075, b = -0.1, t = -0.03, B = (...r) => m.box(g, ...r, paint, { under: true }); m.flat(g, [[u0, b, y0], [u1, b, y0], [u1, b, y1], [u0, b, y1]], [0, 1, 0], gloss(0x2c353b, 'black'));
-  B(u0, u0 + w, b, t, y0, y1); B(u1 - w, u1, b, t, y0, y1); B(u0, u1, b, t, y1 - w, y1); B(u0, u1, b, t, y0, y0 + w); B(u0, u1, b, t + 0.015, mid - 0.04, mid + 0.04); m.box(g, u0 - 0.06, u1 + 0.06, -0.06, 0.03, y0 - 0.08, y0, DRESSED, { under: true });
-}
 
-// What makes old granite out here look grey: spots of pale lichen and of black on the stones, a few to each (P1081, P143). Close to only. holes: none fall there; black: their share of black ones.
-function freckles(m, g, { u0, u1, o = 0, y0, top, holes = [] }, { many = 24, black = 0.35, pale = [0xa9a89f, 0xb7b6ad, 0x9a9a90], dark = [0x3b3a36, 0x45443f], seed = 1 } = {}) {
-  if (m.level < 3) return; const P = pale.map((h) => of('concrete', h)), D = dark.map((h) => of('concrete', h)), hi = Math.max(...top.map((v) => v[1])), roofAt = (u) => { for (let i = 1; i < top.length; i++) if (u <= top[i][0]) { const [a, p] = top[i - 1], [b, q] = top[i]; return p + ((q - p) * (u - a)) / (b - a); } return top.at(-1)[1]; };
-  for (let i = 0, n = Math.round((u1 - u0) * (hi - y0) * many); i < n; i++) { const q = (k) => chance(i * 1.37 + k * 23.1 + seed * 7.7), u = u0 + 0.06 + (u1 - u0 - 0.12) * q(1), y = y0 + (hi - y0) * q(2), r = 0.008 + 0.042 * q(3) ** 4; if (y > roofAt(u) - 0.15 || holes.some((h) => u > h.u0 - 0.06 && u < h.u1 + 0.06 && y > h.y0 - 0.06 && y < h.y1 + 0.06) || Math.sin(u * 2.3 + seed) * Math.sin(y * 2.9 + u) < q(7) * 1.1 - 0.75) continue; const list = q(5) < black ? D : P, k = 5 + Math.floor(q(6) * 3);
-    m.flat(g, Array.from({ length: k }, (_, j) => { const a = (j / k) * 6.2832 + q(8), e = r * (0.6 + 0.7 * q(10 + j)); return [u + e * Math.cos(a) * 1.2, o + 0.034, y + e * Math.sin(a)]; }), [0, 1, 0], list[Math.floor(q(9) * list.length)]); }
-}
 const rough = (m, g, wall, how, spots) => { granite(m, g, wall, 'coursed', how); freckles(m, g, wall, { seed: how.seed, ...spots }); };
 
 // ---- The church -------------------------------------------------------------------------------------------------------

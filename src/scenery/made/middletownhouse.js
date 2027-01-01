@@ -10,7 +10,7 @@ import { LAYER } from '../textures.js';
 import { plant } from '../garden.js';
 import { boulderWall } from '../drywall.js';
 import own from './own.gen.js';
-import { gloss, of } from '../kit/basics.js';
+import { edged, gloss, of } from '../kit/basics.js';
 
 const F = new Frame(2000.13, -6210.23, 0.973, -0.2308);
 const LIME = of('render', 0xefeee6), WHITE = gloss(0xf0efe8), SAGE = gloss(0x8d8f6d), LEAF = gloss(0x74774f, 'sage'), DARK = gloss(0x2b2c2d, 'black'), SILL = of('slate', 0x3b3d3e), SLATE = { layer: LAYER.slate, color: lin(0x6f7574) }, RED = of('concrete', 0xa35d44), CAST = of('concrete', 0xaaa28c), STEP = of('concrete', 0x8f8774), STEEL = gloss(0xa9adb0, 'grey');
@@ -18,7 +18,7 @@ const TILE = [0xa8614a, 0xae6850, 0x9f5a44, 0xb06d55, 0xa4634e].map(lin), FAR = 
 // The house J to L, the wing 0 to J, W behind its front; each a ridge, and how far it falls for a metre out.
 const J = 8.73, L = 17.11, W = 0.07, MID = -3.01, RIDGE = 16.92, FALL = 0.7355, REAR = -5.95, WMID = -3.28, WRIDGE = 16.29, WFALL = 0.722, LOW = -8.65, NEAR = -6.6, STEPIN = 1.04, FOOT = 9.15, FLOOR = 10.22;
 const roofA = (o) => RIDGE - FALL * Math.abs(o - MID), roofB = (o) => WRIDGE - WFALL * Math.abs(o - WMID);
-const box = (m, f, ...q) => (m.level > 2 ? block(m, f, ...q, { c: 0.006, back: true }) : m.box(f, ...q, { under: true, back: true }));
+const box = edged(0.006);
 const sash = (u0, u1, y0, y1, more) => ({ u0, u1, y0, y1, style: { split: [], grid: [2, 2] }, make: 'sash', paint: WHITE, frame: 0.1, deep: 0.07, sill: false, ajar: false, ...more });
 const light = (u0, u1, y0, y1, split, more) => ({ u0, u1, y0, y1, style: { split }, make: 'casement', paint: SAGE, frame: 0.07, deep: 0.1, sill: false, ajar: false, ...more });
 // An end wall across the house at u, looking along `way`; its top a line of [o, y], holes in o too.

@@ -2,7 +2,7 @@
 // P325 and P1159; solved together with the gate, garrisongate.js. It stands in a hollow: from the lane it has two floors, and a door in the east gable opens from the upper one on to the garden behind the gate.
 // Not seen, so judged: the low back wall in its sunk yard and what is in it, how the iron steps go down there, the lawn beyond what P1364 shows, the rooms.
 // G: u along the lane front from the gate end to the west, o out to the lane. Heights are metres over mean sea level.
-import { PAINTS, block, boulder, chance, gutter, hippedDormer, lamp, pipe, ridge, slateEdge } from '../kit.js';
+import { block, boulder, chance, gutter, hippedDormer, pipe, ridge, slateEdge } from '../kit.js';
 import { Frame } from '../parts.js';
 import { lin } from '../looks.js';
 import { granite } from '../recipes.js';
@@ -11,6 +11,10 @@ import { OLD_RUBBLE as OLD } from '../kit/walls.js';
 import { gloss, of } from '../kit/basics.js';
 import { grow } from '../kit/planting.js';
 import { lineWall } from '../kit/yardwalls.js';
+import { frenchDoors as leaves } from '../kit/windows.js';
+import { ironRailings as iron } from '../kit/metal.js';
+// Moved to the kit on 2027-01-01; still to be had here for work begun before that. Take them from the kit.
+export { ironRailings as iron } from '../kit/metal.js';
 
 const L = 11.05, R = 27.0, MID = -3.03, NF = 0.918, SF = 0.937, north = (o) => R - (o - MID) * NF, south = (o) => R - (MID - o) * SF, REAR = -5.95, FOOT = 20.2;
 const WHITE = gloss(0xf1f2f0), BLACK = gloss(0x1c1d1f, 'black'), OAK = gloss(0x3a2f28, 'black'), SLATE = of('slate', 0x8f8f88), HUNG = of('slate', 0x626b70), STONE = [0x8d8374, 0x978d7e, 0x827869].map((c) => of('concrete', c)), LICHEN = [0x857d6a, 0x938c79, 0x7b7462].map((c) => of('concrete', c)), RED = of('concrete', 0x785a50), CEMENT = of('render', 0x7a7266), CLAY = gloss(0x99583f, 'brown'), GOLD = of('concrete', 0x7f7862);
@@ -50,13 +54,6 @@ function walls(m) {
   }
 }
 
-// White french doors: each leaf two panes across and three up over one sunk panel; a brass handle.
-function leaves(m, g, [u0, u1, y0, y1]) {
-  const o = -0.08, c = (u0 + u1) / 2, w = 0.07, B = (a, b, y, z, t = 0.03, from = -0.03) => block(m, g, a, b, o + from, o + t, y, z, WHITE); if (m.level < 2) { m.window(g, o, { u0, u1, y0, y1, style: 2, paint: WHITE }); return; }
-  B(u0, u0 + w, y0, y1, 0.06); B(u1 - w, u1, y0, y1, 0.06); B(u0 + w, u1 - w, y1 - w, y1, 0.06); for (const [a, b] of [[u0 + w + 0.004, c - 0.003], [c + 0.003, u1 - w - 0.004]]) {
-    m.window(g, o - 0.01, { u0: a + 0.04, u1: b - 0.04, y0: y0 + 0.62, y1: y1 - w - 0.06, style: { split: [], grid: [2, 3] }, make: 'casement', paint: WHITE, frame: 0.02, ajar: false }); B(a, a + 0.07, y0, y1 - w - 0.004, 0.035); B(b - 0.07, b, y0, y1 - w - 0.004, 0.035); B(a + 0.07, b - 0.07, y1 - w - 0.09, y1 - w - 0.004, 0.035); B(a + 0.07, b - 0.07, y0 + 0.54, y0 + 0.64, 0.035); B(a + 0.07, b - 0.07, y0, y0 + 0.16, 0.035); B(a + 0.07, b - 0.07, y0 + 0.16, y0 + 0.54, 0.008); B(a + 0.1, b - 0.1, y0 + 0.19, y0 + 0.51, 0.018, 0); }
-  const brass = gloss(0xa88a45, 'brown'); block(m, g, c - 0.055, c - 0.022, o + 0.03, o + 0.045, y0 + 0.86, y0 + 1.06, brass); m.mesh.bar(g.at(c - 0.04, o + 0.075, y0 + 0.99), g.at(c - 0.14, o + 0.075, y0 + 0.985), 0.009, brass, 6); m.mesh.bar(g.at(c - 0.04, o + 0.04, y0 + 0.99), g.at(c - 0.04, o + 0.075, y0 + 0.99), 0.009, brass, 6);
-}
 
 function roof(m) {
   const f = G, fine = m.level > 1, near = m.level > 2, a = 0.28, b = L - 0.28, ne = 0.2, se = REAR - 0.14, T = 0.05, box = (p, q, o0, o1, y, z, k) => m.box(f, p, q, o0, o1, y, z, k, { under: true, back: true });
@@ -74,14 +71,6 @@ function roof(m) {
   for (const [u, o, cowl] of [[5.7, -3.04, true], [5.66, -3.32, false]]) { const [x, , z] = f.at(u, o, 0); m.mesh.lathe({ x, z, sides: near ? 16 : 8, rings: [[0.13, 28.74], [0.115, 28.8], [0.108, 29.2], [0.125, 29.22], [0.125, 29.27], [0.09, 29.27]], ...CLAY }); if (cowl) m.mesh.lathe({ x, z, sides: 14, rings: [[0.075, 29.25], [0.075, 29.35], [0.15, 29.36], [0.15, 29.385], [0.03, 29.42], [0.001, 29.42]], ...BLACK }); }
 }
 
-// Black iron railings along [u, o, foot] points in f: round-headed posts, two rails close together at the top, thin bars.
-export function iron(m, f, line, high = 1.05) {
-  if (m.level < 1) return; for (let i = 1; i < line.length; i++) {
-    const [a, p, y] = line[i - 1], [b, q, z] = line[i], l = Math.hypot(b - a, q - p), at = (t, h) => f.at(a + (b - a) * t, p + (q - p) * t, y + (z - y) * t + h), bar = (s, t, r, n = 6) => m.mesh.bar(s, t, r, BLACK, m.level > 2 ? n : 4), n = Math.max(1, Math.round(l / (m.level > 1 ? 0.115 : 0.4)));
-    bar(at(0, high), at(1, high), 0.024, 10); bar(at(0, high - 0.13), at(1, high - 0.13), 0.012); bar(at(0, 0.09), at(1, 0.09), 0.016); for (let k = 1; k < n; k++) bar(at(k / n, 0.09), at(k / n, high - 0.13), 0.0085, 5);
-    for (const t of i === 1 ? [0, 1] : [1]) { bar(at(t, -0.06), at(t, high + 0.03), 0.034, 10); if (m.level > 2) { const [x, h, w] = at(t, high + 0.03); m.mesh.lathe({ x, z: w, sides: 10, rings: [[0.034, h - 0.02], [0.048, h + 0.015], [0.034, h + 0.05], [0.001, h + 0.06]], ...BLACK }); } }
-  }
-}
 
 // The garden over the gate: a level lawn held up behind the walls, higher than the lane by a storey; the railings at its edges; the iron steps into the yard behind the cottage.
 const TOP = 23.62, LAWN = [[0, 0.02], [-2.1, 0.0], [-6.2, 0.4], [-7.6, -5.6], [-8.6, -9.5], [-6, -12], [0.2, -12], [-0.05, -7.15], [0, -5.9]], TURFS = [0x5d7034, 0x66793a, 0x556730, 0x6d7f3f].map((c) => of('render', c));
