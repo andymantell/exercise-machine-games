@@ -34,6 +34,9 @@ import { LEUMEAH } from './leumeah.js';
 import { SANTAMANA } from './santamana.js';
 import { LOWER_GANILLY } from './lowerganilly.js';
 import { SOLEIL_DOR } from './soleildor.js';
+import { MOONROCK } from './moonrock.js';
+import { BRYHER_POST } from './bryherpost.js';
+import { MOONROCK_HOUSES } from './moonrockhouses.js';
 import { SOLEIL_BEACH } from './soleilbeach.js';
 import { ALTAMIRA } from './altamira.js';
 import { CARNTOP } from './carntop.js';
@@ -56,6 +59,8 @@ import { HARBOURSIDE } from './harbourside.js';
 import { HIGHER_TOWN } from './highertown.js';
 import { HUGH_STREET } from './hughstreet.js';
 import { THE_BANK } from './thebank.js';
+import { STRAND_EAST } from './strandeast.js';
+import { STRAND_FLAT } from './strandflat.js';
 import { karma } from './karma.js';
 import { ST_MARYS } from './stmarys.js';
 import { PAINTED_TERRACE } from './paintedterrace.js';
@@ -82,6 +87,7 @@ import { SEA_SPRAY } from './seaspray.js';
 import { APPLETREE } from './appletree.js';
 import { ASHVALE } from './ashvale.js';
 import { AVOCA } from './avoca.js';
+import { DIAL_ROCKS } from './dialrocks.js';
 import { IVY_ROSE } from './ivyrose.js';
 import { DOLPHIN_COTTAGE } from './dolphincottage.js';
 import { DOLPHIN_TOWN } from './dolphintown.js';
@@ -101,6 +107,8 @@ import { MIDDLE_TOWN } from './middletown.js';
 import { MIDDLETOWN_HOUSE } from './middletownhouse.js';
 import { MIDDLETOWN_SHEDS } from './middletownsheds.js';
 import { SEVEN_STONES } from './sevenstones.js';
+import { HIGH_BARN } from './highbarn.js';
+import { TILED_HOUSE } from './tiledhouse.js';
 import { TURF_HOUSE } from './turfhouse.js';
 import { NEW_GRIMSBY } from './newgrimsby.js';
 import { RED_ROOFS } from './redroofs.js';
@@ -119,6 +127,7 @@ import { AGNES_LIGHT } from './agneslight.js'; // w347556590 has no row either: 
 import { KEEPERS_HOUSE } from './keepershouse.js';
 import { LIGHT_GATE } from './lightgate.js';
 import { ST_AGNES_CHURCH } from './stagneschurch.js'; // w234155614 has no row in buildings.json: landmarks.js draws it
+import { STAR_CASTLE } from './starcastle.js'; // nor has w72499436
 import { ST_MARTINS_CHURCH } from './stmartinschurch.js'; // w233563478, the same
 import { ALL_SAINTS } from './allsaints.js'; // w232404446 has no row in buildings.json either
 import { DAYMARK } from './daymark.js'; // w391275278, the same
@@ -129,6 +138,10 @@ import { ROCKY_HILL } from './rockyhill.js';
 import { GARDEN_HOUSE } from './gardenhouse.js';
 import { STEVAL } from './steval.js';
 import { SUNNYSIDE } from './sunnyside.js';
+import { PORTHCRESSA_GLASS } from './porthcressaglass.js';
+import { PORTHCRESSA_FLATS } from './porthcressaflats.js';
+import { NEW_INN } from './newinn.js';
+import { COBBLERS } from './cobblers.js';
 import { PORTHCRESSA_BEACH } from './porthcressabeach.js';
 import { PORTHCRESSA_GREEN } from './porthcressagreen.js';
 import { PENNLYON_WEST } from './pennlyonwest.js';
@@ -139,6 +152,7 @@ import { QUAY_HUT } from './quayhut.js';
 export const MADE = {
   233546431: karma,
   ...TOWN_BEACH,
+  ...DIAL_ROCKS,
   ...IVY_ROSE,
   ...DOLPHIN_COTTAGE,
   ...DOLPHIN_TOWN,
@@ -203,6 +217,8 @@ export const MADE = {
   ...MIDDLETOWN_SHEDS,
   ...TURF_HOUSE,
   ...SEVEN_STONES,
+  ...HIGH_BARN,
+  ...TILED_HOUSE,
   ...ASHVALE,
   ...SILVER_STREET,
   ...GRENOFEN,
@@ -222,6 +238,7 @@ export const MADE = {
   ...CORAL_PEARL,
   ...PEBBLE_ROW,
   ...ST_AGNES_CHURCH,
+  ...STAR_CASTLE,
   ...ST_MARTINS_CHURCH,
   ...AGNES_STORES,
   ...AGNES_NEW_HOUSES,
@@ -256,6 +273,8 @@ export const MADE = {
   ...MINCARLO,
   ...CARN_THOMAS,
   ...STRAND_ROW,
+  ...STRAND_EAST,
+  ...STRAND_FLAT,
   ...ALDERSYDE,
   ...ABBEY_FARM,
   ...ABBEY_ROW,
@@ -265,9 +284,16 @@ export const MADE = {
   ...COUNTRY_HOUSE,
   ...BARNS,
   ...LOWER_GANILLY,
+  ...MOONROCK,
+  ...BRYHER_POST,
+  ...MOONROCK_HOUSES,
   ...LEUMEAH,
   ...SANTAMANA,
   ...PORTHMELLON_LANE,
+  ...PORTHCRESSA_GLASS,
+  ...PORTHCRESSA_FLATS,
+  ...NEW_INN,
+  ...COBBLERS,
   ...GIG_SHED,
   ...QUAY_HUT,
   ...PORTHCRESSA_BEACH,

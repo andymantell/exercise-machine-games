@@ -146,3 +146,24 @@ export function drumCowl(m, f, u, o, y, pot, { look = STEEL, wide = 0.5 } = {}) 
   const near = m.level > 2, n = near ? 18 : 8, h = y + 0.55, turn = (U, rings, l) => { const [x, , z] = f.at(U, o, 0); m.mesh.lathe({ x, z, sides: n, rings, ...l }); }, bar = (a, b, p, q) => m.mesh.bar(f.at(a, o, p), f.at(b, o, q), 0.085, look, near ? 14 : 7);
   turn(u, [[0.13, y], [0.12, y + 0.34], [0.14, y + 0.36], [0.14, y + 0.42], [0.1, y + 0.42]], pot); bar(u, u, y + 0.38, h); bar(u - wide / 2, u + wide / 2, h, h); for (const s of [-1, 1]) turn(u + (s * wide) / 2, [[0.075, h - 0.22], [0.1, h - 0.22], [0.1, h + 0.24], [0.075, h + 0.24], [0.07, h - 0.2]], look);
 }
+
+const WORN = of('concrete', 0x8f897d), SKIRT = of('concrete', 0x77746c), RED = of('concrete', 0x8a4835);
+// A stone stack rendered over long ago: one course standing out near its top, mortar drawn in round the pots, a skirt where it leaves the slates at height `skirt`. pots: [[u, o, high], ...]; slump: how far the mortar draws in, more for one rounded off.
+export function wornStack(m, f, [u0, u1, o0, o1, foot, top], { look = WORN, skirt, pots = [], clay = RED, slump = 0.01, r = 0.105 }) {
+  const B = (g, y0, y1, l, c) => block(m, f, u0 - g, u1 + g, o0 - g, o1 + g, y0, y1, l, { c, back: true });
+  if (m.level < 2) m.box(f, u0, u1, o0, o1, foot, top, look, { back: true }); else { B(0, foot, top - 0.16, look, 0.03); B(0.045, top - 0.17, top - 0.09, look, 0.015); B(-slump, top - 0.09, top + slump, look, 0.045); if (skirt) B(0.035, skirt - 0.16, skirt + 0.16, SKIRT, 0.02); }
+  for (const [u, o, high] of pots) chimneyPot(m, f, u, o, top, high, clay, r);
+}
+
+// A cowl of thin rings, one over another, as stoves and gas fires have, on a fired pot.
+export function louvredPot(m, f, u, o, y, { high = 1.0, look = of('render', 0xcdbd9a), cap = of('render', 0x6e2b28) } = {}) {
+  if (m.level < 1) return; const [x, , z] = f.at(u, o, 0), sides = m.level > 2 ? 16 : 6, r = 0.14, rings = [[r + 0.02, y - 0.03], [r + 0.01, y + high * 0.52]]; for (let i = 0; i < 4; i++) { const h = y + high * (0.52 + i * 0.09); rings.push([r + 0.06, h], [r + 0.05, h + high * 0.035], [r - 0.02, h + high * 0.05]); }
+  m.mesh.lathe({ x, z, sides, rings: [...rings, [r - 0.02, y + high * 0.9]], ...look }); m.mesh.lathe({ x, z, sides, rings: [[r + 0.08, y + high * 0.88], [r + 0.08, y + high * 0.91], [r * 0.7, y + high * 0.98], [0.01, y + high]], ...cap });
+}
+
+const LICHENED = { tones: hexes([0x6f6656, 0x625a4c, 0x7a5f35, 0x595348, 0x7b7262, 0x6e5c3c, 0x675f53]), look: of('rubble', 0x6c6350), mortar: of('concrete', 0x5c5343), high: [0.17, 0.3], long: [0.24, 0.6], rag: 0.03, joint: 0.006, swell: 0.014, rough: 0.008, split: 0.2, vary: 0.2 };
+// A stack of old granite blocks gone gold with lichen, a course of slabs standing out at `slab` if it has one (P1226, P1266). Give its pots yourself.
+export function lichenedStack(m, f, u0, u1, o0, o1, { foot, top, slab, how = LICHENED, seed = 1 }) {
+  if (m.level < 2) { m.box(f, u0, u1, o0, o1, foot, top, how.look, { back: true }); return; } const part = (a, b, y0, y1, k, c = 0) => { for (const [g, p, q, o, i] of [[f, a, b, o1 - c, 0], [f.back(0, 0), -b, -a, -o0 - c, 1]]) granite(m, g, { u0: p, u1: q, o, y0, top: [[p, y1], [q, y1]] }, 'coursed', { ...how, seed: seed + k + i }); for (const [u, way] of [[a, -1], [b, 1]]) { const { g, s } = side(f, u, way), p = Math.min(s * (o0 + c), s * (o1 - c)), q = Math.max(s * (o0 + c), s * (o1 - c)); granite(m, g, { u0: p, u1: q, y0, top: [[p, y1], [q, y1]] }, 'coursed', { ...how, seed: seed + k + 3 + way }); } m.flat(f, [[a, o0 + c, y1], [b, o0 + c, y1], [b, o1 - c, y1], [a, o1 - c, y1]], [0, 0, 1], of('concrete', 0x6e634a)); };
+  if (!slab) { part(u0, u1, foot, top, 0); return; } part(u0, u1, foot, slab, 0); const T = of('concrete', 0x645a48); block(m, f, u0 - 0.09, u1 + 0.09, o0 - 0.09, o1 + 0.09, slab, slab + 0.11, T, { back: true, c: 0.03 }); part(u0 + 0.04, u1 - 0.04, slab + 0.11, top, 10, 0.04);
+}
