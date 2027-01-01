@@ -1,5 +1,5 @@
 // The lane above Hugh Town by The Lookout (P1070, P1185, both cameras solved together with the houses within about 1.6 pixels): an old cottage of squared granite (232919303) with white sashes, a tiled porch and a roof
-// speckled with lichen, right on the tar; The Lookout itself (232919314), white, behind it; and across a garden a pair of cream stone houses with dormers (232763651, 992433925), with the fence, wall, hedge and trees along the lane.
+// speckled with lichen, right on the tar; The Lookout itself (232919314), white, behind it; and across a garden a terrace of four cream stone houses with dormers (232763651, 992433925, ..926, ..927 from the south), with the fence, wall, hedge and trees along the lane.
 // Judged, as no photograph shows them: every wall of The Lookout but its blind north-west gable; the backs and far gables of the others; the doors, second windows and second dormers of the pair, behind a tree.
 // Heights are above mean sea level. In each frame u runs to the right as one faces the front, o out of it.
 import { plant } from '../garden.js';
@@ -11,7 +11,7 @@ import { built, gloss, hexes, of } from '../kit/basics.js';
 import { cementStack, plainPot } from '../kit/chimneys.js';
 import { forkedPalm, grow, growShrubs, hedgeOrBlock } from '../kit/planting.js';
 import { tiledPorch } from '../kit/porches.js';
-import { bargeLine, crest, rafterFeet, slatePitch, twoSlopesAcross } from '../kit/roofs.js';
+import { bargeLine, crest, rafterFeet, shedDormer, slatePitch, twoSlopesAcross } from '../kit/roofs.js';
 import { backBlock, brokenWall, evenWindows, lichenPatches } from '../kit/walls.js';
 import { boxSash, paintedGap, paintedSash, threeSash } from '../kit/windows.js';
 import { paleFence, plankFence } from '../kit/yardwalls.js';
@@ -54,22 +54,30 @@ function lookout(m) {
 }
 
 // The pair of cream stone houses; the party wall at u 0.1. Both are drawn by one hand, the second turned over.
-const T = new Frame(546.21, -458.62, 0.1275, 0.9918), PARTY = 0.1, TMID = -2.95, TTOP = 13.15, TEAVE = 9.3, TOUT = 0.16, TBACK = -6.5, TFOOT = 5.4, FALL = (TTOP - TEAVE) / (TOUT - TMID), front = (o) => TTOP + (TMID - o) * FALL;
-const CREAM = { tones: hexes([0xc2b9a6, 0xb5ab97, 0xccc4b2, 0xaba28f, 0xbfb39c]), look: of('squared', 0xbcb29e), mortar: of('concrete', 0xa39a89), high: [0.1, 0.14], long: [0.2, 0.44], joint: 0.007, rag: 0.008, vary: 0.13, swell: 0.008 }, SMOOTH = of('render', 0xc6bda8), TSLATE = { slate: [0x6b7178, 0x747a81, 0x62686f, 0x7b8087], growth: [0x8b8d86, 0x94948a, 0x7f827e, 0x9b9888] }, CHEEK = of('slate', 0x565b61), PLANK = gloss(0x3c5a6b, 'blue');
-const terrace = (side) => (m) => { // side: 1 the house south of the party wall, -1 the one north of it
-  const f = T, far = side > 0 ? 8.6 : -7.85, fine = m.level > 1, across = (p, q) => [PARTY + side * p, PARTY + side * q].sort((v, w) => v - w), [a, b] = across(0, Math.abs(far - PARTY)), ends = [[a, TEAVE - 0.06], [b, TEAVE - 0.06]];
+const T = new Frame(546.21, -458.62, 0.1275, 0.9918), PARTY = 0.1, TMID = -2.95, TTOP = 13.15, TEAVE = 9.3, TOUT = 0.16, TBACK = -6.5, TFOOT = 5.4, FALL = (TTOP - TEAVE) / (TOUT - TMID), REAR = (TTOP - 9.05) / (TMID - TBACK), front = (o) => TTOP + (TMID - o) * FALL;
+const CREAM = { tones: hexes([0xc2b9a6, 0xb5ab97, 0xccc4b2, 0xaba28f, 0xbfb39c]), look: of('squared', 0xbcb29e), mortar: of('concrete', 0xa39a89), high: [0.1, 0.14], long: [0.2, 0.44], joint: 0.007, rag: 0.008, vary: 0.13, swell: 0.008 }, SMOOTH = of('render', 0xc6bda8), TSLATE = { slate: [0x6b7178, 0x747a81, 0x62686f, 0x7b8087], growth: [0x8b8d86, 0x94948a, 0x7f827e, 0x9b9888] }, CHEEK = of('slate', 0x565b61), TSLATED = of('slate', 0x6b7178), PLANK = gloss(0x3c5a6b, 'blue');
+// side: 1 a house south of its party wall, -1 one north of it; party, far: where it begins and ends; open: its far end stands free; dormers, lights: dormers and roof lights, metres from the party wall; deep: how far back its flat-roofed part runs; stacks: [from, to, pots, foot]
+const terrace = ({ side, party = PARTY, far, open = true, dormers = [1.95, 6.45], lights = [], deep = -10.6, stacks = [] }) => (m) => {
+  const f = T, fine = m.level > 1, across = (p, q) => [party + side * p, party + side * q].sort((v, w) => v - w), [a, b] = across(0, Math.abs(far - party)), ends = [[a, TEAVE - 0.06], [b, TEAVE - 0.06]];
   const wide = [across(1.05, 2.55), across(5.7, 7.2)].map(([p, q]) => threeSash(p, q, 7.0, 8.45, { deep: 0.06 })), [d0, d1] = across(3.75, 4.65), door = { u0: d0, u1: d1, y0: 6.15, y1: 8.2, style: 'door', leaf: 'half', deep: 0.12, paint: PLANK, sill: false };
   granite(m, f, { u0: a, u1: b, y0: TFOOT, top: ends, holes: [...wide, door] }, 'squared', { ...CREAM, seed: 20 + side });
   if (fine) for (const h of wide) { for (const [p, q] of [[h.u0 - 0.3, h.u0], [h.u1, h.u1 + 0.3]]) m.box(f, p, q, -0.02, 0.022, 6.3, TEAVE - 0.1, SMOOTH); m.box(f, h.u0 - 0.1, h.u1 + 0.1, -0.05, 0.09, 6.93, 7.0, SLATESILL, { under: true }); }
-  slatePitch(m, f, { u0: a, u1: b, top: [TMID, TTOP], foot: [TOUT, TEAVE], kind: TSLATE, grown: lichen({ ridge: 0.3, all: 0.08, seed: 4 }), wide: 0.25, gauge: 0.17, fascia: WHITE, spout: WHITE, high: 0.05, seed: 31 }); slatePitch(m, f, { u0: a, u1: b, top: [TMID, TTOP], foot: [TBACK, 9.05], kind: TSLATE, wide: 0.25, gauge: 0.17, trough: false, seed: 33 });
-  rafterFeet(m, f, a + 0.1, b - 0.1, [TOUT, TEAVE], FALL, { look: of('boards', 0x6c6256) }); if (fine) { crest(m, f, [a, TMID, TTOP + 0.02], [b, TMID, TTOP + 0.02], of('concrete', 0x6d7073), 0.1); if (side < 0) m.pipe(f, -0.45, 0, 6.2, 9.2, WHITE); }
-  for (const c of [1.95, 6.45]) { const [p, q] = across(c - 0.58, c + 0.58), o = -0.55; hippedDormer(m, f, o, { a0: p, a1: q, u0: p, u1: q, y0: front(o + 0.05) + 0.02, step: front(o + 0.05) + 0.06, eave: 11.4, rise: 0.78, glass: [p + 0.14, q - 0.14, front(o + 0.05) + 0.12, 11.3], roof: (v) => front(v) + 0.03, look: WHITE, cheeks: CHEEK, cover: CHEEK, style: { split: [], grid: [1, 2] }, cap: CEMENT, lip: 0.07 }); if (fine) { const u0 = p - 0.12, u1 = q + 0.12; m.flat(f, [[u0, o + 0.3, front(o + 0.3) + 0.055], [u1, o + 0.3, front(o + 0.3) + 0.055], [u1, o, front(o) + 0.055], [u0, o, front(o) + 0.055]], [0, FALL, 1], of('concrete', 0xa9adb0)); } }
+  slatePitch(m, f, { u0: a, u1: b, top: [TMID, TTOP], foot: [TOUT, TEAVE], kind: TSLATE, grown: lichen({ ridge: 0.3, all: 0.08, seed: 4 }), wide: 0.25, gauge: 0.17, fascia: { ...WHITE, whole: true }, spout: WHITE, high: 0.05, seed: 31 }); slatePitch(m, f, { u0: a, u1: b, top: [TMID, TTOP], foot: [TBACK, 9.05], kind: TSLATE, wide: 0.25, gauge: 0.17, trough: false, seed: 33, fascia: { ...BLACK, whole: true } });
+  rafterFeet(m, f, a + 0.1, b - 0.1, [TOUT, TEAVE], FALL, { look: of('boards', 0x6c6256) }); if (fine) { crest(m, f, [a, TMID, TTOP + 0.02], [b, TMID, TTOP + 0.02], of('concrete', 0x6d7073), 0.1); if (side < 0) m.pipe(f, party - 0.55, 0, 6.2, 9.2, WHITE); }
+  for (const c of fine ? lights : []) { const [p, q] = across(c - 0.38, c + 0.38); m.skylight(f, { u0: p, u1: q, mid: TMID, ridge: TTOP, o: TOUT, y: TEAVE, from: 0.2, to: 0.52, sash: of('slate', 0x3a3d41) }); }
+  for (const c of dormers) { const [p, q] = across(c - 0.58, c + 0.58), o = -0.55; hippedDormer(m, f, o, { a0: p, a1: q, u0: p, u1: q, y0: front(o + 0.05) + 0.02, step: front(o + 0.05) + 0.06, eave: 11.4, rise: 0.78, glass: [p + 0.14, q - 0.14, front(o + 0.05) + 0.12, 11.3], roof: (v) => front(v) + 0.03, look: WHITE, cheeks: CHEEK, cover: CHEEK, style: { split: [], grid: [1, 2] }, cap: CEMENT, lip: 0.07 }); if (fine) { const u0 = p - 0.12, u1 = q + 0.12; m.flat(f, [[u0, o + 0.3, front(o + 0.3) + 0.055], [u1, o + 0.3, front(o + 0.3) + 0.055], [u1, o, front(o) + 0.055], [u0, o, front(o) + 0.055]], [0, FALL, 1], of('concrete', 0xa9adb0)); } }
   // behind: a flat-roofed part as the survey has it, its openings judged
-  const back = -10.6, holes = [across(1.2, 2.4), across(5.6, 6.8)].map(([p, q]) => boxSash(p, q, 7.0, 8.1, 2)); backBlock(m, f, a, b, back, TBACK + 0.2, 8.95, 9.05, CREAM.look, { foot: TFOOT, holes });
-  const end = side > 0 ? f.across(b, 0, 1) : f.across(a, 0, -1), s = -side, line = [[0, TEAVE - 0.05], [s * TMID, TTOP - 0.05], [s * TBACK, 9.0]]; granite(m, end, { u0: Math.min(0, s * TBACK), u1: Math.max(0, s * TBACK), y0: TFOOT, top: side > 0 ? line : line.reverse() }, 'squared', { ...CREAM, seed: 40 + side });
-  const stack = (p, q, pots) => { const [u0, u1] = [p, q]; cementStack(m, f, u0, u1, TMID - 0.45, TMID + 0.45, { foot: 12.4, band: 13.75, top: 14.06, look: of('concrete', 0x9b978c), inn: 0.06, rise: 0.06 }); for (let i = 0; i < pots; i++) plainPot(m, f, u0 + ((u1 - u0) * (i + 0.5)) / pots, TMID, 14.1, { high: 0.36, look: RUST }); };
-  if (side > 0) { stack(0, 1.05, 3); stack(7.9, 8.6, 2); }
+  const holes = [across(1.2, 2.4), across(5.6, 6.8)].map(([p, q]) => boxSash(p, q, 7.0, 8.1, 2)); backBlock(m, f, a, b, deep, TBACK + 0.2, 8.95, 9.05, CREAM.look, { foot: TFOOT, holes });
+  const end = side > 0 ? f.across(b, 0, 1) : f.across(a, 0, -1), s = -side, line = [[0, TEAVE - 0.05], [s * TMID, TTOP - 0.05], [s * TBACK, 9.0]], gable = { u0: Math.min(0, s * TBACK), u1: Math.max(0, s * TBACK), y0: TFOOT, top: side > 0 ? line : line.reverse() }; if (open) granite(m, end, gable, 'squared', { ...CREAM, seed: 40 + side }); else m.wall(end, { ...gable, look: CREAM.look });
+  if (m.level <= 1 && party !== PARTY) m.wall(f.across(b, 0, 1), { u0: 0, u1: -TBACK, y0: TFOOT, top: [[0, TEAVE - 0.05], [-TMID, TTOP - 0.05], [-TBACK, 9.0]], look: CREAM.look }); // its near end, hidden by its neighbour but open when seen alone from afar
+  for (const [u0, u1, pots, foot = 12.4] of stacks) { cementStack(m, f, u0, u1, TMID - 0.45, TMID + 0.45, { foot, band: 13.75, top: 14.06, look: of('concrete', 0x9b978c), inn: 0.06, rise: 0.06 }); for (let i = 0; i < pots; i++) plainPot(m, f, u0 + ((u1 - u0) * (i + 0.5)) / pots, TMID, 14.1, { high: 0.36, look: RUST }); }
 };
+const SOUTH = terrace({ side: 1, far: 8.6, stacks: [[0, 1.05, 3], [7.9, 8.6, 2]] }), THIRD = terrace({ side: -1, far: -7.85, open: false });
+// the two beyond, 992433926 and ..927: in no photo from the lane, so walls, doors and windows are their twins'. Roofs, stacks and roof lights are P466's and the survey's, which has one dormer on each front by 2023
+const SECOND = terrace({ side: -1, party: -7.85, far: -15.95, open: false, dormers: [5.55], lights: [1.75], deep: -7.6, stacks: [[-8.45, -7.4, 3]] }), FIRST = terrace({ side: -1, party: -15.95, far: -24.1, dormers: [5.55], lights: [1.3], deep: -7.6, stacks: [[-16.4, -15.55, 2], [-24.5, -23.7, 2, TFOOT]] });
+// one dormer in the back of each, under a roof that runs down from the ridge (P79); and their low wings behind (the survey)
+const shed = (u) => (m) => { const g = T.back(0, 0), o = 5.05; shedDormer(m, g, { u0: -u - 1.05, u1: -u + 1.05, o, y0: TTOP - (o + TMID) * REAR + 0.02, y1: 11.9, slope: REAR, rise: 0.42, holes: [{ u0: -u - 0.92, u1: -u + 0.92, y0: 10.9, y1: 11.72, style: { split: [0.33, 0.67], grid: [1, 1] }, make: 'casement', paint: WHITE, frame: 0.07, deep: 0.05, ajar: false, sill: false }], look: WHITE, hung: [0x565b61, 0x4e5358, 0x5f646a], cover: TSLATED }); };
+const wing = (u0, u1, o0, y0, holes = []) => (m) => backBlock(m, T, u0, u1, o0, -7.55, y0, 8.85, CREAM.look, { foot: TFOOT, holes });
 // 992433925 has a dormer behind as well, by the survey
 const rearDormer = (m) => { const f = T, g = f.back(0, 0); m.wall(g, { u0: 2.2, u1: 4.2, o: 5.6, y0: 9.5, top: [[2.2, 11.6], [3.2, 12.25], [4.2, 11.6]], look: CHEEK, holes: [boxSash(2.7, 3.7, 10.2, 11.4, 2)] }); for (const [u, q, s] of [[-2.2, -3.2, 1], [-4.2, -3.2, -1]]) { m.flat(f, [[q, -5.7, 12.3], [q, TMID, 12.3], [u + s * 0.1, TMID, 11.6], [u + s * 0.1, -5.7, 11.6]], [s * 0.6, 0, 1], CHEEK); m.flat(f, [[u, -5.6, 9.5], [u, TMID, 9.5], [u, TMID, 11.6], [u, -5.6, 11.6]], [s, 0, 0], CHEEK); } };
 
@@ -99,6 +107,8 @@ function garden(m) {
 export const THE_LOOKOUT = {
   232919303: built(cottage),
   232919314: built(lookout),
-  232763651: built(terrace(1), lane, garden),
-  992433925: built(terrace(-1), rearDormer),
+  232763651: built(SOUTH, shed(5.2), lane, garden),
+  992433925: built(THIRD, rearDormer),
+  992433926: built(SECOND, shed(-11.2), wing(-11.0, -8.3, -13.5, 8.4, [boxSash(-10.2, -9.2, 6.9, 8.0, 2)])),
+  992433927: built(FIRST, shed(-19.0), wing(-24.0, -21.4, -11.5, 8.2, [boxSash(-23.2, -22.2, 6.8, 7.8, 2)])),
 };

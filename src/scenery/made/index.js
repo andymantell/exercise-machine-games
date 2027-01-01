@@ -30,6 +30,7 @@ import { WESTERLY_HOUSE } from './westerlyhouse.js';
 import { COVEAN_COTTAGE } from './coveancottage.js';
 import { THE_BARN } from './thebarn.js';
 import { THE_LOOKOUT } from './thelookout.js';
+import { BUZZA_TWIN_GABLES } from './buzzatwingables.js';
 import { LONGSTONE_TERRACE } from './longstoneterrace.js';
 import { FARMER_BROWNS } from './farmerbrowns.js';
 import { LONGSTONE } from './longstone.js';
@@ -599,6 +600,7 @@ export const MADE = {
   ...ABBEY_ROW,
   ...THE_BARN,
   ...THE_LOOKOUT,
+  ...BUZZA_TWIN_GABLES,
   ...LONGSTONE_TERRACE,
   ...FARMER_BROWNS,
   ...SUNNYSIDE_SHEDS,
