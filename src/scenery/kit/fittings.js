@@ -313,6 +313,14 @@ export function steelFlue(m, f, u, o, y, top, r = 0.085) {
   turned([[r * 2.1, y - 0.22], [r * 2, y - 0.06], [r * 1.15, y + 0.14], [r, y + 0.16], [r, top - 0.1]], STEEL_FLUE); if (m.level > 1) turned([[r, top - 0.11], [r * 1.5, top - 0.1], [r * 1.5, top - 0.06], [r * 0.9, top - 0.05], [r * 0.9, top - 0.01], [r * 1.7, top], [0.01, top + 0.03]], SOOT);
 }
 
+const BRIGHT_STEEL = gloss(0xa4a8aa, 'grey', 90);
+// A tall flue of bright steel standing free above an eave, in jointed lengths under a black two-tiered cowl, held by two thin rods from a collar down to the tips of bars that stand out under the eave (the clubhouse at New Grimsby, P1310). y, top: where it leaves the slates, and the cowl's head; rings: heights of its joints, the middle one the collar; stays: the bars' tips, [u, o, y], each bar running `back` metres in along u.
+export function stayedFlue(m, f, u, o, y, top, { r = 0.13, rings = [], stays = [], back = 0.9, look = BRIGHT_STEEL } = {}) {
+  const [x, , z] = f.at(u, o, 0), sides = m.level > 2 ? 18 : 6, turned = (l, how) => m.mesh.lathe({ x, z, sides, rings: l, ...how }); turned([[r, y - 0.1], [r, top - 0.2]], look); turned(m.level > 1 ? [[r, top - 0.22], [r * 1.66, top - 0.2], [r * 1.72, top - 0.16], [r * 1.1, top - 0.14], [r * 1.1, top - 0.1], [r * 1.72, top - 0.09], [r * 1.6, top - 0.03], [0.01, top]] : [[r * 1.6, top - 0.2], [r * 1.6, top - 0.02], [0.01, top]], SOOT); if (m.level < 2) return;
+  for (const h of rings) turned([[r, h - 0.03], [r + 0.012, h - 0.02], [r + 0.012, h + 0.02], [r, h + 0.03]], look); if (!stays.length) return; const way = Math.sign(stays[0][0] - u) || 1, eye = f.at(u + way * (r + 0.07), o, rings[1] ?? top - 1.5); m.mesh.bar(f.at(u + way * r * 0.9, o, rings[1] ?? top - 1.5), eye, 0.016, SOOT, 5);
+  for (const [a, b, h] of stays) { const tip = f.at(a, b, h); m.mesh.bar(eye, tip, 0.009, look, 4); m.mesh.bar(tip, f.at(a - way * back, b, h), 0.016, look, 5); }
+}
+
 const NESTWOOD = of('concrete', 0x8c8a82);
 const NESTHOLE = of('concrete', 0x15130f);
 // A long nest box for sparrows up on a wall at o, from u0 to u1: weathered boards, a lid that stands out, `n` round holes in a row under it (P1477).

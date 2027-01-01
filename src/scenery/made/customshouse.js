@@ -1,6 +1,7 @@
 // The Old Customs House in the lane behind The Bank, Hugh Town, and the white house joined to its left (one outline on OpenStreetMap, 233006944); and across the lane the far end of the long white house that begins with Prospect (992434137).
 // P1401 looks square at the Customs House's front through the gap from Hugh Street: painted rubble, a boarded meter door, an oval plate. P92 shows the backs and roofs of all three from the air, its camera solved with the laser survey's roofs.
 // Judged, as no photograph shows them: the left house's front but for its bare render and white pipe, the top of the front gable (the survey's; it has a bump there that may be a small stack, which P92 does not show, so there is none), the side to the lane on the north-west, the end and back of the long house, all doors but one.
+// Its front door has the round-headed glass of P1401, with a net behind it.
 // Left out: the year on the plate, which can't be read, and a wire up the front.
 // H: u along the front from the south-east, o out to the lane. F: Prospect's own front, which the long house carries on. Heights are above mean sea level.
 import { block } from '../kit.js';
@@ -19,7 +20,7 @@ const light = (u0, u1, y0, y1, style = { split: [] }, more) => ({ u0, u1, y0, y1
 
 // ---- the Customs House: its gable to the lane
 const WIDE = light(6.25, 8.07, 4.68, 5.52, { split: [], net: 'full' }, { deep: 0.07 }), LIGHTS = light(6.25, 8.07, 5.52, 5.9, { split: [0.49], net: 'full' }, { deep: 0.07 }), UPPER = light(6.55, 7.78, 7.26, 8.46, { split: [0.5], vent: [0.5, 0.5], net: 'full' }, { deep: 0.1 }), NARROW = light(10.05, 10.6, 7.24, 8.42, { split: [], vent: [0.52], net: 'full' }, { deep: 0.1 });
-const DOOR = { u0: 10.05, u1: 10.78, y0: 3.86, y1: 5.83, style: 'door', leaf: 'half', panes: [3, 4], paint: BROWN, frame: UPVC, sill: false, step: false, deep: 0.07 }, OVER = light(10.0, 10.78, 5.95, 6.37, { split: [] }, { frame: 0.03, deep: 0.1, paint: BROWN });
+const DOOR = { u0: 10.02, u1: 10.876, y0: 3.817, y1: 5.893, style: 'door', leaf: 'half', sun: { stile: 0.06, net: true }, lock: 'left', plate: [0.77, 0.85], platelook: UPVC, paint: BROWN, frame: UPVC, sill: false, step: false, deep: 0.07 }, OVER = light(9.857, 10.8, 5.95, 6.375, { split: [], curtains: false }, { frame: 0.03, deep: 0.1, paint: BROWN });
 function front(m) {
   const holes = [WIDE, LIGHTS, UPPER, NARROW, DOOR, OVER], top = [[JOIN, LOW], [MID, TOP - 0.03], [CORNER, HIGH]], fine = m.level > 1;
   if (fine) wallFace(m, H, { u0: JOIN, u1: CORNER, y0: FOOT, top, holes, stone: { ...PAINTED_RUBBLE, swell: 0.013, split: 0.6, rag: 0.09, high: [0.12, 0.32], long: [0.16, 0.6] }, seed: 7 }); else plain(m, H, { u0: JOIN, u1: CORNER, y0: FOOT, top, look: PAINTED_RUBBLE.look, holes });
@@ -27,8 +28,8 @@ function front(m) {
   for (const [a, b] of [[5.2, 7.2], [7.22, 7.68], [7.7, 8.5], [8.52, 9.9], [9.92, 11.3]]) m.box(H, a, b, 0, 0.34, 3.3, 3.74, of('concrete', 0x605e5b)); // the strip of old concrete along its foot
   // smooth plaster round the wide window, its thin slab and long sill; sills and slabs of the others
   for (const q of [[5.9, 6.25, 4.66, 6.0], [8.07, 8.35, 4.66, 6.0], [6.25, 8.07, 5.9, 6.0]]) box(...q, 0.03, SMOOTH); box(6.08, 8.18, 5.93, 6.0, 0.1, GREYSILL); box(5.87, 8.39, 4.56, 4.67, 0.1, SMOOTH);
-  box(6.5, 7.84, 7.2, 7.26, 0.08, GREYSILL); box(6.5, 7.84, 8.46, 8.52, 0.06, SMOOTH); box(10.0, 10.67, 7.18, 7.24, 0.08, GREYSILL); box(9.98, 10.9, 6.42, 6.6, 0.045, SMOOTH); box(9.9, 10.9, 6.38, 6.42, 0.07, GREYSILL); box(9.82, 10.04, 3.7, 5.86, 0.03, SMOOTH); box(10.79, 10.88, 3.7, 6.38, 0.03, SMOOTH); box(9.98, 10.8, 5.84, 5.94, 0.03, UPVC);
-  block(m, H, 10.02, 10.82, -0.1, 0.12, 3.5, 3.85, of('concrete', 0xd6d4c8), { c: 0.015 }); m.box(H, 10.3, 10.54, -0.05, -0.02, 4.64, 4.7, UPVC);
+  box(6.5, 7.84, 7.2, 7.26, 0.08, GREYSILL); box(6.5, 7.84, 8.46, 8.52, 0.06, SMOOTH); box(10.0, 10.67, 7.18, 7.24, 0.08, GREYSILL); box(9.98, 10.9, 6.49, 6.62, 0.045, SMOOTH); box(9.8, 10.87, 6.425, 6.49, 0.08, GREYSILL); box(9.8, 10.86, 6.375, 6.425, 0.04, SMOOTH); box(9.8, 10.02, 3.7, 5.9, 0.03, SMOOTH); box(9.8, 9.857, 5.9, 6.38, 0.03, SMOOTH); box(10.876, 10.96, 3.7, 6.38, 0.03, SMOOTH); box(9.84, 10.88, 5.895, 5.95, 0.035, UPVC);
+  block(m, H, 10.06, 10.9, -0.1, 0.12, 3.5, 3.81, of('concrete', 0xd6d4c8), { c: 0.015 });
   // the boarded door of the meters on its two white straps
   for (let i = 0; i < 6; i++) m.box(H, 8.49 + i * 0.123, 8.49 + i * 0.123 + 0.119, 0, 0.05, 3.99, 5.01, BROWN, { under: true }); if (m.level > 2) for (const y of [4.24, 4.77]) { m.flat(H, [[8.86, 0.056, y - 0.008], [9.18, 0.056, y - 0.03], [9.18, 0.056, y + 0.03], [8.86, 0.056, y + 0.008]], [0, 1, 0], UPVC); m.box(H, 9.17, 9.23, 0.05, 0.06, y - 0.07, y + 0.07, UPVC); } m.box(H, 8.55, 8.58, 0.05, 0.075, 4.66, 4.84, UPVC);
   ovalBoard(m, H, 9.5, 5.18, null, { o: 0.03, wide: 0.48, high: 0.36, look: BLACK }); if (m.level < 3) return;
@@ -39,7 +40,7 @@ function customsBack(m) {
   const B = H.back(0, 0), E = H.across(JOIN, 0, -1), W = H.across(CORNER, 0, 1), some = m.level > 0.5;
   // its back: a square white piece with a stack on it that hides half the gable, and the rest of the gable a little behind
   m.box(H, 8.05, CORNER, DEEP, DEEP + 0.5, FOOT, 9.2, PALE, { back: true }); m.box(H, 7.95, 9.2, DEEP, DEEP + 0.55, 9.0, 11.15, WHITE, { back: true }); if (some) m.box(H, 7.88, 9.27, DEEP - 0.07, DEEP + 0.62, 11.15, 11.27, LEAD, { back: true, under: true });
-  laidWall(m, B, { u0: -CORNER, u1: -JOIN, o: -DEEP - 0.35, y0: FOOT, top: [[-CORNER, HIGH - 0.03], [-MID, TOP - 0.03], [-JOIN, LOW - 0.03]] }, { look: PALE, holes: [light(-7.95, -7.72, 5.5, 7.7, { split: [] }, { frame: 0.03 })] });
+  laidWall(m, B, { u0: -CORNER, u1: -JOIN, o: -DEEP - 0.35, y0: FOOT, top: [[-CORNER, HIGH - 0.03], [-MID, TOP - 0.03], [-JOIN, LOW - 0.03]] }, { look: PALE, holes: [light(-7.95, -7.72, 5.5, 7.7, { split: [], curtains: false }, { frame: 0.03 })] });
   m.wall(E, { u0: DEEP + 0.35, u1: -5.9, y0: FOOT, top: [[DEEP + 0.35, LOW - 0.02], [-5.9, LOW - 0.02]], look: WHITE }); m.wall(W, { u0: 0, u1: -DEEP, y0: FOOT, top: [[0, HIGH], [-DEEP, HIGH]], look: WHITE, holes: [light(1.6, 2.5, 6.9, 7.9, { split: [0.5] }), light(5.2, 6.1, 6.9, 7.9, { split: [0.5] })] });
   const run = MID - JOIN, fall = CORNER - MID; slatePitch(m, E, { u0: DEEP + 0.28, u1: 0.1, top: [-run, TOP + 0.05], foot: [0.12, LOW - 0.03], kind: SLATES, seed: 3, trough: false, ...EDGE }); slatePitch(m, W, { u0: -0.1, u1: -DEEP - 0.45, top: [-fall, TOP + 0.05], foot: [0.12, HIGH - 0.03], kind: SLATES, seed: 5, ...EDGE });
   m.box(H, MID - 0.1, MID + 0.1, DEEP + 0.5, 0.1, TOP, TOP + 0.13, TILES, { back: true });
