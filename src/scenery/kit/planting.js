@@ -710,3 +710,17 @@ export function featheryTree(m, F, u, o, y, high, leaf = 1, seed = 1, greens = F
   const twig = (p, d, long, thick, depth) => { const bits = depth ? 4 : 6; for (let i = 0; i < bits; i++) { const q = p.map((v, j) => v + (d[j] * long) / bits); m.mesh.bar(p, q, thick * (1 - (0.75 * i) / bits), bark, near ? (depth ? (full > 1 && depth > 1 ? 3 : 4) : 8) : 3); const kids = depth === 0 ? (i ? 4 : 0) : depth === 1 ? (near ? 3 : 2) : 0; for (let k = 0; k < kids; k++) { const a = r() * 6.28, e = [d[0] * 0.6 + Math.cos(a) * wide, 0.55 + d[1] * 0.35, d[2] * 0.6 + Math.sin(a) * wide], l = Math.hypot(...e); twig(q, e.map((v) => v / l), depth ? 0.55 + 0.35 * r() : long * (0.42 - 0.045 * i), thick * (depth ? 0.45 : 0.36), depth + 1); } if (depth) spray(q, d, 0.3); p = q; d = [d[0] + (r() - 0.5) * 0.16, d[1] + 0.05, d[2] + (r() - 0.5) * 0.16]; const l = Math.hypot(...d); d = d.map((v) => v / l); } };
   twig(P, [lean, 1, lean], high * 0.92, high * 0.017, 0);
 }
+
+const SEEDED = [0xb79a86, 0xa58a76, 0xc4a994, 0x967a66, 0xae8f80].map((c) => of('render', c)), SEEDED_LEAF = [0x5f7430, 0x708438, 0x4f642a].map((c) => of('render', c)), SEEDED_UNDER = [0x3d4722, 0x53502e, 0x63563a, 0x6b5b40].map((c) => ({ ...of('render', c), whole: true })), SEEDED_FAR = [0x86735a, 0x7f7050, 0x8f7a62].map((c) => ({ ...of('render', c), whole: true }));
+// A great old cushion of thrift in turf by the sea, its flowers gone to brown paper, one of many that run into one another (Round Island, P1613): round its middle [x, z, y], r across from there and h high. heads, leaf: looks of the dry heads and of the green between them; many: heads to a square metre close to.
+export function seedThrift(m, [x, z, y], r, h, { heads = SEEDED, leaf = SEEDED_LEAF, many = 1000, seed = 1 } = {}) {
+  const near = m.level > 2, fine = m.level > 1, rings = [[r, y - 0.1], [r * 0.86, y + h * 0.3], [r * 0.62, y + h * 0.7], [r * 0.32, y + h * 0.94], [0, y + h]], far = SEEDED_FAR[seed % 3];
+  if (!fine) { m.mesh.lathe({ x, z, sides: 5, rings: [rings[0], rings[2], rings[4]], looks: [far, far] }); return; }
+  m.mesh.lathe({ x, z, sides: near ? 10 : 7, rings, looks: near ? SEEDED_UNDER : [SEEDED_UNDER[1], far, far, far] });
+  const n = Math.round(Math.PI * r * r * (near ? many : 125)), size = near ? 0.017 : 0.037;
+  for (let i = 0; i < n; i++) {
+    const s = seed * 17.3 + i * 2.17, t = Math.sqrt(chance(s)) * 1.04, w = chance(s + 0.7) * 6.28318, c = Math.cos(w), e = Math.sin(w), q = Math.min(1, t), up = q < 0.32 ? 1 - 0.19 * q : q < 0.62 ? 0.94 - 0.8 * (q - 0.32) : q < 0.86 ? 0.7 - 1.67 * (q - 0.62) : 0.3 - 2.2 * (q - 0.86), patch = Math.sin(x * 1.9 + c * r * t * 2.3 + seed) * Math.sin(z * 1.7 + e * r * t * 2.1), green = chance(s * 1.3 + 5) < 0.05 + 0.75 * t ** 5 + 0.3 * Math.max(0, patch), k = size * (0.7 + 0.7 * chance(s * 2.1)), p = [x + c * r * t, y + h * up + (near ? 0.035 : 0.02), z + e * r * t];
+    if (green) { const l = (near ? 0.07 : 0.1) * (0.6 + chance(s * 3.1)), b = chance(s * 4.7) * 6.28318, dx = Math.cos(b), dz = Math.sin(b), v = near ? 0.006 : 0.018; m.mesh.blade([[p[0] - dz * v, p[1] - 0.05, p[2] + dx * v], [p[0] + dz * v, p[1] - 0.05, p[2] - dx * v], [p[0] + dx * l * 0.5, p[1] - 0.03 + l, p[2] + dz * l * 0.5]], [c * t, 1.2, e * t], leaf[i % leaf.length]); }
+    else m.mesh.blade([0, 1, 2].map((j) => { const a = j * -2.0944 + s; return [p[0] + Math.cos(a) * k, p[1] - (Math.cos(a) * c + Math.sin(a) * e) * k * t * 0.9, p[2] + Math.sin(a) * k]; }), [c * t * 0.8, 1, e * t * 0.8], heads[i % heads.length]);
+  }
+}
