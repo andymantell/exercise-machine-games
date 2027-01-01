@@ -1,7 +1,7 @@
 // Roofs: slopes of slates and tiles with their undersides, edges, hips and boards.
 import { block, chance, gutter, rolltiles, ridge, PAINTS, shiplap, corrugated, ashlar, glazing, timber } from '../kit.js';
 import { lin, Frame } from '../parts.js';
-import { lichen, slated } from '../recipes.js';
+import { lichen, pantiles, slated } from '../recipes.js';
 import { LAYER } from '../textures.js';
 import { turnedAt, lineAt, gloss, of, edged, outward, paint, xz, between, mix, tint } from './basics.js';
 import { sheet as skin } from '../hewn.js';
@@ -902,4 +902,13 @@ export function fasciaLid(m, f, { u0, u1, o0, o1, y, deep = 0.34, look = gloss(0
   m.box(f, u0, u1, o0, o1, y - deep, y - 0.01, { ...look, whole: true }, { under: true, back: true }); m.flat(f, [[u0, o0, y], [u1, o0, y], [u1, o1, y], [u0, o1, y]], [0, 0, 1], felt);
   if (m.level < 2) return; const e = 0.025, h = 0.06;
   m.box(f, u0 - e, u1 + e, o1 - 0.05, o1 + e, y - h, y + 0.03, drip, { under: true, back: true }); if (sides[0]) m.box(f, u0 - e, u0 + 0.05, o0, o1, y - h, y + 0.03, drip, { under: true, back: true }); if (sides[1]) m.box(f, u1 - 0.05, u1 + e, o0, o1, y - h, y + 0.03, drip, { under: true, back: true });
+}
+
+const CEMENTED_BED = 0x3a2c25;
+// Old red tiles that were smeared with cement to hold them, so that they show in patches: pantiles one by one close to, and from further off one slope whose every corner takes the tone of its own spot (the stone store behind the Town Hall, P1599). top, foot: [o, y]; clay, cement: their colours (hex); smeared: (u from its left end, metres down) => how much cement lies there, 0 to 1; far: [the red, the pale] they come to from afar.
+export function cementedTiles(m, f, { u0, u1, top: [oa, ya], foot: [ob, yb], clay, cement, smeared, far: [red, pale], wide = 0.27, gauge = 0.3, seed = 1 }) {
+  if (m.level > 2) { pantiles(m, f, { u0, u1, top: [oa, ya], foot: [ob, yb], clay, growth: cement, grown: smeared, wide, gauge, under: CEMENTED_BED, seed }); return; }
+  const run = Math.hypot(ob - oa, yb - ya), up = [0, ((ya - yb) / run) * Math.sign(ob - oa), Math.abs(ob - oa) / run], fine = m.level >= 1, n = fine ? Math.max(1, Math.round((u1 - u0) / 0.45)) : 1, k = fine ? Math.max(1, Math.round(run / 0.4)) : 1;
+  const at = (i, j) => [u0 + ((u1 - u0) * i) / n, oa + ((ob - oa) * j) / k, ya + ((yb - ya) * j) / k], tone = (i, j) => lin(red).map((v, q) => Math.round(v + (lin(pale)[q] - v) * 0.85 * (fine ? smeared(((u1 - u0) * i) / n, (run * j) / k) : 0.35)));
+  for (let i = 0; i < n; i++) for (let j = 0; j < k; j++) { const four = [[i, j], [i + 1, j], [i + 1, j + 1], [i, j + 1]], key = new Map(four.map((c) => [f.at(...at(...c)).join(), tone(...c)])); m.flat(f, four.map((c) => at(...c)), up, { layer: LAYER.render, color: (w) => key.get(w.join()), whole: true }); }
 }

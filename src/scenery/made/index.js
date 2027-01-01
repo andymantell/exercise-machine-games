@@ -23,6 +23,8 @@ import { BUZZA_BALCONIES } from './buzzabalconies.js';
 import { BULBSHOP } from './bulbshop.js';
 import { NETTED_BARN } from './nettedbarn.js';
 import { BEHINDRUINBEACH } from './behindruinbeach.js';
+import { OLDGRIMSBYBOARDED } from './oldgrimsbyboarded.js';
+import { ROUNDISLAND } from './roundisland.js';
 import { VICARAGE } from './vicarage.js';
 import { WESTERLY_HOUSE } from './westerlyhouse.js';
 import { COVEAN_COTTAGE } from './coveancottage.js';
@@ -176,6 +178,7 @@ import { CONNEMARA_CHALETS } from './connemarachalets.js';
 import { CAMPSITE_WHITE_SHED } from './campsitewhiteshed.js';
 import { AGNES_ISLAND_HALL } from './agnesislandhall.js';
 import { AGNES_SMALLEST_HOUSE } from './agnessmallesthouse.js';
+import { BEHIND_TOWN_HALL } from './behindtownhall.js';
 import { ISLAND_HALL } from './islandhall.js';
 import { MARTINS_STORES } from './martinsstores.js';
 import { CHY_CARN } from './chycarn.js';
@@ -318,6 +321,7 @@ import { PENNLYON_WEST } from './pennlyonwest.js';
 import { BEACH_ROW } from './beachrow.js';
 import { BEACH_BUNGALOWS } from './beachbungalows.js';
 import { WEST_BUNGALOWS } from './westbungalows.js';
+import { PENNLYON_EAST } from './pennlyoneast.js';
 import { BEACH_WHITE_HOUSE } from './beachwhitehouse.js';
 
 // A line each, so that two branches adding a place do not clash (.gitattributes).
@@ -490,6 +494,8 @@ export const MADE = {
   ...SEA_GARDEN,
   ...SEA_GARDEN_BARN,
   ...BEHINDRUINBEACH,
+  ...OLDGRIMSBYBOARDED,
+  ...ROUNDISLAND,
   ...VICARAGE,
   ...SEA_GARDEN_SLATE,
   ...CORAL_PEARL,
@@ -622,6 +628,7 @@ export const MADE = {
   ...BEACH_ROW,
   ...BEACH_BUNGALOWS,
   ...WEST_BUNGALOWS,
+  ...PENNLYON_EAST,
   ...BEACH_WHITE_HOUSE,
   ...WATCH_HOUSE,
   ...LIGHTHOUSE_COTTAGE,
@@ -708,5 +715,6 @@ export const MADE = {
   ...DOLPHIN_ROW, ...WHITE_BY_BAY_HOUSE,
   ...AGNES_ISLAND_HALL,
   ...AGNES_SMALLEST_HOUSE,
+  ...BEHIND_TOWN_HALL,
   ...BELOW_HIGHER_TOWN,
 };
