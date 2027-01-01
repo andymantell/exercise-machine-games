@@ -601,6 +601,7 @@ const PLANTS = {
   whorlshrub(m, x, y, z, size, seed, fine) { PLANTS.leaved(m, x, y, z, size, seed, fine, { tones: [0x4f7a2c, 0x679338, 0x3d6424, 0x7fa646, 0x345820], many: 360, long: 0.19, wide: 0.06, bare: 0, tall: 1.05 }); },
   variegated(m, x, y, z, size, seed, fine) { PLANTS.leaved(m, x, y, z, size, seed, fine, { tones: [0xaab58a, 0xc9cda8, 0x8d9f6c, 0xd8d9bc], many: 1500, long: 0.06, wide: 0.032, bare: 0, tall: 1 }); }, // the clipped head of a standard with cream-edged leaves (P1486)
   magentamound(m, x, y, z, size, seed, fine) { PLANTS.pinkdaisies(m, x, y, z, size, seed, fine, [0xb52a92, 0xc43aa0, 0x9f2482, 0xd055b0], 560); }, // osteospermums in full flower over the edge of a lawn (P1486)
+  lilacmound(m, x, y, z, size, seed, fine) { PLANTS.pinkdaisies(m, x, y, z, size, seed, fine, [0xb956ab, 0xcb72bd, 0xa94a9c, 0xd68cc9], 900); }, // the same paler and thicker, hanging over a raised bed (P1283)
   // Aeoniums: bare branching stems, a flat dark purple rosette on each (P1457).
   aeonium(m, x, y, z, size, seed, fine, tones = [0x3a1c28, 0x4c2431, 0x2e1822], eye = 0x5d5a2c, many = 1, broad = 1) {
     const heads = Math.round((fine ? 22 : 7) * size * size * many) + 2, dark = tones.map(flat), heart = flat(eye), stem = flat(0x8a7a64);

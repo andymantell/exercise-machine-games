@@ -337,3 +337,10 @@ const RAFTER = of('boards', 0x5d5348);
 export function rafterFeet(m, f, u0, u1, [o, y], k, { wall = 0, gap = 0.4, look = RAFTER } = {}) {
   if (m.level < 2) return; for (let i = 0, n = Math.round((u1 - u0) / gap); i <= n; i++) { const u = u0 + ((u1 - u0) * i) / n, a = y - 0.06, b = a + (o - wall) * k; m.flat(f, [[u - 0.025, o, a - 0.09], [u + 0.025, o, a - 0.09], [u + 0.025, o, a], [u - 0.025, o, a]], [0, 1, 0], look); for (const s of [-1, 1]) m.flat(f, [[u + s * 0.025, wall, b - 0.11], [u + s * 0.025, o, a - 0.09], [u + s * 0.025, o, a], [u + s * 0.025, wall, b]], [s, 0, 0], look); m.flat(f, [[u - 0.025, wall, b - 0.11], [u + 0.025, wall, b - 0.11], [u + 0.025, o, a - 0.09], [u - 0.025, o, a - 0.09]], [0, 0, -1], look); }
 }
+
+const HOOK = of('concrete', 0x9fa4a8);
+// The bright steel hooks that hold each slate by its foot, on a slope of `slated` with the same `wide` and `gauge` (P1316). top, foot: [o, y]. Close to only.
+export function slateHooks(m, f, { u0, u1, top: [oa, ya], foot: [ob, yb], wide = 0.28, gauge = 0.2, look = HOOK }) {
+  if (m.level < 3) return; const run = Math.hypot(ob - oa, yb - ya), d = [(ob - oa) / run, (yb - ya) / run], n = [-d[1] * Math.sign(ob - oa), Math.abs(d[0])], rows = Math.round(run / gauge), G = run / rows, c = Math.round((u1 - u0) / wide), w = (u1 - u0) / c, P = (u, v, h) => [u, oa + d[0] * v + n[0] * h, ya + d[1] * v + n[1] * h];
+  for (let j = 1; j < rows; j++) for (let i = 0; i < c; i++) { const u = u0 + w * (i + (j % 2 ? 1 : 0.5)), v = j * G; if (u > u1 - 0.05) continue; m.flat(f, [P(u - 0.006, v - 0.035, 0.046), P(u + 0.006, v - 0.035, 0.046), P(u + 0.006, v + 0.004, 0.046), P(u - 0.006, v + 0.004, 0.046)], [0, n[0], n[1]], look); }
+}

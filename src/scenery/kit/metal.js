@@ -96,3 +96,14 @@ export function hoopGate(m, f, [a, p], [b, q], y, high = 1.15, look = of('concre
   for (const h of [0.08, 0.5, neck - 0.1]) bar(at(0, h), at(1, h), 0.016); for (const t of [0, 1]) bar(at(t, -0.05), at(t, neck + 0.05), 0.02);
   for (let i = 0; i < n; i++) { const c = (i + 0.5) / n, w = 0.32 / n, s = near ? 6 : 2, arc = (k) => at(c - w * Math.cos((k / s) * Math.PI), neck + (high - neck) * Math.sin((k / s) * Math.PI)); bar(at(c - w, 0.08), at(c - w, neck)); bar(at(c + w, 0.08), at(c + w, neck)); for (let k = 0; k < s; k++) bar(arc(k), arc(k + 1)); }
 }
+
+const PALEWOOD = of('boards', 0xa79c8b);
+// A wind screen along a terrace: timber posts under a flat handrail, and clear glass between them shown by its edges and two thin wires, as glass itself can't be seen through here (P1349, P1557). line: [u, o, floor] places; high: of the handrail.
+export function terraceRail(m, f, line, { high = 1.1, gap = 1.25, post = 0.09, look = PALEWOOD, wires = 2 } = {}) {
+  for (let i = 1; i < line.length; i++) {
+    const [g, L] = stretch(f, line[i - 1], line[i]), y0 = line[i - 1][2], y1 = line[i][2], Y = (u) => y0 + ((y1 - y0) * u) / L, n = Math.max(1, Math.round(L / gap));
+    m.mesh.bar(g.at(0, 0, y0 + high), g.at(L, 0, y1 + high), m.level > 1 ? 0.045 : 0.07, look, 4); if (m.level < 1) continue;
+    for (let j = i > 1 ? 1 : 0; j <= n; j += m.level > 1 ? 1 : 2) { const u = (L * j) / n; m.box(g, u - post / 2, u + post / 2, -post / 2, post / 2, Y(u) - 0.3, Y(u) + high, look, { back: true }); }
+    if (m.level > 1) for (let k = 1; k <= wires; k++) { const h = (high * k) / (wires + 1); m.mesh.bar(g.at(0, 0, y0 + h), g.at(L, 0, y1 + h), 0.008, of('render', 0xaeb2b2), 3); }
+  }
+}

@@ -484,3 +484,13 @@ export function pedestalTable(m, f, u, o, y, { long = 1.5, wide = 0.75, high = 0
   for (const s of [-1, 1]) { const U = u + s * long * 0.36; for (let i = 1; i < half.length; i++) { const [a, p] = half[i - 1], [b, q] = half[i], A = y + a * scale, B = y + b * scale; for (const w of [-1, 1]) m.flat(f, [[U + w * 0.025, o - p, A], [U + w * 0.025, o + p, A], [U + w * 0.025, o + q, B], [U + w * 0.025, o - q, B]], [w, 0, 0], look); for (const w of [-1, 1]) m.flat(f, [[U - 0.025, o + w * p, A], [U + 0.025, o + w * p, A], [U + 0.025, o + w * q, B], [U - 0.025, o + w * q, B]], [0, w, 0], look); } box(U - 0.04, U + 0.04, o - 0.34, o + 0.34, y, y + 0.05); }
   box(u - long * 0.36, u + long * 0.36, o - 0.02, o + 0.02, y + 0.22 * scale, y + 0.3 * scale);
 }
+
+// A big parasol of eight panels with a hanging edge, open: cloth one colour or two by turns; eave, peak: how high over y its edge and its top are; pole: its colour. The green one behind Raven's Cottage (P1348) and the white ones on the beach cafe's terrace (P1349).
+export function cantedParasol(m, f, u, o, y, { r = 1.5, eave = 2.1, peak = 2.65, cloth = [0xefeee9], pole = 0x8a6a45, turn = 0 } = {}) {
+  if (m.level < 1) return; const C = cloth.map((h) => of('render', h)), P = (i, q, h) => { const t = turn + (i * Math.PI) / 4; return [u + Math.cos(t) * q, o + Math.sin(t) * q, y + h]; }, top = [u, o, y + peak];
+  for (let i = 0; i < 8; i++) {
+    const t = turn + ((i + 0.5) * Math.PI) / 4, n = [Math.cos(t), Math.sin(t)], look = C[i % C.length]; m.flat(f, [P(i, r, eave), P(i + 1, r, eave), top], [n[0], n[1], 2], look); m.flat(f, [P(i, r, eave - 0.01), P(i + 1, r, eave - 0.01), [u, o, y + peak - 0.02]], [0, 0, -1], { ...look, color: look.color.map((v) => v * 0.72) });
+    if (m.level > 1) m.flat(f, [P(i, r, eave), P(i + 1, r, eave), P(i + 1, r + 0.015, eave - 0.15), P(i, r + 0.015, eave - 0.15)], [n[0], n[1], 0], look);
+  }
+  m.mesh.bar(f.at(u, o, y), f.at(u, o, y + peak + 0.06), 0.026, of('boards', pole), m.level > 2 ? 8 : 4);
+}
