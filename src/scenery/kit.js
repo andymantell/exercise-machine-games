@@ -70,7 +70,7 @@ export function window(m, f, o, { u0, u1, y0, y1, style = 'cross', frame = 0.065
       const mid = low + tall * vent; B(a, b, mid - w * 0.42, mid + w * 0.42, 0.058, -0.05);
       light(m, f, a, b, o - 0.005, low, mid - w * 0.42, paint, all, { bar: 0.03, grid, net }); light(m, f, a + 0.003, b - 0.003, o + 0.022, mid + w * 0.42 + 0.003, high - 0.003, paint, all, { bar: 0.045, net, grid: (own && style.head) || [1, 1], way: i === open ? LEAN(high, 0.25 + 0.3 * luck / 0.16) : same });
     } else { // a casement, hung at its outer side
-      const opens = n < 3 || i === 0 || i === n - 1, way = i === open && opens && wide < 0.8 ? (i ? SWING(b, 0.35 + luck * 2) : SWING(a, 0.35 + luck * 2)) : same;
+      const opens = n < 3 || i === 0 || i === n - 1, prop = own && style.prop?.[i], way = prop ? LEAN(high, prop) : i === open && opens && wide < 0.8 ? (i ? SWING(b, 0.35 + luck * 2) : SWING(a, 0.35 + luck * 2)) : same; // `prop`: { 5: 0.3 }, lights hung at their heads and propped open so far for each metre down (P354)
       light(m, f, a + (opens ? 0.003 : 0), b - (opens ? 0.003 : 0), opens ? o + 0.022 : o, low + (opens ? 0.003 : 0), high - (opens ? 0.003 : 0), paint, all, { bar: opens ? 0.048 : 0.03, grid, way, net });
     }
   }
@@ -263,15 +263,15 @@ export function rolltiles(m, f, { u0, u1, mid, ridge: top, o, y, wide = 0.33, co
   }
 }
 
-// Corrugated iron or plastic on one slope, from its head at o0, y0 to its foot at o1, y1: waves of `pitch` close to, in sheets of ten waves whose tones differ and whose sides lap; a flat painted slope from further off.
-export function corrugated(m, f, { u0, u1, o0, y0, o1, y1 }, look, { pitch = 0.076, deep = 0.018, seed = 1, vary = 0.16, under = { layer: LAYER.concrete, color: lin(0x3f3d39) } } = {}) {
+// Corrugated iron or plastic on one slope, from its head at o0, y0 to its foot at o1, y1: waves of `pitch` close to, in sheets of ten waves whose tones differ and whose sides lap; a flat painted slope from further off. grown: { color, from, all }, lichen that thickens from the share `from` of the slope down to its foot, with `all` of it scattered over the rest (P354).
+export function corrugated(m, f, { u0, u1, o0, y0, o1, y1 }, look, { pitch = 0.076, deep = 0.018, seed = 1, vary = 0.16, grown = null, under = { layer: LAYER.concrete, color: lin(0x3f3d39) } } = {}) {
   const long = Math.hypot(o1 - o0, y1 - y0), s = Math.sign(o1 - o0), up = [((y0 - y1) / long) * s, Math.abs(o1 - o0) / long], out = [0, up[0], up[1]], P = (u, t, h) => [u, o0 + (o1 - o0) * t + up[0] * h, y0 + (y1 - y0) * t + up[1] * h], foot = [0, s, -0.2];
   if (m.level > 0.5) m.flat(f, [P(u0, 0, -0.012), P(u1, 0, -0.012), P(u1, 1, -0.012), P(u0, 1, -0.012)], [-out[0], -out[1], -out[2]], under);
-  if (m.level < 3) { m.flat(f, [P(u0, 0, deep), P(u1, 0, deep), P(u1, 1, deep), P(u0, 1, deep)], out, { ...look, whole: true }); if (m.level > 0.5) m.flat(f, [P(u0, 1, deep), P(u1, 1, deep), P(u1, 1, -0.012), P(u0, 1, -0.012)], foot, look); return; }
-  const n = Math.max(1, Math.round((u1 - u0) / pitch)), w = (u1 - u0) / n, S = 4, skin = { layer: LAYER.concrete };
+  if (m.level < 3) { for (const [a, b] of grown ? [[0, grown.from], [grown.from, 1]] : [[0, 1]]) m.flat(f, [P(u0, a, deep), P(u1, a, deep), P(u1, b, deep), P(u0, b, deep)], out, { ...look, ...(a && { color: look.color.map((v, q) => v * 0.55 + grown.color[q] * 0.45) }), whole: true }); if (m.level > 0.5) m.flat(f, [P(u0, 1, deep), P(u1, 1, deep), P(u1, 1, -0.012), P(u0, 1, -0.012)], foot, look); return; }
+  const n = Math.max(1, Math.round((u1 - u0) / pitch)), w = (u1 - u0) / n, S = 4, R = grown ? 9 : 1, skin = { layer: LAYER.concrete };
   for (let i = 0; i < n; i++) {
     const c = Math.floor(i / 10) + seed * 13.7, tone = 1 - vary / 2 + vary * chance(c), lap = i % 10 === 0 ? 0.003 : 0, paint = { ...skin, color: look.color.map((v) => Math.min(255, v * tone * (0.96 + 0.08 * chance(i + c)))) }, slip = 1 + (chance(c + 3) - 0.5) * (0.04 / long);
-    for (let k = 0; k < S; k++) { const h = (q) => (deep / 2) * (1 - Math.cos((q / S) * 6.2832)) + lap, a = u0 + (i + k / S) * w, b = u0 + (i + (k + 1) / S) * w; m.flat(f, [P(a, 0, h(k)), P(b, 0, h(k + 1)), P(b, slip, h(k + 1)), P(a, slip, h(k))], out, paint); m.flat(f, [P(a, slip, h(k)), P(b, slip, h(k + 1)), P(b, slip, h(k + 1) - 0.006), P(a, slip, h(k) - 0.006)], foot, { ...paint, color: paint.color.map((v) => v * 0.55) }); }
+    for (let k = 0; k < S; k++) { const h = (q) => (deep / 2) * (1 - Math.cos((q / S) * 6.2832)) + lap, a = u0 + (i + k / S) * w, b = u0 + (i + (k + 1) / S) * w; for (let r = 0; r < R; r++) { const p = (slip * r) / R, q = (slip * (r + 1)) / R, t = (r + 0.5) / R, much = grown && Math.min(0.9, Math.max(0, (t - grown.from) / (1 - grown.from)) * (0.35 + 1.1 * chance(Math.floor(i / 3) * 3.1 + r * 7.7 + seed)) + (chance(i * 1.9 + r * 5.3) < grown.all ? 0.45 * chance(i + r * 2.1) : 0)); m.flat(f, [P(a, p, h(k)), P(b, p, h(k + 1)), P(b, q, h(k + 1)), P(a, q, h(k))], out, much ? { ...paint, color: paint.color.map((v, c) => v + (grown.color[c] - v) * much) } : paint); } m.flat(f, [P(a, slip, h(k)), P(b, slip, h(k + 1)), P(b, slip, h(k + 1) - 0.006), P(a, slip, h(k) - 0.006)], foot, { ...paint, color: paint.color.map((v) => v * 0.55) }); }
   }
 }
 

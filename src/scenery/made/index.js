@@ -37,6 +37,8 @@ import { LOWER_GANILLY } from './lowerganilly.js';
 import { SOLEIL_DOR } from './soleildor.js';
 import { MOONROCK } from './moonrock.js';
 import { BRYHER_POST } from './bryherpost.js';
+import { VINE_CAFE } from './vinecafe.js';
+import { VINE_LANE } from './vinelane.js';
 import { MOONROCK_HOUSES } from './moonrockhouses.js';
 import { SOLEIL_BEACH } from './soleilbeach.js';
 import { ALTAMIRA } from './altamira.js';
@@ -288,6 +290,8 @@ export const MADE = {
   ...LOWER_GANILLY,
   ...MOONROCK,
   ...BRYHER_POST,
+  ...VINE_CAFE,
+  ...VINE_LANE,
   ...MOONROCK_HOUSES,
   ...LEUMEAH,
   ...SANTAMANA,

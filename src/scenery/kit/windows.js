@@ -302,3 +302,10 @@ export const panelled = (m, f, holes, o = 0) => { for (const h of holes) if (h.f
 
 // A wide sash window between two narrow ones in one white frame, one pane to each half (P1070); side: what share of its width each narrow one has.
 export const threeSash = (u0, u1, y0, y1, { side = 0.22, ...more } = {}) => boxSash(u0, u1, y0, y1, 1, { frame: 0.075, ...more, style: { split: [side, 1 - side], grid: [1, 2], ...more.style } });
+
+// A doorway standing open, for a hole made with `style: null` and the same h: its frame, the dark room behind, and, with `half`, the lower leaf of a stable door shut across it up to that height (P354).
+export function openDoorway(m, f, o, { u0, u1, y0, y1 }, { frame, leaf = frame, half = null, wide = 0.1, room = of('render', 0x17181a) }) {
+  m.flat(f, [[u0, o - 0.1, y0], [u1, o - 0.1, y0], [u1, o - 0.1, y1], [u0, o - 0.1, y1]], [0, 1, 0], room); if (m.level < 1) return; const B = (a, b, p, q, c, d, l) => m.box(f, a, b, o + p, o + q, c, d, l, { under: true, back: true });
+  B(u0, u0 + wide, -0.1, 0.04, y0, y1, frame); B(u1 - wide, u1, -0.1, 0.04, y0, y1, frame); B(u0 + wide, u1 - wide, -0.1, 0.04, y1 - wide, y1, frame);
+  if (half) { const n = m.level > 2 ? 7 : 1, a = u0 + wide, w = (u1 - u0 - 2 * wide) / n; for (let i = 0; i < n; i++) B(a + w * i + 0.002, a + w * (i + 1) - 0.002, -0.07, -0.035, y0 + 0.03, half, leaf); B(a, u1 - wide, -0.075, -0.02, half - 0.05, half, leaf); }
+}

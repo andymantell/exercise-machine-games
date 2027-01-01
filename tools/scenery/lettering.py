@@ -56,6 +56,8 @@ SIGNS = {
     "sorry": ("Sorry", "architects-daughter", 400, 1.0, 0.0, 0, 0.05),
     "closed": ("CLOSED", "cabin", 700, 1.0, 0.02, 0, 0.03),
     "chalk gallery": ("Gallery", "architects-daughter", 400, 1.05, 0.02, 0.1, 0),
+    "chalk vine": ("Vine", "architects-daughter", 400, 0.8, 0.02, 0.1, 0),  # the Vine Café's board by the lane (P354)
+    "chalk cafe": ("Café", "architects-daughter", 400, 0.8, 0.02, 0.1, 0),
     "chalk open": ("OPEN", "architects-daughter", 400, 1.05, 0.08, 0.1, 0),
     "carnwethers": ("Carnwethers", "gelasio", 400, 1.0, 0.05, 0, 0.01),  # a slate by the front door, two lines (P1509)
     "carnwethers house": ("House", "gelasio", 400, 1.0, 0.05, 0, 0.01),
