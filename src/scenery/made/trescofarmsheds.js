@@ -61,6 +61,7 @@ function white(m) {
 const BIG = turn(-948.4, -4946.6, -40.42), SLATY = of('sheet', 0x54575b), SLATIER = of('sheet', 0x4d5054), CLEAR = [0.9, 5.8, 10.6, 12.5, 17.6, 19.4, 24.5, 29.4];
 function big(m) {
   const f = BIG(), rows = [[2.2, 4.8], [7.0, 8.5]]; sheetShed(m, f, { u0: -0.8, u1: 33.45, ridge: [7.76, 12.69 + LOW], back: { o: -1.25, eave: [-1.6, 9.74 + LOW] }, front: { o: 17.1, eave: [17.45, 9.6 + LOW] }, foot: 3.0, sheet: { front: SLATIER, back: SLATY }, lengths: [0.3, 0.62], waves: { pitch: 0.18, deep: 0.04, vary: 0.14, hollow: 0.25 }, light: CREAM, lights: [...strips(-1, CLEAR, rows), ...strips(1, CLEAR, rows)], ridgeLook: of('sheet', 0x777a7c), verge: BARGE, over: 0.24, walls: { back: GREYED, front: SHADED, left: BLACKENED, right: SHADED }, seed: 41 });
+  for (const [u, way] of [[-0.8, -1], [33.45, 1]]) { const { g, s } = outward(f, u, way); barges(m, g, s, [7.76, 12.69], [[-1.6, 9.74], [17.45, 9.6]], BARGE, 0.3); }
   if (m.level < 1) return; const r = f.back(0, 0), pale = of('sheet', 0xa9adb0), dull = of('sheet', 0x8d9194);
   railDoor(m, r, { u0: -10.2, u1: -4.0, y0: 5.75, y1: 9.15, o: 1.25, leaves: 2, way: 1, look: pale, trim: gloss(0xbcc0c2, 'grey', 90), seed: 43 });
   railDoor(m, r, { u0: -26.4, u1: -21.0, y0: 5.5, y1: 9.1, o: 1.25, leaves: 2, way: -1, look: dull, seed: 47 });
@@ -106,4 +107,4 @@ function slope(m) {
   if (m.level > 0.5) { sheetedHeap(m, f, -1.9, 2.3, Y - 0.3, { l: 1.5, w: 1, high: 0.7, look: of('render', 0xd9dad6), seed: 5 }); sheetedHeap(m, f, -5.2, 2.2, Y - 0.7, { l: 1.9, w: 1.1, high: 0.8, look: of('render', 0x6f7d86), seed: 7 }); }
 }
 
-export const TRESCO_FARM_SHEDS = { 232632555: built(twin, yard), 232630667: built(grey), 232630668: built(white), 232630669: built(big, pond), 232632186: built(low), 1301801526: built(plain, slope) };
+export const TRESCO_FARM_SHEDS = { 232632555: built(twin, yard), 232630667: built(grey), 232630668: built(white), 232630669: built(big), 232632186: built(low, pond), 1301801526: built(plain, slope) };
