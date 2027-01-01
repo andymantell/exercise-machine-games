@@ -14,6 +14,7 @@ What there is and what it is for. Every setting with what it is when left out: [
 | `porches.js` | porches, balconies, garden rooms, flat-roofed rooms, sheds |
 | `yardwalls.js` | garden walls, dry walls, boulders, banks, fences, gates, screens |
 | `metal.js`, `ground.js`, `fittings.js` | railings and steps; flags, slabs and brick; aerials, dishes, lamps, wires, gutters, signs, name slates, meters |
+| `churchyard.js` | gravestones with eleven and more heads, crosses on steps, broken crosses, kerbs round graves, posts with chains, a hung bell |
 | `furniture.js`, `planting.js` | chairs, tables, parasols, barbecues, airers, wheels; the plants of a place, palms and other plants drawn by themselves |
 | `quayside.js` | pallets, lobster pots, steel tanks |
 | `lettering.js` | the words on signs |
@@ -67,4 +68,4 @@ Which light is ajar, which door colour or pot: by the place, so it is always the
 
 `segment` in `src/scenery/kit.js` turns a square hole into one with a curved head, `carriageLamp` hangs a lantern, `timber` is bare or oiled wood whose grain follows the piece; `shiplap`'s `vary` lets one board differ from the next. Furniture for their gardens: `dining`, `teaset`, `deckchair`, `seat`, `bench` (the same in oiled brown, its back boarded across), `redbench` in `src/scenery/garden.js`; `hydrangea`, `cabbage` (an old forked cabbage palm) and `mophead` (a young one, a single mop), `crown` (a palm's head alone, for a trunk made by hand), `clipped` (the clipped head of a small tree, its stems made by hand), `palehydrangea`, `euryops` (a bush under yellow daisies), `whiteagapanthus`, `leafy` (a bright small shrub), `petunias` and `darkpetunias` (flowers to lay over one), `straps` (agapanthus in leaf) and `alyssum` grow there too; `spindle`, `russet`, `daisies` and `stonecrop` are small leaves or flowers to lay over a `bush` at the same place; `picnic` (a picnic table) and `armchair` (dark folding slats, high back), `darkcrown` (an old palm's head; `shadecrown` is one deep in its shade), `plume` (its brown flower heads), `euonymus`, `rosemary` and `hebe` (close clipped shrubs) are from P1412 and P1402. `clippedHedge` takes `coat`, the share of its leaves, for a big one. Where the survey runs the ground up between close houses, sink it with a ring in `feet.js`; where a yard is paved, add a path of kind 2 so no grass grows in it.
 
-Not in the kit yet: shop fronts, garden gates (one of pales in `stmarys.js`, one of slats in `seaspray.js`, one of iron in `bellrock.js`), stone lintels with a cut face.
+Not in the kit yet: shop fronts, garden gates other than `palingGate` in kit/yardwalls.js (one in `stmarys.js`, one of slats in `seaspray.js`, one of iron in `bellrock.js`), stone lintels with a cut face.

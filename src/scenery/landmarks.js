@@ -2,10 +2,12 @@
 // shapes from photographs; docs/scenery.md says what is published, measured or judged by eye.
 // Heights are metres above mean sea level. A turned frame `a` has u = x cos a + z sin a, v = -x sin a + z cos a.
 import { Maker } from './parts.js';
+import { starCastle as MADE_STAR } from './made/starcastle.js';
 import { stAgnesChurch as MADE_CHURCH } from './made/stagneschurch.js';
 import { stMartinsChurch as MADE_MARTINS } from './made/stmartinschurch.js';
 import { methodistChurch as MADE_CHAPEL } from './made/methodistchurch.js';
 import { allSaints as MADE_ALL_SAINTS } from './made/allsaints.js';
+import { oldTownChurch as MADE_OLD_TOWN_CHURCH } from './made/oldtownchurch.js';
 import { stAgnesLighthouse as MADE_LIGHT } from './made/agneslight.js';
 import * as DAYMARK from './made/daymark.js';
 import { postBoxLane } from './made/oldtownstreet.js';
@@ -176,27 +178,6 @@ function peninnis(m) { // 1911; an iron frame with the white tank high in it
 
 // ---- Castles and towers --------------------------------------------------------------------------------------------
 
-function starCastle(m) { // 1593: the house, its eight-pointed curtain wall, and the four guardrooms on the points
-  const a = 0.314, U = -276.3, V = -585.2, c = Math.cos(a), s = Math.sin(a), P = (r, t, y) => { const u = U + r * Math.cos(t), v = V + r * Math.sin(t); return [u * c - v * s, y, u * s + v * c]; };
-  const ring = Array.from({ length: 16 }, (_, i) => [i % 2 ? 16.3 : 20.6, (i * Math.PI) / 8]), walk = 39.2, top = 40.4;
-  ring.forEach(([r, t], i) => {
-    const [k, e] = ring[(i + 1) % 16], p = P(r + 0.5, t, 33), q = P(k + 0.5, e, 33), len = Math.hypot(q[0] - p[0], q[2] - p[2]);
-    m.quadWall(q, p, P(r, t, top), P(k, e, top), len, 33, GRANITE);
-    m.quadWall(P(r - 0.7, t, walk), P(k - 0.7, e, walk), P(k - 0.7, e, top), P(r - 0.7, t, top), len, walk, GRANITE);
-    m.poly([P(r, t, top), P(r - 0.7, t, top), P(k - 0.7, e, top), P(k, e, top)], DRESSED);
-    m.poly([P(0, 0, walk), P(k - 0.7, e, walk), P(r - 0.7, t, walk)], GRANITE);
-  });
-  const house = { a, foot: 36, eave: 43.2, wall: 'grey', cover: 'scantle', open: 1, roof: 2 };
-  hall(m, { ...house, u: [-282.4, -275.7], v: [-591.6, -578.4], ridge: 46.6, turn: 1, stacks: [[-279, -588.3, 47.9], [-279, -581.6, 47.9]] });
-  hall(m, { ...house, u: [-275.7, -269], v: [-591.6, -578.4], ridge: 46.6, turn: 1, stacks: [[-272.4, -588.3, 47.9], [-272.4, -581.6, 47.9]] });
-  for (const u of [-282.8, -268.6]) for (const v of [-588.3, -581.7]) hall(m, { ...house, u: [u - 1.4, u + 1.4], v: [v - 1.9, v + 1.9], ridge: 44.6 });
-  for (const [u, v] of [[16.8, 0], [-16.8, 0], [0, 16.8], [0, -16.8]]) hall(m, { a, u: [U + u - 2.4, U + u + 2.4], v: [V + v - 2.4, V + v + 2.4], foot: 39, eave: 41, ridge: 42.8, roof: 2 });
-  const gx = -65, gz = -651.5, look = { x: gx, z: gz, a }; // the gateway on the town side, its bell in an arch above
-  m.box({ ...look, l: 2.6, w: 3.4, y0: 33.5, y1: 41.6, ...DRESSED });
-  hall(m, { a, u: [gx * c + gz * s - 1.5, gx * c + gz * s + 1.5], v: [-gx * s + gz * c - 1.9, -gx * s + gz * c + 1.9], foot: 41.5, eave: 41.7, ridge: 42.6, roof: 2 });
-  bellcote(m, a, gx * c + gz * s, -gx * s + gz * c - 3.4, 40, 44, 1.7);
-}
-
 // The Old Blockhouse, 1548-52: a gun platform on a crag, its far wall and the room built against it still standing. The plan is
 // Historic England's (list entry 1013662) fitted to the LiDAR: platform 21 m up, thick walls broken down on the sea's sides.
 function oldBlockhouse(m) {
@@ -321,12 +302,11 @@ function allSaints(m) { // Bryher, from far off; closer to it is made/allsaints.
   hall(m, { ...c, u: [-2440.83, -2435.57], v: [-4712.29, -4707.02], eave: 11.54, ridge: 14.26, roof: 2, open: 0 });
   hall(m, { ...c, u: [-2438.65, -2436.12], v: [-4719.59, -4712.29], eave: 6.74, ridge: 8.22, roof: 3, turn: 1 });
 }
-function oldChurch(m) { // Old Town, what is left of the medieval church
-  const a = -0.206, c = { a, foot: 7.6 };
-  hall(m, { ...c, u: [1090.5, 1100.9], v: [180.6, 189], eave: 12.5, ridge: 15.4, open: 4 });
-  hall(m, { ...c, u: [1096.4, 1100.2], v: [177.6, 180.8], eave: 10.5, ridge: 12, turn: 1 });
-  block(m, a, [1090.4, 1091.6], [183.6, 186], 13, 17.2, GRANITE);
-  battlements(m, a, [1090.4, 1091.6], [183.6, 186], 17.2, GRANITE, { high: 0.45, wide: 0.5 });
+function oldChurch(m) { // Old Town, what is left of the medieval church: as made/oldtownchurch.js has it
+  const a = -0.1896, c = { a, foot: 7.6 };
+  hall(m, { ...c, u: [1093.92, 1103.77], v: [162.64, 170.9], eave: 11.6, ridge: 14.95 });
+  hall(m, { ...c, u: [1099.82, 1103.32], v: [159.54, 162.74], eave: 10.02, ridge: 11.55, turn: 1 });
+  block(m, a, [1093.97, 1094.87], [165.94, 168.29], 13, 16.12, GRANITE); for (const v of [[167.44, 168.29], [165.94, 166.79]]) block(m, a, [1093.97, 1094.87], v, 16, 17.15, GRANITE);
 }
 
 // ---- Tresco Abbey --------------------------------------------------------------------------------------------------
@@ -386,7 +366,7 @@ export const LANDMARKS = [
   { name: 'Round Island Lighthouse', from: 1887, at: [183, -7718], make: roundIsland },
   { name: 'St Agnes Lighthouse', from: 1680, at: [-1980, 1798], make: stAgnesLight, near: MADE_LIGHT },
   { name: 'Peninnis Lighthouse', from: 1911, at: [1106, 628], make: peninnis },
-  { name: 'Star Castle', from: 1593, at: [-76, -643], make: starCastle },
+  { name: 'Star Castle', from: 1593, at: [-81, -642], make: (m) => MADE_STAR(m, 0.5, null, Maker), near: MADE_STAR },
   { name: 'Old Blockhouse', from: 1552, at: [-266, -5466], make: oldBlockhouse },
   { name: "Cromwell's Castle", from: 1652, at: [-1817, -5968], make: cromwellsCastle },
   { name: 'Garrison Tower', from: 0, at: [-198, -334], make: (m) => plainTower(m, { x: -198.4, z: -334.1, r: 2.65, foot: 40, top: 50.4, merlons: 9, windows: [[1, 47.4, 0.6, 0.8], [3.6, 47.4, 0.6, 0.8], [5.2, 43.8, 0.6, 0.8]] }) },
@@ -399,7 +379,7 @@ export const LANDMARKS = [
   { name: 'St Agnes Church', from: 0, at: [-2259, 1705], make: stAgnesChurch, near: MADE_CHURCH },
   { name: "St Nicholas's Church, Tresco", from: 1879, at: [-780, -5415], make: stNicholas },
   { name: "All Saints' Church, Bryher", from: 0, at: [-2008, -4909], make: allSaints, near: MADE_ALL_SAINTS },
-  { name: 'Old Town Church', from: 0, at: [1110, -44], make: oldChurch },
+  { name: 'Old Town Church', from: 0, at: [1110, -44], make: oldChurch, near: MADE_OLD_TOWN_CHURCH },
   { name: 'Tresco Abbey', from: 1834, at: [-475, -4282], make: trescoAbbey },
   { name: 'Wall and post box, Old Town', from: 0, at: [1422.5, -247.5], make: (m) => postBoxLane(m, 0.5, null, Maker), near: postBoxLane },
   { name: 'Halangy Down transmitter', from: 1969, at: [1156, -2479], make: halangyMast },

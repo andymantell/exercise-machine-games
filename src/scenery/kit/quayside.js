@@ -1,6 +1,8 @@
 // What lies and stands on a working quay or in a farmyard: pallets, lobster pots, tanks.
 import { chance, timber } from '../kit.js';
-import { of } from './basics.js';
+import { gigLines, stations } from '../../boats/gigs/lines.js';
+import LETTERS from '../made/letters.gen.js';
+import { gloss, of } from './basics.js';
 
 const WOOD = [0xa58a62, 0x947a56, 0xb39a72], BLUE = [0x24508c, 0x1f4680, 0x2c5a98];
 // Pallets stacked `high` deep, their long side along u: u, o the middle of the stack, y its foot. paints: hex colours, one picked for each
@@ -32,4 +34,31 @@ export function creels(m, f, u, o, y, { n = [4, 2, 3], wide = 0.5, long = 0.68, 
 export function steelTank(m, f, u0, u1, o0, o1, y0, y1, look = of('render', 0xa3adb2)) {
   if (m.level < 1) return; const w = 0.02, inn = { back: true }; for (const r of [[u0, u1, o0, o0 + w], [u0, u1, o1 - w, o1], [u0, u0 + w, o0, o1], [u1 - w, u1, o0, o1]]) m.box(f, ...r, y0, y1, look, inn);
   for (const r of [[u0 - 0.02, u1 + 0.02, o0 - 0.03, o0 + 0.03], [u0 - 0.02, u1 + 0.02, o1 - 0.03, o1 + 0.03], [u0 - 0.03, u0 + 0.03, o0, o1], [u1 - 0.03, u1 + 0.03, o0, o1]]) m.box(f, ...r, y1 - 0.03, y1 + 0.01, look, { back: true, under: true }); m.box(f, u0, u1, o0, o1, y0, y0 + (y1 - y0) * 0.35, of('concrete', 0x59625c));
+}
+
+const INWALE = of('boards', 0xb08d5e), INSIDE = of('boards', 0xc9b48c), CHOCK = of('boards', 0x6b5a48), TYRE = of('render', 0x26262a);
+// A pilot gig drawn up ashore, to the lines of the gigs that race (boats/gigs/lines.js): her sternpost at `stern` and her stem at `bow`, each [x, z, height of the keel]. hull, band: her paint below and on the top plank; name: of her
+// letters (kit/lettering.js) on both bows, `high` tall. She sits on a small trolley. cover: the colour of a cloth over her, instead of her thwarts.
+export function drawnGig(m, stern, bow, { beam = 1.5, hull = 0x2a74cc, band = 0xf1f1ee, name = null, high = 0.2, from = 0.9, letters = 0xf2f2ec, cover = null } = {}) {
+  const dx = bow[0] - stern[0], dz = bow[1] - stern[1], run = Math.hypot(dx, dz), L = Math.hypot(run, bow[2] - stern[2]), F = [dx / L, (bow[2] - stern[2]) / L, dz / L], S = [dz / run, 0, -dx / run], U = [F[1] * S[2] - F[2] * S[1], F[2] * S[0] - F[0] * S[2], F[0] * S[1] - F[1] * S[0]].map((v, i, w) => (w[1] < 0 ? -v : v));
+  const lines = gigLines({ length: L, beam, draught: 0.3 }), at = (x, y, z) => [0, 1, 2].map((i) => [stern[0], stern[2], stern[1]][i] + S[i] * x + U[i] * y + F[i] * (z + L / 2)), near = m.level > 2, n = near ? 30 : m.level > 1 ? 16 : 8, rows = near ? 13 : m.level > 1 ? 6 : 3, p = [], q = [];
+  const face = (pts, out, look) => { const [a, b, c] = pts, e = b.map((v, i) => v - a[i]), h = c.map((v, i) => v - a[i]), k = [e[1] * h[2] - e[2] * h[1], e[2] * h[0] - e[0] * h[2], e[0] * h[1] - e[1] * h[0]], o = [0, 1, 2].map((i) => S[i] * out[0] + U[i] * out[1] + F[i] * out[2]); m.mesh.poly(k[0] * o[0] + k[1] * o[1] + k[2] * o[2] < 0 ? pts.slice().reverse() : pts, look); };
+  const PAINT = gloss(hull), BAND = gloss(band), on = (s, t, v, d = 0) => { lines.P(t, v, p); if (d) lines.N(t, v, q); return at(s * (p[0] + (d ? q[0] * d : 0)), p[1] + (d ? q[1] * d : 0), p[2] + (d ? q[2] * d : 0)); };
+  for (const s of [1, -1]) for (let i = 0; i < n; i++) for (let k = 0; k < rows; k++) { const a = i / n, b = (i + 1) / n, c = k / rows, e = (k + 1) / rows, lap = near && k ? 0.009 : 0, look = k === rows - 1 && m.level > 1 ? BAND : PAINT; lines.N((a + b) / 2, (c + e) / 2, q); const out = [s * q[0], q[1], q[2]]; face([on(s, a, c, lap), on(s, b, c, lap), on(s, b, e), on(s, a, e)], out, look); }
+  const end = [1, 0.75, 0.5, 0.25, 0].map((v) => on(1, 0, v)), far = [0, 0.25, 0.5, 0.75, 1].map((v) => on(-1, 0, v)); face([...end, ...far], [0, 0, -1], PAINT); // the transom
+  if (cover !== null || m.level < 2) { const look = of('render', cover ?? hull), N = Math.min(n, 16), top = (s, t) => { lines.P(t, 1, p); return at(s * (p[0] + 0.02), p[1] + 0.015, p[2]); }, mid = (t) => { lines.P(t, 1, p); return at(0, p[1] + (cover === null ? 0 : 0.14 * Math.sin(Math.PI * Math.min(1, t * 1.02)) + 0.03), p[2]); }; for (let i = 0; i < N; i++) for (const s of [1, -1]) face([top(s, i / N), top(s, (i + 1) / N), mid((i + 1) / N), mid(i / N)], [0, 1, 0], look); } else {
+    for (const s of [1, -1]) for (let i = 0; i < n; i++) { const a = i / n, b = (i + 1) / n; for (let k = 0; k < 4; k++) { const c = 0.12 + k * 0.22, e = c + 0.22; lines.N((a + b) / 2, c + 0.11, q); face([on(s, a, c, -0.025), on(s, b, c, -0.025), on(s, b, e, -0.025), on(s, a, e, -0.025)], [-s * q[0], -q[1], -q[2]], INSIDE); } face([on(s, a, 1, 0.02), on(s, b, 1, 0.02), on(s, b, 1, -0.05), on(s, a, 1, -0.05)], [0, 1, 0], i % 1 ? INWALE : BAND); }
+    const plank = (z, y, d, look = INWALE) => { const h = lines.halfAt(z, y) - 0.02, c = [[-h, y, z - d], [h, y, z - d], [h, y, z + d], [-h, y, z + d]]; face(c.map((v) => at(...v)), [0, 1, 0], look); face([[-h, y, z - d], [h, y, z - d], [h, y - 0.03, z - d], [-h, y - 0.03, z - d]].map((v) => at(...v)), [0, 0, -1], look); face([[-h, y, z + d], [h, y, z + d], [h, y - 0.03, z + d], [-h, y - 0.03, z + d]].map((v) => at(...v)), [0, 0, 1], look); };
+    const { bowThwart, seats, cox } = stations(L); for (const z of [bowThwart, ...seats, cox]) plank(z, 0.5, 0.1); for (let z = -3.9; z < 3.6; z += 0.5) plank(z + 0.25, 0.2, 0.25, INSIDE); // thwarts and bottom boards
+  }
+  if (name && m.level > 1) { const [w, t] = LETTERS[name], k = high / 1000, LET = gloss(letters); for (const s of [1, -1]) for (let i = 0; i < t.length; i += 6) { const pts = [0, 2, 4].map((j) => { const along = t[i + j] * k, y = t[i + j + 1] * k, b = from - (s > 0 ? along : w * k - along) / L, v0 = lines.sAt(b, lines.sheer(b) * 0.92 - 0.085 - high); return on(s, b, v0 + (lines.sAt(b, lines.sheer(b) * 0.92 - 0.085) - v0) * (y / high), 0.016); }); lines.N(from, 0.7, q); face(pts, [s * q[0], q[1], q[2]], LET); } }
+  if (m.level > 1) { for (const z of [-L * 0.22, L * 0.2]) for (const s of [1, -1]) m.mesh.bar(at(s * 0.06, 0.02, z), at(s * 0.52, -0.02, z), 0.05, CHOCK, 5); const a = at(-0.72, 0.02, 0), b = at(0.72, 0.02, 0); m.mesh.bar(a, b, 0.03, CHOCK, 6); for (const s of [1, -1]) m.mesh.bar(at(s * 0.66, 0.06, 0), at(s * 0.82, 0.06, 0), 0.19, TYRE, near ? 16 : 8); }
+}
+
+const ALLOY = of('concrete', 0xc9c4b8), WIRE = of('concrete', 0x8b8a86);
+// A dinghy's bare mast of `high` metres from its foot [x, y, z], leaning (dx, dz) at its head, with a wire to each of `stays` ([x, y, z]) from near the top; boom: a place its boom reaches to.
+export function bareMast(m, foot, high, { lean = [0, 0], stays = [], boom = null, r = 0.034, look = ALLOY } = {}) {
+  if (m.level < 1) return; const P = (k) => [foot[0] + lean[0] * k, foot[1] + high * k, foot[2] + lean[1] * k], near = m.level > 2; m.mesh.bar(P(0), P(1), m.level > 1 ? r : r * 1.6, look, near ? 9 : 4); if (m.level < 2) return;
+  for (const s of stays) m.mesh.bar(P(0.82), s, near ? 0.004 : 0.008, WIRE, 3); if (boom) m.mesh.bar(P(0.16), boom, r * 0.8, look, near ? 7 : 4);
+  if (near) { const q = P(0.985); m.mesh.bar([q[0] - 0.06, q[1], q[2]], [q[0] + 0.06, q[1], q[2]], 0.012, WIRE, 4); }
 }
