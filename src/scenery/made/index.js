@@ -7,6 +7,8 @@ import { TREGARTHENS_COTTAGE } from './tregarthenscottage.js';
 import { TREGARTHENS_HOTEL } from './tregarthenshotel.js';
 import { HARRYS_LOOKOUT } from './harryslookout.js';
 import { GREY_ABOVE, THE_WHITE_HOUSE } from './thewhitehouse.js';
+import { SLATE_GABLE } from './slategable.js';
+import { BANK_HOUSES } from './bankhouses.js';
 import { NEWMAN_HOUSE, NEWMAN_SHED, NEWMAN_YARD } from './newmanhouse.js';
 import { ABALONE } from './abalone.js';
 import { NAUTILUS } from './nautilus.js';
@@ -17,6 +19,7 @@ import { LOWER_TOWN_FARM } from './lowertownfarm.js';
 import { GARABEARA } from './garabeara.js';
 import { PERIGLIS_COTTAGE } from './perigliscottage.js';
 import { BUZZA_LANE_HOUSE } from './buzzalanehouse.js';
+import { BUZZA_BALCONIES } from './buzzabalconies.js';
 import { BULBSHOP } from './bulbshop.js';
 import { NETTED_BARN } from './nettedbarn.js';
 import { BEHINDRUINBEACH } from './behindruinbeach.js';
@@ -59,6 +62,7 @@ import { BLOCKHOUSE_COTTAGES } from './blockhousecottages.js';
 import { BEHIND_CHURCH } from './behindchurch.js';
 import { PORTHMELLON_SLOPE } from './porthmellonslope.js';
 import { JACKSONS_HILL } from './jacksonshill.js';
+import { PORTHMELLON_HILL } from './porthmellonhill.js';
 import { BY_HOSPITAL } from './byhospital.js';
 import { MARYS_HOSPITAL } from './maryshospital.js';
 import { ABBEY_FARM } from './abbeyfarm.js';
@@ -71,6 +75,8 @@ import { AGNES_LOWER_TOWN } from './agneslowertown.js';
 import { AGNES_MIDDLE_TOWN } from './agnesmiddletown.js';
 import { AGNES_PARSONAGE } from './agnesparsonage.js';
 import { AGNES_SCHOOL } from './agnesschool.js';
+import { AGNES_PHONE_BOX_STORES } from './agnesphoneboxstores.js';
+import { AGNES_LIGHT_SHEDS } from './agneslightsheds.js';
 import { GARRISON_GATE } from './garrisongate.js';
 import { GATEHOUSE_COTTAGE } from './gatehousecottage.js';
 import { GARRISON_HOUSES } from './garrisonhouses.js';
@@ -87,6 +93,7 @@ import { STRAND_ROW } from './strandrow.js';
 import { RIVIERA_HOUSE } from './riviera.js';
 import { SHEARWATER } from './shearwater.js';
 import { CHURCH_TERRACE } from './churchterrace.js';
+import { DORMER_ROW } from './dormerrow.js';
 import { MINCARLO } from './mincarlo.js';
 import { CARN_THOMAS } from './carnthomas.js';
 import { HELL_BAY } from './hellbay.js';
@@ -105,6 +112,7 @@ import { BRYHER_VERONICA } from './bryherveronica.js';
 import { BRYHER_POST } from './bryherpost.js';
 import { VINE_CAFE } from './vinecafe.js';
 import { VINE_LANE } from './vinelane.js';
+import { VINE_HOUSES } from './vinehouses.js';
 import { BRYHER_SHORE } from './bryhershore.js';
 import { BRYHER_TOWN_HILL } from './bryhertownhill.js';
 import { MOONROCK_HOUSES } from './moonrockhouses.js';
@@ -218,6 +226,8 @@ import { SEASPRAY_TRESCO } from './seaspraytresco.js';
 import { NEW_GRIMSBY_SHEDS } from './newgrimsbysheds.js';
 import { BOAT_SHED_NEW_GRIMSBY } from './boatshednewgrimsby.js';
 import { STONE_HOUSE_NEW_GRIMSBY } from './stonehousenewgrimsby.js';
+import { DOLPHIN_ROW } from './dolphinrow.js';
+import { WHITE_BY_BAY_HOUSE } from './whitebybayhouse.js';
 import { WHITE_TERRACE_NEW_GRIMSBY } from './whiteterracenewgrimsby.js';
 import { IVY_ROSE } from './ivyrose.js';
 import { DOLPHIN_COTTAGE } from './dolphincottage.js';
@@ -343,6 +353,9 @@ import { AIRPORTFIRE } from './airportfire.js';
 import { HILLFOOT } from './hillfootcottage.js';
 import { HIGHER_TRENOWETH } from './highertrenoweth.js';
 import { PORTH_HELLICK_HOUSE } from './porthhellickhouse.js';
+import { BELOW_HIGHER_TOWN } from './belowhighertown.js';
+import { THREE_DORMERS } from './threedormers.js';
+import { HALANGY_MAST } from './halangymast.js';
 export const MADE = {
   233546431: karma,
   ...TOWN_BEACH,
@@ -401,6 +414,7 @@ export const MADE = {
   ...SAMPHIRE,
   ...MONAVEEN,
   ...BUZZA_LANE_HOUSE,
+  ...BUZZA_BALCONIES,
   ...MERRICKTOWN,
   ...ROSEVEAN,
   ...GODOLPHIN,
@@ -504,6 +518,8 @@ export const MADE = {
   ...AGNES_MIDDLE_TOWN,
   ...AGNES_PARSONAGE,
   ...AGNES_SCHOOL,
+  ...AGNES_PHONE_BOX_STORES,
+  ...AGNES_LIGHT_SHEDS,
   ...GARRISON_GATE,
   ...GATEHOUSE_COTTAGE,
   ...GARRISON_HOUSES,
@@ -520,6 +536,7 @@ export const MADE = {
   ...RIVIERA_HOUSE,
   ...SHEARWATER,
   ...CHURCH_TERRACE,
+  ...DORMER_ROW,
   ...LAUNCESTON_CLOSE, ...LONG_SHED,
   ...OLD_TOWN_STREET, ...OLD_TOWN_TERRACE,
   ...OLD_TOWN_GRANITE,
@@ -570,6 +587,7 @@ export const MADE = {
   ...BRYHER_POST,
   ...VINE_CAFE,
   ...VINE_LANE,
+  ...VINE_HOUSES,
   ...BRYHER_SHORE,
   ...BRYHER_TOWN_HILL,
   ...MOONROCK_HOUSES,
@@ -660,6 +678,8 @@ export const MADE = {
   ...TREGARTHENS_COTTAGE,
   ...TREGARTHENS_HOTEL,
   ...GREY_ABOVE,
+  ...SLATE_GABLE,
+  ...BANK_HOUSES,
   ...ISLAND_OFFICE,
   ...VALHALLA,
   ...ABBEY_COURT,
@@ -670,6 +690,7 @@ export const MADE = {
   ...BEHIND_CHURCH,
   ...PORTHMELLON_SLOPE,
   ...JACKSONS_HILL,
+  ...PORTHMELLON_HILL,
   ...BY_HOSPITAL,
   ...MARYS_HOSPITAL,
   ...AIRPORT,
@@ -680,6 +701,10 @@ export const MADE = {
   ...WHITE_TERRACE_NEW_GRIMSBY, ...STONE_HOUSE_NEW_GRIMSBY, ...NEW_GRIMSBY_SHEDS,
   ...BOAT_SHED_NEW_GRIMSBY,
   ...GLEN_HOUSE, ...COMMUNITY_CENTRE,
+  ...HALANGY_MAST,
+  ...THREE_DORMERS,
+  ...DOLPHIN_ROW, ...WHITE_BY_BAY_HOUSE,
   ...AGNES_ISLAND_HALL,
   ...AGNES_SMALLEST_HOUSE,
+  ...BELOW_HIGHER_TOWN,
 };

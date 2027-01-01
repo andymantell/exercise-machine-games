@@ -41,9 +41,9 @@ function rendered(m) {
 }
 
 const S = new Frame(-2039.893, -5133.91, 0.9785, -0.2065); // along the lane, from the long grey house's corner
-// The walls along the lane: granite on its south side, boulders on the bank to the north (P272)
+// The walls along the lane: granite on its south side as far as the bungalow's gate (vinehouses.js), boulders on the bank to the north (P272)
 function lane(m) {
-  if (m.level < 1) { growShrubs(m, 'vinelane'); return; } boulderLine(m, S, [[-31, 12.6, 23.5], [-26, 12.5, 23.25], [-20, 12.4, 23.0], [-15, 12.3, 22.85], [-12, 12.2, 22.7]], 21.4, 23.3, { size: 0.42, wide: 0.55, seed: 51 });
+  if (m.level < 1) { growShrubs(m, 'vinelane'); return; } boulderLine(m, S, [[-31, 12.6, 23.6], [-26, 12.5, 23.45], [-22, 12.4, 23.4], [-19.05, 12.35, 23.35]], 21.4, 23.3, { size: 0.42, wide: 0.55, seed: 51 });
   boulderLine(m, S, [[-29, 5.6, 24.95], [-24, 4.3, 24.8], [-20.5, 3.3, 24.5]], 22.6, 24.5, { size: 0.55, wide: 0.6, seed: 57 });
   grow(m, 'vinelane');
 }
