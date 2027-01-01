@@ -244,3 +244,18 @@ export function buoyBox(m, f, u, o, y, { w = 0.72, h = 0.8, deep = 0.2, look = g
 
 // The brown stain iron leaves down a wall, widest at its head. Only close to.
 export const rustRun = (m, f, u, y0, y1, w = 0.09, look = of('concrete', 0x6b4128)) => { if (m.level > 1) m.flat(f, [[u - w / 2, 0.024, y1], [u + w / 2, 0.024, y1], [u + w / 5, 0.024, y0], [u - w / 5, 0.024, y0]], [0, 1, 0], look); };
+
+const IRON_WHEEL = gloss(0x3a332c, 'black', 190);
+// An old iron wheel leaning on a wall, its foot at u, o: a rim on thin spokes about a hub. lean: how far its foot stands out from under its head.
+export function ironWheel(m, f, u, o, y, r = 0.4, { spokes = 6, lean = 0.12, turn = 0, look = IRON_WHEEL } = {}) {
+  if (m.level < 2) return; const near = m.level > 2, n = near ? 24 : 10, at = (a, k) => { const h = r + Math.sin(a) * k; return f.at(u + Math.cos(a) * k, o - (lean * h) / (2 * r), y + h); }, bar = (p, q, w, s) => m.mesh.bar(p, q, w, look, s);
+  for (let i = 0; i < n; i++) bar(at((i / n) * 6.2832, r), at(((i + 1) / n) * 6.2832, r), 0.011, near ? 5 : 3);
+  for (let i = 0; i < spokes; i++) { const a = turn + (i / spokes) * 6.2832; bar(at(a, 0.03), at(a, r), 0.007, 3); } if (near) bar(f.at(u, o - lean / 2 - 0.04, y + r), f.at(u, o - lean / 2 + 0.05, y + r), 0.035, 8);
+}
+
+const STEEL_FLUE = gloss(0x8f979e, 'grey', 70), SOOT = gloss(0x2c2e31, 'black');
+// A flue of bright steel through a roof: a cone where it leaves the slates at height y, the pipe, a collar and a dark lid at `top`.
+export function steelFlue(m, f, u, o, y, top, r = 0.085) {
+  if (m.level < 1) return; const [x, , z] = f.at(u, o, 0), sides = m.level > 2 ? 16 : 6, turned = (rings, look) => m.mesh.lathe({ x, z, sides, rings, ...look });
+  turned([[r * 2.1, y - 0.22], [r * 2, y - 0.06], [r * 1.15, y + 0.14], [r, y + 0.16], [r, top - 0.1]], STEEL_FLUE); if (m.level > 1) turned([[r, top - 0.11], [r * 1.5, top - 0.1], [r * 1.5, top - 0.06], [r * 0.9, top - 0.05], [r * 0.9, top - 0.01], [r * 1.7, top], [0.01, top + 0.03]], SOOT);
+}

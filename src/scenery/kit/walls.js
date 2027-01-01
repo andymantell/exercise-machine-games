@@ -422,3 +422,15 @@ export function bareStones(m, f, { u0, u1, o = 0, y0, y1, much = 0.35, size = 0.
     m.flat(f, Array.from({ length: near ? 8 : 5 }, (_, k) => { const t = ((k + 0.5) / (near ? 8 : 5)) * 6.28318, r = 0.88 + 0.24 * chance(s + k * 1.7), q = (v) => Math.sign(v) * Math.abs(v) ** 0.6; return [u + a * r * q(Math.cos(t)), o + 0.008, y + b * r * q(Math.sin(t))]; }), [0, 1, 0], { layer: LAYER.concrete, color: c });
   }
 }
+
+// Upright boards with a batten over each joint, in one old paint, hung from a sloping edge: top and foot are lines of [u, y] from left to right, so a gable's foot may step or curve over a porch.
+export function battenBoards(m, f, { top, foot, o = 0, look, wide = 0.16, vary = 0.26, seed = 1 }) {
+  const u0 = top[0][0], u1 = top.at(-1)[0], hi = lineAt(top), lo = lineAt(foot), near = m.level > 2, n = Math.max(1, Math.round((u1 - u0) / (near ? wide : m.level > 1 ? 0.3 : 0.7))), w = (u1 - u0) / n;
+  if (!near) { const cut = top.map((t) => t[0]), all = [...cut, ...Array.from({ length: n - 1 }, (_, i) => u0 + (i + 1) * w).filter((u) => cut.every((c) => Math.abs(c - u) > 0.27))].sort((p, q) => p - q); for (let i = 1; i < all.length; i++) for (const s of [1, -1]) { const c = all[i - 1], d = all[i], q = o + (s < 0 ? -0.02 : 0); m.flat(f, [[c, q, lo(c)], [d, q, lo(d)], [d, q, hi(d)], [c, q, hi(c)]], [0, s, 0], look); } return; } // from further off: no piece too narrow to be drawn
+  for (let i = 0; i < n; i++) {
+    const a = u0 + i * w, b = a + w, k = 1 - vary / 2 + vary * chance(seed + i * 3.7), p = [a, ...top.map((t) => t[0]).filter((u) => u > a + 1e-3 && u < b - 1e-3), b], skin = { ...look, color: look.color.map((v) => Math.min(255, v * k)) };
+    for (let j = 1; j < p.length; j++) for (const s of [1, -1]) { const [c, d] = [p[j - 1], p[j]], q = o + (s < 0 ? -0.02 : 0); m.flat(f, [[c, q, lo(c)], [d, q, lo(d)], [d, q, hi(d)], [c, q, hi(c)]], [0, s, 0], skin); }
+    if (!i || hi(a) - lo(a) < 0.05) continue; const e = 0.021, t = o + 0.02, y = Math.min(hi(a - e), hi(a + e)), v = { ...look, color: look.color.map((c) => Math.min(255, c * (k + 0.1))) };
+    m.flat(f, [[a - e, t, lo(a)], [a + e, t, lo(a)], [a + e, t, y], [a - e, t, y]], [0, 1, 0], v); for (const s of [1, -1]) m.flat(f, [[a + s * e, o, lo(a)], [a + s * e, t, lo(a)], [a + s * e, t, y], [a + s * e, o, y]], [s, 0, 0], v);
+  }
+}
