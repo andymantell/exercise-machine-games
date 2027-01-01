@@ -276,6 +276,8 @@ import { NEW_INN } from './newinn.js';
 import { COBBLERS } from './cobblers.js';
 import { COBBLERS_ROW } from './cobblersrow.js';
 import { SLIP_HOUSE } from './sliphouse.js';
+import { BAKERY_NEIGHBOUR } from './bakeryneighbour.js';
+import { TERRACE_FACING } from './terracefacing.js';
 import { PORTHCRESSA_BEACH } from './porthcressabeach.js';
 import { PORTHCRESSA_GREEN } from './porthcressagreen.js';
 import { PENNLYON_WEST } from './pennlyonwest.js';
@@ -551,6 +553,8 @@ export const MADE = {
   ...COBBLERS,
   ...COBBLERS_ROW,
   ...SLIP_HOUSE,
+  ...BAKERY_NEIGHBOUR,
+  ...TERRACE_FACING,
   ...GIG_SHED,
   ...ISLAND_FISH,
   ...BRYHER_STORES,
