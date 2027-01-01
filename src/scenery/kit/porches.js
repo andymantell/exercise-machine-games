@@ -439,8 +439,8 @@ export function trussGable(m, f, { mid, half, o, top, pitch, foot, collar, posts
 
 const RUSTED = [0x8a7767, 0x9a8878, 0x7b6656, 0x6d5a4e, 0xa08f80];
 // A half-round shelter of old corrugated iron, rusty, standing on the ground like half a barrel and open at its ends (by Church Quay, Bryher, P145): f: its frame, u along it; u0, u1: its ends; r: half its width; high: to its crown; y: the ground.
-export function archedShelter(m, f, u0, u1, o, y, { r = 1.5, high = 1.6, tones = RUSTED, inside = of('render', 0x2c2723), pitch = 0.12, seed = 1 } = {}) {
-  const near = m.level > 2, n = near ? 14 : m.level > 1 ? 8 : 5, rows = near ? Math.round((u1 - u0) / pitch) : m.level > 1 ? 5 : 1, P = (a, k) => [o - Math.cos(a) * r * k, y - 0.15 + (high + 0.15) * Math.max(0, Math.sin(a)) ** 0.8 * k];
+export function archedShelter(m, f, u0, u1, o, y, { r = 1.5, high = 1.6, tones = RUSTED, inside = of('render', 0x2c2723), pitch = 0.12, full = 0.8, seed = 1 } = {}) {
+  const near = m.level > 2, n = near ? 14 : m.level > 1 ? 8 : 5, rows = near ? Math.round((u1 - u0) / pitch) : m.level > 1 ? 5 : 1, P = (a, k) => [o - Math.cos(a) * r * k, y - 0.15 + (high + 0.15) * Math.max(0, Math.sin(a)) ** full * k];
   for (let j = 0; j < rows; j++) { const a = u0 + ((u1 - u0) * j) / rows, b = u0 + ((u1 - u0) * (j + 1)) / rows, c = (a + b) / 2, look = tint(of('concrete', tones[Math.floor(chance(seed + Math.floor(j / 7) * 3.1) * tones.length)]), seed + j, near ? 0.25 : 0);
     for (let i = 0; i < n; i++) { const s = (i / n) * 3.1416, t = ((i + 1) / n) * 3.1416, w = (s + t) / 2, out = [0, -Math.cos(w), Math.sin(w)], p = P(s, 1), q = P(t, 1), v = P(s, 1.018), e = P(t, 1.018);
       if (near) { m.flat(f, [[a, ...p], [a, ...q], [c, ...e], [c, ...v]], [-0.8, out[1], out[2]], look); m.flat(f, [[c, ...v], [c, ...e], [b, ...q], [b, ...p]], [0.8, out[1], out[2]], look); } else m.flat(f, [[a, ...p], [a, ...q], [b, ...q], [b, ...p]], out, look); } }
@@ -732,3 +732,16 @@ export function roundConservatory(m, f, { u0, u1, o = 0, out, foot, sill, head, 
   for (const [a, s] of [[u0, -1], [u1, 1]]) { m.flat(f, [[a, o, head + 0.06], [a, e, head + 0.06], H, [mid, o, top]], [s * n1, 0, r], roof); const k = Math.max(2, Math.round(out / 0.7)); for (let i = 0; i < k; i++) { const v = o + (out * i) / k; bar([a, v, head + 0.08], [mid, v, top + 0.02]); } }
   for (let i = 1; i < arc.length; i++) { const c = (Math.PI * (i - 0.5)) / n; m.flat(f, [eave(arc[i - 1]), eave(arc[i]), H], [-Math.cos(c) * n1, Math.sin(c) * n1, r], roof); } for (const p of arc) bar([...p, head + 0.08], [mid, e, top + 0.02]); bar([mid, o, top + 0.03], [mid, e, top + 0.03], 0.045);
 }
+
+// A Nissen hut (by Sunnyside, St Mary's, P85): a half-round roof of corrugated iron on two low walls, a rendered wall filling each end and standing a little out past the sheets. f: along the hut, its left side wall at o = mid + r as the frame looks; mid: the middle of its width; r: half its width; spring: the height at which the curve begins; foot: how low the walls go; ends: [what is in the end at u0, in the end at u1]: holes as `m.wall` has them, their u counted from the hut's middle to the right as each end is seen; tones: the sheets, as hex; look: the end walls; low: the side walls; out: how far the end walls stand past the sheets.
+export function nissenHut(m, f, { u0, u1, mid, r, spring, foot, ends = [[], []], tones = NISSEN, look = of('render', 0xd0c9be), low = look, out = 0.1, seed = 1 }) {
+  archedShelter(m, f, u0 + 0.05, u1 - 0.05, mid, spring, { r, high: r, tones, full: 1, pitch: 0.1, seed });
+  for (const s of [1, -1]) m.box(f, u0, u1, Math.min(mid + s * (r + 0.05), mid + s * (r - 0.2)), Math.max(mid + s * (r + 0.05), mid + s * (r - 0.2)), foot, spring + 0.03, low, { back: true });
+  const n = m.level > 2 ? 28 : m.level > 1 ? 16 : 8, R = r + out, arc = Array.from({ length: n + 1 }, (_, i) => { const a = Math.PI * (1 - i / n); return [Math.cos(a) * R, spring + Math.sin(a) * R]; });
+  for (const [u, way, holes] of [[u0, -1, ends[0]], [u1, 1, ends[1]]]) {
+    const g = f.across(u, mid, way); m.wall(g, { u0: -R, u1: R, y0: foot, top: arc, look, holes });
+    for (let i = 1; i <= n; i++) { const [a, p] = arc[i - 1], [b, q] = arc[i], c = (a + b) / 2, d = (p + q) / 2 - spring; m.flat(g, [[a, 0, p], [b, 0, q], [b, -0.22, q], [a, -0.22, p]], [c, 0, d], { ...look, whole: true }); }
+    for (const s of [1, -1]) m.flat(g, [[s * R, 0, foot], [s * R, 0, spring], [s * R, -0.22, spring], [s * R, -0.22, foot]], [s, 0, 0], look);
+  }
+}
+const NISSEN = [0x5a5257, 0x635a5c, 0x524a4e, 0x6a605c, 0x5f5651, 0x6f5c50];
