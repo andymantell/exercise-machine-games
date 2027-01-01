@@ -5,7 +5,7 @@ import { chance } from '../kit.js';
 import { Frame, lin } from '../parts.js';
 import { LAYER } from '../textures.js';
 import { of, xz } from './basics.js';
-import { frond, oval } from '../thicket.js';
+import { oval, frond } from '../thicket.js';
 
 // The plants of a place by its name in tools/scenery/own/: all of them close to, and from further off only those a metre or more across.
 export const grow = (m, name) => { const rows = own.gardens[name] ?? []; if (m.level > 0) plant(m.mesh, m.level > 1 ? rows : rows.filter((r) => r[4] >= (m.level < 1 ? 0.97 : 0.9) || r[0] === 'olearhead'), m.level); };
@@ -467,4 +467,11 @@ export function palmMops(m, heads, leaves = 60) {
     const up = 1 - (1.75 * (i + 0.5)) / leaves, a = i * 2.39996 + k * 1.3, c = Math.cos(a), s = Math.sin(a), flat = Math.sqrt(Math.max(0, 1 - up * up)), R = size * (0.46 + 0.12 * chance(i * 3.1 + k * 7.7)), v = size * 0.035, h = y + up * R * 0.8, mid = [x + c * flat * R * 0.5, y + up * R * 0.5 + R * 0.06, z + s * flat * R * 0.5];
     m.mesh.blade([[x, y, z], [mid[0] - s * v, mid[1], mid[2] + c * v], [x + c * flat * R, h - R * 0.12, z + s * flat * R], [mid[0] + s * v, mid[1], mid[2] - c * v]], [c * 0.5, 0.8, s * 0.5], MOP[(i + k) % 4], [0.55, 0.9, 1.05, 0.9]);
   } });
+}
+
+const LITTER = [0x8a5a34, 0x9c6a3e, 0x74492b, 0xa87c4c, 0x6a4a34, 0xb58e5e].map((h) => of('render', h));
+// Dry brown leaves lying heaped along a strip from a to b ([u, o] each, `wide` across), thickest along its middle where they lie `high` (Pelistry, P1068). y: the ground.
+export function leafLitter(m, f, a, b, y, { wide = 1.2, high = 0.14, many = 420, size = 0.05, tones = LITTER, seed = 1 } = {}) {
+  if (m.level < 2) return; const d = [b[0] - a[0], b[1] - a[1]], L = Math.hypot(...d), e = [d[0] / L, d[1] / L], n = Math.round(L * wide * many * (m.level > 2 ? 1 : 0.2)), big = m.level > 2 ? size : size * 2;
+  for (let i = 0; i < n; i++) { const c = (k) => chance(seed + i * 1.37 + k * 3.11), t = c(1), s = (c(2) + c(3) - 1) * 0.5, lump = 0.6 + 0.4 * Math.sin(t * L * 3.1 + seed) * Math.cos(s * 9), x = a[0] + d[0] * t - e[1] * s * wide, z = a[1] + d[1] * t + e[0] * s * wide, h = high * Math.max(0, 1 - Math.abs(s) * 2.4) * lump; oval(m, f, [x, z, y + 0.015 + h * (0.6 + 0.4 * c(4))], [c(5) - 0.5, c(6) - 0.5, 0.9], big * (0.7 + 0.6 * c(7)), tones[Math.floor(c(8) * tones.length)], 0.75 + 0.5 * c(9), i, false, true); }
 }
