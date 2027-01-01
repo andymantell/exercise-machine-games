@@ -89,6 +89,8 @@ SIGNS = {
     "sunfish": ("SUNFISH", "tinos", 400, 1.0, 0.05, 0, 0.004),  # its neighbours' (P1352)
     "sandpiper": ("SANDPIPER", "cinzel", 700, 0.86, 0.0, 0, 0),  # in the shop window, a flared roman (P1123)
     "sandpiper wall": ("sandpiper", "uncial-antiqua", 400, 1.0, 0.06, 0, 0),  # pale blue round letters painted under it (P1123)
+    "crows": ("CROWS", "tinos", 700, 1.0, 0.08, 0, 0),  # white, on an oval slate by the door (P1130), as is the next
+    "nest": ("NEST", "tinos", 700, 1.0, 0.08, 0, 0),
     "daymark": ("TE 1637", "cabin", 700, 0.98, 0.06, 0.12, 0),  # cut in the Daymark's stone and standing out of it under the paint (P1057); plain strokes, their typeface judged
     "bakery back": ("BAKERY", "felipa", 400, 1.22, 0.1, 0, 0.03),  # dark chancery capitals with swashes, on the white board between the Island Bakery's back windows (P1709)
     "bakery the": ("THE", "salsa", 400, 1.0, 0.1, 0, 0),  # cut in the board on the grass and gilded, by a brush (P1049), as are the next two; plainer than the real strokes, whose ends are split
