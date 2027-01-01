@@ -41,6 +41,20 @@ export function steelTank(m, f, u0, u1, o0, o1, y0, y1, look = of('render', 0xa3
   for (const r of [[u0 - 0.02, u1 + 0.02, o0 - 0.03, o0 + 0.03], [u0 - 0.02, u1 + 0.02, o1 - 0.03, o1 + 0.03], [u0 - 0.03, u0 + 0.03, o0, o1], [u1 - 0.03, u1 + 0.03, o0, o1]]) m.box(f, ...r, y1 - 0.03, y1 + 0.01, look, { back: true, under: true }); m.box(f, u0, u1, o0, o1, y0, y0 + (y1 - y0) * 0.35, of('concrete', 0x59625c));
 }
 
+const TANK_WHITE = gloss(0xc9cccb, 'grey'), CRADLE = of('concrete', 0x8d887e), TANK_STEEL = of('sheet', 0x83888a);
+// A big fuel tank lying on its side on concrete cradles, its ends domed, a manhole and a vent pipe on top and a ladder up one end (St Mary's Quay, P83): from u0 to u1 along, o its middle, y the ground, r its radius, up: how high its belly is.
+export function fuelTank(m, f, { u0, u1, o, y, r = 1.15, up = 0.45, look = TANK_WHITE, cradle = CRADLE, hatch = (u0 + u1) / 2, ladder = 0 }) {
+  const c = y + up + r, n = m.level > 2 ? 28 : m.level > 1 ? 14 : 8, fine = m.level > 1, rings = (fine ? [[0, 0.03], [0.05, 0.45], [0.16, 0.78], [0.3, 0.96], [0.42, 1]] : [[0.1, 1]]), ends = [...rings.map(([d, k]) => [u0 + d * r, k * r]), ...rings.map(([d, k]) => [u1 - d * r, k * r]).reverse()];
+  const P = ([u, q], i) => { const a = (i / n) * 6.2832; return [u, o + Math.cos(a) * q, c + Math.sin(a) * q]; };
+  for (let k = 1; k < ends.length; k++) for (let i = 0; i < n; i++) { const a = ((i + 0.5) / n) * 6.2832, s = k < rings.length ? -1 : k > rings.length ? 1 : 0, [p, q] = [ends[k - 1], ends[k]], t = s ? Math.abs(q[1] - p[1]) / (Math.abs(q[0] - p[0]) || 1e-3) : 0; m.flat(f, [P(p, i), P(q, i), P(q, i + 1), P(p, i + 1)], [s * t, Math.cos(a), Math.sin(a)], look); }
+  if (!fine) for (const [u, s] of [[ends[0][0], -1], [ends.at(-1)[0], 1]]) m.flat(f, Array.from({ length: n }, (_, i) => P([u, r], i)), [s, 0, 0], look);
+  for (const t of [0.2, 0.8]) { const u = u0 + (u1 - u0) * t; m.box(f, u - 0.2, u + 0.2, o - r * 0.8, o + r * 0.8, y, c - r * 0.55, cradle, { back: true }); }
+  if (!fine) return; for (const t of [0.34, 0.66]) { const u = u0 + (u1 - u0) * t; for (let i = 0; i < n; i++) m.mesh.bar(f.at(...P([u, r + 0.004], i)), f.at(...P([u, r + 0.004], i + 1)), 0.012, look, 3); } // the welds
+  const [x, , z] = f.at(hatch, o, 0); m.mesh.lathe({ x, z, sides: m.level > 2 ? 14 : 8, rings: [[0.34, c + r - 0.08], [0.34, c + r + 0.16], [0.4, c + r + 0.16], [0.4, c + r + 0.21], [0.01, c + r + 0.23]], ...TANK_STEEL });
+  const v = hatch + 1.1; m.mesh.bar(f.at(v, o, c + r - 0.05), f.at(v, o, c + r + 0.75), 0.04, TANK_STEEL, 6); m.mesh.bar(f.at(v, o, c + r + 0.75), f.at(v, o + 0.22, c + r + 0.7), 0.045, TANK_STEEL, 6);
+  if (ladder) { const e = ladder > 0 ? u1 + 0.12 : u0 - 0.12; for (const q of [-0.2, 0.2]) m.mesh.bar(f.at(e, o + q, y), f.at(e, o + q, c + r + 0.5), 0.022, TANK_STEEL, 5); for (let h = y + 0.3; h < c + r + 0.3; h += 0.28) m.mesh.bar(f.at(e, o - 0.2, h), f.at(e, o + 0.2, h), 0.014, TANK_STEEL, 4); }
+}
+
 const CAST_TANK = [0x8f8a80, 0xa19a8c, 0x7f7a72];
 // An old tank cast in concrete standing open on the ground, its walls thick and weathered, dark inside (beside the sheds at Halangy Point, P1703): from u0 to u1, o0 to o1, y0 to its rim at y1; wall: how thick.
 export function castTank(m, f, u0, u1, o0, o1, y0, y1, { wall = 0.12, tones = CAST_TANK, seed = 1 } = {}) {

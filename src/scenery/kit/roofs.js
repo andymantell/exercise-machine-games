@@ -414,6 +414,33 @@ export function oldSheets(m, f, { u0, u1, rows, wide = 1.0, tones, slips = {}, s
   }
 }
 
+// A hipped roof of old corrugated sheets, no two of one shade, the sheets cut slantwise along the hips (the iron shed on St Mary's Quay, P1118, P109): the same numbers as `hippedRoof`, with `sides` for an end that is a gable.
+// tones: the sheets (hex); rows: how many lengths lap down the slope; wide: a sheet's width; patches: { side: { 'row,sheet': hex } } for sheets of another colour; hips: the capping. One flat slope from further off.
+export function hippedSheets(m, f, { u0, u1, o0, o1, R, top, eave, over = 0.15, tones, rows = 2, wide = 0.9, pitch = 0.15, deep = 0.035, patches = {}, hips = of('sheet', 0x6f6258), edge = of('sheet', 0x5a4a40), sides = ['front', 'right', 'back', 'left'], seed = 1 }) {
+  const F = four(f, u0, u1, o0, o1), S = { front: ([u, o]) => [u, o - o0], right: ([u, o]) => [-o, u - u1], back: ([u, o]) => [-u, o1 - o], left: ([u, o]) => [o, u0 - u] }, looks = tones.map((h) => of('sheet', h)), near = m.level > 2;
+  sides.forEach((name, i) => {
+    const [g, a, b] = F[name], P = R.map(S[name]).sort((p, q) => p[0] - q[0]), d = Math.max(...P.map((p) => p[1])), Q = P.filter((p) => p[1] > d - 1e-3), fall = (top - eave) / -d, gable = (u, e) => Math.abs(u - e) < 0.01, A = [Q[0][0], gable(Q[0][0], a) ? a : a - over], B = [Q.at(-1)[0], gable(Q.at(-1)[0], b) ? b : b + over], h = (o) => top - fall * (o - d), L = over - d, left = (t) => A[0] + (A[1] - A[0]) * t, right = (t) => B[0] + (B[1] - B[0]) * t, at = (t) => d + L * t;
+    const cut = (u) => Math.min(1, Math.max(0, u < A[0] ? (A[0] - u) / (A[0] - A[1]) : u > B[0] ? (u - B[0]) / (B[1] - B[0]) : 0)); // how far down the slope the hip crosses this u
+    m.flat(g, [[left(0), d, top - 0.03], ...(B[0] - A[0] > 0.01 ? [[right(0), d, top - 0.03]] : []), [B[1], over, h(over) - 0.03], [A[1], over, h(over) - 0.03]], [0, 0, -1], edge);
+    if (m.level < 2) m.flat(g, [[left(0), d, top], ...(B[0] - A[0] > 0.01 ? [[right(0), d, top]] : []), [B[1], over, h(over)], [A[1], over, h(over)]], [0, fall, 1], looks[0]);
+    else for (let r = 0; r < rows; r++) {
+      const t0 = Math.max(0, r / rows - (r ? 0.02 : 0)), t1 = (r + 1) / rows, up = (rows - 1 - r) * -0.012, n = Math.max(1, Math.round((B[1] - A[1]) / wide)), w = (B[1] - A[1]) / n;
+      for (let k = 0; k < n; k++) {
+        const c = seed + i * 51.3 + r * 31.7 + k * 7.3, hex = patches[name]?.[`${r},${k}`], look = hex === undefined ? looks[Math.floor(chance(c) * looks.length)] : of('sheet', hex), from = A[1] + k * w, waves = near ? Math.max(1, Math.round(w / pitch)) : 1, steps = near ? 4 : 1, N = waves * steps;
+        for (let q = 0; q < N; q++) {
+          const p = from + (w * q) / N, e = from + (w * (q + 1)) / N, [tp, te] = [p, e].map((u) => Math.max(t0, cut(u))); if (Math.min(tp, te) >= t1 - 1e-4) continue;
+          const y = (j) => (near ? (deep / 2) * (1 - Math.cos(((j % steps) / steps) * 6.2832)) : 0) + up, v = (u, t, j) => [u, at(Math.min(t, t1)), h(at(Math.min(t, t1))) + y(j)], low = near ? 1 - 0.3 * (1 - (y(q) + y(q + 1) - 2 * up) / (2 * deep)) : 1;
+          const pts = [v(p, tp, q), v(e, te, q + 1), v(e, t1, q + 1), v(p, t1, q)].filter((z, j, all) => { const o = all[(j + 1) % all.length]; return Math.hypot(z[0] - o[0], z[1] - o[1]) > 1e-3; });
+          if (pts.length > 2) m.flat(g, pts, [(y(q) - y(q + 1)) * 6, fall, 1], { ...look, color: look.color.map((x) => Math.min(255, x * low)) });
+        }
+      }
+    }
+    if (m.level > 1) m.box(g, A[1], B[1], over - 0.03, over, h(over) - 0.1, h(over) + 0.005, edge, { under: true });
+    if (m.level > 1) [[A, a], [B, b]].forEach(([p, e]) => { if (!gable(p[0], e)) m.mesh.bar(g.at(p[0], d, top + 0.03), g.at(p[1], over, h(over) + 0.035), 0.075, hips, near ? 6 : 4); });
+  });
+  if (m.level > 1) m.mesh.bar(f.at(...R[0], top + 0.03), f.at(...R[1], top + 0.03), 0.085, hips, near ? 6 : 4);
+}
+
 const MOSSES = [0x4a4320, 0x3d3a1a, 0x554c26, 0x343217];
 // Cushions of moss on a slope of slates (P710): each of `list` is [u, o, across, how many]; y: o => the slope's height there, fall: how much it falls a metre. Close to only.
 export function mossClumps(m, f, list, y, { looks = MOSSES, seed = 1 } = {}) {
@@ -999,4 +1026,15 @@ export function sheetFace(m, f, { left, right, top: [o0, y0], foot: [o1, y1] }, 
   const start = (u) => Math.min(1, Math.max(0, u < a ? (u - a) / (d - a) : u > b ? (u - b) / (c - b) : 0)), n = Math.round((c - d) / pitch), w = (c - d) / n, S = m.level > 2 ? 4 : 2;
   for (let i = 0; i < n; i++) { const tone = (1 - vary / 2 + vary * chance(Math.floor(i / 5) + seed * 13.7)) * (0.97 + 0.06 * chance(i + seed)); for (let k = 0; k < S; k++) {
     const h = (q) => (deep / 2) * (1 - Math.cos((q / S) * 6.2832)), p = d + (i + k / S) * w, q = d + (i + (k + 1) / S) * w, [A, B] = [start(p), start(q)], low = (S < 4 ? k : k === 0 || k === 3) ? 1 - hollow : 1; if (A > 0.999 && B > 0.999) continue; m.flat(f, [P(p, A, h(k)), P(q, B, h(k + 1)), P(q, 1, h(k + 1)), P(p, 1, h(k))], [0, ...up], { ...look, color: look.color.map((v) => Math.min(255, v * tone * low)) }); } }
+}
+
+// A dormer with a tiled roof hipped in front, whose cheeks may have windows too (the cream house below Higher Town, P1682): f looks out of it. It stands on the slope `roof`, o => height, from u0 to u1 with its face at o, from foot up to eave; top: of its ridge.
+// holes: its front's; cheeks: [left, right], each a list of holes in f's own o; look: its walls; kind: the tiles, as for `tiledFace`; over: how far its eaves stand out; edge: the boards under them; deepest: how far back its ridge may run.
+export function tiledHipDormer(m, f, { u0, u1, o, foot, eave, top, roof, holes = [], cheeks = [[], []], look, kind = 'brown', over = 0.18, edge = UPVC, deepest = o - 5, seed = 1 }) {
+  const meets = (y) => { let a = o; while (roof(a) < y && a > deepest) a -= 0.02; return a; }, mid = (u0 + u1) / 2, half = (u1 - u0) / 2 + over, low = eave - (over * (top - eave)) / half, p = meets(eave), q = meets(top) - 0.05, z = o + over, tip = [mid, z - half, top], wall = (g, w) => m.wall(g, { ...w, look });
+  wall(f, { u0, u1, o, y0: foot, top: [[u0, eave], [u1, eave]], holes });
+  [[u0, -1], [u1, 1]].forEach(([u, s], i) => { const { g, s: t } = outward(f, u, s), [a, b] = [t * p, t * o].sort((x, y) => x - y); wall(g, { u0: a, u1: b, y0: foot, top: [[a, eave], [b, eave]], holes: cheeks[i].map((h) => ({ ...h, u0: Math.min(t * h.u0, t * h.u1), u1: Math.max(t * h.u0, t * h.u1) })) }); });
+  tiledFace(m, f, [[mid - half, z, low], [mid + half, z, low], tip], kind, seed);
+  for (const s of [-1, 1]) { const e = mid + s * half; tiledFace(m, f, [[e, z, low], tip, [mid, Math.min(q, tip[1] - 0.05), top], [e, meets(low), low]], kind, seed + 5 + s); m.flat(f, [[e, meets(low), low - 0.02], [e, z, low - 0.02], [e - s * over, z, low - 0.02], [e - s * over, meets(low), low - 0.02]], [0, 0, -1], edge); if (m.level > 1) m.box(f, Math.min(e, e - s * 0.03), Math.max(e, e - s * 0.03), p, z, low - 0.13, low + 0.01, edge, { under: true, back: true }); }
+  if (m.level > 1) m.box(f, mid - half, mid + half, z - 0.03, z, low - 0.13, low + 0.01, edge, { under: true, back: true });
 }
