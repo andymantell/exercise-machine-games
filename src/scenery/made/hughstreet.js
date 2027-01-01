@@ -1,10 +1,9 @@
 // The corner of Hugh Street and The Bank in Hugh Town, 2011: the street end of the Atlantic Hotel with its glazed bar, the Atlantic Inn beside it, the Kavorna
-// cafe and the post office across the road, and the pavements, kerbs and garden wall between them. Read off two photographs, one from each end of the street,
+// cafe and the post office across the road, and the pavements, kerbs between them. Read off two photographs, one from each end of the street,
 // flattened to elevations in metres (good to about 0.3 m); plans and roofs come from the laser survey. The backs are judged. Heights are metres above mean sea level.
 import { WALLS, Frame, LOOK, lin } from '../parts.js';
 import { plant } from '../garden.js';
 import { ashlar } from '../kit.js';
-import { stoneWall } from '../seawall.js';
 import { LAYER } from '../textures.js';
 import gardens from './gardens.gen.js';
 import { lettering } from './lettering.js';
@@ -129,7 +128,7 @@ function inn(m) {
   if (m.level > 1) { m.box(f, 4.35, 4.75, 0, 0.14, 4.3, 4.65, IRON, { under: true }); m.box(f, 11.25, 11.6, 0.2, 0.22, 6.5, 6.7, paint(0xe0a51e), { under: true, back: true }); }
 }
 
-// Kerbs of long granite blocks with the pavement behind them, and the yellow lines. Lines run with the pavement on their right hand.
+// Kerbs of long granite blocks with the pavement behind them, and the yellow lines (the raised garden behind the west one is in thebank.js). Lines run with the pavement on their right hand.
 function street(m) {
   const flat = new Frame(0, 0, 1, 0), run = (line, out, inn, y0, y1, look) => line.slice(1).forEach((q, i) => {
     const p = line[i], n = (k) => { const a = line[Math.max(0, k - 1)], b = line[Math.min(line.length - 1, k + 1)], L = Math.hypot(b[0] - a[0], b[1] - a[1]); return [-(b[1] - a[1]) / L, (b[0] - a[0]) / L]; }, [g, h] = [n(i), n(i + 1)], tone = typeof look === 'function' ? look(i) : look;
@@ -145,10 +144,6 @@ function street(m) {
   const k = L('kerb east'), w = L('wall east'); // the same number of posts each, so the pavement fills what lies between
   for (let i = 1; i < k.length; i++) m.flat(flat, [k[i - 1], k[i], w[i], w[i - 1]].map((p, j) => [p[0], p[1], (j < 2 ? p[2] : k[j === 2 ? i : i - 1][2]) + 0.095]), [0, 0, 1], PAVING);
   if (m.level > 1) for (const name of ['yellow east', 'yellow west']) run(L(name), -0.035, 0.035, 0.06, 0.06, YELLOW);
-  const posts = L('garden wall').map(([x, z, y], i, all) => [x, z, y + 1.12 - 0.12 * (i / all.length), y - 0.3]);
-  stoneWall(m.mesh, posts, { wide: 0.4, high: [0.2, 0.34], long: [0.3, 0.75], both: true, lean: 0.02, seed: 12, swell: 0.035, weed: -9 }, m.level);
-  stoneWall(m.mesh, L('low wall').map(([x, z, y]) => [x, z, y + 0.42, y - 0.3]), { wide: 0.4, high: [0.2, 0.38], long: [0.3, 0.7], both: true, seed: 14, weed: -9 }, m.level);
-  plant(m.mesh, m.level > 1 ? gardens.hughstreet : gardens.hughstreet.filter(([kind], i) => kind === 'palm' || kind === 'cordyline' || i % 3 === 0), m.level); // further off a third of the bed is enough
 }
 
 // The cafe across the road: white, its windows and boards picked out in a pale blue, small-paned bow windows either side of the doors.
