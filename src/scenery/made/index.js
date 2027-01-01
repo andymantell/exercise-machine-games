@@ -257,6 +257,8 @@ import { LEMON_HALL } from './lemonhall.js';
 import { MASONIC_HALL } from './masonichall.js';
 import { BISHOP_AND_WOLF } from './bishopandwolf.js';
 import { CURVED_SHOP } from './curvedshop.js';
+import { PORTHLOO_TERRACE } from './porthlooterrace.js';
+import { JULIETS_GARDEN } from './julietsgarden.js';
 import { PORTHLOO_SHEDS } from './porthloosheds.js';
 import { PORTHLOO_STUDIOS } from './porthloostudios.js';
 import { CAMBERDOWN } from './camberdown.js';
@@ -509,6 +511,8 @@ export const MADE = {
   ...MASONIC_HALL,
   ...BISHOP_AND_WOLF,
   ...CURVED_SHOP,
+  ...PORTHLOO_TERRACE,
+  ...JULIETS_GARDEN,
   ...LEMON_HALL,
   ...HILL_WHITE_HOUSE,
   ...BEACH_ROAD_HOUSE,

@@ -5,11 +5,11 @@ import { fitted, noise, oldwall, sheet, LICHENS, hewn } from '../hewn.js';
 import { ashlar, block, boulder, chance, timber } from '../kit.js';
 import { oval, sward } from '../thicket.js';
 import { Frame, lin, LOOK } from '../parts.js';
+import { BANK } from '../wallbank.js';
 import { granite, oldBoards, POINTING as JOINTS } from '../recipes.js';
 import { LAYER } from '../textures.js';
 import { between, gloss, of, outward as side, stretch, tint, xz, lineAt } from './basics.js';
 import { uprightBoards as boards, GREY_LOOSE, GREY_RUBBLE, OLD_RUBBLE, post, laidWall } from './walls.js';
-import { BANK } from '../wallbank.js';
 
 const CUT = [0x918c80, 0x868175, 0x9a9588, 0x8a8578].map((c) => of('concrete', c));
 // A mortared wall along [u, o] points, a row of rough stones laid along its top. foot, top: [height, height] at its ends; capLong: the shortest and longest of the top stones, which stand out by `lip`.
@@ -693,4 +693,30 @@ export function slattedFence(m, f, line, { wide = 0.14, gap = 0.035, tones = SLA
     const [v, p] = line[i + 1], A = f.at(u, o, 0), B = f.at(v, p, 0), L = Math.hypot(v - u, p - o), g = new Frame(A[0], A[2], B[0] - A[0], B[2] - A[2]); if (m.level < 2) { m.box(g, 0, L, -0.03, 0.03, y - 0.3, z, of('boards', tones[0]), { back: true }); continue; }
     const n = Math.max(1, Math.round((z - y) / (wide + gap))), h = (z - y) / n; for (let k = 0; k < n; k++) m.box(g, 0, L, 0.02, 0.042, y + k * h + gap / 2, y + (k + 1) * h - gap / 2, timber(g, tones[Math.floor(chance(seed + i * 3.1 + k * 7.7) * tones.length)], 'u', k + i * 9 + seed), { back: true, under: true });
   }
+}
+
+const CLEFT = [0x8f8b84, 0x7f7b74, 0x9d9990, 0x6f6b66, 0x8a8478];
+// Cleft chestnut paling: split pales with points, no two alike, wired a hand apart, a round stake every few metres (the boat yard at Porthloo, P700). line: [u, o, ground]; lean: how far pales and stakes go out of upright.
+export function cleftPales(m, f, line, { high = 1.0, gap = 0.115, tones = CLEFT, lean = 0.05, stake = 2.4, seed = 1 } = {}) {
+  if (m.level < 0.5) return; const WIRE = of('sheet', 0x77756f);
+  for (let i = 1; i < line.length; i++) {
+    const [a, p, ya] = line[i - 1], [b, q, yb] = line[i], [g, L] = stretch(f, [a, p], [b, q]), yat = (u) => ya + ((yb - ya) * u) / L, k = seed + i * 17.3;
+    if (m.level < 2) { m.flat(g, [[0, 0, ya + 0.1], [L, 0, yb + 0.1], [L, 0, yb + high - 0.08], [0, 0, ya + high - 0.08]], [0, 1, 0], of('boards', tones[0])); m.flat(g, [[0, 0, ya + 0.1], [L, 0, yb + 0.1], [L, 0, yb + high - 0.08], [0, 0, ya + high - 0.08]], [0, -1, 0], of('boards', tones[1])); continue; }
+    const n = Math.round(L / (m.level > 2 ? gap : gap * 2)), wide = m.level > 2 ? 0.021 : 0.042;
+    for (let j = 0; j < n; j++) {
+      const s = k + j * 2.7, u = ((j + 0.5) * L) / n + (chance(s) - 0.5) * 0.03, t = (chance(s + 1) - 0.5) * 2 * lean, e = (chance(s + 2) - 0.5) * 0.03, w = wide * (0.75 + 0.6 * chance(s + 3)), h = high - 0.1 + 0.16 * chance(s + 4), y = yat(u), look = tint(of('boards', tones[Math.floor(chance(s + 5) * tones.length)]), s, 0.2);
+      const at = (d, v) => [u + d + t * v, e, y + v], front = [at(-w, 0), at(w, 0), at(w * 0.9, h - 0.07), at(0, h), at(-w * 0.9, h - 0.07)]; for (const r of [1, -1]) m.flat(g, front.map(([x, o, v]) => [x, o + r * 0.011, v]), [0, r, 0], look); if (m.level > 2) for (const r of [1, -1]) m.flat(g, [[...at(r * w, 0)], [...at(r * w * 0.9, h - 0.07)]].flatMap(([x, o, v], z) => (z ? [[x, o + 0.011, v], [x, o - 0.011, v]] : [[x, o - 0.011, v], [x, o + 0.011, v]])), [r, 0, 0], look);
+    }
+    for (const v of [0.22, high * 0.5, high - 0.22]) m.mesh.bar(g.at(0, 0.014, ya + v), g.at(L, 0.014, yb + v), 0.005, WIRE, 3);
+    const c = Math.max(1, Math.round(L / stake)); for (let j = 0; j < c; j++) { const s = k + j * 5.1, u = (j * L) / c, d = (chance(s) - 0.5) * 2 * lean; m.mesh.bar(g.at(u, -0.05, yat(u) - 0.1), g.at(u + d, -0.05 + d, yat(u) + high + 0.08), 0.035, tint(of('boards', 0x857f76), s), m.level > 2 ? 7 : 4); }
+  }
+}
+
+const STAINED = [0xa85f24, 0x9c5720, 0xb0672b];
+// A handrail of stained timber on a slope or on the level: square balusters between two rails, a flat rail on top, a post at either end (the terrace stairs at Juliet's Garden, P1655, P635). a, b: [u, o, the top rail's height, the ground below it]; ends: whether a post stands at each; bars: false leaves the balusters out, null leaves only the rail on top.
+export function slopingRail(m, f, a, b, { gap = 0.12, tones = STAINED, ends = [true, true], post = 0.095, bars = true } = {}) {
+  if (m.level < 1) return; const [g, L] = stretch(f, a, b), at = (i) => (u) => a[i] + ((b[i] - a[i]) * u) / L, top = at(2), foot = at(3), B = (p, q, w, h, i) => { for (const [n, o, y] of [[[0, 1, 0], w, 0], [[0, -1, 0], -w, 0]]) m.flat(g, [[p[0], o, p[1] - h + y], [q[0], o, q[1] - h + y], [q[0], o, q[1] + y], [p[0], o, p[1] + y]], n, gloss(tones[i % tones.length], 'varnish')); for (const [s, v] of [[1, 0], [-1, -h]]) m.flat(g, [[p[0], -w, p[1] + v], [q[0], -w, q[1] + v], [q[0], w, q[1] + v], [p[0], w, p[1] + v]], [0, 0, s], gloss(tones[i % tones.length], 'varnish')); };
+  B([0, top(0)], [L, top(L)], 0.06, 0.045, 0); if (m.level > 1 && bars !== null) { B([0, top(0) - 0.045], [L, top(L) - 0.045], 0.022, 0.08, 1); B([0, foot(0) + 0.16], [L, foot(L) + 0.16], 0.022, 0.07, 2); }
+  ends.forEach((on, k) => { const u = k ? L : 0; if (on) block(m, g, u - post / 2, u + post / 2, -post / 2, post / 2, foot(u) - 0.25, top(u) + 0.02, gloss(tones[k], 'varnish'), { c: 0.008, back: true }); });
+  if (bars && m.level > 1) { const n = Math.max(1, Math.round(L / (m.level > 2 ? gap : gap * 2))); for (let i = 1; i < n; i++) { const u = (i * L) / n; m.box(g, u - 0.02, u + 0.02, -0.02, 0.02, foot(u) + 0.1, top(u) - 0.05, gloss(tones[i % tones.length], 'varnish'), { back: true }); } }
 }
