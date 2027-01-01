@@ -1,8 +1,11 @@
-{"from": "The granite terrace on Church Street, Hugh Town, 992433961 to 992433964 (C: Shearwater House's front line, u < 0 here, o out to the street): P1140, P24. Its garden and pavement are made with the houses",
+{"from": "The granite terrace on Church Street, Hugh Town, 992433960 to 992433964 and 992433953 (C: Shearwater House's front line, u < 0 here, o out to the street): P1140, P24. Its garden and pavement are made with the houses",
   "frames": {"C": [391.84, -510.53, -0.9992, 0.0389]},
   "feet": [
     {"floor": 3.95, "ring": [["C", -9.1, -0.2], ["C", -0.2, -0.2], ["C", -0.2, 5.1], ["C", -9.1, 5.0]], "for": "the front garden and the pavement"},
     {"floor": 4.05, "ring": [["C", -18.7, 0.0], ["C", -9.1, 0.0], ["C", -9.1, 4.9], ["C", -18.7, 4.7]], "for": "under the pavement"},
     {"floor": 4.12, "ring": [["C", -27.9, 0.3], ["C", -18.7, 0.3], ["C", -18.7, 4.7], ["C", -27.9, 4.55]], "for": "under the pavement"},
-    {"floor": 4.18, "ring": [["C", -38.2, 0.8], ["C", -27.9, 0.8], ["C", -27.9, 4.55], ["C", -38.2, 4.4]], "for": "under the pavement"}]
+    {"floor": 4.18, "ring": [["C", -38.2, 0.8], ["C", -27.9, 0.8], ["C", -27.9, 4.55], ["C", -38.2, 4.4]], "for": "under the pavement"},
+    {"floor": 4.25, "ring": [["C", -50.0, 1.4], ["C", -38.2, 0.8], ["C", -38.2, 4.4], ["C", -50.0, 4.3]], "for": "under the pavement"},
+    {"floor": 4.32, "ring": [["C", -59.6, 2.0], ["C", -50.0, 1.4], ["C", -50.0, 4.3], ["C", -59.6, 4.2]], "for": "under the pavement"}],
+  "paths": [[3, 1.6, ["C", -18, 6.5], ["C", -40, 6.15], ["C", -63, 5.95]]]
 }

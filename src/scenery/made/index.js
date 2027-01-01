@@ -70,6 +70,7 @@ import { BEHIND_CHURCH } from './behindchurch.js';
 import { PORTHMELLON_SLOPE } from './porthmellonslope.js';
 import { JACKSONS_HILL } from './jacksonshill.js';
 import { STRAND_SLOPE } from './strandslope.js';
+import { BEHIND_STRAND_PAIRS } from './behindstrandpairs.js';
 import { PORTHMELLON_HILL } from './porthmellonhill.js';
 import { PORTHMELLON_ESTATE } from './porthmellonestate.js';
 import { PORTHMELLON_ESTATE_NORTH } from './porthmellonestatenorth.js';
@@ -79,6 +80,7 @@ import { ABBEY_FARM } from './abbeyfarm.js';
 import { ABBEY_ROW } from './abbeyrow.js';
 import { CARNWETHERS } from './carnwethers.js';
 import { CARNWETHERS_GARAGE } from './carnwethersgarage.js';
+import { BUS_SHELTER_BUNGALOW } from './busshelterbungalow.js';
 import { COUNTRY_HOUSE } from './countryhouse.js';
 import { BARNS } from './barns.js';
 import { AGNES_HIGHER_TOWN } from './agneshighertown.js';
@@ -109,12 +111,14 @@ import { BEHIND_PORTHCRESSA } from './behindporthcressa.js';
 import { SHEARWATER } from './shearwater.js';
 import { CHURCH_TERRACE } from './churchterrace.js';
 import { DORMER_ROW } from './dormerrow.js';
+import { PALE_ROW } from './palerow.js';
 import { INFORMATION_HOUSES } from './informationhouses.js';
 import { MINCARLO } from './mincarlo.js';
 import { CARN_THOMAS } from './carnthomas.js';
 import { HELL_BAY } from './hellbay.js';
 import { HELL_BAY_YARD } from './hellbayyard.js';
 import { FRAGGLE_ROCK } from './fragglerock.js';
+import { BOARDED_BUNGALOW } from './boardedbungalow.js';
 import { PORTHMELLON_LANE } from './porthmellonlane.js';
 import { LEUMEAH } from './leumeah.js';
 import { SANTAMANA } from './santamana.js';
@@ -356,6 +360,7 @@ import { WEST_BUNGALOWS } from './westbungalows.js';
 import { PENNLYON_EAST } from './pennlyoneast.js';
 import { BEACH_WHITE_HOUSE } from './beachwhitehouse.js';
 import { PORTHCRESSA_BLUE } from './porthcressablue.js';
+import { GARRISON_TERRACE } from './garrisonterrace.js';
 import { OLD_TOWN_RED_ROW } from './oldtownredrow.js';
 
 // A line each, so that two branches adding a place do not clash (.gitattributes).
@@ -432,6 +437,7 @@ export const MADE = {
   ...HELL_BAY,
   ...HELL_BAY_YARD,
   ...FRAGGLE_ROCK,
+  ...BOARDED_BUNGALOW,
   ...SOLEIL_DOR,
   ...SOLEIL_BEACH,
   ...RED_ROOF,
@@ -585,7 +591,7 @@ export const MADE = {
   ...BEHIND_PORTHCRESSA,
   ...SHEARWATER,
   ...CHURCH_TERRACE,
-  ...DORMER_ROW, ...INFORMATION_HOUSES,
+  ...PALE_ROW, ...DORMER_ROW, ...INFORMATION_HOUSES,
   ...LAUNCESTON_CLOSE, ...LONG_SHED,
   ...OLD_TOWN_STREET, ...OLD_TOWN_TERRACE,
   ...OLD_TOWN_GRANITE,
@@ -629,6 +635,7 @@ export const MADE = {
   ...LONGSTONE,
   ...CARNWETHERS,
   ...CARNWETHERS_GARAGE,
+  ...BUS_SHELTER_BUNGALOW,
   ...COUNTRY_HOUSE,
   ...BARNS,
   ...LOWER_GANILLY,
@@ -681,6 +688,7 @@ export const MADE = {
   ...PENNLYON_EAST,
   ...BEACH_WHITE_HOUSE,
   ...PORTHCRESSA_BLUE,
+  ...GARRISON_TERRACE,
   ...OLD_TOWN_RED_ROW,
   ...WATCH_HOUSE,
   ...LIGHTHOUSE_COTTAGE,
@@ -752,6 +760,7 @@ export const MADE = {
   ...BLOCKHOUSE_COTTAGES,
   ...TRESCO_ABBEY,
   ...ABOVE_CHURCH, ...STRAND_SLOPE,
+  ...BEHIND_STRAND_PAIRS,
   ...BEHIND_CHURCH,
   ...PORTHMELLON_SLOPE,
   ...JACKSONS_HILL,
