@@ -202,6 +202,7 @@ import { CARRON_ROW } from './carronrow.js';
 import { TOWN_PLACE } from './townplace.js';
 import { MIDDLE_TOWN_APPLE } from './middletownapple.js';
 import { PLAINS_HOUSE } from './plainshouse.js';
+import { WEST_LANE_HOUSES } from './westlanehouses.js';
 import { SIGNAL_ROCK_WEST } from './signalrockwest.js';
 import { SIGNAL_ROCK_BARN } from './signalrockbarn.js';
 import { HIGHER_TOWN_LONG } from './highertownlong.js';
@@ -377,6 +378,8 @@ import { PENNLYON_EAST } from './pennlyoneast.js';
 import { BEACH_WHITE_HOUSE } from './beachwhitehouse.js';
 import { PORTHCRESSA_BLUE } from './porthcressablue.js';
 import { GARRISON_TERRACE } from './garrisonterrace.js';
+import { GARRISON_GREY } from './garrisongrey.js';
+import { GARRISON_PINK } from './garrisonpink.js';
 import { OLD_TOWN_RED_ROW } from './oldtownredrow.js';
 
 // A line each, so that two branches adding a place do not clash (.gitattributes).
@@ -715,6 +718,8 @@ export const MADE = {
   ...BEACH_WHITE_HOUSE,
   ...PORTHCRESSA_BLUE,
   ...GARRISON_TERRACE,
+  ...GARRISON_GREY,
+  ...GARRISON_PINK,
   ...OLD_TOWN_RED_ROW,
   ...WATCH_HOUSE,
   ...LIGHTHOUSE_COTTAGE,
@@ -733,6 +738,7 @@ export const MADE = {
   ...TOWN_PLACE,
   ...MIDDLE_TOWN_APPLE,
   ...PLAINS_HOUSE,
+  ...WEST_LANE_HOUSES,
   ...SIGNAL_ROCK_WEST,
   ...SIGNAL_ROCK_BARN,
   ...HIGHER_TOWN_LONG,
