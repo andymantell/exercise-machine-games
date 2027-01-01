@@ -311,6 +311,7 @@ What stands in a garden or on a terrace: chairs, tables, parasols, barbecues, po
 - `litterBin(f, u, o, y, { wide = 0.4, deep = 0.36, high = 0.9, look })`: A litter bin outside a shop: a plastic case a little narrower at its foot, a dark mouth under its lid (P36). u, o: its middle.
 - `teapot(f, u, o, y, { h = 0.17, turn = 0, look = WHITE, lid = look } = {})`: A china teapot, h tall with its lid, its spout the way `turn` says (Covean Cottage, P254, P630: a row of them on the sill of the tea room). Close to only.
 - `seedlingFrame(f, u0, u1, o0, o1, foot, y1, { fall = 0.1, look = WHITE, net = of('render', 0x5f9a7c), legs = 0, seed = 1 } = {})`: A cold frame on legs, or standing on the ground: a white-painted box from u0 to u1, o0 to o1, its top falling from y1 at the back to y1 - fall, trays of seedlings in it under green netting (P1644). foot: where its box begins.
+- `plankSeat(f, u, o, y, { long = 1.9, turn = 0, tones = BLEACHED, rise = 0.07 } = {})`: A bench of great bleached planks by a lane: two slab ends that lean back, a plank to sit on and one broad backboard sawn in a shallow bow (the seats at New Grimsby, P1325, P169). Its middle at u, o; looks along +o, `turn` round from it.
 
 ### kit/ground.js
 What is underfoot: paving, flags, brick.
@@ -431,6 +432,7 @@ Plants of a place, from its rows in tools/scenery/own/ or given in the house's o
 - `twigBush(f, u, o, y, { high = 1.1, wide = 1.2, many = 150, tones = [0x6d4a34, 0x7c563c, 0x5c3f2e, 0x8a6547], seed = 1 } = {})`: A bare brown shrub in winter, all fine twigs (Island Fish): `high` and `wide` its size, many: twigs from the foot, each of which forks twice.
 - `echiumTree(f, { at: [u, o], foot, fork, r = 0.06, heads })`: An old tree echium in flower that has branched: a bare trunk at `at` [u, o] from `foot` to `fork`, a curving bough to each of heads [u, o, y, top], there a ruff of long leaves, and a tall spike of blue flowers from it up to `top` (P1259).
 - `palmMops(heads, leaves = 60)`: The heads of cabbage palms seen over water or from across a field, where the full ones cost too much: each of `heads` [x, z, y, size] a ball of pointed leaves, the lowest ones hanging. leaves: how many a head.
+- `looseHedge(f, line, y, { high = 1.8, wide = 2, looks, step = 0.85, many = 1000, core = 0.84, seed = 1 })`: A hedge let grow: round shrubs of `leafMound` run together along [u, o] points from y, lumpy on top and at the sides, no two alike; from further off one plain clipped body. looks: its leaves' colours as hex; step: metres between shrubs; many: leaves to a square metre.
 
 ### kit/porches.js
 What is built on to a house: porches, hoods, balconies, garden rooms, flat-roofed rooms, and sheds.
@@ -555,6 +557,7 @@ Roofs: slopes of slates and tiles with their undersides, edges, hips and boards.
 - `raisedLights(f, { at, top: [o0, y0], foot: [o1, y1], up = 0.16, look = CURB, glass = SKY, dull = [] })`: Small lights bolted over a roof of cement sheets in one long row, each a sheet of glass on a raised kerb (the long shed at Old Town, P701). at: [u0, u1] of each; top, foot: [o, y] of the ROOF at the row's upper and lower edge; up: how high the kerb; dull: numbers of those whose glass is a brown sheet in its place.
 - `roofCap(f, u, o, y, look = gloss(0xc9cac6))`: The round cap of a drain's vent low on a slope of tiles, the slope's height there y (Old Town, P1073).
 - `edgedFelt(f, { u0, u1, o0, o1, y, look = PALE_FELT, edge = METAL_EDGE, high = 0.11, over = 0.04, sides = [true, true, true, true] })`: A flat roof of pale felt from (u0, o0) to (u1, o1), its top at y, with a thin metal edge standing a little proud of the walls (Godolphin House, P43). sides: [front, back, left, right], those that have the edge; high: of the edge.
+- `hipCorner(f, { at: [U, O], side: A, behind: B, slates, cover, tones = [0x2d3036, 0x34383f], spout = BLACK, seed = 1 })`: The outer corner of an L-shaped roof, where the ridges of two wings meet at `at` [u, o]: one slope falls towards less u, the other behind, and a hip runs down between them to the corner of the walls (Bay House, P1219). side: { y: that slope's ridge, eave: [u, y] }, behind: { y, eave: [o, y] }; slates, cover: as for `gabledBlock`; tones: the tiles up the hip; spout: the gutters.
 
 ### kit/round.js
 Things built round: the walls of towers and windmills stone by stone, what hangs on them, and the roofs and seats that run round their feet (walls.js has `bentRound`, for thin work in courses).
