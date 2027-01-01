@@ -468,6 +468,7 @@ Railings and steps.
 - `panelAerial([x, y, z], [nx, nz], high, { wide = 0.28, deep = 0.14, back = 0.7, look = gloss(0xe6e8e7), iron = MAST_STEEL } = {})`: A flat white panel aerial on a pole, as telephone masts carry: its middle, the way [x, z] it looks, its height; back: how far behind it the steel it is clamped to stands.
 - `feedDish(c, n, r, { look = gloss(0xdfe2e2), iron = MAST_STEEL } = {})`: A round dish on a mast or a post with a white rim and its feed on an arm: its middle, the way it looks [x, y, z], its half width.
 - `cableLadder(at, ys, [nx, nz], wide, { look = gloss(0x77736a, 'cream', 200), rail = gloss(0x33373a, 'black'), seed = 1 } = {})`: A ladder of cables up a mast: two dark side rails with pale cables packed between them and rungs behind. at: y => the place of its middle; ys: the heights where it bends, lowest first; face: the way [x, z] it looks; wide: between its rails.
+- `drumDish(c, n, r, deep = 0.35, look = gloss(0xe2e4e3))`: A dish behind a flat round cover, as radio links on masts have: a short drum closed at both ends (Halangy Down, P413). c: its middle; n: the way [x, y, z] it looks; r: its half width; deep: from back to cover.
 
 ### kit/parapets.js
 Flat-roofed stone blocks behind a parapet, as a tower or a castellated wing has, and the stone-mullioned windows that go with them.
