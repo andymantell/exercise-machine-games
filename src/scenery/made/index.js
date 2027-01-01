@@ -70,6 +70,7 @@ import { BEHIND_CHURCH } from './behindchurch.js';
 import { PORTHMELLON_SLOPE } from './porthmellonslope.js';
 import { JACKSONS_HILL } from './jacksonshill.js';
 import { STRAND_SLOPE } from './strandslope.js';
+import { BEHIND_STRAND_PAIRS } from './behindstrandpairs.js';
 import { PORTHMELLON_HILL } from './porthmellonhill.js';
 import { PORTHMELLON_ESTATE } from './porthmellonestate.js';
 import { PORTHMELLON_ESTATE_NORTH } from './porthmellonestatenorth.js';
@@ -80,6 +81,7 @@ import { ABBEY_FARM } from './abbeyfarm.js';
 import { ABBEY_ROW } from './abbeyrow.js';
 import { CARNWETHERS } from './carnwethers.js';
 import { CARNWETHERS_GARAGE } from './carnwethersgarage.js';
+import { BUS_SHELTER_BUNGALOW } from './busshelterbungalow.js';
 import { COUNTRY_HOUSE } from './countryhouse.js';
 import { BARNS } from './barns.js';
 import { AGNES_HIGHER_TOWN } from './agneshighertown.js';
@@ -254,6 +256,8 @@ import { BEHIND_SEASPRAY } from './behindseaspray.js';
 import { FIELD_HUT_TRESCO } from './fieldhuttresco.js';
 import { NEW_GRIMSBY_SHEDS } from './newgrimsbysheds.js';
 import { BOAT_SHED_NEW_GRIMSBY } from './boatshednewgrimsby.js';
+import { TEANIA } from './teania.js';
+import { MIDDLE_FORK } from './middlefork.js'; // the big boarded shed on that plot is in ../close.js: only the bank before it is drawn here
 import { STONE_HOUSE_NEW_GRIMSBY } from './stonehousenewgrimsby.js';
 import { DOLPHIN_ROW } from './dolphinrow.js';
 import { WHITE_BY_BAY_HOUSE } from './whitebybayhouse.js';
@@ -632,6 +636,7 @@ export const MADE = {
   ...LONGSTONE,
   ...CARNWETHERS,
   ...CARNWETHERS_GARAGE,
+  ...BUS_SHELTER_BUNGALOW,
   ...COUNTRY_HOUSE,
   ...BARNS,
   ...LOWER_GANILLY,
@@ -756,6 +761,7 @@ export const MADE = {
   ...BLOCKHOUSE_COTTAGES,
   ...TRESCO_ABBEY,
   ...ABOVE_CHURCH, ...STRAND_SLOPE,
+  ...BEHIND_STRAND_PAIRS,
   ...BEHIND_CHURCH,
   ...PORTHMELLON_SLOPE,
   ...JACKSONS_HILL,
@@ -770,6 +776,7 @@ export const MADE = {
   ...HILLFOOT,
   ...MUSEUM,
   ...SEASPRAY_TRESCO,
+  ...WHITE_TERRACE_NEW_GRIMSBY, ...STONE_HOUSE_NEW_GRIMSBY, ...TEANIA, ...MIDDLE_FORK, ...NEW_GRIMSBY_SHEDS,
   ...BEHIND_SEASPRAY,
   ...FIELD_HUT_TRESCO,
   ...WHITE_TERRACE_NEW_GRIMSBY, ...STONE_HOUSE_NEW_GRIMSBY, ...NEW_GRIMSBY_SHEDS,
