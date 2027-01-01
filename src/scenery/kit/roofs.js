@@ -1,9 +1,9 @@
 // Roofs: slopes of slates and tiles with their undersides, edges, hips and boards.
-import { block, chance, gutter, rolltiles, ridge, PAINTS, shiplap, timber, corrugated, ashlar, glazing } from '../kit.js';
+import { block, chance, gutter, rolltiles, ridge, PAINTS, shiplap, corrugated, ashlar, glazing, timber } from '../kit.js';
 import { lin, Frame } from '../parts.js';
 import { lichen, slated } from '../recipes.js';
 import { LAYER } from '../textures.js';
-import { gloss, of, edged, paint, xz, between, outward, mix, tint, turnedAt, lineAt } from './basics.js';
+import { turnedAt, lineAt, gloss, of, edged, outward, paint, xz, between, mix, tint } from './basics.js';
 
 const BLACK = gloss(0x24262a, 'black');
 const GLAZED = { ...gloss(0x9fb0b4, 'varnish') };
@@ -145,14 +145,14 @@ export function leadDormer(m, f, o, { u0, u1, y0, y1, into = 1.6, rise = 0.14, s
 }
 
 const ZINC = of('render', 0xb4b6b3), RUST = of('render', 0xb07a2c);
-// A slope of zinc sheets with standing seams up it, `pitch` apart, grey going orange where lichen has hold. top, foot: [o, y]; stain: how much of it is orange.
-export function seamedZinc(m, f, { u0, u1, top: [o0, y0], foot: [o1, y1], pitch = 0.98, look = ZINC, growth = RUST, stain = 0.6, thick = 0.2, seed = 1 }) {
+// A slope of zinc sheets with standing seams up it, `pitch` apart, grey going orange where lichen has hold. top, foot: [o, y]; stain: how much of it is orange; under: the look of its underside, where one can walk beneath it.
+export function seamedZinc(m, f, { u0, u1, top: [o0, y0], foot: [o1, y1], pitch = 0.98, look = ZINC, growth = RUST, stain = 0.6, thick = 0.2, under = UPVC, seed = 1 }) {
   const L = Math.hypot(o1 - o0, y1 - y0), out = [0, ((y0 - y1) / L) * Math.sign(o1 - o0), Math.abs(o1 - o0) / L], n = Math.max(1, Math.round((u1 - u0) / pitch)), W = (u1 - u0) / n, at = (t, h = 0) => [o0 + (o1 - o0) * t + out[1] * h, y0 + (y1 - y0) * t + out[2] * h];
   if (m.level < 2) m.flat(f, [[u0, ...at(0)], [u1, ...at(0)], [u1, ...at(1)], [u0, ...at(1)]], out, { ...look, color: mix(look.color, growth.color, stain * 0.12), whole: true });
   else { const R = m.level > 2 ? 7 : 3, shade = (i, t) => mix(look.color, growth.color, Math.max(0, Math.min(1, (chance(seed + i * 5.3) * 1.2 - 0.45 + 0.7 * (chance(seed + i * 3.1 + Math.round(t * R) * 7.7) - 0.4)) * stain * 1.6)));
     for (let i = 0; i < n; i++) for (let j = 0; j < R; j++) { const a = u0 + W * i, b = a + W, p = j / R, q = (j + 1) / R, mean = mix(shade(i, p), shade(i, q), 0.5); m.flat(f, [[a, ...at(p)], [b, ...at(p)], [b, ...at(q)], [a, ...at(q)]], out, { ...look, color: mean, whole: true }); } }
   if (m.level > 1) for (let i = 0; i <= n; i++) { const u = Math.min(u1 - 0.02, Math.max(u0 + 0.02, u0 + W * i)), h = 0.045, p = [at(0), at(1), at(1, h), at(0, h)]; for (const s of [-1, 1]) m.flat(f, p.map((q) => [u + s * 0.014, ...q]), [s, 0, 0], look); m.flat(f, [[u - 0.014, ...at(0, h)], [u + 0.014, ...at(0, h)], [u + 0.014, ...at(1, h)], [u - 0.014, ...at(1, h)]], out, look); }
-  m.flat(f, [[u0, ...at(0, -thick)], [u1, ...at(0, -thick)], [u1, ...at(1, -thick)], [u0, ...at(1, -thick)]], out.map((v) => -v), UPVC);
+  m.flat(f, [[u0, ...at(0, -thick)], [u1, ...at(0, -thick)], [u1, ...at(1, -thick)], [u0, ...at(1, -thick)]], out.map((v) => -v), under);
 }
 
 // A roof of ribbed metal whose long edges rise and dip: back and front are its two edges, each { o, line: [[u, y], ...] } from left to right, the sheets straight from one to the other, a rib every `pitch`, a deep fascia hung from the front edge and round both ends, a soffit behind it (St Mary's Airport, P449).
@@ -845,4 +845,13 @@ export function crossedGable(m, f, { mid, top, pitch, left, right, o, wall, cros
     const far = (top - deep * 0.9 - cy + beam * 0.5) / (pitch - k), up = (top - deep * 0.8 - cy) / (pitch + k), T = timber(f, 0xe9e8e2, 'u', seed + s), C = { ...look, color: look.color.map((v, i) => (v + T.color[i]) / 2) }, d0 = -up, d1 = Math.min(L - 0.05, far), P = o - 0.09 - (s > 0 ? 0.02 : 0), y = (d) => cy - k * d; // this timber begins over on the other side of the ridge
     band(d0, d1, y(d0) - beam, y(d0), y(d1) - beam, y(d1), P, C); if (m.level > 1) m.flat(f, [[u(d0), P, y(d0) - beam], [u(d1), P, y(d1) - beam], [u(d1), P - 0.1, y(d1) - beam], [u(d0), P - 0.1, y(d0) - beam]], [-s * k, 0, -1], tint(C, 2, 0.6));
   }
+}
+
+const GREYGREEN = of('concrete', 0x7d857c);
+// A felted slope between any four corners, which need not lie in one plane: the low roofs round the house at Old Town beach (P1115), whose eave runs aslant to the wall. corners: [u, o, y] at the top left, top right, foot right and foot left, as one looks at it from its foot; laps: how far apart its sheets lap, running down it; out: [du, do], the way it falls;
+// edge: the painted board along its foot, `deep` high; sides: whether the left and the right edge have one too; under: what is seen from below.
+export function feltedSlope(m, f, [a, b, c, d], { out, laps = 1, look = GREYGREEN, edge = UPVC, deep = 0.16, sides = [true, true], under = of('boards', 0xb9b8b2), thick = 0.05, seed = 1 }) {
+  const mid = (p, q, t) => p.map((v, i) => v + (q[i] - v) * t), up = ([u, o, y], h = thick) => [u, o, y + h], long = Math.hypot(c[0] - d[0], c[1] - d[1]), n = m.level > 2 ? Math.max(1, Math.round(long / laps)) : m.level < 1 ? 1 : 3;
+  for (let i = 0; i < n; i++) { const s = i / n, t = (i + 1) / n, l = m.level > 2 ? { ...tint(look, seed + i * 3.7, 0.13), whole: true } : { ...look, whole: true }, [p, q, r, w] = [mid(a, b, s), mid(a, b, t), mid(d, c, t), mid(d, c, s)]; m.flat(f, [up(p), up(q), up(r)], [...out, 2], l); m.flat(f, [up(p), up(r), up(w)], [...out, 2], l); if (m.level > 2 && i) m.mesh.bar(f.at(...up(p, thick + 0.004)), f.at(...up(w, thick + 0.004)), 0.014, tint(look, seed + i, 0.1), 4); m.flat(f, [up(p, -0.02), up(q, -0.02), up(r, -0.02)], [0, 0, -1], under); m.flat(f, [up(p, -0.02), up(r, -0.02), up(w, -0.02)], [0, 0, -1], under); }
+  for (const [p, q, way, on] of [[d, c, out, true], [a, d, [d[1] - a[1], a[0] - d[0]], sides[0]], [b, c, [b[1] - c[1], c[0] - b[0]], sides[1]]]) if (on) m.flat(f, [up(p, thick - (m.level < 1 ? Math.max(deep, 0.28) : deep)), up(q, thick - (m.level < 1 ? Math.max(deep, 0.28) : deep)), up(q, thick + 0.015), up(p, thick + 0.015)], [...way, 0], { ...edge, whole: true });
 }
