@@ -277,14 +277,14 @@ export class Maker {
   }
 
   // A window lying in a slope that falls from [mid, ridge] to [o, y]: a dark frame standing out of the slates, plain glass in it, and grey flashing round it.
-  skylight(f, { u0, u1, mid, ridge, o, y, from, to, bar = false }) {
+  skylight(f, { u0, u1, mid, ridge, o, y, from, to, bar = false, sash = SASH }) {
     const long = Math.hypot(o - mid, y - ridge), up = [(ridge - y) / long * Math.sign(o - mid), Math.abs(o - mid) / long], out = [0, up[0], up[1]];
     const at = (u, k, h) => [u, mid + (o - mid) * k + up[0] * h, ridge + (y - ridge) * k + up[1] * h], w = 0.07, e = w / long;
     const lying = (a, b, k, l, h, look) => this.flat(f, [at(a, k, h), at(b, k, h), at(b, l, h), at(a, l, h)], out, look);
     lying(u0 - 0.1, u1 + 0.1, from - 0.07 / long, to + 0.16 / long, 0.1, LOOK.lead);
-    for (const [a, b, k, l] of [[u0, u1, from, from + e], [u0, u1, to - e, to], [u0, u0 + w, from + e, to - e], [u1 - w, u1, from + e, to - e]]) lying(a, b, k, l, 0.2, SASH);
-    for (const [p, q, way] of [[[u0, from], [u1, from], [0, -(o - mid), ridge - y]], [[u0, to], [u1, to], [0, o - mid, y - ridge]], [[u0, from], [u0, to], [-1, 0, 0]], [[u1, from], [u1, to], [1, 0, 0]]]) this.flat(f, [at(...p, 0.05), at(...q, 0.05), at(...q, 0.2), at(...p, 0.2)], way, SASH);
-    if (bar) lying((u0 + u1) / 2 - 0.018, (u0 + u1) / 2 + 0.018, from + e, to - e, 0.185, SASH);
+    for (const [a, b, k, l] of [[u0, u1, from, from + e], [u0, u1, to - e, to], [u0, u0 + w, from + e, to - e], [u1 - w, u1, from + e, to - e]]) lying(a, b, k, l, 0.2, sash);
+    for (const [p, q, way] of [[[u0, from], [u1, from], [0, -(o - mid), ridge - y]], [[u0, to], [u1, to], [0, o - mid, y - ridge]], [[u0, from], [u0, to], [-1, 0, 0]], [[u1, from], [u1, to], [1, 0, 0]]]) this.flat(f, [at(...p, 0.05), at(...q, 0.05), at(...q, 0.2), at(...p, 0.2)], way, sash);
+    if (bar) lying((u0 + u1) / 2 - 0.018, (u0 + u1) / 2 + 0.018, from + e, to - e, 0.185, sash);
     lying(u0 + w, u1 - w, from + e, to - e, 0.17, { ...GLASS, open: PANE, door: 0, seed: 3, face: [0.6, 1], uv: () => [0.3, 0] }); // too narrow, as the paint is told, for curtains (material.js): they would cover it all with folds
   }
 }

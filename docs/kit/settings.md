@@ -24,7 +24,7 @@ Made by `node tools/kit/index.mjs` from the source. Do not edit. What each part 
 - `pipe(f, u, o, y0, y1, look = black)`
 - `railing(f, line, y, { high = 1.05, gap = 0.135, board = 0.085, look = tarred } = {})`
 - `chimney(f, { u, o, y0, y1, l = 0.9, w = 0.55, look, pots = 2, ...more })`
-- `skylight(f, { u0, u1, mid, ridge, o, y, from, to, bar = false })`
+- `skylight(f, { u0, u1, mid, ridge, o, y, from, to, bar = false, sash = SASH })`
 
 ## kit.js: `window(m, f, ...)`
 - `chance(n)`
@@ -41,7 +41,7 @@ Made by `node tools/kit/index.mjs` from the source. Do not edit. What each part 
 - `pipe(f, u, o, y0, y1, look, o1 = o)`
 - `ridge(f, u0, u1, o, y, fall, look, { long = 0.45, r = 0.13 } = {})`
 - `slateEdge(f, u0, u1, o, y, fall, look, { wide = 0.28, way = 1 } = {})`
-- `rolltiles(f, { u0, u1, mid, ridge: top, o, y, wide = 0.33, courses, rolls = 2, high = 0.032, tones, lichen, far, seed = 1, from = () => u0, to = () => u1, skip = () => false, thick = 0.02, dark = DARK })`
+- `rolltiles(f, { u0, u1, mid, ridge: top, o, y, wide = 0.33, courses, rolls = 2, high = 0.032, tones, lichen, far, seed = 1, from = () => u0, to = () => u1, skip = () => false, thick = 0.02, dark = DARK, vary = 1 })`
 - `corrugated(f, { u0, u1, o0, y0, o1, y1 }, look, { pitch = 0.076, deep = 0.018, seed = 1, vary = 0.16, under = { layer: LAYER.concrete, color: lin(0x3f3d39) } } = {})`
 - `glazing(f, o, { u0, u1, y0, top, at = [], rails = [], look = white, w = 0.075, seed = 90 })`
 - `lightWall(f, o, { u0, u1, y0, y1, at = [], rail, w = 0.075, look = white, vents = look, ajar = [], sill = 0.13, seed = 60 })`
