@@ -726,7 +726,7 @@ const SEEDED = [0xb79a86, 0xa58a76, 0xc4a994, 0x967a66, 0xae8f80].map((c) => of(
 // A great old cushion of thrift in turf by the sea, its flowers gone to brown paper, one of many that run into one another (Round Island, P1613): round its middle [x, z, y], r across from there and h high. heads, leaf: looks of the dry heads and of the green between them; many: heads to a square metre close to.
 export function seedThrift(m, [x, z, y], r, h, { heads = SEEDED, leaf = SEEDED_LEAF, many = 1000, seed = 1 } = {}) {
   const near = m.level > 2, fine = m.level > 1, rings = [[r, y - 0.1], [r * 0.86, y + h * 0.3], [r * 0.62, y + h * 0.7], [r * 0.32, y + h * 0.94], [0, y + h]], far = SEEDED_FAR[seed % 3];
-  if (!fine) { m.mesh.lathe({ x, z, sides: 5, rings: [rings[0], rings[2], rings[4]], looks: [far, far] }); return; }
+  if (!fine) { m.mesh.lathe({ x, z, sides: 5, rings: m.level < 1 ? [rings[0], rings[4]] : [rings[0], rings[2], rings[4]], looks: [far, far] }); return; }
   m.mesh.lathe({ x, z, sides: near ? 10 : 7, rings, looks: near ? SEEDED_UNDER : [SEEDED_UNDER[1], far, far, far] });
   const n = Math.round(Math.PI * r * r * (near ? many : 125)), size = near ? 0.017 : 0.037;
   for (let i = 0; i < n; i++) {

@@ -72,7 +72,7 @@ function keepers(m) {
 
 // The cushions of thrift on both sides of the path, their flowers over. A row of landmarks.js, so that they are drawn for how near the path is, not the signal house.
 export const ISLAND_THRIFT = [219, -7658];
-export function islandThrift(m) { OWN.gardens.roundislandthrift.forEach(([, x, z, y, r, h], i) => seedThrift(m, [x, z, y], r, h, { seed: i + 1 })); }
+export function islandThrift(m) { OWN.gardens.roundislandthrift.forEach(([, x, z, y, r, h], i) => { if (m.level >= 1 || i % 3 === 0) seedThrift(m, [x, z, y], m.level < 1 ? r * 1.6 : r, h, { seed: i + 1 }); }); }
 
 // In the yard and along the way in: the white block by the path, the gate posts, the old plank fence towards the signal house.
 function yard(m) {

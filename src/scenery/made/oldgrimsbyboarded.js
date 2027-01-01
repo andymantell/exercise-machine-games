@@ -58,7 +58,7 @@ function blue(m) {
 // The low wall of pale stones at the corner of the green house's grass.
 function greenGarden(m) {
   const f = new Frame(...G_FRAME);
-  if (m.level > 1) lineWall(m, f, [[-0.9, 0.35], [1.35, 1.55], [3.75, 4.25]], { foot: [6.7, 6.5], top: [7.75, 7.6], wide: 0.42, seed: 51 });
+  if (m.level > 1) lineWall(m, f, [[-0.9, 0.35], [1.35, 1.55], [3.75, 4.25]], { foot: 6.3, top: [7.75, 7.6], wide: 0.42, seed: 51 });
 }
 // The pale-leaved shrub against the blue house, in the corner of its bay.
 function blueGarden(m) {
