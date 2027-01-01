@@ -1,6 +1,6 @@
 // What is fixed to a house: aerials, lamps, name slates, meters, pipes.
 import { PAINTS, block, chance, gutter, timber } from '../kit.js';
-import { Frame, lin, LOOK } from '../parts.js';
+import { Frame, LOOK, lin } from '../parts.js';
 import { gloss, of, paint } from './basics.js';
 import { lettering } from './lettering.js';
 import { plant, unionFlag } from '../garden.js';
@@ -391,4 +391,38 @@ export function roundCable(m, [cx, cz], r, places, { off = 0.03, thick = 0.014, 
 // An iron arm on a parapet, for an aerial or a block: from its foot up and out to an eye at its tip, a thin stay from the tip down to the wall. foot, tip, stay: [x, y, z].
 export function parapetArm(m, foot, tip, stay, look = CABLE_BLACK) {
   if (m.level < 2) return; m.mesh.bar(foot, tip, 0.022, look, 5); m.mesh.bar(tip, stay, 0.008, look, 3); m.mesh.bar([tip[0], tip[1] - 0.06, tip[2]], [tip[0], tip[1] + 0.1, tip[2]], 0.012, look, 4);
+}
+
+// A shop's blind rolled up under its board, only its scalloped edge showing, with an iron arm folded down at each end (P119). From u0 to u1, y: the top of its box; arm: how far the arms hang.
+export function rolledBlind(m, f, u0, u1, y, { look = gloss(0x1d6a4c, 'green'), out = 0.19, drop = 0.2, scallop = 0.05, arm = 0.9 } = {}) {
+  m.box(f, u0, u1, 0, out - 0.03, y - 0.09, y, { ...look, color: look.color.map((v) => v * 0.7) }, { under: true }); const n = m.level > 2 ? Math.round((u1 - u0) / 0.16) : m.level > 1 ? 1 : 0, o = out, y1 = y - drop;
+  m.flat(f, [[u0, 0, y + 0.005], [u1, 0, y + 0.005], [u1, o, y - 0.05], [u0, o, y - 0.05]], [0, 0.3, 1], look); m.flat(f, [[u0, o, y1], [u1, o, y1], [u1, o, y - 0.05], [u0, o, y - 0.05]], [0, 1, 0], look);
+  for (let i = 0; i < n; i++) { const a = u0 + ((u1 - u0) * i) / n, b = u0 + ((u1 - u0) * (i + 1)) / n, q = (b - a) * 0.22; m.flat(f, n > 1 ? [[a, o, y1], [a + q, o, y1 - scallop], [b - q, o, y1 - scallop], [b, o, y1]] : [[a, o, y1 - scallop * 0.7], [b, o, y1 - scallop * 0.7], [b, o, y1], [a, o, y1]], [0, 1, 0], look); }
+  if (m.level > 1 && arm) for (const u of [u0 + 0.03, u1 - 0.03]) { m.mesh.bar(f.at(u, 0.05, y - 0.1), f.at(u, 0.05, y - 0.1 - arm), 0.016, look, 5); m.mesh.bar(f.at(u, o - 0.03, y - 0.12), f.at(u, 0.06, y - 0.1 - arm * 0.85), 0.012, look, 4); }
+}
+
+const FINGERS = gloss(0x1c1d20, 'black'), LETTERED = gloss(0xb9bab6, 'grey');
+// A black finger post at [u, o], its foot at y. arms: [height over its foot, length, [along u, along o]] each; plates: dark plates on it, [foot, head, width, [along u, along o], colour of its mark].
+export function fingerPost(m, f, u, o, y, { high = 2.7, arms = [], plates = [], look = FINGERS } = {}) {
+  if (m.level < 1) return; const near = m.level > 2; m.mesh.bar(f.at(u, o, y - 0.3), f.at(u, o, y + high), 0.045, look, near ? 12 : 5); if (near) { m.mesh.bar(f.at(u, o, y), f.at(u, o, y + 0.5), 0.06, look, 12); m.mesh.bar(f.at(u, o, y + high), f.at(u, o, y + high + 0.05), 0.065, look, 12); }
+  const turned = ([a, b]) => { const p = f.at(u, o, 0), q = f.at(u + a, o + b, 0); return new Frame(p[0], p[2], q[0] - p[0], q[2] - p[2]); };
+  if (m.level < 2) return;
+  for (const [h, l, way] of arms) { const g = turned(way), t = 0.014, c = y + h, ring = [[0.03, c - 0.055], [l - 0.06, c - 0.055], [l, c], [l - 0.06, c + 0.055], [0.03, c + 0.055]]; for (const s of [1, -1]) { m.flat(g, ring.map(([a, b]) => [a, s * t, b]), [0, s, 0], look); if (near) m.flat(g, [[0.1, s * (t + 0.002), c - 0.018], [l - 0.12, s * (t + 0.002), c - 0.018], [l - 0.12, s * (t + 0.002), c + 0.018], [0.1, s * (t + 0.002), c + 0.018]], [0, s, 0], LETTERED); } if (near) ring.forEach((a, i) => { const b = ring[(i + 1) % 5]; m.flat(g, [[a[0], -t, a[1]], [b[0], -t, b[1]], [b[0], t, b[1]], [a[0], t, a[1]]], [b[1] - a[1], 0, a[0] - b[0]], look); }); }
+  for (const [a, b, w, way, mark] of plates) { const g = turned(way); m.box(g, 0.03, 0.03 + w, -0.012, 0.012, y + a, y + b, look, { under: true, back: true }); if (near && mark) for (const s of [1, -1]) m.flat(g, [[0.06, s * 0.014, y + a + 0.05], [w, s * 0.014, y + a + 0.05], [w, s * 0.014, y + b - 0.05], [0.06, s * 0.014, y + b - 0.05]], [0, s, 0], mark); }
+}
+
+const KIOSKSTEEL = gloss(0x8d9193, 'grey'), KIOSKLID = gloss(0x2a2d31, 'black'), KIOSKBAND = gloss(0xc9596b, 'red'), KIOSKBLUE = gloss(0x1f4f9e, 'blue'), KIOSKBACK = gloss(0xc9ccce, 'grey');
+// A telephone box of glass and steel, as put up from 1985: a square `wide` across with its near left corner at u, o and its foot at y; a coloured band under the lid, the telephone on a grey back.
+export function glassKiosk(m, f, u, o, y, { wide = 0.9, high = 2.15, band = KIOSKBAND } = {}) {
+  const u1 = u + wide, o1 = o + wide, t = y + high, B = (a, b, p, q, c, d, l) => m.box(f, a, b, p, q, c, d, l, { back: true, under: true }); B(u, u1, o, o1, t - 0.12, t, KIOSKLID); if (m.level < 1) { B(u, u1, o, o1, y, t - 0.12, KIOSKSTEEL); return; }
+  for (const [a, b] of [[u, o], [u1 - 0.06, o], [u, o1 - 0.06], [u1 - 0.06, o1 - 0.06]]) B(a, a + 0.06, b, b + 0.06, y, t - 0.12, KIOSKSTEEL);
+  for (const [g, l] of [[new Frame(f.at(u, o1, 0)[0], f.at(u, o1, 0)[2], ...f.t), wide], [f.across(u, 0, -1), 0], [f.across(u1, 0, 1), 0]]) { const a = l ? 0.06 : g.n[0] * f.t[0] + g.n[1] * f.t[1] > 0 ? -o1 + 0.06 : o + 0.06, b = a + wide - 0.12; for (const [c, d, k] of [[t - 0.3, t - 0.12, band], [y + 0.16, y + 0.22, KIOSKSTEEL], [y + 0.98, y + 1.04, KIOSKSTEEL]]) m.box(g, a, b, -0.04, -0.01, c, d, k, { back: true, under: true }); }
+  B(u + 0.06, u1 - 0.06, o + 0.01, o + 0.04, y + 0.2, t - 0.12, KIOSKBACK); if (m.level > 1) { B(u + 0.28, u1 - 0.28, o + 0.04, o + 0.2, y + 0.95, y + 1.5, KIOSKLID); B(u + 0.3, u1 - 0.3, o + 0.04, o + 0.07, y + 1.52, y + 1.75, KIOSKBLUE); B(u + 0.12, u + 0.25, o + 0.04, o + 0.06, y + 1.1, y + 1.45, KIOSKBLUE); }
+}
+
+const HYDRANT = gloss(0xe8c21f), HMARK = gloss(0x1c1d20, 'black');
+// The yellow plate of a fire hydrant, a black H on it, on a short concrete post with its foot at y; it looks out of frame f.
+export function hydrantPlate(m, f, u, o, y, { high = 0.72 } = {}) {
+  if (m.level < 1.5) return; m.box(f, u - 0.06, u + 0.06, o - 0.1, o, y - 0.3, y + high * 0.75, of('concrete', 0x99958a), { back: true }); m.box(f, u - 0.1, u + 0.1, o, o + 0.012, y + high - 0.28, y + high, HYDRANT, { under: true, back: true });
+  if (m.level > 2) for (const [a, b, c, d] of [[-0.055, -0.03, 0.04, 0.24], [0.03, 0.055, 0.04, 0.24], [-0.03, 0.03, 0.125, 0.15]]) m.flat(f, [[u + a, o + 0.014, y + high - 0.28 + c], [u + b, o + 0.014, y + high - 0.28 + c], [u + b, o + 0.014, y + high - 0.28 + d], [u + a, o + 0.014, y + high - 0.28 + d]], [0, 1, 0], HMARK);
 }

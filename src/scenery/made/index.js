@@ -98,6 +98,8 @@ import { CLARENCE } from './clarence.js';
 import { PEACEHAVEN } from './peacehaven.js';
 import { ESCALLONIA } from './escallonia.js';
 import { PIER_HOUSE } from './pierhouse.js';
+import { QUAY_HOUSE } from './quayhouse.js';
+import { BANK_CORNER } from './bankcorner.js';
 import { PENNLYON } from './pennlyon.js';
 import { SEA_SPRAY } from './seaspray.js';
 import { APPLETREE } from './appletree.js';
@@ -214,6 +216,8 @@ export const MADE = {
   ...PEACEHAVEN,
   ...ESCALLONIA,
   ...PIER_HOUSE,
+  ...QUAY_HOUSE,
+  ...BANK_CORNER,
   ...PENNLYON,
   ...SEA_SPRAY,
   ...SPANISH_LEDGE,

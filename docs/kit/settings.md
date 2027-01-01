@@ -158,6 +158,10 @@ What is fixed to a house: aerials, lamps, name slates, meters, pipes.
 - `heatPump(f, u, o, y, { w = 0.88, high = 0.72, deep = 0.34, lid = null } = {})`: The outdoor half of a heat pump, standing against a wall: a pale metal case with a round fan behind a grille. u: its middle, o: its back; lid: a wooden roof built over it on two posts.
 - `roundCable([cx, cz], r, places, { off = 0.03, thick = 0.014, look = CABLE_BLACK } = {})`: A cable that hangs along a round wall: through [turn, y] places, `off` the wall of radius r about c, sagging between them by what the places say.
 - `parapetArm(foot, tip, stay, look = CABLE_BLACK)`: An iron arm on a parapet, for an aerial or a block: from its foot up and out to an eye at its tip, a thin stay from the tip down to the wall. foot, tip, stay: [x, y, z].
+- `rolledBlind(f, u0, u1, y, { look = gloss(0x1d6a4c, 'green'), out = 0.19, drop = 0.2, scallop = 0.05, arm = 0.9 } = {})`: A shop's blind rolled up under its board, only its scalloped edge showing, with an iron arm folded down at each end (P119). From u0 to u1, y: the top of its box; arm: how far the arms hang.
+- `fingerPost(f, u, o, y, { high = 2.7, arms = [], plates = [], look = FINGERS } = {})`: A black finger post at [u, o], its foot at y. arms: [height over its foot, length, [along u, along o]] each; plates: dark plates on it, [foot, head, width, [along u, along o], colour of its mark].
+- `glassKiosk(f, u, o, y, { wide = 0.9, high = 2.15, band = KIOSKBAND } = {})`: A telephone box of glass and steel, as put up from 1985: a square `wide` across with its near left corner at u, o and its foot at y; a coloured band under the lid, the telephone on a grey back.
+- `hydrantPlate(f, u, o, y, { high = 0.72 } = {})`: The yellow plate of a fire hydrant, a black H on it, on a short concrete post with its foot at y; it looks out of frame f.
 
 ### kit/furniture.js
 What stands in a garden or on a terrace: chairs, tables, parasols, barbecues, pots. Most of it stands at u, o of a frame, at height y; `turn` is round from the way the frame looks.
@@ -268,6 +272,7 @@ What is underfoot: paving, flags, brick.
 - `raisedRound(f, line, inner, y0, y1, { stone, cope = of('concrete', 0xc9b99c), wide = 0.42, floor = SANDY[0], seed = 1 } = {})`: A raised floor with a curved front: `line` [u, o] places round its edge from left to right as one looks at it, and `inner` the place they all see; y0 the ground before it, y1 its floor. Rough stone in front, flat stones along the top.
 - `roadStrip(line, wide, look, up = 0.022)`: A strip laid on the ground along places [x, z, y], `wide` across and `up` above it: a painted line on a road, or a band of pale setts or cement across tar. look: a colour, or several that change from one place to the next.
 - `graniteKerb(line, { wide = 0.18, up = 0.1 } = {})`: A kerb of long granite stones along places [x, z, y], each stone from one place to the next, `wide` across and standing `up` over the road; the road is on the side to the left of the line as the map has it.
+- `kerbedPavement(f, inner, kerb, { look = TARMAC, stone = KERBSTONE, wide = 0.14, drop = 0.1, line = 0, paint = YELLOWLINE } = {})`: A pavement along a street that bends and falls: `inner` and `kerb` are as many [u, o, height of its top] places each, against the wall and at the kerb; granite kerb stones, and `line` metres out from them a yellow line.
 
 ### kit/lettering.js
 The words on signs (tools/scenery/lettering.py makes their shapes from open typefaces, each picked to match its sign's photograph).
@@ -294,6 +299,7 @@ Railings and steps.
 - `copingRails(f, line, { gap = 0.17, r = 0.008, posts = [0], over = 0.2, look = WROUGHT } = {})`: Iron railings set in a garden wall's coping (Quarter Deck, P1499): thin round bars up to a flat rail, and here and there a stouter post with a ball and a spearhead. line: [u, o, foot, rail] places; posts: those of the line that carry one.
 - `spearGate(f, u0, u1, o, y0, y1, { mid = y0 + 0.16, n = Math.round((u1 - u0) / 0.13), look = WROUGHT } = {})`: An iron garden gate with a spearhead on every bar, a pair of rails low down with a ring between them (Quarter Deck, P1499): from u0 to u1, foot and head of its bars, the ring at `mid`.
 - `wallFlue(f, u, { off = 0.13, y0, bend, clear = 0.32, aside = 0, y1, r = 0.075, clips = [], look = GALVANISED, top = gloss(0xa9aca6, 'grey', 120) })`: A tall galvanised flue up the face of a wall: straight up at u, standing `off` from it, from y0 to `bend`, there a short crank outward past the eave to o = `clear`, then up to y1 under a pale collar; clips to the wall at the heights `clips`.
+- `hoopedRail(f, line, { look = STEEL, gap = 0.105, hoops = [], gate = null, r = 0.05 } = {})`: A rail of thin round bars round a terrace, hoops standing on its top bar here and there (P1691). line: [u, o, foot, head] from post to post; hoops: how far along the longest stretch each ring stands, in metres of u; gate: [the stretch that is one, the u where it opens], a stouter bar there.
 
 ### kit/planting.js
 Plants of a place, from its rows in tools/scenery/own/ or given in the house's own frame. The plants themselves are in garden.js.
@@ -547,6 +553,7 @@ Windows, doors and what goes with them, more than kit.js has: what a wall leaves
 - `shopGoods(f, o, { hang, sill, tones = BEADS, seed = 1 })`: Goods in a shop's window, close to only, a finger's breadth before its dark glass at o: strings of beads and shells hung from `hang` ([from u, to u, top, lowest]), and small pots, boxes and bottles standing on `sill` ([from u, to u, y, tallest]). tones: what they are coloured.
 - `rollerShutter(f, { u0, u1, y0, y1, o = 0, look = ROLLED, slat = 0.095, deep = 0.1 })`: A steel roller shutter, down: curved slats one over another between two guides, a heavier bar at its foot. u0..u1, y0..y1: the opening; o: the wall's face, the slats a little behind it.
 - `upAndOver(f, { u0, u1, y0, y1, o = 0, deep = 0.1, look = UPOVER, ribs = 9 })`: A garage's up-and-over door: one sheet pressed in level ribs, its lock and handle low in the middle. u0..u1, y0..y1: the opening; o: the wall's face, `deep` in front of the door.
+- `splayedShopBay(f, { u0, u1, splay = 0.7, deep = 0.9, foot, sill, head, top, look = WHITE, lead = of('concrete', 0x8c8f90), front = 2, panes = [2, 3], side = panes, blind = 0, over = 0.12, seed = 90 })`: A shop's bay with a broad front and two slanting ends, white posts, panes in thin bars and a flat roof that stands out over it (P1691). u0..u1: where it meets the wall; it stands `deep` out, its ends slant over `splay`. foot: where the boards under it end; sill, head: the glass; top: of the flat roof; front: how many windows side by side; panes, side: [across, up] in each of those and in the ends; blind: how far a woven blind hangs.
 
 ### kit/yardwalls.js
 Walls, boulders and fences of gardens and yards, along a line of places.
@@ -614,7 +621,7 @@ Walls, boulders and fences of gardens and yards, along a line of places.
 - `slateEdge(f, u0, u1, o, y, fall, look, { wide = 0.28, way = 1 } = {})`
 - `rolltiles(f, { u0, u1, mid, ridge: top, o, y, wide = 0.33, courses, rolls = 2, high = 0.032, tones, lichen, far, seed = 1, from = () => u0, to = () => u1, skip = () => false, thick = 0.02, dark = DARK, vary = 1 })`
 - `corrugated(f, { u0, u1, o0, y0, o1, y1 }, look, { pitch = 0.076, deep = 0.018, seed = 1, vary = 0.16, under = { layer: LAYER.concrete, color: lin(0x3f3d39) } } = {})`
-- `glazing(f, o, { u0, u1, y0, top, at = [], rails = [], look = white, w = 0.075, seed = 90 })`
+- `glazing(f, o, { u0, u1, y0, top, at = [], rails = [], look = white, w = 0.075, seed = 90, bare = false })`
 - `lightWall(f, o, { u0, u1, y0, y1, at = [], rail, w = 0.075, look = white, vents = look, ajar = [], sill = 0.13, seed = 60 })`
 - `coping(f, o, { mid = 0, top, ends, up = 0.13, wide = 0.3, thick = 0.12, over = 0.04, long = 0.85, kneel = 0, look = STONE })`
 - `breast(f, o, { u, w = 1.7, neck = 1.3, deep = 0.55, into = 0.35, y0, y1, y2, y3, look, corners, cope = STONE, slab = 0.16, pot = 'cowl', slates = { layer: LAYER.slate, color: lin(0x565a5f) } })`
@@ -674,6 +681,7 @@ Walls, boulders and fences of gardens and yards, along a line of places.
 - `whiteagapanthus`: the white kind (P1494)
 - `evergreen`: a tall shrub clipped by a door, bright leaves: several make a column (P1370)
 - `goldball`: a shrub with gold in its new leaves, kept as a ball (P1130)
+- `pencilcypress`: a tall narrow cypress, `size` high (P196)
 - `redice`: crimson
 - `yellowcrop`: a stonecrop with yellow-green rosettes
 - `iceleaves`: its shaded side, nearly all leaf

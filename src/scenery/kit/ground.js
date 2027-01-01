@@ -186,3 +186,15 @@ export function graniteKerb(m, line, { wide = 0.18, up = 0.1 } = {}) {
     block(m, f, 0.004, l - 0.004, -wide, 0, -0.3, up, KERBSTONES[(i * 7) % 4], { c: 0.014, back: true, way: ([u, o, d]) => [u + o * (j * (1 - u / l) - (k * u) / l), o, a[2] + ((b[2] - a[2]) * u) / l + d] });
   }
 }
+
+const TARMAC = of('concrete', 0x6a665f), KERBSTONE = of('concrete', 0x8a8377), YELLOWLINE = of('render', 0xc9a227);
+// A pavement along a street that bends and falls: `inner` and `kerb` are as many [u, o, height of its top] places each, against the wall and at the kerb; granite kerb stones, and `line` metres out from them a yellow line.
+export function kerbedPavement(m, f, inner, kerb, { look = TARMAC, stone = KERBSTONE, wide = 0.14, drop = 0.1, line = 0, paint = YELLOWLINE } = {}) {
+  if (m.level < 0.5) return; const near = m.level > 2, flat = (p, l, n = [0, 0, 1]) => m.flat(f, p, n, l), mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
+  for (let i = 1; i < kerb.length; i++) {
+    const a = kerb[i - 1], b = kerb[i], p = inner[i - 1], q = inner[i], l = Math.hypot(b[0] - a[0], b[1] - a[1]), n = [-(b[1] - a[1]) / l, (b[0] - a[0]) / l], s = (p[0] - a[0]) * n[0] + (p[1] - a[1]) * n[1] > 0 ? -1 : 1, out = (c, d, h = 0) => [c[0] + n[0] * s * d, c[1] + n[1] * s * d, c[2] + h], A = out(a, -wide), B = out(b, -wide);
+    flat([p, q, B], look); flat([p, B, A], look); const stones = near ? Math.max(1, Math.round(l / 0.9)) : 1;
+    for (let k = 0; k < stones; k++) { const t0 = k / stones + (near ? 0.006 : 0), t1 = (k + 1) / stones - (near ? 0.006 : 0), tone = { ...stone, color: stone.color.map((c) => c * (near ? 0.82 + 0.34 * chance(k * 3.1 + i * 7.7 + a[0]) : 1)) }, c = mix(a, b, t0), d = mix(a, b, t1), e = mix(A, B, t0), g = mix(A, B, t1); flat([c, d, g, e], tone); flat([[c[0], c[1], c[2] - drop - 0.2], [d[0], d[1], d[2] - drop - 0.2], d, c], tone, [n[0] * s, n[1] * s, 0]); }
+    if (line && m.level > 1) { const h = 0.025 - drop; flat([out(a, line, h), out(b, line, h), out(b, line + 0.07, h), out(a, line + 0.07, h)], paint); }
+  }
+}

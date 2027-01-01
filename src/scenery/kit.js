@@ -279,10 +279,10 @@ export function corrugated(m, f, { u0, u1, o0, y0, o1, y1 }, look, { pitch = 0.0
 // wall: its low walls' finish; door: 'front' or 'side'.
 // Glass in a painted frame from y0 up to `top`, a line of [u, y] from left to right that may slope: posts at `at` (their middles, between u0 and u1), rails right
 // across at the heights `rails`. For porches, gables and garden rooms, whose glass is cut to the roof.
-export function glazing(m, f, o, { u0, u1, y0, top, at = [], rails = [], look = PAINTS.white, w = 0.075, seed = 90 }) {
+export function glazing(m, f, o, { u0, u1, y0, top, at = [], rails = [], look = PAINTS.white, w = 0.075, seed = 90, bare = false }) { // bare: no curtains behind it, as in a shop
   const roof = (u) => { for (let i = 1; i < top.length; i++) if (u <= top[i][0] + 1e-6) { const [a, p] = top[i - 1], [b, q] = top[i]; return p + ((q - p) * (u - a)) / (b - a || 1); } return top.at(-1)[1]; };
   const inside = top.filter(([u, y], i) => u > u0 + 1e-3 && u < u1 - 1e-3 && i), pts = [[u0, y0], [u1, y0], [u1, roof(u1)], ...inside.slice().reverse(), [u0, roof(u0)]].map(([u, y]) => [u, o - 0.03, y]);
-  m.flat(f, pts, [0, 1, 0], { ...GLASS, seed, face: [u1 - u0, Math.max(...pts.map((p) => p[2])) - y0], uv: (p) => [(p[0] - f.x) * f.t[0] + (p[2] - f.z) * f.t[1] - u0, p[1] - y0] });
+  m.flat(f, pts, [0, 1, 0], { ...GLASS, seed, face: bare ? [0.6, 1] : [u1 - u0, Math.max(...pts.map((p) => p[2])) - y0], uv: bare ? () => [0.3, 0] : (p) => [(p[0] - f.x) * f.t[0] + (p[2] - f.z) * f.t[1] - u0, p[1] - y0] });
   const h = w / 2, far = m.level < 2, slope = (a, b, d, t) => block(m, f, a, b, o - 0.035, o + t, -d, 0, look, { way: ([u, p, y]) => [u, p, roof(u) + y] });
   for (const [a, b] of [[u0, u0 + w], [u1 - w, u1], ...(far ? [] : at.map((u) => [u - h, u + h]))]) { const H = Math.min(roof(a), roof(b)) - y0; block(m, f, a, b, o - 0.035, o + 0.02, 0, H, look, { way: ([u, p, y]) => [u, p, y > H / 2 ? roof(u) - H + y : y0 + y] }); }
   const line = [u0, ...inside.map((p) => p[0]), u1]; for (let i = 1; i < line.length; i++) slope(line[i - 1], line[i], w, 0.022);

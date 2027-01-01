@@ -1,5 +1,5 @@
 // Windows, doors and what goes with them, more than kit.js has: what a wall leaves open (for the `holes` of a wall), sills, and windows with a shape of their own.
-import { ashlar, block, chance, glazing, HALL, PAINTS, timber } from '../kit.js';
+import { ashlar, block, chance, glazing, PAINTS, timber, HALL } from '../kit.js';
 import { Frame, lin } from '../parts.js';
 import { LAYER } from '../textures.js';
 import { edged, gloss, of, paint, hexes as shades } from './basics.js';
@@ -484,4 +484,24 @@ export function upAndOver(m, f, { u0, u1, y0, y1, o = 0, deep = 0.1, look = UPOV
   const b = o - deep, n = m.level > 2 ? ribs : 1, h = (y1 - y0 - 0.1) / n; m.flat(f, [[u0, b, y0], [u1, b, y0], [u1, b, y1], [u0, b, y1]], [0, 1, 0], look); if (m.level < 2) return;
   if (m.level > 2) for (let i = 0; i < n; i++) block(m, f, u0 + 0.07, u1 - 0.07, b, b + 0.014, y0 + 0.05 + i * h + 0.014, y0 + 0.05 + (i + 1) * h - 0.014, look, { c: 0.012 });
   for (const u of [u0, u1 - 0.05]) m.box(f, u, u + 0.05, b, b + 0.03, y0, y1, look); m.box(f, (u0 + u1) / 2 - 0.05, (u0 + u1) / 2 + 0.05, b + 0.014, b + 0.05, y0 + (y1 - y0) * 0.38, y0 + (y1 - y0) * 0.38 + 0.035, HANDLE, { under: true });
+}
+
+// A shop's bay with a broad front and two slanting ends, white posts, panes in thin bars and a flat roof that stands out over it (P1691). u0..u1: where it meets the wall; it stands `deep` out, its ends slant over
+// `splay`. foot: where the boards under it end; sill, head: the glass; top: of the flat roof; front: how many windows side by side; panes, side: [across, up] in each of those and in the ends; blind: how far a woven blind hangs.
+export function splayedShopBay(m, f, { u0, u1, splay = 0.7, deep = 0.9, foot, sill, head, top, look = WHITE, lead = of('concrete', 0x8c8f90), front = 2, panes = [2, 3], side = panes, blind = 0, over = 0.12, seed = 90 }) {
+  const P = [[u0, 0], [u0 + splay, deep], [u1 - splay, deep], [u1, 0]], out = (g) => { const k = g * 0.45; return [[u0 - g * 1.2, 0], [u0 + splay - k, deep + g], [u1 - splay + k, deep + g], [u1 + g * 1.2, 0]]; }, CANE = of('boards', 0x7d5a3d), post = 0.085, near = m.level > 2, fine = m.level > 1;
+  const band = (g, a, b, c, d, h, y, z) => m.box(g, a, b, c, d, y, z, look, { under: true });
+  for (let k = 1; k < 4; k++) {
+    const A = f.at(...P[k - 1], 0), B = f.at(...P[k], 0), L = Math.hypot(B[0] - A[0], B[2] - A[2]), g = new Frame(A[0], A[2], B[0] - A[0], B[2] - A[2]), n = k === 2 ? front : 1, [across, up] = k === 2 ? panes : side, w = (L - post) / n;
+    m.wall(g, { u0: 0, u1: L, y0: foot, top: [[0, sill - 0.05], [L, sill - 0.05]], look }); m.wall(g, { u0: 0, u1: L, y0: head + 0.05, top: [[0, top - 0.06], [L, top - 0.06]], look });
+    for (let i = 0; i < n; i++) {
+      const a = post + i * w, b = a + w - post;
+      if (fine) { glazing(m, g, -0.02, { u0: a - 0.02, u1: b + 0.02, y0: sill - 0.04, top: [[a - 0.02, head + 0.04], [b + 0.02, head + 0.04]], at: Array.from({ length: across - 1 }, (_, j) => a + ((b - a) * (j + 1)) / across), rails: Array.from({ length: up - 1 }, (_, j) => sill + ((head - sill) * (j + 1)) / up), look, w: 0.036, seed, bare: true }); if (blind) m.flat(g, [[a, -0.012, head - blind], [b, -0.012, head - blind], [b, -0.012, head], [a, -0.012, head]], [0, 1, 0], CANE); }
+      else m.window(g, 0.01, { u0: a, u1: b, y0: sill, y1: head, style: { split: [], grid: [across, up], curtains: false }, make: 'casement', paint: look, ajar: false });
+    }
+    for (let i = 0; i <= n; i++) band(g, i * w, i * w + post, -0.06, near ? 0.03 : 0.02, 0, sill - 0.05, head + 0.05);
+  }
+  for (const [g, y, z, l] of [[0.07, sill - 0.09, sill - 0.03, look], [0.03, head + 0.04, head + 0.12, look], [over, top - 0.11, top, look], [over + 0.02, top, top + 0.03, lead]]) { // the sill, a bead, the roof's edge and the lead on it
+    const Q = out(g); for (let k = 1; k < 4; k++) m.flat(f, [[...Q[k - 1], y], [...Q[k], y], [...Q[k], z], [...Q[k - 1], z]], [-(Q[k][1] - Q[k - 1][1]), Q[k][0] - Q[k - 1][0], 0], l); m.flat(f, Q.map((q) => [...q, z]), [0, 0, 1], l); m.flat(f, Q.map((q) => [...q, y]), [0, 0, -1], l);
+  }
 }
