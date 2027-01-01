@@ -122,6 +122,8 @@ import { PAR_BEACH } from './parbeach.js';
 import { GRENOFEN } from './grenofen.js';
 import { WEST_FRONT } from './westfront.js';
 import { ROCKY_HILL } from './rockyhill.js';
+import { GARDEN_HOUSE } from './gardenhouse.js';
+import { STEVAL } from './steval.js';
 import { SUNNYSIDE } from './sunnyside.js';
 
 // A line each, so that two branches adding a place do not clash (.gitattributes).
@@ -228,6 +230,8 @@ export const MADE = {
   ...GARRISON_HOUSES,
   ...POLREATH,
   ...ROCKY_HILL,
+  ...GARDEN_HOUSE,
+  ...STEVAL,
   ...SUNNYSIDE,
   ...ISLAND_BAKERY,
   ...PARADE,

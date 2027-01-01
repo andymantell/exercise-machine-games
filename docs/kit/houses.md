@@ -128,6 +128,8 @@ Look here for the nearest thing to what your photograph shows, and open only tha
 - `countryhouse.js` (long low flats in cream render: `blocks` and `dressed` put cut granite, long and short by turns, round openings and up corners; a porch behind a wide flat arch of stone; solar panels; a yard of white gravel and dark blocks, iron-ended benches, a fence of boards, a gate of pales)
 - `leumeah.js` (a low bungalow under dark rolled tiles, its front eaves in two; rough blocks of made stone at the corners and door, a yard of gravel and ochre flags, a ramp between painted boards: `boardRail`, `netChair`)
 - `santamana.js` (a long cream bungalow under flat pale tiles, `lappedTiles`; a porch let into the front; a terrace on a rubble wall with two boards, wooden steps, a bank of flowers over a lawn edged in brick: `pridetree`, `echiumstar`, `yellowflag`, `fennel`, `magentamound` and shrubs of whole leaves, `leaved`, in `garden.js`)
+- `gardenhouse.js` (a small white house in its garden: dark slates under an orange ridge, a deep overhang, a glazed bay with one light standing open. Its `plankFence`, `slatPergola` and `palmTree` are in the kit; its plants `fanpalm`, `swordcrown`, `freshstraps` and `greataeonium` in `garden.js`)
+- `steval.js` (a low white house under a flat grey roof with a rain-stained parapet, small-paned windows set deep, a gravel drive and a tarred ramp: `rainStreaks`, `stoveFlue`, `hopperPipe` and `gravel` are in the kit; its plants `twiggy`, `pinkescallonia`, `palecrown` and `darkstraps` in `garden.js`)
 
 ## Anywhere
 
