@@ -11,7 +11,7 @@ import { gather, reach, sidesOf, tally, words } from '../tools/photomap/page/cov
 import { arrow, crop, twinOf, wantK } from '../tools/photomap/page/marks.js';
 import { readPlace } from '../tools/photomap/page/places.js';
 import { cutOf, NUMBERS, PHOTOS, whole } from '../tools/photomap/page/whole.js';
-import { onceOf, partOf, placing, toAsk, toCheck } from '../tools/photomap/page/checks.js';
+import { onceOf, partOf, placing, toAsk, toCheck, verdict } from '../tools/photomap/page/checks.js';
 import { heap, notesOf, photosOf } from '../tools/photomap/page/reviews.js';
 
 // A JPEG's opening, with what a drone writes: made here, as no photo of Andy's goes in the repo.
@@ -192,6 +192,17 @@ test('the quick checks go through the photos waiting for Andy, neighbours togeth
   const at = (x, more = {}) => ({ pile: 'again', view: { eye: [x, 0, 0, x, 0, -9] }, ...more });
   const all = Object.entries({ far: at(900), near: at(10), first: at(0), soon: at(5, { keep_until: '2027-01-28' }), rough: at(1, { pile: 'claude' }), fine: at(2, { pile: 'good' }), said: at(3, { pile: 'wrong' }), wide: { pile: 'again', view: { eye: [0, 0, 0, 0, 0, 1], round: {} } }, none: { pile: 'stuck' } });
   assert.deepEqual(toCheck(all, (p) => p.pile), ['soon', 'near', 'first', 'far', 'rough']);
+});
+
+test('Claude’s verdicts: the close ones first, those out or not to be judged last, and its approvals apart', () => {
+  const at = (x, more = {}) => ({ pile: 'again', view: { eye: [x, 0, 0, x, 0, -9] }, ...more });
+  const all = Object.entries({
+    fresh: at(0), close: at(50, { doubt: 'close' }), rough: at(9, { pile: 'claude', doubt: 'close' }), out: at(1, { doubt: 'out' }), plain: at(2, { doubt: 'plain' }), blocked: at(3, { doubt: 'blocked' }),
+    moved: at(4, { doubt: 'out', doubtEye: [90, 0, 0, 90, 0, -9] }), same: at(5, { doubt: 'out', doubtEye: [5, 0, 0, 5, 0, -9] }), passed: at(6, { pile: 'passed', checked: 'yes', checkedBy: 'claude' }), right: at(7, { pile: 'right', checked: 'yes' }),
+  });
+  const go = (heap) => toCheck(all, (p) => p.pile, heap);
+  assert.deepEqual(go(), ['close', 'rough', 'moved', 'fresh', 'plain', 'blocked', 'out', 'same']); assert.deepEqual(go('out'), ['out', 'same']); assert.deepEqual(go('later'), ['plain', 'blocked']); assert.deepEqual(go('passed'), ['passed']);
+  const of = Object.fromEntries(all); assert.match(verdict(of.passed), /approved/); assert.match(verdict(of.moved), /Not judged/); assert.equal(verdict({ ...of.close, doubtWhy: 'The gable is high.' }), 'The gable is high.');
 });
 
 test('copies of one picture are asked about once', () => {

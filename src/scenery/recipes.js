@@ -41,7 +41,7 @@ export function pantiles(m, f, { u0, u1, top, foot, wide = 0.3, gauge = 0.34, cl
 
 // A slope of slates from its top [o, y] to its foot [o, y], every slate laid by itself: `gauge` of each shows, `wide` along, each with its own shade and a dark butt edge, with lichen where `grown` says (the church, St Agnes, P1091).
 // left, right: v => u, the slope's two sides, v metres down it, so that a hip or a pyramid narrows upward. slate, growth: colours (hex). From further off squares of colour, then one flat slope.
-export function slated(m, f, { left, right, top, foot, wide = 0.28, gauge = 0.2, slate = [0x5c5a55, 0x65625b, 0x545350, 0x6c675d], growth = [0x8a7434, 0x95803c, 0x7c6a38, 0xa08a48], grown = lichen(), thick = 0.03, vary = 0.32, seed = 1 }) { // vary: how far one slate's shade lies from the next, all told
+export function slated(m, f, { left, right, top, foot, wide = 0.28, gauge = 0.2, slate = [0x5c5a55, 0x65625b, 0x545350, 0x6c675d], growth = [0x8a7434, 0x95803c, 0x7c6a38, 0xa08a48], grown = lichen(), thick = 0.03, vary = 0.32, seed = 1, backed = true }) { // vary: how far one slate's shade lies from the next, all told; backed: false for a roof that bends with its frame: the one dark sheet under all the slates would be straight
   const [oa, ya] = top, [ob, yb] = foot, run = Math.hypot(ob - oa, yb - ya), away = Math.sign(ob - oa) || 1, n = [0, ((ya - yb) / run) * away, Math.abs(ob - oa) / run], at = (u, v, h) => [u, oa + ((ob - oa) * v) / run + n[1] * h, ya + ((yb - ya) * v) / run + n[2] * h];
   const S = tones(slate), G = tones(growth), mean = (l) => [0, 1, 2].map((i) => l.reduce((t, c) => t + c[i], 0) / l.length), base = mean(S), over = mean(G), look = (color) => ({ layer: LAYER.concrete, color });
   const quad = (a, b, c, d, v, w, h, k, l) => m.flat(f, [at(a, v, h), at(b, v, h), at(c, w, k), ...(d < c - 1e-4 ? [at(d, w, k)] : [])], n, l);
@@ -56,7 +56,7 @@ export function slated(m, f, { left, right, top, foot, wide = 0.28, gauge = 0.2,
       if (near) m.flat(f, [at(a + e, w, h), at(b - e, w, h), at(b - e, w, 0), at(a + e, w, 0)], [0, away * n[2], -Math.abs(n[1])], look(color.map((x) => x * 0.6)));
     }
   }
-  if (near) quad(left(0), right(0), right(run), left(run), 0, run, 0.002, 0.002, look(base.map((x) => x * 0.35)));
+  if (near && backed) quad(left(0), right(0), right(run), left(run), 0, run, 0.002, 0.002, look(base.map((x) => x * 0.35)));
 }
 
 const of = (layer, hex) => ({ layer: LAYER[layer], color: lin(hex) });

@@ -1,7 +1,13 @@
 // Buildings made by hand from photographs, by OpenStreetMap id: (mesh, level) => adds it. They stand in for what buildings.json gives by rule, except far off.
+import { AGNES_NEW_HOUSES } from './agnesnewhouses.js';
+import { AGNES_STORES } from './agnesstores.js';
+import { OLD_TOWN_STREET } from './oldtownstreet.js';
 import { BAY_VIEW } from './bayview.js';
 import { ABBEY_FARM } from './abbeyfarm.js';
 import { ABBEY_ROW } from './abbeyrow.js';
+import { CARNWETHERS } from './carnwethers.js';
+import { COUNTRY_HOUSE } from './countryhouse.js';
+import { BARNS } from './barns.js';
 import { AGNES_HIGHER_TOWN } from './agneshighertown.js';
 import { AGNES_LOWER_TOWN } from './agneslowertown.js';
 import { GARRISON_GATE } from './garrisongate.js';
@@ -18,6 +24,8 @@ import { MINCARLO } from './mincarlo.js';
 import { CARN_THOMAS } from './carnthomas.js';
 import { HELL_BAY } from './hellbay.js';
 import { FRAGGLE_ROCK } from './fragglerock.js';
+import { PORTHMELLON_LANE } from './porthmellonlane.js';
+import { LOWER_GANILLY } from './lowerganilly.js';
 import { SOLEIL_DOR } from './soleildor.js';
 import { SOLEIL_BEACH } from './soleilbeach.js';
 import { ALTAMIRA } from './altamira.js';
@@ -41,6 +49,7 @@ import { THE_BANK } from './thebank.js';
 import { karma } from './karma.js';
 import { ST_MARYS } from './stmarys.js';
 import { PAINTED_TERRACE } from './paintedterrace.js';
+import { EVERGREEN } from './evergreen.js';
 import { OLD_TOWN } from './oldtown.js';
 import { CARRON_CHALET } from './carronchalet.js';
 import { GREEN_CHALETS } from './greenchalets.js';
@@ -57,6 +66,9 @@ import { SEA_SPRAY } from './seaspray.js';
 import { APPLETREE } from './appletree.js';
 import { ASHVALE } from './ashvale.js';
 import { AVOCA } from './avoca.js';
+import { IVY_ROSE } from './ivyrose.js';
+import { DOLPHIN_COTTAGE } from './dolphincottage.js';
+import { DOLPHIN_TOWN } from './dolphintown.js';
 import { BELMONT } from './belmont.js';
 import { HONEYSUCKLE } from './honeysuckle.js';
 import { SILVER_STREET } from './silverstreet.js';
@@ -80,20 +92,30 @@ import { OCEAN_VIEW } from './oceanview.js';
 import { THE_MOORINGS } from './themoorings.js';
 import { SEA_GARDEN, by } from './seagarden.js';
 import { SEA_GARDEN_SLATE } from './seagardenslate.js';
+import { CORAL_PEARL } from './coralpearl.js';
+import { PEBBLE_ROW } from './pebblerow.js';
 import { LIFEBOAT_STATION } from './lifeboatstation.js';
+import { SPRINGFIELD } from './springfield.js';
+import { METHODIST_CHURCH } from './methodistchurch.js'; // nor has w72499133
 import { AGNES_LIGHT } from './agneslight.js'; // w347556590 has no row either: landmarks.js draws it
 import { KEEPERS_HOUSE } from './keepershouse.js';
 import { LIGHT_GATE } from './lightgate.js';
 import { ST_AGNES_CHURCH } from './stagneschurch.js'; // w234155614 has no row in buildings.json: landmarks.js draws it
+import { ALL_SAINTS } from './allsaints.js'; // w232404446 has no row in buildings.json either
 import { DAYMARK } from './daymark.js'; // w391275278, the same
 import { PAR_BEACH } from './parbeach.js';
 import { GRENOFEN } from './grenofen.js';
 import { WEST_FRONT } from './westfront.js';
+import { ROCKY_HILL } from './rockyhill.js';
+import { SUNNYSIDE } from './sunnyside.js';
 
 // A line each, so that two branches adding a place do not clash (.gitattributes).
 export const MADE = {
   233546431: karma,
   ...TOWN_BEACH,
+  ...IVY_ROSE,
+  ...DOLPHIN_COTTAGE,
+  ...DOLPHIN_TOWN,
   ...MARYS_HALL,
   ...HARBOUR_LIGHTS,
   ...SMUGGLERS_RIDE,
@@ -113,7 +135,7 @@ export const MADE = {
   ...FRAGGLE_ROCK,
   ...SOLEIL_DOR,
   ...SOLEIL_BEACH,
-  ...PAINTED_TERRACE,
+  ...PAINTED_TERRACE, ...EVERGREEN,
   ...CHURCH_STREET,
   ...CLAREMONT,
   ...CLAREMONT_ROW,
@@ -160,7 +182,14 @@ export const MADE = {
   493959658: by(JUST_HOME, TERRACE_GARDEN),
   ...SEA_GARDEN,
   ...SEA_GARDEN_SLATE,
+  ...CORAL_PEARL,
+  ...PEBBLE_ROW,
   ...ST_AGNES_CHURCH,
+  ...AGNES_STORES,
+  ...AGNES_NEW_HOUSES,
+  ...METHODIST_CHURCH,
+  ...SPRINGFIELD,
+  ...ALL_SAINTS,
   ...AGNES_LIGHT,
   ...KEEPERS_HOUSE,
   ...LIGHT_GATE,
@@ -172,10 +201,13 @@ export const MADE = {
   ...GATEHOUSE_COTTAGE,
   ...GARRISON_HOUSES,
   ...POLREATH,
+  ...ROCKY_HILL,
+  ...SUNNYSIDE,
   ...ISLAND_BAKERY,
   ...PARADE,
   ...RIVIERA_HOUSE,
   ...SHEARWATER,
+  ...OLD_TOWN_STREET,
   ...THE_BANK,
   ...BAY_VIEW,
   ...MINCARLO,
@@ -184,4 +216,9 @@ export const MADE = {
   ...ALDERSYDE,
   ...ABBEY_FARM,
   ...ABBEY_ROW,
+  ...CARNWETHERS,
+  ...COUNTRY_HOUSE,
+  ...BARNS,
+  ...LOWER_GANILLY,
+  ...PORTHMELLON_LANE,
 };

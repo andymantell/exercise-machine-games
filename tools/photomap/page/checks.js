@@ -19,20 +19,30 @@ export function toAsk(questions, all, needsHelp) {
   return out.sort((a, b) => a.rank - b.rank || (a.at < b.at ? -1 : a.at > b.at ? 1 : 0));
 }
 
-// The photos of a pile in the order to go through them: copies that must go soon first, then those Claude has done again, then its rough ones; and within each from one to the nearest next,
+// Claude's own look at a line-up, before Andy's (Andy, 2026-12-31: "approve ones that you think are obviously right but still flag any that arent"). `doubt` on the photo is what it made of one it did not approve, `doubtWhy` the reason where there
+// is one of its own, and `doubtEye` the spot it was judged from: once the photo is lined up afresh, what was said of the old spot no longer counts. One it approved has `checked: 'yes'` with `checkedBy: 'claude'`.
+export const DOUBTS = { close: 'Close, but something is out by about a window or more, or Claude was not sure.', out: 'Clearly out, to Claude’s eye.', plain: 'Can’t be judged yet: the 3D building is still too plain to compare.', blocked: 'Can’t be judged yet: something is in the way, or there is too little to go by.' };
+export const doubtOf = (p) => (DOUBTS[p.doubt] && (!p.doubtEye || p.view?.eye && p.doubtEye.every((v, i) => Math.abs(v - p.view.eye[i]) < 0.001)) ? p.doubt : '');
+export const verdict = (p) => { const d = doubtOf(p); return p.checked === 'yes' && p.checkedBy === 'claude' ? 'Looks right to Claude, who approved it. Press “Not right” if it isn’t.' : d ? p.doubtWhy || DOUBTS[d] : 'Not judged by Claude since it was last lined up.'; };
+// What to go through: everything that waits for Andy, which is what the counts at the top are of (Andy, 2027-01-01: "I'll get the rest"), a part of it, or what Claude approved.
+export const HEAPS = { all: 'All waiting, close ones first', out: 'Clearly out', later: 'Can’t be judged yet', passed: 'Approved by Claude' };
+const PARTS = { close: 0, '': 1, plain: 2, blocked: 2, out: 3 }; // by what Claude made of them, in the order they come
+const inHeap = (p, pileOf, heap) => { const pile = pileOf(p), part = PARTS[doubtOf(p)]; return heap === 'passed' ? pile === 'passed' : ['again', 'claude'].includes(pile) && (heap === 'all' || part === { later: 2, out: 3 }[heap]); };
+
+// The photos of a heap in the order to go through them: those that Claude found close first, then those it has not judged, those it could not, and those clearly out; in each, copies that must go soon, then those Claude has done again, then its rough ones; and within each from one to the nearest next,
 // so that neighbours follow each other and the 3D view has little to fetch. all: [[id, photo]], pileOf(photo) as in app.js. A panorama is not what one camera sees, so it is left to the full page.
 // One picture often came from several websites, under a number each (Andy, 2026-12-31: "a few duplicates so far"). Copies are given the same line-up, so they are asked about once: onceOf gives [the lowest number, its copies...] for each.
-export function onceOf(all, pileOf) {
+export function onceOf(all, pileOf, heap = 'all') {
   const by = new Map(), out = [];
-  for (const [id, p] of all.filter(([, q]) => ['again', 'claude'].includes(pileOf(q)) && q.view?.eye && !q.view.round).sort((a, b) => (a[1].no ?? 0) - (b[1].no ?? 0))) {
+  for (const [id, p] of all.filter(([, q]) => inHeap(q, pileOf, heap) && q.view?.eye && !q.view.round).sort((a, b) => (a[1].no ?? 0) - (b[1].no ?? 0))) {
     const key = JSON.stringify([p.view.eye, p.view.angle ?? null, p.view.tilt || 0]), own = by.get(key) ?? [], alike = own.find((g) => Math.abs(p.w / p.h / (g[0][1].w / g[0][1].h) - 1) < 0.02);
     if (alike) alike.push([id, p]); else { const g = [[id, p]]; own.push(g); by.set(key, own); out.push(g); }
   }
   return out;
 }
-export function toCheck(all, pileOf) {
-  const heaps = [[], [], []];
-  for (const group of onceOf(all, pileOf)) { const [id, p] = group[0], pile = pileOf(p); heaps[group.some(([, q]) => q.keep_until) ? 0 : pile === 'again' ? 1 : 2].push([id, p]); }
+export function toCheck(all, pileOf, which) {
+  const heaps = Array.from({ length: 12 }, () => []);
+  for (const group of onceOf(all, pileOf, which)) { const [id, p] = group[0], pile = pileOf(p); heaps[3 * PARTS[group.map(([, q]) => doubtOf(q)).find(Boolean) ?? ''] + (group.some(([, q]) => q.keep_until) ? 0 : pile === 'again' ? 1 : 2)].push([id, p]); }
   const out = []; let at = null;
   for (const heap of heaps) while (heap.length) {
     let best = 0, least = Infinity; if (at) heap.forEach(([, p], i) => { const d = Math.hypot(p.view.eye[0] - at[0], p.view.eye[2] - at[2]); if (d < least) { least = d; best = i; } });
@@ -50,9 +60,9 @@ export function placing(w, h, W, H, gap = 4) {
 // photos, pileOf, needsHelp(p), angleIn(p) (what it sees from top to bottom), seaOf(p), num(p): the page's own. blob(id): where a stored picture is. ready(): connected.
 // world(): the 3D view, brought up if it is not. write(id, fields): saved, or it throws. shut(id): the full page again, at that photo if there is one.
 export function createChecks({ photos, pileOf, needsHelp, angleIn, seaOf, num, blob, ready, world, write, say, shut }) {
-  const questions = new Map(); let db = null, asked = null; const box = $('checks'), modelBox = $('k-model'), pics = [$('k-pic'), $('k-over')]; let on = false, tab = 'fit', order = { fit: [], ask: [] }, cur = null, done = [], later = [], shows = null, zoom = { k: 1, x: 0, y: 0 }, busy = false, size = [1, 1];
-  const all = () => [...photos.entries()], asks = () => asked ??= toAsk(questions, all(), needsHelp), ask = (id) => asks().find((q) => q.id === id), groups = () => onceOf(all(), pileOf), copies = (id) => groups().find((g) => g[0][0] === id)?.slice(1) ?? [];
-  const waits = { fit: (id) => groups().some((g) => g[0][0] === id), ask: (id) => !!ask(id) }, left = (t) => (t === 'ask' ? asks().length : groups().length), known = (id) => (tab === 'fit' ? photos.get(id) : ask(id));
+  const questions = new Map(); let db = null, asked = null; const box = $('checks'), modelBox = $('k-model'), pics = [$('k-pic'), $('k-over')]; let on = false, tab = 'fit', heap = 'all', order = { fit: [], ask: [] }, cur = null, done = [], later = [], shows = null, zoom = { k: 1, x: 0, y: 0 }, busy = false, size = [1, 1];
+  const all = () => [...photos.entries()], asks = () => asked ??= toAsk(questions, all(), needsHelp), ask = (id) => asks().find((q) => q.id === id), groups = (h = heap) => onceOf(all(), pileOf, h), copies = (id) => groups().find((g) => g[0][0] === id)?.slice(1) ?? [];
+  const waits = { fit: (id) => groups().some((g) => g[0][0] === id), ask: (id) => !!ask(id) }, left = (t) => (t === 'ask' ? asks().length : groups('all').length), known = (id) => (tab === 'fit' ? photos.get(id) : ask(id));
   const keyOf = (p) => JSON.stringify([p.view, p.show ?? null, p.taken ?? null, p.time ?? null]);
 
   // ---- the 3D view of a photo, as a still picture: the view itself never runs, which spares a phone. They are made one after another, the one on show before the next.
@@ -80,15 +90,15 @@ export function createChecks({ photos, pileOf, needsHelp, angleIn, seaOf, num, b
   // ---- going through them
   const next = () => { const ids = order[tab]; return ids[ids.indexOf(cur) + 1] ?? null; };
   function sort() { // what is there now, in the order it was in, with what is new at the end, and what was put off last
-    const fresh = tab === 'fit' ? toCheck(all(), pileOf) : asks().map((q) => q.id), set = new Set(fresh), old = order[tab].filter((id) => set.has(id) || id === cur), had = new Set(old), ids = [...old, ...fresh.filter((id) => !had.has(id))];
+    const fresh = tab === 'fit' ? toCheck(all(), pileOf, heap) : asks().map((q) => q.id), set = new Set(fresh), old = order[tab].filter((id) => set.has(id) || id === cur), had = new Set(old), ids = [...old, ...fresh.filter((id) => !had.has(id))];
     order[tab] = [...ids.filter((id) => !later.includes(id)), ...later.filter((id) => ids.includes(id))];
   }
   function go(id) {
     cur = id; zoom = { k: 1, x: 0, y: 0 }; $('k-why').hidden = true; $('k-text').value = $('k-more').value = ''; const fit = tab === 'fit', q = !fit && id ? ask(id) : null, it = id && known(id);
     for (const t of ['fit', 'ask']) $(`k-t-${t}`).setAttribute('aria-pressed', t === tab);
-    $('k-none').hidden = !!it; $('k-none').textContent = !ready() ? 'Loading your photos' : `Nothing is waiting here.${left(fit ? 'ask' : 'fit') ? ` There is more under ${fit ? 'Questions' : 'Line-ups'}.` : ''}`;
-    $('k-foot').hidden = !it; $('k-fit').hidden = !fit; $('k-ask').hidden = fit; modelBox.hidden = !fit; $('k-thumbs').hidden = true; if (!it) { $('k-view').hidden = true; return counts(); }
-    if (fit) picture({ photo: id }); else {
+    $('k-none').hidden = !!it; $('k-none').textContent = !ready() ? 'Loading your photos' : `${fit && heap === 'all' ? 'No line-up is waiting for you.' : 'Nothing is waiting here.'}${left(fit ? 'ask' : 'fit') ? ` There is more under ${fit ? 'Questions' : 'Line-ups'}.` : ''}`;
+    $('k-which').hidden = !fit; $('k-foot').hidden = !it; $('k-fit').hidden = !fit; $('k-ask').hidden = fit; modelBox.hidden = !fit; $('k-thumbs').hidden = true; if (!it) { $('k-view').hidden = true; return counts(); }
+    if (fit) { $('k-verdict').textContent = verdict(it); $('k-said').textContent = it.status ? `Noted when lined up: ${it.status}` : ''; $('k-said').hidden = !it.status; $('k-said').classList.remove('all'); picture({ photo: id }); } else {
       const seen = [...q.photos.map((photo) => ({ photo })), ...q.pictures.map((asset) => ({ asset }))]; $('k-q').textContent = q.text; $('k-about').textContent = q.about; $('k-about').hidden = !q.about; $('k-link').hidden = !/^https:/.test(q.link); $('k-link').href = q.link;
       $('k-options').replaceChildren(...q.options.map((o) => make('button', { textContent: o, onclick: () => reply(o) }))); picture(seen[0]);
       $('k-thumbs').hidden = seen.length < 2; $('k-thumbs').replaceChildren(...(seen.length < 2 ? [] : seen).map((s, i) => make('button', { ariaLabel: s.photo ? num(photos.get(s.photo)) : `Picture ${i + 1}`, onclick: () => picture(s) }, make('img', { src: blob(s.photo ? photos.get(s.photo).thumb : s.asset), alt: '' }))));
@@ -102,7 +112,7 @@ export function createChecks({ photos, pileOf, needsHelp, angleIn, seaOf, num, b
     for (const i of pics) i.src = blob(p ? p.asset : s.asset); shape = p ? [p.w, p.h] : [3, 2]; lay();
   }
   $('k-pic').onload = () => { const i = $('k-pic'); if (!on1 && i.naturalWidth) { shape = [i.naturalWidth, i.naturalHeight]; lay(); } };
-  function counts() { $('k-t-fit').textContent = `Line-ups ${left('fit')}`; $('k-t-ask').textContent = `Questions ${left('ask')}`; $('k-undo').disabled = !done.length || busy; badge(); }
+  function counts() { $('k-t-fit').textContent = `Line-ups ${left('fit')}`; $('k-t-ask').textContent = `Questions ${left('ask')}`; $('k-undo').disabled = !done.length || busy; for (const o of $('k-which').options) o.textContent = `${HEAPS[o.value]}: ${groups(o.value).length}`; $('k-which').value = heap; badge(); }
   const badge = () => { const n = left('fit') + left('ask'); $('checking').hidden = !n; $('checking').textContent = `Quick checks: ${n}`; };
   function buttons() { const wait = busy || !ready(); $('k-yes').disabled = wait || !has(cur); for (const b of ['k-no', 'k-send', 'k-dunno']) $(b).disabled = wait; for (const b of [...$('k-reasons').children, ...$('k-options').children]) b.disabled = wait; $('k-skip').disabled = $('k-skip2').disabled = busy; }
 
@@ -113,24 +123,26 @@ export function createChecks({ photos, pileOf, needsHelp, angleIn, seaOf, num, b
   async function answer(fields, words) {
     const id = cur, of = known(id), q = id?.startsWith('q:') ? questions.get(id.slice(2)) : null, p = q ?? photos.get(id); if (!of || !p || busy) return; if (!ready()) return say('Not connected yet, so nothing can be saved.');
     const own = [...(q || tab !== 'fit' ? [] : copies(id)), [id, p]], was = own.map(([i, o]) => [i, Object.fromEntries(Object.keys(fields).map((f) => [f, o[f] ?? '']))]), to = next() ?? order[tab].find((i) => i !== id) ?? null; busy = true; buttons();
-    try { for (const [i] of own) await put(i, fields); done.push({ id, was, tab }); busy = false; say(q ? words[0].toUpperCase() + words.slice(1) : `${own.map((e) => num(e[1])).reverse().join(' and ')}: ${words}`); if (on && cur === id) { order[tab] = order[tab].filter((i) => i !== id); go(to); } }
+    try { for (const [i] of own) await put(i, fields); done.push({ id, was, tab, heap }); busy = false; say(q ? words[0].toUpperCase() + words.slice(1) : `${own.map((e) => num(e[1])).reverse().join(' and ')}: ${words}`); if (on && cur === id) { order[tab] = order[tab].filter((i) => i !== id); go(to); } }
     catch (e) { console.warn('checks:', e); say('That did not save. Please try again.'); }
     busy = false; counts(); buttons();
   }
   async function undo() {
     const last = done.at(-1); if (!last || busy) return; busy = true; counts(); buttons();
-    try { for (const [i, fields] of last.was) await put(i, fields); done.pop(); tab = last.tab; sort(); order[tab] = [last.id, ...order[tab].filter((i) => i !== last.id)]; busy = false; go(last.id); say(`${last.id.startsWith('q:') ? 'The question' : num(photos.get(last.id))} is back as it was.`); } catch (e) { console.warn('checks:', e); say('That did not save. Please try again.'); }
+    try { for (const [i, fields] of last.was) await put(i, fields); done.pop(); tab = last.tab; if (heap !== last.heap) { heap = last.heap; order.fit = []; } sort(); order[tab] = [last.id, ...order[tab].filter((i) => i !== last.id)]; busy = false; go(last.id); say(`${last.id.startsWith('q:') ? 'The question' : num(photos.get(last.id))} is back as it was.`); } catch (e) { console.warn('checks:', e); say('That did not save. Please try again.'); }
     busy = false; counts(); buttons();
   }
   function skip() { const id = cur, to = next(); later = [...later.filter((i) => i !== id), id]; sort(); go(to ?? order[tab][0] ?? null); }
-  const no = (why) => { const more = $('k-more').value.trim(); return answer({ checked: 'no', wrong: [why, more].filter(Boolean).join('. '), wrongAt: new Date().toISOString() }, 'not right. Claude will do it again.'); };
+  const no = (why) => { const more = $('k-more').value.trim(); return answer({ checked: 'no', checkedBy: '', checkedAt: '', wrong: [why, more].filter(Boolean).join('. '), wrongAt: new Date().toISOString() }, 'not right. Claude will do it again.'); };
   $('k-reasons').replaceChildren(...WRONG.map((w) => make('button', { textContent: w, onclick: () => no(w) })));
   $('k-other').onclick = () => { if (!$('k-more').value.trim()) return $('k-more').focus(); no(''); };
-  $('k-yes').onclick = () => answer({ checked: 'yes' }, 'looks right.'); $('k-no').onclick = () => { $('k-why').hidden = false; lay(); }; $('k-back').onclick = () => { $('k-why').hidden = true; lay(); };
+  $('k-yes').onclick = () => answer({ checked: 'yes', checkedBy: '', checkedAt: '' }, 'looks right.'); $('k-no').onclick = () => { $('k-why').hidden = false; lay(); }; $('k-back').onclick = () => { $('k-why').hidden = true; lay(); };
   const reply = (option) => { const text = [option, $('k-text').value.trim()].filter(Boolean).join('. '); if (!text) { say('Write what you know first, or press “I don’t know”.'); return $('k-text').focus(); } return answer({ answer: text, answeredAt: new Date().toISOString() }, 'answer saved.'); };
   $('k-send').onclick = () => reply('');
   $('k-dunno').onclick = () => answer({ answer: UNSURE, answeredAt: new Date().toISOString() }, 'noted that you don’t know.');
   $('k-skip').onclick = $('k-skip2').onclick = skip; $('k-undo').onclick = undo; $('k-full').onclick = () => close(on1); $('k-shut').onclick = () => close(null);
+  $('k-which').replaceChildren(...Object.keys(HEAPS).map((value) => make('option', { value }))); $('k-which').onchange = () => { if (busy) return counts(); heap = $('k-which').value; order.fit = []; cur = null; sort(); go(order.fit[0] ?? null); };
+  $('k-said').onclick = () => { $('k-said').classList.toggle('all'); lay(); };
   for (const t of ['fit', 'ask']) $(`k-t-${t}`).onclick = () => { if (tab === t || busy) return; tab = t; cur = null; sort(); go(order[t][0] ?? null); };
 
   // ---- the two pictures, always the same size and moved together: two fingers zoom both, and one moves them once they are zoomed in. A finger held on the model shows the photo in its place.
