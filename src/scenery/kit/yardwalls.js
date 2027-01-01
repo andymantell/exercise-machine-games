@@ -1,13 +1,13 @@
 // Walls, boulders and fences of gardens and yards, along a line of places.
 import { leafy } from '../../app/air.js';
 import { boulderWall } from '../drywall.js';
-import { fitted, noise, oldwall, sheet } from '../hewn.js';
+import { LICHENS, fitted, noise, oldwall, sheet } from '../hewn.js';
 import { ashlar, block, boulder, chance, timber } from '../kit.js';
 import { oval, sward } from '../thicket.js';
 import { Frame, lin, LOOK } from '../parts.js';
 import { granite, oldBoards, POINTING as JOINTS } from '../recipes.js';
 import { LAYER } from '../textures.js';
-import { between, gloss, of, outward as side, stretch, tint, xz } from './basics.js';
+import { between, gloss, lineAt, of, outward as side, stretch, tint, xz } from './basics.js';
 import { uprightBoards as boards, GREY_LOOSE, GREY_RUBBLE, OLD_RUBBLE, post } from './walls.js';
 
 const CUT = [0x918c80, 0x868175, 0x9a9588, 0x8a8578].map((c) => of('concrete', c));
@@ -103,8 +103,8 @@ export function boardRail(m, f, line, { low = 0.5, paint = 0x36443a, post = glos
 const IVY_LEAF = [0x6f7f35, 0x5d7030, 0x84893f, 0x4d6230, 0x93904a, 0x74702f].map((c) => of('render', c));
 const IVY_SHADE = of('render', 0x46552a);
 const IVY_FAR = of('render', 0x5d6a33);
-// An old stone wall with ivy grown over its upper half and its top, hanging in lumps. line: [[x, z, foot, how high the ivy stands], ...], each at least 1.3 m high; it shows its stones to the left hand as the line runs back. bare: the height of stone left showing; shade: what is dark between its leaves; far: all of it from afar.
-export function iviedWall(m, line, { stones = GREY_RUBBLE, bare = 1, size = 0.3, leaves = 2300, ivy = IVY_LEAF, shade = IVY_SHADE, far = IVY_FAR, seed = 1 } = {}) {
+// An old stone wall with ivy grown over its upper half and its top, hanging in lumps. line: [[x, z, foot, how high the ivy stands], ...], each at least 1.3 m high; it shows its stones to the left hand as the line runs back. bare: the height of stone left showing; shade: what is dark between its leaves; far: all of it from afar; squared: { tones, mortar, ... } as for `oldwall`, for one of rough blocks in courses instead of boulders (Buzza Hill, P1609).
+export function iviedWall(m, line, { stones = GREY_RUBBLE, bare = 1, size = 0.3, leaves = 2300, ivy = IVY_LEAF, shade = IVY_SHADE, far = IVY_FAR, squared = null, seed = 1 } = {}) {
   if (m.level < 0.5) return; const near = m.level > 2, fine = m.level > 1;
   for (let k = 1; k < line.length; k++) {
     const [a, b] = [line[k - 1], line[k]], { f, long: L } = between(b, a), y = (u) => b[2] + ((a[2] - b[2]) * u) / L, tall = (u) => b[3] + ((a[3] - b[3]) * u) / L, up = (u, t) => y(u) + bare - 0.15 + t * (tall(u) - bare + 0.15);
@@ -117,6 +117,7 @@ export function iviedWall(m, line, { stones = GREY_RUBBLE, bare = 1, size = 0.3,
       oval(m, f, [u, o + (t < 0.55 ? lump : 0), up(u, h) + sag + (t > 0.35 ? lump : 0)], n, (near ? 0.068 : 0.2) * (0.7 + 0.7 * chance(s * 6.1)), ivy[Math.floor(chance(s * 7.7) * ivy.length)], 0.75 + 0.5 * chance(s * 8.9), s, false, true);
     }
   }
+  if (squared) { for (let k = 1; k < line.length; k++) { const [a, b] = [line[k - 1], line[k]], { f, long: L } = between(b, a), y = Math.min(a[2], b[2]), h = Math.max(a[2], b[2]) + bare + 0.1; m.box(f, 0, L, -0.55, -0.02, y - 0.6, h - 0.03, squared.mortar, { back: true }); oldwall(m, f, { u0: 0, u1: L, y0: y - 0.25, top: [[0, h], [L, h]] }, { high: [0.17, 0.3], long: [1.2, 2.6], seed: seed + k, ...squared }); if (k === line.length - 1) oldwall(m, f.across(0, 0, -1), { u0: -0.55, u1: 0, y0: y - 0.25, top: [[-0.55, h], [0, h]] }, { high: [0.17, 0.3], long: [1.2, 2.6], seed: seed + 9, ...squared }); } return; }
   const G = new Frame(0, 0, 1, 0); boulderWall(m, G, line.map(([x, z, y]) => [x, z, y - 0.1, y + bare + 0.15]), { looks: stones.tones.map((color) => ({ layer: LAYER.concrete, color })), side: -1, wide: 0.5, size, seed });
 }
 
@@ -266,6 +267,22 @@ export function closeFence(m, f, line, y0, y1, seed, { look = FENCE, tones = GRE
 
 // A garden gate of upright boards from a to b, its top in a shallow curve.
 export function boardGate(m, f, a, b, o, y, woods = [0xb98f68, 0xa97f5a, 0xc39a73]) { const n = 7, w = (b - a) / n; for (let i = 0; i < n; i++) { const k = (i + 0.5) / n - 0.5; post(m, f, a + i * w + 0.01, a + (i + 1) * w - 0.015, o - 0.02, o + 0.02, y, y + 1.18 - 0.5 * k * k, woods[i % 3]); } for (const h of [0.25, 0.9]) post(m, f, a, b, o - 0.06, o - 0.02, y + h, y + h + 0.09, 0xab815c, 'u'); }
+
+// A small painted gate of boards whose tops make one round arch between two straight uprights (P1146): u0 to u1 at o, its foot at y; high: to the top of its uprights, up: how much higher the arch stands.
+export function archedGate(m, f, u0, u1, o, y, { high = 0.55, up = 0.2, n = 7, look = gloss(0x3f7fc4), iron = gloss(0x8d8f8e, 'grey') } = {}) {
+  const T = 0.035, e = 0.075, a = u0 + e, b = u1 - e, w = (b - a) / n, mid = (a + b) / 2, top = (u) => y + high - 0.02 + (up + 0.02) * Math.sqrt(Math.max(0, 1 - ((u - mid) / ((b - a) / 2 + 0.01)) ** 2)), box = (p, q, r, s, t, v) => m.box(f, p, q, r, s, t, v, look, { back: true, under: true });
+  if (m.level < 2) { m.box(f, u0, u1, o, o + T, y, y + high + up * 0.7, look, { back: true }); return; } box(u0, a, o, o + T, y, y + high); box(b, u1, o, o + T, y, y + high);
+  for (let i = 0; i < n; i++) for (const [p, q, d] of [[a + i * w + 0.008, a + (i + 0.5) * w, 0], [a + (i + 0.5) * w, a + (i + 1) * w - 0.008, 0]]) { const r = o + 0.006 + d, s = o + T - 0.006; m.flat(f, [[p, s, y + 0.05], [q, s, y + 0.05], [q, s, top(q)], [p, s, top(p)]], [0, 1, 0], look); m.flat(f, [[p, r, y + 0.05], [q, r, y + 0.05], [q, r, top(q)], [p, r, top(p)]], [0, -1, 0], look); m.flat(f, [[p, r, top(p)], [q, r, top(q)], [q, s, top(q)], [p, s, top(p)]], [0, 0, 1], look); }
+  for (const h of [0.12, high * 0.72]) box(a, b, o - 0.02, o + 0.004, y + h, y + h + 0.07); if (m.level > 2) m.box(f, u0 + 0.01, u0 + 0.28, o + T, o + T + 0.006, y + high * 0.72, y + high * 0.72 + 0.03, iron, { under: true });
+}
+
+// Rough blocks with worn edges laid end to end along the top of a parapet, no two as high: line [[u, y], ...] is what they lie on, in the wall's own frame; o0 to o1: their depth (P458, P975).
+export function blockCoping(m, f, line, { o0 = -0.32, o1 = 0.06, high = 0.2, long = 0.62, tones, far = of('coursed', 0xb59c78), seed = 1 }) {
+  for (let i = 1; i < line.length; i++) { const [a, p] = line[i - 1], [b, q] = line[i], n = m.level > 1 ? Math.max(1, Math.round((b - a) / long)) : 1, y = (u) => p + ((q - p) * (u - a)) / (b - a);
+    for (let k = 0; k < n; k++) { const s = seed + i * 13.1 + k * 3.7, u0 = a + ((b - a) * (k + (k ? 0.18 * (chance(s) - 0.5) : 0))) / n, u1 = a + ((b - a) * (k + 1 + (k < n - 1 ? 0.18 * (chance(s + 3.7) - 0.5) : 0))) / n, c = (u0 + u1) / 2, h = high * (0.85 + 0.35 * chance(s + 1));
+      if (m.level < 2) m.flat(f, [[u0, o1, y(u0)], [u1, o1, y(u1)], [u1, o1, y(u1) + high], [u0, o1, y(u0) + high]], [0, 1, 0], far), m.flat(f, [[u0, o1, y(u0) + high], [u1, o1, y(u1) + high], [u1, o0, y(u1) + high], [u0, o0, y(u0) + high]], [0, 0, 1], far), m.flat(f, [[u0, o0, y(u0)], [u1, o0, y(u1)], [u1, o0, y(u1) + high], [u0, o0, y(u0) + high]], [0, -1, 0], far);
+      else boulder(m, f, c, (o0 + o1) / 2, y(c) - 0.03, [(u1 - u0) * 1.03, o1 - o0, h + 0.06], 0, s, { tones, square: 0.72, rough: 0.035, sides: [16, 8] }); } }
+}
 
 const WEATHERED = 0x928b80;
 // A tall grey screen of level boards between two gardens.
@@ -445,6 +462,15 @@ export function logFence(m, f, line, { wide = 0.24, seed = 1, looks = SPLIT_LOG,
       m.flat(g, [P(0, foot), P(N, foot), P(N, top), P(0, top)], [0, -1, 0], look); m.flat(g, ring.map((k) => P(k, top)), [0, 0, 1], { layer: LAYER.boards, color: tone.map((v) => v * 1.15) });
     }
   }
+}
+
+// One great slab of old granite, weathered and lichened, lying on other stones: the lid of a burial chamber, a fallen standing stone. Along f's u from 0 to `long`: top and under are lines of [u, y], its crest and its belly; deep: [u, across] how far it runs from front to back, its middle at o. tone: linear colour.
+export function greatSlab(m, f, { long, o = 0, top, under, deep, tone, pale = 0.5, moss = 0.35, rough = 0.05, seed = 1 }) {
+  const near = m.level > 2, rows = near ? Math.round(long / 0.06) : m.level > 1 ? 14 : 7, cols = near ? 64 : m.level > 1 ? 14 : 8, T = lineAt(top), B = lineAt(under), D = lineAt(deep), mid = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t), two = (x, y, s) => noise(x, y, s) * 0.6 + noise(x * 2.7, y * 2.7, s + 1) * 0.4, hold = (v) => Math.min(1, Math.max(0, v));
+  const at = (i, j) => { const t = i / rows, u = long * t, a = ((j % cols) / cols) * 6.28318, e = 2.5, c = Math.cos(a), s = Math.sin(a), k = (Math.abs(c) ** e + Math.abs(s) ** e) ** (-1 / e), end = Math.min(1, (1 - Math.abs(2 * t - 1) ** 14) ** 0.5), h = (T(u) - B(u)) / 2, y = (T(u) + B(u)) / 2, d = D(u) / 2, n = near ? 1 + (rough * 2.2 * (two(u * 1.7 + c * 1.3 + 9, s * 1.5 + 9, seed) - 0.5) + rough * 0.9 * (two(u * 6 + c * 4 + 30, s * 5 + 30, seed + 4) - 0.5)) / Math.max(0.3, h) : 1, sl = Math.max(0, s) ** 2 * 0.3; return [u, o + c * k * d * end * n * (1 - sl), y + s * k * h * (0.25 + 0.75 * end) * n]; };
+  const dye = (i, j, [u, p, y]) => { const q = u + 3, w = y * 1.3 - p * 0.8 + 9, dark = hold((two(q * 5, w * 5, seed + 7) - 0.56) * 5), P = hold((two(q * 7, w * 8, seed + 11) - 0.82 + 0.5 * pale) * 7), G = hold((two(q * 5, w * 6, seed + 17) - 0.84 + 0.5 * moss) * 5), lit = 0.78 + 0.3 * hold((y - B(u)) / Math.max(0.2, T(u) - B(u))); return mid(mid(mid(tone.map((v) => v * lit * (0.86 + 0.28 * noise(q * 9, w * 9, seed + 3))), LICHENS.dark, dark * 0.5), LICHENS.moss, G * 0.55), LICHENS.pale, P * 0.55); };
+  sheet(m, f, rows, cols, at, near ? dye : (i, j, p) => mid(tone, LICHENS.pale, 0.12).map((v) => v * (p[2] > (T(p[0]) + B(p[0])) / 2 ? 1 : 0.8)), { round: true, from: [long / 2, o, (T(long / 2) + B(long / 2)) / 2], layer: LAYER.concrete, uv: ([u, p, y]) => [u + p * 0.3, y * 1.4 + p] });
+  const end = (i) => { const q = Array.from({ length: cols }, (_, j) => at(i, j)); m.flat(f, q, [i ? 1 : -1, 0, 0], { layer: LAYER.concrete, color: tone.map((v) => v * 0.8) }); }; end(0); end(rows);
 }
 
 // Short ends of old logs stood along the edge of a track to keep wheels off the grass (P541, P53): each [u, o, ground, height].
