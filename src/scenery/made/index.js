@@ -70,6 +70,8 @@ import { MIDDLE } from './middle.js';
 import { MIDDLE_TOWN } from './middletown.js';
 import { MIDDLETOWN_HOUSE } from './middletownhouse.js';
 import { MIDDLETOWN_SHEDS } from './middletownsheds.js';
+import { SEVEN_STONES } from './sevenstones.js';
+import { TURF_HOUSE } from './turfhouse.js';
 import { NEW_GRIMSBY } from './newgrimsby.js';
 import { RED_ROOFS } from './redroofs.js';
 import { SEA_GARDEN } from './seagarden.js';
@@ -138,6 +140,8 @@ export const MADE = {
   ...MIDDLE_TOWN,
   ...MIDDLETOWN_HOUSE,
   ...MIDDLETOWN_SHEDS,
+  ...TURF_HOUSE,
+  ...SEVEN_STONES,
   ...ASHVALE,
   ...SILVER_STREET,
   ...GRENOFEN,

@@ -20,6 +20,10 @@ from shapely.ops import unary_union
 
 # name: text, package, weight, stretch across, extra space between letters, extra between words (shares of a capital), what is added to every stroke
 SIGNS = {
+    "the seven": ("THE SEVEN", "tinos", 400, 0.82, 0.03, 0.02, 0.012),  # the Seven Stones, a narrow painted roman (P583, P1003)
+    "stones inn": ("STONES INN", "tinos", 400, 0.82, 0.03, 0.02, 0.012),
+    "sevenstones": ("SEVENSTONES", "domine", 700, 0.8, 0.0, 0, 0.01),  # yellow on a green board on the gate (P1003)
+    "the seven stones": ("The Seven Stones", "architects-daughter", 400, 1.05, 0.02, 0.1, 0),  # in chalk (P1003)
     "the harbourside": ("The Harbourside", "architects-daughter", 400, 1.05, 0.02, 0.1, 0),  # pen writing on blue (P199)
     "mermaid inn": ("MERMAID INN", "rokkitt", 800, 1.0, 0.03, 0.05, 0),  # a fat slab serif (P188)
     "mermaid bar": ("BAR & RESTAURANT", "rokkitt", 600, 1.0, 0.06, 0.05, 0),

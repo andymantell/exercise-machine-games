@@ -107,11 +107,17 @@ Made by `node tools/kit/index.mjs` from the source. Do not edit. What each part 
 - `leafy`: a small shrub under a coat of bright leaves
 - `bramble`: brambles: small dark leaves, a few of them new (P1707)
 - `petunias`: over a `bush` in a flower box (P1478)
+- `redcrop`: a stonecrop gone red, as on a planted roof in June (P750)
+- `browncrop`: the same in brown cushions, dry (P750)
 - `redfuchsia`: a hardy fuchsia grown tall: small leaves, red bells hanging (P1559)
 - `cloud`: leaves and flowers all through a ball `size` across its half, not only on its skin
 - `creamplume`: a cabbage palm's flower head, full out (P1466)
 - `tanplume`: the same going over (P1466)
+- `lushstraps`: agapanthus in leaf, broad and shining, the outer ones arching to the ground (P583, P788)
+- `bronzebush`: a dense small-leaved shrub, dark and brownish (P583)
 - `roundbush`: a dense round shrub kept in shape (P1522)
+- `echiumbloom`: the same in flower, mauve (P583)
+- `echiumseed`: and gone to seed, a rough green-brown (P1003)
 - `golddaisies`: the same under gold daisies (P1295, P1352)
 - `bronzeflax`: P1309
 - `blueflax`: blue-green swords (P1309)
