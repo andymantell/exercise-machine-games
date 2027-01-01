@@ -1,7 +1,7 @@
 // The white bungalow above the hedge at the Old Town turning, St Mary's (OpenStreetMap 232699463): a long roof of weathered brown slates, a tall white gable across its west end and a wide white dormer beside it.
 // P1696, taken from the pavement across the road, shows all of it that stands above the hedge; the laser survey gives the roofs behind: the cross wing running far back, a small wing to the west and a second dormer at the back.
 // Judged, for no photograph shows them: every wall below the eaves with its windows and doors, the back dormer's windows, the two flat-roofed corners beside the cross wing.
-// The small wing is as long as P1696 has it; by the survey and the map it has been carried on 2.1 m further west since.
+// The small wing is as long as P1696 has it (June 2018); by the survey and the map it has been carried on 2.1 m further west since.
 // u runs along the front from west to east, o out to the road; heights are above mean sea level.
 import { lichen, slated } from '../recipes.js';
 import { Frame } from '../parts.js';
