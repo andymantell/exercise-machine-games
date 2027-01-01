@@ -551,8 +551,8 @@ export function tubTable(m, f, u, o, y, { r = 0.55, square = false, turn = 0, ch
 }
 
 // A square planter of weathered boards on four short feet, a flat rim round its top, full of earth: its middle at u, o, `wide` across (P838).
-export function boxPlanter(m, f, u, o, y, { wide = 0.62, high = 0.44, turn = 0, hex = 0xa39a8c } = {}) {
-  if (m.level < 1) return; const g = turnedAt(f, u, o, turn), h = wide / 2, n = 4, wood = (i, way) => (m.level > 2 ? timber(g, [hex, 0x968d80, 0xafa698, 0x8b8276][i % 4], way, i * 0.7 + u) : of('boards', hex)), B = (a, b, p, q, c, d, l) => m.box(g, a, b, p, q, c, d, l, { under: true, back: true });
+export function boxPlanter(m, f, u, o, y, { wide = 0.62, high = 0.44, turn = 0, hex = 0xa39a8c, others = [0x968d80, 0xafa698, 0x8b8276] } = {}) {
+  if (m.level < 1) return; const g = turnedAt(f, u, o, turn), h = wide / 2, n = 4, wood = (i, way) => (m.level > 2 ? timber(g, [hex, ...others][i % 4], way, i * 0.7 + u) : of('boards', hex)), B = (a, b, p, q, c, d, l) => m.box(g, a, b, p, q, c, d, l, { under: true, back: true });
   for (const s of [-1, 1]) for (const t of [-1, 1]) B(s * (h - 0.06) - 0.035, s * (h - 0.06) + 0.035, t * (h - 0.06) - 0.035, t * (h - 0.06) + 0.035, y, y + 0.08, wood(1, 'y'));
   if (m.level < 3) B(-h, h, -h, h, y + 0.06, y + high - 0.04, wood(0, 'y')); else for (let i = 0; i < n; i++) { const a = -h + (wide * i) / n + 0.003, b = a + wide / n - 0.006; for (const s of [-1, 1]) { B(a, b, s > 0 ? h - 0.025 : -h, s > 0 ? h : -h + 0.025, y + 0.06, y + high - 0.04, wood(i, 'y')); B(s > 0 ? h - 0.025 : -h, s > 0 ? h : -h + 0.025, a, b, y + 0.06, y + high - 0.04, wood(i + 2, 'y')); } }
   for (const s of [-1, 1]) { B(-h - 0.03, h + 0.03, s > 0 ? h - 0.05 : -h - 0.03, s > 0 ? h + 0.03 : -h + 0.05, y + high - 0.04, y + high, wood(2, 'u')); B(s > 0 ? h - 0.05 : -h - 0.03, s > 0 ? h + 0.03 : -h + 0.05, -h + 0.05, h - 0.05, y + high - 0.04, y + high, wood(3, 'u')); }
@@ -848,4 +848,35 @@ export function partyTent(m, f, { u0, u1, o0, o1, y, eave = 2, ridge = 3, window
   }
   const at = (u, s, t) => [u, mid + s * t * (o1 - mid + e), R + (E - R) * t - (near ? 0.05 * Math.sin(Math.PI * t) * Math.abs(Math.sin(((u - u0) / (u1 - u0)) * Math.PI * 3)) : 0)]; // the cloth hangs a little between its frames
   const cols = near ? 12 : 1, U = (i) => u0 - e + ((u1 - u0 + 2 * e) * i) / cols; for (const s of [-1, 1]) for (let i = 0; i < cols; i++) for (let j = 0; j < n; j++) { const [p, q, a, b] = [U(i), U(i + 1), j / n, (j + 1) / n]; m.flat(f, [at(p, s, a), at(q, s, a), at(q, s, b), at(p, s, b)], [0, s * (R - E), (o1 - o0) / 2], look); }
+}
+
+const SEAT_PINE = of('boards', 0xc08a48), BUOY_RED = gloss(0xc4161c, 'red', 110), BUOY_FOOT = of('render', 0x6e2420);
+// An old channel buoy set down on a quay as a seat, its cage on top with its name across it and a ring of boards round it to sit on (the Bacon buoy at Hugh Town, P590). turn: which way its name looks; name: one of `lettering`'s signs, `wide` across.
+export function buoySeat(m, f, u, o, y, { r = 0.95, turn = 0, name = null, wide = 0.36, look = BUOY_RED, seat = SEAT_PINE } = {}) {
+  const g = turnedAt(f, u, o, turn), [x, , z] = g.at(0, 0, 0), sides = m.level > 2 ? 40 : m.level > 1 ? 18 : 8, R = r * 0.98, h = 0.5; if (m.level < 2) { m.mesh.lathe({ x, z, sides, rings: [[R * 0.85, y], [R, y + 0.14], [R, y + h], [0.01, y + h]], ...look }); m.mesh.lathe({ x, z, sides: 4, rings: [[0.34, y + h], [0.19, y + 1.32], [0.01, y + 1.32]], ...look }); return; }
+  m.mesh.lathe({ x, z, sides, rings: [[R * 0.84, y], [R * 0.9, y + 0.05]], ...BUOY_FOOT }); m.mesh.lathe({ x, z, sides, rings: [[R * 0.9, y + 0.05], [R, y + 0.15], [R, y + h], [r * 0.56, y + h], [r * 0.56, y + h - 0.05], [r * 0.24, y + h - 0.05], [r * 0.24, y + h + 0.2], [r * 0.27, y + h + 0.2], [r * 0.27, y + h + 0.24], [0.01, y + h + 0.24]], ...look });
+  m.mesh.lathe({ x, z, sides, rings: [[r * 0.57, y + h + 0.001], [r * 0.57, y + h + 0.04], [r * 1.02, y + h + 0.04], [r * 1.02, y + h + 0.001]], looks: [seat, seat, seat], ...seat });
+  for (let i = 0; i < 4; i++) { const a = (i + 0.5) * 1.5708, c = Math.cos(a), s = Math.sin(a); m.mesh.bar(g.at(c * 0.42, s * 0.42, y + h - 0.05), g.at(c * 0.235, s * 0.235, y + 1.34), 0.034, look, 4); const q = (k, v) => g.at(c * k, s * k, y + h + v); m.mesh.bar(q(0.25, 0.1), q(0.5, 0.1), 0.016, look, 5); m.mesh.bar(q(0.5, 0.1), q(0.5, -0.05), 0.016, look, 5); }
+  for (const Y of [1.335]) for (let i = 0; i < 4; i++) { const p = (k) => { const a = (k + 0.5) * 1.5708; return g.at(Math.cos(a) * 0.24, Math.sin(a) * 0.24, y + Y); }; m.mesh.bar(p(i), p(i + 1), 0.03, look, 4); }
+  for (const s of [1, -1]) { const b = s > 0 ? g : g.back(0, 0); m.box(b, -0.24, 0.24, 0.215, 0.235, y + 0.86, y + 1.1, look, { under: true, back: true }); if (name && m.level > 2 && s > 0) lettering(m, b, name, { mid: 0, o: 0.238, y: y + 0.91, high: 0.14, wide }); }
+}
+
+// A bench of two rough blocks with a long slab over them, set against a wall behind it (the old quay at Hugh Town, P202): from u0 to u1 at o, `deep` out from it.
+export function slabBench(m, f, u0, u1, o, y, { deep = 0.42, high = 0.44, look = of('concrete', 0x968a76), seed = 1 } = {}) {
+  const dark = { ...look, color: look.color.map((v) => v * 0.8) }; for (const [i, u] of [u0 + 0.25, u1 - 0.25].entries()) m.box(f, u - 0.16, u + 0.16, o, o + deep * 0.85, y - 0.1, y + high - 0.13, i ? dark : look, { back: true }); if (m.level > 2) edged(look)(m, f, u0, u1, o, o + deep, y + high - 0.14, y + high + 0.02 * chance(seed), look); else m.box(f, u0, u1, o, o + deep, y + high - 0.14, y + high, look, { under: true, back: true });
+}
+
+const SLING = of('render', 0xe6e2d8);
+// A folding teak armchair with one sheet of pale cloth slung from its high leaning back to its seat (the balconies of Gem and Sophie, P1247, P1308): its middle at u, o, its floor at y; the sitter looks the way `turn` says (0 out of the wall). lean: how far the back's head stands behind its foot.
+export function slungChair(m, f, u, o, y, turn = 0, { hex = 0x7d6c58, cloth = SLING, lean = 0.34, high = 1.12 } = {}) {
+  if (m.level < 2) return; const g = turnedAt(f, u, o, turn), W = timber(g, hex, 'y', u), near = m.level > 2, bar = (p, q, r = 0.017) => m.mesh.bar(g.at(...p), g.at(...q), r, W, near ? 6 : 4), at = (t) => [-0.2 - lean * t, y + 0.4 + (high - 0.4) * t];
+  const S = [[0.24, y + 0.47], [-0.02, y + 0.42], at(0.04), at(0.5), at(1)]; for (let i = 1; i < S.length; i++) { const [a, p] = S[i - 1], [b, q] = S[i], n = [p === q ? 0 : Math.abs(q - p), Math.abs(a - b)]; m.flat(g, [[-0.22, a, p], [0.22, a, p], [0.22, b, q], [-0.22, b, q]], [0, n[0], n[1]], cloth); m.flat(g, [[-0.22, a, p - 0.006], [0.22, a, p - 0.006], [0.22, b, q - 0.006], [-0.22, b, q - 0.006]], [0, -n[0], -n[1]], { ...cloth, color: cloth.color.map((v) => v * 0.8) }); }
+  for (const s of [-0.245, 0.245]) { const [b, t] = at(1); bar([s, -0.16, y + 0.36], [s, b, t]); bar([s, 0.26, y + 0.46], [s, -0.2, y + 0.38]); bar([s * 1.06, 0.3, y], [s * 1.06, -0.24, y + 0.64]); bar([s * 1.06, -0.42, y], [s * 1.06, 0.22, y + 0.64]); m.box(g, s * 1.1 - 0.03, s * 1.1 + 0.03, -0.34, 0.27, y + 0.63, y + 0.655, W, { under: true, back: true }); } bar([-0.26, 0.3, y + 0.05], [0.26, 0.3, y + 0.05]); bar([-0.26, -0.42, y + 0.05], [0.26, -0.42, y + 0.05]);
+}
+
+const RUSTED = of('render', 0x4a342b);
+// An open fire bowl of rusty iron with a broad flat rim, on three splayed legs, its dark lid lying in it (Sunbeam's terrace, P1247): its middle at u, o, r half the width of its rim, high its rim over y.
+export function fireBowl(m, f, u, o, y, { r = 0.5, high = 0.78, look = RUSTED, lid = of('render', 0x2c2d31) } = {}) {
+  if (m.level < 2) return; const [x, , z] = f.at(u, o, 0), n = m.level > 2 ? 20 : 8; m.mesh.lathe({ x, z, sides: n, rings: [[0.01, y + high - 0.3], [r * 0.45, y + high - 0.27], [r * 0.68, y + high - 0.12], [r * 0.72, y + high - 0.02], [r, y + high], [r, y + high + 0.015], [r * 0.7, y + high + 0.015], [r * 0.6, y + high - 0.03], [0.01, y + high - 0.05]], ...look }); m.mesh.lathe({ x, z, sides: n, rings: [[r * 0.62, y + high - 0.01], [r * 0.5, y + high + 0.07], [r * 0.2, y + high + 0.11], [0.01, y + high + 0.12]], ...lid });
+  for (let i = 0; i < 3; i++) { const a = i * 2.094 + 0.5, c = Math.cos(a), s = Math.sin(a); m.mesh.bar([x + c * r * 0.4, y + high - 0.16, z + s * r * 0.4], [x + c * r * 0.92, y, z + s * r * 0.92], 0.028, look, 5); } for (const a of [0.2, 3.34]) m.mesh.bar([x + Math.cos(a) * r * 0.9, y + high + 0.02, z + Math.sin(a) * r * 0.9], [x + Math.cos(a) * r * 1.3, y + high + 0.05, z + Math.sin(a) * r * 1.3], 0.014, look, 5);
 }

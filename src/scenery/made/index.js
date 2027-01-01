@@ -72,6 +72,7 @@ import { JACKSONS_HILL } from './jacksonshill.js';
 import { STRAND_SLOPE } from './strandslope.js';
 import { PORTHMELLON_HILL } from './porthmellonhill.js';
 import { PORTHMELLON_ESTATE } from './porthmellonestate.js';
+import { PORTHMELLON_ESTATE_NORTH } from './porthmellonestatenorth.js';
 import { BY_HOSPITAL } from './byhospital.js';
 import { MARYS_HOSPITAL } from './maryshospital.js';
 import { ABBEY_FARM } from './abbeyfarm.js';
@@ -85,6 +86,7 @@ import { AGNES_MIDDLE_TOWN } from './agnesmiddletown.js';
 import { AGNES_PARSONAGE } from './agnesparsonage.js';
 import { AGNES_SCHOOL } from './agnesschool.js';
 import { AGNES_PHONE_BOX_STORES } from './agnesphoneboxstores.js';
+import { HUGH_TOWN_LEFTOVERS } from './hughtownleftovers.js';
 import { PORTHMELLON_INLAND } from './porthmelloninland.js';
 import { AGNES_LIGHT_SHEDS } from './agneslightsheds.js';
 import { GARRISON_GATE } from './garrisongate.js';
@@ -123,6 +125,7 @@ import { BRYHER_HILLSIDE } from './bryherhillside.js';
 import { BRYHER_LANE } from './bryherlane.js';
 import { BRYHER_NORTH_LANE } from './bryhernorthlane.js';
 import { GREAT_PORTH_FARM } from './greatporthfarm.js';
+import { GREAT_PORTH_SHORE } from './greatporthshore.js';
 import { BRYHER_VERONICA } from './bryherveronica.js';
 import { BRYHER_POST } from './bryherpost.js';
 import { VINE_CAFE } from './vinecafe.js';
@@ -261,6 +264,7 @@ import { PORTHCRESSA_VIEW } from './porthcressaview.js';
 import { THE_WRASSE } from './thewrasse.js';
 import { PORTHCRESSA_CORNER } from './porthcressacorner.js';
 import { HUGH_STREET_BACKS } from './hughstreetbacks.js';
+import { BLUE_FRONTED_SHOP } from './bluefrontedshop.js';
 import { HALANGY_POINT } from './halangypoint.js';
 import { SPANISH_LEDGE } from './spanishledge.js';
 import { TOWN_HALL } from './townhall.js';
@@ -273,6 +277,7 @@ import { STRAND_CHURCH } from './strandchurch.js';
 import { STRAND_WEST } from './strandwest.js';
 import { TURKS_HEAD } from './turkshead.js';
 import { THE_FORGE } from './theforge.js';
+import { OLD_QUAY } from './oldquay.js';
 import { TOWN_BEACH } from './townbeach.js';
 import { MIDDLE } from './middle.js';
 import { MIDDLE_TOWN } from './middletown.js';
@@ -388,6 +393,7 @@ import { HALANGY_MAST } from './halangymast.js';
 export const MADE = {
   233546431: karma,
   ...TOWN_BEACH,
+  ...OLD_QUAY,
   ...DIAL_ROCKS,
   ...READING_ROOM,
   ...HILLTOP_HOUSE,
@@ -505,6 +511,7 @@ export const MADE = {
   ...THE_WRASSE,
   ...PORTHCRESSA_CORNER,
   ...HUGH_STREET_BACKS,
+  ...BLUE_FRONTED_SHOP,
   ...HALANGY_POINT,
   ...LOWER_STRAND,
   ...STRAND_CHURCH,
@@ -552,6 +559,7 @@ export const MADE = {
   ...AGNES_SCHOOL,
   ...AGNES_PHONE_BOX_STORES,
   ...PORTHMELLON_INLAND,
+  ...HUGH_TOWN_LEFTOVERS,
   ...AGNES_LIGHT_SHEDS,
   ...GARRISON_GATE,
   ...GATEHOUSE_COTTAGE,
@@ -623,6 +631,7 @@ export const MADE = {
   ...BRYHER_LANE,
   ...BRYHER_NORTH_LANE,
   ...GREAT_PORTH_FARM,
+  ...GREAT_PORTH_SHORE,
   ...BRYHER_VERONICA,
   ...BRYHER_POST,
   ...VINE_CAFE,
@@ -741,6 +750,7 @@ export const MADE = {
   ...JACKSONS_HILL,
   ...PORTHMELLON_HILL,
   ...PORTHMELLON_ESTATE,
+  ...PORTHMELLON_ESTATE_NORTH,
   ...BY_HOSPITAL,
   ...MARYS_HOSPITAL,
   ...AIRPORT,

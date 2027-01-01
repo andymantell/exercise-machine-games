@@ -54,10 +54,10 @@ export function quayRail(m, f, line, y, high = 1.05) { // iron posts and two bar
 }
 
 const IRON_ROUNDBARS = gloss(0x1a1b1d, 'black');
-// Plain round bars under a rail: line [u, o, foot, top]; gap: between bars; spears: a turned spearhead on each, over the rail; low: a second rail that far over their feet.
+// Plain round bars under a rail: line [u, o, foot, top]; gap: between bars; spears: a turned spearhead on each, over the rail, or a number for how large (1 as at first); low: a second rail that far over their feet.
 export function roundBars(m, f, line, { gap = 0.45, r = 0.009, rail = 0.014, spears = false, low: foot = 0, look = IRON_ROUNDBARS }) {
   if (m.level < 2) return; for (let i = 1; i < line.length; i++) { const a = line[i - 1], b = line[i], n = Math.max(1, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / gap)), P = (t, y) => f.at(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, y), F = (t) => a[2] + (b[2] - a[2]) * t, T = (t) => a[3] + (b[3] - a[3]) * t, near = m.level > 2; m.mesh.bar(P(0, T(0)), P(1, T(1)), rail, look, near ? 6 : 4); if (foot) m.mesh.bar(P(0, F(0) + foot), P(1, F(1) + foot), rail, look, near ? 6 : 4);
-    for (let k = i > 1 ? 1 : 0; k <= n; k += near ? 1 : 2) { const t = k / n, y = T(t) + (spears ? 0.1 : 0); m.mesh.bar(P(t, F(t)), P(t, y), r, look, near ? 6 : 3); if (spears && near) { const [x, , z] = P(t, 0); m.mesh.lathe({ x, z, sides: 5, rings: [[0.01, y - 0.05], [0.026, y - 0.02], [0.012, y + 0.01], [0.024, y + 0.05], [0.001, y + 0.13]], ...look }); } } }
+    for (let k = i > 1 ? 1 : 0; k <= n; k += near ? 1 : 2) { const t = k / n, y = T(t) + 0.1 * spears; m.mesh.bar(P(t, F(t)), P(t, y), r, look, near ? 6 : 3); if (spears && near) { const [x, , z] = P(t, 0); m.mesh.lathe({ x, z, sides: 5, rings: [[0.01, -0.05], [0.026, -0.02], [0.012, 0.01], [0.024, 0.05], [0.001, 0.13]].map(([a, h]) => [Math.max(a * spears, 0.001), y + h * spears]), ...look }); } } }
 }
 
 const STEEL = gloss(0xb9bab4, 'grey', 130);
@@ -269,4 +269,21 @@ export function cableLadder(m, at, ys, [nx, nz], wide, { look = gloss(0x77736a, 
 export function drumDish(m, c, n, r, deep = 0.35, look = gloss(0xe2e4e3)) {
   const l = Math.hypot(...n), d = n.map((v) => v / l), k = Math.hypot(d[0], d[2]) || 1, e = [-d[2] / k, 0, d[0] / k], g = [d[1] * e[2] - d[2] * e[1], d[2] * e[0] - d[0] * e[2], d[0] * e[1] - d[1] * e[0]], N = m.level > 2 ? 20 : m.level > 1 ? 12 : 8, at = (h) => c.map((v, i) => v + d[i] * h);
   m.mesh.bar(at(-deep / 2), at(deep / 2), r, { ...look, whole: true }, N); for (const s of [-1, 1]) { const q = Array.from({ length: N }, (_, i) => { const t = (i / N) * 6.28319; return at((s * deep) / 2).map((v, j) => v + r * 0.985 * (e[j] * Math.cos(t) + g[j] * Math.sin(t))); }); m.mesh.poly(q, { ...look, whole: true }); m.mesh.poly([...q].reverse(), { ...look, whole: true }); }
+}
+
+const COLUMN_STONE = of('concrete', 0x77736a);
+// A slim round iron column at [u, o] from the floor at y0 to y1, a moulded ring at its head and foot in a paler paint, standing on a low round block of stone (the quay at Hugh Town, P717). r: its radius.
+export function castColumn(m, f, u, o, y0, y1, { r = 0.07, look = gloss(0x6f93cf, 'blue'), pale = gloss(0xb3c3e4, 'blue'), stone = COLUMN_STONE, block: high = 0.15 } = {}) {
+  const [x, , z] = f.at(u, o, 0), fine = m.level > 1, near = m.level > 2; if (!fine) { const w = m.level > 0.5 ? r : r * 1.3; m.box(f, u - w, u + w, o - w, o + w, y0, y1, { ...look, whole: true }, { back: true }); return; }
+  const sides = near ? 20 : 8, turn = (k, rings, paint) => m.mesh.lathe({ x, z, sides, rings: rings.map(([q, y]) => [r * q, y]), ...paint }), b = y0 + high;
+  turn(1, [[1.62, y0 - 0.05], [1.62, b - 0.01], [1.56, b], [0.01, b]], stone); turn(1, [[1, b + 0.1], [1, y1 - 0.08]], look);
+  if (near) { turn(1, [[1.5, b], [1.56, b + 0.02], [1.5, b + 0.042], [1.2, b + 0.062], [1.12, b + 0.08], [1.3, b + 0.088], [1.34, b + 0.103], [1.28, b + 0.118], [1, b + 0.122]], pale); turn(1, [[1, y1 - 0.115], [1.2, y1 - 0.108], [1.22, y1 - 0.092], [1.1, y1 - 0.08], [1.14, y1 - 0.06], [1.42, y1 - 0.035], [1.46, y1]], pale); } else { turn(1, [[1.5, b], [1.3, b + 0.12]], pale); turn(1, [[1.1, y1 - 0.11], [1.44, y1]], pale); }
+}
+
+// A cast iron bracket under a ceiling at y1, flat against a wall at o: two arms, a ring cut in scallops in the corner between them, and a curled strut to the end of each arm (P717). out: how far it stands out and hangs down.
+export function scallopBracket(m, f, u, o, y1, { out = 0.38, thick = 0.022, look = gloss(0x232733, 'black', 150) } = {}) {
+  if (m.level < 2) return; const t = thick / 2, S = (a, b) => f.at(u, o + a * out, y1 - b * out), bar = (a, b, r = t) => m.mesh.bar(S(...a), S(...b), r, look, m.level > 2 ? 5 : 3);
+  m.box(f, u - t * 1.3, u + t * 1.3, o, o + out, y1 - 0.025, y1, look, { under: true, back: true }); m.box(f, u - t * 1.3, u + t * 1.3, o, o + 0.025, y1 - out * 1.08, y1, look, { under: true, back: true });
+  const c = [0.36, 0.34], R = 0.27, n = m.level > 2 ? 32 : 10, at = (i) => { const a = (i / n) * 6.2832, q = R - 0.055 * Math.abs(Math.sin(a * 4)); return [c[0] + q * Math.cos(a), c[1] + q * Math.sin(a)]; }; for (let i = 0; i < n; i++) bar(at(i), at(i + 1), t * 1.25);
+  for (const flip of [false, true]) { const P = [[0.93, 0.05], [0.8, 0.13], [0.74, 0.24], [0.64, 0.33], [0.58, 0.44]].map(([a, b]) => (flip ? [b, a] : [a, b])); for (let i = 1; i < P.length; i++) bar(P[i - 1], P[i]); }
 }

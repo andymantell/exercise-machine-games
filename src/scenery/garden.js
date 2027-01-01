@@ -9,6 +9,7 @@ import { leafy } from '../app/air.js';
 const flat = (hex) => { const c = lin(hex); return { layer: LAYER.render, color: c[1] > c[0] && c[1] > c[2] ? c.map((v, i) => v * leafy[i] * 1.15) : c }; }, WOOD = { layer: LAYER.boards, color: lin(0x4f3627) }, WHITE = flat(0xf4f3ee), STEM = flat(0x7c8f4a);
 const GREENS = [0x5d7434, 0x6c8038, 0x4c6630, 0x7d8a45, 0x566b3a].map(flat);
 const DEADFERNS = [0x7a5638, 0x8c6644, 0x684a33, 0x9a7a55, 0x5d4633].map(flat);
+const BRIGHTFERNS = [0x6d9a3c, 0x7ba845, 0x5f8a34, 0x8ab350, 0x568030].map(flat);
 const FERNS = [0x365722, 0x426529, 0x2e4c24, 0x4e7032, 0x28421f].map(flat);
 const rand = (n) => { const s = Math.sin(n * 12.9898 + 4.1) * 43758.5453; return s - Math.floor(s); };
 const unit = (x, y, z) => { const l = Math.hypot(x, y, z) || 1; return [x / l, y / l, z / l]; };
@@ -41,6 +42,8 @@ const PLANTS = {
   // A clump of bracken `size` high, its fronds arching out all round, each leaflet a blade that hangs a little (P1082).
   // The same gone brown at the end of summer (P268).
   brownfern(m, x, y, z, size, seed, fine) { PLANTS.fern(m, x, y, z, size, seed, fine, DEADFERNS, DEADFERNS[0]); },
+  // Young bracken in full sun, bright yellow green (P347).
+  brightfern(m, x, y, z, size, seed, fine) { PLANTS.fern(m, x, y, z, size, seed, fine, BRIGHTFERNS); },
   fern(m, x, y, z, size, seed, fine, tones = FERNS, stem = STEM) {
     const small = size < 0.55, n = fine ? (small ? 6 : 8) : 3, pairs = fine ? (small ? 9 : 14) : 0;
     for (let i = 0; i < n; i++) {
@@ -431,6 +434,8 @@ const PLANTS = {
   goldmat(m, x, y, z, size, seed, fine) { PLANTS.bush(m, x, y, z, size, seed, fine, [0x7a6c3a, 0x6a6238, 0x5c5a34].map(flat), 0.4, 0.08); if (fine) PLANTS.flecks(m, x, y, z, size * 0.95, seed, fine, [0x8f7648, 0x77683c, 0x9c8154, 0x67623a, 0x855e40, 0x676f42], 1900, 0.023, 0.5); },
   // Shrubs under a coat of flower, from the Sea Garden (P1558, P1559, P1303): a purple pelargonium, its pale pink kind, and white daisies so thick that few leaves show; a low heather gone bright gold.
   pelargonium(m, x, y, z, size, seed, fine, tint = [0x93307f, 0xa33f92, 0x7c2872, 0xad559f], many = 260, leaf = [0x5f7038, 0x6f7f42, 0x4e5e30]) { PLANTS.bush(m, x, y, z, size, seed, fine, leaf.map(flat), 0.7, 0.7); if (fine) { PLANTS.flecks(m, x, y, z, size * 0.9, seed + 2, fine, leaf, 420, 0.038); PLANTS.flecks(m, x, y, z, size * 0.99, seed, fine, tint, many, 0.03); } },
+  brightpelargonium(m, x, y, z, size, seed, fine) { PLANTS.pelargonium(m, x, y, z, size, seed, fine, [0xb043a0, 0xc457b4, 0x9a3a8c, 0xcf74c2], 300, [0x93aa48, 0xa5ba5a, 0x7c9340]); }, // its leaves a light yellow-green, in full flower (P1247)
+  limepelargonium(m, x, y, z, size, seed, fine) { PLANTS.pelargonium(m, x, y, z, size, seed, fine, [0xa83c9a, 0xbd52ae], 26, [0x93aa48, 0xa5ba5a, 0x7c9340]); }, // the same with hardly a flower out (P1308)
   pinkpelargonium(m, x, y, z, size, seed, fine) { PLANTS.pelargonium(m, x, y, z, size, seed, fine, [0xcf86c0, 0xd99acb, 0xbd6fae], 330); },
   daisybush(m, x, y, z, size, seed, fine) { PLANTS.pelargonium(m, x, y, z, size, seed, fine, [0xe9e8e2, 0xf2f1ec, 0xdcdcd4, 0xe3e1d6], 900, [0x55663a, 0x48582f, 0x63743f]); },
   redfuchsia(m, x, y, z, size, seed, fine) { PLANTS.pelargonium(m, x, y, z, size, seed, fine, [0xa3152a, 0xc02a40, 0x8a1230], 60, [0x4d6330, 0x5d7539, 0x40532a, 0x72823f]); if (fine) { PLANTS.flecks(m, x, y, z, size * 1.02, seed + 5, fine, [0x5d7539, 0x4d6330, 0x72823f], 700, 0.022); PLANTS.fuchsia(m, x, y, z, size * 1.12, seed, fine, [0xa3152a, 0xb8283c, 0x8a1230], 110, 0.0105); } }, // a hardy fuchsia grown tall: small leaves, red bells hanging (P1559)
