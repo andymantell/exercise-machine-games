@@ -19,6 +19,8 @@ import { MINCARLO } from './mincarlo.js';
 import { CARN_THOMAS } from './carnthomas.js';
 import { HELL_BAY } from './hellbay.js';
 import { FRAGGLE_ROCK } from './fragglerock.js';
+import { PORTHMELLON_LANE } from './porthmellonlane.js';
+import { LOWER_GANILLY } from './lowerganilly.js';
 import { SOLEIL_DOR } from './soleildor.js';
 import { SOLEIL_BEACH } from './soleilbeach.js';
 import { ALTAMIRA } from './altamira.js';
@@ -42,6 +44,7 @@ import { THE_BANK } from './thebank.js';
 import { karma } from './karma.js';
 import { ST_MARYS } from './stmarys.js';
 import { PAINTED_TERRACE } from './paintedterrace.js';
+import { EVERGREEN } from './evergreen.js';
 import { OLD_TOWN } from './oldtown.js';
 import { CARRON_CHALET } from './carronchalet.js';
 import { GREEN_CHALETS } from './greenchalets.js';
@@ -82,6 +85,7 @@ import { AGNES_LIGHT } from './agneslight.js'; // w347556590 has no row either: 
 import { KEEPERS_HOUSE } from './keepershouse.js';
 import { LIGHT_GATE } from './lightgate.js';
 import { ST_AGNES_CHURCH } from './stagneschurch.js'; // w234155614 has no row in buildings.json: landmarks.js draws it
+import { ALL_SAINTS } from './allsaints.js'; // w232404446 has no row in buildings.json either
 import { DAYMARK } from './daymark.js'; // w391275278, the same
 import { PAR_BEACH } from './parbeach.js';
 import { GRENOFEN } from './grenofen.js';
@@ -110,7 +114,7 @@ export const MADE = {
   ...FRAGGLE_ROCK,
   ...SOLEIL_DOR,
   ...SOLEIL_BEACH,
-  ...PAINTED_TERRACE,
+  ...PAINTED_TERRACE, ...EVERGREEN,
   ...CHURCH_STREET,
   ...CLAREMONT,
   ...CLAREMONT_ROW,
@@ -152,6 +156,7 @@ export const MADE = {
   ...SEA_GARDEN,
   ...SEA_GARDEN_SLATE,
   ...ST_AGNES_CHURCH,
+  ...ALL_SAINTS,
   ...AGNES_LIGHT,
   ...KEEPERS_HOUSE,
   ...LIGHT_GATE,
@@ -176,4 +181,6 @@ export const MADE = {
   ...ALDERSYDE,
   ...ABBEY_FARM,
   ...ABBEY_ROW,
+  ...LOWER_GANILLY,
+  ...PORTHMELLON_LANE,
 };

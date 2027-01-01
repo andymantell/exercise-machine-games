@@ -3,6 +3,7 @@
 // Heights are metres above mean sea level. A turned frame `a` has u = x cos a + z sin a, v = -x sin a + z cos a.
 import { Maker } from './parts.js';
 import { stAgnesChurch as MADE_CHURCH } from './made/stagneschurch.js';
+import { allSaints as MADE_ALL_SAINTS } from './made/allsaints.js';
 import { stAgnesLighthouse as MADE_LIGHT } from './made/agneslight.js';
 import * as DAYMARK from './made/daymark.js';
 import { postBoxLane } from './made/oldtownstreet.js';
@@ -311,12 +312,12 @@ function stNicholas(m) { // Tresco, 1877-79
   for (let i = 0; i < 4; i++) { const t = (i / 4) * Math.PI, q = 0.98, d = -0.03; m.bar([px + d - Math.sin(a) * Math.cos(t) * q, 10.4 + Math.sin(t) * q, pz + Math.cos(a) * Math.cos(t) * q], [px + d + Math.sin(a) * Math.cos(t) * q, 10.4 - Math.sin(t) * q, pz - Math.cos(a) * Math.cos(t) * q], 0.05, DRESSED, 3); }
   cross(m, x + 0.3, 13.7, z, a);
 }
-function allSaints(m) { // Bryher
-  const a = 0.075, c = { a, foot: 3.6 };
-  hall(m, { ...c, u: [-2377.8, -2360.7], v: [-4751.7, -4741.9], eave: 8.9, ridge: 12.3, open: 4 });
-  hall(m, { ...c, u: [-2360.8, -2358.7], v: [-4749.8, -4743.8], eave: 8.7, ridge: 11.2 });
-  hall(m, { ...c, u: [-2380, -2374.5], v: [-4745, -4739], eave: 11.9, ridge: 15, roof: 2, open: 0 });
-  hall(m, { ...c, u: [-2380.2, -2377.7], v: [-4751, -4745], eave: 7, ridge: 8.6, roof: 3, turn: 1 });
+function allSaints(m) { // Bryher, from far off; closer to it is made/allsaints.js, whose sizes these are
+  const a = 0.0881, c = { a, foot: 3.6 };
+  hall(m, { ...c, u: [-2436.12, -2422.15], v: [-4719.59, -4710.3], eave: 8.86, ridge: 11.87, open: 4 });
+  hall(m, { ...c, u: [-2422.22, -2420.07], v: [-4717.74, -4712.2], eave: 10.07, ridge: 11.87 });
+  hall(m, { ...c, u: [-2440.83, -2435.57], v: [-4712.29, -4707.02], eave: 11.54, ridge: 14.26, roof: 2, open: 0 });
+  hall(m, { ...c, u: [-2438.65, -2436.12], v: [-4719.59, -4712.29], eave: 6.74, ridge: 8.22, roof: 3, turn: 1 });
 }
 function oldChurch(m) { // Old Town, what is left of the medieval church
   const a = -0.206, c = { a, foot: 7.6 };
@@ -395,7 +396,7 @@ export const LANDMARKS = [
   { name: "St Martin's Church", from: 0, at: [2843, -5619], make: stMartinsChurch },
   { name: 'St Agnes Church', from: 0, at: [-2259, 1705], make: stAgnesChurch, near: MADE_CHURCH },
   { name: "St Nicholas's Church, Tresco", from: 1879, at: [-780, -5415], make: stNicholas },
-  { name: "All Saints' Church, Bryher", from: 0, at: [-2008, -4909], make: allSaints },
+  { name: "All Saints' Church, Bryher", from: 0, at: [-2008, -4909], make: allSaints, near: MADE_ALL_SAINTS },
   { name: 'Old Town Church', from: 0, at: [1110, -44], make: oldChurch },
   { name: 'Tresco Abbey', from: 1834, at: [-475, -4282], make: trescoAbbey },
   { name: 'Wall and post box, Old Town', from: 0, at: [1422.5, -247.5], make: (m) => postBoxLane(m, 0.5, null, Maker), near: postBoxLane },

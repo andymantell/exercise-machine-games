@@ -7,6 +7,7 @@ Look here for the nearest thing to what your photograph shows, and open only tha
 - `stmarys.js`
 - `pentland.js`
 - `paintedterrace.js` (three under one roof)
+- `evergreen.js` (Evergreen Cottage and Pelistry Cottage, the terrace's west end): a roof that has sunk in the middle (`SAG`, a frame that bends; `tiled`), an old windmill palm with its coat of fibre and skirt of dead fans (`windmill`), cane armchairs, a sofa and an oval table (`chair`, `oval`), a folding chair, a steeple for roses, a driftwood trunk set on end, variegated agaves (`agave`), flower boxes, a garden wall of field stones along any line (`gardenWall`), a red letter box. New plants: `greenechium`, `pinkdaisies`, `fewdaisies`, `glossleaf`, `rugosa`, `tussock`, `pinkice`
 - `spanishledge.js` (two joined houses, dormers through the eaves)
 - `churchstreet.js` (the granite terrace of seven on Church Street, one plan with a table of differences: canted bays under slate hips, arched dormers, dressed stones round every opening, iron railings on a kerb of granite, a path of tiles laid cornerwise, round basket chairs, clumps of moss on old slates, lichen on the blocks; its plants, palms and pavement are in `tools/scenery/own/churchstreet.json`)
 - `riviera.js`, `shearwater.js`, `parade.js` (seven houses round the Park, Hugh Town: squared granite under old slates with flush or set-back hipped dormers, a boarded shopfront with striped awnings, a porch hung with slates and a leaded blue door, porches of painted lattice, three-light windows under red cornices, a half-hipped roof; the Park's bed with a bench, a plinth and a gate). `parade.js` exports what they share: `side` (a slated slope whose corners may be hipped), `halfHip`, `rails` (plain pointed railings), `shaft`, `pot`, `behind` (a plain block at the back)
@@ -30,6 +31,7 @@ Look here for the nearest thing to what your photograph shows, and open only tha
 - `altamira.js` (a square granite house: two-storey canted bays of varnished timber, boxed eaves, a hipped roof with a wing running into it, an ivied bank: `clippedHedge` with `leaf`, `under` and `back`)
 - `prospect.js` (a white street front: dormers whose faces stand in the wall and break the gutter, a square bay under small stone slates laid one by one, a street lamp on its bracket)
 - `neaptide.js` (smooth white under a long low tiled roof drawn course by course, rails of clear glass, a boarded garage, a glazed lean-to, a drive of single setts; `roundbush`, `camellia`, `gladioli` in garden.js)
+- `lowerganilly.js` (P1520) and `porthmellonlane.js` (P1525, P1394, P1632, P1154), the lane up from Porthmellon: a parapet of pierced concrete blocks with its simpler patterns for the middle levels, a glazed room on a flat roof, moulded plastic chairs and table, a lawn and turf that stay level where the game's ground falls away (an own mesh with a bank), a rounded terrace of stone with rails, slate-hung wall, a barn of weathered boards with solar panels, ribbed sheds with peeling doors, a rotary clothes line. `bluebells` is a new plant in `garden.js`.
 - `oldtown.js`
 - `clarence.js` (a garden wall with a rounded top, cabbage palms on trunks of their own)
 - `pennlyon.js` (a flat-lidded dormer, a deck, two houses under one roof)
@@ -87,6 +89,8 @@ Look here for the nearest thing to what your photograph shows, and open only tha
 - `bryher.js`
 - `soleildor.js` (Soleil d'Or) is a long bungalow under broad flat concrete tiles laid course by course, gold with lichen on the ridge and one edge (`grown`), dark boards up its gables, a door set back in the front, a rail of pales; its cabbage palms are lists of heads and flower heads read off the photograph (`PALMS`)
 - `soleilbeach.js` is the land below it: boulders each blown up from its outline in one photograph (`stone`), a bank of long grass, fig and shrubs on the survey's own ground, a flowering hedge, and a low boarded shed under grey sheets
+- `allsaints.js` (All Saints church) has pointed windows and a pointed door cut in steps and ringed with cut stones (`pointed`, `dress`), leaded glass lattice (`leaded`), slates hung flat under a gable's verge (`vergeSlates`), a pyramid roof gold with lichen on its sunny sides, sloping boards in the belfry slits, spots of lichen over whole walls (`freckles`)
+- `allsaintsyard.js` is its churchyard: 52 gravestones from a row of numbers each (`GRAVES`), eleven shapes of head (`HEADS`) with raised edges and unreadable lines of writing, a grassed bank of boulders, an iron gate
 - `theforge.js`: old rough granite stone by stone, by outlines traced from photographs or boxes with their corners knocked off (`hewn.js`), S-shaped pantiles whose lichen runs on from tile to tile, mortared gable tops, two worn stacks, a five-barred gate with its posts, and a bank of bracken, brambles, long grass and an open shrub along the lane (`thicket.js`).
 
 ## St Agnes
