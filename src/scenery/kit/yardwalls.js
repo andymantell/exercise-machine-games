@@ -11,8 +11,8 @@ import { LAYER } from '../textures.js';
 import { between, gloss, of, outward as side, stretch, tint, xz, lineAt } from './basics.js';
 import { uprightBoards as boards, GREY_LOOSE, GREY_RUBBLE, OLD_RUBBLE, post, laidWall } from './walls.js';
 import { lettering } from './lettering.js';
-import { kerbRailings } from './metal.js';
 import { wornPaving } from './ground.js';
+import { kerbRailings } from './metal.js';
 
 const CUT = [0x918c80, 0x868175, 0x9a9588, 0x8a8578].map((c) => of('concrete', c));
 // A mortared wall along [u, o] points, a row of rough stones laid along its top. foot, top: [height, height] at its ends; capLong: the shortest and longest of the top stones, which stand out by `lip`.
@@ -853,4 +853,38 @@ export function copedBank(m, f, a, b, { top, foot, o: [o0, o1] = [3.1, 3.36], to
 export function ironGate(m, f, a, b, { o = 3.25, y0, y1, look, arch = false }) {
   if (m.level < 2) return; const near = m.level > 2, bar = (p, q, r = 0.009) => m.mesh.bar(f.at(p[0], o, p[1]), f.at(q[0], o, q[1]), r, look, near ? 6 : 3), c = (a + b) / 2, top = (u) => y1 + (arch ? 0.14 * (1 - ((u - c) / ((b - a) / 2)) ** 2) : 0), n = near ? 8 : 5;
   for (const y of [y0 + 0.05, y0 + 0.32, ...(arch ? [y1 - 0.02] : [y1])]) m.box(f, a, b, o - 0.012, o + 0.012, y - 0.013, y + 0.013, look, { under: true, back: true }); for (let i = 0; i <= n; i++) { const u = a + ((b - a) * i) / n; bar([u, y0], [u, top(u) + (arch ? 0 : 0.1)], i % n ? 0.009 : 0.016); if (arch && i) bar([a + ((b - a) * (i - 1)) / n, top(a + ((b - a) * (i - 1)) / n)], [u, top(u)], 0.012); }
+}
+
+const PIER_STONES = [0x8f8880, 0x807a72, 0x9c948a, 0x77706a, 0x988473, 0x8a847c].map(lin);
+// A pier of great rough granite boulders laid one on another, as the open fronts at Valhalla stand on (P35): its middle at u, o, `wide` along u and `deep` along o, from y0 to y1, n stones high, some of them in two halves; turn: round from the frame.
+export function boulderPier(m, f, u, o, { wide = 0.7, deep = 0.7, y0, y1, n = Math.max(2, Math.round((y1 - y0) / 0.42)), turn = 0, tones = PIER_STONES, seed = 1 }) {
+  if (m.level < 2) { m.box(f, u - wide / 2, u + wide / 2, o - deep / 2, o + deep / 2, y0 - 0.1, y1, { ...of('rubble', 0x95887a), whole: true }, { back: true }); return; }
+  const parts = Array.from({ length: n }, (_, i) => 0.75 + 0.6 * chance(seed + i * 3.3)), all = parts.reduce((a, b) => a + b, 0), c = Math.cos(turn), s = Math.sin(turn); let y = y0 - 0.06;
+  m.box(f, u - wide * 0.3, u + wide * 0.3, o - deep * 0.3, o + deep * 0.3, y0 - 0.1, y1 - 0.08, of('concrete', 0x4f473e), { back: true });
+  parts.forEach((p, i) => { const h = ((y1 - y0 + 0.06) * p) / all, r = (k) => chance(seed * 2.1 + i * 5.7 + k), two = i > 0 && i < n - 1 && r(1) > 0.62, how = { tones, square: 0.72, cut: 3, rough: 0.045, sides: [20, 11] }; for (const k of two ? [-1, 1] : [0]) { const a = k * wide * 0.25 + 0.05 * (r(2) - 0.5), b = 0.06 * (r(3) - 0.5); boulder(m, f, u + a * c - b * s, o + a * s + b * c, y + h / 2, [(two ? 0.56 : 0.98 + 0.2 * r(4)) * wide, (0.95 + 0.2 * r(5)) * deep, h * 1.1], turn + 0.3 * (r(6) - 0.5), seed + i * 7.1 + k, how); } y += h; });
+}
+
+const TUBE_WHITE = gloss(0xe3e6e2);
+// White painted rails of tube on round posts, following a curve: [u, o, y] from post to post (the bed before Valhalla, P100, P89). high: of the top rail; rails: how high each runs, as shares of that.
+export function roundRails(m, f, line, { high = 0.95, rails = [1, 0.64, 0.3], r = 0.022, post = 0.03, look = TUBE_WHITE } = {}) {
+  if (m.level < 1) return; const n = m.level > 2 ? 8 : 4; for (const [u, o, y] of line) m.mesh.bar(f.at(u, o, y - 0.15), f.at(u, o, y + high + 0.03), post, look, n); for (let i = 1; i < line.length; i++) for (const k of rails) m.mesh.bar(f.at(line[i - 1][0], line[i - 1][1], line[i - 1][2] + high * k), f.at(line[i][0], line[i][1], line[i][2] + high * k), r, look, n);
+}
+
+// Split logs stacked against a wall, their sawn ends to +o: u0 to u1, `deep` out from o, heaped to `high` in its middle over y (P100).
+export function logPile(m, f, { u0, u1, o, deep = 0.45, y, high = 0.8, seed = 1, bark = 0x6b4a35, sawn = [0xb5683a, 0xc47a48, 0xa85c34, 0xcf8d5c] }) {
+  const crown = (u) => y + high * (1 - 0.5 * Math.abs((2 * (u - u0)) / (u1 - u0) - 1) ** 2); if (m.level < 2) { m.box(f, u0, u1, o, o + deep, y - 0.1, y + high * 0.85, of('boards', sawn[0])); return; }
+  m.box(f, u0 + 0.05, u1 - 0.05, o, o + deep * 0.8, y - 0.1, y + high * 0.45, of('render', 0x2c1f18)); const d = m.level > 2 ? 0.125 : 0.22; for (let j = 0, v = y + d * 0.4; v < y + high; j++, v += d * 0.8) for (let i = 0, u = u0 + d / 2 + (j % 2) * d * 0.5; u < u1 - d / 2; i++, u += d * 0.98) { if (v > crown(u) - d * 0.3) continue;
+    const q = (k) => chance(seed + i * 3.1 + j * 7.7 + k), R = d * (0.42 + 0.12 * q(1)), e = o + deep * (0.9 + 0.2 * q(2)), k = m.level > 2 ? (q(3) > 0.5 ? 7 : 4) : 4, a0 = q(4) * 6.28, ring = Array.from({ length: k }, (_, t) => { const a = a0 + (t / k) * 6.28318, w = R * (0.85 + 0.25 * q(5 + t)); return [u + w * Math.cos(a), v + w * Math.sin(a)]; }); m.flat(f, ring.map(([p, h]) => [p, e, h]), [0, 1, 0], of('boards', sawn[Math.floor(q(12) * sawn.length)])); for (let t = 0; t < k; t++) { const [p, h] = ring[t], [p2, h2] = ring[(t + 1) % k]; m.flat(f, [[p, o, h], [p2, o, h2], [p2, e, h2], [p, e, h]], [(p + p2) / 2 - u, 0, (h + h2) / 2 - v], of('boards', bark)); } }
+}
+
+const BRANCHWOOD = [0x9a8f80, 0x87796a, 0xa99f90, 0x766959];
+// A walk-through arch of driftwood and crooked branches: bent boughs in pairs that cross at the top, with thinner ones woven along them. It runs along o from o0 to o1, half wide to either side of u; high: to its top; n: how many hoops.
+export function branchArch(m, f, { u, o0, o1, y, half = 1.2, high = 2.5, n = 5, r = 0.05, tones = BRANCHWOOD, seed = 1 }) {
+  const near = m.level > 2, look = (k) => of('boards', tones[Math.floor(chance(seed + k * 3.1) * tones.length)]), jig = (k, w = 0.14) => (chance(seed + k * 7.7) - 0.5) * 2 * w;
+  const at = (t, o, k) => { const a = Math.PI * t; return [u - half * Math.cos(a) * (1 + 0.1 * Math.sin(a * 2)) + jig(k), o + jig(k + 0.3, 0.2), y + high * Math.sin(a) ** 0.75 + (t > 0.02 && t < 0.98 ? jig(k + 0.6, 0.1) : 0)]; };
+  if (m.level < 2) { if (m.level > 0.5) for (const o of [o0, o1]) for (let j = 0; j < 4; j++) { const P = (t) => { const a = Math.PI * t; return f.at(u - half * Math.cos(a), o, y + high * Math.sin(a) ** 0.75); }; m.mesh.bar(P(j / 4), P((j + 1) / 4), 0.13, { ...of('boards', 0x8b7f70), whole: true }, 3); } return; }
+  const draw = (P, k, thick, sides) => { for (let j = 1; j < P.length; j++) m.mesh.bar(f.at(...P[j - 1]), f.at(...P[j]), thick * (1 - 0.35 * Math.abs((j - 0.5) / (P.length - 1) - 0.5)), look(k), sides); }, parts = near ? 9 : 5, hoops = near ? n * 2 : n;
+  for (let i = 0; i < hoops; i++) { const o = o0 + ((o1 - o0) * i) / (hoops - 1); draw(Array.from({ length: parts + 1 }, (_, j) => at(j / parts, o, i * 20 + j)), i, r * (0.8 + 0.5 * chance(seed + i)), near ? 7 : 4); }
+  for (let i = 0; i < (near ? 26 : 8); i++) { const t = 0.06 + 0.88 * chance(seed + i * 5.3), d = 0.2 * (chance(seed + i * 9.1) - 0.5), P = Array.from({ length: 5 }, (_, j) => at(Math.min(0.97, Math.max(0.03, t + (d * j) / 4)), o0 - 0.15 + ((o1 - o0 + 0.3) * j) / 4, 400 + i * 9 + j)); draw(P, i + 50, r * (0.35 + 0.4 * chance(seed + i * 2.3)), near ? 5 : 3); }
+  if (near) for (let i = 0; i < 40; i++) { const t = 0.04 + 0.92 * chance(seed + i * 4.1), o = o0 + (o1 - o0) * chance(seed + i * 6.7), p = at(t, o, 800 + i), a = Math.PI * t; m.mesh.bar(f.at(...p), f.at(p[0] - Math.cos(a) * 0.3 + jig(i, 0.25), p[1] + jig(i + 9, 0.3), p[2] + Math.sin(a) * 0.3), 0.012, look(i + 90), 4); }
 }
