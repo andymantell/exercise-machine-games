@@ -26,7 +26,7 @@ export function roundSkin(m, { x, z, r, out = () => r, y0, y1, holes = [], look,
 
 // A round wall of big worn blocks in true courses, every stone laid by itself in pale pointing (Buzza Tower, P1610). courses: from the top down, { y: [foot, head], joints: [degrees] }: joints as read off a photograph, going down from the first; what they leave of the circle is laid by luck, `long` from and to. holes as for roundSkin.
 // tones: linear colours; special: [{ a, y, color }] stones of a colour of their own; tint: (degrees, y) => { pale, moss, orange }; r is the face of the pointing.
-export function roundWall(m, { x, z, r, courses, holes = [], tones, mortar, long = [0.42, 0.78], joint = 0.014, pale = 0.2, moss = 0, special = [], tint = null, cell = 0.11, out = [0.006, 0.016], wear = 0.7, pits = 0.35, look = of('coursed', 0x8f8a7b), seed = 1 }) {
+export function ringWall(m, { x, z, r, courses, holes = [], tones, mortar, long = [0.42, 0.78], joint = 0.014, pale = 0.2, moss = 0, special = [], tint = null, cell = 0.11, out = [0.006, 0.016], wear = 0.7, pits = 0.35, look = of('coursed', 0x8f8a7b), seed = 1 }) {
   const ys = courses.flatMap((c) => c.y), low = Math.min(...ys), high = Math.max(...ys); roundSkin(m, { x, z, r: r + (m.level > 1 ? 0 : 0.014), y0: low, y1: high, holes, look: m.level > 1 ? mortar : look }); if (m.level < 2) return;
   const f = new RoundFrame(x, z, r, 360), deg = (u) => 360 - u / r / RAD, H = holes.map((h) => ({ u0: f.u(h.a) - h.half - 0.008, u1: f.u(h.a) + h.half + 0.008, y0: h.y0 - 0.008, y1: h.y1 + 0.008 })), whole = 2 * Math.PI * r;
   courses.forEach(({ y: [y0, y1], joints = [] }, k) => {

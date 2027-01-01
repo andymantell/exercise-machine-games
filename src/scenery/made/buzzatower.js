@@ -4,7 +4,7 @@
 // Judged too: the seats in the bays seen only from far off, the deck behind the parapet, and the white box on top, which is the camera obscura of 2014. What the sign says cannot be read.
 import { Maker } from '../parts.js';
 import { gloss, hexes, of } from '../kit/basics.js';
-import { RoundFrame, corbelRing, lichenSpots, obscuraCabin, ringSlab, roundCoping, roundFace, roundWall, slateRings, stoneFin } from '../kit/round.js';
+import { RoundFrame, corbelRing, lichenSpots, obscuraCabin, ringSlab, roundCoping, roundFace, ringWall, slateRings, stoneFin } from '../kit/round.js';
 
 const X = 644.723, Z = -379.578, R = 2.6, FLOOR = 31.66, at = { x: X, z: Z }, face = (a, r = R) => roundFace(X, Z, r, a), P = (r, a, y) => { const t = (a * Math.PI) / 180; return [X + r * Math.cos(t), y, Z + r * Math.sin(t)]; };
 const TONES = hexes([0x908a79, 0x868172, 0x979282, 0x7e7a6c, 0x8c877c, 0x9e9889, 0x837d6b, 0x938a74]), MORTAR = of('concrete', 0xaa9f86), FAR = of('coursed', 0xa39a86), SLAB = of('concrete', 0x8d8779), MAROON = gloss(0x2a1a1b), SOFFIT = of('concrete', 0x3b322c), SEAT = gloss(0x2e2320), TUBE = gloss(0x9aa0a2), WHITE = gloss(0xeef0ec), PIPE = gloss(0x2e3030, 'black');
@@ -17,10 +17,10 @@ const away = (a, b) => Math.abs(((a - b + 540) % 360) - 180), stain = (a, y) => 
 
 function wall(m) {
   const near = m.level > 1, stone = { ...at, tones: TONES, mortar: MORTAR, look: FAR, pale: 0.1 };
-  roundWall(m, { ...stone, r: R, holes: [...HOLES, DOOR], tint: stain, special: [{ a: 187.5, y: 34.6, color: hexes([0xa88b58])[0] }, { a: 160, y: 36.1, color: hexes([0xa4967a])[0] }], courses: [{ y: [38.14, 38.4] }, ...SEEN.map((list, i) => ({ y: [YS[i + 1], YS[i]], joints: unrolled(list) })), ...BELOW.slice(1).map((y, i) => ({ y: [y, BELOW[i]] }))], seed: 3 });
+  ringWall(m, { ...stone, r: R, holes: [...HOLES, DOOR], tint: stain, special: [{ a: 187.5, y: 34.6, color: hexes([0xa88b58])[0] }, { a: 160, y: 36.1, color: hexes([0xa4967a])[0] }], courses: [{ y: [38.14, 38.4] }, ...SEEN.map((list, i) => ({ y: [YS[i + 1], YS[i]], joints: unrolled(list) })), ...BELOW.slice(1).map((y, i) => ({ y: [y, BELOW[i]] }))], seed: 3 });
   lichenSpots(m, new RoundFrame(X, Z, R, 360), { spots: SPOTS, area: [0, 360, 34.3, 38.1] });
   // the two courses that stand out over the corbels, and the worn coping
-  roundWall(m, { ...stone, r: 2.73, courses: [{ y: [38.68, 38.98], joints: unrolled([165, 297, 425, 530, 648, 755, 850, 1002, 1135]) }, { y: [38.4, 38.68], joints: unrolled([110, 248, 407, 560, 724, 888, 1046, 1205]) }], joint: 0.013, wear: 0.7, moss: 0.05, seed: 8 }); ringUnder(m, 2.58, 2.735, 38.4);
+  ringWall(m, { ...stone, r: 2.73, courses: [{ y: [38.68, 38.98], joints: unrolled([165, 297, 425, 530, 648, 755, 850, 1002, 1135]) }, { y: [38.4, 38.68], joints: unrolled([110, 248, 407, 560, 724, 888, 1046, 1205]) }], joint: 0.013, wear: 0.7, moss: 0.05, seed: 8 }); ringUnder(m, 2.58, 2.735, 38.4);
   corbelRing(m, { ...at, n: 23, from: 100, a: 2.5, b: 2.74, y: 38.27, r: 0.125, square: 0.9, look: of('concrete', 0x9a937d) });
   roundCoping(m, { ...at, line: [[2.7, 38.96], [2.81, 38.93], [2.855, 38.97], [2.84, 39.05], [2.76, 39.12], [2.6, 39.165], [2.42, 39.18], [2.34, 39.14], [2.32, 38.48]], stones: 19, pale: 0.45, moss: 0.12, color: hexes([0x929080])[0], seed: 4 }); ringTop(m, 2.33, 38.5);
   for (const h of HOLES) { // deep small openings: dark panes in a brown frame; the one to the west is boarded grey, with a sill that stands out
@@ -50,6 +50,6 @@ function seats(m) {
 export function buzzaTowerNear(mesh, level, _, Make = Maker) {
   const m = new Make(mesh, level); wall(m); seats(m);
   const c = face(0, 0), [cx, , cz] = c.at(0, 0, 0), g = roundFace(cx - 0.223, cz - 0.332, 0, 62); obscuraCabin(m, g, { wide: 1.86, y0: 38.5, y1: 39.5, peak: 39.76 });
-  const [x, z] = [645.48, -377.52]; m.mesh.bar([x, 38.5, z], [x, 42.7, z], level > 1 ? 0.04 : 0.05, WHITE, level > 2 ? 10 : 4); if (level > 1) m.mesh.lathe({ x, z, sides: 10, rings: [[0.01, 42.69], [0.055, 42.7], [0.055, 42.75], [0.01, 42.77]], ...PIPE });
+  const [x, z] = [645.48, -377.52]; m.mesh.bar([x, 38.5, z], [x, 42.7, z], level > 1 ? 0.04 : 0.05, { ...WHITE, whole: true }, level > 2 ? 10 : 4); if (level > 1) m.mesh.lathe({ x, z, sides: 10, rings: [[0.01, 42.69], [0.055, 42.7], [0.055, 42.75], [0.01, 42.77]], ...PIPE });
 }
 export const BUZZA_TOWER = { 241992149: buzzaTowerNear };
