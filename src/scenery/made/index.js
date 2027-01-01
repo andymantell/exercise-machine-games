@@ -248,6 +248,9 @@ import { MASONIC_HALL } from './masonichall.js';
 import { PORTHLOO_SHEDS } from './porthloosheds.js';
 import { PORTHLOO_STUDIOS } from './porthloostudios.js';
 import { CAMBERDOWN } from './camberdown.js';
+import { AIRPORT } from './airport.js';
+import { AIRPORTFIRE } from './airportfire.js';
+import { HILLFOOT } from './hillfootcottage.js';
 export const MADE = {
   233546431: karma,
   ...TOWN_BEACH,
@@ -492,4 +495,7 @@ export const MADE = {
   ...MASONIC_HALL,
   ...LEMON_HALL,
   ...ISLAND_OFFICE,
+  ...AIRPORT,
+  ...AIRPORTFIRE,
+  ...HILLFOOT,
 };

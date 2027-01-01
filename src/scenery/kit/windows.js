@@ -487,12 +487,18 @@ export function rollerShutter(m, f, { u0, u1, y0, y1, o = 0, look = ROLLED, slat
   m.box(f, u0, u1, b - 0.01, b + 0.03, y0, y0 + 0.09, { ...look, color: t.map((v) => v * 0.9) }, { under: true }); for (const u of [u0, u1 - 0.07]) m.box(f, u, u + 0.07, b - 0.02, b + 0.045, y0, y1, { ...look, color: t.map((v) => v * 1.08) });
 }
 
-const UPOVER = gloss(0xe6e8e6), HANDLE = gloss(0x24262a, 'black');
+const PANE = gloss(0x232c36, 'black', 30), UPOVER = gloss(0xe6e8e6), HANDLE = gloss(0x24262a, 'black');
 // A garage's up-and-over door: one sheet pressed in level ribs, its lock and handle low in the middle. u0..u1, y0..y1: the opening; o: the wall's face, `deep` in front of the door.
 export function upAndOver(m, f, { u0, u1, y0, y1, o = 0, deep = 0.1, look = UPOVER, ribs = 9 }) {
   const b = o - deep, n = m.level > 2 ? ribs : 1, h = (y1 - y0 - 0.1) / n; m.flat(f, [[u0, b, y0], [u1, b, y0], [u1, b, y1], [u0, b, y1]], [0, 1, 0], look); if (m.level < 2) return;
   if (m.level > 2) for (let i = 0; i < n; i++) block(m, f, u0 + 0.07, u1 - 0.07, b, b + 0.014, y0 + 0.05 + i * h + 0.014, y0 + 0.05 + (i + 1) * h - 0.014, look, { c: 0.012 });
   for (const u of [u0, u1 - 0.05]) m.box(f, u, u + 0.05, b, b + 0.03, y0, y1, look); m.box(f, (u0 + u1) / 2 - 0.05, (u0 + u1) / 2 + 0.05, b + 0.014, b + 0.05, y0 + (y1 - y0) * 0.38, y0 + (y1 - y0) * 0.38 + 0.035, HANDLE, { under: true });
+}
+
+// A fire station's or workshop's door of broad level panels that slides up under the roof, a row of small dark lights with round corners in one of them (P510). u0..u1, y0..y1: its leaf, which may run on behind the piers; o: the wall's face, `deep` in front of it; lights: [[u0, u1], ...] at y0 `sill` to `head`.
+export function sectionalDoor(m, f, { u0, u1, y0, y1, o = 0, deep = 0.4, look = UPOVER, panel = 0.5, lights = [], sill = 0, head = 0 }) {
+  const b = o - deep, n = m.level > 2 ? Math.round((y1 - y0) / panel) : 1, h = (y1 - y0) / n, t = look.color; for (let i = 0; i < n; i++) { const y = y0 + i * h; m.flat(f, [[u0, b, y + (n > 1 ? 0.012 : 0)], [u1, b, y + (n > 1 ? 0.012 : 0)], [u1, b, y + h], [u0, b, y + h]], [0, 1, 0], look); if (n > 1) { m.flat(f, [[u0, b - 0.01, y], [u1, b - 0.01, y], [u1, b, y + 0.012], [u0, b, y + 0.012]], [0, 1, 0], { ...look, color: t.map((v) => v * 0.55) }); for (const k of [0.33, 0.66]) m.flat(f, [[u0, b + 0.002, y + h * k], [u1, b + 0.002, y + h * k], [u1, b + 0.002, y + h * k + 0.008], [u0, b + 0.002, y + h * k + 0.008]], [0, 1, 0], { ...look, color: t.map((v) => v * 0.86) }); } }
+  if (m.level > 0.5) for (const [a, c] of lights) { const r = 0.07, s = m.level > 2 ? 4 : 1, ring = (g, d) => [[c - r, head - r, 0], [a + r, head - r, 1], [a + r, sill + r, 2], [c - r, sill + r, 3]].flatMap(([u, y, q]) => Array.from({ length: s + 1 }, (_, i) => { const w = ((q + i / s) * Math.PI) / 2; return [u + (r + g) * Math.cos(w), b + d, y + (r + g) * Math.sin(w)]; })); if (m.level > 2) m.flat(f, ring(0.025, 0.008), [0, 1, 0], HANDLE); m.flat(f, ring(0, 0.012), [0, 1, 0], PANE); }
 }
 
 // A shop's bay with a broad front and two slanting ends, white posts, panes in thin bars and a flat roof that stands out over it (P1691). u0..u1: where it meets the wall; it stands `deep` out, its ends slant over
