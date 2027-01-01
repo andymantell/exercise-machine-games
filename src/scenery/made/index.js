@@ -32,6 +32,9 @@ import { LEUMEAH } from './leumeah.js';
 import { SANTAMANA } from './santamana.js';
 import { LOWER_GANILLY } from './lowerganilly.js';
 import { SOLEIL_DOR } from './soleildor.js';
+import { MOONROCK } from './moonrock.js';
+import { BRYHER_POST } from './bryherpost.js';
+import { MOONROCK_HOUSES } from './moonrockhouses.js';
 import { SOLEIL_BEACH } from './soleilbeach.js';
 import { ALTAMIRA } from './altamira.js';
 import { CARNTOP } from './carntop.js';
@@ -277,6 +280,9 @@ export const MADE = {
   ...COUNTRY_HOUSE,
   ...BARNS,
   ...LOWER_GANILLY,
+  ...MOONROCK,
+  ...BRYHER_POST,
+  ...MOONROCK_HOUSES,
   ...LEUMEAH,
   ...SANTAMANA,
   ...PORTHMELLON_LANE,

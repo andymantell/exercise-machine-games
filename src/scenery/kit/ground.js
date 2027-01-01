@@ -104,6 +104,18 @@ export function brickWalk(m, f, line, wide, tones = DARKBRICK) {
     const L = Math.hypot(line[i][0] - line[i - 1][0], line[i][1] - line[i - 1][1]), n = Math.max(1, Math.round(L / 0.215)), c = Math.round(wide / 0.11), W = wide / c; for (let j = 0; j < n; j++) for (let k = 0; k < c; k++) { const a = -h + W * k + 0.004, b = a + W - 0.008, off = (k % 2) * 0.5, p = Math.max(0, (j - off) / n) + 0.004 / L, q = Math.min(1, (j + 1 - off) / n) - 0.004 / L; if (q > p) m.flat(f, [mix(a, p, 0.006), mix(b, p, 0.006), mix(b, q, 0.006), mix(a, q, 0.006)], [0, 0, 1], tones[Math.floor(chance(i * 31 + j * 3.3 + k * 7.7) * tones.length)]); } }
 }
 
+const SETTS = [0x8b8b8b, 0x7f8083, 0x979693, 0x86827c, 0x9c9a98].map((c) => of('concrete', c));
+const SAND = of('concrete', 0x8f8570);
+// A path of worn grey setts laid in courses across it, their joints full of sand (P702). line: [u on the left, u on the right, o, y] at each bend, from one end to the other; size: [long, wide] of a sett.
+export function settPath(m, f, line, { size = [0.21, 0.125], seed = 1, looks = SETTS } = {}) {
+  for (let i = 1; i < line.length; i++) {
+    const [a0, b0, o0, y0] = line[i - 1], [a1, b1, o1, y1] = line[i], run = Math.abs(o1 - o0), n = Math.max(1, Math.round(run / size[1])), mid = (p, q, t) => p + (q - p) * t, near = m.level > 2;
+    m.flat(f, [[a0, o0, y0 - (near ? 0.012 : 0)], [b0, o0, y0 - (near ? 0.012 : 0)], [b1, o1, y1 - (near ? 0.012 : 0)], [a1, o1, y1 - (near ? 0.012 : 0)]], [0, 0, 1], near ? SAND : looks[0]); for (const [p, q, s] of [[a0, a1, -1], [b0, b1, 1]]) m.flat(f, [[p, o0, y0 - 0.2], [q, o1, y1 - 0.2], [q, o1, y1 - 0.012], [p, o0, y0 - 0.012]], [s, 0, 0], looks[3]); if (!near) continue;
+    for (let j = 0; j < n; j++) { const t = (j + 0.5) / n, l = mid(a0, a1, t), r = mid(b0, b1, t), o = mid(o0, o1, t), y = mid(y0, y1, t), h = size[1] / 2 - 0.007; for (let u = l - size[0] * (j % 2 ? 0.5 : 0) - 0.05 * chance(seed + j), k = 0; u < r; k++) { const w = size[0] * (0.75 + 0.5 * chance(seed + j * 7.3 + k * 2.9)), p = Math.max(l, u) + 0.007, q = Math.min(r, u + w) - 0.007, v = 0.85 + 0.3 * chance(seed + j * 3.1 + k * 5.7), c = looks[Math.floor(chance(seed + j * 5.9 + k * 3.7) * looks.length)], up = 0.006 * chance(j + k * 9), e = 0.012, look = { ...c, color: c.color.map((x) => x * v) }; u += w; if (q - p < 0.03) continue;
+      const T = [[p + e, o - h + e], [q - e, o - h + e], [q - e, o + h - e], [p + e, o + h - e]], B = [[p, o - h], [q, o - h], [q, o + h], [p, o + h]]; m.flat(f, T.map(([x, z]) => [x, z, y + up]), [0, 0, 1], look); for (let s = 0; s < 4; s++) { const z = (s + 1) % 4; m.flat(f, [[...B[s], y - 0.012], [...B[z], y - 0.012], [...T[z], y + up], [...T[s], y + up]], [[0, -1], [1, 0], [0, 1], [-1, 0]][s].concat(0.7), { ...look, color: look.color.map((x) => x * 0.8) }); } } }
+  }
+}
+
 const DECKING = [0x8f857a, 0x847a70, 0x999085, 0x7b7268], UNDERDECK = of('boards', 0x3a3530);
 // Decking inside a ring of [u, o] that turns no corner inwards along o: boards gone grey laid along u, a dark gap between each and the next, its edge `deep` high (P1327).
 export function deck(m, f, ring, y, { wide = 0.14, deep = 0.22, tones = DECKING, seed = 1 } = {}) {

@@ -1,7 +1,8 @@
 // What stands in a garden or on a terrace: chairs, tables, parasols, barbecues, pots. Most of it stands at u, o of a frame, at height y; `turn` is round from the way the frame looks.
-import { timber, block, chance, tub } from '../kit.js';
+import { block, timber, chance, tub } from '../kit.js';
 import { Frame, lin } from '../parts.js';
-import { edged, gloss, of, facing, paint, turnedAt, xz } from './basics.js';
+import { gloss, of, edged, facing, paint, turnedAt, xz } from './basics.js';
+import { lettering } from './lettering.js';
 import { LAYER } from '../textures.js';
 import { bulbs } from './fittings.js';
 import { set } from './planting.js';
@@ -32,12 +33,13 @@ export function lounger(m, f, u, o, y, turn) { const [x, , z] = f.at(u, o, 0), c
   m.flat(g, [[-0.33, -0.35, y + 0.4], [0.33, -0.35, y + 0.4], [0.33, -0.95, y + 0.92], [-0.33, -0.95, y + 0.92]], [0, 0.7, 0.7], P); m.flat(g, [[-0.33, -0.35, y + 0.32], [0.33, -0.35, y + 0.32], [0.33, -1.0, y + 0.88], [-0.33, -1.0, y + 0.88]], [0, -0.7, -0.7], W); for (const k of [-1, 1]) m.flat(g, [[k * 0.33, -0.35, y + 0.32], [k * 0.33, -0.35, y + 0.4], [k * 0.33, -0.95, y + 0.92], [k * 0.33, -1.0, y + 0.88]], [k, 0, 0], P); }
 
 const ENAMEL = gloss(0x24262a, 'black');
+const CHALKBOARD = of('render', 0x2c3236);
 const STEEL = of('render', 0xc3c7ca);
 // A kettle barbecue of black enamel on three steel legs.
 export function kettleGrill(m, f, u, o, y) { const [x, , z] = f.at(u, o, 0); m.mesh.lathe({ x, z, sides: m.level > 2 ? 14 : 6, rings: [[0.06, y + 0.52], [0.24, y + 0.62], [0.29, y + 0.78], [0.29, y + 0.82], [0.24, y + 0.97], [0.08, y + 1.04], [0.01, y + 1.05]], ...ENAMEL }); for (const t of [0, 2.09, 4.19]) m.mesh.bar([x + 0.12 * Math.cos(t), y + 0.6, z + 0.12 * Math.sin(t)], [x + 0.28 * Math.cos(t), y, z + 0.28 * Math.sin(t)], 0.012, STEEL, 5); }
 
-// A terracotta pot, 47 cm high, full of earth.
-export function flowerpot(m, f, u, o, y) { const [x, , z] = f.at(u, o, 0); m.mesh.lathe({ x, z, sides: m.level > 2 ? 16 : 7, rings: [[0.15, y], [0.2, y + 0.38], [0.23, y + 0.39], [0.23, y + 0.47], [0.18, y + 0.46], [0.01, y + 0.44]], ...of('concrete', 0xa35f41) }); }
+// A terracotta pot, 47 cm high or k times that, full of earth.
+export function flowerpot(m, f, u, o, y, k = 1) { const [x, , z] = f.at(u, o, 0); m.mesh.lathe({ x, z, sides: m.level > 2 ? 16 : 7, rings: [[0.15, 0], [0.2, 0.38], [0.23, 0.39], [0.23, 0.47], [0.18, 0.46], [0.01, 0.44]].map(([r, h]) => [r * k, y + h * k]), ...of('concrete', 0xa35f41) }); }
 
 // A round black kettle barbecue on three legs.
 export function barbecue(m, f, u, o, y) { const [x, , z] = f.at(u, o, 0), K = of('render', 0x1c1d1f); m.mesh.lathe({ x, z, sides: m.level > 2 ? 14 : 7, rings: [[0.02, y + 0.5], [0.2, y + 0.56], [0.28, y + 0.7], [0.28, y + 0.76], [0.2, y + 0.92], [0.03, y + 0.98], [0.01, y + 1.02]], ...K }); for (let i = 0; i < 3; i++) { const a = i * 2.094 + 0.4; m.mesh.bar([x + 0.3 * Math.cos(a), y, z + 0.3 * Math.sin(a)], [x + 0.14 * Math.cos(a), y + 0.56, z + 0.14 * Math.sin(a)], 0.012, K, 4); } }
@@ -129,6 +131,47 @@ export function castSeat(m, f, u0, o0, y, turn, { long: len = 1.5, paint = 0xefe
   const p = f.at(u0, o0, 0), c = Math.cos(turn), s = Math.sin(turn), g = new Frame(p[0], p[2], f.t[0] * c - f.n[0] * s, f.t[1] * c - f.n[1] * s), W = gloss(paint), near = m.level > 2, slat = (o0, o1, y0, y1) => m.box(g, 0, len, o0, o1, y + y0, y + y1, W, { under: true, back: true }); for (let i = 0; i < 5; i++) slat(0.02 + i * 0.095, 0.095 + i * 0.095, 0.42, 0.445); for (const [h, o] of [[0.5, -0.02], [0.62, -0.06], [0.74, -0.1]]) slat(o - 0.02, o + 0.005, h, h + 0.09);
   const iron = (u, line, r) => { for (let i = 1; i < line.length; i++) m.mesh.bar(g.at(u, line[i - 1][0], y + line[i - 1][1]), g.at(u, line[i][0], y + line[i][1]), r, W, near ? 6 : 4); }, curl = (v, h, r, a, b) => Array.from({ length: 11 }, (_, i) => { const t = a + ((b - a) * i) / 10, q = r * (1 - i * 0.045); return [v + Math.cos(t) * q, h + Math.sin(t) * q]; });
   for (const u of [0.07, len - 0.07]) { iron(u, [[-0.16, 0], [-0.07, 0.1], [-0.02, 0.25], [0.0, 0.42], [-0.04, 0.6], [-0.12, 0.88]], 0.02); iron(u, [[0.58, 0], [0.5, 0.08], [0.45, 0.25], [0.47, 0.42]], 0.02); iron(u, [[0.0, 0.41], [0.5, 0.41]], 0.018); iron(u, [[-0.05, 0.64], [0.15, 0.66], [0.38, 0.65], ...curl(0.44, 0.57, 0.08, 1.57, -3.6)], 0.018); if (near) { iron(u, [[0.47, 0.42], [0.5, 0.5]], 0.016); iron(u, curl(0.22, 0.25, 0.12, 2.4, -3.6), 0.012); iron(u, curl(0.22, 0.54, 0.075, 0.6, 6.6), 0.01); } }
+}
+
+// A milk churn: a straight can, a sloped shoulder, a narrow neck under a lid like a mushroom, two handles. look: its paint (blue at Moonrock, P564).
+export function milkChurn(m, f, u, o, y, look, k = 1) {
+  if (m.level < 1) return; const [x, , z] = f.at(u, o, 0), R = [[0.001, 0], [0.13, 0], [0.135, 0.02], [0.13, 0.04], [0.13, 0.33], [0.135, 0.345], [0.125, 0.365], [0.09, 0.43], [0.088, 0.47], [0.115, 0.475], [0.118, 0.5], [0.06, 0.52], [0.02, 0.525], [0.02, 0.545], [0.001, 0.55]]; m.mesh.lathe({ x, z, sides: m.level > 2 ? 20 : 8, rings: R.map(([r, h]) => [r * k, y + h * k]), ...look }); if (m.level < 3) return;
+  for (const s of [-1, 1]) { const P = [[0.1, 0.4], [0.16, 0.42], [0.16, 0.46], [0.1, 0.475]].map(([r, h]) => f.at(u + s * r * k, o, y + h * k)); for (let i = 1; i < P.length; i++) m.mesh.bar(P[i - 1], P[i], 0.008 * k, look, 5); }
+}
+
+// A barbecue like a small barrel: a long enamelled bowl and lid on black legs, two of them with wheels (P564). lid: the colour of its lid, faded.
+export function barrelGrill(m, f, u, o, y, turn, lid) {
+  if (m.level < 1) return; const [x, , z] = f.at(u, o, 0), c = Math.cos(turn), s = Math.sin(turn), g = new Frame(x, z, f.t[0] * c + f.n[0] * s, f.t[1] * c + f.n[1] * s), K = ENAMEL, w = 0.3, n = m.level > 2 ? 10 : 4, LID = gloss(lid, 'grey', 120);
+  const arc = (r, up, look, h) => { const at = (i) => { const a = (Math.PI * i) / n; return [Math.cos(a) * r, h + up * Math.sin(a)]; }; for (let i = 0; i < n; i++) { const [p, a] = at(i), [q, b] = at(i + 1); m.flat(g, [[-w, p, a], [w, p, a], [w, q, b], [-w, q, b]], [0, p + q, (a + b - 2 * h) * 3], look); } for (const e of [-1, 1]) m.flat(g, Array.from({ length: n + 1 }, (_, i) => { const [p, a] = at(i); return [e * w, p, a]; }), [e, 0, 0], look); };
+  arc(0.24, -0.2, K, y + 0.82); arc(0.245, 0.19, LID, y + 0.835); m.box(g, -w - 0.01, w + 0.01, -0.255, 0.255, y + 0.8, y + 0.835, K, { under: true, back: true }); if (m.level < 2) return;
+  for (const a of [-1, 1]) for (const b of [-1, 1]) m.mesh.bar(g.at(a * 0.2, b * 0.13, y + 0.66), g.at(a * 0.27, b * 0.24, y), 0.014, K, 5); m.mesh.bar(g.at(-0.14, 0.27, y + 0.93), g.at(0.14, 0.27, y + 0.93), 0.014, timber(g, 0x5a4636, 'u'), 6); m.mesh.bar(g.at(-0.26, -0.2, y + 0.24), g.at(0.26, -0.2, y + 0.24), 0.01, K, 4);
+  for (const b of [-1, 1]) { m.mesh.bar(g.at(0.29, b * 0.25 - 0.02, y + 0.085), g.at(0.29, b * 0.25 + 0.02, y + 0.085), 0.085, K, 12); m.mesh.bar(g.at(0.29, b * 0.25 - 0.023, y + 0.085), g.at(0.29, b * 0.25 + 0.023, y + 0.085), 0.045, gloss(0xd8d8d4), 10); }
+}
+
+// A plain bench of two planks on short legs, as it stands against a wall.
+export function plankBench(m, f, u0, u1, o0, o1, y, hex = 0x8b8072, high = 0.46) {
+  if (m.level < 1) return; const W = timber(f, hex, 'u', u0), mid = (o0 + o1) / 2, B = (...q) => m.box(f, ...q, W, { under: true, back: true }); B(u0, u1, o0, mid - 0.006, y + high - 0.04, y + high); B(u0, u1, mid + 0.006, o1, y + high - 0.04, y + high); if (m.level < 2) return; B(u0 + 0.06, u1 - 0.06, o1 - 0.05, o1 - 0.025, y + high - 0.13, y + high - 0.04);
+  for (const u of [u0 + 0.12, u1 - 0.17]) for (const o of [o0 + 0.03, o1 - 0.08]) m.box(f, u, u + 0.055, o, o + 0.055, y - 0.05, y + high - 0.04, timber(f, hex, 'y', u), { back: true });
+}
+
+// A blackboard in a wooden frame that stands on the ground, two leaves leaning together (P702). words: [name in lettering.py, foot over the ground, capitals' height, wide], written on its front.
+export function aBoard(m, f, u, o, y, { wide = 0.62, high = 0.95, words = [], turn = 0, wood = 0xb08a5c } = {}) {
+  if (m.level < 1) return; const [x, , z] = f.at(u, o, 0), c = Math.cos(turn), s = Math.sin(turn), g0 = new Frame(x, z, f.t[0] * c + f.n[0] * s, f.t[1] * c + f.n[1] * s), lean = 0.2; for (const g of [g0, g0.back(0, 0)]) {
+    const at = ([a, p, h]) => [a, 0.24 - (lean * h) / high + p, y + h], B = (a, b, p, q, h, t, look) => block(m, g, a, b, p, q, h, t, look, { c: 0.003, back: true, way: at }), W = timber(g, wood, 'y', u), h = wide / 2; B(-h, -h + 0.05, 0, 0.03, 0, high, W); B(h - 0.05, h, 0, 0.03, 0, high, W); B(-h + 0.05, h - 0.05, 0, 0.03, high - 0.05, high, W); B(-h + 0.05, h - 0.05, 0, 0.03, 0.12, 0.17, W); B(-h + 0.05, h - 0.05, 0.005, 0.018, 0.17, high - 0.05, CHALKBOARD);
+    if (g === g0 && m.level > 1) for (const [name, foot, tall, across] of words) lettering(m, g, name, { mid: 0, o: 0.24 - (lean * foot) / high + 0.026, y: y + foot, high: tall, wide: across, look: of('render', 0xe6e4da) });
+  }
+}
+
+// A folding chair of oiled slats, without arms: two crossed frames, a slatted back and seat (P702). turn: round from the way the frame looks to the way its sitter does.
+export function bistroChair(m, f, u, o, y, turn, hex = 0x5f4536) {
+  if (m.level < 2) return; const [x, , z] = f.at(u, o, 0), c = Math.cos(turn), s = Math.sin(turn), g = new Frame(x, z, f.t[0] * c - f.n[0] * s, f.t[1] * c - f.n[1] * s), W = timber(g, hex, 'y', u), P = (a, p, h) => g.at(a, p, y + h), bar = (a, b, r = 0.016) => m.mesh.bar(P(...a), P(...b), r, W, 4);
+  for (const e of [-0.2, 0.2]) { bar([e, 0.24, 0], [e, -0.27, 0.92], 0.018); bar([e * 0.86, -0.26, 0], [e * 0.86, 0.2, 0.45], 0.018); bar([e * 0.86, -0.17, 0.42], [e * 0.86, 0.22, 0.46]); } bar([-0.2, 0.21, 0.06], [0.2, 0.21, 0.06]); bar([-0.17, -0.23, 0.06], [0.17, -0.23, 0.06]);
+  const slat = (p0, h0, p1, h1, way) => m.flat(g, [[-0.2, p0, y + h0], [0.2, p0, y + h0], [0.2, p1, y + h1], [-0.2, p1, y + h1]], way, W); for (let i = 0; i < 6; i++) { const p = -0.17 + i * 0.068; for (const w of [1, -1]) slat(p, 0.437 + i * 0.006, p + 0.05, 0.441 + i * 0.006, [0, 0, w]); } for (let i = 0; i < 6; i++) { const h = 0.54 + i * 0.066, at = (k) => 0.24 - (0.51 * k) / 0.92; for (const w of [1, -1]) slat(at(h) + 0.02, h, at(h + 0.045) + 0.02, h + 0.045, [0, w, 0]); }
+}
+
+// A round folding table of the same slats on crossed legs.
+export function foldingTable(m, f, u, o, y, r = 0.45, hex = 0x77604f) {
+  if (m.level < 2) return; const [x, , z] = f.at(u, o, 0), W = timber(f, hex, 'u', u); m.mesh.lathe({ x, z, sides: m.level > 2 ? 22 : 9, rings: [[0.001, y + 0.69], [r - 0.01, y + 0.69], [r, y + 0.7], [r, y + 0.715], [0.001, y + 0.72]], ...W }); for (const e of [-0.24, 0.24]) { m.mesh.bar(f.at(u - 0.3, o + e, y), f.at(u + 0.28, o + e, y + 0.69), 0.019, W, 4); m.mesh.bar(f.at(u + 0.3, o + e * 0.85, y), f.at(u - 0.28, o + e * 0.85, y + 0.69), 0.019, W, 4); } for (const s of [-1, 1]) m.mesh.bar(f.at(u + s * 0.26, o - 0.24, y + 0.06), f.at(u + s * 0.26, o + 0.24, y + 0.06), 0.014, W, 4);
 }
 
 const NET = of('boards', 0x1c1e21), TUBE = gloss(0x2a2c2f, 'black', 110);

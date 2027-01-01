@@ -3,9 +3,10 @@ import { block, chance, gutter, rolltiles, ridge, PAINTS } from '../kit.js';
 import { lin, Frame } from '../parts.js';
 import { lichen, slated } from '../recipes.js';
 import { LAYER } from '../textures.js';
-import { edged, gloss, mix, of, outward, paint, xz, between } from './basics.js';
+import { gloss, of, edged, paint, xz, between, outward, mix } from './basics.js';
 
 const BLACK = gloss(0x24262a, 'black');
+const GLAZED = { ...gloss(0x9fb0b4, 'varnish') };
 const SOFFIT = of('boards', 0x35332f);
 const ASH = { slate: [0x5e6267, 0x54595f, 0x696e72, 0x595e63], growth: [0x8d7a45, 0x9b7b38, 0x83754c, 0xa58438] };
 // A slope of slates between lines `left` and `right` (u by how far down it is), with the boards under it; knees: how far down its sides bend.
@@ -301,4 +302,13 @@ const MORTARED = of('concrete', 0xb5b0a4);
 // The bed of cement along the sloping edge of a slate roof, or where two roofs meet: `line` [[o, y], ...] down the slates at u, `w` wide; side: -1 or 1 where it also shows from the gable on that side.
 export function vergeBed(m, f, u, line, { w = 0.1, look = MORTARED, side = 0 } = {}) {
   if (m.level < 1) return; for (let i = 1; i < line.length; i++) { const [o, y] = line[i - 1], [p, z] = line[i], lean = Math.sign(p - o) * (y > z ? 0.5 : -0.5), a = u - w / 2, b = u + w / 2; m.flat(f, [[a, o, y + 0.055], [b, o, y + 0.055], [b, p, z + 0.055], [a, p, z + 0.055]], [0, lean, 1], look); if (side) { const e = side < 0 ? a : b; m.flat(f, [[e, o, y - 0.14], [e, p, z - 0.14], [e, p, z + 0.055], [e, o, y + 0.055]], [side, 0, 0], look); } }
+}
+
+// A turned finial on the point of a gable: a stem, a collar and a ball on a spike (P702, P1678).
+export const ballFinial = (m, f, u, o, y, look = BLACK, k = 1) => { if (m.level < 2) return; const [x, , z] = f.at(u, o, 0), at = ([r, h]) => [r * k, y + h * k]; m.mesh.lathe({ x, z, sides: m.level > 2 ? 10 : 5, rings: [[0.045, -0.05], [0.045, 0.06], [0.07, 0.08], [0.07, 0.1], [0.03, 0.12], [0.03, 0.18], [0.055, 0.2], [0.062, 0.235], [0.045, 0.27], [0.015, 0.29], [0.001, 0.34]].map(at), ...look }); };
+
+// A glass roof leaning on a wall, in long panes between painted bars: top and foot its [o, y]. glass: pale, as it looks with the sky in it.
+export function glassLean(m, f, { u0, u1, top, foot, pane = 0.6, look, glass = GLAZED }) {
+  const n = Math.max(1, Math.round((u1 - u0) / pane)), d = Math.hypot(foot[0] - top[0], foot[1] - top[1]), up = [0, (top[1] - foot[1]) / d, Math.abs(foot[0] - top[0]) / d]; for (const s of [1, -1]) m.flat(f, [[u0, ...top], [u1, ...top], [u1, ...foot], [u0, ...foot]], up.map((v) => v * s), glass);
+  if (m.level < 2) return; for (let i = 0; i <= n; i++) { const u = u0 + ((u1 - u0) * i) / n; m.mesh.bar(f.at(u, top[0], top[1] + 0.02), f.at(u, foot[0], foot[1] + 0.02), 0.022, look, 4); } m.box(f, u0 - 0.03, u1 + 0.03, foot[0] - 0.05, foot[0] + 0.04, foot[1] - 0.1, foot[1] + 0.02, look, { under: true, back: true });
 }
