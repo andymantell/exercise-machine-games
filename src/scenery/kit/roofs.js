@@ -855,3 +855,11 @@ export function feltedSlope(m, f, [a, b, c, d], { out, laps = 1, look = GREYGREE
   for (let i = 0; i < n; i++) { const s = i / n, t = (i + 1) / n, l = m.level > 2 ? { ...tint(look, seed + i * 3.7, 0.13), whole: true } : { ...look, whole: true }, [p, q, r, w] = [mid(a, b, s), mid(a, b, t), mid(d, c, t), mid(d, c, s)]; m.flat(f, [up(p), up(q), up(r)], [...out, 2], l); m.flat(f, [up(p), up(r), up(w)], [...out, 2], l); if (m.level > 2 && i) m.mesh.bar(f.at(...up(p, thick + 0.004)), f.at(...up(w, thick + 0.004)), 0.014, tint(look, seed + i, 0.1), 4); m.flat(f, [up(p, -0.02), up(q, -0.02), up(r, -0.02)], [0, 0, -1], under); m.flat(f, [up(p, -0.02), up(r, -0.02), up(w, -0.02)], [0, 0, -1], under); }
   for (const [p, q, way, on] of [[d, c, out, true], [a, d, [d[1] - a[1], a[0] - d[0]], sides[0]], [b, c, [b[1] - c[1], c[0] - b[0]], sides[1]]]) if (on) m.flat(f, [up(p, thick - (m.level < 1 ? Math.max(deep, 0.28) : deep)), up(q, thick - (m.level < 1 ? Math.max(deep, 0.28) : deep)), up(q, thick + 0.015), up(p, thick + 0.015)], [...way, 0], { ...edge, whole: true });
 }
+
+// The flat roof of a lower storey that runs out past its walls, with a deep fascia all round (the four houses on Buzza Hill, P102, P131).
+// u0..u1 by o0..o1: the fascia's outside, o0 where it meets the house; y: its top; deep: how deep the fascia is; look: its paint; felt: what lies on it; drip: the metal edge along its head; sides: [left, right], whether those ends are free.
+export function fasciaLid(m, f, { u0, u1, o0, o1, y, deep = 0.34, look = gloss(0xcfced2), felt = of('concrete', 0x9a978f), drip = gloss(0x8b8d90, 'grey'), sides = [true, true] }) {
+  m.box(f, u0, u1, o0, o1, y - deep, y - 0.01, { ...look, whole: true }, { under: true, back: true }); m.flat(f, [[u0, o0, y], [u1, o0, y], [u1, o1, y], [u0, o1, y]], [0, 0, 1], felt);
+  if (m.level < 2) return; const e = 0.025, h = 0.06;
+  m.box(f, u0 - e, u1 + e, o1 - 0.05, o1 + e, y - h, y + 0.03, drip, { under: true, back: true }); if (sides[0]) m.box(f, u0 - e, u0 + 0.05, o0, o1, y - h, y + 0.03, drip, { under: true, back: true }); if (sides[1]) m.box(f, u1 - 0.05, u1 + e, o0, o1, y - h, y + 0.03, drip, { under: true, back: true });
+}

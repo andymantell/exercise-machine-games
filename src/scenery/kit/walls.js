@@ -777,3 +777,12 @@ const PROUD = { tones: [0x8b8478, 0x978e80, 0x7d776c, 0x9c9180, 0x857d73].map(li
 export function proudBoulders(m, f, list, { o = 0, tones = PROUD.tones, lichen = PROUD.lichen, seed = 1 } = {}) {
   if (m.level < 2) return; list.forEach(([u, y, l, h, out], i) => boulder(m, f, u, o, y, [l, out * 1.3, h], 0, seed + i * 3.7, { tones, lichen, rough: 0.11, square: 0.6, cut: 6, sides: [18, 10] }));
 }
+
+// The upper front of a house of about 1970 whose middle stands back between two end bays under one straight eave (the four houses on Buzza Hill, P102, P131).
+// u0, u1: the front's ends; from, to: where the middle begins and ends; o: the bays' face; back: how far the middle stands behind it; y0, top: foot and head of it all; look: the bays; panels: what the middle is made of, [u, look] from left to right, each from its u to the next; holes: as a wall has them, each drawn on the face it falls on; soffit: the board over the middle.
+export function recessedFront(m, f, { u0, u1, from, to, o, back = 0.5, y0, top, look, panels = [[from, look]], holes = [], soffit = LINE, seed = 1 }) {
+  const on = (a, b) => (m.level > 0.5 ? holes.filter((h) => h.u0 >= a && h.u1 <= b) : []), wall = (a, b, p, w, n) => laidWall(m, f, { u0: a, u1: b, o: p, y0, top: [[a, top], [b, top]] }, { look: w, holes: on(a, b) }, 1, seed + n);
+  wall(u0, from, o, look, 0); wall(to, u1, o, look, 1); panels.forEach(([a, w], i) => wall(a, panels[i + 1]?.[0] ?? to, o - back, w, 2 + i));
+  for (const [u, way] of [[from, 1], [to, -1]]) m.flat(f, [[u, o - back, y0], [u, o, y0], [u, o, top], [u, o - back, top]], [way, 0, 0], look);
+  m.flat(f, [[from, o - back, top], [to, o - back, top], [to, o, top], [from, o, top]], [0, 0, -1], soffit);
+}
