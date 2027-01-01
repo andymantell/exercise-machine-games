@@ -96,3 +96,12 @@ export function hoopGate(m, f, [a, p], [b, q], y, high = 1.15, look = of('concre
   for (const h of [0.08, 0.5, neck - 0.1]) bar(at(0, h), at(1, h), 0.016); for (const t of [0, 1]) bar(at(t, -0.05), at(t, neck + 0.05), 0.02);
   for (let i = 0; i < n; i++) { const c = (i + 0.5) / n, w = 0.32 / n, s = near ? 6 : 2, arc = (k) => at(c - w * Math.cos((k / s) * Math.PI), neck + (high - neck) * Math.sin((k / s) * Math.PI)); bar(at(c - w, 0.08), at(c - w, neck)); bar(at(c + w, 0.08), at(c + w, neck)); for (let k = 0; k < s; k++) bar(arc(k), arc(k + 1)); }
 }
+
+const GALVANISED = gloss(0x777a73, 'grey', 120);
+// A tall galvanised flue up the face of a wall: straight up at u, standing `off` from it, from y0 to `bend`, there a short crank outward past the eave to o = `clear`, then up to y1 under a pale collar; clips to the wall at the heights `clips`.
+export function wallFlue(m, f, u, { off = 0.13, y0, bend, clear = 0.32, aside = 0, y1, r = 0.075, clips = [], look = GALVANISED, top = gloss(0xa9aca6, 'grey', 120) }) {
+  if (m.level < 1) { m.box(f, u - r, u + r, off - r, clear + r, y0, y1, look); return; }
+  const n = m.level > 2 ? 14 : 6, B = (a, b, k, l = look) => m.mesh.bar(f.at(...a), f.at(...b), r * k, l, n), p = [u, off, bend - 0.14], q = [u + aside, clear, bend + 0.14];
+  B([u, off, y0], p, 1); B([u, off, bend - 0.18], [(u + q[0]) / 2, (off + clear) / 2, bend], 1.07); B([(u + q[0]) / 2, (off + clear) / 2, bend], [q[0], clear, q[2] + 0.04], 1.07); B([q[0], clear, q[2]], [q[0], clear, y1 - 0.1], 1); B([q[0], clear, y1 - 0.14], [q[0], clear, y1], 0.9, top); B([u, off, y0], [u, off, y0 + 0.09], 1.14);
+  if (m.level > 1) for (const y of clips) { B([u, off, y - 0.018], [u, off, y + 0.018], 1.16, top); m.box(f, u + r, u + r + 0.03, 0, off, y - 0.018, y + 0.018, look, { under: true }); }
+}
