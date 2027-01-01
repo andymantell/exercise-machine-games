@@ -6,13 +6,15 @@
 import { plant } from '../garden.js';
 import { block, glazing, gutter, pipe, ridge, tub } from '../kit.js';
 import { Frame } from '../parts.js';
-import { lichen, oldBoards, slated } from '../recipes.js';
-import { gloss, of } from './parade.js';
+import { lichen, slated } from '../recipes.js';
+import { gloss, of } from '../kit/basics.js';
+import { palmTree } from '../kit/planting.js';
+import { plankFence, slatPergola } from '../kit/yardwalls.js';
 import OWN from './own.gen.js';
 
-const F = new Frame(928.74, -1011.39, 0.9999, 0.0163), FLOOR = 9.35, L = 0.2, R = 7.85, S = -0.56, N = -4.0, BAY = -0.085, B0 = 4.92;
+const F = new Frame(928.74, -1011.39, 0.9999, 0.0163), FLOOR = 9.35, L = 0.2, R = 7.85, S = -0.56, N = -4.45, BAY = -0.085, B0 = 4.92;
 const MID = -2.17, TOP = 13.27, EAVE = 11.82, HALF = 2.55, FALL = (TOP - EAVE) / HALF, E0 = -0.17, E1 = 8.24, SOFFIT = 11.66;
-const WHITE = of('render', 0xeceef0), BLACK = gloss(0x2b2422, 'black'), BOX = of('boards', 0x3a2c27), BROWN = gloss(0x62402e, 'grey'), LEAF = gloss(0x6b4a39, 'grey'), LEDGE = gloss(0xe4e2dc), ORANGE = of('concrete', 0xa9623f), SLATE = of('slate', 0x62728a), ROOM = of('render', 0x2a2422), CURTAIN = of('render', 0xcfc8bb), PATH = of('concrete', 0x9a9488), CLAY = of('concrete', 0xc08a62), PALE = of('boards', 0xb7b1a6), GREY = of('boards', 0x98948c), FELT = of('concrete', 0x45474a), LAMP = gloss(0x2c2d2f, 'black');
+const WHITE = of('render', 0xeceef0), BLACK = gloss(0x2b2422, 'black'), BOX = of('boards', 0x3a2c27), BROWN = gloss(0x62402e, 'grey'), LEAF = gloss(0x6b4a39, 'grey'), LEDGE = gloss(0xe4e2dc), ORANGE = of('concrete', 0xa9623f), SLATE = of('slate', 0x62728a), ROOM = of('render', 0x2a2422), CURTAIN = of('render', 0xcfc8bb), PATH = of('concrete', 0x9a9488), CLAY = of('concrete', 0xc08a62), GREY = of('boards', 0x98948c), FELT = of('concrete', 0x45474a), LAMP = gloss(0x2c2d2f, 'black');
 const SLATES = [0x64748c, 0x5d6c83, 0x6a7a92, 0x586679], roofAt = (o) => TOP - FALL * Math.abs(o - MID);
 
 const wall = (m, f, { top, ...w }) => m.wall(f, { ...w, top: typeof top === 'number' ? [[w.u0, top], [w.u1, top]] : top });
@@ -63,27 +65,15 @@ function house(m) {
 }
 
 function fence(m) {
-  const fine = m.level > 1, near = m.level > 2, h = F.across(-0.78, 0, -1), rows = [[-1.62, 0.05, 11.6], [-1.62, 0.05, 11.37], [-1.62, 0.05, 11.13]]; for (let y = 10.88; y > 9.6; y -= 0.235) rows.push([-1.62, 3.05, y]);
-  if (m.level < 1) return; rows.forEach(([a, b, y], i) => { const d = 0.012 * Math.sin(i * 2.7); if (near) oldBoards(m, h, { u0: a + d, u1: b + d, o: 0, y0: y - 0.155, y1: y, way: 'u', wide: 0.155, gap: 0.001, thick: 0.03, wood: [0xa39f99, 0x98938b, 0xaca8a2, 0x8c877d], seed: i + 2 }); m.box(h, a + d, b + d, -0.03, near ? -0.002 : 0, y - 0.15, y - 0.004, GREY, { under: fine, back: true }); });
-  if (!fine) return; for (const [o, top] of [[-1.56, 11.62], [0, 11.62], [0.6, 10.9], [1.8, 10.9], [3.0, 10.9]]) m.box(h, o - 0.04, o + 0.04, -0.11, -0.03, 9, top, GREY, { back: true });
-  // the pergola: two rails from the fence to a post on the house wall, slats across them
-  block(m, F, 0.85, 1.05, S, S + 0.1, FLOOR, 11.64, GREY, { c: 0.008 }); for (const o of [-0.45, -0.08]) block(m, F, -0.8, 1.0, o - 0.02, o + 0.02, 11.52, 11.6, PALE, { c: 0.005, back: true });
-  for (let i = 0; i < 9; i++) { const u = -0.68 + i * 0.2; block(m, F, u, u + 0.045, -0.55, 0.06, 11.6, 11.625, PALE, { c: 0.004, back: true }); }
+  const planks = [11.6, 11.37, 11.13].map((y) => [-1.62, 0.05, y]); for (let y = 10.88; y > 9.6; y -= 0.235) planks.push([-1.62, 3.05, y]);
+  plankFence(m, F.across(-0.78, 0, -1), { planks, posts: [[-1.56, 11.62], [0, 11.62], [0.6, 10.9], [1.8, 10.9], [3.0, 10.9]], foot: 9 });
+  if (m.level > 1) block(m, F, 0.85, 1.05, S, S + 0.1, FLOOR, 11.64, GREY, { c: 0.008 }); slatPergola(m, F, { u0: -0.78, u1: 1.0, rails: [-0.45, -0.08], y: 11.6 });
 }
 
-// The two tall yuccas beside the photographer: trunks grey with old scars, skirts of dead leaves, swords in big heads. [u, o, foot], [u, o, top], radius, heads [u, o, height, size]
-const YUCCAS = [{ low: [2.4, 3.22, 9.2], top: [2.62, 3.24, 13.1], r: 0.125, heads: [[2.58, 3.24, 13.75, 2.3], [3.0, 3.5, 14.7, 1.9]] }, { low: [1.84, 3.73, 9.2], top: [2.1, 3.85, 13.0], r: 0.12, heads: [[2.0, 4.1, 13.45, 2.4], [2.3, 3.6, 14.5, 1.9]] }, { low: [3.6, 4.33, 9.3], top: [3.7, 4.4, 13.1], r: 0.09, heads: [[3.7, 4.4, 13.3, 1.8]] }];
-function yuccas(m) {
-  if (m.level < 0.5) return; const fine = m.level > 1, near = m.level > 2, bark = of('concrete', 0x8c8070), dry = [0x9b8a63, 0x857452, 0xb29f74, 0x6f6046].map((h) => of('render', h)), rows = [];
-  for (const { low, top, r, heads } of YUCCAS) {
-    m.mesh.bar(F.at(...low), F.at(...top), r, bark, near ? 12 : 6);
-    for (const [u, o, y, s] of heads) { const [x, , z] = F.at(u, o, 0); if (fine) { m.mesh.bar(F.at(top[0], top[1], top[2] - 0.15), F.at(u, o, y), r * 0.7, bark, near ? 9 : 5); rows.push(['swordcrown', x, z, y, s, u * 7, 0]); } else m.mesh.lathe({ x, z, sides: 6, rings: [[0.001, y - s * 0.35], [s * 0.42, y - s * 0.1], [s * 0.38, y + s * 0.3], [0.001, y + s * 0.5]], ...of('render', 0x55682f) }); }
-    if (fine) for (let i = 0, k = near ? 190 : 45; i < k; i++) { // the dead leaves against the trunk
-      const q = (i * 0.618) % 1, a = i * 2.4, c = Math.cos(a), s = Math.sin(a), t = 1 - q * 0.5, [x, , z] = F.at(low[0] + (top[0] - low[0]) * t, low[1] + (top[1] - low[1]) * t, 0), y = low[2] + (top[2] - low[2]) * t, l = (q < 0.35 ? 0.75 : 0.4) + 0.4 * ((i * 0.37) % 1), v = near ? 0.024 : 0.045, R0 = r + 0.01, R1 = r + 0.05 + (q < 0.35 ? 0.24 : 0.12) * ((i * 0.71) % 1);
-      m.mesh.blade([[x + c * R0 - s * v, y, z + s * R0 + c * v], [x + c * R0 + s * v, y, z + s * R0 - c * v], [x + c * R1, y - l, z + s * R1]], [c, 0.3, s], dry[i % 4], [0.9, 0.9, 0.65]);
-    }
-  }
-  plant(m.mesh, rows, m.level, true);
-}
+// The two tall yuccas beside the photographer, where the lines of sight of P1516 and P1523 cross, with skirts of dead leaves under their heads; behind them a cabbage palm with three heads (P1523) and a younger one.
+const YUCCAS = [
+  { low: [1.02, 3.45, 9.2], fork: [1.08, 3.44, 12.8], r: 0.1, heads: [[1.0, 3.4, 13.35, 2.1]], skirt: 190, kind: 'swordcrown' }, { low: [0.98, 3.82, 9.2], fork: [1.08, 3.84, 12.85], r: 0.1, heads: [[1.1, 3.9, 13.4, 2.3]], skirt: 190, kind: 'swordcrown' },
+  { low: [2.0, 4.33, 9.3], fork: [2.05, 4.6, 13.2], r: 0.08, heads: [[1.7, 6.2, 15.2, 1.5], [2.1, 5.5, 14.85, 1.6], [2.3, 5.0, 15.05, 1.6]], skirt: 60, kind: 'crown' }, { low: [2.8, 2.9, 9.3], fork: [2.85, 2.8, 11.5], r: 0.06, heads: [[2.9, 2.75, 11.95, 1.3]], skirt: 150, kind: 'swordcrown' },
+];
 
-export const GARDEN_HOUSE = { 233103613: (mesh, level, b, Maker) => { const m = new Maker(mesh, level); house(m); fence(m); yuccas(m); if (m.level > 1) tub(m, F, 5.6, 0.35, FLOOR - 0.02, 0.52, CLAY); if (level > 0) plant(m.mesh, OWN.gardens.gardenhouse, level); } };
+export const GARDEN_HOUSE = { 233103613: (mesh, level, b, Maker) => { const m = new Maker(mesh, level); house(m); fence(m); for (const y of YUCCAS) palmTree(m, F, { ...y, far: 0x55682f }); if (m.level > 1) tub(m, F, 5.6, 0.35, FLOOR - 0.02, 0.52, CLAY); if (level > 0) plant(m.mesh, OWN.gardens.gardenhouse.filter((r, i) => level > 1 || (r[4] >= 1 && (r[0] !== 'freshstraps' || i % 2))), level); } };

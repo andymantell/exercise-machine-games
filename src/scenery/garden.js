@@ -183,16 +183,16 @@ const PLANTS = {
   purplebush(m, x, y, z, size, seed, fine) { PLANTS.bush(m, x, y, z, size, seed, fine, [0x321b22, 0x28161c, 0x3c2028].map(flat), 0.8, 0.5); if (fine) PLANTS.flecks(m, x, y, z, size, seed, fine, [0x4a2430, 0x582c38, 0x381c28, 0x63393f], 1700, 0.024); },
   russet(m, x, y, z, size, seed, fine) { PLANTS.flecks(m, x, y, z, size, seed, fine, [0x7a3a26, 0x8f4a30, 0x5f3a24, 0x6a5a2c], 1300, 0.026); },
   // A shrub nearly bare after the winter: red-brown stems standing up and out from its foot, small russet leaves along them (P1534).
-  twiggy(m, x, y, z, size, seed, fine, tint = [0x7a5138, 0x5f4030, 0x8d6a48, 0x6a6238]) {
+  twiggy(m, x, y, z, size, seed, fine, tint = [0x6a4f38, 0x54402e, 0x7c6544, 0x626036]) {
     const looks = tint.map(flat), n = Math.round((fine ? 190 : 14) * size * size), w = fine ? 0.006 : 0.05;
     for (let i = 0; i < n; i++) {
-      const q = rand(seed + i), a = i * 2.39996 + seed, c = Math.cos(a), s = Math.sin(a), out = size * (0.12 + 0.62 * Math.sqrt(rand(seed + i * 3))), h = size * (0.62 + 0.4 * q) * (1 - 0.35 * (out / size) ** 2), p = [x + c * out * 0.25, y - 0.05, z + s * out * 0.25], k = [x + c * out * 0.7, y + h * 0.55, z + s * out * 0.7], t = [x + c * out, y + h, z + s * out], look = looks[i % 4];
+      const q = rand(seed + i), a = i * 2.39996 + seed, c = Math.cos(a), s = Math.sin(a), out = size * (0.12 + 0.62 * Math.sqrt(rand(seed + i * 3))), h = size * (0.62 + 0.4 * q) * (1 - 0.35 * (out / size) ** 2), p = [x + c * out * 0.25, y - 0.05, z + s * out * 0.25], k = [x + c * out * 0.7, y + h * 0.55, z + s * out * 0.7], j0 = (rand(seed + i * 9) - 0.5) * 0.3 * size, t = [x + c * out - s * j0, y + h, z + s * out + c * j0], look = looks[i % 4];
       m.blade([[p[0] - s * w, p[1], p[2] + c * w], [p[0] + s * w, p[1], p[2] - c * w], [k[0] + s * w, k[1], k[2] - c * w], t, [k[0] - s * w, k[1], k[2] + c * w]], unit(c * 0.5, 0.8, s * 0.5), look, [0.45, 0.45, 0.85, 1.1, 0.85]);
       if (fine) for (let j = 0; j < 16; j++) { const g = 0.15 + 0.75 * rand(seed + i * 7 + j), e = [0, 1, 2].map((v) => k[v] + (t[v] - k[v]) * g), b = a + j * 2.1, l = 0.035 + 0.02 * q, X = Math.cos(b), Z = Math.sin(b); m.blade([e, [e[0] + X * l - Z * 0.008, e[1] + l * 0.7, e[2] + Z * l + X * 0.008], [e[0] + X * l + Z * 0.008, e[1] + l * 0.7, e[2] + Z * l - X * 0.008]], unit(X * 0.4, 0.8, Z * 0.4), looks[(i + j) % 4], [0.8, 1.05, 1.05]); }
     }
   },
   // Escallonia: small glossy leaves, a pink flower here and there (P1534).
-  pinkescallonia(m, x, y, z, size, seed, fine) { PLANTS.bush(m, x, y, z, size, seed, fine, [0x2c4420, 0x35502a, 0x263c1c].map(flat), 0.72, 0.4); if (fine) { PLANTS.flecks(m, x, y, z, size * 0.9, seed, fine, [0x3c5c2a, 0x4d7034, 0x2f4a22, 0x5e8040], 1700, 0.024); PLANTS.flecks(m, x, y + 0.02, z, size * 0.92, seed + 3, fine, [0xc07088, 0xd48a9c, 0xa85870], 34, 0.02); } },
+  pinkescallonia(m, x, y, z, size, seed, fine) { PLANTS.bush(m, x, y, z, size, seed, fine, [0x2c4420, 0x35502a, 0x263c1c].map(flat), 0.72, 0.4); if (fine) { PLANTS.flecks(m, x, y, z, size * 0.9, seed, fine, [0x3c5c2a, 0x4d7034, 0x2f4a22, 0x5e8040], 1100, 0.03); PLANTS.flecks(m, x, y + 0.02, z, size * 0.92, seed + 3, fine, [0xc07088, 0xd48a9c, 0xa85870], 12, 0.02); } },
   stonecrop(m, x, y, z, size, seed, fine) { PLANTS.flecks(m, x, y, z, size, seed, fine, [0x5f6a38, 0x77804a, 0x4c5a30, 0x6b5a40, 0x68743c], 900, 0.016); }, // (P1393)
   // A tall evergreen shrub of broad shining leaves (P1413).
   laurel(m, x, y, z, size, seed, fine) { PLANTS.bush(m, x, y, z, size, seed, fine, [0x35502a, 0x3f5c2f, 0x2f4726].map(flat)); if (fine) PLANTS.flecks(m, x, y, z, size * 0.94, seed, fine, [0x385224, 0x43602a, 0x2e4520, 0x587238, 0x344d23], 480, 0.056); },
@@ -348,7 +348,7 @@ const PLANTS = {
     if (!fine || rand(seed) > 0.33) return; const a = rand(seed + 4) * 6.28, p = [x + Math.cos(a) * 0.25 * size, y + size * 1.15, z + Math.sin(a) * 0.25 * size], look = flat(0x8a7a48); m.bar([x, y, z], p, 0.006, STEM, 4); for (let k = 0; k < 26; k++) { const u = rand(seed + k * 3) * 2 - 0.9, b = k * 2.4, e = Math.sqrt(Math.max(0, 1 - u * u)), q = [p[0] + Math.cos(b) * e * 0.07, p[1] + u * 0.07, p[2] + Math.sin(b) * e * 0.07]; m.bar(p, q, 0.0015, STEM, 3); m.bar(q, [q[0] + Math.cos(b) * e * 0.016, q[1] + u * 0.016, q[2] + Math.sin(b) * e * 0.016], 0.005, look, 3); }
   },
   // Agapanthus before it flowers, thick and fresh: broad yellow-green straps bending over (P1516, P1534).
-  freshstraps(m, x, y, z, size, seed, fine, tint = [0x86a236, 0x9ab544, 0x6e8c2e, 0xacc05c]) { const looks = tint.map(flat); for (let i = 0, n = fine ? 42 : 6; i < n; i++) { const q = rand(seed + i), a = i * 2.4 + q, r = 0.16 * size * rand(seed + i * 7); strap(m, x + Math.cos(a) * r, y - 0.03, z + Math.sin(a) * r, a, { long: size * (0.75 + 0.4 * q), wide: fine ? 0.055 : 0.2, lean: 0.1 + 0.75 * rand(seed + i * 5), droop: 0.5, look: looks[i % 4] }); } },
+  freshstraps(m, x, y, z, size, seed, fine, tint = [0x86a236, 0x9ab544, 0x6e8c2e, 0xacc05c]) { const looks = tint.map(flat); for (let i = 0, n = fine ? 32 : 6; i < n; i++) { const q = rand(seed + i), a = i * 2.4 + q, r = 0.16 * size * rand(seed + i * 7); strap(m, x + Math.cos(a) * r, y - 0.03, z + Math.sin(a) * r, a, { long: size * (0.75 + 0.4 * q), wide: fine ? 0.078 : 0.2, lean: 0.1 + 0.75 * rand(seed + i * 5), droop: 0.5, look: looks[i % 4] }); } },
   darkstraps(m, x, y, z, size, seed, fine) { PLANTS.freshstraps(m, x, y, z, size, seed, fine, [0x4f7030, 0x5d8038, 0x416028, 0x6f8f48]); },
   // The berries of a cotoneaster, orange and red, laid over a bush at the same place (P1506). Lavender out of flower: grey-green spikes on a low mound.
   berries(m, x, y, z, size, seed, fine) { PLANTS.flecks(m, x, y, z, size, seed, fine, [0x96301a, 0xad4422, 0x7f2412, 0xa8532a], 1500, 0.0095); },
@@ -565,7 +565,7 @@ const THINGS = {
   swordcrown(m, x, y, z, size, turn, fine) { THINGS.crown(m, x, y, z, size, turn, fine, [0x6f8a36, 0x5b7630, 0x85994a, 0x455f2a], [0x9b8a5a, 0xae9a68], 0.4); },
   palecrown(m, x, y, z, size, turn, fine) { THINGS.crown(m, x, y, z, size, turn, fine, [0x9aa56c, 0x7f8f52, 0xb0b684, 0x6a7a42], [0xa08a58, 0xb59c6c], 0.8); }, // a cabbage palm's, grey-green and thin, as it is in March (P1534)
   // A fan palm with its trunk still short: round leaves cut into stiff fingers, each on a bare stalk, yellow-green (P1516).
-  fanpalm(m, x, y, z, size, turn, fine, tint = [0x77862c, 0x66762a, 0x8b9638, 0x566524]) {
+  fanpalm(m, x, y, z, size, turn, fine, tint = [0x95983a, 0x7f8832, 0xaaa648, 0x667028]) {
     const greens = tint.map(flat), stalk = flat(0x7d8440), n = fine ? 16 : 7, cuts = fine ? 20 : 7;
     for (let i = 0; i < n; i++) {
       const k = (i + 0.5) / n, a = i * 2.4 + turn, c = Math.cos(a), s = Math.sin(a), lean = 0.15 + 1.35 * k, l = size * (0.34 + 0.16 * rand(i * 3 + x)), h = [x + c * Math.sin(lean) * l, y + 0.1 * size + Math.cos(lean) * l, z + s * Math.sin(lean) * l], tip = lean + 0.45, R = size * (0.3 + 0.07 * rand(i * 5 + z));

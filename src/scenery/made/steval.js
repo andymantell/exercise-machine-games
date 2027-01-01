@@ -4,15 +4,19 @@
 // Judged, as no photograph shows them: the sea front and its windows, the north-east end, the wing's own walls behind the hedge, the rooms.
 // u runs along the land side from its south-west corner, o out from it to the garden; heights are above mean sea level.
 import { clippedHedge, plant } from '../garden.js';
-import { block, chance, cobble, pipe } from '../kit.js';
+import { block, chance, cobble } from '../kit.js';
 import { Frame } from '../parts.js';
-import { gloss, of, sash } from './parade.js';
+import { gloss, of } from '../kit/basics.js';
+import { gravel } from '../kit/ground.js';
+import { hopperPipe, stoveFlue } from '../kit/metal.js';
+import { palmTree } from '../kit/planting.js';
+import { rainStreaks } from '../kit/roofs.js';
+import { pickets } from '../kit/yardwalls.js';
 import OWN from './own.gen.js';
 
 const S = new Frame(-442.64, -365.05, 0.7285, -0.6851), W = 12.8, BACK = -4.85, WING = 9.1, OUT = 3.95, ROOF = 27.75, CAP = 28.27, FOOT = 24.3, FASCIA = 27.28;
-const WHITE = of('render', 0xe9e9ec), SHADE = of('render', 0xdfe3e3), MEMBRANE = of('render', 0xc6cddc), KERB = of('concrete', 0xe3e0d6), COPE = of('concrete', 0xaaa9a6), STAIN = of('render', 0x8d8280), LEAD = of('concrete', 0xc9ccd0), BOARD = gloss(0xeceae6), BLACK = gloss(0x1e2023, 'black'), TAR = of('concrete', 0x66625f), PALING = of('boards', 0x84796c), BARK = of('rubble', 0x8a7459), PATCH = of('render', 0xdde2ea), SILL = of('render', 0xf0f0f1), STONE = [0x8b8379, 0x9a9082, 0x7d766d, 0xa59b8b].map((h) => of('concrete', h));
-const STREAKS = [0x6b5347, 0xbfbcb9, 0x7a6a62, 0xa9a4a1, 0x5f4c42, 0x938884, 0xd0cecc].map((h) => of('render', h));
-const light = (u0, u1, y0, y1) => sash(u0, u1, y0, y1, 3, { make: 'casement', deep: 0.2, frame: 0.06, style: { split: [], grid: [3, 3] } });
+const WHITE = of('render', 0xe9e9ec), SHADE = of('render', 0xdfe3e3), MEMBRANE = of('render', 0xb2bbcd), KERB = of('concrete', 0xe3e0d6), COPE = of('concrete', 0xaaa9a6), STAIN = of('render', 0x8d8280), LEAD = of('concrete', 0xc9ccd0), BOARD = gloss(0xeceae6), PAINT = gloss(0xf4f5f3), BLACK = gloss(0x1e2023, 'black'), TAR = of('concrete', 0x66625f), BARK = of('rubble', 0x8a7459), PATCH = of('render', 0xdde2ea), SILL = of('render', 0xf0f0f1), STONE = [0x8b8379, 0x9a9082, 0x7d766d, 0xa59b8b].map((h) => of('concrete', h));
+const light = (u0, u1, y0, y1) => ({ u0, u1, y0, y1, make: 'casement', paint: PAINT, deep: 0.2, frame: 0.06, ajar: false, sill: false, style: { split: [], grid: [3, 3] } });
 
 const wall = (m, f, { top, ...w }) => m.wall(f, { ...w, top: typeof top === 'number' ? [[w.u0, top], [w.u1, top]] : top });
 
@@ -33,14 +37,13 @@ function house(m) {
   m.box(f, 0, W, BACK, BACK + 0.23, ROOF - 0.05, CAP - 0.04, STAIN, { back: true }); m.box(f, W - 0.22, W, BACK, 3.15, ROOF - 0.05, CAP - 0.04, STAIN, { back: true }); wall(m, ne, { u0: -3.15, u1: -BACK, o: 0.005, y0: ROOF - 0.05, top: CAP - 0.04, look: WHITE });
   if (some) { m.box(f, -0.03, W + 0.03, BACK - 0.03, BACK + 0.26, CAP - 0.04, CAP, COPE, { back: true, under: true }); m.box(f, W - 0.25, W + 0.03, BACK + 0.26, 3.18, CAP - 0.04, CAP, COPE, { back: true, under: true }); }
   if (fine) { m.box(f, 0.05, W - 0.22, BACK + 0.2, BACK + 0.25, ROOF, ROOF + 0.1, LEAD); m.box(f, W - 0.24, W - 0.2, BACK + 0.25, 3.1, ROOF, ROOF + 0.1, LEAD, { back: true });
-    const inner = f.across(W - 0.22, 0, -1), run = (h, a, b, o, seed) => { for (let u = a, i = 0; u < b; i++) { const w = 0.05 + 0.2 * chance(seed + i * 1.7), q = chance(seed + i * 3.1), lo = ROOF + 0.1 + (q > 0.6 ? 0.16 * chance(seed + i) : 0), hi = CAP - 0.045 - (q < 0.3 ? 0.14 * chance(seed + i * 2.3) : 0); if (near || i % 2) m.flat(h, [[u, o, lo], [Math.min(b, u + w * 0.8), o, lo + 0.03 * q], [Math.min(b, u + w), o, hi], [u + w * 0.1, o, hi]], [0, 1, 0], STREAKS[Math.floor(q * 6.99)]); u += w * (0.9 + 0.9 * chance(seed + i * 5)); } };
-    run(f, 0.1, W - 0.25, BACK + 0.235, 3); run(inner, BACK + 0.3, 3.1, 0.005, 60); }
+    rainStreaks(m, f, { u0: 0.1, u1: W - 0.25, o: BACK + 0.235, y0: ROOF + 0.1, y1: CAP - 0.04, seed: 3 }); rainStreaks(m, f.across(W - 0.22, 0, -1), { u0: BACK + 0.3, u1: 3.1, o: 0.005, y0: ROOF + 0.1, y1: CAP - 0.04, seed: 60 }); }
   // the flue, a square patch round its foot; the soil pipe with a bend in it; hopper and rain pipe; a lamp at the corner
   if (some) {
-    const [x, , z] = f.at(9.4, -0.5, 0); m.mesh.lathe({ x, z, sides: near ? 16 : 8, rings: [[0.16, ROOF + 0.01], [0.13, ROOF + 0.12], [0.1, ROOF + 0.14], [0.1, 29.15], [0.115, 29.16], [0.115, 29.25], [0.001, 29.27]], ...BLACK }); m.box(f, 8.95, 9.85, -0.95, -0.1, ROOF, ROOF + 0.012, PATCH);
+    stoveFlue(m, f, 9.4, -0.5, ROOF, 29.27); m.box(f, 8.95, 9.85, -0.95, -0.1, ROOF, ROOF + 0.012, PATCH);
     const P = (p, q) => m.mesh.bar(f.at(...p), f.at(...q), 0.055, BLACK, near ? 12 : 6); P([3.9, 0.2, 27.25], [3.9, 0.2, 27.95]); P([3.72, 0.09, 26.95], [3.9, 0.2, 27.27]); P([3.72, 0.09, 24.9], [3.72, 0.09, 26.97]);
     if (near) for (const [u, o, y] of [[3.9, 0.2, 27.3], [3.72, 0.09, 26.9], [3.72, 0.09, 25.7]]) m.mesh.bar(f.at(u, o, y - 0.04), f.at(u, o, y + 0.04), 0.068, BLACK, 12);
-    block(m, sw, -0.68, -0.46, 0, 0.17, 27.33, 27.5, BLACK, { c: 0.02 }); pipe(m, sw, -0.57, 0.02, 26.1, 27.35, BLACK); if (fine) { block(m, sw, -0.64, -0.5, 0, 0.13, 27.24, 27.34, BLACK, { c: 0.03 }); block(m, f, 0.0, 0.1, 0.02, 0.1, 27.27, 27.39, COPE, { c: 0.01 }); }
+    hopperPipe(m, sw, { u: -0.57, y0: 26.1, y1: 27.52 }); if (fine) block(m, f, 0.0, 0.1, 0.02, 0.1, 27.27, 27.39, COPE, { c: 0.01 });
     if (near) m.box(f, 2.1, 2.32, 0, 0.006, 27.17, 27.23, COPE);
   }
 }
@@ -50,6 +53,7 @@ const RETAIN = [[-0.45, 4.1, 26.2], [0.4, 3.45, 26.3], [1.35, 3.1, 26.34], [3, 2
 function grounds(m) {
   const some = m.level > 0.5, fine = m.level > 1, near = m.level > 2; if (!some) return;
   for (let i = 1; i < RAMP.length; i++) { const [a, b] = RAMP[i - 1], [c, d] = RAMP[i]; for (const t of [[a, c, d], [a, d, b]]) m.flat(S, t, [0, 0, 1], TAR); }
+  gravel(m, S, [[-5.4, 1.1], [-4, 1.0], [-2.7, 0.8], [-1.4, 0.1], [-0.3, -0.5], [0.02, 0], [0.4, 1.25], [0.75, 2.35]], [[-5.4, 3.5], [-4.2, 3.5], [-3.3, 4.0], [-1.8, 3.7], [-0.7, 4.25], [-0.45, 4.15], [0.35, 3.6], [0.8, 3.3]], (u) => 26.08 + 0.02 * Math.min(0, u), { look: of('concrete', 0x716c64) });
   // the low wall of stone and cement that holds the bank up
   for (let i = 1; i < RETAIN.length; i++) {
     const [a, p, y] = RETAIN[i - 1], [b, q, t] = RETAIN[i], A = S.at(a, p, 0), B = S.at(b, q, 0), l = Math.hypot(B[0] - A[0], B[2] - A[2]), h = new Frame(A[0], A[2], B[0] - A[0], B[2] - A[2]); // out of it is the bank
@@ -57,9 +61,13 @@ function grounds(m) {
     if (near) for (let u = 0.12, k = 0; u < l; k++) { const w = 0.2 + 0.16 * chance(k + i * 9); cobble(m, h, u + w / 2, 0.02, y + (t - y) * (u / l) - 0.03, [w, 0.26, 0.15], 0.1, k + i * 7, STONE[(k + i) % 4]); u += w + 0.02; }
   }
   if (fine) for (let i = 0, k = near ? 26 : 12; i < k; i++) { const t = i / (k - 1), u = -4.0 + 3.8 * t, o = 0.95 - 1.5 * t ** 1.1; cobble(m, S, u, o, 26.05, [0.14 + 0.1 * chance(i), 0.14, 0.13], i, i + 40, STONE[i % 4]); } // the stones along the hedge's foot
-  if (fine) { for (let u = -1.65; u < 0; u += 0.125) m.box(S, u, u + 0.075, -6.22, -6.2, 26.5, 28.36 + 0.03 * chance(u * 9), PALING, { back: true }); for (const y of [27.0, 28.1]) m.box(S, -1.7, 0, -6.26, -6.22, y, y + 0.07, PALING, { back: true }); }
-  const at = (l) => l.map(([u, o, y]) => { const [x, , z] = S.at(u, o, 0); return [x, z, y]; }), green = { tint: [0x4d6529, 0x415823, 0x5f7836, 0x34491e], under: 0x26331a };
-  clippedHedge(m.mesh, at([[-0.3, -2.7, 26.15], [-2, -1.65, 26.1], [-3.9, -0.95, 26.05], [-6.6, -0.25, 25.95], [-9.5, 0.3, 25.9]]), { high: 2.25, wide: 1.6, ...green }, m.level);
+  pickets(m, S, [[-1.7, -6.2], [0, -6.2]], 26.8, 1.56, [0x84796c, 0x776c60, 0x8f8478, 0x6e645a], 0.14);
+}
+
+function hedges(m) {
+  if (m.level < 1) m.box(S, -1.7, 0, -6.22, -6.2, 26.8, 28.3, of('boards', 0x84796c), { back: true }); // the pale fence, one sheet from afar
+  const at = (l) => l.map(([u, o, y]) => { const [x, , z] = S.at(u, o, 0); return [x, z, y]; }), green = { tint: [0x4a6230, 0x3e5427, 0x5b743b, 0x324620], under: 0x2c3c1e, leaf: 0.7, coat: 1.6 };
+  clippedHedge(m.mesh, at([[-0.95, -2.9, 26.15], [-2.2, -1.85, 26.1], [-3.9, -0.8, 26.05], [-6.6, 0.0, 25.95], [-9.5, 0.5, 25.9]]), { high: 2.25, wide: 1.6, ...green }, m.level);
   clippedHedge(m.mesh, at([[2.7, 4.75, 26.6], [5.5, 5.0, 26.75], [10.7, 5.65, 27.0], [15.5, 7.0, 27.2]]), { high: 1.75, wide: 1.5, ...green }, m.level);
 }
 
@@ -69,10 +77,14 @@ const PALMS = [
   { low: [2.37, 3.5, 26.2], r: 0.06, fork: [2.25, 3.48, 27.1], heads: [[2.1, 3.46, 28.05, 0.95], [1.9, 3.38, 27.4, 0.9]] }, { low: [2.6, 3.65, 26.2], r: 0.06, fork: [2.58, 3.68, 27.0], heads: [[2.45, 3.73, 28.3, 0.95], [2.68, 3.86, 27.5, 1.0]] },
   { low: [14.9, 5.3, 26.8], r: 0.1, fork: [14.85, 5.35, 28.7], heads: [[14.75, 5.35, 30.4, 1.5], [14.3, 5.07, 29.7, 1.3], [15.15, 5.6, 29.75, 1.3]] },
 ];
-function palms(m) {
-  if (m.level < 0.5) return; const fine = m.level > 1, near = m.level > 2, rows = [];
-  for (const { low, r, fork, heads } of PALMS) { m.mesh.bar(S.at(...low), S.at(...fork), r, BARK, near ? 9 : 5); for (const [u, o, y, s] of heads) { const [x, , z] = S.at(u, o, 0); m.mesh.bar(S.at(...fork), S.at(u, o, y), r * 0.8, BARK, near ? 8 : 4); if (fine) rows.push(['palecrown', x, z, y, s, u * 5 + o, 0]); else m.mesh.lathe({ x, z, sides: 5, rings: [[0.001, y - s * 0.4], [s * 0.42, y - s * 0.1], [s * 0.3, y + s * 0.3], [0.001, y + s * 0.45]], ...of('render', 0x7c8750) }); } }
-  plant(m.mesh, rows, m.level, true);
+// The round thing of the map beside the house (w991175146), 7 m across there; P1534 has the clipped hedge standing where its near side would be, so it is smaller here. The photograph has nothing above the hedge there, and the survey finds it a metre high at most, so it is a low round wall, open at the top: perhaps a gun's place of the old Steval battery. Its wall is judged.
+const C = [-4.9, -3.95], RING = 2.6, RIM = 27.45, PIT = of('concrete', 0x8f8a80);
+function roundWall(m) {
+  const n = m.level > 2 ? 28 : m.level > 1 ? 18 : 10, p = (i, r, y) => { const a = (i / n) * 6.2832; return [C[0] + Math.cos(a) * r, C[1] + Math.sin(a) * r, y]; };
+  for (let i = 0; i < n; i++) { const a = ((i + 0.5) / n) * 6.2832, d = [Math.cos(a), Math.sin(a), 0]; m.flat(S, [p(i, RING, 24), p(i + 1, RING, 24), p(i + 1, RING, RIM), p(i, RING, RIM)], d, PIT); m.flat(S, [p(i, RING - 0.45, 25.5), p(i + 1, RING - 0.45, 25.5), p(i + 1, RING - 0.45, RIM), p(i, RING - 0.45, RIM)], [-d[0], -d[1], 0], PIT); m.flat(S, [p(i, RING, RIM), p(i + 1, RING, RIM), p(i + 1, RING - 0.45, RIM), p(i, RING - 0.45, RIM)], [0, 0, 1], PIT); }
 }
 
-export const STEVAL = { 233016940: (mesh, level, b, Maker) => { const m = new Maker(mesh, level); house(m); grounds(m); palms(m); if (level > 0) plant(m.mesh, OWN.gardens.steval, level); } };
+export const STEVAL = {
+  233016940: (mesh, level, b, Maker) => { const m = new Maker(mesh, level); house(m); hedges(m); grounds(m); for (const p of PALMS) palmTree(m, S, { ...p, bark: BARK, far: 0x7c8750 }); if (level > 0) plant(m.mesh, OWN.gardens.steval.filter((r) => level > 1 || r[4] >= 0.7), level); },
+  991175146: (mesh, level, b, Maker) => roundWall(new Maker(mesh, level)),
+};
