@@ -7,7 +7,7 @@ Andy wants the islands, the rowing and the exploring to be separate repositories
 
 | Part | Folders | May use |
 |---|---|---|
-| The world: islands, sea, boats, and the tools for looking | `src/app/`, `scilly/`, `scenery/`, `sea/`, `boats/`, `air/`, `debug/`, `photo/` | itself alone |
+| The world: islands, sea, boats, and the tools for looking | `src/app/`, `scilly/`, `scenery/`, `sea/`, `sound/`, `boats/`, `air/`, `debug/`, `photo/` | itself alone |
 | The machines | `src/trainers/`, `workout/` | themselves alone |
 | The histories | `src/history/` | nothing: it is plain data |
 | The rowing, `index.html` | `src/main.js`, `src/race/`, `game/` | the world and the machines |
@@ -29,7 +29,9 @@ Read this before adding to the game. Each part starts as a placeholder that keep
 | `src/scilly/` | land, seabed, tide heights, navigation marks | `createGeography(ctx)`, documented in `index.js`; the data is in `scilly-map.md` |
 | `src/scenery/` | buildings, quays, walls, plants | `createScenery(ctx, geography)`, documented in `index.js` |
 | `src/sea/` | sea, sky, light, weather, what the water does to a hull | "The sea" below |
+| `src/sound/` | what is heard: sea, wind, rigging, engines, calls | "Sound" below, and `docs/sound.md` |
 | `src/boats/gigs/`, `ferries/`, `scillonians/` | the catalogue, one list per fleet; models in `public/models/<fleet>/` | "Boats" below |
+| `src/boats/comings/` | yachts and a fishing boat that come and go | [comings.md](comings.md); `ctx.underWay.boats` says where they are |
 | `src/race/` | rowing, the cox, opponents, courses, results, the views from the gig | |
 | `src/air/` | aircraft at St Mary's and Tresco: places, timetable, flight paths, models in `public/models/air/` | [aircraft.md](aircraft.md) |
 | `src/app/` | the world put together (`world.js`), shared light, air and wind, grid references, the address | "Three parts" above |
@@ -95,7 +97,17 @@ sea is running up each bit of shore: `src/sea/wash.js` turns them into white wat
 - Move things by `uWind.w`, not by time multiplied by speed, or they jump when the wind changes. The speed is the forecast's, for 10 m up; shelter is not worked out.
 - Cloth on buildings: `clothOn(mesh)` in `src/scenery/cloth.js` marks points as they are made, and costs no script. `.staff(...)` is a flag on its staff, `.hung(p, n, u, d, free)`
   anything hung by its top edge: bunting, pennants, washing. The parts `georgeFlag`, `scillonianFlag`, `unionFlag`, `bunting` and `pennants` already use it.
+- Plants: `sways(mesh, from, root, give, size)` in `src/scenery/sway.js` roots all that was added to the mesh since it had `from` points. `plant()` does it for every garden plant (how far
+  each bends is in `GIVE`, garden.js), and so do the trees and palms of `kit/planting.js`; a new one with leaves of its own wants one call at its end. In a shader of your own, `${PLANT}` gives `bent` and `leant`.
 - A boat's flags: name the material `ensign` or `flag` and have the hoist towards the bow. `src/boats/ensign.js` does the rest, in the wind less the boat's own speed.
+
+## Sound
+
+`ctx.sound` (`src/sound/index.js`, `docs/sound.md`) is there before anything else is made. It does nothing until the page has been touched, or while it is turned off, and never in stills.
+
+- `ctx.sound.call(name, x, y, z, loudness)`: a bird or beast gives voice there, once. Too far off or too many at once are dropped. Names: `CALLS` in that file.
+- `ctx.sound.engine(id, kind, x, y, z, effort)`: an engine is running there. Say so every frame; it fades out when you stop. Kinds: `ENGINES` there. effort is 0 ticking over to 1 flat out.
+- `ctx.sound.add()`: `{ context, out }` for a sound of your own, or null while there is none. Play into `out`, so that the button and the volume work for it too.
 
 ## Boats
 
@@ -144,3 +156,7 @@ side from the sign of the oar's x, and each rower sits on the side away from the
 - There are no checks on GitHub: run `npm test` and `npx vite build --config vite.pages.config.js` before merging.
 - Every push to main publishes <https://andymantell.github.io/exercise-machine-games/>.
 - `node tools/shot.cjs OUT.png "sea=fresh&auto&cam=1" 20` takes a still, with `npm run dev` running.
+
+## The date
+
+Plants, tents and anything else that follows the year go by `dateFor(ctx, sea)` (`src/scenery/season.js`): null means the islands as modelled, in June and July. [seasons.md](seasons.md).

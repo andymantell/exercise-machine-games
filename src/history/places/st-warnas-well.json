@@ -1,0 +1,156 @@
+{
+  "id": "st-warnas-well",
+  "name": "St Warna's Well",
+  "island": "St Agnes",
+  "about": "The saint who was asked to send wrecks",
+  "at": [-1961, 2205],
+  "up": 4,
+  "view": [-1940, 33, 2149, 2.793, -0.409],
+  "sections": [
+    {
+      "title": "The saint",
+      "parts": [
+        {
+          "says": "Islanders said that St Warna came over from Ireland in a coracle, a small boat of wicker and hide, and landed in this bay.",
+          "from": [
+            {
+              "source": "woodley-1822",
+              "where": "page 329"
+            },
+            {
+              "source": "mothersole-1910",
+              "where": "page 164"
+            }
+          ]
+        },
+        {
+          "says": "She was thought to look after them at sea, and to send them wrecks.",
+          "from": [
+            {
+              "source": "woodley-1822",
+              "where": "pages 328 and 329"
+            }
+          ]
+        },
+        {
+          "says": "The well itself may be from the early Middle Ages.",
+          "from": [
+            {
+              "source": "framework-2019",
+              "where": "page 160"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "The feast",
+      "parts": [
+        {
+          "differ": "Did people still keep her feast?",
+          "versions": [
+            {
+              "says": "In 1750 they did. On the day after Twelfth Day they cleaned the well and then feasted all over the island.",
+              "from": [
+                {
+                  "source": "heath-1750",
+                  "where": "page 90"
+                }
+              ]
+            },
+            {
+              "says": "By the 1790s it was told as something from the past.",
+              "from": [
+                {
+                  "source": "woodley-1822",
+                  "where": "page 329, citing Troutbeck"
+                }
+              ]
+            },
+            {
+              "says": "In 1822 many old people remembered it. Guns were fired over the well.",
+              "from": [
+                {
+                  "source": "woodley-1822",
+                  "where": "page 329"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "The pins",
+      "parts": [
+        {
+          "says": "There is a story that girls came here on foggy nights and dropped pins down the well. Their rhyme asked for a wreck before morning.",
+          "from": [
+            {
+              "source": "mothersole-1910",
+              "where": "page 165",
+              "quote": "God send a ship ashore before morning"
+            }
+          ]
+        },
+        {
+          "says": "Jessie Mothersole added that nobody was now readier than the men of St Agnes to risk their own lives to save others.",
+          "from": [
+            {
+              "source": "mothersole-1910",
+              "where": "page 161"
+            }
+          ]
+        },
+        {
+          "says": "In 1910 the well was a little hole, half covered by a flat stone and choked with weeds. It now has a small chamber and steps.",
+          "from": [
+            {
+              "source": "mothersole-1910",
+              "where": "page 165"
+            },
+            {
+              "source": "conservation-2024",
+              "where": "page 37"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "links": [
+    {
+      "to": "st-agnes-church",
+      "says": "The church.",
+      "from": [
+        {
+          "source": "woodley-1822",
+          "where": "page 322"
+        }
+      ]
+    },
+    {
+      "to": "troy-town",
+      "says": "The maze on the cliff.",
+      "from": [
+        {
+          "source": "framework-2019",
+          "where": "page 218"
+        }
+      ]
+    },
+    {
+      "to": "story-wrecks-and-lights",
+      "says": "The wrecks.",
+      "from": [
+        {
+          "source": "mothersole-1910",
+          "where": "page 160"
+        }
+      ]
+    }
+  ],
+  "missing": [
+    "who St Warna was. Woodley could not find out either"
+  ]
+}

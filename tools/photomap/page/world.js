@@ -28,7 +28,7 @@ export async function createWorld(host, { say, onPick, onPhoto, onFrame = () => 
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
   host.append(renderer.domElement);
   const el = renderer.domElement, scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(LENS, 1, 0.3, 40000), env = makeEnv(scene);
-  const ctx = { renderer, scene, camera, env, year: new Date().getFullYear(), query: new URLSearchParams('fab3=1&arun25=1') };
+  const ctx = { renderer, scene, camera, env, year: new Date().getFullYear(), season: 'drawn', query: new URLSearchParams('fab3=1&arun25=1') };
   Object.assign(env.sun.shadow.camera, { left: -SHADOWS, right: SHADOWS, top: SHADOWS, bottom: -SHADOWS, far: 400 });
 
   say('Loading the islands');

@@ -1,0 +1,169 @@
+{
+  "id": "king-charless-castle",
+  "name": "King Charles's Castle",
+  "island": "Tresco",
+  "about": "A fort built in the wrong place",
+  "at": [-1755, -6114],
+  "up": 6,
+  "view": [-1821, 67, -6068, -0.96, -0.28],
+  "sections": [
+    {
+      "title": "Building it",
+      "parts": [
+        {
+          "says": "In spite of its name it was built for Edward VI, about a hundred years before the Civil War.",
+          "from": [
+            {
+              "source": "eh-king-charless"
+            },
+            {
+              "source": "framework-2019",
+              "where": "page 230"
+            }
+          ]
+        },
+        {
+          "differ": "When was it built?",
+          "versions": [
+            {
+              "says": "Between 1548 and 1554.",
+              "from": [
+                {
+                  "source": "framework-2019",
+                  "where": "page 230"
+                }
+              ]
+            },
+            {
+              "says": "In the early 1550s.",
+              "from": [
+                {
+                  "source": "eh-scilly"
+                }
+              ]
+            },
+            {
+              "says": "It can't be older than Henry VIII, to judge by its square windows and doors.",
+              "from": [
+                {
+                  "source": "borlase-1756",
+                  "where": "page 47"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "says": "It had two floors, a hall with two large fireplaces, and a bread oven.",
+          "from": [
+            {
+              "source": "eh-king-charless"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "The trouble with it",
+      "parts": [
+        {
+          "says": "It stands 40 metres above the sea. To hit a ship in the channel, the guns would have had to point down so steeply that the cannonballs would have rolled out.",
+          "from": [
+            {
+              "source": "eh-king-charless"
+            }
+          ]
+        },
+        {
+          "says": "Borlase wasn't impressed by it.",
+          "from": [
+            {
+              "source": "borlase-1756",
+              "where": "page 47",
+              "quote": "a work of labour and expence, rather than of skill"
+            }
+          ]
+        },
+        {
+          "says": "The King's soldiers held it in the Civil War. In 1651 Parliament's men just landed on the other side of Tresco.",
+          "from": [
+            {
+              "source": "eh-king-charless"
+            }
+          ]
+        },
+        {
+          "says": "It was partly pulled down to build Cromwell's Castle, at the foot of the hill.",
+          "from": [
+            {
+              "source": "eh-king-charless"
+            },
+            {
+              "source": "woodley-1822",
+              "where": "page 302"
+            }
+          ]
+        },
+        {
+          "says": "Diggers have found pieces of medieval floor tile here. They may have come from Tresco Priory.",
+          "from": [
+            {
+              "source": "conservation-2024",
+              "where": "page 45"
+            }
+          ]
+        },
+        {
+          "says": "In 1852 Whitfeld set a tale of love and war in Scilly round it. It is a story, not a history.",
+          "from": [
+            {
+              "source": "whitfeld-1852",
+              "where": "pages 120 to 132"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "links": [
+    {
+      "to": "cromwells-castle",
+      "says": "The tower that replaced it.",
+      "from": [
+        {
+          "source": "eh-king-charless"
+        }
+      ]
+    },
+    {
+      "to": "old-blockhouse",
+      "says": "Its partner on the other side of Tresco.",
+      "from": [
+        {
+          "source": "eh-old-blockhouse"
+        }
+      ]
+    },
+    {
+      "to": "tresco-priory",
+      "says": "Where the floor tiles may have come from.",
+      "from": [
+        {
+          "source": "conservation-2024",
+          "where": "page 45"
+        }
+      ]
+    },
+    {
+      "to": "story-forts",
+      "says": "Why the forts were built.",
+      "from": [
+        {
+          "source": "framework-2019",
+          "where": "page 230"
+        }
+      ]
+    }
+  ],
+  "missing": []
+}

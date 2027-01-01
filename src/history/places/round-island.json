@@ -1,0 +1,122 @@
+{
+  "id": "round-island",
+  "name": "Round Island lighthouse",
+  "island": "Round Island",
+  "about": "The red light in the north",
+  "landmark": "Round Island Lighthouse",
+  "at": [183, -7718],
+  "up": 20,
+  "view": [148, 115, -7521, -0.175, -0.341],
+  "sections": [
+    {
+      "title": "Before the light",
+      "parts": [
+        {
+          "says": "In 1822 Woodley thought that nobody could ever land here.",
+          "from": [
+            {
+              "source": "woodley-1822",
+              "where": "page 286",
+              "quote": "utterly inaccessible"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Building it",
+      "parts": [
+        {
+          "says": "It was built in 1887, because nothing lit the dangerous northern side of the islands. William Tregarthen Douglass was in charge.",
+          "from": [
+            {
+              "source": "th-round-island"
+            }
+          ]
+        },
+        {
+          "says": "The cliffs are so sheer that landing the materials was almost impossible.",
+          "from": [
+            {
+              "source": "th-round-island"
+            }
+          ]
+        },
+        {
+          "says": "It flashed red, so that nobody could mistake it for the white light of the Bishop Rock.",
+          "from": [
+            {
+              "source": "th-round-island"
+            }
+          ]
+        },
+        {
+          "says": "In 1910 two keepers lived here at a time. The way up was 160 steps cut in the rock.",
+          "from": [
+            {
+              "source": "mothersole-1910",
+              "where": "page 177"
+            }
+          ]
+        },
+        {
+          "says": "It was said that the few rabbits had so little to eat that they learnt to gnaw bones.",
+          "from": [
+            {
+              "source": "mothersole-1910",
+              "where": "page 177"
+            }
+          ]
+        },
+        {
+          "says": "The lighthouse has worked by itself since 1987.",
+          "from": [
+            {
+              "source": "th-round-island"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "links": [
+    {
+      "to": "bishop-rock",
+      "says": "The white light in the west.",
+      "from": [
+        {
+          "source": "th-round-island"
+        }
+      ]
+    },
+    {
+      "to": "st-agnes-lighthouse",
+      "says": "The first lighthouse in the islands.",
+      "from": [
+        {
+          "source": "th-round-island"
+        }
+      ]
+    },
+    {
+      "to": "st-helens",
+      "says": "The nearest island to the south.",
+      "from": [
+        {
+          "source": "woodley-1822",
+          "where": "page 286"
+        }
+      ]
+    },
+    {
+      "to": "story-wrecks-and-lights",
+      "says": "The other lights.",
+      "from": [
+        {
+          "source": "th-round-island"
+        }
+      ]
+    }
+  ],
+  "missing": []
+}

@@ -4,7 +4,9 @@ import { BIG, CLUTTER } from './clutter.js';
 import { lin, LOOK } from './parts.js';
 import { Mesh } from './mesh.js';
 import { LAYER } from './textures.js';
+import { kindNow } from './season.js';
 import { clothOn } from './cloth.js';
+import { sways } from './sway.js';
 import { leafy } from '../app/air.js';
 
 const flat = (hex) => { const c = lin(hex); return { layer: LAYER.render, color: c[1] > c[0] && c[1] > c[2] ? c.map((v, i) => v * leafy[i] * 1.15) : c }; }, WOOD = { layer: LAYER.boards, color: lin(0x4f3627) }, WHITE = flat(0xf4f3ee), STEM = flat(0x7c8f4a);
@@ -157,7 +159,7 @@ const PLANTS = {
   palm(m, x, y, z, size, seed, fine, dead = 0.93, wide = 1, reach = 1) { // dead: how far down its fronds are green, of 1; wide: how thick its trunk is; reach: how long its fronds are
     const bark = { layer: LAYER.rubble, color: lin(0x77654f) }, rings = []; for (let i = 0; i <= 8; i++) rings.push([(0.34 - 0.06 * Math.min(1, i / 3)) * wide + (i === 8 ? 0.16 : 0), y - 0.2 + ((size + 0.2) * i) / 8]);
     m.lathe({ x, z, sides: fine ? 11 : 6, rings: [...rings, [0.1, y + size + 0.35]], ...bark });
-    const n = fine ? 58 : 20, bits = fine ? 9 : 3, green = [0x4f6a34, 0x5f7a3a, 0x47602f].map(flat), dry = flat(0x8f7a4e);
+    const from = m.vertices, n = fine ? 58 : 20, bits = fine ? 9 : 3, green = [0x4f6a34, 0x5f7a3a, 0x47602f].map(flat), dry = flat(0x8f7a4e);
     for (let i = 0; i < n; i++) {
       const q = rand(seed + i), k = (i + 0.5) / n, a = i * 2.39996 + q * 0.3, long = (3.3 + 0.7 * q) * reach, look = k > dead ? dry : green[i % 3], c = Math.cos(a), s = Math.sin(a); let t = 0.12 + 1.75 * k, r = 0.12, h = size + 0.25 - 0.25 * k; const line = [[r, h, t]];
       for (let j = 1; j <= bits; j++) { r += (Math.sin(t) * long) / bits; h += (Math.cos(t) * long) / bits; t += (fine ? 0.13 : 0.29) + 0.05 * q; line.push([r, h, t]); }
@@ -173,6 +175,7 @@ const PLANTS = {
         }
       }
     }
+    sways(m, from, [x, y + size + 0.25, z], 0.75, 3.6 * reach);
   },
   // A root crop: big crinkled leaves on pale stalks, standing at the heart and lying over at the outside, the oldest yellowing.
   beet(m, x, y, z, size, seed, fine) {
@@ -776,10 +779,11 @@ const PLANTS = {
     PLANTS.cloud(m, x, y + size * 0.05, z, size * 0.24, seed, false, [0x28301a, 0x1f2614, 0x333a20]); m.bar([x, y - 0.2, z], [x, y + size * 0.78, z], size * 0.15, flat(0x23261a), 8);
     for (let h = 0; h < heads; h++) {
       const k = (h + 0.5) / heads, a = h * 2.39996 + seed, up = k ** 0.9, swell = 0.85 + 0.3 * rand(seed + h * 7), out = size * 0.385 * swell * (up > 0.6 ? Math.sqrt(Math.max(0.02, 1 - ((up - 0.6) / 0.42) ** 2)) : 0.82 + 0.3 * up), c = Math.cos(a), s = Math.sin(a), low = up < 0.22, t = [x + c * out, y + 0.35 + size * 0.8 * up, z + s * out];
-      for (let i = 0; i < n; i++) {
+      const from = m.vertices; for (let i = 0; i < n; i++) {
         const f = i / n, r = rand(seed + i + h * 50), old = f > (low ? 0.78 : 0.96), b = a + (i * 2.39996 % 6.2832 - 3.1416) * 0.85; // few point back into the clump, where they are never seen
         strap(m, t[0], t[1] - 0.2 * f, t[2], b, { long: (low ? 0.65 : 0.9) + 0.3 * r, wide: fine ? 0.084 : 0.2, lean: 0.15 + 1.3 * f + 0.2 * r, droop: 0.12 + 0.24 * r, bits: fine ? 4 : 3, look: old ? dead[i % 3] : greens[(rand(seed + i * 3 + h) * 97 | 0) % 6] });
       }
+      sways(m, from, t, 1.1, 1.1);
     }
   },
   // An old cabbage palm that has been cut or blown down and come again: many stems from one root, a head on each from the knee to the top, so
@@ -789,11 +793,12 @@ const PLANTS = {
     for (let h = 0; h < heads; h++) {
       const k = (h + 0.3) / heads, a = h * 2.39996 + seed, phi = 0.1 + 1.95 * Math.sqrt(k), swell = 0.88 + 0.24 * rand(seed + h * 7), out = size * 0.34 * Math.sin(phi) * swell, up = size * Math.max(0.17, 0.42 + 0.56 * Math.cos(phi) * swell), c = Math.cos(a), s = Math.sin(a), t = [x + c * out, y + up, z + s * out], knee = [x + c * out * 0.5, y + up * 0.62, z + s * out * 0.5];
       m.bar([x + c * 0.2, y - 0.2, z + s * 0.2], knee, 0.08, bark, fine ? 6 : 4); m.bar(knee, t, 0.06, bark, fine ? 6 : 4);
-      const n = fine ? 78 : 20;
+      const n = fine ? 78 : 20, root = m.vertices;
       for (let i = 0; i < n; i++) {
         const f = i / n, r = rand(seed + i + h * 50), old = f > 0.93, from = 0.35 * f;
         strap(m, t[0] - c * from * 0.3, t[1] - from, t[2] - s * from * 0.3, i * 2.4 + h, { long: 0.85 + 0.45 * r, wide: fine ? 0.066 : 0.17, lean: 0.1 + 1.6 * f ** 1.2 + 0.25 * r, droop: old ? 0.45 : 0.16 + 0.26 * r, look: old ? dead[i % 2] : greens[(rand(seed + i * 3 + h) * 97 | 0) % 5] });
       }
+      sways(m, root, t, 1.1, 1.1);
     }
   },
   // An old one above its garden: a taller, thinner trunk, its lower fronds dead and hanging grey, and ivy grown up into the crown (P1130, P1160).
@@ -822,8 +827,9 @@ const PLANTS = {
     for (let h = 0; h < heads; h++) {
       const a = (h / heads) * 6.28 + seed, r = heads > 1 ? 0.45 : 0.05, t = [x + Math.cos(a) * r, y + size * (0.9 + 0.12 * rand(seed + h)), z + Math.sin(a) * r];
       m.bar([x, y + fork - 0.05, z], t, 0.07, bark, 6);
-      const n = fine ? 80 : 20;
+      const n = fine ? 80 : 20, from = m.vertices;
       for (let i = 0; i < n; i++) { const k = i / n, q = rand(seed + i + h * 50), dead = k > 0.88; strap(m, ...t, i * 2.4, { long: 0.75 + 0.3 * q, wide: fine ? 0.05 : 0.12, lean: 0.1 + 2.3 * k * k + 0.15 * q, droop: dead ? 0.35 : 0.16, look: dead ? flat(0x9a7f52) : GREENS[q < 0.5 ? 1 : 3] }); }
+      sways(m, from, t, 1.2, 0.95);
     }
   },
 };
@@ -833,8 +839,9 @@ const THINGS = {
   // A younger one, one great mop of leaves on a trunk that leans the way it is turned, the lowest hanging straight down (P1533). `size` to the middle of the mop.
   mophead(m, x, y, z, size, turn, fine) {
     const bark = { layer: LAYER.rubble, color: lin(0x96897a) }, greens = [0x6c8038, 0x5f7a34, 0x86954a, 0x4b6630].map(flat), old = [0xa39a4c, 0xb08f52, 0xc0a566].map(flat), n = fine ? 330 : 34, t = [x + Math.cos(turn) * size * 0.2, y + size, z + Math.sin(turn) * size * 0.2];
-    m.bar([x, y - 0.2, z], t, 0.11, bark, 8);
+    m.bar([x, y - 0.2, z], t, 0.11, bark, 8); const from = m.vertices;
     for (let i = 0; i < n; i++) { const k = i / n, q = rand(i * 1.3 + x), low = k > 0.72; strap(m, t[0], t[1] - 0.3 * k, t[2], i * 2.4, { long: 0.85 + 0.4 * q, wide: fine ? 0.05 : 0.17, lean: 0.06 + 2.0 * k ** 1.1 + 0.2 * q, droop: low ? 0.3 : 0.22, look: low && q < 0.55 ? old[i % 3] : greens[i % 4], bits: fine ? 4 : 3 }); }
+    sways(m, from, t, 1.2, 1.1);
   },
   // The head alone, for a trunk made by hand: a ball of narrow leaves about `size` across, the lowest hanging and some of them dead (P1494).
   darkcrown(m, x, y, z, size, turn, fine) { THINGS.crown(m, x, y, z, size, turn, fine, [0x4c5c26, 0x3c4d20, 0x667334, 0x30401c]); }, // the same, an old one (P1412)
@@ -1048,17 +1055,29 @@ function lumps(mesh, rows) {
   }
 }
 
+// How far a plant's tips bend in a full gale, in radians (sways in sway.js): by eye, from how long and soft its leaves are. Any other is a shrub. Palms with their own trunk have seen to
+// their heads by now, and what lies flat, grows on a wall or is thick and stiff does not stir.
+const GIVE = new Map([[0.9, 'flax greenflax bronzeflax purpleflax blueflax straps freshstraps darkstraps lushstraps tuft marram strawmarram longgrass harestail tussock strawtussock'], [1.2, 'crown darkcrown saltcrown shadecrown palecrown mosscrown'],
+  [0.65, 'agapanthus whiteagapanthus agapleaves fern goldfern brownfern brightfern poker montbretia redmontbretia gladioli yellowflag fennel goldfennel greenfennel limefeather olivefeather featherbush swordcrown fanpalm whitebells bluebells oxeye foxglove alexanders bankalexanders hogweed thrift fadedthrift lavender valerian redvalerian seaspindle'],
+  [0.4, 'echium purpleechium echiumbloom echiumseed echiumclump blueechium greenechium treeechium sapling bottlebrush wintertree bramble plume tanplume creamplume rosyplume shoots bough'],
+  [0.07, 'clipped cloud macrocarpa flatcypress shorepine pencilcypress goldconifer darkconifer evergreen'],
+  [0, 'palm oldpalm palmclump palmthicket cordyline mophead gazania greengazania iceplant redice purpleice yellowcrop iceleaves paleice mauveice pinkice mesem creeper sourfig rustcrop redcrop browncrop olivemat silvermat goldmat stonecrop hanger ivy freshivy russetivy agave greyagave aloe aeonium aeoniumbloom greataeonium greenaeonium shadeaeonium freshaeonium aeoniumfall cuprosettes rosettes cabbage strawheap turfdaisies']]
+  .flatMap(([give, names]) => names.split(' ').map((name) => [name, give])));
+const STANDS = new Set(['table', 'teaset', 'dining', 'reddeckchair', 'whitedeckchair', 'deckchair', 'picnic', 'greenchair', 'teakchair', 'armchair', 'bench', 'teak', 'redbench', 'seat', 'lounger', 'parasol', 'flagpole', 'buoy', 'stone']);
+
 const CROPS = new Set(['beet', 'potato', 'marigold']); // a field of them: from afar every third plant, larger
 export function plant(mesh, rows, level, bare = false) { // bare: these rows are not in gardens.gen.js, so nothing else puts leaves on them
   if (level > 0 && level < 1) { lumps(mesh, rows); return; }
   const fine = level > 1.5; let n = 0, straps = 0; mesh.middle = level === 1.5; // 1.5: from a garden's length away, for plants that have a shape of their own for it (`leaved`)
-  for (const [kind, x, z, y, big, turn, up] of rows) {
+  for (const [drawn, x, z, y, big, turn, up] of rows) {
+    const kind = kindNow(drawn); if (!kind) continue; // what it is at this time of year
     const thin = !fine && CROPS.has(kind), size = thin ? Math.min(big * 1.4, 0.78) : big;
     if (thin && n++ % 3) continue;
     if (!fine && kind === 'agapanthus' && straps++ % 2) continue; // from afar every other clump
-    if (CLUTTER[kind]) { if (fine || BIG.has(kind)) CLUTTER[kind](mesh, x, y + (up ?? 0), z, size, turn, fine); }
+    const from = mesh.vertices; if (CLUTTER[kind]) { if (fine || BIG.has(kind)) CLUTTER[kind](mesh, x, y + (up ?? 0), z, size, turn, fine); }
     else if (THINGS[kind]) THINGS[kind](mesh, x, y + (up ?? 0), z, size, turn, fine);
     else if (kind === 'bush' && fine && !bare) PLANTS.bush(mesh, x, y + (up ?? 0) + size * 0.06, z, size * 0.55, rand(x * 3.1 + z * 7.7) * 50, true);
     else PLANTS[kind](mesh, x, y + (up ?? 0), z, size, rand(x * 3.1 + z * 7.7) * 50, fine);
+    if (!CLUTTER[kind] && !STANDS.has(kind)) sways(mesh, from, [x, y + (up ?? 0), z], GIVE.get(kind) ?? 0.2, THINGS[kind] ? size * 0.6 : size);
   }
 }

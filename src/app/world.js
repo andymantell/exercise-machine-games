@@ -10,12 +10,14 @@ import { createSea, liveConditions, smoothEdges } from '../sea/index.js';
 import { setLive } from '../sea/choice.js';
 import { createGeography } from '../scilly/index.js';
 import { createScenery } from '../scenery/index.js';
+import { createSound } from '../sound/index.js';
 import { setWorld } from '../boats/load.js';
 import { createScillonian } from '../boats/scillonians/traffic.js';
 import { SCILLONIANS } from '../boats/scillonians/index.js';
 import { createLyonesse } from '../boats/lyonesse/launch.js';
 import { createAmbulance } from '../boats/ambulance/launch.js';
 import { createAircraft } from '../air/index.js';
+import { createComings } from '../boats/comings/index.js';
 import { Fly } from '../debug/fly.js';
 import { Meter, createBench } from '../debug/bench.js';
 import { Comments } from '../debug/comment.js';
@@ -64,8 +66,11 @@ export async function createWorld(q, { status, say = callout, conditions }) {
   const detail = new Detail(+q.get('detail') || (q.has('shot') ? 1 : 0)); // how finely this machine can draw the islands
   // raceYear, the year a menu picks, is for the gigs and the launches alone (Andy, 2026-12-29). The islands, the ships and all else go by `year`, which is today's; ?islands=1960 is for looking back.
   const ctx = { renderer, scene, camera, env, detail, year: +(q.get('islands') ?? TODAY), raceYear: +(q.get('year') ?? TODAY), lifeboats: q.get('lifeboats') ?? 'all', query: q,
+    season: q.get('season') ?? (q.has('shot') && !q.has('date') ? 'drawn' : null), // ?season=drawn: the plants as modelled, in June and July; ?season=2026-05-10: as on that day, whatever day the sea has. Stills that name no day have them as drawn
+
     still: q.has('shot') ? globalThis.__still ?? null : null }; // the picture a tool is going to take, if it says so before the page runs: { at: [x, y, z], fov, height (its pixels), wait: nothing is drawn while this is true }
   setWorld(ctx);
+  const sound = ctx.sound = createSound(ctx); // before the rest is made, so that any of it may keep hold of it
 
   status('Charting the islands…');
   const geography = await createGeography(ctx);
@@ -85,18 +90,23 @@ export async function createWorld(q, { status, say = callout, conditions }) {
   scene.add(ambulance.all);
   const aircraft = createAircraft(ctx, sea); // they go by the sea's day, hour and wind, of themselves
   scene.add(aircraft.group);
-  // The three of them put where they are at an hour. sea: conditions. which: a Scillonian's id or 'today'. racing: they keep out of a race's way.
+  const comings = createComings(ctx, sea, { harbour: scenery.moored, heightAt: geography.heightAt }); // yachts and a fishing boat
+  scene.add(comings.group);
+  // They are put where they are at an hour. sea: conditions. which: a Scillonian's id or 'today'. racing: they keep out of a race's way.
   const ships = async ({ sea: { date, time, tide: { level } }, which, racing = false }) => {
     await scillonian.begin({ year: ctx.year, date, time, racing, which });
     await lyonesse.begin({ year: ctx.year, date, time, level });
     await ambulance.begin({ year: ctx.year, level, racing, free: lyonesse.idle });
+    await comings.begin({ year: ctx.year, racing });
   };
+
+  sound.begin({ sea, geography, scenery, hulls: () => [['lyonesse', 'launch', lyonesse.hull, lyonesse.group], ['ambulance', 'launch', ambulance.hull, ambulance.group], ['ship', 'ship', scillonian.ship, scillonian.group]].filter((h) => h[3].visible).concat(page.afloat().launches.map((h, i) => [`launch ${i}`, 'launch', h])) });
 
   let page = null, comments = null, review = null, shooting = false, time = 0, owed = 0;
   const still = () => !!comments?.busy || shooting; // all stands still for a comment, or a photograph
   const ground = (x, z) => Math.max(geography.heightAt(x, z), sea.height(x, z, time)), surface = (x, z) => sea.height(x, z, time);
   // For the lifeboat (../scenery/lifeboat.js).
-  ctx.traffic = () => { const a = page?.afloat(); return a && { race: a.race, following: a.following, launches: [...a.launches, ...(lyonesse.group.visible ? [lyonesse.hull] : []), ...(ambulance.all.visible ? [ambulance.hull] : [])], ship: scillonian.ship }; };
+  ctx.traffic = () => { const a = page?.afloat(); return a && { race: a.race, following: a.following, launches: [...a.launches, ...(lyonesse.group.visible ? [lyonesse.hull] : []), ...(ambulance.all.visible ? [ambulance.hull] : []), ...comings.hulls], ship: scillonian.ship }; };
 
   // Tools for looking closely: F flies (the rowing's own key, as the explorer always does), C comments, R goes back over the comments (docs/debug-tools.md).
   const fly = new Fly(camera, renderer.domElement, () => !still());
@@ -120,9 +130,11 @@ export async function createWorld(q, { status, say = callout, conditions }) {
     geography.update(camera, dt, sea, time);
     scenery.update(camera, dt, sea, time); meter.mark('islands');
     scillonian.update(dt, time, page.hull ?? null);
-    lyonesse.update(dt, time, [...hulls, ...underWay, ...(ambulance.out ? [ambulance.hull] : [])]);
-    ambulance.update(dt, time, [...hulls, ...underWay, ...(lyonesse.group.visible && Math.abs(lyonesse.hull.speed) > 0.3 ? [lyonesse.hull] : [])], camera.position);
+    lyonesse.update(dt, time, [...hulls, ...underWay, ...comings.hulls, ...(ambulance.out ? [ambulance.hull] : [])]);
+    ambulance.update(dt, time, [...hulls, ...underWay, ...comings.hulls, ...(lyonesse.group.visible && Math.abs(lyonesse.hull.speed) > 0.3 ? [lyonesse.hull] : [])], camera.position);
+    comings.update(dt, time, camera, [...hulls, ...underWay, ...(lyonesse.group.visible ? [lyonesse.hull] : []), ...(ambulance.out ? [ambulance.hull] : [])]);
     sea.update(dt, time, camera); meter.mark('ship and sea');
+    sound.update(dt, camera, time); meter.mark('sound');
     page.panel?.(); meter.mark('panel');
     if (!ctx.still?.wait) sea.render(scene, camera); meter.mark('drawing');
     meter.end(); bench?.end();
@@ -134,7 +146,7 @@ export async function createWorld(q, { status, say = callout, conditions }) {
   // reload(): what to offer when a newer build is out, { words, button, to }.
   function tools({ named = () => [], about, standing, go, back = () => {}, key = () => {}, reload }) {
     const picker = new Picker({ camera, scene, sea, geography, scenery, year: () => ctx.year, named: () => [
-      ...named(), [scillonian.group, scillonian.ship.boat?.name ?? 'the Scillonian'], [lyonesse.group, 'Lyonesse Lady'], [ambulance.group, 'Star of Life'], ...aircraft.named(), [scenery.kayakers.group, 'a kayaker'],
+      ...named(), [scillonian.group, scillonian.ship.boat?.name ?? 'the Scillonian'], [lyonesse.group, 'Lyonesse Lady'], [ambulance.group, 'Star of Life'], ...comings.group.children.map((o) => [o, o.name || 'a buoy on a string of pots']), ...aircraft.named(), [scenery.kayakers.group, 'a kayaker'],
       ...geography.group.children.map((o) => [o, o.name === 'land' ? 'the ground' : 'marks']),
       ...scenery.group.children.map((o) => [o, { plants: 'a tree or hedge', rocks: 'a rock' }[o.name] ?? o.name]),
     ] });
@@ -171,10 +183,10 @@ export async function createWorld(q, { status, say = callout, conditions }) {
   // own: what else window.__game has, for the tools that drive the page.
   function run(its, own = {}) {
     page = its;
-    window.__game = Object.defineProperties({ fly, comments, review, ctx, geography, scenery, sea, scillonian, lyonesse, ambulance, aircraft, frame, get time() { return time; } }, Object.getOwnPropertyDescriptors(own));
+    window.__game = Object.defineProperties({ fly, comments, review, ctx, geography, scenery, sea, scillonian, lyonesse, ambulance, comings, aircraft, frame, get time() { return time; } }, Object.getOwnPropertyDescriptors(own));
     frame();
     window.__ready = true;
   }
 
-  return { ctx, renderer, scene, camera, geography, scenery, sea, scillonian, lyonesse, ambulance, aircraft, ships, fly, still, ground, surface, tools, run, get time() { return time; } };
+  return { ctx, renderer, scene, camera, geography, scenery, sea, scillonian, lyonesse, ambulance, comings, aircraft, ships, fly, still, ground, surface, tools, run, get time() { return time; } };
 }
