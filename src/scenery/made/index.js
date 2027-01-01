@@ -105,6 +105,7 @@ import { AGNES_LIGHT } from './agneslight.js'; // w347556590 has no row either: 
 import { KEEPERS_HOUSE } from './keepershouse.js';
 import { LIGHT_GATE } from './lightgate.js';
 import { ST_AGNES_CHURCH } from './stagneschurch.js'; // w234155614 has no row in buildings.json: landmarks.js draws it
+import { ST_MARTINS_CHURCH } from './stmartinschurch.js'; // w233563478, the same
 import { ALL_SAINTS } from './allsaints.js'; // w232404446 has no row in buildings.json either
 import { DAYMARK } from './daymark.js'; // w391275278, the same
 import { PAR_BEACH } from './parbeach.js';
@@ -193,6 +194,7 @@ export const MADE = {
   ...CORAL_PEARL,
   ...PEBBLE_ROW,
   ...ST_AGNES_CHURCH,
+  ...ST_MARTINS_CHURCH,
   ...AGNES_STORES,
   ...AGNES_NEW_HOUSES,
   ...METHODIST_CHURCH,
