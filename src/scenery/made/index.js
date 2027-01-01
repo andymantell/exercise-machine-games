@@ -181,6 +181,7 @@ import { TOWN_PLACE } from './townplace.js';
 import { MIDDLE_TOWN_APPLE } from './middletownapple.js';
 import { PLAINS_HOUSE } from './plainshouse.js';
 import { SIGNAL_ROCK_WEST } from './signalrockwest.js';
+import { SIGNAL_ROCK_BARN } from './signalrockbarn.js';
 import { HIGHER_TOWN_LONG } from './highertownlong.js';
 import { HUGH_HOUSE } from './hughhouse.js';
 import { VERONICA_LODGE } from './veronicalodge.js';
@@ -327,6 +328,7 @@ import { PORTHCRESSA_FLATS } from './porthcressaflats.js';
 import { NEW_INN } from './newinn.js';
 import { COBBLERS } from './cobblers.js';
 import { COBBLERS_ROW } from './cobblersrow.js';
+import { COBBLERS_BARN } from './cobblersbarn.js';
 import { SLIP_HOUSE } from './sliphouse.js';
 import { BAKERY_NEIGHBOUR } from './bakeryneighbour.js';
 import { TERRACE_FACING } from './terracefacing.js';
@@ -638,6 +640,7 @@ export const MADE = {
   ...NEW_INN,
   ...COBBLERS,
   ...COBBLERS_ROW,
+  ...COBBLERS_BARN,
   ...SLIP_HOUSE,
   ...BAKERY_NEIGHBOUR,
   ...TERRACE_FACING,
@@ -676,6 +679,7 @@ export const MADE = {
   ...MIDDLE_TOWN_APPLE,
   ...PLAINS_HOUSE,
   ...SIGNAL_ROCK_WEST,
+  ...SIGNAL_ROCK_BARN,
   ...HIGHER_TOWN_LONG,
   ...LOBSTER_OYSTER,
   ...ABALONE,
