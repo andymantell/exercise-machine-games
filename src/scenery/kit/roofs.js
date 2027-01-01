@@ -339,6 +339,16 @@ export function glassLean(m, f, { u0, u1, top, foot, pane = 0.6, look, glass = G
   if (m.level < 2) return; for (let i = 0; i <= n; i++) { const u = u0 + ((u1 - u0) * i) / n; m.mesh.bar(f.at(u, top[0], top[1] + 0.02), f.at(u, foot[0], foot[1] + 0.02), 0.022, look, 4); } m.box(f, u0 - 0.03, u1 + 0.03, foot[0] - 0.05, foot[0] + 0.04, foot[1] - 0.1, foot[1] + 0.02, look, { under: true, back: true });
 }
 
+const OLD_GLASS = [0x5f5c55, 0x4c4a44, 0x77756d, 0x57514a, 0x45443f, 0x6c6a62];
+// The same, old and much mended, as on a lean-to greenhouse (Lower Town Farm, P1645): between the bars short panes lapped like slates, no two of one tone, green at their laps. pane: from bar to bar; lap: how long each pane is; tones: the glass.
+export function patchedGlass(m, f, { u0, u1, top, foot, pane = 0.4, lap = 0.4, tones = OLD_GLASS, look, seed = 1 }) {
+  if (m.level < 2) { glassLean(m, f, { u0, u1, top, foot, pane, look, glass: gloss(tones[0], 'varnish') }); return; }
+  const near = m.level > 2, n = Math.max(1, Math.round((u1 - u0) / pane)), d = Math.hypot(foot[0] - top[0], foot[1] - top[1]), way = [(foot[0] - top[0]) / d, (foot[1] - top[1]) / d], up = [0, -way[1] * Math.sign(way[0] || 1), Math.abs(way[0])], k = near ? Math.max(1, Math.round(d / lap)) : 1, glass = tones.map((h) => gloss(h, 'varnish')), at = (u, v, h) => [u, top[0] + way[0] * v + up[1] * h, top[1] + way[1] * v + up[2] * h], MOSS = of('render', 0x5f6446);
+  m.flat(f, [at(u0, 0, -0.03), at(u1, 0, -0.03), at(u1, d, -0.03), at(u0, d, -0.03)], up.map((v) => -v), glass[1]);
+  for (let i = 0; i < n; i++) for (let j = 0; j < k; j++) { const c = seed + i * 7.3 + j * 3.1, a = u0 + ((u1 - u0) * i) / n, b = u0 + ((u1 - u0) * (i + 1)) / n, p = (d * j) / k, q = Math.min(d, (d * (j + 1)) / k + 0.02); m.flat(f, [at(a, p, 0), at(b, p, 0), at(b, q, 0.009), at(a, q, 0.009)], up, glass[Math.floor(chance(c) * glass.length)]); if (near && j < k - 1) m.flat(f, [at(a, q - 0.016, 0.0105), at(b, q - 0.016, 0.0105), at(b, q, 0.0105), at(a, q, 0.0105)], up, MOSS); }
+  for (let i = 0; i <= n; i++) { const u = u0 + ((u1 - u0) * i) / n; m.mesh.bar(f.at(...at(u, 0, 0.02)), f.at(...at(u, d, 0.02)), near ? 0.02 : 0.026, look, 4); }
+}
+
 // A slope of old corrugated sheets, no two of one shade, each row lapping the one below (the long shed by St Martin's phone box, P1709). rows: [o, y] places from the top to the foot, a row between each two; wide: a sheet's width; slips: { 'row,sheet': [how far it has slid down, how far its foot has swung along, its own colour if it has one] };
 // more: as in `corrugated` (pitch 0.146 and deep 0.05 are the big waves of asbestos). From further off a flat sheet each, then one slope.
 export function oldSheets(m, f, { u0, u1, rows, wide = 1.0, tones, slips = {}, seed = 1, lap = 0.09 }, more = {}) {

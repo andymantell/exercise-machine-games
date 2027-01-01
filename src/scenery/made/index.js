@@ -4,6 +4,8 @@ import { NAUTILUS } from './nautilus.js';
 import { LOBSTER_OYSTER } from './lobsteroyster.js';
 import { AGNES_NEW_HOUSES } from './agnesnewhouses.js';
 import { OLD_LANE } from './oldlane.js';
+import { LOWER_TOWN_FARM } from './lowertownfarm.js';
+import { GARABEARA } from './garabeara.js';
 import { PERIGLIS_COTTAGE } from './perigliscottage.js';
 import { BULBSHOP } from './bulbshop.js';
 import { COVEAN_COTTAGE } from './coveancottage.js';
@@ -490,6 +492,8 @@ export const MADE = {
   ...HUGH_HOUSE,
   ...VERONICA_LODGE,
   ...OLD_LANE,
+  ...LOWER_TOWN_FARM,
+  ...GARABEARA,
   ...PERIGLIS_COTTAGE,
   ...BULBSHOP,
   ...COVEAN_COTTAGE,

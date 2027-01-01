@@ -237,3 +237,10 @@ export function torSlab(m, f, outline, { o0, o1, thin = 0.18, lean = 0.2, round 
   for (let t = 0; t < tri.length; t += 3) { const g = face(...[0, 1, 2].map((j) => P[tri[t + j]])); for (const j of [0, 1, 2]) { const q = key(tri[t + j]), s = sum.get(q) ?? [0, 0, 0]; sum.set(q, s.map((v, d) => v + g[d])); } }
   P.forEach((_, i) => { const g = sum.get(key(i)) ?? [0, 1, 0], z = Math.hypot(...g) || 1, h = g.map((v) => v / z); N.push(h); K[i] = K[i].map((v) => v * (0.8 + 0.2 * h[1])); }); m.mesh.patch(P, N, K, UV, tri, LAYER.concrete);
 }
+
+const STANDING = { ...gloss(0x8fa3b4, 'varnish', 12), whole: true }, SODDEN = of('concrete', 0x5a5046);
+// Puddles standing in the ruts of an unmade lane (Garabeara, P1643): a dark wet rim with the water in it, level. places: [u, o, y, how long along u, how wide, turn]; water: how it looks with the sky in it. Not drawn from far off.
+export function puddles(m, f, places, { water = STANDING, wet = SODDEN, seed = 1 } = {}) {
+  if (m.level < 2) return; const n = m.level > 2 ? 22 : 9;
+  places.forEach(([u, o, y, l, w, turn = 0], k) => { const c = Math.cos(turn), s = Math.sin(turn), ring = (big, h) => Array.from({ length: n }, (_, i) => { const a = (i / n) * 6.2832, r = 1 + 0.13 * Math.sin(a * 2 + seed + k * 2.1) + 0.09 * Math.sin(a * 3 + k * 4.3) + 0.05 * Math.sin(a * 5 + k), x = Math.cos(a) * r * (l / 2 + big), z = Math.sin(a) * r * (w / 2 + big); return [u + c * x - s * z, o + s * x + c * z, h]; }); for (const [big, h, look] of [[0.05, y, { ...wet, whole: true }], [0, y + 0.012, water]]) { const p = ring(big, h); for (let i = 1; i < n - 1; i++) m.flat(f, [p[0], p[i], p[i + 1]], [0, 0, 1], look); } });
+}
