@@ -39,6 +39,9 @@ export const lineAt = (top) => (u) => { for (let i = 1; i < top.length; i++) if 
 // Is [u, o] inside a ring of such places?
 export const inside = (ring, u, o) => { let odd = false; for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) { const [a, p] = ring[i], [b, q] = ring[j]; if (p > o !== q > o && u < a + ((b - a) * (o - p)) / (q - p)) odd = !odd; } return odd; };
 
+// The height of the land from a table of it: us and os are its columns and rows, both rising, rows[j][i] the height at us[i], os[j]; in between it slopes evenly: landTable(us, os, rows)(u, o).
+export const landTable = (us, os, rows) => (u, o) => { const at = (list, v) => { let i = 0; while (i < list.length - 2 && v > list[i + 1]) i++; return [i, Math.min(1, Math.max(0, (v - list[i]) / (list[i + 1] - list[i])))]; }, [i, p] = at(us, u), [j, q] = at(os, o), row = (r) => r[i] + (r[i + 1] - r[i]) * p; return row(rows[j]) + (row(rows[j + 1]) - row(rows[j])) * q; };
+
 // A box whose edges are taken off by c close to, and a plain one from further off: const box = edged(0.008), then box(m, f, u0, u1, o0, o1, y0, y1, look).
 export const edged = (c) => (m, f, ...q) => (m.level > 2 ? block(m, f, ...q, { c, back: true }) : m.box(f, ...q, { under: true, back: true }));
 // A wall of one finish, for parts that are handed a way to make their walls.

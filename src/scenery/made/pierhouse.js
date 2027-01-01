@@ -1,7 +1,7 @@
 // Pier House annex, by the quay road in Hugh Town (OpenStreetMap 992434297): an old granite house end on to the road with a cement-rendered stack on its point, and a lower wing of two bays beside it under a
 // hipped roof, its far corner standing out past the roof as a rough buttress. Read from P1190 (the gable), P1528 (the wing and its far end), P1606 (along the wing) and P762 (from the water: the side to the
 // Mermaid's alley, two dormers over two rows of three windows); the four cameras solved together with the laser survey, within about 1.5 pixels.
-// Not in any photograph, so judged: the two back walls, left plain; what the downstairs windows in the alley are like below their heads (P762 shows only those).
+// The back, over the yard, from P1426: white paint, black windows, slate and sheet lean-tos, a second stack on the far gable. Not in any photograph, so judged: what the downstairs windows in the alley are like below their heads (P762 shows only those).
 // M runs along the gable from the alley's corner, W on along the wing, N along the alley with the road at its right-hand end; o is out, heights are metres over mean sea level.
 import { block, chance, gutter, pipe, ridge } from '../kit.js';
 import { blunt, hewn, oldwall } from '../hewn.js';
@@ -19,7 +19,7 @@ const END = 8.35, OUT = 9.0, BACK = -4.3, RIDGE = 10.17, HEAD = 8.7, RO = -2.03,
 const tones = (...l) => l.map(lin), WHITE = gloss(0xf1f2f0), GUTTER = gloss(0xe4e6e5), ALU = gloss(0x9a9da0, 'grey'), IRON = gloss(0x3b4044, 'black'), CEMENT = of('render', 0x7a766d), SKEW = of('concrete', 0x77726a), LINTEL = of('concrete', 0x66707f), SILL = of('concrete', 0x45484b), POT = of('concrete', 0x7d4136), GREYRIDGE = of('concrete', 0x6a675f), LEAD = of('concrete', 0x8b8c8b);
 // the gable: squarish stones, grey, buff and a few rusty, in courses; the wing: smaller, rounder, browner ones in broad pale pointing, no courses
 const GABLE = tones(0x8c8071, 0x827668, 0x968a79, 0x7a7167, 0x877a6b, 0x9b907f, 0x766e65, 0x8c7a67, 0x857058), WING = tones(0x7a7066, 0x6c655e, 0x83796d, 0x615c59, 0x766a60, 0x897f73, 0x69584f, 0x74706c), BLOCKS = tones(0x6f6a67, 0x77706a, 0x665e5b, 0x7c766f), DUSK = tones(0x6d665b, 0x625c53, 0x78705f, 0x585450), LIME = of('concrete', 0xa89a82), PALE = of('concrete', 0xafa28b);
-const OLDSLATE = { slate: [0x77705f, 0x80795f, 0x6e6959, 0x87806c], growth: [0x93814e, 0x9d8c55, 0x867747, 0xa69662], grown: lichen({ ridge: 0.5, all: 0.3, seed: 4 }), gauge: 0.17, wide: 0.25, thick: 0.018 }, DARK = { slate: [0x4e5157, 0x565a61, 0x484b51, 0x5e6167], growth: [0x7d7557, 0x887e5a, 0x6f6a55, 0x958a62], gauge: 0.18, wide: 0.27, thick: 0.014 };
+const OLDSLATE = { slate: [0x77705f, 0x80795f, 0x6e6959, 0x87806c], growth: [0x93814e, 0x9d8c55, 0x867747, 0xa69662], grown: lichen({ ridge: 0.5, all: 0.16, seed: 4 }), gauge: 0.17, wide: 0.25, thick: 0.018 }, DARK = { slate: [0x4e5157, 0x565a61, 0x484b51, 0x5e6167], growth: [0x7d7557, 0x887e5a, 0x6f6a55, 0x958a62], gauge: 0.18, wide: 0.27, thick: 0.014 };
 
 const sash = (u0, u1, y0, y1, more) => ({ u0, u1, y0, y1, style: { split: [], grid: [2, 2] }, make: 'sash', paint: WHITE, frame: 0.085, deep: 0.1, sill: false, ajar: false, ...more });
 const ALLEY = [[2.75, 3.65], [4.7, 5.55], [6.6, 7.5]];
@@ -35,9 +35,14 @@ function skew(m, [u0, y0], [u1, y1]) {
   }
 }
 
+const LIMED = of('render', 0xeceeeb), BLACKWOOD = gloss(0x1e2022, 'black');
+const black = (u0, u1, y0, y1, n) => ({ u0, u1, y0, y1, style: { split: [] , grid: [n, 1] }, make: 'sash', paint: BLACKWOOD, frame: 0.06, deep: 0.08, sill: false, ajar: false });
+// The stack on the far gable: cement, one red pot, a steel cowl (P1426).
+function farStack(m) { const a = 2.6, b = 3.3, p = -LONG + 0.02, q = p + 0.62; if (m.level < 0.5) { m.box(M, a, b, p, q, TOP - 0.7, 12.0, CEMENT, { back: true }); return; } box(m, M, a, b, p, q, TOP - 0.7, 11.95, CEMENT, 0.025); box(m, M, a - 0.05, b + 0.05, p - 0.05, q + 0.05, 11.95, 12.05, CEMENT, 0.015); if (m.level > 1) drumCowl(m, M, 2.95, p + 0.31, 12.03, POT); }
+
 // The stack: smooth cement down to a patch on the gable, a thin cap on a drip, one red pot and on it a steel cowl of two upright drums (P1190).
 function stack(m) {
-  const a = 2.72, b = 3.22, back = -0.64, y = 11.82, some = m.level > 0.5;
+  const a = 2.72, b = 3.22, back = -0.64, y = 12.15, some = m.level > 0.5;
   if (!some) { m.box(M, a, b, back, 0.02, TOP - 0.7, y + 0.1, CEMENT, { back: true }); return; }
   box(m, M, a, b, back, 0.025, TOP - 0.75, y, CEMENT, 0.025); m.flat(M, [[a - 0.03, 0.022, 9.63], [b + 0.05, 0.022, 9.66], [b + 0.02, 0.022, TOP], [a, 0.022, TOP]], [0, 1, 0], { ...CEMENT, color: CEMENT.color.map((c) => c * 0.86) });
   box(m, M, a - 0.055, b + 0.055, back - 0.055, 0.08, y, y + 0.075, of('concrete', 0x858069), 0.015); if (m.level < 2) { m.box(M, 2.86, 3.08, -0.42, -0.2, y, y + 0.5, POT, { back: true }); return; }
@@ -52,7 +57,8 @@ function house(m) {
   stone(m, N, { u0: B, u1: 0, y0: FOOT, top: [[B, EAVE], [0, EAVE]], holes }, DUSK, { high: [0.18, 0.34], long: [1.1, 2.5], slips: 0.2, joint: 0.022, cell: near ? 0.1 : undefined, seed: 9 });
   if (fine) for (const h of holes) { m.box(N, h.u0 - 0.08, h.u1 + 0.08, -0.05, 0.07, h.y0 - 0.08, h.y0, SILL, { under: true }); if (near) box(m, N, h.u0 - 0.18, h.u1 + 0.18, -0.08, 0.008, h.y1, h.y1 + 0.22, { ...SKEW, color: lin(0x756f64) }); }
   // the back: the gable, and the wall over the yard
-  m.wall(M.back(0, 0), { u0: -WIDE, u1: 0, o: LONG, y0: FOOT, top: line.map(([u, y]) => [-u, y]).reverse(), look: of('coursed', 0x7f786e) }); m.wall(S, { u0: 3.9, u1: LONG, y0: FOOT, top: [[3.9, EAVE], [LONG, EAVE]], look: of('coursed', 0x7f786e) });
+  stone(m, M.back(0, -LONG), { u0: -WIDE, u1: 0, y0: FOOT, top: line.map(([u, y]) => [-u, y]).reverse(), holes: [] }, GABLE, { mortar: PALE, high: [0.18, 0.34], long: [1.0, 2.3], slips: 0.2, joint: 0.022, cell: near ? 0.1 : undefined, seed: 13 }); m.wall(S, { u0: 3.9, u1: LONG, y0: FOOT, top: [[3.9, EAVE], [LONG, EAVE]], look: LIMED, holes: some ? [black(5.1, 5.6, 8.0, 8.5, 1), black(6.3, 6.9, 6.6, 7.45, 2), black(5.2, 5.7, 5.8, 6.7, 2)] : [] });
+  farStack(m); if (some) { const a = 6.0, b = 7.5, g = S.across(b, 0, 1); m.wall(S.across(a, 0, -1), { u0: 0, u1: 1.0, y0: FOOT, top: [[0, 5.6], [1.0, 5.6]], look: LIMED }); m.wall(g, { u0: -1.0, u1: 0, y0: FOOT, top: [[-1.0, 5.6], [0, 5.6]], look: LIMED }); m.wall(S, { u0: a, u1: b, o: 1.0, y0: FOOT, top: [[a, 5.6], [(a + b) / 2, 6.35], [b, 5.6]], look: LIMED }); for (const w of [-1, 1]) { const c = (a + b) / 2, h = S.across(c, 0, w); m.flat(h, [[-1.1, 0, 6.43], [1.1, 0, 6.43], [1.1, 0.87, 5.58], [-1.1, 0.87, 5.58]], [0, 0.7, 0.7], of('slate', 0x4e5157)); } } // the gabled porch in the yard
   // slates: tan with lichen to the south, where P1528 has the sun on them, dark toward the alley (P762)
   const over = 0.16, foot = EAVE - FALL * over + 0.03, e = 0.055; slated(m, N, { left: () => B - 0.06, right: () => e, top: [-MID, TOP], foot: [over, foot], ...DARK, grown: lichen({ ridge: 0.4, all: 0.1, long: LONG, seed: 7 }), seed: 21 });
   slated(m, S, { left: () => -e, right: () => LONG + 0.06, top: [MID - WIDE, TOP], foot: [over, foot], ...OLDSLATE, seed: 23 }); if (fine) ridge(m, N, B - 0.05, -0.7, -MID, TOP + 0.05, FALL, GREYRIDGE, { r: 0.1 });
@@ -74,7 +80,10 @@ function wing(m) {
   if (fine) blocks.forEach((w, i) => hewn(m, f, blunt(w.u0 + 0.012, w.u1 - 0.012, w.y0 + 0.01, w.y1 - 0.01, i + 2), { color: BLOCKS[i % 4] }, { seed: i + 3, out: 0.02, pale: 0.05, cell: near ? 0.07 : 0.3 }));
   const E = f.across(OUT, 0, 1); stone(m, E, { u0: 0, u1: 1.3, y0: FOOT, top: [[0, top(OUT)], [1.3, top(OUT)]], holes: [] }, GABLE, { ...how, seed: 6 });
   m.flat(f, [[END - 0.05, 0, HEAD], [OUT, 0, top(OUT)], [OUT, -1.3, top(OUT)], [END - 0.05, -1.3, HEAD]], [0.5, 0, 1], of('rubble', 0x7b746b)); // the head of the buttress, sloped off under the eaves
-  const Q = f.back(0, 0), R = f.across(END, 0, 1); m.wall(R, { u0: 0, u1: -BACK, y0: FOOT, top: [[0, HEAD], [-BACK, HEAD]], look: of('rubble', 0x7f786e) }); m.wall(Q, { u0: -END, u1: 0.3, o: -BACK, y0: FOOT, top: [[-END, HEAD], [0.3, HEAD]], look: of('coursed', 0x7f786e) });
+  const Q = f.back(0, 0), R = f.across(END, 0, 1); m.wall(R, { u0: 0, u1: -BACK, y0: FOOT, top: [[0, HEAD], [-BACK, HEAD]], look: of('rubble', 0x7f786e) }); m.wall(Q, { u0: -END, u1: 0.3, o: -BACK, y0: FOOT, top: [[-END, HEAD], [0.3, HEAD]], look: LIMED, holes: some ? [black(-2.55, -1.25, 7.4, 8.45, 2), black(-7.45, -6.2, 7.4, 8.45, 2), black(-2.75, -0.85, 4.9, 5.8, 4)] : [] });
+  if (some) { // the lean-to roofs below the upstairs windows, slate and then sheets; the black glazed door under them
+    for (const [a, b, look] of [[-6.0, 0.2, of('slate', 0x5e5d58)], [-9.0, -6.0, of('concrete', 0x3f4346)]]) { m.flat(Q, [[a, -BACK, 6.65], [b, -BACK, 6.65], [b, -BACK + 1.3, 5.95], [a, -BACK + 1.3, 5.95]], [0, 0.47, 0.88], look); m.flat(Q, [[a, -BACK, 6.58], [b, -BACK, 6.58], [b, -BACK + 1.3, 5.88], [a, -BACK + 1.3, 5.88]], [0, -0.47, -0.88], look); }
+    m.door(Q, -BACK + 0.02, { u0: -5.4, u1: -4.4, y0: FOOT, y1: 5.8, kind: 'glazed', look: BLACKWOOD, frame: BLACKWOOD, step: false }); if (fine) { m.mesh.bar(Q.at(-3.7, -BACK + 0.06, 8.5), Q.at(-3.7, -BACK + 0.06, 6.7), 0.036, GUTTER, 7); for (const a of [-5.95, -3.4]) m.box(Q, a, a + 0.1, -BACK + 1.15, -BACK + 1.25, FOOT, 5.9, GUTTER, { back: true }); } }
   if (fine) { for (const w of lintels) box(m, f, w.u0, w.u1, -0.1, 0.012, w.y0, w.y1, LINTEL, 0.012); for (const h of holes) box(m, f, h.u0 - 0.07, h.u1 + 0.07, -0.06, 0.07, h.y0 - 0.07, h.y0, SILL, 0.01); } else if (some) for (const w of lintels) m.flat(f, [[w.u0, 0.012, w.y0], [w.u1, 0.012, w.y0], [w.u1, 0.012, w.y1], [w.u0, 0.012, w.y1]], [0, 1, 0], LINTEL);
 
   // the roof: dies into the old one at its left in a valley, hipped at its right. Gold-brown by the valley, dark blue toward the hip (P1528)
