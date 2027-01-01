@@ -466,7 +466,7 @@ export function gabledBlock(m, f, { u0, u1, ridge: [om, ym], front, back, foot, 
     if (own) tile(a, b, [om, ym - 0.03], [e[0], e[1] - 0.03], seed + S.eave[0], F ? {} : slates?.back);
     if (cut) { const ends = [a, ...gaps.flat(), b]; for (let i = 0; i < ends.length; i += 2) { m.roof(f, { u0: ends[i], u1: ends[i + 1], mid: stop, ridge: y(stop) - T - own, front: plain, back: null, cover, eaves: far, gutter: !!spout, spout, tiles: null }); if (own) tile(ends[i], ends[i + 1], [stop, y(stop) - 0.03], [S.eave[0], S.eave[1] - 0.03], seed + i, { grown: () => 0.03 }); } }
     if (walls.right?.open) m.flat(f, [[a, om, ym - T - 0.1], [b, om, ym - T - 0.1], [b, S.eave[0], S.eave[1] - T - 0.1], [a, S.eave[0], S.eave[1] - T - 0.1]], [0, 0, -1], walls.right.look);
-    if (fascia) { const s = F ? 1 : -1, o = S.o + s * Math.max(0.03, Math.abs(S.eave[0] - S.o) - 0.05); m.box(f, a, b, Math.min(S.o, o), Math.max(S.o, o), y(o) - 0.21, y(o) - 0.07, fascia, { under: true, back: true }); }
+    if (fascia) { const s = F ? 1 : -1, o = S.o + s * Math.max(0.03, Math.abs(S.eave[0] - S.o) - 0.05); m.box(f, a, b, Math.min(S.o, o), Math.max(S.o, o), y(o) - 0.21, y(o) - (own ? T + own + 0.01 : 0.07), fascia, { under: true, back: true }); }
   }
   if (crest) { if (near) ridge(m, f, a, b, om, ym + 0.05, steep(front), crest, { r: 0.12, long: 0.42 }); else if (fine) m.box(f, a, b, om - 0.11, om + 0.11, ym - 0.02, ym + 0.07, crest); }
   if (walls.front) laidWall(m, f, { u0, u1, o: front.o, y0: walls.front.foot ?? foot, top: [[u0, low(front.o)], ...(gaps ?? []).flatMap(([p, q]) => [[p, low(front.o)], [p + 0.002, walls.front.sill], [q - 0.002, walls.front.sill], [q, low(front.o)]]), [u1, low(front.o)]] }, walls.front, 1, seed);

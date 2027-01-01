@@ -169,6 +169,27 @@ export function settPath(m, f, line, { size = [0.21, 0.125], seed = 1, looks = S
   }
 }
 
+const PAVIOURS = [0x77716d, 0x6f6965, 0x7f7a75, 0x67615e, 0x7c7065, 0x726f6e, 0x827b74, 0x6d645c].map((c) => of('concrete', c));
+// Small paving blocks laid in stretcher bond straight onto a deck or a road that is there already, its own colour showing in the joints (St Mary's Quay, P109, P228). tris: the surface as flat triangles of [x, y, z] in the world; f: u across the way, along each course, o along it;
+// within: [u0, u1, o0, o1], the stretch to be laid; size: [long, wide] of a block; lift: how far above the deck. Close to only: from further off the deck's colour does it.
+export function paviours(m, f, tris, { within: [A, B, C, D], size: [L, W] = [0.23, 0.115], gap = 0.012, lift = 0.012, looks = PAVIOURS, seed = 1 } = {}) {
+  if (m.level < 3) return;
+  const flat = tris.map((t) => t.map(([x, y, z]) => [(x - f.x) * f.t[0] + (z - f.z) * f.t[1], (x - f.x) * f.n[0] + (z - f.z) * f.n[1], y]));
+  for (const t of flat) {
+    const [a, b, c] = t, turn = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]), ring = turn > 0 ? [a, b, c] : [a, c, b], side = (i, u, o) => { const p = ring[i], q = ring[(i + 1) % 3]; return (q[0] - p[0]) * (o - p[1]) - (q[1] - p[1]) * (u - p[0]); }, d = Math.abs(turn), y = (u, o) => (ring[2][2] * side(0, u, o) + ring[0][2] * side(1, u, o) + ring[1][2] * side(2, u, o)) / d + lift;
+    const o0 = Math.max(C, Math.min(a[1], b[1], c[1])), o1 = Math.min(D, Math.max(a[1], b[1], c[1])); if (o1 <= o0 || d < 0.01) continue;
+    for (let j = Math.floor(o0 / W); j * W < o1; j++) {
+      const P = Math.max(j * W + gap / 2, C), Q = Math.min((j + 1) * W - gap / 2, D), xs = [P, Q].flatMap((o) => ring.flatMap((p, i) => { const q = ring[(i + 1) % 3]; return p[1] > o !== q[1] > o ? [p[0] + ((q[0] - p[0]) * (o - p[1])) / (q[1] - p[1])] : []; })).concat(ring.filter((p) => p[1] > P && p[1] < Q).map((p) => p[0])); if (xs.length < 2 || Q <= P) continue;
+      const u0 = Math.max(A, Math.min(...xs)), u1 = Math.min(B, Math.max(...xs)), shift = (j % 2 ? 0.5 : 0) * L;
+      for (let k = Math.floor((u0 - shift) / L); k * L + shift < u1; k++) {
+        let p = [[Math.max(A, k * L + shift + gap / 2), P], [Math.min(B, (k + 1) * L + shift - gap / 2), P], [Math.min(B, (k + 1) * L + shift - gap / 2), Q], [Math.max(A, k * L + shift + gap / 2), Q]]; if (p[1][0] <= p[0][0]) continue;
+        if (p.some(([u, o]) => side(0, u, o) < 0 || side(1, u, o) < 0 || side(2, u, o) < 0)) for (let i = 0; i < 3 && p.length > 2; i++) p = p.flatMap((v, n) => { const w = p[(n + 1) % p.length], s = side(i, ...v), r = side(i, ...w), out = s >= 0 ? [v] : []; if (s >= 0 !== r >= 0) out.push([v[0] + ((w[0] - v[0]) * s) / (s - r), v[1] + ((w[1] - v[1]) * s) / (s - r)]); return out; });
+        if (p.length < 3) continue; const look = looks[Math.floor(chance(seed + j * 7.31 + k * 3.17) * looks.length)], tone = 0.92 + 0.16 * chance(seed + j * 2.7 + k * 9.1); m.flat(f, p.map(([u, o]) => [u, o, y(u, o)]), [0, 0, 1], { ...look, color: look.color.map((v) => v * tone) });
+      }
+    }
+  }
+}
+
 const DECKING = [0x8f857a, 0x847a70, 0x999085, 0x7b7268], UNDERDECK = of('boards', 0x3a3530);
 // Decking inside a ring of [u, o] that turns no corner inwards along o: boards gone grey laid along u, a dark gap between each and the next, its edge `deep` high (P1327).
 export function deck(m, f, ring, y, { wide = 0.14, deep = 0.22, tones = DECKING, seed = 1 } = {}) {
