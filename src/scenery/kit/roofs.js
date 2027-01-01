@@ -799,3 +799,11 @@ export function steppedRoof(m, f, { u0, u1, front: [of0, yf], step: [os, ys], ba
   m.flat(f, [[l, F, ys - 0.15], [r, F, ys - 0.15], [r, F, ys], [l, F, ys]], [0, 1, 0], whole(rim)); m.flat(f, [[l, B, yB - 0.16], [r, B, yB - 0.16], [r, B, yB], [l, B, yB]], [0, -1, 0], whole(board)); if (some) { m.flat(f, [[l, F, ys - 0.15], [r, F, ys - 0.15], [r, os, ys - 0.12], [l, os, ys - 0.12]], [0, 0, -1], rim); m.flat(f, [[l, B, yB - 0.16], [r, B, yB - 0.16], [r, ob, yb - 0.16], [l, ob, yb - 0.16]], [0, 0, -1], board); }
   ends.forEach((look, i) => { if (!look) return; const s = i ? 1 : -1, u = i ? r : l, line = [[of0 + eave, yf + 0.03], [os, yf + 0.03]]; for (const [[a, p], [b, q]] of [line, [[F, ys + 0.03], [B, yB + 0.03]]]) { bargeBoard(m, f, [u, a, p], [u, b, q], [s, 0, 0], whole(look), 0.22); m.flat(f, [[u, a, p + 0.02], [u, b, q + 0.02], [u - s * 0.1, b, q + 0.02], [u - s * 0.1, a, p + 0.02]], [0, 0, 1], look); } });
 }
+
+const SUNPIPE_STEEL = gloss(0xb4babd, 'grey', 170);
+// A sun pipe let into a slope of slates: a collar of lead and a steel dome over it (Rowesfield, seen from behind). y: the slates' height at u, o; slope: how steep they are, rise over run; way: -1 where they fall towards less o.
+export function sunPipe(m, f, u, o, y, { r = 0.22, slope = 0.7, way = 1, look = SUNPIPE_STEEL, lead = of('concrete', 0x7d8286) } = {}) {
+  if (m.level < 2) return; const [x, , z] = f.at(u, o, 0), sides = m.level > 2 ? 22 : 8, a = 1.2 * r, at = (d) => y - way * slope * d + 0.045;
+  m.flat(f, [[u - a, o - a, at(-a)], [u + a, o - a, at(-a)], [u + a, o + a, at(a)], [u - a, o + a, at(a)]], [0, way * slope, 1], lead);
+  m.mesh.lathe({ x, z, sides, rings: [[r, y - slope * r], [r, y + 0.1], [r * 1.07, y + 0.1], [r * 1.05, y + 0.16], [r * 0.86, y + 0.25], [r * 0.5, y + 0.31], [0.001, y + 0.33]], ...look });
+}
