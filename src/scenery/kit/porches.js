@@ -1,11 +1,12 @@
 // What is built on to a house: porches, hoods, balconies, garden rooms, flat-roofed rooms, and sheds.
 import { fitted, oldwall, blunt, hewn } from '../hewn.js';
-import { block, chance, glazing, gutter, HALL, PAINTS, ridge, rolltiles, shiplap, timber, corrugated } from '../kit.js';
+import { block, chance, corrugated, glazing, gutter, HALL, PAINTS, ridge, rolltiles, shiplap, timber } from '../kit.js';
 import { Frame, lin, LOOK } from '../parts.js';
 import { granite, lichen, POINTING, slated, pantiles } from '../recipes.js';
 import { LAYER } from '../textures.js';
 import { gloss, of, outward as side, between, hexes as tones, tint, xz, turnedAt } from './basics.js';
 import { tubChair } from './furniture.js';
+import { leafMound } from './planting.js';
 import { sideWall as flank, post, GREY_RUBBLE as STONES, hungSlates, rubbleFace, uprightBoards, laidWall } from './walls.js';
 import { oakLight as oak, roundArch } from './windows.js';
 import { outSlope, slatePitch, crossSlope, gableCopings, mouldedKneelers } from './roofs.js';
@@ -574,6 +575,25 @@ export function fruitCage(m, f, { u0, u1, o0, o1, land, top, bays = 8, rows = 4,
     if (near) for (let u = u0 + 0.08; u < u1; u += pitch) strip([[u - w / 2, O(i), top], [u + w / 2, O(i), top]], [[u - w / 2, O(i + 1), top - 0.02], [u + w / 2, O(i + 1), top - 0.02]], shade(i + u)); }
   if (!sides) return; for (const [fixed, along] of [[o0, 'u'], [o1, 'u'], [u0, 'o'], [u1, 'o']]) { const [a, b] = along === 'u' ? [u0, u1] : [o0, o1], P = (t, y) => (along === 'u' ? [t, fixed, y] : [fixed, t, y]), g = (t) => (along === 'u' ? land(t, fixed) : land(fixed, t)) + 0.05, N = along === 'u' ? [0, 1, 0] : [1, 0, 0], n = Math.max(1, Math.round((b - a) / pitch));
     for (let k = 0; k < n; k++) { const t = a + ((b - a) * (k + 0.5)) / n, ring = [P(t - w / 2, g(t)), P(t + w / 2, g(t)), P(t + w / 2, top), P(t - w / 2, top)]; for (const s of [1, -1]) m.flat(f, ring, N.map((v) => v * s), shade(k * 1.7 + fixed)); } }
+}
+
+const POLYTHENE = gloss(0xeef1f3, 'white', 150), POLY_TIMBER = of('boards', 0x8d8271), POLY_STEEL = gloss(0xa9adae, 'grey'), POLY_EARTH = of('render', 0x4a4032);
+// A polytunnel of milky white polythene over steel hoops (the flower farm on Bryher, P94), along u from u0 to u1, half wide to either side of o; y: the ground, one height or [at u0, at u1] where it runs downhill; high: over the ground; hoops: how many, the film sinking a little between each two. ends: [at u0, at u1], 'open' for a wide doorway in a timber frame, looked into, or 'shut' for one with its door closed; door: [its half width, its height]; film: the polythene; beds: rows of plants inside behind an open end, as leaf colours in hex.
+export function polytunnel(m, f, { u0, u1, o, half = 2.5, y, high = 2.5, hoops, ends = ['open', 'shut'], door: [dw, dh] = [half * 0.46, high * 0.78], film = POLYTHENE, wood = POLY_TIMBER, steel = POLY_STEEL, beds = [0x53683a, 0x617544], seed = 1 }) {
+  const near = m.level > 2, fine = m.level > 1, [ya, yb] = Array.isArray(y) ? y : [y, y], g = (u) => ya + ((yb - ya) * (u - u0)) / (u1 - u0), n = near ? 16 : fine ? 10 : 6, bays = Math.max(1, fine ? (hoops ?? Math.round((u1 - u0) / 1.8) + 1) - 1 : 1), arch = (p) => high * Math.max(0, 1 - ((p - o) / half) ** 2) ** 0.4;
+  const P = Array.from({ length: n + 1 }, (_, i) => { const t = (Math.PI * i) / n; return [o + half * Math.cos(t), high * Math.sin(t) ** 0.8]; }), at = (i) => u0 + ((u1 - u0) * i) / bays, shade = (look, v) => ({ ...look, color: look.color.map((q) => q * v) }), within = shade(film, 0.62);
+  for (let i = 0; i < bays; i++) { const a = at(i), b = at(i + 1), c = (a + b) / 2, dip = near ? 0.982 : 1, D = ([p, h]) => [o + (p - o) * dip, h * dip];
+    for (let j = 1; j <= n; j++) { const [A, B] = [P[j - 1], P[j]], l = Math.hypot(A[0] - B[0], B[1] - A[1]), N = [0, (B[1] - A[1]) / l, (A[0] - B[0]) / l], look = shade(film, 0.95 + 0.06 * chance(seed + i * 5.1)); for (const [p, q, e, h] of near ? [[a, c, 0, 1], [c, b, 1, 0]] : [[a, b, 0, 0]]) { const X = (w, x) => (x ? D(P[w]) : P[w]), V = (u, [v, t]) => [u, v, g(u) + t], C = [V(p, X(j - 1, e)), V(q, X(j - 1, h)), V(q, X(j, h)), V(p, X(j, e))]; m.flat(f, C, N, look); if (fine && ends.includes('open')) m.flat(f, C.map(([u, v, t]) => [u, o + (v - o) * 0.985, t - 0.02]), N.map((v) => -v), within); } } }
+  for (const [k, u, s] of [[0, u0, -1], [1, u1, 1]]) { const Y = g(u), open = ends[k] === 'open', ring = (test) => P.filter(([p]) => test(p)).map(([p, h]) => [u, p, Y + h]), skin = (C) => { if (C.length < 3) return; m.flat(f, C, [s, 0, 0], film); if (fine) m.flat(f, C.map(([v, p, h]) => [v - s * 0.03, p, h]), [-s, 0, 0], within); };
+    if (!fine) { m.flat(f, P.map(([p, h]) => [u, p, Y + h]), [s, 0, 0], film); if (open) m.flat(f, [[u + s * 0.03, o - dw, Y], [u + s * 0.03, o + dw, Y], [u + s * 0.03, o + dw, Y + dh], [u + s * 0.03, o - dw, Y + dh]], [s, 0, 0], POLY_EARTH); continue; }
+    skin([[u, o + dw, Y], ...ring((p) => p > o + dw + 0.02), [u, o + dw, Y + arch(o + dw)]]); skin([[u, o - dw, Y + arch(o - dw)], ...ring((p) => p < o - dw - 0.02), [u, o - dw, Y]]); skin([[u, o + dw, Y + dh], [u, o + dw, Y + arch(o + dw)], ...ring((p) => Math.abs(p - o) < dw - 0.02), [u, o - dw, Y + arch(o - dw)], [u, o - dw, Y + dh]]);
+    const stud = (p, q, h0, h1, t = 0.05) => m.box(f, u - t, u + t, p, q, Y + h0, Y + h1, wood, { back: true, under: true }); for (const w of [-1, 1]) { stud(o + w * dw - 0.045, o + w * dw + 0.045, -0.1, arch(o + dw) - 0.02); } stud(o - dw, o + dw, dh - 0.045, dh + 0.045); for (const w of [-1, 1]) { const a = o + w * dw, b = o + w * half * 0.97; stud(Math.min(a, b), Math.max(a, b), 0.02, 0.16, 0.035); }
+    if (!open) { const mid = Y + dh * 0.45; for (const w of [-1, 1]) { const p = o + (w < 0 ? -dw + 0.05 : 0.015), q = o + (w < 0 ? -0.015 : dw - 0.05), v = u + s * 0.02; m.flat(f, [[v, p, Y + 0.05], [v, q, Y + 0.05], [v, q, Y + dh - 0.05], [v, p, Y + dh - 0.05]], [s, 0, 0], film); m.flat(f, [[v - s * 0.05, p, Y + 0.05], [v - s * 0.05, q, Y + 0.05], [v - s * 0.05, q, Y + dh - 0.05], [v - s * 0.05, p, Y + dh - 0.05]], [-s, 0, 0], within); for (const [a, b, c, d] of [[p, q, Y + 0.05, Y + 0.13], [p, q, Y + dh - 0.13, Y + dh - 0.05], [p, q, mid - 0.04, mid + 0.04], [p, p + 0.07, Y + 0.05, Y + dh - 0.05], [q - 0.07, q, Y + 0.05, Y + dh - 0.05]]) m.box(f, v - 0.025, v + 0.025, a, b, c, d, wood, { back: true, under: true }); } } }
+  if (!fine) return; // below: the hoops, the board along each foot, and what is seen through an open end
+  for (let i = 0; i <= bays; i++) { const u = at(i), end = i === 0 || i === bays; if (!near && !end) continue; for (let j = 1; j <= n; j++) m.mesh.bar(f.at(u, P[j - 1][0], g(u) + P[j - 1][1] + (end ? 0.012 : -0.012)), f.at(u, P[j][0], g(u) + P[j][1] + (end ? 0.012 : -0.012)), end ? 0.03 : 0.022, end ? shade(film, 0.9) : steel, 4); }
+  for (const w of [-1, 1]) { const p = o + w * half; for (let i = 0; i < bays; i++) m.flat(f, [[at(i), p + w * 0.03, g(at(i)) - 0.15], [at(i + 1), p + w * 0.03, g(at(i + 1)) - 0.15], [at(i + 1), p + w * 0.03, g(at(i + 1)) + 0.14], [at(i), p + w * 0.03, g(at(i)) + 0.14]], [0, w, 0], wood); }
+  m.flat(f, [[u0, o - half, ya + 0.05], [u1, o - half, yb + 0.05], [u1, o + half, yb + 0.05], [u0, o + half, ya + 0.05]], [0, 0, 1], POLY_EARTH);
+  if (near && beds.length && ends.includes('open')) for (const w of [-1, 1]) for (let u = u0 + 0.9, i = 0; u < u1 - 0.8; u += 0.95, i++) { const q = f.at(u, o + w * half * 0.5, g(u)); leafMound(m, [q[0], q[2], q[1]], half * 0.2, 0.5 + 0.35 * chance(seed + i * 2.3 + w), { many: 90, looks: beds.map((h) => of('render', h)), seed: Math.round(seed * 31 + i * 7 + w + 2) }); }
 }
 
 // Rows of low garden frames laid side by side on a slope, white glass in white bars, here and there a light without its glass (Tresco Abbey, P89). from, to: [o, y] of the upper and lower edge; rows: lights down the slope; wide: how wide one is; bare: places [a, b] in u where most have lost their whitewash.
