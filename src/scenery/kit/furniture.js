@@ -46,8 +46,8 @@ export function barbecue(m, f, u, o, y) { const [x, , z] = f.at(u, o, 0), K = of
 
 const PALE_CANVAS = of('render', 0xeeebe2);
 // A square parasol of pale canvas, up: eight sides, a skirt round its edge, on a wooden pole.
-export function sunshade(m, f, u, o, y, { top = 2.5, r = 1.6, turn = 0.2 } = {}) {
-  const n = 8, rim = (i, k, h) => [u + r * k * Math.cos(turn + (i * 2 * Math.PI) / n), o + r * k * Math.sin(turn + (i * 2 * Math.PI) / n), y + h], tone = (v) => ({ ...PALE_CANVAS, color: PALE_CANVAS.color.map((c) => c * v) });
+export function sunshade(m, f, u, o, y, { top = 2.5, r = 1.6, turn = 0.2, canvas = PALE_CANVAS } = {}) { // canvas: its cloth, if not pale
+  const n = 8, rim = (i, k, h) => [u + r * k * Math.cos(turn + (i * 2 * Math.PI) / n), o + r * k * Math.sin(turn + (i * 2 * Math.PI) / n), y + h], tone = (v) => ({ ...canvas, color: canvas.color.map((c) => c * v) });
   for (let i = 0; i < n; i++) { const c = Math.cos(turn + ((i + 0.5) * 2 * Math.PI) / n), s = Math.sin(turn + ((i + 0.5) * 2 * Math.PI) / n); m.flat(f, [rim(i, 1, top - 0.52), rim(i + 1, 1, top - 0.52), [u, o, y + top]], [c, s, 2], tone(1)); m.flat(f, [rim(i, 0.99, top - 0.53), rim(i + 1, 0.99, top - 0.53), [u, o, y + top - 0.03]], [0, 0, -1], tone(0.8)); if (m.level < 2) continue; m.flat(f, [rim(i, 1, top - 0.52), rim(i + 1, 1, top - 0.52), rim(i + 1, 1.01, top - 0.68), rim(i, 1.01, top - 0.68)], [c, s, 0], tone(0.94)); }
   if (m.level > 1) { m.mesh.bar(f.at(u, o, y), f.at(u, o, y + top + 0.06), 0.025, timber(f, 0x8a6a48, 'y'), 6); m.mesh.lathe({ x: f.at(u, o, 0)[0], z: f.at(u, o, 0)[2], sides: 10, rings: [[0.24, y], [0.24, y + 0.07], [0.05, y + 0.1]], ...of('concrete', 0x6d6963) }); }
 }
@@ -464,4 +464,15 @@ export function ovalTrestle(m, f, u, o, y, { long = 0.68, wide = 0.48, high = 0.
   for (let i = 0; i < k; i++) { const p = -wide + (2 * wide * (i + 0.06)) / k, q = -wide + (2 * wide * (i + 0.94)) / k, half = long * Math.sqrt(Math.max(0.06, 1 - ((p + q) / 2 / wide) ** 2)); m.box(f, u - half, u + half, o + p, o + q, h - 0.028, h, wood(i), { back: true, under: true }); }
   const n = near ? 28 : 12, on = (i, r, t) => { const a = (i * 6.2832) / n; return [u + r * long * Math.cos(a), o + r * wide * Math.sin(a), t]; }; for (let i = 0; i < n; i++) { const a = ((i + 0.5) * 6.2832) / n; m.flat(f, [on(i, 1.02, h - 0.055), on(i + 1, 1.02, h - 0.055), on(i + 1, 1.02, h + 0.004), on(i, 1.02, h + 0.004)], [Math.cos(a), Math.sin(a), 0], wood(1)); m.flat(f, [on(i, 1.02, h + 0.004), on(i + 1, 1.02, h + 0.004), on(i + 1, 0.9, h + 0.004), on(i, 0.9, h + 0.004)], [0, 0, 1], wood(0)); }
   for (const s of [-1, 1]) { for (const t of [-1, 1]) for (const g of [-0.035, 0.035]) bar([u + s * long * 0.35 + g, o + t * 0.12, h - 0.04], [u + s * long * 0.62 + g, o + t * 0.34, y - 0.05], 0.032, wood(2)); bar([u + s * long * 0.5, o - 0.24, y + 0.3], [u + s * long * 0.5, o + 0.24, y + 0.3], 0.025, wood(1)); } bar([u - long * 0.5, o, y + 0.3], [u + long * 0.5, o, y + 0.3], 0.025, wood(0));
+}
+
+const SUNWORN = [0xa98f78, 0x9c826b, 0xb59c86, 0x8f7661];
+// An Adirondack chair of sun-worn boards: a fan of slats for its back, broad flat arms, a seat that falls to the rear (P1327). turn: round from the way the frame looks; hexes: its boards.
+export function adirondack(m, f, u, o, y, turn = 0, tones = SUNWORN) {
+  if (m.level < 2) return; const [x, , z] = f.at(u, o, 0), c = Math.cos(turn), s = Math.sin(turn), g = new Frame(x, z, f.t[0] * c - f.n[0] * s, f.t[1] * c - f.n[1] * s), W = (i, way = 'y') => timber(g, tones[i % tones.length], way, u + i * 0.3);
+  const slab = (a, b, w, t, look) => { const [p, q, h] = a, [v, r, k] = b, l = Math.hypot(r - q, k - h), n = [0, -(k - h) / l, (r - q) / l], P = (e, j, d) => [(j ? v : p) + e, (j ? r : q) + n[1] * d, (j ? k : h) + n[2] * d]; for (const d of [0, -t]) m.flat(g, [P(-w, 0, d), P(w, 0, d), P(w, 1, d), P(-w, 1, d)], d ? n.map((e) => -e) : n, look); for (const e of [-w, w]) m.flat(g, [P(e, 0, 0), P(e, 1, 0), P(e, 1, -t), P(e, 0, -t)], [Math.sign(e), 0, 0], look); };
+  for (let i = 0; i < 6; i++) { const t = i / 6; m.box(g, -0.27, 0.27, 0.38 - t * 0.62, 0.38 - t * 0.62 + 0.088, y + 0.345 - t * 0.12, y + 0.367 - t * 0.12, W(i, 'u'), { under: true, back: true }); } // the seat, its front board the highest
+  for (let i = 0; i < 7; i++) { const e = i - 3; slab([e * 0.07, -0.16, y + 0.24], [e * 0.088, -0.5, y + 1.0 - e * e * 0.014], 0.034, 0.02, W(i + 1)); } // the back's fan, its top round
+  for (const k of [-1, 1]) { m.box(g, k * 0.37 - 0.07, k * 0.37 + 0.07, -0.42, 0.42, y + 0.53, y + 0.553, W(k + 2, 'o'), { under: true, back: true }); m.box(g, k * 0.33 - 0.013, k * 0.33 + 0.013, 0.3, 0.4, y, y + 0.53, W(k + 3), { back: true }); slab([k * 0.3, 0.38, y + 0.34], [k * 0.3, -0.52, y + 0.03], 0.013, 0.12, W(k + 4, 'o')); m.box(g, k * 0.33 - 0.013, k * 0.33 + 0.013, -0.4, -0.3, y + 0.1, y + 0.53, W(k + 5), { back: true }); }
+  m.box(g, -0.4, 0.4, -0.42, -0.38, y + 0.49, y + 0.53, W(3, 'u'), { under: true, back: true });
 }

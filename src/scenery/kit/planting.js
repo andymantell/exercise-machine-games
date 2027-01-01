@@ -159,10 +159,10 @@ export function flowerPlumes(m, [x, y, z], r, plumes, sprigs, seed) {
 // A cabbage palm with its tan flower heads (P1229): a grey trunk that forks, a great shock of leaves on each arm. heads: [along, out, height, size]; plumes: the same.
 const BARK_PLUMEDPALM = of('rubble', 0x8f8577);
 // A cabbage palm forking at `fork` of its height, its heads at [a, b, height, size] from its foot, and tan plumes of flowers.
-export function plumedPalm(m, f, u, o, y, heads, plumes = [], fork = 0.55) {
+export function plumedPalm(m, f, u, o, y, heads, plumes = [], fork = 0.55, { crown = 'darkcrown', thick = 0.13 } = {}) { // crown: which head of leaves; thick: half the trunk's width
   const at = (a, b, h) => { const [x, , z] = f.at(u + a, o + b, 0); return [x, h, z]; }, n = m.level > 2 ? 10 : m.level > 1 ? 7 : 3, mid = y + (Math.min(...heads.map((h) => h[2])) - y) * fork;
-  m.mesh.bar(at(0, 0, y - 0.2), at(0.05, 0, mid), 0.13, BARK_PLUMEDPALM, n); for (const [a, b, h] of heads) m.mesh.bar(at(0.05, 0, mid - 0.06), at(a, b, h), 0.085, BARK_PLUMEDPALM, n);
-  const rows = (kind, l) => l.map(([a, b, h, size], i) => { const [x, , z] = at(a, b, 0); return [kind, x, z, h, size * (kind === 'tanplume' ? 1.3 : 1.12), i * 1.7]; }); plant(m.mesh, rows('darkcrown', heads), m.level); if (m.level > 1) plant(m.mesh, rows('tanplume', plumes), m.level);
+  m.mesh.bar(at(0, 0, y - 0.2), at(0.05, 0, mid), thick, BARK_PLUMEDPALM, n); for (const [a, b, h] of heads) m.mesh.bar(at(0.05, 0, mid - 0.06), at(a, b, h), thick * 0.65, BARK_PLUMEDPALM, n);
+  const rows = (kind, l) => l.map(([a, b, h, size], i) => { const [x, , z] = at(a, b, 0); return [kind, x, z, h, size * (kind === 'tanplume' ? 1.3 : 1.12), i * 1.7]; }); plant(m.mesh, rows(crown, heads), m.level); if (m.level > 1) plant(m.mesh, rows('tanplume', plumes), m.level);
 }
 
 const GREY = of('boards', 0x8a7f6f);

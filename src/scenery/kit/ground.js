@@ -1,5 +1,5 @@
 // What is underfoot: paving, flags, brick.
-import { chance, block } from '../kit.js';
+import { block, chance, timber } from '../kit.js';
 import { Frame, lin } from '../parts.js';
 import { LAYER } from '../textures.js';
 import { edged, inside, of } from './basics.js';
@@ -114,4 +114,13 @@ export function settPath(m, f, line, { size = [0.21, 0.125], seed = 1, looks = S
     for (let j = 0; j < n; j++) { const t = (j + 0.5) / n, l = mid(a0, a1, t), r = mid(b0, b1, t), o = mid(o0, o1, t), y = mid(y0, y1, t), h = size[1] / 2 - 0.007; for (let u = l - size[0] * (j % 2 ? 0.5 : 0) - 0.05 * chance(seed + j), k = 0; u < r; k++) { const w = size[0] * (0.75 + 0.5 * chance(seed + j * 7.3 + k * 2.9)), p = Math.max(l, u) + 0.007, q = Math.min(r, u + w) - 0.007, v = 0.85 + 0.3 * chance(seed + j * 3.1 + k * 5.7), c = looks[Math.floor(chance(seed + j * 5.9 + k * 3.7) * looks.length)], up = 0.006 * chance(j + k * 9), e = 0.012, look = { ...c, color: c.color.map((x) => x * v) }; u += w; if (q - p < 0.03) continue;
       const T = [[p + e, o - h + e], [q - e, o - h + e], [q - e, o + h - e], [p + e, o + h - e]], B = [[p, o - h], [q, o - h], [q, o + h], [p, o + h]]; m.flat(f, T.map(([x, z]) => [x, z, y + up]), [0, 0, 1], look); for (let s = 0; s < 4; s++) { const z = (s + 1) % 4; m.flat(f, [[...B[s], y - 0.012], [...B[z], y - 0.012], [...T[z], y + up], [...T[s], y + up]], [[0, -1], [1, 0], [0, 1], [-1, 0]][s].concat(0.7), { ...look, color: look.color.map((x) => x * 0.8) }); } } }
   }
+}
+
+const DECKING = [0x8f857a, 0x847a70, 0x999085, 0x7b7268], UNDERDECK = of('boards', 0x3a3530);
+// Decking inside a ring of [u, o] that turns no corner inwards along o: boards gone grey laid along u, a dark gap between each and the next, its edge `deep` high (P1327).
+export function deck(m, f, ring, y, { wide = 0.14, deep = 0.22, tones = DECKING, seed = 1 } = {}) {
+  const os = ring.map((p) => p[1]), O0 = Math.min(...os), O1 = Math.max(...os), n = Math.round((O1 - O0) / wide), d = (O1 - O0) / n, near = m.level > 2, B = of('boards', tones[0]); flatRing(m, f, ring, near ? y - 0.02 : y, near ? UNDERDECK : B);
+  const span = (o) => { const x = []; for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) { const [a, p] = ring[i], [b, q] = ring[j]; if (p > o !== q > o) x.push(a + ((b - a) * (o - p)) / (q - p)); } return x.sort((a, b) => a - b); };
+  if (near) for (let i = 0; i < n; i++) { const a = O0 + i * d + 0.004, b = a + d - 0.008, p = span(a + 1e-4), q = span(b - 1e-4); if (p.length > 1 && q.length > 1) m.flat(f, [[p[0], a, y], [p[1], a, y], [q[1], b, y], [q[0], b, y]], [0, 0, 1], timber(f, tones[Math.floor(chance(seed + i * 3.1) * tones.length)], 'u', i * 0.37)); }
+  for (let i = 0; i < ring.length; i++) { const [a, p] = ring[i], [b, q] = ring[(i + 1) % ring.length], r = [[a, p, y - deep], [b, q, y - deep], [b, q, y], [a, p, y]]; m.flat(f, r, [q - p, a - b, 0], B); m.flat(f, r, [p - q, b - a, 0], B); }
 }
