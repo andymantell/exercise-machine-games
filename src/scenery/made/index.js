@@ -38,6 +38,9 @@ import { SANDY_LANE } from './sandylane.js';
 import { GREENSIDE_HOUSE } from './greenside.js';
 import { BEACH_COTTAGE } from './beachcottage.js';
 import { BAY_VIEW } from './bayview.js';
+import { VALHALLA } from './valhalla.js';
+import { ABBEY_COURT } from './abbeygardencourt.js';
+import { ABBEY_GLASSHOUSES } from './abbeyglasshouses.js';
 import { ISLAND_OFFICE } from './islandoffice.js';
 import { ABBEY_FARM } from './abbeyfarm.js';
 import { ABBEY_ROW } from './abbeyrow.js';
@@ -563,6 +566,9 @@ export const MADE = {
   ...THE_WHITE_HOUSE,
   ...GREY_ABOVE,
   ...ISLAND_OFFICE,
+  ...VALHALLA,
+  ...ABBEY_COURT,
+  ...ABBEY_GLASSHOUSES,
   ...AIRPORT,
   ...AIRPORTFIRE,
   ...HILLFOOT,
