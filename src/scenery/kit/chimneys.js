@@ -1,6 +1,7 @@
 // Chimneys: shafts, pots and cowls.
+import { stump } from '../hewn.js';
 import { block, chance } from '../kit.js';
-import { gloss, of } from './basics.js';
+import { gloss, hexes, of } from './basics.js';
 
 // A clay pot, a little wider at its foot and head, `high` tall.
 export const chimneyPot = (m, f, u, o, y, high, look, r = 0.12) => { const [x, , z] = f.at(u, o, 0); if (m.level > 1) m.mesh.lathe({ x, z, sides: m.level > 2 ? 14 : 7, rings: [[r * 1.12, y - 0.02], [r * 1.05, y + 0.05], [r * 0.9, y + high * 0.82], [r * 1.12, y + high * 0.86], [r * 1.12, y + high], [r * 0.75, y + high], [r * 0.7, y + high - 0.12], [0.001, y + high - 0.12]], ...look }); else if (m.level > 0.5) m.box(f, u - r, u + r, o - r, o + r, y, y + high, look, { back: true }); };
@@ -41,3 +42,11 @@ export function cementStack(m, f, u0, u1, o0, o1, { foot, band, top, look, inn =
   const B = (g, y0, y1, l = look, way) => block(m, f, u0 - g, u1 + g, o0 - g, o1 + g, y0, y1, l, { c: 0.02, back: true, ...(way && { way }) }); B(0, foot, band); if (m.level > 1) B(0.045, band, band + 0.05); B(0, band + 0.05, top);
   const cu = (u0 + u1) / 2, co = (o0 + o1) / 2; B(0, top, top + rise, look, ([u, o, y]) => { const t = 1 - (inn * 2 * (y - top)) / rise / 0.6; return [cu + (u - cu) * t, co + (o - co) * Math.min(1, t + 0.15), y]; });
 }
+
+const WEATHERED = hexes([0x8a8068, 0x7c7462, 0x968b74, 0x716a5d]);
+const WEATHERED_FAR = of('concrete', 0x857c68);
+// An old stone stack worn to a rounded block, lichen on it; courses: heights of its joints over y0. Two, one on the other, make a stack that steps in.
+export const oldStack = (m, f, [u0, u1, o0, o1, y0, y1], { far = WEATHERED_FAR, ...more } = {}) => (m.level > 1 ? stump(m, f, { u0, u1, o0, o1, y0, y1 }, { tones: WEATHERED, moss: 0.15, pale: 0.5, ragged: 0.02, ...more }) : m.box(f, u0, u1, o0, o1, y0, y1, far, { back: true }));
+
+// A pot or cowl of any outline, turned: rings are [[how wide from its middle, height], ...] from the foot up.
+export const turnedPot = (m, f, u, o, rings, look) => { if (m.level < 0.5) return; const [x, , z] = f.at(u, o, 0); m.mesh.lathe({ x, z, sides: m.level > 2 ? 18 : 8, rings, ...look }); };
