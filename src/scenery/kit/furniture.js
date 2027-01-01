@@ -1,7 +1,7 @@
 // What stands in a garden or on a terrace: chairs, tables, parasols, barbecues, pots. Most of it stands at u, o of a frame, at height y; `turn` is round from the way the frame looks.
 import { block, timber, chance, tub } from '../kit.js';
 import { Frame, lin } from '../parts.js';
-import { gloss, of, edged, facing, paint, turnedAt, xz, stretch } from './basics.js';
+import { gloss, of, edged, facing, paint, turnedAt, xz, stretch, tint } from './basics.js';
 import { lettering } from './lettering.js';
 import { LAYER } from '../textures.js';
 import { bulbs, writing } from './fittings.js';
@@ -155,9 +155,9 @@ export function plankBench(m, f, u0, u1, o0, o1, y, hex = 0x8b8072, high = 0.46)
 }
 
 // A blackboard in a wooden frame that stands on the ground, two leaves leaning together (P702). words: [name in lettering.py, foot over the ground, capitals' height, wide], written on its front.
-export function aBoard(m, f, u, o, y, { wide = 0.62, high = 0.95, words = [], turn = 0, wood = 0xb08a5c } = {}) {
+export function aBoard(m, f, u, o, y, { wide = 0.62, high = 0.95, words = [], turn = 0, wood = 0xb08a5c, face = CHALKBOARD } = {}) {
   if (m.level < 1) return; const [x, , z] = f.at(u, o, 0), c = Math.cos(turn), s = Math.sin(turn), g0 = new Frame(x, z, f.t[0] * c + f.n[0] * s, f.t[1] * c + f.n[1] * s), lean = 0.2; for (const g of [g0, g0.back(0, 0)]) {
-    const at = ([a, p, h]) => [a, 0.24 - (lean * h) / high + p, y + h], B = (a, b, p, q, h, t, look) => block(m, g, a, b, p, q, h, t, look, { c: 0.003, back: true, way: at }), W = timber(g, wood, 'y', u), h = wide / 2; B(-h, -h + 0.05, 0, 0.03, 0, high, W); B(h - 0.05, h, 0, 0.03, 0, high, W); B(-h + 0.05, h - 0.05, 0, 0.03, high - 0.05, high, W); B(-h + 0.05, h - 0.05, 0, 0.03, 0.12, 0.17, W); B(-h + 0.05, h - 0.05, 0.005, 0.018, 0.17, high - 0.05, CHALKBOARD);
+    const at = ([a, p, h]) => [a, 0.24 - (lean * h) / high + p, y + h], B = (a, b, p, q, h, t, look) => block(m, g, a, b, p, q, h, t, look, { c: 0.003, back: true, way: at }), W = timber(g, wood, 'y', u), h = wide / 2; B(-h, -h + 0.05, 0, 0.03, 0, high, W); B(h - 0.05, h, 0, 0.03, 0, high, W); B(-h + 0.05, h - 0.05, 0, 0.03, high - 0.05, high, W); B(-h + 0.05, h - 0.05, 0, 0.03, 0.12, 0.17, W); B(-h + 0.05, h - 0.05, 0.005, 0.018, 0.17, high - 0.05, face);
     if (g === g0 && m.level > 1) for (const [name, foot, tall, across] of words) lettering(m, g, name, { mid: 0, o: 0.24 - (lean * foot) / high + 0.026, y: y + foot, high: tall, wide: across, look: of('render', 0xe6e4da) });
   }
 }
@@ -198,9 +198,9 @@ export function cafeTable(m, f, u, o, y, { l = 0.75, w = 0.75, high = 0.735, rou
   edged(0.008)(m, f, u - l / 2, u + l / 2, o - w / 2, o + w / 2, y + high - 0.035, y + high, look); for (const a of [-1, 1]) for (const b of [-1, 1]) m.mesh.bar(f.at(u + a * (l / 2 - 0.05), o + b * (w / 2 - 0.05), y), f.at(u + a * (l / 2 - 0.05), o + b * (w / 2 - 0.05), y + high - 0.035), 0.018, look, near ? 8 : 3);
 }
 
-// A board that leans back, its foot at o and y0; lean: how far back for each metre up. write(g) letters it: g is a frame bent to its face, o outward from it.
-export function leaningBoard(m, f, { u0, u1, o, y0, y1, lean = 0.14, look, thick = 0.03 }, write = null) {
-  const g = Object.create(f); g.at = (u, out, y) => f.at(u, o + out - (y - y0) * lean, y); if (m.level > 1) m.box(g, u0, u1, -thick, 0, y0, y1, look, { back: true, under: true }); if (m.level > 2) write?.(g);
+// A board that leans back, its foot at o and y0; lean: how far back for each metre up. write(g) letters it: g is a frame bent to its face, o outward from it. from: the level of detail from which its writing is drawn (2: also from further off, for a big sign).
+export function leaningBoard(m, f, { u0, u1, o, y0, y1, lean = 0.14, look, thick = 0.03, from = 3 }, write = null) {
+  const g = Object.create(f); g.at = (u, out, y) => f.at(u, o + out - (y - y0) * lean, y); if (m.level > 1) m.box(g, u0, u1, -thick, 0, y0, y1, look, { back: true, under: true }); if (m.level >= from) write?.(g);
 }
 
 // A parasol folded and leant, from its foot p to its tip q, both [u, o, y]: a pole in hanging folds of cloth.
@@ -588,6 +588,65 @@ export function boatBench(m, f, u, o, y, turn = 0, { l = 1.45, tones = [0x8d877d
   }
   m.box(g, -h, h, -0.3, 0.16, y + 0.37, y + 0.42, C, { under: true, back: true }); const k = m.level > 2 ? 8 : 3; // the back's board, its top a low bow
   for (let i = 0; i < k; i++) { const c = (v) => -h - 0.1 + ((l + 0.2) * v) / k, top = (v) => y + 0.86 + 0.16 * (1 - ((2 * v) / k - 1) ** 2), p = c(i), q = c(i + 1); for (const [e, way] of [[-0.34, 1], [-0.4, -1]]) m.flat(g, [[p, e, y + 0.66], [q, e, y + 0.66], [q, e, top(i + 1)], [p, e, top(i)]], [0, way, 0], B); m.flat(g, [[p, -0.34, top(i)], [q, -0.34, top(i + 1)], [q, -0.4, top(i + 1)], [p, -0.4, top(i)]], [0, 0, 1], A); m.flat(g, [[p, -0.34, y + 0.66], [q, -0.34, y + 0.66], [q, -0.4, y + 0.66], [p, -0.4, y + 0.66]], [0, 0, -1], C); }
+}
+
+const EARTH_POT = of('concrete', 0x3a2c20);
+// A great round pot, full of earth, its middle at u, o: a rolled rim, sides that swell a little and draw in to the foot (P829). r: of its rim; tones: one all round, or several that run down it in streaks, as verdigris does on old copper; swell: how far the sides belly out under the rim.
+export function roundPot(m, f, u, o, y, { r = 0.34, high = 0.46, foot = 0.74, swell = 0.02, tones = [0x3f6f78], look = 'render', seed = 1 } = {}) {
+  if (m.level < 1) return; const n = m.level > 2 ? 36 : 9, P = (i, q, h) => { const a = (i / n) * 6.28319; return [u + q * Math.cos(a), o + q * Math.sin(a), y + h * high]; }, rings = m.level > 2 ? [[r * foot * 0.94, -0.05], [r * foot, 0.1], [r * (foot + 0.1) + swell, 0.38], [r * 0.93 + swell, 0.7], [r * 0.93, 0.9], [r * 1.03, 0.93], [r * 1.03, 1], [r * 0.94, 1], [r * 0.93, 0.9]] : [[r * foot, -0.05], [r * 0.98 + swell, 0.75], [r, 1]];
+  for (let i = 0; i < n; i++) for (let k = 1; k < rings.length; k++) { const [p, h] = rings[k - 1], [q, t] = rings[k], a = ((i + 0.5) / n) * 6.28319, s = Math.floor(chance(seed + i * 3.7) * tones.length), c = of(look, tones[tones.length > 1 && chance(seed + i * 1.9 + k) > 0.7 ? (s + 1) % tones.length : s]), v = 0.85 + 0.3 * chance(seed + i * 2.3), inside = k > 7 ? -1 : 1; m.flat(f, [P(i, p, h), P(i + 1, p, h), P(i + 1, q, t), P(i, q, t)], [Math.cos(a) * inside, Math.sin(a) * inside, k === 7 ? 3 : 0.15 * inside], { ...c, color: c.color.map((w) => w * (tones.length > 1 ? v : 1)) }); }
+  m.flat(f, Array.from({ length: n }, (_, i) => P(i, r * 0.94, 0.92)), [0, 0, 1], { ...EARTH_POT, whole: true });
+}
+
+// A bench made of two thick planks, one to sit on and one along its back, on two pairs of boards that splay: one leg forward, the other up behind to the back plank (P829). Its back stands at o0, its seat's front edge at o1.
+export function splayedBench(m, f, u0, u1, o0, o1, y, { hex = 0x9c4740, high = 0.45, back = 0.78 } = {}) {
+  if (m.level < 1) return; const W = of('boards', hex), wood = { ...W, color: W.color.map((v) => v * 1.05) }, B = (a, b, line, l) => { // a board seen side on, from [o, y] to [o, y], `w` broad
+    const [[p, h], [q, t], w] = line, L = Math.hypot(q - p, t - h), x = ((t - h) / L) * w / 2, z = ((p - q) / L) * w / 2, c = [[p - x, h - z], [p + x, h + z], [q + x, t + z], [q - x, t - z]], mid = [(p + q) / 2, (h + t) / 2];
+    for (const [s, k] of [[a, -1], [b, 1]]) m.flat(f, c.map(([e, v]) => [s, e, y + v]), [k, 0, 0], l); c.forEach((e, i) => { const g = c[(i + 1) % 4], n = [(e[0] + g[0]) / 2 - mid[0], (e[1] + g[1]) / 2 - mid[1]]; m.flat(f, [[a, e[0], y + e[1]], [b, e[0], y + e[1]], [b, g[0], y + g[1]], [a, g[0], y + g[1]]], [0, n[0], n[1]], l); }); };
+  B(u0, u1, [[o0 + 0.12, high - 0.02], [o1, high - 0.02], 0.045], wood); B(u0 + 0.03, u1 - 0.03, [[o0 + 0.06, back - 0.17], [o0 + 0.015, back], 0.04], wood); if (m.level < 2) return;
+  for (const u of [u0 + 0.28, u1 - 0.33]) { B(u, u + 0.05, [[o0 + 0.3, high - 0.1], [o1 + 0.05, -0.05], 0.1], W); B(u, u + 0.05, [[o0 + 0.36, 0], [o0 + 0.02, back - 0.03], 0.085], W); B(u, u + 0.05, [[o0 + 0.15, high - 0.085], [o1 - 0.04, high - 0.085], 0.09], W); }
+}
+
+// A half pot hung on a wall at o, its flat back against it, earth in it at y: a small glazed or painted thing for a plant or two (P829).
+export function wallPot(m, f, u, o, y, { r = 0.11, high = 0.2, look = of('render', 0xd98a2e) } = {}) {
+  if (m.level < 2) return; const n = m.level > 2 ? 10 : 5, P = (i, q, h) => { const a = (i / n) * Math.PI; return [u + q * Math.cos(a), o + q * 0.9 * Math.sin(a), y - high + h * high]; }, R = [[r * 0.3, 0], [r * 0.75, 0.3], [r, 0.75], [r * 0.98, 1.05]];
+  for (let i = 0; i < n; i++) { const a = ((i + 0.5) / n) * Math.PI; for (let k = 1; k < R.length; k++) m.flat(f, [P(i, ...R[k - 1]), P(i + 1, ...R[k - 1]), P(i + 1, ...R[k]), P(i, ...R[k])], [Math.cos(a), Math.sin(a), -0.2], look); } m.flat(f, Array.from({ length: n + 1 }, (_, i) => P(i, r * 0.95, 1)), [0, 0, 1], { ...EARTH_POT, whole: true });
+}
+
+// A plain painted table of boards, as cafes have outdoors (Island Fish): a top of planks with a rail under it and four square legs. long: along u; deep: along o; high: to the top. Made higher and narrower it is a bar to sit up at.
+export function boardTable(m, f, u, o, y, { long = 1.2, deep = 0.7, high = 0.74, hex = 0x5b7d98, turn = 0, seed = 1 } = {}) {
+  if (m.level < 1) return; const g = turnedAt(f, u, o, turn), L = long / 2, D = deep / 2, look = (k) => tint(gloss(hex, 'blue'), seed + k, 0.14), B = (a, b, c, d, e, h, k) => m.box(g, a, b, c, d, y + e, y + h, look(k), { under: true, back: true }); if (m.level < 2) { B(-L, L, -D, D, high - 0.1, high, 1); return; }
+  const n = Math.max(2, Math.round(deep / 0.13)), w = deep / n; for (let i = 0; i < n; i++) B(-L, L, -D + i * w + 0.003, -D + (i + 1) * w - 0.003, high - 0.035, high, i); for (const p of [-1, 1]) { B(-L + 0.05, L - 0.05, p * (D - 0.05) - 0.014, p * (D - 0.05) + 0.014, high - 0.12, high - 0.035, 11); B(p * (L - 0.05) - 0.014, p * (L - 0.05) + 0.014, -D + 0.05, D - 0.05, high - 0.12, high - 0.035, 12); for (const q of [-1, 1]) B(p * (L - 0.06) - 0.035, p * (L - 0.06) + 0.035, q * (D - 0.06) - 0.035, q * (D - 0.06) + 0.035, 0, high - 0.035, 13 + p + q * 3); }
+}
+// A tall painted chair to sit at such a bar: square legs with a rung to put one's feet on, and a back of two rails, the upper of bare wood. turn: round from the way the frame looks to the way its sitter does.
+export function barChair(m, f, u, o, y, turn, { hex = 0x5b7d98, seat = 0.74, high = 1.2, wood = 0xb98d5c } = {}) {
+  if (m.level < 2) return; const g = facing(f, u, o, turn), look = gloss(hex, 'blue'), B = (a, b, c, d, e, h, l = look) => m.box(g, a, b, c, d, y + e, y + h, l, { under: true, back: true });
+  for (const p of [-1, 1]) { B(p * 0.19 - 0.02, p * 0.19 + 0.02, -0.21, -0.17, 0, high); B(p * 0.19 - 0.02, p * 0.19 + 0.02, 0.17, 0.21, 0, seat); B(p * 0.19 - 0.012, p * 0.19 + 0.012, -0.17, 0.17, 0.3, 0.335); } for (const q of [-0.19, 0.19]) B(-0.19, 0.19, q - 0.012, q + 0.012, 0.24, 0.275); for (let i = 0; i < 4; i++) B(-0.22, 0.22, -0.2 + i * 0.105, -0.2 + i * 0.105 + 0.096, seat, seat + 0.025);
+  B(-0.17, 0.17, -0.205, -0.18, high - 0.24, high - 0.2); B(-0.2, 0.2, -0.215, -0.17, high - 0.075, high - 0.01, timber(g, wood, 'u'));
+}
+
+// A washing line between two posts at [u, o], the line at height `top`, with a wash hung out on it (P135). wash: the colours of what hangs there, in order, as many as are wanted; 0 leaves a gap.
+export function washingLine(m, f, [u0, o0], [u1, o1], foot, top, { wash = [0xe9ecef, 0xe4e7ea, 0x46506a, 0xeceeee, 0, 0x86a9cc, 0xdfe5ea, 0xf0f0ee, 0x9fb9d2, 0, 0xe9e9e6], seed = 1 } = {}) {
+  if (m.level < 2) return; const near = m.level > 2, L = Math.hypot(u1 - u0, o1 - o0), n = [-(o1 - o0) / L, (u1 - u0) / L, 0], sag = (t) => top - 0.5 * L * 0.05 * 4 * t * (1 - t), at = (t, d = 0, k = 0) => [u0 + (u1 - u0) * t + n[0] * k, o0 + (o1 - o0) * t + n[1] * k, sag(t) - d], POST = of('render', 0x8f9598); for (const [u, o] of [[u0, o0], [u1, o1]]) m.mesh.bar(f.at(u, o, foot - 0.2), f.at(u, o, top + 0.06), 0.03, POST, near ? 8 : 4);
+  const S = near ? 14 : 5; for (let i = 0; i < S; i++) m.mesh.bar(f.at(...at(i / S)), f.at(...at((i + 1) / S)), 0.006, of('render', 0xd8d8d2), 3);
+  wash.forEach((hex, i) => { if (!hex) return; const w = (0.94 / wash.length) * (0.62 + 0.34 * chance(seed + i * 2.3)), a = 0.03 + (0.94 * i) / wash.length, d = 0.5 + 0.5 * chance(seed + i * 5.1), blow = 0.12 + 0.2 * chance(seed + i), K = near ? 4 : 1, look = of('render', hex); for (let j = 0; j < K; j++) for (let k = 0; k < (near ? 3 : 1); k++) { const J = near ? 3 : 1, p = (x, z) => at(a + w * (x / K), d * (z / J), blow * (z / J) ** 1.5 + 0.03 * Math.sin(x * 2.6 + i) * (z / J)), q = [p(j, k), p(j + 1, k), p(j + 1, k + 1), p(j, k + 1)], c = tint(look, i + j * 1.3, 0.1); m.flat(f, q, [n[0], n[1], 0.2], c); m.flat(f, q, [-n[0], -n[1], -0.2], c); } });
+}
+
+// A box of second-hand books for sale on an upturned tub (P1698): a shallow tray of boards full of books, some lying and some on edge, and a card stood up behind them. u, o: its middle, y: the ground; turn: as in `turnedAt`.
+export function bookBox(m, f, u, o, y, { turn = 0, tub: pot = gloss(0x1f6a4c), tray = 0x9b6a3c, high = 0.5, seed = 1 } = {}) {
+  if (m.level < 1) return; const g = turnedAt(f, u, o, turn), W = timber(g, tray, 'u', seed), a = 0.34, b = 0.24, t = y + high; m.box(g, -0.3, 0.3, -0.21, 0.21, y, t, pot, { back: true }); m.box(g, -a, a, b - 0.02, b, t, t + 0.15, W, { under: true, back: true }); m.box(g, -a, a, -b, 0.02 - b, t, t + 0.15, W, { under: true, back: true }); m.box(g, -a, 0.02 - a, -b, b, t, t + 0.15, W, { back: true }); m.box(g, a - 0.02, a, -b, b, t, t + 0.15, W, { back: true }); m.flat(g, [[-a, -b, t + 0.03], [a, -b, t + 0.03], [a, b, t + 0.03], [-a, b, t + 0.03]], [0, 0, 1], W); if (m.level < 2) return;
+  const SPINES = [0x8c2f2a, 0x2d4a72, 0xd9d2c0, 0x3c5b44, 0xc9a24a, 0x5b3a5e, 0xe6e3d8, 0x22262c, 0xb5623a, 0x7d8f9a]; for (let i = 0; i < 16; i++) { const c = chance(seed + i * 3.1), d = chance(seed + i * 5.7), u0 = -a + 0.03 + i * 0.038, w = 0.03, h = 0.14 + 0.09 * c; for (const [o0, o1] of [[-b + 0.03, -0.02], [0.0, b - 0.03]]) block(m, g, u0, u0 + w, o0 + 0.03 * d, o1, t + 0.03, t + h + (o0 < 0 ? 0.02 : 0), gloss(SPINES[Math.floor(chance(seed + i * 1.9 + o0) * SPINES.length)]), { c: 0.003, back: true }); } for (const [x, z, k] of [[-0.14, 0.05, 1], [0.08, 0.02, 2], [0.2, -0.08, 3]]) block(m, g, x - 0.1, x + 0.1, z - 0.07, z + 0.07, t + 0.22, t + 0.25, gloss(SPINES[(k * 3) % 10]), { c: 0.003, back: true });
+  leaningBoard(m, g, { u0: 0.06, u1: 0.29, o: -b - 0.01, y0: t + 0.08, y1: t + 0.43, lean: 0.1, look: gloss(0xe9e7df), thick: 0.012 }, (q) => { for (const [h, w, c] of [[0.28, 0.16, 0x3a5f86], [0.22, 0.12, 0x4a4a4a], [0.17, 0.14, 0x4a4a4a], [0.09, 0.07, 0xb5623a]]) m.flat(q, [[0.175 - w / 2, 0.002, t + 0.08 + h], [0.175 + w / 2, 0.002, t + 0.08 + h], [0.175 + w / 2, 0.002, t + 0.1 + h], [0.175 - w / 2, 0.002, t + 0.1 + h]], [0, 1, 0], gloss(c)); });
+}
+
+const GOALTUBE = gloss(0x9a9ea0, 'grey', 120), GOALSTRAP = gloss(0x24262a, 'black');
+// A football goal of steel tube stood up on its end frames and leant on a wall (P1607). f: the wall's frame; u0, u1: where its posts come; foot, head: heights of its feet and its crossbar; out: how far off the wall its feet stand; twin: how far before the crossbar
+// its second tube runs; stays: thin tubes across it [u, y, u, y]; strap: how far down the first post a strap holds it.
+export function leaningGoal(m, f, { u0, u1, foot, head, out = 0.6, twin = 0.13, stays = [], strap = 0.35, r = 0.028, look = GOALTUBE }) {
+  if (m.level < 1) return; const o = (y) => r + 0.02 + (out * (head - y)) / (head - foot), P = (u, y, d = 0) => f.at(u, o(y) + d, y), bar = (a, b, q = r, l = look) => m.mesh.bar(a, b, q, { ...l, whole: true }, m.level > 2 ? 10 : 4), low = foot - 0.12;
+  for (const d of [0, twin]) { bar(P(u0, head, d), P(u1, head, d)); for (const u of [u0, u1]) bar(P(u, head, d), P(u, low, d)); }
+  for (const u of [u0, u1]) for (const t of [0, 0.55, 0.96]) bar(P(u, head - (head - foot) * t), P(u, head - (head - foot) * t, twin), r * 0.8); for (const [a, p, b, q] of stays) bar(P(a, p, twin / 2), P(b, q, twin / 2), r * 0.4);
+  if (m.level > 2 && strap) { const y = head - strap; for (const d of [-r * 1.3, twin + r * 1.3]) bar(P(u0 - 0.03, y, d), P(u0 + 0.03, y, d), 0.014, GOALSTRAP); for (const s of [-1, 1]) bar(P(u0 + s * 0.034, y, -r), P(u0 + s * 0.034, y, twin + r), 0.012, GOALSTRAP); }
 }
 
 // A china teapot, h tall with its lid, its spout the way `turn` says (Covean Cottage, P254, P630: a row of them on the sill of the tea room). Close to only.

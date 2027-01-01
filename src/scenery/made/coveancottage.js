@@ -30,7 +30,7 @@ const land = landTable([-4, -2, 0, 2, 4, 6, 8, 10, 12, 14, 16], [-8, -6, -4, -2,
   [21.34, 21.46, 21.43, 21.26, 21.26, 21.37, 21.43, 21.42, 21.33, 21.37, 21.39], [21.12, 21.31, 21.24, 21.13, 21.09, 21.23, 21.36, 21.27, 21.12, 21.03, 21.02], [20.95, 21.02, 21.03, 20.94, 20.86, 21.03, 21.05, 20.96, 20.8, 20.64, 20.62], [20.84, 20.86, 20.85, 20.79, 20.75, 20.77, 20.74, 20.65, 20.62, 20.59, 20.58], [20.76, 20.76, 20.75, 20.73, 20.8, 20.89, 20.73, 20.415, 20.5, 20.54, 20.65]]);
 
 // Upstairs: two lights hung at their heads over four panes, the middle and the right one standing open.
-const pane = (u0, u1, open) => ({ u0, u1, y0: 24.36, y1: 25.44, style: { split: [], vent: [0.62], grid: [2, 2], head: [2, 1], curtains: false }, make: 'casement', paint: WHITE, frame: 0.06, deep: 0.09, ajar: open ? 0 : false, sill: false }), UP = [pane(1.85, 2.53), pane(3.89, 4.57, 1), pane(5.84, 6.52, 1)];
+const pane = (u0, u1, open) => ({ u0, u1, y0: 24.36, y1: 25.44, style: { split: [], vent: [0.62], grid: [2, 2], head: [2, 1], curtains: false }, make: 'casement', paint: WHITE, frame: 0.06, deep: 0.035, ajar: open ? 0 : false, sill: false }), UP = [pane(1.85, 2.53), pane(3.89, 4.57, 1), pane(5.84, 6.52, 1)];
 const wide = (u0, u1, y0, y1, split = [1 / 3, 2 / 3]) => ({ u0, u1, y0, y1, style: { split, grid: [1, 1], curtains: false }, make: 'casement', paint: WHITE, frame: 0.06, deep: 0.06, ajar: false, sill: false });
 const ledges = (m, f, list, o = 0) => { if (m.level > 1) for (const h of list) box(m, f, h.u0 - 0.06, h.u1 + 0.06, o - 0.05, o + 0.07, h.y0 - 0.055, h.y0, BLACK); };
 

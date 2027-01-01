@@ -54,10 +54,10 @@ export function quayRail(m, f, line, y, high = 1.05) { // iron posts and two bar
 }
 
 const IRON_ROUNDBARS = gloss(0x1a1b1d, 'black');
-// Plain round bars under a rail: line [u, o, foot, top]; each: between bars.
-export function roundBars(m, f, line, { gap = 0.45, r = 0.009, rail = 0.014, spears = false, low: foot = 0 }) {
-  if (m.level < 2) return; for (let i = 1; i < line.length; i++) { const a = line[i - 1], b = line[i], n = Math.max(1, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / gap)), P = (t, y) => f.at(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, y), F = (t) => a[2] + (b[2] - a[2]) * t, T = (t) => a[3] + (b[3] - a[3]) * t, near = m.level > 2; m.mesh.bar(P(0, T(0)), P(1, T(1)), rail, IRON_ROUNDBARS, near ? 6 : 4); if (foot) m.mesh.bar(P(0, F(0) + foot), P(1, F(1) + foot), rail, IRON_ROUNDBARS, near ? 6 : 4);
-    for (let k = i > 1 ? 1 : 0; k <= n; k += near ? 1 : 2) { const t = k / n, y = T(t) + (spears ? 0.1 : 0); m.mesh.bar(P(t, F(t)), P(t, y), r, IRON_ROUNDBARS, near ? 6 : 3); if (spears && near) { const [x, , z] = P(t, 0); m.mesh.lathe({ x, z, sides: 5, rings: [[0.01, y - 0.05], [0.026, y - 0.02], [0.012, y + 0.01], [0.024, y + 0.05], [0.001, y + 0.13]], ...IRON_ROUNDBARS }); } } }
+// Plain round bars under a rail: line [u, o, foot, top]; gap: between bars; spears: a turned spearhead on each, over the rail; low: a second rail that far over their feet.
+export function roundBars(m, f, line, { gap = 0.45, r = 0.009, rail = 0.014, spears = false, low: foot = 0, look = IRON_ROUNDBARS }) {
+  if (m.level < 2) return; for (let i = 1; i < line.length; i++) { const a = line[i - 1], b = line[i], n = Math.max(1, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / gap)), P = (t, y) => f.at(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, y), F = (t) => a[2] + (b[2] - a[2]) * t, T = (t) => a[3] + (b[3] - a[3]) * t, near = m.level > 2; m.mesh.bar(P(0, T(0)), P(1, T(1)), rail, look, near ? 6 : 4); if (foot) m.mesh.bar(P(0, F(0) + foot), P(1, F(1) + foot), rail, look, near ? 6 : 4);
+    for (let k = i > 1 ? 1 : 0; k <= n; k += near ? 1 : 2) { const t = k / n, y = T(t) + (spears ? 0.1 : 0); m.mesh.bar(P(t, F(t)), P(t, y), r, look, near ? 6 : 3); if (spears && near) { const [x, , z] = P(t, 0); m.mesh.lathe({ x, z, sides: 5, rings: [[0.01, y - 0.05], [0.026, y - 0.02], [0.012, y + 0.01], [0.024, y + 0.05], [0.001, y + 0.13]], ...look }); } } }
 }
 
 const STEEL = gloss(0xb9bab4, 'grey', 130);
@@ -158,4 +158,12 @@ export function cleatWalk(m, f, [a, p], [b, q], o0, o1, { deep = 0.2, step = 0.4
   const y = (u) => p + ((q - p) * (u - a)) / (b - a), lo = Math.min(a, b), hi = Math.max(a, b), slab = (u0, u1, v0, v1, top, low, l) => { const A = [u0, v1], B = [u1, v1]; for (const [v, s] of [[v1, 1], [v0, -1]]) m.flat(f, [[u0, v, y(u0) + low], [u1, v, y(u1) + low], [u1, v, y(u1) + top], [u0, v, y(u0) + top]], [0, s, 0], l); for (const [h, s] of [[top, 1], [low, -1]]) m.flat(f, [[A[0], v0, y(u0) + h], [B[0], v0, y(u1) + h], [B[0], v1, y(u1) + h], [A[0], v1, y(u0) + h]], [0, 0, s], l); };
   if (m.level < 2) { slab(lo, hi, o0, o1, 0.02, -deep, look); return; } for (const v of [o0, o1 - 0.05]) slab(lo, hi, v, v + 0.05, 0.04, -deep, look);
   const wide = m.level > 2 ? 0.24 : 0.3, n = Math.round((hi - lo) / step); for (let i = 0; i < n; i++) { const u = lo + ((i + 0.5) * (hi - lo)) / n, h = y(u); m.box(f, u - wide / 2, u + wide / 2, o0 + 0.05, o1 - 0.05, h - 0.03, h, tread, { back: true, under: true }); }
+}
+
+// A thin iron arch over a gateway between two uprights, drawn in straight lengths, with an old four-sided lantern hung under its point and a brace each side (P394): uprights at u0 and u1 from y0 to `shoulder`, the point at `top`, the lantern's head `drop` under it.
+export function lanternArch(m, f, { u0, u1, o = 0, y0, shoulder, top, r = 0.017, drop = 0.12, size = 1, look = WROUGHT, glass = gloss(0xa9aba2) }) {
+  const c = (u0 + u1) / 2, n = m.level > 2 ? 6 : 4, h = top - shoulder, bar = (a, b, q = r) => m.mesh.bar(f.at(a[0], o, a[1]), f.at(b[0], o, b[1]), q, look, n), half = (c - u0), S = [[0, y0], [0, shoulder], [0.16 * half, shoulder + 0.2 * h], [0.8 * half, top - 0.1 * h], [half, top]]; if (m.level < 1) return;
+  for (const s of [-1, 1]) { const P = S.map(([d, y]) => [s < 0 ? u0 + d : u1 - d, y]); for (let i = 1; i < P.length; i++) bar(P[i - 1], P[i]); if (m.level > 1) { bar([c + s * 0.2 * size, top - drop - 0.55 * size], [c + s * half * 0.62, top - 0.28 * h], r * 0.6); } } if (m.level < 2) return;
+  const H = top - drop, sq = (w, y) => [[c - w, o - w, y], [c + w, o - w, y], [c + w, o + w, y], [c - w, o + w, y]], ring = (w0, h0, w1, h1, l) => { const A = sq(w0 * size, H - h0 * size), B = sq(w1 * size, H - h1 * size); A.forEach((p, i) => { const j = (i + 1) % 4; m.flat(f, [p, A[j], B[j], B[i]], [(p[0] + A[j][0]) / 2 - c, (p[1] + A[j][1]) / 2 - o, w0 > w1 ? 0.3 : -0.1], l); }); };
+  bar([c, top], [c, H - 0.04], r * 0.8); ring(0.2, 0.3, 0.1, 0.13, look); ring(0.1, 0.13, 0.05, 0.02, look); ring(0.12, 0.82, 0.18, 0.3, glass); ring(0.13, 0.86, 0.13, 0.8, look); m.flat(f, sq(0.2 * size, H - 0.3 * size), [0, 0, -1], look); m.flat(f, sq(0.13 * size, H - 0.86 * size), [0, 0, -1], look); for (const a of [-1, 1]) for (const b of [-1, 1]) m.mesh.bar(f.at(c + a * 0.122 * size, o + b * 0.122 * size, H - 0.83 * size), f.at(c + a * 0.183 * size, o + b * 0.183 * size, H - 0.3 * size), 0.011, look, 4);
 }
