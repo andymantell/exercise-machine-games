@@ -1,12 +1,12 @@
 // Walls of a house: stone, boards, hung slates, piers, and plain ones with their openings; lower blocks and wings.
 import { blunt, hewn, fitted, oldwall } from '../hewn.js';
-import { ashlar, block, boulder, chance, corrugated, ridge, shiplap, timber } from '../kit.js';
+import { ashlar, block, boulder, chance, ridge, shiplap, timber, corrugated } from '../kit.js';
 import { Frame, lin, LOOK } from '../parts.js';
-import { granite, POINTING, slated } from '../recipes.js';
+import { granite, lichen, POINTING, slated } from '../recipes.js';
 import { LAYER } from '../textures.js';
-import { between, flipped, gloss, hexes, lineAt, mirrored, of, outward, edged, paint, tint } from './basics.js';
-import { lichenSlate, slatePitch } from './roofs.js';
-import { ledgesAndHeads, boardTrim } from './windows.js';
+import { between, edged, flipped, gloss, hexes, lineAt, mirrored, of, outward, paint, tint } from './basics.js';
+import { crossSlope, lichenSlate, slatePitch } from './roofs.js';
+import { boardTrim, ledgesAndHeads } from './windows.js';
 
 const BARE = hexes([0x8f8371, 0x7d7264, 0xa0917b, 0x857a6c, 0x9a8a72]);
 // A wall in a frame, of granite, of old masonry (`worn`, settings of `rubbleFace`) or one finish; `top` is [[u, y], ...] from left to right.
@@ -517,4 +517,12 @@ export function boardedBarn(m, f, { u0, u1, ridge: [om, ym], front, back, foot, 
     if (cover.slates) { slatePitch(m, f, { u0: a, u1: b, top: [om, ym], foot: e, kind: cover.slates, ...(cover.grown && { grown: cover.grown }), seed: seed + k, wide: 0.3, gauge: 0.22, fascia: verge, spout: spout ?? verge, trough: Boolean(spout) }); continue; }
     corrugated(m, f, { u0: a, u1: b, o0: om, y0: ym, o1: e[0], y1: e[1] }, cover.sheet, { pitch: 0.15, deep: 0.028, seed: seed + k, vary: 0.1, ...cover.waves }); m.flat(f, [[a, om, ym - 0.05], [b, om, ym - 0.05], [b, e[0], e[1] - 0.05], [a, e[0], e[1] - 0.05]], [0, 0, -1], verge); m.flat(f, [[a, e[0] - way * 0.02, e[1] - 0.17], [b, e[0] - way * 0.02, e[1] - 0.17], [b, e[0] - way * 0.02, e[1] - 0.01], [a, e[0] - way * 0.02, e[1] - 0.01]], [0, way, 0], verge); }
   if (fine) for (const S of [front, back]) { const w = near ? 0.17 : 0.2, s = Math.sign(S.eave[0] - om); m.flat(f, [[a, om, ym + 0.075], [b, om, ym + 0.075], [b, om + s * w, ym + 0.065 - w * drop(S)], [a, om + s * w, ym + 0.065 - w * drop(S)]], [0, s * drop(S), 1], cap); }
+}
+
+const WING_RIDGE = of('slate', 0x6d675a);
+// A wing behind a house: its ridge runs back at u = mid to o0, slates to both sides, a plain gable at its end. half: half its width; top, eave: heights; o0..o1: how far back it goes; end, side, other: the openings of its gable, of the wall on the side of more u and of the other, in the front's own u and o; slates: `slateSlope`'s kind; foot: its foundations.
+export function backWing(m, f, { mid, half, top, eave, o0, o1, look, slates, end = [], side = [], other = [], foot, seed = 11 }) {
+  const e = 0.14, fall = (top - eave) / half, low = eave - e * fall, how = { kind: slates, trough: true, lip: 0.1, seed, gold: lichen({ ridge: 0.2, all: 0.08 }) };
+  for (const w of [1, -1]) crossSlope(m, f, mid, w, [0, top], [half + e, low], o0 - 0.1, o1, how); if (m.level > 1) m.mesh.bar(f.at(mid, o0 - 0.1, top + 0.05), f.at(mid, o1, top + 0.05), 0.09, WING_RIDGE, 6);
+  wallRear(m, f, { u0: mid - half, u1: mid + half, o: o0, y0: foot, top: [[mid - half, eave], [mid, top], [mid + half, eave]], look, holes: end }); wallFlank(m, f, mid + half, 1, { o0, o1, y0: foot, top: eave, look, holes: side }); wallFlank(m, f, mid - half, -1, { o0, o1, y0: foot, top: eave, look, holes: other });
 }

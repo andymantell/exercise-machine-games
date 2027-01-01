@@ -1,9 +1,9 @@
 // Roofs: slopes of slates and tiles with their undersides, edges, hips and boards.
-import { block, chance, gutter, rolltiles, ridge, PAINTS, corrugated, shiplap } from '../kit.js';
+import { block, chance, gutter, rolltiles, ridge, shiplap, PAINTS, corrugated } from '../kit.js';
 import { lin, Frame } from '../parts.js';
 import { lichen, slated } from '../recipes.js';
 import { LAYER } from '../textures.js';
-import { gloss, of, edged, paint, xz, between, outward, mix } from './basics.js';
+import { between, edged, gloss, of, paint, xz, outward, mix } from './basics.js';
 
 const BLACK = gloss(0x24262a, 'black');
 const GLAZED = { ...gloss(0x9fb0b4, 'varnish') };
@@ -399,4 +399,28 @@ const HOOK = of('concrete', 0x9fa4a8);
 export function slateHooks(m, f, { u0, u1, top: [oa, ya], foot: [ob, yb], wide = 0.28, gauge = 0.2, look = HOOK }) {
   if (m.level < 3) return; const run = Math.hypot(ob - oa, yb - ya), d = [(ob - oa) / run, (yb - ya) / run], n = [-d[1] * Math.sign(ob - oa), Math.abs(d[0])], rows = Math.round(run / gauge), G = run / rows, c = Math.round((u1 - u0) / wide), w = (u1 - u0) / c, P = (u, v, h) => [u, oa + d[0] * v + n[0] * h, ya + d[1] * v + n[1] * h];
   for (let j = 1; j < rows; j++) for (let i = 0; i < c; i++) { const u = u0 + w * (i + (j % 2 ? 1 : 0.5)), v = j * G; if (u > u1 - 0.05) continue; m.flat(f, [P(u - 0.006, v - 0.035, 0.046), P(u + 0.006, v - 0.035, 0.046), P(u + 0.006, v + 0.004, 0.046), P(u - 0.006, v + 0.004, 0.046)], [0, n[0], n[1]], look); }
+}
+
+// One side of a mansard: slates hung on a wall that leans back, with a painted board up each end (Anjeric on the Strand, P182, P112, P24). f: along its foot, which stands at o = 0 from u0 to u1 at height y0; at y1 it has gone back by `inn`, and its two ends have drawn in by `ends`, [left, right]. boards: [left, right] width of the boards, 0 for none. Windows: `mansardLight`.
+export function mansardSide(m, f, { u0, u1, y0, y1, inn = 0.2, ends = [0, 0], boards = [0.14, 0.14], slate, growth, grown, look = UPVC, seed = 1, wide = 0.25, gauge = 0.17, vary = 0.14 }) {
+  const run = Math.hypot(inn, y1 - y0), L = (v) => u0 + ends[0] * (1 - v / run), R = (v) => u1 - ends[1] * (1 - v / run), T = 0.05, at = (v) => [-inn * (1 - v / run), y1 + ((y0 - y1) * v) / run];
+  slated(m, f, { left: L, right: R, top: [-inn, y1], foot: [0, y0], slate, growth, grown: grown ?? lichen({ ridge: 0.05, all: 0.05 }), wide, gauge, vary, seed });
+  for (const [b, e, s] of [[boards[0], L, 1], [boards[1], R, -1]]) if (b && m.level > 0.5) { const [a, p] = at(0), [c, q] = at(run), u = e(0), v = e(run), k = b * s; m.flat(f, [[u, a + T, p], [u + k, a + T, p], [v + k, c + T, q], [v, c + T, q]], [0, 1, 0], look); for (const d of [0, k]) m.flat(f, [[u + d, a - 0.02, p], [u + d, a + T, p], [v + d, c + T, q], [v + d, c - 0.02, q]], [d ? s : -s, 0, 0], look); }
+  if (m.level > 0.5) m.flat(f, [[u0, 0.05, y0], [u1, 0.05, y0], [u1, -0.1, y0], [u0, -0.1, y0]], [0, 0, -1], SOFFIT);
+}
+
+// A window that stands upright in a mansard's slates, in a broad painted frame with a cheek each side: u0..u1, y0..y1 the frame's outside, its face at o; split: where its uprights stand; rail: how wide the frame is.
+export function mansardLight(m, f, { u0, u1, y0, y1, o = 0.03, split = [], vent, rail = 0.13, deep = 0.3, look = UPVC }) {
+  if (m.level < 2) { m.window(f, o + 0.01, { u0, u1, y0, y1, style: { split, vent }, paint: look, make: 'casement', frame: 0.12 }); return; }
+  for (const [a, b, p, q] of [[u0, u0 + rail, y0, y1], [u1 - rail, u1, y0, y1], [u0 + rail, u1 - rail, y1 - rail, y1], [u0 + rail, u1 - rail, y0, y0 + rail]]) m.box(f, a, b, o - 0.08, o, p, q, look, { under: true });
+  for (const [u, s] of [[u0, -1], [u1, 1]]) m.flat(f, [[u, o, y0], [u, o, y1], [u, o - deep, y1], [u, o - deep, y0]], [s, 0, 0], look); m.flat(f, [[u0, o, y1], [u1, o, y1], [u1, o - deep, y1], [u0, o - deep, y1]], [0, 0, 1], look); m.box(f, u0 - 0.05, u1 + 0.05, o - 0.1, o + 0.05, y0 - 0.05, y0, look, { under: true });
+  m.window(f, o - 0.06, { u0: u0 + rail, u1: u1 - rail, y0: y0 + rail, y1: y1 - rail, style: { split, vent }, make: 'casement', paint: look, frame: 0.055, ajar: false });
+}
+
+// The small slated roof of an oriel that runs back into the house's own (P320, P207): hips up from three eaves to a clay finial, and a clay ridge from there to the slope behind. plan: its eaves as four [u, o] places, left to right; eave: their height; tip: [u, o, y] of the finial's foot; back: [o, y] where the ridge meets the slope.
+export function orielRoof(m, f, { plan, eave, tip, back: [o, y], look, clay, finial = 0.5 }) {
+  const P = plan.map(([u, p]) => [u, p, eave]), B = [tip[0], o, y]; m.flat(f, [P[0], P[1], tip], [-1, 0.5, 1], look); m.flat(f, [P[1], P[2], tip], [0, 1, 1], look); m.flat(f, [P[2], P[3], tip], [1, 0.5, 1], look); m.flat(f, [P[0], tip, B], [-1, 0, 1], look); m.flat(f, [P[3], tip, B], [1, 0, 1], look);
+  m.flat(f, [...P], [0, 0, -1], UPVC); if (m.level < 2) return; for (const e of P) m.mesh.bar(f.at(...e), f.at(...tip), 0.03, look, 5); m.mesh.bar(f.at(tip[0], tip[1] - 0.05, tip[2] + 0.03), f.at(B[0], B[1], B[2] + 0.03), 0.08, clay, 8);
+  if (m.level > 2) for (let p = tip[1] - 0.15; p > o; p -= 0.12) m.mesh.bar(f.at(tip[0], p, tip[2] + 0.06), f.at(tip[0], p, tip[2] + 0.17), 0.028, clay, 6); // the crest's knobs
+  const [x, , z] = f.at(tip[0], tip[1], 0), h = tip[2]; m.mesh.lathe({ x, z, sides: 10, rings: [[0.12, h - 0.08], [0.11, h + 0.08], [0.06, h + 0.13], [0.055, h + finial * 0.65], [0.1, h + finial * 0.72], [0.085, h + finial * 0.9], [0.01, h + finial]], ...clay });
 }
