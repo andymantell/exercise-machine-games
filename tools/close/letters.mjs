@@ -5,9 +5,10 @@ import { MeshoptSimplifier } from 'meshoptimizer';
 const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 
 // least: the smallest letter it looks for, m across; LETTERS=0.012 for a small badge, but on a building that takes bolts and slats for letters too.
+// DEEP=0.02: how far a letter may be from flat, m, for large ones laid round a full bow.
 // KEEP=x,y,z,r,nx,ny,nz: a round badge, everything within r of a point, facing n: it is kept too, as seen from in front.
 // P: places, I: corners, three to a triangle. colour(c): [r, g, b] at corner c. Returns { rest: the corners without lettering, faces: [{ pos, normal, colour, index }], whole: the corners of the lettering, for mid.mjs, which keeps it as it is }.
-export function letters(P, I, colour, { least = +(process.env.LETTERS || 0.035), most = 0.6, thick = 0.006, off = 0.003 } = {}) {
+export function letters(P, I, colour, { least = +(process.env.LETTERS || 0.035), most = 0.6, thick = +(process.env.DEEP || 0.006), off = 0.003 } = {}) {
   const spot = new Map(), at = [], id = new Uint32Array(I.length), up = [];
   for (let c = 0; c < I.length; c++) {
     const p = [P[I[c] * 3], P[I[c] * 3 + 1], P[I[c] * 3 + 2]], k = p.map((x) => Math.round(x * 20000)).join();
@@ -73,4 +74,32 @@ export function letters(P, I, colour, { least = +(process.env.LETTERS || 0.035),
   const rest = []; for (let c = 0; c < I.length; c += 3) if (!taken[c]) rest.push(I[c], I[c + 1], I[c + 2]);
   const whole = []; for (let c = 0; c < I.length; c += 3) if (taken[c]) whole.push(I[c], I[c + 1], I[c + 2]);
   return { rest: new Uint32Array(rest), faces, whole: new Uint32Array(whole) };
+}
+
+// Under a letter and close beside it the baked picture is black or in shade, and a light model, with a colour only at each corner, smears that over the paint round it. Such corners borrow their colour from the
+// nearest clean one of the same sheet. W: the corners of the lettering; into: how far into its own face a corner's colour is read. Returns a map from a corner of I to the corner it borrows from.
+export function shaded(P, I, W, into, near = 0.022) {
+  const at = (i) => [P[i * 3], P[i * 3 + 1], P[i * 3 + 2]], out = new Map(); if (!W.length) return out;
+  const spot = new Map(), up = [], id = new Uint32Array(I.length);
+  for (let c = 0; c < I.length; c++) { const k = at(I[c]).map((x) => Math.round(x * 20000)).join(); let j = spot.get(k); if (j === undefined) { spot.set(k, (j = up.length)); up.push(j); } id[c] = j; }
+  const root = (j) => { while (up[j] !== j) j = up[j] = up[up[j]]; return j; };
+  for (let c = 0; c < I.length; c += 3) { const a = root(id[c]); up[root(id[c + 1])] = a; up[root(id[c + 2])] = a; }
+  const size = 0.05, cells = new Map(), cell = (p) => p.map((x) => Math.floor(x / size)), T = []; // the lettering's triangles, by the cell each comes near
+  for (let t = 0; t < W.length; t += 3) {
+    const q = [at(W[t]), at(W[t + 1]), at(W[t + 2])]; T.push(q); const lo = cell([0, 1, 2].map((i) => Math.min(...q.map((v) => v[i])) - near)), hi = cell([0, 1, 2].map((i) => Math.max(...q.map((v) => v[i])) + near));
+    for (let x = lo[0]; x <= hi[0]; x++) for (let y = lo[1]; y <= hi[1]; y++) for (let z = lo[2]; z <= hi[2]; z++) { const k = `${x},${y},${z}`; if (!cells.has(k)) cells.set(k, []); cells.get(k).push(T.length - 1); }
+  }
+  const edge = (p, a, b) => { const d = sub(b, a), t = Math.min(1, Math.max(0, dot(sub(p, a), d) / (dot(d, d) || 1))); return Math.hypot(...sub(p, a.map((x, i) => x + d[i] * t))); };
+  const far = (p, [a, b, c]) => {
+    const u = sub(b, a), v = sub(c, a), w = sub(p, a), n = cross(u, v), nn = dot(n, n);
+    if (nn > 1e-16) { const x = dot(cross(w, v), n) / nn, y = dot(cross(u, w), n) / nn; if (x >= 0 && y >= 0 && x + y <= 1) return Math.abs(dot(w, n)) / Math.sqrt(nn); }
+    return Math.min(edge(p, a, b), edge(p, b, c), edge(p, c, a));
+  };
+  const read = new Float32Array(I.length * 3), foul = [], clean = new Map();
+  for (let c = 0; c < I.length; c++) {
+    const t = c - (c % 3), q = [0, 1, 2].map((i) => at(I[c])[i] * (1 - into) + ((P[I[t] * 3 + i] + P[I[t + 1] * 3 + i] + P[I[t + 2] * 3 + i]) / 3) * into); read.set(q, c * 3);
+    if (cells.get(cell(q).join())?.some((k) => far(q, T[k]) < near)) foul.push(c); else { const r = root(id[c]); if (!clean.has(r)) clean.set(r, []); clean.get(r).push(c); }
+  }
+  for (const c of foul) { let best = 0.5, from; for (const o of clean.get(root(id[c])) ?? []) { const d = Math.hypot(read[o * 3] - read[c * 3], read[o * 3 + 1] - read[c * 3 + 1], read[o * 3 + 2] - read[c * 3 + 2]); if (d < best) { best = d; from = o; } } if (from !== undefined) out.set(c, from); }
+  return out;
 }

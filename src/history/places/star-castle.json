@@ -284,6 +284,16 @@
           "source": "eh-garrison"
         }
       ]
+    },
+    {
+      "to": "hugh-town-quay",
+      "says": "The pier built to serve the castle.",
+      "from": [
+        {
+          "source": "conservation-2024",
+          "where": "page 54"
+        }
+      ]
     }
   ],
   "missing": []

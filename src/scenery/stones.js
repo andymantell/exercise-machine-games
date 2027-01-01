@@ -4,6 +4,7 @@
 //
 // createStones(ctx) resolves to { group, material, put(name, x, z, blocks), drop(name), show(name, on), update(camera) }
 import * as THREE from 'three';
+import { KIND_GLSL } from './flowerland.js';
 import { COVER, WEEDY, groundTextures } from './ground.js';
 import { CAST, MAT, LINE, BED } from '../scilly/blocks.js';
 import { mirror } from './close.js';
@@ -152,13 +153,13 @@ function weedMaterial(env, noise, kinds, bed, reach) {
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, { uNoise: { value: noise }, uKinds: { value: kinds }, uBed: { value: bed }, uReach: reach, uTide: env.uniforms.uTide, uTime: env.uniforms.uTime, uSkyHorizon: env.uniforms.uSkyHorizon });
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>
-      attribute vec4 at; attribute vec4 look; attribute vec4 lie; attribute vec3 leaf; uniform sampler2D uNoise, uKinds, uBed; uniform float uReach, uTide, uTime; varying vec4 vStrap; varying vec3 vHue;`)
+      attribute vec4 at; attribute vec4 look; attribute vec4 lie; attribute vec3 leaf; uniform sampler2D uNoise, uKinds, uBed; uniform float uReach, uTide, uTime; varying vec4 vStrap; varying vec3 vHue; ${KIND_GLSL}`)
       .replace('#include <beginnormal_vertex>', `
         vec3 root = vec3(at.x, at.z, at.y) * 0.01; vec3 there = (modelMatrix * vec4(root, 1.0)).xyz; float far = distance(there, cameraPosition), a = look.w / 255.0 * 6.2831853, c = cos(a), s = sin(a), size = at.w * 0.01 * (1.0 + 0.5 * smoothstep(0.35, 1.0, far / uReach)) * (1.0 - smoothstep(0.88, 1.0, far / uReach));
         vec2 lean = (look.xy - 128.0) / 127.0 * 1.2;
         if (look.z > ${CAST - 0.5}) { // thrown up on the sand: nowhere else, and in the strand lines only where ground.js draws one, by the same sums
           vec2 xz = there.xz; vec4 mid = textureLod(uNoise, xz * 0.031, 0.0), broad = textureLod(uNoise, xz * 0.0071, 0.0), close = textureLod(uNoise, xz * 0.17, 0.0);
-          vec2 to = xz + (vec2(mid.r, broad.r) - 0.5) * 9.0 + (vec2(close.r, close.b) - 0.5) * 3.0; float kind = floor(textureLod(uKinds, (to - vec2(${COVER.X0}.0, ${COVER.Z0}.0)) / ${COVER.SIZE}.0, 0.0).r * 255.0 + 0.5), on = kind == 1.0 ? 1.0 : 0.0;
+          vec2 to = xz + (vec2(mid.r, broad.r) - 0.5) * 9.0 + (vec2(close.r, close.b) - 0.5) * 3.0; float kind = floor(textureLod(uKinds, (to - vec2(${COVER.X0}.0, ${COVER.Z0}.0)) / ${COVER.SIZE}.0, 0.0).r * 255.0 + 0.5); kind = kindOf(kind); float on = kind == 1.0 ? 1.0 : 0.0;
           if (look.z > ${BED - 0.5}) on = kind == 15.0 || kind == 3.0 ? smoothstep(-0.02, 0.05, close.b * 0.45 + mid.b * 0.35 + mid.r * 0.3 - ${WEEDY('(xz - vec2(' + COVER.X0 + '.0, ' + COVER.Z0 + '.0)) / ' + COVER.SIZE + '.0')}) : 0.0; // as ground.js does
           else if (look.z > ${MAT - 0.5} && look.z < ${LINE - 0.5}) on = 1.0; // photographs have it there
           else if (look.z > ${LINE - 0.5}) {

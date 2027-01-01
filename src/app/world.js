@@ -65,6 +65,8 @@ export async function createWorld(q, { status, say = callout, conditions }) {
   const detail = new Detail(+q.get('detail') || (q.has('shot') ? 1 : 0)); // how finely this machine can draw the islands
   // raceYear, the year a menu picks, is for the gigs and the launches alone (Andy, 2026-12-29). The islands, the ships and all else go by `year`, which is today's; ?islands=1960 is for looking back.
   const ctx = { renderer, scene, camera, env, detail, year: +(q.get('islands') ?? TODAY), raceYear: +(q.get('year') ?? TODAY), lifeboats: q.get('lifeboats') ?? 'all', query: q,
+    season: q.get('season') ?? (q.has('shot') && !q.has('date') ? 'drawn' : null), // ?season=drawn: the plants as modelled, in June and July; ?season=2026-05-10: as on that day, whatever day the sea has. Stills that name no day have them as drawn
+
     still: q.has('shot') ? globalThis.__still ?? null : null }; // the picture a tool is going to take, if it says so before the page runs: { at: [x, y, z], fov, height (its pixels), wait: nothing is drawn while this is true }
   setWorld(ctx);
   const sound = ctx.sound = createSound(ctx); // before the rest is made, so that any of it may keep hold of it

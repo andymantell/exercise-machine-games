@@ -267,5 +267,34 @@
     "short": "Sale particulars",
     "url": "https://www.loopnet.com/Listing/Barnett-Way-Bryher/38027927",
     "rights": "All rights reserved. Told here in our own words, with short quotations."
+  },
+  "eh-innisidgen": {
+    "title": "History of Innisidgen Lower and Upper Burial Chambers",
+    "by": "English Heritage",
+    "short": "English Heritage, Innisidgen",
+    "url": "https://www.english-heritage.org.uk/visit/places/innisidgen-lower-and-upper-burial-chambers/history/",
+    "rights": "All rights reserved. Told here in our own words, with short quotations."
+  },
+  "th-peninnis": {
+    "title": "Peninnis Lighthouse",
+    "by": "Trinity House",
+    "short": "Trinity House, Peninnis",
+    "url": "https://www.trinityhouse.co.uk/lighthouses-and-lightvessels/peninnis-lighthouse",
+    "rights": "All rights reserved. Told here in our own words, with short quotations."
+  },
+  "saward-2018": {
+    "title": "The Isles of Scilly Troy Towns, from Caerdroia 47, as revised in 2025",
+    "by": "Jeff Saward",
+    "year": 2018,
+    "short": "Saward, 2018",
+    "url": "https://www.labyrinthos.net/C47%20Scilly%20Troytowns.pdf",
+    "rights": "All rights reserved. Told here in our own words, with short quotations."
+  },
+  "geograph-567273": {
+    "title": "St. Agnes: Troy Town Maze",
+    "by": "Chris Downer",
+    "short": "Geograph, Troy Town Maze",
+    "url": "https://www.geograph.org.uk/photo/567273",
+    "rights": "CC BY-SA 2.0. Told here in our own words."
   }
 }

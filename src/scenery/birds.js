@@ -11,6 +11,7 @@ import * as THREE from 'three';
 import { FAR, FINE, KINDS, MID } from './bird-shapes.js';
 import { Flock } from './bird-look.js';
 import { AIR, arc, beat, clamp, ease, lerp, spells, steer, through, turn } from './bird-flight.js';
+import { dateFor } from './season.js';
 import { ORDER, ROCKS, SHORES, TOWN, atRocks, atShore, atTown } from './birds-where.js';
 
 const LIVE = 900, CAP = 40; // m, at detail 1, that a place has its birds from; the most at one place there
@@ -219,7 +220,8 @@ export async function createBirds(ctx, heightAt) {
 
   function update(camera, dt, sea, time) {
     if (!group.parent || !sea) return; frame++; W.t += dt; W.time = time; W.sea = sea; camera.updateMatrixWorld(); const was = W.was ??= W.cam.clone().setFromMatrixPosition(camera.matrixWorld); W.cam.setFromMatrixPosition(camera.matrixWorld); const moved = was.distanceTo(W.cam); W.fast = dt > 0 ? moved / dt : 0; was.copy(W.cam); if (moved > 30) stale = true;
-    const c = sea.conditions, w = ctx.env.wind; W.tide = c?.tide?.level ?? 0; W.night = ctx.env.uniforms.uNight.value > 0.45; W.wind.speed = min(15, (w?.speed ?? 4) * 0.8); W.wind.x = (w?.x ?? 0) * W.wind.speed; W.wind.z = (w?.z ?? 0) * W.wind.speed; const month = c?.date ? +`${c.date}`.slice(5, 7) - 1 : 6; if (month !== W.month) { W.month = month; for (const p of places) if (p.live) sleepy(p); }
+    const c = sea.conditions, w = ctx.env.wind; W.tide = c?.tide?.level ?? 0; W.night = ctx.env.uniforms.uNight.value > 0.45; W.wind.speed = min(15, (w?.speed ?? 4) * 0.8); W.wind.x = (w?.x ?? 0) * W.wind.speed; W.wind.z = (w?.z ?? 0) * W.wind.speed; const day = dateFor(ctx, sea), month = day ? +`${day}`.slice(5, 7) - 1 : 6; // by the same date as the plants
+    if (month !== W.month) { W.month = month; for (const p of places) if (p.live) sleepy(p); }
     const reach = LIVE * clamp(ctx.detail.finer, 0.6, 1.4);
     for (let i = frame === 1 || moved > 30 ? 0 : frame % 8; i < places.length; i += frame === 1 || moved > 30 ? 1 : 8) { const p = places[i], d = hypot(p.x - W.cam.x, p.z - W.cam.z) - p.r; p.air ??= p.sort === 'rocks' ? 0.2 : p.sort === 'shore' ? 0.06 : 0.3; if (!p.live && d < reach) { wake(p); stale = true; } else if (p.live && d > reach * 1.15) { sleepy(p); stale = true; } else if (p.live && W.t > p.look && p.birds.length) { p.look = W.t + 1.2 + rand() * 1.6; stir(p); } }
     for (const s of ships.values()) { s.x = s.ref.position.x; s.z = s.ref.position.z; } if (frame % 16 === 1) { boats(); for (const b of all) if (b.mode === 'stand' && b.place && W.hulls.length) for (const h of W.hulls) if (hypot(h.x - b.x, h.z - b.z) < SHY[b.kind][1] * (b.place.sort === 'quay' ? 0.3 : 1) + h.r && rand() < 0.5) { scare(b, h.x, h.z); break; } } if (frame % 40 === 7) pass(); if (W.t > cry && all.length) { const b = all[floor(rand() * all.length)], flies = b.mode === 'fly'; cry = W.t + 0.25; if (!W.night && !b.hidden && hypot(b.x - W.cam.x, b.z - W.cam.z) < 260 && rand() < (b.kind === 'shag' ? 0.005 : flies ? 0.3 : 0.05)) { call(b, 0.4 + rand() * 0.5); cry += 1 + rand() * 4; } } // now and then one gives voice

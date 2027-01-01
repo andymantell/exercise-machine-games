@@ -8,7 +8,7 @@ import { Document, Logger, NodeIO } from '@gltf-transform/core';
 import { EXTMeshoptCompression, EXTTextureWebP, KHRMeshQuantization } from '@gltf-transform/extensions';
 import { dedup, meshopt, prune, weld } from '@gltf-transform/functions';
 import { MeshoptDecoder, MeshoptEncoder, MeshoptSimplifier } from 'meshoptimizer';
-import { letters } from './letters.mjs';
+import { letters, shaded } from './letters.mjs';
 
 const FROM = process.argv[2], TO = fileURLToPath(new URL('../../public/models/close/', import.meta.url)), LITE = +(process.env.LITE || 5000), SMALL = +(process.env.SMALL || 256), PAINTED = !!process.env.PAINTED; // triangles; the picture the corners take their colour from
 // TINT=0.16: how dark clear panes are, for old thin glass seen from near.
@@ -71,11 +71,12 @@ for (const name of process.argv.slice(3)) {
   // The light one. Corners at one place facing much the same way are made one, with the mean of their colours, so that nothing holds the simplifier back.
   const raw = readFileSync(`${FROM}/${name}_small.rgb`), key = new Map(), first = [], pos = [], nor = [], col = [], n = [];
   const read = (u, v) => (Math.min(SMALL - 1, Math.floor(v * SMALL)) * SMALL + Math.min(SMALL - 1, Math.floor(u * SMALL))) * 3;
-  const { rest: I, faces } = PAINTED ? letters(P, all, (c) => { const o = read(U[all[c] * 2], U[all[c] * 2 + 1]); return [0, 1, 2].map((q) => (raw[o + q] / 255) ** 2.2); }) : { rest: all, faces: [] }; // lettering is kept as it is (letters.mjs)
+  const { rest: I, faces, whole: cut } = PAINTED ? letters(P, all, (c) => { const o = read(U[all[c] * 2], U[all[c] * 2 + 1]); return [0, 1, 2].map((q) => (raw[o + q] / 255) ** 2.2); }) : { rest: all, faces: [], whole: [] }; // lettering is kept as it is (letters.mjs)
   const lent = process.env.BOARDS ? behind(P, I, (c) => { const o = read(U[I[c] * 2], U[I[c] * 2 + 1]); return [0, 1, 2].map((q) => (raw[o + q] / 255) ** 2.2); }) : new Map();
+  const borrow = shaded(P, I, cut, 0.6);
   const idx = new Uint32Array(I.length), lettered = faces.reduce((a, f) => a + f.index.length / 3, 0);
   for (let c = 0; c < I.length; c++) {
-    const i = I[c], t = c - (c % 3), into = PAINTED ? 0.6 : 0, [u, v] = [0, 1].map((q) => U[i * 2 + q] * (1 - into) + ((U[I[t] * 2 + q] + U[I[t + 1] * 2 + q] + U[I[t + 2] * 2 + q]) / 3) * into), at = read(u, v); // a painted corner's colour is read a little inside its own face
+    const i = I[c], t = c - (c % 3), e = borrow.get(c) ?? c, r = e - (e % 3), into = PAINTED ? 0.6 : 0, [u, v] = [0, 1].map((q) => U[I[e] * 2 + q] * (1 - into) + ((U[I[r] * 2 + q] + U[I[r + 1] * 2 + q] + U[I[r + 2] * 2 + q]) / 3) * into), at = read(u, v); // a painted corner's colour is read a little inside its own face
     const k = `${[0, 1, 2].map((q) => Math.round(P[i * 3 + q] * 2000))},${[0, 1, 2].map((q) => Math.round(N[i * 3 + q] * 1.2))}`; if (!key.has(k)) key.set(k, []);
     let j = key.get(k).find((o) => !PAINTED || [0, 1, 2].every((q) => Math.abs(first[o * 3 + q] - raw[at + q]) < 45)); // PAINTED: only corners of one colour are made one
     if (j === undefined) { key.get(k).push((j = n.length)); n.push(0); first.push(raw[at], raw[at + 1], raw[at + 2]); pos.push(P[i * 3], P[i * 3 + 1], P[i * 3 + 2]); nor.push(0, 0, 0); col.push(0, 0, 0); }

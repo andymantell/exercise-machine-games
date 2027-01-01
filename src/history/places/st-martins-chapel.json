@@ -1,0 +1,138 @@
+{
+  "id": "st-martins-chapel",
+  "name": "St Martin's chapel",
+  "island": "St Martin's",
+  "about": "The only Methodist church left on the off islands",
+  "building": "w771855607",
+  "at": [2911, -5458],
+  "up": 8,
+  "view": [2958, 51, -5441, 1.222, -0.328],
+  "sections": [
+    {
+      "title": "The thatched chapel",
+      "parts": [
+        {
+          "says": "The Bible Christians, a group who had broken away from the Wesleyan Methodists, sent a young missionary to Scilly in 1821. Her name was Mary Anne Wherry.",
+          "from": [
+            {
+              "source": "framework-2019",
+              "where": "page 225"
+            }
+          ]
+        },
+        {
+          "says": "They built a chapel on this spot in 1822. People who watched it going up guessed that it was a barking house, a place to treat nets and sails.",
+          "from": [
+            {
+              "source": "conservation-2024",
+              "where": "page 81, citing Easton 2010"
+            }
+          ]
+        },
+        {
+          "says": "A description of 1835 says it was thirty feet by fourteen, and low, with its thatch tied down by straw ropes. Crowds met in it by candlelight.",
+          "from": [
+            {
+              "source": "conservation-2024",
+              "where": "page 81, citing Easton 2010"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "The chapel of 1836",
+      "parts": [
+        {
+          "says": "The islanders rebuilt it in 1836. They cut the stone themselves.",
+          "from": [
+            {
+              "source": "conservation-2024",
+              "where": "page 81, citing Easton 2010"
+            },
+            {
+              "source": "conservation-2024",
+              "where": "page 114"
+            }
+          ]
+        },
+        {
+          "says": "It has a gallery, and pews that took the place of benches in 1876. A hall for the Sunday school was added in 1881.",
+          "from": [
+            {
+              "source": "conservation-2024",
+              "where": "page 114, citing Easton 2010"
+            }
+          ]
+        },
+        {
+          "says": "This is the only off island that still has a Methodist church.",
+          "from": [
+            {
+              "source": "framework-2019",
+              "where": "page 225, citing Gill 1975"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "News Rock",
+      "parts": [
+        {
+          "says": "The rock in Higher Town now called Signal Rock used to be News Rock. Pilots kept watch from it, and people met there.",
+          "from": [
+            {
+              "source": "conservation-2024",
+              "where": "page 70"
+            }
+          ]
+        },
+        {
+          "says": "John Jeffery, a Baptist, preached in the open air in Higher Town in 1815. It was probably at News Rock.",
+          "from": [
+            {
+              "source": "conservation-2024",
+              "where": "page 81, citing Easton 2010"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "links": [
+    {
+      "to": "st-martins-church",
+      "says": "The parish church, up the hill.",
+      "from": [
+        {
+          "source": "conservation-2024",
+          "where": "page 81"
+        }
+      ]
+    },
+    {
+      "to": "garrison-lane-chapel",
+      "says": "The Wesleyans' chapel on St Mary's.",
+      "from": [
+        {
+          "source": "conservation-2024",
+          "where": "page 81"
+        }
+      ]
+    },
+    {
+      "to": "bryher-chapel",
+      "says": "Bryher's chapel, built in 1876.",
+      "from": [
+        {
+          "source": "conservation-2024",
+          "where": "page 114"
+        }
+      ]
+    }
+  ],
+  "missing": [
+    "what became of Mary Anne Wherry"
+  ]
+}

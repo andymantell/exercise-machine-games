@@ -26,7 +26,7 @@ with the boats picked there; one on the loading screen opens it without waiting.
 on the screen for phones, and a menu on the left of scenes. Code: `src/explore/`. C, R, L and P work there; F does not, as there is no boat to go back to.
 
 - A scene is one entry in `src/explore/scenes.js`, which says what it must give. The menu, the play button and the slider come by themselves.
-- Under the scenes are the weather, the tide and the time of day (`src/explore/weather.js`). The weathers are the rowing's (`src/sea/choice.js`). Each stays put when another
+- Under the scenes are the weather, the tide, the time of day and the time of year, which the plants follow ([seasons.md](seasons.md)) (`src/explore/weather.js`). The weathers are the rowing's (`src/sea/choice.js`). Each stays put when another
   changes. A new weather takes some seconds to work out, and a dragged tide moves at once with its waves following. The day runs from midnight to midnight, night and all
   (sea.md, "Night").
 - Under them too are the histories of places (`docs/histories.md`); `story=the-forge` opens one.

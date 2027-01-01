@@ -231,6 +231,36 @@
           "where": "page 157"
         }
       ]
+    },
+    {
+      "to": "nornour",
+      "says": "The island of brooches.",
+      "from": [
+        {
+          "source": "conservation-2024",
+          "where": "page 29"
+        }
+      ]
+    },
+    {
+      "to": "giants-castle",
+      "says": "A fort of the Iron Age.",
+      "from": [
+        {
+          "source": "framework-2019",
+          "where": "page 122"
+        }
+      ]
+    },
+    {
+      "to": "innisidgen",
+      "says": "Two entrance graves.",
+      "from": [
+        {
+          "source": "framework-2019",
+          "where": "page 33"
+        }
+      ]
     }
   ],
   "missing": []

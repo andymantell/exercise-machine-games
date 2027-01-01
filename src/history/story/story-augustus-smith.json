@@ -218,6 +218,26 @@
           "where": "page 221"
         }
       ]
+    },
+    {
+      "to": "tresco-abbey",
+      "says": "The house he built.",
+      "from": [
+        {
+          "source": "conservation-2024",
+          "where": "page 109"
+        }
+      ]
+    },
+    {
+      "to": "hugh-town-quay",
+      "says": "The pier he had to build.",
+      "from": [
+        {
+          "source": "conservation-2024",
+          "where": "page 94"
+        }
+      ]
     }
   ],
   "missing": []

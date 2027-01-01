@@ -6,6 +6,7 @@
 import * as THREE from 'three';
 import { GREENED, LAWN } from '../app/air.js';
 import { mirror } from './close.js';
+import { ROW, SEASON_GLSL, coastal, kindOf, rasterize, season } from './flowerland.js';
 import { pathShader, pathTextures } from './paths.js';
 import { WASH_GLSL } from '../sea/wash.js';
 
@@ -54,7 +55,8 @@ export function noiseTile(n = 512) {
 let shared = null; // the plants and boulders use the same pictures
 export function groundTextures() {
   shared ??= Promise.all([image(`${base()}scenery/ground.webp`), image(`${base()}scenery/cover.png`, { colorSpaceConversion: 'none', premultiplyAlpha: 'none' }),
-    fetch(`${base()}scenery/paths.json`).then((r) => { if (!r.ok) throw new Error(`paths.json: ${r.status}`); return r.json(); }), image(`${base()}scenery/seabed.webp`)]).then(([colour, cover, { paths }, seabed]) => {
+    fetch(`${base()}scenery/paths.json`).then((r) => { if (!r.ok) throw new Error(`paths.json: ${r.status}`); return r.json(); }), image(`${base()}scenery/seabed.webp`),
+    fetch(`${base()}scenery/flowers.json`).then((r) => { if (!r.ok) throw new Error(`flowers.json: ${r.status}`); return r.json(); })]).then(([colour, cover, { paths }, seabed, { fields }]) => {
     const c = new THREE.Texture(colour);
     Object.assign(c, { colorSpace: THREE.SRGBColorSpace, flipY: false, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, anisotropy: 4, needsUpdate: true });
     const bed = new THREE.Texture(seabed); // the share of sand, every 8 m (seabed.py)
@@ -66,10 +68,11 @@ export function groundTextures() {
       const d = g.getImageData(0, 0, size, 256).data;
       for (let i = 0; i < size * Math.min(256, size - y); i++) kinds[y * size + i] = d[i * 4];
     }
+    coastal(kinds, size); rasterize(kinds, size, fields, COVER); // flowerland.js: some of them say a little more than the kind
     const k = new THREE.DataTexture(kinds, size, size, THREE.RedFormat);
     Object.assign(k, { magFilter: THREE.NearestFilter, minFilter: THREE.NearestFilter, unpackAlignment: 1, needsUpdate: true });
-    const kindAt = (x, z) => { const i = Math.floor((x - COVER.X0) / COVER.CELL), j = Math.floor((z - COVER.Z0) / COVER.CELL); return i < 0 || j < 0 || i >= size || j >= size ? 0 : kinds[j * size + i]; };
-    return { colour: c, kinds: k, bed, noise: noiseTile(), kindAt, paths: pathTextures(paths) };
+    const codeAt = (x, z) => { const i = Math.floor((x - COVER.X0) / COVER.CELL), j = Math.floor((z - COVER.Z0) / COVER.CELL); return i < 0 || j < 0 || i >= size || j >= size ? 0 : kinds[j * size + i]; }, kindAt = (x, z) => kindOf(codeAt(x, z));
+    return { colour: c, kinds: k, bed, noise: noiseTile(), kindAt, codeAt, paths: pathTextures(paths) };
   });
   return shared;
 }
@@ -126,10 +129,10 @@ export async function groundMaterial(env, stones = false, scans = null) {
   const m = scans ? mirror(new THREE.MeshStandardMaterial({ color: 0xffffff }), env) : new THREE.MeshLambertMaterial({ color: 0xffffff }), sky = scans && m.onBeforeCompile;
   m.onBeforeCompile = (s) => {
     if (scans) { sky(s); Object.assign(s.uniforms, scans); }
-    Object.assign(s.uniforms, { uGround: { value: colour }, uKinds: { value: kinds }, uNoise: { value: noise }, uBed: { value: bed }, uTime: env.uniforms.uTime, uSkyHorizon: env.uniforms.uSkyHorizon, uSkyTop: env.uniforms.uSkyTop, uTide: env.uniforms.uTide, uSurge: env.uniforms.uSurge, uSurgeAt: env.uniforms.uSurgeAt, ...(stones ? {} : { uPathCells: { value: paths.cells }, uPaths: { value: paths.pieces } }) });
+    Object.assign(s.uniforms, { uGround: { value: colour }, uKinds: { value: kinds }, uNoise: { value: noise }, uBed: { value: bed }, uTime: env.uniforms.uTime, uSkyHorizon: env.uniforms.uSkyHorizon, uSkyTop: env.uniforms.uSkyTop, uTide: env.uniforms.uTide, uSurge: env.uniforms.uSurge, uSurgeAt: env.uniforms.uSurgeAt, ...season, ...(stones ? {} : { uPathCells: { value: paths.cells }, uPaths: { value: paths.pieces } }) });
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nvarying vec3 vWorld;${stones ? '' : ' attribute vec4 under; varying vec4 vUnder;'}`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>\nvWorld = (modelMatrix * ${stones ? 'instanceMatrix * ' : ''}vec4(position, 1.0)).xyz;${stones ? '' : ' vUnder = under;'}`);
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>${FRAG}${GREENED}${LAWN}${WASH_GLSL}${scans ? SCAN : ''}${stones ? '' : `varying vec4 vUnder;${pathShader(paths.most)}`}`)
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>${FRAG}${GREENED}${LAWN}${SEASON_GLSL}${WASH_GLSL}${scans ? SCAN : ''}${stones ? '' : `varying vec4 vUnder;${pathShader(paths.most)}`}`)
       .replace('#include <color_fragment>', `
         vec2 xz = vWorld.xz; float far = length(vWorld - cameraPosition);
         vec4 broad = texture2D(uNoise, xz * 0.0071), mid = texture2D(uNoise, xz * 0.031), close = texture2D(uNoise, xz * 0.17);
@@ -137,7 +140,8 @@ export async function groundMaterial(env, stones = false, scans = null) {
         close = mix(close, texture2D(uNoise, vec2(xz.x * 0.8 + xz.y * 0.6, xz.y * 0.8 - xz.x * 0.6) * 0.047), 0.7 * smoothstep(80.0, 300.0, far));
         // Look the kind of ground up a little to one side, by noise, so its edges are ragged and not squares.
         vec2 at = xz + (vec2(mid.r, broad.r) - 0.5) * 9.0 + (vec2(close.r, close.b) - 0.5) * 3.0;
-        float kind = floor(texture2D(uKinds, (at - GRID.xy) / GRID.z).r * 255.0 + 0.5);
+        float code = floor(texture2D(uKinds, (at - GRID.xy) / GRID.z).r * 255.0 + 0.5), kind = kindOf(code), salt = code > 31.5 && code < 63.5 ? uSeason.z : 0.0, bulbs = 0.0;
+        if (uSeason2.z > 0.0) { bulbs = fieldAt(uKinds, (xz - GRID.xy) / GRID.w); if (bulbs > 0.0) kind = 7.0; } // a field of narcissi keeps its straight edge
         ${stones ? '' : 'if (kind == 3.0 && vUnder.y > 0.5 && vUnder.x < 0.4) kind = vWorld.y > 5.0 ? 5.0 : vWorld.y < 0.7 ? 15.0 : 1.0; // the map of kinds knows rock only to 4 m, the survey to 1'}
         if (kind == 15.0) kind = close.b * 0.45 + mid.b * 0.35 + mid.r * 0.3 > ${WEEDY('(xz - GRID.xy) / GRID.z')} ? 3.0 : 1.0; // seabed: weed in clumps on sand
         vec3 c = texture2D(uGround, (mix(xz, at, 0.6) - GRID.xy) / GRID.z).rgb;
@@ -169,6 +173,7 @@ export async function groundMaterial(env, stones = false, scans = null) {
           // Moss, thrift and turf on the ledges above the spray.
           float ledge = smoothstep(14.0, 26.0, y + (mid.b - 0.5) * 14.0) * ${stones ? '0.25' : '1.0'} * smoothstep(0.46, 0.64, mid.g * 0.5 + close.b * 0.3 + broad.r * 0.2 + (0.33 - slope) * 0.9 - (cut.y - 0.5) * 0.2);
           stone = mix(stone, mix(vec3(0.075, 0.085, 0.024), vec3(0.135, 0.125, 0.045), close.a) * (0.5 + close.b), ledge * 0.85);
+          if (salt > 0.0) stone = mix(stone, vec3(0.50, 0.235, 0.36) * (0.5 + 0.7 * close.a), salt * smoothstep(5.0, 9.0, y) * smoothstep(0.55, 0.68, close.b * 0.6 + broad.r * 0.4 - slope * 0.15) * smoothstep(0.75, 0.35, slope) * 0.55); // thrift in the cracks
           float turf = land * smoothstep(0.62, 0.9, close.b + (0.3 - slope) * 0.8) * 0.8;
           c = mix(c, stone, rock * (1.0 - turf)); bump = h * ${stones ? '0.2' : '0.7'} * rock;
         }
@@ -193,21 +198,30 @@ export async function groundMaterial(env, stones = false, scans = null) {
             vec2 big = cobbles(xz * 2.9), bit = cobbles(xz * 7.3 + 9.0); float whole = smoothstep(0.15, 0.4, big.x) * step(0.25, big.y), away = smoothstep(18.0, 70.0, far);
             vec2 one = mix(vec2(bit.x * 0.5, bit.y), vec2(0.35 + 0.65 * big.x, big.y), whole); float peb = mix(mix(texture2D(uNoise, xz * 0.83).g, texture2D(uNoise, xz.yx * 0.47).g, 0.4), 0.58, smoothstep(25.0, 140.0, far));
             d = mix(d, vec3(0.27, 0.255, 0.235), 0.45); d = mix(d * (0.52 + 0.62 * one.x) * mix(vec3(0.72, 0.70, 0.70), vec3(1.3, 1.24, 1.14), one.y), d * (0.28 + 1.0 * peb), away) * (0.85 + 0.3 * mix(mid.b, broad.r, 0.5)); bump = mix(one.x * 0.16, peb * 0.18, away); float weed = 1.0 - smoothstep(-0.2, 0.8, y); d = mix(d, vec3(0.05, 0.042, 0.018), weed * 0.85); }
-          else if (kind == 4.0) { d *= 0.55 + 0.9 * close.b; d = mix(d, vec3(0.10, 0.045, 0.05) * (0.5 + close.b), mix(smoothstep(0.5, 0.62, mid.b), 0.4, even) * 0.35); bump = close.b * 0.5; }
+          else if (kind == 4.0) { d *= 0.55 + 0.9 * close.b; d = mix(d, vec3(0.10, 0.045, 0.05) * (0.5 + close.b), mix(smoothstep(0.5, 0.62, mid.b), 0.4, even) * 0.35); d = mix(d, vec3(0.155, 0.068, 0.130) * (0.35 + 1.1 * close.b), uSeason.w * mix(smoothstep(0.36, 0.6, mid.b * 0.6 + close.r * 0.4), 0.55, even) * 0.45); bump = close.b * 0.5; }
           else if (kind == 5.0 || kind == 11.0) { // as grass.js has it close to: green, with last year's straw standing in it
             d *= (0.6 + 0.8 * close.b) * mix(1.0, 0.4 + 1.15 * frond, leafy); d = mix(d, d * vec3(1.35, 1.1, 0.7), mix(smoothstep(0.45, 0.65, mid.r), 0.5, even) * 0.35);
             d *= mix(vec3(0.78, 0.98, 0.72), vec3(1.06, 1.05, 0.76), mix(smoothstep(0.45, 0.75, frond * 0.55 + mid.g * 0.45), 0.4, even)); bump = close.b * 0.45 + frond * 0.12 * leafy; }
           else if (kind == 13.0) { // bracken: waist-high fronds, pale at the tips over dark gaps, in drifts
+            if (uSeason.x > 0.0) d = mix(d, deadFern(mid.r) * (0.85 + 0.3 * broad.b), turned(mix(smoothstep(0.3, 0.7, mid.b * 0.5 + close.r * 0.5), 0.5, 0.5 * even)));
             float tip = smoothstep(0.25, 0.8, close.b * 0.7 + close.a * 0.3); d *= (0.45 + 1.0 * tip) * (0.85 + 0.35 * mix(mid.r, 0.5, even)); d = mix(d, d * vec3(1.45, 1.15, 0.8), mix(smoothstep(0.45, 0.7, mid.b), 0.4, even) * 0.3); d *= mix(1.0, 0.12 + 1.45 * frond, leafy); float off = smoothstep(90.0, 170.0, far); d *= mix(vec3(1.0), vec3(0.62, 0.70, 0.60) * (0.62 + 0.8 * smoothstep(0.35, 0.68, close.r * 0.5 + mid.b * 0.5)), off); bump = tip * mix(0.6, 1.1, off) + frond * 0.25 * leafy; /* past the last fronds: as dark as they are, in clumps */ }
           else if (kind == 14.0) { // marram on the dunes: straw-green tussocks with sand between
             float tuft = smoothstep(0.3, 0.6, close.b); d = mix(vec3(0.36, 0.31, 0.23) * (0.9 + 0.15 * close.a), mix(d * 1.1, vec3(0.074, 0.082, 0.02), 0.9) * (0.55 + 0.8 * close.b), max(tuft, 0.62 + 0.38 * mid.r)); bump = close.b * 0.5; }
           else if (kind == 9.0) d *= 0.92 + 0.16 * close.a;
           else if (kind == 8.0) d *= 0.6 + 0.5 * close.b;
           else if (kind == 16.0) { d = worn(broad, mid, close); bump = close.b * 0.25; }
-          else if (kind == 6.0) { d = lawn(d, xz, broad, mid, close, far); bump = close.b * 0.1; float drift = daisies(broad, mid, close); // daisies: white dots two to the hand close to, a pale bloom from farther off
+          else if (kind == 6.0) { d = lawn(d, xz, broad, mid, close, far); bump = close.b * 0.1; float drift = daisies(broad, mid, close) * (1.0 - 0.85 * uSeason2.y); // daisies: white dots two to the hand close to, a pale bloom from farther off
             if (drift > 0.0) { vec2 q = xz * 13.0, w = floor(q), at_ = fract(sin(vec2(dot(w, vec2(127.1, 311.7)), dot(w, vec2(269.5, 183.3)))) * 43758.5453); float dot_ = 1.0 - smoothstep(0.08, 0.13, length(fract(q) - 0.2 - 0.6 * at_)), some = step(1.0 - 0.6 * drift, fract(at_.x * 57.0 + at_.y * 31.0)); d = mix(d, vec3(0.62, 0.62, 0.58), mix(dot_ * some, 0.016 * drift, smoothstep(9.0, 26.0, far))); } }
           else { d *= 0.82 + 0.36 * close.b * (0.6 + 0.8 * close.a); bump = close.b * 0.1; }
-          c = mix(greened(d, kind), c, rock);
+          if (uSeason2.y > 0.0 && ((kind > 4.5 && kind < 7.5) || kind == 10.0 || kind == 11.0 || kind == 16.0)) d = lushly(d);
+          d = greened(d, kind);
+          if (salt > 0.0 && kind != 13.0) d = mix(d, vec3(0.47, 0.21, 0.33) * (0.45 + 0.9 * close.a), salt * mix(0.4, 1.0, smoothstep(10.0, 40.0, far)) * thriftAt(broad, mid, close) * (kind == 4.0 ? 0.25 : 0.42) * (1.0 - smoothstep(20.0, 30.0, y)));
+          if (bulbs > 0.0) { // rows of narcissi: bare earth between banks of leaves, and the flowers over them
+            vec2 way = rowWay(bulbs); float u = dot(xz, vec2(-way.y, way.x)) / ${ROW}, off = abs(fract(u + 0.5) - 0.5) * 2.0, seen = 1.0 - smoothstep(0.25, 0.8, far * 0.0016 / ${ROW}), by = 1.0 - smoothstep(8.0, 40.0, far), bank = mix(0.62, 1.0 - smoothstep(0.42 - 0.3 * by, 0.78 - 0.08 * by, off + (mix(close.a, close.b, by) - 0.5) * 0.3), seen); vec4 petal = petalOf(bulbs);
+            vec3 earth = vec3(0.118, 0.088, 0.058) * (0.7 + 0.5 * close.a), leaf_ = vec3(0.046, 0.082, 0.026) * (0.65 + 0.7 * close.b); float heads = petal.a * (0.42 + 0.5 * mix(close.a, 0.5, even) + 0.3 * (mid.r - 0.5)) * smoothstep(14.0, 50.0, far); leaf_ = mix(leaf_, mix(earth * 0.5, leaf_, 0.4), by); // near by the flowers themselves stand over it (flowers.js)
+            d = mix(d, mix(earth, mix(leaf_, petal.rgb * 0.8, clamp(heads, 0.0, 0.6)), bank), smoothstep(0.0, 0.5, uSeason2.z)); bump = bank * 0.25 * seen;
+          }
+          c = mix(d, c, rock);
         }
         ${stones ? '' : `if (kind > 3.5) { // roads and footpaths: where a footpath crosses bare rock it hardly shows
           vec3 path = pathAt(xz, (close.r - 0.5) * 1.2 + (close.b - 0.5) * 0.7 + (mid.b - 0.5) * 0.8, far * 0.0011);

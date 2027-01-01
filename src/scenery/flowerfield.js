@@ -4,6 +4,7 @@
 // `bare`: where it stops short, (x, z) => 0 to 1, the share that has come up. Close to, each head is two to four flowers of six petals round a cup; at the middle level one larger flower stands for a head; from further off a row is a low bank, green under yellow.
 import { sways } from './sway.js';
 import { chance } from './kit.js';
+import { fieldNow } from './season.js';
 import { lin } from './parts.js';
 import { LAYER } from './textures.js';
 
@@ -31,16 +32,16 @@ function flower(mesh, [x, y, z], a, r, petal, cup, tip, plain = false) {
 
 export function field(m, { ring, along, gap = 0.85, ground, petal = [0xeec41c, 0xf2cf30, 0xe5b714], cup = 0xea8f10, leaf = [0x37552a, 0x42622e, 0x2e4926, 0x4f6c34], high = 0.42, bare = () => 1, from = null, beside = 7, seed = 1 }) {
   const mesh = m.mesh, near = m.level > 2, fine = m.level > 1, y = heightOn(ground), l = Math.hypot(...along), d = along.map((v) => v / l), offs = ring.map((p) => p[0] * -d[1] + p[1] * d[0]), lo = Math.min(...offs), hi = Math.max(...offs), P = petal.map(tint), C = tint(cup), G = leaf.map(tint);
-  if (m.level < 0.5) return;
+  const now = fieldNow(); if (m.level < 0.5 || now === 'bare') return; const open = now === 'flower'; // out of flower it is rows of leaves, and in summer bare ground
   const light = m.level < 1, every = light ? 3.4 : gap, long = light ? 9 : 4.5, first = lo + every / 2;
   for (let k = 0, off = first; off < hi; off += every, k++) for (const [a, b] of spans(ring, d, off)) {
     const at = (t, side = 0, up = 0) => { const x = d[0] * t - d[1] * (off + side), z = d[1] * t + d[0] * (off + side); return [x, y(x, z) + up, z]; };
     // from further off a row is the bank its leaves make
     const n = fine ? 0 : Math.max(1, Math.round((b - a) / long)), w = light ? every / 2 : 0.27, top = high * (light ? 0.8 : 0.85);
     for (let i = 0; i < n; i++) { const p = a + ((b - a) * i) / n, q = a + ((b - a) * (i + 1)) / n, mid = at((p + q) / 2); if (bare(mid[0], mid[2]) < 0.5) continue;
-      if (light) { mesh.blade([at(p, -w, top), at(q, -w, top), at(q, w, top), at(p, w, top)], [0, 1, 0], { ...P[0], color: P[0].color.map((v, j) => v * 0.52 + G[0].color[j] * 0.48) }); continue; }
+      if (light) { mesh.blade([at(p, -w, top), at(q, -w, top), at(q, w, top), at(p, w, top)], [0, 1, 0], { ...P[0], color: P[0].color.map((v, j) => (open ? v * 0.52 + G[0].color[j] * 0.48 : G[0].color[j])) }); continue; }
       for (const s of [-1, 1]) mesh.blade([at(p, s * w * 1.25), at(q, s * w * 1.25), at(q, s * w * 0.55, top), at(p, s * w * 0.55, top)], unit(-d[1] * s * 0.8, 0.7, d[0] * s * 0.8), G[k % 4], [0.6, 0.6, 1, 1]);
-      mesh.blade([at(p, -w * 0.9, top + 0.03), at(q, -w * 0.9, top + 0.03), at(q, w * 0.9, top + 0.03), at(p, w * 0.9, top + 0.03)], [0, 1, 0], { ...P[(i + k) % 3], color: P[(i + k) % 3].color.map((v, j) => v * 0.62 + G[1].color[j] * 0.38) }); }
+      mesh.blade([at(p, -w * 0.9, top + 0.03), at(q, -w * 0.9, top + 0.03), at(q, w * 0.9, top + 0.03), at(p, w * 0.9, top + 0.03)], [0, 1, 0], { ...P[(i + k) % 3], color: P[(i + k) % 3].color.map((v, j) => (open ? v * 0.62 + G[1].color[j] * 0.38 : G[1].color[j])) }); }
     if (!fine) continue;
     const pace = near ? 0.23 : 0.34, count = Math.floor((b - a) / pace);
     for (let i = 0; i < count; i++) {
@@ -49,7 +50,7 @@ export function field(m, { ring, along, gap = 0.85, ground, petal = [0xeec41c, 0
       const rooted = mesh.vertices;
       for (let j = 0, leaves = whole ? 18 : near ? 5 : 4; j < leaves; j++) { const g = j * 2.4 + r(5) * 6, lean = 0.05 + 0.26 * r(j * 2.3 + 6), h = tall * (0.66 + 0.4 * r(j + 11)), root = put(g + 1, 0.1 * r(j + 50), -0.03), e = put(g, lean, h), t = whole ? 0.007 : near ? 0.014 : 0.022, wx = -Math.sin(g) * t, wz = Math.cos(g) * t; mesh.blade([[root[0] - wx, root[1], root[2] - wz], [root[0] + wx, root[1], root[2] + wz], [e[0] + wx * 0.5, e[1], e[2] + wz * 0.5], [e[0] - wx * 0.5, e[1], e[2] - wz * 0.5]], unit(Math.cos(g) * 0.5, 0.9, Math.sin(g) * 0.5), G[(j + i) % 4], [0.3, 0.3, 1.15, 1.15]); }
       // heads: each on its stem, its flowers all looking much the same way, more to the sun than not
-      for (let j = 0, heads = near ? (whole ? 6 : 5) + (r(20) > 0.5) : 5; j < heads; j++) {
+      for (let j = 0, heads = !open ? 0 : near ? (whole ? 6 : 5) + (r(20) > 0.5) : 5; j < heads; j++) {
         const g = r(21 + j) * 6.28, face = 1.2 + (r(25 + j) - 0.5) * 4.4, H = put(g, 0.04 + 0.2 * r(28 + j), tall * (0.88 + 0.28 * r(31 + j))), look = P[Math.floor(r(34 + j) * 3)];
         if (!near) { flower(mesh, H, face, 0.072, look, C, 0.35, true); continue; }
         const foot = put(g, 0.03, tall * 0.35), t = 0.004; if (whole) mesh.blade([[foot[0] - t, foot[1], foot[2] + t], [foot[0] + t, foot[1], foot[2] - t], H], unit(Math.cos(face), 0.6, Math.sin(face)), G[1], [0.7, 0.7, 1.5]);
