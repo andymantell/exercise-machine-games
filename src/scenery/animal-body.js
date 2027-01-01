@@ -132,7 +132,7 @@ export async function createKind(name, room, env, { lite = false, renderer } = {
   const of = `${base}models/animals/${name}`, [buffer, map] = await Promise.all([fetch(`${of}.bin`).then((r) => { if (!r.ok) throw new Error(`${name}: ${r.status}`); return r.arrayBuffer(); }), new THREE.TextureLoader().loadAsync(`${of}${lite ? '-lite' : ''}.webp`)]);
   map.flipY = false; map.anisotropy = 8; map.needsUpdate = true;
   const made = unpack(buffer, KINDS[name].hairAt), { head, attributes, lists } = made, kind = facts(name, made), { bones } = kind;
-  const wide = bones.length * 3 + EXTRA, numbers = new Float32Array(wide * room * 4), pose = new THREE.DataTexture(numbers, wide, room, THREE.RGBAFormat, THREE.FloatType); pose.needsUpdate = true;
+  const wide = bones.length * 3 + EXTRA, numbers = new Float32Array(wide * room * 4), pose = new THREE.DataTexture(numbers, wide, room, THREE.RGBAFormat, THREE.FloatType); pose.needsUpdate = true; pose.onUpdate = () => { kind.whole = false; }; // once all of it is on the graphics card, only the rows that change go there
   const uniforms = { uPose: { value: pose }, uLo: { value: new THREE.Vector3(...head.lo) }, uSize: { value: head.size } }, full = look(kind, env, map, uniforms), plain = look(kind, env, null, uniforms), shade = shadow(kind, uniforms), group = new THREE.Group();
   const mesh = (l, material) => {
     const g = new THREE.InstancedBufferGeometry(); for (const [k, a] of Object.entries(attributes)) g.setAttribute(k, a); g.setIndex(new THREE.BufferAttribute(lists[l], 1));
@@ -146,8 +146,7 @@ export async function createKind(name, room, env, { lite = false, renderer } = {
     colour(row, paint, pattern, other, seed, own) { numbers.set([...paint, pattern, ...other, seed, ...own], (row * wide + bones.length * 3) * 4); pose.needsUpdate = true; pose.clearUpdateRanges(); kind.whole = true; },
     wet(row, v) { numbers[(row * wide + bones.length * 3 + 2) * 4] = v; },
     // m: each bone's three rows, as Pose makes them
-    place(row, m) { numbers.set(m, row * wide * 4); if (!kind.whole) { pose.addUpdateRange(row * wide * 4, wide * 4); pose.needsUpdate = true; } },
-    begun() { kind.whole = false; }, // called once the frame before has been drawn
+    place(row, m) { numbers.set(m, row * wide * 4); if (!kind.whole) { pose.addUpdateRange(row * wide * 4, wide * 4); } pose.needsUpdate = true; },
     list(m, whose) { const a = m.geometry.attributes.who; for (let i = 0; i < whose.length; i++) a.array[i] = whose[i]; a.needsUpdate = true; m.geometry.instanceCount = whose.length; m.visible = whose.length > 0; },
     dispose() { pose.dispose(); map.dispose(); } });
 }

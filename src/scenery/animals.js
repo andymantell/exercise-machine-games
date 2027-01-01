@@ -70,7 +70,7 @@ export function createAnimals(ctx, heightAt) {
       }
       if (gap < HEARD && ctx.sound && (s.group.call -= dt) < 0) speak(s, gap);
     }
-    for (const k of Object.values(kinds)) { k.levels.forEach((m, l) => k.list(m, lists[k.name][l])); k.list(k.stand, lists[k.name][4]); k.begun(); }
+    for (const k of Object.values(kinds)) { k.levels.forEach((m, l) => k.list(m, lists[k.name][l])); k.list(k.stand, lists[k.name][4]); }
     if (moved && frame - stirs > (phone ? 300 : 45)) { stirs = frame; env.shade?.stirred?.(); }
   };
   // One of them calls now and then, with its head up
