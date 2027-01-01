@@ -501,6 +501,12 @@ export function gasBottle(m, f, u, o, y, { r = 0.19, high = 0.62, look = gloss(0
   if (m.level < 1) return; const [x, , z] = f.at(u, o, 0), s = m.level > 2 ? 18 : 8; m.mesh.lathe({ x, z, sides: s, rings: [[r * 0.92, y], [r, y + 0.04], [r, y + high * 0.76], [r * 0.82, y + high * 0.9], [r * 0.4, y + high * 0.98], [0.02, y + high]], ...look }); if (m.level > 1) m.mesh.lathe({ x, z, sides: s, rings: [[r * 0.55, y + high * 0.94], [r * 0.5, y + high + 0.13], [r * 0.44, y + high + 0.13]], ...look });
 }
 
+// A thin mast with a short arm near its head, as aerials have, leaning a little: from its foot [u, y] to its head [u, y] at o; arm: [u0, u1, y]. It is drawn at every level, for a landmark must not lose its top.
+export function armMast(m, f, { foot, head, o = 0, arm, r = 0.028, look = gloss(0x6d7072, 'grey') }) {
+  const w = { ...look, whole: true }, near = m.level > 1; m.mesh.bar(f.at(foot[0], o, foot[1]), f.at(head[0], o, head[1]), near ? r : r * 1.5, w, m.level > 2 ? 10 : 3); if (!near) return;
+  if (arm) m.mesh.bar(f.at(arm[0], o, arm[2]), f.at(arm[1], o, arm[2]), r * 0.5, w, 6);
+}
+
 // Small coloured bulbs on a dark wire, in shallow loops along a wall from u0 to u1 (the cafe on Porthcressa, P1151). Close to only.
 export function festoon(m, f, u0, u1, o, y, { gap = 0.33, sag = 0.035, seed = 1, hues = [0xc8352c, 0x2f9a57, 0x2b62b8, 0xe0b52a, 0xd9742a] } = {}) {
   if (m.level < 3) return; const WIRE = gloss(0x24262a, 'black'), n = Math.round((u1 - u0) / gap), at = (i) => [u0 + ((u1 - u0) * i) / n, o, y - sag * Math.abs(Math.sin(i * 0.8 + seed))];

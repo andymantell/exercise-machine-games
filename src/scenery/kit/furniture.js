@@ -639,6 +639,16 @@ export function bookBox(m, f, u, o, y, { turn = 0, tub: pot = gloss(0x1f6a4c), t
   leaningBoard(m, g, { u0: 0.06, u1: 0.29, o: -b - 0.01, y0: t + 0.08, y1: t + 0.43, lean: 0.1, look: gloss(0xe9e7df), thick: 0.012 }, (q) => { for (const [h, w, c] of [[0.28, 0.16, 0x3a5f86], [0.22, 0.12, 0x4a4a4a], [0.17, 0.14, 0x4a4a4a], [0.09, 0.07, 0xb5623a]]) m.flat(q, [[0.175 - w / 2, 0.002, t + 0.08 + h], [0.175 + w / 2, 0.002, t + 0.08 + h], [0.175 + w / 2, 0.002, t + 0.1 + h], [0.175 - w / 2, 0.002, t + 0.1 + h]], [0, 1, 0], gloss(c)); });
 }
 
+const GOALTUBE = gloss(0x9a9ea0, 'grey', 120), GOALSTRAP = gloss(0x24262a, 'black');
+// A football goal of steel tube stood up on its end frames and leant on a wall (P1607). f: the wall's frame; u0, u1: where its posts come; foot, head: heights of its feet and its crossbar; out: how far off the wall its feet stand; twin: how far before the crossbar
+// its second tube runs; stays: thin tubes across it [u, y, u, y]; strap: how far down the first post a strap holds it.
+export function leaningGoal(m, f, { u0, u1, foot, head, out = 0.6, twin = 0.13, stays = [], strap = 0.35, r = 0.028, look = GOALTUBE }) {
+  if (m.level < 1) return; const o = (y) => r + 0.02 + (out * (head - y)) / (head - foot), P = (u, y, d = 0) => f.at(u, o(y) + d, y), bar = (a, b, q = r, l = look) => m.mesh.bar(a, b, q, { ...l, whole: true }, m.level > 2 ? 10 : 4), low = foot - 0.12;
+  for (const d of [0, twin]) { bar(P(u0, head, d), P(u1, head, d)); for (const u of [u0, u1]) bar(P(u, head, d), P(u, low, d)); }
+  for (const u of [u0, u1]) for (const t of [0, 0.55, 0.96]) bar(P(u, head - (head - foot) * t), P(u, head - (head - foot) * t, twin), r * 0.8); for (const [a, p, b, q] of stays) bar(P(a, p, twin / 2), P(b, q, twin / 2), r * 0.4);
+  if (m.level > 2 && strap) { const y = head - strap; for (const d of [-r * 1.3, twin + r * 1.3]) bar(P(u0 - 0.03, y, d), P(u0 + 0.03, y, d), 0.014, GOALSTRAP); for (const s of [-1, 1]) bar(P(u0 + s * 0.034, y, -r), P(u0 + s * 0.034, y, twin + r), 0.012, GOALSTRAP); }
+}
+
 const CAST_DARK = gloss(0x3d3b3a, 'black'), SLATE_TOP = gloss(0x57514d, 'grey', 120);
 // A cast garden table, dark, on four legs that bow out and curl at the foot: its top pierced in rings, round or, with `long`, oblong with rounded ends (the cafe on Porthcressa, P1151). r: half its width.
 export function scrollTable(m, f, u, o, y, { r = 0.52, long = 0, high = 0.72, turn = 0, top = SLATE_TOP, look = CAST_DARK } = {}) {
