@@ -3,18 +3,21 @@
 // Judged: the front door (hidden between the bays), the ground floor's west and back windows, and the gate. The chimney on the east eave stands in P84 and P79, not in the survey.
 // u runs along the front from its east corner, o out to Church Street; heights are above mean sea level.
 import { Frame } from '../parts.js';
+import { fitted } from '../hewn.js';
 import { lichen } from '../recipes.js';
-import { built, gloss, of } from '../kit/basics.js';
-import { slabStack } from '../kit/chimneys.js';
-import { grow, ivyCoat } from '../kit/planting.js';
+import { built, gloss, hexes, of } from '../kit/basics.js';
+import { grow, leafMound } from '../kit/planting.js';
 import { hippedRoof, slatedDormer } from '../kit/roofs.js';
 import { boxSash, casement, sillsAt } from '../kit/windows.js';
-import { backBlock } from '../kit/walls.js';
-import { fieldWall } from '../kit/yardwalls.js';
+import { backBlock, OLD_RUBBLE } from '../kit/walls.js';
+import { beddedWall } from '../kit/yardwalls.js';
 
 const M = new Frame(610.11, -545.48, -0.9665, 0.2566), BACK = M.back(0, 0), WEST = M.across(10.12, 0, 1), EAST = M.across(0, 0, -1), L = 10.12, D = 11.55, EAVE = 14.05, RIDGE = 16.95, FOOT = 7.1, FLOOR = 7.75;
-const WALL = of('render', 0xf4f0e2), WHITE = gloss(0xf2f4f3), SILL = of('render', 0xdedbd0), LID = of('slate', 0x41444a), CHEEK = of('slate', 0x3d4046), STACK = of('render', 0xe9e8e2), LEAN = of('slate', 0x55565a), GREY = gloss(0xa9adb0, 'grey');
+const WALL = of('render', 0xf4f0e2), WHITE = gloss(0xf2f4f3), SILL = of('render', 0xdedbd0), LID = of('slate', 0x4c4a49), CHEEK = of('slate', 0x4a4644), STACK = of('render', 0xe9e8e2), LEAN = of('slate', 0x55565a), GREY = gloss(0xa9adb0, 'grey');
 const SLATES = { slate: [0x56524f, 0x4c4947, 0x5f5954, 0x514e4c], growth: [0x6b6450, 0x625d4e], grown: lichen({ ridge: 0.1, all: 0.03 }) };
+const DARKLEAF = hexes([0x2f4420, 0x263a1b, 0x3a5228, 0x465c30]).map((c) => ({ ...of('render', 0), color: c }));
+// The street wall's rubble, buff and grey in wide pale pointing (P305), and the same from further off.
+const TONES = hexes([0x928876, 0x9a907e, 0x8b8171, 0xa09580, 0x91897c]), RUBBLE = { tones: TONES, mortar: of('concrete', 0xa3987f), lay: fitted, size: [0.32, 0.2], big: 0.14, small: 0.35, joint: 0.034, pale: 0.14, cell: 0.1, out: 0.014, grow: 0.002 }, FAR = { ...OLD_RUBBLE, tones: TONES, mortar: RUBBLE.mortar, joint: 0.02, look: of('coursed', 0x9b917f) };
 
 function manse(m) {
   const near = m.level > 2, fine = m.level > 1;
@@ -33,14 +36,13 @@ function manse(m) {
   slatedDormer(m, WEST, { ...dormer, mid: 5.98, half: 1.07, face: -1.22, back: -5.1, foot: 14.5, eave: 16.46, top: 17.04, win: { half: 0.62, y0: 15.15, y1: 16.3, more: panes }, seed: 21 });
   slatedDormer(m, BACK, { ...dormer, mid: -4.64, half: 0.95, face: D - 1.4, back: 6.5, foot: 14.5, eave: 16.4, top: 16.97, win: { half: 0.6, y0: 15.1, y1: 16.3, more: { style: { split: [0.5] } } }, seed: 31 });
   if (m.level > 0.5) m.skylight(WEST, { u0: 3.35, u1: 4.2, mid: -5.12, ridge: RIDGE, o: 0.26, y: EAVE - 0.15, from: 0.38, to: 0.62 });
-  slabStack(m, M, { u0: -0.1, u1: 0.62, o0: -5.45, o1: -4.6, foot: 13.6, cap: 16.55, tip: 16.98, look: STACK, over: 0.06 });
+  m.box(M, -0.1, 0.62, -5.45, -4.6, 13.6, 16.72, STACK, { back: true }); if (fine) m.box(M, -0.16, 0.68, -5.51, -4.54, 16.72, 16.86, STACK, { back: true, under: true });
   // the lean-to on the east side
   backBlock(m, EAST.back(0, 0), 4.6, 9.5, -2.8, 0, 10.6, 11.6, WALL, { foot: FOOT, roof: LEAN, holes: [casement(5.4, 6.8, 8.8, 10.0, { split: [0.5] })] });
   m.pipe(M, L - 0.12, 0, FOOT + 0.3, EAVE - 0.1, WHITE); if (near) m.box(WEST, 0.95, 1.15, 0, 0.02, 10.1, 10.3, GREY, { under: true });
-  ivyCoat(m, WEST, { u0: 1.9, u1: 3.35, y0: 7.3, y1: 12.2, deep: 0.35, seed: 6, spread: (u, y) => Math.min(1, 1.5 - Math.abs(u - 2.65) * 1.5) * Math.min(1, (12.25 - y) * 1.6) });
-  // the garden: a rubble wall on the street with a bed of shrubs behind it, and ivy climbing beside the small window
-  const wall = [[[-9.6, 9.75], 8.0, 9.0], [[-2, 9.7], 7.7, 8.75], [[5, 9.7], 7.35, 8.4], [[8.2, 9.75], 7.3, 8.35], [[9.6, 9.75], 7.25, 8.3], [[16, 10.1], 7.0, 8.05], [[22.4, 10.5], 6.7, 7.8]];
-  wall.slice(1).forEach(([b, y, t], i) => { if (i !== 3) fieldWall(m, M, [wall[i][0], b], Math.min(y, wall[i][1]) - 0.3, (t + wall[i][2]) / 2, 40 + i * 2, 0.36); });
+  if (m.level > 1) for (const [u, o, r, h, s] of [[2.9, 0.75, 1.0, 3.6, 3], [3.4, 0.9, 0.95, 4.4, 4], [2.75, 0.55, 0.7, 4.9, 5]]) { const [x, , z] = WEST.at(u, o, 0); leafMound(m, [x, z, 7.4], r, h, { looks: DARKLEAF, many: 1100, size: 0.09, core: 0.92, seed: s }); }
+  // the garden: a rubble wall on the street with a bed of shrubs behind it, its other arm between this garden and the terrace's (P305), and a tall dark shrub against the west wall
+  const face = { hewn: RUBBLE, stone: FAR, look: FAR.look }; [[[-9.6, 9.75, 9.05], [-2, 9.7, 8.8], [8.3, 9.75, 8.35], 6.9], [[9.5, 9.75, 8.3], [16, 10.1, 8.05], [22.4, 10.5, 7.9], 6.5], [[22.35, 10.3, 8.7], [22.3, 5, 8.85], [22.2, 0.2, 8.9], 6.5]].forEach(([a, b, c, foot], i) => beddedWall(m, M, c ? [a, b, c] : [a, b], { foot, wide: 0.4, face, seed: 5 + i * 20 }));
   if (fine) grow(m, 'methodistmanse');
 }
 
