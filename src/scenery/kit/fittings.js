@@ -686,6 +686,13 @@ export function crestedPlate(m, f, u, y, lines, { o = 0, wide = 0.8, high = 0.36
   for (const [name, at, across, tall] of lines) lettering(m, f, name, { mid: u, o: o + deep + 0.001, y: y + at, high: tall, wide: across, look: letters });
 }
 
+// An old air conditioner let through a wall high up (the hospital, P33): a white steel box on a black iron tray, brown grilles in its front and in its side towards more u. u0..u1, y0..y1: its front; out: how far it stands out.
+export function airBox(m, f, { u0, u1, y0, y1, out = 0.52, look = gloss(0xe9ebe9), grille = of('render', 0x6a3a26), iron = gloss(0x1f1d1c, 'black') }) {
+  if (m.level < 1) return; m.box(f, u0, u1, 0, out, y0, y1, look, { under: true }); m.box(f, u0 + 0.06, u1 + 0.05, 0, out + 0.03, y0 - 0.07, y0, iron, { under: true }); if (m.level < 2) return;
+  const g = f.across(u1, 0, 1), h = y1 - y0, set = (e, a, b, o) => { m.box(e, a, b, o, o + 0.006, y0 + h * 0.14, y1 - h * 0.14, grille); if (m.level > 2) for (let k = 0; k < 9; k++) { const y = y0 + h * (0.17 + 0.08 * k); m.box(e, a, b, o + 0.006, o + 0.016, y, y + h * 0.03, { ...grille, color: grille.color.map((v) => v * 0.55) }, { under: true }); } };
+  set(f, u0 + (u1 - u0) * 0.45, u1 - 0.04, out); set(g, -out + 0.12, -out * 0.35, 0);
+}
+
 // A round ship's lamp on a wall, its glass behind a cage of two hoops and a cross (Harry's Lookout, P1385, P1422): its middle at u, y, the wall at o, r half its width.
 export function cagedLamp(m, f, u, y, { o = 0, r = 0.13, look = gloss(0x3a3f43, 'grey'), glass = gloss(0xcfd0c6) } = {}) {
   if (m.level < 2) return; const n = m.level > 2 ? 18 : 8, P = (q, t, d) => [u + q * Math.cos(t), o + d, y + q * Math.sin(t)], T = Array.from({ length: n + 1 }, (_, i) => (i * 2 * Math.PI) / n), disc = (q, d, l) => m.flat(f, T.slice(0, n).map((t) => P(q, t, d)), [0, 1, 0], l);

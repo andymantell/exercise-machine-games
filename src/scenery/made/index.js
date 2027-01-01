@@ -42,6 +42,10 @@ import { GREENSIDE_HOUSE } from './greenside.js';
 import { BEACH_COTTAGE } from './beachcottage.js';
 import { BAY_VIEW } from './bayview.js';
 import { ISLAND_OFFICE } from './islandoffice.js';
+import { BEHIND_CHURCH } from './behindchurch.js';
+import { PORTHMELLON_SLOPE } from './porthmellonslope.js';
+import { BY_HOSPITAL } from './byhospital.js';
+import { MARYS_HOSPITAL } from './maryshospital.js';
 import { ABBEY_FARM } from './abbeyfarm.js';
 import { ABBEY_ROW } from './abbeyrow.js';
 import { CARNWETHERS } from './carnwethers.js';
@@ -249,6 +253,8 @@ import { PORTHCRESSA_GLASS } from './porthcressaglass.js';
 import { PORTHCRESSA_FLATS } from './porthcressaflats.js';
 import { NEW_INN } from './newinn.js';
 import { COBBLERS } from './cobblers.js';
+import { COBBLERS_ROW } from './cobblersrow.js';
+import { SLIP_HOUSE } from './sliphouse.js';
 import { PORTHCRESSA_BEACH } from './porthcressabeach.js';
 import { PORTHCRESSA_GREEN } from './porthcressagreen.js';
 import { PENNLYON_WEST } from './pennlyonwest.js';
@@ -506,6 +512,8 @@ export const MADE = {
   ...PORTHCRESSA_FLATS,
   ...NEW_INN,
   ...COBBLERS,
+  ...COBBLERS_ROW,
+  ...SLIP_HOUSE,
   ...GIG_SHED,
   ...ISLAND_FISH,
   ...BRYHER_STORES,
@@ -573,6 +581,10 @@ export const MADE = {
   ...TREGARTHENS_COTTAGE,
   ...GREY_ABOVE,
   ...ISLAND_OFFICE,
+  ...BEHIND_CHURCH,
+  ...PORTHMELLON_SLOPE,
+  ...BY_HOSPITAL,
+  ...MARYS_HOSPITAL,
   ...AIRPORT,
   ...AIRPORTFIRE,
   ...HILLFOOT,

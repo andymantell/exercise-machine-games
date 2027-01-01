@@ -16,7 +16,7 @@ import { smallPorch as porch } from '../kit/porches.js';
 export { boulders } from '../kit/yardwalls.js';
 
 const GRANITE = { layer: LAYER.squared, color: lin(0xa39a8b) }, GREY = { layer: LAYER.squared, color: lin(0x9a958b) }, ROUGHCAST = { layer: LAYER.render, color: lin(0xefece2) };
-const TILES = { layer: LAYER.pantile, color: lin(0x8a5440) }, DULL = { layer: LAYER.pantile, color: lin(0x6f4537) }, SLATES = { layer: LAYER.slate, color: lin(0x63666a) }, PALE = { layer: LAYER.slate, color: lin(0x7f8a8a) }, MOSSY = { layer: LAYER.slate, color: lin(0x6b685e) }, SHEET = { layer: LAYER.sheet, color: lin(0x8a7458) };
+const TILES = { layer: LAYER.pantile, color: lin(0x8a5440) }, SLATES = { layer: LAYER.slate, color: lin(0x63666a) }, PALE = { layer: LAYER.slate, color: lin(0x7f8a8a) }, MOSSY = { layer: LAYER.slate, color: lin(0x6b685e) }, SHEET = { layer: LAYER.sheet, color: lin(0x8a7458) };
 const STACK = { layer: LAYER.squared, color: lin(0x9c9179) }, BOARD = { layer: LAYER.boards, color: lin(0xeeece4) }, GREEN = { layer: LAYER.render, color: lin(0x2d5f4c) }, DOOR = { layer: LAYER.render, color: lin(0x6d7478) }, SHELL = { layer: LAYER.concrete, color: lin(0xd2c4ab) }, SLAB = { layer: LAYER.concrete, color: lin(0x6f7a7d) }, PLANK = { layer: LAYER.boards, color: lin(0x6b4a44) }, POST = { layer: LAYER.boards, color: lin(0x7b7264) }, BLOCK = { layer: LAYER.concrete, color: lin(0xa39178) }, CEMENT = { layer: LAYER.concrete, color: lin(0xa8a498) };
 const SASH = 'tall', win = (u0, u1, y0, y1, style = SASH) => ({ u0, u1, y0, y1, style });
 const row = (list, wide, y0, y1) => list.map((u) => win(u - wide / 2, u + wide / 2, y0, y1));
@@ -54,19 +54,6 @@ function shop(m) {
   // the lean-to
   m.wall(g.f, { u0: b, u1: b + 2.1, o: -0.5, y0: foot, top: [[b, 5.8], [b + 2.1, 5.15]], look: WALLS.granite }); m.flat(g.f, [[b + 2.1, -0.5, foot], [b + 2.1, -6, foot], [b + 2.1, -6, 5.15], [b + 2.1, -0.5, 5.15]], [1, 0, 0], WALLS.granite); m.flat(g.f, [[b, -6, foot], [b + 2.1, -6, foot], [b + 2.1, -6, 5.15], [b, -6, 5.8]], [0, -1, 0], WALLS.granite);
   m.flat(g.f, [[b, -0.25, 5.95], [b, -6.1, 5.95], [b + 2.35, -6.1, 5.2], [b + 2.35, -0.25, 5.2]], [0.3, 0, 1], TILES); m.box(g.f, b, b + 2.35, -0.26, -0.2, 5.1, 5.24, LOOK.white, { under: true });
-}
-
-// The stone house end on to the harbour, a great chimney on its gable, its south roof running down almost to the ground.
-function gable(m) {
-  const f = new Frame(-1094.5, -5200.8, 14.4, 3.6), long = 14.8, foot = 3.6, top = 10.65, n = [-2.65, 8.15], s = [5.4, 6.25], g = f.across(0, 0, -1), h = f.across(long, 0, 1); // g looks at the harbour, its u from the north to the south
-  const hole = (from, to, y0, y1, style = SASH) => win(6.3 - to, 6.3 - from, y0, y1, style); // read from the south end
-  m.wall(g, { u0: n[0], u1: s[0], y0: foot, top: [n, [0, top], s], look: GREY, holes: [hole(6.05, 6.8, 7.55, 8.45), hole(6.05, 6.8, 5.2, 6.25), hole(4.3, 4.95, 7.65, 8.05, 1), hole(2.4, 3.1, 5.3, 6.0, 1), hole(6.2, 6.5, 9.55, 9.9, 1)] });
-  m.wall(h, { u0: -s[0], u1: -n[0], y0: foot, top: [[-s[0], s[1]], [0, top], [-n[0], n[1]]], look: GREY });
-  m.wall(f, { u0: 0, u1: long, o: s[0], y0: foot, top: [[0, s[1]], [long, s[1]]], look: GREY, holes: [win(3, 3.8, 4.6, 5.6), win(9, 9.8, 4.6, 5.6)] });
-  m.wall(f.back(0, n[0]), { u0: -long, u1: 0, y0: foot, top: [[-long, n[1]], [0, n[1]]], look: GREY, holes: guess(long, 4.7, 1, [0, 2.5], SASH, 3.6).map((w) => ({ ...w, u0: w.u0 - long, u1: w.u1 - long })) });
-  m.roof(f, { u0: -0.03, u1: long + 0.1, ridge: top, front: s, cover: SLATES }); m.roof(f, { u0: -0.03, u1: long + 0.1, ridge: top, back: n, cover: DULL });
-  m.chimney(f, { u: 0.36, o: 0, y0: 9.9, y1: 11.75, l: 1.1, w: 0.7, look: STACK, pots: 0 }); m.chimney(f, { u: long - 0.4, o: 0, y0: 9.9, y1: 11.6, l: 1.0, w: 0.7, look: STACK, pots: 1 });
-  if (m.level > 1) m.box(g, n[0] + 0.05, n[0] + 0.15, 0, 0.1, foot, 8, LOOK.black, { under: true });
 }
 
 // The two-storey cottages south of the harbour.
@@ -150,7 +137,6 @@ export const NEW_GRIMSBY = {
   232603878: (mesh, level, b, Maker) => { const m = new Maker(mesh, level); GRIMSBY_TERRACE(m); stoneWall(mesh, NORTH, { seed: 2, road: 0.85 }, level); },
   232603977: (mesh, level, b, Maker) => { const m = new Maker(mesh, level); cottages(m); stoneWall(mesh, SOUTH, { seed: 3, road: 1.1 }, level); front(m); },
   232603973: (mesh, level, b, Maker) => shop(new Maker(mesh, level)),
-  232609994: (mesh, level, b, Maker) => gable(new Maker(mesh, level)),
   232609982: (mesh, level, b, Maker) => pair(new Maker(mesh, level)),
   232619159: (mesh, level, b, Maker) => { cafe(new Maker(mesh, level)); stoneWall(mesh, QUAYSIDE, { seed: 4, coping: 'cement', wide: 0.8, road: 0.17 }, level); },
   232619158: (mesh, level, b, Maker) => quayHouse(new Maker(mesh, level)),

@@ -260,6 +260,16 @@ SIGNS = {
     "star of the sea": ("STAR OF THE SEA", "arimo", 700, 1.0, 0.05, 0.05, 0),
     "star catholic": ("CATHOLIC", "arimo", 700, 1.0, 0.06, 0, 0),
     "star church": ("CHURCH", "arimo", 700, 1.0, 0.06, 0, 0),
+    "hospital ambulance only": ("AMBULANCE  ONLY", "open-sans-condensed", 700, 1.0, 0.05, 0.25, 0.0),  # green, stuck to the hospital's wall on St Mary's (P33), as are the next nine, each in its own colour
+    "hospital ambulance": ("AMBULANCE", "open-sans-condensed", 700, 1.0, 0.03, 0, 0.0),
+    "hospital turning area": ("TURNING AREA", "open-sans-condensed", 700, 0.95, 0.02, 0, 0.0),
+    "hospital no parking": ("NO PARKING", "arimo", 700, 1.05, 0.06, 0, 0.0),
+    "hospital exit only": ("EXIT ONLY", "arimo", 700, 1.0, 0.02, 0, 0.0),
+    "hospital no entry": ("NO ENTRY", "arimo", 700, 0.9, 0.02, 0, 0.0),
+    "hospital main entrance": ("Main Entrance", "open-sans", 700, 0.9, -0.01, 0, 0.0),
+    "hospital st marys": ("St. Mary's Hospital", "open-sans", 600, 0.9, -0.01, 0, 0.0),
+    "hospital cornwall": ("Cornwall & Isles of Scilly", "open-sans", 400, 0.95, 0.0, 0, 0.0),
+    "hospital nhs": ("NHS", "arimo", "700-italic", 1.05, -0.03, 0, 0.01),
     "anjeric": ("ANJERIC", "arimo", "400-italic", 1.0, 0.16, 0, 0),  # on a white board high on its side (P112), as is the next
     "anjeric guest house": ("GUEST HOUSE", "arimo", 400, 1.0, 0.1, 0.1, 0),
     "man of war": ("Man of War", "manufacturing-consent", 400, 1.0, 0.03, 0.06, 0.012),  # gold black letter on the green board (P1407)
