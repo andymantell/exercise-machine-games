@@ -1,0 +1,15 @@
+{"from": "Leumeah, below Jackson's Hill (G: u along the front, o out to the lane): P1524, P1502",
+  "frames": {"G": [814.33, -595.62, 0.5344, 0.8452]},
+  "treesGone": [{"line": [["G", 0, 2], ["G", 12, 4.5]], "within": 2.8}],
+  "feet": [{"floor": 11.5, "ring": [["G", -0.6, 0.3], ["G", 13.2, -0.5], ["G", 13.2, 3.1], ["G", 6, 2.9], ["G", 3, 2.3], ["G", -0.6, 1.6]], "for": "the gravel yard, level, which the survey runs up into its shrubs"}],
+  "garden": {"leumeah": [
+    ["latehydrangea", "G", 4.0, 2.55, 1.75, 1], ["latehydrangea", "G", 5.3, 2.7, 1.5, 2],
+    ["freshaeonium", "G", 1.1, 1.9, 0.9, 1], ["greenaeonium", "G", 1.75, 1.75, 0.9, 2], ["greenaeonium", "G", 1.45, 2.5, 0.9, 3], ["greenaeonium", "G", 2.3, 2.1, 0.85, 4], ["greenaeonium", "G", 2.15, 2.75, 0.8, 5], ["greenaeonium", "G", 0.5, 2.3, 0.8, 6],
+    ["pinkhydrangea", "G", 1.15, 5.7, 1.35, 1], ["pinkhydrangea", "G", 1.75, 5.2, 1.1, 2],
+    ["agapanthus", "G", -0.2, 3.4, 0.85, 1], ["agapanthus", "G", 0.5, 4.1, 0.9, 2], ["straps", "G", -0.5, 4.3, 0.8, 1], ["straps", "G", 0.2, 5.0, 0.85, 2], ["straps", "G", 0.5, 5.6, 0.8, 3], ["whiteagapanthus", "G", 0.0, 2.9, 0.85, 1],
+    ["fern", "G", 2.9, 3.35, 0.75, 1], ["fern", "G", 3.4, 3.55, 0.7, 2], ["straps", "G", 3.9, 3.7, 0.8, 1],
+    ["straps", "G", 5.0, 3.55, 0.8, 2], ["straps", "G", 5.9, 3.7, 0.8, 3], ["straps", "G", 5.9, 5.0, 0.8, 4], ["straps", "G", 6.6, 4.9, 0.85, 1], ["whiteagapanthus", "G", 6.5, 3.2, 0.8, 1], ["whiteagapanthus", "G", 6.9, 3.5, 0.8, 3], ["agapanthus", "G", 6.5, 5.7, 0.8, 2],
+    ["aeonium", "G", 5.3, 3.55, 0.95, 1], ["aeonium", "G", 5.9, 3.45, 0.85, 2],
+    ["bluntleaf", "G", 8.4, 4.9, 2.7, 1], ["bluntleaf", "G", 11.1, 5.4, 3.2, 2], ["bluntleaf", "G", 12.3, 2.6, 1.6, 3],
+    ["russet", "G", 8.2, 3.25, 0.6, 1], ["leafy", "G", 7.3, 3.9, 0.55, 2], ["tuft", "G", 7.4, 3.4, 0.5, 2],
+    ["leafy", "G", 6.5, 6.5, 0.9, 1], ["leafy", "G", 9.4, 6.9, 1.0, 2], ["straps", "G", 5.2, 6.1, 0.7, 2], ["leafy", "G", -0.9, 5.4, 0.7, 3]]}}
