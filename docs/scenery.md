@@ -449,7 +449,7 @@ Five sites: St Martin's, Troytown, Bryher, the Garrison and Pelistry. Each year 
 
 ## Smoke, washing and things that have moved
 **Smoke** (`smoke.js`): a ribbon from a chimney pot, blown by the one wind. `tools/scenery/flues.mjs` finds the pots by building every house (about 970 on 600 houses) and `merge.mjs` runs it. How many smoke is **judged** (`LIT`, `HOURS`): about half on a January evening, one in thirty in July. No house is known to have a fire.
-**Washing** (`washing.js`, `clothes.js`): on lines and airers that photographs show (`washingLine` and `openAirer` of the kit, found by the same tool), and on 24 lines in gardens that are **made up** (`GARDENS`), on level ground behind houses. Out between 9 and early evening when it is dry and the wind is under 11 m/s. How often is judged.
+**Washing** (`washing.js`, `clothes.js`): on lines and airers that photographs show (`washingLine` and `openAirer` of the kit, found by the same tool), and on 28 lines in gardens that are **made up** (`GARDENS`), on level ground behind houses. Out between 9 and early evening when it is dry and the wind is under 11 m/s. How often is judged.
 **Moved** (`MOVES` in `close.js`): three boat trailers on St Martin's and the Super Dexta with her cart stand in one of two or three places, by the day. The first is the photographed one; the others are judged. The Zetor, the Ford and the Ferguson never move.
 None of these show where there is no date, as on the photo map: there only what photographs show is drawn.
 
