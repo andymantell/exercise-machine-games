@@ -83,3 +83,11 @@ export function castSeat(m, f, u0, o0, y, turn, { long: len = 1.5, paint = 0xefe
   const iron = (u, line, r) => { for (let i = 1; i < line.length; i++) m.mesh.bar(g.at(u, line[i - 1][0], y + line[i - 1][1]), g.at(u, line[i][0], y + line[i][1]), r, W, near ? 6 : 4); }, curl = (v, h, r, a, b) => Array.from({ length: 11 }, (_, i) => { const t = a + ((b - a) * i) / 10, q = r * (1 - i * 0.045); return [v + Math.cos(t) * q, h + Math.sin(t) * q]; });
   for (const u of [0.07, len - 0.07]) { iron(u, [[-0.16, 0], [-0.07, 0.1], [-0.02, 0.25], [0.0, 0.42], [-0.04, 0.6], [-0.12, 0.88]], 0.02); iron(u, [[0.58, 0], [0.5, 0.08], [0.45, 0.25], [0.47, 0.42]], 0.02); iron(u, [[0.0, 0.41], [0.5, 0.41]], 0.018); iron(u, [[-0.05, 0.64], [0.15, 0.66], [0.38, 0.65], ...curl(0.44, 0.57, 0.08, 1.57, -3.6)], 0.018); if (near) { iron(u, [[0.47, 0.42], [0.5, 0.5]], 0.016); iron(u, curl(0.22, 0.25, 0.12, 2.4, -3.6), 0.012); iron(u, curl(0.22, 0.54, 0.075, 0.6, 6.6), 0.01); } }
 }
+
+const NET = of('boards', 0x1c1e21), TUBE = gloss(0x2a2c2f, 'black', 110);
+// A garden chair of black net stretched on a tube frame, with arms (P1524).
+export function netChair(m, f, u, o, y, turn) {
+  const [x, , z] = f.at(u, o, 0), c = Math.cos(turn), s = Math.sin(turn), g = new Frame(x, z, f.t[0] * c - f.n[0] * s, f.t[1] * c - f.n[1] * s), bar = (p, q, r = 0.013) => m.mesh.bar(g.at(p[0], p[1], y + p[2]), g.at(q[0], q[1], y + q[2]), r, TUBE, 6);
+  for (const a of [-0.26, 0.26]) { bar([a, 0.24, 0.42], [a, -0.22, 0.38]); bar([a, -0.22, 0.38], [a, -0.42, 0.95]); bar([a, 0.24, 0.42], [a, 0.28, 0]); bar([a, -0.18, 0.4], [a, -0.34, 0]); bar([a, 0.26, 0.62], [a, -0.31, 0.64], 0.016); bar([a, 0.24, 0.42], [a, 0.26, 0.62]); } bar([-0.26, -0.42, 0.95], [0.26, -0.42, 0.95]); bar([-0.26, 0.24, 0.42], [0.26, 0.24, 0.42]);
+  for (const s2 of [1, -1]) { m.flat(g, [[-0.25, 0.24, y + 0.425], [0.25, 0.24, y + 0.425], [0.25, -0.22, y + 0.385], [-0.25, -0.22, y + 0.385]], [0, 0, s2], NET); m.flat(g, [[-0.25, -0.22, y + 0.385], [0.25, -0.22, y + 0.385], [0.25, -0.415, y + 0.94], [-0.25, -0.415, y + 0.94]], [0, s2, 0.3 * s2], NET); }
+}

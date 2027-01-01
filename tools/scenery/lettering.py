@@ -34,6 +34,8 @@ SIGNS = {
     "hotel": ("HOTEL", "cabin", 700, 1.08, 0.16, 0, 0.012),
     "atlantic inn": ("ATLANTIC INN", "tinos", 400, 0.84, 0.0, 0.25, 0.014),  # a narrow roman in silver (P190)
     "kavorna": ("Kavorna", "gelasio", 400, 1.0, 0.08, 0, 0),  # too small on the photograph to be sure of its typeface (P214)
+    "leumeah": ("LEUMEAH", "cabin", 500, 1.0, 0.1, 0, 0),  # a small slate-grey plate by the door (P1524)
+    "santamana": ("Santamana", "gelasio", 600, 1.0, 0.03, 0, 0),  # white on a dark plaque by the porch (P1486)
     "pentland": ("PENTLAND", "tinos", 700, 0.86, 0.06, 0, 0),  # a cast plate by the door (P1371)
     "house": ("HOUSE", "tinos", 700, 0.86, 0.06, 0, 0),
     "sea spray": ("SEA SPRAY", "cabin", 500, 1.05, 0.12, 0.12, 0),  # a small slate-grey plate by the door (P1402)
