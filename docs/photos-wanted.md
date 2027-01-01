@@ -68,13 +68,13 @@ Of all the land, 7% has a close photograph, 27% a fair one, 41% only a far one, 
 
 <!-- buildings -->
 Written by `tools/photomap/covers.py`, not by hand: worked out from where each lined-up photo was taken, for the 1641 buildings a boat can see.
-838 have a wall clear enough to read its windows, but 696 of those have a side in no photo; 336 show only colours, shape or roof; 467 are in none, though some of
+837 have a wall clear enough to read its windows, but 695 of those have a side in no photo; 335 show only colours, shape or roof; 469 are in none, though some of
 those had their colours read off the 360s.
 
 | Area | Buildings | In no photo | Colours or roof only | A wall clear | Of those, a side missing |
 |---|---|---|---|---|---|
 | Old Town | 104 | 58 | 17 | 29 | 29 |
-| Buzza, the hospital and Peninnis | 88 | 54 | 17 | 17 | 15 |
+| Buzza, the hospital and Peninnis | 88 | 57 | 16 | 15 | 13 |
 | Middle Town and the lighthouse, St Agnes | 82 | 53 | 6 | 23 | 18 |
 | Telegraph and Bar Point | 77 | 50 | 11 | 16 | 16 |
 | Porthloo and Newford | 77 | 37 | 24 | 16 | 16 |
@@ -88,7 +88,7 @@ those had their colours read off the 360s.
 | Higher Town Quay and Par Beach | 33 | 11 | 9 | 13 | 7 |
 | Lower Town and Periglis, St Agnes | 20 | 10 | 0 | 10 | 10 |
 | Middle Town, St Martin's | 40 | 9 | 9 | 22 | 22 |
-| Bryher church and the south | 41 | 8 | 19 | 14 | 13 |
+| Bryher church and the south | 41 | 7 | 19 | 15 | 14 |
 | The Pool and Hell Bay, Bryher | 38 | 6 | 5 | 27 | 26 |
 | Hugh Town, behind the fronts | 157 | 6 | 46 | 105 | 88 |
 | Lighthouses, daymark and the empty islands | 22 | 6 | 5 | 11 | 6 |
@@ -186,7 +186,7 @@ buildings. This table is written from it by `tools/photomap/report.mjs`, not by 
 | Porth Conger and the Turk's Head | St Agnes | 7 of 12 | 2 | I4 |
 | Porthcressa front | St Mary's | 43 of 48 | 0 |  |
 | Old Town | St Mary's | 36 of 81 | 0 |  |
-| Porthloo and Newford | St Mary's | 34 of 77 | 0 |  |
+| Porthloo and Newford | St Mary's | 35 of 78 | 0 |  |
 | Porthmellon | St Mary's | 62 of 67 | 0 |  |
 | The Garrison | St Mary's | 65 of 110 | 2 |  |
 | Bryher church and the south | Bryher | 30 of 43 | 1 |  |
