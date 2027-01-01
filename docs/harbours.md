@@ -52,8 +52,16 @@ says which water (2026-12-29); the spot in it is ours. 'Guess': only her island 
   Faldore off New Grimsby quay; Hurricane and Firethorn off Bryher.
 - Springfield and the pale blue launch have no known island, so no mooring.
 
-A launch that follows a race is not on her mooring. That is the only time they go out so far: they keep no timetable yet.
+A launch that follows a race is not on her mooring. That is the only time they go out so far: they keep no timetable yet. Visiting yachts and one fishing boat do come and go: [comings.md](comings.md).
 Star of Life, Lyonesse Lady, the ships and the lifeboats have their own places (`docs/scillonians.md`, `docs/lifeboat.md`).
+
+## How they swing
+
+`src/scenery/swing.js`. A moored boat points against the two pushes on her together: the wind on what is above the water, and the stream, which the game solves for the tide, on what is below. In St Mary's Pool the stream is under about 0.06 m/s, so
+all lie to the wind. In New Grimsby Sound and Tean Sound it reaches 0.7 to 0.95 m/s at springs, so yachts turn to the tide while light motor boats stay nearer the wind, which is [how sailors describe it](https://forums.ybw.com/threads/using-boats-on-moorings-to-assess-tidal-streams.442719). Each also sheers
+to and fro, more in a stronger wind, and wanders where wind and stream cancel out. Boats close enough to touch turn together, none straying further than leaves her neighbours room.
+
+Estimated: how much of each kind is above and below the water (from the typical models), how far and how slowly they sheer, and that they take about half a minute to come round.
 
 ## How they ride
 

@@ -31,6 +31,7 @@ Read this before adding to the game. Each part starts as a placeholder that keep
 | `src/sea/` | sea, sky, light, weather, what the water does to a hull | "The sea" below |
 | `src/sound/` | what is heard: sea, wind, rigging, engines, calls | "Sound" below, and `docs/sound.md` |
 | `src/boats/gigs/`, `ferries/`, `scillonians/` | the catalogue, one list per fleet; models in `public/models/<fleet>/` | "Boats" below |
+| `src/boats/comings/` | yachts and a fishing boat that come and go | [comings.md](comings.md); `ctx.underWay.boats` says where they are |
 | `src/race/` | rowing, the cox, opponents, courses, results, the views from the gig | |
 | `src/app/` | the world put together (`world.js`), shared light, air and wind, grid references, the address | "Three parts" above |
 | `src/explore/` | flying round with no rowing: its page, on-screen controls, scenes, weather, boats in the harbour and the histories' panel | `docs/debug-tools.md` "Just flying round"; a scene is one entry in `scenes.js` |
@@ -95,6 +96,8 @@ sea is running up each bit of shore: `src/sea/wash.js` turns them into white wat
 - Move things by `uWind.w`, not by time multiplied by speed, or they jump when the wind changes. The speed is the forecast's, for 10 m up; shelter is not worked out.
 - Cloth on buildings: `clothOn(mesh)` in `src/scenery/cloth.js` marks points as they are made, and costs no script. `.staff(...)` is a flag on its staff, `.hung(p, n, u, d, free)`
   anything hung by its top edge: bunting, pennants, washing. The parts `georgeFlag`, `scillonianFlag`, `unionFlag`, `bunting` and `pennants` already use it.
+- Plants: `sways(mesh, from, root, give, size)` in `src/scenery/sway.js` roots all that was added to the mesh since it had `from` points. `plant()` does it for every garden plant (how far
+  each bends is in `GIVE`, garden.js), and so do the trees and palms of `kit/planting.js`; a new one with leaves of its own wants one call at its end. In a shader of your own, `${PLANT}` gives `bent` and `leant`.
 - A boat's flags: name the material `ensign` or `flag` and have the hoist towards the bow. `src/boats/ensign.js` does the rest, in the wind less the boat's own speed.
 
 ## Sound

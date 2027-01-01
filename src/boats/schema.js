@@ -41,7 +41,7 @@ export const inService = (b, year) => b.service.some((s) => (s.from === null || 
 
 // The livery she wore in a year, else the nearest one before it, else the first.
 export function liveryFor(b, year) {
-  const l = b.liveries;
+  const l = b.liveries ?? []; // the lifeboat on a shout is put down with seats alone (../scenery/lifeboat.js)
   return l.find((x) => (x.from ?? -Infinity) <= year && year <= (x.to ?? Infinity))
     ?? l.filter((x) => (x.from ?? -Infinity) <= year).at(-1) ?? l[0] ?? null;
 }
