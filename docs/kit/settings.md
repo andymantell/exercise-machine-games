@@ -374,7 +374,7 @@ Walls, boulders and fences of gardens and yards, along a line of places.
 - `pyramidPier(f, u, o, w, y0, y1, tip, seed)`: A square pier under a low stone pyramid.
 - `cobbleTopWall(f, line, { foot, high, wide = 0.5, seed = 1 })`: A dry wall along [u, o] places with rounded stones along its top, seen from both sides. foot: the ground's height so many metres along it; high: how high it stands over that.
 - `copedWall(f, line, y0, wide, look)`: A free wall along [u, o, top] points, `wide` thick, with a rough coping.
-- `boardRail(f, line, y, { rows, high, look, posts, foot = null, gap = 1.25 })`: A rail of level boards along a line of places, between posts.
+- `plankRail(f, line, y, { rows, high, look, posts, foot = null, gap = 1.25 })`: A rail of level boards along a line of places, between posts.
 - `paleFence(f, a, b, foot, high, n, seed)`: Upright silver boards from a to b ([u, o]) on two rails, n of them.
 - `closeFence(f, line, y0, y1, seed)`: A close fence of greyed upright boards along [u, o] places, from height y0 to y1.
 - `boardGate(f, a, b, o, y)`: A garden gate of upright boards from a to b, its top in a shallow curve.

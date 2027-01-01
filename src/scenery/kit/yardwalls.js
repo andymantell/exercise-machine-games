@@ -209,7 +209,7 @@ export function copedWall(m, f, line, y0, wide, look) {
 }
 
 // A rail of level boards along a line of places, between posts.
-export function boardRail(m, f, line, y, { rows, high, look, posts, foot = null, gap = 1.25 }) {
+export function plankRail(m, f, line, y, { rows, high, look, posts, foot = null, gap = 1.25 }) {
   for (let i = 1; i < line.length; i++) {
     const [g, l] = stretch(f, line[i - 1], line[i]), n = Math.max(1, Math.round(l / gap)); for (const [a, b] of rows) m.box(g, -0.02, l + 0.02, 0, 0.035, y + a, y + b, look(a, i), { back: true, under: true });
     if (m.level > 0.5) for (let k = i > 1 ? 1 : 0; k <= n; k++) { const u = (posts && i === (posts.at ?? 1) ? posts.list[k] : (l * k) / n); if (u === undefined) break; m.box(g, u - 0.045, u + 0.045, -0.09, 0, y, y + high, look(9, k), { back: true }); if (foot && m.level > 1) m.box(g, u - 0.05, u + 0.05, -0.1, 0.02, y, y + 0.12, foot, { back: true }); }

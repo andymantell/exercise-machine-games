@@ -8,7 +8,7 @@ import { Frame, lin } from '../parts.js';
 import { granite, lichen, oldBoards, slated } from '../recipes.js';
 import own from './own.gen.js';
 import { built as made, gloss, of, stretch as between } from '../kit/basics.js';
-import { boardRail as boards } from '../kit/yardwalls.js';
+import { plankRail as boards } from '../kit/yardwalls.js';
 import { uprightBars as bars } from '../kit/metal.js';
 
 const UPVC = gloss(0xf3f4f1), WHITE = of('render', 0xeff0ed), CREAM = of('render', 0xe9e2c6), BROWN = gloss(0x33221d, 'brown', 120), DARK = of('render', 0x26241f), CEMENT = of('concrete', 0x8f8b82), FELT = of('concrete', 0x7b7f80), STEEL = gloss(0xb9bab4, 'grey', 130);
