@@ -390,6 +390,7 @@ import { PENNLYON_EAST } from './pennlyoneast.js';
 import { BEACH_WHITE_HOUSE } from './beachwhitehouse.js';
 import { PORTHCRESSA_BLUE } from './porthcressablue.js';
 import { GARRISON_PAIRS } from './garrisonpairs.js';
+import { WHITE_HIPPED_PAIRS } from './whitehippedpairs.js';
 import { GARRISON_TERRACE } from './garrisonterrace.js';
 import { SOLAR_HOUSE } from './solarhouse.js';
 import { GARRISON_GREY } from './garrisongrey.js';
@@ -427,6 +428,7 @@ import { PORTHLOO_BOATYARD } from './porthlooboatyard.js';
 import { PORTHLOO_BOAT_SHED } from './porthlooboatshed.js';
 import { PORTHLOO_SHEDS } from './porthloosheds.js';
 import { PORTHLOO_STUDIOS } from './porthloostudios.js';
+import { WHITE_BY_CAMBERDOWN } from './whitebycamberdown.js';
 import { CAMBERDOWN } from './camberdown.js';
 import { AIRPORT } from './airport.js';
 import { AIRPORTFIRE } from './airportfire.js';
@@ -444,6 +446,7 @@ import { LITTLE_ARTHUR } from './littlearthur.js';
 import { THREE_DORMERS } from './threedormers.js';
 import { TWO_DORMERS } from './twodormers.js';
 import { HALANGY_MAST } from './halangymast.js';
+import { GARRISON_BARN_HOUSE } from './garrisonbarnhouse.js';
 import { TREWINCE } from './trewince.js';
 import { TREWINCE_LOWER } from './trewincelower.js';
 export const MADE = {
@@ -750,6 +753,7 @@ export const MADE = {
   ...BEACH_WHITE_HOUSE,
   ...PORTHCRESSA_BLUE,
   ...GARRISON_PAIRS,
+  ...WHITE_HIPPED_PAIRS,
   ...GARRISON_TERRACE,
   ...SOLAR_HOUSE,
   ...GARRISON_GREY,
@@ -785,6 +789,7 @@ export const MADE = {
   ...PORTHLOO_SHEDS,
   ...PORTHLOO_STUDIOS,
   ...CAMBERDOWN,
+  ...WHITE_BY_CAMBERDOWN,
   ...HIGHER_TRENOWETH,
   ...PORTH_HELLICK_HOUSE,
   ...HUGH_HOUSE,
@@ -877,6 +882,7 @@ export const MADE = {
   ...BELOW_HIGHER_TOWN,
   ...RED_DORMER_HOUSE,
   ...VINEYARD_BARNS,
+  ...GARRISON_BARN_HOUSE,
   ...LITTLE_ARTHUR,
   ...CHURCH_STREET_STORES,
   ...TREWINCE,
