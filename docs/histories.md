@@ -1,6 +1,6 @@
 # Histories of buildings and places
 
-Asked for by Andy on 2026-12-31. They are read while flying round: a list on the menu, a sign over each place within 500 m, and a page that says what is known.
+Asked for by Andy on 2026-12-31. They are read while flying round: the story of the islands in numbered chapters and a list of places on the menu, a sign over each place within 500 m, and a page that says what is known.
 They belong to the explorer, `explore.html`, and the rowing has none of them.
 
 ## Andy's rules
@@ -14,13 +14,20 @@ And so: say it in our own words, with short quotations, and link to the source r
 The game is public, so nothing private goes in either. Historic England, British Listed Buildings, TripAdvisor and the Cornwall parish clerks' site ask automated readers to keep out:
 link to them if it helps, but do not read them by machine. Say who a source is itself quoting ("citing Easton 2020").
 
+The Isles of Scilly Museum's site and the BBC ask the same.
+
+May we use them? Facts belong to nobody, so a published source may be read and its facts told again. Its wording, the way it is arranged and its pictures are protected while it is in copyright,
+and naming the source does not replace permission. Short quotations with the source named are allowed (https://www.gov.uk/guidance/exceptions-to-copyright). So: our own words, a few words quoted at most, no pictures.
+Wikipedia's text may be reused under CC BY-SA 4.0, but is told in our own words too.
+
 ## How it is made
 
 | File | What |
 |---|---|
 | `src/history/places/<id>.json` | one place; adding a file adds the place |
+| `src/history/story/story-<id>.json` | one chapter of the islands' story, from the drowned land to the twentieth century |
 | `src/history/sources.json` | every source, once: title, who by, year, a short name, address, rights |
-| `src/history/index.js` | gathers those two. The folder is plain data and imports nothing from the rest of the game |
+| `src/history/index.js` | gathers those three. The folder is plain data and imports nothing from the rest of the game |
 | `src/explore/history-page.js` | a place's page as HTML; no browser needed |
 | `src/explore/history.js` | the signs, the page and the list |
 
@@ -39,11 +46,17 @@ A place:
 - `from`: `[{ source, where, quote }]`. `where` is the page; `quote` is their own words, shown under the statement.
 - `links`: `[{ to, says, from }]`. `missing`: what was looked for and not found. `more`: sources to read that were not used.
 
-`explore.html?story=the-forge` opens one directly.
+A chapter is the same with no `island`, `at`, `up` or `view`: it has no sign, and opening it moves nobody. Its `name` starts with its number, which gives the order. Chapters and places link to one another.
+
+`explore.html?story=the-forge` opens one directly, and so does `?story=story-civil-war`.
+
+Places that are no landmark in the game were found on the map of 1906. The ground holds nothing to see yet at Tresco Priory, Harry's Walls, Ennor Castle and the tomb on Porth Hellick Down: none is modelled.
 
 ## Sources that can be read
 
-- Out of copyright, on archive.org or Project Gutenberg: Heath 1750, Borlase 1756, Troutbeck 1796, Woodley 1822, North 1850, Whitfeld 1852, Uren 1907, Mothersole 1910. Their machine-read text has mistakes: check it before quoting.
+- Out of copyright, on archive.org or Project Gutenberg: Heath 1750, Borlase 1756, Troutbeck 1796, Woodley 1822, North 1850, Whitfeld 1852, Uren 1907, Mothersole 1910. Their machine-read text has mistakes: check it before quoting,
+  and dates and sums most of all (Woodley's St Agnes lighthouse reads "1660" and is printed 1680). Troutbeck's is very bad: look at the picture of the page.
+- English Heritage and Trinity House have a history page for each of their places.
 - The conservation area report of 2024 and the research framework of 2019 (in `sources.json`) are the best guides to who has written what.
 - The Ordnance Survey's 25 inch map of about 1906, at the National Library of Scotland, names chapels, wells and stations. `tools/scenery/survey1906.py` shows how to get its tiles.
 
@@ -51,12 +64,8 @@ A place:
 
 None is researched yet. What is said here is only why it looks promising, from the two reports and the books above.
 
-- **Samson**: the houses left when the island was cleared by 1855. Woodley (1822) and later books describe the island, and the houses have been surveyed.
-- **The Pest House, St Helen's**: its walls are described by Whitfeld in 1852 and Mothersole in 1910.
 - **St Martin's chapel**: a chapel of 1822, then one of 1836 that is still in use.
-- **The Daymark, St Martin's**, and **St Agnes' lighthouse**: built in 1683 and 1680, in one steward's time.
-- **Old Town Church, St Mary's**: described by Troutbeck and by North, with the parish register.
 - **Dolphin House, Tresco**: a clergyman's house of about 1820.
-- **The Garrison and Star Castle, St Mary's**: a great deal in print.
 - **Bryher's gig sheds**: boats known for pilotage and shipwreck rescue.
 - **The council chamber in Garrison Lane, Hugh Town**: built as the Wesleyans' chapel in about 1830, with stone that farmers carted from Peninnis.
+- **Peninnis lighthouse**, **Innisidgen's tombs**, **the church and the Troy Town maze on St Agnes**.

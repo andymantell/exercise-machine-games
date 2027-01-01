@@ -1,0 +1,127 @@
+{
+  "id": "telegraph-tower",
+  "name": "Telegraph Tower",
+  "island": "St Mary's",
+  "about": "From signal arms to wireless",
+  "landmark": "Telegraph Tower",
+  "at": [1256, -2063],
+  "up": 15,
+  "view": [1225, 126, -1978, -0.349, -0.661],
+  "sections": [
+    {
+      "title": "Signals",
+      "parts": [
+        {
+          "says": "The tower stands on the highest ground in the islands. It was built to signal to ships, with arms on a post on its flat roof.",
+          "from": [
+            {
+              "source": "conservation-2024",
+              "where": "page 71"
+            },
+            {
+              "source": "framework-2019",
+              "where": "page 217"
+            }
+          ]
+        },
+        {
+          "differ": "When did it start work?",
+          "versions": [
+            {
+              "says": "It was built in 1814 and stayed open for only two years.",
+              "from": [
+                {
+                  "source": "framework-2019",
+                  "where": "page 217"
+                }
+              ]
+            },
+            {
+              "says": "It took over from the station on St Martin's in 1816.",
+              "from": [
+                {
+                  "source": "conservation-2024",
+                  "where": "page 71"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "says": "In 1822 Woodley gave its height as 42 feet. The flagstaff had been moved down to the ground, because the top was too windy.",
+          "from": [
+            {
+              "source": "woodley-1822",
+              "where": "page 176"
+            }
+          ]
+        },
+        {
+          "says": "Islanders kept breaking its windows with stones. Two reasons are suggested. There was no doorbell, or people disliked the coastguards, whose work was to stop smuggling.",
+          "from": [
+            {
+              "source": "conservation-2024",
+              "where": "page 71, citing Goodwin 1993"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Wireless",
+      "parts": [
+        {
+          "says": "In 1898 Guglielmo Marconi listened here and heard wireless signals sent from Porthcurno in Cornwall, thirty miles away.",
+          "from": [
+            {
+              "source": "framework-2019",
+              "where": "page 217"
+            }
+          ]
+        },
+        {
+          "says": "It was later used by the coastguard, and for weather reports.",
+          "from": [
+            {
+              "source": "framework-2019",
+              "where": "page 217"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "links": [
+    {
+      "to": "daymark",
+      "says": "The signal station before this one.",
+      "from": [
+        {
+          "source": "conservation-2024",
+          "where": "page 71"
+        }
+      ]
+    },
+    {
+      "to": "story-living-by-the-sea",
+      "says": "The smugglers that the coastguards were after.",
+      "from": [
+        {
+          "source": "framework-2019",
+          "where": "page 223"
+        }
+      ]
+    },
+    {
+      "to": "story-twentieth-century",
+      "says": "What came after wireless.",
+      "from": [
+        {
+          "source": "framework-2019",
+          "where": "page 218"
+        }
+      ]
+    }
+  ],
+  "missing": []
+}

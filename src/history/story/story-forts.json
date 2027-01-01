@@ -1,0 +1,201 @@
+{
+  "id": "story-forts",
+  "name": "4. Forts and Godolphins",
+  "about": "From the 1540s to the 1630s",
+  "sections": [
+    {
+      "title": "The Lord Admiral's islands",
+      "parts": [
+        {
+          "says": "In 1547 Thomas Seymour, Lord Admiral of England, got hold of all of Scilly. Two years later he was executed. One charge was that he used the islands as a base for piracy.",
+          "from": [
+            {
+              "source": "framework-2019",
+              "where": "page 23"
+            }
+          ]
+        },
+        {
+          "says": "Work began soon after on forts to guard the harbours. King Charles's Castle and three blockhouses were built between 1548 and 1554. Harry's Walls was begun and never finished.",
+          "from": [
+            {
+              "source": "framework-2019",
+              "where": "page 230"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "The Godolphin family",
+      "parts": [
+        {
+          "says": "The Godolphins of Cornwall first appear here in 1549, as captains of the islands. They and their heirs ran Scilly almost without a break until 1831.",
+          "from": [
+            {
+              "source": "framework-2019",
+              "where": "page 23"
+            },
+            {
+              "source": "mothersole-1910",
+              "where": "page 33"
+            }
+          ]
+        },
+        {
+          "differ": "On what terms did Francis Godolphin lease the islands from Queen Elizabeth?",
+          "versions": [
+            {
+              "says": "For 38 years from 1570, at £20 a year.",
+              "from": [
+                {
+                  "source": "framework-2019",
+                  "where": "page 23"
+                }
+              ]
+            },
+            {
+              "says": "From 1571, at £10 a year.",
+              "from": [
+                {
+                  "source": "mothersole-1910",
+                  "where": "page 33"
+                }
+              ]
+            },
+            {
+              "says": "For 38 years, at £10 a year. The rent became £20 when the lease was renewed in 1604.",
+              "from": [
+                {
+                  "source": "lysons-1814"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "says": "A later lease, from 1609, said that the islands must not be left to a daughter, because women were thought unable to defend them.",
+          "from": [
+            {
+              "source": "mothersole-1910",
+              "where": "pages 33 and 34"
+            }
+          ]
+        },
+        {
+          "says": "After the Spanish Armada of 1588 a second attack was feared. Sir Francis Godolphin was ordered to build stronger defences on the headland now called the Garrison.",
+          "from": [
+            {
+              "source": "eh-garrison"
+            }
+          ]
+        },
+        {
+          "says": "In 1595 he was still worried.",
+          "from": [
+            {
+              "source": "eh-garrison",
+              "quote": "the gathering of these Spaniards seemeth as a cloud that is like to fall"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "A new town",
+      "parts": [
+        {
+          "says": "Star Castle dates from 1593, the wall across the headland from 1600 and the first quay from 1601.",
+          "from": [
+            {
+              "source": "conservation-2024",
+              "where": "page 45, citing Cox and Thorp 1994"
+            }
+          ]
+        },
+        {
+          "says": "People built houses under the protection of the castle, close to the harbour. This was the start of Hugh Town.",
+          "from": [
+            {
+              "source": "woodley-1822",
+              "where": "page 40"
+            },
+            {
+              "source": "conservation-2024",
+              "where": "page 54"
+            }
+          ]
+        },
+        {
+          "says": "Ennor, the old chief place, lost its importance and became known as Old Town.",
+          "from": [
+            {
+              "source": "conservation-2024",
+              "where": "page 54"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "links": [
+    {
+      "to": "king-charless-castle",
+      "says": "The largest fort on Tresco, badly placed.",
+      "from": [
+        {
+          "source": "eh-king-charless"
+        }
+      ]
+    },
+    {
+      "to": "old-blockhouse",
+      "says": "The little fort at Old Grimsby.",
+      "from": [
+        {
+          "source": "eh-old-blockhouse"
+        }
+      ]
+    },
+    {
+      "to": "harrys-walls",
+      "says": "The fort that was never finished.",
+      "from": [
+        {
+          "source": "eh-harrys-walls"
+        }
+      ]
+    },
+    {
+      "to": "star-castle",
+      "says": "The Elizabethan castle on the headland.",
+      "from": [
+        {
+          "source": "conservation-2024",
+          "where": "page 45"
+        }
+      ]
+    },
+    {
+      "to": "ennor-castle",
+      "says": "The castle at the old chief town.",
+      "from": [
+        {
+          "source": "conservation-2024",
+          "where": "page 54"
+        }
+      ]
+    },
+    {
+      "to": "story-civil-war",
+      "says": "The next chapter: King against Parliament.",
+      "from": [
+        {
+          "source": "framework-2019",
+          "where": "page 230"
+        }
+      ]
+    }
+  ],
+  "missing": []
+}

@@ -1,0 +1,160 @@
+{
+  "id": "bants-carn",
+  "name": "Bant's Carn and Halangy Down",
+  "island": "St Mary's",
+  "about": "A Bronze Age tomb above a Roman-time village",
+  "at": [998, -2297],
+  "up": 5,
+  "view": [956, 81, -2339, -2.356, -0.664],
+  "sections": [
+    {
+      "title": "The tomb",
+      "parts": [
+        {
+          "says": "This is one of the finest of Scilly's entrance graves. Four huge slabs roof a stone chamber more than five metres long.",
+          "from": [
+            {
+              "source": "eh-bants-carn"
+            }
+          ]
+        },
+        {
+          "says": "George Bonsor dug it in 1900. He found four small heaps of burnt human bone, and some broken pots.",
+          "from": [
+            {
+              "source": "eh-bants-carn"
+            }
+          ]
+        },
+        {
+          "says": "One bowl was much older than the rest. It may go back to the first settlers.",
+          "from": [
+            {
+              "source": "eh-bants-carn"
+            }
+          ]
+        },
+        {
+          "says": "A fallen roof slab was put back in 1970.",
+          "from": [
+            {
+              "source": "eh-bants-carn"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "The village",
+      "parts": [
+        {
+          "says": "On the slope below are the stone walls of a village. People lived there for about 500 years, to the end of Roman rule.",
+          "from": [
+            {
+              "source": "eh-bants-carn"
+            }
+          ]
+        },
+        {
+          "differ": "How many houses are there?",
+          "versions": [
+            {
+              "says": "Eleven, joined together.",
+              "from": [
+                {
+                  "source": "eh-bants-carn"
+                }
+              ]
+            },
+            {
+              "says": "Six or more round or oval ones, and a larger one made later.",
+              "from": [
+                {
+                  "source": "conservation-2024",
+                  "where": "page 29"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "differ": "When was the village dug?",
+          "versions": [
+            {
+              "says": "Between 1935 and 1971.",
+              "from": [
+                {
+                  "source": "conservation-2024",
+                  "where": "page 29"
+                }
+              ]
+            },
+            {
+              "says": "In the 1950s.",
+              "from": [
+                {
+                  "source": "eh-bants-carn"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "says": "The largest house is 27 metres long, with rooms round a small yard. Each house had its own thatched roof.",
+          "from": [
+            {
+              "source": "eh-bants-carn"
+            },
+            {
+              "source": "conservation-2024",
+              "where": "page 29"
+            }
+          ]
+        },
+        {
+          "says": "They kept cattle, sheep, pigs and horses, and ate a great many limpets.",
+          "from": [
+            {
+              "source": "eh-bants-carn"
+            },
+            {
+              "source": "conservation-2024",
+              "where": "page 29"
+            }
+          ]
+        },
+        {
+          "says": "Hardly anything here came from far away, apart from a few scraps of red Roman pottery from Gaul.",
+          "from": [
+            {
+              "source": "eh-bants-carn"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "links": [
+    {
+      "to": "porth-hellick",
+      "says": "Another great tomb on St Mary's.",
+      "from": [
+        {
+          "source": "eh-bants-carn"
+        }
+      ]
+    },
+    {
+      "to": "story-first-islanders",
+      "says": "The people who built them.",
+      "from": [
+        {
+          "source": "eh-bants-carn"
+        }
+      ]
+    }
+  ],
+  "missing": [
+    "who or what Bant was"
+  ]
+}

@@ -1,0 +1,123 @@
+{
+  "id": "buzza-tower",
+  "name": "Buzza Tower",
+  "island": "St Mary's",
+  "about": "A windmill on a hill of graves",
+  "landmark": "Buzza Tower",
+  "at": [645, -380],
+  "up": 11,
+  "view": [580, 76, -418, -2.094, -0.49],
+  "sections": [
+    {
+      "title": "The graves",
+      "parts": [
+        {
+          "says": "There were Bronze Age tombs on this hill. In 1752 Borlase opened two of them, which is the first dig recorded in Scilly.",
+          "from": [
+            {
+              "source": "framework-2019",
+              "where": "page 24"
+            }
+          ]
+        },
+        {
+          "says": "Two were pulled down to make room for the windmill.",
+          "from": [
+            {
+              "source": "whitfeld-1852",
+              "where": "page 31"
+            },
+            {
+              "source": "north-1850",
+              "where": "page 74"
+            }
+          ]
+        },
+        {
+          "says": "The base of the tower probably has the remains of a tomb in it.",
+          "from": [
+            {
+              "source": "framework-2019",
+              "where": "pages 187 and 188"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "The windmill",
+      "parts": [
+        {
+          "says": "The tower was built as a windmill in 1834, to replace an older one on Peninnis.",
+          "from": [
+            {
+              "source": "framework-2019",
+              "where": "page 187"
+            }
+          ]
+        },
+        {
+          "says": "In 1852 Whitfeld called it a Spanish windmill, and thought of Don Quixote.",
+          "from": [
+            {
+              "source": "whitfeld-1852",
+              "where": "page 31"
+            }
+          ]
+        },
+        {
+          "says": "It stopped work in the late 1800s. In 1910 it was a ruin.",
+          "from": [
+            {
+              "source": "framework-2019",
+              "where": "page 187"
+            },
+            {
+              "source": "mothersole-1910",
+              "where": "page 124"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "The King's visit",
+      "parts": [
+        {
+          "says": "Since 1912 it has been kept as a memorial of a visit by the King. It used to be called King Edward's Tower.",
+          "from": [
+            {
+              "source": "framework-2019",
+              "where": "page 187"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "links": [
+    {
+      "to": "story-first-islanders",
+      "says": "The people who built the tombs.",
+      "from": [
+        {
+          "source": "conservation-2024",
+          "where": "page 24"
+        }
+      ]
+    },
+    {
+      "to": "story-living-by-the-sea",
+      "says": "The islands when the corn was still ground here.",
+      "from": [
+        {
+          "source": "framework-2019",
+          "where": "page 187"
+        }
+      ]
+    }
+  ],
+  "missing": [
+    "the names of the millers here"
+  ]
+}
