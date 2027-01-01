@@ -591,8 +591,8 @@ export function steppedWall(m, f, { u0, u1, foot, steps, slab = Infinity, worn, 
   });
 }
 
-const ARMOUR = [0xbdb6a8, 0xaea698, 0xc8c1b4, 0xa49b8b, 0xb7ad9b].map((h) => of('rubble', h));
+const ARMOUR = [0xb4aea3, 0xa39d92, 0xc2bcb1, 0x989083, 0xafa798].map((h) => of('concrete', h));
 // Pale quarried blocks tipped along a shore to keep the sea off a bank (Nautilus, P1340, P1264). places: [u, o, ground, size] of each; they lie every way, half sunk among each other.
 export function rockArmour(m, f, places, seed = 1) {
-  if (m.level < 2) return; places.forEach(([u, o, y, s], i) => { const c = (k) => chance(seed + i * 5.3 + k * 2.9), p = f.at(u, o, 0), a = c(1) * 6.2832; looseStone(m, new Frame(p[0], p[2], Math.cos(a), Math.sin(a)), y - 0.22 * s, { l: s * (1 + 0.5 * c(2)), w: s * (0.75 + 0.3 * c(3)), h: s * (0.6 + 0.35 * c(4)), lean: 0.5 * (c(5) - 0.5) }, ARMOUR[Math.floor(c(6) * 5)], seed + i); });
+  if (m.level < 2) return; places.forEach(([u, o, y, s], i) => { const c = (k) => chance(seed + i * 5.3 + k * 2.9), p = f.at(u, o, 0), a = c(1) * 6.2832; looseStone(m, new Frame(p[0], p[2], Math.cos(a), Math.sin(a)), y - 0.22 * s, { l: s * (1 + 0.5 * c(2)), w: s * (0.75 + 0.3 * c(3)), h: s * (0.4 + 0.25 * c(4)), lean: 0.9 * (c(5) - 0.5) }, ARMOUR[Math.floor(c(6) * 5)], seed + i); });
 }
