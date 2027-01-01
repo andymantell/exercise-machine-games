@@ -753,3 +753,25 @@ export function wallClimber(m, f, u, y0, y1, { wide = 0.6, looks = CLIMBING, see
   if (m.level < 3) return; m.mesh.bar(f.at(u, 0.05, y0 - 0.2), f.at(u + 0.03, 0.05, y1 - 0.3), 0.02, CLIMBING_STEM, 5);
   for (let i = 0, N = Math.round(high * wide * 620); i < N; i++) { const t = chance(i * 3.1 + seed), p = (chance(i * 5.3 + seed) - 0.5) * 2, x = u + half(t) * p * 1.25, y = y0 + t * high, d = 0.05 + 0.13 * chance(i * 7.7 + seed) * (1 - 0.5 * Math.abs(p)), a = chance(i * 9.1 + seed) * 6.28, r = 0.045 + 0.03 * chance(i * 2.3), c = Math.cos(a) * r, s = Math.sin(a) * r; m.flat(f, [[x - c, d, y - s], [x + s * 0.5, d + 0.02, y - c * 0.5], [x + c, d, y + s], [x - s * 0.5, d + 0.02, y + c * 0.5]], [p * 0.5, 1, 0.4], looks[i % looks.length]); }
 }
+
+const ROSETTE = [[[0x6f8240, 0x627838, 0x7f9049, 0x7d6a3e], 0x95483a, 0x9c743c], [[0x688740, 0x5a7838, 0x78964c, 0x4d6c32], 0x7f8440, 0x8ca656], [[0x45292b, 0x553434, 0x38211f, 0x5e4038], 0x6b4a42, 0x4a2c2a]].map(([a, b, c]) => [a.map((h) => of('render', h)), of('render', b), of('render', c)]);
+// Great aeonium rosettes growing out of the face of a wall, each of many broad leaves cupped round its heart and turned a little to the light (Teania, P982). spots: [frame of the face, u, o, y, across, kind]: kind 0 red at its leaves' edges, 1 green, 2 withered dark.
+export function wallRosettes(m, spots, { up = 0.38, seed = 1 } = {}) {
+  if (m.level < 1) return; const near = m.level > 2, rings = near ? [[10, 1, 0.02], [9, 0.84, 0.2], [8, 0.64, 0.36], [6, 0.44, 0.46], [4, 0.26, 0.48]] : m.level > 1 ? [[7, 1, 0.12], [5, 0.58, 0.4]] : [[5, 1, 0.15]];
+  spots.forEach(([f, u, o, y, wide, kind], n) => {
+    const s = seed + n * 7.3, c = f.at(u, o, y), r = wide / 2, [looks, rim, heart] = ROSETTE[kind], side = 0.5 * (chance(s) - 0.5), v = [f.n[0] + f.t[0] * side, up + 0.3 * (chance(s + 1) - 0.5), f.n[1] + f.t[1] * side], l = Math.hypot(...v), N = v.map((k) => k / l), q = Math.hypot(N[0], N[2]), A = [-N[2] / q, 0, N[0] / q], B = [N[1] * A[2], N[2] * A[0] - N[0] * A[2], -N[1] * A[0]], crush = kind === 2 ? 0.45 : 0;
+    const P = (t, d, h) => c.map((k, i) => k + (A[i] * Math.cos(t) + B[i] * Math.sin(t)) * d * r + N[i] * h * r);
+    if (near) m.mesh.bar(c.map((k, i) => k - N[i] * 0.1), c, 0.014, of('render', 0x7a6650), 5);
+    rings.forEach(([many, out, lift], j) => { for (let i = 0; i < many; i++) {
+      const g = s + i * 3.7 + j * 11, t = (i / many) * 6.2832 + j * 1.9 + s + crush * (chance(g) - 0.5), k = out * (0.9 + 0.2 * chance(g + 1)), h = lift + crush * (chance(g + 2) - 0.3), w = (kind === 2 ? 4.5 : 7.6) / many, look = j === rings.length - 1 && near ? heart : looks[Math.floor(chance(g + 3) * 4)], leaf = (e, z) => [P(t, k * 0.12, h * 0.2 + z), P(t - w * 0.5 * e, k * 0.42, h * 0.45 + z), P(t - w * 0.52 * e, k * (0.78 + 0.08 * (e - 1)), h * 0.85 + 0.06 + z), P(t - w * 0.24 * e, k * (1 - 0.4 * (1 - e)), h + 0.1 + z), P(t + w * 0.24 * e, k * (1 - 0.4 * (1 - e)), h + 0.1 + z), P(t + w * 0.52 * e, k * (0.78 + 0.08 * (e - 1)), h * 0.85 + 0.06 + z), P(t + w * 0.5 * e, k * 0.42, h * 0.45 + z)];
+      const a = P(t, 1, 0), turned = N.map((b, x) => b - 0.35 * ((a[x] - c[x]) / r)), shade = [0.45, 0.75, 1, 1.08, 1.08, 1, 0.75]; if (near && kind < 2) { m.mesh.blade(leaf(1, 0), turned, rim, shade); m.mesh.blade(leaf(0.84, 0.025), turned, look, shade); } else m.mesh.blade(leaf(1, 0), turned, look, shade);
+    } });
+  });
+}
+// The flower of a great aeonium gone over, a cone of small orange florets on a leafy orange stalk (Teania, P982): foot at u, o, y, h high; lean: how far its head hangs along u, a share of h.
+export function aeoniumSpire(m, f, u, o, y, h, { lean = 0, tones = [0xc98a2e, 0xb5762a, 0xd69c42, 0x9c6a2c], stalk = 0xc97a42, seed = 1 } = {}) {
+  if (m.level < 1) return; const near = m.level > 2, looks = tones.map((k) => of('render', k)), S = of('render', stalk), at = (k) => f.at(u + lean * h * k * k, o + 0.05 * h * k, y + h * k * (1 - 0.25 * Math.abs(lean) * k)), n = near ? 800 : m.level > 1 ? 90 : 16, size = near ? 0.011 : m.level > 1 ? 0.032 : 0.075;
+  m.mesh.bar(at(-0.3), at(0.5), 0.014, S, 5); m.mesh.bar(at(0.5), at(0.98), 0.01, S, 4);
+  if (near) for (let i = 0; i < 34; i++) { const k = -0.1 + 0.5 * (i / 34), t = i * 2.39996 + seed, p = at(k), c = Math.cos(t), s = Math.sin(t), l = 0.07 - 0.07 * k, w = 0.013; m.mesh.blade([[p[0] - s * w, p[1], p[2] + c * w], [p[0] + s * w, p[1], p[2] - c * w], [p[0] + c * l, p[1] + 0.03, p[2] + s * l]], [c * 0.6, 0.7, s * 0.6], i % 3 ? S : looks[2]); }
+  for (let i = 0; i < n; i++) { const k = (i + 0.5) / n, t = i * 2.39996 + seed, e = 0.3 + 0.7 * k, p = at(e), R = h * 0.21 * Math.min(1, k * 5 + 0.25) * (1 - k) ** 0.75 * (0.45 + 0.75 * chance(seed + i * 1.9)) + 0.01, c = Math.cos(t), s = Math.sin(t), q = [p[0] + c * R, p[1] + R * 0.25, p[2] + s * R]; m.mesh.blade([[q[0] - s * size, q[1], q[2] + c * size], [q[0], q[1] - size, q[2]], [q[0] + s * size, q[1], q[2] - c * size], [q[0], q[1] + size, q[2]]], [c * 0.8, 0.5, s * 0.8], looks[Math.floor(chance(seed + i * 3.1) * 4)]); }
+}

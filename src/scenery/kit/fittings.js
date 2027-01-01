@@ -722,3 +722,11 @@ export function bottleSign(m, f, u, o, y, { turn = 0, long = 0.66, stake = 0.32,
   m.box(g, -0.055, 0.055, -T - 0.035, -T, y - 0.25, F + 0.2 * L, look, { back: true, under: true }); for (const [name, wide, mid, up, high] of words) lettering(m, g, name, { mid: x0 + mid * L, o: T + 0.002, y: F + up * L, high: high * L, wide: wide * L, look: ink });
   if (mark) for (let i = 0; i < 3; i++) { const a = 1.5 + i * 2.09, c = Math.cos(a), s = Math.sin(a), q = (r, w) => [x0 + mark[0] * L + (c * r - s * w) * L, T + 0.002, F + mark[1] * L + (s * r + c * w) * L]; m.flat(g, [q(0, 0), q(0.022, -0.012), q(0.046, 0), q(0.022, 0.012)], [0, 1, 0], ink); }
 }
+
+// A small black coach lantern on a wall, hung close to it from a scroll: six dull panes between thin bars under a hood (Teania, P982). y: the middle of its glass.
+export function wallLantern(m, f, u, y, { o = 0, size = 1, look = gloss(0x1f2022, 'black'), glass = gloss(0x6d6a5c, 'grey') } = {}) {
+  if (m.level < 2) return; const k = size, c = o + 0.13 * k, [x, , z] = f.at(u, c, 0), sides = 6, ring = (rings, l) => m.mesh.lathe({ x, z, sides, rings: rings.map(([r, h]) => [r * k, y + h * k]), ...l });
+  ring([[0.04, -0.13], [0.055, -0.12], [0.075, 0.09]], glass); ring([[0.095, 0.085], [0.1, 0.1], [0.05, 0.16], [0.02, 0.18], [0.012, 0.22]], look); ring([[0.012, -0.19], [0.03, -0.16], [0.05, -0.13], [0.056, -0.115]], look);
+  for (let i = 0; i < 6; i++) { const a = (i / 6) * 6.2832, p = (r, h) => [x + Math.cos(a) * r * k, y + h * k, z + Math.sin(a) * r * k]; m.mesh.bar(p(0.056, -0.12), p(0.078, 0.09), 0.006 * k, look, 4); }
+  m.box(f, u - 0.03 * k, u + 0.03 * k, o, o + 0.02, y - 0.1 * k, y + 0.16 * k, look, { under: true }); m.mesh.bar(f.at(u, o, y - 0.05 * k), f.at(u, c, y - 0.17 * k), 0.009 * k, look, 5); m.mesh.bar(f.at(u, o, y + 0.13 * k), f.at(u, c, y + 0.2 * k), 0.008 * k, look, 5);
+}

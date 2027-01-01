@@ -40,6 +40,7 @@ const PLANTS = {
   },
   // A clump of bracken `size` high, its fronds arching out all round, each leaflet a blade that hangs a little (P1082).
   // The same gone brown at the end of summer (P268).
+  goldfern(m, x, y, z, size, seed, fine) { PLANTS.fern(m, x, y, z, size, seed, fine, [0xc99a24, 0xb58a22, 0xd8ac3a, 0x8f8a34].map(flat), flat(0xa8862e)); }, // bracken on the turn (P747)
   brownfern(m, x, y, z, size, seed, fine) { PLANTS.fern(m, x, y, z, size, seed, fine, DEADFERNS, DEADFERNS[0]); },
   fern(m, x, y, z, size, seed, fine, tones = FERNS, stem = STEM) {
     const small = size < 0.55, n = fine ? (small ? 6 : 8) : 3, pairs = fine ? (small ? 9 : 14) : 0;
@@ -760,6 +761,18 @@ const PLANTS = {
     for (let k = 0, n = fine ? 9 : 5; k < n; k++) {
       const a = k * 2.4 + seed, top = size * (0.6 + 0.4 * rand(seed + k)), out = 0.28 * size * rand(seed + k * 3), at = (t) => [x + Math.cos(a) * out * t, y + top * t, z + Math.sin(a) * out * t]; m.bar(at(0), at(1), 0.01, flat(0x7a7358), 4);
       for (let i = 0, c = fine ? 34 : 7; i < c; i++) { const t = 0.15 + 0.85 * i / c; strap(m, ...at(t), i * 2.4 + k, { long: 0.09 + 0.05 * rand(seed + i), wide: fine ? 0.036 : 0.1, lean: 0.7 + 0.3 * (1 - t), droop: 0.2, look: flat(i % 3 ? 0x8d9c78 : 0xa7b392), bits: 2 }); }
+    }
+  },
+  // A great clump of cabbage palms grown together from one root, heads from the knee to the top lying one on another, so that nothing shows but long hanging leaves down to the ground, pale where the light takes them, straw-coloured dead ones underneath (the campsite's entrance, P764, P726). `size` is how high it stands.
+  palmthicket(m, x, y, z, size, seed, fine) {
+    const greens = [0x7c9146, 0x93a653, 0x667c3a, 0xb4b76a, 0xc9c484, 0x869a4c].map(flat), dead = [0xa08a5c, 0x8a7048, 0xb29b6c].map(flat), heads = fine ? 92 : 24, n = fine ? 54 : 15;
+    PLANTS.cloud(m, x, y + size * 0.05, z, size * 0.24, seed, false, [0x28301a, 0x1f2614, 0x333a20]); m.bar([x, y - 0.2, z], [x, y + size * 0.78, z], size * 0.15, flat(0x23261a), 8);
+    for (let h = 0; h < heads; h++) {
+      const k = (h + 0.5) / heads, a = h * 2.39996 + seed, up = k ** 0.9, swell = 0.85 + 0.3 * rand(seed + h * 7), out = size * 0.335 * swell * (up > 0.6 ? Math.sqrt(Math.max(0.02, 1 - ((up - 0.6) / 0.42) ** 2)) : 0.82 + 0.3 * up), c = Math.cos(a), s = Math.sin(a), low = up < 0.22, t = [x + c * out, y + 0.35 + size * 0.8 * up, z + s * out];
+      for (let i = 0; i < n; i++) {
+        const f = i / n, r = rand(seed + i + h * 50), old = f > (low ? 0.78 : 0.96), b = a + (i * 2.39996 % 6.2832 - 3.1416) * 0.85; // few point back into the clump, where they are never seen
+        strap(m, t[0], t[1] - 0.2 * f, t[2], b, { long: (low ? 0.65 : 0.8) + 0.3 * r, wide: fine ? 0.084 : 0.2, lean: 0.15 + 1.3 * f + 0.2 * r, droop: 0.12 + 0.24 * r, bits: fine ? 4 : 3, look: old ? dead[i % 3] : greens[(rand(seed + i * 3 + h) * 97 | 0) % 6] });
+      }
     }
   },
   // An old cabbage palm that has been cut or blown down and come again: many stems from one root, a head on each from the knee to the top, so

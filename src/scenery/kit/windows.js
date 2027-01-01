@@ -835,3 +835,11 @@ export function nichedSashes(m, f, niches, { o = 0, look = UPVC_WHITE, side = lo
     ps.forEach((p, j) => archedSash(m, g, p, m.level > 1 ? -0.07 : 0.012, { look, reveal: side, frame: 0.05, bars: [], meet, seed: seed + i * 7 + j * 3 })); if (m.level > 1) m.box(f, u0 - 0.03, u1 + 0.03, o - deep, o + 0.045, y0 - 0.05, y0, ledge, { under: true });
   });
 }
+
+// A flat iron hinge on a door of boards, its middle or its pin at u, y, lying on the face o (the garage at Teania, P982): without `strap` a pair of long pointed leaves meeting at a knuckle; with it (1 or -1) one long strap running that way along u from an upright plate. long: how far it reaches.
+export function plateHinge(m, f, u, o, y, { strap = 0, long = 0.56, look = gloss(0x8a929a, 'grey') } = {}) {
+  if (m.level < 2) return; const p = o + 0.008, a = long / 2, flat = (q) => m.flat(f, q.map(([x, h]) => [u + x, p, y + h]), [0, 1, 0], look), K = (x, h, r) => m.level > 2 && m.mesh.bar(f.at(u + x, p + 0.004, y - h), f.at(u + x, p + 0.004, y + h), r, look, 6);
+  if (!strap) { flat([[-a, -0.006], [-0.02, -0.045], [0.02, -0.045], [a, -0.006], [a, 0.006], [0.02, 0.045], [-0.02, 0.045], [-a, 0.006]]); K(0, 0.05, 0.012); return; }
+  const s = strap, line = [[0.04 * s, -0.03], [long * s, -0.021], [long * s, 0.021], [0.04 * s, 0.03]]; flat(s > 0 ? line : [line[1], line[0], line[3], line[2]]); flat([[-0.035, -0.085], [0.035, -0.085], [0.035, 0.085], [-0.035, 0.085]]); K(0.02 * s, 0.085, 0.014);
+  if (m.level > 2) for (const x of [0.16, 0.5, 0.85]) { const c = f.at(u + x * long * s, p, y), d = f.at(u + x * long * s, p + 0.007, y); m.mesh.bar(c, d, 0.011, look, 6); }
+}
