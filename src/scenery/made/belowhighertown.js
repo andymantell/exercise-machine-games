@@ -3,7 +3,7 @@
 // Judged: the hut's back and how its roof is held up; the store's west side, how deep its north corner is set back, the lower half of its east side; the glasshouse's back wall and east gable; exactly which plants the bed holds.
 import { Frame, lin } from '../parts.js';
 import { laid } from '../hewn.js';
-import { boulder, corrugated } from '../kit.js';
+import { boulder, chance, corrugated } from '../kit.js';
 import { plant } from '../garden.js';
 import { built, edged, gloss, landTable, of } from '../kit/basics.js';
 import { bottleSign } from '../kit/fittings.js';
@@ -51,10 +51,16 @@ const STONES = [[2969.3, -5278.0, 0.62, 0.55, 5.72], [2970.1, -5277.5, 0.72, 0.4
 const WHITENED = { tones: [0x8f8b83, 0xa09b91, 0x7f7b74, 0xb0aba0].map(lin), lichen: lin(0xdcdcd2), sides: [16, 9], square: 0.5, rough: 0.16, cut: 5 };
 // A thin shrub at the right of the picture, its leaves small and pale on bare branches.
 const BARE = [[2973.4, -5276.9, 6.5], [2973.7, -5277.3, 7.0], [2974.3, -5276.9, 7.3], [2974.8, -5277.2, 6.8], [2974.2, -5276.5, 6.1], [2974.6, -5276.7, 7.6], [2973.9, -5276.7, 6.6], [2973.3, -5277.2, 6.9], [2974.5, -5277.4, 6.3], [2974.0, -5277.3, 7.5], [2973.6, -5276.6, 6.0]], TWIG = of('boards', 0x6b5440);
-const PALELEAF = { looks: greens(0xa8a878, 0xc0bb8e, 0x8c935f, 0xb8a27a), inside: of('render', 0x7f8058), afar: greens(0x9a9a6c), size: 0.06, many: 500, loose: 2, core: 0.5 };
+const PALELEAF = greens(0xa9a974, 0x8f9560, 0xbdb488, 0x788250, 0xa08a60);
+function bareShrub(m) { // each branch forks into five twigs with leaves strung along them
+  const near = m.level > 2, from = [2974, -5277, 4.8], mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t), bar = (a, b, r) => m.mesh.bar(V.at(...a), V.at(...b), r, TWIG, near ? 5 : 3);
+  for (const [i, tip] of BARE.entries()) { const knee = [...mix(from, tip, 0.45).slice(0, 2), from[2] + (tip[2] - from[2]) * 0.6]; bar(from, knee, 0.017); bar(knee, tip, 0.01);
+    for (let k = 0; k < 5; k++) { const q = (n) => chance(i * 11.3 + k * 3.7 + n) - 0.5, a = mix(knee, tip, 0.35 + k * 0.16), b = [a[0] + 0.8 * q(1), a[1] + 0.8 * q(2), a[2] + 0.12 + 0.3 * q(3)]; bar(a, b, 0.006);
+      for (let l = 0, n = near ? 16 : 5; l < n; l++) { const r = (e) => chance(i * 5.1 + k * 17.9 + l * 1.37 + e) - 0.5, c = mix(a, b, 0.15 + (0.9 * l) / n), L = near ? 0.055 : 0.1, d = [r(1), r(2), 0.5 * r(3) + 0.25], w = [-d[1] * 0.45, d[0] * 0.45, 0.2 * r(4)], P = (s, t) => V.at(c[0] + L * (1.6 * d[0] * s + w[0] * t), c[1] + L * (1.6 * d[1] * s + w[1] * t), c[2] + L * (1.6 * d[2] * s + w[2] * t)); m.mesh.blade([P(0, 0), P(0.5, 1), P(1, 0), P(0.5, -1)], [r(5), 1, r(6)], PALELEAF[(i + k + l) % 5], [0.7, 1, 1.1, 1]); } } }
+}
 function garden(m) {
   const near = m.level > 2; for (const [i, [x, z, r, h, look]] of MOUNDS.entries()) { if (m.level < 1 && r < 1) continue; leafMound(m, [x, z, LAND(x, z) - 0.06], r, h, { ...look, seed: i + 3 }); }
-  if (m.level < 2) return; for (const [i, [x, z, y]] of BARE.entries()) { m.mesh.bar(V.at(2974, -5277, 4.8), V.at(2974 + (x - 2974) * 0.45, -5277 + (z + 5277) * 0.45, 5 + (y - 5) * 0.6), 0.026, TWIG, 5); m.mesh.bar(V.at(2974 + (x - 2974) * 0.45, -5277 + (z + 5277) * 0.45, 5 + (y - 5) * 0.6), V.at(x, z, y + 0.2), 0.014, TWIG, 4); leafMound(m, [x, z, y], 0.26, 0.3, { ...PALELEAF, seed: i + 60 }); }
+  if (m.level < 2) return; bareShrub(m);
   for (const [i, [x, z, l, h, top]] of STONES.entries()) boulder(m, V, x, z, top - h / 2, [l, l * 0.72, h], i * 1.3, i * 7 + 2, WHITENED); seat(m, V, 2969.05, -5281.35, LAND(2969, -5281.4) - 0.02, { turn: Math.PI / 2, wide: 1.5, wood: TEAK });
   bottleSign(m, V, 2970.9, -5272.95, LAND(2970.9, -5272.95), { turn: 0.45, long: 0.62, stake: 0.36, words: [['bottle vineyard', 0.57, 0.33, 0.185, 0.082], ['bottle shop', 0.31, 0.32, 0.045, 0.086]], mark: [0.11, 0.1] });
   for (const [x, z, h, size, s] of [[2969.1, -5275.5, 0.62, 1.3, 2], [2969.4, -5274.95, 0.42, 1.3, 5], [2969.95, -5274.6, 0.28, 0.9, 7], [2969.0, -5274.2, 0.22, 1.0, 9], [2968.3, -5276.3, 0.9, 1.0, 11]]) osteospermums(m, V, x, z, LAND(x, z) + h, size, s, 0.1, 1.3, true);

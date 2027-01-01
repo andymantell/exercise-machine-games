@@ -37,7 +37,7 @@ function court(m) {
   if (!fine) return;
   // a braced gate on the side to the hut, and struts to the posts at two corners (P800)
   const side = (t, up, out = 0) => at(-out, 1 - t, up), G0 = 0.3, G1 = 0.338; for (const t of [G0, G1]) m.mesh.bar(side(t, -0.1), side(t, 2.75), 0.04, GREEN, 6); for (const up of [0.1, 1.15, 1.95]) m.mesh.bar(side(G0, up), side(G1, up), 0.026, GREEN, 5); m.mesh.bar(side(G0, 1.15), side(G1, 0.1), 0.02, GREEN, 5); m.mesh.bar(side(G0, 1.95), side(G1, 1.15), 0.02, GREEN, 5); m.mesh.bar(side(G1, 2.6), side(G1 - 0.075, 0), 0.024, GREEN, 5); m.mesh.bar(side(0.94, 2.3), side(0.985, 0), 0.024, GREEN, 5);
-  const line = (a, b) => { for (let i = 0; i < 10; i++) { const p = [a[0] + ((b[0] - a[0]) * i) / 10, a[1] + ((b[1] - a[1]) * i) / 10], q = [a[0] + ((b[0] - a[0]) * (i + 1)) / 10, a[1] + ((b[1] - a[1]) * (i + 1)) / 10]; m.mesh.bar(at(...p, 0.0), at(...q, 0.0), 0.03, CHALK, 4); } };
+  const line = (a, b) => { for (let i = 0; i < 10; i++) { const p = [a[0] + ((b[0] - a[0]) * i) / 10, a[1] + ((b[1] - a[1]) * i) / 10], q = [a[0] + ((b[0] - a[0]) * (i + 1)) / 10, a[1] + ((b[1] - a[1]) * (i + 1)) / 10]; m.mesh.bar(at(...p, 0.07), at(...q, 0.07), 0.03, CHALK, 4); } };
   for (const u of [0.15, 0.24, 0.76, 0.85]) line([u, 0.08], [u, 0.92]); for (const v of [0.08, 0.92]) line([0.15, v], [0.85, v]); for (const v of [0.27, 0.73]) line([0.24, v], [0.76, v]); line([0.5, 0.27], [0.5, 0.73]);
   for (const u of [0.1, 0.9]) m.mesh.bar(at(u, 0.5, -0.2), at(u, 0.5, 1.07), 0.04, GREEN, 6); for (let k = 0; k < 7; k++) m.mesh.bar(at(0.1, 0.5, 0.12 + k * 0.155), at(0.9, 0.5, 0.12 + k * 0.155), k === 6 ? 0.03 : 0.006, k === 6 ? CHALK : NETTING, 4);
 }
