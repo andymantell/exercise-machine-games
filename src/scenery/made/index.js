@@ -111,6 +111,7 @@ import { WEST_FRONT } from './westfront.js';
 import { ROCKY_HILL } from './rockyhill.js';
 import { SUNNYSIDE } from './sunnyside.js';
 import { NEW_INN } from './newinn.js';
+import { COBBLERS } from './cobblers.js';
 
 // A line each, so that two branches adding a place do not clash (.gitattributes).
 export const MADE = {
@@ -227,4 +228,5 @@ export const MADE = {
   ...LOWER_GANILLY,
   ...PORTHMELLON_LANE,
   ...NEW_INN,
+  ...COBBLERS,
 };

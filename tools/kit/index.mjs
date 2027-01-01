@@ -37,9 +37,6 @@ ${parts('kit-villa.js')}
 ## kit-gothic.js
 ${parts('kit-gothic.js')}
 
-## kit-inn.js
-${parts('kit-inn.js')}
-
 ## drywall.js and garden.js
 ${parts('drywall.js')}
 ${parts('garden.js')}

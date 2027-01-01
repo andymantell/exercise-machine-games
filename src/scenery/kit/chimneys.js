@@ -41,3 +41,9 @@ export function cementStack(m, f, u0, u1, o0, o1, { foot, band, top, look, inn =
   const B = (g, y0, y1, l = look, way) => block(m, f, u0 - g, u1 + g, o0 - g, o1 + g, y0, y1, l, { c: 0.02, back: true, ...(way && { way }) }); B(0, foot, band); if (m.level > 1) B(0.045, band, band + 0.05); B(0, band + 0.05, top);
   const cu = (u0 + u1) / 2, co = (o0 + o1) / 2; B(0, top, top + rise, look, ([u, o, y]) => { const t = 1 - (inn * 2 * (y - top)) / rise / 0.6; return [cu + (u - cu) * t, co + (o - co) * Math.min(1, t + 0.15), y]; });
 }
+
+// A cowl of thin rings, one over another, as stoves and gas fires have, on a fired pot.
+export function louvredPot(m, f, u, o, y, { high = 1.0, look = of('render', 0xcdbd9a), cap = of('render', 0x6e2b28) } = {}) {
+  if (m.level < 1) return; const [x, , z] = f.at(u, o, 0), sides = m.level > 2 ? 16 : 6, r = 0.14, rings = [[r + 0.02, y - 0.03], [r + 0.01, y + high * 0.52]]; for (let i = 0; i < 4; i++) { const h = y + high * (0.52 + i * 0.09); rings.push([r + 0.06, h], [r + 0.05, h + high * 0.035], [r - 0.02, h + high * 0.05]); }
+  m.mesh.lathe({ x, z, sides, rings: [...rings, [r - 0.02, y + high * 0.9]], ...look }); m.mesh.lathe({ x, z, sides, rings: [[r + 0.08, y + high * 0.88], [r + 0.08, y + high * 0.91], [r * 0.7, y + high * 0.98], [0.01, y + high]], ...cap });
+}

@@ -59,6 +59,7 @@ Chimneys: shafts, pots and cowls.
 - `octagon(f, u, o, rings, look, seed = 1)`: A shaft of eight flat sides: rings of [half its width, y].
 - `taperPot(f, u, o, y, h, r, look)`: A pot that narrows upward to a collar, h tall and r wide.
 - `cementStack(f, u0, u1, o0, o1, { foot, band, top, look, inn = 0.14, rise = 0.1 })`: A stack of bare cement from `foot`: its shaft, a thin course standing out at `band`, more shaft, and a top that slopes in to its pots.
+- `louvredPot(f, u, o, y, { high = 1.0, look = of('render', 0xcdbd9a), cap = of('render', 0x6e2b28) } = {})`: A cowl of thin rings, one over another, as stoves and gas fires have, on a fired pot.
 
 ### kit/fittings.js
 What is fixed to a house: aerials, lamps, name slates, meters, pipes.
@@ -69,6 +70,8 @@ What is fixed to a house: aerials, lamps, name slates, meters, pipes.
 - `nameSlate(f, name, u, o, y, long)`: A name in white capitals on a slate, on a wall's stones, looking out to the sea.
 - `nameplate(f, u0, u1, y0, y1, lines, high, o = 0)`: A slate with a cottage's name on it, each line of it in white letters: [name, foot, how wide].
 - `meterBox(f, u0, u1, y0, y1, stripe)`: A white plastic meter box on a wall; stripe: a grey band across its door in place of a lock.
+- `bulbs(f, points, { every = 0.32, sag = 0.05, r = 0.024 } = {})`: A string of bulbs hung through `points` [u, o, y], one each `every` metres, sagging between them.
+- `basket(f, u, o, y, { r = 0.27, out = 0.34, leaf = [0x59693f, 0x46552f, 0x6c7a4c, 0x8b9168], bloom = [0xe6dfd8, 0xc9a5b4], seed = u * 7 } = {})`: A ball of small leaves and flowers in a wire basket, hung by chains from a bracket on the wall at o. y: the basket's rim.
 
 ### kit/furniture.js
 What stands in a garden or on a terrace: chairs, tables, parasols, barbecues, pots. Most of it stands at u, o of a frame, at height y; `turn` is round from the way the frame looks.
@@ -87,6 +90,10 @@ What stands in a garden or on a terrace: chairs, tables, parasols, barbecues, po
 - `teakTable(f, u, o, l, w, y)`: A long table of teak gone silver, its middle at u, o: l by w.
 - `caneTable(f, u, o, y, turns, r = 0.75)`: A round table of woven cane with curved seats about it. turns: where each seat stands.
 - `teakChair(f, u, o, y, turn, hex = 0xa39a8a)`: A teak garden chair with arms, gone grey.
+- `canopy(f, { u, o, half = 1.8, y, edge, peak, turn = 0, look = CLOTH, wood = OAK_POST, lit = true })`: A square canopy of white cloth drawn up to a peak, on four timber posts tied by rails, with bulbs under its edge. u, o: its middle; half: from there to a side; `edge`, `peak`: heights.
+- `easel(f, u, o, y, { turn = 0, wide = 0.62, high = 1.05 } = {})`: A blackboard that stands like a letter A, its broad face to +o of the turned frame.
+- `seat(f, u, o, y, { turn = 0, wide = 0.58, wood = TEAK, back = 0.92 } = {})`: A garden seat of slatted teak with arms: a bench when `wide`, a chair at 0.58. Its middle is at u, o, and it looks along +o of the turned frame.
+- `slatTable(f, u, o, y, { turn = 0, long = 1.4, wide = 0.85, round = false, wood = TEAK } = {})`: A slatted teak table, round or square-cornered (`long` by `wide`).
 
 ### kit/ground.js
 What is underfoot: paving, flags, brick.
@@ -94,6 +101,7 @@ What is underfoot: paving, flags, brick.
 - `flags(f, ring, y, seed)`: Paving inside a ring of [u, o] that turns no corner inwards along o: one bed, and close to a flag to each 0.6 by 0.45 m on it.
 - `brickPaving(f, u0, u1, o0, o1, y)`: Brick paving inside u0..u1, o0..o1: one bed, and close to each brick to itself.
 - `flatRing(f, ring, y, look)`: One level sheet inside a ring of [u, o] at height y: a lawn, a bed, a terrace.
+- `herringbone(f, u0, u1, o0, o1, y, { unit = 0.11, tones = [0x8b7a6e, 0x7c6c62, 0x95857a, 0x827066, 0x8f7c6c], bed = 0x5c5149, bare = () => false } = {})`: Bricks laid herringbone over the ground inside u0..u1, o0..o1, its height `y` a number or a sum of (u, o); `bare(u, o)`: true where beds leave it out. One sheet from further off.
 
 ### kit/lettering.js
 The words on signs (tools/scenery/lettering.py makes their shapes from open typefaces, each picked to match its sign's photograph).
@@ -116,6 +124,9 @@ Plants of a place, from its rows in tools/scenery/own/ or given in the house's o
 - `set(f, rows)`: Plants given in a frame, on ground that is the model's own: [kind, u, o, y, size, turn].
 - `hedgeAlong(f, line, y, how)`: A clipped hedge along [u, o] places at height y; how: as `clippedHedge` in garden.js.
 - `mat(f, [u0, u1], from, to, land, { lip = () => 0, rough = 1, thick = 26, tall = 0.07, long = 0.42, leaves = LEAFY, under = BENEATH, blades = STRAW, step = m.level > 2 ? 0.5 : m.level > 1 ? 1.2 : 4, leaf = 1 } = {})`: A mat of low growth in frame f from u0 to u1, between o = from(u) and to(u): one lumpy sheet over the `land` (u, o => height), with leaves standing out of it close to: lawn, green bank or dry grass. rough: how deep its lumps are; thick: leaves a square metre; tall: how many of them are long blades, and `long` how long those are; lip: what it rises by at its far edge.
+- `agave(f, u, o, y, size, { leaves = 22, slim = 1, droop = 0.35, tones = [0x5f7a63, 0x527058, 0x6c866c, 0x48654f], tip = 0x8a6a48, seed = u * 5 + o } = {})`: An agave or a large aloe: thick leaves out of one heart, each hollow along its middle and drawn to a point. size: how high and how far out the longest reach; slim: under 1 for an aloe's narrow ones.
+- `pampas(f, u, o, y, { high = 2.4, r = 1.1, plumes = 16, tones = [0x7d8560, 0x6b7450, 0x929670, 0x5d6644], plume = [0xd9bfa6, 0xcbb096, 0xe3cdb6] } = {})`: Pampas grass: a mound of long fine leaves and pale plumes standing out of it.
+- `cabbagePalm(f, u, o, y, fork, heads)`: A cabbage palm (from afar with thicker stems, or they would not be drawn) as its photograph has it: trunks from the fork to each head, [u, o, height over the sea, how wide across].
 
 ### kit/roofs.js
 Roofs: slopes of slates and tiles with their undersides, edges, hips and boards.
@@ -131,6 +142,8 @@ Roofs: slopes of slates and tiles with their undersides, edges, hips and boards.
 - `gableCopings(g, { mid, half, eave, top, thick = 0.13, back = -0.32, front = 0.05, look = CAPSTONE })`: Coping up a gable that looks along +o or -o of `g`: stones that stand over the slates, a small block at the top, one carved foot each side.
 - `tileSlope(f, { left, right, top: [o0, y0], foot: [o1, y1], kind = 'brown', seed = 1 })`: One slope of rolled tiles. left, right: where its sides are, a share t of the way down from its top to its foot; kind: one of KINDS, or your own { far, tones, wide, gauge }.
 - `lichenSlate(hex, patch, much)`: Slates with the grey-green and orange lichen the sea wind brings, as a cover for `roof`: their colour, the lichen's, how much of it.
+- `dome(f, u0, u1, o0, o1, y, { up = 0.16, rise = 0.16, kerb = of('render', 0xd9dad8), look = { ...white, color: lin(0xdfe6ea) } } = {})`: A white domed rooflight on a kerb, over a flat roof whose top is at y.
+- `crossSlope(f, u, w, top, foot, o0, o1, more)`: A slope of slates down from a ridge that runs out (along o, at u) towards `w`, 1 or -1: top and foot are [how far from the ridge, y]; o0 and o1, its ends, may be sums of how far down it is, 0 to 1.
 
 ### kit/walls.js
 Walls of a house: stone, boards, hung slates, piers, and plain ones with their openings; lower blocks and wings.
@@ -174,6 +187,7 @@ Windows, doors and what goes with them, more than kit.js has: what a wall leaves
 - `ledgesAndHeads(g, holes, o, stone)`: Slate sills under openings that have `ledge`, long stone lintels over those that have `head` when the wall is of `stone`.
 - `flushCasement(u0, u1, y0, y1, style, more)`: A white casement almost flush with its wall.
 - `bowWindow(f, { a, b, y0, y1, rise = 0.24, hood = 0, light = {}, seed = 1 })`: A shallow bow window from a to b: four lights round a curve, `rise` forward at its middle, on a white sill under a hood of slate, or, with `hood`, a flat white one that high. light: what its windows are given (paint, style and so on).
+- `roundWindow(f, u, y, o = 0, { r = 0.26, ring = 0.42, frame = gloss(0xeef0ef), cement = of('concrete', 0x8b8780), glass = gloss(0x6f8b99, 'grey') } = {})`: A small round window, its middle at u, y on a wall at o: glass in a white frame of radius r, in a broad ring of cement that reaches `ring`.
 
 ### kit/yardwalls.js
 Walls, boulders and fences of gardens and yards, along a line of places.
@@ -187,6 +201,7 @@ Walls, boulders and fences of gardens and yards, along a line of places.
 - `crag([x, , z], r, top, n, tones = SPLIT)`: A block of granite as it was split: a ball cut by some eight planes, so that it has faces and worn corners. r: half its width; it goes down into the ground below its `top`; n its luck.
 - `boulders(stones, { under = 1.4, pale = false, lowest = 99 } = {})`: Weathered granite boulders [x, z, r, top] on the ground. Each runs down `under` metres below its top, or to `lowest` if that is lower; pale ones lie clean on sand.
 - `pickets(f, line, y, high = 0.95, PALE = GREY, gap = 0.15)`: A fence of pale upright boards on two rails, posts behind.
+- `standingStone(f, u, o, y, high, wide, seed, tones = STANDING)`: A rough stone set on end, `high` above the ground at y and `wide` at its foot.
 
 ## kit.js: `window(m, f, ...)`
 - `chance(n)`
@@ -246,17 +261,6 @@ Walls, boulders and fences of gardens and yards, along a line of places.
 - `pointedWindow(f, a, { lights = 2, rows = 4, cols = 1, transom = true, leaded = 0, paint, deep = 0.14, p = 0.07, bar = 0.045, glass = null, seed = HALL })`
 - `roundHoles(c, y, r)`
 - `roundVent(f, { c, y, r, wide = 0.3, stones = 20, boards = 8, paint, tones, mortar, seed = 1, slats = paint })`
-
-## kit-inn.js
-- `bulbs(f, points, { every = 0.32, sag = 0.05, r = 0.024 } = {})`
-- `canopy(f, { u, o, half = 1.8, y, edge, peak, turn = 0, look = CANVAS, wood = OAK, lit = true })`
-- `basket(f, u, o, y, { r = 0.27, out = 0.34, leaf = [0x59693f, 0x46552f, 0x6c7a4c, 0x8b9168], bloom = [0xe6dfd8, 0xc9a5b4], seed = u * 7 } = {})`
-- `easel(f, u, o, y, { turn = 0, wide = 0.62, high = 1.05 } = {})`
-- `seat(f, u, o, y, { turn = 0, wide = 0.58, wood = TEAK, back = 0.92 } = {})`
-- `slatTable(f, u, o, y, { turn = 0, long = 1.4, wide = 0.85, round = false, wood = TEAK } = {})`
-- `furled(f, u, o, y, { top = 2.6, look = of('render', 0xd6cdb6), wood = OAK } = {})`
-- `dome(f, u0, u1, o0, o1, y, { up = 0.16, rise = 0.16, kerb = of('render', 0xd9dad8), look = { ...white, color: lin(0xdfe6ea) } } = {})`
-- `louvredPot(f, u, o, y, { high = 1.0, look = of('render', 0xcdbd9a), cap = of('render', 0x6e2b28) } = {})`
 
 ## drywall.js and garden.js
 - `boulderWall(f, line, { looks, side = 1, wide = 0.6, size = 0.42, seed = 1, round = false })`

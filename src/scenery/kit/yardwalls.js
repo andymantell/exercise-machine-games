@@ -87,3 +87,8 @@ export function pickets(m, f, line, y, high = 0.95, PALE = GREY, gap = 0.15) {
     for (const r of [0.22, 0.7]) m.box(g, 0, L, -0.05, -0.012, y + r, y + r + 0.07, timber(g, PALE[1], 'u', i), { back: true, under: true }); for (let u = 0.05, k = 0; u < L; u += gap, k++) m.box(g, u - 0.045, u + 0.045, -0.012, 0.01, h(u), y + high + 0.03 * Math.sin(k * 5.3 + i), timber(g, PALE[k % 4], 'y', k), { back: true }); for (let u = 0; u <= L; u += Math.max(1.2, L / Math.max(1, Math.round(L / 1.8)))) m.box(g, u - 0.05, u + 0.05, -0.15, -0.05, y - 0.3, y + high + 0.05, timber(g, PALE[3], 'y', u), { back: true });
   }
 }
+
+const STANDING = [0x7d7467, 0x6f675c, 0x877d70, 0x766a5a, 0x66615a].map((h) => of('concrete', h));
+// A rough stone set on end, `high` above the ground at y and `wide` at its foot.
+export function standingStone(m, f, u, o, y, high, wide, seed, tones = STANDING) { const [x, , z] = f.at(u, o, 0), n = m.level > 2 ? 11 : 6, k = m.level > 2 ? 7 : 3, look = tones[seed % tones.length], P = (i, j) => { const a = (i * 6.2832) / n, t = j / k, r = (wide / 2) * (1 - 0.35 * t ** 3) * (0.85 + 0.3 * chance(seed + (i % n) * 3.3 + Math.floor(j / 2) * 7)) * (j === k ? 0.45 : 1); return [x + Math.cos(a) * r * 1.15, y - 0.1 + (high + 0.1) * t, z + Math.sin(a) * r * 0.75]; }; if (m.level < 1) { m.box(f, u - wide / 2, u + wide / 2, o - wide / 3, o + wide / 3, y, y + high, look, { back: true }); return; }
+  for (let j = 0; j < k; j++) for (let i = 0; i < n; i++) m.mesh.poly([P(i + 1, j), P(i, j), P(i, j + 1), P(i + 1, j + 1)], { ...look, color: look.color.map((v) => v * (0.88 + 0.24 * chance(seed + i * 5 + j * 11))) }); m.mesh.poly(Array.from({ length: n }, (_, i) => P(n - i, k)), look); }

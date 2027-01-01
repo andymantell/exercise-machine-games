@@ -20,3 +20,13 @@ export function brickPaving(m, f, u0, u1, o0, o1, y) {
 
 // One level sheet inside a ring of [u, o] at height y: a lawn, a bed, a terrace.
 export const flatRing = (m, f, ring, y, look) => { const p = ring.map(([u, o]) => { const [x, , z] = f.at(u, o, 0); return [x, y, z]; }); let a = 0; for (let i = 0; i < p.length; i++) { const q = p[(i + 1) % p.length]; a += p[i][0] * q[2] - q[0] * p[i][2]; } m.mesh.poly(a < 0 ? p : p.reverse(), look); };
+
+// Bricks laid herringbone over the ground inside u0..u1, o0..o1, its height `y` a number or a sum of (u, o); `bare(u, o)`: true where beds leave it out. One sheet from further off.
+export function herringbone(m, f, u0, u1, o0, o1, y, { unit = 0.11, tones = [0x8b7a6e, 0x7c6c62, 0x95857a, 0x827066, 0x8f7c6c], bed = 0x5c5149, bare = () => false } = {}) {
+  const Y = typeof y === 'function' ? y : () => y, near = m.level > 2, K = tones.map((h) => of('concrete', h)), step = near ? 0.5 : m.level > 1 ? 1 : 2.5, nu = Math.ceil((u1 - u0) / step), no = Math.ceil((o1 - o0) / step), du = (u1 - u0) / nu, dq = (o1 - o0) / no;
+  for (let i = 0; i < nu; i++) { // the bed, in strips as long as nothing leaves them out
+    let from = null; for (let j = 0; j <= no; j++) { const a = u0 + i * du, open = j < no && !bare(a + du / 2, o0 + (j + 0.5) * dq); if (open && from === null) from = j; if (!open && from !== null) { const p = o0 + from * dq, q = o0 + j * dq, b = a + du; m.flat(f, [[a, p, Y(a, p)], [b, p, Y(b, p)], [b, q, Y(b, q)], [a, q, Y(a, q)]], [0, 0, 1], near ? of('concrete', bed) : K[0]); from = null; } }
+  }
+  if (!near) return; const n = Math.ceil((u1 - u0) / unit), k = Math.ceil((o1 - o0) / unit), g = 0.005;
+  for (let i = -1; i < n; i++) for (let j = -1; j < k; j++) { const s = (((i - j) % 4) + 4) % 4; if (s !== 0 && s !== 3) continue; const a = Math.max(u0, u0 + i * unit) + g, b = Math.min(u1, u0 + (i + (s ? 1 : 2)) * unit) - g, p = Math.max(o0, o0 + j * unit) + g, q = Math.min(o1, o0 + (j + (s ? 2 : 1)) * unit) - g; if (b - a < 0.02 || q - p < 0.02 || bare((a + b) / 2, (p + q) / 2)) continue; const c = chance(i * 3.3 + j * 7.7), e = 0.006 + 0.003 * chance(i * 5.1 + j), l = K[Math.floor(c * K.length)], t = 0.9 + 0.2 * chance(i + j * 2.3); m.flat(f, [[a, p, Y(a, p) + e], [b, p, Y(b, p) + e], [b, q, Y(b, q) + e], [a, q, Y(a, q) + e]], [0, 0, 1], { ...l, color: l.color.map((v) => v * t) }); }
+}

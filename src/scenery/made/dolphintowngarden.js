@@ -7,7 +7,7 @@ import { plant } from '../garden.js';
 import { brickPaving as paving, flags } from '../kit/ground.js';
 import { dryWall as drystone, lineWall } from '../kit/yardwalls.js';
 import { gloss, hexes, of } from '../kit/basics.js';
-import { growBig as plants, hedgeAlong as hedge } from '../kit/planting.js';
+import { cabbagePalm, growBig as plants, hedgeAlong as hedge } from '../kit/planting.js';
 import { steamer, sunshade, teakTable as board } from '../kit/furniture.js';
 
 const R = new Frame(-838.85, -5386.02, 0.2353, -0.9719), D = new Frame(-823.12, -5385.18, -0.3499, 0.9368);
@@ -21,11 +21,6 @@ const EDGE = [[0.3, 1.5], [1, 1.72], [3, 1.62], [7.6, 1.5], [9.5, 1.45], [12, 1.
 function potted(m, u, o) {
   const y = ground(u) + 0.04, near = m.level > 2, [x, , z] = R.at(u, o, 0), r = 0.32, rings = [[0.29, y], [0.3, y + 0.03], [0.3, y + 0.06], [0.285, y + 0.08], [r, y + 0.56], [r + 0.02, y + 0.57], [r + 0.025, y + 0.63], [r, y + 0.65], [r - 0.05, y + 0.65], [r - 0.06, y + 0.6], [0.01, y + 0.6]]; m.mesh.lathe({ x, z, sides: near ? 26 : 9, rings, ...POT }); if (!near) return;
   for (let i = 0; i < 9; i++) for (const s of [1, -1]) { const a0 = i * 0.698, at = (t) => { const a = a0 + s * 0.24 * Math.sin(t * 3.6) * (1 - 0.4 * t), h = 0.13 + 0.36 * t, q = 0.292 + 0.06 * t; return [x + q * Math.cos(a), y + h, z + q * Math.sin(a)]; }; for (let k = 0; k < 6; k++) m.mesh.bar(at(k / 6), at((k + 1) / 6), 0.014, POT, 4); }
-}
-// A cabbage palm (from afar with thicker stems, or they would not be drawn) as its photograph has it: trunks from the fork to each head, [u, o, height over the sea, how wide across].
-export function cabbage(m, f, u, o, y, fork, heads) {
-  if (m.level < 1) { m.mesh.bar(f.at(u, o, y), f.at(u, o, fork), 0.17, GREY, 3); for (const h of heads.slice(0, 3)) m.mesh.bar(f.at(u, o, fork), f.at(h[0], h[1], h[2]), 0.16, GREY, 3); return; } const B = of('rubble', 0x8d7f6d), far = m.level < 2, q = f.at(u, o, fork); m.mesh.bar(f.at(u, o, y - 0.3), q, 0.16, B, far ? 4 : 9);
-  (far ? heads.slice(0, 3) : heads).forEach(([a, b, h, s], i) => { const t = f.at(a, b, h), k = [0, 1, 2].map((j) => q[j] * 0.45 + t[j] * 0.55 + (j === 1 ? -0.15 : 0)); m.mesh.bar(q, k, 0.095, B, far ? 3 : 7); m.mesh.bar(k, t, 0.075, B, far ? 3 : 7); plant(m.mesh, [['crown', t[0], t[2], t[1], s, i * 1.7]], m.level, true); });
 }
 // A store for bins: dark red boards with gaps between them, under a sloping lid of the same. Its front is at o.
 function binstore(m, f, u0, u1, o, y, high, doors) {
@@ -43,12 +38,12 @@ function lane(m, f) {
   hedge(m, f, [[9.3, 9.0], [5, 9.3], [1.2, 9.7]], 6.75, { high: 1.15, wide: 0.9, tint: [0x54702f, 0x445f27, 0x6a863c, 0x38501f], coat: 1.6, leaf: 1.1 });
   drystone(m, f, [[25.5, -7.1, 5.4, 6.45], [33.1, -5.95, 5.2, 6.5]], 1, 21, 0.4); drystone(m, f, [[34.0, -5.85, 5.2, 6.5], [41, -5.5, 5.1, 6.35], [47, -4.3, 5.0, 6.2]], 1, 23, 0.4);
   binstore(m, f, 36.5, 40.5, -4.35, 5.2, 1.3, [[37.5, 38.45], [38.5, 39.45, 1], [39.5, 40.45]]); binstore(m, f, 42.3, 43.9, -3.7, 5.12, 1.05, [[42.4, 43.1], [43.1, 43.8]]);
-  cabbage(m, f, 31, -7.9, 5.4, 9.3, [[31.1, -7.2, 11.2, 3.2], [29.7, -8.6, 10.3, 2.8], [32.0, -8.2, 10.6, 2.9], [30.9, -6.4, 9.7, 2.4]]); cabbage(m, f, 7.2, 9.4, 6.6, 8.7, [[6.3, 8.8, 10.1, 1.9], [7.7, 9.2, 10.6, 1.9], [6.6, 10.1, 11.2, 2.0], [7.9, 10.2, 9.8, 1.8]]); cabbage(m, f, 12.6, 9.0, 6.3, 8.6, [[12.3, 8.5, 9.9, 1.8], [13.1, 9.3, 10.4, 1.8], [12.0, 9.7, 10.2, 1.7]]); cabbage(m, f, -5.2, -2.6, 7.1, 9.8, [[-5.0, -1.6, 11.3, 2.0], [-5.2, -3.1, 11.9, 2.1], [-4.6, -2.6, 10.5, 1.8]]);
+  cabbagePalm(m, f, 31, -7.9, 5.4, 9.3, [[31.1, -7.2, 11.2, 3.2], [29.7, -8.6, 10.3, 2.8], [32.0, -8.2, 10.6, 2.9], [30.9, -6.4, 9.7, 2.4]]); cabbagePalm(m, f, 7.2, 9.4, 6.6, 8.7, [[6.3, 8.8, 10.1, 1.9], [7.7, 9.2, 10.6, 1.9], [6.6, 10.1, 11.2, 2.0], [7.9, 10.2, 9.8, 1.8]]); cabbagePalm(m, f, 12.6, 9.0, 6.3, 8.6, [[12.3, 8.5, 9.9, 1.8], [13.1, 9.3, 10.4, 1.8], [12.0, 9.7, 10.2, 1.7]]); cabbagePalm(m, f, -5.2, -2.6, 7.1, 9.8, [[-5.0, -1.6, 11.3, 2.0], [-5.2, -3.1, 11.9, 2.1], [-4.6, -2.6, 10.5, 1.8]]);
   for (const [u, o, y, top] of [[21.9, -5.7, 5.5, 13.8], [14.75, 8.9, 6, 14.3]]) m.mesh.bar(f.at(u, o, y), f.at(u, o, top), m.level < 1 ? 0.17 : 0.11, POLE, m.level < 1 ? 3 : m.level > 1 ? 9 : 4);
 }
 function palms(m, f) {
-  cabbage(m, f, 3.7, 3.2, 6.6, 9.4, [[4.0, 3.2, 12.7, 2.3], [3.7, 4.3, 12.1, 2.4], [4.5, 3.2, 11.8, 2.1], [3.2, 3.2, 10.4, 1.7], [4.1, 2.9, 9.8, 1.6]]); cabbage(m, f, -4.9, 3.2, 6.4, 9.6, [[-4.9, 2.9, 10.8, 2.0], [-4.8, 3.9, 11.3, 2.1]]); cabbage(m, f, -5.5, -0.9, 6.3, 8.7, [[-5.5, -1.5, 10.3, 2.0]]); cabbage(m, f, -1.9, -1.7, 6.3, 8.6, [[-2.1, -2.0, 10.3, 1.7], [-1.4, -2.3, 10.8, 1.7], [-2.5, -1.5, 9.9, 1.5]]);
-  cabbage(m, f, 3.35, -9.5, 6.2, 8.1, [[4.4, -9.4, 11.0, 1.8], [5.3, -9.7, 10.3, 1.8], [2.1, -9.3, 9.8, 1.7], [1.5, -9.7, 9.2, 1.5], [3.2, -9.2, 9.1, 1.6]]); cabbage(m, f, -8.2, -1.2, 6.2, 8.6, [[-7.2, -1.2, 11.2, 2.3], [-7.9, -0.9, 9.9, 2.0], [-6.9, -1.6, 10.3, 1.9]]);
+  cabbagePalm(m, f, 3.7, 3.2, 6.6, 9.4, [[4.0, 3.2, 12.7, 2.3], [3.7, 4.3, 12.1, 2.4], [4.5, 3.2, 11.8, 2.1], [3.2, 3.2, 10.4, 1.7], [4.1, 2.9, 9.8, 1.6]]); cabbagePalm(m, f, -4.9, 3.2, 6.4, 9.6, [[-4.9, 2.9, 10.8, 2.0], [-4.8, 3.9, 11.3, 2.1]]); cabbagePalm(m, f, -5.5, -0.9, 6.3, 8.7, [[-5.5, -1.5, 10.3, 2.0]]); cabbagePalm(m, f, -1.9, -1.7, 6.3, 8.6, [[-2.1, -2.0, 10.3, 1.7], [-1.4, -2.3, 10.8, 1.7], [-2.5, -1.5, 9.9, 1.5]]);
+  cabbagePalm(m, f, 3.35, -9.5, 6.2, 8.1, [[4.4, -9.4, 11.0, 1.8], [5.3, -9.7, 10.3, 1.8], [2.1, -9.3, 9.8, 1.7], [1.5, -9.7, 9.2, 1.5], [3.2, -9.2, 9.1, 1.6]]); cabbagePalm(m, f, -8.2, -1.2, 6.2, 8.6, [[-7.2, -1.2, 11.2, 2.3], [-7.9, -0.9, 9.9, 2.0], [-6.9, -1.6, 10.3, 1.9]]);
 }
 export function aroundIvyRose(m) {
   const f = R, near = m.level > 2, fine = m.level > 1; plants(m, 'dolphinlane'); if (m.level < 1) { lane(m, f); return; }
