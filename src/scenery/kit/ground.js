@@ -1,6 +1,6 @@
 // What is underfoot: paving, flags, brick.
 import LETTERS from '../made/letters.gen.js';
-import { chance, block, timber } from '../kit.js';
+import { boulder, chance, block, timber } from '../kit.js';
 import { Frame, lin } from '../parts.js';
 import { LAYER } from '../textures.js';
 import { edged, inside, of, gloss, tint } from './basics.js';
@@ -125,15 +125,15 @@ export function pavement(m, f, u0, u1, y, { wide = 1.15, kerb = 0.1, seed = 1, w
 }
 
 const ROADPAINT = of('concrete', 0xb9b4a4), LEVEL = new Frame(0, 0, 1, 0);
-// Paint worn thin on a road, lifted a little off the tar: a line `wide` across through points [x, z, y]. Close to only.
-export function roadLine(m, line, { wide = 0.1, look = ROADPAINT, up = 0.03 } = {}) {
-  if (m.level < 2) return; const way = (k) => { const a = line[Math.max(0, k - 1)], b = line[Math.min(line.length - 1, k + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) * 2; return [(-(b[1] - a[1]) * wide) / l, ((b[0] - a[0]) * wide) / l]; }, at = (k, s) => { const [x, z, y] = line[k], [c, d] = way(k); return [x + s * c, z + s * d, y + up]; };
+// Paint worn thin on a road, lifted a little off the tar: a line `wide` across through points [x, z, y]. Close to only, unless `afar`, as a runway's is.
+export function roadLine(m, line, { wide = 0.1, look = ROADPAINT, up = 0.03, afar = false } = {}) {
+  if (m.level < 2 && !afar) return; const way = (k) => { const a = line[Math.max(0, k - 1)], b = line[Math.min(line.length - 1, k + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) * 2; return [(-(b[1] - a[1]) * wide) / l, ((b[0] - a[0]) * wide) / l]; }, at = (k, s) => { const [x, z, y] = line[k], [c, d] = way(k); return [x + s * c, z + s * d, y + up]; };
   for (let k = 1; k < line.length; k++) m.flat(LEVEL, [at(k - 1, -1), at(k, -1), at(k, 1), at(k - 1, 1)], [0, 0, 1], look);
 }
 
-// A word painted on a road for drivers to read: its name in lettering.py, its letters' feet along u = `foot` from o0 (its first letter) to o1, `high` long towards smaller u. y: the road's height at (u, o). Close to only.
-export function roadWord(m, f, name, { foot, o0, o1, high, y, look = ROADPAINT, up = 0.03 }) {
-  if (m.level < 2) return; const [w, t] = LETTERS[name];
+// A word painted on a road for drivers to read: its name in lettering.py, its letters' feet along u = `foot` from o0 (its first letter) to o1, `high` long towards smaller u. y: the road's height at (u, o). Close to only, unless `afar`.
+export function roadWord(m, f, name, { foot, o0, o1, high, y, look = ROADPAINT, up = 0.03, afar = false }) {
+  if (m.level < 2 && !afar) return; const [w, t] = LETTERS[name];
   for (let i = 0; i < t.length; i += 6) m.flat(f, [0, 2, 4].map((k) => { const u = foot - (high * t[i + k + 1]) / 1000, o = o0 + ((o1 - o0) * t[i + k]) / w; return [u, o, y(u, o) + up]; }), [0, 0, 1], look);
 }
 
@@ -257,4 +257,11 @@ const STANDING = { ...gloss(0x8fa3b4, 'varnish', 12), whole: true }, SODDEN = of
 export function puddles(m, f, places, { water = STANDING, wet = SODDEN, seed = 1 } = {}) {
   if (m.level < 2) return; const n = m.level > 2 ? 22 : 9;
   places.forEach(([u, o, y, l, w, turn = 0], k) => { const c = Math.cos(turn), s = Math.sin(turn), ring = (big, h) => Array.from({ length: n }, (_, i) => { const a = (i / n) * 6.2832, r = 1 + 0.13 * Math.sin(a * 2 + seed + k * 2.1) + 0.09 * Math.sin(a * 3 + k * 4.3) + 0.05 * Math.sin(a * 5 + k), x = Math.cos(a) * r * (l / 2 + big), z = Math.sin(a) * r * (w / 2 + big); return [u + c * x - s * z, o + s * x + c * z, h]; }); for (const [big, h, look] of [[0.05, y, { ...wet, whole: true }], [0, y + 0.012, water]]) { const p = ring(big, h); for (let i = 1; i < n - 1; i++) m.flat(f, [p[0], p[i], p[i + 1]], [0, 0, 1], look); } });
+}
+
+const SEA_WORN = [0xd9d5ca, 0xc9c4b8, 0xe2dfd6, 0xbdb7aa, 0xd2c9b6, 0xaba69b].map(lin);
+// Sea-worn cobbles lying on a beach or at the foot of a bank, close together where there are most (the white beach on the west of Bryher, P38). ring: [u, o] places round them; floor: (u, o) => the ground; many: to a square metre; size: [least, most] length; thin: (u, o) => how many of them stay there, 0 to 1.
+export function seaCobbles(m, f, ring, floor, { many = 4, size = [0.16, 0.5], tones = SEA_WORN, thin = () => 1, seed = 1 } = {}) {
+  if (m.level < 2) return; const us = ring.map((p) => p[0]), os = ring.map((p) => p[1]), U = Math.min(...us), O = Math.min(...os), W = Math.max(...us) - U, H = Math.max(...os) - O, n = Math.round(W * H * many * (m.level > 2 ? 1 : 0.35));
+  for (let i = 0; i < n; i++) { const q = (k) => chance(i * 1.37 + k * 11.3 + seed), u = U + W * q(1), o = O + H * q(2); if (!inside(ring, u, o) || q(3) > thin(u, o)) continue; const l = (size[0] + (size[1] - size[0]) * q(4) ** 2.2) * (m.level > 2 ? 1 : 1.5), h = l * (0.45 + 0.25 * q(5)); boulder(m, f, u, o, floor(u, o) + h * 0.22, [l, l * (0.65 + 0.3 * q(6)), h], q(7) * 3.14, seed + i * 1.9, { tones, sides: [8, 5], square: 0.15 + 0.3 * q(8), rough: 0.05 }); }
 }

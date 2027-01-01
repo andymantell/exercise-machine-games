@@ -32,8 +32,8 @@ const OPAL = of('render', 0xb9b8ae), SHELL = gloss(0x1b1c1e, 'black');
 export function ovalLamp(m, f, u, y, { o = 0, wide = 0.3, high = 0.19, deep = 0.13 } = {}) { if (m.level < 2) return; const n = m.level > 2 ? 9 : 4, k = m.level > 2 ? 5 : 2, at = (i, j, r) => { const t = (i / n) * Math.PI, e = (j / k) * (Math.PI / 2); return [u + (Math.cos(t) * Math.cos(e) * wide * r) / 2, o + Math.sin(e) * deep * r, y + Math.sin(t) * Math.cos(e) * high * r * 0.5]; }; for (const [s, r, look] of [[1, 1.06, SHELL], [-1, 0.92, OPAL]]) for (let i = 0; i < n; i++) for (let j = 0; j < k; j++) { const q = [[i, j], [i + 1, j], [i + 1, j + 1], [i, j + 1]].map(([a, b]) => { const [p, d, v] = at(a, b, r); return [p, d, y + s * (v - y)]; }), c = q.reduce((a, p) => a.map((v, h) => v + p[h] / 4), [0, 0, 0]); m.flat(f, j === k - 1 ? q.slice(0, 3) : q, [c[0] - u, c[1] - o + 0.01, (c[2] - y) * 1.6], look); } m.flat(f, [[u - wide * 0.53, o, y], [u + wide * 0.53, o, y], [u + wide * 0.4, o + deep * 0.8, y], [u - wide * 0.4, o + deep * 0.8, y]], [0, 0, -1], SHELL); }
 
 const OVAL = of('boards', 0x7a4a26), CUT = of('concrete', 0x2c1d12);
-// An oval board of varnished wood with a house's name cut in it, hung on a gate or a wall at o (Hilltop, P1253). u, y: its middle; wide, high: its own; word: [name, how wide, how high its letters].
-export function ovalBoard(m, f, u, y, word, { o = 0, wide = 0.62, high = 0.26, look = OVAL, cut = CUT } = {}) { if (m.level < 2) return; const n = m.level > 2 ? 28 : 12, at = (t, d) => [u + (Math.cos(t) * wide) / 2, d, y + (Math.sin(t) * high) / 2], T = Array.from({ length: n }, (_, i) => (i * 2 * Math.PI) / n); m.flat(f, T.map((t) => at(t, o + 0.025)), [0, 1, 0], look); for (const [i, t] of T.entries()) { const e = T[(i + 1) % n], c = (t + Math.PI / n); m.flat(f, [at(t, o), at(e, o), at(e, o + 0.025), at(t, o + 0.025)], [Math.cos(c), 0, Math.sin(c)], look); } const [name, w, h] = word; lettering(m, f, name, { mid: u, o: o + 0.027, y: y - h / 2, high: h, wide: w, look: cut }); }
+// An oval board of varnished wood with a house's name cut in it, hung on a gate or a wall at o (Hilltop, P1253). u, y: its middle; wide, high: its own; word: [name, how wide, how high its letters], or null where a house letters it in two lines itself.
+export function ovalBoard(m, f, u, y, word, { o = 0, wide = 0.62, high = 0.26, look = OVAL, cut = CUT } = {}) { if (m.level < 2) return; const n = m.level > 2 ? 28 : 12, at = (t, d) => [u + (Math.cos(t) * wide) / 2, d, y + (Math.sin(t) * high) / 2], T = Array.from({ length: n }, (_, i) => (i * 2 * Math.PI) / n); m.flat(f, T.map((t) => at(t, o + 0.025)), [0, 1, 0], look); for (const [i, t] of T.entries()) { const e = T[(i + 1) % n], c = (t + Math.PI / n); m.flat(f, [at(t, o), at(e, o), at(e, o + 0.025), at(t, o + 0.025)], [Math.cos(c), 0, Math.sin(c)], look); } if (!word) return; const [name, w, h] = word; lettering(m, f, name, { mid: u, o: o + 0.027, y: y - h / 2, high: h, wide: w, look: cut }); }
 
 const BOX = of('render', 0xe2e3e1);
 const RUBBER = of('render', 0x1d1e20);
@@ -267,6 +267,13 @@ export function stoneCross(m, g, u, o, y, { foot, neck, arms, top, wide, thick =
   const h = thick / 2, near = m.level > 1, face = (pts) => { for (const s of [1, -1]) m.flat(g, pts.map(([a, b]) => [u + a, o + s * h, y + b]), [0, s, 0], look); for (let i = 0; i < pts.length; i++) { const [a, b] = pts[i], [c, d] = pts[(i + 1) % pts.length]; m.flat(g, [[u + a, o - h, y + b], [u + c, o - h, y + d], [u + c, o + h, y + d], [u + a, o + h, y + b]], [d - b, 0, a - c], look); } };
   const q = 0.045, e = 0.075; face([[-foot / 2, 0], [foot / 2, 0], [q, neck], [-q, neck]]); face([[-q * 1.25, neck], [q * 1.25, neck], [q, arms], [e, top], [-e, top], [-q, arms]]);
   for (const s of [-1, 1]) face([[s * q * 0.5, arms - q], [s * wide / 2, arms - e], [s * wide / 2, arms + e], [s * q * 0.5, arms + q]].slice(0, near ? 4 : 4));
+}
+
+const BUFF_POST = gloss(0x7b7468, 'grey'), DRUM_GLASS = gloss(0xe9e6d8);
+// A plain street lamp of the 1960s (the Strand, P80): a slim straight post and on its tip a shallow lit drum under a flat round hood. high: to the hood.
+export function promenadeLamp(m, f, u, o, y, { high = 4.9, post = BUFF_POST, hood = BUFF_POST } = {}) {
+  const T = y + high, [x, , z] = f.at(u, o, 0), sides = m.level > 2 ? 14 : 7; if (m.level < 2) { m.mesh.bar([x, y - 0.1, z], [x, T - 0.25, z], 0.06, post, 4); m.box(f, u - 0.2, u + 0.2, o - 0.2, o + 0.2, T - 0.25, T, DRUM_GLASS, { under: true, back: true }); return; }
+  const turn = (rings, look) => m.mesh.lathe({ x, z, sides, rings, ...look }); turn([[0.075, y - 0.2], [0.075, y + 1.1], [0.05, y + 1.2], [0.04, T - 0.3], [0.1, T - 0.27], [0.1, T - 0.24]], post); turn([[0.14, T - 0.25], [0.2, T - 0.07], [0.2, T - 0.05]], DRUM_GLASS); turn([[0.2, T - 0.06], [0.25, T - 0.05], [0.24, T - 0.01], [0.05, T + 0.05], [0.001, T + 0.055]], hood);
 }
 
 const LAMPPOST = gloss(0x6d7276, 'grey');
@@ -661,4 +668,36 @@ const EU_BLUE = of('render', 0x1b2860), EU_GOLD = of('render', 0xe6c93f);
 export function europeanFlag(m, f, u0, u1, y0, y1, o, { blue = EU_BLUE, gold = EU_GOLD } = {}) {
   if (m.level < 2) return; m.flat(f, [[u0, o, y0], [u1, o, y0], [u1, o, y1], [u0, o, y1]], [0, 1, 0], blue); if (m.level < 3) return; const c = (u0 + u1) / 2, h = y1 - y0, mid = (y0 + y1) / 2;
   for (let i = 0; i < 12; i++) { const a = (i * Math.PI) / 6, x = c + Math.cos(a) * h / 3, y = mid + (Math.sin(a) * h) / 3, P = (k, r) => [x + r * h * Math.sin((k * Math.PI) / 5), o + 0.003, y + r * h * Math.cos((k * Math.PI) / 5)]; for (let k = 0; k < 5; k++) m.flat(f, [[x, o + 0.003, y], P(2 * k - 1, 0.018), P(2 * k, 0.045), P(2 * k + 1, 0.018)], [0, 1, 0], gold); }
+}
+
+// A round white lamp against a wall, a shallow drum with its glass bowed out a little (the Community Centre on Bryher, P1575). r: half its width.
+export function drumLamp(m, f, u, o, y, { r = 0.16, deep = 0.09, look = gloss(0xe9e9e4), glass = gloss(0xf4f2e8) } = {}) {
+  if (m.level < 2) return; const n = m.level > 2 ? 24 : 10, at = (q, i, d) => [u + q * Math.cos((i / n) * 6.2832), o + d, y + q * Math.sin((i / n) * 6.2832)];
+  for (let i = 0; i < n; i++) { const t = ((i + 0.5) / n) * 6.2832, c = Math.cos(t), s = Math.sin(t); m.flat(f, [at(r, i, 0), at(r, i + 1, 0), at(r, i + 1, deep * 0.6), at(r, i, deep * 0.6)], [c, 0, s], look); m.flat(f, [at(r, i, deep * 0.6), at(r, i + 1, deep * 0.6), at(r * 0.88, i + 1, deep * 0.7), at(r * 0.88, i, deep * 0.7)], [c * 0.3, 1, s * 0.3], look); m.flat(f, [at(r * 0.88, i, deep * 0.7), at(r * 0.88, i + 1, deep * 0.7), [u, o + deep, y]], [c * 0.2, 1, s * 0.2], glass); }
+}
+
+const PLATE = gloss(0x14181d, 'black'), GILT = of('render', 0xbfb391);
+// A cast name plate whose top rises in a shallow bow to a small shield with bars across it, in a thin raised rim (Higher Trenoweth, P335). u, y: the middle of its foot; wide, high: its own, the shield not counted; lines: [name, height of its foot over the plate's, how wide, how high its capitals].
+export function crestedPlate(m, f, u, y, lines, { o = 0, wide = 0.8, high = 0.36, rise = 0.11, deep = 0.03, look = PLATE, letters = GILT } = {}) {
+  if (m.level < 2) return; const n = m.level > 2 ? 14 : 6, rim = (g) => [[u - wide / 2 + g, y + g], [u + wide / 2 - g, y + g], ...Array.from({ length: n + 1 }, (_, i) => { const k = 1 - (2 * i) / n; return [u + k * (wide / 2 - g), y + high - rise * k * k - g]; })], A = rim(0), B = rim(0.018), put = (R, d) => R.map(([a, b]) => [a, o + d, b]), dim = { ...look, color: look.color.map((v) => v * 1.5) };
+  m.flat(f, put(B, deep - 0.006), [0, 1, 0], look); const P = put(A, deep), Q = put(B, deep), W = put(A, 0); for (let i = 0; i < A.length; i++) { const j = (i + 1) % A.length; m.flat(f, [P[i], P[j], Q[j], Q[i]], [0, 1, 0], dim); m.flat(f, [W[i], W[j], P[j], P[i]], [A[j][1] - A[i][1], 0, A[i][0] - A[j][0]], look); }
+  const h = high * 0.5, w = h * 0.84, c = y + high - h * 0.36, shield = [[-0.5, 0.5], [-0.5, 0], [-0.3, -0.34], [0, -0.5], [0.3, -0.34], [0.5, 0], [0.5, 0.5]], ring = (k, d) => shield.map(([a, b]) => [u + a * w * k, o + d, c + b * h * k]), S = ring(1, deep + 0.022), T = ring(1, 0); m.flat(f, S, [0, 1, 0], dim); m.flat(f, ring(0.84, deep + 0.023), [0, 1, 0], look); for (let i = 0; i < S.length; i++) { const j = (i + 1) % S.length; m.flat(f, [T[i], T[j], S[j], S[i]], [S[i][2] - S[j][2], 0, S[j][0] - S[i][0]], look); }
+  if (m.level > 2) for (const k of [0.28, 0.1, -0.08]) m.box(f, u - w * 0.34, u + w * 0.34, o + deep + 0.02, o + deep + 0.027, c + h * k, c + h * (k + 0.07), letters, { under: true });
+  for (const [name, at, across, tall] of lines) lettering(m, f, name, { mid: u, o: o + deep + 0.001, y: y + at, high: tall, wide: across, look: letters });
+}
+
+// An old air conditioner let through a wall high up (the hospital, P33): a white steel box on a black iron tray, brown grilles in its front and in its side towards more u. u0..u1, y0..y1: its front; out: how far it stands out.
+export function airBox(m, f, { u0, u1, y0, y1, out = 0.52, look = gloss(0xe9ebe9), grille = of('render', 0x6a3a26), iron = gloss(0x1f1d1c, 'black') }) {
+  if (m.level < 1) return; m.box(f, u0, u1, 0, out, y0, y1, look, { under: true }); m.box(f, u0 + 0.06, u1 + 0.05, 0, out + 0.03, y0 - 0.07, y0, iron, { under: true }); if (m.level < 2) return;
+  const g = f.across(u1, 0, 1), h = y1 - y0, set = (e, a, b, o) => { m.box(e, a, b, o, o + 0.006, y0 + h * 0.14, y1 - h * 0.14, grille); if (m.level > 2) for (let k = 0; k < 9; k++) { const y = y0 + h * (0.17 + 0.08 * k); m.box(e, a, b, o + 0.006, o + 0.016, y, y + h * 0.03, { ...grille, color: grille.color.map((v) => v * 0.55) }, { under: true }); } };
+  set(f, u0 + (u1 - u0) * 0.45, u1 - 0.04, out); set(g, -out + 0.12, -out * 0.35, 0);
+}
+
+// A round ship's lamp on a wall, its glass behind a cage of two hoops and a cross (Harry's Lookout, P1385, P1422): its middle at u, y, the wall at o, r half its width.
+export function cagedLamp(m, f, u, y, { o = 0, r = 0.13, look = gloss(0x3a3f43, 'grey'), glass = gloss(0xcfd0c6) } = {}) {
+  if (m.level < 2) return; const n = m.level > 2 ? 18 : 8, P = (q, t, d) => [u + q * Math.cos(t), o + d, y + q * Math.sin(t)], T = Array.from({ length: n + 1 }, (_, i) => (i * 2 * Math.PI) / n), disc = (q, d, l) => m.flat(f, T.slice(0, n).map((t) => P(q, t, d)), [0, 1, 0], l);
+  const side = (q, d, e, k, l) => { for (let i = 0; i < n; i++) m.flat(f, [P(q, T[i], d), P(q, T[i + 1], d), P(k, T[i + 1], e), P(k, T[i], e)], [Math.cos(T[i]), 0.3, Math.sin(T[i])], l); };
+  side(r, 0, 0.05, r, look); disc(r, 0.05, look); side(r * 0.74, 0.05, 0.095, r * 0.55, glass); disc(r * 0.55, 0.095, glass); if (m.level < 3) return;
+  const bar = (p, q) => m.mesh.bar(f.at(...p), f.at(...q), 0.007, look, 5); for (const [q, d] of [[r * 0.82, 0.075], [r * 0.46, 0.112]]) for (let i = 0; i < n; i++) bar(P(q, T[i], d), P(q, T[i + 1], d));
+  for (const t of [Math.PI / 4, (3 * Math.PI) / 4]) for (const s of [0, Math.PI]) { bar(P(r * 0.9, t + s, 0.05), P(r * 0.8, t + s, 0.085)); bar(P(r * 0.8, t + s, 0.085), P(r * 0.4, t + s, 0.115)); bar(P(r * 0.4, t + s, 0.115), P(0, t, 0.12)); }
 }

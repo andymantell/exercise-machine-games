@@ -4,7 +4,7 @@ import { block, chance, glazing, gutter, HALL, PAINTS, ridge, rolltiles, shiplap
 import { Frame, lin, LOOK } from '../parts.js';
 import { granite, lichen, POINTING, slated, pantiles } from '../recipes.js';
 import { LAYER } from '../textures.js';
-import { gloss, of, outward as side, between, hexes as tones, xz, tint, turnedAt } from './basics.js';
+import { gloss, of, outward as side, between, hexes as tones, tint, xz, turnedAt } from './basics.js';
 import { tubChair } from './furniture.js';
 import { sideWall as flank, post, GREY_RUBBLE as STONES, hungSlates, rubbleFace, uprightBoards, laidWall } from './walls.js';
 import { oakLight as oak, roundArch } from './windows.js';
@@ -139,11 +139,11 @@ export function ridgedShed(m, a, b, half, { y0, eave, ridge, looks: [first, last
 
 const WHITE_FLATROOM = gloss(0xeeefec);
 const FELT = of('concrete', 0x77797a);
-// A flat-roofed room built on behind: u0 to u1, from the back wall out to o1, its roof at `top`.
-export function flatRoom(m, f, u0, u1, o0, o1, foot, top, look, holes = [], sides = []) {
+// A flat-roofed room built on behind: u0 to u1, from the back wall out to o1, its roof at `top`; felt: what lies on that.
+export function flatRoom(m, f, u0, u1, o0, o1, foot, top, look, holes = [], sides = [], felt = FELT) {
   const g = f.back(0, 0), L = f.across(u0, 0, -1), Q = f.across(u1, 0, 1), put = (h, wall) => { if (m.level < 1) { m.wall(h, { ...wall, holes: [], look }); for (const w of wall.holes) m.window(h, (wall.o ?? 0) + 0.02, w.style === 'door' ? { ...w, style: 'one' } : w); } else m.wall(h, { ...wall, look }); };
   put(g, { u0: -u1, u1: -u0, o: o1, y0: foot, top: [[-u1, top], [-u0, top]], holes }); put(L, { u0: -o1, u1: -o0, y0: foot, top: [[-o1, top], [-o0, top]], holes: sides }); put(Q, { u0: o0, u1: o1, y0: foot, top: [[o0, top], [o1, top]], holes: [] });
-  m.box(f, u0 - 0.06, u1 + 0.06, -o1 - 0.08, -o0, top - 0.12, top + 0.06, WHITE_FLATROOM, { under: true, back: true }); m.flat(f, [[u0, -o1, top + 0.065], [u1, -o1, top + 0.065], [u1, -o0, top + 0.065], [u0, -o0, top + 0.065]], [0, 0, 1], FELT);
+  m.box(f, u0 - 0.06, u1 + 0.06, -o1 - 0.08, -o0, top - 0.12, top + 0.06, WHITE_FLATROOM, { under: true, back: true }); m.flat(f, [[u0, -o1, top + 0.065], [u1, -o1, top + 0.065], [u1, -o0, top + 0.065], [u0, -o0, top + 0.065]], [0, 0, 1], felt);
 }
 
 const OLDPLANK = gloss(0x33231c, 'brown', 170);
@@ -238,12 +238,12 @@ const CLEAR_SLATES = { slate: [0x77787a, 0x828383, 0x6b6c6f, 0x8b8a88], growth: 
 const HUNG_PALE = [[lin(0x818275), 0.34], [lin(0x8d8e82), 0.28], [lin(0x74766b), 0.24], [lin(0x9a9684), 0.14]];
 // A garden porch of clear glass between thin white bars on a low wall of field stones, under a low gable hung with big slates (Periglis Cottage, P51). Near to, the glass is left out, as it can't be told from air, and the room behind shows.
 // u0, u1, out: its plan; foot, floor, sill, rail, head: heights of the ground, the floor, the wall's top, the bar across the lights, the lights' top; lights: [in the front, in each side]; peak: the bargeboards' point;
-// tip: [how far out from the middle, y] of their lower ends; boards, deep: their paint and depth; door: -1 or 1, the side that has a half-glazed door beside the house, 0 for none; stone: the low wall's (as `granite` has it); hung: the gable's slates.
-export function clearPorch(m, f, { u0, u1, out, foot, floor = foot, sill, rail, head, lights: [front, beside], peak, tip: [half, low], over = 0.23, boards, deep = 0.22, door = 0, stone, paint = WHITE, lime = WALL, slates = CLEAR_SLATES, hung = HUNG_PALE, seed = 1 }) {
+// tip: [how far out from the middle, y] of their lower ends; boards, deep: their paint and depth; door: -1 or 1, the side that has a half-glazed door beside the house, 0 for none; stone: the low wall's (as `granite` has it, or { look } for render); hung: the gable's slates; clad: or the look of its boards (Veronica Farm, P1085).
+export function clearPorch(m, f, { u0, u1, out, foot, floor = foot, sill, rail, head, lights: [front, beside], peak, tip: [half, low], over = 0.23, boards, deep = 0.22, door = 0, stone, paint = WHITE, lime = WALL, slates = CLEAR_SLATES, hung = HUNG_PALE, clad, seed = 1 }) {
   const c = (u0 + u1) / 2, k = (peak - low) / half, fine = m.level > 1, near = m.level > 2, at = (u) => peak - 0.06 - k * Math.abs(u - c), e = 0.02, gable = [[u0, Math.max(head, at(u0))], [c, at(c)], [u1, Math.max(head, at(u1))]];
   const faces = [[f, out, u0, u1, front, 1]]; for (const [u, way] of [[u0, -1], [u1, 1]]) { const { g, s } = side(f, u, way), a = way === door ? 1.0 : 0; faces.push([g, 0, Math.min(s * a, s * out), Math.max(s * a, s * out), beside, s, way]); }
   for (const [i, [g, o, a, b, n, , way]] of faces.entries()) {
-    const wall = { u0: a, u1: b, o, y0: foot - 0.4, top: [[a, sill - 0.05], [b, sill - 0.05]] }; if (fine) granite(m, g, wall, 'coursed', { ...stone, seed: seed + i * 7 }); else m.wall(g, { ...wall, look: stone.look });
+    const wall = { u0: a, u1: b, o, y0: foot - 0.4, top: [[a, sill - 0.05], [b, sill - 0.05]] }; if (fine && stone.tones) granite(m, g, wall, 'coursed', { ...stone, seed: seed + i * 7 }); else m.wall(g, { ...wall, look: stone.look });
     if (!fine) { m.window(g, o - 0.02, { u0: a, u1: b, y0: sill, y1: head, style: n, look: paint }); if (way) m.box(g, a, b, o - 0.05, o + e, head, Math.max(head + 0.03, at(way < 0 ? u0 : u1)), paint, { under: true }); continue; }
     block(m, g, a - 0.03, b + 0.03, o - 0.16, o + 0.07, sill - 0.05, sill + 0.015, paint, { c: 0.008, back: true }); m.box(g, a, b, o - 0.06, o + e, head - 0.035, head + 0.02, paint, { under: true, back: true });
     for (const [p, q] of [[a, a + 0.12], [b - 0.12, b]]) m.box(g, p, q, o - 0.12, o + e, sill, head, paint, { back: true });
@@ -255,7 +255,7 @@ export function clearPorch(m, f, { u0, u1, out, foot, floor = foot, sill, rail, 
     if (fine) { m.door(g, -0.05, { ...D, kind: 'twin', step: false, lock: s > 0 ? 'right' : 'left' }); for (const [p, q] of [[Math.min(0, a), Math.max(Math.min(0, a), a)], [b, Math.max(s, 0)]]) if (q - p > 0.01) m.box(g, p, q, -0.1, e, floor, head, paint, { back: true }); m.box(g, Math.min(0, s), Math.max(0, s), -0.1, e, head - 0.03, Math.max(head + 0.03, at(u0)), paint, { under: true, back: true }); } else m.window(g, -0.02, { ...D, style: 'door', leaf: 'twin', paint }); }
   if (fine) m.flat(f, [[u0 + 0.1, 0, floor], [u1 - 0.1, 0, floor], [u1 - 0.1, out - 0.1, floor], [u0 + 0.1, out - 0.1, floor]], [0, 0, 1], of('concrete', 0x8a7f6e));
   // the gable, its slates, its boards; the roof back to the house
-  if (fine) { const q = f.at(0, out, 0); m.flat(f, [[u0 + 0.05, 0, head], [u1 - 0.05, 0, head], [u1 - 0.05, out - 0.03, head], [u0 + 0.05, out - 0.03, head]], [0, 0, -1], lime); hungSlates(m, new Frame(q[0], q[2], ...f.t), { u0, u1, y0: head, y1: at(c), holes: [], seed, size: [0.26, 0.145], uneven: 0.12, tones: hung, hung: of('slate', 0x828377), under: gable }); } else m.wall(f, { u0, u1, o: out, y0: head, top: gable, look: of('slate', 0x828377) });
+  if (fine) { const q = f.at(0, out, 0); m.flat(f, [[u0 + 0.05, 0, head], [u1 - 0.05, 0, head], [u1 - 0.05, out - 0.03, head], [u0 + 0.05, out - 0.03, head]], [0, 0, -1], lime); if (clad) m.wall(f, { u0, u1, o: out, y0: head, top: gable, look: clad }); else hungSlates(m, new Frame(q[0], q[2], ...f.t), { u0, u1, y0: head, y1: at(c), holes: [], seed, size: [0.26, 0.145], uneven: 0.12, tones: hung, hung: of('slate', 0x828377), under: gable }); } else m.wall(f, { u0, u1, o: out, y0: head, top: gable, look: of('slate', 0x828377) });
   for (const w of [-1, 1]) outSlope(f, c, w, { o0: 0.0, o1: out + over, y: peak, half, drop: peak - low }, (g, a, b, t, q) => slatePitch(m, g, { u0: a, u1: b, top: t, foot: q, kind: slates, grown: lichen({ ridge: 0, all: 0.12, seed }), seed: seed + w, trough: false, fascia: boards, high: 0.07, wide: 0.24, gauge: 0.18 }));
   for (const w of [-1, 1]) { const a = [c, out + over + 0.005, peak + 0.01], b = [c + w * half, out + over + 0.005, low + 0.01], d = deep * Math.hypot(1, k); m.flat(f, [a, b, [b[0], b[1], b[2] - deep * 0.95], [a[0], a[1], a[2] - d]], [0, 1, 0], boards); m.flat(f, [[c, out + over, peak - d], [c + w * half, out + over, low - deep * 0.95], [c + w * half, out + over - 0.04, low - deep * 0.95], [c, out + over - 0.04, peak - d]], [0, 0, -1], boards); }
   if (near) m.mesh.bar(f.at(c, 0, peak + 0.03), f.at(c, out + over, peak + 0.03), 0.045, of('concrete', 0x77767a), 6);
@@ -384,6 +384,18 @@ export function clearLights(m, f, o, { u0, u1, y0, y1, posts = [], vents = [], p
   const B = (a, b, p, q, c, d) => block(m, f, a, b, o + p, o + q, c, d, paint, { c: 0.006, back: true });
   B(u0, u1, -0.1, 0.03, y0, y0 + 0.06); B(u0, u1, -0.08, 0.0, y1 - 0.06, y1); for (const [u, w] of [[u0 + 0.035, 0.07], ...posts, [u1 - 0.035, 0.07]]) B(u - w / 2, u + w / 2, -0.045, 0.005, y0 + 0.055, y1 - 0.055);
   for (const [a, b, y] of vents) { B(a, b, -0.07, 0.012, y - 0.045, y + 0.045); for (const u of [a + 0.03, b - 0.03]) B(u - 0.03, u + 0.03, -0.05, 0.014, y + 0.045, y1 - 0.06); B(a, b, -0.05, 0.014, y1 - 0.11, y1 - 0.06); }
+}
+
+// A thin white partition with small-paned windows that are seen right through, both its faces finished (the shelter on the Strand, P1146, P206): it stands at o, `thick` through. lights: [[u0, u1, y0, y1], ...]; grid: panes across and down. Close to there is nothing between the bars, as in
+// `clearLights`; from across a field its panes are drawn as any window's are, and from the far side of the harbour it is a plain wall.
+export function clearScreen(m, f, o, { u0, u1, y0, y1, lights = [], grid = [2, 3], thick = 0.09, look = of('render', 0xeceae2), paint = WHITE }) {
+  const h = thick / 2, r = f.back(0, 0), gaps = m.level < 1 ? [] : lights.map(([a, b, c, d]) => ({ u0: a, u1: b, y0: c, y1: d, style: m.level < 2 ? { split: [0.5] } : null, sill: false, deep: h, paint }));
+  m.wall(f, { u0, u1, o: o + h, y0, top: [[u0, y1], [u1, y1]], look, holes: gaps }); m.wall(r, { u0: -u1, u1: -u0, o: h - o, y0, top: [[-u1, y1], [-u0, y1]], look, holes: gaps.map((g) => ({ ...g, u0: -g.u1, u1: -g.u0 })) });
+  if (m.level < 2) return; const B = (a, b, c, d, w) => m.box(f, a, b, o - w, o + w, c, d, paint, { under: true, back: true }), e = 0.045, bar = 0.011;
+  for (const [a, b, c, d] of lights) {
+    B(a, b, c, c + e, h + 0.012); B(a, b, d - e, d, h - 0.01); B(a, a + e, c + e, d - e, h - 0.01); B(b - e, b, c + e, d - e, h - 0.01);
+    for (let i = 1; i < grid[0]; i++) { const u = a + ((b - a) * i) / grid[0]; B(u - bar, u + bar, c + e, d - e, 0.016); } for (let j = 1; j < grid[1]; j++) { const y = c + ((d - c) * j) / grid[1]; B(a + e, b - e, y - bar, y + bar, 0.014); }
+  }
 }
 
 const LEAD_STRIP = of('render', 0xb9bdbd);
@@ -528,4 +540,13 @@ export function glasshouse(m, f, { u0, u1, o0, o1, mid = (o0 + o1) / 2, foot, si
   }
   bar([u0, mid, top + 0.03], [u1, mid, top + 0.03], 0.05);
   for (const [u, s] of [[u0, -1], [u1, 1]]) { m.flat(f, [[u, o0, foot], [u, o1, foot], [u, o1, sill], [u, o0, sill]], [s, 0, 0], base); m.flat(f, [[u, o0, sill], [u, o1, sill], [u, o1, eave], [u, mid, top], [u, o0, eave]], [s, 0, 0], glass); if (!near) continue; const k = Math.round((o1 - o0) / 0.7); for (let i = 0; i <= k; i++) { const o = o0 + ((o1 - o0) * i) / k, y = o < mid ? eave + ((top - eave) * (o - o0)) / (mid - o0) : eave + ((top - eave) * (o1 - o)) / (o1 - mid); bar([u, o, s > 0 && Math.abs(o - mid) < 0.5 ? foot : sill], [u, o, y]); } for (const o of [o0, o1]) bar([u, o, eave], [u, mid, top], 0.04); bar([u, o0, eave], [u, o1, eave], 0.035); }
+}
+
+// A door half of glass, looked right through like `clearLights` (the garden room on the west of Bryher, P38): panes between thin bars over one sunk panel with a letter slot, a handle at its left or, with `hand` 1, its right. u0..u1, y0..y1: the leaf with its frame; sill: where the glass begins; across, up: how many panes.
+export function clearDoor(m, f, o, { u0, u1, y0, y1, sill, across = 2, up = 4, paint = WHITE, hand = -1, slot = true }) {
+  const B = (a, b, c, d, p = -0.045, q = 0.005) => (m.level > 2 ? block(m, f, a, b, o + p, o + q, c, d, paint, { c: 0.005, back: true }) : m.box(f, a, b, o + p, o + q, c, d, paint, { back: true, under: true })), e = 0.05, a = u0 + e + 0.09, b = u1 - e - 0.09, t = y1 - e - 0.1;
+  if (m.level < 2) { m.wall(f, { u0, u1, o, y0, top: [[u0, y1], [u1, y1]], look: paint }); return; }
+  B(u0, u0 + e, y0, y1, -0.07, 0.015); B(u1 - e, u1, y0, y1, -0.07, 0.015); B(u0 + e, u1 - e, y1 - e, y1, -0.07, 0.015); B(u0 + e, a, y0, y1 - e); B(b, u1 - e, y0, y1 - e); B(a, b, t, y1 - e); B(a, b, sill - 0.1, sill); B(a, b, y0, y0 + 0.14); B(a, b, y0 + 0.14, sill - 0.1, -0.035, -0.008);
+  for (let i = 1; i < across; i++) { const u = a + ((b - a) * i) / across; B(u - 0.012, u + 0.012, sill, t, -0.03, 0); } for (let j = 1; j < up; j++) { const y = sill + ((t - sill) * j) / up; B(a, b, y - 0.012, y + 0.012, -0.03, 0); }
+  if (m.level < 3) return; const DIM = of('render', 0x2a2826), u = (hand < 0 ? u0 + e : u1 - e) - hand * 0.045; m.box(f, u - 0.012, u + 0.012, o + 0.005, o + 0.05, sill + 0.06, sill + 0.17, DIM, { under: true }); if (slot) m.box(f, (a + b) / 2 - 0.12, (a + b) / 2 + 0.12, o - 0.008, o + 0.012, sill - 0.17, sill - 0.12, DIM, { under: true });
 }
