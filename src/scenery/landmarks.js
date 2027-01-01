@@ -35,6 +35,7 @@ import * as DAYMARK from './made/daymark.js';
 import { postBoxLane } from './made/oldtownstreet.js';
 import { HUT_FIELD, hutField } from './made/bryherhutfield.js';
 import { GUGH_GATE, gughGate, GUGH_MEADOW, gughMeadow } from './made/gughhouses.js';
+import { VINEYARD, vineyard } from './made/vineyard.js';
 import { porthlooYard } from './made/porthlooterrace.js';
 import { addBuilding, COVERS, lin, WALLS } from './buildings.js';
 import { LAYER } from './textures.js';
@@ -341,6 +342,7 @@ export const LANDMARKS = [
   { name: 'Fence and gate by the old hut, Bryher', from: 0, at: HUT_FIELD, make: (m) => hutField(m, 0.5, null, Maker), near: hutField },
   { name: 'Gateway, Gugh', from: 0, at: GUGH_GATE, make: (m) => gughGate(m, 0.5, null, Maker), near: gughGate },
   { name: 'Meadow below the houses, Gugh', from: 0, at: GUGH_MEADOW, make: (m) => gughMeadow(m, 0.5, null, Maker), near: gughMeadow },
+  { name: 'Vineyard, Higher Town', from: 0, at: VINEYARD, make: (m) => vineyard(m, 0.5, null, Maker), near: vineyard },
   { name: 'Bank above Porthmellon beach', from: 0, at: [748, -688], make: (m) => porthmellonBank(m, 0.5, null, Maker), near: porthmellonBank },
   { name: 'Road by the boarded shelter, Old Town', from: 0, at: [905, -292], make: (m) => busShelterRoad(m, 0.5, null, Maker), near: busShelterRoad },
   { name: 'Lane junction, Porth Loo Lane', from: 0, at: [903, -1522], make: (m) => porthlooJunction(m, 0.5, null, Maker), near: porthlooJunction },
