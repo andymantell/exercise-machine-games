@@ -83,6 +83,7 @@ import { AGNES_MIDDLE_TOWN } from './agnesmiddletown.js';
 import { AGNES_PARSONAGE } from './agnesparsonage.js';
 import { AGNES_SCHOOL } from './agnesschool.js';
 import { AGNES_PHONE_BOX_STORES } from './agnesphoneboxstores.js';
+import { HUGH_TOWN_LEFTOVERS } from './hughtownleftovers.js';
 import { PORTHMELLON_INLAND } from './porthmelloninland.js';
 import { AGNES_LIGHT_SHEDS } from './agneslightsheds.js';
 import { GARRISON_GATE } from './garrisongate.js';
@@ -544,6 +545,7 @@ export const MADE = {
   ...AGNES_SCHOOL,
   ...AGNES_PHONE_BOX_STORES,
   ...PORTHMELLON_INLAND,
+  ...HUGH_TOWN_LEFTOVERS,
   ...AGNES_LIGHT_SHEDS,
   ...GARRISON_GATE,
   ...GATEHOUSE_COTTAGE,
