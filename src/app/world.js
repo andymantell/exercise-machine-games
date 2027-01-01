@@ -76,7 +76,7 @@ export async function createWorld(q, { status, say = callout, conditions }) {
   scene.add(geography.group);
   status('Building the quays…');
   const scenery = await createScenery(ctx, geography);
-  scene.add(scenery.group, scenery.kayakers.group);
+  scene.add(scenery.group, scenery.kayakers.group, scenery.birds.group);
   const first = await conditions({ live });
   status('Waiting on the tide…');
   const sea = await createSea({ ...ctx, bathymetry: geography.heightAt, depth: geography.depthTexture, conditions: first });
@@ -142,7 +142,7 @@ export async function createWorld(q, { status, say = callout, conditions }) {
   // reload(): what to offer when a newer build is out, { words, button, to }.
   function tools({ named = () => [], about, standing, go, back = () => {}, key = () => {}, reload }) {
     const picker = new Picker({ camera, scene, sea, geography, scenery, year: () => ctx.year, named: () => [
-      ...named(), [scillonian.group, scillonian.ship.boat?.name ?? 'the Scillonian'], [lyonesse.group, 'Lyonesse Lady'], [ambulance.group, 'Star of Life'], ...comings.group.children.map((o) => [o, o.name || 'a buoy on a string of pots']), [scenery.kayakers.group, 'a kayaker'],
+      ...named(), [scillonian.group, scillonian.ship.boat?.name ?? 'the Scillonian'], [lyonesse.group, 'Lyonesse Lady'], [ambulance.group, 'Star of Life'], ...comings.group.children.map((o) => [o, o.name || 'a buoy on a string of pots']), [scenery.kayakers.group, 'a kayaker'], [scenery.birds.group, 'a bird'],
       ...geography.group.children.map((o) => [o, o.name === 'land' ? 'the ground' : 'marks']),
       ...scenery.group.children.map((o) => [o, { plants: 'a tree or hedge', rocks: 'a rock' }[o.name] ?? o.name]),
     ] });

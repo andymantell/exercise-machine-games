@@ -29,6 +29,7 @@ Read this before adding to the game. Each part starts as a placeholder that keep
 | `src/scilly/` | land, seabed, tide heights, navigation marks | `createGeography(ctx)`, documented in `index.js`; the data is in `scilly-map.md` |
 | `src/scenery/` | buildings, quays, walls, plants | `createScenery(ctx, geography)`, documented in `index.js` |
 | `src/sea/` | sea, sky, light, weather, what the water does to a hull | "The sea" below |
+| `src/scenery/birds*.js`, `bird-*.js` | gulls, shags, waders | [birds.md](birds.md); `scenery.birds.near(x, z, reach)` says which are where |
 | `src/sound/` | what is heard: sea, wind, rigging, engines, calls | "Sound" below, and `docs/sound.md` |
 | `src/boats/gigs/`, `ferries/`, `scillonians/` | the catalogue, one list per fleet; models in `public/models/<fleet>/` | "Boats" below |
 | `src/boats/comings/` | yachts and a fishing boat that come and go | [comings.md](comings.md); `ctx.underWay.boats` says where they are |
