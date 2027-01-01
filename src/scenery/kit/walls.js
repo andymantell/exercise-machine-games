@@ -4,7 +4,7 @@ import { Frame, lin, LOOK } from '../parts.js';
 import { granite, POINTING } from '../recipes.js';
 import { LAYER } from '../textures.js';
 import { between, flipped, gloss, hexes, lineAt, mirrored, of, outward } from './basics.js';
-import { lichenSlate } from './roofs.js';
+import { lichenSlate, slatePitch } from './roofs.js';
 import { ledgesAndHeads } from './windows.js';
 
 // A wall in a frame, of granite or one finish; `top` is [[u, y], ...] from left to right.
@@ -96,10 +96,10 @@ const SLATES = [[0x7b8187, 26], [0x8a8f93, 20], [0x696f75, 16], [0x9b9c9a, 9], [
 const SCALLOP = lin(0x7f7c79);
 const LIP = 0.045;
 // Slates hung on a wall one by one, about 16 by 11 cm showing, none quite true, each course breaking the joints of the one below; brown and ochre ones keep company. round: windows with a course of rounded slates under them.
-// size: [wide, high] of what shows; uneven: how far their widths differ; bands: heights to cut the wall behind at, where `f` bends it (porthcressaview.js).
-export function hungSlates(m, f, { u0, u1, y0, y1, holes, round = [], seed, lip = LIP, size = [0.162, 0.114], uneven = 0.44, tones = SLATES, hung = HUNG, rounded = SCALLOP, bands = [] }) {
-  if (m.level < 2) { plainAfar(m, f, { u0, u1, o: lip, y0, top: [[u0, y1], [u1, y1]], look: hung, holes }); return; }
-  const near = m.level > 2, high = near ? size[1] : 0.34, wide = near ? size[0] : 0.62; const back = [y0, ...bands, y1]; for (let i = 1; i < back.length; i++) m.wall(f, { u0, u1, o: near ? lip - 0.012 : lip, y0: back[i - 1], top: [[u0, back[i]], [u1, back[i]]], look: near ? BEHIND : hung, holes: i === back.length - 1 ? holes : [] });
+// size: [wide, high] of what shows; uneven: how far their widths differ; under: [[u, y], ...], a sloping edge they are cut to, as under a low gable (P268); bands: heights to cut the wall behind at, where `f` bends it (porthcressaview.js).
+export function hungSlates(m, f, { u0, u1, y0, y1, holes, round = [], seed, lip = LIP, size = [0.162, 0.114], uneven = 0.44, tones = SLATES, hung = HUNG, rounded = SCALLOP, bands = [], under: edge = [[u0, y1], [u1, y1]] }) {
+  const cut = lineAt(edge); if (m.level < 2) { plainAfar(m, f, { u0, u1, o: lip, y0, top: edge, look: hung, holes }); return; }
+  const near = m.level > 2, high = near ? size[1] : 0.34, wide = near ? size[0] : 0.62; const back = [y0, ...bands, y1]; for (let i = 1; i < back.length; i++) m.wall(f, { u0, u1, o: near ? lip - 0.012 : lip, y0: back[i - 1], top: i === back.length - 1 ? edge : [[u0, back[i]], [u1, back[i]]], look: near ? BEHIND : hung, holes: i === back.length - 1 ? holes : [] });
   m.flat(f, [[u0, 0, y0], [u1, 0, y0], [u1, lip + 0.012, y0], [u0, lip + 0.012, y0]], [0, 0, -1], BEHIND);
   const pick = (n, grey) => { let r = chance(n) * (grey ? 0.79 : 1); for (const [c, share] of tones) if ((r -= share) < 0) return c; return tones[0][0]; };
   for (let y = y0, i = 0; y < y1 - 0.02; y += high, i++) {
@@ -107,9 +107,9 @@ export function hungSlates(m, f, { u0, u1, y0, y1, holes, round = [], seed, lip 
     for (let u = u0 - wide * (i % 2 ? 0.5 : 0.05) - 0.03 * chance(seed + i), k = 0; u < u1 - 0.01; k++) {
       const n = seed * 3.1 + i * 17.3 + k * 5.9, w = wide * (1 - uneven / 2 + uneven * chance(n)), patch = chance(seed + Math.floor(u / 0.5 + chance(i) * 0.6) * 3.7 + Math.floor(i / 3) * 9.1), c = pick(n + 1, patch < 0.55), tone = 0.86 + 0.26 * chance(n + 2), look = { layer: near ? LAYER.concrete : LAYER.slate, color: c.map((v) => v * tone) };
       let parts = [[Math.max(u0, u) + 0.0035, Math.min(u1, u + w) - 0.0035]]; u += w; const under = near && round.some((r) => t <= r.y0 - 0.02 && t > r.y0 - 0.02 - high && u - w / 2 > r.u0 && u - w / 2 < r.u1);
-      let a1 = t; for (const h of holes) if (h.y0 < t - 0.004 && h.y1 > y + 0.004) { if (h.y0 > y + 0.03 && h.u0 < u && h.u1 > u - w) a1 = Math.min(a1, h.y0); else parts = parts.flatMap(([a, b]) => (h.u1 <= a || h.u0 >= b ? [[a, b]] : [[a, h.u0], [h.u1, b]])); }
+      let whole = t; for (const h of holes) if (h.y0 < t - 0.004 && h.y1 > y + 0.004) { if (h.y0 > y + 0.03 && h.u0 < u && h.u1 > u - w) whole = Math.min(whole, h.y0); else parts = parts.flatMap(([a, b]) => (h.u1 <= a || h.u0 >= b ? [[a, b]] : [[a, h.u0], [h.u1, b]])); }
       for (const [a, b] of parts) {
-        if (b - a < 0.012) continue; if (!near) { m.flat(f, [[a, lip + 0.006, y], [b, lip + 0.006, y], [b, lip + 0.006, a1], [a, lip + 0.006, a1]], [0, 1, 0], look); continue; }
+        if (b - a < 0.012) continue; const a1 = Math.min(whole, cut(a), cut(b)); if (a1 < y + 0.012) continue; if (!near) { m.flat(f, [[a, lip + 0.006, y], [b, lip + 0.006, y], [b, lip + 0.006, a1], [a, lip + 0.006, a1]], [0, 1, 0], look); continue; }
         const P = lip + 0.011 + 0.006 * chance(n + 3), e = 0.006 * (chance(n + 4) - 0.5), d = 0.006 * (chance(n + 5) - 0.5), Q = lip - 0.004;
         m.flat(f, [[a, P, y + e], [b, P, y + d], [b, Q, a1 + 0.004], [a, Q, a1 + 0.004]], [0, 1, 0.1], look); m.flat(f, [[a, lip - 0.012, y + e], [b, lip - 0.012, y + d], [b, P, y + d], [a, P, y + e]], [0, 0, -1], BEHIND);
         if (under) { const c2 = (a + b) / 2, r = (b - a) / 2, O = P + 0.012, drop = 0.055, arc = Array.from({ length: 9 }, (_, j) => { const v = Math.PI * (1 + j / 8); return [c2 + r * Math.cos(v), O, a1 - 0.035 + drop * Math.sin(v)]; }); m.flat(f, [...arc, [b, O - 0.01, a1 + 0.03], [a, O - 0.01, a1 + 0.03]], [0, 1, 0.1], { ...look, color: rounded.map((v) => v * tone) }); }
@@ -184,4 +184,24 @@ export function gabledWing(m, f, { a, w, R, E, d0, d1, from, walls: [gable, side
   m.wall(B, { u0: -a - w[1], u1: -a + w[0], y0: foot, top: [[-a - w[1], y(w[1])], [-a, R], [-a + w[0], y(w[0])]], look: gable, holes: mirrored(holes) });
   m.wall(L, { u0: -d1, u1: -from, y0: foot, top: [[-d1, y(w[0])], [-from, y(w[0])]], look: side, holes: mirrored(left) }); m.wall(Q, { u0: from, u1: d1, y0: foot, top: [[from, y(w[1])], [d1, y(w[1])]], look: side, holes: right });
   m.roof(S, { u0: d0, u1: d1 + 0.07, ridge: R, front: [w[1], y(w[1])], back: [-w[0], y(w[0])], cover, eaves: trim, tiles, spout });
+}
+
+// Upright boards set edge to edge with a narrow batten nailed over each joint (Moonrock, Bryher, P564). top: [[u, y], ...] left to right; gap: from batten to batten; look: its paint; out: how far a batten stands proud.
+export function battenBoards(m, g, { u0, u1, o = 0, y0, top, holes = [], look, gap = 0.29, batten = 0.05, out = 0.026, from = u0 + 0.06, seed = 1 }) {
+  m.wall(g, { u0, u1, o, y0, top, look, holes }); if (m.level < 2) return; const y = lineAt(top);
+  const gap0 = { ...look, color: look.color.map((v) => v * 0.42) }, cut = (a, b, list) => { let low = y0; for (const h of [...list, null]) { const high = h ? h.y0 : Math.min(y(a), y(b)) - 0.01; if (high > low + 0.05) m.flat(g, [[a, o + 0.003, low], [b, o + 0.003, low], [b, o + 0.003, high], [a, o + 0.003, high]], [0, 1, 0], gap0); low = h ? h.y1 : 0; } }; // the dark line where board and batten meet
+  for (let u = from, i = 0; u < u1 - batten; i++, u += gap * (0.94 + 0.12 * chance(seed + i * 2.3))) {
+    const a = u, b = u + batten, list = holes.filter((h) => h.u0 < b + 0.01 && h.u1 > a - 0.01).sort((p, q) => p.y0 - q.y0), skin = { ...look, color: look.color.map((v) => v * (0.94 + 0.1 * chance(seed + i))) }; let low = y0 - 0.012;
+    for (const h of [...list, null]) { const high = h ? h.y0 - 0.05 : Math.min(y(a), y(b)) - 0.01; if (high > low + 0.05) m.box(g, a, b, o, o + out, low, high, skin, { under: true }); low = h ? h.y1 + 0.02 : 0; }
+    if (m.level > 2) for (const e of [a - 0.009, b]) cut(e, e + 0.009, list);
+  }
+}
+
+// A verandah under a lean of slates against a wall: square posts with a small cap under a beam, a rail on thin balusters between them but where one walks in, and a boarded ceiling (Bryher's post office, P702). o: [the wall, the posts]; roof: its [o, y] at the wall and at the eaves; posts: where they stand along u; open: pairs of posts with no rail between.
+export function verandah(m, f, { o: [back, front], roof: [top, foot], u0, u1, posts, open = [], floor, rail = [0.82, 0.09], look, slates, spout, seed = 1, gap = 0.13 }) {
+  const fine = m.level > 1, w = 0.05, head = foot[1] - 0.13, B = (...q) => m.box(f, ...q, look, { under: true, back: true });
+  slatePitch(m, f, { u0, u1, top, foot, kind: slates, seed, fascia: look, spout, high: 0.16 }); if (m.level < 1) return;
+  B(u0 + 0.04, u1 - 0.04, front - 0.05, front + 0.05, head - 0.13, head); m.flat(f, [[u0, back, head], [u1, back, head], [u1, foot[0], head], [u0, foot[0], head]], [0, 0, -1], look);
+  for (const u of posts) { B(u - w, u + w, front - w, front + w, floor, head - 0.13); if (fine) { B(u - w - 0.025, u + w + 0.025, front - w - 0.025, front + w + 0.025, head - 0.2, head - 0.14); B(u - w - 0.02, u + w + 0.02, front - w - 0.02, front + w + 0.02, floor, floor + 0.16); } }
+  for (let i = 1; i < posts.length; i++) { const a = posts[i - 1] + w, b = posts[i] - w; if (open.some(([p, q]) => p < (a + b) / 2 && q > (a + b) / 2)) continue; for (const y of rail) B(a, b, front - 0.035, front + 0.035, floor + y - 0.035, floor + y + 0.035); if (!fine) continue; const n = Math.round((b - a) / gap); for (let k = 1; k < n; k++) { const u = a + ((b - a) * k) / n; m.box(f, u - 0.018, u + 0.018, front - 0.018, front + 0.018, floor + rail[1], floor + rail[0], look, { back: true }); } }
 }

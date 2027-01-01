@@ -27,6 +27,9 @@ import { FRAGGLE_ROCK } from './fragglerock.js';
 import { PORTHMELLON_LANE } from './porthmellonlane.js';
 import { LOWER_GANILLY } from './lowerganilly.js';
 import { SOLEIL_DOR } from './soleildor.js';
+import { MOONROCK } from './moonrock.js';
+import { BRYHER_POST } from './bryherpost.js';
+import { MOONROCK_HOUSES } from './moonrockhouses.js';
 import { SOLEIL_BEACH } from './soleilbeach.js';
 import { ALTAMIRA } from './altamira.js';
 import { NEAP_TIDE } from './neaptide.js';
@@ -230,5 +233,8 @@ export const MADE = {
   ...COUNTRY_HOUSE,
   ...BARNS,
   ...LOWER_GANILLY,
+  ...MOONROCK,
+  ...BRYHER_POST,
+  ...MOONROCK_HOUSES,
   ...PORTHMELLON_LANE,
 };

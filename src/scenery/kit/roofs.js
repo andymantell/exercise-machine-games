@@ -6,6 +6,7 @@ import { LAYER } from '../textures.js';
 import { gloss, of } from './basics.js';
 
 const BLACK = gloss(0x24262a, 'black');
+const GLAZED = { ...gloss(0x9fb0b4, 'varnish') };
 const SOFFIT = of('boards', 0x35332f);
 const ASH = { slate: [0x5e6267, 0x54595f, 0x696e72, 0x595e63], growth: [0x8d7a45, 0x9b7b38, 0x83754c, 0xa58438] };
 // A slope of slates between lines `left` and `right` (u by how far down it is), with the boards under it; knees: how far down its sides bend.
@@ -79,3 +80,12 @@ export function tileSlope(m, f, { left, right, top: [o0, y0], foot: [o1, y1], ki
 
 // Slates with the grey-green and orange lichen the sea wind brings, as a cover for `roof`: their colour, the lichen's, how much of it.
 export const lichenSlate = (hex, patch, much) => { const a = lin(hex), b = lin(patch), at = ([x, , z]) => { const s = Math.max(0, Math.sin(x * 1.7 + z * 0.8) * Math.sin(z * 2.2 - x * 0.5) - 0.3) * much; return a.map((v, i) => v + (b[i] - v) * s); }; return { layer: LAYER.slate, color: a, stain: at }; };
+
+// A turned finial on the point of a gable: a stem, a collar and a ball on a spike (P702, P1678).
+export const ballFinial = (m, f, u, o, y, look = BLACK, k = 1) => { if (m.level < 2) return; const [x, , z] = f.at(u, o, 0), at = ([r, h]) => [r * k, y + h * k]; m.mesh.lathe({ x, z, sides: m.level > 2 ? 10 : 5, rings: [[0.045, -0.05], [0.045, 0.06], [0.07, 0.08], [0.07, 0.1], [0.03, 0.12], [0.03, 0.18], [0.055, 0.2], [0.062, 0.235], [0.045, 0.27], [0.015, 0.29], [0.001, 0.34]].map(at), ...look }); };
+
+// A glass roof leaning on a wall, in long panes between painted bars: top and foot its [o, y]. glass: pale, as it looks with the sky in it.
+export function glassLean(m, f, { u0, u1, top, foot, pane = 0.6, look, glass = GLAZED }) {
+  const n = Math.max(1, Math.round((u1 - u0) / pane)), d = Math.hypot(foot[0] - top[0], foot[1] - top[1]), up = [0, (top[1] - foot[1]) / d, Math.abs(foot[0] - top[0]) / d]; for (const s of [1, -1]) m.flat(f, [[u0, ...top], [u1, ...top], [u1, ...foot], [u0, ...foot]], up.map((v) => v * s), glass);
+  if (m.level < 2) return; for (let i = 0; i <= n; i++) { const u = u0 + ((u1 - u0) * i) / n; m.mesh.bar(f.at(u, top[0], top[1] + 0.02), f.at(u, foot[0], foot[1] + 0.02), 0.022, look, 4); } m.box(f, u0 - 0.03, u1 + 0.03, foot[0] - 0.05, foot[0] + 0.04, foot[1] - 0.1, foot[1] + 0.02, look, { under: true, back: true });
+}
