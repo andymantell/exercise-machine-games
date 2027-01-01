@@ -72,7 +72,7 @@ const K = [7.1, 7.78, -12.9, -11.85], lid = (d, y, z, look) => box(K[0] - d, K[1
 const LIME = [0x6f8f2c, 0x5c7d28, 0x86a338, 0x4c6a24, 0x98b047].map((c) => of('render', c));
 const CONIFERS = [[14.75, -8.4, 21.5, 0.8], [15.6, -9.3, 20.8, 0.95], [16.4, -8.8, 21.7, 1.0], [17.4, -9.4, 20.8, 1.0], [18.2, -8.7, 20.6, 0.95]];
 function conifers(m) {
-  for (const [i, [u, o, tip, wide]] of CONIFERS.entries()) { const some = m.level > 2 ? [[0, 0, 0], [0.55, 0.2, 0.8], [-0.5, 0.3, 0.6], [0.1, -0.6, 1.1]] : [[0, 0, 0]]; for (const [k, [a, b, less]] of some.entries()) { const [x, , z] = A.at(u + a * wide, o + b * wide, 0); leafMound(m, [x, z, 14.8], wide * (k ? 0.55 : m.level > 2 ? 0.75 : 1), tip - less - 14.8, { looks: LIME, afar: [of('render', 0x4d6a28), of('render', 0x56752b), of('render', 0x435e25)], inside: of('render', 0x2c3d14), many: m.level > 2 ? 560 : 60, size: 0.085, loose: 1.15, seed: i * 5 + k + 1 }); } }
+  for (const [i, [u, o, tip, wide]] of CONIFERS.entries()) { const some = m.level > 2 ? [[0, 0, 0], [0.55, 0.2, 0.8], [-0.5, 0.3, 0.6], [0.1, -0.6, 1.1]] : [[0, 0, 0]]; for (const [k, [a, b, less]] of some.entries()) { const [x, , z] = A.at(u + a * wide, o + b * wide, 0); leafMound(m, [x, z, 14.8], wide * (k ? 0.55 : m.level > 2 ? 0.75 : 1), tip - less - 14.8, { looks: LIME, afar: [of('render', 0x4d6a28), of('render', 0x56752b), of('render', 0x435e25)], inside: of('render', 0x4a6826), core: 0.93, many: 560, thick: m.level > 2 ? 1 : 0.4, size: m.level > 2 ? 0.075 : 0.1, loose: 1, seed: i * 5 + k + 1 }); } }
 }
 
 // --- The white house with the blue balcony
