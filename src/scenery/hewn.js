@@ -85,10 +85,10 @@ export function stump(m, f, { u0, u1, o0, o1, y0, y1 }, { courses = [], tones, m
   sheet(m, f, side + caps, n, at, color, { round: true, from: [cu, co, (y0 + y1) / 2], layer: LAYER.ashlar, uv: ([u, o, y]) => [face.u + fold(u + o, face.w), face.v + fold(y + (u - o) * 0.3, face.h)] });
 }
 
-// wall: { u0, u1, y0, top: u => y, holes: [{ u0, u1, y0, y1 }] }. high: courses from and to; long: how long a stone is for its height, from and to; slips: how often one falls short; joint: between them.
-export function laid({ u0, u1, y0, top, holes = [] }, { high = [0.13, 0.29], long = [0.9, 2.6], slips = 0.55, joint = 0.013, seed = 1 } = {}) {
+// wall: { u0, u1, y0, top: u => y, holes: [{ u0, u1, y0, y1 }] }. high: courses from and to; long: how long a stone is for its height, from and to; slips: how often one falls short; joint: between them. fit: a stone that meets an opening keeps its largest part, so that big stones leave no bare mortar beside it.
+export function laid({ u0, u1, y0, top, holes = [] }, { high = [0.13, 0.29], long = [0.9, 2.6], slips = 0.55, joint = 0.013, seed = 1, fit = false } = {}) {
   let n = seed * 17.3; const q = () => chance((n += 1.618)), out = [], most = Math.max(top(u0), top(u1), top((u0 + u1) / 2), ...Array.from({ length: 9 }, (_, i) => top(u0 + ((u1 - u0) * i) / 8))), wander = (u, k) => (k ? 0.045 * (noise(u / 0.9, k * 3.7, seed) - 0.5) : 0);
-  const add = (a, b, c, d) => { for (const h of holes) if (a < h.u1 && b > h.u0 && c < h.y1 && d > h.y0) { const by = [h.u1 - a, b - h.u0, h.y1 - c, d - h.y0], k = by.indexOf(Math.min(...by)); if (k === 0) a = h.u1; else if (k === 1) b = h.u0; else if (k === 2) c = h.y1; else d = h.y0; } if (b - a > 0.05 && d - c > 0.03) out.push(blunt(a, b, c, d, n)); };
+  const add = (a, b, c, d) => { for (const h of holes) if (a < h.u1 && b > h.u0 && c < h.y1 && d > h.y0) { const by = [h.u1 - a, b - h.u0, h.y1 - c, d - h.y0], most = fit ? [(b - h.u1) * (d - c), (h.u0 - a) * (d - c), (b - a) * (d - h.y1), (b - a) * (h.y0 - c)] : by.map((v) => -v), k = most.indexOf(Math.max(...most)); if (k === 0) a = h.u1; else if (k === 1) b = h.u0; else if (k === 2) c = h.y1; else d = h.y0; } if (b - a > 0.05 && d - c > 0.03) out.push(blunt(a, b, c, d, n)); };
   for (let y = y0, k = 0; y < most; k++) {
     const H = high[0] + (high[1] - high[0]) * q() ** 1.3; let u = u0;
     while (u < u1 - 0.03) {
@@ -99,8 +99,8 @@ export function laid({ u0, u1, y0, top, holes = [] }, { high = [0.13, 0.29], lon
   }
   return out;
 }
-export function oldwall(m, f, wall, { tones, mortar, pale = 0.25, moss = 0, seed = 1, tint = null, ...how }) {
+export function oldwall(m, f, wall, { tones, mortar, pale = 0.25, moss = 0, seed = 1, tint = null, cell, skip = [], ...how }) {
   const { u0, u1, y0, holes = [] } = wall, line = wall.top, top = typeof line === 'function' ? line : (u) => { for (let i = 1; i < line.length; i++) if (u <= line[i][0] + 1e-6) { const [a, p] = line[i - 1], [b, q] = line[i]; return p + ((q - p) * (u - a)) / (b - a || 1); } return line.at(-1)[1]; };
   m.wall(f, { ...wall, look: m.level > 1 ? mortar : { layer: LAYER.rubble, color: tones[0] } }); if (m.level < 2) return;
-  laid({ u0, u1, y0, top, holes }, { seed, ...how }).forEach((p, i) => hewn(m, f, p, { color: tones[Math.floor(chance(seed + i * 2.7) * tones.length)] }, { seed: seed + i * 1.13, pale: pale * 2 * chance(i * 4.3 + seed), moss, tint, grow: 0.01, cap: (u) => top(u) - 0.02 }));
+  laid({ u0, u1, y0, top, holes: [...holes, ...skip] }, { seed, ...how }).forEach((p, i) => hewn(m, f, p, { color: tones[Math.floor(chance(seed + i * 2.7) * tones.length)] }, { seed: seed + i * 1.13, pale: pale * 2 * chance(i * 4.3 + seed), moss, tint, cell, grow: 0.01, cap: (u) => top(u) - 0.02 }));
 }
