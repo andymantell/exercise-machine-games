@@ -207,7 +207,7 @@ function shed(m) {
   }
 }
 
-export { BIG, GREEN, HOUSE, LINTEL, OLD, UP, WHITE, barge, casement, crest, door, face, flank, hole, ledges, level, pot, rear, sash };
+export { BIG, GREEN, HOUSE, LINTEL, OLD, UP, WHITE, barge, casement, crest, door, face, flank, hole, ledges, level, pot, rear, sash, slope };
 const by = (...draw) => (mesh, level2, b, Maker) => { const m = new Maker(mesh, level2); for (const d of draw) d(m); };
 export const ABBEY_FARM = {
   493954854: by(farmhouse, aroundFarm),

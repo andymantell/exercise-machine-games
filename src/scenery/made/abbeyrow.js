@@ -69,7 +69,7 @@ function store(m) {
 }
 
 export const ABBEY_ROW = {
-  493955252: by((m) => stretch(m, 0, 7.4)),
+  493955252: by((m) => stretch(m, -0.5, 7.4)), // its ridge runs on under Heron's roof (barns.js)
   493955251: by((m) => stretch(m, 7.4, 13.1), curlewSign, aroundCurlew),
   493955250: by((m) => stretch(m, 13.1, 25.96, true), aroundPlover),
   493955249: by(snipe, store, aroundSnipe),
