@@ -220,6 +220,7 @@ Railings and steps.
 Plants of a place, from its rows in tools/scenery/own/ or given in the house's own frame. The plants themselves are in garden.js.
 
 - `grow(name)`: The plants of a place by its name in tools/scenery/own/: all of them close to, and from further off only those a metre or more across.
+- `growShrubs(name)`: The great leafy shrubs of a place (`limeshrub`, `whorlshrub` and others made by `leaved`), which have a lighter shape of their own for the middle distance.
 - `growBig(name)`: The same, where a garden is thick: from further off only its big shrubs and palms, every other one.
 - `growTall(name)`: The same, for gardens of low cushions: from further off only the tall shrubs and palms.
 - `set(f, rows)`: Plants given in a frame, on ground that is the model's own: [kind, u, o, y, size, turn].
@@ -232,7 +233,7 @@ Plants of a place, from its rows in tools/scenery/own/ or given in the house's o
 - `roseHeads(over, eye, rays, { petal = PETAL, heart = PETAL_HEART, size = 0.055 } = {})`: Full-blown roses on a thicket, each where a photograph has it: eye is where the photograph was taken from, rays which way each flower lies from there, over what `thicket` gave back.
 - `forkedTrunk([x, z], y0, fork, heads, { r = 0.21, look = PALM_BARK } = {})`: The bare trunk of an old cabbage palm that forks: at [x, z], from y0 to the fork, then a bough to each of heads [turn, how far out, height]. Put a `darkcrown` or `crown` on each in the garden's rows.
 - `palmTree(f, { low, fork, r = 0.1, heads, kind = 'palecrown', bark = of('concrete', 0x8c8070), far = 0x66763c, skirt = 0 })`: A palm or yucca of its own shape: a trunk from `low` to `fork` ([u, o, y]), a branch to each of `heads` [u, o, y, size], a crown of `kind` on it, and `skirt` dead leaves hanging against the trunk. far: the colour of its heads from further off.
-- `forkedPalm(f, { at: [u, o], foot, fork, r = 0.12, heads, plumes = [], kind = 'darkcrown', plume = 0.62 })`: An old cabbage palm built limb by limb, as a photograph has it: its trunk at `at` [u, o] from `foot` to `fork`, r thick, a limb to each of `heads` [u, o, y, size], and its dead flower stalks where `plumes` [u, o, y] says. kind: the leaves, a head of garden.js.
+- `forkedPalm(f, { at: [u, o], foot, fork, r = 0.12, heads, plumes = [], kind = 'darkcrown', plume = 0.62, bloom = 'tanplume' })`: An old cabbage palm built limb by limb, as a photograph has it: its trunk at `at` [u, o] from `foot` to `fork`, r thick, a limb to each of `heads` [u, o, y, size], and its dead flower stalks where `plumes` [u, o, y] says. kind: the leaves, a head of garden.js; bloom: its flowers, `tanplume` going over or `creamplume` full out.
 - `brownPalm(f, u, o, y, high)`: An old palm, its two heads gone brown in the wind (P1240, P1241).
 - `lowForkedPalm(f, u, o, y, high, heads, seed, dead = 0)`: A cabbage palm with a thin stem that forks low, each limb a small round head of blades; dead: bare limbs as well (P1311, P1251).
 - `youngPalm(f, u, o, y, size)`: A young cabbage palm, all blades from the ground (P1291).
@@ -258,6 +259,7 @@ What is built on to a house: porches, hoods, balconies, garden rooms, flat-roofe
 - `balcony(f, { b0, b1, deep = 1.36, deck, rail = deck + 1.1, stands = [], rests = [], foot, seats = [], beam = true })`: A balcony from b0 to b1, `deep` out from the wall: beam, joists, rails and posts, its ends boarded, sheets of glass before it. rests: the u of each post it stands on, down to `foot`.
 - `ridgedShed(a, b, half, { y0, eave, ridge, looks: [first, last, sides], cover = SHEET, verge = 0.18 })`: A shed under one ridge between two places on the ground [x, z], `half` its width to each side. looks: the wall at a, the wall at b, the long sides.
 - `flatRoom(f, u0, u1, o0, o1, foot, top, look, holes = [], sides = [])`: A flat-roofed room built on behind: u0 to u1, from the back wall out to o1, its roof at `top`.
+- `tiledPorch(f, { u, half, out, y0, eave, peak, door, stone, gable = of('concrete', 0x9a9182), tiles = {}, leaf = OLDPLANK, lay = (g, w, n) => granite(m, g, w, 'coursed', { ...stone, seed: n }), seed = 1 })`: A small old porch on a front wall at o = 0, its ridge running out at u: rough walls, a boarded door between the corner stones, a rendered gable under thin stone slabs, and worn pantiles deep in lichen and moss (P1185). half: half its width; out: how far it stands; door: [u0, u1, head]; stone: for `granite`, or lay(frame, wall, seed): whatever else makes its walls; tiles: what `pantiles` is told of clay and growth.
 
 ### kit/quayside.js
 What lies and stands on a working quay or in a farmyard: pallets, lobster pots, tanks.
@@ -300,6 +302,7 @@ Roofs: slopes of slates and tiles with their undersides, edges, hips and boards.
 - `roofVents(f, list, { mid, R, k })`: Square black vents [s, d] on a roof whose ridge stands at `mid`, R high, and falls k a metre.
 - `glassHips(f, { u0, u1, o0, o1, y, top, ridge: [r0, r1], bars = [], glass = TINTED, look = UPVC, vent = true, crested = true })`: The glass roof of a garden room, hipped all round up to a short ridge (P1535): dark tinted glass between white bars, an opening light in the slope toward +o, finials and a little cresting along the ridge. u0..u1, o0..o1: its eaves, at y; top: the ridge's height; ridge: [from, to] along u; bars: more bars, at these u, in the two long slopes; vent, crested: false for none.
 - `proppedLight(f, { mid, ridge: top, o, y }, u0, u1, a, b, lift = 0.15, lid = gloss(0xa3adb2, 'grey', 120), kerb = gloss(0x9aa0a3, 'grey', 150))`: A skylight's kerb and glass on the slope, and its ribbed metal cover propped up off it, hinged at the top. The slope runs from its eave at o, y to its ridge at `mid`, `ridge`; a, b: from and to, up it from the eave; lift: how far its foot is propped
+- `rafterFeet(f, u0, u1, [o, y], k, { wall = 0, gap = 0.4, look = RAFTER } = {})`: Rafter feet left showing under an open eave, one every `gap` from u0 to u1: the eave's edge at [o, y], the slates falling k a metre, the wall at o = wall (P1070).
 
 ### kit/walls.js
 Walls of a house: stone, boards, hung slates, piers, and plain ones with their openings; lower blocks and wings.
@@ -352,7 +355,7 @@ Walls of a house: stone, boards, hung slates, piers, and plain ones with their o
 - `gabledBlock(f, { u0, u1, ridge: [om, ym], front, back, foot, walls, over = [0, 0], gaps, barge, fascia, cover, slates, crest, spout = BLACK, seed = 1 })`: A whole block under one ridge: walls by `laidWall`, roof, gables and gutters. ridge: [o, y]; front, back: where each side ends, { eave: [o, y], ... }; over: how far its slates stand out at each end; barge: { look, high } boards there; slates: settings of `slated`, for a roof seen from near; cover: the plain one.
 - `gabledCross(f, { way, mid, half, from, to, top, eave, walls, over = 0.1, ...more })`: The same for a wing that runs out from a house, `way` along o. walls: { low, high, end }: the sides towards less and more u (holes in o), and its gable (holes in u).
 - `lappedBoards(f, { u0, u1, o = 0, y0, top: line, holes = [], look = BOARDS, wide = 0.19, out = 0.024, tones = [0xa09a92, 0x938c84, 0xaaa49c, 0x8b857e], seed = 1 })`: Upright boards, every other one laid over its neighbours' edges, on a wall from u0 to u1, cut to the line `top` ([u, y], left to right) and round `holes`; one flat wall from further off. wide: how much of each shows; out: how far the outer ones stand off the inner; tones: hex colours, a board each; fade: how much paler or darker a board is at its foot.
-- `tracedWall(f, wall, stones, { seed = 1, cell = 0.06, pale = 0.2, ...more } = {})`: A very old wall whose big stones are where the photograph has them: stones [u0, u1, y0, y1, colour], each worn and flat faced; between and round them smaller ones in rough courses. more: as for `oldwall` (hewn.js).
+- `tracedWall(f, wall, stones, { seed = 1, cell = 0.06, pale = 0.2, ...more } = {})`: A very old wall whose big stones are where the photograph has them: stones [u0, u1, y0, y1, colour], each worn and flat faced; between and round them smaller ones, each fitted to the next. more: as for `oldwall` (hewn.js).
 
 ### kit/windows.js
 Windows, doors and what goes with them, more than kit.js has: what a wall leaves open (for the `holes` of a wall), sills, and windows with a shape of their own.
@@ -392,6 +395,7 @@ Windows, doors and what goes with them, more than kit.js has: what a wall leaves
 - `leadedLight(f, p, o, { bars = [], amber = null, glass = 0x223a3e })`: Leaded glass in a pointed opening p (a `pointedArch`): dark panes in a net of lead, `bars` of iron across it, a strip of amber in one of them (P303, P143).
 - `slimWindow(g, { u0, u1, y0, y1 }, paint)`: A tall narrow window of two panes, one over the other, flush in the tower's wall (P303, P1576).
 - `stepAndMat(f, u0, u1, y, mat)`: A wet stone step at a door and a rubber mat before it, its top at `mat`.
+- `threeSash(u0, u1, y0, y1, { side = 0.22, ...more } = {})`: A wide sash window between two narrow ones in one white frame, one pane to each half (P1070); side: what share of its width each narrow one has.
 
 ### kit/yardwalls.js
 Walls, boulders and fences of gardens and yards, along a line of places.
@@ -409,7 +413,7 @@ Walls, boulders and fences of gardens and yards, along a line of places.
 - `iviedWall(line, { stones = GREY_RUBBLE, bare = 1, size = 0.3, leaves = 2300, ivy = IVY_LEAF, seed = 1 } = {})`: An old stone wall with ivy grown over its upper half and its top, hanging in lumps. line: [[x, z, foot, how high the ivy stands], ...], each at least 1.3 m high; it shows its stones to the left hand as the line runs back. bare: the height of stone left showing.
 - `plankFence(f, { planks, posts, foot, high = 0.15, look = of('boards', 0x98948c), wood = [0xa39f99, 0x98938b, 0xaca8a2, 0x8c877d] })`: A fence of weathered planks laid flat with gaps between: planks [u0, u1, top], posts [u, top] behind them down to `foot`.
 - `slatPergola(f, { u0, u1, rails: [a, b], y, gap = 0.2, look = of('boards', 0xb7b1a6) })`: A light pergola over a path: two rails along u, their middles at `rails`, thin slats across them.
-- `heapedWall(f, line, { tones, side = 1, wide = 0.6, size = 0.36, seed = 1 })`: Boulders heaped into a wall along [u, o, foot, top] points, each its own shape and smooth, the face at `side` of the line and the top; behind them stands the mapped wall.
+- `heapedWall(f, line, { tones, side = 1, wide = 0.6, size = 0.36, seed = 1, shape })`: Boulders heaped into a wall along [u, o, foot, top] points, each its own shape and smooth, the face at `side` of the line and the top; behind them stands the mapped wall. shape: what else `boulder` may be told of each: { square, cut, rough, sides }.
 - `turfWall(line, wide, seed, turf = true)`: A dry wall of golden field stones with turf growing over its top, along points [x, z, foot, top].
 - `roundBoulder(f, u, o, y, [l, w, h], turn, seed, tone)`: A rounded boulder at u, o, its middle at y: l by w by h, turned by `turn`.
 - `shard(x, y, z, r, n, tone)`: A piece of broken granite: flat faces that meet at sharp edges, as it splits, each turned its own way to the light. [x, z] and y its middle, r its size.
@@ -498,7 +502,7 @@ Walls, boulders and fences of gardens and yards, along a line of places.
 - `back(u = 0, o = 0)`
 
 ## Plants and furniture for `garden` rows (garden.js)
-`flax`, `fern`, `agapanthus`, `tuft`, `bush`, `clipped`, `goldconifer`, `darkconifer`, `creeper`, `gazania`, `iceplant`, `purpleice`, `arctotis`, `mesem`, `beet`, `potato`, `marigold`, `fuchsia`, `roses`, `spindle`, `purplebush`, `russet`, `twiggy`, `pinkescallonia`, `laurel`, `bankalexanders`, `valerian`, `olearia`, `gorse`, `marram`, `heathery`, `greenechium`, `pinkdaisies`, `glossleaf`, `tussock`, `rugosa`, `darkpetunias`, `daisies`, `turfdaisies`, `euonymus`, `rosemary`, `featherbush`, `camelliatree`, `bough`, `silverbush`, `sourfig`, `rustcrop`, `silvermat`, `goldmat`, `pelargonium`, `pinkpelargonium`, `daisybush`, `goldheath`, `mirrorbush`, `bluebells`, `agapleaves`, `freshstraps`, `darkstraps`, `berries`, `lavender`, `blossom`, `copperleaf`, `hebe`, `plume`, `alyssum`, `agave`, `bottlebrush`, `sapling`, `straps`, `camellia`, `gladioli`, `montbretia`, `echium`, `alexanders`, `wintertree`, `echiumclump`, `echiumleaves`, `fatsia`, `leaved`, `latehydrangea`, `pinkhydrangea`, `hydrangeaheads`, `bluntleaf`, `pridetree`, `echiumstar`, `yellowflag`, `fennel`, `goldleaf`, `limeshrub`, `goldbranch`, `whorlshrub`, `aeonium`, `greenaeonium`, `hanger`, `capedaisies`, `geranium`, `rosettes`, `aloe`, `shoots`, `palmclump`, `oldpalm`, `treeechium`, `cordyline`
+`flax`, `fern`, `agapanthus`, `tuft`, `bush`, `clipped`, `goldconifer`, `darkconifer`, `creeper`, `gazania`, `iceplant`, `purpleice`, `arctotis`, `mesem`, `beet`, `potato`, `marigold`, `fuchsia`, `roses`, `spindle`, `purplebush`, `russet`, `twiggy`, `pinkescallonia`, `laurel`, `bankalexanders`, `valerian`, `olearia`, `gorse`, `marram`, `heathery`, `greenechium`, `pinkdaisies`, `glossleaf`, `tussock`, `rugosa`, `darkpetunias`, `daisies`, `turfdaisies`, `euonymus`, `rosemary`, `featherbush`, `camelliatree`, `bough`, `silverbush`, `sourfig`, `rustcrop`, `silvermat`, `goldmat`, `pelargonium`, `pinkpelargonium`, `daisybush`, `goldheath`, `mirrorbush`, `bluebells`, `agapleaves`, `freshstraps`, `darkstraps`, `berries`, `lavender`, `blossom`, `copperleaf`, `hebe`, `plume`, `alyssum`, `agave`, `bottlebrush`, `sapling`, `straps`, `camellia`, `gladioli`, `montbretia`, `echium`, `alexanders`, `wintertree`, `echiumclump`, `echiumleaves`, `fatsia`, `leaved`, `latehydrangea`, `pinkhydrangea`, `hydrangeaheads`, `bluntleaf`, `pridetree`, `echiumstar`, `yellowflag`, `fennel`, `goldleaf`, `limeshrub`, `mallow`, `whorlshrub`, `aeonium`, `greenaeonium`, `hanger`, `capedaisies`, `geranium`, `rosettes`, `aloe`, `shoots`, `palmclump`, `oldpalm`, `treeechium`, `cordyline`
 
 - `greenflax`: the plain green kind, old leaves going straw (P1210)
 - `whiteagapanthus`: the white kind (P1494)
@@ -535,6 +539,7 @@ Walls, boulders and fences of gardens and yards, along a line of places.
 - `cloud`: leaves and flowers all through a ball `size` across its half, not only on its skin
 - `creamplume`: a cabbage palm's flower head, full out (P1466)
 - `tanplume`: the same going over (P1466)
+- `greyagave`: the plain blue-grey kind (P1070)
 - `lushstraps`: agapanthus in leaf, broad and shining, the outer ones arching to the ground (P583, P788)
 - `bronzebush`: a dense small-leaved shrub, dark and brownish (P583)
 - `roundbush`: a dense round shrub kept in shape (P1522)
@@ -543,6 +548,7 @@ Walls, boulders and fences of gardens and yards, along a line of places.
 - `echiumseed`: and gone to seed, a rough green-brown (P1003)
 - `blueechium`: pride of Madeira: a shrub of grey leaves, a blue spike on every shoot (P1317)
 - `prideshrub`: a young one without a trunk, its spires only half out
+- `greenfennel`: in full growth, bright green (P1477)
 - `brightleaf`: a tall shrub of small bright leaves, and the gold and green one beside it (P1486)
 - `variegated`: the clipped head of a standard with cream-edged leaves (P1486)
 - `magentamound`: osteospermums in full flower over the edge of a lawn (P1486)

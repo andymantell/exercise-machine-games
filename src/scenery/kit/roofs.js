@@ -236,3 +236,9 @@ export function proppedLight(m, f, { mid, ridge: top, o, y }, u0, u1, a, b, lift
   slab(u0, u1, a, b, 0, 0.08, false, kerb); slab(u0 + 0.05, u1 - 0.05, a + 0.05, b - 0.05, 0.06, 0.085, false, gloss(0x39434a, 'black', 60));
   slab(u0 - 0.03, u1 + 0.03, a - 0.06, b + 0.02, 0.09, 0.105, true, lid, lift); if (m.level > 2) for (let i = 0; i <= 4; i++) { const u = u0 - 0.02 + ((u1 - u0 + 0.02) * i) / 4; slab(u, u + 0.02, a - 0.06, b + 0.02, 0.105, 0.125, false, lid, lift); }
 }
+
+const RAFTER = of('boards', 0x5d5348);
+// Rafter feet left showing under an open eave, one every `gap` from u0 to u1: the eave's edge at [o, y], the slates falling k a metre, the wall at o = wall (P1070).
+export function rafterFeet(m, f, u0, u1, [o, y], k, { wall = 0, gap = 0.4, look = RAFTER } = {}) {
+  if (m.level < 2) return; for (let i = 0, n = Math.round((u1 - u0) / gap); i <= n; i++) { const u = u0 + ((u1 - u0) * i) / n, a = y - 0.06, b = a + (o - wall) * k; m.flat(f, [[u - 0.025, o, a - 0.09], [u + 0.025, o, a - 0.09], [u + 0.025, o, a], [u - 0.025, o, a]], [0, 1, 0], look); for (const s of [-1, 1]) m.flat(f, [[u + s * 0.025, wall, b - 0.11], [u + s * 0.025, o, a - 0.09], [u + s * 0.025, o, a], [u + s * 0.025, wall, b]], [s, 0, 0], look); m.flat(f, [[u - 0.025, wall, b - 0.11], [u + 0.025, wall, b - 0.11], [u + 0.025, o, a - 0.09], [u - 0.025, o, a - 0.09]], [0, 0, -1], look); }
+}
