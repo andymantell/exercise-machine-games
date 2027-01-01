@@ -1,6 +1,7 @@
 // The white row with dormers behind the Park, Hugh Town, looking south over its gardens to Porthcressa: three houses in one line (OpenStreetMap 992433968, 992433969, 992433970, from the west) and, past a boarded gate,
 // the old store with the stone gable joined to a tall slated house by a flat roof (992433947).
 // P22 (September 2018) and P92 look at their fronts from the Garrison and Buzza Hill, P102 from across the bay with a long lens (before 2013), P24 at their backs from the air (2018). One joint solve of all four, to about a pixel each; roofs from the laser survey.
+// Its west end was 1.3 m too far west until it was measured again with the yellow house beside it (informationhouses.js), held by where the survey's roofs of the white house beyond begin and end.
 // The looks are those of 2018. Small in every picture (5 to 9 pixels a metre), so judged: what the doors and window frames are like in detail, the garage doors' make, what stands in the dark under the tall house's gable, its east side and the ground floors at the back.
 // u runs along the row from west to east, o out towards the sea from its front wall, which is 0; S is the same for the store and the tall house. Heights are above mean sea level.
 import { coping } from '../kit.js';
@@ -10,13 +11,13 @@ import { built, gloss, hexes, of } from '../kit/basics.js';
 import { plainPot, wornStack } from '../kit/chimneys.js';
 import { aerial, pipeRun } from '../kit/fittings.js';
 import { uncutWalls } from '../kit/parapets.js';
-import { boxDormer, edgedFelt, hippedRoof, hippedSlope, solarPanels } from '../kit/roofs.js';
+import { edgedFelt, hippedRoof, hippedSlope, leadedDormer, solarPanels } from '../kit/roofs.js';
 import { gabledBlock, laidFlank, laidWall, uprightBoards } from '../kit/walls.js';
-import { casement, foldingDoors, halfDoor, sillsAt, upAndOver } from '../kit/windows.js';
+import { casement, foldingDoors, halfDoor, upAndOver } from '../kit/windows.js';
 import { rowGround } from './dormerrowground.js';
 
-const F = new Frame(386.57, -476.7, 0.9962, -0.0873), FB = F.back(0, 0), S = new Frame(415.04, -477.54, 0.9957, -0.0923), SB = S.back(0, 0);
-const FOOT = 4.2, BACK = -8.56, J = [-0.11, 6.03, 15.5, 25.0];
+const F = new Frame(387.84, -477.25, 0.9981, -0.0618), FB = F.back(0, 0), S = new Frame(415.04, -477.54, 0.9957, -0.0923), SB = S.back(0, 0);
+const FOOT = 4.2, BACK = -8.56, J = [0, 5.85, 14.88, 23.94];
 const WHITE = of('render', 0xf0f0ec), CREAM = of('render', 0xefe5cf), GREYED = of('render', 0xbfc0b0), TRIM = gloss(0xf3f4f3), BROWNWOOD = gloss(0x462f24, 'brown', 150), GREYDOOR = gloss(0x69655a, 'grey', 150), DARKDOOR = gloss(0x3d3027, 'brown', 150), LEAD = of('concrete', 0x8b9297), PALE = of('concrete', 0xc3cdd3), HUNG = of('slate', 0x4a4847), BARK = of('slate', 0x5a5048), TAN = gloss(0xc0aa88), DARK = of('concrete', 0x2e2d2c), CREST = of('concrete', 0x7d7262), SLAB = of('concrete', 0x77736b);
 const STONE = { stone: { look: of('coursed', 0x94846f) } };
 const RUBBLE = { tones: hexes([0xb8a88e, 0xa99a82, 0xc6b699, 0x9d8f79, 0xb3a184, 0xbcae97, 0xa4937a]), mortar: of('concrete', 0xc0b195), far: of('rubble', 0xb5a58b), size: [0.32, 0.2], big: 0.18, small: 0.45, joint: 0.022, pale: 0.15, cell: 0.13 }, DUN = { ...RUBBLE, tones: hexes([0x857b6e, 0x786f64, 0x92877a, 0x6f675d, 0x8a7f70]), mortar: of('concrete', 0x8a8072), far: of('rubble', 0x82786b) };
@@ -35,44 +36,44 @@ function shell(m, [u0, u1], { ridge, eave, rear, look, lookBack = look, front, b
 }
 const ROOF = { ridge: [-3.9, 13.08], eave: [0.2, 9.55], rear: [-8.76, 9.68] }, HIGH = { ridge: [-4.1, 13.3], eave: [0.22, 9.74], rear: [-8.78, 9.78] };
 // A flat-lidded dormer on the front or, `behind`, on the back.
-function dormer(m, { ridge, eave, rear }, how) { const g = how.rear ? FB : F; boxDormer(uncutWalls(m), g, { slope: how.rear ? [turned(ridge), turned(rear)] : [ridge, eave], edge: TRIM, cover: LEAD, over: 0.12, thick: 0.14, ...how }); if (m.level > 1) { sillsAt(m, g, how.o, how.holes, TRIM, 0.1); const e = how.rear ? rear : eave, s = how.rear ? -1 : 1, fall = (ridge[1] - e[1]) / Math.abs(ridge[0] - e[0]), y = (o) => ridge[1] - fall * (o - s * ridge[0]), p = how.o + 0.02, q = how.o + 0.3; m.flat(g, [[how.u0 - 0.12, p, y(p) + 0.05], [how.u1 + 0.12, p, y(p) + 0.05], [how.u1 + 0.12, q, y(q) + 0.05], [how.u0 - 0.12, q, y(q) + 0.05]], [0, fall, 1], LEAD); } }
+function dormer(m, { ridge, eave, rear }, { rear: back, ...how }) { leadedDormer(m, back ? FB : F, { slope: back ? [turned(ridge), turned(rear)] : [ridge, eave], ...how }); }
 
 // 992433968: white above, the ground floor of stone a little set back under it, a brown garage door; a broad slate-hung dormer on each side.
 function west(m) {
   const fine = m.level > 1, k = uncutWalls(m);
-  shell(m, [J[0], J[1]], { ...ROOF, look: WHITE, seed: 3, sides: [null, { verge: of('slate', 0x6d675f) }], wallFoot: 6.95, front: [win(1.15, 1.62, 8.3, 8.95), win(3.1, 5.3, 8.33, 9.1, [0.7])], back: [win(0.5, 1.05, 8.45, 9.2), win(2.6, 3.2, 8.4, 9.2), win(3.4, 4.4, 8.5, 9.3, [0.5]), win(4.7, 5.05, 8.5, 9.1)] });
-  const low = -0.14, door = halfDoor(1.78, 2.6, 4.72, 6.62, TRIM, { frame: TRIM, step: false }); laidWall(k, F, { u0: J[0], u1: J[1], o: low, y0: FOOT, top: [[J[0], 6.96], [J[1], 6.96]] }, { ...STONE, holes: [win(1.1, 1.62, 5.9, 6.45), door, hole(3.35, 5.38, 4.72, 6.78, 0.16)] }, 1, 5);
+  shell(m, [J[0], J[1]], { ...ROOF, look: WHITE, seed: 3, sides: [null, { verge: of('slate', 0x6d675f) }], wallFoot: 6.95, front: [win(1.2, 1.65, 8.3, 8.95), win(3.06, 5.16, 8.33, 9.1, [0.7])], back: [win(0.58, 1.11, 8.45, 9.2), win(2.58, 3.16, 8.4, 9.2), win(3.35, 4.3, 8.5, 9.3, [0.5]), win(4.59, 4.92, 8.5, 9.1)] });
+  const low = -0.14, door = halfDoor(1.8, 2.58, 4.72, 6.62, TRIM, { frame: TRIM, step: false }); laidWall(k, F, { u0: J[0], u1: J[1], o: low, y0: FOOT, top: [[J[0], 6.96], [J[1], 6.96]] }, { ...STONE, holes: [win(1.15, 1.65, 5.9, 6.45), door, hole(3.3, 5.23, 4.72, 6.78, 0.16)] }, 1, 5);
   m.flat(F, [[J[0], low, 6.95], [J[1], low, 6.95], [J[1], 0, 6.95], [J[0], 0, 6.95]], [0, 0, -1], WHITE);
-  if (m.level > 0.5) { foldingDoors(m, F, { u0: 3.35, u1: 5.38, y0: 4.72, y1: 6.78, o: low - 0.13, look: BROWNWOOD, seams: [4.365], hinges: [[], []] }); for (const u of [3.2, 5.53]) m.box(F, u - 0.08, u + 0.08, low, low + 0.05, FOOT, 6.9, TRIM); } else m.flat(F, [[3.35, 0.03, 4.72], [5.38, 0.03, 4.72], [5.38, 0.03, 6.78], [3.35, 0.03, 6.78]], [0, 1, 0], BROWNWOOD);
-  dormer(m, ROOF, { u0: 0.8, u1: 5.5, o: -1.12, foot: 10.5, lid: 12.0, thick: 0.26, over: 0.2, look: HUNG, cheeks: HUNG, cover: PALE, holes: [win(1.25, 2.62, 10.82, 11.84, [0.33], lid), win(3.6, 4.98, 10.82, 11.84, [0.5], lid)] });
-  dormer(m, ROOF, { rear: true, u0: -5.2, u1: -0.3, o: 7.3, foot: 10.5, lid: 12.05, thick: 0.28, over: 0.16, look: HUNG, cheeks: HUNG, cover: PALE, holes: [behind(0.95, 2.35, 10.85, 11.88, [0.5], lid), behind(3.3, 4.7, 10.85, 11.88, [0.5], lid)] });
+  if (m.level > 0.5) { foldingDoors(m, F, { u0: 3.3, u1: 5.23, y0: 4.72, y1: 6.78, o: low - 0.13, look: BROWNWOOD, seams: [4.27], hinges: [[], []] }); for (const u of [3.16, 5.38]) m.box(F, u - 0.08, u + 0.08, low, low + 0.05, FOOT, 6.9, TRIM); } else m.flat(F, [[3.3, 0.03, 4.72], [5.23, 0.03, 4.72], [5.23, 0.03, 6.78], [3.3, 0.03, 6.78]], [0, 1, 0], BROWNWOOD);
+  dormer(m, ROOF, { u0: 0.87, u1: 5.35, o: -1.12, foot: 10.5, lid: 12.0, thick: 0.26, over: 0.2, look: HUNG, cheeks: HUNG, cover: PALE, holes: [win(1.3, 2.6, 10.82, 11.84, [0.33], lid), win(3.54, 4.85, 10.82, 11.84, [0.5], lid)] });
+  dormer(m, ROOF, { rear: true, u0: -5.06, u1: -0.39, o: 7.3, foot: 10.5, lid: 12.05, thick: 0.28, over: 0.16, look: HUNG, cheeks: HUNG, cover: PALE, holes: [behind(1.01, 2.35, 10.85, 11.88, [0.5], lid), behind(3.25, 4.59, 10.85, 11.88, [0.5], lid)] });
   rowGround(m);
-  if (fine) pipeRun(m, F, [[5.97, 0.07, 9.4], [5.97, 0.07, 4.5]], gloss(0x3a3b3d, 'black'), 0.04);
+  if (fine) pipeRun(m, F, [[5.8, 0.07, 9.4], [5.8, 0.07, 4.5]], gloss(0x3a3b3d, 'black'), 0.04);
 }
 
 // 992433969: white down to the ground, panels on its roof, two white dormers in front and one long one behind; the old stack on the wall it shares with the house to the west.
 function middle(m) {
-  const fine = m.level > 1, k = uncutWalls(m), door = halfDoor(6.5, 7.32, 4.72, 6.68, TRIM, { frame: TRIM, step: false });
-  shell(m, [J[1], J[2]], { ...ROOF, look: WHITE, seed: 17, sides: [{ verge: of('slate', 0x6d675f) }], front: [win(7.6, 10.35, 8.2, 9.1, [0.22, 0.78]), win(12.85, 14.6, 8.2, 9.08, [0.66]), door, win(7.7, 10.4, 5.6, 6.62, [0.22, 0.78]), hole(13.02, 14.88, 4.72, 6.85, 0.14)], back: [win(7.55, 7.95, 8.4, 8.95), win(8.2, 9.2, 8.45, 9.3, [0.5]), win(12.95, 13.5, 8.4, 9.2), win(13.7, 14.1, 8.45, 8.95)] });
-  upAndOver(m, F, { u0: 13.02, u1: 14.88, y0: 4.72, y1: 6.85, o: m.level < 1 ? 0.14 : 0, deep: 0.12, look: GREYDOOR });
+  const fine = m.level > 1, k = uncutWalls(m), door = halfDoor(6.3, 7.08, 4.72, 6.68, TRIM, { frame: TRIM, step: false });
+  shell(m, [J[1], J[2]], { ...ROOF, look: WHITE, seed: 17, sides: [{ verge: of('slate', 0x6d675f) }], front: [win(7.35, 9.97, 8.2, 9.1, [0.22, 0.78]), win(12.36, 14.02, 8.2, 9.08, [0.66]), door, win(7.45, 10.02, 5.6, 6.62, [0.22, 0.78]), hole(12.52, 14.29, 4.72, 6.85, 0.14)], back: [win(7.3, 7.68, 8.4, 8.95), win(7.92, 8.88, 8.45, 9.3, [0.5]), win(12.45, 12.98, 8.4, 9.2), win(13.17, 13.55, 8.45, 8.95)] });
+  upAndOver(m, F, { u0: 12.52, u1: 14.29, y0: 4.72, y1: 6.85, o: m.level < 1 ? 0.14 : 0, deep: 0.12, look: GREYDOOR });
   const white = { look: TRIM, cheeks: BARK, foot: 10.5, lid: 12.06 }, back = { rear: true, foot: 10.5, o: 7.3 };
-  dormer(m, ROOF, { ...white, u0: 7.3, u1: 10.6, o: -1.35, holes: [win(7.48, 8.2, 10.9, 11.78, [], lid), win(8.34, 9.52, 10.9, 11.78, [], lid), win(9.66, 10.4, 10.9, 11.78, [], lid)] }); dormer(m, ROOF, { ...white, u0: 12.65, u1: 14.75, o: -1.35, holes: [win(12.85, 13.78, 10.9, 11.78, [], lid), win(13.94, 14.58, 10.9, 11.78, [], lid)] });
-  dormer(m, ROOF, { ...back, u0: -14.5, u1: -6.7, lid: 11.98, thick: 0.24, over: 0.16, look: HUNG, cheeks: HUNG, edge: TAN, cover: of('concrete', 0xb9a78c), holes: [behind(8.15, 9.6, 10.65, 11.78, [0.5], lid), behind(11.2, 13.0, 10.65, 11.78, [0.62], lid)] }); if (fine) m.box(FB, -14.53, -14.4, 7.28, 7.34, 10.3, 11.98, TRIM);
-  solarPanels(m, F, { u0: 7.25, u1: 12.35, top: [-0.98, 10.57], foot: [-0.05, 9.77], across: 3, lift: 0.09 });
+  dormer(m, ROOF, { ...white, u0: 7.06, u1: 10.21, o: -1.35, holes: [win(7.24, 7.92, 10.9, 11.78, [], lid), win(8.06, 9.18, 10.9, 11.78, [], lid), win(9.31, 10.02, 10.9, 11.78, [], lid)] }); dormer(m, ROOF, { ...white, u0: 12.17, u1: 14.17, o: -1.35, holes: [win(12.36, 13.24, 10.9, 11.78, [], lid), win(13.4, 14.01, 10.9, 11.78, [], lid)] });
+  dormer(m, ROOF, { ...back, u0: -13.93, u1: -6.49, lid: 11.98, thick: 0.24, over: 0.16, look: HUNG, cheeks: HUNG, edge: TAN, cover: of('concrete', 0xb9a78c), holes: [behind(7.88, 9.26, 10.65, 11.78, [0.5], lid), behind(10.78, 12.5, 10.65, 11.78, [0.62], lid)] }); if (fine) m.box(FB, -13.96, -13.83, 7.28, 7.34, 10.3, 11.98, TRIM);
+  solarPanels(m, F, { u0: 7.02, u1: 11.88, top: [-0.98, 10.57], foot: [-0.05, 9.77], across: 3, lift: 0.09 });
   // the two floors built out behind, their roof running down from the eave
-  const [a, b, o, y] = [9.95, 12.75, -10.55, 8.2], top = [[o, y], [BACK, 9.62]]; for (const [u, s] of [[a, -1], [b, 1]]) laidFlank(k, F, u, s, { o0: o, o1: BACK, y0: FOOT, top }, { look: WHITE }, 21); laidWall(k, FB, { u0: -b, u1: -a, o: -o, y0: FOOT, top: [[-b, y], [-a, y]] }, { look: of('render', 0xb8a88f), holes: [behind(11.2, 12.4, 7.2, 8.0, [0.5])] }, 1, 23);
+  const [a, b, o, y] = [9.59, 12.26, -10.55, 8.2], top = [[o, y], [BACK, 9.62]]; for (const [u, s] of [[a, -1], [b, 1]]) laidFlank(k, F, u, s, { o0: o, o1: BACK, y0: FOOT, top }, { look: WHITE }, 21); laidWall(k, FB, { u0: -b, u1: -a, o: -o, y0: FOOT, top: [[-b, y], [-a, y]] }, { look: of('render', 0xb8a88f), holes: [behind(10.78, 11.93, 7.2, 8.0, [0.5])] }, 1, 23);
   hippedSlope(m, FB, -b - 0.1, -a + 0.1, [-BACK, 9.7], [-o + 0.16, 8.13], { ...old(a, b, 27), afar: of('slate', 0x6d675f) }); bed(m, FB, [[-b - 0.1, -BACK, 9.7], [-a + 0.1, -BACK, 9.7], [-a + 0.1, -o + 0.16, 8.13], [-b - 0.1, -o + 0.16, 8.13]]); if (m.level > 0.5) { for (const [u, s] of [[a - 0.1, -1], [b + 0.1, 1]]) m.flat(F.across(u, 0, s), [[s * -o * -1, 0.01, y + 0.04], [s * BACK, 0.01, 9.72], [s * BACK, 0.01, 9.52], [s * -o * -1, 0.01, y - 0.16]], [0, 1, 0], TRIM); m.box(FB, -b - 0.1, -a + 0.1, -o, -o + 0.14, 7.98, 8.1, TRIM, { under: true }); }
-  wornStack(m, F, [5.62, 6.95, -3.65, -2.75, 11.9, 13.5], { look: of('render', 0xe2ded2), skirt: 12.75, slump: 0.02 }); for (const u of [5.95, 6.65]) plainPot(m, F, u, -3.2, 13.5, { high: 0.27, look: of('pantile', 0x6b4a3c) }); if (fine) aerial(m, F, 7.03, -3.2, 13.0, 1.5, -1);
+  wornStack(m, F, [5.46, 6.73, -3.65, -2.75, 11.9, 13.5], { look: of('render', 0xe2ded2), skirt: 12.75, slump: 0.02 }); for (const u of [5.78, 6.44]) plainPot(m, F, u, -3.2, 13.5, { high: 0.27, look: of('pantile', 0x6b4a3c) }); if (fine) aerial(m, F, 6.81, -3.2, 13.0, 1.5, -1);
 }
 
 // 992433970: cream, its roof a hand higher, two white dormers; plain slates behind.
 function east(m) {
-  const k = uncutWalls(m), doors = [[15.95, 17.7], [22.3, 24.35]], [p, q] = [J[2] + 0.03, J[3]];
-  shell(m, [p, q], { ...HIGH, look: CREAM, lookBack: GREYED, seed: 31, sides: [{ look: DARK }], slates: { growth: [0x8f7a58, 0x84704f, 0x9a6f4c, 0x8c5f42], grown: (u, v) => WORN(u, v) + (v > 1.15 && v < 1.75 && ((u > 17.3 && u < 19.7) || (u > 21.6 && u < 23.9)) ? 0.55 : 0) }, front: [win(17.62, 20.02, 8.45, 9.35, [0.25, 0.76]), win(21.22, 21.88, 8.42, 9.32), win(22.62, 24.48, 8.45, 9.35, [0.67]), ...doors.map(([a, b]) => hole(a, b, 4.72, 7.02, 0.2)), win(19.1, 20.05, 5.95, 7.0, [0.5])], back: [win(17.45, 18.6, 8.45, 9.35, [0.5]), win(18.8, 19.2, 8.6, 9.2), win(21.3, 21.75, 8.4, 9.05), win(23.9, 24.35, 8.75, 9.1), win(17.0, 17.8, 5.7, 6.8, [0.5]), { ...halfDoor(22.0, 22.8, 4.75, 6.8, TRIM, { step: false }) }, win(23.5, 24.2, 6.05, 6.9, [0.5])] });
+  const k = uncutWalls(m), doors = [[15.31, 16.98], [21.37, 23.32]], [p, q] = [J[2] + 0.03, J[3]];
+  shell(m, [p, q], { ...HIGH, look: CREAM, lookBack: GREYED, seed: 31, sides: [{ look: DARK }], slates: { growth: [0x8f7a58, 0x84704f, 0x9a6f4c, 0x8c5f42], grown: (u, v) => WORN(u, v) + (v > 1.15 && v < 1.75 && ((u > 16.6 && u < 18.89) || (u > 20.7 && u < 22.89)) ? 0.55 : 0) }, front: [win(16.9, 19.19, 8.45, 9.35, [0.25, 0.76]), win(20.34, 20.97, 8.42, 9.32), win(21.67, 23.44, 8.45, 9.35, [0.67]), ...doors.map(([a, b]) => hole(a, b, 4.72, 7.02, 0.2)), win(18.31, 19.22, 5.95, 7.0, [0.5])], back: [win(16.74, 17.84, 8.45, 9.35, [0.5]), win(18.03, 18.41, 8.6, 9.2), win(20.41, 20.84, 8.4, 9.05), win(22.89, 23.32, 8.75, 9.1), win(16.31, 17.08, 5.7, 6.8, [0.5]), { ...halfDoor(21.08, 21.84, 4.75, 6.8, TRIM, { step: false }) }, win(22.51, 23.18, 6.05, 6.9, [0.5])] });
   for (const [a, b] of doors) if (m.level > 0.5) foldingDoors(m, F, { u0: a, u1: b, y0: 4.72, y1: 7.02, o: -0.17, look: DARKDOOR, seams: [(a + b) / 2], hinges: [[], []] }); else m.flat(F, [[a, 0.15, 4.72], [b, 0.15, 4.72], [b, 0.15, 7.02], [a, 0.15, 7.02]], [0, 1, 0], DARKDOOR);
-  const white = { look: TRIM, cheeks: TRIM, foot: 10.72, lid: 12.28, thick: 0.18 }; for (const [u0, u1] of [[17.05, 19.85], [21.3, 24.05]]) { const d = u1 - u0; dormer(m, HIGH, { ...white, u0, u1, o: -1.42, holes: [[0.09, 0.26], [0.33, 0.68], [0.76, 0.92]].map(([a, b]) => win(u0 + d * a, u0 + d * b, 11.0, 11.9, [], lid)) }); }
-  if (m.level > 1) { pipeRun(m, F, [[24.88, 0.18, 9.6], [24.88, 0.07, 9.3], [24.88, 0.07, 4.5]], TRIM, 0.045); pipeRun(m, F, [[17.8, 0.02, 8.25], [17.8, 0.06, 8.2], [17.8, 0.06, 4.6]], TRIM, 0.03); }
-  if (m.level > 0.5) m.skylight(FB, { u0: -24.3, u1: -23.75, mid: 4.1, ridge: 13.3, o: 8.78, y: 9.78, from: 0.5, to: 0.66 });
+  const white = { look: TRIM, cheeks: TRIM, foot: 10.72, lid: 12.28, thick: 0.18 }; for (const [u0, u1] of [[16.36, 19.03], [20.41, 23.03]]) { const d = u1 - u0; dormer(m, HIGH, { ...white, u0, u1, o: -1.42, holes: [[0.09, 0.26], [0.33, 0.68], [0.76, 0.92]].map(([a, b]) => win(u0 + d * a, u0 + d * b, 11.0, 11.9, [], lid)) }); }
+  if (m.level > 1) { pipeRun(m, F, [[23.83, 0.18, 9.6], [23.83, 0.07, 9.3], [23.83, 0.07, 4.5]], TRIM, 0.045); pipeRun(m, F, [[17.08, 0.02, 8.25], [17.08, 0.06, 8.2], [17.08, 0.06, 4.6]], TRIM, 0.03); }
+  if (m.level > 0.5) m.skylight(FB, { u0: -23.27, u1: -22.75, mid: 4.1, ridge: 13.3, o: 8.78, y: 9.78, from: 0.5, to: 0.66 });
 }
 
 // 992433947: the store's stone gable with its dark door, the flat roof between, and the tall house hipped at its back; in front of them the boarded gate and the white door by the row's end.

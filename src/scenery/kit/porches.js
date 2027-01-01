@@ -672,3 +672,18 @@ export function pinnedPosts(m, f, { at, o, floor, head, u0, u1, brace = [], size
   at.forEach((u, i) => { m.box(f, u - h, u + h, o - h, o + h, floor + (m.level > 2 ? pin : 0), low, timber(f, tones[i % tones.length], 'y', u), B); if (m.level > 2) m.mesh.bar(f.at(u, o, floor - 0.02), f.at(u, o, floor + pin + 0.03), 0.022, gloss(0x4b4f52, 'grey', 130), 8); });
   for (const [i, s] of brace) { const u = at[i] + s * h * 0.6, l = 0.62, p = [[u, low - l], [u, low - l + 0.17], [u + s * l, low + 0.01], [u + s * (l - 0.17), low + 0.01]].map(([a, y]) => [a, y]), q = [p[0], p[3], p[2], p[1]]; for (const d of [1, -1]) m.flat(f, q.map(([a, y]) => [a, o + d * 0.05, y]), [0, d, 0], timber(f, tones[1], 'y', 2)); for (const [a, b, n] of [[q[0], q[1], [s, 0, -1]], [q[3], q[2], [-s, 0, 1]]]) m.flat(f, [[a[0], o - 0.05, a[1]], [b[0], o - 0.05, b[1]], [b[0], o + 0.05, b[1]], [a[0], o + 0.05, a[1]]], n, timber(f, tones[1], 'y', 2)); }
 }
+
+const DARK_GLASS = { ...gloss(0x3c4a50, 'varnish'), whole: true };
+// A glazed garden room whose far end is half round, in flat panes, under a roof of dark glass with a level ridge that fans out over the round end (the yellow house behind the Park, Hugh Town, P24, P102). It runs out from a wall at o, from u0 to u1, `out` to where the round end begins.
+// foot, sill, head, top: heights of the ground, of the wall under the glass, of its eave and of its ridge; sides: how many panes the round end has; look: its frame; wall: what it stands on; roof: the roof's glass.
+export function roundConservatory(m, f, { u0, u1, o = 0, out, foot, sill, head, top, sides = 6, look = gloss(0xf3f4f3), wall = of('render', 0xe2dccb), roof = DARK_GLASS }) {
+  const r = (u1 - u0) / 2, mid = (u0 + u1) / 2, e = o + out, n = m.level > 1 ? sides : Math.min(sides, 4), arc = Array.from({ length: n + 1 }, (_, i) => { const a = Math.PI * (1 - i / n); return [mid + r * Math.cos(a), e + r * Math.sin(a)]; }), plan = [[u0, o], ...arc, [u1, o]], H = [mid, e, top], n1 = top - head;
+  for (let i = 1; i < plan.length; i++) {
+    const [a, p] = plan[i - 1], [b, q] = plan[i], A = f.at(a, p, 0), B = f.at(b, q, 0), g = new Frame(A[0], A[2], B[0] - A[0], B[2] - A[2]), L = Math.hypot(b - a, q - p), k = Math.max(1, Math.round(L / 0.8)), line = [[0, head], [L, head]];
+    m.wall(g, { u0: 0, u1: L, y0: foot, top: [[0, sill], [L, sill]], look: wall }); glazing(m, g, 0, { u0: 0, u1: L, y0: sill, top: line, at: Array.from({ length: k - 1 }, (_, j) => (L * (j + 1)) / k), rails: m.level > 1 ? [sill + (head - sill) * 0.72] : [], look, w: 0.07, seed: 50 + i });
+    m.box(g, -0.02, L + 0.02, -0.02, 0.09, head - 0.02, head + 0.08, look, { under: true });
+  }
+  const eave = ([u, v]) => [u, v, head + 0.06], bar = (p, q, w = 0.016) => m.level > 2 && m.mesh.bar(f.at(...p), f.at(...q), w, look, 5);
+  for (const [a, s] of [[u0, -1], [u1, 1]]) { m.flat(f, [[a, o, head + 0.06], [a, e, head + 0.06], H, [mid, o, top]], [s * n1, 0, r], roof); const k = Math.max(2, Math.round(out / 0.7)); for (let i = 0; i < k; i++) { const v = o + (out * i) / k; bar([a, v, head + 0.08], [mid, v, top + 0.02]); } }
+  for (let i = 1; i < arc.length; i++) { const c = (Math.PI * (i - 0.5)) / n; m.flat(f, [eave(arc[i - 1]), eave(arc[i]), H], [-Math.cos(c) * n1, Math.sin(c) * n1, r], roof); } for (const p of arc) bar([...p, head + 0.08], [mid, e, top + 0.02]); bar([mid, o, top + 0.03], [mid, e, top + 0.03], 0.045);
+}
