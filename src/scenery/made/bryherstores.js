@@ -63,6 +63,7 @@ function shop(m) {
   const some = m.level > 0.5, o = -0.24; if (!some) { m.box(M, SHOP.u0, SHOP.u1, 0, 0.02, SHOP.y0, SHOP.y1, UMBER); return; }
   m.box(M, SHOP.u0 - 0.02, SHOP.u1 + 0.02, 0, 0.012, 6.7, 7.05, BAND, { under: true }); const top = (a, b) => [[a, 6.7], [b, 6.7]], light = (a, b, n, seed) => glazing(m, M, o, { u0: a, u1: b, y0: YARD + 0.1, top: top(a, b), at: Array.from({ length: n - 1 }, (_, i) => a + ((b - a) * (i + 1)) / n), rails: [5.35, 5.9, 6.38], look: UMBER, w: 0.05, seed, bare: true });
   light(1.3, 2.62, 4, 5); light(4.0, 5.46, 5, 7); m.flat(M, [[1.3, o - 0.02, 4.5], [5.46, o - 0.02, 4.5], [5.46, o - 0.02, YARD + 0.12], [1.3, o - 0.02, YARD + 0.12]], [0, 1, 0], UMBER); m.flat(M, [[2.6, o - 0.5, 4.6], [4.02, o - 0.5, 4.6], [4.02, o - 0.5, 6.7], [2.6, o - 0.5, 6.7]], [0, 1, 0], ROOM); m.flat(M, [[2.6, o - 0.5, 6.64], [4.02, o - 0.5, 6.64], [4.02, -0.01, 6.64], [2.6, -0.01, 6.64]], [0, 0, -1], UMBER);
+  m.box(M, 2.6, 4.02, o - 0.5, o + 0.03, 6.6, 6.76, UMBER, { under: true }); // the head over the doors
   for (const [a, b] of [[2.62, 3.31], [3.31, 4.0]]) m.window(M, o - 0.02, { u0: a, u1: b, y0: YARD, y1: 6.66, style: 'door', leaf: 'half', paint: UMBER, frame: UMBER, step: false });
 }
 
