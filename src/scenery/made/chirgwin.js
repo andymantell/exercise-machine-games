@@ -7,7 +7,7 @@ import { LAYER } from '../textures.js';
 import { gloss, of, paint } from '../kit/basics.js';
 import { bentPipe } from '../kit/fittings.js';
 import { lettering } from '../kit/lettering.js';
-import { castCresting, leaningBoard, pavementLight, reededPilaster, scroll, shopCanopy, shopConsole, shownJersey, turnedShopBay } from '../kit/shopfronts.js';
+import { castCresting, leaningFascia, pavementLight, reededPilaster, scroll, shopCanopy, shopConsole, shownJersey, turnedShopBay } from '../kit/shopfronts.js';
 
 const FAR = paint(0x9a8c76, LAYER.squared), MORTAR = of('concrete', 0x766b5d), TONES = [0x8f806c, 0x978975, 0x857866, 0x9b8b74, 0x8f7b68, 0x7f7464, 0xa09078, 0x8a7f72].map(lin), DIM = [0x7d7263, 0x877b6a, 0x736a5d, 0x8c806e].map(lin), COPE = of('concrete', 0x9a9180);
 const WHITE = gloss(0xe9eae6), BLACK = gloss(0x1b1b1e, 'black'), GREEN = gloss(0x2f8a62, 'green'), LEAD = paint(0x9aa1a2), STEP = of('concrete', 0x8d8272), BRICK = paint(0x8a4f38), ROOM = of('render', 0x17181a), TEAL = gloss(0x1f9a7c, 'green', 130);
@@ -51,7 +51,7 @@ function shop(m, f) {
   const s0 = pave(7.4); m.box(f, 6.86, 7.94, 0, 0.36, s0 - 0.3, y0, STEP); m.box(f, 6.78, 7.98, 0, 0.72, s0 - 0.3, s0 + 0.13, STEP);
   // pilasters, consoles, the name board and the canopy
   for (const [p, q, x] of [[4.82, 5.0, 4.83], [9.8, 10.0, 9.81]]) { reededPilaster(m, f, p, q, pave(p) - 0.05, 7.5); shopConsole(m, f, x, x + 0.15, 7.46, 7.82, { out: 0.42 }); }
-  const board = leaningBoard(m, f, { top: [4.71, 10.09, 0.58, 8.24], foot: [4.78, 10.04, 0.52, 7.86] }), write = (name, mid, y, high, wide) => lettering(m, f, name, { mid, o: board.o + board.lean * (y - board.y) + 0.006, y, high, wide, look: GREEN, lean: board.lean });
+  const board = leaningFascia(m, f, { top: [4.71, 10.09, 0.58, 8.24], foot: [4.78, 10.04, 0.52, 7.86] }), write = (name, mid, y, high, wide) => lettering(m, f, name, { mid, o: board.o + board.lean * (y - board.y) + 0.006, y, high, wide, look: GREEN, lean: board.lean });
   write('chirgwin', 7.42, 7.925, 0.245, 3.0); write('chirgwin provision', 5.3, 8.085, 0.105, 0.73); write('chirgwin merchants', 5.3, 7.945, 0.105, 0.78); write('chirgwin agents', 9.44, 8.095, 0.1, 0.54); write('chirgwin for', 9.44, 8.045, 0.032, 0.14); write('chirgwin gilbey', 9.45, 7.935, 0.1, 0.81);
   shopCanopy(m, f, { u0: 4.62, u1: 10.16, y: [8.25, 8.29, 8.44, 8.54, 8.61], wall: 8.76 }); castCresting(m, f, 4.54, 10.22, 0.74, 8.61, { high: 0.23, pitch: 0.315 });
   pavementLight(m, f, { u0: 7.96, u1: 9.0, o0: 0.62, o1: 1.22, y: (u) => pave(u) + 0.005, n: [5, 7] });

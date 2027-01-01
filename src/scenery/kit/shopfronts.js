@@ -58,7 +58,7 @@ export function turnedShopBay(m, f, { u0, u1, splay = 0.25, deep = 0.47, foot, t
 }
 
 // A shop's name board that leans out at its top, its two ends turned back square to the wall, in a raised painted frame (P311). top, foot: [u0, u1, o, y] of its upper and lower front edge; the lean for `lettering` comes back with the frame's own o at the foot: { lean, o, y }.
-export function leaningBoard(m, f, { top: [a, b, o1, y1], foot: [c, d, o0, y0], look = gloss(0xeedca6, 'cream'), rim = gloss(0x35a88c, 'green'), edge = 0.045 }) {
+export function leaningFascia(m, f, { top: [a, b, o1, y1], foot: [c, d, o0, y0], look = gloss(0xeedca6, 'cream'), rim = gloss(0x35a88c, 'green'), edge = 0.045 }) {
   const k = (o1 - o0) / (y1 - y0), at = (u, y, out = 0) => [u, o0 + k * (y - y0) + out, y], x = (s, y) => (s < 0 ? c + ((a - c) * (y - y0)) / (y1 - y0) : d + ((b - d) * (y - y0)) / (y1 - y0));
   m.flat(f, [at(c, y0), at(d, y0), at(b, y1), at(a, y1)], [0, 1, -k], look);
   for (const s of [-1, 1]) m.flat(f, [[x(s, y0), 0, y0], at(x(s, y0), y0), at(x(s, y1), y1), [x(s, y1), 0, y1]], [s, 0, -0.1], look);

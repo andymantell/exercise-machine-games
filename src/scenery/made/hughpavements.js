@@ -12,7 +12,7 @@ export const nearPavement = (m, T, i, j) => kerbedPavement(m, T, WALL.slice(i, j
 export const farPavement = (m, T, i, j, line = 0) => kerbedPavement(m, T, FAR_WALL.slice(i, j + 1), FAR_KERB.slice(i, j + 1), { look: LOOK, line });
 // The line down the middle of Church Street and the double broken line where Hugh Street gives way to it (P1134).
 export function giveWay(m, T) {
-  if (m.level < 2) return; const dash = (a, b, wide) => roadLine(m, [a, b].map(([u, o]) => { const [x, , z] = T.at(u, o, 0); return [x, z, 3.2]; }), { wide });
+  if (m.level < 2) return; const dash = (a, b, wide) => roadLine(m, [a, b].map(([u, o]) => { const [x, , z] = T.at(u, o, 0); return [x, z, 3.2 + Math.max(0, -u - 7.5) * 0.032]; }), { wide });
   for (let i = 0; i < 5; i++) dash([-12.34 + i * 0.89, 0.1 + i * 0.13], [-11.88 + i * 0.89, 0.17 + i * 0.13], 0.1);
   for (const o of [0, 0.46]) for (let i = 0; i < 2; i++) dash([-7.1 + i * 0.5, 0.36 + o + i * 0.17], [-6.8 + i * 0.5, 0.46 + o + i * 0.17], 0.1);
 }
