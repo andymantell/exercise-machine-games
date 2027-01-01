@@ -615,7 +615,8 @@ Roofs: slopes of slates and tiles with their undersides, edges, hips and boards.
 - `crest(f, a, b, look = CREST, r = 0.1)`: Tiles along a ridge or a hip, between two places.
 - `bargeLine(g, line, o, deep, look)`: A bargeboard: the line of the roof's edge on a gable, [[u, y], ...], its face o out.
 - `slatePitch(f, { u0, u1, top, foot, kind, grown = lichen({ ridge: 0.4, all: 0.07 }), seed = 1, wide = 0.27, gauge = 0.19, trough = true, fascia = SPOUT, high = 0.13, spout = SPOUT })`: A slope of slates from `top` [o, y] to `foot`, its eaves, and a gutter along it.
-- `hippedSlope(f, a, b, top, foot, { hips = {}, ...more })`: One side of a roof, slate by slate: from the ridge [o, y] to its foot [o, y]. hips: { left: [y, in], right: [y, in] }: over that height the slope draws in, by `in` metres at the ridge.
+- `hippedSlope(f, a, b, top, foot, { hips = {}, afar = ALOFT, ...more })`: One side of a roof, slate by slate: from the ridge [o, y] to its foot [o, y]. hips: { left: [y, in], right: [y, in] }: over that height the slope draws in, by `in` metres at the ridge.
+- `hippedEnd(f, [mid, o0, y0], [l, r, o1, y1], { afar = ALOFT, ...more } = {})`: The sloping end of a hipped roof, slate by slate (the white bungalows above Porthcressa, P1431, P447): f looks out of that end, its o running out of the house. top: [u, o, y], where the ridge ends; foot: [u on the left, u on the right, o, y], its eave; afar: its one colour from a distance; the rest as `slated` has it.
 - `halfHip(g, [p, q], mid, y, inn, ridgeY, more)`: The end of a half-hipped roof: the small slope that leans in over the end wall. g looks out of the end; its o runs out, so the ridge lies at -inn.
 - `flatSlope(f, pts, look)`: A roof slope by its corners, as photographs have them, in one piece at every distance.
 - `bargeBoard(f, [u, o, y], [v, p, z], out, look = UPVC, deep = 0.2)`: The board under a sloping or level edge of a roof, from one corner to another, looking `out`.
