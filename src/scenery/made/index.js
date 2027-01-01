@@ -440,6 +440,8 @@ import { LITTLE_ARTHUR } from './littlearthur.js';
 import { THREE_DORMERS } from './threedormers.js';
 import { TWO_DORMERS } from './twodormers.js';
 import { HALANGY_MAST } from './halangymast.js';
+import { TREWINCE } from './trewince.js';
+import { TREWINCE_LOWER } from './trewincelower.js';
 export const MADE = {
   233546431: karma,
   ...TOWN_BEACH,
@@ -869,4 +871,6 @@ export const MADE = {
   ...VINEYARD_BARNS,
   ...LITTLE_ARTHUR,
   ...CHURCH_STREET_STORES,
+  ...TREWINCE,
+  ...TREWINCE_LOWER,
 };
