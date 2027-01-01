@@ -1038,3 +1038,10 @@ export function tiledHipDormer(m, f, { u0, u1, o, foot, eave, top, roof, holes =
   for (const s of [-1, 1]) { const e = mid + s * half; tiledFace(m, f, [[e, z, low], tip, [mid, Math.min(q, tip[1] - 0.05), top], [e, meets(low), low]], kind, seed + 5 + s); m.flat(f, [[e, meets(low), low - 0.02], [e, z, low - 0.02], [e - s * over, z, low - 0.02], [e - s * over, meets(low), low - 0.02]], [0, 0, -1], edge); if (m.level > 1) m.box(f, Math.min(e, e - s * 0.03), Math.max(e, e - s * 0.03), p, z, low - 0.13, low + 0.01, edge, { under: true, back: true }); }
   if (m.level > 1) m.box(f, mid - half, mid + half, z - 0.03, z, low - 0.13, low + 0.01, edge, { under: true, back: true });
 }
+
+const SKIRT = gloss(0xeeefec);
+// The white skirt under a small dormer, spreading over the tiles from its sill down to the roof (Higher Town, St Martin's, P801, P1078). mid, half: the dormer; o, y: its sill; to: the o where the skirt ends; slope: [[o, y] of the ridge, [o, y] of the eave]; spread: how much wider it is at its foot.
+export function dormerSkirt(m, f, { mid, half, o, y, to, slope: [[r, top], [e, ye]], spread = 0.22, look = SKIRT }) {
+  const up = (v) => top + ((ye - top) * (v - r)) / (e - r) + 0.15, a = half, b = half + spread; m.flat(f, [[mid - a, o, y], [mid + a, o, y], [mid + b, to, up(to)], [mid - b, to, up(to)]], [0, 0.7, 0.7], look);
+  for (const s of [-1, 1]) m.flat(f, [[mid + s * a, o, y], [mid + s * b, to, up(to)], [mid + s * a, o - 0.35, up(o - 0.35)]], [s * 0.5, 0.4, 0.7], look);
+}

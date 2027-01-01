@@ -296,3 +296,13 @@ export function scallopBracket(m, f, u, o, y1, { out = 0.38, thick = 0.022, look
   const c = [0.36, 0.34], R = 0.27, n = m.level > 2 ? 32 : 10, at = (i) => { const a = (i / n) * 6.2832, q = R - 0.055 * Math.abs(Math.sin(a * 4)); return [c[0] + q * Math.cos(a), c[1] + q * Math.sin(a)]; }; for (let i = 0; i < n; i++) bar(at(i), at(i + 1), t * 1.25);
   for (const flip of [false, true]) { const P = [[0.93, 0.05], [0.8, 0.13], [0.74, 0.24], [0.64, 0.33], [0.58, 0.44]].map(([a, b]) => (flip ? [b, a] : [a, b])); for (let i = 1; i < P.length; i++) bar(P[i - 1], P[i]); }
 }
+
+const TURBINE_WHITE = gloss(0xeff0ee);
+// A small house's wind turbine: a slim mast at [u, o] from y0 up to its hub at y, a long pod, a tail fin and three tapered blades (Little Arthur, St Martin's, P801). r: how long a blade is; turn: which way the rotor looks, 0 out along o, in radians; spin: how far round the blades stand.
+export function windTurbine(m, f, u, o, y0, y, { r = 0.6, turn = 0, spin = 0.35, mast = 0.04, look = TURBINE_WHITE } = {}) {
+  const c = Math.cos(turn), s = Math.sin(turn), P = (along, side, up) => f.at(u + along * s + side * c, o + along * c - side * s, y + up), n = m.level > 2 ? 10 : 5, L = { ...look, whole: true };
+  m.mesh.bar(f.at(u, o, y0), f.at(u, o, y - 0.05), mast, L, n);
+  m.mesh.bar(P(-0.28, 0, 0), P(0.2, 0, 0), 0.075, L, n); m.mesh.bar(P(0.2, 0, 0), P(0.3, 0, 0), 0.045, L, n); m.mesh.bar(P(-0.28, 0, 0), P(-0.62, 0, 0.02), 0.018, L, 4);
+  const fin = [[-0.5, 0.02], [-0.82, 0.2], [-0.86, -0.1]]; for (const k of [1, -1]) m.mesh.poly((k > 0 ? fin : [...fin].reverse()).map(([a, b]) => P(a, 0, b)), { ...L });
+  for (let i = 0; i < 3; i++) { const a = spin + i * 2.0944, q = [Math.sin(a), Math.cos(a)], w = [q[1], -q[0]], at = (d, e) => P(0.24, q[0] * d + w[0] * e, q[1] * d + w[1] * e), blade = [at(0.03, -0.03), at(r * 0.25, -0.065), at(r, -0.018), at(r, 0.018), at(0.03, 0.03)]; m.mesh.poly(blade, L); m.mesh.poly([...blade].reverse(), L); }
+}
