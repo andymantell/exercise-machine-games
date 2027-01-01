@@ -62,6 +62,8 @@ const PORTHMELLON = [
   ['cloaked', 837.86, -767.17, -0.47, 4.5, 0x22356f], ['board', 837.39, -769.03, -0.36, 3.0, 0x35b0c4], ['rowdinghy', 826.24, -754.38, 1.11, 4.2, undefined], ['cloaked', 821.63, -752.91, 0.94, 4.6, 0xa52a34], ['board', 819.59, -748.91, 3.02, 3.0, 0xf0efe9],
   ['cloaked', 797.98, -723.45, 0.89, 5.0, 0x1f5fb0], ['cloaked', 792.79, -718.90, 0.79, 4.6, 0x7a3026], ['cloaked', 790.98, -716.73, 0.89, 4.6, 0x2f9a80], ['cloaked', 786.71, -713.40, 0.86, 4.8, 0x1f4fa8], ['cloaked', 784.56, -711.60, 0.89, 4.5, 0x2a62b8],
 ];
+// Small boats laid up on the green above the slip at Old Town, St Mary's (P1115, 2024): each one's stern, as in LAID. Their places are crossed with the older P240 and P536, which have others in the same row.
+const OLD_TOWN_GREEN = [['upturned', 1379.6, -177.9, -0.75, 3.6, 0x8d8672], ['upturned', 1379.9, -175.8, -0.7, 3.4, 0xe4e6e4], ['upturned', 1380.3, -173.6, -0.72, 3.7, 0xf0f1ef], ['cloaked', 1383.0, -172.2, -0.8, 4.3, 0x1c2a56], ['cloaked', 1382.2, -168.6, -0.85, 4.4, 0xa8262c], ['upturned', 1382.0, -165.2, -0.9, 3.4, 0xd9d5c6], ['drawnpunt', 1384.2, -163.9, -0.9, 3.3, 0xe6e2d4]];
 const BLUE = 0x2272b4, ORANGE = 0xee7a3c, RED = 0xd4574e, PALE = 0xf2ece0, RUSTY = 0xa07a62;
 const GEAR = [ // fishing gear behind the boats, solved from the same photograph: name, x, z, which way it points, how far off the ground, its size, its colour
   ['block', 2996.3, -5248.95, 0.12], ['block', 2996.25, -5248.28, 0.16, -0.08], ['block', 2996.05, -5247.58, 0.14, -0.05], ['block', 2997.35, -5247.75, 0.95, -0.12, 1, RUSTY], ['block', 2997.98, -5246.87, 0.95, -0.12, 1, RUSTY],
@@ -164,7 +166,7 @@ export const PLACES = [
   ...GEAR.map(([name, x, z, turn, up = 0, size = 1, tint]) => ({ name, x, z, turn, up, size, tint, long: { baulk: 3.3, canoe: 4.1 }[name] ?? 0 })),
   ...[...KAYAKS, ...BESIDE.map((k) => [...k, 0, 0.6])].map(([tint, x, z, turn, end = 0, pale]) => ({ name: 'kayak', tint, end, pale, turn, long: 3.4, x: x - Math.cos(turn) * Math.cos(end) * 1.7, z: z - Math.sin(turn) * Math.cos(end) * 1.7 })),
   ...TENDERS.map(([x, z, turn]) => ({ name: 'tender', turn, long: 3, pale: 0.35, x: x - Math.cos(turn) * 1.5, z: z - Math.sin(turn) * 1.5 })),
-  ...[...LAID, ...PARKED].map(([name, x, z, turn, long, dye, up, size]) => ({ name, x, z, turn, long, dye, pale: 0.35, ...(name === 'drawnpunt' ? { size: long / 4.25 } : {}), ...(size && { up, size }) })),
+  ...[...LAID, ...PARKED, ...OLD_TOWN_GREEN].map(([name, x, z, turn, long, dye, up, size]) => ({ name, x, z, turn, long, dye, pale: 0.35, ...(name === 'drawnpunt' ? { size: long / 4.25 } : {}), ...(size && { up, size }) })),
   ...BEACHED.map(([name, x, z, turn, long, dye]) => ({ name, turn, long, dye, pale: 0.35, x: x - Math.cos(turn) * long / 2, z: z - Math.sin(turn) * long / 2 })),
   ...PORTHMELLON.map(([name, x, z, turn, long, dye, up = 0]) => ({ name, x, z, turn, long, up, dye, tint: name === 'kayak' ? dye : undefined, pale: 0.35, ...(name === 'drawnpunt' ? { size: long / 4.25 } : name === 'rowdinghy' ? { size: long / 3.2 } : {}) })),
   ...FLYING_BOATS.map(([name, x, z, turn, long, tint]) => ({ name, x, z, turn, long, ...(name === 'inflatable' ? { drab: tint ?? 0xc4c6c4 } : { tint, dye: tint, pale: 0.35 }) })),

@@ -1,14 +1,15 @@
 // Walls, boulders and fences of gardens and yards, along a line of places.
 import { leafy } from '../../app/air.js';
 import { boulderWall } from '../drywall.js';
-import { fitted, noise, oldwall, sheet, LICHENS } from '../hewn.js';
+import { fitted, noise, oldwall, sheet, LICHENS, hewn } from '../hewn.js';
 import { ashlar, block, boulder, chance, timber } from '../kit.js';
 import { oval, sward } from '../thicket.js';
 import { Frame, lin, LOOK } from '../parts.js';
+import { BANK } from '../wallbank.js';
 import { granite, oldBoards, POINTING as JOINTS } from '../recipes.js';
 import { LAYER } from '../textures.js';
 import { between, gloss, of, outward as side, stretch, tint, xz, lineAt } from './basics.js';
-import { uprightBoards as boards, GREY_LOOSE, GREY_RUBBLE, OLD_RUBBLE, post } from './walls.js';
+import { uprightBoards as boards, GREY_LOOSE, GREY_RUBBLE, OLD_RUBBLE, post, laidWall } from './walls.js';
 
 const CUT = [0x918c80, 0x868175, 0x9a9588, 0x8a8578].map((c) => of('concrete', c));
 // A mortared wall along [u, o] points, a row of rough stones laid along its top. foot, top: [height, height] at its ends; capLong: the shortest and longest of the top stones, which stand out by `lip`.
@@ -157,7 +158,7 @@ export function roundBoulder(m, f, u, o, y, [l, w, h], turn, seed, tone) {
   const M = m.mesh, near = m.level > 2, A = near ? 12 : 6, B = near ? 8 : 3, [x, , z] = f.at(u, o, 0), c = Math.cos(turn), k = Math.sin(turn), first = M.vertices;
   const at = (a, b) => { const X = Math.cos(a), Z = Math.sin(a), e = Math.cos(b), q = 1 + 0.07 * Math.sin(a * 2 + seed * 1.7) + 0.05 * Math.sin(a * 3 + b * 2 + seed) + 0.035 * Math.sin(a * 5 - b * 4 + seed * 3), sq = 1 / (Math.abs(X) ** 3 + Math.abs(Z) ** 3) ** (1 / 3), r = Math.max(0, e) ** 0.42 * q * (0.55 + 0.45 * sq), p = (X * r * l) / 2, v = (Z * r * w) / 2; const up = Math.sin(b); return [x + c * p - k * v, y + h * (0.5 + 0.5 * Math.sign(up) * Math.abs(up) ** 0.72 * q), z + k * p + c * v]; };
   for (let j = 0; j <= B; j++) for (let i = 0; i <= A; i++) {
-    const a = ((i % A) / A) * 6.2832, b = -1.5 + (3 * j) / B, p = at(a, b), e = 0.03, s = at(a + e, b), t = at(a, b + e), d = [s[0] - p[0], s[1] - p[1], s[2] - p[2]], g = [t[0] - p[0], t[1] - p[1], t[2] - p[2]]; let n = [g[1] * d[2] - g[2] * d[1], g[2] * d[0] - g[0] * d[2], g[0] * d[1] - g[1] * d[0]]; const L = Math.hypot(...n) || 1; n = n.map((v) => v / L);
+    const a = ((i % A) / A) * 6.2832, b = j === B ? 1.569 : -1.5 + (3 * j) / B, p = at(a, b), e = 0.03, s = at(a + e, b), t = at(a, b + e), d = [s[0] - p[0], s[1] - p[1], s[2] - p[2]], g = [t[0] - p[0], t[1] - p[1], t[2] - p[2]]; let n = [g[1] * d[2] - g[2] * d[1], g[2] * d[0] - g[0] * d[2], g[0] * d[1] - g[1] * d[0]]; const L = Math.hypot(...n) || 1; n = n.map((v) => v / L);
     const shade = (0.5 + 0.55 * Math.min(1, Math.max(0, (p[1] - y) / h) * 1.5)) * (0.94 + 0.12 * Math.sin(p[0] * 9 + p[2] * 7 + seed)); M.position.push(...p); M.normal.push(...n); M.color.push(...tone.map((v) => v * shade)); M.uv.push(p[0] + p[2] * 0.6, p[1] + p[2] * 0.4); M.face.push(0, 0); M.kind.push(LAYER.concrete, 0, 0, 0);
   }
   for (let j = 0; j < B; j++) for (let i = 0; i < A; i++) { const a = first + j * (A + 1) + i, b = a + A + 1; M.index.push(a, b, a + 1, a + 1, b, b + 1); }
@@ -220,11 +221,11 @@ export function pyramidPier(m, f, u, o, w, y0, y1, tip, seed) { const h = w / 2,
 const hexesOf = (...l) => l.map(lin);
 // A wall of field stones laid dry, along [u, o] points: close to, every stone fitted to the next with the dark showing between, and a row of rounder ones along its head.
 const DRY = { tones: hexesOf(0x7f7a70, 0x736e65, 0x8c8679, 0x67635b, 0x857c6c, 0x79746a), look: of('rubble', 0x7b7467), mortar: of('concrete', 0x3c372e), size: [0.19, 0.2], big: 0.07, joint: 0.01, swell: 0.055, round: 0.35, grain: 0.05, vary: 0.34, stain: null, lichen: { color: lin(0xa9ab8d), much: 0.14 } };
-// A dry wall along [u, o] places with rounded stones along its top, seen from both sides. foot: the ground's height so many metres along it; high: how high it stands over that.
-export function cobbleTopWall(m, f, line, { foot, high, wide = 0.5, seed = 1 }) {
+// A dry wall along [u, o] places with rounded stones along its top, seen from both sides. foot: the ground's height so many metres along it; high: how high it stands over that; tones: its stones' colours.
+export function cobbleTopWall(m, f, line, { foot, high, wide = 0.5, seed = 1, tones = DRY.tones }) {
   let gone = 0; line.slice(1).forEach((q, i) => {
     const p = line[i], P = f.at(p[0], p[1], 0), Q = f.at(q[0], q[1], 0), g = new Frame(P[0], P[2], Q[0] - P[0], Q[2] - P[2]), L = Math.hypot(Q[0] - P[0], Q[2] - P[2]), h = wide / 2, a = foot(gone), b = foot(gone + L), t = high - (m.level > 2 ? 0.1 : 0);
-    for (const s of [1, -1]) { const k = s > 0 ? g : g.back(L, 0), [c, d] = s > 0 ? [a, b] : [b, a]; granite(m, k, { u0: -0.01, u1: L + 0.01, o: h - 0.05, y0: Math.min(a, b) - 0.45, top: [[-0.01, c + t], [L + 0.01, d + t]] }, 'packed', { ...DRY, seed: seed + i * 2 + s }); }
+    for (const s of [1, -1]) { const k = s > 0 ? g : g.back(L, 0), [c, d] = s > 0 ? [a, b] : [b, a]; granite(m, k, { u0: -0.01, u1: L + 0.01, o: h - 0.05, y0: Math.min(a, b) - 0.45, top: [[-0.01, c + t], [L + 0.01, d + t]] }, 'packed', { ...DRY, tones, seed: seed + i * 2 + s }); }
     m.flat(g, [[0, -h, a + t], [L, -h, b + t], [L, h, b + t], [0, h, a + t]], [0, 0, 1], of('concrete', 0x746e60)); for (const [u, s, y] of [[0, -1, a], [L, 1, b]]) m.flat(g, [[u, -h, y - 0.45], [u, h, y - 0.45], [u, h, y + t], [u, -h, y + t]], [s, 0, 0], DRY.look);
     for (let u = 0, j = 0; m.level > 2 && u < L - 0.05; j++) { const k = seed + i * 13 + j * 2.3, l = Math.min(0.2 + 0.28 * chance(k), L - u), y = a + ((b - a) * u) / L; boulder(m, g, u + l / 2, 0.04 * (chance(k + 3) - 0.5), y + t + 0.03, [l * 1.04, wide * 0.98, 0.2 + 0.09 * chance(k + 5)], 0.1 * (chance(k + 4) - 0.5), k + 9, { tones: DRY.tones, sides: [11, 6], square: 0.55, rough: 0.07, lichen: DRY.lichen }); u += l; } gone += L;
   });
@@ -501,4 +502,66 @@ export function boulderCope(m, f, line, { wide = 0.5, tones = [0x9c8f80, 0x8a7d6
   if (m.level < 2) return; const k = m.level > 2 ? 1 : 1.5; let n = 0;
   for (let i = 1; i < line.length; i++) { const [a, p, , h] = line[i - 1], [b, q, , e] = line[i], L = Math.hypot(b - a, q - p), turn = Math.atan2(q - p, b - a), nu = (q - p) / L, no = -(b - a) / L;
     for (let d = 0; d < L - 0.1; n++) { const c = (v) => chance(seed + n * 3.7 + v), up = c(1) < upright, l = (up ? 0.24 + 0.14 * c(2) : long[0] + (long[1] - long[0]) * c(2)) * k, tall = up ? 0.42 + 0.2 * c(3) : 0.2 + 0.2 * c(3), t = Math.min(1, (d + l / 2) / L); boulder(m, f, a + (b - a) * t + nu * wide * 0.5, p + (q - p) * t + no * wide * 0.5, h + (e - h) * t + tall * 0.34, [l * 1.1, wide * (0.85 + 0.35 * c(4)), tall], turn + 0.35 * (c(5) - 0.5), seed + n, { tones, sides: [9, 6], square: 0.45, rough: 0.1, cut: 5 }); d += l * 0.97; } }
+}
+
+// Short square posts with one slack rope looped from head to head, along a garden path (Island Fish). line: [u, o, y] of each post's foot; high: a post's height; sag: how far the rope hangs in the middle.
+export function ropePosts(m, f, line, { high = 0.5, sag = 0.16, hex = 0x8b7a66, rope = of('render', 0xb9a980) } = {}) {
+  if (m.level < 2) return; const k = m.level > 2 ? 9 : 4; line.forEach(([u, o, y], i) => { m.box(f, u - 0.045, u + 0.045, o - 0.045, o + 0.045, y - 0.25, y + high, timber(f, hex, 'y', i), { back: true }); if (!i) return; const [a, b, c] = line[i - 1], at = (t) => f.at(a + (u - a) * t, b + (o - b) * t, c + (y - c) * t + high - 0.07 - sag * 4 * t * (1 - t)); for (let j = 0; j < k; j++) m.mesh.bar(at(j / k), at((j + 1) / k), 0.011, rope, 5); });
+}
+
+const GALVANISED_STRAP = gloss(0xc3c7c8, 'grey');
+// A tall close-boarded door in a yard wall, hung on two galvanised tee hinges, with a sliding bolt at its other side (P515). a, b: from where to where along u; hinge: -1 on the left, 1 on the right; straps: how high its hinges are, as shares of it.
+export function strapGate(m, f, a, b, o, y0, y1, paint, { hinge = -1, boards = 7, straps = [0.14, 0.86], long = 0.62, bolt = 0.66, metal = GALVANISED_STRAP, seed = 1 } = {}) {
+  if (m.level < 2) { m.box(f, a, b, o - 0.03, o + 0.03, y0, y1, paint, { back: true }); return; } const w = (b - a) / boards, near = m.level > 2;
+  m.box(f, a, b, o - 0.03, o + 0.004, y0, y1 - 0.01, paint, { back: true }); for (let i = 0; i < boards; i++) block(m, f, a + i * w + 0.0025, a + (i + 1) * w - 0.0025, o, o + 0.028, y0, y1 + 0.004 * chance(i + seed), { ...paint, color: paint.color.map((v) => v * (0.94 + 0.12 * chance(i * 2.7 + seed))) }, { c: 0.004 }); if (!near) return;
+  const e = hinge < 0 ? a : b, s = -hinge, l = (b - a) * long, F = o + 0.033, L = (pts) => m.flat(f, pts.map(([u, y]) => [e + s * u, F, y]), [0, 1, 0], metal); for (const k of straps) { const y = y0 + (y1 - y0) * k; L([[0.06, y - 0.032], [l * 0.6, y - 0.012], [l * 0.6, y + 0.012], [0.06, y + 0.032]]); L([[0, y - 0.075], [0.055, y - 0.075], [0.055, y + 0.075], [0, y + 0.075]]); m.mesh.bar(f.at(e + s * 0.058, F, y - 0.055), f.at(e + s * 0.058, F, y + 0.055), 0.009, metal, 8); for (const u of [0.11, 0.24, 0.38]) if (u < l * 0.6) m.mesh.bar(f.at(e + s * u, F, y), f.at(e + s * u, F + 0.005, y), 0.007, paint, 6); }
+  const y = y0 + (y1 - y0) * bolt, q = hinge < 0 ? b : a; L([[Math.abs(q - e) - 0.2, y - 0.02], [Math.abs(q - e) - 0.02, y - 0.02], [Math.abs(q - e) - 0.02, y + 0.02], [Math.abs(q - e) - 0.2, y + 0.02]]); m.mesh.bar(f.at(q + hinge * 0.22, F + 0.012, y), f.at(q - hinge * 0.02, F + 0.012, y), 0.008, metal, 8); m.mesh.bar(f.at(q + hinge * 0.12, F + 0.012, y), f.at(q + hinge * 0.12, F + 0.02, y - 0.05), 0.006, metal, 6);
+}
+
+// A line of [x, z, y] places measured along itself: how long it is, the place so far along it, and a frame there turned the way it runs.
+const along = (E) => { const D = [0]; for (let i = 1; i < E.length; i++) D.push(D[i - 1] + Math.hypot(E[i][0] - E[i - 1][0], E[i][1] - E[i - 1][1])); const all = D.at(-1), spot = (d) => { let i = 1; while (i < E.length - 1 && d > D[i]) i++; const t = (d - D[i - 1]) / (D[i] - D[i - 1]); return E[i].map((v, j) => E[i - 1][j] + (v - E[i - 1][j]) * t); }; return { all, spot, turned: (c) => { const w = Math.max(0.01, Math.min(0.14, c, all - c)), A = spot(c - w), B = spot(c + w); return new Frame((A[0] + B[0]) / 2, (A[1] + B[1]) / 2, B[0] - A[0], B[1] - A[1]); } }; };
+
+// A garden wall of field stones in broad pointing that follows its line round a corner, both faces built, its top of flat stones bedded level in mortar (P515). line: [u, o, top] places; face: the masonry of its sides, as `laidWall` has it; caps: colours (hex) of the stones on top; bed: the mortar they lie in; ends: whether its first and its last end are seen.
+export function beddedWall(m, f, line, { foot, wide = 0.44, face, caps = [0x9a9080, 0x867c6d, 0xa89c89, 0x776e62, 0x8f8069], bed = of('concrete', 0xb9a98a), ends = [true, true], seed = 1 }) {
+  const P = line.map(([u, o]) => xz(f, u, o)), h = wide / 2, n = line.length - 1, dir = (i) => Math.atan2(P[i + 1][1] - P[i][1], P[i + 1][0] - P[i][0]), more = (i) => (i <= 0 || i >= n ? 0 : Math.abs(Math.tan(Math.atan2(Math.sin(dir(i) - dir(i - 1)), Math.cos(dir(i) - dir(i - 1))) / 2)) * h), near = m.level > 2 && !!face.hewn;
+  if (near) for (const s of [1, -1]) { // close to, its stones are laid along each face as a whole, each turned the way the wall runs where it lies, so that they go round a corner
+    const E = P.map((p, i) => { const a = dir(Math.max(0, i - 1)), b = dir(Math.min(n - 1, i)), t = Math.atan2(Math.sin(b - a), Math.cos(b - a)) / 2, k = h / Math.cos(t); return [p[0] - Math.sin(a + t) * k * s, p[1] + Math.cos(a + t) * k * s, line[i][2]]; }); if (s < 0) E.reverse();
+    const { all, spot, turned } = along(E), { tones, mortar, lay, pale = 0.2, cell, moss, out, grow = 0.01, rough, ...how } = face.hewn, top = (u) => spot(u)[2];
+    (lay ?? fitted)({ u0: 0, u1: all, y0: foot, top }, { ...how, seed: seed + s }).forEach((r, j) => { const us = r.map((v) => v[0]), c = (Math.min(...us) + Math.max(...us)) / 2, q = turned(c); hewn(m, q, r.map(([u, y]) => [u - c, y]), { color: tones[Math.floor(chance(seed + j * 2.7 + s) * tones.length)] }, { seed: seed + j * 1.13 + s * 50, pale: pale * 2 * chance(j * 4.3 + seed), moss, cell, grow, ...(out && { out }), ...(rough && { rough }), cap: (u) => top(c + u) - 0.01 }); });
+  }
+  for (let i = 0; i < n; i++) {
+    const [p, q] = [P[i], P[i + 1]], l = Math.hypot(q[0] - p[0], q[1] - p[1]), g = new Frame(...p, q[0] - p[0], q[1] - p[1]), a = -more(i), b = l + more(i + 1), y = (u) => line[i][2] + ((line[i + 1][2] - line[i][2]) * Math.min(1, Math.max(0, u / l))), k = m.level > 2 ? 0.03 : 0;
+    for (const s of [1, -1]) laidWall(m, s > 0 ? g : g.back(0, 0), { u0: s > 0 ? a : -b, u1: s > 0 ? b : -a, o: h - (near ? 0.006 : 0), y0: foot, top: s > 0 ? [[a, y(a)], [b, y(b)]] : [[-b, y(b)], [-a, y(a)]] }, near ? { look: face.hewn.mortar } : face, 1, seed + i * 3 + s);
+    m.flat(g, [[a, -h - k, y(a)], [b, -h - k, y(b)], [b, h + k, y(b)], [a, h + k, y(a)]], [0, 0, 1], bed); for (const [e, u, s] of [[ends[0] && !i, a, -1], [ends[1] && i === n - 1, b, 1]]) if (e) { const { g: c, s: w } = side(g, u, s); laidWall(m, c, { u0: -h, u1: h, y0: foot, top: [[-h, y(u)], [h, y(u)]] }, face, w, seed + 40 + s); }
+  }
+  if (m.level < 3) return; const { all, spot, turned } = along(P.map((p, i) => [...p, line[i][2]])); for (const [j, r] of fitted({ u0: 0, u1: all, y0: -h - 0.035, top: () => h + 0.035 }, { size: [0.3, 0.2], big: 0.2, small: 0.35, joint: 0.035, seed }).map((r) => r.map(([u, o]) => [u, Math.min(o, h + 0.035)])).entries()) { // each stone of the top by its outline, a finger's breadth proud of its bed and worn round at the edge
+    const t = tint(of('concrete', caps[Math.floor(chance(seed + j * 1.7) * caps.length)]), j + seed, 0.16), c = r.reduce((v, z) => [v[0] + z[0] / r.length, v[1] + z[1] / r.length], [0, 0]), g = turned(c[0]), up = 0.014 + 0.03 * chance(j * 2.3 + seed), at = (z, e, d) => [(z[0] - c[0]) * e, -c[1] - (z[1] - c[1]) * e, spot(c[0])[2] + d]; m.flat(g, r.map((z) => at(z, 0.86, up)), [0, 0, 1], t); r.forEach((z, v) => { const w = r[(v + 1) % r.length]; m.flat(g, [at(z, 1, -0.012), at(w, 1, -0.012), at(w, 0.86, up), at(z, 0.86, up)], [(z[0] + w[0]) / 2 - c[0], c[1] - (z[1] + w[1]) / 2, 0.12], t); });
+  }
+}
+
+const POST_STONE = [0x8d887b, 0x9b9687, 0x837d70].map(lin), POST_WHITE = [0xc6c6b8, 0xb4b5a6, 0xd2d1c4].map(lin), POST_BLACK = [0x3a392f, 0x47453a, 0x2f2f28].map(lin);
+// A round granite post with a rounded head, as they stand in a row along a kerb (P699, P1120): grey stone blotched over with white and black lichen. u, o: its middle; y0, y1: the ground and its top; r: half its width at the head, a little more at the foot;
+// pale, dark: how much of it each lichen covers, 0 to 1.
+export function lichenPost(m, f, u, o, y0, y1, { r = 0.15, pale = 0.3, dark = 0.35, seed = 1 } = {}) {
+  const near = m.level > 2, n = near ? 20 : m.level > 1 ? 9 : 5, H = y1 - y0 + 0.2, [x, , z] = f.at(u, o, 0), lean = [0.03 * (chance(seed * 3.1) - 0.5), 0.03 * (chance(seed * 4.7) - 0.5)], line = [[0, r * 1.14], [0.25 * H, r * 1.1], [0.5 * H, r * 1.05], [0.75 * H, r], [H - r * 0.62, r * 0.98], [H - r * 0.3, r * 0.84], [H - r * 0.1, r * 0.55], [H, 0.001]];
+  const R = (h) => { for (let i = 1; i < line.length; i++) if (h <= line[i][0] + 1e-6) { const [a, p] = line[i - 1], [b, q] = line[i]; return p + ((q - p) * (h - a)) / (b - a); } return 0.001; }, at = (t, h, out = 0) => { const q = R(h) * (1 + 0.035 * Math.sin(t * 2 + seed * 2 + h * 3) + 0.02 * Math.sin(t * 5 + h * 9 + seed)) + out; return [x + Math.cos(t) * q + lean[0] * h, y0 - 0.2 + h, z + Math.sin(t) * q + lean[1] * h]; };
+  const N = (t, h) => { const up = (R(h - 0.02) - R(h + 0.02)) / 0.04, k = Math.hypot(1, up); return [Math.cos(t) / k, up / k, Math.sin(t) / k]; }, hs = near ? [0, 0.15, 0.3, 0.45, 0.6, 0.75].map((k) => k * (H - r * 0.62)).concat(line.slice(4).map((p) => p[0])) : line.map((p) => p[0]), stone = (i, j) => (near ? POST_STONE[0].map((v) => v * (0.9 + 0.25 * chance(i * 3.7 + j * 1.3 + seed))) : POST_STONE[1].map((v) => v * (0.72 + 0.45 * chance(i * 2.1 + j * 5.3 + seed))));
+  for (let j = 1; j < hs.length; j++) for (let i = 0; i < n; i++) { const t0 = (i / n) * 6.28319, t1 = ((i + 1) / n) * 6.28319, h0 = hs[j - 1], h1 = hs[j], P = [[t0, h0], [t0, h1], [t1, h1], [t1, h0]]; m.mesh.patch(P.map(([t, h]) => at(t, h)), P.map(([t, h]) => N(t, h)), [stone(i, j - 1), stone(i, j), stone((i + 1) % n, j), stone((i + 1) % n, j - 1)], P.map(([t, h]) => [t * r, h]), [0, 1, 2, 0, 2, 3], LAYER.concrete); }
+  // the lichens, thin uneven crusts over the stone, black first and the white over it
+  if (near) for (const [much, looks, k] of [[dark, POST_BLACK, 0], [pale, POST_WHITE, 50]]) for (let i = 0, all = Math.round(much * 260); i < all; i++) {
+    const c = (w) => chance(i * 1.7 + w * 5.3 + seed * 9.3 + k), d = 0.012 + 0.055 * c(1) ** 2.2, t = c(2) * 6.2832, h = 0.12 + (H - r * 0.5 - 0.12) * c(3), look = looks[Math.floor(c(4) * 3)], ring = Array.from({ length: 9 }, (_, v) => { const a = v * 0.698, q = d * (0.55 + 0.75 * c(6 + v)); return [t + (Math.cos(a) * q) / r, Math.min(H - 0.03, h + Math.sin(a) * q * 1.15)]; }), lift = 0.005 + (k + i) * 1.5e-5;
+    m.mesh.patch([[t, h], ...ring].map(([a, b]) => at(a, b, lift)), [[t, h], ...ring].map(([a, b]) => N(a, b)), Array.from({ length: 10 }, () => look), [[t, h], ...ring].map(([a, b]) => [a * r, b]), ring.flatMap((_, v) => [0, ((v + 1) % 9) + 1, v + 1]), LAYER.concrete);
+  }
+}
+
+// Ivy and rough turf standing out of the top of a wall of public/scenery/walls.json that is grown over (its kind 2; P44, P1535), leaf by leaf, close to only. line: [x, z, top, width] posts of that wall, its face on the right of the way it runs;
+// thick: leaves a square metre; looks: their colours.
+export function wallGrowth(m, line, { thick = 130, looks = [0x66782c, 0x55702a, 0x7c7a3c, 0x47601f, 0x8a7a48, 0x5d6a2e], seed = 1 } = {}) {
+  if (m.level < 3) return; const L = looks.map((h) => of('render', h)), up = (t) => { for (let i = 1; i < BANK.length; i++) if (t <= BANK[i][0]) { const [a, p] = BANK[i - 1], [b, q] = BANK[i]; return p + ((q - p) * (t - a)) / (b - a); } return BANK.at(-1)[1]; };
+  for (let k = 1; k < line.length; k++) { const [x, z, y, wide] = line[k - 1], [X, Z, Y] = line[k], l = Math.hypot(X - x, Z - z), n = [-(Z - z) / l, (X - x) / l]; for (let i = 0, all = Math.round(l * wide * 1.35 * thick); i < all; i++) {
+    const q = (v) => chance(i * 1.37 + v * 19.1 + k * 7.3 + seed), t = q(1), s = -0.02 + 1.36 * q(2) ** 1.15, a = q(3) * 6.283, o = wide * (0.5 - s), p = [x + (X - x) * t + n[0] * o, y + (Y - y) * t + up(Math.max(0.02, s)) + 0.005, z + (Z - z) * t + n[1] * o], c = Math.cos(a), d = Math.sin(a), g = 0.65 + 0.5 * q(6), patch = Math.sin((x + (X - x) * t) * 1.9 + o * 2.3) * Math.sin((z + (Z - z) * t) * 1.3 - o) + 0.5 * q(8), color = L[Math.floor(q(7) * L.length)], at = (along, high, lean) => [p[0] + c * along - d * lean, p[1] + high, p[2] + d * along + c * lean];
+    // turf in some places, a bent blade each; ivy in others, one leaf lying out at a slant
+    if (patch > 0.1) { const h = 0.08 + 0.13 * q(4), w = 0.009 + 0.006 * q(5); m.mesh.blade([at(-w, 0, 0), at(w, 0, 0), at(0, h, h * 0.5)], [-d * 0.3, 1, c * 0.3], color, [g * 0.6, g * 0.6, g * 1.2]); }
+    else { const h = 0.05 + 0.035 * q(4), w = 0.02 + 0.016 * q(5), r = 0.02 + 0.05 * q(9); m.mesh.blade([at(0, r, 0), at(w, r + h * 0.25, h * 0.45), at(0, r + h * 0.35, h), at(-w, r + h * 0.25, h * 0.45)], [d * 0.3, 1, -c * 0.3], color, [g * 0.6, g * 0.95, g * 1.15, g * 0.95]); }
+  } }
 }
