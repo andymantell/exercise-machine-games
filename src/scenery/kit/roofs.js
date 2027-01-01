@@ -3,7 +3,7 @@ import { block, chance, gutter, rolltiles } from '../kit.js';
 import { lin } from '../parts.js';
 import { lichen, slated } from '../recipes.js';
 import { LAYER } from '../textures.js';
-import { gloss, of } from './basics.js';
+import { between, gloss, of } from './basics.js';
 
 const BLACK = gloss(0x24262a, 'black');
 const SOFFIT = of('boards', 0x35332f);
@@ -18,6 +18,7 @@ export function slateSlope(m, f, { top, foot, left, right, knees = [], gold, kin
 }
 
 const CREST = of('concrete', 0x82644a);
+const LEADEN = of('render', 0x74787a);
 // Tiles along a ridge or a hip, between two places.
 export const crest = (m, f, a, b, look = CREST, r = 0.1) => { if (m.level > 1) m.mesh.bar(f.at(...a), f.at(...b), r, look, m.level > 2 ? 8 : 4); };
 
@@ -85,4 +86,20 @@ export function lappedTiles(m, f, P, { out, down, u0: a, u1: b, courses: n, hex 
   const TILE = { ...of('concrete', hex), whole: true }, GAP = of('concrete', edge);
   if (m.level < 2) { m.flat(f, [P(a, 0, 0), P(b, 0, 0), P(b, 1, 0), P(a, 1, 0)], out, TILE); return; }
   for (let i = 0; i < n; i++) { const k0 = i / n, k1 = (i + 1) / n, near = m.level > 2, N = near ? Math.round((b - a) / 0.33) : 1, t = 0.03, h0 = 0.008, h1 = 0.038; for (let j = 0; j < N; j++) { const l = a + ((b - a) * j) / N, r = a + ((b - a) * (j + 1)) / N, s = near ? 0.93 + 0.13 * chance(i * 7.7 + j * 3.1 + a) : 1, old = near && (k0 < 0.12 || l < a + 0.8) && chance(i * 3.3 + j * 9.7) < 0.55, look = old ? of('concrete', [0xa88a4c, 0xb0803c, 0x94855e][(i + j) % 3]) : { ...TILE, color: TILE.color.map((v) => v * s) }, d = near ? 0.006 * (chance(i * 5.1 + j * 1.9) - 0.5) : 0; m.flat(f, [P(l + 0.002, k0, h0), P(r - 0.002, k0, h0), P(r - 0.002, k1, h1 + d), P(l + 0.002, k1, h1 + d)], out, { ...look, whole: true }); } m.flat(f, [P(a, k1, h1 - 0.004), P(b, k1, h1 - 0.004), P(b, k1, h1 - t - 0.012), P(a, k1, h1 - t - 0.012)], down, GAP); }
+}
+
+// A hipped roof that runs up to one point over any ring of corners: each side a slope of slates, a cement or tiled line down every hip. corners: [x, z], each side's left end first as seen from outside (so the ring runs against the clock on the map); tip: [x, z, y]; over: how far its eaves stand out. The rest as `slateSlope`.
+export function tentRoof(m, corners, [X, Z, Y], eave, { over = 0.15, hip = CREST, thick = 0.07, ...more } = {}) {
+  corners.forEach((a, i) => {
+    const b = corners[(i + 1) % corners.length], { f, long } = between(a, b), u = (X - a[0]) * f.t[0] + (Z - a[1]) * f.t[1], o = (X - a[0]) * f.n[0] + (Z - a[1]) * f.n[1], k = (-o + over) / -o, low = Y - (Y - eave) * k, run = Math.hypot(-o + over, Y - low);
+    slateSlope(m, f, { top: [o, Y], foot: [over, low], left: (v) => u * (1 - (v / run) * k), right: (v) => u + (long - u) * (v / run) * k, seed: 1 + i * 7, ...more });
+    if (hip) crest(m, f, [u, o, Y + 0.02], [u * (1 - k), over, low + 0.03], hip, thick);
+  });
+}
+// A small dormer with a white front and a round-backed head of sheet lead, standing on a slope: f looks out of it, its front at o from u0 to u1, glass from y0 to y1, and it runs back `into` the roof. rise: how round its head is; cheeks: its sides.
+export function leadDormer(m, f, o, { u0, u1, y0, y1, into = 1.6, rise = 0.14, style = 2, cheeks = LEADEN, look = gloss(0xe9e8e3), cover = LEADEN, ...more }) {
+  const w = 0.09, a = u0 - w, b = u1 + w, n = m.level > 2 ? 8 : m.level > 1 ? 4 : 2, line = Array.from({ length: n + 1 }, (_, i) => [a - 0.05 + ((b - a + 0.1) * i) / n, y1 + 0.1 + rise * Math.sin((i / n) * Math.PI)]);
+  m.wall(f, { u0: a, u1: b, o, y0: y0 - 0.14, top: [[a, y1 + 0.1], [b, y1 + 0.1]], look, holes: [{ u0, u1, y0, y1, style, deep: 0.05, sill: false, ...more }] });
+  m.flat(f, line.map(([u, y]) => [u, o + 0.05, y]), [0, 1, 0], look); for (const [u, s] of [[a, -1], [b, 1]]) m.flat(f, [[u, o, y0 - 0.5], [u, o, y1 + 0.1], [u, o - into, y1 + 0.1], [u, o - into, y0 - 0.5]], [s, 0, 0], cheeks);
+  for (let i = 1; i <= n; i++) { const [p, y] = line[i - 1], [q, z] = line[i]; m.flat(f, [[p, o + 0.08, y + 0.02], [q, o + 0.08, z + 0.02], [q, o - into, z + 0.02], [p, o - into, y + 0.02]], [0, 0, 1], cover); if (m.level > 1) m.flat(f, [[p, o + 0.08, y - 0.03], [q, o + 0.08, z - 0.03], [q, o + 0.08, z + 0.02], [p, o + 0.08, y + 0.02]], [0, 1, 0], cover); }
 }

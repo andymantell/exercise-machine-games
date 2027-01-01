@@ -44,7 +44,7 @@ Made one at a time. Positions, plans and heights are off the LiDAR and OpenStree
 | Round Island | 1887, light 55 m above high water | |
 | St Agnes | first lit 1680 | top 48.8 m above sea by LiDAR |
 | Peninnis | 1911, 14 m, light 36 m above high water | |
-| Star Castle | 1593 | plan off the LiDAR |
+| Star Castle | 1593 | plan off five photographs solved together and the LiDAR (`src/scenery/made/starcastle.js`); its west side and the ditch are judged |
 | Cromwell's Castle | 1651 to 1652 | platform and tower off the LiDAR |
 | Old Blockhouse, Tresco | 1548 to 1552; platform 2.1 m high, sides, doorway 1.4 by 1.8 m, seven steps and the later room of 3.5 by 2.6 m (Historic England, list entry 1013662) | placed and its broken wall tops measured on the LiDAR, checked on an aerial photograph of 26 September 2018. How dark the stone is, and the chimney's size, are by eye |
 | Telegraph Tower and Buzza Tower 1803, Smith Monument 1872 | listing texts | |

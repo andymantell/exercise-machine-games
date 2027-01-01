@@ -104,3 +104,23 @@ export function forkedTrunk(m, [x, z], y0, fork, heads, { r = 0.21, look = PALM_
   if (m.level < 1) return; const n = m.level > 2 ? 10 : m.level > 1 ? 6 : 3, bar = (a, b, w) => m.mesh.bar(a, b, w, look, n); bar([x, y0, z], [x, y0 + 0.7, z], r * 1.28); bar([x, y0 + 0.6, z], [x, fork, z], r);
   for (const [t, d, y] of heads) { const at = (k, h) => [x + Math.cos(t) * d * k, h, z + Math.sin(t) * d * k], q = at(0.58, fork + (y - fork) * 0.45); bar([x, fork - 0.05, z], q, r * 0.52); bar(q, at(1, y), r * 0.4); }
 }
+
+const IVY_COAT = [0x31471b, 0x3c5423, 0x2a3e18, 0x466028, 0x516630, 0x364b22].map((h) => of('render', h));
+const IVY_DEEP = of('render', 0x2b3d1b);
+const IVY_BROAD = of('render', 0x3a5023);
+// Ivy grown over the face of a wall, hung in lumps, leaf by leaf close to. Any frame, a leaning one too. spread: (u, y) => how thick it is there, nothing at 0 and a full coat from 1; deep: how far the thickest stands off the wall.
+export function ivyCoat(m, f, { u0, u1, y0, y1, o = 0, spread, deep = 0.22, leaves = 190, size = 0.125, looks = IVY_COAT, seed = 1 }) {
+  const near = m.level > 2, fine = m.level > 1;
+  const lump = (u, y) => 0.55 + 0.45 * Math.sin(u * 2.1 + seed) * Math.sin(y * 1.7 + seed * 1.9), out = (u, y) => o + 0.03 + deep * Math.min(1, spread(u, y)) * lump(u, y);
+  // The shade behind the leaves, and from further off all there is of it: strips, each from the lowest to the highest that it grows at that place.
+  const n = Math.max(2, Math.round((u1 - u0) / (near ? 0.14 : fine ? 0.4 : m.level < 1 ? 2 : 0.8))), broad = near ? IVY_DEEP : IVY_BROAD, ends = Array.from({ length: n + 1 }, (_, i) => { const u = u0 + ((u1 - u0) * i) / n, on = Array.from({ length: 33 }, (_, k) => y0 + ((y1 - y0) * k) / 32).filter((y) => spread(u, y) > (near ? 0.95 : 0.4)); return on.length ? [u, on[0], on.at(-1)] : null; });
+  for (let i = 1; i <= n; i++) {
+    const [a, b] = [ends[i - 1], ends[i]], w = (u1 - u0) / n; if (!a && !b) continue; const p = a ?? [b[0] - w / 2, (b[1] + b[2]) / 2, (b[1] + b[2]) / 2], r = b ?? [a[0] + w / 2, (a[1] + a[2]) / 2, (a[1] + a[2]) / 2], at = (u, y) => [u, o + 0.03 + deep * (near ? 0.15 : 0.5), y];
+    const ring = [at(p[0], p[1]), at(r[0], r[1]), at(r[0], r[2]), at(p[0], p[2])].filter((v, k, l) => { const e = l[(k + 1) % 4]; return Math.hypot(v[0] - e[0], v[2] - e[2]) > 0.01; }); if (ring.length > 2) m.flat(f, ring, [0, 1, 0], { ...broad, color: broad.color.map((v) => v * (near ? 1 : 0.9 + 0.2 * chance(seed + i * 3.1))) });
+  }
+  if (!fine) return; const many = (u1 - u0) * (y1 - y0) * (near ? leaves : leaves / 14), s0 = near ? size : size * 3;
+  for (let i = 0; i < many; i++) {
+    const s = seed * 131 + i, u = u0 + (u1 - u0) * chance(s * 1.17), y = y0 + (y1 - y0) * chance(s * 2.31), k = spread(u, y); if (k < 0.15 + 0.85 * chance(s * 3.3)) continue;
+    oval(m, f, [u, out(u, y) + 0.05 * chance(s * 5.1), y], [0.7 * (chance(s * 4.7) - 0.5), 1, 0.15 + 0.5 * chance(s * 6.3)], s0 * (0.7 + 0.7 * chance(s * 6.1)), looks[Math.floor(chance(s * 7.7) * looks.length)], 0.55 + 0.35 * lump(u, y) + 0.3 * chance(s * 8.9), s, false, true);
+  }
+}
