@@ -1,4 +1,5 @@
 // Railings and steps.
+import { PAINTS } from '../kit.js';
 import { of } from './basics.js';
 
 // Plain iron railings on a kerb: round bars through a flat rail, each with a small pointed head (P1389). At the middle level fewer bars and two rails.
@@ -20,4 +21,12 @@ export function timberSteps(m, f, [a, b], [o0, y0], [o1, y1], { n = m.level > 1 
     m.flat(f, [[g - 0.03, o0, y0 + 0.24], [g + 0.03, o0, y0 + 0.24], [g + 0.03, o1, y1 + 0.24], [g - 0.03, o1, y1 + 0.24]], [0, 0.4, 1], rail);
     if (m.level < 2) continue; m.mesh.bar(f.at(g, o0, y0 + 0.95), f.at(g, o1, y1 + 0.95), 0.035, rail, 6); for (const k of [0, n / 2, n]) { const [o, y] = at(k); m.box(f, g - 0.045, g + 0.045, o - 0.045, o + 0.045, y - 0.4, y + 1.0, rail, { back: true }); }
   }
+}
+
+// A rail of tube in clamps along a line of [u, o, y] from post to post: two rails, feet bolted down. high: of the top rail
+export function tubeRail(m, f, posts, { high = 1.05, r = 0.026, mid = 0.52, look = PAINTS.black } = {}) {
+  if (m.level < 1) { for (let i = 0; i < posts.length - 1; i += 3) { const a = posts[i], b = posts[Math.min(posts.length - 1, i + 3)], P = ([u, o, y], h) => [u, o, y + h]; for (const s of [1, -1]) for (const h of [high, high * mid]) m.flat(f, [P(a, h - 0.15), P(b, h - 0.15), P(b, h + 0.15), P(a, h + 0.15)], [(a[1] - b[1]) * s, (b[0] - a[0]) * s, 0], { ...look, color: look.color.map((v) => v * 0.45 + 0.17) }); } return; } // from afar two bands, as pale as thin rails look against what is behind them
+  const near = m.level > 2, n = near ? 9 : 4, R = m.level < 2 ? 0.072 : r, P = ([u, o, y], h) => f.at(u, o, y + h);
+  posts.forEach((p, i) => { m.mesh.bar(P(p, -0.1), P(p, high), R, look, n); if (near) { m.mesh.bar(P(p, 0), P(p, 0.09), r * 1.5, look, 9); for (const h of [high, high * mid]) m.mesh.bar(P(p, h - 0.045), P(p, h + 0.04), r * 1.4, look, 9); }
+    if (i) for (const h of [high, high * mid]) { m.mesh.bar(P(posts[i - 1], h), P(p, h), R, look, n); if (near) for (const [a, b] of [[posts[i - 1], p], [p, posts[i - 1]]]) { const k = 0.06 / Math.hypot(a[0] - b[0], a[1] - b[1]), q = a.map((v, j) => v + (b[j] - v) * k); m.mesh.bar(P(a, h), P(q, h), r * 1.35, look, 9); } } });
 }

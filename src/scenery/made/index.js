@@ -113,6 +113,7 @@ import { SUNNYSIDE } from './sunnyside.js';
 
 // A line each, so that two branches adding a place do not clash (.gitattributes).
 import { GIG_SHED } from './gigshed.js';
+import { QUAY_HUT } from './quayhut.js';
 export const MADE = {
   233546431: karma,
   ...TOWN_BEACH,
@@ -227,4 +228,5 @@ export const MADE = {
   ...LOWER_GANILLY,
   ...PORTHMELLON_LANE,
   ...GIG_SHED,
+  ...QUAY_HUT,
 };

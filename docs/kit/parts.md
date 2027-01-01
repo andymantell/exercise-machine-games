@@ -14,6 +14,7 @@ What there is and what it is for. Every setting with what it is when left out: [
 | `yardwalls.js` | garden walls, dry walls, boulders, pickets |
 | `metal.js`, `ground.js`, `fittings.js` | railings and steps; flags and brick; aerials, lamps, name slates, meters |
 | `furniture.js`, `planting.js` | chairs, tables, parasols, barbecues; the plants of a place |
+| `quayside.js` | pallets, lobster pots, steel tanks |
 | `lettering.js` | the words on signs |
 
 Below are the parts of `kit.js`, which windows, doors, chimneys and gutters go through by themselves at level 3, and a few more.
@@ -50,6 +51,14 @@ Below are the parts of `kit.js`, which windows, doors, chimneys and gutters go t
 | `corrugated` | a sheet of corrugated iron or board over a slope from (`o0`, `y0`) to (`o1`, `y1`) (P714) |
 | `packed` | a wall of rough granite, every stone its own shape, fitted close with thin pointing: `size`, `big`, `joint`, `swell`, `round`, `tones`, `stain`, `lichen`, `grain`; `skip` for lintels standing out of it. Use it in place of `ashlar` where the stones are not squared (P980, P983). `grain` 0.04 for a wall people stand before, 0.1 for one they don't: a gable at 0.04 is some 60,000 triangles |
 | `boulder` | a field stone worn round, smooth close to: gateways and garden walls (P980) |
+| `lappedBoards` | upright boards, every other one laid over its neighbours' edges, each its own grey (the quay hut on Church Quay, Bryher) |
+| `tubeRail` | a rail of black tube with a mid rail, its posts given as places; two pale bands from afar |
+| `buoyBox` | the red housing of a lifebuoy, on a wall |
+| `castPanels` | the cast concrete wall of a quay in panels, with open joints and a green tide line |
+| `proppedLight` | a small roof light standing open on its stay |
+| `pallets`, `creels`, `steelTank` | what stands in a working yard: pallets and lobster pots in stacks, a galvanised tank |
+| `seedHead`, `climber` | agapanthus gone to seed; shoots of bramble up a wall |
+| `sward` in `thicket.js` | long grass blade by blade over a ring; `fine: true` beside a photograph's camera |
 
 Which light is ajar, which door colour or pot: by the place, so it is always the same one. **These are guesses** where nobody has said: give `paint`, `door` and `pot` when a photograph shows them.
 

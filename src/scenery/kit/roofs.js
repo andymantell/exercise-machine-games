@@ -79,3 +79,12 @@ export function tileSlope(m, f, { left, right, top: [o0, y0], foot: [o1, y1], ki
 
 // Slates with the grey-green and orange lichen the sea wind brings, as a cover for `roof`: their colour, the lichen's, how much of it.
 export const lichenSlate = (hex, patch, much) => { const a = lin(hex), b = lin(patch), at = ([x, , z]) => { const s = Math.max(0, Math.sin(x * 1.7 + z * 0.8) * Math.sin(z * 2.2 - x * 0.5) - 0.3) * much; return a.map((v, i) => v + (b[i] - v) * s); }; return { layer: LAYER.slate, color: a, stain: at }; };
+
+// A skylight's kerb and glass on the slope, and its ribbed metal cover propped up off it, hinged at the top. The slope runs from its eave at o, y to its ridge at `mid`, `ridge`; a, b: from and to, up it from the eave; lift: how far its foot is propped
+export function proppedLight(m, f, { mid, ridge: top, o, y }, u0, u1, a, b, lift = 0.15, lid = gloss(0xa3adb2, 'grey', 120), kerb = gloss(0x9aa0a3, 'grey', 150)) {
+  if (m.level < 2) return;
+  const s = Math.sign(o - mid), l = Math.hypot(o - mid, top - y), d = [(mid - o) / l, (top - y) / l], n = [d[1] * s, Math.abs(d[0])], P = (u, t, h) => [u, o + d[0] * t + n[0] * h, y + d[1] * t + n[1] * h], up = [0, n[0], n[1]];
+  const slab = (p, q, t0, t1, h0, h1, k, look, rise = 0) => { const H = (t) => (rise * (t1 - t)) / (t1 - t0), c = (u, t, h) => P(u, t, h + H(t)); m.flat(f, [c(p, t0, h1), c(q, t0, h1), c(q, t1, h1), c(p, t1, h1)], up, look); if (k) m.flat(f, [c(p, t0, h0), c(q, t0, h0), c(q, t1, h0), c(p, t1, h0)], up.map((v) => -v), look); for (const u of [p, q]) m.flat(f, [c(u, t0, h0), c(u, t1, h0), c(u, t1, h1), c(u, t0, h1)], [u === p ? -1 : 1, 0, 0], look); m.flat(f, [c(p, t0, h0), c(q, t0, h0), c(q, t0, h1), c(p, t0, h1)], [0, -d[0], -d[1]], look); };
+  slab(u0, u1, a, b, 0, 0.08, false, kerb); slab(u0 + 0.05, u1 - 0.05, a + 0.05, b - 0.05, 0.06, 0.085, false, gloss(0x39434a, 'black', 60));
+  slab(u0 - 0.03, u1 + 0.03, a - 0.06, b + 0.02, 0.09, 0.105, true, lid, lift); if (m.level > 2) for (let i = 0; i <= 4; i++) { const u = u0 - 0.02 + ((u1 - u0 + 0.02) * i) / 4; slab(u, u + 0.02, a - 0.06, b + 0.02, 0.105, 0.125, false, lid, lift); }
+}

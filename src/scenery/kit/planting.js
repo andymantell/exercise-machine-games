@@ -4,6 +4,7 @@ import { chance } from '../kit.js';
 import own from '../made/own.gen.js';
 import { lin } from '../parts.js';
 import { LAYER } from '../textures.js';
+import { oval } from '../thicket.js';
 import { of } from './basics.js';
 
 // The plants of a place by its name in tools/scenery/own/: all of them close to, and from further off only those a metre or more across.
@@ -44,4 +45,16 @@ export function mat(m, f, [u0, u1], from, to, land, { lip = () => 0, rough = 1, 
     const q = (v) => chance(i * 1.37 + v * 19.1 + u0), u = u0 + 0.1 + (u1 - u0 - 0.2) * q(1), a = from(u), b = to(u), o = a + 0.1 + (b - a - 0.15) * q(2), y = land(u, o) + lump(u, o) + 0.03, t = q(3) * 6.283, high = q(4) > 1 - tall, w = (high ? 0.035 : 0.11) * leaf, h = high ? long * (tall > 0.2 ? 0.6 + 0.6 * q(8) : 1) : (0.16 + 0.1 * q(5)) * leaf, [x, , z] = f.at(u, o, 0), c = Math.cos(t), s = Math.sin(t), g = 0.75 + 0.45 * q(6);
     m.mesh.blade([[x - c * w, y - 0.04, z - s * w], [x + c * w, y - 0.04, z + s * w], [x - s * h * 0.7, y + h, z + c * h * 0.7]], [-s * 0.35, 1, c * 0.35], high ? grass[i % grass.length] : GREENS[Math.floor(q(7) * GREENS.length)], [g * 0.65, g * 0.65, g * 1.2]);
   }
+}
+
+// An agapanthus gone to seed: a tall bare stem from a to b ([u, o, y]) and a round green head of pods on it (P1080)
+export function seedHead(m, f, a, b, seed = 1) {
+  if (m.level < 3) return; const green = of('render', 0x8f9f5c), pale = of('render', 0xb3bb84), stem = of('render', 0x7f8f4a), k = [a[0] + (b[0] - a[0]) * 0.55, a[1] + (b[1] - a[1]) * 0.5, a[2] + (b[2] - a[2]) * 0.55]; m.mesh.bar(f.at(...a), f.at(...k), 0.009, stem, 6); m.mesh.bar(f.at(...k), f.at(...b), 0.008, stem, 6);
+  for (let i = 0; i < 46; i++) { const y = 1 - (1.7 * (i + 0.5)) / 46, e = Math.sqrt(1 - y * y), t = i * 2.4, r = 0.085 + 0.02 * chance(i * 3.1 + seed), d = [Math.cos(t) * e, Math.sin(t) * e, y], q = b.map((v, j) => v + d[j] * r); m.mesh.bar(f.at(...b), f.at(...q), 0.0018, stem, 3); m.mesh.bar(f.at(...q), f.at(...q.map((v, j) => v + d[j] * 0.022)), 0.006, i % 3 ? green : pale, 5); }
+}
+
+// One shoot of bramble or another climber up a wall, from its foot [u, o, y] to its tip [u, y], with n pairs of leaves (P1080)
+export function climber(m, f, [u, o, y], [u1, y1], n = 24, seed = 1, tones = [0x4e6a34, 0x5d7a3c, 0x3f5a2c]) {
+  if (m.level < 3) return; const stem = of('render', 0x7f8f4a), looks = tones.map((c) => of('render', c));
+  for (let i = 0; i < n; i++) { const at = (k) => [u + (u1 - u) * k + 0.05 * Math.sin(k * 9 + seed), o + 0.06 + 0.02 * Math.sin(k * 14), y + (y1 - y) * k], p = at(i / n); m.mesh.bar(f.at(...p), f.at(...at((i + 1) / n)), 0.004, stem, 4); for (const w of [-1, 1]) oval(m, f, [p[0] + w * (0.03 + 0.05 * chance(i * 3 + seed)), p[1] + 0.02, p[2] + 0.02], [0.5 * w, 1, 0.5], 0.035 + 0.03 * chance(i * 5 + seed), looks[i % looks.length], 0.9, i + seed); }
 }

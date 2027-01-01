@@ -87,3 +87,16 @@ export function pickets(m, f, line, y, high = 0.95, PALE = GREY, gap = 0.15) {
     for (const r of [0.22, 0.7]) m.box(g, 0, L, -0.05, -0.012, y + r, y + r + 0.07, timber(g, PALE[1], 'u', i), { back: true, under: true }); for (let u = 0.05, k = 0; u < L; u += gap, k++) m.box(g, u - 0.045, u + 0.045, -0.012, 0.01, h(u), y + high + 0.03 * Math.sin(k * 5.3 + i), timber(g, PALE[k % 4], 'y', k), { back: true }); for (let u = 0; u <= L; u += Math.max(1.2, L / Math.max(1, Math.round(L / 1.8)))) m.box(g, u - 0.05, u + 0.05, -0.15, -0.05, y - 0.3, y + high + 0.05, timber(g, PALE[3], 'y', u), { back: true });
   }
 }
+
+// The panels a quay's wall was cast in, standing a little proud of it, with open joints between. f: along the wall, o out to the water; top: u => y of the deck; joints: where the upright joints are;
+// beds: how far the level ones lie under the deck; wet: below this height the tide has darkened them
+export function castPanels(m, f, { u0, u1, o = 0, top, foot = 0.4, joints = [], beds = [0.5, 1.05], gap = 0.035, out = 0.035, tone = 0xb9b6ab, wet = 2.35, seed = 1 }) {
+  if (m.level < 2) return; const near = m.level > 2, cuts = [u0, ...joints.filter((u) => u > u0 + 0.1 && u < u1 - 0.1), u1], base = lin(tone), back = { layer: LAYER.concrete, color: lin(0x47443b) }, green = lin(0x6f6a50), dark = lin(0x4a4634);
+  m.flat(f, [[u0, o + 0.016, foot], [u1, o + 0.016, foot], [u1, o + 0.016, top(u1)], [u0, o + 0.016, top(u0)]], [0, 1, 0], back);
+  for (let i = 1; i < cuts.length; i++) for (let j = 0; j <= beds.length; j++) {
+    const a = cuts[i - 1] + gap / 2, b = cuts[i] - gap / 2, hi = (u) => (j ? top(u) - beds[j - 1] - gap : top(u) + 0.004), lo = (u) => (j < beds.length ? top(u) - beds[j] : foot), s = seed + i * 7.7 + j * 3.1, shade = 0.9 + 0.17 * chance(s), rows = near ? 4 : 2, cols = near ? Math.max(1, Math.round((b - a) / 0.5)) : 1;
+    const paint = (u, y) => { const n = chance(Math.round(u * 2) * 3.1 + seed), run = chance(Math.round(u * 1.3) * 9.7 + seed) > 0.72 ? 0.2 : 0, w = Math.min(1, Math.max(0, (wet - y + 0.25 * n) / 0.5)), d = Math.min(1, Math.max(0, (wet - 0.7 - y) / 0.6)); return base.map((v, k) => { const c = v * shade * (1 - run) * (0.96 + 0.08 * n), g = c + (green[k] - c) * w * 0.55; return g + (dark[k] - g) * d * 0.8; }); };
+    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) { const U = [a + ((b - a) * c) / cols, a + ((b - a) * (c + 1)) / cols], Y = (u, k) => lo(u) + ((hi(u) - lo(u)) * k) / rows, pts = [[U[0], r], [U[1], r], [U[1], r + 1], [U[0], r + 1]].map(([u, k]) => [u, o + out, Y(u, k)]), key = new Map(pts.map((p) => [f.at(...p).join(), paint(p[0], p[2])])); m.flat(f, pts, [0, 1, 0], { layer: LAYER.concrete, color: (p) => key.get(p.join()) ?? base }); }
+    const edge = { layer: LAYER.concrete, color: base.map((v) => v * 0.55) }; for (const [u, k] of [[a, -1], [b, 1]]) m.flat(f, [[u, o, lo(u)], [u, o + out, lo(u)], [u, o + out, hi(u)], [u, o, hi(u)]], [k, 0, 0], edge); m.flat(f, [[a, o, lo(a)], [b, o, lo(b)], [b, o + out, lo(b)], [a, o + out, lo(a)]], [0, 0, -1], edge); m.flat(f, [[a, o, hi(a)], [b, o, hi(b)], [b, o + out, hi(b)], [a, o + out, hi(a)]], [0, 0, 1], { layer: LAYER.concrete, color: base });
+  }
+}

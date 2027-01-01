@@ -3,21 +3,23 @@
 // Beside it, over the shore, the tall pole with the diamond that warns boats off the cable which lands there (P1184, P135, P151 from the water).
 // Judged: what the scrub hides of the north-west wall; the far corner inside the porch, and the shed behind it, which is shut; how the pole is stayed on its far side.
 // u runs along the south-east wall from its south-west end, o out towards the sea; heights are above mean sea level.
-import { plant } from '../garden.js';
 import { hewn, fitted, oldwall } from '../hewn.js';
-import { PAINTS, block, boulder, chance, ridge, rolltiles, shiplap, timber } from '../kit.js';
-import { Frame, Maker, lin } from '../parts.js';
-import { bank, oval } from '../thicket.js';
-import { LAYER } from '../textures.js';
-import OWN from './own.gen.js';
+import { block, boulder, chance, ridge, rolltiles, shiplap, timber } from '../kit.js';
+import { Frame, lin } from '../parts.js';
+import { BRAMBLE, airy, bank, sward } from '../thicket.js';
+import { built, gloss, hexes, of } from '../kit/basics.js';
+import { climber, grow, seedHead } from '../kit/planting.js';
+import { steelTank } from '../kit/quayside.js';
+import { proppedLight } from '../kit/roofs.js';
 
 const G = new Frame(-1832.495, -5226.558, 0.83661, -0.5478), L = 10.06, END = 11.83, MID = -2.37, FRONT = -0.42, BACK = -4.4, FOOT = 4.3, FLOOR = 4.95;
 const TOP = 8.13, EAVE = [-0.36, 6.62], REAR = [-4.47, 6.62], P0 = -0.854, P1 = -4.1, PTOP = 8.03, PE = [-0.81, 6.83], PR = [-4.14, 6.83]; // the roofs are given by the tops of their tiles
-const of = (layer, hex) => ({ layer: LAYER[layer], color: lin(hex) }), gloss = (hex, as = 'white', rough) => ({ ...PAINTS[as], color: lin(hex), ...(rough && { door: rough }) }), hexes = (l) => l.map(lin);
 const RUBBLE = of('rubble', 0xb3aa9b), POINTING = of('concrete', 0x9c9281), CEMENT = of('concrete', 0x96928c), EAVES = of('concrete', 0x4a4138), DARK = of('concrete', 0x1f1b17), STEEL = gloss(0xa3adb2, 'grey', 120), WHITE = gloss(0xe6ebee), GREY = gloss(0x9aa0a3, 'grey', 150), YELLOW = gloss(0xe39a22, 'white', 140), PLY = 0x8c6843;
-const WARM = [0xafa594, 0xa29784, 0xbab1a2, 0xb39c84, 0x968b7b, 0xc3bcae, 0xa98f78, 0xb5ad9d], COLD = [0xa39f98, 0x8f8c85, 0xb1ada6, 0x7f7d76, 0xbcb8b0];
-const SILVER = [0x8b8d90, 0x818386, 0x959698, 0x797c80], OLD = hexes([0x935a48, 0x85503f, 0x9c6652, 0x7a4a3b, 0x976a5a, 0x8c5f4f]), NEW = hexes([0x845044, 0x8c584a, 0x79473c, 0x875547]), GREYED = hexes([0x6f5146, 0x7a5a4d, 0x63493f, 0x80665a, 0x6a5a50, 0x845f50]), CREST = of('concrete', 0xa0694d);
+const WARM = [0xafa594, 0xa29784, 0xbab1a2, 0xb39c84, 0x968b7b, 0xc3bcae, 0xa98f78, 0xb5ad9d], COLD = [0x8f8b84, 0x7d7a73, 0x9c9891, 0x6f6d67, 0xa5a19a];
+const SILVER = [0x8b8d90, 0x818386, 0x959698, 0x797c80], OLD = hexes([0x935a48, 0x85503f, 0x9c6652, 0x7a4a3b, 0x976a5a, 0x8c5f4f]), NEW = hexes([0x845044, 0x8c584a, 0x79473c, 0x875547]), GREYED = hexes([0x6f5146, 0x7a5a4d, 0x63493f, 0x80665a, 0x6a5a50, 0x845f50]), CREST = of('concrete', 0x94695a);
 const slope = (top, [o, y]) => (p) => top - ((top - y) * Math.abs(p - MID)) / Math.abs(o - MID), main = (p) => (p > MID ? slope(TOP, EAVE) : slope(TOP, REAR))(p), porch = (p) => (p > MID ? slope(PTOP, PE) : slope(PTOP, PR))(p);
+// A board or band that follows a roof, as plain faces, for the levels where `block` would lose its narrow top: `on` puts [u, o, height over the roof] in place
+const strip = (m, u0, u1, p0, p1, h0, h1, look, on) => { const P = (...a) => on(a), q = (a, n) => m.flat(G, a, n, look); q([P(u1, p0, h0), P(u1, p1, h0), P(u1, p1, h1), P(u1, p0, h1)], [1, 0, 0]); q([P(u0, p0, h0), P(u0, p1, h0), P(u0, p1, h1), P(u0, p0, h1)], [-1, 0, 0]); q([P(u0, p0, h1), P(u1, p0, h1), P(u1, p1, h1), P(u0, p1, h1)], [0, 0, 1]); q([P(u0, p0, h0), P(u1, p0, h0), P(u1, p1, h0), P(u0, p1, h0)], [0, 0, -1]); for (const [p, n] of [[p0, -1], [p1, 1]]) q([P(u0, p, h0), P(u1, p, h0), P(u1, p, h1), P(u0, p, h1)], [0, n, 0]); };
 const shift = (f, o) => { const c = f.at(0, o, 0); return new Frame(c[0], c[2], ...f.t); };
 
 function walls(m) {
@@ -28,7 +30,7 @@ function walls(m) {
   if (near) great.forEach((p, i) => hewn(m, S, p, { color: lin(i ? 0xa08f7c : 0xa19f94) }, { seed: 41 + i, pale: 0.28, out: 0.03, rough: 1.3, cell: 0.06 }));
   stone(shift(G.back(0, 0), -BACK), { u0: -L, u1: 0, y0: FOOT, top: [[-L, 6.63], [0, 6.63]] }, { tones: hexes(COLD), pale: 0.3, moss: 0.1, seed: 11 });
   const line = [[BACK, main(BACK) - 0.05], [MID, TOP - 0.05], [FRONT, main(FRONT) - 0.05]], hole = { u0: -2.38, u1: -2.23, y0: 7.29, y1: 7.41 }, W = G.across(0, 0, -1);
-  stone(W, { u0: BACK, u1: FRONT, y0: FOOT, top: line, holes: near ? [{ ...hole, style: null, sill: false, deep: 0.3 }] : [] }, { tones: hexes([...COLD, ...WARM.slice(0, 2)]), pale: 0.6, moss: 0.06, seed: 23 });
+  stone(W, { u0: BACK, u1: FRONT, y0: FOOT, top: line, holes: near ? [{ ...hole, style: null, sill: false, deep: 0.3 }] : [] }, { tones: hexes([...COLD, ...WARM.slice(0, 2)]), pale: 0.38, moss: 0.12, seed: 23 });
   if (near) m.flat(W, [[hole.u0, -0.29, hole.y0], [hole.u1, -0.29, hole.y0], [hole.u1, -0.29, hole.y1], [hole.u0, -0.29, hole.y1]], [0, 1, 0], DARK);
   m.wall(G.across(L, 0, 1), { u0: -FRONT, u1: -BACK, y0: FOOT, top: line.map(([u, y]) => [-u, y]).reverse(), look: RUBBLE });
   if (m.level > 1) { // the big pale boulder built into its foot, and the white meter box on legs in front
@@ -38,16 +40,8 @@ function walls(m) {
   }
 }
 
-// A skylight's kerb and glass on the slope, and its ribbed metal cover propped up off it, hinged at the top. a, b: up the slope from the eave, m
-function light(m, [o, y], u0, u1, a, b, lift) {
-  const s = Math.sign(o - MID), l = Math.hypot(o - MID, TOP - y), d = [(MID - o) / l, (TOP - y) / l], n = [d[1] * s, Math.abs(d[0])], P = (u, t, h) => [u, o + d[0] * t + n[0] * h, y + d[1] * t + n[1] * h], up = [0, n[0], n[1]];
-  const slab = (p, q, t0, t1, h0, h1, k, look, rise = 0) => { const H = (t) => (rise * (t1 - t)) / (t1 - t0), c = (u, t, h) => P(u, t, h + H(t)); m.flat(G, [c(p, t0, h1), c(q, t0, h1), c(q, t1, h1), c(p, t1, h1)], up, look); if (k) m.flat(G, [c(p, t0, h0), c(q, t0, h0), c(q, t1, h0), c(p, t1, h0)], up.map((v) => -v), look); for (const u of [p, q]) m.flat(G, [c(u, t0, h0), c(u, t1, h0), c(u, t1, h1), c(u, t0, h1)], [u === p ? -1 : 1, 0, 0], look); m.flat(G, [c(p, t0, h0), c(q, t0, h0), c(q, t0, h1), c(p, t0, h1)], [0, -d[0], -d[1]], look); };
-  slab(u0, u1, a, b, 0, 0.08, false, GREY); slab(u0 + 0.05, u1 - 0.05, a + 0.05, b - 0.05, 0.06, 0.085, false, gloss(0x39434a, 'black', 60));
-  slab(u0 - 0.03, u1 + 0.03, a - 0.06, b + 0.02, 0.09, 0.105, true, STEEL, lift); if (m.level > 2) for (let i = 0; i <= 4; i++) { const u = u0 - 0.02 + ((u1 - u0 + 0.02) * i) / 4; slab(u, u + 0.02, a - 0.06, b + 0.02, 0.105, 0.125, false, STEEL, lift); }
-}
-
 function roofs(m) {
-  const fine = m.level > 1, near = m.level > 2, far = of('pantile', 0x9c6a58), FRESH = of('pantile', 0xa05844), moss = { color: lin(0xc4b8a6), much: 0.62 }, lid = 9.84;
+  const fine = m.level > 1, near = m.level > 2, far = of('pantile', 0x9c6a58), FRESH = of('pantile', 0xa05844), moss = { color: lin(0xcfc6b6), much: 0.72 }, lid = 9.84;
   for (const [e, s] of [[EAVE, 1], [REAR, -1]]) {
     const LIGHTS = s > 0 ? [[4.2, 4.66, 0.83, 1.55]] : [[2.55, 3.2, 0.95, 1.7]], long = Math.hypot(e[0] - MID, TOP - e[1]);
     rolltiles(m, G, { u0: -0.02, u1: lid, mid: MID, ridge: TOP, o: e[0], y: e[1], wide: 0.3, rolls: 2, high: 0.045, courses: 9, tones: s > 0 ? OLD : GREYED, lichen: s > 0 ? moss : { color: lin(0xa39d90), much: 0.5 }, far, seed: 31 + s });
@@ -55,13 +49,13 @@ function roofs(m) {
     // what is under the tiles: a dark board at the eaves, and the slope closed from below
     const [w, pw] = s > 0 ? [FRONT, P0] : [BACK, P1], pe = s > 0 ? PE : PR, q = (a, b) => [Math.min(a, b), Math.max(a, b)]; m.box(G, 0.02, lid, ...q(w, w + s * 0.05), 6.49, e[1] - 0.005, EAVES, { under: true, back: true }); m.flat(G, [[-0.02, e[0], e[1] - 0.05], [lid, e[0], e[1] - 0.05], [lid, w, main(w) - 0.05], [-0.02, w, main(w) - 0.05]], [0, 0, -1], DARK);
     m.flat(G, [[L, pe[0], pe[1] - 0.05], [END, pe[0], pe[1] - 0.05], [END, pw, porch(pw) - 0.05], [L, pw, porch(pw) - 0.05]], [0, 0, -1], DARK);
-    if (fine) for (const [u0, u1, a, b] of LIGHTS) light(m, e, u0, u1, a, b, s > 0 ? 0.1 : 0.17); if (fine && s > 0) { const P = (u, t) => [u, e[0] + ((MID - e[0]) * t) / long, e[1] + ((TOP - e[1]) * t) / long + 0.07]; m.flat(G, [P(5.58, -0.05), P(5.88, -0.05), P(5.88, 0.32), P(5.58, 0.32)], [0, 0.6, 1], gloss(0xb9c0c2, 'grey', 120)); }
+    if (fine) for (const [u0, u1, a, b] of LIGHTS) proppedLight(m, G, { mid: MID, ridge: TOP, o: e[0], y: e[1] }, u0, u1, a, b, s > 0 ? 0.1 : 0.17); if (fine && s > 0) { const P = (u, t) => [u, e[0] + ((MID - e[0]) * t) / long, e[1] + ((TOP - e[1]) * t) / long + 0.07]; m.flat(G, [P(5.58, -0.05), P(5.88, -0.05), P(5.88, 0.32), P(5.58, 0.32)], [0, 0.6, 1], gloss(0xb9c0c2, 'grey', 120)); }
     // the mortar along the tiles' end over the far gable
     const v = (p, h) => [-0.03, p, main(p) + h]; m.flat(G, [v(MID, 0.02), v(e[0], 0.02), v(e[0], -0.09), v(MID, -0.09)], [-1, 0, 0], of('concrete', 0x8d8478));
     // the band of cement up the near gable, over the porch's roof, and the old barge board's end below it
-    const on = (k) => ([u, p, h]) => [u, p, main(p) + h + k]; block(m, G, lid - 0.02, L + 0.05, ...q(MID, e[0] - s * 0.02), -0.3, 0.1, CEMENT, { c: near ? 0.025 : 0.01, back: true, way: on(0) }); if (fine) block(m, G, lid + 0.08, L + 0.045, ...q(e[0] - s * 0.34, e[0] + s * 0.09), -0.29, -0.06, timber(G, 0x858687, 'o'), { back: true, way: on(0) });
+    const on = (k) => ([u, p, h]) => [u, p, main(p) + h + k]; if (fine) block(m, G, lid - 0.02, L + 0.05, ...q(MID, e[0] - s * 0.02), -0.3, 0.1, CEMENT, { c: near ? 0.025 : 0.01, back: true, way: on(0) }); if (!fine) strip(m, lid - 0.02, L + 0.05, ...q(MID, e[0] - s * 0.02), -0.3, 0.1, CEMENT, on(0)); if (fine) block(m, G, lid + 0.08, L + 0.045, ...q(e[0] - s * 0.34, e[0] + s * 0.09), -0.29, -0.06, timber(G, 0x858687, 'o'), { back: true, way: on(0) });
     // the porch's boxed barge boards, cut off upright at their feet
-    const pon = ([u, p, h]) => [u, p, porch(p) + h]; block(m, G, END - 0.02, END + 0.13, ...q(MID - s * 0.02, pe[0] + s * 0.1), -0.16, 0.085, timber(G, 0x8c8e91, 'o', s), { back: true, way: pon });
+    const pon = ([u, p, h]) => [u, p, porch(p) + h]; if (fine) block(m, G, END - 0.02, END + 0.13, ...q(MID - s * 0.02, pe[0] + s * 0.1), -0.16, 0.085, timber(G, 0x8c8e91, 'o', s), { back: true, way: pon }); if (!fine) strip(m, END - 0.02, END + 0.13, ...q(MID - s * 0.02, pe[0] + s * 0.1), -0.16, 0.085, timber(G, 0x8c8e91, 'o', s), pon);
   }
   m.box(G, L, END, MID - 0.1, MID + 0.1, PTOP - 0.02, PTOP + 0.05, CREST, {}); m.box(G, 0, lid, MID - 0.1, MID + 0.1, TOP - 0.02, TOP + 0.05, CREST, {});
   if (fine) { ridge(m, G, -0.02, lid, MID, TOP + 0.1, 0.78, CREST, { r: 0.12, long: 0.44 }); ridge(m, G, L + 0.03, END - 0.02, MID, PTOP + 0.08, 0.72, CREST, { r: 0.11, long: 0.44 }); }
@@ -100,16 +94,11 @@ function porchwalls(m) {
 
 // The stand before the door: a sloping board with a printed sheet, on a leg sawn in a curve from thick planks
 function lectern(m) {
-  const c = G.at(12.49, -0.3, 0), a = [0.97, 0.243], t = [G.t[0] * a[0] + G.n[0] * a[1], G.t[1] * a[0] + G.n[1] * a[1]], f = new Frame(c[0], c[2], ...t), oak = (k, w) => timber(f, k, w), tilt = ([u, o, y]) => [u, o, y - o * 0.36]; // u along its long edge, o down the slope towards the reader
+  const c = G.at(12.58, -0.3, 0), a = [0.97, 0.243], t = [G.t[0] * a[0] + G.n[0] * a[1], G.t[1] * a[0] + G.n[1] * a[1]], f = new Frame(c[0], c[2], ...t), oak = (k, w) => timber(f, k, w), tilt = ([u, o, y]) => [u, o, y - o * 0.36]; // u along its long edge, o down the slope towards the reader
   const g = f; block(m, g, 0, 0.62, 0, 0.46, 5.93, 5.975, oak(0xb5925f, 'u'), { back: true, way: tilt }); block(m, g, 0.03, 0.59, 0.03, 0.43, 5.975, 5.982, of('render', 0xf0efec), { c: 0.002, way: tilt });
   for (const [u0, u1, o0, o1, k] of [[0.05, 0.17, 0.05, 0.19, 0xb52b3a], [0.05, 0.17, 0.22, 0.4, 0xb52b3a], [0.24, 0.55, 0.06, 0.1, 0x5d6168], [0.24, 0.5, 0.14, 0.4, 0xaab2b8]]) block(m, g, u0, u1, o0, o1, 5.982, 5.985, of('render', k), { c: 0.001, way: tilt });
   const edge = [[0.14, 5.92], [0.19, 5.75], [0.1, 5.55], [0.02, 5.35], [0.03, 5.15], [0.1, 4.97], [0.1, 4.9], [0.4, 4.9], [0.42, 5.0], [0.34, 5.2], [0.32, 5.4], [0.38, 5.6], [0.4, 5.78]]; for (const o of [0.1, 0.28]) { const n = edge.length, half = [[12, 0, 1], [11, 12, 1], [11, 1, 2], [10, 11, 2], [10, 2, 3], [9, 10, 3], [9, 3, 4], [8, 9, 4], [8, 4, 5], [7, 8, 5], [7, 5, 6]]; for (const [v, w] of [[o, -1], [o + 0.07, 1]]) for (const k of half) m.flat(g, k.map((i) => [edge[i][0] + 0.06, v, edge[i][1] - v * 0.36 * (edge[i][1] > 5.7)]), [0, w, 0], oak(0xb8956a, 'y')); for (let i = 0; i < n; i++) { const p = edge[i], q = edge[(i + 1) % n], d = [q[1] - p[1], -(q[0] - p[0])], P = (e, v) => [e[0] + 0.06, v, e[1] - v * 0.36 * (e[1] > 5.7)]; m.flat(g, [P(p, o), P(p, o + 0.07), P(q, o + 0.07), P(q, o)], [-d[0], 0, -d[1]], oak(0xa98658, 'y')); } }
   m.box(g, 0.08, 0.54, 0.02, 0.44, 4.88, 4.95, oak(0xae8a5b, 'u'));
-}
-
-// The galvanised tank standing in the grass before the wall
-function tank(m) {
-  const [a, b, p, q, y, z] = [4.8, 7.3, 0.35, 1.05, 4.9, 5.78], w = 0.02; for (const r of [[a, b, p, p + w], [a, b, q - w, q], [a, a + w, p, q], [b - w, b, p, q]]) m.box(G, ...r, y, z, STEEL, { back: true }); for (const r of [[a - 0.02, b + 0.02, p - 0.03, p + 0.03], [a - 0.02, b + 0.02, q - 0.03, q + 0.03], [a - 0.03, a + 0.03, p, q], [b - 0.03, b + 0.03, p, q]]) m.box(G, ...r, z - 0.03, z + 0.01, STEEL, { back: true, under: true }); m.box(G, a, b, p, q, y, y + 0.35, of('concrete', 0x59625c));
 }
 
 // The ground round the shed from the laser survey, every 2 m from u -4 and o -10
@@ -118,14 +107,14 @@ const ground = (u, o) => { const a = Math.max(0, Math.min(7.999, (u + 4) / 2)), 
 
 // What grows against the walls: a deep bed of cow parsley behind (its white heads are in the garden's rows), bramble and agapanthus gone to seed in front, and shoots of bramble up the boards
 function scrub(m) {
-  const near = m.level > 2, up = (l, h) => l.map(([u, o]) => [u, o, ground(u, o) + h]), lit = m.level > 0.5;
-  if (lit) { bank(m, G, { front: [[-0.9, -0.4], [-1.7, -2.2], [-2.0, -3.8], [-1.4, -5.4], [-0.3, -6.7], [1.5, -7.3], [3.2, -7.9], [5.9, -7.9], [9, -7.3], [11.2, -6.2], [11.9, -5]], back: up([[-0.15, -0.5], [-0.15, -2.2], [-0.15, -3.8], [-0.2, -4.6], [0.2, -4.7], [1.6, -4.9], [3.2, -5], [5.9, -5], [9, -4.9], [10.8, -4.7], [11.2, -4.5]], 1.12), floor: ground, fronds: 30, leaves: 220, size: 0.5, low: 0.45, shade: 0.9, fine: true, eye: 9, seed: 3 }); }
+  const near = m.level > 2, lit = m.level > 0.5;
+  { bank(m, G, { front: [[-0.9, -0.4], [-1.7, -2.2], [-2.0, -3.8], [-1.4, -5.4], [-0.3, -6.7], [1.5, -7.3], [3.2, -7.9], [5.9, -7.9], [9, -7.3], [11.2, -6.2], [11.9, -5]], back: [[-0.15, -0.5, 0.5], [-0.15, -2.2, 0.5], [-0.5, -3.7, 0.3], [-0.6, -4.6, 0.35], [0.2, -4.8, 0.65], [1.6, -4.9, 0.8], [3.2, -5, 0.95], [5.9, -5, 1], [9, -4.9, 1], [10.8, -4.7, 0.9], [11.2, -4.5, 0.7]].map(([u, o, h]) => [u, o, ground(u, o) + h]), floor: ground, fronds: 46, leaves: 220, size: 0.5, low: 0.45, shade: 0.9, fine: true, eye: 9, seed: 3 }); }
   if (lit) bank(m, G, { front: [[11.5, 0.35], [10.2, 1.1], [8.6, 1.5], [7.5, 0.9]], back: [[11.3, -0.6, 5.1], [10.1, -0.55, 5.55], [8.8, -0.2, 5.6], [7.4, -0.2, 5.45]], floor: ground, fronds: 7, leaves: 520, size: 0.62, low: 0.9, shade: 0.85, eye: 9, seed: 8 });
+  if (m.level > 1) airy(m, G, { at: [3.4, -5.1], floor: ground, stems: [[0.2, 0.5, 0.72], [1.4, 0.3, 0.76], [2.9, 0.55, 0.66], [4.2, 0.12, 0.85], [5.4, 0.45, 0.7], [3.3, 0.25, 0.8]], forks: 4, thick: 0.026, bark: of('concrete', 0x5a5244), looks: BRAMBLE, size: 0.095, spray: 20, leafy: 4, seed: 4 });
   if (!near) return;
-  const green = of('render', 0x8f9f5c), stem = of('render', 0x7f8f4a); // the seed heads
-  for (const [u, o, du, doo, h] of [[9.0, 0.02, -0.16, 0.05, 6.5], [9.1, 0.05, 0.12, 0, 6.47], [9.2, 0.0, 0.25, 0.06, 6.7], [9.3, 0.02, 0.33, 0.02, 6.52], [9.3, 0.3, -0.5, 0.2, 5.95]]) { const a = [u, o, 5.0], b = [u + du * 0.55, o + doo * 0.5, 5 + (h - 5) * 0.55], c = [u + du, o + doo, h]; m.mesh.bar(G.at(...a), G.at(...b), 0.009, stem, 6); m.mesh.bar(G.at(...b), G.at(...c), 0.008, stem, 6);
-    for (let i = 0; i < 46; i++) { const y = 1 - (1.7 * (i + 0.5)) / 46, e = Math.sqrt(1 - y * y), t = i * 2.4, r = 0.085 + 0.02 * chance(i * 3.1 + u), d = [Math.cos(t) * e, Math.sin(t) * e, y], q = c.map((v, k) => v + d[k] * r); m.mesh.bar(G.at(...c), G.at(...q), 0.0018, stem, 3); m.mesh.bar(G.at(...q), G.at(...q.map((v, k) => v + d[k] * 0.022)), 0.006, i % 3 ? green : of('render', 0xb3bb84), 5); } }
-  for (const [u, top, lean, n, s] of [[10.15, 6.3, 0.1, 30, 1], [10.75, 5.85, 0.3, 26, 5], [11.45, 5.72, -0.12, 20, 9]]) for (let i = 0; i < n; i++) { const t = i / n, at = (k) => [u + lean * k + 0.05 * Math.sin(k * 9 + s), P0 + 0.06 + 0.02 * Math.sin(k * 14), 4.85 + (top - 4.85) * k], p = at(t); m.mesh.bar(G.at(...p), G.at(...at(t + 1 / n)), 0.004, stem, 4); for (const w of [-1, 1]) oval(m, G, [p[0] + w * (0.03 + 0.05 * chance(i * 3 + s)), p[1] + 0.02, p[2] + 0.02], [0.5 * w, 1, 0.5], 0.035 + 0.03 * chance(i * 5 + s), of('render', [0x4e6a34, 0x5d7a3c, 0x3f5a2c][i % 3]), 0.9, i + s); }
+  sward(m, G, { ring: [[1.5, 0.3], [7, 0.9], [10.5, 1], [11.9, 0.3], [12.2, 1.6], [10.5, 2.5], [8, 3.2], [3, 3.2], [1.5, 2.2]], floor: ground, many: 2000, high: [0.12, 0.46], wide: 0.0026, thin: 0.15, fine: true, looks: [0x46602a, 0x52702f, 0x5f7a36, 0x3d5625, 0x6c7f40, 0x49652b, 0x8f8759, 0x557331].map((c) => of('render', c)), seed: 6 });
+  for (const [u, o, du, doo, h] of [[9.0, 0.02, -0.16, 0.05, 6.5], [9.1, 0.05, 0.12, 0, 6.47], [9.2, 0.0, 0.25, 0.06, 6.7], [9.3, 0.02, 0.33, 0.02, 6.52], [9.3, 0.3, -0.5, 0.2, 5.95]]) seedHead(m, G, [u, o, 5.0], [u + du, o + doo, h]);
+  for (const [u, top, lean, n, s] of [[10.15, 6.3, 0.1, 30, 1], [10.75, 5.85, 0.3, 26, 5], [11.45, 5.72, -0.12, 20, 9]]) climber(m, G, [u, P0, 4.85], [u + lean, top], n, s);
 }
 
 // The cable pole: bare grey timber above, painted below, the diamond yellow to the sea and white behind, wire stays and iron steps
@@ -137,4 +126,6 @@ function pole(m) {
   if (near) { for (let y = 8.2, i = 0; y < 13; y += 0.42, i++) m.mesh.bar(f.at(i % 2 ? -0.17 : 0.17, 0, y), f.at(0, 0, y), 0.009, GREY, 5); for (const y of [9.75, 10.2, 10.7]) m.box(f, -0.14, 0.14, wide * 0.5, wide + 0.005, y - 0.02, y + 0.02, GREY, { under: true, back: true }); }
 }
 
-export const GIG_SHED = { 232236189: (mesh, level) => { const m = new Maker(mesh, level); walls(m); roofs(m); porchwalls(m); pole(m); scrub(m); if (level > 1) tank(m); if (level > 0.5) plant(mesh, OWN.gardens.gigshed, level, true); } };
+const tank = (m) => { if (m.level > 1) steelTank(m, G, 4.8, 7.3, 0.35, 1.05, 4.9, 5.78); };
+
+export const GIG_SHED = { 232236189: built(walls, roofs, porchwalls, pole, scrub, tank, (m) => grow(m, 'gigshed')) };
