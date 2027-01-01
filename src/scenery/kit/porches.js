@@ -745,3 +745,14 @@ export function nissenHut(m, f, { u0, u1, mid, r, spring, foot, ends = [[], []],
   }
 }
 const NISSEN = [0x5a5257, 0x635a5c, 0x524a4e, 0x6a605c, 0x5f5651, 0x6f5c50];
+
+// A doorway in a wall between two painted posts on foot blocks, a flat hood over it carried by a curved bracket on each post (the Atlantic at Hugh Town, P315, P720). u0..u1: outside of the posts; y0: the ground, hood: its underside; deep: how far
+// the hood stands out, post: how wide each post is, out: how far they do; leaf: the door between them.
+export function consoledDoorway(m, f, { u0, u1, y0, hood, deep = 0.38, post = 0.3, out = 0.18, high = 0.2, lip = 0.16, look = BLACK, leaf = BLACK }) {
+  m.box(f, u0 + post, u1 - post, 0, 0.03, y0, hood, leaf); m.box(f, u0 - lip, u1 + lip, 0, deep, hood, hood + high, look, { under: true }); if (m.level > 1) { m.box(f, u0 - lip - 0.03, u1 + lip + 0.03, 0, deep + 0.03, hood + high * 0.7, hood + high + 0.01, look, { under: true }); for (const s of [0, 1]) { const a = u0 + post + 0.06, b = u1 - post - 0.06, c = (a + b) / 2; for (const [p, q] of [[a, c - 0.04], [c + 0.04, b]]) m.box(f, p, q, 0.03, 0.045, s ? y0 + 1.05 : y0 + 0.2, s ? hood - 0.15 : y0 + 0.9, leaf, { under: true }); } }
+  for (const a of [u0, u1 - post]) {
+    const b = a + post; m.box(f, a, b, 0, out, y0, hood, look); if (m.level < 2) continue; m.box(f, a - 0.03, b + 0.03, 0, out + 0.04, y0, y0 + 0.3, look);
+    const n = m.level > 2 ? 9 : 4, R = deep - 0.04 - out, D = 0.62, line = Array.from({ length: n + 1 }, (_, i) => { const t = i / n; return [out + R * (0.5 - 0.5 * Math.cos(Math.PI * t)) * (1 - 0.18 * Math.sin(Math.PI * t)), hood - D + D * t]; }); // an S from the post out to the hood
+    for (let i = 1; i <= n; i++) { const [p, y] = line[i - 1], [q, z] = line[i]; m.flat(f, [[a + 0.03, p, y], [b - 0.03, p, y], [b - 0.03, q, z], [a + 0.03, q, z]], [0, 1, -0.4], look); for (const [u, s] of [[a + 0.03, -1], [b - 0.03, 1]]) m.flat(f, [[u, out - 0.01, y], [u, p, y], [u, q, z], [u, out - 0.01, z]], [s, 0, 0], look); }
+  }
+}
