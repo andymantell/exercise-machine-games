@@ -445,6 +445,7 @@ import { LITTLE_ARTHUR } from './littlearthur.js';
 import { THREE_DORMERS } from './threedormers.js';
 import { TWO_DORMERS } from './twodormers.js';
 import { HALANGY_MAST } from './halangymast.js';
+import { GARRISON_BARN_HOUSE } from './garrisonbarnhouse.js';
 import { TREWINCE } from './trewince.js';
 import { TREWINCE_LOWER } from './trewincelower.js';
 export const MADE = {
@@ -879,6 +880,7 @@ export const MADE = {
   ...BELOW_HIGHER_TOWN,
   ...RED_DORMER_HOUSE,
   ...VINEYARD_BARNS,
+  ...GARRISON_BARN_HOUSE,
   ...LITTLE_ARTHUR,
   ...CHURCH_STREET_STORES,
   ...TREWINCE,
