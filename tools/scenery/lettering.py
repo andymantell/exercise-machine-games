@@ -44,6 +44,13 @@ SIGNS = {
     "bell rock 6": ("ESTABLISHED FOR OVER 100 YEARS", "bebas-neue", 400, 1.0, 0.16, 0.2, 0),
     "indoor": ("INDOOR", "rokkitt", 700, 0.92, 0.1, 0, 0),  # black on white, a slab serif (P1398)
     "pool": ("POOL", "rokkitt", 700, 0.92, 0.1, 0, 0),
+    "methodist 1": ("St. Mary's", "tinos", 700, 1.0, 0.02, 0.03, 0.006),  # white on the chapel's blue board (P1569, P304), as are the next two
+    "methodist 2": ("Methodist", "tinos", 700, 1.0, 0.02, 0, 0.006),
+    "methodist 3": ("Church", "tinos", 700, 1.0, 0.02, 0, 0.006),
+    "methodist stone": ("METHODIST", "tinos", 700, 0.95, 0.12, 0, 0.01),  # cut in the slab under the gable's vent (P1569); the line above it is worn away
+    "18": ("18", "tinos", 700, 1.0, 0.08, 0, 0.02),  # the date stones either side of its door (P1569), as is the next
+    "99": ("99", "tinos", 700, 1.0, 0.08, 0, 0.02),
+    "house 1": ("1", "tinos", 700, 1.0, 0, 0, 0.02),  # black on the white door of the first house beside the chapel (P1373)
     "claremont": ("CLAREMONT", "cabin", 400, 1.1, 0.42, 0, 0),  # thin, widely spaced capitals on a steel plate by the door (P1496)
     "samphire house": ("Samphire", "tinos", 700, 1.05, 0.05, 0, 0),  # white on a small black plate (P1404)
     "harbour lights": ("Harbour Lights", "tinos", 400, 0.98, 0.03, 0.03, 0.006),  # white on slate over the door (P1378)
@@ -79,11 +86,17 @@ SIGNS = {
     "minalto": ("MINALTO", "tinos", 400, 1.0, 0.06, 0, 0),
     "grenofen": ("GRENOFEN", "tinos", 400, 1.0, 0.04, 0, 0),  # white, cut in a slate in the garden wall (P1517)
     "aldersyde": ("Aldersyde", "tinos", 400, 1.0, 0.03, 0, 0.006),  # pale on a small slate by the door; too small to be sure of its typeface (P1383)
+    "rose cottage": ("ROSE COTTAGE", "tinos", 400, 1.0, 0.04, 0.05, 0.004),  # white on slate, a Times-like roman, as are the next three (P1254, P1287)
+    "ivy": ("IVY", "tinos", 400, 1.0, 0.05, 0, 0.004),
+    "dolphin": ("DOLPHIN", "tinos", 400, 1.0, 0.05, 0, 0.004),  # (P1234)
+    "cottage": ("COTTAGE", "tinos", 400, 1.0, 0.05, 0, 0.004),
     "seapink": ("SEAPINK", "tinos", 400, 1.0, 0.05, 0, 0.004),  # white, cut in a slate on the wall by the gate (P1303)
     "samphire": ("SAMPHIRE", "tinos", 400, 1.0, 0.05, 0, 0.004),  # its neighbours' (P1309)
     "starfish": ("STARFISH", "tinos", 400, 1.0, 0.05, 0, 0.004),  # its neighbours' (P1309)
     "farmhouse": ("FARMHOUSE", "tinos", 400, 1.0, 0.05, 0, 0.004),  # white on small slates by the doors at Abbey Farm, the estate's own (P1241, P1307), as are the next two
     "curlew": ("CURLEW", "tinos", 400, 1.0, 0.05, 0, 0.004),
+    "barn flat": ("BARN FLAT", "tinos", 400, 1.0, 0.05, 0, 0.004),  # its neighbours' slates (P1292, P1291)
+    "heron": ("HERON", "tinos", 400, 1.0, 0.05, 0, 0.004),
     "snipe": ("SNIPE", "tinos", 400, 1.0, 0.05, 0, 0.004),
     "seahorse": ("SEA HORSE", "tinos", 400, 1.0, 0.05, 0, 0.004),  # its neighbours' (P1295)
     "sunfish": ("SUNFISH", "tinos", 400, 1.0, 0.05, 0, 0.004),  # its neighbours' (P1352)
