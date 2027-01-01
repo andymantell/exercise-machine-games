@@ -224,6 +224,9 @@ import { COBBLERS } from './cobblers.js';
 import { PORTHCRESSA_BEACH } from './porthcressabeach.js';
 import { PORTHCRESSA_GREEN } from './porthcressagreen.js';
 import { PENNLYON_WEST } from './pennlyonwest.js';
+import { BEACH_ROW } from './beachrow.js';
+import { BEACH_BUNGALOWS } from './beachbungalows.js';
+import { BEACH_WHITE_HOUSE } from './beachwhitehouse.js';
 
 // A line each, so that two branches adding a place do not clash (.gitattributes).
 import { GIG_SHED } from './gigshed.js';
@@ -461,6 +464,9 @@ export const MADE = {
   ...PORTHCRESSA_BEACH,
   ...PORTHCRESSA_GREEN,
   ...PENNLYON_WEST,
+  ...BEACH_ROW,
+  ...BEACH_BUNGALOWS,
+  ...BEACH_WHITE_HOUSE,
   ...WATCH_HOUSE,
   ...LIGHTHOUSE_COTTAGE,
   ...BAYWATCH_HOUSE,
