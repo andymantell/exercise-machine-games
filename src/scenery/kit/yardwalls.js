@@ -822,7 +822,7 @@ export function stoneBedEdge(m, f, line, y, { high = 0.34, wide = 0.3, long = [0
 export function fallingFence(m, f, line, seed = 1, { look = FENCE, tones = GREYED, wide = 0.15 } = {}) {
   for (let i = 1; i < line.length; i++) { const [p, q] = [line[i - 1], line[i]], A = f.at(p[0], p[1], 0), B = f.at(q[0], q[1], 0), g = new Frame(A[0], A[2], B[0] - A[0], B[2] - A[2]), h = new Frame(B[0], B[2], A[0] - B[0], A[2] - B[2]), L = Math.hypot(B[0] - A[0], B[2] - A[2]), y0 = Math.min(p[2], q[2]), T = 0.035;
     for (const [k, a, b] of [[g, p[3], q[3]], [h, q[3], p[3]]]) boards(m, k, { u0: 0, u1: L, o: T, y0, top: [[0, a], [L, b]], tones, look: { ...look, whole: true }, wide, seed: seed + i * 1.7, uneven: 0.25 });
-    m.flat(g, [[0, -T - 0.01, p[3]], [L, -T - 0.01, q[3]], [L, T + 0.01, q[3]], [0, T + 0.01, p[3]]], [0, 0, 1], { ...look, whole: true }); for (const [u, s, y] of [[0, -1, p[3]], [L, 1, q[3]]]) m.flat(g, [[u, -T, y0], [u, T, y0], [u, T, y], [u, -T, y]], [s, 0, 0], look); }
+    if (m.level >= 1) m.flat(g, [[0, -T - 0.01, p[3]], [L, -T - 0.01, q[3]], [L, T + 0.01, q[3]], [0, T + 0.01, p[3]]], [0, 0, 1], { ...look, whole: true }); if (m.level >= 1) for (const [u, s, y] of [[0, -1, p[3]], [L, 1, q[3]]]) m.flat(g, [[u, -T, y0], [u, T, y0], [u, T, y], [u, -T, y]], [s, 0, 0], look); }
 }
 
 const COBBLES = [0x7d756c, 0x8e8378, 0x6c655d, 0x93846f, 0x807160, 0x8f867c].map(lin), BEDDED_IN = of('coursed', 0x8d8476), BANK_GAP = of('concrete', 0x3f372e);

@@ -11,6 +11,7 @@ import { laidStack } from '../kit/chimneys.js';
 import { drumLamp, wallDish } from '../kit/fittings.js';
 import { archSeat, basketTub, cushionBox, gardenSofa, slatTable, tubChair } from '../kit/furniture.js';
 import { bigFlags, deck } from '../kit/ground.js';
+import { uncutWalls } from '../kit/parapets.js';
 import { grow, growTall, mownLawn, thriftHeads } from '../kit/planting.js';
 import { beamBalcony, clearLights, crossRail, freeGlass } from '../kit/porches.js';
 import { capTiles, leanRoof, rafterFeet, slateVent, solarPanels, stepFlashing } from '../kit/roofs.js';
@@ -143,4 +144,4 @@ function grounds(m) {
   for (const [u, o, t] of [[31.5, 2.3, 0.5], [32.9, 2.2, -0.4]]) basketTub(m, f, u, o, 5.57, t, WOVEN); cushionBox(m, f, 29.5, 30.5, 1.1, 1.75, 5.57, { look: of('boards', 0x4d3d33), lid: of('boards', 0x57463b) }); for (const [u, o, t] of [[22.1, 2.0, -1.2], [22.9, 3.1, 2.6]]) tubChair(m, f, u, o, 5.57, t); slatTable(m, f, 22.9, 2.3, 5.57, { long: 0.7, wide: 0.7 }); tubChair(m, f, 31.9, 1.6, 8.32, 0.3); tubChair(m, f, 30.3, 1.5, 8.32, -0.4);
 }
 
-export const BLOCKHOUSE_COTTAGES = { 232643513: built(house, terrace, front, wing, platform, yard, grounds) };
+export const BLOCKHOUSE_COTTAGES = { 232643513: built(...[house, terrace, front, wing, platform, yard, grounds].map((part) => (m, ...more) => part(uncutWalls(m), ...more))) };
