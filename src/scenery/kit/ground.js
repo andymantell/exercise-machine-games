@@ -1,15 +1,16 @@
 // What is underfoot: paving, flags, brick.
-import { block, chance, timber } from '../kit.js';
+import { chance, block, timber } from '../kit.js';
 import { Frame, lin } from '../parts.js';
 import { LAYER } from '../textures.js';
-import { edged, inside, of } from './basics.js';
+import { edged, inside, of, gloss, tint } from './basics.js';
+import { granite } from '../recipes.js';
 
 const FLAGS = [0x8d8172, 0x978b7a, 0x82776a, 0x9f9382].map((h) => of('concrete', h));
 const BED = of('concrete', 0x6d6356);
-// Paving inside a ring of [u, o] that turns no corner inwards along o: one bed, and close to a flag to each 0.6 by 0.45 m on it.
-export function flags(m, f, ring, y, seed) {
+// Paving inside a ring of [u, o] that turns no corner inwards along o: one bed, and close to a flag to each 0.6 by 0.45 m on it. tones: four looks for the flags.
+export function flags(m, f, ring, y, seed, tones = FLAGS) {
   const us = ring.map((p) => p[0]), os = ring.map((p) => p[1]), O0 = Math.min(...os), O1 = Math.max(...os), near = m.level > 2, step = near ? 0.45 : 0.9, span = (o) => { const x = []; for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) { const [a, p] = ring[i], [b, q] = ring[j]; if (p > o !== q > o) x.push(a + ((b - a) * (o - p)) / (q - p)); } return x.sort((a, b) => a - b); };
-  for (let o = O0, j = 0; o < O1 - 0.02; o += step, j++) { const e = Math.min(O1, o + step), x = span((o + e) / 2); for (let k = 1; k < x.length; k += 2) { m.flat(f, [[x[k - 1], o, y], [x[k], o, y], [x[k], e, y], [x[k - 1], e, y]], [0, 0, 1], near ? BED : FLAGS[1]); if (near) for (let u = x[k - 1] - 0.3 * (j % 2), i = 0; u < x[k]; i++) { const w = 0.45 + 0.3 * chance(seed + i * 3.1 + j * 7.7), a = Math.max(u, x[k - 1]) + 0.008, b = Math.min(u + w, x[k]) - 0.008; if (b - a > 0.05) m.flat(f, [[a, o + 0.008, y + 0.012], [b, o + 0.008, y + 0.012], [b, e - 0.008, y + 0.012 + 0.004 * chance(i + j)], [a, e - 0.008, y + 0.012]], [0, 0, 1], FLAGS[Math.floor(chance(seed + i * 5.3 + j * 2.9) * 4)]); u += w; } } }
+  for (let o = O0, j = 0; o < O1 - 0.02; o += step, j++) { const e = Math.min(O1, o + step), x = span((o + e) / 2); for (let k = 1; k < x.length; k += 2) { m.flat(f, [[x[k - 1], o, y], [x[k], o, y], [x[k], e, y], [x[k - 1], e, y]], [0, 0, 1], near ? BED : tones[1]); if (near) for (let u = x[k - 1] - 0.3 * (j % 2), i = 0; u < x[k]; i++) { const w = 0.45 + 0.3 * chance(seed + i * 3.1 + j * 7.7), a = Math.max(u, x[k - 1]) + 0.008, b = Math.min(u + w, x[k]) - 0.008; if (b - a > 0.05) m.flat(f, [[a, o + 0.008, y + 0.012], [b, o + 0.008, y + 0.012], [b, e - 0.008, y + 0.012 + 0.004 * chance(i + j)], [a, e - 0.008, y + 0.012]], [0, 0, 1], tones[Math.floor(chance(seed + i * 5.3 + j * 2.9) * 4)]); u += w; } } }
   for (let i = 0; i < ring.length; i++) { const [a, p] = ring[i], [b, q] = ring[(i + 1) % ring.length]; m.flat(f, [[a, p, y - 0.45], [b, q, y - 0.45], [b, q, y], [a, p, y]], [q - p, a - b, 0], BED); m.flat(f, [[a, p, y - 0.45], [b, q, y - 0.45], [b, q, y], [a, p, y]], [p - q, b - a, 0], BED); }
 }
 
@@ -23,6 +24,23 @@ export function brickPaving(m, f, u0, u1, o0, o1, y) {
 // One level sheet inside a ring of [u, o] at height y: a lawn, a bed, a terrace.
 export const flatRing = (m, f, ring, y, look) => { const p = ring.map(([u, o]) => { const [x, , z] = f.at(u, o, 0); return [x, y, z]; }); let a = 0; for (let i = 0; i < p.length; i++) { const q = p[(i + 1) % p.length]; a += p[i][0] * q[2] - q[0] * p[i][2]; } m.mesh.poly(a < 0 ? p : p.reverse(), look); };
 
+const BUFF_BRICKS = [0xb9a684, 0xae9a78, 0xc4b28f, 0xa6906f, 0xb7a07c].map((h) => of('concrete', h));
+// Brick paving laid in a herringbone inside a ring of [u, o] that turns no corner inwards: one bed with each brick by itself close to. size: [long, wide] of a brick; turn: which way the pattern runs.
+export function herringboneRing(m, f, ring, y, { size: [L, W] = [0.21, 0.105], turn = Math.PI / 4, tones = BUFF_BRICKS, bed = of('concrete', 0x7f725c), seed = 1 } = {}) {
+  m.flat(f, ring.map(([u, o]) => [u, o, y - (m.level > 2 ? 0.012 : 0)]), [0, 0, 1], m.level > 2 ? bed : tones[0]); if (m.level < 3) return;
+  const area = ring.reduce((t, [a, b], i) => { const [c, d] = ring[(i + 1) % ring.length]; return t + a * d - b * c; }, 0), R = area > 0 ? ring : [...ring].reverse(), clip = (p) => { for (let i = 0; i < R.length && p.length; i++) { const [a, b] = R[i], [c, d] = R[(i + 1) % R.length], side = ([u, o]) => (c - a) * (o - b) - (d - b) * (u - a), q = []; for (let j = 0; j < p.length; j++) { const A = p[j], B = p[(j + 1) % p.length], s = side(A), t = side(B); if (s >= 0) q.push(A); if (s * t < 0) q.push([A[0] + ((B[0] - A[0]) * s) / (s - t), A[1] + ((B[1] - A[1]) * s) / (s - t)]); } p = q; } return p; };
+  const c = Math.cos(turn), s = Math.sin(turn), us = ring.map((p) => p[0]), os = ring.map((p) => p[1]), mid = [(Math.min(...us) + Math.max(...us)) / 2, (Math.min(...os) + Math.max(...os)) / 2], far = Math.hypot(Math.max(...us) - mid[0], Math.max(...os) - mid[1]) + L, N = Math.ceil(far / W), e = 0.004;
+  // each step of the stair is one brick lying and one standing, and a stair every two bricks' length
+  for (let i = -N; i <= N; i++) for (let j = -N; j <= N; j++) { const k = (((i - j) % 4) + 4) % 4; if (k !== 0 && k !== 3) continue; const a = i * W, b = j * W, [w, h] = k === 0 ? [L, W] : [W, L]; const P = clip([[a + e, b + e], [a + w - e, b + e], [a + w - e, b + h - e], [a + e, b + h - e]].map(([p, q]) => [mid[0] + p * c - q * s, mid[1] + p * s + q * c])); if (P.length > 2) m.flat(f, P.map(([u, o]) => [u, o, y]), [0, 0, 1], tint(tones[Math.floor(chance(seed + i * 3.1 + j * 7.7) * tones.length)], i * 1.3 + j * 5.9 + seed, 0.16)); }
+}
+
+const IRON = of('render', 0x5d5a55);
+// An iron cover over a drain in a lane, its plate cast in small squares. l by w, its middle at u, o.
+export function drainCover(m, f, u, o, y, l = 0.62, w = 0.46) {
+  if (m.level < 2) return; m.flat(f, [[u - l / 2 - 0.03, o - w / 2 - 0.03, y], [u + l / 2 + 0.03, o - w / 2 - 0.03, y], [u + l / 2 + 0.03, o + w / 2 + 0.03, y], [u - l / 2 - 0.03, o + w / 2 + 0.03, y]], [0, 0, 1], of('concrete', 0x8f8b82)); m.flat(f, [[u - l / 2, o - w / 2, y + 0.003], [u + l / 2, o - w / 2, y + 0.003], [u + l / 2, o + w / 2, y + 0.003], [u - l / 2, o + w / 2, y + 0.003]], [0, 0, 1], of('render', 0x3a3835)); if (m.level < 3) return;
+  const n = Math.round(l / 0.065), k = Math.round(w / 0.065); for (let i = 0; i < n; i++) for (let j = 0; j < k; j++) { const a = u - l / 2 + ((i + 0.16) * l) / n, b = o - w / 2 + ((j + 0.16) * w) / k, p = (0.68 * l) / n, q = (0.68 * w) / k; m.flat(f, [[a, b, y + 0.009], [a + p, b, y + 0.009], [a + p, b + q, y + 0.009], [a, b + q, y + 0.009]], [0, 0, 1], IRON); }
+}
+
 // Gravel of a drive between two lines of [u, o] places, `near` and `far`, as many in each, over the `land` (u, o => height); close to, loose stones on it.
 export function gravel(m, f, near, far, land, { look = of('concrete', 0x7d746b), stones = [0x9a9186, 0x6a625a, 0xb0a79b, 0x857a6e, 0x58524c], many = 130, seed = 1 } = {}) {
   const at = ([u, o], y = 0) => [u, o, land(u, o) + y], kinds = stones.map((h) => of('concrete', h));
@@ -33,11 +51,11 @@ export function gravel(m, f, near, far, land, { look = of('concrete', 0x7d746b),
   }
 }
 
-// Flagstones inside u0..u1, o0..o1, their tops at y: a bed, and close to each stone by itself.
-export function bigFlags(m, f, u0, u1, o0, o1, y, looks, { size = 0.6, deep = 0.5, seed = 1 } = {}) {
+// Flagstones inside u0..u1, o0..o1, their tops at y: a bed, and close to each stone by itself; square: all of one size, in straight rows both ways.
+export function bigFlags(m, f, u0, u1, o0, o1, y, looks, { size = 0.6, deep = 0.5, seed = 1, square = false } = {}) {
   m.box(f, u0, u1, o0, o1, y - deep, y - (m.level > 2 ? 0.012 : 0), m.level > 2 ? of('concrete', 0x5b554b) : looks[0], { back: true }); if (m.level < 3) return;
   const rows = Math.max(1, Math.round((o1 - o0) / size)), d = (o1 - o0) / rows, r = (i, j) => { const v = Math.sin(i * 12.99 + j * 78.23 + seed) * 43758.5; return v - Math.floor(v); };
-  for (let j = 0; j < rows; j++) for (let u = u0, i = 0; u < u1 - 0.01; i++) { const w = size * (0.75 + 0.7 * r(i, j)), e = u1 - u - w < 0.25 ? u1 : u + w; m.flat(f, [[u + 0.006, o0 + j * d + 0.006, y], [e - 0.006, o0 + j * d + 0.006, y], [e - 0.006, o0 + (j + 1) * d - 0.006, y], [u + 0.006, o0 + (j + 1) * d - 0.006, y]], [0, 0, 1], looks[Math.floor(r(j, i + 9) * looks.length)]); u = e; }
+  for (let j = 0; j < rows; j++) for (let u = u0, i = 0; u < u1 - 0.01; i++) { const w = square ? size : size * (0.75 + 0.7 * r(i, j)), e = u1 - u - w < 0.25 ? u1 : u + w; m.flat(f, [[u + 0.006, o0 + j * d + 0.006, y], [e - 0.006, o0 + j * d + 0.006, y], [e - 0.006, o0 + (j + 1) * d - 0.006, y], [u + 0.006, o0 + (j + 1) * d - 0.006, y]], [0, 0, 1], looks[Math.floor(r(j, i + 9) * looks.length)]); u = e; }
 }
 
 const box = edged(0.008);
@@ -123,4 +141,48 @@ export function deck(m, f, ring, y, { wide = 0.14, deep = 0.22, tones = DECKING,
   const span = (o) => { const x = []; for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) { const [a, p] = ring[i], [b, q] = ring[j]; if (p > o !== q > o) x.push(a + ((b - a) * (o - p)) / (q - p)); } return x.sort((a, b) => a - b); };
   if (near) for (let i = 0; i < n; i++) { const a = O0 + i * d + 0.004, b = a + d - 0.008, p = span(a + 1e-4), q = span(b - 1e-4); if (p.length > 1 && q.length > 1) m.flat(f, [[p[0], a, y], [p[1], a, y], [q[1], b, y], [q[0], b, y]], [0, 0, 1], timber(f, tones[Math.floor(chance(seed + i * 3.1) * tones.length)], 'u', i * 0.37)); }
   for (let i = 0; i < ring.length; i++) { const [a, p] = ring[i], [b, q] = ring[(i + 1) % ring.length], r = [[a, p, y - deep], [b, q, y - deep], [b, q, y], [a, p, y]]; m.flat(f, r, [q - p, a - b, 0], B); m.flat(f, r, [p - q, b - a, 0], B); }
+}
+
+const CAST_IRON = of('concrete', 0x57504a);
+// An iron cover let into a road or pavement in its frame, ribbed close to, at height y (P1573): round, `w` across, or w by l.
+export function ironCover(m, f, u, o, y, { w = 0.6, l = w, round = false, look = CAST_IRON } = {}) {
+  if (m.level < 2) return; const k = { ...look, color: look.color.map((v) => v * 0.7) }; if (round) { const [x, , z] = f.at(u, o, 0); m.mesh.lathe({ x, z, sides: m.level > 2 ? 24 : 10, rings: [[w / 2, y - 0.1], [w / 2, y + 0.012], [w / 2 - 0.05, y + 0.014], [w / 2 - 0.055, y + 0.006], [0.001, y + 0.006]], ...look }); } else { m.box(f, u - w / 2, u + w / 2, o - l / 2, o + l / 2, y - 0.1, y + 0.008, look, { back: true }); }
+  if (m.level > 2) for (let i = -3; i <= 3; i++) { const a = (i / 4) * (w / 2), h = round ? Math.sqrt(Math.max(0, (w / 2 - 0.07) ** 2 - a * a)) : l / 2 - 0.04; m.box(f, u + a - 0.012, u + a + 0.012, o - h, o + h, y, y + 0.015, k, { back: true }); }
+}
+
+const SANDY = [0xc9b28d, 0xbfa882, 0xd2bd9a, 0xc4ad88].map((h) => of('concrete', h)), POOL_RIM = of('concrete', 0xdedbd0), POOL_TILE = of('concrete', 0x8fc4d8);
+// A swimming pool inside a ring of [u, o] places, its paving at y: a pale rim of stones `wide` across, a band of tiles down to the water, and the water itself, `down` below the rim; lanes: [u0, o0, u1, o1] dark lines seen through it; pieces: a ring with a hollow corner cut into parts that have none.
+export function swimmingPool(m, f, ring, y, { wide = 0.32, down = 0.16, water = gloss(0x2f9fd0, 'blue', 25), rim = POOL_RIM, tile = POOL_TILE, lanes = [], pieces = [ring] } = {}) {
+  const n = ring.length, area = ring.reduce((a, [u, o], i) => a + u * ring[(i + 1) % n][1] - ring[(i + 1) % n][0] * o, 0), way = Math.sign(area), edge = ring.map(([u, o], i) => { const [a, p] = ring[(i + n - 1) % n], [b, q] = ring[(i + 1) % n], n1 = [(o - p) * way, (a - u) * way], n2 = [(q - o) * way, (u - b) * way], l1 = Math.hypot(...n1), l2 = Math.hypot(...n2), s = [n1[0] / l1 + n2[0] / l2, n1[1] / l1 + n2[1] / l2], k = (2 * wide) / (s[0] ** 2 + s[1] ** 2); return [u + s[0] * k, o + s[1] * k]; });
+  for (const p of pieces) m.flat(f, p.map(([u, o]) => [u, o, y - down]), [0, 0, 1], { ...water, whole: true }); if (m.level < 1) return;
+  const lip = y + 0.03; for (let i = 0; i < n; i++) { const j = (i + 1) % n, [a, p] = ring[i], [b, q] = ring[j], [c, r] = edge[i], [d, s] = edge[j], out = [(q - p) * way, (a - b) * way, 0]; m.flat(f, [[a, p, lip - 0.05], [b, q, lip - 0.05], [b, q, y - down - 0.02], [a, p, y - down - 0.02]], out.map((v) => -v), tile); m.flat(f, [[a, p, lip - 0.05], [b, q, lip - 0.05], [b, q, lip], [a, p, lip]], out.map((v) => -v), rim); m.flat(f, [[c, r, lip - 0.06], [d, s, lip - 0.06], [d, s, lip], [c, r, lip]], out, rim);
+    const long = Math.hypot(b - a, q - p), k = m.level > 2 ? Math.max(1, Math.round(long / 0.6)) : 1, at = (A, B, t) => [A[0] + (B[0] - A[0]) * t, A[1] + (B[1] - A[1]) * t], g = m.level > 2 ? 0.006 / long : 0; for (let t = 0; t < k; t++) { const [x0, x1] = [t / k + g, (t + 1) / k - g], tint = 0.96 + 0.06 * chance(i * 7 + t * 3.1); m.flat(f, [at(ring[i], ring[j], x0), at(ring[i], ring[j], x1), at(edge[i], edge[j], x1), at(edge[i], edge[j], x0)].map((v) => [...v, lip]), [0, 0, 1], { ...rim, color: rim.color.map((v) => v * tint) }); } }
+  for (const [a, p, b, q] of lanes) { const l = Math.hypot(b - a, q - p), s = [(-(q - p) / l) * 0.12, ((b - a) / l) * 0.12]; m.flat(f, [[a - s[0], p - s[1]], [b - s[0], q - s[1]], [b + s[0], q + s[1]], [a + s[0], p + s[1]]].map((v) => [...v, y - down + 0.004]), [0, 0, 1], gloss(0x1f4f80, 'blue', 25)); }
+}
+// Sand-coloured slabs for `bigFlags`.
+export const SAND_SLABS = SANDY;
+
+// The roller a pool's cover winds on: a drum of blue quilted sheet between two stands, its axle from [u0, o0] to [u1, o1].
+export function poolRoller(m, f, [u0, o0], [u1, o1], y, look = of('render', 0x1d4a86)) { if (m.level < 1) return; m.mesh.bar(f.at(u0, o0, y + 0.42), f.at(u1, o1, y + 0.42), 0.2, look, m.level > 2 ? 14 : 6); if (m.level > 1) for (const [u, o] of [[u0, o0], [u1, o1]]) m.box(f, u - 0.05, u + 0.05, o - 0.25, o + 0.25, y, y + 0.48, gloss(0xb9bdbf, 'grey'), { back: true }); }
+
+// A raised floor with a curved front: `line` [u, o] places round its edge from left to right as one looks at it, and `inner` the place they all see; y0 the ground before it, y1 its floor. Rough stone in front, flat stones along the top.
+export function raisedRound(m, f, line, inner, y0, y1, { stone, cope = of('concrete', 0xc9b99c), wide = 0.42, floor = SANDY[0], seed = 1 } = {}) {
+  const c = f.at(...inner, 0); for (let i = 1; i < line.length; i++) { const A = f.at(...line[i - 1], 0), B = f.at(...line[i], 0), g0 = new Frame(A[0], A[2], B[0] - A[0], B[2] - A[2]), out = (c[0] - A[0]) * g0.n[0] + (c[2] - A[2]) * g0.n[1] < 0, g = out ? g0 : new Frame(B[0], B[2], A[0] - B[0], A[2] - B[2]), l = Math.hypot(B[0] - A[0], B[2] - A[2]), W = { u0: 0, u1: l, y0: y0 - 0.3, top: [[0, y1], [l, y1]], holes: [] };
+    if (stone && m.level > 1) granite(m, g, W, 'coursed', { ...stone, seed: seed + i }); else m.wall(g, { ...W, look: stone ? stone.look : cope }); m.flat(f, [[...line[i - 1], y1 - 0.01], [...line[i], y1 - 0.01], [...inner, y1 - 0.01]], [0, 0, 1], floor);
+    if (m.level > 0.5) { const e = wide * 0.22; m.flat(g, [[-e * 0.5, 0.06, y1 + 0.07], [l + e * 0.5, 0.06, y1 + 0.07], [l - e, -wide, y1 + 0.07], [e, -wide, y1 + 0.07]], [0, 0, 1], { ...cope, color: cope.color.map((v) => v * (0.9 + 0.14 * chance(seed + i * 3.7))) }); m.flat(g, [[-e * 0.5, 0.06, y1], [l + e * 0.5, 0.06, y1], [l + e * 0.5, 0.06, y1 + 0.07], [-e * 0.5, 0.06, y1 + 0.07]], [0, 1, 0], cope); m.flat(g, [[e, -wide, y1 - 0.02], [l - e, -wide, y1 - 0.02], [l - e, -wide, y1 + 0.07], [e, -wide, y1 + 0.07]], [0, -1, 0], cope); } }
+}
+
+const WORLD = new Frame(0, 0, 1, 0), KERBSTONES = [0x8f897e, 0x85807a, 0x999388, 0x7d7870].map((h) => of('concrete', h));
+// A strip laid on the ground along places [x, z, y], `wide` across and `up` above it: a painted line on a road, or a band of pale setts or cement across tar. look: a colour, or several that change from one place to the next.
+export function roadStrip(m, line, wide, look, up = 0.022) {
+  if (m.level < 2) return; const side = (i) => { const a = line[Math.max(0, i - 1)], b = line[Math.min(line.length - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [-(b[1] - a[1]) / l, (b[0] - a[0]) / l]; }; for (let i = 1; i < line.length; i++) { const [p, q] = [line[i - 1], line[i]], [g, h] = [side(i - 1), side(i)], w = wide / 2, at = (v, n, s) => [v[0] + n[0] * w * s, v[1] + n[1] * w * s, v[2] + up]; m.flat(WORLD, [at(p, g, -1), at(q, h, -1), at(q, h, 1), at(p, g, 1)], [0, 0, 1], Array.isArray(look) ? look[(i * 7) % look.length] : look); }
+}
+// A kerb of long granite stones along places [x, z, y], each stone from one place to the next, `wide` across and standing `up` over the road; the road is on the side to the left of the line as the map has it.
+export function graniteKerb(m, line, { wide = 0.18, up = 0.1 } = {}) {
+  if (m.level < 1) return;
+  const turn = (i) => { const [a, b, c] = [line[i - 1], line[i], line[i + 1]]; if (!a || !c) return 0; const p = [b[0] - a[0], b[1] - a[1]], q = [c[0] - b[0], c[1] - b[1]]; return Math.tan(Math.atan2(p[0] * q[1] - p[1] * q[0], p[0] * q[0] + p[1] * q[1]) / 2); }; // the stones' ends are cut to the bend, so that they meet
+  for (let i = 1; i < line.length; i++) {
+    const [a, b] = [line[i - 1], line[i]], f = new Frame(a[0], a[1], b[0] - a[0], b[1] - a[1]), l = Math.hypot(b[0] - a[0], b[1] - a[1]), [j, k] = [turn(i - 1), turn(i)];
+    block(m, f, 0.004, l - 0.004, -wide, 0, -0.3, up, KERBSTONES[(i * 7) % 4], { c: 0.014, back: true, way: ([u, o, d]) => [u + o * (j * (1 - u / l) - (k * u) / l), o, a[2] + ((b[2] - a[2]) * u) / l + d] });
+  }
 }

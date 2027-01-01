@@ -246,6 +246,9 @@ const PLANTS = {
   petunias(m, x, y, z, size, seed, fine) { PLANTS.flecks(m, x, y, z, size, seed, fine, [0xd02c6e, 0xe0608f, 0xb81c50, 0xe58aa8], 520, 0.05); }, // over a `bush` in a flower box (P1478)
   redpetunias(m, x, y, z, size, seed, fine) { PLANTS.flecks(m, x, y, z, size, seed, fine, [0xa8142a, 0x5f7f34, 0xc02a50, 0x8c1024, 0x4d6c2b, 0xdba9ba, 0x6f8f3c, 0xb01c38], 1900, 0.021); }, // red and a few pale ones among their leaves (P1406)
   pinkice(m, x, y, z, size, seed, fine) { PLANTS.iceplant(m, x, y, z, size, seed, fine, [0xc64fc0, 0xb93cae, 0xd468cd, 0x9c1f48], 0.85, 0xf3dcc6); }, // the brighter kind beside `purpleice`, crimson buds among it (P1374)
+  whitepetunias(m, x, y, z, size, seed, fine) { PLANTS.flecks(m, x, y, z, size, seed, fine, [0xf4f3f6, 0xf1eff5, 0xe6e4ec, 0xfbfafa, 0x4d6c2b, 0xefeaf4, 0x5f7f34], 9500, 0.015, 0.8); }, // white, in the Parade's planters (P307), as is the next
+  lobelia(m, x, y, z, size, seed, fine) { PLANTS.flecks(m, x, y, z, size, seed, fine, [0x5a46b0, 0x4d3a9c, 0x6f5cc4, 0x52703a, 0x7d6bd0, 0x46348c], 11000, 0.011, 0.75); }, // violet
+  purplepetunias(m, x, y, z, size, seed, fine) { PLANTS.flecks(m, x, y, z, size, seed, fine, [0x8a3f9c, 0xa45ab4, 0x5f7f34, 0x74308a, 0xb77cc6, 0x4d6c2b, 0x93489f], 5200, 0.017); }, // over the sills of the cream restaurant (P307)
   goldpetunias(m, x, y, z, size, seed, fine) { PLANTS.flecks(m, x, y, z, size, seed, fine, [0xd9b23a, 0x6a3a90, 0x5f7f34, 0xe2c65c, 0x8553a6, 0x4d6c2b], 1300, 0.02); }, // yellow and violet (P1406)
   // A giant echium, `size` tall, in the spring before its flowers open: a tower of short green leaves set close, white buds between, long leaves hanging about its foot (P1406).
   greenechium(m, x, y, z, size, seed, fine) {
@@ -457,9 +460,24 @@ const PLANTS = {
     if (fine) for (let i = 0; i < 6; i++) { const a = i * 2.4 + seed, c = Math.cos(a), s = Math.sin(a), r = size * 0.12, h = size * (0.95 + 0.25 * rand(seed + i * 7)); m.bar([x + c * r, y, z + s * r], [x + c * (r + 0.14), y + h, z + s * (r + 0.14)], 0.005, flat(0x5a6a34), 4); for (let k = 0; k < 7; k++) { const t = 0.72 + 0.045 * k, X = x + c * (r + 0.14 * t), Y = y + h * t, Z = z + s * (r + 0.14 * t), b = a + (k % 2 ? 0.7 : -0.7), w = 0.021 - 0.0016 * k; for (const e of [-0.6, 0.6]) m.blade([[X, Y, Z], [X + Math.cos(b + e) * w * 1.6, Y + w * 0.7, Z + Math.sin(b + e) * w * 1.6], [X + Math.cos(b) * w, Y + w * 2, Z + Math.sin(b) * w]], [0, 1, 0], flat(k % 2 ? 0x96124e : 0xa82066)); } }
   },
   // Montbretia: a tuft of narrow leaves with sprays of orange over it.
-  montbretia(m, x, y, z, size, seed, fine) {
-    for (let i = 0, n = fine ? 34 : 7; i < n; i++) { const q = rand(seed + i), a = i * 2.4 + q, r = 0.2 * size * Math.sqrt(rand(seed + i * 3)); strap(m, x + Math.cos(a) * r, y - 0.03, z + Math.sin(a) * r, a, { long: size * (0.7 + 0.4 * q), wide: fine ? 0.026 : 0.09, lean: 0.15 + 0.5 * q, droop: 0.3, look: flat(q < 0.5 ? 0x6f8a35 : 0x86963f) }); }
-    for (let i = 0, n = fine ? 13 : 4; i < n; i++) { const a = i * 2.4 + seed, r = size * (0.15 + 0.35 * rand(seed + i * 7)), h = y + size * (0.75 + 0.35 * rand(seed + i * 5)), c = Math.cos(a), s = Math.sin(a), w = fine ? 0.02 : 0.07; for (let k = 0; k < (fine ? 7 : 1); k++) { const X = x + c * (r + k * 0.028), Z = z + s * (r + k * 0.028), Y = h - k * k * 0.0035; m.blade([[X - s * w, Y, Z + c * w], [X + s * w, Y, Z - c * w], [X + c * w * 1.6, Y + w * 1.8, Z + s * w * 1.6]], [0, 1, 0], flat(k % 2 ? 0xe8671c : 0xf08a24)); } }
+  montbretia(m, x, y, z, size, seed, fine, flowers = [0xe8671c, 0xf08a24], leaves = [0x6f8a35, 0x86963f]) {
+    for (let i = 0, n = fine ? 34 : 7; i < n; i++) { const q = rand(seed + i), a = i * 2.4 + q, r = 0.2 * size * Math.sqrt(rand(seed + i * 3)); strap(m, x + Math.cos(a) * r, y - 0.03, z + Math.sin(a) * r, a, { long: size * (0.7 + 0.4 * q), wide: fine ? 0.026 : 0.09, lean: 0.15 + 0.5 * q, droop: 0.3, look: flat(leaves[q < 0.5 ? 0 : 1]) }); }
+    for (let i = 0, n = fine ? 13 : 4; i < n; i++) { const a = i * 2.4 + seed, r = size * (0.15 + 0.35 * rand(seed + i * 7)), h = y + size * (0.75 + 0.35 * rand(seed + i * 5)), c = Math.cos(a), s = Math.sin(a), w = fine ? 0.02 : 0.07; for (let k = 0; k < (fine ? 7 : 1); k++) { const X = x + c * (r + k * 0.028), Z = z + s * (r + k * 0.028), Y = h - k * k * 0.0035; m.blade([[X - s * w, Y, Z + c * w], [X + s * w, Y, Z - c * w], [X + c * w * 1.6, Y + w * 1.8, Z + s * w * 1.6]], [0, 1, 0], flat(flowers[k % 2])); } }
+  },
+  redmontbretia(m, x, y, z, size, seed, fine) { PLANTS.montbretia(m, x, y, z, size, seed, fine, [0xc41a12, 0xdc3018], [0x5c8a2c, 0x7ba03a]); }, // the same in scarlet, over fresher leaves (P1499)
+  // A tree mallow (lavatera): long loose stems leaning apart, soft leaves low down, open pink flowers up the top half of every one (P1499).
+  pinklavatera(m, x, y, z, size, seed, fine) {
+    const leaf = [0x6f9440, 0x86a84c, 0x5b7f34].map(flat), pink = [0xd65aa8, 0xc4489a, 0xe27cbc].map(flat), stem = flat(0x71804a), n = fine ? 15 : 5;
+    for (let i = 0; i < n; i++) {
+      const q = rand(seed + i), a = i * 2.39996 + seed, c = Math.cos(a), s = Math.sin(a), r = size * (0.08 + 0.34 * Math.sqrt(q)), h = size * (0.68 + 0.34 * rand(seed + i * 3)), at = (t) => [x + c * (0.05 + r * t * t), y + h * t, z + s * (0.05 + r * t * t)];
+      for (let k = 0; k < 3; k++) m.bar(at(k / 3), at((k + 1) / 3), 0.009 - 0.002 * k, stem, 3);
+      for (let k = 0, N = fine ? 26 : 4; k < N; k++) { const t = 0.12 + 0.8 * k / N, p = at(t), b = k * 2.4 + i, l = size * (fine ? 0.085 : 0.24) * (1.15 - 0.7 * t), C = Math.cos(b), S = Math.sin(b), P = (u, v, w) => [p[0] + C * u * l - S * v * l, p[1] + w * l, p[2] + S * u * l + C * v * l]; m.blade([P(0.1, 0, 0), P(0.7, 0.55, 0.15), P(1.5, 0, -0.15), P(0.7, -0.55, 0.15)], unit(C * 0.3, 0.9, S * 0.3), leaf[(i + k) % 3], [0.65, 1, 1.05, 1]); }
+      for (let k = 0, N = fine ? 13 : 3; k < N; k++) { // each flower five petals round a darker eye, facing out and a little up
+        const t = 0.5 + 0.5 * (k + rand(seed + i * 7 + k)) / N, p = at(t), b = k * 2.4 + i * 1.3, C = Math.cos(b), S = Math.sin(b), N3 = unit(C, 0.45, S), U = unit(-S, 0, C), V = [N3[1] * U[2] - N3[2] * U[1], N3[2] * U[0] - N3[0] * U[2], N3[0] * U[1] - N3[1] * U[0]], w = (fine ? 0.042 : 0.11) * (1.1 - 0.35 * t), o = [p[0] + C * 0.05, p[1], p[2] + S * 0.05], on = (g, e, d) => [0, 1, 2].map((d3) => o[d3] + (U[d3] * Math.cos(g) + V[d3] * Math.sin(g)) * e + N3[d3] * d);
+        if (fine) for (let e = 0; e < 5; e++) { const g = e * 1.2566; m.blade([o, on(g - 0.55, w * 0.85, 0.012), on(g, w, 0.018), on(g + 0.55, w * 0.85, 0.012)], N3, pink[(i + k) % 3], [0.6, 1, 1.1, 1]); }
+        else m.blade([on(0.8, w, 0), on(2.4, w, 0), on(3.9, w, 0), on(5.5, w, 0)], N3, pink[(i + k) % 3]);
+      }
+    }
   },
   // A tall echium gone over: a spire of dry brown bracts above a skirt of long hanging leaves.
   echium(m, x, y, z, size, seed, fine, tones = [0x6d6a58, 0x5a5648, 0x7d7a66, 0x5f6b45], stout = 1) {

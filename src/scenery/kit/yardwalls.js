@@ -229,15 +229,15 @@ export function cobbleTopWall(m, f, line, { foot, high, wide = 0.5, seed = 1 }) 
   });
 }
 
-// A free wall along [u, o, top] points, `wide` thick, with a rough coping.
-export function copedWall(m, f, line, y0, wide, look) {
+// A free wall along [u, o, top] points, `wide` thick, with a rough coping; cope: what that is made of.
+export function copedWall(m, f, line, y0, wide, look, cope = LOOK.coping) {
   for (let i = 1; i < line.length; i++) {
     const [a, p, h] = line[i - 1], [b, q, k] = line[i], P = f.at(a, p, 0), Q = f.at(b, q, 0), g = new Frame(P[0], P[2], Q[0] - P[0], Q[2] - P[2]), L = Math.hypot(b - a, q - p), w = wide / 2;
     for (const s of [1, -1]) {
       m.flat(g, [[0, s * w, y0], [L, s * w, y0], [L, s * w, k], [0, s * w, h]], [0, s, 0], look);
-      m.flat(g, [[0, s * (w + 0.05), h], [L, s * (w + 0.05), k], [L, s * (w + 0.05), k + 0.1], [0, s * (w + 0.05), h + 0.1]], [0, s, 0], LOOK.coping);
+      m.flat(g, [[0, s * (w + 0.05), h], [L, s * (w + 0.05), k], [L, s * (w + 0.05), k + 0.1], [0, s * (w + 0.05), h + 0.1]], [0, s, 0], cope);
     }
-    m.flat(g, [[0, -w - 0.05, h + 0.1], [L, -w - 0.05, k + 0.1], [L, w + 0.05, k + 0.1], [0, w + 0.05, h + 0.1]], [0, 0, 1], LOOK.coping);
+    m.flat(g, [[0, -w - 0.05, h + 0.1], [L, -w - 0.05, k + 0.1], [L, w + 0.05, k + 0.1], [0, w + 0.05, h + 0.1]], [0, 0, 1], cope);
     for (const [u, y, s] of [[0, h, -1], [L, k, 1]]) m.flat(g, [[u, -w, y0], [u, w, y0], [u, w, y + 0.1], [u, -w, y + 0.1]], [s, 0, 0], look);
   }
 }
@@ -260,8 +260,8 @@ export const paleFence = (m, f, a, b, foot, high, n, seed) => { // upright board
 const GREYED = [0x9a8272, 0x8c7566, 0xa68f7f, 0x7f6a5c];
 const FENCE = of('boards', 0x9a8068);
 // A close fence of greyed upright boards along [u, o] places, from height y0 to y1.
-export function closeFence(m, f, line, y0, y1, seed) {
-  for (let i = 1; i < line.length; i++) { const A = f.at(...line[i - 1], 0), B = f.at(...line[i], 0), g = new Frame(A[0], A[2], B[0] - A[0], B[2] - A[2]), l = Math.hypot(B[0] - A[0], B[2] - A[2]); if (m.level < 3) { m.box(g, 0, l, -0.05, 0.05, y0, y1, FENCE, { back: true }); continue; } for (const s of [1, -1]) { const h = s > 0 ? g : new Frame(B[0], B[2], A[0] - B[0], A[2] - B[2]); boards(m, h, { u0: 0, u1: l, o: 0.03, y0, top: [[0, y1], [l, y1]], tones: GREYED, look: FENCE, wide: 0.14, seed: seed + i + s }); } m.box(g, 0, l, -0.07, 0.07, y1, y1 + 0.04, timber(g, 0xa9978a, 'u', i), { under: true, back: true }); }
+export function closeFence(m, f, line, y0, y1, seed, { look = FENCE, tones = GREYED } = {}) {
+  for (let i = 1; i < line.length; i++) { const A = f.at(...line[i - 1], 0), B = f.at(...line[i], 0), g = new Frame(A[0], A[2], B[0] - A[0], B[2] - A[2]), l = Math.hypot(B[0] - A[0], B[2] - A[2]); if (m.level < 3) { m.box(g, 0, l, -0.05, 0.05, y0, y1, look, { back: true }); continue; } for (const s of [1, -1]) { const h = s > 0 ? g : new Frame(B[0], B[2], A[0] - B[0], A[2] - B[2]); boards(m, h, { u0: 0, u1: l, o: 0.03, y0, top: [[0, y1], [l, y1]], tones, look, wide: 0.14, seed: seed + i + s }); } m.box(g, 0, l, -0.07, 0.07, y1, y1 + 0.04, timber(g, 0xa9978a, 'u', i), { under: true, back: true }); }
 }
 
 // A garden gate of upright boards from a to b, its top in a shallow curve.
@@ -370,6 +370,55 @@ export function looseStone(m, f, y0, { l, w, h, lean = 0 }, look, seed = 1) {
   const at = (i, k) => { const [u, o] = rim[i % n], [s, t] = rings[k], g = 0.06 * h * (c(i * 3 + k * 7) - 0.5); return [u * s + g, o * s + g, y0 + h * t * (0.9 + 0.2 * c(i + k * 11)) + lean * (u * s + l / 2)]; }, top = [0, 0, y0 + h * 1.02 + (lean * l) / 2], mid = [0, 0, y0 + h / 2 + (lean * l) / 2];
   const face = (q, tone) => { const e = q.reduce((v, p) => v.map((x, i) => x + p[i] / q.length), [0, 0, 0]), a = q[1].map((v, i) => v - q[0][i]), b = q[2].map((v, i) => v - q[0][i]), x = [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], s = Math.sign(x.reduce((v, d, i) => v + d * (e[i] - mid[i]), 0)) || 1; m.flat(f, q, x.map((v) => v * s), { ...look, color: look.color.map((v) => v * tone) }); };
   for (let i = 0; i < n; i++) { for (let k = 1; k < rings.length; k++) { const [A, B, C, E] = [at(i, k - 1), at(i + 1, k - 1), at(i + 1, k), at(i, k)], tone = 0.95 + 0.1 * c(i * 5 + k); face([A, B, C], tone); face([A, C, E], tone); } face([at(i, rings.length - 1), at(i + 1, rings.length - 1), top], 1.03); }
+}
+
+// A gate of painted upright boards on two rails, its head a shallow bow or a hollow. a, b: from where to where along u; rise: how much higher (or, below 0, lower) its middle stands than its sides.
+export function picketGate(m, f, a, b, o, y, { high = 1.1, rise = 0.1, paint = gloss(0xeeeeea), gap = 0.02, boards = Math.round((b - a) / 0.14) } = {}) {
+  if (m.level < 2) { m.box(f, a, b, o - 0.02, o + 0.02, y, y + high, paint, { back: true }); return; } const w = (b - a) / boards, head = (u) => y + high - Math.max(0, rise) * ((2 * (u - a)) / (b - a) - 1) ** 2 + Math.min(0, rise) * (1 - ((2 * (u - a)) / (b - a) - 1) ** 2);
+  for (let i = 0; i < boards; i++) { const c = a + (i + 0.5) * w; block(m, f, c - w / 2 + gap / 2, c + w / 2 - gap / 2, o - 0.012, o + 0.012, y + 0.04, head(c), { ...paint, color: paint.color.map((v) => v * (0.95 + 0.07 * chance(a + i * 3.1))) }, { back: true, c: 0.004 }); } for (const h of [0.2, high - 0.32]) m.box(f, a, b, o - 0.045, o - 0.012, y + h, y + h + 0.09, paint, { back: true, under: true });
+}
+
+// A painted picket fence along a line of [u, o]: flat boards with a hand's gap on two rails, and a post at each end of every stretch. There from every distance, as one thin board far off.
+export function paintedFence(m, f, line, y, { high = 0.95, paint = gloss(0x86a9bf), gap = 0.155, wide = 0.1, post = high + 0.06 } = {}) {
+  for (let i = 1; i < line.length; i++) {
+    const A = f.at(...line[i - 1], 0), B = f.at(...line[i], 0), g = new Frame(A[0], A[2], B[0] - A[0], B[2] - A[2]), L = Math.hypot(B[0] - A[0], B[2] - A[2]); for (const u of m.level > 1 ? [0, L] : []) m.box(g, u - 0.055, u + 0.055, -0.06, 0.05, y - 0.3, y + post, paint, { back: true });
+    if (m.level < 2) { m.box(g, 0, L, -0.02, 0.02, y + 0.05, y + high, { ...paint, color: paint.color.map((v) => v * 0.85) }, { back: true }); continue; }
+    for (const r of [0.2, high - 0.28]) m.box(g, 0, L, -0.05, -0.012, y + r, y + r + 0.08, paint, { back: true, under: true }); const n = Math.max(1, Math.round(L / gap)); for (let j = 0; j < n; j++) { const u = ((j + 0.5) * L) / n; m.box(g, u - wide / 2, u + wide / 2, -0.012, 0.01, y + 0.04, y + high + 0.012 * Math.sin(j * 5.3 + i), { ...paint, color: paint.color.map((v) => v * (0.93 + 0.1 * chance(i * 7 + j * 1.9))) }, { back: true }); }
+  }
+}
+
+const LARCH = [0x8d8272, 0x81776a, 0x978b79, 0x776e62];
+// Garden fence panels of thin boards lapped one over the next, gone grey, between square posts; each panel as long as its stretch of `line` [u, o] divides into about 1.8 m.
+export function panelFence(m, f, line, y, { high = 1.75, tones = LARCH } = {}) {
+  for (let i = 1; i < line.length; i++) {
+    const A = f.at(...line[i - 1], 0), B = f.at(...line[i], 0), g = new Frame(A[0], A[2], B[0] - A[0], B[2] - A[2]), L = Math.hypot(B[0] - A[0], B[2] - A[2]), n = Math.max(1, Math.round(L / 1.83)), d = L / n;
+    if (m.level < 2) { m.box(g, 0, L, -0.03, 0.03, y, y + high, of('boards', tones[1]), { back: true }); continue; }
+    for (let j = 0; j <= n; j++) m.box(g, j * d - 0.05, j * d + 0.05, -0.05, 0.05, y - 0.3, y + high + 0.06, timber(g, tones[2], 'y', j + i), { back: true });
+    for (let j = 0; j < n; j++) { const a = j * d + 0.05, b = (j + 1) * d - 0.05, k = m.level > 2 ? Math.round(high / 0.13) : 1, h = high / k; for (let q = 0; q < k; q++) { const look = timber(g, tones[Math.floor(chance(i * 9 + j * 3.3 + q * 1.7) * 4)], 'u', q + j), y0 = y + 0.05 + q * h; for (const s of [1, -1]) m.flat(g, [[a, s * 0.022, y0], [b, s * 0.022, y0], [b, s * 0.008, y0 + h], [a, s * 0.008, y0 + h]], [0, s, 0.1], look); } for (const s of [1, -1]) { const o0 = s > 0 ? 0.01 : -0.035; for (const u of [a, (a + b) / 2 - 0.02, b - 0.04]) m.box(g, u, u + 0.04, o0, o0 + 0.025, y + 0.05, y + high, timber(g, tones[0], 'y', u), { back: true }); } m.box(g, a, b, -0.04, 0.04, y + high, y + high + 0.03, timber(g, tones[2], 'u', j), { back: true, under: true }); }
+  }
+}
+
+const CEMENT_CAST = of('concrete', 0x8b857c);
+// A garden wall rendered smooth in grey cement, bending as it goes, its top rounded over (P1573, P1564): line: [u, o, foot, top] places; wide: how thick; round: how far down the rounding reaches; ends: a round end at its [beginning, end].
+export function castWall(m, f, line, { wide = 0.3, round = 0.1, look = CEMENT_CAST, cap = of('concrete', 0x9a948a), ends = [true, false] } = {}) {
+  const fine = m.level > 1, h = wide / 2, n = line.length, d = line.slice(1).map((q, i) => { const p = line[i], l = Math.hypot(q[0] - p[0], q[1] - p[1]); return [(q[0] - p[0]) / l, (q[1] - p[1]) / l]; });
+  const out = line.map((_, i) => { const a = d[Math.max(0, i - 1)], b = d[Math.min(n - 2, i)], s = [-(a[1] + b[1]), a[0] + b[0]], l = Math.hypot(...s), k = 1 / Math.max(0.5, (s[0] * -b[1] + s[1] * b[0]) / l); return [(s[0] / l) * k, (s[1] / l) * k]; });
+  const ring = fine ? [[h, null], [h, round], [h * 0.82, round * 0.3], [h * 0.4, 0], [-h * 0.4, 0], [-h * 0.82, round * 0.3], [-h, round], [-h, null]] : [[h, null], [h, 0], [-h, 0], [-h, null]]; // across it: how far out, how far below its top; null: its foot
+  const P = (i, [w, y]) => [line[i][0] + out[i][0] * w, line[i][1] + out[i][1] * w, y === null ? line[i][2] - 0.4 : line[i][3] - y];
+  for (let i = 1; i < n; i++) for (let j = 1; j < ring.length; j++) { const [w, y] = ring[j - 1], [v, z] = ring[j], side = y === null || z === null, s = Math.sign(w + v); m.flat(f, [P(i - 1, ring[j - 1]), P(i, ring[j - 1]), P(i, ring[j]), P(i - 1, ring[j])], side ? [out[i][0] * s, out[i][1] * s, 0] : [out[i][0] * s * 0.3, out[i][1] * s * 0.3, 1], side ? look : cap); }
+  ends.forEach((rounded, e) => { const i = e ? n - 1 : 0, t = e ? d[n - 2] : [-d[0][0], -d[0][1]], k = rounded && fine ? 6 : 1, at = (a) => { const c = Math.cos(a), s = rounded && fine ? Math.sin(a) : 0; return [line[i][0] + (out[i][0] * c + t[0] * s) * h, line[i][1] + (out[i][1] * c + t[1] * s) * h]; }; for (let j = 0; j < k; j++) { const a = at((j / k) * Math.PI), b = at(((j + 1) / k) * Math.PI), y = line[i][3] - (fine ? round * 0.6 : 0); m.flat(f, [[...a, line[i][2] - 0.4], [...b, line[i][2] - 0.4], [...b, y], [...a, y]], [t[0], t[1], 0], look); if (k > 1) m.flat(f, [[...a, y], [...b, y], [line[i][0], line[i][1], line[i][3]]], [0, 0, 1], cap); } });
+}
+
+const CONCRETE_POST = of('concrete', 0xa39d93);
+// A fence of boarded panels let in between concrete posts, each panel level and stepping down with the ground (P1573, P1574). posts: [u, o, foot, top] places; gravel: how high the concrete board under each panel is; tones: its wood.
+export function concretePostFence(m, f, posts, { gravel = 0.15, tones = [0x9a9186, 0x8d8479, 0xa59c90, 0x857c72], post = CONCRETE_POST, proud = 0.08, seed = 1 } = {}) {
+  const wood = of('boards', tones[0]), fine = m.level > 1, near = m.level > 2;
+  for (let i = 1; i < posts.length; i++) {
+    const p = posts[i - 1], q = posts[i], [g, l] = stretch(f, p, q), y0 = Math.min(p[2], q[2]), y1 = Math.min(p[3], q[3]) - proud, foot = y0 + (fine ? gravel : 0);
+    for (const s of [1, -1]) { const k = s > 0 ? g : g.back(l, 0); if (near) oldBoards(m, k, { u0: 0.05, u1: l - 0.05, o: 0.02, y0: foot, y1: y1 - 0.05, wide: 0.125, gap: 0.003, thick: 0.015, wood: tones, seed: seed + i * 3 + s }); m.flat(k, [[0, 0.018, y0 - 0.3], [l, 0.018, y0 - 0.3], [l, 0.018, y1], [0, 0.018, y1]], [0, 1, 0], wood); }
+    if (fine) { m.box(g, 0.05, l - 0.05, -0.04, 0.045, y1 - 0.05, y1, wood, { back: true, under: true }); m.box(g, 0.05, l - 0.05, -0.025, 0.03, y0 - 0.3, foot, post, { back: true }); }
+  }
+  if (fine) posts.forEach(([u, o, y0, y1], i) => { const a = posts[Math.max(0, i - 1)], b = posts[Math.min(posts.length - 1, i + 1)], g = new Frame(f.at(u, o, 0)[0], f.at(u, o, 0)[2], f.at(b[0], b[1], 0)[0] - f.at(a[0], a[1], 0)[0], f.at(b[0], b[1], 0)[2] - f.at(a[0], a[1], 0)[2]); m.box(g, -0.055, 0.055, -0.055, 0.06, y0 - 0.3, y1, post, { back: true }); });
 }
 
 const SLEEPERS = [0xb0a99f, 0xa39b91, 0xbab3a8, 0x9a9389].map((c) => of('boards', c));
