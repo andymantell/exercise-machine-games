@@ -198,6 +198,8 @@ import { WHITE_HOUSE } from './bryherwhitehouse.js';
 import { QUAY_HUT } from './quayhut.js';
 import { WATCH_HOUSE } from './watchhouse.js';
 import { ROAD_COTTAGE } from './roadcottage.js';
+import { NORMANDY_COTTAGE } from './normandycottage.js';
+import { PELISTRY_HOUSES } from './pelistryhouses.js';
 import { BOROUGH } from './borough.js';
 import { ESTATE_OFFICE } from './estateoffice.js';
 import { ROCKPOOL } from './rockpool.js';
@@ -392,6 +394,8 @@ export const MADE = {
   ...PENNLYON_WEST,
   ...WATCH_HOUSE,
   ...ROAD_COTTAGE,
+  ...NORMANDY_COTTAGE,
+  ...PELISTRY_HOUSES,
   ...BOROUGH,
   ...ESTATE_OFFICE,
   ...ROCKPOOL,

@@ -405,3 +405,10 @@ export function twigBush(m, f, u, o, y, { high = 1.1, wide = 1.2, many = 150, to
   for (let i = 0; i < n; i++) { const a = i * 2.39996 + seed, e = Math.sqrt((i + 0.5) / n), h = high * (1 - 0.45 * e * e) * (0.8 + 0.25 * K(i, 1)), P = (t, b = 0, k = 0) => [u + Math.cos(a + b) * e * (wide / 2) * t ** 0.8 + k * Math.cos(b * 7), o + Math.sin(a + b) * e * (wide / 2) * t ** 0.8 + k * Math.sin(b * 7), y + h * t], L = looks[i % looks.length]; m.mesh.bar(f.at(...P(0)), f.at(...P(0.5)), r0, L, 3); m.mesh.bar(f.at(...P(0.5)), f.at(...P(1)), r0 * 0.7, L, 3);
     if (near) for (let j = 0; j < 5; j++) { const t = 0.35 + 0.12 * j, b = (K(i, j + 2) - 0.5) * 1.1; m.mesh.bar(f.at(...P(t)), f.at(...P(Math.min(1.05, t + 0.28), b * 0.5, 0.05)), 0.0032, looks[(i + j) % looks.length], 3); } }
 }
+
+const LITTER = [0x8a5a34, 0x9c6a3e, 0x74492b, 0xa87c4c, 0x6a4a34, 0xb58e5e].map((h) => of('render', h));
+// Dry brown leaves lying heaped along a strip from a to b ([u, o] each, `wide` across), thickest along its middle where they lie `high` (Pelistry, P1068). y: the ground.
+export function leafLitter(m, f, a, b, y, { wide = 1.2, high = 0.14, many = 420, size = 0.05, tones = LITTER, seed = 1 } = {}) {
+  if (m.level < 2) return; const d = [b[0] - a[0], b[1] - a[1]], L = Math.hypot(...d), e = [d[0] / L, d[1] / L], n = Math.round(L * wide * many * (m.level > 2 ? 1 : 0.2)), big = m.level > 2 ? size : size * 2;
+  for (let i = 0; i < n; i++) { const c = (k) => chance(seed + i * 1.37 + k * 3.11), t = c(1), s = (c(2) + c(3) - 1) * 0.5, lump = 0.6 + 0.4 * Math.sin(t * L * 3.1 + seed) * Math.cos(s * 9), x = a[0] + d[0] * t - e[1] * s * wide, z = a[1] + d[1] * t + e[0] * s * wide, h = high * Math.max(0, 1 - Math.abs(s) * 2.4) * lump; oval(m, f, [x, z, y + 0.015 + h * (0.6 + 0.4 * c(4))], [c(5) - 0.5, c(6) - 0.5, 0.9], big * (0.7 + 0.6 * c(7)), tones[Math.floor(c(8) * tones.length)], 0.75 + 0.5 * c(9), i, false, true); }
+}

@@ -631,3 +631,25 @@ export function washingLine(m, f, [u0, o0], [u1, o1], foot, top, { wash = [0xe9e
   const S = near ? 14 : 5; for (let i = 0; i < S; i++) m.mesh.bar(f.at(...at(i / S)), f.at(...at((i + 1) / S)), 0.006, of('render', 0xd8d8d2), 3);
   wash.forEach((hex, i) => { if (!hex) return; const w = (0.94 / wash.length) * (0.62 + 0.34 * chance(seed + i * 2.3)), a = 0.03 + (0.94 * i) / wash.length, d = 0.5 + 0.5 * chance(seed + i * 5.1), blow = 0.12 + 0.2 * chance(seed + i), K = near ? 4 : 1, look = of('render', hex); for (let j = 0; j < K; j++) for (let k = 0; k < (near ? 3 : 1); k++) { const J = near ? 3 : 1, p = (x, z) => at(a + w * (x / K), d * (z / J), blow * (z / J) ** 1.5 + 0.03 * Math.sin(x * 2.6 + i) * (z / J)), q = [p(j, k), p(j + 1, k), p(j + 1, k + 1), p(j, k + 1)], c = tint(look, i + j * 1.3, 0.1); m.flat(f, q, [n[0], n[1], 0.2], c); m.flat(f, q, [-n[0], -n[1], -0.2], c); } });
 }
+
+// A trolley for plants and things for sale: a top of wide old boards, a slatted shelf low down, four square legs on black castors (Pelistry, P1068). From u0 to u1 and o0 to o1, `high` tall.
+export function boardTrolley(m, f, u0, u1, o0, o1, y, high = 0.66, tones = [0x8a7458, 0x7b664c, 0x958064]) {
+  if (m.level < 1) return; const w = (k, way) => timber(f, tones[k % tones.length], way, k), b = (a, c, p, q, h, k, n, way) => m.box(f, a, c, p, q, y + h, y + k, w(n, way), { under: true, back: true }), n = 3, d = (o1 - o0) / n;
+  for (let i = 0; i < n; i++) b(u0 - 0.03, u1 + 0.03, o0 + i * d + 0.004, o0 + (i + 1) * d - 0.004, high - 0.035, high, i, 'u'); if (m.level < 2) { b(u0, u1, o0, o1, 0.2, 0.24, 1, 'u'); return; }
+  for (const u of [u0, u1 - 0.045]) for (const o of [o0, o1 - 0.045]) { b(u, u + 0.045, o, o + 0.045, 0.09, high - 0.035, 1, 'y'); m.mesh.bar(f.at(u + 0.005, o + 0.022, y + 0.045), f.at(u + 0.04, o + 0.022, y + 0.045), 0.045, gloss(0x232324, 'black'), 9); }
+  for (const o of [o0, o1 - 0.025]) b(u0, u1, o, o + 0.025, high - 0.11, high - 0.035, 2, 'u'); for (let u = u0 + 0.01, i = 0; u < u1 - 0.05; u += 0.085, i++) b(u, u + 0.055, o0, o1, 0.2, 0.222, i, 'o');
+}
+
+// An old trough hewn from one block of granite, full of earth, its middle at u, o: l long, w deep, h high, its sides uneven and spotted with white lichen (the cottage in Normandy, P558).
+export function hewnTrough(m, f, u, o, y, { l = 1.6, w = 0.6, h = 0.5, wall = 0.1, hex = 0x8f8b80, spots = 0xc9c8bd, seed = 1 } = {}) {
+  if (m.level < 1) return; const near = m.level > 2, n = near ? 9 : 1, k = near ? 4 : 1, G = lin(hex), S = lin(spots), c = (a) => chance(seed + a * 1.61), look = { layer: LAYER.concrete, color: ([x, yy, z]) => { const a = Math.sin(x * 21.3 + yy * 17.1) * Math.sin(z * 23.7 - yy * 13.9) * 0.5 + 0.5, t = near && a > 0.62 ? 0.75 : 0.1, d = 0.82 + 0.24 * a; return G.map((v, i) => (v + (S[i] - v) * t) * d); } };
+  const face = (A, B, d, id) => { for (let i = 0; i < n; i++) for (let j = 0; j < k; j++) { const P = (a, b) => { const q = near ? 0.03 * (c(id * 97 + a * 7 + b * 31) - 0.5) * (a && a < n ? 1 : 0) : 0, t = a / n, v = b / k; return [A[0] + (B[0] - A[0]) * t + d[0] * (q - 0.03 * v), A[1] + (B[1] - A[1]) * t + d[1] * (q - 0.03 * v), y - 0.08 + (h + 0.08) * v - (near && b === k ? 0.02 * c(id * 5 + a) : 0)]; }; m.flat(f, [P(i, j), P(i + 1, j), P(i + 1, j + 1), P(i, j + 1)], [...d, 0], look); } };
+  const U = [u - l / 2, u + l / 2], O = [o - w / 2, o + w / 2]; face([U[0], O[1]], [U[1], O[1]], [0, 1], 1); face([U[1], O[1]], [U[1], O[0]], [1, 0], 2); face([U[1], O[0]], [U[0], O[0]], [0, -1], 3); face([U[0], O[0]], [U[0], O[1]], [-1, 0], 4);
+  const t = y + h - 0.012; for (const [a, b, p, q] of [[U[0] + 0.02, U[1] - 0.02, O[1] - wall, O[1] - 0.02], [U[0] + 0.02, U[1] - 0.02, O[0] + 0.02, O[0] + wall], [U[0] + 0.02, U[0] + wall, O[0] + wall, O[1] - wall], [U[1] - wall, U[1] - 0.02, O[0] + wall, O[1] - wall]]) m.flat(f, [[a, p, t], [b, p, t], [b, q, t], [a, q, t]], [0, 0, 1], look); m.flat(f, [[U[0] + wall, O[0] + wall, t - 0.04], [U[1] - wall, O[0] + wall, t - 0.04], [U[1] - wall, O[1] - wall, t - 0.04], [U[0] + wall, O[1] - wall, t - 0.04]], [0, 0, 1], of('concrete', 0x4a3c2c));
+}
+
+// An oblong tub of fired clay with a thick rim, narrower at its foot, full of earth: its middle at u, o, turned a little (the cottage in Normandy, P558).
+export function clayTrough(m, f, u, o, y, { l = 0.8, w = 0.34, h = 0.36, turn = 0, hex = 0x8d5a45 } = {}) {
+  if (m.level < 2) return; const g = turnedAt(f, u, o, turn), look = of('concrete', hex), dark = { ...look, color: look.color.map((v) => v * 0.8) }, t = h * 0.78, way = ([a, b, c]) => { const k = 0.84 + 0.16 * Math.min(1, (c - y) / t); return [a * k, b * k, c]; };
+  block(m, g, -l / 2, l / 2, -w / 2, w / 2, y, y + t, dark, { c: 0.02, back: true, way }); for (const [a, b, p, q] of [[-l / 2 - 0.02, l / 2 + 0.02, w / 2 - 0.03, w / 2 + 0.02], [-l / 2 - 0.02, l / 2 + 0.02, -w / 2 - 0.02, -w / 2 + 0.03], [-l / 2 - 0.02, -l / 2 + 0.03, -w / 2 + 0.03, w / 2 - 0.03], [l / 2 - 0.03, l / 2 + 0.02, -w / 2 + 0.03, w / 2 - 0.03]]) block(m, g, a, b, p, q, y + t - 0.02, y + h, look, { c: 0.01, back: true });
+}
