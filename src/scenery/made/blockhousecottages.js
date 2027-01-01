@@ -118,7 +118,7 @@ function yard(m) {
   m.box(f, -5.4, -4.3, -11.8, -11.74, 6.15, 7.1, of('render', 0x1d1a18)); for (const [a, b, o, w, s] of [[-2.0, 1.1, -7.0, f.back(0, 0), -1]]) laidWall(m, w, { u0: -b, u1: -a, o: -o, y0: 5.7, top: [[-b, 7.0], [-a, 7.0]] }, PLAIN, s, 135); laidFlank(m, f, 1.1, 1, { o0: -7.0, o1: -5.4, y0: 5.7, top: 7.0 }, PLAIN, 137); laidFlank(m, f, -2.0, -1, { o0: -7.0, o1: -5.4, y0: 5.7, top: 7.0 }, PLAIN, 138); m.box(f, -1.95, 1.05, -6.95, -5.4, 6.8, 6.96, of('concrete', 0x5b4a38), { back: true });
 }
 
-const FACE = -1, BIG = [0x8a8178, 0x9a8f84, 0x776f67].map((h) => hexes([h])[0]), EARTH = of('concrete', 0x4f4335);
+const FACE = 1, BIG = [0x8a8178, 0x9a8f84, 0x776f67].map((h) => hexes([h])[0]), EARTH = of('concrete', 0x4f4335);
 // The round floor of pale stone by the fence, two deep blue seats and a low table on it (P1224). The blue heap lying beside it there is left out: what it is can't be made out.
 function terraceRound(m, f) {
   const [x, , z] = f.at(-2.36, 11.74, 0); m.mesh.lathe({ x, z, sides: m.level > 2 ? 40 : 14, rings: [[2.05, UPPER - 0.3], [2.05, UPPER + 0.14], [2.02, UPPER + 0.16], [0.01, UPPER + 0.16]], ...of('concrete', 0xcfc8ba) }); if (m.level < 1) return;

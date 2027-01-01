@@ -825,9 +825,9 @@ export function fallingFence(m, f, line, seed = 1, { look = FENCE, tones = GREYE
     m.flat(g, [[0, -T - 0.01, p[3]], [L, -T - 0.01, q[3]], [L, T + 0.01, q[3]], [0, T + 0.01, p[3]]], [0, 0, 1], { ...look, whole: true }); for (const [u, s, y] of [[0, -1, p[3]], [L, 1, q[3]]]) m.flat(g, [[u, -T, y0], [u, T, y0], [u, T, y], [u, -T, y]], [s, 0, 0], look); }
 }
 
-const COBBLES = [0x7d756c, 0x8e8378, 0x6c655d, 0x93846f, 0x807160, 0x8f867c].map(lin), BEDDED_IN = of('rubble', 0x6f665b), BANK_GAP = of('concrete', 0x3f372e);
+const COBBLES = [0x7d756c, 0x8e8378, 0x6c655d, 0x93846f, 0x807160, 0x8f867c].map(lin), BEDDED_IN = of('coursed', 0x8d8476), BANK_GAP = of('concrete', 0x3f372e);
 // The face of a planted bank built dry of stones from the shore (Blockhouse Cottages, P1223): great boulders set along its foot, two or three rows of small cobbles over them, and a row of long ones stood on end along its top.
-// line: [u, o, foot, top] at each corner, its face to the left of the way it runs when side is 1, to the right when -1; crown: how high the stones of the top row stand; base: [shortest, longest] of the boulders, null for none; course: how high the small rows are.
+// line: [u, o, foot, top] at each corner, its face to the right of the way it runs, seen from above, when side is 1, to the left when -1; crown: how high the stones of the top row stand; base: [shortest, longest] of the boulders, null for none; course: how high the small rows are.
 export function cobbledBank(m, f, line, { side = 1, seed = 1, tones = COBBLES, crown = 0.32, base = [0.55, 1.15], course = 0.2, deep = 0.3, far = BEDDED_IN } = {}) {
   for (let i = 1; i < line.length; i++) {
     const [p, q] = side > 0 ? [line[i - 1], line[i]] : [line[i], line[i - 1]], A = f.at(p[0], p[1], 0), B = f.at(q[0], q[1], 0), g = new Frame(A[0], A[2], B[0] - A[0], B[2] - A[2]), L = Math.hypot(B[0] - A[0], B[2] - A[2]), foot = (u) => p[2] + ((q[2] - p[2]) * u) / L, top = (u) => p[3] + ((q[3] - p[3]) * u) / L, near = m.level > 2, s0 = seed + i * 31;
