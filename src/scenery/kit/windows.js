@@ -27,13 +27,13 @@ export const sillsAt = (m, f, o, list, look = PALE_SILL, h = 0.07) => { if (m.le
 export const paintedGap = (u0, u1, y0, y1, more) => ({ u0, u1, y0, y1, style: null, sill: false, deep: 0.15, bars: [2, 2], ...more });
 
 const WHITE = PAINTS.white;
-// A white sash set back in painted boards as wide as the hole, over a painted ledge: h is the `paintedGap` it stands in, o the wall, paint the boards.
+// A white sash set back in painted boards as wide as the hole, over a painted ledge: h is the `paintedGap` it stands in, o the wall, paint the boards. In h, curtains: false leaves the room behind bare, net hangs a net curtain.
 export function paintedSash(m, g, h, o, paint) {
-  const { u0, u1, y0, y1, bars, band = 0.06, net, tell = 0.08 } = h, D = o - 0.15;
+  const { u0, u1, y0, y1, bars, band = 0.06, net, curtains, tell = 0.08 } = h, D = o - 0.15;
   if (m.level < 2) { m.flat(g, [[u0, D + 0.03, y0], [u1, D + 0.03, y0], [u1, D + 0.03, y1], [u0, D + 0.03, y1]], [0, 1, 0], paint); m.window(g, D + 0.05, { u0: u0 + band, u1: u1 - band, y0: y0 + 0.03, y1: y1 - band, style: 'one', look: WHITE }); return; }
   const e = 0.004; for (const [u, s] of [[u0 + e, 1], [u1 - e, -1]]) m.flat(g, [[u, o, y0], [u, D, y0], [u, D, y1], [u, o, y1]], [s, 0, 0], paint); m.flat(g, [[u0, o, y1 - e], [u1, o, y1 - e], [u1, D, y1 - e], [u0, D, y1 - e]], [0, 0, -1], paint);
   for (const [a, b, c, d] of [[u0, u0 + band, y0, y1], [u1 - band, u1, y0, y1], [u0 + band, u1 - band, y1 - band, y1]]) m.box(g, a, b, D, o - 0.06, c, d, paint, { under: true });
-  m.box(g, u0 - 0.07, u1 + 0.07, D, o + tell, y0 - 0.06, y0 + 0.012, paint, { under: true }); m.window(g, D + 0.03, { u0: u0 + band, u1: u1 - band, y0: y0 + 0.012, y1: y1 - band, style: { split: [], grid: bars, net }, make: 'sash', paint: undefined, look: WHITE, frame: 0.05, ajar: false });
+  m.box(g, u0 - 0.07, u1 + 0.07, D, o + tell, y0 - 0.06, y0 + 0.012, paint, { under: true }); m.window(g, D + 0.03, { u0: u0 + band, u1: u1 - band, y0: y0 + 0.012, y1: y1 - band, style: { split: [], grid: bars, net, curtains }, make: 'sash', paint: undefined, look: WHITE, frame: 0.05, ajar: false });
 }
 
 // A door of two tall lights over two panels, set back 15 cm, in one paint with its frame.
@@ -521,4 +521,58 @@ export function openDoorway(m, f, o, { u0, u1, y0, y1 }, { frame, leaf = frame, 
   m.flat(f, [[u0, o - 0.1, y0], [u1, o - 0.1, y0], [u1, o - 0.1, y1], [u0, o - 0.1, y1]], [0, 1, 0], room); if (m.level < 1) return; const B = (a, b, p, q, c, d, l) => m.box(f, a, b, o + p, o + q, c, d, l, { under: true, back: true });
   B(u0, u0 + wide, -0.1, 0.04, y0, y1, frame); B(u1 - wide, u1, -0.1, 0.04, y0, y1, frame); B(u0 + wide, u1 - wide, -0.1, 0.04, y1 - wide, y1, frame);
   if (half) { const n = m.level > 2 ? 7 : 1, a = u0 + wide, w = (u1 - u0 - 2 * wide) / n; for (let i = 0; i < n; i++) B(a + w * i + 0.002, a + w * (i + 1) - 0.002, -0.07, -0.035, y0 + 0.03, half, leaf); B(a, u1 - wide, -0.075, -0.02, half - 0.05, half, leaf); }
+}
+
+// Dressed stones round the openings of a coursed wall: one long stone over each, and up its sides blocks long and short by turns. Gives the places [{ u0, u1, y0, y1, part }] to keep the wall's own stones out of (`skip` of ashlar); hand the same list to `dressed` to draw them.
+// over: how far the long stone reaches past each side; high: its height; sides: how wide the long and the short blocks are; tall: how high each; foot: the height of the sill stone, 0 for none.
+export const dressings = (holes, { over = 0.2, high = 0.3, sides = [0.42, 0.18], tall = 0.36, foot = 0.1, seed = 1 } = {}) => holes.flatMap((h, i) => {
+  const r = (k) => chance(seed + i * 5.3 + k * 2.7), all = [{ u0: h.u0 - over * (0.8 + 0.5 * r(1)), u1: h.u1 + over * (0.8 + 0.5 * r(2)), y0: h.y1, y1: h.y1 + high, part: 'over' }], n = Math.max(1, Math.round((h.y1 - h.y0) / tall)), H = (h.y1 - h.y0) / n;
+  for (const s of [-1, 1]) for (let k = 0; k < n; k++) { const w = sides[(k + (s > 0 ? 1 : 0) + i) % 2] * (0.85 + 0.3 * r(k * 2 + s + 9)), u = s < 0 ? h.u0 : h.u1; all.push({ u0: Math.min(u, u + s * w), u1: Math.max(u, u + s * w), y0: h.y0 + H * k, y1: h.y0 + H * (k + 1), part: 'side' }); }
+  if (foot) all.push({ u0: h.u0 - 0.1, u1: h.u1 + 0.1, y0: h.y0 - foot, y1: h.y0, part: 'foot' });
+  return all;
+});
+// The stones of `dressings` on a wall at o, their tones (looks) by turns; the sill stands `out` and is as deep as the opening.
+export function dressed(m, f, o, list, { tones, sill = tones[0], out = 0.075, deep = 0.12, seed = 1 }) {
+  if (m.level < 2) return;
+  list.forEach((q, i) => { const e = 0.005, look = q.part === 'foot' ? sill : tones[Math.floor(chance(seed + i * 1.9) * tones.length)]; if (q.part === 'foot') m.box(f, q.u0, q.u1, o - deep, o + out, q.y0, q.y1, look, { under: true }); else block(m, f, q.u0 + e, q.u1 - e, o - 0.06, o + 0.02, q.y0 + e, q.y1 - e, look, { c: 0.006 }); });
+}
+
+// The head of a row of lights with round tops, as old shop fronts have (P668, P182): a painted board over n lights between u0 and u1, cut to an arc over each, from `spring` up to y1. The glass is a plain window behind it, of n lights. o: the board's face; post: what stands between two lights; rise: of a flatter arc.
+export function roundHeads(m, f, { u0, u1, spring, y1, n, o, look, post = 0.05, edge = 0.05, rise = 9 }) {
+  if (m.level < 2) return; const w = (u1 - u0 - 2 * edge + post) / n, N = m.level > 2 ? 10 : 4;
+  for (let i = 0; i < n; i++) { const a = u0 + edge + w * i, b = a + w - post, c = (a + b) / 2, r = (b - a) / 2, at = (k) => { const t = Math.PI * (1 - k / N); return [c + r * Math.cos(t), spring + Math.min(r, rise, y1 - spring - 0.03) * Math.sin(t)]; };
+    for (let k = 0; k < N; k++) { const [p, h] = at(k), [q, t] = at(k + 1); m.flat(f, [[p, o, h], [q, o, t], [q, o, y1], [p, o, y1]], [0, 1, 0], look); m.flat(f, [[p, o, h], [q, o, t], [q, o - 0.03, t], [p, o - 0.03, h]], [c - (p + q) / 2, 0, spring - (h + t) / 2], look); }
+    if (i) m.flat(f, [[a - post, o, spring], [a, o, spring], [a, o, y1], [a - post, o, y1]], [0, 1, 0], look); }
+  for (const [a, b] of [[u0, u0 + edge], [u1 - edge, u1]]) m.flat(f, [[a, o, spring], [b, o, spring], [b, o, y1], [a, o, y1]], [0, 1, 0], look);
+}
+
+// A plain Georgian door surround (Lyonesse, P182, P668): a flat pilaster each side on a block, a deep frieze, and a broad flat hood on two mouldings. u0, u1: the opening; foot: the pavement; head: the opening's top; top: the hood's; pil: a pilaster's width; out: how far it stands out; over: how far the hood reaches past the pilasters, deep: out from the wall.
+export function pilasterDoorcase(m, f, { u0, u1, foot, head, top, pil = 0.34, out = 0.14, over = 0.42, deep = 0.46, look }) {
+  const B = (a, b, t, y, z, c = 0.008) => (m.level > 1 ? block(m, f, a, b, -0.02, t, y, z, look, { c }) : m.box(f, a, b, 0, t, y, z, look, { under: true })), a = u0 - pil, b = u1 + pil, slab = top - 0.13;
+  for (const [p, q] of [[a, u0], [u1, b]]) { B(p, q, out, foot, head + 0.02); if (m.level < 2) continue; B(p - 0.025, q + 0.025, out + 0.03, foot, foot + 0.3); B(p - 0.03, q + 0.03, out + 0.035, head - 0.1, head - 0.03, 0.012); B(p - 0.015, q + 0.015, out + 0.018, head - 0.03, head + 0.02); m.box(f, p + 0.07, q - 0.07, out, out + 0.014, foot + 0.42, head - 0.2, look); }
+  B(a, b, out + 0.01, head + 0.02, slab - 0.1); if (m.level > 1) { B(a - 0.05, b + 0.05, out + 0.07, slab - 0.11, slab - 0.05, 0.02); B(a - 0.14, b + 0.14, out + 0.16, slab - 0.05, slab, 0.02); } B(a - over, b + over, deep, slab, top, 0.03);
+}
+
+// Dressed stones up both sides of an opening in a rendered wall, long and short by turns, under one long lintel (the Strand's Catholic church, P182, P668). u0, u1: the opening; y0, y1: its foot and head; o: the wall's face.
+export function blockedJambs(m, f, { u0, u1, y0, y1, tones, lintel, high = 0.36, seed = 1, o = 0, over = 0.3 }) {
+  if (m.level > 1) for (const [u, s] of [[u0, -1], [u1, 1]]) for (let y = y0, i = 0; y < y1 - 0.1; i++) {
+    const h = i && y1 - y < high * 1.4 ? y1 - y : high, l = i % 2 ? 0.34 + 0.06 * chance(i + seed) : 0.1, c = tones[Math.floor(chance(i * 3.7 + seed + s) * tones.length)];
+    block(m, f, Math.min(u, u + s * l), Math.max(u, u + s * l), o - 0.3, o + 0.02, y + 0.005, y + h - 0.005, { ...of('concrete', 0), color: c.map((v) => v * (0.9 + 0.2 * chance(i * 2.1 + seed))) }, { c: 0.012 }); y += h; }
+  m.box(f, u0 - over, u1 + over, o - 0.3, o + 0.06, y1, y1 + 0.13, lintel, { under: true });
+}
+
+// A white sash at the back of a deep opening in a rendered wall, whose sides, head and ledge are painted `look` (the pink house on the Strand, P668, P207). h: the hole, left bare by its wall; deep: how far back the sash stands.
+export function paintedReveal(m, f, { u0, u1, y0, y1 }, look, { deep = 0.16, sash = gloss(0xeeefec) } = {}) {
+  const D = -deep; m.window(f, D, boxSash(u0 + 0.05, u1 - 0.02, y0 + 0.12, y1 - 0.01, 2, { paint: sash, frame: 0.085 })); if (m.level < 1) return;
+  for (const [u, s] of [[u0 + 0.004, 1], [u1 - 0.004, -1]]) m.flat(f, [[u, 0.01, y0], [u, D - 0.01, y0], [u, D - 0.01, y1], [u, 0.01, y1]], [s, 0, 0], look); m.box(f, u0, u0 + 0.06, D - 0.05, D + 0.02, y0, y1, look); m.flat(f, [[u0, 0, y1 - 0.004], [u1, 0, y1 - 0.004], [u1, D, y1 - 0.004], [u0, D, y1 - 0.004]], [0, 0, -1], look);
+  m.box(f, u0, u1, D - 0.05, D + 0.03, y0, y0 + 0.13, look); m.box(f, u0 - 0.07, u1 + 0.07, D, 0.07, y0 - 0.06, y0 + 0.01, look, { under: true });
+}
+
+const SEAM = gloss(0x3a0d10, 'red');
+// Tall folding doors of upright boards, as a boathouse has: u0 to u1, y0 to y1, standing at o. seams: where one leaf meets the next; hinges: [[u, ...], [y, ...]], a pair of plates at every crossing (P458, P128).
+export function foldingDoors(m, f, { u0, u1, y0, y1, o = 0, look, seams = [], hinges = [[], []], iron = gloss(0xa79a86, 'grey'), wide = 0.105 }) {
+  if (m.level < 3) { m.flat(f, [[u0, o, y0], [u1, o, y0], [u1, o, y1], [u0, o, y1]], [0, 1, 0], look); if (m.level > 1) for (const u of seams) m.flat(f, [[u - 0.015, o + 0.004, y0], [u + 0.015, o + 0.004, y0], [u + 0.015, o + 0.004, y1], [u - 0.015, o + 0.004, y1]], [0, 1, 0], SEAM); }
+  else { for (const u of seams) m.flat(f, [[u - 0.008, o - 0.011, y0], [u + 0.008, o - 0.011, y0], [u + 0.008, o - 0.011, y1], [u - 0.008, o - 0.011, y1]], [0, 1, 0], SEAM); const edges = [u0, ...seams, u1]; for (let k = 1; k < edges.length; k++) { const a = edges[k - 1] + 0.006, b = edges[k] - 0.006, n = Math.round((b - a) / wide), w = (b - a) / n; for (let i = 0; i < n; i++) { const p = a + i * w, q = p + w, e = 0.011; // each board with a small slope at either edge
+    m.flat(f, [[p + e, o, y0], [q - e, o, y0], [q - e, o, y1], [p + e, o, y1]], [0, 1, 0], look); m.flat(f, [[p, o - 0.011, y0], [p + e, o, y0], [p + e, o, y1], [p, o - 0.011, y1]], [-1, 1, 0], look); m.flat(f, [[q - e, o, y0], [q, o - 0.011, y0], [q, o - 0.011, y1], [q - e, o, y1]], [1, 1, 0], look); } } }
+  if (m.level > 1) for (const u of hinges[0]) for (const y of hinges[1]) { for (const s of [-1, 1]) m.box(f, u + s * 0.07 - 0.045, u + s * 0.07 + 0.045, o, o + 0.014, y - 0.055, y + 0.055, iron, { under: true }); if (m.level > 2) m.mesh.bar(f.at(u, o + 0.016, y - 0.06), f.at(u, o + 0.016, y + 0.06), 0.014, iron, 6); }
 }

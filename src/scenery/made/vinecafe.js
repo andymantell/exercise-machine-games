@@ -80,7 +80,7 @@ function yard(m) {
   boulderLine(m, S, [[-15.6, 1.5, 23.95], [-12, 0.7, 23.95], [-9, -0.1, 24.05], [-6.3, -0.9, 24.15]], 22.6, 24, { size: 0.5, wide: 0.55, seed: 21 }); boulderLine(m, S, [[-1.75, 0.3, 23.2], [-1.55, 1.4, 23.05], [-1.5, 2.6, 22.75], [-0.9, 3.5, 22.5], [1.5, 4.4, 22.35], [6.5, 4.95, 21.75], [12, 5.1, 21.2]], 20.6, 22.6, { size: 0.4, wide: 0.4, seed: 4 });
   scillonianFlag(m, S, -1.75, -0.62, 23.1, 25.7, { flag: [1.0, 0.5], turn: -2.0, drop: 0.38 });
   sward(m, S, { ring: [[-9, 4.9], [-5.3, 3.6], [-4.9, 1.4], [-4.7, -0.4], [-6, -0.2], [-9, 0.6]], floor: LAND, many: 900, high: [0.12, 0.42], wide: 0.0035, thin: 0.2, fine: true, looks: [0x6c7f40, 0x8f8759, 0x557331, 0x7c8342, 0xa39a5e, 0x49652b].map((c) => of('render', c)), seed: 3 });
-  const { g, s } = outward(S, -4.1, -1), c = s * -1.4; leaningBoard(m, g, { u0: c - 0.24, u1: c + 0.24, o: 0, y0: 22.95, y1: 23.85, look: of('slate', 0x2c2d2b) }, (q) => { for (const [n, y] of [['chalk vine', 23.58], ['chalk cafe', 23.3]]) lettering(m, q, n, { mid: c, o: 0.004, y, high: 0.17, look: of('render', 0xd5d7d2) }); });
+  leaningBoard(m, new Frame(-2044.69, -5133.15, 0.926, 0.377), { u0: -0.17, u1: 0.17, o: 0, y0: 23.36, y1: 24.08, look: of('slate', 0x2c2d2b) }, (q) => { for (const [n, y] of [['chalk vine', 23.83], ['chalk cafe', 23.6]]) lettering(m, q, n, { mid: 0, o: 0.004, y, high: 0.115, look: of('render', 0xd5d7d2) }); });
   block(m, S, -0.4, -0.05, 0.02, 0.3, 23, 23.9, of('concrete', 0x8f887a), { c: 0.05 });
 }
 

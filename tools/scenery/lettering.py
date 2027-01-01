@@ -20,6 +20,9 @@ from shapely.ops import unary_union
 
 # name: text, package, weight, stretch across, extra space between letters, extra between words (shares of a capital), what is added to every stroke
 SIGNS = {
+    "farmer brown": ("FARMER BROWN'S", "arimo", 700, 0.92, 0.07, 0.12, 0.02),  # black on a white board in the gable of a bulb shop (P1565), as is the next
+    "bulb shop": ("BULB SHOP", "arimo", 700, 0.92, 0.07, 0.12, 0.02),
+    "periglis cottage": ("PERIGLIS COTTAGE", "tinos", 700, 1.15, 0.12, 0.1, 0.01),  # small dark capitals on the blue board under its window (P51)
     "chirgwin": ("R.CHIRGWIN & SON", "marcellus", 400, 1.0, 0.03, 0.12, 0.022),  # the leaning green and cream board over the shop on Hugh Street (P311), as are the next six
     "chirgwin provision": ("PROVISION", "marcellus", 400, 1.0, 0.06, 0, 0.012),
     "chirgwin merchants": ("MERCHANTS", "marcellus", 400, 1.0, 0.03, 0, 0.012),
@@ -38,6 +41,7 @@ SIGNS = {
     "plank welcome": ("WELCOME", "special-elite", 400, 1.1, 0.12, 0, 0.03),
     "plank coffee": ("COFFEE", "special-elite", 400, 1.1, 0.12, 0, 0.03),
     "plank cakes": ("CAKES", "special-elite", 400, 1.1, 0.12, 0, 0.03),
+    "norrard": ("NORRARD", "tinos", 400, 1.0, 0.08, 0, 0),  # white on a slate beside the porch (P1265)
     "speros": ("Speros", "nothing-you-could-do", 400, 1.0, 0.0, 0, 0.045),  # white brush writing on a blue-grey board over the door (P456)
     "tearaway": ("TEARAWAY", "gelasio", "700-italic", 1.0, 0.05, 0, 0),  # a gig's bow (P456 shows its last letters)
     "deck top": ("Top Deck", "tinos", 700, 1.0, 0.03, 0.05, 0),  # white on a dark blue plate by Quarter Deck's door (P1499), as are the next two
@@ -92,6 +96,13 @@ SIGNS = {
     "inn amazing sunday": ("AMAZING SUNDAY", "patrick-hand-sc", 400, 1, 0.03, 0.05, 0),
     "inn roast": ("ROAST", "patrick-hand-sc", 400, 1, 0.03, 0.05, 0),
     "the new inn": ("THE NEW INN", "goudy-bookletter-1911", 400, 1.0, 0.06, 0.18, 0.01),  # white on the blue board; the curls on its first and last letters are drawn in newinn.js (P1212, P706)
+    "twelve": ("12", "tinos", 400, 1.0, 0.04, 0, 0.01),  # number 12 the Strand's small slate (P1146)
+    "lifeboats": ("Lifeboats", "open-sans", 700, 0.96, -0.02, 0, 0),  # white on navy over St Mary's lifeboat station's door, the RNLI's own rounded sans (P458, P975), as is the next
+    "marys lifeboat station": ("St Mary's lifeboat station", "open-sans", 700, 0.96, -0.02, 0, 0),
+    "rnli r": ("R", "open-sans", 700, 0.92, 0, 0, 0),  # the four letters of the RNLI's flag (P975)
+    "rnli n": ("N", "open-sans", 700, 0.92, 0, 0, 0),
+    "rnli l": ("L", "open-sans", 700, 0.92, 0, 0, 0),
+    "rnli i": ("I", "open-sans", 700, 0.92, 0, 0, 0),
     "high barn": ("HIGH BARN", "domine", 700, 0.95, 0.06, 0.1, 0),  # a small slate by the door (P555)
     "moonrock": ("MOONROCK", "cabin", 400, 1.0, 0.14, 0, 0),  # cut in a grey board at Moonrock, Bryher (P564), as are the next seven
     "island fish i": ("I", "cinzel", 400, 1.0, 0, 0, 0),
@@ -171,6 +182,14 @@ SIGNS = {
     "turks": ("Turks", "milonga", 400, 0.95, 0.0, 0, 0.032),
     "turks head": ("Head", "milonga", 400, 0.95, 0.0, 0, 0.032),
     "hotel entrance": ("Hotel Entrance", "open-sans", 600, 1.0, 0.02, 0, 0),  # white on the navy sign on Hell Bay's gate (P497); too small on it to be sure of the typeface
+    "road bus": ("BUS", "arimo", 700, 1.0, 0.04, 0, 0),  # painted on the road for the bus stop (P320), as is the next
+    "road stop": ("STOP", "arimo", 700, 1.0, 0.04, 0, 0),
+    "star our lady": ("OUR LADY", "arimo", 700, 1.0, 0.06, 0.05, 0),  # white on the Catholic church's black board on the Strand: four lines whose lengths fit these words, too soft to read (P668), as are the next three
+    "star of the sea": ("STAR OF THE SEA", "arimo", 700, 1.0, 0.05, 0.05, 0),
+    "star catholic": ("CATHOLIC", "arimo", 700, 1.0, 0.06, 0, 0),
+    "star church": ("CHURCH", "arimo", 700, 1.0, 0.06, 0, 0),
+    "anjeric": ("ANJERIC", "arimo", "400-italic", 1.0, 0.16, 0, 0),  # on a white board high on its side (P112), as is the next
+    "anjeric guest house": ("GUEST HOUSE", "arimo", 400, 1.0, 0.1, 0.1, 0),
     "man of war": ("Man of War", "manufacturing-consent", 400, 1.0, 0.03, 0.06, 0.012),  # gold black letter on the green board (P1407)
     "bicycle hire": ("Bicycle Hire".upper(), "cabin", 700, 0.92, 0.03, 0.05, 0),  # dark capitals on orange, the first of each word larger; its small line above is too soft to be sure of its typeface (P192), as is the next
     "st marys": ("St Mary's", "tinos", 400, 1.0, 0.05, 0.05, 0),
@@ -200,6 +219,10 @@ SIGNS = {
     "seapink": ("SEAPINK", "tinos", 400, 1.0, 0.05, 0, 0.004),  # white, cut in a slate on the wall by the gate (P1303)
     "samphire": ("SAMPHIRE", "tinos", 400, 1.0, 0.05, 0, 0.004),  # its neighbours' (P1309)
     "starfish": ("STARFISH", "tinos", 400, 1.0, 0.05, 0, 0.004),  # its neighbours' (P1309)
+    "islandfish I": ("I", "tinos", 400, 1.05, 0, 0, 0.01),  # green on a white board, small capitals after great ones, on the Island Fish shop, Bryher; as are the next three
+    "islandfish SLAND": ("SLAND", "tinos", 400, 1.1, 0.06, 0, 0.012),
+    "islandfish F": ("F", "tinos", 400, 1.05, 0, 0, 0.01),
+    "islandfish ISH": ("ISH", "tinos", 400, 1.1, 0.06, 0, 0.012),
     "farmhouse": ("FARMHOUSE", "tinos", 400, 1.0, 0.05, 0, 0.004),  # white on small slates by the doors at Abbey Farm, the estate's own (P1241, P1307), as are the next two
     "curlew": ("CURLEW", "tinos", 400, 1.0, 0.05, 0, 0.004),
     "barn flat": ("BARN FLAT", "tinos", 400, 1.0, 0.05, 0, 0.004),  # its neighbours' slates (P1292, P1291)

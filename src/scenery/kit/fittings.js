@@ -88,11 +88,17 @@ export function telegraphPole(m, [x, z], y0, y1, { turn = 0.2, look = TARRED, r 
   if (m.level > 1) for (const d of [0.5, 0.9]) m.mesh.bar([x - c, y1 - d, z - s], [x + c, y1 - d, z + s], 0.025, STEPS, 5);
 }
 
-// A tall white flagstaff from y0 to y1 with the union flag at its head and wire guys: guys are where they are made fast, [u, o, y], from `hold` up the staff; flag: [long, high]; turn: which way it blows.
-export function flagstaff(m, f, u, o, y0, y1, { guys = [], hold = y1 - 2.2, flag = [1.3, 0.72], turn = 0, r = 0.07 } = {}) {
+// Saint George's flag as it flies, a red cross on white: its foot by the staff at [x, y, z], `long` and `high`; turn: which way it blows, as for `unionFlag`.
+export function georgeFlag(mesh, [x, y, z], { long: L = 1.5, high: H = 0.95, turn = 0, level = 3 } = {}) {
+  const a = 0.607 + turn, c = Math.cos(a), s = Math.sin(a), n = level > 2 ? 24 : 6, arm = (0.1 * L) / H, rows = [0, 0.5 - arm, 0.5 + arm, 1], cols = [...new Set([...Array.from({ length: n + 1 }, (_, i) => i / n), 0.4, 0.6])].sort((p, q) => p - q), at = (u, v) => { const d = u * L, w = Math.sin(u * 8) * 0.056 * L * (u + 0.3); return [x + d * c - w * s, y + v * H - d * 0.22, z + d * s + w * c]; }, WHITE = { layer: of('render', 0).layer, color: lin(0xf0f0ee) }, RED = { ...WHITE, color: lin(0xc4202e) };
+  for (let i = 1; i < cols.length; i++) for (let j = 1; j < 4; j++) { const p = cols[i - 1], q = cols[i], mid = (p + q) / 2; mesh.blade([at(p, rows[j - 1]), at(q, rows[j - 1]), at(q, rows[j]), at(p, rows[j])], [0, 1, 0], j === 2 || (mid > 0.4 && mid < 0.6) ? RED : WHITE); }
+}
+
+// A tall white flagstaff from y0 to y1 with a flag at its head and wire guys: guys are where they are made fast, [u, o, y], from `hold` up the staff; flag: [long, high]; turn: which way it blows; draw: whose flag, `unionFlag` or `georgeFlag`.
+export function flagstaff(m, f, u, o, y0, y1, { guys = [], hold = y1 - 2.2, flag = [1.3, 0.72], turn = 0, r = 0.07, draw = unionFlag } = {}) {
   const P = (y) => f.at(u, o, y), look = gloss(0xe9eae6), sides = m.level > 2 ? 10 : 4; if (m.level < 2) r *= 1.6; m.mesh.bar(P(y0), P((y0 + y1) / 2), r, look, sides); m.mesh.bar(P((y0 + y1) / 2), P(y1), m.level < 2 ? r : r * 0.72, look, sides);
   if (m.level > 1) { const [x, , z] = P(0); m.mesh.lathe({ x, z, sides: 8, rings: [[0.02, y1 - 0.02], [r * 1.3, y1 + 0.02], [r * 1.3, y1 + 0.08], [0.01, y1 + 0.13]], ...look }); m.mesh.bar(f.at(u + r, o, y0 + 1), f.at(u + r * 0.8, o, y1 - 0.1), 0.006, gloss(0xd6d3c8), 3); for (const g of guys) m.mesh.bar(P(hold), f.at(...g), 0.011, gloss(0xb9bcbc), 3); }
-  const [x, , z] = P(0); unionFlag(m.mesh, [x, y1 - flag[1] - 0.25, z], { long: flag[0], high: flag[1], turn, level: m.level });
+  const [x, , z] = P(0); draw(m.mesh, [x, y1 - flag[1] - 0.25, z], { long: flag[0], high: flag[1], turn, level: m.level });
 }
 
 const ORANGE = of('render', 0xd98a2b), SEA = of('render', 0x2b4a9c), CROSS = of('render', 0xf0f0ec);
@@ -433,4 +439,41 @@ const HYDRANT = gloss(0xe8c21f), HMARK = gloss(0x1c1d20, 'black');
 export function hydrantPlate(m, f, u, o, y, { high = 0.72 } = {}) {
   if (m.level < 1.5) return; m.box(f, u - 0.06, u + 0.06, o - 0.1, o, y - 0.3, y + high * 0.75, of('concrete', 0x99958a), { back: true }); m.box(f, u - 0.1, u + 0.1, o, o + 0.012, y + high - 0.28, y + high, HYDRANT, { under: true, back: true });
   if (m.level > 2) for (const [a, b, c, d] of [[-0.055, -0.03, 0.04, 0.24], [0.03, 0.055, 0.04, 0.24], [-0.03, 0.03, 0.125, 0.15]]) m.flat(f, [[u + a, o + 0.014, y + high - 0.28 + c], [u + b, o + 0.014, y + high - 0.28 + c], [u + b, o + 0.014, y + high - 0.28 + d], [u + a, o + 0.014, y + high - 0.28 + d]], [0, 1, 0], HMARK);
+}
+
+// A small basket of green and yellow hung on three chains from a hook at `hook`, its rim at y (P541).
+export function chainBasket(m, f, u, o, y, hook, { look = of('boards', 0x5d5140), kind = 'goldheath' } = {}) {
+  if (m.level < 2) return; const [x, , z] = f.at(u, o, 0); m.mesh.lathe({ x, z, sides: m.level > 2 ? 14 : 7, rings: [[0.02, y - 0.17], [0.1, y - 0.15], [0.15, y - 0.08], [0.17, y], [0.02, y - 0.01]], ...look });
+  for (let i = 0; i < 3; i++) { const a = i * 2.094; m.mesh.bar([x + 0.165 * Math.cos(a), y, z + 0.165 * Math.sin(a)], [x, hook, z], 0.004, look, 4); } plant(m.mesh, [[kind, x, z, y - 0.07, 0.3, u, 0]], m.level, true);
+}
+
+// A round plaque on a wall in a raised rim, its middle at u, y: its ground, and low relief on it, each of `bits` [[u, y], ...] a flat shape round its middle in shares of its radius, with a colour (the Strand's Catholic church, P182).
+export function roundPlaque(m, f, u, y, r, { o = 0, rim = ENAMEL, field, bits = [] }) {
+  if (m.level < 1) return; const N = m.level > 2 ? 20 : 8, ring = (k, p) => Array.from({ length: N }, (_, i) => { const t = (i / N) * Math.PI * 2; return [u + k * Math.cos(t), p, y + k * Math.sin(t)]; }), A = ring(r, o + 0.035), B = ring(r * 0.86, o + 0.035), C = ring(r, o);
+  m.flat(f, ring(r * 0.87, o + 0.02), [0, 1, 0], field); for (let i = 0; i < N; i++) { const j = (i + 1) % N; m.flat(f, [A[i], A[j], B[j], B[i]], [0, 1, 0], rim); m.flat(f, [C[i], C[j], A[j], A[i]], [A[i][0] - u, 0, A[i][2] - y], rim); }
+  if (m.level > 1) for (const [look, pts] of bits) m.flat(f, pts.map(([a, b]) => [u + a * r, o + 0.028, y + b * r]), [0, 1, 0], look);
+}
+
+const PALE_POLE = gloss(0xeceae0), CAST = gloss(0xb5babb, 'grey');
+// A tall tapered flagpole with a round button on its head, from [u0, o0, y0] to y1, leaning [along u, along o] by its head (P975); `hoist`: the heights a flag is made fast at, for its line.
+export function flagpole(m, f, u, o, y0, y1, { r = 0.085, lean = [0, 0], look = PALE_POLE, hoist = null } = {}) {
+  const at = (y, e = 0) => { const t = (y - y0) / (y1 - y0); return f.at(u + lean[0] * t + e, o + lean[1] * t, y); }, n = m.level > 2 ? 16 : m.level > 1 ? 8 : 4, k = m.level < 2 ? 1.5 : 1, s = m.level > 1 ? 4 : 1;
+  for (let i = 0; i < s; i++) m.mesh.bar(at(y0 + ((y1 - y0) * i) / s), at(y0 + ((y1 - y0) * (i + 1)) / s), r * k * (1 - (0.35 * (i + 0.5)) / s), look, n); if (m.level < 2) return; const [x, , z] = at(y1); m.mesh.lathe({ x, z, sides: n, rings: [[r * 0.6, y1 - 0.03], [r * 0.95, y1], [r * 1.25, y1 + 0.03], [r * 1.25, y1 + 0.06], [r * 0.9, y1 + 0.1], [0.005, y1 + 0.12]], ...look });
+  if (hoist && m.level > 2) m.mesh.bar(at(y0 + 1.1, r), at(hoist, r), 0.006, gloss(0xcfc9b8), 3);
+}
+// A long whip aerial on a wall: a stouter foot in clamps, a thin rod above, from y0 to y1.
+export function whipAerial(m, f, u, o, y0, y1, { clamps = [], r = 0.022, look = PALE_POLE } = {}) {
+  if (m.level < 1) return; const k = m.level > 1 ? 1 : 2.4, mid = y0 + (y1 - y0) * 0.42; m.mesh.bar(f.at(u, o, y0), f.at(u, o, mid), r * k, look, m.level > 2 ? 7 : 4); m.mesh.bar(f.at(u, o, mid), f.at(u, o, y1), r * 0.55 * k, look, m.level > 2 ? 5 : 3); if (m.level > 2) for (const y of clamps) m.box(f, u - 0.05, u + 0.05, 0, o + 0.03, y - 0.025, y + 0.025, CAST, { under: true });
+}
+// A floodlight on a bracket, tipped down: a round shade with its glass.
+export function floodlight(m, f, u, y, { o = 0, look = CAST } = {}) {
+  if (m.level < 2) return; m.mesh.bar(f.at(u, o, y + 0.1), f.at(u, o + 0.16, y + 0.02), 0.014, look, 5); const [x, , z] = f.at(u, o + 0.17, 0); m.mesh.lathe({ x, z, sides: m.level > 2 ? 12 : 6, rings: [[0.02, y + 0.07], [0.07, y + 0.05], [0.12, y - 0.05], [0.125, y - 0.09]], ...look }); m.mesh.lathe({ x, z, sides: m.level > 2 ? 12 : 6, rings: [[0.12, y - 0.088], [0.001, y - 0.085]], ...gloss(0xe9edee) });
+}
+
+const BOLLARD_WHITE = gloss(0xe9eae6), BOLLARD_LAMP = gloss(0xf0c619, 'yellow');
+// A white plastic bollard on a kerb with a yellow plate in its face, as at crossings (P394): at u, o on ground at y, its face towards +o.
+export function kerbBollard(m, f, u, o, y, { high = 1.08, wide = 0.42, deep = 0.3, look = BOLLARD_WHITE, plate = BOLLARD_LAMP } = {}) {
+  const ring = (w, d, h) => [[u - w / 2, o - d / 2, h], [u + w / 2, o - d / 2, h], [u + w / 2, o + d / 2, h], [u - w / 2, o + d / 2, h]], R = [ring(wide * 1.3, deep * 1.4, y - 0.1), ring(wide * 1.25, deep * 1.35, y + 0.08), ring(wide, deep, y + 0.14), ring(wide * 0.86, deep * 0.86, y + high * 0.9), ring(wide * 0.66, deep * 0.6, y + high)]; if (m.level < 1) return;
+  for (let j = 1; j < 5; j++) for (let i = 0; i < 4; i++) { const k = (i + 1) % 4, a = R[j - 1], b = R[j]; m.flat(f, [a[i], a[k], b[k], b[i]], [(a[i][0] + a[k][0]) / 2 - u, (a[i][1] + a[k][1]) / 2 - o, 0.1], look); } m.flat(f, R[4], [0, 0, 1], look);
+  const n = m.level > 2 ? 6 : 1, w = wide * 0.37, a = y + 0.2, b = y + high * 0.58, e = 0.07, t = (h) => o + (deep / 2) * (1 - 0.14 * ((h - y - 0.14) / (high * 0.9 - 0.14))) + 0.008, pts = []; for (const [cu, cy, q] of [[1, a, -0.5], [1, b, 0], [-1, b, 0.5], [-1, a, 1]]) for (let i = 0; i <= n; i++) { const z = (q + (0.5 * i) / n) * Math.PI, h = cy + (cy === a ? e : -e) + e * Math.sin(z); pts.push([u + cu * (w - e) + e * Math.cos(z), t(h), h]); } m.flat(f, pts, [0, 1, 0.1], plate);
 }
