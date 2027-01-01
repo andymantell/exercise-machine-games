@@ -80,7 +80,7 @@ function leanTo(m) {
 }
 // The white wall along the pavement from the lean-to to Anjeric's corner, lower before the window, slate on its top; pots stand along it.
 function yard(m) {
-  const P = W.at(9.98, 0, 0), Q = A.at(0, 0, 0), L = Math.hypot(Q[0] - P[0], Q[2] - P[2]), g = new Frame(P[0], P[2], Q[0] - P[0], Q[2] - P[2]); for (const [a, b, y] of [[0, 2.5, 5.45], [2.5, L, 6.25]]) { m.box(g, a, b, -0.3, 0, FOOT, y, LIME, { back: true }); m.box(g, a, b, -0.33, 0.03, y, y + 0.05, SILL, { under: true, back: true }); }
+  const P = W.at(9.98, 0, 0), Q = A.at(0, 0, 0), L = Math.hypot(Q[0] - P[0], Q[2] - P[2]), g = new Frame(P[0], P[2], Q[0] - P[0], Q[2] - P[2]); for (const [a, b, y] of [[0, 2.5, 5.45], [2.5, L, 6.25]]) { const far = m.level < 2; m.box(g, a, b, -0.3, 0, FOOT, far ? y + 0.05 : y, LIME, { back: true }); if (!far) m.box(g, a, b, -0.33, 0.03, y, y + 0.05, SILL, { under: true, back: true }); }
 }
 
 // ---- A: Anjeric
