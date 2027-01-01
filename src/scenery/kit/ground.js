@@ -26,13 +26,27 @@ export function brickPaving(m, f, u0, u1, o0, o1, y) {
 export const flatRing = (m, f, ring, y, look) => { const p = ring.map(([u, o]) => { const [x, , z] = f.at(u, o, 0); return [x, y, z]; }); let a = 0; for (let i = 0; i < p.length; i++) { const q = p[(i + 1) % p.length]; a += p[i][0] * q[2] - q[0] * p[i][2]; } m.mesh.poly(a < 0 ? p : p.reverse(), look); };
 
 const BUFF_BRICKS = [0xb9a684, 0xae9a78, 0xc4b28f, 0xa6906f, 0xb7a07c].map((h) => of('concrete', h));
+// What is left of a tile, [[u, o], ...], inside a ring that turns no corner inwards.
+function clipper(ring) {
+  const area = ring.reduce((t, [a, b], i) => { const [c, d] = ring[(i + 1) % ring.length]; return t + a * d - b * c; }, 0), R = area > 0 ? ring : [...ring].reverse();
+  return (p) => { for (let i = 0; i < R.length && p.length; i++) { const [a, b] = R[i], [c, d] = R[(i + 1) % R.length], side = ([u, o]) => (c - a) * (o - b) - (d - b) * (u - a), q = []; for (let j = 0; j < p.length; j++) { const A = p[j], B = p[(j + 1) % p.length], s = side(A), t = side(B); if (s >= 0) q.push(A); if (s * t < 0) q.push([A[0] + ((B[0] - A[0]) * s) / (s - t), A[1] + ((B[1] - A[1]) * s) / (s - t)]); } p = q; } return p; };
+}
 // Brick paving laid in a herringbone inside a ring of [u, o] that turns no corner inwards: one bed with each brick by itself close to. size: [long, wide] of a brick; turn: which way the pattern runs. y: its height, or (u, o) => its height, for a drive that climbs; from: [u, o] the pattern is measured from, one for all the rings of one drive, so that it runs on from each to the next.
 export function herringboneRing(m, f, ring, y, { size: [L, W] = [0.21, 0.105], turn = Math.PI / 4, tones = BUFF_BRICKS, bed = of('concrete', 0x7f725c), seed = 1, from } = {}) {
   const up = typeof y === 'function' ? y : () => y; m.flat(f, ring.map(([u, o]) => [u, o, up(u, o) - (m.level > 2 ? (up === y ? 0.12 : 0.012) : 0)]), [0, 0, 1], m.level > 2 ? bed : tones[0]); if (m.level < 3) return;
-  const area = ring.reduce((t, [a, b], i) => { const [c, d] = ring[(i + 1) % ring.length]; return t + a * d - b * c; }, 0), R = area > 0 ? ring : [...ring].reverse(), clip = (p) => { for (let i = 0; i < R.length && p.length; i++) { const [a, b] = R[i], [c, d] = R[(i + 1) % R.length], side = ([u, o]) => (c - a) * (o - b) - (d - b) * (u - a), q = []; for (let j = 0; j < p.length; j++) { const A = p[j], B = p[(j + 1) % p.length], s = side(A), t = side(B); if (s >= 0) q.push(A); if (s * t < 0) q.push([A[0] + ((B[0] - A[0]) * s) / (s - t), A[1] + ((B[1] - A[1]) * s) / (s - t)]); } p = q; } return p; };
+  const clip = clipper(ring);
   const c = Math.cos(turn), s = Math.sin(turn), us = ring.map((p) => p[0]), os = ring.map((p) => p[1]), mid = from ?? [(Math.min(...us) + Math.max(...us)) / 2, (Math.min(...os) + Math.max(...os)) / 2], e = 0.004, turned = ring.map(([u, o]) => [((u - mid[0]) * c + (o - mid[1]) * s) / W, ((o - mid[1]) * c - (u - mid[0]) * s) / W]), [[i0, i1], [j0, j1]] = [0, 1].map((k) => [Math.floor(Math.min(...turned.map((p) => p[k]))) - 2, Math.ceil(Math.max(...turned.map((p) => p[k]))) + 1]);
   // each step of the stair is one brick lying and one standing, and a stair every two bricks' length
   for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) { const k = (((i - j) % 4) + 4) % 4; if (k !== 0 && k !== 3) continue; const a = i * W, b = j * W, [w, h] = k === 0 ? [L, W] : [W, L]; const P = clip([[a + e, b + e], [a + w - e, b + e], [a + w - e, b + h - e], [a + e, b + h - e]].map(([p, q]) => [mid[0] + p * c - q * s, mid[1] + p * s + q * c])); if (P.length > 2) m.flat(f, P.map(([u, o]) => [u, o, up(u, o)]), [0, 0, 1], tint(tones[Math.floor(chance(seed + i * 3.1 + j * 7.7) * tones.length)], i * 1.3 + j * 5.9 + seed, 0.16)); }
+}
+
+const QUARRY = [0x944b3b, 0x904838, 0x984f3e, 0x8d4536, 0x964d3d].map((h) => of('concrete', h));
+// Oblong quarry tiles laid in straight rows with broken joints inside a ring of [u, o] that turns no corner inwards (the yard of the white house on the hill at Porthmellon, P1154): one bed, and close to each tile by itself. size: [along its row, across]; turn: which way the rows run, 0 along u. y: the height, or (u, o) => the height; from: the place the rows are measured from, one for all the rings of one yard.
+export function tileRows(m, f, ring, y, { size: [L, W] = [0.3, 0.15], turn = Math.PI / 2, tones = QUARRY, bed = of('concrete', 0x8f6a58), joint = 0.008, from = ring[0], seed = 1 } = {}) {
+  const up = typeof y === 'function' ? y : () => y, near = m.level > 2, clip = clipper(ring), us = ring.map((p) => p[0]), os = ring.map((p) => p[1]), step = up === y ? 0.7 : 99;
+  for (let a = Math.min(...us); a < Math.max(...us); a += step) for (let b = Math.min(...os); b < Math.max(...os); b += step) { const q = clip([[a, b], [a + step, b], [a + step, b + step], [a, b + step]]); if (q.length > 2) m.flat(f, q.map(([u, o]) => [u, o, up(u, o) - (near ? 0.007 : 0)]), [0, 0, 1], near ? bed : tones[0]); } if (!near) return; // in pieces where the ground bends
+  const c = Math.cos(turn), s = Math.sin(turn), P = ring.map(([u, o]) => [(u - from[0]) * c + (o - from[1]) * s, (o - from[1]) * c - (u - from[0]) * s]), lo = (k, l) => Math.floor(Math.min(...P.map((p) => p[k])) / l) - 1, hi = (k, l) => Math.ceil(Math.max(...P.map((p) => p[k])) / l) + 1, e = joint / 2;
+  for (let j = lo(1, W); j <= hi(1, W); j++) for (let i = lo(0, L); i <= hi(0, L); i++) { const a = (i + 0.5 * (j & 1)) * L, b = j * W, q = clip([[a + e, b + e], [a + L - e, b + e], [a + L - e, b + W - e], [a + e, b + W - e]].map(([p, v]) => [from[0] + p * c - v * s, from[1] + p * s + v * c])); if (q.length > 2) m.flat(f, q.map(([u, o]) => [u, o, up(u, o)]), [0, 0, 1], tint(tones[Math.floor(chance(seed + i * 3.1 + j * 7.7) * tones.length)], i * 1.3 + j * 5.9 + seed, 0.07)); }
 }
 
 const IRON = of('render', 0x5d5a55);
@@ -75,15 +89,16 @@ export function squareSlabs(m, f, u0, u1, o0, o1, y, seed) {
 const concrete = (hex) => ({ layer: LAYER.concrete, color: lin(hex) });
 const BRICK = [0x5f4c45, 0x54433e, 0x66524a, 0x4d3f3b, 0x5f5049, 0x6c5a50].map(concrete);
 const JOINT = concrete(0x453d38);
-// Paving within `ring` at height y: one flat sheet, with the bricks over it close to. The sheet's strips run along u, each as wide as the ring is there.
-export function brickYard(m, f, ring, y, bare = []) {
+// Paving within `ring` at height y: one flat sheet, with the bricks over it close to. The sheet's strips run along u, each as wide as the ring is there. y may be (u, o) => a height, for a lane that climbs (P171); tones, joint: looks for the bricks and for what is between them.
+export function brickYard(m, f, ring, y, bare = [], { tones = BRICK, joint = JOINT } = {}) {
+  const slope = typeof y === 'function', up = slope ? y : () => y, long = m.level < 2 ? 2.5 : 1;
   const os = ring.map((p) => p[1]), us = ring.map((p) => p[0]), O0 = Math.min(...os), O1 = Math.max(...os), near = m.level > 2, step = m.level < 2 ? 1.5 : 0.5, D = 0.21, L = 0.42;
   const spans = (o) => { const x = []; for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) { const [a, p] = ring[i], [b, q] = ring[j]; if (p > o !== q > o) x.push(a + ((b - a) * (o - p)) / (q - p)); } return x.sort((a, b) => a - b); };
-  for (let o = O0; o < O1 - 0.01; o += step) { const e = Math.min(O1, o + step), x = spans((o + e) / 2), p = spans(o + 0.001), q = spans(e - 0.001), s = p.length === x.length && q.length === x.length; for (let i = 1; i < x.length; i += 2) m.flat(f, [[(s ? p : x)[i - 1], o, y], [(s ? p : x)[i], o, y], [(s ? q : x)[i], e, y], [(s ? q : x)[i - 1], e, y]], [0, 0, 1], near ? JOINT : BRICK[0]); }
+  for (let o = O0; o < O1 - 0.01; o += step) { const e = Math.min(O1, o + step), x = spans((o + e) / 2), p = spans(o + 0.001), q = spans(e - 0.001), s = p.length === x.length && q.length === x.length; for (let i = 1; i < x.length; i += 2) { const P = s ? p : x, Q = s ? q : x, n = slope ? Math.max(1, Math.round((x[i] - x[i - 1]) / long)) : 1, at = (R, k) => R[i - 1] + ((R[i] - R[i - 1]) * k) / n; for (let k = 0; k < n; k++) m.flat(f, [[at(P, k), o], [at(P, k + 1), o], [at(Q, k + 1), e], [at(Q, k), e]].map(([u, v]) => [u, v, up(u, v)]), [0, 0, 1], near ? joint : tones[0]); } }
   if (!near) return;
   const U0 = Math.min(...us), U1 = Math.max(...us); for (let j = 0, o = O0; o < O1; j++, o += D) { const x = spans(o + D / 2), lo = spans(o + 0.006), hi = spans(o + D - 0.006), same = lo.length === x.length && hi.length === x.length, cut = (e, k, v) => (same ? (k % 2 ? Math.min(e[k], v) : Math.max(e[k], v)) : v); for (let i = 0, u = U0 - (j % 2) * (L / 2); u < U1; i++, u += L) for (let k = 1; k < x.length; k += 2) { // two bricks to a piece, cut where the edge runs
     const l = u + 0.006, t = u + L - 0.006, a = Math.max(x[k - 1], l), b = Math.min(x[k], t), A = same ? [cut(lo, k - 1, l), cut(lo, k, t), cut(hi, k, t), cut(hi, k - 1, l)] : [a, b, b, a]; if (b - a < 0.03 || A[1] < A[0] || A[2] < A[3] || bare.some((r) => inside(r, (a + b) / 2, o + D / 2))) continue;
-    m.flat(f, [[A[0], o + 0.006, y + 0.012], [A[1], o + 0.006, y + 0.012], [A[2], o + D - 0.006, y + 0.012], [A[3], o + D - 0.006, y + 0.012]], [0, 0, 1], BRICK[Math.floor(chance(i * 7.3 + j * 3.9 + U0) * BRICK.length)]);
+    m.flat(f, [[A[0], o + 0.006], [A[1], o + 0.006], [A[2], o + D - 0.006], [A[3], o + D - 0.006]].map(([u, v]) => [u, v, up(u, v) + (slope ? 0.02 : 0.012)]), [0, 0, 1], tones[Math.floor(chance(i * 7.3 + j * 3.9 + U0) * tones.length)]);
   } }
 }
 
@@ -235,4 +250,11 @@ export function torSlab(m, f, outline, { o0, o1, thin = 0.18, lean = 0.2, round 
   const mid = f.at(C[0], (o0 + o1) / 2, C[1]); let out = 0; for (let t = 0; t < tri.length; t += 3) { const [a, b, c] = [0, 1, 2].map((j) => P[tri[t + j]]), g = face(a, b, c); out += g.reduce((w, v, j) => w + v * (a[j] - mid[j]), 0); } if (out < 0) for (let t = 0; t < tri.length; t += 3) [tri[t + 1], tri[t + 2]] = [tri[t + 2], tri[t + 1]];
   for (let t = 0; t < tri.length; t += 3) { const g = face(...[0, 1, 2].map((j) => P[tri[t + j]])); for (const j of [0, 1, 2]) { const q = key(tri[t + j]), s = sum.get(q) ?? [0, 0, 0]; sum.set(q, s.map((v, d) => v + g[d])); } }
   P.forEach((_, i) => { const g = sum.get(key(i)) ?? [0, 1, 0], z = Math.hypot(...g) || 1, h = g.map((v) => v / z); N.push(h); K[i] = K[i].map((v) => v * (0.8 + 0.2 * h[1])); }); m.mesh.patch(P, N, K, UV, tri, LAYER.concrete);
+}
+
+const STANDING = { ...gloss(0x8fa3b4, 'varnish', 12), whole: true }, SODDEN = of('concrete', 0x5a5046);
+// Puddles standing in the ruts of an unmade lane (Garabeara, P1643): a dark wet rim with the water in it, level. places: [u, o, y, how long along u, how wide, turn]; water: how it looks with the sky in it. Not drawn from far off.
+export function puddles(m, f, places, { water = STANDING, wet = SODDEN, seed = 1 } = {}) {
+  if (m.level < 2) return; const n = m.level > 2 ? 22 : 9;
+  places.forEach(([u, o, y, l, w, turn = 0], k) => { const c = Math.cos(turn), s = Math.sin(turn), ring = (big, h) => Array.from({ length: n }, (_, i) => { const a = (i / n) * 6.2832, r = 1 + 0.13 * Math.sin(a * 2 + seed + k * 2.1) + 0.09 * Math.sin(a * 3 + k * 4.3) + 0.05 * Math.sin(a * 5 + k), x = Math.cos(a) * r * (l / 2 + big), z = Math.sin(a) * r * (w / 2 + big); return [u + c * x - s * z, o + s * x + c * z, h]; }); for (const [big, h, look] of [[0.05, y, { ...wet, whole: true }], [0, y + 0.012, water]]) { const p = ring(big, h); for (let i = 1; i < n - 1; i++) m.flat(f, [p[0], p[i], p[i + 1]], [0, 0, 1], look); } });
 }

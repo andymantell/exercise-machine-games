@@ -2,7 +2,7 @@
 import LETTERS from '../made/letters.gen.js';
 import { chance, timber } from '../kit.js';
 import { gigLines, stations } from '../../boats/gigs/lines.js';
-import { gloss, of, tint, turnedAt } from './basics.js';
+import { gloss, of, turnedAt, tint } from './basics.js';
 import { Frame } from '../parts.js';
 
 const WOOD = [0xa58a62, 0x947a56, 0xb39a72], BLUE = [0x24508c, 0x1f4680, 0x2c5a98];
@@ -183,4 +183,51 @@ export function plasticBarrier(m, f, u, o, y, { turn = 0, wide = 1.9, high = 1.0
 export function sheetedHeap(m, f, u, o, y, { l = 1.6, w = 1.1, high = 0.8, turn = 0, look = of('render', 0x26282b), seed = 1 } = {}) {
   if (m.level < 1) return; const g = turnedAt(f, u, o, turn), N = m.level > 2 ? 14 : 6, M = m.level > 2 ? 9 : 4, at = (i, j) => { const p = (i / N) * 2 - 1, q = (j / M) * 2 - 1, r = Math.min(1, Math.max(Math.abs(p), Math.abs(q))), k = (1 - r ** 3) * (0.72 + 0.28 * Math.sin(p * 2.6 + seed) * Math.cos(q * 2.1 + seed * 1.7)) + 0.07 * (chance(seed + i * 3.1 + j * 7.7) - 0.5) * (r < 1 ? 1 : 0); return [(p * l) / 2, (q * w) / 2, y - 0.04 + high * Math.max(0, k)]; };
   for (let i = 0; i < N; i++) for (let j = 0; j < M; j++) { const q = [at(i, j), at(i + 1, j), at(i + 1, j + 1), at(i, j + 1)], tone = { ...look, color: look.color.map((v) => v * (0.85 + 0.35 * chance(seed + i * 5.3 + j * 2.9))) }, out = [(i + 0.5) / N - 0.5, (j + 0.5) / M - 0.5, 0.8]; m.flat(g, [q[0], q[1], q[2]], out, tone); m.flat(g, [q[0], q[2], q[3]], out, tone); }
+}
+
+const IRON = [0x2f2a28, 0x392c23, 0x46332a, 0x2e2d2e], ROUGH = (hex) => gloss(hex, 'grey', 215), RUST_HUB = ROUGH(0x3b302a), WORN_BLUE = ROUGH(0x3c5762), LINE = of('render', 0x7fa9a6);
+// A yard trailer that a boat is winched on to and stored on (Porthloo, P700): heavy rusty beams on lorry wheels, two pairs of padded arms that hold her like a V, and a tall iron post either side by which she is found when the tide covers the rest.
+// f: its near front post stands at u 0, o 0; u runs across to the other post at `wide`, o forward, where the drawbar goes; y: the ground. mast: the posts' height; back: how far behind the posts the other arms stand; big: [radius, width, how far behind] of the great wheels; pads: the paint left on the rear arms; buffs: [colour of the fender on the near post, and on the far] or null; bar: how long the drawbar is, 0 for none.
+export function boatCradle(m, f, y, { wide = 4.76, mast = 3.1, back = 3.0, big = [0.5, 0.3, 3.75], pads = WORN_BLUE, buffs = null, bar = 6.5, post = 0.075, seed = 1 } = {}) {
+  const W = wide, C = W / 2, near = m.level > 2, tone = (i) => tint(ROUGH(IRON[Math.floor(chance(seed + i * 3.3) * IRON.length)]), seed + i, 0.25), B = (a, b, c, d, p, q, i) => m.box(f, a, b, c, d, y + p, y + q, tone(i), { under: true, back: true }), P = (p, q, r, l) => m.mesh.bar(f.at(p[0], p[1], y + p[2]), f.at(q[0], q[1], y + q[2]), r, l, 4);
+  if (m.level < 1) { for (const u of [0, W]) B(u - post, u + post, -post, post, 0, mast, 1); B(0, W, -back - 1.6, 0.1, 0.5, 0.7, 2); return; }
+  const both = (fn) => { fn((u) => u, 0); fn((u) => W - u, 1); }, span = (w, a, b) => [Math.min(w(a), w(b)), Math.max(w(a), w(b))], beam = (w, a, b, c, d, p, q, i) => { const s = span(w, a, b); if (m.level < 2) { B(...s, c, d, p, q, i); return; } const t = 0.018, mid = (s[0] + s[1]) / 2; B(mid - t / 2, mid + t / 2, c, d, p + t, q - t, i); B(...s, c, d, p, p + t, i); B(...s, c, d, q - t, q, i); }; // an I in section
+  both((w, k) => {
+    const channel = (a, b) => B(...span(w, a, b), -post, post, 0.02, mast, 3 + k); if (near) { channel(-post, -post + 0.05); channel(post - 0.05, post); B(...span(w, -post + 0.05, post - 0.05), -0.015, 0.015, 0.02, mast - 0.06, 5); } else channel(-post, post);
+    beam(w, 0.24, 0.4, -back - 2, 0.05, 0.46, 0.68, 6 + k); beam(w, C - 0.62, C - 0.46, -back - 2, 0.3, 0.5, 0.74, 8 + k); P([w(0), -0.02, 0.42], [w(0.75), -0.02, 0.05 + 0.5], 0.035, tone(9)); P([w(0), 0.02, 1.0], [w(0.7), 0.02, 0.52], 0.03, tone(10));
+    // the arms: a flat under a length of split pipe, bowed in front and straight behind
+    const arm = (o, from, to, sag, look, r) => { const n = sag && near ? 5 : sag ? 2 : 1, at = (t, d = 0) => [w(from[0] + (to[0] - from[0]) * t), o, from[1] + (to[1] - from[1]) * t - sag * Math.sin(t * Math.PI) - d]; for (let i = 0; i < n; i++) { m.mesh.bar(...[at(i / n), at((i + 1) / n)].map(([u, v, h]) => f.at(u, v, y + h)), r, look, near ? 9 : 5); P(at(i / n, r), at((i + 1) / n, r), 0.045, tone(12)); } return at; };
+    arm(0, [1.33, 0.7], [0.12, 1.45], 0.1, ROUGH(0x3f3432), 0.085); P([w(0.12), 0, 1.38], [w(-0.25), 0, 1.72], 0.04, tone(13)); P([w(1.75), 0, 0.6], [w(1.3), 0, 0.66], 0.045, tone(11));
+    arm(-back, [C - 0.24, 0.74], [0.3, 1.47], 0, pads, 0.06); P([w(0.5), -back, 1.38], [w(0.1), -back, 1.56], 0.05, tone(14)); B(...span(w, 1.2, 1.32), -back - 0.06, -back + 0.06, 0.6, 1.02, 15); P([w(1.2), -back, 0.95], [w(0.4), -back - 1.1, 0.66], 0.04, tone(16));
+    if (bar) P([w(0.1), 0.05, 0.5], [C + (k ? 0.08 : -0.08), bar, 0.42], 0.045, tone(18));
+    // wheels: a pair of small ones either side of the post, the great one behind
+    const on = (u, o) => turnedAt(f, w(u), o, Math.PI / 2), hang = (o, r, t, u) => { const h = on(u, o); wheel(m, h, y, r, t, near, k ? 1 : -1); };
+    hang(-0.12, 0.34, 0.22, -0.1); hang(-1.3, 0.34, 0.22, -0.1); hang(-big[2], big[0], big[1], 0.4);
+    if (buffs?.[k]) { const look = of('render', buffs[k]), [x, , z] = f.at(w(0.16), -0.14, 0), t = y + mast - 0.3, r = 0.105; m.mesh.lathe({ x, z, sides: near ? 16 : 8, rings: [[0.02, t - 1.06], [r * 0.6, t - 1.0], [r, t - 0.88], [r, t - 0.14], [r * 0.6, t - 0.03], [0.045, t], [0.04, t + 0.08], [0.001, t + 0.08]], ...look }); if (near) { const R = [[w(0.16), -0.14, mast - 0.22], [w(0.05), -0.1, mast + 0.02], [w(-0.1), 0, mast - 0.04], [w(-0.1), -0.09, 1.9], [w(-0.1), -0.1, 1.2], [w(-0.14), -0.12, 0.78], [w(-0.26), -0.12, 0.64], [w(-0.37), -0.1, 0.8], [w(-0.36), -0.08, 1.2], [w(-0.27), -0.04, 1.62]]; const S = smooth(k ? R.slice(0, 4) : R); for (let i = 1; i < S.length; i++) m.mesh.bar(f.at(S[i - 1][0], S[i - 1][1], y + S[i - 1][2]), f.at(S[i][0], S[i][1], y + S[i][2]), 0.013, LINE, 5); } }
+  });
+  B(-0.05, W + 0.05, -0.07, 0.07, 0.4, 0.54, 20); B(0.2, W - 0.2, -back - 0.07, -back + 0.07, 0.5, 0.64, 21); B(0.2, W - 0.2, -big[2] - 0.05, -big[2] + 0.05, 0.55, 0.69, 22); for (const o of [-1.3, -back - 1.9]) B(0.3, W - 0.3, o - 0.05, o + 0.05, 0.44, 0.56, 23);
+}
+// A line through places, rounded at each of them.
+const smooth = (p, n = 5) => p.slice(1).flatMap((b, i) => { const a = p[i], z = p[i - 1] ?? a, e = p[i + 2] ?? b; return Array.from({ length: n }, (_, k) => { const t = (k + 1) / n; return a.map((v, q) => 0.5 * (2 * v + (b[q] - z[q]) * t + (2 * z[q] - 5 * v + 4 * b[q] - e[q]) * t * t + (3 * v - z[q] - 3 * b[q] + e[q]) * t * t * t)); }); });
+// A lorry wheel standing at the frame's middle on y, its axle along o: blocks on its tread, a dark deep dish and a hub with its nuts on the `out` side.
+function wheel(m, g, y, r, w, near, out) {
+  const RUB = of('render', 0x31302d), n = near ? 48 : 12, at = (i, R, d) => { const t = (i / n) * 6.2832; return [R * Math.cos(t), d, y + r + R * Math.sin(t)]; };
+  for (let i = 0; i < n; i++) {
+    const t = ((i + 0.5) / n) * 6.2832, d = [Math.cos(t), 0, Math.sin(t)], W = w / 2, C = W * 0.72, k = near && i % 2 ? 0.975 : 1; m.flat(g, [at(i, r, -C), at(i + 1, r, -C), at(i + 1, r, C), at(i, r, C)], d, RUB);
+    for (const s of [1, -1]) { m.flat(g, [at(i, r, s * C), at(i + 1, r, s * C), at(i + 1, r * 0.95 * k, s * W), at(i, r * 0.95 * k, s * W)], [d[0], s, d[2]], RUB); m.flat(g, [at(i, r * 0.95 * k, s * W), at(i + 1, r * 0.95 * k, s * W), at(i + 1, r * 0.58, s * W * 0.95), at(i, r * 0.58, s * W * 0.95)], [0, s, 0], RUB); m.flat(g, [at(i, r * 0.58, s * W * 0.95), at(i + 1, r * 0.58, s * W * 0.95), at(i + 1, r * 0.5, s * W * 0.4), at(i, r * 0.5, s * W * 0.4)], [-d[0], s * 0.5, -d[2]], RUST_HUB); m.flat(g, [at(i, r * 0.5, s * W * 0.4), at(i + 1, r * 0.5, s * W * 0.4), [0, s * W * 0.5, y + r]], [0, s, 0], RUST_HUB); }
+  }
+  if (near) { const B = (a, b, q, l, k) => m.mesh.bar(g.at(...a), g.at(...b), q, l, k), W = (out * w) / 2; B([0, W * 0.4, y + r], [0, W * 1.15, y + r], r * 0.14, RUST_HUB, 12); B([0, W * 1.1, y + r], [0, W * 1.3, y + r], r * 0.07, ROUGH(0x6b4632), 8); for (let i = 0; i < 8; i++) { const t = (i / 8) * 6.2832, p = (d) => [r * 0.34 * Math.cos(t), W * d, y + r + r * 0.34 * Math.sin(t)]; B(p(0.4), p(0.62), 0.018, RUST_HUB, 6); } }
+}
+// An old lorry axle under two iron beams, used as a flat trailer, with what has been left on it: heaps under white tarpaulin, an old blue window, planks on top (P700). Its wheels stand at u 0 and `wide`; the beams run `long` behind; y: the ground.
+export function flatTrailer(m, f, y, { wide = 2.3, long = 3.4, r = 0.43, load = true, bar = 3.2, seed = 1 } = {}) {
+  const near = m.level > 2, B = (a, b, c, d, p, q, look) => m.box(f, a, b, c, d, y + p, y + q, look, { under: true, back: true }), I = (i) => tint(ROUGH(IRON[i % 4]), seed + i, 0.2), C = wide / 2; if (m.level < 1) { B(0.2, wide - 0.2, -long, 0, 0.45, load ? 1.15 : 0.65, load ? of('render', 0xd9d8d2) : I(0)); return; }
+  for (const u of [C - 0.5, C + 0.38]) B(u, u + 0.12, -long, 0.5, 0.42, 0.66, I(1)); for (const o of [-long, -long / 2, 0.3]) B(C - 0.55, C + 0.55, o, o + 0.1, 0.5, 0.66, I(2)); for (const o of [0, -long + 0.5]) { B(0, wide, o - 0.05, o + 0.05, r - 0.05, r + 0.05, I(3)); for (const [u, k] of [[0, -1], [wide, 1]]) wheel(m, turnedAt(f, u, o, Math.PI / 2), y, r, 0.24, near, k); } if (bar) for (const u of [C - 0.4, C + 0.4]) m.mesh.bar(f.at(u, 0.4, y + 0.55), f.at(C, 0.4 + bar, y + 0.45), 0.04, I(0), 4);
+  if (!load) return; const heap = (u, o, l, w, h, s) => tarpaulin(m, f, u, o, y + 0.66, [l, w, h], s);
+  heap(C, -1.0, 1.5, 1.0, 0.5, seed); heap(C, -2.75, 1.5, 1.2, 0.52, seed + 3); B(C - 0.62, C + 0.6, -2.1, -1.5, 0.66, 1.08, of('boards', 0x3f6f8d)); if (near) for (let i = 0; i < 4; i++) for (const s of [C - 0.61, C + 0.6]) B(s, s + 0.012, -2.05 + i * 0.14, -1.97 + i * 0.14, 0.7, 1.04, of('boards', 0x27485f));
+  for (let i = 0; i < 5; i++) { const u = C - 0.75 + i * 0.34, a = (chance(seed + i * 2.1) - 0.5) * 0.3; m.mesh.bar(f.at(u - a, -long + 0.5 * chance(seed + i), y + 1.2 + 0.05 * (i % 3)), f.at(u + a, -0.3 + 0.5 * chance(seed + i * 3), y + 1.14 + 0.05 * (i % 2)), 0.055, tint(of('boards', 0xa29a8c), seed + i, 0.25), 4); }
+}
+// A heap under a white tarpaulin: its top uneven, its sides in folds. size: [along u, along o, high].
+export function tarpaulin(m, f, u, o, y, [l, w, h], seed = 1, look = of('render', 0xe3e2dc)) {
+  if (m.level < 1) return; const n = m.level > 2 ? 28 : 10, R = [[1.04, 0], [0.98, 0.45], [0.9, 0.82], [0.55, 0.97]], P = (i, [k, t]) => { const a = (i / n) * 6.2832, c = Math.cos(a), s = Math.sin(a), q = 1 / Math.max(Math.abs(c), Math.abs(s)) ** 0.75, e = 1 + (i % 2 ? 0.05 : -0.05) * (1 - t) + 0.07 * (chance(seed + i * 1.7 + t * 9) - 0.5); return [u + (c * q * k * e * l) / 2, o + (s * q * k * e * w) / 2, y + h * t * (0.88 + 0.24 * chance(seed + Math.round(i / 3) * 2.3))]; };
+  for (let j = 0; j < R.length; j++) for (let i = 0; i < n; i++) { const a = P(i % n, R[j]), b = P((i + 1) % n, R[j]), up = R[j + 1], c = up ? P((i + 1) % n, up) : [u, o, y + h], d = up ? P(i % n, up) : c, t = ((i + 0.5) / n) * 6.2832, out = [Math.cos(t) * (j < 2 ? 1 : 0.3), Math.sin(t) * (j < 2 ? 1 : 0.3), j < 2 ? 0.25 : 1], s = tint(look, seed + i + j * 31, 0.14); if (up) { m.flat(f, [a, b, c], out, s); m.flat(f, [a, c, d], out, s); } else m.flat(f, [a, b, c], [0, 0, 1], s); }
 }
