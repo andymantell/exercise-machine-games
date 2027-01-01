@@ -147,6 +147,8 @@ import { CARRON_CHALET } from './carronchalet.js';
 import { GREEN_CHALETS } from './greenchalets.js';
 import { CONNEMARA_CHALETS } from './connemarachalets.js';
 import { CAMPSITE_WHITE_SHED } from './campsitewhiteshed.js';
+import { AGNES_ISLAND_HALL } from './agnesislandhall.js';
+import { AGNES_SMALLEST_HOUSE } from './agnessmallesthouse.js';
 import { ISLAND_HALL } from './islandhall.js';
 import { MARTINS_STORES } from './martinsstores.js';
 import { CHY_CARN } from './chycarn.js';
@@ -610,4 +612,6 @@ export const MADE = {
   ...HILLFOOT,
   ...SEASPRAY_TRESCO,
   ...GLEN_HOUSE, ...COMMUNITY_CENTRE,
+  ...AGNES_ISLAND_HALL,
+  ...AGNES_SMALLEST_HOUSE,
 };
