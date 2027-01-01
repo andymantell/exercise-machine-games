@@ -50,6 +50,7 @@ says which water (2026-12-29); the spot in it is ours. 'Guess': only her island 
 - Told: the St Martin's boats lay in Tean Sound: Voyager, both Commodores and Enterprise (to 2007). They are in the deep water off Lower Town quay.
 - Guess: every other boat of St Mary's; Spirit of St Agnes and Enterprise (from 2008) in Porth Conger; Cyclone and
   Faldore off New Grimsby quay; Hurricane and Firethorn off Bryher.
+- Guess: the fishing boats. Gallos was photographed on a mooring in St Mary's harbour, the spot not known; Our Karenza and SC169 were seen dried out by New Grimsby quay, so they lie off it.
 - Springfield and the pale blue launch have no known island, so no mooring.
 
 A launch that follows a race is not on her mooring. That is the only time they go out so far: they keep no timetable yet. Visiting yachts and one fishing boat do come and go: [comings.md](comings.md).

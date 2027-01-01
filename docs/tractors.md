@@ -67,7 +67,7 @@ Published sizes came first, then the photographs were solved together (camera pl
   (`gear.py`) a quarter larger. New there: `hank` (rope hung in loops) and `portbuoy` (lettered SC, for Scilly; the numbers after it can't be read, so there are none).
 - **Bags.** `bags.py`, a load of its own in the trailer. Those against its right side and back doors are read off the photograph; the left side is judged, from the same kinds and colours.
 - **The sand in the gap** is a path of its own kind (`paths_traced.json`, kind 5): loose sand from bank to bank with no turf between the ruts. Marram is taller and greener, with straw among it, from the same photograph.
-- **Super Dexta and trailer.** On the flat of Higher Town Quay, on its north side with Par Beach behind, as in the photograph. The spot is judged to a few metres. They stand to each other as photographed, the trailer a little askew.
+- **Super Dexta and trailer.** On the flat of Higher Town Quay, on its north side with Par Beach behind, as in the photograph. The spot is judged to a few metres, and by the day she stands there, further out or nearer the quay's root (`MOVES` in `close.js`). They stand to each other as photographed, the trailer a little askew.
 - **Ford and trailer.** This is where the Ford used to be parked, as remembered. They stand at its landward end because the seaward end is narrow and covers at high water.
 
 They have their ground written in (`y`, `rise`, `lean`), because the heights known when the game starts are 8 m apart and were 0.9 m out in the gap.

@@ -1,5 +1,5 @@
 // The middle version of a detailed model, for machines between the strongest and the weakest: made from the full one in public/models/close, simplified,
-// with its three pictures at a quarter of their size or so:   node tools/close/mid.mjs [NAME ...]   (every model placed by src/scenery/close.js, if none is named)
+// with its three pictures at a quarter of their size or so:   node tools/close/mid.mjs [NAME ...]   (every model placed by src/scenery/close.js or camping.js, if none is named)
 import { statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { Logger, NodeIO } from '@gltf-transform/core';
@@ -7,6 +7,7 @@ import { EXTMeshoptCompression, EXTTextureWebP, KHRMeshQuantization } from '@glt
 import { compactPrimitive, dequantize, meshopt, prune, weld } from '@gltf-transform/functions';
 import { MeshoptDecoder, MeshoptEncoder, MeshoptSimplifier } from 'meshoptimizer';
 import sharp from 'sharp';
+import { KINDS } from '../../src/scenery/camping.js';
 import { PLACES } from '../../src/scenery/close.js';
 import { letters } from './letters.mjs';
 
@@ -14,7 +15,7 @@ const AT = fileURLToPath(new URL('../../public/models/close/', import.meta.url))
 Logger.DEFAULT_INSTANCE = new Logger(Logger.Verbosity.WARN);
 await Promise.all([MeshoptDecoder.ready, MeshoptEncoder.ready, MeshoptSimplifier.ready]);
 const io = new NodeIO().registerExtensions([EXTMeshoptCompression, KHRMeshQuantization, EXTTextureWebP]).registerDependencies({ 'meshopt.decoder': MeshoptDecoder, 'meshopt.encoder': MeshoptEncoder });
-const names = process.argv.length > 2 ? process.argv.slice(2) : [...new Set(PLACES.map((p) => p.name))];
+const names = process.argv.length > 2 ? process.argv.slice(2) : [...new Set([...PLACES.map((p) => p.name), ...KINDS])];
 const count = (doc) => doc.getRoot().listMeshes().flatMap((m) => m.listPrimitives()).reduce((a, p) => a + p.getIndices().getCount() / 3, 0);
 // What a corner looks like, so that thinning minds it: which way it faces, and where on the pictures it lies (or a stripe smears across its neighbours).
 const looks = (p, n) => { const N = p.getAttribute('NORMAL'), U = p.getAttribute('TEXCOORD_0'), o = new Float32Array(n * 5), e = []; for (let i = 0; i < n; i++) { N?.getElement(i, e); if (N) o.set(e.slice(0, 3), i * 5); U?.getElement(i, e); if (U) o.set(e.slice(0, 2), i * 5 + 3); } return o; };
