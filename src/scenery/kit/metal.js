@@ -54,10 +54,10 @@ export function quayRail(m, f, line, y, high = 1.05) { // iron posts and two bar
 }
 
 const IRON_ROUNDBARS = gloss(0x1a1b1d, 'black');
-// Plain round bars under a rail: line [u, o, foot, top]; each: between bars.
-export function roundBars(m, f, line, { gap = 0.45, r = 0.009, rail = 0.014, spears = false, low: foot = 0 }) {
-  if (m.level < 2) return; for (let i = 1; i < line.length; i++) { const a = line[i - 1], b = line[i], n = Math.max(1, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / gap)), P = (t, y) => f.at(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, y), F = (t) => a[2] + (b[2] - a[2]) * t, T = (t) => a[3] + (b[3] - a[3]) * t, near = m.level > 2; m.mesh.bar(P(0, T(0)), P(1, T(1)), rail, IRON_ROUNDBARS, near ? 6 : 4); if (foot) m.mesh.bar(P(0, F(0) + foot), P(1, F(1) + foot), rail, IRON_ROUNDBARS, near ? 6 : 4);
-    for (let k = i > 1 ? 1 : 0; k <= n; k += near ? 1 : 2) { const t = k / n, y = T(t) + (spears ? 0.1 : 0); m.mesh.bar(P(t, F(t)), P(t, y), r, IRON_ROUNDBARS, near ? 6 : 3); if (spears && near) { const [x, , z] = P(t, 0); m.mesh.lathe({ x, z, sides: 5, rings: [[0.01, y - 0.05], [0.026, y - 0.02], [0.012, y + 0.01], [0.024, y + 0.05], [0.001, y + 0.13]], ...IRON_ROUNDBARS }); } } }
+// Plain round bars under a rail: line [u, o, foot, top]; gap: between bars; spears: a turned spearhead on each, over the rail; low: a second rail that far over their feet.
+export function roundBars(m, f, line, { gap = 0.45, r = 0.009, rail = 0.014, spears = false, low: foot = 0, look = IRON_ROUNDBARS }) {
+  if (m.level < 2) return; for (let i = 1; i < line.length; i++) { const a = line[i - 1], b = line[i], n = Math.max(1, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / gap)), P = (t, y) => f.at(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, y), F = (t) => a[2] + (b[2] - a[2]) * t, T = (t) => a[3] + (b[3] - a[3]) * t, near = m.level > 2; m.mesh.bar(P(0, T(0)), P(1, T(1)), rail, look, near ? 6 : 4); if (foot) m.mesh.bar(P(0, F(0) + foot), P(1, F(1) + foot), rail, look, near ? 6 : 4);
+    for (let k = i > 1 ? 1 : 0; k <= n; k += near ? 1 : 2) { const t = k / n, y = T(t) + (spears ? 0.1 : 0); m.mesh.bar(P(t, F(t)), P(t, y), r, look, near ? 6 : 3); if (spears && near) { const [x, , z] = P(t, 0); m.mesh.lathe({ x, z, sides: 5, rings: [[0.01, y - 0.05], [0.026, y - 0.02], [0.012, y + 0.01], [0.024, y + 0.05], [0.001, y + 0.13]], ...look }); } } }
 }
 
 const STEEL = gloss(0xb9bab4, 'grey', 130);
@@ -166,4 +166,15 @@ export function lanternArch(m, f, { u0, u1, o = 0, y0, shoulder, top, r = 0.017,
   for (const s of [-1, 1]) { const P = S.map(([d, y]) => [s < 0 ? u0 + d : u1 - d, y]); for (let i = 1; i < P.length; i++) bar(P[i - 1], P[i]); if (m.level > 1) { bar([c + s * 0.2 * size, top - drop - 0.55 * size], [c + s * half * 0.62, top - 0.28 * h], r * 0.6); } } if (m.level < 2) return;
   const H = top - drop, sq = (w, y) => [[c - w, o - w, y], [c + w, o - w, y], [c + w, o + w, y], [c - w, o + w, y]], ring = (w0, h0, w1, h1, l) => { const A = sq(w0 * size, H - h0 * size), B = sq(w1 * size, H - h1 * size); A.forEach((p, i) => { const j = (i + 1) % 4; m.flat(f, [p, A[j], B[j], B[i]], [(p[0] + A[j][0]) / 2 - c, (p[1] + A[j][1]) / 2 - o, w0 > w1 ? 0.3 : -0.1], l); }); };
   bar([c, top], [c, H - 0.04], r * 0.8); ring(0.2, 0.3, 0.1, 0.13, look); ring(0.1, 0.13, 0.05, 0.02, look); ring(0.12, 0.82, 0.18, 0.3, glass); ring(0.13, 0.86, 0.13, 0.8, look); m.flat(f, sq(0.2 * size, H - 0.3 * size), [0, 0, -1], look); m.flat(f, sq(0.13 * size, H - 0.86 * size), [0, 0, -1], look); for (const a of [-1, 1]) for (const b of [-1, 1]) m.mesh.bar(f.at(c + a * 0.122 * size, o + b * 0.122 * size, H - 0.83 * size), f.at(c + a * 0.183 * size, o + b * 0.183 * size, H - 0.3 * size), 0.011, look, 4);
+}
+
+const ZINCED = gloss(0xb4babc, 'grey', 120);
+// Galvanised cattle hurdles set end to end along [u, o, foot] places, a hurdle to each stretch: round rails closer together towards the foot, an upright at each end and one in the middle, feet under it (the field at Old Town, P701). high: of the top rail.
+export function cattleHurdles(m, f, line, { high = 1.3, rails = 6, look = ZINCED, r = 0.021 } = {}) {
+  if (m.level < 1) return; const n = m.level > 2 ? 8 : 4, bar = (a, b, k = r) => m.mesh.bar(f.at(...a), f.at(...b), k, look, n);
+  for (let i = 1; i < line.length; i++) {
+    const [a, p, y] = line[i - 1], [b, q, z] = line[i], l = Math.hypot(b - a, q - p), at = (t, h) => [a + (b - a) * t, p + (q - p) * t, y + (z - y) * t + h], e = 0.05 / l, N = m.level > 1 ? rails : 3;
+    for (let k = 0; k < N; k++) { const h = 0.2 + (high - 0.2) * (k / (N - 1)) ** 1.25; bar(at(e, h), at(1 - e, h), k === N - 1 ? r * 1.15 : r); } for (const t of [e, 0.5, 1 - e]) bar(at(t, t === 0.5 ? 0.2 : 0), at(t, high), r * 1.1);
+    if (m.level > 2) for (const t of [e, 1 - e]) { const d = [(-(q - p) / l) * 0.17, ((b - a) / l) * 0.17], [u, o, h] = at(t, 0.02); bar([u - d[0], o - d[1], h], [u + d[0], o + d[1], h]); }
+  }
 }
