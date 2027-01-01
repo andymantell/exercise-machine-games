@@ -27,13 +27,13 @@ export const sillsAt = (m, f, o, list, look = PALE_SILL, h = 0.07) => { if (m.le
 export const paintedGap = (u0, u1, y0, y1, more) => ({ u0, u1, y0, y1, style: null, sill: false, deep: 0.15, bars: [2, 2], ...more });
 
 const WHITE = PAINTS.white;
-// A white sash set back in painted boards as wide as the hole, over a painted ledge: h is the `paintedGap` it stands in, o the wall, paint the boards.
+// A white sash set back in painted boards as wide as the hole, over a painted ledge: h is the `paintedGap` it stands in, o the wall, paint the boards. In h, curtains: false leaves the room behind bare, net hangs a net curtain.
 export function paintedSash(m, g, h, o, paint) {
-  const { u0, u1, y0, y1, bars, band = 0.06, net, tell = 0.08 } = h, D = o - 0.15;
+  const { u0, u1, y0, y1, bars, band = 0.06, net, curtains, tell = 0.08 } = h, D = o - 0.15;
   if (m.level < 2) { m.flat(g, [[u0, D + 0.03, y0], [u1, D + 0.03, y0], [u1, D + 0.03, y1], [u0, D + 0.03, y1]], [0, 1, 0], paint); m.window(g, D + 0.05, { u0: u0 + band, u1: u1 - band, y0: y0 + 0.03, y1: y1 - band, style: 'one', look: WHITE }); return; }
   const e = 0.004; for (const [u, s] of [[u0 + e, 1], [u1 - e, -1]]) m.flat(g, [[u, o, y0], [u, D, y0], [u, D, y1], [u, o, y1]], [s, 0, 0], paint); m.flat(g, [[u0, o, y1 - e], [u1, o, y1 - e], [u1, D, y1 - e], [u0, D, y1 - e]], [0, 0, -1], paint);
   for (const [a, b, c, d] of [[u0, u0 + band, y0, y1], [u1 - band, u1, y0, y1], [u0 + band, u1 - band, y1 - band, y1]]) m.box(g, a, b, D, o - 0.06, c, d, paint, { under: true });
-  m.box(g, u0 - 0.07, u1 + 0.07, D, o + tell, y0 - 0.06, y0 + 0.012, paint, { under: true }); m.window(g, D + 0.03, { u0: u0 + band, u1: u1 - band, y0: y0 + 0.012, y1: y1 - band, style: { split: [], grid: bars, net }, make: 'sash', paint: undefined, look: WHITE, frame: 0.05, ajar: false });
+  m.box(g, u0 - 0.07, u1 + 0.07, D, o + tell, y0 - 0.06, y0 + 0.012, paint, { under: true }); m.window(g, D + 0.03, { u0: u0 + band, u1: u1 - band, y0: y0 + 0.012, y1: y1 - band, style: { split: [], grid: bars, net, curtains }, make: 'sash', paint: undefined, look: WHITE, frame: 0.05, ajar: false });
 }
 
 // A door of two tall lights over two panels, set back 15 cm, in one paint with its frame.
@@ -566,4 +566,13 @@ export function paintedReveal(m, f, { u0, u1, y0, y1 }, look, { deep = 0.16, sas
   const D = -deep; m.window(f, D, boxSash(u0 + 0.05, u1 - 0.02, y0 + 0.12, y1 - 0.01, 2, { paint: sash, frame: 0.085 })); if (m.level < 1) return;
   for (const [u, s] of [[u0 + 0.004, 1], [u1 - 0.004, -1]]) m.flat(f, [[u, 0.01, y0], [u, D - 0.01, y0], [u, D - 0.01, y1], [u, 0.01, y1]], [s, 0, 0], look); m.box(f, u0, u0 + 0.06, D - 0.05, D + 0.02, y0, y1, look); m.flat(f, [[u0, 0, y1 - 0.004], [u1, 0, y1 - 0.004], [u1, D, y1 - 0.004], [u0, D, y1 - 0.004]], [0, 0, -1], look);
   m.box(f, u0, u1, D - 0.05, D + 0.03, y0, y0 + 0.13, look); m.box(f, u0 - 0.07, u1 + 0.07, D, 0.07, y0 - 0.06, y0 + 0.01, look, { under: true });
+}
+
+const SEAM = gloss(0x3a0d10, 'red');
+// Tall folding doors of upright boards, as a boathouse has: u0 to u1, y0 to y1, standing at o. seams: where one leaf meets the next; hinges: [[u, ...], [y, ...]], a pair of plates at every crossing (P458, P128).
+export function foldingDoors(m, f, { u0, u1, y0, y1, o = 0, look, seams = [], hinges = [[], []], iron = gloss(0xa79a86, 'grey'), wide = 0.105 }) {
+  if (m.level < 3) { m.flat(f, [[u0, o, y0], [u1, o, y0], [u1, o, y1], [u0, o, y1]], [0, 1, 0], look); if (m.level > 1) for (const u of seams) m.flat(f, [[u - 0.015, o + 0.004, y0], [u + 0.015, o + 0.004, y0], [u + 0.015, o + 0.004, y1], [u - 0.015, o + 0.004, y1]], [0, 1, 0], SEAM); }
+  else { for (const u of seams) m.flat(f, [[u - 0.008, o - 0.011, y0], [u + 0.008, o - 0.011, y0], [u + 0.008, o - 0.011, y1], [u - 0.008, o - 0.011, y1]], [0, 1, 0], SEAM); const edges = [u0, ...seams, u1]; for (let k = 1; k < edges.length; k++) { const a = edges[k - 1] + 0.006, b = edges[k] - 0.006, n = Math.round((b - a) / wide), w = (b - a) / n; for (let i = 0; i < n; i++) { const p = a + i * w, q = p + w, e = 0.011; // each board with a small slope at either edge
+    m.flat(f, [[p + e, o, y0], [q - e, o, y0], [q - e, o, y1], [p + e, o, y1]], [0, 1, 0], look); m.flat(f, [[p, o - 0.011, y0], [p + e, o, y0], [p + e, o, y1], [p, o - 0.011, y1]], [-1, 1, 0], look); m.flat(f, [[q - e, o, y0], [q, o - 0.011, y0], [q, o - 0.011, y1], [q - e, o, y1]], [1, 1, 0], look); } } }
+  if (m.level > 1) for (const u of hinges[0]) for (const y of hinges[1]) { for (const s of [-1, 1]) m.box(f, u + s * 0.07 - 0.045, u + s * 0.07 + 0.045, o, o + 0.014, y - 0.055, y + 0.055, iron, { under: true }); if (m.level > 2) m.mesh.bar(f.at(u, o + 0.016, y - 0.06), f.at(u, o + 0.016, y + 0.06), 0.014, iron, 6); }
 }

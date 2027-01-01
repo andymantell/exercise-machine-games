@@ -8,6 +8,7 @@
 // The third is the old lifeboat slip at Periglis, St Agnes, and the yard above it, which the survey takes for a ledge of rock (P1092). After it, the sea wall below Carn Thomas, Hugh Town, and the planted bank behind it, which it takes for a cliff (P200, P201, P1405).
 // Then the edge of the green below St Agnes lighthouse, where the survey takes shrubs for boulders (P1086, P252), and the patios and bank of Just Home and Porth over Old Grimsby's beach, Tresco, which it has for rock (P1279, P1345).
 // The last is the quay road before Cobblers at New Grimsby, Tresco, where the survey took something parked for a boulder (P167).
+// After those, the grown bank over the beach before Norrard, Old Grimsby, Tresco (P1265, P1356).
 // The bank south of it: P860 from the path along it, P69 and P70 from the air, which give the places. Shapes are by eye, and so is what trees hide of the rocks today.
 // And the slip at Old Town, St Mary's, and the green above it, where the survey took the slab and the boats laid up for boulders (P240, P1115, P536).
 export default [{
@@ -54,6 +55,15 @@ export default [{
   "stones": [], "lines": [], "mat": [], "strewn": []
 }, {
   "clear": [[100, -694], [100, -703.5], [106, -705], [112, -704.6], [126, -703.8], [129.8, -698.5], [127.5, -691], [124, -686], [118, -685], [112, -687.5], [108, -690.2], [103, -692.6]],
+  "stones": [], "lines": [], "mat": [], "strewn": []
+}, {
+  "clear": [[-675.6, -5649.6], [-678.9, -5655.9], [-682.4, -5661.1], [-684.3, -5665.7], [-685.7, -5672.6], [-677.8, -5675.1], [-675.0, -5667.6], [-671.8, -5660.3], [-668.3, -5651.9]],
+    "stones": [], "lines": [], "mat": [], "strewn": []
+  }, {
+  "clear": [[590.3, -768.1], [591.4, -766.8], [590.3, -765.5], [593.0, -762.9], [593.7, -760.2], [598.5, -755.4], [597.1, -754.0], [594.8, -756.0], [592.7, -753.6], [590.2, -750.5], [588.6, -748.6], [588.3, -745.4], [588.0, -741.9], [584.2, -742.4], [584.1, -747.3], [584.7, -750.1], [582.3, -752.8], [580.6, -756.7], [584.5, -761.9]],
+  "stones": [], "lines": [], "mat": [], "strewn": []
+}, {
+  "clear": [[583.9, -747.5], [585.2, -744.3], [587.5, -741.6], [591.1, -738.2], [593.8, -735.2], [592.5, -733.1], [586.5, -732.9], [581.3, -735.6], [578.5, -739.8], [576.7, -744.3], [580.9, -749.2]],
   "stones": [], "lines": [], "mat": [], "strewn": []
 }, {
   "clear": [[1353.9, -179.4], [1378.2, -187.3], [1386, -187], [1388.5, -178], [1391, -170], [1391, -163], [1379.5, -163], [1378, -172], [1377, -179.5], [1355.8, -172.7]],

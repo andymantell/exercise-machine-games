@@ -1,9 +1,9 @@
 // Roofs: slopes of slates and tiles with their undersides, edges, hips and boards.
-import { block, chance, gutter, rolltiles, ridge, PAINTS, corrugated, shiplap } from '../kit.js';
+import { block, chance, gutter, rolltiles, ridge, shiplap, PAINTS, corrugated } from '../kit.js';
 import { lin, Frame } from '../parts.js';
 import { lichen, slated } from '../recipes.js';
 import { LAYER } from '../textures.js';
-import { gloss, of, edged, outward, paint, xz, between, mix } from './basics.js';
+import { between, edged, gloss, of, paint, xz, outward, mix, tint } from './basics.js';
 
 const BLACK = gloss(0x24262a, 'black');
 const GLAZED = { ...gloss(0x9fb0b4, 'varnish') };
@@ -65,6 +65,15 @@ export function gableCopings(m, g, { mid, half: wide, eave: low, top, thick = 0.
     m.box(g, Math.min(mid + s * (half - 0.14), mid + s * (half + 0.14)), Math.max(mid + s * (half - 0.14), mid + s * (half + 0.14)), back, front, eave - 0.34, eave + thick * 0.8, look, { under: true, back: true });
   }
   m.box(g, mid - 0.15, mid + 0.15, back, front, top - 0.05, top + thick + 0.12, look, { back: true });
+}
+
+const DORMER_LID = of('concrete', 0x9fa3a4);
+// A wide boxed dormer under a flat lid, with any windows in its front: f looks out of it, its front at o from u0 to u1, from `foot` up to `lid`. slope: [[o, y] of the ridge, [o, y] of the eave], so its cheeks end where the tiles reach the lid;
+// holes: its windows; over: how far the lid stands out; sides: which cheeks are to be seen, [left, right]; to: where its lid ends behind, if it runs on.
+export function boxDormer(m, f, { u0, u1, o, foot, lid, slope: [[mid, top], [e, ye]], holes = [], look = UPVC, cheeks = look, edge = UPVC, cover = DORMER_LID, thick = 0.12, over = 0.1, sides = [1, 1], to = null }) {
+  const y = (v) => top + ((ye - top) * (v - mid)) / (e - mid), meet = Math.min(Math.max(mid, e - ((lid - ye) * (e - mid)) / (top - ye)), o), back = to ?? meet - 0.05; m.wall(f, { u0, u1, o, y0: foot - 0.12, top: [[u0, lid], [u1, lid]], look, holes });
+  [[u0, -1], [u1, 1]].forEach(([u, s], i) => sides[i] && m.flat(f, [[u, o, y(o) - 0.1], [u, o, lid], [u, meet, lid], [u, meet, y(meet) - 0.1]], [s, 0, 0], cheeks));
+  const a = u0 - over, b = u1 + over, p = o + over; m.box(f, a, b, p - 0.04, p, lid, lid + thick, edge, { under: true }); for (const [u, s] of [[a, -1], [b, 1]]) m.flat(f, [[u, p, lid], [u, p, lid + thick], [u, back, lid + thick], [u, back, lid]], [s, 0, 0], edge); m.flat(f, [[a, p, lid], [b, p, lid], [b, back, lid], [a, back, lid]], [0, 0, -1], edge); m.flat(f, [[a, p, lid + thick], [b, p, lid + thick], [b, back, lid + thick], [a, back, lid + thick]], [0, 0, 1], cover);
 }
 
 // Interlocking concrete tiles, each tone with the orange of lichen over it
@@ -431,4 +440,31 @@ export function slatedDormer(m, f, { mid, half, face, back, foot, eave, top, win
   m.wall(f, { u0: mid - half, u1: mid + half, o: face, y0: foot, top: [[mid - half, eave], [mid, top], [mid + half, eave]], look: clad, holes: [W] }); for (const s of [-1, 1]) m.flat(f, [[mid + s * half, face, foot], [mid + s * half, back, foot], [mid + s * half, back, eave], [mid + s * half, face, eave]], [s, 0, 0], cheeks);
   for (const way of [-1, 1]) { const { g, s } = outward(f, mid, way), a = Math.min(s * back, s * (face + over)), b = Math.max(s * back, s * (face + over)); slated(m, g, { left: () => a, right: () => b, top: [0, top], foot: [e, ey], ...slates, seed: seed + way }); m.flat(g, [[a, 0, top - 0.04], [b, 0, top - 0.04], [b, e, ey - 0.04], [a, e, ey - 0.04]], [0, -fall, -1], board); m.flat(g, [[a, e, ey - 0.12], [b, e, ey - 0.12], [b, e, ey + 0.03], [a, e, ey + 0.03]], [0, 1, 0], board); }
   bargeLine(m, f, [[mid - e, ey + 0.04], [mid, top + 0.04], [mid + e, ey + 0.04]], face + over, 0.15, board); if (m.level > 1) { crest(m, f, [mid, back, top + 0.03], [mid, face + over, top + 0.03], ridge, 0.07); m.box(f, mid - half - 0.05, mid + half + 0.05, face - 0.02, face + 0.07, win.y0 - 0.2, win.y0 - 0.1, board, { under: true }); }
+}
+
+const CAPS = [0x7c4d3a, 0x73483a, 0x85553f, 0x6c4a3c, 0x7f583f], CAPS_GROWN = [0x946440, 0x8c6a48, 0x766a58];
+// Half-round clay tiles laid one by one along a ridge or a hip, each lapping the next by a hand, orange with lichen here and there (P1207, P1285): from a up to b, both [u, o, y]. tones: the clay's colours; grown: the lichen's, on `much` of them; long: of one tile. One line from further off, and there from afar too, for these make the roof's outline.
+export function capTiles(m, f, a, b, { r = 0.11, long = 0.45, tones = CAPS, grown = CAPS_GROWN, much = 0.35, seed = 1 } = {}) {
+  if (m.level < 0.5) return; const A = f.at(...a), B = f.at(...b), l = Math.hypot(...A.map((v, i) => v - B[i])), at = (t) => A.map((v, i) => v + (B[i] - v) * t);
+  if (m.level < 3) { m.mesh.bar(A, B, r, of('concrete', tones[0]), m.level > 1 ? 5 : 3); return; }
+  const n = Math.max(1, Math.round(l / long)); for (let i = 0; i < n; i++) { const c = chance(seed * 7.7 + i * 3.1), list = chance(seed + i * 5.3) < much ? grown : tones, look = tint(of('concrete', list[Math.floor(c * list.length)]), seed + i, 0.18); m.mesh.bar(at(i / n), at((i + 0.93) / n), r, look, 10); m.mesh.bar(at((i + 0.9) / n), at((i + 1) / n), r * 1.13, look, 10); }
+}
+
+// Pale runs down the slates below a chimney or a sheet of lead, where the rain has carried lime (P1207, P1203). The slope falls from `top` to `foot` ([o, y]); runs from u0 to u1 begin `from` metres down it and reach at most `to`. Close to, and from the middle distance the broad ones.
+export function paleRuns(m, f, { top: [o0, y0], foot: [o1, y1], u0, u1, from, to, many = 16, look = of('concrete', 0x767e86), seed = 1, lift = 0.045 }) {
+  if (m.level < 2) return; const run = Math.hypot(o1 - o0, y1 - y0), way = Math.sign(o1 - o0), n = [0, (way * (y0 - y1)) / run, Math.abs(o1 - o0) / run], P = (u, v) => [u, o0 + ((o1 - o0) * v) / run + n[1] * lift, y0 + ((y1 - y0) * v) / run + n[2] * lift], k = m.level > 2 ? many : Math.ceil(many / 3);
+  for (let i = 0; i < k; i++) { const c = (q) => chance(seed + i * 4.7 + q), u = u0 + (u1 - u0) * c(1), a = from + 0.25 * c(2), e = a + (to - a) * (0.3 + 0.7 * c(3) ** 1.5), w = (0.008 + 0.028 * c(4) ** 2) * (m.level > 2 ? 1 : 2), s = 0.12 * (c(5) - 0.5); m.flat(f, [P(u - w, a), P(u + w, a), P(u + w * 0.7 + s * 0.6, a + (e - a) * 0.6), P(u + s, e), P(u - w * 0.7 + s * 0.6, a + (e - a) * 0.6)], n, tint(look, seed + i, 0.3)); }
+}
+
+const STANDING_GREY = of('render', 0x5a6168);
+// A low roof of grey metal sheet on four sides, standing seams running up each to a flat-topped lantern in the middle (the church hall, P394). eave: its height at the edge u0, u1, o0, o1; head: { u0, u1, o0, o1, y }, where it meets the lantern; edge: how deep the sheet is folded down.
+export function seamedPyramid(m, f, { u0, u1, o0, o1, eave, head: H, pitch = 0.5, edge = 0.14, look = STANDING_GREY, trim = gloss(0x3f444a, 'grey'), seed = 1 }) {
+  const low = [[u0, o1], [u1, o1], [u1, o0], [u0, o0]], top = [[H.u0, H.o1], [H.u1, H.o1], [H.u1, H.o0], [H.u0, H.o0]], out = [[0, 1], [1, 0], [0, -1], [-1, 0]], mixp = (p, q, t) => [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t];
+  low.forEach((a, i) => {
+    const j = (i + 1) % 4, b = low[j], c = top[j], d = top[i], [x, z] = out[i], L = Math.hypot(b[0] - a[0], b[1] - a[1]), l = Math.hypot(c[0] - d[0], c[1] - d[1]), from = Math.hypot(d[0] - a[0], d[1] - a[1]) && Math.abs((d[0] - a[0]) * (b[0] - a[0]) + (d[1] - a[1]) * (b[1] - a[1])) / L, P = (q, y) => [...q, y], n = m.level > 1 ? Math.round(L / pitch) : 1;
+    m.flat(f, [P(a, eave), P(b, eave), P(c, H.y), P(d, H.y)], [x * 0.3, z * 0.3, 1], { ...look, whole: true }); m.flat(f, [P(a, eave - edge), P(b, eave - edge), P(b, eave), P(a, eave)], [x, z, 0], trim); if (m.level < 2) return;
+    for (let k = 1; k < n; k++) { const t = k / n, s = t * L, q = mixp(a, b, t), up = s < from ? s / from : s > from + l ? (L - s) / (L - from - l) : 1, inward = [(d[0] - a[0]) - (b[0] - a[0]) * (from / L), (d[1] - a[1]) - (b[1] - a[1]) * (from / L)], e = [q[0] + inward[0] * up, q[1] + inward[1] * up], y = eave + (H.y - eave) * up, w = [(b[0] - a[0]) / L, (b[1] - a[1]) / L], h = 0.035; if (up < 0.04) continue;
+      for (const r of [-1, 1]) m.flat(f, [P([q[0] + w[0] * r * 0.012, q[1] + w[1] * r * 0.012], eave), P([e[0] + w[0] * r * 0.012, e[1] + w[1] * r * 0.012], y), P([e[0], e[1]], y + h), P(q, eave + h)], [w[0] * r, w[1] * r, 0.3], tint(look, seed + k * 2.3 + i, 0.14)); }
+    m.mesh.bar(f.at(...P(a, eave + 0.02)), f.at(...P(d, H.y + 0.02)), 0.035, look, m.level > 2 ? 6 : 4);
+  });
 }

@@ -175,14 +175,18 @@ function lowerTownFittings(m) {
   m.lathe({ x, z, sides: 12, rings: [[0.24, y + 5.35], [0.02, y + 5.8]], ...IRON }); m.lathe({ x, z, sides: 12, rings: [[0.02, y + 5.85], [0.24, y + 6.3], [0.01, y + 6.31]], ...IRON }); m.lathe({ x, z, sides: 12, rings: [[0.01, y + 5.34], [0.24, y + 5.35]], ...IRON });
 }
 
-// The lifeboat's slip at Carn Thomas: a ramp on legs from the head of its pier down below low water.
+// The lifeboat station's slip at Carn Thomas: how high its deck is, [metres down it from the doors, height] (the laser survey, P458, P459). Its solid part is two quays (quays.py); the rest, here, is a slab on piers to below low water.
+// The station's own file (made/marylifeboat.js) adds rails, gangway and the stones close to. u runs down it backwards (0 at the doors), o out from the house's south-west side, as there.
+export const SLIP_FRAME = [589.84, -767.93, 0.7039, 0.7103];
+const SLIP = [[-0.3, 5.95], [6.5, 5.2], [19.4, 3.58], [31, 2.05], [48, -0.4]];
+export const slipDeck = (u) => { let i = 1; while (i < SLIP.length - 1 && -u > SLIP[i][0]) i++; const [[a, p], [b, q]] = [SLIP[i - 1], SLIP[i]]; return p + ((q - p) * (-u - a)) / (b - a); };
 function lifeboatSlip(m) {
-  const a = [574.4, 4, -786.8], b = [554.5, -2.4, -806.4], L = Math.hypot(b[0] - a[0], b[2] - a[2]), dx = (b[0] - a[0]) / L, dz = (b[2] - a[2]) / L, w = 2;
-  const P = (t, s, y) => [a[0] + dx * t * L - dz * s, a[1] + (b[1] - a[1]) * t + y, a[2] + dz * t * L + dx * s], look = { ...WALL.concrete, color: tidal(WALL.concrete.color) };
-  m.poly([P(0, w, 0), P(1, w, 0), P(1, -w, 0), P(0, -w, 0)].reverse(), look);
-  m.poly([P(0, w, -0.45), P(1, w, -0.45), P(1, -w, -0.45), P(0, -w, -0.45)], look);
-  for (const s of [w, -w]) { const f = [P(0, s, -0.45), P(1, s, -0.45), P(1, s, 0), P(0, s, 0)]; m.poly(s > 0 ? f : f.reverse(), look); m.poly((s > 0 ? f : f).slice().reverse(), look); }
-  for (let k = 0; k < 6; k++) for (const s of [-1.6, 1.6]) { const p = P(k / 6 + 0.05, s, -0.3); m.bar([p[0], FOOT, p[2]], p, 0.16, DARK, 6); if (s > 0) m.bar(P(k / 6 + 0.05, -1.6, -1.6), P(k / 6 + 0.05, 1.6, -0.5), 0.08, DARK, 4); }
+  const [x, z, tx, tz] = SLIP_FRAME, P = (u, o, y) => [x + tx * u - tz * o, y, z + tz * u + tx * o], look = { ...WALL.concrete, color: tidal(WALL.concrete.color, 1) }, top = { ...DECK.concrete, color: tidal(DECK.concrete.color), uv: (p) => [p[0], p[2]] }, O0 = -5.9, O1 = -1.15, quad = (a, b, c, d, l = look) => m.poly([a, b, c, d], l);
+  const deep = (u) => (u > -27.5 ? 0.8 : 0.5), n = 18, at = (i) => -19.4 - (28.6 * i) / n;
+  for (let i = 0; i < n; i++) { const u = at(i), v = at(i + 1), a = slipDeck(u), b = slipDeck(v), c = a - deep((u + v) / 2), d = b - deep((u + v) / 2);
+    quad(P(u, O0, a), P(u, O1, a), P(v, O1, b), P(v, O0, b), top); quad(P(u, O1, c), P(u, O0, c), P(v, O0, d), P(v, O1, d)); quad(P(u, O1, a), P(u, O1, c), P(v, O1, d), P(v, O1, b)); quad(P(u, O0, c), P(u, O0, a), P(v, O0, b), P(v, O0, d)); }
+  quad(P(-48, O0, slipDeck(-48)), P(-48, O1, slipDeck(-48)), P(-48, O1, slipDeck(-48) - 0.5), P(-48, O0, slipDeck(-48) - 0.5));
+  for (const u of [-27.2, -34, -40.5, -46.5]) { const p = P(u, (O0 + O1) / 2, 0); m.box({ x: p[0], z: p[2], a: Math.atan2(tz, tx), l: 1.3, w: 4.3, y0: FOOT, y1: slipDeck(u) - 0.45, ...look }); }
 }
 
 export function addQuays(cells, quays, year) {

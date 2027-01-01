@@ -66,28 +66,7 @@ function connemara(m) {
   m.box(f, 0.3, 3.9, -15.8, -9.4, 17.5, 22.2, WHITE, { back: true }); m.box(f, 0.2, 4, -15.9, -9.3, 22.2, 22.32, { layer: LAYER.concrete, color: lin(0x5d5d59) }, { back: true });
 }
 
-// The long house of Carron Farm on the lane at the top of the town: Top Cottage, seen from its two ends (P1432 from above, P1434 from below), windows up and
-// down a front of grey granite with one porch, its woodwork red; and against its lower end an older, lower one of large blocks in yellow mortar, of which only its near edge is seen well.
-const GREY = { layer: LAYER.rubble, color: lin(0x827b70) }, GOLD = { layer: LAYER.squared, color: lin(0xae9b7e) }, TIMBER = { ...PAINTS.brown, color: lin(0x3a2820) }, RED = { ...PAINTS.red, color: lin(0x6f2a22) };
-function carron(m) {
-  const { f, stand } = front([2888.3, -5403.0], [2916.5, -5419.0]), a = 14.85, slate = { layer: LAYER.slate, color: lin(0x55565a) }, sill = 22.9, at = (u0, u1, y0, y1, more) => ({ u: (u0 + u1) / 2 - a, y: y0 - sill, w: u1 - u0, h: y1 - y0, style: { split: [], vent: [0.52] }, paint: TIMBER, ...more }), big = { lintel: { layer: LAYER.ashlar, color: lin(0x8b8476) } };
-  house(m, { ...stand(a, 32.4 - a, 5.4, { eave: 4.65, ridge: 6.5 }), base: sill, foot: 21.8, wall: GREY, cover: slate, verge: 'black', eaves: 0.16, deep: 0.2, tiles: { ...LOOK.coping, color: lin(0x6d675d) }, pipes: [17.45], spout: { ...LOOK.lead, color: lin(0x6f7377) }, quoins: { layer: LAYER.ashlar, color: lin(0x8b8476) }, joined: [],
-    front: [at(15.65, 16.6, 25.9, 27.32), at(20.0, 20.92, 25.87, 27.32), at(22.0, 23.0, 25.87, 27.32), at(24.1, 25.08, 25.87, 27.32), at(28.6, 29.5, 25.9, 27.32), at(15.8, 16.72, 23.36, 24.94, big), at(20.1, 20.92, 23.58, 24.88, big), at(24.2, 25.15, 23.45, 24.75, big), at(29.5, 30.42, 24.0, 25.1, big)],
-    back: [at(17.5, 18.4, 25.6, 26.8), at(22, 22.9, 25.6, 26.8), at(26, 26.9, 25.6, 26.8)], chimneys: [{ u: 0.5, w: 0.62, l: 0.95, up: 0.95, pots: 3, pot: 'short', clay: 'black', look: GREY }, { u: 13.1, w: 0.78, l: 0.78, up: 1.15, pots: 1, pot: 'tall', clay: 'red', look: GREY }] });
-  if (m.level > 0) {
-    m.porch(f, 0, { u0: 22.45, u1: 23.9, y0: 22.72, deep: 1.25, high: 1.82, rise: 0.72, wall: GREY, cover: slate, look: PAINTS.white, trim: RED, blind: true, leaf: 'boards', doorLook: RED, tiles: { layer: LAYER.concrete, color: lin(0x8a4a38) }, foot: 0.7 });
-    for (const s of [0, 1]) m.box(f, s ? 23.89 : 22.43, s ? 23.92 : 22.46, 0.42, 0.78, 24.12, 24.4, { ...PAINTS.green, color: lin(0x24483c) }, { back: true }); // the little vents in its sides
-  }
-  house(m, { ...stand(1.0, a - 1.0, 5.4, { eave: 4.0, ridge: 5.85 }), base: 21.9, foot: 21.0, wall: GOLD, cover: { ...slate, color: lin(0x676a6e) }, verge: null, eaves: 0.24, joined: ['right'], pipes: [0.2], spout: { ...LOOK.lead, color: lin(0x59656d) }, deep: 0.2,
-    front: [[11.6, 0.9, 0.9, 1.55], [8.2, 0.9, 0.9, 1.4], [1.6, 0.9, 0.9, 1.4], [11.4, 2.75, 0.85, 1.05], [7.6, 2.75, 0.85, 1.05], [5.6, 2.75, 0.85, 1.05], [2, 2.75, 0.85, 1.05]].map(([u, y, w, h]) => ({ u, y, w, h, style: 'tall', paint: PAINTS.cream })), back: [], chimneys: [{ u: 0.5, w: 0.6, l: 0.9, up: 0.9, pots: 2, look: GOLD }] });
-  if (m.level > 0) m.porch(f, 0, { u0: 4.1, u1: 5.7, y0: 21.7, deep: 1.2, high: 1.95, rise: 0.6, wall: GOLD, cover: slate, blind: true, leaf: 'boards' });
-  // the rooms behind, from the survey alone: a flat roof behind the lower house, and lean-tos behind the tall one
-  const flat = (u0, u1, o0, y) => { m.box(f, u0, u1, o0, -5.35, 21, y, GOLD, { back: true }); m.box(f, u0 - 0.08, u1 + 0.08, o0 - 0.08, -5.3, y, y + 0.1, { layer: LAYER.concrete, color: lin(0x5d5d59) }, { back: true }); };
-  flat(2.6, 12.4, -10.2, 26.5); flat(28.6, 32.3, -7.2, 25.9); flat(22.4, 25, -7.2, 26.0);
-}
-
 export const HIGHER_TOWN = {
-  233939244: by((m) => { carron(m); plant(m.mesh, gardens.carron, m.level); }),
   233563477: by((m) => { churchtown(m); plant(m.mesh, gardens.churchtown, m.level); }),
   233563881: by((m) => { connemara(m); plant(m.mesh, gardens.connemara, m.level); }),
 };
