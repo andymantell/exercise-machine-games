@@ -139,11 +139,11 @@ export function ridgedShed(m, a, b, half, { y0, eave, ridge, looks: [first, last
 
 const WHITE_FLATROOM = gloss(0xeeefec);
 const FELT = of('concrete', 0x77797a);
-// A flat-roofed room built on behind: u0 to u1, from the back wall out to o1, its roof at `top`.
-export function flatRoom(m, f, u0, u1, o0, o1, foot, top, look, holes = [], sides = []) {
+// A flat-roofed room built on behind: u0 to u1, from the back wall out to o1, its roof at `top`; felt: what lies on that.
+export function flatRoom(m, f, u0, u1, o0, o1, foot, top, look, holes = [], sides = [], felt = FELT) {
   const g = f.back(0, 0), L = f.across(u0, 0, -1), Q = f.across(u1, 0, 1), put = (h, wall) => { if (m.level < 1) { m.wall(h, { ...wall, holes: [], look }); for (const w of wall.holes) m.window(h, (wall.o ?? 0) + 0.02, w.style === 'door' ? { ...w, style: 'one' } : w); } else m.wall(h, { ...wall, look }); };
   put(g, { u0: -u1, u1: -u0, o: o1, y0: foot, top: [[-u1, top], [-u0, top]], holes }); put(L, { u0: -o1, u1: -o0, y0: foot, top: [[-o1, top], [-o0, top]], holes: sides }); put(Q, { u0: o0, u1: o1, y0: foot, top: [[o0, top], [o1, top]], holes: [] });
-  m.box(f, u0 - 0.06, u1 + 0.06, -o1 - 0.08, -o0, top - 0.12, top + 0.06, WHITE_FLATROOM, { under: true, back: true }); m.flat(f, [[u0, -o1, top + 0.065], [u1, -o1, top + 0.065], [u1, -o0, top + 0.065], [u0, -o0, top + 0.065]], [0, 0, 1], FELT);
+  m.box(f, u0 - 0.06, u1 + 0.06, -o1 - 0.08, -o0, top - 0.12, top + 0.06, WHITE_FLATROOM, { under: true, back: true }); m.flat(f, [[u0, -o1, top + 0.065], [u1, -o1, top + 0.065], [u1, -o0, top + 0.065], [u0, -o0, top + 0.065]], [0, 0, 1], felt);
 }
 
 const OLDPLANK = gloss(0x33231c, 'brown', 170);
@@ -549,4 +549,64 @@ export function clearDoor(m, f, o, { u0, u1, y0, y1, sill, across = 2, up = 4, p
   B(u0, u0 + e, y0, y1, -0.07, 0.015); B(u1 - e, u1, y0, y1, -0.07, 0.015); B(u0 + e, u1 - e, y1 - e, y1, -0.07, 0.015); B(u0 + e, a, y0, y1 - e); B(b, u1 - e, y0, y1 - e); B(a, b, t, y1 - e); B(a, b, sill - 0.1, sill); B(a, b, y0, y0 + 0.14); B(a, b, y0 + 0.14, sill - 0.1, -0.035, -0.008);
   for (let i = 1; i < across; i++) { const u = a + ((b - a) * i) / across; B(u - 0.012, u + 0.012, sill, t, -0.03, 0); } for (let j = 1; j < up; j++) { const y = sill + ((t - sill) * j) / up; B(a, b, y - 0.012, y + 0.012, -0.03, 0); }
   if (m.level < 3) return; const DIM = of('render', 0x2a2826), u = (hand < 0 ? u0 + e : u1 - e) - hand * 0.045; m.box(f, u - 0.012, u + 0.012, o + 0.005, o + 0.05, sill + 0.06, sill + 0.17, DIM, { under: true }); if (slot) m.box(f, (a + b) / 2 - 0.12, (a + b) / 2 + 0.12, o - 0.008, o + 0.012, sill - 0.17, sill - 0.12, DIM, { under: true });
+}
+
+const SLAB_LEAD = of('concrete', 0x6f6e71), SLAB_EDGE = of('concrete', 0x857f7a);
+// A long canopy over the doors of a terrace: a thin slab that rises a little to the wall, its foot boarded flat (the pink terrace on the Strand, P131, P597). out: how far it stands from the wall at o = 0; low, top: heights of its foot and of its front edge; wall: where it meets the wall; ends: [left, right], whether it ends there or the next house carries it on.
+export function slabCanopy(m, f, { u0, u1, out, low, top, wall = top + 0.2, look = SLAB_LEAD, edge = SLAB_EDGE, ends = [true, true] }) {
+  const W = (l) => ({ ...l, whole: true }); m.flat(f, [[u0, 0, wall], [u1, 0, wall], [u1, out, top], [u0, out, top]], [0, 0.1, 1], W(look)); m.flat(f, [[u0, 0, low], [u1, 0, low], [u1, out, low], [u0, out, low]], [0, 0, -1], W(edge)); m.flat(f, [[u0, out, low], [u1, out, low], [u1, out, top], [u0, out, top]], [0, 1, 0], W(edge));
+  if (m.level > 1) m.box(f, u0, u1, out - 0.02, out + 0.03, top - 0.05, top + 0.015, look, { under: true }); ends.forEach((e, i) => { if (e) m.flat(f, [[i ? u1 : u0, 0, low], [i ? u1 : u0, out, low], [i ? u1 : u0, out, top], [i ? u1 : u0, 0, wall]], [i ? 1 : -1, 0, 0], W(edge)); });
+}
+// A closed porch that two neighbours share under a canopy: a blind front of stone, and a door in each side, one for either house (the pink terrace on the Strand, P124, P597). u0, u1, out: its plan against the wall at o = 0; foot, head: heights of its walls; floor: what its doors stand on; stone: (frame, wall) => lays the front; side: what its sides are rendered in; doors: [left, right], each what a hole takes beside its place ({ leaf, paint, pane ... }), or null; at: [from, to], the doors' place out from the wall; high: their height.
+export function sharedPorch(m, f, { u0, u1, out, foot, floor = foot, head, stone, side: look, doors, at: [a, b], high = 2.05 }) {
+  stone(f, { u0, u1, o: out, y0: foot, top: [[u0, head], [u1, head]] });
+  doors.forEach((door, i) => { const s = i ? 1 : -1, g = f.across(i ? u1 : u0, 0, s), run = s > 0 ? [-out, 0] : [0, out], hole = s > 0 ? [-b, -a] : [a, b]; m.wall(g, { u0: run[0], u1: run[1], y0: foot, top: [[run[0], head], [run[1], head]], look, holes: door ? [{ u0: hole[0], u1: hole[1], y0: floor + 0.08, y1: floor + 0.08 + high, style: 'door', sill: false, deep: 0.07, step: false, ...door }] : [] }); });
+}
+
+const BOARDED_LARCH = [0xb08a68, 0xa67f5e, 0xbd9878, 0x9a7455];
+// The porch under the end of a gabled roof that runs on past the house's wall (Racket Town, P1282): boards under both slopes, a truss of sawn timber standing free in it (rafters, a tie beam with bolts, a king post), and broad boards up the gable's edge. mid, half: of the roof as it is seen from in front, out to its eaves; top: the roof's own line at the ridge; pitch: its fall a metre; o0: the wall; o1: the gable's edge; truss: { o, tie: the height of its tie beam's lower edge, king: where its post stands, in u }; drop: how far the boarding hangs below the roof's line; high: the edge boards; tones: of the boarding; wood: of truss and edge boards (hex); bracket: an iron strap at the top.
+export function boardedGable(m, f, { mid, half, top, pitch, o0, o1, truss, drop = 0.24, high = 0.3, tones = BOARDED_LARCH, wood = [0xb89a7c, 0xae8f70, 0xc4a88b, 0xa68868], bracket = true, seed = 1 }) {
+  const near = m.level > 2, fine = m.level > 1, k = Math.hypot(1, pitch), y = (u) => top - pitch * Math.abs(u - mid), look = (i, way) => timber(f, wood[i % wood.length], way, i);
+  for (const s of [-1, 1]) {
+    const n = near ? Math.round((half * k) / 0.14) : 1, w = half / n; for (let i = 0; i < n; i++) { const a = mid + s * (i * w + (near ? 0.003 : 0)), b = mid + s * ((i + 1) * w - (near ? 0.003 : 0)), t = tones[Math.floor(chance(seed + i * 3.7 + s) * tones.length)]; m.flat(f, [[a, o0, y(a) - drop], [b, o0, y(b) - drop], [b, o1, y(b) - drop], [a, o1, y(a) - drop]], [0, 0, -1], { ...timber(f, t, 'o', i * 0.3), whole: true }); }
+    if (near) m.flat(f, [[mid, o0, top - drop + 0.02], [mid + s * half, o0, y(mid + half) - drop + 0.02], [mid + s * half, o1, y(mid + half) - drop + 0.02], [mid, o1, top - drop + 0.02]], [0, 0, -1], of('boards', 0x3c2c20));
+    const e = mid + s * half, band = (p, q, hi, lo, l) => { m.flat(f, [[mid, q, top - hi], [e, q, y(e) - hi], [e, q, y(e) - lo], [mid, q, top - lo]], [0, 1, 0], l); m.flat(f, [[mid, p, top - lo], [e, p, y(e) - lo], [e, q, y(e) - lo], [mid, q, top - lo]], [0, 0, -1], l); m.flat(f, [[mid, p, top - hi], [e, p, y(e) - hi], [e, p, y(e) - lo], [mid, p, top - lo]], [0, -1, 0], l); m.flat(f, [[e, p, y(e) - hi], [e, q, y(e) - hi], [e, q, y(e) - lo], [e, p, y(e) - lo]], [s, 0, 0], l); };
+    band(o1 - 0.03, o1 + 0.012, 0.03, 0.03 + high, { ...look(s + 2, 'u'), whole: true }); if (fine) band(o1 + 0.01, o1 + 0.03, 0.0, 0.07, look(s + 4, 'u')); if (fine) band(truss.o - 0.06, truss.o + 0.06, drop, drop + 0.24, look(s + 3, 'u'));
+  }
+  if (!fine) { const h = (top - drop - truss.tie - 0.22) / pitch; m.flat(f, [[mid - h, truss.o, truss.tie], [mid + h, truss.o, truss.tie], [mid + h, truss.o, truss.tie + 0.26], [mid - h, truss.o, truss.tie + 0.26]], [0, 1, 0], look(1, 'u')); return; }
+  const h = (top - drop - 0.16 - truss.tie - 0.11) / pitch, t = truss.o; post(m, f, mid - h, mid + h, t - 0.055, t + 0.065, truss.tie, truss.tie + 0.22, wood[1], 'u'); post(m, f, truss.king - 0.06, truss.king + 0.06, t - 0.05, t + 0.05, truss.tie + 0.22, top - drop - 0.2, wood[2], 'y');
+  const steel = gloss(0xb9babb, 'grey'), bolt = (u, v) => m.mesh.bar(f.at(u, t + 0.06, v), f.at(u, t + 0.085, v), 0.02, steel, near ? 8 : 4); for (const [u, v] of [[mid + h - 0.3, truss.tie + 0.14], [mid + h - 0.12, truss.tie + 0.06], [mid - h + 0.3, truss.tie + 0.14], [mid - h + 0.12, truss.tie + 0.06], [truss.king, truss.tie + 0.08]]) bolt(u, v);
+  if (bracket) m.box(f, mid - 0.025, mid + 0.025, o1, o1 + 0.045, top - 0.28, top - 0.02, gloss(0x24262a, 'black'), { under: true });
+}
+
+// A rail of planed timber along a deck with a saltire in every bay (Blockhouse Cottages, P1223): a broad flat board on square posts, and between each two posts a pair of thinner bars crossed. posts: [u, o] of each, in order; y: the deck; high: to the rail's top; tones: its wood.
+export function crossRail(m, f, posts, y, { high = 1.05, tones = [0x9a6a52, 0x8d5f49, 0xa87760], post: w = 0.11 } = {}) {
+  const h = w / 2, near = m.level > 2; for (let i = 0; i < posts.length; i++) {
+    const [u, o] = posts[i]; if (m.level > 0.5) m.box(f, u - h, u + h, o - h, o + h, y - 0.02, y + high - 0.04, timber(f, tones[i % 3], 'y', i), { back: true }); if (!i) continue;
+    const [p, q] = posts[i - 1], A = f.at(p, q, 0), B = f.at(u, o, 0), g = new Frame(A[0], A[2], B[0] - A[0], B[2] - A[2]), L = Math.hypot(u - p, o - q), R = timber(g, tones[(i + 1) % 3], 'u', i * 3); m.box(g, -h, L + h, -h - 0.015, h + 0.015, y + high - (m.level > 1 ? 0.045 : 0.16), y + high, { ...R, whole: true }, { under: true, back: true }); if (m.level < 1) continue;
+    for (const [s, a, b] of [[1, y + 0.06, y + high - 0.06], [-1, y + high - 0.06, y + 0.06]]) { const d = 0.02 * s; if (near) m.mesh.bar(g.at(h, d, a), g.at(L - h, d, b), 0.026, timber(g, tones[(i + s + 3) % 3], 'u', i + s), 4); else for (const k of [1, -1]) m.flat(g, [[h, d, a - 0.03], [L - h, d, b - 0.03], [L - h, d, b + 0.03], [h, d, a + 0.03]], [0, k, 0], R); }
+  }
+}
+
+const GLASS_EDGE = gloss(0x8fb9b4), CLAMP = gloss(0xa9adaf, 'grey');
+// Sheets of glass standing free round a roof terrace, without posts or a rail (Blockhouse Cottages, P1324): only their edges and the steel clamps at their feet can be drawn. line: [u, o, foot, top] at each corner or joint; wide: about how long a sheet is.
+export function freeGlass(m, f, line, { wide = 1.3 } = {}) {
+  if (m.level < 2) return; for (let i = 1; i < line.length; i++) {
+    const [a, b] = [line[i - 1], line[i]], [g, L] = [new Frame(...xz(f, a[0], a[1]), xz(f, b[0], b[1])[0] - xz(f, a[0], a[1])[0], xz(f, b[0], b[1])[1] - xz(f, a[0], a[1])[1]), Math.hypot(b[0] - a[0], b[1] - a[1])], n = Math.max(1, Math.round(L / wide)), at = (t, k) => a[k] + (b[k] - a[k]) * t;
+    for (let j = 0; j < n; j++) { const s = j / n + 0.012 / L, t = (j + 1) / n - 0.012 / L, P = [[s, 2], [t, 2], [t, 3], [s, 3]].map(([q, k]) => g.at(q * L, 0, at(q, k))); for (let k = 0; k < 4; k++) m.mesh.bar(P[k], P[(k + 1) % 4], k === 2 ? 0.009 : 0.006, GLASS_EDGE, 4); if (m.level > 2) for (const q of [0.22, 0.78]) { const v = s + (t - s) * q; m.box(g, v * L - 0.03, v * L + 0.03, -0.022, 0.022, at(v, 2) - 0.05, at(v, 2) + 0.05, CLAMP, { back: true }); } }
+  }
+}
+
+const CAST_SLAB = of('concrete', 0x8d8678), GALVANISED_BALCONY = gloss(0x8b9296, 'grey', 150), WIRED_SHEET = of('concrete', 0x929a9a);
+// A balcony of the 1960s: a cast slab built out from the wall at o from u0 to u1, its top at y, with a rail of flat steel round its three open sides. infill: 'bars', 'sheets' (ribbed grey sheets behind the rail) or 'boards' (painted solid, as some tenants do; `side` is then the look of its two ends). (The flats over the museum, P1568.)
+export function slabBalcony(m, f, { u0, u1, o = 0, out = 0.5, y, high = 0.95, deep = 0.2, infill = 'bars', slab = CAST_SLAB, steel = GALVANISED_BALCONY, sheet = WIRED_SHEET, side = sheet }) {
+  const some = m.level > 0.5, fine = m.level > 1, e = o + out, top = y + high; m.box(f, u0, u1, o, e, y - (some ? deep : 0.3), y, slab, { under: true });
+  const solid = infill !== 'bars', g0 = y + (solid ? 0.04 : 0.1); if (!some) { const pale = { ...(solid ? sheet : steel), whole: true }; m.box(f, u0 + 0.02, u1 - 0.02, o, e - 0.02, y - 0.02, top, solid ? pale : { ...pale, color: pale.color.map((v) => v * 0.5 + 0.12) }); return; }
+  const r = fine ? 0.02 : 0.035, B = (a, b, p, q, c, d, look) => m.box(f, a, b, p, q, c, d, look, { under: true, back: true }), bar = infill === 'bars' ? 0.115 : 0.9;
+  for (const [a, b, p, q] of [[u0, u1, e - 2 * r, e], [u0, u0 + 2 * r, o, e], [u1 - 2 * r, u1, o, e]]) { B(a, b, p, q, top - 0.03, top, steel); if (fine) B(a, b, p + 0.012, q - 0.012, y + 0.07, y + 0.1, steel); }
+  if (solid) { B(u0 + 0.01, u1 - 0.01, e - 0.05, e - 0.012, g0, top - 0.07, sheet); for (const [a, b] of [[u0 + 0.008, u0 + 0.03], [u1 - 0.03, u1 - 0.008]]) B(a, b, o, e - 0.05, g0, top - 0.07, side); }
+  const along = (L) => { const n = Math.max(1, Math.round(L / (m.level > 2 ? bar : Math.max(bar, fine ? 0.2 : 0.3)))); return Array.from({ length: n + 1 }, (_, i) => i / n); }, t = fine ? 0.008 : 0.014, up = (u, p, k) => B(u - t * k, u + t * k, p - t * k, p + t * k, y, top - 0.03, steel);
+  if (!fine && !solid) for (const k of [1, -1]) m.flat(f, [[u0, e - r, g0], [u1, e - r, g0], [u1, e - r, top], [u0, e - r, top]], [0, k, 0], { ...steel, whole: true, color: steel.color.map((v) => v * 0.45 + 0.17) }); // from some way off one pale sheet
+  const W = u1 - u0 - 2 * r; if (infill !== 'boards') for (const k of along(W)) up(u0 + r + W * k, e - r, solid || k === 0 || k === 1 ? 2 : 1); if (!solid) for (const k of along(out).slice(0, -1)) for (const u of [u0 + r, u1 - r]) up(u, o + 0.02 + (out - r - 0.02) * k, 1);
+  if (infill === 'sheets' && m.level > 2) for (let i = 1, n = Math.round(W / 0.09); i < n; i++) { const u = u0 + r + (W * i) / n; m.box(f, u - 0.012, u + 0.012, e - 0.014, e - 0.004, g0, top - 0.07, sheet); }
 }

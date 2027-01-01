@@ -4,7 +4,7 @@ import { block, chance, brickStack } from '../kit.js';
 import { gloss, hexes, of, outward as side, tint, xz } from './basics.js';
 import { lin } from '../looks.js';
 import { granite } from '../recipes.js';
-import { laidWall, OLD_RUBBLE as OLD } from './walls.js';
+import { laidWall, OLD_RUBBLE as OLD, stainedRender } from './walls.js';
 
 // A clay pot, a little wider at its foot and head, `high` tall.
 export const chimneyPot = (m, f, u, o, y, high, look, r = 0.12) => { const [x, , z] = f.at(u, o, 0); if (m.level > 1) m.mesh.lathe({ x, z, sides: m.level > 2 ? 14 : 7, rings: [[r * 1.12, y - 0.02], [r * 1.05, y + 0.05], [r * 0.9, y + high * 0.82], [r * 1.12, y + high * 0.86], [r * 1.12, y + high], [r * 0.75, y + high], [r * 0.7, y + high - 0.12], [0.001, y + high - 0.12]], ...look }); else if (m.level > 0.5) m.box(f, u - r, u + r, o - r, o + r, y, y + high, look, { back: true }); };
@@ -101,7 +101,7 @@ export function octagonShaft(m, f, u, o, r, y0, y1, pot, seed) {
 
 // A stack from u0 to u1 and o0 to o1. w: a wall as above; slab: { look, high, hip: how far its top draws in }; pots: [u, o, kind] each, `red` a plain clay pot, `ringed` a tall one with collars, `short` a stub.
 // their outlines; `tall`: two ringed lengths one on the other (Raven's Cottage, P1283)
-const POTS = { tall: [[0.14, 0], [0.13, 0.3], [0.16, 0.31], [0.16, 0.37], [0.12, 0.38], [0.115, 0.62], [0.145, 0.63], [0.145, 0.68], [0.115, 0.7], [0.11, 0.88], [0.14, 0.89], [0.14, 0.95], [0.1, 0.96], [0.02, 0.9]], red: [[0.13, 0], [0.115, 0.3], [0.14, 0.32], [0.14, 0.38], [0.1, 0.39], [0.02, 0.36]], short: [[0.11, 0], [0.1, 0.12], [0.02, 0.12]], ringed: [[0.13, 0], [0.12, 0.22], [0.15, 0.23], [0.15, 0.28], [0.12, 0.29], [0.12, 0.35], [0.15, 0.36], [0.15, 0.41], [0.12, 0.42], [0.12, 0.48], [0.15, 0.49], [0.15, 0.55], [0.07, 0.6], [0.01, 0.6]] };
+const POTS = { tall: [[0.14, 0], [0.13, 0.3], [0.16, 0.31], [0.16, 0.37], [0.12, 0.38], [0.115, 0.62], [0.145, 0.63], [0.145, 0.68], [0.115, 0.7], [0.11, 0.88], [0.14, 0.89], [0.14, 0.95], [0.1, 0.96], [0.02, 0.9]], red: [[0.13, 0], [0.115, 0.3], [0.14, 0.32], [0.14, 0.38], [0.1, 0.39], [0.02, 0.36]], low: [[0.12, 0], [0.115, 0.17], [0.135, 0.18], [0.135, 0.22], [0.1, 0.22], [0.02, 0.16]], short: [[0.11, 0], [0.1, 0.12], [0.02, 0.12]], ringed: [[0.13, 0], [0.12, 0.22], [0.15, 0.23], [0.15, 0.28], [0.12, 0.29], [0.12, 0.35], [0.15, 0.36], [0.15, 0.41], [0.12, 0.42], [0.12, 0.48], [0.15, 0.49], [0.15, 0.55], [0.07, 0.6], [0.01, 0.6]] };
 // A stack whose four sides are made by `laidWall` (w, or side => w where they differ: front, back, left, right), under a slab of `look`; hip: how far the slab leans in to its top; pots: [u, o, kind].
 export function laidStack(m, f, { u0, u1, o0, o1, y0, y1 }, w, { look, high = 0.06, hip = 0, over = 0.08 }, pots, clay, seed = 1) {
   const P = [[u0, u1, f, 1, o1], [u0, u1, f.back(0, 0), -1, -o0]], top = (a, b) => [[a, y1], [b, y1]], on = (k) => (typeof w === 'function' ? w(k) : w); for (const [a, b, g, s, o] of P) laidWall(m, g, { u0: Math.min(s * a, s * b), u1: Math.max(s * a, s * b), o, y0, top: top(Math.min(s * a, s * b), Math.max(s * a, s * b)) }, on(s > 0 ? 'front' : 'back'), s, seed + s);
@@ -260,4 +260,11 @@ export function leaningBreast(m, f, { left, right, deep = 0.55, into = 0.3, look
   const n = left.length - 1; for (let i = 0; i < n; i++) { const [[a, p], [b, q], [c, r], [d, v]] = [left[i], left[i + 1], right[i], right[i + 1]], back = i === n - 1 ? -into : 0; m.flat(f, [[a, deep, p], [c, deep, r], [d, deep, v], [b, deep, q]], [0, 1, 0], look); if (back) m.flat(f, [[a, back, p], [c, back, r], [d, back, v], [b, back, q]], [0, -1, 0], look);
     for (const [s, [e, g], [h, k]] of [[-1, left[i], left[i + 1]], [1, right[i], right[i + 1]]]) m.flat(f, [[e, back, g], [e, deep, g], [h, deep, k], [h, back, k]], [s * (k - g), 0, s * (e - h)], look); }
   const [a, y] = left[n], b = right[n][0]; m.box(f, a - 0.03, b + 0.03, -into - 0.03, deep + 0.03, y, y + 0.07, cap, { back: true, under: true }); if (m.level > 1) for (const h of lines) m.box(f, a - 0.025, b + 0.025, -into - 0.025, deep + 0.025, h, h + 0.05, look, { back: true, under: true });
+}
+
+// A tall rendered stack marked grey and black by damp and smoke, under two thin slabs, the upper standing out further, with one short dark pot (the gabled house by Porthcressa, P1072): its middle at u, o, l along o by w along u. marks, much: as for `stainedRender`.
+export function stainedStack(m, f, { u, o, w, l, y0, y1, look, cap = of('concrete', 0x76746c), marks = [0x6d6a62, 0x83807a, 0x5b5952], much = 0.6, pot = 0.3, clay = of('concrete', 0x3e322e), seed = 1 }) {
+  const a = w / 2, b = l / 2, h = y1 - 0.2, bx = (g, p, q, k) => m.box(f, u - a - g, u + a + g, o - b - g, o + b + g, p, q, k, { under: true, back: true });
+  if (m.level < 3) bx(0, y0, h, { ...look, color: look.color.map((v, i) => v * 0.7 + lin(marks[0])[i] * 0.3) }); else for (const [g, p, q, d] of [[f, u - a, u + a, o + b], [f.back(0, 0), -u - a, -u + a, b - o], [f.across(u + a, 0, 1), -o - b, -o + b, 0], [f.across(u - a, 0, -1), o - b, o + b, 0]]) stainedRender(m, g, { u0: p, u1: q, o: d, y0, top: [[p, h], [q, h]] }, { look, marks, much, cell: 0.07, seed: seed + d });
+  bx(0.05, h, y1 - 0.11, cap); bx(0.11, y1 - 0.11, y1 - 0.04, cap); bx(0.03, y1 - 0.04, y1, cap); if (pot) chimneyPot(m, f, u, o, y1, pot, clay, 0.13);
 }

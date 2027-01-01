@@ -4,7 +4,7 @@
 // The back is only in the air photographs P24 and P1403: walls, dormer and flat-roofed part are read there. Left out: a brown timber stair in the back's inner corner, too small to read; the overhead wires.
 // Not seen, so judged: ground floor openings at the back, the white house's back, its porch door, the rooms.
 // The Wrasse: u runs along its front from west to east, o out to the street. The white house: u from its west end. Heights are above mean sea level.
-import { block, chance, gutter, ridge, slateEdge } from '../kit.js';
+import { block, chance, chimney, gutter, ridge, slateEdge } from '../kit.js';
 import { plant } from '../garden.js';
 import { Frame, lin } from '../parts.js';
 import OWN from './own.gen.js';
@@ -72,7 +72,7 @@ function wrasse(mesh, level, b, Maker) {
 }
 
 // The white house. Its flat roof stands behind a deep white fascia.
-const H = new Frame(229.3, -489.8, 1, 0), LONG = 9.0, DEEP = -11.2, FLAT = 9.25;
+const H = new Frame(229.3, -489.38, 1, 0), LONG = 9.0, DEEP = -11.62, FLAT = 9.25;
 function neighbour(mesh, level, b, Maker) {
   const m = new Maker(mesh, level), f = H, some = m.level > 0.5, fine = m.level > 1, near = m.level > 2, box = (a, c, p, q, y, z, look, more) => m.box(f, a, c, p, q, y, z, look, { under: true, ...more }), E = f.across(LONG, 0, 1), W = f.across(0, 0, -1), B = f.back(0, 0);
   const up = [light(1.6, 2.0, 7.5, 8.5, { split: [], vent: [0.66] }), light(4.2, 5.8, 7.35, 8.45, three)], low = [light(4.6, 6.0, 5.2, 6.4, pair)]; plain(m, f, { u0: 0, u1: LONG, y0: FOOT, top: [[0, FLAT], [LONG, FLAT]], look: WHITE, holes: [...up, ...low] }); sills(m, f, 0, [...up, ...low]);
@@ -84,21 +84,22 @@ function neighbour(mesh, level, b, Maker) {
   const [p0, p1, out, y0, y1] = [-0.3, 3.1, 1.5, 7.05, 6.55], face = { u0: p0 + 0.1, u1: p1 - 0.1, o: out - 0.15, y0: FOOT, top: [[p0 + 0.1, y1 + 0.02], [p1 - 0.1, y1 + 0.02]], look: WHITE }; plain(m, f, { ...face, holes: [{ u0: 1.9, u1: 2.75, y0: 4.45, y1: 6.4, style: 'door', leaf: 'half', paint: UPVC, sill: false, deep: 0.08 }, light(0.4, 1.2, 5.4, 6.2, lone)] });
   const fall = (y0 - y1) / out; for (const [u, way] of [[p0 + 0.1, -1], [p1 - 0.1, 1]]) m.wall(f.across(u, 0, way), { u0: way > 0 ? 0.15 - out : 0, u1: way > 0 ? 0 : out - 0.15, y0: FOOT, top: way > 0 ? [[0.15 - out, y1 + 0.05], [0, y0]] : [[0, y0], [out - 0.15, y1 + 0.05]], look: WHITE });
   m.flat(f, [[p0, out, y1 + 0.05], [p1, out, y1 + 0.05], [p1, 0, y0 + 0.05], [p0, 0, y0 + 0.05]], [0, fall, 1], { ...SLATE, whole: true }); m.flat(f, [[p0, out, y1 - 0.06], [p1, out, y1 - 0.06], [p1, out, y1 + 0.05], [p0, out, y1 + 0.05]], [0, 1, 0], UPVC); for (const [u, s] of [[p0, -1], [p1, 1]]) m.flat(f, [[u, out, y1 - 0.06], [u, out, y1 + 0.05], [u, 0, y0 + 0.05], [u, 0, y0 - 0.06]], [s, 0, 0], UPVC); if (near) { slateEdge(m, f, p0, p1, out, y1 + 0.05, fall, SLATE); gutter(m, f, p0, p1, out, y1 + 0.02, UPVC); }
+  chimney(m, f, { u: 4.3, o: -3.2, y0: FLAT - 0.05, y1: 10.45, l: 0.6, w: 0.95, look: of('render', 0xd8d4c6), cope: of('concrete', 0xb9b5a8), pots: 1, pot: 'short', clay: of('concrete', 0xc9c2ae), drip: false }); // P1072 shows it over the roof
   if (fine) { m.pipe(f, 0.12, 0, 4.4, 8.85, UPVC); m.pipe(f, LONG - 0.1, 0, 4.4, 8.85, UPVC); }
   yard(m);
 }
 
-// The yard's white wall along the pavement, stepping up to the east: [x, z, the pavement at its foot, its top]. Two stripes are painted up it near the east end, and a name plate at the west.
-const WALL = [[221.6, -485.5, 4.3, 5.35], [222.5, -485.6, 4.3, 5.35], [222.5, -485.6, 4.3, 5.12], [226.6, -486.1, 4.33, 5.18], [229.6, -486.42, 4.36, 5.3], [229.6, -486.42, 4.36, 5.42], [232.5, -486.7, 4.4, 5.46], [237.6, -487.27, 4.42, 5.5], [237.6, -487.27, 4.42, 5.36], [239.6, -487.5, 4.44, 5.36]];
+// The yard's white wall along the pavement (its line from P1072's solved camera and the survey, 2027-01-01): a pier by the neighbour's gate with a name plate, then down, and up again to the east: [x, z, the pavement at its foot, its top]. Two stripes are painted up it near the east end.
+const WALL = [[219.93, -483.08, 4.66, 5.7], [220.84, -483.25, 4.65, 5.71], [220.84, -483.25, 4.65, 5.47], [221.65, -483.37, 4.6, 5.43], [224.26, -484.31, 4.41, 5.26], [226.4, -484.85, 4.38, 5.27], [227.2, -485.02, 4.38, 5.34], [227.2, -485.02, 4.38, 5.25], [229.0, -485.3, 4.4, 5.38], [230.2, -485.53, 4.4, 5.38], [230.2, -485.53, 4.4, 5.55], [235.9, -486.45, 4.42, 5.54], [235.9, -486.45, 4.42, 5.3], [238.44, -486.88, 4.44, 5.18]], STRIPED = 11;
 const PINK = of('render', 0xc0609f), BLUE = of('render', 0x7a8fae);
 function yard(m) {
   const T = 0.2, part = (g, a, b, lo, y, z, look = WHITE, o = 0) => { m.flat(g, [[a, o, lo], [b, o, lo], [b, o, z], [a, o, y]], [0, 1, 0], look); if (o) return; m.flat(g, [[a, -T, lo], [b, -T, lo], [b, -T, z], [a, -T, y]], [0, -1, 0], look); m.flat(g, [[a, -T, y], [b, -T, z], [b, 0, z], [a, 0, y]], [0, 0, 1], look); for (const [u, s, v] of [[a, -1, y], [b, 1, z]]) m.flat(g, [[u, -T, lo], [u, 0, lo], [u, 0, v], [u, -T, v]], [s, 0, 0], look); };
   for (let i = 1; i < WALL.length; i++) { const [x, z, g, y] = WALL[i - 1], [x2, z2, , y2] = WALL[i], l = Math.hypot(x2 - x, z2 - z); if (l < 0.05) continue; const f = new Frame(x, z, x2 - x, z2 - z); part(f, 0, l, g - 0.7, y, y2);
-    if (i === 1 && m.level > 1) { m.box(f, 0.2, 0.72, 0, 0.02, 5.02, 5.2, DARK, { under: true }); if (m.level > 2) for (let k = 0; k < 6; k++) m.box(f, 0.26 + k * 0.07, 0.3 + k * 0.07, 0.02, 0.023, 5.08, 5.14, UPVC); } // its name can't be read in the photograph
-    if (m.level > 0.5 && i === 7) for (const [a, w, look] of [[0.95, 0.34, PINK], [3.75, 0.4, BLUE]]) { const y3 = (u) => y + ((y2 - y) * u) / l; part(f, a, a + w, g - 0.1, y3(a), y3(a + w), look, 0.004); m.flat(f, [[a, -T, y3(a) + 0.003], [a + w, -T, y3(a + w) + 0.003], [a + w, 0.004, y3(a + w) + 0.003], [a, 0.004, y3(a) + 0.003]], [0, 0, 1], look); }
+    if (i === 1 && m.level > 1) { m.box(f, 0.16, 0.68, 0, 0.02, 5.4, 5.58, DARK, { under: true }); if (m.level > 2) for (let k = 0; k < 6; k++) m.box(f, 0.22 + k * 0.07, 0.26 + k * 0.07, 0.02, 0.023, 5.46, 5.52, UPVC); } // its name can't be read in the photograph
+    if (m.level > 0.5 && i === STRIPED) for (const [a, w, look] of [[2.02, 0.34, PINK], [5.02, 0.4, BLUE]]) { const y3 = (u) => y + ((y2 - y) * u) / l; part(f, a, a + w, g - 0.1, y3(a), y3(a + w), look, 0.004); m.flat(f, [[a, -T, y3(a) + 0.003], [a + w, -T, y3(a + w) + 0.003], [a + w, 0.004, y3(a + w) + 0.003], [a, 0.004, y3(a) + 0.003]], [0, 0, 1], look); }
   }
   // the yard's ends, back to the house
-  for (const [x, z, x2, z2, y] of [[239.6, -487.5, 239.75, -489.0, 5.36], [229.0, -489.0, 229.0, -486.5, 5.3]]) part(new Frame(x, z, x2 - x, z2 - z), 0, Math.hypot(x2 - x, z2 - z), 3.7, y, y);
+  for (const [x, z, x2, z2, y] of [[238.44, -486.88, 238.5, -489.3, 5.18], [229.0, -489.3, 229.0, -485.4, 5.3]]) part(new Frame(x, z, x2 - x, z2 - z), 0, Math.hypot(x2 - x, z2 - z), 3.7, y, y);
   if (OWN.gardens.wrasse) plant(m.mesh, OWN.gardens.wrasse, m.level);
 }
 
