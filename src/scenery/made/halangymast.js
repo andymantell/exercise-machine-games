@@ -7,7 +7,7 @@ import { Frame } from '../parts.js';
 import { built, gloss, of } from '../kit/basics.js';
 import { gorseBush, leafMound, twigBush } from '../kit/planting.js';
 import { edgedFelt } from '../kit/roofs.js';
-import { cableLadder, feedDish, latticeTower, panelAerial, towerLeg, towerWalk } from '../kit/metal.js';
+import { cableLadder, drumDish, feedDish, latticeTower, panelAerial, towerLeg, towerWalk } from '../kit/metal.js';
 import { brickFace } from '../kit/walls.js';
 import { casement } from '../kit/windows.js';
 
@@ -36,8 +36,8 @@ function mast(m) {
   for (const [s, y, t, z] of [[3.1, 70.6, 4.9, 70.35], [-4.97, 67.2, -3.4, 67.0], [-5.1, 65.9, -3.7, 65.7], [-5.5, 61.4, -3.9, 61.3], [-5.7, 59.9, -4.1, 59.7], [-7.55, 37.9, -4.4, 37.95], [6.3, 40.2, 5.4, 40.2]]) bar(S(s, y), S(t, z), 0.035);
   // the white panels, looking out to both sides, and the dishes
   const out = (s) => [0.5994 * Math.sign(s) - 0.4, 0.8004 * Math.sign(s) + 0.3]; for (const [s, y, h] of [[-3.75, 71.9, 2.1], [3.85, 68.2, 2.05], [3.66, 63.25, 2.05], [-5.27, 58.6, 1.3], [4.19, 58.7, 1.2], [4.87, 57.15, 1.35], [-2.9, 71.0, 1.2]]) panelAerial(m, S(s, y), out(s), h, { iron: STEEL });
-  for (const [s, y, r] of [[-2.5, 81.8, 0.42], [-3.2, 75.4, 0.5], [4.1, 65.55, 0.5], [4.45, 62.8, 0.5]]) { const n = s < 0 ? [-0.78, 0.22, 0.58] : [0.5, 0, 0.86], c = S(s, y); m.mesh.bar(c.map((v, i) => v - n[i] * 0.22), c.map((v, i) => v + n[i] * 0.1), r, s < 0 ? WHITE : gloss(0xb9b2a4, 'cream'), near ? 20 : 8); bar(c, S(s * 0.75, y), 0.045); }
-  for (const [y, r, d] of [[69.4, 0.95, 0.5], [67.9, 0.6, 0.9], [63.1, 0.7, 0.6]]) { const c = S(0.1, y, d); m.mesh.bar(c, S(-0.2, y, d + 0.45), r, gloss(0x4b4a47, 'black'), near ? 18 : 8); } // dark drums in the middle column
+  for (const [s, y, r] of [[-2.5, 81.8, 0.34], [-3.2, 75.4, 0.4], [4.1, 65.55, 0.5], [4.45, 62.8, 0.5]]) { const n = s < 0 ? [-0.78, 0.22, 0.58] : [0.5, 0, 0.86], c = S(s, y); drumDish(m, c, n, r, 0.34, s < 0 ? WHITE : gloss(0xb9b2a4, 'cream')); bar(c, S(s * 0.75, y), 0.045); }
+  for (const [y, r, d] of [[69.4, 0.72, 0.5], [68.1, 0.5, 0.9], [63.1, 0.55, 0.6]]) { drumDish(m, S(-0.05, y, d + 0.2), [-0.98, 0, 0.3], r, 0.5, gloss(0x4b4a47, 'black')); } // dark drums in the middle column
   if (fine) for (let i = 0; i < 4; i++) { const [x, , z] = towerLeg(TOWER, i, FOOT), f = new Frame(x, z, Math.cos(TURN), Math.sin(TURN)); block(m, f, -0.65, 0.65, -0.65, 0.65, FOOT - 1.2, FOOT + 0.35, of('concrete', 0x9a968c), { back: true, c: 0.03 }); }
 }
 export const halangyMast = built(mast);
