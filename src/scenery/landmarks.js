@@ -4,6 +4,8 @@
 import { Maker } from './parts.js';
 import { oldBlockhouse } from './made/oldblockhouse.js';
 import { FIELD_GATE, fieldGate } from './made/oldtownfieldgate.js';
+import { OLD_TOWN_QUAY, oldTownQuay } from './made/oldtownquay.js';
+import { SCHILLER_OBELISK, schillerObelisk } from './made/schillerobelisk.js';
 import { ISLAND_THRIFT, islandThrift } from './made/roundisland.js';
 import { starCastle as MADE_STAR } from './made/starcastle.js';
 import { stAgnesChurch as MADE_CHURCH } from './made/stagneschurch.js';
@@ -312,6 +314,8 @@ export const LANDMARKS = [
   { name: 'Tresco Abbey', from: 1834, at: [-475, -4282], make: (m, year) => trescoAbbeyNear(m, 0, null, Maker, year), near: trescoAbbeyNear },
   { name: 'Boat yard, Porthloo', from: 0, at: [923, -1257], make: (m) => porthlooYard(m, 0.5, null, Maker), near: porthlooYard },
   { name: 'Thrift on Round Island', from: 0, at: ISLAND_THRIFT, make: (m) => islandThrift(new Maker(m, 0.5)), near: (mesh, level, b, Make) => islandThrift(new Make(mesh, level)) },
+  { name: 'Quay road, Old Town', from: 0, at: OLD_TOWN_QUAY, make: (m) => oldTownQuay(m, 0.5, null, Maker), near: oldTownQuay },
+  { name: 'Obelisk above Old Town Church', from: 0, at: SCHILLER_OBELISK, make: (m) => schillerObelisk(m, 0.5, null, Maker), near: schillerObelisk },
   { name: 'Field gate, Old Town', from: 0, at: FIELD_GATE, make: (m) => fieldGate(m, 0.5, null, Maker), near: fieldGate },
   { name: 'Wall and post box, Old Town', from: 0, at: [1422.5, -247.5], make: (m) => postBoxLane(m, 0.5, null, Maker), near: postBoxLane },
   { name: 'Gateway, Gugh', from: 0, at: GUGH_GATE, make: (m) => gughGate(m, 0.5, null, Maker), near: gughGate },

@@ -40,7 +40,7 @@
     {"floor": 8.57, "ring": [["M", 6.3, -0.1], ["M", 7.9, -0.1], ["M", 8.15, 1.7], ["M", 7.5, 3.6], ["M", 6.35, 3.6]], "for": "the concrete before the round arch, lower than the lawn beside it"}
   ],
   "ground": [
-    {"for": "the mown churchyard, full of daisies in May", "kind": "grass", "colour": [0.085, 0.135, 0.03], "ring": [["M", -16, -14], ["M", -17, 8], ["M", -16, 14], ["M", 10, 14], ["M", 18, 12], ["M", 19, -13]]}
+    {"for": "the mown churchyard, full of daisies in May", "kind": "grass", "colour": [0.085, 0.135, 0.03], "ring": [["M", -16, -14], ["M", -17, 8], ["M", -16, 14], ["M", 10, 14], ["M", 18, 12], ["M", 19, -13], ["M", 7, -19], ["M", -9, -18.5]]}
   ],
   "garden": {"oldtownchurch": [
     ["palmclump", "M", 14.6, 0.9, 4.4, 1],
