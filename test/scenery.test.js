@@ -216,9 +216,9 @@ function reach(m, o, d) {
 }
 
 test('close to, a window read off a photograph is set back, and no wall is left with a gap', () => {
-  const rows = file.buildings.filter((r) => r[15]?.length && !MADE[r[0]]);
+  const read = file.buildings.filter((r) => r[15]?.length), rows = read.filter((r) => !MADE[r[0]]);
   let whole = 0, looks = 0;
-  assert.ok(rows.length >= 14);
+  assert.ok(read.length >= 80 && rows.length); // the windows read off photographs are still in the file; how many houses still stand plain falls with every one that is made
   for (const r of rows) {
     const b = unpack(r), o = b.outline, deep = new Mesh(); addBuilding(deep, b, 2);
     let area = 0; o.forEach((p, i) => { const q = o[(i + 1) % o.length]; area += p[0] * q[1] - q[0] * p[1]; });
