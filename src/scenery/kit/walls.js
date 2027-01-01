@@ -235,6 +235,31 @@ export function bentRound(m, [cx, cz], r, draw) {
 
 // What lies in `p`, a polygon on the flat (x along, y up), between x = a and x = b.
 const between2 = (p, a, b) => [[a, 1], [b, -1]].reduce((q, [x, s]) => q.flatMap((v, i) => { const w = q[(i + 1) % q.length], d = s * (v[0] - x), e = s * (w[0] - x), t = d / (d - e || 1); return [...(d >= 0 ? [v] : []), ...(d * e < -1e-12 ? [v.map((k, j) => k + (w[j] - k) * t)] : [])]; }), p);
+// The picture's places over an upright polygon p, from those of its first three corners: a window's glass knows only its own corners, not those where it is cut.
+const across = ([a, b, c], uv) => { const A = uv(a), B = uv(b), C = uv(c), d = (b[0] - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (b[1] - a[1]) || 1; return ([x, y]) => { const s = ((x - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (y - a[1])) / d, t = ((b[0] - a[0]) * (y - a[1]) - (x - a[0]) * (b[1] - a[1])) / d; return [0, 1].map((i) => A[i] + (B[i] - A[i]) * s + (C[i] - A[i]) * t); }; };
+// A front that goes round a corner of the street in a curve (Mumford's, P189): A and B are the frames of its two straight walls, left and right of the corner as seen from outside, r the radius between them. Lays out one long wall: its u is A's as far as the curve, then runs on round it and along B.
+// Gives { start, end: where the curve begins and ends, after(u): a place on B as a place along the whole, at(u, o): a frame that touches it there, draw(m, f => ...): what is drawn in f on the flat is cut at the curve and carried round. Only flat pieces (walls, windows, boxes, letters), not bars or turned things }.
+export function roundedCorner(A, B, r) {
+  const X = ([p, q], [s, t]) => p * t - q * s, d = [B.x - A.x, B.z - A.z], a = X(d, B.t) / X(A.t, B.t), b = X(d, A.t) / X(A.t, B.t), turn = Math.acos(A.t[0] * B.t[0] + A.t[1] * B.t[1]), L = r * Math.tan(turn / 2), start = a - L, end = start + r * turn, shift = end - (b + L), O = A.at(start, -r, 0);
+  const at = (u, o = 0) => { if (u <= start) { const p = A.at(u, o, 0); return new Frame(p[0], p[2], ...A.t); } if (u >= end) { const p = B.at(u - shift, o, 0); return new Frame(p[0], p[2], ...B.t); } const k = (u - start) / r, c = Math.cos(k), s = Math.sin(k), n = [A.n[0] * c + A.t[0] * s, A.n[1] * c + A.t[1] * s]; return new Frame(O[0] + n[0] * (r + o), O[2] + n[1] * (r + o), A.t[0] * c - A.n[0] * s, A.t[1] * c - A.n[1] * s); };
+  const draw = (m, make) => {
+    const n = m.level > 2 ? 14 : m.level > 1 ? 7 : 4, cuts = Array.from({ length: n + 1 }, (_, i) => start + ((end - start) * i) / n), bend = ([x, y, z]) => { const g = at(x, z); return [g.x, y, g.z]; }, mesh = Object.create(m.mesh);
+    mesh.poly = (p, look) => {
+      const lo = Math.min(...p.map((v) => v[0])), hi = Math.max(...p.map((v) => v[0])), uv = look.uv && across(p, look.uv), lines = [lo, ...cuts.filter((c) => c > lo + 1e-4 && c < hi - 1e-4), hi];
+      for (let i = 1; i < lines.length; i++) { const q = lines.length > 2 ? between2(p, lines[i - 1], lines[i]) : p; if (q.length < 3) continue; const w = q.map(bend), flat = uv && ((v) => uv(q[Math.max(0, w.findIndex((e) => e[0] === v[0] && e[1] === v[1] && e[2] === v[2]))])); m.mesh.poly(w, { ...look, whole: look.whole || lines.length > 2, ...(flat && { uv: flat }) }); }
+    };
+    make(Object.assign(Object.create(m), { mesh }), new Frame(0, 0, 1, 0));
+  };
+  return { start, end, after: (u) => u + shift, at, draw };
+}
+
+// Half a column against a wall: its round face from y0 to y1 about u, a square cap and foot (Mumford's, P189).
+export function halfColumn(m, f, u, r, y0, y1, look, { o = 0, cap = 0.12 } = {}) {
+  const n = m.level > 2 ? 10 : m.level > 1 ? 5 : 3, at = (i) => { const t = Math.PI * (1 - i / n); return [u + r * Math.cos(t), o + r * 0.8 * Math.sin(t)]; };
+  for (let i = 0; i < n; i++) { const [a, p] = at(i), [b, q] = at(i + 1); m.flat(f, [[a, p, y0], [b, q, y0], [b, q, y1], [a, p, y1]], [(a + b) / 2 - u, (p + q) / 2 - o, 0], look); }
+  if (cap) for (const [g, h, t] of [[0.02, y1 - cap, y1 - cap * 0.55], [0.05, y1 - cap * 0.55, y1], [0.03, y0, y0 + cap]]) m.box(f, u - r - g, u + r + g, o - 0.02, o + r * 0.8 + g, h, t, look, { under: true });
+}
+
 // A frame that touches a round tower of radius r about [cx, cz] where it looks towards `a` (radians from +x towards +z): u to the right as seen from outside, o out of the wall.
 export const onRound = ([cx, cz], r, a) => new Frame(cx + r * Math.cos(a), cz + r * Math.sin(a), Math.sin(a), -Math.cos(a));
 // A round wall of squared stone in courses, true to the curve, for a tower or a mill, with flat windows let into it. r: [its radius at y0, at y1]; stone: as for `ashlar`, its `look` for further off;

@@ -177,6 +177,8 @@ import { ALL_SAINTS } from './allsaints.js'; // w232404446 has no row in buildin
 import { DAYMARK } from './daymark.js'; // w391275278, the same
 import { PAR_BEACH } from './parbeach.js';
 import { GRENOFEN } from './grenofen.js';
+import { HUGH_WHITES } from './hughwhites.js';
+import { MUMFORDS } from './mumfords.js';
 import { WEST_FRONT } from './westfront.js';
 import { ROCKY_HILL } from './rockyhill.js';
 import { GARDEN_HOUSE } from './gardenhouse.js';
@@ -215,6 +217,8 @@ export const MADE = {
   ...HARBOUR_LIGHTS,
   ...SMUGGLERS_RIDE,
   ...WEST_FRONT,
+  ...MUMFORDS,
+  ...HUGH_WHITES,
   ...MIDDLE,
   ...NEW_GRIMSBY,
   ...FLYING_BOAT,
