@@ -5,7 +5,7 @@
   "hedgesGone": [{ "line": [[-1907.5, 1822], [-1913.5, 1810]], "within": 1.5 }],
   "treesGone": [{ "line": [[-1908.5, 1815.5], [-1908.5, 1815.5]], "within": 0.8 }, { "line": [[-1932.5, 1816.5], [-1932.5, 1816.5]], "within": 0.8 }],
   "ground": [{ "kind": "garden", "colour": [0.1, 0.19, 0.035], "ring": [["S", -12, 4], ["S", -13, 30], ["S", -9, 47], ["S", 4, 44], ["S", 4, 20], ["S", 7, 11], ["S", 11, 3], ["S", 9, 0.5], ["S", 0, 0.5], ["S", -2, -6]], "for": "the lawn before the school" }],
-  "feet": [{ "floor": 23.5, "ring": [["S", -0.3, -0.5], ["S", 4.2, -0.5], ["S", 4.2, 1.1], ["S", -0.3, 1.1]], "for": "before the door, where the survey runs up to the eaves" }, { "floor": 22.85, "ring": [["S", 4.2, -0.5], ["S", 8.9, -0.5], ["S", 8.9, 4.2], ["S", 5.0, 4.2], ["S", 4.2, 1.6]], "for": "under the window" }],
+  "feet": [{ "floor": 23.5, "ring": [["S", -0.3, -0.5], ["S", 0.4, -0.5], ["S", 0.4, 1.1], ["S", -0.3, 1.1]], "for": "left of the decking, where the survey runs up to the eaves" }, { "floor": 22.9, "ring": [["S", 0.4, -0.5], ["S", 4.2, -0.5], ["S", 4.5, 4.2], ["S", 4.5, 7.8], ["S", -3.3, 7.8], ["S", -3.3, 2.6], ["S", 0.4, 1.1]], "for": "under the decking (P88)" }, { "floor": 22.85, "ring": [["S", 4.2, -0.5], ["S", 8.9, -0.5], ["S", 8.9, 4.2], ["S", 5.0, 4.2], ["S", 4.2, 1.6]], "for": "under the window" }],
   "garden": { "agnesschool": [
     ["wintertree", "S", -13.5, -24, 9.2, 1],
     ["wintertree", "S", -10.5, -22, 9.0, 2.2],

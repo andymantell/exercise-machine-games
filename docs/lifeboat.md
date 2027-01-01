@@ -70,7 +70,9 @@ They were looked at only. None is in this repository or in the game.
 | Colours: blue hull, red line, yellow house, no lettering | the St Mary's photographs. The drawing and the photograph at sea show her grey and with lettering, so she was repainted |
 | Dates and size | RNLI journals 515 and 516 |
 
-Judged: the breadth of the hull away from the stern and below the deck; everything under water; the starboard fore deck and the front windows' angle, seen only from afar; the RIB's cover. No written record of her visits to St Mary's was found, so the years are open: only that the photographs show her there.
+Judged: the breadth of the hull away from the stern and below the deck; everything under water; the starboard fore deck and the front windows' angle, seen only from afar; the RIB's cover. No written record of a visit to St Mary's was found, so the year of the photographs is a likelihood, not a fact.
+
+Likely year: the summer of 1992, about July. She was handed over on 15 May 1991, with a grey hull (journal 516). She "completed a month-long circumnavigation of the mainland in mid-July" 1992 so that crews could try her (journal 521), with launches on passage on 25 June and 9 July (journal 522), and by that winter the trial yellow had been given up (journal 522). The relief Arun in the other photograph, 52-25, launched from St Mary's on service on 5 July (twice) and 29 July 1992 (journal 522) and on 3 August 1992 (journal 523). She was also there on 26 May 1990 (journal 513), before Fast Afloat Boat 3 existed. So that summer fits both boats, if both photographs are of one visit. Not every journal of those years could be read.
 
 ## Robert Edgar, the Arun
 
