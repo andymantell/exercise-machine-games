@@ -1,7 +1,9 @@
-// The old Bryher Stores above the shore on the east side of Bryher (OpenStreetMap 232244563), as it was in 2010 when shop and post office were still here: P1676 and P270 before the shop,
-// P148 from the water to the south-east, solved together with the laser survey; P906, P626 and P537 from further off. A limewashed rubble house under two slate roofs side by side, the front one run on down over
-// a wing to the north-west; a lower pair of the same built on at its south end; before the shop a striped awning with one arm folded, and what was for sale.
-// Judged: the whole north gable and the lower half of the east side (only its three upstairs windows show, in shade); the windows on the west of the lower part, seen from 600 m; what the awning's far half hangs on.
+// The old Bryher Stores above the shore on the east side of Bryher (OpenStreetMap 232244563), closed, as Andy asked (2026-12-31). Shop and post office were here in 2010 and a new shop opened elsewhere in 2011:
+// up to ?islands=2010 the shop stands open, with its signs, awning and goods, as P1676 and P270 show it. Its history is in src/history/places/bryher-stores.json.
+// From P1676 and P270 before the shop and P148 from the water to the south-east, solved together with the laser survey; P906, P626 and P537 from further off. A limewashed rubble house under two slate roofs side by side,
+// the front one run on down over a wing to the north-west; a lower pair of the same built on at its south end.
+// Judged: what was taken away when it closed (signs, awning, goods, notice case; no photo of the front since then is known); the whole north gable and the lower half of the east side (only its three upstairs windows
+// show, in shade); the windows on the west of the lower part, seen from 600 m; what the awning's far half hung on.
 // Left out: the customers, the bin with its bag, a mower's handle and a hose, and the clothes at the door. u runs along the front from north to south, o out to the west; heights are above mean sea level.
 import { Frame } from '../parts.js';
 import { block, boulder, glazing } from '../kit.js';
@@ -67,8 +69,9 @@ function shop(m) {
   for (const [a, b] of [[2.62, 3.31], [3.31, 4.0]]) m.window(M, o - 0.02, { u0: a, u1: b, y0: YARD, y1: 6.66, style: 'door', leaf: 'half', paint: UMBER, frame: UMBER, step: false });
 }
 
+const OPEN = 2010, shut = (m) => m.year > OPEN; // the last year it is known to have been the shop
 function signs(m) {
-  if (m.level < 1) return; for (const [a, b, y0, y1, name, mid] of [[1.57, 2.86, 7.29, 7.51, 'bryher stores bryher', 2.2], [3.65, 4.93, 7.3, 7.53, 'bryher stores stores', 4.29]]) { m.box(M, a, b, 0, 0.025, y0, y1, BLUE, { under: true }); m.box(M, a + 0.018, b - 0.018, 0.02, 0.029, y0 + 0.018, y1 - 0.018, WHITE); lettering(m, M, name, { mid, o: 0.0315, y: y0 + 0.045, high: 0.13, wide: (b - a) * 0.76, look: gloss(0x23305c, 'blue') }); }
+  if (m.level < 1 || shut(m)) return; for (const [a, b, y0, y1, name, mid] of [[1.57, 2.86, 7.29, 7.51, 'bryher stores bryher', 2.2], [3.65, 4.93, 7.3, 7.53, 'bryher stores stores', 4.29]]) { m.box(M, a, b, 0, 0.025, y0, y1, BLUE, { under: true }); m.box(M, a + 0.018, b - 0.018, 0.02, 0.029, y0 + 0.018, y1 - 0.018, WHITE); lettering(m, M, name, { mid, o: 0.0315, y: y0 + 0.045, high: 0.13, wide: (b - a) * 0.76, look: gloss(0x23305c, 'blue') }); }
   noticeCase(m, M, { u0: 6.05, u1: 6.9, y0: 6.0, y1: 7.08, look: gloss(0xe6e4dd), papers: [[0.08, 0.46, 0xf0f0ec], [0.52, 0.92, 0xeceade], [0.1, 0.4, 0xe6eaee]] });
   { const P = M.across(6.85, 0.36, 1); ovalSign(m, P, 0, 0, 7.85, [0.62, 0.48], { face: gloss(0xc9161d, 'red', 90), rim: gloss(0xe9d9d2), words: [['post', 0.03, 0.095, 0.3], ['office', -0.105, 0.095, 0.42]] }); if (m.level > 1) m.mesh.bar(M.at(6.85, 0, 7.85), M.at(6.85, 0.06, 7.85), 0.03, BLACK, 6); }
   m.box(M, 6.98, 7.2, 0, 0.1, 7.4, 7.54, gloss(0xdcdad2), { under: true });
@@ -77,13 +80,18 @@ function signs(m) {
   if (m.level > 2) { m.mesh.bar(M.at(7.8, 0, 7.28), M.at(7.8, 0.32, 7.34), 0.008, BLACK, 4); for (const s of [1, -1]) m.flat(M, [[7.8, 0.06, 7.28], [7.8, 0.31, 7.32], [7.83, 0.27, 7.06], [7.79, 0.12, 7.02]], [s, 0, 0], of('render', 0x17181a)); } // a small pirate flag
 }
 
-const awning = (m) => rollerAwning(m, M, { from: 1.0, to: 5.42, y: 7.17, out: [[[0.2, 1.47, 6.84], [3.65, 0.72, 7.02], [1.02, 3.6]], [[3.7, 0.3, 7.06], [5.36, 0.24, 7.1], [3.65, 5.36], 0.07]], drop: 0.24, arms: [[[5.3, 0.14, 7.0], [5.28, 0.1, 5.1]], [[1.1, 0.12, 7.12], [0.5, 0.8, 6.95], [0.3, 1.42, 6.84]], [[3.7, 0.12, 7.1], [3.66, 0.7, 7.02]]] });
+const awning = (m) => !shut(m) && rollerAwning(m, M, { from: 1.0, to: 5.42, y: 7.17, out: [[[0.2, 1.47, 6.84], [3.65, 0.72, 7.02], [1.02, 3.6]], [[3.7, 0.3, 7.06], [5.36, 0.24, 7.1], [3.65, 5.36], 0.07]], drop: 0.24, arms: [[[5.3, 0.14, 7.0], [5.28, 0.1, 5.1]], [[1.1, 0.12, 7.12], [0.5, 0.8, 6.95], [0.3, 1.42, 6.84]], [[3.7, 0.12, 7.1], [3.66, 0.7, 7.02]]] });
 
-// What was for sale before it, where P1676 has it, and the shed and the stone that stand between the yard and the lane
-function yard(m) {
+// What was for sale before it, where P1676 has it
+function goods(m) {
+  if (shut(m)) return;
   cardSpinner(m, M, 4.15, 1.5, YARD, { turn: 0.5, seed: 4 }); cardSpinner(m, M, 0.95, 0.95, YARD, { turn: 0.2, seed: 9 });
   beachNets(m, M, 0.32, YARD, { nets: [4.05, 9, 1.35], spades: [3.55, 9] }); clogBunches(m, M, -0.1, [[4.55, 6.05, 0.45, 0.35, 0xc98fd0], [4.5, 5.72, 0.4, 0.4, 0xd44a9a], [4.95, 6.08, 0.3, 0.4, 0x3c4048], [4.95, 5.6, 0.36, 0.5, 0x9a78c8], [4.6, 5.4, 0.4, 0.3, 0xc23a5c], [5.2, 5.75, 0.2, 0.7, 0x2c3038]], { seed: 2 });
   lidChest(m, M, 4.72, 5.3, 0.5, 1.05, YARD, 5.56); lidChest(m, M, 5.55, 6.75, 0.08, 0.78, YARD, 5.5, { open: 0.62 }); ballRack(m, M, 6.45, 7.15, 1.05, 1.6, YARD, 6.05, { balls: [0xe4e4de, 0xdedfd9, 0xd8452f, 0xe7e6df, 0xe8b83a, 0x58a04a, 0xd98aa8] });
+}
+
+// The shed, two pots and the stone that stand between the yard and the lane
+function yard(m) {
   flowerpot(m, M, 5.5, 3.5, YARD, 0.85); flowerpot(m, M, 5.35, 3.05, YARD, 0.7);
   const P = (u, o) => { const [x, , z] = M.at(u, o, 0); return [x, z]; }, { f, long } = ridgedShed(m, P(1.92, 1.27), P(1.92, 4.3), 0.9, { y0: 4.4, eave: 6.47, ridge: 6.9, looks: [SHED, SHED, SHED], cover: FELT, verge: 0.05 });
   if (m.level > 1) for (const g of [f, f.back(long, 0)]) { levelBoards(m, g, { u0: 0, u1: long, o: 0.905, y0: 4.55, y1: 6.44, look: SHED, high: 0.13, vary: 0.1, seed: 5 }); for (const u of [0.03, long / 2, long - 0.03]) m.box(g, u - 0.035, u + 0.035, 0.9, 0.945, 4.55, 6.44, SHED, { back: true }); }
@@ -109,4 +117,4 @@ function back(m) {
   if (m.level > 0.5) m.mesh.bar(M.at(16.5, -6.9, 3.9), M.at(16.5, -6.9, 11.2), 0.035, { ...gloss(0xc9cccb), whole: true }, 6);
 }
 
-export const BRYHER_STORES = { 232244563: built(roofs, walls, shop, signs, awning, yard, bracken, stacks, back, (m) => grow(m, 'bryherstores')) };
+export const BRYHER_STORES = { 232244563: built(roofs, walls, shop, signs, awning, goods, yard, bracken, stacks, back, (m) => grow(m, 'bryherstores')) };

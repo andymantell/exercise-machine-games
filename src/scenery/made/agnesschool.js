@@ -1,11 +1,15 @@
 // St Agnes school, behind the lighthouse: a low hipped building of tan and pink rubble with a long wing behind. Read from P257 (the front, 2012) and P88 (the other long side, from the air), solved together with the laser survey.
 // Heights are metres over mean sea level. S: u along the front from its left corner, o out of it to the south-east; the wing runs back to o = -18.76, its ridge at right angles to the front's.
-// Judged: the wing's far side and far end with their windows, the lean-to's own walls, what the roof lights look like. The white hut and the decking P88 shows before the school's right corner are newer than P257, which looks through where they stand: left out.
+// Judged: the wing's far side and far end with their windows, the lean-to's own walls, what the roof lights look like.
+// The small white hut and the decking before the front are newer than P257 and are from P88 alone, as Andy asked (2026-12-31): eight pixels to the metre, so their places are good to half a metre and their making is judged, as are the pale chest, the dark box, the white posts and the
+// turquoise cover on the grass. The dark heaps beyond them are left out: nobody can tell what they are.
 import { corrugated, glazing, gutter } from '../kit.js';
 import { Frame } from '../parts.js';
 import { lichen } from '../recipes.js';
 import { built, edged, gloss, hexes, mix, of } from '../kit/basics.js';
 import { bentPipe, meterBox } from '../kit/fittings.js';
+import { playHouse } from '../kit/play.js';
+import { raisedDeck } from '../kit/porches.js';
 import { grow, leafMound, oldTree, osteospermums, set, yellowAeonium } from '../kit/planting.js';
 import { bargeBoard, crest, halfHip, slateSlope, sunPanels } from '../kit/roofs.js';
 import { OLD_RUBBLE, wallFace, wallFlank, wallRear } from '../kit/walls.js';
@@ -85,4 +89,13 @@ function bed(m) {
   if (m.level < 2) { for (const [u, o, y, s] of DAISIES.filter((_, i) => i % 7 === 0)) set(m, S, [['daisybush', u, o, y, s]]); return; } for (const [i, [u, o, y, s, pink]] of DAISIES.entries()) osteospermums(m, S, u, o, y, s, i * 7 + 2, pink, pink < 0.3 ? 5 : 2); set(m, S, PLANTS.map(([k, u, o, y, s], i) => [k, u, o, y, s, i * 1.9])); for (const [i, [u, o, y, s]] of CONES.entries()) yellowAeonium(m, S, u, o, y, s, i + 4);
 }
 
-export const AGNES_SCHOOL = { 234332491: built(walls, roof, things, bed, (m) => grow(m, 'agnesschool')) };
+// Before the front as P88 has it: weathered decking level with the door, out over the falling lawn; a small white hut with two dark openings at its right; a chest, a box, two white posts and a round turquoise cover about it.
+function outside(m) {
+  const y = 23.38; raisedDeck(m, S, [[0.75, 4.35, 0.08, 7.35]], y, { deep: 0.22, tones: [0x9b9a94, 0x8f8e89, 0xa5a39c, 0x868580], legs: m.level > 1 ? [0.87, 2.5, 4.23].flatMap((u) => [2.6, 5, 7.2].map((o) => [u, o, 22.8])) : [] });
+  playHouse(m, S, 5.15, 2.35, 22.85, { l: 1.95, w: 1.5, eave: 1.2, top: 1.62, turn: -1.5708, look: of('boards', 0xe6e7e4), roof: of('boards', 0xb9c0c4) });
+  const PALE = gloss(0xa9c4d6, 'blue'), NAVY = gloss(0x23304a, 'blue'), POST = gloss(0xe9e9e4); BOX(m, S, 0.85, 1.35, 3.5, 4.75, y, y + 0.42, PALE); BOX(m, S, 0.95, 1.6, 5.5, 6.2, y, y + 0.85, NAVY); if (m.level < 2) return;
+  for (const [u, o] of [[0.85, 7.25], [4.2, 7.25]]) BOX(m, S, u - 0.05, u + 0.05, o - 0.05, o + 0.05, y, y + 1.05, POST);
+  const [x, , z] = S.at(-1.7, 4.7, 0); m.mesh.lathe({ x, z, sides: 20, rings: [[1.3, 22.7], [1.33, 23.02], [1.26, 23.05], [0.01, 23.08]], ...gloss(0x3f9aa0, 'blue') });
+}
+
+export const AGNES_SCHOOL = { 234332491: built(walls, roof, things, outside, bed, (m) => grow(m, 'agnesschool')) };
