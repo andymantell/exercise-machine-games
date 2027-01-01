@@ -1,6 +1,6 @@
 // The old stone house at the top of Tregarthen's car park, Hugh Town (OpenStreetMap 992434173): pink and brown granite under slate, a stack with moss on it over its north-east gable, and a stone porch on its front.
 // Read from P1606 (the front and that gable, 2018), P762 (the gable and the back, from the water) and P928 (the roofs); cameras solved together with the laser survey.
-// The range runs on to the south-west under the same roof, past a party coping and a second stack at u -0.7, inside the hotel's own outline (233006485): that half belongs to the hotel and waits for it.
+// The range runs on to the south-west under the same roof, past a party coping and a second stack at u -0.7, inside the hotel's own outline (233006485): `farHalf`, drawn with the hotel (tregarthenshotel.js).
 // Judged: the back's doors and windows, of which P762 shows one pale patch. u runs along the front from its south-west end, o out to the car park; metres over mean sea level.
 import { Frame } from '../parts.js';
 import { lichen } from '../recipes.js';
@@ -30,5 +30,11 @@ function house(m) {
   gabledCross(m, D, { way: 1, mid, half, from: 0, to: P.o, top: P.top, eave: [half + 0.14, P.eave - 0.05], over: 0.1, foot: FOOT, cover: SLATE, slates: { ...SLATES, grown: lichen({ ridge: 0.2, all: 0.05, seed: 2 }), back: undefined }, crest: CREST, fascia: WHITE, spout: WHITE, barge: { look: LIME, high: 0.1 }, seed: 19, walls: { low: stone(TONES), high: { ...stone(TONES), holes: [{ u0: 0.14, u1: 0.95, y0: 6.55, y1: 8.72, style: 'door', leaf: 'glazed', ...glass }, { u0: 1.02, u1: 1.95, y0: 7.65, y1: 8.72, style: { split: [0.5] }, make: 'casement', ajar: false, ...glass }] }, end: stone(TONES) } });
   if (fine) m.box(D, P.b - 0.06, P.b + 0.03, P.o - 0.12, P.o + 0.02, 6.4, P.eave - 0.1, WHITE, { back: true });
   grow(m, 'tregarthens'); growShrubs(m, 'tregarthensshrubs');
+}
+// The same range beyond the coping, up to the hotel's first floor, which stands out over its end. A rooflight in its front slope (P1606); its front wall lies in the shade of the hotel, so its openings are not known.
+export function farHalf(m) {
+  const B = -5.35, wall = (tones, cell) => ({ ...stone(tones, cell) });
+  gabledBlock(m, D, { u0: B, u1: A, ridge: TOP, front: { o: 0, eave: [0.15, 11.28] }, back: { o: -W, eave: [-W - 0.15, 11.25] }, foot: FOOT, cover: SLATE, slates: SLATES, crest: CREST, fascia: WHITE, spout: WHITE, barge: { look: WHITE, high: 0.1 }, over: [0.03, 0], seed: 29, walls: { front: wall(TONES, 0.2), back: wall(GOLD, 0.25), left: wall(TONES, 0.3) } });
+  if (m.level > 0.5) m.skylight(D, { u0: -2.75, u1: -2.1, mid: TOP[0], ridge: TOP[1], o: 0.15, y: 11.28, from: 0.3, to: 0.62 });
 }
 export const TREGARTHENS_COTTAGE = { 992434173: built(house) };
