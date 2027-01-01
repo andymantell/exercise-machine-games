@@ -34,7 +34,7 @@ function orange(m) {
 }
 function orangeGarden(m) {
   const f = H(), line = [[6.2, 17.6], [5.4, 14.2], [6.6, 10.9]]; if (m.level < 1) { for (let i = 0; i < 2; i++) { const [a, b] = [f.at(...line[i], 0), f.at(...line[i + 1], 0)], g = new Frame(a[0], a[2], b[0] - a[0], b[2] - a[2]); m.box(g, 0, Math.hypot(b[0] - a[0], b[2] - a[2]), -0.15, 0.15, 6.2, 8.0, { ...of('boards', 0x8d8783), whole: true }, { back: true }); } return; }
-  panelFence(m, f, line, 6.3, { high: 1.7, tones: [0x8d8783, 0x827c78, 0x98918c] });
+  panelFence(m, f, line, 6.3, { high: 1.7, tones: [0x8d8783, 0x827c78, 0x98918c, 0x878179] });
   m.box(f, 8.0, 9.4, 11.1, 12.3, 6.3, 7.35, of('render', 0xd98a45), { back: true }); m.box(f, 10.2, 11.5, 10.9, 11.9, 6.2, 7.0, of('render', 0xd8d4cf), { back: true });
   m.flat(f, [[-1.2, -0.6, 7.16], [14.9, -0.6, 7.12], [14.9, 1.9, 7.08], [-1.2, 1.9, 7.12]], [0, 0, 1], of('concrete', 0x8c8680)); if (m.level > 1) plant(m.mesh, OWN.gardens.orange, m.level);
 }
