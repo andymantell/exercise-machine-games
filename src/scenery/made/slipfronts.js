@@ -5,7 +5,7 @@ import { Frame, lin } from '../parts.js';
 import { gloss, of, stretch, xz } from '../kit/basics.js';
 import { laidFlank, laidWall, uprightBoards } from '../kit/walls.js';
 import { boardedBalcony } from '../kit/porches.js';
-import { beddedWall, boulderLine, sleeperSteps, wallCore } from '../kit/yardwalls.js';
+import { beddedWall, boulderLine, timberSlabSteps, wallCore } from '../kit/yardwalls.js';
 import { brickYard, greatBoulder } from '../kit/ground.js';
 import { cantedParasol, coveredGrill, fireBowl, slattedChair, slattedRoundTable, slungChair, tiedParasol } from '../kit/furniture.js';
 import { ovalLamp } from '../kit/fittings.js';
@@ -59,24 +59,24 @@ const low = (places, kind) => places.map(([u, o], i) => [kind, u, o - 0.12, 0.95
 // What lies before each house, in the frame its terrace was mapped in (o from the front there).
 export const SLIP_GARDENS = {
   flora(m, f) {
-    planter(m, f, 0.13, 4.9, 2); paved(m, f, [[0.6, -0.2], [6.4, -0.2], [6.4, 6.1], [5.65, 6.1], [5.2, 5.2], [0.6, 5.2]]); sleeperSteps(m, f, 5.6, 6.36, 6.1, [FLOOR, 5.35, LAWN], { foot: 4.9, face: RISER, tread: SLEEPERS, seed: 3 });
+    planter(m, f, 0.13, 4.9, 2); paved(m, f, [[0.6, -0.2], [6.4, -0.2], [6.4, 6.1], [5.65, 6.1], [5.2, 5.2], [0.6, 5.2]]); timberSlabSteps(m, f, 5.6, 6.36, 6.1, [FLOOR, 5.35, LAWN], { foot: 4.9, face: RISER, tread: SLEEPERS, seed: 3 });
     bed(m, f, [[-0.7, 7.3], [1.6, 7.5], [3.8, 7.3], [5.3, 6.9]], [[5.35, 6.0], [4.9, 5.0], [-0.7, 4.9]], 5);
     plants(m, f, [['pelargonium', 0.4, 6.2, 1.5], ['pelargonium', 1.7, 6.1, 1.6], ['pelargonium', 3.0, 6.2, 1.4], ['pelargonium', 4.3, 6.0, 1.1], ...low([[0.0, 7.3], [1.2, 7.4], [2.4, 7.4], [3.6, 7.3], [4.8, 7.0]], 'limepelargonium')]);
   },
   sophie(m, f) {
-    planter(m, f, 6.87, 4.9, 5); paved(m, f, [[7.35, -0.2], [13.3, -0.2], [13.3, 6.1], [12.4, 6.1], [11.9, 5.3], [7.35, 5.0]]); sleeperSteps(m, f, 12.44, 13.34, 6.1, [FLOOR, 5.35, LAWN], { foot: 4.9, face: RISER, tread: SLEEPERS, seed: 7 });
+    planter(m, f, 6.87, 4.9, 5); paved(m, f, [[7.35, -0.2], [13.3, -0.2], [13.3, 6.1], [12.4, 6.1], [11.9, 5.3], [7.35, 5.0]]); timberSlabSteps(m, f, 12.44, 13.34, 6.1, [FLOOR, 5.35, LAWN], { foot: 4.9, face: RISER, tread: SLEEPERS, seed: 7 });
     bed(m, f, [[6.5, 7.2], [8.4, 7.5], [10.6, 7.3], [12.35, 6.8]], [[12.4, 6.0], [11.8, 5.2], [7.3, 4.9], [6.4, 5.0]], 9); bed(m, f, [[13.42, 6.5], [13.8, 7.0], [14.6, 7.3]], [[14.6, 2.3], [13.3, 2.3]], 11);
     plants(m, f, [['limepelargonium', 7.5, 5.9, 1.5], ['limepelargonium', 8.8, 6.0, 1.5], ['limepelargonium', 10.2, 5.9, 1.2], ['limepelargonium', 11.2, 6.2, 0.9], ['silvermat', 12.0, 5.7, 0.7], ['goldmat', 12.1, 6.5, 0.6], ...low([[7.0, 7.2], [8.2, 7.5], [9.4, 7.5], [10.6, 7.3], [11.6, 7.0]], 'limepelargonium'), ['cordyline', 13.48, 4.0, 1.6], ['featherbush', 13.6, 3.2, 0.8], ['roundbush', 13.9, 4.6, 0.9], ['goldmat', 13.4, 5.5, 0.8], ['limepelargonium', 14.1, 6.4, 1.0], ['goldmat', 13.5, 6.4, 0.7]]);
     if (m.level < 1) return; table(m, f, 9.5, 4.0, 0.85, ROUND); cantedParasol(m, f, 9.5, 4.0, FLOOR, { r: 1.5, eave: 1.95, peak: 2.42 }); cantedParasol(m, f, 9.5, 4.0, FLOOR, { r: 0.3, eave: 2.35, peak: 2.5 }); coveredGrill(m, f, 11.55, 0.5, FLOOR, { w: 0.95, d: 0.6 });
   },
   gem(m, f) {
-    planter(m, f, 0.02, 5.4, 9, 1.25); paved(m, f, [[0.6, -0.2], [6.25, -0.2], [6.25, 5.2], [6.5, 5.6], [6.5, 7.4], [5.55, 7.4], [5.0, 5.6], [0.6, 5.2]]); sleeperSteps(m, f, 5.56, 6.52, 7.4, [FLOOR, 5.35, LAWN], { foot: 4.9, face: RISER, tread: SLEEPERS, seed: 13 });
+    planter(m, f, 0.02, 5.4, 9, 1.25); paved(m, f, [[0.6, -0.2], [6.25, -0.2], [6.25, 5.2], [6.5, 5.6], [6.5, 7.4], [5.55, 7.4], [5.0, 5.6], [0.6, 5.2]]); timberSlabSteps(m, f, 5.56, 6.52, 7.4, [FLOOR, 5.35, LAWN], { foot: 4.9, face: RISER, tread: SLEEPERS, seed: 13 });
     bed(m, f, [[-0.5, 9.9], [1.2, 9.8], [2.75, 9.5], [4.1, 8.87], [4.7, 8.65], [5.46, 8.05]], [[5.5, 7.0], [4.9, 5.5], [0.5, 5.2], [-0.3, 5.5]], 15);
     plants(m, f, [['brightpelargonium', 1.0, 6.7, 1.45], ['brightpelargonium', 2.3, 6.5, 1.6], ['brightpelargonium', 3.8, 6.5, 1.55], ['limepelargonium', 0.3, 8.2, 1.1], ['brightpelargonium', 1.8, 8.1, 1.3], ['brightpelargonium', 3.3, 7.9, 1.2], ['brightpelargonium', 4.6, 7.5, 0.9], ...low([[-0.1, 9.9], [1.0, 9.8], [2.1, 9.6], [3.2, 9.2], [4.3, 8.7]], 'brightpelargonium'), ['goldmat', 5.1, 7.9, 0.7]]);
     if (m.level < 1) return; table(m, f, 2.3, 3.5, 0.85, ROUND); cantedParasol(m, f, 2.3, 3.5, FLOOR, { r: 1.55, eave: 1.95, peak: 2.4 }); cantedParasol(m, f, 2.3, 3.5, FLOOR, { r: 0.3, eave: 2.35, peak: 2.5 }); coveredGrill(m, f, 5.52, 2.55, FLOOR, { w: 0.9, d: 0.6 });
   },
   sunbeam(m, f) {
-    planter(m, f, 6.69, 5.0, 11); paved(m, f, [[7.15, -0.2], [13.2, -0.2], [13.35, 5.4], [10.6, 5.9], [10.6, 7.3], [8.9, 7.3], [8.7, 5.5], [7.15, 5.3]]); sleeperSteps(m, f, 8.92, 10.6, 7.3, [FLOOR, 5.35, LAWN], { foot: 4.9, face: RISER, tread: SLEEPERS, seed: 17 });
+    planter(m, f, 6.69, 5.0, 11); paved(m, f, [[7.15, -0.2], [13.2, -0.2], [13.35, 5.4], [10.6, 5.9], [10.6, 7.3], [8.9, 7.3], [8.7, 5.5], [7.15, 5.3]]); timberSlabSteps(m, f, 8.92, 10.6, 7.3, [FLOOR, 5.35, LAWN], { foot: 4.9, face: RISER, tread: SLEEPERS, seed: 17 });
     bed(m, f, [[6.6, 7.0], [7.1, 7.3], [7.8, 7.42], [8.8, 7.7]], [[8.85, 6.4], [8.6, 5.4], [7.1, 5.2]], 19); bed(m, f, [[10.7, 7.5], [11.6, 7.8], [13.3, 7.8]], [[13.3, 5.3], [10.7, 5.8]], 21);
     plants(m, f, [['cordyline', 7.3, 5.15, 1.6], ['featherbush', 7.2, 6.2, 1.1], ['roundbush', 8.1, 6.4, 1.2], ['euryops', 8.5, 6.5, 0.7], ['silvermat', 7.7, 5.6, 0.8], ...low([[7.0, 7.1], [7.9, 7.3], [8.6, 7.3]], 'capedaisies'), ...low([[7.4, 7.0], [8.3, 7.1]], 'roundbush'), ['featherbush', 11.2, 6.5, 1.5], ['roundbush', 11.0, 7.3, 1.1], ['daisybush', 12.4, 6.6, 1.8], ['roundbush', 13.0, 5.8, 1.2], ...low([[11.3, 7.6], [12.1, 7.8], [12.9, 7.8]], 'roundbush')]);
     // the boarded fence at the south, and beyond it the bank of stone with ice plants on top and great stones on end at its foot
