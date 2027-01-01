@@ -1,0 +1,95 @@
+{
+ "from": "The old stone barn with its extension, the cafe and the white shed at the east end of Porthcressa promenade (F: u along the front, o out to the beach): P1151, P466, P1603, P446",
+ "frames": {
+  "F": [
+   476.109,
+   -416.493,
+   0.9118,
+   0.4106
+  ]
+ },
+ "ground": [
+  {
+   "for": "the concrete before the cafe and the barn, as far as the lane",
+   "kind": "garden",
+   "over_rock": true,
+   "colour": [
+    0.27,
+    0.255,
+    0.23
+   ],
+   "ring": [
+    [
+     "F",
+     -11.5,
+     -1
+    ],
+    [
+     "F",
+     -6,
+     -1
+    ],
+    [
+     "F",
+     -6,
+     -4
+    ],
+    [
+     "F",
+     12.5,
+     -1
+    ],
+    [
+     "F",
+     12.5,
+     4
+    ],
+    [
+     "F",
+     8,
+     5
+    ],
+    [
+     "F",
+     -11.5,
+     5
+    ]
+   ]
+  }
+ ],
+ "paths": [
+  [
+   2,
+   2.7,
+   [
+    "F",
+    -12,
+    2.2
+   ],
+   [
+    "F",
+    0,
+    2.2
+   ],
+   [
+    "F",
+    9.5,
+    2.2
+   ]
+  ],
+  [
+   2,
+   1.6,
+   [
+    "F",
+    -5.5,
+    -2
+   ],
+   [
+    "F",
+    0,
+    -1.5
+   ]
+  ]
+ ]
+}
