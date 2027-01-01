@@ -589,3 +589,13 @@ export function boatBench(m, f, u, o, y, turn = 0, { l = 1.45, tones = [0x8d877d
   m.box(g, -h, h, -0.3, 0.16, y + 0.37, y + 0.42, C, { under: true, back: true }); const k = m.level > 2 ? 8 : 3; // the back's board, its top a low bow
   for (let i = 0; i < k; i++) { const c = (v) => -h - 0.1 + ((l + 0.2) * v) / k, top = (v) => y + 0.86 + 0.16 * (1 - ((2 * v) / k - 1) ** 2), p = c(i), q = c(i + 1); for (const [e, way] of [[-0.34, 1], [-0.4, -1]]) m.flat(g, [[p, e, y + 0.66], [q, e, y + 0.66], [q, e, top(i + 1)], [p, e, top(i)]], [0, way, 0], B); m.flat(g, [[p, -0.34, top(i)], [q, -0.34, top(i + 1)], [q, -0.4, top(i + 1)], [p, -0.4, top(i)]], [0, 0, 1], A); m.flat(g, [[p, -0.34, y + 0.66], [q, -0.34, y + 0.66], [q, -0.4, y + 0.66], [p, -0.4, y + 0.66]], [0, 0, -1], C); }
 }
+
+const CAST_DARK = gloss(0x3d3b3a, 'black'), SLATE_TOP = gloss(0x57514d, 'grey', 120);
+// A cast garden table, dark, on four legs that bow out and curl at the foot: its top pierced in rings, round or, with `long`, oblong with rounded ends (the cafe on Porthcressa, P1151). r: half its width.
+export function scrollTable(m, f, u, o, y, { r = 0.52, long = 0, high = 0.72, turn = 0, top = SLATE_TOP, look = CAST_DARK } = {}) {
+  if (m.level < 2) return; const near = m.level > 2, N = near ? 28 : 10, c = Math.cos(turn), s = Math.sin(turn), at = (a, b, h) => f.at(u + a * c - b * s, o + a * s + b * c, y + h), edge = (k, q = r) => { const t = (k / N) * Math.PI * 2, x = Math.cos(t); return [x * q + Math.sign(Math.round(x * 1e6)) * (long / 2), Math.sin(t) * q]; }, plate = (q, h, l) => { const ring = Array.from({ length: N }, (_, k) => edge(k, q)); m.flat(f, ring.map(([a, b]) => [u + a * c - b * s, o + a * s + b * c, y + h]), [0, 0, 1], l); m.flat(f, ring.map(([a, b]) => [u + a * c - b * s, o + a * s + b * c, y + h - 0.02]), [0, 0, -1], look); };
+  plate(r, high, top); for (let k = 0; k < N; k++) m.mesh.bar(at(...edge(k), high - 0.008), at(...edge(k + 1), high - 0.008), 0.017, look, near ? 6 : 3);
+  if (near) for (const q of [0.45, 0.72]) for (let k = 0; k < N; k++) m.mesh.bar(at(...edge(k, r * q), high + 0.001), at(...edge(k + 1, r * q), high + 0.001), 0.005, look, 4);
+  for (const [i, j] of [[1, 1], [-1, 1], [-1, -1], [1, -1]]) { const leg = [[0.62, high - 0.03], [0.74, high * 0.8], [0.7, high * 0.55], [0.56, high * 0.3], [0.6, high * 0.1], [0.72, 0.015]], p = ([w, h]) => at(i * (long / 2 + r * w * 0.71), j * r * w * 0.71, h); for (let k = 1; k < leg.length; k++) m.mesh.bar(p(leg[k - 1]), p(leg[k]), 0.014, look, near ? 6 : 3); }
+  if (near) { const q = 0.55 * r * 0.71, l = long / 2; for (const [a, b] of [[[l + q, q], [-l - q, -q]], [[-l - q, q], [l + q, -q]]]) m.mesh.bar(at(...a, high * 0.3), at(...b, high * 0.3), 0.009, look, 5); }
+}

@@ -455,3 +455,9 @@ export function paleRuns(m, f, { top: [o0, y0], foot: [o1, y1], u0, u1, from, to
   if (m.level < 2) return; const run = Math.hypot(o1 - o0, y1 - y0), way = Math.sign(o1 - o0), n = [0, (way * (y0 - y1)) / run, Math.abs(o1 - o0) / run], P = (u, v) => [u, o0 + ((o1 - o0) * v) / run + n[1] * lift, y0 + ((y1 - y0) * v) / run + n[2] * lift], k = m.level > 2 ? many : Math.ceil(many / 3);
   for (let i = 0; i < k; i++) { const c = (q) => chance(seed + i * 4.7 + q), u = u0 + (u1 - u0) * c(1), a = from + 0.25 * c(2), e = a + (to - a) * (0.3 + 0.7 * c(3) ** 1.5), w = (0.008 + 0.028 * c(4) ** 2) * (m.level > 2 ? 1 : 2), s = 0.12 * (c(5) - 0.5); m.flat(f, [P(u - w, a), P(u + w, a), P(u + w * 0.7 + s * 0.6, a + (e - a) * 0.6), P(u + s, e), P(u - w * 0.7 + s * 0.6, a + (e - a) * 0.6)], n, tint(look, seed + i, 0.3)); }
 }
+
+// A roof planted with stonecrop: low mats of green, rust and straw over the whole slope, from o0 to o1 at the height y(u), patched by luck (the extension of the old fire station on Porthcressa, P1430).
+export function livingRoof(m, f, { u0, u1, o0, o1, y, tones = [0x62633b, 0x69673d, 0x706842, 0x5d6039, 0x776d47], cell = 0.36, seed = 1 }) {
+  const fine = m.level > 1, n = fine ? Math.round((u1 - u0) / cell) : 1, k = fine ? Math.round((o1 - o0) / cell) : 1, P = (i, j) => { const u = u0 + ((u1 - u0) * i) / n, rim = !i || !j || i === n || j === k; return [u, o0 + ((o1 - o0) * j) / k, y(u) + (rim || !fine ? 0 : 0.05 * chance(i * 3.1 + j * 7.3 + seed))]; }, way = [0, 0, 1];
+  for (let i = 0; i < n; i++) for (let j = 0; j < k; j++) { const c = of('render', tones[fine ? Math.floor(chance(i * 5.1 + j * 2.9 + seed) * tones.length) : 0]); m.flat(f, [P(i, j), P(i + 1, j), P(i + 1, j + 1)], way, { ...c, whole: true }); m.flat(f, [P(i, j), P(i + 1, j + 1), P(i, j + 1)], way, { ...c, whole: true }); }
+}

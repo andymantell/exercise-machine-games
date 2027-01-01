@@ -526,3 +526,16 @@ export function backWing(m, f, { mid, half, top, eave, o0, o1, look, slates, end
   for (const w of [1, -1]) crossSlope(m, f, mid, w, [0, top], [half + e, low], o0 - 0.1, o1, how); if (m.level > 1) m.mesh.bar(f.at(mid, o0 - 0.1, top + 0.05), f.at(mid, o1, top + 0.05), 0.09, WING_RIDGE, 6);
   wallRear(m, f, { u0: mid - half, u1: mid + half, o: o0, y0: foot, top: [[mid - half, eave], [mid, top], [mid + half, eave]], look, holes: end }); wallFlank(m, f, mid + half, 1, { o0, o1, y0: foot, top: eave, look, holes: side }); wallFlank(m, f, mid - half, -1, { o0, o1, y0: foot, top: eave, look, holes: other });
 }
+
+// The gable of a shed closed with upright corrugated sheets, cut to the roof (the shed by the cafe on Porthcressa, P1151). top: its line of [u, y] from left to right; pitch: one wave's width; streaks: how much one wave differs from the next. One flat sheet from further off.
+export function sheetGable(m, g, { o = 0, y0, top }, look, { pitch = 0.146, deep = 0.045, streaks = 0.3, seed = 1 } = {}) {
+  // a roof that comes down below y0 cuts the sheets off at their foot
+  top = top.flatMap(([u, y], i) => { const [p, q] = top[i ? i - 1 : 1], foot = [u + ((p - u) * (y0 + 0.01 - y)) / (q - y || 1), y0 + 0.01]; return y > y0 ? [[u, y]] : q > y0 ? [foot] : []; });
+  const u0 = top[0][0], u1 = top.at(-1)[0], at = lineAt(top); if (m.level < 3) { m.wall(g, { u0, u1, o, y0, top, look }); return; }
+  const n = Math.round((u1 - u0) / pitch), w = (u1 - u0) / n; for (let i = 0; i < n; i++) { const a = u0 + i * w, tone = 1 - streaks / 2 + streaks * chance(i * 3.7 + seed), paint = { ...look, color: look.color.map((v) => Math.min(255, v * tone)) }; for (let k = 0; k < 6; k++) { const p = a + (k * w) / 6, q = a + ((k + 1) * w) / 6, h = (t) => o + (deep / 2) * (1 - Math.cos(t * 6.2832)); m.flat(g, [[p, h(k / 6), y0], [q, h((k + 1) / 6), y0], [q, h((k + 1) / 6), at(q)], [p, h(k / 6), at(p)]], [-Math.sin(((k + 0.5) / 6) * 6.2832) * 0.9, 1, 0], paint); } }
+}
+
+// A crack run through old render, with a stain either side of it: line of [u, y] from top to foot. Close to only.
+export function wallCrack(m, f, line, { o = 0, wide = 0.012, look = of('render', 0x4d4a46), stain = null } = {}) {
+  if (m.level < 3) return; for (let i = 1; i < line.length; i++) { const [a, p] = line[i - 1], [b, q] = line[i]; for (const [w, d, l] of [...(stain ? [[wide * 5, 0.003, stain]] : []), [wide, 0.005, look]]) m.flat(f, [[b - w / 2, o + d, q], [b + w / 2, o + d, q], [a + w / 2, o + d, p], [a - w / 2, o + d, p]], [0, 1, 0], l); }
+}

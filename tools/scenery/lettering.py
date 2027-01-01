@@ -20,6 +20,9 @@ from shapely.ops import unary_union
 
 # name: text, package, weight, stretch across, extra space between letters, extra between words (shares of a capital), what is added to every stroke
 SIGNS = {
+    "dibble": ("dibble", "short-stack", 400, 0.95, 0.12, 0, 0.0),  # a cafe's board: thin round hand lettering over and under a small sun (P1151), as are the next two
+    "dibble and": ("&", "short-stack", 400, 1.0, 0, 0, 0.0),
+    "grub": ("grub", "short-stack", 400, 0.95, 0.12, 0, 0.0),
     "farmer brown": ("FARMER BROWN'S", "arimo", 700, 0.92, 0.07, 0.12, 0.02),  # black on a white board in the gable of a bulb shop (P1565), as is the next
     "bulb shop": ("BULB SHOP", "arimo", 700, 0.92, 0.07, 0.12, 0.02),
     "periglis cottage": ("PERIGLIS COTTAGE", "tinos", 700, 1.15, 0.12, 0.1, 0.01),  # small dark capitals on the blue board under its window (P51)
