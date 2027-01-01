@@ -26,6 +26,7 @@ import { SHEARWATER } from './shearwater.js';
 import { MINCARLO } from './mincarlo.js';
 import { CARN_THOMAS } from './carnthomas.js';
 import { HELL_BAY } from './hellbay.js';
+import { HELL_BAY_YARD } from './hellbayyard.js';
 import { FRAGGLE_ROCK } from './fragglerock.js';
 import { PORTHMELLON_LANE } from './porthmellonlane.js';
 import { LEUMEAH } from './leumeah.js';
@@ -36,6 +37,7 @@ import { MOONROCK } from './moonrock.js';
 import { BRYHER_POST } from './bryherpost.js';
 import { MOONROCK_HOUSES } from './moonrockhouses.js';
 import { SOLEIL_BEACH } from './soleilbeach.js';
+import { RED_ROOF } from './redroof.js';
 import { ALTAMIRA } from './altamira.js';
 import { CARNTOP } from './carntop.js';
 import { JASMINE } from './jasmine.js';
@@ -168,9 +170,11 @@ export const MADE = {
   ...BRYHER,
   ...THE_FORGE,
   ...HELL_BAY,
+  ...HELL_BAY_YARD,
   ...FRAGGLE_ROCK,
   ...SOLEIL_DOR,
   ...SOLEIL_BEACH,
+  ...RED_ROOF,
   ...PAINTED_TERRACE, ...EVERGREEN,
   ...CHURCH_STREET,
   ...BUZZA_STREET,
