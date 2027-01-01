@@ -277,7 +277,7 @@ Walls, boulders and fences of gardens and yards, along a line of places.
 - `back(u = 0, o = 0)`
 
 ## Plants and furniture for `garden` rows (garden.js)
-`flax`, `fern`, `agapanthus`, `tuft`, `bush`, `clipped`, `goldconifer`, `darkconifer`, `creeper`, `gazania`, `iceplant`, `purpleice`, `arctotis`, `mesem`, `beet`, `potato`, `marigold`, `fuchsia`, `roses`, `spindle`, `purplebush`, `russet`, `laurel`, `bankalexanders`, `valerian`, `olearia`, `heathery`, `greenechium`, `pinkdaisies`, `glossleaf`, `tussock`, `rugosa`, `darkpetunias`, `daisies`, `turfdaisies`, `euonymus`, `rosemary`, `featherbush`, `camelliatree`, `bough`, `silverbush`, `sourfig`, `rustcrop`, `silvermat`, `goldmat`, `pelargonium`, `pinkpelargonium`, `daisybush`, `goldheath`, `mirrorbush`, `bluebells`, `agapleaves`, `berries`, `lavender`, `blossom`, `copperleaf`, `hebe`, `plume`, `alyssum`, `straps`, `camellia`, `gladioli`, `montbretia`, `echium`, `alexanders`, `wintertree`, `echiumclump`, `echiumleaves`, `fatsia`, `leaved`, `latehydrangea`, `pinkhydrangea`, `hydrangeaheads`, `bluntleaf`, `pridetree`, `echiumstar`, `yellowflag`, `fennel`, `goldleaf`, `aeonium`, `greenaeonium`, `hanger`, `capedaisies`, `geranium`, `rosettes`, `aloe`, `shoots`, `palmclump`, `oldpalm`, `treeechium`, `cordyline`
+`flax`, `fern`, `agapanthus`, `tuft`, `bush`, `clipped`, `goldconifer`, `darkconifer`, `creeper`, `gazania`, `iceplant`, `purpleice`, `arctotis`, `mesem`, `beet`, `potato`, `marigold`, `fuchsia`, `roses`, `spindle`, `purplebush`, `russet`, `laurel`, `bankalexanders`, `valerian`, `olearia`, `heathery`, `greenechium`, `pinkdaisies`, `glossleaf`, `tussock`, `rugosa`, `darkpetunias`, `daisies`, `turfdaisies`, `euonymus`, `rosemary`, `featherbush`, `camelliatree`, `bough`, `silverbush`, `sourfig`, `rustcrop`, `silvermat`, `goldmat`, `pelargonium`, `pinkpelargonium`, `daisybush`, `goldheath`, `mirrorbush`, `bluebells`, `agapleaves`, `berries`, `lavender`, `blossom`, `copperleaf`, `hebe`, `plume`, `alyssum`, `agave`, `bottlebrush`, `sapling`, `straps`, `camellia`, `gladioli`, `montbretia`, `echium`, `alexanders`, `wintertree`, `echiumclump`, `echiumleaves`, `fatsia`, `leaved`, `latehydrangea`, `pinkhydrangea`, `hydrangeaheads`, `bluntleaf`, `pridetree`, `echiumstar`, `yellowflag`, `fennel`, `goldleaf`, `aeonium`, `greenaeonium`, `hanger`, `capedaisies`, `geranium`, `rosettes`, `aloe`, `shoots`, `palmclump`, `oldpalm`, `treeechium`, `cordyline`
 
 - `greenflax`: the plain green kind, old leaves going straw (P1210)
 - `whiteagapanthus`: the white kind (P1494)
@@ -322,6 +322,7 @@ Walls, boulders and fences of gardens and yards, along a line of places.
 - `brightleaf`: a tall shrub of small bright leaves, and the gold and green one beside it (P1486)
 - `variegated`: the clipped head of a standard with cream-edged leaves (P1486)
 - `magentamound`: osteospermums in full flower over the edge of a lawn (P1486)
+- `shadeaeonium`: the same, dark and glossy out of the sun (P1498)
 - `golddaisies`: the same under gold daisies (P1295, P1352)
 - `magentadaisies`: the same in full flower (P1302)
 - `bronzeflax`: P1309
