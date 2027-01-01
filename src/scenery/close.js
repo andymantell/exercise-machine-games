@@ -2,7 +2,7 @@
 // stands there on every machine. When the eye comes near, one that has power to spare changes to the full one, and an ordinary one to a middle one that has the same
 // surfaces in smaller pictures (tools/close/mid.mjs).
 //
-// createClose(ctx, heightAt) resolves to { group, stands, update(camera), settle(camera) }. stands: the ground each covers, for the grass to keep off, unless it is `grown`: then grass comes up through it.
+// createClose(ctx, heightAt) resolves to { group, stands, load, place, update(camera), settle(camera) }. load(name), place(scene, matrix, { dye, trim, pale }): for tents.js, which puts up the campsites' tents. stands: the ground each covers, for the grass to keep off, unless it is `grown`: then grass comes up through it.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
@@ -123,26 +123,6 @@ const WALLS = [[1898.31, -6022.4, -1.566, 3.46, 0.013], [1898.33, -6026.19, -1.5
   [1819.95, -6153.50, -3.089, 9, 0, 0.78, 'lanewall'], [1816.0, -6153.72, -3.089, 9, 0, 0.78, 'lanewall2'], [1812.25, -6153.92, -3.089, 9, 0, 0.78, 'lanewall'], [1808.5, -6154.12, -3.089, 9, 0, 0.78, 'lanewall2'], [1804.75, -6154.32, -3.089, 9, 0, 0.78, 'lanewall'],
   [3028.17, -5321.26, -2.070, 3.80, 0.019, 1.2], [3025.92, -5325.39, -2.070, 3.95, 0.036, 1.2], [3023.67, -5329.52, -2.070, 4.24, 0.049, 1.2], [3022.89, -5343.83, -0.888, 4.27, 0.071, 1.2], [3025.86, -5347.47, -0.888, 4.52, -0.046, 1.2], [3028.82, -5351.12, -0.888, 4.41, 0.010, 1.2], [3031.79, -5354.77, -0.888, 4.41, -0.036, 1.2], [3034.76, -5358.41, -0.888, 4.34, 0.013, 1.2], // along the hedge behind the goal, and up the field's north side behind the store (P807, P808)
 ]; // and along the lane's edge below the hedge by the Old Stable (P730, P851)
-// The tents on St Martin's campsite in its season: where they stand from the campsite's video, seen from the air, and from the hill (P817, P987): a ring along the wall, the bank and the hedges,
-// often touching, with the middle open, mostly white, cream, grey and blue. An old frame tent and two ridge tents are where photographs of the 1990s have them. [name, x, z, the way in, cloth, second colour, size]
-const TENTS = [
-  ['tentframe', 1900.6, -6097.0, 0.2, 0xe6e7e3, 0x3a72b4], ['tenttunnel', 1900.8, -6090.8, 0.1, 0x1f2f5c, 0xb9c0c3], ['tentframe', 1901.2, -6084.9, -0.1, 0xe9dfc4, 0xe6e7e3, 0.95], ['tentdome', 1902.0, -6080.0, -0.4, 0xb9c0c3, 0x1f2f5c, 1.1],
-  ['tenttunnel', 1906.6, -6098.9, 1.5, 0xb9c0c3, 0x1f2f5c, 0.95], ['tentframe', 1912.4, -6098.3, 1.6, 0xe9dfc4, 0xc3a878, 0.95], ['tentdome', 1917.2, -6098.0, 1.4, 0x93ad88, 0x4a5f4a, 1.1], ['tentdome', 1907.0, -6078.8, -1.2, 0x3a72b4, 0xe6e7e3, 1.1],
-  ['tentframe', 1912.0, -6079.3, -1.55, 0xe6e7e3, 0x1f2f5c], ['tenttunnel', 1917.6, -6079.0, -1.6, 0x3a72b4, 0x86add0, 0.95], ['tenttunnel', 1922.0, -6079.6, -1.5, 0xb9c0c3, 0x1f2f5c, 0.9], ['tentdome', 1926.2, -6079.4, -1.7, 0xa8261f, 0x4a1a1c],
-  ['tentframe', 1932.6, -6079.8, -1.6, 0xe9dfc4, 0x3a72b4], ['tenttunnel', 1938.4, -6079.6, -1.55, 0x1f2f5c, 0x86add0, 0.95], ['tentdome', 1942.2, -6080.4, -1.4, 0xe6e7e3, 0xb9c0c3, 1.15], ['tentframe', 1947.6, -6080.2, -1.6, 0xe6e7e3, 0xb9c0c3, 0.95],
-  ['tenttunnel', 1953.0, -6080.6, -1.75, 0x86add0, 0x1f2f5c], ['tentridge', 1957.0, -6081.2, -1.7, 0xc3a878, 0], ['tentframe', 1961.6, -6082.4, -1.9, 0xb9c0c3, 0x3a72b4, 0.95], ['tenttunnel', 1968.2, -6086.6, 2.95, 0xe6e7e3, 0x3a72b4, 0.95],
-  ['tentframe', 1966.2, -6091.6, 2.8, 0xe9dfc4, 0xe6e7e3], ['tentframe', 1964.0, -6097.4, 2.8, 0x3a72b4, 0xe6e7e3], ['tentdome', 1962.2, -6102.2, 2.7, 0x93ad88, 0xb9c0c3, 1.1], ['tentframe', 1960.6, -6107.3, 2.75, 0xe6e7e3, 0x86add0],
-  ['tenttunnel', 1958.6, -6112.3, 2.75, 0x1f2f5c, 0x3a72b4, 0.95], ['tentframe', 1957.2, -6117.4, 2.8, 0xe9dfc4, 0xc3a878], ['tenttunnel', 1955.2, -6122.0, 2.75, 0xb9c0c3, 0x93ad88, 0.95], ['tentframe', 1953.4, -6127.3, 2.75, 0xe6e7e3, 0x1f2f5c],
-  ['tentbell', 1946.6, -6138.6, 1.9, 0, 0, 0.95], ['tenttunnel', 1950.8, -6133.6, 2.5, 0x86add0, 0xe6e7e3, 0.9], ['tentdome', 1941.8, -6137.0, 1.5, 0x1f2f5c, 0xb9c0c3, 1.1], ['tentframe', 1940.6, -6129.8, 1.0, 0xe9dfc4, 0x3a72b4, 0.95],
-  ['tentframe', 1914.2, -6032.0, 0.25, 0xe6e7e3, 0x1f2f5c], ['tentridge', 1920.8, -6036.0, 0.1, 0xc3a878, 0], ['tentridge', 1903.4, -6045.4, 0.5, 0xe3d9bd, 0], ['tentdome', 1906.0, -6025.6, 0.6, 0xd8772a, 0x4a4f52, 0.95],
-  ['tentdome', 1934.6, -6047.6, 1.4, 0x93ad88, 0xb8bdb2, 1.05], ['tentframe', 1931.4, -6025.6, -1.5, 0xe9dfc4, 0x3a72b4, 0.95], ['tentbell', 1922.6, -6049.0, 1.8, 0, 0, 0.9], ['tenttunnel', 1939.0, -6027.8, -1.9, 0xe6e7e3, 0xb9c0c3, 0.95],
-  ['tentframe', 1908.6, -6047.2, 1.0, 0xe9dfc4, 0xe6e7e3, 0.9],
-  ['windbreak', 1906.2, -6093.2, 1.2], ['windbreak', 1919.2, -6029.2, 1.5], ['windbreak', 1943.6, -6085.2, 0.1], ['campkit', 1949.0, -6128.8, 2.9], ['campkit', 1956.2, -6106.0, 2.4], ['campkit', 1959.6, -6096.4, 3.4], ['campkit', 1905.6, -6087.4, 0.7], ['campkit', 1919.4, -6032.4, 0.6], ['campkit', 1935.6, -6085.0, 1.2], ['campkit', 1914.4, -6084.2, 0.3], ['campkit', 1927.8, -6029.4, 2.6],
-];
-// The same at Troy Town, St Agnes: where P98 has them from the air, and the white bell tent with two others by the bank from P1648.
-const TROYTOWN_TENTS = [
-  ['tentbell', -2480.6, 1897.2, 1.5, 0, 0], ['tentbell', -2472.4, 1893.0, 1.5, 0, 0], ['tentbell', -2465.3, 1886.6, 1.6, 0, 0, 0.95], ['tentbell', -2460.0, 1900.4, 1, 0, 0], ['tentbell', -2487.2, 1904.8, 1.4, 0, 0], ['tentbell', -2499.7, 1916.1, 1.2, 0, 0, 1.05], ['tentbell', -2503.6, 1928.9, 0.8, 0, 0, 0.9], ['tenttunnel', -2505.0, 1938.9, 0.9, 0x1f4f9e, 0x3a72b4, 1.1], ['tentdome', -2508.8, 1934.0, 0.5, 0xa8261f, 0x4a1a1c, 1.1], ['tentdome', -2511.6, 1925.9, 0.6, 0x4a6a5a, 0x93ad88], ['tenttunnel', -2493.1, 1914.4, 1, 0x6b7458, 0x4a5238], ['tenttunnel', -2491.4, 1905.1, 1.2, 0x2c3a4c, 0x5c6a78, 1.05], ['tentridge', -2482.3, 1911.4, 1, 0xc8602a, 0, 0.9], ['tentdome', -2472.7, 1904.2, 1.1, 0x5a4438, 0x8a6f5a], ['tentframe', -2454.1, 1893.9, 2, 0xe6e7e3, 0xb9c0c3], ['tenttunnel', -2447.2, 1889.6, 2.1, 0xb9c0c3, 0x86add0, 0.95], ['tentframe', -2442.2, 1883.1, 2, 0xe9dfc4, 0x3a72b4], ['tenttunnel', -2434.1, 1880.4, 2, 0x4a5f4a, 0x93ad88], ['tentframe', -2426.4, 1875.6, 2.1, 0xe6e7e3, 0xe6e7e3, 1.05], ['tenttunnel', -2421.4, 1869.0, 2.1, 0x93ad88, 0x4a5f4a], ['tentframe', -2410.3, 1871.7, 2, 0xe6e7e3, 0x3a72b4, 1.1], ['tentframe', -2403.9, 1865.2, 2, 0xf0efe9, 0xb9c0c3, 1.1], ['tentdome', -2457.2, 1914.7, 0.4, 0x3a72b4, 0xb9c0c3], ['tenttunnel', -2394.9, 1867.0, 1.8, 0x3a72b4, 0x86add0], ['tenttunnel', -2410.7, 1861.7, 2, 0x3a72b4, 0x86add0], ['tentdome', -2449.5, 1917.4, -0.4, 0xa8261f, 0x4a1a1c], ['tentbell', -2380.4, 1838.7, 2.2, 0, 0], ['tenttunnel', -2383.7, 1836.2, 2.4, 0x6f7068, 0x8d8f88], ['tenttunnel', -2381.2, 1832.9, 2.3, 0x4a5238, 0x5c6446],
-];
 // Round the old lifeboat station, St Agnes, as P485 has them; the orange buoys from P1092. The big boat under netting, the tyres and the trestles are in made/lifeboatstation.js.
 const PERIGLIS = [
   { name: 'cloaked', x: -2275.1, z: 1680.9, turn: 0.245, y: 5.72, long: 4.3, dye: 0x8b8a84, size: 1, pale: 0.35 },
@@ -158,7 +138,6 @@ const PERIGLIS = [
   { name: 'buoy', x: -2271.5, z: 1687.38, turn: 2, y: 5.7, size: 0.9, tint: 0xd83a2a, pale: 1 },
   { name: 'buoy', x: -2271.75, z: 1686.94, turn: 4, y: 5.7, size: 0.8, tint: 0xe8502a, pale: 1 },
 ];
-export const pitched = (date) => { const d = (date ?? '').slice(5); return d >= '04-01' && d <= '09-30'; }; // the season is judged: about Easter to the end of September
 export const PLACES = [
   { name: 'hut', x: 3010.6, z: -5271.5, turn: Math.atan2(-2.6, 5), y: 5.5, long: 5.64 },
   { name: 'stoneshed', x: 3018.45, z: -5257.7, turn: 0.5386, y: 7.15, long: 9.55 },
@@ -241,7 +220,6 @@ export const PLACES = [
   ...RANK.map(([whose, a, b, size], i) => { const [x, z, t] = DEAD[whose], c = Math.cos(t), k = Math.sin(t); return { name: 'tussock', x: x + c * a - k * b, z: z + k * a + c * b, turn: i * 2.4, long: 0, size, grown: true }; }),
   ...HEAPS.flatMap(heap),
   ...PERIGLIS,
-  ...[...TENTS, ...TROYTOWN_TENTS].map(([name, x, z, turn, dye, trim, size = 1]) => ({ name, x, z, turn, size, flat: name === 'campkit' || name === 'windbreak' ? 0.8 : 1.6, summer: true, grown: true, ...(dye ? { dye, trim: trim || dye } : {}), pale: 0.3 })),
 ];
 const SEEN = 2500, SMALL = 350, REACH = 90, FINE = 1.3; // m: how far the light one is drawn, and of small gear; and the full one, at detail 1; the least detail that gets full ones at all
 const MIDDLE = 60, BY = 28, LEAST = 0.7; // m: how far the middle one is drawn, and of small gear, at detail 1; the least detail that gets it
@@ -352,20 +330,19 @@ export async function createClose(ctx, heightAt) {
     try { const s = await load(`${p.name}-lite`), lite = place(s, matrix, p); return { ...p, matrix, box: p.bend ? lite.children.reduce((b, m) => b.union(m.geometry.boundingBox), new THREE.Box3()) : new THREE.Box3().setFromObject(s), lite, mid: null, full: null, asked: {} }; } catch (e) { console.warn(`${p.name}: no model, so it is left out`, e); return null; } // the game goes on without it
   };
   const things = (await Promise.all(PLACES.map(one))).filter(Boolean);
-  let date; const update = (camera, day = date) => {
-    date = day;
+  const update = (camera) => {
     const finer = ctx.detail?.finer ?? 1, waits = []; for (const m of lit.values()) m.emissiveIntensity = 0.5 * ctx.env.uniforms.uNight.value;
     for (const t of things) {
-      const d = Math.hypot(camera.position.x - t.x, camera.position.y - t.matrix.elements[13], camera.position.z - t.z), here = (ctx.year ?? 9999) >= (t.since ?? 0) && (!t.summer || pitched(date));
-      const want = !here || finer < LEAST ? null : finer >= FINE ? (d < REACH * finer ? 'full' : null) : d < ((t.size && t.dye === undefined && t.name !== 'tentbell') || t.tint !== undefined ? BY : MIDDLE) * finer ? 'mid' : null;
+      const d = Math.hypot(camera.position.x - t.x, camera.position.y - t.matrix.elements[13], camera.position.z - t.z), here = (ctx.year ?? 9999) >= (t.since ?? 0);
+      const want = !here || finer < LEAST ? null : finer >= FINE ? (d < REACH * finer ? 'full' : null) : d < ((t.size && t.dye === undefined) || t.tint !== undefined ? BY : MIDDLE) * finer ? 'mid' : null;
       if (want && !t[want]) waits.push(t.asked[want] ??= load(want === 'full' ? t.name : `${t.name}-mid`).then((s) => { t[want] = place(s, t.matrix, t); t[want].visible = false; }, (e) => { console.warn(`${t.name}: the ${want} model did not load`, e); }));
       const show = want && t[want] ? want : null;
       for (const k of ['mid', 'full']) if (t[k]) t[k].visible = k === show;
-      t.lite.visible = here && d < (t.size && t.dye === undefined && t.name !== 'tentbell' ? SMALL : SEEN) && !show;
+      t.lite.visible = here && d < (t.size && t.dye === undefined ? SMALL : SEEN) && !show;
     }
     return waits;
   };
   const stands = things.map((t) => ({ ...stand(t.matrix, t.box), grown: t.grown }));
   const lights = PLACES.filter((p) => p.lit).flatMap((p) => [0, 1, 2, 3].flatMap((i) => { const a = p.turn + i * Math.PI / 2, c = Math.cos(a), s = Math.sin(a); return [p.x + c * 0.5, p.y + 1.3, p.z + s * 0.5, c, s, 0.6, 1.5, 0, 1.3]; })); // as windows.js has them
-  return { group, stands, lights, update, settle: async (camera) => { await Promise.all(update(camera)); update(camera); } };
+  return { group, stands, lights, update, load, place, settle: async (camera) => { await Promise.all(update(camera)); update(camera); } };
 }

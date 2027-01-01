@@ -6,8 +6,8 @@ import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { FILES, bytesOf, changed, difference, rowsOf } from './own.mjs';
 
-const root = fileURLToPath(new URL('../../', import.meta.url)), BASE = 'tools/scenery/base/', REST = 'src/scenery/made/rests.gen.js', SETTINGS = 'docs/kit/settings.md';
-const BUILT = [...FILES, 'cover.png', 'ground.webp'].map((n) => `public/scenery/${n}`).concat('src/scenery/made/own.gen.js', `${BASE}ground.sum`, REST, SETTINGS);
+const root = fileURLToPath(new URL('../../', import.meta.url)), BASE = 'tools/scenery/base/', REST = 'src/scenery/made/rests.gen.js', CAMPS = 'src/scenery/made/camps.gen.js', SETTINGS = 'docs/kit/settings.md';
+const BUILT = [...FILES, 'cover.png', 'ground.webp'].map((n) => `public/scenery/${n}`).concat('src/scenery/made/own.gen.js', `${BASE}ground.sum`, REST, CAMPS, SETTINGS);
 // Lists where a line of theirs and a line of yours at the same spot are simply both wanted. Code is not among them: that is for whoever wrote it to read. Only the kit's families are (src/scenery/kit/),
 // where two houses each add a part at the end; two parts of one name there fail in test/kit.test.js, and their import lines take every name of either side.
 const KEEP = (f) => /^docs\/.*\.md$/.test(f) || /^src\/scenery\/kit\/\w+\.js$/.test(f) || ['tools/scenery/lettering.py', 'src/scenery/made/letters.gen.js'].includes(f);
