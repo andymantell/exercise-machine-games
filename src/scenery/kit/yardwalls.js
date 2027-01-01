@@ -663,3 +663,22 @@ export function splitPost(m, f, u, o, y, high, { wide = 0.18, hex = 0x6b6755, se
   if (m.level < 0.5) return; const n = m.level > 2 ? 9 : 4, c = (k) => chance(seed * 3.3 + k * 1.91), P = (i, t) => { const a = ((i % n) / n) * 6.2832, r = (wide / 2) * (0.86 + 0.34 * c(i % n)) * (1.06 - 0.1 * t), h = t ? high + 0.06 * Math.cos(a + seed) - 0.05 * c((i % n) + 20) : -0.4; return [u + Math.cos(a) * r, o + Math.sin(a) * r, y + h]; };
   for (let i = 0; i < n; i++) { const a = ((i + 0.5) / n) * 6.2832, w = timber(f, hex, 'y', i * 1.3); m.flat(f, [P(i, 0), P(i + 1, 0), P(i + 1, 1), P(i, 1)], [Math.cos(a), Math.sin(a), 0], { ...w, color: w.color.map((v) => v * (0.85 + 0.3 * c(i + 40))) }); m.flat(f, [P(i, 1), P(i + 1, 1), [u, o, y + high - 0.01]], [0, 0, 1], { ...w, color: w.color.map((v) => v * 1.1) }); }
 }
+
+const BARKED = [0xa09a8d, 0x918a7d, 0xaca699].map((c) => of('boards', c));
+// A garden arch of rough round poles with the bark off: pairs of posts, a rail along each side with a brace up to it from every post, short poles laid across the top (Higher Trenoweth, P335, P1170). line: the front posts' places along u; o0, o1: its back and front rows; foot: the ground; top: the rails; r: how thick the posts are.
+export function poleArch(m, f, { line, o0, o1, foot, top, r = 0.05, across = 7, seed = 1 }) {
+  if (m.level < 1) return; const n = m.level > 2 ? 8 : 4, look = (i) => BARKED[Math.floor(chance(seed + i * 2.3) * 3)], bar = (a, b, k, i) => m.mesh.bar(f.at(...a), f.at(...b), k, look(i), n), [a, b] = [line[0], line.at(-1)], rows = o0 === o1 ? [o0] : [o0, o1];
+  rows.forEach((o, j) => { line.forEach((u, i) => { bar([u, o, foot - 0.3], [u + 0.03 * (chance(seed + i) - 0.5), o, top], r, i + j * 5); if (m.level > 1) for (const s of [-1, 1]) { const v = u + s * 0.42; if (v > a - 0.01 && v < b + 0.01) bar([u, o, top - 0.5], [v, o, top - 0.02], r * 0.62, i + s + 9); } }); bar([a - 0.16, o, top + r * 0.6], [b + 0.16, o, top + r * 0.9], r * 0.95, j + 20); });
+  if (m.level > 1 && rows.length > 1) for (let i = 0; i < across; i++) { const u = a + ((b - a) * i) / (across - 1); bar([u, o0 - 0.15, top + r * 2.1], [u + 0.04 * (chance(seed + i * 3) - 0.5), o1 + 0.15, top + r * 2.2], r * 0.6, i + 30); }
+}
+
+// A painted rail round a terrace: square posts, a hand rail, a thin bar a little under it and a board at the foot, and between each two posts a V of thin braces from the bar down to the middle of the board (Porth Hellick House, P594). line: the corners as [u, o]; y: the floor; posts: at most so far apart; from: how high over the floor the board lies.
+export function veeRail(m, f, line, y, { high = 0.85, posts = 2, post = 0.1, paint = gloss(0x2f5a80), from = 0.06 } = {}) {
+  if (m.level < 2) paint = { ...paint, whole: true };
+  for (let i = 1; i < line.length; i++) {
+    const [g, L] = stretch(f, line[i - 1], line[i]), n = Math.max(1, Math.round(L / posts)), d = L / n, top = y + high, bar = y + high * 0.76;
+    if (m.level < 1) { m.box(g, 0, L, -0.03, 0.03, y + high * 0.45, top, paint, { back: true }); continue; }
+    m.box(g, 0, L, -0.045, 0.045, top - 0.05, top, paint, { back: true, under: true }); m.box(g, 0, L, -0.03, 0.03, y + from, y + from + 0.08, paint, { back: true, under: true }); for (let j = i > 1 ? 1 : 0; j <= n; j++) m.box(g, j * d - post / 2, j * d + post / 2, -post / 2, post / 2, y - 0.05, top + 0.04, paint, { back: true });
+    if (m.level < 2) continue; m.box(g, 0, L, -0.015, 0.015, bar - 0.03, bar, paint, { back: true, under: true }); for (let j = 0; j < n; j++) for (const [a, b] of [[j * d + post / 2, (j + 0.5) * d], [(j + 1) * d - post / 2, (j + 0.5) * d]]) m.mesh.bar(g.at(a, 0, bar - 0.06), g.at(b, 0, y + from + 0.08), 0.02, paint, m.level > 2 ? 6 : 4);
+  }
+}

@@ -20,6 +20,8 @@ from shapely.ops import unary_union
 
 # name: text, package, weight, stretch across, extra space between letters, extra between words (shares of a capital), what is added to every stroke
 SIGNS = {
+    "trenoweth higher": ("HIGHER", "tinos", 700, 0.95, 0.06, 0, 0.0),  # pale gold on the black plate by the door of Higher Trenoweth (P335), as is the next
+    "trenoweth trenoweth": ("TRENOWETH", "tinos", 700, 0.95, 0.06, 0, 0.0),
     "ios i": ("I", "tinos", 700, 1.0, 0, 0, 0.0),  # thick grey letters stood on the slab over a shop's door, and painted on its board (P1134, P1124), as are the next two
     "ios o": ("O", "tinos", 700, 1.0, 0, 0, 0.0),
     "ios s": ("S", "tinos", 700, 1.0, 0, 0, 0.0),

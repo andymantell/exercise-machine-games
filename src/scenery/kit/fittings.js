@@ -620,3 +620,13 @@ export function plantTrough(m, f, { u0, u1, o = 0.02, deep = 0.26, y0, y1, look 
   m.flat(f, [V.d, V.c, V.C, V.D], [0, 1, -0.1], look); m.flat(f, [V.a, V.d, V.D, V.A], [-1, 0, 0], look); m.flat(f, [V.b, V.c, V.C, V.B], [1, 0, 0], look); m.flat(f, [[u0, o, t], [u1, o, t], [u1, p, t], [u0, p, t]], [0, 0, 1], of('concrete', 0x3a3029));
   for (const [a, b, c, d] of [[u0 - rim, u1 + rim, p - 0.015, p + rim], [u0 - rim, u0 + 0.02, o, p], [u1 - 0.02, u1 + rim, o, p]]) m.box(f, a, b, c, d, y1 - 0.05, y1 + 0.008, look, { under: true, back: true });
 }
+
+const PLATE = gloss(0x14181d, 'black'), GILT = of('render', 0xbfb391);
+// A cast name plate whose top rises in a shallow bow to a small shield with bars across it, in a thin raised rim (Higher Trenoweth, P335). u, y: the middle of its foot; wide, high: its own, the shield not counted; lines: [name, height of its foot over the plate's, how wide, how high its capitals].
+export function crestedPlate(m, f, u, y, lines, { o = 0, wide = 0.8, high = 0.36, rise = 0.11, deep = 0.03, look = PLATE, letters = GILT } = {}) {
+  if (m.level < 2) return; const n = m.level > 2 ? 14 : 6, rim = (g) => [[u - wide / 2 + g, y + g], [u + wide / 2 - g, y + g], ...Array.from({ length: n + 1 }, (_, i) => { const k = 1 - (2 * i) / n; return [u + k * (wide / 2 - g), y + high - rise * k * k - g]; })], A = rim(0), B = rim(0.018), put = (R, d) => R.map(([a, b]) => [a, o + d, b]), dim = { ...look, color: look.color.map((v) => v * 1.5) };
+  m.flat(f, put(B, deep - 0.006), [0, 1, 0], look); const P = put(A, deep), Q = put(B, deep), W = put(A, 0); for (let i = 0; i < A.length; i++) { const j = (i + 1) % A.length; m.flat(f, [P[i], P[j], Q[j], Q[i]], [0, 1, 0], dim); m.flat(f, [W[i], W[j], P[j], P[i]], [A[j][1] - A[i][1], 0, A[i][0] - A[j][0]], look); }
+  const h = high * 0.5, w = h * 0.84, c = y + high - h * 0.36, shield = [[-0.5, 0.5], [-0.5, 0], [-0.3, -0.34], [0, -0.5], [0.3, -0.34], [0.5, 0], [0.5, 0.5]], ring = (k, d) => shield.map(([a, b]) => [u + a * w * k, o + d, c + b * h * k]), S = ring(1, deep + 0.022), T = ring(1, 0); m.flat(f, S, [0, 1, 0], dim); m.flat(f, ring(0.84, deep + 0.023), [0, 1, 0], look); for (let i = 0; i < S.length; i++) { const j = (i + 1) % S.length; m.flat(f, [T[i], T[j], S[j], S[i]], [S[i][2] - S[j][2], 0, S[j][0] - S[i][0]], look); }
+  if (m.level > 2) for (const k of [0.28, 0.1, -0.08]) m.box(f, u - w * 0.34, u + w * 0.34, o + deep + 0.02, o + deep + 0.027, c + h * k, c + h * (k + 0.07), letters, { under: true });
+  for (const [name, at, across, tall] of lines) lettering(m, f, name, { mid: u, o: o + deep + 0.001, y: y + at, high: tall, wide: across, look: letters });
+}
