@@ -1003,14 +1003,15 @@ export function sweptRoof(m, f, { line, o0, o1, over = [0.06, 0.06], slates = SW
 }
 
 // A wide dormer whose roof falls gently from the big roof's own ridge (the blue house above Porthcressa, P1121, P447): f looks out of it, its front at o from u0 to u1. ridge: [o, y]; eave: [o, y] of the slope it stands on; rise: how steeply its roof falls;
-// holes: its windows; side: [left, right], the windows of its two cheeks, in o; over: how far its roof stands out; high: its edge boards.
-export function pitchDormer(m, f, { u0, u1, o, ridge: [mid, top], eave: [e, ye], rise = 0.35, holes = [], side: cheek = [[], []], look = UPVC, edge = UPVC, cover = DORMER_LID, over = 0.16, high = 0.17 }) {
+// holes: its windows; side: [left, right], the windows of its two cheeks, in o; over: how far its roof stands out; high: its edge boards; shut: true where it is longer than the ridge of a hipped roof, whose slopes leave its back open at each end.
+export function pitchDormer(m, f, { u0, u1, o, ridge: [mid, top], eave: [e, ye], rise = 0.35, holes = [], side: cheek = [[], []], look = UPVC, edge = UPVC, cover = DORMER_LID, over = 0.16, high = 0.17, shut = false }) {
   const fall = (top - ye) / Math.abs(e - mid), w = Math.sign(o - mid), slope = (v) => top - fall * Math.abs(v - mid), lid = (v) => top + 0.05 - rise * Math.abs(v - mid), p = o + w * over, foot = slope(o) - 0.15;
   m.wall(f, { u0, u1, o, y0: foot, top: [[u0, lid(o) - high], [u1, lid(o) - high]], look, holes });
   [[u0, -1], [u1, 1]].forEach(([u, way], i) => { const { g, s } = outward(f, u, way), [a, b] = [s * mid, s * o].sort((q, r) => q - r), line = [a, b].map((q) => [q, lid(q * s) - 0.04]); m.wall(g, { u0: a, u1: b, y0: foot, top: line, look, holes: (cheek[i] ?? []).map((h) => ({ ...h, u0: Math.min(s * h.u0, s * h.u1), u1: Math.max(s * h.u0, s * h.u1) })) });
     const v = u + way * over; m.flat(f, [[v, mid, lid(mid) - high], [v, p, lid(p) - high], [v, p, lid(p)], [v, mid, lid(mid)]], [way, 0, 0], { ...edge, whole: true }); m.flat(f, [[u, mid, lid(mid) - high], [u, p, lid(p) - high], [v, p, lid(p) - high], [v, mid, lid(mid) - high]], [0, 0, -1], edge); });
   const a = u0 - over, b = u1 + over; m.flat(f, [[a, mid, lid(mid)], [b, mid, lid(mid)], [b, p, lid(p)], [a, p, lid(p)]], [0, w * rise, 1], { ...cover, whole: true }); m.box(f, a, b, Math.min(p, p - w * 0.04), Math.max(p, p - w * 0.04), lid(p) - high, lid(p) + 0.02, { ...edge, whole: true }, { under: true, back: true });
   m.flat(f, [[a, o, lid(o) - high], [b, o, lid(o) - high], [b, p, lid(p) - high], [a, p, lid(p) - high]], [0, 0, -1], edge);
+  if (shut) { const g = f.back(0, 0), y = lid(mid); m.wall(g, { u0: -u1, u1: -u0, o: -mid, y0: foot, top: [[-u1, y - high], [-u0, y - high]], look }); m.flat(g, [[-b, -mid, y - high], [-a, -mid, y - high], [-a, -mid, y], [-b, -mid, y]], [0, 1, 0], { ...look, whole: true }); }
 }
 
 const HOOPED_BLUE = gloss(0x3f6a96, 'blue');
