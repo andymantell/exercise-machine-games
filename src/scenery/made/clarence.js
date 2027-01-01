@@ -5,11 +5,12 @@
 // u runs along the front from its left end, seen from the road, o out from it to the road; heights are above mean sea level.
 import gardens from './gardens.gen.js';
 import { plant } from '../garden.js';
-import { PAINTS, block, chance } from '../kit.js';
+import { block, chance } from '../kit.js';
 import { LAYER } from '../textures.js';
 import { Frame, lin } from '../parts.js';
+import { built as by, gloss, mix, paint } from '../kit/basics.js';
 
-const F = new Frame(508.3, -523.4, -0.97855, 0.20601), paint = (hex, layer = LAYER.render) => ({ layer, color: lin(hex) }), gloss = (hex, as = 'white') => ({ ...PAINTS[as], color: lin(hex) }), mix = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t));
+const F = new Frame(508.3, -523.4, -0.97855, 0.20601);
 const WALL = paint(0xf3f4f3), WHITE = gloss(0xf2f3f1), GREEN = gloss(0x1f3a30, 'green'), BROWN = gloss(0x4a2a1c, 'brown'), BLACK = gloss(0x1b1c1e, 'black'), CEMENT = paint(0x77746b, LAYER.concrete), WORN = paint(0xe2e0d8), RED = paint(0x6e2f27, LAYER.concrete), BUFF = paint(0xb9ab92, LAYER.concrete), FELT = paint(0x77787a, LAYER.concrete), SILL = gloss(0xe7e8e4), DARK = paint(0x54504a, LAYER.slate), EARTH = paint(0x4b4033, LAYER.concrete), PAVED = paint(0xa39e93, LAYER.concrete), BARK = paint(0x8a7c68, LAYER.boards);
 const GLASS = { layer: LAYER.render, color: lin(0xffffff), open: 7 };
 const FOOT = 4.3, YARD = 4.98, W = -0.11, L = 0, R = 11.58, MID = -3.0, TOP = 11.6, EAVE = 9.47, FALL = (TOP - EAVE) / (W - MID), BACK = -9.55, LOW = 7.7, REAR = (TOP - LOW) / (MID - BACK), STEP = 6.5, UP = -6.5, behind = (o) => TOP - (MID - o) * REAR;
@@ -111,5 +112,4 @@ function clarence(m) {
   const heads = [[6.35, 3.3, 9.02, 0.62], [7.57, 3.5, 9.92, 0.85], [8.55, 3.5, 9.5, 1.35], [7.9, 3.55, 8.13, 0.7], [9.5, 2.5, 8.12, 1.15]]; plant(m.mesh, (fine ? heads : heads.filter((h) => h[3] > 1)).map(([u, o, y, s], i) => { const [x, , z] = f.at(u, o, 0); return ['crown', x, z, y, s, i * 1.7]; }), m.level, true);
 }
 
-const by = (build) => (mesh, level, b, Maker) => build(new Maker(mesh, level));
 export const CLARENCE = { 232912386: by((m) => { clarence(m); if (m.level > 1 && gardens.clarence) plant(m.mesh, gardens.clarence, m.level); }) };

@@ -3,8 +3,9 @@
 // front; no close photograph shows that, so it stands here as it did in 2011. The sides to the west yard are judged. Heights are above mean sea level.
 import { LOOK, lin } from '../parts.js';
 import { LAYER } from '../textures.js';
-import { lettering } from './lettering.js';
-import { drain, side } from './westfront.js';
+import { between as side } from '../kit/basics.js';
+import { downpipe as drain } from '../kit/fittings.js';
+import { lettering } from '../kit/lettering.js';
 
 const paint = (hex) => ({ layer: LAYER.render, color: lin(hex) });
 const CREAM = { layer: LAYER.render, color: lin(0xe8dac6) }, WHITE = paint(0xe9e6de), HUNG = { layer: LAYER.slate, color: lin(0xb0a797) }, OLD = { layer: LAYER.slate, color: lin(0x77726b) }, NEW = { layer: LAYER.slate, color: lin(0x6d7074) }, PALE = { layer: LAYER.slate, color: lin(0x84918f) };

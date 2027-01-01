@@ -2,15 +2,15 @@
 // Read from P1446 (the front over the lawn, solved with the laser survey), P1447 (the glasshouse), P54, P337 and P367 (roofs, the south-east gable and the back from the air).
 // House and sheds stand in F: u along the front from its west corner, o out from the front wall. S is the row of sheds, seen from the yard; G the glasshouse, seen from its door. Heights are metres over mean sea.
 // The porch in the yard looks out from the corner where the survey has a low roof; its place there, the front door and the feet of the ground floor windows (the shrubs hide them), the lean-to at the north-west, the backs' small windows, the sheds' far sides, the fence, all rooms: judged.
-import { PAINTS, block, chance, corrugated, glazing, pipe, shiplap, tub } from '../kit.js';
-import { Frame, Maker, lin } from '../parts.js';
+import { block, chance, corrugated, glazing, pipe, shiplap, tub } from '../kit.js';
+import { Frame, lin } from '../parts.js';
 import { LAYER } from '../textures.js';
 import { plant } from '../garden.js';
 import { boulderWall } from '../drywall.js';
 import own from './own.gen.js';
 import { granite, oldBoards } from '../recipes.js';
+import { built as make, gloss, of, sheet as plain } from '../kit/basics.js';
 
-const of = (layer, hex) => ({ layer: LAYER[layer], color: lin(hex) }), gloss = (hex, like = 'white') => ({ ...PAINTS[like], color: lin(hex) });
 const F = new Frame(2907.311, -5512.86, 0.7191, 0.6949), S = new Frame(2932.9, -5523.3, -16.5, 17.7), G = new Frame(2926.4, -5521.8, 2.2, -4);
 const BLUE = gloss(0x3f86bd), WHITE = gloss(0xf0efe9), LEAD = of('render', 0xa3a6a6), BLACK = gloss(0x222325, 'black'), LIME = of('render', 0xe6e6e0), CAST = of('concrete', 0x6d6358), SILL = of('concrete', 0x85796c), SLATE = { layer: LAYER.slate, color: lin(0x4d4b57) }, OLDSLATE = { layer: LAYER.slate, color: lin(0x5f6064) }, RIDGE = of('concrete', 0x4f4c50);
 const STONE = { tones: [0x74675c, 0x695d53, 0x82746a, 0x5f554c, 0x7a6b5b, 0x8a7d70].map(lin), look: of('squared', 0x786b60), mortar: of('concrete', 0x4f463d), high: [0.2, 0.29], long: [0.26, 0.7], joint: 0.013, rag: 0.022, vary: 0.24, swell: 0.02, split: 0.2 };
@@ -23,7 +23,7 @@ function side(m, f, u, way, line, make, holes = [], foot = FOOT) {
   const g = f.across(u, 0, way), s = -way, top = line.map(([o, y]) => [s * o, y]).sort((p, q) => p[0] - q[0]);
   make(g, { u0: top[0][0], u1: top.at(-1)[0], y0: foot, top, holes: holes.map((h) => ({ ...h, u0: Math.min(s * h.u0, s * h.u1), u1: Math.max(s * h.u0, s * h.u1) })) });
 }
-const plain = (m, look) => (g, w) => m.wall(g, { ...w, look }), stone = (m, seed) => (g, w) => granite(m, g, w, 'coursed', { ...RUBBLE, seed });
+const stone = (m, seed) => (g, w) => granite(m, g, w, 'coursed', { ...RUBBLE, seed });
 const box = (m, f, ...q) => (m.level > 2 ? block(m, f, ...q, { c: 0.008, back: true }) : m.box(f, ...q, { under: true, back: true }));
 
 function house(m) {
@@ -151,13 +151,13 @@ function palm(m) {
   m.mesh.bar(f.at(12.9, 2.9, 31.4), f.at(12.95, 2.9, 37.0), 0.11, bark, k); set(m, f, m.level > 1 ? [['darkcrown', 12.95, 2.9, 37.25, 2.3], ['crown', 12.95, 2.95, 37.0, 1.9, 2], ['saltcrown', 13.2, 2.95, 36.1, 1.9, 1], ['shadecrown', 13.05, 2.9, 35.6, 1.5, 3], ['saltcrown', 13.0, 2.9, 35.2, 1.3, 4]] : [['darkcrown', 12.95, 2.9, 37.1, 2.6]]);
 }
 // Osteospermums (P1446): bright narrow leaves, and on long stalks daisies half shut, white inside and rose behind.
-function osteospermums(m, u, o, y, size, seed) {
-  const near = m.level > 2, wide = near ? 1 : 1.8, leaf = [0x5a8a34, 0x4a7a2e, 0x6d9c40, 0x3f6a2a].map((h) => of('render', h)), inner = [0xf3eef2, 0xe7cfe2, 0xf0e6ee, 0xd3a5cc].map((h) => of('render', h)), behind = [0xb67aa8, 0xc592b6, 0x9c5f92, 0xb58a86].map((h) => of('render', h)), stem = of('render', 0x55702f), R = size * 0.6, r = (k) => chance(seed + k * 1.31), up = (h) => y + h;
-  for (let i = 0, n = Math.round((near ? 230 : 90) * size * size); i < n; i++) { const a = i * 2.39996, q = R * Math.sqrt((i + 0.5) / n), t = a + (r(i) - 0.5) * 3, l = 0.13 + 0.13 * r(i + 7), h = 0.05 + 0.24 * r(i + 3) * (1 - 0.5 * (q / R)), p = [u + Math.cos(a) * q, o + Math.sin(a) * q], c = Math.cos(t), s = Math.sin(t), w = 0.016 + 0.01 * r(i + 5), lift = 0.35 + 0.6 * r(i + 9), at = (k, v, d) => F.at(p[0] + c * l * k * (1 - lift * 0.5) - s * w * v, p[1] + s * l * k * (1 - lift * 0.5) + c * w * v, up(h + l * k * lift - d)); m.mesh.blade([at(0, 0, 0), at(0.6, wide, 0), at(1, 0, 0.02), at(0.6, -wide, 0)], [0.2 * c, 1, 0.2 * s], leaf[i % 4], [0.55, 1, 1.15, 1]); }
+export function osteospermums(m, u, o, y, size, seed, f = F, pink = 0.55) {
+  const small = pink < 0.3 ? 0.55 : 1, near = m.level > 2, wide = near ? 1 : 1.8, leaf = [0x5a8a34, 0x4a7a2e, 0x6d9c40, 0x3f6a2a].map((h) => of('render', h)), inner = [0xf3eef2, 0xe7cfe2, 0xf0e6ee, 0xd3a5cc].map((h) => of('render', h)), behind = [0xb67aa8, 0xc592b6, 0x9c5f92, 0xb58a86].map((h) => of('render', h)), stem = of('render', 0x55702f), R = size * 0.6, r = (k) => chance(seed + k * 1.31), up = (h) => y + h;
+  for (let i = 0, n = Math.round(((near ? 230 : 90) * size * size) / small ** 1.6); i < n; i++) { const a = i * 2.39996, q = R * Math.sqrt((i + 0.5) / n), t = a + (r(i) - 0.5) * 3, l = (0.13 + 0.13 * r(i + 7)) * small, h = 0.05 + 0.24 * r(i + 3) * (1 - 0.5 * (q / R)), p = [u + Math.cos(a) * q, o + Math.sin(a) * q], c = Math.cos(t), s = Math.sin(t), w = 0.016 + 0.01 * r(i + 5), lift = 0.35 + 0.6 * r(i + 9), at = (k, v, d) => f.at(p[0] + c * l * k * (1 - lift * 0.5) - s * w * v, p[1] + s * l * k * (1 - lift * 0.5) + c * w * v, up(h + l * k * lift - d)); m.mesh.blade([at(0, 0, 0), at(0.6, wide, 0), at(1, 0, 0.02), at(0.6, -wide, 0)], [0.2 * c, 1, 0.2 * s], leaf[i % 4], [0.55, 1, 1.15, 1]); }
   for (let i = 0, n = Math.round(24 * size * size); i < n; i++) {
-    const a = i * 2.39996 + 1, q = R * Math.sqrt(r(i + 40)) * 1.05, h = 0.32 + 0.2 * r(i + 50), lean = [(r(i + 60) - 0.5) * 0.14, (r(i + 70) - 0.5) * 0.14], b = [u + Math.cos(a) * q, o + Math.sin(a) * q], top = [b[0] + lean[0], b[1] + lean[1]], open = 0.3 + 0.95 * r(i + 80), long = 0.036 + 0.012 * r(i + 90), k = near ? 12 : 6, broad = near ? 0.0068 : 0.013, white = r(i + 95) < 0.45 ? (i % 2) * 2 : 1 + (i % 2) * 2; m.mesh.bar(F.at(b[0], b[1], y), F.at(top[0], top[1], up(h)), 0.0028, stem, 3);
-    for (let j = 0; j < k; j++) { const t = (j / k) * 6.2832, c = Math.cos(t), s = Math.sin(t), out = Math.sin(open), high = Math.cos(open), at = (e, v) => F.at(top[0] + c * long * e * out - s * broad * v, top[1] + s * long * e * out + c * broad * v, up(h) + long * e * high); const quad = [at(0.08, 0.3), at(0.7, 1), at(1.05, 0), at(0.7, -1)]; m.mesh.blade(quad, [-c * high, out, -s * high], inner[white], [0.7, 1, 1, 1]); m.mesh.blade(quad.map((p) => [p[0], p[1] - 0.0015, p[2]]).reverse(), [c, 0.2, s], behind[(i + j) % 4], [0.7, 1, 1, 1]); }
-    m.mesh.bar(F.at(top[0], top[1], up(h) - 0.004), F.at(top[0], top[1], up(h) + 0.007), 0.007, of('render', 0x4d3550), 6);
+    const a = i * 2.39996 + 1, q = R * Math.sqrt(r(i + 40)) * 1.05, h = 0.32 + 0.2 * r(i + 50), lean = [(r(i + 60) - 0.5) * 0.14, (r(i + 70) - 0.5) * 0.14], b = [u + Math.cos(a) * q, o + Math.sin(a) * q], top = [b[0] + lean[0], b[1] + lean[1]], open = (0.3 + 0.95 * r(i + 80)) * (pink < 0.3 ? 0.5 : 1) + (pink < 0.3 ? 0.75 : 0), long = 0.036 + 0.012 * r(i + 90), k = near ? 12 : 6, broad = near ? 0.0068 : 0.013, white = r(i + 95) > pink ? (i % 2) * 2 : 1 + (i % 2) * 2; m.mesh.bar(f.at(b[0], b[1], y), f.at(top[0], top[1], up(h)), 0.0028, stem, 3);
+    for (let j = 0; j < k; j++) { const t = (j / k) * 6.2832, c = Math.cos(t), s = Math.sin(t), out = Math.sin(open), high = Math.cos(open), at = (e, v) => f.at(top[0] + c * long * e * out - s * broad * v, top[1] + s * long * e * out + c * broad * v, up(h) + long * e * high); const quad = [at(0.08, 0.3), at(0.7, 1), at(1.05, 0), at(0.7, -1)]; m.mesh.blade(quad, [-c * high, out, -s * high], inner[white], [0.7, 1, 1, 1]); m.mesh.blade(quad.map((p) => [p[0], p[1] - 0.0015, p[2]]).reverse(), [c, 0.2, s], behind[(i + j) % 4], [0.7, 1, 1, 1]); }
+    m.mesh.bar(f.at(top[0], top[1], up(h) - 0.004), f.at(top[0], top[1], up(h) + 0.007), 0.007, of('render', 0x4d3550), 6);
   }
 }
 // Tree aeoniums in flower (P1446): red-stalked rosettes of thick leaves, each head a tall cone of small yellow stars.
@@ -188,5 +188,4 @@ function garden(m) {
   const rows = own.gardens.polreath; if (m.level > 1) plant(m.mesh, rows, m.level); else for (const [kind, x, z, y, size, , up = 0] of rows) if (size > 2.15 && ['bush', 'leafy', 'laurel', 'olearia'].includes(kind)) lump(m, [x, y + up, z], size * 0.58, size * 0.74, kind === 'leafy' ? 0x4f6e34 : 0x3c5029);
   palm(m);
 }
-const make = (...parts) => (mesh, level, b, M = Maker) => { const m = new M(mesh, level); for (const p of parts) p(m); };
 export const POLREATH = { 233563872: make(house, leans, sheds, wing, garden, bank), 233563879: make(glasshouse, terrace) };

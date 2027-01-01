@@ -2,14 +2,31 @@
 
 What there is and what it is for. Every setting with what it is when left out: [settings.md](settings.md). Walls of granite, pointing, lichened tiles and old wood that have been tried: [recipes.md](recipes.md). Who has used what: [houses.md](houses.md).
 
+**Parts are in families, one file each, in `src/scenery/kit/`.** Every part with its settings and a line on what it is: the head of [settings.md](settings.md), which is made from the files themselves.
+
+| Family | What is in it |
+|---|---|
+| `basics.js` | `of`, `gloss`, `paint` (colours), frames and openings turned for a side or back wall, `edged` boxes, `built` |
+| `windows.js` | presets for what a wall leaves open, sills, lintels, a bow window, sashes in painted boards |
+| `roofs.js` | slopes of slates or tiles, half hips, ridges, bargeboards, gable copings |
+| `chimneys.js` | shafts, stacks, pots, cowls |
+| `walls.js` | stone, boards of every sort, hung slates, piers, side and back walls, back blocks, wings |
+| `yardwalls.js` | garden walls, dry walls, boulders, pickets |
+| `metal.js`, `ground.js`, `fittings.js` | railings and steps; flags and brick; aerials, lamps, name slates, meters |
+| `furniture.js`, `planting.js` | chairs, tables, parasols, barbecues; the plants of a place |
+| `lettering.js` | the words on signs |
+
+Below are the parts of `kit.js`, which windows, doors, chimneys and gutters go through by themselves at level 3, and a few more.
+
 | Part | Choices |
 |---|---|
-| `window` | any size. `style`: `one`, `tall`, `pair`, `cross`, a number of lights, or `{ split, vent, grid, head }` (`head: [across, up]`: small panes in the light that opens at the top); `make`: `sash` or `casement` (by its shape if not said); `bars: [across, up]`; `paint` (`PAINTS`); `net: true` in the style hangs lace behind the lower sashes, `net: 'full'` behind both; one in six has a light standing ajar (`ajar: false` stops it, a number says which light stands open) |
+| `window` | any size. `style`: `one`, `tall`, `pair`, `cross`, a number of lights, or `{ split, vent, grid, head }` (`head: [across, up]`: small panes in the light that opens at the top); `make`: `sash` or `casement` (by its shape if not said); `bars: [across, up]`; `paint` (`PAINTS`); `net: true` in the style hangs lace behind the lower sashes, `net: 'full'` behind both, `curtains: false` leaves the glass dark and bare; one in six has a light standing ajar (`ajar: false` stops it, a number says which light stands open) |
 | `door` | `farm` (small panes over upright boards), `boards` (`straps: false` for no iron hinges across), `stable`, `panel`, `half`, `glazed`, `twin` (two tall lights over two panels), `slit` (flat, with a small upright `pane: [wide, foot, head]`; `boarded` makes it of upright boards), `garage`; `paint`; two leaves over 1.25 m wide, or `leaves`; `lock`, the side its handle is on; `plain`, one flat panel as plastic doors have; a step |
 | `chimney` | any size and finish; `pots`; `pot`: `roll`, `taper`, `tall`, `short`; `drip` slates; `clay`: a colour of `PAINTS`, or a look, for its pots; `plain`: one block, with no courses standing out round its top |
 | `brickStack` | a stack of brick laid brick by brick close to, its head stepping out, with a row of rolled pots on a `foot` of lead (Spanish Ledge) |
 | `archDoor`, `archHoles` | a door set deep in a round-headed opening, with a fanlight, a plastered band round it and its own reveal; `archHoles` gives the holes to cut in the wall |
 | `hippedDormer` | a small dormer flush with the wall that breaks up through the eaves, wide at its head, under a little hipped roof; with `y0` and `step` just over the slates it stands wholly on the slope (`maryshall.js`, `lowerstrand.js`); `make: 'casement'` for two lights, `lip` for a wider roof |
+| in `kit-gothic.js` | chapel windows (`methodistchurch.js`): `pointedWindow` is a tall pointed one with curved bars in its head, or `leaded`; `pointedStones` its dressed stones and arch, `pointedHoles` the holes to cut, `head` the outline of its arch (for a door too); `roundVent` and `roundHoles` a round louvred opening high in a gable |
 | in `kit-bicycle.js` | `bicycle`: a bicycle or a `tandem`, `low` to step through, with a wire `basket`, to lean on a wall or stand at a kerb (`lowerstrand.js`) |
 | `porch` | `gabled`, `lean` (both closed, with windows and a door to the front or side), `open` (posts), `hood` (brackets); its own wall and cover, `trim` for its boards, `blind` for no side windows, `over` for how far its roof stands out, `surround`; or `glazed: { dwarf, n, sides, rails, side, from, leaf, panes }` for one of glass over a low wall |
 | `glazing` | glass in a painted frame cut to a sloping top, with posts and rails where asked: porches, gables, garden rooms |

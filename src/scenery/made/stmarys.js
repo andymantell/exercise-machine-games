@@ -6,8 +6,8 @@ import { PAINTS, block, chance, gutter, ridge, tub } from '../kit.js';
 import { house } from '../kit-house.js';
 import { LAYER } from '../textures.js';
 import { Frame, LOOK, lin } from '../parts.js';
+import { built as by, mix } from '../kit/basics.js';
 
-const by = (build) => (mesh, level, b, Maker) => build(new Maker(mesh, level));
 // The front wall's line, from its left end to its right as seen from outside, and a house standing behind it.
 const front = (p, q) => { const f = new Frame(p[0], p[1], q[0] - p[0], q[1] - p[1]); return { f, stand: (u, l, w, more) => { const [x, , z] = f.at(u + l / 2, -w / 2, 0); return { at: [x, z], along: f.t, l, w, ...more }; } }; };
 
@@ -99,7 +99,7 @@ function sylina(m) {
 // Pednbean (P1533 from its front garden, one camera solved with the house and the survey together: every line within 2 pixels or so): a white rendered house under blue-grey slates,
 // two rooms' windows, an open porch with solid sides and a boarded gable, and a stack just over it whose rust has run down the slates. The palm hides everything right of the porch,
 // so the window there is judged; the back, its wide dormer, the flat roof behind and the flat-roofed wing to the north are the survey's, their openings judged. u runs north along the front.
-const P = new Frame(1257.7, -2341.8, -0.0938, -0.9956), mix = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t));
+const P = new Frame(1257.7, -2341.8, -0.0938, -0.9956);
 const CHALK = { layer: LAYER.render, color: lin(0xf3f3f1) }, STEEL = { layer: LAYER.slate, color: lin(0x777b84) }, TILE = { layer: LAYER.concrete, color: lin(0x3a3b3f) }, FELT = { layer: LAYER.concrete, color: lin(0x77787a) }, SAGE = { ...PAINTS.sage, color: lin(0x6f8780) }, OXBLOOD = { layer: LAYER.boards, color: lin(0x44261f) }, FLAG = [0xb9ab9a, 0xc4b5a2, 0xaea294].map((c) => ({ layer: LAYER.concrete, color: lin(c) })), GLAZE = { green: { ...PAINTS.white, color: lin(0x1f5444) }, blue: { ...PAINTS.white, color: lin(0x23357c) }, night: { ...PAINTS.white, color: lin(0x1b2436) }, clay: { ...PAINTS.white, color: lin(0x5a3a30) } };
 function pednbean(m) {
   const f = P, L = 11.1, base = 41.7, ground = 41.52, foot = 41.0, wall = -0.05, eave = 44.47, top = 47.26, mid = -4.1, half = mid * -1 + wall, fall = (top - eave) / half, fine = m.level > 1, y = (h) => h - base;
@@ -223,23 +223,6 @@ function anchorCottage(m) {
   chair(1.02, 6.0, 0.05); chair(2.33, 6.35, -1.1);
 }
 
-// The low range beside Anchor Cottage (P1359 shows its slope over the yard: mossy slates, two roof windows, a white gutter and wall). Its ridge, far side and length are the survey's; the
-// windows of its lane gable and of its far side are judged. Its outline on the map stands 1.3 m into the yard, where the photograph has none of it. u runs towards the house's back.
-const MOSSY = { layer: LAYER.slate, color: lin(0x77705f) };
-function anchorRange(m) {
-  const f = Q.across(0.3, 0, 1), a = -9.3, b = 2.1, mid = -5.2, D = 7.18, foot = 3.8, top = 10.27, lo = 7.15, hi = 9.06, sash = (u0, u1, y0, y1) => ({ u0, u1, y0, y1, style: 'cross', make: 'sash', paint: UPVC, ajar: false }), moss = ([x, y, z]) => mix(MOSSY.color, lin(0x8c7f3c), Math.max(0, 1 - (y - 7.1) / 2.2) * Math.max(0, chance(Math.round(x * 2.2) * 1.7 + Math.round(z * 1.6) * 3.1) - 0.45) * 1.3);
-  const back = f.back(0, 0), gable = [[-D, hi], [mid, top - 0.05], [0, lo]];
-  m.wall(f, { u0: a, u1: b, y0: foot, top: [[a, lo], [b, lo]], look: COLD });
-  m.wall(back, { u0: -b, u1: -a, o: D, y0: foot, top: [[-b, hi], [-a, hi]], look: COLD, holes: [sash(0.6, 1.45, 7.2, 8.4), sash(4.0, 4.85, 7.2, 8.4), sash(7.2, 8.05, 7.2, 8.4), sash(0.6, 1.45, 4.95, 6.2), sash(7.2, 8.05, 4.95, 6.2), { u0: 4.0, u1: 4.9, y0: 4.4, y1: 6.45, style: 'door', leaf: 'panel', paint: PAINTS.black, deep: 0.12 }] });
-  for (const [u, s, holes] of [[a, -1, [sash(2.4, 3.2, 6.3, 7.3), sash(4.9, 5.7, 6.9, 8.1)]], [b, 1, []]]) { // its two gables, as seen from outside each
-    const g = f.across(u, 0, s), w = Math.sign((g.at(1, 0, 0)[0] - g.at(0, 0, 0)[0]) * f.n[0] + (g.at(1, 0, 0)[2] - g.at(0, 0, 0)[2]) * f.n[1]), line = gable.map(([o, y]) => [o * w, y]); m.wall(g, { u0: Math.min(0, -D * w), u1: Math.max(0, -D * w), y0: foot, top: w > 0 ? line : line.reverse(), look: COLD, holes: holes.map((h) => (w > 0 ? { ...h, u0: -h.u1, u1: -h.u0 } : h)) });
-  }
-  m.roof(f, { u0: a - 0.1, u1: b, mid, ridge: top, front: [0, lo], back: [-D, hi], cover: { ...MOSSY, stain: moss }, eaves: 0.12, spout: UPVC, tiles: { layer: LAYER.concrete, color: lin(0x7d7360) } });
-  m.chimney(f, { u: a + 0.45, o: mid, w: 0.6, l: 0.8, y0: 9.9, y1: 11.1, look: COLD, cope: CEMENT, pots: 1, drip: false });
-  if (m.level > 0) { m.skylight(f, { u0: -5.75, u1: -4.85, mid, ridge: top + 0.02, o: 0, y: lo + 0.02, from: 0.6, to: 0.82 }); m.skylight(f, { u0: -4.2, u1: -3.65, mid, ridge: top + 0.02, o: 0, y: lo + 0.02, from: 0.58, to: 0.74 }); }
-  if (m.level > 1) m.pipe(f, -7.35, 0, 5.5, lo - 0.1, UPVC);
-}
-
-export const ST_MARYS = { 992434149: by(anchorRange), 233006490: by(anchorCottage), 233411961: by((m) => { pednbean(m); if (m.level > 0 && gardens.pednbean) plant(m.mesh, m.level > 1 ? gardens.pednbean : gardens.pednbean.filter(([, , , , size]) => size > 0.9), m.level); }),
+export const ST_MARYS = { 233006490: by(anchorCottage), 233411961: by((m) => { pednbean(m); if (m.level > 0 && gardens.pednbean) plant(m.mesh, m.level > 1 ? gardens.pednbean : gardens.pednbean.filter(([, , , , size]) => size > 0.9), m.level); }),
   233004421: by((m) => { tamarisk(m); plant(m.mesh, gardens.tamarisk, m.level); }),
   233411966: by((m) => { sylina(m); if (m.level > 0) clippedHedge(m.mesh, [[3.5, 3.0, 45.95], [6.2, 5.9, 45.95], [9.0, 8.8, 45.95], [11.6, 11.4, 45.85]].map(([u, o, y]) => { const [x, , z] = Y.at(u, o, 0); return [x, z, y]; }), { high: 1.7, wide: 1.2, tint: [0x5d7a2e, 0x4d6a28, 0x6e8a38, 0x415a22] }, m.level); if (gardens.sylina) plant(m.mesh, m.level > 1 ? gardens.sylina : gardens.sylina.filter(([kind, , , , size]) => size > 0.8 && kind !== 'tuft'), m.level); }) };

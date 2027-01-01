@@ -2,17 +2,20 @@
 // Read from P1240 (the house from the air), P1241, P1289 and P1270 (the Sail Loft), P1269 and P1307 (the mill and its terrace), P1252, P1278 and P1292 (all of it from the east), solved together with the laser survey.
 // A frame for each: u along the front from its left end, o out from it, metres over mean sea. The survey's ground stands a hand higher than the photographs' own: UP lifts every height read from them.
 // Judged: the walls round the yard behind the house, the house's back, the west sides of the barn and the low buildings, the shed's far end. The scaffolding on the mill in P1278 is left out.
-import { brickStack, gutter, pipe, shiplap, timber } from '../kit.js';
+import { brickStack, gutter, pipe, timber } from '../kit.js';
 import { Frame } from '../parts.js';
-import { granite, lichen, slated } from '../recipes.js';
-import { gloss, hexes, of, side } from './seagarden.js';
-import { halfHip } from './parade.js';
-import { lettering } from './lettering.js';
+import { granite, lichen } from '../recipes.js';
 import { aroundFarm, aroundMill, aroundLoft } from './abbeyfarmgarden.js';
+import { bargeLine as barge, crest, halfHip, slateSlope as slope } from '../kit/roofs.js';
+import { flipped as flip, gloss, hexes, of, outward as side } from '../kit/basics.js';
+import { ledgesAndHeads as ledges } from '../kit/windows.js';
+import { lettering } from '../kit/lettering.js';
+import { paintedBoards as level, wallFace as face, wallFlank as flank, wallRear as rear } from '../kit/walls.js';
+import { plainPot as pot } from '../kit/chimneys.js';
 
 const UP = 0.15;
 export const FARM = new Frame(-1056.88, -4862.81, 0.9871, 0.1598), LOFT = new Frame(-1035.514, -4881.308, 0.5122, -0.8589), MILL = new Frame(-1049.079, -4886.671, 0.5362, -0.8441), BARN = new Frame(-1038.628, -4870.79, 0.5055, -0.8628);
-const WHITE = gloss(0xe9eae6), GREEN = gloss(0x5a7f60, 'green'), BLACK = gloss(0x24262a, 'black'), STEEL = of('render', 0xb9bdc0), LEAD = of('concrete', 0x8f959a), SILL = of('slate', 0x5d5a54), LINTEL = of('concrete', 0x9a9185), PEBBLE = of('render', 0xaaa49a), FELT = of('concrete', 0x5c5e60), GOLD = of('concrete', 0x9a7434), CREST = of('concrete', 0x82644a), SOFFIT = of('boards', 0x35332f), POT = of('render', 0x7f4c3a), DUSK = of('render', 0x6d625b);
+const WHITE = gloss(0xe9eae6), GREEN = gloss(0x5a7f60, 'green'), BLACK = gloss(0x24262a, 'black'), STEEL = of('render', 0xb9bdc0), LEAD = of('concrete', 0x8f959a), LINTEL = of('concrete', 0x9a9185), PEBBLE = of('render', 0xaaa49a), FELT = of('concrete', 0x5c5e60), GOLD = of('concrete', 0x9a7434), CREST = of('concrete', 0x82644a), POT = of('render', 0x7f4c3a), DUSK = of('render', 0x6d625b);
 const PINK = hexes([0x938a80, 0x837b73, 0xa1998f, 0x93847a, 0x766f68, 0x897c70, 0xaaa297, 0x827166, 0x8e887f]), GREY = hexes([0x857e76, 0x756f68, 0x959086, 0x7d746a, 0x69645e, 0x9a9287, 0x827566]);
 const LIME = of('concrete', 0x988d80), DULL = of('concrete', 0x857c71);
 const HOUSE = { tones: PINK, look: of('coursed', 0x9d9083), high: [0.13, 0.27], long: [0.16, 0.54], split: 0.6, rag: 0.034, rough: 0.012, joint: 0.006, mortar: LIME }, BIG = { tones: GREY, look: of('coursed', 0x8d857a), high: [0.26, 0.46], long: [0.3, 0.95], split: 0.3, joint: 0.005, rough: 0.014, rag: 0.03, vary: 0.16, mortar: DULL }, OLD = { tones: PINK, look: of('coursed', 0x948879), high: [0.14, 0.36], long: [0.18, 0.66], split: 0.65, rag: 0.04, rough: 0.012, joint: 0.007, mortar: LIME };
@@ -25,39 +28,8 @@ const sash = (u0, u1, y0, y1, more) => hole(u0, u1, y0, y1, { style: { split: []
 const casement = (u0, u1, y0, y1, split = [], more) => hole(u0, u1, y0, y1, { style: { split, grid: [2, 3] }, make: 'casement', deep: 0.16, ledge: true, head: true, ...more });
 const glazed = (u0, u1, y0, y1, split = [0.5], grid = [1, 4]) => hole(u0, u1, y0, y1, { style: { split, grid }, make: 'casement', deep: 0.18, head: true, frame: 0.09 });
 const door = (u0, u1, y0, y1, more) => hole(u0, u1, y0, y1, { style: 'door', leaf: 'half', frame: WHITE, plain: true, deep: 0.12, step: false, ...more });
-const flip = (s, l) => l.map((h) => ({ ...h, u0: Math.min(s * h.u0, s * h.u1), u1: Math.max(s * h.u0, s * h.u1) })).sort((p, q) => p.u0 - q.u0);
-const ledges = (m, g, holes, o, stone) => { if (m.level > 1) for (const h of holes) { if (h.ledge) m.box(g, h.u0 - 0.07, h.u1 + 0.07, o - 0.1, o + 0.06, h.y0 - 0.07, h.y0, SILL, { under: true }); if (h.head && stone) m.box(g, h.u0 - 0.16, h.u1 + 0.16, o - 0.05, o + 0.014, h.y1, h.y1 + 0.2, LINTEL, { under: true }); } };
 
-// A wall in a frame, of granite or one finish; `top` is [[u, y], ...] from left to right.
-function face(m, f, { u0, u1, o = 0, y0, top, holes = [], stone, look, seed = 1 }) {
-  const w = { u0, u1, o, y0, top, holes }; if (stone && m.level > 1) granite(m, f, w, 'coursed', { ...stone, seed }); else m.wall(f, { ...w, look: stone ? stone.look : look }); ledges(m, f, holes, o, stone);
-}
-// The same for one that runs outward from o0 to o1 along u, seen from its `way` side; top and holes give their places in o.
-function flank(m, f, u, way, { o0, o1, y0, top, holes = [], ...more }) {
-  const { g, s } = side(f, u, way), line = typeof top === 'number' ? [[o0, top], [o1, top]] : top, H = flip(s, holes); face(m, g, { u0: Math.min(s * o0, s * o1), u1: Math.max(s * o0, s * o1), y0, top: line.map(([o, y]) => [s * o, y]).sort((p, q) => p[0] - q[0]), holes: H, ...more }); return { g, s, holes: H };
-}
-// The wall behind: u0, u1, o and its holes as seen from the front's own frame.
-function rear(m, f, { u0, u1, o, top, holes = [], ...more }) { const W = f.back(0, 0), H = flip(-1, holes); face(m, W, { u0: -u1, u1: -u0, o: -o, top: top.map(([u, y]) => [-u, y]).sort((p, q) => p[0] - q[0]), holes: H, ...more }); return W; }
 
-// A slope of slates between lines `left` and `right` (u by how far down it is), with the boards under it; knees: how far down its sides bend.
-function slope(m, f, { top, foot, left, right, knees = [], gold, kind = ASH, seed = 1, wide = 0.27, gauge = 0.2, eave = BLACK, trough = true, lip = 0.13 }) {
-  const run = Math.hypot(foot[0] - top[0], foot[1] - top[1]), way = Math.sign(foot[0] - top[0]), at = (v, d = 0) => [top[0] + ((foot[0] - top[0]) * v) / run, top[1] + ((foot[1] - top[1]) * v) / run - d], n = [0, (way * (top[1] - foot[1])) / run, Math.abs(foot[0] - top[0]) / run], cuts = [0, ...knees, run];
-  const ring = (d) => { const p = [...cuts.map((v) => [left(v), ...at(v, d)]), ...[...cuts].reverse().map((v) => [right(v), ...at(v, d)])]; return p.filter((a, i) => { const b = p[(i + 1) % p.length]; return Math.hypot(a[0] - b[0], a[1] - b[1]) > 0.01; }); };
-  const grown = gold ?? lichen({ ridge: 0.5, all: 0.08, seed }); if (m.level > 1) slated(m, f, { left, right, top, foot, wide, gauge, ...kind, grown, seed }); else m.flat(f, ring(-0.03), n, { ...of('slate', kind.slate[0]), color: of('slate', kind.slate[0]).color.map((c, i) => c * 0.75 + of('slate', kind.growth[1]).color[i] * 0.25), whole: true });
-  m.flat(f, ring(0.05), n.map((v) => -v), SOFFIT); const a = left(run), b = right(run); m.flat(f, [[a, foot[0], foot[1] - lip], [b, foot[0], foot[1] - lip], [b, foot[0], foot[1] + 0.03], [a, foot[0], foot[1] + 0.03]], [0, way, 0], eave);
-  if (m.level > 2 && trough) gutter(m, f, a, b, foot[0], foot[1] - 0.03, BLACK, way);
-}
-// Tiles along a ridge or a hip, between two places.
-const crest = (m, f, a, b, look = CREST, r = 0.1) => { if (m.level > 1) m.mesh.bar(f.at(...a), f.at(...b), r, look, m.level > 2 ? 8 : 4); };
-// A bargeboard: the line of the roof's edge on a gable, [[u, y], ...], its face o out.
-function barge(m, g, line, o, deep, look) { for (let i = 1; i < line.length; i++) { const [a, p] = line[i - 1], [b, q] = line[i]; m.flat(g, [[a, o, p], [b, o, q], [b, o, q - deep], [a, o, p - deep]], [0, 1, 0], look); m.flat(g, [[a, o, p - deep], [b, o, q - deep], [b, o - 0.16, q - deep], [a, o - 0.16, p - deep]], [0, 0, -1], look); } }
-// A pot on a stack: a plain red one, with or without a cowl on top.
-function pot(m, f, u, o, y, { high = 0.55, look = POT, cowl } = {}) {
-  const [x, , z] = f.at(u, o, 0), n = m.level > 2 ? 12 : 6, k = y + high; if (m.level < 0.6) return; m.mesh.lathe({ x, z, sides: n, rings: [[0.13, y - 0.03], [0.12, y + 0.05], [0.105, k - 0.08], [0.13, k - 0.06], [0.13, k], [0.05, k + 0.01]], ...look });
-  if (cowl && m.level > 1) m.mesh.lathe({ x, z, sides: n, rings: [[0.09, k], [0.09, k + 0.12], [0.16, k + 0.14], [0.15, k + 0.3], [0.02, k + 0.36]], ...cowl });
-}
-// Level boards, or upright ones, painted: a flat wall with shadow lines close to.
-const level = (m, g, o, u0, u1, y0, y1, look, holes = [], top) => { m.wall(g, { u0, u1, o, y0, top: top ?? [[u0, y1], [u1, y1]], look: { ...of('boards', 0), color: look.color }, holes }); if (m.level > 2) shiplap(m, g, { o, y0, y1, span: top ? (y) => { const at = (k) => { for (let i = 1; i < top.length; i++) { const [a, p] = top[k > 0 ? i - 1 : top.length - i], [b, q] = top[k > 0 ? i : top.length - i - 1]; if (Math.max(p, q) > y && p !== q) return p >= y ? a : a + ((b - a) * (y - p)) / (q - p); if (p >= y) return a; } return (u0 + u1) / 2; }; return [at(1) + 0.01, at(-1) - 0.01]; } : () => [u0, u1], holes }, look, { high: 0.15, thick: 0.018 }); };
 
 // --- The farmhouse
 const FT = 5.8; // walls go down to here
@@ -207,7 +179,7 @@ function shed(m) {
   }
 }
 
-export { BIG, GREEN, HOUSE, LINTEL, OLD, UP, WHITE, barge, casement, crest, door, face, flank, hole, ledges, level, pot, rear, sash };
+export { BIG, GREEN, HOUSE, LINTEL, OLD, UP, WHITE, barge, casement, crest, door, face, flank, hole, ledges, level, pot, rear, sash, slope };
 const by = (...draw) => (mesh, level2, b, Maker) => { const m = new Maker(mesh, level2); for (const d of draw) d(m); };
 export const ABBEY_FARM = {
   493954854: by(farmhouse, aroundFarm),

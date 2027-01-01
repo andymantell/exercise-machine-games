@@ -1,20 +1,17 @@
 // The gardens before Curlew, Plover and Snipe: terraces of flags, picket fences, lawns, hedges and what stands on them (P1231, P1278, P1292, P1307). Plants: tools/scenery/own/abbeyfarm.json. Judged: heights of the shrubs seen only from the air.
 import { timber } from '../kit.js';
 import { Frame } from '../parts.js';
-import { of, parasol } from './seagarden.js';
-import { board, flags, hedge, set } from './redroofs.js';
-import { drystone, plants, steamer, sunshade } from './abbeyfarmgarden.js';
+import { barbecue, steamer, sunshade, teakTable as board, tiedParasol as parasol } from '../kit/furniture.js';
+import { dryWall as drystone, pickets } from '../kit/yardwalls.js';
+import { flags } from '../kit/ground.js';
+import { growBig as plants, hedgeAlong as hedge, set } from '../kit/planting.js';
+import { of } from '../kit/basics.js';
+// Moved to the kit on 2027-01-01; still to be had here for work begun before that. Take them from the kit.
+export { pickets } from '../kit/yardwalls.js';
+export { barbecue } from '../kit/furniture.js';
 
 const R = new Frame(-1023.983, -4850.576, 0.4861, -0.8739), N = new Frame(-1008.218, -4864.321, 0.4668, -0.8843), Y = 3.5, HALF = Math.PI;
-const PALE = [0xa39a8c, 0x978e80, 0xaea597, 0x8b8276], GOLDEN = [0x7a8432, 0x66722a, 0x8f963c, 0x525e22];
-// A fence of pale upright boards on two rails, posts behind.
-function pickets(m, f, line, y, high = 0.95) {
-  if (m.level < 1) return; for (let i = 1; i < line.length; i++) {
-    const A = f.at(...line[i - 1], 0), B = f.at(...line[i], 0), g = new Frame(A[0], A[2], B[0] - A[0], B[2] - A[2]), L = Math.hypot(B[0] - A[0], B[2] - A[2]), h = (u) => y - 0.05 + 0 * u;
-    if (m.level < 2) { m.box(g, 0, L, -0.015, 0.015, y + 0.05, y + high - 0.05, of('boards', PALE[0]), { back: true }); continue; }
-    for (const r of [0.22, 0.7]) m.box(g, 0, L, -0.05, -0.012, y + r, y + r + 0.07, timber(g, PALE[1], 'u', i), { back: true, under: true }); for (let u = 0.05, k = 0; u < L; u += 0.15, k++) m.box(g, u - 0.045, u + 0.045, -0.012, 0.01, h(u), y + high + 0.03 * Math.sin(k * 5.3 + i), timber(g, PALE[k % 4], 'y', k), { back: true }); for (let u = 0; u <= L; u += Math.max(1.2, L / Math.max(1, Math.round(L / 1.8)))) m.box(g, u - 0.05, u + 0.05, -0.15, -0.05, y - 0.3, y + high + 0.05, timber(g, PALE[3], 'y', u), { back: true });
-  }
-}
+const GREY = [0xa39a8c, 0x978e80, 0xaea597, 0x8b8276], PALE = GREY, GOLDEN = [0x7a8432, 0x66722a, 0x8f963c, 0x525e22];
 export function aroundCurlew(m) {
   const f = R; plants(m, 'curlew'); if (m.level < 1) return; flags(m, f, [[2.2, 0], [13.0, 0], [13.0, 4.7], [6.1, 4.7], [5.0, 3.0], [2.2, 2.9]], Y, 31); flags(m, f, [[11.75, 4.7], [12.75, 4.7], [12.9, 18.4], [11.95, 18.6]], Y - 0.03, 33);
   pickets(m, f, [[1.3, 3.05], [4.6, 3.05]], Y); pickets(m, f, [[4.6, 3.05], [4.65, 11.2], [4.95, 14.4], [5.35, 16.5], [6.3, 18.1], [8.4, 19.0], [11.85, 17.7]], Y - 0.12); drystone(m, f, [[6.05, 4.9, 3.2, 3.68], [6.1, 10, 3.2, 3.66], [6.4, 15.2, 3.1, 3.62], [8.0, 16.7, 3.1, 3.62], [11.6, 17.0, 3.1, 3.6]], -1, 41, 0.34);
@@ -34,5 +31,3 @@ export function aroundSnipe(m) {
   { const A = g.at(8.3, -5.4, 0), r = new Frame(A[0], A[2], ...g.t), y = 4.2; for (let i = 0; i < 4; i++) m.box(r, 0, 4.2, 0, 0.03, y + 0.2 + i * 0.24, y + 0.33 + i * 0.24, m.level > 1 ? timber(r, PALE[i % 3], 'u', i) : of('boards', PALE[0]), { back: true, under: true }); for (const u of [0.05, 1.1, 2.15, 3.2, 4.15]) m.box(r, u - 0.05, u + 0.05, -0.1, 0, y - 0.5, y + 1.1, of('boards', PALE[3]), { back: true }); }
   if (m.level < 2) return; board(m, g, 2.4, 2.5, 1.2, 0.9, 3.02); parasol(m, g, 3.1, 2.3, 3.02, 5.5); set(m, g, [['seat', 2.4, 3.4, 3.07, 0.58, HALF], ['seat', 3.6, 2.6, 3.07, 0.9, HALF / 2 + 0.2], ['seat', 1.5, 2.5, 3.07, 0.58, -HALF / 2]]); barbecue(m, g, 4.75, 0.5, 3.02);
 }
-// A round black kettle barbecue on three legs.
-function barbecue(m, f, u, o, y) { const [x, , z] = f.at(u, o, 0), K = of('render', 0x1c1d1f); m.mesh.lathe({ x, z, sides: m.level > 2 ? 14 : 7, rings: [[0.02, y + 0.5], [0.2, y + 0.56], [0.28, y + 0.7], [0.28, y + 0.76], [0.2, y + 0.92], [0.03, y + 0.98], [0.01, y + 1.02]], ...K }); for (let i = 0; i < 3; i++) { const a = i * 2.094 + 0.4; m.mesh.bar([x + 0.3 * Math.cos(a), y, z + 0.3 * Math.sin(a)], [x + 0.14 * Math.cos(a), y + 0.56, z + 0.14 * Math.sin(a)], 0.012, K, 4); } }

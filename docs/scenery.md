@@ -430,6 +430,8 @@ Runs laid by hand from photographs are in `HAND` there: the hedge up to the Old 
 
 **Masonry.** Stones were too dark, too alike and set in black joints. The cause was the pictures: thousands of small pieces on a black ground, whose edges bled into the joints when seen small. A wall is now unwrapped as one piece (`mark` and `unwrap` in `kit.py`), its stones are cut ragged, and its pointing is pale and nearly flush. The barn by the campsite, the toilet block, the stone shelter, the old store and the Old Stable have it. `lanewall` and `lanewall2` (`shelter.py`) are heaped boulder walls for a lane's side (P721, P730).
 
+**Earth.** Path kind 11 is brown earth trodden bare, 12 the same with turf along its middle; both for a place's own file (`tools/scenery/own/`). First used in the lane by The Forge, Bryher (P1707); how brown is judged.
+
 **Concrete.** Lanes and drives of concrete meet as one surface, ribbed across; kind 10 in `paths_traced.json` is a yard with square ends, floated smooth. The grass within a stride of a made lane is short (`grass.js`).
 
 Whatever stands in `PLACES` keeps the bracken 0.5 m off, and no grass grows under it: it is worn short for 1.6 m round (`stands`, painted into the grass's picture of heights).

@@ -4,10 +4,12 @@
 // Judged: everything on the side of the lane, and Snipe's two long sides.
 import { gutter, ridge, rolltiles, carriageLamp } from '../kit.js';
 import { Frame } from '../parts.js';
-import { hexes, of } from './seagarden.js';
-import { lettering } from './lettering.js';
-import { BIG, GREEN, HOUSE, UP, WHITE, barge, face, flank, hole, level, rear, sash } from './abbeyfarm.js';
+import { BIG, GREEN, HOUSE, UP, WHITE, hole, sash } from './abbeyfarm.js';
 import { aroundCurlew, aroundPlover, aroundSnipe } from './abbeyrowgarden.js';
+import { bargeLine as barge } from '../kit/roofs.js';
+import { built as by, hexes, of } from '../kit/basics.js';
+import { lettering } from '../kit/lettering.js';
+import { paintedBoards as level, wallFace as face, wallFlank as flank, wallRear as rear } from '../kit/walls.js';
 
 export const ROW = new Frame(-1023.983, -4850.576, 0.4861, -0.8739), SNIPE = new Frame(-1008.218, -4864.321, 0.4668, -0.8843);
 const TILES = { tones: hexes([0x5a3b33, 0x51352f, 0x634139, 0x4a322d, 0x6a463b, 0x573a34]), far: of('pantile', 0x5b3d35) }, CREST = of('concrete', 0x86603c), EDGE = of('concrete', 0x75564a), BLACK = of('render', 0x2a2b2d), SOFFIT = of('boards', 0x33453a), PEBBLE = of('render', 0xa59d92);
@@ -51,7 +53,6 @@ function snipe(m) {
 }
 function curlewSign(m) { plate(m, ROW, 12.45, 5.0, 'curlew', 0.36); if (m.level > 2) carriageLamp(m, ROW, 12.45, 0, 5.32); }
 
-const by = (...draw) => (mesh, level, b, Maker) => { const m = new Maker(mesh, level); for (const d of draw) d(m); };
 // The store north of Snipe that no map has: render below, green boards in its gable, brown tiles (P1278, and the laser survey for its place). Judged: its far end and its long sides.
 function store(m) {
   const E0 = SNIPE.at(0.7, 0, 0), f = new Frame(E0[0], E0[2], ...SNIPE.t), near = m.level > 2, fine = m.level > 1, a = 8.35, b = 14.75, C = 11.55, T = 8.35, E = 6.42, O = -7.0, Z = -15.6, F0 = 3.6, SAND = of('render', 0xb3a48e), k = (T - E) / (C - a), top = (u) => T - k * Math.abs(u - C) - 0.06, w = f.across(C, 0, 1), g = f.at(0, O, 0), front = new Frame(g[0], g[2], ...f.t);
@@ -69,7 +70,7 @@ function store(m) {
 }
 
 export const ABBEY_ROW = {
-  493955252: by((m) => stretch(m, 0, 7.4)),
+  493955252: by((m) => stretch(m, -0.5, 7.4)), // its ridge runs on under Heron's roof (barns.js)
   493955251: by((m) => stretch(m, 7.4, 13.1), curlewSign, aroundCurlew),
   493955250: by((m) => stretch(m, 13.1, 25.96, true), aroundPlover),
   493955249: by(snipe, store, aroundSnipe),

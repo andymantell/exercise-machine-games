@@ -2,17 +2,17 @@
 // Read from P1708 (the front), P1709 (the whole back, over the field), P1710 (the hanging sign and the wall close to) and P1049 (the board on the grass), solved together with the laser survey; P54 for the slated barn's front.
 // F is the bakery: u along the front from its south-east end, o out from the front wall. S is the small tiled barn's gable, T the slated barn's front. Heights are metres over mean sea.
 // Judged: the north-west end of the bakery, the lintel's depth, the café's inside but for its rafters and ceiling, the posts of the board, the back and far end of the slated barn and how its doors are made, the tiled barn's far end.
-import { PAINTS, block, chance, corrugated, glazing, gutter, pipe, ridge, rolltiles, tub } from '../kit.js';
-import { Frame, Maker, lin } from '../parts.js';
+import { block, chance, corrugated, glazing, gutter, pipe, ridge, rolltiles, tub } from '../kit.js';
+import { Frame, lin } from '../parts.js';
 import { LAYER } from '../textures.js';
 import { plant } from '../garden.js';
 import { boulderWall } from '../drywall.js';
 import { blunt, fitted, hewn, oldwall } from '../hewn.js';
 import { oldBoards } from '../recipes.js';
-import { lettering } from './lettering.js';
 import own from './own.gen.js';
+import { built as make, gloss, of } from '../kit/basics.js';
+import { lettering } from '../kit/lettering.js';
 
-const of = (layer, hex) => ({ layer: LAYER[layer], color: lin(hex) }), gloss = (hex, like = 'white') => ({ ...PAINTS[like], color: lin(hex) });
 const F = new Frame(3007.387, -5561.26, -0.4699, -0.8827), S = new Frame(2992.834, -5578.135, 0.8518, -0.5239), T = new Frame(2987.121, -5589.623, 0.8465, -0.5324);
 const WHITE = gloss(0xe9e8e2), BLACK = gloss(0x202124, 'black'), RUST = of('concrete', 0x3a2a24), IRON = gloss(0x2b2422, 'black'), LEAD = of('render', 0x8f9496), LIME = of('render', 0xdcd9d0), DARK = of('render', 0x17181a), MORTAR = of('concrete', 0xb3a996);
 const wall = (tones, mortar, far, more = {}) => ({ tones: tones.map(lin), mortar: of('concrete', mortar), far: of('rubble', far), lay: fitted, size: [0.4, 0.19], big: 0.25, small: 0.3, joint: 0.022, quoins: ['left', 'right'], pale: 0.3, cell: 0.08, ...more });
@@ -190,5 +190,4 @@ function long(m) {
   box(m, f, 2.1, 5.45, -0.25, 0.03, 32.7, 32.95, gloss(0xd2cabb)); for (const h of [d1, d2]) { oldBoards(m, f, { u0: h.u0 + 0.03, u1: h.u1 - 0.03, o: -0.16, y0: h.y0 + 0.03, y1: h.y1, wide: 0.14, wood: [0x8d8a84, 0x817e79, 0x98958e], loose: 0.6, seed: h.u0 }); } for (const h of [w1, w2, d1, d2]) box(m, f, h.u0 - 0.2, h.u1 + 0.2, -0.2, 0.025, h.y1, h.y1 + 0.24, of('concrete', 0x8b8376)); if (near) { oldBoards(m, f, { u0: 2.33, u1: 5.32, o: -0.24, y0: 30.75, y1: 32.7, wide: 0.17, wood: [0x5f574d, 0x554d44, 0x6b6256], loose: 0.8, seed: 77 }); } bunting(m, f, 0.3, L - 2, 0.2, e - 0.16, 9);
 }
 
-const make = (...parts) => (mesh, level, b, M = Maker) => { const m = new M(mesh, level); for (const p of parts) p(m); };
 export const ISLAND_BAKERY = { 1329040057: make(cafe, barn, outside), 233940681: make(small), 233940680: make(long) };

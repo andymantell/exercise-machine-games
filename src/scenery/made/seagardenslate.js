@@ -7,9 +7,17 @@ import { PAINTS, block, chance, gutter, pipe, ridge, rolltiles, shiplap, timber 
 import { Frame, LOOK } from '../parts.js';
 import { clippedHedge, plant } from '../garden.js';
 import { boulderWall } from '../drywall.js';
-import { lettering } from './lettering.js';
 import { granite } from '../recipes.js';
-import { BLACK, BLUE, BOARDS, CREST, DIM, EDGE, FAR, INNER, LEAF, LOOSE, SILVER, STEEL, STONES, TONES, by, chair, cottage, gloss, hexes, of, on, parasol, paving, pier, post, rowsOf, side, table, tubChair } from './seagarden.js';
+import { BLACK, BLUE, BOARDS, CREST, DIM, EDGE, FAR, INNER, LEAF, SILVER, STEEL, TONES, cottage } from './seagarden.js';
+import { boulderLine as dry, wallCore as core } from '../kit/yardwalls.js';
+import { brickPaving as paving, flatRing as level } from '../kit/ground.js';
+import { built as by, flipped as across, gloss, hexes, of, outward as side, placed as on } from '../kit/basics.js';
+import { flowerpot, kettleGrill as kettle, lounger, openParasol as shade, tiedParasol as parasol, tubChair, whiteChair as chair, whiteTable as table } from '../kit/furniture.js';
+import { granitePier as pier, GREY_LOOSE as LOOSE, GREY_RUBBLE as STONES, post, sideWall as flank } from '../kit/walls.js';
+import { growTall as rowsOf } from '../kit/planting.js';
+import { ledges, oakLight as oak } from '../kit/windows.js';
+import { lettering } from '../kit/lettering.js';
+import { nameSlate as sign, roundLamp as lamp } from '../kit/fittings.js';
 
 const SLATES = [-706.09, -5863.88, 0.8078, -0.5894], SHORE = [-680.99, -5871.01, 0.8078, -0.5895], BEHIND = [-677.91, -5892.19, -0.5754, -0.8179];
 const CREAM = of('render', 0xd6cfbd), BEIGE = of('render', 0xc2ab92), OCHRE = of('render', 0xd6c1a3), GOLD = of('render', 0xcfb795), BUFF = of('render', 0xcfc2a8), WHITE = gloss(0xe6e7e4), LINE = of('render', 0xb0a792), CLAY = of('render', 0xb98f66), PALE = of('render', 0xd0c9b4), SOOT = of('render', 0x3a3633);
@@ -17,18 +25,8 @@ const SLATE = of('slate', 0x7c8884), DARK = of('slate', 0x58656a), WINGS = of('s
 
 // What goes in a wall. oak: glazed doors or a fixed window in oak, its uprights at the shares `split`.
 const sash = (u0, u1, y0, y1, paint = PALEBLUE, more) => ({ u0, u1, y0, y1, style: { split: [], grid: [2, 2] }, make: 'sash', paint, frame: 0.075, deep: 0.17, sill: false, ledge: true, ajar: false, ...more });
-const oak = (u0, u1, y0, y1, split = [], more) => ({ u0, u1, y0, y1, style: { split }, make: 'casement', paint: OAK, frame: 0.09, deep: 0.15, sill: false, ajar: false, ...more });
-const flip = (s, h) => ({ ...h, u0: Math.min(s * h.u0, s * h.u1), u1: Math.max(s * h.u0, s * h.u1) }), across = (s, l) => l.map((h) => flip(s, h)).sort((p, q) => p.u0 - q.u0);
-const lamp = (m, f, u, y, o = 0) => { const [x, , z] = f.at(u, o + 0.05, 0); m.mesh.lathe({ x, z, sides: m.level > 2 ? 12 : 6, rings: [[0.02, y - 0.09], [0.13, y - 0.06], [0.15, y], [0.13, y + 0.06], [0.02, y + 0.09]], ...BLACK }); };
-const ledges = (m, g, holes, o = 0) => { for (const h of holes) if (h.ledge) m.box(g, h.u0 - 0.05, h.u1 + 0.05, o - 0.1, o + 0.05, h.y0 - 0.045, h.y0, h.ledge === true ? SILL : h.ledge, { under: true }); };
 const strip = (m, g, a, b, o, y, look = LINE) => m.box(g, a, b, o, o + 0.012, y, y + 0.03, look, { under: true });
 
-// A wall that runs outward: along u, seen from the `way` side (1 from the right), from o0 to o1, up to `top` ([[o, y], ...]). Its holes give their places in o.
-function flank(m, f, u, way, { o0, o1, y0, y1, top, look, holes = [], stone, seed = 1 }) {
-  const { g, s } = side(f, u, way), a = Math.min(s * o0, s * o1), b = Math.max(s * o0, s * o1), line = top ? top.map(([o, y]) => [s * o, y]).sort((p, q) => p[0] - q[0]) : [[a, y1], [b, y1]], list = across(s, holes);
-  if (stone && m.level > 1) granite(m, g, { u0: a, u1: b, y0, top: line }, 'coursed', { ...STONES, seed }); else m.wall(g, { u0: a, u1: b, y0, top: line, look: stone ? STONES.look : look, holes: list });
-  return { g, s, a, b, holes: list };
-}
 
 // The section of each terrace: its ridge, its two eaves and the wall behind.
 const FIRST = { o: -3.39, y: 14.88, front: [0.16, 12.4], back: [-6.92, 12.4], rear: -6.75, foot: 5.9, line: 10.08, drip: 12.1 }, SECOND = { o: -3.28, y: 13.83, front: [0.2, 11.34], back: [-6.98, 11.34], rear: -6.81, foot: 4.9, line: 8.9, drip: 11.05 };
@@ -193,21 +191,8 @@ const hedge = (m, f, line, y, how) => clippedHedge(m.mesh, on(f, line, y), { ...
 function steps(m, f, u0, u1, o1, y1, o0, y0) { const n = Math.round((y1 - y0) / 0.165); for (let i = 0; i < n; i++) { const o = o1 + ((o0 - o1) * i) / n, y = y1 - ((y1 - y0) * i) / n; m.box(f, u0 + 0.03 * chance(i), u1 - 0.03 * chance(i + 7), Math.min(o, o + (o0 - o1) / n), Math.max(o, o + (o0 - o1) / n) + 0.02, y - 0.75, y, { ...timber(f, [0x94805f, 0x857252, 0xa08d6b][i % 3], 'u', i) }); } }
 // A tall grey screen of level boards between two gardens.
 function screen(m, f, u, o0, o1, y0, y1) { for (const way of [1, -1]) { const { g, s } = side(f, u, way), a = Math.min(s * o0, s * o1), b = Math.max(s * o0, s * o1), n = Math.round((y1 - y0) / 0.16); for (let i = 0; i < n; i++) m.box(g, a, b, 0, 0.02, y0 + (i * (y1 - y0)) / n, y0 + ((i + 0.95) * (y1 - y0)) / n, timber(g, [0x77736d, 0x6b6762, 0x837e77][i % 3], 'u', i), { under: true }); } for (let o = o0, n = Math.ceil((o1 - o0) / 1.8), i = 0; i <= n; i++) post(m, f, u - 0.06, u + 0.06, o0 + ((o1 - o0) * i) / n - 0.06, o0 + ((o1 - o0) * i) / n + 0.06, y0 - 0.3, y1 + 0.05, WEATHERED); }
-// A cream parasol, open.
-function shade(m, f, u, o, y, r = 1.2) { const [x, , z] = f.at(u, o, 0), n = m.level > 2 ? 8 : 6, C = of('render', 0xe2d9c4), rim = Array.from({ length: n }, (_, i) => { const t = (i / n) * 6.2832; return [x + Math.cos(t) * r, y + 1.85, z + Math.sin(t) * r]; }), tip = [x, y + 2.32, z]; for (let i = 0; i < n; i++) { const a = rim[i], b = rim[(i + 1) % n]; m.mesh.poly([a, tip, b], C); m.mesh.poly([a, b, tip], { ...C, color: C.color.map((v) => v * 0.8) }); const d = (p) => [p[0], p[1] - 0.14, p[2]]; m.mesh.poly([a, b, d(b), d(a)], C); m.mesh.poly([a, d(a), d(b), b], C); } m.mesh.bar([x, y, z], [x, y + 2.4, z], 0.025, timber(f, 0x8a6f52, 'y'), 6); }
-// A lounger: a woven bed on four feet with a pale mattress, its back raised at the end away from `turn`.
-function lounger(m, f, u, o, y, turn) { const [x, , z] = f.at(u, o, 0), c = Math.cos(turn), s = Math.sin(turn), g = new Frame(x, z, f.t[0] * c - f.n[0] * s, f.t[1] * c - f.n[1] * s), W = of('boards', 0x8a7556), P = of('render', 0xe3e0d8); m.box(g, -0.36, 0.36, -1.0, 1.0, y + 0.1, y + 0.32, W, { back: true, under: true }); m.box(g, -0.33, 0.33, -0.35, 0.98, y + 0.32, y + 0.4, P, { back: true });
-  m.flat(g, [[-0.33, -0.35, y + 0.4], [0.33, -0.35, y + 0.4], [0.33, -0.95, y + 0.92], [-0.33, -0.95, y + 0.92]], [0, 0.7, 0.7], P); m.flat(g, [[-0.33, -0.35, y + 0.32], [0.33, -0.35, y + 0.32], [0.33, -1.0, y + 0.88], [-0.33, -1.0, y + 0.88]], [0, -0.7, -0.7], W); for (const k of [-1, 1]) m.flat(g, [[k * 0.33, -0.35, y + 0.32], [k * 0.33, -0.35, y + 0.4], [k * 0.33, -0.95, y + 0.92], [k * 0.33, -1.0, y + 0.88]], [k, 0, 0], P); }
-function kettle(m, f, u, o, y) { const [x, , z] = f.at(u, o, 0); m.mesh.lathe({ x, z, sides: m.level > 2 ? 14 : 6, rings: [[0.06, y + 0.52], [0.24, y + 0.62], [0.29, y + 0.78], [0.29, y + 0.82], [0.24, y + 0.97], [0.08, y + 1.04], [0.01, y + 1.05]], ...BLACK }); for (const t of [0, 2.09, 4.19]) m.mesh.bar([x + 0.12 * Math.cos(t), y + 0.6, z + 0.12 * Math.sin(t)], [x + 0.28 * Math.cos(t), y, z + 0.28 * Math.sin(t)], 0.012, STEEL, 5); }
-function flowerpot(m, f, u, o, y) { const [x, , z] = f.at(u, o, 0); m.mesh.lathe({ x, z, sides: m.level > 2 ? 16 : 7, rings: [[0.15, y], [0.2, y + 0.38], [0.23, y + 0.39], [0.23, y + 0.47], [0.18, y + 0.46], [0.01, y + 0.44]], ...of('concrete', 0xa35f41) }); }
-// A name in white capitals on a slate, on a wall's stones, looking out to the sea.
-function sign(m, f, name, u, o, y, long) { const [x, , z] = f.at(u, o, 0), g = new Frame(x, z, ...f.t); m.box(g, -long / 2 - 0.09, long / 2 + 0.09, -0.02, 0.012, y - 0.075, y + 0.075, of('slate', 0x34383d), { back: true, under: true }); lettering(m, g, name, { mid: 0, o: 0.0145, y: y - 0.035, high: 0.07, wide: long, look: of('render', 0xe6e6e1) }); }
 // A bollard light: a squat post with a hooded lamp in its face.
 function bollard(m, f, u, o, y) { post(m, f, u - 0.13, u + 0.13, o - 0.13, o + 0.13, y - 0.3, y + 0.75, 0x86817a); lamp(m, f, u, y + 0.58, o + 0.1); }
-const dry = (m, f, line, foot, top, how) => boulderWall(m, f, line.map(([u, o, t]) => [u, o, foot, t ?? top]), { looks: LOOSE, side: 1, wide: 0.5, size: 0.42, ...how });
-// The core of a dry wall and the edge of the bed it holds.
-const core = (m, f, line, foot, top) => { for (let i = 1; i < line.length; i++) { const A = f.at(line[i - 1][0], line[i - 1][1], 0), B = f.at(line[i][0], line[i][1], 0), g = new Frame(A[0], A[2], B[0] - A[0], B[2] - A[2]), t = Math.min(line[i - 1][2] ?? top, line[i][2] ?? top); m.box(g, 0, Math.hypot(B[0] - A[0], B[2] - A[2]), -0.1, 0.1, foot, t - 0.06, STONES.look, { back: true }); } };
-const level = (m, f, ring, y, look) => { const p = ring.map(([u, o]) => { const [x, , z] = f.at(u, o, 0); return [x, y, z]; }); let a = 0; for (let i = 0; i < p.length; i++) { const q = p[(i + 1) % p.length]; a += p[i][0] * q[2] - q[0] * p[i][2]; } m.mesh.poly(a < 0 ? p : p.reverse(), look); };
 
 function gardenFirst(m) { // before and behind Samphire and Starfish
   const f = terrace(); rowsOf(m, 'slates'); const low = { high: 0.95, wide: 1.2, tint: [0x5d6d3a, 0x6f7f48, 0x4d5c30, 0x7f8c55] }; hedge(m, f, [[14.4, -17.4], [9.7, -18.6], [5.3, -19.2], [2.6, -17.0], [1.6, -12.4]], 7.3, low); hedge(m, f, [[19.8, -13.8], [17.3, -15.6]], 7.1, low); hedge(m, f, [[13.9, -11.6], [16.2, -11.2]], 7.3, low); hedge(m, f, [[9.4, -15.0], [5.6, -15.2]], 7.3, { ...low, high: 0.7 });
@@ -281,3 +266,6 @@ export const SEA_GARDEN_SLATE = {
   493958703: by(row('gimble'), gardenBehind),
   493958704: by(row('compass')),
 };
+
+// Coral, Pearl and the row from Pebble to Driftwood, inland of them, use the same parts (coralpearl.js, pebblerow.js).
+export { SLATE, WHITE, across, core, dry, flank, flowerpot, kettle, lamp, ledges, level, lounger, oak, shade, sign };
