@@ -130,6 +130,7 @@ Made by `node tools/kit/index.mjs` from the source. Do not edit. What each part 
 - `tanplume`: the same going over (P1466)
 - `roundbush`: a dense round shrub kept in shape (P1522)
 - `purpleechium`: the same in flower (P1230)
+- `blueechium`: pride of Madeira: a shrub of grey leaves, a blue spike on every shoot (P1317)
 - `golddaisies`: the same under gold daisies (P1295, P1352)
 - `magentadaisies`: the same in full flower (P1302)
 - `bronzeflax`: P1309

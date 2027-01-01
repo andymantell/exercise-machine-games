@@ -6,13 +6,13 @@ import { board, flags, hedge, set } from './redroofs.js';
 import { drystone, plants, steamer, sunshade } from './abbeyfarmgarden.js';
 
 const R = new Frame(-1023.983, -4850.576, 0.4861, -0.8739), N = new Frame(-1008.218, -4864.321, 0.4668, -0.8843), Y = 3.5, HALF = Math.PI;
-const PALE = [0xa39a8c, 0x978e80, 0xaea597, 0x8b8276], GOLDEN = [0x7a8432, 0x66722a, 0x8f963c, 0x525e22];
+const GREY = [0xa39a8c, 0x978e80, 0xaea597, 0x8b8276], PALE = GREY, GOLDEN = [0x7a8432, 0x66722a, 0x8f963c, 0x525e22];
 // A fence of pale upright boards on two rails, posts behind.
-function pickets(m, f, line, y, high = 0.95) {
+export function pickets(m, f, line, y, high = 0.95, PALE = GREY, gap = 0.15) {
   if (m.level < 1) return; for (let i = 1; i < line.length; i++) {
     const A = f.at(...line[i - 1], 0), B = f.at(...line[i], 0), g = new Frame(A[0], A[2], B[0] - A[0], B[2] - A[2]), L = Math.hypot(B[0] - A[0], B[2] - A[2]), h = (u) => y - 0.05 + 0 * u;
     if (m.level < 2) { m.box(g, 0, L, -0.015, 0.015, y + 0.05, y + high - 0.05, of('boards', PALE[0]), { back: true }); continue; }
-    for (const r of [0.22, 0.7]) m.box(g, 0, L, -0.05, -0.012, y + r, y + r + 0.07, timber(g, PALE[1], 'u', i), { back: true, under: true }); for (let u = 0.05, k = 0; u < L; u += 0.15, k++) m.box(g, u - 0.045, u + 0.045, -0.012, 0.01, h(u), y + high + 0.03 * Math.sin(k * 5.3 + i), timber(g, PALE[k % 4], 'y', k), { back: true }); for (let u = 0; u <= L; u += Math.max(1.2, L / Math.max(1, Math.round(L / 1.8)))) m.box(g, u - 0.05, u + 0.05, -0.15, -0.05, y - 0.3, y + high + 0.05, timber(g, PALE[3], 'y', u), { back: true });
+    for (const r of [0.22, 0.7]) m.box(g, 0, L, -0.05, -0.012, y + r, y + r + 0.07, timber(g, PALE[1], 'u', i), { back: true, under: true }); for (let u = 0.05, k = 0; u < L; u += gap, k++) m.box(g, u - 0.045, u + 0.045, -0.012, 0.01, h(u), y + high + 0.03 * Math.sin(k * 5.3 + i), timber(g, PALE[k % 4], 'y', k), { back: true }); for (let u = 0; u <= L; u += Math.max(1.2, L / Math.max(1, Math.round(L / 1.8)))) m.box(g, u - 0.05, u + 0.05, -0.15, -0.05, y - 0.3, y + high + 0.05, timber(g, PALE[3], 'y', u), { back: true });
   }
 }
 export function aroundCurlew(m) {
@@ -35,4 +35,4 @@ export function aroundSnipe(m) {
   if (m.level < 2) return; board(m, g, 2.4, 2.5, 1.2, 0.9, 3.02); parasol(m, g, 3.1, 2.3, 3.02, 5.5); set(m, g, [['seat', 2.4, 3.4, 3.07, 0.58, HALF], ['seat', 3.6, 2.6, 3.07, 0.9, HALF / 2 + 0.2], ['seat', 1.5, 2.5, 3.07, 0.58, -HALF / 2]]); barbecue(m, g, 4.75, 0.5, 3.02);
 }
 // A round black kettle barbecue on three legs.
-function barbecue(m, f, u, o, y) { const [x, , z] = f.at(u, o, 0), K = of('render', 0x1c1d1f); m.mesh.lathe({ x, z, sides: m.level > 2 ? 14 : 7, rings: [[0.02, y + 0.5], [0.2, y + 0.56], [0.28, y + 0.7], [0.28, y + 0.76], [0.2, y + 0.92], [0.03, y + 0.98], [0.01, y + 1.02]], ...K }); for (let i = 0; i < 3; i++) { const a = i * 2.094 + 0.4; m.mesh.bar([x + 0.3 * Math.cos(a), y, z + 0.3 * Math.sin(a)], [x + 0.14 * Math.cos(a), y + 0.56, z + 0.14 * Math.sin(a)], 0.012, K, 4); } }
+export function barbecue(m, f, u, o, y) { const [x, , z] = f.at(u, o, 0), K = of('render', 0x1c1d1f); m.mesh.lathe({ x, z, sides: m.level > 2 ? 14 : 7, rings: [[0.02, y + 0.5], [0.2, y + 0.56], [0.28, y + 0.7], [0.28, y + 0.76], [0.2, y + 0.92], [0.03, y + 0.98], [0.01, y + 1.02]], ...K }); for (let i = 0; i < 3; i++) { const a = i * 2.094 + 0.4; m.mesh.bar([x + 0.3 * Math.cos(a), y, z + 0.3 * Math.sin(a)], [x + 0.14 * Math.cos(a), y + 0.56, z + 0.14 * Math.sin(a)], 0.012, K, 4); } }
