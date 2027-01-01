@@ -38,6 +38,15 @@ SIGNS = {
     "tamarisk gallery": ("Gallery", "cabin", 500, 1.05, 0.08, 0, 0.0),
     "island tshirt": ("ISLAND T-SHIRT", "marcellus", 400, 1.0, 0.03, 0, 0.0),  # white, on the glass of its windows (P113, P45), as is the next
     "island tshirt company": ("COMPANY", "marcellus", 400, 1.0, 0.2, 0, 0.0),
+    "trenoweth higher": ("HIGHER", "tinos", 700, 0.95, 0.06, 0, 0.0),  # pale gold on the black plate by the door of Higher Trenoweth (P335), as is the next
+    "trenoweth trenoweth": ("TRENOWETH", "tinos", 700, 0.95, 0.06, 0, 0.0),
+    "thatch": ("THATCH", "tinos", 400, 1.1, 0.16, 0, 0.0),  # white capitals cut in a slate by the door of Thatch, Tresco (P1312)
+    "war graves one": ("Commonwealth", "nunito-sans", 800, 1.0, 0.02, 0, 0.0),  # white on a green plate on the churchyard wall, St Nicholas, Tresco (P1110), as are the next three
+    "war graves two": ("War Graves", "nunito-sans", 800, 1.0, 0.02, 0, 0.0),
+    "war graves over": ("At this location there are", "nunito-sans", 600, 1.0, 0.02, 0, 0.0),
+    "war graves under": ("www.cwgc.org", "nunito-sans", 800, 1.0, 0.03, 0, 0.0),
+    "nicholas one": ("ST NICHOLAS CHURCH", "tinos", 700, 1.0, 0.06, 0.1, 0.0),  # the head of the bronze plate by the churchyard gate (P1110); the small lines under it can't be read
+    "nicholas two": ("TRESCO", "tinos", 700, 1.0, 0.06, 0, 0.0),
     "ios i": ("I", "tinos", 700, 1.0, 0, 0, 0.0),  # thick grey letters stood on the slab over a shop's door, and painted on its board (P1134, P1124), as are the next two
     "ios o": ("O", "tinos", 700, 1.0, 0, 0, 0.0),
     "ios s": ("S", "tinos", 700, 1.0, 0, 0, 0.0),
@@ -93,6 +102,9 @@ SIGNS = {
     "plank coffee": ("COFFEE", "special-elite", 400, 1.1, 0.12, 0, 0.03),
     "plank cakes": ("CAKES", "special-elite", 400, 1.1, 0.12, 0, 0.03),
     "lighthouse": ("LIGHTHOUSE", "tinos", 400, 1.0, 0.1, 0, 0.01),  # cream on a dark board under the cedar gable (P1257)
+    "bay": ("BAY", "tinos", 400, 1.0, 0.1, 0, 0.01),  # white on a slate beside a door, two lines (P1219, P1218), as is the next
+    "bay house": ("HOUSE", "tinos", 400, 1.0, 0.1, 0, 0.01),
+    "cliff": ("CLIFF", "tinos", 400, 1.0, 0.1, 0, 0.01),  # the same in a porch's gable, over the word `cottage` (P1225)
     "norrard": ("NORRARD", "tinos", 400, 1.0, 0.08, 0, 0),  # white on a slate beside the porch (P1265)
     "townshill": ("TOWNSHILL", "tinos", 400, 1.0, 0.1, 0, 0),  # white on the slate by its door (P1313)
     "hill top": ("HILL TOP", "tinos", 400, 1.0, 0.1, 0, 0),  # cut in the oval board on its gate (P1253)
@@ -177,6 +189,7 @@ SIGNS = {
     "chalk open": ("OPEN", "architects-daughter", 400, 1.05, 0.08, 0.1, 0),
     "school house": ("SCHOOL HOUSE", "tinos", 700, 0.95, 0.06, 0.05, 0),  # white on a slate over the gate (P1296)
     "greenside": ("GREENSIDE", "tinos", 700, 0.95, 0.06, 0, 0),  # by the door (P1294)
+    "seaspray tresco": ("SEASPRAY", "tinos", 700, 0.95, 0.06, 0, 0),  # the same, on the porch next door (P1354)
     "beach cottage": ("BEACH COTTAGE", "tinos", 700, 0.95, 0.06, 0.05, 0),  # on the gable (P1221, P1323)
     "carnwethers": ("Carnwethers", "gelasio", 400, 1.0, 0.05, 0, 0.01),  # a slate by the front door, two lines (P1509)
     "carnwethers house": ("House", "gelasio", 400, 1.0, 0.05, 0, 0.01),
@@ -240,6 +253,9 @@ SIGNS = {
     "hotel entrance": ("Hotel Entrance", "open-sans", 600, 1.0, 0.02, 0, 0),  # white on the navy sign on Hell Bay's gate (P497); too small on it to be sure of the typeface
     "road bus": ("BUS", "arimo", 700, 1.0, 0.04, 0, 0),  # painted on the road for the bus stop (P320), as is the next
     "road stop": ("STOP", "arimo", 700, 1.0, 0.04, 0, 0),
+    **{f"runway {n}": (n, "arimo", 700, 0.8, 0.06, 0, 0) for n in ("32", "14", "27", "09")},  # painted across the ends of St Mary's runways (P433)
+    **{f"fire {n}": (n.upper(), "arimo", 700, 1.0, 0.03, 0, 0.01) for n in ("emergency", "services", "rendezvous", "point")},  # white on green on the airport's fire station (P510)
+    "fire c": ("C", "arimo", 700, 1.05, 0, 0, 0.03),  # black on yellow beside it
     "star our lady": ("OUR LADY", "arimo", 700, 1.0, 0.06, 0.05, 0),  # white on the Catholic church's black board on the Strand: four lines whose lengths fit these words, too soft to read (P668), as are the next three
     "star of the sea": ("STAR OF THE SEA", "arimo", 700, 1.0, 0.05, 0.05, 0),
     "star catholic": ("CATHOLIC", "arimo", 700, 1.0, 0.06, 0, 0),
