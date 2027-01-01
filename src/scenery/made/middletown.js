@@ -7,20 +7,12 @@ import { plant } from '../garden.js';
 import { PAINTS, ashlar, block, chance, corrugated, gutter, pipe, ridge, rolltiles, timber } from '../kit.js';
 import { COVERS, Frame, lin } from '../parts.js';
 import { of } from '../kit/basics.js';
+import { lichenPatches as lichens } from '../kit/walls.js';
+import { weeds } from '../kit/planting.js';
 
 const DARK = of('concrete', 0x1c1a18), BLACK = PAINTS.black;
 
-// Rank grass and weeds along the foot of a wall: [from, to, how many, how high].
-const weeds = (m, f, rows, o, y) => { const out = []; rows.forEach(([a, b, n, high], j) => { for (let i = 0; i < n; i++) { const c = (k) => chance(i * 3.7 + j * 17.1 + k * 5.3), [x, , z] = f.at(a + (b - a) * c(1), o + 0.12 + 0.55 * c(2) ** 1.5, 0); if (m.level > 2 || i % 4 === 0) out.push([c(3) < 0.86 ? 'tuft' : 'leafy', x, z, y - 0.08, high * (0.7 + 0.6 * c(4)) * (c(3) < 0.86 ? 1 : 0.8), c(5) * 6.28, 0]); } }); plant(m.mesh, out, m.level > 2 ? 3 : 1, true); };
 
-// Patches of lichen, each a flat ragged ring a hair off the wall: n of them between u0 and u1, y0 and y1, out of the `holes`.
-function lichens(m, f, { u0, u1, o, y0, y1, n, size = [0.015, 0.11], tones, seed = 1, holes = [] }) {
-  if (m.level < 3) return;
-  for (let i = 0; i < n; i++) {
-    const c = (k) => chance(i * 5.17 + k * 1.31 + seed), r = size[0] + (size[1] - size[0]) * c(1) ** 3, u = u0 + r + (u1 - u0 - 2 * r) * c(2), y = y0 + r + (y1 - y0 - 2 * r) * c(3) ** 0.8, sides = 7; if (holes.some((h) => u > h.u0 - r && u < h.u1 + r && y > h.y0 - r && y < h.y1 + r)) continue;
-    m.flat(f, Array.from({ length: sides }, (_, k) => { const a = (k / sides) * 6.2832, q = r * (0.75 + 0.35 * c(k + 5)); return [u + Math.cos(a) * q, o + 0.03 + i * 2e-6, y + Math.sin(a) * q]; }), [0, 1, 0], tones[Math.floor(c(4) * tones.length)]);
-  }
-}
 
 const RED = [0x744b3c, 0x684336, 0x7d5240, 0x704839, 0x604135].map(lin), WHITISH = { color: lin(0xc4b8b2), much: 0.42 };
 const OLD = { wall: of('rubble', 0x7f7f7c), face: [0x64645f, 0x6c6b65, 0x5b5c59, 0x74726b, 0x67655c].map(lin), render: of('concrete', 0x605f5a), stone: [0x9b9384, 0x8a8272, 0xaaa294, 0x7b7466, 0xb0a896].map(lin), mortar: of('concrete', 0x6a6458), cement: of('concrete', 0x75726c), spots: [0x7c7c76, 0x86857e, 0x747470, 0x8f8e87, 0x75705f, 0x54544f, 0x4f4f4a].map((c) => of('concrete', c)), ridge: of('concrete', 0x77767a) };

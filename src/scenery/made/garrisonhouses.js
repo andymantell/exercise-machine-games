@@ -15,10 +15,11 @@ import { OLD_RUBBLE as OLD } from '../kit/walls.js';
 import { gloss, of } from '../kit/basics.js';
 import { grow } from '../kit/planting.js';
 import { lineWall } from '../kit/yardwalls.js';
+import { bracketLantern as lantern } from '../kit/fittings.js';
+import { slateLines as courses } from '../kit/roofs.js';
 
 const WHITE = gloss(0xf2f3f2), BLACK = gloss(0x1c1d1f, 'black'), PALEPIPE = gloss(0xb9bdbb, 'grey'), CUT = [0x8f8475, 0x9a9080, 0x837868].map((c) => of('concrete', c)), CLAY = gloss(0xb0603f, 'brown'), GREYBOX = gloss(0xe6e6e2);
 const sash = (u0, u1, y0, y1, grid, more) => ({ u0, u1, y0, y1, style: { split: [], grid }, make: 'sash', paint: WHITE, frame: 0.08, deep: 0.12, sill: false, ajar: false, ...more });
-const courses = (m, f, a, b, o0, y0, o1, y1, look, dark, n = 0.21) => { const run = Math.hypot(o1 - o0, y1 - y0), k = Math.floor(run / n), s = Math.sign(o1 - o0), fall = (y0 - y1) / Math.abs(o1 - o0); for (let i = 1; i < k; i++) { const t = i / k, o = o0 + (o1 - o0) * t, y = y0 + (y1 - y0) * t, d = ((o1 - o0) / k) * 0.96; m.flat(f, [[a, o, y + 0.006], [b, o, y + 0.006], [b, o - d, y + Math.abs(d) * fall + 0.001], [a, o - d, y + Math.abs(d) * fall + 0.001]], [0, s * fall, 1], { ...look, whole: true }); m.flat(f, [[a, o, y - 0.006], [b, o, y - 0.006], [b, o, y + 0.006], [a, o, y + 0.006]], [0, s, 0], dark); } }; // slates laid in courses, close to
 
 // ---- the Guard House
 const GL = 10.8, GR = 29.02, GM = -2.57, GS = 0.975, GN = 0.906, gs = (o) => GR - (o - GM) * GS, gn = (o) => GR - (GM - o) * GN, GB = -5.6, GF = 19.6;
@@ -53,13 +54,6 @@ function guardRoof(m) {
   const W = f.across(0, 0, -1), s = Math.sign((W.at(1, 0, 0)[0] - W.at(0, 0, 0)[0]) * f.n[0] + (W.at(1, 0, 0)[2] - W.at(0, 0, 0)[2]) * f.n[1]), w = (o) => s * o; pipe(m, W, w(-0.2), 0, 21.2, 25.9, BLACK); m.mesh.bar(W.at(w(-0.2), 0.055, 25.95), f.at(0.05, 0.24, 26.24), 0.034, BLACK, 8); block(m, W, Math.min(w(-0.52), w(-0.34)), Math.max(w(-0.52), w(-0.34)), 0, 0.09, 25.48, 25.76, GREYBOX, { back: true });
   const wire = [[-0.43, 25.48], [-0.46, 25.3], [-0.34, 25.2], [-0.24, 25.26]]; for (let i = 1; i < wire.length; i++) m.mesh.bar(W.at(w(wire[i - 1][0]), 0.02, wire[i - 1][1]), W.at(w(wire[i][0]), 0.02, wire[i][1]), 0.006, BLACK, 4); m.mesh.bar(W.at(w(-0.6), 0.02, 25.98), W.at(w(0.03), 0.02, 25.98), 0.014, BLACK, 5);
   lantern(m, f, 0.16, 0.6, 25.14);
-}
-// A gas lantern of the old pattern: four panes wider at the top, a black hood with a ball on it, on a bar out from the wall at u with a stay under it.
-function lantern(m, f, u, o, y) {
-  const bar = (a, b, r, n = 6) => m.mesh.bar(f.at(...a), f.at(...b), r, BLACK, n), sq = (r, h) => [[u - r, o - r, h], [u + r, o - r, h], [u + r, o + r, h], [u - r, o + r, h]], ring = (r0, h0, r1, h1, look) => { const A = sq(r0, h0), B = sq(r1, h1); A.forEach((p, i) => { const j = (i + 1) % 4; m.flat(f, [p, A[j], B[j], B[i]], [(p[0] + A[j][0]) / 2 - u, (p[1] + A[j][1]) / 2 - o, r0 > r1 ? 0.25 : -0.1], look); }); };
-  bar([u, 0, y], [u, o, y], 0.02); bar([u, 0, y - 0.3], [u, o * 0.55, y - 0.01], 0.013); block(m, f, u - 0.04, u + 0.04, 0, 0.03, y - 0.38, y + 0.117, BLACK); bar([u, o, y - 0.04], [u, o, y + 0.094], 0.028, 8);
-  const glass = gloss(0xb9c0c2); ring(0.05, y + 0.094, 0.11, y + 0.152, BLACK); ring(0.11, y + 0.152, 0.175, y + 0.643, glass); ring(0.21, y + 0.643, 0.12, y + 0.819, BLACK); ring(0.12, y + 0.819, 0.05, y + 0.983, BLACK); m.flat(f, sq(0.21, y + 0.643), [0, 0, -1], BLACK);
-  for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) bar([u + a * 0.11, o + b * 0.11, y + 0.152], [u + a * 0.178, o + b * 0.178, y + 0.655], 0.011, 5); const [x, , z] = f.at(u, o, 0); m.mesh.lathe({ x, z, sides: 10, rings: [[0.05, y + 0.983], [0.055, y + 1.018], [0.02, y + 1.053], [0.032, y + 1.1], [0.001, y + 1.17]], ...BLACK });
 }
 
 // ---- Garrison House
