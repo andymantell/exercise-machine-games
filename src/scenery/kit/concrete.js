@@ -1,5 +1,6 @@
 // Bare concrete cast in one piece between boards, as the gun platforms and lookouts of two wars are made: walls and masses of any plan with a worn rounded edge, slopes, notches, cracks.
 import { chance } from '../kit.js';
+import { Frame } from '../parts.js';
 import { of } from './basics.js';
 
 const CAST = of('concrete', 0x8a867d), DARK = of('concrete', 0x1c1b1a), CRACK = of('concrete', 0x35322e);
@@ -75,4 +76,13 @@ export function castHut(m, f, { u0, u1, o0, o1, y0, top, bands = [], roof = null
   m.flat(f, [[a, p, roof], [b, p, roof], [b, q, roof], [a, q, roof]], [0, 0, 1], { ...felt, whole: true });
   for (const [s, e, g, h] of [[a, b, q - rim, q], [a, b, p, p + rim], [a, a + rim, p + rim, q - rim], [b - rim, b, p + rim, q - rim]]) m.flat(f, [[s, g, top], [e, g, top], [e, h, top], [s, h, top]], [0, 0, 1], lip);
   if (m.level > 1) for (const [s, e, out] of [[[a + rim, q - rim], [b - rim, q - rim], [0, -1, 0]], [[a + rim, p + rim], [b - rim, p + rim], [0, 1, 0]], [[a + rim, p + rim], [a + rim, q - rim], [1, 0, 0]], [[b - rim, p + rim], [b - rim, q - rim], [-1, 0, 0]]]) m.flat(f, [[...s, roof], [...e, roof], [...e, top], [...s, top]], out, look);
+}
+
+const BAY_TONES = [0x9d9b92, 0xaba99f, 0x8e8c84, 0xb5b2a7].map((c) => of('concrete', c));
+// The low wall a ruined glasshouse leaves standing: bays of cast concrete between slightly prouder ribs, their tops broken to different heights and a bay gone here and there (behind the barns below St Martin's vineyard, P1078).
+// line: places [x, z, ground] from one end to the other; high: of a bay; bay: how long one is; gone: how many are broken off low, 0 to 1. From further off one plain wall to a stretch.
+export function castBays(m, line, { high = 0.85, thick = 0.17, bay = 1.15, gone = 0.08, tones = BAY_TONES, seed = 1 } = {}) {
+  for (let i = 1; i < line.length; i++) { const [a, b, p] = line[i - 1], [c, d, q] = line[i], L = Math.hypot(c - a, d - b), f = new Frame(a, b, (c - a) / L, (d - b) / L), y = (u) => p + ((q - p) * u) / L, n = m.level > 1 ? Math.max(1, Math.round(L / bay)) : Math.max(1, Math.round(L / 9));
+    for (let k = 0; k < n; k++) { const u0 = (L * k) / n, u1 = (L * (k + 1)) / n, r = chance(seed * 7 + i * 31 + k * 3.7), low = m.level > 1 && r < gone, g = Math.min(y(u0), y(u1)) - 0.5, h = y((u0 + u1) / 2) + (low ? 0.25 : high * (m.level > 1 ? 0.88 + 0.16 * chance(seed + i * 13 + k * 5.3) : 0.95)), look = tones[Math.floor(chance(seed + i * 17 + k * 9.1) * tones.length)];
+      m.box(f, u0, u1, -thick / 2, thick / 2, g, h, look, { back: true }); if (m.level > 1) m.box(f, u0 - 0.06, u0 + 0.06, -thick / 2 - 0.045, thick / 2 + 0.045, g, h + (low ? 0.3 : 0.03), look, { back: true }); } }
 }
