@@ -1,7 +1,7 @@
 // What is fixed to a house: aerials, lamps, name slates, meters, pipes.
 import { PAINTS, block, chance, gutter, timber } from '../kit.js';
 import { Frame, LOOK, lin } from '../parts.js';
-import { gloss, of, paint } from './basics.js';
+import { gloss, of, paint, turnedAt } from './basics.js';
 import { lettering } from './lettering.js';
 import { plant, unionFlag } from '../garden.js';
 import { post } from './walls.js';
@@ -712,4 +712,13 @@ export function letterColumn(m, f, { u0, u1, y0, y1, o = 0, thick = 0.05, board 
 export function pennants(m, f, line, { gap = 0.55, wide = 0.25, long = 0.36, dip = 0.12, looks = [0xe3ded2, 0xa9384a, 0xd8cf8a, 0xb5475a, 0xdde0e0, 0x7d3040, 0xcfc6d6], seed = 1 } = {}) {
   if (m.level < 2) return; for (let k = 1; k < line.length; k++) { const [a, b] = [line[k - 1], line[k]], L = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.round(L / gap)), at = (t, d = 0, out = 0) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t + out, a[2] + (b[2] - a[2]) * t - dip * 4 * t * (1 - t) - d], h = wide / 2 / L; if (m.level > 2) for (let i = 0; i < n * 2; i++) m.mesh.bar(f.at(...at(i / n / 2)), f.at(...at((i + 1) / n / 2)), 0.004, of('render', 0xdcd8ce), 3);
     for (let i = 0; i < n; i++) { const t = (i + 0.5) / n, s = seed + k * 17 + i, look = of('render', looks[Math.floor(chance(s * 3.3) * looks.length)]), blow = (chance(s * 1.7) - 0.4) * 0.12; for (const q of [1, -1]) m.flat(f, [at(t - h), at(t + h), at(t + (chance(s) - 0.5) * h * 0.5, long * (0.9 + 0.2 * chance(s + 5)), blow)], [0, q, 0], look); } }
+}
+
+const BOTTLE_BLUE = of('boards', 0x2f6b83), BOTTLE_WHITE = of('render', 0xf0f1ee);
+// A low sign on a stake, its board cut like a bottle lying on its side, neck to the right, painted one colour with white words (by the lane below Higher Town, St Martin's, P800). u, o, y: where the stake stands, which way it looks: turn; long: of the whole bottle; stake: how high its belly hangs; words: [name in lettering.py, how wide, how far along the belly its middle is, how high over the belly's foot, the capitals' height], lengths as shares of `long`; mark: [along, up], a small white three-leaved sprig.
+export function bottleSign(m, f, u, o, y, { turn = 0, long = 0.66, stake = 0.32, look = BOTTLE_BLUE, ink = BOTTLE_WHITE, words = [], mark = null } = {}) {
+  if (m.level < 2) return; const g = turnedAt(f, u, o, turn), L = long, x0 = -0.37 * L, F = y + stake, P = [[0.03, 0], [0.57, 0], [0.68, 0.11], [0.74, 0.13], [0.995, 0.13], [0.995, 0.245], [0.74, 0.245], [0.68, 0.26], [0.57, 0.3], [0.03, 0.3], [0.008, 0.28], [0, 0.25], [0, 0.05], [0.008, 0.02]].map(([a, b]) => [x0 + a * L, F + b * L]), T = 0.014, side = (q) => q.map(([a, b]) => [a, b]);
+  for (const s of [1, -1]) for (const q of [[P[0], P[1], P[8], P[9], P[10], P[11], P[12], P[13]], [P[1], P[2], P[7], P[8]], [P[2], P[3], P[6], P[7]], [P[3], P[4], P[5], P[6]]]) m.flat(g, side(q).map(([a, b]) => [a, s * T, b]), [0, s, 0], look); P.forEach(([a, b], i) => { const [c, d] = P[(i + 1) % P.length]; m.flat(g, [[a, -T, b], [c, -T, d], [c, T, d], [a, T, b]], [d - b, 0, a - c], look); });
+  m.box(g, -0.055, 0.055, -T - 0.035, -T, y - 0.25, F + 0.2 * L, look, { back: true, under: true }); for (const [name, wide, mid, up, high] of words) lettering(m, g, name, { mid: x0 + mid * L, o: T + 0.002, y: F + up * L, high: high * L, wide: wide * L, look: ink });
+  if (mark) for (let i = 0; i < 3; i++) { const a = 1.5 + i * 2.09, c = Math.cos(a), s = Math.sin(a), q = (r, w) => [x0 + mark[0] * L + (c * r - s * w) * L, T + 0.002, F + mark[1] * L + (s * r + c * w) * L]; m.flat(g, [q(0, 0), q(0.022, -0.012), q(0.046, 0), q(0.022, 0.012)], [0, 1, 0], ink); }
 }

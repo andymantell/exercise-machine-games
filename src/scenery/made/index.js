@@ -339,6 +339,7 @@ import { AIRPORTFIRE } from './airportfire.js';
 import { HILLFOOT } from './hillfootcottage.js';
 import { HIGHER_TRENOWETH } from './highertrenoweth.js';
 import { PORTH_HELLICK_HOUSE } from './porthhellickhouse.js';
+import { BELOW_HIGHER_TOWN } from './belowhighertown.js';
 export const MADE = {
   233546431: karma,
   ...TOWN_BEACH,
@@ -674,4 +675,5 @@ export const MADE = {
   ...GLEN_HOUSE, ...COMMUNITY_CENTRE,
   ...AGNES_ISLAND_HALL,
   ...AGNES_SMALLEST_HOUSE,
+  ...BELOW_HIGHER_TOWN,
 };
