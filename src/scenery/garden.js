@@ -531,6 +531,11 @@ const PLANTS = {
   },
   brightleaf(m, x, y, z, size, seed, fine) { PLANTS.leaved(m, x, y, z, size, seed, fine, { tones: [0x86ad3e, 0x9cc04c, 0x6f9734, 0x5d862e], many: 950, long: 0.1, wide: 0.05, bare: 0.05, tall: 1.05 }); }, // a tall shrub of small bright leaves, and the gold and green one beside it (P1486)
   goldleaf(m, x, y, z, size, seed, fine) { PLANTS.leaved(m, x, y, z, size, seed, fine, { tones: [0xd8cf3a, 0xc2c43c, 0x8fa83a, 0xe6dc58], many: 1100, long: 0.07, wide: 0.036, bare: 0.05, tall: 1.1 }); },
+  // A big shrub clipped round by a wall, glossy green with lime tips, and the branches of it that have gone gold (P1477).
+  limeshrub(m, x, y, z, size, seed, fine) { PLANTS.leaved(m, x, y, z, size, seed, fine, { tones: [0x5f8a30, 0x86a83c, 0x4c7428, 0x6f9834, 0xa9bb4e, 0x3f6524], many: 1500, long: 0.11, wide: 0.036, bare: 0.02, tall: 1.12 }); },
+  goldbranch(m, x, y, z, size, seed, fine) { PLANTS.leaved(m, x, y, z, size, seed, fine, { tones: [0xd9c84a, 0xc2bb48, 0xe6d566, 0xa9b042], many: 1100, long: 0.1, wide: 0.034, bare: 0, tall: 1 }); },
+  // A tall glossy shrub with long leaves in whorls, as rhododendrons have (P1477).
+  whorlshrub(m, x, y, z, size, seed, fine) { PLANTS.leaved(m, x, y, z, size, seed, fine, { tones: [0x4f7a2c, 0x679338, 0x3d6424, 0x7fa646, 0x345820], many: 430, long: 0.2, wide: 0.066, bare: 0.03, tall: 1.05 }); },
   variegated(m, x, y, z, size, seed, fine) { PLANTS.leaved(m, x, y, z, size, seed, fine, { tones: [0xaab58a, 0xc9cda8, 0x8d9f6c, 0xd8d9bc], many: 1500, long: 0.06, wide: 0.032, bare: 0, tall: 1 }); }, // the clipped head of a standard with cream-edged leaves (P1486)
   magentamound(m, x, y, z, size, seed, fine) { PLANTS.pinkdaisies(m, x, y, z, size, seed, fine, [0xb52a92, 0xc43aa0, 0x9f2482, 0xd055b0], 560); }, // osteospermums in full flower over the edge of a lawn (P1486)
   // Aeoniums: bare branching stems, a flat dark purple rosette on each (P1457).

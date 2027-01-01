@@ -204,3 +204,12 @@ export function streetLamp(m, f, u, o, y, { high = 6.15, band, ring = gloss(0xc9
   const half = [[-0.04, -0.1, 0], [0.1, -0.06, 0.02], [0.16, 0.1, 0.05], [0.14, 0.52, 0.13], [0, 0.6, 0.15]], all = [...half, ...half.slice(1, -1).reverse().map(([a, b, h]) => [-a, b, h])], at = (k, h) => all.map(([a, b, c]) => [u + a * k, o + b, T - 0.1 + c + h]), lo = at(1, 0), hi = at(0.8, 0.085);
   m.flat(f, lo, [0, 0, -1], head); m.flat(f, hi, [0, 0, 1], post); lo.forEach((p, i) => { const j = (i + 1) % lo.length; m.flat(f, [p, lo[j], hi[j], hi[i]], [(p[0] + lo[j][0]) / 2 - u, (p[1] + lo[j][1]) / 2 - o - 0.3, 0], post); });
 }
+
+const NESTWOOD = of('concrete', 0x8c8a82);
+const NESTHOLE = of('concrete', 0x15130f);
+// A long nest box for sparrows up on a wall at o, from u0 to u1: weathered boards, a lid that stands out, `n` round holes in a row under it (P1477).
+export function nestBox(m, f, u0, u1, y0, y1, { o = 0, out = 0.17, n = 5, look = NESTWOOD } = {}) {
+  if (m.level < 1) return; m.box(f, u0, u1, o, o + out, y0, y1 - 0.02, look, { under: true }); if (m.level < 2) return;
+  m.box(f, u0 - 0.03, u1 + 0.03, o, o + out + 0.04, y1 - 0.02, y1 + 0.012, look, { under: true });
+  for (let i = 0; i < n; i++) { const u = u0 + ((u1 - u0) * (i + 0.5)) / n, y = y1 - 0.07; m.flat(f, Array.from({ length: 10 }, (_, k) => [u + 0.022 * Math.cos(k * 0.6283), o + out + 0.003, y + 0.022 * Math.sin(k * 0.6283)]), [0, 1, 0], NESTHOLE); }
+}
