@@ -15,6 +15,7 @@ It is made to be seen from a boat. Nothing here is meant to be walked round.
 | Windows, doors | drawn by rule (`material.js`): fronts, backs, gable ends and walls joined to a neighbour are told apart from the map | **invented** pattern, except on landmarks and on the buildings in `fronts.json` (65 in Hugh Town, 19 at Higher Town on St Martin's) |
 | Dormers | wherever the LiDAR stands clear of a fitted roof's slope | place, width and height measured; their windows and whether they are boxed or pitched are **made up** |
 | Field walls, retaining walls, the Garrison walls | lines from OpenStreetMap, heights off the LiDAR (`tools/scenery/walls.py`) | a field wall the survey could not see is drawn 1.15 m high, an **estimate** |
+| The Garrison wall from Hugh House north to the gate | one line of its own, `tools/scenery/own/garrisonwall.json`, set by photographs P699, P1120, P1535 and P442 and the 1 m ground survey: stone to the walk behind it, then a bank of ivy and turf (kind 2 in `walls.js`; its leaves close to, `wallGrowth`) | the survey had taken the growth for stone; the stretch south of Hugh House and those round the rest of the Garrison are still as the survey alone gave them |
 | Sea wall on Town Beach | traced on the LiDAR, it is not on the map | measured |
 | Boulders and carns | every knob of rock the LiDAR shows more than 0.55 m clear of what is round it (`tools/scenery/rocks.py`) | place, height and width measured; the shape of each stone is **made up** |
 | Trees, bushes, hedges | places and heights from the LiDAR; hedge lines from the map | measured; the species are not known. Pines are the tall trees that are darkest from space and as green in March as in July (`plants.py`), which picks out the belts the 360s show on Tresco, at Watermill and at Pelistry. Which garden trees in Hugh Town are palms is **made up** |
@@ -47,7 +48,8 @@ Made one at a time. Positions, plans and heights are off the LiDAR and OpenStree
 | Star Castle | 1593 | plan off five photographs solved together and the LiDAR (`src/scenery/made/starcastle.js`); its west side and the ditch are judged |
 | Cromwell's Castle | 1651 to 1652 | platform and tower off the LiDAR |
 | Old Blockhouse, Tresco | 1548 to 1552; platform 2.1 m high, sides, doorway 1.4 by 1.8 m, seven steps and the later room of 3.5 by 2.6 m (Historic England, list entry 1013662) | placed and its broken wall tops measured on the LiDAR, checked on an aerial photograph of 26 September 2018. How dark the stone is, and the chimney's size, are by eye |
-| Telegraph Tower and Buzza Tower 1803, Smith Monument 1872 | listing texts | |
+| Telegraph Tower 1803, Smith Monument 1872 | listing texts | |
+| Buzza Tower, a windmill of 1821, a memorial since 1911 and 1912 | Wikipedia; the Mills Archive | |
 | Churches | St Mary's 1838, St Nicholas 1879, Methodist 1899 | others are not dated here, so always stand |
 | Tresco Abbey | 1834 on; square tower 1891 | the tower is left out before 1891 |
 | Halangy Down mast | 1969; 76.2 m tower (planning application P/24/032) | the aerial on top is about 11 m, **measured on photographs** (two, by different ways, give 87 and 88 m in all). OpenStreetMap says 120 m, which is not used. Dish positions are **estimated** |

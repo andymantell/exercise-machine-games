@@ -8,7 +8,10 @@ import { stMartinsChurch as MADE_MARTINS } from './made/stmartinschurch.js';
 import { methodistChurch as MADE_CHAPEL } from './made/methodistchurch.js';
 import { allSaints as MADE_ALL_SAINTS } from './made/allsaints.js';
 import { oldTownChurch as MADE_OLD_TOWN_CHURCH } from './made/oldtownchurch.js';
+import { stMarysParishChurch as MADE_PARISH } from './made/stmaryschurch.js';
 import { stAgnesLighthouse as MADE_LIGHT } from './made/agneslight.js';
+import { buzzaTowerNear } from './made/buzzatower.js';
+import { buzzaChamber, buzzaHill, farChamber } from './made/buzzahill.js';
 import { telegraphTower as MADE_TELEGRAPH } from './made/telegraph.js';
 import * as DAYMARK from './made/daymark.js';
 import { postBoxLane } from './made/oldtownstreet.js';
@@ -235,11 +238,12 @@ function telegraphTower(m) { // 1803, from far off; near to it stands made/teleg
   m.lathe({ x: x + 0.25, z: z - 0.55, sides: 6, rings: [[2, 62.3], [2, 64.02]], ...paint(0x3b3f42) }); m.lathe({ x: x + 0.25, z: z - 0.55, sides: 6, rings: [[2.15, 64], [2.15, 64.12], [0, 64.27]], ...paint(0x2c2d2e) });
 }
 
-function buzzaTower(m) { // a gun tower of 1803 on the hill over Porthcressa, restored in 1911
-  const x = 644.6, z = -380.2, y = 31;
-  plainTower(m, { x, z, r: 2.75, foot: 30, top: 39, shrink: 0.1, windows: [[1.2, 36.2, 0.5, 0.7], [4.2, 36.2, 0.5, 0.7]] });
-  lathe(m, x, z, [[[3.95, y + 2.3]], [[3.95, y + 2.4], LEAD], [[2.75, y + 3.1], COVERS.slate]], 24);
-  for (let i = 0; i < 8; i++) { const t = (i / 8) * Math.PI * 2 + 0.2; m.box({ x: x + 3.3 * Math.cos(t), z: z + 3.3 * Math.sin(t), a: t, l: 1.1, w: 0.5, y0: 29.8, y1: y + 2.35, ...DRESSED }); }
+function buzzaTower(m) { // a windmill of 1821 on the hill over Porthcressa, restored in 1911 as a memorial; near to it made/buzzatower.js has it stone by stone
+  const x = 644.723, z = -379.578;
+  lathe(m, x, z, [[[2.613, 30.9]], [[2.613, 38.4], GRANITE], [[2.743, 38.4], DRESSED], [[2.743, 38.93], DRESSED], [[2.85, 38.95], DRESSED], [[2.6, 39.17], DRESSED], [[0.02, 39.17], LEAD]], 24);
+  lathe(m, x, z, [[[3.66, 33.51]], [[3.676, 33.62], LEAD], [[2.6, 34.2], COVERS.slate]], 24);
+  for (let i = 0; i < 6; i++) { const t = ((2.5 + 60 * i) * Math.PI) / 180; m.box({ x: x + 3.11 * Math.cos(t), z: z + 3.11 * Math.sin(t), a: t, l: 1.01, w: 0.464, y0: 30.9, y1: 33.55, ...DRESSED }); }
+  m.box({ x: x - 0.223, z: z - 0.332, a: 1.082, l: 1.86, w: 1.86, y0: 39.1, y1: 39.7, ...paint(0xe9e9e4) }); m.box({ x: 645.48, z: -377.52, l: 0.09, w: 0.09, y0: 38.9, y1: 42.77, ...paint(0xeef0ec) });
 }
 
 function smithMonument(m) { // 1872: rough boulders piled to a point
@@ -254,15 +258,7 @@ function smithMonument(m) { // 1872: rough boulders piled to a point
 
 // ---- Churches -------------------------------------------------------------------------------------------------------
 
-function stMarysChurch(m) { // the new church of 1838, its tower to the harbour
-  const a = -0.532, c = { a, foot: 9.5, open: 4 };
-  hall(m, { ...c, u: [849.2, 871.9], v: [-176, -163.2], eave: 20.7, ridge: 24.1 });
-  hall(m, { ...c, u: [871.8, 874.6], v: [-173, -166.2], eave: 20.2, ridge: 22.4, open: 0 });
-  hall(m, { ...c, u: [852.3, 855.9], v: [-163.3, -161.2], eave: 12.6, ridge: 13.8, turn: 1, open: 0 });
-  hall(m, { ...c, u: [848.3, 853.3], v: [-181, -175.8], eave: 27.2, roof: 0, cover: 'felt' });
-  block(m, a, [848.1, 853.5], [-181.2, -175.6], 26.6, 26.85, DRESSED);
-  battlements(m, a, [848.3, 853.3], [-181, -175.8], 27.2, DRESSED, { high: 0.9 });
-}
+const stMarysChurch = (mesh) => MADE_PARISH(mesh, 0, null, Maker); // the new church of 1838, its tower to the harbour: one drawing for near and far
 function methodistChurch(m) { // from far off; closer to it is made/methodistchurch.js
   const a = -0.259, c = { a, foot: 4.5, cover: 'slate' };
   hall(m, { ...c, u: [663.6, 681.7], v: [-407, -395.3], eave: 12.7, ridge: 17.1, open: 4 });
@@ -375,9 +371,10 @@ export const LANDMARKS = [
   { name: "Cromwell's Castle", from: 1652, at: [-1817, -5968], make: cromwellsCastle },
   { name: 'Garrison Tower', from: 0, at: [-198, -334], make: (m) => plainTower(m, { x: -198.4, z: -334.1, r: 2.65, foot: 40, top: 50.4, merlons: 9, windows: [[1, 47.4, 0.6, 0.8], [3.6, 47.4, 0.6, 0.8], [5.2, 43.8, 0.6, 0.8]] }) },
   { name: 'Telegraph Tower', from: 1803, at: [1256, -2063], make: telegraphTower, near: MADE_TELEGRAPH },
-  { name: 'Buzza Tower', from: 1803, at: [645, -380], make: buzzaTower },
+  { name: 'Buzza Tower', from: 1821, at: [645, -380], make: buzzaTower, near: (...a) => { buzzaTowerNear(...a); buzzaHill(...a); } },
+  { name: 'Burial chamber, Buzza Hill', from: 0, at: [601, -377], make: farChamber, near: buzzaChamber },
   { name: 'Smith Monument', from: 1872, at: [-950, -4310], make: smithMonument },
-  { name: "St Mary's Church", from: 1838, at: [652, -583], make: stMarysChurch },
+  { name: "St Mary's Church", from: 1838, at: [652, -583], make: stMarysChurch, near: MADE_PARISH },
   { name: "St Mary's Methodist Church", from: 1899, at: [548, -566], make: methodistChurch, near: MADE_CHAPEL },
   { name: "St Martin's Church", from: 0, at: [2843, -5619], make: stMartinsChurch, near: MADE_MARTINS },
   { name: 'St Agnes Church', from: 0, at: [-2259, 1705], make: stAgnesChurch, near: MADE_CHURCH },

@@ -56,7 +56,7 @@ export function slated(m, f, { left, right, top, foot, wide = 0.28, gauge = 0.2,
       if (near) m.flat(f, [at(a + e, w, h), at(b - e, w, h), at(b - e, w, 0), at(a + e, w, 0)], [0, away * n[2], -Math.abs(n[1])], look(color.map((x) => x * 0.6)));
     }
   }
-  if (near && backed) quad(left(0), right(0), right(run), left(run), 0, run, 0.002, 0.002, look(base.map((x) => x * 0.35)));
+  if (backed && (near || Math.abs(left(run) - left(0)) > 0.3 || Math.abs(right(run) - right(0)) > 0.3)) quad(left(0), right(0), right(run), left(run), 0, run, 0.002, 0.002, look(near ? base.map((x) => x * 0.35) : mix(base, over, 0.3))); // further off it fills the steps the courses leave along a valley
 }
 
 const of = (layer, hex) => ({ layer: LAYER[layer], color: lin(hex) });

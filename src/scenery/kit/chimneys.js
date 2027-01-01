@@ -182,3 +182,34 @@ export function partyStack(m, f, u, [o0, o1], y, top, look, { wide = 0.58, pots 
   const c = { c: 0.02, back: true }; block(m, f, a, b, o0, o1, y - 0.6, top - 0.16, look, c); block(m, f, a - 0.05, b + 0.05, o0 - 0.05, o1 + 0.05, top - 0.16, top - 0.06, look, c); block(m, f, a, b, o0, o1, top - 0.06, top, look, c);
   for (let i = 0; i < pots; i++) chimneyPot(m, f, u, o0 + ((o1 - o0) * (i + 0.5)) / pots, top, high, tint(clay, i + u), 0.11);
 }
+
+// The foot of a stack that stands out on a wall above the ground (the Strand's Catholic church, P182, P668): a broad course under the shaft, and below it a narrow tongue with a round end. u0, u1: the shaft's sides; out: how far it stands from the wall; y: the shaft's foot; drop: how deep the broad course is, tongue: [its width, its height]; proud: how far the course stands out past the shaft.
+export function corbelFoot(m, f, { u0, u1, out, y, drop = 0.34, tongue: [wide, high] = [0.34, 0.42], look, proud = 0.03 }) {
+  m.box(f, u0 - proud, u1 + proud, -0.05, out + proud, y - drop, y, look, { under: true }); if (m.level < 2) return;
+  const c = (u0 + u1) / 2, r = wide / 2, k = y - drop - (high - r), N = m.level > 2 ? 10 : 4, t = out * 0.62, at = (i) => { const a = Math.PI + (Math.PI * i) / N; return [c + r * Math.cos(a), k + r * Math.sin(a)]; };
+  m.box(f, c - r, c + r, 0, t, k, y - drop, look); for (let i = 0; i < N; i++) { const [p, h] = at(i), [q, l] = at(i + 1); m.flat(f, [[p, t, h], [q, t, l], [q, t, k], [p, t, k]], [0, 1, 0], look); m.flat(f, [[p, 0, h], [q, 0, l], [q, t, l], [p, t, h]], [(p + q) / 2 - c, 0, (h + l) / 2 - k], look); }
+}
+
+// A low stack of cement whose shoulders draw in steeply to one square pot (the Strand, P207, P80). u, o: its middle; l, w: along u and o; y0: its foot, y1: where it begins to draw in, y2: under its pot.
+export function shoulderedStack(m, f, { u, o, l = 1.0, w = 0.6, y0, y1, y2, pot = 0.65, look, clay }) {
+  m.box(f, u - l / 2, u + l / 2, o - w / 2, o + w / 2, y0, y1, look, { back: true }); const s = 0.2, A = [[-l / 2, -w / 2], [l / 2, -w / 2], [l / 2, w / 2], [-l / 2, w / 2]], B = A.map(([a, b]) => [Math.sign(a) * s, Math.sign(b) * s]);
+  for (let i = 0; i < 4; i++) { const j = (i + 1) % 4; m.flat(f, [[u + A[i][0], o + A[i][1], y1], [u + A[j][0], o + A[j][1], y1], [u + B[j][0], o + B[j][1], y2], [u + B[i][0], o + B[i][1], y2]], [A[i][0] + A[j][0], A[i][1] + A[j][1], 0.5], look); } m.flat(f, B.map(([a, b]) => [u + a, o + b, y2]), [0, 0, 1], look);
+  if (m.level > 0.5) { m.box(f, u - 0.14, u + 0.14, o - 0.14, o + 0.14, y2, y2 + pot, clay, { back: true }); if (m.level > 1) m.box(f, u - 0.17, u + 0.17, o - 0.17, o + 0.17, y2 + pot * 0.8, y2 + pot * 0.92, clay, { back: true, under: true }); }
+}
+
+// A tall clay pot with four short horns standing out round its shoulder to let the smoke out in a wind, its rim pierced with a row of holes (P515). u, o: its middle; y: its foot; turn: which way the first horn looks.
+export function hornedPot(m, f, u, o, y, { high = 0.56, r = 0.13, look = of('concrete', 0xb5603c), dark = of('concrete', 0x3a1d14), turn = 0.5 } = {}) {
+  turnedPot(m, f, u, o, [[r * 1.12, y], [r * 1.1, y + high * 0.08], [r, y + high * 0.12], [r, y + high * 0.76], [r * 1.18, y + high * 0.79], [r * 1.18, y + high * 0.85], [r * 1.02, y + high * 0.87], [r * 1.02, y + high * 0.95], [r * 1.15, y + high], [r * 0.82, y + high], [r * 0.78, y + high * 0.8], [0.001, y + high * 0.8]], look); if (m.level < 2) return;
+  const near = m.level > 2, at = (a, d, h) => f.at(u + Math.cos(a) * d, o + Math.sin(a) * d, y + high * h); for (let i = 0; i < 4; i++) { const a = turn + (i * Math.PI) / 2; m.mesh.bar(at(a, r * 0.7, 0.3), at(a, r * 1.95, 0.5), r * 0.36, look, near ? 12 : 6); if (near) m.mesh.bar(at(a, r * 1.9, 0.492), at(a, r * 1.965, 0.503), r * 0.28, dark, 10); }
+  if (near) for (let i = 0; i < 14; i++) { const a = (i / 14) * 6.2832; m.mesh.bar(at(a, r * 0.98, 0.91), at(a, r * 1.035, 0.91), r * 0.1, dark, 5); }
+}
+
+// A broad rendered stack under a cement cap that slopes in from a flat band to a row of short pots (P1120, P442). [u0, u1, o0, o1]: the shaft; foot, top: its height; slope: how far up the cap draws in, and by how much; pots: how many, along u; grown: lichen on the cap, and on the face `side` (1 towards more u, -1 towards less).
+export function slopedStack(m, f, [u0, u1, o0, o1], { foot, top, slope = [0.4, 0.3], pots = 4, high = 0.44, look = of('render', 0xe9e8e2), cap = of('concrete', 0x9a9686), clay = [0xa9684c, 0xb98a68, 0xa2604a, 0xc19a78], grown = null, side = 1, seed = 1 }) {
+  const fine = m.level > 1, near = m.level > 2, b = (p, y, z, l, c = 0.012) => (near ? block(m, f, u0 - p, u1 + p, o0 - p, o1 + p, y, z, l, { back: true, c }) : m.box(f, u0 - p, u1 + p, o0 - p, o1 + p, y, z, l, { back: true, under: true })); b(0, foot, top, look); if (m.level < 1) return;
+  b(0.07, top, top + 0.1, cap, 0.02); const y = top + 0.1, [up, inn] = slope, P = [[u0 - 0.06, o0 - 0.06], [u1 + 0.06, o0 - 0.06], [u1 + 0.06, o1 + 0.06], [u0 - 0.06, o1 + 0.06]], Q = [[u0 + inn * 0.6, o0 + inn], [u1 - inn * 0.6, o0 + inn], [u1 - inn * 0.6, o1 - inn], [u0 + inn * 0.6, o1 - inn]], out = [[0, -1], [1, 0], [0, 1], [-1, 0]];
+  P.forEach((p, i) => { const j = (i + 1) % 4; m.flat(f, [[...p, y], [...P[j], y], [...Q[j], y + up], [...Q[i], y + up]], [...out[i], 0.6], cap); }); m.flat(f, Q.map((p) => [...p, y + up]), [0, 0, 1], cap);
+  if (fine) for (let i = 0; i < pots; i++) { const u = u0 + inn * 0.6 + 0.13 + ((u1 - u0 - inn * 1.2 - 0.26) * i) / Math.max(1, pots - 1), o = (o0 + o1) / 2, [x, , z] = f.at(u, o, 0), h = y + up - 0.02, H = high * (0.92 + 0.16 * chance(i * 3.3 + seed)), C = of('concrete', clay[i % clay.length]); m.mesh.lathe({ x, z, sides: near ? 16 : 7, rings: [[0.118, h], [0.1, h + H * 0.75], [0.125, h + H * 0.8], [0.125, h + H], [0.085, h + H], [0.08, h + 0.1]], ...C }); }
+  if (near && grown) { const spot = (g, [a, c], [d, e], o, n, k) => { for (let i = 0; i < n; i++) { const q = (w) => chance(i * 1.9 + w * 7.3 + seed + k), r = 0.02 + 0.07 * q(1) ** 2, u = a + r + (c - a - 2 * r) * q(2), h = d + r + (e - d - 2 * r) * q(3) ** 0.7; m.flat(g, Array.from({ length: 7 }, (_, v) => { const t = (v / 7) * 6.2832, w = r * (0.65 + 0.5 * q(v + 5)); return [u + Math.cos(t) * w, o + 0.004 + i * 1e-5, h + Math.sin(t) * w]; }), [0, 1, 0], of('concrete', grown[Math.floor(q(4) * grown.length)])); } };
+    spot(f, [u0 - 0.06, u1 + 0.06], [top, top + 0.1], o1 + 0.07, 40, 1); const g = f.across(side > 0 ? u1 : u0, 0, side), s = Math.sign((g.at(1, 0, 0)[0] - g.at(0, 0, 0)[0]) * f.n[0] + (g.at(1, 0, 0)[2] - g.at(0, 0, 0)[2]) * f.n[1]), e = [s * o0, s * o1].sort((p, q) => p - q); spot(g, e, [foot + (top - foot) * 0.25, top], 0, 130, 3); }
+}

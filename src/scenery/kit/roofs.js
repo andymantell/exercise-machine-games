@@ -3,7 +3,7 @@ import { ashlar, block, chance, gutter, rolltiles, ridge, PAINTS, corrugated, sh
 import { lin, Frame } from '../parts.js';
 import { lichen, slated } from '../recipes.js';
 import { LAYER } from '../textures.js';
-import { gloss, of, edged, paint, xz, between, outward, mix } from './basics.js';
+import { gloss, of, edged, paint, xz, between, outward, mix, tint } from './basics.js';
 
 const BLACK = gloss(0x24262a, 'black');
 const GLAZED = { ...gloss(0x9fb0b4, 'varnish') };
@@ -68,6 +68,15 @@ export function gableCopings(m, g, { mid, half: wide, eave: low, top, thick = 0.
     if (ends) m.box(g, Math.min(mid + s * (half - 0.14), mid + s * (half + 0.14)), Math.max(mid + s * (half - 0.14), mid + s * (half + 0.14)), back, front, eave - 0.34, eave + thick * 0.8, look, { under: true, back: true });
   }
   if (ends) m.box(g, mid - 0.15, mid + 0.15, back, front, top - 0.05, top + thick + 0.12, look, { back: true });
+}
+
+const DORMER_LID = of('concrete', 0x9fa3a4);
+// A wide boxed dormer under a flat lid, with any windows in its front: f looks out of it, its front at o from u0 to u1, from `foot` up to `lid`. slope: [[o, y] of the ridge, [o, y] of the eave], so its cheeks end where the tiles reach the lid;
+// holes: its windows; over: how far the lid stands out; sides: which cheeks are to be seen, [left, right]; to: where its lid ends behind, if it runs on.
+export function boxDormer(m, f, { u0, u1, o, foot, lid, slope: [[mid, top], [e, ye]], holes = [], look = UPVC, cheeks = look, edge = UPVC, cover = DORMER_LID, thick = 0.12, over = 0.1, sides = [1, 1], to = null }) {
+  const y = (v) => top + ((ye - top) * (v - mid)) / (e - mid), meet = Math.min(Math.max(mid, e - ((lid - ye) * (e - mid)) / (top - ye)), o), back = to ?? meet - 0.05; m.wall(f, { u0, u1, o, y0: foot - 0.12, top: [[u0, lid], [u1, lid]], look, holes });
+  [[u0, -1], [u1, 1]].forEach(([u, s], i) => sides[i] && m.flat(f, [[u, o, y(o) - 0.1], [u, o, lid], [u, meet, lid], [u, meet, y(meet) - 0.1]], [s, 0, 0], cheeks));
+  const a = u0 - over, b = u1 + over, p = o + over; m.box(f, a, b, p - 0.04, p, lid, lid + thick, edge, { under: true }); for (const [u, s] of [[a, -1], [b, 1]]) m.flat(f, [[u, p, lid], [u, p, lid + thick], [u, back, lid + thick], [u, back, lid]], [s, 0, 0], edge); m.flat(f, [[a, p, lid], [b, p, lid], [b, back, lid], [a, back, lid]], [0, 0, -1], edge); m.flat(f, [[a, p, lid + thick], [b, p, lid + thick], [b, back, lid + thick], [a, back, lid + thick]], [0, 0, 1], cover);
 }
 
 // Interlocking concrete tiles, each tone with the orange of lichen over it
@@ -234,16 +243,16 @@ const box = edged(0.01);
 const pick = ([x, , z]) => [x, z];
 // The four walls of a plain block from (u0, o0) to (u1, o1), o0 its front, as frames of their own: s along each from its left end as seen from outside, 0 where u or o is 0.
 const four = (f, u0, u1, o0, o1) => ({ front: [new Frame(...pick(f.at(0, o0, 0)), ...f.t), u0, u1], right: [f.across(u1, 0, 1), -o0, -o1], back: [f.back(0, o1), -u1, -u0], left: [f.across(u0, 0, -1), o1, o0] });
-// A hipped roof over a plain block from (u0, o0) to (u1, o1). R: its ridge from one end to the other as [u, o]; hips: what lies along the hips; sides: those to be drawn, each with the eave it may have of its own.
+// A hipped roof over a plain block from (u0, o0) to (u1, o1). R: its ridge from one end to the other as [u, o]; hips: what lies along the hips and the ridge, or (side, 0 left or 1 right) => look or null, side 'ridge' too, where one is a valley or runs into another roof; sides: those to be drawn, each with the eave it may have of its own.
 export function hippedRoof(m, f, { u0, u1, o0, o1, R, top, eave, over = 0.16, slate, growth, grown, wide = 0.34, gauge = 0.24, seed = 1, sides = ['front', 'right', 'back', 'left'], fascia, hips = MORTAR }) {
-  const F = four(f, u0, u1, o0, o1), S = { front: ([u, o]) => [u, o - o0], right: ([u, o]) => [-o, u - u1], back: ([u, o]) => [-u, o1 - o], left: ([u, o]) => [o, u0 - u] }, some = m.level > 0.5;
+  const F = four(f, u0, u1, o0, o1), S = { front: ([u, o]) => [u, o - o0], right: ([u, o]) => [-o, u - u1], back: ([u, o]) => [-u, o1 - o], left: ([u, o]) => [o, u0 - u] }, some = m.level > 0.5, edge = typeof hips === 'function' ? hips : () => hips, crown = edge('ridge', 0);
   sides.forEach((name, i) => {
     const [g, a, b] = F[name], P = R.map(S[name]).sort((p, q) => p[0] - q[0]), d = Math.max(...P.map((p) => p[1])), Q = P.filter((p) => p[1] > d - 1e-3), fall = (top - eave) / -d, y = eave - over * fall, run = Math.hypot(over - d, top - y), L = [Q[0][0], a - over], Z = [Q.at(-1)[0], b + over];
     slated(m, g, { left: (v) => L[0] + ((L[1] - L[0]) * v) / run, right: (v) => Z[0] + ((Z[1] - Z[0]) * v) / run, top: [d, top], foot: [over, y], slate, growth, grown: grown ?? lichen({ ridge: 0.2, all: 0.1 }), wide, gauge, seed: seed + i * 7 });
     if (some) { m.flat(g, [[L[1], over, y - 0.04], [Z[1], over, y - 0.04], [b, 0, eave - 0.05], [a, 0, eave - 0.05]], [0, 0, -1], SOFFIT_HIPPEDROOF); if (fascia) box(m, g, a - over + 0.01, b + over - 0.01, over - 0.06, over - 0.02, y - 0.15, y + 0.01, fascia); if (fascia && m.level > 2) gutter(m, g, a - over, b + over, over - 0.02, y + 0.0, fascia); }
-    if (m.level > 1) for (const [p, q] of [[Q[0][0], a - over], ...(Q.length > 1 || i % 2 === 0 ? [[Q.at(-1)[0], b + over]] : [[Q[0][0], b + over]])]) m.mesh.bar(g.at(p, d, top + 0.025), g.at(q, over, y + 0.035), 0.055, hips, m.level > 2 ? 6 : 4);
+    if (m.level > 1) [[Q[0][0], a - over], [Q.at(-1)[0], b + over]].forEach(([p, q], k) => { const look = edge(name, k); if (look) m.mesh.bar(g.at(p, d, top + 0.025), g.at(q, over, y + 0.035), 0.055, look, m.level > 2 ? 6 : 4); });
   });
-  if (m.level > 1) { const [p, q] = R, l = Math.hypot(q[0] - p[0], q[1] - p[1]), n = Math.max(1, Math.round(l / 0.45)); for (let i = 0; i < n; i++) { const at = (t) => f.at(p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t, top + 0.03 + 0.008 * chance(i + seed)); m.mesh.bar(at(i / n + 0.004), at((i + 1) / n - 0.004), 0.085, { ...hips, color: hips.color.map((v) => v * (0.88 + 0.2 * chance(i * 3 + seed))) }, m.level > 2 ? 9 : 5); } }
+  if (m.level > 1 && crown) { const [p, q] = R, l = Math.hypot(q[0] - p[0], q[1] - p[1]), n = Math.max(1, Math.round(l / 0.45)); for (let i = 0; i < n; i++) { const at = (t) => f.at(p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t, top + 0.03 + 0.008 * chance(i + seed)); m.mesh.bar(at(i / n + 0.004), at((i + 1) / n - 0.004), 0.085, { ...crown, color: crown.color.map((v) => v * (0.88 + 0.2 * chance(i * 3 + seed))) }, m.level > 2 ? 9 : 5); } }
 }
 
 const RIDGE = paint(0x7f7768);
@@ -402,6 +411,71 @@ const HOOK = of('concrete', 0x9fa4a8);
 export function slateHooks(m, f, { u0, u1, top: [oa, ya], foot: [ob, yb], wide = 0.28, gauge = 0.2, look = HOOK }) {
   if (m.level < 3) return; const run = Math.hypot(ob - oa, yb - ya), d = [(ob - oa) / run, (yb - ya) / run], n = [-d[1] * Math.sign(ob - oa), Math.abs(d[0])], rows = Math.round(run / gauge), G = run / rows, c = Math.round((u1 - u0) / wide), w = (u1 - u0) / c, P = (u, v, h) => [u, oa + d[0] * v + n[0] * h, ya + d[1] * v + n[1] * h];
   for (let j = 1; j < rows; j++) for (let i = 0; i < c; i++) { const u = u0 + w * (i + (j % 2 ? 1 : 0.5)), v = j * G; if (u > u1 - 0.05) continue; m.flat(f, [P(u - 0.006, v - 0.035, 0.046), P(u + 0.006, v - 0.035, 0.046), P(u + 0.006, v + 0.004, 0.046), P(u - 0.006, v + 0.004, 0.046)], [0, n[0], n[1]], look); }
+}
+
+// One side of a mansard: slates hung on a wall that leans back, with a painted board up each end (Anjeric on the Strand, P182, P112, P24). f: along its foot, which stands at o = 0 from u0 to u1 at height y0; at y1 it has gone back by `inn`, and its two ends have drawn in by `ends`, [left, right]. boards: [left, right] width of the boards, 0 for none. Windows: `mansardLight`.
+export function mansardSide(m, f, { u0, u1, y0, y1, inn = 0.2, ends = [0, 0], boards = [0.14, 0.14], slate, growth, grown, look = UPVC, seed = 1, wide = 0.25, gauge = 0.17, vary = 0.14 }) {
+  const run = Math.hypot(inn, y1 - y0), L = (v) => u0 + ends[0] * (1 - v / run), R = (v) => u1 - ends[1] * (1 - v / run), T = 0.05, at = (v) => [-inn * (1 - v / run), y1 + ((y0 - y1) * v) / run];
+  slated(m, f, { left: L, right: R, top: [-inn, y1], foot: [0, y0], slate, growth, grown: grown ?? lichen({ ridge: 0.05, all: 0.05 }), wide, gauge, vary, seed });
+  for (const [b, e, s] of [[boards[0], L, 1], [boards[1], R, -1]]) if (b && m.level > 0.5) { const [a, p] = at(0), [c, q] = at(run), u = e(0), v = e(run), k = b * s; m.flat(f, [[u, a + T, p], [u + k, a + T, p], [v + k, c + T, q], [v, c + T, q]], [0, 1, 0], look); for (const d of [0, k]) m.flat(f, [[u + d, a - 0.02, p], [u + d, a + T, p], [v + d, c + T, q], [v + d, c - 0.02, q]], [d ? s : -s, 0, 0], look); }
+  if (m.level > 0.5) m.flat(f, [[u0, 0.05, y0], [u1, 0.05, y0], [u1, -0.1, y0], [u0, -0.1, y0]], [0, 0, -1], SOFFIT);
+}
+
+// A window that stands upright in a mansard's slates, in a broad painted frame with a cheek each side: u0..u1, y0..y1 the frame's outside, its face at o; split: where its uprights stand; rail: how wide the frame is.
+export function mansardLight(m, f, { u0, u1, y0, y1, o = 0.03, split = [], vent, rail = 0.13, deep = 0.3, look = UPVC }) {
+  if (m.level < 2) { m.window(f, o + 0.01, { u0, u1, y0, y1, style: { split, vent }, paint: look, make: 'casement', frame: 0.12 }); return; }
+  for (const [a, b, p, q] of [[u0, u0 + rail, y0, y1], [u1 - rail, u1, y0, y1], [u0 + rail, u1 - rail, y1 - rail, y1], [u0 + rail, u1 - rail, y0, y0 + rail]]) m.box(f, a, b, o - 0.08, o, p, q, look, { under: true });
+  for (const [u, s] of [[u0, -1], [u1, 1]]) m.flat(f, [[u, o, y0], [u, o, y1], [u, o - deep, y1], [u, o - deep, y0]], [s, 0, 0], look); m.flat(f, [[u0, o, y1], [u1, o, y1], [u1, o - deep, y1], [u0, o - deep, y1]], [0, 0, 1], look); m.box(f, u0 - 0.05, u1 + 0.05, o - 0.1, o + 0.05, y0 - 0.05, y0, look, { under: true });
+  m.window(f, o - 0.06, { u0: u0 + rail, u1: u1 - rail, y0: y0 + rail, y1: y1 - rail, style: { split, vent }, make: 'casement', paint: look, frame: 0.055, ajar: false });
+}
+
+// The small slated roof of an oriel that runs back into the house's own (P320, P207): hips up from three eaves to a clay finial, and a clay ridge from there to the slope behind. plan: its eaves as four [u, o] places, left to right; eave: their height; tip: [u, o, y] of the finial's foot; back: [o, y] where the ridge meets the slope.
+export function orielRoof(m, f, { plan, eave, tip, back: [o, y], look, clay, finial = 0.5 }) {
+  const P = plan.map(([u, p]) => [u, p, eave]), B = [tip[0], o, y]; m.flat(f, [P[0], P[1], tip], [-1, 0.5, 1], look); m.flat(f, [P[1], P[2], tip], [0, 1, 1], look); m.flat(f, [P[2], P[3], tip], [1, 0.5, 1], look); m.flat(f, [P[0], tip, B], [-1, 0, 1], look); m.flat(f, [P[3], tip, B], [1, 0, 1], look);
+  m.flat(f, [...P], [0, 0, -1], UPVC); if (m.level < 2) return; for (const e of P) m.mesh.bar(f.at(...e), f.at(...tip), 0.03, look, 5); m.mesh.bar(f.at(tip[0], tip[1] - 0.05, tip[2] + 0.03), f.at(B[0], B[1], B[2] + 0.03), 0.08, clay, 8);
+  if (m.level > 2) for (let p = tip[1] - 0.15; p > o; p -= 0.12) m.mesh.bar(f.at(tip[0], p, tip[2] + 0.06), f.at(tip[0], p, tip[2] + 0.17), 0.028, clay, 6); // the crest's knobs
+  const [x, , z] = f.at(tip[0], tip[1], 0), h = tip[2]; m.mesh.lathe({ x, z, sides: 10, rings: [[0.12, h - 0.08], [0.11, h + 0.08], [0.06, h + 0.13], [0.055, h + finial * 0.65], [0.1, h + finial * 0.72], [0.085, h + finial * 0.9], [0.01, h + finial]], ...clay });
+}
+
+// A gabled dormer under slates of its own, with a clad front and cheeks: f looks out of it. mid: its middle; half: half as wide as its front; face, back: how far out its front stands and its ridge ends; foot, eave, top: of its front; win: its window, { half, y0, y1, style }; slates: as for `slated`; board: the white boards along its edges.
+export function slatedDormer(m, f, { mid, half, face, back, foot, eave, top, win, clad, cheeks = clad, slates, board = UPVC, ridge = CREST, lip = 0.12, over = 0.1, seed = 1 }) {
+  const fall = (top - eave) / half, e = half + lip, ey = eave - lip * fall, W = { u0: mid - win.half, u1: mid + win.half, y0: win.y0, y1: win.y1, deep: 0.07, sill: false, style: 2, paint: board, ...win.more };
+  m.wall(f, { u0: mid - half, u1: mid + half, o: face, y0: foot, top: [[mid - half, eave], [mid, top], [mid + half, eave]], look: clad, holes: [W] }); for (const s of [-1, 1]) m.flat(f, [[mid + s * half, face, foot], [mid + s * half, back, foot], [mid + s * half, back, eave], [mid + s * half, face, eave]], [s, 0, 0], cheeks);
+  for (const way of [-1, 1]) { const { g, s } = outward(f, mid, way), a = Math.min(s * back, s * (face + over)), b = Math.max(s * back, s * (face + over)); slated(m, g, { left: () => a, right: () => b, top: [0, top], foot: [e, ey], ...slates, seed: seed + way }); m.flat(g, [[a, 0, top - 0.04], [b, 0, top - 0.04], [b, e, ey - 0.04], [a, e, ey - 0.04]], [0, -fall, -1], board); m.flat(g, [[a, e, ey - 0.12], [b, e, ey - 0.12], [b, e, ey + 0.03], [a, e, ey + 0.03]], [0, 1, 0], board); }
+  bargeLine(m, f, [[mid - e, ey + 0.04], [mid, top + 0.04], [mid + e, ey + 0.04]], face + over, 0.15, board); if (m.level > 1) { crest(m, f, [mid, back, top + 0.03], [mid, face + over, top + 0.03], ridge, 0.07); m.box(f, mid - half - 0.05, mid + half + 0.05, face - 0.02, face + 0.07, win.y0 - 0.2, win.y0 - 0.1, board, { under: true }); }
+}
+
+const CAPS = [0x7c4d3a, 0x73483a, 0x85553f, 0x6c4a3c, 0x7f583f], CAPS_GROWN = [0x946440, 0x8c6a48, 0x766a58];
+// Half-round clay tiles laid one by one along a ridge or a hip, each lapping the next by a hand, orange with lichen here and there (P1207, P1285): from a up to b, both [u, o, y]. tones: the clay's colours; grown: the lichen's, on `much` of them; long: of one tile. One line from further off, and there from afar too, for these make the roof's outline.
+export function capTiles(m, f, a, b, { r = 0.11, long = 0.45, tones = CAPS, grown = CAPS_GROWN, much = 0.35, seed = 1 } = {}) {
+  if (m.level < 0.5) return; const A = f.at(...a), B = f.at(...b), l = Math.hypot(...A.map((v, i) => v - B[i])), at = (t) => A.map((v, i) => v + (B[i] - v) * t);
+  if (m.level < 3) { m.mesh.bar(A, B, r, of('concrete', tones[0]), m.level > 1 ? 5 : 3); return; }
+  const n = Math.max(1, Math.round(l / long)); for (let i = 0; i < n; i++) { const c = chance(seed * 7.7 + i * 3.1), list = chance(seed + i * 5.3) < much ? grown : tones, look = tint(of('concrete', list[Math.floor(c * list.length)]), seed + i, 0.18); m.mesh.bar(at(i / n), at((i + 0.93) / n), r, look, 10); m.mesh.bar(at((i + 0.9) / n), at((i + 1) / n), r * 1.13, look, 10); }
+}
+
+// Pale runs down the slates below a chimney or a sheet of lead, where the rain has carried lime (P1207, P1203). The slope falls from `top` to `foot` ([o, y]); runs from u0 to u1 begin `from` metres down it and reach at most `to`. Close to, and from the middle distance the broad ones.
+export function paleRuns(m, f, { top: [o0, y0], foot: [o1, y1], u0, u1, from, to, many = 16, look = of('concrete', 0x767e86), seed = 1, lift = 0.045 }) {
+  if (m.level < 2) return; const run = Math.hypot(o1 - o0, y1 - y0), way = Math.sign(o1 - o0), n = [0, (way * (y0 - y1)) / run, Math.abs(o1 - o0) / run], P = (u, v) => [u, o0 + ((o1 - o0) * v) / run + n[1] * lift, y0 + ((y1 - y0) * v) / run + n[2] * lift], k = m.level > 2 ? many : Math.ceil(many / 3);
+  for (let i = 0; i < k; i++) { const c = (q) => chance(seed + i * 4.7 + q), u = u0 + (u1 - u0) * c(1), a = from + 0.25 * c(2), e = a + (to - a) * (0.3 + 0.7 * c(3) ** 1.5), w = (0.008 + 0.028 * c(4) ** 2) * (m.level > 2 ? 1 : 2), s = 0.12 * (c(5) - 0.5); m.flat(f, [P(u - w, a), P(u + w, a), P(u + w * 0.7 + s * 0.6, a + (e - a) * 0.6), P(u + s, e), P(u - w * 0.7 + s * 0.6, a + (e - a) * 0.6)], n, tint(look, seed + i, 0.3)); }
+}
+
+const STANDING_GREY = of('render', 0x5a6168);
+// A low roof of grey metal sheet on four sides, standing seams running up each to a flat-topped lantern in the middle (the church hall, P394). eave: its height at the edge u0, u1, o0, o1; head: { u0, u1, o0, o1, y }, where it meets the lantern; edge: how deep the sheet is folded down.
+export function seamedPyramid(m, f, { u0, u1, o0, o1, eave, head: H, pitch = 0.5, edge = 0.14, look = STANDING_GREY, trim = gloss(0x3f444a, 'grey'), seed = 1 }) {
+  const low = [[u0, o1], [u1, o1], [u1, o0], [u0, o0]], top = [[H.u0, H.o1], [H.u1, H.o1], [H.u1, H.o0], [H.u0, H.o0]], out = [[0, 1], [1, 0], [0, -1], [-1, 0]], mixp = (p, q, t) => [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t];
+  low.forEach((a, i) => {
+    const j = (i + 1) % 4, b = low[j], c = top[j], d = top[i], [x, z] = out[i], L = Math.hypot(b[0] - a[0], b[1] - a[1]), l = Math.hypot(c[0] - d[0], c[1] - d[1]), from = Math.hypot(d[0] - a[0], d[1] - a[1]) && Math.abs((d[0] - a[0]) * (b[0] - a[0]) + (d[1] - a[1]) * (b[1] - a[1])) / L, P = (q, y) => [...q, y], n = m.level > 1 ? Math.round(L / pitch) : 1;
+    m.flat(f, [P(a, eave), P(b, eave), P(c, H.y), P(d, H.y)], [x * 0.3, z * 0.3, 1], { ...look, whole: true }); m.flat(f, [P(a, eave - edge), P(b, eave - edge), P(b, eave), P(a, eave)], [x, z, 0], trim); if (m.level < 2) return;
+    for (let k = 1; k < n; k++) { const t = k / n, s = t * L, q = mixp(a, b, t), up = s < from ? s / from : s > from + l ? (L - s) / (L - from - l) : 1, inward = [(d[0] - a[0]) - (b[0] - a[0]) * (from / L), (d[1] - a[1]) - (b[1] - a[1]) * (from / L)], e = [q[0] + inward[0] * up, q[1] + inward[1] * up], y = eave + (H.y - eave) * up, w = [(b[0] - a[0]) / L, (b[1] - a[1]) / L], h = 0.035; if (up < 0.04) continue;
+      for (const r of [-1, 1]) m.flat(f, [P([q[0] + w[0] * r * 0.012, q[1] + w[1] * r * 0.012], eave), P([e[0] + w[0] * r * 0.012, e[1] + w[1] * r * 0.012], y), P([e[0], e[1]], y + h), P(q, eave + h)], [w[0] * r, w[1] * r, 0.3], tint(look, seed + k * 2.3 + i, 0.14)); }
+    m.mesh.bar(f.at(...P(a, eave + 0.02)), f.at(...P(d, H.y + 0.02)), 0.035, look, m.level > 2 ? 6 : 4);
+  });
+}
+
+// New clay hip or ridge tiles, each butted to the next with a line of mortar between (Island Fish): from a to b, [u, o, y]; long: a tile; r: half its width.
+export function hipTiles(m, f, a, b, { look = of('concrete', 0xc4714c), r = 0.125, long = 0.42, joint = of('concrete', 0x8a5a42), seed = 1 } = {}) {
+  if (m.level < 2) { crest(m, f, a, b, look, r); return; } const L = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]), n = Math.max(1, Math.round(L / long)), at = (t) => f.at(...a.map((v, i) => v + (b[i] - v) * t)), near = m.level > 2, gap = 0.014 / L;
+  for (let i = 0; i < n; i++) { m.mesh.bar(at(i / n + (near ? gap / 2 : 0)), at((i + 1) / n - (near ? gap / 2 : 0)), r, tint(look, seed + i * 3.3, 0.16), near ? 12 : 5); } if (near) m.mesh.bar(at(0), at(1), r - 0.007, joint, 10);
 }
 
 // A block of dressed stone that ends a gable's coping, at its foot (a kneeler) or on its point (the Town Hall, P465): u0..u1, o0..o1, y0..y1 with broken faces, a cap slab standing `over` all round, `cap` high, and small corbels under its front. n: how many corbels.
