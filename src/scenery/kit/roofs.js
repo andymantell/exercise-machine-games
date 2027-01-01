@@ -671,3 +671,21 @@ export function hipCorner(m, f, { at: [U, O], side: A, behind: B, slates, cover,
   }
   if (m.level > 1) { capTiles(m, f, [...b, low + 0.02], [...a, top + 0.03], { tones, much: 0, seed }); const { g, s } = outward(f, b[0], -1), W = f.back(0, 0), run = (e, p, q, o, y) => (near ? gutter(m, e, Math.min(p, q), Math.max(p, q), o, y - 0.02, spout) : m.box(e, Math.min(p, q), Math.max(p, q), o, o + 0.11, y - 0.09, y - 0.01, spout, { under: true, back: true })); run(W, -U, -b[0], -b[1], B.eave[1]); run(g, s * O, s * b[1], 0, A.eave[1]); }
 }
+
+// The lid and the cheeks of a long dormer that stands flush with the wall below it: the wall itself runs up through the eave to `head` and carries the windows (the gabled house by Porthcressa, P1072); f looks out of it. slope: [[o, y] of the ridge, [o, y] of the eave]; rise: how far its lid climbs for each metre back, until it meets the slope; over: how far the lid stands out; high: of its edge.
+export function flushDormer(m, f, { u0, u1, o = 0, head, slope: [[mid, top], [e, ye]], rise = 0.35, over = 0.14, high = 0.13, look = UPVC, edge = UPVC, cover = DORMER_LID }) {
+  const fall = (top - ye) / (e - mid), y = (v) => ye + fall * (e - v), lid = (v) => head + rise * (o - v), back = Math.max(mid, o - (head - y(o)) / (fall - rise)), p = o + over, a = u0 - over, b = u1 + over;
+  for (const [u, s] of [[u0, -1], [u1, 1]]) m.flat(f, [[u, o, y(o) - 0.1], [u, o, lid(o)], [u, back, lid(back)]], [s, 0, 0], look);
+  m.flat(f, [[a, p, lid(p) + high], [b, p, lid(p) + high], [b, back - 0.1, lid(back) + high * 0.5], [a, back - 0.1, lid(back) + high * 0.5]], [0, rise, 1], cover); m.flat(f, [[a, p, lid(p)], [b, p, lid(p)], [b, back, lid(back)], [a, back, lid(back)]], [0, -rise, -1], edge);
+  m.flat(f, [[a, p, lid(p)], [b, p, lid(p)], [b, p, lid(p) + high], [a, p, lid(p) + high]], [0, 1, 0], { ...edge, whole: true }); for (const [u, s] of [[a, -1], [b, 1]]) m.flat(f, [[u, p, lid(p)], [u, p, lid(p) + high], [u, back, lid(back) + high * 0.5], [u, back, lid(back)]], [s, 0, 0], { ...edge, whole: true });
+  if (m.level > 2) gutter(m, f, a, b, p, lid(p) + high * 0.7, edge);
+}
+
+const LAPSHADE = of('concrete', 0x77766f);
+// A deep band of wide boards, each lapping the next, round a flat-roofed room under the edge of its roof (P1072). line: [u, o] places with the outside on the left hand of the way it runs when `way` is -1, on the right when it is 1; n: how many boards; lean: how far each stands out at its foot.
+export function lappedBand(m, f, line, y0, y1, { n = 3, lean = 0.025, look = UPVC, way = 1 } = {}) {
+  for (let i = 1; i < line.length; i++) {
+    const [A, B] = way > 0 ? [line[i - 1], line[i]] : [line[line.length - i], line[line.length - i - 1]], P = xz(f, ...A), Q = xz(f, ...B), { f: g, long } = between(P, Q), k = m.level > 1 ? n : 1, h = (y1 - y0) / k;
+    for (let j = 0; j < k; j++) { const a = y0 + j * h, t = m.level > 1 ? lean : 0.02; m.flat(g, [[-t, t, a], [long + t, t, a], [long + t * 0.3, t * 0.3, a + h], [-t * 0.3, t * 0.3, a + h]], [0, 1, 0.05], look); m.flat(g, [[-t, t, a], [long + t, t, a], [long, 0, a], [0, 0, a]], [0, 0, -1], look); if (m.level > 2 && j) m.flat(g, [[0, t * 0.3 + 0.002, a - 0.012], [long, t * 0.3 + 0.002, a - 0.012], [long, t * 0.3 + 0.002, a], [0, t * 0.3 + 0.002, a]], [0, 1, 0], LAPSHADE); }
+  }
+}

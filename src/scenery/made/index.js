@@ -172,6 +172,8 @@ import { HONEYSUCKLE } from './honeysuckle.js';
 import { SILVER_STREET } from './silverstreet.js';
 import { PORTHCRESSA_VIEW } from './porthcressaview.js';
 import { THE_WRASSE } from './thewrasse.js';
+import { PORTHCRESSA_CORNER } from './porthcressacorner.js';
+import { HALANGY_POINT } from './halangypoint.js';
 import { SPANISH_LEDGE } from './spanishledge.js';
 import { TOWN_HALL } from './townhall.js';
 import { FOREDECK } from './foredeck.js';
@@ -370,6 +372,8 @@ export const MADE = {
   ...GRENOFEN,
   ...PORTHCRESSA_VIEW,
   ...THE_WRASSE,
+  ...PORTHCRESSA_CORNER,
+  ...HALANGY_POINT,
   ...LOWER_STRAND,
   ...STRAND_CHURCH,
   ...STRAND_WEST,
