@@ -10,7 +10,7 @@ import { boxSash, casement, sillsAt } from '../kit/windows.js';
 import { bargeBoard, crest, fasciaLid, slateSlope } from '../kit/roofs.js';
 import { pottedStack } from '../kit/chimneys.js';
 import { beddedWall, castWall, picketGate } from '../kit/yardwalls.js';
-import { greatBoulder } from '../kit/ground.js';
+import { gravel, greatBoulder } from '../kit/ground.js';
 import { grow } from '../kit/planting.js';
 
 export const M = new Frame(1461.478, -69.825, 0.85, 0.5267), G = new Frame(1489.146, -60.806, 0.8734, 0.487);
@@ -27,7 +27,7 @@ function slates(m, f, a, b, [mid, top], feet, kind, seed) {
   crest(m, f, [a, mid, top + 0.03], [b, mid, top + 0.03], RED, 0.09);
 }
 
-const WINDOWS = [2.83, 7.75, 10.45].flatMap((u) => [sash(u, 12.72, 14.0), sash(u, 10.17, 11.48)]), DOOR = { u0: 4.78, u1: 5.72, y0: FLOOR + 0.08, y1: 11.5, style: 'door', leaf: 'boards', paint: BLUE, deep: 0.12, sill: false };
+const WINDOWS = [2.83, 7.75, 10.45].flatMap((u) => [sash(u, 12.72, 14.0), sash(u, 10.17, 11.48)]), DOOR = { u0: 4.78, u1: 5.72, y0: FLOOR + 0.08, y1: 11.5, style: 'door', leaf: 'boards', paint: BLUE, frame: BLUE, deep: 0.12, sill: false };
 function house(m) {
   const f = M, W = f.across(A, 0, -1), E = f.across(L, 0, 1), R = f.back(0, 0), line = [[D, at(D) - 0.04], [MID, TOP - 0.04], [0, at(0) - 0.04]], turned = line.map(([o, y]) => [-o, y]).reverse(), high = [sash(-1.1, 12.4, 13.85, 0.85)], rear = list(m, flip([sash(9.2, 12.72, 13.9), plain(8.6, 9.8, 10.2, 11.3, [0.5])]));
   m.wall(f, { u0: A, u1: L, y0: FOOT, top: [[A, at(0) - 0.04], [L, at(0) - 0.04]], look: WHITE, holes: [...WINDOWS, ...list(m, [DOOR])] }); m.wall(R, { u0: -L, u1: -A, o: -D, y0: FOOT, top: [[-L, at(D) - 0.04], [-A, at(D) - 0.04]], look: WHITE, holes: rear });
@@ -61,9 +61,11 @@ function wing(m) {
 
 // Before it: the grey stone wall along the lane, stepping up before the sunroom, its white end pier, and the white splayed piece opposite the door.
 const WALL = [[-5.5, 6.0, 8.68], [-2, 6.1, 8.85], [1.5, 6.25, 9.05], [4.35, 6.3, 9.18]], WALL2 = [[6.95, 6.3, 9.22], [9, 6.2, 9.27], [11.1, 6.0, 9.3]], WALL3 = [[11.1, 6.0, 9.58], [14, 5.4, 9.62], [17, 4.9, 9.68], [21.3, 4.3, 9.72]];
+const LAND = [[7.5, 8.35], [6, 8.45], [4, 8.62], [2, 8.87], [0, 9.03], [-2, 9.2], [-4, 9.34], [-6, 9.47], [-8, 9.65]], DRIVE = (o) => { const i = Math.max(1, Math.min(LAND.length - 1, LAND.findIndex(([v]) => v <= o))), [a, p] = LAND[i - 1], [b, q] = LAND[i]; return p + ((q - p) * (a - o)) / (a - b); }; // the game's ground along the drive
 function front(m) {
   const f = M; for (const [i, l] of [WALL, WALL2, WALL3].entries()) { if (m.level > 1) beddedWall(m, f, l, { foot: 7.0, wide: 0.42, face: STONE, caps: [0xaaa08e, 0x9c9281, 0xb3a997, 0x8f8575], bed: of('concrete', 0xa79d8b), seed: 31 + i }); else castWall(m, f, [l[0], l.at(-1)].map(([u, o, y]) => [u, o, 7.0, y]), { wide: 0.42, look: of('rubble', 0x9d9482), cap: of('rubble', 0xa79d8b), ends: [true, true] }); }
   m.box(f, -6.15, -5.5, 5.7, 6.35, 6.8, 8.85, WHITE, { back: true }); const P = [[4.4, 6.25], [4.85, 6.95], [6.45, 6.95], [6.9, 6.25]].map(([u, o]) => [u, o, 7.0, 8.9]); castWall(m, f, P, { wide: 0.2, round: 0.05, look: WHITE, cap: WHITE, ends: [true, true] }); m.box(f, 4.7, 6.6, 7.05, 7.7, 7.0, 7.85, of('concrete', 0xb0a895));
+  gravel(m, f, [[22.8, 6.4], [22.9, 4], [23.2, 2], [22.8, 0], [22.7, -2], [22.7, -4], [22.8, -5.6]], [[26.4, 6.4], [26.4, 4], [26.4, 2], [26.7, 0], [28.2, -2], [31.2, -4.9], [32.0, -6.4]], (u, o) => DRIVE(o) + 0.045 * Math.max(0, u - 27) + 0.07, { look: of('concrete', 0xa37f74), stones: [0xb08c80, 0x96746a, 0xc09e92, 0x8a6a62, 0xa88478], many: 90, seed: 9 });
   for (const [u, o] of [[23.0, 1.5], [26.6, 1.5]]) m.box(f, u - 0.17, u + 0.17, o - 0.17, o + 0.17, 8.2, 10.2, WHITE, { back: true }); const pale = { high: 1.05, rise: 0, paint: gloss(0xcfc9b9) }; picketGate(m, f, 21.45, 22.8, 1.5, 8.95, pale); picketGate(m, f, 26.8, 28.15, 1.5, 9.0, pale);
 }
 
@@ -76,7 +78,7 @@ function tor(m) {
 
 // The garage: one white gable to the drive with a blue door, its roof running back.
 function garage(m) {
-  const f = G, w = 3.71, d = -4.5, top = 12.57, fall = (12.57 - 11.4) / (w / 2), y = (u) => top - fall * Math.abs(u - w / 2), R = f.back(0, 0), F = 8.7, line = [[0, y(0) - 0.04], [w / 2, top - 0.04], [w, y(w) - 0.04]], W = f.across(0, 0, -1), E = f.across(w, 0, 1), door = list(m, [{ u0: 0.75, u1: 3.0, y0: 9.42, y1: 11.27, style: 'door', leaf: 'boards', leaves: 2, paint: BLUE, deep: 0.1, sill: false }]);
+  const f = G, w = 3.71, d = -4.5, top = 12.57, fall = (12.57 - 11.4) / (w / 2), y = (u) => top - fall * Math.abs(u - w / 2), R = f.back(0, 0), F = 8.7, line = [[0, y(0) - 0.04], [w / 2, top - 0.04], [w, y(w) - 0.04]], W = f.across(0, 0, -1), E = f.across(w, 0, 1), door = list(m, [{ u0: 0.75, u1: 3.0, y0: 9.42, y1: 11.27, style: 'door', leaf: 'boards', leaves: 2, paint: BLUE, frame: BLUE, deep: 0.1, sill: false }]);
   m.wall(f, { u0: 0, u1: w, y0: F, top: line, look: WHITE, holes: door }); if (m.level <= 0.5) m.box(f, 0.75, 3.0, 0, 0.03, 9.42, 11.27, BLUE); m.wall(R, { u0: -w, u1: 0, o: -d, y0: F, top: line.map(([u, h]) => [-u, h]).reverse(), look: WHITE }); m.wall(W, { u0: d, u1: 0, y0: F, top: [[d, y(0) - 0.04], [0, y(0) - 0.04]], look: WHITE }); m.wall(E, { u0: 0, u1: -d, y0: F, top: [[0, y(0) - 0.04], [-d, y(0) - 0.04]], look: WHITE });
   for (const s of [-1, 1]) { const g = f.across(w / 2, 0, s), run = w / 2 + 0.12; slateSlope(m, g, { top: [0, top], foot: [run, top - fall * run], left: () => (s > 0 ? -0.1 : d - 0.1), right: () => (s > 0 ? -d + 0.1 : 0.1), kind: BROWN, gold: BROWN.grown, seed: 21 + s, eave: DARK }); }
   for (const [g, o, k] of [[f, 0.09, 1], [R, -d + 0.09, -1]]) { const p = k > 0 ? 0 : -w; bargeBoard(m, g, [p - 0.1, o, y(-0.1)], [p + w / 2, o, top], [0, 1, 0], GLOSS, 0.16); bargeBoard(m, g, [p + w / 2, o, top], [p + w + 0.1, o, y(-0.1)], [0, 1, 0], GLOSS, 0.16); } crest(m, f, [w / 2, d - 0.1, top + 0.02], [w / 2, 0.1, top + 0.02], RED, 0.08);
