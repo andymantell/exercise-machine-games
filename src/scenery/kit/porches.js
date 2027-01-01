@@ -1,6 +1,6 @@
 // What is built on to a house: porches, hoods, balconies, garden rooms, flat-roofed rooms, and sheds.
 import { fitted, oldwall } from '../hewn.js';
-import { block, chance, gutter, HALL, PAINTS, ridge, rolltiles, shiplap, timber } from '../kit.js';
+import { block, chance, glazing, gutter, HALL, PAINTS, ridge, rolltiles, shiplap, timber } from '../kit.js';
 import { Frame, lin, LOOK } from '../parts.js';
 import { granite, POINTING } from '../recipes.js';
 import { LAYER } from '../textures.js';
@@ -143,4 +143,14 @@ export function flatRoom(m, f, u0, u1, o0, o1, foot, top, look, holes = [], side
   const g = f.back(0, 0), L = f.across(u0, 0, -1), Q = f.across(u1, 0, 1), put = (h, wall) => { if (m.level < 1) { m.wall(h, { ...wall, holes: [], look }); for (const w of wall.holes) m.window(h, (wall.o ?? 0) + 0.02, w.style === 'door' ? { ...w, style: 'one' } : w); } else m.wall(h, { ...wall, look }); };
   put(g, { u0: -u1, u1: -u0, o: o1, y0: foot, top: [[-u1, top], [-u0, top]], holes }); put(L, { u0: -o1, u1: -o0, y0: foot, top: [[-o1, top], [-o0, top]], holes: sides }); put(Q, { u0: o0, u1: o1, y0: foot, top: [[o0, top], [o1, top]], holes: [] });
   m.box(f, u0 - 0.06, u1 + 0.06, -o1 - 0.08, -o0, top - 0.12, top + 0.06, WHITE_FLATROOM, { under: true, back: true }); m.flat(f, [[u0, -o1, top + 0.065], [u1, -o1, top + 0.065], [u1, -o0, top + 0.065], [u0, -o0, top + 0.065]], [0, 0, 1], FELT);
+}
+
+const ROOF_PANE = { ...PAINTS.navy, color: lin(0x5f757c), door: 30 };
+// A glass lean-to against a wall at o = 0 of `f` (P1088): glass in a white frame on three sides over a low wall, its roof of glass between bars falling from `top` to `low`. u0..u1 along the wall, `out` from it; dwarf: the low wall's height.
+export function glassLean(m, f, { u0, u1, out, y0, dwarf, top, low, wall, look = PAINTS.white, bays = 4, foot = y0 - 0.5 }) {
+  const fine = m.level > 1, g = new Frame(f.at(0, out, 0)[0], f.at(0, out, 0)[2], ...f.t), y = (o) => top + ((low - top) * o) / out, sill = y0 + dwarf, cuts = (a, b, n) => Array.from({ length: n - 1 }, (_, i) => a + ((b - a) * (i + 1)) / n), rail = sill + (low - sill) * 0.72;
+  m.wall(g, { u0, u1, y0: foot, top: [[u0, sill], [u1, sill]], look: wall }); glazing(m, g, 0, { u0, u1, y0: sill, top: [[u0, low - 0.04], [u1, low - 0.04]], at: cuts(u0, u1, bays), rails: [rail], look, w: 0.06, seed: 41 });
+  for (const [u, way] of [[u0, -1], [u1, 1]]) { const s = side(f, u, way), [a, b] = [0, s.s * out].sort((p, q) => p - q), h = (v) => y(Math.abs(v)) - 0.04; m.wall(s.g, { u0: a, u1: b, y0: foot, top: [[a, sill], [b, sill]], look: wall }); glazing(m, s.g, 0, { u0: a, u1: b, y0: sill, top: [[a, h(a)], [b, h(b)]], at: cuts(a, b, 3), rails: [rail], look, w: 0.06, seed: 43 + way }); }
+  m.flat(f, [[u0 - 0.06, 0, top], [u1 + 0.06, 0, top], [u1 + 0.06, out + 0.1, y(out + 0.1)], [u0 - 0.06, out + 0.1, y(out + 0.1)]], [0, top - low, out], { ...ROOF_PANE, whole: true }); if (!fine) return;
+  for (const u of [u0 - 0.04, ...cuts(u0, u1, bays * 2), u1 + 0.04]) block(m, f, u - 0.022, u + 0.022, 0, out + 0.1, 0, 0.035, look, { way: ([a, o, h]) => [a, o, y(o) + h] }); block(m, f, u0 - 0.08, u1 + 0.08, out + 0.07, out + 0.13, y(out + 0.1) - 0.09, y(out + 0.1) + 0.03, look); block(m, f, u0 - 0.08, u1 + 0.08, 0, 0.06, top - 0.03, top + 0.07, look);
 }
