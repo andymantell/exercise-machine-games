@@ -11,6 +11,7 @@ import { meterBox as meter, nameplate, wallCable as cable } from '../kit/fitting
 import { paintedGap as gap, paintedSash as light, twinDoor as doorway, stepAndMat as doorstep } from '../kit/windows.js';
 import { slatePitch as slope } from '../kit/roofs.js';
 import { PAINTED_RUBBLE as PAINTED, wallFace as face, wallFlank as flank, wallRear as rear } from '../kit/walls.js';
+export { PAINTED_RUBBLE as PAINTED } from '../kit/walls.js';
 import { slabStack as flue } from '../kit/chimneys.js';
 // Moved to the kit on 2027-01-01; still to be had here for work begun before that. Take them from the kit.
 export { slabStack as flue } from '../kit/chimneys.js';

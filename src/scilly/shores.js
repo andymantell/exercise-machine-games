@@ -7,6 +7,7 @@
 // blocks.js fills them. Lower Town Quay: P4 from straight above, P72 from the hill, P78 off the water, P859 along the deck; the weed is also in P860 (1993) and P1002.
 // The third is the old lifeboat slip at Periglis, St Agnes, and the yard above it, which the survey takes for a ledge of rock (P1092). After it, the sea wall below Carn Thomas, Hugh Town, and the planted bank behind it, which it takes for a cliff (P200, P201, P1405).
 // Then the edge of the green below St Agnes lighthouse, where the survey takes shrubs for boulders (P1086, P252), and the patios and bank of Just Home and Porth over Old Grimsby's beach, Tresco, which it has for rock (P1279, P1345).
+// The last is the quay road before Cobblers at New Grimsby, Tresco, where the survey took something parked for a boulder (P167).
 // The bank south of it: P860 from the path along it, P69 and P70 from the air, which give the places. Shapes are by eye, and so is what trees hide of the rocks today.
 export default [{
   "clear": [[1397, -6209], [1397, -6212], [1402, -6214], [1408, -6210], [1412, -6208.3], [1416, -6206.3], [1421, -6204], [1428, -6201], [1435, -6198], [1441, -6196], [1446, -6193.5], [1450, -6193], [1454, -6195], [1457, -6200], [1457.5, -6203], [1461, -6202], [1461, -6185], [1456.5, -6183.3], [1442.6, -6189.4], [1428.3, -6195.5], [1415.3, -6201]],
@@ -40,5 +41,11 @@ export default [{
   "stones": [], "lines": [], "mat": [], "strewn": []
 }, {
   "clear": [[-654.7, -5577.4], [-643.2, -5591.3], [-640.4, -5589.2], [-641.6, -5587.3], [-638.7, -5584.8], [-636.5, -5583.6], [-633.1, -5580.6], [-643.4, -5568.1]],
+  "stones": [], "lines": [], "mat": [], "strewn": []
+}, {
+  "clear": [[-1123.0, -5253.1], [-1120.9, -5248.4], [-1117.2, -5242.3], [-1106.6, -5227.7], [-1110.0, -5224.7], [-1117.9, -5233.7], [-1128.3, -5248.5]],
+  "stones": [], "lines": [], "mat": [], "strewn": []
+}, {
+  "clear": [[374, -438.9], [388, -435.5], [411.6, -429.6], [434.7, -423.5], [448.7, -420.2], [467.6, -414.3], [481.5, -409.8], [481.5, -414.5], [467.6, -419.2], [449, -425.6], [434.7, -429.5], [420, -433.5], [411.6, -435.5], [388, -440.6], [374, -443.6]],
   "stones": [], "lines": [], "mat": [], "strewn": []
 }];
