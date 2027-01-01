@@ -45,6 +45,8 @@ import { SUNNYSIDE_SHEDS } from './sunnysideshed.js';
 import { AGNES_STORES } from './agnesstores.js';
 import { BESIDE_BAY_TREE } from './besidebaytree.js';
 import { OLD_TOWN_CAFE } from './oldtowncafe.js';
+import { OLD_TOWN_BAY_HOUSE } from './oldtownbayhouse.js';
+import { OLD_TOWN_GABLE } from './oldtowngable.js';
 import { OLD_TOWN_INN } from './oldtowninn.js';
 import { PORTHMELLON_SHEDS } from './porthmellonsheds.js';
 import { PORTHMELLON_ESTATE_SOUTH } from './porthmellonestatesouth.js';
@@ -642,6 +644,8 @@ export const MADE = {
   ...SANDY_LANE,
   ...GREENSIDE_HOUSE,
   ...BEACH_COTTAGE,
+  ...OLD_TOWN_BAY_HOUSE,
+  ...OLD_TOWN_GABLE,
   ...OLD_TOWN_INN,
   ...BESIDE_BAY_TREE,
   ...OLD_TOWN_CAFE,
