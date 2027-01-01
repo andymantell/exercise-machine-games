@@ -28,6 +28,8 @@ import { ROUNDISLAND } from './roundisland.js';
 import { VICARAGE } from './vicarage.js';
 import { WESTERLY_HOUSE } from './westerlyhouse.js';
 import { WESTERLY_SHEDS } from './westerlysheds.js';
+import { BRYHER_CURVED_HUT } from './bryhercurvedhut.js';
+import { BRYHER_HILL_HOUSE } from './bryherhillhouse.js';
 import { NORTH_TRACK_SHED } from './northtrackshed.js';
 import { COVEAN_COTTAGE } from './coveancottage.js';
 import { THE_BARN } from './thebarn.js';
@@ -720,6 +722,8 @@ export const MADE = {
   ...NETTED_BARN,
   ...WESTERLY_HOUSE,
   ...WESTERLY_SHEDS,
+  ...BRYHER_CURVED_HUT,
+  ...BRYHER_HILL_HOUSE,
   ...NORTH_TRACK_SHED,
   ...HILL_WHITE_HOUSE,
   ...BEACH_ROAD_HOUSE,
