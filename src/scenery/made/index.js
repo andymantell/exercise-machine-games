@@ -330,6 +330,8 @@ import { AIRPORTFIRE } from './airportfire.js';
 import { HILLFOOT } from './hillfootcottage.js';
 import { HIGHER_TRENOWETH } from './highertrenoweth.js';
 import { PORTH_HELLICK_HOUSE } from './porthhellickhouse.js';
+import { THREE_DORMERS } from './threedormers.js';
+import { HALANGY_MAST } from './halangymast.js';
 export const MADE = {
   233546431: karma,
   ...TOWN_BEACH,
@@ -656,4 +658,6 @@ export const MADE = {
   ...SEASPRAY_TRESCO,
   ...WHITE_TERRACE_NEW_GRIMSBY, ...STONE_HOUSE_NEW_GRIMSBY, ...NEW_GRIMSBY_SHEDS,
   ...GLEN_HOUSE, ...COMMUNITY_CENTRE,
+  ...HALANGY_MAST,
+  ...THREE_DORMERS,
 };

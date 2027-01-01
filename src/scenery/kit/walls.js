@@ -777,3 +777,10 @@ const PROUD = { tones: [0x8b8478, 0x978e80, 0x7d776c, 0x9c9180, 0x857d73].map(li
 export function proudBoulders(m, f, list, { o = 0, tones = PROUD.tones, lichen = PROUD.lichen, seed = 1 } = {}) {
   if (m.level < 2) return; list.forEach(([u, y, l, h, out], i) => boulder(m, f, u, o, y, [l, out * 1.3, h], 0, seed + i * 3.7, { tones, lichen, rough: 0.11, square: 0.6, cut: 6, sides: [18, 10] }));
 }
+
+const RED_FACINGS = [0x94605a, 0x9d6a62, 0x8a5650, 0xa3746b, 0x8f5d55].map((h) => of('concrete', h)), FACING_JOINT = of('concrete', 0xb9aea4);
+// A wall of plain facing brick, stretchers only, inside u0..u1, y0..y1 on the face `o` (the flat building under the big mast, P413): each brick to itself close to, one coloured face from further off. holes: as Maker.wall takes them; tones, joint: looks for the bricks and for what is between them; seed: a whole number.
+export function brickFace(m, f, { u0, u1, o = 0, y0, y1, holes = [], tones = RED_FACINGS, joint = FACING_JOINT, seed = 1 }) {
+  const near = m.level > 2; m.wall(f, { u0, u1, o, y0, top: [[u0, y1], [u1, y1]], look: near ? joint : tones[0], holes }); if (!near) return; let n = seed; const W = 0.225, H = 0.075, p = o + 0.006;
+  for (let j = 0, y = y0; y + 0.065 <= y1; j++, y += H) for (let u = u0 - (j % 2) * (W / 2); u < u1; u += W) { let spans = [[Math.max(u0, u), Math.min(u1, u + W - 0.01)]]; for (const h of holes) if (y < h.y1 && y + 0.065 > h.y0) spans = spans.flatMap(([a, b]) => [[a, Math.min(b, h.u0)], [Math.max(a, h.u1), b]]); n++; const look = tones[Math.floor(chance(n) * tones.length)]; for (const [a, b] of spans) if (b - a > 0.02) m.flat(f, [[a, p, y], [b, p, y], [b, p, y + 0.065], [a, p, y + 0.065]], [0, 1, 0], look); }
+}
