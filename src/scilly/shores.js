@@ -9,6 +9,7 @@
 // Then the edge of the green below St Agnes lighthouse, where the survey takes shrubs for boulders (P1086, P252), and the patios and bank of Just Home and Porth over Old Grimsby's beach, Tresco, which it has for rock (P1279, P1345).
 // The last is the quay road before Cobblers at New Grimsby, Tresco, where the survey took something parked for a boulder (P167).
 // After those, the grown bank over the beach before Norrard, Old Grimsby, Tresco (P1265, P1356).
+// And the last, the grown bank of earth over Green Bay's beach below the Town, Bryher, which it has for great boulders (P146, P624).
 // The bank south of it: P860 from the path along it, P69 and P70 from the air, which give the places. Shapes are by eye, and so is what trees hide of the rocks today.
 export default [{
   "clear": [[1397, -6209], [1397, -6212], [1402, -6214], [1408, -6210], [1412, -6208.3], [1416, -6206.3], [1421, -6204], [1428, -6201], [1435, -6198], [1441, -6196], [1446, -6193.5], [1450, -6193], [1454, -6195], [1457, -6200], [1457.5, -6203], [1461, -6202], [1461, -6185], [1456.5, -6183.3], [1442.6, -6189.4], [1428.3, -6195.5], [1415.3, -6201]],
@@ -63,5 +64,8 @@ export default [{
   "stones": [], "lines": [], "mat": [], "strewn": []
 }, {
   "clear": [[583.9, -747.5], [585.2, -744.3], [587.5, -741.6], [591.1, -738.2], [593.8, -735.2], [592.5, -733.1], [586.5, -732.9], [581.3, -735.6], [578.5, -739.8], [576.7, -744.3], [580.9, -749.2]],
+  "stones": [], "lines": [], "mat": [], "strewn": []
+}, {
+  "clear": [[-1943.5, -5028.9], [-1942.0, -5032.4], [-1940.0, -5036.5], [-1938.0, -5041.0], [-1935.6, -5045.2], [-1933.2, -5049.7], [-1930.1, -5053.7], [-1927.6, -5058.1], [-1923.6, -5061.6], [-1921.5, -5067.2], [-1918.7, -5071.0], [-1915.8, -5075.6], [-1913.1, -5080.3], [-1918.1, -5084.2], [-1919.7, -5080.6], [-1922.2, -5076.2], [-1926.6, -5072.5], [-1930.1, -5068.4], [-1932.7, -5063.4], [-1936.4, -5059.8], [-1939.6, -5055.4], [-1942.7, -5051.0], [-1946.4, -5047.2], [-1948.7, -5042.4], [-1950.7, -5037.6], [-1951.7, -5034.1]],
   "stones": [], "lines": [], "mat": [], "strewn": []
 }];
