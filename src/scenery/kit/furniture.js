@@ -832,3 +832,19 @@ export function archSeat(m, f, u, o, y, { r = 3.2, from = -0.35, to = 0.35, wide
   for (let i = 0; i < n; i++) slab(T(i), T(i + 1), high - 0.11, high, a, b); for (const t of [from, to]) { const s = t === from ? 1 : -1; m.flat(f, [P(t, a, high - 0.11), P(t, b, high - 0.11), P(t, b, high), P(t, a, high)], [Math.sin(t) * s, -Math.cos(t) * s, 0], look); } if (m.level < 1) return;
   const d = 0.16 / r; for (const t of [from + d * 1.2, (from + to) / 2, to - d * 1.2]) { slab(t - d, t + d, 0, high - 0.1, a + 0.05, b - 0.05); for (const s of [-1, 1]) { const e = t + s * d; m.flat(f, [P(e, a + 0.05, 0), P(e, b - 0.05, 0), P(e, b - 0.05, high - 0.1), P(e, a + 0.05, high - 0.1)], [-Math.sin(e) * s, Math.cos(e) * s, 0], look); } }
 }
+
+const SEAT_PINE = of('boards', 0xc08a48), BUOY_RED = gloss(0xc4161c, 'red', 110), BUOY_FOOT = of('render', 0x6e2420);
+// An old channel buoy set down on a quay as a seat, its cage on top with its name across it and a ring of boards round it to sit on (the Bacon buoy at Hugh Town, P590). turn: which way its name looks; name: one of `lettering`'s signs, `wide` across.
+export function buoySeat(m, f, u, o, y, { r = 0.95, turn = 0, name = null, wide = 0.36, look = BUOY_RED, seat = SEAT_PINE } = {}) {
+  const g = turnedAt(f, u, o, turn), [x, , z] = g.at(0, 0, 0), sides = m.level > 2 ? 40 : m.level > 1 ? 18 : 8, R = r * 0.98, h = 0.5; if (m.level < 2) { m.mesh.lathe({ x, z, sides, rings: [[R * 0.85, y], [R, y + 0.14], [R, y + h], [0.01, y + h]], ...look }); m.mesh.lathe({ x, z, sides: 4, rings: [[0.34, y + h], [0.19, y + 1.32], [0.01, y + 1.32]], ...look }); return; }
+  m.mesh.lathe({ x, z, sides, rings: [[R * 0.84, y], [R * 0.9, y + 0.05]], ...BUOY_FOOT }); m.mesh.lathe({ x, z, sides, rings: [[R * 0.9, y + 0.05], [R, y + 0.15], [R, y + h], [r * 0.56, y + h], [r * 0.56, y + h - 0.05], [r * 0.24, y + h - 0.05], [r * 0.24, y + h + 0.2], [r * 0.27, y + h + 0.2], [r * 0.27, y + h + 0.24], [0.01, y + h + 0.24]], ...look });
+  m.mesh.lathe({ x, z, sides, rings: [[r * 0.57, y + h + 0.001], [r * 0.57, y + h + 0.04], [r * 1.02, y + h + 0.04], [r * 1.02, y + h + 0.001]], looks: [seat, seat, seat], ...seat });
+  for (let i = 0; i < 4; i++) { const a = (i + 0.5) * 1.5708, c = Math.cos(a), s = Math.sin(a); m.mesh.bar(g.at(c * 0.42, s * 0.42, y + h - 0.05), g.at(c * 0.235, s * 0.235, y + 1.34), 0.034, look, 4); const q = (k, v) => g.at(c * k, s * k, y + h + v); m.mesh.bar(q(0.25, 0.1), q(0.5, 0.1), 0.016, look, 5); m.mesh.bar(q(0.5, 0.1), q(0.5, -0.05), 0.016, look, 5); }
+  for (const Y of [1.335]) for (let i = 0; i < 4; i++) { const p = (k) => { const a = (k + 0.5) * 1.5708; return g.at(Math.cos(a) * 0.24, Math.sin(a) * 0.24, y + Y); }; m.mesh.bar(p(i), p(i + 1), 0.03, look, 4); }
+  for (const s of [1, -1]) { const b = s > 0 ? g : g.back(0, 0); m.box(b, -0.24, 0.24, 0.215, 0.235, y + 0.86, y + 1.1, look, { under: true, back: true }); if (name && m.level > 2 && s > 0) lettering(m, b, name, { mid: 0, o: 0.238, y: y + 0.91, high: 0.14, wide }); }
+}
+
+// A bench of two rough blocks with a long slab over them, set against a wall behind it (the old quay at Hugh Town, P202): from u0 to u1 at o, `deep` out from it.
+export function slabBench(m, f, u0, u1, o, y, { deep = 0.42, high = 0.44, look = of('concrete', 0x968a76), seed = 1 } = {}) {
+  const dark = { ...look, color: look.color.map((v) => v * 0.8) }; for (const [i, u] of [u0 + 0.25, u1 - 0.25].entries()) m.box(f, u - 0.16, u + 0.16, o, o + deep * 0.85, y - 0.1, y + high - 0.13, i ? dark : look, { back: true }); if (m.level > 2) edged(look)(m, f, u0, u1, o, o + deep, y + high - 0.14, y + high + 0.02 * chance(seed), look); else m.box(f, u0, u1, o, o + deep, y + high - 0.14, y + high, look, { under: true, back: true });
+}

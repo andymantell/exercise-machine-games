@@ -722,3 +722,10 @@ export function bottleSign(m, f, u, o, y, { turn = 0, long = 0.66, stake = 0.32,
   m.box(g, -0.055, 0.055, -T - 0.035, -T, y - 0.25, F + 0.2 * L, look, { back: true, under: true }); for (const [name, wide, mid, up, high] of words) lettering(m, g, name, { mid: x0 + mid * L, o: T + 0.002, y: F + up * L, high: high * L, wide: wide * L, look: ink });
   if (mark) for (let i = 0; i < 3; i++) { const a = 1.5 + i * 2.09, c = Math.cos(a), s = Math.sin(a), q = (r, w) => [x0 + mark[0] * L + (c * r - s * w) * L, T + 0.002, F + mark[1] * L + (s * r + c * w) * L]; m.flat(g, [q(0, 0), q(0.022, -0.012), q(0.046, 0), q(0.022, 0.012)], [0, 1, 0], ink); }
 }
+
+// A small weather station on a roof (P202): a thin mast with a cross of arms for the four winds, each with a knob, and at its head cups that turn and a fin. y0: the foot of the mast; high: its height.
+export function weatherMast(m, f, u, o, y0, { high = 1.0, look = of('render', 0x3a3632) } = {}) {
+  m.mesh.bar(f.at(u, o, y0), f.at(u, o, y0 + high), 0.014, { ...look, whole: true }, 5); if (m.level < 2) return; const y = y0 + high * 0.48;
+  for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { m.mesh.bar(f.at(u, o, y), f.at(u + a * 0.17, o + b * 0.17, y), 0.006, look, 4); m.box(f, u + a * 0.19 - 0.022, u + a * 0.19 + 0.022, o + b * 0.19 - 0.022, o + b * 0.19 + 0.022, y - 0.028, y + 0.028, look, { back: true, under: true }); }
+  m.mesh.bar(f.at(u - 0.13, o, y0 + high * 0.78), f.at(u + 0.1, o, y0 + high * 0.78), 0.007, look, 4); m.flat(f, [[u + 0.02, o, y0 + high * 0.74], [u + 0.12, o, y0 + high * 0.77], [u + 0.1, o, y0 + high * 0.82]], [0, 1, 0], look); m.flat(f, [[u + 0.02, o, y0 + high * 0.74], [u + 0.12, o, y0 + high * 0.77], [u + 0.1, o, y0 + high * 0.82]], [0, -1, 0], look); const [x, , z] = f.at(u - 0.13, o, 0); m.mesh.lathe({ x, z, sides: 10, rings: [[0.01, y0 + high * 0.72], [0.05, y0 + high * 0.75], [0.055, y0 + high * 0.8], [0.01, y0 + high * 0.83]], ...look });
+}

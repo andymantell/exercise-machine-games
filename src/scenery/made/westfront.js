@@ -6,6 +6,7 @@ import { LAYER } from '../textures.js';
 import { chirgwin, nextDoor } from './chirgwin.js';
 import { STREET, pentland } from './pentland.js';
 import { SANDPIPER } from './sandpiper.js';
+import { B, E, FLATS, N, R, S, customsSlip, slipSide } from './customsslip.js';
 import { between as side } from '../kit/basics.js';
 import { downpipe as drain } from '../kit/fittings.js';
 import { evenWindows as guess, flatBlock as block, plainHouse as house, greatCourses as courses, tideStain as stain } from '../kit/walls.js';
@@ -150,7 +151,7 @@ function rendered(m) {
 
 // The long flats with two rows of white windows, by the slip.
 function flats(m) {
-  const S = [194.5, -650.3], N = [191, -661], NW = [184.8, -658.1], SW = [187.3, -648.6], one = { split: [0.24, 0.74], vent: [0.78, 0, 0] }, two = { split: [0.72], vent: [0, 0.7] }, wto = { split: [0.32], vent: [0.7, 0] };
+  const [S, N] = FLATS, NW = [184.8, -658.1], SW = [187.3, -648.6], one = { split: [0.24, 0.74], vent: [0.78, 0, 0] }, two = { split: [0.72], vent: [0, 0.7] }, wto = { split: [0.32], vent: [0.7, 0] };
   const rows = [[1.8, 3.85, one], [4.3, 5.8, wto], [6.3, 7.8, two], [8.25, 10.55, one]];
   block(m, [S, N, NW, SW], { y0: 0.4, top: 8.3, look: STONE, sunk: 0.05, cope: LOOK.white, walls: [
     { holes: (s) => rows.flatMap(([a, b, style]) => [s.far(a, b, 6.8, 7.95, style, { sill: false }), s.far(a, b, 4.45, 5.5, style, { sill: false })]) }, {}, {},
@@ -158,39 +159,30 @@ function flats(m) {
   const s = side(S, N); m.box(s.f, 0, s.long, 0, 0.14, 8.1, 8.42, LOOK.white, { under: true });
   for (const [a, b] of rows) for (const y of [6.8, 4.45]) m.box(s.f, s.long - b - 0.12, s.long - a + 0.12, 0, 0.13, y - 0.12, y, LOOK.white, { under: true });
   m.box(s.f, 1.0, s.long - 1.4, 0, 0.08, 4.16, 4.3, LOOK.white, { under: true }); drain(m, s.f, s.long - 1.3, 0, 2.7, 8);
-  m.box(s.f, -0.5, s.long, 0, 1.3, 0.2, 2.0, STONE); m.box(s.f, -0.5, s.long, 0, 1.4, 2.0, 2.16, PATH, { under: true }); stain(m, s.f, -0.5, s.long, 1.6, 1.3); // the sea wall and its walk
+  m.box(s.f, 2.6, s.long, 0, 1.3, 0.2, 2.0, STONE); m.box(s.f, 2.6, s.long, 0, 1.4, 2.0, 2.16, PATH, { under: true }); stain(m, s.f, 2.6, s.long, 1.6, 1.3); // the sea wall and its walk
   house(m, [180.3, -658.8], [182.1, -644.8], 3.6, { y0: 3.4, eave: 10.4, ridge: 12.8, look: STONE, front: (l) => guess(l, 8.9, 1.2, [0], 2), back: (l) => guess(l, 4.6, 1.5, [0.2, 3.1]).map((w) => ({ ...w, u0: w.u0 - l, u1: w.u1 - l })), ends: [[-1.8, 1].map((u) => ({ u0: u, u1: u + 0.9, y0: 7.6, y1: 9, style: SASH }))] });
 }
 
 // The Atlantic's dining room: a white box on square posts over the beach, its roof a terrace behind glass, with a dark timber stair up its side.
 function atlantic(m) {
-  const S = [209.6, -638.6], N = [203.3, -648.5], W = [195.6, -644.2], H = [202.9, -633.8], T = [206.2, -634.2], y = 2.95, top = 6.45, s = side(S, N), q = side(N, W);
-  const wall = (p, holes = [], y0 = y) => m.wall(p.f, { u0: 0, u1: p.long, y0, top: [[0, top], [p.long, top]], look: WHITE, holes });
-  wall(s, [[0.3, 2.7], [3.1, 5.6], [6.0, 8.5], [8.85, 11.3]].map(([u0, u1]) => ({ u0, u1, y0: 4.0, y1: 5.25, style: 2, deep: 0.08, sill: false })));
-  if (m.level > 1) for (const [a, b] of [[0.3, 2.7], [3.1, 5.6], [6.0, 8.5], [8.85, 11.3]]) for (const [y0, y1] of [[3.93, 4.0], [5.25, 5.31]]) m.box(s.f, a - 0.05, b + 0.05, 0, 0.04, y0, y1, LOOK.black, { under: true });
-  m.wall(q.f, { u0: 0, u1: 4, y0: y, top: [[0, top], [4, top]], look: WHITE, holes: [{ u0: 0.35, u1: 2.8, y0: 3.15, y1: 5.15, style: { split: [0.35, 0.7] }, deep: 0.5, sill: false }] });
-  m.wall(q.f, { u0: 4, u1: q.long, y0: y, top: [[4, 5.7], [q.long, 5.7]], look: WHITE }); m.box(q.f, 4, q.long, -0.2, 0.05, 5.7, 5.82, LOOK.white, { under: true });
-  m.box(q.f, 7.4, 7.75, 0, 0.02, 3.55, 3.75, BRICK); for (const u of [4.95, 7.6]) m.box(q.f, u - 0.08, u + 0.08, 0, 0.015, 4.95, 5.15, LOOK.tarred);
+  const H = [202.9, -633.8], T = [206.2, -634.2], y = 3.09, top = 6.7, s = side(S, N), q = side(N, R);
+  const wall = (p, holes = [], y0 = y) => m.wall(p.f, { u0: 0, u1: p.long, y0, top: [[0, top], [p.long, top]], look: WHITE, holes }), lights = [[0.3, 2.7], [3.1, 5.55], [5.95, 8.4], [8.8, 11.25]];
+  wall(s, lights.map(([u0, u1]) => ({ u0, u1, y0: 4.15, y1: 5.45, style: 2, deep: 0.08, sill: false })));
+  if (m.level > 1) for (const [a, b] of lights) for (const [y0, y1] of [[4.08, 4.15], [5.45, 5.51]]) m.box(s.f, a - 0.05, b + 0.05, 0, 0.04, y0, y1, LOOK.black, { under: true });
+  slipSide(m); customsSlip(m);
   for (const p of [side(T, S), side(H, T)]) wall(p, [], 2.4);
-  const lid = new Frame(0, 0, 1, 0); m.flat(lid, [S, N, W, H, T].map(([x, z]) => [x, z, 5.9]), [0, 0, 1], PATH); m.flat(lid, [S, N, W, H, T].map(([x, z]) => [x, z, y]), [0, 0, -1], LOOK.tarred);
-  m.flat(q.f, [[4, 0, 5.7], [4, 0, top], [4, -0.2, top], [4, -0.2, 5.7]], [1, 0, 0], WHITE);
+  const lid = new Frame(0, 0, 1, 0), at = (h) => ([x, z]) => [x, z, h]; m.flat(lid, [S, N, R, H, T].map(at(6.0)), [0, 0, 1], PATH); m.flat(lid, [S, N, R, H, T].map(at(y)), [0, 0, -1], LOOK.tarred); m.flat(lid, [R, B, E, H].map(at(5.5)), [0, 0, 1], PATH);
+  const r = side(R, H); m.wall(r.f, { u0: 0, u1: r.long, y0: 5.4, top: [[0, 6.0], [r.long, 6.0]], look: WHITE });
   m.box(s.f, -0.05, s.long + 0.05, -0.2, 0.05, top, top + 0.08, LOOK.white, { back: true });
   // posts, black to where the tide comes
   const post = (f, u, o, foot = -0.4) => { m.box(f, u, u + 0.75, o - 0.75, o, 1.4, y, WHITE, { back: true }); m.box(f, u - 0.02, u + 0.77, o - 0.77, o + 0.02, foot, 1.4, LOOK.black, { back: true }); };
-  for (const u of [0, 2.75, 5.5, 8.25, 10.98]) { post(s.f, u, 0); post(s.f, u, -4.2); }
-  post(q.f, 3.7, 0, 0.5); post(q.f, 5.9, 0, 0.8); m.wall(s.f, { u0: 0, u1: s.long, o: -7.0, y0: -0.2, top: [[0, y], [s.long, y]], look: STONE }); m.box(q.f, 6.6, q.long, -3, -0.05, 0.6, y, STONE);
+  for (const u of [0, 2.75, 5.5, 8.25]) { post(s.f, u, 0); post(s.f, u, -4.2); }
+  m.wall(s.f, { u0: 0, u1: s.long - 3, o: -7.0, y0: -0.2, top: [[0, y], [s.long - 3, y]], look: STONE });
   // its name, its pipes, the glass round the terrace
-  m.box(s.f, 3.2, 8.0, 0, 0.07, 5.6, 6.22, LOOK.black, { under: true }); lettering(m, s.f, 'atlantic hotel', { mid: 5.6, o: 0.08, y: 5.73, high: 0.38, wide: 4.5 });
-  for (const u of [2.88, 8.55]) drain(m, s.f, u, 0, 2.9, 5.55);
+  m.box(s.f, 3.2, 8.0, 0, 0.07, 5.82, 6.44, LOOK.black, { under: true }); lettering(m, s.f, 'atlantic hotel', { mid: 5.6, o: 0.08, y: 5.95, high: 0.38, wide: 4.5 });
+  for (const u of [2.88, 8.55]) drain(m, s.f, u, 0, 3.05, 5.75);
   const STEEL = { layer: LAYER.render, color: lin(0xb6bfc0) }, PANE = { layer: LAYER.render, color: lin(0xa9bcbd) };
-  for (const [p, a, b] of [[s, 0, s.long], [q, 0, 3.4]]) { m.box(p.f, a, b, -0.14, -0.09, 7.38, 7.44, STEEL, { under: true, back: true }); if (m.level > 1) for (let u = a; u <= b + 0.01; u += (b - a) / Math.round((b - a) / 1.35)) m.box(p.f, u - 0.025, u + 0.025, -0.14, -0.09, top, 7.4, STEEL, { back: true }); m.box(p.f, a, b, -0.12, -0.11, 6.6, 6.68, PANE, { back: true, under: true }); }
-  // the stair: a landing at the dining room door, up to the terrace, and a rail along the wall
-  const T0 = LOOK.tarred, o1 = 1.15; m.box(q.f, -0.1, 4.1, 0.05, o1, 2.95, 3.12, T0, { under: true });
-  m.railing(q.f, [[-0.05, 0.1], [-0.05, o1 - 0.05], [1.3, o1 - 0.05]], 3.12, { high: 1.0, gap: 0.5, board: 0.09 });
-  for (const o of [0.12, o1 - 0.12]) m.flat(q.f, [[1.3, o, 3.0], [1.75, o, 3.0], [4.2, o, 5.55], [4.2, o, 5.9]], [0, 1, 0], T0), m.flat(q.f, [[1.3, o, 3.0], [1.75, o, 3.0], [4.2, o, 5.55], [4.2, o, 5.9]], [0, -1, 0], T0);
-  for (let i = 0; i < 12; i++) m.box(q.f, 1.4 + i * 0.235, 1.68 + i * 0.235, 0.1, o1 - 0.1, 3.2 + i * 0.225, 3.26 + i * 0.225, T0, { under: true });
-  for (const o of [0.1, o1 - 0.1]) for (const lift of [0.45, 0.72, 1.0]) if (m.level > 1) m.mesh.bar(q.f.at(1.3, o, 3.1 + lift), q.f.at(4.2, o, 5.85 + lift), 0.05, T0, 4);
-  const line = [[4.2, 0.05], [q.long, 0.05]]; for (const h of [0.35, 0.68, 1.0]) m.box(q.f, 4.2, q.long, 0.0, 0.06, 5.82 + h - 0.12, 5.82 + h, T0, { under: true, back: true }); if (m.level > 1) for (let u = line[0][0]; u < q.long; u += 1.6) m.box(q.f, u, u + 0.1, -0.05, 0.08, 5.8, 6.86, T0, { back: true });
+  for (const [p, a, b] of [[s, 0, s.long], [q, 0, 2.6]]) { m.box(p.f, a, b, -0.14, -0.09, 7.63, 7.69, STEEL, { under: true, back: true }); if (m.level > 1) for (let u = a; u <= b + 0.01; u += (b - a) / Math.round((b - a) / 1.35)) m.box(p.f, u - 0.025, u + 0.025, -0.14, -0.09, top, 7.65, STEEL, { back: true }); m.box(p.f, a, b, -0.12, -0.11, 6.85, 6.93, PANE, { back: true, under: true }); }
 }
 
 // Windows of a building made by rule, given by where they are: [x, z, height above the sea, width, height, kind].

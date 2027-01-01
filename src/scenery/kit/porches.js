@@ -4,6 +4,7 @@ import { block, chance, glazing, gutter, HALL, PAINTS, ridge, rolltiles, shiplap
 import { Frame, lin, LOOK } from '../parts.js';
 import { granite, lichen, POINTING, slated, pantiles } from '../recipes.js';
 import { LAYER } from '../textures.js';
+import { castColumn, scallopBracket, uprightBars } from './metal.js';
 import { gloss, of, outward as side, between, hexes as tones, tint, xz, turnedAt } from './basics.js';
 import { tubChair } from './furniture.js';
 import { sideWall as flank, post, GREY_RUBBLE as STONES, hungSlates, rubbleFace, uprightBoards, laidWall } from './walls.js';
@@ -760,3 +761,25 @@ export function nissenHut(m, f, { u0, u1, mid, r, spring, foot, ends = [[], []],
   }
 }
 const NISSEN = [0x5a5257, 0x635a5c, 0x524a4e, 0x6a605c, 0x5f5651, 0x6f5c50];
+
+const VERANDAH_BEAM = [0x8a7c6c, 0x7f7263, 0x95877a], VERANDAH_BOARDS = [0x7d6650, 0x6d5843, 0x8b735a, 0x5f4d3c, 0x786049];
+// A long flat deck on iron columns before a wall at o, a walk under it and a terrace on top (the quay at Hugh Town, P717, P1137). posts: where its columns stand; floor: what they stand on, one height or a function of u; out: how far the deck comes out; line: how far out the columns; deck: its top; deep: the height of the boarded beam along its edge; brackets: where they hang on the wall.
+export function columnVerandah(m, f, { u0, u1, o = 0, out, line = out - 0.16, posts, floor, deck, deep = 0.46, brackets = [], column = {}, top = of('concrete', 0x8d8a82), seed = 1 }) {
+  const fine = m.level > 1, e = o + out, low = deck - deep, F = typeof floor === 'function' ? floor : () => floor, S = of('boards', VERANDAH_BOARDS[1]); if (!fine) { m.box(f, u0, u1, o, e, low, deck, { ...of('boards', VERANDAH_BEAM[0]), whole: true }, { under: true }); m.flat(f, [[u0, o, deck + 0.01], [u1, o, deck + 0.01], [u1, e, deck + 0.01], [u0, e, deck + 0.01]], [0, 0, 1], top); for (const u of posts) castColumn(m, f, u, o + line, F(u), low, column); return; }
+  m.flat(f, [[u0, o, deck], [u1, o, deck], [u1, e, deck], [u0, e, deck]], [0, 0, 1], top);
+  for (let i = 0, n = Math.ceil((u1 - u0) / 4.2), w = (u1 - u0) / n; i < n; i++) for (let k = 0; k < 2; k++) m.box(f, u0 + i * w + 0.002, u0 + (i + 1) * w - 0.002, e - 0.05 + k * 0.012, e + k * 0.012, low + (k * deep) / 2, low + ((k + 1) * deep) / 2 - 0.004, timber(f, VERANDAH_BEAM[(i * 2 + k) % 3], 'u', i * 1.7 + k), { under: true, back: true });
+  for (const [u, s] of [[u0, -1], [u1, 1]]) m.box(f, Math.min(u, u - s * 0.05), Math.max(u, u - s * 0.05), o, e - 0.02, low, deck - 0.004, timber(f, VERANDAH_BEAM[1], 'o', u), { under: true, back: true });
+  // the ceiling: boards along it, each a little lower or higher than the last, joined anywhere
+  const c = low + 0.06, n = m.level > 2 ? Math.round((out - 0.05) / 0.125) : 1, d = (out - 0.05) / n; if (n > 1) m.flat(f, [[u0, o, c + 0.02], [u1, o, c + 0.02], [u1, e - 0.05, c + 0.02], [u0, e - 0.05, c + 0.02]], [0, 0, -1], of('boards', 0x2f261e));
+  for (let j = 0; j < n; j++) for (let u = u0 + 0.05, k = 0; u < u1 - 0.05; k++) { const q = n > 1 ? Math.min(u1 - 0.05, u + 1.6 + 2.4 * chance(seed + j * 3.7 + k * 7.1)) : u1, a = o + j * d, y = c - 0.005 * chance(seed + j * 9.1 + k); m.flat(f, [[u, a + 0.003, y], [q - 0.003, a + 0.003, y], [q - 0.003, a + d - 0.003, y], [u, a + d - 0.003, y]], [0, 0, -1], n > 1 ? timber(f, VERANDAH_BOARDS[Math.floor(chance(seed + j * 5.3 + k * 2.9) * 5)], 'u', j * 0.61 + k) : S); u = q; }
+  for (const u of posts) castColumn(m, f, u, o + line, F(u), low, column); for (const u of brackets) scallopBracket(m, f, u, o, c);
+}
+
+// A terrace's rail of thin upright bars with sheets of glass behind it taller than the rail, each in a slim painted frame, a post at every joint (the Harbourside, P1137). posts: where they stand along the line at o; y: the deck; high: of the glass; rail: of the bars; tall: [u, height] of posts that carry on up, for a string of lights.
+export function screenedRail(m, f, o, posts, y, { high = 1.6, rail = 1.0, gap = 0.12, paint = gloss(0x7f9fce, 'blue'), bars = gloss(0xa9bfe2, 'blue'), tall = [], mast = gloss(0xd3d8de) } = {}) {
+  const a = posts[0], b = posts[posts.length - 1], fine = m.level > 1; uprightBars(m, f, [[a, o], [b, o]], y, { high: rail, gap, look: bars }); if (!fine) { if (m.level > 0.5) m.box(f, a, b, o - 0.08, o - 0.04, y + high - 0.06, y + high, paint, { under: true, back: true }); return; }
+  for (const u of posts) m.box(f, u - 0.028, u + 0.028, o - 0.1, o - 0.045, y, y + high, paint, { back: true });
+  for (const [h0, h1] of [[0.06, 0.1], [high - 0.035, high]]) m.box(f, a, b, o - 0.085, o - 0.055, y + h0, y + h1, paint, { under: true, back: true });
+  if (m.level > 2) for (let i = 1; i < posts.length; i++) for (const u of [posts[i - 1] + 0.05, posts[i] - 0.05]) m.box(f, u - 0.004, u + 0.004, o - 0.076, o - 0.068, y + 0.1, y + high - 0.035, gloss(0x9fb9c4), { back: true });
+  for (const [u, h] of tall) m.mesh.bar(f.at(u - 0.06, o + 0.03, y), f.at(u - 0.06, o + 0.03, y + h), 0.025, mast, 6);
+}
