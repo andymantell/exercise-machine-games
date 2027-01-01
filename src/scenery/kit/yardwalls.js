@@ -984,3 +984,44 @@ export function windbreakFence(m, f, line, { high = 1.2, gap = 2.4, net = WINDNE
     if (fine) for (let k = i > 1 ? 1 : 0; k <= n; k++) { const p = P(k / n, 0); m.mesh.bar(f.at(p[0], p[1], p[2] - 0.3), f.at(p[0], p[1], p[2] + high + 0.08), 0.04, tint(wood, seed + k * 2.3 + i), near ? 7 : 4); }
   }
 }
+
+const ON_END = [0x8b8376, 0x7e776c, 0x968c7c, 0x857a6b, 0x9a8b76, 0x777269].map(lin), TARRED_BY_TIDE = lin(0x24221f), BELOW_TIDE = lin(0x6b5d49), ON_END_MORTAR = of('concrete', 0x3f3b34);
+// The face of an old harbour wall whose squared stones all stand on end, as the sea could not work them loose (the old quay at Hugh Town, P1161): from u0 to u1, its foot at y0, its head at top; black: [from, to] the heights between which the tide's lichens have blackened it, brown and mixed under that; high: [least, most] of a stone, upright; wide: the same across. Only close to: give it a plain wall behind, its stones stand `out` off that.
+export function uprightStones(m, f, u0, u1, y0, top, { o = 0, out = 0.02, black = [1.3, 2.7], high = [0.45, 1.0], wide = [0.26, 0.46], lean = 0, tones = ON_END, seed = 1 } = {}) {
+  if (m.level < 3 || u1 - u0 < 0.1) return; const L = u1 - u0, rows = []; for (let y = y0, k = 0; y < top - 0.05; k++) { let h = high[0] + (high[1] - high[0]) * chance(seed + k * 3.7); if (top - y - h < 0.3) h = top - y; rows.push([y, y + h]); y += h; }
+  const g = { ...f, t: f.t, n: f.n, at: (u, d, y) => f.at(u, o + d + (top - y) * lean, y) }; m.flat(g, [[u0, 0.002, y0], [u1, 0.002, y0], [u1, 0.002, top], [u0, 0.002, top]], [0, 1, 0], ON_END_MORTAR);
+  rows.forEach(([a, b], k) => { for (let u = u0, i = 0; u < u1 - 0.02; i++) {
+    const q = (n) => chance(seed * 2.3 + k * 17.1 + i * 3.9 + n * 7.7); let w = wide[0] + (wide[1] - wide[0]) * q(1); if (u1 - u - w < 0.16) w = u1 - u; const v = u + w, j = 0.012, stones = q(2) > 0.8 ? [[a, a + (b - a) * (0.35 + 0.3 * q(3))], [a + (b - a) * (0.35 + 0.3 * q(3)), b]] : [[a, b]];
+    for (const [c, d] of stones) { const s = (n) => 0.028 * (q(n) - 0.5), r = 0.035, lo = c + (k ? 0.05 * (q(8) - 0.5) : 0) + j, hi = d + j * 0.2, mid = (c + d) / 2, p = [[u + j + r, lo], [v - j - r, lo + s(4)], [v - j, lo + r], [v - j + s(5), hi - r], [v - j - r, hi], [u + j + r, hi - Math.abs(s(6))], [u + j, hi - r], [u + j + s(7), lo + r]], t = (e) => Math.min(1, Math.max(0, e)), edge = 0.35 * (noise((u + 50) * 0.9, mid * 0.8, seed) - 0.5), dark = 0.92 * t((black[1] + edge - mid) / 0.35) * t((mid - black[0] - edge) / 0.5 + 0.35), low = 0.6 * t((black[0] - mid) / 0.6), base = tones[Math.floor(q(9) * tones.length)].map((x) => x * (0.8 + 0.4 * q(10)));
+      hewn(m, g, p, { color: base.map((x, n) => { const y = x + (BELOW_TIDE[n] - x) * low; return y + (TARRED_BY_TIDE[n] - y) * dark * (0.75 + 0.25 * q(11)); }) }, { seed: seed + k * 9.1 + i * 1.3, out: out + 0.03 * q(12), cell: 0.16, rough: 2, pale: mid > black[1] ? 0.3 : 0, orange: mid > black[1] + 1.2 ? 0.1 : 0, moss: mid < 0.4 ? 0.3 : 0, pits: 0.8 }); }
+    u = v; } });
+}
+
+// Two or more low steps down from paving, each a tread of slabs cast like old timber on a riser of stones in mortar (Gem and Sophie, P1247, P1308). u0 to u1, the paving's edge at o; tops: the height of each level from the paving down; deep: of one tread; foot: where the stones start; face: the stones, as `laidWall` takes them; tread: looks.
+export function timberSlabSteps(m, f, u0, u1, o, tops, { foot, deep = 0.62, face, tread, seed = 1 }) {
+  tops.slice(0, -1).forEach((y, i) => { const e = o + i * deep, a = i ? e - deep : o - 0.5; m.box(f, u0 + 0.02, u1 - 0.02, a, e - 0.03, foot, y - 0.055, face.look); m.box(f, u0 + 0.01, u1 - 0.01, a, e - 0.02, y - 0.3, y - 0.056, face.look);
+    const g = new Frame(...xz(f, 0, e), ...f.t); laidWall(m, g, { u0, u1, y0: foot, top: [[u0, y - 0.05], [u1, y - 0.05]] }, face, 1, seed + i);
+    const n = m.level > 2 ? 3 : 1, L = u1 - u0 + 0.06; for (let k = 0; k < n; k++) for (let j = 0, c = m.level > 2 ? Math.max(1, Math.round(L / 0.9)) : 1; j < c; j++) { const d = (e - a + 0.05) / n, t = tread[Math.floor(chance(seed + i * 3.1 + k * 5.3 + j * 7.7) * tread.length)]; m.box(f, u0 - 0.03 + (L * j) / c + 0.004, u0 - 0.03 + (L * (j + 1)) / c - 0.004, a + k * d, a + (k + 1) * d - 0.006, y - 0.055, y + 0.006 * chance(k + j), t, { under: true }); } });
+}
+
+const STOCK_WOOD = [0xa39c8e, 0x8f887b, 0xb3ab9b, 0x7d766b], STOCK_WIRE = gloss(0x8d8f8c, 'grey');
+// A stock fence: round stakes gone grey, each leaning its own way and no two as tall, with plain wires from stake to stake (round the hut in a field on Tresco, P106). posts: [u, o, ground] of each stake; closed: the last is wired to the first; lone: [u, o, ground] of stakes that stand by themselves; high: how tall; wires: how high each is, as a share of that; lean: how far a head may lean out. Stakes alone from further off.
+export function stockFence(m, f, posts, { high = 1.15, wires = [0.25, 0.48, 0.7, 0.9], r = 0.045, lean = 0.2, closed = false, lone = [], tones = STOCK_WOOD, wire = STOCK_WIRE, seed = 1 } = {}) {
+  const near = m.level > 2, all = [...posts, ...lone].map(([u, o, y], i) => { const c = (k) => chance(seed + i * 2.3 + k * 1.7), h = high * (0.84 + 0.3 * c(1)), a = c(2) * 6.28, q = lean * c(3) ** 1.6, foot = f.at(u, o, y); return { foot, top: [foot[0] + Math.cos(a) * q, foot[1] + h, foot[2] + Math.sin(a) * q], look: { ...of('boards', tones[Math.floor(c(4) * tones.length)]), whole: true }, thick: r * (0.85 + 0.4 * c(5)) }; });
+  for (const p of all) m.mesh.bar([p.foot[0], p.foot[1] - 0.25, p.foot[2]], p.top, near ? p.thick : Math.max(p.thick, 0.06), p.look, near ? 8 : 3);
+  if (!near) return; const n = posts.length, at = (p, t) => p.foot.map((v, k) => v + (p.top[k] - v) * t);
+  for (let i = 0; i < (closed ? n : n - 1); i++) wires.forEach((t, j) => { const a = at(all[i], t), b = at(all[(i + 1) % n], t), drop = 0.02 + 0.06 * chance(seed + i * 3.1 + j), mid = a.map((v, k) => (v + b[k]) / 2 - (k === 1 ? drop : 0)); m.mesh.bar(a, mid, 0.0035, wire, 3); m.mesh.bar(mid, b, 0.0035, wire, 3); });
+}
+
+// A white wooden arch over the way through a garden hedge: two square posts each side with rungs between, a round head of laths over them (the white house behind Seaspray, Tresco, P106). u0, u1: its outer sides; o0, o1: back and front; y: the ground; spring, top: where the round head begins and its crown. From further off the same shape in a few thicker pieces.
+export function hedgeArch(m, f, { u0, u1, o0, o1, y, spring = 1.65, top = 2.25, look = gloss(0xe6e6e1), wide = 0.07 }) {
+  const near = m.level > 2, mid = (u0 + u1) / 2, half = (u1 - u0) / 2 - wide / 2, n = near ? 14 : m.level > 0.5 ? 6 : 4, w = near ? wide : Math.max(wide, 0.16), on = { ...look, whole: true };
+  const at = (i) => { const a = Math.PI * (1 - i / n); return [mid + Math.cos(a) * half, y + spring + Math.sin(a) * (top - spring)]; };
+  for (const o of near ? [o0, o1] : [(o0 + o1) / 2]) {
+    for (const u of [u0 + wide / 2, u1 - wide / 2]) m.box(f, u - w / 2, u + w / 2, o - w / 2, o + w / 2, y - 0.3, y + spring, on, { back: true });
+    for (let i = 0; i < n; i++) { const a = at(i), b = at(i + 1); m.mesh.bar(f.at(a[0], o, a[1]), f.at(b[0], o, b[1]), w * 0.55, on, 4); }
+  }
+  if (!near) { const d = (o1 - o0) / 2, c = (o0 + o1) / 2; for (let i = 0; i < n; i++) { const a = at(i), b = at(i + 1); m.flat(f, [[a[0], c - d, a[1]], [a[0], c + d, a[1]], [b[0], c + d, b[1]], [b[0], c - d, b[1]]], [(a[0] + b[0]) / 2 - mid, 0, (a[1] + b[1]) / 2 - y - spring + 0.1], on); } return; }
+  for (let v = 0.28; v < spring; v += 0.27) for (const u of [u0 + wide / 2, u1 - wide / 2]) m.box(f, u - 0.012, u + 0.012, o0, o1, y + v, y + v + 0.035, look, { back: true, under: true });
+  for (let i = 0; i <= n; i++) { const a = at(i); m.mesh.bar(f.at(a[0], o0 - 0.06, a[1] + 0.05), f.at(a[0], o1 + 0.06, a[1] + 0.05), 0.02, look, 4); }
+}

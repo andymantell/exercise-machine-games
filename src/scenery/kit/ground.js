@@ -90,16 +90,17 @@ export function squareSlabs(m, f, u0, u1, o0, o1, y, seed) {
 const concrete = (hex) => ({ layer: LAYER.concrete, color: lin(hex) });
 const BRICK = [0x5f4c45, 0x54433e, 0x66524a, 0x4d3f3b, 0x5f5049, 0x6c5a50].map(concrete);
 const JOINT = concrete(0x453d38);
-// Paving within `ring` at height y: one flat sheet, with the bricks over it close to. The sheet's strips run along u, each as wide as the ring is there. y may be (u, o) => a height, for a lane that climbs (P171); tones, joint: looks for the bricks and for what is between them.
-export function brickYard(m, f, ring, y, bare = [], { tones = BRICK, joint = JOINT } = {}) {
+// Paving within `ring` at height y: one flat sheet, with the bricks over it close to. The sheet's strips run along u, each as wide as the ring is there. y may be (u, o) => a height, for a lane that climbs (P171); tones, joint: looks for the bricks and for what is between them; size: [along u, along o] of one, grain: into how many strips of their own shade each is split along o, for slabs cast like old timber (P1247, P1308).
+export function brickYard(m, f, ring, y, bare = [], { tones = BRICK, joint = JOINT, size = [0.42, 0.21], grain = 0 } = {}) {
   const slope = typeof y === 'function', up = slope ? y : () => y, long = m.level < 2 ? 2.5 : 1;
-  const os = ring.map((p) => p[1]), us = ring.map((p) => p[0]), O0 = Math.min(...os), O1 = Math.max(...os), near = m.level > 2, step = m.level < 2 ? 1.5 : 0.5, D = 0.21, L = 0.42;
+  const os = ring.map((p) => p[1]), us = ring.map((p) => p[0]), O0 = Math.min(...os), O1 = Math.max(...os), near = m.level > 2, step = m.level < 2 ? 1.5 : 0.5, [L, D] = size;
   const spans = (o) => { const x = []; for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) { const [a, p] = ring[i], [b, q] = ring[j]; if (p > o !== q > o) x.push(a + ((b - a) * (o - p)) / (q - p)); } return x.sort((a, b) => a - b); };
   for (let o = O0; o < O1 - 0.01; o += step) { const e = Math.min(O1, o + step), x = spans((o + e) / 2), p = spans(o + 0.001), q = spans(e - 0.001), s = p.length === x.length && q.length === x.length; for (let i = 1; i < x.length; i += 2) { const P = s ? p : x, Q = s ? q : x, n = slope ? Math.max(1, Math.round((x[i] - x[i - 1]) / long)) : 1, at = (R, k) => R[i - 1] + ((R[i] - R[i - 1]) * k) / n; for (let k = 0; k < n; k++) m.flat(f, [[at(P, k), o], [at(P, k + 1), o], [at(Q, k + 1), e], [at(Q, k), e]].map(([u, v]) => [u, v, up(u, v)]), [0, 0, 1], near ? joint : tones[0]); } }
   if (!near) return;
   const U0 = Math.min(...us), U1 = Math.max(...us); for (let j = 0, o = O0; o < O1; j++, o += D) { const x = spans(o + D / 2), lo = spans(o + 0.006), hi = spans(o + D - 0.006), same = lo.length === x.length && hi.length === x.length, cut = (e, k, v) => (same ? (k % 2 ? Math.min(e[k], v) : Math.max(e[k], v)) : v); for (let i = 0, u = U0 - (j % 2) * (L / 2); u < U1; i++, u += L) for (let k = 1; k < x.length; k += 2) { // two bricks to a piece, cut where the edge runs
     const l = u + 0.006, t = u + L - 0.006, a = Math.max(x[k - 1], l), b = Math.min(x[k], t), A = same ? [cut(lo, k - 1, l), cut(lo, k, t), cut(hi, k, t), cut(hi, k - 1, l)] : [a, b, b, a]; if (b - a < 0.03 || A[1] < A[0] || A[2] < A[3] || bare.some((r) => inside(r, (a + b) / 2, o + D / 2))) continue;
-    m.flat(f, [[A[0], o + 0.006], [A[1], o + 0.006], [A[2], o + D - 0.006], [A[3], o + D - 0.006]].map(([u, v]) => [u, v, up(u, v) + (slope ? 0.02 : 0.012)]), [0, 0, 1], tones[Math.floor(chance(i * 7.3 + j * 3.9 + U0) * tones.length)]);
+    const look = tones[Math.floor(chance(i * 7.3 + j * 3.9 + U0) * tones.length)], lift = slope ? 0.02 : 0.012, n = Math.max(1, grain), at = (t, e) => { const a = A[e] + (A[3 - e] - A[e]) * t; return [a, o + 0.006 + (D - 0.012) * t]; };
+    for (let g = 0; g < n; g++) { const v = grain ? 0.8 + 0.34 * chance(i * 3.1 + j * 5.7 + g * 2.3) : 1; m.flat(f, [at(g / n, 0), at(g / n, 1), at((g + 1) / n, 1), at((g + 1) / n, 0)].map(([u, w]) => [u, w, up(u, w) + lift]), [0, 0, 1], grain ? { ...look, color: look.color.map((c) => c * v) } : look); }
   } }
 }
 
@@ -298,6 +299,24 @@ export function greatBoulder(m, f, u, o, y, [l, w, h], { turn = 0, tilt = 0, squ
   const N = P.map(() => [0, 0, 0]); for (let i = 0; i < tri.length; i += 3) { const [a, b, c] = [0, 1, 2].map((k) => P[tri[i + k]]), v = b.map((x, k) => x - a[k]), z = c.map((x, k) => x - a[k]), g = [v[1] * z[2] - v[2] * z[1], v[2] * z[0] - v[0] * z[2], v[0] * z[1] - v[1] * z[0]]; for (const k of [0, 1, 2]) for (const d of [0, 1, 2]) N[tri[i + k]][d] += g[d]; }
   const mid = f.at(u, o, y); let out = 0; P.forEach((q, i) => { out += q.reduce((t, v, k) => t + (v - mid[k]) * N[i][k], 0); }); if (out < 0) { for (let i = 0; i < tri.length; i += 3) [tri[i], tri[i + 1]] = [tri[i + 1], tri[i]]; N.forEach((g) => g.forEach((v, k) => { g[k] = -v; })); }
   m.mesh.patch(P, N.map((g) => { const r = Math.hypot(...g) || 1; return g.map((v) => v / r); }), K, UV, tri, LAYER.concrete);
+}
+
+const MOUNT_TONES = [0x84827c, 0x716f6b, 0x95938c], MOUNT_CORE = of('concrete', 0x3c382d), MOUNT_MOSS = [0x6b7a36, 0x56682b, 0x7f8a44].map((h) => of('render', h));
+// A mounting block of old granite against a wall: great worn slabs one over another as steps, squared rubble under them, moss where each step meets the next (the Garrison, P1688). In f u runs up towards whoever mounts last: the lowest step's nose is at the largest u, o is out to the road, its face at 0. steps: [nose, top, thick] each, the lowest first; the last one is the slab stood on, from its nose back to `back`. wide: how deep it is to the wall; foot: the road; down: [[u0, u1, top], ...] the stones its far end comes down by.
+export function mountingBlock(m, f, { steps, back, wide = 0.78, foot, down = [], tones = MOUNT_TONES, seed = 1 }) {
+  const fine = m.level > 1, near = m.level > 2, q = (k) => chance(seed * 3.3 + k * 1.618), stone = (u0, u1, o0, o1, y0, y1, k, how) => greatBoulder(m, f, (u0 + u1) / 2, (o0 + o1) / 2, (y0 + y1) / 2, [u1 - u0, o1 - o0, y1 - y0], { square: 1.7, cut: 0, rough: 0.03, tones, lichen: 0.1, fine: 0.022, turn: (q(k + 50) - 0.5) * 0.03, seed: seed + k * 1.7, ...how });
+  steps.forEach(([nose, top, thick], i) => {
+    const last = i === steps.length - 1, to = last ? back : steps[i + 1][0] - 0.24, low = Math.max(foot - 0.12, top - thick);
+    stone(to, nose, -wide, 0.02 + 0.03 * (q(i) - 0.5), low, top, i, { rough: last ? 0.02 : 0.03 });
+    if (near && !last) for (let j = 0; j < 80; j++) { const o = -wide * (0.06 + 0.9 * q(j * 3.1 + i * 91)), r = 0.02 + 0.045 * q(j * 1.7 + i * 91), u = steps[i + 1][0] + 0.005 + 0.1 * q(j * 2.3 + i * 91) ** 2, y = top + 0.006; for (let b = 0; b < 5; b++) { const a = q(j + b * 7.7) * 6.283, d = [Math.cos(a) * 0.5, Math.sin(a) * 0.5], p = f.at(u, o, y), e = f.at(u + d[0] * r, o + d[1] * r, y + r * 0.9); m.mesh.blade([[p[0] - d[1] * 0.01, p[1], p[2] + d[0] * 0.01], [p[0] + d[1] * 0.01, p[1], p[2] - d[0] * 0.01], e], [0, 1, 0], MOUNT_MOSS[(j + b) % 3], [0.6, 0.6, 1.1]); } }
+  });
+  // what stands under them: a dark core, and close to its road side stone by stone
+  const nose = steps.at(-1)[0], parts = [...down.map(([a, b, t]) => [a, b, t]), [back, nose - 0.06, steps.at(-1)[1] - steps.at(-1)[2]], ...steps.slice(0, -1).map(([u, top, thick], i) => [steps[i + 1][0] - 0.1, u - 0.05, top - thick]).filter((p) => p[2] > foot + 0.05)];
+  parts.forEach(([a, b, t], i) => {
+    m.box(f, a, b, -wide, fine ? -0.05 : 0, foot - 0.3, t + 0.01, fine ? MOUNT_CORE : of('concrete', tones[1]), { back: true }); if (!fine) return;
+    const rows = Math.max(1, Math.round((t - foot) / 0.27)), h = (t - foot + 0.06) / rows;
+    for (let r = 0; r < rows; r++) for (let u = a, j = 0; u < b - 0.02; j++) { let l = 0.26 + 0.34 * q(i * 13 + r * 5 + j); if (b - u - l < 0.16) l = b - u; const y = foot - 0.06 + r * h; stone(u + 0.006, u + l - 0.006, -0.32, 0.015 * (q(j + r * 3 + i) - 0.3), y + 0.005, y + h - 0.006, 20 + i * 13 + r * 5 + j, { fine: 0.026, rough: 0.045, square: 1.1 }); if (i < down.length && i === 0) stone(a - 0.02, a + 0.3, -wide + 0.02, -0.34, y + 0.005, y + h - 0.006, 80 + r, { fine: 0.04, rough: 0.045, square: 1.1 }); u += l; }
+  });
 }
 
 // What `draw(m, f)` lays on a wall (u along it, y up it) laid down flat instead: u runs along f from u0, y goes back from o0, and it looks up from the height y, a number or a sum of (u, o). For stones of `hewn` and `laid` as paving or as the top of a wall.
