@@ -973,6 +973,25 @@ export function pitchDormer(m, f, { u0, u1, o, ridge: [mid, top], eave: [e, ye],
   m.flat(f, [[a, o, lid(o) - high], [b, o, lid(o) - high], [b, p, lid(p) - high], [a, p, lid(p) - high]], [0, 0, -1], edge);
 }
 
+const HOOPED_BLUE = gloss(0x3f6a96, 'blue');
+// A long low hooped cover lying on a flat roof: half a drum of smooth plastic sheet with a dull end and a flat lip down each side (two lie side by side behind Seaspray, Tresco, P1304; what they cover isn't known). It runs along u from u0 to u1, its middle at o, `wide` across, its crown `high` over the roof at y.
+export function hoopedCover(m, f, { u0, u1, o, y, wide = 0.86, high = 0.34, look = HOOPED_BLUE, end = of('concrete', 0x6f7c88), lip = 0.06 }) {
+  if (m.level < 1) { m.box(f, u0, u1, o - wide * 0.4, o + wide * 0.4, y, y + high * 0.85, { ...look, whole: true }, { back: true }); return; }
+  const n = m.level > 2 ? 14 : 6, at = (i) => { const a = Math.PI * (1 - i / n); return [o + (Math.cos(a) * wide) / 2, y + 0.02 + Math.sin(a) * (high - 0.02)]; }, line = Array.from({ length: n + 1 }, (_, i) => at(i));
+  for (let i = 0; i < n; i++) { const [p, h] = line[i], [q, k] = line[i + 1]; m.flat(f, [[u0, p, h], [u1, p, h], [u1, q, k], [u0, q, k]], [0, (p + q) / 2 - o, ((h + k) / 2 - y) * 1.6], { ...look, whole: true }); }
+  for (const [u, s] of [[u0, -1], [u1, 1]]) m.flat(f, line.map(([p, h]) => [u, p, h]), [s, 0, 0], end);
+  if (m.level > 2) for (const s of [-1, 1]) m.box(f, u0, u1, Math.min(o + (s * wide) / 2, o + s * (wide / 2 + lip)), Math.max(o + (s * wide) / 2, o + s * (wide / 2 + lip)), y, y + 0.022, look, { back: true });
+}
+
+// Crusts of pale lichen no bigger than a hand, scattered over a slope of concrete tiles or slates in loose groups (the back of the house behind Seaspray, Tresco, P1304). Close to only. u0, u1: its ends; top, foot: [o, y]; many: to a square metre; big: how large they grow; out: how far over the slope they lie, above the tiles' rolls.
+export function roofFreckles(m, f, { u0, u1, top: [o0, y0], foot: [o1, y1], many = 6, big = 1, out = 0.055, pale = [0xc9c6bb, 0xd6d3c9, 0xb5b0a3, 0xa8a294], seed = 1 }) {
+  if (m.level < 3) return; const looks = pale.map((h) => of('concrete', h)), long = Math.hypot(o1 - o0, y1 - y0), d = [(o1 - o0) / long, (y1 - y0) / long], n = [-d[1] * Math.sign(d[0]), Math.abs(d[0])];
+  for (let i = 0; i < (u1 - u0) * long * many; i++) {
+    const q = (k) => chance(seed * 7.3 + i * 1.37 + k * 23.1), u = u0 + 0.08 + (u1 - u0 - 0.16) * q(1), t = 0.1 + (long - 0.2) * q(2), r = (0.016 + 0.05 * q(3) ** 3) * big; if (Math.sin(u * 1.7 + seed) * Math.sin(t * 2.3 + u) < q(4) * 1.2 - 0.8) continue;
+    m.flat(f, Array.from({ length: 6 }, (_, j) => { const a = (j / 6) * 6.2832, e = r * (0.6 + 0.7 * q(6 + j)), s = t + e * 1.2 * Math.sin(a); return [u + e * Math.cos(a), o0 + d[0] * s + n[0] * out, y0 + d[1] * s + n[1] * out]; }), [0, n[0], n[1]], looks[i % looks.length]);
+  }
+}
+
 // One flat face of wavy or ribbed sheets cut aslant at its sides, as at the hip of a big shed (behind the Flying Boat houses, P1260): left and right are where its sides run, a share t of the way from `top` to `foot` ([o, y]) down, as `tileSlope` has them, and straight. waves: pitch, deep, vary, hollow as in `corrugated`.
 export function sheetFace(m, f, { left, right, top: [o0, y0], foot: [o1, y1] }, look, { pitch = 0.2, deep = 0.035, vary = 0.1, hollow = 0.2, seed = 1 } = {}) {
   const long = Math.hypot(o1 - o0, y1 - y0), s = Math.sign(o1 - o0), up = [((y0 - y1) / long) * s, Math.abs(o1 - o0) / long], P = (u, t, h) => [u, o0 + (o1 - o0) * t + up[0] * h, y0 + (y1 - y0) * t + up[1] * h], [a, b, c, d] = [left(0), right(0), right(1), left(1)], face = (h, n, skin) => m.flat(f, [P(a, 0, h), P(b, 0, h), P(c, 1, h), P(d, 1, h)], n, skin);

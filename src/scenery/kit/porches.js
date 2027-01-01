@@ -7,9 +7,10 @@ import { LAYER } from '../textures.js';
 import { gloss, of, outward as side, between, hexes as tones, tint, xz, turnedAt } from './basics.js';
 import { tubChair } from './furniture.js';
 import { leafMound } from './planting.js';
-import { sideWall as flank, post, GREY_RUBBLE as STONES, hungSlates, rubbleFace, uprightBoards, laidWall } from './walls.js';
+import { sideWall as flank, post, GREY_RUBBLE as STONES, hungSlates, rubbleFace, uprightBoards, laidWall, gabledCross } from './walls.js';
 import { oakLight as oak, roundArch } from './windows.js';
 import { outSlope, slatePitch, crossSlope, gableCopings, mouldedKneelers } from './roofs.js';
+import { castColumn, scallopBracket, uprightBars } from './metal.js';
 
 const WALL = of('render', 0xf1eee6);
 const WHITE = gloss(0xf6f6f2);
@@ -803,4 +804,66 @@ export function consoledDoorway(m, f, { u0, u1, y0, hood, deep = 0.38, post = 0.
     const n = m.level > 2 ? 9 : 4, R = deep - 0.04 - out, D = 0.62, line = Array.from({ length: n + 1 }, (_, i) => { const t = i / n; return [out + R * (0.5 - 0.5 * Math.cos(Math.PI * t)) * (1 - 0.18 * Math.sin(Math.PI * t)), hood - D + D * t]; }); // an S from the post out to the hood
     for (let i = 1; i <= n; i++) { const [p, y] = line[i - 1], [q, z] = line[i]; m.flat(f, [[a + 0.03, p, y], [b - 0.03, p, y], [b - 0.03, q, z], [a + 0.03, q, z]], [0, 1, -0.4], look); for (const [u, s] of [[a + 0.03, -1], [b - 0.03, 1]]) m.flat(f, [[u, out - 0.01, y], [u, p, y], [u, q, z], [u, out - 0.01, z]], [s, 0, 0], look); }
   }
+}
+
+const TARRED_WOOD = of('boards', 0x3b352e);
+// A small boarded roadside shelter with a flat roof, its open face along u from 0 to `wide` and looking along +o, `deep` behind it (Old Town Road, P1696): a dark frame of posts and rails, old green boards along its top, below them a window without glass with notices pinned up inside it, pale
+// sheets beside and under that, and level brown boards at the right. foot: the ground; head: [front, back], the heights of its roof. Its other three sides are plain dark boards.
+export function boardedShelter(m, f, { wide = 2.15, deep = 2.1, foot, head: [front, back], post: POST = TARRED_WOOD, green = 0x4c4a2a, pale = [0xa39c8a, 0x8f8a7c], brown = [0x6e4f3c, 0x7a5a45, 0x634736], seed = 1 } = {}) {
+  const both = { under: true, back: true }, e = 0.2, at = (o) => front + ((back - front) * -o) / deep, fine = m.level > 1, [a, b] = [foot + 0.98, foot + 1.66], mid = wide * 0.47, lid = (d, h) => [[-e, d], [wide + e, d], [wide + e, -deep - e], [-e, -deep - e]].map(([u, o]) => [u, o, at(Math.min(0, o)) + h]);
+  m.flat(f, lid(e, 0.02), [0, 0, 1], of('concrete', 0x6b675e)); m.flat(f, lid(e, -0.1), [0, 0, -1], POST); m.box(f, -e, wide + e, e - 0.03, e, front - 0.13, front + 0.03, POST, both); m.box(f, -e, wide + e, -deep - e, -deep - e + 0.03, back - 0.13, back + 0.03, POST, both); for (const u of [-e, wide + e]) { const q = Math.sign(u); m.flat(f, [[u, e, front - 0.13], [u, -deep - e, back - 0.13], [u, -deep - e, back + 0.03], [u, e, front + 0.03]], [q, 0, 0], POST); }
+  const side = of('boards', 0x4b443a); for (const [u, q] of [[0, -1], [wide, 1]]) for (const s of [1, -1]) m.flat(f, [[u - q * (s < 0 ? 0.05 : 0), 0, foot - 0.2], [u - q * (s < 0 ? 0.05 : 0), -deep, foot - 0.2], [u - q * (s < 0 ? 0.05 : 0), -deep, back - 0.08], [u - q * (s < 0 ? 0.05 : 0), 0, front - 0.08]], [q * s, 0, 0], side); m.box(f, 0, wide, -deep, -deep + 0.05, foot - 0.2, back - 0.08, side, both);
+  m.box(f, 0.03, wide - 0.03, -0.04, 0, b, front - 0.1, of('boards', green), both); m.box(f, mid, wide - 0.03, -0.04, 0, a, b, of('render', pale[0]), both); m.box(f, 0.03, mid, -0.04, 0, foot + 0.1, a, of('render', pale[1]), both); m.box(f, mid, wide - 0.03, -0.04, 0, foot + 0.06, a, of('boards', brown[0]), both); if (!fine) return;
+  for (const u of [0, mid, wide]) m.box(f, u - 0.045, u + 0.045, -0.05, 0.035, foot - 0.1, front - 0.08, POST, both); for (const y of [foot + 0.05, a, b]) m.box(f, 0, wide, -0.045, 0.03, y - 0.04, y + 0.04, POST, both);
+  if (m.level < 3) { m.box(f, 0.4, 0.75, -0.16, -0.15, a + 0.14, a + 0.56, of('render', 0xe8e6de), both); return; }
+  const n = 7, h = (a - foot - 0.13) / n; for (let i = 0; i < n; i++) m.box(f, mid + 0.045, wide - 0.045, 0, 0.014, foot + 0.09 + i * h + 0.006, foot + 0.09 + (i + 1) * h - 0.006, tint(of('boards', brown[i % 3]), seed + i), both); for (let i = 0; i < 4; i++) m.box(f, 0.045, wide - 0.045, 0, 0.01, b + 0.05 + i * 0.16, b + 0.2 + i * 0.16, tint(of('boards', green), seed + i * 3, 0.3), both);
+  // the notices, on a board a little way in
+  m.box(f, 0.34, mid - 0.06, -0.19, -0.17, a + 0.06, b - 0.05, of('boards', 0x54493c), both); for (const [u, y, w, t, c] of [[0.38, 0.14, 0.3, 0.42, 0xeceae2], [0.71, 0.3, 0.18, 0.25, 0xd9d6ca], [0.72, 0.1, 0.16, 0.16, 0xc9d2d6]]) m.box(f, u, u + w, -0.17, -0.165, a + y, a + y + t, of('render', c), both);
+  m.box(f, 0.1, wide - 0.1, -deep + 0.1, -deep + 0.5, foot + 0.42, foot + 0.47, of('boards', 0x6a5a48), both);
+}
+
+const VERANDAH_BEAM = [0x8a7c6c, 0x7f7263, 0x95877a], VERANDAH_BOARDS = [0x7d6650, 0x6d5843, 0x8b735a, 0x5f4d3c, 0x786049];
+// A long flat deck on iron columns before a wall at o, a walk under it and a terrace on top (the quay at Hugh Town, P717, P1137). posts: where its columns stand; floor: what they stand on, one height or a function of u; out: how far the deck comes out; line: how far out the columns; deck: its top; deep: the height of the boarded beam along its edge; brackets: where they hang on the wall.
+export function columnVerandah(m, f, { u0, u1, o = 0, out, line = out - 0.16, posts, floor, deck, deep = 0.46, brackets = [], column = {}, top = of('concrete', 0x8d8a82), seed = 1 }) {
+  const fine = m.level > 1, e = o + out, low = deck - deep, F = typeof floor === 'function' ? floor : () => floor, S = of('boards', VERANDAH_BOARDS[1]); if (!fine) { m.box(f, u0, u1, o, e, low, deck, { ...of('boards', VERANDAH_BEAM[0]), whole: true }, { under: true }); m.flat(f, [[u0, o, deck + 0.01], [u1, o, deck + 0.01], [u1, e, deck + 0.01], [u0, e, deck + 0.01]], [0, 0, 1], top); for (const u of posts) castColumn(m, f, u, o + line, F(u), low, column); return; }
+  m.flat(f, [[u0, o, deck], [u1, o, deck], [u1, e, deck], [u0, e, deck]], [0, 0, 1], top);
+  for (let i = 0, n = Math.ceil((u1 - u0) / 4.2), w = (u1 - u0) / n; i < n; i++) for (let k = 0; k < 2; k++) m.box(f, u0 + i * w + 0.002, u0 + (i + 1) * w - 0.002, e - 0.05 + k * 0.012, e + k * 0.012, low + (k * deep) / 2, low + ((k + 1) * deep) / 2 - 0.004, timber(f, VERANDAH_BEAM[(i * 2 + k) % 3], 'u', i * 1.7 + k), { under: true, back: true });
+  for (const [u, s] of [[u0, -1], [u1, 1]]) m.box(f, Math.min(u, u - s * 0.05), Math.max(u, u - s * 0.05), o, e - 0.02, low, deck - 0.004, timber(f, VERANDAH_BEAM[1], 'o', u), { under: true, back: true });
+  // the ceiling: boards along it, each a little lower or higher than the last, joined anywhere
+  const c = low + 0.06, n = m.level > 2 ? Math.round((out - 0.05) / 0.125) : 1, d = (out - 0.05) / n; if (n > 1) m.flat(f, [[u0, o, c + 0.02], [u1, o, c + 0.02], [u1, e - 0.05, c + 0.02], [u0, e - 0.05, c + 0.02]], [0, 0, -1], of('boards', 0x2f261e));
+  for (let j = 0; j < n; j++) for (let u = u0 + 0.05, k = 0; u < u1 - 0.05; k++) { const q = n > 1 ? Math.min(u1 - 0.05, u + 1.6 + 2.4 * chance(seed + j * 3.7 + k * 7.1)) : u1, a = o + j * d, y = c - 0.005 * chance(seed + j * 9.1 + k); m.flat(f, [[u, a + 0.003, y], [q - 0.003, a + 0.003, y], [q - 0.003, a + d - 0.003, y], [u, a + d - 0.003, y]], [0, 0, -1], n > 1 ? timber(f, VERANDAH_BOARDS[Math.floor(chance(seed + j * 5.3 + k * 2.9) * 5)], 'u', j * 0.61 + k) : S); u = q; }
+  for (const u of posts) castColumn(m, f, u, o + line, F(u), low, column); for (const u of brackets) scallopBracket(m, f, u, o, c);
+}
+
+// A terrace's rail of thin upright bars with sheets of glass behind it taller than the rail, each in a slim painted frame, a post at every joint (the Harbourside, P1137). posts: where they stand along the line at o; y: the deck; high: of the glass; rail: of the bars; tall: [u, height] of posts that carry on up, for a string of lights.
+export function screenedRail(m, f, o, posts, y, { high = 1.6, rail = 1.0, gap = 0.12, paint = gloss(0x7f9fce, 'blue'), bars = gloss(0xa9bfe2, 'blue'), tall = [], mast = gloss(0xd3d8de) } = {}) {
+  const a = posts[0], b = posts[posts.length - 1], fine = m.level > 1; uprightBars(m, f, [[a, o], [b, o]], y, { high: rail, gap, look: bars }); if (!fine) { if (m.level > 0.5) m.box(f, a, b, o - 0.08, o - 0.04, y + high - 0.06, y + high, paint, { under: true, back: true }); return; }
+  for (const u of posts) m.box(f, u - 0.028, u + 0.028, o - 0.1, o - 0.045, y, y + high, paint, { back: true });
+  for (const [h0, h1] of [[0.06, 0.1], [high - 0.035, high]]) m.box(f, a, b, o - 0.085, o - 0.055, y + h0, y + h1, paint, { under: true, back: true });
+  if (m.level > 2) for (let i = 1; i < posts.length; i++) for (const u of [posts[i - 1] + 0.05, posts[i] - 0.05]) m.box(f, u - 0.004, u + 0.004, o - 0.076, o - 0.068, y + 0.1, y + high - 0.035, gloss(0x9fb9c4), { back: true });
+  for (const [u, h] of tall) m.mesh.bar(f.at(u - 0.06, o + 0.03, y), f.at(u - 0.06, o + 0.03, y + h), 0.025, mast, 6);
+}
+
+const DRIFTED = [0x8b8176, 0x7e756b, 0x988e82, 0x857a6d, 0x91887d], BALUSTER = gloss(0x8f9496, 'grey');
+// A balcony of timber gone silver on the ends of its joists, over a deep beam (Gem, Sunbeam and Sophie, P1247, P1310, P1308): thin upright bars of steel before it, both its ends closed with upright boards. u0 to u1 along a wall at o, `out` deep; deck, rail: how high its floor and its rail are; beam: [its foot, its top], a little behind the edge and round both ends; posts: where its posts stand along the front, one at either end besides; joists: metres between them.
+export function boardedBalcony(m, f, { u0, u1, o = 0, out = 1.4, deck, rail = deck + 1.1, beam = [deck - 0.48, deck - 0.14], posts = [], joists = 0.57, tones = DRIFTED, steel = BALUSTER, seed = 1 }) {
+  const e = o + out, T = (i, way = 'u') => timber(f, tones[i % tones.length], way, seed + i * 0.37), B = (a, b, c, d, p, q, i = 0, way) => m.box(f, a, b, c, d, p, q, T(i, way), { under: true, back: true });
+  if (m.level < 1) { B(u0, u1, o, e, beam[0], deck); for (const u of [u0, u1]) B(u - 0.05, u + 0.05, o, e, deck, rail, 1, 'y'); return; }
+  if (m.level < 2) { B(u0, u1, o, e, beam[0], deck); B(u0, u1, e - 0.06, e, rail - 0.1, rail, 1); for (const u of [u0 + 0.05, u1 - 0.05]) B(u - 0.05, u + 0.05, o, e, deck, rail, 2, 'y'); for (const u of posts) B(u - 0.05, u + 0.05, e - 0.08, e, deck, rail, 1, 'y'); return; }
+  const near = m.level > 2, n = near ? Math.round(out / 0.14) : 1; for (let i = 0; i < n; i++) B(u0 - 0.06, u1 + 0.06, o + ((out + 0.07) * i) / n, o + ((out + 0.07) * (i + 1)) / n - (near ? 0.005 : 0), deck - 0.035, deck, i); // the floor's boards run along the house
+  const k = Math.round((u1 - u0) / joists); for (let i = 0; i <= k; i++) { const u = u0 + 0.04 + ((u1 - u0 - 0.08) * i) / k; B(u - 0.028, u + 0.028, o, e + 0.045, deck - 0.14, deck - 0.036, i); }
+  B(u0 + 0.03, u1 - 0.03, e - 0.13, e - 0.06, beam[0], beam[1], 3); const h = (beam[1] - beam[0]) / 2; for (const [u, s] of [[u0, 1], [u1, -1]]) for (const j of [0, 1]) m.box(f, Math.min(u, u + s * 0.05), Math.max(u, u + s * 0.05), o, e - 0.07, beam[0] + j * h + 0.004, beam[0] + (j + 1) * h - 0.004, timber(f, tones[j + 1], 'o', seed + j), { under: true, back: true });
+  for (const [i, u] of [u0 + 0.045, ...posts, u1 - 0.045].entries()) B(u - 0.045, u + 0.045, e - 0.075, e + 0.02, beam[0] + 0.05, rail - 0.03, i + 1, 'y'); B(u0 - 0.01, u1 + 0.01, e - 0.09, e + 0.035, rail - 0.03, rail + 0.012, 2);
+  const c = Math.round((u1 - u0) / (near ? 0.115 : 0.23)); for (let i = 1; i < c; i++) { const u = u0 + ((u1 - u0) * i) / c; m.mesh.bar(f.at(u, e - 0.03, deck), f.at(u, e - 0.03, rail - 0.03), 0.007, steel, near ? 5 : 3); } B(u0, u1, e - 0.055, e - 0.005, deck + 0.05, deck + 0.075, 1);
+  for (const [u, s] of [[u0, -1], [u1, 1]]) { B(Math.min(u, u - s * 0.05), Math.max(u, u - s * 0.05), o, e - 0.07, rail - 0.05, rail + 0.01, 3); const w = near ? 0.125 : out, N = Math.max(1, Math.round((out - 0.08) / w)), d = (out - 0.08) / N; for (let i = 0; i < N; i++) m.box(f, u - 0.014 + s * 0.006, u + 0.014 + s * 0.006, o + i * d, o + (i + 1) * d - (near ? 0.004 : 0), deck - 0.03, rail - 0.03, timber(f, tones[Math.floor(chance(seed + i * 2.3 + s) * tones.length)], 'y', seed + i), { under: true, back: true }); }
+}
+
+// An open porch whose gable grows out of the house's own roof and rests on a post at each corner, boards laid level in the gable over a beam (the boarded bungalow by Fraggle Rock, Bryher, P703). u: its middle; half: to the posts; out: to their faces; back: how far behind the wall its ridge runs into the roof; peak: its ridge; tip: [half, y] of its eaves;
+// beam: [foot, head] of the beam on the posts; floor, foot: of its step; boards: a look for gable, posts and ceiling; barge: for the boards up the gable; cover, slates, crest: as for `gabledBlock`.
+export function postedPorch(m, f, { u, half, out, back = 1.5, peak, tip, beam: [b0, b1], floor, foot, boards, barge = WHITE, spout = BLACK, cover = SLATES, slates, crest: tiles, step = of('concrete', 0xa39d92), post: w = 0.13, high = 0.16, seed = 1 }) {
+  gabledCross(m, f, { way: 1, mid: u, half, from: -back, to: out, top: peak, eave: tip, over: 0.14, cover, slates, crest: tiles, foot: b0, spout, barge: { look: barge, high }, seed, walls: { end: { look: boards, foot: b0, boards: { level: true, look: boards, high: 0.2 } } } });
+  m.box(f, u - half, u + half, out - w, out + 0.03, b0, b1, boards, { under: true, back: true }); for (const s of [-1, 1]) m.box(f, Math.min(u + s * half, u + s * (half - w)), Math.max(u + s * half, u + s * (half - w)), 0, out - w, b0, b1, boards, { under: true, back: true });
+  m.flat(f, [[u - half, 0, b0 + 0.04], [u + half, 0, b0 + 0.04], [u + half, out, b0 + 0.04], [u - half, out, b0 + 0.04]], [0, 0, -1], boards);
+  for (const s of [-1, 1]) m.box(f, Math.min(u + s * half, u + s * (half - w)), Math.max(u + s * half, u + s * (half - w)), out - w, out, floor, b0, { ...boards, whole: true }, { back: true });
+  m.box(f, u - half - 0.1, u + half + 0.1, 0, out + 0.15, foot, floor, step, { back: true });
 }
