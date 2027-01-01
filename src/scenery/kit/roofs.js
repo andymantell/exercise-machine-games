@@ -777,8 +777,8 @@ export function hippedArm(m, f, { u0, u1, ridge: [om, ym], front, back, hip = {}
 // The outer corner of an L-shaped roof, where the ridges of two wings meet at `at` [u, o]: one slope falls towards less u, the other behind, and a hip runs down between them to the corner of the walls (Bay House, P1219).
 // side: { y: that slope's ridge, eave: [u, y] }, behind: { y, eave: [o, y] }; slates, cover: as for `gabledBlock`; tones: the tiles up the hip; spout: the gutters.
 export function hipCorner(m, f, { at: [U, O], side: A, behind: B, slates, cover, tones = [0x2d3036, 0x34383f], spout = BLACK, seed = 1 }) {
-  const near = m.level > 2, T = near ? 0.1 : 0.09, ka = (A.y - A.eave[1]) / (U - A.eave[0]), kb = (B.y - B.eave[1]) / (O - B.eave[0]), top = Math.min(A.y, B.y), a = [U - (A.y - top) / ka, O - (B.y - top) / kb], b = [A.eave[0], B.eave[0]], low = Math.max(A.eave[1], B.eave[1]), on = (d) => (q) => [q[0], q[1], q[2] - d];
-  const P = [[U, O, A.y], [...a, top], [...b, A.eave[1]], [b[0], O, A.eave[1]]], Q = [[U, O, B.y], [...a, top], [...b, B.eave[1]], [U, b[1], B.eave[1]]]; m.flat(f, P.map(on(T)), [-ka, 0, 1], cover); m.flat(f, Q.map(on(T)), [0, -kb, 1], cover);
+  const near = m.level > 2, T = near && slates ? 0.1 : 0, ka = (A.y - A.eave[1]) / (U - A.eave[0]), kb = (B.y - B.eave[1]) / (O - B.eave[0]), top = Math.min(A.y, B.y), a = [U - (A.y - top) / ka, O - (B.y - top) / kb], b = [A.eave[0], B.eave[0]], low = Math.max(A.eave[1], B.eave[1]), on = (d) => (q) => [q[0], q[1], q[2] - d];
+  const P = [[U, O, A.y], [...a, top], [...b, A.eave[1]], [b[0], O, A.eave[1]]], Q = [[U, O, B.y], [...a, top], [...b, B.eave[1]], [U, b[1], B.eave[1]]]; if (Math.hypot(a[0] - U, a[1] - O) < 0.01) { P.splice(1, 1); Q.splice(1, 1); } m.flat(f, P.map(on(T)), [-ka, 0, 1], cover); m.flat(f, Q.map(on(T)), [0, -kb, 1], cover);
   if (near && slates) {
     const { g, s } = outward(f, U, -1), W = f.back(0, 0), la = Math.hypot(U - b[0], A.y - A.eave[1]), lb = Math.hypot(O - b[1], B.y - B.eave[1]), hipO = (v) => a[1] + (b[1] - a[1]) * Math.min(1, v / la), hipU = (v) => a[0] + (b[0] - a[0]) * Math.min(1, v / lb), ends = s > 0 ? { left: hipO, right: () => O } : { left: () => -O, right: (v) => -hipO(v) };
     slated(m, g, { ...ends, top: [0, A.y - 0.03], foot: [U - b[0], A.eave[1] - 0.03], ...slates, seed }); slated(m, W, { left: () => -U, right: (v) => -hipU(v), top: [-O, B.y - 0.03], foot: [-b[1], B.eave[1] - 0.03], ...slates, ...slates.back, seed: seed + 5 });
@@ -990,6 +990,15 @@ export function roofFreckles(m, f, { u0, u1, top: [o0, y0], foot: [o1, y1], many
     const q = (k) => chance(seed * 7.3 + i * 1.37 + k * 23.1), u = u0 + 0.08 + (u1 - u0 - 0.16) * q(1), t = 0.1 + (long - 0.2) * q(2), r = (0.016 + 0.05 * q(3) ** 3) * big; if (Math.sin(u * 1.7 + seed) * Math.sin(t * 2.3 + u) < q(4) * 1.2 - 0.8) continue;
     m.flat(f, Array.from({ length: 6 }, (_, j) => { const a = (j / 6) * 6.2832, e = r * (0.6 + 0.7 * q(6 + j)), s = t + e * 1.2 * Math.sin(a); return [u + e * Math.cos(a), o0 + d[0] * s + n[0] * out, y0 + d[1] * s + n[1] * out]; }), [0, n[0], n[1]], looks[i % looks.length]);
   }
+}
+
+// One flat face of wavy or ribbed sheets cut aslant at its sides, as at the hip of a big shed (behind the Flying Boat houses, P1260): left and right are where its sides run, a share t of the way from `top` to `foot` ([o, y]) down, as `tileSlope` has them, and straight. waves: pitch, deep, vary, hollow as in `corrugated`.
+export function sheetFace(m, f, { left, right, top: [o0, y0], foot: [o1, y1] }, look, { pitch = 0.2, deep = 0.035, vary = 0.1, hollow = 0.2, seed = 1 } = {}) {
+  const long = Math.hypot(o1 - o0, y1 - y0), s = Math.sign(o1 - o0), up = [((y0 - y1) / long) * s, Math.abs(o1 - o0) / long], P = (u, t, h) => [u, o0 + (o1 - o0) * t + up[0] * h, y0 + (y1 - y0) * t + up[1] * h], [a, b, c, d] = [left(0), right(0), right(1), left(1)], face = (h, n, skin) => m.flat(f, [P(a, 0, h), P(b, 0, h), P(c, 1, h), P(d, 1, h)], n, skin);
+  face(-0.03, [0, -up[0], -up[1]], of('concrete', 0x3f3d39)); if (m.level < 2) { face(deep, [0, ...up], { ...look, whole: true }); return; } face(0, [0, ...up], tint(look, 0.1, 0.5));
+  const start = (u) => Math.min(1, Math.max(0, u < a ? (u - a) / (d - a) : u > b ? (u - b) / (c - b) : 0)), n = Math.round((c - d) / pitch), w = (c - d) / n, S = m.level > 2 ? 4 : 2;
+  for (let i = 0; i < n; i++) { const tone = (1 - vary / 2 + vary * chance(Math.floor(i / 5) + seed * 13.7)) * (0.97 + 0.06 * chance(i + seed)); for (let k = 0; k < S; k++) {
+    const h = (q) => (deep / 2) * (1 - Math.cos((q / S) * 6.2832)), p = d + (i + k / S) * w, q = d + (i + (k + 1) / S) * w, [A, B] = [start(p), start(q)], low = (S < 4 ? k : k === 0 || k === 3) ? 1 - hollow : 1; if (A > 0.999 && B > 0.999) continue; m.flat(f, [P(p, A, h(k)), P(q, B, h(k + 1)), P(q, 1, h(k + 1)), P(p, 1, h(k))], [0, ...up], { ...look, color: look.color.map((v) => Math.min(255, v * tone * low)) }); } }
 }
 
 // A dormer with a tiled roof hipped in front, whose cheeks may have windows too (the cream house below Higher Town, P1682): f looks out of it. It stands on the slope `roof`, o => height, from u0 to u1 with its face at o, from foot up to eave; top: of its ridge.
