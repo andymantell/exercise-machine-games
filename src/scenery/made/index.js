@@ -106,6 +106,8 @@ import { HAYCOCKS } from './haycocks.js';
 import { BELOW_BUZZA_TOWER } from './belowbuzzatower.js';
 import { BUZZA_STREET } from './buzzastreet.js';
 import { BUZZA_TANK } from './buzzahill.js';
+import { GARRISON_PAVILION } from './garrisonpavilion.js';
+import { GARRISON_TOWER, GARRISON_TOWER_HOUSES } from './garrisontower.js'; // w233008125 has no row in buildings.json: landmarks.js draws it
 import { BUZZA_TOWER } from './buzzatower.js'; // w241992149 has no row in buildings.json: landmarks.js draws it
 import { CLAREMONT } from './claremont.js';
 import { CLAREMONT_ROW } from './claremontrow.js';
@@ -251,6 +253,9 @@ export const MADE = {
   ...BELOW_BUZZA_TOWER,
   ...BUZZA_STREET,
   ...BUZZA_TANK,
+  ...GARRISON_PAVILION,
+  ...GARRISON_TOWER,
+  ...GARRISON_TOWER_HOUSES,
   ...BUZZA_TOWER,
   ...CLAREMONT,
   ...CLAREMONT_ROW,

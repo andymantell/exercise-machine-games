@@ -279,6 +279,7 @@ SIGNS = {
     "rosevean": ("ROSEVEAN", "rokkitt", 800, 1.02, 0.16, 0, 0),  # black letters with stout feet cut in a marble plate (P1427)
     "rosevean house": ("HOUSE.", "rokkitt", 800, 1.02, 0.22, 0, 0),
     "rosevean etched": ("ROSEVEAN", "satisfy", 400, 1.1, 0.02, 0, -0.018),  # a round pen script etched on the glass over the door (P1427)
+    **{f"iron {c}": (c, "oswald", 500, 1.0, 0, 0, 0) for c in "ABDEFGHILMNORSTUW"},  # single letters for words cut from iron and set along a bow: `bowedIronSign` (P1607)
     "house etched": ("HOUSE", "satisfy", 400, 1.1, 0.02, 0, -0.018),
     "star castle 1593": ("1593", "cinzel", 700, 1.0, 0.16, 0, 0),  # cut in the lintel of its gate (P1570)
     "star castle ER": ("ER", "cinzel", 700, 1.0, 0.02, 0, 0.012),

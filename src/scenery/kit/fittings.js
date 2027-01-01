@@ -501,6 +501,12 @@ export function gasBottle(m, f, u, o, y, { r = 0.19, high = 0.62, look = gloss(0
   if (m.level < 1) return; const [x, , z] = f.at(u, o, 0), s = m.level > 2 ? 18 : 8; m.mesh.lathe({ x, z, sides: s, rings: [[r * 0.92, y], [r, y + 0.04], [r, y + high * 0.76], [r * 0.82, y + high * 0.9], [r * 0.4, y + high * 0.98], [0.02, y + high]], ...look }); if (m.level > 1) m.mesh.lathe({ x, z, sides: s, rings: [[r * 0.55, y + high * 0.94], [r * 0.5, y + high + 0.13], [r * 0.44, y + high + 0.13]], ...look });
 }
 
+// A thin mast with a short arm near its head, as aerials have, leaning a little: from its foot [u, y] to its head [u, y] at o; arm: [u0, u1, y]. It is drawn at every level, for a landmark must not lose its top.
+export function armMast(m, f, { foot, head, o = 0, arm, r = 0.028, look = gloss(0x6d7072, 'grey') }) {
+  const w = { ...look, whole: true }, near = m.level > 1; m.mesh.bar(f.at(foot[0], o, foot[1]), f.at(head[0], o, head[1]), near ? r : r * 1.5, w, m.level > 2 ? 10 : 3); if (!near) return;
+  if (arm) m.mesh.bar(f.at(arm[0], o, arm[2]), f.at(arm[1], o, arm[2]), r * 0.5, w, 6);
+}
+
 // A stone shield on a wall with a pointed foot, as Victorian fronts have for a date (the Town Hall, P465): its middle at u, from y0 (its point) to y1, `wide` across, `deep` proud of the wall at o. words: [name in lettering.py, foot, capitals' height, how wide] cut in it.
 export function dateShield(m, f, u, y0, y1, wide, { o = 0, deep = 0.12, look = of('concrete', 0x9a8c77), ink = of('concrete', 0x5c5142), words = [] } = {}) {
   const w = wide / 2, h = y1 - y0, line = [[u - w, y1], [u - w, y0 + h * 0.3], [u - w * 0.72, y0 + h * 0.17], [u - w * 0.2, y0 + h * 0.11], [u, y0], [u + w * 0.2, y0 + h * 0.11], [u + w * 0.72, y0 + h * 0.17], [u + w, y0 + h * 0.3], [u + w, y1]], q = o + deep;
