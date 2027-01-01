@@ -407,6 +407,27 @@ export function picketGate(m, f, a, b, o, y, { high = 1.1, rise = 0.1, paint = g
   for (let i = 0; i < boards; i++) { const c = a + (i + 0.5) * w; block(m, f, c - w / 2 + gap / 2, c + w / 2 - gap / 2, o - 0.012, o + 0.012, y + 0.04, head(c), { ...paint, color: paint.color.map((v) => v * (0.95 + 0.07 * chance(a + i * 3.1))) }, { back: true, c: 0.004 }); } for (const h of [0.2, high - 0.32]) m.box(f, a, b, o - 0.045, o - 0.012, y + h, y + h + 0.09, paint, { back: true, under: true });
 }
 
+// A coping cast in place along a garden wall that bends, worn round at both its edges (the lane wall at Apple Tree, P981): line: [u, o, top] places, mitred where it turns; wide, thick: its own.
+export function castCoping(m, f, line, { wide = 0.5, thick = 0.11, look = of('concrete', 0x8f887b) } = {}) {
+  const n = line.length - 1, dir = (i) => Math.atan2(line[i + 1][1] - line[i][1], line[i + 1][0] - line[i][0]), cut = line.map(([u, o, y], i) => { const a = dir(Math.max(0, i - 1)), b = dir(Math.min(n - 1, i)), t = Math.atan2(Math.sin(b - a), Math.cos(b - a)) / 2, k = 1 / Math.cos(t); return ([d, h]) => [u - Math.sin(a + t) * d * k, o + Math.cos(a + t) * d * k, y + h]; });
+  const h = wide / 2, c = m.level > 1 ? thick * 0.45 : 0, edge = [[-h, -thick], ...(c ? [[-h, -c], [-h + c * 1.4, 0], [h - c * 1.4, 0], [h, -c]] : [[-h, 0], [h, 0]]), [h, -thick], [-h, -thick]];
+  for (let i = 0; i < n; i++) { const t = dir(i); for (let j = 1; j < edge.length; j++) { const p = edge[j - 1], q = edge[j], d = q[0] - p[0], y = q[1] - p[1], out = [-Math.sin(t) * -y, Math.cos(t) * -y, d]; m.flat(f, [cut[i](p), cut[i + 1](p), cut[i + 1](q), cut[i](q)], out, look); } }
+  for (const [i, s] of [[0, -1], [n, 1]]) m.flat(f, edge.slice(0, -1).map((e) => cut[i](e)), [s * Math.cos(dir(Math.min(i, n - 1))), s * Math.sin(dir(Math.min(i, n - 1))), 0], look);
+}
+
+// A garden gate of pales cut to points with daylight between them, on two rails with a brace up from the foot of its left side, between two square posts (Plains, P1681). u0, u1: the gap between its posts; high: to the pales' points; pales: how many;
+// post: how thick the posts are; twin: a second post beside the right one.
+export function pointedGate(m, f, u0, u1, o, y, { high = 0.96, pales = 7, wide = 0.1, post = 0.13, twin = true, paint = gloss(0x1b1c1d, 'black') } = {}) {
+  const e = 0.06; for (const [a, b] of [[u0 - post, u0], [u1, u1 + post], ...(twin && m.level > 1 ? [[u1 + post + 0.015, u1 + post * 1.7]] : [])]) m.box(f, a, b, o - post / 2, o + post / 2, y - 0.3, y + high + 0.02, paint, { back: true });
+  if (m.level < 2) { m.box(f, u0, u1, o - 0.02, o + 0.02, y + 0.05, y + high - 0.06, { ...paint, whole: true }, { back: true }); return; }
+  for (const h of [0.24, high - 0.26]) m.box(f, u0 + 0.01, u1 - 0.01, o - 0.05, o - 0.012, y + h, y + h + 0.085, paint, { back: true, under: true });
+  const a = [u0 + 0.08, y + 0.32], b = [u1 - 0.04, y + high - 0.24], t = 0.045, q = [[a[0], a[1] - t], [b[0], b[1] - t], [b[0], b[1] + t], [a[0], a[1] + t]]; for (const [d, s] of [[-0.014, 1], [-0.048, -1]]) m.flat(f, q.map(([u, v]) => [u, o + d, v]), [0, s, 0], paint); m.flat(f, [[...q[3].slice(0, 1), o - 0.048, q[3][1]], [q[2][0], o - 0.048, q[2][1]], [q[2][0], o - 0.014, q[2][1]], [q[3][0], o - 0.014, q[3][1]]], [0, 0, 1], paint);
+  for (let i = 0; i < pales; i++) { // each pale a flat board under a point
+    const c = u0 + e + ((i + 0.0) * (u1 - u0 - 2 * e)) / (pales - 1), h = wide / 2, top = y + high - 0.015 * chance(i * 3.7 + u0), look = { ...paint, color: paint.color.map((v) => v * (0.85 + 0.4 * chance(i * 1.9 + u0))) }, line = [[c - h, y + 0.05], [c + h, y + 0.05], [c + h, top - 0.12], [c, top], [c - h, top - 0.12]];
+    for (const [d, s] of [[0.012, 1], [-0.012, -1]]) m.flat(f, line.map(([u, v]) => [u, o + d, v]), [0, s, 0], look); for (const [j, k, n] of [[1, 2, [1, 0, 0]], [2, 3, [0.7, 0, 0.7]], [3, 4, [-0.7, 0, 0.7]], [4, 0, [-1, 0, 0]]]) m.flat(f, [[line[j][0], o + 0.012, line[j][1]], [line[j][0], o - 0.012, line[j][1]], [line[k][0], o - 0.012, line[k][1]], [line[k][0], o + 0.012, line[k][1]]], n, look);
+  }
+}
+
 // A painted picket fence along a line of [u, o]: flat boards with a hand's gap on two rails, and a post at each end of every stretch. There from every distance, as one thin board far off.
 export function paintedFence(m, f, line, y, { high = 0.95, paint = gloss(0x86a9bf), gap = 0.155, wide = 0.1, post = high + 0.06 } = {}) {
   for (let i = 1; i < line.length; i++) {
