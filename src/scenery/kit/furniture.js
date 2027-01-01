@@ -1,11 +1,11 @@
 // What stands in a garden or on a terrace: chairs, tables, parasols, barbecues, pots. Most of it stands at u, o of a frame, at height y; `turn` is round from the way the frame looks.
-import { block, timber, chance, tub } from '../kit.js';
+import { timber, block, chance, tub } from '../kit.js';
 import { Frame, lin } from '../parts.js';
-import { gloss, of, edged, facing, paint, turnedAt, xz } from './basics.js';
-import { lettering } from './lettering.js';
+import { edged, gloss, of, facing, paint, turnedAt, xz } from './basics.js';
 import { LAYER } from '../textures.js';
-import { bulbs } from './fittings.js';
 import { set } from './planting.js';
+import { lettering } from './lettering.js';
+import { bulbs } from './fittings.js';
 
 const CANVAS = of('render', 0xd9cfb6);
 // A cream parasol, tied up.
@@ -475,4 +475,12 @@ export function adirondack(m, f, u, o, y, turn = 0, tones = SUNWORN) {
   for (let i = 0; i < 7; i++) { const e = i - 3; slab([e * 0.07, -0.16, y + 0.24], [e * 0.088, -0.5, y + 1.0 - e * e * 0.014], 0.034, 0.02, W(i + 1)); } // the back's fan, its top round
   for (const k of [-1, 1]) { m.box(g, k * 0.37 - 0.07, k * 0.37 + 0.07, -0.42, 0.42, y + 0.53, y + 0.553, W(k + 2, 'o'), { under: true, back: true }); m.box(g, k * 0.33 - 0.013, k * 0.33 + 0.013, 0.3, 0.4, y, y + 0.53, W(k + 3), { back: true }); slab([k * 0.3, 0.38, y + 0.34], [k * 0.3, -0.52, y + 0.03], 0.013, 0.12, W(k + 4, 'o')); m.box(g, k * 0.33 - 0.013, k * 0.33 + 0.013, -0.4, -0.3, y + 0.1, y + 0.53, W(k + 5), { back: true }); }
   m.box(g, -0.4, 0.4, -0.42, -0.38, y + 0.49, y + 0.53, W(3, 'u'), { under: true, back: true });
+}
+
+// An old oak table on two carved slabs for legs, a bar between them (P831): its middle at u, o, its top `long` along u and `wide` across, `high` over y.
+export function pedestalTable(m, f, u, o, y, { long = 1.5, wide = 0.75, high = 0.72, look = of('boards', 0x7a4520) } = {}) {
+  const box = (...q) => block(m, f, ...q, look, { c: 0.008, back: true }), h = y + high; box(u - long / 2, u + long / 2, o - wide / 2, o + wide / 2, h - 0.035, h); if (m.level < 2) return;
+  const half = [[0, 0.3], [0.05, 0.3], [0.09, 0.15], [0.2, 0.11], [0.32, 0.2], [0.42, 0.22], [0.52, 0.12], [0.6, 0.14], [0.685, 0.26]], scale = high / 0.72;
+  for (const s of [-1, 1]) { const U = u + s * long * 0.36; for (let i = 1; i < half.length; i++) { const [a, p] = half[i - 1], [b, q] = half[i], A = y + a * scale, B = y + b * scale; for (const w of [-1, 1]) m.flat(f, [[U + w * 0.025, o - p, A], [U + w * 0.025, o + p, A], [U + w * 0.025, o + q, B], [U + w * 0.025, o - q, B]], [w, 0, 0], look); for (const w of [-1, 1]) m.flat(f, [[U - 0.025, o + w * p, A], [U + 0.025, o + w * p, A], [U + 0.025, o + w * q, B], [U - 0.025, o + w * q, B]], [0, w, 0], look); } box(U - 0.04, U + 0.04, o - 0.34, o + 0.34, y, y + 0.05); }
+  box(u - long * 0.36, u + long * 0.36, o - 0.02, o + 0.02, y + 0.22 * scale, y + 0.3 * scale);
 }

@@ -263,3 +263,10 @@ export function ivyCoat(m, f, { u0, u1, y0, y1, o = 0, spread, deep = 0.22, leav
     oval(m, f, [u, out(u, y) + 0.05 * chance(s * 5.1), y], [0.7 * (chance(s * 4.7) - 0.5), 1, 0.15 + 0.5 * chance(s * 6.3)], s0 * (0.7 + 0.7 * chance(s * 6.1)), looks[Math.floor(chance(s * 7.7) * looks.length)], 0.55 + 0.35 * lump(u, y) + 0.3 * chance(s * 8.9), s, false, true);
   }
 }
+
+// A nursery tray of bedding plants in flower, for sale or waiting to be planted (P831): a shallow black tray from u0 to u1, o0 to o1, its foot at y; kinds: plants of garden.js, one tuft every 20 cm of whichever comes up.
+export function flowerTray(m, f, [u0, u1], [o0, o1], y, kinds, { high = 0.26, seed = 1 } = {}) {
+  if (m.level < 1) return; m.box(f, u0, u1, o0, o1, y, y + 0.07, of('render', 0x1d1e1f), { back: true }); const rows = [], nu = Math.max(1, Math.round((u1 - u0) / (m.level > 2 ? 0.2 : 0.4))), no = Math.max(1, Math.round((o1 - o0) / (m.level > 2 ? 0.22 : 0.45)));
+  for (let i = 0; i < nu; i++) for (let k = 0; k < no; k++) { const c = (n) => chance(seed + i * 3.3 + k * 11.7 + n * 5.1), u = u0 + ((u1 - u0) * (i + 0.3 + 0.4 * c(1))) / nu, o = o0 + ((o1 - o0) * (k + 0.3 + 0.4 * c(2))) / no, s = high * (0.85 + 0.5 * c(3)) * (m.level > 2 ? 1 : 1.5); rows.push(['leafy', u, o, y + 0.05, s, c(4) * 6]); if (m.level > 1) rows.push([kinds[Math.floor(c(5) * kinds.length)], u, o, y + 0.07, s * 1.12, c(6) * 6]); }
+  set(m, f, rows);
+}
