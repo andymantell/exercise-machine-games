@@ -1,0 +1,8 @@
+{
+ "from": "Porthmellon beach below the coast road's bend, St Mary's: bare sand up to the bank, and low scrub and short grass along its top where the map has tall marram: P332 (1999). The dune behind the sheds' end of the beach stays marram, as P332 and P331 (2012) have it",
+ "ground": [
+  {"kind": "sand", "ring": [[728, -706], [727.9, -680.05], [744.1, -680.05], [744.1, -685.9], [750, -688], [756, -690], [762, -691.6], [768.3, -693.2], [771, -694], [780.5, -699], [783, -701.5], [788, -707], [786.5, -710], [796, -717], [803.5, -722.5], [809, -727], [800, -745], [770, -745], [740, -735]], "for": "bare sand up to the grass"},
+  {"kind": "grass", "colour": [0.07, 0.075, 0.022], "ring": [[726, -680], [726, -676], [758, -676], [758, -679.5], [759, -689.8], [756, -689.4], [750, -687.4], [744.1, -685.9], [744.1, -680]], "for": "short grass on the bank, where the dinghy lies"},
+  {"kind": "sand", "colour": [0.61, 0.55, 0.47], "ring": [[727.9, -680.05], [744.1, -680.05], [744.1, -689], [727.9, -689]], "for": "the slope below the camera, bare in 1999"}
+ ]
+}

@@ -53,7 +53,7 @@ export class Squares {
     if (kind === 'field') for (const w of this.fields.get(key) ?? []) addWall(m, w);
     else {
       append(m, this.special(side, year).get(key)); addNearLandmarks(m, year, level, (x, z) => keyOf(x, z, side) === key, (...a) => this.sound(...a));
-      for (const r of this.rows[side].get(key) ?? []) if (stands(r, year)) this.sound(m, `building ${r[0]}`, () => addBuilding(m, unpack(r), level), () => addBuilding(m, unpack(r), FAR));
+      for (const r of this.rows[side].get(key) ?? []) if (stands(r, year)) this.sound(m, `building ${r[0]}`, () => addBuilding(m, unpack(r), level, year), () => addBuilding(m, unpack(r), FAR, year));
     }
     return pack(m);
   }
