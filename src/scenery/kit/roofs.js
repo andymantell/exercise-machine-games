@@ -1,9 +1,9 @@
 // Roofs: slopes of slates and tiles with their undersides, edges, hips and boards.
-import { block, chance, gutter, rolltiles, ridge, PAINTS, shiplap, timber, corrugated, ashlar, glazing } from '../kit.js';
+import { block, chance, gutter, rolltiles, ridge, PAINTS, shiplap, corrugated, ashlar, glazing, timber } from '../kit.js';
 import { lin, Frame } from '../parts.js';
 import { lichen, slated } from '../recipes.js';
 import { LAYER } from '../textures.js';
-import { gloss, of, edged, paint, xz, between, outward, mix, tint, turnedAt, lineAt } from './basics.js';
+import { turnedAt, lineAt, gloss, of, edged, outward, paint, xz, between, mix, tint } from './basics.js';
 
 const BLACK = gloss(0x24262a, 'black');
 const GLAZED = { ...gloss(0x9fb0b4, 'varnish') };
@@ -845,4 +845,13 @@ export function crossedGable(m, f, { mid, top, pitch, left, right, o, wall, cros
     const far = (top - deep * 0.9 - cy + beam * 0.5) / (pitch - k), up = (top - deep * 0.8 - cy) / (pitch + k), T = timber(f, 0xe9e8e2, 'u', seed + s), C = { ...look, color: look.color.map((v, i) => (v + T.color[i]) / 2) }, d0 = -up, d1 = Math.min(L - 0.05, far), P = o - 0.09 - (s > 0 ? 0.02 : 0), y = (d) => cy - k * d; // this timber begins over on the other side of the ridge
     band(d0, d1, y(d0) - beam, y(d0), y(d1) - beam, y(d1), P, C); if (m.level > 1) m.flat(f, [[u(d0), P, y(d0) - beam], [u(d1), P, y(d1) - beam], [u(d1), P - 0.1, y(d1) - beam], [u(d0), P - 0.1, y(d0) - beam]], [-s * k, 0, -1], tint(C, 2, 0.6));
   }
+}
+
+const GREYGREEN = of('concrete', 0x7d857c);
+// A felted slope between any four corners, which need not lie in one plane: the low roofs round the house at Old Town beach (P1115), whose eave runs aslant to the wall. corners: [u, o, y] at the top left, top right, foot right and foot left, as one looks at it from its foot; laps: how far apart its sheets lap, running down it; out: [du, do], the way it falls;
+// edge: the painted board along its foot, `deep` high; sides: whether the left and the right edge have one too; under: what is seen from below.
+export function feltedSlope(m, f, [a, b, c, d], { out, laps = 1, look = GREYGREEN, edge = UPVC, deep = 0.16, sides = [true, true], under = of('boards', 0xb9b8b2), thick = 0.05, seed = 1 }) {
+  const mid = (p, q, t) => p.map((v, i) => v + (q[i] - v) * t), up = ([u, o, y], h = thick) => [u, o, y + h], long = Math.hypot(c[0] - d[0], c[1] - d[1]), n = m.level > 2 ? Math.max(1, Math.round(long / laps)) : m.level < 1 ? 1 : 3;
+  for (let i = 0; i < n; i++) { const s = i / n, t = (i + 1) / n, l = m.level > 2 ? { ...tint(look, seed + i * 3.7, 0.13), whole: true } : { ...look, whole: true }, [p, q, r, w] = [mid(a, b, s), mid(a, b, t), mid(d, c, t), mid(d, c, s)]; m.flat(f, [up(p), up(q), up(r)], [...out, 2], l); m.flat(f, [up(p), up(r), up(w)], [...out, 2], l); if (m.level > 2 && i) m.mesh.bar(f.at(...up(p, thick + 0.004)), f.at(...up(w, thick + 0.004)), 0.014, tint(look, seed + i, 0.1), 4); m.flat(f, [up(p, -0.02), up(q, -0.02), up(r, -0.02)], [0, 0, -1], under); m.flat(f, [up(p, -0.02), up(r, -0.02), up(w, -0.02)], [0, 0, -1], under); }
+  for (const [p, q, way, on] of [[d, c, out, true], [a, d, [d[1] - a[1], a[0] - d[0]], sides[0]], [b, c, [b[1] - c[1], c[0] - b[0]], sides[1]]]) if (on) m.flat(f, [up(p, thick - (m.level < 1 ? Math.max(deep, 0.28) : deep)), up(q, thick - (m.level < 1 ? Math.max(deep, 0.28) : deep)), up(q, thick + 0.015), up(p, thick + 0.015)], [...way, 0], { ...edge, whole: true });
 }
