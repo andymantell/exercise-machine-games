@@ -29,7 +29,7 @@ export const HOMES = {
   meridian: [mary(479, -990, 'guess')], osprey: [mary(509, -977, 'guess')], britannia: [{ ...mary(494, -906, 'likely'), from: 1998 }, { ...mary(494, -906, 'guess'), to: 1997 }], surprise: [mary(362, -978, 'guess')],
   calypso: [mary(375.2, -937.6, 'guess')], seaquest: [mary(403, -936, 'guess')], 'swordfish-ii': [mary(421, -940, 'guess')], 'lily-of-laguna': [mary(430.2, -913.2, 'guess')], 'southern-queen': [mary(509, -977, 'guess')],
   'kingsley-ii': [mary(403, -936, 'guess')], buccaneer: [mary(375.2, -937.6, 'guess')], 'black-swan': [mary(444.7, -932, 'guess')], nemo: [mary(444.7, -932, 'guess')], gondolier: [mary(479, -990, 'guess')],
-  pegasus: [mary(352, -925, 'told')], gallos: [mary(387.2, -919.9, 'guess')],
+  pegasus: [mary(352, -925, 'told')], gallos: [mary(387.2, -919.9, 'guess')], 'green-ketch': [mary(440, -850, 'guess')],
   karenza: [{ at: 'grimsby', x: -1322, z: -5290, bow: 200, sure: 'guess' }], sc169: [{ at: 'grimsby', x: -1352, z: -5300, bow: 200, sure: 'guess' }],
   voyager: [{ at: 'tean', x: 1338, z: -6150, bow: 209, sure: 'told' }], lightning: [{ at: 'tean', x: 1310, z: -6040, bow: 209, sure: 'told' }], commodore: [{ at: 'tean', x: 1330, z: -6112, bow: 209, sure: 'told' }], 'commodore-brown': [{ at: 'tean', x: 1330, z: -6112, bow: 209, sure: 'told' }],
   enterprise: [{ at: 'tean', x: 1322, z: -6076, bow: 209, sure: 'told', to: 2007 }, { at: 'agnes', x: -1530, z: 1360, bow: 240, sure: 'guess', from: 2008 }],
