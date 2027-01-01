@@ -125,6 +125,8 @@ import { THE_WRASSE } from './thewrasse.js';
 import { SPANISH_LEDGE } from './spanishledge.js';
 import { COASTGUARDS } from './coastguards.js';
 import { LOWER_STRAND } from './lowerstrand.js';
+import { STRAND_CHURCH } from './strandchurch.js';
+import { STRAND_WEST } from './strandwest.js';
 import { TURKS_HEAD } from './turkshead.js';
 import { THE_FORGE } from './theforge.js';
 import { TOWN_BEACH } from './townbeach.js';
@@ -265,6 +267,8 @@ export const MADE = {
   ...PORTHCRESSA_VIEW,
   ...THE_WRASSE,
   ...LOWER_STRAND,
+  ...STRAND_CHURCH,
+  ...STRAND_WEST,
   ...TURKS_HEAD,
   ...RED_ROOFS,
   1067847993: by(SEABREEZE), // Seabreeze, Ocean View, The Moorings, Porth and Just Home, Old Grimsby

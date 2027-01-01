@@ -441,6 +441,13 @@ export function chainBasket(m, f, u, o, y, hook, { look = of('boards', 0x5d5140)
   for (let i = 0; i < 3; i++) { const a = i * 2.094; m.mesh.bar([x + 0.165 * Math.cos(a), y, z + 0.165 * Math.sin(a)], [x, hook, z], 0.004, look, 4); } plant(m.mesh, [[kind, x, z, y - 0.07, 0.3, u, 0]], m.level, true);
 }
 
+// A round plaque on a wall in a raised rim, its middle at u, y: its ground, and low relief on it, each of `bits` [[u, y], ...] a flat shape round its middle in shares of its radius, with a colour (the Strand's Catholic church, P182).
+export function roundPlaque(m, f, u, y, r, { o = 0, rim = ENAMEL, field, bits = [] }) {
+  if (m.level < 1) return; const N = m.level > 2 ? 20 : 8, ring = (k, p) => Array.from({ length: N }, (_, i) => { const t = (i / N) * Math.PI * 2; return [u + k * Math.cos(t), p, y + k * Math.sin(t)]; }), A = ring(r, o + 0.035), B = ring(r * 0.86, o + 0.035), C = ring(r, o);
+  m.flat(f, ring(r * 0.87, o + 0.02), [0, 1, 0], field); for (let i = 0; i < N; i++) { const j = (i + 1) % N; m.flat(f, [A[i], A[j], B[j], B[i]], [0, 1, 0], rim); m.flat(f, [C[i], C[j], A[j], A[i]], [A[i][0] - u, 0, A[i][2] - y], rim); }
+  if (m.level > 1) for (const [look, pts] of bits) m.flat(f, pts.map(([a, b]) => [u + a * r, o + 0.028, y + b * r]), [0, 1, 0], look);
+}
+
 const PALE_POLE = gloss(0xeceae0), CAST = gloss(0xb5babb, 'grey');
 // A tall tapered flagpole with a round button on its head, from [u0, o0, y0] to y1, leaning [along u, along o] by its head (P975); `hoist`: the heights a flag is made fast at, for its line.
 export function flagpole(m, f, u, o, y0, y1, { r = 0.085, lean = [0, 0], look = PALE_POLE, hoist = null } = {}) {
