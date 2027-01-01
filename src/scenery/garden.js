@@ -185,8 +185,8 @@ const PLANTS = {
   stonecrop(m, x, y, z, size, seed, fine) { PLANTS.flecks(m, x, y, z, size, seed, fine, [0x5f6a38, 0x77804a, 0x4c5a30, 0x6b5a40, 0x68743c], 900, 0.016); }, // (P1393)
   // A tall evergreen shrub of broad shining leaves (P1413).
   laurel(m, x, y, z, size, seed, fine) { PLANTS.bush(m, x, y, z, size, seed, fine, [0x35502a, 0x3f5c2f, 0x2f4726].map(flat)); if (fine) PLANTS.flecks(m, x, y, z, size * 0.94, seed, fine, [0x385224, 0x43602a, 0x2e4520, 0x587238, 0x344d23], 480, 0.056); },
-  // Alexanders, as thick along St Agnes' banks in spring: broad shining leaves in threes low down, hollow stems, and at their heads domes of yellow-green flowers, each dome of a dozen small ones (P1635). size: how high.
-  alexanders(m, x, y, z, size, seed, fine, heads = [0xc2c848, 0xb0bc3e, 0xd2d45c, 0x9fae38]) {
+  // Alexanders, as thick along St Agnes' banks in spring: broad shining leaves in threes low down, hollow stems, and at their heads domes of yellow-green flowers, each dome of a dozen small ones (P1635). size: how high. The keepers' house has slighter ones of its own, `alexanders`.
+  bankalexanders(m, x, y, z, size, seed, fine, heads = [0xc2c848, 0xb0bc3e, 0xd2d45c, 0x9fae38]) {
     const leaf = [0x5a8a2e, 0x699a38, 0x4b7828, 0x78a846].map(flat), bloom = heads.map(flat), n = fine ? 46 : 7, stems = fine ? 13 : 5;
     for (let i = 0; i < n; i++) { // a leaf: three leaflets at the end of its stalk, folded a little along the middle
       const q = rand(seed + i * 1.9), a = i * 2.39996 + seed, r = size * (0.1 + 0.46 * rand(seed + i * 4.1)), h = size * (0.14 + 0.66 * q) * (1.12 - r / size), w = size * (fine ? 0.055 : 0.2) * (0.75 + 0.6 * q), look = leaf[Math.floor(rand(seed + i * 7) * 4)], shade = 0.5 + 0.65 * (h / size);
@@ -200,7 +200,7 @@ const PLANTS = {
         for (let j = 0; j < 3; j++) { const t = j * 1.0472 + k, C = Math.cos(t) * w, S = Math.sin(t) * w; m.blade([[c[0] - C, c[1] - w * 0.35, c[2] - S], [c[0] + C, c[1] - w * 0.35, c[2] + S], [c[0] + C * 0.6, c[1] + w * 0.75, c[2] + S * 0.6], [c[0] - C * 0.6, c[1] + w * 0.75, c[2] - S * 0.6]], unit(d[0] * 0.5, 0.9, d[2] * 0.5), bloom[(i * 3 + k) % 4], [0.7, 0.7, 1.15, 1.15]); } }
     }
   },
-  hogweed(m, x, y, z, size, seed, fine) { PLANTS.alexanders(m, x, y, z, size, seed, fine, [0xe9e8dc, 0xdcdccb, 0xf2f0e6, 0xcfd0b8]); }, // the same habit under white heads (P716)
+  hogweed(m, x, y, z, size, seed, fine) { PLANTS.bankalexanders(m, x, y, z, size, seed, fine, [0xe9e8dc, 0xdcdccb, 0xf2f0e6, 0xcfd0b8]); }, // the same habit under white heads (P716)
   // Red valerian: grey-green leaves up slender stems, each ending in a loose head of small deep pink flowers (P980).
   valerian(m, x, y, z, size, seed, fine) {
     const leaf = [0x5b7446, 0x6d8652, 0x4d643b, 0x7a9260].map(flat), pink = [0x86204c, 0x9c3466, 0x72183e, 0xb0527e].map(flat), n = Math.round((fine ? 52 : 7) * size); if (fine) PLANTS.bush(m, x, y, z, size * 0.6, seed, fine, leaf);
