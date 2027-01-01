@@ -242,6 +242,34 @@ const PLANTS = {
     }
   },
   hogweed(m, x, y, z, size, seed, fine) { PLANTS.bankalexanders(m, x, y, z, size, seed, fine, [0xe9e8dc, 0xdcdccb, 0xf2f0e6, 0xcfd0b8]); }, // the same habit under white heads (P716)
+  // A foxglove: a rosette of soft leaves and one tall spire, its bells all hanging to the side the light comes from, smaller towards the tip and the top still in bud (P1687). size: how tall.
+  foxglove(m, x, y, z, size, seed, fine) {
+    const leaf = [0x5f7c3e, 0x6f8a48, 0x516e36].map(flat), pink = [0xa23a82, 0xb85598, 0x8c2c70].map(flat), way = 0.6 + seed, lean = 0.05 * size * (rand(seed) - 0.3), at = (t) => [x + Math.cos(way) * lean * t * t, y + size * t, z + Math.sin(way) * lean * t * t];
+    for (let i = 0; i < (fine ? 9 : 3); i++) strap(m, x, y - 0.02, z, i * 2.4 + seed, { long: 0.26 + 0.1 * rand(seed + i), wide: 0.085, lean: 0.7, droop: 0.35, look: leaf[i % 3], bits: fine ? 4 : 2 });
+    m.bar(at(0), at(1), fine ? 0.006 : 0.014, leaf[1], fine ? 5 : 3); if (fine) for (let i = 0; i < 6; i++) { const p = at(0.1 + i * 0.05); strap(m, ...p, i * 2.4 + seed, { long: 0.14 - i * 0.012, wide: 0.045, lean: 0.8, droop: 0.4, look: leaf[i % 3], bits: 2 }); }
+    for (let i = 0, n = fine ? 34 : 7; i < n; i++) {
+      const t = (i + 0.5) / n, p = at(0.42 + 0.56 * t), a = way + (rand(seed + i * 3) - 0.5) * 3.4, c = Math.cos(a), s = Math.sin(a), l = (fine ? 0.052 : 0.11) * (1 - 0.72 * t), r = l * (fine ? 0.34 : 0.45), look = t > 0.9 ? leaf[1] : pink[i % 3], mouth = Array.from({ length: fine ? 6 : 3 }, (_, k, o = (k / (fine ? 6 : 3)) * 6.2832) => [p[0] + c * (l * 0.8 + r * Math.cos(o) * 0.5) - s * r * Math.sin(o), p[1] - l * 0.62 + r * 0.85 * Math.cos(o), p[2] + s * (l * 0.8 + r * Math.cos(o) * 0.5) + c * r * Math.sin(o)]);
+      mouth.forEach((q, k) => { const w = mouth[(k + 1) % mouth.length]; m.blade([p, q, w, w], unit(q[0] + w[0] - 2 * p[0], q[1] + w[1] - 2 * p[1] + l * 1.4, q[2] + w[2] - 2 * p[2]), look, [0.75, 1, 1, 1]); });
+    }
+  },
+  // Thrift: a tight cushion of needle leaves with many bare stalks over it, each under one round pink head, one in five gone to brown paper (P235). size: how far across.
+  thrift(m, x, y, z, size, seed, fine, pinks = [0xe8a9c8, 0xdd96ba, 0xf0bdd6, 0xf2cbde, 0xc4a580]) {
+    const leaf = [0x5c6f3a, 0x6b7c46, 0x4d6032, 0x7d8552].map(flat), heads = pinks.map(flat), n = fine ? Math.round(150 * size) + 26 : 7;
+    for (let i = 0; i < n; i++) { const a = i * 2.39996 + seed, r = 0.42 * size * Math.sqrt((i + 0.5) / n); strap(m, x + Math.cos(a) * r, y - 0.02, z + Math.sin(a) * r, a, { long: fine ? 0.035 + 0.025 * rand(seed + i) : size * 0.3, wide: fine ? 0.006 : 0.05, lean: 0.2 + 0.7 * (i / n), droop: 0.25, look: leaf[i % 4], bits: 2 }); }
+    for (let i = 0, k = fine ? Math.round(60 * size) + 4 : 4; i < k; i++) {
+      const a = i * 2.39996 + seed * 2, r = 0.46 * size * Math.sqrt((i + 0.5) / k), h = 0.05 + 0.045 * rand(seed + i * 5), c = Math.cos(a), s = Math.sin(a), p = [x + c * r * 1.15, y + h, z + s * r * 1.15], q = fine ? 0.0105 + 0.003 * rand(seed + i) : 0.03, look = heads[i % 5];
+      if (fine) m.bar([x + c * r, y, z + s * r], p, 0.0016, leaf[1], 3); m.lathe({ x: p[0], z: p[2], sides: fine ? 7 : 4, rings: [[q * 0.5, p[1] - q * 0.6], [q, p[1]], [q * 0.72, p[1] + q * 0.62], [0, p[1] + q * 0.85]], ...look });
+    }
+  },
+  fadedthrift(m, x, y, z, size, seed, fine) { PLANTS.thrift(m, x, y, z, size, seed, fine, [0xd0a67c, 0xbf9370, 0xdcb78c, 0xb08866, 0xe0a8b8]); }, // thrift when its flowers are over, nearly all brown (P235)
+  // Bird's-foot trefoil: a flat mat of tiny leaves in short turf with small bright yellow flowers, some of them orange (P235). size: how far across.
+  trefoil(m, x, y, z, size, seed, fine) {
+    const leaf = [0x4c6a2c, 0x5a7a34, 0x3f5a26].map(flat), gold = [0xe8c21e, 0xf0cf34, 0xdc9a1c].map(flat);
+    for (let i = 0, n = fine ? Math.round(520 * size) : 6; i < n; i++) {
+      const a = i * 2.39996 + seed, r = 0.5 * size * Math.sqrt((i + 0.5) / n), bloom = rand(seed + i * 1.7) < 0.13, l = (fine ? (bloom ? 0.0085 : 0.011) : 0.05) * (0.8 + 0.5 * rand(seed + i)), h = y + (bloom ? 0.045 : 0.012 + 0.025 * rand(seed + i * 3)), b = a * 3.1, c = Math.cos(b) * l, s = Math.sin(b) * l, X = x + Math.cos(a) * r, Z = z + Math.sin(a) * r, up = bloom ? l * 0.9 : l * 0.3;
+      m.blade([[X - c, h, Z - s], [X + s, h + up, Z - c], [X + c, h, Z + s], [X - s, h + up * 0.4, Z + c]], [0, 1, 0], bloom ? gold[i % 3] : leaf[i % 3]);
+    }
+  },
   // Red valerian: grey-green leaves up slender stems, each ending in a loose head of small deep pink flowers (P980).
   valerian(m, x, y, z, size, seed, fine, pinks = [0x86204c, 0x9c3466, 0x72183e, 0xb0527e], full = 1) {
     const leaf = [0x5b7446, 0x6d8652, 0x4d643b, 0x7a9260].map(flat), pink = pinks.map(flat), n = Math.round((fine ? 52 : 7) * size); if (fine) PLANTS.bush(m, x, y, z, size * 0.6, seed, fine, leaf);

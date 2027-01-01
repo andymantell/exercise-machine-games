@@ -54,6 +54,8 @@ const PARKED = [['cloaked', 3034.68, -5308.30, -0.62, 6.2, 0x7ba4d8, -0.1, 1.5],
 // By the Flying Boat slip at New Grimsby: inflatables and a kayak along the foot of the trunks and at the slip's head (P1228), more beside the yard (P1210), two paddle boards under the boulders (P1222). The stern of each, as in LAID.
 const FLYING_BOATS = [['inflatable', -1079.66, -4966.92, 0.44, 2.3], ['inflatable', -1080.27, -4964.85, 0.22, 2.3], ['kayak', -1081.23, -4963.89, 0.79, 3.4, 0x5fd02c], ['inflatable', -1081.73, -4961.00, 0.29, 2.3], ['inflatable', -1082.90, -4956.41, -0.89, 2.3], ['inflatable', -1083.74, -4952.66, 2.41, 2.3, 0x3c5a44],
   ['inflatable', -1068.89, -4974.62, 0.59, 2.3], ['kayak', -1061.75, -4973.15, 0.22, 3.4, 0x39b3ad], ['inflatable', -1059.27, -4971.19, 0.04, 2.3], ['inflatable', -1056.81, -4970.49, 0.44, 2.3], ['board', -1063.52, -5002.47, 1.96, 3.2, 0xc8323a], ['board', -1064.63, -4999.56, 2.03, 3.2, 0xf0efe9]];
+// Along the head of the stone bank by the old slip at New Grimsby: kayaks and a board left on the turf (P164; P91 has an orange one there too). The stern of each, as in LAID.
+const SLIP_BANK = [['kayak', -1102.83, -5204.52, 1.75, 3.4, 0xc23a33], ['kayak', -1102.06, -5204.77, 1.72, 3.4, 0x9c2f38], ['kayak', -1103.84, -5201.05, 1.8, 3.4, 0xe8e9e6], ['kayak', -1103.09, -5201.21, 1.7, 3.4, 0xe3ab2c], ['board', -1102.35, -5201.36, 1.78, 3.2, 0x7fb2dc], ['kayak', -1104.32, -5197.68, 1.72, 3.4, 0xe0b030], ['kayak', -1103.57, -5197.84, 1.8, 3.4, 0xe2512c]];
 // On the sand before the boat sheds at Porthmellon as P456 and P457 have them (August 2015), sterns to the sea: the hire kayaks and boards heaped at the foot of the dune, covered dinghies to each side; what has a mast gets it in made/porthmellonsheds.js. The stern of each, as in LAID; the last: how far it is off the ground, on those below.
 const PORTHMELLON = [
   ['kayak', 828.06, -755.35, 1.08, 3.4, 0x24272b], ['kayak', 828.64, -755.74, 1.03, 3.4, 0xc8202c], ['kayak', 829.23, -756.14, 1.08, 3.4, 0xee7a28], ['kayak', 829.68, -756.68, 1.13, 3.4, 0x1c9a86], ['kayak', 830.13, -757.22, 1.08, 3.4, 0x6cae34],
@@ -133,6 +135,10 @@ const TENTS = [
   ['tentframe', 1908.6, -6047.2, 1.0, 0xe9dfc4, 0xe6e7e3, 0.9],
   ['windbreak', 1906.2, -6093.2, 1.2], ['windbreak', 1919.2, -6029.2, 1.5], ['windbreak', 1943.6, -6085.2, 0.1], ['campkit', 1949.0, -6128.8, 2.9], ['campkit', 1956.2, -6106.0, 2.4], ['campkit', 1959.6, -6096.4, 3.4], ['campkit', 1905.6, -6087.4, 0.7], ['campkit', 1919.4, -6032.4, 0.6], ['campkit', 1935.6, -6085.0, 1.2], ['campkit', 1914.4, -6084.2, 0.3], ['campkit', 1927.8, -6029.4, 2.6],
 ];
+// The same at Troy Town, St Agnes: where P98 has them from the air, and the white bell tent with two others by the bank from P1648.
+const TROYTOWN_TENTS = [
+  ['tentbell', -2480.6, 1897.2, 1.5, 0, 0], ['tentbell', -2472.4, 1893.0, 1.5, 0, 0], ['tentbell', -2465.3, 1886.6, 1.6, 0, 0, 0.95], ['tentbell', -2460.0, 1900.4, 1, 0, 0], ['tentbell', -2487.2, 1904.8, 1.4, 0, 0], ['tentbell', -2499.7, 1916.1, 1.2, 0, 0, 1.05], ['tentbell', -2503.6, 1928.9, 0.8, 0, 0, 0.9], ['tenttunnel', -2502.0, 1941.9, 0.9, 0x1f4f9e, 0x3a72b4, 1.1], ['tentdome', -2508.8, 1934.0, 0.5, 0xa8261f, 0x4a1a1c, 1.1], ['tentdome', -2511.6, 1925.9, 0.6, 0x4a6a5a, 0x93ad88], ['tenttunnel', -2493.1, 1914.4, 1, 0x6b7458, 0x4a5238], ['tenttunnel', -2491.4, 1905.1, 1.2, 0x2c3a4c, 0x5c6a78, 1.05], ['tentridge', -2482.3, 1911.4, 1, 0xc8602a, 0, 0.9], ['tentdome', -2472.7, 1904.2, 1.1, 0x5a4438, 0x8a6f5a], ['tentframe', -2454.1, 1893.9, 2, 0xe6e7e3, 0xb9c0c3], ['tenttunnel', -2447.2, 1889.6, 2.1, 0xb9c0c3, 0x86add0, 0.95], ['tentframe', -2442.2, 1883.1, 2, 0xe9dfc4, 0x3a72b4], ['tenttunnel', -2434.1, 1880.4, 2, 0x4a5f4a, 0x93ad88], ['tentframe', -2426.4, 1875.6, 2.1, 0xe6e7e3, 0xe6e7e3, 1.05], ['tenttunnel', -2421.4, 1869.0, 2.1, 0x93ad88, 0x4a5f4a], ['tentframe', -2410.3, 1871.7, 2, 0xe6e7e3, 0x3a72b4, 1.1], ['tentframe', -2403.9, 1865.2, 2, 0xf0efe9, 0xb9c0c3, 1.1], ['tentdome', -2457.2, 1914.7, 0.4, 0x3a72b4, 0xb9c0c3], ['tenttunnel', -2394.9, 1867.0, 1.8, 0x3a72b4, 0x86add0], ['tenttunnel', -2410.7, 1861.7, 2, 0x3a72b4, 0x86add0], ['tentdome', -2449.5, 1917.9, 0, 0xa8261f, 0x4a1a1c], ['tentbell', -2380.4, 1838.7, 2.2, 0, 0], ['tenttunnel', -2383.7, 1836.2, 2.4, 0x6f7068, 0x8d8f88], ['tenttunnel', -2381.2, 1832.9, 2.3, 0x4a5238, 0x5c6446],
+];
 // Round the old lifeboat station, St Agnes, as P485 has them; the orange buoys from P1092. The big boat under netting, the tyres and the trestles are in made/lifeboatstation.js.
 const PERIGLIS = [
   { name: 'cloaked', x: -2275.1, z: 1680.9, turn: 0.245, y: 5.72, long: 4.3, dye: 0x8b8a84, size: 1, pale: 0.35 },
@@ -169,11 +175,14 @@ export const PLACES = [
   ...[...LAID, ...PARKED, ...OLD_TOWN_GREEN].map(([name, x, z, turn, long, dye, up, size]) => ({ name, x, z, turn, long, dye, pale: 0.35, ...(name === 'drawnpunt' ? { size: long / 4.25 } : {}), ...(size && { up, size }) })),
   ...BEACHED.map(([name, x, z, turn, long, dye]) => ({ name, turn, long, dye, pale: 0.35, x: x - Math.cos(turn) * long / 2, z: z - Math.sin(turn) * long / 2 })),
   ...PORTHMELLON.map(([name, x, z, turn, long, dye, up = 0]) => ({ name, x, z, turn, long, up, dye, tint: name === 'kayak' ? dye : undefined, pale: 0.35, ...(name === 'drawnpunt' ? { size: long / 4.25 } : name === 'rowdinghy' ? { size: long / 3.2 } : {}) })),
-  ...FLYING_BOATS.map(([name, x, z, turn, long, tint]) => ({ name, x, z, turn, long, ...(name === 'inflatable' ? { drab: tint ?? 0xc4c6c4 } : { tint, dye: tint, pale: 0.35 }) })),
+  ...[...FLYING_BOATS, ...SLIP_BANK].map(([name, x, z, turn, long, tint]) => ({ name, x, z, turn, long, ...(name === 'inflatable' ? { drab: tint ?? 0xc4c6c4 } : { tint, dye: tint, pale: 0.35 }) })),
   ...CLIFF,
   { name: 'lumber', x: 1951.0, z: -6026.4, turn: 1.2 }, { name: 'groundsheet', x: 1954.6, z: -6034.1, turn: 0.5, size: 1.35 }, { name: 'kayak', tint: 0x4f8fd8, x: 1966.0, z: -6030.2, turn: 0.4, long: 3.4 },
   { name: 'trough', x: 1947.4, z: -6035.3, turn: 1.9, size: 0.55, tint: 0x2f9a74, pale: 0.9 }, { name: 'buoy', x: 1946.7, z: -6037.1, turn: 0.4, size: 0.5, tint: 0xff5a1e, pale: 1 }, { name: 'can', x: 1945.5, z: -6036.2, turn: 0.9, size: 0.6, tint: 0xd8342a, pale: 0.9 }, { name: 'can', x: 1946.5, z: -6035.6, turn: 2.1, size: 0.6, tint: 0x2f9a4a, pale: 0.9 }, { name: 'coil', x: 1946.8, z: -6034.4, turn: 0.2, size: 1.1 },
   { name: 'kayak', tint: 0x35b4e0, x: 1467.0, z: -6155.6, turn: 1.925, long: 3.4, over: 0.43, pale: 0.35 }, { name: 'kayak', tint: 0x1c5fc6, x: 1468.0, z: -6155.0, turn: 2.05, long: 3.4, over: 0.43, pale: 0.35 }, // laid upside down on the turf above Lower Town Quay (P297)
+  { name: 'kayak', tint: 0xd98a90, x: -1592.03, z: 1532.72, turn: -3.070, long: 3.4, over: 0.43, pale: 0.35 },
+  { name: 'kayak', tint: 0x3fb8a0, x: -1593.49, z: 1533.69, turn: 3.094, long: 3.4, over: 0.43, pale: 0.35 },
+  { name: 'kayak', tint: 0x3fb8a0, x: -1592.34, z: 1535.80, turn: -2.470, long: 3.4, over: 0.43, pale: 0.35 }, // laid upside down on the rough grass below the store by the Turk's Head (P1095)
   ...PUNTS.map(([dye, x, z, turn, long]) => ({ name: 'drawnpunt', dye, turn, long, size: long / 4.25, pale: 0.35, x: x - Math.cos(turn) * long / 2, z: z - Math.sin(turn) * long / 2 })),
   // The old Zetor, in front of the barn by the road where the campsite's owners kept other things (Andy's own point on the map), and the campsite's Ford 1920 with its trailer at the
   // landward end of Lower Town Quay, clear of spring tides (docs/tractors.md). Their origins are under their (back) axles.
@@ -226,7 +235,7 @@ export const PLACES = [
   ...RANK.map(([whose, a, b, size], i) => { const [x, z, t] = DEAD[whose], c = Math.cos(t), k = Math.sin(t); return { name: 'tussock', x: x + c * a - k * b, z: z + k * a + c * b, turn: i * 2.4, long: 0, size, grown: true }; }),
   ...HEAPS.flatMap(heap),
   ...PERIGLIS,
-  ...TENTS.map(([name, x, z, turn, dye, trim, size = 1]) => ({ name, x, z, turn, size, flat: name === 'campkit' || name === 'windbreak' ? 0.8 : 1.6, summer: true, grown: true, ...(dye ? { dye, trim: trim || dye } : {}), pale: 0.3 })),
+  ...[...TENTS, ...TROYTOWN_TENTS].map(([name, x, z, turn, dye, trim, size = 1]) => ({ name, x, z, turn, size, flat: name === 'campkit' || name === 'windbreak' ? 0.8 : 1.6, summer: true, grown: true, ...(dye ? { dye, trim: trim || dye } : {}), pale: 0.3 })),
 ];
 const SEEN = 2500, SMALL = 350, REACH = 90, FINE = 1.3; // m: how far the light one is drawn, and of small gear; and the full one, at detail 1; the least detail that gets full ones at all
 const MIDDLE = 60, BY = 28, LEAST = 0.7; // m: how far the middle one is drawn, and of small gear, at detail 1; the least detail that gets it

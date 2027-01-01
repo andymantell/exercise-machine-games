@@ -2,7 +2,7 @@
 import { block, chance } from '../kit.js';
 import { Frame } from '../parts.js';
 import { LAYER } from '../textures.js';
-import { LICHENS, blunt, hewn, noise, sheet } from '../hewn.js';
+import { LICHENS, blunt, hewn, laid, noise, oldwall, sheet, swayed } from '../hewn.js';
 import { gloss, mix, of } from './basics.js';
 
 const RAD = Math.PI / 180;
@@ -15,13 +15,13 @@ export class RoundFrame {
 // The flat frame that looks out from a round thing's middle at an angle, r from it: for windows, doors, signs, and piers that stand against it.
 export const roundFace = (x, z, r, deg) => { const c = Math.cos(deg * RAD), s = Math.sin(deg * RAD); return new Frame(x + r * c, z + r * s, s, -c); };
 
-// The bare skin of a round wall with its holes left open: holes { a, half, y0, y1 }, a in degrees, half in metres. out: y => its radius.
-export function roundSkin(m, { x, z, r, out = () => r, y0, y1, holes = [], look, step }) {
-  const near = m.level > 1 ? holes.filter((h) => h.y1 > y0 && h.y0 < y1) : [], turn = step ?? (m.level > 2 ? 5 : m.level > 1 ? 9 : m.level > 0.5 ? 15 : 24), E = near.map((h) => [h.a - h.half / r / RAD, h.a + h.half / r / RAD, Math.max(y0, h.y0), Math.min(y1, h.y1)]), edges = E.flatMap((e) => [e[0], e[1]]).map((e) => (e + 360) % 360), ds = [...edges];
-  for (let d = 0; d < 360; d += turn) if (!edges.some((e) => Math.abs(e - d) < 1)) ds.push(d); ds.sort((a, b) => a - b); ds.push(ds[0] + 360); const ys = [...new Set([y0, y1, ...E.flatMap((e) => [e[2], e[3]])])].sort((a, b) => a - b);
-  const P = [], N = [], C = [], U = [], T = [], w = ds.length; for (const y of ys) for (const d of ds) { const c = Math.cos(d * RAD), s = Math.sin(d * RAD); P.push([x + out(y) * c, y, z + out(y) * s]); N.push([c, 0, s]); C.push(look.color); U.push([-d * RAD * r, y - y0]); }
+// The bare skin of a round wall with its holes left open: holes { a, half, y0, y1 }, a in degrees, half in metres. out: y => its radius; cut: whether the holes are cut at this level; dye: (degrees, y) => its colour there; inward: seen from inside.
+export function roundSkin(m, { x, z, r, out = () => r, y0, y1, holes = [], look, step, cut = m.level > 1, dye = null, inward = false }) {
+  const near = cut ? holes.filter((h) => h.y1 > y0 && h.y0 < y1) : [], turn = step ?? (m.level > 2 ? 5 : m.level > 1 ? 9 : m.level > 0.5 ? 15 : 24), E = near.map((h) => [h.a - h.half / r / RAD, h.a + h.half / r / RAD, Math.max(y0, h.y0), Math.min(y1, h.y1)]), edges = E.flatMap((e) => [e[0], e[1]]).map((e) => (e + 360) % 360), ds = [...edges];
+  for (let d = 0; d < 360; d += turn) if (!edges.some((e) => Math.abs(e - d) < 1)) ds.push(d); ds.sort((a, b) => a - b); ds.push(ds[0] + 360); const ys = [...new Set([y0, y1, ...E.flatMap((e) => [e[2], e[3]]), ...(dye && m.level > 1 ? Array.from({ length: Math.floor((y1 - y0) / 1.5) }, (_, i) => y0 + (i + 1) * 1.5 - 0.4).filter((v) => v < y1) : [])])].sort((a, b) => a - b);
+  const P = [], N = [], C = [], U = [], T = [], w = ds.length; for (const y of ys) for (const d of ds) { const c = Math.cos(d * RAD), s = Math.sin(d * RAD); P.push([x + out(y) * c, y, z + out(y) * s]); N.push(inward ? [-c, 0, -s] : [c, 0, s]); C.push(dye ? dye(((d % 360) + 360) % 360, y) : look.color); U.push([-d * RAD * r, y - y0]); }
   const open = (d, y) => E.some((e) => y > e[2] && y < e[3] && Math.abs(((d - (e[0] + e[1]) / 2 + 540) % 360) - 180) < (e[1] - e[0]) / 2);
-  for (let j = 1; j < ys.length; j++) for (let i = 1; i < w; i++) { if (open((ds[i - 1] + ds[i]) / 2, (ys[j - 1] + ys[j]) / 2)) continue; const a = (j - 1) * w + i - 1, b = a + 1, c = j * w + i - 1, e = c + 1; T.push(a, c, b, b, c, e); } m.mesh.patch(P, N, C, U, T, look.layer);
+  for (let j = 1; j < ys.length; j++) for (let i = 1; i < w; i++) { if (open((ds[i - 1] + ds[i]) / 2, (ys[j - 1] + ys[j]) / 2)) continue; const a = (j - 1) * w + i - 1, b = a + 1, c = j * w + i - 1, e = c + 1; if (inward) T.push(a, b, c, b, e, c); else T.push(a, c, b, b, c, e); } m.mesh.patch(P, N, C, U, T, look.layer);
 }
 
 // A round wall of big worn blocks in true courses, every stone laid by itself in pale pointing (Buzza Tower, P1610). courses: from the top down, { y: [foot, head], joints: [degrees] }: joints as read off a photograph, going down from the first; what they leave of the circle is laid by luck, `long` from and to. holes as for roundSkin.
@@ -38,6 +38,31 @@ export function ringWall(m, { x, z, r, courses, holes = [], tones, mortar, long 
         hewn(m, f, blunt(a + joint / 2, b - joint / 2, c + joint / 2 + 0.006 * q(2), d - joint / 2 - 0.006 * q(3), s, wear), { color: base.map((v) => v * (0.9 + 0.2 * q(4))) }, { seed: s, out: out[0] + (out[1] - out[0]) * q(5), pale: own ? pale * 0.4 : pale * (0.4 + 1.2 * q(6)), moss, cell, pits, tint: tint && ((u, y) => tint(((deg(u) % 360) + 360) % 360, y)) }); });
     }
   });
+}
+
+// A great round wall of rough stones of every size in broad pale pointing (Cromwell's Castle, P1098, P155). lean: how much wider it grows for each metre down from y1, where its radius is r; holes: { a, half, y0, y1, rise }, rise: how much lower an arched head is at its sides; skip: [from, to, foot, head] in degrees, places the stones leave bare, for dressed ones to be laid in;
+// tone: (degrees, y, luck 0 to 1) => a stone's linear colour; mortar: (degrees, y) => that of its pointing; tint: (degrees, y) => { pale, moss, orange }; stones: as `laid` in hewn.js takes them; sway: how far its courses wander, as `swayed` has it; inward: the face a parapet turns to its roof; seam: the angle where the courses begin and end.
+export function rubbleDrum(m, { x, z, r, lean = 0, y0, y1, holes = [], skip = [], tone, mortar, tint = null, stones = {}, look = of('coursed', 0x8f8a7b), cell = 0.2, out = [0.012, 0.035], pale = 0.12, moss = 0, pits = 0.4, sway = 0.1, inward = false, seam = 0, seed = 1 }) {
+  const near = m.level > 1, cut = m.level > 0.5, width = (y) => r + lean * (y1 - y), flat = near ? of('concrete', 0) : look; roundSkin(m, { x, z, r, out: width, y0, y1, holes, look: flat, cut, inward, step: m.level > 2 ? 4 : m.level > 1 ? 6 : undefined, dye: near ? mortar : null });
+  const f = new RoundFrame(x, z, r, 360 + seam), deg = (u) => (((360 + seam - u / r / RAD) % 360) + 360) % 360, whole = 2 * Math.PI * r, s = inward ? -1 : 1, g = { t: [0, 0], n: [0, 0], at: (u, o, y) => { const p = f.at(u, s * o + lean * (y1 - y), y); g.t[0] = f.t[0]; g.t[1] = f.t[1]; g.n[0] = s * f.n[0]; g.n[1] = s * f.n[1]; return p; } }; g.at(0, 0, 0);
+  const span = (a) => f.u(a) - Math.floor(f.u(a) / whole) * whole;
+  for (const h of holes) if (h.rise && cut) for (const e of [-1, 1]) { // the corners over an arched head, filled in
+    const c = span(h.a), pts = ARCH.filter((k) => k * e > 0); for (let i = 1; i < pts.length; i++) { const [p, q] = [pts[i - 1], pts[i]], low = (k) => h.y1 - h.rise * k * k, u = (k) => c + k * h.half, P = [[u(p), 0, low(p)], [u(q), 0, low(q)], [u(q), 0, h.y1 + 0.01], [u(p), 0, h.y1 + 0.01]], n = g.at(u((p + q) / 2), 0, h.y1) && [...g.n]; m.mesh.poly(facing3(P.map((v) => g.at(...v)), [n[0], 0, n[1]]), { ...flat, color: near ? mortar(h.a, h.y1) : look.color, whole: true });
+      if (near && h.rise * q * q > 0.07 && h.rise * p * p > 0.02) hewn(m, g, [[u(p) + 0.012, low(p) + 0.01], [u(q) - 0.012, low(q) + 0.01], [u(q) - 0.012, h.y1 - 0.005], [u(p) + 0.012, h.y1 - 0.005]], { color: tone(h.a, h.y1, chance(seed + h.a + i)) }, { seed: seed + h.a + i, out: 0.03, cell, pits }); } }
+  if (!near) return; const bare = [...holes.map((h) => ({ u0: span(h.a) - h.half - 0.01, u1: span(h.a) + h.half + 0.01, y0: h.y0, y1: h.y1 })), ...skip.map(([a, b, c, d]) => { const u = span(a), v = span(b); return { u0: Math.min(u, v), u1: Math.max(u, v), y0: c, y1: d }; })];
+  swayed(laid({ u0: 0, u1: whole, y0, top: () => y1, holes: bare }, { fit: true, seed, ...stones }), { by: sway, keep: bare, ends: [0, whole], seed }).forEach((p, i) => { const q = (k) => chance(seed + i * 2.71 + k * 5.3), u = p.reduce((t, v) => t + v[0], 0) / p.length, y = p.reduce((t, v) => t + v[1], 0) / p.length;
+    hewn(m, g, p, { color: tone(deg(u), y, q(1)).map((v) => v * (0.86 + 0.28 * q(2))) }, { seed: seed + i * 1.13, out: out[0] + (out[1] - out[0]) * q(3), pale: pale * 2 * q(4), moss, cell, pits, rough: 1.6, cap: () => y1 - 0.01, tint: tint && ((a, b) => tint(deg(a), b)) }); });
+}
+const ARCH = [-1, -0.62, -0.26, 0.26, 0.62, 1], facing3 = (p, n) => { const a = p[1].map((v, i) => v - p[0][i]), b = p[2].map((v, i) => v - p[0][i]), c = [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]; return c[0] * n[0] + c[1] * n[1] + c[2] * n[2] < 0 ? [...p].reverse() : p; };
+
+// A gun's opening through such a wall, wide outside and narrowing to a slot (Cromwell's Castle, P1098): the cheeks laid in stones, a flat sill of slabs, long stones for its ceiling. hole: as `rubbleDrum` has it; slot: { half, y0, y1 } where it comes out at the radius `inner`; r: y => the wall's outer radius; tones: linear colours. From afar a dark shape.
+export function gunPort(m, { x, z, r, inner, hole: h, slot, tones, mortar, dark = of('concrete', 0x2c2924), seed = 1 }) {
+  const f = roundFace(x, z, 0, h.a), rim = (u, y) => [u, Math.sqrt(r(y) ** 2 - u * u), y], back = (u, y) => [u, Math.sqrt(inner ** 2 - u * u), y], q = (k) => chance(seed + k * 3.7), low = (k) => h.y1 - h.rise * k * k, stone = (k) => ({ layer: LAYER.ashlar, color: tones[Math.floor(q(k) * tones.length)].map((v) => v * (0.82 + 0.2 * q(k + 9))) });
+  if (m.level <= 0.5) { m.flat(f, ARCH.filter((_, i) => i !== 2 && i !== 3).map((k) => { const p = rim(k * h.half, low(k)); return [p[0], r(h.y0) + 0.15, p[2]]; }).concat([[h.half, r(h.y0) + 0.15, h.y0], [-h.half, r(h.y0) + 0.15, h.y0]]), [0, 1, 0], { ...dark, whole: true }); return; }
+  for (let i = 1; i < ARCH.length; i++) { const [a, b] = [ARCH[i - 1], ARCH[i]], over = (v) => ({ ...v, color: v.color.map((w) => w * 0.5), whole: true }); m.flat(f, [rim(a * h.half, low(a)), rim(b * h.half, low(b)), back(b * slot.half, slot.y1), back(a * slot.half, slot.y1)], [0, 0.3, -1], over(stone(i))); m.flat(f, [rim(a * h.half, h.y0), rim(b * h.half, h.y0), back(b * slot.half, slot.y0), back(a * slot.half, slot.y0)], [0, 0, 1], { ...stone(i + 20), whole: true }); }
+  for (const s of [-1, 1]) { const A = rim(s * h.half, h.y0), B = back(s * slot.half, slot.y0), P = [A, B, back(s * slot.half, slot.y1), rim(s * h.half, low(1))]; if (m.level < 2) { m.flat(f, P, [-s, 0, 0], { ...stone(40 + s), whole: true }); continue; }
+    const [p, v] = s > 0 ? [B, A] : [A, B], [ax, , az] = f.at(...p), [bx, , bz] = f.at(...v); let g = new Frame(ax, az, bx - ax, bz - az), long = Math.hypot(bx - ax, bz - az), head = [s > 0 ? slot.y1 : low(1), s > 0 ? low(1) : slot.y1]; if (g.n[0] * f.t[0] * -s + g.n[1] * f.t[1] * -s < 0) { g = new Frame(bx, bz, ax - bx, az - bz); head = head.reverse(); }
+    oldwall(m, g, { u0: 0, u1: long, y0: Math.min(h.y0, slot.y0), top: [[0, head[0]], [long, head[1]]] }, { tones, mortar: { ...mortar, whole: true }, seed: seed + s, high: [0.2, 0.42], long: [1, 2], cell: 0.2, joint: 0.022, pale: 0.06, out: 0.012 }); }
 }
 
 // Round spots of white lichen on a stone wall: those a photograph shows, [[along, y, radius], ...], and `many` small ones by luck over `area` [from, to, foot, head]. On a RoundFrame `along` is in degrees, on a flat frame in metres. o: how far out the stones stand.

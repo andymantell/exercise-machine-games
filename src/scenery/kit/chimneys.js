@@ -4,7 +4,7 @@ import { block, chance, brickStack } from '../kit.js';
 import { gloss, hexes, of, outward as side, tint, xz } from './basics.js';
 import { lin } from '../looks.js';
 import { granite } from '../recipes.js';
-import { laidWall, OLD_RUBBLE as OLD } from './walls.js';
+import { laidWall, OLD_RUBBLE as OLD, stainedRender } from './walls.js';
 
 // A clay pot, a little wider at its foot and head, `high` tall.
 export const chimneyPot = (m, f, u, o, y, high, look, r = 0.12) => { const [x, , z] = f.at(u, o, 0); if (m.level > 1) m.mesh.lathe({ x, z, sides: m.level > 2 ? 14 : 7, rings: [[r * 1.12, y - 0.02], [r * 1.05, y + 0.05], [r * 0.9, y + high * 0.82], [r * 1.12, y + high * 0.86], [r * 1.12, y + high], [r * 0.75, y + high], [r * 0.7, y + high - 0.12], [0.001, y + high - 0.12]], ...look }); else if (m.level > 0.5) m.box(f, u - r, u + r, o - r, o + r, y, y + high, look, { back: true }); };
@@ -260,4 +260,11 @@ export function leaningBreast(m, f, { left, right, deep = 0.55, into = 0.3, look
   const n = left.length - 1; for (let i = 0; i < n; i++) { const [[a, p], [b, q], [c, r], [d, v]] = [left[i], left[i + 1], right[i], right[i + 1]], back = i === n - 1 ? -into : 0; m.flat(f, [[a, deep, p], [c, deep, r], [d, deep, v], [b, deep, q]], [0, 1, 0], look); if (back) m.flat(f, [[a, back, p], [c, back, r], [d, back, v], [b, back, q]], [0, -1, 0], look);
     for (const [s, [e, g], [h, k]] of [[-1, left[i], left[i + 1]], [1, right[i], right[i + 1]]]) m.flat(f, [[e, back, g], [e, deep, g], [h, deep, k], [h, back, k]], [s * (k - g), 0, s * (e - h)], look); }
   const [a, y] = left[n], b = right[n][0]; m.box(f, a - 0.03, b + 0.03, -into - 0.03, deep + 0.03, y, y + 0.07, cap, { back: true, under: true }); if (m.level > 1) for (const h of lines) m.box(f, a - 0.025, b + 0.025, -into - 0.025, deep + 0.025, h, h + 0.05, look, { back: true, under: true });
+}
+
+// A tall rendered stack marked grey and black by damp and smoke, under two thin slabs, the upper standing out further, with one short dark pot (the gabled house by Porthcressa, P1072): its middle at u, o, l along o by w along u. marks, much: as for `stainedRender`.
+export function stainedStack(m, f, { u, o, w, l, y0, y1, look, cap = of('concrete', 0x76746c), marks = [0x6d6a62, 0x83807a, 0x5b5952], much = 0.6, pot = 0.3, clay = of('concrete', 0x3e322e), seed = 1 }) {
+  const a = w / 2, b = l / 2, h = y1 - 0.2, bx = (g, p, q, k) => m.box(f, u - a - g, u + a + g, o - b - g, o + b + g, p, q, k, { under: true, back: true });
+  if (m.level < 3) bx(0, y0, h, { ...look, color: look.color.map((v, i) => v * 0.7 + lin(marks[0])[i] * 0.3) }); else for (const [g, p, q, d] of [[f, u - a, u + a, o + b], [f.back(0, 0), -u - a, -u + a, b - o], [f.across(u + a, 0, 1), -o - b, -o + b, 0], [f.across(u - a, 0, -1), o - b, o + b, 0]]) stainedRender(m, g, { u0: p, u1: q, o: d, y0, top: [[p, h], [q, h]] }, { look, marks, much, cell: 0.07, seed: seed + d });
+  bx(0.05, h, y1 - 0.11, cap); bx(0.11, y1 - 0.11, y1 - 0.04, cap); bx(0.03, y1 - 0.04, y1, cap); if (pot) chimneyPot(m, f, u, o, y1, pot, clay, 0.13);
 }
