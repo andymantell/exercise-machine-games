@@ -45,6 +45,7 @@ SIGNS = {
     "indoor": ("INDOOR", "rokkitt", 700, 0.92, 0.1, 0, 0),  # black on white, a slab serif (P1398)
     "pool": ("POOL", "rokkitt", 700, 0.92, 0.1, 0, 0),
     "claremont": ("CLAREMONT", "cabin", 400, 1.1, 0.42, 0, 0),  # thin, widely spaced capitals on a steel plate by the door (P1496)
+    "samphire house": ("Samphire", "tinos", 700, 1.05, 0.05, 0, 0),  # white on a small black plate (P1404)
     "harbour lights": ("Harbour Lights", "tinos", 400, 0.98, 0.03, 0.03, 0.006),  # white on slate over the door (P1378)
     "belmont": ("BELMONT", "tinos", 700, 0.92, 0.05, 0, 0.012),  # gold leaf on the board over the door (P1478)
     "2024": ("2024", "libre-baskerville", 400, 0.95, 0.03, 0, 0.012),  # cut in the date stone on Dolphin House's new end (P1202)
@@ -77,19 +78,32 @@ SIGNS = {
     "warleggan": ("WARLEGGAN", "tinos", 400, 1.0, 0.06, 0, 0),  # pale letters on small slates by the doors of Church Street's terrace (P1424), as is the next
     "minalto": ("MINALTO", "tinos", 400, 1.0, 0.06, 0, 0),
     "grenofen": ("GRENOFEN", "tinos", 400, 1.0, 0.04, 0, 0),  # white, cut in a slate in the garden wall (P1517)
+    "aldersyde": ("Aldersyde", "tinos", 400, 1.0, 0.03, 0, 0.006),  # pale on a small slate by the door; too small to be sure of its typeface (P1383)
     "seapink": ("SEAPINK", "tinos", 400, 1.0, 0.05, 0, 0.004),  # white, cut in a slate on the wall by the gate (P1303)
     "samphire": ("SAMPHIRE", "tinos", 400, 1.0, 0.05, 0, 0.004),  # its neighbours' (P1309)
     "starfish": ("STARFISH", "tinos", 400, 1.0, 0.05, 0, 0.004),  # its neighbours' (P1309)
+    "farmhouse": ("FARMHOUSE", "tinos", 400, 1.0, 0.05, 0, 0.004),  # white on small slates by the doors at Abbey Farm, the estate's own (P1241, P1307), as are the next two
+    "curlew": ("CURLEW", "tinos", 400, 1.0, 0.05, 0, 0.004),
+    "snipe": ("SNIPE", "tinos", 400, 1.0, 0.05, 0, 0.004),
     "seahorse": ("SEA HORSE", "tinos", 400, 1.0, 0.05, 0, 0.004),  # its neighbours' (P1295)
     "sunfish": ("SUNFISH", "tinos", 400, 1.0, 0.05, 0, 0.004),  # its neighbours' (P1352)
     "sandpiper": ("SANDPIPER", "cinzel", 700, 0.86, 0.0, 0, 0),  # in the shop window, a flared roman (P1123)
     "sandpiper wall": ("sandpiper", "uncial-antiqua", 400, 1.0, 0.06, 0, 0),  # pale blue round letters painted under it (P1123)
+    "crows": ("CROWS", "tinos", 700, 1.0, 0.08, 0, 0),  # white, on an oval slate by the door (P1130), as is the next
+    "nest": ("NEST", "tinos", 700, 1.0, 0.08, 0, 0),
     "daymark": ("TE 1637", "cabin", 700, 0.98, 0.06, 0.12, 0),  # cut in the Daymark's stone and standing out of it under the paint (P1057); plain strokes, their typeface judged
     "old town": ("OLD TOWN", "tinos", 400, 1.0, 0.1, 0.15, 0.01),  # white on a small slate by the door (P1365)
     "cottage": ("COTTAGE", "tinos", 400, 1.0, 0.1, 0, 0.01),
     "calypso": ("CALYPSO", "open-sans-condensed", 700, 1.15, 0.03, 0, 0.02),  # blue, over the list of trips (P1683)
     "v r": ("V R", "tinos", 700, 1.0, 0.0, 2.2, 0),  # either side of the crown on the post box (P1651)
     "old town barn": ("OLD TOWN BARN", "tinos", 700, 1.0, 0.08, 0.1, 0),  # too far off in P1651 to be sure of its typeface
+    "bakery back": ("BAKERY", "felipa", 400, 1.22, 0.1, 0, 0.03),  # dark chancery capitals with swashes, on the white board between the Island Bakery's back windows (P1709)
+    "bakery the": ("THE", "salsa", 400, 1.0, 0.1, 0, 0),  # cut in the board on the grass and gilded, by a brush (P1049), as are the next two; plainer than the real strokes, whose ends are split
+    "bakery island": ("ISLAND", "salsa", 400, 1.12, 0.07, 0, 0.015),
+    "bakery bakery": ("BAKERY", "salsa", 400, 1.12, 0.07, 0, 0.015),
+    "bakery open": ("Open Monday ~ Saturday / 9am ~ 5pm", "montserrat", 400, 1.0, 0.03, 0.02, 0),  # cut in the same board and left plain, a geometric sans, as are the next two
+    "bakery freshly": ("FRESHLY", "montserrat", 300, 1.0, 0.3, 0, 0),
+    "bakery breads": ("BAKED ARTISAN BREADS", "montserrat", 300, 1.0, 0.24, 0.1, 0),
 }
 FINE = 0.012  # how far a curve may stray from its chords, in capitals
 
