@@ -1,0 +1,75 @@
+{
+ "from": "The granite cottage in the lane behind the Parade, Hugh Town (P1163; Q its front, u along it, o out over the lane)",
+ "frames": {
+  "Q": [
+   309.33,
+   -561.24,
+   -0.6104,
+   0.7921
+  ]
+ },
+ "ground": [
+  {
+   "kind": "paved",
+   "colour": [
+    0.15,
+    0.142,
+    0.132
+   ],
+   "ring": [
+    [
+     "Q",
+     -5,
+     -3
+    ],
+    [
+     "Q",
+     11,
+     -4
+    ],
+    [
+     "Q",
+     14,
+     0
+    ],
+    [
+     "Q",
+     14,
+     4
+    ],
+    [
+     "Q",
+     10,
+     7.5
+    ],
+    [
+     "Q",
+     -5,
+     7.5
+    ]
+   ],
+   "for": "the lane, tar to the foot of the walls"
+  }
+ ],
+ "paths": [
+  [
+   3,
+   1.6,
+   [
+    "Q",
+    -3,
+    1.7
+   ],
+   [
+    "Q",
+    5,
+    1.7
+   ],
+   [
+    "Q",
+    11.5,
+    1.7
+   ]
+  ]
+ ]
+}

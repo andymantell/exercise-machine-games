@@ -1,9 +1,16 @@
 // Buildings made by hand from photographs, by OpenStreetMap id: (mesh, level) => adds it. They stand in for what buildings.json gives by rule, except far off.
+import { HILL_WHITE_HOUSE } from './hillwhitehouse.js';
+import { BEACH_ROAD_HOUSE } from './beachroadhouse.js';
+import { BEHIND_STRAND } from './behindstrand.js';
+import { GREY_ABOVE, THE_WHITE_HOUSE } from './thewhitehouse.js';
+import { NEWMAN_HOUSE, NEWMAN_SHED, NEWMAN_YARD } from './newmanhouse.js';
 import { ABALONE } from './abalone.js';
 import { NAUTILUS } from './nautilus.js';
 import { LOBSTER_OYSTER } from './lobsteroyster.js';
 import { AGNES_NEW_HOUSES } from './agnesnewhouses.js';
 import { OLD_LANE } from './oldlane.js';
+import { LOWER_TOWN_FARM } from './lowertownfarm.js';
+import { GARABEARA } from './garabeara.js';
 import { PERIGLIS_COTTAGE } from './perigliscottage.js';
 import { BULBSHOP } from './bulbshop.js';
 import { COVEAN_COTTAGE } from './coveancottage.js';
@@ -26,6 +33,7 @@ import { SANDY_LANE } from './sandylane.js';
 import { GREENSIDE_HOUSE } from './greenside.js';
 import { BEACH_COTTAGE } from './beachcottage.js';
 import { BAY_VIEW } from './bayview.js';
+import { ISLAND_OFFICE } from './islandoffice.js';
 import { ABBEY_FARM } from './abbeyfarm.js';
 import { ABBEY_ROW } from './abbeyrow.js';
 import { CARNWETHERS } from './carnwethers.js';
@@ -96,6 +104,8 @@ import { HUGH_STREET } from './hughstreet.js';
 import { THE_BANK } from './thebank.js';
 import { STRAND_EAST } from './strandeast.js';
 import { STRAND_TWELVE } from './strand12.js';
+import { BALCONY_HOUSE } from './balconyhouse.js';
+import { TRINITY_COTTAGES } from './trinitycottages.js';
 import { MARY_LIFEBOAT } from './marylifeboat.js';
 import { STRAND_FLAT } from './strandflat.js';
 import { karma } from './karma.js';
@@ -103,6 +113,9 @@ import { ST_MARYS } from './stmarys.js';
 import { PAINTED_TERRACE } from './paintedterrace.js';
 import { EVERGREEN } from './evergreen.js';
 import { TIDELINE } from './tideline.js';
+import { BARN_AND_WHITE_HOUSE } from './barnandwhitehouse.js';
+import { IOS_SHOP } from './iosshop.js';
+import { LANE_COTTAGE } from './lanecottage.js';
 import { CREAM_HOUSE } from './creamhouse.js';
 import { OLD_TOWN } from './oldtown.js';
 import { CARRON_FARM } from './carronfarm.js';
@@ -114,6 +127,8 @@ import { VERONICA_LODGE } from './veronicalodge.js';
 import { CARRON_CHALET } from './carronchalet.js';
 import { GREEN_CHALETS } from './greenchalets.js';
 import { CONNEMARA_CHALETS } from './connemarachalets.js';
+import { CAMPSITE_WHITE_SHED } from './campsitewhiteshed.js';
+import { ISLAND_HALL } from './islandhall.js';
 import { MARTINS_STORES } from './martinsstores.js';
 import { CHY_CARN } from './chycarn.js';
 import { CHURCH_STREET } from './churchstreet.js';
@@ -147,6 +162,8 @@ import { ASHVALE } from './ashvale.js';
 import { AVOCA } from './avoca.js';
 import { DIAL_ROCKS } from './dialrocks.js';
 import { READING_ROOM } from './readingroom.js';
+import { HILLTOP_HOUSE } from './hilltop.js';
+import { TOWNSHILL_HOUSE } from './townshill.js';
 import { IVY_ROSE } from './ivyrose.js';
 import { DOLPHIN_COTTAGE } from './dolphincottage.js';
 import { DOLPHIN_TOWN } from './dolphintown.js';
@@ -217,6 +234,9 @@ import { COBBLERS } from './cobblers.js';
 import { PORTHCRESSA_BEACH } from './porthcressabeach.js';
 import { PORTHCRESSA_GREEN } from './porthcressagreen.js';
 import { PENNLYON_WEST } from './pennlyonwest.js';
+import { BEACH_ROW } from './beachrow.js';
+import { BEACH_BUNGALOWS } from './beachbungalows.js';
+import { BEACH_WHITE_HOUSE } from './beachwhitehouse.js';
 
 // A line each, so that two branches adding a place do not clash (.gitattributes).
 import { GIG_SHED } from './gigshed.js';
@@ -231,6 +251,8 @@ import { LIGHTHOUSE_COTTAGE } from './lighthousecottage.js';
 import { BAYWATCH_HOUSE } from './baywatch.js';
 import { WHITE_BY_BAYWATCH } from './whitebybaywatch.js';
 import { ROAD_COTTAGE } from './roadcottage.js';
+import { NORMANDY_COTTAGE } from './normandycottage.js';
+import { PELISTRY_HOUSES } from './pelistryhouses.js';
 import { BOROUGH } from './borough.js';
 import { ESTATE_OFFICE } from './estateoffice.js';
 import { ROCKPOOL } from './rockpool.js';
@@ -238,6 +260,10 @@ import { BEACH_CAFE } from './ruinbeachcafe.js';
 import { RAVENS_COTTAGE } from './ravenscottage.js';
 import { LEMON_HALL } from './lemonhall.js';
 import { MASONIC_HALL } from './masonichall.js';
+import { BISHOP_AND_WOLF } from './bishopandwolf.js';
+import { CURVED_SHOP } from './curvedshop.js';
+import { PORTHLOO_TERRACE } from './porthlooterrace.js';
+import { JULIETS_GARDEN } from './julietsgarden.js';
 import { PORTHLOO_SHEDS } from './porthloosheds.js';
 import { PORTHLOO_STUDIOS } from './porthloostudios.js';
 import { CAMBERDOWN } from './camberdown.js';
@@ -246,6 +272,8 @@ export const MADE = {
   ...TOWN_BEACH,
   ...DIAL_ROCKS,
   ...READING_ROOM,
+  ...HILLTOP_HOUSE,
+  ...TOWNSHILL_HOUSE,
   ...IVY_ROSE,
   ...DOLPHIN_COTTAGE,
   ...DOLPHIN_TOWN,
@@ -273,7 +301,7 @@ export const MADE = {
   ...SOLEIL_BEACH,
   ...RED_ROOF,
   ...PAINTED_TERRACE, ...EVERGREEN,
-  ...TIDELINE, ...CREAM_HOUSE,
+  ...TIDELINE, ...BARN_AND_WHITE_HOUSE, ...IOS_SHOP, ...LANE_COTTAGE, ...CREAM_HOUSE,
   ...CHURCH_STREET,
   ...QUARTER_DECK,
   ...HAYCOCKS,
@@ -297,6 +325,8 @@ export const MADE = {
   ...CARRON_CHALET,
   ...GREEN_CHALETS,
   ...CONNEMARA_CHALETS,
+  ...CAMPSITE_WHITE_SHED,
+  ...ISLAND_HALL,
   ...MARTINS_STORES,
   ...PEACEHAVEN,
   ...ESCALLONIA,
@@ -408,6 +438,8 @@ export const MADE = {
   ...STRAND_ROW,
   ...STRAND_EAST,
   ...STRAND_TWELVE,
+  ...BALCONY_HOUSE,
+  ...TRINITY_COTTAGES,
   ...MARY_LIFEBOAT,
   ...STRAND_FLAT,
   ...ALDERSYDE,
@@ -451,11 +483,16 @@ export const MADE = {
   ...PORTHCRESSA_BEACH,
   ...PORTHCRESSA_GREEN,
   ...PENNLYON_WEST,
+  ...BEACH_ROW,
+  ...BEACH_BUNGALOWS,
+  ...BEACH_WHITE_HOUSE,
   ...WATCH_HOUSE,
   ...LIGHTHOUSE_COTTAGE,
   ...BAYWATCH_HOUSE,
   ...WHITE_BY_BAYWATCH,
   ...ROAD_COTTAGE,
+  ...NORMANDY_COTTAGE,
+  ...PELISTRY_HOUSES,
   ...BOROUGH,
   ...ESTATE_OFFICE,
   ...ROCKPOOL,
@@ -474,11 +511,26 @@ export const MADE = {
   ...HUGH_HOUSE,
   ...VERONICA_LODGE,
   ...OLD_LANE,
+  ...LOWER_TOWN_FARM,
+  ...GARABEARA,
   ...PERIGLIS_COTTAGE,
   ...BULBSHOP,
   ...COVEAN_COTTAGE,
   ...LANE_COTTAGES,
   ...CONNEMARA_COTTAGE,
   ...MASONIC_HALL,
+  ...BISHOP_AND_WOLF,
+  ...CURVED_SHOP,
+  ...PORTHLOO_TERRACE,
+  ...JULIETS_GARDEN,
   ...LEMON_HALL,
+  ...HILL_WHITE_HOUSE,
+  ...BEACH_ROAD_HOUSE,
+  ...BEHIND_STRAND,
+  ...NEWMAN_HOUSE,
+  ...NEWMAN_YARD,
+  ...NEWMAN_SHED,
+  ...THE_WHITE_HOUSE,
+  ...GREY_ABOVE,
+  ...ISLAND_OFFICE,
 };

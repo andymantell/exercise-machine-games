@@ -20,6 +20,35 @@ from shapely.ops import unary_union
 
 # name: text, package, weight, stretch across, extra space between letters, extra between words (shares of a capital), what is added to every stroke
 SIGNS = {
+    "bishop wolf bishop": ("BISHOP", "cabin", 500, 1.0, 0.42, 0, 0.0),  # pale letters stood off the granite of the Bishop & Wolf, far apart (P114, P113), as are the next five; of an older word only T U T S is left
+    "bishop wolf and": ("AND", "cabin", 500, 1.0, 0.42, 0, 0.0),
+    "bishop wolf wolf": ("WOLF", "cabin", 500, 1.0, 0.42, 0, 0.0),
+    "bishop wolf t": ("T", "cabin", 500, 1.0, 0, 0, 0.0),
+    "bishop wolf u": ("U", "cabin", 500, 1.0, 0, 0, 0.0),
+    "bishop wolf s": ("S", "cabin", 500, 1.0, 0, 0, 0.0),
+    "bishop wolf sign the": ("The", "marcellus", 400, 1.0, 0.05, 0, 0.02),  # on the scroll of the same pub's painted board (P114), as are the next two
+    "bishop wolf sign bishop": ("BISHOP &", "marcellus", 400, 0.95, 0.03, -0.15, 0.03),
+    "bishop wolf sign wolf": ("WOLF", "marcellus", 400, 0.95, 0.03, 0, 0.03),
+    "woodcock mumford": ("WOODCOCK & MUMFORD", "cabin", 600, 1.0, 0.13, 0.2, 0.012),  # red letters stood off the pebbledash next door (P114)
+    "t shirts t": ("t'", "kaushan-script", 400, 1.0, 0, 0, 0.01),  # brushed in white on the curved shop's board (P45), as is the next
+    "t shirts shirts": ("shirts", "kaushan-script", 400, 1.0, 0, 0, 0.01),
+    "tamarisk tamarisk": ("Tamarisk", "architects-daughter", 400, 1.0, 0.0, 0, 0.03),  # the gallery's wooden board on the same house (P45), as is the next
+    "tamarisk gallery": ("Gallery", "cabin", 500, 1.05, 0.08, 0, 0.0),
+    "island tshirt": ("ISLAND T-SHIRT", "marcellus", 400, 1.0, 0.03, 0, 0.0),  # white, on the glass of its windows (P113, P45), as is the next
+    "island tshirt company": ("COMPANY", "marcellus", 400, 1.0, 0.2, 0, 0.0),
+    "ios i": ("I", "tinos", 700, 1.0, 0, 0, 0.0),  # thick grey letters stood on the slab over a shop's door, and painted on its board (P1134, P1124), as are the next two
+    "ios o": ("O", "tinos", 700, 1.0, 0, 0, 0.0),
+    "ios s": ("S", "tinos", 700, 1.0, 0, 0, 0.0),
+    "ios board i": ("I", "tinos", 400, 1.0, 0, 0, 0.0),  # the same, thinner, as painted on the board on its side
+    "ios board o": ("O", "tinos", 400, 1.0, 0, 0, 0.0),
+    "ios board s": ("S", "tinos", 400, 1.0, 0, 0, 0.0),
+    "novehicles no": ("NO VEHICLES", "arimo", 400, 1.0, 0.12, 0.25, 0.01),  # gold capitals on the navy plate by the gate of Trinity Cottages (P698), line by line
+    "novehicles or": ("OR CYCLES", "arimo", 400, 1.0, 0.12, 0.25, 0.01),
+    "novehicles allowed": ("ALLOWED", "arimo", 400, 1.0, 0.12, 0, 0.01),
+    "novehicles beyond": ("BEYOND", "arimo", 400, 1.0, 0.12, 0, 0.01),
+    "novehicles point": ("THIS POINT", "arimo", 400, 1.0, 0.12, 0.25, 0.01),
+    "the white house": ("THE WHITE HOUSE", "tinos", 700, 0.95, 0.06, 0.1, 0.01),  # white, on a black board with an arched top, high on a white wall (P1126); too small there to tell its letters, so judged
+    "island hall": ("St Martin's Island Hall", "arimo", 700, 1.0, 0.03, 0.05, 0.01),  # black, the one line that can be read on the big white board of the Island Hall, St Martin's (P1660)
     "way coastal": ("COASTAL", "barlow-condensed", 600, 1.12, 0.1, 0, 0.0),  # black, painted by hand on a white board by the boat sheds at Porthloo (P1699), as is the next
     "way path": ("PATH", "barlow-condensed", 600, 1.0, 0.1, 0, 0.0),
     "art": ("ART", "arimo", 700, 1.0, 0.04, 0, 0.0),  # black on a small white board by Porthloo Studios (P1656)
@@ -63,6 +92,8 @@ SIGNS = {
     "plank cakes": ("CAKES", "special-elite", 400, 1.1, 0.12, 0, 0.03),
     "lighthouse": ("LIGHTHOUSE", "tinos", 400, 1.0, 0.1, 0, 0.01),  # cream on a dark board under the cedar gable (P1257)
     "norrard": ("NORRARD", "tinos", 400, 1.0, 0.08, 0, 0),  # white on a slate beside the porch (P1265)
+    "townshill": ("TOWNSHILL", "tinos", 400, 1.0, 0.1, 0, 0),  # white on the slate by its door (P1313)
+    "hill top": ("HILL TOP", "tinos", 400, 1.0, 0.1, 0, 0),  # cut in the oval board on its gate (P1253)
     "speros": ("Speros", "nothing-you-could-do", 400, 1.0, 0.0, 0, 0.045),  # white brush writing on a blue-grey board over the door (P456)
     "tearaway": ("TEARAWAY", "gelasio", "700-italic", 1.0, 0.05, 0, 0),  # a gig's bow (P456 shows its last letters)
     "deck top": ("Top Deck", "tinos", 700, 1.0, 0.03, 0.05, 0),  # white on a dark blue plate by Quarter Deck's door (P1499), as are the next two
