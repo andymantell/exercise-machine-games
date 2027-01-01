@@ -77,6 +77,14 @@ Made by `node tools/kit/index.mjs` from the source. Do not edit. What each part 
 - `raised(f, look, high = 0.3)`
 - `cantedBay(f, a, { wide, splay, deep, ground, band, top, lid, over, win, rise, look, foot, trim, paint, lead, sill, cornice, plain, depth = 0.13, each })`
 
+## kit-gothic.js
+- `head(a, n = 7, grow = 0)`
+- `pointedHoles(a, steps = 5)`
+- `pointedStones(f, a, { n = 5, wide = 0.38, out = 0.07, deep = 0.16, tones, mortar, seed = 1, jambs = [0.18, 0.4], high = 0.34, foot = a.y0 })`
+- `pointedWindow(f, a, { lights = 2, rows = 4, cols = 1, transom = true, leaded = 0, paint, deep = 0.14, p = 0.07, bar = 0.045, glass = null, seed = HALL })`
+- `roundHoles(c, y, r)`
+- `roundVent(f, { c, y, r, wide = 0.3, stones = 20, boards = 8, paint, tones, mortar, seed = 1, slats = paint })`
+
 ## drywall.js and garden.js
 - `boulderWall(f, line, { looks, side = 1, wide = 0.6, size = 0.42, seed = 1, round = false })`
 - `clippedHedge(points, { high = 1.8, wide = 1.1, tint = [0x46602c, 0x3a5226, 0x56703a, 0x2f4520], under = 0x263518, leaf = 1, back = 1, coat = 1 }, level)`

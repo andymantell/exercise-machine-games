@@ -81,6 +81,8 @@ import { RED_ROOFS } from './redroofs.js';
 import { SEA_GARDEN } from './seagarden.js';
 import { SEA_GARDEN_SLATE } from './seagardenslate.js';
 import { LIFEBOAT_STATION } from './lifeboatstation.js';
+import { SPRINGFIELD } from './springfield.js';
+import { METHODIST_CHURCH } from './methodistchurch.js'; // nor has w72499133
 import { AGNES_LIGHT } from './agneslight.js'; // w347556590 has no row either: landmarks.js draws it
 import { KEEPERS_HOUSE } from './keepershouse.js';
 import { LIGHT_GATE } from './lightgate.js';
@@ -90,6 +92,8 @@ import { DAYMARK } from './daymark.js'; // w391275278, the same
 import { PAR_BEACH } from './parbeach.js';
 import { GRENOFEN } from './grenofen.js';
 import { WEST_FRONT } from './westfront.js';
+import { ROCKY_HILL } from './rockyhill.js';
+import { SUNNYSIDE } from './sunnyside.js';
 
 // A line each, so that two branches adding a place do not clash (.gitattributes).
 export const MADE = {
@@ -156,6 +160,8 @@ export const MADE = {
   ...SEA_GARDEN,
   ...SEA_GARDEN_SLATE,
   ...ST_AGNES_CHURCH,
+  ...METHODIST_CHURCH,
+  ...SPRINGFIELD,
   ...ALL_SAINTS,
   ...AGNES_LIGHT,
   ...KEEPERS_HOUSE,
@@ -168,6 +174,8 @@ export const MADE = {
   ...GATEHOUSE_COTTAGE,
   ...GARRISON_HOUSES,
   ...POLREATH,
+  ...ROCKY_HILL,
+  ...SUNNYSIDE,
   ...ISLAND_BAKERY,
   ...PARADE,
   ...RIVIERA_HOUSE,
