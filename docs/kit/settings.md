@@ -83,6 +83,7 @@ What is fixed to a house: aerials, lamps, name slates, meters, pipes.
 - `nameSlate(f, name, u, o, y, long)`: A name in white capitals on a slate, on a wall's stones, looking out to the sea.
 - `nameplate(f, u0, u1, y0, y1, lines, high, o = 0)`: A slate with a cottage's name on it, each line of it in white letters: [name, foot, how wide].
 - `meterBox(f, u0, u1, y0, y1, stripe)`: A white plastic meter box on a wall; stripe: a grey band across its door in place of a lock.
+- `fairyLights(f, line, seed = 1)`: Small white lamps on a dark wire, hung in shallow loops from one point [u, o, y] of a frame to another.
 - `wire(f, points, look = WHITE, r = 0.007)`: A wire or thin pipe through points [u, o, y].
 - `boomAerial(f, a, b, n, wide, look = IRON)`: A television aerial of the old sort: a boom from one point [u, o, y] to another, `n` rods across it, each `wide` long.
 - `wallAerial(f, u, o, y, l)`: A television aerial lying flat along a wall, l long.
@@ -126,6 +127,9 @@ What stands in a garden or on a terrace: chairs, tables, parasols, barbecues, po
 - `teakTable(f, u, o, l, w, y)`: A long table of teak gone silver, its middle at u, o: l by w.
 - `caneTable(f, u, o, y, turns, r = 0.75)`: A round table of woven cane with curved seats about it. turns: where each seat stands.
 - `teakChair(f, u, o, y, turn, hex = 0xa39a8a)`: A teak garden chair with arms, gone grey.
+- `panelSunshade(f, u, o, y, { lean = 0, seed = 0, r = 1.12, high = 2.32, colours = [0x5b2f86, 0xf0eef2] } = {})`: A big sunshade of eight panels in two colours by turns, with a hanging edge; lean: how far it tips along u, seed: turns it on its pole.
+- `castSeat(f, u0, o0, y, turn, { long: len = 1.5, paint = 0xefeee8 } = {})`: A painted garden seat: three boards to its back, its scrolled ends of cast iron. u, o: the end it starts from, at the back; `long` runs from there.
+- `netChair(f, u, o, y, turn)`: A garden chair of black net stretched on a tube frame, with arms (P1524).
 - `openAirer(f, u, o, y, top)`: A clothes airer that turns on its post, open.
 - `loweredAirer([x, y, z], turn)`: A rotary airer, its arms half let down (P1505 has one by each chalet, blue-green).
 - `castTableSet(f, u, o, y)`: A round table of cast metal with six chairs, and a parasol through it (P1421).
@@ -240,6 +244,7 @@ Roofs: slopes of slates and tiles with their undersides, edges, hips and boards.
 - `gableCopings(g, { mid, half, eave, top, thick = 0.13, back = -0.32, front = 0.05, look = CAPSTONE })`: Coping up a gable that looks along +o or -o of `g`: stones that stand over the slates, a small block at the top, one carved foot each side.
 - `tileSlope(f, { left, right, top: [o0, y0], foot: [o1, y1], kind = 'brown', seed = 1 })`: One slope of rolled tiles. left, right: where its sides are, a share t of the way down from its top to its foot; kind: one of KINDS, or your own { far, tones, wide, gauge }.
 - `lichenSlate(hex, patch, much)`: Slates with the grey-green and orange lichen the sea wind brings, as a cover for `roof`: their colour, the lichen's, how much of it.
+- `lappedTiles(f, P, { out, down, u0: a, u1: b, courses: n, hex = 0xa39d95, edge = 0x45403c })`: A slope of flat concrete tiles, each course lying on the one below and showing its dark edge, lichen along the top (Santamana, P1486). P(u, k, h): the place at u, a share k down the slope, h over it; out, down: which way the slope and its edges face.
 - `twoSlopes(f, { u0, u1, mid, top, front, back, slate, growth, grown, along, wide = 0.27, gauge = 0.19, seed = 1 })`: Two slopes of slates laid one by one, their undersides and ends, and what lies along the ridge.
 - `twoSlopesAcross(f, { o0, o1, mid, top, west, east, slate, growth, grown, gauge, wide = 0.27, tiles, seed = 1, edge = DARK, more = {} })`: The same for a house whose ridge runs along o of its own frame, from o0 (the back) to o1. west, east: [u, y] where each slope ends; edge: what its edges are made of.
 - `vergeStrip(f, ends, o0, o1, under, over, look)`: A board, a strip of lead or a bed of mortar up a gable's two edges: from `under` below the slates to `over` above them, o0 to o1. ends: [[u, y], [mid, top], [u, y]].
@@ -357,6 +362,7 @@ Walls, boulders and fences of gardens and yards, along a line of places.
 - `crag([x, , z], r, top, n, tones = SPLIT)`: A block of granite as it was split: a ball cut by some eight planes, so that it has faces and worn corners. r: half its width; it goes down into the ground below its `top`; n its luck.
 - `boulders(stones, { under = 1.4, pale = false, lowest = 99 } = {})`: Weathered granite boulders [x, z, r, top] on the ground. Each runs down `under` metres below its top, or to `lowest` if that is lower; pale ones lie clean on sand.
 - `pickets(f, line, y, high = 0.95, PALE = GREY, gap = 0.15)`: A fence of pale upright boards on two rails, posts behind.
+- `boardRail(f, line, { low = 0.5, paint = 0x36443a, post = gloss(0x8d9497, 'grey', 150) } = {})`: Two painted boards bolted to galvanised posts, sloping with the ground they follow (Leumeah's ramp, P1502). line: [u, o, foot, head] for each post; low: how far the second board is under the first.
 - `heapedWall(f, line, { tones, side = 1, wide = 0.6, size = 0.36, seed = 1 })`: Boulders heaped into a wall along [u, o, foot, top] points, each its own shape and smooth, the face at `side` of the line and the top; behind them stands the mapped wall.
 - `turfWall(line, wide, seed, turf = true)`: A dry wall of golden field stones with turf growing over its top, along points [x, z, foot, top].
 - `roundBoulder(f, u, o, y, [l, w, h], turn, seed, tone)`: A rounded boulder at u, o, its middle at y: l by w by h, turned by `turn`.
@@ -445,7 +451,7 @@ Walls, boulders and fences of gardens and yards, along a line of places.
 - `back(u = 0, o = 0)`
 
 ## Plants and furniture for `garden` rows (garden.js)
-`flax`, `fern`, `agapanthus`, `tuft`, `bush`, `clipped`, `goldconifer`, `darkconifer`, `creeper`, `gazania`, `iceplant`, `purpleice`, `arctotis`, `mesem`, `beet`, `potato`, `marigold`, `fuchsia`, `roses`, `spindle`, `purplebush`, `russet`, `laurel`, `bankalexanders`, `valerian`, `olearia`, `heathery`, `greenechium`, `pinkdaisies`, `glossleaf`, `tussock`, `rugosa`, `darkpetunias`, `daisies`, `turfdaisies`, `euonymus`, `rosemary`, `featherbush`, `camelliatree`, `bough`, `silverbush`, `sourfig`, `rustcrop`, `silvermat`, `goldmat`, `pelargonium`, `pinkpelargonium`, `daisybush`, `goldheath`, `mirrorbush`, `bluebells`, `agapleaves`, `berries`, `lavender`, `blossom`, `copperleaf`, `hebe`, `plume`, `alyssum`, `straps`, `camellia`, `gladioli`, `montbretia`, `echium`, `alexanders`, `wintertree`, `echiumclump`, `echiumleaves`, `fatsia`, `aeonium`, `greenaeonium`, `hanger`, `capedaisies`, `geranium`, `rosettes`, `aloe`, `shoots`, `palmclump`, `oldpalm`, `treeechium`, `cordyline`
+`flax`, `fern`, `agapanthus`, `tuft`, `bush`, `clipped`, `goldconifer`, `darkconifer`, `creeper`, `gazania`, `iceplant`, `purpleice`, `arctotis`, `mesem`, `beet`, `potato`, `marigold`, `fuchsia`, `roses`, `spindle`, `purplebush`, `russet`, `laurel`, `bankalexanders`, `valerian`, `olearia`, `heathery`, `greenechium`, `pinkdaisies`, `glossleaf`, `tussock`, `rugosa`, `darkpetunias`, `daisies`, `turfdaisies`, `euonymus`, `rosemary`, `featherbush`, `camelliatree`, `bough`, `silverbush`, `sourfig`, `rustcrop`, `silvermat`, `goldmat`, `pelargonium`, `pinkpelargonium`, `daisybush`, `goldheath`, `mirrorbush`, `bluebells`, `agapleaves`, `berries`, `lavender`, `blossom`, `copperleaf`, `hebe`, `plume`, `alyssum`, `straps`, `camellia`, `gladioli`, `montbretia`, `echium`, `alexanders`, `wintertree`, `echiumclump`, `echiumleaves`, `fatsia`, `leaved`, `latehydrangea`, `pinkhydrangea`, `hydrangeaheads`, `bluntleaf`, `pridetree`, `echiumstar`, `yellowflag`, `fennel`, `goldleaf`, `aeonium`, `greenaeonium`, `hanger`, `capedaisies`, `geranium`, `rosettes`, `aloe`, `shoots`, `palmclump`, `oldpalm`, `treeechium`, `cordyline`
 
 - `greenflax`: the plain green kind, old leaves going straw (P1210)
 - `whiteagapanthus`: the white kind (P1494)
@@ -472,15 +478,26 @@ Walls, boulders and fences of gardens and yards, along a line of places.
 - `pinkice`: the brighter kind beside `purpleice`, crimson buds among it (P1374)
 - `goldpetunias`: yellow and violet (P1406)
 - `fewdaisies`: the same with more leaf than flower, magenta ones among them
+- `redcrop`: a stonecrop gone red, as on a planted roof in June (P750)
+- `browncrop`: the same in brown cushions, dry (P750)
 - `redfuchsia`: a hardy fuchsia grown tall: small leaves, red bells hanging (P1559)
 - `maroonleaf`: a shrub with dark red leaves (P1160)
 - `cloud`: leaves and flowers all through a ball `size` across its half, not only on its skin
 - `creamplume`: a cabbage palm's flower head, full out (P1466)
 - `tanplume`: the same going over (P1466)
+- `lushstraps`: agapanthus in leaf, broad and shining, the outer ones arching to the ground (P583, P788)
+- `bronzebush`: a dense small-leaved shrub, dark and brownish (P583)
 - `roundbush`: a dense round shrub kept in shape (P1522)
 - `purpleechium`: the same in flower (P1230)
+- `echiumbloom`: the same in flower, mauve (P583)
+- `echiumseed`: and gone to seed, a rough green-brown (P1003)
 - `blueechium`: pride of Madeira: a shrub of grey leaves, a blue spike on every shoot (P1317)
+- `prideshrub`: a young one without a trunk, its spires only half out
+- `brightleaf`: a tall shrub of small bright leaves, and the gold and green one beside it (P1486)
+- `variegated`: the clipped head of a standard with cream-edged leaves (P1486)
+- `magentamound`: osteospermums in full flower over the edge of a lawn (P1486)
 - `golddaisies`: the same under gold daisies (P1295, P1352)
 - `magentadaisies`: the same in full flower (P1302)
 - `bronzeflax`: P1309
 - `blueflax`: blue-green swords (P1309)
+- `freshaeonium`: a hill of full green rosettes, each of many broad leaves cupped one inside another, lying edge to edge (P1524)

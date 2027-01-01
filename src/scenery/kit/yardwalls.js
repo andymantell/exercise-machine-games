@@ -91,6 +91,14 @@ export function pickets(m, f, line, y, high = 0.95, PALE = GREY, gap = 0.15) {
   }
 }
 
+// Two painted boards bolted to galvanised posts, sloping with the ground they follow (Leumeah's ramp, P1502). line: [u, o, foot, head] for each post; low: how far the second board is under the first.
+export function boardRail(m, f, line, { low = 0.5, paint = 0x36443a, post = gloss(0x8d9497, 'grey', 150) } = {}) {
+  const H = m.level < 1 ? 0.27 : 0.15; // any narrower is not drawn from far off
+  const wood = (g, s) => ({ ...timber(g, paint, 'u', s), color: lin(paint).map((v) => v * (0.92 + 0.16 * chance(s))) });
+  if (m.level >= 1) for (const [u, o, y, z] of line) { m.box(f, u - 0.03, u + 0.03, o - 0.03, o + 0.03, y - 0.3, z + 0.02, post, { back: true }); if (m.level > 2) for (const h of [z - 0.09, z - low - 0.09]) m.box(f, u - 0.07, u + 0.07, o - 0.035, o + 0.045, h - 0.03, h + 0.03, post, { back: true }); }
+  for (let i = 1; i < line.length; i++) { const [a, p, , z] = line[i - 1], [b, q, , w] = line[i], A = f.at(a, p, 0), C = f.at(b, q, 0), l = Math.hypot(b - a, q - p), g = new Frame(A[0], A[2], C[0] - A[0], C[2] - A[2]), e = 0.07; for (const d of [0, low]) { const P = (u, o, h) => [u, o, z + ((w - z) * u) / l - d + h], look = wood(g, i + d * 9 + a); for (const [o, s] of [[0.075, 1], [0.033, -1]]) m.flat(g, [P(-e, o, -H), P(l + e, o, -H), P(l + e, o, 0), P(-e, o, 0)], [0, s, 0], look); m.flat(g, [P(-e, 0.033, 0), P(l + e, 0.033, 0), P(l + e, 0.075, 0), P(-e, 0.075, 0)], [0, 0, 1], look); if (m.level > 1) { m.flat(g, [P(-e, 0.033, -H), P(l + e, 0.033, -H), P(l + e, 0.075, -H), P(-e, 0.075, -H)], [0, 0, -1], look); for (const [u, s] of [[-e, -1], [l + e, 1]]) m.flat(g, [P(u, 0.033, -H), P(u, 0.075, -H), P(u, 0.075, 0), P(u, 0.033, 0)], [s, 0, 0], look); } } }
+}
+
 // Boulders heaped into a wall along [u, o, foot, top] points, each its own shape and smooth, the face at `side` of the line and the top; behind them stands the mapped wall.
 export function heapedWall(m, f, line, { tones, side = 1, wide = 0.6, size = 0.36, seed = 1 }) {
   if (m.level < 2) return; const big = m.level > 2 ? 1 : 1.35;

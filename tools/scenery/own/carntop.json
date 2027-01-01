@@ -1,0 +1,4 @@
+{ "from": "Carntop, St Mary's (P1482)",
+  "frames": { "C": [829.2, -375.4, 0.65294, 0.75741] },
+  "hedgesGone": [{ "line": [[820.5, -368], [823.5, -362], [826.5, -356]], "within": 0.8 }],
+  "feet": [{ "floor": 24.5, "ring": [["C", -0.5, 12.3], ["C", 13.4, 15.0], ["C", 13.4, 15.9], ["C", -0.5, 13.2]], "for": "the road's edge before the garden's bank" }] }
