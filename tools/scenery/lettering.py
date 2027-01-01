@@ -42,6 +42,8 @@ SIGNS = {
     "inn we also serve an": ("WE ALSO SERVE AN", "patrick-hand-sc", 400, 1, 0.03, 0.05, 0),
     "inn amazing sunday": ("AMAZING SUNDAY", "patrick-hand-sc", 400, 1, 0.03, 0.05, 0),
     "inn roast": ("ROAST", "patrick-hand-sc", 400, 1, 0.03, 0.05, 0),
+    "the new inn": ("THE NEW INN", "goudy-bookletter-1911", 400, 1.0, 0.06, 0.18, 0.01),  # white on the blue board; the curls on its first and last letters are drawn in newinn.js (P1212, P706)
+    "high barn": ("HIGH BARN", "domine", 700, 0.95, 0.06, 0.1, 0),  # a small slate by the door (P555)
     "moonrock": ("MOONROCK", "cabin", 400, 1.0, 0.14, 0, 0),  # cut in a grey board at Moonrock, Bryher (P564), as are the next seven
     "island fish i": ("I", "cinzel", 400, 1.0, 0, 0, 0),
     "island fish sland": ("SLAND", "cinzel", 400, 1.0, 0.05, 0, 0),

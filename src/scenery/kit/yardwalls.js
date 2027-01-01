@@ -3,11 +3,10 @@ import { leafy } from '../../app/air.js';
 import { boulderWall } from '../drywall.js';
 import { fitted, noise, oldwall, sheet } from '../hewn.js';
 import { ashlar, block, boulder, chance, timber } from '../kit.js';
-import { oval } from '../thicket.js';
+import { oval, sward } from '../thicket.js';
 import { Frame, lin, LOOK } from '../parts.js';
 import { granite, oldBoards, POINTING as JOINTS } from '../recipes.js';
 import { LAYER } from '../textures.js';
-import { sward } from '../thicket.js';
 import { between, gloss, of, outward as side, stretch, tint, xz } from './basics.js';
 import { uprightBoards as boards, GREY_LOOSE, GREY_RUBBLE, OLD_RUBBLE, post } from './walls.js';
 
@@ -292,6 +291,21 @@ export function castPanels(m, f, { u0, u1, o = 0, top, foot = 0.4, joints = [], 
     for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) { const U = [a + ((b - a) * c) / cols, a + ((b - a) * (c + 1)) / cols], Y = (u, k) => lo(u) + ((hi(u) - lo(u)) * k) / rows, pts = [[U[0], r], [U[1], r], [U[1], r + 1], [U[0], r + 1]].map(([u, k]) => [u, o + out, Y(u, k)]), key = new Map(pts.map((p) => [f.at(...p).join(), paint(p[0], p[2])])); m.flat(f, pts, [0, 1, 0], { layer: LAYER.concrete, color: (p) => key.get(p.join()) ?? base }); }
     const edge = { layer: LAYER.concrete, color: base.map((v) => v * 0.55) }; for (const [u, k] of [[a, -1], [b, 1]]) m.flat(f, [[u, o, lo(u)], [u, o + out, lo(u)], [u, o + out, hi(u)], [u, o, hi(u)]], [k, 0, 0], edge); m.flat(f, [[a, o, lo(a)], [b, o, lo(b)], [b, o + out, lo(b)], [a, o + out, lo(a)]], [0, 0, -1], edge); m.flat(f, [[a, o, hi(a)], [b, o, hi(b)], [b, o + out, hi(b)], [a, o + out, hi(a)]], [0, 0, 1], { layer: LAYER.concrete, color: base });
   }
+}
+
+const STANDING = [0x7d7467, 0x6f675c, 0x877d70, 0x766a5a, 0x66615a].map((h) => of('concrete', h));
+// A rough stone set on end, `high` above the ground at y and `wide` at its foot.
+export function standingStone(m, f, u, o, y, high, wide, seed, tones = STANDING) { const [x, , z] = f.at(u, o, 0), n = m.level > 2 ? 11 : 6, k = m.level > 2 ? 7 : 3, look = tones[seed % tones.length], P = (i, j) => { const a = (i * 6.2832) / n, t = j / k, r = (wide / 2) * (1 - 0.35 * t ** 3) * (0.85 + 0.3 * chance(seed + (i % n) * 3.3 + Math.floor(j / 2) * 7)) * (j === k ? 0.45 : 1); return [x + Math.cos(a) * r * 1.15, y - 0.1 + (high + 0.1) * t, z + Math.sin(a) * r * 0.75]; }; if (m.level < 1) { m.box(f, u - wide / 2, u + wide / 2, o - wide / 3, o + wide / 3, y, y + high, look, { back: true }); return; }
+  for (let j = 0; j < k; j++) for (let i = 0; i < n; i++) m.mesh.poly([P(i + 1, j), P(i, j), P(i, j + 1), P(i + 1, j + 1)], { ...look, color: look.color.map((v) => v * (0.88 + 0.24 * chance(seed + i * 5 + j * 11))) }); m.mesh.poly(Array.from({ length: n }, (_, i) => P(n - i, k)), look); }
+
+// A field gate of weathered boards between u0 and u1, hung at u0: level rails, an upright at each end and in the middle, a long brace up to the middle one; a stout post at either side (posts: [left, right], false leaves one out), rope round the head of the one it shuts on. mid: where its middle upright stands; stout: half the posts' width.
+export function barGate(m, f, u0, u1, o, y, { high = 1.1, mid = (u0 + u1) / 2, rails = 5, hexes = [0x8f877a, 0x81786b, 0x9b9385, 0x756c60], posts = [true, true], stout = 0.085, rope = true } = {}) {
+  if (m.level < 1) return; const near = m.level > 2, wood = (i, way) => timber(f, hexes[i % hexes.length], way, i * 1.7), bar = (a, b, p, q, lo, hi, i, way) => (near ? block(m, f, a, b, p, q, lo, hi, wood(i, way), { c: 0.008, back: true }) : m.box(f, a, b, p, q, lo, hi, { layer: LAYER.boards, color: lin(hexes[i % hexes.length]) }, { under: true, back: true }));
+  for (let i = 0; i < rails; i++) { const t = rails > 1 ? i / (rails - 1) : 1, w = i === rails - 1 ? 0.11 : 0.085, h = y + 0.16 + (high - 0.16 - w) * t ** 0.85; bar(u0, u1, o - 0.018, o + 0.018, h, h + w, i, 'u'); }
+  if (m.level < 2) return; for (const [i, u] of [u0 + 0.05, mid, u1 - 0.05].entries()) bar(u - 0.05, u + 0.05, o + 0.018, o + 0.05, y + 0.1, y + high + (i === 1 ? 0.07 : 0.03), i + 2, 'y');
+  const B = [[Math.max(u0 + 0.1, mid - high * 1.35), y + 0.2], [mid - 0.03, y + high - 0.03]], l = Math.hypot(B[1][0] - B[0][0], B[1][1] - B[0][1]), dx = (-(B[1][1] - B[0][1]) / l) * 0.045, dy = ((B[1][0] - B[0][0]) / l) * 0.045; for (const [k, s] of [[o + 0.046, 1], [o - 0.02, -1]]) m.flat(f, [[B[0][0] - dx, k, B[0][1] - dy], [B[1][0] - dx, k, B[1][1] - dy], [B[1][0] + dx, k, B[1][1] + dy], [B[0][0] + dx, k, B[0][1] + dy]], [0, s, 0], wood(3, 'u'));
+  for (const [i, u] of [u0 - 0.13, u1 + 0.13].entries()) if (posts[i]) bar(u - stout, u + stout, o - 0.08, o + 0.08, y - 0.5, y + high + 0.1 + 0.07 * i, i + 1, 'y');
+  if (near && rope) { const R = { layer: LAYER.render, color: lin(0xcfcac0) }, a = (k) => f.at(u1 + 0.02 + 0.03 * Math.sin(k * 2.1), o + 0.09, y + high - k * 0.11); for (let k = 0; k < 7; k++) m.mesh.bar(a(k), a(k + 1), 0.016, R, 5); m.mesh.bar(f.at(u1 - 0.1, o + 0.07, y + high - 0.06), f.at(u1 + 0.22, o + 0.1, y + high - 0.1), 0.014, R, 5); }
 }
 
 // A mortared wall with a thick bed of cement trowelled over its top, pale and lumpy, here and there cracked back to the stone (Moonrock, P564). line: [u, o] places, both faces built; top: the height of the cement, or one for each place.
