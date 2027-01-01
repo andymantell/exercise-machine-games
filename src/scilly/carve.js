@@ -27,6 +27,7 @@ export function carver(quays, heightAt) {
         if (e < d) { d = e; away = [ex / (e || 1), ez / (e || 1)]; }
       }
       if (d > REACH && !inside) continue;
+      if (n?.beside && inside && floor !== undefined) n.sunk = Math.min(n.sunk ?? floor, floor); // land sunk on purpose under a quay stays sunk
       if (n && n.d <= (inside ? 0 : d)) continue;
       n = { d: inside ? 0 : d, wall: floor === undefined ? d : Infinity, away, floor };
       if (inside && floor === undefined) { n.beside = [x - away[0] * (d + 4), z - away[1] * (d + 4)]; n.deck = (q.deck ??= deckOf(ring, q.inner))(x, z); } // the nearest open ground, past the wall
@@ -43,7 +44,7 @@ export function carver(quays, heightAt) {
     }
     if (n.beside) { // under the deck; where the ground beside is higher than the deck, as far under as that is over, so that it meets the edge
       const under = n.deck - UNDER, g = heightAt(...n.beside);
-      return Math.min(y, g <= under ? g : Math.max(under - (g - under), -3));
+      return Math.min(y, n.sunk ?? y, g <= under ? g : Math.max(under - (g - under), -3));
     }
     return n.d < (cell > 4 ? 7 : 3.9) ? Math.min(y, heightAt(x + n.away[0] * 4, z + n.away[1] * 4)) : y; // the survey's smear at the wall's foot
   };

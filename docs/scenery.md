@@ -69,6 +69,7 @@ St Mary's Quay are placed **by eye**; its lamps stand where P1694 has them, its 
 sunk, by `carver`; the heights that boats meet are not changed.
 St Mary's Quay has its sea wall made by hand (`src/scenery/made/quayseawall.js`), from the head of 2015 to The Mermaid's gate: cross-sections measured on the laser survey and set
 against P1118, P184, P108 and P1138. quays.js leaves those edges out (`drawn` in quays.json). How the wall goes on under water, the back of the steps at the head and each stone's place are **judged**. The setts on the road and the old quay (`quaypaving.js`) have their size and lie from P184 and P108, their places **by eye**. The lifeboat lies on her mooring off it: [lifeboat.md](lifeboat.md).
+Its concrete wears a painted skin, `public/scenery/quay-sea-wall.webp` (4096 x 642), made by `python3 tools/scenery/quay_sea_wall.py` from the wall's own pieces: joints, black runs, lime, gold lichen on the ledge, weed, barnacles and the dark band over high water. Run it again after changing the wall's shape or its `cast` and `wet` bands. Where each run and blotch lies is by rule; how strong they are on each part is off P1118, P1190 and P403.
 
 Lower Town Quay is made from photographs of its deck and its sides: pale concrete, grooved crosswise with a crease part way out
 (`ribs` in quays.json), mooring rings in rusty pockets along the west edge and a post with black cones at the end. How far apart the

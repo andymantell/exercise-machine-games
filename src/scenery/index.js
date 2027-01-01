@@ -22,6 +22,7 @@ import { sceneryMaterial } from './material.js';
 import { createLifeboat } from './lifeboat.js';
 import { Mesh } from './mesh.js';
 import { createPlants } from './plants.js';
+import { seaWallCoat } from './made/quayseawall.js';
 import { quaysOf, skin } from './quays.js';
 import { carver } from '../scilly/carve.js';
 import { FEET } from './made/feet.js';
@@ -56,12 +57,14 @@ export async function createScenery(ctx, geography) {
   for (const g of [plants.group, rocks.group]) g.traverse((o) => { if (o.isMesh) o.castShadow = o.receiveShadow = true; });
   plants.close.traverse((o) => { o.castShadow = false; });
   const stones = geography.setStones && await createStones(ctx); if (stones) { stones.loose = rocks.loose; geography.setStones(stones); group.add(stones.group); }
-  for (const q of quaysOf(quayFile, ctx.year ?? 9999)) {
-    const s = skin(q); if (!s) continue;
+  // walls with stains too fine for a colour at each corner wear a painted coat; `grain`: how far its lights and darks stand out of it
+  const coat = async (s, picture, name, grain = 0) => {
     const g = new THREE.BufferGeometry(); for (const [k, v] of Object.entries(s)) g.setAttribute(k, new THREE.Float32BufferAttribute(v, k === 'uv' ? 2 : 3));
-    const map = await new THREE.TextureLoader().loadAsync(new URL('scenery/quay-wall.webp', new URL(import.meta.env?.BASE_URL ?? '/', location.href)).href); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 8;
-    const wall = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ map, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 })); wall.receiveShadow = true; wall.name = 'quay wall'; group.add(wall);
-  }
+    const map = await new THREE.TextureLoader().loadAsync(new URL(`scenery/${picture}`, new URL(import.meta.env?.BASE_URL ?? '/', location.href)).href); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 8;
+    const wall = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ map, ...(grain ? { bumpMap: map, bumpScale: grain } : {}), polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 })); wall.receiveShadow = true; wall.name = name; group.add(wall); return wall;
+  };
+  for (const q of quaysOf(quayFile, ctx.year ?? 9999)) { const s = skin(q); if (s) await coat(s, 'quay-wall.webp', 'quay wall'); }
+  const seaWalls = await Promise.all([false, true].map((since) => coat(seaWallCoat(since), 'quay-sea-wall.webp', "St Mary's Quay, sea wall", 1.5))), shown = () => seaWalls.forEach((w, i) => { w.visible = ((ctx.year ?? 9999) >= 2015) === !!i; }); shown();
   geography.setMaterial?.(ground);
   geography.setCarve?.(carver([...quayFile.quays, ...FEET], geography.heightAt));
   if (ahead) geography.settle?.(ahead.position, ahead.fov);
@@ -99,7 +102,7 @@ export async function createScenery(ctx, geography) {
     lifeboat.update(camera, sea, time, ctx.year); kayakers.update(camera, dt, sea, time);
     for (const m of dry) m.position.y = (ctx.env.uniforms.uTide?.value ?? 0) + 0.45;
     plants.update(camera); rocks.update(camera, stones); stones?.update(camera);
-    built.begin(ctx.year); built.update(camera); // the photo map changes the year
+    built.begin(ctx.year); built.update(camera); shown(); // the photo map changes the year
     grass?.update(camera); bracken?.update(camera); close.update(camera, sea?.conditions?.date);
     ctx.env.shade.update(ctx.renderer, camera, [group, geography.group], ctx.query.has('shot'));
   } };
