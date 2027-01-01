@@ -597,3 +597,9 @@ export function rollerAwning(m, f, { from, to, y, o = 0, out, drop = 0.24, strip
   }
   if (near) for (const arm of arms) for (let i = 1; i < arm.length; i++) m.mesh.bar(f.at(...arm[i - 1]), f.at(...arm[i]), 0.02, look, 6);
 }
+
+// A round white lamp against a wall, a shallow drum with its glass bowed out a little (the Community Centre on Bryher, P1575). r: half its width.
+export function drumLamp(m, f, u, o, y, { r = 0.16, deep = 0.09, look = gloss(0xe9e9e4), glass = gloss(0xf4f2e8) } = {}) {
+  if (m.level < 2) return; const n = m.level > 2 ? 24 : 10, at = (q, i, d) => [u + q * Math.cos((i / n) * 6.2832), o + d, y + q * Math.sin((i / n) * 6.2832)];
+  for (let i = 0; i < n; i++) { const t = ((i + 0.5) / n) * 6.2832, c = Math.cos(t), s = Math.sin(t); m.flat(f, [at(r, i, 0), at(r, i + 1, 0), at(r, i + 1, deep * 0.6), at(r, i, deep * 0.6)], [c, 0, s], look); m.flat(f, [at(r, i, deep * 0.6), at(r, i + 1, deep * 0.6), at(r * 0.88, i + 1, deep * 0.7), at(r * 0.88, i, deep * 0.7)], [c * 0.3, 1, s * 0.3], look); m.flat(f, [at(r * 0.88, i, deep * 0.7), at(r * 0.88, i + 1, deep * 0.7), [u, o + deep, y]], [c * 0.2, 1, s * 0.2], glass); }
+}

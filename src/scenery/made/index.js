@@ -62,6 +62,9 @@ import { SANTAMANA } from './santamana.js';
 import { LOWER_GANILLY } from './lowerganilly.js';
 import { SOLEIL_DOR } from './soleildor.js';
 import { MOONROCK } from './moonrock.js';
+import { BRYHER_COMMUNITY } from './bryhercommunity.js';
+import { BRYHER_HILLSIDE } from './bryherhillside.js';
+import { BRYHER_VERONICA } from './bryherveronica.js';
 import { BRYHER_POST } from './bryherpost.js';
 import { VINE_CAFE } from './vinecafe.js';
 import { VINE_LANE } from './vinelane.js';
@@ -419,6 +422,9 @@ export const MADE = {
   ...BARNS,
   ...LOWER_GANILLY,
   ...MOONROCK,
+  ...BRYHER_COMMUNITY,
+  ...BRYHER_HILLSIDE,
+  ...BRYHER_VERONICA,
   ...BRYHER_POST,
   ...VINE_CAFE,
   ...VINE_LANE,

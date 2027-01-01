@@ -461,3 +461,12 @@ export function palmMops(m, heads, leaves = 60) {
     m.mesh.blade([[x, y, z], [mid[0] - s * v, mid[1], mid[2] + c * v], [x + c * flat * R, h - R * 0.12, z + s * flat * R], [mid[0] + s * v, mid[1], mid[2] - c * v]], [c * 0.5, 0.8, s * 0.5], MOP[(i + k) % 4], [0.55, 0.9, 1.05, 0.9]);
   } });
 }
+
+const CLAW = [0x6e2a22, 0x7c3a2c, 0x54241f].map((c) => of('render', c)), SPIRE = of('boards', 0x4a2a22);
+// The flower stalks of New Zealand flax: dark stems that lean out of the clump and bear, along their upper half, short side shoots of dark red claws (P1661). stems: [how far it leans along u, along o, how high], each from u, o at height y.
+export function flaxSpires(m, f, u, o, y, stems, seed = 1) {
+  if (m.level < 2) return; const near = m.level > 2;
+  stems.forEach(([du, dO, high], i) => { const at = (t) => [u + du * (0.06 + 0.94 * t ** 1.5), o + dO * (0.06 + 0.94 * t ** 1.5), y + high * t], n = near ? 8 : 3; for (let k = 0; k < n; k++) m.mesh.bar(f.at(...at(k / n)), f.at(...at((k + 1) / n)), 0.017 - 0.009 * (k / n), SPIRE, near ? 5 : 3);
+    for (let k = 0, N = near ? 11 : 5; k < N; k++) { const t = 0.48 + (0.52 * k) / (N - 1), p = at(t), side = k % 2 ? 1 : -1, l = 0.24 * (1.25 - t) + 0.06, q = [p[0] + side * l, p[1] + 0.1 * (chance(seed + i * 7 + k) - 0.5), p[2] + l * 0.45]; m.mesh.bar(f.at(...p), f.at(...q), 0.006, SPIRE, 3);
+      for (let j = 0, J = near ? 4 : 1; j < J; j++) { const r = 0.45 + (0.55 * (j + 1)) / J, b = p.map((v, a) => v + (q[a] - v) * r), c = [b[0] + side * 0.025, b[1] + 0.05 * (chance(seed + k * 3 + j) - 0.5), b[2] + 0.085]; m.mesh.bar(f.at(...b), f.at(...c), near ? 0.008 : 0.03, CLAW[(i + k + j) % 3], near ? 4 : 3); } } });
+}
