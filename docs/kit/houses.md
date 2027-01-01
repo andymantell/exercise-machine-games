@@ -32,6 +32,8 @@ Look here for the nearest thing to what your photograph shows, and open only tha
 - `claremont.js` (rough granite under new boards)
 - `buzzastreet.js` (three cottages from one table under one old roof, doors sunk 0.33 m in a wall with a black foot that turns into the doorway, rippled glass in a door, a sloping hood, a pavement that follows the street; P1409)
 - `porthcressarow.js` (two long white houses, `porch`: a glazed porch under a little slated gable, its front hung with slates or glazed; a palm with limbs, a boulder wall with its own core behind, a box hedge; P1186, P466)
+- `porthcressaglass.js` (the glass-fronted house on the promenade): zinc with standing seams (`seamedZinc`), a bay of level boards between two storeys of glass, a door with a porthole (`portholeDoor`), an orange daymark on a post; P466, P1151
+- `porthcressaflats.js` (three storeys of flats over garages round a corner, a double bungalow, a long white house): a whole hipped roof of rolled tiles in one call (`hippedTiles`), `solarPanels`, hung slate panels let into render (`clad`), long windows with a white panel under them (`panelLight`), `brickWalk`, `openTopGate`, and the promenade's `windShelter`; P1071, P1152, P22
 - `claremontrow.js` (Claremont's four neighbours from one table, `HOUSES`: render and granite by turns under one long roof, two dormers with slates hung on their cheeks, stone in the sides of the openings, pots along the foot)
 - `samphire.js` (a square rendered house under brown rolled tiles, a hood on long brackets over a blue door)
 - `monaveen.js` (a white cottage with a coping between it and the next roof, a slated lean-to porch, a gabled greenhouse, a lane wall in stretches with two gates and a boulder on each pier; a thin cabbage palm by hand)
