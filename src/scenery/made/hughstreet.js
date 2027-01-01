@@ -6,6 +6,7 @@ import { plant } from '../garden.js';
 import { ashlar } from '../kit.js';
 import { LAYER } from '../textures.js';
 import gardens from './gardens.gen.js';
+import { lastHouse } from './mumfords.js';
 import { put } from './westfront.js';
 import { between as side, paint } from '../kit/basics.js';
 import { downpipe as drain, hangingBasket as basket, hangingSign as hung, windowTrough as trough } from '../kit/fittings.js';
@@ -158,6 +159,9 @@ export const HUGH_STREET = {
     add(m) { hotel(m); inn(m); street(m); },
   },
   233006491: { edit: (b) => ({ ...b, open: 0 }), add: kavorna },
-  992434183: { add: office },
+  992434183: { // its flat-roofed part is the last house of the granite terrace, made in mumfords.js
+    edit: (b) => ({ ...b, outline: b.outline.filter((p, i) => i !== 8 && i !== 9), faces: '2101312021', blocks: b.blocks.slice(0, 2) }),
+    add(m) { office(m); lastHouse(m.mesh, m.level); },
+  },
   232709144: { edit: (b) => ({ ...b, stacks: [] }), add: stacks },
 };

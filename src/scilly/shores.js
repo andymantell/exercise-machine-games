@@ -9,6 +9,8 @@
 // Then the edge of the green below St Agnes lighthouse, where the survey takes shrubs for boulders (P1086, P252), and the patios and bank of Just Home and Porth over Old Grimsby's beach, Tresco, which it has for rock (P1279, P1345).
 // The last is the quay road before Cobblers at New Grimsby, Tresco, where the survey took something parked for a boulder (P167).
 // After those, the grown bank over the beach before Norrard, Old Grimsby, Tresco (P1265, P1356).
+// Last, at the south end of Old Grimsby's houses, the drive to Abalone, the slope below Oyster and Lobster and the bank of flowers before Nautilus, which it has for rock (P1215, P1271, P1340).
+// And the grown bank of earth over Green Bay's beach below the Town, Bryher, which it has for great boulders (P146, P624).
 // The bank south of it: P860 from the path along it, P69 and P70 from the air, which give the places. Shapes are by eye, and so is what trees hide of the rocks today.
 // And the slip at Old Town, St Mary's, and the green above it, where the survey took the slab and the boats laid up for boulders (P240, P1115, P536).
 export default [{
@@ -67,6 +69,12 @@ export default [{
   "stones": [], "lines": [], "mat": [], "strewn": []
 }, {
   "clear": [[1353.9, -179.4], [1378.2, -187.3], [1386, -187], [1388.5, -178], [1391, -170], [1391, -163], [1379.5, -163], [1378, -172], [1377, -179.5], [1355.8, -172.7]],
+  "stones": [], "lines": [], "mat": [], "strewn": []
+}, {
+  "clear": [[-674.1, -5934.0], [-670.8, -5937.2], [-668.1, -5942.0], [-671.6, -5947.6], [-678.4, -5944.1], [-677.1, -5941.2], [-685.5, -5934.3], [-688.2, -5933.4], [-692.7, -5938.1], [-694.2, -5937.1], [-688.8, -5929.5], [-688.8, -5927.2], [-691.2, -5925.9], [-695.3, -5924.6], [-699.4, -5922.4], [-711.8, -5920.9], [-716.9, -5918.5], [-721.8, -5913.2], [-718.8, -5909.1], [-696.6, -5918.6], [-687.7, -5905.8], [-684.0, -5908.3], [-674.6, -5894.8], [-667.1, -5900.0], [-678.1, -5919.2], [-675.9, -5923.0], [-678.5, -5926.2], [-677.5, -5929.5]],
+  "stones": [], "lines": [], "mat": [], "strewn": []
+}, {
+  "clear": [[-1943.5, -5028.9], [-1942.0, -5032.4], [-1940.0, -5036.5], [-1938.0, -5041.0], [-1935.6, -5045.2], [-1933.2, -5049.7], [-1930.1, -5053.7], [-1927.6, -5058.1], [-1923.6, -5061.6], [-1921.5, -5067.2], [-1918.7, -5071.0], [-1915.8, -5075.6], [-1913.1, -5080.3], [-1918.1, -5084.2], [-1919.7, -5080.6], [-1922.2, -5076.2], [-1926.6, -5072.5], [-1930.1, -5068.4], [-1932.7, -5063.4], [-1936.4, -5059.8], [-1939.6, -5055.4], [-1942.7, -5051.0], [-1946.4, -5047.2], [-1948.7, -5042.4], [-1950.7, -5037.6], [-1951.7, -5034.1]],
   "stones": [], "lines": [], "mat": [], "strewn": []
 }, {
   "clear": [[1604, -164], [1614, -161], [1624, -155], [1645, -152.5], [1662, -150.5], [1662, -141.5], [1640, -141.5], [1614, -144.5], [1604, -152]],
