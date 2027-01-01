@@ -12,6 +12,7 @@ import { between, gloss, of, outward as side, stretch, tint, xz, lineAt } from '
 import { uprightBoards as boards, GREY_LOOSE, GREY_RUBBLE, OLD_RUBBLE, post, laidWall } from './walls.js';
 import { lettering } from './lettering.js';
 import { wornPaving } from './ground.js';
+import { kerbRailings } from './metal.js';
 
 const CUT = [0x918c80, 0x868175, 0x9a9588, 0x8a8578].map((c) => of('concrete', c));
 // A mortared wall along [u, o] points, a row of rough stones laid along its top. foot, top: [height, height] at its ends; capLong: the shortest and longest of the top stones, which stand out by `lip`.
@@ -838,6 +839,20 @@ export function cobbledBank(m, f, line, { side = 1, seed = 1, tones = COBBLES, c
     const room = (u) => top(u) - crown - foot(u), rows = Math.max(0, Math.round((room(L / 2) - tall * 0.7) / course)); for (let r = rows - 1; r >= 0; r--) row((u) => top(u) - crown - (rows - r) * ((room(u) - tall * 0.9) / rows), (u) => (room(u) - tall * 0.9) / rows, [course * 0.75, course * 1.45], 0.3, s0 + 7 + r * 11, 0.5);
     row((u) => top(u) - crown, crown, [crown * 0.45, crown * 0.75], 0.32, s0 + 3, 0.55);
   }
+}
+
+// Fence boards gone grey, for `panelFence` (the garden walls by the Park, Hugh Town, P1140).
+export const GREY_PANELS = [0x8d908c, 0x858884, 0x979a95, 0x7c7f7b];
+// A low garden wall along a street under a worn coping of stones (Shearwater House, P1389; P1140): granite in courses where `tones` are given, else cement. a, b: along it; o: [its back, its face]; top, foot: heights; iron: the look of railings on it up to `rail`, or nothing.
+export function copedBank(m, f, a, b, { top, foot, o: [o0, o1] = [3.1, 3.36], tones, iron, rail = top + 0.55 }) {
+  const near = m.level > 2, look = of('concrete', 0x7f786b), body = { u0: a, u1: b, o: o1, y0: foot - 0.5, top: [[a, top - 0.08], [b, top - 0.08]] }; if (tones && near) granite(m, f, body, 'coursed', { tones, high: [0.18, 0.26], seed: 3 }); else m.wall(f, { ...body, look: tones ? of('coursed', 0x8f8474) : look }); m.flat(f, [[a, o0, foot - 0.4], [b, o0, foot - 0.4], [b, o0, top - 0.05], [a, o0, top - 0.05]], [0, -1, 0], look); for (const [u, s] of [[a, -1], [b, 1]]) m.flat(f, [[u, o0, foot - 0.5], [u, o1, foot - 0.5], [u, o1, top - 0.05], [u, o0, top - 0.05]], [s, 0, 0], look);
+  const n = near ? Math.max(1, Math.round((b - a) / 1.1)) : 1; for (let i = 0; i < n; i++) { const p = a + ((b - a) * i) / n, q = a + ((b - a) * (i + 1)) / n, t = 0.94 + 0.12 * chance(i * 3.3 + a), c = of('concrete', 0x8f897c); c.color = c.color.map((v) => v * t); if (near) block(m, f, p + 0.003, q - 0.003, o0 - 0.03, o1 + 0.04, top - 0.085, top + 0.004 * chance(i), c, { c: 0.018, back: true }); else m.box(f, p, q, o0 - 0.03, o1 + 0.04, top - 0.085, top, c, { back: true, under: true }); }
+  if (iron) kerbRailings(m, f, a + 0.05, b - 0.05, o1 - 0.11, top, rail, iron);
+}
+// A light iron gate (Shearwater House and its neighbours, P1389): upright bars with points over three rails, or a bowed top if `arch`. a, b: its sides; o: where it hangs; y0, y1: its foot and top rail.
+export function ironGate(m, f, a, b, { o = 3.25, y0, y1, look, arch = false }) {
+  if (m.level < 2) return; const near = m.level > 2, bar = (p, q, r = 0.009) => m.mesh.bar(f.at(p[0], o, p[1]), f.at(q[0], o, q[1]), r, look, near ? 6 : 3), c = (a + b) / 2, top = (u) => y1 + (arch ? 0.14 * (1 - ((u - c) / ((b - a) / 2)) ** 2) : 0), n = near ? 8 : 5;
+  for (const y of [y0 + 0.05, y0 + 0.32, ...(arch ? [y1 - 0.02] : [y1])]) m.box(f, a, b, o - 0.012, o + 0.012, y - 0.013, y + 0.013, look, { under: true, back: true }); for (let i = 0; i <= n; i++) { const u = a + ((b - a) * i) / n; bar([u, y0], [u, top(u) + (arch ? 0 : 0.1)], i % n ? 0.009 : 0.016); if (arch && i) bar([a + ((b - a) * (i - 1)) / n, top(a + ((b - a) * (i - 1)) / n)], [u, top(u)], 0.012); }
 }
 
 const PIER_STONES = [0x8f8880, 0x807a72, 0x9c948a, 0x77706a, 0x988473, 0x8a847c].map(lin);
