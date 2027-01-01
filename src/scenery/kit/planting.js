@@ -4,9 +4,9 @@ import { clippedHedge, plant } from '../garden.js';
 import { chance } from '../kit.js';
 import { Frame, lin } from '../parts.js';
 import { LAYER } from '../textures.js';
-import { of, xz, inside } from './basics.js';
-import { oval, frond } from '../thicket.js';
+import { inside, of, xz } from './basics.js';
 import { noise } from '../hewn.js';
+import { oval, frond } from '../thicket.js';
 
 // The plants of a place by its name in tools/scenery/own/: all of them close to, and from further off only those a metre or more across.
 export const grow = (m, name) => { const rows = own.gardens[name] ?? []; if (m.level > 0) plant(m.mesh, m.level > 1 ? rows : rows.filter((r) => r[4] >= (m.level < 1 ? 0.97 : 0.9) || r[0] === 'olearhead'), m.level); };
@@ -619,5 +619,27 @@ export function trailingBloom(m, f, { from, to, top, foot, o, out, deep = 0.16, 
     const c = (k) => chance(i * 3.37 + k * 7.9 + seed * 2), u = from + 0.03 + (to - from - 0.06) * c(1), v = c(2) * 0.97, drift = 0.5 + 0.5 * Math.sin(u * 6.3 + seed * 2 + 2 * Math.sin(v * 5)) * Math.cos(v * 5.5 + u * 2.3 + seed); if (c(3) > bloom * (0.25 + 1.5 * drift ** 1.5)) continue;
     const g = at(u, v), n = unit(normal(u, v).map((x, k) => x + (c(4 + k) - 0.5) * 0.7 + (k === 2 ? 0.25 : 0))), s = unit([n[1], -n[0], 0.001]), t = [n[1] * s[2] - n[2] * s[1], n[2] * s[0] - n[0] * s[2], n[0] * s[1] - n[1] * s[0]], r = big * (0.75 + 0.5 * c(8)), w0 = c(9) * 6.28, e = (w, q, up) => f.at(...[0, 1, 2].map((k) => g[k] + (s[k] * Math.cos(w) + t[k] * Math.sin(w)) * q + n[k] * up)), look = flowers[Math.floor(c(10) * flowers.length)], W = turn(n), P = 12;
     m.mesh.blade(Array.from({ length: P }, (_, j) => e(w0 + (j / P) * 6.2832, j % 2 ? r * 0.7 : r, 0.03)), W, look, Array.from({ length: P }, (_, j) => (j % 2 ? 0.75 : 1.1)), false); m.mesh.blade(Array.from({ length: 5 }, (_, j) => e((j / 5) * 6.2832, r * 0.27, 0.034)), W, TRAIL_EYE, null, false);
+  }
+}
+
+const DRY_GRASS = [0xa08a5c, 0x8c7648, 0xb49c6a, 0x77633c, 0x94804f].map((c) => of('render', c)), FRESH_GRASS = [0x5f7434, 0x6f8440, 0x4e6229].map((c) => of('render', c));
+// Old grass hanging down over the top of a stone wall in ragged locks, straw brown below and green where it is rooted (the terrace by the Turk's Head, P1095).
+// line: [u, o, top] places from left to right as one stands before the wall, which it hangs over towards; drop: how far the short locks and the long hang; bare: the share of the wall with hardly any; out: how far it stands off the stones; many: blades to a metre; green: how many of them are still fresh.
+export function hangingGrass(m, f, line, { drop = [0.25, 1.0], bare = 0.2, out = 0.2, many = 700, green = 0.2, seed = 1 } = {}) {
+  if (m.level < 0.5) return; const near = m.level > 2, fine = m.level > 1, c = (i) => chance(seed * 17.3 + i * 2.71); let n = 0;
+  for (let k = 1; k < line.length; k++) {
+    const [a, p, y0] = line[k - 1], [b, q, y1] = line[k], A = f.at(a, p, 0), B = f.at(b, q, 0), g = new Frame(A[0], A[2], B[0] - A[0], B[2] - A[2]), L = Math.hypot(B[0] - A[0], B[2] - A[2]), top = (u) => y0 + ((y1 - y0) * u) / L, locks = Math.max(1, Math.round(L / (fine ? 0.19 : 0.8)));
+    for (let j = 0; j < locks; j++, n += 7) {
+      const few = c(n) < bare, d = few ? drop[0] * (0.4 + 0.6 * c(n + 1)) : drop[0] + (drop[1] - drop[0]) * c(n + 1) ** 0.8, mid = (L * (j + 0.2 + 0.6 * c(n + 2))) / locks, w = (L / locks) * (0.55 + 0.45 * c(n + 3)), lean = 0.55 * (c(n + 4) - 0.5), y = top(mid), thick = out * (0.4 + 1.3 * c(n + 5)), hue = c(n + 6), look = DRY_GRASS[Math.floor(hue * 5)];
+      // the matted heart of the lock, tapering to its foot
+      const H = d * (fine ? 0.62 : 0.95), P = (x, t) => [Math.max(0, Math.min(L, mid + x * w * (1 - 0.55 * t) + lean * t * d)), thick * 0.75 * (1 - 0.7 * t * t) + 0.02 - 0.05 * Math.abs(x), y + 0.03 - H * t]; for (const [t, e] of near ? [[0, 0.5], [0.5, 1]] : [[0, 1]]) m.flat(g, [P(-1, t), P(1, t), P(1, e), P(-1, e)], [0, 1, 0.1], fine ? { ...look, color: look.color.map((v) => v * 0.5) } : look);
+      if (!fine) { m.flat(g, [[Math.max(0, mid - w), -0.3, top(mid) + 0.05], [Math.min(L, mid + w), -0.3, top(mid) + 0.05], P(1, 0), P(-1, 0)], [0, 0.2, 1], FRESH_GRASS[0]); continue; }
+      for (let i = 0, all = ((L / locks) * many * (near ? 1 : 0.12) * (few ? 0.6 : 1)); i < all; i++) {
+        const s = seed * 91 + n * 3.7 + i * 1.31, x = (chance(s) + chance(s * 1.3 + 5) - 1) * 1.25, r = chance(s * 1.7 + 3), fresh = chance(s * 2.9) < green + 0.45 * (r < 0.25), root = -0.5 * chance(s * 3.7) ** 1.5, stray = 0.35 * (chance(s * 4.9) - 0.5), l = d * (0.25 + 0.85 * r), e = (near ? 0.0055 : 0.03) * (0.7 + 0.9 * chance(s * 4.3)), side = 0.5 * (chance(s * 5.9) - 0.5), lift = thick * (0.6 + 0.9 * chance(s * 6.1)), from = mid + x * w, high = 0.05 + 0.09 * chance(s * 6.7), leaf = (fresh ? FRESH_GRASS : DRY_GRASS)[Math.floor(chance(s * 7.7) * (fresh ? 3 : 5))], tone = (0.6 + 0.55 * chance(s * 8.3)) * (0.7 + 0.5 * hue);
+        const Q = (t, v) => g.at(from + stray * Math.max(0, 1 - t / 0.4) + side * t + lean * t * l - x * w * 0.35 * t + v, t < 0.3 ? root + (lift - root) * (t / 0.3) : lift * (1 - 0.45 * ((t - 0.3) / 0.7) ** 2), y + (t < 0.3 ? high * Math.sin((t / 0.3) * 1.9) : high * 0.946 - l * ((t - 0.3) / 0.7))), N = [g.n[0] * 0.75 + 0.6 * (chance(s * 9.1) - 0.5), 0.6, g.n[1] * 0.75 + 0.6 * (chance(s * 9.7) - 0.5)];
+        if (near) { m.mesh.blade([Q(0, -e), Q(0, e), Q(0.3, e), Q(0.3, -e)], [0, 1, 0], r < 0.7 ? FRESH_GRASS[Math.floor(r * 4.2)] : leaf, [0.8, 0.8, 1.15, 1.15].map((v) => v * tone)); m.mesh.blade([Q(0.3, -e), Q(0.3, e), Q(0.7, e * 0.8), Q(0.7, -e * 0.8)], N, leaf, [1.15, 1.15, 0.95, 0.95].map((v) => v * tone)); m.mesh.blade([Q(0.7, -e * 0.8), Q(0.7, e * 0.8), Q(1, 0)], N, leaf, [0.95, 0.95, 0.75].map((v) => v * tone)); }
+        else m.mesh.blade([Q(0.25, -e), Q(0.25, e), Q(1, 0)], N, leaf, [1.1 * tone, 1.1 * tone, 0.75 * tone]);
+      }
+    }
   }
 }
