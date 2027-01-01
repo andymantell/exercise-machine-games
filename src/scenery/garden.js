@@ -409,8 +409,9 @@ const PLANTS = {
   oliveheath(m, x, y, z, size, seed, fine) { PLANTS.bush(m, x, y, z, size, seed, fine, [0x5a5529, 0x4c4b26, 0x655a30].map(flat), 0.72, 0.1); if (fine) PLANTS.flecks(m, x, y, z, size * 0.95, seed, fine, [0x7a7238, 0x6a6a34, 0x8a7a44, 0x5a5c2c, 0x94804c], 2400, 0.024); }, // a heath-like cushion hanging over a wall, olive and brown (P48)
   mirrorbush(m, x, y, z, size, seed, fine) { PLANTS.bush(m, x, y, z, size, seed, fine, [0x4c6228, 0x5c742c, 0x3e5222].map(flat), 0.8, 0.25); if (fine) PLANTS.flecks(m, x, y, z, size * 0.95, seed, fine, [0x5f7530, 0x71883c, 0x4c6028, 0x869850, 0x3f5220], 1000, 0.036); },
   // Bluebells, the Spanish kind of the gardens here: a tuft of soft straps and stems hung with violet-blue bells, one clump in four white (P1525). `size` to the top of the flowers.
-  bluebells(m, x, y, z, size, seed, fine) {
-    const white = rand(seed) < 0.25, looks = (white ? [0xe6e8ea, 0xd5dadf] : [0x6f70c4, 0x8384d2, 0x5d5cae]).map(flat);
+  whitebells(m, x, y, z, size, seed, fine) { PLANTS.bluebells(m, x, y, z, size, seed, fine, true); }, // three-cornered leek, the white flower of the islands' banks and lane sides in spring (P36)
+  bluebells(m, x, y, z, size, seed, fine, white = rand(seed) < 0.25) {
+    const looks = (white ? [0xe6e8ea, 0xd5dadf] : [0x6f70c4, 0x8384d2, 0x5d5cae]).map(flat);
     for (let i = 0, n = fine ? 16 : 4; i < n; i++) { const q = rand(seed + i), a = i * 2.4 + q; strap(m, x + Math.cos(a) * 0.05, y - 0.02, z + Math.sin(a) * 0.05, a, { long: size * (0.6 + 0.3 * q), wide: fine ? 0.022 : 0.07, lean: 0.3 + 0.5 * rand(seed + i * 5), droop: 0.3, look: GREENS[i % 5] }); }
     for (let i = 0, n = fine ? 7 : 2; i < n; i++) {
       const a = i * 2.4 + rand(seed + i * 4), r = size * 0.28 * rand(seed + i * 6), c = Math.cos(a), s = Math.sin(a), h = size * (0.8 + 0.25 * rand(seed + i * 11)), p = [x + c * r, y + h, z + s * r]; if (fine) m.blade([[x - s * 0.004, y, z + c * 0.004], [x + s * 0.004, y, z - c * 0.004], [p[0] + s * 0.003, p[1], p[2] - c * 0.003], [p[0] - s * 0.003, p[1], p[2] + c * 0.003]], unit(c, 0.6, s), STEM);

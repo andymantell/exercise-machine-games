@@ -104,6 +104,8 @@ import { HUGH_HOUSE } from './hughhouse.js';
 import { VERONICA_LODGE } from './veronicalodge.js';
 import { CARRON_CHALET } from './carronchalet.js';
 import { GREEN_CHALETS } from './greenchalets.js';
+import { CONNEMARA_CHALETS } from './connemarachalets.js';
+import { MARTINS_STORES } from './martinsstores.js';
 import { CHY_CARN } from './chycarn.js';
 import { CHURCH_STREET } from './churchstreet.js';
 import { QUARTER_DECK } from './quarterdeck.js';
@@ -276,6 +278,8 @@ export const MADE = {
   ...CLARENCE,
   ...CARRON_CHALET,
   ...GREEN_CHALETS,
+  ...CONNEMARA_CHALETS,
+  ...MARTINS_STORES,
   ...PEACEHAVEN,
   ...ESCALLONIA,
   ...PIER_HOUSE,

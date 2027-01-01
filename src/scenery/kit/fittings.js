@@ -56,18 +56,18 @@ export function basket(m, f, u, o, y, { r = 0.27, out = 0.34, leaf = [0x59693f, 
 // Small white lamps on a dark wire, hung in shallow loops from one point [u, o, y] of a frame to another.
 export function fairyLights(m, f, line, seed = 1) { if (m.level < 3) return; const WIRE = gloss(0x202124, 'black'), LAMP = gloss(0xecebe4); const [a, b] = line, l = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]), n = Math.round(l / 0.17), at = (i) => { const t = i / n, s = 0.05 * Math.abs(Math.sin(t * l * 1.9 + seed)); return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t - s]; }; for (let i = 0; i < n; i++) { const p = at(i), q = at(i + 1); m.mesh.bar(f.at(...p), f.at(...q), 0.003, WIRE, 3); m.mesh.bar(f.at(...p), f.at(p[0] + 0.01 * (chance(i + seed) - 0.5), p[1] + 0.008, p[2] - 0.032), 0.006, LAMP, 5); } }
 
-// A wooden telegraph pole, leaning a little, with step irons up it by turns and a black guard over the cable at its foot (P564). top: [u, o, y] of its head; guard: how high the cable's cover goes, and on which side along u.
-export function steppedPole(m, f, u, o, y, top, { r = 0.13, steps = 2.4, guard } = {}) {
-  const W = timber(f, 0x8a8068, 'y', 3), n = m.level > 2 ? 12 : m.level > 1 ? 7 : 4, h = top[2] - y, at = (k, a = 0, b = 0) => f.at(u + (top[0] - u) * k + a, o + (top[1] - o) * k + b, y + h * k), rad = (k) => r * (1 - 0.3 * k); m.mesh.bar(at(-0.02), at(0.34), r * 0.97, W, n); m.mesh.bar(at(0.34), at(0.67), r * 0.86, W, n); m.mesh.bar(at(0.67), at(1), r * 0.75, W, n);
+// A wooden telegraph pole, leaning a little, with step irons up it by turns and a black guard over the cable at its foot (P564). top: [u, o, y] of its head; guard: how high the cable's cover goes, and on which side along u; hex: its wood.
+export function steppedPole(m, f, u, o, y, top, { r = 0.13, steps = 2.4, guard, hex = 0x8a8068 } = {}) {
+  const W = timber(f, hex, 'y', 3), n = m.level > 2 ? 12 : m.level > 1 ? 7 : 4, h = top[2] - y, at = (k, a = 0, b = 0) => f.at(u + (top[0] - u) * k + a, o + (top[1] - o) * k + b, y + h * k), rad = (k) => r * (1 - 0.3 * k); m.mesh.bar(at(-0.02), at(0.34), r * 0.97, W, n); m.mesh.bar(at(0.34), at(0.67), r * 0.86, W, n); m.mesh.bar(at(0.67), at(1), r * 0.75, W, n);
   if (m.level < 2) return; const I = gloss(0x4b4a46, 'black'); for (let q = steps, i = 0; q < h - 1; q += 0.42, i++) { const s = i % 2 ? 1 : -1, k = q / h, a = rad(k) * s * 0.8; m.mesh.bar(at(k, a), at(k, a + s * 0.14), 0.011, I, 5); m.mesh.bar(at(k, a + s * 0.14), at(k + 0.05 / h, a + s * 0.15), 0.011, I, 5); }
   m.mesh.bar(at(1), at(1 + 0.05 / h), r * 0.8, I, n); if (guard) { const [q, s] = guard, k = q / h, a = (v) => s * (rad(v) + 0.03); m.mesh.bar(at(0.06, a(0.06)), at(k, a(k)), 0.055, gloss(0x17191b, 'black'), n); m.mesh.bar(at(0, a(0)), at(0.06, a(0.06)), 0.045, gloss(0x9b9d9c, 'grey'), n); }
 }
 
-// An enamelled oval sign with a rim, both faces, hung across a wall's line from a bracket or under a beam: its middle at u, y. words: [name in lettering.py, foot over the middle, capitals' height].
-export function ovalSign(m, f, u, o, y, [wide, high], { face, rim = ENAMEL_WHITE, words = [] }) {
+// An enamelled oval sign with a rim, both faces, hung across a wall's line from a bracket or under a beam: its middle at u, y. words: [name in lettering.py, foot over the middle, capitals' height]; ink: what they are painted in.
+export function ovalSign(m, f, u, o, y, [wide, high], { face, rim = ENAMEL_WHITE, words = [], ink }) {
   if (m.level < 1) return; const n = m.level > 2 ? 36 : 14, T = 0.014, ring = (k, p) => Array.from({ length: n }, (_, i) => { const a = (i / n) * 6.2832; return [u + (Math.cos(a) * wide * k) / 2, p, y + (Math.sin(a) * high * k) / 2]; });
   for (const s of [1, -1]) { m.flat(f, ring(1, o + s * T), [0, s, 0], rim); m.flat(f, ring(0.94, o + s * (T + 0.002)), [0, s, 0], face); } const p = ring(1, o + T), q = ring(1, o - T); for (let i = 0; i < n; i++) { const j = (i + 1) % n; m.flat(f, [p[i], p[j], q[j], q[i]], [Math.cos((i / n) * 6.2832), 0, Math.sin((i / n) * 6.2832)], rim); }
-  for (const s of [1, -1]) { const g = s > 0 ? f : f.back(0, 0); for (const [name, foot, tall, across] of words) lettering(m, g, name, { mid: s * u, o: s * o + T + 0.0045, y: y + foot, high: tall, wide: across }); }
+  for (const s of [1, -1]) { const g = s > 0 ? f : f.back(0, 0); for (const [name, foot, tall, across] of words) lettering(m, g, name, { mid: s * u, o: s * o + T + 0.0045, y: y + foot, high: tall, wide: across, ...(ink && { look: ink }) }); }
 }
 
 // A glazed notice board of oak on a wall, its doors side by side, papers pinned on a pale back (P702). papers: [u, y, wide, high, colour] over its lower left corner.
@@ -571,4 +571,14 @@ export function browLamp(m, f, u, o, y, { r = 0.15, look = gloss(0x2b2d2f, 'blac
 // A ladder of aluminium or wood, leaning or lying on its side: a and b are the two ends of one rail, `across` the way to its other rail, each [u, o, y]; n: how many rungs (P1442).
 export function leaningLadder(m, f, a, b, across, n = 12, look = gloss(0xa9adb0, 'grey')) {
   if (m.level < 2) return; const near = m.level > 2, to = (p, t) => p.map((v, i) => v + across[i] * t), mid = (t, k) => to(a.map((v, i) => v + (b[i] - v) * t), k), bar = (p, q, r) => m.mesh.bar(f.at(...p), f.at(...q), r, look, near ? 8 : 4); bar(a, b, 0.032); bar(to(a, 1), to(b, 1), 0.032); if (near) for (let i = 0; i < n; i++) bar(mid((i + 0.5) / n, 0), mid((i + 0.5) / n, 1), 0.017);
+}
+
+const POST_RED = gloss(0x8e1522, 'red'), POST_IRON = gloss(0x1a1b1d, 'black');
+// A small letter box on a black post: a red iron case under a cap with a lip, its slot, door and white plate of times towards +o (P36). u, o: the post's middle; y: the ground; foot, head: the case's.
+export function letterBoxOnPost(m, f, u, o, y, { foot, head, wide = 0.37, deep = 0.3 }) {
+  if (m.level < 1) return; const a = u - wide / 2, b = u + wide / 2, p = o + deep / 2, B = (q, r, s, t, v, w, look, c = 0.006) => block(m, f, q, r, s, t, v, w, look, { c, back: true });
+  m.mesh.bar(f.at(u, o - 0.02, y - 0.1), f.at(u, o - 0.02, foot), 0.038, POST_IRON, m.level > 2 ? 12 : 5); if (m.level < 2) { m.box(f, a, b, o - deep / 2, p, foot, head, POST_RED, { back: true, under: true }); return; }
+  B(a, b, o - deep / 2, p, foot, head - 0.05, POST_RED, 0.014); B(a - 0.02, b + 0.02, o - deep / 2 - 0.01, p + 0.05, head - 0.05, head, POST_RED, 0.016); if (m.level < 3) return;
+  B(a + 0.03, b - 0.03, p, p + 0.012, foot + 0.04, head - 0.19, POST_RED); m.box(f, a + 0.05, b - 0.05, p, p + 0.022, head - 0.135, head - 0.1, POST_IRON, { under: true }); B(a + 0.03, b - 0.03, p, p + 0.03, head - 0.098, head - 0.08, POST_RED);
+  B(u + 0.02, b - 0.05, p + 0.012, p + 0.02, foot + 0.1, foot + 0.32, gloss(0xe9e9e4), 0.002); writing(m, f, u + 0.03, b - 0.06, foot + 0.11, foot + 0.31, p + 0.022, POST_IRON, 0.028); m.box(f, a + 0.06, a + 0.085, p + 0.012, p + 0.024, foot + 0.2, foot + 0.24, gloss(0xb9a86a), { under: true });
 }

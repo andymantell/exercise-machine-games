@@ -5,6 +5,7 @@ import { LAYER } from '../textures.js';
 import { edged, gloss, of, paint, hexes as shades } from './basics.js';
 import { slated } from '../recipes.js';
 import { uprightBoards } from './walls.js';
+import { writing } from './fittings.js';
 
 const UPVC_WHITE = gloss(0xf2f3f1);
 const OAK = gloss(0x866748, 'brown');
@@ -662,4 +663,9 @@ export function blindArch(m, f, p, { deep = 0.12, look = of('render', 0xc9bda0),
 export function corbelSill(m, f, u0, u1, y, { high = 0.14, out = 0.16, under = true, look = of('concrete', 0x877965) } = {}) {
   block(m, f, u0, u1, -0.05, out, y - high, y, look, { c: 0.018 }); if (!under || m.level < 2) return;
   for (const u of [u0 + 0.06, u1 - 0.24]) { block(m, f, u, u + 0.18, -0.02, out * 0.72, y - high - 0.1, y - high, look, { c: 0.02 }); block(m, f, u + 0.03, u + 0.15, -0.02, out * 0.4, y - high - 0.17, y - high - 0.1, look, { c: 0.02 }); }
+}
+
+// Papers taped up inside a window or stood on its sill, notices and price lists and a blind half down, drawn on the glass at o: each [u0, u1, y0, y1, its colour, the colour of its writing if it has any] (P36).
+export function windowPapers(m, f, o, papers) {
+  if (m.level < 2) return; papers.forEach(([u0, u1, y0, y1, hex, ink], i) => { const z = o + 0.0015 * (i % 4); m.flat(f, [[u0, z, y0], [u1, z, y0], [u1, z, y1], [u0, z, y1]], [0, 1, 0], of('concrete', hex)); if (ink !== undefined) writing(m, f, u0 + 0.02, u1 - 0.02, y0 + 0.02, y1 - 0.02, z + 0.001, of('render', ink), 0.032, i * 3.3 + u0); });
 }
