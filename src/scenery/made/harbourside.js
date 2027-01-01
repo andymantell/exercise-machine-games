@@ -13,6 +13,7 @@ import { quayRail as rail, uprightBars } from '../kit/metal.js';
 import { smallContainer } from '../kit/quayside.js';
 import { columnVerandah, screenedRail } from '../kit/porches.js';
 import { panedDoor } from '../kit/windows.js';
+import { quayPaving } from './quaypaving.js';
 
 const CREAM = { layer: LAYER.render, color: lin(0xe8dac6) }, WHITE = paint(0xe9e6de), HUNG = { layer: LAYER.slate, color: lin(0xb0a797) }, OLD = { layer: LAYER.slate, color: lin(0x77726b) }, NEW = { layer: LAYER.slate, color: lin(0x6d7074) }, PALE = { layer: LAYER.slate, color: lin(0x84918f) };
 const NAVY = paint(0x44557f), BLUE = paint(0x42609a), DARK = paint(0x201f20), IRON = paint(0x1b1c1f), GREY = paint(0x6e7175), STONE = { layer: LAYER.squared, color: lin(0xa89880) }, FELT = { layer: LAYER.concrete, color: lin(0x8f8d86) }, BOX = { layer: LAYER.sheet, color: lin(0x3f638f) }, YELLOW = paint(0xd9b23c), RED = paint(0xc8301f), TIMBER = { layer: LAYER.boards, color: lin(0x5b5147) }, SEAT = { layer: LAYER.boards, color: lin(0x5a4540) }, TREAD = { layer: LAYER.concrete, color: lin(0x968a78) };
@@ -114,7 +115,16 @@ function front(m, f) {
 }
 
 
-function ends(m, f, decked) {
+const OFFICE = gloss(0x1d2a5e, 'blue'), OFFICE_WINDOW = { u0: 1.67, u1: 3.01, y0: 5.05, y1: 6.09, style: { split: [0.5], vent: [0.5, 0.5], grid: [3, 2] } }, NOTICE = gloss(0xb9c6cf);
+// The low store's end: before 2015 the harbour office's door, window and two notice boards (P109); since then a wide dark shutter (P1118, from far off, so to about half a metre).
+function officeEnd(m, g, decked) {
+  const on = (u0, u1, y0, y1, look, proud = 0.03) => m.box(g, u0, u1, 0, proud, y0, y1, look, { under: true });
+  if (decked) { on(2.5, 6, 4.02, 6.5, gloss(0x3a4450, 'grey'), 0.04); on(2.4, 6.1, 6.5, 6.66, LOOK.white, 0.1); return; }
+  on(0.48, 1.24, 4.02, 6.07, DARK); on(1.6, 3.12, 4.86, 4.94, NAVY, 0.14); on(0, 8, 6.9, 7.02, DARK, 0.05);
+  for (const [a, b] of [[0.24, 1.58], [1.63, 2.6]]) { on(a, b, 6.22, 6.86, NOTICE, 0.05); for (const [y, k] of [[6.7, 0.7], [6.57, 0.85], [6.44, 0.4], [6.31, 0.75]]) m.box(g, (a + b) / 2 - ((b - a) * k) / 2, (a + b) / 2 + ((b - a) * k) / 2, 0.05, 0.054, y, y + 0.06, BLUE); }
+}
+
+function ends(m, f, decked) { const fine = m.level > 1;
   const s = f.across(0, 0, -1), n = f.across(46, 0, 1); // the south end's u is this frame's o; the north end's runs in from the corner
   m.wall(s, { u0: -8, u1: 0, y0: 3.3, top: [[-8, 9.62], [0, 9.62]], look: CREAM });
   m.box(s, -1.85, -0.6, 0, 0.03, 7.58, 9.05, LOOK.white); m.box(s, -7.45, -2.9, 0, 0.08, 7.75, 8.42, BLUE, { under: true }); lettering(m, s, 'the harbourside', { mid: -5.18, o: 0.09, y: 7.91, high: 0.36, wide: 4.25 });
@@ -130,10 +140,13 @@ function ends(m, f, decked) {
     for (const [i, c] of [0xc83a2c, 0xe0b030, 0x2f6fa8].entries()) m.box(s, -7.28, -6.67, 0.03, 0.04, 5.56 - i * 0.15, 5.68 - i * 0.15, paint(c));
     m.box(s, -8.6, -8.05, 0.15, 0.75, 3.9, 5.05, BOX);
   }
-  m.wall(n, { u0: 0, u1: 8, y0: 6.9, top: [[0, 9.62], [8, 9.62]], look: WHITE }); m.box(n, 0.45, 1.3, 0, 0.03, 7, 9.0, DARK);
+  const pair = { u0: 0.57, u1: 1.55, y0: 7.05, y1: 9.14, style: null, deep: 0.12 }; m.wall(n, { u0: 0, u1: 8, y0: 6.9, top: [[0, 9.62], [8, 9.62]], look: WHITE, holes: [pair] }); // two glazed doors onto the terrace (P109; still there in P1118)
+  if (m.level < 2) m.box(n, pair.u0, pair.u1, -0.12, -0.08, pair.y0, pair.y1, DARK); else for (const [u0, u1, lock] of [[pair.u0, 1.06, 'right'], [1.06, pair.u1, 'left']]) panedDoor(m, n, -0.1, { u0, u1, y0: pair.y0, y1: pair.y1, panes: [1, 4], split: 0.2, look: LOOK.white, lock });
+  // the harbour office's name, up before 2015 (P109) and gone by 2024 (P1118)
+  if (!decked) { m.box(n, 1.76, 7.03, 0, 0.06, 8.46, 9.18, OFFICE, { under: true }); lettering(m, n, 'harbour office', { mid: 4.0, o: 0.068, y: 8.64, high: 0.36, wide: 3.84 }); }
   // the flat-topped store at the north end, a terrace with a rail on it
   m.wall(f, { u0: 46, u1: 50.9, y0: 3.4, top: [[46, 7], [50.9, 7]], look: WHITE, holes: [{ u0: 47.2, u1: 48.65, y0: 5.32, y1: 6.38, style: { split: [0.5], vent: [0.5, 0.5] } }] });
-  m.wall(f.across(50.9, 0, 1), { u0: 0, u1: 8, y0: 3.4, top: [[0, 7], [8, 7]], look: WHITE }); m.flat(f, [[46, 0, 7], [50.9, 0, 7], [50.9, -8, 7], [46, -8, 7]], [0, 0, 1], FELT); m.box(f, 46, 50.95, -0.02, 0.05, 6.9, 7.03, DARK, { under: true });
+  m.wall(f.across(50.9, 0, 1), { u0: 0, u1: 8, y0: 3.4, top: [[0, 7], [8, 7]], look: WHITE, holes: decked ? [] : [OFFICE_WINDOW] }); if (fine) officeEnd(m, f.across(50.9, 0, 1), decked); m.flat(f, [[46, 0, 7], [50.9, 0, 7], [50.9, -8, 7], [46, -8, 7]], [0, 0, 1], FELT); m.box(f, 46, 50.95, -0.02, 0.05, 6.9, 7.03, DARK, { under: true });
   rail(m, f, decked ? [[50.75, 0], [50.75, -7.9]] : [[46.1, -0.15], [50.75, -0.15], [50.75, -7.9]], 7, 0.94); picnic(m, f, 49.2, -2.5, 7);
 }
 
@@ -158,7 +171,7 @@ function quay(m, f, decked) {
   if (!decked) { // steel containers beside the store in 2011
     m.box(f, U(8.1), U(5.8), 0.05, 2, 4, 6.62, BOX); m.box(f, U(0.7), U(-5.35), O(0.85), O(-1.6), 4.2, 7.0, BOX, { back: true });
   }
-  containers(m, f, decked);
+  containers(m, f, decked); quayPaving(m, decked);
   if (!fine) return;
   // two flights down the wall: one at the step in the quay by the store, one further along towards the town
   const flight = (s0, y0, s1, y1, t0, t1) => { const n = Math.round((y0 - y1) / (fine ? 0.24 : 0.8)); for (let i = 0; i < n; i++) { const p = U(s0 + ((s1 - s0) * i) / n), q = U(s0 + ((s1 - s0) * (i + 1)) / n), h = y0 - ((y0 - y1) * (i + 1)) / n; m.box(f, Math.min(p, q), Math.max(p, q), O(t0), O(t1), h - 0.45, h, TREAD, { under: true }); } };

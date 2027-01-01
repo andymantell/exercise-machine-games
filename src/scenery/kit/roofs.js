@@ -414,6 +414,33 @@ export function oldSheets(m, f, { u0, u1, rows, wide = 1.0, tones, slips = {}, s
   }
 }
 
+// A hipped roof of old corrugated sheets, no two of one shade, the sheets cut slantwise along the hips (the iron shed on St Mary's Quay, P1118, P109): the same numbers as `hippedRoof`, with `sides` for an end that is a gable.
+// tones: the sheets (hex); rows: how many lengths lap down the slope; wide: a sheet's width; patches: { side: { 'row,sheet': hex } } for sheets of another colour; hips: the capping. One flat slope from further off.
+export function hippedSheets(m, f, { u0, u1, o0, o1, R, top, eave, over = 0.15, tones, rows = 2, wide = 0.9, pitch = 0.15, deep = 0.035, patches = {}, hips = of('sheet', 0x6f6258), edge = of('sheet', 0x5a4a40), sides = ['front', 'right', 'back', 'left'], seed = 1 }) {
+  const F = four(f, u0, u1, o0, o1), S = { front: ([u, o]) => [u, o - o0], right: ([u, o]) => [-o, u - u1], back: ([u, o]) => [-u, o1 - o], left: ([u, o]) => [o, u0 - u] }, looks = tones.map((h) => of('sheet', h)), near = m.level > 2;
+  sides.forEach((name, i) => {
+    const [g, a, b] = F[name], P = R.map(S[name]).sort((p, q) => p[0] - q[0]), d = Math.max(...P.map((p) => p[1])), Q = P.filter((p) => p[1] > d - 1e-3), fall = (top - eave) / -d, gable = (u, e) => Math.abs(u - e) < 0.01, A = [Q[0][0], gable(Q[0][0], a) ? a : a - over], B = [Q.at(-1)[0], gable(Q.at(-1)[0], b) ? b : b + over], h = (o) => top - fall * (o - d), L = over - d, left = (t) => A[0] + (A[1] - A[0]) * t, right = (t) => B[0] + (B[1] - B[0]) * t, at = (t) => d + L * t;
+    const cut = (u) => Math.min(1, Math.max(0, u < A[0] ? (A[0] - u) / (A[0] - A[1]) : u > B[0] ? (u - B[0]) / (B[1] - B[0]) : 0)); // how far down the slope the hip crosses this u
+    m.flat(g, [[left(0), d, top - 0.03], ...(B[0] - A[0] > 0.01 ? [[right(0), d, top - 0.03]] : []), [B[1], over, h(over) - 0.03], [A[1], over, h(over) - 0.03]], [0, 0, -1], edge);
+    if (m.level < 2) m.flat(g, [[left(0), d, top], ...(B[0] - A[0] > 0.01 ? [[right(0), d, top]] : []), [B[1], over, h(over)], [A[1], over, h(over)]], [0, fall, 1], looks[0]);
+    else for (let r = 0; r < rows; r++) {
+      const t0 = Math.max(0, r / rows - (r ? 0.02 : 0)), t1 = (r + 1) / rows, up = (rows - 1 - r) * -0.012, n = Math.max(1, Math.round((B[1] - A[1]) / wide)), w = (B[1] - A[1]) / n;
+      for (let k = 0; k < n; k++) {
+        const c = seed + i * 51.3 + r * 31.7 + k * 7.3, hex = patches[name]?.[`${r},${k}`], look = hex === undefined ? looks[Math.floor(chance(c) * looks.length)] : of('sheet', hex), from = A[1] + k * w, waves = near ? Math.max(1, Math.round(w / pitch)) : 1, steps = near ? 4 : 1, N = waves * steps;
+        for (let q = 0; q < N; q++) {
+          const p = from + (w * q) / N, e = from + (w * (q + 1)) / N, [tp, te] = [p, e].map((u) => Math.max(t0, cut(u))); if (Math.min(tp, te) >= t1 - 1e-4) continue;
+          const y = (j) => (near ? (deep / 2) * (1 - Math.cos(((j % steps) / steps) * 6.2832)) : 0) + up, v = (u, t, j) => [u, at(Math.min(t, t1)), h(at(Math.min(t, t1))) + y(j)], low = near ? 1 - 0.3 * (1 - (y(q) + y(q + 1) - 2 * up) / (2 * deep)) : 1;
+          const pts = [v(p, tp, q), v(e, te, q + 1), v(e, t1, q + 1), v(p, t1, q)].filter((z, j, all) => { const o = all[(j + 1) % all.length]; return Math.hypot(z[0] - o[0], z[1] - o[1]) > 1e-3; });
+          if (pts.length > 2) m.flat(g, pts, [(y(q) - y(q + 1)) * 6, fall, 1], { ...look, color: look.color.map((x) => Math.min(255, x * low)) });
+        }
+      }
+    }
+    if (m.level > 1) m.box(g, A[1], B[1], over - 0.03, over, h(over) - 0.1, h(over) + 0.005, edge, { under: true });
+    if (m.level > 1) [[A, a], [B, b]].forEach(([p, e]) => { if (!gable(p[0], e)) m.mesh.bar(g.at(p[0], d, top + 0.03), g.at(p[1], over, h(over) + 0.035), 0.075, hips, near ? 6 : 4); });
+  });
+  if (m.level > 1) m.mesh.bar(f.at(...R[0], top + 0.03), f.at(...R[1], top + 0.03), 0.085, hips, near ? 6 : 4);
+}
+
 const MOSSES = [0x4a4320, 0x3d3a1a, 0x554c26, 0x343217];
 // Cushions of moss on a slope of slates (P710): each of `list` is [u, o, across, how many]; y: o => the slope's height there, fall: how much it falls a metre. Close to only.
 export function mossClumps(m, f, list, y, { looks = MOSSES, seed = 1 } = {}) {
