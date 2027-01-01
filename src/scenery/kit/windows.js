@@ -582,12 +582,13 @@ export const splayedLintel = (m, f, u0, u1, y, { high = 0.3, splay = 0.24, look,
 
 // A smooth band of cut stone round a square opening h ({ u0, u1, y0, y1 }) in a rough wall: one long lintel, one sill, a tall stone each side, their inner edges cut back at a slant, and their sides going `deep` into the wall (the Masonic Hall, P1144).
 // Give the wall the hole `bandHole(h, how)` and set the window at -deep yourself. over, side, foot: how broad the band is; chamfer: the slant's width; out: how far it stands from the wall.
-export const bandHole = (h, { over = 0.24, side = 0.24, foot = 0.24, deep = 0.3 } = {}) => ({ u0: h.u0 - side, u1: h.u1 + side, y0: h.y0 - foot, y1: h.y1 + over, style: null, sill: false, deep });
 export function stoneBand(m, f, h, { over = 0.24, side = 0.24, foot = 0.24, deep = 0.3, out = 0.022, chamfer = 0.05, tones = [0xb3a68f, 0xaa9d87, 0xbaad97], seed = 1 } = {}) {
   const { u0, u1, y0, y1 } = h, T = shades(tones), look = (i) => ({ layer: LAYER.concrete, color: T[Math.floor(chance(seed + i * 2.3) * T.length)].map((v) => v * (0.94 + 0.12 * chance(seed + i))) }), c = m.level > 1 ? chamfer : 0, q = (p, n, k) => m.flat(f, p, n, k), e = m.level > 2 ? 0.004 : 0;
   [[u0, -1], [u1, 1]].forEach(([u, s], i) => { const a = u + s * c, b = u + s * side, k = look(i); q([[a, out, y0 + e], [b, out, y0 + e], [b, out, y1 - e], [a, out, y1 - e]], [0, 1, 0], k); if (c) q([[a, out, y0 - c], [u, out - c, y0], [u, out - c, y1], [a, out, y1 + c]], [-s, 1, 0], k); q([[u, out - c, y0], [u, -deep, y0], [u, -deep, y1], [u, out - c, y1]], [-s, 0, 0], k); if (c) q([[b, 0, y0], [b, out, y0], [b, out, y1], [b, 0, y1]], [s, 0, 0], k); });
   [[y1, 1, over, look(3)], [y0, -1, foot, look(4)]].forEach(([y, s, w, k]) => { const a = y + s * c, b = y + s * w, l = u0 - side, r = u1 + side, L = u0 - c, R = u1 + c; q([[l, out, b], [r, out, b], [r, out, a], [l, out, a]], [0, 1, 0], k); if (c) for (const [x, z] of [[l, L], [R, r]]) q([[x, out, y], [z, out, y], [z, out, a], [x, out, a]], [0, 1, 0], k); if (c) q([[L, out, a], [R, out, a], [u1, out - c, y], [u0, out - c, y]], [0, 1, -s], k); q([[u0, out - c, y], [u1, out - c, y], [u1, -deep, y], [u0, -deep, y]], [0, 0, -s], k); if (c) q([[l, 0, b], [r, 0, b], [r, out, b], [l, out, b]], [0, 0, s], k); });
 }
+// The hole in the wall for a `stoneBand` round h, with the same settings.
+export const bandHole = (h, { over = 0.24, side = 0.24, foot = 0.24, deep = 0.3 } = {}) => ({ u0: h.u0 - side, u1: h.u1 + side, y0: h.y0 - foot, y1: h.y1 + over, style: null, sill: false, deep });
 
 // The same band round a doorway with an arched head p (`roundArch`, its `holes` the wall's): a tall smooth stone up each side on a foot that stands out, and a few long ones round the head (the Masonic Hall, P1144). ring: how broad; feet: { high, out, wide, look } or null.
 export function stoneArch(m, f, p, { ring = 0.26, deep = 0.35, out = 0.03, chamfer = 0.06, tones = [0xb3a68f, 0xaa9d87, 0xbaad97], stones = 5, feet = null, seed = 1 } = {}) {
@@ -600,7 +601,6 @@ export function stoneArch(m, f, p, { ring = 0.26, deep = 0.35, out = 0.03, chamf
 }
 
 // A run of n lights close under the eaves between deep stone posts, over one long sill (the Masonic Hall, P1144): plain white frames set far back. Give the wall the hole `runHole(r)`. post: how wide each stone is; deep: how far back the glass is; band: how high the sill's face is.
-export const runHole = ({ u0, u1, y0, y1, deep = 0.3 }) => ({ u0, u1, y0, y1, style: null, sill: false, deep });
 export function lightRun(m, f, { u0, u1, y0, y1, n, post = 0.2, deep = 0.3, band = 0.2, out = 0.03, tones = [0xbfb29c, 0xb5a892, 0xc8bba6], paint = SASH_WHITE, seed = 1 }) {
   const T = shades(tones), look = (i) => ({ layer: LAYER.concrete, color: T[Math.floor(chance(seed + i * 2.9) * T.length)].map((v) => v * (0.93 + 0.14 * chance(seed + i))) }), w = (u1 - u0 + post) / n, near = m.level > 2;
   if (m.level < 1) { m.window(f, 0.02, { u0, u1, y0, y1, style: n, look: look(0), frame: post * 0.6 }); return; }
@@ -608,3 +608,5 @@ export function lightRun(m, f, { u0, u1, y0, y1, n, post = 0.2, deep = 0.3, band
   const k = near ? Math.max(1, Math.round((u1 - u0) / 1.3)) : 1; for (let i = 0; i < k; i++) { const a = u0 - 0.1 + ((u1 - u0 + 0.2) * i) / k, b = u0 - 0.1 + ((u1 - u0 + 0.2) * (i + 1)) / k - (near ? 0.006 : 0); m.box(f, a, b, -deep, out, y0 - band, y0, look(i + 20), { under: true }); }
   for (const [u, s] of [[u0, 1], [u1, -1]]) m.flat(f, [[u + s * 0.004, 0, y0], [u + s * 0.004, -deep, y0], [u + s * 0.004, -deep, y1], [u + s * 0.004, 0, y1]], [s, 0, 0], look(s + 9));
 }
+// The hole in the wall for a `lightRun`.
+export const runHole = ({ u0, u1, y0, y1, deep = 0.3 }) => ({ u0, u1, y0, y1, style: null, sill: false, deep });
