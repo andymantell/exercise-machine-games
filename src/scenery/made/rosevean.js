@@ -130,8 +130,8 @@ function wing(m, twin) {
     return;
   }
   const win = casement(-10.5, -8.5, 12.3, 13.1, { split: [0.33, 0.67] }); m.wall(B, { u0: -FAR, u1: -J, o: -OUT - 0.04, y0: 9.7, top: [[-FAR, YF - 0.04], [-J, at(J) - 0.04]], look: GREY, holes: [win] }); m.wall(f.across(FAR, 0, 1), { u0: -REAR, u1: -OUT, y0: 9.7, top: [[-REAR, YF - 0.05], [-OUT, YF - 0.05]], look: GREY });
-  slope(f.across(0, 0, 1), -REAR, -OUT + over, [J, at(J) + 0.03], [FAR + 0.14, YF - 0.03], 35); if (!some) return;
-  quad(m, B, [[-FAR - 0.14, -OUT + over - 0.02, YF - 0.22], [-J, -OUT + over - 0.02, at(J) - 0.16], [-J, -OUT + over - 0.02, at(J)], [-FAR - 0.14, -OUT + over - 0.02, YF - 0.06]], [0, 1, 0], WHITE); m.box(B, -10.55, -8.45, -OUT - 0.1, -OUT + 0.04, 12.24, 12.3, WHITE, { under: true });
+  slope(f.across(0, 0, 1), -REAR, -OUT + over, [J, at(J) + 0.03], [FAR + 0.14, YF - 0.03], 35);
+  if (some) quad(m, B, [[-FAR - 0.14, -OUT + over - 0.02, YF - 0.22], [-J, -OUT + over - 0.02, at(J) - 0.16], [-J, -OUT + over - 0.02, at(J)], [-FAR - 0.14, -OUT + over - 0.02, YF - 0.06]], [0, 1, 0], WHITE); if (some) m.box(B, -10.55, -8.45, -OUT - 0.1, -OUT + 0.04, 12.24, 12.3, WHITE, { under: true });
   // low and flat-roofed beyond, as the map and the survey have it
   const T = 11.95; m.wall(B, { u0: -10.5, u1: -7.15, o: 25, y0: 9.7, top: [[-10.5, T], [-7.15, T]], look: WALL }); m.wall(f.across(7.15, 0, -1), { u0: -25, u1: OUT, y0: 9.7, top: [[-25, T], [OUT, T]], look: WALL }); m.wall(f.across(10.5, 0, 1), { u0: -OUT, u1: 25, y0: 9.7, top: [[-OUT, T], [25, T]], look: WALL }); quad(m, f, [[7.1, OUT, T + 0.02], [10.55, OUT, T + 0.02], [10.55, -25.05, T], [7.1, -25.05, T]], [0, 0, 1], of('concrete', 0x77797a));
 }
@@ -146,19 +146,19 @@ function flags(m, u0, u1, o0, o1, y, seed, size = 0.6) {
 }
 // Brickwork on a flat face of g, from u0 to u1.
 function bricks(m, g, u0, u1, o, y0, y1, seed) { m.flat(g, [[u0, o, y0], [u1, o, y0], [u1, o, y1], [u0, o, y1]], [0, 1, 0], m.level > 2 ? MORTAR : BRICK[1]); if (m.level < 3) return; const n = Math.round((y1 - y0) / 0.075), h = (y1 - y0) / n; for (let j = 0; j < n; j++) for (let u = u0 - (j % 2) * 0.1125, i = 0; u < u1; u += 0.225, i++) { const a = Math.max(u0, u) + 0.005, b = Math.min(u1, u + 0.225) - 0.005; if (b - a < 0.02) continue; const s = seed + i * 3.7 + j * 11.3, c = BRICK[Math.floor(chance(s) * 5)]; m.flat(g, [[a, o + 0.006, y0 + j * h + 0.005], [b, o + 0.006, y0 + j * h + 0.005], [b, o + 0.006, y0 + (j + 1) * h - 0.005], [a, o + 0.006, y0 + (j + 1) * h - 0.005]], [0, 1, 0], { ...c, color: c.color.map((v) => v * (0.85 + 0.3 * chance(s + 1))) }); } }
-function pier(m, u0, u1, o0, o1, y0, y1, cap, seed) { for (const [g, a, b, o] of [[F, u0, u1, o1], [B, -u1, -u0, -o0], [F.across(u0, 0, -1), o0, o1, 0], [F.across(u1, 0, 1), -o1, -o0, 0]]) bricks(m, g, a, b, o, y0, y1, seed); m.flat(F, [[u0, o0, y1], [u1, o0, y1], [u1, o1, y1], [u0, o1, y1]], [0, 0, 1], BRICK[3]); if (cap) m.box(F, u0 - 0.03, u1 + 0.03, o0 - 0.03, o1 + 0.03, y1, y1 + 0.06, cap, { under: true, back: true }); }
+function pier(m, u0, u1, o0, o1, y0, y1, cap, seed) { if (m.level < 1) { m.box(F, u0, u1, o0, o1, y0, y1 + 0.05, BRICK[1], { back: true }); return; } for (const [g, a, b, o] of [[F, u0, u1, o1], [B, -u1, -u0, -o0], [F.across(u0, 0, -1), o0, o1, 0], [F.across(u1, 0, 1), -o1, -o0, 0]]) bricks(m, g, a, b, o, y0, y1, seed); m.flat(F, [[u0, o0, y1], [u1, o0, y1], [u1, o1, y1], [u0, o1, y1]], [0, 0, 1], BRICK[3]); if (cap) m.box(F, u0 - 0.03, u1 + 0.03, o0 - 0.03, o1 + 0.03, y1, y1 + 0.06, cap, { under: true, back: true }); }
 
 // Before the houses: a white wall along the pavement, brick piers, a blue gate, a white wall between the two courts.
 function front(m, twin) {
   const f = F, some = m.level > 0.5, fine = m.level > 1, near = m.level > 2, white = (a, b, p, q, t) => { m.box(f, a, b, p, q, 10.1, t - 0.05, WALL, { back: true }); m.box(f, a - 0.01, b + 0.01, p - 0.015, q + 0.015, t - 0.05, t, WALL, { back: true, under: true }); m.box(f, a - 0.006, b + 0.006, p - 0.006, q + 0.006, 10.1, 10.76, TAR, { back: true }); };
   if (!twin) {
     white(-2.45, 6.25, 3.47, 3.83, 11.62); white(-2.45, -2.25, 0, 3.47, 11.65); white(6.88, 7.06, 0, 3.2, 11.64); if (some) m.box(f, 6.84, 7.1, 0, 3.25, 11.64, 11.7, COPE, { back: true, under: true });
-    if (some) { pier(m, 6.25, 6.9, 3.22, 3.82, 10.4, 11.7, COPE, 3); pier(m, 8.45, 9.1, 3.22, 3.82, 10.4, 11.7, COPE, 5); }
+    { pier(m, 6.25, 6.9, 3.22, 3.82, 10.4, 11.7, COPE, 3); pier(m, 8.45, 9.1, 3.22, 3.82, 10.4, 11.7, COPE, 5); }
     flags(m, -2.25, 4.46, 0, 3.47, 10.5, 41); if (some) { m.box(f, 4.55, 6.88, 0, 3.47, 10.1, 10.61, CEMENT, { back: true }); m.box(f, 4.46, 4.55, 0, 3.47, 10.1, 10.62, BRICK[0], { back: true }); } if (near) m.box(f, 5.45, 6.2, 0.33, 0.78, 10.61, 10.625, of('concrete', 0x2b2a28)); // the mat
     if (fine) gate(m); if (near) for (const [u, o, h] of [[3.66, 2.3, 1.0], [3.8, 2.35, 1.12]]) { const P = (y) => F.at(u + 0.05 * y, o, 10.5 + y * h), g = of('render', 0x6f8a3a); m.mesh.bar(P(0), P(0.5), 0.014, g, 6); m.mesh.bar(P(0.5), P(1), 0.011, g, 6); const [x, y, z] = P(1); m.mesh.lathe({ x, z, sides: 10, rings: [[0.008, y - 0.02], [0.034, y + 0.03], [0.036, y + 0.07], [0.018, y + 0.12], [0.002, y + 0.16]], ...of('render', 0xb7ad62) }); } // agapanthus in bud
     return;
   }
-  if (!some) return; pier(m, 10.7, 11.35, 3.22, 3.82, 10.4, 11.76, null, 7); pier(m, 11.35, END, 3.4, 3.65, 10.4, 11.25, COPE, 9); pier(m, 9.1, 10.7, 3.4, 3.65, 10.4, 11.25, COPE, 10); m.box(f, 7.06, END, 0, 3.4, 10.1, 10.6, CEMENT, { back: true });
+  pier(m, 10.7, 11.35, 3.22, 3.82, 10.4, 11.76, null, 7); pier(m, 11.35, END, 3.4, 3.65, 10.4, 11.25, COPE, 9); pier(m, 9.1, 10.7, 3.4, 3.65, 10.4, 11.25, COPE, 10); m.box(f, 7.06, END, 0, 3.4, 10.1, 10.6, CEMENT, { back: true });
 }
 // The blue iron gate, open against the twin's side, a fleur-de-lys on every bar.
 function gate(m) {
@@ -168,7 +168,8 @@ function gate(m) {
 
 // Behind: a flagged court, a step up to the paved place for the table, a stone store under a slate slab, a raised bed, brick and boards along the twin's side.
 function court(m) {
-  const f = F, some = m.level > 0.5, fine = m.level > 1, near = m.level > 2, G = 10.12; flags(m, 0.9, W0, -18.5, REAR, G, 11); flags(m, 0.9, 4.1, -20.3, -18.5, G, 13); flags(m, -0.9, 4.1, -23.7, -20.3, G, 15); flags(m, 4.1, 6.95, -21.1, -18.5, G + 0.1, 17, 0.45); flags(m, 4.1, 6.95, -23.7, -21.1, G, 19); if (!some) return;
+  const f = F, some = m.level > 0.5, fine = m.level > 1, near = m.level > 2, G = 10.12; flags(m, 0.9, W0, -18.5, REAR, G, 11); flags(m, 0.9, 4.1, -20.3, -18.5, G, 13); flags(m, -0.9, 4.1, -23.7, -20.3, G, 15); flags(m, 4.1, 6.95, -21.1, -18.5, G + 0.1, 17, 0.45); flags(m, 4.1, 6.95, -23.7, -21.1, G, 19);
+  if (!some) { m.box(f, 6.96, 7.14, -25, OUT, 9.9, 11.3, BRICK[1], { back: true }); m.box(f, 6.96, 7.14, -25, OUT, 11.3, 12.25, of('boards', 0x857d71), { back: true }); m.box(f, 3.6, 4.75, -20.05, -18.85, G, 10.7, RUBBLE.look, { back: true }); m.box(f, 3.6, 6.9, -22.8, -21.35, G, 10.42, RUBBLE.look, { back: true }); return; }
   // the store: cobbles in cement, a little door of boards on two straps
   const s0 = 3.6, s1 = 4.75, t0 = -20.05, t1 = -18.85, T = 10.64; for (const [g, a, b, o, seed] of [[B, -s1, -s0, -t0, 51], [F.across(s0, 0, -1), t0, t1, 0, 53]]) { const w = { u0: a, u1: b, o, y0: G - 0.1, top: [[a, T], [b, T]] }; if (near) granite(m, g, w, 'coursed', { ...RUBBLE, swell: 0.05, seed }); else m.wall(g, { ...w, look: RUBBLE.look }); } m.box(f, s0 + 0.01, s1, t0 + 0.01, t1, G - 0.1, T, RUBBLE.look, { back: true }); m.box(f, s0 - 0.09, s1 + 0.06, t0 - 0.08, t1 + 0.08, T, T + 0.06, of('slate', 0x6f7472), { back: true, under: true });
   if (fine) { const S = F.across(s0, 0, -1); for (let i = 0; i < 5; i++) block(m, S, -19.62 + i * 0.13, -19.5 + i * 0.13, 0.05, 0.075, G + 0.05, T - 0.03, of('boards', [0xb09a72, 0xa58f69, 0xbaa47b][i % 3]), { c: 0.003 }); for (const y of [G + 0.14, T - 0.13]) block(m, S, -19.62, -19.14, 0.075, 0.083, y, y + 0.03, IRON, { c: 0.002 }); }
