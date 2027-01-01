@@ -3,6 +3,9 @@
 // Heights are metres above mean sea level. A turned frame `a` has u = x cos a + z sin a, v = -x sin a + z cos a.
 import { Maker } from './parts.js';
 import { oldBlockhouse } from './made/oldblockhouse.js';
+import { samsonRuin } from './made/samsonruin.js';
+import { middletownLane } from './made/middletownlane.js';
+import { stMartinsRoad } from './made/stmartinsroad.js';
 import { BLOCKHOUSE_CABIN, blockhouseCabin } from './made/blockhousecabin.js';
 import { FIELD_GATE, fieldGate } from './made/oldtownfieldgate.js';
 import { GREAT_PORTH_BOULDERS, greatPorthBoulders } from './made/greatporthboulders.js';
@@ -298,6 +301,9 @@ export const LANDMARKS = [
   { name: 'Peninnis Lighthouse', from: 1911, at: [1106, 628], make: peninnis },
   { name: 'Star Castle', from: 1593, at: [-81, -642], make: (m) => MADE_STAR(m, 0.5, null, Maker), near: MADE_STAR },
   { name: 'Old Blockhouse', from: 1552, at: [-266, -5466], make: (m) => oldBlockhouse(m, 0.5, null, Maker), near: oldBlockhouse },
+  { name: 'Ruined house, Samson', from: 1855, at: [-2343, -2597], make: (m) => samsonRuin(m, 0.5, null, Maker), near: samsonRuin },
+  { name: 'Boulder walls, Middle Town lane', from: 0, at: [1922, -6181], make: (m) => middletownLane(m, 0.5, null, Maker), near: middletownLane },
+  { name: "Wall below St Martin's Church", from: 0, at: [2816, -5650], make: (m) => stMartinsRoad(m, 0.5, null, Maker), near: stMartinsRoad },
   { name: "Cromwell's Castle", from: 1652, at: [-1820, -5968], make: cromwellsCastle, near: cromwellsCastleNear },
   ...RUNWAY_MARKINGS.map(([name, at, near]) => ({ name, from: 1939, at, make: (m) => near(m, 0.5, null, Maker), near })), // St Mary's Airport
   { name: 'Garrison Tower', from: 0, at: [-197, -334], make: (m) => garrisonTowerNear(m, 0, null, Maker), near: garrisonTowerNear },
