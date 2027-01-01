@@ -991,3 +991,14 @@ export function roofFreckles(m, f, { u0, u1, top: [o0, y0], foot: [o1, y1], many
     m.flat(f, Array.from({ length: 6 }, (_, j) => { const a = (j / 6) * 6.2832, e = r * (0.6 + 0.7 * q(6 + j)), s = t + e * 1.2 * Math.sin(a); return [u + e * Math.cos(a), o0 + d[0] * s + n[0] * out, y0 + d[1] * s + n[1] * out]; }), [0, n[0], n[1]], looks[i % looks.length]);
   }
 }
+
+// A dormer with a tiled roof hipped in front, whose cheeks may have windows too (the cream house below Higher Town, P1682): f looks out of it. It stands on the slope `roof`, o => height, from u0 to u1 with its face at o, from foot up to eave; top: of its ridge.
+// holes: its front's; cheeks: [left, right], each a list of holes in f's own o; look: its walls; kind: the tiles, as for `tiledFace`; over: how far its eaves stand out; edge: the boards under them; deepest: how far back its ridge may run.
+export function tiledHipDormer(m, f, { u0, u1, o, foot, eave, top, roof, holes = [], cheeks = [[], []], look, kind = 'brown', over = 0.18, edge = UPVC, deepest = o - 5, seed = 1 }) {
+  const meets = (y) => { let a = o; while (roof(a) < y && a > deepest) a -= 0.02; return a; }, mid = (u0 + u1) / 2, half = (u1 - u0) / 2 + over, low = eave - (over * (top - eave)) / half, p = meets(eave), q = meets(top) - 0.05, z = o + over, tip = [mid, z - half, top], wall = (g, w) => m.wall(g, { ...w, look });
+  wall(f, { u0, u1, o, y0: foot, top: [[u0, eave], [u1, eave]], holes });
+  [[u0, -1], [u1, 1]].forEach(([u, s], i) => { const { g, s: t } = outward(f, u, s), [a, b] = [t * p, t * o].sort((x, y) => x - y); wall(g, { u0: a, u1: b, y0: foot, top: [[a, eave], [b, eave]], holes: cheeks[i].map((h) => ({ ...h, u0: Math.min(t * h.u0, t * h.u1), u1: Math.max(t * h.u0, t * h.u1) })) }); });
+  tiledFace(m, f, [[mid - half, z, low], [mid + half, z, low], tip], kind, seed);
+  for (const s of [-1, 1]) { const e = mid + s * half; tiledFace(m, f, [[e, z, low], tip, [mid, Math.min(q, tip[1] - 0.05), top], [e, meets(low), low]], kind, seed + 5 + s); m.flat(f, [[e, meets(low), low - 0.02], [e, z, low - 0.02], [e - s * over, z, low - 0.02], [e - s * over, meets(low), low - 0.02]], [0, 0, -1], edge); if (m.level > 1) m.box(f, Math.min(e, e - s * 0.03), Math.max(e, e - s * 0.03), p, z, low - 0.13, low + 0.01, edge, { under: true, back: true }); }
+  if (m.level > 1) m.box(f, mid - half, mid + half, z - 0.03, z, low - 0.13, low + 0.01, edge, { under: true, back: true });
+}

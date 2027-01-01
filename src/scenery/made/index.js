@@ -186,6 +186,7 @@ import { CARRON_ROW } from './carronrow.js';
 import { TOWN_PLACE } from './townplace.js';
 import { MIDDLE_TOWN_APPLE } from './middletownapple.js';
 import { PLAINS_HOUSE } from './plainshouse.js';
+import { WEST_LANE_HOUSES } from './westlanehouses.js';
 import { SIGNAL_ROCK_WEST } from './signalrockwest.js';
 import { SIGNAL_ROCK_BARN } from './signalrockbarn.js';
 import { HIGHER_TOWN_LONG } from './highertownlong.js';
@@ -696,6 +697,7 @@ export const MADE = {
   ...TOWN_PLACE,
   ...MIDDLE_TOWN_APPLE,
   ...PLAINS_HOUSE,
+  ...WEST_LANE_HOUSES,
   ...SIGNAL_ROCK_WEST,
   ...SIGNAL_ROCK_BARN,
   ...HIGHER_TOWN_LONG,
