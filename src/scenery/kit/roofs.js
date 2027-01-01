@@ -1,9 +1,9 @@
 // Roofs: slopes of slates and tiles with their undersides, edges, hips and boards.
-import { block, chance, gutter, rolltiles, ridge, PAINTS, shiplap, corrugated, ashlar } from '../kit.js';
+import { block, chance, glazing, gutter, rolltiles, ridge, PAINTS, corrugated, shiplap, ashlar } from '../kit.js';
 import { lin, Frame } from '../parts.js';
 import { lichen, slated } from '../recipes.js';
 import { LAYER } from '../textures.js';
-import { gloss, of, edged, paint, xz, between, outward, mix, tint } from './basics.js';
+import { gloss, of, edged, outward, paint, xz, between, mix, tint } from './basics.js';
 
 const BLACK = gloss(0x24262a, 'black');
 const GLAZED = { ...gloss(0x9fb0b4, 'varnish') };
@@ -449,6 +449,17 @@ export function slatedDormer(m, f, { mid, half, face, back, foot, eave, top, win
   m.wall(f, { u0: mid - half, u1: mid + half, o: face, y0: foot, top: [[mid - half, eave], [mid, top], [mid + half, eave]], look: clad, holes: [W] }); for (const s of [-1, 1]) m.flat(f, [[mid + s * half, face, foot], [mid + s * half, back, foot], [mid + s * half, back, eave], [mid + s * half, face, eave]], [s, 0, 0], cheeks);
   for (const way of [-1, 1]) { const { g, s } = outward(f, mid, way), a = Math.min(s * back, s * (face + over)), b = Math.max(s * back, s * (face + over)); slated(m, g, { left: () => a, right: () => b, top: [0, top], foot: [e, ey], ...slates, seed: seed + way }); m.flat(g, [[a, 0, top - 0.04], [b, 0, top - 0.04], [b, e, ey - 0.04], [a, e, ey - 0.04]], [0, -fall, -1], board); m.flat(g, [[a, e, ey - 0.12], [b, e, ey - 0.12], [b, e, ey + 0.03], [a, e, ey + 0.03]], [0, 1, 0], board); }
   bargeLine(m, f, [[mid - e, ey + 0.04], [mid, top + 0.04], [mid + e, ey + 0.04]], face + over, 0.15, board); if (m.level > 1) { crest(m, f, [mid, back, top + 0.03], [mid, face + over, top + 0.03], ridge, 0.07); m.box(f, mid - half - 0.05, mid + half + 0.05, face - 0.02, face + 0.07, win.y0 - 0.2, win.y0 - 0.1, board, { under: true }); }
+}
+
+// A three-cornered dormer under tiles that come down to its sill at both sides, so that it has no cheeks: white lights cut to the slope, one more above the transom, boards in the corners left over, and a sheet of lead below (P171, P1585). f looks out of it.
+// mid: its middle; half: half as wide as the tiles at the sill; face: where its front stands; sill, apex: heights; main: o => the height of the roof it stands on, back: o where its ridge runs into that; glass: { half, side, uprights, transom }: the lights' half width, how high their outer posts go, the other uprights from the middle; lay: lays the tiles, (m, g, { u0, u1, top, foot, seed }); board: the boards' look; lead: [u0, u1, out], from the middle and down the roof.
+export function glazedGablet(m, f, { mid, half, face, sill, apex, main, back, glass: G, lay, board, lead, over = 0.1, lip = 0.1, cap, seed = 1 }) {
+  const fall = (apex - sill) / half, e = half + lip, head = G.side + G.half * fall, at = (l) => l.map(([u, y]) => [mid + u, y]), n = m.level > 2 ? 4 : m.level > 1 ? 2 : 1, valley = (y) => { let a = back - 0.05, b = face; for (let i = 0; i < 20; i++) { const c = (a + b) / 2; if (main(c) > y) a = c; else b = c; } return a - 0.06; };
+  m.flat(f, [[mid - half, face - 0.06, sill], [mid + half, face - 0.06, sill], [mid, face - 0.06, apex]], [0, 1, 0], board);
+  const t = (head - G.transom) / fall; if (m.level > 1) { glazing(m, f, face, { u0: mid - G.half, u1: mid + G.half, y0: sill + 0.03, top: at([[-G.half, G.side], [-t, G.transom], [t, G.transom], [G.half, G.side]]), at: G.uprights.map((u) => mid + u), w: 0.06, seed }); glazing(m, f, face, { u0: mid - t, u1: mid + t, y0: G.transom, top: at([[-t, G.transom + 0.02], [0, head], [t, G.transom + 0.02]]), w: 0.05, seed: seed + 1 }); } else glazing(m, f, face, { u0: mid - G.half, u1: mid + G.half, y0: sill, top: at([[-G.half, G.side], [0, head], [G.half, G.side]]), seed });
+  for (const way of [-1, 1]) for (let i = 0; i < n; i++) { const a = (e * i) / n, b = (e * (i + 1)) / n; outSlope(f, mid, way, { o0: valley(apex - a * fall), o1: face + over, y: apex, half: e, drop: e * fall }, (g, p, q) => lay(m, g, { u0: p, u1: q, top: [a, apex - a * fall], foot: [b, apex - b * fall], seed: seed + i + way * 7 })); } // laid in bands, each only as far back as the valley
+  bargeLine(m, f, at([[-e, apex - e * fall - 0.03], [0, apex - 0.03], [e, apex - e * fall - 0.03]]), face + over - 0.02, 0.1, board); if (cap) crest(m, f, [mid, back, apex + 0.02], [mid, face + over, apex + 0.02], cap, 0.09);
+  if (lead) { const [a, b, out] = lead, k = m.level > 2 ? Math.round((b - a) / 0.07) : 1, P = (i) => { const u = a + ((b - a) * i) / k, o = face + out * (0.9 + 0.1 * Math.sin(i * 1.7)) * Math.min(1, 0.45 + 2 * (b - u), 0.45 + 2 * (u - a)), w = k > 1 ? 0.018 * Math.cos(i * 2.1) : 0; return [[mid + u, face - 0.02, Math.min(sill, main(face) + 0.17)], [mid + u, o, main(o) + 0.085 + w]]; }; for (let i = 0; i < k; i++) { const [p, q] = P(i), [c, d] = P(i + 1); m.flat(f, [p, c, d, q], [0, 0.6, 1], LEADEN); } } // dressed down over the rolls of the tiles
 }
 
 const CAPS = [0x7c4d3a, 0x73483a, 0x85553f, 0x6c4a3c, 0x7f583f], CAPS_GROWN = [0x946440, 0x8c6a48, 0x766a58];

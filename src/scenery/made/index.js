@@ -26,6 +26,7 @@ import { SANDY_LANE } from './sandylane.js';
 import { GREENSIDE_HOUSE } from './greenside.js';
 import { BEACH_COTTAGE } from './beachcottage.js';
 import { BAY_VIEW } from './bayview.js';
+import { ISLAND_OFFICE } from './islandoffice.js';
 import { ABBEY_FARM } from './abbeyfarm.js';
 import { ABBEY_ROW } from './abbeyrow.js';
 import { CARNWETHERS } from './carnwethers.js';
@@ -486,4 +487,5 @@ export const MADE = {
   ...CONNEMARA_COTTAGE,
   ...MASONIC_HALL,
   ...LEMON_HALL,
+  ...ISLAND_OFFICE,
 };
