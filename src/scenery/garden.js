@@ -602,6 +602,8 @@ const PLANTS = {
   },
   brightleaf(m, x, y, z, size, seed, fine) { PLANTS.leaved(m, x, y, z, size, seed, fine, { tones: [0x86ad3e, 0x9cc04c, 0x6f9734, 0x5d862e], many: 950, long: 0.1, wide: 0.05, bare: 0.05, tall: 1.05 }); }, // a tall shrub of small bright leaves, and the gold and green one beside it (P1486)
   goldleaf(m, x, y, z, size, seed, fine) { PLANTS.leaved(m, x, y, z, size, seed, fine, { tones: [0xd8cf3a, 0xc2c43c, 0x8fa83a, 0xe6dc58], many: 1100, long: 0.07, wide: 0.036, bare: 0.05, tall: 1.1 }); },
+  // A bush of evergreen spindle by the sea, small glossy leaves close together, lime where they are new (P1056).
+  seaspindle(m, x, y, z, size, seed, fine) { PLANTS.leaved(m, x, y, z, size, seed, fine, { tones: [0x6f9438, 0x86ab44, 0x557a2e, 0x9bbd52, 0x476a28], many: 1900, long: 0.062, wide: 0.032, bare: 0.04, tall: 1.05 }); },
   // A big shrub clipped round by a wall, glossy green with lime tips, a branch here and there gone gold (P1477). size: as wide as high.
   limeshrub(m, x, y, z, size, seed, fine) {
     const R = size / 2, H = size, S = fine ? 12 : 6, V = [0, 0.35, 0.7, 0.9, 1], dark = { layer: LAYER.render, color: lin(fine ? 0x26351a : m.middle ? 0x3c5823 : 0x4a6c2c) }, skin = (a, v, k = 1) => { const r = R * k * (1 - Math.max(0, (v - 0.35) / 0.65) ** 2.6) ** 0.5 * (v < 0.3 ? 0.82 + 0.6 * v : 1) * (1 + 0.05 * Math.sin(a * 3 + seed) + 0.03 * Math.sin(a * 7 + v * 5)); return [x + Math.cos(a) * r, y + v * H * (k + 0.02), z + Math.sin(a) * r]; };

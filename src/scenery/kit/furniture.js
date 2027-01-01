@@ -546,3 +546,26 @@ export function boardedPlanter(m, f, u, o, y, { l = 1.5, w = 0.42, h = 0.58, tur
 export function steelTrolley(m, f, u0, u1, o0, o1, y, high = 0.85, look = gloss(0x8e9294, 'grey')) {
   if (m.level < 2) return; for (const u of [u0, u1]) for (const o of [o0, o1]) { m.mesh.bar(f.at(u, o, y + 0.09), f.at(u, o, y + high), 0.013, look, 6); m.mesh.bar(f.at(u - 0.012, o, y + 0.045), f.at(u + 0.012, o, y + 0.045), 0.045, gloss(0x2a2a2b, 'black'), 8); } for (const h of [0.4, 0.97]) { m.box(f, u0, u1, o0, o1, y + high * h - 0.03, y + high * h, look, { under: true, back: true }); }
 }
+
+const EARTH_POT = of('concrete', 0x3a2c20);
+// A great round pot, full of earth, its middle at u, o: a rolled rim, sides that swell a little and draw in to the foot (P829). r: of its rim; tones: one all round, or several that run down it in streaks, as verdigris does on old copper; swell: how far the sides belly out under the rim.
+export function roundPot(m, f, u, o, y, { r = 0.34, high = 0.46, foot = 0.74, swell = 0.02, tones = [0x3f6f78], look = 'render', seed = 1 } = {}) {
+  if (m.level < 1) return; const n = m.level > 2 ? 36 : 9, P = (i, q, h) => { const a = (i / n) * 6.28319; return [u + q * Math.cos(a), o + q * Math.sin(a), y + h * high]; }, rings = m.level > 2 ? [[r * foot * 0.94, -0.05], [r * foot, 0.1], [r * (foot + 0.1) + swell, 0.38], [r * 0.93 + swell, 0.7], [r * 0.93, 0.9], [r * 1.03, 0.93], [r * 1.03, 1], [r * 0.94, 1], [r * 0.93, 0.9]] : [[r * foot, -0.05], [r * 0.98 + swell, 0.75], [r, 1]];
+  for (let i = 0; i < n; i++) for (let k = 1; k < rings.length; k++) { const [p, h] = rings[k - 1], [q, t] = rings[k], a = ((i + 0.5) / n) * 6.28319, s = Math.floor(chance(seed + i * 3.7) * tones.length), c = of(look, tones[tones.length > 1 && chance(seed + i * 1.9 + k) > 0.7 ? (s + 1) % tones.length : s]), v = 0.85 + 0.3 * chance(seed + i * 2.3), inside = k > 7 ? -1 : 1; m.flat(f, [P(i, p, h), P(i + 1, p, h), P(i + 1, q, t), P(i, q, t)], [Math.cos(a) * inside, Math.sin(a) * inside, k === 7 ? 3 : 0.15 * inside], { ...c, color: c.color.map((w) => w * (tones.length > 1 ? v : 1)) }); }
+  m.flat(f, Array.from({ length: n }, (_, i) => P(i, r * 0.94, 0.92)), [0, 0, 1], { ...EARTH_POT, whole: true });
+}
+
+// A bench made of two thick planks, one to sit on and one along its back, on two pairs of boards that splay: one leg forward, the other up behind to the back plank (P829). Its back stands at o0, its seat's front edge at o1.
+export function splayedBench(m, f, u0, u1, o0, o1, y, { hex = 0x9c4740, high = 0.45, back = 0.78 } = {}) {
+  if (m.level < 1) return; const W = of('boards', hex), wood = { ...W, color: W.color.map((v) => v * 1.05) }, B = (a, b, line, l) => { // a board seen side on, from [o, y] to [o, y], `w` broad
+    const [[p, h], [q, t], w] = line, L = Math.hypot(q - p, t - h), x = ((t - h) / L) * w / 2, z = ((p - q) / L) * w / 2, c = [[p - x, h - z], [p + x, h + z], [q + x, t + z], [q - x, t - z]], mid = [(p + q) / 2, (h + t) / 2];
+    for (const [s, k] of [[a, -1], [b, 1]]) m.flat(f, c.map(([e, v]) => [s, e, y + v]), [k, 0, 0], l); c.forEach((e, i) => { const g = c[(i + 1) % 4], n = [(e[0] + g[0]) / 2 - mid[0], (e[1] + g[1]) / 2 - mid[1]]; m.flat(f, [[a, e[0], y + e[1]], [b, e[0], y + e[1]], [b, g[0], y + g[1]], [a, g[0], y + g[1]]], [0, n[0], n[1]], l); }); };
+  B(u0, u1, [[o0 + 0.12, high - 0.02], [o1, high - 0.02], 0.045], wood); B(u0 + 0.03, u1 - 0.03, [[o0 + 0.06, back - 0.17], [o0 + 0.015, back], 0.04], wood); if (m.level < 2) return;
+  for (const u of [u0 + 0.28, u1 - 0.33]) { B(u, u + 0.05, [[o0 + 0.3, high - 0.1], [o1 + 0.05, -0.05], 0.1], W); B(u, u + 0.05, [[o0 + 0.36, 0], [o0 + 0.02, back - 0.03], 0.085], W); B(u, u + 0.05, [[o0 + 0.15, high - 0.085], [o1 - 0.04, high - 0.085], 0.09], W); }
+}
+
+// A half pot hung on a wall at o, its flat back against it, earth in it at y: a small glazed or painted thing for a plant or two (P829).
+export function wallPot(m, f, u, o, y, { r = 0.11, high = 0.2, look = of('render', 0xd98a2e) } = {}) {
+  if (m.level < 2) return; const n = m.level > 2 ? 10 : 5, P = (i, q, h) => { const a = (i / n) * Math.PI; return [u + q * Math.cos(a), o + q * 0.9 * Math.sin(a), y - high + h * high]; }, R = [[r * 0.3, 0], [r * 0.75, 0.3], [r, 0.75], [r * 0.98, 1.05]];
+  for (let i = 0; i < n; i++) { const a = ((i + 0.5) / n) * Math.PI; for (let k = 1; k < R.length; k++) m.flat(f, [P(i, ...R[k - 1]), P(i + 1, ...R[k - 1]), P(i + 1, ...R[k]), P(i, ...R[k])], [Math.cos(a), Math.sin(a), -0.2], look); } m.flat(f, Array.from({ length: n + 1 }, (_, i) => P(i, r * 0.95, 1)), [0, 0, 1], { ...EARTH_POT, whole: true });
+}

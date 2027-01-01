@@ -79,6 +79,8 @@ import { TIDELINE } from './tideline.js';
 import { CREAM_HOUSE } from './creamhouse.js';
 import { OLD_TOWN } from './oldtown.js';
 import { CARRON_FARM } from './carronfarm.js';
+import { CARRON_ROW } from './carronrow.js';
+import { TOWN_PLACE } from './townplace.js';
 import { HIGHER_TOWN_LONG } from './highertownlong.js';
 import { CARRON_CHALET } from './carronchalet.js';
 import { GREEN_CHALETS } from './greenchalets.js';
@@ -331,5 +333,7 @@ export const MADE = {
   ...PORTHCRESSA_GREEN,
   ...PENNLYON_WEST,
   ...CARRON_FARM,
+  ...CARRON_ROW,
+  ...TOWN_PLACE,
   ...HIGHER_TOWN_LONG,
 };
