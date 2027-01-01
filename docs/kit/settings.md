@@ -428,6 +428,7 @@ Plants of a place, from its rows in tools/scenery/own/ or given in the house's o
 - `beschorneria(f, u, o, y, size, stems = [[0.4, 1.6, 1.5], [2.6, 1.3, 1.3]], seed = 1)`: A lily of the Mexican highlands, beschorneria (P135): a rosette of soft grey-green swords, and out of it coral-red stems that lean right over, hung along their outer half with bracts of the same red. stems: [which way it leans, how far it reaches, how high it rises] each.
 - `twigBush(f, u, o, y, { high = 1.1, wide = 1.2, many = 150, tones = [0x6d4a34, 0x7c563c, 0x5c3f2e, 0x8a6547], seed = 1 } = {})`: A bare brown shrub in winter, all fine twigs (Island Fish): `high` and `wide` its size, many: twigs from the foot, each of which forks twice.
 - `echiumTree(f, { at: [u, o], foot, fork, r = 0.06, heads })`: An old tree echium in flower that has branched: a bare trunk at `at` [u, o] from `foot` to `fork`, a curving bough to each of heads [u, o, y, top], there a ruff of long leaves, and a tall spike of blue flowers from it up to `top` (P1259).
+- `palmMops(heads, leaves = 60)`: The heads of cabbage palms seen over water or from across a field, where the full ones cost too much: each of `heads` [x, z, y, size] a ball of pointed leaves, the lowest ones hanging. leaves: how many a head.
 
 ### kit/porches.js
 What is built on to a house: porches, hoods, balconies, garden rooms, flat-roofed rooms, and sheds.
@@ -814,6 +815,7 @@ Walls, boulders and fences of gardens and yards, along a line of places.
 - `eggPost(f, u, o, { foot, top, wide = 0.5, egg: [w, h] = [0.44, 0.58], hex = 0xa79e90, seed = 1 })`: A gatepost of one rough granite stone with an egg of granite set on end in cement upon it, as St Martin's has by a few gates (P1062). foot, top: of the post; egg: how wide and how tall; hex: the stone's colour.
 - `grainedStone(f, shape, around, up, tone, seed = 1, rough = 0.004)`: One stone of coarse weathered granite, its crystals standing out pale and dark: a skin of `around` by `up` points, smooth to the light. shape(a, t) gives [u, y, o] in the frame at angle a and t of the way up.
 - `ropedPosts(f, line, { high = 0.95, r = 0.045, sag = 0.1, wood = 0x8a7d6b, rope = of('concrete', 0xb3a68c), seed = 1 } = {})`: Posts of split driftwood with a slack rope from head to head, along [u, o, foot] places (Covean Cottage, P254); high: of the posts, each a little its own.
+- `bowedTrellis(f, u0, u1, o, y0, y1, look)`: A panel of trellis with a bowed head, as a fence has them, from u0 to u1 on a line at o: its edge and its crossed laths in the colour of `look`
 
 ## kit.js: `window(m, f, ...)`
 - `chance(n)`

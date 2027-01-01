@@ -63,6 +63,8 @@ import { MOONROCK } from './moonrock.js';
 import { BRYHER_POST } from './bryherpost.js';
 import { VINE_CAFE } from './vinecafe.js';
 import { VINE_LANE } from './vinelane.js';
+import { BRYHER_SHORE } from './bryhershore.js';
+import { BRYHER_TOWN_HILL } from './bryhertownhill.js';
 import { MOONROCK_HOUSES } from './moonrockhouses.js';
 import { SOLEIL_BEACH } from './soleilbeach.js';
 import { RED_ROOF } from './redroof.js';
@@ -408,6 +410,8 @@ export const MADE = {
   ...BRYHER_POST,
   ...VINE_CAFE,
   ...VINE_LANE,
+  ...BRYHER_SHORE,
+  ...BRYHER_TOWN_HILL,
   ...MOONROCK_HOUSES,
   ...LEUMEAH,
   ...SANTAMANA,
