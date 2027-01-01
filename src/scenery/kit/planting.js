@@ -469,11 +469,11 @@ export function echiumTree(m, f, { at: [u, o], foot, fork, r = 0.06, heads }) {
 }
 
 const MOP = [0x57653a, 0x667243, 0x48552b, 0x777f52].map((c) => of('render', c));
-// The heads of cabbage palms seen over water or from across a field, where the full ones cost too much: each of `heads` [x, z, y, size] a ball of pointed leaves, the lowest ones hanging. leaves: how many a head.
-export function palmMops(m, heads, leaves = 60) {
+// The heads of cabbage palms seen over water or from across a field, where the full ones cost too much: each of `heads` [x, z, y, size] a ball of pointed leaves, the lowest ones hanging. leaves: how many a head; tones: their colours, as looks.
+export function palmMops(m, heads, leaves = 60, tones = MOP) {
   heads.forEach(([x, z, y, size], k) => { for (let i = 0; i < leaves; i++) {
     const up = 1 - (1.75 * (i + 0.5)) / leaves, a = i * 2.39996 + k * 1.3, c = Math.cos(a), s = Math.sin(a), flat = Math.sqrt(Math.max(0, 1 - up * up)), R = size * (0.46 + 0.12 * chance(i * 3.1 + k * 7.7)), v = size * 0.035, h = y + up * R * 0.8, mid = [x + c * flat * R * 0.5, y + up * R * 0.5 + R * 0.06, z + s * flat * R * 0.5];
-    m.mesh.blade([[x, y, z], [mid[0] - s * v, mid[1], mid[2] + c * v], [x + c * flat * R, h - R * 0.12, z + s * flat * R], [mid[0] + s * v, mid[1], mid[2] - c * v]], [c * 0.5, 0.8, s * 0.5], MOP[(i + k) % 4], [0.55, 0.9, 1.05, 0.9]);
+    m.mesh.blade([[x, y, z], [mid[0] - s * v, mid[1], mid[2] + c * v], [x + c * flat * R, h - R * 0.12, z + s * flat * R], [mid[0] + s * v, mid[1], mid[2] - c * v]], [c * 0.5, 0.8, s * 0.5], tones[(i + k) % tones.length], [0.55, 0.9, 1.05, 0.9]);
   } });
 }
 
