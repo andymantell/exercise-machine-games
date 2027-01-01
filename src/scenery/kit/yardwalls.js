@@ -9,9 +9,9 @@ import { BANK } from '../wallbank.js';
 import { granite, oldBoards, POINTING as JOINTS } from '../recipes.js';
 import { LAYER } from '../textures.js';
 import { between, gloss, of, outward as side, stretch, tint, xz, lineAt } from './basics.js';
-import { wornPaving } from './ground.js';
 import { uprightBoards as boards, GREY_LOOSE, GREY_RUBBLE, OLD_RUBBLE, post, laidWall } from './walls.js';
 import { lettering } from './lettering.js';
+import { wornPaving } from './ground.js';
 
 const CUT = [0x918c80, 0x868175, 0x9a9588, 0x8a8578].map((c) => of('concrete', c));
 // A mortared wall along [u, o] points, a row of rough stones laid along its top. foot, top: [height, height] at its ends; capLong: the shortest and longest of the top stones, which stand out by `lip`.
@@ -809,4 +809,11 @@ export function solidSteps(m, f, { u0, u1, o0, y1, y0, n, going, foot = y0 - 0.4
   if (!some) return; const { far = of('coursed', 0x9a8f7d), ...stone } = masonry, O = o0 + n * going; // the two sides, their heads following the steps
   for (const [u, s] of [[u0, -1], [u1, 1]]) { const { g, s: w } = side(f, u, s), top = [[0, y1 - rise], [o0, y1 - rise], [O, y0 - 0.02]].map(([o, y]) => [w * o, y]).sort((a, b) => a[0] - b[0]), wall = { u0: Math.min(0, w * O), u1: Math.max(0, w * O), y0: foot, top }; if (m.level > 1) oldwall(m, g, wall, { lay: fitted, size: [0.4, 0.24], cell: 0.16, out: 0.012, ...stone, mortar: { ...stone.mortar, whole: true }, seed: seed + s }); else m.wall(g, { ...wall, look: { ...far, whole: true } }); }
   m.flat(f, [[u0, O - 0.01, foot], [u1, O - 0.01, foot], [u1, O - 0.01, y0], [u0, O - 0.01, y0]], [0, 1, 0], far);
+}
+
+const BED_EDGE = [0xa59a8b, 0x968b7d, 0xb3a898, 0x8a8175, 0xa8968a].map(lin);
+// A row of squared field stones set side by side to hold the edge of a planted bed, no mortar showing (the bed under the terrace at Racket Town, P1281, P1347). line: [u, o] places; y: the ground, a number or (u, o) => height; high, wide: of the stones; long: the shortest and the longest.
+export function stoneBedEdge(m, f, line, y, { high = 0.34, wide = 0.3, long = [0.24, 0.46], tones = BED_EDGE, seed = 1 } = {}) {
+  const Y = typeof y === 'function' ? y : () => y, near = m.level > 2; if (m.level < 2) { for (let i = 1; i < line.length; i++) { const [a, b] = [line[i - 1], line[i]], [x, , z] = f.at(...a, 0), [p, , q] = f.at(...b, 0), g = new Frame(x, z, p - x, q - z), h = Y(...a); m.box(g, 0, Math.hypot(p - x, q - z), -wide / 2, wide / 2, h - 0.2, h + high, { layer: LAYER.concrete, color: tones[0] }, { back: true }); } return; }
+  for (let i = 1, n = 0, d = 0; i < line.length; i++) { const [a, b] = [line[i - 1], line[i]], L = Math.hypot(b[0] - a[0], b[1] - a[1]), way = Math.atan2(b[1] - a[1], b[0] - a[0]); for (; d < L; n++) { const c = (v) => chance(seed + n * 3.9 + v), l = (long[0] + (long[1] - long[0]) * c(1)) * (near ? 1 : 1.5), t = (d + l / 2) / L, u = a[0] + (b[0] - a[0]) * t, o = a[1] + (b[1] - a[1]) * t, h = (high + 0.14) * (0.86 + 0.28 * c(2)); boulder(m, f, u, o, Y(u, o) - 0.14 + h / 2, [l * 1.04, wide * (0.9 + 0.3 * c(3)), h], way + 0.16 * (c(4) - 0.5), seed + n, { tones, square: 0.78, rough: 0.05, sides: [16, 9] }); d += l; } d -= L; }
 }

@@ -121,6 +121,7 @@ import { THE_BANK } from './thebank.js';
 import { STRAND_EAST } from './strandeast.js';
 import { STRAND_SHELTER } from './strandshelter.js';
 import { STRAND_TWELVE } from './strand12.js';
+import { PINK_TERRACE } from './pinkterrace.js';
 import { BALCONY_HOUSE } from './balconyhouse.js';
 import { TRINITY_COTTAGES } from './trinitycottages.js';
 import { AGNES_BARN } from './agnesbarn.js';
@@ -185,6 +186,10 @@ import { AVOCA } from './avoca.js';
 import { DIAL_ROCKS } from './dialrocks.js';
 import { READING_ROOM } from './readingroom.js';
 import { HILLTOP_HOUSE } from './hilltop.js';
+import { ROWESFIELD_HOUSE } from './rowesfield.js';
+import { BOROUGHFARM_HOUSE } from './boroughfarm.js';
+import { RACKET_TOWN } from './rackettown.js';
+import { HELIPORT_HOUSES } from './heliport.js';
 import { TOWNSHILL_HOUSE } from './townshill.js';
 import { GLEN_HOUSE } from './glen.js';
 import { COMMUNITY_CENTRE } from './communitycentre.js';
@@ -319,6 +324,10 @@ export const MADE = {
   ...DIAL_ROCKS,
   ...READING_ROOM,
   ...HILLTOP_HOUSE,
+  ...ROWESFIELD_HOUSE,
+  ...BOROUGHFARM_HOUSE,
+  ...RACKET_TOWN,
+  ...HELIPORT_HOUSES,
   ...TOWNSHILL_HOUSE,
   ...IVY_ROSE,
   ...DOLPHIN_COTTAGE,
@@ -501,6 +510,7 @@ export const MADE = {
   ...STRAND_EAST,
   ...STRAND_SHELTER,
   ...STRAND_TWELVE,
+  ...PINK_TERRACE,
   ...BALCONY_HOUSE,
   ...TRINITY_COTTAGES,
   ...AGNES_BARN,
