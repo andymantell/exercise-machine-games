@@ -7,10 +7,15 @@ import { Earcut } from 'three/src/extras/Earcut.js';
 export function carver(quays, heightAt) {
   const REACH = 7, key = (x, z) => (Math.round(x * 2) + 32768) * 65536 + Math.round(z * 2) + 32768, seen = new Map();
   const rings = quays.map(({ ring, floor }) => { const xs = ring.map((p) => p[0]), zs = ring.map((p) => p[1]); return { ring, floor, x0: Math.min(...xs) - REACH, x1: Math.max(...xs) + REACH, z0: Math.min(...zs) - REACH, z1: Math.max(...zs) + REACH }; });
+  // Those that may be in reach of a place, by squares of CELL metres, in the order given: every house with its land sunk under it is one, and every point of the land asks.
+  const squares = new Map(), none = [], cell = (v) => Math.floor(v / CELL);
+  for (const q of rings) for (let i = cell(q.x0); i <= cell(q.x1); i++) for (let j = cell(q.z0); j <= cell(q.z1); j++) { const k = i * 65536 + j; if (!squares.has(k)) squares.set(k, []); squares.get(k).push(q); }
+  const about = (x, z) => squares.get(cell(x) * 65536 + cell(z)) ?? none;
   // The nearest quay to a place, if one is in reach: d m from it (0 on it), `wall` m from its edge, on it or off it.
   const nearest = (x, z) => {
+    const some = about(x, z); if (!some.length) return null;
     let n = null;
-    for (const q of rings) {
+    for (const q of some) {
       if (x < q.x0 || x > q.x1 || z < q.z0 || z > q.z1) continue;
       const { ring, floor } = q, k = key(x, z); if (seen.has(k)) return seen.get(k);
       let inside = false, d = 1e9, away;
@@ -26,7 +31,7 @@ export function carver(quays, heightAt) {
       n = { d: inside ? 0 : d, wall: floor === undefined ? d : Infinity, away, floor };
       if (inside && floor === undefined) { n.beside = [x - away[0] * (d + 4), z - away[1] * (d + 4)]; n.deck = (q.deck ??= deckOf(ring))(x, z); } // the nearest open ground, past the wall
     }
-    if (n || rings.some((q) => x >= q.x0 && x <= q.x1 && z >= q.z0 && z <= q.z1)) seen.set(key(x, z), n);
+    if (n || some.some((q) => x >= q.x0 && x <= q.x1 && z >= q.z0 && z <= q.z1)) seen.set(key(x, z), n);
     return n;
   };
   const carve = (x, z, y, cell) => {
@@ -50,6 +55,7 @@ export function carver(quays, heightAt) {
   return carve;
 }
 
+const CELL = 32;
 const UNDER = 0.3; // m the land keeps below a deck
 // The height of a deck at a place on it.
 function deckOf(ring) {
