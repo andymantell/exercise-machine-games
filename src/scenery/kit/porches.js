@@ -2,7 +2,7 @@
 import { fitted, oldwall } from '../hewn.js';
 import { block, chance, gutter, HALL, PAINTS, ridge, rolltiles, shiplap, timber } from '../kit.js';
 import { Frame, lin, LOOK } from '../parts.js';
-import { granite, POINTING } from '../recipes.js';
+import { granite, POINTING, pantiles } from '../recipes.js';
 import { LAYER } from '../textures.js';
 import { gloss, of, outward as side, between, hexes as tones, xz } from './basics.js';
 import { tubChair } from './furniture.js';
@@ -143,6 +143,21 @@ export function flatRoom(m, f, u0, u1, o0, o1, foot, top, look, holes = [], side
   const g = f.back(0, 0), L = f.across(u0, 0, -1), Q = f.across(u1, 0, 1), put = (h, wall) => { if (m.level < 1) { m.wall(h, { ...wall, holes: [], look }); for (const w of wall.holes) m.window(h, (wall.o ?? 0) + 0.02, w.style === 'door' ? { ...w, style: 'one' } : w); } else m.wall(h, { ...wall, look }); };
   put(g, { u0: -u1, u1: -u0, o: o1, y0: foot, top: [[-u1, top], [-u0, top]], holes }); put(L, { u0: -o1, u1: -o0, y0: foot, top: [[-o1, top], [-o0, top]], holes: sides }); put(Q, { u0: o0, u1: o1, y0: foot, top: [[o0, top], [o1, top]], holes: [] });
   m.box(f, u0 - 0.06, u1 + 0.06, -o1 - 0.08, -o0, top - 0.12, top + 0.06, WHITE_FLATROOM, { under: true, back: true }); m.flat(f, [[u0, -o1, top + 0.065], [u1, -o1, top + 0.065], [u1, -o0, top + 0.065], [u0, -o0, top + 0.065]], [0, 0, 1], FELT);
+}
+
+const OLDPLANK = gloss(0x33231c, 'brown', 170);
+const SLAB = of('concrete', 0x8d8a80);
+// A small old porch on a front wall at o = 0, its ridge running out at u: rough walls, a boarded door between the corner stones, a rendered gable under thin stone slabs, and worn pantiles deep in lichen and moss (P1185).
+// half: half its width; out: how far it stands; door: [u0, u1, head]; stone: for `granite`, or lay(frame, wall, seed): whatever else makes its walls; tiles: what `pantiles` is told of clay and growth.
+export function tiledPorch(m, f, { u, half, out, y0, eave, peak, door, stone, gable = of('concrete', 0x9a9182), tiles = {}, leaf = OLDPLANK, lay = (g, w, n) => granite(m, g, w, 'coursed', { ...stone, seed: n }), seed = 1 }) {
+  const a = u - half, b = u + half, fine = m.level > 1, k = (peak - eave) / half, over = 0.1, front = { u0: a, u1: b, o: out, y0, top: [[a, eave], [b, eave]], holes: [{ u0: door[0], u1: door[1], y0: y0 + 0.05, y1: door[2], style: 'door', leaf: 'plank', deep: 0.12, paint: leaf, frame: leaf, sill: false, step: false }] };
+  lay(f, front, seed); lay(f.across(a, 0, -1), { u0: 0, u1: out, y0, top: [[0, eave], [out, eave]] }, seed + 1); lay(f.across(b, 0, 1), { u0: -out, u1: 0, y0, top: [[-out, eave], [0, eave]] }, seed + 2);
+  m.flat(f, [[a, out, eave - 0.02], [b, out, eave - 0.02], [u, out, peak - 0.03]], [0, 1, 0], gable); if (fine) m.box(f, a, b, out - 0.1, out + 0.03, eave - 0.05, eave + 0.05, SLAB, { under: true });
+  for (const way of [1, -1]) { // its roof: one slope to each side, its ends under stone slabs
+    const g = f.across(u, 0, way), s = -way, ends = [s * (out + over), 0].sort((p, q) => p - q); pantiles(m, g, { u0: ends[0], u1: ends[1], top: [0, peak + 0.02], foot: [half + 0.12, eave - 0.12 * k + 0.02], seed: seed + way, ...tiles });
+    if (fine) m.flat(f, [[u, out + over + 0.01, peak + 0.06], [u + way * (half + 0.13), out + over + 0.01, eave - 0.13 * k + 0.06], [u + way * (half + 0.13), out + over + 0.01, eave - 0.13 * k - 0.05], [u, out + over + 0.01, peak - 0.05]], [0, 1, 0], SLAB);
+  }
+  if (fine) m.mesh.bar(f.at(u, 0, peak + 0.06), f.at(u, out + over, peak + 0.06), 0.08, SLAB, 6);
 }
 
 const DECKING = [0x6f5845, 0x644e3c, 0x7a624e, 0x6b5442];
