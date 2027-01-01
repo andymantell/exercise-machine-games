@@ -51,7 +51,7 @@ Made by `node tools/kit/index.mjs` from the source. Do not edit. What each part 
 - `porch(f, o, { over = 0.12, surround, frame, wide = 0.92, u0, u1, y0, deep = 1.4, high = 2.1, rise = 0.6, kind = 'gabled', wall, cover, look = white, door: where = 'front', leaf, doorLook, glazed, foot = 0.5, tiles, blind = false, trim = look })`
 - `ashlar(f, wall, { tones, look: far, mortar, high = [0.24, 0.4], long = [0.35, 0.95], seed = 1, low = 0, joint = 0.011, rag = 0, vary = 0.24, skin = LAYER.concrete, swell = 0, split = 0, rough = 0, skip = [], fill = false } = {})`
 - `packed(f, wall, { tones, look, mortar, size = [0.42, 0.26], big = 0.14, joint = 0.016, swell = 0.045, round = 0.6, stain = null, lichen = null, vary = 0.22, grain = 0.05, skip = [], seed = 1 })`
-- `boulder(f, u, o, y, [l, w, h], turn, seed, { tones, lichen = null, sides = [18, 9], square = 0, rough = 0.05, way = null })`
+- `boulder(f, u, o, y, [l, w, h], turn, seed, { tones, lichen = null, sides = [18, 9], square = 0, rough = 0.05, way = null, cut = 0 })`
 - `segment(f, w, { o = 0, rise = 0.12, look, paint = null, depth = 0.13 })`
 - `carriageLamp(f, u, o, y, out = 0.16)`
 - `timber(f, hex, way = 'u', seed = 0)`
@@ -88,14 +88,17 @@ Made by `node tools/kit/index.mjs` from the source. Do not edit. What each part 
 - `back(u = 0, o = 0)`
 
 ## Plants and furniture for `garden` rows (garden.js)
-`flax`, `fern`, `agapanthus`, `tuft`, `bush`, `clipped`, `goldconifer`, `darkconifer`, `creeper`, `gazania`, `iceplant`, `purpleice`, `arctotis`, `mesem`, `palm`, `beet`, `potato`, `marigold`, `fuchsia`, `roses`, `spindle`, `russet`, `laurel`, `valerian`, `olearia`, `heathery`, `darkpetunias`, `daisies`, `turfdaisies`, `euonymus`, `rosemary`, `silverbush`, `sourfig`, `rustcrop`, `silvermat`, `goldmat`, `pelargonium`, `pinkpelargonium`, `daisybush`, `goldheath`, `mirrorbush`, `agapleaves`, `berries`, `lavender`, `blossom`, `copperleaf`, `hebe`, `plume`, `alyssum`, `straps`, `camellia`, `gladioli`, `montbretia`, `echium`, `echiumclump`, `fatsia`, `aeonium`, `greenaeonium`, `hanger`, `capedaisies`, `geranium`, `rosettes`, `aloe`, `shoots`, `palmclump`, `cordyline`
+`flax`, `fern`, `agapanthus`, `tuft`, `bush`, `clipped`, `goldconifer`, `darkconifer`, `creeper`, `gazania`, `iceplant`, `purpleice`, `arctotis`, `mesem`, `beet`, `potato`, `marigold`, `fuchsia`, `roses`, `spindle`, `russet`, `laurel`, `alexanders`, `valerian`, `olearia`, `heathery`, `darkpetunias`, `daisies`, `turfdaisies`, `euonymus`, `rosemary`, `featherbush`, `camelliatree`, `silverbush`, `sourfig`, `rustcrop`, `silvermat`, `goldmat`, `pelargonium`, `pinkpelargonium`, `daisybush`, `goldheath`, `mirrorbush`, `agapleaves`, `berries`, `lavender`, `blossom`, `copperleaf`, `hebe`, `plume`, `alyssum`, `straps`, `camellia`, `gladioli`, `montbretia`, `echium`, `alexanders`, `wintertree`, `echiumclump`, `fatsia`, `aeonium`, `greenaeonium`, `hanger`, `capedaisies`, `geranium`, `rosettes`, `aloe`, `shoots`, `palmclump`, `oldpalm`, `treeechium`, `cordyline`
 
 - `greenflax`: the plain green kind, old leaves going straw (P1210)
 - `whiteagapanthus`: the white kind (P1494)
+- `evergreen`: a tall shrub clipped by a door, bright leaves: several make a column (P1370)
+- `goldball`: a shrub with gold in its new leaves, kept as a ball (P1130)
 - `redice`: crimson
 - `yellowcrop`: a stonecrop with yellow-green rosettes
 - `iceleaves`: its shaded side, nearly all leaf
 - `paleice`: going over
+- `palm`: dead: how far down its fronds are green, of 1; wide: how thick its trunk is; reach: how long its fronds are
 - `euryops`: a bush hidden under yellow daisies (P400, P1398)
 - `poker`: red hot pokers over a tuft of straps
 - `palehydrangea`: faded pinks over a coat of leaves (P400)
@@ -103,11 +106,13 @@ Made by `node tools/kit/index.mjs` from the source. Do not edit. What each part 
 - `hydrangea`: florets: more than 26 makes each head of smaller ones, less even, as they look going over
 - `flecks`: `low`: how high it stands for its size; under 0.6 a flat carpet, as thick in the middle as at its edge
 - `stonecrop`: (P1393)
+- `hogweed`: the same habit under white heads (P716)
 - `deadheath`: a cushion that has died back, grey-brown (P1517)
 - `leafy`: a small shrub under a coat of bright leaves
 - `bramble`: brambles: small dark leaves, a few of them new (P1707)
 - `petunias`: over a `bush` in a flower box (P1478)
 - `redfuchsia`: a hardy fuchsia grown tall: small leaves, red bells hanging (P1559)
+- `maroonleaf`: a shrub with dark red leaves (P1160)
 - `cloud`: leaves and flowers all through a ball `size` across its half, not only on its skin
 - `creamplume`: a cabbage palm's flower head, full out (P1466)
 - `tanplume`: the same going over (P1466)
