@@ -78,6 +78,7 @@ import { MARYS_HOSPITAL } from './maryshospital.js';
 import { ABBEY_FARM } from './abbeyfarm.js';
 import { ABBEY_ROW } from './abbeyrow.js';
 import { CARNWETHERS } from './carnwethers.js';
+import { CARNWETHERS_GARAGE } from './carnwethersgarage.js';
 import { COUNTRY_HOUSE } from './countryhouse.js';
 import { BARNS } from './barns.js';
 import { AGNES_HIGHER_TOWN } from './agneshighertown.js';
@@ -246,6 +247,8 @@ import { TOWNSHILL_HOUSE } from './townshill.js';
 import { GLEN_HOUSE } from './glen.js';
 import { COMMUNITY_CENTRE } from './communitycentre.js';
 import { SEASPRAY_TRESCO } from './seaspraytresco.js';
+import { BEHIND_SEASPRAY } from './behindseaspray.js';
+import { FIELD_HUT_TRESCO } from './fieldhuttresco.js';
 import { NEW_GRIMSBY_SHEDS } from './newgrimsbysheds.js';
 import { BOAT_SHED_NEW_GRIMSBY } from './boatshednewgrimsby.js';
 import { STONE_HOUSE_NEW_GRIMSBY } from './stonehousenewgrimsby.js';
@@ -263,6 +266,8 @@ import { THE_WRASSE } from './thewrasse.js';
 import { PORTHCRESSA_CORNER } from './porthcressacorner.js';
 import { HUGH_STREET_BACKS } from './hughstreetbacks.js';
 import { BLUE_FRONTED_SHOP } from './bluefrontedshop.js';
+import { CHAPEL_ROW } from './chapelrow.js';
+import { OLD_WESLEYAN_CHAPEL } from './oldwesleyanchapel.js';
 import { HALANGY_POINT } from './halangypoint.js';
 import { SPANISH_LEDGE } from './spanishledge.js';
 import { TOWN_HALL } from './townhall.js';
@@ -510,7 +515,7 @@ export const MADE = {
   ...THE_WRASSE,
   ...PORTHCRESSA_CORNER,
   ...HUGH_STREET_BACKS,
-  ...BLUE_FRONTED_SHOP,
+  ...BLUE_FRONTED_SHOP, ...CHAPEL_ROW, ...OLD_WESLEYAN_CHAPEL,
   ...HALANGY_POINT,
   ...LOWER_STRAND,
   ...STRAND_CHURCH,
@@ -621,6 +626,7 @@ export const MADE = {
   ...SUNNYSIDE_SHEDS,
   ...LONGSTONE,
   ...CARNWETHERS,
+  ...CARNWETHERS_GARAGE,
   ...COUNTRY_HOUSE,
   ...BARNS,
   ...LOWER_GANILLY,
@@ -758,6 +764,8 @@ export const MADE = {
   ...HILLFOOT,
   ...MUSEUM,
   ...SEASPRAY_TRESCO,
+  ...BEHIND_SEASPRAY,
+  ...FIELD_HUT_TRESCO,
   ...WHITE_TERRACE_NEW_GRIMSBY, ...STONE_HOUSE_NEW_GRIMSBY, ...NEW_GRIMSBY_SHEDS,
   ...BOAT_SHED_NEW_GRIMSBY,
   ...GLEN_HOUSE, ...COMMUNITY_CENTRE,

@@ -1,13 +1,15 @@
 // The rendered houses of the Flying Boat slip at New Grimsby, Tresco: the two terraces north of it (Flora and Sophie, cream; Gem and Sunbeam, yellow), Endeavour at the south end, and the
 // long timber clubhouse behind Colossus. All stand in flyingboat.js's frame F, on places solved with slipcottages.js's: photos and laser survey together.
 // Read from P1210 (from the air, the terraces' backs and the clubhouse's roof), P1563 (from the air, the fronts of all), P1331 (Endeavour's back). Heights are metres over mean sea.
-// Judged: the clubhouse's walls and all its windows (the photos show its roof, and a boarded gable in shadow), the terraces' ends but for one window, how deep their balconies are, the lower
-// half of the fronts where walls and plants hide them, Endeavour's south side but for the little roof there, all rooms.
+// The four fronts of the terraces and all before them are in slipfronts.js.
+// Judged: the clubhouse's walls and all its windows (the photos show its roof, and a boarded gable in shadow), the terraces' ends but for one window, Endeavour's south side but for the little roof there, all rooms.
 import { plant } from '../garden.js';
 import { Frame } from '../parts.js';
 import { frameOf } from './slipcottages.js';
 import { yardBehind } from './slipground.js';
+import { SLIP_GARDENS, slipFront } from './slipfronts.js';
 import { built as by, gloss, of } from '../kit/basics.js';
+import { stainedStack } from '../kit/chimneys.js';
 import { gabledWing as wing, tonedBoards as boarded } from '../kit/walls.js';
 import { lichenSlate as slates, leanRoof as lean, roofVents as vents } from '../kit/roofs.js';
 import { thinRails as rails } from '../kit/metal.js';
@@ -16,8 +18,8 @@ export { gabledWing as wing } from '../kit/walls.js';
 export { thinRails as rails } from '../kit/metal.js';
 
 const BLUE = gloss(0xa6c9da), DEEP = gloss(0x2f78b8), NAVY = gloss(0x1f2b44), BLACK = gloss(0x232427), LEAD = of('render', 0x8f969c), TERRACOTTA = of('render', 0xb05f3c), DARK = of('concrete', 0x2b2420), GREYED = of('boards', 0x8f8674), OAK = of('boards', 0xb29c7c);
-const STONE = of('rubble', 0xab9674), CAP = of('slate', 0x7c7d78), BROWN = gloss(0x5a3a26), WEATHERED = 0x68594d;
-const OLD = slates(0x54585a, 0x7a7448, 0.55), CLEAN = slates(0x666a6e, 0x77715c, 0.4);
+const BROWN = gloss(0x5a3a26), WEATHERED = 0x68594d;
+const OLD = slates(0x6d7778, 0x77744f, 0.2), CLEAN = slates(0x666a6e, 0x77715c, 0.4);
 const casement = (u0, u1, y0, y1, more) => ({ u0, u1, y0, y1, style: { split: [0.5], grid: [1, 2] }, make: 'casement', paint: BLUE, deep: 0.1, sill: false, ajar: false, ...more }), single = (u0, u1, y0, y1, more) => casement(u0, u1, y0, y1, { style: { split: [], grid: [1, 2] }, ...more });
 const french = (u0, u1, y0, y1, leaves = 2, more) => ({ u0, u1, y0, y1, style: 'door', leaf: 'glazed', leaves, paint: BLUE, frame: BLUE, sill: false, deep: 0.1, step: false, ...more });
 export const turn = (h, more) => ({ ...h, u0: -h.u1, u1: -h.u0, ...more }); // a hole read from left to right in front, on a face seen from behind
@@ -25,19 +27,19 @@ export const turn = (h, more) => ({ ...h, u0: -h.u1, u1: -h.u0, ...more }); // a
 const post = (m, f, s, d, y0, y1, look = BLUE) => m.box(f, s - 0.055, s + 0.055, -d - 0.055, -d + 0.055, y0, y1, look, { back: true });
 
 // The two terraces. s runs along the front from its north corner, d back from it. Each is drawn as two houses, the join at `mid`.
-const YELLOW = of('render', 0xd9b679), SHADED = of('render', 0xcdab7c), CREAM = of('render', 0xdccaa4), BUTTER = of('render', 0xdcb980), PINK = of('render', 0xcdb8a2), LICHEN = of('render', 0xa8965a);
-const B = { at: [-35.867, -17.282], th: -0.244, L: 13.2, D: 8.2, R: 13.57, E: 10.55, mid: 6.62, look: CREAM, back: PINK, low: [[0.15, 2.05], [6.95, 8.95]], up: [[0.95, 2.4], [7.45, 8.95]], win: [[4.2, 5.1], [10.95, 11.8]], pipe: [6.25, 12.95] };
-const A = { at: [-23.473, -23.682], th: -0.256, L: 13.6, D: 8.7, R: 13.41, E: 10.55, mid: 6.8, look: YELLOW, back: YELLOW, low: [[0.35, 2.35], [7.05, 9.0]], up: [[1.1, 2.65], [7.7, 9.2]], win: [[4.35, 5.2], [10.9, 11.75]], pipe: [6.45, 13.3] };
+const YELLOW = of('render', 0xd9b679), SHADED = of('render', 0xcdab7c), CREAM = of('render', 0xdccfbd), BUTTER = of('render', 0xdcb980), PINK = of('render', 0xcdb8a2), LICHEN = of('render', 0xa8965a);
+// ends: where the two end walls stand; fronts: where each house's own measures begin along s, up: how much higher than the yellow ones they stand (slipfronts.js); stacks: the chimneys' middles.
+const B = { at: [-35.867, -17.282], th: -0.244, L: 13.2, D: 8.2, R: 13.58, E: 10.61, mid: 6.62, look: CREAM, back: PINK, ends: [-0.15, 13.43], fronts: [-0.1, 6.64], up: 0.07, stacks: [0.28, 12.96] };
+const A = { at: [-23.473, -23.682], th: -0.256, L: 13.6, D: 8.7, R: 13.46, E: 10.55, mid: 6.5, look: YELLOW, back: YELLOW, ends: [-0.3, 13.26], fronts: [-0.242, 6.458], up: 0, stacks: [0.1, 12.74] };
 
 function terrace(m, T, i) {
-  const { L, D, R, E, mid, look } = T, f = frameOf(T), [s0, s1] = i ? [mid, L - 0.05] : [0.05, mid], c = D / 2, k = (R - E) / (c - 0.2), fine = m.level > 1, near = m.level > 2, FOOT = 4.7, TOP = m.level < 1 ? E : 10.42, W0 = 0.2, W1 = D - 0.2, g = f.back(0, -W0).back(0, 0), Z = f.back(0, -W1), [u0, u1] = T.up[i], [l0, l1] = T.low[i], [w0, w1] = T.win[i];
-  // (from afar the strip over the upper windows is too narrow to be drawn, so they reach the eave: TOP)
-  m.wall(g, { u0: s0, u1: s1, y0: FOOT, top: [[s0, E], [s1, E]], look, holes: [french(u0, u1, 8.55, TOP), french(l0, l1, 5.72, 7.75, 4), casement(w0, w1, 9.3, TOP), casement(w0 + 0.05, w1 + 0.05, 6.85, 7.8)] });
+  const { D, R, E, mid, look } = T, f = frameOf(T), [s0, s1] = i ? [mid, T.ends[1]] : [T.ends[0], mid], c = D / 2, k = (R - E) / (c - 0.2), fine = m.level > 1, FOOT = 4.7, W0 = 0.2, W1 = D - 0.2, Z = f.back(0, -W1);
+  slipFront(m, f, T.fronts[i], { s0, s1, foot: FOOT, eave: E, cream: T === B, pipe: [6.5, 6.43][i], up: T.up, lamp: T === B ? [] : i ? [[6.22, 7.86]] : [[6.36, 7.6]] }); if (m.level > 0) SLIP_GARDENS[T === B ? (i ? 'sophie' : 'flora') : i ? 'sunbeam' : 'gem'](m, f);
   { const G = i ? f.across(s1, 0, 1) : f.across(s0, 0, -1), p = i ? (d) => d : (d) => -d, line = [[p(W0), E], [p(c), R - 0.05], [p(W1), E]].sort((a, b) => a[0] - b[0]); m.wall(G, { u0: line[0][0], u1: line[2][0], y0: FOOT, top: line, look: i ? look : T.back, holes: i || T !== B ? [] : [turn(single(5.62, 6.2, 8.55, 9.85))] }); }
   // the back, with its windows; the wings hide the rest of it
   const rear = T === B ? (i ? [casement(11.35, 12.25, 8.95, 10.1)] : []) : (i ? [single(7.9, 8.5, 8.7, 10.0), single(9.3, 9.95, 8.95, 10.0)] : [casement(1.1, 2.0, 8.6, 10.0)]); m.wall(Z, { u0: -s1, u1: -s0, y0: FOOT, top: [[-s1, E], [-s0, E]], look: T.back, holes: rear.map((h) => turn(h)) });
   m.roof(f, { u0: s0 - (i ? 0 : 0.06), u1: s1 + (i ? 0.06 : 0), mid: -c, ridge: R, front: [-W0, E], back: [-W1, E], cover: OLD, eaves: 0.16, tiles: TERRACOTTA, spout: BLACK });
-  { const s = i ? (T === B ? 12.85 : 13.02) : (T === B ? 0.42 : 0.25); m.chimney(f, { u: s, o: -c, y0: R - 0.6, y1: R + 0.72, w: 1.0, l: 0.78, look: LICHEN, pots: 1, pot: 'short', clay: gloss(0x9a4a32), plain: true, drip: false }); if (fine) m.box(f, s - 0.6, s + 0.6, -c - 0.5, -c + 0.5, R + 0.66, R + 0.75, LICHEN, { under: true, back: true }); }
+  stainedStack(m, f, { u: T.stacks[i], o: -c, w: 0.87, l: 1.0, y0: R - 0.6, y1: R + 0.68, look: of('render', T === B ? 0xbfae8c : 0xa99065), cap: of('concrete', 0xa09a88), marks: [0xa37a35, 0xb48635, 0x8a8068], much: 0.6, pot: 0.2, clay: of('render', 0x4a2622), seed: i + 2 });
   const meets = (y) => c + (R - y) / k; // how far back the big roof is down to y
   if (T === B) {
     const w = i ? { a: 8.42, w: [1.72, 1.72], hole: [7.92, 8.75], side: { right: [single(10.6, 11.25, 8.8, 9.95)] } } : { a: 5.06, w: [1.81, 1.64], hole: [4.55, 5.4], side: { left: [single(10.6, 11.25, 8.9, 10.0), single(10.55, 11.2, 5.95, 7.3)] } }, end = 12.35;
@@ -58,17 +60,8 @@ function terrace(m, T, i) {
       lean(m, f, 1.6, 3.4, [W1, 8.95], [11.1, 7.75], OLD, BLUE); post(m, f, 1.75, 11.0, 5.2, 7.8); if (m.level > 0) m.box(f.across(3.4, 0, -1), -10.05, -9.1, 0, 0.03, 5.72, 7.72, BROWN);
     }
   }
-  // the balcony: a deck on a beam, boarded at both ends, on a wall of stone at the north and a post at the south; beside it a stone wall runs out between two gardens
-  const b0 = l0 - 0.42, b1 = l0 + 2.72, out = 1.55, o = -W0, e = o + out;
-  if (m.level > 0) {
-    if (m.level < 2) m.box(f, b0 - 0.1, b1 + 0.1, o, e, 8.03, 8.42, OAK, { under: true }); // from afar deck and beam are one, or both are too narrow to be drawn
-    else { m.box(f, b0, b1, o, e, 8.28, 8.42, GREYED, { under: true }); m.box(f, b0 - 0.1, b1 + 0.1, e - 0.2, e, 8.03, 8.28, OAK, { under: true, back: true }); }
-    for (const s of [b0, b1]) m.box(f, s - 0.03, s + 0.03, o, e, 8.42, 9.5, GREYED, { back: true }); m.box(f, b0 - 0.35, b0 + 0.02, o, e - 0.05, FOOT, 8.03, STONE); m.box(f, b1 - 0.1, b1 + 0.1, e - 0.2, e, 5.0, 8.03, OAK, { back: true });
-    m.box(f, b0 - 0.4, b0 - 0.02, e, e + 2.4, FOOT, 7.05, STONE); if (fine) { m.box(f, b0 - 0.44, b0 + 0.02, e, e + 2.44, 7.05, 7.13, CAP, { under: true }); m.box(f, l1 + 0.05, b1 + 0.02, o, o + 0.12, FOOT, 7.95, STONE); }
-  }
   if (!fine) return;
-  rails(m, f, [[b0, e - 0.04], [b1, e - 0.04]], 8.5, 9.48, OAK, 0.12); if (near) for (let q = 0.5; q < 3; q += 0.55) m.box(f, b0 + q - 0.04, b0 + q + 0.04, o, e - 0.2, 8.12, 8.28, OAK, { under: true });
-  m.pipe(g, T.pipe[i], 0, 5.3, E - 0.1, BLACK); if (T === B) { if (!i) m.pipe(Z, -0.55, 0, 5.3, E - 0.1, BLACK); else m.pipe(f.back(0, -14.7), -9.95, 0, 5.3, 7.3, BLACK); } else if (i) m.pipe(f.across(10.26, 0, -1), -12.6, 0, 5.3, 9.8, BLACK); else m.pipe(Z, -0.45, 0, 5.3, E - 0.1, BLACK);
+  if (T === B) { if (!i) m.pipe(Z, -0.55, 0, 5.3, E - 0.1, BLACK); else m.pipe(f.back(0, -14.7), -9.95, 0, 5.3, 7.3, BLACK); } else if (i) m.pipe(f.across(10.26, 0, -1), -12.6, 0, 5.3, 9.8, BLACK); else m.pipe(Z, -0.45, 0, 5.3, E - 0.1, BLACK);
   if (T === A && !i) m.pipe(f.across(3.4, 0, -1), -12.6, 0, 5.3, 9.8, BLACK); if (T === B && !i) m.pipe(f.across(3.25, 0, -1), -11.6, 0, 5.3, 10.2, BLACK);
   vents(m, f, (i ? [7.6, 9.4, 10.9] : [1.9, 3.6, 5.1]).flatMap((s) => [[s, c + 1.15]]), { mid: c, R, k });
 }

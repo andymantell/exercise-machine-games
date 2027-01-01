@@ -1,16 +1,16 @@
 // What is built on to a house: porches, hoods, balconies, garden rooms, flat-roofed rooms, and sheds.
 import { fitted, oldwall, blunt, hewn } from '../hewn.js';
-import { block, chance, glazing, gutter, HALL, PAINTS, ridge, rolltiles, shiplap, timber, corrugated } from '../kit.js';
+import { block, chance, corrugated, glazing, gutter, HALL, PAINTS, ridge, rolltiles, shiplap, timber } from '../kit.js';
 import { Frame, lin, LOOK } from '../parts.js';
 import { granite, lichen, POINTING, slated, pantiles } from '../recipes.js';
 import { LAYER } from '../textures.js';
-import { castColumn, scallopBracket, uprightBars } from './metal.js';
 import { gloss, of, outward as side, between, hexes as tones, tint, xz, turnedAt } from './basics.js';
 import { tubChair } from './furniture.js';
+import { leafMound } from './planting.js';
 import { sideWall as flank, post, GREY_RUBBLE as STONES, hungSlates, rubbleFace, uprightBoards, laidWall } from './walls.js';
 import { oakLight as oak, roundArch } from './windows.js';
 import { outSlope, slatePitch, crossSlope, gableCopings, mouldedKneelers } from './roofs.js';
-import { leafMound } from './planting.js';
+import { castColumn, scallopBracket, uprightBars } from './metal.js';
 
 const WALL = of('render', 0xf1eee6);
 const WHITE = gloss(0xf6f6f2);
@@ -842,4 +842,18 @@ export function screenedRail(m, f, o, posts, y, { high = 1.6, rail = 1.0, gap = 
   for (const [h0, h1] of [[0.06, 0.1], [high - 0.035, high]]) m.box(f, a, b, o - 0.085, o - 0.055, y + h0, y + h1, paint, { under: true, back: true });
   if (m.level > 2) for (let i = 1; i < posts.length; i++) for (const u of [posts[i - 1] + 0.05, posts[i] - 0.05]) m.box(f, u - 0.004, u + 0.004, o - 0.076, o - 0.068, y + 0.1, y + high - 0.035, gloss(0x9fb9c4), { back: true });
   for (const [u, h] of tall) m.mesh.bar(f.at(u - 0.06, o + 0.03, y), f.at(u - 0.06, o + 0.03, y + h), 0.025, mast, 6);
+}
+
+const DRIFTED = [0x8b8176, 0x7e756b, 0x988e82, 0x857a6d, 0x91887d], BALUSTER = gloss(0x8f9496, 'grey');
+// A balcony of timber gone silver on the ends of its joists, over a deep beam (Gem, Sunbeam and Sophie, P1247, P1310, P1308): thin upright bars of steel before it, both its ends closed with upright boards. u0 to u1 along a wall at o, `out` deep; deck, rail: how high its floor and its rail are; beam: [its foot, its top], a little behind the edge and round both ends; posts: where its posts stand along the front, one at either end besides; joists: metres between them.
+export function boardedBalcony(m, f, { u0, u1, o = 0, out = 1.4, deck, rail = deck + 1.1, beam = [deck - 0.48, deck - 0.14], posts = [], joists = 0.57, tones = DRIFTED, steel = BALUSTER, seed = 1 }) {
+  const e = o + out, T = (i, way = 'u') => timber(f, tones[i % tones.length], way, seed + i * 0.37), B = (a, b, c, d, p, q, i = 0, way) => m.box(f, a, b, c, d, p, q, T(i, way), { under: true, back: true });
+  if (m.level < 1) { B(u0, u1, o, e, beam[0], deck); for (const u of [u0, u1]) B(u - 0.05, u + 0.05, o, e, deck, rail, 1, 'y'); return; }
+  if (m.level < 2) { B(u0, u1, o, e, beam[0], deck); B(u0, u1, e - 0.06, e, rail - 0.1, rail, 1); for (const u of [u0 + 0.05, u1 - 0.05]) B(u - 0.05, u + 0.05, o, e, deck, rail, 2, 'y'); for (const u of posts) B(u - 0.05, u + 0.05, e - 0.08, e, deck, rail, 1, 'y'); return; }
+  const near = m.level > 2, n = near ? Math.round(out / 0.14) : 1; for (let i = 0; i < n; i++) B(u0 - 0.06, u1 + 0.06, o + ((out + 0.07) * i) / n, o + ((out + 0.07) * (i + 1)) / n - (near ? 0.005 : 0), deck - 0.035, deck, i); // the floor's boards run along the house
+  const k = Math.round((u1 - u0) / joists); for (let i = 0; i <= k; i++) { const u = u0 + 0.04 + ((u1 - u0 - 0.08) * i) / k; B(u - 0.028, u + 0.028, o, e + 0.045, deck - 0.14, deck - 0.036, i); }
+  B(u0 + 0.03, u1 - 0.03, e - 0.13, e - 0.06, beam[0], beam[1], 3); const h = (beam[1] - beam[0]) / 2; for (const [u, s] of [[u0, 1], [u1, -1]]) for (const j of [0, 1]) m.box(f, Math.min(u, u + s * 0.05), Math.max(u, u + s * 0.05), o, e - 0.07, beam[0] + j * h + 0.004, beam[0] + (j + 1) * h - 0.004, timber(f, tones[j + 1], 'o', seed + j), { under: true, back: true });
+  for (const [i, u] of [u0 + 0.045, ...posts, u1 - 0.045].entries()) B(u - 0.045, u + 0.045, e - 0.075, e + 0.02, beam[0] + 0.05, rail - 0.03, i + 1, 'y'); B(u0 - 0.01, u1 + 0.01, e - 0.09, e + 0.035, rail - 0.03, rail + 0.012, 2);
+  const c = Math.round((u1 - u0) / (near ? 0.115 : 0.23)); for (let i = 1; i < c; i++) { const u = u0 + ((u1 - u0) * i) / c; m.mesh.bar(f.at(u, e - 0.03, deck), f.at(u, e - 0.03, rail - 0.03), 0.007, steel, near ? 5 : 3); } B(u0, u1, e - 0.055, e - 0.005, deck + 0.05, deck + 0.075, 1);
+  for (const [u, s] of [[u0, -1], [u1, 1]]) { B(Math.min(u, u - s * 0.05), Math.max(u, u - s * 0.05), o, e - 0.07, rail - 0.05, rail + 0.01, 3); const w = near ? 0.125 : out, N = Math.max(1, Math.round((out - 0.08) / w)), d = (out - 0.08) / N; for (let i = 0; i < N; i++) m.box(f, u - 0.014 + s * 0.006, u + 0.014 + s * 0.006, o + i * d, o + (i + 1) * d - (near ? 0.004 : 0), deck - 0.03, rail - 0.03, timber(f, tones[Math.floor(chance(seed + i * 2.3 + s) * tones.length)], 'y', seed + i), { under: true, back: true }); }
 }
