@@ -771,6 +771,13 @@ export function milkyStrip(m, f, { u0, u1, top, foot, look = MILKY, lift = 0.045
   if (m.level > 2) corrugated(m, f, { u0, u1, o0, y0, o1, y1 }, look, { pitch, deep: 0.016, vary: 0.05, under: look }); else m.flat(f, [[u0, o0, y0], [u1, o0, y0], [u1, o1, y1], [u0, o1, y1]], [0, n[0], n[1]], look);
 }
 
+// A nearly flat roof leaning against a house, pale felt with a painted board round its three open edges and a boarded underside (the white house over Porthmellon, P457, P84). high: [o, y] where it meets the house; low: [o, y] of its outer edge; u0, u1: its ends; deep: the board's height; felt: what lies on it.
+export function boardedLean(m, f, { u0, u1, high: [oa, ya], low: [ob, yb], deep = 0.2, board = UPVC, felt = of('concrete', 0xc4c2ba) }) {
+  const s = Math.sign(ob - oa), b = { ...board, whole: true }, t = 0.02; m.flat(f, [[u0, ob, yb], [u1, ob, yb], [u1, oa, ya], [u0, oa, ya]], [0, s * (ya - yb), Math.abs(ob - oa)], { ...felt, whole: true });
+  for (const [u, n] of [[u0, -1], [u1, 1]]) m.flat(f, [[u, ob, yb - deep], [u, oa, ya - deep], [u, oa, ya + t], [u, ob, yb + t]], [n, 0, 0], b);
+  m.flat(f, [[u0, ob, yb - deep], [u1, ob, yb - deep], [u1, ob, yb + t], [u0, ob, yb + t]], [0, s, 0], b); m.flat(f, [[u0, ob, yb - deep], [u1, ob, yb - deep], [u1, oa, ya - deep], [u0, oa, ya - deep]], [0, 0, -1], b);
+}
+
 // The edge of a flat roof that stands out over its wall (the hospital, P33): a pale board with its soffit, a gutter on brackets along its top and a weathered kerb of felt behind that. f: the wall's frame; y: the top of the board; over: how far it stands out; deep: the board's height; up: the kerb's; ends: how far it runs on past u0 and u1, as at a corner.
 export function flatEaves(m, f, u0, u1, { y, over = 0.35, deep = 0.27, up = 0.14, look = gloss(0xc6c8c6), kerb = of('concrete', 0x8b8674), spout = UPVC, ends = [0, 0] }) {
   const a = u0 - ends[0], b = u1 + ends[1]; m.box(f, a, b, -0.3, over, y - deep, y, { ...look, whole: true }, { under: true, back: true }); m.box(f, a, b, -0.3, over - 0.04, y, y + up, { ...kerb, whole: true }, { back: true });
