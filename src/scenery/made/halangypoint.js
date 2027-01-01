@@ -4,13 +4,14 @@
 // Each has a frame along its front from the west, o out to the south: H the house (its front is the glazed gable), S the flat-roofed shed, B the boarded shed. Heights are above mean sea level.
 import { Frame } from '../parts.js';
 import { lichen } from '../recipes.js';
-import { built, gloss, of } from '../kit/basics.js';
+import { built, gloss, landTable, of } from '../kit/basics.js';
 import { laidWall, plainAfar as plain, stainedRender, uprightBoards } from '../kit/walls.js';
 import { bargeBoard, flushDormer, oldSheets, slatePitch } from '../kit/roofs.js';
 import { timberGable } from '../kit/windows.js';
 import { castTank } from '../kit/quayside.js';
 import { telegraphPole } from '../kit/fittings.js';
-import { grow, ivyCoat, leafMound, tallPine, thicket } from '../kit/planting.js';
+import { deadBracken, gorseBush, grow, ivyCoat, leafMound, tallPine, thicket } from '../kit/planting.js';
+import { sward } from '../thicket.js';
 
 const WHITE = of('render', 0xe9ebec), UPVC = gloss(0xf0f1f1), DARKWOOD = gloss(0x2c2a2b, 'black'), LEAD = of('concrete', 0xa3a5a4), SHADE = of('concrete', 0x23231f), CAST = of('concrete', 0x8b877e);
 
@@ -101,6 +102,16 @@ function outside(m) {
   tallPine(m, MAP, { trunk: [[1074.6, O, 18.4, 0.26], [1074.2, O, 22, 0.21], [1074.6, O, 25.6, 0.17], [1076.2, O, 28.2, 0.1]], boughs: [[1076.4, O - 0.6, 29.5, 1.7], [1078.6, O + 0.5, 30.0, 1.9], [1080.8, O - 0.3, 29.6, 1.8], [1082.4, O + 0.4, 28.8, 1.2], [1079.4, O + 0.3, 28.3, 1.3], [1074.6, O - 0.4, 28.9, 1.1], [1072.3, O + 0.4, 29.6, 0.6], [1070.6, O, 28.5, 0.7], [1071.9, O - 0.5, 27.4, 0.5], [1077.2, O, 26.3, 0.8]], from: 0.5, many: 130, needle: 0.26, seed: 6 });
   if (m.level > 0.5) [[1077, O, 29.1, 1.5, 0.9], [1079.5, O + 0.3, 29.2, 1.7, 1.2], [1081.8, O, 28.6, 1.3, 1.1]].forEach(([x, z, y, r, h], i) => leafMound(m, [x, z, y], r, h, { looks: PINEHEAD, afar: PINEHEAD, many: 420, loose: 2, seed: i + 4 })); // its head, pressed flat
   grow(m, 'halangypoint');
+}
+
+// The heath P1703 looks down from, 90 m south of the houses, a row of landmarks.js: bracken gone over and sunk to the knee with low gorse through it, so that one sees over it to the big hedge. Heights from the survey.
+export const HALANGY_HEATH = [1040, -2491];
+const HEATH_LAND = landTable([1030, 1033, 1036, 1039, 1042, 1045, 1048, 1051], [-2504, -2501, -2498, -2495, -2492, -2489, -2486, -2483, -2480], [[16.85, 17.8, 18.44, 19.29, 19.76, 20.14, 20.7, 21.36], [17.35, 18.38, 19.24, 19.59, 20.21, 20.62, 21.2, 21.73], [17.92, 18.99, 19.57, 20.01, 20.5, 21.17, 21.64, 22.02], [18.27, 19.08, 19.79, 20.55, 21.06, 21.5, 21.89, 22.18], [18.59, 19.57, 20.32, 21.01, 21.41, 21.74, 21.93, 22.38], [18.99, 19.84, 20.63, 21.2, 21.48, 21.61, 22.26, 22.88], [19.41, 20.15, 20.91, 21.23, 21.41, 22.3, 22.86, 23.1], [19.78, 20.39, 20.82, 21.27, 21.81, 22.63, 23.09, 23.37], [20.38, 20.62, 21.02, 21.92, 22.35, 22.89, 23.53, 23.73]]), MAP = new Frame(0, 0, 1, 0);
+export function halangyHeath(mesh, level, b, Make) {
+  const m = new Make(mesh, level), near = level > 2, looks = [0x7c4a26, 0x8a562c, 0x68401f, 0x95622f, 0x5f6b30, 0x4f6a2c, 0x6f5a2e].map((h) => of('render', h));
+  deadBracken(m, MAP, [[1035.2, -2483.6], [1042.6, -2483.6], [1048.2, -2500.5], [1033.2, -2500.5]], HEATH_LAND, { high: [0.35, 0.72], lie: 0.5, many: near ? 4.2 : 4, looks, seed: 5 });
+  if (level > 1) sward(m, MAP, { ring: [[1035.2, -2483.6], [1042.6, -2483.6], [1046, -2494], [1034, -2494]], floor: HEATH_LAND, many: near ? 130 : 25, high: [0.15, 0.42], wide: near ? 0.006 : 0.02, thin: 0.3, fine: true, looks: [0x8a6a42, 0x6f5a34, 0x76753a, 0x5b6a30, 0xa08455].map((h) => of('render', h)), seed: 7 }); // old grass between its stems
+  for (const [x, z, r, high, seed] of [[1040.5, -2487.6, 0.7, 0.62, 8], [1042.4, -2492, 1.0, 0.7, 10], [1037.2, -2486.6, 0.5, 0.45, 11], [1041.9, -2487.2, 0.8, 0.85, 1], [1043.6, -2489.6, 0.9, 0.8, 2], [1036.6, -2489.4, 0.6, 0.5, 3], [1038.9, -2493.6, 0.75, 0.5, 4], [1042.2, -2495.2, 0.8, 0.55, 5], [1035.4, -2496.6, 0.8, 0.6, 6], [1045.4, -2496.4, 0.9, 0.7, 7]]) { const y = HEATH_LAND(x, z); if (level < 1) m.box(MAP, x - r * 0.6, x + r * 0.6, z - r * 0.6, z + r * 0.6, y - 0.2, y + high * 0.7, of('render', 0x3b5226), { back: true }); else gorseBush(m, MAP, [x, z, y], r, high, { shoots: near ? (z > -2490 ? 520 : 260) : 90, seed }); }
 }
 
 export const HALANGY_POINT = { 241991182: built(house, terrace), 1307668001: built(shed, between, outside), 1307668002: built(boarded), 1307667898: built(store), 1307667907: built(hedge) };
