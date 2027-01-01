@@ -434,3 +434,9 @@ export function hydrantPlate(m, f, u, o, y, { high = 0.72 } = {}) {
   if (m.level < 1.5) return; m.box(f, u - 0.06, u + 0.06, o - 0.1, o, y - 0.3, y + high * 0.75, of('concrete', 0x99958a), { back: true }); m.box(f, u - 0.1, u + 0.1, o, o + 0.012, y + high - 0.28, y + high, HYDRANT, { under: true, back: true });
   if (m.level > 2) for (const [a, b, c, d] of [[-0.055, -0.03, 0.04, 0.24], [0.03, 0.055, 0.04, 0.24], [-0.03, 0.03, 0.125, 0.15]]) m.flat(f, [[u + a, o + 0.014, y + high - 0.28 + c], [u + b, o + 0.014, y + high - 0.28 + c], [u + b, o + 0.014, y + high - 0.28 + d], [u + a, o + 0.014, y + high - 0.28 + d]], [0, 1, 0], HMARK);
 }
+
+// A name plaque with round ends and a raised rim, screwed flat to a wall (P514). u, y: its middle; words are left to whoever can read them.
+export function roundedPlaque(m, f, u, o, y, w, h, look) {
+  if (m.level < 2) return; const ring = (g, p) => { const r = h * 0.42 - g, cx = w / 2 - g - r, cy = h / 2 - g - r, n = m.level > 2 ? 6 : 2, out = []; for (const [sx, sy, from] of [[1, 1, 0], [-1, 1, 1], [-1, -1, 2], [1, -1, 3]]) for (let i = 0; i <= n; i++) { const a = ((from + i / n) * Math.PI) / 2; out.push([u + sx * cx + r * Math.cos(a), o + p, y + sy * cy + r * Math.sin(a)]); } return out; };
+  const A = ring(0, 0), B = ring(0, 0.03), C = ring(0.022, 0.03), D = ring(0.028, 0.022), dim = { ...look, color: look.color.map((v) => v * 0.9) }; m.flat(f, D, [0, 1, 0], dim); for (let i = 0; i < A.length; i++) { const j = (i + 1) % A.length, e = [B[j][2] - B[i][2], 0, B[i][0] - B[j][0]]; m.flat(f, [A[i], A[j], B[j], B[i]], e, look); m.flat(f, [B[i], B[j], C[j], C[i]], [0, 1, 0], look); m.flat(f, [C[i], C[j], D[j], D[i]], e.map((v) => -v), look); }
+}
