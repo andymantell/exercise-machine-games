@@ -1,7 +1,7 @@
 // Walls, boulders and fences of gardens and yards, along a line of places.
 import { leafy } from '../../app/air.js';
 import { boulderWall } from '../drywall.js';
-import { fitted, grained, noise, oldwall, sheet, LICHENS, hewn } from '../hewn.js';
+import { fitted, noise, oldwall, sheet, LICHENS, hewn, grained } from '../hewn.js';
 import { ashlar, block, boulder, chance, timber } from '../kit.js';
 import { oval, sward } from '../thicket.js';
 import { Frame, lin, LOOK } from '../parts.js';
@@ -11,8 +11,8 @@ import { LAYER } from '../textures.js';
 import { between, gloss, of, outward as side, stretch, tint, xz, lineAt } from './basics.js';
 import { uprightBoards as boards, GREY_LOOSE, GREY_RUBBLE, OLD_RUBBLE, post, laidWall } from './walls.js';
 import { lettering } from './lettering.js';
-import { kerbRailings } from './metal.js';
 import { wornPaving } from './ground.js';
+import { kerbRailings } from './metal.js';
 
 const CUT = [0x918c80, 0x868175, 0x9a9588, 0x8a8578].map((c) => of('concrete', c));
 // A mortared wall along [u, o] points, a row of rough stones laid along its top. foot, top: [height, height] at its ends; capLong: the shortest and longest of the top stones, which stand out by `lip`.
@@ -922,4 +922,15 @@ export function pillowWall(m, f, line, { wide = 0.6, size = [0.27, 0.21], joint 
       const V = near ? [[1, -0.1], [0.95, 0.02], [0.82, 0.42], [0.58, 0.8], [0.28, 0.97], [0.02, 1]] : [[1, -0.1], [0.8, 0.5], [0.02, 1]], M = ring.length, p = (i, j) => { const [t, e] = V[i], [a, b] = ring[((j % M) + M) % M], w = near ? 0.014 * (chance(n * 7.7 + i * 5.1 + (j % M) * 3.3 + s) - 0.5) * (1 - t * 0.5) : 0, x = c[0] + (a - c[0]) * t, y = Math.min(c[1] + (b - c[1]) * t, head(Math.min(all, Math.max(0, x))) - 0.05 - 0.02 * e); return [x + dx, s * (h - 0.05 + out * e + (e > 0 ? (tip[0] * (x - c[0]) + tip[1] * (y - c[1])) * 0.5 : 0) + w), y]; };
       const grown = lichen * 2 * K(6); sheet(m, g, V.length - 1, M, p, (i, j) => { const q = chance(n * 2.3 + i * 9.1 + (j % M) * 4.7), t = near && q < grown * 0.8 ? 0.55 : 0, e = (0.55 + 0.5 * Math.min(1, i / 2)) * (0.86 + 0.28 * chance(n + i * 3.3 + (j % M) * 7.1)); return base.map((v, b) => (v + (pale[b] - v) * t) * e); }, { round: true, from: [c[0] + dx, s * (h - 0.4), c[1]], ...(near ? grained(n * 1.3 + seed, r * 3, r * 3) : { layer: of('rubble', 0).layer }) }); }); }
   for (let d = 0.02, n = 0; d < all - 0.1; n++) { const K = (q) => chance(seed * 2.9 + n * 4.3 + q), l = cope[0] + (cope[1] - cope[0]) * K(1) ** 1.6, [k, u] = at(Math.min(all, d + l / 2)), high = Math.min(0.2, l * (0.4 + 0.2 * K(2))); boulder(m, G[k], u, (K(3) - 0.5) * 0.12, head(d + l / 2) - 0.1 + high * 0.25, [l * 1.1, Math.min(wide * 0.95, l * (1.1 + 0.4 * K(4))), high], (K(5) - 0.5) * 0.5, seed + n * 3, { tones: hue, sides: [14, 8], square: 0.35, rough: 0.13, cut: 5, lichen: { color: pale, much: lichen } }); d += l * 0.96; }
+}
+
+// A raised bed along a lane: a low wall of field stones that holds the earth up, a kerb along its foot, and the bare earth behind it, for plants to stand on at 10 cm below the wall's top (beside the flats behind the Town Hall, P1599). edge: the wall's line, [u, o, top]; inner: the bed's other side, a place [u, o] for each place of edge, where the earth slopes off to `foot`; kerb: how far its bottom lies below the wall's top, 0 for none; face: as for `beddedWall`.
+export function raisedBed(m, f, { edge, inner, foot, kerb = 0, face, wide = 0.34, earth = of('render', 0x5a4836), stone = of('concrete', 0xa39c8e), seed = 1 }) {
+  beddedWall(m, f, edge, { foot, wide, face, seed });
+  for (let i = 1; i < edge.length; i++) {
+    const [p, q] = [edge[i - 1], edge[i]], [a, b] = [inner[i - 1], inner[i]], y = [p[2] - 0.1, q[2] - 0.1], side = Math.sign(p[0] - a[0]) || 1, long = Math.hypot(q[0] - p[0], q[1] - p[1]);
+    m.flat(f, [[p[0], p[1], y[0]], [q[0], q[1], y[1]], [b[0], b[1], y[1]], [a[0], a[1], y[0]]], [0, 0, 1], earth); m.flat(f, [[a[0], a[1], y[0]], [b[0], b[1], y[1]], [b[0] - side * 0.9, b[1], foot], [a[0] - side * 0.9, a[1], foot]], [-side * 0.6, 0, 0.8], earth);
+    if (!kerb || m.level < 2) continue;
+    const s = side * (wide / 2), [g] = stretch(f, [p[0] + s, p[1]], [q[0] + s, q[1]]), n = Math.max(1, Math.round(long / 0.9)); for (let j = 0; j < n; j++) { const v = p[2] + ((q[2] - p[2]) * (j + 0.5)) / n - kerb; m.box(g, (long * j) / n, (long * (j + 1)) / n - 0.01, -0.14, 0.14, v - 0.3, v + 0.08, stone, { back: true }); }
+  }
 }
