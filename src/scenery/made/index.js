@@ -5,6 +5,8 @@ import { GATEHOUSE_COTTAGE } from './gatehousecottage.js';
 import { GARRISON_HOUSES } from './garrisonhouses.js';
 import { POLREATH } from './polreath.js';
 import { PARADE } from './parade.js';
+import { ALDERSYDE } from './aldersyde.js';
+import { STRAND_ROW } from './strandrow.js';
 import { RIVIERA_HOUSE } from './riviera.js';
 import { SHEARWATER } from './shearwater.js';
 import { HELL_BAY } from './hellbay.js';
@@ -132,4 +134,6 @@ export const MADE = {
   ...PARADE,
   ...RIVIERA_HOUSE,
   ...SHEARWATER,
+  ...STRAND_ROW,
+  ...ALDERSYDE,
 };
