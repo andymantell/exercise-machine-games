@@ -78,7 +78,7 @@ function forecourt(m) {
   const kerb = { tones: PALE, size: 0.3, wide: 0.42, shape: { ...shape, cut: 4 } }; wall([[-4.2, 1.35, 30.73], [-1.3, 1.3, 30.8], [1.7, 1.3, 30.77], [3.4, 1.3, 30.8], [6.5, 1.3, 30.74]], { ...kerb, seed: 31 }); wall([[10.4, 1.6, 30.74], [13.6, 1.3, 30.8], [16.9, 1.2, 30.77], [18.3, 1.2, 30.74]], { ...kerb, seed: 41 });
   gravel(m, f, [[-9, 4.6], [-4.6, 4.1], [-0.2, 4.1], [4.6, 4.8]], [[-10.5, 15.2], [-6.9, 14.7], [-1.6, 13], [4.3, 12.1]], (u, o) => LAND(u, o) + 0.09, { look: null, stones: [0xb9a98c, 0x9a8a70, 0xcfc2a8, 0xa8997e, 0x857762], many: 60, big: 1.1, seed: 5 });
   seat(m, f, 8.95, 3.85, LAND(9, 3.9) + 0.13, { wide: 1.1, wood: 0xa79d8d, back: 0.9 });
-  for (const [i, [u, o, r, h]] of BANK.entries()) { const [x, yy, z] = f.at(u, o, LAND(u, o)); leafMound(m, [x, z, yy - 0.1], r, h, { looks: ALEXANDER, flowers: 0.5, flower: YELLOW, many: 420, size: 0.055, petal: 0.06, core: 0.8, afar: [of('render', 0x8f9a35), of('render', 0x838f33)], inside: of('render', 0x4c5a26), seed: i + 2 }); }
+  for (const [i, [u, o, r, h]] of BANK.entries()) { const [x, yy, z] = f.at(u, o, LAND(u, o)); leafMound(m, [x, z, yy - 0.1], r, h, { looks: ALEXANDER, flowers: 0.5, flower: YELLOW, many: m.level > 2 ? 420 : 170, size: m.level > 2 ? 0.055 : 0.085, petal: 0.06, core: 0.8, afar: [of('render', 0x8f9a35), of('render', 0x838f33)], inside: of('render', 0x4c5a26), seed: i + 2 }); }
   if (m.level > 1) plant(m.mesh, own.gardens.islandhall ?? [], m.level);
 }
 const IN0 = 6.68, IN1 = 10.2;
@@ -90,7 +90,7 @@ const ALEXANDER = [0x5f7a2c, 0x6f8a33, 0x54702a, 0x7d9438].map((h) => of('render
 const TIMBER = of('boards', 0xa39b92), PINK = of('render', 0xc99e88), GREEN = gloss(0x3f5a4c, 'green'), LARCHES = [0x6f5a42, 0x7b664c, 0x64513b, 0x857055];
 function observatory(m) {
   const H = new Frame(2423.3, -5996.0, 0.978, 0.208), g0 = 32.5, fine = m.level > 1, B = { under: true }, d = -4.75, w = 7.25, eave = 34.55, top = 35.0;
-  m.flat(H, [[-0.75, 11, 32.62], [-0.1, 0, 32.62], [7.5, 0, 32.62], [8.6, 11, 32.62]], [0, 0, 1], of('concrete', 0x24441c)); domedObservatory(m, 2423.03, -5988.33, g0, { r: 1.13, wall: 1.27, slit: [-0.743, 0.667], panels: [35, 128, 250, 320] }); domedObservatory(m, 2425.75, -5990.13, g0, { r: 1.13, wall: 1.27, slit: [-0.29, 0.956], panels: [112, 20, 200, 290] });
+  m.flat(H, [[-0.75, 11, 32.62], [-0.1, 0, 32.62], [7.5, 0, 32.62], [8.6, 11, 32.62]], [0, 0, 1], of('concrete', 0x1b3010)); domedObservatory(m, 2423.03, -5988.33, g0, { r: 1.13, wall: 1.27, slit: [-0.743, 0.667], panels: [35, 128, 250, 320] }); domedObservatory(m, 2425.75, -5990.13, g0, { r: 1.13, wall: 1.27, slit: [-0.29, 0.956], panels: [112, 20, 200, 290] });
   const wall = (g, u0, u1, o, line, s) => { levelBoards(m, g, { u0, u1, o, y0: 32.2, y1: 34.0, look: TIMBER, high: 0.15, seed: s, vary: 0.14 }); m.wall(g, { u0, u1, o, y0: 34.0, top: line, look: PINK }); };
   wall(H, 0, w, 0, [[0, eave + 0.02], [w, eave + 0.02]], 3); wall(H.back(0, 0), -w, 0, -d, [[-w, eave + 0.02], [0, eave + 0.02]], 5); for (const [u, k] of [[0, -1], [w, 1]]) { const { g, s } = outward(H, u, k), a = Math.min(0, s * d), b = Math.max(0, s * d); wall(g, a, b, 0, [[a, eave + 0.02], [(a + b) / 2, top - 0.06], [b, eave + 0.02]], 7 + k); }
   for (const k of [1, -1]) { const o = k > 0 ? 0.3 : d - 0.3; slatePitch(m, H, { u0: -0.15, u1: w + 0.15, top: [d / 2, top], foot: [o, eave - 0.05], kind: SLATES, seed: 60 + k, fascia: GREEN, high: 0.1, spout: GREEN }); }
