@@ -755,3 +755,27 @@ export function clayTrough(m, f, u, o, y, { l = 0.8, w = 0.34, h = 0.36, turn = 
   if (m.level < 2) return; const g = turnedAt(f, u, o, turn), look = of('concrete', hex), dark = { ...look, color: look.color.map((v) => v * 0.8) }, t = h * 0.78, way = ([a, b, c]) => { const k = 0.84 + 0.16 * Math.min(1, (c - y) / t); return [a * k, b * k, c]; };
   block(m, g, -l / 2, l / 2, -w / 2, w / 2, y, y + t, dark, { c: 0.02, back: true, way }); for (const [a, b, p, q] of [[-l / 2 - 0.02, l / 2 + 0.02, w / 2 - 0.03, w / 2 + 0.02], [-l / 2 - 0.02, l / 2 + 0.02, -w / 2 - 0.02, -w / 2 + 0.03], [-l / 2 - 0.02, -l / 2 + 0.03, -w / 2 + 0.03, w / 2 - 0.03], [l / 2 - 0.03, l / 2 + 0.02, -w / 2 + 0.03, w / 2 - 0.03]]) block(m, g, a, b, p, q, y + t - 0.02, y + h, look, { c: 0.01, back: true });
 }
+
+const LICHEN_TEAK = [0xaeaa98, 0xa29d8b, 0xbab6a4, 0x989582];
+// A stout teak garden armchair gone pale green-grey with age (Glen, P1248): thick posts, a top rail bowed up in the middle, five broad upright slats, a hollowed seat of slats let into each other, arms thickening to the front. turn: the way its sitter looks, 0 along +o.
+export function stoutChair(m, f, u, o, y, turn, { tones = LICHEN_TEAK, seed = 1 } = {}) {
+  const g = turnedAt(f, u, o, turn), near = m.level > 2, W = (i, way) => timber(g, tones[Math.floor(chance(seed * 3.7 + i * 1.9) * tones.length)], way, seed + i), b = (a, c, p, q, h, k, i, way = 'y') => block(m, g, a, c, p, q, h, k, W(i, way), { back: true, c: near ? 0.006 : 0.001 });
+  if (m.level < 2) return; if (!near) { b(-0.29, 0.29, -0.27, 0.25, y + 0.36, y + 0.43, 1); b(-0.29, 0.29, -0.29, -0.24, y + 0.43, y + 0.93, 2); for (const a of [-0.3, 0.24]) { b(a, a + 0.06, -0.28, -0.22, y, y + 0.4, 3); b(a, a + 0.06, 0.2, 0.26, y, y + 0.64, 4); b(a, a + 0.06, -0.24, 0.27, y + 0.62, y + 0.66, 5); } return; }
+  for (const [i, a] of [-0.315, 0.25].entries()) {
+    const lean = (h) => -0.27 - 0.09 * Math.max(0, h - 0.42) * 1.3; for (let k = 0; k < 4; k++) { const h0 = [0, 0.42, 0.68, 0.84][k], h1 = [0.42, 0.68, 0.84, 0.95][k], d = (lean(h0) + lean(h1)) / 2; b(a, a + 0.065, d, d + 0.065, y + h0, y + h1, i); }
+    b(a, a + 0.065, 0.2, 0.265, y, y + 0.63, 3 + i); b(a + 0.01, a + 0.055, -0.22, 0.21, y + 0.27, y + 0.37, 5 + i, 'o');
+    for (let k = 0; k < 4; k++) { const q0 = -0.28 + k * 0.15, w = 0.03 + 0.008 * k; b(a + 0.033 - w, a + 0.033 + w, q0, q0 + 0.152, y + 0.632 + 0.012 * Math.sin(k * 1.1), y + 0.668 + 0.012 * Math.sin(k * 1.1), 7 + i, 'o'); }
+  }
+  b(-0.25, 0.25, 0.205, 0.25, y + 0.28, y + 0.37, 9, 'u'); b(-0.25, 0.25, -0.265, -0.225, y + 0.26, y + 0.37, 10, 'u'); b(-0.25, 0.25, -0.3, -0.262, y + 0.45, y + 0.54, 11, 'u');
+  const bow = (a) => 0.045 * (1 - (a / 0.25) ** 2), n = 10; for (let k = 0; k < n; k++) { const a = -0.25 + k * 0.05, e = a + 0.05, h = bow(a), q = bow(e), L = W(12, 'u'), P = (v, d, t) => [v, d, y + t]; m.flat(g, [P(a, -0.305, 0.83), P(e, -0.305, 0.83), P(e, -0.325, 0.905 + q), P(a, -0.325, 0.905 + h)], [0, 1, 0.2], L); m.flat(g, [P(a, -0.342, 0.83), P(e, -0.342, 0.83), P(e, -0.362, 0.905 + q), P(a, -0.362, 0.905 + h)], [0, -1, -0.2], L); m.flat(g, [P(a, -0.325, 0.905 + h), P(e, -0.325, 0.905 + q), P(e, -0.362, 0.905 + q), P(a, -0.362, 0.905 + h)], [-(q - h) / 0.05, 0, 1], L); m.flat(g, [P(a, -0.305, 0.83), P(e, -0.305, 0.83), P(e, -0.342, 0.83), P(a, -0.342, 0.83)], [0, 0, -1], L); }
+  for (let k = 0; k < 5; k++) { const a = -0.2 + k * 0.1, L = W(14 + k, 'y'); m.mesh.bar(g.at(a - 0.011, -0.285, y + 0.53), g.at(a - 0.011, -0.328, y + 0.84), 0.016, L, 4); m.mesh.bar(g.at(a + 0.011, -0.285, y + 0.53), g.at(a + 0.011, -0.328, y + 0.84), 0.016, L, 4); }
+  for (let k = 0; k < 7; k++) for (let j = 0; j < 6; j++) { const a = -0.25 + j * (0.5 / 6), e = -0.215 + k * 0.068, dip = 0.028 * Math.sin((Math.PI * (k + 0.5)) / 7), up = (j + k) % 2 ? 0.006 : 0; b(a, a + 0.5 / 6 - 0.004, e, e + 0.052, y + 0.372 - dip + up, y + 0.4 - dip + up, 20 + k * 6 + j, 'u'); }
+}
+
+const CHINA = gloss(0xf2f2ee);
+// A place laid at a table: a white plate, a bowl standing on it, and a knife and fork (Glen, P1248). y: the table's top; turn: which side the eater sits, 0 at +o.
+export function placeSetting(m, f, u, o, y, turn = 0) {
+  if (m.level < 3) return; const g = turnedAt(f, u, o, turn), [x, , z] = g.at(0, 0, 0), ring = (rings) => m.mesh.lathe({ x, z, sides: 20, rings, ...CHINA }), STEEL = gloss(0xb9bcbe, 'grey', 60);
+  ring([[0.075, y + 0.002], [0.09, y + 0.008], [0.135, y + 0.02], [0.136, y + 0.025], [0.09, y + 0.014], [0.001, y + 0.012]]); ring([[0.035, y + 0.014], [0.04, y + 0.022], [0.068, y + 0.05], [0.078, y + 0.068], [0.074, y + 0.068], [0.06, y + 0.045], [0.001, y + 0.024]]);
+  for (const s of [-1, 1]) m.box(g, s * 0.17 - 0.007, s * 0.17 + 0.007, -0.09, 0.1, y, y + 0.006, STEEL, { back: true });
+}

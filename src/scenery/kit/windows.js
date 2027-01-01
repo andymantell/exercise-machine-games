@@ -725,3 +725,16 @@ export function slatedBow(m, f, { a, b, floors: [low, up], rise = 0.3, lights = 
   const h0 = up[1] - 0.01, h1 = up[1] + 0.055; lid(0.1, h0, -1, BOW_LEAD[3]); if (!near) { band(0.1, h0, 0.11, h1, BOW_LEAD[0]); band(0.11, h1, -0.2, up[1] + hood, BOW_LEAD[1]); return; }
   for (let i = 0, n = 34; i < n; i++) { const t0 = i / n, t1 = (i + 1) / n, j = (k) => 0.018 * (chance(k * 3.1 + seed) - 0.5), P = (t, k, g, y) => { const [u, o] = at(t, g + j(k)); return [u, Math.max(0, o), y + j(k + 50)]; }, look = BOW_LEAD[Math.floor(chance(i * 7.3 + seed) * 4)]; m.flat(f, [P(t0, i, 0.1, h0), P(t1, i + 1, 0.1, h0), P(t1, i + 1, 0.12, h1), P(t0, i, 0.12, h1)], [0, 1, 0], look); m.flat(f, [P(t0, i, 0.12, h1), P(t1, i + 1, 0.12, h1), [at(t1)[0], 0.005, up[1] + hood], [at(t0)[0], 0.005, up[1] + hood]], [0, 0.4, 1], BOW_LEAD[Math.floor(chance(i * 3.7) * 3)]); }
 }
+
+// A glazed screen between a floor and a beam, as halls of about 1990 have in a veranda (Tresco's Community Centre, P1582): tall lights and doors between square posts, each over a flat panel in a paler blue. u0, u1, y0, y1: the opening; posts: where they stand, [from, to]; low: how high the panel under each light is, in turn, or
+// one height for all; doors: the numbers of those that open, which get a handle and a broader frame; looks: of the frame and of the panels.
+export function framedScreen(m, f, o, { u0, u1, y0, y1, posts = [], low = 0.3, doors = [], look = gloss(0x6f93aa, 'blue'), panel = gloss(0xa9c9dc, 'blue'), seed = 1 }) {
+  const w = 0.06, all = [[u0, u0 + w], ...posts, [u1 - w, u1]], B = (a, b, c, d, out = 0.02) => m.box(f, a, b, o - 0.05, o + out, c, d, look, { under: true });
+  if (m.level < 1) { m.window(f, o, { u0, u1, y0: y0 + 0.3, y1, style: Math.max(1, posts.length + 1), paint: look }); m.flat(f, [[u0, o, y0], [u1, o, y0], [u1, o, y0 + 0.3], [u0, o, y0 + 0.3]], [0, 1, 0], panel); return; }
+  for (const [a, b] of all) B(a, b, y0, y1, 0.03); B(u0, u1, y1 - w, y1); B(u0, u1, y0, y0 + 0.05);
+  for (let i = 1; i < all.length; i++) {
+    const a = all[i - 1][1], b = all[i][0], h = Array.isArray(low) ? low[i - 1] : low, door = doors.includes(i - 1), e = door ? 0.05 : 0; if (h > 0.06) { m.flat(f, [[a, o, y0 + 0.05], [b, o, y0 + 0.05], [b, o, y0 + h], [a, o, y0 + h]], [0, 1, 0], panel); B(a, b, y0 + h - 0.03, y0 + h + 0.03); }
+    if (door) { B(a, a + e, y0 + 0.05, y1 - w, 0.035); B(b - e, b, y0 + 0.05, y1 - w, 0.035); } m.window(f, o - 0.02, { u0: a + e, u1: b - e, y0: y0 + Math.max(0.05, h + 0.02), y1: y1 - w, style: 'one', make: 'casement', frame: 0.03, paint: look, ajar: false, curtains: false, seed: seed + i * 1.7 });
+    if (door && m.level > 2) { const u = a + e / 2 + 0.01, S = gloss(0xb5b9bb, 'grey', 90); m.mesh.bar(f.at(u, o + 0.035, y0 + 1.02), f.at(u, o + 0.085, y0 + 1.02), 0.01, S, 6); m.mesh.bar(f.at(u, o + 0.085, y0 + 1.02), f.at(u + 0.12, o + 0.085, y0 + 1.02), 0.01, S, 6); }
+  }
+}
