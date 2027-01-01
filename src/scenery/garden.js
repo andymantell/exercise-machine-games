@@ -89,6 +89,7 @@ const PLANTS = {
   // Small clipped conifers of close fine sprays: the gold kind and the dark (P1413).
   goldconifer(m, x, y, z, size, seed, fine) { PLANTS.clipped(m, x, y, z, size, seed, fine, [0x8d8a2c, 0x6f7a2c, 0x5c6a2a, 0xb5a836, 0xc9b840], 0.5); },
   darkconifer(m, x, y, z, size, seed, fine) { PLANTS.clipped(m, x, y, z, size, seed, fine, [0x44502c, 0x36441f, 0x2c3820, 0x5a6232, 0x6f7238], 0.5); },
+  pencilcypress(m, x, y, z, size, seed, fine) { const r = size * 0.15, n = Math.round(size / (r * 1.3)); for (let i = 0; i < n; i++) { const t = i / (n - 1 || 1); PLANTS.clipped(m, x, y + r * 0.8 + t * (size - r * 1.5), z, r * 2 * (1 - 0.62 * t ** 2.2), seed + i * 0.7, fine, [0x3d4c2a, 0x33421f, 0x2a361c, 0x4f5c2e, 0x616a36], 0.7); } }, // a tall narrow cypress, `size` high (P196)
   creeper(m, x, y, z, size, seed, fine) { PLANTS.bush(m, x, y, z, size * 1.7, seed, fine, [0x6f8a3a, 0x8a9a44, 0x5f7a34, 0xa08a48, 0x7d9a48].map(flat), 0.3); },
   gazania(m, x, y, z, size, seed, fine) { PLANTS.bush(m, x, y, z, size, seed, fine, [0x7a8a5a, 0xf0b020, 0x6a7a48, 0xf4c040, 0xeca01c].map(flat), 0.3, 1.8); },
   // Lampranthus, the ice plant of rockeries here: a low cushion, `size` across, of thin dark leaves almost hidden under open flowers of many narrow petals, each with a pale eye (P1481).
