@@ -849,3 +849,18 @@ export function partyTent(m, f, { u0, u1, o0, o1, y, eave = 2, ridge = 3, window
   const at = (u, s, t) => [u, mid + s * t * (o1 - mid + e), R + (E - R) * t - (near ? 0.05 * Math.sin(Math.PI * t) * Math.abs(Math.sin(((u - u0) / (u1 - u0)) * Math.PI * 3)) : 0)]; // the cloth hangs a little between its frames
   const cols = near ? 12 : 1, U = (i) => u0 - e + ((u1 - u0 + 2 * e) * i) / cols; for (const s of [-1, 1]) for (let i = 0; i < cols; i++) for (let j = 0; j < n; j++) { const [p, q, a, b] = [U(i), U(i + 1), j / n, (j + 1) / n]; m.flat(f, [at(p, s, a), at(q, s, a), at(q, s, b), at(p, s, b)], [0, s * (R - E), (o1 - o0) / 2], look); }
 }
+
+const SLING = of('render', 0xe6e2d8);
+// A folding teak armchair with one sheet of pale cloth slung from its high leaning back to its seat (the balconies of Gem and Sophie, P1247, P1308): its middle at u, o, its floor at y; the sitter looks the way `turn` says (0 out of the wall). lean: how far the back's head stands behind its foot.
+export function slungChair(m, f, u, o, y, turn = 0, { hex = 0x7d6c58, cloth = SLING, lean = 0.34, high = 1.12 } = {}) {
+  if (m.level < 2) return; const g = turnedAt(f, u, o, turn), W = timber(g, hex, 'y', u), near = m.level > 2, bar = (p, q, r = 0.017) => m.mesh.bar(g.at(...p), g.at(...q), r, W, near ? 6 : 4), at = (t) => [-0.2 - lean * t, y + 0.4 + (high - 0.4) * t];
+  const S = [[0.24, y + 0.47], [-0.02, y + 0.42], at(0.04), at(0.5), at(1)]; for (let i = 1; i < S.length; i++) { const [a, p] = S[i - 1], [b, q] = S[i], n = [p === q ? 0 : Math.abs(q - p), Math.abs(a - b)]; m.flat(g, [[-0.22, a, p], [0.22, a, p], [0.22, b, q], [-0.22, b, q]], [0, n[0], n[1]], cloth); m.flat(g, [[-0.22, a, p - 0.006], [0.22, a, p - 0.006], [0.22, b, q - 0.006], [-0.22, b, q - 0.006]], [0, -n[0], -n[1]], { ...cloth, color: cloth.color.map((v) => v * 0.8) }); }
+  for (const s of [-0.245, 0.245]) { const [b, t] = at(1); bar([s, -0.16, y + 0.36], [s, b, t]); bar([s, 0.26, y + 0.46], [s, -0.2, y + 0.38]); bar([s * 1.06, 0.3, y], [s * 1.06, -0.24, y + 0.64]); bar([s * 1.06, -0.42, y], [s * 1.06, 0.22, y + 0.64]); m.box(g, s * 1.1 - 0.03, s * 1.1 + 0.03, -0.34, 0.27, y + 0.63, y + 0.655, W, { under: true, back: true }); } bar([-0.26, 0.3, y + 0.05], [0.26, 0.3, y + 0.05]); bar([-0.26, -0.42, y + 0.05], [0.26, -0.42, y + 0.05]);
+}
+
+const RUSTED = of('render', 0x4a342b);
+// An open fire bowl of rusty iron with a broad flat rim, on three splayed legs, its dark lid lying in it (Sunbeam's terrace, P1247): its middle at u, o, r half the width of its rim, high its rim over y.
+export function fireBowl(m, f, u, o, y, { r = 0.5, high = 0.78, look = RUSTED, lid = of('render', 0x2c2d31) } = {}) {
+  if (m.level < 2) return; const [x, , z] = f.at(u, o, 0), n = m.level > 2 ? 20 : 8; m.mesh.lathe({ x, z, sides: n, rings: [[0.01, y + high - 0.3], [r * 0.45, y + high - 0.27], [r * 0.68, y + high - 0.12], [r * 0.72, y + high - 0.02], [r, y + high], [r, y + high + 0.015], [r * 0.7, y + high + 0.015], [r * 0.6, y + high - 0.03], [0.01, y + high - 0.05]], ...look }); m.mesh.lathe({ x, z, sides: n, rings: [[r * 0.62, y + high - 0.01], [r * 0.5, y + high + 0.07], [r * 0.2, y + high + 0.11], [0.01, y + high + 0.12]], ...lid });
+  for (let i = 0; i < 3; i++) { const a = i * 2.094 + 0.5, c = Math.cos(a), s = Math.sin(a); m.mesh.bar([x + c * r * 0.4, y + high - 0.16, z + s * r * 0.4], [x + c * r * 0.92, y, z + s * r * 0.92], 0.028, look, 5); } for (const a of [0.2, 3.34]) m.mesh.bar([x + Math.cos(a) * r * 0.9, y + high + 0.02, z + Math.sin(a) * r * 0.9], [x + Math.cos(a) * r * 1.3, y + high + 0.05, z + Math.sin(a) * r * 1.3], 0.014, look, 5);
+}

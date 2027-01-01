@@ -984,3 +984,10 @@ export function windbreakFence(m, f, line, { high = 1.2, gap = 2.4, net = WINDNE
     if (fine) for (let k = i > 1 ? 1 : 0; k <= n; k++) { const p = P(k / n, 0); m.mesh.bar(f.at(p[0], p[1], p[2] - 0.3), f.at(p[0], p[1], p[2] + high + 0.08), 0.04, tint(wood, seed + k * 2.3 + i), near ? 7 : 4); }
   }
 }
+
+// Two or more low steps down from paving, each a tread of slabs cast like old timber on a riser of stones in mortar (Gem and Sophie, P1247, P1308). u0 to u1, the paving's edge at o; tops: the height of each level from the paving down; deep: of one tread; foot: where the stones start; face: the stones, as `laidWall` takes them; tread: looks.
+export function sleeperSteps(m, f, u0, u1, o, tops, { foot, deep = 0.62, face, tread, seed = 1 }) {
+  tops.slice(0, -1).forEach((y, i) => { const e = o + i * deep, a = i ? e - deep : o - 0.5; m.box(f, u0 + 0.02, u1 - 0.02, a, e - 0.03, foot, y - 0.055, face.look); m.box(f, u0 + 0.01, u1 - 0.01, a, e - 0.02, y - 0.3, y - 0.056, face.look);
+    const g = new Frame(...xz(f, 0, e), ...f.t); laidWall(m, g, { u0, u1, y0: foot, top: [[u0, y - 0.05], [u1, y - 0.05]] }, face, 1, seed + i);
+    const n = m.level > 2 ? 3 : 1, L = u1 - u0 + 0.06; for (let k = 0; k < n; k++) for (let j = 0, c = m.level > 2 ? Math.max(1, Math.round(L / 0.9)) : 1; j < c; j++) { const d = (e - a + 0.05) / n, t = tread[Math.floor(chance(seed + i * 3.1 + k * 5.3 + j * 7.7) * tread.length)]; m.box(f, u0 - 0.03 + (L * j) / c + 0.004, u0 - 0.03 + (L * (j + 1)) / c - 0.004, a + k * d, a + (k + 1) * d - 0.006, y - 0.055, y + 0.006 * chance(k + j), t, { under: true }); } });
+}
