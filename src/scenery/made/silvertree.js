@@ -43,8 +43,9 @@ const BRICKS = [0x8c6a58, 0x7f5f50, 0x987563, 0x75584c, 0x886656].map((h) => of(
 
 // The bed above the beach path in purple flower: plant by plant close to, from further off a row of low mounds.
 const LEAFY = [0x5f7038, 0x6f7f42, 0x8a3f86].map((h) => of('render', h)), BLOOM = [0x93307f, 0xa33f92, 0xc07ab4].map((h) => of('render', h));
+const MIXED = [0x76516a, 0x84607a, 0x64703f].map((h) => of('render', h)); // flowers and leaves together, as the eye mixes them from afar
 function garden(m) {
   if (m.level > 2) { grow(m, 'silvertree'); return; } if (m.level > 1) { plant(m.mesh, own.gardens.silvertree.filter(([kind], i) => !/harestail|longgrass/.test(kind) && i % 3), m.level); return; } // the dry grass close to only
-  const f = new Frame(...SILVERTREE); for (let i = 0; i < 6; i++) { const u = 8.4 + i * 1.15, [x, , z] = f.at(u, 5.05, 0); leafMound(m, [x, z, 3.75], 0.75, 0.65, { looks: LEAFY, flowers: 0.5, flower: BLOOM, afar: [BLOOM[0], BLOOM[1], LEAFY[0]], seed: i + 2 }); }
+  const f = new Frame(...SILVERTREE); for (let i = 0; i < 6; i++) { const u = 8.4 + i * 1.15, [x, , z] = f.at(u, 5.05, 0); leafMound(m, [x, z, 3.75], 0.75, 0.65, { looks: LEAFY, flowers: 0.5, flower: BLOOM, afar: MIXED, seed: i + 2 }); }
 }
 export const SILVERTREE_HOUSE = { 232633791: built(house, garden) };
