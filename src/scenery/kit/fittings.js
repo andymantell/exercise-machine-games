@@ -302,3 +302,41 @@ export function picturePanel(m, f, { u0, u1, y0, y1, o = 0, layers, bits = [], b
   layers.forEach((l, k) => { const look = gloss(l[0]); for (let i = 0; i < n; i++) { const p = i / n, q = (i + 1) / n, a = line(l, p), b = line(l, q), c = Math.min(a, over(k, p)), e = Math.min(b, over(k, q)); if (a - c < 1e-3 && b - e < 1e-3) continue; m.flat(f, [[U(p), T, Y(c)], [U(q), T, Y(e)], [U(q), T, Y(b)], [U(p), T, Y(a)]], [0, 1, 0], look); } });
   if (m.level > 2) for (const [hex, u, y, w, h] of bits) m.flat(f, [[U(u), T + 0.01, Y(y)], [U(u + w), T + 0.01, Y(y)], [U(u + w), T + 0.01, Y(y + h)], [U(u), T + 0.01, Y(y + h)]], [0, 1, 0], gloss(hex));
 }
+
+const ALU = gloss(0xb9bcbb, 'grey', 120), COINS = gloss(0xc23a6b), BOOTH = gloss(0x1b2540, 'black'), SHADED = of('render', 0x3a4344), CABLE_BLACK = gloss(0x1e1f21, 'black');
+// A glass and steel telephone box of the 1990s: aluminium corner posts and hood, a sheet of glass to each side, a coloured strip across the top of each and along the handrail, the telephone on its back wall.
+// Its middle at u, o, its door looking along f's out; w: how wide each way; strip: the strips' colour; figure: the white piper etched on the glass of these sides (0 front, 1 right, 2 back, 3 left, as it faces).
+export function steelKiosk(m, f, u, o, y, { w = 0.9, high = 2.1, strip = COINS, figure = [3] } = {}) {
+  const h = w / 2, T = y + high, near = m.level > 2, fine = m.level > 1, side = (i) => { const c = [0, 1, 0, -1][i], s = [1, 0, -1, 0][i], [x, , z] = f.at(u + c * h, o + s * h, 0); return new Frame(x, z, f.t[0] * s - f.n[0] * c, f.t[1] * s - f.n[1] * c); };
+  m.box(f, u - h - 0.01, u + h + 0.01, o - h - 0.01, o + h + 0.01, T - 0.13, T, ALU, { under: true, back: true }); if (m.level < 1) { m.box(f, u - h, u + h, o - h, o + h, y, T - 0.13, gloss(0x4a565c, 'grey'), { back: true }); return; }
+  for (const a of [-1, 1]) for (const b of [-1, 1]) m.box(f, u + a * h - 0.028, u + a * h + 0.028, o + b * h - 0.028, o + b * h + 0.028, y - 0.1, T - 0.1, ALU, { back: true });
+  m.box(f, u - h, u + h, o - h, o + h, y - 0.1, y + 0.03, of('concrete', 0x77746c), { back: true });
+  for (let i = 0; i < 4; i++) {
+    const g = side(i), a = -h + 0.03, b = h - 0.03, q = (u0, u1, y0, y1, d, look) => m.flat(g, [[u0, d, y0], [u1, d, y0], [u1, d, y1], [u0, d, y1]], [0, 1, 0], look), back = i === 2;
+    if (!fine) { q(a, b, y + 0.12, T - 0.13, -0.01, gloss(0x4a565c, 'grey')); q(a, b, T - 0.36, T - 0.2, 0, strip); continue; }
+    if (back) { m.box(g, a, b, -0.05, -0.02, y + 0.12, T - 0.13, BOOTH, { back: true }); q(a, b, y + 0.12, T - 0.13, -0.015, BOOTH); } // the glass of the others is clear from outside, and shows the dark of the far sides' insides
+    m.flat(g, [[a, -0.03, y + 0.12], [b, -0.03, y + 0.12], [b, -0.03, T - 0.13], [a, -0.03, T - 0.13]], [0, -1, 0], SHADED);
+    q(a + 0.02, b - 0.02, T - 0.36, T - 0.2, 0.004, strip); m.box(g, a, b, -0.02, 0.008, y + 0.1, y + 0.14, ALU, { under: true }); q(a + 0.02, b - 0.02, y + 0.86, y + 1.0, 0.004, back ? ALU : strip);
+    if (near) { for (let k = 0; k < 11; k++) if (k !== 5) m.box(g, a + 0.09 + k * 0.042, a + 0.115 + k * 0.042, 0.004, 0.006, T - 0.305, T - (k === 0 || k === 6 ? 0.245 : 0.26), gloss(0xf3e9ee)); }
+    if (near && figure.includes(i)) { const W = gloss(0xc9d6da), P = (p, e, r) => m.mesh.bar(g.at(p[0], 0.003, y + p[1]), g.at(e[0], 0.003, y + e[1]), r, W, 4); P([-0.1, 1.5], [-0.02, 1.28], 0.03); P([-0.02, 1.28], [0.12, 1.2], 0.022); P([0.12, 1.2], [0.05, 1.05], 0.018); P([-0.02, 1.28], [-0.08, 1.02], 0.02); P([-0.08, 1.5], [-0.2, 1.42], 0.016); P([-0.08, 1.52], [0.24, 1.7], 0.012); P([-0.12, 1.55], [-0.11, 1.62], 0.034); }
+  }
+  if (fine) { m.box(f, u - 0.2, u + 0.2, o - h + 0.05, o - h + 0.2, y + 0.95, y + 1.55, gloss(0x8d9497, 'grey')); m.box(f, u - 0.14, u - 0.07, o - h + 0.2, o - h + 0.26, y + 1.1, y + 1.4, CABLE_BLACK, { under: true }); m.box(f, u - 0.02, u + 0.14, o - h + 0.2, o - h + 0.21, y + 1.3, y + 1.45, gloss(0xdfe2df)); }
+}
+
+const CASING = gloss(0xdedfdb), GRILLE = gloss(0x55595b, 'grey');
+// The outdoor half of a heat pump, standing against a wall: a pale metal case with a round fan behind a grille. u: its middle, o: its back; lid: a wooden roof built over it on two posts.
+export function heatPump(m, f, u, o, y, { w = 0.88, high = 0.72, deep = 0.34, lid = null } = {}) {
+  if (m.level < 1) return; m.box(f, u - w / 2, u + w / 2, o, o + deep, y + 0.08, y + 0.08 + high, CASING, { under: true, back: true }); if (m.level > 1) { for (const s of [-1, 1]) m.box(f, u + s * w * 0.35 - 0.04, u + s * w * 0.35 + 0.04, o, o + deep, y - 0.05, y + 0.08, GRILLE);
+    const c = u - w * 0.14, v = y + 0.08 + high / 2, n = m.level > 2 ? 20 : 8, ring = (r) => Array.from({ length: n }, (_, i) => [c + r * Math.cos((i * 6.2832) / n), o + deep + 0.006, v + r * Math.sin((i * 6.2832) / n)]); m.flat(f, ring(high * 0.4), [0, 1, 0], GRILLE); if (m.level > 2) { for (const r of [0.1, 0.18, 0.26]) ring(r).forEach((p, i, l) => m.mesh.bar(f.at(p[0], p[1] + 0.012, p[2]), f.at(l[(i + 1) % n][0], p[1] + 0.012, l[(i + 1) % n][2]), 0.004, CASING, 3)); for (let i = 0; i < 4; i++) { const t = (i * Math.PI) / 4, a = Math.cos(t) * high * 0.4, b = Math.sin(t) * high * 0.4; m.mesh.bar(f.at(c - a, o + deep + 0.018, v - b), f.at(c + a, o + deep + 0.018, v + b), 0.005, CASING, 3); } } }
+  if (lid) { m.box(f, u - w / 2 - 0.16, u + w / 2 + 0.16, o - 0.02, o + deep + 0.2, y + high + 0.22, y + high + 0.27, lid, { under: true, back: true }); if (m.level > 1) for (const s of [-1, 1]) m.box(f, u + s * (w / 2 + 0.1) - 0.03, u + s * (w / 2 + 0.1) + 0.03, o + deep + 0.08, o + deep + 0.14, y - 0.1, y + high + 0.22, lid, { back: true }); }
+}
+
+// A cable that hangs along a round wall: through [turn, y] places, `off` the wall of radius r about c, sagging between them by what the places say.
+export function roundCable(m, [cx, cz], r, places, { off = 0.03, thick = 0.014, look = CABLE_BLACK } = {}) {
+  if (m.level < 2) return; const P = ([a, y]) => [cx + (r + off) * Math.cos(a), y, cz + (r + off) * Math.sin(a)]; for (let i = 1; i < places.length; i++) { const [a, b] = [places[i - 1], places[i]], n = Math.max(1, Math.ceil(Math.abs(b[0] - a[0]) / (m.level > 2 ? 0.12 : 0.3))), at = (t) => P([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]); for (let k = 0; k < n; k++) m.mesh.bar(at(k / n), at((k + 1) / n), thick, look, m.level > 2 ? 5 : 3); }
+}
+
+// An iron arm on a parapet, for an aerial or a block: from its foot up and out to an eye at its tip, a thin stay from the tip down to the wall. foot, tip, stay: [x, y, z].
+export function parapetArm(m, foot, tip, stay, look = CABLE_BLACK) {
+  if (m.level < 2) return; m.mesh.bar(foot, tip, 0.022, look, 5); m.mesh.bar(tip, stay, 0.008, look, 3); m.mesh.bar([tip[0], tip[1] - 0.06, tip[2]], [tip[0], tip[1] + 0.1, tip[2]], 0.012, look, 4);
+}

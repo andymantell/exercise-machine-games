@@ -173,10 +173,10 @@ export function plumedPalm(m, f, u, o, y, heads, plumes = [], fork = 0.55, { cro
 }
 
 const PALM_STEM = of('boards', 0x8a7f6f);
-// A cabbage palm (from afar with thicker stems, or they would not be drawn) as its photograph has it: trunks from the fork to each head, [u, o, height over the sea, how wide across]. thick: half the trunk's width.
-export function cabbagePalm(m, f, u, o, y, fork, heads, thick = 0.16) {
+// A cabbage palm (from afar with thicker stems, or they would not be drawn) as its photograph has it: trunks from the fork to each head, [u, o, height over the sea, how wide across]. thick: half the trunk's width; kind: which head of leaves.
+export function cabbagePalm(m, f, u, o, y, fork, heads, thick = 0.16, kind = 'crown') {
   const bent = (q, t) => [0, 1, 2].map((j) => q[j] * 0.45 + t[j] * 0.55 + (j === 1 ? -0.15 : 0)); if (m.level < 1) { const q = f.at(u, o, fork); m.mesh.bar(f.at(u, o, y), q, 0.17, PALM_STEM, 3); for (const h of heads) { const t = f.at(h[0], h[1], h[2]), k = bent(q, t); if (Math.hypot(t[0] - q[0], t[1] - q[1], t[2] - q[2]) < 1.8) m.mesh.bar(q, t, 0.16, PALM_STEM, 3); else { m.mesh.bar(q, k, 0.16, PALM_STEM, 3); m.mesh.bar(k, t, 0.16, PALM_STEM, 3); } } return; } const B = of('rubble', 0x8d7f6d), far = m.level < 2, q = f.at(u, o, fork); m.mesh.bar(f.at(u, o, y - 0.3), q, far ? 0.16 : thick, B, far ? 4 : 9);
-  (far ? heads.slice(0, 4) : heads).forEach(([a, b, h, s], i) => { const t = f.at(a, b, h), k = bent(q, t); m.mesh.bar(q, k, far ? 0.095 : thick * 0.6, B, far ? 3 : 7); m.mesh.bar(k, t, far ? 0.075 : thick * 0.47, B, far ? 3 : 7); plant(m.mesh, [['crown', t[0], t[2], t[1], s, i * 1.7]], m.level, true); });
+  (far ? heads.slice(0, 4) : heads).forEach(([a, b, h, s], i) => { const t = f.at(a, b, h), k = bent(q, t); m.mesh.bar(q, k, far ? 0.095 : thick * 0.6, B, far ? 3 : 7); m.mesh.bar(k, t, far ? 0.075 : thick * 0.47, B, far ? 3 : 7); plant(m.mesh, [[kind, t[0], t[2], t[1], s, i * 1.7]], m.level, true); });
 }
 
 // Rank grass and weeds along the foot of a wall: [from, to, how many, how high].

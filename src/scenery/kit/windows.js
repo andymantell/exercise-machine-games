@@ -410,3 +410,19 @@ export function glassLeaf(m, f, o, [a, b], y0, y1, { look = CASEMENT_WHITE, low 
   B(a, a + w, y0, y1); B(b - w, b, y0, y1); B(a + w, b - w, y0, y0 + w); B(a + w, b - w, y1 - w, y1); B(a + w, b - w, r - 0.05, r + 0.05); g(r + 0.05, y1 - w, 0); if (low === 'glass') g(y0 + w, r - 0.05, 1); else m.box(f, a + w, b - w, o - 0.015, o + 0.012, y0 + w, r - 0.05, PANELLED, { back: true });
   if (m.level > 2) { const u = way < 0 ? a + 0.045 : b - 0.045, S = gloss(0xa9adb0, 'grey', 90); m.box(f, u - 0.018, u + 0.018, o + 0.03, o + 0.042, r - 0.1, r + 0.13, S); m.mesh.bar(f.at(u, o + 0.04, r + 0.03), f.at(u, o + 0.085, r + 0.03), 0.01, S, 6); m.mesh.bar(f.at(u, o + 0.085, r + 0.03), f.at(u - way * 0.12, o + 0.085, r + 0.03), 0.01, S, 6); }
 }
+
+const ROLLED = gloss(0x7b868b, 'grey', 150);
+// A steel roller shutter, down: curved slats one over another between two guides, a heavier bar at its foot. u0..u1, y0..y1: the opening; o: the wall's face, the slats a little behind it.
+export function rollerShutter(m, f, { u0, u1, y0, y1, o = 0, look = ROLLED, slat = 0.095, deep = 0.1 }) {
+  const b = o - deep, t = look.color; if (m.level < 3) { const n = m.level > 1 ? Math.round((y1 - y0) / 0.3) : 1; for (let i = 0; i < n; i++) m.flat(f, [[u0, b, y0 + ((y1 - y0) * i) / n], [u1, b, y0 + ((y1 - y0) * i) / n], [u1, b, y0 + ((y1 - y0) * (i + 1)) / n], [u0, b, y0 + ((y1 - y0) * (i + 1)) / n]], [0, 1, 0], { ...look, color: t.map((v) => v * (i % 2 ? 0.95 : 1)) }); if (m.level < 2) return; }
+  else { const n = Math.round((y1 - y0 - 0.09) / slat), h = (y1 - y0 - 0.09) / n; for (let i = 0; i < n; i++) { const y = y0 + 0.09 + i * h, line = [[b - 0.008, y], [b + 0.008, y + h * 0.2], [b + 0.014, y + h * 0.5], [b + 0.008, y + h * 0.8], [b - 0.008, y + h]]; for (let k = 1; k < 5; k++) m.flat(f, [[u0, ...line[k - 1]], [u1, ...line[k - 1]], [u1, ...line[k]], [u0, ...line[k]]], [0, line[k][1] - line[k - 1][1], line[k - 1][0] - line[k][0]], look); } }
+  m.box(f, u0, u1, b - 0.01, b + 0.03, y0, y0 + 0.09, { ...look, color: t.map((v) => v * 0.9) }, { under: true }); for (const u of [u0, u1 - 0.07]) m.box(f, u, u + 0.07, b - 0.02, b + 0.045, y0, y1, { ...look, color: t.map((v) => v * 1.08) });
+}
+
+const UPOVER = gloss(0xe6e8e6), HANDLE = gloss(0x24262a, 'black');
+// A garage's up-and-over door: one sheet pressed in level ribs, its lock and handle low in the middle. u0..u1, y0..y1: the opening; o: the wall's face, `deep` in front of the door.
+export function upAndOver(m, f, { u0, u1, y0, y1, o = 0, deep = 0.1, look = UPOVER, ribs = 9 }) {
+  const b = o - deep, n = m.level > 2 ? ribs : 1, h = (y1 - y0 - 0.1) / n; m.flat(f, [[u0, b, y0], [u1, b, y0], [u1, b, y1], [u0, b, y1]], [0, 1, 0], look); if (m.level < 2) return;
+  if (m.level > 2) for (let i = 0; i < n; i++) block(m, f, u0 + 0.07, u1 - 0.07, b, b + 0.014, y0 + 0.05 + i * h + 0.014, y0 + 0.05 + (i + 1) * h - 0.014, look, { c: 0.012 });
+  for (const u of [u0, u1 - 0.05]) m.box(f, u, u + 0.05, b, b + 0.03, y0, y1, look); m.box(f, (u0 + u1) / 2 - 0.05, (u0 + u1) / 2 + 0.05, b + 0.014, b + 0.05, y0 + (y1 - y0) * 0.38, y0 + (y1 - y0) * 0.38 + 0.035, HANDLE, { under: true });
+}
