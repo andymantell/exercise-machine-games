@@ -397,6 +397,8 @@ import { BISHOP_AND_WOLF } from './bishopandwolf.js';
 import { CURVED_SHOP } from './curvedshop.js';
 import { PORTHLOO_TERRACE } from './porthlooterrace.js';
 import { JULIETS_GARDEN } from './julietsgarden.js';
+import { PORTHLOO_BOATYARD } from './porthlooboatyard.js';
+import { PORTHLOO_BOAT_SHED } from './porthlooboatshed.js';
 import { PORTHLOO_SHEDS } from './porthloosheds.js';
 import { PORTHLOO_STUDIOS } from './porthloostudios.js';
 import { CAMBERDOWN } from './camberdown.js';
@@ -724,6 +726,8 @@ export const MADE = {
   ...LOBSTER_OYSTER,
   ...ABALONE,
   ...NAUTILUS,
+  ...PORTHLOO_BOATYARD,
+  ...PORTHLOO_BOAT_SHED,
   ...PORTHLOO_SHEDS,
   ...PORTHLOO_STUDIOS,
   ...CAMBERDOWN,

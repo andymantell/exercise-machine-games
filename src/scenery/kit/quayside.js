@@ -171,6 +171,14 @@ export function trailerBoat(m, stern, bow, { beam = 1.8, high = 0.85, keel = 0.4
   const x = wt * L, out = beam * 0.5 + 0.12; B([x, -out, wr], [x, out, wr], 0.03); const ax = [S[0], 0, S[1]]; for (const s of [1, -1]) roadWheel(m, at(x, s * out, wr), ax, wr, 0.16, hub); if (fine && !tail) { B([e - 0.35, 0.1, low + 0.3], [e - 0.35, 0.1, 0.16], 0.022); roadWheel(m, at(e - 0.35, 0.1, 0.1), ax, 0.1, 0.06, gloss(0xb02a22, 'red')); B([L + 0.1, 0, low], [L + 0.1, 0, rail(1) - 0.2], 0.028); }
 }
 
+// The arch of tubes and panels over the stern of a motor boat, let down on its hinges to one side of upright for the winter, as on the boat behind the sheds at Porthloo (P1699). foot, head: [x, y, z] of the middle of its two feet and of its top bar; wide: between its legs; look: its paint; panel: the look of the sheet laced between the legs, or null.
+export function foldedArch(m, foot, head, { wide = 1.5, r = 0.09, look = gloss(0xeceeee), panel = null } = {}) {
+  const d = head.map((v, i) => v - foot[i]), l = Math.hypot(d[0], d[2]) || 1, S = [-d[2] / l, 0, d[0] / l], at = (t, s) => foot.map((v, i) => v + d[i] * t + S[i] * s * (wide / 2) * (1 - 0.16 * t)), n = m.level > 2 ? 8 : 4, bar = (a, b, q = r) => m.mesh.bar(a, b, q, { ...look, whole: true }, n);
+  for (const s of [1, -1]) bar(at(0, s), at(1, s)); bar(at(1, 1), at(1, -1)); if (m.level < 1) return;
+  for (const t of [0.35, 0.7]) bar(at(t, 1), at(t, -1), r * 0.6); if (panel) { const q = [at(0.38, 0.92), at(0.38, -0.92), at(0.68, -0.92), at(0.68, 0.92)]; m.mesh.poly(q, panel); m.mesh.poly(q.slice().reverse(), panel); }
+  if (m.level > 1) for (const s of [0.5, -0.5]) bar(at(1, s), at(1.12, s), r * 0.5);
+}
+
 // The cabin or cuddy of a boat laid up ashore, standing on a `trailerBoat` given the same stern and bow (the yard at New Grimsby, P95). from, to: where it begins and ends along her, 0 the stern and 1 the stem; beam: how wide at its foot; foot, top: heights over the ground;
 // rake: how far its front leans back; lean: how much narrower its roof is on each side; panes: [from, to] shares of its length with a window either side, `sill` and `head` shares of its height; front: glass in the front too; look, roof, glass: what it is made of; lip: how far the roof stands out.
 export function boatCabin(m, stern, bow, { from = 0.3, to = 0.7, beam = 1.4, foot = 1.2, top = 2.2, rake = 0.25, lean = 0.08, panes = [], sill = 0.45, head = 0.82, front = true, look = gloss(0xeeeee9), roof = look, glass = gloss(0x23282b, 'black', 60), lip = 0.05 } = {}) {
