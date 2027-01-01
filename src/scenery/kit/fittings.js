@@ -34,6 +34,17 @@ export function meterBox(m, f, u0, u1, y0, y1, stripe) { if (m.level < 1) return
 // Small white lamps on a dark wire, hung in shallow loops from one point [u, o, y] of a frame to another.
 export function fairyLights(m, f, line, seed = 1) { if (m.level < 3) return; const WIRE = gloss(0x202124, 'black'), LAMP = gloss(0xecebe4); const [a, b] = line, l = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]), n = Math.round(l / 0.17), at = (i) => { const t = i / n, s = 0.05 * Math.abs(Math.sin(t * l * 1.9 + seed)); return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t - s]; }; for (let i = 0; i < n; i++) { const p = at(i), q = at(i + 1); m.mesh.bar(f.at(...p), f.at(...q), 0.003, WIRE, 3); m.mesh.bar(f.at(...p), f.at(p[0] + 0.01 * (chance(i + seed) - 0.5), p[1] + 0.008, p[2] - 0.032), 0.006, LAMP, 5); } }
 
+// A thin round pipe through places [u, o, y], for a rain pipe that turns aside or runs out over a roof.
+export const bentPipe = (m, f, places, look = LOOK.white, r = 0.034) => { if (m.level > 1) for (let i = 1; i < places.length; i++) m.mesh.bar(f.at(...places[i - 1]), f.at(...places[i]), r, look, m.level > 2 ? 10 : 5); };
+
+const TARRED = of('concrete', 0x5d5346);
+const STEPS = of('concrete', 0x3a3836);
+// A telegraph pole at [x, z], from y0 to y1, with two short irons at its head; turn: which way those point.
+export function telegraphPole(m, [x, z], y0, y1, { turn = 0.2, look = TARRED } = {}) {
+  if (m.level < 1) return; m.mesh.bar([x, y0, z], [x, y1, z], 0.13, look, m.level > 2 ? 12 : 5); const c = 0.28 * Math.cos(turn), s = 0.28 * Math.sin(turn);
+  if (m.level > 1) for (const d of [0.5, 0.9]) m.mesh.bar([x - c, y1 - d, z - s], [x + c, y1 - d, z + s], 0.025, STEPS, 5);
+}
+
 const WHITE = gloss(0xeeeeea);
 // A wire or thin pipe through points [u, o, y].
 export const wire = (m, f, points, look = WHITE, r = 0.007) => { if (m.level > 1) for (let i = 1; i < points.length; i++) m.mesh.bar(f.at(...points[i - 1]), f.at(...points[i]), r, look, 5); };

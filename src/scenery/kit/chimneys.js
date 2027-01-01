@@ -1,8 +1,9 @@
 // Chimneys: shafts, pots and cowls.
+import { stump } from '../hewn.js';
 import { block, chance } from '../kit.js';
 import { lin } from '../looks.js';
 import { granite } from '../recipes.js';
-import { gloss, of, outward as side, xz } from './basics.js';
+import { gloss, of, outward as side, xz, hexes } from './basics.js';
 import { laidWall, OLD_RUBBLE as OLD } from './walls.js';
 
 // A clay pot, a little wider at its foot and head, `high` tall.
@@ -44,6 +45,14 @@ export function cementStack(m, f, u0, u1, o0, o1, { foot, band, top, look, inn =
   const B = (g, y0, y1, l = look, way) => block(m, f, u0 - g, u1 + g, o0 - g, o1 + g, y0, y1, l, { c: 0.02, back: true, ...(way && { way }) }); B(0, foot, band); if (m.level > 1) B(0.045, band, band + 0.05); B(0, band + 0.05, top);
   const cu = (u0 + u1) / 2, co = (o0 + o1) / 2; B(0, top, top + rise, look, ([u, o, y]) => { const t = 1 - (inn * 2 * (y - top)) / rise / 0.6; return [cu + (u - cu) * t, co + (o - co) * Math.min(1, t + 0.15), y]; });
 }
+
+const WEATHERED = hexes([0x8a8068, 0x7c7462, 0x968b74, 0x716a5d]);
+const WEATHERED_FAR = of('concrete', 0x857c68);
+// An old stone stack worn to a rounded block, lichen on it; courses: heights of its joints over y0. Two, one on the other, make a stack that steps in.
+export const oldStack = (m, f, [u0, u1, o0, o1, y0, y1], { far = WEATHERED_FAR, ...more } = {}) => (m.level > 1 ? stump(m, f, { u0, u1, o0, o1, y0, y1 }, { tones: WEATHERED, moss: 0.15, pale: 0.5, ragged: 0.02, ...more }) : m.box(f, u0, u1, o0, o1, y0, y1, far, { back: true }));
+
+// A pot or cowl of any outline, turned: rings are [[how wide from its middle, height], ...] from the foot up.
+export const turnedPot = (m, f, u, o, rings, look) => { if (m.level < 0.5) return; const [x, , z] = f.at(u, o, 0); m.mesh.lathe({ x, z, sides: m.level > 2 ? 18 : 8, rings, ...look }); };
 
 // A stack that is one block, with nothing standing out round its top: its middle at u, o, w by l.
 export const blockStack = (m, f, u, o, w, l, y0, y1, look) => (m.level > 2 ? block(m, f, u - w / 2, u + w / 2, o - l / 2, o + l / 2, y0, y1, look, { back: true, c: 0.03 }) : m.box(f, u - w / 2, u + w / 2, o - l / 2, o + l / 2, y0, y1, look, { back: true }));
