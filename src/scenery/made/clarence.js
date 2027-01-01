@@ -1,17 +1,23 @@
 // Clarence House, Hugh Town (P1494, from the corner of the lane; its camera solved with the house, the ground and the survey's roof together: within 2 pixels). White, two storeys at the
-// front, its back slope running on down to one storey at the lane end; a flat-roofed block with a bowed front beside a glazed porch, whose brown door stands open against the wall; a small
+// front, its back slope running on down to one storey at the lane end; a flat-roofed block with a box bay beside a glazed porch, whose brown door stands open against the wall; a small
 // garden with three cabbage palms behind a white wall with a rounded top.
-// Not seen, so judged: the back and its wing (the survey's shape, openings made up), the block's front (the map's outline), and the wall and garden left of the photograph.
+// From the hotel next door (P1568, its camera solved on the museum's corners and this block's): the block's east side, its roof and bay, and the garden between it and the low white house, aloes behind a granite wall with spiked railings.
+// Not seen, so judged: the back and its wing (the survey's shape, openings made up), the front of the block's bay and how low its glass runs (plants hide the sill), the gate in the railings, the garden's far end and the pavement before the hotel.
 // u runs along the front from its left end, seen from the road, o out from it to the road; heights are above mean sea level.
 import gardens from './gardens.gen.js';
 import { plant } from '../garden.js';
+import { granite } from '../recipes.js';
 import { block, chance } from '../kit.js';
 import { LAYER } from '../textures.js';
 import { Frame, lin } from '../parts.js';
-import { built as by, gloss, mix, paint } from '../kit/basics.js';
+import { built as by, gloss, mix, of, paint, xz } from '../kit/basics.js';
+import { kerbedPavement } from '../kit/ground.js';
+import { roundBars, spearGate } from '../kit/metal.js';
+import { aloe, leafMound, yellowAeonium } from '../kit/planting.js';
+import { copedBank } from '../kit/yardwalls.js';
 
 const F = new Frame(508.3, -523.4, -0.97855, 0.20601);
-const WALL = paint(0xf3f4f3), WHITE = gloss(0xf2f3f1), GREEN = gloss(0x1f3a30, 'green'), BROWN = gloss(0x4a2a1c, 'brown'), BLACK = gloss(0x1b1c1e, 'black'), CEMENT = paint(0x77746b, LAYER.concrete), WORN = paint(0xe2e0d8), RED = paint(0x6e2f27, LAYER.concrete), BUFF = paint(0xb9ab92, LAYER.concrete), FELT = paint(0x77787a, LAYER.concrete), SILL = gloss(0xe7e8e4), DARK = paint(0x54504a, LAYER.slate), EARTH = paint(0x4b4033, LAYER.concrete), PAVED = paint(0xa39e93, LAYER.concrete), BARK = paint(0x8a7c68, LAYER.boards);
+const WALL = paint(0xf3f4f3), ROUGH = paint(0xe9eae2), TIMBER = gloss(0x2a211d, 'brown'), WHITE = gloss(0xf2f3f1), GREEN = gloss(0x1f3a30, 'green'), BROWN = gloss(0x4a2a1c, 'brown'), BLACK = gloss(0x1b1c1e, 'black'), CEMENT = paint(0x77746b, LAYER.concrete), WORN = paint(0xe2e0d8), RED = paint(0x6e2f27, LAYER.concrete), BUFF = paint(0xb9ab92, LAYER.concrete), FELT = paint(0x77787a, LAYER.concrete), SILL = gloss(0xe7e8e4), DARK = paint(0x54504a, LAYER.slate), EARTH = paint(0x4b4033, LAYER.concrete), PAVED = paint(0xa39e93, LAYER.concrete), BARK = paint(0x8a7c68, LAYER.boards);
 const GLASS = { layer: LAYER.render, color: lin(0xffffff), open: 7 };
 const FOOT = 4.3, YARD = 4.98, W = -0.11, L = 0, R = 11.58, MID = -3.0, TOP = 11.6, EAVE = 9.47, FALL = (TOP - EAVE) / (W - MID), BACK = -9.55, LOW = 7.7, REAR = (TOP - LOW) / (MID - BACK), STEP = 6.5, UP = -6.5, behind = (o) => TOP - (MID - o) * REAR;
 
@@ -59,16 +65,21 @@ function clarence(m) {
     block(m, f, c - 0.35, c + 0.35, -11.35, -10.65, 7.6, 9.3, WORN, { c: 0.02, back: true }); if (m.level > 0) pot(c, -11, 9.3, 0.35, 0.11, RED);
     const lo = -7.85; m.wall(rear, { u0: -STEP, u1: -b, o: -lo, y0: FOOT, top: [[-STEP, 7.2], [-b, 7.2]], look: WALL, holes: [pane(-5.9, -5.0, 5.7, 6.7, [])] }); m.flat(f, [[b, UP, 7.72], [STEP, UP, 7.72], [STEP, lo - 0.12, 7.2], [b, lo - 0.12, 7.2]], [0, -0.3, 1], DARK); }
 
-  // the flat-roofed block, white, with a moulding below its edge; its front bows out between two flat pieces
-  const plan = [[L, 4.05], [1.29, 4.05], [1.97, 4.55], [2.93, 4.75], [3.91, 4.55], [4.67, 4.05], [5.47, 4.05]], high = 7.7, bow = [[1.29, 1], [1.97, 1], [2.93, 1], [3.91, 1]];
-  for (let i = 1; i < plan.length; i++) {
-    const [a, p] = plan[i - 1], [b, q] = plan[i], l = Math.hypot(b - a, q - p), [x, , z] = f.at(a, p, 0), t = [(f.t[0] * (b - a) + f.n[0] * (q - p)) / l, (f.t[1] * (b - a) + f.n[1] * (q - p)) / l], g = new Frame(x, z, ...t), lit = bow.some(([u]) => u === a), w = lit ? [0.1, l - 0.1, 5.75, 6.95] : null;
-    m.wall(g, { u0: 0, u1: l, y0: FOOT, top: [[0, high], [l, high]], look: WALL, holes: w ? [{ u0: w[0], u1: w[1], y0: w[2], y1: w[3], style: { split: [], grid: [2, 2], net: true }, make: 'sash', paint: WHITE, deep: 0.08, ajar: false, sill: fine }] : [] });
-    if (fine) { m.box(g, -0.02, l + 0.02, 0, 0.04, 7.24, 7.3, WALL, { under: true }); m.box(g, -0.03, l + 0.03, -0.02, 0.07, high - 0.02, high + 0.07, WORN, { under: true }); }
-  }
-  const side = f.across(5.47, 0, 1); m.wall(side, { u0: -4.05, u1: -W, y0: FOOT, top: [[-4.05, high], [-W, high]], look: WALL }); if (fine) { m.box(side, -4.09, -W, 0, 0.04, 7.24, 7.3, WALL, { under: true }); m.box(side, -4.12, -W, -0.02, 0.07, high - 0.02, high + 0.07, WORN, { under: true }); }
-  m.wall(left, { u0: W, u1: 4.05, y0: FOOT, top: [[W, high], [4.05, high]], look: WALL });
-  m.flat(f, [[L, W, high + 0.05], ...plan.map(([u, o]) => [u, o, high + 0.05]), [5.47, W, high + 0.05]], [0, 0, 1], FELT);
+  // the flat-roofed block (its east side from P1568, across the garden): white roughcast on a bare stone foot, an upper band that stands a little proud, and a coping with the felt sunk inside it
+  const [be, bw, bo, high, band, lid] = [-0.05, 5.47, 3.82, 7.67, 7.25, 7.78], sides = [[f, be, bw, bo], [f.across(be, 0, -1), W, bo, 0], [f.across(bw, 0, 1), -bo, -W, 0]];
+  sides.forEach(([g, p, q, o], i) => {
+    m.wall(g, { u0: p, u1: q, o, y0: FOOT, top: [[p, high], [q, high]], look: ROUGH }); m.box(g, p - (i === 2 ? 0 : 0.05), q + (i === 1 ? 0 : 0.05), o, o + 0.075, band, high, { ...ROUGH, whole: true }, { under: true });
+    if (fine && i === 1) granite(m, g, { u0: p, u1: q, o: o + 0.012, y0: 4.9, top: [[p, 5.86], [q, 5.86]] }, 'coursed', { high: [0.16, 0.24], tones: [0x8d8068, 0x7d715c, 0x9a8c72].map(lin), seed: 5 + i });
+  });
+  for (const [p, q, o0, o1] of [[be - 0.1, bw + 0.1, bo - 0.2, bo + 0.1], [be - 0.1, be + 0.2, W, bo - 0.2], [bw - 0.2, bw + 0.1, W, bo - 0.2]]) box(p, q, o0, o1, high, lid, { ...WORN, whole: true }, { back: true });
+  m.flat(f, [[be + 0.15, W, 7.62], [bw - 0.15, W, 7.62], [bw - 0.15, bo - 0.15, 7.62], [be + 0.15, bo - 0.15, 7.62]], [0, 0, 1], FELT);
+  if (fine) { const g = sides[1][0]; m.box(g, 1.37, 1.61, -0.02, 0.006, 7.04, 7.2, paint(0x3f2f28, LAYER.concrete), { under: true }); for (const y of [7.07, 7.12, 7.17]) m.box(g, 1.39, 1.59, 0, 0.014, y, y + 0.018, paint(0x6f5346, LAYER.concrete), { under: true }); m.box(g, 1.34, 1.64, 0, 0.035, 7.01, 7.04, WHITE, { under: true }); } // the clay air brick on its little sill
+  // its bay, a box with a flat roof of its own: dark timber lights down to a low sill, a transom across them, a white post against the wall
+  { const [p, q, o, sill, head] = [1.2, 3.9, 4.4, 5.5, 7.0], B = (a, b, c, d, y, z, look) => box(a, b, c, d, y, z, look, { back: true });
+    for (const [g, c, d, l, n] of [[f, p, q, o, 3], [f.across(p, 0, -1), bo, o, 0, 1], [f.across(q, 0, 1), -o, -bo, 0, 1]]) m.wall(g, { u0: c, u1: d, o: l, y0: FOOT, top: [[c, head], [d, head]], look: ROUGH, holes: Array.from({ length: n }, (_, i) => { const w = (d - c - 0.1) / n; return [[sill, 6.31], [6.37, head - 0.04]].map(([y0, y1]) => ({ u0: c + 0.05 + w * i + 0.02, u1: c + 0.05 + w * (i + 1) - 0.02, y0, y1, style: { split: [] }, make: 'casement', paint: TIMBER, frame: 0.07, deep: 0.03, ajar: false, sill: false })); }).flat() });
+    if (m.level > 0) { for (const [a, b] of [[p - 0.012, p + 0.075], [q - 0.075, q + 0.012]]) { B(a, b, o - 0.07, o + 0.012, sill, head, TIMBER); B(a - 0.01, b, bo, bo + 0.29, sill, head, WHITE); } B(p, q, o - 0.02, o + 0.014, 6.3, 6.38, TIMBER); for (const [a, b] of [[p - 0.014, p + 0.02], [q - 0.02, q + 0.014]]) B(a, b, bo + 0.29, o, 6.3, 6.38, TIMBER); for (const t of [1 / 3, 2 / 3]) { const u = p + 0.05 + (q - p - 0.1) * t; B(u - 0.035, u + 0.035, o - 0.02, o + 0.012, sill, head, TIMBER); } B(p - 0.04, q + 0.04, bo, o + 0.05, sill - 0.06, sill, WHITE); }
+    box(p - 0.05, q + 0.05, bo + 0.05, o + 0.05, head, 7.14, { ...WHITE, whole: true }, { back: true }); m.flat(f, [[p, bo, 7.16], [q, bo, 7.16], [q, o, 7.16], [p, o, 7.16]], [0, 0, 1], BUFF);
+    if (m.level > 0) for (const [a, b, c, d] of [[p - 0.1, q + 0.1, o, o + 0.1], [p - 0.1, p + 0.02, bo + 0.05, o], [q - 0.02, q + 0.1, bo + 0.05, o]]) B(a, b, c, d, 7.12, 7.24, WORN); }
 
   // the porch: four lights over white boards, a transom across them, dark slates; its right side boarded as far as an open doorway
   const [pl, pr, po] = [5.49, 7.25, 1.15], sill = 5.8, head = 6.88, posts = [5.95, 6.325, 6.7];
@@ -100,8 +111,9 @@ function clarence(m) {
     for (const [i, s] of caps) { const [p, q] = dir[i]; m.flat(f, ring[i], [s * q, -s * p, 0], WALL); }
   };
   ribbon([[R - 0.02, W, 5.96], [11.34, 1.6, 5.95], [11.22, 3.0, 5.95], [11.08, 4.2, 5.95], [10.9, 5.2, 5.95]], 0.36, [[4, 1]]);
-  ribbon([[10.7, 5.1, 5.76], [8.5, 5.12, 5.75], [6, 5.14, 5.74], [3.0, 5.15, 5.73], [0, 5.15, 5.72], [-4.7, 5.15, 5.7]], 0.3, [[5, 1]]);
-  m.flat(f, [[5.47, 0, YARD], [11.4, 0, YARD], [10.9, 4.95, YARD], [5.47, 4.95, YARD]], [0, 0, 1], PAVED); m.flat(f, [[L, 4.0, YARD], [5.47, 4.0, YARD], [5.47, 4.95, YARD], [L, 4.95, YARD]], [0, 0, 1], PAVED);
+  ribbon([[10.7, 5.1, 5.76], [8.5, 5.12, 5.75], [6, 5.14, 5.74], [4.3, 5.05, 5.85]], 0.38, [[3, 1]]);
+  block(m, f, 3.95, 4.5, 4.99, 5.45, 4.9, 5.97, ROUGH, { c: 0.03, back: true }); // the thick end of it, seen in P1568
+  m.flat(f, [[5.47, 0, YARD], [11.4, 0, YARD], [10.9, 4.95, YARD], [5.47, 4.95, YARD]], [0, 0, 1], PAVED);
   for (const [a, b, p, q] of [[5.5, 10.75, 2.9, 4.86], [8.1, 11.1, W, 1.5], [9.3, 10.95, 1.5, 2.9]]) m.flat(f, [[a, p, YARD + 0.05], [b, p, YARD + 0.05], [b, q, YARD + 0.12], [a, q, YARD + 0.12]], [0, 0, 1], EARTH);
 
   // three cabbage palms: a thin one, a tall one that forks at head height, and a third by the door
@@ -112,4 +124,28 @@ function clarence(m) {
   const heads = [[6.35, 3.3, 9.02, 0.62], [7.57, 3.5, 9.92, 0.85], [8.55, 3.5, 9.5, 1.35], [7.9, 3.55, 8.13, 0.7], [9.5, 2.5, 8.12, 1.15]]; plant(m.mesh, (fine ? heads : heads.filter((h) => h[3] > 1)).map(([u, o, y, s], i) => { const [x, , z] = f.at(u, o, 0); return ['crown', x, z, y, s, i * 1.7]; }), m.level, true);
 }
 
-export const CLARENCE = { 232912386: by((m) => { clarence(m); if (m.level > 1 && gardens.clarence) plant(m.mesh, gardens.clarence, m.level); }) };
+// The garden between the block and the low white house (P1568): u from the block's wall towards the hotel is below 0.
+function aloes(m) {
+  const f = F, fine = m.level > 1, near = m.level > 2, green = (list) => list.map((h) => of('render', h)), EDGE = 5.0;
+  // the street wall, low and granite under a worn coping, its spiked railing along the outer side; then a gate, and the wall that runs on to the hotel's terrace is the map's
+  copedBank(m, f, -5.25, -0.75, { top: 5.86, foot: 5.05, o: [EDGE - 0.05, 5.32], tones: [0xa08f72, 0x8f7f64, 0xae9c7e, 0x7f7159].map(lin), both: true, soft: 0.05, cope: 0xa0927a });
+  const RAIL = [[-5.3, 5.24, 5.86, 5.97], [-0.72, 5.24, 5.86, 5.97]], POST = (u, y, look) => { const [x, , z] = f.at(u, 5.24, 0); m.mesh.lathe({ x, z, sides: fine ? 8 : 4, rings: [[0.03, 5.1], [0.03, y], [0.05, y + 0.03], [0.022, y + 0.07], [0.045, y + 0.13], [0.001, y + 0.25]], ...look }); };
+  if (fine) { roundBars(m, f, RAIL, { gap: 0.115, r: 0.006, rail: 0.011, spears: 0.6 }); POST(-5.34, 6.02, BLACK); POST(-6.3, 6.02, BLACK); spearGate(m, f, -6.24, -5.4, 5.24, 5.25, 6.1); m.box(f, -0.74, -0.64, 5.18, 5.28, 5.0, 6.05, CEMENT, { back: true }); }
+  m.flat(f, [[-3.0, 0.6, 5.235], [-0.06, 0.6, 5.2], [-0.06, EDGE, 5.24], [-5.2, EDGE, 5.24], [-5.2, 3.9, 5.25], [-3.0, 3.6, 5.25]], [0, 0, 1], EARTH);
+  // the bank of aloes against the wall: arching rosettes over dark leaves, a few dead flower stems
+  const LEAF = green([0x46572c, 0x586a34, 0x38472a, 0x66763c]), SHADE = { inside: of('render', 0x27301c), afar: green([0x4b5a30, 0x57673a, 0x3f4d2b]), crown: 1, dapple: true, many: 900 };
+  for (const [u, o, r, h, s] of [[-0.95, 2.2, 1.0, 0.62, 3], [-1.0, 3.7, 1.0, 0.68, 7], [-2.1, 2.7, 1.0, 0.45, 11], [-2.2, 4.0, 0.9, 0.42, 15]]) leafMound(m, [...xz(f, u, o), 5.2], r, h, { ...SHADE, looks: LEAF, seed: s });
+  leafMound(m, [...xz(f, -1.4, 1.35), 5.2], 0.75, 0.85, { ...SHADE, looks: green([0x4d4428, 0x5c4f2e, 0x3f3e24, 0x66602f]), size: 0.04, seed: 19 }); leafMound(m, [...xz(f, -1.5, 4.7), 5.2], 0.62, 0.9, { ...SHADE, looks: green([0x2c4526, 0x36522c, 0x233a20, 0x42602f]), many: 1500, size: 0.07, seed: 23 });
+  if (m.level > 0) for (let i = 0; i < (near ? 64 : fine ? 42 : 12); i++) { const a = chance(i * 3.7 + 1), b = chance(i * 5.3 + 2), u = -0.35 - 2.55 * a, o = 1.75 + 2.75 * b, t = 1 - a; aloe(m, f, u, o, 5.42 + 0.5 * t + 0.16 * chance(i * 7.1), 0.4 + 0.14 * chance(i * 2.9), { leaves: 15, slim: 0.72, droop: 1.05, lift: 0.9, tones: [0x5f6c37, 0x737e43, 0x4c5a2d, 0x838a50], tip: 0x8b7544, seed: i * 1.7 }); }
+  if (near) for (const [u, o, y, lean] of [[-0.6, 3.35, 6.2, 0.14], [-0.5, 3.6, 6.1, 0.02], [-0.55, 4.75, 5.95, 0.1], [-1.1, 2.2, 5.85, 0.05]]) { m.mesh.bar(f.at(u, o, y - 0.2), f.at(u, o - lean, y + 0.12), 0.007, BARK, 5); m.mesh.bar(f.at(u, o - lean, y + 0.1), f.at(u, o - lean * 1.1, y + 0.3), 0.012, paint(0x3a2c26), 6); }
+  // dark red aeoniums at the corner, a spiky young palm by the wall, yellow heads, a red spiky plant, pale fleshy leaves, and daisies in the lawn
+  const put = (k, u, o, y, s, t = u * 2.3) => { const [x, z] = xz(f, u, o); return [k, x, z, y, s, t]; };
+  if (fine) plant(m.mesh, [put('aeonium', -3.75, 4.15, 5.2, 0.85), put('aeonium', -4.35, 4.3, 5.2, 0.85), put('aeonium', -4.0, 3.75, 5.2, 0.75), put('aeonium', -4.75, 4.45, 5.2, 0.7), put('bronzeflax', -3.1, 3.85, 5.3, 0.55), put('freshaeonium', -4.9, 4.75, 5.22, 0.45), put('freshaeonium', -4.6, 3.6, 5.22, 0.4), put('turfdaisies', -3.4, 2.2, 5.22, 0.9), put('turfdaisies', -4.4, 1.6, 5.22, 0.9)], m.level);
+  else if (m.level > 0) leafMound(m, [...xz(f, -4.2, 4.1), 5.2], 0.9, 0.6, { ...SHADE, looks: green([0x3a1c24]), afar: green([0x3d1f28, 0x4a2731]), seed: 29 });
+  if (fine) { yellowAeonium(m, f, -3.8, 4.62, 5.98, 0.28, 3); yellowAeonium(m, f, -3.2, 4.2, 5.92, 0.18, 8); for (const [u, o, y, s] of [[-3.0, 4.72, 5.5, 0.85], [-2.6, 4.45, 5.5, 0.7]]) aloe(m, f, u, o, y, s, { leaves: 30, slim: 0.32, droop: 0.3, tones: [0x6d7a4a, 0x7f8a55, 0x5d6a40, 0x8c8a58], tip: 0x9a8a5a }); }
+}
+// The pavement from the lane to the hotel's steps, brown tar behind a flush kerb with a yellow line (P1568); it runs in under the bay, where no wall stands before the block.
+const WALK = [[11.4, 5.5, 4.95], [6, 5.45, 5.0], [3.97, 5.45, 5.05], [3.93, 3.82, 5.06], [0, 3.82, 5.19], [-0.6, 3.9, 5.21], [-0.66, 5.3, 5.2], [-5.4, 5.3, 5.2], [-8.3, 5.75, 5.24], [-16, 5.95, 5.3], [-25, 6.1, 5.36]];
+const pavement = (m) => kerbedPavement(m, F, WALK, WALK.map(([u, , y], i) => [u - i * 0.002, u > -5 ? 6.95 : 6.95 - (u + 5) * 0.03, y + 0.02]), { look: of('concrete', 0x857b6c), stone: of('concrete', 0x8b8272), wide: 0.14, drop: 0.07, line: 0.22 });
+
+export const CLARENCE = { 232912386: by(aloes, pavement, (m) => { clarence(m); if (m.level > 1 && gardens.clarence) plant(m.mesh, gardens.clarence, m.level); }) };

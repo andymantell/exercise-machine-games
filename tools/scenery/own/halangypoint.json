@@ -374,5 +374,34 @@
    2.8,
    1
   ]
+ ],
+ "ground": [
+  {
+   "for": "low sunk bracken on the heath before the camera of P1703, where the game's stood as high as one's eyes; its fronds are in halangypoint.js",
+   "kind": "garden",
+   "colour": [
+    0.13,
+    0.1,
+    0.045
+   ],
+   "ring": [
+    [
+     1034,
+     -2480
+    ],
+    [
+     1043.5,
+     -2480
+    ],
+    [
+     1050.5,
+     -2502.5
+    ],
+    [
+     1031,
+     -2502.5
+    ]
+   ]
+  }
  ]
 }

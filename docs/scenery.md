@@ -64,8 +64,8 @@ The spacing of ribs and bays and where the cracks run are **by eye**.
 
 Outlines traced on the LiDAR, deck heights measured from it. St Mary's Quay is about 25 m shorter before 2015, when it was extended
 (the Harbour works of 2014 to 2015); its harbour face is the line the Scillonians berth on (`QUAY` in `src/boats/scillonians/passage.js`).
-Anneka's Quay on Bryher was built in 1990. Its deck is the same pale ribbed concrete as Lower Town Quay's (P152 shows the head of it, pale with faint ribs; their spacing and slant are borrowed). The others have no date here and always stand. Lamps, bollards and containers on
-St Mary's Quay are placed **by eye**, and the containers' first year (1980) is a **guess**. The land's own lump at each quay is drawn
+Anneka's Quay on Bryher was built in 1990. Its deck is the same pale ribbed concrete as Lower Town Quay's (P152 shows the head of it, pale with faint ribs; their spacing and slant are borrowed). The others have no date here and always stand. Bollards on
+St Mary's Quay are placed **by eye**; its lamps stand where P1694 has them, its containers where P1137, P1694 and P234 do from 2015 on, to a few metres (`harbourside.js`). The land's own lump at each quay is drawn
 sunk, by `carver`; the heights that boats meet are not changed. The lifeboat lies on her mooring off it: [lifeboat.md](lifeboat.md).
 
 Lower Town Quay is made from photographs of its deck and its sides: pale concrete, grooved crosswise with a crease part way out
@@ -182,7 +182,7 @@ office's barge boards, the pavements, kerbs, yellow lines, garden wall and its p
 (`granite`), each its own shade. Judged, not seen: the backs, the gable's second window, the pictures on the hanging signs, and the words on Kavorna's two other boards, which are left
 blank. Kavorna's lettering is too small on the photograph to match closely. The post office's windows are still by rule.
 
-**The Harbourside by hand** (`src/scenery/made/harbourside.js`), with the store, rails, ladders, steps, benches and signs on the quay before it, off two photographs of 2011 (P199, P221)
+**The Harbourside by hand** (`src/scenery/made/harbourside.js`), with the store, rails, ladders, steps, benches and signs on the quay before it, off two photographs of 2011 (P199, P221); from 2015 on with the deck on blue columns along its front (P717, P1694, P1137), whose exact year isn't known
 fitted together on 13 windows to about a pixel; roofs off the survey. A photograph of 2018 and the survey show a shallow flat-topped strip built along the front since: it is **not** drawn, for want of a
 close photograph. The west side to the yard is plain, no photograph shows it. The quay's harbour face there was up to 3 m too far in, and now follows the survey (`quays.py`).
 
