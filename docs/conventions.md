@@ -7,7 +7,7 @@ Andy wants the islands, the rowing and the exploring to be separate repositories
 
 | Part | Folders | May use |
 |---|---|---|
-| The world: islands, sea, boats, and the tools for looking | `src/app/`, `scilly/`, `scenery/`, `sea/`, `boats/`, `debug/`, `photo/` | itself alone |
+| The world: islands, sea, boats, and the tools for looking | `src/app/`, `scilly/`, `scenery/`, `sea/`, `boats/`, `air/`, `debug/`, `photo/` | itself alone |
 | The machines | `src/trainers/`, `workout/` | themselves alone |
 | The histories | `src/history/` | nothing: it is plain data |
 | The rowing, `index.html` | `src/main.js`, `src/race/`, `game/` | the world and the machines |
@@ -31,6 +31,7 @@ Read this before adding to the game. Each part starts as a placeholder that keep
 | `src/sea/` | sea, sky, light, weather, what the water does to a hull | "The sea" below |
 | `src/boats/gigs/`, `ferries/`, `scillonians/` | the catalogue, one list per fleet; models in `public/models/<fleet>/` | "Boats" below |
 | `src/race/` | rowing, the cox, opponents, courses, results, the views from the gig | |
+| `src/air/` | aircraft at St Mary's and Tresco: places, timetable, flight paths, models in `public/models/air/` | [aircraft.md](aircraft.md) |
 | `src/app/` | the world put together (`world.js`), shared light, air and wind, grid references, the address | "Three parts" above |
 | `src/explore/` | flying round with no rowing: its page, on-screen controls, scenes, weather, boats in the harbour and the histories' panel | `docs/debug-tools.md` "Just flying round"; a scene is one entry in `scenes.js` |
 | `src/history/` | the histories of places | `docs/histories.md` |
