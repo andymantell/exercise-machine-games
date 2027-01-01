@@ -466,7 +466,7 @@ export function gabledBlock(m, f, { u0, u1, ridge: [om, ym], front, back, foot, 
     if (own) tile(a, b, [om, ym - 0.03], [e[0], e[1] - 0.03], seed + S.eave[0], F ? {} : slates?.back);
     if (cut) { const ends = [a, ...gaps.flat(), b]; for (let i = 0; i < ends.length; i += 2) { m.roof(f, { u0: ends[i], u1: ends[i + 1], mid: stop, ridge: y(stop) - T - own, front: plain, back: null, cover, eaves: far, gutter: !!spout, spout, tiles: null }); if (own) tile(ends[i], ends[i + 1], [stop, y(stop) - 0.03], [S.eave[0], S.eave[1] - 0.03], seed + i, { grown: () => 0.03 }); } }
     if (walls.right?.open) m.flat(f, [[a, om, ym - T - 0.1], [b, om, ym - T - 0.1], [b, S.eave[0], S.eave[1] - T - 0.1], [a, S.eave[0], S.eave[1] - T - 0.1]], [0, 0, -1], walls.right.look);
-    if (fascia) { const s = F ? 1 : -1, o = S.o + s * Math.max(0.03, Math.abs(S.eave[0] - S.o) - 0.05); m.box(f, a, b, Math.min(S.o, o), Math.max(S.o, o), y(o) - 0.21, y(o) - 0.07, fascia, { under: true, back: true }); }
+    if (fascia) { const s = F ? 1 : -1, o = S.o + s * Math.max(0.03, Math.abs(S.eave[0] - S.o) - 0.05); m.box(f, a, b, Math.min(S.o, o), Math.max(S.o, o), y(o) - 0.21, y(o) - (own ? T + own + 0.01 : 0.07), fascia, { under: true, back: true }); }
   }
   if (crest) { if (near) ridge(m, f, a, b, om, ym + 0.05, steep(front), crest, { r: 0.12, long: 0.42 }); else if (fine) m.box(f, a, b, om - 0.11, om + 0.11, ym - 0.02, ym + 0.07, crest); }
   if (walls.front) laidWall(m, f, { u0, u1, o: front.o, y0: walls.front.foot ?? foot, top: [[u0, low(front.o)], ...(gaps ?? []).flatMap(([p, q]) => [[p, low(front.o)], [p + 0.002, walls.front.sill], [q - 0.002, walls.front.sill], [q, low(front.o)]]), [u1, low(front.o)]] }, walls.front, 1, seed);
@@ -678,6 +678,12 @@ export function sheetGable(m, g, { o = 0, y0, top }, look, { pitch = 0.146, deep
   top = top.flatMap(([u, y], i) => { const [p, q] = top[i ? i - 1 : 1], foot = [u + ((p - u) * (y0 + 0.01 - y)) / (q - y || 1), y0 + 0.01]; return y > y0 ? [[u, y]] : q > y0 ? [foot] : []; });
   const u0 = top[0][0], u1 = top.at(-1)[0], at = lineAt(top); if (m.level < 3) { m.wall(g, { u0, u1, o, y0, top, look }); return; }
   const n = Math.round((u1 - u0) / pitch), w = (u1 - u0) / n; for (let i = 0; i < n; i++) { const a = u0 + i * w, tone = 1 - streaks / 2 + streaks * chance(i * 3.7 + seed), paint = { ...look, color: look.color.map((v) => Math.min(255, v * tone)) }; for (let k = 0; k < 6; k++) { const p = a + (k * w) / 6, q = a + ((k + 1) * w) / 6, h = (t) => o + (deep / 2) * (1 - Math.cos(t * 6.2832)); m.flat(g, [[p, h(k / 6), y0], [q, h((k + 1) / 6), y0], [q, h((k + 1) / 6), at(q)], [p, h(k / 6), at(p)]], [-Math.sin(((k + 0.5) / 6) * 6.2832) * 0.9, 1, 0], paint); } }
+}
+
+// The same gable with openings left in it for doors (the white shed on Tresco's farm, P1260): holes: [{ u0, u1, y0, y1 }], not overlapping along u, each from y0 or the foot up to y1; the sheets stand beside and over them.
+export function piercedGable(m, g, { o = 0, y0, top, holes = [] }, look, how = {}) {
+  const at = lineAt(top), cut = (a, b, foot) => { if (b - a > 0.05) sheetGable(m, g, { o, y0: foot, top: [[a, at(a)], ...top.filter(([u]) => u > a + 0.02 && u < b - 0.02), [b, at(b)]] }, look, { ...how, seed: (how.seed ?? 1) + a }); };
+  let u = top[0][0]; for (const h of holes.toSorted((p, q) => p.u0 - q.u0)) { cut(u, h.u0, y0); cut(h.u0, h.u1, h.y1); if (h.y0 > y0 + 0.05) m.wall(g, { u0: h.u0, u1: h.u1, o, y0, top: [[h.u0, h.y0], [h.u1, h.y0]], look }); u = h.u1; } cut(u, top.at(-1)[0], y0);
 }
 
 const RAILSTEEL = of('sheet', 0x6b7076);
