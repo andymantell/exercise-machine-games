@@ -20,6 +20,19 @@ from shapely.ops import unary_union
 
 # name: text, package, weight, stretch across, extra space between letters, extra between words (shares of a capital), what is added to every stroke
 SIGNS = {
+    "chirgwin": ("R.CHIRGWIN & SON", "marcellus", 400, 1.0, 0.03, 0.12, 0.022),  # the leaning green and cream board over the shop on Hugh Street (P311), as are the next six
+    "chirgwin provision": ("PROVISION", "marcellus", 400, 1.0, 0.06, 0, 0.012),
+    "chirgwin merchants": ("MERCHANTS", "marcellus", 400, 1.0, 0.03, 0, 0.012),
+    "chirgwin agents": ("AGENTS", "marcellus", 400, 1.0, 0.06, 0, 0.012),
+    "chirgwin for": ("FOR", "marcellus", 400, 1.1, 0.12, 0, 0.012),
+    "chirgwin gilbey": ("W & A.GILBEY", "marcellus", 400, 1.0, 0.03, 0, 0.012),
+    "island style": ("island style", "architects-daughter", 400, 1.1, 0.04, 0.05, 0.01),  # on its blinds
+    "mumford m": ("M", "cabin", 700, 0.95, 0, 0, 0.012),  # big white letters stood round the corner of the newsagent, each on its own (P189), as are the next five
+    "mumford u": ("U", "cabin", 700, 0.95, 0, 0, 0.012),
+    "mumford f": ("F", "cabin", 700, 0.95, 0, 0, 0.012),
+    "mumford o": ("O", "cabin", 700, 0.95, 0, 0, 0.012),
+    "mumford r": ("R", "cabin", 700, 0.95, 0, 0, 0.012),
+    "mumford d": ("D", "cabin", 700, 0.95, 0, 0, 0.012),
     "old town café": ("Old Town Café", "fondamento", "400-italic", 1.12, 0.03, 0.06, 0),  # the cafe's blue board (P1574), and the words that can be read on its painted planks
     "plank oldtowncafe": ("Old Town Cafe", "special-elite", 400, 1.1, 0.06, 0.1, 0.01),
     "plank welcome": ("WELCOME", "special-elite", 400, 1.1, 0.12, 0, 0.03),
