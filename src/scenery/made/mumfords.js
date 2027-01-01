@@ -6,6 +6,7 @@ import { Frame, LOOK, lin } from '../parts.js';
 import { LAYER } from '../textures.js';
 import { built, gloss, of, paint } from '../kit/basics.js';
 import { turnedPot } from '../kit/chimneys.js';
+import { giveWay, nearPavement } from './hughpavements.js';
 import { aerial, bentPipe, flagstaff, leafedNoticeCase } from '../kit/fittings.js';
 import { lettering } from '../kit/lettering.js';
 import { hopperPipe } from '../kit/metal.js';
@@ -13,9 +14,9 @@ import { halfColumn, roundedCorner } from '../kit/walls.js';
 
 export const T = new Frame(251.2, -543.08, -0.7121, -0.7021), P = new Frame(248.87, -534.93, 0.7285, -0.6851);
 const BEND = roundedCorner(P, T, 1.9), ROOF = 8.95, FOOT = 2.65;
-const TONES = [0x928a7e, 0x9a8a79, 0x8b8175, 0xa19280, 0x867d73, 0x9b8e7d, 0x928273, 0x948e85, 0xa39583, 0x9c8878].map(lin), FAR = paint(0x988e80, LAYER.squared), MORTAR = of('concrete', 0x6c6459), SMOOTH = of('concrete', 0x968a7e), SILL = of('concrete', 0x857b6e), LEDGE = of('concrete', 0x7e7769), FELT = of('concrete', 0x7f8180), COPE = of('concrete', 0x8d8475);
+const TONES = [0x928a7e, 0x978a7b, 0x8e8479, 0x9b8f7f, 0x8b8277, 0x978c7d, 0x928577, 0x938c82, 0x9c9081, 0x98897a].map(lin), FAR = paint(0x988e80, LAYER.squared), MORTAR = of('concrete', 0x6c6459), SMOOTH = of('concrete', 0x968a7e), SILL = of('concrete', 0x857b6e), LEDGE = of('concrete', 0x7e7769), FELT = of('concrete', 0x7f8180), COPE = of('concrete', 0x8d8475);
 const WHITE = gloss(0xeceded), BLUE = gloss(0x202c6c, 'navy'), PIPE = gloss(0x1c1d1f, 'black'), DARK = of('render', 0x15171a), RENDER = of('render', 0xe4e2da), CREAM = of('render', 0xd6c8a8), DOOR = gloss(0x3b3028, 'brown'), CLAY = gloss(0x8f4a35, 'red', 200), STACK = paint(0x948a7c, LAYER.squared), SLATE = of('slate', 0x7a8288);
-const FACE = { tones: TONES, look: FAR, mortar: MORTAR, high: [0.2905, 0.2905], long: [0.45, 0.95], joint: 0.008, vary: 0.2, skin: LAYER.concrete };
+const FACE = { tones: TONES, look: FAR, mortar: MORTAR, high: [0.2905, 0.2905], long: [0.45, 0.95], joint: 0.008, vary: 0.14, skin: LAYER.concrete };
 const SASH = { split: [], grid: [3, 4] }, WIDE = { split: [], grid: [4, 4] }, sash = (c, w, y0, y1, style, more) => ({ u0: c - w / 2, u1: c + w / 2, y0, y1, style, make: 'sash', ajar: false, deep: 0.11, sill: false, paint: WHITE, ...more });
 const upper = (c) => sash(c, 0.9, 6.68, 8.18, SASH), lower = (c) => sash(c, 1.5, 3.98, 5.4, WIDE), arch = (c) => ({ u0: c - 0.45, u1: c + 0.45, spring: 5.33, foot: 3.3 });
 
@@ -54,14 +55,14 @@ const HOUSES = {
   992434198: house({ u0: 1.2, u1: 6.3, up: [2.3, 5.0], low: [5.05], doors: [2.3], back: [[1.2, 6.3, -8.2, RENDER]], rear: [[5.2, 6.9, 7.9]], seed: 2, more(m) { plate(m, 3.2, 4.68, SILL); stack(m, T, 2.05, 2.45, -1.0, -0.6, 9.5, STACK, [[2.25, -0.8]], 0.35, 0.09); aerial(m, T, 2.5, -2.4, ROOF, 1.5); } }),
   992434197: house({ u0: 6.3, u1: 12.0, up: [7.9, 10.15], low: [10.15], doors: [7.9], back: [[6.3, 8.1, -8.2, CREAM], [8.1, 12.0, -12.8, CREAM]], rear: [[10.6, 6.6, 7.7]], wing: [[9.3, 11.9, -21.2, [5.9, 5.2], RENDER, -12.8]], seed: 3, more(m) { plate(m, 8.95, 4.68, SILL); drain(m, 11.9); } }),
   992434195: house({ u0: 12.0, u1: 20.2, up: [14.25, 16.4, 18.45], low: [14.2, 18.4], doors: [16.35], back: [[12.0, 16.0, -8.1, CREAM], [16.0, 20.2, -4.2, STACK]], rear: [[14.6, 6.6, 7.8], [18.2, 6.6, 7.8]], wing: [[16.05, 20.1, -8.0, [6.3, 5.6], STACK, -4.2]], seed: 4, more(m) { plate(m, 17.05, 4.9); drain(m, 20.1); stack(m, T, 19.3, 20.1, -1.9, -1.0, 10.3, STACK, [[19.5, -1.45], [19.9, -1.45]], 0.45); } }),
-  992434192: house({ u0: 20.2, u1: 27.2, up: [21.95, 23.9, 25.8], low: [21.95, 25.3], doors: [23.7], back: [[20.2, 27.2, -8.3, STACK]], rear: [[25.5, 6.6, 7.8], [23.0, 6.6, 7.8]], seed: 5 }),
+  992434192: house({ u0: 20.2, u1: 27.2, up: [21.95, 23.9, 25.8], low: [21.95, 25.3], doors: [23.7], back: [[20.2, 27.2, -8.3, STACK]], rear: [[25.5, 6.6, 7.8], [23.0, 6.6, 7.8]], seed: 5, more(m) { nearPavement(m, T, 8, 10); } }),
   992434191: house({ u0: 27.2, u1: 32.3, up: [28.6, 30.95], low: [30.6], doors: [28.4], back: [[27.2, 32.3, -8.3, RENDER]], rear: [[30.7, 6.8, 7.8, 0.6], [28.6, 6.8, 7.8, 0.6]], wing: [[29.2, 32.25, -13.4, [6.4, 5.6], RENDER, -8.3]], seed: 6, more(m) { stack(m, T, 31.5, 32.25, -8.25, -7.2, 10.5, RENDER, [[31.87, -7.95], [31.87, -7.5]], 0.45); } }),
   992434189: house({ u0: 32.3, u1: 37.3, up: [34.0, 36.4], low: [33.8], doors: [36.3], back: [[32.3, 37.3, -8.3, RENDER]], rear: [[35.0, 6.8, 7.8, 0.6], [33.4, 6.8, 7.8, 0.6]], wing: [[32.35, 37.25, -13.5, [6.4, 5.6], RENDER, -8.3]], seed: 7, more(m) { stack(m, T, 32.4, 33.3, -1.7, -0.9, 10.35, RENDER, [[32.65, -1.3], [33.05, -1.3]], 0.4); aerial(m, T, 36.9, -3.2, ROOF, 1.8); } }),
-  232699833: house({ u0: 37.3, u1: 45.2, up: [38.9, 41.0, 43.1], low: [38.6, 42.9], doors: [40.8], back: [[37.3, 41.0, -8.3, RENDER], [41.0, 44.0, -11.2, RENDER], [44.0, 45.2, -8.3, RENDER]], rear: [[39.4, 6.8, 7.8, 0.6], [43.2, 6.8, 7.8, 0.6]], wing: [[37.35, 40.9, -13.4, [6.4, 5.6], RENDER, -8.3], [40.9, 45.1, -24.1, [5.3, 5.3], RENDER, -11.2]], seed: 8, more(m) { plate(m, 41.55, 4.9); drain(m, 45.1); stack(m, T, 37.5, 38.2, -8.2, -7.3, 10.5, RENDER, [[37.85, -7.75]], 0.45); stack(m, T, 44.3, 45.15, -1.5, -0.6, 9.75, RENDER, [[44.5, -1.05], [44.95, -1.05]], 0.5, 0.19); } }),
+  232699833: house({ u0: 37.3, u1: 45.2, up: [38.9, 41.0, 43.1], low: [38.6, 42.9], doors: [40.8], back: [[37.3, 41.0, -8.3, RENDER], [41.0, 44.0, -11.2, RENDER], [44.0, 45.2, -8.3, RENDER]], rear: [[39.4, 6.8, 7.8, 0.6], [43.2, 6.8, 7.8, 0.6]], wing: [[37.35, 40.9, -13.4, [6.4, 5.6], RENDER, -8.3], [40.9, 45.1, -24.1, [5.3, 5.3], RENDER, -11.2]], seed: 8, more(m) { nearPavement(m, T, 10, 13); plate(m, 41.55, 4.9); drain(m, 45.1); stack(m, T, 37.5, 38.2, -8.2, -7.3, 10.5, RENDER, [[37.85, -7.75]], 0.45); stack(m, T, 44.3, 45.15, -1.5, -0.6, 9.75, RENDER, [[44.5, -1.05], [44.95, -1.05]], 0.5, 0.19); } }),
   992434187: house({ u0: 45.2, u1: 53.4, up: [46.75, 48.9, 51.2], low: [46.65, 51.1], doors: [48.87], back: [[45.2, 53.4, -8.5, CREAM]], rear: [[52.3, 6.5, 7.7], [50.9, 6.5, 7.7], [48.7, 6.5, 7.7]], seed: 9, more(m) { plate(m, 49.7, 4.9); drain(m, 53.3); stack(m, T, 52.5, 53.3, -8.4, -7.5, 10.4, RENDER, [[52.9, -7.95]], 0.4); aerial(m, T, 47.7, -2.6, ROOF, 2.2); } }),
 };
 // The last house, joined to the post office: drawn with that one's own building.
-export const lastHouse = house({ u0: 53.4, u1: 61.45, up: [55.05, 57.2, 59.4], low: [54.85, 59.25], doors: [57.2], back: [[53.4, 60.3, -8.8, RENDER], [60.3, 61.45, -5.0, RENDER]], rear: [[57.5, 6.4, 7.8, 0.9], [56.0, 6.4, 7.8, 0.9]], seed: 10, more(m) { stack(m, T, 53.9, 54.8, -1.6, -0.8, 9.9, RENDER, [[54.15, -1.2], [54.55, -1.2]], 0.4); } });
+export const lastHouse = house({ u0: 53.4, u1: 61.45, up: [55.05, 57.2, 59.4], low: [54.85, 59.25], doors: [57.2], back: [[53.4, 60.3, -8.8, RENDER], [60.3, 61.45, -5.0, RENDER]], rear: [[57.5, 6.4, 7.8, 0.9], [56.0, 6.4, 7.8, 0.9]], seed: 10, more(m) { nearPavement(m, T, 13, 17); stack(m, T, 53.9, 54.8, -1.6, -0.8, 9.9, RENDER, [[54.15, -1.2], [54.55, -1.2]], 0.4); } });
 
 const AT = [6.05, 6.43, 6.74, 7.12, 7.37, 7.73, 8.02]; // where each letter begins, along the curve
 
@@ -96,4 +97,4 @@ function corner(m) {
   if (near) m.box(P, -1.98, -1.3, -0.08, -0.07, 3.75, 4.75, of('render', 0xd9dad6)); plain([4.6, -13.0], bend, RENDER, [{ u0: 2.4, u1: 3.4, y0: 6.6, y1: 7.7, style: 'pair' }]); plain([4.5, -8.2], [4.6, -13.0], RENDER); plain([1.2, 0], [1.2, -8.2], FAR, [], FOOT, 9.25); plain([1.2, -8.2], [4.5, -8.2], FAR); m.flat(P, [[-1.1, 0, FOOT], [-1.1, -0.3, FOOT], [-1.1, -0.3, 9.25], [-1.1, 0, 9.25]], [-1, 0, 0], FAR);
 }
 
-export const MUMFORDS = { 992434200: built(corner), ...HOUSES };
+export const MUMFORDS = { 992434200: built(corner, (m) => { nearPavement(m, T, 0, 8); giveWay(m, T); }), ...HOUSES };

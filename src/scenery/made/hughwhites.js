@@ -6,6 +6,8 @@ import { LAYER } from '../textures.js';
 import { lichen } from '../recipes.js';
 import { hippedDormer } from '../kit.js';
 import { between, built, gloss, of, paint } from '../kit/basics.js';
+import { farPavement } from './hughpavements.js';
+import { T } from './mumfords.js';
 import { bentPipe, ovalSign } from '../kit/fittings.js';
 import { turnedPot } from '../kit/chimneys.js';
 import { hippedRoof } from '../kit/roofs.js';
@@ -69,4 +71,4 @@ function plain(m) {
   walls(m, f, 7.8, L, -17.3, -8.7, FOOT, 6.0, WHITE, { rear: [{ u0: 8.7, u1: 9.8, y0: 4.2, y1: 5.3, style: 'pair' }], left: [[-15.8, -14.6], [-12.4, -11.2]].map(([a, b]) => ({ u0: a, u1: b, y0: 4.2, y1: 5.3, style: 'pair' })) }); lid(m, f, 7.8, L, -17.3, -8.7, 6.05, FELT);
 }
 
-export const HUGH_WHITES = { 992434326: built(dormered), 992434301: built(plain) };
+export const HUGH_WHITES = { 992434326: built(dormered, (m) => farPavement(m, T, 5, 15)), 992434301: built(plain, (m) => farPavement(m, T, 0, 5, 0.3)) };
