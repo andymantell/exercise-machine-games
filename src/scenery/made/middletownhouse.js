@@ -128,7 +128,7 @@ function garden(m) {
   if (!fine) { plant(m.mesh, own.gardens.middletownhouse, m.level, true); return; }
   for (const u of [-5.9, -8.2, -10.5]) post(u, -0.9, 9.4, 10.8); if (near) for (const y of [10.15, 10.45, 10.7]) m.mesh.bar(f.at(-3.6, -0.6, y), f.at(-10.5, -0.9, y + 0.05), 0.004, STEEL, 3);
   // flags let into the grass
-  for (const [u0, u1, o0, o1, y] of [[14.2, 15.1, 6.6, 7.3, 9.81], [18.15, 18.9, 10.9, 11.65, 9.48], [13.6, 14.5, 7.5, 8.3, 9.68]]) box(m, f, u0, u1, o0, o1, y - 0.1, y + 0.035, of('slate', 0x8a908f));
+  for (const [u0, u1, o0, o1, y] of [[14.2, 15.1, 6.6, 7.3, 9.81], [18.15, 18.9, 10.9, 11.65, 9.4], [13.6, 14.5, 7.5, 8.3, 9.68]]) box(m, f, u0, u1, o0, o1, y - 0.1, y + 0.035, of('slate', 0x8a908f));
   // pots along the wall, a trough, the blue pot by the step; the bicycle against the wall
   const clay = [0x9c5a3e, 0xa76447, 0x8f5138].map((h) => of('concrete', h)); [[14.3, 0.28, 0.2], [14.62, 0.24, 0.17], [14.85, 0.24, 0.17], [15.1, 0.24, 0.2], [15.38, 0.28, 0.26], [13.9, 1.45, 0.14], [14.08, 1.42, 0.12]].forEach(([u, o, s], i) => tub(m, f, u, o, 9.9, s, clay[i % 3])); box(m, f, 15.75, 16.35, 0.18, 0.4, 9.89, 10.07, clay[1]); tub(m, f, 13.55, 1.55, 10.06, 0.34, gloss(0x1d2230, 'navy'));
   { const p = f.at(9.25, 9.0, 0); bicycle(m, new Frame(p[0], p[2], -f.n[0], -f.n[1]), 0, 0, 9.5, { way: 1, paint: gloss(0x9fb3c4, 'grey'), low: true }); }
