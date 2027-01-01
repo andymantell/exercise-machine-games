@@ -53,11 +53,14 @@ export const gap = (s, p) => Math.hypot(rise(s, p.y), Math.max(s.x - p.x, 0, p.x
 
 function rise(s, y) { const b = s.tops ?? s.up?.tops; return b ? Math.max(0, y - b[1], b[0] - y) : y; }
 
+// Several of them at once, for tools that wait for everything and have no game to keep smooth (?shot).
+export function makers(files, n) { const all = Array.from({ length: n }, () => maker(files)); let turn = 0; return (what) => all[turn++ % n](what); }
+
 export class BuiltStream {
-  // group: what the meshes go in, as its direct children. tall(): the picture's height in pixels.
-  constructor({ files, material, group, tall }) {
+  // group: what the meshes go in, as its direct children. tall(): the picture's height in pixels. many: workers.
+  constructor({ files, material, group, tall, many = 1 }) {
     Object.assign(this, { material, group, tall });
-    this.ask = maker(files); this.busy = 0; this.now = null; this.next = null;
+    this.ask = makers(files, many); this.busy = 0; this.now = null; this.next = null;
   }
 
   // All of a year's squares at the far level, then in place of the last year's together.
