@@ -97,6 +97,8 @@ import { PARADE } from './parade.js';
 import { ALDERSYDE } from './aldersyde.js';
 import { STRAND_ROW } from './strandrow.js';
 import { RIVIERA_HOUSE } from './riviera.js';
+import { PARK_BEHIND } from './parkbehind.js';
+import { BEHIND_PORTHCRESSA } from './behindporthcressa.js';
 import { SHEARWATER } from './shearwater.js';
 import { CHURCH_TERRACE } from './churchterrace.js';
 import { DORMER_ROW } from './dormerrow.js';
@@ -555,6 +557,8 @@ export const MADE = {
   ...VALLEY_HOUSE,
   ...PARADE,
   ...RIVIERA_HOUSE,
+  ...PARK_BEHIND,
+  ...BEHIND_PORTHCRESSA,
   ...SHEARWATER,
   ...CHURCH_TERRACE,
   ...DORMER_ROW, ...INFORMATION_HOUSES,
