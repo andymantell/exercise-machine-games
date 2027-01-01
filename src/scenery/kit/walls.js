@@ -680,6 +680,12 @@ export function sheetGable(m, g, { o = 0, y0, top }, look, { pitch = 0.146, deep
   const n = Math.round((u1 - u0) / pitch), w = (u1 - u0) / n; for (let i = 0; i < n; i++) { const a = u0 + i * w, tone = 1 - streaks / 2 + streaks * chance(i * 3.7 + seed), paint = { ...look, color: look.color.map((v) => Math.min(255, v * tone)) }; for (let k = 0; k < 6; k++) { const p = a + (k * w) / 6, q = a + ((k + 1) * w) / 6, h = (t) => o + (deep / 2) * (1 - Math.cos(t * 6.2832)); m.flat(g, [[p, h(k / 6), y0], [q, h((k + 1) / 6), y0], [q, h((k + 1) / 6), at(q)], [p, h(k / 6), at(p)]], [-Math.sin(((k + 0.5) / 6) * 6.2832) * 0.9, 1, 0], paint); } }
 }
 
+// The same gable with openings left in it for doors (the white shed on Tresco's farm, P1260): holes: [{ u0, u1, y0, y1 }], not overlapping along u, each from y0 or the foot up to y1; the sheets stand beside and over them.
+export function piercedGable(m, g, { o = 0, y0, top, holes = [] }, look, how = {}) {
+  const at = lineAt(top), cut = (a, b, foot) => { if (b - a > 0.05) sheetGable(m, g, { o, y0: foot, top: [[a, at(a)], ...top.filter(([u]) => u > a + 0.02 && u < b - 0.02), [b, at(b)]] }, look, { ...how, seed: (how.seed ?? 1) + a }); };
+  let u = top[0][0]; for (const h of holes.toSorted((p, q) => p.u0 - q.u0)) { cut(u, h.u0, y0); cut(h.u0, h.u1, h.y1); if (h.y0 > y0 + 0.05) m.wall(g, { u0: h.u0, u1: h.u1, o, y0, top: [[h.u0, h.y0], [h.u1, h.y0]], look }); u = h.u1; } cut(u, top.at(-1)[0], y0);
+}
+
 const RAILSTEEL = of('sheet', 0x6b7076);
 // A big sliding door of ribbed sheets on the face of a shed (the sheds on Porthmellon estate, P84; judged, they are seen from the air only): its leaves hang side by side from a steel rail that runs on past them, each in a frame of flat steel. u0..u1, y0..y1: the leaves; o: the wall's face; leaves: how many; way: the side to which the rail runs on, 1 to more u, 0 for neither; look: the sheets' paint; trim: the frame's.
 export function railDoor(m, f, { u0, u1, y0, y1, o = 0, leaves = 2, way = 1, look = of('sheet', 0x59616a), trim = look, rail = RAILSTEEL, pitch = 0.2, seed = 1 }) {
@@ -850,6 +856,20 @@ export function recessedFront(m, f, { u0, u1, from, to, o, back = 0.5, y0, top, 
   wall(u0, from, o, look, 0); wall(to, u1, o, look, 1); panels.forEach(([a, w], i) => wall(a, panels[i + 1]?.[0] ?? to, o - back, w, 2 + i));
   for (const [u, way] of [[from, 1], [to, -1]]) m.flat(f, [[u, o - back, y0], [u, o, y0], [u, o, top], [u, o - back, top]], [way, 0, 0], look);
   m.flat(f, [[from, o - back, top], [to, o - back, top], [to, o, top], [from, o, top]], [0, 0, -1], soffit);
+}
+
+// A long front some of whose stretches stand back behind the rest, as open porches or a loggia under the same eave (the white houses under the Garrison wall, P444, P447): plain walls, the cheeks, and a floor and a ceiling where it stands back.
+// runs: from left to right, { u1, back, look, holes }: where each ends, how far behind o it stands (0 if it doesn't), its own look if it has one, and its holes in u. u0, o: the front's left end and its face; y0, top: foot and head; floor: how high the porches' floors lie, the wall below them being flush with the front; under: holes in that lower wall; paving, soffit: looks of floor and ceiling.
+export function porchedFront(m, f, { u0, o, runs, y0, top, floor, look, under = [], paving = ROOF, soffit = LINE, seed = 1 }) {
+  let a = u0; runs.forEach(({ u1, back = 0, look: own = look, holes = [] }, i) => {
+    const wall = (p, lo, hi, w, list) => laidWall(m, f, { u0: a, u1, o: p, y0: lo, top: [[a, hi], [u1, hi]] }, { look: w, holes: list }, 1, seed + i), low = under.filter((h) => h.u0 >= a && h.u1 <= u1);
+    if (!back) wall(o, y0, top, own, [...holes, ...low]); else {
+      wall(o - back, floor, top, own, holes); wall(o, y0, floor, look, low);
+      for (const [u, way] of [[a, 1], [u1, -1]]) m.flat(f, [[u, o - back, floor], [u, o, floor], [u, o, top], [u, o - back, top]], [way, 0, 0], look);
+      m.flat(f, [[a, o - back, floor], [u1, o - back, floor], [u1, o, floor], [a, o, floor]], [0, 0, 1], paving); m.flat(f, [[a, o - back, top], [u1, o - back, top], [u1, o, top], [a, o, top]], [0, 0, -1], soffit);
+    }
+    a = u1;
+  });
 }
 
 const RED_FACINGS = [0x94605a, 0x9d6a62, 0x8a5650, 0xa3746b, 0x8f5d55].map((h) => of('concrete', h)), FACING_JOINT = of('concrete', 0xb9aea4);
