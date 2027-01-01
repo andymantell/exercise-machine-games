@@ -39,6 +39,18 @@ SIGNS = {
     "mumford o": ("O", "cabin", 700, 0.95, 0, 0, 0.012),
     "mumford r": ("R", "cabin", 700, 0.95, 0, 0, 0.012),
     "mumford d": ("D", "cabin", 700, 0.95, 0, 0, 0.012),
+    "town hall vr": ("VR", "tinos", 700, 0.92, 0.1, 0, 0),  # cut in the stone shield on the Town Hall's gable (P465), as is the next
+    "town hall 1887": ("1887", "gelasio", 700, 0.95, 0.06, 0, 0),
+    "galley the galley": ("THE GALLEY", "tinos", 400, 1.0, 0.04, 0.1, 0.012),  # white on the red fascia of the fish and chip shop (P220), as are the next three on its hanging board
+    "galley small": ("The Galley", "tinos", 700, 0.95, 0.03, 0.05, 0),
+    "galley restaurant": ("RESTAURANT", "tinos", 700, 0.6, 0.03, 0, 0),
+    "galley upstairs": ("UPSTAIRS", "tinos", 700, 0.75, 0.03, 0, 0),
+    "foredeck i": ("I", "tinos", 700, 1.0, 0, 0, 0),  # the I and S of the brown board at The Foredeck; the O between them has two gig oars across it (P219)
+    "foredeck s": ("S", "cinzel", 500, 1.3, 0, 0, 0.01),
+    "foredeck the foredeck": ("THE FOREDECK", "uncial-antiqua", 400, 0.75, 0.04, 0.1, 0.02),
+    "foredeck from": ("...from the islands since 1972", "open-sans", 800, 1.15, 0.02, 0.05, 0),
+    "foredeck blind": ("The Foredeck", "uncial-antiqua", 400, 0.8, 0.03, 0.05, 0.01),  # faded on its green blinds
+    "foredeck gallery": ("Gallery", "cabin", "700-italic", 1.0, 0.02, 0, 0.02),  # all that can be read of the blue and white board up the street
     "old town café": ("Old Town Café", "fondamento", "400-italic", 1.12, 0.03, 0.06, 0),  # the cafe's blue board (P1574), and the words that can be read on its painted planks
     "plank oldtowncafe": ("Old Town Cafe", "special-elite", 400, 1.1, 0.06, 0.1, 0.01),
     "plank welcome": ("WELCOME", "special-elite", 400, 1.1, 0.12, 0, 0.03),
@@ -232,6 +244,9 @@ SIGNS = {
     "heron": ("HERON", "tinos", 400, 1.0, 0.05, 0, 0.004),
     "snipe": ("SNIPE", "tinos", 400, 1.0, 0.05, 0, 0.004),
     "seahorse": ("SEA HORSE", "tinos", 400, 1.0, 0.05, 0, 0.004),  # its neighbours' (P1295)
+    "lobster": ("LOBSTER", "tinos", 400, 1.0, 0.05, 0, 0.004),  # white on slate by the corner of its wing (P1259), as are the next two (P1280, P1215)
+    "oyster": ("OYSTER", "tinos", 400, 1.0, 0.05, 0, 0.004),
+    "abalone": ("ABALONE", "tinos", 400, 1.0, 0.05, 0, 0.004),
     "sunfish": ("SUNFISH", "tinos", 400, 1.0, 0.05, 0, 0.004),  # its neighbours' (P1352)
     "watch house": ("WATCH HOUSE", "tinos", 400, 1.0, 0.07, 0.1, 0.006),  # white on a dark board over its door (P1316)
     "coral": ("CORAL", "tinos", 400, 1.0, 0.05, 0, 0.004),  # its neighbours' (P1229), as are the next two (P1302, P1238)

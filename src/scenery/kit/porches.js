@@ -332,6 +332,18 @@ export function pedimentCase(m, f, { u0, u1, y0, head, wide = 0.28, frieze = 0.4
   if (panel) panel(m, f, face);
 }
 
+const SHEET_EDGE = { ...gloss(0xa9b8ba, 'varnish') };
+// A rail of weathered timber round a terrace or a deck: square posts along a line of [u, o] places at height y, a flat board on their heads, and between them sheets of glass, of which only the edges can be drawn, or level boards (Abalone, P1215, P1214; Nautilus).
+// bays: for each stretch of the line what fills each of its bays, g for glass, b for boards, a dot for nothing: 'ggb'; post: how thick; hex: [posts, boards].
+export function glassRail(m, f, line, y, { high = 1.1, bays = [], post: w = 0.11, hex: [POST, LEVEL] = [0x8a8378, 0x7d766c] } = {}) {
+  const near = m.level > 2, h = w / 2; for (let i = 1; i < line.length; i++) {
+    const [a, b] = [line[i - 1], line[i]], A = f.at(...a, 0), B = f.at(...b, 0), g = new Frame(A[0], A[2], B[0] - A[0], B[2] - A[2]), L = Math.hypot(b[0] - a[0], b[1] - a[1]), fill = bays[i - 1] ?? 'g'.repeat(Math.max(1, Math.round(L / 1.15))), n = fill.length;
+    if (m.level < 1) { m.box(g, -h, L + h, -h, h, y - 0.02, y + high, timber(g, LEVEL, 'u', i), { back: true }); continue; } m.box(g, -h, L + h, -h - 0.02, h + 0.02, y + high - (m.level > 1 ? 0.05 : 0.12), y + high, timber(g, POST, 'u', i), { under: true, back: true });
+    for (let k = i > 1 ? 1 : 0; k <= n; k++) { const c = (L * k) / n; m.box(g, c - h, c + h, -h, h, y - 0.02, y + high - 0.05, timber(g, POST, 'y', i * 3 + k), { back: true }); }
+    [...fill].forEach((c, k) => { const p = (L * k) / n + h, q = (L * (k + 1)) / n - h; if (c === 'b') { const rows = near ? 6 : 1, d = (high - 0.11) / rows; for (let r = 0; r < rows; r++) { const t = timber(g, LEVEL, 'u', r + k * 7 + i), s = 0.86 + 0.28 * chance(r * 3.1 + k * 7.7 + i); m.box(g, p, q, -0.014, 0.014, y + 0.03 + r * d, y + 0.03 + (r + 1) * d - (near ? 0.008 : 0), { ...t, color: t.color.map((v) => v * s) }, { under: true, back: true }); } } else if (c === 'g' && near) { for (const v of [y + 0.05, y + high - 0.14]) m.box(g, p + 0.02, q - 0.02, -0.005, 0.005, v, v + 0.01, SHEET_EDGE, { back: true, under: true }); for (const u of [p + 0.02, q - 0.03]) m.box(g, u, u + 0.01, -0.005, 0.005, y + 0.05, y + high - 0.13, SHEET_EDGE, { back: true }); } });
+  }
+}
+
 const PORCH_PANE = { ...PAINTS.navy, color: lin(0x9fb0b2), door: 30 }, PORCH_LIT = { ...PAINTS.navy, color: lin(0xb4bab3), door: 40 }, PORCH_FOOT = of('concrete', 0x57544e), PORCH_SPOUT = gloss(0x24262a, 'black');
 // A gabled porch all of glass, its roof too, in a slim white frame on a low plinth (the white house on Higher Town's lane, P710).
 // u, half, out: its middle, half its width, how far it stands out; foot, sill, eave, peak: heights of the ground, the plinth's top, the eaves and the ridge; posts: how many lights across its front, side: along each side; spout: the gutters and the pipes at its two front corners.

@@ -9,6 +9,7 @@
 // Then the edge of the green below St Agnes lighthouse, where the survey takes shrubs for boulders (P1086, P252), and the patios and bank of Just Home and Porth over Old Grimsby's beach, Tresco, which it has for rock (P1279, P1345).
 // The last is the quay road before Cobblers at New Grimsby, Tresco, where the survey took something parked for a boulder (P167).
 // After those, the grown bank over the beach before Norrard, Old Grimsby, Tresco (P1265, P1356).
+// Last, at the south end of Old Grimsby's houses, the drive to Abalone, the slope below Oyster and Lobster and the bank of flowers before Nautilus, which it has for rock (P1215, P1271, P1340).
 // The bank south of it: P860 from the path along it, P69 and P70 from the air, which give the places. Shapes are by eye, and so is what trees hide of the rocks today.
 // And the slip at Old Town, St Mary's, and the green above it, where the survey took the slab and the boats laid up for boulders (P240, P1115, P536).
 export default [{
@@ -67,5 +68,8 @@ export default [{
   "stones": [], "lines": [], "mat": [], "strewn": []
 }, {
   "clear": [[1353.9, -179.4], [1378.2, -187.3], [1386, -187], [1388.5, -178], [1391, -170], [1391, -163], [1379.5, -163], [1378, -172], [1377, -179.5], [1355.8, -172.7]],
+  "stones": [], "lines": [], "mat": [], "strewn": []
+}, {
+  "clear": [[-674.1, -5934.0], [-670.8, -5937.2], [-668.1, -5942.0], [-671.6, -5947.6], [-678.4, -5944.1], [-677.1, -5941.2], [-685.5, -5934.3], [-688.2, -5933.4], [-692.7, -5938.1], [-694.2, -5937.1], [-688.8, -5929.5], [-688.8, -5927.2], [-691.2, -5925.9], [-695.3, -5924.6], [-699.4, -5922.4], [-711.8, -5920.9], [-716.9, -5918.5], [-721.8, -5913.2], [-718.8, -5909.1], [-696.6, -5918.6], [-687.7, -5905.8], [-684.0, -5908.3], [-674.6, -5894.8], [-667.1, -5900.0], [-678.1, -5919.2], [-675.9, -5923.0], [-678.5, -5926.2], [-677.5, -5929.5]],
   "stones": [], "lines": [], "mat": [], "strewn": []
 }];

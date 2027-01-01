@@ -81,8 +81,8 @@ function right(m) {
   if (some) block(m, F, 13.51, 13.8, -0.02, 0.09, 9.53, 9.73, BLACK, { c: 0.012 }); // a black vent under the board
 }
 
-// The pavement before each house, tarmac behind a kerb of worn granite, 3 m wide by the first door and 2 m at the far end (P1361).
-const KERB = [[-1.2, 3.2], [3, 3.05], [6, 3.1], [8.06, 2.95], [10.5, 2.5], [12.5, 2.15], [17.2, 2.0]], TARMAC = of('concrete', 0x6c6c6a), KERBS = [0x949086, 0x88847b, 0x9e9a8f, 0x8c867c].map((c) => of('concrete', c));
+// The pavement before each house, tarmac behind a kerb of worn granite, 3 m wide by the first door, 2 m further on (P1361) and little over 1 m where The Galley begins (P220).
+const KERB = [[-1.2, 3.2], [3, 3.05], [6, 3.1], [8.06, 2.95], [10.5, 2.5], [12.5, 2.1], [15, 1.6], [17.2, 1.3]], TARMAC = of('concrete', 0x6c6c6a), KERBS = [0x949086, 0x88847b, 0x9e9a8f, 0x8c867c].map((c) => of('concrete', c));
 function pavement(m, from, to) {
   const f = F, out = (u) => { const i = Math.max(1, KERB.findIndex(([a]) => a >= u - 1e-6)), [a, p] = KERB[i - 1], [b, q] = KERB[i]; return p + ((q - p) * (u - a)) / (b - a); }, wall = (u) => 3.99 - 0.0072 * u, edge = (u) => 3.94 - 0.0045 * u;
   const n = m.level > 1 ? Math.round((to - from) / 0.9) : 3, at = (i) => from + ((to - from) * i) / n;
