@@ -833,6 +833,23 @@ export function archSeat(m, f, u, o, y, { r = 3.2, from = -0.35, to = 0.35, wide
   const d = 0.16 / r; for (const t of [from + d * 1.2, (from + to) / 2, to - d * 1.2]) { slab(t - d, t + d, 0, high - 0.1, a + 0.05, b - 0.05); for (const s of [-1, 1]) { const e = t + s * d; m.flat(f, [P(e, a + 0.05, 0), P(e, b - 0.05, 0), P(e, b - 0.05, high - 0.1), P(e, a + 0.05, high - 0.1)], [-Math.sin(e) * s, Math.cos(e) * s, 0], look); } }
 }
 
+const TENT_CLOTH = of('render', 0xf1f2f2);
+const CLEAR_SHEET = of('render', 0x59646c);
+// A white party tent with a ridge, as is put up beside a barn or a pub: cloth walls down to the ground, a short skirt under the eaves, and windows of clear sheet with arched heads and printed white bars (the 3 by 6 metre one by the barn on Bryher's north track, P94).
+// Its ridge runs along u. y: the ground; eave, ridge: heights over it; windows: { left, right, front, back }, the middles of those in each wall as shares of its length; wide, sill, head: of a window, its arch included.
+export function partyTent(m, f, { u0, u1, o0, o1, y, eave = 2, ridge = 3, windows = {}, wide = 0.8, sill = 0.68, head = 1.68, skirt = 0.2, cloth = TENT_CLOTH, clear = CLEAR_SHEET }) {
+  const mid = (o0 + o1) / 2, E = y + eave, R = y + ridge, foot = y - 0.3, near = m.level > 2, look = { ...cloth, whole: true }, shade = { ...look, color: cloth.color.map((v) => v * 0.93) }, e = 0.05, n = near ? 6 : 1;
+  const walls = [[f.back(0, 0), -u1, -u0, -o0, [[-u1, E], [-u0, E]], windows.back], [f, u0, u1, o1, [[u0, E], [u1, E]], windows.front]]; for (const [u, way, list] of [[u0, -1, windows.left], [u1, 1, windows.right]]) { const g = f.across(u, 0, way), s = Math.sign(g.t[0] * f.n[0] + g.t[1] * f.n[1]), line = [o0, mid, o1].map((o, i) => [s * o, i === 1 ? R : E]).sort((p, q) => p[0] - q[0]); walls.push([g, line[0][0], line[2][0], 0, line, list]); }
+  for (const [g, a, b, o, top, list = []] of walls) {
+    m.flat(g, [[a, o, foot], [b, o, foot], ...[...top].reverse().map(([u, h]) => [u, o, h])], [0, 1, 0], look); if (m.level < 1) continue;
+    for (const t of list) { const c = a + (b - a) * t, w = wide / 2, spring = y + head - w, k = near ? 10 : 6, arch = Array.from({ length: k + 1 }, (_, i) => { const q = (i / k) * Math.PI; return [c + Math.cos(q) * w, o + 0.012, spring + Math.sin(q) * w]; }); m.flat(g, [[c - w, o + 0.012, y + sill], [c + w, o + 0.012, y + sill], ...arch], [0, 1, 0], clear);
+      if (m.level > 1) { for (const u of [c - w / 3, c + w / 3]) m.box(g, u - 0.014, u + 0.014, o + 0.01, o + 0.018, y + sill, spring + w * 0.9, cloth); for (const h of [y + sill + 0.3, spring]) m.box(g, c - w, c + w, o + 0.01, o + 0.018, h - 0.014, h + 0.014, cloth); } }
+    if (m.level > 1) { m.box(g, a - 0.02, b + 0.02, o, o + e, E - skirt, E + 0.01, shade, { under: true }); for (const u of [a + 0.03, b - 0.03]) m.mesh.bar(g.at(u, o + 0.02, foot), g.at(u, o + 0.02, E), 0.022, cloth, near ? 6 : 3); }
+  }
+  const at = (u, s, t) => [u, mid + s * t * (o1 - mid + e), R + (E - R) * t - (near ? 0.05 * Math.sin(Math.PI * t) * Math.abs(Math.sin(((u - u0) / (u1 - u0)) * Math.PI * 3)) : 0)]; // the cloth hangs a little between its frames
+  const cols = near ? 12 : 1, U = (i) => u0 - e + ((u1 - u0 + 2 * e) * i) / cols; for (const s of [-1, 1]) for (let i = 0; i < cols; i++) for (let j = 0; j < n; j++) { const [p, q, a, b] = [U(i), U(i + 1), j / n, (j + 1) / n]; m.flat(f, [at(p, s, a), at(q, s, a), at(q, s, b), at(p, s, b)], [0, s * (R - E), (o1 - o0) / 2], look); }
+}
+
 const SEAT_PINE = of('boards', 0xc08a48), BUOY_RED = gloss(0xc4161c, 'red', 110), BUOY_FOOT = of('render', 0x6e2420);
 // An old channel buoy set down on a quay as a seat, its cage on top with its name across it and a ring of boards round it to sit on (the Bacon buoy at Hugh Town, P590). turn: which way its name looks; name: one of `lettering`'s signs, `wide` across.
 export function buoySeat(m, f, u, o, y, { r = 0.95, turn = 0, name = null, wide = 0.36, look = BUOY_RED, seat = SEAT_PINE } = {}) {
