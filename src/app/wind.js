@@ -45,7 +45,7 @@ vec3 streams(vec3 staff, float u, vec2 air, float gone) {
 vec3 swings(vec3 line, float u, float d, vec2 n, float free, vec2 air, float gone) {
   float speed = length(air), own = dot(line.xz, vec2(1.3, 2.1)), push = dot(air, n); push = free > 0.5 ? push : max(push, 0.0) * 0.6;
   float beat = sin(gone * 1.1 + own * 2.0 - d * 5.0) + 0.5 * sin(gone * 2.3 + own * 5.0 - d * 9.0), shake = smoothstep(0.5, 9.0, speed) * (free > 0.5 ? 0.3 : 0.16);
-  float a = 1.35 * sign(push) * (1.0 - exp(-push * push / 20.0)) * (1.0 + 0.1 * beat) + shake * beat * 0.6; if (free < 0.5) a = abs(a);
+  float one = sin(gone * 0.37 + own * 23.0), a = sign(push) * (1.0 - exp(-push * push / 75.0)) * (1.0 + 0.3 * one) + shake * beat * 0.75; if (free < 0.5) a = abs(a);
   vec2 t = vec2(-n.y, n.x); float side = shake * 0.35 * sin(gone * 1.7 + own * 3.0 - d * 4.0) * d + 0.3 * d * dot(air, t) / (6.0 + speed);
   clothSide = vec3(n.x * cos(a), sin(a), n.y * cos(a)); clothLit = normalize(vec3(n.x * (0.4 + 0.5 * shake * beat), 0.8, n.y * (0.4 + 0.5 * shake * beat)));
   return vec3(n.x * sin(a) * d + t.x * side, -cos(a) * d, n.y * sin(a) * d + t.y * side);

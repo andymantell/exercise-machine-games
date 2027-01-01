@@ -21,7 +21,7 @@ actually adding people", so nobody is to be seen aboard any of them). How the mo
 - **When.** Not in the dark, nor in 14 m/s of wind or more, nor where the tide leaves too little water. All the year round, as the moored boats are.
 - **How they go.** They drop back from the buoy, turn, and motor out between the boats; sails go up outside the harbour and come down before one is entered. With the wind within 44° of the bow, or under 2.6 m/s, they motor. Sailing speed is by the length of the waterline and general practice, and so are the set of the sails, the reef over about 9.5 m/s and the heel. The stream does not set them off their line.
 - **The yachts.** The two typical models of `tools/close/moorings.py` with no mooring gear (`way-sloop`, `way-ketch`), and sails made here. No real boat.
-- **The fishing boat.** The typical one, not a real Scilly boat. Which mooring is hers, the four places she has pots, the eight pots to a string 18 m apart, 24 s to bring one up and 17 s to empty and bait it are all made up: we found no source for how Scilly boats work. Nor do we know which buoys they use.
+- **The fishing boat** is Gallos, SC177, as modelled from photographs ([ferries.md](ferries.md)). Her rope runs over the block on her starboard davit that the photographs show. All else she does is made up: that she works pots (the photographs also show a net drum), the four places she has them, eight to a string 18 m apart, 24 s to bring one up and 17 s to empty and bait it, and that they go back over her quarter. We found no source for how Scilly boats work, nor which buoys they use. Her mooring in the Pool is a guess, in a spot she can get out of.
 
 Not done: the yachts' ensigns do not move in the wind as other flags do, as they are part of the typical models; no boat anchors, none goes to Tean, Porth Conger or Higher Town, the local launches still go out only to follow a race, and nobody fishes with nets or lines.
 
@@ -36,7 +36,7 @@ Not done: the yachts' ensigns do not move in the wind as other flags do, as they
 
 `ctx.underWay.boats`: `{ id, name, kind: 'yacht' | 'fishing', position, heading, speed, length, doing }`, where `doing` is `leaving`, `sailing`, `motoring` or `mooring`, and for the fishing boat also `steaming`, `hauling` or `shooting`. Their hulls are in `ctx.traffic().launches` too. An engine that runs is told to `ctx.sound?.engine(id, 'launch' | 'fishing', x, y, z, effort)` every frame.
 
-Another fishing boat is one change, `FISHING` in `fleet.js`: her model and where her hauler stands.
+Another fishing boat is two changes: `FISHER` in `src/scenery/harbour.js`, who must have a home in `moorings.js`, and `FISHING` in `fleet.js`, where her hauler stands and her pots go.
 
 ## Looking and making
 
