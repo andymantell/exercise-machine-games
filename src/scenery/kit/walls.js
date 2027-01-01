@@ -79,10 +79,10 @@ export function sideWall(m, f, u, way, { o0, o1, y0, y1, top, look, holes = [], 
 
 const WEATHER = of('boards', 0x7c7369);
 // Boards laid level on a wall, gone silver in the weather, each a little its own shade. top: a line of [u, y], which may peak once.
-export function levelBoards(m, g, { u0, u1, o = 0, y0, y1, top = [[u0, y1], [u1, y1]], holes = [], look = WEATHER, high = 0.15, seed = 1 }) {
+export function levelBoards(m, g, { u0, u1, o = 0, y0, y1, top = [[u0, y1], [u1, y1]], holes = [], look = WEATHER, high = 0.15, seed = 1, vary = 0.17, thick = 0.018 }) {
   m.wall(g, { u0, u1, o, y0, top, look, holes }); if (m.level < 3) return;
   const span = (y) => { let a = null, b = null; for (let i = 1; i < top.length; i++) { const [p, v] = top[i - 1], [q, w] = top[i]; if (Math.max(v, w) < y) continue; const at = (v === w) ? null : p + ((q - p) * (y - v)) / (w - v), l = v >= y ? p : at, r = w >= y ? q : at; if (a === null) a = l; b = r; } return a === null ? [0, 0] : [a, b]; };
-  shiplap(m, g, { o, y0, y1: Math.max(...top.map((t) => t[1])), span, holes }, look, { high, thick: 0.018, seed, vary: 0.17 });
+  shiplap(m, g, { o, y0, y1: Math.max(...top.map((t) => t[1])), span, holes }, look, { high, thick, seed, vary });
 }
 
 const FRAME = 0x6e5d43;
@@ -406,12 +406,12 @@ export function laidWall(m, g, { u0, u1, o = 0, y0, top }, w, s = 1, seed = 1) {
 }
 
 const BLACK = gloss(0x24262a, 'black');
-// A whole block under one ridge: walls by `laidWall`, roof, gables and gutters. ridge: [o, y]; front, back: where each side ends, { eave: [o, y], ... }; over: how far its slates stand out at each end; barge: { look, high } boards there; slates: settings of `slated`, for a roof seen from near; lay: or what lays something else there, tiles say: (m, f, { u0, u1, top, foot, seed }); cover: the plain one.
+// A whole block under one ridge: walls by `laidWall`, roof, gables and gutters. ridge: [o, y]; front, back: where each side ends, { eave: [o, y], ... }; over: how far its slates stand out at each end; barge: { look, high } boards there; slates: settings of `slated`, for a roof seen from near, with `back` for what the far slope has different; lay: or what lays something else there, tiles say: (m, f, { u0, u1, top, foot, seed }); cover: the plain one.
 export function gabledBlock(m, f, { u0, u1, ridge: [om, ym], front, back, foot, walls, over = [0, 0], gaps, barge, fascia, cover, slates, lay, crest, spout = BLACK, seed = 1 }) {
   const near = m.level > 2, fine = m.level > 1, T = near ? 0.05 : 0.09, steep = (S) => (ym - S.eave[1]) / Math.abs(S.eave[0] - om), y = (o) => ym - steep(o > om ? front : back) * Math.abs(o - om), low = (o) => y(o) - 0.05, a = u0 - over[0], b = u1 + over[1], W = f.back(0, 0), own = near && (slates || lay) ? 0.05 : 0, tile = (p, q, top, foot, n, how) => (lay ? lay(m, f, { u0: p, u1: q, top, foot, seed: n }) : slated(m, f, { left: () => p, right: () => q, top, foot, ...slates, ...how, seed: n }));
   for (const S of [front, back]) {
     const plain = [S.o, y(S.o) - T - own], short = [S.o - 0.4, y(S.o - 0.4) - T - own], F = S === front, cut = F && gaps, stop = S.o - 0.4, e = cut ? [stop, y(stop)] : S.eave, far = Math.abs(S.eave[0] - S.o); m.roof(f, { u0: a, u1: b, mid: om, ridge: ym - T - own, front: F ? (cut ? short : plain) : null, back: F ? null : plain, cover, eaves: cut ? 0 : far, gutter: !cut, spout, tiles: null });
-    if (own) tile(a, b, [om, ym - 0.03], [e[0], e[1] - 0.03], seed + S.eave[0]);
+    if (own) tile(a, b, [om, ym - 0.03], [e[0], e[1] - 0.03], seed + S.eave[0], F ? {} : slates?.back);
     if (cut) { const ends = [a, ...gaps.flat(), b]; for (let i = 0; i < ends.length; i += 2) { m.roof(f, { u0: ends[i], u1: ends[i + 1], mid: stop, ridge: y(stop) - T - own, front: plain, back: null, cover, eaves: far, spout, tiles: null }); if (own) tile(ends[i], ends[i + 1], [stop, y(stop) - 0.03], [S.eave[0], S.eave[1] - 0.03], seed + i, { grown: () => 0.03 }); } }
     if (walls.right?.open) m.flat(f, [[a, om, ym - T - 0.1], [b, om, ym - T - 0.1], [b, S.eave[0], S.eave[1] - T - 0.1], [a, S.eave[0], S.eave[1] - T - 0.1]], [0, 0, -1], walls.right.look);
     if (fascia) { const s = F ? 1 : -1, o = S.o + s * Math.max(0.03, Math.abs(S.eave[0] - S.o) - 0.05); m.box(f, a, b, Math.min(S.o, o), Math.max(S.o, o), y(o) - 0.21, y(o) - 0.07, fascia, { under: true, back: true }); }

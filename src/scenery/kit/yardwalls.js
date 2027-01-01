@@ -265,7 +265,7 @@ export function closeFence(m, f, line, y0, y1, seed, { look = FENCE, tones = GRE
 }
 
 // A garden gate of upright boards from a to b, its top in a shallow curve.
-export function boardGate(m, f, a, b, o, y) { const n = 7, w = (b - a) / n; for (let i = 0; i < n; i++) { const k = (i + 0.5) / n - 0.5; post(m, f, a + i * w + 0.01, a + (i + 1) * w - 0.015, o - 0.02, o + 0.02, y, y + 1.18 - 0.5 * k * k, [0xb98f68, 0xa97f5a, 0xc39a73][i % 3]); } for (const h of [0.25, 0.9]) post(m, f, a, b, o - 0.06, o - 0.02, y + h, y + h + 0.09, 0xab815c, 'u'); }
+export function boardGate(m, f, a, b, o, y, woods = [0xb98f68, 0xa97f5a, 0xc39a73]) { const n = 7, w = (b - a) / n; for (let i = 0; i < n; i++) { const k = (i + 0.5) / n - 0.5; post(m, f, a + i * w + 0.01, a + (i + 1) * w - 0.015, o - 0.02, o + 0.02, y, y + 1.18 - 0.5 * k * k, woods[i % 3]); } for (const h of [0.25, 0.9]) post(m, f, a, b, o - 0.06, o - 0.02, y + h, y + h + 0.09, 0xab815c, 'u'); }
 
 const WEATHERED = 0x928b80;
 // A tall grey screen of level boards between two gardens.
@@ -419,4 +419,30 @@ export function concretePostFence(m, f, posts, { gravel = 0.15, tones = [0x9a918
     if (fine) { m.box(g, 0.05, l - 0.05, -0.04, 0.045, y1 - 0.05, y1, wood, { back: true, under: true }); m.box(g, 0.05, l - 0.05, -0.025, 0.03, y0 - 0.3, foot, post, { back: true }); }
   }
   if (fine) posts.forEach(([u, o, y0, y1], i) => { const a = posts[Math.max(0, i - 1)], b = posts[Math.min(posts.length - 1, i + 1)], g = new Frame(f.at(u, o, 0)[0], f.at(u, o, 0)[2], f.at(b[0], b[1], 0)[0] - f.at(a[0], a[1], 0)[0], f.at(b[0], b[1], 0)[2] - f.at(a[0], a[1], 0)[2]); m.box(g, -0.055, 0.055, -0.055, 0.06, y0 - 0.3, y1, post, { back: true }); });
+}
+
+const SLEEPERS = [0xb0a99f, 0xa39b91, 0xbab3a8, 0x9a9389].map((c) => of('boards', c));
+// A raised bed held by heavy pale beams laid on edge, one course on another (before the Watch House, P1316). line: [u, o] places; out: 1 where its face looks the way `stretch` does, -1 the other; y0, top: its foot and head; courses: how many beams high.
+export function sleeperBed(m, f, line, { y0, top, courses = 3, wide = 0.2, out = 1, long = 2.4, looks = SLEEPERS, seed = 1 }) {
+  for (let i = 1; i < line.length; i++) {
+    const [g, L] = stretch(f, line[i - 1], line[i]), H = (top - y0) / courses, n = Math.max(1, Math.round(L / long)), a = out > 0 ? -wide : 0;
+    if (m.level < 2) { m.box(g, 0, L, a, a + wide, y0, top, looks[0], { back: true }); continue; }
+    for (let c = 0; c < courses; c++) for (let j = 0; j < n; j++) { const s = seed + i * 5.1 + c * 3.3 + j * 1.7, p = (L * j) / n, q = (L * (j + 1)) / n, d = 0.012 * chance(s); block(m, g, p + 0.003, q - 0.003, a - 0.01 + d, a + wide + d, y0 + H * c + 0.004, y0 + H * (c + 1) - 0.004, looks[Math.floor(chance(s + 2) * looks.length)], { c: 0.012, back: true }); }
+  }
+}
+
+const SPLIT_LOG = [0x9f9485, 0x8d8273, 0xb0a696, 0x7f7467, 0xa69a88].map(lin);
+// A fence of split logs set on end, side by side and bark to the land, no two as high (the beach at Old Grimsby, P1349, P1557). line: [u, o, foot, top]; each log a half round about `wide` across.
+export function logFence(m, f, line, { wide = 0.24, seed = 1, looks = SPLIT_LOG, vary = 0.16 } = {}) {
+  for (let i = 1; i < line.length; i++) {
+    const [u0, p0, a0, b0] = line[i - 1], [u1, p1, a1, b1] = line[i], [g, L] = stretch(f, [u0, p0], [u1, p1]), flat = { layer: LAYER.boards, color: looks[0].map((v, k) => (v + looks[1][k]) / 2) };
+    if (m.level < 2) { for (const s of [1, -1]) m.flat(g, [[0, s * 0.08, a0], [L, s * 0.08, a1], [L, s * 0.08, b1], [0, s * 0.08, b0]], [0, s, 0], flat); m.flat(g, [[0, -0.08, b0], [L, -0.08, b1], [L, 0.08, b1], [0, 0.08, b0]], [0, 0, 1], flat); continue; }
+    const near = m.level > 2, n = Math.max(1, Math.round(L / (near ? wide : wide * 2))), N = near ? 6 : 2; let u = 0; const ws = Array.from({ length: n }, (_, j) => 0.7 + 0.6 * chance(seed + i * 7 + j * 2.3)), sum = ws.reduce((a, b) => a + b, 0);
+    for (let j = 0; j < n; j++) {
+      const s = seed + i * 11.7 + j * 3.1, w = (ws[j] / sum) * L, c = u + w / 2, t = c / L, foot = a0 + (a1 - a0) * t, top = b0 + (b1 - b0) * t + vary * (chance(s) - 0.55), r = w / 2 + 0.012, out = near ? 0.09 + 0.07 * chance(s + 1) : 0.1, lean = near ? 0.03 * (chance(s + 2) - 0.5) : 0, tone = looks[Math.floor(chance(s + 3) * looks.length)].map((v) => v * (0.85 + 0.3 * chance(s + 4))), look = { layer: LAYER.boards, color: tone }; u += w;
+      const P = (k, y, d = 1) => { const q = Math.PI * (1 - k / N); return [c + r * Math.cos(q) * d + lean * (y - foot), -0.06 + out * 1.3 * Math.sin(q) * d, y]; }, ring = Array.from({ length: N + 1 }, (_, k) => k);
+      for (let k = 0; k < N; k++) { const a = P(k, foot), b = P(k + 1, foot), m2 = Math.PI * (1 - (k + 0.5) / N); m.flat(g, [a, b, P(k + 1, top), P(k, top)], [Math.cos(m2), Math.sin(m2), 0], look); }
+      m.flat(g, [P(0, foot), P(N, foot), P(N, top), P(0, top)], [0, -1, 0], look); m.flat(g, ring.map((k) => P(k, top)), [0, 0, 1], { layer: LAYER.boards, color: tone.map((v) => v * 1.15) });
+    }
+  }
 }

@@ -1,11 +1,11 @@
 // What stands in a garden or on a terrace: chairs, tables, parasols, barbecues, pots. Most of it stands at u, o of a frame, at height y; `turn` is round from the way the frame looks.
-import { block, timber, chance, tub } from '../kit.js';
+import { timber, block, chance, tub } from '../kit.js';
 import { Frame, lin } from '../parts.js';
-import { gloss, of, edged, facing, paint, turnedAt, xz } from './basics.js';
-import { lettering } from './lettering.js';
+import { edged, gloss, of, facing, paint, turnedAt, xz } from './basics.js';
 import { LAYER } from '../textures.js';
-import { bulbs, writing } from './fittings.js';
 import { set } from './planting.js';
+import { lettering } from './lettering.js';
+import { bulbs, writing } from './fittings.js';
 
 const CANVAS = of('render', 0xd9cfb6);
 // A cream parasol, tied up.
@@ -545,4 +545,14 @@ export function boardedPlanter(m, f, u, o, y, { l = 1.5, w = 0.42, h = 0.58, tur
 // A trolley of grey steel tube on castors with two trays, as plants for sale stand on (P308): from u0 to u1 and o0 to o1, high tall.
 export function steelTrolley(m, f, u0, u1, o0, o1, y, high = 0.85, look = gloss(0x8e9294, 'grey')) {
   if (m.level < 2) return; for (const u of [u0, u1]) for (const o of [o0, o1]) { m.mesh.bar(f.at(u, o, y + 0.09), f.at(u, o, y + high), 0.013, look, 6); m.mesh.bar(f.at(u - 0.012, o, y + 0.045), f.at(u + 0.012, o, y + 0.045), 0.045, gloss(0x2a2a2b, 'black'), 8); } for (const h of [0.4, 0.97]) { m.box(f, u0, u1, o0, o1, y + high * h - 0.03, y + high * h, look, { under: true, back: true }); }
+}
+
+// A big parasol of eight panels with a hanging edge, open: cloth one colour or two by turns; eave, peak: how high over y its edge and its top are; pole: its colour. The green one behind Raven's Cottage (P1348) and the white ones on the beach cafe's terrace (P1349).
+export function cantedParasol(m, f, u, o, y, { r = 1.5, eave = 2.1, peak = 2.65, cloth = [0xefeee9], pole = 0x8a6a45, turn = 0 } = {}) {
+  if (m.level < 1) return; const C = cloth.map((h) => of('render', h)), P = (i, q, h) => { const t = turn + (i * Math.PI) / 4; return [u + Math.cos(t) * q, o + Math.sin(t) * q, y + h]; }, top = [u, o, y + peak];
+  for (let i = 0; i < 8; i++) {
+    const t = turn + ((i + 0.5) * Math.PI) / 4, n = [Math.cos(t), Math.sin(t)], look = C[i % C.length]; m.flat(f, [P(i, r, eave), P(i + 1, r, eave), top], [n[0], n[1], 2], look); m.flat(f, [P(i, r, eave - 0.01), P(i + 1, r, eave - 0.01), [u, o, y + peak - 0.02]], [0, 0, -1], { ...look, color: look.color.map((v) => v * 0.72) });
+    if (m.level > 1) m.flat(f, [P(i, r, eave), P(i + 1, r, eave), P(i + 1, r + 0.015, eave - 0.15), P(i, r + 0.015, eave - 0.15)], [n[0], n[1], 0], look);
+  }
+  m.mesh.bar(f.at(u, o, y), f.at(u, o, y + peak + 0.06), 0.026, of('boards', pole), m.level > 2 ? 8 : 4);
 }

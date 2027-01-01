@@ -505,3 +505,13 @@ export function splayedShopBay(m, f, { u0, u1, splay = 0.7, deep = 0.9, foot, si
     const Q = out(g); for (let k = 1; k < 4; k++) m.flat(f, [[...Q[k - 1], y], [...Q[k], y], [...Q[k], z], [...Q[k - 1], z]], [-(Q[k][1] - Q[k - 1][1]), Q[k][0] - Q[k - 1][0], 0], l); m.flat(f, Q.map((q) => [...q, z]), [0, 0, 1], l); m.flat(f, Q.map((q) => [...q, y]), [0, 0, -1], l);
   }
 }
+
+const SHADOW = of('render', 0x17191b);
+// A half-round hole for air in a thick wall, louvres across it, a sill under it (the Watch House, Tresco, P1316). Give the wall a hole of the same u0, u1, y0, y1 (no `style`); wall: the look of the wall round its head; deep: how far back the louvres stand.
+export function lunetteVent(m, f, { u0, u1, y0, y1 }, { o = 0, wall, look, sill, deep = 0.14, n = 5 } = {}) {
+  const c = (u0 + u1) / 2, r = (u1 - u0) / 2, h = y1 - y0, N = m.level > 2 ? 14 : 6, at = (k) => { const t = Math.PI * (1 - k / N); return [c + r * Math.cos(t), y0 + h * Math.sin(t)]; };
+  m.flat(f, [[u0, o - deep, y0], [u1, o - deep, y0], [u1, o - deep, y1], [u0, o - deep, y1]], [0, 1, 0], m.level > 1 ? SHADOW : look);
+  for (let k = 0; k < N; k++) { const [a, p] = at(k), [b, q] = at(k + 1); m.flat(f, [[a, o, p], [b, o, q], [b, o, y1], [a, o, y1]], [0, 1, 0], wall); m.flat(f, [[a, o, p], [b, o, q], [b, o - deep, q], [a, o - deep, p]], [c - (a + b) / 2, 0, y0 - (p + q) / 2], wall); }
+  if (m.level > 1) { for (let i = 0; i < n; i++) { const a = y0 + (h * (i + 0.15)) / n, b = a + h / n, w = r * Math.sqrt(Math.max(0, 1 - ((a - y0) / h) ** 2)) - 0.005; m.flat(f, [[c - w, o - deep + 0.07, a], [c + w, o - deep + 0.07, a], [c + w, o - deep + 0.01, b], [c - w, o - deep + 0.01, b]], [0, 1, 0.6], look); } }
+  if (sill) m.box(f, u0 - 0.07, u1 + 0.14, o - 0.05, o + 0.09, y0 - 0.1, y0, sill, { under: true });
+}
