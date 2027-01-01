@@ -1,11 +1,11 @@
 // What stands in a garden or on a terrace: chairs, tables, parasols, barbecues, pots. Most of it stands at u, o of a frame, at height y; `turn` is round from the way the frame looks.
-import { timber, block, chance, tub } from '../kit.js';
+import { block, timber, chance, tub } from '../kit.js';
 import { Frame, lin } from '../parts.js';
-import { edged, gloss, of, facing, paint, turnedAt, xz } from './basics.js';
-import { LAYER } from '../textures.js';
-import { set } from './planting.js';
+import { gloss, of, edged, facing, paint, stretch, turnedAt, xz } from './basics.js';
 import { lettering } from './lettering.js';
+import { LAYER } from '../textures.js';
 import { bulbs, writing } from './fittings.js';
+import { set } from './planting.js';
 
 const CANVAS = of('render', 0xd9cfb6);
 // A cream parasol, tied up.
@@ -566,4 +566,13 @@ export function cantedParasol(m, f, u, o, y, { r = 1.5, eave = 2.1, peak = 2.65,
     if (m.level > 1) m.flat(f, [P(i, r, eave), P(i + 1, r, eave), P(i + 1, r + 0.015, eave - 0.15), P(i, r + 0.015, eave - 0.15)], [n[0], n[1], 0], look);
   }
   m.mesh.bar(f.at(u, o, y), f.at(u, o, y + peak + 0.06), 0.026, of('boards', pole), m.level > 2 ? 8 : 4);
+}
+
+// A low garden sofa: white cushions on a pale woven base along a line of [u, o] places, its back on the left hand as the line runs; seat: how deep; n: how many cushions to each stretch (P541).
+export function gardenSofa(m, f, line, y, { deep = 0.75, seat = 0.36, high = 0.68, n = [3], base = of('render', 0xcfc9bb), cloth = of('render', 0xf0eee8) } = {}) {
+  if (m.level < 1) return;
+  for (let i = 1; i < line.length; i++) {
+    const [g, L] = stretch(f, line[i - 1], line[i]), k = n[i - 1] ?? 2; m.box(g, 0, L, 0, deep, y, y + seat * 0.6, base, { back: true }); if (m.level < 2) { m.box(g, 0, L, 0, deep, y + seat * 0.6, y + seat, cloth, { back: true }); m.box(g, 0, L, 0, 0.2, y + seat, y + high, cloth, { back: true }); continue; }
+    for (let j = 0; j < k; j++) { const a = (L * j) / k + 0.012, b = (L * (j + 1)) / k - 0.012, t = 0.05 * (j % 2 ? 1 : -1), slump = ([u, o, h]) => [u + t * (h - y - seat) * 0.5, o - 0.35 * Math.max(0, h - y - seat) + 0.1, h]; block(m, g, a, b, 0.02, deep, y + seat * 0.62, y + seat, cloth, { c: 0.045, back: true }); block(m, g, a + 0.02, b - 0.02, 0.06, 0.24, y + seat - 0.02, y + high, cloth, { c: 0.06, back: true, way: slump }); }
+  }
 }
