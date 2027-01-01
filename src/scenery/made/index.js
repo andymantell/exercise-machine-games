@@ -174,6 +174,9 @@ import { DIAL_ROCKS } from './dialrocks.js';
 import { READING_ROOM } from './readingroom.js';
 import { HILLTOP_HOUSE } from './hilltop.js';
 import { TOWNSHILL_HOUSE } from './townshill.js';
+import { GLEN_HOUSE } from './glen.js';
+import { COMMUNITY_CENTRE } from './communitycentre.js';
+import { SEASPRAY_TRESCO } from './seaspraytresco.js';
 import { IVY_ROSE } from './ivyrose.js';
 import { DOLPHIN_COTTAGE } from './dolphincottage.js';
 import { DOLPHIN_TOWN } from './dolphintown.js';
@@ -223,6 +226,8 @@ import { ST_AGNES_CHURCH } from './stagneschurch.js'; // w234155614 has no row i
 import { STAR_CASTLE } from './starcastle.js'; // nor has w72499436
 import { ST_MARTINS_CHURCH } from './stmartinschurch.js'; // w233563478, the same
 import { ST_MARYS_PARISH_CHURCH } from './stmaryschurch.js'; // w232699474 has no row either; its hall w241993160 has
+import { THATCH } from './thatch.js'; // the cottage across the lane from it
+import { ST_NICHOLAS_CHURCH } from './stnicholaschurch.js'; // St Nicholas' Church, Tresco, which has no row either
 import { OLD_TOWN_CHURCH } from './oldtownchurch.js'; // nor has w112445625
 import { ALL_SAINTS } from './allsaints.js'; // w232404446 has no row in buildings.json either
 import { DAYMARK } from './daymark.js'; // w391275278, the same
@@ -279,6 +284,11 @@ import { JULIETS_GARDEN } from './julietsgarden.js';
 import { PORTHLOO_SHEDS } from './porthloosheds.js';
 import { PORTHLOO_STUDIOS } from './porthloostudios.js';
 import { CAMBERDOWN } from './camberdown.js';
+import { AIRPORT } from './airport.js';
+import { AIRPORTFIRE } from './airportfire.js';
+import { HILLFOOT } from './hillfootcottage.js';
+import { HIGHER_TRENOWETH } from './highertrenoweth.js';
+import { PORTH_HELLICK_HOUSE } from './porthhellickhouse.js';
 export const MADE = {
   233546431: karma,
   ...TOWN_BEACH,
@@ -408,6 +418,8 @@ export const MADE = {
   ...TELEGRAPH,
   ...OLD_TOWN_CHURCH,
   ...ST_MARYS_PARISH_CHURCH,
+  ...ST_NICHOLAS_CHURCH,
+  ...THATCH,
   ...AGNES_LIGHT,
   ...KEEPERS_HOUSE,
   ...LIGHT_GATE,
@@ -526,6 +538,8 @@ export const MADE = {
   ...PORTHLOO_SHEDS,
   ...PORTHLOO_STUDIOS,
   ...CAMBERDOWN,
+  ...HIGHER_TRENOWETH,
+  ...PORTH_HELLICK_HOUSE,
   ...HUGH_HOUSE,
   ...VERONICA_LODGE,
   ...OLD_LANE,
@@ -557,4 +571,9 @@ export const MADE = {
   ...PORTHMELLON_SLOPE,
   ...BY_HOSPITAL,
   ...MARYS_HOSPITAL,
+  ...AIRPORT,
+  ...AIRPORTFIRE,
+  ...HILLFOOT,
+  ...SEASPRAY_TRESCO,
+  ...GLEN_HOUSE, ...COMMUNITY_CENTRE,
 };
