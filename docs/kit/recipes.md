@@ -33,6 +33,7 @@ Each picture below is 2.4 m of wall or roof. The sheet's light is harsher than t
 - Big stones by openings. `fit: true` lets a stone that meets a window or a lintel (`skip`) keep its largest part; without it great blocks leave bare mortar there (Aldersyde).
 - From further off. At the middle level the same tones come out lighter and warmer: pass them greyed there (`greyed` in `aldersyde.js`).
 - Slips. Fill the triangles where four stones meet, but only with slips at least twice as long as high, or they look like ladders.
+- No courses at all: give `oldwall` `lay: fitted` (from `hewn.js`; the Island Bakery, P1710). `size` is a middling stone, `small` how many chips fill the gaps, `joint` the lime between them, `quoins: ['left', 'right']` squared blocks up the corners. It lays stones at the wall's own place, so for a wall off its frame move the frame, not `o`.
 - One stone at a time: `hewn(m, f, outline, { color }, { seed, pale, orange, moss, grow, cell, tint })`; `tint: (u, y) => ({ moss, pale, orange })` puts more of them in one place. `stump` is a chimney of the same stone worn to one lump, `sheet` a smooth skin through a net of points (mortar over a gable, a ridge, a post, a tank).
 
 - Too much mortar showing? `rag` (how far corners stray) is nearly always why, more than `joint`. At 0.075 the first try of this recipe was half mortar; at 0.034 it is a wall.
