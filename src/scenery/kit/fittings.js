@@ -582,3 +582,18 @@ export function letterBoxOnPost(m, f, u, o, y, { foot, head, wide = 0.37, deep =
   B(a + 0.03, b - 0.03, p, p + 0.012, foot + 0.04, head - 0.19, POST_RED); m.box(f, a + 0.05, b - 0.05, p, p + 0.022, head - 0.135, head - 0.1, POST_IRON, { under: true }); B(a + 0.03, b - 0.03, p, p + 0.03, head - 0.098, head - 0.08, POST_RED);
   B(u + 0.02, b - 0.05, p + 0.012, p + 0.02, foot + 0.1, foot + 0.32, gloss(0xe9e9e4), 0.002); writing(m, f, u + 0.03, b - 0.06, foot + 0.11, foot + 0.31, p + 0.022, POST_IRON, 0.028); m.box(f, a + 0.06, a + 0.085, p + 0.012, p + 0.024, foot + 0.2, foot + 0.24, gloss(0xb9a86a), { under: true });
 }
+
+const AWNING_CASE = gloss(0xeceeec), AWNING_STRIPES = [of('render', 0x2c6b4c), of('render', 0xe3e1d2)];
+// A shop's roller awning on a wall at o (the old Bryher Stores, P270, P1676): its roller in a white case along [from, to] at height y, an end plate each side; `out`: where its front bar is, one or more lengths of it
+// [[u, o, y], [u, o, y]], for it may hang askew with one arm out and the other folded; striped cloth runs from the case down to each length, with a scalloped valance along it, `drop` deep (a length may have its own: [a, b, [from u, to u] on the roller, deep]), and arms from the wall. stripes: two looks; pitch: how wide a stripe is.
+export function rollerAwning(m, f, { from, to, y, o = 0, out, drop = 0.24, stripes = AWNING_STRIPES, pitch = 0.17, look = AWNING_CASE, arms = [] }) {
+  if (m.level < 1) { for (const [a, b] of out) m.flat(f, [[a[0], o + 0.1, y], [b[0], o + 0.1, y], b, a], [0, 0.5, 1], stripes[0]); return; } const near = m.level > 2;
+  m.box(f, from, to, o, o + 0.14, y - 0.08, y + 0.08, look, { under: true, back: true }); if (near) for (const u of [from - 0.02, to - 0.02]) { m.box(f, u, u + 0.05, o, o + 0.2, y - 0.13, y + 0.13, look, { under: true, back: true }); for (const d of [-0.07, 0.07]) m.box(f, u + 0.01, u + 0.04, o + 0.2, o + 0.206, y + d - 0.012, y + d + 0.012, ENAMEL); }
+  const both = (pts, n, l) => { m.flat(f, pts, n, l); m.flat(f, pts.map((p) => p.map((v, i) => v - n[i] * 0.004)), n.map((v) => -v), l); };
+  for (const [a, b, top, deep = drop] of out) {
+    const long = Math.hypot(b[0] - a[0], b[1] - a[1]), n = near ? Math.max(2, Math.round(long / pitch)) : m.level > 1 ? Math.max(2, Math.round(long / pitch)) : 1, at = (t) => a.map((v, i) => v + (b[i] - v) * t), [p, q] = top ?? [Math.max(from, Math.min(a[0], to)), Math.min(to, Math.max(b[0], from))], roll = (t) => [p + (q - p) * t, o + 0.12, y + 0.05];
+    for (let i = 0; i < n; i++) { const s = i / n, t = (i + 1) / n, l = stripes[i % 2]; both([roll(s), roll(t), at(t), at(s)], [0, 0.45, 0.9], l); const c = near ? 4 : 1, e = (v) => { const g = at(v), k = deep * (0.78 + 0.22 * Math.abs(Math.sin(((v * n) / 2) * Math.PI))); return [g[0], g[1] + 0.03 * Math.sin(v * long * 9), g[2] - k]; }; for (let j = 0; j < c; j++) { const v = s + ((t - s) * j) / c, w = s + ((t - s) * (j + 1)) / c; both([at(v), at(w), e(w), e(v)], [0, 1, 0], l); } }
+    if (m.level > 1) { m.mesh.bar(f.at(...a), f.at(...b), 0.035, look, near ? 8 : 4); if (near) for (const g of [a, b]) m.box(f, g[0] - 0.03, g[0] + 0.03, g[1] - 0.06, g[1] + 0.06, g[2] - 0.1, g[2] + 0.06, look, { under: true, back: true }); }
+  }
+  if (near) for (const arm of arms) for (let i = 1; i < arm.length; i++) m.mesh.bar(f.at(...arm[i - 1]), f.at(...arm[i]), 0.02, look, 6);
+}

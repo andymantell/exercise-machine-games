@@ -125,6 +125,8 @@ SIGNS = {
     "rnli l": ("L", "open-sans", 700, 0.92, 0, 0, 0),
     "rnli i": ("I", "open-sans", 700, 0.92, 0, 0, 0),
     "high barn": ("HIGH BARN", "domine", 700, 0.95, 0.06, 0.1, 0),  # a small slate by the door (P555)
+    "bryher stores bryher": ("BRYHER", "tinos", 400, 1.05, 0.12, 0, 0.005),  # dark blue capitals on two white boards over the old Bryher Stores (P270), as is the next
+    "bryher stores stores": ("STORES", "tinos", 400, 1.05, 0.12, 0, 0.005),
     "moonrock": ("MOONROCK", "cabin", 400, 1.0, 0.14, 0, 0),  # cut in a grey board at Moonrock, Bryher (P564), as are the next seven
     "island fish i": ("I", "cinzel", 400, 1.0, 0, 0, 0),
     "island fish sland": ("SLAND", "cinzel", 400, 1.0, 0.05, 0, 0),

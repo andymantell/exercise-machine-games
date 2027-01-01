@@ -5,11 +5,11 @@ import { fitted, noise, oldwall, sheet, LICHENS, hewn } from '../hewn.js';
 import { ashlar, block, boulder, chance, timber } from '../kit.js';
 import { oval, sward } from '../thicket.js';
 import { Frame, lin, LOOK } from '../parts.js';
+import { BANK } from '../wallbank.js';
 import { granite, oldBoards, POINTING as JOINTS } from '../recipes.js';
 import { LAYER } from '../textures.js';
 import { between, gloss, of, outward as side, stretch, tint, xz, lineAt } from './basics.js';
 import { uprightBoards as boards, GREY_LOOSE, GREY_RUBBLE, OLD_RUBBLE, post, laidWall } from './walls.js';
-import { BANK } from '../wallbank.js';
 
 const CUT = [0x918c80, 0x868175, 0x9a9588, 0x8a8578].map((c) => of('concrete', c));
 // A mortared wall along [u, o] points, a row of rough stones laid along its top. foot, top: [height, height] at its ends; capLong: the shortest and longest of the top stones, which stand out by `lip`.
@@ -630,4 +630,10 @@ export function bowedTrellis(m, f, u0, u1, o, y0, y1, look) {
   if (m.level < 2) { const wide = m.level > 0.5 ? 0.02 : 0.13; m.box(f, u0, u1, o - wide, o + wide, y0, m.level > 0.5 ? (y0 + y1) / 2 + 0.05 : y1, look, { back: true }); return; }
   const L = u1 - u0, top = (u) => y0 + 0.14 + (y1 - y0 - 0.14) * Math.sin((Math.PI * (u - u0)) / L), n = 8, bar = (a, b, r) => m.mesh.bar(f.at(a[0], o, a[1]), f.at(b[0], o, b[1]), r, look, 4);
   for (let i = 0; i < n; i++) { const a = u0 + (L * i) / n, b = a + L / n; bar([a, top(a)], [b, top(b)], 0.025); if (m.level > 2) { bar([a, y0], [b, top(b)], 0.012); bar([a, top(a)], [b, y0], 0.012); } } bar([u0, y0], [u1, y0], 0.02); bar([u0, y0 - 0.1], [u0, top(u0)], 0.03); bar([u1, y0 - 0.1], [u1, top(u1)], 0.03);
+}
+
+// A single rail on posts, all of round peeled poles, such as leads down a path to a beach (by Church Quay, Bryher, P145): line [u, o, ground] of each post; high: the rail over the ground; rails: how many, the others evenly below it.
+export function poleRail(m, f, line, { high = 1.0, rails = 1, r = 0.045, hex = 0xcdb98c } = {}) {
+  if (m.level < 1) return; const n = m.level > 2 ? 9 : 4, W = timber(f, hex, 'u', 3), V = timber(f, hex, 'y', 5);
+  line.forEach(([u, o, y], i) => { m.mesh.bar(f.at(u, o, y - 0.3), f.at(u, o, y + high + 0.04), r * 1.1, V, n); if (i) for (let k = 0; k < rails; k++) { const h = high * (1 - k / rails), [a, b, c] = line[i - 1]; m.mesh.bar(f.at(a, b, c + h), f.at(u, o, y + h), r, W, n); } });
 }

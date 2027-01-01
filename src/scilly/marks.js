@@ -6,7 +6,7 @@ import { fromGrid } from '../app/grid.js';
 import { rhythm, shine } from './lights.js';
 import { BUOYS, BEACONS, LAMPS } from './marks-data.js';
 
-const PAINT = { black: 0x17191a, yellow: 0xf2b705, red: 0xd9261c, green: 0x0b8f4a, white: 0xf1f1ec, concrete: 0x8d8778, cement: 0x9c927e, grey: 0x8a8f92, rust: 0x5a4030 };
+const PAINT = { black: 0x17191a, yellow: 0xf2b705, red: 0xd9261c, green: 0x0b8f4a, white: 0xf1f1ec, concrete: 0x8d8778, cement: 0x9c927e, grey: 0x8a8f92, timber: 0xa39a88, rust: 0x5a4030 };
 const LIT = { white: 0xfff4d8, red: 0xff3b2a, green: 0x35ff8a, yellow: 0xffc83a };
 const UP = new THREE.Vector3(0, 1, 0);
 
@@ -97,9 +97,9 @@ const BEACON = {
   },
   column: ({ colour, top }) => new Parts().tube('rust', 0.45, 0.45, -6, -0.6, 20).tube(colour, 0.45, 0.45, -0.6, top - 0.15, 20).tube(colour, 0.55, 0.55, top - 0.15, top, 20).tube('grey', 0.09, 0.09, top, top + 0.35, 8),
   // Their height is estimated: about 2 m clear of the highest tides, or 3 m out of the ground ashore.
-  pile({ colour, topmark, light, ground = -9 }) {
+  pile({ colour, topmark, light, ground = -9, post = colour }) {
     const p = new Parts(), top = poleTop(ground), r = 0.13;
-    if (colour === 'east') { p.tube('black', r, r, -4, 1.6, 10).tube('yellow', r, r, 1.6, 3.1, 10).tube('black', r, r, 3.1, top, 10); topCones(p, 'east', top + 0.35, 0.25, 0.42, 0.12); } else p.tube(colour, r, r, Math.max(-5, ground - 1), top, 10);
+    if (colour === 'east') { p.tube('black', r, r, -4, 1.6, 10).tube('yellow', r, r, 1.6, 3.1, 10).tube('black', r, r, 3.1, top, 10); topCones(p, 'east', top + 0.35, 0.25, 0.42, 0.12); } else p.tube(post, r, r, Math.max(-5, ground - 1), top, 10); // post: a pole that is not painted all down (P145, P134)
     if (topmark === 'cone') p.tube(colour, 0.32, 0.02, top, top + 0.6, 12);
     if (topmark === 'can') p.tube(colour, 0.26, 0.26, top, top + 0.55, 12);
     if (topmark === 'diamond') p.plate(colour, [[0, 0], [0.35, 0.35], [0, 0.7], [-0.35, 0.35]], 0.05, top);
@@ -171,7 +171,7 @@ export function createMarks({ year, env, renderer }) {
       group.add(mesh); afloat.push(mesh);
       lamp(m, y, x, z, { mesh, up: y });
     } else if (m.kind) {
-      fixed.push(BEACON[m.kind](m).geometry().translate(x, 0, z));
+      fixed.push(BEACON[m.kind](m).geometry().rotateY(m.turn ?? 0).translate(x, 0, z));
       lamp(m, poleTop(m.ground) - 0.05, x, z);
     } else lamp(m, 0, x, z);
   }
