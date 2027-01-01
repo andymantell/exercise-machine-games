@@ -23,6 +23,7 @@ import { buzzaChamber, buzzaHill, farChamber } from './made/buzzahill.js';
 import { telegraphTower as MADE_TELEGRAPH } from './made/telegraph.js';
 import * as DAYMARK from './made/daymark.js';
 import { postBoxLane } from './made/oldtownstreet.js';
+import { GUGH_GATE, gughGate, GUGH_MEADOW, gughMeadow } from './made/gughhouses.js';
 import { porthlooYard } from './made/porthlooterrace.js';
 import { addBuilding, COVERS, lin, WALLS } from './buildings.js';
 import { LAYER } from './textures.js';
@@ -319,6 +320,8 @@ export const LANDMARKS = [
   { name: 'Boat yard, Porthloo', from: 0, at: [923, -1257], make: (m) => porthlooYard(m, 0.5, null, Maker), near: porthlooYard },
   { name: 'Field gate, Old Town', from: 0, at: FIELD_GATE, make: (m) => fieldGate(m, 0.5, null, Maker), near: fieldGate },
   { name: 'Wall and post box, Old Town', from: 0, at: [1422.5, -247.5], make: (m) => postBoxLane(m, 0.5, null, Maker), near: postBoxLane },
+  { name: 'Gateway, Gugh', from: 0, at: GUGH_GATE, make: (m) => gughGate(m, 0.5, null, Maker), near: gughGate },
+  { name: 'Meadow below the houses, Gugh', from: 0, at: GUGH_MEADOW, make: (m) => gughMeadow(m, 0.5, null, Maker), near: gughMeadow },
   { name: 'Halangy Down transmitter', from: 1969, at: [1156, -2479], make: halangyMast },
   { name: 'Power station chimney', from: 1973, at: [702, -415], make: powerStationChimney },
   { name: 'Telegraph masts', from: 1970, at: [1280, -2050], make: telegraphMasts },
