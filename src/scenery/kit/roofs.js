@@ -1,5 +1,5 @@
 // Roofs: slopes of slates and tiles with their undersides, edges, hips and boards.
-import { block, chance, corrugated, gutter, rolltiles, ridge, PAINTS } from '../kit.js';
+import { block, chance, gutter, rolltiles, ridge, PAINTS, corrugated } from '../kit.js';
 import { lin, Frame } from '../parts.js';
 import { lichen, slated } from '../recipes.js';
 import { LAYER } from '../textures.js';
@@ -330,4 +330,10 @@ export function mossClumps(m, f, list, y, { looks = MOSSES, seed = 1 } = {}) {
   if (m.level < 3) return; const kinds = looks.map((h) => of('concrete', h));
   list.forEach(([u, o, r, many], j) => { for (let i = 0; i < many; i++) { const c = (k) => chance(seed + j * 13.1 + i * 3.7 + k * 5.9), a = c(1) * 6.2832, d = r * c(2) ** 0.7, U = u + Math.cos(a) * d * 1.5, O = o + Math.sin(a) * d * 0.8, s = (0.02 + 0.045 * c(3)) * (1.15 - (0.6 * d) / r), h = s * 0.55, n = 7, rim = Array.from({ length: n }, (_, q) => { const t = (q / n) * 6.2832, k = s * (0.75 + 0.5 * chance(i + q * 2.3 + j)); return [U + Math.cos(t) * k * 1.3, O + Math.sin(t) * k]; }), look = kinds[Math.floor(c(4) * kinds.length)];
     for (let q = 0; q < n; q++) { const [A, B] = [rim[q], rim[(q + 1) % n]]; m.flat(f, [[A[0], A[1], y(A[1])], [B[0], B[1], y(B[1])], [U, O, y(O) + h]], [(A[0] - U) * 6, (A[1] - O) * 6, 1], look); } } });
+}
+
+const RAFTER = of('boards', 0x5d5348);
+// Rafter feet left showing under an open eave, one every `gap` from u0 to u1: the eave's edge at [o, y], the slates falling k a metre, the wall at o = wall (P1070).
+export function rafterFeet(m, f, u0, u1, [o, y], k, { wall = 0, gap = 0.4, look = RAFTER } = {}) {
+  if (m.level < 2) return; for (let i = 0, n = Math.round((u1 - u0) / gap); i <= n; i++) { const u = u0 + ((u1 - u0) * i) / n, a = y - 0.06, b = a + (o - wall) * k; m.flat(f, [[u - 0.025, o, a - 0.09], [u + 0.025, o, a - 0.09], [u + 0.025, o, a], [u - 0.025, o, a]], [0, 1, 0], look); for (const s of [-1, 1]) m.flat(f, [[u + s * 0.025, wall, b - 0.11], [u + s * 0.025, o, a - 0.09], [u + s * 0.025, o, a], [u + s * 0.025, wall, b]], [s, 0, 0], look); m.flat(f, [[u - 0.025, wall, b - 0.11], [u + 0.025, wall, b - 0.11], [u + 0.025, o, a - 0.09], [u - 0.025, o, a - 0.09]], [0, 0, -1], look); }
 }
