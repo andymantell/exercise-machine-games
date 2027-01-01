@@ -21,15 +21,15 @@ if (!merging) {
   const r = spawnSync('git', ['merge', '--no-commit', '--no-ff', other], { cwd: root }); if (r.status && !clashing().length) { console.log(`${r.stdout}${r.stderr}`); process.exit(1); }
   if (!existsSync(words('rev-parse', '--path-format=absolute', '--git-path', 'MERGE_HEAD'))) { console.log('Nothing new in', other); process.exit(0); }
 }
-// Two sets of import lines made one: every name either side takes, from where it takes it. Null if anything else stands among them.
-function imports(...sides) {
-  const from = new Map(); for (const line of sides.join('').split('\n').filter(Boolean)) { const q = line.match(/^import \{ (.*) \} from '(.*)';$/); if (!q) return null; from.set(q[2], new Set([...(from.get(q[2]) ?? []), ...q[1].split(', ')])); }
-  return [...from].map(([file, names]) => `import { ${[...names].join(', ')} } from '${file}';\n`).join('') || null;
+// Import lines that both sides changed, made one: every name either side takes, from where it takes it; what each added under them follows. Null if there is more to it.
+function imports(ours, before, theirs) {
+  const from = new Map(), rest = [theirs, ours, before].map((side) => side.replace(/^(?:import \{ .* \} from '.*';\n)+/, (lines) => { if (side !== before) for (const [, names, file] of lines.matchAll(/^import \{ (.*) \} from '(.*)';$/gm)) from.set(file, new Set([...(from.get(file) ?? []), ...names.split(', ')])); return ''; }));
+  return from.size && !rest[2].trim() ? [...from].map(([file, names]) => `import { ${[...names].join(', ')} } from '${file}';\n`).join('') + rest[0] + rest[1] : null;
 }
 // Both sides' lines where each only added some; null if either changed or took out a line that was there.
 function added(file) {
   const d = mkdtempSync(`${tmpdir()}/merge-`), names = [2, 1, 3].map((k) => { const f = `${d}/${k}`; let was = ''; try { was = git('show', `:${k}:${file}`); } catch { return null; } writeFileSync(f, was); return f; }); if (names.includes(null)) return null;
-  let ok = true; const text = spawnSync('git', ['merge-file', '-p', '--diff3', ...names], { maxBuffer: 1 << 28 }).stdout.toString().replace(/^<{7} .*\n([^]*?)^\|{7} .*\n([^]*?)^={7}\n([^]*?)^>{7} .*\n/gm, (_, ours, before, theirs) => { const both = imports(ours, theirs); if (both) return both; if (before) ok = false; return theirs + ours; });
+  let ok = true; const text = spawnSync('git', ['merge-file', '-p', '--diff3', ...names], { maxBuffer: 1 << 28 }).stdout.toString().replace(/^<{7} .*\n([^]*?)^\|{7} .*\n([^]*?)^={7}\n([^]*?)^>{7} .*\n/gm, (_, ours, before, theirs) => { const both = imports(ours, before, theirs); if (both) return both; if (before) ok = false; return theirs + ours; });
   return ok ? text : null;
 }
 const mine = [];
