@@ -108,6 +108,8 @@ Look here for the nearest thing to what your photograph shows, and open only tha
 
 ## Bryher
 
+- `gigshed.js` (the gig shed) has old rubble with two great stones in it, big roll tiles gone grey and white with lichen, a band of cement up a gable, a boarded porch whose boxed barge boards are cut off upright, doors standing open on a lobby, a lectern, a deep bed of bracken and hogweed, grass blade by blade, and the cable pole with its diamond
+- `quayhut.js` (the hut on Church Quay) has grey lapped boards under dark corrugated sheets, rails, a lifebuoy, the cast wall of the quay, smooth boulders under gorse, and a yard of bins, pallets and lobster pots
 - `bryher.js`
 - `soleildor.js` (Soleil d'Or) is a long bungalow under broad flat concrete tiles laid course by course, gold with lichen on the ridge and one edge (`grown`), dark boards up its gables, a door set back in the front, a rail of pales; its cabbage palms are lists of heads and flower heads read off the photograph (`PALMS`)
 - `soleilbeach.js` is the land below it: boulders each blown up from its outline in one photograph (`stone`), a bank of long grass, fig and shrubs on the survey's own ground, a flowering hedge, and a low boarded shed under grey sheets

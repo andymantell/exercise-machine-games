@@ -115,7 +115,8 @@ What is fixed to a house: aerials, lamps, name slates, meters, pipes.
 - `discLamp(f, u, y, o = 0)`: A flat round lamp on a wall, pale.
 - `bollardLight(f, u, o, y)`: A bollard light: a squat post with a hooded lamp in its face.
 - `stoneCross(g, u, o, y, { foot, neck, arms, top, wide, thick = 0.13 }, look)`: A stone cross, its arms flaring: on a foot, its face in g, at u.
-- `streetLamp(f, u, o, y, { high = 6.15, band, ring = gloss(0xc9b640), post = LAMPPOST, head = LAMPHEAD } = {})`: A modern street lamp at u, o on ground at y: a grey steel post, thick for its first metre and a half, and a flat dark head tipped up over the road (P1190, P1606). high: to its head; band: a painted ring at this height, in `ring`.
+- `steelStreetLamp(f, u, o, y, { high = 6.15, band, ring = gloss(0xc9b640), post = LAMPPOST, head = LAMPHEAD } = {})`: A modern street lamp at u, o on ground at y: a grey steel post, thick for its first metre and a half, and a flat dark head tipped up over the road (P1190, P1606). high: to its head; band: a painted ring at this height, in `ring`.
+- `buoyBox(f, u, o, y, { w = 0.72, h = 0.8, deep = 0.2, look = gloss(0xc8201c) } = {})`: A lifebuoy in its red housing on a wall, or on a post's board, standing out from o: two shells with their corners rounded, and white arcs where the ring's shape stands in the lid. u, y: its middle
 
 ### kit/furniture.js
 What stands in a garden or on a terrace: chairs, tables, parasols, barbecues, pots. Most of it stands at u, o of a frame, at height y; `turn` is round from the way the frame looks.
@@ -212,6 +213,7 @@ Railings and steps.
 - `looseSteps(f, a, b, o, y, n, rise, going)`: n steps of rough stone between u = a and b, from (o, y) down and outward: rise and going of each.
 - `stoneSteps(f, u0, u1, o, y0, y1, n, look = STONE)`: n steps against a wall at o, from y0 up to y1, the widest at the foot.
 - `sleeperSteps(f, u0, u1, o1, y1, o0, y0)`: Steps of old sleepers from (o1, y1) at the top down to (o0, y0), between u0 and u1.
+- `tubeRail(f, posts, { high = 1.05, r = 0.026, mid = 0.52, look = black } = {})`: A rail of tube in clamps along a line of [u, o, y] from post to post: two rails, feet bolted down. high: of the top rail
 
 ### kit/planting.js
 Plants of a place, from its rows in tools/scenery/own/ or given in the house's own frame. The plants themselves are in garden.js.
@@ -242,6 +244,8 @@ Plants of a place, from its rows in tools/scenery/own/ or given in the house's o
 - `silverTree(f, u, o, y, high)`: A silver tree (Leucadendron argenteum, P1447): a grey ringed trunk that forks low, and at every twig's end an upright brush of narrow silver leaves.
 - `windmillPalm(f, u, o, y)`: The head of a windmill palm: fans on stalks, a skirt of dead ones hanging round the trunk (P1406 shows little but the skirt).
 - `agave(f, u, o, y, size)`: Variegated agaves, a dozen stiff blades edged with cream.
+- `seedHead(f, a, b, seed = 1)`: An agapanthus gone to seed: a tall bare stem from a to b ([u, o, y]) and a round green head of pods on it (P1080)
+- `climber(f, [u, o, y], [u1, y1], n = 24, seed = 1, tones = [0x4e6a34, 0x5d7a3c, 0x3f5a2c])`: One shoot of bramble or another climber up a wall, from its foot [u, o, y] to its tip [u, y], with n pairs of leaves (P1080)
 
 ### kit/porches.js
 What is built on to a house: porches, hoods, balconies, garden rooms, flat-roofed rooms, and sheds.
@@ -253,6 +257,13 @@ What is built on to a house: porches, hoods, balconies, garden rooms, flat-roofe
 - `balcony(f, { b0, b1, deep = 1.36, deck, rail = deck + 1.1, stands = [], rests = [], foot, seats = [], beam = true })`: A balcony from b0 to b1, `deep` out from the wall: beam, joists, rails and posts, its ends boarded, sheets of glass before it. rests: the u of each post it stands on, down to `foot`.
 - `ridgedShed(a, b, half, { y0, eave, ridge, looks: [first, last, sides], cover = SHEET, verge = 0.18 })`: A shed under one ridge between two places on the ground [x, z], `half` its width to each side. looks: the wall at a, the wall at b, the long sides.
 - `flatRoom(f, u0, u1, o0, o1, foot, top, look, holes = [], sides = [])`: A flat-roofed room built on behind: u0 to u1, from the back wall out to o1, its roof at `top`.
+
+### kit/quayside.js
+What lies and stands on a working quay or in a farmyard: pallets, lobster pots, tanks.
+
+- `pallets(f, u, o, y, { high = 12, l = 1.2, w = 1.0, paints = [...BLUE, ...BLUE, 0x8c3428, ...WOOD], turn = 0, seed = 1 } = {})`: Pallets stacked `high` deep, their long side along u: u, o the middle of the stack, y its foot. paints: hex colours, one picked for each
+- `creels(f, u, o, y, { n = [4, 2, 3], wide = 0.5, long = 0.68, tall = 0.4, ropes = [0x2f8f8c, 0x3a9c98, 0x277a7c, 0x5fb0a8, 0xbfc4b4], seed = 1 } = {})`: Lobster pots stacked in rows: each a bowed cage on a flat base, its frame bound with blue-green rope and dark netting over it. n: [along u, across o, high]; the ends of the pots face along o
+- `steelTank(f, u0, u1, o0, o1, y0, y1, look = of('render', 0xa3adb2))`: A tank of galvanised steel, open on top, with a rolled rim: from u0 to u1, o0 to o1, y0 to its rim at y1
 
 ### kit/roofs.js
 Roofs: slopes of slates and tiles with their undersides, edges, hips and boards.
@@ -287,6 +298,7 @@ Roofs: slopes of slates and tiles with their undersides, edges, hips and boards.
 - `leanRoof(f, s0, s1, [d0, y0], [d1, y1], cover, board = BLUE)`: A roof of one slope between s0 and s1 falling from [d0, y0] to [d1, y1] as one goes back, with its boards under and round it.
 - `roofVents(f, list, { mid, R, k })`: Square black vents [s, d] on a roof whose ridge stands at `mid`, R high, and falls k a metre.
 - `glassHips(f, { u0, u1, o0, o1, y, top, ridge: [r0, r1], bars = [], glass = TINTED, look = UPVC, vent = true, crested = true })`: The glass roof of a garden room, hipped all round up to a short ridge (P1535): dark tinted glass between white bars, an opening light in the slope toward +o, finials and a little cresting along the ridge. u0..u1, o0..o1: its eaves, at y; top: the ridge's height; ridge: [from, to] along u; bars: more bars, at these u, in the two long slopes; vent, crested: false for none.
+- `proppedLight(f, { mid, ridge: top, o, y }, u0, u1, a, b, lift = 0.15, lid = gloss(0xa3adb2, 'grey', 120), kerb = gloss(0x9aa0a3, 'grey', 150))`: A skylight's kerb and glass on the slope, and its ribbed metal cover propped up off it, hinged at the top. The slope runs from its eave at o, y to its ridge at `mid`, `ridge`; a, b: from and to, up it from the eave; lift: how far its foot is propped
 
 ### kit/walls.js
 Walls of a house: stone, boards, hung slates, piers, and plain ones with their openings; lower blocks and wings.
@@ -338,6 +350,7 @@ Walls of a house: stone, boards, hung slates, piers, and plain ones with their o
 - `laidWall(g, { u0, u1, o = 0, y0, top }, w, s, seed)`: One wall and what is on it. w: { look } for render or boards, or { stone } for granite; holes; blocks: long stones [u0, u1, y0, y1]; lines: level lines in render; drip: a dark line over each opening.
 - `gabledBlock(f, { u0, u1, ridge: [om, ym], front, back, foot, walls, over = [0, 0], gaps, barge, fascia, cover, slates, crest, spout = BLACK, seed = 1 })`: A whole block under one ridge: walls by `laidWall`, roof, gables and gutters. ridge: [o, y]; front, back: where each side ends, { eave: [o, y], ... }; over: how far its slates stand out at each end; barge: { look, high } boards there; slates: settings of `slated`, for a roof seen from near; cover: the plain one.
 - `gabledCross(f, { way, mid, half, from, to, top, eave, walls, over = 0.1, ...more })`: The same for a wing that runs out from a house, `way` along o. walls: { low, high, end }: the sides towards less and more u (holes in o), and its gable (holes in u).
+- `lappedBoards(f, { u0, u1, o = 0, y0, top: line, holes = [], look = BOARDS, wide = 0.19, out = 0.024, tones = [0xa09a92, 0x938c84, 0xaaa49c, 0x8b857e], seed = 1 })`: Upright boards, every other one laid over its neighbours' edges, on a wall from u0 to u1, cut to the line `top` ([u, y], left to right) and round `holes`; one flat wall from further off. wide: how much of each shows; out: how far the outer ones stand off the inner; tones: hex colours, a board each; fade: how much paler or darker a board is at its foot.
 
 ### kit/windows.js
 Windows, doors and what goes with them, more than kit.js has: what a wall leaves open (for the `holes` of a wall), sills, and windows with a shape of their own.
@@ -411,6 +424,7 @@ Walls, boulders and fences of gardens and yards, along a line of places.
 - `boardGate(f, a, b, o, y)`: A garden gate of upright boards from a to b, its top in a shallow curve.
 - `boardScreen(f, u, o0, o1, y0, y1)`: A tall grey screen of level boards between two gardens.
 - `lattice(f, u0, u1, y0, y1, o, step = 0.115)`: Painted lattice, bars laid cornerwise in a frame, over a place of a wall's frame. Further off a paler board.
+- `castPanels(f, { u0, u1, o = 0, top, foot = 0.4, joints = [], beds = [0.5, 1.05], gap = 0.035, out = 0.035, tone = 0xb9b6ab, wet = 2.35, seed = 1 })`: The panels a quay's wall was cast in, standing a little proud of it, with open joints between. f: along the wall, o out to the water; top: u => y of the deck; joints: where the upright joints are; beds: how far the level ones lie under the deck; wet: below this height the tide has darkened them
 
 ## kit.js: `window(m, f, ...)`
 - `chance(n)`
@@ -482,7 +496,7 @@ Walls, boulders and fences of gardens and yards, along a line of places.
 - `back(u = 0, o = 0)`
 
 ## Plants and furniture for `garden` rows (garden.js)
-`flax`, `fern`, `agapanthus`, `tuft`, `bush`, `clipped`, `goldconifer`, `darkconifer`, `creeper`, `gazania`, `iceplant`, `purpleice`, `arctotis`, `mesem`, `beet`, `potato`, `marigold`, `fuchsia`, `roses`, `spindle`, `purplebush`, `russet`, `twiggy`, `pinkescallonia`, `laurel`, `bankalexanders`, `valerian`, `olearia`, `heathery`, `greenechium`, `pinkdaisies`, `glossleaf`, `tussock`, `rugosa`, `darkpetunias`, `daisies`, `turfdaisies`, `euonymus`, `rosemary`, `featherbush`, `camelliatree`, `bough`, `silverbush`, `sourfig`, `rustcrop`, `silvermat`, `goldmat`, `pelargonium`, `pinkpelargonium`, `daisybush`, `goldheath`, `mirrorbush`, `bluebells`, `agapleaves`, `freshstraps`, `darkstraps`, `berries`, `lavender`, `blossom`, `copperleaf`, `hebe`, `plume`, `alyssum`, `agave`, `bottlebrush`, `sapling`, `straps`, `camellia`, `gladioli`, `montbretia`, `echium`, `alexanders`, `wintertree`, `echiumclump`, `echiumleaves`, `fatsia`, `leaved`, `latehydrangea`, `pinkhydrangea`, `hydrangeaheads`, `bluntleaf`, `pridetree`, `echiumstar`, `yellowflag`, `fennel`, `goldleaf`, `aeonium`, `greenaeonium`, `hanger`, `capedaisies`, `geranium`, `rosettes`, `aloe`, `shoots`, `palmclump`, `oldpalm`, `treeechium`, `cordyline`
+`flax`, `fern`, `agapanthus`, `tuft`, `bush`, `clipped`, `goldconifer`, `darkconifer`, `creeper`, `gazania`, `iceplant`, `purpleice`, `arctotis`, `mesem`, `beet`, `potato`, `marigold`, `fuchsia`, `roses`, `spindle`, `purplebush`, `russet`, `twiggy`, `pinkescallonia`, `laurel`, `bankalexanders`, `valerian`, `olearia`, `gorse`, `marram`, `heathery`, `greenechium`, `pinkdaisies`, `glossleaf`, `tussock`, `rugosa`, `darkpetunias`, `daisies`, `turfdaisies`, `euonymus`, `rosemary`, `featherbush`, `camelliatree`, `bough`, `silverbush`, `sourfig`, `rustcrop`, `silvermat`, `goldmat`, `pelargonium`, `pinkpelargonium`, `daisybush`, `goldheath`, `mirrorbush`, `bluebells`, `agapleaves`, `freshstraps`, `darkstraps`, `berries`, `lavender`, `blossom`, `copperleaf`, `hebe`, `plume`, `alyssum`, `agave`, `bottlebrush`, `sapling`, `straps`, `camellia`, `gladioli`, `montbretia`, `echium`, `alexanders`, `wintertree`, `echiumclump`, `echiumleaves`, `fatsia`, `leaved`, `latehydrangea`, `pinkhydrangea`, `hydrangeaheads`, `bluntleaf`, `pridetree`, `echiumstar`, `yellowflag`, `fennel`, `goldleaf`, `aeonium`, `greenaeonium`, `hanger`, `capedaisies`, `geranium`, `rosettes`, `aloe`, `shoots`, `palmclump`, `oldpalm`, `treeechium`, `cordyline`
 
 - `greenflax`: the plain green kind, old leaves going straw (P1210)
 - `whiteagapanthus`: the white kind (P1494)
@@ -502,6 +516,7 @@ Walls, boulders and fences of gardens and yards, along a line of places.
 - `stonecrop`: (P1393)
 - `hogweed`: the same habit under white heads (P716)
 - `redvalerian`: the crimson kind, each head a long full one (P48)
+- `longgrass`: rough grass left uncut, a little of it gone to straw (P1080)
 - `deadheath`: a cushion that has died back, grey-brown (P1517)
 - `leafy`: a small shrub under a coat of bright leaves
 - `bramble`: brambles: small dark leaves, a few of them new (P1707)
