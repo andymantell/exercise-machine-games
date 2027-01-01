@@ -304,6 +304,8 @@ import { TOWN_BEACH } from './townbeach.js';
 import { MIDDLE } from './middle.js';
 import { MIDDLE_TOWN } from './middletown.js';
 import { MIDDLE_TOWN_HUTS } from './middletownhuts.js';
+import { SHOP_COTTAGE } from './shopcottage.js';
+import { SANDY_LANE_CHALET } from './sandylanechalet.js';
 import { MIDDLE_TOWN_SLATES } from './middletownslates.js';
 import { MIDDLETOWN_HOUSE } from './middletownhouse.js';
 import { MIDDLETOWN_SHEDS } from './middletownsheds.js';
@@ -533,6 +535,8 @@ export const MADE = {
   ...MIDDLE_TOWN,
   ...MIDDLETOWN_HOUSE,
   ...MIDDLE_TOWN_HUTS,
+  ...SHOP_COTTAGE,
+  ...SANDY_LANE_CHALET,
   ...MIDDLE_TOWN_SLATES,
   ...MIDDLETOWN_SHEDS,
   ...TURF_HOUSE,
