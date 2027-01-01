@@ -1,0 +1,204 @@
+{
+  "id": "porth-cressa-lifeboat",
+  "name": "The old lifeboat house",
+  "island": "St Mary's",
+  "about": "Lifeboats, then flower bulbs, then books",
+  "building": "w232912392",
+  "at": [477, -421],
+  "up": 9,
+  "view": [458, 19, -379, -0.436, -0.193],
+  "sections": [
+    {
+      "title": "Before this house",
+      "parts": [
+        {
+          "says": "St Mary's lifeboat station was founded in 1837.",
+          "from": [
+            {
+              "source": "framework-2019",
+              "where": "page 217"
+            },
+            {
+              "source": "wiki-marys-lifeboat"
+            }
+          ]
+        },
+        {
+          "differ": "When did the first lifeboat come?",
+          "versions": [
+            {
+              "says": "In 1837. It was never called out, was condemned two years later, and a second came in 1840.",
+              "from": [
+                {
+                  "source": "wiki-marys-lifeboat"
+                }
+              ]
+            },
+            {
+              "says": "In 1840.",
+              "from": [
+                {
+                  "source": "framework-2019",
+                  "where": "page 217"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "says": "Only one rescue is recorded from those years. On 4 January 1841 the lifeboat went to the steamer Thames, which was wrecked on the Western Rocks.",
+          "from": [
+            {
+              "source": "framework-2019",
+              "where": "page 217"
+            },
+            {
+              "source": "wiki-marys-lifeboat"
+            }
+          ]
+        },
+        {
+          "says": "The station closed in 1855.",
+          "from": [
+            {
+              "source": "wiki-marys-lifeboat"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "The Henry Dundas",
+      "parts": [
+        {
+          "says": "It opened again after two ships were lost, the Delaware in 1871 and the Minnehaha in January 1874. This Minnehaha was a sailing ship, not the liner of 1910.",
+          "from": [
+            {
+              "source": "framework-2019",
+              "where": "page 217"
+            },
+            {
+              "source": "wiki-marys-lifeboat"
+            }
+          ]
+        },
+        {
+          "says": "This house was built for it, for £280. On 1 August 1874 a new boat was pulled through the streets to it in a procession, and named Henry Dundas. She was 37 feet long, with sails and twelve oars.",
+          "from": [
+            {
+              "source": "wiki-marys-lifeboat"
+            },
+            {
+              "source": "framework-2019",
+              "where": "page 217"
+            }
+          ]
+        },
+        {
+          "says": "Her first service was the next May, when the liner Schiller was wrecked.",
+          "from": [
+            {
+              "source": "framework-2019",
+              "where": "page 217"
+            }
+          ]
+        },
+        {
+          "says": "The house had doors at both ends, so that the boat could go out on the side away from the wind, and be launched from Town Beach too.",
+          "from": [
+            {
+              "source": "conservation-2024",
+              "where": "page 119"
+            }
+          ]
+        },
+        {
+          "says": "Launching was hard work, and took at least thirty helpers.",
+          "from": [
+            {
+              "source": "wiki-marys-lifeboat"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Afterwards",
+      "parts": [
+        {
+          "says": "A new lifeboat house at Carn Thomas took over at the turn of the century. This one was sold for £40.",
+          "from": [
+            {
+              "source": "wiki-marys-lifeboat"
+            },
+            {
+              "source": "conservation-2024",
+              "where": "page 119"
+            }
+          ]
+        },
+        {
+          "says": "From 1923 it was used for treating flower bulbs. It is now the public library.",
+          "from": [
+            {
+              "source": "conservation-2024",
+              "where": "page 119, citing Leung 2012"
+            }
+          ]
+        },
+        {
+          "says": "The old shed beside it was for a gig, the Dolly Varden.",
+          "from": [
+            {
+              "source": "conservation-2024",
+              "where": "page 106"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "links": [
+    {
+      "to": "st-marys-lifeboat",
+      "says": "The house that replaced it.",
+      "from": [
+        {
+          "source": "conservation-2024",
+          "where": "page 119"
+        }
+      ]
+    },
+    {
+      "to": "periglis-lifeboat",
+      "says": "The second station, on St Agnes.",
+      "from": [
+        {
+          "source": "framework-2019",
+          "where": "page 217"
+        }
+      ]
+    },
+    {
+      "to": "old-town-church",
+      "says": "Many of the people lost in the Schiller are buried there.",
+      "from": [
+        {
+          "source": "conservation-2024",
+          "where": "page 119"
+        }
+      ]
+    },
+    {
+      "to": "story-ships-and-flowers",
+      "says": "Why the bulbs mattered.",
+      "from": [
+        {
+          "source": "conservation-2024",
+          "where": "page 109"
+        }
+      ]
+    }
+  ],
+  "missing": []
+}

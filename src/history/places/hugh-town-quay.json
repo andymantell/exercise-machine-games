@@ -138,6 +138,16 @@
           "where": "page 70"
         }
       ]
+    },
+    {
+      "to": "customs-slip",
+      "says": "The custom house by the slip.",
+      "from": [
+        {
+          "source": "north-1850",
+          "where": "page 71"
+        }
+      ]
     }
   ],
   "missing": [

@@ -141,8 +141,25 @@
           ]
         },
         {
-          "says": "In 1999 a farmer on Bryher found a stone-lined grave with an iron sword and a bronze mirror in it. Study of the teeth suggests that a woman of about 25 was buried there.",
+          "says": "In 1999 a farmer on Bryher found a stone-lined grave with an iron sword and a bronze mirror in it.",
           "from": [
+            {
+              "source": "conservation-2024",
+              "where": "page 28"
+            },
+            {
+              "source": "framework-2019",
+              "where": "page 123"
+            }
+          ]
+        },
+        {
+          "says": "A first study could not tell whether a man or a woman was buried there. A later one, of the teeth, says a woman of about 25.",
+          "from": [
+            {
+              "source": "framework-2019",
+              "where": "page 128"
+            },
             {
               "source": "conservation-2024",
               "where": "page 28, citing Mays and others 2023"
@@ -259,6 +276,36 @@
         {
           "source": "framework-2019",
           "where": "page 33"
+        }
+      ]
+    },
+    {
+      "to": "sword-and-mirror",
+      "says": "A rich grave on Bryher.",
+      "from": [
+        {
+          "source": "conservation-2024",
+          "where": "page 28"
+        }
+      ]
+    },
+    {
+      "to": "shipman-head",
+      "says": "A cliff castle of those times.",
+      "from": [
+        {
+          "source": "conservation-2024",
+          "where": "page 28"
+        }
+      ]
+    },
+    {
+      "to": "old-man-of-gugh",
+      "says": "A stone they set up.",
+      "from": [
+        {
+          "source": "conservation-2024",
+          "where": "page 22"
         }
       ]
     }

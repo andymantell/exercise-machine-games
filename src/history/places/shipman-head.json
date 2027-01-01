@@ -1,0 +1,232 @@
+{
+  "id": "shipman-head",
+  "name": "Shipman Head",
+  "island": "Bryher",
+  "about": "A fort behind a wall of stone, and a hundred mounds",
+  "at": [-2590, -6330],
+  "up": 6,
+  "view": [-2530, 80, -6108, 0.262, -0.263],
+  "sections": [
+    {
+      "title": "The fort",
+      "parts": [
+        {
+          "says": "This is one of Scilly's two certain cliff castles. A bank ten metres wide cuts the headland off. It is from the Iron Age.",
+          "from": [
+            {
+              "source": "conservation-2024",
+              "where": "page 147"
+            },
+            {
+              "source": "framework-2019",
+              "where": "page 122"
+            }
+          ]
+        },
+        {
+          "says": "The bank is stone, faced with slabs set at a slope. It would have taken a lot of people to build.",
+          "from": [
+            {
+              "source": "conservation-2024",
+              "where": "page 28"
+            }
+          ]
+        },
+        {
+          "differ": "What was it for?",
+          "versions": [
+            {
+              "says": "Defence. That was the old idea.",
+              "from": [
+                {
+                  "source": "framework-2019",
+                  "where": "page 123"
+                }
+              ]
+            },
+            {
+              "says": "A place to gather, to trade or to worship. That is how such places are mostly seen now.",
+              "from": [
+                {
+                  "source": "conservation-2024",
+                  "where": "page 28"
+                },
+                {
+                  "source": "framework-2019",
+                  "where": "page 123"
+                }
+              ]
+            },
+            {
+              "says": "A show of power at the harbour mouth, like the later castles across the water.",
+              "from": [
+                {
+                  "source": "conservation-2024",
+                  "where": "page 147"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "says": "The two cliff castles stand on opposite sides of Scilly. Together they may have marked it for traders coming by sea.",
+          "from": [
+            {
+              "source": "conservation-2024",
+              "where": "page 28"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "The mounds",
+      "parts": [
+        {
+          "differ": "How many mounds are there on the down behind it?",
+          "versions": [
+            {
+              "says": "134.",
+              "from": [
+                {
+                  "source": "framework-2019",
+                  "where": "page 93"
+                }
+              ]
+            },
+            {
+              "says": "About 150.",
+              "from": [
+                {
+                  "source": "conservation-2024",
+                  "where": "page 147"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "says": "Many lie in rows. Low walls join some of them up.",
+          "from": [
+            {
+              "source": "conservation-2024",
+              "where": "page 147"
+            },
+            {
+              "source": "framework-2019",
+              "where": "page 93"
+            }
+          ]
+        },
+        {
+          "differ": "What were they?",
+          "versions": [
+            {
+              "says": "Graves. That seems right for many of them.",
+              "from": [
+                {
+                  "source": "framework-2019",
+                  "where": "page 93"
+                }
+              ]
+            },
+            {
+              "says": "Stones cleared off fields. Others answer that nobody would have farmed ground so bare and windy.",
+              "from": [
+                {
+                  "source": "framework-2019",
+                  "where": "page 93"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "The gulf",
+      "parts": [
+        {
+          "says": "A crack with sheer sides cuts the head off from Bryher. Woodley made it fifty yards long and two across.",
+          "from": [
+            {
+              "source": "woodley-1822",
+              "where": "page 306"
+            }
+          ]
+        },
+        {
+          "says": "Mothersole says you can jump it, but only one way.",
+          "from": [
+            {
+              "source": "mothersole-1910",
+              "where": "page 153",
+              "quote": "jumping back again is quite another question!"
+            }
+          ]
+        },
+        {
+          "says": "In rough weather the waves go nearly to the top of the head.",
+          "from": [
+            {
+              "source": "mothersole-1910",
+              "where": "page 154"
+            }
+          ]
+        },
+        {
+          "says": "The ground is hard to walk on. In 1822 that was because the turf had been dug out from between the stones for fuel.",
+          "from": [
+            {
+              "source": "woodley-1822",
+              "where": "page 306"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "links": [
+    {
+      "to": "giants-castle",
+      "says": "The other cliff castle.",
+      "from": [
+        {
+          "source": "conservation-2024",
+          "where": "page 28"
+        }
+      ]
+    },
+    {
+      "to": "cromwells-castle",
+      "says": "Across the channel.",
+      "from": [
+        {
+          "source": "conservation-2024",
+          "where": "page 147"
+        }
+      ]
+    },
+    {
+      "to": "sword-and-mirror",
+      "says": "Another Iron Age find on Bryher.",
+      "from": [
+        {
+          "source": "conservation-2024",
+          "where": "page 147"
+        }
+      ]
+    },
+    {
+      "to": "story-first-islanders",
+      "says": "The people of those times.",
+      "from": [
+        {
+          "source": "conservation-2024",
+          "where": "page 28"
+        }
+      ]
+    }
+  ],
+  "missing": []
+}

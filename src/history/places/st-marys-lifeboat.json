@@ -1,0 +1,167 @@
+{
+  "id": "st-marys-lifeboat",
+  "name": "St Mary's lifeboat station",
+  "island": "St Mary's",
+  "about": "On Carn Thomas since the turn of the century",
+  "building": "w72499050",
+  "at": [608, -758],
+  "up": 8,
+  "view": [582, 27, -814, -2.705, -0.191],
+  "sections": [
+    {
+      "title": "Building it",
+      "parts": [
+        {
+          "differ": "When was it built?",
+          "versions": [
+            {
+              "says": "1899.",
+              "from": [
+                {
+                  "source": "framework-2019",
+                  "where": "page 217"
+                },
+                {
+                  "source": "conservation-2024",
+                  "where": "page 119"
+                }
+              ]
+            },
+            {
+              "says": "It was finished in 1900.",
+              "from": [
+                {
+                  "source": "wiki-marys-lifeboat"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "says": "It was made for a new and bigger lifeboat, and cost £1,500 with its slipway.",
+          "from": [
+            {
+              "source": "wiki-marys-lifeboat"
+            },
+            {
+              "source": "framework-2019",
+              "where": "page 217"
+            }
+          ]
+        },
+        {
+          "says": "In 1902 the slipway was made 40 feet longer, so that the boat could go out at any state of the tide.",
+          "from": [
+            {
+              "source": "wiki-marys-lifeboat"
+            }
+          ]
+        },
+        {
+          "says": "It was altered in 1914 for a boat with a motor, the Elsie. The war held her up, and she came in 1919.",
+          "from": [
+            {
+              "source": "wiki-marys-lifeboat"
+            }
+          ]
+        },
+        {
+          "says": "People used to joke that St Mary's had no rivers but did have two bridges. One crossed the ditch of Star Castle. The other was a short cut over the beach to this house.",
+          "from": [
+            {
+              "source": "mothersole-1910",
+              "where": "page 68"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "At sea",
+      "parts": [
+        {
+          "says": "On 18 April 1910 the lifeboat was launched, with a cheer, to the liner Minnehaha on the rocks near Bryher.",
+          "from": [
+            {
+              "source": "mothersole-1910",
+              "where": "page 101"
+            }
+          ]
+        },
+        {
+          "says": "In December 1907 the lifeboat had gone to the seven-masted Thomas W. Lawson. She hit the ship's stern and damaged her own mast, and had to go home for repairs.",
+          "from": [
+            {
+              "source": "wiki-agnes-lifeboat"
+            },
+            {
+              "source": "mothersole-1910",
+              "where": "page 106"
+            }
+          ]
+        },
+        {
+          "says": "The last lifeboat to use the slipway was the Guy and Clare Hunter, on 7 July 1981. The boats since then have been too big, and lie at a mooring.",
+          "from": [
+            {
+              "source": "wiki-marys-lifeboat"
+            },
+            {
+              "source": "conservation-2024",
+              "where": "page 119"
+            }
+          ]
+        },
+        {
+          "says": "There is a window to that boat and her crew in St Mary's Church.",
+          "from": [
+            {
+              "source": "wiki-marys-lifeboat"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "links": [
+    {
+      "to": "porth-cressa-lifeboat",
+      "says": "The house before this one.",
+      "from": [
+        {
+          "source": "conservation-2024",
+          "where": "page 119"
+        }
+      ]
+    },
+    {
+      "to": "periglis-lifeboat",
+      "says": "The St Agnes lifeboat, which went to the same wrecks.",
+      "from": [
+        {
+          "source": "wiki-agnes-lifeboat"
+        }
+      ]
+    },
+    {
+      "to": "st-marys-church",
+      "says": "Where the lifeboat window is.",
+      "from": [
+        {
+          "source": "wiki-marys-lifeboat"
+        }
+      ]
+    },
+    {
+      "to": "story-wrecks-and-lights",
+      "says": "More about the wrecks.",
+      "from": [
+        {
+          "source": "framework-2019",
+          "where": "page 217"
+        }
+      ]
+    }
+  ],
+  "missing": []
+}

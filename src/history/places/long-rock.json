@@ -1,0 +1,150 @@
+{
+  "id": "long-rock",
+  "name": "The Long Rock",
+  "island": "St Mary's",
+  "about": "A standing stone on Macfarland's Down",
+  "at": [1357, -2395],
+  "up": 4,
+  "view": [1345, 82, -2363, -0.349, -0.854],
+  "sections": [
+    {
+      "title": "The stone",
+      "parts": [
+        {
+          "says": "Flint scrapers and an arrowhead have been found near it.",
+          "from": [
+            {
+              "source": "conservation-2024",
+              "where": "page 22"
+            }
+          ]
+        },
+        {
+          "differ": "How tall is it?",
+          "versions": [
+            {
+              "says": "Nine feet three inches. Borlase gives no name for the stone he measured, but says it was near Bant's Carn.",
+              "from": [
+                {
+                  "source": "borlase-1756",
+                  "where": "page 34"
+                }
+              ]
+            },
+            {
+              "says": "Nearly nine feet.",
+              "from": [
+                {
+                  "source": "troutbeck-1796",
+                  "where": "page 101"
+                }
+              ]
+            },
+            {
+              "says": "Nearly ten feet.",
+              "from": [
+                {
+                  "source": "woodley-1822",
+                  "where": "page 217"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "differ": "What was it for?",
+          "versions": [
+            {
+              "says": "It was an idol of the Druids. Troutbeck reports this as what people supposed.",
+              "from": [
+                {
+                  "source": "troutbeck-1796",
+                  "where": "page 101"
+                }
+              ]
+            },
+            {
+              "says": "Perhaps only a mark for fishermen.",
+              "from": [
+                {
+                  "source": "woodley-1822",
+                  "where": "page 217"
+                }
+              ]
+            },
+            {
+              "says": "A stone for ceremonies, put up around 2000 BC.",
+              "from": [
+                {
+                  "source": "conservation-2024",
+                  "where": "page 22"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "says": "It is on a sea chart of 1792. So is the Old Man of Gugh. That may be because ships steered by them.",
+          "from": [
+            {
+              "source": "conservation-2024",
+              "where": "page 22"
+            }
+          ]
+        },
+        {
+          "says": "It could be seen from further off when the down was grazed and cut for fuel.",
+          "from": [
+            {
+              "source": "conservation-2024",
+              "where": "page 22"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "links": [
+    {
+      "to": "old-man-of-gugh",
+      "says": "Its partner on Gugh.",
+      "from": [
+        {
+          "source": "conservation-2024",
+          "where": "page 22"
+        }
+      ]
+    },
+    {
+      "to": "harrys-walls",
+      "says": "A standing stone by the fort.",
+      "from": [
+        {
+          "source": "framework-2019",
+          "where": "page 216"
+        }
+      ]
+    },
+    {
+      "to": "bants-carn",
+      "says": "A Bronze Age grave nearby.",
+      "from": [
+        {
+          "source": "borlase-1756",
+          "where": "page 34"
+        }
+      ]
+    },
+    {
+      "to": "telegraph-tower",
+      "says": "Where North went next, for the view.",
+      "from": [
+        {
+          "source": "north-1850",
+          "where": "page 110"
+        }
+      ]
+    }
+  ],
+  "missing": []
+}

@@ -1,0 +1,130 @@
+{
+  "id": "rosevear",
+  "name": "Rosevear",
+  "island": "Western Rocks",
+  "about": "Where the builders of the Bishop lived",
+  "at": [-6165, 4035],
+  "up": 8,
+  "view": [-6090, 52, 4165, 0.524, -0.248],
+  "sections": [
+    {
+      "title": "The builders",
+      "parts": [
+        {
+          "says": "The men who built the Bishop Rock lighthouse lived on this rock.",
+          "from": [
+            {
+              "source": "framework-2019",
+              "where": "page 216"
+            },
+            {
+              "source": "north-1850",
+              "where": "page 38"
+            }
+          ]
+        },
+        {
+          "says": "Four ruined buildings are left. One was a blacksmith's workshop. The best kept still stands to the height of its roof, with a natural rock for one end.",
+          "from": [
+            {
+              "source": "framework-2019",
+              "where": "page 216"
+            }
+          ]
+        },
+        {
+          "says": "There is an anvil made from a hollowed boulder, and a platform of big blocks.",
+          "from": [
+            {
+              "source": "framework-2019",
+              "where": "page 216"
+            }
+          ]
+        },
+        {
+          "says": "The first lighthouse, of iron, was swept away in 1850. Work on a stone one soon began.",
+          "from": [
+            {
+              "source": "conservation-2024",
+              "where": "page 119"
+            }
+          ]
+        },
+        {
+          "says": "Some have thought the houses were older, and built around 1710 by men who came to salvage the Association. There is no evidence for that.",
+          "from": [
+            {
+              "source": "framework-2019",
+              "where": "page 216"
+            }
+          ]
+        },
+        {
+          "says": "The workers' houses were still standing in 1850, and North said the scramble over the rock was worth it for the view.",
+          "from": [
+            {
+              "source": "north-1850",
+              "where": "page 38"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "The Nubicto",
+      "parts": [
+        {
+          "says": "On 21 February 1844 a Dutch ship, the Nubicto, was lost on a sunken rock near here. Two of the crew reached Rosevear.",
+          "from": [
+            {
+              "source": "north-1850",
+              "where": "pages 38 and 39"
+            }
+          ]
+        },
+        {
+          "says": "It was foggy, and nobody saw their signals. They were found the next day.",
+          "from": [
+            {
+              "source": "north-1850",
+              "where": "page 39"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "links": [
+    {
+      "to": "bishop-rock",
+      "says": "The lighthouse they built.",
+      "from": [
+        {
+          "source": "framework-2019",
+          "where": "page 216"
+        }
+      ]
+    },
+    {
+      "to": "story-wrecks-and-lights",
+      "says": "The ships lost on these rocks.",
+      "from": [
+        {
+          "source": "north-1850",
+          "where": "page 39"
+        }
+      ]
+    },
+    {
+      "to": "st-agnes-lighthouse",
+      "says": "The light that came before.",
+      "from": [
+        {
+          "source": "framework-2019",
+          "where": "page 216"
+        }
+      ]
+    }
+  ],
+  "missing": []
+}
