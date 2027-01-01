@@ -95,6 +95,8 @@ import { CARRON_FARM } from './carronfarm.js';
 import { CARRON_ROW } from './carronrow.js';
 import { TOWN_PLACE } from './townplace.js';
 import { HIGHER_TOWN_LONG } from './highertownlong.js';
+import { HUGH_HOUSE } from './hughhouse.js';
+import { VERONICA_LODGE } from './veronicalodge.js';
 import { CARRON_CHALET } from './carronchalet.js';
 import { GREEN_CHALETS } from './greenchalets.js';
 import { CHY_CARN } from './chycarn.js';
@@ -399,6 +401,8 @@ export const MADE = {
   ...CARRON_ROW,
   ...TOWN_PLACE,
   ...HIGHER_TOWN_LONG,
+  ...HUGH_HOUSE,
+  ...VERONICA_LODGE,
   ...OLD_LANE,
   ...PERIGLIS_COTTAGE,
 };

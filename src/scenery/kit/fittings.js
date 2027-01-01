@@ -199,8 +199,9 @@ export function wallDish(m, f, u, o, y, look, r = 0.34, way = 0.4, rim) {
   const A = ring(r, 0.07), B = ring(r * 0.55, 0.01), C = [x, y, z]; for (let i = 0; i < N; i++) { const j = (i + 1) % N; for (const q of [[A[i], A[j], B[j], B[i]], [B[i], B[j], A[j], A[i]], [B[i], B[j], C], [C, B[j], B[i]]]) m.mesh.poly(q, look); } m.mesh.bar(f.at(u, o, y - 0.05), C, 0.025, BLACK_WALLDISH, 5); const tip = C.map((v, k) => v + n[k] * r * 1.1 - t[k] * 0.1); m.mesh.bar(C.map((v, k) => v - t[k] * r), tip, 0.01, BLACK_WALLDISH, 4); m.mesh.bar(tip, tip.map((v, k) => v - n[k] * 0.09), 0.03, look, 6);
 }
 
-// A gas lantern of the old pattern: four panes wider at the top, a black hood with a ball on it, on a bar out from the wall at u with a stay under it.
-export function bracketLantern(m, f, u, o, y) {
+// A gas lantern of the old pattern: four panes wider at the top, a black hood with a ball on it, on a bar out from the wall at u with a stay under it. size: under 1 for a smaller one, its arm still `o` long.
+export function bracketLantern(m, f, u, o, y, size = 1) {
+  if (size !== 1) { const p = m.mesh.position, from = p.length, [x, , z] = f.at(u, 0, 0), C = [x, y, z]; bracketLantern(m, f, u, o / size, y); for (let i = from; i < p.length; i++) p[i] = C[(i - from) % 3] + (p[i] - C[(i - from) % 3]) * size; return; }
   const bar = (a, b, r, n = 6) => m.mesh.bar(f.at(...a), f.at(...b), r, BLACK, n), sq = (r, h) => [[u - r, o - r, h], [u + r, o - r, h], [u + r, o + r, h], [u - r, o + r, h]], ring = (r0, h0, r1, h1, look) => { const A = sq(r0, h0), B = sq(r1, h1); A.forEach((p, i) => { const j = (i + 1) % 4; m.flat(f, [p, A[j], B[j], B[i]], [(p[0] + A[j][0]) / 2 - u, (p[1] + A[j][1]) / 2 - o, r0 > r1 ? 0.25 : -0.1], look); }); };
   bar([u, 0, y], [u, o, y], 0.02); bar([u, 0, y - 0.3], [u, o * 0.55, y - 0.01], 0.013); block(m, f, u - 0.04, u + 0.04, 0, 0.03, y - 0.38, y + 0.117, BLACK); bar([u, o, y - 0.04], [u, o, y + 0.094], 0.028, 8);
   const glass = gloss(0xb9c0c2); ring(0.05, y + 0.094, 0.11, y + 0.152, BLACK); ring(0.11, y + 0.152, 0.175, y + 0.643, glass); ring(0.21, y + 0.643, 0.12, y + 0.819, BLACK); ring(0.12, y + 0.819, 0.05, y + 0.983, BLACK); m.flat(f, sq(0.21, y + 0.643), [0, 0, -1], BLACK);

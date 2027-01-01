@@ -1,5 +1,5 @@
 // What is built on to a house: porches, hoods, balconies, garden rooms, flat-roofed rooms, and sheds.
-import { blunt, fitted, hewn, oldwall } from '../hewn.js';
+import { fitted, oldwall, blunt, hewn } from '../hewn.js';
 import { block, chance, glazing, gutter, HALL, PAINTS, ridge, rolltiles, shiplap, timber } from '../kit.js';
 import { Frame, lin, LOOK } from '../parts.js';
 import { granite, lichen, POINTING, slated, pantiles } from '../recipes.js';
@@ -316,4 +316,18 @@ export function slabPorch(m, f, { left, right, out, foot, head, peak, over = 0.1
     if (near) for (let i = 0; i < 150; i++) { const c = (k) => chance(seed * 3 + i * 7.3 + k * 1.9 + s * 11), r = 0.012 + 0.07 * c(1) ** 2, t = 0.05 + 0.9 * c(2), o = 0.06 + (out + over - 0.12) * c(3), L = of('concrete', patches[Math.floor(c(4) ** 2 * patches.length)]); m.flat(f, Array.from({ length: 7 }, (_, j) => { const g = (j / 7) * 6.2832, q = r * (0.7 + 0.5 * c(j + 6)), x = P(Math.max(0, Math.min(1, t + (q * Math.cos(g)) / (mid - a))), 0, 0); return [x[0] + s * 0.002, o + q * Math.sin(g), x[2] + 0.004 + i * 2e-5]; }), [s * rise, 0, 1], L); }
   }
   m.flat(f, [[a + 0.06, out - 0.05, head], [b - 0.06, out - 0.05, head], [mid, out - 0.05, peak]], [0, 1, 0], { ...of('ashlar', 0), color: tones[0] });
+}
+
+// A doorcase of painted wood flat on a wall, as on Georgian houses (P699, P1120): a pilaster each side with a plain foot and head, a deep board across, and a pediment on a moulded shelf. u0, u1: the doorway, y0 its foot, head its top; wide: the pilasters;
+// frieze: how high the board stands over the doorway; over: how far the pediment reaches past the pilasters; top: its peak; out: how far the pilasters stand out. `panel(m, f, o)` may hang something on the pediment's face, which is at o.
+export function pedimentCase(m, f, { u0, u1, y0, head, wide = 0.28, frieze = 0.48, over = 0.34, top, out = 0.13, look = gloss(0xf1f2f2), panel }) {
+  const fine = m.level > 1, b = (a, c, p, y, z, e = 0.01) => (fine ? block(m, f, a, c, -0.02, p, y, z, look, { c: e }) : m.box(f, a, c, 0, p, y, z, look, { under: true })), a = u0 - wide, c = u1 + wide, y1 = head + frieze;
+  if (m.level < 1) { m.box(f, a, c, 0, out, head, y1, look); for (const [p, q] of [[a, u0], [u1, c]]) m.box(f, p, q, 0, out, y0, head, look); m.flat(f, [[a - over, out, y1], [c + over, out, y1], [(a + c) / 2, out, top]], [0, 1, 0], look); return; }
+  for (const [p, q] of [[a, u0], [u1, c]]) { b(p, q, out, y0, head); if (fine) { b(p - 0.015, q + 0.015, out + 0.02, y0, y0 + 0.16); b(p - 0.02, q + 0.02, out + 0.03, head - 0.07, head); } }
+  b(a, c, out, head, y1); if (fine) { b(a - 0.01, c + 0.01, out + 0.02, head, head + 0.035); b(a - 0.05, c + 0.05, out + 0.05, y1 - 0.06, y1 + 0.001); b(a - 0.12, c + 0.12, out + 0.12, y1, y1 + 0.03); }
+  const A = a - over, C = c + over, mid = (a + c) / 2, shelf = y1 + (fine ? 0.03 : 0), lip = out + 0.24; b(A, C, lip, shelf, shelf + 0.06); const foot = shelf + 0.06, face = out + 0.06, run = Math.hypot(C - mid, top - foot), k = (top - foot) / (C - mid);
+  m.flat(f, [[A + 0.06, face, foot], [C - 0.06, face, foot], [mid, face, top - 0.06]], [0, 1, 0], look); for (const s of [-1, 1]) { const E = s < 0 ? A : C, t = fine ? 0.085 : 0.1, P = [[E, lip, foot - 0.02], [mid, lip, top]], lo = P.map(([u, o, y]) => [u, o, y - t]); lo[0][2] = foot - 0.02; lo[0][0] = E - s * (t / k) * 0.5;
+    m.flat(f, [P[0], P[1], [mid, -0.01, top], [E, -0.01, foot - 0.02]], [s * k, 0, 1], look); m.flat(f, [lo[0], lo[1], P[1], P[0]], [0, 1, 0], look); m.flat(f, [lo[0], lo[1], [mid, face, lo[1][2]], [lo[0][0], face, lo[0][2]]], [-s * k, 0, -1], look); void run;
+    if (fine) { const q = (u, o, y) => [u - s * 0.05, o, y - 0.05]; m.flat(f, [q(lo[0][0], lip - 0.07, lo[0][2] + 0.05), [mid, lip - 0.07, lo[1][2] - 0.045], [mid, lip - 0.07, lo[1][2]], [lo[0][0], lip - 0.07, lo[0][2]]], [0, 1, 0], look); } }
+  if (panel) panel(m, f, face);
 }
