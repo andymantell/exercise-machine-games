@@ -185,6 +185,8 @@ import { AVOCA } from './avoca.js';
 import { DIAL_ROCKS } from './dialrocks.js';
 import { READING_ROOM } from './readingroom.js';
 import { HILLTOP_HOUSE } from './hilltop.js';
+import { RACKET_TOWN } from './rackettown.js';
+import { HELIPORT_HOUSES } from './heliport.js';
 import { TOWNSHILL_HOUSE } from './townshill.js';
 import { GLEN_HOUSE } from './glen.js';
 import { COMMUNITY_CENTRE } from './communitycentre.js';
@@ -319,6 +321,8 @@ export const MADE = {
   ...DIAL_ROCKS,
   ...READING_ROOM,
   ...HILLTOP_HOUSE,
+  ...RACKET_TOWN,
+  ...HELIPORT_HOUSES,
   ...TOWNSHILL_HOUSE,
   ...IVY_ROSE,
   ...DOLPHIN_COTTAGE,
