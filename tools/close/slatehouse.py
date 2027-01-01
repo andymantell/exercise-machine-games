@@ -15,7 +15,8 @@ slant = lambda y: 8.4 - 0.42 * max(0.0, y - 5.3)
 
 def slatehouse():
     CLEAR.clear(); m = Model('slatehouse'); r = random.Random(88); W = lambda x, y, along, out, seed: Wall(m, (x, y, 0), along, out, seed); LOW = -1.0
-    K = dict(joint=0.009, flush=0.004, proud=(0.003, 0.013), rag=0.25); south, north = ((1, 0, 0), (0, -1, 0)), ((-1, 0, 0), (0, 1, 0))
+    K = dict(joint=0.009, flush=0.004, proud=(0.003, 0.013), rag=0.25); S = dict(mat='pale', bed='limepale', joint=0.013, flush=0.006, proud=(0.002, 0.007), rag=0.42);  # S: the south side, paler, its stones of all sizes nearly flush with wide pale pointing (P370)
+    south, north = ((1, 0, 0), (0, -1, 0)), ((-1, 0, 0), (0, 1, 0))
     # ---- the north wall, tall half: s = -x. Brown granite in courses, two sashes above and two windows below
     N1 = [(-5.11, -4.27, 2.69, 3.97), (-1.76, -0.92, 2.62, 3.95), (-1.5, -0.6, 0.72, 1.92), (-3.3, -2.45, 0.62, 1.93)]; f = W(0, B['n'], *north, 3); f.blocks([(-slant(10.4) + 0.01, LOW), (0.3, LOW), (0.3, B['eave'] - 0.02), (-slant(10.4) + 0.01, B['eave'] - 0.02)], N1, size=(0.62, 0.30), ends=(-1,), small=0.5, **K)
     for a, b, c, d in N1: sash(f, a, b, c, d, part=0.52); f.plate([(a - 0.14, d), (b + 0.14, d), (b + 0.14, min(d + 0.2, B['eave'] - 0.03)), (a - 0.14, min(d + 0.2, B['eave'] - 0.03))], -0.2, 0.024, 'granite', 0.012)
@@ -23,9 +24,9 @@ def slatehouse():
     N2 = [(2.22, 3.04, 1.62, 2.76), (2.22, 3.04, 0.62, 1.18), (5.0, 5.8, 1.62, 2.72)]; g = W(0, D['n'], *north, 4); g.blocks([(0, LOW), (7.0, LOW), (7.0, D['eave'] - 0.02), (0, D['eave'] - 0.02)], N2, size=(0.58, 0.28), ends=(-1, 1), small=0.5, **K)
     sash(g, *N2[0], hung=0.13, part=0.56); sash(g, *N2[1], two=False); sash(g, *N2[2]); e = W(0, B['n'], (0, 1, 0), (1, 0, 0), 5); e.blocks([(0, LOW), (1.0, LOW), (1.0, 2.8), (0, 3.45)], (), size=(0.55, 0.28), small=0.5, **K)
     # ---- the south wall: grey granite, the windows deep in it with granite sills
-    S2 = [(-7.1, -6.4, 1.75, 2.95), (-5.05, -4.35, 1.8, 2.95), (-2.45, -1.75, 1.72, 2.95), (-2.45, -1.72, -0.02, 1.1), (-7.1, -6.35, -0.02, 1.08)]; s = W(0, 0, *south, 6); s.blocks([(-9.4, LOW), (0, LOW), (0, C['eave'] - 0.03), (-9.4, C['eave'] - 0.03)], S2, size=(0.58, 0.31), ends=(-1,), small=0.5, **K)
+    S2 = [(-7.1, -6.4, 1.75, 2.95), (-5.05, -4.35, 1.8, 2.95), (-2.45, -1.75, 1.72, 2.95), (-2.45, -1.72, -0.02, 1.1), (-7.1, -6.35, -0.02, 1.08)]; s = W(0, 0, *south, 6); s.blocks([(-9.4, LOW), (0, LOW), (0, C['eave'] - 0.03), (-9.4, C['eave'] - 0.03)], S2, size=(0.58, 0.31), ends=(-1,), small=0.5, **S)
     for q in S2: sash(s, *q)
-    S1 = [(1.65, 2.35, 2.35, 3.95), (3.6, 4.2, 3.2, 3.92), (5.2, 6.2, 3.1, 3.92), (3.2, 4.1, 0.55, 1.75)]; t = W(0, 0, *south, 7); t.blocks([(0, LOW), (8.39, LOW), (8.39, A['eave'] - 0.03), (0, A['eave'] - 0.03)], S1, size=(0.58, 0.31), ends=(-1, 1), small=0.5, **K)
+    S1 = [(1.65, 2.35, 2.35, 3.95), (3.6, 4.2, 3.2, 3.92), (5.2, 6.2, 3.1, 3.92), (3.2, 4.1, 0.55, 1.75)]; t = W(0, 0, *south, 7); t.blocks([(0, LOW), (8.39, LOW), (8.39, A['eave'] - 0.03), (0, A['eave'] - 0.03)], S1, size=(0.58, 0.31), ends=(-1, 1), small=0.5, **S)
     sash(t, *S1[0], bars=(), sill='granite'); sash(t, *S1[1], two=False, bars=(), sill='granite'); sash(t, *S1[2], two=False, bars=(), hung=0.22, sill='granite'); sash(t, *S1[3], sill='granite')
     t.plate([(0, A['eave'] - 0.24), (8.4, A['eave'] - 0.24), (8.4, A['eave'] - 0.08), (0, A['eave'] - 0.08)], 0.005, 0.03, 'green', 0.004)
     # ---- the ends: rendered gables to the east, bare stone where the tall half stands above the low one, the west end judged
@@ -49,8 +50,8 @@ def slatehouse():
     for k in range(46):  # the crest: a row of small round teeth
         x = 0.42 + k * 0.128; m.slab([(x + 0.045 * math.cos(q), 7.19, 6.36 + 0.05 * math.sin(q) + 0.02) for q in np.linspace(0, 2 * math.pi, 9)[:-1]], (0, 0.02, 0), 'hip', 0.002)
     m.slab([(0.03, B['ridge'][0], B['ridge'][1] - 0.04), (0.03, B['n'], B['eave'] - 0.02), (0.03, B['n'], B['eave'] - 0.32), (0.03, B['ridge'][0], B['ridge'][1] - 0.36)], (-0.05, 0, 0), 'zincpale', 0.003)  # the flashing down the step
-    for (a, b, out) in (((6.2, 10.52, 3.9), (-0.05, 10.52, 3.86), (0, 1, 0)), ((0.1, 11.52, 2.7), (-7.05, 11.52, 2.66), (0, 1, 0)), ((-9.45, -0.12, 3.14), (0.0, -0.12, 3.1), (0, -1, 0)), ((-0.05, -0.12, 4.1), (6.3, -0.12, 4.06), (0, -1, 0))): gutter(m, a, b, out)
-    pipe(m, [(6.1, 10.58, 3.88), (6.1, 10.56, 3.76), (6.1, 10.46, 3.6), (6.1, 10.46, 0.3)], (3.0, 1.4)); pipe(m, [(0.12, -0.18, 4.08), (0.12, -0.18, 3.98), (0.12, -0.07, 3.8), (0.12, -0.07, -0.3)], (3.2, 1.6)); pipe(m, [(-9.3, -0.18, 3.12), (-9.3, -0.18, 3.02), (-9.3, -0.07, 2.86), (-9.3, -0.07, -0.7)], (2.3, 0.8)); m.tube([(3.05, -0.09, 0.6), (3.05, -0.09, 4.5), (3.05, -0.09, 4.95)], 0.05, 'black', 14)
+    for (a, b, out, mat) in (((6.2, 10.52, 3.9), (-0.05, 10.52, 3.86), (0, 1, 0), 'black'), ((0.1, 11.52, 2.7), (-7.05, 11.52, 2.66), (0, 1, 0), 'black'), ((-9.45, -0.12, 3.14), (0.0, -0.12, 3.1), (0, -1, 0), 'plastic'), ((-0.05, -0.12, 4.1), (8.4, -0.12, 4.06), (0, -1, 0), 'plastic')): gutter(m, a, b, out, mat=mat)
+    pipe(m, [(6.1, 10.58, 3.88), (6.1, 10.56, 3.76), (6.1, 10.46, 3.6), (6.1, 10.46, 0.3)], (3.0, 1.4)); pipe(m, [(0.12, -0.18, 4.08), (0.12, -0.18, 3.98), (0.12, -0.07, 3.8), (0.12, -0.07, -0.3)], (3.2, 1.6), mat='plastic'); pipe(m, [(-9.3, -0.18, 3.12), (-9.3, -0.18, 3.02), (-9.3, -0.07, 2.86), (-9.3, -0.07, -0.7)], (2.3, 0.8), mat='plastic'); m.tube([(3.05, -0.09, 0.6), (3.05, -0.09, 4.5), (3.05, -0.09, 4.95)], 0.05, 'black', 14)
     # ---- chimneys: brick with a tall pot at the north-east, rendered ones along the rest
     stack(m, r, 6.95, 7.2, 0.5, 0.44, 5.9, 6.76, 'brick', [(0, 0)], pot=(0.12, 0.5)); stack(m, r, 0.34, 7.2, 0.6, 0.62, 5.7, 6.78, 'stackgrey', [(0, 0)], cap=0.03, pot=(0.12, 0.34)); m.tube([(0.34, 7.2, 7.1), (0.34, 7.2, 7.24)], 0.03, 'dark', 8)
     stack(m, r, 7.95, 2.6, 0.6, 0.95, 5.6, 6.85, 'stackgrey', [(0, 0)], pot=(0.13, 0.5)); stack(m, r, 0.45, 2.6, 0.6, 0.8, 5.6, 6.78, 'stackgrey', [(0, 0)], pot=(0.13, 0.46)); stack(m, r, -0.75, 2.6, 0.95, 0.6, 4.8, 6.0, 'stackgrey', [(0, 0)], pot=(0.12, 0.42)); stack(m, r, -9.05, 2.6, 0.6, 0.8, 4.7, 6.05, 'stackgrey', [(0, 0)], pot=(0.13, 0.34))
@@ -83,7 +84,7 @@ def slatehouse():
         for j in (0, 1): c = WIN[0] + f * (i + 0.08 + 0.55 * j); m.sheet([[k.at(c + 0.22 * q / 8, z, -0.17 + 0.012 * math.cos(q * 2.6)) for q in range(9)] for z in (WIN[3] - 0.03, WIN[2] + 0.04)], 'drape', 0.003, smooth=True)
     e = W(x1, 0, (0, 1, 0), (1, 0, 0), 19); e.plate([(y0 + 0.004, LOW), (y1 - 0.004, LOW), (y1 - 0.004, zt(y1)), (y0 + 0.004, LE)], -0.25, 0.0, 'render', 0); e.plate([(y0 - 0.1, LE - 0.18), (y1, zt(y1) - 0.13), (y1, zt(y1) + 0.03), (y0 - 0.1, LE - 0.02)], 0.002, 0.03, 'dark', 0.003); q = W(x0, 0, (0, -1, 0), (-1, 0, 0), 20); q.plate([(0, LOW), (-y0 - 0.004, LOW), (-y0 - 0.004, LE), (0, zt(0))], -0.25, 0.0, 'render', 0)
     b = W(0, y1, *north, 22); b.plate([(-x1 + 0.004, LOW), (-8.4, LOW), (-8.4, zt(y1) - 0.02), (-x1 + 0.004, zt(y1) - 0.02)], -0.25, 0.0, 'render', 0); slope(m, lambda y: (x0 - 0.06, x1 + 0.06), (0.0, zt(0.0)), (y0 - 0.12, zt(y0 - 0.12)), 61); slope(m, lambda y: (8.42, x1 + 0.06), (y1 + 0.03, zt(y1 + 0.03)), (0.0, zt(0.0)), 63); m.box((8.4, x1 + 0.05), (y1 - 0.08, y1 + 0.07), (zt(y1) - 0.03, zt(y1) + 0.06), 'hip', 0.02); m.box((x0, 8.4), (-0.09, 0.02), (zt(0) - 0.02, zt(0) + 0.09), 'lead', 0.01)
-    gutter(m, (x0 - 0.06, y0 - 0.12, LE - 0.16), (x1 + 0.06, y0 - 0.12, LE - 0.19), (0, -1, 0)); pipe(m, [(x0 + 0.03, y0 - 0.17, LE - 0.18), (x0 + 0.03, y0 - 0.17, LE - 0.3), (x0 + 0.03, y0 - 0.06, LE - 0.42), (x0 + 0.03, y0 - 0.06, 0.6)], (1.9,))
+    gutter(m, (x0 - 0.06, y0 - 0.12, LE - 0.16), (x1 + 0.06, y0 - 0.12, LE - 0.19), (0, -1, 0), mat='plastic'); pipe(m, [(x0 + 0.03, y0 - 0.17, LE - 0.18), (x0 + 0.03, y0 - 0.17, LE - 0.3), (x0 + 0.03, y0 - 0.06, LE - 0.42), (x0 + 0.03, y0 - 0.06, 0.6)], (1.9,))
     c, d, nn = V((9.05, 0.35, zt(0.35))), V((0, -1, -LS)).normalized(), V((0, -LS, 1)).normalized()  # its rooflight, lying in the slates
     for (u0, u1, v0, v1) in ((-0.36, 0.36, -0.5, -0.43), (-0.36, 0.36, 0.43, 0.5), (-0.36, -0.29, -0.43, 0.43), (0.29, 0.36, -0.43, 0.43)): m.slab([c + V((u, 0, 0)) + d * v + nn * 0.02 for u, v in ((u0, v0), (u0, v1), (u1, v1), (u1, v0))], nn * 0.07, 'flash', 0.004)
     m.slab([c + V((u, 0, 0)) + d * v + nn * 0.05 for u, v in ((-0.3, -0.44), (-0.3, 0.44), (0.3, 0.44), (0.3, -0.44))], nn * 0.012, 'pane', 0)
@@ -99,16 +100,17 @@ def slatehouse():
     # ---- what they are made of
     paint = lambda c, worn=0.35: lambda p: (lambda g: (g[0], g[1], 0.0, g[3]))(L.gloss(c, 0.3, 0.2, worn, under=(0.24, 0.2, 0.16), rough=0.4)(p))
     bed = L.lime((0.4, 0.37, 0.31)); stone = L.pointed(L.warm((0.27, 0.24, 0.2), (0.335, 0.28, 0.205), 0.25), bed, 0.26)  # browner than most of the island's, big and squared, thin pale joints (P370, P833)
-    def roof(p):  # slates with orange lichen here and there
-        g = slate(p); k = p.ramp(p.m('ADD', p.noise(5, 8, 0.75, (0.6, 1, 1)), p.m('MULTIPLY', p.noise(0.8, 3), 0.35)), 0.79, 0.84); return p.mix(p.m('MULTIPLY', k, 0.7), g[0], (0.42, 0.2, 0.035)), g[1], 0.0, g[3]
+    limepale = L.lime((0.46, 0.425, 0.355), 0.25); pale = L.pointed(L.warm((0.36, 0.335, 0.28), (0.5, 0.45, 0.36), 0.12), limepale, 0.4)
+    def roof(p):  # dark blue-grey slates, much of a colour (P370), with orange lichen here and there
+        g = list(slate(p)); g[0] = p.mix(0.5, p.mix(1.0, g[0], (0.5, 0.52, 0.56), 'MULTIPLY'), (0.066, 0.07, 0.078)); k = p.ramp(p.m('ADD', p.noise(5, 8, 0.75, (0.6, 1, 1)), p.m('MULTIPLY', p.noise(0.8, 3), 0.35)), 0.79, 0.84); return p.mix(p.m('MULTIPLY', k, 0.7), g[0], (0.42, 0.2, 0.035)), g[1], 0.0, g[3]
     def shaft(p): g = render(p); k = p.ramp(p.noise(7, 8, 0.74, shift=3), 0.45, 0.75); return p.mix(p.m('MULTIPLY', k, 0.6), g[0], (0.13, 0.14, 0.095)), g[1], 0.0, g[3]
     clay = lambda a, b: lambda p: (p.mix(p.m('MULTIPLY', p.ramp(p.noise(9, 8, 0.74), 0.55, 0.75), 0.6), p.mix(L.own(p), a, b), (0.2, 0.17, 0.12)), 0.9, 0.0, p.m('MULTIPLY', p.noise(60, 5), 0.0015))
     fabric = lambda c: lambda p: (p.mix(p.noise(6, 5), tuple(v * 0.75 for v in c), c), 0.95, 0.0, p.m('MULTIPLY', p.noise(200, 2), 0.0004))
-    return m.done({'slate': roof, 'hip': clay((0.3, 0.13, 0.065), (0.42, 0.2, 0.1)), 'clay': clay((0.36, 0.13, 0.07), (0.5, 0.2, 0.11)), 'brick': clay((0.2, 0.06, 0.04), (0.34, 0.11, 0.07)), 'granite': stone, 'mortar': bed, 'render': render, 'stackgrey': shaft, 'white': L.white, 'green': paint((0.1, 0.3, 0.17), 0.5), 'greendark': paint((0.012, 0.075, 0.035), 0.3), 'red': paint((0.17, 0.018, 0.012)),
+    return m.done({'slate': roof, 'hip': clay((0.3, 0.13, 0.065), (0.42, 0.2, 0.1)), 'clay': clay((0.36, 0.13, 0.07), (0.5, 0.2, 0.11)), 'brick': clay((0.2, 0.06, 0.04), (0.34, 0.11, 0.07)), 'granite': stone, 'pale': pale, 'limepale': limepale, 'plastic': paint((0.6, 0.61, 0.6), 0.1), 'mortar': bed, 'render': render, 'stackgrey': shaft, 'white': L.white, 'green': paint((0.17, 0.36, 0.22), 0.4), 'greendark': paint((0.012, 0.075, 0.035), 0.3), 'red': paint((0.17, 0.018, 0.012)),
                    'brown': paint((0.16, 0.045, 0.02)), 'room': lambda p: ((0.022, 0.021, 0.02), 0.9, 0.0, 0.0), 'pane': L.pane, 'dark': L.black, 'black': L.dullblack, 'lead': L.zinc, 'zincpale': L.galv, 'flash': L.dullblack, 'concrete': L.concrete, 'felt': L.felt, 'cloth': fabric((0.6, 0.58, 0.52)), 'drape': fabric((0.3, 0.2, 0.15))})
 
 if __name__ == '__main__':
     o = slatehouse(); os.makedirs('/tmp/close', exist_ok=True); json.dump([[[x, z, -y] for x, y, z in q] for q in CLEAR], open('/tmp/close/slatehouse_glass.json', 'w'))
     if 'look' in sys.argv:
-        for i, a in enumerate((((-7.5, 24, 2.6), (0.5, 10, 2.3), 40), ((20, -7, 5.4), (3, 0, 2.6), 38), ((15, -12, 4.3), (7, 1, 3.6), 36))): (str(i) in sys.argv or not any(q in sys.argv for q in '012')) and picture(o, f'/tmp/s/sh{i}.png', *a, 1100, 700)
+        for i, a in enumerate((((-7.5, 24, 2.6), (0.5, 10, 2.3), 40), ((20, -7, 5.4), (3, 0, 2.6), 38), ((12.54, -4.34, 3.82), (12.54 - 9.58, -4.34 + 2.05, 3.82 - 2.02), 36))): (str(i) in sys.argv or not any(q in sys.argv for q in '012')) and picture(o, f'/tmp/s/sh{i}.png', *a, 1100, 700)
     else: bake(o, int(os.environ.get('SIZE', 4096))); flatten(o, slatehouse)

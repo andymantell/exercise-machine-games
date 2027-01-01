@@ -85,8 +85,8 @@ function without(shape, hole) {
 function addQuay(m, q) {
   const n = q.ring.length, paint = (look, c) => (c ? { ...look, color: lin(c) } : look), wall = paint(WALL[q.walls], q.colour), deck = paint(DECK[q.walls], q.deck ?? q.colour), clear = q.clear ?? 0, tint = tidal(wall.color, 1, clear * 0.6), bands = BANDS.map((b, i) => (i ? b - clear * 0.6 : b)), iron = q.galvanised ? GALVANISED : IRON;
   const area = q.ring.reduce((s, p, i) => { const r = q.ring[(i + 1) % n]; return s + p[0] * r[1] - r[0] * p[1]; }, 0), way = Math.sign(area);
-  const flat = q.ring.flatMap(([x, z]) => [x, z]), top = tidal(deck.color, clear ? 0.35 : 0, clear), low = tidal(GROOVE.color, 0, clear + 1);
-  const P = (i) => { const [x, z, y] = q.ring[i]; return [x, y, z]; };
+  const inner = q.inner ?? [], flat = [...q.ring, ...inner].flatMap(([x, z]) => [x, z]), top = tidal(deck.color, clear ? 0.35 : 0, clear), low = tidal(GROOVE.color, 0, clear + 1);
+  const P = (i) => { const [x, z, y] = q.ring[i] ?? inner[i - n]; return [x, y, z]; };
   const along = q.ribs && ((x, z) => { const [x0, z0, x1, z1] = q.ribs.along, l = Math.hypot(x1 - x0, z1 - z0); return ((x - x0) * (x1 - x0) + (z - z0) * (z1 - z0)) / l; }), edge = q.irons && q.ring.slice(0, n / 2).map(([x, z, y]) => [along(x, z), y]);
   const topAt = (s) => { let i = 1; while (i < edge.length - 1 && edge[i][0] < s) i++; const [a, b] = [edge[i - 1], edge[i]]; return a[1] + ((b[1] - a[1]) * (s - a[0])) / (b[0] - a[0]); };
   const notches = (q.irons ?? []).map((s) => {
@@ -95,7 +95,7 @@ function addQuay(m, q) {
   });
   // A slip is flat from side to side, so its two edges are joined point by point; ears cut anyhow would crease it, by up to 9 cm on the Flying Boat slip.
   const across = (q.ribs || q.across) && Array.from({ length: n / 2 - 1 }, (_, i) => [i, i + 1, n - 2 - i, i, n - 2 - i, n - 1 - i]).flat();
-  for (let t = across ?? Earcut.triangulate(flat), i = 0; i < t.length; i += 3) {
+  for (let t = across ?? Earcut.triangulate(flat, inner.map((_, i) => n + i)), i = 0; i < t.length; i += 3) {
     const [a, b, c] = [P(t[i]), P(t[i + 1]), P(t[i + 2])], up = (b[2] - a[2]) * (c[0] - a[0]) - (b[0] - a[0]) * (c[2] - a[2]) > 0;
     const flatTop = up ? [a, b, c] : [a, c, b], look = { ...deck, color: top, uv: (p) => [p[0], p[2]] };
     if (!q.ribs) { m.poly(flatTop, look); continue; }
@@ -104,11 +104,12 @@ function addQuay(m, q) {
   }
   for (let i = 0; i < n; i++) {
     const a = P(i), b = P((i + 1) % n), L = Math.hypot(b[0] - a[0], b[2] - a[2]), dx = (b[0] - a[0]) / L, dz = (b[2] - a[2]) / L, ox = dz * way, oz = -dx * way; // outwards
+    const upright = q.upright?.includes(i); // its stones stand on end, as the old quay's do (P1161)
     const slope = (j) => (q.batter?.includes((j + n) % n) ? 0.3 : 0.03), lean = slope(i);
     const out = (j) => { const p = P((j + n) % n), r = P((j + 1) % n), l = Math.hypot(r[0] - p[0], r[2] - p[2]); return [((r[2] - p[2]) / l) * way, (-(r[0] - p[0]) / l) * way]; };
     const mitre = (j) => { const o = out(j), k = 1 + o[0] * ox + o[1] * oz; return slope(j) !== lean || k < 0.4 ? [ox, oz] : [(ox + o[0]) / k, (oz + o[1]) / k]; }, m0 = mitre(i - 1), m1 = mitre(i + 1); // faces that lean out as they go down still meet at a corner
     const at = (p, y) => { const k = (p[1] - y) * lean, t = ((p[0] - a[0]) * dx + (p[2] - a[2]) * dz) / L; return [p[0] + (m0[0] + (m1[0] - m0[0]) * t) * k, y, p[2] + (m0[1] + (m1[1] - m0[1]) * t) * k]; };
-    const face = (p0, p1, y0a, y1a, y0b, y1b, color = tint) => { const q4 = [at(p0, y0a), at(p1, y0b), at(p1, y1b), at(p0, y1a)]; m.poly(way > 0 ? q4.reverse() : q4, { ...wall, color, uv: (p) => [(p[0] - a[0]) * dx + (p[2] - a[2]) * dz, p[1]] }); };
+    const face = (p0, p1, y0a, y1a, y0b, y1b, color = tint) => { const q4 = [at(p0, y0a), at(p1, y0b), at(p1, y1b), at(p0, y1a)]; m.poly(way > 0 ? q4.reverse() : q4, { ...wall, color, uv: upright ? (p) => [p[1], (p[0] - a[0]) * dx + (p[2] - a[2]) * dz] : (p) => [(p[0] - a[0]) * dx + (p[2] - a[2]) * dz, p[1]] }); };
     const mine = notches.filter((k) => k.i === i);
     if (mine.length) { // under the skin: plain, but for the cutouts
       const us = [0, L, ...mine.flatMap(({ u }) => [u - NOTCH.half, u + NOTCH.half])].filter((u) => u >= 0 && u <= L).sort((p, r) => p - r), on = (u) => a.map((v, c) => v + ((b[c] - v) * u) / L);
@@ -147,10 +148,8 @@ function stMarysFittings(m, year) {
   const y = 4.1, ux = 0.6, uz = -0.8, at = (u, v) => [228.6 + ux * u - 0.8 * v, -904.2 + uz * u - 0.6 * v]; // u along the harbour face, v in from it
   const end = year < 2015 ? 74 : 98;
   for (let u = 6; u < end; u += 14) { const [x, z] = at(u, 1); m.lathe({ x, z, sides: 10, rings: [[0.26, y - 0.3], [0.22, y + 0.45], [0.32, y + 0.55], [0.3, y + 0.7]], ...WHITE }); }
-  for (let u = 14; u < end; u += 32) { const [x, z] = at(u, 8.5); m.bar([x, y - 0.5, z], [x, y + 7, z], 0.07, IRON, 6); m.bar([x, y + 7, z], [x + 0.9, y + 7.1, z + 0.5], 0.05, IRON, 4); }
-  if (year < 1980) return; // steel containers, from about when they came into use: a guess
-  const paint = [0x24508c, 0x2a5f9e, 0x24508c, 0x7d2f28, 0x8f9698].map(lin);
-  paint.forEach((color, i) => { const [x, z] = at(46 + i * 6.6, 9.2); m.box({ x, z, a: Math.atan2(uz, ux), l: 6.06, w: 2.44, y0: y - 0.3, y1: y + 2.5, layer: LAYER.sheet, color }); });
+  // lamps, where P1694 has them
+  for (const [u, v] of [[20, 3.6], [47, 2.8], [65, 2.5]]) { const [x, z] = at(u, v); m.bar([x, y - 0.5, z], [x, y + 7, z], 0.07, IRON, 6); m.bar([x, y + 7, z], [x + 0.9, y + 7.1, z + 0.5], 0.05, IRON, 4); }
 }
 
 // New Grimsby Quay as a photograph from its deck shows it (P162): iron bollards, mooring rings on plates in yellow paint, tyres hung down its side, buoys laid up.

@@ -152,9 +152,9 @@ function readDormer(m, { f, u, w, y0, h, kind }, b, top, cover) {
 // level 0 is for where a metre is under a pixel: no dormers or chimneys, and its windows by rule. 0.5 is 1 without what is too small to see from
 // 350 m or so: gardens are lumps of colour (garden.js). 1 has all we know, drawn
 // flat. 2 is for close to: windows and doors read off a photograph stand in from the wall.
-export function addBuilding(mesh, b, level = 1) {
+export function addBuilding(mesh, b, level = 1, year = 9999) {
   const made = level > 0 ? MADE[b.id] : null; // by hand from photographs: the whole of it, or { edit, add } to what follows
-  if (typeof made === 'function') { made(mesh, level, b, Maker); return; }
+  if (typeof made === 'function') { made(mesh, level, b, Maker, year); return; }
   if (made?.edit) b = made.edit(b);
   if (level === 0) b = { ...b, dormers: [], stacks: [], fronts: bandsOnly(b.fronts ?? []) };
   const { faces = '', fronts = [] } = b, read = [], dormers = fronts.some((v, i) => i % 6 === 5 && v >= 70) ? [] : b.dormers ?? [], wall = WALLS[b.wall], cover = COVERS[b.cover], pts = b.outline, n = pts.length, seed = Math.floor(hash(b.id) * 255);
@@ -244,6 +244,6 @@ export function addBuildings(cells, file, year) {
   for (const row of file.buildings) {
     if ((row[1] && year < row[1]) || (row[2] && year >= row[2])) continue;
     const b = unpack(row);
-    addBuilding(cells.at(...b.outline[0]), b);
+    addBuilding(cells.at(...b.outline[0]), b, 1, year);
   }
 }
