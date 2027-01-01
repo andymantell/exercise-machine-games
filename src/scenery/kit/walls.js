@@ -852,6 +852,20 @@ export function recessedFront(m, f, { u0, u1, from, to, o, back = 0.5, y0, top, 
   m.flat(f, [[from, o - back, top], [to, o - back, top], [to, o, top], [from, o, top]], [0, 0, -1], soffit);
 }
 
+// A long front some of whose stretches stand back behind the rest, as open porches or a loggia under the same eave (the white houses under the Garrison wall, P444, P447): plain walls, the cheeks, and a floor and a ceiling where it stands back.
+// runs: from left to right, { u1, back, look, holes }: where each ends, how far behind o it stands (0 if it doesn't), its own look if it has one, and its holes in u. u0, o: the front's left end and its face; y0, top: foot and head; floor: how high the porches' floors lie, the wall below them being flush with the front; under: holes in that lower wall; paving, soffit: looks of floor and ceiling.
+export function porchedFront(m, f, { u0, o, runs, y0, top, floor, look, under = [], paving = ROOF, soffit = LINE, seed = 1 }) {
+  let a = u0; runs.forEach(({ u1, back = 0, look: own = look, holes = [] }, i) => {
+    const wall = (p, lo, hi, w, list) => laidWall(m, f, { u0: a, u1, o: p, y0: lo, top: [[a, hi], [u1, hi]] }, { look: w, holes: list }, 1, seed + i), low = under.filter((h) => h.u0 >= a && h.u1 <= u1);
+    if (!back) wall(o, y0, top, own, [...holes, ...low]); else {
+      wall(o - back, floor, top, own, holes); wall(o, y0, floor, look, low);
+      for (const [u, way] of [[a, 1], [u1, -1]]) m.flat(f, [[u, o - back, floor], [u, o, floor], [u, o, top], [u, o - back, top]], [way, 0, 0], look);
+      m.flat(f, [[a, o - back, floor], [u1, o - back, floor], [u1, o, floor], [a, o, floor]], [0, 0, 1], paving); m.flat(f, [[a, o - back, top], [u1, o - back, top], [u1, o, top], [a, o, top]], [0, 0, -1], soffit);
+    }
+    a = u1;
+  });
+}
+
 const RED_FACINGS = [0x94605a, 0x9d6a62, 0x8a5650, 0xa3746b, 0x8f5d55].map((h) => of('concrete', h)), FACING_JOINT = of('concrete', 0xb9aea4);
 // A wall of plain facing brick, stretchers only, inside u0..u1, y0..y1 on the face `o` (the flat building under the big mast, P413): each brick to itself close to, one coloured face from further off. holes: as Maker.wall takes them; tones, joint: looks for the bricks and for what is between them; seed: a whole number.
 export function brickFace(m, f, { u0, u1, o = 0, y0, y1, holes = [], tones = RED_FACINGS, joint = FACING_JOINT, seed = 1 }) {
