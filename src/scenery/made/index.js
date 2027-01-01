@@ -1,13 +1,19 @@
 // Buildings made by hand from photographs, by OpenStreetMap id: (mesh, level) => adds it. They stand in for what buildings.json gives by rule, except far off.
 import { BAY_VIEW } from './bayview.js';
+import { ABBEY_FARM } from './abbeyfarm.js';
+import { ABBEY_ROW } from './abbeyrow.js';
 import { AGNES_HIGHER_TOWN } from './agneshighertown.js';
 import { GARRISON_GATE } from './garrisongate.js';
 import { GATEHOUSE_COTTAGE } from './gatehousecottage.js';
 import { GARRISON_HOUSES } from './garrisonhouses.js';
 import { POLREATH } from './polreath.js';
 import { PARADE } from './parade.js';
+import { ALDERSYDE } from './aldersyde.js';
+import { STRAND_ROW } from './strandrow.js';
 import { RIVIERA_HOUSE } from './riviera.js';
 import { SHEARWATER } from './shearwater.js';
+import { MINCARLO } from './mincarlo.js';
+import { CARN_THOMAS } from './carnthomas.js';
 import { HELL_BAY } from './hellbay.js';
 import { FRAGGLE_ROCK } from './fragglerock.js';
 import { SOLEIL_DOR } from './soleildor.js';
@@ -63,6 +69,9 @@ import { RED_ROOFS } from './redroofs.js';
 import { SEA_GARDEN } from './seagarden.js';
 import { SEA_GARDEN_SLATE } from './seagardenslate.js';
 import { LIFEBOAT_STATION } from './lifeboatstation.js';
+import { AGNES_LIGHT } from './agneslight.js'; // w347556590 has no row either: landmarks.js draws it
+import { KEEPERS_HOUSE } from './keepershouse.js';
+import { LIGHT_GATE } from './lightgate.js';
 import { ST_AGNES_CHURCH } from './stagneschurch.js'; // w234155614 has no row in buildings.json: landmarks.js draws it
 import { DAYMARK } from './daymark.js'; // w391275278, the same
 import { PAR_BEACH } from './parbeach.js';
@@ -129,6 +138,9 @@ export const MADE = {
   ...SEA_GARDEN,
   ...SEA_GARDEN_SLATE,
   ...ST_AGNES_CHURCH,
+  ...AGNES_LIGHT,
+  ...KEEPERS_HOUSE,
+  ...LIGHT_GATE,
   ...DAYMARK,
   ...LIFEBOAT_STATION,
   ...AGNES_HIGHER_TOWN,
@@ -140,4 +152,10 @@ export const MADE = {
   ...RIVIERA_HOUSE,
   ...SHEARWATER,
   ...BAY_VIEW,
+  ...MINCARLO,
+  ...CARN_THOMAS,
+  ...STRAND_ROW,
+  ...ALDERSYDE,
+  ...ABBEY_FARM,
+  ...ABBEY_ROW,
 };

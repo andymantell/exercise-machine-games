@@ -33,5 +33,6 @@ Take a place's file away and build: its trees are back. All keys may be left out
 - `garden`: kind, place, size, turn, metres off the ground (0 if left out; on a floor of `feet`, off that). Draw it with `plant(m.mesh, OWN.gardens.maiden, m.level)`.
 - Ground heights are filled in by the tool, from the game's own heights.
 
-**Merging main:** commit, then `node tools/scenery/merge.mjs`. It builds again what two places changed at once, and takes in what main changed in the public files themselves. A building's line in `src/scenery/made/index.js` goes on a line of its own; git keeps both sides'.
+**Finished?** Commit, test once, then `node tools/scenery/land.mjs "Title" BODY.md` merges main in, pushes, opens the pull request and merges it, and goes round again if another branch got there first.
+**Merging main** by itself: commit, then `node tools/scenery/merge.mjs`. It builds again what two places changed at once, and takes in what main changed in the public files themselves. A building's line in `src/scenery/made/index.js` goes on a line of its own; git keeps both sides'.
 **After making the land's own files again** (plants.py, paths.py, cover.py): put what they write into `tools/scenery/base/`, not `public/scenery/`, and run `own.mjs`.
