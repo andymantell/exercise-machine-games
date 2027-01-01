@@ -5,12 +5,11 @@
 // u runs along the front from left to right as seen from the street, o out from it to the street; heights are above mean sea level.
 import { plant } from '../garden.js';
 import { PAINTS, block, chance, faced } from '../kit.js';
-import { LAYER } from '../textures.js';
 import { Frame, lin } from '../parts.js';
-import { lettering } from './lettering.js';
+import { gloss, of } from '../kit/basics.js';
+import { lettering } from '../kit/lettering.js';
 
 const F = new Frame(639.6, -684.0, 0.97466, -0.22369), OUT = -0.2256; // OUT: the way +u points, for things that turn
-const of = (layer, hex) => ({ layer: LAYER[layer], color: lin(hex) }), gloss = (hex) => ({ ...PAINTS.white, color: lin(hex) });
 const YELLOW = of('render', 0xf0e2b0), CREAM = of('render', 0xeae1d0), PLINTH = of('render', 0x26262a), UPVC = gloss(0xf4f4f3), BOARD = of('render', 0xece6d6), BLUE = gloss(0x50708f), STEEL = gloss(0xb4b8bb), BLACK = gloss(0x2a2624), SLATES = of('slate', 0x4c4a48), SILL = gloss(0x393b3e), CEMENT = of('render', 0xb3a68c), FELT = of('concrete', 0x9a9b9b), CLAD = of('boards', 0xb4b3ae), FLAG = of('concrete', 0xb9a26d), GATE = gloss(0x3b3d42), PALE = of('concrete', 0xa9a294), BARK = of('boards', 0x81725f), POST = gloss(0xefeeea);
 const FOOT = 7.6, W = 0.01, R = 5.67, VERGE = 6.06, FALL = 0.85, EDGE = -1.95, TOP = 14.54, HEAD = TOP - FALL * (W - EDGE), BACK = -8.24, FLOOR = 9.07, FLAT = 14.42;
 const slope = (o) => TOP + 0.05 - FALL * (o - EDGE);

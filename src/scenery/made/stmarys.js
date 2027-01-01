@@ -6,8 +6,8 @@ import { PAINTS, block, chance, gutter, ridge, tub } from '../kit.js';
 import { house } from '../kit-house.js';
 import { LAYER } from '../textures.js';
 import { Frame, LOOK, lin } from '../parts.js';
+import { built as by, mix } from '../kit/basics.js';
 
-const by = (build) => (mesh, level, b, Maker) => build(new Maker(mesh, level));
 // The front wall's line, from its left end to its right as seen from outside, and a house standing behind it.
 const front = (p, q) => { const f = new Frame(p[0], p[1], q[0] - p[0], q[1] - p[1]); return { f, stand: (u, l, w, more) => { const [x, , z] = f.at(u + l / 2, -w / 2, 0); return { at: [x, z], along: f.t, l, w, ...more }; } }; };
 
@@ -99,7 +99,7 @@ function sylina(m) {
 // Pednbean (P1533 from its front garden, one camera solved with the house and the survey together: every line within 2 pixels or so): a white rendered house under blue-grey slates,
 // two rooms' windows, an open porch with solid sides and a boarded gable, and a stack just over it whose rust has run down the slates. The palm hides everything right of the porch,
 // so the window there is judged; the back, its wide dormer, the flat roof behind and the flat-roofed wing to the north are the survey's, their openings judged. u runs north along the front.
-const P = new Frame(1257.7, -2341.8, -0.0938, -0.9956), mix = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t));
+const P = new Frame(1257.7, -2341.8, -0.0938, -0.9956);
 const CHALK = { layer: LAYER.render, color: lin(0xf3f3f1) }, STEEL = { layer: LAYER.slate, color: lin(0x777b84) }, TILE = { layer: LAYER.concrete, color: lin(0x3a3b3f) }, FELT = { layer: LAYER.concrete, color: lin(0x77787a) }, SAGE = { ...PAINTS.sage, color: lin(0x6f8780) }, OXBLOOD = { layer: LAYER.boards, color: lin(0x44261f) }, FLAG = [0xb9ab9a, 0xc4b5a2, 0xaea294].map((c) => ({ layer: LAYER.concrete, color: lin(c) })), GLAZE = { green: { ...PAINTS.white, color: lin(0x1f5444) }, blue: { ...PAINTS.white, color: lin(0x23357c) }, night: { ...PAINTS.white, color: lin(0x1b2436) }, clay: { ...PAINTS.white, color: lin(0x5a3a30) } };
 function pednbean(m) {
   const f = P, L = 11.1, base = 41.7, ground = 41.52, foot = 41.0, wall = -0.05, eave = 44.47, top = 47.26, mid = -4.1, half = mid * -1 + wall, fall = (top - eave) / half, fine = m.level > 1, y = (h) => h - base;

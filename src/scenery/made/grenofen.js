@@ -5,13 +5,13 @@
 // Not in the photographs, so judged: the south wall behind the glass room, all rooms, the garden room's far sides, what bushes hide at the foot of the back, where each plant and flag lies.
 // u runs along the front from its north end (left, as seen from the garden) to the south, o out to the garden; heights are above mean sea level.
 import { clippedHedge, plant } from '../garden.js';
-import { PAINTS, ashlar, block, chance, cobble, faced, glazing, pipe } from '../kit.js';
+import { ashlar, block, chance, cobble, faced, glazing, pipe } from '../kit.js';
 import { Frame, lin } from '../parts.js';
 import { LAYER } from '../textures.js';
-import { lettering } from './lettering.js';
+import { gloss, of } from '../kit/basics.js';
+import { lettering } from '../kit/lettering.js';
 
 const F = new Frame(912.75, -1016.6, -0.55, 13), W = 13.03, BACK = -10.48, LOW = 9.3, LEDGE = 12.55, EAVE = 15.5, FLOOR = 10.3;
-const of = (layer, hex) => ({ layer: LAYER[layer], color: lin(hex) }), gloss = (hex, as = 'white', rough) => ({ ...PAINTS[as], color: lin(hex), ...(rough && { door: rough }) });
 const WHITE = of('render', 0xf0f1f1), SHADE = of('render', 0xd5dbd8), UPVC = gloss(0xf4f5f4), FELT = of('concrete', 0x5a5b5c), EDGE = gloss(0x3f3c3a, 'black', 140), SLATE = of('slate', 0x5d5f63), DARK = of('render', 0x23272a), PANES = gloss(0xb4c5cb, 'white', 40), BOARDS = of('render', 0x7d746a), POST = of('render', 0x5e564e), RED = of('concrete', 0x8c4531), CEMENT = of('concrete', 0xb5afa3), BROWN = of('boards', 0x47302b);
 const GRANITES = [0x8f8576, 0xa1927d, 0x7f776b, 0xad9d86, 0x93806b, 0xa88f74, 0x757069].map(lin), RUBBLE = of('rubble', 0x93887a), JOINT = of('concrete', 0x544d43), GREY = of('concrete', 0x99948a), FLAGS = [0x7d827c, 0x8a8c84, 0x72776f, 0x959386, 0x8f8a7a, 0x937461, 0x856253, 0xa38c70, 0x775548].map((c) => of('concrete', c)), GROUT = of('concrete', 0xb3a897);
 const UPS = [[0.12, EAVE + 0.1], [-4.2, 16.02], [-6.27, 16.83], [-7.79, 15.48], [BACK - 0.14, 12.96]], roofAt = (o) => { for (let i = 1; i < UPS.length; i++) if (o >= UPS[i][0]) { const [a, p] = UPS[i - 1], [b, q] = UPS[i]; return p + ((q - p) * (o - a)) / (b - a); } return UPS.at(-1)[1]; }, TILES = of('concrete', 0xa35c3e);

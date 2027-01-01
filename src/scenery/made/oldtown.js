@@ -4,8 +4,8 @@ import { plant } from '../garden.js';
 import { PAINTS, block, chance, faced } from '../kit.js';
 import { LAYER } from '../textures.js';
 import { Frame, lin } from '../parts.js';
+import { built as by, gloss as paint, of } from '../kit/basics.js';
 
-const paint = (hex) => ({ ...PAINTS.white, color: lin(hex) }), of = (layer, hex) => ({ layer: LAYER[layer], color: lin(hex) });
 const UPVC = paint(0xf2f3f3), CREAM = of('render', 0xf6e9d6), POST = of('render', 0xfbf0df), SHADE = of('render', 0xa3957f), HUNG = of('slate', 0x5a5651), SLATES = of('slate', 0x57534e), LEAD = of('render', 0xa9a9a6), FELT = of('concrete', 0x4b4d50), BOARDING = of('boards', 0xf1f1ee), GREY = paint(0x7d8790);
 const GLASS = { layer: LAYER.render, color: lin(0xffffff), open: 7 };
 
@@ -135,5 +135,4 @@ function gilstone(m) {
   m.box(f, 14.5, 14.95, -5.0, 4.6, 3.0, 4.78, of('rubble', 0xa08a70), { back: true });
 }
 
-const by = (build) => (mesh, level, b, Maker) => build(new Maker(mesh, level));
 export const OLD_TOWN = { 233134936: by((m) => { gilstone(m); if (m.level > 0 && gardens.gilstone) plant(m.mesh, m.level > 1 ? gardens.gilstone : gardens.gilstone.filter(([, , , , size]) => size > 1), m.level); }) };

@@ -4,14 +4,13 @@
 // Judged: the back wall and the north end, which no photograph shows; how deep the terrace is; what a palm and a bush hide of two windows. The carved name board is there without its letters: they can't be read.
 // u runs along the front from its south corner, o out to the sea; heights are above mean sea level.
 import { plant } from '../garden.js';
-import { PAINTS, block, chance, gutter } from '../kit.js';
+import { block, chance, gutter } from '../kit.js';
 import { Maker, lin } from '../parts.js';
-import { LAYER } from '../textures.js';
 import OWN from './own.gen.js';
 import { M } from './soleilbeach.js';
+import { gloss, of } from '../kit/basics.js';
 
 const L = 16.9, B = -7.74, MID = -3.87, RIDGE = 15.82, FALL = 0.585, SOFFIT = 13.3, FLOOR = 11.1, FOOT = 9.7, LEFT = -0.29, RIGHT = L + 0.33, OUT = 0.38, top = (o) => RIDGE - Math.abs(o - MID) * FALL;
-const of = (layer, hex) => ({ layer: LAYER[layer], color: lin(hex) }), gloss = (hex, as = 'white', rough) => ({ ...PAINTS[as], color: lin(hex), ...(rough && { door: rough }) });
 const WHITE = of('render', 0xfdfcfa), TILE = of('concrete', 0x625f64), BROWN = gloss(0x2d211e, 'black', 120), EDGE = of('concrete', 0x262226), SAGE = gloss(0x76857b, 'grey', 160), PAVE = of('concrete', 0x9d978c), CLAY = of('concrete', 0xb4694c), UPVC = gloss(0xe4e4e0), BARK = of('concrete', 0x8a7c6a), OLD = of('concrete', 0x6a5d4f);
 const pane = (u0, u1, y0, y1, split, more) => ({ u0, u1, y0, y1, style: { split: split.map((s) => (s - u0) / (u1 - u0)) }, make: 'casement', paint: BROWN, frame: 0.075, deep: 0.09, ajar: false, sill: false, seed: 12, ...more });
 const DOORS = pane(1.82, 4.18, FLOOR + 0.02, 13.28, [2.97], { frame: 0.1 }), NOOK = { u0: 6.08, u1: 7.42, y0: FLOOR, y1: 13.28, style: null, deep: 1.0, sill: false };

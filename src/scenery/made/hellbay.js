@@ -3,19 +3,18 @@
 // gives every roof. M is the front: u from its north corner to the right, o out over the lawn. Heights are metres over mean sea. The wood of the balconies is grey as in P1462, not red as it was in 2013.
 // Judged, for no photograph shows them near to: the wings round the pool side and the court (their windows and doors), the windows of the front's back beyond the few P1461 and P1463 show,
 // the south-west side of the low bedroom wing, the backs of the two houses, and where the hedge hides the ground floor of the blue house.
-import { PAINTS, block, boulder, chance, pipe, shiplap } from '../kit.js';
+import { block, boulder, chance, pipe, shiplap } from '../kit.js';
 import { house as cottage } from '../kit-house.js';
-import { Frame, Maker, lin } from '../parts.js';
-import { LAYER } from '../textures.js';
+import { Frame, lin } from '../parts.js';
 import { clippedHedge, plant } from '../garden.js';
-import { lettering } from './lettering.js';
 import own from './own.gen.js';
+import { built as by, gloss, mix, of } from '../kit/basics.js';
+import { lettering } from '../kit/lettering.js';
 
-const of = (layer, hex) => ({ layer: LAYER[layer], color: lin(hex) }), gloss = (hex, like = 'white') => ({ ...PAINTS[like], color: lin(hex) });
 export const M = new Frame(-2493.767, -4793.533, 0.82397, 0.56664);
 const WHITE = gloss(0xefece2), BLUE = gloss(0x6fa7c4), TRIM = gloss(0x7ba2b7), CREAM = gloss(0xf1efe6), LIME = of('render', 0xecebe5), SHADE = of('render', 0xe4e2d9), BUFF = of('render', 0xb3a38a), OAT = of('render', 0xd6cbb6), CAP = of('concrete', 0x8b8273), BLACK = gloss(0x232527, 'black'), DARK = of('render', 0x1c1f22);
 const SLATE = of('slate', 0x53565e), NEWER = of('slate', 0x4c4f58), GOLD = of('concrete', 0x957f50), POT = gloss(0xa8553a), FELT = of('concrete', 0x8f9aa2), LEAD = of('concrete', 0x7f848a), OAK = of('concrete', 0x6f6354), STEEL = gloss(0x9a9c9c, 'grey'), KERB = of('concrete', 0x9a8c78), PALE = of('concrete', 0xcfc6b4);
-const mix = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t)), rust = [0xb4743a, 0xa8794a, 0x9a6a3c].map(lin), lump = (x, z, k) => Math.sin(x * k + Math.sin(z * k * 0.7) * 1.7) * Math.cos(z * k * 0.9 + Math.sin(x * k * 0.6) * 1.3);
+const rust = [0xb4743a, 0xa8794a, 0x9a6a3c].map(lin), lump = (x, z, k) => Math.sin(x * k + Math.sin(z * k * 0.7) * 1.7) * Math.cos(z * k * 0.9 + Math.sin(x * k * 0.6) * 1.3);
 // slates that the lichen has turned orange on the side away from the sea (P1461): how much of them it takes
 const lichened = (much, base = SLATE) => ({ ...base, stain: (p) => { const t = Math.max(0, Math.min(0.85, much + 0.3 * lump(p[0], p[2], 0.55) + 0.2 * lump(p[0] + 9, p[2], 1.7))); return mix(base.color, rust[Math.floor(3 * chance(p[0] * 3.1 + p[2] * 1.7))], t); } });
 
@@ -228,5 +227,4 @@ function gablets(m) {
       for (const s of [-1, 1]) { const e = c + s * (h + 0.12), v = foot - 0.14; k.flat(g, [[c, a + 0.12, top + 0.1], [c, a - into, top + 0.1], [e, a - 0.1, v + 0.1], [e, a + 0.12, v + 0.1]], [s * 1.2, 0, 1], SLATE); k.flat(g, [[c, a + 0.12, top + 0.1], [e, a + 0.12, v + 0.1], [e, a + 0.12, v - 0.06], [c, a + 0.12, top - 0.06]], [0, 1, 0], CREAM); } } } });
 }
 
-const by = (build) => (mesh, level) => build(new Maker(mesh, level));
 export const HELL_BAY = { 232374294: by((m) => { front(m); wings(m); garden(m); }), 232374342: by(buff), 232374341: by(gablets) };

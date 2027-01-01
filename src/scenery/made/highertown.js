@@ -6,9 +6,9 @@ import { LAYER } from '../textures.js';
 import gardens from './gardens.gen.js';
 import { plant } from '../garden.js';
 import { Frame, LOOK, WALLS, lin } from '../parts.js';
+import { built as by, mix } from '../kit/basics.js';
 
-const by = (build) => (mesh, level, b, Maker) => build(new Maker(mesh, level));
-const near = (p, q, r) => Math.max(0, 1 - Math.hypot(p[0] - q[0], p[2] - q[1]) / r), mix = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t));
+const near = (p, q, r) => Math.max(0, 1 - Math.hypot(p[0] - q[0], p[2] - q[1]) / r);
 
 // The front wall's line, from its left end to its right as seen from outside, and a house standing behind it.
 const front = (p, q) => { const f = new Frame(p[0], p[1], q[0] - p[0], q[1] - p[1]); return { f, stand: (u, l, w, more) => { const [x, , z] = f.at(u + l / 2, -w / 2, 0); return { at: [x, z], along: f.t, l, w, ...more }; } }; };
