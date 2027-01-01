@@ -2,6 +2,9 @@
 import { AGNES_NEW_HOUSES } from './agnesnewhouses.js';
 import { AGNES_STORES } from './agnesstores.js';
 import { OLD_TOWN_STREET } from './oldtownstreet.js';
+import { SCHOOL_HOUSE } from './schoolhouse.js';
+import { GREENSIDE_HOUSE } from './greenside.js';
+import { BEACH_COTTAGE } from './beachcottage.js';
 import { BAY_VIEW } from './bayview.js';
 import { ABBEY_FARM } from './abbeyfarm.js';
 import { ABBEY_ROW } from './abbeyrow.js';
@@ -226,6 +229,9 @@ export const MADE = {
   ...RIVIERA_HOUSE,
   ...SHEARWATER,
   ...OLD_TOWN_STREET,
+  ...SCHOOL_HOUSE,
+  ...GREENSIDE_HOUSE,
+  ...BEACH_COTTAGE,
   ...THE_BANK,
   ...BAY_VIEW,
   ...MINCARLO,

@@ -14,8 +14,8 @@ const BIG = new Set(['bush', 'roundbush', 'leafy', 'silverbush', 'laurel', 'mirr
 // The same, where a garden is thick: from further off only its big shrubs and palms, every other one.
 export const growBig = (m, name) => { const rows = own.gardens[name] ?? [], big = rows.filter((r) => BIG.has(r[0]) && r[4] > 1.5); plant(m.mesh, m.level > 1 ? rows : m.level < 1 ? big.filter((r) => !['cabbage', 'mophead'].includes(r[0])) : big.filter((r, i) => (r[0] === 'cabbage' ? r[4] > 4 : i % 2 === 0)), m.level); };
 
-// The same, for gardens of low cushions: from further off only the tall shrubs and palms.
-export const growTall = (m, name) => { const rows = own.gardens[name] ?? [], tall = rows.filter((r) => ['roundbush', 'olearia', 'cabbage', 'pelargonium', 'daisybush', 'redfuchsia', 'flax'].includes(r[0]) && r[4] > 1.2); plant(m.mesh, m.level > 1 ? rows : tall, m.level); };
+// The same, for gardens of low cushions: from further off only the tall shrubs and palms. thin: leaves out every other small one from the middle distance on.
+export const growTall = (m, name, thin = false) => { const rows = own.gardens[name] ?? [], tall = rows.filter((r) => ['roundbush', 'olearia', 'cabbage', 'pelargonium', 'daisybush', 'redfuchsia', 'flax'].includes(r[0]) && r[4] > 1.2); plant(m.mesh, m.level > 2 ? rows : m.level > 1 ? (thin ? rows.filter((r, i) => r[4] > 1.2 || i % 2) : rows) : tall, m.level); };
 
 // Plants given in a frame, on ground that is the model's own: [kind, u, o, y, size, turn].
 export const set = (m, f, rows) => plant(m.mesh, rows.map(([kind, u, o, y, size, turn = 0]) => { const [x, , z] = f.at(u, o, 0); return [kind, x, z, y, size, turn + Math.atan2(f.n[1], f.n[0])]; }), m.level, true);
@@ -44,4 +44,11 @@ export function mat(m, f, [u0, u1], from, to, land, { lip = () => 0, rough = 1, 
     const q = (v) => chance(i * 1.37 + v * 19.1 + u0), u = u0 + 0.1 + (u1 - u0 - 0.2) * q(1), a = from(u), b = to(u), o = a + 0.1 + (b - a - 0.15) * q(2), y = land(u, o) + lump(u, o) + 0.03, t = q(3) * 6.283, high = q(4) > 1 - tall, w = (high ? 0.035 : 0.11) * leaf, h = high ? long * (tall > 0.2 ? 0.6 + 0.6 * q(8) : 1) : (0.16 + 0.1 * q(5)) * leaf, [x, , z] = f.at(u, o, 0), c = Math.cos(t), s = Math.sin(t), g = 0.75 + 0.45 * q(6);
     m.mesh.blade([[x - c * w, y - 0.04, z - s * w], [x + c * w, y - 0.04, z + s * w], [x - s * h * 0.7, y + h, z + c * h * 0.7]], [-s * 0.35, 1, c * 0.35], high ? grass[i % grass.length] : GREENS[Math.floor(q(7) * GREENS.length)], [g * 0.65, g * 0.65, g * 1.2]);
   }
+}
+
+const PALM_BARK = of('boards', 0x8a7f6f);
+// A cabbage palm (from afar with thicker stems, or they would not be drawn) as its photograph has it: trunks from the fork to each head, [u, o, height over the sea, how wide across]. thick: half the trunk's width.
+export function cabbagePalm(m, f, u, o, y, fork, heads, thick = 0.16) {
+  const bent = (q, t) => [0, 1, 2].map((j) => q[j] * 0.45 + t[j] * 0.55 + (j === 1 ? -0.15 : 0)); if (m.level < 1) { const q = f.at(u, o, fork); m.mesh.bar(f.at(u, o, y), q, 0.17, PALM_BARK, 3); for (const h of heads) { const t = f.at(h[0], h[1], h[2]), k = bent(q, t); m.mesh.bar(q, k, 0.16, PALM_BARK, 3); m.mesh.bar(k, t, 0.16, PALM_BARK, 3); } return; } const B = of('rubble', 0x8d7f6d), far = m.level < 2, q = f.at(u, o, fork); m.mesh.bar(f.at(u, o, y - 0.3), q, far ? 0.16 : thick, B, far ? 4 : 9);
+  (far ? heads.slice(0, 4) : heads).forEach(([a, b, h, s], i) => { const t = f.at(a, b, h), k = bent(q, t); m.mesh.bar(q, k, far ? 0.095 : thick * 0.6, B, far ? 3 : 7); m.mesh.bar(k, t, far ? 0.075 : thick * 0.47, B, far ? 3 : 7); plant(m.mesh, [['crown', t[0], t[2], t[1], s, i * 1.7]], m.level, true); });
 }

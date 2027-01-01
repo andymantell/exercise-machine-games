@@ -20,6 +20,9 @@ from shapely.ops import unary_union
 
 # name: text, package, weight, stretch across, extra space between letters, extra between words (shares of a capital), what is added to every stroke
 SIGNS = {
+    "school house": ("SCHOOL HOUSE", "tinos", 700, 0.95, 0.06, 0.05, 0),  # white on a slate over the gate (P1296)
+    "greenside": ("GREENSIDE", "tinos", 700, 0.95, 0.06, 0, 0),  # by the door (P1294)
+    "beach cottage": ("BEACH COTTAGE", "tinos", 700, 0.95, 0.06, 0.05, 0),  # on the gable (P1221, P1323)
     "carnwethers": ("Carnwethers", "gelasio", 400, 1.0, 0.05, 0, 0.01),  # a slate by the front door, two lines (P1509)
     "carnwethers house": ("House", "gelasio", 400, 1.0, 0.05, 0, 0.01),
     "the seven": ("THE SEVEN", "tinos", 400, 0.82, 0.03, 0.02, 0.012),  # the Seven Stones, a narrow painted roman (P583, P1003)

@@ -91,3 +91,32 @@ export function netChair(m, f, u, o, y, turn) {
   for (const a of [-0.26, 0.26]) { bar([a, 0.24, 0.42], [a, -0.22, 0.38]); bar([a, -0.22, 0.38], [a, -0.42, 0.95]); bar([a, 0.24, 0.42], [a, 0.28, 0]); bar([a, -0.18, 0.4], [a, -0.34, 0]); bar([a, 0.26, 0.62], [a, -0.31, 0.64], 0.016); bar([a, 0.24, 0.42], [a, 0.26, 0.62]); } bar([-0.26, -0.42, 0.95], [0.26, -0.42, 0.95]); bar([-0.26, 0.24, 0.42], [0.26, 0.24, 0.42]);
   for (const s2 of [1, -1]) { m.flat(g, [[-0.25, 0.24, y + 0.425], [0.25, 0.24, y + 0.425], [0.25, -0.22, y + 0.385], [-0.25, -0.22, y + 0.385]], [0, 0, s2], NET); m.flat(g, [[-0.25, -0.22, y + 0.385], [0.25, -0.22, y + 0.385], [0.25, -0.415, y + 0.94], [-0.25, -0.415, y + 0.94]], [0, s2, 0.3 * s2], NET); }
 }
+
+// An oval table of teak gone grey on crossed legs, its middle at u, o: l long along u turned by `turn`, w wide.
+export function ovalTable(m, f, u, o, l, w, y, turn = 0) {
+  const [x, , z] = f.at(u, o, 0), c = Math.cos(turn), s = Math.sin(turn), g = new Frame(x, z, f.t[0] * c - f.n[0] * s, f.t[1] * c - f.n[1] * s), near = m.level > 2, n = near ? 24 : 10, rim = (h) => Array.from({ length: n }, (_, i) => [(l / 2) * Math.cos((i / n) * 6.2832), (w / 2) * Math.sin((i / n) * 6.2832), h]);
+  const A = rim(y + 0.735), B = rim(y + 0.7), W = timber(g, 0xa89c8b, 'u', u); m.flat(g, A, [0, 0, 1], W); m.flat(g, B, [0, 0, -1], W); for (let i = 0; i < n; i++) { const j = (i + 1) % n; m.flat(g, [B[i], B[j], A[j], A[i]], [Math.cos(((i + 0.5) / n) * 6.2832), Math.sin(((i + 0.5) / n) * 6.2832), 0], W); }
+  if (near) { const GAP = of('boards', 0x6c6254), k = Math.round(w / 0.09); for (let i = 1; i < k; i++) { const p = -w / 2 + (w * i) / k, e = (l / 2) * Math.sqrt(Math.max(0, 1 - (2 * p / w) ** 2)) - 0.07; if (e > 0.1) m.flat(g, [[-e, p - 0.004, y + 0.7365], [e, p - 0.004, y + 0.7365], [e, p + 0.004, y + 0.7365], [-e, p + 0.004, y + 0.7365]], [0, 0, 1], GAP); } }
+  for (const a of [-1, 1]) for (const b of [-1, 1]) m.mesh.bar(g.at(a * l * 0.3, b * w * 0.3, y), g.at(a * l * 0.24, -b * w * 0.3, y + 0.7), 0.03, W, 4); m.box(g, -l * 0.27, l * 0.27, -0.035, 0.035, y + 0.32, y + 0.38, W, { back: true, under: true });
+}
+
+// A clothes airer that turns on its post, open, its lines strung round four arms.
+export function rotaryAirer(m, f, u, o, y, top, r = 1.25) { const near = m.level > 2, T = of('render', 0x8f9598), A = f.at(u, o, y); m.mesh.bar(A, [A[0], top, A[2]], 0.025, T, 6); for (let i = 0; i < 4; i++) { const a = 0.4 + (i * Math.PI) / 2, e = [A[0] + r * Math.cos(a), top + 0.35, A[2] + r * Math.sin(a)], a2 = a + Math.PI / 2; m.mesh.bar([A[0], top - 0.35, A[2]], e, 0.013, T, 4); for (const k of near ? [0.4, 0.52, 0.64, 0.76, 0.88, 0.99] : [0.98]) m.mesh.bar([A[0] + (e[0] - A[0]) * k, top - 0.35 + 0.7 * k, A[2] + (e[2] - A[2]) * k], [A[0] + r * k * Math.cos(a2), top - 0.35 + 0.7 * k, A[2] + r * k * Math.sin(a2)], 0.004, T, 3); } }
+
+const SHROUD = of('render', 0x2b2b36);
+// A barbecue under its fitted cover of dark cloth, wider at its head than at its foot, its corners hanging. Its middle at u, o; w, d: how wide and deep it is.
+export function coveredGrill(m, f, u, o, y, { w = 1.1, d = 0.6, high = 0.98, look = SHROUD } = {}) {
+  const ring = (k, h) => [[-k * w, -k * d], [0, -k * d * 1.1], [k * w, -k * d], [k * w * 1.06, 0], [k * w, k * d], [0, k * d * 1.12], [-k * w, k * d], [-k * w * 1.06, 0]].map(([a, b]) => [u + a, o + b, y + h]), R = [ring(0.36, 0.03), ring(0.4, 0.45), ring(0.5, high * 0.82), ring(0.44, high)];
+  for (let j = 1; j < R.length; j++) for (let i = 0; i < 8; i++) { const q = (i + 1) % 8, a = R[j - 1][i], b = R[j - 1][q], out = [(a[0] + b[0]) / 2 - u, (a[1] + b[1]) / 2 - o, j > 2 ? 0.5 : -0.1]; m.flat(f, [a, b, R[j][q], R[j][i]], out, { ...look, color: look.color.map((v) => v * (0.85 + 0.3 * ((i * 5 + j * 3) % 7) / 7)) }); } m.flat(f, R[3], [0, 0, 1], look);
+}
+
+// A low chest of grey boards with a slatted lid that falls a little to the front.
+export function slattedChest(m, f, u0, u1, o0, o1, y, high = 0.5) {
+  const W = (way, s) => timber(f, 0x9d968b, way, s); m.box(f, u0 + 0.03, u1 - 0.03, o0 + 0.03, o1 - 0.03, y - 0.1, y + high - 0.04, W('u', 1), { back: true }); const n = m.level > 2 ? Math.round((o1 - o0) / 0.13) : 1, d = (o1 - o0) / n; for (let i = 0; i < n; i++) m.box(f, u0, u1, o0 + i * d + 0.008, o0 + (i + 1) * d - 0.008, y + high - 0.04, y + high, W('u', i * 2.7), { back: true, under: true });
+}
+
+const ORANGE = [0xb9772f, 0xc28338, 0xab6c2a];
+// An armchair of oiled hardwood slats, still orange: deep seat, upright slats in its back and under its arms.
+export function slatArmchair(m, f, u, o, y, turn, tones = ORANGE) {
+  const [x, , z] = f.at(u, o, 0), c = Math.cos(turn), s = Math.sin(turn), g = new Frame(x, z, f.t[0] * c - f.n[0] * s, f.t[1] * c - f.n[1] * s), B = (i, ...a) => m.box(g, ...a, timber(g, tones[i % 3], 'y', i), { back: true, under: true }); B(0, -0.3, 0.3, -0.28, 0.3, y + 0.36, y + 0.42); for (const p of [-0.36, 0.3]) { B(1, p, p + 0.06, -0.3, 0.34, y + 0.6, y + 0.64); for (let i = 0; i < 5; i++) B(i, p + 0.01, p + 0.05, -0.27 + i * 0.13, -0.18 + i * 0.13, y, y + 0.6); } for (let i = 0; i < 6; i++) B(i + 2, -0.29 + i * 0.1, -0.21 + i * 0.1, -0.34, -0.3, y + 0.3, y + 0.92); B(2, -0.3, 0.3, -0.35, -0.29, y + 0.88, y + 0.94);
+}

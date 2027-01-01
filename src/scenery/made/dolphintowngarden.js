@@ -3,11 +3,10 @@
 // Judged: how the walls run where leaves hide them, the far side of the terrace. Left out: people, a handcart, the wires that go on beyond the second pole.
 import { block, chance, cobble, tub, timber } from '../kit.js';
 import { Frame } from '../parts.js';
-import { plant } from '../garden.js';
 import { brickPaving as paving, flags } from '../kit/ground.js';
 import { dryWall as drystone, lineWall } from '../kit/yardwalls.js';
 import { gloss, hexes, of } from '../kit/basics.js';
-import { growBig as plants, hedgeAlong as hedge } from '../kit/planting.js';
+import { cabbagePalm as cabbage, growBig as plants, hedgeAlong as hedge } from '../kit/planting.js';
 import { steamer, sunshade, teakTable as board } from '../kit/furniture.js';
 
 const R = new Frame(-838.85, -5386.02, 0.2353, -0.9719), D = new Frame(-823.12, -5385.18, -0.3499, 0.9368);
@@ -21,11 +20,6 @@ const EDGE = [[0.3, 1.5], [1, 1.72], [3, 1.62], [7.6, 1.5], [9.5, 1.45], [12, 1.
 function potted(m, u, o) {
   const y = ground(u) + 0.04, near = m.level > 2, [x, , z] = R.at(u, o, 0), r = 0.32, rings = [[0.29, y], [0.3, y + 0.03], [0.3, y + 0.06], [0.285, y + 0.08], [r, y + 0.56], [r + 0.02, y + 0.57], [r + 0.025, y + 0.63], [r, y + 0.65], [r - 0.05, y + 0.65], [r - 0.06, y + 0.6], [0.01, y + 0.6]]; m.mesh.lathe({ x, z, sides: near ? 26 : 9, rings, ...POT }); if (!near) return;
   for (let i = 0; i < 9; i++) for (const s of [1, -1]) { const a0 = i * 0.698, at = (t) => { const a = a0 + s * 0.24 * Math.sin(t * 3.6) * (1 - 0.4 * t), h = 0.13 + 0.36 * t, q = 0.292 + 0.06 * t; return [x + q * Math.cos(a), y + h, z + q * Math.sin(a)]; }; for (let k = 0; k < 6; k++) m.mesh.bar(at(k / 6), at((k + 1) / 6), 0.014, POT, 4); }
-}
-// A cabbage palm (from afar with thicker stems, or they would not be drawn) as its photograph has it: trunks from the fork to each head, [u, o, height over the sea, how wide across].
-function cabbage(m, f, u, o, y, fork, heads) {
-  if (m.level < 1) { m.mesh.bar(f.at(u, o, y), f.at(u, o, fork), 0.17, GREY, 3); for (const h of heads.slice(0, 3)) m.mesh.bar(f.at(u, o, fork), f.at(h[0], h[1], h[2]), 0.16, GREY, 3); return; } const B = of('rubble', 0x8d7f6d), far = m.level < 2, q = f.at(u, o, fork); m.mesh.bar(f.at(u, o, y - 0.3), q, 0.16, B, far ? 4 : 9);
-  (far ? heads.slice(0, 3) : heads).forEach(([a, b, h, s], i) => { const t = f.at(a, b, h), k = [0, 1, 2].map((j) => q[j] * 0.45 + t[j] * 0.55 + (j === 1 ? -0.15 : 0)); m.mesh.bar(q, k, 0.095, B, far ? 3 : 7); m.mesh.bar(k, t, 0.075, B, far ? 3 : 7); plant(m.mesh, [['crown', t[0], t[2], t[1], s, i * 1.7]], m.level, true); });
 }
 // A store for bins: dark red boards with gaps between them, under a sloping lid of the same. Its front is at o.
 function binstore(m, f, u0, u1, o, y, high, doors) {
