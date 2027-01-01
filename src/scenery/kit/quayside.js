@@ -3,6 +3,7 @@ import LETTERS from '../made/letters.gen.js';
 import { chance, timber } from '../kit.js';
 import { gigLines, stations } from '../../boats/gigs/lines.js';
 import { gloss, of, turnedAt, tint } from './basics.js';
+import { stem } from './planting.js';
 import { Frame } from '../parts.js';
 
 const WOOD = [0xa58a62, 0x947a56, 0xb39a72], BLUE = [0x24508c, 0x1f4680, 0x2c5a98];
@@ -230,4 +231,18 @@ export function flatTrailer(m, f, y, { wide = 2.3, long = 3.4, r = 0.43, load = 
 export function tarpaulin(m, f, u, o, y, [l, w, h], seed = 1, look = of('render', 0xe3e2dc)) {
   if (m.level < 1) return; const n = m.level > 2 ? 28 : 10, R = [[1.04, 0], [0.98, 0.45], [0.9, 0.82], [0.55, 0.97]], P = (i, [k, t]) => { const a = (i / n) * 6.2832, c = Math.cos(a), s = Math.sin(a), q = 1 / Math.max(Math.abs(c), Math.abs(s)) ** 0.75, e = 1 + (i % 2 ? 0.05 : -0.05) * (1 - t) + 0.07 * (chance(seed + i * 1.7 + t * 9) - 0.5); return [u + (c * q * k * e * l) / 2, o + (s * q * k * e * w) / 2, y + h * t * (0.88 + 0.24 * chance(seed + Math.round(i / 3) * 2.3))]; };
   for (let j = 0; j < R.length; j++) for (let i = 0; i < n; i++) { const a = P(i % n, R[j]), b = P((i + 1) % n, R[j]), up = R[j + 1], c = up ? P((i + 1) % n, up) : [u, o, y + h], d = up ? P(i % n, up) : c, t = ((i + 0.5) / n) * 6.2832, out = [Math.cos(t) * (j < 2 ? 1 : 0.3), Math.sin(t) * (j < 2 ? 1 : 0.3), j < 2 ? 0.25 : 1], s = tint(look, seed + i + j * 31, 0.14); if (up) { m.flat(f, [a, b, c], out, s); m.flat(f, [a, c, d], out, s); } else m.flat(f, [a, b, c], [0, 0, 1], s); }
+}
+
+const HYPALON = [0xdcd9cd, 0xcfccc0].map((h) => of('render', h)), INK_BAND = of('render', 0x1d2733), LAUNCH_TREAD = of('render', 0x1f1e1d), ALUMINIUM = gloss(0xb4b8ba, 'grey', 120);
+// A small inflatable boat lying upside down ashore, its two launching wheels up in the air at the stern (P1679). u, o: its middle; y: the ground; turn: which way its bow points, round from +u; beam: over its tubes; rise: how much higher its bow lies; bands: where dark strips go round its tubes, 0 the stern and 1 the bow.
+export function upturnedInflatable(m, f, u, o, y, { long = 3.2, beam = 1.45, turn = 0, rise = 0.08, bands = [0.13, 0.78], wheels = true } = {}) {
+  if (m.level < 1) return; const g = turnedAt(f, u, o, turn), near = m.level > 2, r = beam * 0.135, h = long / 2, w = beam / 2 - r, n = near ? 14 : 6, lift = (x) => y + r + rise * ((x + h) / long);
+  const side = [[-h - 0.28, w, 0.04], [-h - 0.1, w, r * 0.75], [-h, w, r], ...[0, 0.3, 0.56, 0.72, 0.84, 0.93, 0.98, 1].map((t, i) => [-h + 0.02 + (long - 0.02) * t, w * [1, 1, 0.97, 0.88, 0.72, 0.48, 0.24, 0][i], r])];
+  for (const s of [1, -1]) { const at = side.map(([x, p, R], i) => [...g.at(x, s * p, lift(x) + 0.012 * i), R]); stem(m, at, HYPALON[0], { sides: n });
+    if (near) for (const q of bands) { const x = -h + long * q, i = side.findIndex((v) => v[0] > x), k = (x - side[i - 1][0]) / (side[i][0] - side[i - 1][0]), A = at[i - 1], B = at[i], l = Math.hypot(...[0, 1, 2].map((v) => B[v] - A[v])), P = (e) => [...[0, 1, 2].map((v) => A[v] + (B[v] - A[v]) * (k + e / l)), r + 0.007]; stem(m, [P(0), P(0.13)], INK_BAND, { sides: n }); } }
+  // the hull between the tubes, a shallow V uppermost, and the transom
+  const keel = (x) => lift(x) + r * 0.75 + 0.06, E = h * 0.68; for (const s of [1, -1]) { m.flat(g, [[-h, 0, keel(-h)], [E, 0, keel(E)], [E, s * w * 0.72, lift(E) + r * 0.5], [-h, s * w, lift(-h) + r * 0.5]], [0, s * 0.3, 1], HYPALON[0]); m.flat(g, [[E, 0, keel(E)], [h - 0.1, 0, lift(h) + r * 0.6], [E, s * w * 0.72, lift(E) + r * 0.5]], [0.2, s * 0.3, 1], HYPALON[1]); }
+  m.flat(g, [[-h, -w, y + 0.08], [-h, w, y + 0.08], [-h, w, lift(-h) + r * 0.5], [-h, 0, keel(-h)], [-h, -w, lift(-h) + r * 0.5]], [-1, 0, 0], ALUMINIUM); if (near) m.mesh.bar(g.at(-h, 0, keel(-h) + 0.01), g.at(E, 0, keel(E) + 0.01), 0.022, INK_BAND, 6);
+  if (!wheels || m.level < 2) return; for (const s of [1, -1]) { const q = s * w * 0.62, top = keel(-h) + 0.16; m.mesh.bar(g.at(-h - 0.02, q, keel(-h) - 0.1), g.at(-h - 0.08, q, top), 0.02, ALUMINIUM, near ? 7 : 4); const G = turnedAt(g, -h - 0.08, q + s * 0.07, 0), k = near ? 20 : 9, R = 0.16, at = (i, z, d) => { const t = (i / k) * 6.2832; return [z * Math.cos(t), d, top + z * Math.sin(t)]; };
+    for (let i = 0; i < k; i++) { const t = ((i + 0.5) / k) * 6.2832; m.flat(G, [at(i, R, -0.045), at(i + 1, R, -0.045), at(i + 1, R, 0.045), at(i, R, 0.045)], [Math.cos(t), 0, Math.sin(t)], LAUNCH_TREAD); for (const e of [1, -1]) { m.flat(G, [at(i, R, e * 0.045), at(i + 1, R, e * 0.045), at(i + 1, R * 0.6, e * 0.05), at(i, R * 0.6, e * 0.05)], [0, e, 0], LAUNCH_TREAD); m.flat(G, [at(i, R * 0.6, e * 0.035), at(i + 1, R * 0.6, e * 0.035), [0, e * 0.05, top]], [0, e, 0], HYPALON[0]); } } }
 }

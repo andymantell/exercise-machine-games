@@ -407,10 +407,10 @@ export function nasturtiums(m, f, u, o, y, r, { out = [0, 1], drop = 0.5, flower
 }
 
 const TRUMPET = [0xe0a23a, 0xd98a34, 0xe8bd62].map((h) => of('render', h)), TRUMPET_LEAVES = [0x3f6230, 0x4d723a, 0x345428, 0x5d8442].map((h) => of('render', h));
-// An angel's trumpet: a loose shrub r across from its middle and h high, its large soft leaves hanging, with long yellow trumpets upside down all over it (P630, P254). at: [x, z, its foot]; trumpets: how many.
-export function trumpetShrub(m, [x, z, y], r, h, { trumpets = 26, seed = 1, many = 900, size = 0.095 } = {}) {
-  leafMound(m, [x, z, y], r, h, { looks: TRUMPET_LEAVES, many, size, seed, core: 0.8, inside: of('render', 0x2c4522) }); if (m.level < 2) return; const near = m.level > 2;
-  for (let i = 0, n = near ? trumpets : Math.round(trumpets / 3); i < n; i++) { const q = (k) => chance(seed * 3.3 + i * 1.9 + k * 5.7), a = q(1) * 6.2832, b = 0.1 + 0.9 * q(2), R = r * (1.0 + 0.06 * q(3)) * Math.cos(b) ** 0.6, X = x + Math.cos(a) * R, Z = z + Math.sin(a) * R, T = y + Math.sin(b) * h * 1.02, k = (near ? 1 : 1.5) * (0.8 + 0.4 * q(4)); m.mesh.lathe({ x: X, z: Z, sides: near ? 8 : 5, rings: [[0.055, -0.2], [0.028, -0.15], [0.014, -0.05], [0.008, 0]].map(([p, v]) => [p * k, T + v * k]), ...TRUMPET[i % 3] }); }
+// An angel's trumpet: a loose shrub r across from its middle and h high, its large soft leaves hanging, with long yellow trumpets upside down all over it (P630, P254). at: [x, z, its foot]; trumpets: how many; blooms, leaves: other colours, hex; slim: how wide each trumpet is for its length, 1 as P630's; loose: as for `leafMound`.
+export function trumpetShrub(m, [x, z, y], r, h, { trumpets = 26, seed = 1, many = 900, size = 0.095, blooms, leaves, slim = 1, loose = 1 } = {}) {
+  const petals = blooms?.map((c) => of('render', c)) ?? TRUMPET; leafMound(m, [x, z, y], r, h, { looks: leaves?.map((c) => of('render', c)) ?? TRUMPET_LEAVES, many, size, seed, loose, core: 0.8, inside: of('render', 0x2c4522) }); if (m.level < 2) return; const near = m.level > 2;
+  for (let i = 0, n = near ? trumpets : Math.round(trumpets / 3); i < n; i++) { const q = (k) => chance(seed * 3.3 + i * 1.9 + k * 5.7), a = q(1) * 6.2832, b = loose > 1 ? 0.05 + 0.7 * q(2) : 0.1 + 0.9 * q(2), R = r * (1.0 + 0.06 * q(3) - (loose > 1 ? 0.07 : 0)) * Math.cos(b) ** 0.6, X = x + Math.cos(a) * R, Z = z + Math.sin(a) * R, T = y + Math.sin(b) * h * (loose > 1 ? 0.95 : 1.02), k = (near ? 1 : 1.5) * (0.8 + 0.4 * q(4)); m.mesh.lathe({ x: X, z: Z, sides: near ? 8 : 5, rings: [[0.055, -0.2], [0.028, -0.15], [0.014, -0.05], [0.008, 0]].map(([p, v]) => [p * k * slim, T + v * k]), ...petals[i % petals.length] }); }
 }
 
 // A great clump of montbretia or iris leaves in late summer, its broad straps arching out green and turning orange from their tips (P1644): r across from its middle, h high; turned: how many of them have gone over, 0 to 1. at: [x, z, its foot].

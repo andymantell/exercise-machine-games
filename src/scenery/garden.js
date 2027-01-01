@@ -447,6 +447,7 @@ const PLANTS = {
   // The flower heads of a cabbage palm gone over: a brown cloud of fine twigs (P1412).
   creamplume(m, x, y, z, size, seed, fine) { PLANTS.plume(m, x, y, z, size, seed, fine, [0xd9cc9c, 0xc6b783, 0xe6dcb4, 0xb0a068, 0xcfc692], 0x8a7b4e); }, // a cabbage palm's flower head, full out (P1466)
   tanplume(m, x, y, z, size, seed, fine) { PLANTS.plume(m, x, y, z, size, seed, fine, [0xa98f6a, 0x957a58, 0xb9a27c, 0x82704a, 0x9c8a5c], 0x5f4e36); }, // the same going over (P1466)
+  rosyplume(m, x, y, z, size, seed, fine) { PLANTS.plume(m, x, y, z, size, seed, fine, [0xb08a76, 0x9c7765, 0xc09c88, 0x8a6756, 0xa98873], 0x5f4a3c); }, // the same gone pinkish brown (Rowesfield, P1288)
   plume(m, x, y, z, size, seed, fine, tint = [0x6a4c30, 0x7c5b38, 0x573c26, 0x5f5a32], core = 0x33251a) {
     const S = fine ? 9 : 5, r = size * 0.27; m.lathe({ x, z, sides: S, rings: [[0.001, y - r], [r * 0.75, y - r * 0.65], [r, y], [r * 0.75, y + r * 0.65], [0.001, y + r]], layer: LAYER.render, color: lin(core) });
     const looks = tint.map(flat), n = Math.round((fine ? 2600 : 60) * size), w = fine ? 0.019 : 0.07; for (let i = 0; i < n; i++) { const u = 1 - (2 * (i + 0.5)) / n, a = i * 2.39996 + seed, e = Math.sqrt(1 - u * u), r = size * 0.62 * Math.sqrt(0.2 + 0.8 * rand(seed + i)), d = [Math.cos(a) * e, u, Math.sin(a) * e], p = d.map((v, k) => [x, y, z][k] + v * r), g = rand(seed + i * 5) * 6.28, q = p.map((v, k) => v + (d[k] * 0.6 + [Math.cos(g), 0.3, Math.sin(g)][k]) * w * 4.5), t = [-d[2] * w, w * 0.4, d[0] * w]; m.blade([p.map((v, k) => v - t[k]), p.map((v, k) => v + t[k]), q], d, looks[i % 4], [0.6, 0.6, 1]); }
@@ -798,6 +799,7 @@ const THINGS = {
   // Swords in a big head on a tall trunk, broader and stiffer than a cabbage palm's: a yucca (P1516).
   swordcrown(m, x, y, z, size, turn, fine) { THINGS.crown(m, x, y, z, size, turn, fine, [0x6f8a36, 0x5b7630, 0x85994a, 0x455f2a], [0x9b8a5a, 0xae9a68], 0.4); },
   palecrown(m, x, y, z, size, turn, fine) { THINGS.crown(m, x, y, z, size, turn, fine, [0x9aa56c, 0x7f8f52, 0xb0b684, 0x6a7a42], [0xa08a58, 0xb59c6c], 0.8); }, // a cabbage palm's, grey-green and thin, as it is in March (P1534)
+  mosscrown(m, x, y, z, size, turn, fine) { THINGS.crown(m, x, y, z, size, turn, fine, [0x76843a, 0x5f7030, 0x8f9a4a, 0x4e6028], [0xa08a58, 0x8f7a4a], 1); }, // the same in May, a warm yellow-green (Rowesfield, P1288)
   // A fan palm with its trunk still short: round leaves cut into stiff fingers, each on a bare stalk, yellow-green (P1516).
   fanpalm(m, x, y, z, size, turn, fine, tint = [0x95983a, 0x7f8832, 0xaaa648, 0x667028]) {
     const greens = tint.map(flat), stalk = flat(0x7d8440), n = fine ? 16 : 7, cuts = fine ? 20 : 7;

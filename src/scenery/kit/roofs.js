@@ -731,3 +731,11 @@ export function milkyStrip(m, f, { u0, u1, top, foot, look = MILKY, lift = 0.045
   const run = Math.hypot(foot[0] - top[0], top[1] - foot[1]), n = [Math.sign(foot[0] - top[0]) * (top[1] - foot[1]) / run * lift, Math.abs(foot[0] - top[0]) / run * lift], o0 = top[0] + n[0], o1 = foot[0] + n[0], y0 = top[1] + n[1], y1 = foot[1] + n[1];
   if (m.level > 2) corrugated(m, f, { u0, u1, o0, y0, o1, y1 }, look, { pitch, deep: 0.016, vary: 0.05, under: look }); else m.flat(f, [[u0, o0, y0], [u1, o0, y0], [u1, o1, y1], [u0, o1, y1]], [0, n[0], n[1]], look);
 }
+
+const SUNPIPE_STEEL = gloss(0xb4babd, 'grey', 170);
+// A sun pipe let into a slope of slates: a collar of lead and a steel dome over it (Rowesfield, seen from behind). y: the slates' height at u, o; slope: how steep they are, rise over run; way: -1 where they fall towards less o.
+export function sunPipe(m, f, u, o, y, { r = 0.22, slope = 0.7, way = 1, look = SUNPIPE_STEEL, lead = of('concrete', 0x7d8286) } = {}) {
+  if (m.level < 2) return; const [x, , z] = f.at(u, o, 0), sides = m.level > 2 ? 22 : 8, a = 1.2 * r, at = (d) => y - way * slope * d + 0.045;
+  m.flat(f, [[u - a, o - a, at(-a)], [u + a, o - a, at(-a)], [u + a, o + a, at(a)], [u - a, o + a, at(a)]], [0, way * slope, 1], lead);
+  m.mesh.lathe({ x, z, sides, rings: [[r, y - slope * r], [r, y + 0.1], [r * 1.07, y + 0.1], [r * 1.05, y + 0.16], [r * 0.86, y + 0.25], [r * 0.5, y + 0.31], [0.001, y + 0.33]], ...look });
+}
