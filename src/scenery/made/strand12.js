@@ -70,7 +70,7 @@ function twelve(m) {
 // The bed before both, 0.3 m over the road: a smooth rendered wall before the cream house, then boulders laid dry, their end rounded towards the car's place; a blue gate beside the gable.
 function garden(m) {
   const fine = m.level > 1, F = 4.1, top = 6.12; m.flat(D, [[-0.4, 0, 5.84], [15.1, 0, 5.84], [15.1, F - 0.2, 5.78], [-0.4, F - 0.2, 5.78]], [0, 0, 1], EARTH); m.box(D, -0.4, 9.2, F - 0.28, F, 4.9, 6.14, CREAM, { back: true }); m.box(D, -0.44, 9.24, F - 0.32, F + 0.04, 6.14, 6.2, PALE, { back: true, under: true });
-  const wall = [[9.2, F - 0.28, 4.95, top], [14.5, F - 0.25, 5.05, top + 0.05], [15.05, F - 0.62, 5.05, top + 0.1], [15.28, F - 1.3, 5.15, top], [15.3, 1.0, 5.3, 5.98]]; heapedWall(m, D, wall, { tones: GRANITES, seed: 4, wide: 0.5, size: 0.27, stone: { square: 0.55, rough: 0.07, cut: 5, lichen: { color: lin(0xc4c0b2), much: 0.16 } } });
+  const wall = [[9.2, F - 0.28, 4.95, top], [14.5, F - 0.25, 5.05, top + 0.05], [15.05, F - 0.62, 5.05, top + 0.1], [15.28, F - 1.3, 5.15, top], [15.3, 1.0, 5.3, 5.98]]; heapedWall(m, D, wall, { tones: GRANITES, seed: 4, wide: 0.5, size: 0.27, shape: { square: 0.55, rough: 0.07, cut: 5, lichen: { color: lin(0xc4c0b2), much: 0.16 } } });
   for (let i = 1; i < wall.length; i++) { const [g, l] = stretch(D, wall[i - 1], wall[i]); m.box(g, 0, l, fine ? -0.16 : -0.25, fine ? 0.16 : 0.25, 4.9, Math.min(wall[i - 1][3], wall[i][3]) - (fine ? 0.12 : 0), fine ? SHADE : GREY_RUBBLE.look, { back: true }); }
   archedGate(m, D, 14.5, 15.24, 0.17, 5.72, { look: BLUE }); // it stands open against the house
   if (fine) grow(m, 'strandtwelve');

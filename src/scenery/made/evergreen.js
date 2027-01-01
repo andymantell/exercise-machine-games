@@ -15,7 +15,7 @@ import { agave, windmillPalm as windmill } from '../kit/planting.js';
 import { caneChair as chair, driftwood, ovalCaneTable as oval, tripodTable as round } from '../kit/furniture.js';
 import { rubbleWall as gardenWall } from '../kit/yardwalls.js';
 
-const LEFT = -28.5, JOIN = -19.2, RIGHT = -9.65, FOOT = 3.4, MID = -2.17, RIDGE = 10.1, HIGH = 8.37, LOW = 8.08; // HIGH and LOW: where the roofs meet the walls, Evergreen's and Pelistry's
+const LEFT = -29.05, JOIN = -19.2, RIGHT = -9.65, FOOT = 3.4, MID = -2.17, RIDGE = 10.1, HIGH = 8.37, LOW = 8.08; // HIGH and LOW: where the roofs meet the walls, Evergreen's and Pelistry's
 const WHITEWALL = of('render', 0xf0f1ee), WHITE = gloss(0xf3f3f0), SILL = of('slate', 0x55585c), GREY = gloss(0x53555a, 'grey'), DARK = gloss(0x2a2b30, 'black'), BOX = gloss(0x3a3b3f, 'black'), PIPE = gloss(0x55585b, 'grey'), ZINC = gloss(0x8d8f8e, 'grey');
 const STONE = { tones: [0xc4b49e, 0xb5a48d, 0xd0c1ac, 0xad967c, 0xc0a686, 0xc9b6a1, 0xb08d72, 0xccae88, 0xbbab98, 0xc59d7b].map(lin), look: of('coursed', 0xc4ab8c), mortar: of('concrete', 0xb39a77), high: [0.23, 0.39], long: [0.3, 0.8], rag: 0.03, joint: 0.011, vary: 0.17, swell: 0.013, split: 0.2, rough: 0.016, seed: 5 };
 const BIG = [0xc6b199, 0xbba58b, 0xcab8a2].map((c) => of('concrete', c)), BEAM = of('boards', 0x2b211b), LEAD = of('render', 0x56645d), BACKS = of('render', 0xb7ad9a), FELT = of('concrete', 0x77787a), SLATE = of('slate', 0x4d4a47);
@@ -71,7 +71,7 @@ function evergreen(m) {
   stack(m, -19.48, -18.68, -3.35, -2.4, { band: 10.98, top: 11.2, look: of('concrete', 0x7a6852), inn: 0.1, rise: 0.22 }); if (m.level > 0) pot(m, -19.08, -2.85, 11.4, 0.36, 0.13, of('concrete', 0x95402a));
   if (fine) m.pipe(F, JOIN - 0.13, 0, 4.0, 8.12, PIPE);
   // behind: two storeys under felt, a low slope beyond, and a gabled wing beside them
-  flatBlock(m, LEFT, -22.3, -7.35, -3.9, 8.62, BACKS, [pane(-27.4, -26.3, 7.3, 8.3), pane(-24.6, -23.5, 7.3, 8.3)]); lean(m, LEFT, -22.3, -7.35, 6.85, -11.2, 6.0, BACKS, [pane(-27, -25.8, 4.9, 5.7), back(-24.2, -23.3, 3.85)]); gabled(m, -22.3, -18.5, -13.6, -2.7, [8.62, 8.6], 9.45, -20.45, BACKS, [pane(-21, -19.9, 6.9, 7.9), pane(-21, -19.9, 4.7, 5.7)]);
+  flatBlock(m, LEFT - 0.4, -22.3, -7.35, -3.9, 8.62, BACKS, [pane(-27.4, -26.3, 7.3, 8.3), pane(-24.6, -23.5, 7.3, 8.3)]); lean(m, LEFT - 0.4, -22.3, -7.35, 6.85, -11.2, 6.0, BACKS, [pane(-27, -25.8, 4.9, 5.7), back(-24.2, -23.3, 3.85)]); gabled(m, -22.3, -18.5, -13.6, -2.7, [8.62, 8.6], 9.45, -20.45, BACKS, [pane(-21, -19.9, 6.9, 7.9), pane(-21, -19.9, 4.7, 5.7)]);
   if (!fine) return;
 
   // on the wall: boxes of petunias, the house's sign, three plaques, a meter's cream door, a red letter box on a stone
