@@ -1,4 +1,5 @@
 // Buildings made by hand from photographs, by OpenStreetMap id: (mesh, level) => adds it. They stand in for what buildings.json gives by rule, except far off.
+import { BAY_VIEW } from './bayview.js';
 import { AGNES_HIGHER_TOWN } from './agneshighertown.js';
 import { GARRISON_GATE } from './garrisongate.js';
 import { GATEHOUSE_COTTAGE } from './gatehousecottage.js';
@@ -138,4 +139,5 @@ export const MADE = {
   ...PARADE,
   ...RIVIERA_HOUSE,
   ...SHEARWATER,
+  ...BAY_VIEW,
 };

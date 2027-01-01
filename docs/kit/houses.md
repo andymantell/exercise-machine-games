@@ -40,6 +40,7 @@ Look here for the nearest thing to what your photograph shows, and open only tha
 - `middle.js`: The middle of Hugh Town's harbour front: the houses on Town Beach that two photographs from the harbour show square on, the tall house by the hotel and
 - `westfront.js`: The west half of Hugh Town's harbour front, from the Mermaid by the quay gate to the Atlantic Hotel on its posts. Openings and heights were read off
 - `harbourside.js`: The Harbourside on St Mary's Quay, with what stands on the quay before it, off two photographs of 2011 lined up with the game's camera (P199 from Town
+- `bayview.js`: Bay View Terrace, Porthmellon (P331, P1526, P1521, P1547): a long white row of six ids made as one front in one frame, `UP` and `DOORS` giving its openings and `CUTS` each house's share. Cement stacks across the ridge (`stack`), a television aerial (`aerial`), telegraph poles with sagging wires (`pole`, `wire`), a glazed lean-to (`leanTo`), flat-roofed and gabled back wings (`flatRoof`, `wing`). Number 4's garden (`four`): dry walls of beach stone (`dry`), seats of granite slabs (`slabSeat`), stone troughs (`trough`), a big `agave`, a rotary airer, cabbage palms that fork (`PALMS`).
 - `hughstreet.js`: The corner of Hugh Street and The Bank in Hugh Town, 2011: the street end of the Atlantic Hotel with its glazed bar, the Atlantic Inn beside it, the Kavorna
 
 ## Tresco
