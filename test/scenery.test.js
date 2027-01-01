@@ -193,9 +193,11 @@ test('squares hold every building once at each level, less far off, and follow t
   const s = new Squares({ buildings: file, quays: read('quays'), walls: read('walls') });
   const sum = (year, side, level) => s.keys(year).built[side].reduce((n, key) => n + s.build({ kind: 'built', key, side, level, year }).index.length / 3, 0);
   const near = sum(2026, NEAR, PLAIN), wide = sum(2026, WIDE, PLAIN), far = sum(2026, WIDE, FAR), light = sum(2026, NEAR, LIGHT);
-  assert.equal(near, wide); assert.equal(sum(2026, CLOSE, PLAIN), near); assert.ok(sum(2026, CLOSE, DETAIL) > near); assert.ok(far < near * 0.9 && light < near * 0.7, `${far} and ${light} of ${near} triangles`);
+  assert.equal(near, wide); assert.equal(sum(2026, CLOSE, PLAIN), near); assert.ok(far < near * 0.9 && light < near * 0.7, `${far} and ${light} of ${near} triangles`);
   assert.ok(sum(1900, WIDE, FAR) < far * 0.8);
   // Packed places come back to within a centimetre near, and the bounds hold them.
+  // Close to there is more of each (every one of them at that level: detail.test.js).
+  const some = s.keys(2026).built[CLOSE].filter((_, i) => i % 40 === 0), at = (level) => some.reduce((n, key) => n + s.build({ kind: 'built', key, side: CLOSE, level, year: 2026 }).index.length / 3, 0); assert.ok(some.length > 10 && at(DETAIL) > at(PLAIN));
   const key = '1,-3', a = s.build({ kind: 'built', key, side: NEAR, level: PLAIN, year: 2026 });
   for (let i = 0; i < a.position.length; i += 4) assert.ok(Math.hypot(a.position[i], a.position[i + 1], a.position[i + 2]) / 32767 * a.scale < a.radius + 0.05);
   assert.ok(a.scale / 32767 < 0.01 && a.index.reduce((n, i) => Math.max(n, i), 0) < a.position.length / 4);
