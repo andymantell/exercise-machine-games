@@ -785,6 +785,14 @@ export function flatSheets(m, g, { u0, u1, o = 0, y0, top, holes = [] }, { look,
   for (const u of joints) m.flat(g, [[u - wide / 2, o + 0.004, y0], [u + wide / 2, o + 0.004, y0], [u + wide / 2, o + 0.004, at(u)], [u - wide / 2, o + 0.004, at(u)]], [0, 1, 0], dark);
 }
 
+const IN_SHADE = of('render', 0x1d1e22), BARE_FLOOR = of('concrete', 0x5b5954);
+// The dark room seen through an open bay of a workshop (Porthmellon estate, P84): back, sides, head and floor behind an opening u0..u1, y0..y1 in a wall at o. The wall needs a hole there with `style: null`. deep: how far in its back stands; look: the walls in shade; floor: what one stands on.
+export function openBay(m, f, { u0, u1, y0, y1, o = 0, deep = 2.6, look = IN_SHADE, floor = BARE_FLOOR }) {
+  if (m.level < 1) { m.flat(f, [[u0, o + 0.02, y0], [u1, o + 0.02, y0], [u1, o + 0.02, y1], [u0, o + 0.02, y1]], [0, 1, 0], look); return; } const b = o - deep;
+  m.flat(f, [[u0, b, y0], [u1, b, y0], [u1, b, y1], [u0, b, y1]], [0, 1, 0], look); for (const [u, n] of [[u0, 1], [u1, -1]]) m.flat(f, [[u, b, y0], [u, o, y0], [u, o, y1], [u, b, y1]], [n, 0, 0], look);
+  m.flat(f, [[u0, b, y1], [u1, b, y1], [u1, o, y1], [u0, o, y1]], [0, 0, -1], look); m.flat(f, [[u0, b, y0 + 0.01], [u1, b, y0 + 0.01], [u1, o, y0 + 0.01], [u0, o, y0 + 0.01]], [0, 0, 1], floor);
+}
+
 // A shed or a range under a single slope (the farm shed below the lighthouse on St Agnes, P88): walls by `laidWall`, a roof that falls from `high` to `low`, each [o, y] of the slope at a wall, either way round. walls: { front, back, left, right }, front the one at the larger o, its holes in u, u, o and o; left out where another building stands.
 // over: how far the roof stands out past [left, right, its high side, its low side]; lay: what lies on it, (m, f, { u0, u1, rows: [o, y] from its top edge to its foot }); cover: the same from far off; verge: the boards round its edge, deep: how deep they are; under: what shows from below.
 export function pentBlock(m, f, { u0, u1, high: [oh, yh], low: [ol, yl], foot, walls = {}, over: [pl, pr, ph, pe] = [0.1, 0.1, 0.1, 0.15], lay, cover, verge = of('boards', 0xa9a294), deep = 0.16, under = of('concrete', 0x3f3d39), seed = 1 }) {
@@ -810,4 +818,21 @@ const RED_FACINGS = [0x94605a, 0x9d6a62, 0x8a5650, 0xa3746b, 0x8f5d55].map((h) =
 export function brickFace(m, f, { u0, u1, o = 0, y0, y1, holes = [], tones = RED_FACINGS, joint = FACING_JOINT, seed = 1 }) {
   const near = m.level > 2; m.wall(f, { u0, u1, o, y0, top: [[u0, y1], [u1, y1]], look: near ? joint : tones[0], holes }); if (!near) return; let n = seed; const W = 0.225, H = 0.075, p = o + 0.006;
   for (let j = 0, y = y0; y + 0.065 <= y1; j++, y += H) for (let u = u0 - (j % 2) * (W / 2); u < u1; u += W) { let spans = [[Math.max(u0, u), Math.min(u1, u + W - 0.01)]]; for (const h of holes) if (y < h.y1 && y + 0.065 > h.y0) spans = spans.flatMap(([a, b]) => [[a, Math.min(b, h.u0)], [Math.max(a, h.u1), b]]); n++; const look = tones[Math.floor(chance(n) * tones.length)]; for (const [a, b] of spans) if (b - a > 0.02) m.flat(f, [[a, p, y], [b, p, y], [b, p, y + 0.065], [a, p, y + 0.065]], [0, 1, 0], look); }
+}
+
+const VALLEY_LEAD = of('concrete', 0x7c7f80);
+// A block under two ridges side by side, its two gables joined at a valley (the cream house below the church, P124, P463; the Chaplaincy). ridges: the two [o, y], the one nearer the front first; valley: [o, y] where their slopes meet; front, back, walls and the rest as `gabledBlock` takes them,
+// the holes of an end wall in one list for both gables. short: [front block's u1, back block's u1], for two halves of unlike length; lead: the look of the gutter along the valley.
+export function valleyBlock(m, f, { u0, u1, ridges: [A, B], valley, front, back, walls, short = [u1, u1], lead = VALLEY_LEAD, seed = 1, ...more }) {
+  const V = { o: valley[0], eave: valley }, half = (w, fore) => (w && { ...w, holes: (w.holes ?? []).filter((h) => (h.u0 + h.u1) / 2 > valley[0] === fore) });
+  const inner = (from, to) => (to > from + 0.05 ? [from, to] : null), long = inner(Math.min(...short), Math.max(...short));
+  gabledBlock(m, f, { ...more, u0, u1: short[0], ridge: A, front, back: V, walls: { front: walls.front, left: half(walls.left, true), right: half(walls.right, true) }, spout: more.spout, seed });
+  gabledBlock(m, f, { ...more, u0, u1: short[1], ridge: B, front: V, back, walls: { back: walls.back, left: half(walls.left, false), right: half(walls.right, false) }, seed: seed + 20 });
+  if (long) { const g = short[0] > short[1] ? f.back(0, 0) : f, w = { look: (walls.front ?? walls.back).look }, [a, b] = long, s = short[0] > short[1] ? -1 : 1; laidWall(m, g, { u0: Math.min(s * a, s * b), u1: Math.max(s * a, s * b), o: s * valley[0], y0: more.foot, top: [[Math.min(s * a, s * b), valley[1] - 0.05], [Math.max(s * a, s * b), valley[1] - 0.05]] }, w, s, seed + 9); }
+  m.box(f, u0 - 0.02, Math.min(...short) + 0.02, valley[0] - 0.14, valley[0] + 0.14, valley[1] - 0.16, valley[1] + 0.05, lead, { back: true });
+}
+
+// The wall between two houses of a row, drawn only from far off, so that a house looked at by itself is not open at its side: at u, looking `way`. ridge, front, back: [o, y] of the roof over it; it stops short of the fronts and under the slates, or a pale thread would show at every join.
+export function partyWall(m, f, u, way, { foot, ridge: [om, ym], front: [p, yp], back: [q, yq], look, short = 0.25, under = 0.22 }) {
+  const { g, s } = outward(f, u, way), y = (o) => (o > om ? ym - ((ym - yp) * (o - om)) / (p - om) : ym - ((ym - yq) * (om - o)) / (om - q)) - under, [a, b] = [q + short, p - short], line = [[a, y(a)], [om, ym - under], [b, y(b)]].map(([o, h]) => [s * o, h]).sort((i, j) => i[0] - j[0]); m.wall(g, { u0: line[0][0], u1: line[2][0], y0: foot, top: line, look });
 }
