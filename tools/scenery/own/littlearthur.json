@@ -1,0 +1,91 @@
+{
+ "from": "The Little Arthur cafe, Higher Town, St Martin's (P801, P804): the map's bushes stood where its glazed veranda is; the shrub west of it and the low bush before its front wall; the clipped hedge before the right-hand block (P801)",
+ "trees": [
+  [
+   3249.8,
+   -5547.5,
+   4.6,
+   2.1,
+   2
+  ],
+  [
+   3247.2,
+   -5544.5,
+   3.6,
+   1.8,
+   2
+  ],
+  [
+   3259.4,
+   -5535.2,
+   1.5,
+   1.1,
+   2
+  ]
+ ],
+ "hedges": [
+  [
+   [
+    3267.6,
+    -5535.2,
+    2.1,
+    1.6
+   ],
+   [
+    3270.3,
+    -5535.0,
+    2.2,
+    1.6
+   ],
+   [
+    3273,
+    -5535.0,
+    2.1,
+    1.6
+   ],
+   [
+    3275.6,
+    -5535.2,
+    1.9,
+    1.5
+   ]
+  ]
+ ],
+ "ground": [
+  {
+   "for": "the mown lawn before the cafe (P801)",
+   "kind": "grass",
+   "colour": [
+    0.1,
+    0.14,
+    0.05
+   ],
+   "ring": [
+    [
+     3247,
+     -5538
+    ],
+    [
+     3267.5,
+     -5538
+    ],
+    [
+     3267.5,
+     -5527
+    ],
+    [
+     3262,
+     -5524.5
+    ],
+    [
+     3250,
+     -5524.5
+    ],
+    [
+     3245,
+     -5529
+    ]
+   ]
+  }
+ ]
+}

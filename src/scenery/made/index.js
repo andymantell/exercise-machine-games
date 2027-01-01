@@ -127,6 +127,7 @@ import { SHEARWATER } from './shearwater.js';
 import { CHURCH_TERRACE } from './churchterrace.js';
 import { DORMER_ROW } from './dormerrow.js';
 import { PALE_ROW } from './palerow.js';
+import { CHURCH_STREET_STORES } from './churchstreetstores.js';
 import { INFORMATION_HOUSES } from './informationhouses.js';
 import { MINCARLO } from './mincarlo.js';
 import { CARN_THOMAS } from './carnthomas.js';
@@ -436,9 +437,12 @@ import { PORTH_HELLICK_HOUSE } from './porthhellickhouse.js';
 import { BELOW_HIGHER_TOWN } from './belowhighertown.js';
 import { RED_DORMER_HOUSE } from './reddormerhouse.js';
 import { VINEYARD_BARNS } from './vineyardbarns.js';
+import { LITTLE_ARTHUR } from './littlearthur.js';
 import { THREE_DORMERS } from './threedormers.js';
 import { TWO_DORMERS } from './twodormers.js';
 import { HALANGY_MAST } from './halangymast.js';
+import { TREWINCE } from './trewince.js';
+import { TREWINCE_LOWER } from './trewincelower.js';
 export const MADE = {
   233546431: karma,
   ...TOWN_BEACH,
@@ -867,4 +871,8 @@ export const MADE = {
   ...BELOW_HIGHER_TOWN,
   ...RED_DORMER_HOUSE,
   ...VINEYARD_BARNS,
+  ...LITTLE_ARTHUR,
+  ...CHURCH_STREET_STORES,
+  ...TREWINCE,
+  ...TREWINCE_LOWER,
 };

@@ -1087,3 +1087,10 @@ export function hollowLid(m, f, ring, pieces, { y0, y1, out = 0.1, lip = 0.05, l
 
 // A small domed vent on a flat roof, such as stands over a bathroom (P424): a round kerb and a low cap, its middle at u, o; y: the roof.
 export const domedVent = (m, f, u, o, y, r = 0.16, look = gloss(0xe6e6e2), high = 0.22) => { if (m.level < 2) return; const [x, z] = xz(f, u, o); m.mesh.lathe({ x, z, sides: m.level > 2 ? 14 : 6, rings: [[r * 0.72, y - 0.02], [r * 0.72, y + high * 0.55], [r, y + high * 0.55], [r * 0.92, y + high * 0.75], [r * 0.5, y + high * 0.95], [0.001, y + high]], ...look }); };
+
+const SKIRT = gloss(0xeeefec);
+// The white skirt under a small dormer, spreading over the tiles from its sill down to the roof (Higher Town, St Martin's, P801, P1078). mid, half: the dormer; o, y: its sill; to: the o where the skirt ends; slope: [[o, y] of the ridge, [o, y] of the eave]; spread: how much wider it is at its foot.
+export function dormerSkirt(m, f, { mid, half, o, y, to, slope: [[r, top], [e, ye]], spread = 0.22, look = SKIRT }) {
+  const up = (v) => top + ((ye - top) * (v - r)) / (e - r) + 0.15, a = half, b = half + spread; m.flat(f, [[mid - a, o, y], [mid + a, o, y], [mid + b, to, up(to)], [mid - b, to, up(to)]], [0, 0.7, 0.7], look);
+  for (const s of [-1, 1]) m.flat(f, [[mid + s * a, o, y], [mid + s * b, to, up(to)], [mid + s * a, o - 0.35, up(o - 0.35)]], [s * 0.5, 0.4, 0.7], look);
+}
