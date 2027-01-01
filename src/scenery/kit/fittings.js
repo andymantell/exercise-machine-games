@@ -591,6 +591,18 @@ export function letterBoxOnPost(m, f, u, o, y, { foot, head, wide = 0.37, deep =
   B(u + 0.02, b - 0.05, p + 0.012, p + 0.02, foot + 0.1, foot + 0.32, gloss(0xe9e9e4), 0.002); writing(m, f, u + 0.03, b - 0.06, foot + 0.11, foot + 0.31, p + 0.022, POST_IRON, 0.028); m.box(f, a + 0.06, a + 0.085, p + 0.012, p + 0.024, foot + 0.2, foot + 0.24, gloss(0xb9a86a), { under: true });
 }
 
+// An old street lamp on a wall (by the Bishop & Wolf's sign, P114): an arm out from a plate, and on its end a black cup, a pale glass that widens upward and a broad flat hood. u: where its arm leaves the wall, at height y; out: how long the arm is; high: from the arm to the hood.
+export function hoodedWallLamp(m, f, u, y, { o = 0, out = 0.5, high = 0.5, hood = 0.26, look = gloss(0x24262a, 'black'), glass = gloss(0xe2dfd2, 'cream') } = {}) {
+  if (m.level < 2) return; const [x, , z] = f.at(u, o + out, 0), sides = m.level > 2 ? 14 : 7, turn = (rings, l) => m.mesh.lathe({ x, z, sides, rings: rings.map(([r, h]) => [r, y + h * (high / 0.5)]), ...l }); m.box(f, u - 0.05, u + 0.05, o, o + 0.03, y - 0.1, y + 0.1, look, { under: true });
+  m.mesh.bar(f.at(u, o, y), f.at(u, o + out, y), 0.018, look, 6); m.mesh.bar(f.at(u, o + 0.02, y + 0.08), f.at(u, o + out * 0.45, y), 0.01, look, 5);
+  turn([[0.02, -0.03], [0.05, 0], [0.045, 0.06], [0.09, 0.09], [0.095, 0.16], [0.06, 0.17]], look); turn([[0.085, 0.16], [0.12, 0.3], [0.125, 0.42]], glass); turn([[0.13, 0.405], [hood, 0.42], [hood, 0.432], [0.12, 0.47], [0.03, 0.49], [0.025, 0.53], [0.001, 0.535]], look);
+}
+
+// A plain white box under a window for flowers, on two small brackets (the Bishop & Wolf, P114): u0 to u1, its rim at y, full of earth.
+export function sillBox(m, f, u0, u1, y, { o = 0, out = 0.22, high = 0.2, look = gloss(0xe9eae6) } = {}) {
+  m.box(f, u0, u1, o, o + out, y - high, y, look, { under: true }); if (m.level < 3) return; m.box(f, u0 + 0.02, u1 - 0.02, o + 0.02, o + out - 0.02, y, y + 0.002, of('concrete', 0x3c3229)); for (const u of [u0 + 0.12, u1 - 0.16]) m.box(f, u, u + 0.04, o, o + out * 0.7, y - high - 0.05, y - high, look, { under: true });
+}
+
 const AWNING_CASE = gloss(0xeceeec), AWNING_STRIPES = [of('render', 0x2c6b4c), of('render', 0xe3e1d2)];
 // A shop's roller awning on a wall at o (the old Bryher Stores, P270, P1676): its roller in a white case along [from, to] at height y, an end plate each side; `out`: where its front bar is, one or more lengths of it
 // [[u, o, y], [u, o, y]], for it may hang askew with one arm out and the other folded; striped cloth runs from the case down to each length, with a scalloped valance along it, `drop` deep (a length may have its own: [a, b, [from u, to u] on the roller, deep]), and arms from the wall. stripes: two looks; pitch: how wide a stripe is.
@@ -619,6 +631,23 @@ export function plantTrough(m, f, { u0, u1, o = 0.02, deep = 0.26, y0, y1, look 
   if (m.level < 2) return; const p = o + deep, t = y1 - 0.035, k = lean, V = { a: [u0 + k, o, y0], b: [u1 - k, o, y0], c: [u1 - k, p - k, y0], d: [u0 + k, p - k, y0], A: [u0, o, y1], B: [u1, o, y1], C: [u1, p, y1], D: [u0, p, y1] };
   m.flat(f, [V.d, V.c, V.C, V.D], [0, 1, -0.1], look); m.flat(f, [V.a, V.d, V.D, V.A], [-1, 0, 0], look); m.flat(f, [V.b, V.c, V.C, V.B], [1, 0, 0], look); m.flat(f, [[u0, o, t], [u1, o, t], [u1, p, t], [u0, p, t]], [0, 0, 1], of('concrete', 0x3a3029));
   for (const [a, b, c, d] of [[u0 - rim, u1 + rim, p - 0.015, p + rim], [u0 - rim, u0 + 0.02, o, p], [u1 - 0.02, u1 + rim, o, p]]) m.box(f, a, b, c, d, y1 - 0.05, y1 + 0.008, look, { under: true, back: true });
+}
+
+const ARMS = { field: gloss(0xe9e6dd), red: gloss(0x96463c), rose: gloss(0xb98a80), dark: gloss(0x4a4640), pale: gloss(0xcfc4b4) };
+// The arms of Trinity House cast flat and painted, as they stand on its lights, stores and cottages (P698, P232): a white shield with a red cross and a ship under sail in each quarter, a helm with a lion on it above, a ribbon for the motto below.
+// u, y: the shield's middle; w: its width; the whole stands about 1.2 w over it and 0.75 w under.
+export function trinityArms(m, f, u, o, y, { w = 0.3, tones = ARMS } = {}) {
+  if (m.level < 1) return; const P = (pts, d, look) => m.flat(f, pts.map(([a, h]) => [u + a * w, o + d, y + h * w]), [0, 1, 0], look), R = (a, b, p, q, d, look) => P([[a, p], [b, p], [b, q], [a, q]], d, look), { field, red, rose, dark, pale } = tones;
+  P([[-0.5, -0.1], [-0.3, -0.45], [0, -0.62], [0.3, -0.45], [0.5, -0.1], [0.5, 0.5], [-0.5, 0.5]], 0.02, field); R(-0.09, 0.09, -0.57, 0.5, 0.024, red); R(-0.5, 0.5, -0.02, 0.15, 0.024, red); if (m.level < 2) { R(-0.3, 0.3, 0.56, 1.15, 0.02, red); return; }
+  for (const [a, h] of [[-0.29, 0.2], [0.29, 0.2], [-0.27, -0.3], [0.27, -0.3]]) { P([[a - 0.13, h + 0.06], [a - 0.08, h], [a + 0.08, h], [a + 0.13, h + 0.06]], 0.026, dark); for (const [e, k] of [[-0.06, 0.15], [0.01, 0.2], [0.07, 0.14]]) R(a + e - 0.025, a + e + 0.025, h + 0.07, h + 0.07 + k * 0.85, 0.026, dark); }
+  P([[-0.2, 0.54], [0.2, 0.54], [0.17, 0.78], [0, 0.86], [-0.17, 0.78]], 0.022, pale); for (const s of [-1, 1]) { const Q = (pts, look) => P(s > 0 ? pts : pts.map(([a, h]) => [-a, h]).reverse(), 0.018, look); Q([[0.17, 0.56], [0.52, 0.6], [0.6, 0.85], [0.42, 0.98], [0.2, 0.84]], rose); Q([[0.52, 0.5], [0.72, 0.3], [0.7, 0.62], [0.56, 0.7]], rose); Q([[0.5, -0.1], [0.66, -0.25], [0.68, 0.1], [0.5, 0.2]], rose); }
+  P([[-0.14, 0.88], [0.15, 0.88], [0.16, 1.02], [0.06, 1.2], [-0.05, 1.22], [-0.15, 1.08]], 0.024, red); const B = [[-0.6, -0.55], [-0.35, -0.66], [0, -0.72], [0.35, -0.66], [0.6, -0.55]]; for (let i = 1; i < 5; i++) P([[B[i - 1][0], B[i - 1][1] - 0.13], [B[i][0], B[i][1] - 0.13], B[i], B[i - 1]], 0.022, pale);
+}
+
+// A bracket of thin iron for a hanging basket, its basket taken in (Trinity Cottages, P698): a flat bar down the wall, an arm `out` long with a hook at its end and a scroll under it. u, o: on the wall; y: the arm.
+export function bareBracket(m, f, u, o, y, { out = 0.3, look = IRON_SLACKWIRE } = {}) {
+  if (m.level < 2) return; const b = (p, q, r = 0.008) => m.mesh.bar(f.at(u, o + p[0], y + p[1]), f.at(u, o + q[0], y + q[1]), r, look, 4), ring = (c, h, r, a0, a1) => { const n = m.level > 2 ? 8 : 4, P = (i) => { const a = a0 + ((a1 - a0) * i) / n; return [c + r * Math.cos(a), h + r * Math.sin(a)]; }; for (let i = 1; i <= n; i++) b(P(i - 1), P(i), 0.006); };
+  b([0.01, -0.28], [0.01, 0.04], 0.011); b([0.01, 0], [out, 0]); ring(out, 0.03, 0.03, -1.57, 2.2); ring(0.1, -0.1, 0.09, -2.4, 2.4); ring(out * 0.62, -0.06, 0.055, 0.6, 5.2); b([0.01, -0.26], [out * 0.7, -0.01], 0.006);
 }
 
 const GLOBE_WHITE = gloss(0xe9e9e4);
