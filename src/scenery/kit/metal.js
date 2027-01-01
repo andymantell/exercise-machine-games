@@ -90,6 +90,13 @@ export function tubeRail(m, f, posts, { high = 1.05, r = 0.026, mid = 0.52, look
     if (i) for (const h of [high, high * mid]) { m.mesh.bar(P(posts[i - 1], h), P(p, h), R, look, n); if (near) for (const [a, b] of [[posts[i - 1], p], [p, posts[i - 1]]]) { const k = 0.06 / Math.hypot(a[0] - b[0], a[1] - b[1]), q = a.map((v, j) => v + (b[j] - v) * k); m.mesh.bar(P(a, h), P(q, h), r * 1.35, look, 9); } } });
 }
 
+// An old iron garden gate, rusty: round bars bent over in hoops above its top rail, from [u, o] to [u, o] of a frame, so that it may stand open. high: to the top of the hoops.
+export function hoopGate(m, f, [a, p], [b, q], y, high = 1.15, look = of('concrete', 0x6b3a22)) {
+  if (m.level < 1) return; const l = Math.hypot(b - a, q - p), near = m.level > 2, n = Math.max(2, Math.round(l / (near ? 0.17 : 0.34))), at = (t, h) => f.at(a + (b - a) * t, p + (q - p) * t, y + h), bar = (v, w, r = 0.01, s = 5) => m.mesh.bar(v, w, r, look, near ? s : 3), neck = high - 0.5 / n * l;
+  for (const h of [0.08, 0.5, neck - 0.1]) bar(at(0, h), at(1, h), 0.016); for (const t of [0, 1]) bar(at(t, -0.05), at(t, neck + 0.05), 0.02);
+  for (let i = 0; i < n; i++) { const c = (i + 0.5) / n, w = 0.32 / n, s = near ? 6 : 2, arc = (k) => at(c - w * Math.cos((k / s) * Math.PI), neck + (high - neck) * Math.sin((k / s) * Math.PI)); bar(at(c - w, 0.08), at(c - w, neck)); bar(at(c + w, 0.08), at(c + w, neck)); for (let k = 0; k < s; k++) bar(arc(k), arc(k + 1)); }
+}
+
 const WROUGHT = gloss(0x17181a, 'black');
 // Iron railings set in a garden wall's coping (Quarter Deck, P1499): thin round bars up to a flat rail, and here and there a stouter post with a ball and a spearhead. line: [u, o, foot, rail] places; posts: those of the line that carry one.
 export function copingRails(m, f, line, { gap = 0.17, r = 0.008, posts = [0], over = 0.2, look = WROUGHT } = {}) {

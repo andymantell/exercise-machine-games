@@ -191,6 +191,7 @@ export const PLACES = [
   { name: 'slatehouse', x: 2078.5, z: -6161.4, turn: 0, y: 8.7 }, // the slate house below them, as it was in 1993
   { name: 'longbarn', x: 2090.4, z: -6155.6, turn: 1.1866, y: 10 }, // the long slate barn beside the lane, with its white wing
   { name: 'glasshouse', x: 2096.21, z: -6163.84, turn: 1.3245, y: 12.2 },
+  { name: 'k6', x: 3023.14, z: -5540.15, turn: -0.487, y: 27.8, lit: 'always' }, // Higher Town, St Martin's, by the slate house (P710, P831; the map has it 2.5 m to the east)
   { name: 'k6', x: 2096.25, z: -6152.6, turn: -1.83, y: 11.75, lit: 'always' },
   { name: 'k6', x: -1897.35, z: 1847.6, turn: 3.18, y: 23.97, lit: 'always' }, // Middle Town, St Agnes (P1638, P1665; the height survey has it 2 m from the map's place)
   { name: 'k6', x: -1944.4, z: -5405.35, turn: -0.37, y: 5.3, lit: 'always' }, // Bryher's, on the grass above Fraggle Rock (P269; the laser survey has its roof on the same spot)
