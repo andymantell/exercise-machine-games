@@ -10,6 +10,7 @@ import { COUNTRY_HOUSE } from './countryhouse.js';
 import { BARNS } from './barns.js';
 import { AGNES_HIGHER_TOWN } from './agneshighertown.js';
 import { AGNES_LOWER_TOWN } from './agneslowertown.js';
+import { AGNES_MIDDLE_TOWN } from './agnesmiddletown.js';
 import { GARRISON_GATE } from './garrisongate.js';
 import { GATEHOUSE_COTTAGE } from './gatehousecottage.js';
 import { GARRISON_HOUSES } from './garrisonhouses.js';
@@ -187,6 +188,7 @@ export const MADE = {
   ...LIFEBOAT_STATION,
   ...AGNES_HIGHER_TOWN,
   ...AGNES_LOWER_TOWN,
+  ...AGNES_MIDDLE_TOWN,
   ...GARRISON_GATE,
   ...GATEHOUSE_COTTAGE,
   ...GARRISON_HOUSES,

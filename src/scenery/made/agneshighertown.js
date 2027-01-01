@@ -23,11 +23,11 @@ const CLEAN = { ...OLD, tones: hues([0x9c9284, 0x91877a, 0xa89f91, 0x888074, 0x9
 const WASH = { ...OLD, tones: hues([0xb0aca3, 0xbab6ad, 0xa5a198, 0xc0bdb5, 0xa09a90, 0xb4b0a7]), look: of('coursed', 0xb4aea3), mortar: of('concrete', 0xb3ada1), joint: 0.004, rag: 0.05, swell: 0.012, vary: 0.2, rough: 0.014, split: 0.34 };
 const BARN = { ...OLD, tones: hues([0x8a8274, 0x7e7669, 0x968d7e, 0x736b60]), look: of('rubble', 0x7d7b77), mortar: of('concrete', 0x8b806d), joint: 0.01, rag: 0.05, swell: 0.02, split: 0.36 };
 
-const sash = (u0, u1, y0, y1, more) => ({ u0, u1, y0, y1, style: { split: [], grid: [2, 2] }, make: 'sash', paint: WHITE, frame: 0.09, deep: 0.15, sill: false, ajar: false, ...more });
-const box = (m, f, ...q) => (m.level > 2 ? block(m, f, ...q, { c: 0.01, back: true }) : m.box(f, ...q, { under: true, back: true }));
-const rubble = (m, kind, seed) => (g, w) => granite(m, g, w, kind.size ? 'packed' : 'coursed', { ...kind, seed }), plain = (m, look) => (g, w) => m.wall(g, { ...w, look });
+export const sash = (u0, u1, y0, y1, more) => ({ u0, u1, y0, y1, style: { split: [], grid: [2, 2] }, make: 'sash', paint: WHITE, frame: 0.09, deep: 0.15, sill: false, ajar: false, ...more });
+export const box = (m, f, ...q) => (m.level > 2 ? block(m, f, ...q, { c: 0.01, back: true }) : m.box(f, ...q, { under: true, back: true }));
+export const rubble = (m, kind, seed) => (g, w) => granite(m, g, w, kind.size ? 'packed' : 'coursed', { ...kind, seed }), plain = (m, look) => (g, w) => m.wall(g, { ...w, look });
 // A wall across a frame at u, looking along `way`, its top a line of [o, y]. holes in o too; `more` for lintels and the like, given the wall's frame and the sign of its u.
-function end(m, f, u, way, line, make, foot, holes = []) {
+export function end(m, f, u, way, line, make, foot, holes = []) {
   const g = f.across(u, 0, way), s = -way, top = line.map(([o, y]) => [s * o, y]).sort((p, q) => p[0] - q[0]);
   make(g, { u0: top[0][0], u1: top.at(-1)[0], y0: foot, top, holes: holes.map((h) => ({ ...h, u0: Math.min(s * h.u0, s * h.u1), u1: Math.max(s * h.u0, s * h.u1) })) });
   return [g, (a, b, ...q) => box(m, g, Math.min(s * a, s * b), Math.max(s * a, s * b), ...q)];
@@ -35,7 +35,7 @@ function end(m, f, u, way, line, make, foot, holes = []) {
 // A stack that is one block of bare cement, with nothing standing out round its top.
 const stack = (m, f, u, o, w, l, y0, y1, look) => (m.level > 2 ? block(m, f, u - w / 2, u + w / 2, o - l / 2, o + l / 2, y0, y1, look, { back: true, c: 0.03 }) : m.box(f, u - w / 2, u + w / 2, o - l / 2, o + l / 2, y0, y1, look, { back: true }));
 // Two slopes of slates laid one by one, their undersides and ends, and what lies along the ridge.
-function slates(m, f, { u0, u1, mid, top, front, back, slate, growth, grown, along, wide = 0.27, gauge = 0.19, seed = 1 }) {
+export function slates(m, f, { u0, u1, mid, top, front, back, slate, growth, grown, along, wide = 0.27, gauge = 0.19, seed = 1 }) {
   const DARK = of('concrete', 0x3a3936);
   for (const [i, foot] of [front, back].entries()) { slated(m, f, { left: () => u0, right: () => u1, top: [mid, top], foot, wide, gauge, slate, growth, grown, seed: seed + i * 9 });
     if (m.level > 0.5) m.flat(f, [[u0, mid, top - 0.05], [u1, mid, top - 0.05], [u1, foot[0], foot[1] - 0.05], [u0, foot[0], foot[1] - 0.05]], [0, i ? 1 : -1, -1], DARK);
@@ -43,7 +43,7 @@ function slates(m, f, { u0, u1, mid, top, front, back, slate, growth, grown, alo
     for (const [u, s] of [[u0, -1], [u1, 1]]) m.flat(f, [[u, mid, top - 0.05], [u, foot[0], foot[1] - 0.05], [u, foot[0], foot[1] + 0.03], [u, mid, top + 0.03]], [s, 0, 0], DARK); }
   if (along) ridge(m, f, u0, u1, mid, top + 0.075, Math.abs((top - front[1]) / (front[0] - mid)), along, { r: 0.11, long: 0.4 });
 }
-const pot = (m, f, u, o, rings, look) => { if (m.level < 0.5) return; const [x, , z] = f.at(u, o, 0); m.mesh.lathe({ x, z, sides: m.level > 2 ? 18 : 8, rings, ...look }); };
+export const pot = (m, f, u, o, rings, look) => { if (m.level < 0.5) return; const [x, , z] = f.at(u, o, 0); m.mesh.lathe({ x, z, sides: m.level > 2 ? 18 : 8, rings, ...look }); };
 const wire = (m, f, points, look = WHITE, r = 0.007) => { if (m.level > 1) for (let i = 1; i < points.length; i++) m.mesh.bar(f.at(...points[i - 1]), f.at(...points[i]), r, look, 5); };
 // A television aerial of the old sort: a boom from one point [u, o, y] to another, `n` rods across it, each `wide` long.
 const aerial = (m, f, a, b, n, wide, look = IRON) => { if (m.level < 2) return; const d = [b[0] - a[0], b[1] - a[1]], l = Math.hypot(...d), c = [-d[1] / l, d[0] / l]; wire(m, f, [a, b], look, 0.009); for (let i = 0; i < n; i++) { const t = (i + 0.3) / n, w = wide * (0.62 + 0.38 * (1 - t)) * 0.5, p = a.map((v, k) => v + (b[k] - v) * t); wire(m, f, [[p[0] + c[0] * w, p[1] + c[1] * w, p[2]], [p[0] - c[0] * w, p[1] - c[1] * w, p[2]]], look, 0.0045); } };
