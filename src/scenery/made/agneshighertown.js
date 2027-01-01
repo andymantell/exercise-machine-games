@@ -5,15 +5,17 @@
 // P1199, P1200 and P1642 are older than P1087: Myrtle Cottage was white then. It stands here as P1087 has it, cleaned to its granite under new slates.
 // Judged: Rose Cottage's back and its flat-roofed room, the wing's far sides; Myrtle Cottage's garden room as drawn; Atlantic Cottage's south-west side and most of the barn, from their listings; all rooms.
 import { PAINTS, block, boulder, chance, corrugated, glazing, gutter, pipe, ridge, shiplap, slateEdge } from '../kit.js';
-import { Frame, Maker, lin } from '../parts.js';
+import { Frame } from '../parts.js';
 import { granite, lichen, oldBoards, slated } from '../recipes.js';
-import { OLD, gloss, grow, of } from './garrisongate.js';
+import { OLD_RUBBLE as OLD } from '../kit/walls.js';
+import { built as make, gloss, hexes as hues, of, sheet as plain } from '../kit/basics.js';
+import { grow } from '../kit/planting.js';
 
 const A = new Frame(-1645.98, 1730.79, -0.4781, 0.8783), M = new Frame(-1651.92, 1748.51, -0.6892, 0.7246), D = new Frame(-1658.01, 1741.36, -0.7894, -0.6139);
 const within = (f, u, o, du, dv) => { const [x, , z] = f.at(u, o, 0); return new Frame(x, z, f.t[0] * du + f.n[0] * dv, f.t[1] * du + f.n[1] * dv); }; // a frame turned inside another
 const W = within(A, 12.36, -5.38, 0.1144, -1), C = within(new Frame(-1661.3, 1750.8, -0.7299, 0.6825), 0, 4.2, 1, 0);
 const WHITE = gloss(0xeeeeea), BLACK = gloss(0x1d1e20, 'black'), IRON = of('concrete', 0x33302d), CEMENT = of('concrete', 0x86837a), REVEAL = of('render', 0x8f8d88), SILL = of('concrete', 0x5f5a53), CLAY = of('concrete', 0xb09468);
-const stones = (list) => list.map((c) => of('concrete', c)), hues = (list) => list.map(lin);
+const stones = (list) => list.map((c) => of('concrete', c));
 // The lane front and north end of Rose Cottage, grey and weathered; its south end, brown stones in broad cream pointing; the wing's rougher rubble; Myrtle Cottage's cleaned pink-grey granite; Atlantic Cottage's worn whitewash.
 const FRONT = { ...OLD, tones: hues([0x827c72, 0x79736a, 0x8b857a, 0x736d65, 0x857b6f, 0x918b81]), look: of('coursed', 0x7d7a74), mortar: of('concrete', 0x857d70), high: [0.16, 0.32], long: [0.2, 0.56], joint: 0.006, rag: 0.05, vary: 0.14, swell: 0.008, rough: 0.012, split: 0.34 };
 const SOUTH = { tones: hues([0x6f665a, 0x7a6f61, 0x665e54, 0x81776a, 0x756a5c, 0x6b655c]), look: of('coursed', 0x766f66), mortar: of('concrete', 0xb5a78a), size: [0.4, 0.23], big: 0.08, grain: 0.06, vary: 0.26, joint: 0.017, swell: 0.014, round: 0.12, stain: null, lichen: null };
@@ -25,7 +27,7 @@ const BARN = { ...OLD, tones: hues([0x8a8274, 0x7e7669, 0x968d7e, 0x736b60]), lo
 
 const sash = (u0, u1, y0, y1, more) => ({ u0, u1, y0, y1, style: { split: [], grid: [2, 2] }, make: 'sash', paint: WHITE, frame: 0.09, deep: 0.15, sill: false, ajar: false, ...more });
 const box = (m, f, ...q) => (m.level > 2 ? block(m, f, ...q, { c: 0.01, back: true }) : m.box(f, ...q, { under: true, back: true }));
-const rubble = (m, kind, seed) => (g, w) => granite(m, g, w, kind.size ? 'packed' : 'coursed', { ...kind, seed }), plain = (m, look) => (g, w) => m.wall(g, { ...w, look });
+const rubble = (m, kind, seed) => (g, w) => granite(m, g, w, kind.size ? 'packed' : 'coursed', { ...kind, seed });
 // A wall across a frame at u, looking along `way`, its top a line of [o, y]. holes in o too; `more` for lintels and the like, given the wall's frame and the sign of its u.
 function end(m, f, u, way, line, make, foot, holes = []) {
   const g = f.across(u, 0, way), s = -way, top = line.map(([o, y]) => [s * o, y]).sort((p, q) => p[0] - q[0]);
@@ -211,5 +213,4 @@ function barn(m) {
   if (some) for (const s of [1, -1]) m.flat(f, [[-0.1, CM, CR + 0.05], [CL + 0.1, CM, CR + 0.05], [CL + 0.1, CM + s * 0.2, CR - 0.07], [-0.1, CM + s * 0.2, CR - 0.07]], [0, s, 2], SHEET); stack(m, f, CL - 0.35, CM, 0.65, 0.7, 27.4, 28.45, OLDCEM);
 }
 
-const make = (...parts) => (mesh, level, b, Kit = Maker) => { const m = new Kit(mesh, level); for (const p of parts) p(m); };
 export const AGNES_HIGHER_TOWN = { 234965148: make(rose, porch, wing, flat, about, (m) => grow(m, 'agnesrose')), 234965146: make(myrtle, lean, (m) => grow(m, 'agnesmyrtle')), 234967162: make(atlantic, (m) => grow(m, 'agnesatlantic')), 234967157: make(barn) };

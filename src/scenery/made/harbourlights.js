@@ -4,13 +4,13 @@
 // Not seen, so judged: the wall and roof edge where the two houses meet, the store's far side, the depth of the porch in the gap, the rooms.
 // u runs along the front from left to right as seen from the street, o out from it to the street (so the sea is at -12.65); heights are above mean sea level.
 import { plant } from '../garden.js';
-import { PAINTS, ashlar, block, chance, gutter, pipe, ridge } from '../kit.js';
+import { ashlar, block, chance, gutter, pipe, ridge } from '../kit.js';
 import { LAYER } from '../textures.js';
 import { Frame, lin } from '../parts.js';
-import { lettering } from './lettering.js';
+import { gloss, of } from '../kit/basics.js';
+import { lettering } from '../kit/lettering.js';
 
 const F = new Frame(303.4, -567.7, 0.973688, 0.227884);
-const of = (layer, hex) => ({ layer: LAYER[layer], color: lin(hex) }), gloss = (hex, as = 'white') => ({ ...PAINTS[as], color: lin(hex) });
 const LIME = of('limewash', 0xf4f3ee), WHITES = [0xf6f5f1, 0xf1f0ea, 0xf8f7f3, 0xeeede6].map(lin), SMOOTH = of('render', 0xf5f4f0), PAINT = gloss(0xf6f6f4), TAR = of('render', 0x1c1e22), GRANITE = [0x59544b, 0x625c52, 0x514c45, 0x676055].map((c) => of('concrete', c));
 const SLATES = of('slate', 0x413e3c), HUNG = of('slate', 0x26282b), PANEL = of('slate', 0x55585c), GREENISH = of('slate', 0x4f5148), HIPS = of('concrete', 0x45413d), CLAY = of('concrete', 0x9c4f38), PLATE = gloss(0x23282e, 'black'), CABLE = gloss(0x2a2a2a, 'black'), GREY = gloss(0x8d9296, 'grey'), DARK = of('render', 0x17191b), STEP = of('concrete', 0x9a9a96);
 const BROWN = [0x665c50, 0x736756, 0x59514a, 0x7f735f, 0x625b54, 0x6e5f51].map(lin), RUBBLE = of('rubble', 0x837767), MORTAR = of('concrete', 0x50483f), PIERS = [0x74675c, 0x7e7165, 0x695e56, 0x85786b, 0x715f57, 0x79736b].map(lin), PIER = of('rubble', 0x786c60);

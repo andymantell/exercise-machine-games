@@ -5,12 +5,12 @@
 // u runs along the front from its left corner as seen from the garden, o out to the gate; heights are above mean sea level.
 import gardens from './gardens.gen.js';
 import { plant } from '../garden.js';
-import { PAINTS, ashlar, block, carriageLamp, chance, faced, ridge, slateEdge } from '../kit.js';
+import { ashlar, block, carriageLamp, chance, faced, ridge, slateEdge } from '../kit.js';
 import { LAYER } from '../textures.js';
 import { Frame, lin } from '../parts.js';
+import { gloss, of } from '../kit/basics.js';
 
 const F = new Frame(1425.6, -274.4, 0.70711, -0.70711), L = 9.57, G = 4.7, FOOT = 4.3, MID = -2.49, TOP = 10.31, EAVE = 8.65, FALL = (TOP - EAVE) / -MID, FLAT = 9.88, LOW = 7.3;
-const of = (layer, hex) => ({ layer: LAYER[layer], color: lin(hex) }), gloss = (hex, as = 'white', rough) => ({ ...PAINTS[as], color: lin(hex), ...(rough && { door: rough }) });
 const STONES = [0x847d75, 0x958e84, 0x746e68, 0x9b8f80, 0x7f746b, 0x8c867e, 0x6b665f, 0x988674, 0x8a7a70].map(lin), POINTING = of('concrete', 0x82786a), GRANITE = of('rubble', 0x93887a), PALER = [0xa49a89, 0xb0a593, 0x978e80, 0xa89a84, 0x9c9488].map(lin);
 const SLATE = of('slate', 0x757576), OLD = of('slate', 0x8b8272), UPVC = gloss(0xf3f5f6), LEAD = of('concrete', 0x66707c), SILL = of('concrete', 0x5d6268), RENDER = of('render', 0xd8d2c4), FELT = of('concrete', 0x7b7d7e), STACK = of('concrete', 0xb3a898), CEMENT = of('concrete', 0x77797a), POT = of('concrete', 0xd0bf9d), LOG = of('boards', 0x4a3018), DARK = gloss(0x3f2a22, 'brown', 200), DISH = gloss(0x66788c, 'grey');
 const BLOCKS = [0x8f857c, 0x9a8f85, 0x857a70, 0x968a80, 0x8a8078].map((c) => of('concrete', c)), BED = of('concrete', 0x4b4034), JOINT = of('concrete', 0x5d554d);

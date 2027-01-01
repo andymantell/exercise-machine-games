@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFileSync } from 'node:fs';
-import { text as settings } from '../tools/kit/index.mjs';
+import { FAMILIES, family, text as settings } from '../tools/kit/index.mjs';
 import { SAMPLES } from '../tools/kit/samples.js';
 import { EXAMPLES } from '../tools/kit/examples.js';
 import { PAINTS, archDoor, archHoles, ashlar, block, brickStack, door, faced, hippedDormer, lightWall, sashBay, shiplap, streetDoor, tub, window } from '../src/scenery/kit.js';
@@ -106,4 +106,9 @@ test('every sample of a recipe can be drawn at every level, and from further off
 test('no two plants or things in the garden have one name', () => {
   const s = readFileSync(new URL('../src/scenery/garden.js', import.meta.url), 'utf8');
   for (const part of s.split(/^const \w+ = \{$/m).slice(1)) { const names = [...part.slice(0, part.indexOf('\n};')).matchAll(/^ {2}(\w+)\(/gm)].map((m) => m[1]); assert.deepEqual(names.filter((n, i) => names.indexOf(n) !== i), []); }
+});
+
+test('each part of the kit has a name of its own and a line that says what it is', () => { // two shifts at once may each bring a `porchLamp`
+  const all = FAMILIES.flatMap((file) => family(file).parts.map((p) => ({ ...p, file }))), names = all.map((p) => p.name); assert.ok(all.length > 90, `${all.length} parts`);
+  assert.deepEqual(all.filter((p, i) => names.indexOf(p.name) !== i).map((p) => `${p.file}: ${p.name}`), []); assert.deepEqual(all.filter((p) => p.note.length < 12).map((p) => `${p.file}: ${p.name}`), [], 'write a comment right over it');
 });

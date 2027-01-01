@@ -3,38 +3,23 @@
 import { PAINTS, timber } from '../kit.js';
 import { bicycle } from '../kit-bicycle.js';
 import { Frame } from '../parts.js';
-import { boulderWall } from '../drywall.js';
 import { plant } from '../garden.js';
-import { gloss, of } from './seagarden.js';
-import { board, flags, hedge, low, set } from './redroofs.js';
-import { level } from './abbeyfarm.js';
-import own from './own.gen.js';
+import { dryWall as drystone, fieldWall as low } from '../kit/yardwalls.js';
+import { flags } from '../kit/ground.js';
+import { gloss, of } from '../kit/basics.js';
+import { growBig as plants, hedgeAlong as hedge, set } from '../kit/planting.js';
+import { paintedBoards as level } from '../kit/walls.js';
+import { steamer, sunshade, teakTable as board } from '../kit/furniture.js';
+// Moved to the kit on 2027-01-01; still to be had here for work begun before that. Take them from the kit.
+export { growBig as plants } from '../kit/planting.js';
+export { sunshade, steamer } from '../kit/furniture.js';
+export { dryWall as drystone } from '../kit/yardwalls.js';
 
 const F = new Frame(-1056.88, -4862.81, 0.9871, 0.1598), S = new Frame(-1035.514, -4881.308, 0.5122, -0.8589), M = new Frame(-1049.079, -4886.671, 0.5362, -0.8441);
-const STONE = [0xb0a698, 0xa09586, 0xbdb3a5, 0x92887b, 0xa8987f].map((h) => of('concrete', h)), CORE = of('rubble', 0x8c8274), GREEN = gloss(0x2f5a3a, 'green'), WICKER = [0x8a7458, 0x7b664c, 0x97815f], CANVAS = of('render', 0xeeebe2), TEAL = of('render', 0x1f4d45), WOOD = [0xa89c8a, 0x9a8e7c, 0xb3a896], LEAF = [0x54702f, 0x445f27, 0x6a863c, 0x38501f], GOLDEN = [0x6f7f34, 0x5b6c2a, 0x84903f, 0x4a5a22];
-// The plants of a garden: from afar only what is big enough to tell.
-const BIG = new Set(['bush', 'roundbush', 'leafy', 'silverbush', 'laurel', 'mirrorbush', 'cabbage', 'mophead', 'hebe', 'olearia', 'euonymus']);
-export const plants = (m, name) => { const rows = own.gardens[name] ?? [], big = rows.filter((r) => BIG.has(r[0]) && r[4] > 1.5); plant(m.mesh, m.level > 1 ? rows : m.level < 1 ? big.filter((r) => !['cabbage', 'mophead'].includes(r[0])) : big.filter((r, i) => (r[0] === 'cabbage' ? r[4] > 4 : i % 2 === 0)), m.level); };
+const GREEN = gloss(0x2f5a3a, 'green'), WICKER = [0x8a7458, 0x7b664c, 0x97815f], LEAF = [0x54702f, 0x445f27, 0x6a863c, 0x38501f], GOLDEN = [0x6f7f34, 0x5b6c2a, 0x84903f, 0x4a5a22];
 // An old palm by the front, its two heads gone brown in the wind (P1240, P1241).
 function brownPalm(m, f, u, o, y, high) { if (m.level < 1) return; const B = of('rubble', 0x96897a), fork = f.at(u, o, y + high * 0.62), base = f.at(u, o, y - 0.2); m.mesh.bar(base, fork, 0.1, B, 7); for (const [a, h] of [[-0.35, 0.95], [0.4, 0.86]]) { const t = f.at(u + a, o - 0.1, y + high * h); m.mesh.bar(fork, t, 0.075, B, 6); plant(m.mesh, [['saltcrown', t[0], t[2], t[1], 1.7, a * 3]], m.level, true); } }
 
-// A square parasol of pale canvas, up: eight sides, a skirt round its edge, on a wooden pole.
-export function sunshade(m, f, u, o, y, { top = 2.5, r = 1.6, turn = 0.2 } = {}) {
-  const n = 8, rim = (i, k, h) => [u + r * k * Math.cos(turn + (i * 2 * Math.PI) / n), o + r * k * Math.sin(turn + (i * 2 * Math.PI) / n), y + h], tone = (v) => ({ ...CANVAS, color: CANVAS.color.map((c) => c * v) });
-  for (let i = 0; i < n; i++) { const c = Math.cos(turn + ((i + 0.5) * 2 * Math.PI) / n), s = Math.sin(turn + ((i + 0.5) * 2 * Math.PI) / n); m.flat(f, [rim(i, 1, top - 0.52), rim(i + 1, 1, top - 0.52), [u, o, y + top]], [c, s, 2], tone(1)); m.flat(f, [rim(i, 0.99, top - 0.53), rim(i + 1, 0.99, top - 0.53), [u, o, y + top - 0.03]], [0, 0, -1], tone(0.8)); if (m.level < 2) continue; m.flat(f, [rim(i, 1, top - 0.52), rim(i + 1, 1, top - 0.52), rim(i + 1, 1.01, top - 0.68), rim(i, 1.01, top - 0.68)], [c, s, 0], tone(0.94)); }
-  if (m.level > 1) { m.mesh.bar(f.at(u, o, y), f.at(u, o, y + top + 0.06), 0.025, timber(f, 0x8a6a48, 'y'), 6); m.mesh.lathe({ x: f.at(u, o, 0)[0], z: f.at(u, o, 0)[2], sides: 10, rings: [[0.24, y], [0.24, y + 0.07], [0.05, y + 0.1]], ...of('concrete', 0x6d6963) }); }
-}
-// A steamer chair of teak gone grey with a green cushion on it: head at u, o, its feet `turn` round from +o.
-export function steamer(m, f, u, o, y, turn = 0, bare = false) { // bare: its slats, no cushion on them
-  if (m.level < 2) return; const [x, , z] = f.at(u, o, 0), c = Math.cos(turn), s = Math.sin(turn), g = new Frame(x, z, f.t[0] * c - f.n[0] * s, f.t[1] * c - f.n[1] * s), W = timber(g, WOOD[0], 'o', u), line = [[-0.1, 1.0], [0.68, 0.36], [1.12, 0.4], [1.9, 0.28]];
-  for (let i = 1; i < 4; i++) { const [a, p] = line[i - 1], [b, q] = line[i], w = 0.27; if (bare) { for (let k = -3; k < 4; k++) { const x = k * 0.085; m.flat(g, [[x - 0.033, a, y + p], [x + 0.033, a, y + p], [x + 0.033, b, y + q], [x - 0.033, b, y + q]], [0, i === 1 ? 1 : 0, 1], W); m.flat(g, [[x - 0.033, a, y + p - 0.015], [x + 0.033, a, y + p - 0.015], [x + 0.033, b, y + q - 0.015], [x - 0.033, b, y + q - 0.015]], [0, 0, -1], W); } for (const k of [-1, 1]) m.mesh.bar(g.at(k * 0.31, a, y + p), g.at(k * 0.31, b, y + q), 0.025, W, 4); continue; } m.flat(g, [[-w, a, y + p + 0.07], [w, a, y + p + 0.07], [w, b, y + q + 0.07], [-w, b, y + q + 0.07]], [0, i === 1 ? 1 : 0, 1], TEAL); m.flat(g, [[-w, a, y + p], [w, a, y + p], [w, b, y + q], [-w, b, y + q]], [0, 0, -1], TEAL); for (const k of [-1, 1]) { m.flat(g, [[k * w, a, y + p], [k * w, b, y + q], [k * w, b, y + q + 0.07], [k * w, a, y + p + 0.07]], [k, 0, 0], TEAL); m.mesh.bar(g.at(k * 0.31, a, y + p), g.at(k * 0.31, b, y + q), 0.025, W, 4); } }
-  for (const k of [-1, 1]) { m.mesh.bar(g.at(k * 0.31, 0.25, y), g.at(k * 0.31, 1.1, y + 0.62), 0.022, W, 4); m.mesh.bar(g.at(k * 0.31, 1.25, y), g.at(k * 0.31, 0.45, y + 0.6), 0.022, W, 4); m.mesh.bar(g.at(k * 0.31, 1.75, y), g.at(k * 0.31, 1.7, y + 0.3), 0.022, W, 4); m.box(g, k * 0.33 - 0.035, k * 0.33 + 0.035, 0.42, 1.12, y + 0.6, y + 0.63, W, { under: true, back: true }); }
-}
-// Field stones laid dry along a line of [u, o, foot, top], shown on the side `side`; behind them a low core.
-export function drystone(m, f, line, side, seed, size = 0.4) {
-  for (let i = 1; i < line.length; i++) { const [a, p, y0, y1] = line[i - 1], [b, q, , h] = line[i], A = f.at(a, p, 0), B = f.at(b, q, 0), g = new Frame(A[0], A[2], B[0] - A[0], B[2] - A[2]), L = Math.hypot(B[0] - A[0], B[2] - A[2]); m.box(g, 0, L, -0.2, 0.2, y0 - 0.5, Math.min(y1, h) - 0.08, CORE, { back: true }); }
-  boulderWall(m, f, line, { looks: STONE, side, wide: 0.55, size, seed });
-}
 
 // A clothes airer that turns on its post, open.
 function airer(m, f, u, o, y, top) { const near = m.level > 2, T = of('render', 0x8f9598), A = f.at(u, o, y); m.mesh.bar(A, [A[0], top, A[2]], 0.025, T, 6); for (let i = 0; i < 4; i++) { const a = 0.4 + (i * Math.PI) / 2, e = [A[0] + 1.25 * Math.cos(a), top + 0.35, A[2] + 1.25 * Math.sin(a)], a2 = a + Math.PI / 2; m.mesh.bar([A[0], top - 0.35, A[2]], e, 0.013, T, 4); for (const k of near ? [0.55, 0.75, 0.98] : [0.98]) m.mesh.bar([A[0] + (e[0] - A[0]) * k, top - 0.35 + 0.7 * k, A[2] + (e[2] - A[2]) * k], [A[0] + 1.25 * k * Math.cos(a2), top - 0.35 + 0.7 * k, A[2] + 1.25 * k * Math.sin(a2)], 0.004, T, 3); } }

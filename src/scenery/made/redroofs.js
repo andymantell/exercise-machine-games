@@ -2,17 +2,19 @@
 // Read from P1260 (all three fronts), P1338 and P1216 (their east gables and the backs of the roofs), P1337. Solved together, photos and laser survey, with the shared tools (photo-tools/house).
 // Each stands in its own frame: u along the front from its west corner, o out from the front wall. The table H has what differs. Heights are metres over mean sea.
 // Judged: the backs' windows and doors but Merrick's east one, Mincarlo's and Merrick's west gables but for what P1260 shows, all rooms, what the plants hide of the fronts' feet.
-import { PAINTS, ashlar, chance, gutter, pipe, ridge } from '../kit.js';
-import { Frame, lin } from '../parts.js';
-import { LAYER } from '../textures.js';
-import { clippedHedge, plant } from '../garden.js';
-import { boulderWall } from '../drywall.js';
+import { ashlar, chance, gutter, pipe, ridge } from '../kit.js';
+import { Frame } from '../parts.js';
+import { plant } from '../garden.js';
 import own from './own.gen.js';
-import { GRANITE, POINTING as JOINTS, lichen, pantiles } from '../recipes.js';
+import { GRANITE, lichen, pantiles } from '../recipes.js';
+import { fieldWall as low } from '../kit/yardwalls.js';
+import { flags } from '../kit/ground.js';
+import { gloss, of } from '../kit/basics.js';
+import { hedgeAlong as hedge, set } from '../kit/planting.js';
+import { teakTable as board } from '../kit/furniture.js';
 
-const of = (layer, hex) => ({ layer: LAYER[layer], color: lin(hex) }), gloss = (hex, like = 'white') => ({ ...PAINTS[like], color: lin(hex) });
 const WHITE = gloss(0xf2f3f1), BLACK = gloss(0x24221f, 'black'), LEAD = of('render', 0x9a9c98), GOLD = of('concrete', 0xaf752a), CAST = of('concrete', 0x9c9179), SILL = of('concrete', 0x77706a);
-const RUBBLE = GRANITE.coursed.look, POINTING = JOINTS.tan, CAST_ON = of('render', 0xa5937b), PALE = of('render', 0xe7e4dc), BEIGE = of('render', 0xb9a78e);
+const RUBBLE = GRANITE.coursed.look, CAST_ON = of('render', 0xa5937b), PALE = of('render', 0xe7e4dc), BEIGE = of('render', 0xb9a78e);
 const L = 9.57, EAVE = 0.24, TOP = -2.79, REAR = -5.41, LOW = -7.93, SIDE = 6.65, LINK = -3.7, FRONT = -3.0, CREST = -5.52, FOOT = 5.5, F1 = 0.766, F2 = 0.848, F3 = 0.79; // where walls and ridges stand; the falls of the front, the back and the link's front slope
 const H = {
   maiden: { at: [-1099.09, -4870.98, 0.8409, 0.5411], R: 13.24, floor: 6.72, up: [[2.09, 2.95], [4, 4.73], [7.48, 8.2]], low: [[2.09, 2.95, 7.5, 8.83], [7.46, 8.2, 7.5, 8.83]], door: [4.03, 4.73, 6.8, 8.83], slide: [-2.62, -1.0, 6.98, 8.78], pipe: 9.38, stony: true, flue: [-0.12, 14.2, 0x8f8a80] },
@@ -58,27 +60,11 @@ function house(m, h, n) {
 }
 
 // What stands round them (P1260, P1337): terraces of flags, low walls, gate, hedges and fence. The plants are in tools/scenery/own/redroofs.json, places in these same frames.
-const FLAGS = [0x8d8172, 0x978b7a, 0x82776a, 0x9f9382].map((h) => of('concrete', h)), BED = of('concrete', 0x6d6356), SILVER = [0xa9a192, 0x9b9384, 0xb4ac9c].map((h) => of('boards', h)), WALLSTONE = [0x8a7c69, 0x7b6e5c, 0x988a75, 0x6d6151, 0x85796c].map((h) => of('concrete', h)), WIRE = of('render', 0x8d8f8c), REDDISH = of('boards', 0x5d3323), CANVAS = of('render', 0xe2d3b4);
-const inside = (ring, u, o) => { let odd = false; for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) { const [a, p] = ring[i], [b, q] = ring[j]; if (p > o !== q > o && u < a + ((b - a) * (o - p)) / (q - p)) odd = !odd; } return odd; };
-// Paving inside a ring of [u, o] that turns no corner inwards along o: one bed, and close to a flag to each 0.6 by 0.45 m on it.
-function flags(m, f, ring, y, seed) {
-  const us = ring.map((p) => p[0]), os = ring.map((p) => p[1]), O0 = Math.min(...os), O1 = Math.max(...os), near = m.level > 2, step = near ? 0.45 : 0.9, span = (o) => { const x = []; for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) { const [a, p] = ring[i], [b, q] = ring[j]; if (p > o !== q > o) x.push(a + ((b - a) * (o - p)) / (q - p)); } return x.sort((a, b) => a - b); };
-  for (let o = O0, j = 0; o < O1 - 0.02; o += step, j++) { const e = Math.min(O1, o + step), x = span((o + e) / 2); for (let k = 1; k < x.length; k += 2) { m.flat(f, [[x[k - 1], o, y], [x[k], o, y], [x[k], e, y], [x[k - 1], e, y]], [0, 0, 1], near ? BED : FLAGS[1]); if (near) for (let u = x[k - 1] - 0.3 * (j % 2), i = 0; u < x[k]; i++) { const w = 0.45 + 0.3 * chance(seed + i * 3.1 + j * 7.7), a = Math.max(u, x[k - 1]) + 0.008, b = Math.min(u + w, x[k]) - 0.008; if (b - a > 0.05) m.flat(f, [[a, o + 0.008, y + 0.012], [b, o + 0.008, y + 0.012], [b, e - 0.008, y + 0.012 + 0.004 * chance(i + j)], [a, e - 0.008, y + 0.012]], [0, 0, 1], FLAGS[Math.floor(chance(seed + i * 5.3 + j * 2.9) * 4)]); u += w; } } }
-  for (let i = 0; i < ring.length; i++) { const [a, p] = ring[i], [b, q] = ring[(i + 1) % ring.length]; m.flat(f, [[a, p, y - 0.45], [b, q, y - 0.45], [b, q, y], [a, p, y]], [q - p, a - b, 0], BED); m.flat(f, [[a, p, y - 0.45], [b, q, y - 0.45], [b, q, y], [a, p, y]], [p - q, b - a, 0], BED); }
-}
-// A low wall of field stones along a line of [u, o], both faces.
-function low(m, f, line, foot, top, seed, wide = 0.34) {
-  for (let i = 1; i < line.length; i++) { const [a, p] = line[i - 1], [b, q] = line[i], A = f.at(a, p, 0), B = f.at(b, q, 0), l = Math.hypot(b - a, q - p), g = new Frame(A[0], A[2], B[0] - A[0], B[2] - A[2]); m.box(g, -0.1, l + 0.1, -wide / 2, wide / 2, foot, top - 0.05, m.level > 2 ? POINTING : WALLSTONE[0], { back: true }); }
-  if (m.level > 1) for (const side of [1, -1]) boulderWall(m, f, line.map(([u, o]) => [u, o, foot, top]), { looks: WALLSTONE, side, wide, size: 0.26, seed: seed + side });
-}
+const SILVER = [0xa9a192, 0x9b9384, 0xb4ac9c].map((h) => of('boards', h)), WIRE = of('render', 0x8d8f8c), REDDISH = of('boards', 0x5d3323), CANVAS = of('render', 0xe2d3b4);
 const pale = (m, f, a, b, foot, high, n, seed) => { // upright boards from a to b ([u, o]), on two rails
   const A = f.at(...a, 0), B = f.at(...b, 0), l = Math.hypot(b[0] - a[0], b[1] - a[1]), g = new Frame(A[0], A[2], B[0] - A[0], B[2] - A[2]); if (m.level < 2) { for (const s of [1, -1]) m.flat(g, [[0, 0, foot], [l, 0, foot], [l, 0, foot + high], [0, 0, foot + high]], [0, s, 0], SILVER[0]); return; }
   for (let i = 0; i < n; i++) m.box(g, (l * i) / n + 0.012, (l * (i + 1)) / n - 0.012, -0.01, 0.012, foot + 0.05, foot + high * (0.95 + 0.07 * chance(seed + i)), SILVER[i % 3], { back: true }); for (const h of [0.22, 0.75]) m.box(g, 0, l, -0.05, -0.01, foot + high * h, foot + high * h + 0.07, SILVER[1], { back: true, under: true });
 };
-const hedge = (m, f, line, y, how) => clippedHedge(m.mesh, line.map(([u, o]) => { const [x, , z] = f.at(u, o, 0); return [x, z, y]; }), how, m.level);
-const set = (m, f, rows) => plant(m.mesh, rows.map(([kind, u, o, y, size, turn = 0]) => { const [x, , z] = f.at(u, o, 0); return [kind, x, z, y, size, turn + Math.atan2(f.n[1], f.n[0])]; }), m.level, true); // turn 0 faces away from the house
-// A long table of teak gone silver, its middle at u, o.
-function board(m, f, u, o, l, w, y) { const n = Math.round(w / 0.17), d = w / n; for (let k = 0; k < n; k++) m.box(f, u - l / 2, u + l / 2, o - w / 2 + k * d + 0.006, o - w / 2 + (k + 1) * d - 0.006, y + 0.68, y + 0.72, SILVER[k % 3], { under: true, back: true }); for (const a of [-1, 1]) for (const b of [-1, 1]) m.box(f, u + a * (l / 2 - 0.1) - 0.035, u + a * (l / 2 - 0.1) + 0.035, o + b * (w / 2 - 0.08) - 0.035, o + b * (w / 2 - 0.08) + 0.035, y, y + 0.68, SILVER[1], { back: true }); }
 const frameOf = (h) => new Frame(...h.at);
 
 function aroundMaiden(m) {

@@ -2,7 +2,7 @@
 // Read from P749 (the front, 2011), P1008 (the same front over the hedges), P722 (from the west along the lane), P1025 (from the air), solved together with the laser survey: corners fall within 2 pixels.
 // F: u along the front from the wing's west corner, o out from the front wall towards the lane. Heights are metres over mean sea.
 // Judged: everything behind (its shape is the survey's and the map's, its openings made up), the west wall's small window (P1008 has only its shadow), the rooms. The name on the slate by the porch can't be read, so it is left blank.
-import { PAINTS, block, chance, glazing, ridge, rolltiles, shiplap, tub } from '../kit.js';
+import { block, chance, glazing, ridge, rolltiles, shiplap, tub } from '../kit.js';
 import { bicycle } from '../kit-bicycle.js';
 import { COVERS } from '../looks.js';
 import { Frame, lin } from '../parts.js';
@@ -10,8 +10,8 @@ import { LAYER } from '../textures.js';
 import { plant } from '../garden.js';
 import { boulderWall } from '../drywall.js';
 import own from './own.gen.js';
+import { gloss, of } from '../kit/basics.js';
 
-const of = (layer, hex) => ({ layer: LAYER[layer], color: lin(hex) }), gloss = (hex, like = 'white') => ({ ...PAINTS[like], color: lin(hex) });
 const F = new Frame(2000.13, -6210.23, 0.973, -0.2308);
 const LIME = of('render', 0xefeee6), WHITE = gloss(0xf0efe8), SAGE = gloss(0x8d8f6d), LEAF = gloss(0x74774f, 'sage'), DARK = gloss(0x2b2c2d, 'black'), SILL = of('slate', 0x3b3d3e), SLATE = { layer: LAYER.slate, color: lin(0x6f7574) }, RED = of('concrete', 0xa35d44), CAST = of('concrete', 0xaaa28c), STEP = of('concrete', 0x8f8774), STEEL = gloss(0xa9adb0, 'grey');
 const TILE = [0xa8614a, 0xae6850, 0x9f5a44, 0xb06d55, 0xa4634e].map(lin), FAR = { ...COVERS.pantile, color: lin(0x93523e) };

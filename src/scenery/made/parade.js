@@ -2,45 +2,28 @@
 // P322 and P365 from the street and the Park, solved together with six more photographs of the houses round the Park; the backs from the air, P24 and P1403.
 // Both are seen only aslant from the street, so what stands deep in their openings is judged: the sashes' panes, the two doors, how far the canopies reach. Judged too: the backs' ground floor.
 // u runs along the front from left to right as seen from the street, o out from it; heights are above mean sea level. What the other houses of the group share is here as well.
-import { PAINTS, block, gutter, ridge } from '../kit.js';
-import { LAYER } from '../textures.js';
+import { block, gutter, ridge } from '../kit.js';
 import { Frame, lin } from '../parts.js';
-import { granite, lichen, slated } from '../recipes.js';
+import { granite, lichen } from '../recipes.js';
+import { backBlock } from '../kit/walls.js';
+import { boxSash as sash, sills } from '../kit/windows.js';
+import { chimneyPot as pot, shaft } from '../kit/chimneys.js';
+import { gloss, of } from '../kit/basics.js';
+import { halfHip, hippedSlope as side } from '../kit/roofs.js';
+// Moved to the kit on 2027-01-01; still to be had here for work begun before that. Take them from the kit.
+export { of, gloss } from '../kit/basics.js';
+export { boxSash as sash, sills } from '../kit/windows.js';
+export { hippedSlope as side, halfHip } from '../kit/roofs.js';
+export { kerbRailings as rails } from '../kit/metal.js';
+export { aerial } from '../kit/fittings.js';
+export { chimneyPot as pot, shaft } from '../kit/chimneys.js';
 
-export const of = (layer, hex) => ({ layer: LAYER[layer], color: lin(hex) }), gloss = (hex, as = 'white') => ({ ...PAINTS[as], color: lin(hex) });
 export const WHITE = gloss(0xf4f5f3), PLASTIC = gloss(0xe6e7e4), BLACK = gloss(0x1b1c1e, 'black'), IRON = gloss(0x232628, 'black'), SILL = of('concrete', 0x77736b), CEMENT = of('concrete', 0x8b867b), FELT = of('concrete', 0x8d9294), PAVE = of('concrete', 0x6e6c68), RED = gloss(0x7c1a1e, 'red'), ALOFT = of('slate', 0x5a5854);
 export const FOOT = 3.3;
-// A white box sash with its frame showing, `across` panes wide, one row to each half of it or two.
-export const sash = (u0, u1, y0, y1, across = 2, more = {}) => ({ u0, u1, y0, y1, make: 'sash', paint: WHITE, frame: 0.09, deep: 0.05, ajar: false, sill: false, ...more, style: { split: [], grid: [across, across > 2 ? 4 : 2], ...more.style } });
-export const sills = (m, f, holes, look = SILL, out = 0.08) => { if (m.level > 0.5) for (const h of holes) m.box(f, h.u0 - 0.09, h.u1 + 0.09, -0.03, out, h.y0 - 0.06, h.y0, look, { under: true }); };
 
-// One side of a roof, slate by slate: from the ridge [o, y] to its foot [o, y]. hips: { left: [y, in], right: [y, in] }: over that height the slope draws in, by `in` metres at the ridge.
-export function side(m, f, a, b, top, foot, { hips = {}, ...more }) {
-  const run = Math.hypot(foot[0] - top[0], foot[1] - top[1]), inn = (h) => (v) => { if (!h) return 0; const y = top[1] + ((foot[1] - top[1]) * v) / run; return Math.max(0, (h[1] * (y - h[0])) / (top[1] - h[0])); }, l = inn(hips.left), r = inn(hips.right);
-  if (m.level > 1 || (!hips.left && !hips.right)) { slated(m, f, { left: (v) => a + l(v), right: (v) => b - r(v), top, foot, ...more }); return; }
-  // further off one slope with its corners cut
-  const s = Math.sign(foot[0] - top[0]), at = (y) => top[0] + ((foot[0] - top[0]) * (top[1] - y)) / (top[1] - foot[1]), up = 0.03, pts = [[a + (hips.left?.[1] ?? 0), ...top], [b - (hips.right?.[1] ?? 0), ...top], ...(hips.right ? [[b, at(hips.right[0]), hips.right[0]]] : []), [b, ...foot], [a, ...foot], ...(hips.left ? [[a, at(hips.left[0]), hips.left[0]]] : [])];
-  m.flat(f, pts.map(([u, o, y]) => [u, o, y + up]), [0, s * (top[1] - foot[1]), Math.abs(foot[0] - top[0])], { ...ALOFT, whole: true });
-}
-// The end of a half-hipped roof: the small slope that leans in over the end wall. g looks out of the end; its o runs out, so the ridge lies at -inn.
-export function halfHip(m, g, [p, q], mid, y, inn, ridgeY, more) { const e = 0.03, fall = (ridgeY - y) / inn, k = (inn + e) / inn; p = mid + (p - mid) * k; q = mid + (q - mid) * k; m.flat(g, [[p, e, y - fall * e], [q, e, y - fall * e], [mid, -inn, ridgeY]], [0, fall, 1], m.level > 1 ? of('concrete', 0x35332f) : { ...ALOFT, whole: true }); if (m.level > 1) slated(m, g, { left: (v) => mid + ((p - mid) * v) / Math.hypot(inn + e, ridgeY - y + fall * e), right: (v) => mid + ((q - mid) * v) / Math.hypot(inn + e, ridgeY - y + fall * e), top: [-inn, ridgeY], foot: [e, y - fall * e], ...more }); }
 
-// Plain iron railings on a kerb: round bars through a flat rail, each with a small pointed head (P1389). At the middle level fewer bars and two rails.
-export function rails(m, f, u0, u1, o, foot, rail, look) {
-  if (m.level > 2) { const n = Math.round((u1 - u0) / 0.15); for (const y of [foot + 0.08, rail - 0.02]) m.box(f, u0, u1, o - 0.018, o + 0.018, y - 0.006, y + 0.006, look, { under: true, back: true }); for (let i = 0; i <= n; i++) { const u = u0 + ((u1 - u0) * i) / n, [x, , z] = f.at(u, o, 0); m.mesh.bar(f.at(u, o, foot - 0.02), f.at(u, o, rail + 0.03), 0.0095, look, 6); m.mesh.lathe({ x, z, sides: 5, rings: [[0.009, rail + 0.02], [0.021, rail + 0.045], [0.016, rail + 0.07], [0.001, rail + 0.13]], ...look }); } } else if (m.level > 1) { for (const y of [foot + 0.1, rail]) m.box(f, u0, u1, o - 0.012, o + 0.012, y - 0.015, y + 0.015, look, { under: true, back: true }); for (let u = u0; u <= u1; u += 0.3) m.box(f, u - 0.01, u + 0.01, o - 0.01, o + 0.01, foot, rail + 0.12, look, { back: true }); }
-}
-export function aerial(m, f, u, o, y, high, way = 1) {
-  if (m.level < 3) return; const bar = (p, q, r = 0.005) => m.mesh.bar(f.at(...p), f.at(...q), r, gloss(0x8b8f92, 'grey'), 4), t = y + high; bar([u, o, y - 0.3], [u, o, t], 0.015); bar([u - 0.1 * way, o, t - 0.06], [u + 0.75 * way, o, t - 0.03], 0.008); for (let i = 0; i < 7; i++) { const v = u + way * (0.02 + i * 0.11); bar([v, o, t - 0.24], [v, o, t + 0.14]); }
-}
-export const pot = (m, f, u, o, y, high, look, r = 0.12) => { const [x, , z] = f.at(u, o, 0); if (m.level > 1) m.mesh.lathe({ x, z, sides: m.level > 2 ? 14 : 7, rings: [[r * 1.12, y - 0.02], [r * 1.05, y + 0.05], [r * 0.9, y + high * 0.82], [r * 1.12, y + high * 0.86], [r * 1.12, y + high], [r * 0.75, y + high], [r * 0.7, y + high - 0.12], [0.001, y + high - 0.12]], ...look }); else if (m.level > 0.5) m.box(f, u - r, u + r, o - r, o + r, y, y + high, look, { back: true }); };
-// A shaft of cement or stone with a course standing out near its top.
-export function shaft(m, f, u0, u1, o0, o1, y0, y1, look, cap = look) { if (m.level < 1) { m.box(f, u0, u1, o0, o1, y0, y1, look, { back: true }); return; } block(m, f, u0, u1, o0, o1, y0, y1 - 0.2, look, { c: 0.015, back: true }); block(m, f, u0 - 0.05, u1 + 0.05, o0 - 0.05, o1 + 0.05, y1 - 0.2, y1 - 0.08, cap, { c: 0.02, back: true }); block(m, f, u0 + 0.01, u1 - 0.01, o0 + 0.01, o1 - 0.01, y1 - 0.08, y1, cap, { c: 0.03, back: true }); }
 // A plain block built on behind, under a flat roof or a lean of slates: o0 is its far wall, o1 the wall it stands against; y0, y1 its height at each.
-export function behind(m, f, u0, u1, o0, o1, y0, y1, look, { holes = [], roof = FELT, ends = [true, true] } = {}) {
-  const B = f.back(0, 0); m.wall(B, { u0: -u1, u1: -u0, o: -o0, y0: FOOT, top: [[-u1, y0], [-u0, y0]], look, holes: holes.map((h) => ({ ...h, u0: -h.u1, u1: -h.u0 })) });
-  if (ends[0]) m.wall(f.across(u0, 0, -1), { u0: o0, u1: o1, y0: FOOT, top: [[o0, y0], [o1, y1]], look }); if (ends[1]) m.wall(f.across(u1, 0, 1), { u0: -o1, u1: -o0, y0: FOOT, top: [[-o1, y1], [-o0, y0]], look });
-  const k = (y1 - y0) / (o1 - o0), e = 0.1; m.flat(f, [[u0 - 0.04, o0 - e, y0 - k * e + 0.07], [u1 + 0.04, o0 - e, y0 - k * e + 0.07], [u1 + 0.04, o1, y1 + 0.07], [u0 - 0.04, o1, y1 + 0.07]], [0, -k, 1], roof); if (m.level > 0.5) m.box(f, u0 - 0.05, u1 + 0.05, o0 - e - 0.03, o0 - e + 0.05, y0 - k * e - 0.07, y0 - k * e + 0.075, PLASTIC, { under: true, back: true });
-}
+export const behind = (m, f, u0, u1, o0, o1, y0, y1, look, more) => backBlock(m, f, u0, u1, o0, o1, y0, y1, look, { foot: FOOT, ...more }); // the ground is one round the Park
 
 const F = new Frame(368.19, -547.17, 0.9872, -0.1592), JOIN = 10.55, END = 18.4, WALL = 9.14, RIDGE = 12.15, MID = -3.75, REAR = -8, BACKTOP = RIDGE + (REAR - MID) * 0.76, HIP = 10.84, INN = 0.4, front = (o) => 9.24 - 0.776 * o, down = (o) => RIDGE + (o - MID) * 0.76;
 const CREAMWASH = of('render', 0xece9df), REVEAL = of('render', 0xf2f1ec), BACK = of('render', 0xd9cfb8), SOOT = of('concrete', 0x716b60), OCHRE = of('concrete', 0x857650), REDPOT = of('concrete', 0x7f3528), PLUM = gloss(0x5a1c22, 'red');
