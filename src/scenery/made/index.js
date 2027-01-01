@@ -18,6 +18,8 @@ import { MINCARLO } from './mincarlo.js';
 import { CARN_THOMAS } from './carnthomas.js';
 import { HELL_BAY } from './hellbay.js';
 import { FRAGGLE_ROCK } from './fragglerock.js';
+import { PORTHMELLON_LANE } from './porthmellonlane.js';
+import { LOWER_GANILLY } from './lowerganilly.js';
 import { SOLEIL_DOR } from './soleildor.js';
 import { SOLEIL_BEACH } from './soleilbeach.js';
 import { ALTAMIRA } from './altamira.js';
@@ -37,6 +39,7 @@ import { SMUGGLERS_RIDE } from './smugglersride.js';
 import { HARBOURSIDE } from './harbourside.js';
 import { HIGHER_TOWN } from './highertown.js';
 import { HUGH_STREET } from './hughstreet.js';
+import { THE_BANK } from './thebank.js';
 import { karma } from './karma.js';
 import { ST_MARYS } from './stmarys.js';
 import { PAINTED_TERRACE } from './paintedterrace.js';
@@ -169,6 +172,7 @@ export const MADE = {
   ...PARADE,
   ...RIVIERA_HOUSE,
   ...SHEARWATER,
+  ...THE_BANK,
   ...BAY_VIEW,
   ...MINCARLO,
   ...CARN_THOMAS,
@@ -176,4 +180,6 @@ export const MADE = {
   ...ALDERSYDE,
   ...ABBEY_FARM,
   ...ABBEY_ROW,
+  ...LOWER_GANILLY,
+  ...PORTHMELLON_LANE,
 };
