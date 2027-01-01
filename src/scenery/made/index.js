@@ -415,6 +415,7 @@ import { PORTHLOO_BOATYARD } from './porthlooboatyard.js';
 import { PORTHLOO_BOAT_SHED } from './porthlooboatshed.js';
 import { PORTHLOO_SHEDS } from './porthloosheds.js';
 import { PORTHLOO_STUDIOS } from './porthloostudios.js';
+import { WHITE_BY_CAMBERDOWN } from './whitebycamberdown.js';
 import { CAMBERDOWN } from './camberdown.js';
 import { AIRPORT } from './airport.js';
 import { AIRPORTFIRE } from './airportfire.js';
@@ -757,6 +758,7 @@ export const MADE = {
   ...PORTHLOO_SHEDS,
   ...PORTHLOO_STUDIOS,
   ...CAMBERDOWN,
+  ...WHITE_BY_CAMBERDOWN,
   ...HIGHER_TRENOWETH,
   ...PORTH_HELLICK_HOUSE,
   ...HUGH_HOUSE,
