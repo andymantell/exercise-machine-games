@@ -44,6 +44,18 @@ SIGNS = {
     "blues": ("Blues", "gochi-hand", 400, 1.1, 0.02, 0, 0.004),  # brushed in white on the restaurant's board next door (P308)
     "boat tickets boat": ("BOAT", "open-sans", 700, 0.85, 0.04, 0, 0),  # the boards of the boatmen by Tideline's door (P398)
     "boat tickets tickets": ("TICKETS", "open-sans", 700, 0.85, 0.04, 0, 0),
+    "calico": ("calico", "uncial-antiqua", 400, 0.95, 0.06, 0, 0),  # the shop at Quay House, thin uncial letters (P1691)
+    "jack": ("jack", "uncial-antiqua", 400, 0.95, 0.06, 0, 0),
+    "beware": ("BEWARE", "tinos", 700, 0.85, 0.04, 0, 0),
+    "pirates": ("PIRATES", "tinos", 700, 0.85, 0.04, 0, 0),
+    "quay": ("QUAY", "tinos", 400, 1.0, 0.06, 0, 0.01),  # over its blue door
+    "quayhouse house": ("HOUSE", "tinos", 400, 1.0, 0.06, 0, 0.01),
+    "r douglas": ("R. DOUGLAS", "rokkitt", 700, 1.15, 0.06, 0.1, 0.01),  # a broad slab serif (P119)
+    "buckingham": ("BUCKINGHAM", "tinos", 700, 0.9, 0.05, 0, 0),
+    "binoculars": ("Binoculars", "gelasio", 400, 1.0, 0.03, 0, 0),  # on the blinds
+    "cameras": ("Cameras", "gelasio", 400, 1.0, 0.03, 0, 0),
+    "toiletries": ("Toiletries", "gelasio", 400, 1.0, 0.03, 0, 0),
+    "suncare": ("Suncare", "gelasio", 400, 1.0, 0.03, 0, 0),
     "inn the": ("The", "im-fell-english", 400, 1.0, 0.04, 0, 0.01),  # the Old Town Inn's green sign, big and small capitals (P1545)
     "inn ld": ("LD", "im-fell-english", 400, 1.0, 0.04, 0, 0.01),
     "inn t": ("T", "im-fell-english", 400, 1.0, 0.04, 0, 0.01),

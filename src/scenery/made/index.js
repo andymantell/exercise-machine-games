@@ -100,6 +100,8 @@ import { CLARENCE } from './clarence.js';
 import { PEACEHAVEN } from './peacehaven.js';
 import { ESCALLONIA } from './escallonia.js';
 import { PIER_HOUSE } from './pierhouse.js';
+import { QUAY_HOUSE } from './quayhouse.js';
+import { BANK_CORNER } from './bankcorner.js';
 import { PENNLYON } from './pennlyon.js';
 import { SEA_SPRAY } from './seaspray.js';
 import { APPLETREE } from './appletree.js';
@@ -141,6 +143,7 @@ import { PEBBLE_ROW } from './pebblerow.js';
 import { LIFEBOAT_STATION } from './lifeboatstation.js';
 import { SPRINGFIELD } from './springfield.js';
 import { METHODIST_CHURCH } from './methodistchurch.js'; // nor has w72499133
+import { TELEGRAPH } from './telegraph.js'; // w233413389, the tower, has no row either: landmarks.js draws it
 import { AGNES_LIGHT } from './agneslight.js'; // w347556590 has no row either: landmarks.js draws it
 import { KEEPERS_HOUSE } from './keepershouse.js';
 import { LIGHT_GATE } from './lightgate.js';
@@ -215,6 +218,8 @@ export const MADE = {
   ...PEACEHAVEN,
   ...ESCALLONIA,
   ...PIER_HOUSE,
+  ...QUAY_HOUSE,
+  ...BANK_CORNER,
   ...PENNLYON,
   ...SEA_SPRAY,
   ...SPANISH_LEDGE,
@@ -269,6 +274,7 @@ export const MADE = {
   ...METHODIST_CHURCH,
   ...SPRINGFIELD,
   ...ALL_SAINTS,
+  ...TELEGRAPH,
   ...OLD_TOWN_CHURCH,
   ...AGNES_LIGHT,
   ...KEEPERS_HOUSE,
