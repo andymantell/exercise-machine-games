@@ -9,15 +9,16 @@ import { PAINTS, block, chance, cobble, tub } from '../kit.js';
 import { LAYER } from '../textures.js';
 import { Frame, lin } from '../parts.js';
 
-const F = new Frame(347.9, -544.9, 0.9951, -0.0989), RIDGE = 10.1, MID = -2.17, EAVE = 8.08, BACK = -4.2, FALL = (RIDGE - EAVE) / -MID, REAR = RIDGE - FALL * (MID - BACK), FOOT = 3.3;
+export const F = new Frame(347.9, -544.9, 0.9951, -0.0989), RIDGE = 10.1, MID = -2.17, EAVE = 8.08, BACK = -4.2, FALL = (RIDGE - EAVE) / -MID, REAR = RIDGE - FALL * (MID - BACK), FOOT = 3.3;
 const paint = (hex, layer = LAYER.render) => ({ layer, color: lin(hex) }), gloss = (hex, as = 'white') => ({ ...PAINTS[as], color: lin(hex) }), mix = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t));
 const SKY = paint(0xcadfff), PINK = paint(0xf9e0e2), CREAM = paint(0xf8f0d2), WHITE = gloss(0xf3f3f0), PLASTIC = gloss(0xc3c7c9), BOARD = gloss(0xb9babb), STONE = paint(0x554b40, LAYER.squared), SLATE = paint(0x4a4c50, LAYER.slate), SILL = paint(0x55524c, LAYER.concrete), PALE = paint(0xc4bfb2, LAYER.concrete);
 const FELT = paint(0x77787a, LAYER.concrete), RED = paint(0x6b3023, LAYER.concrete), LICHEN = paint(0x615c4f, LAYER.squared), RUST = paint(0x635647, LAYER.squared), TAR = gloss(0x1b1c1e, 'black'), BRASS = gloss(0xb99b52, 'varnish'), EARTH = paint(0x4b4033, LAYER.concrete), CONCRETE = paint(0xa9a49a, LAYER.concrete), COPE = paint(0xf1eedd), ROCKS = [0x74685a, 0x62594e, 0x84735f, 0x756350, 0x6b6157].map((c) => paint(c, LAYER.concrete)), GREY = [0x7b7973, 0x6b6b67, 0x88857d, 0x73706a].map((c) => paint(c, LAYER.concrete)), FLAG = [0x3b414c, 0x343a45, 0x454b57, 0x30353f, 0x40454f].map((c) => paint(c, LAYER.slate));
 const by = (build) => (mesh, level, b, Maker) => build(new Maker(mesh, level));
 const where = ([x, , z]) => [(x - F.x) * F.t[0] + (z - F.z) * F.t[1], (x - F.x) * F.n[0] + (z - F.z) * F.n[1]];
 
+// Evergreen and Pelistry (evergreen.js) go on with this terrace to the west, in the same frame.
 // A sash window with its box showing white round it. panes: across, one row to a sash.
-const sash = (u0, u1, y0, y1, panes, more) => ({ u0, u1, y0, y1, style: { split: [], grid: [panes, 2], ...more?.style }, make: 'sash', paint: WHITE, frame: 0.12, deep: 0.17, ajar: false, sill: false, ...more, ...(more?.style && { style: { split: [], grid: [panes, 2], ...more.style } }) });
+export const sash = (u0, u1, y0, y1, panes, more) => ({ u0, u1, y0, y1, style: { split: [], grid: [panes, 2], ...more?.style }, make: 'sash', paint: WHITE, frame: 0.12, deep: 0.17, ajar: false, sill: false, ...more, ...(more?.style && { style: { split: [], grid: [panes, 2], ...more.style } }) });
 
 // The front wall and the roof over it. slates: a colour, or how it changes from place to place.
 function shell(m, { u0, u1, wall, holes, slates, tiles }) {
@@ -38,11 +39,11 @@ function flatBlock(m, u0, u1, o0, o1, h, wall, holes = []) {
   m.box(F, u0 - 0.05, u1 + 0.05, o0 - 0.05, o1 + 0.02, h - 0.02, h + 0.12, WHITE, { under: true, back: true }); m.flat(F, [[u0, o0, h + 0.126], [u1, o0, h + 0.126], [u1, o1, h + 0.126], [u0, o1, h + 0.126]], [0, 0, 1], FELT);
 }
 // A stack of bare cement: its shaft, a thin course standing out, more shaft, and a top that slopes in to its pots.
-function stack(m, u0, u1, o0, o1, { band, top, look, inn = 0.14, rise = 0.1 }) {
+export function stack(m, u0, u1, o0, o1, { band, top, look, inn = 0.14, rise = 0.1 }) {
   const B = (g, y0, y1, l = look, way) => block(m, F, u0 - g, u1 + g, o0 - g, o1 + g, y0, y1, l, { c: 0.02, back: true, ...(way && { way }) }); B(0, 9.2, band); if (m.level > 1) B(0.045, band, band + 0.05); B(0, band + 0.05, top);
   const cu = (u0 + u1) / 2, co = (o0 + o1) / 2; B(0, top, top + rise, look, ([u, o, y]) => { const t = 1 - (inn * 2 * (y - top)) / rise / 0.6; return [cu + (u - cu) * t, co + (o - co) * Math.min(1, t + 0.15), y]; });
 }
-const pot = (m, u, o, y, h, r, look) => { const [x, , z] = F.at(u, o, 0); m.mesh.lathe({ x, z, sides: m.level > 1 ? 14 : 6, rings: [[r * 1.05, y], [r * 0.95, y + h * 0.75], [r * 1.15, y + h * 0.82], [r * 1.12, y + h], [r * 0.75, y + h], [r * 0.7, y + h - 0.08], [0.001, y + h - 0.08]], ...look }); };
+export const pot = (m, u, o, y, h, r, look) => { const [x, , z] = F.at(u, o, 0); m.mesh.lathe({ x, z, sides: m.level > 1 ? 14 : 6, rings: [[r * 1.05, y], [r * 0.95, y + h * 0.75], [r * 1.15, y + h * 0.82], [r * 1.12, y + h], [r * 0.75, y + h], [r * 0.7, y + h - 0.08], [0.001, y + h - 0.08]], ...look }); };
 const board = (m, u0, u1, look) => { if (m.level > 0) m.box(F, u0, u1, 0, 0.07, 7.85, 7.94, look, { under: true }); }; // under the gutter
 const ledge = (m, u0, u1, y, look, out = 0.06, high = 0.045) => { if (m.level > 1) m.box(F, u0, u1, -0.17, out, y - high, y, look, { under: true }); };
 // The front gardens' outer edge, which draws nearer the houses from left to right.
@@ -61,7 +62,7 @@ function tean(m) {
     for (const h of holes.slice(0, 5)) for (const [u, s] of [[h.u0 + 0.002, 1], [h.u1 - 0.002, -1]]) m.flat(F, [[u, 0.001, h.y0], [u, -0.13, h.y0], [u, -0.13, h.y1], [u, 0.001, h.y1]], [s, 0, 0], WHITE); // the sides of the openings are white
     m.box(F, -5.66, -4.68, -0.13, 0.1, low - 0.04, 4.11, gloss(0x5b2018, 'red')); // its wooden threshold
   }
-  stack(m, -9.3, -8.45, -2.95, -2.05, { band: 10.55, top: 11.05, look: paint(0x77726a, LAYER.concrete) }); if (m.level > 0) pot(m, -8.88, -2.5, 11.1, 0.34, 0.12, paint(0x5a4038, LAYER.concrete));
+  stack(m, -9.6, -8.75, -3.2, -2.3, { band: 10.55, top: 11.05, look: paint(0x77726a, LAYER.concrete) }); if (m.level > 0) pot(m, -9.18, -2.75, 11.1, 0.34, 0.12, paint(0x5a4038, LAYER.concrete));
   // the tall flat-roofed block behind, higher than the ridge, and lower ones beyond it
   const pane = (a, b, y0, y1) => ({ u0: a, u1: b, y0, y1, style: 'pair', make: 'casement', paint: WHITE, deep: 0.08, ajar: false, sill: false });
   flatBlock(m, -8.0, -0.05, -9.9, -4.5, 10.7, WHITEWASH, [pane(-2.6, -1.4, 8.6, 9.8), pane(-2.6, -1.4, 6.1, 7.3)]); flatBlock(m, -7.4, -3.3, -11.6, -9.9, 10.7, WHITEWASH, [pane(-6.6, -5.2, 8.6, 9.8), pane(-6.6, -5.2, 6.1, 7.3)]); flatBlock(m, -6.6, -1.7, -18.3, -11.6, 7.2, WHITEWASH, [pane(-5.6, -4.2, 4.9, 6.2)]);
