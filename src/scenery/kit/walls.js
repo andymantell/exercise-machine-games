@@ -708,3 +708,12 @@ export function laidBox(m, f, { u0, u1, o0, o1, y0, top, walls, edge = gloss(0x2
   for (const [u, way, w] of [[u0, -1, walls.left], [u1, 1, walls.right]]) if (w) { const { g, s } = outward(f, u, way), [a, b] = [s * o0, s * o1].sort((p, q) => p - q); laidWall(m, g, { u0: a, u1: b, y0, top: level(a, b) }, w, s, seed + 7 * way); }
   m.box(f, u0 - e, u1 + e, o0 - e, o1 + e, top - high * 0.4, top + high * 0.6, edge, { under: true, back: true }); m.flat(f, [[u0 - 0.03, o0 - 0.03, top + high * 0.6 + 0.006], [u1 + 0.03, o0 - 0.03, top + high * 0.6 + 0.006], [u1 + 0.03, o1 + 0.03, top + high * 0.6 + 0.006], [u0 - 0.03, o1 + 0.03, top + high * 0.6 + 0.006]], [0, 0, 1], lid);
 }
+
+// The frame of a wall that leans back as it rises (the gun platform at Cromwell's Castle, P155): u along the head of the wall, which runs from 0 to `long` at the height `head` and comes forward by `lean` for every metre below it. ends: how far its two ends run on for each metre down, so that two such walls meet at their corner all the way: see `leaningRing`.
+export const leaningFrame = (f, { long, head, lean, ends = [0, 0] }) => ({ x: f.x, z: f.z, t: f.t, n: f.n, at: (u, o, y) => { const d = head - y, k = Math.min(1, Math.max(0, u / long)); return f.at(u + d * (ends[1] * k - ends[0] * (1 - k)), o + lean * d, y); } });
+// Such frames for the walls round a platform: corners [x, z] so that each wall runs from one to the next and looks out on the side its frame does, leans: one for each wall (0 for one that stands upright), closed: whether the last corner joins the first. Gives [{ f, long }, ...].
+export function leaningRing(corners, head, leans, closed = false) {
+  const n = corners.length - (closed ? 0 : 1), F = Array.from({ length: n }, (_, i) => { const a = corners[i], b = corners[(i + 1) % corners.length]; return { g: new Frame(a[0], a[1], b[0] - a[0], b[1] - a[1]), long: Math.hypot(b[0] - a[0], b[1] - a[1]), lean: leans[i] }; }), dot = (p, q) => p[0] * q[0] + p[1] * q[1];
+  const meet = (a, b) => (!a || !b ? 0 : (b.lean - a.lean * dot(a.g.n, b.g.n)) / dot(a.g.t, b.g.n)); // along a, for each metre down
+  return F.map((w, i) => { const next = F[i + 1] ?? (closed ? F[0] : null), last = F[i - 1] ?? (closed ? F[n - 1] : null); return { f: leaningFrame(w.g, { long: w.long, head, lean: w.lean, ends: [-meet(w, last), meet(w, next)] }), long: w.long }; });
+}

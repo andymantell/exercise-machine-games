@@ -9,6 +9,7 @@ import { BANK } from '../wallbank.js';
 import { granite, oldBoards, POINTING as JOINTS } from '../recipes.js';
 import { LAYER } from '../textures.js';
 import { between, gloss, of, outward as side, stretch, tint, xz, lineAt } from './basics.js';
+import { wornPaving } from './ground.js';
 import { uprightBoards as boards, GREY_LOOSE, GREY_RUBBLE, OLD_RUBBLE, post, laidWall } from './walls.js';
 
 const CUT = [0x918c80, 0x868175, 0x9a9588, 0x8a8578].map((c) => of('concrete', c));
@@ -753,4 +754,24 @@ export function veeRail(m, f, line, y, { high = 0.85, posts = 2, post = 0.1, pai
     m.box(g, 0, L, -0.045, 0.045, top - 0.05, top, paint, { back: true, under: true }); m.box(g, 0, L, -0.03, 0.03, y + from, y + from + 0.08, paint, { back: true, under: true }); for (let j = i > 1 ? 1 : 0; j <= n; j++) m.box(g, j * d - post / 2, j * d + post / 2, -post / 2, post / 2, y - 0.05, top + 0.04, paint, { back: true });
     if (m.level < 2) continue; m.box(g, 0, L, -0.015, 0.015, bar - 0.03, bar, paint, { back: true, under: true }); for (let j = 0; j < n; j++) for (const [a, b] of [[j * d + post / 2, (j + 0.5) * d], [(j + 1) * d - post / 2, (j + 0.5) * d]]) m.mesh.bar(g.at(a, 0, bar - 0.06), g.at(b, 0, y + from + 0.08), 0.02, paint, m.level > 2 ? 6 : 4);
   }
+}
+
+// A thick old wall or pier left standing in ruin (Cromwell's Castle, P1098): u0 to u1, o0 (behind) to o1, from y0 up to a top that rises and falls, [[u, y], ...], rough stones on all its sides and lying on its head. holes: those of its front and, turned about, of its back; faces: which it has, of 'front', 'back', 'left' and 'right'; masonry: { tones, mortar, far, and the rest as `oldwall` takes it }; head: settings of `wornPaving` for its top, null for none; fall: how much lower its top is at the back.
+export function ruinedWall(m, f, { u0, u1, o0, o1, y0, top, holes = [] }, { faces = ['front', 'back', 'left', 'right'], masonry: { far = of('coursed', 0x9a8f7d), ...stone }, head = {}, fall = 0, seed = 1 }) {
+  const at = lineAt(top), line = top.filter(([u]) => u > u0 && u < u1), T = [[u0, at(u0)], ...line, [u1, at(u1)]], lay = (g, w, n) => (m.level > 1 ? oldwall(m, g, w, { lay: fitted, size: [0.5, 0.3], cell: 0.16, out: 0.016, ...stone, mortar: { ...stone.mortar, whole: true }, seed: seed + n }) : m.wall(g, { ...w, look: { ...far, whole: true } }));
+  if (faces.includes('front')) lay({ x: f.x, z: f.z, t: f.t, n: f.n, at: (u, o, y) => f.at(u, o + o1, y) }, { u0, u1, y0, top: T, holes }, 1);
+  if (faces.includes('back')) { const g = f.back(0, o0); lay(g, { u0: -u1, u1: -u0, y0, top: T.map(([u, y]) => [-u, y - fall]).reverse(), holes: holes.map((h) => ({ ...h, u0: -h.u1, u1: -h.u0 })) }, 2); }
+  for (const [name, u, s] of [['left', u0, -1], ['right', u1, 1]]) if (faces.includes(name)) { const { g, s: w } = side(f, u, s), a = Math.min(w * o0, w * o1), b = Math.max(w * o0, w * o1), y = at(u), Y = (v) => y - (fall * (o1 - w * v)) / (o1 - o0); lay(g, { u0: a, u1: b, y0, top: [[a, Y(a)], [b, Y(b)]] }, s + 5); }
+  for (let i = 1; i < T.length; i++) if (T[i][0] - T[i - 1][0] < 0.01 && Math.abs(T[i][1] - T[i - 1][1]) > 0.05) { const up = T[i][1] > T[i - 1][1] ? -1 : 1, { g, s: w } = side(f, T[i][0], up), [p, q] = [T[i - 1][1], T[i][1]].sort((a, b) => a - b); lay(g, { u0: Math.min(w * o0, w * o1), u1: Math.max(w * o0, w * o1), y0: p - 0.05, top: [[Math.min(w * o0, w * o1), q], [Math.max(w * o0, w * o1), q]] }, i + 20); } // where its top goes down a step
+  if (head) for (let i = 1; i < T.length; i++) { const [a, b] = [T[i - 1][0], T[i][0]]; if (b - a > 0.05) wornPaving(m, f, [[a, o0], [b, o0], [b, o1], [a, o1]], (u, o) => at(u) - (fall * (o1 - o)) / (o1 - o0), { far, stones: { high: [0.2, 0.36], long: [0.9, 2], joint: 0.05 }, heave: 0.07, pale: 0.5, moss: 0.2, rough: 3, cell: 0.14, seed: seed + i * 7, ...head }); }
+}
+
+// A solid flight of old stone steps standing out from a wall (Cromwell's Castle, P155, P379): u0 to u1, its top step at y1 from the wall to o0, then `n` more, each `going` further out, down to the ground at y0; foot: how low its masonry goes. masonry: as `ruinedWall` takes it; treads: their colours.
+export function solidSteps(m, f, { u0, u1, o0, y1, y0, n, going, foot = y0 - 0.4 }, { masonry, treads = [0x968d7e, 0x8a8273, 0xa19787], seed = 1 } = {}) {
+  const rise = (y1 - y0) / (n + 1), some = m.level > 0.5, count = some ? n : 3, k = (n * going) / count, drop = (rise * (n + 1)) / (count + 1);
+  for (let i = 0; i <= count; i++) { const a = i ? o0 + (i - 1) * k : 0, b = o0 + i * k, y = y1 - i * drop, look = tint(of('concrete', treads[i % treads.length]), seed + i, 0.2), sink = (j) => 0.012 * chance(seed + i * 3.1 + j);
+    if (m.level > 2) block(m, f, u0 - 0.03, u1 + 0.03, a - 0.06, b + 0.02, y - rise - 0.02, y - sink(1), look, { c: 0.02, back: true }); else m.box(f, u0, u1, a, b, some ? y - rise - 0.02 : foot, y, { ...look, whole: true }, { back: true }); }
+  if (!some) return; const { far = of('coursed', 0x9a8f7d), ...stone } = masonry, O = o0 + n * going; // the two sides, their heads following the steps
+  for (const [u, s] of [[u0, -1], [u1, 1]]) { const { g, s: w } = side(f, u, s), top = [[0, y1 - rise], [o0, y1 - rise], [O, y0 - 0.02]].map(([o, y]) => [w * o, y]).sort((a, b) => a[0] - b[0]), wall = { u0: Math.min(0, w * O), u1: Math.max(0, w * O), y0: foot, top }; if (m.level > 1) oldwall(m, g, wall, { lay: fitted, size: [0.4, 0.24], cell: 0.16, out: 0.012, ...stone, mortar: { ...stone.mortar, whole: true }, seed: seed + s }); else m.wall(g, { ...wall, look: { ...far, whole: true } }); }
+  m.flat(f, [[u0, O - 0.01, foot], [u1, O - 0.01, foot], [u1, O - 0.01, y0], [u0, O - 0.01, y0]], [0, 1, 0], far);
 }

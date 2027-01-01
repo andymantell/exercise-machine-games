@@ -14,6 +14,7 @@
 // The bank south of it: P860 from the path along it, P69 and P70 from the air, which give the places. Shapes are by eye, and so is what trees hide of the rocks today.
 // And the slip at Old Town, St Mary's, and the green above it, where the survey took the slab and the boats laid up for boulders (P240, P1115, P536).
 // And the turf bank over the white beach before the most westerly house of Bryher, which it has for great boulders (P38, P94).
+// And the knoll Cromwell's Castle stands on, Tresco: slabs of bare granite and turf behind a built sea wall, which it has for great boulders (P155, P379, P900).
 export default [{
   "clear": [[1397, -6209], [1397, -6212], [1402, -6214], [1408, -6210], [1412, -6208.3], [1416, -6206.3], [1421, -6204], [1428, -6201], [1435, -6198], [1441, -6196], [1446, -6193.5], [1450, -6193], [1454, -6195], [1457, -6200], [1457.5, -6203], [1461, -6202], [1461, -6185], [1456.5, -6183.3], [1442.6, -6189.4], [1428.3, -6195.5], [1415.3, -6201]],
   "stones": [[1448.4, -6190.3, 1.45, 0.85, 0.5, 0.2]],
@@ -88,5 +89,8 @@ export default [{
   "stones": [], "lines": [], "mat": [], "strewn": []
 }, {
   "clear": [[566.1, -647.6], [546.5, -637.6], [528.5, -628.9], [510.0, -621.2], [492.4, -614.0], [485.5, -609.8], [479.5, -615.3], [484.1, -628.6], [511.1, -641.8], [539.0, -653.1], [560.5, -659.1]],
+  "stones": [], "lines": [], "mat": [], "strewn": []
+}, {
+  "clear": [[-1813.5, -5955.3], [-1810.9, -5959.3], [-1809, -5963], [-1807.4, -5967], [-1806, -5970.5], [-1803.3, -5973.6], [-1799, -5976], [-1793, -5977.9], [-1787, -5979], [-1784.2, -5980], [-1784.2, -5984], [-1793, -5985], [-1800, -5984], [-1810, -5983.5], [-1818, -5983], [-1826, -5982.5], [-1836, -5980.5], [-1845, -5977.5], [-1850, -5968], [-1852, -5958], [-1850, -5950], [-1843, -5942.5], [-1832, -5940.5], [-1820, -5941.5], [-1812, -5944.5]],
   "stones": [], "lines": [], "mat": [], "strewn": []
 }];
