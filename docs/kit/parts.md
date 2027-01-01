@@ -20,6 +20,7 @@ What there is and what it is for. Every setting with what it is when left out: [
 | `furniture.js`, `planting.js` | chairs, tables, parasols, barbecues, airers, wheels; the plants of a place, palms and other plants drawn by themselves |
 | `quayside.js` | pallets, lobster pots, steel tanks |
 | `lettering.js` | the words on signs |
+| `forts.js` | parapets with openings for guns, a gateway with a low stone arch, rough squared walling seen from near, a barred door |
 | `shopfronts.js` | old painted shop fronts: canted bays on turned posts, leaning name boards, canopies, cast-iron cresting, consoles, pilasters, glass lights in the pavement |
 
 Below are the parts of `kit.js`, which windows, doors, chimneys and gutters go through by themselves at level 3, and a few more.
