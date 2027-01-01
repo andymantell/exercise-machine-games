@@ -17,7 +17,7 @@ const LENS = 50; // degrees
 const LOW = 0.3; // m the eye keeps above the land and the water
 const SHADOWS = 90; // m each way of what is looked at
 const KEYS = { KeyW: [0, 1], ArrowUp: [0, 1], KeyS: [0, -1], ArrowDown: [0, -1], KeyA: [-1, 0], ArrowLeft: [-1, 0], KeyD: [1, 0], ArrowRight: [1, 0] };
-const COLOURS = { poor: 0xe0117f, fair: 0xffb000, good: 0x1f9d55, wrong: 0xff2a1f };
+const COLOURS = { plain: 0xe0117f, guess: 0x8a5cf0, far: 0xffb000, near: 0x1f9d55, wrong: 0xff2a1f };
 
 // host: what it fills. say(text): how the loading is going. onPick(id | null, [x, z]): what was clicked, 'w' and a building's
 // number, and where.
@@ -59,7 +59,7 @@ export async function createWorld(host, { say, onPick, onPhoto, onFrame = () => 
     for (let i = 0; i < n; i++) { const [p, q] = [out[i], out[(i + 1) % n]], lo = b.foot - 0.3, hi = b.base + 0.9; pos.push(p[0], lo, p[1], q[0], lo, q[1], q[0], hi, q[1], p[0], lo, p[1], q[0], hi, q[1], p[0], hi, p[1]); }
     lit.geometry.dispose(); lit.geometry = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   }
-  // marks: [[id, 'poor' | 'fair' | 'good' | 'wrong'], ...]
+  // marks: [[id, 'plain' | 'guess' | 'far' | 'near' | 'wrong'], ...]
   function show(marks) {
     const m = new THREE.Matrix4(), c = new THREE.Color(); let n = 0;
     for (const [id, how] of marks) { const b = shape(id); if (!b) continue; const s = how === 'wrong' ? 1.5 : 1; pins.setMatrixAt(n, m.makeScale(s, s, s).setPosition(b.x, b.top, b.z)); pins.setColorAt(n++, c.setHex(COLOURS[how])); }

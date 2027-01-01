@@ -9,7 +9,8 @@
 --deep:light-dark(#fbfdfe,#0c161c);--shoal:light-dark(#cfe7f4,#12313f);--dry:light-dark(#c5d7ad,#2f4430);--land:light-dark(#f3e4b4,#423a26);
 --road:light-dark(#fffaf0,#5b5138);--edge:light-dark(#8d7c4c,#9c8a58);
 --bg:light-dark(#fff,#111b21);--ink:light-dark(#1b2530,#eef2f0);--soft:light-dark(#5a6672,#a4b1b6);--line:light-dark(#d5dce0,#2c3b44);--lift:light-dark(#eef4f7,#1a2830);
---miss:light-dark(#bd0f6b,#ff6fb5);--have:light-dark(#0b5fae,#62b8ff);--other:light-dark(#8a7a4e,#b5a474);--hid:light-dark(#dcc78a,#5d5236);--fair:light-dark(#8f5a00,#ffbe4d);--part:light-dark(#ec9a1c,#ffbe4d);--good:light-dark(#1b7a43,#63d191);--on:light-dark(#fff,#0c161c)}
+--miss:light-dark(#bd0f6b,#ff6fb5);--have:light-dark(#0b5fae,#62b8ff);--other:light-dark(#8a7a4e,#b5a474);--hid:light-dark(#dcc78a,#5d5236);--fair:light-dark(#8f5a00,#ffbe4d);--part:light-dark(#ec9a1c,#ffbe4d);--good:light-dark(#1b7a43,#63d191);--on:light-dark(#fff,#0c161c);
+--plain:var(--miss);--guess:light-dark(#6a3fc0,#b9a0ff);--far:light-dark(#b85c00,#ffbe4d);--near:var(--good)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
@@ -43,8 +44,8 @@ small{font-size:14px;color:var(--soft)}
 #tools button.on{background:var(--ink);color:var(--bg)}
 #world{position:absolute;inset:0;background:#a9c3d6}#world canvas{cursor:grab}
 #wait{position:absolute;inset:0;display:grid;place-content:center;color:#12222e;font-size:20px;text-align:center;padding:20px}
-#key,#key2{position:absolute;left:10px;bottom:6px;font-size:13px;line-height:1.35;background:color-mix(in srgb,var(--bg) 86%,transparent);padding:5px 9px;border-radius:6px;pointer-events:none}
-#key i,#key2 i{display:inline-block;width:11px;height:11px;margin-inline-end:6px;border:1px solid #0005}
+#key,#key2,#key3{position:absolute;left:10px;bottom:6px;font-size:13px;line-height:1.35;background:color-mix(in srgb,var(--bg) 86%,transparent);padding:5px 9px;border-radius:6px;pointer-events:none}
+#key i,#key2 i,#key3 i{display:inline-block;width:11px;height:11px;margin-inline-end:6px;border:1px solid #0005}
 #card{position:absolute;left:10px;right:10px;bottom:10px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;box-shadow:0 6px 20px #0003;max-width:460px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px}
 #card b{font-size:18px;overflow-wrap:anywhere}#card>*{grid-column:1}#card .x{grid-column:2;grid-row:1/3;width:44px;height:44px;padding:0;font-size:22px}
 #card .thumbs,#card textarea,#card .row{grid-column:1/3}
@@ -77,7 +78,7 @@ small{font-size:14px;color:var(--soft)}
 #t-foot{flex:none;padding:10px 14px 14px;border-top:1px solid var(--line)}#t-foot label{font-weight:700}#t-note{display:block;min-height:20px}
 #t-pic{display:flex;gap:8px;align-items:center;margin-bottom:8px}#t-pic canvas{width:150px;border-radius:6px}#t-pic button{text-decoration:underline;padding:0 6px}
 textarea{font:inherit;color:inherit;border:1px solid var(--line);border-radius:6px;background:var(--bg);padding:8px 10px;width:100%;min-height:70px;resize:vertical;margin-top:6px}
-.grade{display:inline-block;border-radius:4px;padding:0 7px;font-size:14px;font-weight:700;color:var(--on);background:var(--miss)}.grade.fair{background:var(--fair)}.grade.good{background:var(--good)}
+.grade{display:inline-block;border-radius:4px;padding:0 7px;font-size:14px;font-weight:700;white-space:nowrap;color:var(--on);background:var(--plain)}.grade.guess{background:var(--guess)}.grade.far{background:var(--far)}.grade.near{background:var(--near)}
 .thumbs{display:flex;gap:6px;overflow-x:auto;margin-top:6px}.thumbs button{flex:none;padding:0;height:56px}.thumbs img{height:56px;width:76px;object-fit:cover;border-radius:5px;display:block}
 #side{border-inline-start:1px solid var(--line);display:flex;flex-direction:column;overflow:hidden;background:var(--bg)}
 #home{display:flex;flex-direction:column;flex:1;min-height:0}
@@ -95,6 +96,7 @@ textarea{font:inherit;color:inherit;border:1px solid var(--line);border-radius:6
 #areas button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 10px;width:100%;text-align:start;padding:9px 6px;border-radius:0;border-bottom:1px solid var(--line)}
 #areas b{font-weight:700}#areas em{font-style:normal;font-variant-numeric:tabular-nums}
 #worst,#patches{list-style:none;margin:6px 0 0;padding:0}#worst button.it,#patches button.it{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;width:100%;text-align:start;padding:8px 6px;border-radius:0;border-bottom:1px solid var(--line)}
+#w-grades{display:grid;gap:2px;margin:8px 0}#w-grades button{display:grid;grid-template-columns:16px minmax(0,1fr) auto;gap:0 9px;align-items:center;text-align:start;padding:7px 8px;border:1px solid transparent;height:auto}#w-grades button[aria-pressed=true]{border-color:var(--ink);background:var(--lift)}#w-grades i{width:16px;height:16px;padding:0}#w-grades em{font-style:normal;font-variant-numeric:tabular-nums}#w-grades small{grid-column:2/4}#w-map,#w-all{border:1px solid var(--line)}#w-all{margin-top:6px}#p-worst p{margin:4px 0}#worst .grade{align-self:start}
 #worst b{font-weight:700}#worst small,#patches small{grid-column:1/3}#more{margin-top:6px;border:1px solid var(--line)}
 #areas .bar{grid-column:1/3;height:7px;background:var(--miss);display:flex}#areas .bar i{background:var(--have);border-inline-end:2px solid var(--bg)}#areas .bar i.part{background:var(--part)}#areas .bar i:empty[style*="width:0%"]{display:none}
 #areas small{grid-column:1/3}
@@ -162,11 +164,12 @@ body.checking #world{position:fixed;inset:0 auto auto 0;visibility:hidden}body.c
 <canvas></canvas>
 <div id="world" hidden><div id="pad" hidden></div><div id="rim" hidden></div><img id="over" alt="" hidden><div id="edge"></div><i id="dot" hidden></i><div id="marks3" aria-hidden="true"></div><i id="aim" hidden></i></div>
 <div id="heads"></div>
-<div id="tools"><button id="three">See it in 3D</button><button id="ground" aria-pressed="false" hidden>Show photo cover</button><button id="photos3" class="on" aria-pressed="true">Photos</button><button id="beaches" class="on" aria-pressed="true">Place names</button><button id="arrows" hidden>Arrows</button><button id="spot">Mark something not on the map</button><button id="match" hidden>Line this photo up</button><button id="boxed" hidden>Comment on a box (C)</button><button id="pins3" hidden aria-pressed="false">Show the grades</button><a id="google" href="https://www.google.com/maps" target="_blank" rel="noopener noreferrer">Google Maps ↗</a><button id="coords">Go to coordinates</button><form id="to" hidden><label for="to-at">Paste the numbers from Google Maps</label><div><input id="to-at" autocomplete="off" placeholder="49.90472, -6.30359"><button class="main">Go</button></div><p id="to-no" role="alert" hidden></p></form></div>
+<div id="tools"><button id="three">See it in 3D</button><button id="ground" aria-pressed="false" hidden>Show photo cover</button><button id="photos3" class="on" aria-pressed="true">Photos</button><button id="beaches" class="on" aria-pressed="true">Place names</button><button id="arrows" hidden>Arrows</button><button id="spot">Mark something not on the map</button><button id="match" hidden>Line this photo up</button><button id="boxed" hidden>Comment on a box (C)</button><button id="pins3" aria-pressed="false">Show the grades</button><a id="google" href="https://www.google.com/maps" target="_blank" rel="noopener noreferrer">Google Maps ↗</a><button id="coords">Go to coordinates</button><form id="to" hidden><label for="to-at">Paste the numbers from Google Maps</label><div><input id="to-at" autocomplete="off" placeholder="49.90472, -6.30359"><button class="main">Go</button></div><p id="to-no" role="alert" hidden></p></form></div>
 <div id="compass"><svg id="c-dial" viewBox="-26 -26 52 52" aria-hidden="true"><circle r="25"/><path class="n" d="M0-15 4.5 0h-9z"/><path class="s" d="M0 15 4.5 0h-9z"/><text y="-15.5">N</text><text x="19" y="3.5">E</text><text y="23.5">S</text><text x="-19" y="3.5">W</text></svg><span id="c-way" hidden></span></div>
 <div class="zoom"><button id="in" aria-label="Zoom in">+</button><button id="out" aria-label="Zoom out">−</button></div>
-<div id="key"><div><i style="background:var(--miss)"></i>no photo yet</div><div><i style="background:var(--have)"></i>a wall clear in a photo</div><div><i style="background:var(--part)"></i>only its colours or roof</div><div><i style="background:linear-gradient(var(--miss) 0 5px,var(--have) 5px)"></i>close in: a red wall is in no photo</div><div><i style="background:var(--other)"></i>read off a 360 or a book</div><div><i style="background:var(--hid)"></i>no photo, and no boat sees it</div><div>© OpenStreetMap contributors</div></div>
+<div id="key"><div><b>Which buildings are in a photo</b></div><div><i style="background:var(--miss)"></i>no photo yet</div><div><i style="background:var(--have)"></i>a wall clear in a photo</div><div><i style="background:var(--part)"></i>only its colours or roof</div><div><i style="background:linear-gradient(var(--miss) 0 5px,var(--have) 5px)"></i>close in: a red wall is in no photo</div><div><i style="background:var(--other)"></i>read off a 360 or a book</div><div><i style="background:var(--hid)"></i>no photo, and no boat sees it</div><div>© OpenStreetMap contributors</div></div>
 <div id="key2" hidden><div><i style="--c:rgb(178 24 60/0.647)"></i>no photo</div><div><i style="--c:rgb(240 130 40/0.588)"></i>only far off</div><div><i style="--c:rgb(250 215 90/0.471)"></i>fair</div><div><i style="--c:rgb(40 140 60/0.647)"></i>close enough for paths and boulders</div></div>
+<div id="key3" hidden><div><b>How each building was made</b></div><div><i style="background:var(--plain)"></i>plain block, not modelled yet</div><div><i style="background:var(--guess)"></i>best guess, no photo</div><div><i style="background:var(--far)"></i>distant or aerial photo</div><div><i style="background:var(--near)"></i>close photo</div><div><i style="background:var(--hid)"></i>quay, or not in the game</div></div>
 <div id="lay" hidden><p id="l-how"></p>
 <label>Photo<input id="l-see" type="range" min="0" max="100" value="0"></label><label>Zoom of the lens<input id="l-lens" type="range" min="8" max="94" step="0.1" value="50"></label><label><span>Tide: <output id="l-high" for="l-tide"></output></span><input id="l-tide" type="range" min="-3" max="3" step="0.1" value="0"></label>
 <div id="l-pin" hidden><label>Height of the point<input id="l-up" type="range" min="0" max="20" step="0.25" value="1.5"></label></div>
@@ -195,7 +198,10 @@ body.checking #world{position:fixed;inset:0 auto auto 0;visibility:hidden}body.c
 <ol id="patches"></ol>
 </div>
 <div class="panel" role="tabpanel" id="p-worst" aria-labelledby="tab-worst" hidden>
-<h3>Worst buildings first</h3><small>Graded on how much about each is a guess, and how much of it shows from a race. The windows and doors are made up on all but the landmarks. Click one to go to it.</small>
+<h3>How good each building is</h3><p>Every building in the game has one of these four grades, worst first. The grade says how it was made and how close the photos behind it are. Press one to list its buildings.</p>
+<div id="w-grades"></div><button id="w-map" aria-pressed="false">Colour the map by grade</button>
+<h3 id="w-what" aria-live="polite"></h3><small id="w-how"></small>
+<div><button id="w-all" hidden>Back to where a new photo would help</button></div>
 <ol id="worst"></ol><button id="more">Show more</button>
 </div>
 </div>

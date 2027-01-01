@@ -6,6 +6,7 @@ import { resolve } from 'node:path';
 import { defineConfig } from 'vite';
 import { pack, squeeze } from './pack.mjs';
 import base from '../../vite.config.js';
+import { MADE } from '../../src/scenery/made/index.js';
 
 const here = import.meta.dirname, root = resolve(here, 'page'), game = resolve(here, '../../public'), outDir = resolve(here, 'dist');
 
@@ -15,7 +16,7 @@ const STORED = process.env.STORED ?? '/mnt/project-files/scenery-work/photo-tool
 export default defineConfig(({ command }) => ({
   root,
   base: './',
-  define: base.define, // the commit, for the comments
+  define: { ...base.define, __MADE__: JSON.stringify(Object.keys(MADE).map((id) => `w${id}`)) }, // the commit, for the comments; and the buildings made by hand, for their grades
   publicDir: command === 'serve' ? game : false,
   server: { fs: { allow: [resolve(here, '../..')] } },
   build: { target: 'es2022', outDir, emptyOutDir: true, chunkSizeWarningLimit: 1200 },

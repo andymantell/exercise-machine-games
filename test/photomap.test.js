@@ -9,6 +9,7 @@ import assert from 'node:assert/strict';
 import { angleOf, fromGame, googleMaps, holds, levelWords, paceOf, paneAngle, photoAngle, readCamera, seaOf, tideOf, tideWords, toGame } from '../tools/photomap/page/camera.js';
 import { gather, reach, sidesOf, tally, words } from '../tools/photomap/page/covers.js';
 import { arrow, crop, twinOf, wantK } from '../tools/photomap/page/marks.js';
+import { because, gradeOf, GRADES, listOf } from '../tools/photomap/page/grades.js';
 import { readPlace } from '../tools/photomap/page/places.js';
 import { cutOf, NUMBERS, PHOTOS, whole } from '../tools/photomap/page/whole.js';
 import { onceOf, partOf, placing, toAsk, toCheck, verdict } from '../tools/photomap/page/checks.js';
@@ -80,6 +81,28 @@ test('a building says which photos show it and which sides none does', () => {
   assert.deepEqual(words({ f: 7 }, by.get('w1'), name), ['Clear in P24 and P25: the north and east sides.', 'No photo shows the south side.']);
   assert.deepEqual(words({}, by.get('w2'), name), ['Only its roof, or a far view, in P24.']);
   assert.deepEqual(tally(covers.get('a')), { all: 2, clear: 1 });
+});
+
+test('a building is graded by the closest photo it was made from, and listed worst first', () => {
+  const t = (i, o, q = 50) => ({ i, r: [[]], k: '', q, o, s: 9 }), seen = (wall, photo = 'p9') => [{ photo, row: [wall, 0, 0, 0, 60] }], name = (id) => `P${id.slice(1)}`;
+  const how = { built: { near: [420, 7, 1, 0], far: [80, 84, 1, 0], roof: [300, 5, 0, 1], scrap: [0] }, made: new Set(['near', 'far', 'roof', 'scrap', 'new', 'likely']), guesses: new Set(['likely']) };
+  const g = (i, photos) => gradeOf(t(i), photos, how);
+  assert.deepEqual(['near', 'far', 'roof', 'scrap', 'likely', 'block'].map((i) => g(i)), ['near', 'far', 'far', 'far', 'guess', 'plain']);
+  assert.deepEqual([g('new'), g('new', seen(200)), g('block', seen(900))], ['far', 'near', 'plain'], 'one made since, and a block that a photo shows close is a block still');
+  assert.deepEqual([gradeOf({ ...t('q'), k: 'quay' }, null, how), gradeOf({ i: 'x', r: [[]] }, null, how)], [null, null]);
+  const why = (i, photos, linked) => because(t(i), g(i, photos), photos, how, name, linked);
+  assert.equal(why('block'), 'No photo of it yet.'); assert.match(why('block', seen(60)), /P9, which is a distant one/); assert.match(why('block', seen(0)), /only its roof/); assert.match(why('block', seen(200)), /only waits to be modelled/); assert.match(why('block', null, ['p3']), /^P3 may show it/);
+  assert.equal(why('far'), 'The closest photo it was made from is P84, taken from the air.'); assert.match(why('far', seen(200)), /P9 may show it closer/);
+  assert.equal(why('far', seen(200, 'p84')), why('far'), 'the one it was made from is no news'); assert.match(why('scrap'), /only a little/);
+  const all = [t('near', 9), t('far', 9), t('block', 1), t('block2', 3), t('likely', 2)], grade = (x) => gradeOf(x, null, how), ids = (pick, waits = () => false) => listOf(all, grade, waits, pick).map((x) => x.i);
+  assert.deepEqual(ids(''), ['block2', 'block', 'likely', 'far']); assert.deepEqual(ids('', (x) => x.i === 'block2'), ['block', 'likely', 'far']); assert.deepEqual(ids('near'), ['near']);
+});
+
+test('the grades know every building made by hand, and its photo by number', () => {
+  const read = (p) => JSON.parse(readFileSync(new URL(`../tools/photomap/${p}`, import.meta.url))), built = read('page/built.json'), ids = new Set(read('page/map.json').things.map((t) => t.i));
+  for (const [id, v] of Object.entries(built)) assert.ok(ids.has(id) && (v.length === 1 ? v[0] === 0 : v.length === 4 && v[0] > 0 && v[1] > 0), id);
+  for (const id of read('guesses.json')) assert.ok(ids.has(id), id);
+  assert.equal(new Set(GRADES.map((g) => g.key)).size, 4);
 });
 
 test('a place is read however Google Maps gives it', () => {
