@@ -36,8 +36,10 @@ export function makeEnv(scene) {
   const env = {
     uniforms, around, sun, fog,
     // Keep the shadow box round the player's boat, moved in whole shadow texels so shadows do not shimmer.
-    follow(p) {
-      const dir = uniforms.uSunDir.value, texel = 28 / 2048;
+    // half: how far it reaches each way, m, for something bigger than a boat.
+    follow(p, half = 14) {
+      const c0 = sun.shadow.camera; if (c0.right !== half) { Object.assign(c0, { left: -half, right: half, top: half, bottom: -half }); c0.updateProjectionMatrix(); }
+      const dir = uniforms.uSunDir.value, texel = (half * 2) / 2048;
       lx.crossVectors(up, dir).normalize(); ly.crossVectors(dir, lx).normalize();
       const a = Math.round(p.dot(lx) / texel) * texel, b = Math.round(p.dot(ly) / texel) * texel, c = p.dot(dir);
       t.set(0, 0, 0).addScaledVector(lx, a).addScaledVector(ly, b).addScaledVector(dir, c);

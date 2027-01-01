@@ -159,13 +159,13 @@ def mark(me, number, o, u, scale=1.0, facing=None):
         if facing is not None and f.normal.dot(facing) < 0.5: continue
         at.data[f.index].value = number
         for l in f.loop_indices: p = me.vertices[me.loops[l].vertex_index].co - o; uv.data[l].uv = (p.dot(u) * scale, p.z * scale)
-def unwrap(o, margin):
+def unwrap(o, margin, aspect=True):  # aspect=False: for looks made of long pictures, whose shape Blender would otherwise press the whole layout to
     me = o.data; at = me.attributes.get('chart'); me.uv_layers.new(name='atlas'); me.uv_layers.active = me.uv_layers['atlas']; me.uv_layers['atlas'].active_render = True
     which = np.zeros(len(me.polygons), 'i4')
     if at: at.data.foreach_get('value', which)
     me.polygons.foreach_set('select', which == 0); bpy.context.tool_settings.mesh_select_mode = (False, False, True); bpy.ops.object.mode_set(mode='EDIT')
     if not which.any(): bpy.ops.mesh.select_all(action='SELECT')
-    bpy.ops.uv.smart_project(angle_limit=math.radians(60), island_margin=margin, area_weight=0.0, correct_aspect=True, scale_to_bounds=False); bpy.ops.object.mode_set(mode='OBJECT')
+    bpy.ops.uv.smart_project(angle_limit=math.radians(60), island_margin=margin, area_weight=0.0, correct_aspect=aspect, scale_to_bounds=False); aspect or bpy.ops.uv.pack_islands(rotate=True, margin=margin, shape_method='CONCAVE'); bpy.ops.object.mode_set(mode='OBJECT')
     if not which.any(): return
     n = len(me.loops); plan, uv = np.zeros(n * 2, 'f4'), np.zeros(n * 2, 'f4'); me.uv_layers['plan'].data.foreach_get('uv', plan); me.uv_layers['atlas'].data.foreach_get('uv', uv); plan, uv = plan.reshape(-1, 2), uv.reshape(-1, 2)
     many = np.zeros(len(me.polygons), 'i4'); me.polygons.foreach_get('loop_total', many); on = np.repeat(which, many); area = np.zeros(len(me.polygons), 'f4'); me.polygons.foreach_get('area', area)
@@ -191,9 +191,9 @@ def unwrap(o, margin):
     for k, (x, y, turn) in fit(f, d).items(): q = (plan[on == k] - box[k][0]) * d; uv[on == k] = (np.stack((box[k][1][1] * d - box[k][0][1] * d - q[:, 1], q[:, 0]), 1) if turn else q) + (x + gap / 2, y + gap / 2)
     me.uv_layers['atlas'].data.foreach_set('uv', uv.reshape(-1)); me.uv_layers.remove(me.uv_layers['plan']); print(o.name, 'walls', len(box), 'at', round(1 / d, 1), 'm a picture, the rest in', round(float(f), 2), 'of it')
 
-def bake(o, size=2048, samples=4, out='/tmp/close'):
+def bake(o, size=2048, samples=4, out='/tmp/close', aspect=True):
     os.makedirs(out, exist_ok=True); sc = bpy.context.scene; sc.render.engine = 'CYCLES'; sc.cycles.samples = samples; sc.cycles.use_denoising = False; sc.render.bake.margin = 8; sc.cycles.max_bounces = 0
-    me = o.data; unwrap(o, 0.0015)
+    me = o.data; unwrap(o, 0.0015, aspect)
     pics = {}
     for key, kind in (('colour', 'EMIT'), ('orm', 'EMIT'), ('normal', 'NORMAL')):
         img = bpy.data.images.new(f'{o.name}_{key}', size, size, alpha=False, float_buffer=False); img.colorspace_settings.name = 'sRGB' if key == 'colour' else 'Non-Color'
@@ -219,7 +219,7 @@ def flatten(o, make, size=1024, out='/tmp/close', reach=0.05):
     t = o.data.materials[0].node_tree; pic = {k: next(n for n in t.nodes if n.type == 'TEX_IMAGE' and n.image.name.endswith(k)) for k in ('colour', 'orm')}; e = t.nodes.new('ShaderNodeEmission'); m = t.nodes.new('ShaderNodeMix'); m.data_type = 'RGBA'; m.blend_type = 'MULTIPLY'; m.inputs[0].default_value = 0.75
     sp = t.nodes.new('ShaderNodeSeparateColor'); t.links.new(pic['orm'].outputs[0], sp.inputs[0]); t.links.new(pic['colour'].outputs[0], m.inputs[6]); t.links.new(sp.outputs[0], m.inputs[7]); t.links.new(m.outputs[2], e.inputs[0]); t.links.new(e.outputs[0], next(n for n in t.nodes if n.type == 'OUTPUT_MATERIAL').inputs[0])
     me = low.data; me.materials.clear(); w = bpy.data.materials.new('flat'); w.use_nodes = True; me.materials.append(w); [setattr(f, 'material_index', 0) for f in me.polygons]; me.uv_layers.new(name='atlas'); bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT')
-    bpy.ops.uv.smart_project(angle_limit=math.radians(60), island_margin=0.001, area_weight=0.0, correct_aspect=True, scale_to_bounds=False); bpy.ops.object.mode_set(mode='OBJECT')
+    bpy.ops.uv.smart_project(angle_limit=math.radians(60), island_margin=0.001, area_weight=0.0, correct_aspect=aspect, scale_to_bounds=False); aspect or bpy.ops.uv.pack_islands(rotate=True, margin=margin, shape_method='CONCAVE'); bpy.ops.object.mode_set(mode='OBJECT')
     x = w.node_tree.nodes.new('ShaderNodeTexImage'); w.node_tree.nodes.active = x; o.select_set(True); bpy.context.view_layer.objects.active = low
     sc.render.engine = 'CYCLES'; sc.render.bake.margin = 6; end = next(n for n in t.nodes if n.type == 'OUTPUT_MATERIAL').inputs[0]; bsdf = next(n for n in t.nodes if n.type == 'BSDF_PRINCIPLED')
     def shot(key, kind='EMIT', samples=4):
