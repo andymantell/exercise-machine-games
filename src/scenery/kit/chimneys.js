@@ -146,3 +146,11 @@ export function drumCowl(m, f, u, o, y, pot, { look = STEEL, wide = 0.5 } = {}) 
   const near = m.level > 2, n = near ? 18 : 8, h = y + 0.55, turn = (U, rings, l) => { const [x, , z] = f.at(U, o, 0); m.mesh.lathe({ x, z, sides: n, rings, ...l }); }, bar = (a, b, p, q) => m.mesh.bar(f.at(a, o, p), f.at(b, o, q), 0.085, look, near ? 14 : 7);
   turn(u, [[0.13, y], [0.12, y + 0.34], [0.14, y + 0.36], [0.14, y + 0.42], [0.1, y + 0.42]], pot); bar(u, u, y + 0.38, h); bar(u - wide / 2, u + wide / 2, h, h); for (const s of [-1, 1]) turn(u + (s * wide) / 2, [[0.075, h - 0.22], [0.1, h - 0.22], [0.1, h + 0.24], [0.075, h + 0.24], [0.07, h - 0.2]], look);
 }
+
+const WORN = of('concrete', 0x8f897d), SKIRT = of('concrete', 0x77746c), RED = of('concrete', 0x8a4835);
+// A stone stack rendered over long ago: one course standing out near its top, mortar drawn in round the pots, a skirt where it leaves the slates at height `skirt`. pots: [[u, o, high], ...]; slump: how far the mortar draws in, more for one rounded off.
+export function wornStack(m, f, [u0, u1, o0, o1, foot, top], { look = WORN, skirt, pots = [], clay = RED, slump = 0.01, r = 0.105 }) {
+  const B = (g, y0, y1, l, c) => block(m, f, u0 - g, u1 + g, o0 - g, o1 + g, y0, y1, l, { c, back: true });
+  if (m.level < 2) m.box(f, u0, u1, o0, o1, foot, top, look, { back: true }); else { B(0, foot, top - 0.16, look, 0.03); B(0.045, top - 0.17, top - 0.09, look, 0.015); B(-slump, top - 0.09, top + slump, look, 0.045); if (skirt) B(0.035, skirt - 0.16, skirt + 0.16, SKIRT, 0.02); }
+  for (const [u, o, high] of pots) chimneyPot(m, f, u, o, top, high, clay, r);
+}

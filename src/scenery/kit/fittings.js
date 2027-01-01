@@ -220,3 +220,6 @@ export function buoyBox(m, f, u, o, y, { w = 0.72, h = 0.8, deep = 0.2, look = g
   for (let j = 1; j < lines.length; j++) lines[0].forEach((_, i) => { const k = (i + 1) % lines[0].length, mid = lines[j][i]; m.flat(f, [lines[j - 1][i], lines[j - 1][k], lines[j][k], lines[j][i]], [mid[0] - u, j === 7 ? 0.5 : 0, mid[2] - y], look); }); m.flat(f, lines.at(-1), [0, 1, 0], look);
   if (near) { const W = gloss(0xf0efec); for (const s of [1, -1]) for (let i = 0; i < 8; i++) { const a = (k) => s * (0.55 + (k / 8) * 2.04), P = (k, r) => [u + Math.cos(a(k)) * r * 0.9, o + deep + 0.003, y + Math.sin(a(k)) * r]; m.flat(f, [P(i, 0.17), P(i + 1, 0.17), P(i + 1, 0.3), P(i, 0.3)], [0, 1, 0], W); } block(m, f, u + w / 2 - 0.1, u + w / 2 - 0.05, o + deep - 0.01, o + deep + 0.015, y - 0.05, y + 0.03, PAINTS.black); }
 }
+
+// The brown stain iron leaves down a wall, widest at its head. Only close to.
+export const rustRun = (m, f, u, y0, y1, w = 0.09, look = of('concrete', 0x6b4128)) => { if (m.level > 1) m.flat(f, [[u - w / 2, 0.024, y1], [u + w / 2, 0.024, y1], [u + w / 5, 0.024, y0], [u - w / 5, 0.024, y0]], [0, 1, 0], look); };
