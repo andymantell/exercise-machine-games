@@ -1,5 +1,5 @@
 // What is underfoot: paving, flags, brick.
-import { block, chance, timber } from '../kit.js';
+import { chance, block, timber } from '../kit.js';
 import { Frame, lin } from '../parts.js';
 import { LAYER } from '../textures.js';
 import { edged, inside, of, tint } from './basics.js';
@@ -140,4 +140,11 @@ export function deck(m, f, ring, y, { wide = 0.14, deep = 0.22, tones = DECKING,
   const span = (o) => { const x = []; for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) { const [a, p] = ring[i], [b, q] = ring[j]; if (p > o !== q > o) x.push(a + ((b - a) * (o - p)) / (q - p)); } return x.sort((a, b) => a - b); };
   if (near) for (let i = 0; i < n; i++) { const a = O0 + i * d + 0.004, b = a + d - 0.008, p = span(a + 1e-4), q = span(b - 1e-4); if (p.length > 1 && q.length > 1) m.flat(f, [[p[0], a, y], [p[1], a, y], [q[1], b, y], [q[0], b, y]], [0, 0, 1], timber(f, tones[Math.floor(chance(seed + i * 3.1) * tones.length)], 'u', i * 0.37)); }
   for (let i = 0; i < ring.length; i++) { const [a, p] = ring[i], [b, q] = ring[(i + 1) % ring.length], r = [[a, p, y - deep], [b, q, y - deep], [b, q, y], [a, p, y]]; m.flat(f, r, [q - p, a - b, 0], B); m.flat(f, r, [p - q, b - a, 0], B); }
+}
+
+const CAST_IRON = of('concrete', 0x57504a);
+// An iron cover let into a road or pavement in its frame, ribbed close to, at height y (P1573): round, `w` across, or w by l.
+export function ironCover(m, f, u, o, y, { w = 0.6, l = w, round = false, look = CAST_IRON } = {}) {
+  if (m.level < 2) return; const k = { ...look, color: look.color.map((v) => v * 0.7) }; if (round) { const [x, , z] = f.at(u, o, 0); m.mesh.lathe({ x, z, sides: m.level > 2 ? 24 : 10, rings: [[w / 2, y - 0.1], [w / 2, y + 0.012], [w / 2 - 0.05, y + 0.014], [w / 2 - 0.055, y + 0.006], [0.001, y + 0.006]], ...look }); } else { m.box(f, u - w / 2, u + w / 2, o - l / 2, o + l / 2, y - 0.1, y + 0.008, look, { back: true }); }
+  if (m.level > 2) for (let i = -3; i <= 3; i++) { const a = (i / 4) * (w / 2), h = round ? Math.sqrt(Math.max(0, (w / 2 - 0.07) ** 2 - a * a)) : l / 2 - 0.04; m.box(f, u + a - 0.012, u + a + 0.012, o - h, o + h, y, y + 0.015, k, { back: true }); }
 }

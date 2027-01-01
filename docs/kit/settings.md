@@ -50,6 +50,7 @@ The small things every house made by hand begins with: colours, where a wall fac
 - `edged(c)`: A box whose edges are taken off by c close to, and a plain one from further off: const box = edged(0.008), then box(m, f, u0, u1, o0, o1, y0, y1, look).
 - `sheet(look)`: A wall of one finish, for parts that are handed a way to make their walls.
 - `built(...draw)`: A house out of the functions that draw it, for made/index.js: { 112233: built(walls, roof, garden) }.
+- `raised(by, ...draw)`: The same drawing set `by` metres higher: for a house whose roofs and ground were measured from two different levels.
 
 ### kit/chimneys.js
 Chimneys: shafts, pots and cowls.
@@ -121,7 +122,7 @@ What is fixed to a house: aerials, lamps, name slates, meters, pipes.
 - `hangingBasket(f, u, y)`: A basket of flowers hanging from an iron arm.
 - `windowTrough(f, u0, u1, y, kind)`: A trough of flowers on a sill.
 - `bunting(f, u0, u1, o, y, seed)`: Small pennants on a string under an eave, faded by the sun.
-- `lampPost(f, u, o, y)`: A black iron street lamp (P304): a fluted foot, a slim shaft, a four-sided lantern.
+- `lampPost(f, u, o, y, { high = 4.35 } = {})`: A black iron street lamp (P304): a fluted foot, a slim shaft, a four-sided lantern. high: to the lantern's foot (a taller one: P1573).
 - `hoop(f, u, y, o, R, r, look, lean = 0)`: A ring as thick as a lifebuoy, standing against a wall: its middle at u, y, o; `lean`: how far its head goes back for each metre up; look: its colour by where round it.
 - `discLamp(f, u, y, o = 0)`: A flat round lamp on a wall, pale.
 - `bollardLight(f, u, o, y)`: A bollard light: a squat post with a hooded lamp in its face.
@@ -133,6 +134,9 @@ What is fixed to a house: aerials, lamps, name slates, meters, pipes.
 - `steelFlue(f, u, o, y, top, r = 0.085)`: A flue of bright steel through a roof: a cone where it leaves the slates at height y, the pipe, a collar and a dark lid at `top`.
 - `nestBox(f, u0, u1, y0, y1, { o = 0, out = 0.17, n = 5, look = NESTWOOD } = {})`: A long nest box for sparrows up on a wall at o, from u0 to u1: weathered boards, a lid that stands out, `n` round holes in a row under it (P1477).
 - `picturePanel(f, { u0, u1, y0, y1, o = 0, layers, bits = [], back = 0xe8e8e4 })`: A printed picture on a board, u0 to u1 and y0 to y1, standing o out from a wall: each of `layers`, [hex, height at the left, in the middle, at the right], is a field of colour from that line (shares of the height) down to the foot, the later over the earlier, so that sky, hills and sea come out of three or four of them. bits: [hex, u, y, w, h], small things on it, all shares. back: the board's own colour, for its edge.
+- `wordBoards(f, { u0, u1, y0, y1, o = 0, planks, seed = 1 })`: Words painted on old planks, one over another on a wall, no two the same length (P1573, P1574). planks: [colour, name of its lettering or null, colour of its words] from the top down.
+- `hungNet(f, { u0, u1, o = 0.03, y0, y1, hooks = 3, sag = 0.18, cloth = NET_CLOTH, twine = NET_TWINE, seed = 1 })`: A fishing net hung along a wall for show: its top edge looped from hook to hook, its folds hanging to a ragged foot (P1573). `cloth`: how it looks where the mesh is too fine to tell.
+- `markerPost(f, u, o, y, { plate = 0xe0b322, high = 0.72 } = {})`: A water or hydrant marker: a stub of concrete post with an enamel plate at its head (P1573, P1564). plate: its colour.
 
 ### kit/furniture.js
 What stands in a garden or on a terrace: chairs, tables, parasols, barbecues, pots. Most of it stands at u, o of a frame, at height y; `turn` is round from the way the frame looks.
@@ -231,6 +235,7 @@ What is underfoot: paving, flags, brick.
 - `brickWalk(f, line, wide, tones = DARKBRICK)`: A path of brick paving along places [u, o, y], `wide` across: each brick to itself close to, one ribbon from further off.
 - `settPath(f, line, { size = [0.21, 0.125], seed = 1, looks = SETTS } = {})`: A path of worn grey setts laid in courses across it, their joints full of sand (P702). line: [u on the left, u on the right, o, y] at each bend, from one end to the other; size: [long, wide] of a sett.
 - `deck(f, ring, y, { wide = 0.14, deep = 0.22, tones = DECKING, seed = 1 } = {})`: Decking inside a ring of [u, o] that turns no corner inwards along o: boards gone grey laid along u, a dark gap between each and the next, its edge `deep` high (P1327).
+- `ironCover(f, u, o, y, { w = 0.6, l = w, round = false, look = CAST_IRON } = {})`: An iron cover let into a road or pavement in its frame, ribbed close to, at height y (P1573): round, `w` across, or w by l.
 
 ### kit/lettering.js
 The words on signs (tools/scenery/lettering.py makes their shapes from open typefaces, each picked to match its sign's photograph).
@@ -367,6 +372,8 @@ Roofs: slopes of slates and tiles with their undersides, edges, hips and boards.
 - `mossClumps(f, list, y, { looks = MOSSES, seed = 1 } = {})`: Cushions of moss on a slope of slates (P710): each of `list` is [u, o, across, how many]; y: o => the slope's height there, fall: how much it falls a metre. Close to only.
 - `rafterFeet(f, u0, u1, [o, y], k, { wall = 0, gap = 0.4, look = RAFTER } = {})`: Rafter feet left showing under an open eave, one every `gap` from u0 to u1: the eave's edge at [o, y], the slates falling k a metre, the wall at o = wall (P1070).
 - `outSlope(f, u, way, { o0, o1, y, half, drop }, draw)`: One slope of a roof whose ridge runs straight out from the front `f` at u, height y: way 1 the slope that falls to the right, -1 to the left. draw(g, a, b, [0, y], [half, y - drop]) is handed the slope's own frame g, in which u runs between a and b (the roof's back at o0 and its front edge at o1, turned for g) and o down the slope's way, just as `pantiles`, `slated` and `corrugated` want them.
+- `shedDormer(f, { u0, u1, o, y0, y1, slope, rise = 0.2, holes = [], look = gloss(0xeceef0), edge = DORMER_EDGE, cover = DORMER_FELT, trim = gloss(0xf3f4f5), over = 0.12, high = 0.15, cheeks = [true, true], ledge = true })`: A wide dormer in white boards under a nearly flat roof of its own, standing on a slope (P1573, P1574): f looks out of it. Its face stands at o from u0 to u1, y0 up to y1; `slope`: how far the big roof climbs for each metre back, `rise`: how far its own does; the two meet behind. holes: its windows; cheeks: which sides show their boards, [at u0, at u1]; over: how far its roof stands out on each side.
+- `eaveBox(f, { tip, foot, top, o = 0.05, look = gloss(0x3b332e, 'brown') })`: A boxed eave seen from the gable's end: the dark board that closes it, its lower edge a hollow curve from the tip of the eave in to the wall (P1564, P1574). tip, foot: [u, y] of its outer point and where it ends on the wall; top: where its curve begins, up under the verge.
 
 ### kit/walls.js
 Walls of a house: stone, boards, hung slates, piers, and plain ones with their openings; lower blocks and wings.
@@ -534,6 +541,8 @@ Walls, boulders and fences of gardens and yards, along a line of places.
 - `picketGate(f, a, b, o, y, { high = 1.1, rise = 0.1, paint = gloss(0xeeeeea), gap = 0.02, boards = Math.round((b - a) / 0.14) } = {})`: A gate of painted upright boards on two rails, its head a shallow bow or a hollow. a, b: from where to where along u; rise: how much higher (or, below 0, lower) its middle stands than its sides.
 - `paintedFence(f, line, y, { high = 0.95, paint = gloss(0x86a9bf), gap = 0.155, wide = 0.1, post = high + 0.06 } = {})`: A painted picket fence along a line of [u, o]: flat boards with a hand's gap on two rails, and a post at each end of every stretch. There from every distance, as one thin board far off.
 - `panelFence(f, line, y, { high = 1.75, tones = LARCH } = {})`: Garden fence panels of thin boards lapped one over the next, gone grey, between square posts; each panel as long as its stretch of `line` [u, o] divides into about 1.8 m.
+- `castWall(f, line, { wide = 0.3, round = 0.1, look = CEMENT_CAST, cap = of('concrete', 0x9a948a), ends = [true, false] } = {})`: A garden wall rendered smooth in grey cement, bending as it goes, its top rounded over (P1573, P1564): line: [u, o, foot, top] places; wide: how thick; round: how far down the rounding reaches; ends: a round end at its [beginning, end].
+- `concretePostFence(f, posts, { gravel = 0.15, tones = [0x9a9186, 0x8d8479, 0xa59c90, 0x857c72], post = CONCRETE_POST, proud = 0.08, seed = 1 } = {})`: A fence of boarded panels let in between concrete posts, each panel level and stepping down with the ground (P1573, P1574). posts: [u, o, foot, top] places; gravel: how high the concrete board under each panel is; tones: its wood.
 
 ## kit.js: `window(m, f, ...)`
 - `chance(n)`
