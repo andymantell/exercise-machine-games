@@ -85,10 +85,10 @@ const KINDS = {
   dark: { far: 0x3f3c39, tones: [0x45413d, 0x413e3a, 0x494540], wide: 0.3, gauge: 0.34 },
   warm: { far: 0x675f53, tones: [0x686054, 0x625a4f, 0x6e6558, 0x706450], wide: 0.36, gauge: 0.38 },
 };
-// One slope of rolled tiles. left, right: where its sides are, a share t of the way down from its top to its foot; kind: one of KINDS, or your own { far, tones, wide, gauge }.
+// One slope of rolled tiles. left, right: where its sides are, a share t of the way down from its top to its foot; kind: one of KINDS, or your own { far, tones, wide, gauge }, with `worn` as `rolltiles` has it and `gold`: { down, tones } for the lichen that takes its top rows, that share of the way down (P1068).
 export function tileSlope(m, f, { left, right, top: [o0, y0], foot: [o1, y1], kind = 'brown', seed = 1 }) {
-  const K = KINDS[kind] ?? kind, long = Math.hypot(o1 - o0, y1 - y0), far = lin(K.far), at = (t) => [o0 + (o1 - o0) * t, y0 + (y1 - y0) * t], out = [0, ((y0 - y1) / long) * Math.sign(o1 - o0), Math.abs(o1 - o0) / long];
-  if (m.level > 2) { const n = Math.max(1, Math.round(long / K.gauge)), u0 = Math.min(left(0), left(1)), u1 = Math.max(right(0), right(1)), t = (j) => 1 - (j + 0.5) / n; rolltiles(m, f, { u0, u1, mid: o0, ridge: y0, o: o1, y: y1, wide: K.wide, rolls: K.rolls ?? 1, courses: n, high: 0.03, tones: K.tones.map(lin), far: of('slate', K.far), from: (j) => left(t(j)), to: (j) => right(t(j)), seed, vary: 0.45 }); return; }
+  const K = KINDS[kind] ?? kind, all = K.tones.map(lin), gold = K.gold?.tones.map(lin), long = Math.hypot(o1 - o0, y1 - y0), far = lin(K.far), at = (t) => [o0 + (o1 - o0) * t, y0 + (y1 - y0) * t], out = [0, ((y0 - y1) / long) * Math.sign(o1 - o0), Math.abs(o1 - o0) / long];
+  if (m.level > 2) { const n = Math.max(1, Math.round(long / K.gauge)), u0 = Math.min(left(0), left(1)), u1 = Math.max(right(0), right(1)), t = (j) => 1 - (j + 0.5) / n; rolltiles(m, f, { u0, u1, mid: o0, ridge: y0, o: o1, y: y1, wide: K.wide, rolls: K.rolls ?? 1, worn: K.worn, courses: n, high: 0.03, tones: gold ? (j, i) => (chance(j * 13.1 + i * 7.3 + seed) < 1.5 - t(j) / K.gold.down ? gold : all) : all, far: of('slate', K.far), from: (j) => left(t(j)), to: (j) => right(t(j)), seed, vary: 0.45 }); return; }
   const n = m.level > 1 ? Math.max(2, Math.round(long / 0.7)) : 1; for (let i = 0; i < n; i++) { const a = i / n, b = (i + 1) / n, tone = n > 1 ? 0.95 + 0.1 * ((i * 7 + seed) % 3) / 2 : 1, p = [[left(a), ...at(a)], [right(a), ...at(a)], [right(b), ...at(b)], [left(b), ...at(b)]].filter((q, k, l) => !k || Math.abs(q[0] - l[k - 1][0]) + Math.abs(q[1] - l[k - 1][1]) > 1e-3); if (p.length > 2) m.flat(f, p, out, { ...of('slate', K.far), color: far.map((v) => v * tone), whole: true }); }
 }
 
@@ -156,9 +156,9 @@ export function eaveBoards(m, f, a, b, o, y, { deep = 0.17, inn = 0.3, look = UP
 }
 
 // A whole roof of rolled tiles over a rectangle of eaves, u0..u1 by o0..o1, its ridge at `mid`. left, right: how far in from that end the ridge begins, where the roof falls to the end too; 0 leaves that end open. `caps`: the tiles along ridge and hips.
-export function hippedTiles(m, f, { u0, u1, o0, o1, eave, mid = (o0 + o1) / 2, ridge: top, left = 0, right = 0, kind = 'dark', seed = 1, caps = CREST, deep = 0.17, spout = UPVC }) {
-  const a = u0 + left, b = u1 - right; for (const [o, k] of [[o1, 1], [o0, 2]]) { tileSlope(m, f, { left: (t) => a + (u0 - a) * t, right: (t) => b + (u1 - b) * t, top: [mid, top], foot: [o, eave], kind, seed: seed + k }); eaveBoards(m, f, u0, u1, o, eave, { deep, spout, way: k > 1 ? -1 : 1 }); }
-  for (const [u, way, inn] of [[u0, -1, left], [u1, 1, right]]) if (inn) { const { g, s } = outward(f, u, way), M = s * mid, p = Math.min(s * o0, s * o1), q = Math.max(s * o0, s * o1); tileSlope(m, g, { left: (t) => M + (p - M) * t, right: (t) => M + (q - M) * t, top: [-inn, top], foot: [0, eave], kind, seed: seed + 5 + way }); eaveBoards(m, g, p, q, 0, eave, { deep, spout }); for (const o of [o0, o1]) crest(m, f, [u, o, eave + 0.03], [u - way * inn, mid, top + 0.03], caps, 0.09); }
+export function hippedTiles(m, f, { u0, u1, o0, o1, eave, mid = (o0 + o1) / 2, ridge: top, left = 0, right = 0, kind = 'dark', seed = 1, caps = CREST, deep = 0.17, spout = UPVC, boards = UPVC }) {
+  const a = u0 + left, b = u1 - right; for (const [o, k] of [[o1, 1], [o0, 2]]) { tileSlope(m, f, { left: (t) => a + (u0 - a) * t, right: (t) => b + (u1 - b) * t, top: [mid, top], foot: [o, eave], kind, seed: seed + k }); eaveBoards(m, f, u0, u1, o, eave, { deep, look: boards, spout, way: k > 1 ? -1 : 1 }); }
+  for (const [u, way, inn] of [[u0, -1, left], [u1, 1, right]]) if (inn) { const { g, s } = outward(f, u, way), M = s * mid, p = Math.min(s * o0, s * o1), q = Math.max(s * o0, s * o1); tileSlope(m, g, { left: (t) => M + (p - M) * t, right: (t) => M + (q - M) * t, top: [-inn, top], foot: [0, eave], kind, seed: seed + 5 + way }); eaveBoards(m, g, p, q, 0, eave, { deep, look: boards, spout }); for (const o of [o0, o1]) crest(m, f, [u, o, eave + 0.03], [u - way * inn, mid, top + 0.03], caps, 0.09); }
   crest(m, f, [a, mid, top + 0.03], [b, mid, top + 0.03], caps, 0.11);
 }
 
@@ -556,4 +556,37 @@ export function mortaredHip(m, f, a, b, { wide = 0.16, seed = 1 } = {}) {
   if (m.level < 2) return; const d = a.map((v, i) => b[i] - v), L = Math.hypot(...d), n = m.level > 2 ? Math.round(L / 0.1) : 1, l = Math.hypot(d[0], d[1]), side = [-d[1] / l, d[0] / l], at = (t, e, h) => [a[0] + d[0] * t + side[0] * e, a[1] + d[1] * t + side[1] * e, a[2] + d[2] * t + h];
   for (let i = 0; i < n; i++) { const r = (k) => chance(seed + i * 3.1 + k * 7.7), t = i / n, v = (i + 0.94) / n, w = wide * (0.55 + 0.7 * r(1)), q = wide * (0.5 + 0.7 * r(2)), h = 0.045 + 0.05 * r(3), look = SLAKED[Math.floor(r(4) * 4)], p = [at(t, w, -0.05), at(v, w * 0.9, -0.05), at(v, 0.02, h), at(t, 0.02, h * 0.8)], s = [at(t, -q, -0.05), at(v, -q * 0.9, -0.05), at(v, 0.02, h), at(t, 0.02, h * 0.8)];
     m.flat(f, p, [side[0], side[1], 1], look); m.flat(f, s, [-side[0], -side[1], 1], tint(look, i)); m.flat(f, [at(v, w * 0.9, -0.05), at(v, 0.02, h), at(v, -q * 0.9, -0.05)], [d[0], d[1], 0], tint(look, i, 0.5)); }
+}
+
+const CURB = of('render', 0x8f8d87), SKY = gloss(0x232f44, 'grey'), DULLED = gloss(0x6d4c41, 'brown', 170);
+// Small lights bolted over a roof of cement sheets in one long row, each a sheet of glass on a raised kerb (the long shed at Old Town, P701). at: [u0, u1] of each; top, foot: [o, y] of the ROOF at the row's upper and lower edge; up: how high the kerb; dull: numbers of
+// those whose glass is a brown sheet in its place.
+export function raisedLights(m, f, { at, top: [o0, y0], foot: [o1, y1], up = 0.16, look = CURB, glass = SKY, dull = [] }) {
+  const L = Math.hypot(o1 - o0, y1 - y0), s = Math.sign(o1 - o0), n = [0, ((y0 - y1) / L) * s, Math.abs(o1 - o0) / L], P = (u, t, h) => [u, o0 + (o1 - o0) * t + n[1] * h, y0 + (y1 - y0) * t + n[2] * h], g = 0.05 / L;
+  at.forEach(([a, b], i) => {
+    const pane = dull.includes(i) ? DULLED : glass; if (m.level < 1) { m.flat(f, [P(a, 0, 0.1), P(b, 0, 0.1), P(b, 1, 0.1), P(a, 1, 0.1)], n, pane); return; }
+    m.flat(f, [P(a, 0, up), P(b, 0, up), P(b, 1, up), P(a, 1, up)], n, look); m.flat(f, [P(a + 0.05, g, up + 0.008), P(b - 0.05, g, up + 0.008), P(b - 0.05, 1 - g, up + 0.008), P(a + 0.05, 1 - g, up + 0.008)], n, pane);
+    for (const [t, d] of [[0, -s], [1, s]]) m.flat(f, [P(a, t, 0), P(b, t, 0), P(b, t, up), P(a, t, up)], [0, d, 0], look); for (const [u, d] of [[a, -1], [b, 1]]) m.flat(f, [P(u, 0, 0), P(u, 1, 0), P(u, 1, up), P(u, 0, up)], [d, 0, 0], look);
+  });
+}
+// The round cap of a drain's vent low on a slope of tiles, the slope's height there y (Old Town, P1073).
+export const roofCap = (m, f, u, o, y, look = gloss(0xc9cac6)) => { if (m.level < 2) return; const [x, , z] = f.at(u, o, 0); m.mesh.lathe({ x, z, sides: m.level > 2 ? 12 : 6, rings: [[0.07, y - 0.1], [0.065, y + 0.14], [0.13, y + 0.15], [0.14, y + 0.2], [0.1, y + 0.25], [0.001, y + 0.27]], ...look }); };
+
+const PALE_FELT = of('concrete', 0xb9bbb8), METAL_EDGE = gloss(0x70767b, 'grey');
+// A flat roof of pale felt from (u0, o0) to (u1, o1), its top at y, with a thin metal edge standing a little proud of the walls (Godolphin House, P43). sides: [front, back, left, right], those that have the edge; high: of the edge.
+export function edgedFelt(m, f, { u0, u1, o0, o1, y, look = PALE_FELT, edge = METAL_EDGE, high = 0.11, over = 0.04, sides = [true, true, true, true] }) {
+  m.flat(f, [[u0, o0, y - 0.03], [u1, o0, y - 0.03], [u1, o1, y - 0.03], [u0, o1, y - 0.03]], [0, 0, 1], look);
+  const strip = [[u0 - over, u1 + over, o1 - 0.08, o1 + over], [u0 - over, u1 + over, o0 - over, o0 + 0.08], [u0 - over, u0 + 0.08, o0 + 0.08, o1 - 0.08], [u1 - 0.08, u1 + over, o0 + 0.08, o1 - 0.08]];
+  if (m.level > 0.5) strip.forEach((s, i) => sides[i] && m.box(f, ...s, y - high, y, edge, { back: true, under: true }));
+}
+
+// An old roof that has sunk, or whose ridge runs downhill: all that `draw` adds to the building is moved up or down by shift(u, o, y) metres, u and o being those of f.
+export function sunk(m, f, shift, draw) {
+  const from = m.mesh.vertices, mesh = m.mesh, poly = mesh.poly, far = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]), on = (p, q, k) => p.map((v, i) => v + (q[i] - v) * k);
+  mesh.poly = function (p, look) { // a long piece is drawn in strips, or two flat triangles of it would stand out through what bends
+    const k = p.length === 4 ? Math.max(far(p[0], p[1]), far(p[3], p[2])) : 0, s = k > 1.5 ? p : p.length === 4 && Math.max(far(p[1], p[2]), far(p[0], p[3])) > 1.5 ? [p[1], p[2], p[3], p[0]] : null; if (!s) return poly.call(mesh, p, look);
+    for (let i = 0, n = Math.ceil(Math.max(far(s[0], s[1]), far(s[3], s[2])) / 1.3); i < n; i++) poly.call(mesh, [on(s[0], s[1], i / n), on(s[0], s[1], (i + 1) / n), on(s[3], s[2], (i + 1) / n), on(s[3], s[2], i / n)], { ...look, whole: true });
+  };
+  try { draw(); } finally { delete mesh.poly; } const P = mesh.position;
+  for (let i = from; i < mesh.vertices; i++) { const x = P[i * 3] - f.x, z = P[i * 3 + 2] - f.z; P[i * 3 + 1] += shift(x * f.t[0] + z * f.t[1], x * f.n[0] + z * f.n[1], P[i * 3 + 1]); }
 }

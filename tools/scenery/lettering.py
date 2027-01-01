@@ -20,6 +20,12 @@ from shapely.ops import unary_union
 
 # name: text, package, weight, stretch across, extra space between letters, extra between words (shares of a capital), what is added to every stroke
 SIGNS = {
+    "ios i": ("I", "tinos", 700, 1.0, 0, 0, 0.0),  # thick grey letters stood on the slab over a shop's door, and painted on its board (P1134, P1124), as are the next two
+    "ios o": ("O", "tinos", 700, 1.0, 0, 0, 0.0),
+    "ios s": ("S", "tinos", 700, 1.0, 0, 0, 0.0),
+    "ios board i": ("I", "tinos", 400, 1.0, 0, 0, 0.0),  # the same, thinner, as painted on the board on its side
+    "ios board o": ("O", "tinos", 400, 1.0, 0, 0, 0.0),
+    "ios board s": ("S", "tinos", 400, 1.0, 0, 0, 0.0),
     "way coastal": ("COASTAL", "barlow-condensed", 600, 1.12, 0.1, 0, 0.0),  # black, painted by hand on a white board by the boat sheds at Porthloo (P1699), as is the next
     "way path": ("PATH", "barlow-condensed", 600, 1.0, 0.1, 0, 0.0),
     "art": ("ART", "arimo", 700, 1.0, 0.04, 0, 0.0),  # black on a small white board by Porthloo Studios (P1656)
@@ -61,7 +67,10 @@ SIGNS = {
     "plank welcome": ("WELCOME", "special-elite", 400, 1.1, 0.12, 0, 0.03),
     "plank coffee": ("COFFEE", "special-elite", 400, 1.1, 0.12, 0, 0.03),
     "plank cakes": ("CAKES", "special-elite", 400, 1.1, 0.12, 0, 0.03),
+    "lighthouse": ("LIGHTHOUSE", "tinos", 400, 1.0, 0.1, 0, 0.01),  # cream on a dark board under the cedar gable (P1257)
     "norrard": ("NORRARD", "tinos", 400, 1.0, 0.08, 0, 0),  # white on a slate beside the porch (P1265)
+    "townshill": ("TOWNSHILL", "tinos", 400, 1.0, 0.1, 0, 0),  # white on the slate by its door (P1313)
+    "hill top": ("HILL TOP", "tinos", 400, 1.0, 0.1, 0, 0),  # cut in the oval board on its gate (P1253)
     "speros": ("Speros", "nothing-you-could-do", 400, 1.0, 0.0, 0, 0.045),  # white brush writing on a blue-grey board over the door (P456)
     "tearaway": ("TEARAWAY", "gelasio", "700-italic", 1.0, 0.05, 0, 0),  # a gig's bow (P456 shows its last letters)
     "deck top": ("Top Deck", "tinos", 700, 1.0, 0.03, 0.05, 0),  # white on a dark blue plate by Quarter Deck's door (P1499), as are the next two
@@ -124,6 +133,8 @@ SIGNS = {
     "rnli l": ("L", "open-sans", 700, 0.92, 0, 0, 0),
     "rnli i": ("I", "open-sans", 700, 0.92, 0, 0, 0),
     "high barn": ("HIGH BARN", "domine", 700, 0.95, 0.06, 0.1, 0),  # a small slate by the door (P555)
+    "bryher stores bryher": ("BRYHER", "tinos", 400, 1.05, 0.12, 0, 0.005),  # dark blue capitals on two white boards over the old Bryher Stores (P270), as is the next
+    "bryher stores stores": ("STORES", "tinos", 400, 1.05, 0.12, 0, 0.005),
     "moonrock": ("MOONROCK", "cabin", 400, 1.0, 0.14, 0, 0),  # cut in a grey board at Moonrock, Bryher (P564), as are the next seven
     "island fish i": ("I", "cinzel", 400, 1.0, 0, 0, 0),
     "island fish sland": ("SLAND", "cinzel", 400, 1.0, 0.05, 0, 0),
