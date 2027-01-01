@@ -198,6 +198,8 @@ Look here for the nearest thing to what your photograph shows, and open only tha
 - `thatch.js` (Thatch, across the lane, P1312, P1204, P1205): limewashed rubble over a black foot, `paintedSash` in black frames with white reveals (`reveal`), a catslide at the back
 - `blockhousecottages.js`: Blockhouse Cottages as rebuilt: a long granite row with five rendered stacks and low slated wings behind, a boarded wing with a glazed room you see through, solar panels, a boarded yard range under red tiles, a planted bank of shore stones (`cobbledBank`), a made-up lawn with a curved board fence (`fallingFence`), P1223, P1224, P1324.
 - `pentlehouse.js`: Pentle House: two granite gables with stepped white bargeboards and crossed timbers (`crossedGable`), boulders left standing out of the walls (`proudBoulders`), a Norfolk pine (`norfolkPine`) and an old forked palm (`bentPalm`), P1276, P1107.
+- `trescofarmsheds.js` (the farm's big sheds behind New Grimsby: P1260, P86, P99, P1256): seven sheds by `sheetShed`, each in a frame fitted to the survey's roofs, two of them side by side with a valley; rows of clear sheets (`strips`), dark barge boards (`barges`), a steel gable with its doorway left open (`piercedGable`), one long shed under a single slope (`pentBlock`); in the yard `smallContainer`s, `cabTractor`, `bulkBag`s, pallets
+- `abbeykitchengarden.js` (the growing ground by Tresco Abbey Garden: P89, P64): two clear tunnels (`polytunnel` with `ribs`) and a wide one of netting open at its end (`nettingTunnel` with `open` and a sloping `y`), beds in strips with ridged soil and rows of plants, a low `archedGlass`, posts and wire. It stands by no building, so a row in landmarks.js draws it
 
 ## St Martin's
 
