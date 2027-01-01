@@ -16,8 +16,8 @@ export const HEADS = {
   gable: [[1, 0], [1, 0.03], [0.9, 0.05], [0.9, 0.66], [1, 0.67], [1, 0.72], [0.9, 0.73], [0.16, 0.9], [0.06, 0.91], [0.06, 0.93], [0.22, 0.935], [0.22, 0.955], [0.06, 0.96], [0.06, 1]], // little buttresses, a steep gable, a cross on it (P1117)
   ornate: [[1, 0], [1, 0.16], [0.97, 0.27], [0.88, 0.36], [0.74, 0.41], [0.66, 0.45], [0.66, 0.5], ...arch(0.52, 2.2, 0.62, 8)],
 };
-// Gravestones' colours: g grey, p pale, l green with lichen, d dark, b blue-grey, t near black, w white marble, k blackened slate green, r purple-grey, y red-brown, s the pale blue slab.
-export const STONE = { g: [0x85888a, 0x777b7c, 0x939693], p: [0xaaa9a0, 0x9d9d94, 0xb5b3a8], l: [0x77765f, 0x8a8872, 0x66664f], d: [0x55564b, 0x474940, 0x63645a], b: [0x757a78, 0x676c6a, 0x828683], t: [0x3d4244, 0x454a4b, 0x363b3d], w: [0xc9c8be, 0xb9b8ad, 0xd8d6cc], k: [0x3f4845, 0x363f3c, 0x4b5450], r: [0x6f686a, 0x625b5e, 0x7f7777], y: [0x7d6a62, 0x6b5a54, 0x8f7b70], s: [0x8c98a2, 0x7e8a95, 0x9ba6ad] };
+// Gravestones' colours: g grey, p pale, l green with lichen, d dark, b blue-grey, t near black, w white marble, k blackened slate green, r purple-grey, y red-brown, s the pale blue slab, o gold all over with lichen.
+export const STONE = { g: [0x85888a, 0x777b7c, 0x939693], p: [0xaaa9a0, 0x9d9d94, 0xb5b3a8], l: [0x77765f, 0x8a8872, 0x66664f], d: [0x55564b, 0x474940, 0x63645a], b: [0x757a78, 0x676c6a, 0x828683], t: [0x3d4244, 0x454a4b, 0x363b3d], w: [0xc9c8be, 0xb9b8ad, 0xd8d6cc], k: [0x3f4845, 0x363f3c, 0x4b5450], r: [0x6f686a, 0x625b5e, 0x7f7777], y: [0x7d6a62, 0x6b5a54, 0x8f7b70], s: [0x8c98a2, 0x7e8a95, 0x9ba6ad], o: [0xa58a45, 0x8f7c48, 0xb89a50] };
 for (const k of Object.keys(STONE)) STONE[k] = STONE[k].map(lin);
 
 // A gravestone facing +u: [u, o, foot, broad, high, head (HEADS), stone (STONE), how far its top leans along o for each metre]. Worn blotches, a raised edge on the better ones, and its lettering only as marks no one can read: names are left off. i: its number, for its luck.
