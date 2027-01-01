@@ -6,12 +6,12 @@ import { chance } from '../kit.js';
 import { Frame, lin } from '../parts.js';
 import { lichen } from '../recipes.js';
 import { fitted, laid } from '../hewn.js';
-import { built, gloss, hexes, of, outward, turnedAt } from '../kit/basics.js';
+import { built, gloss, hexes, landTable, of, outward, turnedAt } from '../kit/basics.js';
 import { downpipe, drumLamp, wallDish } from '../kit/fittings.js';
 import { caneChair, kettleGrill, lounger, slatArmchair, slatTable, sunshade } from '../kit/furniture.js';
 import { flags, steppingSlabs } from '../kit/ground.js';
 import { looseSteps, slateSteps, stoveFlue } from '../kit/metal.js';
-import { grow, hedgeAlong, leafMound, mownLawn, nikauPalm, set, thriftCushion } from '../kit/planting.js';
+import { grow, hedgeAlong, leafMound, mat, mownLawn, nikauPalm, set, thriftCushion } from '../kit/planting.js';
 import { boardedGable } from '../kit/porches.js';
 import { crest, eaveBoards, hipTiles, solarPanels, tileSlope } from '../kit/roofs.js';
 import { boardedBarn, jambStones, laidFlank, laidWall, post, uprightBoards } from '../kit/walls.js';
@@ -99,10 +99,10 @@ function terrace(m) {
   const n = fine ? 30 : 8, out = inset(OUTER, 0.3); sheetBetween(m, f, even(EDGE, n), even(out, n), FL + 0.05, SOIL); beddedWall(m, f, inset(OUTER, 0.18).map(([u, o]) => [u, o, 9.98 + 0.03 * Math.sin(u * 2.7)]), { foot: 8.0, wide: 0.5, face: BOULDERS, caps: CAPS, bed: of('concrete', 0x6a5f50), seed: 5 });
   // the planter west of the steps
   const P = PLANTER; beddedWall(m, f, inset(P, -0.2).map(([u, o]) => [u, o, 9.72]), { foot: 7.4, wide: 0.44, face: BOULDERS, caps: CAPS, bed: of('concrete', 0x6a5f50), seed: 15 }); fan(m, f, P, 9.66, SOIL);
-  slateSteps(m, turnedAt(f, 2.05, -0.15, 0.58), -0.86, 0.86, 0, FL - 0.01, 10, 0.135, 0.37, { seed: 3 });
+  slateSteps(m, turnedAt(f, 2.05, -0.15, 0.58), -0.86, 0.86, 0, FL - 0.01, ...(m.level < 1 ? [3, 0.45, 1.23] : [10, 0.135, 0.37]), { seed: 3 });
   // the steps up the bank behind the west lawn
-  looseSteps(m, turnedAt(f, -0.5, -21.9, -0.17), -0.9, 0.9, 0, 12.98, 20, 0.145, 0.5);
-  mownLawn(m, f, [-7.6, -3.2], -14.6, -7.5, FL + 0.06, { seed: 3 });
+  looseSteps(m, turnedAt(f, -0.5, -21.9, -0.17), -0.9, 0.9, 0, 12.98, ...(m.level < 1 ? [4, 0.725, 2.5] : [20, 0.145, 0.5]));
+  if (m.level >= 1) mownLawn(m, f, [-7.6, -3.2], -14.6, -7.5, FL + 0.06, { seed: 3 });
   // the bed below the wall, and the slabs laid round it and through the lawn
   fan(m, f, [...BED, [14, 2.7], [11, 2.9]], lawn(12, 4) + 0.12, DARKSOIL); stoneBedEdge(m, f, BED, lawn, { high: 0.3, seed: 4 });
   steppingSlabs(m, f, [[20.78, 1.97, 0.55], [20.98, 1.41, 0.44], [21.17, 0.76, 0.36], [21.27, 0.14, 0.28], [21.32, -0.55, 0.2], [21.34, -1.27, 0.12], [21.25, -2.0, 0.09], [21.05, -2.72, 0.05], [20.9, -3.45, 0], [20.75, -4.15, -0.05]], lawn, { long: 1.02, wide: 0.34, proud: 0.02 }); steppingSlabs(m, f, [[5.16, 3.73, -1.55], [5.94, 4.66, -1.9], [7.09, 5.64, -1.9], [8.06, 6.48, -2.0], [9.18, 7.18, -1.95], [10.23, 7.96, -1.83], [11.03, 8.88, -1.8], [11.45, 9.86, -1.74], [11.79, 11.05, -1.72], [12.0, 12.2, -1.7]], lawn, { long: 0.88, wide: 0.5, proud: 0.02 });
@@ -122,23 +122,25 @@ function hut(m) {
   for (const u of [-1.06, 1.06]) post(m, g, u - 0.04, u + 0.04, 1.75, 1.84, 7.3, 9.6, 0x8a6a48); uprightBoards(m, g, { u0: 0.45, u1: 1.1, o: 1.84, y0: 7.3, top: [[0.45, 8.3], [1.1, 8.3]], tones: DARK, look: of('boards', 0x624732), wide: 0.15, seed: 8 }); m.box(g, 0.42, 1.12, 1.78, 1.9, 8.3, 8.35, of('boards', 0x8a6a48), { back: true, under: true }); m.box(g, -1.14, 1.14, -1.06, 1.88, 6.7, 7.32, of('concrete', 0xa49c90), { back: true });
 }
 
+// The bank below the hedge, its heights from the survey, overgrown with low shrubs (P1347).
+const BANK = landTable([-14, -8, -2, 4], [-2, 0, 4, 8, 12, 16], [[9.11, 9.21, 9.47, 9.38], [8.81, 8.88, 9.09, 9.01], [8.34, 8.35, 8.35, 8.39], [7.9, 7.97, 7.98, 8.07], [7.53, 7.6, 7.61, 7.71], [7.19, 7.27, 7.28, 7.37]]);
 const ESCALLONIA = [0x4a5c2c, 0x3d4f26, 0x586a36, 0x33431f, 0x6a5a38], green = (l) => l.map((h) => of('render', h));
 function garden(m) {
   const f = main(), fine = m.level > 1, near = m.level > 2, some = m.level > 0.5, Y = FL + 0.05;
   nikauPalm(m, f, { at: [11.25, 3.85], foot: 8.5, neck: 10.35, crown: 10.95, reach: 2.75, lean: 0.62, seed: 3 });
   // the big clipped hedge round the west garden
   hedgeAlong(m, f, [[-0.9, -2.1], [-4, -2.5], [-7.2, -3.0], [-9.4, -3.4]], 9.0, { high: 1.85, wide: 2.7, tint: ESCALLONIA, leaf: 1.1, coat: near ? 2 : 0.5 }); hedgeAlong(m, main(), [[-9.2, -3.0], [-9.4, -9], [-9.6, -15], [-9.3, -22.5]].map(([u, o]) => [u, o]), 9.9, { high: 1.9, wide: 2.6, tint: ESCALLONIA, leaf: 1.1, coat: near ? 2 : 0.5 });
-  if (!some) return;
-  const mound = (u, o, y, r, h, looks, more) => leafMound(m, [...[0, 2].map((i) => f.at(u, o, 0)[i]), y], r, h, { looks: green(looks), afar: green([looks[0], looks[1]]), many: 420, size: 0.05, seed: Math.round(Math.abs(u * 31 + o * 17)) + 1, ...more }), GREY = [0x8a937c, 0x77816a, 0x9aa28c, 0x6c7660], OLIVE = [0x5d6b36, 0x4c5a2c, 0x6f7d42, 0x3f4c26], DARK = [0x3c4b2a, 0x4a5a34, 0x324024, 0x5a6a40], GOLD = [0x8a8a34, 0xa39c3c, 0x74782e, 0xb9ac3e];
+  const mound = (u, o, y, r, h, looks, more) => !some && r < 1.15 ? null : leafMound(m, [...[0, 2].map((i) => f.at(u, o, 0)[i]), y], r, h, { looks: green(looks), afar: green([looks[0], looks[1]]), many: 420, size: 0.05, seed: Math.round(Math.abs(u * 31 + o * 17)) + 1, ...more }), GREY = [0x8a937c, 0x77816a, 0x9aa28c, 0x6c7660], OLIVE = [0x5d6b36, 0x4c5a2c, 0x6f7d42, 0x3f4c26], DARK = [0x3c4b2a, 0x4a5a34, 0x324024, 0x5a6a40], GOLD = [0x8a8a34, 0xa39c3c, 0x74782e, 0xb9ac3e];
+  if (some) mat(m, f, [-13.5, 1.6], () => -0.9, (u) => Math.min(13.5, 12 - u * 0.15), (u, o) => BANK(u, o) + 0.12, { rough: 1.25, thick: 60, tall: 0.02, leaves: [0x4a5c2c, 0x3d4f26, 0x586a36, 0x5f5a34], under: [0x2f3c1c, 0x3a4823, 0x27321a], blades: [0x6d6a44], leaf: 1.3 });
   // daisies, euryops and the clipped square bush beside the steps
-  for (const [u, o, y, r, h] of [[-5.8, -15.3, 10.2, 0.95, 0.8], [-4.4, -15.6, 10.3, 0.7, 0.6], [-6.4, -18.9, 11.6, 1.1, 0.9], [-4.9, -19.2, 11.8, 1.0, 0.9], [-3.6, -19.6, 12, 0.9, 0.8], [-7.6, -17.3, 11.0, 0.9, 0.8], [-3.0, -15.6, 10.3, 0.5, 0.5]]) mound(u, o, y, r, h, OLIVE, { flowers: 0.45, flower: of('render', 0xf1efec), petal: 0.05 });
+  if (some) for (const [u, o, y, r, h] of [[-5.8, -15.3, 10.2, 0.95, 0.8], [-4.4, -15.6, 10.3, 0.7, 0.6], [-6.4, -18.9, 11.6, 1.1, 0.9], [-4.9, -19.2, 11.8, 1.0, 0.9], [-3.6, -19.6, 12, 0.9, 0.8], [-7.6, -17.3, 11.0, 0.9, 0.8], [-3.0, -15.6, 10.3, 0.5, 0.5]]) mound(u, o, y, r, h, OLIVE, { flowers: 0.45, flower: of('render', 0xf1efec), petal: 0.05 });
   for (const [u, o, y, r, h] of [[-7.7, -14.9, 10.3, 1.0, 1.1], [-3.5, -26.5, 13.6, 1.3, 1.6], [-5, -25.6, 13.5, 1.1, 1.3]]) mound(u, o, y, r, h, GOLD, { flowers: 0.3, flower: of('render', 0xe0c23c), petal: 0.045 });
   hedgeAlong(m, f, [[0.6, -19.8], [2.6, -20.1]], 11.4, { high: 2.2, wide: 2.4, tint: [0x46602c, 0x3a5226, 0x567036, 0x2f4520], leaf: 1.1 });
   for (const [u, o, y, r, h] of [[4.2, -20.5, 11.2, 1.4, 1.7], [6.6, -21.4, 11.5, 1.5, 1.9], [9.2, -21, 11.6, 1.5, 1.7], [12.2, -20.4, 11.8, 1.6, 1.8], [15.2, -18.6, 11.6, 1.5, 1.7], [18.2, -17.6, 11.5, 1.5, 1.6]]) mound(u, o, y, r, h, u > 11 ? OLIVE : DARK);
   // shrubs along the field's side of the slabs, and the young ones in the bed
-  for (const [u, o, r, h, l] of [[3.4, 6.1, 0.8, 1.1, GREY], [4.9, 6.9, 0.9, 1.2, DARK], [5.9, 8.0, 0.85, 1.0, OLIVE], [6.2, 9.3, 0.6, 0.7, GREY], [5.2, 9.2, 0.8, 0.9, DARK], [14.6, 12.2, 0.45, 0.6, OLIVE], [17.2, 13.1, 0.7, 0.9, OLIVE], [18.0, 12.6, 0.6, 0.8, GREY]]) mound(u, o, lawn(u, o) - 0.05, r, h, l, { loose: 1.5 });
+  if (some) for (const [u, o, r, h, l] of [[3.4, 6.1, 0.8, 1.1, GREY], [4.9, 6.9, 0.9, 1.2, DARK], [5.9, 8.0, 0.85, 1.0, OLIVE], [6.2, 9.3, 0.6, 0.7, GREY], [5.2, 9.2, 0.8, 0.9, DARK], [14.6, 12.2, 0.45, 0.6, OLIVE], [17.2, 13.1, 0.7, 0.9, OLIVE], [18.0, 12.6, 0.6, 0.8, GREY]]) mound(u, o, lawn(u, o) - 0.05, r, h, l, { loose: 1.5 });
   for (const [u, o, r, h, l] of [[10.6, 15.6, 1.75, 3.9, OLIVE], [8.6, 16.2, 1.6, 3.1, DARK], [17.6, 15.6, 1.5, 2.2, OLIVE], [20.3, 14.6, 1.3, 1.9, OLIVE]]) mound(u, o, lawn(u, o) - 0.3, r, h, l, { loose: 1.6, many: 330, size: 0.06 });
-  grow(m, 'rackettown'); if (!fine) return;
+  if (some) grow(m, 'rackettown'); if (!fine) return;
   // thrift, rosemary and lavender in the earth behind the wall
   const a = even(EDGE, 46), b = even(inset(OUTER, 0.45), 46), rows = []; for (let i = 0; i <= 46; i++) for (let j = 0; j < 2; j++) { const q = chance(i * 3.3 + j * 7.1), t = 0.35 + 0.6 * chance(i * 1.9 + j * 5), [u, o] = [0, 1].map((v) => a[i][v] + (b[i][v] - a[i][v]) * t); rows.push(q < 0.45 ? ['seapink', u, o, Y, 0.26 + 0.1 * q, i] : q < 0.78 ? ['rosemary', u, o, Y, 0.3 + 0.2 * (q - 0.45), i] : ['lavender', u, o, Y, 0.34, i]); }
   for (const [k, u, o, s] of [['rosemary', 0.5, 0.2, 0.4], ['seapink', 0.9, 1.0, 0.32], ['rosemary', 1.5, 1.6, 0.42], ['seapink', 2.0, 2.4, 0.34], ['lavender', 2.6, 3.1, 0.38], ['seapink', 1.2, 0.5, 0.3], ['rosemary', 2.9, 3.4, 0.35]]) rows.push([k, u, o, 9.68, s, u]);
