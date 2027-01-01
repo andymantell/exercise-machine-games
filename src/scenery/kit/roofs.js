@@ -117,6 +117,7 @@ export function hippedTiles(m, f, { u0, u1, o0, o1, eave, mid = (o0 + o1) / 2, r
   const a = u0 + left, b = u1 - right; for (const [o, k] of [[o1, 1], [o0, 2]]) { tileSlope(m, f, { left: (t) => a + (u0 - a) * t, right: (t) => b + (u1 - b) * t, top: [mid, top], foot: [o, eave], kind, seed: seed + k }); eaveBoards(m, f, u0, u1, o, eave, { deep, spout, way: k > 1 ? -1 : 1 }); }
   for (const [u, way, inn] of [[u0, -1, left], [u1, 1, right]]) if (inn) { const { g, s } = outward(f, u, way), M = s * mid, p = Math.min(s * o0, s * o1), q = Math.max(s * o0, s * o1); tileSlope(m, g, { left: (t) => M + (p - M) * t, right: (t) => M + (q - M) * t, top: [-inn, top], foot: [0, eave], kind, seed: seed + 5 + way }); eaveBoards(m, g, p, q, 0, eave, { deep, spout }); for (const o of [o0, o1]) crest(m, f, [u, o, eave + 0.03], [u - way * inn, mid, top + 0.03], caps, 0.09); }
   crest(m, f, [a, mid, top + 0.03], [b, mid, top + 0.03], caps, 0.11);
+}
 
 // The inner face of a parapet round a flat roof, run down with rain: narrow streaks from u0 to u1 between heights y0 and y1, o out. looks: their colours, over the wall's own.
 export function rainStreaks(m, f, { u0, u1, o, y0, y1, seed = 1, looks = [0x7a665b, 0xa5a09d, 0x82736c, 0x9a9491, 0x6b574d, 0x938884, 0xb3aeab] }) {
