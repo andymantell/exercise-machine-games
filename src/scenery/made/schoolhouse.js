@@ -31,7 +31,7 @@ function school(m) {
   const f = new Frame(...SCHOOL), near = m.level > 2;
   gabled(m, f, { u0: 0, u1: J, ridge: [O, 9.49], front: { o: 0, eave: [0.13, 7.5] }, back: { o: -7.85, eave: [-8.0, 5.6] }, foot: FOOT, cover: OLD_COVER, slates: { ...OLD_SLATE, grown: lichen({ ridge: 0.3, all: 0.2, long: 9, seed: 4 }) }, crest: DARK_CREST, over: [0.1, 0.06], barge: { look: BLACK, high: 0.15 }, fascia: of('render', 0xd8d8d4), seed: 11, walls: {
     front: { stone: SQUARED, block: BEAM, holes: [blue(1.83, 2.65, 6.1, 7.25), blue(4.1, 4.93, 6.1, 7.25), blue(6.27, 7.1, 6.1, 7.25), blue(2.2, 3.05, 4.1, 5.15), halfDoor(4.3, 5.0, 3.1, 5.18, BLUE, { leaf: 'glazed', plain: true }), blue(6.4, 7.22, 4.05, 5.15)], blocks: [[2.0, 3.25, 5.16, 5.46], [4.05, 5.15, 5.19, 5.46], [6.12, 7.42, 5.16, 5.5]] },
-    back: { stone: RUBBLE, holes: [casement(6.6, 7.5, 4.15, 5.12), casement(2.3, 3.3, 4.15, 5.12)] }, left: { stone: SQUARED }, right: { ...CEMENT, foot: 6.2 } } });
+    back: { stone: RUBBLE, holes: [casement(6.6, 7.5, 4.15, 5.12), casement(2.3, 3.3, 4.15, 5.12)] }, left: { stone: SQUARED }, right: { ...CEMENT } } });
   wallFlank(m, f, J, 1, { o0: -0.42, o1: 0, y0: FOOT, top: 6.9, stone: SQUARED, seed: 5 });
   // the lower end: its front set back a forearm's length, its back roof running on down beside the taller house as far as CUT
   const low = { ridge: [O, 8.8], front: { o: -0.41, eave: [-0.28, 7.02] }, foot: FOOT, cover: NEW_COVER, crest: RED_CREST, barge: { look: BLACK, high: 0.16 }, fascia: of('render', 0xd8d8d4) }, top = { all: 0.03, long: END - J, seed: 7 };
@@ -42,7 +42,7 @@ function school(m) {
   dressedWall(m, f, { u0: J, u1: END, o: -0.41, y0: FOOT, top: [[J, 7.08], [END, 7.08]] }, { stone: RUBBLE, block: BEAM, holes: [blue(10.53, 11.33, 6.06, 6.9, { ledge: SLATE_SILL }), blue(13.75, 14.58, 6.06, 6.9, { ledge: SLATE_SILL }), halfDoor(10.5, 11.4, 3.1, 5.22, BLUE, { leaf: 'boards' }), blue(12.88, 13.62, 3.98, 5.08, { ledge: SLATE_SILL }), blue(14.85, 15.7, 3.98, 5.08, { ledge: SLATE_SILL })], blocks: [[10.25, 11.7, 5.23, 5.5], [12.7, 13.85, 5.09, 5.34], [14.65, 15.95, 5.09, 5.36]] }, 1, 29);
   // the strip's rendered cheek, and the lean-to on the back of the lower end, closed by the gable's own stone
   wallFlank(m, f, CUT, 1, { o0: -7.95, o1: BACK, y0: FOOT, top: [[-7.95, 5.47], [BACK, 7.36]], ...DASH });
-  slatePitch(m, f, { u0: CUT, u1: END - 0.1, top: [BACK - 0.02, 6.02], foot: [-5.46, 5.42], kind: NEW_SLATE, grown: lichen({ ridge: 0.3, all: 0.1, long: 6, seed: 2 }), seed: 31, spout: BLACK });
+  slatePitch(m, f, { u0: CUT, u1: END - 0.1, top: [BACK - 0.02, 6.02], foot: [-5.46, 5.42], kind: NEW_SLATE, grown: lichen({ ridge: 0.3, all: 0.03, long: 6, seed: 2 }), seed: 31, spout: BLACK });
   wallRear(m, f, { u0: CUT, u1: END, o: -5.34, y0: FOOT, top: [[CUT, 5.34], [END, 5.34]], ...DASH, holes: [casement(14.6, 15.92, 4.3, 5.22), casement(12.3, 13.3, 4.3, 5.22)] });
   wallFlank(m, f, END, 1, { o0: -5.34, o1: BACK, y0: FOOT, top: [[-5.34, 5.34], [BACK, 5.95]], stone: RUBBLE, seed: 8 });
   stack(m, f, { u0: 0.08, u1: 0.78, o0: O - 0.4, o1: O + 0.36, y0: 9.0, y1: 10.1 }, GREY, { look: SLAB, high: 0.14, over: 0.07 }, [[0.45, O - 0.1, 'short']], CREAM_POT, 31);

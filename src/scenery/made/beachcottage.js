@@ -22,7 +22,7 @@ const STONE = { tones: hexes([0x91867a, 0x82786b, 0x9d9284, 0x776e63, 0x8d806f, 
 const PALE = { ...STONE, tones: hexes([0xa69780, 0x978a77, 0xb2a590, 0xa28c70, 0x8f8475, 0xb8ad9b]), look: of('coursed', 0x9d907b) };
 const COVER = of('slate', 0x59666b), SLATE = { slate: [0x5a6669, 0x5f6b6e, 0x556164, 0x64706f], growth: [0x6d7a78, 0x76827c], wide: 0.25, gauge: 0.16, vary: 0.08 }, grown = () => 0;
 const RED = of('concrete', 0xb4532f), VERGE = { look: of('slate', 0x4c565c), high: 0.2 }, FASCIA = of('render', 0xdcdad3), POT = of('concrete', 0x9a4a34), RENDER = { look: of('render', 0xb9b09c) }, SLAB = of('render', 0xb5ad9b);
-const SILVER = { boards: { tones: [0x8f857a, 0x998e82, 0x85796f, 0xa3988c, 0x8a7a6c], look: of('boards', 0x8f857a), wide: 0.11 } }, WARM = { boards: { tones: [0xa87a4e, 0x9c7048, 0xb58656, 0x8f684a], look: of('boards', 0xa0764f), wide: 0.11 } }, CEDAR = of('boards', 0xa9743f);
+const SILVER = { boards: { tones: [0x8f857a, 0x998e82, 0x85796f, 0xa3988c, 0x8a7a6c], look: of('boards', 0x8f857a), wide: 0.11 } }, WARM = { boards: { tones: [0xa58462, 0x9a7a5a, 0xb08e6a, 0x8d705a], look: of('boards', 0x9f7f5f), wide: 0.11 } }, CEDAR = of('boards', 0xa88662);
 const white = (a, b, c, d, more) => hungSash(a, b, c, d, WHITE, { ledge: SLATE_SILL, deep: 0.1, frame: 0.09, ...more }), blue = (a, b, c, d, split = [0.5]) => lightPane(a, b, c, d, BLUE, { style: { split }, ledge: SLATE_SILL, deep: 0.1 });
 const bsash = (a, b, c, d) => hungSash(a, b, c, d, BLUE, { ledge: SLATE_SILL, deep: 0.1, frame: 0.08 });
 const where = () => new Frame(...BEACH);
