@@ -18,6 +18,7 @@ import { garrisonTowerNear } from './made/garrisontower.js';
 import { woolpackGun } from './made/woolpackgun.js';
 import { RUNWAY_MARKINGS } from './made/runways.js';
 import { buzzaTowerNear } from './made/buzzatower.js';
+import { cromwellsCastleNear } from './made/cromwellscastle.js';
 import { buzzaChamber, buzzaHill, farChamber } from './made/buzzahill.js';
 import { telegraphTower as MADE_TELEGRAPH } from './made/telegraph.js';
 import * as DAYMARK from './made/daymark.js';
@@ -190,25 +191,13 @@ function peninnis(m) { // 1911; an iron frame with the white tank high in it
 
 // ---- Castles and towers --------------------------------------------------------------------------------------------
 
-function cromwellsCastle(m) { // 1651-2, the gun platform on its seaward side added later
-  const x = -1817.3, z = -5968.3, r = 6.9, deck = [[-1822, -5957], [-1826, -5957], [-1832.5, -5953.6], [-1838.6, -5963], [-1837, -5968.4], [-1829, -5973.2], [-1822, -5972]].reverse();
-  deck.forEach((p, i) => {
-    const q = deck[(i + 1) % deck.length], len = Math.hypot(q[0] - p[0], q[1] - p[1]), k = 0.6 / len, nx = (q[1] - p[1]) * k, nz = -(q[0] - p[0]) * k;
-    m.quadWall([p[0], 1, p[1]], [q[0], 1, q[1]], [q[0], 10.9, q[1]], [p[0], 10.9, p[1]], len, 1, GRANITE);
-    m.quadWall([q[0] + nx, 10, q[1] + nz], [p[0] + nx, 10, p[1] + nz], [p[0] + nx, 10.9, p[1] + nz], [q[0] + nx, 10.9, q[1] + nz], len, 10, GRANITE);
-    m.poly([[p[0], 10.9, p[1]], [q[0], 10.9, q[1]], [q[0] + nx, 10.9, q[1] + nz], [p[0] + nx, 10.9, p[1] + nz]], DRESSED);
-  });
-  m.poly(deck.map(([a, b]) => [a, 10.1, b]), GRANITE);
-  lathe(m, x, z, [[[r + 0.35, 0.5]], [[r + 0.15, 7], GRANITE], [[r - 0.1, 19.4], GRANITE], [[r - 0.1, 19.6], GRANITE], [[r - 1.6, 19.6], GRANITE]], 32);
-  m.lathe({ x, z, sides: 32, rings: [[0.01, 18.2], [r - 1.5, 18.2]].reverse(), ...GRANITE });
-  for (let i = 0; i < 6; i++) { // the parapet is broken by six wide gun openings
-    const t0 = (i / 6) * Math.PI * 2 + 0.24, n = 4, w = Math.PI / 3 - 0.42;
-    for (let k = 0; k < n; k++) {
-      const t = t0 + (w * (k + 0.5)) / n, R = r - 0.85;
-      m.box({ x: x + R * Math.cos(t), z: z + R * Math.sin(t), a: t, l: 1.5, w: (w / n) * r + 0.02, y0: 19.5, y1: 21.2, ...GRANITE });
-    }
-  }
-  for (const [t, y] of [[2.2, 15.6], [3.3, 15.6], [4.4, 15.6], [2.7, 10.5]]) pane(m, x, z, r + 0.02, t, y, 0.8, 1, GRANITE);
+function cromwellsCastle(m) { // 1651-2, the gun platform on its seaward side added later: from far off; near to it stands made/cromwellscastle.js, of the same sizes, solved from eight photographs
+  const x = -1819.83, z = -5968.02, ring = [[-1825.9, -5971.3], [-1830.89, -5972.53], [-1839.83, -5966.59], [-1831.98, -5952.53], [-1824.44, -5956.38], [-1821.9, -5961.6]].reverse();
+  ring.slice(1).forEach((q, i) => { const p = ring[i], len = Math.hypot(q[0] - p[0], q[1] - p[1]), top = i ? 10.4 : 11.6; m.quadWall([p[0], 1, p[1]], [q[0], 1, q[1]], [q[0], top, q[1]], [p[0], top, p[1]], len, 1, GRANITE); });
+  m.poly(ring.map(([a, b]) => [a, 10.4, b]), GRANITE);
+  lathe(m, x, z, [[[6.78, 2]], [[6.57, 20.4], GRANITE], [[4.2, 20.4], GRANITE], [[4.2, 18.2], GRANITE], [[0, 18.2], GRANITE]], 32);
+  for (const t of [128.5, 72.2, 12.8, 330.7, 296.6, 251.1, 205.8]) pane(m, x, z, 6.62, (t * Math.PI) / 180, 18.45, 1.9, 1.1, GRANITE);
+  pane(m, x, z, 6.68, 1.276, 12.42, 0.98, 1.9, GRANITE); pane(m, x, z, 6.72, 2.796, 10, 1.2, 1.85, GRANITE);
 }
 
 function telegraphTower(m) { // 1803, from far off; near to it stands made/telegraph.js, of the same sizes, solved from six photographs
@@ -311,7 +300,7 @@ export const LANDMARKS = [
   { name: 'Peninnis Lighthouse', from: 1911, at: [1106, 628], make: peninnis },
   { name: 'Star Castle', from: 1593, at: [-81, -642], make: (m) => MADE_STAR(m, 0.5, null, Maker), near: MADE_STAR },
   { name: 'Old Blockhouse', from: 1552, at: [-266, -5466], make: (m) => oldBlockhouse(m, 0.5, null, Maker), near: oldBlockhouse },
-  { name: "Cromwell's Castle", from: 1652, at: [-1817, -5968], make: cromwellsCastle },
+  { name: "Cromwell's Castle", from: 1652, at: [-1820, -5968], make: cromwellsCastle, near: cromwellsCastleNear },
   ...RUNWAY_MARKINGS.map(([name, at, near]) => ({ name, from: 1939, at, make: (m) => near(m, 0.5, null, Maker), near })), // St Mary's Airport
   { name: 'Garrison Tower', from: 0, at: [-197, -334], make: (m) => garrisonTowerNear(m, 0, null, Maker), near: garrisonTowerNear },
   { name: 'Woolpack Battery gun platform', from: 0, at: [-184, -142], make: (m) => woolpackGun(m, 0, null, Maker), near: woolpackGun },
