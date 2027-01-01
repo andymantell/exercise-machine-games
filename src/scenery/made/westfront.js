@@ -9,7 +9,7 @@ import { SANDPIPER } from './sandpiper.js';
 import { B, E, FLATS, N, R, S, customsSlip, slipSide } from './customsslip.js';
 import { between as side, gloss, hexes, of } from '../kit/basics.js';
 import { downpipe as drain, hungBoard } from '../kit/fittings.js';
-import { evenWindows as guess, flatBlock as block, plainHouse as house, greatCourses as courses, tideStain as stain, hungSlates, laidWall } from '../kit/walls.js';
+import { evenWindows as guess, flatBlock as block, plainHouse as house, tideStain as stain, hungSlates, laidWall } from '../kit/walls.js';
 import { freeWall as wallTop } from '../kit/yardwalls.js';
 import { lettering } from '../kit/lettering.js';
 import { standingTender as tender } from '../kit/furniture.js';
@@ -136,8 +136,7 @@ function mermaid(m) {
   m.box(g.f, g.long - 2.4, g.long, -0.05, 0.95, 0.6, 2.75, STONE); m.flat(e.f, [[0, 1, 0.6], [e.long, 1, 0.6], [e.long, 1, 2.05], [0, 1, 2.75]], [0, 1, 0], STONE); // the ramp
   m.flat(e.f, [[0, 0, 2.75], [0, 1, 2.75], [e.long, 1, 2.05], [e.long, 0, 2.05]], [0, 0, 1], PATH); m.flat(e.f, [[e.long, 0, 0.6], [e.long, 1, 0.6], [e.long, 1, 2.05], [e.long, 0, 2.05]], [1, 0, 0], STONE);
 
-  // The gate pier at the head of the quay, of great squared blocks.
-  const p = new Frame(163.4, -723.0, -0.84, -0.54); courses(m, p, 0, 2.5, -1.9, 0, 0.6, 7.4); m.box(p, -0.1, 2.6, -2.0, 0.1, 7.4, 7.68, BLOCKS, { under: true, back: true });
+  // The gate pier at the head of the quay stands in made/quayseawall.js.
 }
 
 // The backs of three houses on Hugh Street behind one long flat-topped granite wall, with brick stacks standing on it, and their boathouse and garden walls.

@@ -6,6 +6,12 @@
    -543.08,
    -0.7121,
    -0.7021
+  ],
+  "K": [
+   197.9,
+   -595.03,
+   -0.9638,
+   -0.2666
   ]
  },
  "paths": [
@@ -144,6 +150,70 @@
     ]
    ],
    "for": "the street, tar from wall to wall"
+  }
+ ],
+ "feet": [
+  {
+   "floor": 3.44,
+   "ring": [
+    [
+     "K",
+     10.6,
+     -0.6
+    ],
+    [
+     "K",
+     10.6,
+     3.6
+    ],
+    [
+     "K",
+     12.2,
+     5.6
+    ],
+    [
+     "K",
+     15.6,
+     9.4
+    ],
+    [
+     "K",
+     18,
+     9
+    ],
+    [
+     "K",
+     15.1,
+     -0.6
+    ]
+   ],
+   "for": "the pavement before the bank's porch, where the survey runs up to its walls"
+  },
+  {
+   "floor": 3.44,
+   "ring": [
+    [
+     "K",
+     2.4,
+     -0.6
+    ],
+    [
+     "K",
+     2.4,
+     1.5
+    ],
+    [
+     "K",
+     10.6,
+     3.4
+    ],
+    [
+     "K",
+     10.6,
+     -0.6
+    ]
+   ],
+   "for": "the pavement before the cafe"
   }
  ]
 }

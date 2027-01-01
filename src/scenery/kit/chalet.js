@@ -10,18 +10,19 @@ const wide = (y) => FIN * (y - FOOT);
 
 // An end wall in frame f, its middle at `mid`: boards out to the fins' edges, cover strips over the joints, a board up each slope of the roof.
 function end(m, f, o, mid, holes, strips, nails, { FALL, HEAD, under, BARGE }) {
-  const some = m.level > 0.5, fine = m.level > 1, near = m.level > 2, half = (R - L) / 2, a = mid - half, b = mid + half, top = [[a, HEAD], [mid, under(MID)], [b, HEAD]], box = (...p) => m.box(f, ...p, { under: true });
+  const fine = m.level > 1, near = m.level > 2, half = (R - L) / 2, a = mid - half, b = mid + half, top = [[a, HEAD], [mid, under(MID)], [b, HEAD]], box = (...p) => m.box(f, ...p, { under: true });
   m.wall(f, { u0: a, u1: b, o, y0: FOOT, top, look: m.boards, holes });
   const y1 = HEAD - 0.08, w = wide(y1), T = 0.1; for (const [u, s] of [[a, -1], [b, 1]]) { // the fins, a hand thick
     m.flat(f, [[u, o, FOOT], [u, o, HEAD], [u + s * w, o, y1]], [0, 1, 0], m.boards); m.flat(f, [[u, o - T, FOOT], [u, o - T, HEAD], [u + s * w, o - T, y1]], [0, -1, 0], m.red); m.flat(f, [[u, o + 0.02, FOOT], [u, o - T, FOOT], [u + s * w, o - T, y1], [u + s * w, o + 0.02, y1]], [s, 0, -0.2], m.red);
   }
   const rise = (y) => (y < HEAD ? half + wide(Math.min(y, y1)) : Math.min(half + w, (under(MID) - y) / FALL)); shiplap(m, f, { o, y0: FOOT, y1: under(MID) - 0.03, span: (y) => [mid - rise(y), mid + rise(y)], holes }, m.red, { seed: mid });
   if (fine) { for (const [u0, u1, y] of strips) box(u0, u1, o, o + 0.032, y, under(MID + (u0 + u1) / 2 - mid) - 0.02, m.red); if (near) for (const u of nails) box(u - 0.018, u + 0.018, o, o + 0.03, FOOT - 0.02, FOOT + 0.2, m.red); }
-  // the board under the roof's edge, a deeper block at each foot
-  if (some) for (const s of [-1, 1]) { const E1 = 3.96, V = o + 0.33, y = (d) => TOP - 0.06 - FALL * d, face = [[mid, V, y(0)], [mid + s * E1, V, y(E1)], [mid + s * E1, V, y(E1) - 0.155], [mid + s * (E1 - 0.26), V, y(E1) - 0.155], [mid + s * (E1 - 0.36), V, y(E1 - 0.36) - 0.1], [mid, V, y(0) - 0.1]];
-    for (const part of [[0, 1, 4, 5], [1, 2, 3, 4]].map((l) => l.map((i) => face[i]))) { m.flat(f, part, [0, 1, 0], BARGE); if (fine) m.flat(f, part.map(([u, , h]) => [u, V - 0.03, h]), [0, -1, 0], BARGE); }
-    m.flat(f, [[mid, o - 0.02, y(0) - 0.03], [mid + s * E1, o - 0.02, y(E1) - 0.03], [mid + s * E1, V, y(E1) - 0.03], [mid, V, y(0) - 0.03]], [0, 0, -1], m.red); if (fine) { for (let i = 1; i < 5; i++) { const [p, q] = [face[i], face[i + 1]]; m.flat(f, [p, q, [q[0], V - 0.03, q[2]], [p[0], V - 0.03, p[2]]], i === 1 ? [s, 0, 0] : [0, 0, -1], BARGE); } }
-    m.flat(f, [[mid, V + 0.03, TOP + 0.006], [mid + s * E1, V + 0.03, TOP - FALL * E1 + 0.006], [mid + s * E1, V + 0.03, TOP - FALL * E1 - 0.065], [mid, V + 0.03, TOP - 0.065]], [0, 1, 0], EDGE); }
+  // the board under the roof's edge, a deeper block at each foot; narrow as they are, they close the roof, so they are kept from afar too
+  const kept = (look) => (fine ? look : { ...look, whole: true });
+  for (const s of [-1, 1]) { const E1 = 3.96, V = o + 0.33, y = (d) => TOP - 0.06 - FALL * d, face = [[mid, V, y(0)], [mid + s * E1, V, y(E1)], [mid + s * E1, V, y(E1) - 0.155], [mid + s * (E1 - 0.26), V, y(E1) - 0.155], [mid + s * (E1 - 0.36), V, y(E1 - 0.36) - 0.1], [mid, V, y(0) - 0.1]];
+    for (const part of [[0, 1, 4, 5], [1, 2, 3, 4]].map((l) => l.map((i) => face[i]))) { m.flat(f, part, [0, 1, 0], kept(BARGE)); if (fine) m.flat(f, part.map(([u, , h]) => [u, V - 0.03, h]), [0, -1, 0], BARGE); }
+    m.flat(f, [[mid, o - 0.02, y(0) - 0.03], [mid + s * E1, o - 0.02, y(E1) - 0.03], [mid + s * E1, V, y(E1) - 0.03], [mid, V, y(0) - 0.03]], [0, 0, -1], kept(m.red)); if (fine) { for (let i = 1; i < 5; i++) { const [p, q] = [face[i], face[i + 1]]; m.flat(f, [p, q, [q[0], V - 0.03, q[2]], [p[0], V - 0.03, p[2]]], i === 1 ? [s, 0, 0] : [0, 0, -1], BARGE); } }
+    m.flat(f, [[mid, V + 0.03, TOP + 0.006], [mid + s * E1, V + 0.03, TOP - FALL * E1 + 0.006], [mid + s * E1, V + 0.03, TOP - FALL * E1 - 0.065], [mid, V + 0.03, TOP - 0.065]], [0, 1, 0], kept(EDGE)); }
 }
 // A window's boards: a strip each side and over it, a deep sill.
 const cased = (m, f, o, { u0, u1, y0, y1 }, sill = BROWN, proud = 0.085) => { if (m.level < 2) return; const b = (...p) => m.box(f, ...p, m.red, { under: true }); b(u0 - 0.055, u0, o, o + 0.045, y0 - 0.02, y1); b(u1, u1 + 0.055, o, o + 0.045, y0 - 0.02, y1); b(u0 - 0.07, u1 + 0.07, o, o + 0.055, y1, y1 + 0.045); m.box(f, u0 - 0.01, u1 + 0.03, o, o + proud, y0 - 0.045, y0, sill, { under: true }); };

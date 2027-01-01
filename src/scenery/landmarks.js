@@ -8,6 +8,7 @@ import { middletownLane } from './made/middletownlane.js';
 import { stMartinsRoad } from './made/stmartinsroad.js';
 import { BLOCKHOUSE_CABIN, blockhouseCabin } from './made/blockhousecabin.js';
 import { FIELD_GATE, fieldGate } from './made/oldtownfieldgate.js';
+import { KITCHEN_GARDEN, kitchenGarden } from './made/abbeykitchengarden.js';
 import { GREAT_PORTH_BOULDERS, greatPorthBoulders } from './made/greatporthboulders.js';
 import { OLD_TOWN_QUAY, oldTownQuay } from './made/oldtownquay.js';
 import { SCHILLER_OBELISK, schillerObelisk } from './made/schillerobelisk.js';
@@ -27,6 +28,7 @@ import { woolpackGun } from './made/woolpackgun.js';
 import { woolpackBattery } from './made/woolpackbattery.js';
 import { mountingBlockGarrison, garrisonCypress } from './made/mountingblock.js';
 import { RUNWAY_MARKINGS } from './made/runways.js';
+import { QUAY_SEA_WALL } from './made/quayseawall.js';
 import { buzzaTowerNear } from './made/buzzatower.js';
 import { cromwellsCastleNear } from './made/cromwellscastle.js';
 import { buzzaChamber, buzzaHill, farChamber } from './made/buzzahill.js';
@@ -316,6 +318,7 @@ export const LANDMARKS = [
   { name: "Wall below St Martin's Church", from: 0, at: [2816, -5650], make: (m) => stMartinsRoad(m, 0.5, null, Maker), near: stMartinsRoad },
   { name: "Cromwell's Castle", from: 1652, at: [-1820, -5968], make: cromwellsCastle, near: cromwellsCastleNear },
   ...RUNWAY_MARKINGS.map(([name, at, near]) => ({ name, from: 1939, at, make: (m) => near(m, 0.5, null, Maker), near })), // St Mary's Airport
+  ...QUAY_SEA_WALL.map(([name, at, near]) => ({ name, from: 0, at, make: (m, year) => near(m, 0.5, null, Maker, year), near })),
   { name: 'Garrison Tower', from: 0, at: [-197, -334], make: (m) => garrisonTowerNear(m, 0, null, Maker), near: garrisonTowerNear },
   { name: 'Mounting block on the Garrison road', from: 0, at: [74, -569], make: (m) => mountingBlockGarrison(m, 0.5, null, Maker), near: mountingBlockGarrison },
   { name: 'Great cypress on the Garrison road', from: 0, at: [70, -555], make: (m) => garrisonCypress(m, 0.5, null, Maker), near: garrisonCypress },
@@ -339,6 +342,7 @@ export const LANDMARKS = [
   { name: 'Boulders, Great Porth', from: 0, at: GREAT_PORTH_BOULDERS, make: (m) => greatPorthBoulders(m, 0.5, null, Maker), near: greatPorthBoulders },
   { name: 'Quay road, Old Town', from: 0, at: OLD_TOWN_QUAY, make: (m) => oldTownQuay(m, 0.5, null, Maker), near: oldTownQuay },
   { name: 'Obelisk above Old Town Church', from: 0, at: SCHILLER_OBELISK, make: (m) => schillerObelisk(m, 0.5, null, Maker), near: schillerObelisk },
+  { name: 'Kitchen garden and tunnels, Tresco Abbey', from: 2000, at: KITCHEN_GARDEN, make: (m) => kitchenGarden(m, 0.5, null, Maker), near: kitchenGarden },
   { name: 'Field gate, Old Town', from: 0, at: FIELD_GATE, make: (m) => fieldGate(m, 0.5, null, Maker), near: fieldGate },
   { name: 'Wall and post box, Old Town', from: 0, at: [1422.5, -247.5], make: (m) => postBoxLane(m, 0.5, null, Maker), near: postBoxLane },
   { name: 'Fence and gate by the old hut, Bryher', from: 0, at: HUT_FIELD, make: (m) => hutField(m, 0.5, null, Maker), near: hutField },

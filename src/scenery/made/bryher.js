@@ -93,7 +93,7 @@ function chafford(m) {
   // two old cabbage palms north of the house, each a broad head of many crowns
   for (const [s, e, foot, top, r, n] of [[24.5, 6.9, 12.8, 17.9, 1.15, 8], [27, 10.3, 12.4, 18.8, 1.6, 12]]) {
     const heads = Array.from({ length: n }, (_, i) => { const t = i * 2.4, k = Math.sqrt((i + 0.3) / n); return [s + Math.cos(t) * r * k, e + Math.sin(t) * r * 0.85 * k, top - 0.7 - 1.5 * k * k, 1.15 + 0.3 * ((i * 0.61) % 1)]; }); forkedPalm(m, S, { at: [s, e], foot, fork: foot + 1.5, r: 0.19, kind: 'palecrown', afar: 0x6f7a3c, heads });
-    palmMops(m, heads.flatMap(([a, b, y, z], i) => [[a, b, y - 0.15, z * 1.25], [a + 0.35 * Math.cos(i * 1.9), b + 0.35 * Math.sin(i * 1.9), y - 0.75, z * 1.15]]).map(([a, b, y, z]) => { const [x, , w] = S.at(a, b, 0); return [x, w, y, z]; }), m.level > 2 ? 90 : 55, [0x77803c, 0x8b9146, 0x666f33, 0x9a9a55].map((h) => paint(h)));
+    palmMops(m, heads.flatMap(([a, b, y, z], i) => [[a, b, y - 0.15, z * 1.25], [a + 0.35 * Math.cos(i * 1.9), b + 0.35 * Math.sin(i * 1.9), y - 0.75, z * 1.15]]).map(([a, b, y, z]) => { const [x, , w] = S.at(a, b, 0); return [x, w, y, z]; }), m.level > 2 ? 90 : 55, [0x5f6a30, 0x737b39, 0x525b2a, 0x848748].map((h) => paint(h)));
   }
   if (gardens.chafford) plant(m.mesh, fine ? gardens.chafford : gardens.chafford.filter(([kind, , , , size]) => kind === 'fatsia' || (kind === 'cordyline' && size > 3.5)), m.level); // small flowers are not seen from far off
 }

@@ -251,7 +251,12 @@ SIGNS = {
     "inn sign inn": ("INN", "tinos", 700, 0.8, 0.06, 0, 0),
     "hotel sign atlantic": ("Atlantic", "gelasio", 700, 1.0, 0.02, 0, 0),  # on the hotel's picture sign, a faded red (P214, P317)
     "hotel sign hotel": ("Hotel", "gelasio", 700, 1.0, 0.02, 0, 0),
-    "kavorna": ("Kavorna", "gelasio", 400, 1.0, 0.08, 0, 0),  # too small on the photograph to be sure of its typeface (P214)
+    "kavorna": ("Kavorna", "architects-daughter", 400, 1.0, 0.1, 0, -0.018),  # thin black letters drawn by hand on white boards (P117)
+    "kavorna bistro": ("Cafe ~ Bistro", "architects-daughter", 400, 1.0, 0.1, 0.1, -0.018),
+    "kavorna takeaway": ("Takeaway", "architects-daughter", 400, 1.0, 0.1, 0, -0.018),
+    "kavorna pasties": ("Cornish Pasties ~ Pastries ~ Ice Cream", "architects-daughter", 400, 1.0, 0.08, 0.1, 0),
+    "kavorna hunter": ("Blue Hunter", "eb-garamond", 600, 1.0, 0.03, 0, 0.01),
+    "lloyds tsb": ("Lloyds TSB", "eb-garamond", 600, 0.84, 0.0, 0, 0.012),  # raised navy letters on the bank at the bend (P117)
     "leumeah": ("LEUMEAH", "cabin", 500, 1.0, 0.1, 0, 0),  # a small slate-grey plate by the door (P1524)
     "santamana": ("Santamana", "gelasio", 600, 1.0, 0.03, 0, 0),  # white on a dark plaque by the porch (P1486)
     "pentland": ("PENTLAND", "tinos", 700, 0.86, 0.06, 0, 0),  # a cast plate by the door (P1371)
@@ -451,7 +456,7 @@ for name, (text, package, weight, stretch, track, gap, bold) in SIGNS.items():
     for c in text:
         g = names[ord(c)]
         if c != " ":
-            parts.append(affine_transform(outline(font, g), [stretch / cap, 0, 0, 1 / cap, x, 0]))
+            parts.append(affine_transform(outline(font, g), [stretch / cap, 0, 0, 1 / cap, x, -0.28 if c == "~" else 0]))  # a swung dash sits low between its words (Kavorna's board)
         x += glyphs[g].width / cap * stretch + track + (gap if c == " " else 0)
     ink = unary_union(parts).buffer(bold).simplify(FINE)
     left, _, right, _ = ink.bounds
