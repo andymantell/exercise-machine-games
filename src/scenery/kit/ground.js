@@ -126,15 +126,15 @@ export function pavement(m, f, u0, u1, y, { wide = 1.15, kerb = 0.1, seed = 1, w
 }
 
 const ROADPAINT = of('concrete', 0xb9b4a4), LEVEL = new Frame(0, 0, 1, 0);
-// Paint worn thin on a road, lifted a little off the tar: a line `wide` across through points [x, z, y]. Close to only.
-export function roadLine(m, line, { wide = 0.1, look = ROADPAINT, up = 0.03 } = {}) {
-  if (m.level < 2) return; const way = (k) => { const a = line[Math.max(0, k - 1)], b = line[Math.min(line.length - 1, k + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) * 2; return [(-(b[1] - a[1]) * wide) / l, ((b[0] - a[0]) * wide) / l]; }, at = (k, s) => { const [x, z, y] = line[k], [c, d] = way(k); return [x + s * c, z + s * d, y + up]; };
+// Paint worn thin on a road, lifted a little off the tar: a line `wide` across through points [x, z, y]. Close to only, unless `afar`, as a runway's is.
+export function roadLine(m, line, { wide = 0.1, look = ROADPAINT, up = 0.03, afar = false } = {}) {
+  if (m.level < 2 && !afar) return; const way = (k) => { const a = line[Math.max(0, k - 1)], b = line[Math.min(line.length - 1, k + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) * 2; return [(-(b[1] - a[1]) * wide) / l, ((b[0] - a[0]) * wide) / l]; }, at = (k, s) => { const [x, z, y] = line[k], [c, d] = way(k); return [x + s * c, z + s * d, y + up]; };
   for (let k = 1; k < line.length; k++) m.flat(LEVEL, [at(k - 1, -1), at(k, -1), at(k, 1), at(k - 1, 1)], [0, 0, 1], look);
 }
 
-// A word painted on a road for drivers to read: its name in lettering.py, its letters' feet along u = `foot` from o0 (its first letter) to o1, `high` long towards smaller u. y: the road's height at (u, o). Close to only.
-export function roadWord(m, f, name, { foot, o0, o1, high, y, look = ROADPAINT, up = 0.03 }) {
-  if (m.level < 2) return; const [w, t] = LETTERS[name];
+// A word painted on a road for drivers to read: its name in lettering.py, its letters' feet along u = `foot` from o0 (its first letter) to o1, `high` long towards smaller u. y: the road's height at (u, o). Close to only, unless `afar`.
+export function roadWord(m, f, name, { foot, o0, o1, high, y, look = ROADPAINT, up = 0.03, afar = false }) {
+  if (m.level < 2 && !afar) return; const [w, t] = LETTERS[name];
   for (let i = 0; i < t.length; i += 6) m.flat(f, [0, 2, 4].map((k) => { const u = foot - (high * t[i + k + 1]) / 1000, o = o0 + ((o1 - o0) * t[i + k]) / w; return [u, o, y(u, o) + up]; }), [0, 0, 1], look);
 }
 
@@ -265,6 +265,14 @@ const SEA_WORN = [0xd9d5ca, 0xc9c4b8, 0xe2dfd6, 0xbdb7aa, 0xd2c9b6, 0xaba69b].ma
 export function seaCobbles(m, f, ring, floor, { many = 4, size = [0.16, 0.5], tones = SEA_WORN, thin = () => 1, seed = 1 } = {}) {
   if (m.level < 2) return; const us = ring.map((p) => p[0]), os = ring.map((p) => p[1]), U = Math.min(...us), O = Math.min(...os), W = Math.max(...us) - U, H = Math.max(...os) - O, n = Math.round(W * H * many * (m.level > 2 ? 1 : 0.35));
   for (let i = 0; i < n; i++) { const q = (k) => chance(i * 1.37 + k * 11.3 + seed), u = U + W * q(1), o = O + H * q(2); if (!inside(ring, u, o) || q(3) > thin(u, o)) continue; const l = (size[0] + (size[1] - size[0]) * q(4) ** 2.2) * (m.level > 2 ? 1 : 1.5), h = l * (0.45 + 0.25 * q(5)); boulder(m, f, u, o, floor(u, o) + h * 0.22, [l, l * (0.65 + 0.3 * q(6)), h], q(7) * 3.14, seed + i * 1.9, { tones, sides: [8, 5], square: 0.15 + 0.3 * q(8), rough: 0.05 }); }
+}
+
+// The slide of a swimming pool (P93): a trough of blue plastic down `line`, [u, o, y] places from its head to the water, `wide` across with a lip up each side, on a ladder with rails at its head.
+export function poolSlide(m, f, line, { wide = 0.5, lip = 0.16, look = gloss(0x35b5c9, 'blue'), steel = gloss(0xb9bdbf, 'grey') } = {}) {
+  if (m.level < 1) return; const n = line.length, way = (i) => { const a = line[Math.max(0, i - 1)], b = line[Math.min(n - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]); return [-(b[1] - a[1]) / l, (b[0] - a[0]) / l]; }, at = (i, s, up = 0) => { const [u, o, y] = line[i], w = way(i); return [u + (w[0] * s * wide) / 2, o + (w[1] * s * wide) / 2, y + up]; };
+  for (let i = 1; i < n; i++) { m.flat(f, [at(i - 1, -1), at(i, -1), at(i, 1), at(i - 1, 1)], [0, 0, 1], look); for (const s of [-1, 1]) for (const t of [-1, 1]) { const w = way(i); m.flat(f, [at(i - 1, s), at(i, s), at(i, s, lip), at(i - 1, s, lip)], [w[0] * s * t, w[1] * s * t, 0], look); } }
+  const a = line[0], w = way(0), b = line[1], l = Math.hypot(a[0] - b[0], a[1] - b[1]), back = [(a[0] - b[0]) / l, (a[1] - b[1]) / l], y0 = line[n - 1][2]; for (const s of [-1, 1]) { const p = at(0, s), q = [p[0] + back[0] * 0.7, p[1] + back[1] * 0.7]; m.mesh.bar(f.at(...q, y0), f.at(p[0], p[1], a[2] + 0.55), 0.022, steel, 6); m.mesh.bar(f.at(p[0], p[1], y0), f.at(p[0], p[1], a[2] + 0.55), 0.022, steel, 6); }
+  if (m.level > 1) for (let y = y0 + 0.3; y < a[2]; y += 0.3) { const t = 0.7 * (1 - (y - y0) / (a[2] + 0.55 - y0)), c = [a[0] + back[0] * t, a[1] + back[1] * t]; m.mesh.bar(f.at(c[0] - (w[0] * wide) / 2, c[1] - (w[1] * wide) / 2, y), f.at(c[0] + (w[0] * wide) / 2, c[1] + (w[1] * wide) / 2, y), 0.018, steel, 5); }
 }
 
 // What `draw(m, f)` lays on a wall (u along it, y up it) laid down flat instead: u runs along f from u0, y goes back from o0, and it looks up from the height y, a number or a sum of (u, o). For stones of `hewn` and `laid` as paving or as the top of a wall.

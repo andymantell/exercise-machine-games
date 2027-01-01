@@ -3,7 +3,7 @@ import { block, chance, gutter, rolltiles, ridge, PAINTS, shiplap, corrugated, a
 import { lin, Frame } from '../parts.js';
 import { lichen, slated } from '../recipes.js';
 import { LAYER } from '../textures.js';
-import { gloss, of, edged, paint, xz, between, outward, mix, tint } from './basics.js';
+import { gloss, of, edged, paint, xz, between, outward, mix, tint, turnedAt, lineAt } from './basics.js';
 
 const BLACK = gloss(0x24262a, 'black');
 const GLAZED = { ...gloss(0x9fb0b4, 'varnish') };
@@ -101,6 +101,14 @@ export function dome(m, f, u0, u1, o0, o1, y, { up = 0.16, rise = 0.16, kerb = o
   for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) { const s = (i + 0.5) / n - 0.5, t = (j + 0.5) / n - 0.5; m.flat(f, [P(i, j), P(i + 1, j), P(i + 1, j + 1), P(i, j + 1)], [s * 0.9, t * 0.9, 1], look); }
 }
 
+const SKYGLASS = { layer: LAYER.render, color: lin(0xffffff), open: 7, door: 0, seed: 3, face: [0.6, 1], uv: () => [0.3, 0] };
+// A long low rooflight on a flat roof whose top is at y: a pale kerb all round and `n` panes side by side, falling a little towards o1 (the white house by Signal Rock, P54).
+export function longLight(m, f, u0, u1, o0, o1, y, { n = 5, up = 0.2, fall = 0.06, edge = 0.07, kerb = gloss(0xdcdcd8, 'white') } = {}) {
+  if (m.level < 1) return; block(m, f, u0, u1, Math.min(o0, o1), Math.max(o0, o1), y - 0.03, y + up - fall, kerb, { c: 0.01, back: true }); const s = Math.sign(o1 - o0), a = (o) => y + up + 0.01 - (fall * Math.abs(o - o0)) / Math.abs(o1 - o0), sheet = (p, q, i, j, h, look) => m.flat(f, [[p, i, a(i) + h], [q, i, a(i) + h], [q, j, a(j) + h], [p, j, a(j) + h]], [0, 0, 1], look);
+  sheet(u0, u1, o0, o1, 0, kerb); const w = (u1 - u0 - edge) / n; for (let k = 0; k < n; k++) sheet(u0 + edge + k * w, u0 + (k + 1) * w, o0 + s * edge, o1 - s * edge, 0.012, SKYGLASS);
+  m.flat(f, [[u0, o0, y], [u1, o0, y], [u1, o0, a(o0)], [u0, o0, a(o0)]], [0, -s, 0], kerb);
+}
+
 // A slope of slates down from a ridge that runs out (along o, at u) towards `w`, 1 or -1: top and foot are [how far from the ridge, y]; o0 and o1, its ends, may be sums of how far down it is, 0 to 1.
 export function crossSlope(m, f, u, w, top, foot, o0, o1, more) {
   const { g, s } = outward(f, u, w), run = Math.hypot(foot[0] - top[0], foot[1] - top[1]), at = (e) => (v) => s * (typeof e === 'number' ? e : e(v / run)), [left, right] = s > 0 ? [at(o0), at(o1)] : [at(o1), at(o0)]; slateSlope(m, g, { top, foot, left, right, ...more }); return { g, s };
@@ -139,6 +147,22 @@ export function seamedZinc(m, f, { u0, u1, top: [o0, y0], foot: [o1, y1], pitch 
     for (let i = 0; i < n; i++) for (let j = 0; j < R; j++) { const a = u0 + W * i, b = a + W, p = j / R, q = (j + 1) / R, mean = mix(shade(i, p), shade(i, q), 0.5); m.flat(f, [[a, ...at(p)], [b, ...at(p)], [b, ...at(q)], [a, ...at(q)]], out, { ...look, color: mean, whole: true }); } }
   if (m.level > 1) for (let i = 0; i <= n; i++) { const u = Math.min(u1 - 0.02, Math.max(u0 + 0.02, u0 + W * i)), h = 0.045, p = [at(0), at(1), at(1, h), at(0, h)]; for (const s of [-1, 1]) m.flat(f, p.map((q) => [u + s * 0.014, ...q]), [s, 0, 0], look); m.flat(f, [[u - 0.014, ...at(0, h)], [u + 0.014, ...at(0, h)], [u + 0.014, ...at(1, h)], [u - 0.014, ...at(1, h)]], out, look); }
   m.flat(f, [[u0, ...at(0, -thick)], [u1, ...at(0, -thick)], [u1, ...at(1, -thick)], [u0, ...at(1, -thick)]], out.map((v) => -v), UPVC);
+}
+
+// A roof of ribbed metal whose long edges rise and dip: back and front are its two edges, each { o, line: [[u, y], ...] } from left to right, the sheets straight from one to the other, a rib every `pitch`, a deep fascia hung from the front edge and round both ends, a soffit behind it (St Mary's Airport, P449).
+export function curvedZinc(m, f, { back, front, pitch = 0.45, look = ZINC, fascia = look, deep = 0.7, soffit = fascia, rib = 0.045, seed = 1 }) {
+  const B = lineAt(back.line), F = lineAt(front.line), u0 = front.line[0][0], u1 = front.line.at(-1)[0], s = Math.sign(front.o - back.o), L = Math.abs(front.o - back.o), n = Math.round((u1 - u0) / (m.level > 2 ? pitch : m.level > 1 ? pitch * 4 : 5)), U = (i) => u0 + ((u1 - u0) * i) / n, Y = (u, t) => B(u) + (F(u) - B(u)) * t, O = (t) => back.o + (front.o - back.o) * t;
+  for (let i = 0; i < n; i++) { const a = U(i), b = U(i + 1), c = look.color.map((v) => v * (0.95 + 0.1 * chance(seed + i * 3.7))), q = (h, out, l) => m.flat(f, [[a, back.o, B(a) - h], [b, back.o, B(b) - h], [b, front.o, F(b) - h], [a, front.o, F(a) - h]], out, l); q(0, [0, 0, 1], { ...look, color: c, whole: true }); q(deep, [0, 0, -1], soffit);
+    m.flat(f, [[a, front.o, F(a) - deep], [b, front.o, F(b) - deep], [b, front.o, F(b) + 0.02], [a, front.o, F(a) + 0.02]], [0, s, 0], { ...fascia, whole: true }); m.flat(f, [[a, back.o, B(a) - deep], [b, back.o, B(b) - deep], [b, back.o, B(b)], [a, back.o, B(a)]], [0, -s, 0], fascia); }
+  for (const [u, w] of [[u0, -1], [u1, 1]]) m.flat(f, [[u, back.o, B(u) - deep], [u, front.o, F(u) - deep], [u, front.o, F(u) + 0.02], [u, back.o, B(u) + 0.02]], [w, 0, 0], fascia);
+  if (m.level > 1) for (let i = 0, k = Math.round((u1 - u0) / (m.level > 2 ? pitch : pitch * 2)); i <= k; i++) { const u = Math.min(u1 - 0.02, Math.max(u0 + 0.02, u0 + ((u1 - u0) * i) / k)), T = [[0, Y(u, 0)], [1, Y(u, 1)]]; for (const w of [-1, 1]) m.flat(f, [[u + w * 0.014, O(0), T[0][1]], [u + w * 0.014, O(1), T[1][1]], [u + w * 0.014, O(1), T[1][1] + rib], [u + w * 0.014, O(0), T[0][1] + rib]], [w, 0, 0], look); m.flat(f, [[u - 0.014, O(0), T[0][1] + rib], [u + 0.014, O(0), T[0][1] + rib], [u + 0.014, O(1), T[1][1] + rib], [u - 0.014, O(1), T[1][1] + rib]], [0, 0, 1], look); }
+  return { back: B, front: F, under: (u, o) => Y(u, Math.abs(o - back.o) / L) - deep };
+}
+
+// A square louvred vent standing on a roof with a flat lid, its middle at u, o: from y (well under the slope) up to `top`, `wide` along each side.
+export function ventStack(m, f, u, o, y, top, { wide = 1, look = gloss(0x34393f, 'black', 150), lid = look, slats = 7, louvred = 0.75 } = {}) {
+  const h = wide / 2, y0 = top - 0.1 - wide * louvred; m.box(f, u - h, u + h, o - h, o + h, y, top - 0.1, look, { back: true }); m.box(f, u - h - 0.08, u + h + 0.08, o - h - 0.08, o + h + 0.08, top - 0.1, top, lid, { back: true, under: true }); if (m.level < 2) return;
+  for (let k = 0; k < 4; k++) { const g = turnedAt(f, u, o, (k * Math.PI) / 2); for (let i = 0; i < slats; i++) { const a = y0 + ((top - 0.14 - y0) * i) / slats, d = (top - 0.14 - y0) / slats; m.flat(g, [[-h + 0.07, h + 0.05, a], [h - 0.07, h + 0.05, a], [h - 0.07, h + 0.004, a + d * 0.8], [-h + 0.07, h + 0.004, a + d * 0.8]], [0, 1, 0.5], look); m.flat(g, [[-h + 0.07, h + 0.05, a], [h - 0.07, h + 0.05, a], [h - 0.07, h + 0.004, a], [-h + 0.07, h + 0.004, a]], [0, 0, -1], look); } for (const s of [-1, 1]) m.box(g, Math.min(s * h, s * (h - 0.07)), Math.max(s * h, s * (h - 0.07)), h, h + 0.055, y0 - 0.04, top - 0.1, look, { under: true }); }
 }
 
 const NAVY_CELLS = gloss(0x141b2b, 'navy', 70), RACK = gloss(0x1b1d22, 'black');
@@ -258,7 +282,7 @@ export function hippedRoof(m, f, { u0, u1, o0, o1, R, top, eave, over = 0.16, sl
     if (some) for (const [p, q] of parts) { m.flat(g, [[p, over, y - 0.04], [q, over, y - 0.04], [Math.min(q, b), 0, eave - 0.05], [Math.max(p, a), 0, eave - 0.05]], [0, 0, -1], SOFFIT_HIPPEDROOF); if (fascia) box(m, g, p + 0.01, q - 0.01, over - 0.06, over - 0.02, y - 0.15, y + 0.01, fascia); if (fascia && m.level > 2) gutter(m, g, p, q, over - 0.02, y + 0.0, fascia); }
     if (m.level > 1) [[Q[0][0], a - over], [Q.at(-1)[0], b + over]].forEach(([p, q], k) => { const look = edge(name, k); if (look) m.mesh.bar(g.at(p, d, top + 0.025), g.at(q, over, y + 0.035), 0.055, look, m.level > 2 ? 6 : 4); });
   });
-  if (m.level > 1 && crown) { const [p, q] = R, l = Math.hypot(q[0] - p[0], q[1] - p[1]), n = Math.max(1, Math.round(l / 0.45)); for (let i = 0; i < n; i++) { const at = (t) => f.at(p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t, top + 0.03 + 0.008 * chance(i + seed)); m.mesh.bar(at(i / n + 0.004), at((i + 1) / n - 0.004), 0.085, { ...crown, color: crown.color.map((v) => v * (0.88 + 0.2 * chance(i * 3 + seed))) }, m.level > 2 ? 9 : 5); } }
+  if (m.level > 1 && crown) { const [p, q] = R, l = Math.hypot(q[0] - p[0], q[1] - p[1]), n = Math.max(1, Math.round(l / 0.45)), gap = Math.min(0.004, 0.012 / l); for (let i = 0; i < n; i++) { const at = (t) => f.at(p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t, top + 0.03 + 0.008 * chance(i + seed)); m.mesh.bar(at(i / n + gap), at((i + 1) / n - gap), 0.085, { ...crown, color: crown.color.map((v) => v * (0.88 + 0.2 * chance(i * 3 + seed))) }, m.level > 2 ? 9 : 5); } }
 }
 
 const RIDGE = paint(0x7f7768);
@@ -453,10 +477,10 @@ export function orielRoof(m, f, { plan, eave, tip, back: [o, y], look, clay, fin
   const [x, , z] = f.at(tip[0], tip[1], 0), h = tip[2]; m.mesh.lathe({ x, z, sides: 10, rings: [[0.12, h - 0.08], [0.11, h + 0.08], [0.06, h + 0.13], [0.055, h + finial * 0.65], [0.1, h + finial * 0.72], [0.085, h + finial * 0.9], [0.01, h + finial]], ...clay });
 }
 
-// A gabled dormer under slates of its own, with a clad front and cheeks: f looks out of it. mid: its middle; half: half as wide as its front; face, back: how far out its front stands and its ridge ends; foot, eave, top: of its front; win: its window, { half, y0, y1, style }; slates: as for `slated`; lay: or what lays something else there, tiles say: (g, { u0, u1, foot, y, top, seed }), g a frame that looks down the slope, its ridge at o = 0; board: the white boards along its edges. kick: how far its eaves turn up, where its slopes flatten towards their feet (Seaspray, Tresco, P1304).
-export function slatedDormer(m, f, { mid, half, face, back, foot, eave, top, win, clad, cheeks = clad, slates, lay = null, board = UPVC, ridge = CREST, lip = 0.12, over = 0.1, kick = 0, seed = 1 }) {
+// A gabled dormer under slates of its own, with a clad front and cheeks: f looks out of it. mid: its middle; half: half as wide as its front; face, back: how far out its front stands and its ridge ends; foot, eave, top: of its front; win: its window, { half, y0, y1, style }; slates: as for `slated`; lay: or what lays something else there, tiles say: (g, { u0, u1, foot, y, top, seed }), g a frame that looks down the slope, its ridge at o = 0; board: the white boards along its edges. holes: several windows in place of the one, with `win: { y0 }` left for the ledge under them (two narrow lights, P505); kick: how far its eaves turn up, where its slopes flatten towards their feet (Seaspray, Tresco, P1304).
+export function slatedDormer(m, f, { mid, half, face, back, foot, eave, top, win, holes = null, clad, cheeks = clad, slates, lay = null, board = UPVC, ridge = CREST, lip = 0.12, over = 0.1, kick = 0, seed = 1 }) {
   const fall = (top - eave) / half, e = half + lip, ey = eave - lip * fall + kick, W = { u0: mid - win.half, u1: mid + win.half, y0: win.y0, y1: win.y1, deep: 0.07, sill: false, style: 2, paint: board, ...win.more };
-  m.wall(f, { u0: mid - half, u1: mid + half, o: face, y0: foot, top: [[mid - half, eave], [mid, top], [mid + half, eave]], look: clad, holes: [W] }); for (const s of [-1, 1]) m.flat(f, [[mid + s * half, face, foot], [mid + s * half, back, foot], [mid + s * half, back, eave], [mid + s * half, face, eave]], [s, 0, 0], cheeks);
+  m.wall(f, { u0: mid - half, u1: mid + half, o: face, y0: foot, top: [[mid - half, eave], [mid, top], [mid + half, eave]], look: clad, holes: holes ?? [W] }); for (const s of [-1, 1]) m.flat(f, [[mid + s * half, face, foot], [mid + s * half, back, foot], [mid + s * half, back, eave], [mid + s * half, face, eave]], [s, 0, 0], cheeks);
   for (const way of [-1, 1]) { const { g, s } = outward(f, mid, way), a = Math.min(s * back, s * (face + over)), b = Math.max(s * back, s * (face + over)); const K = kick ? [[0, top], [e * 0.58, top - e * 0.58 * fall], [e, ey]] : [[0, top], [e, ey]]; if (lay) lay(g, { u0: a, u1: b, foot: e, y: ey, top, seed: seed + way }); for (let i = 1; i < K.length; i++) { const [p, v] = K[i - 1], [q, w] = K[i]; if (!lay) slated(m, g, { left: () => a, right: () => b, top: [p, v], foot: [q, w], ...slates, seed: seed + way + (i - 1) * 7 }); m.flat(g, [[a, p, v - 0.04], [b, p, v - 0.04], [b, q, w - 0.04], [a, q, w - 0.04]], [0, -fall, -1], board); } m.flat(g, [[a, e, ey - 0.12], [b, e, ey - 0.12], [b, e, ey + 0.03], [a, e, ey + 0.03]], [0, 1, 0], board); }
   const mids = (w) => (kick ? [[mid + w * e * 0.58, top - e * 0.58 * fall + 0.04]] : []); bargeLine(m, f, [[mid - e, ey + 0.04], ...mids(-1), [mid, top + 0.04], ...mids(1), [mid + e, ey + 0.04]], face + over, 0.15, board); if (m.level > 1) { crest(m, f, [mid, back, top + 0.03], [mid, face + over, top + 0.03], ridge, 0.07); m.box(f, mid - half - 0.05, mid + half + 0.05, face - 0.02, face + 0.07, win.y0 - 0.2, win.y0 - 0.1, board, { under: true }); }
 }
@@ -714,4 +738,36 @@ const MILKY = of('render', 0xe4e9e8);
 export function milkyStrip(m, f, { u0, u1, top, foot, look = MILKY, lift = 0.045, pitch = 0.076 }) {
   const run = Math.hypot(foot[0] - top[0], top[1] - foot[1]), n = [Math.sign(foot[0] - top[0]) * (top[1] - foot[1]) / run * lift, Math.abs(foot[0] - top[0]) / run * lift], o0 = top[0] + n[0], o1 = foot[0] + n[0], y0 = top[1] + n[1], y1 = foot[1] + n[1];
   if (m.level > 2) corrugated(m, f, { u0, u1, o0, y0, o1, y1 }, look, { pitch, deep: 0.016, vary: 0.05, under: look }); else m.flat(f, [[u0, o0, y0], [u1, o0, y0], [u1, o1, y1], [u0, o1, y1]], [0, n[0], n[1]], look);
+}
+
+// The edge of a flat roof that stands out over its wall (the hospital, P33): a pale board with its soffit, a gutter on brackets along its top and a weathered kerb of felt behind that. f: the wall's frame; y: the top of the board; over: how far it stands out; deep: the board's height; up: the kerb's; ends: how far it runs on past u0 and u1, as at a corner.
+export function flatEaves(m, f, u0, u1, { y, over = 0.35, deep = 0.27, up = 0.14, look = gloss(0xc6c8c6), kerb = of('concrete', 0x8b8674), spout = UPVC, ends = [0, 0] }) {
+  const a = u0 - ends[0], b = u1 + ends[1]; m.box(f, a, b, -0.3, over, y - deep, y, { ...look, whole: true }, { under: true, back: true }); m.box(f, a, b, -0.3, over - 0.04, y, y + up, { ...kerb, whole: true }, { back: true });
+  if (!spout) return; if (m.level > 2) gutter(m, f, a, b, over, y - 0.01, spout); else if (m.level > 1) m.box(f, a, b, over, over + 0.11, y - 0.1, y, spout, { under: true });
+}
+
+// A boarded box over a rooflight on a flat roof (the hospital, P33): white boards under a weathered lid that stands out a little, and on its front a vent with soft corners. u0..u1 by o0..o1, from y0 up to the lid's top at y1; vent: where the cowl's middle stands along u, or nothing.
+export function rooflightBox(m, f, { u0, u1, o0, o1, y0, y1, vent = null, look = gloss(0xeceae2), lid = of('concrete', 0x9b9687), seed = 1 }) {
+  const t = y1 - 0.13; m.box(f, u0, u1, o0, o1, y0, t, look, { back: true }); m.box(f, u0 - 0.06, u1 + 0.06, o0 - 0.06, o1 + 0.06, t, y1, { ...lid, whole: true }, { under: true, back: true });
+  const sides = [[f, u0, u1, o1], [f.back(0, 0), -u1, -u0, -o0], [f.across(u0, 0, -1), o0, o1, 0], [f.across(u1, 0, 1), -o1, -o0, 0]]; sides.forEach(([g, a, b, o], i) => shiplap(m, g, { o, y0, y1: t, span: () => [a, b] }, look, { high: 0.15, thick: 0.014, seed: seed + i }));
+  if (vent === null || m.level < 1) return; const r = 0.2, c = y0 + (t - y0) * 0.55, n = m.level > 2 ? 20 : 8, at = (i, k, o) => { const a = ((i + 0.5) / n) * 6.28318, q = (v) => Math.sign(v) * Math.abs(v) ** 0.5; return [vent + q(Math.cos(a)) * r * k, o1 + o, c + q(Math.sin(a)) * r * k * 1.1]; };
+  m.flat(f, Array.from({ length: n }, (_, i) => at(i, 0.85, 0.14)), [0, 1, 0], lid); for (let i = 0; i < n; i++) { const a = ((i + 1) / n) * 6.28318, d = [Math.cos(a), 0, Math.sin(a)]; m.flat(f, [at(i, 1, 0), at(i + 1, 1, 0), at(i + 1, 1, 0.1), at(i, 1, 0.1)], d, lid); m.flat(f, [at(i, 1, 0.1), at(i + 1, 1, 0.1), at(i + 1, 0.85, 0.14), at(i, 0.85, 0.14)], [d[0], 0.9, d[2]], lid); }
+}
+
+// The lid and the cheeks of a long dormer that stands flush with the wall below it: the wall itself runs up through the eave to `head` and carries the windows (the gabled house by Porthcressa, P1072); f looks out of it. slope: [[o, y] of the ridge, [o, y] of the eave]; rise: how far its lid climbs for each metre back, until it meets the slope; over: how far the lid stands out; high: of its edge.
+export function flushDormer(m, f, { u0, u1, o = 0, head, slope: [[mid, top], [e, ye]], rise = 0.35, over = 0.14, high = 0.13, look = UPVC, edge = UPVC, cover = DORMER_LID }) {
+  const fall = (top - ye) / (e - mid), y = (v) => ye + fall * (e - v), lid = (v) => head + rise * (o - v), back = Math.max(mid, o - (head - y(o)) / (fall - rise)), p = o + over, a = u0 - over, b = u1 + over;
+  for (const [u, s] of [[u0, -1], [u1, 1]]) m.flat(f, [[u, o, y(o) - 0.1], [u, o, lid(o)], [u, back, lid(back)]], [s, 0, 0], look);
+  m.flat(f, [[a, p, lid(p) + high], [b, p, lid(p) + high], [b, back - 0.1, lid(back) + high * 0.5], [a, back - 0.1, lid(back) + high * 0.5]], [0, rise, 1], cover); m.flat(f, [[a, p, lid(p)], [b, p, lid(p)], [b, back, lid(back)], [a, back, lid(back)]], [0, -rise, -1], edge);
+  m.flat(f, [[a, p, lid(p)], [b, p, lid(p)], [b, p, lid(p) + high], [a, p, lid(p) + high]], [0, 1, 0], { ...edge, whole: true }); for (const [u, s] of [[a, -1], [b, 1]]) m.flat(f, [[u, p, lid(p)], [u, p, lid(p) + high], [u, back, lid(back) + high * 0.5], [u, back, lid(back)]], [s, 0, 0], { ...edge, whole: true });
+  if (m.level > 2) gutter(m, f, a, b, p, lid(p) + high * 0.7, edge);
+}
+
+const LAPSHADE = of('concrete', 0x77766f);
+// A deep band of wide boards, each lapping the next, round a flat-roofed room under the edge of its roof (P1072). line: [u, o] places with the outside on the left hand of the way it runs when `way` is -1, on the right when it is 1; n: how many boards; lean: how far each stands out at its foot.
+export function lappedBand(m, f, line, y0, y1, { n = 3, lean = 0.025, look = UPVC, way = 1 } = {}) {
+  for (let i = 1; i < line.length; i++) {
+    const [A, B] = way > 0 ? [line[i - 1], line[i]] : [line[line.length - i], line[line.length - i - 1]], P = xz(f, ...A), Q = xz(f, ...B), { f: g, long } = between(P, Q), k = m.level > 1 ? n : 1, h = (y1 - y0) / k;
+    for (let j = 0; j < k; j++) { const a = y0 + j * h, t = m.level > 1 ? lean : 0.02; m.flat(g, [[-t, t, a], [long + t, t, a], [long + t * 0.3, t * 0.3, a + h], [-t * 0.3, t * 0.3, a + h]], [0, 1, 0.05], look); m.flat(g, [[-t, t, a], [long + t, t, a], [long, 0, a], [0, 0, a]], [0, 0, -1], look); if (m.level > 2 && j) m.flat(g, [[0, t * 0.3 + 0.002, a - 0.012], [long, t * 0.3 + 0.002, a - 0.012], [long, t * 0.3 + 0.002, a], [0, t * 0.3 + 0.002, a]], [0, 1, 0], LAPSHADE); }
+  }
 }

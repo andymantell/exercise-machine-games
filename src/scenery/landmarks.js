@@ -12,7 +12,10 @@ import { oldTownChurch as MADE_OLD_TOWN_CHURCH } from './made/oldtownchurch.js';
 import { stMarysParishChurch as MADE_PARISH } from './made/stmaryschurch.js';
 import { stNicholasChurch as MADE_ST_NICHOLAS } from './made/stnicholaschurch.js';
 import { stAgnesLighthouse as MADE_LIGHT } from './made/agneslight.js';
+import { trescoAbbeyNear } from './made/trescoabbey.js';
 import { garrisonTowerNear } from './made/garrisontower.js';
+import { woolpackGun } from './made/woolpackgun.js';
+import { RUNWAY_MARKINGS } from './made/runways.js';
 import { buzzaTowerNear } from './made/buzzatower.js';
 import { cromwellsCastleNear } from './made/cromwellscastle.js';
 import { buzzaChamber, buzzaHill, farChamber } from './made/buzzahill.js';
@@ -281,30 +284,6 @@ function oldChurch(m) { // Old Town, what is left of the medieval church: as mad
   block(m, a, [1093.97, 1094.87], [165.94, 168.29], 13, 16.12, GRANITE); for (const v of [[167.44, 168.29], [165.94, 166.79]]) block(m, a, [1093.97, 1094.87], v, 16, 17.15, GRANITE);
 }
 
-// ---- Tresco Abbey --------------------------------------------------------------------------------------------------
-
-function trescoAbbey(m, year) { // the house from 1834 on; its big square tower is of 1891
-  const a = -0.05, c = { a, cover: 'slate', open: 1, foot: 8 };
-  if (year >= 1891) {
-    hall(m, { ...c, u: [-248.2, -239.6], v: [-4312.2, -4303.8], foot: 4.5, eave: 24, roof: 0, cover: 'felt', open: 1 });
-    block(m, a, [-248.5, -239.3], [-4312.5, -4303.5], 23.4, 24.5, GRANITE);
-  }
-  hall(m, { ...c, u: [-291.5, -284], v: [-4319.6, -4309.8], eave: 19.4, ridge: 22.2, turn: 1, stacks: [[-289.2, -4319, 23.8], [-287.8, -4310.4, 22.8]] });
-  hall(m, { ...c, u: [-284, -278], v: [-4318, -4310], eave: 18.6, ridge: 20.4 });
-  hall(m, { ...c, u: [-278, -267.5], v: [-4320, -4310.4], eave: 19.8, ridge: 22.6, stacks: [[-268.4, -4319.2, 24.2]] });
-  hall(m, { ...c, u: [-268, -248], v: [-4312.4, -4306.4], eave: 19.4, ridge: 21.6 });
-  hall(m, { ...c, u: [-267, -255.6], v: [-4311, -4293], eave: 19.6, ridge: 22.2, turn: 1, stacks: [[-261, -4302, 23.6]] });
-  hall(m, { ...c, u: [-272, -243.8], v: [-4297.4, -4291], eave: 18.8, ridge: 21.5, stacks: [[-245, -4294.2, 22.8]] });
-  hall(m, { ...c, u: [-255.8, -243.8], v: [-4304, -4297], eave: 16.2, roof: 0, cover: 'felt', open: 3 });
-  hall(m, { ...c, u: [-250.8, -246.2], v: [-4292, -4287.6], eave: 19.4, ridge: 21, turn: 1 });
-  hall(m, { ...c, u: [-275, -264.6], v: [-4295, -4284.2], eave: 19.2, ridge: 22.3, turn: 1, stacks: [[-270, -4288.6, 23.4]] });
-  hall(m, { ...c, u: [-284, -275], v: [-4290.6, -4279], eave: 16.4, ridge: 20.2, turn: 1 });
-  hall(m, { ...c, u: [-291, -278], v: [-4310, -4303], eave: 17.2, ridge: 19.2 });
-  hall(m, { ...c, u: [-281, -277], v: [-4320.2, -4316.2], foot: 16, eave: 24, ridge: 27.4, roof: 2 });
-  const p = (u, v) => [u * Math.cos(a) - v * Math.sin(a), u * Math.sin(a) + v * Math.cos(a)], [fx, fz] = p(-258, -4306);
-  m.bar([fx, 21, fz], [fx, 30.5, fz], 0.07, WHITE, 5); // the flagstaff
-}
-
 // ---- Masts ---------------------------------------------------------------------------------------------------------
 
 function halangyMast(m) { // a 76.2 m tower (planning application P/24/032) and the aerial on it, about 11 m by photographs
@@ -343,7 +322,9 @@ export const LANDMARKS = [
   { name: 'Star Castle', from: 1593, at: [-81, -642], make: (m) => MADE_STAR(m, 0.5, null, Maker), near: MADE_STAR },
   { name: 'Old Blockhouse', from: 1552, at: [-266, -5466], make: oldBlockhouse },
   { name: "Cromwell's Castle", from: 1652, at: [-1820, -5968], make: cromwellsCastle, near: cromwellsCastleNear },
+  ...RUNWAY_MARKINGS.map(([name, at, near]) => ({ name, from: 1939, at, make: (m) => near(m, 0.5, null, Maker), near })), // St Mary's Airport
   { name: 'Garrison Tower', from: 0, at: [-197, -334], make: (m) => garrisonTowerNear(m, 0, null, Maker), near: garrisonTowerNear },
+  { name: 'Woolpack Battery gun platform', from: 0, at: [-184, -142], make: (m) => woolpackGun(m, 0, null, Maker), near: woolpackGun },
   { name: 'Telegraph Tower', from: 1803, at: [1256, -2063], make: telegraphTower, near: MADE_TELEGRAPH },
   { name: 'Buzza Tower', from: 1821, at: [645, -380], make: buzzaTower, near: (...a) => { buzzaTowerNear(...a); buzzaHill(...a); } },
   { name: 'Burial chamber, Buzza Hill', from: 0, at: [601, -377], make: farChamber, near: buzzaChamber },
@@ -355,7 +336,7 @@ export const LANDMARKS = [
   { name: "St Nicholas's Church, Tresco", from: 1879, at: [-780, -5415], make: stNicholas, near: MADE_ST_NICHOLAS },
   { name: "All Saints' Church, Bryher", from: 0, at: [-2008, -4909], make: allSaints, near: MADE_ALL_SAINTS },
   { name: 'Old Town Church', from: 0, at: [1110, -44], make: oldChurch, near: MADE_OLD_TOWN_CHURCH },
-  { name: 'Tresco Abbey', from: 1834, at: [-475, -4282], make: trescoAbbey },
+  { name: 'Tresco Abbey', from: 1834, at: [-475, -4282], make: (m, year) => trescoAbbeyNear(m, 0, null, Maker, year), near: trescoAbbeyNear },
   { name: 'Boat yard, Porthloo', from: 0, at: [923, -1257], make: (m) => porthlooYard(m, 0.5, null, Maker), near: porthlooYard },
   { name: 'Field gate, Old Town', from: 0, at: FIELD_GATE, make: (m) => fieldGate(m, 0.5, null, Maker), near: fieldGate },
   { name: 'Wall and post box, Old Town', from: 0, at: [1422.5, -247.5], make: (m) => postBoxLane(m, 0.5, null, Maker), near: postBoxLane },
@@ -368,6 +349,7 @@ export function addLandmarks(cells, year) {
   for (const l of LANDMARKS) if (year >= l.from) { const m = cells.at(...l.at); if (!l.near) l.make(m, year); }
 }
 // Those made by hand from photographs, `near`, are drawn anew for each level of detail: `make` far off, `near` closer to. here: (x, z) => whether it is in the square being built.
-export function addNearLandmarks(mesh, year, level, here) {
-  for (const l of LANDMARKS) if (l.near && year >= l.from && here(...l.at)) level > 0 ? l.near(mesh, level, null, Maker) : l.make(mesh, year);
+// sound: Squares' own, for one with a mistake in it.
+export function addNearLandmarks(mesh, year, level, here, sound = (m, what, make) => make()) {
+  for (const l of LANDMARKS) if (l.near && year >= l.from && here(...l.at)) sound(mesh, `landmark at ${l.at}`, () => (level > 0 ? l.near(mesh, level, null, Maker, year) : l.make(mesh, year)), () => l.make(mesh, year));
 }

@@ -17,9 +17,9 @@ const sort = (list, side, at) => { const m = new Map(); for (const o of list) { 
 const stands = (row, year) => !((row[1] && year < row[1]) || (row[2] && year >= row[2]));
 
 export class Squares {
-  // The files buildings.json, quays.json and walls.json, read.
-  constructor({ buildings, quays, walls }) {
-    this.quays = quays; this.rows = {}; this.all = buildings.buildings;
+  // The files buildings.json, quays.json and walls.json, read. broken(what, error): told of a building with a mistake in it, which then stands as the map alone has it. Without it the mistake is thrown.
+  constructor({ buildings, quays, walls }, broken = null) {
+    this.broken = broken; this.quays = quays; this.rows = {}; this.all = buildings.buildings;
     const corner = (r) => [(r[3] + r[11][0]) / 10, (r[4] + r[11][1]) / 10], post = (w) => [w[1] / 10, w[2] / 10];
     this.faced = walls.walls.filter((w) => w[0] >= 1);
     for (const side of [CLOSE, NEAR, WIDE]) this.rows[side] = sort(buildings.buildings, side, corner);
@@ -52,12 +52,25 @@ export class Squares {
     const m = new Mesh(LEAST[level]);
     if (kind === 'field') for (const w of this.fields.get(key) ?? []) addWall(m, w);
     else {
-      append(m, this.special(side, year).get(key)); addNearLandmarks(m, year, level, (x, z) => keyOf(x, z, side) === key);
-      for (const r of this.rows[side].get(key) ?? []) if (stands(r, year)) addBuilding(m, unpack(r), level);
+      append(m, this.special(side, year).get(key)); addNearLandmarks(m, year, level, (x, z) => keyOf(x, z, side) === key, (...a) => this.sound(...a));
+      for (const r of this.rows[side].get(key) ?? []) if (stands(r, year)) this.sound(m, `building ${r[0]}`, () => addBuilding(m, unpack(r), level), () => addBuilding(m, unpack(r), FAR));
     }
     return pack(m);
   }
+
+  // One thing of many in a square: a mistake in it must not take the rest with it, nor keep whoever waits for the square waiting for ever.
+  sound(m, what, make, plainly) {
+    const from = PARTS.map((k) => m[k].length);
+    try { make(); } catch (e) {
+      if (!this.broken) throw e;
+      PARTS.forEach((k, i) => { m[k].length = from[i]; }); this.broken(what, e); plainly();
+    }
+  }
 }
+
+const PARTS = ['position', 'normal', 'color', 'uv', 'face', 'kind', 'index']; // of a Mesh
+
+export const tell = (what, e) => console.error(`scenery: ${what} could not be built: ${e?.stack ?? e}`); // photo-tools' still.cjs stops at these words
 
 function append(m, other) {
   if (!other) return;
