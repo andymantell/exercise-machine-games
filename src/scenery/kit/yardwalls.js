@@ -5,11 +5,11 @@ import { fitted, noise, oldwall, sheet, LICHENS, hewn } from '../hewn.js';
 import { ashlar, block, boulder, chance, timber } from '../kit.js';
 import { oval, sward } from '../thicket.js';
 import { Frame, lin, LOOK } from '../parts.js';
+import { BANK } from '../wallbank.js';
 import { granite, oldBoards, POINTING as JOINTS } from '../recipes.js';
 import { LAYER } from '../textures.js';
 import { between, gloss, of, outward as side, stretch, tint, xz, lineAt } from './basics.js';
 import { uprightBoards as boards, GREY_LOOSE, GREY_RUBBLE, OLD_RUBBLE, post, laidWall } from './walls.js';
-import { BANK } from '../wallbank.js';
 
 const CUT = [0x918c80, 0x868175, 0x9a9588, 0x8a8578].map((c) => of('concrete', c));
 // A mortared wall along [u, o] points, a row of rough stones laid along its top. foot, top: [height, height] at its ends; capLong: the shortest and longest of the top stones, which stand out by `lip`.
@@ -630,4 +630,36 @@ export function bowedTrellis(m, f, u0, u1, o, y0, y1, look) {
   if (m.level < 2) { const wide = m.level > 0.5 ? 0.02 : 0.13; m.box(f, u0, u1, o - wide, o + wide, y0, m.level > 0.5 ? (y0 + y1) / 2 + 0.05 : y1, look, { back: true }); return; }
   const L = u1 - u0, top = (u) => y0 + 0.14 + (y1 - y0 - 0.14) * Math.sin((Math.PI * (u - u0)) / L), n = 8, bar = (a, b, r) => m.mesh.bar(f.at(a[0], o, a[1]), f.at(b[0], o, b[1]), r, look, 4);
   for (let i = 0; i < n; i++) { const a = u0 + (L * i) / n, b = a + L / n; bar([a, top(a)], [b, top(b)], 0.025); if (m.level > 2) { bar([a, y0], [b, top(b)], 0.012); bar([a, top(a)], [b, y0], 0.012); } } bar([u0, y0], [u1, y0], 0.02); bar([u0, y0 - 0.1], [u0, top(u0)], 0.03); bar([u1, y0 - 0.1], [u1, top(u1)], 0.03);
+}
+
+// A single rail on posts, all of round peeled poles, such as leads down a path to a beach (by Church Quay, Bryher, P145): line [u, o, ground] of each post; high: the rail over the ground; rails: how many, the others evenly below it.
+export function poleRail(m, f, line, { high = 1.0, rails = 1, r = 0.045, hex = 0xcdb98c } = {}) {
+  if (m.level < 1) return; const n = m.level > 2 ? 9 : 4, W = timber(f, hex, 'u', 3), V = timber(f, hex, 'y', 5);
+  line.forEach(([u, o, y], i) => { m.mesh.bar(f.at(u, o, y - 0.3), f.at(u, o, y + high + 0.04), r * 1.1, V, n); if (i) for (let k = 0; k < rails; k++) { const h = high * (1 - k / rails), [a, b, c] = line[i - 1]; m.mesh.bar(f.at(a, b, c + h), f.at(u, o, y + h), r, W, n); } });
+}
+
+const OLD_PALES = [0x8e887c, 0x827c70, 0x9a9488, 0x767064, 0x8a8272];
+// A fence of old sawn pales with round heads on two rails, gone grey, a few leaning or slipped (Pelistry, P1068). line: [[u, o], ...] of f at height y; gap: from one pale to the next; posts: how far apart they stand behind it; side: 1 shows its pales towards more o where it runs towards more u; head: how round their heads are, 0 for cut off flat.
+export function roundPales(m, f, line, y, { high = 1.5, wide = 0.085, gap = 0.125, rails = [0.32, 1.12], tones = OLD_PALES, posts = 1.9, post = 0.1, side = 1, head = 1, seed = 1 } = {}) {
+  if (m.level < 0.5) return; for (let i = 1; i < line.length; i++) {
+    const [g, L] = stretch(f, line[i - 1], line[i]), near = m.level > 2, s = side, wood = (k, way) => timber(g, tones[Math.floor(chance(seed + k * 3.7 + i) * tones.length)], way, k); if (m.level < 2) { m.box(g, 0, L, -0.02, 0.02, y, y + high - 0.06, { ...of('boards', tones[0]), whole: true }, { back: true, under: true }); continue; }
+    for (const r of rails) m.box(g, 0, L, Math.min(0, -s * 0.055), Math.max(0, -s * 0.055), y + r, y + r + 0.085, wood(r * 7, 'u'), { back: true, under: true });
+    for (let n = Math.max(1, Math.round(L / posts)), k = 0; k <= n; k++) { const u = (L * k) / n, p = -s * (0.055 + post / 2); m.box(g, u - post / 2, u + post / 2, p - post / 2, p + post / 2, y - 0.4, y + high - 0.08, wood(k * 9 + 1, 'y'), { back: true }); }
+    for (let u = gap / 2, k = 0; u < L; u += gap, k++) { const c = (q) => chance(seed * 7 + i * 41 + k * 2.3 + q), lean = 0.03 * (c(1) - 0.5), b = y + 0.03 + 0.05 * c(2), t = y + high - 0.05 * c(3) - wide / 2, w = (wide / 2) * (0.92 + 0.16 * c(4)), P = (x, h) => u + x + lean * ((h - y) / high), look = wood(k, 'y'), a = near ? 6 : 2;
+      const ring = [[-w, b], [w, b], ...Array.from({ length: a + 1 }, (_, q) => { const v = (q / a) * Math.PI; return [w * Math.cos(v), t + head * w * Math.sin(v)]; })]; for (const [o, d] of [[s * 0.02, s], [0, -s]]) m.flat(g, ring.map(([x, h]) => [P(x, h), o, h]), [0, d, 0], look); if (near) for (let q = 1; q < ring.length; q++) { const [x0, h0] = ring[q], [x1, h1] = ring[(q + 1) % ring.length]; m.flat(g, [[P(x0, h0), 0, h0], [P(x1, h1), 0, h1], [P(x1, h1), s * 0.02, h1], [P(x0, h0), s * 0.02, h0]], [h1 - h0, 0, x0 - x1 || 0.01], look); } }
+  }
+}
+
+// A squared granite gatepost, its four upper edges cut back to a blunt point, its middle at u, o; hung: [[height, out], ...], stubs of old hinge iron standing from it towards less u (Pelistry, P1068).
+export function chamferedPost(m, f, u, o, y0, y1, { wide = 0.3, deep = 0.24, cut = 0.16, hex = 0xa69d8f, hung = [], seed = 1 } = {}) {
+  if (m.level < 0.5) return; const near = m.level > 2, n = near ? 9 : 2, c = (k) => chance(seed + k * 1.73), look = { ...of('concrete', hex), whole: m.level < 1 }, y = (k) => (k < 0 ? y0 - 0.3 : y0 + ((y1 - cut - y0) * k) / n), side = [[-1, 1], [1, 1], [1, -1], [-1, -1]];
+  const P = (i, k) => { const [a, b] = side[i % 4], j = near ? 0.012 : 0; return [u + a * (wide / 2) * (1.04 - 0.07 * (k / n)) + j * (c(k * 4 + (i % 4)) - 0.5), o + b * (deep / 2) * (1.04 - 0.07 * (k / n)) + j * (c(k * 9 + (i % 4)) - 0.5), y(k)]; }, tone = (k) => ({ ...look, color: look.color.map((v) => v * (0.86 + 0.13 * Math.min(1, (k + 1) / 5) + 0.025 * c(k + 30))) });
+  for (let i = 0; i < 4; i++) { const d = [[0, 1, 0], [1, 0, 0], [0, -1, 0], [-1, 0, 0]][i]; for (let k = -1; k < n; k++) m.flat(f, [P(i, k), P(i + 1, k), P(i + 1, k + 1), P(i, k + 1)], d, tone(k)); const A = P(i, n), B = P(i + 1, n), T = ([p, q]) => [u + (p - u) * 0.35, o + (q - o) * 0.35, y1 - 0.02]; m.flat(f, [A, B, T(B), T(A)], [d[0], d[1], 0.8], tone(n + 1)); }
+  m.flat(f, side.map(([a, b]) => [u + a * wide * 0.17, o + b * deep * 0.17, y1 - 0.02]), [0, 0, 1], tone(n)); if (near) for (const [h, l] of hung) m.mesh.bar(f.at(u - wide * 0.3, o, y0 + h), f.at(u - wide / 2 - l, o, y0 + h), 0.014, of('concrete', 0x6a3f2a), 6);
+}
+
+// A gatepost split from a log: upright grain, no two faces alike, its head cut off a little askew (Pelistry, P1068). Its middle at u, o, `high` over the ground y.
+export function splitPost(m, f, u, o, y, high, { wide = 0.18, hex = 0x6b6755, seed = 1 } = {}) {
+  if (m.level < 0.5) return; const n = m.level > 2 ? 9 : 4, c = (k) => chance(seed * 3.3 + k * 1.91), P = (i, t) => { const a = ((i % n) / n) * 6.2832, r = (wide / 2) * (0.86 + 0.34 * c(i % n)) * (1.06 - 0.1 * t), h = t ? high + 0.06 * Math.cos(a + seed) - 0.05 * c((i % n) + 20) : -0.4; return [u + Math.cos(a) * r, o + Math.sin(a) * r, y + h]; };
+  for (let i = 0; i < n; i++) { const a = ((i + 0.5) / n) * 6.2832, w = timber(f, hex, 'y', i * 1.3); m.flat(f, [P(i, 0), P(i + 1, 0), P(i + 1, 1), P(i, 1)], [Math.cos(a), Math.sin(a), 0], { ...w, color: w.color.map((v) => v * (0.85 + 0.3 * c(i + 40))) }); m.flat(f, [P(i, 1), P(i + 1, 1), [u, o, y + high - 0.01]], [0, 0, 1], { ...w, color: w.color.map((v) => v * 1.1) }); }
 }

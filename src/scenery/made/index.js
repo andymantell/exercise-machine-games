@@ -26,6 +26,7 @@ import { SANDY_LANE } from './sandylane.js';
 import { GREENSIDE_HOUSE } from './greenside.js';
 import { BEACH_COTTAGE } from './beachcottage.js';
 import { BAY_VIEW } from './bayview.js';
+import { ISLAND_OFFICE } from './islandoffice.js';
 import { ABBEY_FARM } from './abbeyfarm.js';
 import { ABBEY_ROW } from './abbeyrow.js';
 import { CARNWETHERS } from './carnwethers.js';
@@ -100,6 +101,9 @@ import { ST_MARYS } from './stmarys.js';
 import { PAINTED_TERRACE } from './paintedterrace.js';
 import { EVERGREEN } from './evergreen.js';
 import { TIDELINE } from './tideline.js';
+import { BARN_AND_WHITE_HOUSE } from './barnandwhitehouse.js';
+import { IOS_SHOP } from './iosshop.js';
+import { LANE_COTTAGE } from './lanecottage.js';
 import { CREAM_HOUSE } from './creamhouse.js';
 import { OLD_TOWN } from './oldtown.js';
 import { CARRON_FARM } from './carronfarm.js';
@@ -130,6 +134,8 @@ import { SAMPHIRE } from './samphire.js';
 import { MONAVEEN } from './monaveen.js';
 import { MERRICKTOWN } from './merricktown.js';
 import { ROSEVEAN } from './rosevean.js';
+import { GODOLPHIN } from './godolphin.js';
+import { METHODIST_MANSE } from './methodistmanse.js';
 import { PORTHCRESSA_ROW } from './porthcressarow.js';
 import { CLARENCE } from './clarence.js';
 import { PEACEHAVEN } from './peacehaven.js';
@@ -144,6 +150,8 @@ import { ASHVALE } from './ashvale.js';
 import { AVOCA } from './avoca.js';
 import { DIAL_ROCKS } from './dialrocks.js';
 import { READING_ROOM } from './readingroom.js';
+import { HILLTOP_HOUSE } from './hilltop.js';
+import { TOWNSHILL_HOUSE } from './townshill.js';
 import { IVY_ROSE } from './ivyrose.js';
 import { DOLPHIN_COTTAGE } from './dolphincottage.js';
 import { DOLPHIN_TOWN } from './dolphintown.js';
@@ -218,11 +226,18 @@ import { PENNLYON_WEST } from './pennlyonwest.js';
 // A line each, so that two branches adding a place do not clash (.gitattributes).
 import { GIG_SHED } from './gigshed.js';
 import { ISLAND_FISH } from './islandfish.js';
+import { BRYHER_STORES } from './bryherstores.js';
+import { CHURCH_QUAY_HOUSE } from './churchquayhouse.js';
 import { BRYHER_SHEDS } from './bryhersheds.js';
 import { WHITE_HOUSE } from './bryherwhitehouse.js';
 import { QUAY_HUT } from './quayhut.js';
 import { WATCH_HOUSE } from './watchhouse.js';
+import { LIGHTHOUSE_COTTAGE } from './lighthousecottage.js';
+import { BAYWATCH_HOUSE } from './baywatch.js';
+import { WHITE_BY_BAYWATCH } from './whitebybaywatch.js';
 import { ROAD_COTTAGE } from './roadcottage.js';
+import { NORMANDY_COTTAGE } from './normandycottage.js';
+import { PELISTRY_HOUSES } from './pelistryhouses.js';
 import { BOROUGH } from './borough.js';
 import { ESTATE_OFFICE } from './estateoffice.js';
 import { ROCKPOOL } from './rockpool.js';
@@ -238,6 +253,8 @@ export const MADE = {
   ...TOWN_BEACH,
   ...DIAL_ROCKS,
   ...READING_ROOM,
+  ...HILLTOP_HOUSE,
+  ...TOWNSHILL_HOUSE,
   ...IVY_ROSE,
   ...DOLPHIN_COTTAGE,
   ...DOLPHIN_TOWN,
@@ -265,7 +282,7 @@ export const MADE = {
   ...SOLEIL_BEACH,
   ...RED_ROOF,
   ...PAINTED_TERRACE, ...EVERGREEN,
-  ...TIDELINE, ...CREAM_HOUSE,
+  ...TIDELINE, ...BARN_AND_WHITE_HOUSE, ...IOS_SHOP, ...LANE_COTTAGE, ...CREAM_HOUSE,
   ...CHURCH_STREET,
   ...QUARTER_DECK,
   ...HAYCOCKS,
@@ -282,6 +299,8 @@ export const MADE = {
   ...MONAVEEN,
   ...MERRICKTOWN,
   ...ROSEVEAN,
+  ...GODOLPHIN,
+  ...METHODIST_MANSE,
   ...PORTHCRESSA_ROW,
   ...CLARENCE,
   ...CARRON_CHALET,
@@ -432,6 +451,8 @@ export const MADE = {
   ...COBBLERS,
   ...GIG_SHED,
   ...ISLAND_FISH,
+  ...BRYHER_STORES,
+  ...CHURCH_QUAY_HOUSE,
   ...BRYHER_SHEDS,
   ...WHITE_HOUSE,
   ...QUAY_HUT,
@@ -439,7 +460,12 @@ export const MADE = {
   ...PORTHCRESSA_GREEN,
   ...PENNLYON_WEST,
   ...WATCH_HOUSE,
+  ...LIGHTHOUSE_COTTAGE,
+  ...BAYWATCH_HOUSE,
+  ...WHITE_BY_BAYWATCH,
   ...ROAD_COTTAGE,
+  ...NORMANDY_COTTAGE,
+  ...PELISTRY_HOUSES,
   ...BOROUGH,
   ...ESTATE_OFFICE,
   ...ROCKPOOL,
@@ -465,4 +491,5 @@ export const MADE = {
   ...CONNEMARA_COTTAGE,
   ...MASONIC_HALL,
   ...LEMON_HALL,
+  ...ISLAND_OFFICE,
 };
