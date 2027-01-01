@@ -209,8 +209,10 @@ export function leaningParasol(m, f, p, q, look = gloss(0x1d1e20, 'black')) {
   for (let j = 1; j < R.length; j++) for (let i = 0; i < n; i++) { const k = i % 2 ? 0.7 : 1, l = i % 2 ? 1 : 0.7; m.mesh.poly([P(R[j - 1][0], R[j - 1][1] * k, i), P(R[j - 1][0], R[j - 1][1] * l, i + 1), P(R[j][0], R[j][1] * l, i + 1), P(R[j][0], R[j][1] * k, i)], look); }
 }
 
-// A clothes airer that turns on its post, open.
-export function openAirer(m, f, u, o, y, top, r = 1.25) { const near = m.level > 2, T = of('render', 0x8f9598), A = f.at(u, o, y); m.mesh.bar(A, [A[0], top, A[2]], 0.025, T, 6); for (let i = 0; i < 4; i++) { const a = 0.4 + (i * Math.PI) / 2, e = [A[0] + r * Math.cos(a), top + 0.35, A[2] + r * Math.sin(a)], a2 = a + Math.PI / 2; m.mesh.bar([A[0], top - 0.35, A[2]], e, 0.013, T, 4); for (const k of near ? [0.55, 0.75, 0.98] : [0.98]) m.mesh.bar([A[0] + (e[0] - A[0]) * k, top - 0.35 + 0.7 * k, A[2] + (e[2] - A[2]) * k], [A[0] + 1.25 * k * Math.cos(a2), top - 0.35 + 0.7 * k, A[2] + 1.25 * k * Math.sin(a2)], 0.004, T, 3); } }
+// A clothes airer that turns on its post, open. r: how long its arms are; pegs: how many clothes pegs are left on its lines (P1126).
+export function openAirer(m, f, u, o, y, top, r = 1.25, { pegs = 0, turn = 0.4, rise = 0.7, lines = [0.55, 0.75, 0.98] } = {}) { const near = m.level > 2, T = of('render', 0x8f9598), hub = top - 0.35, A = f.at(u, o, y); m.mesh.bar(A, [A[0], top, A[2]], 0.025, T, 6); for (let i = 0; i < 4; i++) { const a = turn + (i * Math.PI) / 2, e = [A[0] + r * Math.cos(a), hub + rise, A[2] + r * Math.sin(a)], a2 = a + Math.PI / 2; m.mesh.bar([A[0], hub, A[2]], e, 0.013, T, 4); for (const k of near ? lines : [0.98]) m.mesh.bar([A[0] + (e[0] - A[0]) * k, hub + rise * k, A[2] + (e[2] - A[2]) * k], [A[0] + r * k * Math.cos(a2), hub + rise * k, A[2] + r * k * Math.sin(a2)], 0.004, T, 3); }
+  if (near) for (let i = 0; i < pegs; i++) { const k = lines[i % lines.length], a = turn + (Math.floor(chance(i * 3.1) * 4) * Math.PI) / 2, b = a + Math.PI / 2, t = 0.1 + 0.8 * chance(Math.floor(i / 4) * 5.3 + 1) + 0.09 * (i % 4) * 0.5, p = (c, s) => r * k * (Math.cos(a) * (1 - t) * c + Math.cos(b) * t * c + Math.sin(a) * (1 - t) * s + Math.sin(b) * t * s), x = A[0] + p(1, 0), z = A[2] + p(0, 1), q = hub + rise * k; m.mesh.bar([x, q + 0.02, z], [x, q - 0.075, z], 0.008, of('render', [0xe9ecee, 0xd5dadd, 0x9fc3d4, 0xe9ecee, 0xc4c9cc][i % 5]), 4); }
+}
 
 const TEAL_LOWEREDAIRER = of('render', 0x2f9c88);
 const POLE = gloss(0x9aa3a0, 'grey');
@@ -754,4 +756,36 @@ export function hewnTrough(m, f, u, o, y, { l = 1.6, w = 0.6, h = 0.5, wall = 0.
 export function clayTrough(m, f, u, o, y, { l = 0.8, w = 0.34, h = 0.36, turn = 0, hex = 0x8d5a45 } = {}) {
   if (m.level < 2) return; const g = turnedAt(f, u, o, turn), look = of('concrete', hex), dark = { ...look, color: look.color.map((v) => v * 0.8) }, t = h * 0.78, way = ([a, b, c]) => { const k = 0.84 + 0.16 * Math.min(1, (c - y) / t); return [a * k, b * k, c]; };
   block(m, g, -l / 2, l / 2, -w / 2, w / 2, y, y + t, dark, { c: 0.02, back: true, way }); for (const [a, b, p, q] of [[-l / 2 - 0.02, l / 2 + 0.02, w / 2 - 0.03, w / 2 + 0.02], [-l / 2 - 0.02, l / 2 + 0.02, -w / 2 - 0.02, -w / 2 + 0.03], [-l / 2 - 0.02, -l / 2 + 0.03, -w / 2 + 0.03, w / 2 - 0.03], [l / 2 - 0.03, l / 2 + 0.02, -w / 2 + 0.03, w / 2 - 0.03]]) block(m, g, a, b, p, q, y + t - 0.02, y + h, look, { c: 0.01, back: true });
+}
+
+const PITCHED = [0x3b3431, 0x332d2b, 0x443b36];
+// A heavy old table or bench of sawn planks gone nearly black: the top in `boards` planks with a wavering edge, carried on two slabs of wood with a brace from each to the top (Juliet's Garden, P1655, P635). a, b: [u, o] of the top's two ends; y: the ground; wide, high: of the top.
+export function slabTable(m, f, a, b, y, { wide = 0.5, high = 0.75, thick = 0.055, boards = 1, tones = PITCHED, top = 0x6b625b, seed = 1 } = {}) {
+  const A = f.at(...a, 0), B = f.at(...b, 0), g = new Frame(A[0], A[2], B[0] - A[0], B[2] - A[2]), L = Math.hypot(B[0] - A[0], B[2] - A[2]), w = wide / 2, h = y + high, near = m.level > 2, WOOD = of('boards', tones[0]); if (m.level < 1) { if (high > 0.6) m.box(g, 0, L, -w, w, h - 0.2, h, WOOD, { under: true, back: true }); return; }
+  const n = near ? Math.max(3, Math.round(L / 0.25)) : 1, each = wide / boards; for (let k = 0; k < boards; k++) {
+    const o0 = -w + k * each, edge = (i, s) => (s < 0 ? o0 : o0 + each - (boards > 1 ? 0.012 : 0)) + (near ? 0.03 * (chance(seed + i * 2.7 + s + k) - 0.5) : 0), look = timber(g, top, 'u', seed + k);
+    for (let i = 0; i < n; i++) { const p = (L * i) / n, q = (L * (i + 1)) / n, r = [[p, edge(i, -1), h], [q, edge(i + 1, -1), h], [q, edge(i + 1, 1), h], [p, edge(i, 1), h]]; m.flat(g, r, [0, 0, 1], look); m.flat(g, r.map(([u, o, v]) => [u, o, v - thick]), [0, 0, -1], WOOD); for (const [s, j, e] of [[-1, 0, 1], [1, 3, 2]]) m.flat(g, [r[j], r[e], [r[e][0], r[e][1], h - thick], [r[j][0], r[j][1], h - thick]], [0, s, 0], WOOD); }
+    for (const [u, s, i] of [[0, -1, 0], [L, 1, n]]) m.flat(g, [[u, edge(i, -1), h - thick], [u, edge(i, 1), h - thick], [u, edge(i, 1), h], [u, edge(i, -1), h]], [s, 0, 0], WOOD);
+  }
+  for (const [u, s] of [[L * 0.12, 1], [L * 0.88, -1]]) { // the slabs, a little narrower half way up
+    const look = of('boards', tones[1]), W = w * 0.86, side = [[-W, 0], [-W * 0.78, high * 0.5], [-W * 0.95, high - thick], [W * 0.95, high - thick], [W * 0.78, high * 0.5], [W, 0]]; for (const e of [1, -1]) m.flat(g, side.map(([o, v]) => [u + e * 0.035, o, y + v]), [e, 0, 0], look); for (const e of [1, -1]) for (let i = 1; i < 3; i++) { const q = side.map(([o, v]) => [e * o, v]); m.flat(g, [[u - 0.035, -q[i - 1][0], y + q[i - 1][1]], [u + 0.035, -q[i - 1][0], y + q[i - 1][1]], [u + 0.035, -q[i][0], y + q[i][1]], [u - 0.035, -q[i][0], y + q[i][1]]], [0, e, 0], look); }
+    if (m.level > 1) m.mesh.bar(g.at(u, 0, y + high * 0.45), g.at(u + s * L * 0.2, 0, h - thick), 0.028, of('boards', tones[2]), 4);
+  }
+}
+
+const BLEACHED = [0xd9d0bd, 0xcdc3ae, 0xe2dac8];
+// A bench of great bleached planks by a lane: two slab ends that lean back, a plank to sit on and one broad backboard sawn in a shallow bow (the seats at New Grimsby, P1325, P169). Its middle at u, o; looks along +o, `turn` round from it.
+export function plankSeat(m, f, u, o, y, { long = 1.9, turn = 0, tones = BLEACHED, rise = 0.07 } = {}) {
+  if (m.level < 1) return; const g = turned(f, u, o, turn), h = long / 2, W = (i, way = 'u') => timber(g, tones[i % tones.length], way, u + i), near = m.level > 2, n = near ? 12 : 4, P = { back: true, under: true }, back = (t) => -0.2 - t * 0.16;
+  m.box(g, -h, h, -0.2, 0.26, y + 0.4, y + 0.46, W(0), P);
+  for (const k of [-1, 1]) { const e = k * (h - 0.05), end = [[0.3, 0], [0.18, 0], [-0.02, 0.4], [-0.38, 0.92], [-0.26, 0.92], [0.02, 0.56], [0.22, 0.46]].map(([p, q]) => [p, y + q]); for (const s of [-1, 1]) for (const r of [[0, 1, 2, 6], [2, 3, 4, 5], [2, 5, 6]]) m.flat(g, r.map((i) => [e + s * 0.05, ...end[i]]), [s, 0, 0], W(1, 'y')); end.forEach((p, i) => { const q = end[(i + 1) % end.length]; m.flat(g, [[e - 0.05, ...p], [e + 0.05, ...p], [e + 0.05, ...q], [e - 0.05, ...q]], [p[0] + q[0] > 0 ? 1 : -1, p[0] + q[0] > 0 ? 1 : -1, 0.3].map((v, j) => (j ? v : 0)), W(1, 'y')); }); }
+  for (let i = 0; i < n; i++) { const at = (j) => -h + (long * j) / n, bow = (v) => rise * (1 - (v / h) ** 2), a = at(i), b = at(i + 1), ya = y + 0.94 + bow(a), yb = y + 0.94 + bow(b), lo = y + 0.62, O = (d) => [back(0.5) + d + 0.05, back(1) + d + 0.02]; for (const [d, s] of [[0.05, 1], [-0.02, -1]]) { const [p, q] = O(d); m.flat(g, [[a, p, lo + bow(a) * 0.7], [b, p, lo + bow(b) * 0.7], [b, q, yb], [a, q, ya]], [0, s, 0], W(2)); } m.flat(g, [[a, O(-0.02)[1], ya], [b, O(-0.02)[1], yb], [b, O(0.05)[1], yb], [a, O(0.05)[1], ya]], [0, 0, 1], W(0)); }
+}
+
+// A round picnic table of thick old planks with eight sides to its top, and four benches set round it, each on its own two boards (Veronica Farm, P1085). r: half the top's width; benches: how far out their middles stand.
+export function ringTable(m, f, u, o, y, { r = 0.78, benches = 1.2, turn = 0.4, tones = [0x6f685d, 0x7c7468, 0x635c52], seed = 1 } = {}) {
+  if (m.level < 2) return; const W = (i) => of('boards', tones[(i + seed) % tones.length]), g = facing(f, u, o, turn), cut = (v) => Math.min(r, r * Math.SQRT2 - Math.abs(v)), n = 8, w = (2 * r) / n, slab = (ring, y0, y1, look, q = g) => { m.flat(q, ring.map(([a, b]) => [a, b, y1]), [0, 0, 1], look); m.flat(q, ring.map(([a, b]) => [a, b, y0]), [0, 0, -1], look); ring.forEach(([a, b], i) => { const [c, d] = ring[(i + 1) % ring.length]; m.flat(q, [[a, b, y0], [c, d, y0], [c, d, y1], [a, b, y1]], [a + c, b + d, 0], look); }); };
+  for (let i = 0; i < n; i++) { const a = -r + i * w + 0.004, b = a + w - 0.008, p = cut(a), q = cut(b); slab([[a, -p], [b, -q], [b, q], [a, p]], y + 0.69, y + 0.735, W(i)); }
+  for (const [a, b, c, d] of [[-0.5, 0.5, -0.05, 0.05], [-0.05, 0.05, -0.5, 0.5]]) m.box(g, a, b, c, d, y + 0.6, y + 0.69, W(1), { under: true, back: true }); for (const a of [-0.38, 0.38]) for (const b of [-0.38, 0.38]) m.box(g, a - 0.045, a + 0.045, b - 0.045, b + 0.045, y - 0.05, y + 0.69, W(2), { back: true });
+  for (let k = 0; k < 4; k++) { const h = facing(g, Math.sin(k * 1.5708) * benches, Math.cos(k * 1.5708) * benches, k * 1.5708), t = 0.52; slab([[-t, -0.13], [t, -0.13], [t + 0.16, 0.16], [-t - 0.16, 0.16]], y + 0.4, y + 0.45, W(k), h); for (const s of [-0.42, 0.42]) m.box(h, s - 0.04, s + 0.04, -0.12, 0.12, y - 0.05, y + 0.4, W(k + 1), { back: true }); }
 }
