@@ -20,6 +20,8 @@ from shapely.ops import unary_union
 
 # name: text, package, weight, stretch across, extra space between letters, extra between words (shares of a capital), what is added to every stroke
 SIGNS = {
+    "speros": ("Speros", "nothing-you-could-do", 400, 1.0, 0.0, 0, 0.045),  # white brush writing on a blue-grey board over the door (P456)
+    "tearaway": ("TEARAWAY", "gelasio", "700-italic", 1.0, 0.05, 0, 0),  # a gig's bow (P456 shows its last letters)
     "deck top": ("Top Deck", "tinos", 700, 1.0, 0.03, 0.05, 0),  # white on a dark blue plate by Quarter Deck's door (P1499), as are the next two
     "deck mid": ("Midships", "tinos", 700, 1.0, 0.03, 0.05, 0),
     "deck quarter": ("Quarter Deck", "tinos", 700, 1.0, 0.03, 0.05, 0),
@@ -242,7 +244,7 @@ if only:
 for name, (text, package, weight, stretch, track, gap, bold) in SIGNS.items():
     if only and name not in only:
         continue
-    font = TTFont(sorted(glob.glob(f"{sys.argv[1]}/{package}/package/files/{package}-latin-{weight}-normal.woff2"))[0])
+    font = TTFont(sorted(glob.glob(f"{sys.argv[1]}/{package}/package/files/{package}-latin-{weight}{'' if 'italic' in str(weight) else '-normal'}.woff2"))[0])
     glyphs, names = font.getGlyphSet(), font.getBestCmap()
     pen = BoundsPen(glyphs)
     glyphs[names[ord("H")]].draw(pen)

@@ -5,6 +5,7 @@ import { THE_LOOKOUT } from './thelookout.js';
 import { AGNES_STORES } from './agnesstores.js';
 import { BESIDE_BAY_TREE } from './besidebaytree.js';
 import { OLD_TOWN_INN } from './oldtowninn.js';
+import { PORTHMELLON_SHEDS } from './porthmellonsheds.js';
 import { OLD_TOWN_STREET } from './oldtownstreet.js';
 import { SCHOOL_HOUSE } from './schoolhouse.js';
 import { GREENSIDE_HOUSE } from './greenside.js';
@@ -302,6 +303,7 @@ export const MADE = {
   ...LEUMEAH,
   ...SANTAMANA,
   ...PORTHMELLON_LANE,
+  ...PORTHMELLON_SHEDS,
   ...PORTHCRESSA_GLASS,
   ...PORTHCRESSA_FLATS,
   ...NEW_INN,
