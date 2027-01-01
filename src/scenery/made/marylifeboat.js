@@ -8,6 +8,7 @@ import { Frame, lin } from '../parts.js';
 import { granite } from '../recipes.js';
 import { slipDeck, SLIP_FRAME } from '../quays.js';
 import { built, gloss, hexes, of } from '../kit/basics.js';
+import { clothOn } from '../cloth.js';
 import { bentPipe, flagpole, floodlight, lifebuoy, whipAerial } from '../kit/fittings.js';
 import { quayBench } from '../kit/furniture.js';
 import { lettering, lifeboatFlag } from '../kit/lettering.js';
@@ -94,8 +95,8 @@ const WAY = [[4.42, 1.3, 6.15], [5.6, 3.0, 6.5], [7.2, 3.9, 7.12], [8.87, 4.57, 
 function path(m) {
   const fine = m.level > 1, near = m.level > 2; tubeRail(m, S, WAY, { r: 0.027, high: 1.05, look: STEEL });
   const P = [9.95, 17.5], Y0 = 6.6, Y1 = 12.3, lean = [0.1, 0.05]; flagpole(m, S, ...P, Y0, Y1, { lean, hoist: 11.0 });
-  // it blows north-east, as on the day of P975, and hangs a little
-  if (m.level > 0.5) { const [x, , z] = S.at(P[0] + lean[0] * 0.95, P[1] + lean[1] * 0.95, 0), high = 1.12, long = 1.78, c = 0.69, k = -0.72; lifeboatFlag(m, (s, t, out) => { const q = s / long, wave = 0.13 * q * Math.sin(s * 4.6 + t * 0.9) + 0.05 * q * Math.sin(s * 9 - t * 2), off = wave + out, run = 0.06 + s * (0.97 - 0.05 * q); return [x + c * run + k * off * -1, 12.2 - high + t * (1 - 0.06 * q) - 0.36 * q * q - 0.12 * q, z + k * run + c * off]; }, long, high); }
+  // made blowing north-east, as on the day of P975, and hanging a little
+  if (m.level > 0.5) { const [x, , z] = S.at(P[0] + lean[0] * 0.95, P[1] + lean[1] * 0.95, 0), high = 1.12, long = 1.78, c = 0.69, k = -0.72, cloth = clothOn(m.mesh); lifeboatFlag(m, (s, t, out) => { const q = s / long, wave = 0.13 * q * Math.sin(s * 4.6 + t * 0.9) + 0.05 * q * Math.sin(s * 9 - t * 2), off = wave + out, run = 0.06 + s * (0.97 - 0.05 * q); return cloth.staff([x + c * run + k * off * -1, 12.2 - high + t * (1 - 0.06 * q) - 0.36 * q * q - 0.12 * q, z + k * run + c * off], [x, 12.2 - high + t, z], 0.06 + s, out); }, long, high); cloth.done(); }
   RUBBLE.forEach(([u, o, y, l, w, h, t], i) => { if (l > (m.level < 1 ? 2.2 : m.level < 2 ? 0.55 : 0)) boulder(m, S, u, o, y, [l, w, h], t, i + 2, { tones: (i < 3 || l > 1.6) ? WORN : STONES, lichen: l > 1 ? { color: LICHEN, much: (i < 3 || l > 1.6) ? 0.3 : 0.2 } : null, cut: i < 3 || l > 1.6 ? 3 : l > 1 ? 7 : 6, square: i < 3 || l > 1.6 ? 0.6 : 0.5, rough: i < 3 ? 0.03 : 0.06, sides: (i < 3 || l > 1.6) ? [30, 15] : l > 1 ? [18, 9] : [11, 6] }); });
   const over = (rows, u0, o0) => (u, o) => { const a = Math.min(rows.length - 1.01, Math.max(0, u - u0)), b = Math.min(rows[0].length - 1.01, Math.max(0, o - o0)), i = Math.floor(a), j = Math.floor(b), p = a - i, q = b - j; return ((rows[i][j] * (1 - p) + rows[i + 1][j] * p) * (1 - q) + (rows[i][j + 1] * (1 - p) + rows[i + 1][j + 1] * p) * q) / 100; }, bank = over(LAND, 3, 1), land = (o, d) => bank(-d, o), along = (row) => (o) => { let i = 1; while (i < row.length - 1 && o > row[i][0]) i++; const [[a, p], [b, q]] = [row[i - 1], row[i]]; return -(p + ((q - p) * (o - a)) / (b - a)); };
   if (m.level > 0) mat(m, G, [1.5, 15.3], along(RAILED), along(LOW), land, { rough: 0.8, thick: 30, tall: 0.3, long: 0.4, leaves: [0x6c7236, 0x86843c, 0x5a6431, 0x9b9340, 0x737d3c, 0xa69248], under: [0x52562b, 0x635c30, 0x454c27], blades: [0x8d8350, 0x77733f, 0xa0935c] });
