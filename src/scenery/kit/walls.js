@@ -28,6 +28,7 @@ export const paintedBoards = (m, g, o, u0, u1, y0, y1, look, holes = [], top) =>
 // Rough grey granite for `granite(..., 'coursed', { ...GREY_RUBBLE, seed })`, its `look` for further off.
 export const GREY_RUBBLE = { tones: hexes([0xa1968a, 0x93887b, 0xaca093, 0x857a6d, 0x9b8c78, 0xb3a99b, 0x8d8272]), look: of('rubble', 0x9b8f80), mortar: POINTING.tan, high: [0.14, 0.32], long: [0.18, 0.6], split: 0.45 };
 
+
 // Loose stones of the same granite, for `boulderWall`.
 export const GREY_LOOSE = [0xa1968a, 0x93887b, 0xaca093, 0x857a6d, 0x9b8c78].map((h) => of('concrete', h));
 
