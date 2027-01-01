@@ -551,8 +551,8 @@ export function tubTable(m, f, u, o, y, { r = 0.55, square = false, turn = 0, ch
 }
 
 // A square planter of weathered boards on four short feet, a flat rim round its top, full of earth: its middle at u, o, `wide` across (P838).
-export function boxPlanter(m, f, u, o, y, { wide = 0.62, high = 0.44, turn = 0, hex = 0xa39a8c } = {}) {
-  if (m.level < 1) return; const g = turnedAt(f, u, o, turn), h = wide / 2, n = 4, wood = (i, way) => (m.level > 2 ? timber(g, [hex, 0x968d80, 0xafa698, 0x8b8276][i % 4], way, i * 0.7 + u) : of('boards', hex)), B = (a, b, p, q, c, d, l) => m.box(g, a, b, p, q, c, d, l, { under: true, back: true });
+export function boxPlanter(m, f, u, o, y, { wide = 0.62, high = 0.44, turn = 0, hex = 0xa39a8c, others = [0x968d80, 0xafa698, 0x8b8276] } = {}) {
+  if (m.level < 1) return; const g = turnedAt(f, u, o, turn), h = wide / 2, n = 4, wood = (i, way) => (m.level > 2 ? timber(g, [hex, ...others][i % 4], way, i * 0.7 + u) : of('boards', hex)), B = (a, b, p, q, c, d, l) => m.box(g, a, b, p, q, c, d, l, { under: true, back: true });
   for (const s of [-1, 1]) for (const t of [-1, 1]) B(s * (h - 0.06) - 0.035, s * (h - 0.06) + 0.035, t * (h - 0.06) - 0.035, t * (h - 0.06) + 0.035, y, y + 0.08, wood(1, 'y'));
   if (m.level < 3) B(-h, h, -h, h, y + 0.06, y + high - 0.04, wood(0, 'y')); else for (let i = 0; i < n; i++) { const a = -h + (wide * i) / n + 0.003, b = a + wide / n - 0.006; for (const s of [-1, 1]) { B(a, b, s > 0 ? h - 0.025 : -h, s > 0 ? h : -h + 0.025, y + 0.06, y + high - 0.04, wood(i, 'y')); B(s > 0 ? h - 0.025 : -h, s > 0 ? h : -h + 0.025, a, b, y + 0.06, y + high - 0.04, wood(i + 2, 'y')); } }
   for (const s of [-1, 1]) { B(-h - 0.03, h + 0.03, s > 0 ? h - 0.05 : -h - 0.03, s > 0 ? h + 0.03 : -h + 0.05, y + high - 0.04, y + high, wood(2, 'u')); B(s > 0 ? h - 0.05 : -h - 0.03, s > 0 ? h + 0.03 : -h + 0.05, -h + 0.05, h - 0.05, y + high - 0.04, y + high, wood(3, 'u')); }
