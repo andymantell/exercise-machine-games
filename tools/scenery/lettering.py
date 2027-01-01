@@ -20,6 +20,22 @@ from shapely.ops import unary_union
 
 # name: text, package, weight, stretch across, extra space between letters, extra between words (shares of a capital), what is added to every stroke
 SIGNS = {
+    "bishop wolf bishop": ("BISHOP", "cabin", 500, 1.0, 0.42, 0, 0.0),  # pale letters stood off the granite of the Bishop & Wolf, far apart (P114, P113), as are the next five; of an older word only T U T S is left
+    "bishop wolf and": ("AND", "cabin", 500, 1.0, 0.42, 0, 0.0),
+    "bishop wolf wolf": ("WOLF", "cabin", 500, 1.0, 0.42, 0, 0.0),
+    "bishop wolf t": ("T", "cabin", 500, 1.0, 0, 0, 0.0),
+    "bishop wolf u": ("U", "cabin", 500, 1.0, 0, 0, 0.0),
+    "bishop wolf s": ("S", "cabin", 500, 1.0, 0, 0, 0.0),
+    "bishop wolf sign the": ("The", "marcellus", 400, 1.0, 0.05, 0, 0.02),  # on the scroll of the same pub's painted board (P114), as are the next two
+    "bishop wolf sign bishop": ("BISHOP &", "marcellus", 400, 0.95, 0.03, -0.15, 0.03),
+    "bishop wolf sign wolf": ("WOLF", "marcellus", 400, 0.95, 0.03, 0, 0.03),
+    "woodcock mumford": ("WOODCOCK & MUMFORD", "cabin", 600, 1.0, 0.13, 0.2, 0.012),  # red letters stood off the pebbledash next door (P114)
+    "t shirts t": ("t'", "kaushan-script", 400, 1.0, 0, 0, 0.01),  # brushed in white on the curved shop's board (P45), as is the next
+    "t shirts shirts": ("shirts", "kaushan-script", 400, 1.0, 0, 0, 0.01),
+    "tamarisk tamarisk": ("Tamarisk", "architects-daughter", 400, 1.0, 0.0, 0, 0.03),  # the gallery's wooden board on the same house (P45), as is the next
+    "tamarisk gallery": ("Gallery", "cabin", 500, 1.05, 0.08, 0, 0.0),
+    "island tshirt": ("ISLAND T-SHIRT", "marcellus", 400, 1.0, 0.03, 0, 0.0),  # white, on the glass of its windows (P113, P45), as is the next
+    "island tshirt company": ("COMPANY", "marcellus", 400, 1.0, 0.2, 0, 0.0),
     "ios i": ("I", "tinos", 700, 1.0, 0, 0, 0.0),  # thick grey letters stood on the slab over a shop's door, and painted on its board (P1134, P1124), as are the next two
     "ios o": ("O", "tinos", 700, 1.0, 0, 0, 0.0),
     "ios s": ("S", "tinos", 700, 1.0, 0, 0, 0.0),

@@ -453,11 +453,11 @@ export function orielRoof(m, f, { plan, eave, tip, back: [o, y], look, clay, fin
   const [x, , z] = f.at(tip[0], tip[1], 0), h = tip[2]; m.mesh.lathe({ x, z, sides: 10, rings: [[0.12, h - 0.08], [0.11, h + 0.08], [0.06, h + 0.13], [0.055, h + finial * 0.65], [0.1, h + finial * 0.72], [0.085, h + finial * 0.9], [0.01, h + finial]], ...clay });
 }
 
-// A gabled dormer under slates of its own, with a clad front and cheeks: f looks out of it. mid: its middle; half: half as wide as its front; face, back: how far out its front stands and its ridge ends; foot, eave, top: of its front; win: its window, { half, y0, y1, style }; slates: as for `slated`; board: the white boards along its edges.
-export function slatedDormer(m, f, { mid, half, face, back, foot, eave, top, win, clad, cheeks = clad, slates, board = UPVC, ridge = CREST, lip = 0.12, over = 0.1, seed = 1 }) {
+// A gabled dormer under slates of its own, with a clad front and cheeks: f looks out of it. mid: its middle; half: half as wide as its front; face, back: how far out its front stands and its ridge ends; foot, eave, top: of its front; win: its window, { half, y0, y1, style }; slates: as for `slated`; lay: or what lays something else there, tiles say: (g, { u0, u1, foot, y, top, seed }), g a frame that looks down the slope, its ridge at o = 0; board: the white boards along its edges.
+export function slatedDormer(m, f, { mid, half, face, back, foot, eave, top, win, clad, cheeks = clad, slates, lay = null, board = UPVC, ridge = CREST, lip = 0.12, over = 0.1, seed = 1 }) {
   const fall = (top - eave) / half, e = half + lip, ey = eave - lip * fall, W = { u0: mid - win.half, u1: mid + win.half, y0: win.y0, y1: win.y1, deep: 0.07, sill: false, style: 2, paint: board, ...win.more };
   m.wall(f, { u0: mid - half, u1: mid + half, o: face, y0: foot, top: [[mid - half, eave], [mid, top], [mid + half, eave]], look: clad, holes: [W] }); for (const s of [-1, 1]) m.flat(f, [[mid + s * half, face, foot], [mid + s * half, back, foot], [mid + s * half, back, eave], [mid + s * half, face, eave]], [s, 0, 0], cheeks);
-  for (const way of [-1, 1]) { const { g, s } = outward(f, mid, way), a = Math.min(s * back, s * (face + over)), b = Math.max(s * back, s * (face + over)); slated(m, g, { left: () => a, right: () => b, top: [0, top], foot: [e, ey], ...slates, seed: seed + way }); m.flat(g, [[a, 0, top - 0.04], [b, 0, top - 0.04], [b, e, ey - 0.04], [a, e, ey - 0.04]], [0, -fall, -1], board); m.flat(g, [[a, e, ey - 0.12], [b, e, ey - 0.12], [b, e, ey + 0.03], [a, e, ey + 0.03]], [0, 1, 0], board); }
+  for (const way of [-1, 1]) { const { g, s } = outward(f, mid, way), a = Math.min(s * back, s * (face + over)), b = Math.max(s * back, s * (face + over)); if (lay) lay(g, { u0: a, u1: b, foot: e, y: ey, top, seed: seed + way }); else slated(m, g, { left: () => a, right: () => b, top: [0, top], foot: [e, ey], ...slates, seed: seed + way }); m.flat(g, [[a, 0, top - 0.04], [b, 0, top - 0.04], [b, e, ey - 0.04], [a, e, ey - 0.04]], [0, -fall, -1], board); m.flat(g, [[a, e, ey - 0.12], [b, e, ey - 0.12], [b, e, ey + 0.03], [a, e, ey + 0.03]], [0, 1, 0], board); }
   bargeLine(m, f, [[mid - e, ey + 0.04], [mid, top + 0.04], [mid + e, ey + 0.04]], face + over, 0.15, board); if (m.level > 1) { crest(m, f, [mid, back, top + 0.03], [mid, face + over, top + 0.03], ridge, 0.07); m.box(f, mid - half - 0.05, mid + half + 0.05, face - 0.02, face + 0.07, win.y0 - 0.2, win.y0 - 0.1, board, { under: true }); }
 }
 
@@ -588,6 +588,18 @@ export function edgedFelt(m, f, { u0, u1, o0, o1, y, look = PALE_FELT, edge = ME
   m.flat(f, [[u0, o0, y - 0.03], [u1, o0, y - 0.03], [u1, o1, y - 0.03], [u0, o1, y - 0.03]], [0, 0, 1], look);
   const strip = [[u0 - over, u1 + over, o1 - 0.08, o1 + over], [u0 - over, u1 + over, o0 - over, o0 + 0.08], [u0 - over, u0 + 0.08, o0 + 0.08, o1 - 0.08], [u1 - 0.08, u1 + over, o0 + 0.08, o1 - 0.08]];
   if (m.level > 0.5) strip.forEach((s, i) => sides[i] && m.box(f, ...s, y - high, y, edge, { back: true, under: true }));
+}
+
+// A flat felt roof on a house of any plan that bulges outward, its edge standing out over the walls: a painted board all round, a thin dark edge on it, boards under it (the curved shop in Hugh Town, P45). plan: [x, z] places, each wall's left end first as seen from outside;
+// out: how far it stands over the walls, one number or one a wall; y0, y1: foot of the board and top of the felt; rim: how much of that is the dark edge.
+export function overhungLid(m, plan, { out, y0, y1, rim = 0.08, look = gloss(0x8a5548, 'brown'), edge = of('concrete', 0x41484c), felt = of('concrete', 0x7d8284), under = look }) {
+  const n = plan.length, far = (i) => (typeof out === 'number' ? out : out[i]), G = plan.map((p, i) => between(p, plan[(i + 1) % n]).f), lid = new Frame(0, 0, 1, 0), c = plan.reduce((s, p) => [s[0] + p[0] / n, s[1] + p[1] / n], [0, 0]);
+  const tip = plan.map((p, i) => { const a = G[(i + n - 1) % n], b = G[i], A = far((i + n - 1) % n), B = far(i), d = a.n[0] * b.n[1] - a.n[1] * b.n[0]; return Math.abs(d) < 0.02 ? [p[0] + b.n[0] * B, p[1] + b.n[1] * B] : [p[0] + (A * b.n[1] - B * a.n[1]) / d, p[1] + (B * a.n[0] - A * b.n[0]) / d]; });
+  tip.forEach((a, i) => {
+    const b = tip[(i + 1) % n], p = plan[i], q = plan[(i + 1) % n], way = [G[i].n[0], G[i].n[1], 0], up = y1 - rim;
+    m.flat(lid, [[...c, y1], [...a, y1], [...b, y1]], [0, 0, 1], felt); m.flat(lid, [[...a, y0], [...b, y0], [...b, up], [...a, up]], way, { ...look, whole: true }); m.flat(lid, [[...a, up], [...b, up], [...b, y1], [...a, y1]], way, { ...edge, whole: true }); // whole: kept from afar, thin as they are
+    if (far(i) > 0.02) m.flat(lid, [[...p, y0], [...q, y0], [...b, y0], [...a, y0]], [0, 0, -1], under);
+  });
 }
 
 // An old roof that has sunk, or whose ridge runs downhill: all that `draw` adds to the building is moved up or down by shift(u, o, y) metres, u and o being those of f.
