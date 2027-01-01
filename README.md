@@ -12,5 +12,6 @@
 | [editor](https://github.com/scilly3d/editor) | the photo map |
 | [trainer](https://github.com/scilly3d/trainer), [photo-mode](https://github.com/scilly3d/photo-mode) | not built yet |
 
-Each has the history of its own files. What is here is the code as it was on 1 January 2027, still published at <https://andymantell.github.io/exercise-machine-games/>.
+Each has the history of its own files. What is here is the code as it was on 1 January 2027.
+<https://andymantell.github.io/exercise-machine-games/> sends people on to the new addresses (`moved/`).
 The rafting game from before is on the branch `archive/white-water-rafting`.
