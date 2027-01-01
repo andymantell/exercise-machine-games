@@ -411,7 +411,7 @@ export function castWall(m, f, line, { wide = 0.3, round = 0.1, look = CEMENT_CA
 
 const CONCRETE_POST = of('concrete', 0xa39d93);
 // A fence of boarded panels let in between concrete posts, each panel level and stepping down with the ground (P1573, P1574). posts: [u, o, foot, top] places; gravel: how high the concrete board under each panel is; tones: its wood.
-export function panelFence(m, f, posts, { gravel = 0.15, tones = [0x9a9186, 0x8d8479, 0xa59c90, 0x857c72], post = CONCRETE_POST, proud = 0.08, seed = 1 } = {}) {
+export function concretePostFence(m, f, posts, { gravel = 0.15, tones = [0x9a9186, 0x8d8479, 0xa59c90, 0x857c72], post = CONCRETE_POST, proud = 0.08, seed = 1 } = {}) {
   const wood = of('boards', tones[0]), fine = m.level > 1, near = m.level > 2;
   for (let i = 1; i < posts.length; i++) {
     const p = posts[i - 1], q = posts[i], [g, l] = stretch(f, p, q), y0 = Math.min(p[2], q[2]), y1 = Math.min(p[3], q[3]) - proud, foot = y0 + (fine ? gravel : 0);

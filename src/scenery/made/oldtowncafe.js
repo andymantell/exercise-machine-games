@@ -9,7 +9,7 @@ import { Frame } from '../parts.js';
 import { casement, sillsAt } from '../kit/windows.js';
 import { bargeBoard, bargeLine, crest, eaveBox, shedDormer, tileSlope } from '../kit/roofs.js';
 import { paintedBoards, plainAfar, post } from '../kit/walls.js';
-import { castWall, cobbleTopWall, panelFence } from '../kit/yardwalls.js';
+import { castWall, cobbleTopWall, concretePostFence } from '../kit/yardwalls.js';
 import { eaveGutter, hangingBasket, hungNet, lampPost, markerPost, wordBoards } from '../kit/fittings.js';
 import { ironCover } from '../kit/ground.js';
 import { cafeTable, poleParasol, slatChair } from '../kit/furniture.js';
@@ -91,7 +91,7 @@ function bungalow(m) {
 // the boarded fence between concrete posts down the lane to the cafe, and the low grey wall before its hedge on the road (P1650, and the survey): [x, z, foot, top]
 const LAND = new Frame(0, 0, 1, 0), FENCE = [[1340.5, -221.05, 4.5, 6.2], [1342.4, -220.95, 4.5, 6.18], [1344.3, -220.9, 4.5, 6.15], [1346.2, -220.9, 4.45, 6.12], [1348, -221.2, 4.4, 6.1], [1348.75, -222.9, 4.35, 6.08], [1349.45, -224.62, 4.3, 6.05], [1350.15, -226.38, 4.25, 5.76], [1350.86, -228.15, 4.15, 5.55], [1351.56, -229.9, 4.1, 5.3], [1352.16, -231.4, 4.0, 5.26], [1352.68, -232.7, 3.9, 5.02], [1353.2, -234, 3.8, 4.8]];
 const LOW = [[1312, -219.7], [1320, -219.45], [1328, -219.35], [1336, -219.35], [1342.5, -219.5]];
-const fence = (m) => { castWall(m, LAND, LOW.map(([x, z]) => [x, z, 4.4, 4.96]), { wide: 0.28 }); panelFence(m, LAND, m.level > 1 ? FENCE : FENCE.filter((_, i) => i % 3 === 0 || i === 4 || i === 12), { seed: 4 }); grow(m, 'oldtownbungalow'); };
+const fence = (m) => { castWall(m, LAND, LOW.map(([x, z]) => [x, z, 4.4, 4.96]), { wide: 0.28 }); concretePostFence(m, LAND, m.level > 1 ? FENCE : FENCE.filter((_, i) => i % 3 === 0 || i === 4 || i === 12), { seed: 4 }); grow(m, 'oldtownbungalow'); };
 
 export const OLD_TOWN_CAFE = {
   112445603: built(raised(UP, gable, long, shop), yard),
