@@ -3,7 +3,7 @@ import { block, chance, gutter, rolltiles, ridge, PAINTS, corrugated } from '../
 import { lin, Frame } from '../parts.js';
 import { lichen, slated } from '../recipes.js';
 import { LAYER } from '../textures.js';
-import { gloss, of, edged, paint, xz, between, outward, mix } from './basics.js';
+import { gloss, of, edged, outward, paint, xz, between, mix } from './basics.js';
 
 const BLACK = gloss(0x24262a, 'black');
 const GLAZED = { ...gloss(0x9fb0b4, 'varnish') };
@@ -337,3 +337,7 @@ const RAFTER = of('boards', 0x5d5348);
 export function rafterFeet(m, f, u0, u1, [o, y], k, { wall = 0, gap = 0.4, look = RAFTER } = {}) {
   if (m.level < 2) return; for (let i = 0, n = Math.round((u1 - u0) / gap); i <= n; i++) { const u = u0 + ((u1 - u0) * i) / n, a = y - 0.06, b = a + (o - wall) * k; m.flat(f, [[u - 0.025, o, a - 0.09], [u + 0.025, o, a - 0.09], [u + 0.025, o, a], [u - 0.025, o, a]], [0, 1, 0], look); for (const s of [-1, 1]) m.flat(f, [[u + s * 0.025, wall, b - 0.11], [u + s * 0.025, o, a - 0.09], [u + s * 0.025, o, a], [u + s * 0.025, wall, b]], [s, 0, 0], look); m.flat(f, [[u - 0.025, wall, b - 0.11], [u + 0.025, wall, b - 0.11], [u + 0.025, o, a - 0.09], [u - 0.025, o, a - 0.09]], [0, 0, -1], look); }
 }
+
+// One slope of a roof whose ridge runs straight out from the front `f` at u, height y: way 1 the slope that falls to the right, -1 to the left. draw(g, a, b, [0, y], [half, y - drop]) is handed the slope's own frame g, in which u runs
+// between a and b (the roof's back at o0 and its front edge at o1, turned for g) and o down the slope's way, just as `pantiles`, `slated` and `corrugated` want them.
+export function outSlope(f, u, way, { o0, o1, y, half, drop }, draw) { const { g, s } = outward(f, u, way), a = Math.min(s * o0, s * o1), b = Math.max(s * o0, s * o1); draw(g, a, b, [0, y], [half, y - drop], s); return g; }
