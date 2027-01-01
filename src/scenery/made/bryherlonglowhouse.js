@@ -90,8 +90,9 @@ const DUSKY = [0x5d4046, 0x54393f, 0x694a4d].map((c) => of('render', c));
 function garden(m) {
   if (m.level < 0.5) return;
   PALMS.forEach(([x, z, y, h, pale], i) => { const [u, o] = at(H, x, z), a = i * 1.7, r = 0.55, heads = [0, 1, 2].map((k) => [u + r * Math.cos(a + k * 2.1), o + r * Math.sin(a + k * 2.1), y + h - k * 0.45, 1.8 - k * 0.2]); // from further off each head is a ball of leaves
+    if (m.level < 1) { palmMops(m, heads.map(([p, q, v, w]) => { const [X, , Z] = H.at(p, q, 0); return [X, Z, v, w * 1.2]; }), 5); return; }
     if (m.level > 2) forkedPalm(m, H, { at: [u, o], foot: y - 0.2, fork: y + h * 0.45, r: 0.1, kind: pale ? 'saltcrown' : 'darkcrown', heads }); else { if (m.level > 1) m.mesh.bar([x, y - 0.2, z], [x, y + h * 0.6, z], 0.1, of('concrete', 0x7a6b59), 5); palmMops(m, heads.map(([p, q, v, w]) => { const [X, , Z] = H.at(p, q, 0); return [X, Z, v, w]; }), 40); } });
-  SHRUBS.forEach(([x, z, r, h, k], i) => leafMound(m, [x, z, 5.4], r, h, { looks: ROSY[k], many: 1300, size: 0.075, loose: 1.6, crown: 1, inside: of('render', 0x3d2a30), afar: DUSKY, seed: i + 3 }));
+  SHRUBS.forEach(([x, z, r, h, k], i) => leafMound(m, [x, z, 5.4], r, h, { looks: ROSY[k], many: m.level < 1 ? 60 : 1300, size: 0.075, loose: 1.6, crown: 1, inside: of('render', 0x3d2a30), afar: DUSKY, seed: i + 3 }));
 }
 
 // --- the two grey sheds -----------------------------------------------------------------------------------------------------------------------
