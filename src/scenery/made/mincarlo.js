@@ -3,20 +3,20 @@
 // the survey's roofs, within about 2 pixels. The backs are only in the air photographs P79 and P84, small: a pale flat-roofed part behind Mincarlo and a low gabled one behind Biggal, their windows judged.
 // Not seen, so judged: both houses' far ends, the doors' colours inside the porch. Left out: the school's board fence behind, gone from the survey with the school; people, bins.
 // u runs along each front from left to right as seen from the beach, o out towards it; heights are above mean sea level.
-import { PAINTS, block, glazing, gutter, ridge, shiplap, slateEdge } from '../kit.js';
+import { block, glazing, gutter, ridge, shiplap, slateEdge } from '../kit.js';
 import { plant } from '../garden.js';
-import { LAYER } from '../textures.js';
 import { Frame, lin } from '../parts.js';
 import { granite } from '../recipes.js';
 import OWN from './own.gen.js';
+import { bargeBoard as barge, flatSlope as slope } from '../kit/roofs.js';
+import { casement as light, sillsAt as sills } from '../kit/windows.js';
+import { gloss, of } from '../kit/basics.js';
+// Moved to the kit on 2027-01-01; still to be had here for work begun before that. Take them from the kit.
+export { of, gloss } from '../kit/basics.js';
+export { casement as light, sillsAt as sills } from '../kit/windows.js';
+export { flatSlope as slope, bargeBoard as barge } from '../kit/roofs.js';
 
-export const of = (layer, hex) => ({ layer: LAYER[layer], color: lin(hex) }), gloss = (hex, as = 'white') => ({ ...PAINTS[as], color: lin(hex) });
 export const UPVC = gloss(0xf1f2f1), DARK = gloss(0x1b1c1f, 'black'), SILL = of('concrete', 0xb9b3a6), SLATE = of('slate', 0x5b5956), LEAD = of('concrete', 0x8b8c8b), VOID = of('render', 0x23221f);
-export const light = (u0, u1, y0, y1, style, more) => ({ u0, u1, y0, y1, style, make: 'casement', paint: UPVC, frame: 0.065, deep: 0.08, ajar: false, sill: false, ...more });
-export const sills = (m, f, o, list, look = SILL, h = 0.07) => { if (m.level > 0.5) for (const w of list) m.box(f, w.u0 - 0.06, w.u1 + 0.06, o - 0.06, o + 0.06, w.y0 - h, w.y0 + 0.004, look, { under: true }); };
-// A roof slope as the photographs have its corners, and the white board under a sloping or level edge of it.
-export const slope = (m, f, pts, look) => m.flat(f, pts, [0, 0, 1], { ...look, whole: true });
-export const barge = (m, f, [u, o, y], [v, p, z], out, look = UPVC, deep = 0.2) => { m.flat(f, [[u, o, y - deep], [v, p, z - deep], [v, p, z + 0.02], [u, o, y + 0.02]], out, look); if (m.level > 1) { const k = 0.16; m.flat(f, [[u, o, y - deep], [v, p, z - deep], [v - out[0] * k, p - out[1] * k, z - deep], [u - out[0] * k, o - out[1] * k, y - deep]], [0, 0, -1], look); } };
 
 const M = new Frame(628.701, -715.886, -1.45, 14.8), L = 14.52, FOOT = 7.9, FLOOR = 8.72, EAVE = 14.49, OUT = 0.22, MID = -4.7, TOP = 17.83, FALL = (TOP - EAVE) / (OUT - MID), REAR = -9.5, LOW = 15.0, BACK = (TOP - LOW) / (MID - REAR), HALF = 16.35;
 const STONES = [0x7d7365, 0x73695c, 0x877c6d, 0x6a6157, 0x918575, 0x796b5a, 0x67605a].map(lin), GRANITE = of('coursed', 0x7f776d), MORTAR = of('concrete', 0x7f7565), CORNICE = of('concrete', 0xb4aa9a), HAT = of('concrete', 0x8a8378), TERRACE = of('render', 0xf2f1ec), FLAG = of('concrete', 0xaaa294), CREAM = of('render', 0xeae2ca), PALE = of('render', 0xeceae3);

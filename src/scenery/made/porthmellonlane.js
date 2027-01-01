@@ -3,13 +3,12 @@
 // OpenStreetMap 233007281, 992580419, 232961113, 232699450, 233007287, 233007284, 992580398).
 // Not in any of them, so judged: the backs and far ends of all of them, the granite house's upper storey behind its rail and its south half, the flat's side wall, and the black shed past its corner.
 import { clippedHedge, plant } from '../garden.js';
-import { PAINTS, block, chance, corrugated, gutter, pipe, timber } from '../kit.js';
+import { block, chance, corrugated, gutter, pipe, timber } from '../kit.js';
 import { Frame, lin } from '../parts.js';
 import { granite, lichen, oldBoards, slated } from '../recipes.js';
-import { LAYER } from '../textures.js';
 import own from './own.gen.js';
+import { built as made, gloss, of } from '../kit/basics.js';
 
-const of = (layer, hex) => ({ layer: LAYER[layer], color: lin(hex) }), gloss = (hex, as = 'white', rough) => ({ ...PAINTS[as], color: lin(hex), ...(rough && { door: rough }) });
 const UPVC = gloss(0xf3f4f1), WHITE = of('render', 0xeff0ed), CREAM = of('render', 0xe9e2c6), BROWN = gloss(0x33221d, 'brown', 120), DARK = of('render', 0x26241f), CEMENT = of('concrete', 0x8f8b82), FELT = of('concrete', 0x7b7f80), STEEL = gloss(0xb9bab4, 'grey', 130);
 const pane = (u0, u1, y0, y1, split = [], vent = [], more) => ({ u0, u1, y0, y1, style: { split: split.map((s) => (s - u0) / (u1 - u0)), vent }, make: 'casement', paint: BROWN, frame: 0.08, deep: 0.1, ajar: false, sill: false, ...more }), white = (a, b, c, d, s, v, more) => pane(a, b, c, d, s, v, { paint: UPVC, frame: 0.075, ...more });
 const levels = (m) => ({ some: m.level > 0.5, fine: m.level > 1, near: m.level > 2 });
@@ -185,7 +184,6 @@ function sheds(m, black) {
   if (fine) for (const d of [0.2, 1.6, 2.55]) for (let u = 0.1; u < L; u += near ? 0.48 : 1.44) { const o = 0.15 - d / Math.hypot(1, fall); box(u - 0.018, u + 0.018, o - 0.018, o + 0.018, y(o) + 0.06, y(o) + 0.085, of('concrete', 0x77797a)); }
 }
 
-const made = (make) => (mesh, level, b, Maker) => make(new Maker(mesh, level));
 export const PORTHMELLON_LANE = {
   233007281: made(flat), 992580419: made(garage), 232961113: made(corner), 232699450: made(graniteHouse), 233007287: made(barn), 233007284: made((m) => sheds(m, false)), 992580398: made((m) => sheds(m, true)),
 };

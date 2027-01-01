@@ -3,31 +3,26 @@
 // Read from P1210 (from the air, the terraces' backs and the clubhouse's roof), P1563 (from the air, the fronts of all), P1331 (Endeavour's back). Heights are metres over mean sea.
 // Judged: the clubhouse's walls and all its windows (the photos show its roof, and a boarded gable in shadow), the terraces' ends but for one window, how deep their balconies are, the lower
 // half of the fronts where walls and plants hide them, Endeavour's south side but for the little roof there, all rooms.
-import { PAINTS } from '../kit.js';
 import { plant } from '../garden.js';
-import { Frame, lin } from '../parts.js';
-import { LAYER } from '../textures.js';
+import { Frame } from '../parts.js';
 import { F } from './flyingboat.js';
-import { boarded, frameOf } from './slipcottages.js';
+import { frameOf } from './slipcottages.js';
 import { yardBehind } from './slipground.js';
+import { built as by, gloss, of } from '../kit/basics.js';
+import { gabledWing as wing, tonedBoards as boarded } from '../kit/walls.js';
+import { lichenSlate as slates } from '../kit/roofs.js';
+import { thinRails as rails } from '../kit/metal.js';
+// Moved to the kit on 2027-01-01; still to be had here for work begun before that. Take them from the kit.
+export { gabledWing as wing } from '../kit/walls.js';
+export { thinRails as rails } from '../kit/metal.js';
 
-const of = (layer, hex) => ({ layer: LAYER[layer], color: lin(hex) }), gloss = (hex) => ({ ...PAINTS.white, color: lin(hex) });
 const BLUE = gloss(0xa6c9da), DEEP = gloss(0x2f78b8), NAVY = gloss(0x1f2b44), BLACK = gloss(0x232427), LEAD = of('render', 0x8f969c), TERRACOTTA = of('render', 0xb05f3c), DARK = of('concrete', 0x2b2420), GREYED = of('boards', 0x8f8674), OAK = of('boards', 0xb29c7c);
 const STONE = of('rubble', 0xab9674), CAP = of('slate', 0x7c7d78), BROWN = gloss(0x5a3a26), WEATHERED = 0x68594d;
-// slates with the grey-green and orange lichen the sea wind brings; the terraces' have more of it than Endeavour's
-const slates = (hex, patch, much) => { const a = lin(hex), b = lin(patch), at = ([x, , z]) => { const s = Math.max(0, Math.sin(x * 1.7 + z * 0.8) * Math.sin(z * 2.2 - x * 0.5) - 0.3) * much; return a.map((v, i) => v + (b[i] - v) * s); }; return { layer: LAYER.slate, color: a, stain: at }; };
 const OLD = slates(0x54585a, 0x7a7448, 0.55), CLEAN = slates(0x666a6e, 0x77715c, 0.4);
 const casement = (u0, u1, y0, y1, more) => ({ u0, u1, y0, y1, style: { split: [0.5], grid: [1, 2] }, make: 'casement', paint: BLUE, deep: 0.1, sill: false, ajar: false, ...more }), single = (u0, u1, y0, y1, more) => casement(u0, u1, y0, y1, { style: { split: [], grid: [1, 2] }, ...more });
 const french = (u0, u1, y0, y1, leaves = 2, more) => ({ u0, u1, y0, y1, style: 'door', leaf: 'glazed', leaves, paint: BLUE, frame: BLUE, sill: false, deep: 0.1, step: false, ...more });
 export const turn = (h, more) => ({ ...h, u0: -h.u1, u1: -h.u0, ...more }); // a hole read from left to right in front, on a face seen from behind
 
-// A wing with a gable, running back from a roof it dies into: `a` its ridge along the front, half its width, [ridge, eave], from d0 (where the ridge meets the other roof) to d1.
-export function wing(m, f, { a, w, R, E, d0, d1, from, walls: [gable, side], holes = [], left = [], right = [], cover = OLD, foot = 4.7, trim = 0.1, spout = BLACK, tiles = TERRACOTTA }) {
-  const S = f.across(a, 0, 1), L = f.across(a - w[0], 0, -1), Q = f.across(a + w[1], 0, 1), B = f.back(0, -d1), k = (R - E) / Math.max(...w), y = (s) => R - k * s;
-  m.wall(B, { u0: -a - w[1], u1: -a + w[0], y0: foot, top: [[-a - w[1], y(w[1])], [-a, R], [-a + w[0], y(w[0])]], look: gable, holes: holes.map((h) => turn(h)) });
-  m.wall(L, { u0: -d1, u1: -from, y0: foot, top: [[-d1, y(w[0])], [-from, y(w[0])]], look: side, holes: left.map((h) => turn(h)) }); m.wall(Q, { u0: from, u1: d1, y0: foot, top: [[from, y(w[1])], [d1, y(w[1])]], look: side, holes: right });
-  m.roof(S, { u0: d0, u1: d1 + 0.07, ridge: R, front: [w[1], y(w[1])], back: [-w[0], y(w[0])], cover, eaves: trim, tiles, spout });
-}
 // A roof of one slope between s0 and s1 falling from [d0, y0] to [d1, y1] as one goes back, with its boards under and round it.
 function lean(m, f, s0, s1, [d0, y0], [d1, y1], cover, board = BLUE) {
   const fall = (y0 - y1) / (d1 - d0), q = (s, t, h) => [s, -(d0 + (d1 - d0) * t), y0 + (y1 - y0) * t + h], S = { ...cover, stain: undefined, color: cover.stain ? cover.stain(f.at(s0, -d0, 0)) : cover.color };
@@ -36,7 +31,6 @@ function lean(m, f, s0, s1, [d0, y0], [d1, y1], cover, board = BLUE) {
 }
 const post = (m, f, s, d, y0, y1, look = BLUE) => m.box(f, s - 0.055, s + 0.055, -d - 0.055, -d + 0.055, y0, y1, look, { back: true });
 function vents(m, f, list, { mid, R, k }) { for (const [s, d] of list) { const y = R - k * Math.abs(d - mid), g = Math.sign(d - mid) * k; for (const [h, r, look] of [[0.08, 0.13, DARK], [0.1, 0.1, DARK]]) m.flat(f, [[s - r, -(d - r), y + g * r + h], [s + r, -(d - r), y + g * r + h], [s + r, -(d + r), y - g * r + h], [s - r, -(d + r), y - g * r + h]], [0, -g, 1], look); } }
-export function rails(m, f, line, y0, y1, look, gap = 0.12) { for (let i = 1; i < line.length; i++) { const [a, b] = [line[i - 1], line[i]], n = Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / (m.level > 2 ? gap : gap * 2.4)), P = (t, y) => f.at(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, y); m.mesh.bar(P(0, y1), P(1, y1), 0.025, look, 5); m.mesh.bar(P(0, y0), P(1, y0), 0.016, look, 4); for (let k = 0; k <= n; k++) m.mesh.bar(P(k / n, y0), P(k / n, y1), 0.008, look, m.level > 2 ? 5 : 3); } }
 
 // The two terraces. s runs along the front from its north corner, d back from it. Each is drawn as two houses, the join at `mid`.
 const YELLOW = of('render', 0xd9b679), SHADED = of('render', 0xcdab7c), CREAM = of('render', 0xdccaa4), BUTTER = of('render', 0xdcb980), PINK = of('render', 0xcdb8a2), LICHEN = of('render', 0xa8965a);
@@ -138,5 +132,4 @@ function clubhouse(m) {
   vents(m, f.across(0, 0, 1), [[9.2, 0.95], [4.2, 0.95]].map(([d, v]) => [d, v]), { mid: 0, R, k }); m.pipe(N, -14.2, 0, 5.3, 9.2, BLACK);
 }
 
-const by = (make) => (mesh, level, b, Maker) => make(new Maker(mesh, level));
 export const SLIP_TERRACE = { 494113254: by((m) => { terrace(m, B, 0); yardBehind(m, B, 'slipcream', [[-36.2, -24.6], [-22.8, -28.2], [-24.5, -33.2], [-28.4, -34.9], [-31.2, -34.0], [-36.4, -30.4], [-39.9, -29.4], [-42.8, -26.2], [-41.4, -24.4]], [[0, 13.2, 0, 8], [3.3, 10.1, 8, 14.6]]); }), 494113256: by((m) => terrace(m, B, 1)), 494113258: by((m) => terrace(m, A, 0)), 494113260: by((m) => { terrace(m, A, 1); yardBehind(m, A, 'slipyellow', [[-22.8, -28.2], [-12.4, -31.8], [-13.4, -36.0], [-17.8, -42.4], [-20.8, -42.0], [-27.2, -39.6], [-28.4, -34.9], [-24.5, -33.2]], [[0, 13.6, 0, 8.5], [3.4, 7.0, 8.5, 15.4], [10.3, 13.8, 8.5, 15.3]]); }), 232633139: by(endeavour), 232632902: by(clubhouse) };

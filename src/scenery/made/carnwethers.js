@@ -3,13 +3,18 @@
 // the survey, so its roof is those two photographs' alone. Not seen, so judged: every wall turned to the south and east, and the shed's north and west sides. Left out: a low lean-to behind the south
 // range that the survey has and the photographs, which are newer, don't; people, washing.
 // u runs along the garden front from its east end (left, seen from the lawn), o out to the lawn, so the front door is at the far right end; heights are above mean sea level.
-import { corrugated, glazing, gutter, rolltiles } from '../kit.js';
+import { corrugated, glazing, gutter } from '../kit.js';
 import { clippedHedge, plant } from '../garden.js';
 import { Frame, lin } from '../parts.js';
 import { granite, lichen, slated } from '../recipes.js';
 import OWN from './own.gen.js';
-import { lettering } from './lettering.js';
-import { LEAD, UPVC, barge, gloss, light, of, sills, slope } from './mincarlo.js';
+import { LEAD, UPVC } from './mincarlo.js';
+import { bargeBoard as barge, flatSlope as slope, tileSlope as tiles } from '../kit/roofs.js';
+import { casement as light, sillsAt as sills } from '../kit/windows.js';
+import { gloss, of } from '../kit/basics.js';
+import { lettering } from '../kit/lettering.js';
+// Moved to the kit on 2027-01-01; still to be had here for work begun before that. Take them from the kit.
+export { tileSlope as tiles } from '../kit/roofs.js';
 
 const start = (Maker, mesh, level) => { const m = new Maker(mesh, level); return { m, some: m.level > 0.5, fine: m.level > 1, near: m.level > 2, box: (f, a, c, p, q, y, z, look, more) => m.box(f, a, c, p, q, y, z, look, { under: true, ...more }) }; };
 const F = new Frame(2451.32, -1842.49, -0.9268, 0.3756), B = F.back(0, 0), W = F.across(0, 0, 1), E = F.across(0, 0, -1); // W looks along +u and has its o: its u is -o. E looks along -u, its u is o
@@ -21,12 +26,6 @@ const KINDS = {
   dark: { far: 0x3f3c39, tones: [0x45413d, 0x413e3a, 0x494540], wide: 0.3, gauge: 0.34 },
   warm: { far: 0x675f53, tones: [0x686054, 0x625a4f, 0x6e6558, 0x706450], wide: 0.36, gauge: 0.38 },
 };
-// One slope of them. left, right: where its sides are, a share t of the way down from its top to its foot.
-export function tiles(m, f, { left, right, top: [o0, y0], foot: [o1, y1], kind = 'brown', seed = 1 }) {
-  const K = KINDS[kind] ?? kind, long = Math.hypot(o1 - o0, y1 - y0), far = lin(K.far), at = (t) => [o0 + (o1 - o0) * t, y0 + (y1 - y0) * t], out = [0, ((y0 - y1) / long) * Math.sign(o1 - o0), Math.abs(o1 - o0) / long];
-  if (m.level > 2) { const n = Math.max(1, Math.round(long / K.gauge)), u0 = Math.min(left(0), left(1)), u1 = Math.max(right(0), right(1)), t = (j) => 1 - (j + 0.5) / n; rolltiles(m, f, { u0, u1, mid: o0, ridge: y0, o: o1, y: y1, wide: K.wide, rolls: K.rolls ?? 1, courses: n, high: 0.03, tones: K.tones.map(lin), far: of('slate', K.far), from: (j) => left(t(j)), to: (j) => right(t(j)), seed, vary: 0.45 }); return; }
-  const n = m.level > 1 ? Math.max(2, Math.round(long / 0.7)) : 1; for (let i = 0; i < n; i++) { const a = i / n, b = (i + 1) / n, tone = n > 1 ? 0.95 + 0.1 * ((i * 7 + seed) % 3) / 2 : 1, p = [[left(a), ...at(a)], [right(a), ...at(a)], [right(b), ...at(b)], [left(b), ...at(b)]].filter((q, k, l) => !k || Math.abs(q[0] - l[k - 1][0]) + Math.abs(q[1] - l[k - 1][1]) > 1e-3); if (p.length > 2) m.flat(f, p, out, { ...of('slate', K.far), color: far.map((v) => v * tone), whole: true }); }
-}
 const to = (a, b) => (t) => a + (b - a) * t, flatTop = (m, f, [a, c, p, q], y, look) => m.flat(f, [[a, p, y], [c, p, y], [c, q, y], [a, q, y]], [0, 0, 1], look);
 const line = (m, a, b, r, look) => m.mesh.bar(F.at(...a), F.at(...b), r, look, m.level > 2 ? 8 : 4);
 // A garden table `long` by `wide`, its chairs round it: [along, across, which way each looks as a turn].

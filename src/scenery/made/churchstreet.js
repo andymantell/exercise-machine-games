@@ -5,16 +5,15 @@
 // P1398 shows ..916's end by the hotel. Judged: 921's bays, door and front garden (behind shrubs in every photograph, made as Warleggan's mirror), all walls at the back and their windows under the dormers, the back wings' openings (outline from the
 // map, heights from the survey), 922's ground floor, 916's garden, rooms.
 // u runs along the front from the party wall of 922 and 921, left to right as seen from the street; o out from the granite's face; heights are above mean sea level.
-import { PAINTS, ashlar, block, carriageLamp, castRail, chance, gutter, pipe, ridge, segment, slateEdge } from '../kit.js';
+import { ashlar, block, carriageLamp, castRail, chance, gutter, pipe, ridge, segment, slateEdge } from '../kit.js';
 import { plant } from '../garden.js';
 import { Frame, lin } from '../parts.js';
 import { GRANITE } from '../recipes.js';
-import { LAYER } from '../textures.js';
-import { lettering } from './lettering.js';
 import OWN from './own.gen.js';
+import { gloss, of } from '../kit/basics.js';
+import { lettering } from '../kit/lettering.js';
 
 const F = new Frame(580.869, -538.372, -0.977, 0.213), B = F.back(0, 0); // B looks out at the back: its u and o are F's turned about
-const of = (layer, hex) => ({ layer: LAYER[layer], color: lin(hex) }), gloss = (hex, as = 'white') => ({ ...PAINTS[as], color: lin(hex) });
 const WHITE = gloss(0xeeeeec), CREAM = gloss(0xc9c0ad), NAVY = gloss(0x1c2238, 'navy'), IRON = gloss(0x1b1c20, 'black'), LILAC = gloss(0xb4b1bd), BRASS = gloss(0xb08d45), PIPE = gloss(0x75695c, 'grey');
 const STONE = { tones: [0x8d8277, 0x867b71, 0x94877a, 0x80776e, 0x928270, 0x8a8078, 0x9a8c7c, 0x7a7169, 0x95826e].map(lin), look: of('coursed', 0x8f8375), mortar: of('concrete', 0xb9ad9c), high: [0.16, 0.28], long: [0.18, 0.6], rag: 0.014, joint: 0.009, vary: 0.15, swell: 0.013, split: 0.32 };
 const DRESSED = [0x8f8377, 0x867b70, 0x998b7b, 0x8d7e6e].map((c) => of('concrete', c)), RUST = of('concrete', 0x9c8262), SILL = of('concrete', 0x8b7d6d), KERB = [0x7f766a, 0x756c61, 0x887d6e, 0x7a6f61].map((c) => of('concrete', c)), STEP = of('concrete', 0x77726a);

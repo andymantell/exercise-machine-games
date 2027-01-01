@@ -3,11 +3,11 @@
 // Judged: each plant's own place, how the bank goes on past the edges of the photographs, the lawn's west side. Left out: bin bags, a wheelie bin, a hose, overhead wires, the dark lid of something behind the plants at the west end (P250).
 import { boulderWall } from '../drywall.js';
 import { plant } from '../garden.js';
-import { PAINTS, block, chance } from '../kit.js';
+import { block, chance } from '../kit.js';
 import { lin } from '../parts.js';
 import { LAYER } from '../textures.js';
+import { gloss, of } from '../kit/basics.js';
 
-const of = (layer, hex) => ({ layer: LAYER[layer], color: lin(hex) }), gloss = (hex, as = 'white', rough) => ({ ...PAINTS[as], color: lin(hex), ...(rough && { door: rough }) });
 const GREY = [0x8d877b, 0xa09786, 0x79746a, 0x9c8b7a, 0x858074, 0xaaa294, 0x6f6b60].map((h) => of('concrete', h)), TAN = [0xb0a48e, 0xa69a84, 0xbab09c, 0x958b78, 0xa8957c, 0x8c8474].map(lin), WOOD = of('boards', 0x9a948a), SOIL = of('concrete', 0x5a4c3a), RUST = gloss(0x6a3a28, 'brown', 200);
 const at = (f, kind, u, o, y, size, turn = 0, up = 0) => { const [x, , z] = f.at(u, o, 0); return [kind, x, z, y, size, turn, up]; };
 const lathe = (m, f, u, o, rings, look, sides = m.level > 2 ? 20 : 9) => { const [x, , z] = f.at(u, o, 0); m.mesh.lathe({ x, z, sides, rings, ...look }); };

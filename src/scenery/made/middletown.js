@@ -5,10 +5,9 @@
 // the bracken, the wall across inside. u runs from the north end to the south, o out to the west, towards the camera; heights are above mean sea level.
 import { plant } from '../garden.js';
 import { PAINTS, ashlar, block, chance, corrugated, gutter, pipe, ridge, rolltiles, timber } from '../kit.js';
-import { LAYER } from '../textures.js';
 import { COVERS, Frame, lin } from '../parts.js';
+import { of } from '../kit/basics.js';
 
-const of = (layer, hex) => ({ layer: LAYER[layer], color: lin(hex) });
 const DARK = of('concrete', 0x1c1a18), BLACK = PAINTS.black;
 
 // Rank grass and weeds along the foot of a wall: [from, to, how many, how high].

@@ -3,14 +3,14 @@
 // laser survey, within 2 pixels. The near house is as P1404 has it (buff roughcast, white windows), no longer yellow with brown ones; its door was last seen in 2008, brown. The others are as in 2008.
 // Not seen, so judged: everything behind (the heights and depths are the survey's and the map's, the windows made up), the far gable, the rooms. Left out: the car; a wire across the sky.
 // u runs along the front from Claremont's corner, less and less down the street; o out from it; heights are above mean sea level. Claremont's own frame, turned a degree.
-import { PAINTS, block, chance, gutter, pipe, ridge, slateEdge, tub } from '../kit.js';
-import { LAYER } from '../textures.js';
+import { block, chance, gutter, pipe, ridge, slateEdge, tub } from '../kit.js';
 import { Frame, lin } from '../parts.js';
 import { granite, lichen, slated } from '../recipes.js';
 import { plant } from '../garden.js';
 import own from './own.gen.js';
+import { gloss, of } from '../kit/basics.js';
 
-const F = new Frame(503.3, -452.9, 0.0191, 0.9998), of = (layer, hex) => ({ layer: LAYER[layer], color: lin(hex) }), gloss = (hex, as = 'white') => ({ ...PAINTS[as], color: lin(hex) });
+const F = new Frame(503.3, -452.9, 0.0191, 0.9998);
 const WHITE = gloss(0xeceeed), BROWN = gloss(0x3a211b, 'brown'), RED = gloss(0x4f281c, 'brown'), TAR = of('render', 0x1d1d1f), SLATE = of('slate', 0x5b5955), HUNG = of('slate', 0x3d4043), FELT = of('concrete', 0x7b7d7c), BACKWALL = of('render', 0xdcd7c8), LEAD = of('render', 0x8c9196), STONE = of('concrete', 0xa99a84), GREY = of('render', 0x7d7a73), CLAYRED = of('render', 0xa5533a), STEP = of('concrete', 0x8f887b), DARK = gloss(0x24272a, 'black'), SOIL = of('render', 0x3a3128);
 const EAVE = 9.9, EDGE = 0.13, MID = -3.9, RIDGE = 12.5, BACK = -7, REAR = 10.35, UP = (RIDGE - EAVE) / (EDGE - MID), DOWN = (RIDGE - REAR) / (MID - BACK), HEAD = 9.8;
 const street = (u) => { const S = [[-24, 4.45], [-17, 4.55], [-11, 4.7], [-5.5, 4.85], [0, 5.2]]; for (let i = 1; i < S.length; i++) if (u <= S[i][0] || i === S.length - 1) { const [a, p] = S[i - 1], [b, q] = S[i]; return p + ((q - p) * (u - a)) / (b - a); } };

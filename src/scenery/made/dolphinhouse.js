@@ -5,16 +5,16 @@
 // the pen by the yard inside, the garden's edges under the branches.
 // u runs along the front from its left corner as seen from the lawn, o out to the lawn; heights are above mean sea level.
 import { plant } from '../garden.js';
-import { PAINTS, ashlar, block, brickStack, chance, cobble, gutter, hippedDormer, pipe, ridge, tub } from '../kit.js';
+import { ashlar, block, brickStack, chance, cobble, gutter, hippedDormer, pipe, ridge, tub } from '../kit.js';
 import { LAYER } from '../textures.js';
 import { Frame, lin } from '../parts.js';
-import { lettering } from './lettering.js';
+import { gloss, hexes as tones, of } from '../kit/basics.js';
+import { lettering } from '../kit/lettering.js';
 
 export const F = new Frame(-900.861, -5350.928, -0.734878, -0.678199);
-const of = (layer, hex) => ({ layer: LAYER[layer], color: lin(hex) }), gloss = (hex, as = 'white', rough) => ({ ...PAINTS[as], color: lin(hex), ...(rough && { door: rough }) });
 const W = 11.79, D = -8.51, HEAD = 23.31, TOP = 26.15, MID = -4.2, R0 = 3.85, R1 = 8.05, FLOOR = 17.95, X = -7.89, XF = -0.63, XB = -5.81, XM = -3.2, XE = 20.23, XT = 21.95;
 const WHITE = gloss(0xf2f1ed), LIME = of('render', 0xe9e6de), BLACK = gloss(0x1b1c1e, 'black'), CLAY = of('concrete', 0x925744), PALE = of('concrete', 0xc9b6a2), SLATE = of('slate', 0x4b535e), OLDSLATE = of('slate', 0x6b6a66), OAK = of('boards', 0xb08f74), STONE = of('concrete', 0x9c9184), SILL = of('slate', 0x5f7488), DARK = of('concrete', 0x15130f), LEAD = of('concrete', 0x7f858c);
-const tones = (list) => list.map(lin), GRANITE = { tones: tones([0x8b8174, 0x988d7e, 0x7d756b, 0xa39786, 0x8f8677, 0x867a6b, 0x9a8c78]), look: of('rubble', 0x968b7c), mortar: of('rubble', 0x8a8074), high: [0.27, 0.4], long: [0.35, 0.95], joint: 0.008, rag: 0.018, vary: 0.34 };
+const GRANITE = { tones: tones([0x8b8174, 0x988d7e, 0x7d756b, 0xa39786, 0x8f8677, 0x867a6b, 0x9a8c78]), look: of('rubble', 0x968b7c), mortar: of('rubble', 0x8a8074), high: [0.27, 0.4], long: [0.35, 0.95], joint: 0.008, rag: 0.018, vary: 0.34 };
 const RUBBLE = { tones: tones([0xb09a80, 0xa28d75, 0xbba68c, 0x9a8874, 0xae9270, 0xc2ae96, 0x8f8478, 0xb59f86]), look: of('rubble', 0xb39f86), mortar: of('rubble', 0xc4b49c), high: [0.14, 0.32], long: [0.18, 0.56], joint: 0.014, rag: 0.05, vary: 0.3, swell: 0.02, split: 0.3 };
 const ROUGH = { tones: tones([0x8d8272, 0x9d907e, 0x7b7165, 0xa89a86]), look: of('rubble', 0x93887a), mortar: of('rubble', 0x6f675c), high: [0.3, 0.46], long: [0.35, 0.8], joint: 0.012, rag: 0.07, vary: 0.34, swell: 0.045 }; // the porch's blocks
 const FALL = (TOP - HEAD) / -MID, FL = (TOP - HEAD) / R0, FR = (TOP - HEAD) / (W - R1), roof = (o) => HEAD - o * FALL;

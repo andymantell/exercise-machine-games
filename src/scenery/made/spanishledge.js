@@ -4,12 +4,11 @@
 // The house on the left (OpenStreetMap 992434212) is the wider, of bigger stones over a foot of dark cement; the one on the right (992434208) is of smaller ones. Its ground stands a little lower.
 // Not seen, so judged: the backs, the far end, the rooms, how thick the front wall is behind the doors. The cheeks of the dormers are dark slate as in P1361; in P1372 and P401 they are white.
 // u runs along the front from left to right as seen from the street, o out from it; heights are above mean sea level.
-import { PAINTS, archDoor, archHoles, ashlar, block, brickStack, hippedDormer, slateEdge } from '../kit.js';
-import { LAYER } from '../textures.js';
+import { archDoor, archHoles, ashlar, block, brickStack, hippedDormer, slateEdge } from '../kit.js';
 import { Frame, lin } from '../parts.js';
+import { gloss, of } from '../kit/basics.js';
 
 const F = new Frame(319.5, -520.9, -0.88377, -0.46791);
-const of = (layer, hex) => ({ layer: LAYER[layer], color: lin(hex) }), gloss = (hex, as = 'white') => ({ ...PAINTS[as], color: lin(hex) });
 const PAINT = gloss(0xf4f5f3), BOARD = gloss(0xeceeec), PLUM = gloss(0x4b2a2c, 'black'), CREAM = of('render', 0xe9e2ca), REVEAL = of('render', 0xe4e2d8), TAR = of('render', 0x4d4c45), END = of('render', 0xc4bca9), BACK = of('render', 0xd8d2c2), STEP = of('concrete', 0x77736a), SILL = of('slate', 0x3d3e3c), BLACK = gloss(0x1b1c1e, 'black'), GREY = gloss(0x8d9296, 'grey');
 const BIG = [0x817d77, 0x88847e, 0x797670, 0x8e8a83, 0x7e7a74, 0x827d75, 0x797773, 0x807973].map(lin), SMALL = [0x817d75, 0x87837a, 0x77736c, 0x7d786d, 0x8e8a81, 0x74716a, 0x7e766e].map(lin), WALL = of('squared', 0x858179), MORTAR = of('concrete', 0x73706a);
 const SLATE = of('slate', 0x53565a), HUNG = of('slate', 0x3f454c), FLAT = of('concrete', 0x8b8f90), BRICKS = [0x7b574c, 0x8a6356, 0x6d4d44, 0x815b4f, 0x7b6059].map((c) => of('concrete', c)), JOINT = of('concrete', 0x9a8f80), POT = of('concrete', 0x6a3f3a), LEAD = gloss(0x9aa0a4, 'grey');

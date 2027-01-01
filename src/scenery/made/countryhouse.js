@@ -6,9 +6,11 @@
 import { gutter, segment } from '../kit.js';
 import { clippedHedge, plant } from '../garden.js';
 import { Frame, lin } from '../parts.js';
-import { tiles } from './carnwethers.js';
 import OWN from './own.gen.js';
-import { LEAD, UPVC, barge, gloss, light, of } from './mincarlo.js';
+import { LEAD, UPVC } from './mincarlo.js';
+import { bargeBoard as barge, tileSlope as tiles } from '../kit/roofs.js';
+import { casement as light } from '../kit/windows.js';
+import { gloss, of } from '../kit/basics.js';
 
 const W = new Frame(1582.59, -1816.06, 0.9086, 0.4177), E = new Frame(1607.43, -1802.77, 0.8341, 0.5516), FOOT = 43.9, GROUND = 44.5, FLOOR = 44.62;
 const CREAM = of('render', 0xf2e8c2), TILE = { far: 0x443935, tones: [0x443935, 0x403632, 0x493d38], wide: 0.3, gauge: 0.33, rolls: 2 }, MINT = gloss(0xb0d8cc), RIDGE = of('concrete', 0x4f443f), STONE = [0x7d766a, 0x766f64, 0x857e72, 0x706a60, 0x807768].map((h) => of('concrete', h)), GRANITE = of('concrete', 0x7b7468), IRON = gloss(0x1e1f20, 'black'), WICKER = of('boards', 0x2e2723), FENCE = [0x94704a, 0x9f7b53, 0x8a6742, 0x997650].map((h) => of('boards', h)), OAK = of('boards', 0x9b8a72);

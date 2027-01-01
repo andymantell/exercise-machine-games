@@ -6,8 +6,9 @@ import { plant } from '../garden.js';
 import { PAINTS, block, boulder, brickStack, carriageLamp, chance, gutter, packed, pipe, ridge, rolltiles, timber, tub } from '../kit.js';
 import { LAYER } from '../textures.js';
 import { COVERS, Frame, Maker, lin } from '../parts.js';
+import { of } from '../kit/basics.js';
 
-const of = (layer, hex) => ({ layer: LAYER[layer], color: lin(hex) }), F = new Frame(1594.8, -6161.8, 16, -0.1);
+const F = new Frame(1594.8, -6161.8, 16, -0.1);
 const SAND = lin(0x967f5a), PALE = lin(0xb4b0a5), POINT = of('concrete', 0x7b6b52);
 const GABLE = { tones: [0x979081, 0xaaa395, 0x898174, 0xa3967c, 0x7f7668, 0xb5ae9d].map(lin), look: of('rubble', 0xb3a58e), mortar: POINT, size: [0.44, 0.25], big: 0.13, grain: 0.04, vary: 0.34, joint: 0.015, swell: 0.042, round: 0.38, stain: { color: SAND, much: 0.3 }, lichen: { color: PALE, much: 0.12 } };
 const NORTH = { ...GABLE, tones: [0x7b7672, 0x86817c, 0x6f6a66, 0x8b8274, 0x7f7975, 0x928b80].map(lin), look: of('rubble', 0x9d9281), mortar: of('concrete', 0x988a72), size: [0.46, 0.33], big: 0.1, joint: 0.02, round: 0.45, stain: { color: lin(0x957a52), much: 0.3 }, lichen: { color: lin(0xb9b8b0), much: 0.06 } };

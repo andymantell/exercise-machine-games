@@ -2,15 +2,15 @@
 // Read from P1446 (the front over the lawn, solved with the laser survey), P1447 (the glasshouse), P54, P337 and P367 (roofs, the south-east gable and the back from the air).
 // House and sheds stand in F: u along the front from its west corner, o out from the front wall. S is the row of sheds, seen from the yard; G the glasshouse, seen from its door. Heights are metres over mean sea.
 // The porch in the yard looks out from the corner where the survey has a low roof; its place there, the front door and the feet of the ground floor windows (the shrubs hide them), the lean-to at the north-west, the backs' small windows, the sheds' far sides, the fence, all rooms: judged.
-import { PAINTS, block, chance, corrugated, glazing, pipe, shiplap, tub } from '../kit.js';
-import { Frame, Maker, lin } from '../parts.js';
+import { block, chance, corrugated, glazing, pipe, shiplap, tub } from '../kit.js';
+import { Frame, lin } from '../parts.js';
 import { LAYER } from '../textures.js';
 import { plant } from '../garden.js';
 import { boulderWall } from '../drywall.js';
 import own from './own.gen.js';
 import { granite, oldBoards } from '../recipes.js';
+import { built as make, gloss, of, sheet as plain } from '../kit/basics.js';
 
-const of = (layer, hex) => ({ layer: LAYER[layer], color: lin(hex) }), gloss = (hex, like = 'white') => ({ ...PAINTS[like], color: lin(hex) });
 const F = new Frame(2907.311, -5512.86, 0.7191, 0.6949), S = new Frame(2932.9, -5523.3, -16.5, 17.7), G = new Frame(2926.4, -5521.8, 2.2, -4);
 const BLUE = gloss(0x3f86bd), WHITE = gloss(0xf0efe9), LEAD = of('render', 0xa3a6a6), BLACK = gloss(0x222325, 'black'), LIME = of('render', 0xe6e6e0), CAST = of('concrete', 0x6d6358), SILL = of('concrete', 0x85796c), SLATE = { layer: LAYER.slate, color: lin(0x4d4b57) }, OLDSLATE = { layer: LAYER.slate, color: lin(0x5f6064) }, RIDGE = of('concrete', 0x4f4c50);
 const STONE = { tones: [0x74675c, 0x695d53, 0x82746a, 0x5f554c, 0x7a6b5b, 0x8a7d70].map(lin), look: of('squared', 0x786b60), mortar: of('concrete', 0x4f463d), high: [0.2, 0.29], long: [0.26, 0.7], joint: 0.013, rag: 0.022, vary: 0.24, swell: 0.02, split: 0.2 };
@@ -23,7 +23,7 @@ function side(m, f, u, way, line, make, holes = [], foot = FOOT) {
   const g = f.across(u, 0, way), s = -way, top = line.map(([o, y]) => [s * o, y]).sort((p, q) => p[0] - q[0]);
   make(g, { u0: top[0][0], u1: top.at(-1)[0], y0: foot, top, holes: holes.map((h) => ({ ...h, u0: Math.min(s * h.u0, s * h.u1), u1: Math.max(s * h.u0, s * h.u1) })) });
 }
-const plain = (m, look) => (g, w) => m.wall(g, { ...w, look }), stone = (m, seed) => (g, w) => granite(m, g, w, 'coursed', { ...RUBBLE, seed });
+const stone = (m, seed) => (g, w) => granite(m, g, w, 'coursed', { ...RUBBLE, seed });
 const box = (m, f, ...q) => (m.level > 2 ? block(m, f, ...q, { c: 0.008, back: true }) : m.box(f, ...q, { under: true, back: true }));
 
 function house(m) {
@@ -188,5 +188,4 @@ function garden(m) {
   const rows = own.gardens.polreath; if (m.level > 1) plant(m.mesh, rows, m.level); else for (const [kind, x, z, y, size, , up = 0] of rows) if (size > 2.15 && ['bush', 'leafy', 'laurel', 'olearia'].includes(kind)) lump(m, [x, y + up, z], size * 0.58, size * 0.74, kind === 'leafy' ? 0x4f6e34 : 0x3c5029);
   palm(m);
 }
-const make = (...parts) => (mesh, level, b, M = Maker) => { const m = new M(mesh, level); for (const p of parts) p(m); };
 export const POLREATH = { 233563872: make(house, leans, sheds, wing, garden, bank), 233563879: make(glasshouse, terrace) };
