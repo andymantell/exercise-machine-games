@@ -1,9 +1,11 @@
 // What lies and stands on a working quay or in a farmyard: pallets, lobster pots, tanks.
 import LETTERS from '../made/letters.gen.js';
-import { block, chance, timber } from '../kit.js';
+import { chance, timber, block } from '../kit.js';
 import { gigLines, stations } from '../../boats/gigs/lines.js';
 import { gloss, of, turnedAt, tint } from './basics.js';
+import { stem } from './planting.js';
 import { Frame } from '../parts.js';
+import { tyre } from './furniture.js';
 
 const WOOD = [0xa58a62, 0x947a56, 0xb39a72], BLUE = [0x24508c, 0x1f4680, 0x2c5a98];
 // Pallets stacked `high` deep, their long side along u: u, o the middle of the stack, y its foot. paints: hex colours, one picked for each
@@ -237,4 +239,46 @@ export function flatTrailer(m, f, y, { wide = 2.3, long = 3.4, r = 0.43, load = 
 export function tarpaulin(m, f, u, o, y, [l, w, h], seed = 1, look = of('render', 0xe3e2dc)) {
   if (m.level < 1) return; const n = m.level > 2 ? 28 : 10, R = [[1.04, 0], [0.98, 0.45], [0.9, 0.82], [0.55, 0.97]], P = (i, [k, t]) => { const a = (i / n) * 6.2832, c = Math.cos(a), s = Math.sin(a), q = 1 / Math.max(Math.abs(c), Math.abs(s)) ** 0.75, e = 1 + (i % 2 ? 0.05 : -0.05) * (1 - t) + 0.07 * (chance(seed + i * 1.7 + t * 9) - 0.5); return [u + (c * q * k * e * l) / 2, o + (s * q * k * e * w) / 2, y + h * t * (0.88 + 0.24 * chance(seed + Math.round(i / 3) * 2.3))]; };
   for (let j = 0; j < R.length; j++) for (let i = 0; i < n; i++) { const a = P(i % n, R[j]), b = P((i + 1) % n, R[j]), up = R[j + 1], c = up ? P((i + 1) % n, up) : [u, o, y + h], d = up ? P(i % n, up) : c, t = ((i + 0.5) / n) * 6.2832, out = [Math.cos(t) * (j < 2 ? 1 : 0.3), Math.sin(t) * (j < 2 ? 1 : 0.3), j < 2 ? 0.25 : 1], s = tint(look, seed + i + j * 31, 0.14); if (up) { m.flat(f, [a, b, c], out, s); m.flat(f, [a, c, d], out, s); } else m.flat(f, [a, b, c], [0, 0, 1], s); }
+}
+
+const TRUCK_RED = gloss(0xb02a24, 'red'), TRUCK_DARK = gloss(0x1f2022, 'black'), TRUCK_GLASS = gloss(0x3b4a55, 'grey', 40), TRUCK_GREY = gloss(0x5d6062, 'grey'), TRUCK_BLUE = gloss(0x2746b8, 'blue', 60), TRUCK_LAMP = gloss(0xe8e6dc);
+// A short-nosed red fire engine on big wheels (Tresco heliport, P181), its nose to +o at u, o on ground at y: a square cab with a wide windscreen, a stubby bonnet with a black grille, blue lamps on the roof, lockers and a ladder behind. long: nose to tail.
+export function fireTruck(m, f, u, o, y, { turn = 0, long = 5.1, wide = 1.95 } = {}) {
+  if (m.level < 0.5) return; const g = turnedAt(f, u, o, turn), W = wide / 2, B = (a, b, c, d, e, h, l = TRUCK_RED) => m.box(g, a, b, c, d, y + e, y + h, l, { under: true, back: true });
+  B(-W + 0.1, W - 0.1, -long + 0.2, -0.1, 0.62, 0.9, TRUCK_DARK); B(-W, W, -2.15, -0.75, 0.95, 1.55); B(-W + 0.03, W - 0.03, -2.15, -0.8, 1.55, 2.3, m.level >= 1 ? TRUCK_GLASS : TRUCK_RED); B(-W, W, -2.15, -0.72, 2.25, 2.42); B(-W + 0.06, W - 0.06, -0.76, 0, 0.9, 1.5); B(-W, W, -long, -2.25, 0.95, 2.3); if (m.level >= 1) B(-0.62, 0.62, -0.02, 0.02, 1.02, 1.42, TRUCK_DARK);
+  if (m.level > 1) {
+    for (const a of [-W, W - 0.09]) { B(a, a + 0.09, -0.86, -0.77, 1.55, 2.27); B(a, a + 0.09, -2.15, -2.0, 1.55, 2.27); } B(-W, W, -0.02, 0.16, 0.62, 0.84, TRUCK_DARK); for (const s of [-1, 1]) { const x = s * 0.8; m.mesh.bar(g.at(x, 0, y + 1.2), g.at(x, 0.05, y + 1.2), 0.09, TRUCK_LAMP, 10); m.mesh.bar(g.at(s * 0.72, -1.4, y + 2.42), g.at(s * 0.72, -1.4, y + 2.6), 0.1, TRUCK_BLUE, 9); B(x - 0.11 + s * 0.02, x + 0.11 + s * 0.02, -1.15, 0.05, 0.84, 1.02, TRUCK_DARK); B(s * (W + 0.14) - 0.06, s * (W + 0.14) + 0.06, -0.86, -0.8, 1.7, 2.05, TRUCK_DARK); for (const q of [-4.4, -3.55, -2.7]) B(s * W - 0.012, s * W + 0.012, q - 0.37, q + 0.37, 1.05, 2.15, TRUCK_GREY); }
+    for (const a of [-0.3, 0.3]) B(a - 0.03, a + 0.03, -long + 0.1, -1.6, 2.5, 2.56, TRUCK_GREY); for (let i = 0; i < 9; i++) B(-0.3, 0.3, -long + 0.35 + i * 0.35, -long + 0.38 + i * 0.35, 2.51, 2.55, TRUCK_GREY); m.flat(g, [[-0.42, 0.165, y + 0.66], [0.1, 0.165, y + 0.66], [0.1, 0.165, y + 0.78], [-0.42, 0.165, y + 0.78]], [0, 1, 0], TRUCK_LAMP);
+  }
+  if (m.level < 1) for (const q of [-0.72, -3.75]) B(-W, W, q - 0.45, q + 0.45, 0, 0.95, TRUCK_DARK); else for (const s of [-1, 1]) for (const q of [-0.72, -3.75]) tyre(m, turnedAt(g, s * (W - 0.17), q, Math.PI / 2), 0, 0, y, 0.52, 0.34);
+}
+
+const WAGON_GREEN = of('render', 0x1f7a66), WAGON_STRIPE = of('render', 0xbfd0cc), WAGON_FRAME = of('boards', 0x6d675e), WAGON_PANE = gloss(0x6f7c80, 'grey', 50);
+// A long open trailer with benches for passengers under a green canvas with clear panes in its sides, as meets the helicopter (Tresco, P181): along u from a to b, its middle at o, ground at y.
+export function passengerWagon(m, f, a, b, o, y, { wide = 2.1 } = {}) {
+  if (m.level < 0.5) return; const W = wide / 2, B = (p, q, c, d, e, h, l) => m.box(f, p, q, o + c, o + d, y + e, y + h, l, { under: true, back: true }), fine = m.level > 1, n = fine ? 3 : 1;
+  B(a, b, -W, W, 0.68, 0.84, WAGON_FRAME); B(a - 0.03, b + 0.03, -W - 0.02, W + 0.02, 2.58, 2.66, WAGON_STRIPE); B(a, b, -W + 0.02, W - 0.02, 2.5, 2.6, WAGON_GREEN);
+  for (const s of [-1, 1]) { const q = s * W, v = [Math.min(q, q - s * 0.03), Math.max(q, q - s * 0.03)]; B(a, b, ...v, 1.25, 1.75, WAGON_GREEN); B(a, b, ...v, 2.28, 2.58, WAGON_GREEN); if (!fine) { B(a, b, ...v, 1.75, 2.28, WAGON_PANE); continue; } for (let i = 0; i <= n; i++) { const c = a + 0.12 + ((b - a - 0.24) * i) / n; B(c - 0.1, c + 0.1, ...v, 1.75, 2.28, WAGON_GREEN); } for (let u = a + 0.3; u < b; u += 0.62) B(u - 0.03, u + 0.03, ...v, 0.84, 1.25, WAGON_FRAME); }
+  B(b - 0.04, b, -W, W, 1.25, 2.58, WAGON_GREEN); if (fine) { B(a + 0.1, b - 0.1, -W + 0.1, -W + 0.5, 1.15, 1.22, WAGON_FRAME); B(a + 0.1, b - 0.1, W - 0.5, W - 0.1, 1.15, 1.22, WAGON_FRAME); m.mesh.bar(f.at(a, o, y + 0.72), f.at(a - 1.1, o, y + 0.55), 0.05, WAGON_FRAME, 6); }
+  if (m.level < 1) B(a + (b - a) * 0.4, a + (b - a) * 0.72, -W + 0.03, W - 0.03, 0, 0.7, TRUCK_DARK); else for (const s of [-1, 1]) for (const u of [a + (b - a) * 0.46, a + (b - a) * 0.66]) tyre(m, f, u, o + s * (W - 0.15), y, 0.36, 0.24);
+}
+
+// A red farm tractor with a grey cab and big back wheels (half hidden in P181): its nose to +o at u, o on ground at y.
+export function cabTractor(m, f, u, o, y, { turn = 0, paint = TRUCK_RED } = {}) {
+  if (m.level < 0.5) return; const g = turnedAt(f, u, o, turn), B = (a, b, c, d, e, h, l = paint) => m.box(g, a, b, c, d, y + e, y + h, l, { under: true, back: true }); if (m.level < 1) { B(-0.85, 0.85, -3.3, -1.5, 0, 1.55); B(-0.35, 0.35, -1.6, 0, 0.3, 1.35); B(-0.65, 0.65, -3.05, -1.5, 1.5, 2.48, TRUCK_GREY); return; }
+  B(-0.3, 0.3, -1.6, 0, 0.75, 1.35); B(-0.22, 0.22, -3.2, -0.2, 0.55, 0.8, TRUCK_DARK); B(-0.62, 0.62, -3.0, -1.6, 0.9, 1.35); B(-0.7, 0.7, -3.05, -1.5, 2.35, 2.48, TRUCK_GREY); for (const a of [-0.62, 0.55]) for (const c of [-2.98, -1.66]) B(a, a + 0.07, c, c + 0.07, 1.35, 2.36, TRUCK_GREY); for (const s of [-1, 1]) { B(s * 0.85 - 0.22, s * 0.85 + 0.22, -3.2, -1.95, 1.5, 1.58); B(s * 0.85 - 0.22, s * 0.85 + 0.22, -1.97, -1.9, 1.05, 1.56); tyre(m, turnedAt(g, s * 0.85, -2.6, Math.PI / 2), 0, 0, y, 0.74, 0.42, TRUCK_RED, 14); tyre(m, turnedAt(g, s * 0.68, -0.4, Math.PI / 2), 0, 0, y, 0.42, 0.26, TRUCK_RED, 10); } m.mesh.bar(g.at(0.2, -0.7, y + 1.3), g.at(0.2, -0.7, y + 2.1), 0.035, TRUCK_DARK, 6);
+}
+
+const HYPALON = [0xdcd9cd, 0xcfccc0].map((h) => of('render', h)), INK_BAND = of('render', 0x1d2733), LAUNCH_TREAD = of('render', 0x1f1e1d), ALUMINIUM = gloss(0xb4b8ba, 'grey', 120);
+// A small inflatable boat lying upside down ashore, its two launching wheels up in the air at the stern (P1679). u, o: its middle; y: the ground; turn: which way its bow points, round from +u; beam: over its tubes; rise: how much higher its bow lies; bands: where dark strips go round its tubes, 0 the stern and 1 the bow.
+export function upturnedInflatable(m, f, u, o, y, { long = 3.2, beam = 1.45, turn = 0, rise = 0.08, bands = [0.13, 0.78], wheels = true } = {}) {
+  if (m.level < 1) return; const g = turnedAt(f, u, o, turn), near = m.level > 2, r = beam * 0.135, h = long / 2, w = beam / 2 - r, n = near ? 14 : 6, lift = (x) => y + r + rise * ((x + h) / long);
+  const side = [[-h - 0.28, w, 0.04], [-h - 0.1, w, r * 0.75], [-h, w, r], ...[0, 0.3, 0.56, 0.72, 0.84, 0.93, 0.98, 1].map((t, i) => [-h + 0.02 + (long - 0.02) * t, w * [1, 1, 0.97, 0.88, 0.72, 0.48, 0.24, 0][i], r])];
+  for (const s of [1, -1]) { const at = side.map(([x, p, R], i) => [...g.at(x, s * p, lift(x) + 0.012 * i), R]); stem(m, at, HYPALON[0], { sides: n });
+    if (near) for (const q of bands) { const x = -h + long * q, i = side.findIndex((v) => v[0] > x), k = (x - side[i - 1][0]) / (side[i][0] - side[i - 1][0]), A = at[i - 1], B = at[i], l = Math.hypot(...[0, 1, 2].map((v) => B[v] - A[v])), P = (e) => [...[0, 1, 2].map((v) => A[v] + (B[v] - A[v]) * (k + e / l)), r + 0.007]; stem(m, [P(0), P(0.13)], INK_BAND, { sides: n }); } }
+  // the hull between the tubes, a shallow V uppermost, and the transom
+  const keel = (x) => lift(x) + r * 0.75 + 0.06, E = h * 0.68; for (const s of [1, -1]) { m.flat(g, [[-h, 0, keel(-h)], [E, 0, keel(E)], [E, s * w * 0.72, lift(E) + r * 0.5], [-h, s * w, lift(-h) + r * 0.5]], [0, s * 0.3, 1], HYPALON[0]); m.flat(g, [[E, 0, keel(E)], [h - 0.1, 0, lift(h) + r * 0.6], [E, s * w * 0.72, lift(E) + r * 0.5]], [0.2, s * 0.3, 1], HYPALON[1]); }
+  m.flat(g, [[-h, -w, y + 0.08], [-h, w, y + 0.08], [-h, w, lift(-h) + r * 0.5], [-h, 0, keel(-h)], [-h, -w, lift(-h) + r * 0.5]], [-1, 0, 0], ALUMINIUM); if (near) m.mesh.bar(g.at(-h, 0, keel(-h) + 0.01), g.at(E, 0, keel(E) + 0.01), 0.022, INK_BAND, 6);
+  if (!wheels || m.level < 2) return; for (const s of [1, -1]) { const q = s * w * 0.62, top = keel(-h) + 0.16; m.mesh.bar(g.at(-h - 0.02, q, keel(-h) - 0.1), g.at(-h - 0.08, q, top), 0.02, ALUMINIUM, near ? 7 : 4); const G = turnedAt(g, -h - 0.08, q + s * 0.07, 0), k = near ? 20 : 9, R = 0.16, at = (i, z, d) => { const t = (i / k) * 6.2832; return [z * Math.cos(t), d, top + z * Math.sin(t)]; };
+    for (let i = 0; i < k; i++) { const t = ((i + 0.5) / k) * 6.2832; m.flat(G, [at(i, R, -0.045), at(i + 1, R, -0.045), at(i + 1, R, 0.045), at(i, R, 0.045)], [Math.cos(t), 0, Math.sin(t)], LAUNCH_TREAD); for (const e of [1, -1]) { m.flat(G, [at(i, R, e * 0.045), at(i + 1, R, e * 0.045), at(i + 1, R * 0.6, e * 0.05), at(i, R * 0.6, e * 0.05)], [0, e, 0], LAUNCH_TREAD); m.flat(G, [at(i, R * 0.6, e * 0.035), at(i + 1, R * 0.6, e * 0.035), [0, e * 0.05, top]], [0, e, 0], HYPALON[0]); } } }
 }

@@ -28,8 +28,8 @@ export function whiteTable(m, f, u, o, y, w = 0.36) { const W = of('render', 0xd
 // A cream parasol, open.
 export function openParasol(m, f, u, o, y, r = 1.2) { const [x, , z] = f.at(u, o, 0), n = m.level > 2 ? 8 : 6, C = of('render', 0xe2d9c4), rim = Array.from({ length: n }, (_, i) => { const t = (i / n) * 6.2832; return [x + Math.cos(t) * r, y + 1.85, z + Math.sin(t) * r]; }), tip = [x, y + 2.32, z]; for (let i = 0; i < n; i++) { const a = rim[i], b = rim[(i + 1) % n]; m.mesh.poly([a, tip, b], C); m.mesh.poly([a, b, tip], { ...C, color: C.color.map((v) => v * 0.8) }); const d = (p) => [p[0], p[1] - 0.14, p[2]]; m.mesh.poly([a, b, d(b), d(a)], C); m.mesh.poly([a, d(a), d(b), b], C); } m.mesh.bar([x, y, z], [x, y + 2.4, z], 0.025, timber(f, 0x8a6f52, 'y'), 6); }
 
-// A lounger: a woven bed on four feet with a pale mattress, its back raised at the end away from `turn`.
-export function lounger(m, f, u, o, y, turn) { const [x, , z] = f.at(u, o, 0), c = Math.cos(turn), s = Math.sin(turn), g = new Frame(x, z, f.t[0] * c - f.n[0] * s, f.t[1] * c - f.n[1] * s), W = of('boards', 0x8a7556), P = of('render', 0xe3e0d8); m.box(g, -0.36, 0.36, -1.0, 1.0, y + 0.1, y + 0.32, W, { back: true, under: true }); m.box(g, -0.33, 0.33, -0.35, 0.98, y + 0.32, y + 0.4, P, { back: true });
+// A lounger: a woven bed on four feet with a pale mattress, its back raised at the end away from `turn`. weave, pad: other colours; skirt: how far down the weave comes, 0.1 off the ground if not said; thick: of the mattress.
+export function lounger(m, f, u, o, y, turn, { weave = 0x8a7556, pad = 0xe3e0d8, skirt = 0.1, thick = 0.08 } = {}) { const [x, , z] = f.at(u, o, 0), c = Math.cos(turn), s = Math.sin(turn), g = new Frame(x, z, f.t[0] * c - f.n[0] * s, f.t[1] * c - f.n[1] * s), W = of('boards', weave), P = of('render', pad); m.box(g, -0.36, 0.36, -1.0, 1.0, y + skirt, y + 0.32, W, { back: true, under: true }); m.box(g, -0.33, 0.33, -0.35, 0.98, y + 0.32, y + 0.32 + thick, P, { back: true });
   m.flat(g, [[-0.33, -0.35, y + 0.4], [0.33, -0.35, y + 0.4], [0.33, -0.95, y + 0.92], [-0.33, -0.95, y + 0.92]], [0, 0.7, 0.7], P); m.flat(g, [[-0.33, -0.35, y + 0.32], [0.33, -0.35, y + 0.32], [0.33, -1.0, y + 0.88], [-0.33, -1.0, y + 0.88]], [0, -0.7, -0.7], W); for (const k of [-1, 1]) m.flat(g, [[k * 0.33, -0.35, y + 0.32], [k * 0.33, -0.35, y + 0.4], [k * 0.33, -0.95, y + 0.92], [k * 0.33, -1.0, y + 0.88]], [k, 0, 0], P); }
 
 const ENAMEL = gloss(0x24262a, 'black');
@@ -823,4 +823,12 @@ export function placeSetting(m, f, u, o, y, turn = 0) {
   if (m.level < 3) return; const g = turnedAt(f, u, o, turn), [x, , z] = g.at(0, 0, 0), ring = (rings) => m.mesh.lathe({ x, z, sides: 20, rings, ...CHINA }), STEEL = gloss(0xb9bcbe, 'grey', 60);
   ring([[0.075, y + 0.002], [0.09, y + 0.008], [0.135, y + 0.02], [0.136, y + 0.025], [0.09, y + 0.014], [0.001, y + 0.012]]); ring([[0.035, y + 0.014], [0.04, y + 0.022], [0.068, y + 0.05], [0.078, y + 0.068], [0.074, y + 0.068], [0.06, y + 0.045], [0.001, y + 0.024]]);
   for (const s of [-1, 1]) m.box(g, s * 0.17 - 0.007, s * 0.17 + 0.007, -0.09, 0.1, y, y + 0.006, STEEL, { back: true });
+}
+
+const PALE_BENCH = of('render', 0xe2dfd6);
+// A low seat cast in pale stone on a curve, without a back (Blockhouse Cottages, P1224): an arc round [u, o] of radius r from one turn to another (radians, from +u towards +o), `wide` from edge to edge, on a block at each end and one in the middle.
+export function archSeat(m, f, u, o, y, { r = 3.2, from = -0.35, to = 0.35, wide = 0.45, high = 0.45, look = PALE_BENCH } = {}) {
+  const n = m.level > 2 ? 10 : 4, P = (t, q, h) => [u + Math.cos(t) * q, o + Math.sin(t) * q, y + h], a = r - wide / 2, b = r + wide / 2, T = (i) => from + ((to - from) * i) / n, slab = (s, t, lo, hi, p, q) => { const c = (s + t) / 2, N = [Math.cos(c), Math.sin(c)]; m.flat(f, [P(s, p, hi), P(t, p, hi), P(t, q, hi), P(s, q, hi)], [0, 0, 1], look); m.flat(f, [P(s, q, lo), P(t, q, lo), P(t, q, hi), P(s, q, hi)], [...N, 0], look); m.flat(f, [P(s, p, lo), P(t, p, lo), P(t, p, hi), P(s, p, hi)], [-N[0], -N[1], 0], look); };
+  for (let i = 0; i < n; i++) slab(T(i), T(i + 1), high - 0.11, high, a, b); for (const t of [from, to]) { const s = t === from ? 1 : -1; m.flat(f, [P(t, a, high - 0.11), P(t, b, high - 0.11), P(t, b, high), P(t, a, high)], [Math.sin(t) * s, -Math.cos(t) * s, 0], look); } if (m.level < 1) return;
+  const d = 0.16 / r; for (const t of [from + d * 1.2, (from + to) / 2, to - d * 1.2]) { slab(t - d, t + d, 0, high - 0.1, a + 0.05, b - 0.05); for (const s of [-1, 1]) { const e = t + s * d; m.flat(f, [P(e, a + 0.05, 0), P(e, b - 0.05, 0), P(e, b - 0.05, high - 0.1), P(e, a + 0.05, high - 0.1)], [-Math.sin(e) * s, Math.cos(e) * s, 0], look); } }
 }

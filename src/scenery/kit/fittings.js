@@ -701,3 +701,9 @@ export function cagedLamp(m, f, u, y, { o = 0, r = 0.13, look = gloss(0x3a3f43, 
   const bar = (p, q) => m.mesh.bar(f.at(...p), f.at(...q), 0.007, look, 5); for (const [q, d] of [[r * 0.82, 0.075], [r * 0.46, 0.112]]) for (let i = 0; i < n; i++) bar(P(q, T[i], d), P(q, T[i + 1], d));
   for (const t of [Math.PI / 4, (3 * Math.PI) / 4]) for (const s of [0, Math.PI]) { bar(P(r * 0.9, t + s, 0.05), P(r * 0.8, t + s, 0.085)); bar(P(r * 0.8, t + s, 0.085), P(r * 0.4, t + s, 0.115)); bar(P(r * 0.4, t + s, 0.115), P(0, t, 0.12)); }
 }
+
+// A sign of capitals one above another on an upright board (the museum's, P1568): the board from u0 to u1, y0 to y1, its face at o; strip: the paler band the letters stand on, [u0, u1, y0, y1]; names: each letter's name in `lettering`, from the top; high: of a letter.
+export function letterColumn(m, f, { u0, u1, y0, y1, o = 0, thick = 0.05, board = gloss(0x3c1d1f), strip, pale = gloss(0xdddcd3), names, high, look = gloss(0x1b1b1d, 'black') }) {
+  if (m.level < 1) return; m.box(f, u0, u1, o - thick, o, y0, y1, board, { under: true }); const [a, b, p, q] = strip ?? [u0, u1, y0, y1]; if (strip) m.box(f, a, b, o, o + 0.012, p, q, pale, { under: true });
+  const step = (q - p) / names.length; names.forEach((n, i) => lettering(m, f, n, { mid: (a + b) / 2, o: o + 0.014, y: q - step * (i + 0.5) - high / 2, high, look }));
+}
