@@ -23,7 +23,7 @@ const IRON = gloss(0x1f2022, 'black'), RUST = of('concrete', 0x6a4a35), LEADEN =
 const soft = (a, y) => 0.5 + 0.25 * Math.sin(a * 5.1 + y * 1.3) + 0.25 * Math.sin(a * 11.7 - y * 2.1 + 1.7), warm = (a) => Math.max(0, Math.min(1, 0.55 + 1.1 * Math.cos(a - 145 * RAD)));
 const weather = (a, y) => { const w = warm(a), s = soft(a, y), tan = w * (0.35 + 0.65 * s), low = y < 50.9 ? 0.86 : 1, edge = y > 52.9 && y < 53.3 ? 0.88 : 1, k = low * edge * (0.84 + 0.24 * soft(a * 2.3, y * 1.9)); return [k * (0.74 + 0.07 * tan), k * (0.77 - 0.03 * tan), k * (0.84 - 0.29 * tan)]; };
 const joints = (a, y) => { const w = warm(a), k = 1 - 0.45 * w; return [0.9 * k, 0.9 * k * (1 - 0.03 * w), 0.92 * k * (1 - 0.1 * w)]; };
-const STONE = { tones: [0x918c84, 0x8b867e, 0x979289, 0x86827a, 0x948c81, 0x8e8b86, 0x9a948b].map(lin), look: of('squared', 0xa09b92), mortar: of('concrete', 0xb3ac9f), high: [0.32, 0.36], long: [0.38, 0.8], joint: 0.008, rag: 0.014, swell: 0.012, vary: 0.17, seed: 4 };
+const STONE = { tones: [0x918c84, 0x8b867e, 0x979289, 0x86827a, 0x948c81, 0x8e8b86, 0x9a948b].map(lin), look: of('ashlar', 0xaaa69d), mortar: of('concrete', 0xb3ac9f), high: [0.32, 0.36], long: [0.38, 0.8], joint: 0.008, rag: 0.014, swell: 0.012, vary: 0.17, seed: 4 };
 const FRAME = gloss(0x4b322b), PALE = gloss(0xa39a94), SIDES = [[125, FRAME], [217.8, PALE], [307, FRAME], [37, FRAME]], ROWS = [[51.043, 52.828], [53.826, 55.572], [56.447, 58.197], [59.392, 60.807]];
 const SILL = of('concrete', 0x787368), SLAB = of('render', 0xc9cac4);
 const windows = (from, to) => SIDES.flatMap(([d, paint], i) => ROWS.slice(from, to).map(([y0, y1], k) => (i === 3 && !from && !k ? { a: d * RAD, half: 0.5, y0: 49.98, y1: 52.05, head: 0.32, deep: 0.18, sill: of('concrete', 0x9a9284), style: 'door', leaf: 'boards', paint: FRAME } : { ...boxSash(0, 1, y0, y1, 2, { paint, frame: 0.075, style: { split: [], grid: [2, 4], curtains: false } }), a: d * RAD, half: 0.493, head: 0.31, deep: 0.13, sill: i === 0 && !from && !k ? SLAB : SILL })));
@@ -112,16 +112,18 @@ function bungalow(m, k) {
 }
 
 // ---- Their garden on the road: an old wall with a gate pier under the clipped hedge (P39), then a bank of wild roses and shrubs (P412), and the palms between house and tower
-const BANK = [[1223.2, -2092.6], [1227.2, -2086.9], [1231.6, -2080.4], [1235.2, -2074.6], [1237.4, -2070.9]], CELL = 0.6, NX = 32, NZ = 44, AT = [1221.4, -2095.4];
-const bank = Array.from({ length: NZ }, (_, j) => Array.from({ length: NX }, (_, i) => {
+const BANK = [[1223.2, -2092.6], [1227.2, -2086.9], [1231.6, -2080.4], [1235.2, -2074.6], [1237.4, -2070.9]], AT = [1221.4, -2095.4];
+const CELL = 0.6, HEIGHTS = Array.from({ length: 44 }, (_, j) => Array.from({ length: 32 }, (_, i) => {
   const x = AT[0] + i * CELL, z = AT[1] + j * CELL; let d = 9, side = 0; for (let k = 1; k < BANK.length; k++) { const [a, b] = [BANK[k - 1], BANK[k]], l = Math.hypot(b[0] - a[0], b[1] - a[1]), t = [(b[0] - a[0]) / l, (b[1] - a[1]) / l], p = Math.max(0, Math.min(l, (x - a[0]) * t[0] + (z - a[1]) * t[1])), q = [x - a[0] - t[0] * p, z - a[1] - t[1] * p], e = Math.hypot(...q); if (e < d) { d = e; side = -q[0] * t[1] + q[1] * t[0]; } }
-  const w = side > 0 ? 0.35 : 3.1; return d > w ? 0 : Math.round(100 * (side > 0 ? 0.95 - d : 1.0 + 1.2 * Math.sin(Math.min(1, d / 1.5) * 1.57) - 0.25 * (d / 3.1)));
+  const w = side > 0 ? 0.35 : 3.1; const lump = 0.3 * Math.sin(x * 2.1 + z * 0.9) * Math.sin(z * 2.6 - x * 0.7) + 0.22 * Math.sin(x * 4.3 - z * 1.3 + 1) * Math.sin(z * 3.9 + 2); // one shrub beside another, not a lawn
+  return d > w ? 0 : Math.round(100 * Math.max(0.25, lump * Math.min(1, d + 0.5) + (side > 0 ? 0.95 - d : 1.0 + 1.2 * Math.sin(Math.min(1, d / 1.5) * 1.57) - 0.25 * (d / 3.1))));
 }));
-const LUSH = [0x4f7a2e, 0x5c8a34, 0x416a28, 0x6c9840, 0x54802f, 0x365a24, 0x7aa24a].map((h) => of('render', h));
+const LUSH = [0x3a5c24, 0x456a29, 0x2f4f1f, 0x517534, 0x3f6226, 0x28441c, 0x5f7f3c].map((h) => of('render', h));
 const EYE = [1227.04, 50.76, -2081.48], BLOOMS = [[0.8176, -0.0217, 0.5754], [0.8038, -0.0199, 0.5946], [0.747, 0.0142, 0.6646], [0.7875, -0.15, 0.5978], [0.7122, -0.1654, 0.6822], [0.7386, -0.1426, 0.6589], [0.5391, -0.1002, 0.8362], [0.5601, -0.0681, 0.8256], [0.6334, -0.1073, 0.7663], [0.755, 0.0645, 0.6525], [0.83, 0.042, 0.556], [0.72, -0.06, 0.69], [0.8, -0.11, 0.59], [0.66, -0.13, 0.74], ...Array.from({ length: 26 }, (_, i) => { const a = 0.42 + 0.9 * chance(i * 3.1 + 5), y = -0.2 + 0.24 * chance(i * 5.3 + 2); return [Math.cos(a), y, Math.sin(a)]; })];
 function roadside(m) {
-  const fine = m.level > 1, over = thicket(m, { at: AT, cell: CELL, base: 49.1, heights: bank, foot: 49.15, leaves: 1050, bush: LUSH, wild: (x) => (x < 1228 ? 0.1 : -0.15) }); roseHeads(m, over, EYE, BLOOMS, { petal: gloss(0xc2246f), heart: gloss(0xd9a53c), size: 0.05 });
-  leafMound(m, [1236.6, -2072.9, 49.3], 1.25, 2.5, { looks: [0x7c8a68, 0x6c7b5a, 0x8b9776, 0x5c6b4c].map((h) => of('render', h)), seed: 7 }); // a grey-green shrub, soft against the dark ones
+  const fine = m.level > 1;
+  const over = thicket(m, { at: AT, cell: CELL, base: 49.1, heights: HEIGHTS, foot: 49.15, leaves: 1500, bush: LUSH, wild: (x) => (x < 1228 ? 0.1 : -0.15) }); roseHeads(m, over, EYE, BLOOMS, { petal: gloss(0xc2246f), heart: gloss(0xd9a53c), size: 0.05 });
+  leafMound(m, [1236.6, -2072.9, 49.3], 1.25, 2.5, { looks: [0x55634a, 0x485640, 0x66745a, 0x3b4834].map((h) => of('render', h)), seed: 7, thick: 2.6 }); // a grey-green shrub, soft against the dark ones
   grow(m, 'telegraph'); if (m.level < 1) return; boulderWall(m, MAP, [[1221.0, -2108.2, 48.95, 49.75], [1223.2, -2103.6, 49.05, 49.85], [1226.3, -2097.4, 49.15, 49.95]], { looks: [0x8d877c, 0x9a9488, 0x7e786d, 0xa59f93].map((c) => of('concrete', c)), wide: 0.5, size: 0.42, seed: 5, round: false });
   const f = new Frame(1227.0, -2096.3, B.t[0], B.t[1]), G = of('concrete', 0x8f8a7e); m.box(f, -0.25, 0.25, -0.25, 0.25, 48.8, 50.35, G, { back: true }); m.box(f, -0.37, 0.37, -0.37, 0.37, 50.35, 50.46, of('concrete', 0x9c978b), { back: true, under: true }); if (fine) for (const [t, n] of [[f, 1]]) { const [x, , z] = t.at(0, 0, 0); m.mesh.lathe({ x, z, sides: 4 * n, rings: [[0.5, 50.45], [0.3, 50.56], [0.02, 50.6]], ...of('concrete', 0x9c978b) }); }
 }

@@ -228,7 +228,7 @@ const plainTower = (m, { x, z, r, foot, top, shrink = 0.15, windows = [], merlon
 };
 
 function telegraphTower(m) { // 1803, from far off; near to it stands made/telegraph.js, of the same sizes, solved from six photographs
-  const x = 1255.76, z = -2062.78, stone = paint(0x9b9385, LAYER.squared), sides = [2.18, 3.8, 5.36, 0.65];
+  const x = 1255.76, z = -2062.78, stone = paint(0x8f8a80, LAYER.ashlar), sides = [2.18, 3.8, 5.36, 0.65];
   lathe(m, x, z, [[[3.32, 49.2]], [[3.24, 53.2], stone], [[3.19, 61.17], stone], [[3.3, 61.2], stone], [[3.3, 61.38], stone], [[3.19, 61.41], stone], [[3.19, 62.25], stone], [[3.25, 62.27], stone], [[3.25, 62.38], stone], [[0, 62.38], stone]], 20);
   for (const t of sides) for (const [y, h] of [[51.04, 1.78], [53.83, 1.74], [56.45, 1.75], [59.39, 1.41]]) pane(m, x, z, 3.2, t, y, 0.98, h, paint(0x5e3f35));
   m.lathe({ x: x + 0.25, z: z - 0.55, sides: 6, rings: [[2, 62.3], [2, 64.02]], ...paint(0x3b3f42) }); m.lathe({ x: x + 0.25, z: z - 0.55, sides: 6, rings: [[2.15, 64], [2.15, 64.12], [0, 64.27]], ...paint(0x2c2d2e) });

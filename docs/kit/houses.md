@@ -74,6 +74,7 @@ Look here for the nearest thing to what your photograph shows, and open only tha
 - Carntop, `carntop.js` and `carntopgarden.js` (P1482): a cream bungalow with a big gable, a slated half-round bay, boarded dormers. Its garden is the nearest thing to a flowering bank by a road: sprigs of succulent leaves over a dark body (`bank`), a mat of small pink daisies, magenta Cape daisies on stalks, single agapanthus heads (`head`), tall lilies (`lily`), dark aeoniums, a clipped round shrub on bare stems (`mop`).
 - Northwethel, `northwethel.js` (P1485): a wide roof of dark flat concrete tiles in courses (`courses`), roof windows, boarded steps that turn behind a grey wooden rail, a drive of herringbone bricks that follows a slope.
 - Jasmine Cottage, `jasmine.js` (P1476): a granite barn opened up between two piers: red hung tiles, scalloped lead (`scallops`), a shallow bow of five lights, a sliding door open on a furnished room, an eight-sided teak table and folding chairs, a stick-back chair (`furniture`), a cut palm stump, a leafy bank as high as the eaves.
+- `telegraph.js`: Telegraph Tower, a round stone tower that leans in, in five storeys with a glazed lookout on its roof, the long brown-tiled bungalow range beside it, its flat-roofed garages and the block garage down the road, off P39, P409 to P412, P553 and P1059. A round wall of laid stone with windows let in is `roundWall` in the kit, and `onRound` puts things on it; a bank of wild roses along a road is `thicket` over a grid of heights (`HEIGHTS`), made lumpy so that it is not a lawn.
 
 ## Tresco
 
