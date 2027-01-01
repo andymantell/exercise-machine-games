@@ -72,6 +72,7 @@ import { ABBEY_GLASSHOUSES } from './abbeyglasshouses.js';
 import { ISLAND_OFFICE } from './islandoffice.js';
 import { FLYING_BOAT_BARNS } from './flyingboatbarns.js';
 import { FLYING_BOAT_LANE } from './flyingboatlane.js';
+import { TRESCO_FARM_SHEDS } from './trescofarmsheds.js';
 import { PENTLE_HOUSE } from './pentlehouse.js';
 import { BLOCKHOUSE_COTTAGES } from './blockhousecottages.js';
 import { ABOVE_CHURCH } from './abovechurch.js';
@@ -143,6 +144,8 @@ import { BRYHER_COMMUNITY } from './bryhercommunity.js';
 import { BRYHER_HILLSIDE } from './bryherhillside.js';
 import { BRYHER_LANE } from './bryherlane.js';
 import { BRYHER_DORMER_HOUSE } from './bryherdormerhouse.js';
+import { BRYHER_HOTEL_TRACK_SHEDS } from './bryherhoteltracksheds.js';
+import { BRYHER_LONG_LOW_HOUSE } from './bryherlonglowhouse.js';
 import { BRYHER_NORTH_LANE } from './bryhernorthlane.js';
 import { GREAT_PORTH_FARM } from './greatporthfarm.js';
 import { GREAT_PORTH_SHORE } from './greatporthshore.js';
@@ -290,6 +293,7 @@ import { PORTHCRESSA_CORNER } from './porthcressacorner.js';
 import { HUGH_STREET_BACKS } from './hughstreetbacks.js';
 import { BLUE_FRONTED_SHOP } from './bluefrontedshop.js';
 import { CHAPEL_ROW } from './chapelrow.js';
+import { LONG_WHITE_TERRACE } from './longwhiteterrace.js';
 import { OLD_WESLEYAN_CHAPEL } from './oldwesleyanchapel.js';
 import { HALANGY_POINT } from './halangypoint.js';
 import { SPANISH_LEDGE } from './spanishledge.js';
@@ -559,6 +563,7 @@ export const MADE = {
   ...PORTHCRESSA_CORNER,
   ...HUGH_STREET_BACKS,
   ...BLUE_FRONTED_SHOP, ...CHAPEL_ROW, ...OLD_WESLEYAN_CHAPEL,
+  ...LONG_WHITE_TERRACE,
   ...HALANGY_POINT,
   ...LOWER_STRAND,
   ...STRAND_CHURCH,
@@ -683,6 +688,8 @@ export const MADE = {
   ...BRYHER_HILLSIDE,
   ...BRYHER_LANE,
   ...BRYHER_DORMER_HOUSE,
+  ...BRYHER_HOTEL_TRACK_SHEDS,
+  ...BRYHER_LONG_LOW_HOUSE,
   ...BRYHER_NORTH_LANE,
   ...GREAT_PORTH_FARM,
   ...GREAT_PORTH_SHORE,
@@ -807,6 +814,7 @@ export const MADE = {
   ...ISLAND_OFFICE,
   ...FLYING_BOAT_BARNS,
   ...FLYING_BOAT_LANE,
+  ...TRESCO_FARM_SHEDS,
   ...VALHALLA,
   ...ABBEY_COURT,
   ...ABBEY_GLASSHOUSES,
