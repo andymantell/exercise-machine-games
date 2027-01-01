@@ -41,13 +41,13 @@ export function drainCover(m, f, u, o, y, l = 0.62, w = 0.46) {
   const n = Math.round(l / 0.065), k = Math.round(w / 0.065); for (let i = 0; i < n; i++) for (let j = 0; j < k; j++) { const a = u - l / 2 + ((i + 0.16) * l) / n, b = o - w / 2 + ((j + 0.16) * w) / k, p = (0.68 * l) / n, q = (0.68 * w) / k; m.flat(f, [[a, b, y + 0.009], [a + p, b, y + 0.009], [a + p, b + q, y + 0.009], [a, b + q, y + 0.009]], [0, 0, 1], IRON); }
 }
 
-// Gravel of a drive between two lines of [u, o] places, `near` and `far`, as many in each, over the `land` (u, o => height); close to, loose stones on it.
-export function gravel(m, f, near, far, land, { look = of('concrete', 0x7d746b), stones = [0x9a9186, 0x6a625a, 0xb0a79b, 0x857a6e, 0x58524c], many = 130, seed = 1 } = {}) {
+// Gravel of a drive between two lines of [u, o] places, `near` and `far`, as many in each, over the `land` (u, o => height); close to, loose stones on it. big: how large the stones are; look: null for loose stones alone, where the ground itself is right.
+export function gravel(m, f, near, far, land, { look = of('concrete', 0x7d746b), stones = [0x9a9186, 0x6a625a, 0xb0a79b, 0x857a6e, 0x58524c], many = 130, big = 1, seed = 1 } = {}) {
   const at = ([u, o], y = 0) => [u, o, land(u, o) + y], kinds = stones.map((h) => of('concrete', h));
   for (let i = 1; i < near.length; i++) {
-    const [a, b, c, d] = [near[i - 1], near[i], far[i], far[i - 1]]; for (const t of [[a, b, c], [a, c, d]]) m.flat(f, t.map((p) => at(p)), [0, 0, 1], look); if (m.level < 3) continue;
+    const [a, b, c, d] = [near[i - 1], near[i], far[i], far[i - 1]]; if (look) for (const t of [[a, b, c], [a, c, d]]) m.flat(f, t.map((p) => at(p)), [0, 0, 1], look); if (m.level < 3) continue;
     const n = Math.round(many * Math.abs((c[0] - a[0]) * (d[1] - b[1]) - (c[1] - a[1]) * (d[0] - b[0])) / 2);
-    for (let k = 0; k < n; k++) { const q = (j) => chance(seed + i * 31 + k * 1.37 + j * 7.7), g = q(1), h = q(2), u = (a[0] + (b[0] - a[0]) * g) * (1 - h) + (d[0] + (c[0] - d[0]) * g) * h, o = (a[1] + (b[1] - a[1]) * g) * (1 - h) + (d[1] + (c[1] - d[1]) * g) * h, r = 0.008 + 0.014 * q(3) ** 2, y = land(u, o), t = q(4) * 6.28, P = (w, e) => f.at(u + Math.cos(t + w) * r * e, o + Math.sin(t + w) * r * e, y + 0.002); m.mesh.blade([P(0, 1), P(1.5, 0.8), P(3.1, 1.1), P(4.6, 0.75)], [0.25 * Math.cos(t), 0.95, 0.25 * Math.sin(t)], kinds[k % kinds.length], [1, 0.9, 1.1, 1], true); }
+    for (let k = 0; k < n; k++) { const q = (j) => chance(seed + i * 31 + k * 1.37 + j * 7.7), g = q(1), h = q(2), u = (a[0] + (b[0] - a[0]) * g) * (1 - h) + (d[0] + (c[0] - d[0]) * g) * h, o = (a[1] + (b[1] - a[1]) * g) * (1 - h) + (d[1] + (c[1] - d[1]) * g) * h, r = (0.008 + 0.014 * q(3) ** 2) * big, y = land(u, o), t = q(4) * 6.28, P = (w, e) => f.at(u + Math.cos(t + w) * r * e, o + Math.sin(t + w) * r * e, y + 0.002); m.mesh.blade([P(0, 1), P(1.5, 0.8), P(3.1, 1.1), P(4.6, 0.75)], [0.25 * Math.cos(t), 0.95, 0.25 * Math.sin(t)], kinds[k % kinds.length], [1, 0.9, 1.1, 1], true); }
   }
 }
 

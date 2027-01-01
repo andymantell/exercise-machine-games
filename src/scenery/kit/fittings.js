@@ -435,6 +435,12 @@ export function hydrantPlate(m, f, u, o, y, { high = 0.72 } = {}) {
   if (m.level > 2) for (const [a, b, c, d] of [[-0.055, -0.03, 0.04, 0.24], [0.03, 0.055, 0.04, 0.24], [-0.03, 0.03, 0.125, 0.15]]) m.flat(f, [[u + a, o + 0.014, y + high - 0.28 + c], [u + b, o + 0.014, y + high - 0.28 + c], [u + b, o + 0.014, y + high - 0.28 + d], [u + a, o + 0.014, y + high - 0.28 + d]], [0, 1, 0], HMARK);
 }
 
+// A small basket of green and yellow hung on three chains from a hook at `hook`, its rim at y (P541).
+export function chainBasket(m, f, u, o, y, hook, { look = of('boards', 0x5d5140), kind = 'goldheath' } = {}) {
+  if (m.level < 2) return; const [x, , z] = f.at(u, o, 0); m.mesh.lathe({ x, z, sides: m.level > 2 ? 14 : 7, rings: [[0.02, y - 0.17], [0.1, y - 0.15], [0.15, y - 0.08], [0.17, y], [0.02, y - 0.01]], ...look });
+  for (let i = 0; i < 3; i++) { const a = i * 2.094; m.mesh.bar([x + 0.165 * Math.cos(a), y, z + 0.165 * Math.sin(a)], [x, hook, z], 0.004, look, 4); } plant(m.mesh, [[kind, x, z, y - 0.07, 0.3, u, 0]], m.level, true);
+}
+
 const PALE_POLE = gloss(0xeceae0), CAST = gloss(0xb5babb, 'grey');
 // A tall tapered flagpole with a round button on its head, from [u0, o0, y0] to y1, leaning [along u, along o] by its head (P975); `hoist`: the heights a flag is made fast at, for its line.
 export function flagpole(m, f, u, o, y0, y1, { r = 0.085, lean = [0, 0], look = PALE_POLE, hoist = null } = {}) {

@@ -523,6 +523,20 @@ export function openDoorway(m, f, o, { u0, u1, y0, y1 }, { frame, leaf = frame, 
   if (half) { const n = m.level > 2 ? 7 : 1, a = u0 + wide, w = (u1 - u0 - 2 * wide) / n; for (let i = 0; i < n; i++) B(a + w * i + 0.002, a + w * (i + 1) - 0.002, -0.07, -0.035, y0 + 0.03, half, leaf); B(a, u1 - wide, -0.075, -0.02, half - 0.05, half, leaf); }
 }
 
+// Dressed stones round the openings of a coursed wall: one long stone over each, and up its sides blocks long and short by turns. Gives the places [{ u0, u1, y0, y1, part }] to keep the wall's own stones out of (`skip` of ashlar); hand the same list to `dressed` to draw them.
+// over: how far the long stone reaches past each side; high: its height; sides: how wide the long and the short blocks are; tall: how high each; foot: the height of the sill stone, 0 for none.
+export const dressings = (holes, { over = 0.2, high = 0.3, sides = [0.42, 0.18], tall = 0.36, foot = 0.1, seed = 1 } = {}) => holes.flatMap((h, i) => {
+  const r = (k) => chance(seed + i * 5.3 + k * 2.7), all = [{ u0: h.u0 - over * (0.8 + 0.5 * r(1)), u1: h.u1 + over * (0.8 + 0.5 * r(2)), y0: h.y1, y1: h.y1 + high, part: 'over' }], n = Math.max(1, Math.round((h.y1 - h.y0) / tall)), H = (h.y1 - h.y0) / n;
+  for (const s of [-1, 1]) for (let k = 0; k < n; k++) { const w = sides[(k + (s > 0 ? 1 : 0) + i) % 2] * (0.85 + 0.3 * r(k * 2 + s + 9)), u = s < 0 ? h.u0 : h.u1; all.push({ u0: Math.min(u, u + s * w), u1: Math.max(u, u + s * w), y0: h.y0 + H * k, y1: h.y0 + H * (k + 1), part: 'side' }); }
+  if (foot) all.push({ u0: h.u0 - 0.1, u1: h.u1 + 0.1, y0: h.y0 - foot, y1: h.y0, part: 'foot' });
+  return all;
+});
+// The stones of `dressings` on a wall at o, their tones (looks) by turns; the sill stands `out` and is as deep as the opening.
+export function dressed(m, f, o, list, { tones, sill = tones[0], out = 0.075, deep = 0.12, seed = 1 }) {
+  if (m.level < 2) return;
+  list.forEach((q, i) => { const e = 0.005, look = q.part === 'foot' ? sill : tones[Math.floor(chance(seed + i * 1.9) * tones.length)]; if (q.part === 'foot') m.box(f, q.u0, q.u1, o - deep, o + out, q.y0, q.y1, look, { under: true }); else block(m, f, q.u0 + e, q.u1 - e, o - 0.06, o + 0.02, q.y0 + e, q.y1 - e, look, { c: 0.006 }); });
+}
+
 const SEAM = gloss(0x3a0d10, 'red');
 // Tall folding doors of upright boards, as a boathouse has: u0 to u1, y0 to y1, standing at o. seams: where one leaf meets the next; hinges: [[u, ...], [y, ...]], a pair of plates at every crossing (P458, P128).
 export function foldingDoors(m, f, { u0, u1, y0, y1, o = 0, look, seams = [], hinges = [[], []], iron = gloss(0xa79a86, 'grey'), wide = 0.105 }) {

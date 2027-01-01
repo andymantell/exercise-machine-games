@@ -103,15 +103,15 @@ export function boardRail(m, f, line, { low = 0.5, paint = 0x36443a, post = glos
 const IVY_LEAF = [0x6f7f35, 0x5d7030, 0x84893f, 0x4d6230, 0x93904a, 0x74702f].map((c) => of('render', c));
 const IVY_SHADE = of('render', 0x46552a);
 const IVY_FAR = of('render', 0x5d6a33);
-// An old stone wall with ivy grown over its upper half and its top, hanging in lumps. line: [[x, z, foot, how high the ivy stands], ...], each at least 1.3 m high; it shows its stones to the left hand as the line runs back. bare: the height of stone left showing.
-export function iviedWall(m, line, { stones = GREY_RUBBLE, bare = 1, size = 0.3, leaves = 2300, ivy = IVY_LEAF, seed = 1 } = {}) {
+// An old stone wall with ivy grown over its upper half and its top, hanging in lumps. line: [[x, z, foot, how high the ivy stands], ...], each at least 1.3 m high; it shows its stones to the left hand as the line runs back. bare: the height of stone left showing; shade: what is dark between its leaves; far: all of it from afar.
+export function iviedWall(m, line, { stones = GREY_RUBBLE, bare = 1, size = 0.3, leaves = 2300, ivy = IVY_LEAF, shade = IVY_SHADE, far = IVY_FAR, seed = 1 } = {}) {
   if (m.level < 0.5) return; const near = m.level > 2, fine = m.level > 1;
   for (let k = 1; k < line.length; k++) {
     const [a, b] = [line[k - 1], line[k]], { f, long: L } = between(b, a), y = (u) => b[2] + ((a[2] - b[2]) * u) / L, tall = (u) => b[3] + ((a[3] - b[3]) * u) / L, up = (u, t) => y(u) + bare - 0.15 + t * (tall(u) - bare + 0.15);
     m.wall(f, { u0: 0, u1: L, o: -0.12, y0: Math.min(a[2], b[2]) - 0.7, top: [[0, y(0) + bare + 0.4], [L, y(L) + bare + 0.4]], look: stones.look });
     const ring = [[0, 0], [0.2, 0.3], [0.1, 0.76], [-0.25, 1], [-0.8, 0.98], [-1.1, 0.6], [-1, -0.6]], out = (t) => { const s = t * (ring.length - 1), i = Math.min(ring.length - 2, Math.floor(s)), e = s - i; return [0, 1].map((n) => ring[i][n] + (ring[i + 1][n] - ring[i][n]) * e); }, d = fine ? 0.1 : 0;
-    for (let i = 1; i < ring.length; i++) { const [p, q] = [ring[i - 1], ring[i]]; m.flat(f, [[0, p[0] - d, up(0, p[1]) - d], [L, p[0] - d, up(L, p[1]) - d], [L, q[0] - d, up(L, q[1]) - d], [0, q[0] - d, up(0, q[1]) - d]], [0, q[1] - p[1] || 0.01, p[0] - q[0]], fine ? IVY_SHADE : IVY_FAR); }
-    for (const u of [0, L]) m.flat(f, ring.map(([o, t]) => [u, o - d, up(u, t) - d]), [u ? 1 : -1, 0, 0], fine ? IVY_SHADE : IVY_FAR);
+    for (let i = 1; i < ring.length; i++) { const [p, q] = [ring[i - 1], ring[i]]; m.flat(f, [[0, p[0] - d, up(0, p[1]) - d], [L, p[0] - d, up(L, p[1]) - d], [L, q[0] - d, up(L, q[1]) - d], [0, q[0] - d, up(0, q[1]) - d]], [0, q[1] - p[1] || 0.01, p[0] - q[0]], fine ? shade : far); }
+    for (const u of [0, L]) m.flat(f, ring.map(([o, t]) => [u, o - d, up(u, t) - d]), [u ? 1 : -1, 0, 0], fine ? shade : far);
     if (fine) for (let i = 0; i < L * (near ? leaves : leaves / 15); i++) {
       const s = seed + k * 977 + i, u = L * chance(s * 1.17), t = chance(s * 2.31), [o, h] = out(t), lump = 0.16 * Math.sin(u * 2.3 + k) * Math.sin(u * 0.9 + t * 7) + 0.1 * (chance(s * 3.9) - 0.1), sag = t < 0.12 ? -0.35 * chance(Math.floor(u * 4) + k * 31) * chance(s * 5.3) : 0, n = [0.5 * (chance(s * 4.7) - 0.5), t < 0.5 ? 1 : 0.9 - 1.9 * t, t < 0.5 ? 0.45 : t < 0.8 ? 1 : 0.4];
       oval(m, f, [u, o + (t < 0.55 ? lump : 0), up(u, h) + sag + (t > 0.35 ? lump : 0)], n, (near ? 0.068 : 0.2) * (0.7 + 0.7 * chance(s * 6.1)), ivy[Math.floor(chance(s * 7.7) * ivy.length)], 0.75 + 0.5 * chance(s * 8.9), s, false, true);
@@ -461,4 +461,17 @@ export function logFence(m, f, line, { wide = 0.24, seed = 1, looks = SPLIT_LOG,
       m.flat(g, [P(0, foot), P(N, foot), P(N, top), P(0, top)], [0, -1, 0], look); m.flat(g, ring.map((k) => P(k, top)), [0, 0, 1], { layer: LAYER.boards, color: tone.map((v) => v * 1.15) });
     }
   }
+}
+
+// Short ends of old logs stood along the edge of a track to keep wheels off the grass (P541, P53): each [u, o, ground, height].
+export function logStumps(m, f, list, { r = 0.06, look = of('boards', 0x8d8270), top = of('concrete', 0xa3967f) } = {}) {
+  if (m.level < 1) return; list.forEach(([u, o, y, high], i) => { const [x, , z] = f.at(u, o, 0), n = m.level > 2 ? 9 : 5, k = r * (0.85 + 0.35 * chance(i * 3.1)); m.mesh.lathe({ x, z, sides: n, rings: [[k, y - 0.2], [k * 0.96, y + high - 0.015], [k * 0.85, y + high]], ...look }); m.mesh.lathe({ x, z, sides: n, rings: [[k * 0.85, y + high], [0.005, y + high + 0.004]], ...top }); });
+}
+// A five-barred field gate of dark boards with crossed braces to its middle upright, from [u, o] to [u, o], and the squared posts it hangs between (P541). y: [the ground at each end]; high: to the top of its top rail.
+export function bracedGate(m, f, from, to, y, { high = 1.1, hex = 0x4f463a, posts = [true, true], post = 0x8f836f, stout = 0.075, tall = 1.25 } = {}) {
+  const [g, L] = stretch(f, from, to), lean = ([u, o, h]) => [u, o, h + y[0] + ((y[1] - y[0]) * u) / L], wood = (way, n) => timber(g, hex, way, n); if (m.level < 1) return;
+  const bar = (a, b, p, q, lo, hi, n, way) => (m.level > 2 ? block(m, g, a, b, p, q, lo, hi, wood(way, n), { c: 0.006, back: true, way: lean }) : m.box(g, a, b, p, q, lo + y[0], hi + y[0], of('boards', hex), { under: true, back: true }));
+  [0.14, 0.33, 0.54, 0.78, 1].forEach((t, i) => bar(0.02, L - 0.02, -0.016, 0.016, high * t - 0.085, high * t, i, 'u')); for (const u of [0.02, L / 2 - 0.045, L - 0.11]) bar(u, u + 0.09, -0.04, -0.016, 0.06, high + 0.02, u, 'y');
+  if (m.level > 1) for (const [a, b, p, q] of [[0.1, L / 2, 0.1, high - 0.04], [0.1, L / 2, high - 0.04, 0.1], [L / 2, L - 0.1, high - 0.04, 0.1]]) { const l = Math.hypot(b - a, q - p), dx = (-(q - p) / l) * 0.042, dy = ((b - a) / l) * 0.042; for (const [k, s] of [[0.03, 1], [-0.03, -1]]) m.flat(g, [[a - dx, k, p - dy], [b - dx, k, q - dy], [b + dx, k, q + dy], [a + dx, k, p + dy]].map(lean), [0, s, 0], of('boards', hex)); }
+  for (const [i, u] of [-0.1, L + 0.1].entries()) if (posts[i]) m.box(g, u - stout, u + stout, -stout, stout, y[i] - 0.4, y[i] + tall, of('boards', post), { back: true });
 }
