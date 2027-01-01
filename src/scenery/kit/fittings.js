@@ -731,3 +731,10 @@ export function triangleSign(m, f, u, o, y, { high = 2.6, side = 0.68, plates = 
   for (let i = 0; i < plates; i++) { const b = low - 0.07 - i * 0.28; m.box(f, u - side * 0.5, u + side * 0.5, o - 0.002, o + 0.004, b - 0.22, b, ENAMEL_WHITE, { under: true }); m.flat(f, [[u - side * 0.5, o - 0.003, b - 0.22], [u + side * 0.5, o - 0.003, b - 0.22], [u + side * 0.5, o - 0.003, b], [u - side * 0.5, o - 0.003, b]], [0, -1, 0], SIGN_GREY); if (m.level > 1) for (const e of [0.06, 0.16]) m.box(f, u - side * 0.42, u + side * 0.42, o - 0.022, o - 0.003, b - e - 0.02, b - e + 0.01, gloss(0x6d7173, 'grey'), { under: true, back: true }); }
   if (m.level > 1) for (const e of [0.1, 0.3]) m.box(f, u - side * (0.42 - e * 0.55), u + side * (0.42 - e * 0.55), o - 0.022, o - 0.001, low + e - 0.015, low + e + 0.015, gloss(0x6d7173, 'grey'), { under: true, back: true });
 }
+
+// A small weather station on a roof (P202): a thin mast with a cross of arms for the four winds, each with a knob, and at its head cups that turn and a fin. y0: the foot of the mast; high: its height.
+export function weatherMast(m, f, u, o, y0, { high = 1.0, look = of('render', 0x3a3632) } = {}) {
+  m.mesh.bar(f.at(u, o, y0), f.at(u, o, y0 + high), 0.014, { ...look, whole: true }, 5); if (m.level < 2) return; const y = y0 + high * 0.48;
+  for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { m.mesh.bar(f.at(u, o, y), f.at(u + a * 0.17, o + b * 0.17, y), 0.006, look, 4); m.box(f, u + a * 0.19 - 0.022, u + a * 0.19 + 0.022, o + b * 0.19 - 0.022, o + b * 0.19 + 0.022, y - 0.028, y + 0.028, look, { back: true, under: true }); }
+  m.mesh.bar(f.at(u - 0.13, o, y0 + high * 0.78), f.at(u + 0.1, o, y0 + high * 0.78), 0.007, look, 4); m.flat(f, [[u + 0.02, o, y0 + high * 0.74], [u + 0.12, o, y0 + high * 0.77], [u + 0.1, o, y0 + high * 0.82]], [0, 1, 0], look); m.flat(f, [[u + 0.02, o, y0 + high * 0.74], [u + 0.12, o, y0 + high * 0.77], [u + 0.1, o, y0 + high * 0.82]], [0, -1, 0], look); const [x, , z] = f.at(u - 0.13, o, 0); m.mesh.lathe({ x, z, sides: 10, rings: [[0.01, y0 + high * 0.72], [0.05, y0 + high * 0.75], [0.055, y0 + high * 0.8], [0.01, y0 + high * 0.83]], ...look });
+}
