@@ -3,6 +3,7 @@
 // Heights are metres above mean sea level. A turned frame `a` has u = x cos a + z sin a, v = -x sin a + z cos a.
 import { Maker } from './parts.js';
 import { stAgnesChurch as MADE_CHURCH } from './made/stagneschurch.js';
+import { stAgnesLighthouse as MADE_LIGHT } from './made/agneslight.js';
 import { addBuilding, COVERS, lin, WALLS } from './buildings.js';
 import { LAYER } from './textures.js';
 
@@ -153,13 +154,13 @@ function roundIsland(m) {
   for (const t of [Math.PI / 2, -Math.PI / 2]) for (const y of [44, 49.5]) pane(m, x, z, 3.05 - (y - 41) * 0.03, t, y, 0.75, 1.1);
 }
 
-function stAgnesLight(m) {
-  const x = -1980.4, z = 1798.4;
-  lathe(m, x, z, [[[4.75, 26.5]], [[4.75, 29], WHITE], [[4.55, 29.1], WHITE], [[3.75, 41.6], WHITE], [[4.3, 42.2], WHITE], [[4.3, 42.6], WHITE]], 32);
-  rail(m, x, z, 4.2, 42.6, WHITE, 24);
-  lathe(m, x, z, [[[2.95, 42.6]], [[2.95, 43.5], WHITE], [[2.85, 43.5], WHITE], [[2.85, 46.2], GLASS], [[3.1, 46.3], WHITE], [[2.4, 47.2], WHITE], [[1.1, 47.8], WHITE], [[0.55, 47.9], WHITE], [[0.55, 48.4], WHITE], [[0.1, 48.8], WHITE]], 24);
-  round(16, (t) => m.bar([x + 2.87 * Math.cos(t), 43.5, z + 2.87 * Math.sin(t)], [x + 2.87 * Math.cos(t), 46.2, z + 2.87 * Math.sin(t)], 0.06, WHITE, 3));
-  for (const t of [-2.4, -0.9, 0.7, 2.2]) for (const y of [32.5, 37.3]) pane(m, x, z, 4.55 - (y - 29) * 0.064, t, y, 0.8, 1.2);
+function stAgnesLight(m) { // from far off; near to it stands made/agneslight.js, of the same sizes
+  const x = -1979.94, z = 1798.13;
+  lathe(m, x, z, [[[4.3, 26.5]], [[4.18, 29.5], WHITE], [[4.0, 33.1], WHITE], [[3.79, 37.6], WHITE], [[3.42, 42.05], WHITE], [[3.85, 42.45], WHITE], [[3.85, 42.75], WHITE]], 32);
+  rail(m, x, z, 3.68, 42.75, WHITE, 24, 0.8);
+  lathe(m, x, z, [[[2.07, 42.7]], [[2.07, 43.25], WHITE], [[2.0, 43.25], WHITE], [[2.0, 45.9], GLASS], [[2.24, 45.95], WHITE], [[1.8, 46.5], WHITE], [[1.12, 47], WHITE], [[1.1, 47.7], WHITE], [[0.7, 47.95], WHITE], [[0.1, 48.05], WHITE]], 24);
+  round(16, (t) => m.bar([x + 2.07 * Math.cos(t), 43.2, z + 2.07 * Math.sin(t)], [x + 2.07 * Math.cos(t), 45.95, z + 2.07 * Math.sin(t)], 0.04, WHITE, 3));
+  for (const [d, y, w, h] of [[50, 39.9, 0.65, 0.9], [32, 36.85, 0.68, 1], [17, 33.6, 1, 0.7], [146, 39.9, 0.65, 0.9], [140, 36.85, 0.68, 1], [156, 33.6, 1, 0.7], [228, 33.6, 1, 0.7]]) pane(m, x, z, y > 38 ? 3.55 : y > 35 ? 3.84 : 4.0, (d * Math.PI) / 180, y, w, h);
 }
 
 function peninnis(m) { // 1911; an iron frame with the white tank high in it
@@ -381,7 +382,7 @@ export const LANDMARKS = [
   { name: 'Ruin by the Daymark', from: 0, at: [4216, -6078], make: daymarkRuin },
   { name: 'Bishop Rock Lighthouse', from: 1887, at: [-9294, 3558], make: bishopRock },
   { name: 'Round Island Lighthouse', from: 1887, at: [183, -7718], make: roundIsland },
-  { name: 'St Agnes Lighthouse', from: 1680, at: [-1980, 1798], make: stAgnesLight },
+  { name: 'St Agnes Lighthouse', from: 1680, at: [-1980, 1798], make: stAgnesLight, near: MADE_LIGHT },
   { name: 'Peninnis Lighthouse', from: 1911, at: [1106, 628], make: peninnis },
   { name: 'Star Castle', from: 1593, at: [-76, -643], make: starCastle },
   { name: 'Old Blockhouse', from: 1552, at: [-266, -5466], make: oldBlockhouse },

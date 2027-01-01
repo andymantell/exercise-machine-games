@@ -5,7 +5,8 @@
 //   mat     green weed, thick, over low stones
 //   strewn  low stones and brown wrack
 // blocks.js fills them. Lower Town Quay: P4 from straight above, P72 from the hill, P78 off the water, P859 along the deck; the weed is also in P860 (1993) and P1002.
-// The last is the old lifeboat slip at Periglis, St Agnes, and the yard above it, which the survey takes for a ledge of rock (P1092).
+// Then the old lifeboat slip at Periglis, St Agnes, and the yard above it, which the survey takes for a ledge of rock (P1092).
+// The last is the edge of the green below St Agnes lighthouse, where the survey takes shrubs for boulders (P1086, P252).
 // The bank south of it: P860 from the path along it, P69 and P70 from the air, which give the places. Shapes are by eye, and so is what trees hide of the rocks today.
 export default [{
   "clear": [[1397, -6209], [1397, -6212], [1402, -6214], [1408, -6210], [1412, -6208.3], [1416, -6206.3], [1421, -6204], [1428, -6201], [1435, -6198], [1441, -6196], [1446, -6193.5], [1450, -6193], [1454, -6195], [1457, -6200], [1457.5, -6203], [1461, -6202], [1461, -6185], [1456.5, -6183.3], [1442.6, -6189.4], [1428.3, -6195.5], [1415.3, -6201]],
@@ -30,5 +31,8 @@ export default [{
   "lines": [], "mat": [], "strewn": []
 }, {
   "clear": [[-2338.4, 1656], [-2332.9, 1657.9], [-2325.1, 1662.5], [-2316.7, 1667.2], [-2309.5, 1671.3], [-2302.9, 1675], [-2297.2, 1677.8], [-2290.6, 1679.4], [-2281, 1678.6], [-2271, 1676.6], [-2268, 1686], [-2272, 1690], [-2284, 1690.5], [-2290.8, 1688.8], [-2297, 1685.2], [-2303.5, 1681.6], [-2311, 1677.6], [-2322.5, 1671.4], [-2331, 1666.4], [-2339, 1662.2]],
+  "stones": [], "lines": [], "mat": [], "strewn": []
+}, {
+  "clear": [[-1952, 1801], [-1940, 1799], [-1926, 1809], [-1926, 1822], [-1938, 1820], [-1950, 1811]],
   "stones": [], "lines": [], "mat": [], "strewn": []
 }];
