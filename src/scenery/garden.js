@@ -773,12 +773,7 @@ const THINGS = {
   },
   flagpole(m, x, y, z, high) {
     m.bar([x, y - 0.2, z], [x, y + high, z], 0.045, WHITE, 8); m.box({ x, z, l: 0.13, w: 0.13, y0: y + high, y1: y + high + 0.1, ...WHITE });
-    // The union flag, blowing off to the south east as it was: 1.6 m by 0.8, in strips with a wave in them.
-    const L = 1.6, H = 0.8, nx = 32, ny = 16, y0 = y + high - 1, RED = lin(0xb8202e), BLUE = lin(0x1c2f66), W = lin(0xf0f0ee), at = (i, j) => { const u = (i / nx) * L, w = Math.sin(u * 5) * 0.09 * (u / L + 0.3); return [x + 0.05 + u * 0.82 - w * 0.57, y0 + (j / ny) * H - u * 0.22, z + u * 0.57 + w * 0.82]; };
-    for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) {
-      const u = (((i + 0.5) / nx) * 2 - 1) * 2, v = ((j + 0.5) / ny) * 2 - 1, d = Math.abs(Math.abs(u) - 2 * Math.abs(v)) / 2.236, c = Math.min(Math.abs(u), Math.abs(v));
-      m.blade([at(i, j), at(i + 1, j), at(i + 1, j + 1), at(i, j + 1)], [0, 1, 0], { layer: LAYER.render, color: c < 0.2 ? RED : c < 0.34 ? W : d < 0.07 ? RED : d < 0.2 ? W : BLUE });
-    }
+    unionFlag(m, [x + 0.05, y + high - 1, z], { level: 3 });
   },
   // A lifebuoy in its red plastic housing (P78): a square with round corners, the ring's shape moulded in its face, a white notice. turn: the way its foot runs; it faces to the right of that.
   buoy(m, x, y, z, size, turn = 0) {
@@ -791,6 +786,21 @@ const THINGS = {
   },
   stone(m, x, y, z, size) { m.lathe({ x, z, sides: 7, rings: [[size, y - 0.2], [size * 1.05, y + size * 0.35], [size * 0.75, y + size * 0.8], [size * 0.25, y + size * 0.95]], layer: LAYER.concrete, color: lin(0xb3a284) }); },
 };
+
+// The union flag, blowing off to the south east: long by high, in strips with a wave in them, its lower corner by the pole at [x, y, z]. turn: which way it blows, in radians from there.
+export function unionFlag(m, [x, y, z], { long: L = 1.6, high: H = 0.8, turn = 0, level = 3 } = {}) {
+  const nx = 32, ny = 16, RED = lin(0xb8202e), BLUE = lin(0x1c2f66), W = lin(0xf0f0ee), a = 0.607 + turn, c = Math.cos(a), s = Math.sin(a), at = (i, j) => { const u = (i / nx) * L, w = Math.sin((u * 8) / L) * 0.056 * L * (u / L + 0.3); return [x + u * c - w * s, y + (j / ny) * H - u * 0.22, z + u * s + w * c]; };
+  if (level < 3) { // from afar: its crosses in as few pieces as show them
+    const P = (u, v) => at(u * nx, v * ny), quad = (q, color) => m.blade(q.map(([u, v]) => P(u, v)), [0, 1, 0], { layer: LAYER.render, color }), X = [0, 0.415, 0.45, 0.55, 0.585, 1], Y = [0, 0.33, 0.4, 0.6, 0.67, 1];
+    for (let i = 0; i < 5; i++) for (let j = 0; j < 5; j++) if (i % 4 || j % 4) { const r = i === 2 || j === 2; if ((i === 2 && j !== 2) || (j === 2 && i !== 2) || (i === 2 && j === 2) || !r) quad([[X[i], Y[j]], [X[i + 1], Y[j]], [X[i + 1], Y[j + 1]], [X[i], Y[j + 1]]], r ? RED : W); }
+    for (const f of [0, 1]) for (const g of [0, 1]) { const t = (u, v) => [f ? 1 - u * 0.415 : u * 0.415, g ? 1 - v * 0.33 : v * 0.33]; quad([t(0, 0), t(0.25, 0), t(1, 0.75), t(1, 1), t(0.75, 1), t(0, 0.25)], W); quad([t(0.25, 0), t(1, 0), t(1, 0.75)], BLUE); quad([t(0, 0.25), t(0.75, 1), t(0, 1)], BLUE); }
+    return;
+  }
+  for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) {
+    const u = (((i + 0.5) / nx) * 2 - 1) * 2, v = ((j + 0.5) / ny) * 2 - 1, d = Math.abs(Math.abs(u) - 2 * Math.abs(v)) / 2.236, e = Math.min(Math.abs(u), Math.abs(v));
+    m.blade([at(i, j), at(i + 1, j), at(i + 1, j + 1), at(i, j + 1)], [0, 1, 0], { layer: LAYER.render, color: e < 0.2 ? RED : e < 0.34 ? W : d < 0.07 ? RED : d < 0.2 ? W : BLUE });
+  }
+}
 
 // A clipped hedge along points [x, z, ground]: a dark body with square shoulders in a close coat of small leaves. high, wide: metres; coat: fewer leaves, each larger, for a big one.
 export function clippedHedge(m, points, { high = 1.8, wide = 1.1, tint = [0x46602c, 0x3a5226, 0x56703a, 0x2f4520], under = 0x263518, leaf = 1, back = 1, coat = 1 }, level) { // leaf: how large each is; back: the share of them kept on the side to the right of the way the points run
