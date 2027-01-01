@@ -20,9 +20,17 @@ from shapely.ops import unary_union
 
 # name: text, package, weight, stretch across, extra space between letters, extra between words (shares of a capital), what is added to every stroke
 SIGNS = {
+    "tregarthens": ("TREGARTHENS", "tinos", 400, 1.0, 0.16, 0, 0.01),  # thin dark capitals with small feet, standing on the white front of Tregarthen's Hotel (P1606)
+    "tregarthens hotel": ("TREGARTHENS HOTEL", "arimo", 700, 1.0, 0.12, 0.2, 0.0),  # the same hotel's side to the harbour, heavier and darker, seen only from the water (P928, P762)
+    "plains": ("PLAINS", "josefin-sans", 600, 0.86, 0.03, 0, 0.02),  # white on the dark board of the black garden gate at Plains, St Martin's (P1681)
+    "apple tree": ("APPLE TREE", "tinos", 700, 1.0, 0.1, 0.1, 0.0),  # pale letters bent round the top of the oval plate at Apple Tree, Middle Town (P981)
     "harrys lookout harrys": ("Harry's", "tinos", 400, 1.0, 0.02, 0, 0.012),  # white on the oval slate by the yellow door of Harry's Lookout (P1422), as is the next
     "harrys lookout lookout": ("Lookout", "tinos", 400, 1.0, 0.02, 0, 0.012),
     "harrys walls": ("HARRY'S WALLS", "cabin", 500, 1.0, 0.16, 0.25, 0.0),  # the black capitals on the white arrow board by the path at Porthloo (P505)
+    "museum m": ("M", "arimo", 700, 1.0, 0, 0, 0.0),  # the black capitals one above another on the white strip at the corner of the Isles of Scilly Museum (P1568), as are the next three
+    "museum u": ("U", "arimo", 700, 1.0, 0, 0, 0.0),
+    "museum s": ("S", "arimo", 700, 1.0, 0, 0, 0.0),
+    "museum e": ("E", "arimo", 700, 1.0, 0, 0, 0.0),
     "bishop wolf bishop": ("BISHOP", "cabin", 500, 1.0, 0.42, 0, 0.0),  # pale letters stood off the granite of the Bishop & Wolf, far apart (P114, P113), as are the next five; of an older word only T U T S is left
     "bishop wolf and": ("AND", "cabin", 500, 1.0, 0.42, 0, 0.0),
     "bishop wolf wolf": ("WOLF", "cabin", 500, 1.0, 0.42, 0, 0.0),
@@ -108,6 +116,7 @@ SIGNS = {
     "cliff": ("CLIFF", "tinos", 400, 1.0, 0.1, 0, 0.01),  # the same in a porch's gable, over the word `cottage` (P1225)
     "norrard": ("NORRARD", "tinos", 400, 1.0, 0.08, 0, 0),  # white on a slate beside the porch (P1265)
     "townshill": ("TOWNSHILL", "tinos", 400, 1.0, 0.1, 0, 0),  # white on the slate by its door (P1313)
+    "rowesfield": ("ROWESFIELD", "tinos", 400, 1.0, 0.08, 0, 0),  # pale on a slate by its west door, seen from the air
     "hill top": ("HILL TOP", "tinos", 400, 1.0, 0.1, 0, 0),  # cut in the oval board on its gate (P1253)
     "speros": ("Speros", "nothing-you-could-do", 400, 1.0, 0.0, 0, 0.045),  # white brush writing on a blue-grey board over the door (P456)
     "tearaway": ("TEARAWAY", "gelasio", "700-italic", 1.0, 0.05, 0, 0),  # a gig's bow (P456 shows its last letters)

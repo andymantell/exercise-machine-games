@@ -213,6 +213,14 @@ export function castFlight(m, f, [a, b], [o0, y0], [o1, y1], { n = 13, thick = 0
   if (!board) return; for (const u of [a - 0.025, b + 0.025]) { for (const s of [1, -1]) m.flat(f, slope(u + s * 0.025, u + s * 0.025, rise - deep * 0.7, rise + deep * 0.3), [s, 0, 0], board); m.flat(f, slope(u - 0.025, u + 0.025, rise + deep * 0.3, rise + deep * 0.3), [0, way * 0.6, 1], board); m.flat(f, slope(u - 0.025, u + 0.025, rise - deep * 0.7, rise - deep * 0.7), [0, -way * 0.6, -1], board); }
 }
 
+const NOSED_RISE = [0x8b8073, 0x7d7367, 0x998d7e, 0x736a60].map((h) => of('concrete', h)), NOSED_TREAD = [0x56606a, 0x4c565f, 0x626b73].map((h) => of('slate', h));
+// Garden steps of rubble under treads of slate whose edges stand out over each riser (Racket Town, P1282): n of them between u = a and b, down from the tread at o, y outward.
+export function slateSteps(m, f, a, b, o, y, n, rise, going, { lip = 0.035, thick = 0.035, seed = 1 } = {}) {
+  for (let i = 0; i < n; i++) { const p = o + i * going, q = p + going, h = y - i * rise; if (m.level < 2) { m.box(f, a, b, p, q, h - rise - 0.5, h, NOSED_TREAD[0]); continue; }
+    const cut = m.level > 2 ? [a, a + (b - a) * (0.3 + 0.15 * chance(seed + i)), a + (b - a) * (0.62 + 0.15 * chance(seed + i * 3.1)), b] : [a, b]; for (let j = 1; j < cut.length; j++) m.box(f, cut[j - 1] + 0.003, cut[j] - 0.003, p - 0.05, q + lip + 0.012 * chance(i * 7 + j), h - thick, h, NOSED_TREAD[(i + j) % 3], { under: true, back: true });
+    const k = m.level > 2 ? 5 : 1; for (let j = 0; j < k; j++) { const e = (v) => a + ((b - a) * (v + (v > 0 && v < k ? 0.4 * (chance(seed + i * 5 + v) - 0.5) : 0))) / k; m.box(f, e(j) + 0.004, e(j + 1) - 0.004, p, q - 0.012 * chance(i + j * 3.3), h - rise - 0.3, h - thick, NOSED_RISE[(i * 3 + j) % 4]); } }
+}
+
 // Broad steps of slate laid on courses of squared granite, as new terraces have (the Island Hall, St Agnes): n treads between u = a and b, from y1 at o1 down to the ground y0 at o0, each tread's slate a finger over the stones under it. ends: a great block of granite closing each step at its left and right, its width, 0 for none.
 export function slateTreads(m, f, [a, b], [o1, y1], [o0, y0], n, { slate = [0x50565b, 0x5a6064, 0x474d52, 0x63686b], stone = [0xb5a892, 0xa69a86, 0xc2b5a0, 0x9c917f, 0xb9a488], ends = [0, 0], seed = 1 } = {}) {
   const d = (o0 - o1) / n, h = (y1 - y0) / n, s = Math.sign(d); for (let i = 0; i < n; i++) { const p = o1 + d * i, q = p + d, y = y1 - h * i, lo = Math.min(p, q), hi = Math.max(p, q), back = s > 0 ? lo - 0.3 : lo, front = s > 0 ? hi : hi + 0.3, face = s > 0 ? hi : lo, look = (k, list) => of('concrete', list[Math.floor(chance(seed + i * 7.3 + k * 3.1) * list.length)]);

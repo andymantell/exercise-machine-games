@@ -702,6 +702,12 @@ export function cagedLamp(m, f, u, y, { o = 0, r = 0.13, look = gloss(0x3a3f43, 
   for (const t of [Math.PI / 4, (3 * Math.PI) / 4]) for (const s of [0, Math.PI]) { bar(P(r * 0.9, t + s, 0.05), P(r * 0.8, t + s, 0.085)); bar(P(r * 0.8, t + s, 0.085), P(r * 0.4, t + s, 0.115)); bar(P(r * 0.4, t + s, 0.115), P(0, t, 0.12)); }
 }
 
+// A sign of capitals one above another on an upright board (the museum's, P1568): the board from u0 to u1, y0 to y1, its face at o; strip: the paler band the letters stand on, [u0, u1, y0, y1]; names: each letter's name in `lettering`, from the top; high: of a letter.
+export function letterColumn(m, f, { u0, u1, y0, y1, o = 0, thick = 0.05, board = gloss(0x3c1d1f), strip, pale = gloss(0xdddcd3), names, high, look = gloss(0x1b1b1d, 'black') }) {
+  if (m.level < 1) return; m.box(f, u0, u1, o - thick, o, y0, y1, board, { under: true }); const [a, b, p, q] = strip ?? [u0, u1, y0, y1]; if (strip) m.box(f, a, b, o, o + 0.012, p, q, pale, { under: true });
+  const step = (q - p) / names.length; names.forEach((n, i) => lettering(m, f, n, { mid: (a + b) / 2, o: o + 0.014, y: q - step * (i + 0.5) - high / 2, high, look }));
+}
+
 // Large cloth pennants on a cord under a beam, each its own print (the Island Hall's opening, St Agnes): hung in loops between the places `line`, [u, o, y]; gap: from one to the next; wide, long: of each; looks: their colours as hex.
 export function pennants(m, f, line, { gap = 0.55, wide = 0.25, long = 0.36, dip = 0.12, looks = [0xe3ded2, 0xa9384a, 0xd8cf8a, 0xb5475a, 0xdde0e0, 0x7d3040, 0xcfc6d6], seed = 1 } = {}) {
   if (m.level < 2) return; for (let k = 1; k < line.length; k++) { const [a, b] = [line[k - 1], line[k]], L = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.round(L / gap)), at = (t, d = 0, out = 0) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t + out, a[2] + (b[2] - a[2]) * t - dip * 4 * t * (1 - t) - d], h = wide / 2 / L; if (m.level > 2) for (let i = 0; i < n * 2; i++) m.mesh.bar(f.at(...at(i / n / 2)), f.at(...at((i + 1) / n / 2)), 0.004, of('render', 0xdcd8ce), 3);

@@ -774,6 +774,14 @@ export function timberGable(m, f, { mid, half, o = 0, sill, eave, peak, posts = 
   if (door && m.level > 1) { const [p, q, r, s] = door; for (const [x, y] of [[p, p + 0.1], [q - 0.1, q]]) B(x, y, r, s, 0.07); B(p, q, s - 0.1, s, 0.07); B(p, q, r, r + 0.18, 0.07); }
 }
 
+const CASE_WHITE = gloss(0xeef0ee);
+// A wide sash between two narrow ones in one white case that stands out from a front wall at o = 0 (Shearwater House, P1389, and the granite terrace beside it, P24). u0, u1: the case; y0, y1: its foot and head; glass: [foot, head] of its lights; out: how far it stands; look: its paint.
+export function casedTriple(m, f, u0, u1, { y0 = 4.95, y1 = 6.6, glass: [g0, g1] = [y0 + 0.17, y1 - 0.18], out: O = 0.1, look = CASE_WHITE, side: s = 0.24 } = {}) {
+  const a = u0 + 0.15, b = u1 - 0.15, g = { frame: 0.03, deep: 0.03, paint: look, style: { grid: [1, 4] } }, holes = [boxSash(a, a + s, g0, g1, 1, g), boxSash(a + s + 0.1, b - s - 0.1, g0, g1, 3, { frame: 0.05, deep: 0.03, paint: look }), boxSash(b - s, b, g0, g1, 1, g)];
+  if (m.level < 1) { m.box(f, u0, u1, 0, O, y0, y1, look, { under: true }); m.window(f, O + 0.01, { ...holes[1] }); } else { m.wall(f, { u0, u1, o: O, y0, top: [[u0, y1], [u1, y1]], look, holes }); for (const [u, n] of [[u0, -1], [u1, 1]]) m.flat(f, [[u, 0, y0], [u, O, y0], [u, O, y1], [u, 0, y1]], [n, 0, 0], look); m.flat(f, [[u0, 0, y0], [u1, 0, y0], [u1, O, y0], [u0, O, y0]], [0, 0, -1], look); m.flat(f, [[u0, 0, y1], [u1, 0, y1], [u1, O, y1], [u0, O, y1]], [0, 0, 1], look); }
+  if (m.level > 1) { for (const u of [u0, u1 - 0.13]) block(m, f, u, u + 0.13, O, O + 0.03, y0 + 0.05, y1, look, { c: 0.008 }); block(m, f, u0 - 0.03, u1 + 0.03, 0, O + 0.07, y0 - 0.02, y0 + 0.05, look, { c: 0.008 }); }
+}
+
 // The rows of round white dots stuck on large panes so that nobody walks into them (the Island Hall, St Agnes): from u0 to u1 at each height of `ys`, a hand in front of a pane at o. Close to only. every: from dot to dot; r: how large the big ones are, small ones between them.
 export function glassDots(m, f, o, u0, u1, ys, { every = 0.07, r = 0.016, look = gloss(0xe6e9e6) } = {}) {
   if (m.level < 3) return; const n = Math.max(1, Math.round((u1 - u0) / every));
