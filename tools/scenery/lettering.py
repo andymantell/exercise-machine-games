@@ -85,6 +85,13 @@ SIGNS = {
     "sandpiper": ("SANDPIPER", "cinzel", 700, 0.86, 0.0, 0, 0),  # in the shop window, a flared roman (P1123)
     "sandpiper wall": ("sandpiper", "uncial-antiqua", 400, 1.0, 0.06, 0, 0),  # pale blue round letters painted under it (P1123)
     "daymark": ("TE 1637", "cabin", 700, 0.98, 0.06, 0.12, 0),  # cut in the Daymark's stone and standing out of it under the paint (P1057); plain strokes, their typeface judged
+    "bakery back": ("BAKERY", "felipa", 400, 1.22, 0.1, 0, 0.03),  # dark chancery capitals with swashes, on the white board between the Island Bakery's back windows (P1709)
+    "bakery the": ("THE", "salsa", 400, 1.0, 0.1, 0, 0),  # cut in the board on the grass and gilded, by a brush (P1049), as are the next two; plainer than the real strokes, whose ends are split
+    "bakery island": ("ISLAND", "salsa", 400, 1.12, 0.07, 0, 0.015),
+    "bakery bakery": ("BAKERY", "salsa", 400, 1.12, 0.07, 0, 0.015),
+    "bakery open": ("Open Monday ~ Saturday / 9am ~ 5pm", "montserrat", 400, 1.0, 0.03, 0.02, 0),  # cut in the same board and left plain, a geometric sans, as are the next two
+    "bakery freshly": ("FRESHLY", "montserrat", 300, 1.0, 0.3, 0, 0),
+    "bakery breads": ("BAKED ARTISAN BREADS", "montserrat", 300, 1.0, 0.24, 0.1, 0),
 }
 FINE = 0.012  # how far a curve may stray from its chords, in capitals
 

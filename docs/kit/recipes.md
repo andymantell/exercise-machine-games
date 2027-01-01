@@ -30,6 +30,7 @@ Each picture below is 2.4 m of wall or roof. The sheet's light is harsher than t
 - One scale of grain. Stretching a scanned stone to fit each block magnifies the big ones; `hewn` folds the grain to and fro instead. Lichen, moss and dark pits are colour on top, by place on the wall, so they run on from stone to stone.
 - Corners. An outline by eye has too few and cuts them off. Boxes with their corners knocked off (`blunt`) read better than ovals.
 - Slips. Fill the triangles where four stones meet, but only with slips at least twice as long as high, or they look like ladders.
+- No courses at all: give `oldwall` `lay: fitted` (from `hewn.js`; the Island Bakery, P1710). `size` is a middling stone, `small` how many chips fill the gaps, `joint` the lime between them, `quoins: ['left', 'right']` squared blocks up the corners. It lays stones at the wall's own place, so for a wall off its frame move the frame, not `o`.
 - One stone at a time: `hewn(m, f, outline, { color }, { seed, pale, orange, moss, grow, cell, tint })`; `tint: (u, y) => ({ moss, pale, orange })` puts more of them in one place. `stump` is a chimney of the same stone worn to one lump, `sheet` a smooth skin through a net of points (mortar over a gable, a ridge, a post, a tank).
 
 - Too much mortar showing? `rag` (how far corners stray) is nearly always why, more than `joint`. At 0.075 the first try of this recipe was half mortar; at 0.034 it is a wall.

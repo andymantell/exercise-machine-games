@@ -4,6 +4,7 @@ import { GARRISON_GATE } from './garrisongate.js';
 import { GATEHOUSE_COTTAGE } from './gatehousecottage.js';
 import { GARRISON_HOUSES } from './garrisonhouses.js';
 import { POLREATH } from './polreath.js';
+import { ISLAND_BAKERY } from './islandbakery.js';
 import { PARADE } from './parade.js';
 import { RIVIERA_HOUSE } from './riviera.js';
 import { SHEARWATER } from './shearwater.js';
@@ -131,6 +132,7 @@ export const MADE = {
   ...GATEHOUSE_COTTAGE,
   ...GARRISON_HOUSES,
   ...POLREATH,
+  ...ISLAND_BAKERY,
   ...PARADE,
   ...RIVIERA_HOUSE,
   ...SHEARWATER,
