@@ -754,6 +754,24 @@ export function rooflightBox(m, f, { u0, u1, o0, o1, y0, y1, vent = null, look =
   m.flat(f, Array.from({ length: n }, (_, i) => at(i, 0.85, 0.14)), [0, 1, 0], lid); for (let i = 0; i < n; i++) { const a = ((i + 1) / n) * 6.28318, d = [Math.cos(a), 0, Math.sin(a)]; m.flat(f, [at(i, 1, 0), at(i + 1, 1, 0), at(i + 1, 1, 0.1), at(i, 1, 0.1)], d, lid); m.flat(f, [at(i, 1, 0.1), at(i + 1, 1, 0.1), at(i + 1, 0.85, 0.14), at(i, 0.85, 0.14)], [d[0], 0.9, d[2]], lid); }
 }
 
+// The lid and the cheeks of a long dormer that stands flush with the wall below it: the wall itself runs up through the eave to `head` and carries the windows (the gabled house by Porthcressa, P1072); f looks out of it. slope: [[o, y] of the ridge, [o, y] of the eave]; rise: how far its lid climbs for each metre back, until it meets the slope; over: how far the lid stands out; high: of its edge.
+export function flushDormer(m, f, { u0, u1, o = 0, head, slope: [[mid, top], [e, ye]], rise = 0.35, over = 0.14, high = 0.13, look = UPVC, edge = UPVC, cover = DORMER_LID }) {
+  const fall = (top - ye) / (e - mid), y = (v) => ye + fall * (e - v), lid = (v) => head + rise * (o - v), back = Math.max(mid, o - (head - y(o)) / (fall - rise)), p = o + over, a = u0 - over, b = u1 + over;
+  for (const [u, s] of [[u0, -1], [u1, 1]]) m.flat(f, [[u, o, y(o) - 0.1], [u, o, lid(o)], [u, back, lid(back)]], [s, 0, 0], look);
+  m.flat(f, [[a, p, lid(p) + high], [b, p, lid(p) + high], [b, back - 0.1, lid(back) + high * 0.5], [a, back - 0.1, lid(back) + high * 0.5]], [0, rise, 1], cover); m.flat(f, [[a, p, lid(p)], [b, p, lid(p)], [b, back, lid(back)], [a, back, lid(back)]], [0, -rise, -1], edge);
+  m.flat(f, [[a, p, lid(p)], [b, p, lid(p)], [b, p, lid(p) + high], [a, p, lid(p) + high]], [0, 1, 0], { ...edge, whole: true }); for (const [u, s] of [[a, -1], [b, 1]]) m.flat(f, [[u, p, lid(p)], [u, p, lid(p) + high], [u, back, lid(back) + high * 0.5], [u, back, lid(back)]], [s, 0, 0], { ...edge, whole: true });
+  if (m.level > 2) gutter(m, f, a, b, p, lid(p) + high * 0.7, edge);
+}
+
+const LAPSHADE = of('concrete', 0x77766f);
+// A deep band of wide boards, each lapping the next, round a flat-roofed room under the edge of its roof (P1072). line: [u, o] places with the outside on the left hand of the way it runs when `way` is -1, on the right when it is 1; n: how many boards; lean: how far each stands out at its foot.
+export function lappedBand(m, f, line, y0, y1, { n = 3, lean = 0.025, look = UPVC, way = 1 } = {}) {
+  for (let i = 1; i < line.length; i++) {
+    const [A, B] = way > 0 ? [line[i - 1], line[i]] : [line[line.length - i], line[line.length - i - 1]], P = xz(f, ...A), Q = xz(f, ...B), { f: g, long } = between(P, Q), k = m.level > 1 ? n : 1, h = (y1 - y0) / k;
+    for (let j = 0; j < k; j++) { const a = y0 + j * h, t = m.level > 1 ? lean : 0.02; m.flat(g, [[-t, t, a], [long + t, t, a], [long + t * 0.3, t * 0.3, a + h], [-t * 0.3, t * 0.3, a + h]], [0, 1, 0.05], look); m.flat(g, [[-t, t, a], [long + t, t, a], [long, 0, a], [0, 0, a]], [0, 0, -1], look); if (m.level > 2 && j) m.flat(g, [[0, t * 0.3 + 0.002, a - 0.012], [long, t * 0.3 + 0.002, a - 0.012], [long, t * 0.3 + 0.002, a], [0, t * 0.3 + 0.002, a]], [0, 1, 0], LAPSHADE); }
+  }
+}
+
 const STEP_FELT = of('concrete', 0x9da3a8), STEP_SLOPE = of('concrete', 0x77797a), STEP_BOARD = of('concrete', 0x57524e), STEP_HUNG = of('slate', 0x777976);
 // A roof in two parts, as houses of about 1960 have: flat over the front rooms, then up a step that is a row of windows, and from its head a single slope down to the back (the pink terrace on the Strand, P131, P597). f: the front's frame. u0, u1: this stretch of it; front: [o, y] of the flat part's edge at the wall, y its top; step: [o, y] the face with the windows and the top of its roof; back: [o, y] the foot of the slope;
 // eave: how far the flat part stands out over the front; holes: the openings in the step; hung: what it is faced with; ends: [left, right], the board along a free end, null where the next house joins.
