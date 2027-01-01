@@ -28,6 +28,7 @@ SIGNS = {
     "plank welcome": ("WELCOME", "special-elite", 400, 1.1, 0.12, 0, 0.03),
     "plank coffee": ("COFFEE", "special-elite", 400, 1.1, 0.12, 0, 0.03),
     "plank cakes": ("CAKES", "special-elite", 400, 1.1, 0.12, 0, 0.03),
+    "norrard": ("NORRARD", "tinos", 400, 1.0, 0.08, 0, 0),  # white on a slate beside the porch (P1265)
     "speros": ("Speros", "nothing-you-could-do", 400, 1.0, 0.0, 0, 0.045),  # white brush writing on a blue-grey board over the door (P456)
     "tearaway": ("TEARAWAY", "gelasio", "700-italic", 1.0, 0.05, 0, 0),  # a gig's bow (P456 shows its last letters)
     "deck top": ("Top Deck", "tinos", 700, 1.0, 0.03, 0.05, 0),  # white on a dark blue plate by Quarter Deck's door (P1499), as are the next two
