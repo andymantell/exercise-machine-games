@@ -1,5 +1,8 @@
 // Railings and steps.
-import { of } from './basics.js';
+import { block, pipe } from '../kit.js';
+import { gloss, of } from './basics.js';
+
+const BLACK_FLUE = gloss(0x1e2023, 'black');
 
 // Plain iron railings on a kerb: round bars through a flat rail, each with a small pointed head (P1389). At the middle level fewer bars and two rails.
 export function kerbRailings(m, f, u0, u1, o, foot, rail, look) {
@@ -21,3 +24,8 @@ export function timberSteps(m, f, [a, b], [o0, y0], [o1, y1], { n = m.level > 1 
     if (m.level < 2) continue; m.mesh.bar(f.at(g, o0, y0 + 0.95), f.at(g, o1, y1 + 0.95), 0.035, rail, 6); for (const k of [0, n / 2, n]) { const [o, y] = at(k); m.box(f, g - 0.045, g + 0.045, o - 0.045, o + 0.045, y - 0.4, y + 1.0, rail, { back: true }); }
   }
 }
+
+// A round stove flue out of a flat roof at [u, o], from y0 to y1, a collar at its foot and its head.
+export const stoveFlue = (m, f, u, o, y0, y1, look = BLACK_FLUE, r = 0.1) => { const [x, , z] = f.at(u, o, 0); m.mesh.lathe({ x, z, sides: m.level > 2 ? 16 : 8, rings: [[r * 1.6, y0], [r * 1.3, y0 + 0.11], [r, y0 + 0.13], [r, y1 - 0.12], [r * 1.15, y1 - 0.11], [r * 1.15, y1 - 0.02], [0.001, y1]], ...look }); };
+// A rain hopper under a flat roof's edge, its box u0..u1 from y1 down 0.17, and its pipe down the wall to y0.
+export function hopperPipe(m, f, { u, y0, y1, look = BLACK_FLUE, wide = 0.22 }) { if (m.level < 1) return; block(m, f, u - wide / 2, u + wide / 2, 0, 0.17, y1 - 0.17, y1, look, { c: 0.02 }); if (m.level > 1) block(m, f, u - wide / 3, u + wide / 3, 0, 0.13, y1 - 0.26, y1 - 0.16, look, { c: 0.03 }); pipe(m, f, u, 0.02, y0, y1 - 0.15, look); }

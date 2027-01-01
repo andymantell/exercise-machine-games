@@ -104,3 +104,18 @@ export function forkedTrunk(m, [x, z], y0, fork, heads, { r = 0.21, look = PALM_
   if (m.level < 1) return; const n = m.level > 2 ? 10 : m.level > 1 ? 6 : 3, bar = (a, b, w) => m.mesh.bar(a, b, w, look, n); bar([x, y0, z], [x, y0 + 0.7, z], r * 1.28); bar([x, y0 + 0.6, z], [x, fork, z], r);
   for (const [t, d, y] of heads) { const at = (k, h) => [x + Math.cos(t) * d * k, h, z + Math.sin(t) * d * k], q = at(0.58, fork + (y - fork) * 0.45); bar([x, fork - 0.05, z], q, r * 0.52); bar(q, at(1, y), r * 0.4); }
 }
+
+// A palm or yucca of its own shape: a trunk from `low` to `fork` ([u, o, y]), a branch to each of `heads` [u, o, y, size], a crown of `kind` on it, and `skirt` dead leaves hanging against the trunk. far: the colour of its heads from further off.
+export function palmTree(m, f, { low, fork, r = 0.1, heads, kind = 'palecrown', bark = of('concrete', 0x8c8070), far = 0x66763c, skirt = 0 }) {
+  if (m.level < 0.5) return; const fine = m.level > 1, near = m.level > 2, rows = [], dry = [0x9b8a63, 0x857452, 0xb29f74, 0x6f6046].map((h) => of('render', h)), A = f.at(...low), B = f.at(...fork);
+  m.mesh.bar(A, B, r, bark, near ? 12 : 5);
+  for (const [u, o, y, s] of heads) {
+    const [x, , z] = f.at(u, o, 0); if (fine || heads.length > 1) m.mesh.bar([B[0], B[1] - 0.1, B[2]], [x, y, z], r * 0.75, bark, near ? 9 : 4);
+    if (fine) rows.push([kind, x, z, y, s, u * 7 + o, 0]); else m.mesh.lathe({ x, z, sides: 5, rings: [[0.001, y - s * 0.38], [s * 0.42, y - s * 0.1], [s * 0.34, y + s * 0.3], [0.001, y + s * 0.47]], ...of('render', far) });
+  }
+  if (fine) for (let i = 0, k = near ? skirt : Math.round(skirt / 4); i < k; i++) { // longest and thickest just under the head
+    const q = (i * 0.618) % 1, a = i * 2.4, c = Math.cos(a), s = Math.sin(a), t = 1 - q * 0.5, [x, y, z] = A.map((v, j) => v + (B[j] - v) * t), high = q < 0.35, l = (high ? 0.75 : 0.4) + 0.4 * ((i * 0.37) % 1), v = near ? 0.024 : 0.045, R0 = r + 0.01, R1 = r + 0.05 + (high ? 0.24 : 0.12) * ((i * 0.71) % 1);
+    m.mesh.blade([[x + c * R0 - s * v, y, z + s * R0 + c * v], [x + c * R0 + s * v, y, z + s * R0 - c * v], [x + c * R1, y - l, z + s * R1]], [c, 0.3, s], dry[i % 4], [0.9, 0.9, 0.65]);
+  }
+  plant(m.mesh, rows, m.level, true);
+}
