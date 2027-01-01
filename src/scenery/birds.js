@@ -13,7 +13,7 @@ import { Flock } from './bird-look.js';
 import { AIR, arc, beat, clamp, ease, lerp, spells, steer, through, turn } from './bird-flight.js';
 import { ORDER, ROCKS, SHORES, TOWN, atRocks, atShore, atTown } from './birds-where.js';
 
-const LIVE = 900, CAP = 28; // m, at detail 1, that a place has its birds from; the most at one place there
+const LIVE = 900, CAP = 40; // m, at detail 1, that a place has its birds from; the most at one place there
 const CLOSE = 11, CLEAR = 60, ALIVE = 95; // m at detail 1: the finest model, the middle one, and as far as standing birds stir
 // How near they let you come, m: on foot or flying about, and in a boat under way. Judged, but shags and oystercatchers are known to be the first to go.
 const SHY = { herring: [2.2, 11], blackback: [6, 18], lesser: [5, 14], oystercatcher: [12, 26], shag: [9, 24], turnstone: [3.5, 9] };
@@ -154,7 +154,7 @@ export async function createBirds(ctx, heightAt) {
       if (d > 70) { dx = gx / d; dz = gz / d; v = a.cruise + hypot(bx, bz) * 0.3; }
       else if (hypot(rx, rz) > 6) { // enough air coming at them to hang in, going along with her
         const k = min(1, 5 / (d || 1)) * 0.55, ux = bx + gx * k - w.x, uz = bz + gz * k - w.z, l = hypot(ux, uz), c = clamp(l, 6, 17) / (l || 1); steer(b, dt, ux * c, uz * c, climb, w, 0.6); pose(b, dt, climb, hypot(rx, rz)); return;
-      } else { const e = clamp((d - b.ring) / 8, -1, 1), t = (1 - abs(e) * 0.8) * b.way; const mx = (-gz / (d || 1)) * t + (gx / (d || 1)) * e, mz = (gx / (d || 1)) * t + (gz / (d || 1)) * e; through(mx, mz, a.wheel * 0.9, { x: rx, z: rz }, A); steer(b, dt, A.x, A.z, climb, w, 0.9); pose(b, dt, climb, w.speed); if (s.working && W.t > b.hungry && d < b.ring * 1.5) { b.hungry = W.t + 12 + rand() * 45; const h = atan2(-w.x, -w.z); b.plan = { to: 'land', wet: true, h: w.speed > 2 ? h : b.h, since: W.t, s: { x: s.x - fx * (7 + rand() * 12) - fz * (rand() - 0.5) * 14, z: s.z - fz * (7 + rand() * 12) + fx * (rand() - 0.5) * 14, y: W.tide } }; b.stay = 4 + rand() * 12; b.peck = true; if (rand() < 0.6) call(b, 1); } return; }
+      } else { const e = clamp((d - b.ring) / 8, -1, 1), t = (1 - abs(e) * 0.8) * b.way; const mx = (-gz / (d || 1)) * t + (gx / (d || 1)) * e, mz = (gx / (d || 1)) * t + (gz / (d || 1)) * e; through(mx, mz, a.wheel * 0.9, { x: rx, z: rz }, A); steer(b, dt, A.x, A.z, climb, w, 0.9); pose(b, dt, climb, w.speed); if (s.working && W.t > b.hungry && d < b.ring * 1.5) { b.hungry = W.t + 12 + rand() * 45; const h = atan2(-w.x, -w.z); b.plan = { to: 'land', wet: true, h: w.speed > 2 ? h : b.h, since: W.t, s: { x: s.x - fx * (4 + rand() * 10) - fz * (rand() - 0.5) * 14, z: s.z - fz * (4 + rand() * 10) + fx * (rand() - 0.5) * 14, y: W.tide } }; b.stay = 4 + rand() * 12; b.peck = true; if (rand() < 0.6) call(b, 1); } return; }
     }
     if (p.to !== 'pass' && W.t > (b.look ?? 0)) { b.look = W.t + 0.25; b.low = max(floorAt(b.x, b.z), floorAt(b.x + sin(b.h) * 9, b.z + cos(b.h) * 9)); } if (b.y < (b.low ?? -9) + 1 && p.to !== 'pass' && !(p.to === 'land' && p.wet)) climb = max(climb, 2);
     through(dx, dz, v, w, A); steer(b, dt, A.x, A.z, climb, w, most); pose(b, dt, climb, w.speed);
@@ -197,7 +197,7 @@ export async function createBirds(ctx, heightAt) {
     for (const s of ships.values()) { const want = round(s.want * ctx.detail.finer ** 0.9), first = s.fresh === undefined; s.fresh = W.t; let has = 0; for (const b of all) if (b.boat === s) has++; if (has > want) { const b = all.find((o) => o.boat === s && o.mode === 'fly'); if (b) { b.boat = null; b.plan = { to: 'pass', dx: sin(b.h), dz: cos(b.h), y: 9, low: 0, gull: true }; } } if (has >= want || (!first && rand() > 0.5)) continue; for (let i = first ? want - has : 1; i > 0; i--) join(s, first); }
   }
   function join(s, first) { // they come from behind her; those with her when she comes in sight are there already
-    const kind = rand() < 0.68 ? 'herring' : rand() < 0.55 && W.month > 1 && W.month < 9 ? 'lesser' : 'blackback', b = born(kind, null), a = s.heading + PI + (rand() - 0.5) * 1.6, r = first ? 8 + rand() * 25 : 260 + rand() * 120; Object.assign(b, { boat: s, x: s.x + sin(a) * r, z: s.z + cos(a) * r, h: s.heading, v: 9, mode: 'fly', doing: 'fly', plan: { to: 'follow' }, aft: 3 + rand() * 16, side: (rand() - 0.5) * 16, high: 3 + rand() * rand() * 11, ring: 7 + rand() * 9, way: rand() < 0.5 ? 1 : -1, hungry: W.t + rand() * 20 }); b.y = W.tide + b.high;
+    const kind = rand() < 0.68 ? 'herring' : rand() < 0.55 && W.month > 1 && W.month < 9 ? 'lesser' : 'blackback', b = born(kind, null), a = s.heading + PI + (rand() - 0.5) * 1.6, r = first ? 8 + rand() * 25 : 260 + rand() * 120; Object.assign(b, { boat: s, x: s.x + sin(a) * r, z: s.z + cos(a) * r, h: s.heading, v: 9, mode: 'fly', doing: 'fly', plan: { to: 'follow' }, aft: rand() * 12, side: (rand() - 0.5) * 16, high: 3 + rand() * rand() * 11, ring: 7 + rand() * 9, way: rand() < 0.5 ? 1 : -1, hungry: W.t + rand() * 20 }); b.y = W.tide + b.high;
   }
   let passing = 0, cry = 0;
   function pass() {
