@@ -265,3 +265,8 @@ export function cableLadder(m, at, ys, [nx, nz], wide, { look = gloss(0x77736a, 
     if (near) for (let k = 0; k < n; k++) { const u = ((k + 0.5) / n - 0.5) * (wide - 0.08); if (chance(seed * 13 + k) > 0.3) m.mesh.bar(P(a, u), P(b, u), 0.026 + 0.012 * chance(seed + k * 7), look, 5); } else { const q = [P(a, -wide / 2 + 0.05), P(a, wide / 2 - 0.05), P(b, wide / 2 - 0.05), P(b, -wide / 2 + 0.05)]; m.mesh.poly(q, { ...look, whole: true }); m.mesh.poly([...q].reverse(), { ...look, whole: true }); }
     if (near) for (let y = a; y < b; y += 1.2) m.mesh.bar(P(y, -wide / 2, -0.05), P(y, wide / 2, -0.05), 0.03, rail, 4); }
 }
+// A dish behind a flat round cover, as radio links on masts have: a short drum closed at both ends (Halangy Down, P413). c: its middle; n: the way [x, y, z] it looks; r: its half width; deep: from back to cover.
+export function drumDish(m, c, n, r, deep = 0.35, look = gloss(0xe2e4e3)) {
+  const l = Math.hypot(...n), d = n.map((v) => v / l), k = Math.hypot(d[0], d[2]) || 1, e = [-d[2] / k, 0, d[0] / k], g = [d[1] * e[2] - d[2] * e[1], d[2] * e[0] - d[0] * e[2], d[0] * e[1] - d[1] * e[0]], N = m.level > 2 ? 20 : m.level > 1 ? 12 : 8, at = (h) => c.map((v, i) => v + d[i] * h);
+  m.mesh.bar(at(-deep / 2), at(deep / 2), r, { ...look, whole: true }, N); for (const s of [-1, 1]) { const q = Array.from({ length: N }, (_, i) => { const t = (i / N) * 6.28319; return at((s * deep) / 2).map((v, j) => v + r * 0.985 * (e[j] * Math.cos(t) + g[j] * Math.sin(t))); }); m.mesh.poly(q, { ...look, whole: true }); m.mesh.poly([...q].reverse(), { ...look, whole: true }); }
+}
