@@ -108,6 +108,7 @@ import { HIGHER_TOWN } from './highertown.js';
 import { HUGH_STREET } from './hughstreet.js';
 import { THE_BANK } from './thebank.js';
 import { STRAND_EAST } from './strandeast.js';
+import { STRAND_SHELTER } from './strandshelter.js';
 import { STRAND_TWELVE } from './strand12.js';
 import { BALCONY_HOUSE } from './balconyhouse.js';
 import { TRINITY_COTTAGES } from './trinitycottages.js';
@@ -445,6 +446,7 @@ export const MADE = {
   ...CARN_THOMAS,
   ...STRAND_ROW,
   ...STRAND_EAST,
+  ...STRAND_SHELTER,
   ...STRAND_TWELVE,
   ...BALCONY_HOUSE,
   ...TRINITY_COTTAGES,

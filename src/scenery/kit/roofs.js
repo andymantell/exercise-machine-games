@@ -671,3 +671,10 @@ export function hipCorner(m, f, { at: [U, O], side: A, behind: B, slates, cover,
   }
   if (m.level > 1) { capTiles(m, f, [...b, low + 0.02], [...a, top + 0.03], { tones, much: 0, seed }); const { g, s } = outward(f, b[0], -1), W = f.back(0, 0), run = (e, p, q, o, y) => (near ? gutter(m, e, Math.min(p, q), Math.max(p, q), o, y - 0.02, spout) : m.box(e, Math.min(p, q), Math.max(p, q), o, o + 0.11, y - 0.09, y - 0.01, spout, { under: true, back: true })); run(W, -U, -b[0], -b[1], B.eave[1]); run(g, s * O, s * b[1], 0, A.eave[1]); }
 }
+
+const MILKY = of('render', 0xe4e9e8);
+// A strip of milky corrugated sheet let into a slope of slates from ridge to eave, to light what stands under it (the shelter on the Strand, P206, P1146). u0, u1: its sides; top, foot: [o, y] of the slates it lies on; lift: how far it stands over them. From afar it is one pale stripe.
+export function milkyStrip(m, f, { u0, u1, top, foot, look = MILKY, lift = 0.045, pitch = 0.076 }) {
+  const run = Math.hypot(foot[0] - top[0], top[1] - foot[1]), n = [Math.sign(foot[0] - top[0]) * (top[1] - foot[1]) / run * lift, Math.abs(foot[0] - top[0]) / run * lift], o0 = top[0] + n[0], o1 = foot[0] + n[0], y0 = top[1] + n[1], y1 = foot[1] + n[1];
+  if (m.level > 2) corrugated(m, f, { u0, u1, o0, y0, o1, y1 }, look, { pitch, deep: 0.016, vary: 0.05, under: look }); else m.flat(f, [[u0, o0, y0], [u1, o0, y0], [u1, o1, y1], [u0, o1, y1]], [0, n[0], n[1]], look);
+}

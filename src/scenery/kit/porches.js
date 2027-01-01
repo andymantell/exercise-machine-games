@@ -386,6 +386,18 @@ export function clearLights(m, f, o, { u0, u1, y0, y1, posts = [], vents = [], p
   for (const [a, b, y] of vents) { B(a, b, -0.07, 0.012, y - 0.045, y + 0.045); for (const u of [a + 0.03, b - 0.03]) B(u - 0.03, u + 0.03, -0.05, 0.014, y + 0.045, y1 - 0.06); B(a, b, -0.05, 0.014, y1 - 0.11, y1 - 0.06); }
 }
 
+// A thin white partition with small-paned windows that are seen right through, both its faces finished (the shelter on the Strand, P1146, P206): it stands at o, `thick` through. lights: [[u0, u1, y0, y1], ...]; grid: panes across and down. Close to there is nothing between the bars, as in
+// `clearLights`; from across a field its panes are drawn as any window's are, and from the far side of the harbour it is a plain wall.
+export function clearScreen(m, f, o, { u0, u1, y0, y1, lights = [], grid = [2, 3], thick = 0.09, look = of('render', 0xeceae2), paint = WHITE }) {
+  const h = thick / 2, r = f.back(0, 0), gaps = m.level < 1 ? [] : lights.map(([a, b, c, d]) => ({ u0: a, u1: b, y0: c, y1: d, style: m.level < 2 ? { split: [0.5] } : null, sill: false, deep: h, paint }));
+  m.wall(f, { u0, u1, o: o + h, y0, top: [[u0, y1], [u1, y1]], look, holes: gaps }); m.wall(r, { u0: -u1, u1: -u0, o: h - o, y0, top: [[-u1, y1], [-u0, y1]], look, holes: gaps.map((g) => ({ ...g, u0: -g.u1, u1: -g.u0 })) });
+  if (m.level < 2) return; const B = (a, b, c, d, w) => m.box(f, a, b, o - w, o + w, c, d, paint, { under: true, back: true }), e = 0.045, bar = 0.011;
+  for (const [a, b, c, d] of lights) {
+    B(a, b, c, c + e, h + 0.012); B(a, b, d - e, d, h - 0.01); B(a, a + e, c + e, d - e, h - 0.01); B(b - e, b, c + e, d - e, h - 0.01);
+    for (let i = 1; i < grid[0]; i++) { const u = a + ((b - a) * i) / grid[0]; B(u - bar, u + bar, c + e, d - e, 0.016); } for (let j = 1; j < grid[1]; j++) { const y = c + ((d - c) * j) / grid[1]; B(a + e, b - e, y - bar, y + bar, 0.014); }
+  }
+}
+
 const LEAD_STRIP = of('render', 0xb9bdbd);
 // A small closed porch under a lean-to roof of slates against a wall at o = 0 of f (the end doors at Old Town, P1073). out: how far it stands; eave, top: heights of the slates at their foot and at the wall; front: holes of the wall before you; near, far: of the
 // walls at u0 and u1, near's u running outward from 0 to out, far's from -out to 0.
