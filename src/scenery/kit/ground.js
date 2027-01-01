@@ -322,6 +322,24 @@ export function greatBoulder(m, f, u, o, y, [l, w, h], { turn = 0, tilt = 0, squ
   m.mesh.patch(P, N.map((g) => { const r = Math.hypot(...g) || 1; return g.map((v) => v / r); }), K, UV, tri, LAYER.concrete);
 }
 
+const MOUNT_TONES = [0x84827c, 0x716f6b, 0x95938c], MOUNT_CORE = of('concrete', 0x3c382d), MOUNT_MOSS = [0x6b7a36, 0x56682b, 0x7f8a44].map((h) => of('render', h));
+// A mounting block of old granite against a wall: great worn slabs one over another as steps, squared rubble under them, moss where each step meets the next (the Garrison, P1688). In f u runs up towards whoever mounts last: the lowest step's nose is at the largest u, o is out to the road, its face at 0. steps: [nose, top, thick] each, the lowest first; the last one is the slab stood on, from its nose back to `back`. wide: how deep it is to the wall; foot: the road; down: [[u0, u1, top], ...] the stones its far end comes down by.
+export function mountingBlock(m, f, { steps, back, wide = 0.78, foot, down = [], tones = MOUNT_TONES, seed = 1 }) {
+  const fine = m.level > 1, near = m.level > 2, q = (k) => chance(seed * 3.3 + k * 1.618), stone = (u0, u1, o0, o1, y0, y1, k, how) => greatBoulder(m, f, (u0 + u1) / 2, (o0 + o1) / 2, (y0 + y1) / 2, [u1 - u0, o1 - o0, y1 - y0], { square: 1.7, cut: 0, rough: 0.03, tones, lichen: 0.1, fine: 0.022, turn: (q(k + 50) - 0.5) * 0.03, seed: seed + k * 1.7, ...how });
+  steps.forEach(([nose, top, thick], i) => {
+    const last = i === steps.length - 1, to = last ? back : steps[i + 1][0] - 0.24, low = Math.max(foot - 0.12, top - thick);
+    stone(to, nose, -wide, 0.02 + 0.03 * (q(i) - 0.5), low, top, i, { rough: last ? 0.02 : 0.03 });
+    if (near && !last) for (let j = 0; j < 80; j++) { const o = -wide * (0.06 + 0.9 * q(j * 3.1 + i * 91)), r = 0.02 + 0.045 * q(j * 1.7 + i * 91), u = steps[i + 1][0] + 0.005 + 0.1 * q(j * 2.3 + i * 91) ** 2, y = top + 0.006; for (let b = 0; b < 5; b++) { const a = q(j + b * 7.7) * 6.283, d = [Math.cos(a) * 0.5, Math.sin(a) * 0.5], p = f.at(u, o, y), e = f.at(u + d[0] * r, o + d[1] * r, y + r * 0.9); m.mesh.blade([[p[0] - d[1] * 0.01, p[1], p[2] + d[0] * 0.01], [p[0] + d[1] * 0.01, p[1], p[2] - d[0] * 0.01], e], [0, 1, 0], MOUNT_MOSS[(j + b) % 3], [0.6, 0.6, 1.1]); } }
+  });
+  // what stands under them: a dark core, and close to its road side stone by stone
+  const nose = steps.at(-1)[0], parts = [...down.map(([a, b, t]) => [a, b, t]), [back, nose - 0.06, steps.at(-1)[1] - steps.at(-1)[2]], ...steps.slice(0, -1).map(([u, top, thick], i) => [steps[i + 1][0] - 0.1, u - 0.05, top - thick]).filter((p) => p[2] > foot + 0.05)];
+  parts.forEach(([a, b, t], i) => {
+    m.box(f, a, b, -wide, fine ? -0.05 : 0, foot - 0.3, t + 0.01, fine ? MOUNT_CORE : of('concrete', tones[1]), { back: true }); if (!fine) return;
+    const rows = Math.max(1, Math.round((t - foot) / 0.27)), h = (t - foot + 0.06) / rows;
+    for (let r = 0; r < rows; r++) for (let u = a, j = 0; u < b - 0.02; j++) { let l = 0.26 + 0.34 * q(i * 13 + r * 5 + j); if (b - u - l < 0.16) l = b - u; const y = foot - 0.06 + r * h; stone(u + 0.006, u + l - 0.006, -0.32, 0.015 * (q(j + r * 3 + i) - 0.3), y + 0.005, y + h - 0.006, 20 + i * 13 + r * 5 + j, { fine: 0.026, rough: 0.045, square: 1.1 }); if (i < down.length && i === 0) stone(a - 0.02, a + 0.3, -wide + 0.02, -0.34, y + 0.005, y + h - 0.006, 80 + r, { fine: 0.04, rough: 0.045, square: 1.1 }); u += l; }
+  });
+}
+
 // What `draw(m, f)` lays on a wall (u along it, y up it) laid down flat instead: u runs along f from u0, y goes back from o0, and it looks up from the height y, a number or a sum of (u, o). For stones of `hewn` and `laid` as paving or as the top of a wall.
 export function laidFlat(m, f, y, draw) {
   const M = m.mesh, from = M.position.length, up = typeof y === 'function' ? y : () => y; draw(m, { t: [1, 0], n: [0, 1], x: 0, z: 0, at: (u, o, v) => [u, v, o] });

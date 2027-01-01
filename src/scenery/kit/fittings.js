@@ -748,3 +748,11 @@ export function weatherMast(m, f, u, o, y0, { high = 1.0, look = of('render', 0x
   for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { m.mesh.bar(f.at(u, o, y), f.at(u + a * 0.17, o + b * 0.17, y), 0.006, look, 4); m.box(f, u + a * 0.19 - 0.022, u + a * 0.19 + 0.022, o + b * 0.19 - 0.022, o + b * 0.19 + 0.022, y - 0.028, y + 0.028, look, { back: true, under: true }); }
   m.mesh.bar(f.at(u - 0.13, o, y0 + high * 0.78), f.at(u + 0.1, o, y0 + high * 0.78), 0.007, look, 4); m.flat(f, [[u + 0.02, o, y0 + high * 0.74], [u + 0.12, o, y0 + high * 0.77], [u + 0.1, o, y0 + high * 0.82]], [0, 1, 0], look); m.flat(f, [[u + 0.02, o, y0 + high * 0.74], [u + 0.12, o, y0 + high * 0.77], [u + 0.1, o, y0 + high * 0.82]], [0, -1, 0], look); const [x, , z] = f.at(u - 0.13, o, 0); m.mesh.lathe({ x, z, sides: 10, rings: [[0.01, y0 + high * 0.72], [0.05, y0 + high * 0.75], [0.055, y0 + high * 0.8], [0.01, y0 + high * 0.83]], ...look });
 }
+
+// A small black coach lantern on a wall, hung close to it from a scroll: six dull panes between thin bars under a hood (Teania, P982). y: the middle of its glass.
+export function wallLantern(m, f, u, y, { o = 0, size = 1, look = gloss(0x1f2022, 'black'), glass = gloss(0x6d6a5c, 'grey') } = {}) {
+  if (m.level < 2) return; const k = size, c = o + 0.13 * k, [x, , z] = f.at(u, c, 0), sides = 6, ring = (rings, l) => m.mesh.lathe({ x, z, sides, rings: rings.map(([r, h]) => [r * k, y + h * k]), ...l });
+  ring([[0.04, -0.13], [0.055, -0.12], [0.075, 0.09]], glass); ring([[0.095, 0.085], [0.1, 0.1], [0.05, 0.16], [0.02, 0.18], [0.012, 0.22]], look); ring([[0.012, -0.19], [0.03, -0.16], [0.05, -0.13], [0.056, -0.115]], look);
+  for (let i = 0; i < 6; i++) { const a = (i / 6) * 6.2832, p = (r, h) => [x + Math.cos(a) * r * k, y + h * k, z + Math.sin(a) * r * k]; m.mesh.bar(p(0.056, -0.12), p(0.078, 0.09), 0.006 * k, look, 4); }
+  m.box(f, u - 0.03 * k, u + 0.03 * k, o, o + 0.02, y - 0.1 * k, y + 0.16 * k, look, { under: true }); m.mesh.bar(f.at(u, o, y - 0.05 * k), f.at(u, c, y - 0.17 * k), 0.009 * k, look, 5); m.mesh.bar(f.at(u, o, y + 0.13 * k), f.at(u, c, y + 0.2 * k), 0.008 * k, look, 5);
+}

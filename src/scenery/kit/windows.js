@@ -674,6 +674,12 @@ export function archedSash(m, f, p, o, { look = UPVC_WHITE, reveal = of('concret
   if (low) { const y = at(low[0]); block(m, f, L, R, o, F - 0.02, p.foot + frame, y, low[1], { c: 0.004 }); B(L, R, y - 0.025, y + 0.03, F); }
 }
 
+// A smooth painted surround that follows an arched opening p (a `roundArch`) from its sill up one side, over and down the other, with a sill of the same under it (the Old Wesleyan Chapel, Hugh Town, P1403): wide: its breadth, out: how proud it stands; sill: how high the sill is, 0 for none, past: how far it reaches beyond the surround.
+export function archBand(m, f, p, { wide = 0.12, out = 0.03, sill = 0.12, past = 0.05, look = of('render', 0xeeece5) } = {}) {
+  const n = m.level > 2 ? 9 : m.level > 1 ? 5 : 2, A = outline(p, n, 0, p.foot), B = outline(p, n, wide, p.foot), whole = { ...look, whole: true }; if (sill) m.box(f, p.c - p.r - wide - past, p.c + p.r + wide + past, 0, out + 0.06, p.foot - sill, p.foot + 0.01, whole, { under: true });
+  for (let i = 1; i < A.length; i++) { const at = (L, k, o) => [L[k][0], o, L[k][1]], e = [(B[i][0] + B[i - 1][0]) / 2 - p.c, 0, i > 1 && i < A.length - 1 ? (B[i][1] + B[i - 1][1]) / 2 - p.spring : 0]; m.flat(f, [at(A, i - 1, out), at(A, i, out), at(B, i, out), at(B, i - 1, out)], [0, 1, 0], whole); if (m.level > 1) m.flat(f, [at(B, i - 1, 0), at(B, i, 0), at(B, i, out), at(B, i - 1, out)], e, look); }
+}
+
 // An arched opening p that has been walled up: a smooth panel `deep` behind the wall's face, its sides in `reveal`.
 export function blindArch(m, f, p, { deep = 0.12, look = of('render', 0xc9bda0), reveal = of('concrete', 0x8b7d68) } = {}) {
   const n = m.level > 2 ? 9 : m.level > 1 ? 5 : 2, edge = outline(p, n, 0, p.foot); m.flat(f, edge.map(([u, y]) => [u, -deep, y]), [0, 1, 0], look); if (deep <= 0) return;
@@ -834,4 +840,12 @@ export function nichedSashes(m, f, niches, { o = 0, look = UPVC_WHITE, side = lo
     if (m.level >= 1) m.wall(g, { u0, u1, y0, top: [[u0, y1], [u1, y1]], look: side, holes: m.level > 1 ? ps.flatMap((p) => p.holes) : [] });
     ps.forEach((p, j) => archedSash(m, g, p, m.level > 1 ? -0.07 : 0.012, { look, reveal: side, frame: 0.05, bars: [], meet, seed: seed + i * 7 + j * 3 })); if (m.level > 1) m.box(f, u0 - 0.03, u1 + 0.03, o - deep, o + 0.045, y0 - 0.05, y0, ledge, { under: true });
   });
+}
+
+// A flat iron hinge on a door of boards, its middle or its pin at u, y, lying on the face o (the garage at Teania, P982): without `strap` a pair of long pointed leaves meeting at a knuckle; with it (1 or -1) one long strap running that way along u from an upright plate. long: how far it reaches.
+export function plateHinge(m, f, u, o, y, { strap = 0, long = 0.56, look = gloss(0x8a929a, 'grey') } = {}) {
+  if (m.level < 2) return; const p = o + 0.008, a = long / 2, flat = (q) => m.flat(f, q.map(([x, h]) => [u + x, p, y + h]), [0, 1, 0], look), K = (x, h, r) => m.level > 2 && m.mesh.bar(f.at(u + x, p + 0.004, y - h), f.at(u + x, p + 0.004, y + h), r, look, 6);
+  if (!strap) { flat([[-a, -0.006], [-0.02, -0.045], [0.02, -0.045], [a, -0.006], [a, 0.006], [0.02, 0.045], [-0.02, 0.045], [-a, 0.006]]); K(0, 0.05, 0.012); return; }
+  const s = strap, line = [[0.04 * s, -0.03], [long * s, -0.021], [long * s, 0.021], [0.04 * s, 0.03]]; flat(s > 0 ? line : [line[1], line[0], line[3], line[2]]); flat([[-0.035, -0.085], [0.035, -0.085], [0.035, 0.085], [-0.035, 0.085]]); K(0.02 * s, 0.085, 0.014);
+  if (m.level > 2) for (const x of [0.16, 0.5, 0.85]) { const c = f.at(u + x * long * s, p, y), d = f.at(u + x * long * s, p + 0.007, y); m.mesh.bar(c, d, 0.011, look, 6); }
 }
