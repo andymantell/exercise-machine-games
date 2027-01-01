@@ -59,6 +59,7 @@ Chimneys: shafts, pots and cowls.
 - `octagon(f, u, o, rings, look, seed = 1)`: A shaft of eight flat sides: rings of [half its width, y].
 - `taperPot(f, u, o, y, h, r, look)`: A pot that narrows upward to a collar, h tall and r wide.
 - `cementStack(f, u0, u1, o0, o1, { foot, band, top, look, inn = 0.14, rise = 0.1 })`: A stack of bare cement from `foot`: its shaft, a thin course standing out at `band`, more shaft, and a top that slopes in to its pots.
+- `wornStack(f, [u0, u1, o0, o1, foot, top], { look = WORN, skirt, pots = [], clay = RED, slump = 0.01, r = 0.105 })`: A stone stack rendered over long ago: one course standing out near its top, mortar drawn in round the pots, a skirt where it leaves the slates at height `skirt`. pots: [[u, o, high], ...]; slump: how far the mortar draws in, more for one rounded off.
 
 ### kit/fittings.js
 What is fixed to a house: aerials, lamps, name slates, meters, pipes.
@@ -70,6 +71,8 @@ What is fixed to a house: aerials, lamps, name slates, meters, pipes.
 - `nameplate(f, u0, u1, y0, y1, lines, high, o = 0)`: A slate with a cottage's name on it, each line of it in white letters: [name, foot, how wide].
 - `meterBox(f, u0, u1, y0, y1, stripe)`: A white plastic meter box on a wall; stripe: a grey band across its door in place of a lock.
 - `fairyLights(f, line, seed = 1)`: Small white lamps on a dark wire, hung in shallow loops from one point [u, o, y] of a frame to another.
+- `wallCable(f, u, y0, y1, o = 0.03, look = ENAMEL)`: A black cable clipped down a wall at u, from y1 to y0. Only close to.
+- `rustRun(f, u, y0, y1, w = 0.09, look = of('concrete', 0x6b4128))`: The brown stain iron leaves down a wall, widest at its head. Only close to.
 
 ### kit/furniture.js
 What stands in a garden or on a terrace: chairs, tables, parasols, barbecues, pots. Most of it stands at u, o of a frame, at height y; `turn` is round from the way the frame looks.
@@ -97,6 +100,7 @@ What is underfoot: paving, flags, brick.
 - `flags(f, ring, y, seed)`: Paving inside a ring of [u, o] that turns no corner inwards along o: one bed, and close to a flag to each 0.6 by 0.45 m on it.
 - `brickPaving(f, u0, u1, o0, o1, y)`: Brick paving inside u0..u1, o0..o1: one bed, and close to each brick to itself.
 - `flatRing(f, ring, y, look)`: One level sheet inside a ring of [u, o] at height y: a lawn, a bed, a terrace.
+- `pavement(f, u0, u1, y, { wide = 1.15, kerb = 0.1, seed = 1, wet = true } = {})`: A street's pavement along a front from u0 to u1, out to `wide`: grey concrete in long bays, darker along the wall where the rain runs, a granite kerb. y: its height at u, so that it climbs with the street; kerb: how far it stands over the road (0.01 where it is dropped for cars).
 
 ### kit/lettering.js
 The words on signs (tools/scenery/lettering.py makes their shapes from open typefaces, each picked to match its sign's photograph).
@@ -134,6 +138,7 @@ Roofs: slopes of slates and tiles with their undersides, edges, hips and boards.
 - `gableCopings(g, { mid, half, eave, top, thick = 0.13, back = -0.32, front = 0.05, look = CAPSTONE })`: Coping up a gable that looks along +o or -o of `g`: stones that stand over the slates, a small block at the top, one carved foot each side.
 - `tileSlope(f, { left, right, top: [o0, y0], foot: [o1, y1], kind = 'brown', seed = 1 })`: One slope of rolled tiles. left, right: where its sides are, a share t of the way down from its top to its foot; kind: one of KINDS, or your own { far, tones, wide, gauge }.
 - `lichenSlate(hex, patch, much)`: Slates with the grey-green and orange lichen the sea wind brings, as a cover for `roof`: their colour, the lichen's, how much of it.
+- `vergeBed(f, u, line, { w = 0.1, look = MORTARED, side = 0 } = {})`: The bed of cement along the sloping edge of a slate roof, or where two roofs meet: `line` [[o, y], ...] down the slates at u, `w` wide; side: -1 or 1 where it also shows from the gable on that side.
 
 ### kit/walls.js
 Walls of a house: stone, boards, hung slates, piers, and plain ones with their openings; lower blocks and wings.
@@ -177,6 +182,8 @@ Windows, doors and what goes with them, more than kit.js has: what a wall leaves
 - `ledgesAndHeads(g, holes, o, stone)`: Slate sills under openings that have `ledge`, long stone lintels over those that have `head` when the wall is of `stone`.
 - `flushCasement(u0, u1, y0, y1, style, more)`: A white casement almost flush with its wall.
 - `bowWindow(f, { a, b, y0, y1, rise = 0.24, hood = 0, light = {}, seed = 1 })`: A shallow bow window from a to b: four lights round a curve, `rise` forward at its middle, on a white sill under a hood of slate, or, with `hood`, a flat white one that high. light: what its windows are given (paint, style and so on).
+- `stoneSides(f, holes, deep, look = SIDES)`: The sides of openings cut through a thick stone wall, from its face back to the frame, `deep` behind it: cement, or `look`. Only close to.
+- `doorBand(f, { u0, u1, y1 }, { wide = 0.15, deep = 0.2, foot, look = BAND })`: A plain painted band up both sides of a door and across its head, standing proud of a stone wall, its sides painted to the door `deep` behind; foot: the pavement.
 
 ### kit/yardwalls.js
 Walls, boulders and fences of gardens and yards, along a line of places.

@@ -41,3 +41,11 @@ export function cementStack(m, f, u0, u1, o0, o1, { foot, band, top, look, inn =
   const B = (g, y0, y1, l = look, way) => block(m, f, u0 - g, u1 + g, o0 - g, o1 + g, y0, y1, l, { c: 0.02, back: true, ...(way && { way }) }); B(0, foot, band); if (m.level > 1) B(0.045, band, band + 0.05); B(0, band + 0.05, top);
   const cu = (u0 + u1) / 2, co = (o0 + o1) / 2; B(0, top, top + rise, look, ([u, o, y]) => { const t = 1 - (inn * 2 * (y - top)) / rise / 0.6; return [cu + (u - cu) * t, co + (o - co) * Math.min(1, t + 0.15), y]; });
 }
+
+const WORN = of('concrete', 0x8f897d), SKIRT = of('concrete', 0x77746c), RED = of('concrete', 0x8a4835);
+// A stone stack rendered over long ago: one course standing out near its top, mortar drawn in round the pots, a skirt where it leaves the slates at height `skirt`. pots: [[u, o, high], ...]; slump: how far the mortar draws in, more for one rounded off.
+export function wornStack(m, f, [u0, u1, o0, o1, foot, top], { look = WORN, skirt, pots = [], clay = RED, slump = 0.01, r = 0.105 }) {
+  const B = (g, y0, y1, l, c) => block(m, f, u0 - g, u1 + g, o0 - g, o1 + g, y0, y1, l, { c, back: true });
+  if (m.level < 2) m.box(f, u0, u1, o0, o1, foot, top, look, { back: true }); else { B(0, foot, top - 0.16, look, 0.03); B(0.045, top - 0.17, top - 0.09, look, 0.015); B(-slump, top - 0.09, top + slump, look, 0.045); if (skirt) B(0.035, skirt - 0.16, skirt + 0.16, SKIRT, 0.02); }
+  for (const [u, o, high] of pots) chimneyPot(m, f, u, o, top, high, clay, r);
+}

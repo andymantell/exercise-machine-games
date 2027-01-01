@@ -79,3 +79,9 @@ export function tileSlope(m, f, { left, right, top: [o0, y0], foot: [o1, y1], ki
 
 // Slates with the grey-green and orange lichen the sea wind brings, as a cover for `roof`: their colour, the lichen's, how much of it.
 export const lichenSlate = (hex, patch, much) => { const a = lin(hex), b = lin(patch), at = ([x, , z]) => { const s = Math.max(0, Math.sin(x * 1.7 + z * 0.8) * Math.sin(z * 2.2 - x * 0.5) - 0.3) * much; return a.map((v, i) => v + (b[i] - v) * s); }; return { layer: LAYER.slate, color: a, stain: at }; };
+
+const MORTARED = of('concrete', 0xb5b0a4);
+// The bed of cement along the sloping edge of a slate roof, or where two roofs meet: `line` [[o, y], ...] down the slates at u, `w` wide; side: -1 or 1 where it also shows from the gable on that side.
+export function vergeBed(m, f, u, line, { w = 0.1, look = MORTARED, side = 0 } = {}) {
+  if (m.level < 1) return; for (let i = 1; i < line.length; i++) { const [o, y] = line[i - 1], [p, z] = line[i], lean = Math.sign(p - o) * (y > z ? 0.5 : -0.5), a = u - w / 2, b = u + w / 2; m.flat(f, [[a, o, y + 0.055], [b, o, y + 0.055], [b, p, z + 0.055], [a, p, z + 0.055]], [0, lean, 1], look); if (side) { const e = side < 0 ? a : b; m.flat(f, [[e, o, y - 0.14], [e, p, z - 0.14], [e, p, z + 0.055], [e, o, y + 0.055]], [side, 0, 0], look); } }
+}

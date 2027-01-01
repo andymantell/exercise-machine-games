@@ -1,5 +1,5 @@
 // What is underfoot: paving, flags, brick.
-import { chance } from '../kit.js';
+import { block, chance } from '../kit.js';
 import { of } from './basics.js';
 
 const FLAGS = [0x8d8172, 0x978b7a, 0x82776a, 0x9f9382].map((h) => of('concrete', h));
@@ -20,3 +20,12 @@ export function brickPaving(m, f, u0, u1, o0, o1, y) {
 
 // One level sheet inside a ring of [u, o] at height y: a lawn, a bed, a terrace.
 export const flatRing = (m, f, ring, y, look) => { const p = ring.map(([u, o]) => { const [x, , z] = f.at(u, o, 0); return [x, y, z]; }); let a = 0; for (let i = 0; i < p.length; i++) { const q = p[(i + 1) % p.length]; a += p[i][0] * q[2] - q[0] * p[i][2]; } m.mesh.poly(a < 0 ? p : p.reverse(), look); };
+
+const BAY = [0x66635c, 0x5f5c55, 0x6c6860].map((h) => of('concrete', h)), WET = of('concrete', 0x4a4841), KERB = [0x6e6962, 0x65605a, 0x767069].map((h) => of('concrete', h));
+// A street's pavement along a front from u0 to u1, out to `wide`: grey concrete in long bays, darker along the wall where the rain runs, a granite kerb. y: its height at u, so that it climbs with the street; kerb: how far it stands over the road (0.01 where it is dropped for cars).
+export function pavement(m, f, u0, u1, y, { wide = 1.15, kerb = 0.1, seed = 1, wet = true } = {}) {
+  if (m.level < 1) return; const near = m.level > 2, n = Math.max(1, Math.round((u1 - u0) / 2.4)), at = (i, k) => u0 + ((u1 - u0) * i) / k, W = wet ? 0.22 : 0;
+  for (let i = 0; i < n; i++) { const a = at(i, n), b = at(i + 1, n) - (near ? 0.012 : 0); m.flat(f, [[a, W, y(a)], [b, W, y(b)], [b, wide, y(b) - 0.02], [a, wide, y(a) - 0.02]], [0, 0, 1], BAY[Math.floor(chance(i + seed) * 3)]); }
+  if (wet) m.flat(f, [[u0, 0, y(u0) + 0.01], [u1, 0, y(u1) + 0.01], [u1, W, y(u1)], [u0, W, y(u0)]], [0, 0, 1], WET);
+  const k = m.level > 1 ? Math.round((u1 - u0) / 0.95) : 1; for (let i = 0; i < k; i++) { const a = at(i, k), b = at(i + 1, k) - 0.01; if (kerb > 0.05) block(m, f, a, b, wide, wide + 0.14, -0.5, -0.015, KERB[i % 3], { c: 0.012, way: ([u, o, d]) => [u, o, y(u) + d] }); else m.flat(f, [[a, wide, y(a) - 0.02], [b, wide, y(b) - 0.02], [b, wide + 0.2, y(b) - 0.09], [a, wide + 0.2, y(a) - 0.09]], [0, 0.1, 1], KERB[i % 3]); }
+}

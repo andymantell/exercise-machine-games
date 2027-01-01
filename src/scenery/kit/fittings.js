@@ -31,3 +31,8 @@ export function meterBox(m, f, u0, u1, y0, y1, stripe) { if (m.level < 1) return
 
 // Small white lamps on a dark wire, hung in shallow loops from one point [u, o, y] of a frame to another.
 export function fairyLights(m, f, line, seed = 1) { if (m.level < 3) return; const WIRE = gloss(0x202124, 'black'), LAMP = gloss(0xecebe4); const [a, b] = line, l = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]), n = Math.round(l / 0.17), at = (i) => { const t = i / n, s = 0.05 * Math.abs(Math.sin(t * l * 1.9 + seed)); return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t - s]; }; for (let i = 0; i < n; i++) { const p = at(i), q = at(i + 1); m.mesh.bar(f.at(...p), f.at(...q), 0.003, WIRE, 3); m.mesh.bar(f.at(...p), f.at(p[0] + 0.01 * (chance(i + seed) - 0.5), p[1] + 0.008, p[2] - 0.032), 0.006, LAMP, 5); } }
+
+// A black cable clipped down a wall at u, from y1 to y0. Only close to.
+export const wallCable = (m, f, u, y0, y1, o = 0.03, look = ENAMEL) => { if (m.level > 2) m.mesh.bar(f.at(u, o, y0), f.at(u + 0.015, o, y1), 0.011, look, 5); };
+// The brown stain iron leaves down a wall, widest at its head. Only close to.
+export const rustRun = (m, f, u, y0, y1, w = 0.09, look = of('concrete', 0x6b4128)) => { if (m.level > 1) m.flat(f, [[u - w / 2, 0.024, y1], [u + w / 2, 0.024, y1], [u + w / 5, 0.024, y0], [u - w / 5, 0.024, y0]], [0, 1, 0], look); };
