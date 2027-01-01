@@ -19,7 +19,7 @@ const P = () => new Frame(0, 0, 1, 0), FILM = gloss(0x7d8986, 'varnish', 150), R
 const tunnel = (x0, z0, x1, z1) => { const l = Math.hypot(x1 - x0, z1 - z0); return [new Frame(x0, z0, (x1 - x0) / l, (z1 - z0) / l), { u0: 0, u1: l, o: 0, y: [LAND(x0, z0), LAND(x1, z1)] }]; };
 function tunnels(m) {
   const [a, A] = tunnel(-844.6, -4239.0, -845.0, -4255.0), [b, B] = tunnel(-835.6, -4239.0, -836.1, -4258.1), [c, C] = tunnel(-823.2, -4239.4, -823.7, -4257.3);
-  polytunnel(m, a, { ...A, half: 2.9, high: 2.15, hoops: 10, ends: ['open', 'shut'], film: FILM, steel: RIBS, ribs: true, skirt: 0.35, seed: 3 }); polytunnel(m, b, { ...B, half: 3.75, high: 2.75, hoops: 13, ends: ['open', 'shut'], film: FILM, steel: RIBS, ribs: true, skirt: 0.4, seed: 9 });
+  polytunnel(m, a, { ...A, half: 2.9, high: 2.15, hoops: 10, ends: ['open', 'shut'], film: FILM, ribs: RIBS, skirt: 0.35, seed: 3 }); polytunnel(m, b, { ...B, half: 3.75, high: 2.75, hoops: 13, ends: ['open', 'shut'], film: FILM, ribs: RIBS, skirt: 0.4, seed: 9 });
   nettingTunnel(m, c, { ...C, half: 4.4, high: 2.75, hoops: 11, net: GREEN_NET, hoop: HOOP, open: [true, false], seed: 5 });
 }
 
