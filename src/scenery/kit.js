@@ -46,7 +46,7 @@ function light(m, f, u0, u1, o, y0, y1, look, all, { bar = 0.045, thick = 0.04, 
   m.flat(f, pts.map(way), [0, 1, 0], { ...GLASS, seed: all.seed, face: all.bare ? [0.6, 1] : [all.u1 - all.u0, all.y1 - all.y0], uv: all.bare ? () => [0.3, 0] : (p) => at.get(p.join()) });
   if (net && m.level > 1) { // a net curtain in folds, close behind the glass
     const N = m.level > 2 ? 2 * Math.round((j - i) / 0.075) : 1, u = (k) => i + ((j - i) * k) / N, d = (k) => g + (k % 2 ? 0.009 : 0.003);
-    for (let q = 0; q < N; q++) m.flat(f, [[u(q), d(q), k], [u(q + 1), d(q + 1), k], [u(q + 1), d(q + 1), l], [u(q), d(q), l]], [0, 1, 0], NET[q % 2]);
+    for (let q = 0; q < N; q++) m.flat(f, [[u(q), d(q), k], [u(q + 1), d(q + 1), k], [u(q + 1), d(q + 1), l], [u(q), d(q), l]], [0, 1, 0], (Array.isArray(net) ? net : NET)[q % 2]);
   }
 }
 
@@ -60,7 +60,7 @@ export function window(m, f, o, { u0, u1, y0, y1, style = 'cross', frame = 0.065
   edge.push(u1 - w);
   const told = typeof ajar === 'number', luck = told ? 0.08 : chance(s + 7), open = told ? ajar : ajar && luck < 0.16 ? Math.floor(chance(s + 3) * n) : -1, low = y0 + w * 0.9, high = y1 - w;
   for (let i = 0; i < n; i++) {
-    const a = edge[i] + (i ? w * 0.5 : 0), b = edge[i + 1] - (i < n - 1 ? w * 0.5 : 0), wide = b - a, tall = high - low, vent = own ? style.vent?.[i] : style === 'cross' || style === 'tall' ? 0.6 : 0, grid = (own && style.grid) || bars || [1, 1], net = own && style.net === 'full';
+    const a = edge[i] + (i ? w * 0.5 : 0), b = edge[i + 1] - (i < n - 1 ? w * 0.5 : 0), wide = b - a, tall = high - low, vent = own ? style.vent?.[i] : style === 'cross' || style === 'tall' ? 0.6 : 0, grid = (own && style.grid) || bars || [1, 1], net = own && style.net === 'full' && (style.cloth ?? true); // cloth: two looks for its folds, if it is not lace
     const sash = make ? make === 'sash' : own ? !!style.grid && tall > wide * 1.25 : style === 'tall' || (n === 1 && tall > wide * 1.3) || (style === 'cross' && tall > wide * 1.7);
     if (sash) { // two sashes, the upper before the lower, with horns on its stiles
       const mid = low + tall * (style.vent?.[i] || 0.5), up = i === open ? 0.05 + chance(s + 5) * Math.min(0.22, tall * 0.2) : 0, g = [grid[0], Math.max(1, Math.round(grid[1] / 2))];

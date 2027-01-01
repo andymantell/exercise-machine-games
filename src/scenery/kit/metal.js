@@ -110,3 +110,12 @@ export function spearGate(m, f, u0, u1, o, y0, y1, { mid = y0 + 0.16, n = Math.r
   if (m.level < 2) return; const near = m.level > 2, bar = (p, q, r) => m.mesh.bar(f.at(...p), f.at(...q), r, look, near ? 6 : 4), t = y1 - 0.18; for (const y of [t, mid - 0.06, mid + 0.06]) bar([u0, o, y], [u1, o, y], 0.011); for (let i = 0; i <= n; i++) { const u = u0 + ((u1 - u0) * i) / n, [x, , z] = f.at(u, o, 0); bar([u, o, y0], [u, o, t + 0.04], i % n ? 0.008 : 0.014); if (near || !(i % 2)) spearhead(m, x, z, t, 0.18, look); }
   if (near) { const c = (u0 + u1) / 2, R = 0.055; for (let i = 0; i < 12; i++) { const P = (k) => [c + R * Math.cos(k * 0.5236), o + 0.014, mid + R * Math.sin(k * 0.5236)]; bar(P(i), P(i + 1), 0.008); } }
 }
+
+const GALVANISED = gloss(0x777a73, 'grey', 120);
+// A tall galvanised flue up the face of a wall: straight up at u, standing `off` from it, from y0 to `bend`, there a short crank outward past the eave to o = `clear`, then up to y1 under a pale collar; clips to the wall at the heights `clips`.
+export function wallFlue(m, f, u, { off = 0.13, y0, bend, clear = 0.32, aside = 0, y1, r = 0.075, clips = [], look = GALVANISED, top = gloss(0xa9aca6, 'grey', 120) }) {
+  if (m.level < 1) { m.box(f, u - r, u + r, off - r, clear + r, y0, y1, look); return; }
+  const n = m.level > 2 ? 14 : 6, B = (a, b, k, l = look) => m.mesh.bar(f.at(...a), f.at(...b), r * k, l, n), p = [u, off, bend - 0.14], q = [u + aside, clear, bend + 0.14];
+  B([u, off, y0], p, 1); B([u, off, bend - 0.18], [(u + q[0]) / 2, (off + clear) / 2, bend], 1.07); B([(u + q[0]) / 2, (off + clear) / 2, bend], [q[0], clear, q[2] + 0.04], 1.07); B([q[0], clear, q[2]], [q[0], clear, y1 - 0.1], 1); B([q[0], clear, y1 - 0.14], [q[0], clear, y1], 0.9, top); B([u, off, y0], [u, off, y0 + 0.09], 1.14);
+  if (m.level > 1) for (const y of clips) { B([u, off, y - 0.018], [u, off, y + 0.018], 1.16, top); m.box(f, u + r, u + r + 0.03, 0, off, y - 0.018, y + 0.018, look, { under: true }); }
+}

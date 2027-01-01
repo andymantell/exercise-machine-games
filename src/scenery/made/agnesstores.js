@@ -12,7 +12,7 @@ import { sward } from '../thicket.js';
 import { leafy } from '../../app/air.js';
 import { plant } from '../garden.js';
 import OWN from './own.gen.js';
-import { osteospermums } from './polreath.js';
+import { osteospermums } from '../kit/planting.js';
 import { BOXES, TRACED } from './agnesstores.gen.js';
 import { built as make, gloss, of, xz } from '../kit/basics.js';
 import { lettering } from '../kit/lettering.js';
@@ -154,7 +154,7 @@ function garden(m) {
   const fine = m.level > 1, near = m.level > 2, some = m.level > 0.5; camellia(m, [5.45, 0.95], 20.0, 23.95, 1.5); if (!some) return; plant(m.mesh, OWN.gardens.agnesstores, m.level); if (!fine) return;
   for (let i = 0; i < 22; i++) bluebells(m, 1.45 + i * 0.145 + 0.1 * (chance(i) - 0.5), 0.3 + 0.55 * chance(i * 3.1), 0.42 + 0.12 * chance(i * 5), i * 3.3);
   for (const [u, o, h] of [[1.75, 1.0, 0.5], [2.1, 1.35, 0.5], [1.75, 1.75, 0.5], [2.35, 2.05, 0.45], [2.75, 1.5, 0.55], [3.1, 1.95, 0.6], [2.7, 2.1, 0.5], [-0.35, 2.15, 0.45], [-0.2, 2.7, 0.5], [-0.75, 2.6, 0.5]]) valerian(m, u, o, h, u * 7 + o);
-  for (const [u, o, s] of [[1.85, 2.45, 0.8], [1.8, 3.05, 0.8], [2.35, 3.0, 0.8], [1.75, 3.65, 0.75], [2.4, 3.6, 0.8], [1.75, 2.0, 0.6], [-0.3, 3.2, 0.8], [-0.35, 3.8, 0.8], [-0.95, 3.3, 0.9], [-1.0, 3.9, 0.9]]) osteospermums(m, u, o, land(u, o) - 0.05, s, u * 5 + o, F, 0.12);
+  for (const [u, o, s] of [[1.85, 2.45, 0.8], [1.8, 3.05, 0.8], [2.35, 3.0, 0.8], [1.75, 3.65, 0.75], [2.4, 3.6, 0.8], [1.75, 2.0, 0.6], [-0.3, 3.2, 0.8], [-0.35, 3.8, 0.8], [-0.95, 3.3, 0.9], [-1.0, 3.9, 0.9]]) osteospermums(m, F, u, o, land(u, o) - 0.05, s, u * 5 + o, 0.12);
   for (const [u, o, R, h, n, s] of [[3.8, 1.85, 0.42, 0.68, 52, 1], [4.3, 1.4, 0.42, 0.8, 50, 2], [3.2, 2.15, 0.24, 0.36, 20, 3], [1.95, 3.35, 0.15, 0.18, 7, 4]]) aeonium(m, u, o, R, h, n, s * 7.7);
   const stone = { tones: [0x8b8273, 0x77705f, 0x9a907f].map(lin), cut: 9 }; for (const [u, o, l, s] of [[2.0, 2.7, 0.34, 1], [2.6, 2.85, 0.42, 2], [3.15, 2.9, 0.36, 3], [3.75, 2.75, 0.45, 4], [4.35, 2.6, 0.4, 5], [0.0, 2.45, 0.3, 6]]) boulder(m, F, u, o, land(u, o) + 0.02, [l, l * 0.75, l * 0.6], s * 1.7, s * 3.1, stone);
   if (near) { sward(m, F, { ring: [[-0.3, 1.1], [0.1, 1.3], [0.05, 3.9], [-0.55, 3.9]], floor: land, many: 900, high: [0.1, 0.34], thin: 0.2, seed: 4 }); sward(m, F, { ring: [[1.45, 0.8], [2.2, 0.9], [4.6, 1.6], [4.6, 3.2], [1.5, 4.2]], floor: land, many: 420, high: [0.08, 0.28], thin: 0.3, seed: 6 }); }

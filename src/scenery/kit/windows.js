@@ -411,6 +411,65 @@ export function glassLeaf(m, f, o, [a, b], y0, y1, { look = CASEMENT_WHITE, low 
   if (m.level > 2) { const u = way < 0 ? a + 0.045 : b - 0.045, S = gloss(0xa9adb0, 'grey', 90); m.box(f, u - 0.018, u + 0.018, o + 0.03, o + 0.042, r - 0.1, r + 0.13, S); m.mesh.bar(f.at(u, o + 0.04, r + 0.03), f.at(u, o + 0.085, r + 0.03), 0.01, S, 6); m.mesh.bar(f.at(u, o + 0.085, r + 0.03), f.at(u - way * 0.12, o + 0.085, r + 0.03), 0.01, S, 6); }
 }
 
+// An opening with a round head, or a flatter one where `rise` is less than r: one arc of a circle. Used as `pointedArch` is, by `archStones`, `leadedLight` and `archedBoards`. steps: how many pieces the wall's own hole is cut in.
+export function roundArch({ c, r, foot, spring, rise = r, steps = 9 }) {
+  const R = (r * r + rise * rise) / (2 * rise), mid = spring + rise - R, end = Math.asin(Math.min(1, r / R)), top = spring + rise, wide = (y) => (y <= spring ? r : Math.sqrt(Math.max(0, R * R - (y - mid) ** 2)));
+  const arc = (n, more = 0) => Array.from({ length: 2 * n + 1 }, (_, i) => { const t = end * (1 - i / n); return [c + (R + more) * Math.sin(t), mid + (R + more) * Math.cos(t)]; });
+  const holes = [{ u0: c - r, u1: c + r, y0: foot, y1: spring, style: null, sill: false, deep: 0.01 }]; for (let i = 0; i < steps; i++) { const a = spring + (rise * i) / steps, b = spring + (rise * (i + 1)) / steps, h = Math.max(0.03, wide(a)); holes.push({ u0: c - h, u1: c + h, y0: a, y1: b, style: null, sill: false, deep: 0.01 }); }
+  return { c, r, foot, spring, rise, top, wide, arc, holes };
+}
+
+// Upright boards cut to the head of an arched opening p (`roundArch` or `pointedArch`), their face at o: a door, or one leaf of two (from, to: its edges). n: how many boards; gaps show dark between them, each has its own shade. back: seen from behind as well.
+export function archedBoards(m, f, p, o, { from = p.c - p.r, to = p.c + p.r, n = 6, wood = [0x2e2320, 0x332825, 0x291f1d], thick = 0.045, straps = [], back = false, seed = 1 } = {}) {
+  const k = m.level > 2 ? n : m.level > 1 ? 2 : 1, head = (u) => { const d = Math.abs(u - p.c); if (d <= p.wide(p.top - 1e-3)) return p.top; let a = p.spring, b = p.top; for (let i = 0; i < 14; i++) { const y = (a + b) / 2; if (p.wide(y) > d) a = y; else b = y; } return a; };
+  const look = (i) => ({ ...gloss(wood[Math.floor(chance(seed + i * 3.7) * wood.length)], 'brown') }), e = k > 2 ? 0.007 : 0;
+  for (let i = 0; i < k; i++) { const a = from + ((to - from) * i) / k + e, b = from + ((to - from) * (i + 1)) / k - e, q = k > 2 ? 3 : 6, top = Array.from({ length: q + 1 }, (_, j) => { const u = b + ((a - b) * j) / q; return [u, head(Math.min(Math.max(u, p.c - p.r), p.c + p.r))]; }), z = m.level > 2 ? 0.006 * chance(seed + i * 5) : 0;
+    m.flat(f, [[a, o + z, p.foot], [b, o + z, p.foot], ...top.map(([u, y]) => [u, o + z, y])], [0, 1, 0], look(i)); if (back) m.flat(f, [[a, o - thick, p.foot], [b, o - thick, p.foot], ...top.map(([u, y]) => [u, o - thick, y])], [0, -1, 0], look(i + 9));
+    if (e || back) for (const [u, s] of [[a, -1], [b, 1]]) m.flat(f, [[u, o - thick, p.foot], [u, o + z, p.foot], [u, o + z, head(u)], [u, o - thick, head(u)]], [s, 0, 0], look(i)); if (back) for (let j = 1; j < top.length; j++) m.flat(f, [[top[j - 1][0], o, top[j - 1][1]], [top[j][0], o, top[j][1]], [top[j][0], o - thick, top[j][1]], [top[j - 1][0], o - thick, top[j - 1][1]]], [0, 0, 1], look(i)); }
+  if (!back && m.level > 1) m.flat(f, [[from, o - thick * 0.8, p.foot], [to, o - thick * 0.8, p.foot], ...Array.from({ length: 9 }, (_, j) => { const u = to + ((from - to) * j) / 8; return [u, o - thick * 0.8, head(u)]; })], [0, 1, 0], of('render', 0x0d0b0a));
+  if (m.level > 2) for (const y of straps) m.box(f, from + 0.02, from + (to - from) * 0.8, o, o + 0.012, y - 0.022, y + 0.022, gloss(0x1b1a19, 'black'));
+}
+
+// The bare holes for a wall that `mullionedLights` fills.
+export const lightHoles = ({ lights, y0, y1, deep = 0.16 }) => lights.map(([u0, u1]) => ({ u0, u1, y0, y1, style: null, sill: false, deep }));
+// Old square-headed lights side by side in a frame of cut stone with stone mullions between (P246, P1117). lights: [[u0, u1], ...]; band: how broad the stone is round them; net: 'diamond' for leads laid cornerwise, 'bars' for plain panes, null for none; panes: for bars, how many each way; sill: its colour when that differs.
+export function mullionedLights(m, f, { lights, y0, y1, deep = 0.16, band = 0.14, tones = [0x8b8170, 0x94897a, 0x7e7566], glass = 0x1e2628, net = 'diamond', panes = [1, 4], lead = gloss(0x7f8886), sill = null, mesh = [0.085, 0.135], seed = 1 }) {
+  const a = lights[0][0], b = lights.at(-1)[1], T = shades(tones), look = (i) => ({ layer: LAYER.concrete, color: T[Math.floor(chance(seed + i * 2.9) * T.length)].map((v) => v * (0.93 + 0.14 * chance(seed + i))) }), near = m.level > 2, B = (p, q, c, d, i, k = look(i), o = 0.018) => m.box(f, p, q, -0.06, o, c, d, k, { under: true });
+  for (const [p, q] of lights) m.flat(f, [[p, -deep + 0.01, y0], [q, -deep + 0.01, y0], [q, -deep + 0.01, y1], [p, -deep + 0.01, y1]], [0, 1, 0], gloss(glass, 'black')); if (m.level < 1) return;
+  for (let i = 1; i < lights.length; i++) m.box(f, lights[i - 1][1], lights[i][0], -deep, 0.012, y0, y1, look(i)); if (m.level < 2) return;
+  B(a - band, a, y0, y1, 7); B(b, b + band, y0, y1, 8); B(a - band - 0.05, b + band + 0.05, y1, y1 + band, 9); B(a - band - 0.03, b + band + 0.03, y0 - band * 0.8, y0, 10, sill ? { layer: LAYER.concrete, color: lin(sill) } : look(10), 0.05);
+  if (!near || !net) return; const o = -deep + 0.016, w = 0.004;
+  for (const [p, q] of lights) {
+    if (net === 'bars') { for (let i = 1; i < panes[0]; i++) m.box(f, p + ((q - p) * i) / panes[0] - w, p + ((q - p) * i) / panes[0] + w, o - 0.004, o + 0.004, y0, y1, lead); for (let i = 1; i < panes[1]; i++) m.box(f, p, q, o - 0.004, o + 0.006, y0 + ((y1 - y0) * i) / panes[1] - w, y0 + ((y1 - y0) * i) / panes[1] + w, lead); continue; }
+    const k = mesh[1] / mesh[0]; for (const s of [1, -1]) for (let c = -Math.ceil(((q - p) * k) / mesh[1]); c < (y1 - y0) / mesh[1] + 1 + ((q - p) * k) / mesh[1]; c++) { // y = y0 + c step + s k (u - p), cut to the light
+      const at = (u) => y0 + c * mesh[1] + s * k * (u - p), un = (y) => p + (y - y0 - c * mesh[1]) / (s * k), us = [p, q].concat([un(y0), un(y1)]).sort((x, y) => x - y).slice(1, 3); if (us[0] < p - 1e-6 || us[1] > q + 1e-6 || us[1] - us[0] < 0.01 || at(us[0]) < y0 - 1e-6 || at(us[0]) > y1 + 1e-6) continue;
+      m.flat(f, [[us[0], o, at(us[0]) - w * 1.8], [us[1], o, at(us[1]) - w * 1.8], [us[1], o, at(us[1]) + w * 1.8], [us[0], o, at(us[0]) + w * 1.8]], [0, 1, 0], lead); }
+  }
+}
+
+// A shop window that stands out from its wall on a stone base, its two sides splayed (Tideline's, P308): sheets of plain glass between square painted posts from y0 to y1, a deep painted fascia over them, and a
+// lid of lead leaning back to the wall. u0, u1: at the wall; deep: how far out; splay: how much narrower each side is at its front; foot: where its base ends below; base(g, wall): what makes the base's walls; goods(g, long, i): what each side shows behind its glass, which stands at -0.045.
+export function splayedShopWindow(m, f, { u0, u1, y0, y1, deep = 0.55, splay = 0.45, foot, fascia = 0.2, rise = 0.24, look = UPVC_WHITE, lead = of('render', 0x7f8588), base, goods, seed = 1 }) {
+  const plan = (d) => [[u0 - d * 0.6, 0], [u0 + splay - d * 0.5, deep + d], [u1 - splay + d * 0.5, deep + d], [u1 + d * 0.6, 0]], near = m.level > 2, P = plan(0), side = (line, i) => { const A = f.at(...line[i], 0), B = f.at(...line[i + 1], 0); return [new Frame(A[0], A[2], B[0] - A[0], B[2] - A[2]), Math.hypot(B[0] - A[0], B[2] - A[2])]; };
+  const slab = (d, lo, hi, ink) => { const L = plan(d); for (let i = 0; i < 3; i++) { const [g, l] = side(L, i); m.flat(g, [[0, 0, lo], [l, 0, lo], [l, 0, hi], [0, 0, hi]], [0, 1, 0], ink); } m.flat(f, L.map(([u, o]) => [u, o, hi]), [0, 0, 1], ink); m.flat(f, L.map(([u, o]) => [u, o, lo]), [0, 0, -1], ink); };
+  for (let i = 0; i < 3; i++) {
+    const [g, l] = side(P, i); goods?.(g, l, i); base(g, { u0: 0, u1: l, y0: foot, top: [[0, y0 - 0.07], [l, y0 - 0.07]] }, i); m.window(g, -0.045, { u0: 0.02, u1: l - 0.02, y0: y0 - 0.02, y1: y1 + 0.02, style: { split: [], curtains: false }, make: 'casement', frame: 0.06, paint: look, ajar: false, seed: seed + i });
+    if (m.level > 1) for (const u of [0, l]) block(m, g, u - 0.045, u + 0.045, -0.07, 0.025, y0, y1, look, { c: near ? 0.008 : 0.004, back: true });
+  }
+  slab(0.06, y0 - 0.075, y0, look); slab(0.03, y1, y1 + fascia, look); slab(0.11, y1 + fascia, y1 + fascia + 0.055, look);
+  const T = plan(0.13), y = y1 + fascia + 0.055, K = [[u0 + 0.05, 0, y + rise], [u1 - 0.05, 0, y + rise]]; for (const q of [[T[0], T[1], K[0]], [T[1], T[2], K[1], K[0]], [T[2], T[3], K[1]]]) { const pts = q.map((p) => (p.length > 2 ? p : [...p, y + 0.012])); m.flat(f, pts, [pts.length > 3 ? 0 : q[0] === T[0] ? -1 : 1, 0.6, 1], lead); }
+  if (near) for (const t of [0.33, 0.67]) m.mesh.bar(f.at(u0 + splay + (u1 - u0 - 2 * splay) * t, deep + 0.12, y + 0.02), f.at(u0 + (u1 - u0) * t, 0, y + rise), 0.016, lead, 5); // the rolls between its sheets
+}
+
+const BEADS = [0xc9b48a, 0xe6e1d2, 0x8a6a48, 0x5d7f8a, 0xb0543a, 0xd8cba6].map((c) => of('render', c));
+// Goods in a shop's window, close to only, a finger's breadth before its dark glass at o: strings of beads and shells hung from `hang` ([from u, to u, top, lowest]), and small pots, boxes and bottles standing on `sill`
+// ([from u, to u, y, tallest]). tones: what they are coloured.
+export function shopGoods(m, f, o, { hang, sill, tones = BEADS, seed = 1 }) {
+  if (m.level < 3) return; const pick = (n) => tones[Math.floor(chance(n) * tones.length)];
+  if (hang) { const [a, b, top, low] = hang, n = Math.round((b - a) / 0.075); m.mesh.bar(f.at(a, o, top), f.at(b, o, top), 0.008, tones[2], 4); for (let i = 0; i < n; i++) { const u = a + ((b - a) * (i + 0.5)) / n, end = top - (top - low) * (0.35 + 0.65 * chance(seed + i * 3)); m.mesh.bar(f.at(u, o, top), f.at(u, o, end), 0.0025, tones[2], 3); for (let y = top - 0.05, k = 0; y > end; y -= 0.05 + 0.05 * chance(seed + i + k), k++) { const r = 0.007 + 0.011 * chance(seed + i * 5 + k); m.box(f, u - r, u + r, o - r, o + r, y - r, y + r, pick(seed + i * 7 + k), { under: true }); } } }
+  if (sill) { const [a, b, y, tall] = sill; for (let u = a + 0.03, i = 0; u < b - 0.06; i++) { const w = 0.05 + 0.1 * chance(seed + i * 4.3), h = tall * (0.3 + 0.7 * chance(seed + i * 2.9)), z = Math.min(b, u + w); if (chance(seed + i * 1.7) < 0.75) block(m, f, u, z, o - 0.012, o + 0.012, y, y + h, pick(seed + i * 6.1), { c: 0.006 }); u = z + 0.02 + 0.05 * chance(seed + i); } }
+}
+
 const ROLLED = gloss(0x7b868b, 'grey', 150);
 // A steel roller shutter, down: curved slats one over another between two guides, a heavier bar at its foot. u0..u1, y0..y1: the opening; o: the wall's face, the slats a little behind it.
 export function rollerShutter(m, f, { u0, u1, y0, y1, o = 0, look = ROLLED, slat = 0.095, deep = 0.1 }) {
