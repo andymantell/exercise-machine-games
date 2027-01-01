@@ -463,7 +463,7 @@ const PLANTS = {
   },
   redmontbretia(m, x, y, z, size, seed, fine) { PLANTS.montbretia(m, x, y, z, size, seed, fine, [0xc41a12, 0xdc3018], [0x5c8a2c, 0x7ba03a]); }, // the same in scarlet, over fresher leaves (P1499)
   // A tree mallow (lavatera): long loose stems leaning apart, soft leaves low down, open pink flowers up the top half of every one (P1499).
-  mallow(m, x, y, z, size, seed, fine) {
+  pinklavatera(m, x, y, z, size, seed, fine) {
     const leaf = [0x6f9440, 0x86a84c, 0x5b7f34].map(flat), pink = [0xd65aa8, 0xc4489a, 0xe27cbc].map(flat), stem = flat(0x71804a), n = fine ? 15 : 5;
     for (let i = 0; i < n; i++) {
       const q = rand(seed + i), a = i * 2.39996 + seed, c = Math.cos(a), s = Math.sin(a), r = size * (0.08 + 0.34 * Math.sqrt(q)), h = size * (0.68 + 0.34 * rand(seed + i * 3)), at = (t) => [x + c * (0.05 + r * t * t), y + h * t, z + s * (0.05 + r * t * t)];
