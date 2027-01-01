@@ -215,3 +215,17 @@ export function hippedPorch(m, f, { u0, u1, out, foot, sill, rail, head, eave, o
   m.flat(f, [[u0 - over, 0, eave - 0.03], [u1 + over, 0, eave - 0.03], [u1 + over, W, eave - 0.03], [u0 - over, W, eave - 0.03]], [0, 0, -1], paint); if (m.level > 0.5) for (const [a, b, p, q] of [[u0 - over, u1 + over, W - 0.03, W], [u0 - over, u0 - over + 0.03, 0, W], [u1 + over - 0.03, u1 + over, 0, W]]) m.box(f, a, b, p, q, eave - 0.07, eave + 0.025, paint, { under: true, back: true });
   if (fine) for (let i = 0, n = Math.max(1, Math.round((c1 - c0) / 0.36)), w = (c1 - c0) / n; i < n; i++) m.mesh.bar(f.at(c0 + i * w + 0.01, 0.04, top + 0.05), f.at(c0 + (i + 1) * w - 0.005, 0.04, top + 0.05 + 0.01 * (i % 2)), 0.085, i % 3 === 1 ? wash(tiles, 1.15) : tiles, m.level > 2 ? 10 : 5);
 }
+
+// A doorcase of painted wood flat on a wall, as on Georgian houses (P699, P1120): a pilaster each side with a plain foot and head, a deep board across, and a pediment on a moulded shelf. u0, u1: the doorway, y0 its foot, head its top; wide: the pilasters;
+// frieze: how high the board stands over the doorway; over: how far the pediment reaches past the pilasters; top: its peak; out: how far the pilasters stand out. `panel(m, f, o)` may hang something on the pediment's face, which is at o.
+export function pedimentCase(m, f, { u0, u1, y0, head, wide = 0.28, frieze = 0.48, over = 0.34, top, out = 0.13, look = gloss(0xf1f2f2), panel }) {
+  const fine = m.level > 1, b = (a, c, p, y, z, e = 0.01) => (fine ? block(m, f, a, c, -0.02, p, y, z, look, { c: e }) : m.box(f, a, c, 0, p, y, z, look, { under: true })), a = u0 - wide, c = u1 + wide, y1 = head + frieze;
+  if (m.level < 1) { m.box(f, a, c, 0, out, head, y1, look); for (const [p, q] of [[a, u0], [u1, c]]) m.box(f, p, q, 0, out, y0, head, look); m.flat(f, [[a - over, out, y1], [c + over, out, y1], [(a + c) / 2, out, top]], [0, 1, 0], look); return; }
+  for (const [p, q] of [[a, u0], [u1, c]]) { b(p, q, out, y0, head); if (fine) { b(p - 0.015, q + 0.015, out + 0.02, y0, y0 + 0.16); b(p - 0.02, q + 0.02, out + 0.03, head - 0.07, head); } }
+  b(a, c, out, head, y1); if (fine) { b(a - 0.01, c + 0.01, out + 0.02, head, head + 0.035); b(a - 0.05, c + 0.05, out + 0.05, y1 - 0.06, y1 + 0.001); b(a - 0.12, c + 0.12, out + 0.12, y1, y1 + 0.03); }
+  const A = a - over, C = c + over, mid = (a + c) / 2, shelf = y1 + (fine ? 0.03 : 0), lip = out + 0.24; b(A, C, lip, shelf, shelf + 0.06); const foot = shelf + 0.06, face = out + 0.06, run = Math.hypot(C - mid, top - foot), k = (top - foot) / (C - mid);
+  m.flat(f, [[A + 0.06, face, foot], [C - 0.06, face, foot], [mid, face, top - 0.06]], [0, 1, 0], look); for (const s of [-1, 1]) { const E = s < 0 ? A : C, t = fine ? 0.085 : 0.1, P = [[E, lip, foot - 0.02], [mid, lip, top]], lo = P.map(([u, o, y]) => [u, o, y - t]); lo[0][2] = foot - 0.02; lo[0][0] = E - s * (t / k) * 0.5;
+    m.flat(f, [P[0], P[1], [mid, -0.01, top], [E, -0.01, foot - 0.02]], [s * k, 0, 1], look); m.flat(f, [lo[0], lo[1], P[1], P[0]], [0, 1, 0], look); m.flat(f, [lo[0], lo[1], [mid, face, lo[1][2]], [lo[0][0], face, lo[0][2]]], [-s * k, 0, -1], look); void run;
+    if (fine) { const q = (u, o, y) => [u - s * 0.05, o, y - 0.05]; m.flat(f, [q(lo[0][0], lip - 0.07, lo[0][2] + 0.05), [mid, lip - 0.07, lo[1][2] - 0.045], [mid, lip - 0.07, lo[1][2]], [lo[0][0], lip - 0.07, lo[0][2]]], [0, 1, 0], look); } }
+  if (panel) panel(m, f, face);
+}
