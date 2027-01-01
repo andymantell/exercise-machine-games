@@ -332,6 +332,8 @@ import { BEACH_BUNGALOWS } from './beachbungalows.js';
 import { WEST_BUNGALOWS } from './westbungalows.js';
 import { PENNLYON_EAST } from './pennlyoneast.js';
 import { BEACH_WHITE_HOUSE } from './beachwhitehouse.js';
+import { PORTHCRESSA_BLUE } from './porthcressablue.js';
+import { OLD_TOWN_RED_ROW } from './oldtownredrow.js';
 
 // A line each, so that two branches adding a place do not clash (.gitattributes).
 import { GIG_SHED } from './gigshed.js';
@@ -643,6 +645,8 @@ export const MADE = {
   ...WEST_BUNGALOWS,
   ...PENNLYON_EAST,
   ...BEACH_WHITE_HOUSE,
+  ...PORTHCRESSA_BLUE,
+  ...OLD_TOWN_RED_ROW,
   ...WATCH_HOUSE,
   ...LIGHTHOUSE_COTTAGE,
   ...BAYWATCH_HOUSE,
