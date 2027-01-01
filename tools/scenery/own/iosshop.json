@@ -1,0 +1,44 @@
+{
+ "from": "The corner of Hugh Street, Church Street and the Parade, Hugh Town, before the shop with IOS over its door (P1124)",
+ "ground": [
+  {
+   "kind": "paved",
+   "colour": [
+    0.13,
+    0.126,
+    0.122
+   ],
+   "ring": [
+    [
+     262,
+     -536
+    ],
+    [
+     284,
+     -533
+    ],
+    [
+     290,
+     -530
+    ],
+    [
+     280,
+     -523
+    ],
+    [
+     275,
+     -517
+    ],
+    [
+     265,
+     -517
+    ],
+    [
+     261,
+     -526
+    ]
+   ],
+   "for": "tar where the three streets meet, no grass anywhere"
+  }
+ ]
+}
