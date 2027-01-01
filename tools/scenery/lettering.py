@@ -35,6 +35,27 @@ SIGNS = {
     "number 31": ("31", "arimo", 700, 1.0, 0.03, 0, 0),  # big and black on a white porch (P1568)
     "great": ("Great", "dm-serif-display", 400, 1.0, 0.03, 0, 0),  # white on a slate (P1549), as is the next
     "ganilly": ("Ganilly", "dm-serif-display", 400, 1.0, 0.03, 0, 0),
+    "tideline t": ("T", "yanone-kaffeesatz", 700, 1.0, 0, 0, 0),  # the shop Tideline's sign, each letter at its own height over a sand hill (P398), as are the next five
+    "tideline i": ("i", "yanone-kaffeesatz", 700, 1.0, 0, 0, 0),
+    "tideline d": ("d", "yanone-kaffeesatz", 700, 1.0, 0, 0, 0),
+    "tideline e": ("e", "yanone-kaffeesatz", 700, 1.0, 0, 0, 0),
+    "tideline l": ("l", "yanone-kaffeesatz", 700, 1.0, 0, 0, 0),
+    "tideline n": ("n", "yanone-kaffeesatz", 700, 1.0, 0, 0, 0),
+    "blues": ("Blues", "gochi-hand", 400, 1.1, 0.02, 0, 0.004),  # brushed in white on the restaurant's board next door (P308)
+    "boat tickets boat": ("BOAT", "open-sans", 700, 0.85, 0.04, 0, 0),  # the boards of the boatmen by Tideline's door (P398)
+    "boat tickets tickets": ("TICKETS", "open-sans", 700, 0.85, 0.04, 0, 0),
+    "calico": ("calico", "uncial-antiqua", 400, 0.95, 0.06, 0, 0),  # the shop at Quay House, thin uncial letters (P1691)
+    "jack": ("jack", "uncial-antiqua", 400, 0.95, 0.06, 0, 0),
+    "beware": ("BEWARE", "tinos", 700, 0.85, 0.04, 0, 0),
+    "pirates": ("PIRATES", "tinos", 700, 0.85, 0.04, 0, 0),
+    "quay": ("QUAY", "tinos", 400, 1.0, 0.06, 0, 0.01),  # over its blue door
+    "quayhouse house": ("HOUSE", "tinos", 400, 1.0, 0.06, 0, 0.01),
+    "r douglas": ("R. DOUGLAS", "rokkitt", 700, 1.15, 0.06, 0.1, 0.01),  # a broad slab serif (P119)
+    "buckingham": ("BUCKINGHAM", "tinos", 700, 0.9, 0.05, 0, 0),
+    "binoculars": ("Binoculars", "gelasio", 400, 1.0, 0.03, 0, 0),  # on the blinds
+    "cameras": ("Cameras", "gelasio", 400, 1.0, 0.03, 0, 0),
+    "toiletries": ("Toiletries", "gelasio", 400, 1.0, 0.03, 0, 0),
+    "suncare": ("Suncare", "gelasio", 400, 1.0, 0.03, 0, 0),
     "inn the": ("The", "im-fell-english", 400, 1.0, 0.04, 0, 0.01),  # the Old Town Inn's green sign, big and small capitals (P1545)
     "inn ld": ("LD", "im-fell-english", 400, 1.0, 0.04, 0, 0.01),
     "inn t": ("T", "im-fell-english", 400, 1.0, 0.04, 0, 0.01),
@@ -71,6 +92,8 @@ SIGNS = {
     "sorry": ("Sorry", "architects-daughter", 400, 1.0, 0.0, 0, 0.05),
     "closed": ("CLOSED", "cabin", 700, 1.0, 0.02, 0, 0.03),
     "chalk gallery": ("Gallery", "architects-daughter", 400, 1.05, 0.02, 0.1, 0),
+    "chalk vine": ("Vine", "architects-daughter", 400, 0.8, 0.02, 0.1, 0),  # the Vine Café's board by the lane (P354)
+    "chalk cafe": ("Café", "architects-daughter", 400, 0.8, 0.02, 0.1, 0),
     "chalk open": ("OPEN", "architects-daughter", 400, 1.05, 0.08, 0.1, 0),
     "school house": ("SCHOOL HOUSE", "tinos", 700, 0.95, 0.06, 0.05, 0),  # white on a slate over the gate (P1296)
     "greenside": ("GREENSIDE", "tinos", 700, 0.95, 0.06, 0, 0),  # by the door (P1294)
@@ -179,6 +202,7 @@ SIGNS = {
     "snipe": ("SNIPE", "tinos", 400, 1.0, 0.05, 0, 0.004),
     "seahorse": ("SEA HORSE", "tinos", 400, 1.0, 0.05, 0, 0.004),  # its neighbours' (P1295)
     "sunfish": ("SUNFISH", "tinos", 400, 1.0, 0.05, 0, 0.004),  # its neighbours' (P1352)
+    "watch house": ("WATCH HOUSE", "tinos", 400, 1.0, 0.07, 0.1, 0.006),  # white on a dark board over its door (P1316)
     "coral": ("CORAL", "tinos", 400, 1.0, 0.05, 0, 0.004),  # its neighbours' (P1229), as are the next two (P1302, P1238)
     "seagrass": ("SEAGRASS", "tinos", 400, 1.0, 0.05, 0, 0.004),
     "driftwood": ("DRIFTWOOD", "tinos", 400, 1.0, 0.05, 0, 0.004),
