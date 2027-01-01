@@ -254,6 +254,7 @@ import { BOAT_SHED_NEW_GRIMSBY } from './boatshednewgrimsby.js';
 import { STONE_HOUSE_NEW_GRIMSBY } from './stonehousenewgrimsby.js';
 import { DOLPHIN_ROW } from './dolphinrow.js';
 import { WHITE_BY_BAY_HOUSE } from './whitebybayhouse.js';
+import { CREAM_ROW } from './creamrow.js';
 import { WHITE_TERRACE_NEW_GRIMSBY } from './whiteterracenewgrimsby.js';
 import { IVY_ROSE } from './ivyrose.js';
 import { DOLPHIN_COTTAGE } from './dolphincottage.js';
@@ -773,6 +774,7 @@ export const MADE = {
   ...THREE_DORMERS,
   ...TWO_DORMERS,
   ...DOLPHIN_ROW, ...WHITE_BY_BAY_HOUSE,
+  ...CREAM_ROW,
   ...AGNES_ISLAND_HALL,
   ...AGNES_SMALLEST_HOUSE,
   ...GUGH_HOUSES,
