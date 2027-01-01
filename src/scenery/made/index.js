@@ -62,9 +62,11 @@ import { ABBEY_GLASSHOUSES } from './abbeyglasshouses.js';
 import { ISLAND_OFFICE } from './islandoffice.js';
 import { PENTLE_HOUSE } from './pentlehouse.js';
 import { BLOCKHOUSE_COTTAGES } from './blockhousecottages.js';
+import { ABOVE_CHURCH } from './abovechurch.js';
 import { BEHIND_CHURCH } from './behindchurch.js';
 import { PORTHMELLON_SLOPE } from './porthmellonslope.js';
 import { JACKSONS_HILL } from './jacksonshill.js';
+import { STRAND_SLOPE } from './strandslope.js';
 import { PORTHMELLON_HILL } from './porthmellonhill.js';
 import { BY_HOSPITAL } from './byhospital.js';
 import { MARYS_HOSPITAL } from './maryshospital.js';
@@ -699,6 +701,7 @@ export const MADE = {
   ...PENTLE_HOUSE,
   ...BLOCKHOUSE_COTTAGES,
   ...TRESCO_ABBEY,
+  ...ABOVE_CHURCH, ...STRAND_SLOPE,
   ...BEHIND_CHURCH,
   ...PORTHMELLON_SLOPE,
   ...JACKSONS_HILL,
