@@ -70,6 +70,7 @@ import { ABBEY_GLASSHOUSES } from './abbeyglasshouses.js';
 import { ISLAND_OFFICE } from './islandoffice.js';
 import { FLYING_BOAT_BARNS } from './flyingboatbarns.js';
 import { FLYING_BOAT_LANE } from './flyingboatlane.js';
+import { TRESCO_FARM_SHEDS } from './trescofarmsheds.js';
 import { PENTLE_HOUSE } from './pentlehouse.js';
 import { BLOCKHOUSE_COTTAGES } from './blockhousecottages.js';
 import { ABOVE_CHURCH } from './abovechurch.js';
@@ -380,6 +381,7 @@ import { WEST_BUNGALOWS } from './westbungalows.js';
 import { PENNLYON_EAST } from './pennlyoneast.js';
 import { BEACH_WHITE_HOUSE } from './beachwhitehouse.js';
 import { PORTHCRESSA_BLUE } from './porthcressablue.js';
+import { GARRISON_PAIRS } from './garrisonpairs.js';
 import { GARRISON_TERRACE } from './garrisonterrace.js';
 import { SOLAR_HOUSE } from './solarhouse.js';
 import { GARRISON_GREY } from './garrisongrey.js';
@@ -412,12 +414,16 @@ import { BISHOP_AND_WOLF } from './bishopandwolf.js';
 import { CURVED_SHOP } from './curvedshop.js';
 import { PORTHLOO_TERRACE } from './porthlooterrace.js';
 import { JULIETS_GARDEN } from './julietsgarden.js';
+import { PORTHLOO_BOATYARD } from './porthlooboatyard.js';
+import { PORTHLOO_BOAT_SHED } from './porthlooboatshed.js';
 import { PORTHLOO_SHEDS } from './porthloosheds.js';
 import { PORTHLOO_STUDIOS } from './porthloostudios.js';
 import { CAMBERDOWN } from './camberdown.js';
 import { AIRPORT } from './airport.js';
 import { AIRPORTFIRE } from './airportfire.js';
 import { HILLFOOT } from './hillfootcottage.js';
+import { PLASTIC_TUNNELS } from './plastictunnels.js';
+import { CREAM_BAY_HOUSE } from './creambayhouse.js';
 import { HIGHER_TRENOWETH } from './highertrenoweth.js';
 import { PORTH_HELLICK_HOUSE } from './porthhellickhouse.js';
 import { BELOW_HIGHER_TOWN } from './belowhighertown.js';
@@ -723,6 +729,7 @@ export const MADE = {
   ...PENNLYON_EAST,
   ...BEACH_WHITE_HOUSE,
   ...PORTHCRESSA_BLUE,
+  ...GARRISON_PAIRS,
   ...GARRISON_TERRACE,
   ...SOLAR_HOUSE,
   ...GARRISON_GREY,
@@ -752,6 +759,8 @@ export const MADE = {
   ...LOBSTER_OYSTER,
   ...ABALONE,
   ...NAUTILUS,
+  ...PORTHLOO_BOATYARD,
+  ...PORTHLOO_BOAT_SHED,
   ...PORTHLOO_SHEDS,
   ...PORTHLOO_STUDIOS,
   ...CAMBERDOWN,
@@ -799,6 +808,7 @@ export const MADE = {
   ...ISLAND_OFFICE,
   ...FLYING_BOAT_BARNS,
   ...FLYING_BOAT_LANE,
+  ...TRESCO_FARM_SHEDS,
   ...VALHALLA,
   ...ABBEY_COURT,
   ...ABBEY_GLASSHOUSES,
@@ -820,6 +830,8 @@ export const MADE = {
   ...AIRPORT,
   ...AIRPORTFIRE,
   ...HILLFOOT,
+  ...CREAM_BAY_HOUSE,
+  ...PLASTIC_TUNNELS,
   ...MUSEUM,
   ...SEASPRAY_TRESCO,
   ...WHITE_TERRACE_NEW_GRIMSBY, ...STONE_HOUSE_NEW_GRIMSBY, ...TEANIA, ...MIDDLE_FORK, ...NEW_GRIMSBY_SHEDS,
