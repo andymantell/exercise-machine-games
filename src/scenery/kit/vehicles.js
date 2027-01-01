@@ -1,9 +1,9 @@
 // Things on wheels that stand about a place for good: the airport's minibuses, a light aircraft tied down on the grass.
-import { chance } from '../kit.js';
 import { sheet as skin } from '../hewn.js';
 import { lin } from '../looks.js';
 import { LAYER } from '../textures.js';
 import { gloss, of, turnedAt } from './basics.js';
+import { chance } from '../kit.js';
 
 const TYRE = of('render', 0x1d1e20), GLASS = gloss(0x1b2126, 'black', 40), TRIM = gloss(0x24272a, 'black'), RIM = gloss(0xb4b8ba, 'grey', 150);
 const line = (pts) => (x) => { for (let i = 1; i < pts.length; i++) if (x <= pts[i][0]) { const [a, p] = pts[i - 1], [b, q] = pts[i]; return p + ((q - p) * (x - a)) / (b - a || 1); } return pts.at(-1)[1]; };
@@ -66,4 +66,22 @@ export function rustedCab(m, f, u, o, y, turn = 0, seed = 1) {
   both([[0.56, 0.3, 0.62], [0.92, 0.38, 0.6], [0.9, 0.2, 0.68], [0.78, 0.06, 0.72], [0.52, 0.1, 0.72]], pick(FLAKE, 4)); both([[0.46, 0.28, 0.6], [0.54, 0.26, 0.64], [0.84, 0.02, 0.86], [0.42, 0.0, 0.86]], pick(FLAKE, 6)); both([[0.02, 0.15, 0.6], [0.42, 0.14, 0.62], [0.44, 0.0, 0.84], [0.05, 0.03, 0.8]], pick(SMOKE, 9)); if (near) both([[0.64, 0.24, 0.668], [0.84, 0.25, 0.668], [0.8, 0.17, 0.706], [0.68, 0.15, 0.71]], DARK);
   both([[-0.42, 0.19, 0.28], [0.56, 0.3, 0.3], [0.54, 0.0, 0.34], [-0.42, 0.0, 0.3]], DARK); m.mesh.bar(g.at(-0.44, 0.33, y + 0.86 * 0.2), g.at(0.58, 0.34, y + 0.86 * 0.33), 0.025, pick(FLAKE, 11), near ? 6 : 3);
   const disc = Array.from({ length: near ? 12 : 6 }, (_, i) => { const a = (i / (near ? 11 : 5)) * 3.14159; return [0.02 + 0.17 * Math.cos(a), 0.94 + 0.17 * Math.sin(a), -0.3]; }); both(disc, BROWN);
+}
+
+// A small family car standing on the grass (P88, below the St Agnes lighthouse): four doors, a short bonnet, glass all round; its middle at u, o of f, its wheels on y, its nose towards more u when turn is 0. long, wide, high: its size; look: its paint.
+export function smallCar(m, f, u, o, y, { turn = 0, long = 3.95, wide = 1.7, high = 1.56, look = gloss(0xa8705f, 'red', 60) } = {}) {
+  const g = turnedAt(f, u, o, turn), L = long / 2, W = wide / 2, X = (d) => L - d * (long / 3.95), k = high / 1.56, belt = 0.94 * k, B = (a, b, w, c, d, l = look) => m.box(g, X(b), X(a), -w, w, y + c, y + d, l, { back: true, under: true });
+  if (m.level < 2) { B(0, 3.95, W, 0.25, belt); B(1.35, 3.8, W * 0.88, belt, high); if (m.level > 0.5) { B(1.3, 3.85, W * 0.9, belt + 0.06, high - 0.12, GLASS); for (const d of [0.72, 3.25]) for (const s of [-1, 1]) wheel(m, g, X(d), s * (W - 0.1), y, 0.31, 0.19); } return; }
+  const top = line([[0, 0.66], [0.06, 0.78], [0.25, 0.86], [0.98, 0.99], [1.72, 1.46], [2.1, 1.55], [2.9, 1.55], [3.5, 1.47], [3.84, 1.0], [3.92, 0.9], [3.95, 0.8]].map(([d, h]) => [d, h * k])), near = m.level > 2, R = near ? 4 : 2, at = [0, 0.03, 0.1, 0.25, 0.6, 0.98, 1.2, 1.45, 1.72, 2.1, 2.9, 3.5, 3.68, 3.84, 3.92, 3.95];
+  const half = (d) => W * (d < 0.45 ? 0.8 + 0.2 * Math.sin((d / 0.45) * 1.5708) : d > 3.6 ? 1 - 0.1 * ((d - 3.6) / 0.35) ** 2 : 1), lean = (h) => 1 - 0.2 * Math.max(0, (h - belt) / (high - belt)) ** 1.2; // the sides lean in above the doors
+  const ring = (d) => { const t = top(d), r = Math.min(0.11, t * 0.14), w = half(d), low = Math.min(belt, t - r), p = [[-w * 0.94, 0.24], [-w, 0.5], [-w, low]]; for (let i = 0; i <= R; i++) { const a = (i / R) * 1.5708, h = t - r + r * Math.sin(a); p.push([-w * lean(h) + r * (1 - Math.cos(a)), h]); } return [...p, ...p.map(([a, h]) => [-a, h]).reverse()]; }, rings = at.map(ring);
+  skin(m, g, at.length - 1, rings[0].length - 1, (i, j) => [X(at[i]), rings[i][j][0], y + rings[i][j][1]], () => look.color, { from: [0, 0, y + 0.8], layer: look.layer }); for (const i of [0, at.length - 1]) m.flat(g, rings[i].map(([p, h]) => [X(at[i]), p, y + h]), [i ? -1 : 1, 0, 0], look);
+  m.flat(g, [[X(0.05), -W * 0.9, y + 0.25], [X(3.9), -W * 0.9, y + 0.25], [X(3.9), W * 0.9, y + 0.25], [X(0.05), W * 0.9, y + 0.25]], [0, 0, -1], TRIM);
+  const across = (d, e, w, l, up = 0.012) => { const n = top(e) - top(d), c = Math.hypot(n, e - d), q = (t, s, v) => [X(t) + (up * n) / c, s * v, y + top(t) + (up * (e - d)) / c]; m.flat(g, [q(d, -1, w), q(e, -1, w * 0.92), q(e, 1, w * 0.92), q(d, 1, w)], [n, 0, e - d], l); }; // glass on a slope of the body
+  across(1.06, 1.66, W * 0.84, GLASS); { const q = (d, s, v) => [X(d) - 0.012, s * v, y + top(d) + 0.004]; m.flat(g, [q(3.54, 1, W * 0.76), q(3.8, 1, W * 0.86), q(3.8, -1, W * 0.86), q(3.54, -1, W * 0.76)], [-1, 0, 0.5], GLASS); }
+  const side = (pts, l, out = 0.01) => { for (const s of [-1, 1]) m.flat(g, pts.map(([d, h]) => [X(d), s * (half(d) * lean(h * k) + out), y + h * k]), [0, s, 0.2], l); };
+  side([[1.28, 0.98], [2.22, 0.98], [2.22, 1.41], [1.82, 1.41]], GLASS); side([[2.3, 0.98], [3.12, 0.98], [3.12, 1.41], [2.3, 1.41]], GLASS); side([[3.2, 1.0], [3.62, 1.02], [3.45, 1.36], [3.2, 1.4]], GLASS); side([[0.45, 0.25], [3.6, 0.25], [3.6, 0.36], [0.45, 0.36]], TRIM);
+  if (near) for (const d of [1.2, 2.26, 3.14]) side([[d, 0.38], [d + 0.012, 0.38], [d + 0.012, 0.95], [d, 0.95]], TRIM, 0.004);
+  for (const s of [-1, 1]) { for (const d of [0.72, 3.25]) { const c = [X(d), s * (W + 0.006), y + 0.33], n = 14; m.flat(g, Array.from({ length: n }, (_, i) => [c[0] + 0.37 * Math.cos((i / n) * 6.2832), c[1], Math.max(y + 0.24, c[2] + 0.37 * Math.sin((i / n) * 6.2832))]), [0, s, 0], TRIM); wheel(m, g, X(d), s * (W - 0.085), y, 0.31, 0.2); } m.box(g, X(0.2), X(0.05), s * W * 0.66 - 0.14, s * W * 0.66 + 0.14, y + 0.64, y + 0.77, gloss(0xd2d9dc, 'white', 30), { back: true, under: true }); m.box(g, X(3.95) - 0.012, X(3.8), s * W * 0.8 - 0.07, s * W * 0.8 + 0.07, y + 0.72, y + 0.98, gloss(0x8e2420, 'red'), { back: true, under: true }); m.box(g, X(1.34), X(1.2), s * (W + 0.1) - 0.09, s * (W + 0.1) + 0.09, y + 0.96 * k, y + 1.08 * k, TRIM, { back: true, under: true }); }
+  for (const [d, n] of [[-0.012, 1], [3.962, -1]]) m.flat(g, [[X(d), -W * 0.72, y + 0.36], [X(d), W * 0.72, y + 0.36], [X(d), W * 0.72, y + 0.56], [X(d), -W * 0.72, y + 0.56]], [n, 0, 0], TRIM);
 }

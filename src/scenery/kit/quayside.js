@@ -1,5 +1,6 @@
 // What lies and stands on a working quay or in a farmyard: pallets, lobster pots, tanks.
 import LETTERS from '../made/letters.gen.js';
+import { sheet as skin } from '../hewn.js';
 import { chance, timber, block } from '../kit.js';
 import { gigLines, stations } from '../../boats/gigs/lines.js';
 import { gloss, of, turnedAt, tint } from './basics.js';
@@ -169,6 +170,20 @@ export function trailerBoat(m, stern, bow, { beam = 1.8, high = 0.85, keel = 0.4
   const x = wt * L, out = beam * 0.5 + 0.12; B([x, -out, wr], [x, out, wr], 0.03); const ax = [S[0], 0, S[1]]; for (const s of [1, -1]) roadWheel(m, at(x, s * out, wr), ax, wr, 0.16, hub); if (fine && !tail) { B([e - 0.35, 0.1, low + 0.3], [e - 0.35, 0.1, 0.16], 0.022); roadWheel(m, at(e - 0.35, 0.1, 0.1), ax, 0.1, 0.06, gloss(0xb02a22, 'red')); B([L + 0.1, 0, low], [L + 0.1, 0, rail(1) - 0.2], 0.028); }
 }
 
+// The cabin or cuddy of a boat laid up ashore, standing on a `trailerBoat` given the same stern and bow (the yard at New Grimsby, P95). from, to: where it begins and ends along her, 0 the stern and 1 the stem; beam: how wide at its foot; foot, top: heights over the ground;
+// rake: how far its front leans back; lean: how much narrower its roof is on each side; panes: [from, to] shares of its length with a window either side, `sill` and `head` shares of its height; front: glass in the front too; look, roof, glass: what it is made of; lip: how far the roof stands out.
+export function boatCabin(m, stern, bow, { from = 0.3, to = 0.7, beam = 1.4, foot = 1.2, top = 2.2, rake = 0.25, lean = 0.08, panes = [], sill = 0.45, head = 0.82, front = true, look = gloss(0xeeeee9), roof = look, glass = gloss(0x23282b, 'black', 60), lip = 0.05 } = {}) {
+  const dx = bow[0] - stern[0], dz = bow[1] - stern[1], L = Math.hypot(dx, dz), F = [dx / L, dz / L], g = new Frame(stern[0], stern[1], F[0], F[1]), y = stern[2] + (bow[2] - stern[2]) * ((from + to) / 2), a = from * L, b = to * L, W = beam / 2, H = top - foot;
+  const P = (x, s, v, out = 0) => { const k = a + (b - rake * v - a) * x; return [k + (x > 0.5 ? out : x < 0.5 ? -out : 0) * (Math.abs(x - 0.5) > 0.49 ? 1 : 0), s * (W - lean * v + out), y + foot + H * v]; };
+  for (const s of [-1, 1]) { m.flat(g, [P(0, s, 0), P(1, s, 0), P(1, s, 1), P(0, s, 1)], [0, s, 0.1], look); if (m.level > 0.5) for (const [p, q] of panes) { const o = (x, v) => { const r = P(x, s, v); return [r[0], r[1] + s * 0.012, r[2]]; }; m.flat(g, [o(p, sill), o(q, sill), o(q, head), o(p, head)], [0, s, 0.1], glass); } }
+  m.flat(g, [P(1, -1, 0), P(1, 1, 0), P(1, 1, 1), P(1, -1, 1)], [1, 0, 0.3], look); m.flat(g, [P(0, -1, 0), P(0, 1, 0), P(0, 1, 1), P(0, -1, 1)], [-1, 0, 0], look);
+  if (front && m.level > 0.5) for (const [p, q] of [[-0.82, -0.06], [0.06, 0.82]]) { const o = (s, v) => { const r = P(1, s, v); return [r[0] + 0.014, r[1], r[2]]; }; m.flat(g, [o(p, sill), o(q, sill), o(q, head), o(p, head)], [1, 0, 0.3], glass); }
+  // the roof: a shallow bow from side to side
+  const n = m.level > 2 ? 6 : m.level > 1 ? 4 : 2, rib = (x, i, d) => { const t = (i / n) * 2 - 1, r = P(x, t, 1, lip); return [r[0], r[1], r[2] + 0.1 * (1 - t * t) + d]; }, T = 0.045;
+  for (let i = 0; i < n; i++) { const q = [rib(0, i, T), rib(1, i, T), rib(1, i + 1, T), rib(0, i + 1, T)]; m.flat(g, q, [0, (i + 0.5) / n - 0.5, 1], roof); if (m.level > 1) { m.flat(g, [rib(0, i, 0), rib(1, i, 0), rib(1, i + 1, 0), rib(0, i + 1, 0)], [0, 0, -1], roof); for (const [x, w] of [[0, -1], [1, 1]]) m.flat(g, [rib(x, i, 0), rib(x, i + 1, 0), rib(x, i + 1, T), rib(x, i, T)], [w, 0, 0], roof); } }
+  if (m.level > 1) for (const [i, s] of [[0, -1], [n, 1]]) m.flat(g, [rib(0, i, 0), rib(1, i, 0), rib(1, i, T), rib(0, i, T)], [0, s, 0], roof);
+}
+
 // A round buoy or roller of plastic lying on its rim, such as moorings have (P1699): its middle at u, o of f, its foot at y, r its radius, w how wide it is; turn: round from the way f looks; a hole through its middle.
 export function rimBuoy(m, f, u, o, y, { r = 0.38, w = 0.5, turn = 0, look = gloss(0xd9531c, 'red'), hole = 0.06 } = {}) {
   const g = turnedAt(f, u, o, turn), n = m.level > 2 ? 28 : m.level > 1 ? 14 : 8, rings = m.level > 1 ? [[0, -w / 2 + 0.02], [r * 0.34, -w / 2], [r * 0.8, -w / 2 + 0.02], [r, -w * 0.28], [r * 1.0, -w * 0.06], [r * 0.95, 0], [r, w * 0.06], [r, w * 0.28], [r * 0.8, w / 2 - 0.02], [r * 0.34, w / 2], [0, w / 2 - 0.02]] : [[0, -w / 2], [r, -w / 2], [r, w / 2], [0, w / 2]], P = ([R, d], i) => { const a = (i / n) * 6.28318; return [Math.cos(a) * R, d, y + r + Math.sin(a) * R]; };
@@ -192,6 +207,17 @@ export function plasticBarrier(m, f, u, o, y, { turn = 0, wide = 1.9, high = 1.0
 export function sheetedHeap(m, f, u, o, y, { l = 1.6, w = 1.1, high = 0.8, turn = 0, look = of('render', 0x26282b), seed = 1 } = {}) {
   if (m.level < 1) return; const g = turnedAt(f, u, o, turn), N = m.level > 2 ? 14 : 6, M = m.level > 2 ? 9 : 4, at = (i, j) => { const p = (i / N) * 2 - 1, q = (j / M) * 2 - 1, r = Math.min(1, Math.max(Math.abs(p), Math.abs(q))), k = (1 - r ** 3) * (0.72 + 0.28 * Math.sin(p * 2.6 + seed) * Math.cos(q * 2.1 + seed * 1.7)) + 0.07 * (chance(seed + i * 3.1 + j * 7.7) - 0.5) * (r < 1 ? 1 : 0); return [(p * l) / 2, (q * w) / 2, y - 0.04 + high * Math.max(0, k)]; };
   for (let i = 0; i < N; i++) for (let j = 0; j < M; j++) { const q = [at(i, j), at(i + 1, j), at(i + 1, j + 1), at(i, j + 1)], tone = { ...look, color: look.color.map((v) => v * (0.85 + 0.35 * chance(seed + i * 5.3 + j * 2.9))) }, out = [(i + 0.5) / N - 0.5, (j + 0.5) / M - 0.5, 0.8]; m.flat(g, [q[0], q[1], q[2]], out, tone); m.flat(g, [q[0], q[2], q[3]], out, tone); }
+}
+
+const WOVEN = of('render', 0xe4e7ea);
+// A builder's bulk bag of white woven plastic standing full on the ground (P88, in a row by a hedge): about a metre each way, its sides bellied out, its mouth slumped in, a loop at each corner. u, o: its middle; y: the ground; fill: what shows in its mouth; slump: how far its mouth has sunk.
+export function bulkBag(m, f, u, o, y, { size = 0.95, high = 0.95, turn = 0, look = WOVEN, fill = look, slump = 0.14, seed = 1 } = {}) {
+  const g = turnedAt(f, u, o, turn), h = size / 2; if (m.level < 2) { m.box(g, -h, h, -h, h, y, y + high, look, { back: true }); return; }
+  const near = m.level > 2, N = near ? 6 : 3, M = near ? 7 : 3, S = N * 4, r = (k, t) => { const q = Math.floor(k / N) % 4, v = ((k % N) / N) * 2 - 1, belly = 0.07 * Math.sin(Math.min(1, t * 1.15) * 3.1416) * (1 - v * v) + 0.02 * (chance(seed + k * 3.7 + t * 11) - 0.5), a = h * (0.97 - 0.05 * t) + belly, b = v * h * (0.96 - 0.05 * t); return [[b, a], [a, -b], [-b, -a], [-a, b]][q]; };
+  const lip = (k) => high * (1 - slump * (0.35 + 0.65 * Math.sin((((k % N) / N) * 3.1416))) * (0.6 + 0.8 * chance(seed + Math.floor(k / N)))), P = (i, j) => { const k = ((j % S) + S) % S, [a, b] = r(k, i / M); return [a, b, y + (lip(k) * i) / M]; }, tone = (i, j) => look.color.map((v) => v * (0.9 + 0.13 * chance(seed + (i * 7 + (j % S)) * 1.9)));
+  skin(m, g, M, S, P, tone, { round: true, from: [0, 0, y + high / 2], layer: look.layer }); skin(m, g, 2, S, (i, j) => { const [a, b, c] = P(M, j), t = i / 2; return [a * (1 - 0.55 * t), b * (1 - 0.55 * t), c - slump * high * t * 1.1]; }, () => fill.color.map((v) => v * 0.8), { round: true, out: [0, 0, 1], layer: fill.layer });
+  m.flat(g, Array.from({ length: S }, (_, j) => { const [a, b, c] = P(M, j); return [a * 0.47, b * 0.47, c - slump * high * 1.05]; }), [0, 0, 1], { ...fill, color: fill.color.map((v) => v * 0.72) });
+  if (near) for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { const e = h * 0.88, c = y + high * 0.94, q = [[a * e, b * (e - 0.16), c - 0.03], [a * e * 0.97, b * (e - 0.1), c + 0.13], [a * (e - 0.08), b * e * 0.97, c + 0.15], [a * (e - 0.16), b * e, c - 0.03]]; for (let i = 1; i < 4; i++) m.mesh.bar(g.at(...q[i - 1]), g.at(...q[i]), 0.016, of('render', 0xd5dade), 4); }
 }
 
 const IRON = [0x2f2a28, 0x392c23, 0x46332a, 0x2e2d2e], ROUGH = (hex) => gloss(hex, 'grey', 215), RUST_HUB = ROUGH(0x3b302a), WORN_BLUE = ROUGH(0x3c5762), LINE = of('render', 0x7fa9a6);
