@@ -538,3 +538,12 @@ export function livingRoof(m, f, { u0, u1, o0, o1, y, tones = [0x62633b, 0x69673
   const fine = m.level > 1, n = fine ? Math.round((u1 - u0) / cell) : 1, k = fine ? Math.round((o1 - o0) / cell) : 1, P = (i, j) => { const u = u0 + ((u1 - u0) * i) / n, rim = !i || !j || i === n || j === k; return [u, o0 + ((o1 - o0) * j) / k, y(u) + (rim || !fine ? 0 : 0.05 * chance(i * 3.1 + j * 7.3 + seed))]; }, way = [0, 0, 1];
   for (let i = 0; i < n; i++) for (let j = 0; j < k; j++) { const c = of('render', tones[fine ? Math.floor(chance(i * 5.1 + j * 2.9 + seed) * tones.length) : 0]); m.flat(f, [P(i, j), P(i + 1, j), P(i + 1, j + 1)], way, { ...c, whole: true }); m.flat(f, [P(i, j), P(i + 1, j + 1), P(i, j + 1)], way, { ...c, whole: true }); }
 }
+
+// A wide dormer whose own slates run down from near the ridge, flatter than the roof they leave (the grey house above the White House, P1571): f looks out of it, its front at o from u0 to u1, glass in it as `holes`.
+// roof: o => the height of the slope it stands on; eave: the height its slates end at, head: [o, y] where they leave the roof; look: its front and bargeboards, cheeks: its sides, cover: its slates from further off, slates: as `slated`.
+export function catslideDormer(m, f, { u0, u1, o, roof, eave, head: [oh, yh], holes, look = UPVC, cheeks, cover, slates, over = 0.14, seed = 1 }) {
+  const e = o + over, k = (yh - eave) / (e - oh), y = (v) => yh - k * (v - oh), foot = roof(o) - 0.05; m.wall(f, { u0, u1, o, y0: foot, top: [[u0, y(o) - 0.08], [u1, y(o) - 0.08]], look, holes: m.level > 0.5 ? holes : [] });
+  for (const [u, s] of [[u0, -1], [u1, 1]]) { m.flat(f, [[u, o, foot], [u, o, y(o) - 0.06], [u, oh, yh - 0.06]], [s, 0, 0], cheeks); m.flat(f, [[u + s * 0.1, e, eave - 0.14], [u + s * 0.1, e, eave + 0.02], [u + s * 0.1, oh, yh + 0.02], [u + s * 0.1, oh, yh - 0.14]], [s, 0, 0], look); }
+  const a = u0 - 0.1, b = u1 + 0.1; m.flat(f, [[a, e, eave], [b, e, eave], [b, oh, yh], [a, oh, yh]], [0, k, 1], cover); m.flat(f, [[a, e, eave - 0.1], [b, e, eave - 0.1], [b, o, y(o) - 0.1], [a, o, y(o) - 0.1]], [0, 0, -1], look); m.box(f, a, b, e - 0.03, e, eave - 0.15, eave + 0.01, look, { under: true });
+  if (m.level > 2) slated(m, f, { left: () => a, right: () => b, top: [oh, yh + 0.03], foot: [e + 0.02, eave + 0.03], ...slates, seed });
+}

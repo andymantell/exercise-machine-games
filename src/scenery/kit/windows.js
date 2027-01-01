@@ -663,3 +663,17 @@ export function corbelSill(m, f, u0, u1, y, { high = 0.14, out = 0.16, under = t
   block(m, f, u0, u1, -0.05, out, y - high, y, look, { c: 0.018 }); if (!under || m.level < 2) return;
   for (const u of [u0 + 0.06, u1 - 0.24]) { block(m, f, u, u + 0.18, -0.02, out * 0.72, y - high - 0.1, y - high, look, { c: 0.02 }); block(m, f, u + 0.03, u + 0.15, -0.02, out * 0.4, y - high - 0.17, y - high - 0.1, look, { c: 0.02 }); }
 }
+
+// A many-paned sash under a low arch in an old stone wall, with a fan of cut stones over it and a thin stone sill (Newman House, P1628, P1618): p is its `roundArch`, whose holes the wall has from `m.level > 1`; g looks out of the wall.
+// bars, rails: where its thin bars stand, as shares; ring: how tall the stones over it are; deep: how far it stands back; sill: null for none.
+export function fannedSash(m, g, p, { look = UPVC_WHITE, bars = [0.25, 0.5, 0.75], rails = [0.27, 0.76], frame = 0.1, ring = 0.3, tones = [0x9f8d76, 0xaa9981, 0x94836d, 0xb2a18a], deep = 0.07, sill = of('concrete', 0x8b7e6c), seed = 1 } = {}) {
+  archedSash(m, g, p, m.level > 1 ? -deep : m.level < 1 ? 0.08 : 0.02, { look, bars, rails, frame, bar: 0.024, seed }); if (m.level < 2) return;
+  if (ring) archStones(m, g, p, { deep, ring, tones: shades(tones), sides: false, sill: false, seed, mortar: of('concrete', 0x8c7c66) }); if (sill) m.box(g, p.c - p.r - 0.05, p.c + p.r + 0.05, -deep, 0.05, p.foot - 0.06, p.foot, sill, { under: true });
+}
+
+// A front door in one paint with small panes over a letter plate and panels (the White House on the Garrison, P1126): u0..u1 by y0..y1, its face at o. panes: across and down; split: where the glass begins, as a share of its height; lock: the side its handle is on.
+export function panedDoor(m, f, o, { u0, u1, y0, y1, panes = [3, 3], split = 0.5, look, lock = 'left', seed = 1 }) {
+  const W = u1 - u0, H = y1 - y0, g = y0 + H * split, e = W * 0.11; if (m.level < 2) { m.box(f, u0, u1, o - 0.04, o, y0, y1, look); m.window(f, o + 0.01, { u0: u0 + e, u1: u1 - e, y0: g, y1: y1 - e, style: { split: [], grid: panes }, paint: look }); return; }
+  for (const [a, b, c, d] of [[u0, u1, y0, g], [u0, u0 + e, g, y1], [u1 - e, u1, g, y1], [u0 + e, u1 - e, y1 - e, y1]]) m.box(f, a, b, o - 0.045, o, c, d, look); m.window(f, o - 0.03, { u0: u0 + e, u1: u1 - e, y0: g, y1: y1 - e, style: { split: [], grid: panes, curtains: false }, make: 'casement', paint: look, frame: 0.03, ajar: false, seed });
+  for (const k of [0, 1, 2]) { const w = (W - e * 1.6) / 3, a = u0 + e * 0.8 + w * k; block(m, f, a + 0.025, a + w - 0.025, o, o + 0.012, y0 + 0.14, g - 0.2, look, { c: 0.008 }); } const s = lock === 'left' ? u0 + 0.06 : u1 - 0.06, steel = gloss(0xb9bcbc, 'grey', 90); block(m, f, (u0 + u1) / 2 - 0.13, (u0 + u1) / 2 + 0.13, o, o + 0.014, g - 0.12, g - 0.05, gloss(0x4b4a46, 'grey', 120)); m.box(f, s - 0.02, s + 0.02, o, o + 0.012, g - 0.16, g + 0.06, steel); m.mesh.bar(f.at(s, o + 0.05, g), f.at(s + (lock === 'left' ? 0.12 : -0.12), o + 0.05, g), 0.01, steel, 6);
+}

@@ -7,7 +7,7 @@ import { LAYER } from '../textures.js';
 import { gloss, of, outward as side, between, hexes as tones, xz } from './basics.js';
 import { tubChair } from './furniture.js';
 import { outSlope, slatePitch } from './roofs.js';
-import { hungSlates, rubbleFace, sideWall as flank, post, GREY_RUBBLE as STONES } from './walls.js';
+import { hungSlates, laidWall, rubbleFace, sideWall as flank, post, GREY_RUBBLE as STONES } from './walls.js';
 import { oakLight as oak, roundArch } from './windows.js';
 
 const WALL = of('render', 0xf1eee6);
@@ -374,4 +374,23 @@ export function archedPorch(m, f, { u, half, out, foot, floor = foot, eave, peak
   const n = m.level > 2 ? 8 : 3, w = 0.11, inner = p.arc(n), outer = p.arc(n, w), face = (q) => m.flat(g, q.map(([x, y]) => [x, 0.03, y]), [0, 1, 0], rim), deep = (q) => q; for (let i = 1; i < inner.length; i++) { face([inner[i - 1], inner[i], outer[i], outer[i - 1]]); const [c, d] = [inner[i - 1], inner[i]]; m.flat(g, deep([[c[0], 0.03, c[1]], [d[0], 0.03, d[1]], [d[0], -0.16, d[1]], [c[0], -0.16, c[1]]]), [u - (c[0] + d[0]) / 2, 0, spring - (c[1] + d[1]) / 2], rim); }
   for (const s of [-1, 1]) { const x = u + s * r; face([[x, floor], [x + s * w, floor], [x + s * w, spring], [x, spring]]); m.flat(g, [[x, 0.03, floor], [x, 0.03, spring], [x, -0.16, spring], [x, -0.16, floor]], [-s, 0, 0], rim); }
   m.box(f, a, b, 0, out + 0.25, foot, floor, step, { back: true }); // its floor, a step before it
+}
+
+// A stone porch with a low arched top under a thin hood of slates that follows it and stands out all round (Newman House, P1627, P1628): u0..u1, `out` from the wall, its top from `spring` at the sides up `rise` to the middle.
+// walls: { front, left, right }, each what `laidWall` takes, holes in u, o and o; over: how far the hood stands out; slab: what it is made of.
+export function bowedPorch(m, f, { u0, u1, out, foot, spring, rise, walls, over = 0.14, thick = 0.07, slab = of('slate', 0x565247), seed = 1 }) {
+  const n = m.level > 2 ? 10 : m.level > 1 ? 6 : 3, W = u1 - u0, c = (u0 + u1) / 2, r = (W * W) / 8 / rise + rise / 2, y = (u) => spring + rise - r + Math.sqrt(Math.max(0, r * r - (u - c) ** 2)), at = (a, b) => Array.from({ length: n + 1 }, (_, i) => a + ((b - a) * i) / n);
+  laidWall(m, f, { u0, u1, o: out, y0: foot, top: at(u0, u1).map((u) => [u, y(u)]) }, walls.front, 1, seed);
+  for (const [u, way, w] of [[u0, -1, walls.left], [u1, 1, walls.right]]) { const { g, s } = side(f, u, way), [a, b] = [0, s * out].sort((p, q) => p - q); laidWall(m, g, { u0: a, u1: b, y0: foot, top: [[a, spring], [b, spring]] }, w ?? walls.front, s, seed + way); }
+  const us = at(u0 - over, u1 + over), e = out + over; for (let i = 0; i < n; i++) { const [a, b] = [us[i], us[i + 1]], [p, q] = [y(a), y(b)], h = m.level > 2 ? thick * (0.8 + 0.5 * chance(seed + i * 3.3)) : thick, k = (p - q) / (b - a);
+    m.flat(f, [[a, 0, p + h], [b, 0, q + h], [b, e, q + h], [a, e, p + h]], [k, 0, 1], slab); m.flat(f, [[a, 0, p], [b, 0, q], [b, e, q], [a, e, p]], [-k, 0, -1], slab); m.flat(f, [[a, e, p], [b, e, q], [b, e, q + h], [a, e, p + h]], [0, 1, 0], slab); }
+  for (const [u, s] of [[u0 - over, -1], [u1 + over, 1]]) m.flat(f, [[u, 0, y(u)], [u, e, y(u)], [u, e, y(u) + thick], [u, 0, y(u) + thick]], [s, 0, 0], slab);
+}
+
+// Two boards leaning together over a door, slates on them, on two wall brackets: no posts, no walls (the White House on the Garrison, P1571). u: its middle; half: how far it reaches to each side, out: from the wall; eave, peak: heights.
+export function apexHood(m, f, { u, half, out = 0.6, eave, peak, cover = SLATES, look = WHITE, thick = 0.07 }) {
+  const k = (peak - eave) / half; for (const s of [-1, 1]) {
+    const e = u + s * half; m.flat(f, [[u, 0, peak], [u, out, peak], [e, out, eave], [e, 0, eave]], [s * k, 0, 1], cover); m.flat(f, [[u, 0, peak - thick], [u, out, peak - thick], [e, out, eave - thick], [e, 0, eave - thick]], [-s * k, 0, -1], look);
+    m.flat(f, [[u, out + 0.01, peak - thick * 2], [e, out + 0.01, eave - thick * 2], [e, out + 0.01, eave + 0.02], [u, out + 0.01, peak + 0.02]], [0, 1, 0], look); m.flat(f, [[e, 0, eave - thick * 2], [e, out, eave - thick * 2], [e, out, eave + 0.01], [e, 0, eave + 0.01]], [s, 0, 0], look);
+    if (m.level > 1) { const b = e - s * 0.14; m.box(f, b - 0.035, b + 0.035, 0, 0.06, eave - 0.6, eave - 0.02, look, { under: true }); m.mesh.bar(f.at(b, 0.05, eave - 0.52), f.at(b, out - 0.1, eave - 0.03), 0.03, look, 5); } }
 }

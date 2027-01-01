@@ -167,3 +167,12 @@ export function lanternArch(m, f, { u0, u1, o = 0, y0, shoulder, top, r = 0.017,
   const H = top - drop, sq = (w, y) => [[c - w, o - w, y], [c + w, o - w, y], [c + w, o + w, y], [c - w, o + w, y]], ring = (w0, h0, w1, h1, l) => { const A = sq(w0 * size, H - h0 * size), B = sq(w1 * size, H - h1 * size); A.forEach((p, i) => { const j = (i + 1) % 4; m.flat(f, [p, A[j], B[j], B[i]], [(p[0] + A[j][0]) / 2 - c, (p[1] + A[j][1]) / 2 - o, w0 > w1 ? 0.3 : -0.1], l); }); };
   bar([c, top], [c, H - 0.04], r * 0.8); ring(0.2, 0.3, 0.1, 0.13, look); ring(0.1, 0.13, 0.05, 0.02, look); ring(0.12, 0.82, 0.18, 0.3, glass); ring(0.13, 0.86, 0.13, 0.8, look); m.flat(f, sq(0.2 * size, H - 0.3 * size), [0, 0, -1], look); m.flat(f, sq(0.13 * size, H - 0.86 * size), [0, 0, -1], look); for (const a of [-1, 1]) for (const b of [-1, 1]) m.mesh.bar(f.at(c + a * 0.122 * size, o + b * 0.122 * size, H - 0.83 * size), f.at(c + a * 0.183 * size, o + b * 0.183 * size, H - 0.3 * size), 0.011, look, 4);
 }
+
+// A rail of thin upright bars between two flat ones, in panels from post to post, as steel balustrades round a light well have (the White House on the Garrison, P1126). line: [u, o, y] places, its foot on y; high: to its top; gap: from bar to bar.
+export function barRail(m, f, line, { high = 1.0, gap = 0.13, look = { ...PAINTS.black, color: lin(0x8e9394) }, r = 0.008 } = {}) {
+  for (let i = 1; i < line.length; i++) {
+    const a = line[i - 1], b = line[i], P = (t, h) => [0, 1, 2].map((j) => a[j] + (b[j] - a[j]) * t + (j === 2 ? h : 0)), n = Math.max(1, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / gap)), q = [a[1] - b[1], b[0] - a[0], 0];
+    if (m.level < 2) { for (const s of [1, -1]) m.flat(f, [P(0, high - 0.16), P(1, high - 0.16), P(1, high), P(0, high)], q.map((v) => v * s), look); continue; }
+    const bar = (A, B, w) => m.mesh.bar(f.at(...A), f.at(...B), w, look, 5); bar(P(0, high), P(1, high), r * 2.2); bar(P(0, 0.09), P(1, 0.09), r * 1.6); for (let k = 0; k <= n; k += m.level > 2 ? 1 : 3) bar(P(k / n, k % n ? 0.09 : -0.1), P(k / n, high), k % n ? r : r * 2.4);
+  }
+}
