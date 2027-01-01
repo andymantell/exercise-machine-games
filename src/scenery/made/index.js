@@ -138,6 +138,10 @@ import { SILVER_STREET } from './silverstreet.js';
 import { PORTHCRESSA_VIEW } from './porthcressaview.js';
 import { THE_WRASSE } from './thewrasse.js';
 import { SPANISH_LEDGE } from './spanishledge.js';
+import { TOWN_HALL } from './townhall.js';
+import { FOREDECK } from './foredeck.js';
+import { GALLEY } from './galley.js';
+import { COUNCIL_OFFICES } from './counciloffices.js';
 import { COASTGUARDS } from './coastguards.js';
 import { LOWER_STRAND } from './lowerstrand.js';
 import { STRAND_CHURCH } from './strandchurch.js';
@@ -275,6 +279,10 @@ export const MADE = {
   ...PENNLYON,
   ...SEA_SPRAY,
   ...SPANISH_LEDGE,
+  ...TOWN_HALL,
+  ...FOREDECK,
+  ...GALLEY,
+  ...COUNCIL_OFFICES,
   ...BELL_ROCK,
   ...OLD_TOWN,
   ...HONEYSUCKLE,
