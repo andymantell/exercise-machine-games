@@ -5,6 +5,7 @@
 from vessel import *
 from boats import Hull, skin, rail, transom, width
 import looks as L
+UNDERWAY = len(sys.argv) > 1 and sys.argv[1].startswith('way-')  # way-sloop, way-ketch: a yacht at sea, her mooring let go, her fenders in, and no boom, cover or sails
 flip = lambda p, q: V((p[0], p[1] * q, p[2]))
 
 class Boat(Vessel):
@@ -189,6 +190,12 @@ def yacht(name, long, beam, draught, sheer, mast, house, cockpit, keel, mizzen=N
         top = V((xm - 0.012 * high, 0, high)); foot = V((xm, 0, base)); g = lambda t: foot.lerp(top, t); m.tube([foot, g(0.6), top], [0.062 * k, 0.058 * k, 0.045 * k], 'alloy', 14); y = m.side(xm) - 0.1; dk = m.top(xm)
         for q in (1, -1):
             s = g(0.56) + V((-0.06, q * y * 0.72, 0.02)); m.tube([g(0.56), s], [0.02 * k, 0.014 * k], 'alloy', 8); m.tube([V((xm - 0.1, q * y, dk)), s, g(0.985)], 0.0045, 'steel', 5); m.tube([V((xm + 0.3 * k, q * y, dk)), g(0.55)], 0.004, 'steel', 5); m.tube([V((xm - 0.45 * k, q * y, dk)), g(0.55)], 0.004, 'steel', 5)
+        if UNDERWAY:  # her boom and sails are made in the game, which moves them: these are where they go (src/boats/comings/rigs.gen.js)
+            if fore: m.tube([V((fore, 0, m.top(fore) + 0.12)), g(0.97)], 0.005, 'steel', 5); m.turned([(0, 0.02), (0.01, 0.075), (0.02, 0.05), (0.09, 0.05), (0.1, 0.075), (0.11, 0.02)], V((fore, 0, m.top(fore) + 0.12)), g(0.97) - V((fore, 0, m.top(fore) + 0.12)), 'black', 18)
+            if aft: [m.tube([g(1), V((0.05, q * 0.45 * m.side(0.1), m.top(0) + 0.05))], 0.0045, 'steel', 5) for q in (1, -1)]
+            m.whip(top, 0.6 * k, (0.05, 0, 1)); m.tube([top + V((-0.25 * k, 0, 0.12)), top + V((0.12 * k, 0, 0.1))], 0.005, 'black', 5)
+            e, f = foot + V((-0.06, 0, boom[1] - base)), V((xm - boom[0], 0.0, boom[1] - 0.02)); r3 = lambda p: [round(c, 3) for c in p]
+            m.rig = getattr(m, 'rig', []) + [{'k': round(k, 3), 'foot': r3(foot), 'top': r3(top), 'boom': r3(e), 'end': r3(f), 'sheet': round(m.top(e.x + (f.x - e.x) * 0.82) + 0.12, 3), 'stay': [r3(V((fore, 0, m.top(fore) + 0.12))), r3(g(0.97))] if fore else None}]; return
         if fore: a = V((fore, 0, m.top(fore) + 0.12)); b = g(0.97); m.tube([a, a.lerp(b, 0.04), a.lerp(b, 0.1), a.lerp(b, 0.75), a.lerp(b, 0.96), b], [0.05, 0.03, 0.058 * k, 0.034 * k, 0.018, 0.006], 'sail', 10); m.turned([(0, 0.02), (0.01, 0.075), (0.02, 0.05), (0.09, 0.05), (0.1, 0.075), (0.11, 0.02)], a, b - a, 'black', 18); [m.tube([a.lerp(b, t) + V((math.cos(9 * t * 7), math.sin(9 * t * 7), 0)) * (0.062 * k) for t in np.linspace(0.1, 0.11, 3)], 0.004, 'canvas', 5)]
         if aft: [m.tube([g(1), V((0.05, q * 0.45 * m.side(0.1), m.top(0) + 0.05))], 0.0045, 'steel', 5) for q in (1, -1)]
         e, f = foot + V((-0.06, 0, boom[1] - base)), V((xm - boom[0], 0.0, boom[1] - 0.02)); m.tube([e, f], 0.05 * k, 'alloy', 12); u = (f - e)
@@ -226,9 +233,11 @@ def looks():
         'red': flat((0.55, 0.02, 0.025), 0.7), 'red2': g((0.5, 0.03, 0.025), 0.25, 0.2, 0.05, (0.3, 0.1, 0.08), 0.4), 'coral': g((0.72, 0.06, 0.06), 0.2, 0.12, 0.04, (0.5, 0.2, 0.18), 0.4), 'orange': g((0.75, 0.13, 0.015), 0.2, 0.1, 0.03, (0.5, 0.2, 0.1), 0.45), 'tape': flat((0.7, 0.7, 0.68), 0.5), 'navy': flat((0.015, 0.02, 0.12), 0.7), 'marks': flat((0.75, 0.75, 0.75), 0.6), 'frame': flat((0.5, 0.5, 0.5), 0.4)}
 
 if __name__ == '__main__':
-    kind = sys.argv[1]; ashore = kind.startswith('laid')  # laidpilothouse, laidcuddy: the same boats without a buoy, laid up on land by src/scenery/close.js
+    kind = sys.argv[1].removeprefix('way-'); ashore = kind.startswith('laid')  # laidpilothouse, laidcuddy: the same boats without a buoy, laid up on land by src/scenery/close.js
     if ashore: Boat.moored = lambda *a, **k: None; kind = kind[4:]
-    m = KINDS[kind](); LONG = m.L; o = m.done(looks()); o.name = f'laid{kind}' if ashore else o.name; print(kind, 'triangles', sum(len(p.vertices) - 2 for p in o.data.polygons))
+    if UNDERWAY: Boat.moored = Boat.fender = lambda *a, **k: None
+    m = KINDS[kind](); LONG = m.L; o = m.done(looks()); o.name = f'laid{kind}' if ashore else f'way-{kind}' if UNDERWAY else o.name;
+    if UNDERWAY: print('rig', __import__('json').dumps({'long': LONG, 'masts': getattr(m, 'rig', [])})); print(kind, 'triangles', sum(len(p.vertices) - 2 for p in o.data.polygons))
     if 'look' in sys.argv:
         l = max(LONG, 6 if kind != 'sloop' else 9.8); bpy.ops.mesh.primitive_plane_add(size=0.01)
         for n, eye, to, lens in (('a', (l * 1.25, l * 0.95, l * 0.42), (LONG / 2 + 0.4, 0, 0.7), 38), ('b', (-l * 0.65, -l * 0.95, l * 0.5), (LONG / 2, 0, 0.6), 38)): picture(o, f'/tmp/s/{o.name}_{n}.png', eye, to, lens, 900, 560, 8)
