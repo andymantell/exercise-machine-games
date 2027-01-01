@@ -273,6 +273,21 @@ export function slateHood(m, f, { u0, u1, out, foot, top, low, crest = top + 0.2
   if (!fine) { m.box(f, c0, c1, 0, 0.05, top - 0.02, crest, of('slate', 0x4f5054)); return; } const n = Math.round((c1 - c0) / 0.085); for (let i = 0; i < n; i++) { const a = c0 + ((c1 - c0) * i) / n, q = chance(seed + i * 1.7), t = of('slate', [0x55565b, 0x5f6065, 0x4a4b50][i % 3]); m.box(f, a + 0.003, a + (c1 - c0) / n - 0.003, -0.01, 0.045 + 0.02 * q, top - 0.02, crest - 0.03 * q, t); }
 }
 
+const HUT_BLUE = gloss(0x3b7ba9, 'blue'), HUT_CREAM = gloss(0xe9e2c6), HUT_ROOF = [0x4a4644, 0x413e3d, 0x55504c].map((c) => of('boards', c)), HUT_LINE = gloss(0x9a948a, 'grey');
+// A little beach hut of painted boards, as tickets are sold from (P42, P1573): its door, f's side, in upright stripes, its other walls in level ones, and a small finial on the ridge, which runs back from the door. u0, u1: along the door; deep: how far back it goes; foot, eave, apex: heights; low: the door's foot; paints: the two colours.
+export function stripedHut(m, f, { u0, u1, deep, foot, eave, apex, low = foot, paints = [HUT_BLUE, HUT_CREAM] }) {
+  const [blue, cream] = paints, mid = (u0 + u1) / 2, half = (u1 - u0) / 2, fall = (apex - eave) / half, top = (u) => apex - Math.abs(u - mid) * fall, fine = m.level > 1, sides = [[f.across(u1, 0, 1), -1], [f.across(u0, 0, -1), 1], [f.back(0, 0), 0]];
+  const part = { ...blue, color: blue.color.map((v, i) => Math.round((v + cream.color[i]) / 2)) };
+  m.wall(f, { u0, u1, y0: foot, top: [[u0, eave], [mid, apex], [u1, eave]], look: fine ? blue : part }); m.wall(sides[2][0], { u0: -u1, u1: -u0, o: deep, y0: foot, top: [[-u1, eave], [-mid, apex], [-u0, eave]], look: fine ? cream : part });
+  for (const [g, k] of sides.slice(0, 2)) { const a = k < 0 ? 0 : -deep; m.wall(g, { u0: a, u1: a + deep, y0: foot, top: [[a, eave], [a + deep, eave]], look: fine ? cream : part }); if (fine) for (let y = eave - 0.34; y > foot; y -= 0.31) m.box(g, a, a + deep, 0, 0.008, y, y + 0.155, blue, { under: true }); }
+  if (fine) { const n = 9, a = u0 + 0.05, w = (u1 - u0 - 0.1) / n; for (let i = 1; i < n; i += 2) m.box(f, a + i * w, a + (i + 1) * w, 0, 0.01, low, eave - 0.06, cream, { under: true }); m.box(f, u0, u1, 0, 0.018, eave - 0.06, eave + 0.02, blue, { under: true }); m.flat(f, [[mid - half * 0.42, 0.004, eave + 0.1], [mid + half * 0.42, 0.004, eave + 0.1], [mid, 0.004, apex - 0.12]], [0, 1, 0], cream); m.box(f, u0 + 0.06, u0 + 0.12, 0.01, 0.03, low + 0.72, low + 0.78, HUT_ROOF[1], { under: true }); }
+  const over = 0.09, lip = 0.07, T = 0.03; for (const s of [1, -1]) { // the roof: boards from the ridge down, thin lines of light where they meet
+    const e = mid + s * (half + over), y = top(e), n = m.level > 2 ? 6 : 1, z0 = -deep - lip, l = deep + 2 * lip, out = [s * fall, 0, 1]; for (let i = 0; i < n; i++) { const a = z0 + (l * i) / n, b = z0 + (l * (i + 1)) / n; m.flat(f, [[mid, a, apex + T], [mid, b, apex + T], [e, b, y + T], [e, a, y + T]], out, HUT_ROOF[i % 3]); if (i && m.level > 2) m.flat(f, [[mid, a - 0.006, apex + T + 0.004], [mid, a + 0.006, apex + T + 0.004], [e, a + 0.006, y + T + 0.004], [e, a - 0.006, y + T + 0.004]], out, HUT_LINE); }
+    for (const [o, w] of [[lip, 1], [z0, -1]]) m.flat(f, [[mid, o, apex + T], [e, o, y + T], [e, o, y - 0.05], [mid, o, apex - 0.05]], [0, w, 0], blue); m.flat(f, [[e, z0, y + T], [e, lip, y + T], [e, lip, y - 0.03], [e, z0, y - 0.03]], [s, 0, 0], HUT_ROOF[1]); if (m.level > 0.5) m.flat(f, [[mid, lip, apex - 0.05], [e, lip, y - 0.05], [e, 0, y - 0.05], [mid, 0, apex - 0.05]], [-s * fall, 0, -1], blue);
+  }
+  if (fine) { m.box(f, mid - 0.035, mid + 0.035, lip - 0.01, lip + 0.06, apex - 0.02, apex + 0.16, blue, { under: true }); m.box(f, mid - 0.045, mid + 0.045, lip - 0.02, lip + 0.07, apex + 0.16, apex + 0.2, cream, { under: true }); }
+}
+
 const OAK_VERANDAH = [0x8d7f70, 0x83766a, 0x988a7a, 0x7a6e62];
 // An open verandah of heavy oak (Island Fish): posts at each of `posts` along the line o, a beam over them whose underside is at y, a second beam on the wall at `back`, a brace from each post to the beam on both sides,
 // and rafters laid over the two, `every` so far, their ends standing `out` past the front and cut off slanting. floor: the posts' feet; thick: a post's width; bays: no brace into the bay after the post of these numbers.

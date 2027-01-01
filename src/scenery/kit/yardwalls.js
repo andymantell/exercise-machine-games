@@ -220,11 +220,11 @@ export function pyramidPier(m, f, u, o, w, y0, y1, tip, seed) { const h = w / 2,
 const hexesOf = (...l) => l.map(lin);
 // A wall of field stones laid dry, along [u, o] points: close to, every stone fitted to the next with the dark showing between, and a row of rounder ones along its head.
 const DRY = { tones: hexesOf(0x7f7a70, 0x736e65, 0x8c8679, 0x67635b, 0x857c6c, 0x79746a), look: of('rubble', 0x7b7467), mortar: of('concrete', 0x3c372e), size: [0.19, 0.2], big: 0.07, joint: 0.01, swell: 0.055, round: 0.35, grain: 0.05, vary: 0.34, stain: null, lichen: { color: lin(0xa9ab8d), much: 0.14 } };
-// A dry wall along [u, o] places with rounded stones along its top, seen from both sides. foot: the ground's height so many metres along it; high: how high it stands over that.
-export function cobbleTopWall(m, f, line, { foot, high, wide = 0.5, seed = 1 }) {
+// A dry wall along [u, o] places with rounded stones along its top, seen from both sides. foot: the ground's height so many metres along it; high: how high it stands over that; tones: its stones' colours.
+export function cobbleTopWall(m, f, line, { foot, high, wide = 0.5, seed = 1, tones = DRY.tones }) {
   let gone = 0; line.slice(1).forEach((q, i) => {
     const p = line[i], P = f.at(p[0], p[1], 0), Q = f.at(q[0], q[1], 0), g = new Frame(P[0], P[2], Q[0] - P[0], Q[2] - P[2]), L = Math.hypot(Q[0] - P[0], Q[2] - P[2]), h = wide / 2, a = foot(gone), b = foot(gone + L), t = high - (m.level > 2 ? 0.1 : 0);
-    for (const s of [1, -1]) { const k = s > 0 ? g : g.back(L, 0), [c, d] = s > 0 ? [a, b] : [b, a]; granite(m, k, { u0: -0.01, u1: L + 0.01, o: h - 0.05, y0: Math.min(a, b) - 0.45, top: [[-0.01, c + t], [L + 0.01, d + t]] }, 'packed', { ...DRY, seed: seed + i * 2 + s }); }
+    for (const s of [1, -1]) { const k = s > 0 ? g : g.back(L, 0), [c, d] = s > 0 ? [a, b] : [b, a]; granite(m, k, { u0: -0.01, u1: L + 0.01, o: h - 0.05, y0: Math.min(a, b) - 0.45, top: [[-0.01, c + t], [L + 0.01, d + t]] }, 'packed', { ...DRY, tones, seed: seed + i * 2 + s }); }
     m.flat(g, [[0, -h, a + t], [L, -h, b + t], [L, h, b + t], [0, h, a + t]], [0, 0, 1], of('concrete', 0x746e60)); for (const [u, s, y] of [[0, -1, a], [L, 1, b]]) m.flat(g, [[u, -h, y - 0.45], [u, h, y - 0.45], [u, h, y + t], [u, -h, y + t]], [s, 0, 0], DRY.look);
     for (let u = 0, j = 0; m.level > 2 && u < L - 0.05; j++) { const k = seed + i * 13 + j * 2.3, l = Math.min(0.2 + 0.28 * chance(k), L - u), y = a + ((b - a) * u) / L; boulder(m, g, u + l / 2, 0.04 * (chance(k + 3) - 0.5), y + t + 0.03, [l * 1.04, wide * 0.98, 0.2 + 0.09 * chance(k + 5)], 0.1 * (chance(k + 4) - 0.5), k + 9, { tones: DRY.tones, sides: [11, 6], square: 0.55, rough: 0.07, lichen: DRY.lichen }); u += l; } gone += L;
   });

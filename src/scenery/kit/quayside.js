@@ -1,7 +1,7 @@
 // What lies and stands on a working quay or in a farmyard: pallets, lobster pots, tanks.
+import LETTERS from '../made/letters.gen.js';
 import { chance, timber } from '../kit.js';
 import { gigLines, stations } from '../../boats/gigs/lines.js';
-import LETTERS from '../made/letters.gen.js';
 import { gloss, of, tint, turnedAt } from './basics.js';
 
 const WOOD = [0xa58a62, 0x947a56, 0xb39a72], BLUE = [0x24508c, 0x1f4680, 0x2c5a98];
@@ -61,6 +61,35 @@ export function bareMast(m, foot, high, { lean = [0, 0], stays = [], boom = null
   if (m.level < 1) return; const P = (k) => [foot[0] + lean[0] * k, foot[1] + high * k, foot[2] + lean[1] * k], near = m.level > 2; m.mesh.bar(P(0), P(1), m.level > 1 ? r : r * 1.6, look, near ? 9 : 4); if (m.level < 2) return;
   for (const s of stays) m.mesh.bar(P(0.82), s, near ? 0.004 : 0.008, WIRE, 3); if (boom) m.mesh.bar(P(0.16), boom, r * 0.8, look, near ? 7 : 4);
   if (near) { const q = P(0.985); m.mesh.bar([q[0] - 0.06, q[1], q[2]], [q[0] + 0.06, q[1], q[2]], 0.012, WIRE, 4); }
+}
+
+const SLAB = of('concrete', 0x827b6e), SLABSIDE = of('concrete', 0x6f685c);
+// A concrete slip from a quay's top down a beach: fall: [u, y] down it from its head; right, left: u => o, its two edges; deep: how far its side walls go down under it; worn: the look of its foot, below `wet`, where the tide keeps it dark and green (P240, P1115, P536).
+export function slipway(m, f, { fall, right, left, deep = 1.4, look = SLAB, side = SLABSIDE, worn = of('concrete', 0x767161), wet = 1.6 }) {
+  const pts = []; for (let i = 1; i < fall.length; i++) { const [a, p] = fall[i - 1], [b, q] = fall[i], n = m.level > 1 ? Math.ceil((b - a) / 1.5) : 1; for (let k = 0; k < n; k++) pts.push([a + ((b - a) * k) / n, p + ((q - p) * k) / n]); } pts.push(fall.at(-1));
+  for (let i = 1; i < pts.length; i++) {
+    const [a, p] = pts[i - 1], [b, q] = pts[i], ra = right(a), rb = right(b), la = left(a), lb = left(b), s = m.level > 2 ? 0.94 + 0.12 * chance(i * 3.7) : 1, c = (q < wet ? worn : look), slab = { ...c, color: c.color.map((v) => v * s) };
+    m.flat(f, [[a, la, p], [b, lb, q], [b, rb, q], [a, ra, p]], [(p - q) / (b - a), 0, 1], slab); m.flat(f, [[a, ra, p - deep], [b, rb, q - deep], [b, rb, q], [a, ra, p]], [0, 1, 0], side); m.flat(f, [[b, lb, q - deep], [a, la, p - deep], [a, la, p], [b, lb, q]], [0, -1, 0], side);
+  }
+  const [b, q] = pts.at(-1); m.flat(f, [[b, left(b), q - deep], [b, right(b), q - deep], [b, right(b), q], [b, left(b), q]], [1, 0, 0], side);
+}
+
+const TREAD = of('concrete', 0x9b9283), CHEEK = of('concrete', 0xa69d8c);
+// Steps down a sea wall between two sloping walls of concrete: u from a to b between the walls, from y1 at o1 out and down to y0 at o0; cheek: how thick the walls are, up: how high they stand over the steps (P536, P1115).
+export function cheekedSteps(m, f, [a, b], [o1, y1], [o0, y0], { n = 13, cheek = 0.28, up = 0.22, deep = 1.2, look = TREAD, wall = CHEEK } = {}) {
+  for (const [p, q] of [[a - cheek, a], [b, b + cheek]]) { m.flat(f, [[p, o1, y1 + up], [q, o1, y1 + up], [q, o0, y0 + up], [p, o0, y0 + up]], [0, (y1 - y0) / (o0 - o1), 1], wall); for (const [u, w] of [[p, -1], [q, 1]]) m.flat(f, [[u, o1, y0 - deep], [u, o0, y0 - deep], [u, o0, y0 + up], [u, o1, y1 + up]], [w, 0, 0], wall); m.flat(f, [[p, o0, y0 - deep], [q, o0, y0 - deep], [q, o0, y0 + up], [p, o0, y0 + up]], [0, 1, 0], wall); }
+  if (m.level < 2) { m.flat(f, [[a, o1, y1], [b, o1, y1], [b, o0, y0], [a, o0, y0]], [0, (y1 - y0) / (o0 - o1), 1], look); return; }
+  for (let i = 0; i < n; i++) { const p = o1 + ((o0 - o1) * i) / n, q = o1 + ((o0 - o1) * (i + 1)) / n, y = y1 - ((y1 - y0) * (i + 1)) / n; m.box(f, a, b, p, q, y - 0.4, y, { ...look, color: look.color.map((v) => v * (0.92 + 0.14 * chance(i * 2.9))) }); }
+}
+
+const TANKBROWN = of('render', 0x5e3229), BLOCKS = of('concrete', 0x8f8a80);
+// A plastic oil tank behind a house, ribbed and wider at its shoulder than its foot, a dark lid on top, on a slab over concrete blocks: u, o its middle, y the ground, up: how high it is lifted (P1115, P240).
+export function oilTank(m, f, u, o, y, { l = 1.35, w = 1.0, high = 1.15, up = 0.6, look = TANKBROWN, lean = 0.1 } = {}) {
+  const a = y + up, b = a + high, g = (s, t) => [[u - l / 2 + s, o - w / 2 + s, t], [u + l / 2 - s, o - w / 2 + s, t], [u + l / 2 - s, o + w / 2 - s, t], [u - l / 2 + s, o + w / 2 - s, t]], low = g(lean, a), shoulder = g(0, b - 0.16), top = g(0.14, b), out = [[0, -1, 0], [1, 0, 0], [0, 1, 0], [-1, 0, 0]];
+  for (let i = 0; i < 4; i++) { const j = (i + 1) % 4; m.flat(f, [low[i], low[j], shoulder[j], shoulder[i]], out[i], look); m.flat(f, [shoulder[i], shoulder[j], top[j], top[i]], [out[i][0], out[i][1], 1], look); } m.flat(f, top, [0, 0, 1], look);
+  if (m.level < 2) { m.box(f, u - l / 2 + lean, u + l / 2 - lean, o - w / 2 + lean, o + w / 2 - lean, y - 0.2, a, BLOCKS); return; }
+  m.box(f, u - l / 2, u + l / 2, o - w / 2, o + w / 2, a - 0.08, a, BLOCKS, { under: true, back: true }); for (const s of [-1, 1]) m.box(f, u + s * (l / 2 - 0.2) - 0.11, u + s * (l / 2 - 0.2) + 0.11, o - w / 2 + 0.04, o + w / 2 - 0.04, y - 0.2, a - 0.08, BLOCKS, { back: true });
+  for (let k = 1; k < 5; k++) { const t = k / 5, h = a + (high - 0.16) * t, e = lean * (1 - t) - 0.018; m.box(f, u - l / 2 + e, u + l / 2 - e, o - w / 2 + e, o + w / 2 - e, h - 0.03, h + 0.03, look, { under: true, back: true }); } const [x, , z] = f.at(u + l * 0.18, o, 0); m.mesh.lathe({ x, z, sides: 10, rings: [[0.16, b], [0.16, b + 0.06], [0.01, b + 0.08]], ...gloss(0x1e1f20, 'black') });
 }
 
 // A small open boat laid up ashore (P135): her stern at -long/2 and bow at +long/2 of a frame turned by `turn` at u, o, her keel (or, `over`, turned upside down, her gunwale) at y. tail: how much of her beam the transom keeps;
