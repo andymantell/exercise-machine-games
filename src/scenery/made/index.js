@@ -149,6 +149,8 @@ import { OLD_TOWN } from './oldtown.js';
 import { CARRON_FARM } from './carronfarm.js';
 import { CARRON_ROW } from './carronrow.js';
 import { TOWN_PLACE } from './townplace.js';
+import { MIDDLE_TOWN_APPLE } from './middletownapple.js';
+import { PLAINS_HOUSE } from './plainshouse.js';
 import { SIGNAL_ROCK_WEST } from './signalrockwest.js';
 import { HIGHER_TOWN_LONG } from './highertownlong.js';
 import { HUGH_HOUSE } from './hughhouse.js';
@@ -592,6 +594,8 @@ export const MADE = {
   ...CARRON_FARM,
   ...CARRON_ROW,
   ...TOWN_PLACE,
+  ...MIDDLE_TOWN_APPLE,
+  ...PLAINS_HOUSE,
   ...SIGNAL_ROCK_WEST,
   ...HIGHER_TOWN_LONG,
   ...LOBSTER_OYSTER,
