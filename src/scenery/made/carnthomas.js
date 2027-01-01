@@ -10,19 +10,13 @@ import { Frame, lin } from '../parts.js';
 import { stoneWall } from '../seawall.js';
 import { granite } from '../recipes.js';
 import OWN from './own.gen.js';
-import { DARK, UPVC } from './mincarlo.js';
-import { bargeBoard as barge, flatSlope as slope } from '../kit/roofs.js';
+import { UPVC } from './mincarlo.js';
+import { bargeBoard as barge, flatSlope as slope, interlockingTiles as tiled } from '../kit/roofs.js';
 import { casement as light, sillsAt as sills } from '../kit/windows.js';
 import { gloss, of } from '../kit/basics.js';
 
 const start = (Maker, mesh, level, f) => { const m = new Maker(mesh, level); return { m, some: m.level > 0.5, fine: m.level > 1, near: m.level > 2, box: (a, c, p, q, y, z, look, more) => m.box(f, a, c, p, q, y, z, look, { under: true, ...more }) }; };
 const YELLOW = of('render', 0xf0eab2), SOFFIT = of('render', 0xe9e7dc), CEMENT = of('concrete', 0xb1aa9c), LEAD = of('concrete', 0x8b8c8b), CLAY = of('pantile', 0x9c4a35);
-const wave = (x, z) => 0.5 + 0.5 * Math.sin(x * 1.9 + z * 0.7) * Math.sin(z * 2.3 - x * 1.1);
-// Interlocking brown tiles, going orange with lichen near the ridge: each square coloured at its corners. left, right: the slope's sides a share t of the way down.
-function tiled(m, f, { left, right, top: [o0, y0], foot: [o1, y1] }) {
-  const brown = lin(0x5d554b), rust = lin(0x86683f), n = m.level > 1 ? 8 : 1, long = Math.hypot(o1 - o0, y1 - y0), out = [0, (y0 - y1) / (o1 - o0), 1], look = { ...of('slate', 0x5d554b), color: ([x, y, z]) => { const k = Math.min(1, Math.exp(-(((y0 - y) / (y0 - y1)) * long) / 0.5) * (0.2 + 0.55 * wave(x, z)) + 0.08 * wave(z, x)); return brown.map((v, i) => v + (rust[i] - v) * k); } };
-  for (let i = 0; i < n; i++) { const t = i / n, s = (i + 1) / n, at = (v) => [o0 + (o1 - o0) * v, y0 + (y1 - y0) * v], k = m.level > 1 ? Math.max(1, Math.ceil((right(s) - left(s)) / 0.7)) : 1; for (let j = 0; j < k; j++) { const u = (v, q) => left(v) + (right(v) - left(v)) * (q / k), P = (v, q) => [u(v, q), ...at(v)]; m.flat(f, [P(t, j), P(t, j + 1), P(s, j + 1), P(s, j)], out, n > 1 ? look : { ...look, color: brown }); } }
-}
 
 const Y = new Frame(612.893, -685.723, 2.375, 8.696), YL = 8.95;
 function yellow(mesh, level, b, Maker) {

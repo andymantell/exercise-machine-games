@@ -7,8 +7,8 @@ import OWN from './own.gen.js';
 import { block, boulder } from '../kit.js';
 import { Frame } from '../parts.js';
 import { clippedHedge, plant } from '../garden.js';
-import { brickPath } from '../kit/ground.js';
-import { boardGate, windShelter } from '../kit/yardwalls.js';
+import { brickWalk } from '../kit/ground.js';
+import { openTopGate, windShelter } from '../kit/yardwalls.js';
 import { built, gloss, of } from '../kit/basics.js';
 import { shaft, chimneyPot } from '../kit/chimneys.js';
 import { crest, eaveBoards, hippedTiles, solarPanels, tileSlope } from '../kit/roofs.js';
@@ -42,11 +42,11 @@ function east(m) {
 const LEAVES = { tint: [0x84925e, 0x6e7d4b, 0x9aa676, 0x596a3b] }, hedge = (m, line, high, wide) => clippedHedge(m.mesh, line.map(([u, o, y]) => { const [x, , z] = B.at(u, o, 0); return [x, z, y]; }), { ...LEAVES, high, wide, under: m.level > 1 ? 0x323f22 : 0x56683b, ...(m.level > 2 ? { leaf: 0.9, coat: 3 } : {}) }, m.level);
 function westGarden(m) {
   hedge(m, [[14.45, 4.3, 5.68], [12.2, 4.1, 5.74]], 1.38, 1.15); hedge(m, [[12.2, 3.75, 5.72], [9, 3.45, 5.8], [3, 2.8, 5.82], [-2, 1.2, 5.84], [-4.2, -1.4, 5.77]], 2.15, 1.6);
-  brickPath(m, B, [[14.9, 5.95, 5.69], [12, 5.75, 5.77], [8, 5.3, 5.88], [4, 4.7, 5.9], [0, 3.6, 5.97], [-3.4, 2.1, 6.0], [-5.6, 1.2, 5.98]], 1.25); brickPath(m, B, [[-6.3, -17, 5.45], [-6.3, -12, 5.69], [-6.3, -6, 5.79], [-6.3, -1, 5.87], [-6.3, 3, 6.05], [-6.3, 7.5, 6.12], [-6.3, 11, 6.08]], 1.75);
+  brickWalk(m, B, [[14.9, 5.95, 5.69], [12, 5.75, 5.77], [8, 5.3, 5.88], [4, 4.7, 5.9], [0, 3.6, 5.97], [-3.4, 2.1, 6.0], [-5.6, 1.2, 5.98]], 1.25); brickWalk(m, B, [[-6.3, -17, 5.45], [-6.3, -12, 5.69], [-6.3, -6, 5.79], [-6.3, -1, 5.87], [-6.3, 3, 6.05], [-6.3, 7.5, 6.12], [-6.3, 11, 6.08]], 1.75);
 }
 function eastGarden(m) {
-  hedge(m, [[15.4, 4.35, 5.6], [20, 4.7, 5.46], [26, 5.2, 5.28]], 1.45, 1.4); hedge(m, [[26, 5.2, 5.28], [33.2, 5.7, 5.1]], 1.85, 1.5); boardGate(m, B, 14.46, 15.34, 4.95, 5.63, 1.1, 0x746c5f); brickPath(m, B, [[14.9, 5.05, 5.68], [14.9, 5.95, 5.69]], 0.95);
-  brickPath(m, B, [[14.9, 5.95, 5.69], [20, 6.4, 5.53], [24, 6.85, 5.49], [28, 7.15, 5.5], [32, 7.5, 5.3], [34.5, 7.8, 5.2]], 1.25); if (m.level > 1) [[15.3, 6.95, 0.32], [16.35, 7.0, 0.27], [17.4, 7.05, 0.12], [18.3, 7.15, 0.24], [19.5, 7.2, 0.17], [20.3, 7.3, 0.2], [21.9, 7.4, 0.15], [23.4, 7.6, 0.2], [25.6, 7.85, 0.16]].forEach(([u, o, w], i) => boulder(m, B, u, o, 5.62 - Math.max(0, u - 15) * 0.015 + w * 0.3 - 0.13, [w * 1.7, w * 1.25, w * 0.95], i * 1.3, i + 3, { tones: [0xa9a69b, 0x9c988c, 0xb5b2a8].map((h) => of('concrete', h).color) }));
+  hedge(m, [[15.4, 4.35, 5.6], [20, 4.7, 5.46], [26, 5.2, 5.28]], 1.45, 1.4); hedge(m, [[26, 5.2, 5.28], [33.2, 5.7, 5.1]], 1.85, 1.5); openTopGate(m, B, 14.46, 15.34, 4.95, 5.63, 1.1, 0x746c5f); brickWalk(m, B, [[14.9, 5.05, 5.68], [14.9, 5.95, 5.69]], 0.95);
+  brickWalk(m, B, [[14.9, 5.95, 5.69], [20, 6.4, 5.53], [24, 6.85, 5.49], [28, 7.15, 5.5], [32, 7.5, 5.3], [34.5, 7.8, 5.2]], 1.25); if (m.level > 1) [[15.3, 6.95, 0.32], [16.35, 7.0, 0.27], [17.4, 7.05, 0.12], [18.3, 7.15, 0.24], [19.5, 7.2, 0.17], [20.3, 7.3, 0.2], [21.9, 7.4, 0.15], [23.4, 7.6, 0.2], [25.6, 7.85, 0.16]].forEach(([u, o, w], i) => boulder(m, B, u, o, 5.62 - Math.max(0, u - 15) * 0.015 + w * 0.3 - 0.13, [w * 1.7, w * 1.25, w * 0.95], i * 1.3, i + 3, { tones: [0xa9a69b, 0x9c988c, 0xb5b2a8].map((h) => of('concrete', h).color) }));
 }
 
 // The promenade's shelters, each set into the low wall of a lawn.

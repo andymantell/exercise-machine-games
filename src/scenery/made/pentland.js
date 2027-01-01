@@ -3,10 +3,11 @@
 // Judged: the rooms, the passage behind the open doorway, and all beyond u = 15.6, where the photograph ends. Heights are above mean sea level.
 import { plant } from '../garden.js';
 import { PAINTS, ashlar, tub } from '../kit.js';
-import { Frame, LOOK, lin } from '../parts.js';
+import { Frame, lin } from '../parts.js';
 import { LAYER } from '../textures.js';
 import { lettering } from '../kit/lettering.js';
 import { paint } from '../kit/basics.js';
+import { baySlates as slates } from '../kit/walls.js';
 
 export const STREET = [[152.4, -697.4], [162.7, -683.9]]; // the two houses' front, from left to right
 const FAR = paint(0xa3967f, LAYER.squared), MORTAR = paint(0x857a66, LAYER.concrete), SMOOTH = [0xaa9b80, 0xaf9f80, 0xa09276, 0xb5a689, 0xab967a, 0x9b8f77, 0xb19e80].map(lin), ROUGH = [0xa4957a, 0xae9e80, 0x9a8c71, 0xb3a285, 0xa48e71, 0x97896f].map(lin), PALE = [0xa39985, 0xa99f8a, 0x9c927d, 0xa49b86].map(lin);
@@ -83,15 +84,3 @@ export function pentland(m) {
   }
 }
 
-// Slates hung in three rows round a bay, a strip of lead at each corner.
-function slates(m, f, { u0, u1, deep, splay }, y0, y1) {
-  const g = 0.045, P = [[u0 + g, 0], [u0 + splay + g * 0.4, deep - g], [u1 - splay - g * 0.4, deep - g], [u1 - g, 0]];
-  for (let k = 1; k < 4; k++) {
-    const [a, p] = P[k - 1], [b, q] = P[k], l = Math.hypot(b - a, q - p), t = [(b - a) / l, (q - p) / l], n = [-t[1], t[0]], at = (s, o, y) => [a + t[0] * s + n[0] * o, p + t[1] * s + n[1] * o, y], N = Math.round(l / 0.24), rows = 3, h = (y1 - y0) / rows;
-    for (let r = 0; r < rows; r++) for (let i = r % 2 ? -0.5 : 0; i < N; i++) {
-      const s0 = Math.max(0, (l * i) / N) + 0.003, s1 = Math.min(l, (l * (i + 1)) / N) - 0.003, y = y0 + r * h, v = Math.sin(i * 7.3 + r * 3.1 + k * 5) * 0.5 + 0.5; if (s1 - s0 < 0.03) continue;
-      const look = { ...HUNG, color: HUNG.color.map((c) => c * (0.8 + 0.45 * v)) }, low = y - 0.012 * v; m.flat(f, [at(s0, 0.024, low), at(s1, 0.024, low), at(s1, 0.006, y + h), at(s0, 0.006, y + h)], [...n, 0.05], look); m.flat(f, [at(s0, 0, low), at(s1, 0, low), at(s1, 0.024, low), at(s0, 0.024, low)], [0, 0, -1], look);
-    }
-    if (k > 1) { const [x, , z] = f.at(a, p + 0.01, 0); m.mesh.bar([x, y0, z], [x, y1, z], 0.032, LEAD, 6); }
-  }
-}

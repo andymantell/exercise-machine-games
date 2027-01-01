@@ -11,6 +11,7 @@ import { bargeLine as barge, crest, slateSlope as slope } from '../kit/roofs.js'
 import { built as by, hexes, of } from '../kit/basics.js';
 import { lettering } from '../kit/lettering.js';
 import { wallFace as face, wallFlank as flank, wallRear as rear } from '../kit/walls.js';
+import { pipeStem as stem } from '../kit/chimneys.js';
 
 export const G = new Frame(-1048.69, -4825.97, 0.8976, 0.4408), T = new Frame(-1033.24, -4826.2, 0.4557, -0.8901), H = new Frame(-1012.35, -4839.16, 0.4552, -0.8904);
 const BLACK = of('render', 0x2a2b2d), SLATE = of('slate', 0x33373c), LETTERS = of('render', 0xe6e6e1), VERGE = of('concrete', 0x9b938a), CEMENT = of('concrete', 0x9a7a45), CREST = of('concrete', 0x86603c), STEEL = of('render', 0xb4babd), PEBBLE = of('render', 0xa39a90), LEAD = of('concrete', 0x7d8186), SILVER = of('boards', 0x9a9182), SOFFIT = of('boards', 0x35443a), BRICK = of('concrete', 0x8a4a38);
@@ -28,7 +29,6 @@ const sill = (m, g, o, u0, u1, y) => { if (m.level > 1) m.box(g, u0 - 0.06, u1 +
 const plate = (m, g, o, u, y, name, wide, high = 0.085) => { if (m.level < 2) return; const w = wide / 2 + 0.05; m.box(g, u - w, u + w, o, o + 0.03, y + UP - high, y + UP + high, SLATE, { under: true }); if (m.level > 2) lettering(m, g, name, { mid: u, o: o + 0.033, y: y + UP - 0.032, high: 0.064, wide, look: LETTERS }); };
 // A bird on a small white tile, as the range's houses have by their doors.
 const tile = (m, g, o, u, y) => { if (m.level < 2) return; m.box(g, u - 0.085, u + 0.085, o, o + 0.02, y + UP - 0.085, y + UP + 0.085, LETTERS, { under: true }); if (m.level > 2) { m.flat(g, [[u - 0.05, o + 0.022, y + UP - 0.005], [u + 0.005, o + 0.022, y + UP - 0.03], [u + 0.05, o + 0.022, y + UP + 0.005], [u + 0.01, o + 0.022, y + UP + 0.012]], [0, 1, 0], SLATE); m.flat(g, [[u + 0.005, o + 0.022, y + UP], [u + 0.06, o + 0.022, y + UP + 0.045], [u + 0.03, o + 0.022, y + UP + 0.005]], [0, 1, 0], SLATE); } };
-const stem = (m, f, u, o, y0, y1, r, look, cap) => { if (m.level < 1) return; const [x, , z] = f.at(u, o, 0), n = m.level > 2 ? 12 : 6; m.mesh.lathe({ x, z, sides: n, rings: [[r, y0], [r, y1], ...(cap ? [[r * 0.6, y1 + 0.02], [r * 0.6, y1 + 0.07], [r * 1.7, y1 + 0.08], [0.02, y1 + 0.16]] : [[0.01, y1]])], ...look }); };
 
 // --- Gadwall, and Barn Flat upstairs
 const L = 15.15, BG = -6.92, GR = [-3.48, 10.3 + UP], GF = [0.15, 8.14 + UP], GB = [BG - 0.15, 7.98 + UP], under = (o) => { const [e, y] = o > GR[0] ? GF : GB; return GR[1] - ((GR[1] - y) * (o - GR[0])) / (e - GR[0]) - 0.05; };
