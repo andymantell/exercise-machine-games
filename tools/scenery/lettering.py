@@ -20,6 +20,9 @@ from shapely.ops import unary_union
 
 # name: text, package, weight, stretch across, extra space between letters, extra between words (shares of a capital), what is added to every stroke
 SIGNS = {
+    "way coastal": ("COASTAL", "barlow-condensed", 600, 1.12, 0.1, 0, 0.0),  # black, painted by hand on a white board by the boat sheds at Porthloo (P1699), as is the next
+    "way path": ("PATH", "barlow-condensed", 600, 1.0, 0.1, 0, 0.0),
+    "art": ("ART", "arimo", 700, 1.0, 0.04, 0, 0.0),  # black on a small white board by Porthloo Studios (P1656)
     "farmer brown": ("FARMER BROWN'S", "arimo", 700, 0.92, 0.07, 0.12, 0.02),  # black on a white board in the gable of a bulb shop (P1565), as is the next
     "bulb shop": ("BULB SHOP", "arimo", 700, 0.92, 0.07, 0.12, 0.02),
     "periglis cottage": ("PERIGLIS COTTAGE", "tinos", 700, 1.15, 0.12, 0.1, 0.01),  # small dark capitals on the blue board under its window (P51)
@@ -264,6 +267,7 @@ SIGNS = {
     "rosevean": ("ROSEVEAN", "rokkitt", 800, 1.02, 0.16, 0, 0),  # black letters with stout feet cut in a marble plate (P1427)
     "rosevean house": ("HOUSE.", "rokkitt", 800, 1.02, 0.22, 0, 0),
     "rosevean etched": ("ROSEVEAN", "satisfy", 400, 1.1, 0.02, 0, -0.018),  # a round pen script etched on the glass over the door (P1427)
+    **{f"iron {c}": (c, "oswald", 500, 1.0, 0, 0, 0) for c in "ABDEFGHILMNORSTUW"},  # single letters for words cut from iron and set along a bow: `bowedIronSign` (P1607)
     "house etched": ("HOUSE", "satisfy", 400, 1.1, 0.02, 0, -0.018),
     "star castle 1593": ("1593", "cinzel", 700, 1.0, 0.16, 0, 0),  # cut in the lintel of its gate (P1570)
     "star castle ER": ("ER", "cinzel", 700, 1.0, 0.02, 0, 0.012),

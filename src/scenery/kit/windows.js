@@ -329,14 +329,14 @@ export const threeSash = (u0, u1, y0, y1, { side = 0.22, ...more } = {}) => boxS
 
 const LEAF_WOOD = [0x8d8377, 0x81776b, 0x998f82, 0x776d62], STRAPS = of('concrete', 0x2b2927);
 // A big door leaf of upright boards, as sheds and boat stores have: hinged at u, o, `w` wide, lying along +u (dir 1) or -u (-1) when shut and swung `t` radians out from there. Ledges and a brace on its inner face,
-// strap hinges on its outer one. hatch: [from the hinge, to, y0, y1] of a dark square in it. Gives back the frames of its two faces, { out, inn }, each with u from 0 to w, to hang things on.
-export function strapLeaf(m, f, u, o, w, y0, y1, { t = 0, dir = 1, tones = LEAF_WOOD, wide = 0.14, straps = [0.16, 0.84], strap = 0.62, hatch = null, seed = 1 } = {}) {
+// strap hinges on its outer one, their look in `iron`. hatch: [from the hinge, to, y0, y1] of a dark square in it. Gives back the frames of its two faces, { out, inn }, each with u from 0 to w, to hang things on.
+export function strapLeaf(m, f, u, o, w, y0, y1, { t = 0, dir = 1, tones = LEAF_WOOD, wide = 0.14, straps = [0.16, 0.84], strap = 0.62, hatch = null, iron = STRAPS, seed = 1 } = {}) {
   const P = f.at(u, o, 0), Q = f.at(u + dir * Math.cos(t) * w, o + Math.sin(t) * w, 0), g = dir > 0 ? new Frame(P[0], P[2], Q[0] - P[0], Q[2] - P[2]) : new Frame(Q[0], Q[2], P[0] - Q[0], P[2] - Q[2]), N = g.at(0, -0.045, 0), E = g.at(w, -0.045, 0), b = new Frame(E[0], E[2], N[0] - E[0], N[2] - E[2]);
   const look = timber(g, tones[0], 'y', seed), H = y1 - y0, top = [[0, y1], [w, y1]], shut = Math.abs(t) < 0.02; uprightBoards(m, g, { u0: 0, u1: w, y0, top, tones, look, wide, seed });
   const from = (d) => (dir > 0 ? d : w - d); // a distance from the hinge as u on the outer face
   if (!shut) { uprightBoards(m, b, { u0: 0, u1: w, y0, top, tones, look: timber(b, tones[0], 'y', seed), wide, seed: seed + 3 }); for (const u of [0, w]) m.flat(g, [[u, 0.014, y0], [u, -0.06, y0], [u, -0.06, y1], [u, 0.014, y1]], [u ? 1 : -1, 0, 0], look); m.flat(g, [[0, 0.014, y1], [w, 0.014, y1], [w, -0.06, y1], [0, -0.06, y1]], [0, 0, 1], look); }
   if (m.level > 1 && !shut) { const wood = (k) => timber(b, tones[k % tones.length], 'u', seed + k); for (const [i, a] of [0.1, 0.5, 0.86].entries()) m.box(b, 0.03, w - 0.03, 0.014, 0.045, y0 + H * a, y0 + H * a + 0.13, wood(i), { under: true }); }
-  if (m.level > 1) for (const a of straps) { const [p, q] = [from(0.01), from(strap)].sort((x, y) => x - y), y = y0 + H * a; m.box(g, p, q, 0.015, 0.027, y - 0.024, y + 0.024, STRAPS, { under: true }); if (m.level > 2) for (let i = 0; i < 4; i++) { const c = from(0.06 + (i * (strap - 0.12)) / 3); m.box(g, c - 0.011, c + 0.011, 0.027, 0.034, y - 0.011, y + 0.011, STRAPS, { under: true }); } }
+  if (m.level > 1) for (const a of straps) { const [p, q] = [from(0.01), from(strap)].sort((x, y) => x - y), y = y0 + H * a; m.box(g, p, q, 0.015, 0.027, y - 0.024, y + 0.024, iron, { under: true }); if (m.level > 2) for (let i = 0; i < 4; i++) { const c = from(0.06 + (i * (strap - 0.12)) / 3); m.box(g, c - 0.011, c + 0.011, 0.027, 0.034, y - 0.011, y + 0.011, iron, { under: true }); } }
   if (hatch && m.level > 0) { const [p, q] = [from(hatch[0]), from(hatch[1])].sort((x, y) => x - y); m.flat(g, [[p, 0.024, hatch[2]], [q, 0.024, hatch[2]], [q, 0.024, hatch[3]], [p, 0.024, hatch[3]]], [0, 1, 0], of('render', 0x191715)); }
   return { out: g, inn: b };
 }
@@ -579,3 +579,17 @@ export function foldingDoors(m, f, { u0, u1, y0, y1, o = 0, look, seams = [], hi
 
 // One stone over an opening from u0 to u1 whose ends run outward as they rise, wider by `splay` at each end at its top (P699); y: its underside. Lies just in front of the wall's own stones.
 export const splayedLintel = (m, f, u0, u1, y, { high = 0.3, splay = 0.24, look, out = 0.018, o = 0 } = {}) => { if (m.level < 1) return; const p = o + out; m.flat(f, [[u0 - 0.01, p, y], [u1 + 0.01, p, y], [u1 + splay, p, y + high], [u0 - splay, p, y + high]], [0, 1, 0], look); if (m.level > 2) m.flat(f, [[u0 - 0.01, p, y], [u1 + 0.01, p, y], [u1 + 0.01, o - 0.1, y], [u0 - 0.01, o - 0.1, y]], [0, 0, -1], look); };
+
+const DOORGAP = of('concrete', 0x1f1c19), DOORIRON = gloss(0x3a3633, 'grey', 190);
+// Doors of old upright boards let into a boarded wall, one leaf or two, as on a shed (P1607): u0..u1, y0..y1 the opening, its face `deep` behind o; leaves: where two leaves meet, or none; wide: a board; tones: their colours; trim: boards round the opening, { w, look };
+// bolt: [u0, u1, y] a bar across; pull: [u, y] a handle; hinges: heights of strap hinges on each leaf's outer side.
+export function plankDoors(m, f, { u0, u1, y0, y1, o = 0, deep = 0.08, leaves = [], wide = 0.105, tones = [0x8f897f, 0x857f75, 0x99938a], trim, bolt, pull, hinges = [], seed = 1 }) {
+  const d = o - deep, near = m.level > 2, flat = of('render', tones[0]); if (m.level < 1.5) { m.flat(f, [[u0, o + 0.01, y0], [u1, o + 0.01, y0], [u1, o + 0.01, y1], [u0, o + 0.01, y1]], [0, 1, 0], flat); return; }
+  m.flat(f, [[u0, d, y0], [u1, d, y0], [u1, d, y1], [u0, d, y1]], [0, 1, 0], near ? DOORGAP : flat); m.flat(f, [[u0, d, y1], [u1, d, y1], [u1, o, y1], [u0, o, y1]], [0, 0, -1], DOORGAP); for (const [u, s] of [[u0, 1], [u1, -1]]) m.flat(f, [[u, d, y0], [u, o, y0], [u, o, y1], [u, d, y1]], [s, 0, 0], flat);
+  const ends = [u0, ...leaves, u1], T = 0.016;
+  if (near) for (let k = 1; k < ends.length; k++) { const a = ends[k - 1] + 0.008, b = ends[k] - 0.008, n = Math.max(1, Math.round((b - a) / wide)), w = (b - a) / n; for (let i = 0; i < n; i++) { const s = seed + k * 17 + i * 3.1, t = timber(f, tones[Math.floor(chance(s) * tones.length)], 'y', s), v = 0.86 + 0.26 * chance(s + 1), foot = y0 + 0.02 + 0.015 * chance(s + 2); block(m, f, a + i * w + 0.002, a + (i + 1) * w - 0.002, d, d + T, foot, y1 - 0.012, { ...t, color: t.color.map((c) => c * v) }, { c: 0.003 }); }
+    for (const y of hinges) { const left = k === 1; block(m, f, left ? a : b - 0.34, left ? a + 0.34 : b, d + T, d + T + 0.006, y - 0.018, y + 0.018, DOORIRON, { c: 0.002 }); } }
+  else for (const u of leaves) if (m.level > 1) m.flat(f, [[u - 0.012, d + 0.004, y0], [u + 0.012, d + 0.004, y0], [u + 0.012, d + 0.004, y1], [u - 0.012, d + 0.004, y1]], [0, 1, 0], DOORGAP);
+  if (trim && m.level > 1) { const w = trim.w; for (const [a, b, p, q] of [[u0 - w, u0, y0, y1 + w], [u1, u1 + w, y0, y1 + w], [u0, u1, y1, y1 + w]]) block(m, f, a, b, o, o + 0.045, p, q, trim.look, { c: 0.004 }); }
+  if (near && bolt) { const [a, b, y] = bolt; m.mesh.bar(f.at(a, d + T + 0.02, y), f.at(b, d + T + 0.02, y), 0.011, DOORIRON, 8); for (const u of [a + 0.06, b - 0.06]) block(m, f, u - 0.02, u + 0.02, d + T, d + T + 0.034, y - 0.025, y + 0.025, DOORIRON, { c: 0.003 }); } if (near && pull) block(m, f, pull[0] - 0.018, pull[0] + 0.018, d + T, d + T + 0.035, pull[1] - 0.07, pull[1] + 0.07, DOORIRON, { c: 0.006 });
+}
