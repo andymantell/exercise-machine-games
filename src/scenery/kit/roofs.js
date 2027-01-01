@@ -1,5 +1,5 @@
 // Roofs: slopes of slates and tiles with their undersides, edges, hips and boards.
-import { block, chance, gutter, rolltiles, ridge, PAINTS } from '../kit.js';
+import { block, chance, corrugated, gutter, rolltiles, ridge, PAINTS } from '../kit.js';
 import { lin, Frame } from '../parts.js';
 import { lichen, slated } from '../recipes.js';
 import { LAYER } from '../textures.js';
@@ -257,10 +257,10 @@ export function pitchedRoof(m, [a, b, c, d], { eave, ridge, clip = [ridge, ridge
 }
 
 const VERGES = [0x6d7782, 0x626c77, 0x78828c, 0x59636e].map((h) => of('concrete', h));
-// Slates hung flat on a gable under the verge, one here and there longer (P1081, P143): from (a, ya) up or down to (b, yb).
-export function vergeSlates(m, g, [a, ya], [b, yb], seed) {
-  const l = Math.hypot(b - a, yb - ya), n = m.level > 2 ? Math.round(l / 0.33) : m.level > 1 ? Math.max(1, Math.round(l / 1.2)) : 1, at = (t, d, o) => [a + (b - a) * t, o, ya + (yb - ya) * t - d];
-  for (let i = 0; i < n; i++) { const s = i / n + (m.level > 2 ? 0.006 / l : 0), e = (i + 1) / n, d = m.level > 2 ? (chance(i * 3.3 + seed) < 0.24 ? 0.35 : 0.235) : 0.24, o = 0.035 + 0.006 * chance(i + seed), look = VERGES[Math.floor(chance(i * 7.1 + seed) * 4)];
+// Slates hung flat on a gable under the verge, one here and there longer (P1081, P143): from (a, ya) up or down to (b, yb), `wide` along and `deep` down.
+export function vergeSlates(m, g, [a, ya], [b, yb], seed, { looks = VERGES, wide = 0.33, deep = 0.235 } = {}) {
+  const l = Math.hypot(b - a, yb - ya), n = m.level > 2 ? Math.round(l / wide) : m.level > 1 ? Math.max(1, Math.round(l / 1.2)) : 1, at = (t, d, o) => [a + (b - a) * t, o, ya + (yb - ya) * t - d];
+  for (let i = 0; i < n; i++) { const s = i / n + (m.level > 2 ? 0.006 / l : 0), e = (i + 1) / n, d = m.level > 2 ? (chance(i * 3.3 + seed) < 0.24 ? deep + 0.115 : deep) : deep + 0.005, o = 0.035 + 0.006 * chance(i + seed), look = looks[Math.floor(chance(i * 7.1 + seed) * 4)];
     m.flat(g, [at(s, -0.01, o), at(e, -0.01, o), at(e, d, o), at(s, d, o)], [0, 1, 0], look); if (m.level > 1) { m.flat(g, [at(s, d, o), at(e, d, o), at(e, d, 0), at(s, d, 0)], [0, 0, -1], look); for (const t of [s, e]) m.flat(g, [at(t, -0.01, o), at(t, d, o), at(t, d, 0), at(t, -0.01, 0)], [t === s ? -1 : 1, 0, 0], look); } }
 }
 
@@ -311,4 +311,23 @@ export const ballFinial = (m, f, u, o, y, look = BLACK, k = 1) => { if (m.level 
 export function glassLean(m, f, { u0, u1, top, foot, pane = 0.6, look, glass = GLAZED }) {
   const n = Math.max(1, Math.round((u1 - u0) / pane)), d = Math.hypot(foot[0] - top[0], foot[1] - top[1]), up = [0, (top[1] - foot[1]) / d, Math.abs(foot[0] - top[0]) / d]; for (const s of [1, -1]) m.flat(f, [[u0, ...top], [u1, ...top], [u1, ...foot], [u0, ...foot]], up.map((v) => v * s), glass);
   if (m.level < 2) return; for (let i = 0; i <= n; i++) { const u = u0 + ((u1 - u0) * i) / n; m.mesh.bar(f.at(u, top[0], top[1] + 0.02), f.at(u, foot[0], foot[1] + 0.02), 0.022, look, 4); } m.box(f, u0 - 0.03, u1 + 0.03, foot[0] - 0.05, foot[0] + 0.04, foot[1] - 0.1, foot[1] + 0.02, look, { under: true, back: true });
+}
+
+// A slope of old corrugated sheets, no two of one shade, each row lapping the one below (the long shed by St Martin's phone box, P1709). rows: [o, y] places from the top to the foot, a row between each two; wide: a sheet's width; slips: { 'row,sheet': [how far it has slid down, how far its foot has swung along, its own colour if it has one] };
+// more: as in `corrugated` (pitch 0.146 and deep 0.05 are the big waves of asbestos). From further off a flat sheet each, then one slope.
+export function oldSheets(m, f, { u0, u1, rows, wide = 1.0, tones, slips = {}, seed = 1, lap = 0.09 }, more = {}) {
+  const looks = tones.map((h) => of('sheet', h)); if (m.level < 2) { for (let i = 1; i < rows.length; i++) corrugated(m, f, { u0, u1, o0: rows[i - 1][0], y0: rows[i - 1][1], o1: rows[i][0], y1: rows[i][1] }, looks[0], more); return; }
+  const n = Math.max(1, Math.round((u1 - u0) / wide)), w = (u1 - u0) / n, last = rows.length - 2;
+  for (let i = last; i >= 0; i--) for (let k = 0; k < n; k++) {
+    const [[a, p], [b, q]] = [rows[i], rows[i + 1]], l = Math.hypot(b - a, q - p), [down = 0, swing = 0, hex] = slips[`${i},${k}`] ?? [], e = (i < last ? lap : 0) + down, up = (last - i) * 0.014 + (down ? 0.03 : 0), go = (t) => [a + ((b - a) * t) / l, p + ((q - p) * t) / l + up], [o0, y0] = go(down), [o1, y1] = go(l + e), c = seed + i * 31.7 + k * 7.3;
+    const g = swing ? { t: f.t, n: f.n, at: (u, o, y) => f.at(u + (swing * (o - o0)) / (o1 - o0), o, y) } : f; corrugated(m, g, { u0: u0 + k * w, u1: u0 + (k + 1) * w + (k < n - 1 ? 0.05 : 0), o0, y0, o1, y1 }, hex === undefined ? looks[Math.floor(chance(c) * looks.length)] : of('sheet', hex), { vary: 0.12, ...more, seed: c });
+  }
+}
+
+const MOSSES = [0x4a4320, 0x3d3a1a, 0x554c26, 0x343217];
+// Cushions of moss on a slope of slates (P710): each of `list` is [u, o, across, how many]; y: o => the slope's height there, fall: how much it falls a metre. Close to only.
+export function mossClumps(m, f, list, y, { looks = MOSSES, seed = 1 } = {}) {
+  if (m.level < 3) return; const kinds = looks.map((h) => of('concrete', h));
+  list.forEach(([u, o, r, many], j) => { for (let i = 0; i < many; i++) { const c = (k) => chance(seed + j * 13.1 + i * 3.7 + k * 5.9), a = c(1) * 6.2832, d = r * c(2) ** 0.7, U = u + Math.cos(a) * d * 1.5, O = o + Math.sin(a) * d * 0.8, s = (0.02 + 0.045 * c(3)) * (1.15 - (0.6 * d) / r), h = s * 0.55, n = 7, rim = Array.from({ length: n }, (_, q) => { const t = (q / n) * 6.2832, k = s * (0.75 + 0.5 * chance(i + q * 2.3 + j)); return [U + Math.cos(t) * k * 1.3, O + Math.sin(t) * k]; }), look = kinds[Math.floor(c(4) * kinds.length)];
+    for (let q = 0; q < n; q++) { const [A, B] = [rim[q], rim[(q + 1) % n]]; m.flat(f, [[A[0], A[1], y(A[1])], [B[0], B[1], y(B[1])], [U, O, y(O) + h]], [(A[0] - U) * 6, (A[1] - O) * 6, 1], look); } } });
 }
