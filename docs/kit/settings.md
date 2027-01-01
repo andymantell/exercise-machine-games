@@ -473,7 +473,7 @@ Walls, boulders and fences of gardens and yards, along a line of places.
 - `openTopGate(f, u0, u1, o, y, high = 1.15, hex = SILVERED)`: A garden gate of old boards between two posts, a row of square openings under its top rail (P1152). u0, u1: the gap; y: the ground.
 - `windShelter(f, u, o, y, { r = 2.05, high = 1.75, thick = 0.24, seat = 0.5, long = 1.2 } = {})`: A wind shelter on a promenade: a rendered wall bent round in a horseshoe, falling at its two ends, with a slatted seat inside (P22, P92). It opens along +o; u, o: the middle of its curve, r: half its width, `long` its depth as a share of that.
 - `palingGate(f, [u0, o0], [u1, o1], y, high, { paint, pales = 7, arch = 0.14, post = 0.1 } = {})`: A garden gate of painted pales between two places [u, o], shut, seen best from its left as you go from the first to the second: wide pales on two rails, their tops in a low arch, a broad post board at each end (P1226, P1327, P1266). high: at the middle of the arch; pales: how many.
-- `standingStone(f, u, o, y0, y1, { wide = 0.5, deep = 0.34, hex = 0xb3a594, rust, turn = 0, seed = 1 } = {})`: A tall stone stood on end in a wall or by a gate, `wide` by `deep`, its head worn round (P1226). rust: [from, to], heights over its foot between which old iron has run down its outward face.
+- `wornPost(f, u, o, y0, y1, { wide = 0.5, deep = 0.34, hex = 0xb3a594, rust, turn = 0, seed = 1 } = {})`: A tall stone stood on end in a wall or by a gate, `wide` by `deep`, its head worn round (P1226). rust: [from, to], heights over its foot between which old iron has run down its outward face.
 
 ## kit.js: `window(m, f, ...)`
 - `chance(n)`

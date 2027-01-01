@@ -14,7 +14,7 @@ import { grow, plumedPalm as palm } from '../kit/planting.js';
 import { bargeLine, crest, slatePitch, slateSlope } from '../kit/roofs.js';
 import { granitePier, OLD_RUBBLE, PAINTED_RUBBLE, wallFace, wallFlank, wallRear } from '../kit/walls.js';
 import { boxSash, casement, ledges } from '../kit/windows.js';
-import { dryWall, palingGate, standingStone } from '../kit/yardwalls.js';
+import { dryWall, palingGate, wornPost } from '../kit/yardwalls.js';
 
 const T = new Frame(-1125.346, -5417.595, 0.97366, -0.22799), END = 28.98, CRACK = 10.3, NORTH = 20.5;
 const LIME = of('render', 0xeeefec), BLACK = gloss(0x24262a, 'black'), BROWN = gloss(0x3b2a20, 'brown'), GREEN = gloss(0x0f2f2c, 'green'), LEAD = of('concrete', 0x868d93), CEMENT = of('render', 0xb9b6ab), BUFF = of('render', 0xd0a25a), RED = of('render', 0x8a4a36), DARK_SILL = of('slate', 0x34363a), GREY_SILL = of('concrete', 0x8c8b86), CABLE = of('render', 0xd3d4d2), IVORY = of('render', 0xe9e7df), BOX = of('render', 0xe2e3e1);
@@ -111,7 +111,7 @@ const MANY = [[0, 0, 0.9, 1.5], [-0.5, 0.3, 1.5, 1.6], [0.45, 0.25, 1.35, 1.6], 
 function coastguardGarden(m) {
   flags(m, T, [[10.75, 0.05], [19.3, 0.05], [18.2, 4.9], [15.3, 5.5], [14.3, 5.5], [11.2, 4.9]], PATIO, 5); granitePier(m, T, 19.48, 20.12, 0, 0.75, 15.4, 17.45, 53, OLD_RUBBLE);
   one(m, [[14.2, 6.05, 15.0, 15.7], [13.0, 5.9, 15.0, 15.95], [11.4, 5.95, 15.0, 16.05], [9.6, 6.2, 14.95, 16.05], [7.95, 6.55, 14.9, 16.05]], -1, 55, 0.36); one(m, [[20.2, 5.9, 15.1, 16.35], [18.6, 5.85, 15.1, 16.3], [17.2, 5.9, 15.1, 16.2], [16.15, 6.0, 15.05, 16.05]], -1, 57, 0.36);
-  palingGate(m, T, [14.36, 6.15], [15.32, 6.15], 15.28, 0.88, { ...green }); standingStone(m, T, 15.86, 5.98, 15.1, 16.56, { wide: 0.5, deep: 0.3, rust: [0.85, 1.22], seed: 3 });
+  palingGate(m, T, [14.36, 6.15], [15.32, 6.15], 15.28, 0.88, { ...green }); wornPost(m, T, 15.86, 5.98, 15.1, 16.56, { wide: 0.5, deep: 0.3, rust: [0.85, 1.22], seed: 3 });
   palm(m, T, 11.45, 5.0, PATIO, [[0, 0, 17.0, 1.5], [-0.35, 0.25, 17.5, 1.5], [0.35, 0.2, 17.2, 1.5], [0.05, -0.3, 17.9, 1.5], [0.25, 0.3, 16.6, 1.4]], [], 0.3, { thick: 0.095 }); palm(m, T, 15.92, 4.5, PATIO, [[-0.1, 0, 18.9, 1.35], [0.32, 0.1, 19.0, 1.3], [0.12, -0.15, 19.15, 1.25]], [], 0.72, { thick: 0.095 }); palm(m, T, 19.15, 4.4, 15.95, [[-0.35, 0, 18.7, 1.35], [0.6, 0.1, 18.9, 1.35], [0.1, -0.2, 19.05, 1.2]], [], 0.72, { thick: 0.095 });
   if (m.level > 1) { kettleGrill(m, T, 12.45, 4.1, PATIO); steamer(m, T, 12.35, 2.4, PATIO, -0.55); steamer(m, T, 13.1, 2.3, PATIO, -0.6); teakTable(m, T, 16.5, 3.1, 1.7, 0.95, PATIO); for (const [u, o, t] of [[15.35, 3.1, -1.57], [16.1, 2.3, 0], [16.8, 2.3, 0], [16.15, 3.9, 3.14], [16.85, 3.9, 3.14], [17.7, 3.1, 1.57]]) teakChair(m, T, u, o, PATIO, t); }
   sunshade(m, T, 16.55, 3.15, PATIO, { top: 2.2, r: 1.5, turn: 0.1 }); grow(m, 'coastguards');
