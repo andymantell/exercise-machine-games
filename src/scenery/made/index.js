@@ -303,6 +303,7 @@ import { PENNLYON_WEST } from './pennlyonwest.js';
 import { BEACH_ROW } from './beachrow.js';
 import { BEACH_BUNGALOWS } from './beachbungalows.js';
 import { WEST_BUNGALOWS } from './westbungalows.js';
+import { PENNLYON_EAST } from './pennlyoneast.js';
 import { BEACH_WHITE_HOUSE } from './beachwhitehouse.js';
 
 // A line each, so that two branches adding a place do not clash (.gitattributes).
@@ -594,6 +595,7 @@ export const MADE = {
   ...BEACH_ROW,
   ...BEACH_BUNGALOWS,
   ...WEST_BUNGALOWS,
+  ...PENNLYON_EAST,
   ...BEACH_WHITE_HOUSE,
   ...WATCH_HOUSE,
   ...LIGHTHOUSE_COTTAGE,
