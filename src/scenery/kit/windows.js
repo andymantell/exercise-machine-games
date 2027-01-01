@@ -273,3 +273,11 @@ export function doorBand(m, f, { u0, u1, y1 }, { wide = 0.15, deep = 0.2, foot, 
   if (m.level < 1) return; for (const [p, q] of [[u0 - wide, u0], [u1, u1 + wide]]) m.box(f, p, q, -0.12, 0.05, foot, y1, look); m.box(f, u0 - wide, u1 + wide, -0.12, 0.05, y1, y1 + wide, look, { under: true });
   for (const [u, s] of [[u0 + 0.002, 1], [u1 - 0.002, -1]]) m.flat(f, [[u, 0.04, foot], [u, -deep, foot], [u, -deep, y1], [u, 0.04, y1]], [s, 0, 0], look);
 }
+
+// A small round window, its middle at u, y on a wall at o: glass in a white frame of radius r, in a broad ring of cement that reaches `ring`.
+export function roundWindow(m, f, u, y, o = 0, { r = 0.26, ring = 0.42, frame = gloss(0xeef0ef), cement = of('concrete', 0x8b8780), glass = gloss(0x6f8b99, 'grey') } = {}) {
+  const n = m.level > 2 ? 28 : m.level > 1 ? 14 : 8, P = (i, k, d) => { const a = (i / n) * 6.28318; return [u + Math.cos(a) * k, o + d, y + Math.sin(a) * k]; };
+  const disc = (k, d, look) => m.flat(f, Array.from({ length: n }, (_, i) => P(i, k, d)), [0, 1, 0], { ...look, whole: true }), band = (a, da, b, db, look) => { for (let i = 0; i < n; i++) { const c = ((i + 0.5) / n) * 6.28318, s = da === db ? 0 : da < db ? 1 : -1; m.flat(f, [P(i, a, da), P(i + 1, a, da), P(i + 1, b, db), P(i, b, db)], s ? [Math.cos(c) * -s, 0.05, Math.sin(c) * -s] : [0, 1, 0], look); } };
+  if (m.level < 2) { disc(ring, 0.012, cement); disc(r + 0.05, 0.02, frame); disc(r - 0.02, 0.028, glass); return; }
+  band(ring, 0.014, r + 0.05, 0.014, cement); disc(r + 0.05, 0.016, frame); band(r + 0.05, 0.05, r, 0.05, frame); band(r + 0.05, 0.014, r + 0.049, 0.05, { ...frame }); band(r, 0.05, r - 0.005, 0.018, frame); disc(r, 0.032, glass);
+}

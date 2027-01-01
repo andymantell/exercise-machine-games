@@ -121,6 +121,7 @@ import { AGNES_LIGHT } from './agneslight.js'; // w347556590 has no row either: 
 import { KEEPERS_HOUSE } from './keepershouse.js';
 import { LIGHT_GATE } from './lightgate.js';
 import { ST_AGNES_CHURCH } from './stagneschurch.js'; // w234155614 has no row in buildings.json: landmarks.js draws it
+import { STAR_CASTLE } from './starcastle.js'; // nor has w72499436
 import { ST_MARTINS_CHURCH } from './stmartinschurch.js'; // w233563478, the same
 import { ALL_SAINTS } from './allsaints.js'; // w232404446 has no row in buildings.json either
 import { DAYMARK } from './daymark.js'; // w391275278, the same
@@ -131,6 +132,8 @@ import { ROCKY_HILL } from './rockyhill.js';
 import { GARDEN_HOUSE } from './gardenhouse.js';
 import { STEVAL } from './steval.js';
 import { SUNNYSIDE } from './sunnyside.js';
+import { NEW_INN } from './newinn.js';
+import { COBBLERS } from './cobblers.js';
 import { PORTHCRESSA_BEACH } from './porthcressabeach.js';
 import { PORTHCRESSA_GREEN } from './porthcressagreen.js';
 import { PENNLYON_WEST } from './pennlyonwest.js';
@@ -226,6 +229,7 @@ export const MADE = {
   ...CORAL_PEARL,
   ...PEBBLE_ROW,
   ...ST_AGNES_CHURCH,
+  ...STAR_CASTLE,
   ...ST_MARTINS_CHURCH,
   ...AGNES_STORES,
   ...AGNES_NEW_HOUSES,
@@ -272,6 +276,8 @@ export const MADE = {
   ...LEUMEAH,
   ...SANTAMANA,
   ...PORTHMELLON_LANE,
+  ...NEW_INN,
+  ...COBBLERS,
   ...GIG_SHED,
   ...QUAY_HUT,
   ...PORTHCRESSA_BEACH,
