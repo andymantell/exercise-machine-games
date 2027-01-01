@@ -3,6 +3,7 @@ import { PAINTS, block, chance, gutter, timber } from '../kit.js';
 import { Frame, LOOK, lin } from '../parts.js';
 import { gloss, of, paint, turnedAt } from './basics.js';
 import { lettering } from './lettering.js';
+import { clothOn } from '../cloth.js';
 import { plant, unionFlag } from '../garden.js';
 import { post } from './walls.js';
 
@@ -98,8 +99,9 @@ export function telegraphPole(m, [x, z], y0, y1, { turn = 0.2, look = TARRED, r 
 
 // Saint George's flag as it flies, a red cross on white: its foot by the staff at [x, y, z], `long` and `high`; turn: which way it blows, as for `unionFlag`.
 export function georgeFlag(mesh, [x, y, z], { long: L = 1.5, high: H = 0.95, turn = 0, level = 3 } = {}) {
-  const a = 0.607 + turn, c = Math.cos(a), s = Math.sin(a), n = level > 2 ? 24 : 6, arm = (0.1 * L) / H, rows = [0, 0.5 - arm, 0.5 + arm, 1], cols = [...new Set([...Array.from({ length: n + 1 }, (_, i) => i / n), 0.4, 0.6])].sort((p, q) => p - q), at = (u, v) => { const d = u * L, w = Math.sin(u * 8) * 0.056 * L * (u + 0.3); return [x + d * c - w * s, y + v * H - d * 0.22, z + d * s + w * c]; }, WHITE = { layer: of('render', 0).layer, color: lin(0xf0f0ee) }, RED = { ...WHITE, color: lin(0xc4202e) };
+  const a = 0.607 + turn, c = Math.cos(a), s = Math.sin(a), n = level > 2 ? 24 : 6, arm = (0.1 * L) / H, rows = [0, 0.5 - arm, 0.5 + arm, 1], cols = [...new Set([...Array.from({ length: n + 1 }, (_, i) => i / n), 0.4, 0.6])].sort((p, q) => p - q), cloth = clothOn(mesh), at = (u, v) => { const d = u * L, w = Math.sin(u * 8) * 0.056 * L * (u + 0.3); return cloth.staff([x + d * c - w * s, y + v * H - d * 0.22, z + d * s + w * c], [x, y + v * H, z], d); }, WHITE = { layer: of('render', 0).layer, color: lin(0xf0f0ee) }, RED = { ...WHITE, color: lin(0xc4202e) };
   for (let i = 1; i < cols.length; i++) for (let j = 1; j < 4; j++) { const p = cols[i - 1], q = cols[i], mid = (p + q) / 2; mesh.blade([at(p, rows[j - 1]), at(q, rows[j - 1]), at(q, rows[j]), at(p, rows[j])], [0, 1, 0], j === 2 || (mid > 0.4 && mid < 0.6) ? RED : WHITE); }
+  cloth.done();
 }
 
 // A tall white flagstaff from y0 to y1 with a flag at its head and wire guys: guys are where they are made fast, [u, o, y], from `hold` up the staff; flag: [long, high]; turn: which way it blows; draw: whose flag, `unionFlag` or `georgeFlag`.
@@ -112,9 +114,10 @@ export function flagstaff(m, f, u, o, y0, y1, { guys = [], hold = y1 - 2.2, flag
 const ORANGE = of('render', 0xd98a2b), SEA = of('render', 0x2b4a9c), CROSS = of('render', 0xf0f0ec);
 // The Scillonian Cross, blowing from a pole at u, o that stands from y0 to y1: orange over blue, a white cross between, five small white stars in the orange away from the pole (P354). flag: [long, high]; turn: which way it blows, in radians from more u towards more o; drop: how far it hangs for each metre out.
 export function scillonianFlag(m, f, u, o, y0, y1, { flag: [L, H] = [1, 0.55], turn = 0, drop = 0.3, r = 0.022, pole = of('boards', 0x4a4038) } = {}) {
-  m.mesh.bar(f.at(u, o, y0), f.at(u, o, y1), m.level > 1 ? r : r * 2, pole, m.level > 2 ? 8 : 4); if (m.level < 0.5) return; const near = m.level > 2, c = Math.cos(turn), s = Math.sin(turn), at = (a, b, out = 0) => { const w = Math.sin(a * 7.5) * 0.07 * L * (a + 0.25) + out; return f.at(u + a * L * c - w * s, o + a * L * s + w * c, y1 - 0.04 - H + b * H - a * L * drop * (1 - 0.2 * a)); };
+  m.mesh.bar(f.at(u, o, y0), f.at(u, o, y1), m.level > 1 ? r : r * 2, pole, m.level > 2 ? 8 : 4); if (m.level < 0.5) return; const near = m.level > 2, c = Math.cos(turn), s = Math.sin(turn), cloth = clothOn(m.mesh), at = (a, b, out = 0) => { const w = Math.sin(a * 7.5) * 0.07 * L * (a + 0.25) + out, y = y1 - 0.04 - H + b * H; return cloth.staff(f.at(u + a * L * c - w * s, o + a * L * s + w * c, y - a * L * drop * (1 - 0.2 * a)), f.at(u, o, y), a * L, out); };
   const X = [0, 0.43, 0.57, 1], Y = [0, 0.4, 0.6, 1], n = near ? 6 : 1; for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) for (let k = 0; k < n; k++) { const a = X[i] + ((X[i + 1] - X[i]) * k) / n, b = X[i] + ((X[i + 1] - X[i]) * (k + 1)) / n; m.mesh.blade([at(a, Y[j]), at(b, Y[j]), at(b, Y[j + 1]), at(a, Y[j + 1])], [0, 1, 0], i === 1 || j === 1 ? CROSS : j === 2 ? ORANGE : SEA); }
   if (near) for (const [a, b] of [[0.66, 0.72], [0.74, 0.85], [0.8, 0.7], [0.86, 0.88], [0.92, 0.76]]) for (const z of [0.004, -0.004]) m.mesh.blade([at(a - 0.017, b, z), at(a, b - 0.035, z), at(a + 0.017, b, z), at(a, b + 0.035, z)], [0, 1, 0], CROSS);
+  cloth.done();
 }
 
 // A bracket on a wall with a hanging basket on it, the basket's earth at y; its plants are the house's own.
@@ -239,7 +242,7 @@ export const windowTrough = (m, f, u0, u1, y, kind) => { m.box(f, u0, u1, 0.02, 
 
 const LIME = of('render', 0xdcd9d0);
 // Small pennants on a string under an eave, faded by the sun.
-export function bunting(m, f, u0, u1, o, y, seed) { if (m.level < 2) return; const looks = [0xd8cfc4, 0xc99a96, 0x8fa3b5, 0xd9d3b4, 0x9db09a, 0xe2ddd6, 0xa57f8d].map((h) => of('render', h)), n = Math.round((u1 - u0) / 0.24), sag = (t) => -0.05 * Math.sin(((t * 4) % 1) * 3.1416); for (let i = 0; i < n; i++) { const t = (i + 0.5) / n, u = u0 + (u1 - u0) * t, h = y + sag(t), w = (chance(i + seed) - 0.5) * 0.1, look = looks[Math.floor(chance(i * 3.3 + seed) * 7)]; for (const q of [1, -1]) m.flat(f, [[u - 0.075, o, h], [u + 0.075, o, h], [u + w, o + 0.03, h - 0.27]], [0, q, 0], look); if (m.level > 2) m.mesh.bar(f.at(u - (u1 - u0) / n / 2, o, y + sag(i / n)), f.at(u + (u1 - u0) / n / 2, o, y + sag((i + 1) / n - 1e-6)), 0.004, LIME, 3); } }
+export function bunting(m, f, u0, u1, o, y, seed) { if (m.level < 2) return; const looks = [0xd8cfc4, 0xc99a96, 0x8fa3b5, 0xd9d3b4, 0x9db09a, 0xe2ddd6, 0xa57f8d].map((h) => of('render', h)), n = Math.round((u1 - u0) / 0.24), sag = (t) => -0.05 * Math.sin(((t * 4) % 1) * 3.1416), cloth = clothOn(m.mesh); for (let i = 0; i < n; i++) { const t = (i + 0.5) / n, u = u0 + (u1 - u0) * t, h = y + sag(t), w = (chance(i + seed) - 0.5) * 0.1, look = looks[Math.floor(chance(i * 3.3 + seed) * 7)]; const tri = [[-0.075, 0], [0.075, 0], [w, 0.27]].map(([a, d]) => cloth.hung(f.at(u + a, o, h - d), f.n, u + a, d)); for (const q of [tri, [...tri].reverse()]) m.mesh.poly(q, look); if (m.level > 2) m.mesh.bar(f.at(u - (u1 - u0) / n / 2, o, y + sag(i / n)), f.at(u + (u1 - u0) / n / 2, o, y + sag((i + 1) / n - 1e-6)), 0.004, LIME, 3); } cloth.done(); }
 
 const IRON_LAMPPOST = gloss(0x1a1b1d, 'black');
 // A black iron street lamp (P304): a fluted foot, a slim shaft, a four-sided lantern. high: to the lantern's foot (a taller one: P1573).
@@ -728,8 +731,10 @@ export function letterColumn(m, f, { u0, u1, y0, y1, o = 0, thick = 0.05, board 
 
 // Large cloth pennants on a cord under a beam, each its own print (the Island Hall's opening, St Agnes): hung in loops between the places `line`, [u, o, y]; gap: from one to the next; wide, long: of each; looks: their colours as hex.
 export function pennants(m, f, line, { gap = 0.55, wide = 0.25, long = 0.36, dip = 0.12, looks = [0xe3ded2, 0xa9384a, 0xd8cf8a, 0xb5475a, 0xdde0e0, 0x7d3040, 0xcfc6d6], seed = 1 } = {}) {
-  if (m.level < 2) return; for (let k = 1; k < line.length; k++) { const [a, b] = [line[k - 1], line[k]], L = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.round(L / gap)), at = (t, d = 0, out = 0) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t + out, a[2] + (b[2] - a[2]) * t - dip * 4 * t * (1 - t) - d], h = wide / 2 / L; if (m.level > 2) for (let i = 0; i < n * 2; i++) m.mesh.bar(f.at(...at(i / n / 2)), f.at(...at((i + 1) / n / 2)), 0.004, of('render', 0xdcd8ce), 3);
-    for (let i = 0; i < n; i++) { const t = (i + 0.5) / n, s = seed + k * 17 + i, look = of('render', looks[Math.floor(chance(s * 3.3) * looks.length)]), blow = (chance(s * 1.7) - 0.4) * 0.12; for (const q of [1, -1]) m.flat(f, [at(t - h), at(t + h), at(t + (chance(s) - 0.5) * h * 0.5, long * (0.9 + 0.2 * chance(s + 5)), blow)], [0, q, 0], look); } }
+  if (m.level < 2) return; const cloth = clothOn(m.mesh); for (let k = 1; k < line.length; k++) { const [a, b] = [line[k - 1], line[k]], L = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.round(L / gap)), at = (t, d = 0) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t - dip * 4 * t * (1 - t) - d], h = wide / 2 / L; if (m.level > 2) for (let i = 0; i < n * 2; i++) m.mesh.bar(f.at(...at(i / n / 2)), f.at(...at((i + 1) / n / 2)), 0.004, of('render', 0xdcd8ce), 3);
+    const [p, , q] = f.at(...a), [r, , s] = f.at(...b), across = [-(s - q) / L, (r - p) / L]; // square to the cord, level
+    for (let i = 0; i < n; i++) { const t = (i + 0.5) / n, c = seed + k * 17 + i, look = of('render', looks[Math.floor(chance(c * 3.3) * looks.length)]), one = [[t - h, 0], [t + h, 0], [t + (chance(c) - 0.5) * h * 0.5, long * (0.9 + 0.2 * chance(c + 5))]].map(([g, d]) => cloth.hung(f.at(...at(g, d)), across, g * L, d, true)); for (const face of [one, [...one].reverse()]) m.mesh.poly(face, look); } }
+  cloth.done();
 }
 
 const BOTTLE_BLUE = of('boards', 0x2f6b83), BOTTLE_WHITE = of('render', 0xf0f1ee);
