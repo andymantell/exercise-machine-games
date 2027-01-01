@@ -240,13 +240,19 @@ const box = edged(0.01);
 const pick = ([x, , z]) => [x, z];
 // The four walls of a plain block from (u0, o0) to (u1, o1), o0 its front, as frames of their own: s along each from its left end as seen from outside, 0 where u or o is 0.
 const four = (f, u0, u1, o0, o1) => ({ front: [new Frame(...pick(f.at(0, o0, 0)), ...f.t), u0, u1], right: [f.across(u1, 0, 1), -o0, -o1], back: [f.back(0, o1), -u1, -u0], left: [f.across(u0, 0, -1), o1, o0] });
-// A hipped roof over a plain block from (u0, o0) to (u1, o1). R: its ridge from one end to the other as [u, o]; hips: what lies along the hips and the ridge, or (side, 0 left or 1 right) => look or null, side 'ridge' too, where one is a valley or runs into another roof; sides: those to be drawn, each with the eave it may have of its own.
-export function hippedRoof(m, f, { u0, u1, o0, o1, R, top, eave, over = 0.16, slate, growth, grown, wide = 0.34, gauge = 0.24, seed = 1, sides = ['front', 'right', 'back', 'left'], fascia, hips = MORTAR }) {
+// A hipped roof over a plain block from (u0, o0) to (u1, o1). R: its ridge from one end to the other as [u, o]; hips: what lies along the hips and the ridge, or (side, 0 left or 1 right) => look or null, side 'ridge' too, where one is a valley or runs into another roof; sides: those to be drawn, each with the eave it may have of its own. notch: [[u0, u1], ...] where the front's overhang is left out, for dormers that rise flush out of the wall.
+export function hippedRoof(m, f, { u0, u1, o0, o1, R, top, eave, over = 0.16, slate, growth, grown, wide = 0.34, gauge = 0.24, seed = 1, sides = ['front', 'right', 'back', 'left'], fascia, hips = MORTAR, notch }) {
   const F = four(f, u0, u1, o0, o1), S = { front: ([u, o]) => [u, o - o0], right: ([u, o]) => [-o, u - u1], back: ([u, o]) => [-u, o1 - o], left: ([u, o]) => [o, u0 - u] }, some = m.level > 0.5, edge = typeof hips === 'function' ? hips : () => hips, crown = edge('ridge', 0);
   sides.forEach((name, i) => {
     const [g, a, b] = F[name], P = R.map(S[name]).sort((p, q) => p[0] - q[0]), d = Math.max(...P.map((p) => p[1])), Q = P.filter((p) => p[1] > d - 1e-3), fall = (top - eave) / -d, y = eave - over * fall, run = Math.hypot(over - d, top - y), L = [Q[0][0], a - over], Z = [Q.at(-1)[0], b + over];
-    slated(m, g, { left: (v) => L[0] + ((L[1] - L[0]) * v) / run, right: (v) => Z[0] + ((Z[1] - Z[0]) * v) / run, top: [d, top], foot: [over, y], slate, growth, grown: grown ?? lichen({ ridge: 0.2, all: 0.1 }), wide, gauge, seed: seed + i * 7 });
-    if (some) { m.flat(g, [[L[1], over, y - 0.04], [Z[1], over, y - 0.04], [b, 0, eave - 0.05], [a, 0, eave - 0.05]], [0, 0, -1], SOFFIT_HIPPEDROOF); if (fascia) box(m, g, a - over + 0.01, b + over - 0.01, over - 0.06, over - 0.02, y - 0.15, y + 0.01, fascia); if (fascia && m.level > 2) gutter(m, g, a - over, b + over, over - 0.02, y + 0.0, fascia); }
+    const ends = [(v) => L[0] + ((L[1] - L[0]) * v) / run, (v) => Z[0] + ((Z[1] - Z[0]) * v) / run], skin = { slate, growth, grown: grown ?? lichen({ ridge: 0.2, all: 0.1 }), wide, gauge, seed: seed + i * 7 };
+    let parts = [[a - over, b + over]];
+    if (notch && name === 'front') {
+      const part = (run * -d) / (over - d), rest = run - part, cuts = [...notch].sort((p, q) => p[0] - q[0]); parts = [...cuts, [b + over]].map((c, k) => [k ? cuts[k - 1][1] : a - over, c[0]]);
+      slated(m, g, { left: ends[0], right: ends[1], top: [d, top], foot: [0, eave], ...skin });
+      parts.forEach(([p, q], k) => slated(m, g, { left: k ? () => p : (v) => ends[0](part + v), right: k < parts.length - 1 ? () => q : (v) => ends[1](part + v), top: [0, eave], foot: [over, y], ...skin, gauge: rest, grown: (u, v) => skin.grown(u, part + v) }));
+    } else slated(m, g, { left: (v) => L[0] + ((L[1] - L[0]) * v) / run, right: (v) => Z[0] + ((Z[1] - Z[0]) * v) / run, top: [d, top], foot: [over, y], ...skin });
+    if (some) for (const [p, q] of parts) { m.flat(g, [[p, over, y - 0.04], [q, over, y - 0.04], [Math.min(q, b), 0, eave - 0.05], [Math.max(p, a), 0, eave - 0.05]], [0, 0, -1], SOFFIT_HIPPEDROOF); if (fascia) box(m, g, p + 0.01, q - 0.01, over - 0.06, over - 0.02, y - 0.15, y + 0.01, fascia); if (fascia && m.level > 2) gutter(m, g, p, q, over - 0.02, y + 0.0, fascia); }
     if (m.level > 1) [[Q[0][0], a - over], [Q.at(-1)[0], b + over]].forEach(([p, q], k) => { const look = edge(name, k); if (look) m.mesh.bar(g.at(p, d, top + 0.025), g.at(q, over, y + 0.035), 0.055, look, m.level > 2 ? 6 : 4); });
   });
   if (m.level > 1 && crown) { const [p, q] = R, l = Math.hypot(q[0] - p[0], q[1] - p[1]), n = Math.max(1, Math.round(l / 0.45)); for (let i = 0; i < n; i++) { const at = (t) => f.at(p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t, top + 0.03 + 0.008 * chance(i + seed)); m.mesh.bar(at(i / n + 0.004), at((i + 1) / n - 0.004), 0.085, { ...crown, color: crown.color.map((v) => v * (0.88 + 0.2 * chance(i * 3 + seed))) }, m.level > 2 ? 9 : 5); } }
@@ -454,6 +460,25 @@ export function capTiles(m, f, a, b, { r = 0.11, long = 0.45, tones = CAPS, grow
 export function paleRuns(m, f, { top: [o0, y0], foot: [o1, y1], u0, u1, from, to, many = 16, look = of('concrete', 0x767e86), seed = 1, lift = 0.045 }) {
   if (m.level < 2) return; const run = Math.hypot(o1 - o0, y1 - y0), way = Math.sign(o1 - o0), n = [0, (way * (y0 - y1)) / run, Math.abs(o1 - o0) / run], P = (u, v) => [u, o0 + ((o1 - o0) * v) / run + n[1] * lift, y0 + ((y1 - y0) * v) / run + n[2] * lift], k = m.level > 2 ? many : Math.ceil(many / 3);
   for (let i = 0; i < k; i++) { const c = (q) => chance(seed + i * 4.7 + q), u = u0 + (u1 - u0) * c(1), a = from + 0.25 * c(2), e = a + (to - a) * (0.3 + 0.7 * c(3) ** 1.5), w = (0.008 + 0.028 * c(4) ** 2) * (m.level > 2 ? 1 : 2), s = 0.12 * (c(5) - 0.5); m.flat(f, [P(u - w, a), P(u + w, a), P(u + w * 0.7 + s * 0.6, a + (e - a) * 0.6), P(u + s, e), P(u - w * 0.7 + s * 0.6, a + (e - a) * 0.6)], n, tint(look, seed + i, 0.3)); }
+}
+
+const STANDING_GREY = of('render', 0x5a6168);
+// A low roof of grey metal sheet on four sides, standing seams running up each to a flat-topped lantern in the middle (the church hall, P394). eave: its height at the edge u0, u1, o0, o1; head: { u0, u1, o0, o1, y }, where it meets the lantern; edge: how deep the sheet is folded down.
+export function seamedPyramid(m, f, { u0, u1, o0, o1, eave, head: H, pitch = 0.5, edge = 0.14, look = STANDING_GREY, trim = gloss(0x3f444a, 'grey'), seed = 1 }) {
+  const low = [[u0, o1], [u1, o1], [u1, o0], [u0, o0]], top = [[H.u0, H.o1], [H.u1, H.o1], [H.u1, H.o0], [H.u0, H.o0]], out = [[0, 1], [1, 0], [0, -1], [-1, 0]], mixp = (p, q, t) => [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t];
+  low.forEach((a, i) => {
+    const j = (i + 1) % 4, b = low[j], c = top[j], d = top[i], [x, z] = out[i], L = Math.hypot(b[0] - a[0], b[1] - a[1]), l = Math.hypot(c[0] - d[0], c[1] - d[1]), from = Math.hypot(d[0] - a[0], d[1] - a[1]) && Math.abs((d[0] - a[0]) * (b[0] - a[0]) + (d[1] - a[1]) * (b[1] - a[1])) / L, P = (q, y) => [...q, y], n = m.level > 1 ? Math.round(L / pitch) : 1;
+    m.flat(f, [P(a, eave), P(b, eave), P(c, H.y), P(d, H.y)], [x * 0.3, z * 0.3, 1], { ...look, whole: true }); m.flat(f, [P(a, eave - edge), P(b, eave - edge), P(b, eave), P(a, eave)], [x, z, 0], trim); if (m.level < 2) return;
+    for (let k = 1; k < n; k++) { const t = k / n, s = t * L, q = mixp(a, b, t), up = s < from ? s / from : s > from + l ? (L - s) / (L - from - l) : 1, inward = [(d[0] - a[0]) - (b[0] - a[0]) * (from / L), (d[1] - a[1]) - (b[1] - a[1]) * (from / L)], e = [q[0] + inward[0] * up, q[1] + inward[1] * up], y = eave + (H.y - eave) * up, w = [(b[0] - a[0]) / L, (b[1] - a[1]) / L], h = 0.035; if (up < 0.04) continue;
+      for (const r of [-1, 1]) m.flat(f, [P([q[0] + w[0] * r * 0.012, q[1] + w[1] * r * 0.012], eave), P([e[0] + w[0] * r * 0.012, e[1] + w[1] * r * 0.012], y), P([e[0], e[1]], y + h), P(q, eave + h)], [w[0] * r, w[1] * r, 0.3], tint(look, seed + k * 2.3 + i, 0.14)); }
+    m.mesh.bar(f.at(...P(a, eave + 0.02)), f.at(...P(d, H.y + 0.02)), 0.035, look, m.level > 2 ? 6 : 4);
+  });
+}
+
+// New clay hip or ridge tiles, each butted to the next with a line of mortar between (Island Fish): from a to b, [u, o, y]; long: a tile; r: half its width.
+export function hipTiles(m, f, a, b, { look = of('concrete', 0xc4714c), r = 0.125, long = 0.42, joint = of('concrete', 0x8a5a42), seed = 1 } = {}) {
+  if (m.level < 2) { crest(m, f, a, b, look, r); return; } const L = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]), n = Math.max(1, Math.round(L / long)), at = (t) => f.at(...a.map((v, i) => v + (b[i] - v) * t)), near = m.level > 2, gap = 0.014 / L;
+  for (let i = 0; i < n; i++) { m.mesh.bar(at(i / n + (near ? gap / 2 : 0)), at((i + 1) / n - (near ? gap / 2 : 0)), r, tint(look, seed + i * 3.3, 0.16), near ? 12 : 5); } if (near) m.mesh.bar(at(0), at(1), r - 0.007, joint, 10);
 }
 
 // A roof planted with stonecrop: low mats of green, rust and straw over the whole slope, from o0 to o1 at the height y(u), patched by luck (the extension of the old fire station on Porthcressa, P1430).
