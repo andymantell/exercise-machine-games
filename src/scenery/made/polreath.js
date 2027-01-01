@@ -10,7 +10,7 @@ import { boulderWall } from '../drywall.js';
 import own from './own.gen.js';
 import { granite, oldBoards } from '../recipes.js';
 import { edged, built as make, gloss, of, sheet as plain } from '../kit/basics.js';
-import { osteospermums, silverTree, yellowAeonium } from '../kit/planting.js';
+import { featheryTree, osteospermums, silverTree, yellowAeonium } from '../kit/planting.js';
 import { squareSlabs as paving } from '../kit/ground.js';
 
 const F = new Frame(2907.311, -5512.86, 0.7191, 0.6949), S = new Frame(2932.9, -5523.3, -16.5, 17.7), G = new Frame(2926.4, -5521.8, 2.2, -4);
@@ -139,16 +139,8 @@ function palm(m) {
   // the younger one at the corner of the lawn: one head, and the skirt of dead leaves it has not dropped
   m.mesh.bar(f.at(12.9, 2.9, 31.4), f.at(12.95, 2.9, 37.0), 0.11, bark, k); set(m, f, m.level > 1 ? [['darkcrown', 12.95, 2.9, 37.25, 2.3], ['crown', 12.95, 2.95, 37.0, 1.9, 2], ['saltcrown', 13.2, 2.95, 36.1, 1.9, 1], ['shadecrown', 13.05, 2.9, 35.6, 1.5, 3], ['saltcrown', 13.0, 2.9, 35.2, 1.3, 4]] : [['darkcrown', 12.95, 2.9, 37.1, 2.6]]);
 }
-// A tall feathery tree, a tamarisk by its look: boughs that all reach upwards, thin green sprays along the twigs. leaf: how much of it is in leaf.
-function feathery(m, u, o, y, high, leaf, seed) {
-  if (m.level < 2) { if (m.level < 1) return; const b = of('rubble', 0x5b4e40), g = of('render', 0x4c5a34); m.mesh.bar(F.at(u, o, y), F.at(u, o, y + high * 0.9), 0.07, b, 4); for (let i = 0; i < 26; i++) { const a = i * 2.4, k = i / 26, h = y + high * (0.3 + 0.6 * k), q = high * 0.3 * (1 - 0.7 * k), c = Math.cos(a), e = Math.sin(a), w = 0.12 + 0.3 * leaf; m.mesh.blade([F.at(u, o, h), F.at(u + c * q * 0.6 - e * w, o + e * q * 0.6 + c * w, h + q * 0.7), F.at(u + c * q, o + e * q, h + q * 1.3), F.at(u + c * q * 0.6 + e * w, o + e * q * 0.6 - c * w, h + q * 0.7)], [c, 0.6, e], g); } return; }
-  const near = m.level > 2, bark = of('rubble', 0x5b4e40), greens = [0x4c5a34, 0x5c6b3c, 0x3f4c2c, 0x6e7a48].map((h) => of('render', h)); let n = seed; const r = () => chance(++n * 1.37), P = F.at(u, o, y - 0.2), lean = (r() - 0.5) * 0.1;
-  const spray = (p, d, size) => { for (let i = 0, k = Math.round((near ? 9 : 5) * leaf); i < k; i++) { const e = d.map((v, j) => v * 0.8 + (r() - 0.5) * 1.1 + (j === 1 ? 0.25 : 0)), l = Math.hypot(...e), g = size * (0.6 + 0.7 * r()), w = near ? 0.009 : 0.022, s = [-e[2] / l, 0, e[0] / l], at = (t, v) => p.map((x, j) => x + (e[j] / l) * g * t + s[j] * w * v); m.mesh.blade([at(0, 0), at(0.5, 1), at(1, 0), at(0.5, -1)], [e[0] * 0.3, 1, e[2] * 0.3], greens[Math.floor(r() * 4)], [0.7, 1, 1.1, 1]); } };
-  const twig = (p, d, long, thick, depth) => { const bits = depth ? 4 : 6; for (let i = 0; i < bits; i++) { const q = p.map((v, j) => v + (d[j] * long) / bits); m.mesh.bar(p, q, thick * (1 - (0.75 * i) / bits), bark, near ? (depth ? 4 : 8) : 3); const kids = depth === 0 ? (i ? 4 : 0) : depth === 1 ? (near ? 3 : 2) : 0; for (let k = 0; k < kids; k++) { const a = r() * 6.28, e = [d[0] * 0.6 + Math.cos(a) * 0.55, 0.55 + d[1] * 0.35, d[2] * 0.6 + Math.sin(a) * 0.55], l = Math.hypot(...e); twig(q, e.map((v) => v / l), depth ? 0.55 + 0.35 * r() : long * (0.42 - 0.045 * i), thick * (depth ? 0.45 : 0.36), depth + 1); } if (depth) spray(q, d, 0.3); p = q; d = [d[0] + (r() - 0.5) * 0.16, d[1] + 0.05, d[2] + (r() - 0.5) * 0.16]; const l = Math.hypot(...d); d = d.map((v) => v / l); } };
-  twig(P, [lean, 1, lean], high * 0.92, high * 0.017, 0);
-}
 function bank(m) {
-  feathery(m, -8.75, 23.5, 30.8, 7.3, 1, 3); feathery(m, -7.4, 22.4, 30.8, 5.6, 0.35, 11); if (m.level < 2) return;
+  featheryTree(m, F, -8.75, 23.5, 30.8, 7.3, 1, 3); featheryTree(m, F, -7.4, 22.4, 30.8, 5.6, 0.35, 11); if (m.level < 2) return;
   for (const [u, o, t] of [[-7.55, 24.8, 34.05], [-6.95, 24.3, 34.0], [-6.5, 23.9, 33.7]]) box(m, F, u - 0.07, u + 0.07, o - 0.07, o + 0.07, 30.6, t, of('boards', 0x6a5a4a));
   // what grows by the photographer: fewer and larger leaves at the middle level, for it is near enough to be missed
   for (const [u, o, y, s] of [[-8.95, 32.7, 32.35, 0.42], [-8.78, 32.2, 32.3, 0.42], [-9.05, 32.25, 32.6, 0.4], [-8.75, 31.4, 32.3, 0.44], [-8.55, 31.0, 32.0, 0.42], [-8.95, 32.9, 31.95, 0.4], [-8.5, 32.3, 31.85, 0.36], [-8.2, 31.2, 32.3, 0.44], [-7.95, 30.7, 32.35, 0.5], [-8.1, 30.2, 32.25, 0.46], [-7.8, 30.3, 31.95, 0.38], [-8.45, 31.8, 31.75, 0.34]]) yellowAeonium(m, F, u, o, y, s, u * 3 + o);

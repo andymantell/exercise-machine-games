@@ -16,8 +16,10 @@ import { OLD_LANE } from './oldlane.js';
 import { LOWER_TOWN_FARM } from './lowertownfarm.js';
 import { GARABEARA } from './garabeara.js';
 import { PERIGLIS_COTTAGE } from './perigliscottage.js';
+import { BUZZA_LANE_HOUSE } from './buzzalanehouse.js';
 import { BULBSHOP } from './bulbshop.js';
 import { NETTED_BARN } from './nettedbarn.js';
+import { BEHINDRUINBEACH } from './behindruinbeach.js';
 import { VICARAGE } from './vicarage.js';
 import { WESTERLY_HOUSE } from './westerlyhouse.js';
 import { COVEAN_COTTAGE } from './coveancottage.js';
@@ -35,6 +37,7 @@ import { TRESCO_ABBEY } from './trescoabbey.js'; // w232665378 has no row in bui
 import { LAUNCESTON_CLOSE } from './launcestonclose.js';
 import { LONG_SHED } from './longshed.js';
 import { OLD_TOWN_TERRACE } from './oldtownterrace.js';
+import { OLD_TOWN_GRANITE } from './oldtowngranite.js';
 import { SCHOOL_HOUSE } from './schoolhouse.js';
 import { NORRARD_HOUSE } from './norrard.js';
 import { BAY_HOUSE } from './bayhouse.js';
@@ -160,6 +163,8 @@ import { CARRON_CHALET } from './carronchalet.js';
 import { GREEN_CHALETS } from './greenchalets.js';
 import { CONNEMARA_CHALETS } from './connemarachalets.js';
 import { CAMPSITE_WHITE_SHED } from './campsitewhiteshed.js';
+import { AGNES_ISLAND_HALL } from './agnesislandhall.js';
+import { AGNES_SMALLEST_HOUSE } from './agnessmallesthouse.js';
 import { ISLAND_HALL } from './islandhall.js';
 import { MARTINS_STORES } from './martinsstores.js';
 import { CHY_CARN } from './chycarn.js';
@@ -387,6 +392,7 @@ export const MADE = {
   ...CLAREMONT_ROW,
   ...SAMPHIRE,
   ...MONAVEEN,
+  ...BUZZA_LANE_HOUSE,
   ...MERRICKTOWN,
   ...ROSEVEAN,
   ...GODOLPHIN,
@@ -457,6 +463,7 @@ export const MADE = {
   493959658: by(JUST_HOME, TERRACE_GARDEN),
   ...SEA_GARDEN,
   ...SEA_GARDEN_BARN,
+  ...BEHINDRUINBEACH,
   ...VICARAGE,
   ...SEA_GARDEN_SLATE,
   ...CORAL_PEARL,
@@ -503,6 +510,7 @@ export const MADE = {
   ...CHURCH_TERRACE,
   ...LAUNCESTON_CLOSE, ...LONG_SHED,
   ...OLD_TOWN_STREET, ...OLD_TOWN_TERRACE,
+  ...OLD_TOWN_GRANITE,
   ...SCHOOL_HOUSE,
   ...NORRARD_HOUSE,
   ...BAY_HOUSE,
@@ -656,4 +664,6 @@ export const MADE = {
   ...SEASPRAY_TRESCO,
   ...WHITE_TERRACE_NEW_GRIMSBY, ...STONE_HOUSE_NEW_GRIMSBY, ...NEW_GRIMSBY_SHEDS,
   ...GLEN_HOUSE, ...COMMUNITY_CENTRE,
+  ...AGNES_ISLAND_HALL,
+  ...AGNES_SMALLEST_HOUSE,
 };
