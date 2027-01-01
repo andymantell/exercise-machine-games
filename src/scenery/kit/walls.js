@@ -631,3 +631,16 @@ export function stoneStorey(m, f, { way, mid, half, from, to, y0, y1, y2, step =
   const i = half - step, e = half + lip, B = b + lip, I = b - step, S = m.level > 2 ? 0.02 : 0; for (const s of [1, -1]) { m.flat(g, [[a, s * i, y2], [I, s * i, y2], [B, s * e, y1 + S], [a, s * e, y1 + S]], [0, s * (y2 - y1), e - i], ledge); if (m.level > 1) m.flat(g, [[a, s * e, y1 - 0.01], [B, s * e, y1 - 0.01], [B, s * e, y1 + S], [a, s * e, y1 + S]], [0, s, 0], ledge); m.flat(g, [[a, s * half, y1 - 0.01], [b, s * half, y1 - 0.01], [B, s * e, y1 - 0.01], [a, s * e, y1 - 0.01]], [0, 0, -1], ledge); }
   m.flat(g, [[I, -i, y2], [I, i, y2], [B, e, y1 + S], [B, -e, y1 + S]], [y2 - y1, 0, e - i], ledge); m.flat(g, [[b, -half, y1 - 0.01], [b, half, y1 - 0.01], [B, e, y1 - 0.01], [B, -e, y1 - 0.01]], [0, 0, -1], ledge); if (m.level > 1) m.flat(g, [[B, -e, y1 - 0.01], [B, e, y1 - 0.01], [B, e, y1 + S], [B, -e, y1 + S]], [1, 0, 0], ledge);
 }
+
+// The gable of a shed closed with upright corrugated sheets, cut to the roof (the shed by the cafe on Porthcressa, P1151). top: its line of [u, y] from left to right; pitch: one wave's width; streaks: how much one wave differs from the next. One flat sheet from further off.
+export function sheetGable(m, g, { o = 0, y0, top }, look, { pitch = 0.146, deep = 0.045, streaks = 0.3, seed = 1 } = {}) {
+  // a roof that comes down below y0 cuts the sheets off at their foot
+  top = top.flatMap(([u, y], i) => { const [p, q] = top[i ? i - 1 : 1], foot = [u + ((p - u) * (y0 + 0.01 - y)) / (q - y || 1), y0 + 0.01]; return y > y0 ? [[u, y]] : q > y0 ? [foot] : []; });
+  const u0 = top[0][0], u1 = top.at(-1)[0], at = lineAt(top); if (m.level < 3) { m.wall(g, { u0, u1, o, y0, top, look }); return; }
+  const n = Math.round((u1 - u0) / pitch), w = (u1 - u0) / n; for (let i = 0; i < n; i++) { const a = u0 + i * w, tone = 1 - streaks / 2 + streaks * chance(i * 3.7 + seed), paint = { ...look, color: look.color.map((v) => Math.min(255, v * tone)) }; for (let k = 0; k < 6; k++) { const p = a + (k * w) / 6, q = a + ((k + 1) * w) / 6, h = (t) => o + (deep / 2) * (1 - Math.cos(t * 6.2832)); m.flat(g, [[p, h(k / 6), y0], [q, h((k + 1) / 6), y0], [q, h((k + 1) / 6), at(q)], [p, h(k / 6), at(p)]], [-Math.sin(((k + 0.5) / 6) * 6.2832) * 0.9, 1, 0], paint); } }
+}
+
+// A crack run through old render, with a stain either side of it: line of [u, y] from top to foot. Close to only.
+export function wallCrack(m, f, line, { o = 0, wide = 0.012, look = of('render', 0x4d4a46), stain = null } = {}) {
+  if (m.level < 3) return; for (let i = 1; i < line.length; i++) { const [a, p] = line[i - 1], [b, q] = line[i]; for (const [w, d, l] of [...(stain ? [[wide * 5, 0.003, stain]] : []), [wide, 0.005, look]]) m.flat(f, [[b - w / 2, o + d, q], [b + w / 2, o + d, q], [a + w / 2, o + d, p], [a - w / 2, o + d, p]], [0, 1, 0], l); }
+}
