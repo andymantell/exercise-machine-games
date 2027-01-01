@@ -1,0 +1,162 @@
+{
+  "id": "porth-hellick",
+  "name": "Porth Hellick Down",
+  "island": "St Mary's",
+  "about": "A great tomb, above the bay where an admiral was buried",
+  "at": [2840, -840],
+  "up": 5,
+  "view": [2821, 68, -788, -0.349, -0.641],
+  "sections": [
+    {
+      "title": "The tomb",
+      "parts": [
+        {
+          "says": "This is one of the largest and best kept entrance graves. It was built about 1500 BC.",
+          "from": [
+            {
+              "source": "eh-porth-hellick"
+            }
+          ]
+        },
+        {
+          "says": "The mound is 12 metres across. A stone at the end of the passage almost blocks the way in.",
+          "from": [
+            {
+              "source": "eh-porth-hellick"
+            }
+          ]
+        },
+        {
+          "says": "It was dug in 1899. Whatever had been inside was long gone, except for bits of pottery.",
+          "from": [
+            {
+              "source": "eh-porth-hellick"
+            }
+          ]
+        },
+        {
+          "says": "At the solstice the setting sun lights the inside of the chamber.",
+          "from": [
+            {
+              "source": "conservation-2024",
+              "where": "page 24, citing Carolyn Kennett"
+            }
+          ]
+        },
+        {
+          "differ": "How many graves are there on the down?",
+          "versions": [
+            {
+              "says": "Six mounds, counting this one.",
+              "from": [
+                {
+                  "source": "eh-scilly"
+                }
+              ]
+            },
+            {
+              "says": "This one, six others like it, and two low cairns.",
+              "from": [
+                {
+                  "source": "eh-porth-hellick"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "The admiral",
+      "parts": [
+        {
+          "says": "Sir Cloudesley Shovell drowned when his fleet was wrecked in 1707. His body came ashore in the bay below. A soldier and his wife buried it in the sand.",
+          "from": [
+            {
+              "source": "woodley-1822",
+              "where": "page 47"
+            },
+            {
+              "source": "mothersole-1910",
+              "where": "page 134"
+            }
+          ]
+        },
+        {
+          "says": "He was known by his ring. The body was taken to Westminster Abbey, and his widow gave the soldier a pension.",
+          "from": [
+            {
+              "source": "woodley-1822",
+              "where": "page 47"
+            }
+          ]
+        },
+        {
+          "says": "It was said that grass would never grow over the place where he had lain.",
+          "from": [
+            {
+              "source": "mothersole-1910",
+              "where": "page 134"
+            }
+          ]
+        },
+        {
+          "says": "Two St Mary's men later put up a stone there.",
+          "from": [
+            {
+              "source": "conservation-2024",
+              "where": "page 71, citing Harris Stone 1912"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "The men in the upturned ship",
+      "parts": [
+        {
+          "says": "In 1840 farmers gathering seaweed found a ship upside down on the rocks here. One of them put his hand in a hole in her side and felt it gripped. Four men had been shut inside for three days and nights.",
+          "from": [
+            {
+              "source": "mothersole-1910",
+              "where": "page 134"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "links": [
+    {
+      "to": "bants-carn",
+      "says": "Another great tomb.",
+      "from": [
+        {
+          "source": "eh-porth-hellick"
+        }
+      ]
+    },
+    {
+      "to": "story-wrecks-and-lights",
+      "says": "The wreck of 1707.",
+      "from": [
+        {
+          "source": "framework-2019",
+          "where": "page 213"
+        }
+      ]
+    },
+    {
+      "to": "story-first-islanders",
+      "says": "The people who built the tombs.",
+      "from": [
+        {
+          "source": "eh-porth-hellick"
+        }
+      ]
+    }
+  ],
+  "missing": [
+    "the name of the ship found in 1840"
+  ]
+}

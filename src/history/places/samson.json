@@ -1,0 +1,300 @@
+{
+  "id": "samson",
+  "name": "Samson",
+  "island": "Samson",
+  "about": "The houses people left in 1855",
+  "landmark": "Ruined house, Samson",
+  "at": [-2343, -2597],
+  "up": 7,
+  "view": [-2285, 26, -2613, 1.833, -0.229],
+  "sections": [
+    {
+      "title": "Before the houses",
+      "parts": [
+        {
+          "says": "Long before these houses there were tombs on Samson. One that Augustus Smith opened on the northern hill in 1862 held burnt human remains.",
+          "from": [
+            {
+              "source": "mothersole-1910",
+              "where": "page 74"
+            },
+            {
+              "source": "framework-2019",
+              "where": "page 24"
+            }
+          ]
+        },
+        {
+          "says": "In 1652 Samson was described as an island that people had once lived on, with its houses and fields in ruins. By 1669 some had begun to move back.",
+          "from": [
+            {
+              "source": "framework-2019",
+              "where": "page 205"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Living here",
+      "parts": [
+        {
+          "says": "People lived by farming a little, fishing, burning kelp and piloting ships.",
+          "from": [
+            {
+              "source": "framework-2019",
+              "where": "page 205"
+            },
+            {
+              "source": "woodley-1822",
+              "where": "page 311"
+            }
+          ]
+        },
+        {
+          "differ": "How many people lived here?",
+          "versions": [
+            {
+              "says": "In 1750, one family.",
+              "from": [
+                {
+                  "source": "lysons-1814",
+                  "where": "citing Heath"
+                }
+              ]
+            },
+            {
+              "says": "In the 1750s, two families, who could grow only half the corn they needed.",
+              "from": [
+                {
+                  "source": "borlase-1756",
+                  "where": "pages 64 and 65"
+                }
+              ]
+            },
+            {
+              "says": "In 1814, 32 people.",
+              "from": [
+                {
+                  "source": "lysons-1814"
+                }
+              ]
+            },
+            {
+              "says": "In 1822, 34 people in seven houses.",
+              "from": [
+                {
+                  "source": "woodley-1822",
+                  "where": "page 310"
+                }
+              ]
+            },
+            {
+              "says": "In 1850, a few people in three or four houses.",
+              "from": [
+                {
+                  "source": "north-1850",
+                  "where": "page 10"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "says": "The water was so bad in summer that it had to be fetched by boat from Bryher or Tresco.",
+          "from": [
+            {
+              "source": "woodley-1822",
+              "where": "page 311"
+            }
+          ]
+        },
+        {
+          "says": "An old man of Tresco told Woodley that he remembered meadows on the low neck between the hills. By 1822 sand had covered them.",
+          "from": [
+            {
+              "source": "woodley-1822",
+              "where": "page 311"
+            }
+          ]
+        },
+        {
+          "says": "Most of the houses had one or two rooms, a thatched roof held down with rope, and a loft. Nineteen buildings are left in ruins.",
+          "from": [
+            {
+              "source": "framework-2019",
+              "where": "pages 205 and 206, citing Berry 2006"
+            }
+          ]
+        },
+        {
+          "says": "In 1850 the Reverend North found the last families living in some comfort.",
+          "from": [
+            {
+              "source": "north-1850",
+              "where": "page 10",
+              "quote": "the comfort and sufficiency which the present residents on this isolated spot enjoy"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Leaving",
+      "parts": [
+        {
+          "says": "Augustus Smith, who held the islands, encouraged people to go. In 1855 he put out the few who were left.",
+          "from": [
+            {
+              "source": "framework-2019",
+              "where": "page 227"
+            }
+          ]
+        },
+        {
+          "says": "Mothersole was told that some were very unwilling. One old man barricaded himself in his cottage and threatened to shoot. He had to go in the end.",
+          "from": [
+            {
+              "source": "mothersole-1910",
+              "where": "page 156"
+            }
+          ]
+        },
+        {
+          "differ": "Why were they moved?",
+          "versions": [
+            {
+              "says": "Water was short, the farms were in scraps and there were too few people.",
+              "from": [
+                {
+                  "source": "framework-2019",
+                  "where": "page 227"
+                }
+              ]
+            },
+            {
+              "says": "So that their parents could earn a living more easily and the children could go to school.",
+              "from": [
+                {
+                  "source": "north-1850",
+                  "where": "page 10"
+                }
+              ]
+            },
+            {
+              "says": "Because they were quarrelling, or were too old to manage the boats, or had no school. All three reasons were given.",
+              "from": [
+                {
+                  "source": "mothersole-1910",
+                  "where": "pages 156 and 157"
+                }
+              ]
+            },
+            {
+              "says": "They were suffering badly, living on limpets and potatoes.",
+              "from": [
+                {
+                  "source": "wiki-samson"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Afterwards",
+      "parts": [
+        {
+          "says": "Smith walled in a deer park here. It didn't work.",
+          "from": [
+            {
+              "source": "framework-2019",
+              "where": "page 227"
+            }
+          ]
+        },
+        {
+          "says": "One account says the deer got out, and some tried to wade to Tresco.",
+          "from": [
+            {
+              "source": "wiki-samson",
+              "where": "citing Larn and Larn"
+            }
+          ]
+        },
+        {
+          "says": "The houses were used as farm buildings for a time.",
+          "from": [
+            {
+              "source": "framework-2019",
+              "where": "page 206"
+            }
+          ]
+        },
+        {
+          "says": "Visitors called one ruin “Armorel's Cottage”, after the heroine of Walter Besant's novel Armorel of Lyonesse.",
+          "from": [
+            {
+              "source": "mothersole-1910",
+              "where": "page 157"
+            }
+          ]
+        },
+        {
+          "says": "In April 1910, cattle saved from the wrecked liner Minnehaha were put on Samson.",
+          "from": [
+            {
+              "source": "mothersole-1910",
+              "where": "page 103"
+            }
+          ]
+        },
+        {
+          "says": "The most urgent repairs to the ruins were made in 2006 and 2007, without trying to rebuild them.",
+          "from": [
+            {
+              "source": "framework-2019",
+              "where": "page 207"
+            }
+          ]
+        },
+        {
+          "ours": "This sign is at one of the ruined houses. We haven't found out who lived in it.",
+          "from": [
+            {
+              "source": "framework-2019",
+              "where": "page 205"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "links": [
+    {
+      "to": "story-drowned-land",
+      "says": "The field walls that run from Samson under the sea.",
+      "from": [
+        {
+          "source": "borlase-1756",
+          "where": "page 63"
+        }
+      ]
+    },
+    {
+      "to": "story-augustus-smith",
+      "says": "The man who moved the people out.",
+      "from": [
+        {
+          "source": "framework-2019",
+          "where": "page 227"
+        }
+      ]
+    }
+  ],
+  "missing": [
+    "who lived in this house",
+    "what the families of Samson themselves said about leaving, in their own words"
+  ]
+}

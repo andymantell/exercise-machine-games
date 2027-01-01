@@ -1,0 +1,179 @@
+{
+  "id": "old-town-church",
+  "name": "Old Town Church",
+  "island": "St Mary's",
+  "about": "The old parish church, and the graves of the shipwrecked",
+  "landmark": "Old Town Church",
+  "at": [1110, -44],
+  "up": 7,
+  "view": [1171, 34, -79, 2.094, -0.305],
+  "sections": [
+    {
+      "title": "The old church",
+      "parts": [
+        {
+          "says": "This was the main church of St Mary's from about the 1130s. One round Norman arch is left.",
+          "from": [
+            {
+              "source": "framework-2019",
+              "where": "pages 174 and 175, citing Thomas 1985 and Sedding 1909"
+            }
+          ]
+        },
+        {
+          "says": "The rounded shape of the churchyard suggests that there was a church here even earlier.",
+          "from": [
+            {
+              "source": "conservation-2024",
+              "where": "page 36"
+            }
+          ]
+        },
+        {
+          "says": "Families from the other islands brought their babies here to be baptised.",
+          "from": [
+            {
+              "source": "conservation-2024",
+              "where": "page 36, citing Troutbeck",
+              "quote": "many times at the risk of their lives"
+            }
+          ]
+        },
+        {
+          "says": "It was once much larger, in the shape of a cross and sixty feet long. The north arm was dated 1662 and the south arm 1677.",
+          "from": [
+            {
+              "source": "woodley-1822",
+              "where": "pages 193 and 194"
+            }
+          ]
+        },
+        {
+          "says": "By 1796 the west end was close to collapse. One of the bells had already crashed through the roof.",
+          "from": [
+            {
+              "source": "conservation-2024",
+              "where": "page 36, citing Troutbeck"
+            }
+          ]
+        },
+        {
+          "says": "Woodley didn't like it at all.",
+          "from": [
+            {
+              "source": "woodley-1822",
+              "where": "page 193",
+              "quote": "a wretched-looking fabric"
+            }
+          ]
+        },
+        {
+          "says": "A new church was built in Hugh Town in the 1830s, and this one was mostly left for funerals.",
+          "from": [
+            {
+              "source": "mothersole-1910",
+              "where": "page 126"
+            }
+          ]
+        },
+        {
+          "differ": "When was the building we see now put up?",
+          "versions": [
+            {
+              "says": "It was rebuilt in the 1830s and restored in 1890.",
+              "from": [
+                {
+                  "source": "framework-2019",
+                  "where": "page 175, citing Laws 1980"
+                }
+              ]
+            },
+            {
+              "says": "It was rebuilt by 1891.",
+              "from": [
+                {
+                  "source": "conservation-2024",
+                  "where": "page 36, citing Henderson 1960"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "The drowned",
+      "parts": [
+        {
+          "says": "Men from the fleet lost in 1707 were buried in the church, among them Sir John Narborough, Henry Trelawney and Captain Loades. Woodley found no stone to mark them.",
+          "from": [
+            {
+              "source": "woodley-1822",
+              "where": "page 195"
+            }
+          ]
+        },
+        {
+          "says": "In 1875 the German liner Schiller was wrecked. Of the 311 dead, 147 were buried here, and all the people of St Mary's followed them. An obelisk stands above the churchyard.",
+          "from": [
+            {
+              "source": "conservation-2024",
+              "where": "page 119, citing Arlott 1972"
+            }
+          ]
+        },
+        {
+          "says": "Mothersole wrote that the dead of the Schiller were 310.",
+          "from": [
+            {
+              "source": "mothersole-1910",
+              "where": "page 98"
+            }
+          ]
+        },
+        {
+          "says": "In 1910 this was still the burial ground of St Mary's.",
+          "from": [
+            {
+              "source": "mothersole-1910",
+              "where": "page 126"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "links": [
+    {
+      "to": "ennor-castle",
+      "says": "The castle on the other side of the bay.",
+      "from": [
+        {
+          "source": "conservation-2024",
+          "where": "page 36"
+        }
+      ]
+    },
+    {
+      "to": "st-marys-church",
+      "says": "The church that took its place.",
+      "from": [
+        {
+          "source": "mothersole-1910",
+          "where": "page 126"
+        }
+      ]
+    },
+    {
+      "to": "story-wrecks-and-lights",
+      "says": "The wrecks that filled the churchyard.",
+      "from": [
+        {
+          "source": "mothersole-1910",
+          "where": "page 98"
+        }
+      ]
+    }
+  ],
+  "missing": []
+}

@@ -1,0 +1,167 @@
+{
+  "id": "story-hungry-years",
+  "name": "8. The hungry years",
+  "about": "1817 to 1834",
+  "sections": [
+    {
+      "title": "What went wrong",
+      "parts": [
+        {
+          "says": "In 1817 the potatoes and corn failed. On the off islands people lived mainly on boiled limpets.",
+          "from": [
+            {
+              "source": "framework-2019",
+              "where": "page 226, citing Matthews 1960"
+            }
+          ]
+        },
+        {
+          "says": "Two wet years were blamed, which had spoilt both the corn and the kelp. So were new rules on who could work as a pilot, and the end of smuggling. Without that money, families could not build or repair their boats.",
+          "from": [
+            {
+              "source": "conservation-2024",
+              "where": "page 65, citing the Royal Cornwall Gazette, 1818"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Help from the mainland",
+      "parts": [
+        {
+          "says": "The clergyman on Tresco and the Baptist minister G. C. Smith raised the alarm. Magistrates came to look, and the government made a grant.",
+          "from": [
+            {
+              "source": "framework-2019",
+              "where": "page 226"
+            }
+          ]
+        },
+        {
+          "differ": "How much was raised to start a fishery?",
+          "versions": [
+            {
+              "says": "£13,000, in 1819.",
+              "from": [
+                {
+                  "source": "mothersole-1910",
+                  "where": "page 46"
+                }
+              ]
+            },
+            {
+              "says": "Nearly £10,000.",
+              "from": [
+                {
+                  "source": "framework-2019",
+                  "where": "page 226"
+                }
+              ]
+            },
+            {
+              "says": "£9,000.",
+              "from": [
+                {
+                  "source": "framework-2019",
+                  "where": "page 188"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "says": "There were new boats and nets, and a fish cellar on Tresco. The fishing began well and soon failed.",
+          "from": [
+            {
+              "source": "mothersole-1910",
+              "where": "page 46"
+            },
+            {
+              "source": "framework-2019",
+              "where": "page 188"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "The second famine",
+      "parts": [
+        {
+          "says": "By the end of 1822 people were going hungry again. Foreign alkali was driving out kelp.",
+          "from": [
+            {
+              "source": "framework-2019",
+              "where": "page 227"
+            }
+          ]
+        },
+        {
+          "says": "George Woodley, the clergyman for St Agnes and St Martin's, wrote to the Home Secretary, Robert Peel, about what he had seen.",
+          "from": [
+            {
+              "source": "framework-2019",
+              "where": "page 227, citing Cowan 1991",
+              "quote": "In some huts were found six or nine individuals crowded together"
+            }
+          ]
+        },
+        {
+          "says": "The government sent barley, wheat and £100 for clothes.",
+          "from": [
+            {
+              "source": "framework-2019",
+              "where": "page 227"
+            }
+          ]
+        },
+        {
+          "says": "In 1825 the Duke of Leeds, who held the islands, demanded unpaid rent. In 1826 the potatoes failed again.",
+          "from": [
+            {
+              "source": "framework-2019",
+              "where": "page 227"
+            }
+          ]
+        },
+        {
+          "says": "The Duke's lease ended in 1831 and he didn't renew it. The distress lasted until 1834.",
+          "from": [
+            {
+              "source": "mothersole-1910",
+              "where": "page 47"
+            },
+            {
+              "source": "framework-2019",
+              "where": "page 227"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "links": [
+    {
+      "to": "story-augustus-smith",
+      "says": "The next chapter: a new landlord.",
+      "from": [
+        {
+          "source": "framework-2019",
+          "where": "page 227"
+        }
+      ]
+    },
+    {
+      "to": "samson",
+      "says": "An island that never got over its troubles.",
+      "from": [
+        {
+          "source": "framework-2019",
+          "where": "page 227"
+        }
+      ]
+    }
+  ],
+  "missing": []
+}

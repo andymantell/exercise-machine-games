@@ -1,0 +1,182 @@
+{
+  "id": "st-agnes-lighthouse",
+  "name": "St Agnes lighthouse",
+  "island": "St Agnes",
+  "about": "It burned coal for more than a hundred years",
+  "landmark": "St Agnes Lighthouse",
+  "at": [-1980, 1798],
+  "up": 24,
+  "view": [-1925, 63, 1893, 0.524, -0.223],
+  "sections": [
+    {
+      "title": "A fire on a tower",
+      "parts": [
+        {
+          "says": "Trinity House built it in 1680, under Captains Hugh Till and Simon Bayley. It was only the second lighthouse that Trinity House had built.",
+          "from": [
+            {
+              "source": "woodley-1822",
+              "where": "page 319"
+            },
+            {
+              "source": "framework-2019",
+              "where": "page 216"
+            }
+          ]
+        },
+        {
+          "says": "For its first hundred years and more the light was a coal fire behind glass.",
+          "from": [
+            {
+              "source": "heath-1750",
+              "where": "page 88"
+            },
+            {
+              "source": "mothersole-1910",
+              "where": "page 162"
+            }
+          ]
+        },
+        {
+          "says": "The coal came once a year by ship. Carrying it up from the shore was welcome paid work for poor islanders.",
+          "from": [
+            {
+              "source": "heath-1750",
+              "where": "pages 88 and 89"
+            }
+          ]
+        },
+        {
+          "says": "In 1750 the keeper was paid £40 a year and his assistant £20.",
+          "from": [
+            {
+              "source": "heath-1750",
+              "where": "page 87"
+            }
+          ]
+        },
+        {
+          "says": "Robert Heath wrote that earlier keepers had let the fire burn low, or perhaps go out. Under the new man it shone.",
+          "from": [
+            {
+              "source": "heath-1750",
+              "where": "page 88",
+              "quote": "it now looks like a Comet"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Lamps",
+      "parts": [
+        {
+          "says": "In 1790 the fire was replaced by thirty oil lamps, with silvered reflectors, on a frame that turned. Adam Walker designed it.",
+          "from": [
+            {
+              "source": "woodley-1822",
+              "where": "pages 317 to 320"
+            },
+            {
+              "source": "mothersole-1910",
+              "where": "page 162"
+            }
+          ]
+        },
+        {
+          "says": "The light was so bright that birds flew into the glass and fell dead or stunned.",
+          "from": [
+            {
+              "source": "woodley-1822",
+              "where": "page 318"
+            }
+          ]
+        },
+        {
+          "says": "It was whitewashed every year, so that ships could use it by day as well.",
+          "from": [
+            {
+              "source": "woodley-1822",
+              "where": "page 319"
+            }
+          ]
+        },
+        {
+          "says": "It went out of use in 1911, when the lighthouse on Peninnis took over.",
+          "from": [
+            {
+              "source": "framework-2019",
+              "where": "page 216"
+            }
+          ]
+        },
+        {
+          "says": "The iron basket that held the burning coal is in the Abbey Garden on Tresco.",
+          "from": [
+            {
+              "source": "conservation-2024",
+              "where": "page 70"
+            },
+            {
+              "source": "framework-2019",
+              "where": "page 208"
+            }
+          ]
+        },
+        {
+          "says": "It is the oldest lighthouse of its kind still standing in Britain, according to the islands' conservation report.",
+          "from": [
+            {
+              "source": "conservation-2024",
+              "where": "page 70"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "links": [
+    {
+      "to": "daymark",
+      "says": "It was built within a few years, and looks very like it.",
+      "from": [
+        {
+          "source": "conservation-2024",
+          "where": "page 70"
+        }
+      ]
+    },
+    {
+      "to": "bishop-rock",
+      "says": "The next lighthouse to be built in Scilly.",
+      "from": [
+        {
+          "source": "th-bishop-rock"
+        }
+      ]
+    },
+    {
+      "to": "tresco-priory",
+      "says": "The fire basket is in the garden around it.",
+      "from": [
+        {
+          "source": "framework-2019",
+          "where": "page 208"
+        }
+      ]
+    },
+    {
+      "to": "story-wrecks-and-lights",
+      "says": "The rocks that it warned of.",
+      "from": [
+        {
+          "source": "framework-2019",
+          "where": "page 213"
+        }
+      ]
+    }
+  ],
+  "missing": [
+    "the names of the early keepers"
+  ]
+}

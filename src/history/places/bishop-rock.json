@@ -1,0 +1,181 @@
+{
+  "id": "bishop-rock",
+  "name": "Bishop Rock lighthouse",
+  "island": "Western Rocks",
+  "about": "Built three times, on a rock in the Atlantic",
+  "landmark": "Bishop Rock Lighthouse",
+  "at": [-9294, 3558],
+  "up": 52,
+  "view": [-9147, 30, 3473, 2.094, -0.035],
+  "sections": [
+    {
+      "title": "The rock",
+      "parts": [
+        {
+          "says": "In the Middle Ages people guilty of serious crimes were left on a rock in the sea to drown. Its Cornish name was Maenenescop, and it is thought to be this one.",
+          "from": [
+            {
+              "source": "conservation-2024",
+              "where": "page 35"
+            },
+            {
+              "source": "framework-2019",
+              "where": "pages 172 and 173"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "The iron tower",
+      "parts": [
+        {
+          "says": "In 1847 Trinity House began a lighthouse on iron legs, to let the waves pass through. By the end of 1849 only the lamp was missing.",
+          "from": [
+            {
+              "source": "th-bishop-rock"
+            }
+          ]
+        },
+        {
+          "says": "On the night of 5 February 1850 a gale swept it away.",
+          "from": [
+            {
+              "source": "th-bishop-rock"
+            },
+            {
+              "source": "north-1850",
+              "where": "page 34"
+            }
+          ]
+        },
+        {
+          "says": "The Reverend North had just finished his book, with the new lighthouse as its first picture. He kept the picture in.",
+          "from": [
+            {
+              "source": "north-1850",
+              "where": "pages 34 and 35"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "The stone tower",
+      "parts": [
+        {
+          "says": "James Walker then designed a granite tower. The lowest blocks had to be laid under water level. It took seven years, and was first lit on 1 September 1858.",
+          "from": [
+            {
+              "source": "th-bishop-rock"
+            }
+          ]
+        },
+        {
+          "says": "The stone was shaped on Rat Island, by the quay at Hugh Town. The workers lived on the islet of Rosevear, where the ruins of their buildings can still be seen.",
+          "from": [
+            {
+              "source": "conservation-2024",
+              "where": "page 119"
+            },
+            {
+              "source": "framework-2019",
+              "where": "page 216"
+            }
+          ]
+        },
+        {
+          "differ": "When was the stone tower finished?",
+          "versions": [
+            {
+              "says": "1858.",
+              "from": [
+                {
+                  "source": "th-bishop-rock"
+                },
+                {
+                  "source": "conservation-2024",
+                  "where": "page 119"
+                }
+              ]
+            },
+            {
+              "says": "1859.",
+              "from": [
+                {
+                  "source": "mothersole-1910",
+                  "where": "page 167"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "says": "In one storm the waves tore away the fog bell, which weighed 550 pounds.",
+          "from": [
+            {
+              "source": "th-bishop-rock"
+            }
+          ]
+        },
+        {
+          "says": "By 1881 the tower was badly damaged. James Douglass built a second one round the outside of it and made it taller. That was finished in October 1887.",
+          "from": [
+            {
+              "source": "th-bishop-rock"
+            }
+          ]
+        },
+        {
+          "says": "Mothersole wrote that it swayed like a tree in the worst storms.",
+          "from": [
+            {
+              "source": "mothersole-1910",
+              "where": "page 167"
+            }
+          ]
+        },
+        {
+          "says": "The last keepers left on 21 December 1992.",
+          "from": [
+            {
+              "source": "th-bishop-rock"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "links": [
+    {
+      "to": "st-agnes-lighthouse",
+      "says": "Until this was built, the only lighthouse here.",
+      "from": [
+        {
+          "source": "th-bishop-rock"
+        }
+      ]
+    },
+    {
+      "to": "round-island",
+      "says": "The light in the north, finished the same year as the taller tower.",
+      "from": [
+        {
+          "source": "th-round-island"
+        }
+      ]
+    },
+    {
+      "to": "story-wrecks-and-lights",
+      "says": "The fleet that was lost close by.",
+      "from": [
+        {
+          "source": "th-bishop-rock"
+        }
+      ]
+    }
+  ],
+  "missing": [
+    "the names of the men who worked on the rock"
+  ]
+}

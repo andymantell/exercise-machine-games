@@ -1,0 +1,271 @@
+{
+  "id": "story-civil-war",
+  "name": "5. The Civil War",
+  "about": "The King's last stronghold, 1642 to 1651",
+  "sections": [
+    {
+      "title": "A prince in hiding",
+      "parts": [
+        {
+          "differ": "When did Prince Charles, later King Charles II, flee to Scilly?",
+          "versions": [
+            {
+              "says": "In March 1646.",
+              "from": [
+                {
+                  "source": "eh-garrison"
+                },
+                {
+                  "source": "mothersole-1910",
+                  "where": "page 34"
+                }
+              ]
+            },
+            {
+              "says": "He landed on 4 March 1645.",
+              "from": [
+                {
+                  "source": "woodley-1822",
+                  "where": "page 41"
+                }
+              ]
+            },
+            {
+              "says": "In 1645.",
+              "from": [
+                {
+                  "source": "lysons-1814"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "ours": "These may be the same date. Until 1752 the year in England began on 25 March, so people at the time would have called early March 1646 “1645”.",
+          "from": [
+            {
+              "source": "wiki-old-style"
+            },
+            {
+              "source": "woodley-1822",
+              "where": "page 41"
+            }
+          ]
+        },
+        {
+          "says": "He stayed about six weeks and left for Jersey, as no help had come from France.",
+          "from": [
+            {
+              "source": "mothersole-1910",
+              "where": "page 35"
+            }
+          ]
+        },
+        {
+          "says": "Lady Fanshawe, whose husband served the Prince, remembered a freezing room that the spring tide washed into, and very little food.",
+          "from": [
+            {
+              "source": "mothersole-1910",
+              "where": "pages 34 and 35",
+              "quote": "truly we begged our daily bread of God"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Back to the King",
+      "parts": [
+        {
+          "says": "The islands surrendered to Parliament in September 1646. Two years later they rose up for the King again.",
+          "from": [
+            {
+              "source": "eh-garrison"
+            }
+          ]
+        },
+        {
+          "says": "Sir John Granville held them for the King, and his ships seized English and Dutch vessels.",
+          "from": [
+            {
+              "source": "mothersole-1910",
+              "where": "pages 35 and 36"
+            }
+          ]
+        },
+        {
+          "says": "In 1651 a Dutch fleet under Admiral Van Tromp came to demand payment for the losses. That prompted Parliament to send Admiral Robert Blake.",
+          "from": [
+            {
+              "source": "eh-cromwells"
+            },
+            {
+              "source": "woodley-1822",
+              "where": "page 42"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Blake's attack",
+      "parts": [
+        {
+          "says": "Mothersole wrote that a pilot called Nance, the best in the islands, led Blake's boats to the little island of Northwethel and swore that it was Tresco. They came under fire, and landed on Tresco the next day.",
+          "from": [
+            {
+              "source": "mothersole-1910",
+              "where": "pages 36 and 37",
+              "quote": "affirming on his life"
+            }
+          ]
+        },
+        {
+          "says": "From Carn Near, at the south end of Tresco, Blake's guns could hit ships going in and out of St Mary's harbour.",
+          "from": [
+            {
+              "source": "mothersole-1910",
+              "where": "page 37"
+            },
+            {
+              "source": "borlase-1756",
+              "where": "pages 41 and 42"
+            }
+          ]
+        },
+        {
+          "differ": "How many men held the islands for the King?",
+          "versions": [
+            {
+              "says": "About 1,000.",
+              "from": [
+                {
+                  "source": "eh-scilly"
+                }
+              ]
+            },
+            {
+              "says": "Eight hundred on St Mary's at the end, and a great number of officers besides.",
+              "from": [
+                {
+                  "source": "woodley-1822",
+                  "where": "page 43"
+                },
+                {
+                  "source": "mothersole-1910",
+                  "where": "page 37",
+                  "quote": "enough to head an army"
+                }
+              ]
+            },
+            {
+              "says": "Six hundred on Tresco, who slipped away to St Mary's by night, where there were a thousand more.",
+              "from": [
+                {
+                  "source": "borlase-1756",
+                  "where": "page 41"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "differ": "Why did they give up?",
+          "versions": [
+            {
+              "says": "They were very short of food and water.",
+              "from": [
+                {
+                  "source": "woodley-1822",
+                  "where": "page 43"
+                }
+              ]
+            },
+            {
+              "says": "The Prince sent word from Holland that they could surrender on the best terms they could get.",
+              "from": [
+                {
+                  "source": "mothersole-1910",
+                  "where": "page 37"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "says": "Sir John Granville was in Plymouth by 12 June 1651, and was soon set free. After the King came back he was made Earl of Bath.",
+          "from": [
+            {
+              "source": "woodley-1822",
+              "where": "page 43"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "What is left",
+      "parts": [
+        {
+          "says": "Many of the low earth banks along the cliffs are batteries and breastworks of these years. The sea is slowly taking them, with the clay pipes and musket balls of the men who kept watch.",
+          "from": [
+            {
+              "source": "conservation-2024",
+              "where": "page 49, citing Parkes 1990"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "links": [
+    {
+      "to": "star-castle",
+      "says": "Where the Prince lodged.",
+      "from": [
+        {
+          "source": "mothersole-1910",
+          "where": "page 34"
+        }
+      ]
+    },
+    {
+      "to": "cromwells-castle",
+      "says": "Built by the winners.",
+      "from": [
+        {
+          "source": "eh-cromwells"
+        }
+      ]
+    },
+    {
+      "to": "king-charless-castle",
+      "says": "The fort that Blake's men went round.",
+      "from": [
+        {
+          "source": "eh-king-charless"
+        }
+      ]
+    },
+    {
+      "to": "old-blockhouse",
+      "says": "The fort that did see fighting.",
+      "from": [
+        {
+          "source": "eh-old-blockhouse"
+        }
+      ]
+    },
+    {
+      "to": "story-living-by-the-sea",
+      "says": "The next chapter: peace, seaweed and smuggling.",
+      "from": [
+        {
+          "source": "mothersole-1910",
+          "where": "pages 39 and 40"
+        }
+      ]
+    }
+  ],
+  "missing": []
+}

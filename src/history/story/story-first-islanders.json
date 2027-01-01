@@ -1,0 +1,237 @@
+{
+  "id": "story-first-islanders",
+  "name": "2. The first islanders",
+  "about": "From the first hunters to the end of Roman rule",
+  "sections": [
+    {
+      "title": "Hunters and farmers",
+      "parts": [
+        {
+          "says": "People were clearing woodland here from about 6500 BC. At Old Quay on St Martin's, archaeologists found around 11,000 worked flints, 80 of them tiny blades made by hunters. It may have been a place to hunt from and cook at.",
+          "from": [
+            {
+              "source": "conservation-2024",
+              "where": "page 22, citing Garrow and Sturt 2017"
+            }
+          ]
+        },
+        {
+          "says": "Later people came back to the same spot with pottery and stone axes. Burnt wheat shows that they farmed, but they seem to have come and gone rather than stayed.",
+          "from": [
+            {
+              "source": "conservation-2024",
+              "where": "page 22"
+            }
+          ]
+        },
+        {
+          "says": "There is evidence of lasting settlement from around 2500 BC.",
+          "from": [
+            {
+              "source": "eh-bants-carn"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Houses of the dead",
+      "parts": [
+        {
+          "says": "Scilly is full of Bronze Age tombs called entrance graves: a stone chamber, open at one end, inside a round mound. They are found only here and in the far west of Cornwall.",
+          "from": [
+            {
+              "source": "eh-porth-hellick"
+            },
+            {
+              "source": "conservation-2024",
+              "where": "page 24"
+            }
+          ]
+        },
+        {
+          "differ": "How many entrance graves are there?",
+          "versions": [
+            {
+              "says": "Some 60.",
+              "from": [
+                {
+                  "source": "conservation-2024",
+                  "where": "page 24, citing Sawyer 2015"
+                }
+              ]
+            },
+            {
+              "says": "About 80.",
+              "from": [
+                {
+                  "source": "eh-bants-carn"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "says": "Islanders called them Giants' Graves. When Borlase started to dig into them in 1752, local people told him they should be left alone. He carried on.",
+          "from": [
+            {
+              "source": "conservation-2024",
+              "where": "page 24"
+            },
+            {
+              "source": "framework-2019",
+              "where": "page 24"
+            }
+          ]
+        },
+        {
+          "differ": "How many people were buried in Knackyboy Cairn on St Martin's?",
+          "versions": [
+            {
+              "says": "Perhaps a hundred. It was likened to a family vault.",
+              "from": [
+                {
+                  "source": "conservation-2024",
+                  "where": "page 24",
+                  "quote": "used for over 500 years"
+                }
+              ]
+            },
+            {
+              "says": "Over 60.",
+              "from": [
+                {
+                  "source": "eh-porth-hellick"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "says": "Nobody is sure what else the tombs were for. They may also have been shrines, or have marked who owned the land.",
+          "from": [
+            {
+              "source": "eh-porth-hellick"
+            },
+            {
+              "source": "eh-bants-carn"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Villages",
+      "parts": [
+        {
+          "says": "People at Porth Killier on St Agnes lived largely from the sea. Their rubbish heaps hold seal, birds, conger, fish and limpets, as well as cattle, sheep, deer and barley.",
+          "from": [
+            {
+              "source": "conservation-2024",
+              "where": "page 28, citing Johns and others 1996"
+            }
+          ]
+        },
+        {
+          "says": "At Halangy Down on St Mary's you can still walk among the stone houses of a village that lasted about 500 years, to the end of Roman times.",
+          "from": [
+            {
+              "source": "eh-bants-carn"
+            }
+          ]
+        },
+        {
+          "says": "In 1999 a farmer on Bryher found a stone-lined grave with an iron sword and a bronze mirror in it. Study of the teeth suggests that a woman of about 25 was buried there.",
+          "from": [
+            {
+              "source": "conservation-2024",
+              "where": "page 28, citing Mays and others 2023"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "The shrine on Nornour",
+      "parts": [
+        {
+          "says": "In 1962 a man called Ron Symons found an ancient site on the little island of Nornour. More than 300 Roman brooches lay there, with about 30 pots the height of a small finger.",
+          "from": [
+            {
+              "source": "conservation-2024",
+              "where": "page 29, citing Butcher 2014"
+            }
+          ]
+        },
+        {
+          "says": "It is thought to have been a shrine, where travellers left gifts and asked for a safe crossing.",
+          "from": [
+            {
+              "source": "conservation-2024",
+              "where": "page 29"
+            }
+          ]
+        },
+        {
+          "says": "In AD 384 a church council at Bordeaux banished two Spanish bishops to Scilly for heresy.",
+          "from": [
+            {
+              "source": "conservation-2024",
+              "where": "page 29, citing Thomas 1985"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "links": [
+    {
+      "to": "bants-carn",
+      "says": "A tomb with a village just below it.",
+      "from": [
+        {
+          "source": "eh-bants-carn"
+        }
+      ]
+    },
+    {
+      "to": "porth-hellick",
+      "says": "One of the largest and best kept of the tombs.",
+      "from": [
+        {
+          "source": "eh-porth-hellick"
+        }
+      ]
+    },
+    {
+      "to": "buzza-tower",
+      "says": "The hill where Borlase opened two graves.",
+      "from": [
+        {
+          "source": "framework-2019",
+          "where": "page 24"
+        }
+      ]
+    },
+    {
+      "to": "harrys-walls",
+      "says": "A Bronze Age standing stone is beside the fort.",
+      "from": [
+        {
+          "source": "eh-scilly"
+        }
+      ]
+    },
+    {
+      "to": "story-monks-and-lords",
+      "says": "The next chapter: after the Romans.",
+      "from": [
+        {
+          "source": "framework-2019",
+          "where": "page 157"
+        }
+      ]
+    }
+  ],
+  "missing": []
+}

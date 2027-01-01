@@ -42,3 +42,5 @@ test('a boat modelled in full shows her fine model only close to, and only on a 
   assert.equal(wantsFine(500, 2), false);
   for (const b of BOATS) if (b.model?.fine) assert.ok(statSync(new URL(`../public/${b.model.url}`, import.meta.url)).size < 4e5, `${b.id}: her light model is not light`);
 });
+
+test('people can be put in a boat that is no more than her seats, as the lifeboat on a shout is', () => assert.equal(places({ seats: { seats: [[0, 1, 0, 0, true]] } }, 2000, { full: 1 }).length, 1));

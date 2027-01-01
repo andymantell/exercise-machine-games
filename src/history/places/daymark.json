@@ -1,0 +1,244 @@
+{
+  "id": "daymark",
+  "name": "The Daymark",
+  "island": "St Martin's",
+  "about": "A tower to steer by, built in the 1680s",
+  "landmark": "St Martin's Daymark",
+  "at": [4188, -6098],
+  "up": 13,
+  "view": [4161, 114, -6023, -0.349, -0.651],
+  "sections": [
+    {
+      "title": "Building it",
+      "parts": [
+        {
+          "says": "Thomas Ekins built it. He was the first steward of the Godolphins to live in Scilly. Ships coming near could tell by it where they were.",
+          "from": [
+            {
+              "source": "mothersole-1910",
+              "where": "page 170"
+            },
+            {
+              "source": "borlase-1756",
+              "where": "page 54"
+            },
+            {
+              "source": "woodley-1822",
+              "where": "page 266"
+            }
+          ]
+        },
+        {
+          "differ": "When was it built?",
+          "versions": [
+            {
+              "says": "1683. Borlase read the date over the door as 1683.",
+              "from": [
+                {
+                  "source": "borlase-1756",
+                  "where": "page 54"
+                },
+                {
+                  "source": "mothersole-1910",
+                  "where": "page 170"
+                },
+                {
+                  "source": "conservation-2024",
+                  "where": "page 70"
+                },
+                {
+                  "source": "lysons-1814"
+                }
+              ]
+            },
+            {
+              "says": "1687. Troutbeck and Woodley read the same stone as 1687.",
+              "from": [
+                {
+                  "source": "troutbeck-1796",
+                  "where": "page 110"
+                },
+                {
+                  "source": "woodley-1822",
+                  "where": "page 266"
+                }
+              ]
+            },
+            {
+              "says": "1687. The stone has since been altered to say 1637.",
+              "from": [
+                {
+                  "source": "framework-2019",
+                  "where": "page 216"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "differ": "How tall is it?",
+          "versions": [
+            {
+              "says": "The tower is 20 feet and the spire as much again.",
+              "from": [
+                {
+                  "source": "borlase-1756",
+                  "where": "page 54"
+                },
+                {
+                  "source": "woodley-1822",
+                  "where": "page 265"
+                }
+              ]
+            },
+            {
+              "says": "Somewhat above 30 feet.",
+              "from": [
+                {
+                  "source": "north-1850",
+                  "where": "page 60"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "says": "It is hollow, with a stone stair inside. From the top you can see the Land's End.",
+          "from": [
+            {
+              "source": "borlase-1756",
+              "where": "page 54"
+            },
+            {
+              "source": "woodley-1822",
+              "where": "page 266"
+            }
+          ]
+        },
+        {
+          "says": "Ekins also brought people back to St Martin's, where nobody had been living.",
+          "from": [
+            {
+              "source": "borlase-1756",
+              "where": "page 55"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Its stripes",
+      "parts": [
+        {
+          "says": "At first it was plain white. The red bands came after the ship Hope was wrecked on St Martin's Head in 1830. A West African boy was drowned. He is remembered on a stone in St Martin's churchyard.",
+          "from": [
+            {
+              "source": "conservation-2024",
+              "where": "page 70"
+            },
+            {
+              "source": "woodley-1822",
+              "where": "page 265"
+            }
+          ]
+        },
+        {
+          "says": "Mothersole was no admirer of it.",
+          "from": [
+            {
+              "source": "mothersole-1910",
+              "where": "page 171",
+              "quote": "it is quite the most hideous object to be seen in Scilly!"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "The signal station",
+      "parts": [
+        {
+          "says": "The ruins beside it are a naval signal station of the wars with Napoleon, where flags were flown to ships.",
+          "from": [
+            {
+              "source": "framework-2019",
+              "where": "page 217"
+            },
+            {
+              "source": "conservation-2024",
+              "where": "page 71"
+            }
+          ]
+        },
+        {
+          "differ": "When was it in use?",
+          "versions": [
+            {
+              "says": "From 1810 to about 1814.",
+              "from": [
+                {
+                  "source": "framework-2019",
+                  "where": "page 217"
+                }
+              ]
+            },
+            {
+              "says": "It was set up in 1814 and replaced in 1816.",
+              "from": [
+                {
+                  "source": "conservation-2024",
+                  "where": "page 71"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "says": "When peace came, islanders pulled down much of the house.",
+          "from": [
+            {
+              "source": "north-1850",
+              "where": "page 60",
+              "quote": "in the exuberance of their joy"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "links": [
+    {
+      "to": "st-agnes-lighthouse",
+      "says": "The lighthouse built in the same years.",
+      "from": [
+        {
+          "source": "conservation-2024",
+          "where": "page 70"
+        }
+      ]
+    },
+    {
+      "to": "telegraph-tower",
+      "says": "It took over from the signal station.",
+      "from": [
+        {
+          "source": "conservation-2024",
+          "where": "page 71"
+        }
+      ]
+    },
+    {
+      "to": "story-wrecks-and-lights",
+      "says": "Why ships needed it.",
+      "from": [
+        {
+          "source": "framework-2019",
+          "where": "page 216"
+        }
+      ]
+    }
+  ],
+  "missing": [
+    "the name of the boy who was drowned in 1830"
+  ]
+}
