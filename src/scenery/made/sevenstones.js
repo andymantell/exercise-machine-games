@@ -9,8 +9,10 @@ import { plant } from '../garden.js';
 import { boulderWall } from '../drywall.js';
 import { blunt, hewn } from '../hewn.js';
 import { granite, lichen, slated } from '../recipes.js';
+import { fairyLights } from '../kit/fittings.js';
+import { castSeat, panelSunshade } from '../kit/furniture.js';
 import { airy } from '../thicket.js';
-import { lettering } from './lettering.js';
+import { lettering } from '../kit/lettering.js';
 
 const of = (layer, hex) => ({ layer: LAYER[layer], color: lin(hex) }), gloss = (hex, like = 'white') => ({ ...PAINTS[like], color: lin(hex) });
 const P = new Frame(1670.72, -6223.32, 0.9741, -0.2261), B = P.back(0, 0);
@@ -63,13 +65,11 @@ function pub(m) {
   for (const h of holes) { box(m, P, h.u0 - 0.14, h.u1 + 0.14, -0.1, 0.018, h.y1, 19.5, LINTEL); box(m, P, h.u0 - 0.06, h.u1 + 0.06, -0.12, 0.085, h.y0 - 0.1, h.y0, SILL); }
   const W = P.across(0, 0, -1); box(m, W, slip.u0 - 0.1, slip.u1 + 0.1, -0.1, 0.018, 19.33, 19.56, LINTEL); box(m, W, slip.u0 - 0.05, slip.u1 + 0.05, -0.12, 0.07, 18.2, 18.3, SILL);
   box(m, P, -0.035, 0.14, -0.1, 0.03, foot, 17.75, of('render', 0x8a8272)); box(m, W, -1.35, 0.02, -0.06, 0.03, foot, 17.1, of('render', 0x8a8272));
-  pipe(m, P, 0.1, 0, 16.75, 19.6, BLACK, 0.2); if (near) { fairy(m, P, [[0.1, 0.17, 19.42], [3.7, 0.17, 19.4]], 5); fairy(m, P, [[7.0, 0.17, 19.42], [L - 0.2, 0.17, 19.42]], 9); }
+  pipe(m, P, 0.1, 0, 16.75, 19.6, BLACK, 0.2); if (near) { fairyLights(m, P, [[0.1, 0.17, 19.42], [3.7, 0.17, 19.4]], 5); fairyLights(m, P, [[7.0, 0.17, 19.42], [L - 0.2, 0.17, 19.42]], 9); }
   // the door inside the porch: dark oak panels; a board of notices beside it
   door(m, P, -0.2, { ...way, kind: 'panel', look: gloss(0x2c2019, 'brown'), frame: gloss(0x33261d, 'brown'), step: true }); box(m, P, 4.46, 4.84, 0.0, 0.03, 17.35, 19.0, gloss(0xdcdad2));
   if (near) [[4.5, 4.66, 18.55, 18.9, 0x8e3b33], [4.68, 4.81, 18.5, 18.85, 0xf3f2ee], [4.5, 4.62, 18.1, 18.45, 0xf4f3f0], [4.65, 4.8, 18.05, 18.42, 0xd9c98e], [4.52, 4.75, 17.65, 18.0, 0xf1f0ea]].forEach(([a, b, c, d, h]) => face(m, P, a, b, c, d, 0.033, of('render', h)));
 }
-// Small white lamps on a dark wire, hung in shallow loops.
-function fairy(m, f, line, seed) { const [a, b] = line, l = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]), n = Math.round(l / 0.17), at = (i) => { const t = i / n, s = 0.05 * Math.abs(Math.sin(t * l * 1.9 + seed)); return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t - s]; }; for (let i = 0; i < n; i++) { const p = at(i), q = at(i + 1); m.mesh.bar(f.at(...p), f.at(...q), 0.003, BLACK, 3); m.mesh.bar(f.at(...p), f.at(p[0] + 0.01 * (chance(i + seed) - 0.5), p[1] + 0.008, p[2] - 0.032), 0.006, WHITE, 5); } }
 
 // A board lying in the porch's gable from one point to the other, `h` deep below its line.
 function raker(m, [ua, ya], [ub, yb], h, o0, o1, look) { const q = (o, w) => m.flat(P, [[ua, o, ya], [ub, o, yb], [ub, o, yb - h], [ua, o, ya - h]], [0, w, 0], look); q(o1, 1); q(o0, -1); m.flat(P, [[ua, o0, ya - h], [ub, o0, yb - h], [ub, o1, yb - h], [ua, o1, ya - h]], [0, 0, -1], look); const e = Math.sign(ub - ua); m.flat(P, [[ub, o0, yb], [ub, o1, yb], [ub, o1, yb - h], [ub, o0, yb - h]], [e, 0, 0], look); }
@@ -83,7 +83,7 @@ function porch(m) {
   // the gable over its tie beam, and two old posts with the notches of some earlier frame in them
   m.flat(P, [[4.1, 0.78, 19.4], [6.6, 0.78, 19.4], [mid, 0.78, 19.75]], [0, 1, 0], of('boards', 0x4b4239)); box(m, P, 3.82, 6.86, 0.76, 0.93, 19.22, 19.4, GREY[0]);
   for (const [u0, u1, k] of [[4.2, 4.42, 1], [6.15, 6.35, 2]]) { const o0 = 0.7, o1 = 0.9; box(m, P, u0, u1, o0, o1, 16.7, 19.22, GREY[k]); if (near) for (const y of [17.55, 18.25, 18.8]) face(m, P, u0 + 0.06, u1 - 0.06, y, y + 0.16, o1 + 0.002, of('boards', 0x3c342c)); }
-  box(m, P, 4.2, 6.4, -0.1, 1.0, 16.5, 16.88, of('concrete', 0x8f8a7e)); if (near) fairy(m, P, [[3.7, 0.95, 19.33], [5.3, 0.95, 19.78]], 3), fairy(m, P, [[5.4, 0.95, 19.78], [7.0, 0.95, 19.33]], 4);
+  box(m, P, 4.2, 6.4, -0.1, 1.0, 16.5, 16.88, of('concrete', 0x8f8a7e)); if (near) fairyLights(m, P, [[3.7, 0.95, 19.33], [5.3, 0.95, 19.78]], 3), fairyLights(m, P, [[5.4, 0.95, 19.78], [7.0, 0.95, 19.33]], 4);
 }
 
 function shed(m) {
@@ -145,11 +145,6 @@ function beds(m) {
 const PLANK = [0x8b7560, 0x7e6a56, 0x98826b].map((h) => of('render', h));
 function roundTop(m, u, o, y, r, h) { const [x, , z] = P.at(u, o, 0), n = m.level > 2 ? 30 : 10; m.mesh.lathe({ x, z, sides: n, rings: [[0.001, y + h - 0.05], [r, y + h - 0.05], [r, y + h], [0.001, y + h + 0.001]], ...PLANK[0] }); if (m.level > 2) for (let i = -4; i < 5; i++) { const q = i * r * 0.22, w = Math.sqrt(r * r - q * q) * 0.985; face2(m, u + q - 0.004, u + q + 0.004, o - w, o + w, y + h + 0.0025, of('boards', 0x3f342b)); } m.mesh.bar(P.at(u, o, y - 0.05), P.at(u, o, y + h - 0.04), 0.11, PLANK[1], 9); }
 const face2 = (m, u0, u1, o0, o1, y, look) => m.flat(P, [[u0, o0, y], [u1, o0, y], [u1, o1, y], [u0, o1, y]], [0, 0, 1], look);
-function brolly(m, u, o, y, lean, seed) { // a big sunshade, purple and white by turns
-  const n = 8, near = m.level > 2, k = near ? 4 : 1, r = 1.12, V = [gloss(0x5b2f86, 'navy'), gloss(0xf0eef2)], tip = [u + lean * 0.3, o, y + 2.32], R = (i, t) => { const a = (i / (n * k)) * 6.2832 + seed, c = 1 - 0.045 * Math.sin((i / k) * 3.1416) ** 2 * t; return P.at(tip[0] + Math.cos(a) * r * t * c, tip[1] + Math.sin(a) * r * t * c, tip[2] - 0.5 * t ** 1.35 + Math.cos(a) * r * t * -lean * 0.35); };
-  m.mesh.bar(P.at(u, o, y), P.at(...tip), 0.02, WHITE, 6); for (let i = 0; i < n * k; i++) { const look = V[Math.floor(i / k) % 2], dark = { ...look, color: look.color.map((v) => v * 0.6) }, e = P.at(tip[0], tip[1], tip[2] + 0.02); m.mesh.poly([R(i + 1, 1), R(i, 1), R(i, 0.5), R(i + 1, 0.5)], look); m.mesh.poly([R(i + 1, 0.5), R(i, 0.5), e], look); m.mesh.poly([R(i, 1), R(i + 1, 1), P.at(tip[0], tip[1], tip[2] - 0.03)], dark); if (near) { const a = R(i, 1), b = R(i + 1, 1), d = (p) => [p[0], p[1] - 0.1, p[2]]; m.mesh.poly([a, b, d(b), d(a)], look); m.mesh.poly([b, a, d(a), d(b)], dark); } }
-  if (near) for (let i = 0; i < n; i++) m.mesh.bar(P.at(tip[0], tip[1], tip[2] - 0.34), R(i * k, 0.55), 0.005, WHITE, 3);
-}
 function things(m) {
   if (m.level < 2) return; const near = m.level > 2;
   // a round of tree trunk for a table, with four blue ashtrays on it
@@ -158,18 +153,12 @@ function things(m) {
     const TRAY = gloss(0x24459a, 'blue', 60); for (const [a, b] of [[-0.27, 0.12], [0.0, -0.23], [0.02, 0.18], [0.29, -0.08]]) { const [p, , q] = P.at(u + a, o + b, 0); m.mesh.lathe({ x: p, z: q, sides: near ? 24 : 8, rings: [[0.115, y1], [0.12, y1 + 0.012], [0.112, y1 + 0.036], [0.095, y1 + 0.036], [0.085, y1 + 0.014], [0.001, y1 + 0.012]], ...TRAY }); } }
   roundTop(m, 2.85, 3.05, land(2.85), 0.6, 0.76); roundTop(m, 10.0, 1.6, land(10), 0.55, 0.74); set(m, [['seat', 8.65, 0.55, 1.45, 0, land(8.6)]]); tub(m, P, 7.35, 1.0, land(7.3), 0.36);
   redchair(m, 10.95, 1.75, land(11)); for (const [u, l] of [[7.0, 0.16], [7.12, 0.3]]) { m.mesh.bar(P.at(u + l, 0.95, land(7) + 0.02), P.at(u - 0.05, 0.72, land(7) + 1.35), 0.013, PLANK[2], 5); m.mesh.bar(P.at(u + l - 0.02, 1.0, land(7) + 0.05), P.at(u + l + 0.05, 0.88, land(7) + 0.05), 0.06, of('boards', 0x6c4a30), 5); }
-  castSeat(m); for (const [u, o, l, s] of [[-4.35, 6.3, 0.25, 0.2], [-2.0, 6.4, -0.2, 0.6], [1.5, 6.1, 0.1, 0.1]]) brolly(m, u, o, land(u, o), l, s);
+  castSeat(m, P, -3.95, 3.17, 16.38, -1.9); for (const [u, o, l, s] of [[-4.35, 6.3, 0.25, 0.2], [-2.0, 6.4, -0.2, 0.6], [1.5, 6.1, 0.1, 0.1]]) panelSunshade(m, P, u, o, land(u, o), { lean: l, seed: s });
   // a low wall of stones along the terrace's west edge, and the boulders along the bottom of the yard
   const looks = [0x8d8271, 0x9c917e, 0x7c7263, 0xa89d8a, 0x857a68].map((h) => ({ layer: LAYER.ashlar, color: lin(h) })), low = P.across(-2.3, 0, -1); boulderWall(m, low, [[2.75, 0, 16.4, 17.2], [5.9, 0, 16.1, 17.05]], { looks, side: 1, wide: 0.55, size: 0.34, seed: 3 }); boulderWall(m, low, [[5.9, -0.4, 16.1, 17.05], [2.75, -0.4, 16.4, 17.2]], { looks, side: 1, wide: 0.45, size: 0.34, seed: 13 });
   boulderWall(m, P, [[-21.6, 9.3, 14.3, 15.9], [-16, 9.5, 14.75, 16.1], [-11, 9.7, 15.1, 16.3], [-7.6, 9.8, 15.4, 16.45]], { looks, side: 1, wide: 0.75, size: 0.55, seed: 8 }); set(m, [['agapleaves', -2.55, 3.1, 0.6, 0, 17.1], ['agapleaves', -2.6, 3.5, 0.55, 2, 17.1], ['silvermat', -2.55, 4.6, 0.5, 0, 17.05]]);
 }
 function redchair(m, u, o, y) { const RED = gloss(0xb3262a, 'red'), b = (a, c, r = 0.012) => m.mesh.bar(P.at(u + a[0], o + a[1], y + a[2]), P.at(u + c[0], o + c[1], y + c[2]), r, RED, 6); for (const s of [-0.22, 0.22]) { b([0.24, s, 0], [0.18, s, 0.45]); b([-0.24, s, 0], [-0.17, s, 0.45]); b([0.18, s, 0.45], [0.27, s, 0.88]); } box(m, P, u - 0.2, u + 0.2, o - 0.22, o + 0.22, y + 0.43, y + 0.46, RED); for (let i = 0; i < 5; i++) b([0.2, -0.16 + i * 0.08, 0.46], [0.27, -0.16 + i * 0.08, 0.86], 0.009); b([0.27, -0.23, 0.87], [0.27, 0.23, 0.87], 0.016); }
-// The white garden seat: three boards to its back, its ends of cast iron, looking west down the yard.
-function castSeat(m) {
-  const p = P.at(-3.95, 3.17, 0), g = new Frame(p[0], p[2], P.n[0] * 0.946 - P.t[0] * 0.323, P.n[1] * 0.946 - P.t[1] * 0.323), y = 16.38, W = gloss(0xefeee8), near = m.level > 2, len = 1.5, slat = (o0, o1, y0, y1) => box(m, g, 0, len, o0, o1, y + y0, y + y1, W); for (let i = 0; i < 5; i++) slat(0.02 + i * 0.095, 0.095 + i * 0.095, 0.42, 0.445); for (const [h, o] of [[0.5, -0.02], [0.62, -0.06], [0.74, -0.1]]) slat(o - 0.02, o + 0.005, h, h + 0.09);
-  const iron = (u, line, r) => { for (let i = 1; i < line.length; i++) m.mesh.bar(g.at(u, line[i - 1][0], y + line[i - 1][1]), g.at(u, line[i][0], y + line[i][1]), r, W, near ? 6 : 4); }, curl = (c, h, r, a, b) => Array.from({ length: 11 }, (_, i) => { const t = a + ((b - a) * i) / 10, q = r * (1 - i * 0.045); return [c + Math.cos(t) * q, h + Math.sin(t) * q]; });
-  for (const u of [0.07, len - 0.07]) { iron(u, [[-0.16, 0], [-0.07, 0.1], [-0.02, 0.25], [0.0, 0.42], [-0.04, 0.6], [-0.12, 0.88]], 0.02); iron(u, [[0.58, 0], [0.5, 0.08], [0.45, 0.25], [0.47, 0.42]], 0.02); iron(u, [[0.0, 0.41], [0.5, 0.41]], 0.018); iron(u, [[-0.05, 0.64], [0.15, 0.66], [0.38, 0.65], ...curl(0.44, 0.57, 0.08, 1.57, -3.6)], 0.018); if (near) { iron(u, [[0.47, 0.42], [0.5, 0.5]], 0.016); iron(u, curl(0.22, 0.25, 0.12, 2.4, -3.6), 0.012); iron(u, curl(0.22, 0.54, 0.075, 0.6, 6.6), 0.01); } }
-}
 
 // A tree aeonium by the gate: pale crooked arms, each ending in a green rosette (P1003).
 function aeonium(m) {
