@@ -1,5 +1,5 @@
 // What is underfoot: paving, flags, brick.
-import { chance } from '../kit.js';
+import { chance, timber } from '../kit.js';
 import { of } from './basics.js';
 
 const FLAGS = [0x8d8172, 0x978b7a, 0x82776a, 0x9f9382].map((h) => of('concrete', h));
@@ -20,3 +20,12 @@ export function brickPaving(m, f, u0, u1, o0, o1, y) {
 
 // One level sheet inside a ring of [u, o] at height y: a lawn, a bed, a terrace.
 export const flatRing = (m, f, ring, y, look) => { const p = ring.map(([u, o]) => { const [x, , z] = f.at(u, o, 0); return [x, y, z]; }); let a = 0; for (let i = 0; i < p.length; i++) { const q = p[(i + 1) % p.length]; a += p[i][0] * q[2] - q[0] * p[i][2]; } m.mesh.poly(a < 0 ? p : p.reverse(), look); };
+
+const DECKING = [0x8f857a, 0x847a70, 0x999085, 0x7b7268], UNDERDECK = of('boards', 0x3a3530);
+// Decking inside a ring of [u, o] that turns no corner inwards along o: boards gone grey laid along u, a dark gap between each and the next, its edge `deep` high (P1327).
+export function deck(m, f, ring, y, { wide = 0.14, deep = 0.22, tones = DECKING, seed = 1 } = {}) {
+  const os = ring.map((p) => p[1]), O0 = Math.min(...os), O1 = Math.max(...os), n = Math.round((O1 - O0) / wide), d = (O1 - O0) / n, near = m.level > 2, B = of('boards', tones[0]); flatRing(m, f, ring, near ? y - 0.02 : y, near ? UNDERDECK : B);
+  const span = (o) => { const x = []; for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) { const [a, p] = ring[i], [b, q] = ring[j]; if (p > o !== q > o) x.push(a + ((b - a) * (o - p)) / (q - p)); } return x.sort((a, b) => a - b); };
+  if (near) for (let i = 0; i < n; i++) { const a = O0 + i * d + 0.004, b = a + d - 0.008, p = span(a + 1e-4), q = span(b - 1e-4); if (p.length > 1 && q.length > 1) m.flat(f, [[p[0], a, y], [p[1], a, y], [q[1], b, y], [q[0], b, y]], [0, 0, 1], timber(f, tones[Math.floor(chance(seed + i * 3.1) * tones.length)], 'u', i * 0.37)); }
+  for (let i = 0; i < ring.length; i++) { const [a, p] = ring[i], [b, q] = ring[(i + 1) % ring.length], r = [[a, p, y - deep], [b, q, y - deep], [b, q, y], [a, p, y]]; m.flat(f, r, [q - p, a - b, 0], B); m.flat(f, r, [p - q, b - a, 0], B); }
+}

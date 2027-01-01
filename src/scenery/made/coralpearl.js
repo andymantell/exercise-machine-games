@@ -13,7 +13,8 @@ import { boulderLine as dry, wallCore as core } from '../kit/yardwalls.js';
 import { brickPaving as paving, flatRing as level } from '../kit/ground.js';
 import { built as by, flipped as across, gloss, of, placed as on } from '../kit/basics.js';
 import { caneTable as nest, flowerpot, lounger, openParasol as shade, teakChair as seat, tubChair } from '../kit/furniture.js';
-import { growTall as rowsOf } from '../kit/planting.js';
+import { growTall as rowsOf, palm } from '../kit/planting.js';
+export { palm } from '../kit/planting.js';
 import { lowStack as flue } from '../kit/chimneys.js';
 import { nameSlate as sign, roundLamp as lamp } from '../kit/fittings.js';
 import { oakLight as oak } from '../kit/windows.js';
@@ -58,13 +59,6 @@ function half(m, a, b) { // from u a to b: Coral's or Pearl's
 
 // Made ground: the terrace before the houses, held by a wall of granite with a flat coping.
 const EDGE = 5.83, STONE = { look: of('rubble', 0xa89c8c), cope: of('slate', 0x8f8a80) };
-// A cabbage palm with its tan flower heads (P1229): a grey trunk that forks, a great shock of leaves on each arm. heads: [along, out, height, size]; plumes: the same.
-const BARK = of('rubble', 0x8f8577);
-export function palm(m, f, u, o, y, heads, plumes = [], fork = 0.55) {
-  const at = (a, b, h) => { const [x, , z] = f.at(u + a, o + b, 0); return [x, h, z]; }, n = m.level > 2 ? 10 : m.level > 1 ? 7 : 3, mid = y + (Math.min(...heads.map((h) => h[2])) - y) * fork;
-  m.mesh.bar(at(0, 0, y - 0.2), at(0.05, 0, mid), 0.13, BARK, n); for (const [a, b, h] of heads) m.mesh.bar(at(0.05, 0, mid - 0.06), at(a, b, h), 0.085, BARK, n);
-  const rows = (kind, l) => l.map(([a, b, h, size], i) => { const [x, , z] = at(a, b, 0); return [kind, x, z, h, size * (kind === 'tanplume' ? 1.3 : 1.12), i * 1.7]; }); plant(m.mesh, rows('darkcrown', heads), m.level); if (m.level > 1) plant(m.mesh, rows('tanplume', plumes), m.level);
-}
 const PLUMED = [[[-0.5, 0, 14.0, 2.3], [0.55, 0.3, 14.3, 2.2], [0.1, -0.5, 13.5, 2.3], [0.5, -0.2, 12.9, 2.1]], [[-1.1, 0.2, 14.35, 0.62], [-0.75, -0.3, 13.75, 0.62], [-0.35, 0.3, 14.85, 0.66], [0.25, -0.2, 14.95, 0.62], [-0.1, 0.5, 14.1, 0.6], [1.05, 0.1, 14.2, 0.66], [1.25, 0.3, 13.6, 0.6], [0.8, 0.5, 13.9, 0.55], [-1.3, 0.1, 13.5, 0.6], [-0.3, 0.7, 13.55, 0.6], [0.55, 0.6, 14.75, 0.62], [1.5, -0.1, 13.9, 0.55]]];
 const shift = (l, a, h) => l.map(([x, o, y, s]) => [x + a, o, y + h, s]);
 function terrace(m) { // before both

@@ -2,16 +2,16 @@
 // Read from P1254, P1287, P1336, P41 and P707 (front, gables and lane) and P1205 (the backs, from the air), solved together with the laser survey (photo-tools/house).
 // R: u along the front from Rose's south end to Ivy's north one, o out to the lane, metres over mean sea. What stands round them: dolphintowngarden.js.
 // Judged: the backs below their eaves, where the air photograph shows only Ivy's three windows, and Rose's low lean-to there, which only the survey has.
-import { LAYER } from '../textures.js';
 import { PAINTS, block, ridge } from '../kit.js';
 import { Frame } from '../parts.js';
 import { lichen } from '../recipes.js';
 import { aroundIvyRose } from './dolphintowngarden.js';
-import { gloss, hexes, of, outward as side } from '../kit/basics.js';
+import { gloss, of, outward as side } from '../kit/basics.js';
 import { meterBox as meter, nameplate } from '../kit/fittings.js';
 import { paintedGap as gap, paintedSash as light, twinDoor as doorway } from '../kit/windows.js';
 import { slatePitch as slope } from '../kit/roofs.js';
-import { wallFace as face, wallFlank as flank, wallRear as rear } from '../kit/walls.js';
+import { PAINTED_RUBBLE as PAINTED, wallFace as face, wallFlank as flank, wallRear as rear } from '../kit/walls.js';
+export { PAINTED_RUBBLE as PAINTED } from '../kit/walls.js';
 // Moved to the kit on 2027-01-01; still to be had here for work begun before that. Take them from the kit.
 export { slatePitch as slope } from '../kit/roofs.js';
 export { paintedGap as gap, paintedSash as light, twinDoor as doorway } from '../kit/windows.js';
@@ -20,8 +20,6 @@ export { nameplate, meterBox as meter } from '../kit/fittings.js';
 export const R = new Frame(-838.85, -5386.02, 0.2353, -0.9719);
 export const WHITE = PAINTS.white, BLACK = gloss(0x26282b, 'black'), LEAD = of('concrete', 0x868d93), SLATY = gloss(0x2f3438, 'black'), LETTER = of('render', 0xe8e8e4), FLUE = of('render', 0xe6e7e5), CLAY = of('render', 0xa4543c);
 const MINT = gloss(0xc8e1da), WET = of('boards', 0x57402f), BOX = of('render', 0xe2e3e1), RUBBER = of('render', 0x1d1e20), CABLE = of('render', 0xd9dad7), BACK = of('render', 0xbcc4cb);
-// Rough granite under many coats of white: every stone still stands out, the joints filled with the same paint.
-export const PAINTED = { tones: hexes([0xecedea, 0xe5e7e4, 0xf1f2ef, 0xe8eae6]), look: of('coursed', 0xe4e5e2), mortar: of('render', 0xe1e3e0), skin: LAYER.render, high: [0.15, 0.36], long: [0.24, 0.85], split: 0.45, joint: 0.004, rag: 0.05, vary: 0.05, swell: 0.026, rough: 0.012 };
 const AGED = { slate: [0x55544f, 0x605f59, 0x4b4a47, 0x69675f], growth: [0xa6a59e, 0x92918b, 0xb5b4ad, 0x8f8765] }, NEWER = { slate: [0x595755, 0x615f5c, 0x52504f, 0x676461], growth: [0x9a6a2c, 0x86776a, 0xb07a30, 0x7c7268] };
 
 // A rendered stack with a flat slab for its cap, lead round its foot and one red pot, whose top is at `tip`.

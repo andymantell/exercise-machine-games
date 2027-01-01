@@ -45,3 +45,11 @@ export function mat(m, f, [u0, u1], from, to, land, { lip = () => 0, rough = 1, 
     m.mesh.blade([[x - c * w, y - 0.04, z - s * w], [x + c * w, y - 0.04, z + s * w], [x - s * h * 0.7, y + h, z + c * h * 0.7]], [-s * 0.35, 1, c * 0.35], high ? grass[i % grass.length] : GREENS[Math.floor(q(7) * GREENS.length)], [g * 0.65, g * 0.65, g * 1.2]);
   }
 }
+
+const TRUNK = of('rubble', 0x8f8577);
+// A cabbage palm, its heads where you say: a grey trunk that forks, a great shock of leaves on each arm (P1229, P1226). heads: [along, out, height of its middle, size] from the trunk's foot, plumes: its tan flower heads, the same; fork: how far up to the lowest head the trunk parts; crown: which head of leaves; thick: half the trunk's width.
+export function palm(m, f, u, o, y, heads, plumes = [], fork = 0.55, crown = 'darkcrown', thick = 0.13) {
+  const at = (a, b, h) => { const [x, , z] = f.at(u + a, o + b, 0); return [x, h, z]; }, n = m.level > 2 ? 10 : m.level > 1 ? 7 : 3, mid = y + (Math.min(...heads.map((h) => h[2])) - y) * fork;
+  m.mesh.bar(at(0, 0, y - 0.2), at(0.05, 0, mid), thick, TRUNK, n); for (const [a, b, h] of heads) m.mesh.bar(at(0.05, 0, mid - 0.06), at(a, b, h), thick * 0.65, TRUNK, n);
+  const rows = (kind, l) => l.map(([a, b, h, size], i) => { const [x, , z] = at(a, b, 0); return [kind, x, z, h, size * (kind === 'tanplume' ? 1.3 : 1.12), i * 1.7]; }); plant(m.mesh, rows(crown, heads), m.level); if (m.level > 1) plant(m.mesh, rows('tanplume', plumes), m.level);
+}
