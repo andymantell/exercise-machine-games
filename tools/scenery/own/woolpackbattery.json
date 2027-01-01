@@ -1,0 +1,9 @@
+{
+"from": "Woolpack Battery on the Garrison, St Mary's, its gateway and the ground inside its walls: P689, P690. The walls themselves are made with the battery (made/woolpackbattery.js); the map had them as one low line across the gateway, and bushes where they stand",
+"frames": { "S": [-197.107, 117.95, -0.8904, 0.4552], "V": [-223.386, 125.98, -0.2815, -0.9596], "N": [-205.234, 99.318, -0.9715, -0.2372] },
+"treesGone": [{ "line": [["S", -1, -0.8], ["S", 26, -0.8]], "within": 2.2 }, { "line": [["V", 0, -1], ["V", 26, -1]], "within": 2.4 }],
+"wallsGone": [[0, -2279, 924, 136, 114, 6, -2079, 994, 136, 121, 6], [0, -2079, 994, 132, 121, 6, -1914, 1047, 131, 116, 6, -1890, 1055, 125, 109, 6]],
+"paths": [[11, 0.9, ["N", 2.1, 4.2], ["N", 2.0, 0.5], ["N", 1.95, -1], ["N", 2.2, -4]]],
+"feet": [{ "floor": 11.6, "ring": [["S", 3, 0.4], ["S", 25, 0.4], ["V", 1, 0.5], ["V", 17, 0.5], ["V", 17, 4], ["S", 18, 7.5], ["S", 3, 7.5]], "for": "the turf before the parapets lies 10 cm lower in both photographs than in the survey" }],
+"ground": [{ "kind": "grass", "colour": [0.1, 0.1, 0.042], "over_rock": true, "ring": [["S", -3, -5], ["S", 27, -4], ["S", 30, -2.5], ["V", 2, -3.5], ["V", 27, -3.5], ["N", 23, -0.3], ["N", 4, -0.8], ["N", 0, -0.8], ["N", -14, -3]], "for": "short turf inside the battery" }]
+}
