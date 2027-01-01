@@ -2,15 +2,15 @@
 // The front is off P1647 (2010), P261 (1995) and P262 (2003), solved together with the house within about 2 pixels in 1,000. The garden side, the back and the plan are off the measured drawings of the house as it stood in 2023 in the
 // council's planning register (P/24/005, "existing" sheets) and the photographs in its design statement, looked at only: a glass room over a flat-roofed kitchen. It is made as it stood then: the glass room may since have made way for a new one.
 // Judged: the back gable's face, the wing's yard and its doors, rooms, how the slates have aged. u runs along the gable from its left corner as seen from the slip, o out to the slip; heights are above mean sea level.
-import { PAINTS, ashlar, block, chance, gutter, pipe, slateEdge } from '../kit.js';
+import { ashlar, block, chance, gutter, pipe, slateEdge } from '../kit.js';
 import { Frame, lin } from '../parts.js';
 import { LAYER } from '../textures.js';
-import { lettering } from './lettering.js';
 import { furniture, yard } from './turksyard.js';
+import { gloss, of } from '../kit/basics.js';
+import { lettering } from '../kit/lettering.js';
 
 export const F = new Frame(-1632.69, 1520.16, -0.7526, -0.6585);
 const L = 0.21, R = 6.49, MID = 3.35, FACE = 0.01, BACK = -16.2, RIDGE = 15.02, EAVE = 12.88, FOOT = 7.8, FALL = (RIDGE - EAVE) / (R - MID);
-const of = (layer, hex) => ({ layer: LAYER[layer], color: lin(hex) }), gloss = (hex, as = 'white', rough) => ({ ...PAINTS[as], color: lin(hex), ...(rough && { door: rough }) });
 const WALL = of('render', 0xf1f0eb), WHITE = gloss(0xf3f3ef), BLACK = gloss(0x1b1c1e, 'black', 90), SLATE = of('slate', 0x54565a), SLATES2 = of('slate', 0x5b5650), LICHEN = of('concrete', 0x716747), SILL = of('concrete', 0x41454a), BRICK = of('concrete', 0x4a332c), CLAYPOT = gloss(0x7d4a36, 'brown', 210), GRANITE = of('rubble', 0x7d6a58), IRON = gloss(0x23272b, 'black', 150), ROUGH = of('concrete', 0xc9c6ba), ASPHALT = of('concrete', 0x45433f), MILKY = gloss(0xdde4e3, 'white', 70);
 const PAINTED = [0xf3f2ed, 0xf0efe9, 0xf2f1eb, 0xeeede7].map(lin), JOINT = of('render', 0xeae8e1), STONES = [0x6a584a, 0x75655a, 0x5b4d43, 0x80705f, 0x675b53, 0x74544a, 0x564a43, 0x83766a, 0x6e6053, 0xcdc9c0, 0x625750, 0x5f5349, 0xb9b2a6, 0x7a6c5e].map(lin), POINT = of('concrete', 0x6b6259);
 const BROWN = [0x5d4c42, 0x6a574a, 0x54463d, 0x73604f, 0x66503f].map(lin);

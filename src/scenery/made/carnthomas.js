@@ -10,7 +10,10 @@ import { Frame, lin } from '../parts.js';
 import { stoneWall } from '../seawall.js';
 import { granite } from '../recipes.js';
 import OWN from './own.gen.js';
-import { DARK, UPVC, barge, gloss, light, of, sills, slope } from './mincarlo.js';
+import { DARK, UPVC } from './mincarlo.js';
+import { bargeBoard as barge, flatSlope as slope } from '../kit/roofs.js';
+import { casement as light, sillsAt as sills } from '../kit/windows.js';
+import { gloss, of } from '../kit/basics.js';
 
 const start = (Maker, mesh, level, f) => { const m = new Maker(mesh, level); return { m, some: m.level > 0.5, fine: m.level > 1, near: m.level > 2, box: (a, c, p, q, y, z, look, more) => m.box(f, a, c, p, q, y, z, look, { under: true, ...more }) }; };
 const YELLOW = of('render', 0xf0eab2), SOFFIT = of('render', 0xe9e7dc), CEMENT = of('concrete', 0xb1aa9c), LEAD = of('concrete', 0x8b8c8b), CLAY = of('pantile', 0x9c4a35);

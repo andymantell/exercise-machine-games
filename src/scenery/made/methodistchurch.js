@@ -2,24 +2,22 @@
 // Read from P1569 (the west front), P1373 (south side and east gable), P304 (the south side in a row) and P1145; five cameras solved together with the laser survey, within 1.5 pixels.
 // In a frame of its own: u along the south wall from the west corner, o out from it to the south, heights over mean sea.
 // Judged: the hall's north and east walls and their windows, the lower half of the north windows, the east windows' feet, the colours of the cards in the cases. The slab's upper line is worn away in P1569 and is left so.
-import { PAINTS, ashlar, block, chance, coping, gutter, pipe, ridge, timber } from '../kit.js';
+import { ashlar, block, chance, coping, gutter, pipe, ridge, timber } from '../kit.js';
 import { head, pointedHoles, pointedStones, pointedWindow, roundHoles, roundVent } from '../kit-gothic.js';
 import { Frame, lin } from '../parts.js';
-import { LAYER } from '../textures.js';
 import { plant } from '../garden.js';
 import { blunt, hewn } from '../hewn.js';
 import { granite, lichen, slated } from '../recipes.js';
-import { lettering } from './lettering.js';
 import own from './own.gen.js';
+import { gloss, of, tint } from '../kit/basics.js';
+import { lettering } from '../kit/lettering.js';
 
-const of = (layer, hex) => ({ layer: LAYER[layer], color: lin(hex) }), gloss = (hex, like = 'white') => ({ ...PAINTS[like], color: lin(hex) });
 const L = 16.52, W = 11.26, MID = -W / 2, FOOT = 4.8, FALL = 0.849, TOP = 16.5, EAVE = TOP + FALL * MID, OVER = 0.3, END = 0.34, SHELF = 12.2; // EAVE: the slates' line over the long walls; SHELF: the top of the stone each coping starts from
 const roof = (o) => TOP - FALL * Math.abs(o - MID);
 const WARM = { high: [0.19, 0.31], long: [0.24, 0.64], rag: 0.02, joint: 0.006, split: 0.24, vary: 0.2, swell: 0.014, look: of('coursed', 0x726857), mortar: of('concrete', 0x6c6450), tones: [0x6d6351, 0x746955, 0x655d4d, 0x796e5a, 0x635a4c, 0x706756, 0x7d725b, 0x696154, 0x74664d].map(lin) };
 const DULL = { ...WARM, rough: 0, look: of('coursed', 0x655b4e), mortar: of('concrete', 0x63594c), tones: [0x60574b, 0x675d4e, 0x585046, 0x6e6353, 0x544f45, 0x645a4d].map(lin) };
 const BIG = [0x7b6f5b, 0x716755, 0x837761, 0x6a6152, 0x887b62, 0x746854].map((c) => of('concrete', c)), CAP = of('concrete', 0x7c7866), WHITE = gloss(0xf0f0ea), IRON = gloss(0x1a1b1d, 'black'), MAROON = gloss(0x2e1213, 'red'), DARK = of('render', 0x12110f), PALE = of('concrete', 0xc9c0ab), SLAB = of('concrete', 0xa09786), TERRA = of('concrete', 0x9a5c42), BLUE = gloss(0x1c3fb0, 'blue');
 const SLATES = { slate: [0x54524e, 0x5d5a55, 0x4c4a47, 0x64605a], growth: [0x77704f, 0x7f7656, 0x6b6547, 0x877c58], wide: 0.3, gauge: 0.2 };
-const tint = (look, n, by = 0.2) => ({ ...look, color: look.color.map((v) => Math.min(255, v * (1 - by / 2 + by * chance(n)))) });
 
 const tall = (c, y0 = 6.95) => ({ c, w: 0.45, y0, spring: 10.45, rise: 1.0 });
 const FRONT = { big: { c: -5.65, w: 0.75, y0: 9.7, spring: 11.05, rise: 1.3 }, door: { c: -5.7, w: 0.75, y0: 5.9, spring: 7.72, rise: 1.2 }, sides: [tall(-8.45), tall(-2.87)], vent: { c: -5.65, y: 14.75, r: 0.52 } };

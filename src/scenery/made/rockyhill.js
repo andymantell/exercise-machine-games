@@ -6,8 +6,8 @@ import { clippedHedge } from '../garden.js';
 import { field } from '../flowerfield.js';
 import { block, gutter, pipe } from '../kit.js';
 import { Frame, lin } from '../parts.js';
-import { gloss, of } from './parade.js';
-import { boarded } from './slipcottages.js';
+import { gloss, of } from '../kit/basics.js';
+import { tonedBoards as boarded } from '../kit/walls.js';
 
 const W = 7.84, L0 = 0.36, R0 = 7.5, O = -0.83, DROP = 0.72, MID = W / 2, FALL = DROP / MID, T = 0.1; // the roof is T thick over its boards
 const RED = 0x6e372b, WHITE = gloss(0xe6e9e6), PANEL = gloss(0xc9d0cc), EDGE = gloss(0xb6bab2), LOW = gloss(0xd0d4ce), FELT = of('concrete', 0x7f8482), SOFFIT = gloss(0xcfcab8), SLAB = of('concrete', 0x9a948a), BRASS = gloss(0x9c9d98, 'grey'), DARK = gloss(0x3c3f3e, 'grey'), TEAL = of('render', 0x2f9c88), POLE = gloss(0x9aa3a0, 'grey');

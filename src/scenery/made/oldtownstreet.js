@@ -8,9 +8,13 @@ import { clippedHedge } from '../garden.js';
 import { lin } from '../looks.js';
 import { Frame } from '../parts.js';
 import { granite, lichen, slated } from '../recipes.js';
-import { OLD, gloss, grow, lineWall, of } from './garrisongate.js';
-import { lettering } from './lettering.js';
-import { halfHip, pot, side } from './parade.js';
+import { OLD_RUBBLE as OLD } from '../kit/walls.js';
+import { chimneyPot as pot } from '../kit/chimneys.js';
+import { gloss, of } from '../kit/basics.js';
+import { grow } from '../kit/planting.js';
+import { halfHip, hippedSlope as side } from '../kit/roofs.js';
+import { lettering } from '../kit/lettering.js';
+import { lineWall } from '../kit/yardwalls.js';
 
 export const R = new Frame(1379.5, -220.93, 0.9177, -0.3973), O = new Frame(1394.76, -227.31, 0.8697, -0.4935), B = new Frame(1405.01, -225.97, 0.5497, 0.8353), C = new Frame(1405.04, -219.75, -0.8347, 0.5508), H = new Frame(1393.59, -213.15, -0.8853, 0.465);
 const LAND = new Frame(0, 0, 1, 0), FOOT = 3.3; // in LAND u is the map's x and o its z

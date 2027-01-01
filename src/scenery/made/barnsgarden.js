@@ -3,10 +3,11 @@
 import { PAINTS } from '../kit.js';
 import { Frame } from '../parts.js';
 import { plant } from '../garden.js';
-import { of, parasol } from './seagarden.js';
-import { board, flags, hedge, set } from './redroofs.js';
-import { drystone, plants, steamer } from './abbeyfarmgarden.js';
-import { barbecue, pickets } from './abbeyrowgarden.js';
+import { barbecue, steamer, teakTable as board, tiedParasol as parasol } from '../kit/furniture.js';
+import { dryWall as drystone, pickets } from '../kit/yardwalls.js';
+import { flags } from '../kit/ground.js';
+import { growBig as plants, hedgeAlong as hedge, set } from '../kit/planting.js';
+import { of } from '../kit/basics.js';
 
 const G = new Frame(-1048.69, -4825.97, 0.8976, 0.4408), T = new Frame(-1033.24, -4826.2, 0.4557, -0.8901), H = new Frame(-1012.35, -4839.16, 0.4552, -0.8904), PI = Math.PI;
 const RED = [0x51231a, 0x49201a, 0x58271c, 0x431c15], PALES = [0x8f887e, 0x827b72, 0x9a9389, 0x878077], BARK = of('rubble', 0x8f8474), CHEST = of('render', 0x8a979b), LID = of('render', 0xa9b4b6), WICKER = [0x6a5d52, 0x5f5349, 0x75675b], CONCRETE = of('concrete', 0xa19a8f), WALL = of('render', 0x8f8980), BROWN = of('boards', 0x7a4630), HEDGE = [0x54702f, 0x445f27, 0x6a863c, 0x38501f], DARK = of('render', 0x2b2c2e);

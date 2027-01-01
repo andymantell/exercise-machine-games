@@ -4,12 +4,12 @@
 // Not in the photograph, so judged: everything behind (shape from the laser survey), the rooms, the shed's far sides, how the palms go on at their backs.
 // u runs along the front from its left corner as seen from the field, o out to the field; heights are above mean sea level.
 import { plant } from '../garden.js';
-import { PAINTS, block, ridge, slateEdge } from '../kit.js';
+import { block, ridge, slateEdge } from '../kit.js';
 import { Frame, lin } from '../parts.js';
 import { LAYER } from '../textures.js';
+import { gloss, of } from '../kit/basics.js';
 
 const F = new Frame(2233.8, -2216.8, -21.2, 13.1), O = -0.73, A = 0.5, J = 13.27, C = 21.28, B = 24.6, BACK = -9.69, WBACK = -9.4, FLAT = 29.29, EAVE = 29.5, TOP = 32.27, MID = 17.41, G = 26.8, FOOT = 25.2;
-const of = (layer, hex) => ({ layer: LAYER[layer], color: lin(hex) }), gloss = (hex, as = 'white', rough) => ({ ...PAINTS[as], color: lin(hex), ...(rough && { door: rough }) });
 const WALL = of('render', 0xeff0ec), UPVC = gloss(0xf6f7f7), SLATES = of('slate', 0x4b4541), HIPS = of('concrete', 0x4c4642), SHEETS = of('sheet', 0xa39e95), DARK = gloss(0x2b2829, 'black', 160), FELT = of('concrete', 0xe9e9e6), SEAM = of('concrete', 0x8f918f), SILL = of('render', 0xdcddd8), BLACK = gloss(0x1b1c1f, 'black', 130), PIPE = gloss(0xc9cac6);
 const pane = (u0, u1, y0, y1, split, more) => ({ u0, u1, y0: G + y0, y1: G + y1, style: { split, ...(more?.vent && { vent: more.vent }) }, make: 'casement', paint: UPVC, frame: 0.065, deep: 0.13, sill: false, ajar: false, ...more });
 const FRONT = [pane(1.53, 2.06, 0.8, 1.83, []), { u0: 2.72, u1: 3.56, y0: G + 0.02, y1: G + 2.0, style: 'door', leaf: 'glazed', paint: UPVC, deep: 0.2, sill: false }, pane(4.88, 5.95, 0.84, 1.97, [0.5]), pane(8.04, 9.13, 0.8, 1.94, [0.5]), pane(11.22, 12.31, 0.8, 1.96, [0.5])];

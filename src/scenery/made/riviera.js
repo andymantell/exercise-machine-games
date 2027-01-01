@@ -7,7 +7,12 @@ import { plant } from '../garden.js';
 import { ashlar, block, brickStack, chance, cobble, gutter, hippedDormer, pipe, ridge, timber } from '../kit.js';
 import { Frame, lin } from '../parts.js';
 import { lichen } from '../recipes.js';
-import { BLACK, CEMENT, FOOT, PAVE, SILL, WHITE, aerial, behind, gloss, of, pot, sash, shaft, side, sills } from './parade.js';
+import { BLACK, CEMENT, FOOT, PAVE, SILL, WHITE, behind } from './parade.js';
+import { aerial } from '../kit/fittings.js';
+import { boxSash as sash, sills } from '../kit/windows.js';
+import { built as made, gloss, of } from '../kit/basics.js';
+import { chimneyPot as pot, shaft } from '../kit/chimneys.js';
+import { hippedSlope as side } from '../kit/roofs.js';
 
 const F = new Frame(395.19, -545.62, 0.2161, 0.9764), B = F.back(0, 0), N = -1.01, JOIN = 10.59, S = 19.45, WALL = 9.16, FALL = 0.655, RIDGE = 10.83, MID = -2.38, REAR = -6.2, BACKFALL = 0.7, LOW = RIDGE + (REAR - MID) * BACKFALL, YARD = 4.15, STREET = 3.85;
 const slope = (o) => 9.27 - FALL * o, roofed = (o) => (o < MID ? 99 : slope(o));
@@ -113,5 +118,4 @@ function awning(m, a, b, o) {
   if (near) { m.mesh.bar(F.at(a, O - 0.02, y1), F.at(b, O - 0.02, y1), 0.022, WHITE, 6); for (const u of [a + 0.3, b - 0.3]) { m.mesh.bar(F.at(u, o, 6.35), F.at(u + 0.35, (o + O) / 2, 6.28), 0.016, WHITE, 5); m.mesh.bar(F.at(u + 0.35, (o + O) / 2, 6.28), F.at(u, O - 0.03, 6.19), 0.016, WHITE, 5); } }
 }
 
-const made = (build) => (mesh, level, b, Maker) => build(new Maker(mesh, level));
 export const RIVIERA_HOUSE = { 992434246: made(riviera), 992434247: made(shop) };

@@ -2,6 +2,22 @@
 
 What there is and what it is for. Every setting with what it is when left out: [settings.md](settings.md). Walls of granite, pointing, lichened tiles and old wood that have been tried: [recipes.md](recipes.md). Who has used what: [houses.md](houses.md).
 
+**Parts are in families, one file each, in `src/scenery/kit/`.** Every part with its settings and a line on what it is: the head of [settings.md](settings.md), which is made from the files themselves.
+
+| Family | What is in it |
+|---|---|
+| `basics.js` | `of`, `gloss`, `paint` (colours), frames and openings turned for a side or back wall, `edged` boxes, `built` |
+| `windows.js` | presets for what a wall leaves open, sills, lintels, a bow window, sashes in painted boards |
+| `roofs.js` | slopes of slates or tiles, half hips, ridges, bargeboards, gable copings |
+| `chimneys.js` | shafts, stacks, pots, cowls |
+| `walls.js` | stone, boards of every sort, hung slates, piers, side and back walls, back blocks, wings |
+| `yardwalls.js` | garden walls, dry walls, boulders, pickets |
+| `metal.js`, `ground.js`, `fittings.js` | railings and steps; flags and brick; aerials, lamps, name slates, meters |
+| `furniture.js`, `planting.js` | chairs, tables, parasols, barbecues; the plants of a place |
+| `lettering.js` | the words on signs |
+
+Below are the parts of `kit.js`, which windows, doors, chimneys and gutters go through by themselves at level 3, and a few more.
+
 | Part | Choices |
 |---|---|
 | `window` | any size. `style`: `one`, `tall`, `pair`, `cross`, a number of lights, or `{ split, vent, grid, head }` (`head: [across, up]`: small panes in the light that opens at the top); `make`: `sash` or `casement` (by its shape if not said); `bars: [across, up]`; `paint` (`PAINTS`); `net: true` in the style hangs lace behind the lower sashes, `net: 'full'` behind both, `curtains: false` leaves the glass dark and bare; one in six has a light standing ajar (`ajar: false` stops it, a number says which light stands open) |

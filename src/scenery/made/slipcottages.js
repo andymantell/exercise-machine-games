@@ -3,14 +3,17 @@
 // Read from P1228, P1209 and P1344 (from the water, square to the fronts), P1210 and P1331 (from the air, the backs), P1563 (from the air, the fronts and outer sides). The cameras and all
 // six houses were solved together, mostly within 2 pixels; then each photo was laid flat on each wall and read in metres.
 // Judged: the rooms, how deep the balcony is (1.3 m, from two photos that see it at different slants), the south pair's outer walls but for the box, all of a wall that its neighbour hides.
-import { PAINTS, block, chance, pipe, timber } from '../kit.js';
+import { block, pipe, timber } from '../kit.js';
 import { plant } from '../garden.js';
 import { Frame, LOOK, lin } from '../parts.js';
 import { LAYER } from '../textures.js';
 import { F } from './flyingboat.js';
 import { terraceOfBrick, yardNorth } from './slipground.js';
+import { gloss, of } from '../kit/basics.js';
+import { tonedBoards as boarded } from '../kit/walls.js';
+// Moved to the kit on 2027-01-01; still to be had here for work begun before that. Take them from the kit.
+export { tonedBoards as boarded } from '../kit/walls.js';
 
-const of = (layer, hex) => ({ layer: LAYER[layer], color: lin(hex) }), gloss = (hex) => ({ ...PAINTS.white, color: lin(hex) });
 const BLUE = gloss(0x9fc6d6), WHITE = gloss(0xf1f0ea), BLACK = gloss(0x232427), LEAD = of('render', 0x8f969c), STEEL = gloss(0x8d8f90), TERRACOTTA = of('render', 0xb05f3c), GAP = of('concrete', 0x2b2420);
 const SLATE = lin(0x5b5f63), PATCH = lin(0x6f6a4c), spot = (x, z) => Math.max(0, Math.sin(x * 1.7 + z * 0.9) * Math.sin(z * 2.1 - x * 0.5) - 0.35) * 0.5;
 const SLATES = { layer: LAYER.slate, color: SLATE, stain: ([x, , z]) => SLATE.map((v, i) => v + (PATCH[i] - v) * spot(x, z)) };
@@ -19,18 +22,6 @@ const SILVER = 0xa8998a, WEATHERED = 0x68594d; // larch gone silver to the sea, 
 const sideways = (q, r) => (q > 0 ? r : [-r[1], -r[0]]); // a stretch read on one house of a pair, on the other
 const pane = ([u0, u1], y0, y1, more) => ({ u0, u1, y0, y1, style: 'one', make: 'casement', paint: BLUE, frame: 0.07, deep: 0.05, sill: false, ajar: false, ...more });
 
-// A wall of upright boards, no two of one tone, with a dark joint between each and the next. top: u => its height there.
-export function boarded(m, f, { u0, u1, o = 0, y0, top, holes = [], hex, seed = 1, wide = 0.145 }) {
-  const line = Array.isArray(top) ? top : [[u0, top], [u1, top]], look = m.level > 2 ? GAP : { layer: LAYER.boards, color: lin(hex) }; m.wall(f, { u0, u1, o: o - (m.level > 2 ? 0.02 : 0), y0, top: line, look, holes: holes.map((h) => ({ ...h, deep: (h.deep ?? 0.05) - (m.level > 2 ? 0.02 : 0) })) }); if (m.level < 3) return;
-  const roof = (u) => { for (let i = 1; i < line.length; i++) if (u <= line[i][0] + 1e-6) { const [a, p] = line[i - 1], [b, q] = line[i]; return p + ((q - p) * (u - a)) / (b - a || 1); } return line.at(-1)[1]; }, base = lin(hex), n = Math.max(1, Math.round((u1 - u0) / wide)), w = (u1 - u0) / n;
-  for (let i = 0; i < n; i++) {
-    const a = u0 + i * w + 0.004, b = a + w - 0.008, t = 0.72 + 0.5 * chance(seed * 3.1 + i * 1.7), warm = 0.96 + 0.1 * chance(seed + i * 5.3), grain = timber(f, hex, 'y', chance(i * 2.3 + seed) * 9), out = o + 0.004 * chance(i * 7.7 + seed), foot = y0;
-    const look = { ...grain, color: ([x, y, z]) => { const wet = Math.min(1, Math.max(0, (y - foot - 0.35) / 1.4)), run = 0.93 + 0.12 * Math.sin(y * 1.3 + i * 2.1) * Math.sin(y * 0.6 + i); return base.map((c, k) => c * t * run * (0.74 + 0.26 * wet) * (k === 0 ? warm : k === 2 ? 2 - warm : 1)); } };
-    const cuts = [a, b, ...line.map((p) => p[0]), ...holes.flatMap((h) => [h.u0, h.u1])].filter((u) => u >= a && u <= b).sort((p, q) => p - q);
-    for (let j = 1; j < cuts.length; j++) { const c = cuts[j - 1], d = cuts[j], mid = (c + d) / 2; if (d - c < 0.004) continue; let y = y0; const piece = (lo, l, r) => { const mid2 = lo + 2.2; let s = lo; while (s < Math.min(l, r) - 2.6) { m.flat(f, [[c, out, s], [d, out, s], [d, out, s + 2.2], [c, out, s + 2.2]], [0, 1, 0], look); s += 2.2; } m.flat(f, [[c, out, s], [d, out, s], [d, out, r], [c, out, l]], [0, 1, 0], look); };
-      for (const h of holes.filter((g) => g.u0 < mid && g.u1 > mid).sort((p, q) => p.y0 - q.y0)) { if (h.y0 > y + 0.01) piece(y, h.y0, h.y0); y = h.y1; } piece(y, roof(c + 1e-6), roof(d - 1e-6)); }
-  }
-}
 
 // The six: the front end of the ridge in F, [u, o], the turn of the front from F's, how long the roof is, and `q`, the side its partner stands on (+1 the south).
 const MAKE = { R: 12.82, E: 9.93, H: 3.2, W: 2.97 }, SLOPE = (MAKE.R - MAKE.E) / MAKE.H;

@@ -8,10 +8,13 @@ import { Frame, lin } from '../parts.js';
 import { plant } from '../garden.js';
 import { granite, lichen, slated } from '../recipes.js';
 import { LAYER } from '../textures.js';
-import { lineWall } from './garrisongate.js';
-import { lettering } from './lettering.js';
 import own from './own.gen.js';
-import { BLACK, FELT, WHITE, aerial, behind, gloss, of, pot } from './parade.js';
+import { BLACK, FELT, WHITE, behind } from './parade.js';
+import { aerial } from '../kit/fittings.js';
+import { built as make, gloss, of } from '../kit/basics.js';
+import { chimneyPot as pot } from '../kit/chimneys.js';
+import { lettering } from '../kit/lettering.js';
+import { lineWall } from '../kit/yardwalls.js';
 
 const P = [[175.15, -621.93], [174.79, -628.48], [174.78, -632.35], [173.54, -643.72]], span = (a, b) => new Frame(a[0], a[1], b[0] - a[0], b[1] - a[1]);
 const M = span(P[0], P[3]), S = span(P[0], P[1]), C = span(P[1], P[2]), W = span(P[2], P[3]), long = (a, b) => Math.hypot(b[0] - a[0], b[1] - a[1]), LS = long(P[0], P[1]), LC = long(P[1], P[2]), LW = long(P[2], P[3]);
@@ -202,5 +205,4 @@ function creamHouse(m) {
   grow(m, 'creamhouse', (x, z) => { const [u, o] = place(x, z); return u < 13.4 ? 4.15 : o < bend(u) + 0.5 ? 4.45 : 4.1; });
 }
 
-const make = (build) => (mesh, level, b, Maker) => build(new Maker(mesh, level));
 export const THE_BANK = { 992434139: make(crowsNest), 992434150: make(cabin), 992434149: make(creamHouse) };
