@@ -707,3 +707,9 @@ export function laidBox(m, f, { u0, u1, o0, o1, y0, top, walls, edge = gloss(0x2
   for (const [u, way, w] of [[u0, -1, walls.left], [u1, 1, walls.right]]) if (w) { const { g, s } = outward(f, u, way), [a, b] = [s * o0, s * o1].sort((p, q) => p - q); laidWall(m, g, { u0: a, u1: b, y0, top: level(a, b) }, w, s, seed + 7 * way); }
   m.box(f, u0 - e, u1 + e, o0 - e, o1 + e, top - high * 0.4, top + high * 0.6, edge, { under: true, back: true }); m.flat(f, [[u0 - 0.03, o0 - 0.03, top + high * 0.6 + 0.006], [u1 + 0.03, o0 - 0.03, top + high * 0.6 + 0.006], [u1 + 0.03, o1 + 0.03, top + high * 0.6 + 0.006], [u0 - 0.03, o1 + 0.03, top + high * 0.6 + 0.006]], [0, 0, 1], lid);
 }
+
+const PROUD = { tones: [0x8b8478, 0x978e80, 0x7d776c, 0x9c9180, 0x857d73].map(lin), lichen: { color: lin(0xaaa797), much: 0.3 } };
+// Boulders left standing out of a built wall, as the masons of Pentle House had them (P1276): each of list [u, y, long, high, how far it stands out], on a wall at o; half of each is in the wall. tones, lichen: as for `boulder`.
+export function proudBoulders(m, f, list, { o = 0, tones = PROUD.tones, lichen = PROUD.lichen, seed = 1 } = {}) {
+  if (m.level < 2) return; list.forEach(([u, y, l, h, out], i) => boulder(m, f, u, o, y, [l, out * 1.3, h], 0, seed + i * 3.7, { tones, lichen, rough: 0.11, square: 0.6, cut: 6, sides: [18, 10] }));
+}

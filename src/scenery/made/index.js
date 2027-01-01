@@ -39,6 +39,8 @@ import { GREENSIDE_HOUSE } from './greenside.js';
 import { BEACH_COTTAGE } from './beachcottage.js';
 import { BAY_VIEW } from './bayview.js';
 import { ISLAND_OFFICE } from './islandoffice.js';
+import { PENTLE_HOUSE } from './pentlehouse.js';
+import { BLOCKHOUSE_COTTAGES } from './blockhousecottages.js';
 import { ABBEY_FARM } from './abbeyfarm.js';
 import { ABBEY_ROW } from './abbeyrow.js';
 import { CARNWETHERS } from './carnwethers.js';
@@ -549,4 +551,6 @@ export const MADE = {
   ...THE_WHITE_HOUSE,
   ...GREY_ABOVE,
   ...ISLAND_OFFICE,
+  ...PENTLE_HOUSE,
+  ...BLOCKHOUSE_COTTAGES,
 };

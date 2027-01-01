@@ -6,7 +6,7 @@ import { Frame, lin } from '../parts.js';
 import { LAYER } from '../textures.js';
 import { inside, of, xz } from './basics.js';
 import { noise } from '../hewn.js';
-import { oval, frond } from '../thicket.js';
+import { oval, frond, sward } from '../thicket.js';
 
 // The plants of a place by its name in tools/scenery/own/: all of them close to, and from further off only those a metre or more across.
 export const grow = (m, name) => { const rows = own.gardens[name] ?? []; if (m.level > 0) plant(m.mesh, m.level > 1 ? rows : rows.filter((r) => r[4] >= (m.level < 1 ? 0.97 : 0.9) || r[0] === 'olearhead'), m.level); };
@@ -35,14 +35,15 @@ export const hedgeAlong = (m, f, line, y, how) => clippedHedge(m.mesh, line.map(
 const LEAFY = [0x5c7029, 0x6d802f, 0x4a5f25, 0x7a8638, 0x3f5422];
 const BENEATH = [0x4a5c23, 0x586b2a, 0x3c4e1e];
 const STRAW = [0x8f8850, 0x7f8046];
-// A mown lawn lying level at y from o0 to o1, where the game's own ground falls short of it: nearly flat, with short blades close to (P1258, P1321).
-export function mownLawn(m, f, [u0, u1], o0, o1, y, { seed = 1, leaves = [0x56662c, 0x616f32, 0x4b5b27, 0x6c7838], under = [0x4c5d28, 0x57672e, 0x435320] } = {}) {
-  m.box(f, u0 + 0.02, u1 - 0.02, o0 + 0.02, o1 - 0.02, y - 0.6, y - 0.03, of('render', under[0]), { back: true });
-  if (m.level > 1) mat(m, f, [u0, u1], () => o0, () => o1, (u, o) => y - 0.03 + 0.012 * Math.sin(u * 2.3 + o * 1.7 + seed), { rough: 0.1, thick: 70, tall: 0.5, long: 0.09, leaf: 0.35, leaves, under, blades: leaves });
+// A mown lawn lying level at y from o0 to o1 (numbers, or functions of u where its edges bend), where the game's own ground falls short of it: nearly flat, with short blades close to (P1258, P1321).
+export function mownLawn(m, f, [u0, u1], o0, o1, y, { seed = 1, leaves = [0x56662c, 0x616f32, 0x4b5b27, 0x6c7838], under = [0x4c5d28, 0x57672e, 0x435320], grass = 0 } = {}) { // grass: blades standing to a square metre, for a lawn with a photograph's camera on it
+  const A = typeof o0 === 'function' ? o0 : () => o0, B = typeof o1 === 'function' ? o1 : () => o1, n = A() === o0 && B() === o1 ? 1 : Math.ceil((u1 - u0) / (m.level > 1 ? 0.6 : 2.5)); for (let i = 0; i < n; i++) { const p = u0 + 0.02 + ((u1 - u0 - 0.04) * i) / n, q = u0 + 0.02 + ((u1 - u0 - 0.04) * (i + 1)) / n, lo = Math.max(A(p), A(q)), hi = Math.min(B(p), B(q)); if (hi - lo > 0.1) m.box(f, p, q, lo + 0.02, hi - 0.02, y - 0.6, y - 0.03, of('render', under[0]), { back: true }); }
+  if (m.level > 1) mat(m, f, [u0, u1], A, B, (u, o) => y - 0.03 + 0.012 * Math.sin(u * 2.3 + o * 1.7 + seed), { rough: 0.1, thick: grass ? 0 : 70, tall: 0.5, long: 0.09, leaf: 0.35, leaves, under, blades: leaves, ...(grass && { layer: LAYER.render }) });
+  if (grass) { const k = Array.from({ length: 13 }, (_, i) => u0 + 0.05 + ((u1 - u0 - 0.1) * i) / 12); sward(m, f, { ring: [...k.map((u) => [u, A(u) + 0.05]), ...k.reverse().map((u) => [u, B(u) - 0.05])], floor: () => y + 0.07, many: grass, high: [0.03, 0.085], wide: 0.008, thin: 0.05, fine: true, looks: leaves.map((h) => of('render', h)), seed }); }
 }
 
 // A mat of low growth in frame f from u0 to u1, between o = from(u) and to(u): one lumpy sheet over the `land` (u, o => height), with leaves standing out of it close to: lawn, green bank or dry grass. rough: how deep its lumps are; thick: leaves a square metre; tall: how many of them are long blades, and `long` how long those are; lip: what it rises by at its far edge.
-export function mat(m, f, [u0, u1], from, to, land, { lip = () => 0, rough = 1, thick = 26, tall = 0.07, long = 0.42, leaves = LEAFY, under = BENEATH, blades = STRAW, step = m.level > 2 ? 0.5 : m.level > 1 ? 1.2 : 4, leaf = 1 } = {}) {
+export function mat(m, f, [u0, u1], from, to, land, { lip = () => 0, rough = 1, thick = 26, tall = 0.07, long = 0.42, leaves = LEAFY, under = BENEATH, blades = STRAW, step = m.level > 2 ? 0.5 : m.level > 1 ? 1.2 : 4, leaf = 1, layer = LAYER.limewash } = {}) {
   const GREENS = leaves.map((h) => of('render', h)), BASE = under.map(lin), grass = blades.map((h) => of('render', h));
   const lump = (u, o) => rough * (0.24 + 0.13 * Math.sin(u * 1.7 + o * 0.9) * Math.sin(o * 1.9 - u * 0.6) + 0.1 * Math.sin(u * 3.9 - o * 2.7) + 0.09 * chance(Math.round(u * 4) * 3.1 + Math.round(o * 4) * 7.7));
   const color = ([x, , z]) => { const t = 0.5 + 0.5 * Math.sin(x * 0.9 + z * 0.37) * Math.sin(z * 1.1 - x * 0.5), [a, b] = t > 0.5 ? [BASE[0], BASE[1]] : [BASE[2], BASE[0]], k = (t * 2) % 1; return a.map((v, i) => v + (b[i] - v) * k); };
@@ -50,7 +51,7 @@ export function mat(m, f, [u0, u1], from, to, land, { lip = () => 0, rough = 1, 
   // one sheet with its normals from its neighbours, so that it is lit as something soft
   const M = m.mesh, first = M.vertices, e = 0.3; for (let i = 0; i <= n; i++) for (let j = 0; j <= k; j++) {
     const [u, o, y] = at(i, j), p = f.at(u, o, y), du = (land(u + e, o) + lump(u + e, o) - land(u - e, o) - lump(u - e, o)) / (2 * e), dv = (land(u, o + e) + lump(u, o + e) - land(u, o - e) - lump(u, o - e)) / (2 * e), l = Math.hypot(du, dv, 1), c = color(p), q = 0.72 + Math.min(0.5, Math.max(0, lump(u, o)));
-    M.position.push(...p); M.normal.push((-du * f.t[0] - dv * f.n[0]) / l, 1 / l, (-du * f.t[1] - dv * f.n[1]) / l); M.color.push(...c.map((v) => v * q)); M.uv.push(u, o); M.face.push(0, 0); M.kind.push(LAYER.limewash, 0, 0, 0);
+    M.position.push(...p); M.normal.push((-du * f.t[0] - dv * f.n[0]) / l, 1 / l, (-du * f.t[1] - dv * f.n[1]) / l); M.color.push(...c.map((v) => v * q)); M.uv.push(u, o); M.face.push(0, 0); M.kind.push(layer, 0, 0, 0);
     if (i && j) { const d = first + i * (k + 1) + j; M.index.push(d, d - 1, d - k - 2, d, d - k - 2, d - k - 1); }
   }
   if (m.level < 3) return;
@@ -538,4 +539,32 @@ export function gorseBush(m, f, [u, o, y], r, high, { shoots = 150, flowers = 0,
     for (let j = 0; j < rows; j++) { const t = (j + 0.3) / rows, p = tip.map((v, c) => v - D[c] * long * (1 - t)), s = (near ? 0.075 : 0.13) * (1.15 - 0.65 * t), b = j * 2.4 + q(5) * 6; for (const g of near ? [0, 2.09, 4.19] : [0, 3.14]) { const e = [Math.cos(b + g), Math.sin(b + g)], w = near ? 0.011 : 0.03, look = q(60 + j * 3 + g) * 100 < flowers && t > 0.5 ? yellow : looks[Math.floor(q(7 + j) * looks.length)], c = k0 * (0.45 + 0.75 * t);
       m.mesh.blade([W([p[0] - e[1] * w, p[1] + e[0] * w, p[2]]), W([p[0] + e[1] * w, p[1] - e[0] * w, p[2]]), W([p[0] + e[0] * s, p[1] + e[1] * s, p[2] + s * 1.1])], [f.t[0] * e[0] * 0.6 + f.n[0] * e[1] * 0.6, 0.8, f.t[1] * e[0] * 0.6 + f.n[1] * e[1] * 0.6], look, [c * 0.7, c * 0.7, c * 1.2]); } }
   }
+}
+
+const THRIFT_HEADS = [0xcf9fa4, 0xdcb9b4, 0xb98b86, 0xd9c6b8, 0xc27f95], THRIFT_LEAF = [0x5d6a42, 0x6d7a4c, 0x505c3a];
+// Thrift going over (Blockhouse Cottages, P1223): a low green cushion, and over it round heads of faded pink, each on a thin stalk. places: [u, o, y, how wide the cushion is]; close to only.
+export function thriftHeads(m, f, places, { high = 0.26, heads = THRIFT_HEADS, leaves = THRIFT_LEAF, seed = 1 } = {}) {
+  if (m.level < 3) return; const hue = (h, k) => ({ ...of('concrete', h), color: of('concrete', h).color.map((v) => v * (0.85 + 0.3 * chance(k))) }), stalk = of('concrete', 0x7b6a4e);
+  places.forEach(([u, o, y, w], i) => { const s = seed + i * 9.1, r = w / 2, [x, , z] = f.at(u, o, 0); m.mesh.lathe({ x, z, sides: 9, rings: [[r, y - 0.03], [r * 0.95, y + 0.04], [r * 0.6, y + 0.09], [0.01, y + 0.1]], ...hue(leaves[i % leaves.length], s) });
+    for (let j = 0, n = Math.round(9 + 14 * chance(s)); j < n; j++) { const a = j * 2.4 + s, d = r * 0.9 * Math.sqrt((j + 0.5) / n), t = d * 0.35, h = y + high * (0.6 + 0.5 * chance(s + j * 1.7)), A = f.at(u + Math.cos(a) * d * 0.5, o + Math.sin(a) * d * 0.5, y + 0.05), p = [u + Math.cos(a) * (d + t), o + Math.sin(a) * (d + t)], B = f.at(...p, h); m.mesh.bar(A, B, 0.003, stalk, 3); m.mesh.lathe({ x: B[0], z: B[2], sides: 5, rings: [[0.002, h - 0.012], [0.016, h], [0.011, h + 0.016], [0.002, h + 0.02]], ...hue(heads[Math.floor(chance(s + j * 3.3) * heads.length)], s + j) }); } });
+}
+
+const NORFOLK_LEAF = [0x3f6331, 0x4b7239, 0x35562a, 0x5b8243, 0x466b30].map((c) => of('render', c)), NORFOLK_BARK = of('concrete', 0x6f5f50);
+// A Norfolk Island pine (Pentle House, P1276, P1107): a straight trunk with its boughs in rings one over another, each bough a level feather of thick green ropes that stand up in a trough on either side of it, longest low down. at: [u, o] of its foot; high: to its tip; r: how far its lowest boughs reach; rings, boughs: how many; bare: how much of the trunk has none, 0 to 1.
+export function norfolkPine(m, f, { at: [u, o], foot, high = 10, r = 3, rings = 13, boughs = 6, bare = 0.12, seed = 1 }) {
+  const near = m.level > 2, fine = m.level > 1, q = (k) => chance(seed * 5.3 + k * 2.17), P = (a, d, y, side = 0) => f.at(u + Math.cos(a) * d - Math.sin(a) * side, o + Math.sin(a) * d + Math.cos(a) * side, y), look = (k, by = 1) => { const l = NORFOLK_LEAF[Math.floor(q(k) * NORFOLK_LEAF.length)]; return { ...l, color: l.color.map((v) => v * by) }; };
+  for (let i = 0; i < (near ? 6 : 1); i++) { const n = near ? 6 : 1, k = (i + 0.3) / n; m.mesh.bar(f.at(u, o, foot - 0.3 + ((high + 0.3) * i) / n), f.at(u, o, foot + (high * (i + 1)) / n), 0.022 * high * (1 - k) + 0.02, NORFOLK_BARK, near ? 9 : 4); }
+  const R = fine ? rings : m.level < 1 ? 5 : 7, B = m.level < 1 ? 5 : boughs; for (let i = 0; i < R; i++) { const s = i / R, y0 = foot + high * (bare + (1 - bare) * s ** 0.93), reach = r * (1 - s) ** 0.72 * (0.9 + 0.2 * q(i)) + 0.18, turn = i * 0.9 + q(i + 50);
+    for (let b = 0; b < B; b++) { const a = turn + ((b + 0.25 * q(i * 7 + b)) / B) * 6.28318, L = reach * (0.82 + 0.3 * q(i * 11 + b * 3)), lift = (d) => y0 + L * (0.02 + 0.26 * s) * (d / L) + L * (0.05 + 0.2 * q(i * 3 + b * 5)) * (d / L) ** 2 - L * 0.06 * Math.sin((d / L) * 3.14), W = (d) => Math.min(0.5, 0.16 + L * 0.13) * (1 - 0.55 * (d / L) ** 2), k0 = i * 31 + b * 7;
+      if (!near) { const n = fine ? 3 : 1; for (let j = 0; j < n; j++) { const c = (L * j) / n + 0.03, d = (L * (j + 1)) / n, w = fine ? 1 : 1.35; for (const t of [-1, 1]) m.flat(f, [P(a, c, lift(c)), P(a, d, lift(d)), P(a, d, lift(d) + W(d) * 0.5, t * W(d) * w), P(a, c, lift(c) + W(c) * 0.5, t * W(c) * w)].map((p) => { const [x, , z] = f.at(0, 0, 0), e = [p[0] - x, p[2] - z]; return [e[0] * f.t[0] + e[1] * f.t[1], e[0] * f.n[0] + e[1] * f.n[1], p[1]]; }), [0, 0, 1], { ...look(k0 + j, t > 0 ? 1.05 : 0.8), whole: true }); } continue; }
+      for (let j = 0; j < 4; j++) m.mesh.bar(P(a, (L * j) / 4, lift((L * j) / 4)), P(a, (L * (j + 1)) / 4, lift((L * (j + 1)) / 4)), 0.032 - 0.004 * j, j < 2 ? NORFOLK_BARK : look(k0, 0.8), 4);
+      for (let d = 0.12 + 0.1 * q(k0), j = 0; d < L; d += 0.085, j++) for (const t of [-1, 1]) { const w = W(d) * (0.85 + 0.3 * q(k0 + j * 1.3 + t)), h = lift(d); m.mesh.bar(P(a, d, h), P(a, d + w * 0.55, h + w * 0.75, t * w * 0.85), 0.021, look(k0 + j * 2.1 + t, 0.8 + 0.5 * q(j + t)), 3); } } }
+}
+
+const OLD_PALM = of('concrete', 0x746e5e);
+// An old cabbage palm whose trunk and limbs bend as they grew (Pentle House, P1276): limbs: [[u, o, y, r], ...] each, the trunk first, drawn as one smooth stem; heads: [u, o, y, size]; kind: the leaves, a head of garden.js; afar: their colour from further off.
+export function bentPalm(m, f, { limbs, heads, kind = 'saltcrown', bark = OLD_PALM, afar = 0x66763c, seed = 1 }) {
+  if (m.level < 0.5) { const a = limbs[0], b = heads[0]; m.mesh.bar(f.at(...a[0].slice(0, 3)), f.at(b[0], b[1], b[2]), Math.max(0.14, a[0][3]), bark, 3); }
+  else limbs.forEach((l, i) => { const P = l.map(([u, o, y, r]) => [...f.at(u, o, y), r]); if (m.level > 1) stem(m, P, bark, { sides: m.level > 2 ? 12 : 6, rough: 0.14, seed: seed + i }); else m.mesh.bar(P[0].slice(0, 3), P.at(-1).slice(0, 3), P[0][3], bark, 4); });
+  heads.forEach(([u, o, y, s], i) => { const [x, , z] = f.at(u, o, 0); if (m.level > 1) plant(m.mesh, [[kind, x, z, y, s, i * 2 + seed, 0]], m.level, true); else m.mesh.lathe({ x, z, sides: 5, rings: [[0.001, y - s * 0.38], [s * 0.42, y - s * 0.1], [s * 0.34, y + s * 0.3], [0.001, y + s * 0.47]], ...of('render', afar) }); });
 }

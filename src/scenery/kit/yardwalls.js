@@ -735,3 +735,25 @@ export function drapedNet(m, f, rows, { gap = 0.05, wide = 0.019, slack = 0.05, 
       for (let i = 0; i < steps; i++) { const a = line[i], b = line[i + 1], p = side[i], q = side[i + 1], s = along === M ? (i + 0.5) / 2 : c, t = along === M ? c : (i + 0.5) / 2, tone = 0.8 + 0.4 * noise(s * 1.3, t * 1.3, seed + 3); m.mesh.blade([W(a.map((v, j) => v - p[j])), W(a.map((v, j) => v + p[j])), W(b.map((v, j) => v + q[j])), W(b.map((v, j) => v - q[j]))], out(way(s, t)), threads, [tone, tone, tone, tone]); } } };
   lay(M, N, (i, j) => at(Math.min(M, i), Math.min(N, j))); lay(N, M, (i, j) => at(Math.min(M, j), Math.min(N, i)));
 }
+
+// A close fence of weathered boards whose top rises and falls with the ground (Blockhouse Cottages, P1223, P1224): line [u, o, foot, top] at each post, both faces boarded, no rail along the top.
+export function fallingFence(m, f, line, seed = 1, { look = FENCE, tones = GREYED, wide = 0.15 } = {}) {
+  for (let i = 1; i < line.length; i++) { const [p, q] = [line[i - 1], line[i]], A = f.at(p[0], p[1], 0), B = f.at(q[0], q[1], 0), g = new Frame(A[0], A[2], B[0] - A[0], B[2] - A[2]), h = new Frame(B[0], B[2], A[0] - B[0], A[2] - B[2]), L = Math.hypot(B[0] - A[0], B[2] - A[2]), y0 = Math.min(p[2], q[2]), T = 0.035;
+    for (const [k, a, b] of [[g, p[3], q[3]], [h, q[3], p[3]]]) boards(m, k, { u0: 0, u1: L, o: T, y0, top: [[0, a], [L, b]], tones, look: { ...look, whole: true }, wide, seed: seed + i * 1.7, uneven: 0.25 });
+    m.flat(g, [[0, -T - 0.01, p[3]], [L, -T - 0.01, q[3]], [L, T + 0.01, q[3]], [0, T + 0.01, p[3]]], [0, 0, 1], { ...look, whole: true }); for (const [u, s, y] of [[0, -1, p[3]], [L, 1, q[3]]]) m.flat(g, [[u, -T, y0], [u, T, y0], [u, T, y], [u, -T, y]], [s, 0, 0], look); }
+}
+
+const COBBLES = [0x7d756c, 0x8e8378, 0x6c655d, 0x93846f, 0x807160, 0x8f867c].map(lin), BEDDED_IN = of('rubble', 0x6f665b), BANK_GAP = of('concrete', 0x3f372e);
+// The face of a planted bank built dry of stones from the shore (Blockhouse Cottages, P1223): great boulders set along its foot, two or three rows of small cobbles over them, and a row of long ones stood on end along its top.
+// line: [u, o, foot, top] at each corner, its face to the left of the way it runs when side is 1, to the right when -1; crown: how high the stones of the top row stand; base: [shortest, longest] of the boulders, null for none; course: how high the small rows are.
+export function cobbledBank(m, f, line, { side = 1, seed = 1, tones = COBBLES, crown = 0.32, base = [0.55, 1.15], course = 0.2, deep = 0.3, far = BEDDED_IN } = {}) {
+  for (let i = 1; i < line.length; i++) {
+    const [p, q] = side > 0 ? [line[i - 1], line[i]] : [line[i], line[i - 1]], A = f.at(p[0], p[1], 0), B = f.at(q[0], q[1], 0), g = new Frame(A[0], A[2], B[0] - A[0], B[2] - A[2]), L = Math.hypot(B[0] - A[0], B[2] - A[2]), foot = (u) => p[2] + ((q[2] - p[2]) * u) / L, top = (u) => p[3] + ((q[3] - p[3]) * u) / L, near = m.level > 2, s0 = seed + i * 31;
+    m.wall(g, { u0: 0, u1: L, o: near ? -0.09 : 0, y0: Math.min(p[2], q[2]) - 0.5, top: [[0, top(0) - (near ? 0.12 : 0.02)], [L, top(L) - (near ? 0.12 : 0.02)]], look: near ? BANK_GAP : far }); if (!near) { m.flat(g, [[0, -deep, top(0) - 0.02], [L, -deep, top(L) - 0.02], [L, 0, top(L) - 0.02], [0, 0, top(0) - 0.02]], [0, 0, 1], far); continue; }
+    const stone = (c, y, l, h, w, s, sq) => boulder(m, g, c, -w * 0.28, y, [l, w, h], 0, s, { tones, square: sq, rough: 0.035, cut: 3, sides: [11, 7] });
+    const row = (y, h, [a, b], w, s, sq, skip = 0) => { for (let u = 0, j = 0; u < L - 0.04; j++) { let l = a + (b - a) * chance(s + j * 2.7); if (L - u - l < a * 0.6) l = L - u; const c = u + l / 2, k = s + j * 1.9; if (chance(k * 1.3) >= skip) { const H = (typeof h === 'function' ? h(c) : h) * (0.9 + 0.2 * chance(k)); stone(c, y(c) + H / 2, l * 1.06, H * 1.06, w, k, sq); } u += l; } };
+    const tall = base ? 0.3 : 0; if (base) { for (let u = 0, j = 0; u < L - 0.04; j++) { let l = base[0] + (base[1] - base[0]) * chance(s0 + j * 2.3); if (L - u - l < base[0] * 0.7) l = L - u; const H = tall * (0.85 + 0.45 * chance(s0 + j * 5.1)); stone(u + l / 2, foot(u + l / 2) + H / 2 - 0.06, l * 1.04, H + 0.1, 0.5, s0 + j * 3.1, 0.6); u += l; } }
+    const room = (u) => top(u) - crown - foot(u), rows = Math.max(0, Math.round((room(L / 2) - tall * 0.7) / course)); for (let r = rows - 1; r >= 0; r--) row((u) => top(u) - crown - (rows - r) * ((room(u) - tall * 0.9) / rows), (u) => (room(u) - tall * 0.9) / rows, [course * 0.75, course * 1.45], 0.3, s0 + 7 + r * 11, 0.5);
+    row((u) => top(u) - crown, crown, [crown * 0.45, crown * 0.75], 0.32, s0 + 3, 0.55);
+  }
+}

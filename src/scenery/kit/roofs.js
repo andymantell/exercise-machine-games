@@ -1,5 +1,5 @@
 // Roofs: slopes of slates and tiles with their undersides, edges, hips and boards.
-import { block, chance, gutter, rolltiles, ridge, PAINTS, shiplap, corrugated, ashlar, glazing } from '../kit.js';
+import { block, chance, gutter, rolltiles, ridge, PAINTS, shiplap, timber, corrugated, ashlar, glazing } from '../kit.js';
 import { lin, Frame } from '../parts.js';
 import { lichen, slated } from '../recipes.js';
 import { LAYER } from '../textures.js';
@@ -703,4 +703,23 @@ const MILKY = of('render', 0xe4e9e8);
 export function milkyStrip(m, f, { u0, u1, top, foot, look = MILKY, lift = 0.045, pitch = 0.076 }) {
   const run = Math.hypot(foot[0] - top[0], top[1] - foot[1]), n = [Math.sign(foot[0] - top[0]) * (top[1] - foot[1]) / run * lift, Math.abs(foot[0] - top[0]) / run * lift], o0 = top[0] + n[0], o1 = foot[0] + n[0], y0 = top[1] + n[1], y1 = foot[1] + n[1];
   if (m.level > 2) corrugated(m, f, { u0, u1, o0, y0, o1, y1 }, look, { pitch, deep: 0.016, vary: 0.05, under: look }); else m.flat(f, [[u0, o0, y0], [u1, o0, y0], [u1, o1, y1], [u0, o1, y1]], [0, n[0], n[1]], look);
+}
+
+// Lead let into a wall in steps where a roof slopes up against it (Blockhouse Cottages, P1223, P1324): from a up or down to b, both [u, y] on the slates' line, on a wall at o; each step reaches one course of stones higher than the last.
+export function stepFlashing(m, f, [a, ya], [b, yb], { o = 0, rise = 0.15, high = 0.2, look = of('render', 0x5c6676) } = {}) {
+  if (m.level < 2) return; const n = Math.max(2, Math.round(Math.abs(yb - ya) / rise)); for (let i = 0; i < n; i++) { const p = a + ((b - a) * i) / n, q = a + ((b - a) * (i + 1)) / n, y0 = Math.min(ya + ((yb - ya) * i) / n, ya + ((yb - ya) * (i + 1)) / n), y1 = Math.max(ya + ((yb - ya) * i) / n, ya + ((yb - ya) * (i + 1)) / n); m.box(f, Math.min(p, q) - 0.02, Math.max(p, q) + 0.02, o - 0.01, o + 0.028 + 0.004 * (i % 2), y0 - 0.05, y1 + high * (0.55 + 0.1 * chance(i * 3.1 + a)), tint(look, i + a, 0.16), { under: true, back: true }); }
+}
+
+// The open gable of a cottage of about 1870 (Pentle House, P1276): painted boards in three steps hanging well out before the stone, and behind them two long timbers that cross under the ridge and run down to the eaves. f looks out of the gable.
+// mid, top: the ridge; pitch: how much the roof falls a metre; left, right: how far the boards run to each side; o: the boards' face; wall: the wall's face; cross: [height of the crossing's upper edge, how steep its timbers are]; deep: the boards' height; feet: [left, right], true where the board ends in a boxed foot; soffit: what closes the space up to the wall.
+export function crossedGable(m, f, { mid, top, pitch, left, right, o, wall, cross: [cy, k], deep = 0.62, beam = 0.27, feet = [true, true], look = UPVC, soffit = of('boards', 0xb9b4a8), dark = of('slate', 0x3f444a), seed = 1 }) {
+  const near = m.level > 2, at = (d) => top - pitch * d, steps = near ? [[0, 0.33, 0], [0.33, 0.5, -0.035], [0.5, 1, -0.07]] : [[0, 1, 0]], W = { ...look, whole: true };
+  for (const [s, L] of [[-1, left], [1, right]]) {
+    const u = (d) => mid + s * d, band = (d0, d1, lo0, hi0, lo1, hi1, p, l) => m.flat(f, [[u(d0), p, lo0], [u(d1), p, lo1], [u(d1), p, hi1], [u(d0), p, hi0]], [0, 1, 0], l);
+    for (const [a, b, p] of steps) { band(0, L, top - deep * b, top - deep * a, at(L) - deep * b, at(L) - deep * a, o + p, W); if (near) m.flat(f, [[u(0), o + p, top - deep * b], [u(L), o + p, at(L) - deep * b], [u(L), o + p - 0.06, at(L) - deep * b], [u(0), o + p - 0.06, top - deep * b]], [0, 0, -1], tint(look, 3, 0.5)); }
+    m.flat(f, [[u(0), o, top], [u(L), o, at(L)], [u(L), wall - 0.05, at(L)], [u(0), wall - 0.05, top]], [s * pitch, 0, 1], dark); m.flat(f, [[u(0), o - 0.1, top - 0.14], [u(L), o - 0.1, at(L) - 0.14], [u(L), wall, at(L) - 0.14], [u(0), wall, top - 0.14]], [-s * pitch, 0, -1], soffit);
+    m.flat(f, [[u(L), o, at(L) - deep], [u(L), wall, at(L) - deep], [u(L), wall, at(L)], [u(L), o, at(L)]], [s, 0, 0], look); if (feet[s < 0 ? 0 : 1]) m.box(f, Math.min(u(L), u(L - 0.56)), Math.max(u(L), u(L - 0.56)), wall, o + 0.02, at(L) - 0.42, at(L) - 0.02 - (m.level > 1 ? 0 : 0.01), look, { under: true });
+    const far = (top - deep * 0.9 - cy + beam * 0.5) / (pitch - k), up = (top - deep * 0.8 - cy) / (pitch + k), T = timber(f, 0xe9e8e2, 'u', seed + s), C = { ...look, color: look.color.map((v, i) => (v + T.color[i]) / 2) }, d0 = -up, d1 = Math.min(L - 0.05, far), P = o - 0.09 - (s > 0 ? 0.02 : 0), y = (d) => cy - k * d; // this timber begins over on the other side of the ridge
+    band(d0, d1, y(d0) - beam, y(d0), y(d1) - beam, y(d1), P, C); if (m.level > 1) m.flat(f, [[u(d0), P, y(d0) - beam], [u(d1), P, y(d1) - beam], [u(d1), P - 0.1, y(d1) - beam], [u(d0), P - 0.1, y(d0) - beam]], [-s * k, 0, -1], tint(C, 2, 0.6));
+  }
 }
