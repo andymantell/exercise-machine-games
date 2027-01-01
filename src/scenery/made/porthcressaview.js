@@ -21,7 +21,7 @@ const W = 6.13, MID = -3.62, BACK = -7.3, EDGE = 0.55, FLARE = 1.15, HANG = 0.25
 const STREET = [[-1, 4.7], [0, 4.75], [6.1, 4.88], [12.3, 5.13], [18.4, 5.63], [24, 6.1], [29, 6.3]], KERB = [[-0.7, 4.65], [0.6, 4.2], [3.3, 3.6], [9.2, 2.7], [12, 2.05], [14.5, 2.2], [17, 2.25], [20, 3.0], [24.6, 4.0]];
 const along = (line) => (u) => { for (let i = 1; i < line.length; i++) if (u <= line[i][0] || i === line.length - 1) { const [a, p] = line[i - 1], [b, q] = line[i]; return p + ((q - p) * (u - a)) / (b - a); } }, street = along(STREET), kerb = along(KERB);
 
-const light = (u0, u1, y0, y1, style, more) => ({ u0, u1, y0, y1, style, make: 'casement', paint: WHITE, frame: 0.075, deep: 0.02, ajar: false, sill: false, ...more });
+export const light = (u0, u1, y0, y1, style, more) => ({ u0, u1, y0, y1, style, make: 'casement', paint: WHITE, frame: 0.075, deep: 0.02, ajar: false, sill: false, ...more });
 const BOW = { style: { split: [], vent: [0.77], head: [2, 1], grid: [2, 3], net: 'full' } };
 const HOUSES = [ // drop: how much higher it stands than number 1. lichen: stones by its door gone white or black. ajar: which light stands open
   { id: 992434003, no: 1, drop: 0, step: 4.86, seed: 5, plate: null },
@@ -31,8 +31,8 @@ const HOUSES = [ // drop: how much higher it stands than number 1. lichen: stone
 ].map((h, i, all) => ({ ...h, at: i * W, first: !i, last: i === all.length - 1 }));
 
 // The slates' own frame: flat above, and flaring out toward their foot (from afar straight, or its pieces would part where they bend).
-const hang = (h, level) => { const y0 = FOOT + h.drop, f = new Frame(F.x, F.z, F.t[0], F.t[1]); f.at = level < 2 ? (u, o, y) => F.at(u, o + HANG - 0.02, y) : (u, o, y) => F.at(u, o + HANG - 0.045 + 0.09 * Math.max(0, 1 - (y - y0) / FLARE) ** 2, y); return f; };
-const masonry = (h) => ({ tones: TONES, look: GRANITE, mortar: POINTING, high: [0.2, 0.42], long: [0.2, 0.56], joint: 0.007, rag: 0.034, vary: 0.36, swell: 0.012, rough: 0.022, split: 0.5, fill: true, seed: h.seed });
+export const hang = (h, level, base = F) => { const y0 = FOOT + h.drop, f = new Frame(base.x, base.z, base.t[0], base.t[1]); f.at = level < 2 ? (u, o, y) => base.at(u, o + HANG - 0.02, y) : (u, o, y) => base.at(u, o + HANG - 0.045 + 0.09 * Math.max(0, 1 - (y - y0) / FLARE) ** 2, y); return f; };
+export const masonry = (h) => ({ tones: TONES, look: GRANITE, mortar: POINTING, high: [0.2, 0.42], long: [0.2, 0.56], joint: 0.007, rag: 0.034, vary: 0.36, swell: 0.012, rough: 0.022, split: 0.5, fill: true, seed: h.seed });
 
 function doorway(m, h, a, b) {
   const f = F, y0 = h.step, y1 = 6.8 + h.drop, near = m.level > 2, D = -REACH, box = (p, q, o, t, y, z, look) => m.box(f, p, q, o, t, y, z, look, { under: true });
@@ -106,8 +106,8 @@ function front(m, h) {
 }
 
 // The gablet over the door: white boards in a steep little roof of its own that runs back into the slates.
-function gablet(m, h, w, S) {
-  const f = F, c = h.at + 4.77, near = m.level > 2, some = m.level > 0.5, half = [w.u0 - c - 0.05, w.u1 - c + 0.05], y0 = 9.72 + h.drop, top = 10.52 + h.drop, E = EAVE + h.drop, o = HANG + 0.02, reach = (y) => EDGE - (y - E) / FALL, Y = (d) => top - ((top - y0) * Math.abs(d)) / Math.abs(d < 0 ? half[0] : half[1]);
+export function gablet(m, h, w, S, f = F, c = h.at + 4.77) {
+  const near = m.level > 2, some = m.level > 0.5, half = [w.u0 - c - 0.05, w.u1 - c + 0.05], y0 = 9.72 + h.drop, top = 10.52 + h.drop, E = EAVE + h.drop, o = HANG + 0.02, reach = (y) => EDGE - (y - E) / FALL, Y = (d) => top - ((top - y0) * Math.abs(d)) / Math.abs(d < 0 ? half[0] : half[1]);
   m.flat(f, [[w.u0 - 0.04, o, w.y1], [w.u1 + 0.04, o, w.y1], [w.u1 + 0.04, o, Y(half[1] - 0.01) - 0.02], [c, o, top - 0.02], [w.u0 - 0.04, o, Y(half[0] + 0.01) - 0.02]], [0, 1, 0], WHITE);
   const span = (y) => (y < y0 ? [w.u0 - 0.04, w.u1 + 0.04] : [c + (half[0] * (top - y)) / (top - y0) + 0.01, c + (half[1] * (top - y)) / (top - y0) - 0.01]);
   shiplap(m, f, { o, y0: w.y1, y1: top - 0.06, span }, WHITE, { high: 0.17, thick: 0.014, seed: h.seed, vary: 0.03 });
@@ -164,5 +164,6 @@ function pavement(m, h) {
   }
 }
 
+export { BACK, BACKHUNG, BASE, BLACK, BRASS, DARK, EAVE, EDGE, FALL, FELT, FLARE, FOOT, GAP, GRANITE, HANG, HUNG, LEAD, MID, PALE, PIERS, POINTING, RENDER, RIDGE, SHADES, SLATE, SOFFIT, STEEL, WHITE }; // for the three houses further on (porthcressagreen.js)
 const made = (h, i) => (mesh, level, b, Maker) => { const m = new Maker(mesh, level); front(m, h); roof(m, h); behind(m, h, i); pavement(m, h); };
 export const PORTHCRESSA_VIEW = Object.fromEntries(HOUSES.map((h, i) => [h.id, made(h, i)]));
