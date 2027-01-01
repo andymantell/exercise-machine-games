@@ -2,6 +2,7 @@
 // shapes from photographs; docs/scenery.md says what is published, measured or judged by eye.
 // Heights are metres above mean sea level. A turned frame `a` has u = x cos a + z sin a, v = -x sin a + z cos a.
 import { Maker } from './parts.js';
+import { oldBlockhouse } from './made/oldblockhouse.js';
 import { FIELD_GATE, fieldGate } from './made/oldtownfieldgate.js';
 import { starCastle as MADE_STAR } from './made/starcastle.js';
 import { stAgnesChurch as MADE_CHURCH } from './made/stagneschurch.js';
@@ -186,28 +187,6 @@ function peninnis(m) { // 1911; an iron frame with the white tank high in it
 
 // ---- Castles and towers --------------------------------------------------------------------------------------------
 
-// The Old Blockhouse, 1548-52: a gun platform on a crag, its far wall and the room built against it still standing. The plan is
-// Historic England's (list entry 1013662) fitted to the LiDAR: platform 21 m up, thick walls broken down on the sea's sides.
-function oldBlockhouse(m) {
-  const worn = (look) => ({ ...look, color: look.color.map((c) => c * 0.68) }), OLD = worn(GRANITE), PAVED = worn(DRESSED); // four and a half centuries of lichen: by eye off the photographs
-  const y = 21, W = [-271, -5467.2], N = [-263.2, -5470.9], E = [-261.6, -5465], S = [-265, -5460.5], thick = 0.95, len = Math.hypot(S[0] - W[0], S[1] - W[1]), a = Math.atan2(S[1] - W[1], S[0] - W[0]);
-  const along = (d, out = 0) => [W[0] + d * Math.cos(a) - out * Math.sin(a), W[1] + d * Math.sin(a) + out * Math.cos(a)], at = (p, h = y) => [p[0], p[1], h]; // d from the west corner down the south-west wall; out is away from the platform
-  m.poly([W, S, E, N].map(([x, z]) => [x, y, z]), PAVED);
-  m.poly([W, N, E, S].map(([x, z]) => [x, y - 0.02, z]), PAVED);
-  ragged(m, [at(W), at(N)], [[2, 0.9, 0.45, 0.5, 0.35, 0.5, 0.4]], thick, 4, OLD);
-  ragged(m, [at(N), at(E)], [[0.4, 0.3, 0.15, 0.3, 0.2, 0.35]], thick, 6.5, OLD);
-  ragged(m, [at(E), at(S)], [[0.35, 0.5, 0.45, 0.8, 1.6, 2.2]], thick, 5, OLD);
-  ragged(m, [at(W), at(along(2))], [[1.9, 2.3, 2.2, 2.2]], thick, 3, OLD); // the wall with the doorway, 1.4 m wide and 1.8 m high under one slab
-  ragged(m, [at(along(3.4)), at(S)], [[2.2, 2, 1.9, 2.3, 2.2, 2.4, 2.3]], thick, 3, OLD);
-  const box = (d, out, l, w, y0, y1, look = OLD) => { const [x, z] = along(d, out); m.box({ x, z, a, l, w, y0, y1, ...look }); };
-  box(2.7, 0, 1.4, thick, 18, y - 0.18);
-  box(2.7, 0, 2.1, thick, y + 1.62, y + 2.12);
-  for (let i = 0; i < 7; i++) box(2.7, thick / 2 + 0.15 + i * 0.3, 1.4, 0.32, 17.8, y - 0.4 - i * 0.3, PAVED);
-  const [p, q, r, t] = [[3.85, 0.3], [3.85, 3.35], [7.9, 3.35], [7.9, 0.3]].map((c) => along(...c)); // the later room, 3.5 by 2.6 m inside, its lean-to roof gone
-  ragged(m, [at(p, 18.8), at(q, 18.6), at(r, 18.6), at(t, 18.7)], [[3.9, 3, 2.5], [2.6, 2.9, 2.4, 3.2, 3.6, 3.3], [3.2, 3.6, 4.2]], 0.6, 1.2, OLD);
-  box(len - 0.45, 0.35, 0.9, 0.9, y, y + 2.75); // the chimney in the south corner
-}
-
 function cromwellsCastle(m) { // 1651-2, the gun platform on its seaward side added later
   const x = -1817.3, z = -5968.3, r = 6.9, deck = [[-1822, -5957], [-1826, -5957], [-1832.5, -5953.6], [-1838.6, -5963], [-1837, -5968.4], [-1829, -5973.2], [-1822, -5972]].reverse();
   deck.forEach((p, i) => {
@@ -352,7 +331,7 @@ export const LANDMARKS = [
   { name: 'St Agnes Lighthouse', from: 1680, at: [-1980, 1798], make: stAgnesLight, near: MADE_LIGHT },
   { name: 'Peninnis Lighthouse', from: 1911, at: [1106, 628], make: peninnis },
   { name: 'Star Castle', from: 1593, at: [-81, -642], make: (m) => MADE_STAR(m, 0.5, null, Maker), near: MADE_STAR },
-  { name: 'Old Blockhouse', from: 1552, at: [-266, -5466], make: oldBlockhouse },
+  { name: 'Old Blockhouse', from: 1552, at: [-266, -5466], make: (m) => oldBlockhouse(m, 0.5, null, Maker), near: oldBlockhouse },
   { name: "Cromwell's Castle", from: 1652, at: [-1817, -5968], make: cromwellsCastle },
   { name: 'Garrison Tower', from: 0, at: [-197, -334], make: (m) => garrisonTowerNear(m, 0, null, Maker), near: garrisonTowerNear },
   { name: 'Telegraph Tower', from: 1803, at: [1256, -2063], make: telegraphTower, near: MADE_TELEGRAPH },
