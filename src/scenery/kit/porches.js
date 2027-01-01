@@ -143,7 +143,7 @@ const FELT = of('concrete', 0x77797a);
 export function flatRoom(m, f, u0, u1, o0, o1, foot, top, look, holes = [], sides = [], felt = FELT) {
   const g = f.back(0, 0), L = f.across(u0, 0, -1), Q = f.across(u1, 0, 1), put = (h, wall) => { if (m.level < 1) { m.wall(h, { ...wall, holes: [], look }); for (const w of wall.holes) m.window(h, (wall.o ?? 0) + 0.02, w.style === 'door' ? { ...w, style: 'one' } : w); } else m.wall(h, { ...wall, look }); };
   put(g, { u0: -u1, u1: -u0, o: o1, y0: foot, top: [[-u1, top], [-u0, top]], holes }); put(L, { u0: -o1, u1: -o0, y0: foot, top: [[-o1, top], [-o0, top]], holes: sides }); put(Q, { u0: o0, u1: o1, y0: foot, top: [[o0, top], [o1, top]], holes: [] });
-  m.box(f, u0 - 0.06, u1 + 0.06, -o1 - 0.08, -o0, top - 0.12, top + 0.06, WHITE_FLATROOM, { under: true, back: true }); m.flat(f, [[u0, -o1, top + 0.065], [u1, -o1, top + 0.065], [u1, -o0, top + 0.065], [u0, -o0, top + 0.065]], [0, 0, 1], felt);
+  m.box(f, u0 - 0.06, u1 + 0.06, -o1 - 0.08, -o0, top - 0.12, top + 0.06, WHITE_FLATROOM, { under: true, back: true }); m.flat(f, [[u0, -o1, top + 0.085], [u1, -o1, top + 0.085], [u1, -o0, top + 0.085], [u0, -o0, top + 0.085]], [0, 0, 1], felt);
 }
 
 const OLDPLANK = gloss(0x33231c, 'brown', 170);
@@ -542,6 +542,61 @@ export function glasshouse(m, f, { u0, u1, o0, o1, mid = (o0 + o1) / 2, foot, si
   for (const [u, s] of [[u0, -1], [u1, 1]]) { m.flat(f, [[u, o0, foot], [u, o1, foot], [u, o1, sill], [u, o0, sill]], [s, 0, 0], base); m.flat(f, [[u, o0, sill], [u, o1, sill], [u, o1, eave], [u, mid, top], [u, o0, eave]], [s, 0, 0], glass); if (!near) continue; const k = Math.round((o1 - o0) / 0.7); for (let i = 0; i <= k; i++) { const o = o0 + ((o1 - o0) * i) / k, y = o < mid ? eave + ((top - eave) * (o - o0)) / (mid - o0) : eave + ((top - eave) * (o1 - o)) / (o1 - mid); bar([u, o, s > 0 && Math.abs(o - mid) < 0.5 ? foot : sill], [u, o, y]); } for (const o of [o0, o1]) bar([u, o, eave], [u, mid, top], 0.04); bar([u, o0, eave], [u, o1, eave], 0.035); }
 }
 
+const ARCH_WHITE = gloss(0xe6e7e4), ARCH_SHEEN = [0xb9c6c8, 0xa7b8ba, 0x8fa8a8, 0xc8d0d2], ARCH_KERB = of('boards', 0x9a8466);
+// A low glasshouse of white bars bent into a faceted arch, on kerbs of timber, clear enough to look right through (Tresco Abbey's nursery, P89). It runs along u from u0 to u1, half wide to either side of o; y: the ground; sill, high: heights over it; bays: panes along its length; milky: how many of the panes catch the light and hide what is behind.
+export function archedGlass(m, f, { u0, u1, o, half = 2.4, y, sill = 0.35, high = 2.6, bays = 12, milky = 0.12, paint = ARCH_WHITE, sheen = ARCH_SHEEN, kerb = ARCH_KERB, r = 0.03, seed = 1 }) {
+  const side = [[1, sill], [1, 0.52 * high], [0.74, 0.8 * high], [0.3, 0.97 * high]], P = [...side.map(([a, h]) => [o + a * half, y + h]), ...side.slice().reverse().map(([a, h]) => [o - a * half, y + h])], near = m.level > 2, fine = m.level > 1, n = fine ? (near ? bays : Math.ceil(bays / 2)) : 1, at = (i) => u0 + ((u1 - u0) * i) / n, bar = (a, b, w = r) => m.mesh.bar(f.at(...a), f.at(...b), w, paint, near ? 5 : 3);
+  for (const s of [-1, 1]) m.box(f, u0, u1, o + s * half - 0.07, o + s * half + 0.07, y - 0.4, y + sill, kerb, { back: true }); for (const u of [u0, u1]) m.box(f, u - 0.05, u + 0.05, o - half, o + half, y - 0.4, y + sill, kerb, { back: true });
+  for (let j = 1; j < P.length; j++) { const [a, p] = P[j - 1], [b, q] = P[j], l = Math.hypot(a - b, q - p), N = [0, (q - p) / l, (a - b) / l]; for (let i = 0; i < n; i++) { const k = seed + i * 3.7 + j * 11.3; if (fine && chance(k) > milky) continue; const C = [[at(i), a, p], [at(i + 1), a, p], [at(i + 1), b, q], [at(i), b, q]], look = { ...gloss(sheen[Math.floor(chance(k + 1) * sheen.length)], 'varnish'), whole: true }; m.flat(f, C, N, look); if (fine) m.flat(f, C, N.map((v) => -v), look); } }
+  if (!fine) { for (const [u, s] of [[u0, -1], [u1, 1]]) m.flat(f, P.map(([a, h]) => [u, a, h]), [s, 0, 0], gloss(sheen[1], 'varnish')); return; }
+  for (let i = 0; i <= n; i++) for (let j = 1; j < P.length; j++) bar([at(i), ...P[j - 1]], [at(i), ...P[j]], i % n ? r : r * 1.5); P.forEach(([a, h], j) => bar([u0, a, h], [u1, a, h], j === 1 || j === P.length - 2 ? r * 1.3 : r));
+  for (const u of [u0, u1]) { for (const h of [0.52 * high, 0.8 * high]) { const w = h < 0.6 * high ? 1 : 0.74; bar([u, o - half * w, y + h], [u, o + half * w, y + h]); } for (const a of [-0.3, 0.3]) bar([u, o + a * half, y + sill], [u, o + a * half, y + 0.97 * high]); for (const a of [-0.74, 0.74]) bar([u, o + a * half, y + sill], [u, o + a * half, y + 0.8 * high]); }
+}
+
+const NETTING = of('render', 0x1c5044);
+// A nursery tunnel of green netting stretched over hoops (Tresco Abbey, P89), along u from u0 to u1, half wide to either side of o, high over the ground y; hoops: how many.
+export function nettingTunnel(m, f, { u0, u1, o, half = 2.7, y, high = 2.4, hoops = 9, net = NETTING, hoop = of('render', 0x3b7766), seed = 1 }) {
+  const n = m.level > 2 ? 14 : m.level > 1 ? 9 : 5, P = Array.from({ length: n + 1 }, (_, i) => { const t = (Math.PI * i) / n; return [o + half * Math.cos(t), y + high * Math.sin(t) ** 0.8]; }), k = m.level > 1 ? hoops - 1 : 1;
+  for (let i = 0; i < k; i++) { const a = u0 + ((u1 - u0) * i) / k, b = u0 + ((u1 - u0) * (i + 1)) / k, c = (a + b) / 2, dip = m.level > 2 ? 0.985 : 1, D = ([p, h]) => [o + (p - o) * dip, y + (h - y) * dip]; for (let j = 1; j <= n; j++) { const t = (Math.PI * (j - 0.5)) / n, N = [0, Math.cos(t), Math.sin(t)], v = 0.9 + 0.2 * chance(seed + i * 5.1 + j * 0.9), look = { ...net, color: net.color.map((q) => q * v) }; for (const [p, q, e, g] of dip < 1 ? [[a, c, 0, 1], [c, b, 1, 0]] : [[a, b, 0, 0]]) { const A = (w, x) => (x ? D(P[w]) : P[w]); m.flat(f, [[p, ...A(j - 1, e)], [q, ...A(j - 1, g)], [q, ...A(j, g)], [p, ...A(j, e)]], N, look); } } }
+  for (const [u, s] of [[u0, -1], [u1, 1]]) m.flat(f, P.map(([p, h]) => [u, p, h]), [s, 0, 0], net); if (m.level > 1) for (let i = 0; i <= k; i++) { const u = u0 + ((u1 - u0) * i) / k; for (let j = 1; j <= n; j++) m.mesh.bar(f.at(u, P[j - 1][0], P[j - 1][1] + 0.012), f.at(u, P[j][0], P[j][1] + 0.012), 0.022, hoop, 4); }
+}
+
+// Rows of low garden frames laid side by side on a slope, white glass in white bars, here and there a light without its glass (Tresco Abbey, P89). from, to: [o, y] of the upper and lower edge; rows: lights down the slope; wide: how wide one is; bare: places [a, b] in u where most have lost their whitewash.
+export function gardenFrames(m, f, { u0, u1, from: [o0, y0], to: [o1, y1], foot, rows = 4, wide = 1.1, bare = [], paint = ARCH_WHITE, glass = gloss(0xe3e8ea, 'varnish'), clear = gloss(0x3b4a48, 'varnish'), seed = 1 }) {
+  const n = Math.round((u1 - u0) / wide), y = (o) => y0 + ((y1 - y0) * (o - o0)) / (o1 - o0), d = Math.hypot(o1 - o0, y0 - y1), N = [0, (y0 - y1) / d, (o1 - o0) / d]; m.flat(f, [[u0, o1, foot], [u1, o1, foot], [u1, o1, y1], [u0, o1, y1]], [0, 1, 0], paint); for (const [u, s] of [[u0, -1], [u1, 1]]) m.flat(f, [[u, o0, foot], [u, o1, foot], [u, o1, y1], [u, o0, y0]], [s, 0, 0], paint);
+  if (m.level < 2) { m.flat(f, [[u0, o1, y1], [u1, o1, y1], [u1, o0, y0], [u0, o0, y0]], N, glass); return; }
+  for (let i = 0; i < n; i++) for (let j = 0; j < rows; j++) { const a = u0 + ((u1 - u0) * i) / n, b = a + (u1 - u0) / n, p = o0 + ((o1 - o0) * j) / rows, q = p + (o1 - o0) / rows, c = (a + b) / 2, k = seed + i * 7.1 + j * 3.3, open = bare.some(([s, e]) => c > s && c < e) && chance(k) < 0.72; m.flat(f, [[a, q, y(q)], [b, q, y(q)], [b, p, y(p)], [a, p, y(p)]], N, open ? clear : { ...glass, color: glass.color.map((v) => v * (0.88 + 0.16 * chance(k + 1))) }); }
+  const bar = (a, b, r) => m.mesh.bar(f.at(...a), f.at(...b), r, paint, m.level > 2 ? 4 : 3); for (let i = 0; i <= n; i++) { const u = u0 + ((u1 - u0) * i) / n; bar([u, o0, y0 + 0.02], [u, o1, y1 + 0.02], 0.04); } for (let j = 0; j <= rows; j++) { const o = o0 + ((o1 - o0) * j) / rows; bar([u0, o, y(o) + 0.02], [u1, o, y(o) + 0.02], 0.035); }
+}
+
+// A glasshouse set against the sun: one long slope of glass from a ridge near its back wall down to a row of upright lights and boards (Tresco Abbey, P89). back, ridge, front: [o, y] of the back wall's head, the ridge and the eave; foot; pane: how wide; rows: panes down the slope; ends: looks of the two end walls.
+export function sunGlasshouse(m, f, { u0, u1, back: [ob, yb], ridge: [om, ym], front: [of1, yf], foot, pane = 1, rows = 5, paint = ARCH_WHITE, glass = gloss(0x8b8ca2, 'varnish'), dark = gloss(0x6d7274, 'varnish'), ends = [ARCH_WHITE, ARCH_WHITE], seed = 1 }) {
+  const near = m.level > 2, fine = m.level > 1, n = fine ? Math.round((u1 - u0) / pane) : 1, k = fine ? rows : 1, at = (i) => u0 + ((u1 - u0) * i) / n, L = Math.hypot(of1 - om, ym - yf), N = [0, (ym - yf) / L, (of1 - om) / L], S = (t) => [om + (of1 - om) * t, ym + (yf - ym) * t], bar = (a, b, r) => m.mesh.bar(f.at(...a), f.at(...b), r, paint, near ? 5 : 3);
+  for (let i = 0; i < n; i++) for (let j = 0; j < k; j++) m.flat(f, [[at(i), ...S((j + 1) / k)], [at(i + 1), ...S((j + 1) / k)], [at(i + 1), ...S(j / k)], [at(i), ...S(j / k)]], N, { ...glass, color: glass.color.map((v) => v * (fine ? 0.82 + 0.36 * chance(seed + i * 3.1 + j * 7.7) : 1)) });
+  m.flat(f, [[u0, om, ym], [u1, om, ym], [u1, ob, yb], [u0, ob, yb]], [0, -(ym - yb), om - ob], paint); m.wall(f.back(0, 0), { u0: -u1, u1: -u0, o: -ob, y0: foot, top: [[-u1, yb], [-u0, yb]], look: paint }); m.wall(f, { u0, u1, o: of1, y0: foot, top: [[u0, yf], [u1, yf]], look: paint });
+  for (const [u, s, look] of [[u0, -1, ends[0]], [u1, 1, ends[1]]]) m.flat(f, [[u, ob, foot], [u, of1, foot], [u, of1, yf], [u, om, ym], [u, ob, yb]], [s, 0, 0], look); if (!fine) return;
+  for (let i = 0; i <= n; i++) bar([at(i), om, ym + 0.02], [at(i), of1, yf + 0.02], i % n ? 0.04 : 0.06); for (let j = 0; j <= k; j++) { const [o, y] = S(j / k); bar([u0, o, y + 0.03], [u1, o, y + 0.03], j % k ? 0.03 : 0.06); }
+  const lights = Math.round((u1 - u0) / 0.42), w = (u1 - u0) / lights, h = yf - foot; for (let i = 0; i < lights; i++) m.flat(f, [[u0 + (i + 0.3) * w, of1 + 0.012, foot + h * 0.3], [u0 + (i + 0.72) * w, of1 + 0.012, foot + h * 0.3], [u0 + (i + 0.72) * w, of1 + 0.012, yf - 0.16], [u0 + (i + 0.3) * w, of1 + 0.012, yf - 0.16]], [0, 1, 0], { ...dark, color: dark.color.map((v) => v * (0.7 + 0.9 * chance(seed + i * 2.3))) }); m.box(f, u0, u1, of1, of1 + 0.05, foot + h * 0.24, foot + h * 0.3, paint, { under: true }); m.box(f, u0 - 0.04, u1 + 0.04, of1, of1 + 0.07, yf - 0.14, yf, paint, { under: true, back: true });
+}
+
+// A gabled garden room all of glass in a thin white frame, end on to the house and looked right through close to (Plains, P1681, P1660): its ridge runs out from the wall at `mid`, `half` wide to each side, its glass gable at `out`.
+// foot; sill: the top of its low wall; eave; top: its ridge; posts: where the bars of its gable stand, as u; bays: how many panes along each side; spout: its gutters. clear: its glass from further off, pale, as one sees the wall behind it. The glass and bars of its roof are drawn from above only, as no one sees it from below.
+export function gabledGlass(m, f, { mid, half, out, foot, sill, eave, top, posts = [], bays = 7, look = WHITE, wall = WALL, glass = gloss(0x9fb0b4, 'varnish'), spout = BLACK, clear = gloss(0xa3a894, 'varnish'), seed = 5 }) {
+  const a = mid - half, b = mid + half, near = m.level > 2, k = (top - eave) / half, roof = (u) => top - Math.abs(u - mid) * k, bar = (p, q, r = 0.024, l = look) => m.mesh.bar(f.at(...p), f.at(...q), r, l, 4), sides = [[f.across(a, 0, -1), 0, out], [f.across(b, 0, 1), -out, 0]], over = 0.09;
+  m.wall(f, { u0: a, u1: b, o: out, y0: foot, top: [[a, sill], [b, sill]], look: wall }); for (const [g, p, q] of sides) m.wall(g, { u0: p, u1: q, y0: foot, top: [[p, sill], [q, sill]], look: wall });
+  for (const s of [-1, 1]) m.flat(f, [[mid, 0, top], [mid, out + over, top], [mid + s * (half + 0.06), out + over, eave - 0.06 * k], [mid + s * (half + 0.06), 0, eave - 0.06 * k]], [s * k, 0, 1], glass);
+  if (!near) { glazing(m, f, out, { u0: a, u1: b, y0: sill, top: [[a, eave], [mid, top], [b, eave]], at: m.level > 1 ? posts : [], look, bare: true, seed, glass: clear }); for (const [g, p, q] of sides) glazing(m, g, 0, { u0: p, u1: q, y0: sill, top: [[p, eave], [q, eave]], at: m.level > 1 ? Array.from({ length: bays - 1 }, (_, i) => p + ((q - p) * (i + 1)) / bays) : [], look, bare: true, seed: seed + 1, glass: clear }); }
+  else {
+    const B = (g, p, q, c, d, y0, y1) => block(m, g, p, q, c, d, y0, y1, look, { c: 0.006, back: true }); B(f, a - 0.02, b + 0.02, out - 0.08, out + 0.04, sill - 0.05, sill + 0.03); for (const u of posts) bar([u, out - 0.02, sill], [u, out - 0.02, roof(u) - 0.02], Math.abs(u - mid) < 0.1 ? 0.034 : 0.022); for (const u of [a + 0.05, b - 0.05]) B(f, u - 0.05, u + 0.05, out - 0.1, out + 0.005, sill, eave + 0.02);
+    for (const [g, p, q] of sides) { B(g, p, q, -0.08, 0.03, sill - 0.05, sill + 0.03); B(g, p, q, -0.06, 0.01, eave - 0.07, eave); for (let i = 1; i < bays; i++) { const u = p + ((q - p) * i) / bays; B(g, u - 0.025, u + 0.025, -0.05, 0.005, sill, eave - 0.05); } }
+  }
+  if (m.level > 1) { // bars up the roof, its ridge, white boards up the gable, black gutters that turn down at the front corners
+    for (const s of [-1, 1]) { const e = mid + s * (half + 0.05), y = eave - 0.05 * k + 0.02; for (let i = 0; i < bays; i++) { const o = (out * i) / bays + 0.03; m.flat(f, [[mid, o - 0.03, top + 0.025], [mid, o + 0.03, top + 0.025], [e, o + 0.03, y + 0.012], [e, o - 0.03, y + 0.012]], [s * k, 0, 1], look); } const n = [[mid, top], [e + s * 0.03, y - 0.04]]; for (const [o, w] of [[out + over, 1], [out + over - 0.05, -1]]) m.flat(f, [[n[0][0], o, n[0][1] + 0.04], [n[1][0], o, n[1][1] + 0.04], [n[1][0], o, n[1][1] - 0.07], [n[0][0], o, n[0][1] - 0.09]], [0, w, 0], look); m.flat(f, [[mid, out + over + 0.001, top + 0.042], [e, out + over + 0.001, y + 0.042 - 0.04], [e, out + over - 0.06, y + 0.042 - 0.04], [mid, out + over - 0.06, top + 0.042]], [s * k, 0, 1], look);
+      const g = s * 0.07; bar([e + g, 0, eave - 0.06], [e + g, out + over, eave - 0.06], 0.045, spout); bar([e + g * 0.4, out - 0.02, eave - 0.08], [e + g * 0.4, out - 0.02, foot], 0.032, spout); }
+    bar([mid, 0, top + 0.035], [mid, out + over, top + 0.035], 0.04);
+  }
+}
+
 // A door half of glass, looked right through like `clearLights` (the garden room on the west of Bryher, P38): panes between thin bars over one sunk panel with a letter slot, a handle at its left or, with `hand` 1, its right. u0..u1, y0..y1: the leaf with its frame; sill: where the glass begins; across, up: how many panes.
 export function clearDoor(m, f, o, { u0, u1, y0, y1, sill, across = 2, up = 4, paint = WHITE, hand = -1, slot = true }) {
   const B = (a, b, c, d, p = -0.045, q = 0.005) => (m.level > 2 ? block(m, f, a, b, o + p, o + q, c, d, paint, { c: 0.005, back: true }) : m.box(f, a, b, o + p, o + q, c, d, paint, { back: true, under: true })), e = 0.05, a = u0 + e + 0.09, b = u1 - e - 0.09, t = y1 - e - 0.1;
@@ -577,4 +632,36 @@ export function boardedGable(m, f, { mid, half, top, pitch, o0, o1, truss, drop 
   const h = (top - drop - 0.16 - truss.tie - 0.11) / pitch, t = truss.o; post(m, f, mid - h, mid + h, t - 0.055, t + 0.065, truss.tie, truss.tie + 0.22, wood[1], 'u'); post(m, f, truss.king - 0.06, truss.king + 0.06, t - 0.05, t + 0.05, truss.tie + 0.22, top - drop - 0.2, wood[2], 'y');
   const steel = gloss(0xb9babb, 'grey'), bolt = (u, v) => m.mesh.bar(f.at(u, t + 0.06, v), f.at(u, t + 0.085, v), 0.02, steel, near ? 8 : 4); for (const [u, v] of [[mid + h - 0.3, truss.tie + 0.14], [mid + h - 0.12, truss.tie + 0.06], [mid - h + 0.3, truss.tie + 0.14], [mid - h + 0.12, truss.tie + 0.06], [truss.king, truss.tie + 0.08]]) bolt(u, v);
   if (bracket) m.box(f, mid - 0.025, mid + 0.025, o1, o1 + 0.045, top - 0.28, top - 0.02, gloss(0x24262a, 'black'), { under: true });
+}
+
+// A rail of planed timber along a deck with a saltire in every bay (Blockhouse Cottages, P1223): a broad flat board on square posts, and between each two posts a pair of thinner bars crossed. posts: [u, o] of each, in order; y: the deck; high: to the rail's top; tones: its wood.
+export function crossRail(m, f, posts, y, { high = 1.05, tones = [0x9a6a52, 0x8d5f49, 0xa87760], post: w = 0.11 } = {}) {
+  const h = w / 2, near = m.level > 2; for (let i = 0; i < posts.length; i++) {
+    const [u, o] = posts[i]; if (m.level > 0.5) m.box(f, u - h, u + h, o - h, o + h, y - 0.02, y + high - 0.04, timber(f, tones[i % 3], 'y', i), { back: true }); if (!i) continue;
+    const [p, q] = posts[i - 1], A = f.at(p, q, 0), B = f.at(u, o, 0), g = new Frame(A[0], A[2], B[0] - A[0], B[2] - A[2]), L = Math.hypot(u - p, o - q), R = timber(g, tones[(i + 1) % 3], 'u', i * 3); m.box(g, -h, L + h, -h - 0.015, h + 0.015, y + high - (m.level > 1 ? 0.045 : 0.16), y + high, { ...R, whole: true }, { under: true, back: true }); if (m.level < 1) continue;
+    for (const [s, a, b] of [[1, y + 0.06, y + high - 0.06], [-1, y + high - 0.06, y + 0.06]]) { const d = 0.02 * s; if (near) m.mesh.bar(g.at(h, d, a), g.at(L - h, d, b), 0.026, timber(g, tones[(i + s + 3) % 3], 'u', i + s), 4); else for (const k of [1, -1]) m.flat(g, [[h, d, a - 0.03], [L - h, d, b - 0.03], [L - h, d, b + 0.03], [h, d, a + 0.03]], [0, k, 0], R); }
+  }
+}
+
+const GLASS_EDGE = gloss(0x8fb9b4), CLAMP = gloss(0xa9adaf, 'grey');
+// Sheets of glass standing free round a roof terrace, without posts or a rail (Blockhouse Cottages, P1324): only their edges and the steel clamps at their feet can be drawn. line: [u, o, foot, top] at each corner or joint; wide: about how long a sheet is.
+export function freeGlass(m, f, line, { wide = 1.3 } = {}) {
+  if (m.level < 2) return; for (let i = 1; i < line.length; i++) {
+    const [a, b] = [line[i - 1], line[i]], [g, L] = [new Frame(...xz(f, a[0], a[1]), xz(f, b[0], b[1])[0] - xz(f, a[0], a[1])[0], xz(f, b[0], b[1])[1] - xz(f, a[0], a[1])[1]), Math.hypot(b[0] - a[0], b[1] - a[1])], n = Math.max(1, Math.round(L / wide)), at = (t, k) => a[k] + (b[k] - a[k]) * t;
+    for (let j = 0; j < n; j++) { const s = j / n + 0.012 / L, t = (j + 1) / n - 0.012 / L, P = [[s, 2], [t, 2], [t, 3], [s, 3]].map(([q, k]) => g.at(q * L, 0, at(q, k))); for (let k = 0; k < 4; k++) m.mesh.bar(P[k], P[(k + 1) % 4], k === 2 ? 0.009 : 0.006, GLASS_EDGE, 4); if (m.level > 2) for (const q of [0.22, 0.78]) { const v = s + (t - s) * q; m.box(g, v * L - 0.03, v * L + 0.03, -0.022, 0.022, at(v, 2) - 0.05, at(v, 2) + 0.05, CLAMP, { back: true }); } }
+  }
+}
+
+const CAST_SLAB = of('concrete', 0x8d8678), GALVANISED_BALCONY = gloss(0x8b9296, 'grey', 150), WIRED_SHEET = of('concrete', 0x929a9a);
+// A balcony of the 1960s: a cast slab built out from the wall at o from u0 to u1, its top at y, with a rail of flat steel round its three open sides. infill: 'bars', 'sheets' (ribbed grey sheets behind the rail) or 'boards' (painted solid, as some tenants do; `side` is then the look of its two ends). (The flats over the museum, P1568.)
+export function slabBalcony(m, f, { u0, u1, o = 0, out = 0.5, y, high = 0.95, deep = 0.2, infill = 'bars', slab = CAST_SLAB, steel = GALVANISED_BALCONY, sheet = WIRED_SHEET, side = sheet }) {
+  const some = m.level > 0.5, fine = m.level > 1, e = o + out, top = y + high; m.box(f, u0, u1, o, e, y - (some ? deep : 0.3), y, slab, { under: true });
+  const solid = infill !== 'bars', g0 = y + (solid ? 0.04 : 0.1); if (!some) { const pale = { ...(solid ? sheet : steel), whole: true }; m.box(f, u0 + 0.02, u1 - 0.02, o, e - 0.02, y - 0.02, top, solid ? pale : { ...pale, color: pale.color.map((v) => v * 0.5 + 0.12) }); return; }
+  const r = fine ? 0.02 : 0.035, B = (a, b, p, q, c, d, look) => m.box(f, a, b, p, q, c, d, look, { under: true, back: true }), bar = infill === 'bars' ? 0.115 : 0.9;
+  for (const [a, b, p, q] of [[u0, u1, e - 2 * r, e], [u0, u0 + 2 * r, o, e], [u1 - 2 * r, u1, o, e]]) { B(a, b, p, q, top - 0.03, top, steel); if (fine) B(a, b, p + 0.012, q - 0.012, y + 0.07, y + 0.1, steel); }
+  if (solid) { B(u0 + 0.01, u1 - 0.01, e - 0.05, e - 0.012, g0, top - 0.07, sheet); for (const [a, b] of [[u0 + 0.008, u0 + 0.03], [u1 - 0.03, u1 - 0.008]]) B(a, b, o, e - 0.05, g0, top - 0.07, side); }
+  const along = (L) => { const n = Math.max(1, Math.round(L / (m.level > 2 ? bar : Math.max(bar, fine ? 0.2 : 0.3)))); return Array.from({ length: n + 1 }, (_, i) => i / n); }, t = fine ? 0.008 : 0.014, up = (u, p, k) => B(u - t * k, u + t * k, p - t * k, p + t * k, y, top - 0.03, steel);
+  if (!fine && !solid) for (const k of [1, -1]) m.flat(f, [[u0, e - r, g0], [u1, e - r, g0], [u1, e - r, top], [u0, e - r, top]], [0, k, 0], { ...steel, whole: true, color: steel.color.map((v) => v * 0.45 + 0.17) }); // from some way off one pale sheet
+  const W = u1 - u0 - 2 * r; if (infill !== 'boards') for (const k of along(W)) up(u0 + r + W * k, e - r, solid || k === 0 || k === 1 ? 2 : 1); if (!solid) for (const k of along(out).slice(0, -1)) for (const u of [u0 + r, u1 - r]) up(u, o + 0.02 + (out - r - 0.02) * k, 1);
+  if (infill === 'sheets' && m.level > 2) for (let i = 1, n = Math.round(W / 0.09); i < n; i++) { const u = u0 + r + (W * i) / n; m.box(f, u - 0.012, u + 0.012, e - 0.014, e - 0.004, g0, top - 0.07, sheet); }
 }
