@@ -35,6 +35,7 @@ import { porthlooYard } from './made/porthlooterrace.js';
 import { addBuilding, COVERS, lin, WALLS } from './buildings.js';
 import { LAYER } from './textures.js';
 import { halangyMast } from './made/halangymast.js';
+import { HALANGY_HEATH, halangyHeath } from './made/halangypoint.js';
 
 const paint = (hex, layer = LAYER.render) => ({ layer, color: lin(hex) });
 const WHITE = paint(0xf4f2ec), BLACK = paint(0x1c1d1f), GLASS = paint(0x8fa3ad, LAYER.glasshouse), DARK = paint(0x14171a), LEAD = paint(0x6d7072), STEEL = paint(0x8b9093);
@@ -329,6 +330,7 @@ export const LANDMARKS = [
   { name: 'Gateway, Gugh', from: 0, at: GUGH_GATE, make: (m) => gughGate(m, 0.5, null, Maker), near: gughGate },
   { name: 'Meadow below the houses, Gugh', from: 0, at: GUGH_MEADOW, make: (m) => gughMeadow(m, 0.5, null, Maker), near: gughMeadow },
   { name: 'Halangy Down transmitter', from: 1969, at: [1156, -2479], make: (m) => halangyMast(m, 0), near: halangyMast },
+  { name: 'Heath above Halangy Point', from: 0, at: HALANGY_HEATH, make: (m) => halangyHeath(m, 0.5, null, Maker), near: halangyHeath },
   { name: 'Power station chimney', from: 1973, at: [702, -415], make: powerStationChimney },
   { name: 'Telegraph masts', from: 1970, at: [1280, -2050], make: telegraphMasts },
 ];

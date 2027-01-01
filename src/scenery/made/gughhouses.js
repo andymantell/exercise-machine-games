@@ -95,10 +95,11 @@ export function gughGate(mesh, level, b, Make) {
   const BRAMBLE = render([0x5c5a34, 0x6f5a3e, 0x47542a, 0x7b6547, 0x53632f]); for (const [x, z, r, h, n] of [[-1199.5, 1641.6, 1.3, 1.15, 3], [-1196.3, 1642, 1.5, 1.3, 7], [-1192.6, 1642.4, 1.6, 1.35, 12], [-1203.4, 1644.8, 1.3, 1.1, 17], [-1199.4, 1645.4, 1.7, 1.4, 22], [-1188.8, 1643.6, 1.6, 1.3, 27]]) leafMound(m, [x, z, GATE_LAND(x, z) - 0.15], r, h, { looks: BRAMBLE, many: 620, size: 0.07, loose: 1.6, crown: 0.7, afar: render([0x5f5738, 0x6b5a40, 0x53592f]), seed: n });
 }
 // The meadow below the houses, another such row: a bank of magenta flowers, the ruined stone walls behind it, a tall green net, and dead bracken towards the shore (P1667).
+const RUIN_STONES = { tones: [0x8f8779, 0x7d7568, 0x9f9687, 0x6d665a].map(lin), shape: { square: 0.6, rough: 0.06, cut: 4, sides: [11, 7] }, size: 0.28, wide: 0.5 };
 export const GUGH_MEADOW = [-1130, 1660];
 export function gughMeadow(mesh, level, b, Make) {
   const m = new Make(mesh, level), fine = level > 1, near = level > 2; netScreen(m, W, [-1107.4, 1621.5], [-1092.5, 1619.5], [10.6, 11.1], { high: [4.1, 4.6] });
-  const STONES = { tones: [0x8f8779, 0x7d7568, 0x9f9687, 0x6d665a].map(lin), shape: { square: 0.6, rough: 0.06, cut: 4, sides: [11, 7] }, size: 0.28, wide: 0.5 }, line = [[-1129.4, 1660.6, 7.1, 7.85], [-1127, 1661.9, 7.0, 7.95], [-1124.6, 1663.2, 6.9, 7.7], [-1123.6, 1663.7, 6.85, 8.7], [-1122.8, 1664.1, 6.8, 8.8]], tall = [[-1126.9, 1661.6, 7.2, 9.35], [-1125.9, 1661.0, 7.3, 9.5]];
+  const STONES = RUIN_STONES, line = [[-1129.4, 1660.6, 7.1, 7.85], [-1127, 1661.9, 7.0, 7.95], [-1124.6, 1663.2, 6.9, 7.7], [-1123.6, 1663.7, 6.85, 8.7], [-1122.8, 1664.1, 6.8, 8.8]], tall = [[-1126.9, 1661.6, 7.2, 9.35], [-1125.9, 1661.0, 7.3, 9.5]];
   if (fine) for (const s of [1, -1]) { heapedWall(m, W, line, { ...STONES, side: s, seed: 4 + s }); heapedWall(m, W, tall, { ...STONES, side: s, seed: 9 + s }); } else for (const l of [line, tall]) for (let i = 1; i < l.length; i++) { const [p, q] = [l[i - 1], l[i]], f = new Frame(p[0], p[1], q[0] - p[0], q[1] - p[1]); m.box(f, 0, Math.hypot(q[0] - p[0], q[1] - p[1]), -0.3, 0.3, p[2] - 0.3, Math.min(p[3], q[3]), of('rubble', 0x857c6e), { back: true }); }
   if (level < 1) return; const GREEN = render([0x5f7a2f, 0x74903a, 0x4b6527, 0x88a047]);
   leafMound(m, [-1130.2, 1657.4, 7.4], 1.15, 1.5, { looks: GREEN, flowers: 0.5, flower: render([0xe6c81e, 0xf0d838, 0xd6b414]), petal: 0.06, many: 1000, size: 0.06, loose: 1.3, crown: 0.7, dapple: true, afar: render([0xb7a52a, 0x8f9a34, 0xc9b02a]), seed: 4 });
@@ -116,4 +117,18 @@ function planted(m) {
   laidUpBoat(m, f, -5.4, -10.6, 9.4, { long: 2.9, beam: 1.3, deep: 0.5, turn: 1.1, over: true, chocks: false, look: of('render', 0xe9e9e5), seed: 3 }); const P = new Frame(-1146, 1619.4, 1, 0); for (const p of [{ at: [0, 0], foot: 9.1, fork: 13.4, r: 0.12, heads: [[0.1, 0, 14.4, 2.1]] }, { at: [1.9, 2.3], foot: 9.1, fork: 11.0, r: 0.1, heads: [[2.0, 2.3, 11.7, 1.8]] }]) forkedPalm(m, P, { ...p, afar: 0x5a6a38 });
 }
 
-export const GUGH_HOUSES = { 234338247: built(upper), 234338249: built(lowerHouse, planted), 883614114: built(shed) };
+// The map's third shed by the gap in the meadow's wall is a roofless ruin: the survey (2023) finds broken walls up to about 1.5 m round a hollow, and P1667 only stones and shrubs there. Low walls of the same stones as the meadow's, with growth over their corners; which side lies open is judged.
+function ruin(m) {
+  const line = [[-1119.5, 1663.5, 6.9, 8.1], [-1118.1, 1664.6, 6.4, 8.2], [-1116.8, 1665.6, 6.35, 8.35], [-1115.2, 1663.0, 6.5, 8.0], [-1113.7, 1660.6, 7.1, 8.3], [-1112.7, 1659.0, 7.3, 8.2]], back = [[-1115.5, 1657.4, 7.6, 8.5], [-1117.3, 1660.1, 7.3, 8.3], [-1118.0, 1661.3, 7.2, 7.8]];
+  for (const [i, l] of [line, back].entries()) if (m.level > 1) for (const s of [1, -1]) heapedWall(m, W, l, { ...RUIN_STONES, size: 0.42, side: s, seed: 21 + i * 4 + s }); else for (let k = 1; k < l.length; k++) { const [p, q] = [l[k - 1], l[k]], f = new Frame(p[0], p[1], q[0] - p[0], q[1] - p[1]); m.box(f, 0, Math.hypot(q[0] - p[0], q[1] - p[1]), -0.28, 0.28, Math.min(p[2], q[2]) - 0.3, Math.min(p[3], q[3]), { ...of('rubble', 0x857c6e), whole: true }, { back: true }); }
+  const SCRUB = render([0x4f6b30, 0x63803b, 0x3e5727, 0x768f48]); for (const [x, z, y, r, h, n] of [[-1116.2, 1666.3, 6.4, 1.0, 1.9, 4], [-1113.3, 1658.9, 7.3, 0.9, 1.3, 9], [-1114.1, 1662.9, 6.9, 0.8, 1.4, 14], [-1119.9, 1662.4, 7.2, 0.8, 1.2, 18]]) leafMound(m, [x, z, y], r, h, { looks: SCRUB, many: 600, size: 0.065, loose: 1.3, crown: 0.6, seed: n });
+}
+
+// The upper of the two stone sheds among the trees: the survey finds a flat roof 1.9 m over the ground where the map's shape gave a ridge 4 m up; a pale wall of rough stone in P1666 may be its own. Its door is judged.
+function store(m) {
+  const f = new Frame(-1128.4, 1615.7, 7.4, 3.8), [L, B, y] = [8.32, 4.38, 12.1], STONE = m.level > 2 ? of('rubble', 0x9c9282) : of('rubble', 0x958b7b);
+  for (const [g, u0, u1, o, holes] of [[f, 0, L, 0], [f.back(0, 0), -L, 0, B], [f.across(0, 0, -1), -B, 0, 0, [{ u0: -2.7, u1: -1.8, y0: 10.35, y1: 11.95, style: 'door', leaf: 'plank', sill: false, deep: 0.15 }]], [f.across(L, 0, 1), 0, B, 0]]) m.wall(g, { u0, u1, o, y0: 9.6, top: [[u0, y], [u1, y]], look: STONE, holes });
+  m.box(f, -0.1, L + 0.1, -B - 0.1, 0.1, y, y + 0.12, { ...of('concrete', 0x8b8d88), whole: true }, { under: true, back: true });
+}
+
+export const GUGH_HOUSES = { 883614113: built(ruin), 883614116: built(store), 234338247: built(upper), 234338249: built(lowerHouse, planted), 883614114: built(shed) };
