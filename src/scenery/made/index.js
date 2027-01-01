@@ -2,6 +2,9 @@
 import { HILL_WHITE_HOUSE } from './hillwhitehouse.js';
 import { BEACH_ROAD_HOUSE } from './beachroadhouse.js';
 import { BEHIND_STRAND } from './behindstrand.js';
+import { GARRISON_HILL } from './garrisonhillhouses.js';
+import { TREGARTHENS_COTTAGE } from './tregarthenscottage.js';
+import { HARRYS_LOOKOUT } from './harryslookout.js';
 import { GREY_ABOVE, THE_WHITE_HOUSE } from './thewhitehouse.js';
 import { NEWMAN_HOUSE, NEWMAN_SHED, NEWMAN_YARD } from './newmanhouse.js';
 import { ABALONE } from './abalone.js';
@@ -525,6 +528,9 @@ export const MADE = {
   ...NEWMAN_YARD,
   ...NEWMAN_SHED,
   ...THE_WHITE_HOUSE,
+  ...HARRYS_LOOKOUT,
+  ...GARRISON_HILL,
+  ...TREGARTHENS_COTTAGE,
   ...GREY_ABOVE,
   ...ISLAND_OFFICE,
 };

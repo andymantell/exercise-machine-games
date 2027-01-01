@@ -707,3 +707,16 @@ export function laidBox(m, f, { u0, u1, o0, o1, y0, top, walls, edge = gloss(0x2
   for (const [u, way, w] of [[u0, -1, walls.left], [u1, 1, walls.right]]) if (w) { const { g, s } = outward(f, u, way), [a, b] = [s * o0, s * o1].sort((p, q) => p - q); laidWall(m, g, { u0: a, u1: b, y0, top: level(a, b) }, w, s, seed + 7 * way); }
   m.box(f, u0 - e, u1 + e, o0 - e, o1 + e, top - high * 0.4, top + high * 0.6, edge, { under: true, back: true }); m.flat(f, [[u0 - 0.03, o0 - 0.03, top + high * 0.6 + 0.006], [u1 + 0.03, o0 - 0.03, top + high * 0.6 + 0.006], [u1 + 0.03, o1 + 0.03, top + high * 0.6 + 0.006], [u0 - 0.03, o1 + 0.03, top + high * 0.6 + 0.006]], [0, 0, 1], lid);
 }
+
+const SEAMED = gloss(0x8b979f, 'grey', 120);
+// Sheet metal hung upright on a wall, a raised seam between each tray and the next (Harry's Lookout, P1385): from u0 to u1 on a wall at o, from y0 up to the line `top` ([u, y], left to right), cut round `holes`. pitch: from seam to seam; from: where the first one stands; edge: the strip that closes its foot.
+export function seamedWall(m, f, { u0, u1, o = 0, y0, top, holes = [], pitch = 0.305, from = u0 + pitch / 2, look = SEAMED, edge = look, seed = 1 }) {
+  const line = lineAt(top), shade = (i) => look.color.map((v) => v * (0.93 + 0.14 * chance(seed + i * 4.7))), cuts = holes.map((h) => ({ ...h, style: null, sill: false, deep: h.deep ?? 0.03 })), us = [], ridge = { ...look, color: look.color.map((v) => v * 0.72) }; for (let u = from; u < u1 - 0.02; u += pitch) us.push(u);
+  if (m.level < 3) m.wall(f, { u0, u1, o, y0, top, look, holes: cuts }); else {
+    const edges = [...new Set([u0, u1, ...us, ...top.map(([u]) => u), ...cuts.flatMap((h) => [h.u0, h.u1])])].filter((u) => u >= u0 && u <= u1).sort((a, b) => a - b);
+    for (let i = 1; i < edges.length; i++) { const a = edges[i - 1], b = edges[i], c = (a + b) / 2, tray = { ...look, color: shade(us.filter((u) => u < c).length), whole: true }, lay = (p, q, r) => m.flat(f, [[a, o, p], [b, o, p], [b, o, r], [a, o, q]], [0, 1, 0], tray); let y = y0; for (const h of cuts.filter((h) => h.u0 < c && h.u1 > c).sort((p, q) => p.y0 - q.y0)) { if (h.y0 > y) lay(y, h.y0, h.y0); y = h.y1; } lay(y, line(a), line(b)); }
+    for (const h of cuts) m.opening(f, o, h, look);
+  }
+  if (m.level < 2) return; m.box(f, u0, u1, o - 0.01, o + 0.022, y0 - 0.03, y0 + 0.012, edge, { under: true });
+  for (const u of us) { let y = y0; for (const h of cuts.filter((c) => c.u0 - 0.01 < u && c.u1 + 0.01 > u).sort((p, q) => p.y0 - q.y0)) { if (h.y0 > y) m.box(f, u - 0.011, u + 0.011, o, o + 0.038, y, h.y0, ridge); y = h.y1; } m.box(f, u - 0.011, u + 0.011, o, o + 0.038, y, line(u) - 0.01, ridge); }
+}
