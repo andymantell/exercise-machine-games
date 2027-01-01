@@ -85,6 +85,7 @@ import { ABBEY_FARM } from './abbeyfarm.js';
 import { ABBEY_ROW } from './abbeyrow.js';
 import { CARNWETHERS } from './carnwethers.js';
 import { CARNWETHERS_GARAGE } from './carnwethersgarage.js';
+import { CARNWETHERS_BARNS } from './carnwethersbarns.js';
 import { BUS_SHELTER_BUNGALOW } from './busshelterbungalow.js';
 import { COUNTRY_HOUSE } from './countryhouse.js';
 import { BARNS } from './barns.js';
@@ -641,6 +642,7 @@ export const MADE = {
   ...LONGSTONE,
   ...CARNWETHERS,
   ...CARNWETHERS_GARAGE,
+  ...CARNWETHERS_BARNS,
   ...BUS_SHELTER_BUNGALOW,
   ...COUNTRY_HOUSE,
   ...BARNS,
