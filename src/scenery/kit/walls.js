@@ -4,7 +4,7 @@ import { ashlar, block, boulder, chance, ridge, shiplap, timber, corrugated, gut
 import { Frame, lin, LOOK } from '../parts.js';
 import { granite, lichen, POINTING, slated } from '../recipes.js';
 import { LAYER } from '../textures.js';
-import { between, edged, flipped, gloss, hexes, lineAt, mirrored, of, outward, paint, tint } from './basics.js';
+import { between, edged, flipped, gloss, hexes, lineAt, mirrored, of, outward, paint, tint, xz } from './basics.js';
 import { crossSlope, lichenSlate, slatePitch } from './roofs.js';
 import { boardTrim, ledgesAndHeads } from './windows.js';
 
@@ -53,12 +53,12 @@ export function uprightBoards(m, f, { u0, u1, o = 0, y0, top, holes = [], tones 
   }
 }
 
-// A rough granite pier: its front, its two sides and loose stones on its head.
+// A rough granite pier: its front, its two sides and loose stones on its head.  how.loose: false leaves the loose stones out.
 export function granitePier(m, f, u0, u1, o0, o1, y0, y1, seed, how = GREY_RUBBLE) {
   if (m.level < 2) { m.box(f, u0, u1, o0, o1, y0, y1, how.look); return; }
   const lay = (g, a, b, o, k) => granite(m, g, { u0: a, u1: b, o, y0, top: [[a, y1], [b, y1]] }, 'coursed', { ...how, seed: seed + k }); lay(f, u0, u1, o1, 0);
   for (const [u, way] of [[u0, -1], [u1, 1]]) { const { g, s } = outward(f, u, way); lay(g, Math.min(s * o0, s * o1), Math.max(s * o0, s * o1), 0, way + 3); }
-  m.box(f, u0 + 0.03, u1 - 0.03, o0, o1 - 0.03, y1 - 0.12, y1, GREY_LOOSE[1]); if (m.level > 2) for (let i = 0, n = Math.round((o1 - o0) / 0.24); i < n; i++) for (const u of [u0 + 0.1, u1 - 0.1]) { const [x, , z] = f.at(u, o0 + 0.12 + i * 0.24, 0), r = 0.1 + 0.05 * chance(seed + i + u); m.mesh.lathe({ x, z, sides: 7, rings: [[r * 0.8, y1 - 0.03], [r, y1 + r * 0.5], [r * 0.7, y1 + r * 1.05], [0.01, y1 + r * 1.2]], ...GREY_LOOSE[Math.floor(chance(i + u) * 5)] }); }
+  m.box(f, u0 + 0.03, u1 - 0.03, o0, o1 - 0.03, y1 - 0.12, y1, GREY_LOOSE[1]); if (m.level > 2 && how.loose !== false) for (let i = 0, n = Math.round((o1 - o0) / 0.24); i < n; i++) for (const u of [u0 + 0.1, u1 - 0.1]) { const [x, , z] = f.at(u, o0 + 0.12 + i * 0.24, 0), r = 0.1 + 0.05 * chance(seed + i + u); m.mesh.lathe({ x, z, sides: 7, rings: [[r * 0.8, y1 - 0.03], [r, y1 + r * 0.5], [r * 0.7, y1 + r * 1.05], [0.01, y1 + r * 1.2]], ...GREY_LOOSE[Math.floor(chance(i + u) * 5)] }); }
 }
 
 // A post or beam of weathered timber whose grain runs `way` (y up, u along, o out).
@@ -707,4 +707,16 @@ export function laidBox(m, f, { u0, u1, o0, o1, y0, top, walls, edge = gloss(0x2
   if (walls.front) laidWall(m, f, { u0, u1, o: o1, y0, top: level(u0, u1) }, walls.front, 1, seed); if (walls.back) laidWall(m, f.back(0, 0), { u0: -u1, u1: -u0, o: -o0, y0, top: level(-u1, -u0) }, walls.back, -1, seed + 3);
   for (const [u, way, w] of [[u0, -1, walls.left], [u1, 1, walls.right]]) if (w) { const { g, s } = outward(f, u, way), [a, b] = [s * o0, s * o1].sort((p, q) => p - q); laidWall(m, g, { u0: a, u1: b, y0, top: level(a, b) }, w, s, seed + 7 * way); }
   m.box(f, u0 - e, u1 + e, o0 - e, o1 + e, top - high * 0.4, top + high * 0.6, edge, { under: true, back: true }); m.flat(f, [[u0 - 0.03, o0 - 0.03, top + high * 0.6 + 0.006], [u1 + 0.03, o0 - 0.03, top + high * 0.6 + 0.006], [u1 + 0.03, o1 + 0.03, top + high * 0.6 + 0.006], [u0 - 0.03, o1 + 0.03, top + high * 0.6 + 0.006]], [0, 0, 1], lid);
+}
+
+// A dormer hung with slates under one slope of slates that runs up into the big roof (behind the church, P466, P124): f looks out of it. Its face stands at o from u0 to u1, y0 up to y1; slope: how far the big roof climbs for each metre back, rise: how far its own does; the two meet behind. holes: its windows; board: the white board under its slates; slates: settings of `slated`; hung: [size of a hung slate, their far look]; cut: where a cheek's slates end below, if not at y0.
+export function slateFacedDormer(m, f, { u0, u1, o, y0, y1, slope, rise = 0.4, holes = [], slates, board = gloss(0xf1f2f1), size = [0.3, 0.19], tones = SLATES, hung = HUNG, over = 0.1, lip = 0.12, high = 0.17, seed = 1 }) {
+  if (m.level < 2) { high = Math.max(high, 0.27); lip = Math.max(lip, 0.27); } // or from afar its edge is too thin to be drawn
+  const back = (y1 - y0) / (slope - rise), yb = y1 + rise * back, p = o + lip, tip = y1 - rise * lip, hang = { size, uneven: 0.12, tones, hung }, n = [0, rise, 1];
+  hungSlates(m, new Frame(...xz(f, 0, o), ...f.t), { ...hang, u0, u1, y0, y1, holes: m.level > 0.5 ? holes : [], seed });
+  for (const [u, s] of [[u0, -1], [u1, 1]]) {
+    const { g, s: w } = outward(f, u, s), a = w * o, b = w * (o - back), line = a < b ? [[a, y1], [b, yb]] : [[b, yb], [a, y1]]; hungSlates(m, g, { ...hang, u0: line[0][0], u1: line[1][0], y0, y1: yb, under: line, holes: [], seed: seed + 5 + s });
+  }
+  const a = u0 - over, b = u1 + over; if (m.level > 2 && slates) slated(m, f, { left: () => a, right: () => b, top: [o - back, yb + 0.03], foot: [p, tip + 0.03], ...slates, seed }); m.flat(f, [[a, p, tip], [b, p, tip], [b, o - back - 0.1, yb + 0.02], [a, o - back - 0.1, yb + 0.02]], n, hung); m.flat(f, [[a, p, tip - 0.05], [b, p, tip - 0.05], [b, o - back, yb - 0.05], [a, o - back, yb - 0.05]], n.map((v) => -v), board);
+  m.box(f, a, b, o, p, tip - high, tip + 0.01, { ...board, whole: true }, { under: true }); for (const [u, s] of [[a, -1], [b, 1]]) m.flat(f, [[u, p, tip - high * 0.7], [u, p, tip + 0.02], [u, o - back, yb + 0.02], [u, o - back, yb - high * 0.7]], [s, 0, 0], { ...board, whole: true });
 }

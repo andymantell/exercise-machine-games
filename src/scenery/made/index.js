@@ -39,6 +39,10 @@ import { GREENSIDE_HOUSE } from './greenside.js';
 import { BEACH_COTTAGE } from './beachcottage.js';
 import { BAY_VIEW } from './bayview.js';
 import { ISLAND_OFFICE } from './islandoffice.js';
+import { BEHIND_CHURCH } from './behindchurch.js';
+import { PORTHMELLON_SLOPE } from './porthmellonslope.js';
+import { BY_HOSPITAL } from './byhospital.js';
+import { MARYS_HOSPITAL } from './maryshospital.js';
 import { ABBEY_FARM } from './abbeyfarm.js';
 import { ABBEY_ROW } from './abbeyrow.js';
 import { CARNWETHERS } from './carnwethers.js';
@@ -215,6 +219,8 @@ import { PEBBLE_ROW } from './pebblerow.js';
 import { LIFEBOAT_STATION } from './lifeboatstation.js';
 import { SPRINGFIELD } from './springfield.js';
 import { METHODIST_CHURCH } from './methodistchurch.js'; // nor has w72499133
+import { WOOLPACK_LOOKOUT } from './woolpacklookout.js';
+import { WOOLPACK_GUN } from './woolpackgun.js'; // w991175048 has no row in buildings.json: landmarks.js draws it
 import { TELEGRAPH } from './telegraph.js'; // w233413389, the tower, has no row either: landmarks.js draws it
 import { AGNES_LIGHT } from './agneslight.js'; // w347556590 has no row either: landmarks.js draws it
 import { KEEPERS_HOUSE } from './keepershouse.js';
@@ -281,6 +287,9 @@ import { JULIETS_GARDEN } from './julietsgarden.js';
 import { PORTHLOO_SHEDS } from './porthloosheds.js';
 import { PORTHLOO_STUDIOS } from './porthloostudios.js';
 import { CAMBERDOWN } from './camberdown.js';
+import { AIRPORT } from './airport.js';
+import { AIRPORTFIRE } from './airportfire.js';
+import { HILLFOOT } from './hillfootcottage.js';
 import { HIGHER_TRENOWETH } from './highertrenoweth.js';
 import { PORTH_HELLICK_HOUSE } from './porthhellickhouse.js';
 export const MADE = {
@@ -326,6 +335,8 @@ export const MADE = {
   ...BUZZA_TANK,
   ...GARRISON_PAVILION,
   ...GARRISON_TOWER,
+  ...WOOLPACK_GUN,
+  ...WOOLPACK_LOOKOUT,
   ...GARRISON_TOWER_HOUSES,
   ...BUZZA_TOWER,
   ...CLAREMONT,
@@ -562,6 +573,13 @@ export const MADE = {
   ...THE_WHITE_HOUSE,
   ...GREY_ABOVE,
   ...ISLAND_OFFICE,
+  ...BEHIND_CHURCH,
+  ...PORTHMELLON_SLOPE,
+  ...BY_HOSPITAL,
+  ...MARYS_HOSPITAL,
+  ...AIRPORT,
+  ...AIRPORTFIRE,
+  ...HILLFOOT,
   ...SEASPRAY_TRESCO,
   ...GLEN_HOUSE, ...COMMUNITY_CENTRE,
 };
