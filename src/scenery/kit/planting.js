@@ -470,6 +470,14 @@ export function palmMops(m, heads, leaves = 60) {
   } });
 }
 
+// A hedge let grow: round shrubs of `leafMound` run together along [u, o] points from y, lumpy on top and at the sides, no two alike; from further off one plain clipped body. looks: its leaves' colours as hex; step: metres between shrubs; many: leaves to a square metre.
+export function looseHedge(m, f, line, y, { high = 1.8, wide = 2, looks, step = 0.85, many = 1000, seed = 1 }) {
+  if (m.level < 2) { hedgeAlong(m, f, line, y, { high: high * 0.96, wide: wide * 0.95, tint: looks.slice(0, 4), coat: 0.7 }); return; }
+  const tones = looks.map((h) => of('render', h)); let n = seed * 17; const inside = { ...tones[2], color: tones[2].color.map((v) => v * 0.45) };
+  for (let i = 1; i < line.length; i++) { const [a, b] = line[i - 1], [c, d] = line[i], L = Math.hypot(c - a, d - b), k = Math.max(1, Math.round((L - (i < line.length - 1 ? 0 : wide * 0.5)) / step)), e = [(c - a) / L, (d - b) / L], from = i > 1 ? 0 : wide * 0.42, to = L - (i < line.length - 1 ? 0 : wide * 0.42);
+    for (let j = 0; j <= k; j++) { n += 1; if (i > 1 && !j) continue; const t = from + ((to - from) * j) / k, off = (chance(n * 3.1) - 0.5) * wide * 0.14, r = wide * (0.44 + 0.1 * chance(n * 1.7)), [x, , z] = f.at(a + e[0] * t - e[1] * off, b + e[1] * t + e[0] * off, 0), turn = n % tones.length; leafMound(m, [x, z, y], r, high * (0.9 + 0.17 * chance(n * 2.3)), { looks: [tones[turn], tones[turn], ...tones], many, inside, seed: n }); } }
+}
+
 const LITTER = [0x8a5a34, 0x9c6a3e, 0x74492b, 0xa87c4c, 0x6a4a34, 0xb58e5e].map((h) => of('render', h));
 // Dry brown leaves lying heaped along a strip from a to b ([u, o] each, `wide` across), thickest along its middle where they lie `high` (Pelistry, P1068). y: the ground.
 export function leafLitter(m, f, a, b, y, { wide = 1.2, high = 0.14, many = 420, size = 0.05, tones = LITTER, seed = 1 } = {}) {
@@ -496,6 +504,15 @@ export function tubPalm(m, f, u, o, y) {
   const near = m.level > 2, n = near ? 32 : 8, stem = of('concrete', 0x6a5138), G = [0x56702f, 0x6a8238, 0x48612a, 0x7d8c45]; m.mesh.bar(f.at(u, o, y - 0.05), f.at(u, o, y + 0.3), 0.06, stem, 6);
   for (let i = 0; i < n; i++) { const t = i * 2.39996, k = i / n, lean = 0.35 + 0.85 * k, L = 1.05 + 0.25 * Math.sin(i * 7.3), at = (s) => { const r = L * Math.sin(lean * (0.35 + 0.75 * s)) * s, h = L * Math.cos(lean * (0.35 + 0.9 * s)) * s; return f.at(u + Math.cos(t) * r, o + Math.max(-0.3, Math.sin(t) * r), y + 0.26 + h); }, look = of('concrete', G[i % 4]), q = near ? 18 : 3, side = [-Math.sin(t) * f.t[0] + Math.cos(t) * f.n[0], 0, -Math.sin(t) * f.t[1] + Math.cos(t) * f.n[1]];
     for (let j = 0; j < q; j++) { const a = at(j / q), b = at((j + 1) / q); m.mesh.bar(a, b, 0.006, look, 3); if (j < (near ? 3 : 1)) continue; const w = (near ? 0.2 : 0.14) * Math.sin(Math.PI * (0.12 + 0.8 * (j / q))); for (const s of [-1, 1]) { const tip = b.map((v, c) => v + s * side[c] * w + (b[c] - a[c]) * 0.9 - (c === 1 ? 0.03 : 0)), e = near ? 0.34 : 0.9, root = a.map((v, c) => v + (b[c] - v) * e); for (const p of [[a, root, tip], [a, tip, root]]) m.mesh.poly(p, { ...look, whole: true }); } } }
+}
+
+const CLAW = [0x6e2a22, 0x7c3a2c, 0x54241f].map((c) => of('render', c)), SPIRE = of('boards', 0x4a2a22);
+// The flower stalks of New Zealand flax: dark stems that lean out of the clump and bear, along their upper half, short side shoots of dark red claws (P1661). stems: [how far it leans along u, along o, how high], each from u, o at height y.
+export function flaxSpires(m, f, u, o, y, stems, seed = 1) {
+  if (m.level < 2) return; const near = m.level > 2;
+  stems.forEach(([du, dO, high], i) => { const at = (t) => [u + du * (0.06 + 0.94 * t ** 1.5), o + dO * (0.06 + 0.94 * t ** 1.5), y + high * t], n = near ? 8 : 3; for (let k = 0; k < n; k++) m.mesh.bar(f.at(...at(k / n)), f.at(...at((k + 1) / n)), 0.017 - 0.009 * (k / n), SPIRE, near ? 5 : 3);
+    for (let k = 0, N = near ? 11 : 5; k < N; k++) { const t = 0.48 + (0.52 * k) / (N - 1), p = at(t), side = k % 2 ? 1 : -1, l = 0.24 * (1.25 - t) + 0.06, q = [p[0] + side * l, p[1] + 0.1 * (chance(seed + i * 7 + k) - 0.5), p[2] + l * 0.45]; m.mesh.bar(f.at(...p), f.at(...q), 0.006, SPIRE, 3);
+      for (let j = 0, J = near ? 4 : 1; j < J; j++) { const r = 0.45 + (0.55 * (j + 1)) / J, b = p.map((v, a) => v + (q[a] - v) * r), c = [b[0] + side * 0.025, b[1] + 0.05 * (chance(seed + k * 3 + j) - 0.5), b[2] + 0.085]; m.mesh.bar(f.at(...b), f.at(...c), near ? 0.008 : 0.03, CLAW[(i + k + j) % 3], near ? 4 : 3); } } });
 }
 
 const UNDER_BRACKEN = of('render', 0x33241a), RUSTY = [0x8e4f24, 0x7c431f, 0x9a602e, 0x69391d, 0x905a2d, 0x5b341e, 0xa06c39].map((h) => of('render', h)), OLD_STALK = [0x9a7a4c, 0x7f5c38, 0xa8875a].map((h) => of('render', h));

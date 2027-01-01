@@ -31,6 +31,9 @@ import { LONG_SHED } from './longshed.js';
 import { OLD_TOWN_TERRACE } from './oldtownterrace.js';
 import { SCHOOL_HOUSE } from './schoolhouse.js';
 import { NORRARD_HOUSE } from './norrard.js';
+import { BAY_HOUSE } from './bayhouse.js';
+import { CLIFF_COTTAGE } from './cliffcottage.js';
+import { THE_WARREN } from './thewarren.js';
 import { SANDY_LANE } from './sandylane.js';
 import { GREENSIDE_HOUSE } from './greenside.js';
 import { BEACH_COTTAGE } from './beachcottage.js';
@@ -72,6 +75,9 @@ import { SANTAMANA } from './santamana.js';
 import { LOWER_GANILLY } from './lowerganilly.js';
 import { SOLEIL_DOR } from './soleildor.js';
 import { MOONROCK } from './moonrock.js';
+import { BRYHER_COMMUNITY } from './bryhercommunity.js';
+import { BRYHER_HILLSIDE } from './bryherhillside.js';
+import { BRYHER_VERONICA } from './bryherveronica.js';
 import { BRYHER_POST } from './bryherpost.js';
 import { VINE_CAFE } from './vinecafe.js';
 import { VINE_LANE } from './vinelane.js';
@@ -424,6 +430,9 @@ export const MADE = {
   ...OLD_TOWN_STREET, ...OLD_TOWN_TERRACE,
   ...SCHOOL_HOUSE,
   ...NORRARD_HOUSE,
+  ...BAY_HOUSE,
+  ...CLIFF_COTTAGE,
+  ...THE_WARREN,
   ...SANDY_LANE,
   ...GREENSIDE_HOUSE,
   ...BEACH_COTTAGE,
@@ -453,6 +462,9 @@ export const MADE = {
   ...BARNS,
   ...LOWER_GANILLY,
   ...MOONROCK,
+  ...BRYHER_COMMUNITY,
+  ...BRYHER_HILLSIDE,
+  ...BRYHER_VERONICA,
   ...BRYHER_POST,
   ...VINE_CAFE,
   ...VINE_LANE,
