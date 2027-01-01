@@ -28,6 +28,8 @@ import { ROUNDISLAND } from './roundisland.js';
 import { VICARAGE } from './vicarage.js';
 import { WESTERLY_HOUSE } from './westerlyhouse.js';
 import { WESTERLY_SHEDS } from './westerlysheds.js';
+import { BRYHER_CURVED_HUT } from './bryhercurvedhut.js';
+import { BRYHER_HILL_HOUSE } from './bryherhillhouse.js';
 import { NORTH_TRACK_SHED } from './northtrackshed.js';
 import { COVEAN_COTTAGE } from './coveancottage.js';
 import { THE_BARN } from './thebarn.js';
@@ -63,6 +65,8 @@ import { VALHALLA } from './valhalla.js';
 import { ABBEY_COURT } from './abbeygardencourt.js';
 import { ABBEY_GLASSHOUSES } from './abbeyglasshouses.js';
 import { ISLAND_OFFICE } from './islandoffice.js';
+import { FLYING_BOAT_BARNS } from './flyingboatbarns.js';
+import { FLYING_BOAT_LANE } from './flyingboatlane.js';
 import { PENTLE_HOUSE } from './pentlehouse.js';
 import { BLOCKHOUSE_COTTAGES } from './blockhousecottages.js';
 import { ABOVE_CHURCH } from './abovechurch.js';
@@ -74,6 +78,7 @@ import { BEHIND_STRAND_PAIRS } from './behindstrandpairs.js';
 import { PORTHMELLON_HILL } from './porthmellonhill.js';
 import { PORTHMELLON_ESTATE } from './porthmellonestate.js';
 import { PORTHMELLON_ESTATE_NORTH } from './porthmellonestatenorth.js';
+import { PORTHMELLON_ESTATE_MIDDLE } from './porthmellonestatemiddle.js';
 import { BY_HOSPITAL } from './byhospital.js';
 import { MARYS_HOSPITAL } from './maryshospital.js';
 import { ABBEY_FARM } from './abbeyfarm.js';
@@ -128,6 +133,7 @@ import { MOONROCK } from './moonrock.js';
 import { BRYHER_COMMUNITY } from './bryhercommunity.js';
 import { BRYHER_HILLSIDE } from './bryherhillside.js';
 import { BRYHER_LANE } from './bryherlane.js';
+import { BRYHER_DORMER_HOUSE } from './bryherdormerhouse.js';
 import { BRYHER_NORTH_LANE } from './bryhernorthlane.js';
 import { GREAT_PORTH_FARM } from './greatporthfarm.js';
 import { GREAT_PORTH_SHORE } from './greatporthshore.js';
@@ -255,6 +261,8 @@ import { BEHIND_SEASPRAY } from './behindseaspray.js';
 import { FIELD_HUT_TRESCO } from './fieldhuttresco.js';
 import { NEW_GRIMSBY_SHEDS } from './newgrimsbysheds.js';
 import { BOAT_SHED_NEW_GRIMSBY } from './boatshednewgrimsby.js';
+import { TEANIA } from './teania.js';
+import { MIDDLE_FORK } from './middlefork.js'; // the big boarded shed on that plot is in ../close.js: only the bank before it is drawn here
 import { STONE_HOUSE_NEW_GRIMSBY } from './stonehousenewgrimsby.js';
 import { DOLPHIN_ROW } from './dolphinrow.js';
 import { WHITE_BY_BAY_HOUSE } from './whitebybayhouse.js';
@@ -645,6 +653,7 @@ export const MADE = {
   ...BRYHER_COMMUNITY,
   ...BRYHER_HILLSIDE,
   ...BRYHER_LANE,
+  ...BRYHER_DORMER_HOUSE,
   ...BRYHER_NORTH_LANE,
   ...GREAT_PORTH_FARM,
   ...GREAT_PORTH_SHORE,
@@ -739,6 +748,8 @@ export const MADE = {
   ...NETTED_BARN,
   ...WESTERLY_HOUSE,
   ...WESTERLY_SHEDS,
+  ...BRYHER_CURVED_HUT,
+  ...BRYHER_HILL_HOUSE,
   ...NORTH_TRACK_SHED,
   ...HILL_WHITE_HOUSE,
   ...BEACH_ROAD_HOUSE,
@@ -755,6 +766,8 @@ export const MADE = {
   ...SLATE_GABLE,
   ...BANK_HOUSES,
   ...ISLAND_OFFICE,
+  ...FLYING_BOAT_BARNS,
+  ...FLYING_BOAT_LANE,
   ...VALHALLA,
   ...ABBEY_COURT,
   ...ABBEY_GLASSHOUSES,
@@ -769,6 +782,7 @@ export const MADE = {
   ...PORTHMELLON_HILL,
   ...PORTHMELLON_ESTATE,
   ...PORTHMELLON_ESTATE_NORTH,
+  ...PORTHMELLON_ESTATE_MIDDLE,
   ...BY_HOSPITAL,
   ...MARYS_HOSPITAL,
   ...AIRPORT,
@@ -776,6 +790,7 @@ export const MADE = {
   ...HILLFOOT,
   ...MUSEUM,
   ...SEASPRAY_TRESCO,
+  ...WHITE_TERRACE_NEW_GRIMSBY, ...STONE_HOUSE_NEW_GRIMSBY, ...TEANIA, ...MIDDLE_FORK, ...NEW_GRIMSBY_SHEDS,
   ...BEHIND_SEASPRAY,
   ...FIELD_HUT_TRESCO,
   ...WHITE_TERRACE_NEW_GRIMSBY, ...STONE_HOUSE_NEW_GRIMSBY, ...NEW_GRIMSBY_SHEDS,
