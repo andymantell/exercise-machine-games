@@ -1,0 +1,5 @@
+{"from": "The turf before Carn Adnis, St Agnes: P568",
+ "ground": [
+  {"for": "short turf on the headland, where the map has dune grass taller than a person's eye (P568)", "kind": "grass", "colour": [0.078, 0.096, 0.028], "ring": [[-1809, 2499], [-1808.5, 2512], [-1809, 2518.5], [-1813, 2523.5], [-1817.5, 2527.5], [-1823, 2532], [-1827, 2537], [-1824, 2545], [-1808, 2549], [-1788, 2546], [-1777, 2533], [-1780, 2514], [-1786, 2500], [-1797, 2493]]},
+  {"for": "the green strip along the head of the beach across the bay (P568)", "kind": "grass", "colour": [0.09, 0.105, 0.03], "ring": [[-1822, 2486], [-1832, 2480.5], [-1839, 2479.5], [-1848, 2477.5], [-1852, 2468], [-1843, 2463], [-1830, 2469], [-1819, 2476]]}
+ ]}

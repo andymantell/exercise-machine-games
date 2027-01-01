@@ -85,6 +85,7 @@ import { AGNES_MIDDLE_TOWN } from './agnesmiddletown.js';
 import { AGNES_PARSONAGE } from './agnesparsonage.js';
 import { AGNES_SCHOOL } from './agnesschool.js';
 import { AGNES_PHONE_BOX_STORES } from './agnesphoneboxstores.js';
+import { HUGH_TOWN_LEFTOVERS } from './hughtownleftovers.js';
 import { PORTHMELLON_INLAND } from './porthmelloninland.js';
 import { AGNES_LIGHT_SHEDS } from './agneslightsheds.js';
 import { GARRISON_GATE } from './garrisongate.js';
@@ -123,6 +124,7 @@ import { BRYHER_HILLSIDE } from './bryherhillside.js';
 import { BRYHER_LANE } from './bryherlane.js';
 import { BRYHER_NORTH_LANE } from './bryhernorthlane.js';
 import { GREAT_PORTH_FARM } from './greatporthfarm.js';
+import { GREAT_PORTH_SHORE } from './greatporthshore.js';
 import { BRYHER_VERONICA } from './bryherveronica.js';
 import { BRYHER_POST } from './bryherpost.js';
 import { VINE_CAFE } from './vinecafe.js';
@@ -259,6 +261,7 @@ import { PORTHCRESSA_VIEW } from './porthcressaview.js';
 import { THE_WRASSE } from './thewrasse.js';
 import { PORTHCRESSA_CORNER } from './porthcressacorner.js';
 import { HUGH_STREET_BACKS } from './hughstreetbacks.js';
+import { BLUE_FRONTED_SHOP } from './bluefrontedshop.js';
 import { HALANGY_POINT } from './halangypoint.js';
 import { SPANISH_LEDGE } from './spanishledge.js';
 import { TOWN_HALL } from './townhall.js';
@@ -381,6 +384,7 @@ import { HIGHER_TRENOWETH } from './highertrenoweth.js';
 import { PORTH_HELLICK_HOUSE } from './porthhellickhouse.js';
 import { BELOW_HIGHER_TOWN } from './belowhighertown.js';
 import { THREE_DORMERS } from './threedormers.js';
+import { TWO_DORMERS } from './twodormers.js';
 import { HALANGY_MAST } from './halangymast.js';
 export const MADE = {
   233546431: karma,
@@ -502,6 +506,7 @@ export const MADE = {
   ...THE_WRASSE,
   ...PORTHCRESSA_CORNER,
   ...HUGH_STREET_BACKS,
+  ...BLUE_FRONTED_SHOP,
   ...HALANGY_POINT,
   ...LOWER_STRAND,
   ...STRAND_CHURCH,
@@ -549,6 +554,7 @@ export const MADE = {
   ...AGNES_SCHOOL,
   ...AGNES_PHONE_BOX_STORES,
   ...PORTHMELLON_INLAND,
+  ...HUGH_TOWN_LEFTOVERS,
   ...AGNES_LIGHT_SHEDS,
   ...GARRISON_GATE,
   ...GATEHOUSE_COTTAGE,
@@ -620,6 +626,7 @@ export const MADE = {
   ...BRYHER_LANE,
   ...BRYHER_NORTH_LANE,
   ...GREAT_PORTH_FARM,
+  ...GREAT_PORTH_SHORE,
   ...BRYHER_VERONICA,
   ...BRYHER_POST,
   ...VINE_CAFE,
@@ -750,6 +757,7 @@ export const MADE = {
   ...GLEN_HOUSE, ...COMMUNITY_CENTRE,
   ...HALANGY_MAST,
   ...THREE_DORMERS,
+  ...TWO_DORMERS,
   ...DOLPHIN_ROW, ...WHITE_BY_BAY_HOUSE,
   ...AGNES_ISLAND_HALL,
   ...AGNES_SMALLEST_HOUSE,
