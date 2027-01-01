@@ -75,6 +75,7 @@ import { PORTHMELLON_SLOPE } from './porthmellonslope.js';
 import { JACKSONS_HILL } from './jacksonshill.js';
 import { STRAND_SLOPE } from './strandslope.js';
 import { BEHIND_STRAND_PAIRS } from './behindstrandpairs.js';
+import { DORMER_BAND } from './dormerband.js';
 import { PORTHMELLON_HILL } from './porthmellonhill.js';
 import { PORTHMELLON_ESTATE } from './porthmellonestate.js';
 import { PORTHMELLON_ESTATE_NORTH } from './porthmellonestatenorth.js';
@@ -776,6 +777,7 @@ export const MADE = {
   ...TRESCO_ABBEY,
   ...ABOVE_CHURCH, ...STRAND_SLOPE,
   ...BEHIND_STRAND_PAIRS,
+  ...DORMER_BAND,
   ...BEHIND_CHURCH,
   ...PORTHMELLON_SLOPE,
   ...JACKSONS_HILL,
