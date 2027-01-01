@@ -675,3 +675,10 @@ export function drumLamp(m, f, u, o, y, { r = 0.16, deep = 0.09, look = gloss(0x
   if (m.level < 2) return; const n = m.level > 2 ? 24 : 10, at = (q, i, d) => [u + q * Math.cos((i / n) * 6.2832), o + d, y + q * Math.sin((i / n) * 6.2832)];
   for (let i = 0; i < n; i++) { const t = ((i + 0.5) / n) * 6.2832, c = Math.cos(t), s = Math.sin(t); m.flat(f, [at(r, i, 0), at(r, i + 1, 0), at(r, i + 1, deep * 0.6), at(r, i, deep * 0.6)], [c, 0, s], look); m.flat(f, [at(r, i, deep * 0.6), at(r, i + 1, deep * 0.6), at(r * 0.88, i + 1, deep * 0.7), at(r * 0.88, i, deep * 0.7)], [c * 0.3, 1, s * 0.3], look); m.flat(f, [at(r * 0.88, i, deep * 0.7), at(r * 0.88, i + 1, deep * 0.7), [u, o + deep, y]], [c * 0.2, 1, s * 0.2], glass); }
 }
+
+// An old air conditioner let through a wall high up (the hospital, P33): a white steel box on a black iron tray, brown grilles in its front and in its side towards more u. u0..u1, y0..y1: its front; out: how far it stands out.
+export function airBox(m, f, { u0, u1, y0, y1, out = 0.52, look = gloss(0xe9ebe9), grille = of('render', 0x6a3a26), iron = gloss(0x1f1d1c, 'black') }) {
+  if (m.level < 1) return; m.box(f, u0, u1, 0, out, y0, y1, look, { under: true }); m.box(f, u0 + 0.06, u1 + 0.05, 0, out + 0.03, y0 - 0.07, y0, iron, { under: true }); if (m.level < 2) return;
+  const g = f.across(u1, 0, 1), h = y1 - y0, set = (e, a, b, o) => { m.box(e, a, b, o, o + 0.006, y0 + h * 0.14, y1 - h * 0.14, grille); if (m.level > 2) for (let k = 0; k < 9; k++) { const y = y0 + h * (0.17 + 0.08 * k); m.box(e, a, b, o + 0.006, o + 0.016, y, y + h * 0.03, { ...grille, color: grille.color.map((v) => v * 0.55) }, { under: true }); } };
+  set(f, u0 + (u1 - u0) * 0.45, u1 - 0.04, out); set(g, -out + 0.12, -out * 0.35, 0);
+}

@@ -258,7 +258,7 @@ export function hippedRoof(m, f, { u0, u1, o0, o1, R, top, eave, over = 0.16, sl
     if (some) for (const [p, q] of parts) { m.flat(g, [[p, over, y - 0.04], [q, over, y - 0.04], [Math.min(q, b), 0, eave - 0.05], [Math.max(p, a), 0, eave - 0.05]], [0, 0, -1], SOFFIT_HIPPEDROOF); if (fascia) box(m, g, p + 0.01, q - 0.01, over - 0.06, over - 0.02, y - 0.15, y + 0.01, fascia); if (fascia && m.level > 2) gutter(m, g, p, q, over - 0.02, y + 0.0, fascia); }
     if (m.level > 1) [[Q[0][0], a - over], [Q.at(-1)[0], b + over]].forEach(([p, q], k) => { const look = edge(name, k); if (look) m.mesh.bar(g.at(p, d, top + 0.025), g.at(q, over, y + 0.035), 0.055, look, m.level > 2 ? 6 : 4); });
   });
-  if (m.level > 1 && crown) { const [p, q] = R, l = Math.hypot(q[0] - p[0], q[1] - p[1]), n = Math.max(1, Math.round(l / 0.45)); for (let i = 0; i < n; i++) { const at = (t) => f.at(p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t, top + 0.03 + 0.008 * chance(i + seed)); m.mesh.bar(at(i / n + 0.004), at((i + 1) / n - 0.004), 0.085, { ...crown, color: crown.color.map((v) => v * (0.88 + 0.2 * chance(i * 3 + seed))) }, m.level > 2 ? 9 : 5); } }
+  if (m.level > 1 && crown) { const [p, q] = R, l = Math.hypot(q[0] - p[0], q[1] - p[1]), n = Math.max(1, Math.round(l / 0.45)), gap = Math.min(0.004, 0.012 / l); for (let i = 0; i < n; i++) { const at = (t) => f.at(p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t, top + 0.03 + 0.008 * chance(i + seed)); m.mesh.bar(at(i / n + gap), at((i + 1) / n - gap), 0.085, { ...crown, color: crown.color.map((v) => v * (0.88 + 0.2 * chance(i * 3 + seed))) }, m.level > 2 ? 9 : 5); } }
 }
 
 const RIDGE = paint(0x7f7768);
@@ -703,4 +703,18 @@ const MILKY = of('render', 0xe4e9e8);
 export function milkyStrip(m, f, { u0, u1, top, foot, look = MILKY, lift = 0.045, pitch = 0.076 }) {
   const run = Math.hypot(foot[0] - top[0], top[1] - foot[1]), n = [Math.sign(foot[0] - top[0]) * (top[1] - foot[1]) / run * lift, Math.abs(foot[0] - top[0]) / run * lift], o0 = top[0] + n[0], o1 = foot[0] + n[0], y0 = top[1] + n[1], y1 = foot[1] + n[1];
   if (m.level > 2) corrugated(m, f, { u0, u1, o0, y0, o1, y1 }, look, { pitch, deep: 0.016, vary: 0.05, under: look }); else m.flat(f, [[u0, o0, y0], [u1, o0, y0], [u1, o1, y1], [u0, o1, y1]], [0, n[0], n[1]], look);
+}
+
+// The edge of a flat roof that stands out over its wall (the hospital, P33): a pale board with its soffit, a gutter on brackets along its top and a weathered kerb of felt behind that. f: the wall's frame; y: the top of the board; over: how far it stands out; deep: the board's height; up: the kerb's; ends: how far it runs on past u0 and u1, as at a corner.
+export function flatEaves(m, f, u0, u1, { y, over = 0.35, deep = 0.27, up = 0.14, look = gloss(0xc6c8c6), kerb = of('concrete', 0x8b8674), spout = UPVC, ends = [0, 0] }) {
+  const a = u0 - ends[0], b = u1 + ends[1]; m.box(f, a, b, -0.3, over, y - deep, y, { ...look, whole: true }, { under: true, back: true }); m.box(f, a, b, -0.3, over - 0.04, y, y + up, { ...kerb, whole: true }, { back: true });
+  if (!spout) return; if (m.level > 2) gutter(m, f, a, b, over, y - 0.01, spout); else if (m.level > 1) m.box(f, a, b, over, over + 0.11, y - 0.1, y, spout, { under: true });
+}
+
+// A boarded box over a rooflight on a flat roof (the hospital, P33): white boards under a weathered lid that stands out a little, and on its front a vent with soft corners. u0..u1 by o0..o1, from y0 up to the lid's top at y1; vent: where the cowl's middle stands along u, or nothing.
+export function rooflightBox(m, f, { u0, u1, o0, o1, y0, y1, vent = null, look = gloss(0xeceae2), lid = of('concrete', 0x9b9687), seed = 1 }) {
+  const t = y1 - 0.13; m.box(f, u0, u1, o0, o1, y0, t, look, { back: true }); m.box(f, u0 - 0.06, u1 + 0.06, o0 - 0.06, o1 + 0.06, t, y1, { ...lid, whole: true }, { under: true, back: true });
+  const sides = [[f, u0, u1, o1], [f.back(0, 0), -u1, -u0, -o0], [f.across(u0, 0, -1), o0, o1, 0], [f.across(u1, 0, 1), -o1, -o0, 0]]; sides.forEach(([g, a, b, o], i) => shiplap(m, g, { o, y0, y1: t, span: () => [a, b] }, look, { high: 0.15, thick: 0.014, seed: seed + i }));
+  if (vent === null || m.level < 1) return; const r = 0.2, c = y0 + (t - y0) * 0.55, n = m.level > 2 ? 20 : 8, at = (i, k, o) => { const a = ((i + 0.5) / n) * 6.28318, q = (v) => Math.sign(v) * Math.abs(v) ** 0.5; return [vent + q(Math.cos(a)) * r * k, o1 + o, c + q(Math.sin(a)) * r * k * 1.1]; };
+  m.flat(f, Array.from({ length: n }, (_, i) => at(i, 0.85, 0.14)), [0, 1, 0], lid); for (let i = 0; i < n; i++) { const a = ((i + 1) / n) * 6.28318, d = [Math.cos(a), 0, Math.sin(a)]; m.flat(f, [at(i, 1, 0), at(i + 1, 1, 0), at(i + 1, 1, 0.1), at(i, 1, 0.1)], d, lid); m.flat(f, [at(i, 1, 0.1), at(i + 1, 1, 0.1), at(i + 1, 0.85, 0.14), at(i, 0.85, 0.14)], [d[0], 0.9, d[2]], lid); }
 }
