@@ -6,6 +6,7 @@ import { stAgnesChurch as MADE_CHURCH } from './made/stagneschurch.js';
 import { stMartinsChurch as MADE_MARTINS } from './made/stmartinschurch.js';
 import { methodistChurch as MADE_CHAPEL } from './made/methodistchurch.js';
 import { allSaints as MADE_ALL_SAINTS } from './made/allsaints.js';
+import { oldTownChurch as MADE_OLD_TOWN_CHURCH } from './made/oldtownchurch.js';
 import { stAgnesLighthouse as MADE_LIGHT } from './made/agneslight.js';
 import * as DAYMARK from './made/daymark.js';
 import { postBoxLane } from './made/oldtownstreet.js';
@@ -321,12 +322,11 @@ function allSaints(m) { // Bryher, from far off; closer to it is made/allsaints.
   hall(m, { ...c, u: [-2440.83, -2435.57], v: [-4712.29, -4707.02], eave: 11.54, ridge: 14.26, roof: 2, open: 0 });
   hall(m, { ...c, u: [-2438.65, -2436.12], v: [-4719.59, -4712.29], eave: 6.74, ridge: 8.22, roof: 3, turn: 1 });
 }
-function oldChurch(m) { // Old Town, what is left of the medieval church
-  const a = -0.206, c = { a, foot: 7.6 };
-  hall(m, { ...c, u: [1090.5, 1100.9], v: [180.6, 189], eave: 12.5, ridge: 15.4, open: 4 });
-  hall(m, { ...c, u: [1096.4, 1100.2], v: [177.6, 180.8], eave: 10.5, ridge: 12, turn: 1 });
-  block(m, a, [1090.4, 1091.6], [183.6, 186], 13, 17.2, GRANITE);
-  battlements(m, a, [1090.4, 1091.6], [183.6, 186], 17.2, GRANITE, { high: 0.45, wide: 0.5 });
+function oldChurch(m) { // Old Town, what is left of the medieval church: as made/oldtownchurch.js has it
+  const a = -0.1896, c = { a, foot: 7.6 };
+  hall(m, { ...c, u: [1093.92, 1103.77], v: [162.64, 170.9], eave: 11.6, ridge: 14.95 });
+  hall(m, { ...c, u: [1099.82, 1103.32], v: [159.54, 162.74], eave: 10.02, ridge: 11.55, turn: 1 });
+  block(m, a, [1093.97, 1094.87], [165.94, 168.29], 13, 16.12, GRANITE); for (const v of [[167.44, 168.29], [165.94, 166.79]]) block(m, a, [1093.97, 1094.87], v, 16, 17.15, GRANITE);
 }
 
 // ---- Tresco Abbey --------------------------------------------------------------------------------------------------
@@ -399,7 +399,7 @@ export const LANDMARKS = [
   { name: 'St Agnes Church', from: 0, at: [-2259, 1705], make: stAgnesChurch, near: MADE_CHURCH },
   { name: "St Nicholas's Church, Tresco", from: 1879, at: [-780, -5415], make: stNicholas },
   { name: "All Saints' Church, Bryher", from: 0, at: [-2008, -4909], make: allSaints, near: MADE_ALL_SAINTS },
-  { name: 'Old Town Church', from: 0, at: [1110, -44], make: oldChurch },
+  { name: 'Old Town Church', from: 0, at: [1110, -44], make: oldChurch, near: MADE_OLD_TOWN_CHURCH },
   { name: 'Tresco Abbey', from: 1834, at: [-475, -4282], make: trescoAbbey },
   { name: 'Wall and post box, Old Town', from: 0, at: [1422.5, -247.5], make: (m) => postBoxLane(m, 0.5, null, Maker), near: postBoxLane },
   { name: 'Halangy Down transmitter', from: 1969, at: [1156, -2479], make: halangyMast },
