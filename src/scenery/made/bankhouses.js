@@ -15,7 +15,7 @@ import { casement } from '../kit/windows.js';
 const WHITE = gloss(0xf0f1ef), BLACK = gloss(0x242526, 'black'), SILL = of('concrete', 0x5d5b55), FELT = of('concrete', 0x6f7275);
 const A = new Frame(160.9, -638.41, -0.9925, 0.1226), AL = 9.55, RIDGE = [-2.64, 14.0], GROUND = 6.9;
 // Squared granite, brown and buff, flush in its pointing, with pale lichen; the sides no photograph shows are laid in larger stones
-const STONE = { worn: { tones: hexes([0x7c756c, 0x837a6e, 0x746d65, 0x7c7366, 0x878074, 0x706a63, 0x857260, 0x7f7970]), mortar: of('concrete', 0x807564), far: of('coursed', 0x7e776c), high: [0.22, 0.38], long: [0.9, 2.0], slips: 0.35, joint: 0.01, out: 0.006, grow: 0.006, moss: 0, pale: 0.13, cell: 0.08, fit: true } }, UNSEEN = { worn: { ...STONE.worn, high: [0.28, 0.44], cell: 0.45 } };
+const STONE = { worn: { tones: hexes([0x7c756c, 0x837a6e, 0x746d65, 0x7c7366, 0x878074, 0x706a63, 0x857260, 0x7f7970]), mortar: of('concrete', 0x77706a), far: of('coursed', 0x7e776c), high: [0.22, 0.38], long: [0.9, 2.0], slips: 0.35, joint: 0.01, out: 0.006, grow: 0.006, moss: 0, pale: 0.13, cell: 0.08, fit: true } }, UNSEEN = { worn: { ...STONE.worn, high: [0.28, 0.44], cell: 0.45 } };
 const CEMENT = { look: of('render', 0x9a9080), stain: {} }, CAP = of('concrete', 0x8d8472);
 const light = (u0, u1, y0, y1, seed) => casement(u0, u1, y0, y1, { split: [], grid: [1, 2] }, { seed, frame: 0.055, deep: 0.16 });
 
