@@ -16,6 +16,7 @@ import { createBracken } from './bracken.js';
 import { createClose } from './close.js';
 import { createSmoke } from './smoke.js';
 import { createTents } from './tents.js';
+import { createWashing } from './washing.js';
 import { createGrass } from './grass.js';
 import { GROUND_SCANS, groundMaterial } from './ground.js';
 import { createHarbour } from './harbour.js';
@@ -72,7 +73,7 @@ export async function createScenery(ctx, geography) {
   if (ahead) geography.settle?.(ahead.position, ahead.fov);
   const close = await createClose(ctx, geography.heightAt); group.add(close.group); lamps.more = close.lights;
   const tents = createTents(ctx, close); group.add(tents.group);
-  const smoke = createSmoke(ctx);
+  const smoke = createSmoke(ctx), washing = createWashing(ctx, geometry, () => built.material); group.add(washing.group);
   // Fields behind the dunes that lie lower than a spring tide, where no sea gets in: a sheet just over the water there, which the sea is not drawn under (sea/index.js finds
   // it by its name). x and z from, x and z to: round the hollows, on ground above any tide, none of the sea in it.
   const dry = [[1790, -6130, 2046, -6008]].map(([x0, z0, x1, z1]) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(x1 - x0, z1 - z0).rotateX(-Math.PI / 2)); m.name = 'water_mask fields'; m.position.set((x0 + x1) / 2, 0, (z0 + z1) / 2); m.layers.set(7); group.add(m); return m; }); // St Martin's campsite
@@ -107,7 +108,7 @@ export async function createScenery(ctx, geography) {
     for (const m of dry) m.position.y = (ctx.env.uniforms.uTide?.value ?? 0) + 0.45;
     plants.update(camera); rocks.update(camera, stones); stones?.update(camera);
     built.begin(ctx.year); built.update(camera); shown(); // the photo map changes the year
-    grass?.update(camera); bracken?.update(camera); close.update(camera); tents.update(camera, sea?.conditions?.date); smoke.update(camera, dt, sea);
+    grass?.update(camera); bracken?.update(camera); close.update(camera); tents.update(camera, sea?.conditions?.date); smoke.update(camera, dt, sea); washing.update(camera, sea);
     ctx.env.shade.update(ctx.renderer, camera, [group, geography.group], ctx.query.has('shot'));
   } };
 }

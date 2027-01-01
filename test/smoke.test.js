@@ -6,7 +6,7 @@ import { WIDE, share, smoking } from '../src/scenery/smoke.js';
 import { FILE, flues, text } from '../tools/scenery/flues.mjs';
 
 test('smoke comes out of the chimneys as the houses are drawn: after changing a house, run node tools/scenery/flues.mjs', async () => {
-  const all = await flues(3); assert.equal(text(all), readFileSync(FILE, 'utf8')); assert.ok(all.length > 500 && all.every((r) => r.length === WIDE && r.every(Number.isFinite)));
+  const all = await flues(3); assert.equal(text(all), readFileSync(FILE, 'utf8')); assert.ok(all.pots.length > 500 && all.pots.every((r) => r.length === WIDE && r.every(Number.isFinite)));
 });
 
 test('more fires in winter and in the evening, few in summer, and the same ones on the same day', () => {

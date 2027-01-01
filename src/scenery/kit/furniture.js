@@ -1,5 +1,6 @@
 // What stands in a garden or on a terrace: chairs, tables, parasols, barbecues, pots. Most of it stands at u, o of a frame, at height y; `turn` is round from the way the frame looks.
 import { block, timber, chance, tub } from '../kit.js';
+import { hangOut } from '../clothes.js';
 import { Frame, lin } from '../parts.js';
 import { gloss, of, edged, facing, paint, tint, turnedAt, xz, stretch } from './basics.js';
 import { lettering } from './lettering.js';
@@ -210,7 +211,7 @@ export function leaningParasol(m, f, p, q, look = gloss(0x1d1e20, 'black')) {
 }
 
 // A clothes airer that turns on its post, open. r: how long its arms are; pegs: how many clothes pegs are left on its lines (P1126).
-export function openAirer(m, f, u, o, y, top, r = 1.25, { pegs = 0, turn = 0.4, rise = 0.7, lines = [0.55, 0.75, 0.98] } = {}) { const near = m.level > 2, T = of('render', 0x8f9598), hub = top - 0.35, A = f.at(u, o, y); m.mesh.bar(A, [A[0], top, A[2]], 0.025, T, 6); for (let i = 0; i < 4; i++) { const a = turn + (i * Math.PI) / 2, e = [A[0] + r * Math.cos(a), hub + rise, A[2] + r * Math.sin(a)], a2 = a + Math.PI / 2; m.mesh.bar([A[0], hub, A[2]], e, 0.013, T, 4); for (const k of near ? lines : [0.98]) m.mesh.bar([A[0] + (e[0] - A[0]) * k, hub + rise * k, A[2] + (e[2] - A[2]) * k], [A[0] + r * k * Math.cos(a2), hub + rise * k, A[2] + r * k * Math.sin(a2)], 0.004, T, 3); }
+export function openAirer(m, f, u, o, y, top, r = 1.25, { pegs = 0, turn = 0.4, rise = 0.7, lines = [0.55, 0.75, 0.98] } = {}) { const near = m.level > 2, T = of('render', 0x8f9598), hub = top - 0.35, A = f.at(u, o, y); m.mesh.bar(A, [A[0], top, A[2]], 0.025, T, 6); for (let i = 0; i < 4; i++) { const a = turn + (i * Math.PI) / 2, e = [A[0] + r * Math.cos(a), hub + rise, A[2] + r * Math.sin(a)], a2 = a + Math.PI / 2; m.mesh.bar([A[0], hub, A[2]], e, 0.013, T, 4); if (i % 2) m.mesh.hang?.([A[0] + r * lines.at(-1) * Math.cos(a), hub + rise * lines.at(-1), A[2] + r * lines.at(-1) * Math.sin(a)], [A[0] + r * lines.at(-1) * Math.cos(a2), hub + rise * lines.at(-1), A[2] + r * lines.at(-1) * Math.sin(a2)], null, i); for (const k of near ? lines : [0.98]) m.mesh.bar([A[0] + (e[0] - A[0]) * k, hub + rise * k, A[2] + (e[2] - A[2]) * k], [A[0] + r * k * Math.cos(a2), hub + rise * k, A[2] + r * k * Math.sin(a2)], 0.004, T, 3); }
   if (near) for (let i = 0; i < pegs; i++) { const k = lines[i % lines.length], a = turn + (Math.floor(chance(i * 3.1) * 4) * Math.PI) / 2, b = a + Math.PI / 2, t = 0.1 + 0.8 * chance(Math.floor(i / 4) * 5.3 + 1) + 0.09 * (i % 4) * 0.5, p = (c, s) => r * k * (Math.cos(a) * (1 - t) * c + Math.cos(b) * t * c + Math.sin(a) * (1 - t) * s + Math.sin(b) * t * s), x = A[0] + p(1, 0), z = A[2] + p(0, 1), q = hub + rise * k; m.mesh.bar([x, q + 0.02, z], [x, q - 0.075, z], 0.008, of('render', [0xe9ecee, 0xd5dadd, 0x9fc3d4, 0xe9ecee, 0xc4c9cc][i % 5]), 4); }
 }
 
@@ -638,11 +639,11 @@ export function barChair(m, f, u, o, y, turn, { hex = 0x5b7d98, seat = 0.74, hig
   B(-0.17, 0.17, -0.205, -0.18, high - 0.24, high - 0.2); B(-0.2, 0.2, -0.215, -0.17, high - 0.075, high - 0.01, timber(g, wood, 'u'));
 }
 
-// A washing line between two posts at [u, o], the line at height `top`, with a wash hung out on it (P135). wash: the colours of what hangs there, in order, as many as are wanted; 0 leaves a gap.
+// A washing line between two posts at [u, o], the line at height `top`, with a wash hung out on it (P135): cloth that the wind moves, and in the game only there on washing days (../washing.js). wash: the colours of what hangs there, in order, as many as are wanted; 0 leaves a gap.
 export function washingLine(m, f, [u0, o0], [u1, o1], foot, top, { wash = [0xe9ecef, 0xe4e7ea, 0x46506a, 0xeceeee, 0, 0x86a9cc, 0xdfe5ea, 0xf0f0ee, 0x9fb9d2, 0, 0xe9e9e6], seed = 1 } = {}) {
-  if (m.level < 2) return; const near = m.level > 2, L = Math.hypot(u1 - u0, o1 - o0), n = [-(o1 - o0) / L, (u1 - u0) / L, 0], sag = (t) => top - 0.5 * L * 0.05 * 4 * t * (1 - t), at = (t, d = 0, k = 0) => [u0 + (u1 - u0) * t + n[0] * k, o0 + (o1 - o0) * t + n[1] * k, sag(t) - d], POST = of('render', 0x8f9598); for (const [u, o] of [[u0, o0], [u1, o1]]) m.mesh.bar(f.at(u, o, foot - 0.2), f.at(u, o, top + 0.06), 0.03, POST, near ? 8 : 4);
+  if (m.level < 2) return; const near = m.level > 2, L = Math.hypot(u1 - u0, o1 - o0), n = [-(o1 - o0) / L, (u1 - u0) / L, 0], sag = (t) => top - 0.025 * L * 4 * t * (1 - t), at = (t, d = 0, k = 0) => [u0 + (u1 - u0) * t + n[0] * k, o0 + (o1 - o0) * t + n[1] * k, sag(t) - d], POST = of('render', 0x8f9598); for (const [u, o] of [[u0, o0], [u1, o1]]) m.mesh.bar(f.at(u, o, foot - 0.2), f.at(u, o, top + 0.06), 0.03, POST, near ? 8 : 4);
   const S = near ? 14 : 5; for (let i = 0; i < S; i++) m.mesh.bar(f.at(...at(i / S)), f.at(...at((i + 1) / S)), 0.006, of('render', 0xd8d8d2), 3);
-  wash.forEach((hex, i) => { if (!hex) return; const w = (0.94 / wash.length) * (0.62 + 0.34 * chance(seed + i * 2.3)), a = 0.03 + (0.94 * i) / wash.length, d = 0.5 + 0.5 * chance(seed + i * 5.1), blow = 0.12 + 0.2 * chance(seed + i), K = near ? 4 : 1, look = of('render', hex); for (let j = 0; j < K; j++) for (let k = 0; k < (near ? 3 : 1); k++) { const J = near ? 3 : 1, p = (x, z) => at(a + w * (x / K), d * (z / J), blow * (z / J) ** 1.5 + 0.03 * Math.sin(x * 2.6 + i) * (z / J)), q = [p(j, k), p(j + 1, k), p(j + 1, k + 1), p(j, k + 1)], c = tint(look, i + j * 1.3, 0.1); m.flat(f, q, [n[0], n[1], 0.2], c); m.flat(f, q, [-n[0], -n[1], -0.2], c); } });
+  const a = f.at(u0, o0, top), b = f.at(u1, o1, top); m.mesh.hang?.(a, b, wash, seed); if (!m.mesh.bare) hangOut(m.mesh, a, b, wash, seed, near);
 }
 
 // A box of second-hand books for sale on an upturned tub (P1698): a shallow tray of boards full of books, some lying and some on edge, and a card stood up behind them. u, o: its middle, y: the ground; turn: as in `turnedAt`.
