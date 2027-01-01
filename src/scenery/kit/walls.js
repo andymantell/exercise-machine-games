@@ -778,6 +778,24 @@ export function proudBoulders(m, f, list, { o = 0, tones = PROUD.tones, lichen =
   if (m.level < 2) return; list.forEach(([u, y, l, h, out], i) => boulder(m, f, u, o, y, [l, out * 1.3, h], 0, seed + i * 3.7, { tones, lichen, rough: 0.11, square: 0.6, cut: 6, sides: [18, 10] }));
 }
 
+// A wall of flat painted sheets, hardboard or cement, butted edge to edge with a dark open joint between (the store behind the phone box on St Agnes, P1638). Its wall as `laidWall` has it; joints: where they are along u; wide: of a joint; vary: how much one sheet differs from the next.
+export function flatSheets(m, g, { u0, u1, o = 0, y0, top, holes = [] }, { look, joints = [], wide = 0.014, dark = of('render', 0x3c4247), vary = 0.08, seed = 1 } = {}) {
+  if (m.level < 2) { m.wall(g, { u0, u1, o, y0, top, holes, look }); return; }
+  const at = lineAt(top), cuts = [u0, ...joints, u1]; for (let i = 1; i < cuts.length; i++) { const [a, b] = [cuts[i - 1], cuts[i]], tone = { ...look, color: look.color.map((v) => v * (1 - vary / 2 + vary * chance(seed + i * 3.9))) }; m.wall(g, { u0: a, u1: b, o, y0, top: [[a, at(a)], ...top.filter(([u]) => u > a + 0.001 && u < b - 0.001), [b, at(b)]], holes: holes.filter((h) => h.u0 >= a && h.u1 <= b), look: tone }); }
+  for (const u of joints) m.flat(g, [[u - wide / 2, o + 0.004, y0], [u + wide / 2, o + 0.004, y0], [u + wide / 2, o + 0.004, at(u)], [u - wide / 2, o + 0.004, at(u)]], [0, 1, 0], dark);
+}
+
+// A shed or a range under a single slope (the farm shed below the lighthouse on St Agnes, P88): walls by `laidWall`, a roof that falls from `high` to `low`, each [o, y] of the slope at a wall, either way round. walls: { front, back, left, right }, front the one at the larger o, its holes in u, u, o and o; left out where another building stands.
+// over: how far the roof stands out past [left, right, its high side, its low side]; lay: what lies on it, (m, f, { u0, u1, rows: [o, y] from its top edge to its foot }); cover: the same from far off; verge: the boards round its edge, deep: how deep they are; under: what shows from below.
+export function pentBlock(m, f, { u0, u1, high: [oh, yh], low: [ol, yl], foot, walls = {}, over: [pl, pr, ph, pe] = [0.1, 0.1, 0.1, 0.15], lay, cover, verge = of('boards', 0xa9a294), deep = 0.16, under = of('concrete', 0x3f3d39), seed = 1 }) {
+  const fall = (yh - yl) / Math.abs(ol - oh), way = Math.sign(ol - oh), y = (o) => yh - fall * (o - oh) * way, [o0, o1] = [Math.min(oh, ol), Math.max(oh, ol)], a = u0 - pl, b = u1 + pr, A = [oh - way * ph, yh + fall * ph], B = [ol + way * pe, yl - fall * pe], D = m.level < 1 ? Math.max(0.28, deep) : deep, T = 0.06, head = (o) => y(o) - T;
+  if (walls.front) laidWall(m, f, { u0, u1, o: o1, y0: foot, top: [[u0, head(o1)], [u1, head(o1)]] }, walls.front, 1, seed); if (walls.back) laidWall(m, f.back(0, 0), { u0: -u1, u1: -u0, o: -o0, y0: foot, top: [[-u1, head(o0)], [-u0, head(o0)]] }, walls.back, -1, seed + 3);
+  for (const [u, s, w] of [[u0, -1, walls.left], [u1, 1, walls.right]]) if (w) laidFlank(m, f, u, s, { o0, o1, y0: foot, top: [[o0, head(o0)], [o1, head(o1)]] }, w, seed + 7 * s);
+  if (lay && m.level > 1) lay(m, f, { u0: a, u1: b, rows: [A, B] }); else m.flat(f, [[a, ...A], [b, ...A], [b, ...B], [a, ...B]], [0, way * fall, 1], cover);
+  m.flat(f, [[a, A[0], A[1] - T], [b, A[0], A[1] - T], [b, B[0], B[1] - T], [a, B[0], B[1] - T]], [0, -way * fall, -1], under);
+  for (const [[o, v], n] of [[A, -way], [B, way]]) m.flat(f, [[a, o, v + 0.01], [b, o, v + 0.01], [b, o, v - D], [a, o, v - D]], [0, n, 0], verge); for (const [u, n] of [[a, -1], [b, 1]]) for (const k of [0, 1]) m.flat(f, [[u - n * 0.03 * k, A[0], A[1] + 0.02], [u - n * 0.03 * k, B[0], B[1] + 0.02], [u - n * 0.03 * k, B[0], B[1] - D], [u - n * 0.03 * k, A[0], A[1] - D]], [k ? -n : n, 0, 0], verge);
+}
+
 const RED_FACINGS = [0x94605a, 0x9d6a62, 0x8a5650, 0xa3746b, 0x8f5d55].map((h) => of('concrete', h)), FACING_JOINT = of('concrete', 0xb9aea4);
 // A wall of plain facing brick, stretchers only, inside u0..u1, y0..y1 on the face `o` (the flat building under the big mast, P413): each brick to itself close to, one coloured face from further off. holes: as Maker.wall takes them; tones, joint: looks for the bricks and for what is between them; seed: a whole number.
 export function brickFace(m, f, { u0, u1, o = 0, y0, y1, holes = [], tones = RED_FACINGS, joint = FACING_JOINT, seed = 1 }) {

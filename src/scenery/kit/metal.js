@@ -221,6 +221,15 @@ export function slateSteps(m, f, a, b, o, y, n, rise, going, { lip = 0.035, thic
     const k = m.level > 2 ? 5 : 1; for (let j = 0; j < k; j++) { const e = (v) => a + ((b - a) * (v + (v > 0 && v < k ? 0.4 * (chance(seed + i * 5 + v) - 0.5) : 0))) / k; m.box(f, e(j) + 0.004, e(j + 1) - 0.004, p, q - 0.012 * chance(i + j * 3.3), h - rise - 0.3, h - thick, NOSED_RISE[(i * 3 + j) % 4]); } }
 }
 
+// Broad steps of slate laid on courses of squared granite, as new terraces have (the Island Hall, St Agnes): n treads between u = a and b, from y1 at o1 down to the ground y0 at o0, each tread's slate a finger over the stones under it. ends: a great block of granite closing each step at its left and right, its width, 0 for none.
+export function slateTreads(m, f, [a, b], [o1, y1], [o0, y0], n, { slate = [0x50565b, 0x5a6064, 0x474d52, 0x63686b], stone = [0xb5a892, 0xa69a86, 0xc2b5a0, 0x9c917f, 0xb9a488], ends = [0, 0], seed = 1 } = {}) {
+  const d = (o0 - o1) / n, h = (y1 - y0) / n, s = Math.sign(d); for (let i = 0; i < n; i++) { const p = o1 + d * i, q = p + d, y = y1 - h * i, lo = Math.min(p, q), hi = Math.max(p, q), back = s > 0 ? lo - 0.3 : lo, front = s > 0 ? hi : hi + 0.3, face = s > 0 ? hi : lo, look = (k, list) => of('concrete', list[Math.floor(chance(seed + i * 7.3 + k * 3.1) * list.length)]);
+    m.box(f, a, b, back, front, y0 - 0.5, y - 0.035, of('concrete', stone[1]), { back: true }); if (m.level < 2) { m.box(f, a, b, back, front, y - 0.035, y, of('slate', slate[0]), { back: true }); continue; }
+    for (let u = a, k = 0; u < b - 0.02; k++) { const w = Math.min(b - u, 0.45 + 0.4 * chance(seed + i * 3.7 + k)), e = b - u - w < 0.2 ? b : u + w; m.box(f, u + 0.003, e - 0.003, lo - 0.02, hi + 0.02, y - 0.035, y, look(k, slate), { back: true, under: true }); u = e; }
+    if (m.level > 2) for (let u = a + 0.01, k = 0; u < b - 0.05; k++) { const w = Math.min(b - u, 0.35 + 0.5 * chance(seed + i * 5.1 + k * 1.9)), e = b - u - w < 0.15 ? b - 0.01 : u + w, g = s > 0 ? [face - 0.05, face + 0.012] : [face - 0.012, face + 0.05]; m.box(f, u + 0.008, e - 0.008, ...g, y - h + 0.005, y - 0.04, look(k + 40, stone), { back: true }); u = e; }
+    for (const [w, l, r] of [[ends[0], a - ends[0], a], [ends[1], b, b + ends[1]]]) if (w) m.box(f, l, r, lo - 0.03, hi + 0.05, y0 - 0.4, y + 0.01, look(w, stone), { back: true }); }
+}
+
 const MAST_STEEL = gloss(0xa3a8ab, 'grey', 170), MAST_GRATING = of('concrete', 0x6a6c6b);
 // The place of a lattice tower's leg `i` at height y: profile gives [height, how far its legs stand from its middle], lowest first; turn: the way to the first leg, in radians from east towards south.
 export const towerLeg = ({ at: [x, z], turn, profile }, i, y) => { let k = 1; while (k < profile.length - 1 && y > profile[k][0]) k++; const [[a, p], [b, q]] = [profile[k - 1], profile[k]], d = p + ((q - p) * (y - a)) / (b - a), t = turn + (i * Math.PI) / 2; return [x + d * Math.cos(t), y, z + d * Math.sin(t)]; };
