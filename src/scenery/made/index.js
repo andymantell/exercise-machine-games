@@ -170,6 +170,9 @@ import { DIAL_ROCKS } from './dialrocks.js';
 import { READING_ROOM } from './readingroom.js';
 import { HILLTOP_HOUSE } from './hilltop.js';
 import { TOWNSHILL_HOUSE } from './townshill.js';
+import { GLEN_HOUSE } from './glen.js';
+import { COMMUNITY_CENTRE } from './communitycentre.js';
+import { SEASPRAY_TRESCO } from './seaspraytresco.js';
 import { IVY_ROSE } from './ivyrose.js';
 import { DOLPHIN_COTTAGE } from './dolphincottage.js';
 import { DOLPHIN_TOWN } from './dolphintown.js';
@@ -557,4 +560,6 @@ export const MADE = {
   ...THE_WHITE_HOUSE,
   ...GREY_ABOVE,
   ...ISLAND_OFFICE,
+  ...SEASPRAY_TRESCO,
+  ...GLEN_HOUSE, ...COMMUNITY_CENTRE,
 };
