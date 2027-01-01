@@ -579,3 +579,10 @@ export function sunk(m, f, shift, draw) {
   try { draw(); } finally { delete mesh.poly; } const P = mesh.position;
   for (let i = from; i < mesh.vertices; i++) { const x = P[i * 3] - f.x, z = P[i * 3 + 2] - f.z; P[i * 3 + 1] += shift(x * f.t[0] + z * f.t[1], x * f.n[0] + z * f.n[1], P[i * 3 + 1]); }
 }
+
+const MILKY = of('render', 0xe4e9e8);
+// A strip of milky corrugated sheet let into a slope of slates from ridge to eave, to light what stands under it (the shelter on the Strand, P206, P1146). u0, u1: its sides; top, foot: [o, y] of the slates it lies on; lift: how far it stands over them. From afar it is one pale stripe.
+export function milkyStrip(m, f, { u0, u1, top, foot, look = MILKY, lift = 0.045, pitch = 0.076 }) {
+  const run = Math.hypot(foot[0] - top[0], top[1] - foot[1]), n = [Math.sign(foot[0] - top[0]) * (top[1] - foot[1]) / run * lift, Math.abs(foot[0] - top[0]) / run * lift], o0 = top[0] + n[0], o1 = foot[0] + n[0], y0 = top[1] + n[1], y1 = foot[1] + n[1];
+  if (m.level > 2) corrugated(m, f, { u0, u1, o0, y0, o1, y1 }, look, { pitch, deep: 0.016, vary: 0.05, under: look }); else m.flat(f, [[u0, o0, y0], [u1, o0, y0], [u1, o1, y1], [u0, o1, y1]], [0, n[0], n[1]], look);
+}
