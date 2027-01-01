@@ -526,6 +526,15 @@ export function tubTable(m, f, u, o, y, { r = 0.55, square = false, turn = 0, ch
   for (const t of chairs) basketTub(m, g, -Math.sin(t) * (r + 0.42), -Math.cos(t) * (r + 0.42), y, t);
 }
 
+// A square planter of weathered boards on four short feet, a flat rim round its top, full of earth: its middle at u, o, `wide` across (P838).
+export function boxPlanter(m, f, u, o, y, { wide = 0.62, high = 0.44, turn = 0, hex = 0xa39a8c } = {}) {
+  if (m.level < 1) return; const g = turnedAt(f, u, o, turn), h = wide / 2, n = 4, wood = (i, way) => (m.level > 2 ? timber(g, [hex, 0x968d80, 0xafa698, 0x8b8276][i % 4], way, i * 0.7 + u) : of('boards', hex)), B = (a, b, p, q, c, d, l) => m.box(g, a, b, p, q, c, d, l, { under: true, back: true });
+  for (const s of [-1, 1]) for (const t of [-1, 1]) B(s * (h - 0.06) - 0.035, s * (h - 0.06) + 0.035, t * (h - 0.06) - 0.035, t * (h - 0.06) + 0.035, y, y + 0.08, wood(1, 'y'));
+  if (m.level < 3) B(-h, h, -h, h, y + 0.06, y + high - 0.04, wood(0, 'y')); else for (let i = 0; i < n; i++) { const a = -h + (wide * i) / n + 0.003, b = a + wide / n - 0.006; for (const s of [-1, 1]) { B(a, b, s > 0 ? h - 0.025 : -h, s > 0 ? h : -h + 0.025, y + 0.06, y + high - 0.04, wood(i, 'y')); B(s > 0 ? h - 0.025 : -h, s > 0 ? h : -h + 0.025, a, b, y + 0.06, y + high - 0.04, wood(i + 2, 'y')); } }
+  for (const s of [-1, 1]) { B(-h - 0.03, h + 0.03, s > 0 ? h - 0.05 : -h - 0.03, s > 0 ? h + 0.03 : -h + 0.05, y + high - 0.04, y + high, wood(2, 'u')); B(s > 0 ? h - 0.05 : -h - 0.03, s > 0 ? h + 0.03 : -h + 0.05, -h + 0.05, h - 0.05, y + high - 0.04, y + high, wood(3, 'u')); }
+  m.flat(g, [[-h, -h, y + high - 0.06], [h, -h, y + high - 0.06], [h, h, y + high - 0.06], [-h, h, y + high - 0.06]], [0, 0, 1], of('concrete', 0x4a3b2e));
+}
+
 // A long planter of weathered boards laid level, with gaps between them, on a dark plinth (the Parade's, P307): its middle at u, o of f, l long and w wide, h high; plate: a white notice screwed to its front.
 export function boardedPlanter(m, f, u, o, y, { l = 1.5, w = 0.42, h = 0.58, turn = 0, boards = 5, tones = [0x5d5a4c, 0x646052, 0x565346], plate = false, seed = 1 } = {}) {
   const g = facing(f, u, o, turn), b = h / boards, near = m.level > 2, look = (i) => timber(g, tones[i % tones.length], 'u', seed + i * 0.7); m.box(g, -l / 2 + 0.06, l / 2 - 0.06, -w / 2 + 0.05, w / 2 - 0.05, y - 0.1, y + 0.08, of('boards', 0x2c2823)); m.box(g, -l / 2 + 0.02, l / 2 - 0.02, -w / 2 + 0.02, w / 2 - 0.02, y + 0.06, y + h - 0.06, of('concrete', 0x2f281f), { back: true });
