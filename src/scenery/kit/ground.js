@@ -2,7 +2,7 @@
 import { chance, block, timber } from '../kit.js';
 import { Frame, lin } from '../parts.js';
 import { LAYER } from '../textures.js';
-import { edged, gloss, inside, of, tint } from './basics.js';
+import { edged, inside, of, gloss, tint } from './basics.js';
 import { granite } from '../recipes.js';
 
 const FLAGS = [0x8d8172, 0x978b7a, 0x82776a, 0x9f9382].map((h) => of('concrete', h));
@@ -170,4 +170,19 @@ export function raisedRound(m, f, line, inner, y0, y1, { stone, cope = of('concr
   const c = f.at(...inner, 0); for (let i = 1; i < line.length; i++) { const A = f.at(...line[i - 1], 0), B = f.at(...line[i], 0), g0 = new Frame(A[0], A[2], B[0] - A[0], B[2] - A[2]), out = (c[0] - A[0]) * g0.n[0] + (c[2] - A[2]) * g0.n[1] < 0, g = out ? g0 : new Frame(B[0], B[2], A[0] - B[0], A[2] - B[2]), l = Math.hypot(B[0] - A[0], B[2] - A[2]), W = { u0: 0, u1: l, y0: y0 - 0.3, top: [[0, y1], [l, y1]], holes: [] };
     if (stone && m.level > 1) granite(m, g, W, 'coursed', { ...stone, seed: seed + i }); else m.wall(g, { ...W, look: stone ? stone.look : cope }); m.flat(f, [[...line[i - 1], y1 - 0.01], [...line[i], y1 - 0.01], [...inner, y1 - 0.01]], [0, 0, 1], floor);
     if (m.level > 0.5) { const e = wide * 0.22; m.flat(g, [[-e * 0.5, 0.06, y1 + 0.07], [l + e * 0.5, 0.06, y1 + 0.07], [l - e, -wide, y1 + 0.07], [e, -wide, y1 + 0.07]], [0, 0, 1], { ...cope, color: cope.color.map((v) => v * (0.9 + 0.14 * chance(seed + i * 3.7))) }); m.flat(g, [[-e * 0.5, 0.06, y1], [l + e * 0.5, 0.06, y1], [l + e * 0.5, 0.06, y1 + 0.07], [-e * 0.5, 0.06, y1 + 0.07]], [0, 1, 0], cope); m.flat(g, [[e, -wide, y1 - 0.02], [l - e, -wide, y1 - 0.02], [l - e, -wide, y1 + 0.07], [e, -wide, y1 + 0.07]], [0, -1, 0], cope); } }
+}
+
+const WORLD = new Frame(0, 0, 1, 0), KERBSTONES = [0x8f897e, 0x85807a, 0x999388, 0x7d7870].map((h) => of('concrete', h));
+// A strip laid on the ground along places [x, z, y], `wide` across and `up` above it: a painted line on a road, or a band of pale setts or cement across tar. look: a colour, or several that change from one place to the next.
+export function roadStrip(m, line, wide, look, up = 0.022) {
+  if (m.level < 2) return; const side = (i) => { const a = line[Math.max(0, i - 1)], b = line[Math.min(line.length - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [-(b[1] - a[1]) / l, (b[0] - a[0]) / l]; }; for (let i = 1; i < line.length; i++) { const [p, q] = [line[i - 1], line[i]], [g, h] = [side(i - 1), side(i)], w = wide / 2, at = (v, n, s) => [v[0] + n[0] * w * s, v[1] + n[1] * w * s, v[2] + up]; m.flat(WORLD, [at(p, g, -1), at(q, h, -1), at(q, h, 1), at(p, g, 1)], [0, 0, 1], Array.isArray(look) ? look[(i * 7) % look.length] : look); }
+}
+// A kerb of long granite stones along places [x, z, y], each stone from one place to the next, `wide` across and standing `up` over the road; the road is on the side to the left of the line as the map has it.
+export function graniteKerb(m, line, { wide = 0.18, up = 0.1 } = {}) {
+  if (m.level < 1) return;
+  const turn = (i) => { const [a, b, c] = [line[i - 1], line[i], line[i + 1]]; if (!a || !c) return 0; const p = [b[0] - a[0], b[1] - a[1]], q = [c[0] - b[0], c[1] - b[1]]; return Math.tan(Math.atan2(p[0] * q[1] - p[1] * q[0], p[0] * q[0] + p[1] * q[1]) / 2); }; // the stones' ends are cut to the bend, so that they meet
+  for (let i = 1; i < line.length; i++) {
+    const [a, b] = [line[i - 1], line[i]], f = new Frame(a[0], a[1], b[0] - a[0], b[1] - a[1]), l = Math.hypot(b[0] - a[0], b[1] - a[1]), [j, k] = [turn(i - 1), turn(i)];
+    block(m, f, 0.004, l - 0.004, -wide, 0, -0.3, up, KERBSTONES[(i * 7) % 4], { c: 0.014, back: true, way: ([u, o, d]) => [u + o * (j * (1 - u / l) - (k * u) / l), o, a[2] + ((b[2] - a[2]) * u) / l + d] });
+  }
 }

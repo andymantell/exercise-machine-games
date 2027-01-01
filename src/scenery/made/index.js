@@ -75,6 +75,8 @@ import { karma } from './karma.js';
 import { ST_MARYS } from './stmarys.js';
 import { PAINTED_TERRACE } from './paintedterrace.js';
 import { EVERGREEN } from './evergreen.js';
+import { TIDELINE } from './tideline.js';
+import { CREAM_HOUSE } from './creamhouse.js';
 import { OLD_TOWN } from './oldtown.js';
 import { CARRON_FARM } from './carronfarm.js';
 import { HIGHER_TOWN_LONG } from './highertownlong.js';
@@ -193,6 +195,7 @@ export const MADE = {
   ...SOLEIL_BEACH,
   ...RED_ROOF,
   ...PAINTED_TERRACE, ...EVERGREEN,
+  ...TIDELINE, ...CREAM_HOUSE,
   ...CHURCH_STREET,
   ...QUARTER_DECK,
   ...HAYCOCKS,

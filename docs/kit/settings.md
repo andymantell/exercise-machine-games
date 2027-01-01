@@ -151,6 +151,9 @@ What is fixed to a house: aerials, lamps, name slates, meters, pipes.
 - `markerPost(f, u, o, y, { plate = 0xe0b322, high = 0.72 } = {})`: A water or hydrant marker: a stub of concrete post with an enamel plate at its head (P1573, P1564). plate: its colour.
 - `noticeCase(f, { u0, u1, y0, y1, deep = 0.09, look = gloss(0x1b1c1d, 'black'), papers = [[0.06, 0.5, 0xd9dcd6], [0.54, 0.94, 0x9fb0c0]], w = 0.055 })`: A glazed notice case on a wall, black framed, with paper and cork behind its glass (P246, P1171). papers: [from, to, colour], shares of its width.
 - `waterButt(f, u, o, y, { high = 1.25, r = 0.33, look = gloss(0x1d2422, 'black') } = {})`: A dark plastic water butt on the ground or a plinth at y (P1117): ribs round it, a lid, a tap towards +o.
+- `leafedNoticeCase(f, u0, u1, y0, y1, { leaves = 1, o = 0, look = gloss(0x5b2a20, 'brown'), sheets = [0xe9e7de, 0xdfe3e2, 0xf0eadb], back = 0xa9a79f, deep = 0.09, seed = 1 } = {})`: A glazed case for notices or a menu on a wall at o: `leaves` doors side by side in painted frames, sheets of paper pinned behind the glass. look: its paint; sheets: colours of the paper.
+- `writing(f, u0, u1, y0, y1, o, ink, high = 0.05, seed = 1)`: Lines of writing too small to read, from u0 to u1 and down from y1 to y0 on a face at o: each line broken into words; high: from one line to the next.
+- `chalkedBoard(f, u0, u1, y0, y1, bands, { edge = gloss(0xeceae4), o = 0, rim = 0.035, seed = 1 } = {})`: A board of boat trips or dishes hung on a wall at o: `bands` from the top down, each [its share of the height, its colour, the colour of its writing (none if left out), how high a line of it is]; edge: its frame.
 
 ### kit/furniture.js
 What stands in a garden or on a terrace: chairs, tables, parasols, barbecues, pots. Most of it stands at u, o of a frame, at height y; `turn` is round from the way the frame looks.
@@ -232,6 +235,8 @@ What stands in a garden or on a terrace: chairs, tables, parasols, barbecues, po
 - `basketTub(f, u, o, y, turn = 0)`: A tub chair of tan basketwork: arms and back one curved band that is highest behind, on four short feet. turn: the way its sitter looks, from o.
 - `tubTable(f, u, o, y, { r = 0.55, square = false, turn = 0, chairs = [] } = {})`: A table of the same basketwork with a sheet of glass on it: round, r its half width, or `square`; chairs: the turns at which its chairs stand, each looking at it.
 - `boxPlanter(f, u, o, y, { wide = 0.62, high = 0.44, turn = 0, hex = 0xa39a8c } = {})`: A square planter of weathered boards on four short feet, a flat rim round its top, full of earth: its middle at u, o, `wide` across (P838).
+- `boardedPlanter(f, u, o, y, { l = 1.5, w = 0.42, h = 0.58, turn = 0, boards = 5, tones = [0x5d5a4c, 0x646052, 0x565346], plate = false, seed = 1 } = {})`: A long planter of weathered boards laid level, with gaps between them, on a dark plinth (the Parade's, P307): its middle at u, o of f, l long and w wide, h high; plate: a white notice screwed to its front.
+- `steelTrolley(f, u0, u1, o0, o1, y, high = 0.85, look = gloss(0x8e9294, 'grey'))`: A trolley of grey steel tube on castors with two trays, as plants for sale stand on (P308): from u0 to u1 and o0 to o1, high tall.
 
 ### kit/ground.js
 What is underfoot: paving, flags, brick.
@@ -257,6 +262,8 @@ What is underfoot: paving, flags, brick.
 - `SAND_SLABS`: Sand-coloured slabs for `bigFlags`.
 - `poolRoller(f, [u0, o0], [u1, o1], y, look = of('render', 0x1d4a86))`: The roller a pool's cover winds on: a drum of blue quilted sheet between two stands, its axle from [u0, o0] to [u1, o1].
 - `raisedRound(f, line, inner, y0, y1, { stone, cope = of('concrete', 0xc9b99c), wide = 0.42, floor = SANDY[0], seed = 1 } = {})`: A raised floor with a curved front: `line` [u, o] places round its edge from left to right as one looks at it, and `inner` the place they all see; y0 the ground before it, y1 its floor. Rough stone in front, flat stones along the top.
+- `roadStrip(line, wide, look, up = 0.022)`: A strip laid on the ground along places [x, z, y], `wide` across and `up` above it: a painted line on a road, or a band of pale setts or cement across tar. look: a colour, or several that change from one place to the next.
+- `graniteKerb(line, { wide = 0.18, up = 0.1 } = {})`: A kerb of long granite stones along places [x, z, y], each stone from one place to the next, `wide` across and standing `up` over the road; the road is on the side to the left of the line as the map has it.
 
 ### kit/lettering.js
 The words on signs (tools/scenery/lettering.py makes their shapes from open typefaces, each picked to match its sign's photograph).
@@ -403,6 +410,8 @@ Roofs: slopes of slates and tiles with their undersides, edges, hips and boards.
 - `outSlope(f, u, way, { o0, o1, y, half, drop }, draw)`: One slope of a roof whose ridge runs straight out from the front `f` at u, height y: way 1 the slope that falls to the right, -1 to the left. draw(g, a, b, [0, y], [half, y - drop]) is handed the slope's own frame g, in which u runs between a and b (the roof's back at o0 and its front edge at o1, turned for g) and o down the slope's way, just as `pantiles`, `slated` and `corrugated` want them.
 - `shedDormer(f, { u0, u1, o, y0, y1, slope, rise = 0.2, holes = [], look = gloss(0xeceef0), edge = DORMER_EDGE, cover = DORMER_FELT, trim = gloss(0xf3f4f5), over = 0.12, high = 0.15, cheeks = [true, true], ledge = true })`: A wide dormer in white boards under a nearly flat roof of its own, standing on a slope (P1573, P1574): f looks out of it. Its face stands at o from u0 to u1, y0 up to y1; `slope`: how far the big roof climbs for each metre back, `rise`: how far its own does; the two meet behind. holes: its windows; cheeks: which sides show their boards, [at u0, at u1]; over: how far its roof stands out on each side.
 - `eaveBox(f, { tip, foot, top, o = 0.05, look = gloss(0x3b332e, 'brown') })`: A boxed eave seen from the gable's end: the dark board that closes it, its lower edge a hollow curve from the tip of the eave in to the wall (P1564, P1574). tip, foot: [u, y] of its outer point and where it ends on the wall; top: where its curve begins, up under the verge.
+- `clippedGable({ mid, ridge: top, front, back }, y)`: The line of a half-hipped gable's wall, as [o, y] from the back to the front, for a wall that runs across the house: up both slopes and level at `y` between them. mid, ridge, front, back: as `clippedRoof` has them.
+- `clippedRoof(f, { u0, u1, mid, ridge: top, front, back, left, right, over = 0.14, skin = {}, caps = CREST, verge, spout = BLACK, spouts = [true, true], seed = 1 })`: A roof of slates whose gables are cut off at the top by small hips, as on old houses in Hugh Town (P308, P398). front, back: [o, y] where each slope meets its wall; left, right: [height of the small hip's foot, how far in the ridge begins], or nothing for a plain gable; over: how far the eaves stand out; skin: the slates, as `slated` has them; verge: the board or mortar up the gables; spouts: front, back.
 
 ### kit/walls.js
 Walls of a house: stone, boards, hung slates, piers, and plain ones with their openings; lower blocks and wings.
@@ -528,6 +537,8 @@ Windows, doors and what goes with them, more than kit.js has: what a wall leaves
 - `archedBoards(f, p, o, { from = p.c - p.r, to = p.c + p.r, n = 6, wood = [0x2e2320, 0x332825, 0x291f1d], thick = 0.045, straps = [], back = false, seed = 1 } = {})`: Upright boards cut to the head of an arched opening p (`roundArch` or `pointedArch`), their face at o: a door, or one leaf of two (from, to: its edges). n: how many boards; gaps show dark between them, each has its own shade. back: seen from behind as well.
 - `lightHoles({ lights, y0, y1, deep = 0.16 })`: The bare holes for a wall that `mullionedLights` fills.
 - `mullionedLights(f, { lights, y0, y1, deep = 0.16, band = 0.14, tones = [0x8b8170, 0x94897a, 0x7e7566], glass = 0x1e2628, net = 'diamond', panes = [1, 4], lead = gloss(0x7f8886), sill = null, mesh = [0.085, 0.135], seed = 1 })`: Old square-headed lights side by side in a frame of cut stone with stone mullions between (P246, P1117). lights: [[u0, u1], ...]; band: how broad the stone is round them; net: 'diamond' for leads laid cornerwise, 'bars' for plain panes, null for none; panes: for bars, how many each way; sill: its colour when that differs.
+- `splayedShopWindow(f, { u0, u1, y0, y1, deep = 0.55, splay = 0.45, foot, fascia = 0.2, rise = 0.24, look = UPVC_WHITE, lead = of('render', 0x7f8588), base, goods, seed = 1 })`: A shop window that stands out from its wall on a stone base, its two sides splayed (Tideline's, P308): sheets of plain glass between square painted posts from y0 to y1, a deep painted fascia over them, and a lid of lead leaning back to the wall. u0, u1: at the wall; deep: how far out; splay: how much narrower each side is at its front; foot: where its base ends below; base(g, wall): what makes the base's walls; goods(g, long, i): what each side shows behind its glass, which stands at -0.045.
+- `shopGoods(f, o, { hang, sill, tones = BEADS, seed = 1 })`: Goods in a shop's window, close to only, a finger's breadth before its dark glass at o: strings of beads and shells hung from `hang` ([from u, to u, top, lowest]), and small pots, boxes and bottles standing on `sill` ([from u, to u, y, tallest]). tones: what they are coloured.
 
 ### kit/yardwalls.js
 Walls, boulders and fences of gardens and yards, along a line of places.
@@ -677,6 +688,9 @@ Walls, boulders and fences of gardens and yards, along a line of places.
 - `petunias`: over a `bush` in a flower box (P1478)
 - `redpetunias`: red and a few pale ones among their leaves (P1406)
 - `pinkice`: the brighter kind beside `purpleice`, crimson buds among it (P1374)
+- `whitepetunias`: white, in the Parade's planters (P307), as is the next
+- `lobelia`: violet
+- `purplepetunias`: over the sills of the cream restaurant (P307)
 - `goldpetunias`: yellow and violet (P1406)
 - `fewdaisies`: the same with more leaf than flower, magenta ones among them
 - `strawtussock`: the same in winter, most of it straw (P787)
