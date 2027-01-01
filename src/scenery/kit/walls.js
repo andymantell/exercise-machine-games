@@ -1,12 +1,12 @@
 // Walls of a house: stone, boards, hung slates, piers, and plain ones with their openings; lower blocks and wings.
 import { blunt, hewn, fitted, oldwall } from '../hewn.js';
-import { ashlar, block, boulder, chance, ridge, shiplap, timber } from '../kit.js';
+import { ashlar, block, boulder, chance, corrugated, ridge, shiplap, timber } from '../kit.js';
 import { Frame, lin, LOOK } from '../parts.js';
 import { granite, POINTING, slated } from '../recipes.js';
 import { LAYER } from '../textures.js';
-import { between, edged, flipped, gloss, hexes, lineAt, mirrored, of, outward, paint, tint } from './basics.js';
+import { between, flipped, gloss, hexes, lineAt, mirrored, of, outward, edged, paint, tint } from './basics.js';
 import { lichenSlate, slatePitch } from './roofs.js';
-import { boardTrim, ledgesAndHeads } from './windows.js';
+import { ledgesAndHeads, boardTrim } from './windows.js';
 
 const BARE = hexes([0x8f8371, 0x7d7264, 0xa0917b, 0x857a6c, 0x9a8a72]);
 // A wall in a frame, of granite or one finish; `top` is [[u, y], ...] from left to right.
@@ -477,4 +477,20 @@ export function boardAndBatten(m, f, { u0, u1, o = 0, y0, top, holes = [], tones
     const c = Math.min(u1 - h, Math.max(u0 + h, u0 + i * w)), t = timber(f, tones[Math.floor(chance(seed + i * 2.9) * tones.length)], 'y', i * 0.37 + seed), skin = { ...t, color: t.color.map((v) => Math.min(255, v * pale * (0.92 + 0.16 * chance(seed + i * 7.3)))) }; let from = y0;
     for (const g of [...holes.filter((q) => q.u0 < c && q.u1 > c).sort((p, q) => p.y0 - q.y0), null]) { const a = g ? g.y0 : roof(c - h), b = g ? g.y0 : roof(c + h); if (Math.min(a, b) > from + 0.03) { m.flat(f, [[c - h, P, from], [c + h, P, from], [c + h, P, b], [c - h, P, a]], [0, 1, 0], skin); for (const [u, s, y] of [[c - h, -1, a], [c + h, 1, b]]) m.flat(f, [[u, o, from], [u, P, from], [u, P, y], [u, o, y]], [s, 0, 0], { ...skin, color: skin.color.map((v) => v * 0.8) }); } from = g ? g.y1 : 0; }
   }
+}
+
+// A barn or shed of upright boards under one ridge. ridge: [o, y]; front, back: { o: its wall, eave: [o, y] }; cover: { sheet: a look } for corrugated sheets or { slates: a kind, grown } for slates; walls: for front, back, left and right (the sides at u0 and u1) what is
+// other than boards of `tones`: { look } painted or rendered, { tones, look } other boards, holes (places in u, or in o for the sides), open: no wall there, and dark inside. verge, cap: the boards up the gables and along the ridge.
+export function boardedBarn(m, f, { u0, u1, ridge: [om, ym], front, back, foot, cover, walls = {}, tones = SILVER, look = BOARDS, wide = 0.16, verge = look, cap = verge, over = 0.14, inside = of('render', 0x1c1a19), spout, seed = 1 }) {
+  const near = m.level > 2, fine = m.level > 1, drop = (S) => (ym - S.eave[1]) / Math.abs(S.eave[0] - om), y = (o) => ym - 0.09 - drop(o > om ? front : back) * Math.abs(o - om), a = u0 - over, b = u1 + over;
+  const wall = (g, s, place, w, k) => { const W = { ...place, holes: m.level > 0.5 ? flipped(s, w.holes ?? []) : [] }; if (w.open) return; if (w.look && !w.tones) m.wall(g, { ...W, look: w.look }); else uprightBoards(m, g, { ...W, tones: w.tones ?? tones, look: w.look ?? look, wide, seed: seed + k }); };
+  const R = f.back(0, 0), F = walls.front ?? {}, B = walls.back ?? {};
+  wall(f, 1, { u0, u1, o: front.o, y0: foot, top: [[u0, y(front.o)], [u1, y(front.o)]] }, F, 1); wall(R, -1, { u0: -u1, u1: -u0, o: -back.o, y0: foot, top: [[-u1, y(back.o)], [-u0, y(back.o)]] }, B, 2);
+  for (const [u, way, w] of [[u0, -1, walls.left ?? {}], [u1, 1, walls.right ?? {}]]) { const { g, s } = outward(f, u, way), line = [[back.o, y(back.o)], [om, y(om)], [front.o, y(front.o)]].map(([o, v]) => [s * o, v]).sort((p, q) => p[0] - q[0]); wall(g, s, { u0: line[0][0], u1: line[2][0], y0: foot, top: line }, w, 3 + way);
+    const edge = [back.eave, [om, ym], front.eave].map(([o, v]) => [s * o, v + 0.035]).sort((p, q) => p[0] - q[0]), deep = m.level < 1 ? 0.28 : 0.2; for (let i = 1; i < 3; i++) { const [[p, h], [q, k]] = [edge[i - 1], edge[i]]; m.flat(g, [[p, over + 0.01, h], [q, over + 0.01, k], [q, over + 0.01, k - deep], [p, over + 0.01, h - deep]], [0, 1, 0], verge); m.flat(g, [[p, 0, h - deep], [q, 0, k - deep], [q, over + 0.01, k - deep], [p, over + 0.01, h - deep]], [0, 0, -1], verge); } }
+  if (F.open || B.open || walls.left?.open || walls.right?.open) { m.box(f, u0 + 0.12, u1 - 0.12, back.o + 0.1, front.o - 0.1, foot, foot + 0.02, inside, { back: true }); for (const S of [front, back]) m.flat(f, [[u0, om, ym - 0.12], [u1, om, ym - 0.12], [u1, S.o, y(S.o) - 0.03], [u0, S.o, y(S.o) - 0.03]], [0, 0, -1], inside); const dark = { ...inside }; for (const [g, p, q, h] of [[f, u0, u1, back.o + 0.1], [R, -u1, -u0, -front.o + 0.1]]) if (!(g === f ? B.open : F.open)) m.wall(g, { u0: p, u1: q, o: h, y0: foot, top: [[p, y(g === f ? back.o : front.o) - 0.05], [q, y(g === f ? back.o : front.o) - 0.05]], look: dark }); for (const [u, way, w] of [[u0 + 0.12, 1, walls.left], [u1 - 0.12, -1, walls.right]]) if (!w?.open) { const { g, s } = outward(f, u, way), line = [[back.o, y(back.o) - 0.05], [om, y(om) - 0.05], [front.o, y(front.o) - 0.05]].map(([o, v]) => [s * o, v]).sort((p, q) => p[0] - q[0]); m.wall(g, { u0: line[0][0], u1: line[2][0], y0: foot, top: line, look: dark }); } }
+  for (const [S, k] of [[front, 1], [back, 2]]) { const e = S.eave, way = Math.sign(e[0] - om);
+    if (cover.slates) { slatePitch(m, f, { u0: a, u1: b, top: [om, ym], foot: e, kind: cover.slates, ...(cover.grown && { grown: cover.grown }), seed: seed + k, wide: 0.3, gauge: 0.22, fascia: verge, spout: spout ?? verge, trough: Boolean(spout) }); continue; }
+    corrugated(m, f, { u0: a, u1: b, o0: om, y0: ym, o1: e[0], y1: e[1] }, cover.sheet, { pitch: 0.15, deep: 0.028, seed: seed + k, vary: 0.1, ...cover.waves }); m.flat(f, [[a, om, ym - 0.05], [b, om, ym - 0.05], [b, e[0], e[1] - 0.05], [a, e[0], e[1] - 0.05]], [0, 0, -1], verge); m.flat(f, [[a, e[0] - way * 0.02, e[1] - 0.17], [b, e[0] - way * 0.02, e[1] - 0.17], [b, e[0] - way * 0.02, e[1] - 0.01], [a, e[0] - way * 0.02, e[1] - 0.01]], [0, way, 0], verge); }
+  if (fine) for (const S of [front, back]) { const w = near ? 0.17 : 0.2, s = Math.sign(S.eave[0] - om); m.flat(f, [[a, om, ym + 0.075], [b, om, ym + 0.075], [b, om + s * w, ym + 0.065 - w * drop(S)], [a, om + s * w, ym + 0.065 - w * drop(S)]], [0, s * drop(S), 1], cap); }
 }

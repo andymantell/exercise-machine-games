@@ -260,8 +260,8 @@ export const paleFence = (m, f, a, b, foot, high, n, seed) => { // upright board
 const GREYED = [0x9a8272, 0x8c7566, 0xa68f7f, 0x7f6a5c];
 const FENCE = of('boards', 0x9a8068);
 // A close fence of greyed upright boards along [u, o] places, from height y0 to y1.
-export function closeFence(m, f, line, y0, y1, seed) {
-  for (let i = 1; i < line.length; i++) { const A = f.at(...line[i - 1], 0), B = f.at(...line[i], 0), g = new Frame(A[0], A[2], B[0] - A[0], B[2] - A[2]), l = Math.hypot(B[0] - A[0], B[2] - A[2]); if (m.level < 3) { m.box(g, 0, l, -0.05, 0.05, y0, y1, FENCE, { back: true }); continue; } for (const s of [1, -1]) { const h = s > 0 ? g : new Frame(B[0], B[2], A[0] - B[0], A[2] - B[2]); boards(m, h, { u0: 0, u1: l, o: 0.03, y0, top: [[0, y1], [l, y1]], tones: GREYED, look: FENCE, wide: 0.14, seed: seed + i + s }); } m.box(g, 0, l, -0.07, 0.07, y1, y1 + 0.04, timber(g, 0xa9978a, 'u', i), { under: true, back: true }); }
+export function closeFence(m, f, line, y0, y1, seed, { look = FENCE, tones = GREYED } = {}) {
+  for (let i = 1; i < line.length; i++) { const A = f.at(...line[i - 1], 0), B = f.at(...line[i], 0), g = new Frame(A[0], A[2], B[0] - A[0], B[2] - A[2]), l = Math.hypot(B[0] - A[0], B[2] - A[2]); if (m.level < 3) { m.box(g, 0, l, -0.05, 0.05, y0, y1, look, { back: true }); continue; } for (const s of [1, -1]) { const h = s > 0 ? g : new Frame(B[0], B[2], A[0] - B[0], A[2] - B[2]); boards(m, h, { u0: 0, u1: l, o: 0.03, y0, top: [[0, y1], [l, y1]], tones, look, wide: 0.14, seed: seed + i + s }); } m.box(g, 0, l, -0.07, 0.07, y1, y1 + 0.04, timber(g, 0xa9978a, 'u', i), { under: true, back: true }); }
 }
 
 // A garden gate of upright boards from a to b, its top in a shallow curve.
