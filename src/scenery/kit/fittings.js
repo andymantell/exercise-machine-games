@@ -1,5 +1,5 @@
 // What is fixed to a house: aerials, lamps, name slates, meters, pipes.
-import { block, chance, timber, PAINTS, gutter } from '../kit.js';
+import { PAINTS, block, chance, gutter, timber } from '../kit.js';
 import { Frame, LOOK, lin } from '../parts.js';
 import { gloss, of, paint } from './basics.js';
 import { lettering } from './lettering.js';
@@ -83,8 +83,8 @@ export const bentPipe = (m, f, places, look = LOOK.white, r = 0.034) => { if (m.
 const TARRED = of('concrete', 0x5d5346);
 const STEPS = of('concrete', 0x3a3836);
 // A telegraph pole at [x, z], from y0 to y1, with two short irons at its head; turn: which way those point.
-export function telegraphPole(m, [x, z], y0, y1, { turn = 0.2, look = TARRED } = {}) {
-  if (m.level < 1) return; m.mesh.bar([x, y0, z], [x, y1, z], 0.13, look, m.level > 2 ? 12 : 5); const c = 0.28 * Math.cos(turn), s = 0.28 * Math.sin(turn);
+export function telegraphPole(m, [x, z], y0, y1, { turn = 0.2, look = TARRED, r = 0.13 } = {}) {
+  m.mesh.bar([x, y0, z], [x, y1, z], r, look, m.level > 2 ? 12 : m.level < 1 ? 4 : 5); if (m.level < 1) return; const c = 0.28 * Math.cos(turn), s = 0.28 * Math.sin(turn);
   if (m.level > 1) for (const d of [0.5, 0.9]) m.mesh.bar([x - c, y1 - d, z - s], [x + c, y1 - d, z + s], 0.025, STEPS, 5);
 }
 
@@ -178,9 +178,10 @@ export function gutterEither(m, f, u0, u1, o, y, look, way = 1) { if (m.level > 
 export function dishAt(m, c, n, look = gloss(0x4a4e52, 'grey')) { const l = Math.hypot(...n), d = n.map((v) => v / l), a = [d[2], 0, -d[0]], k = Math.hypot(...a), e = a.map((v) => v / k), g = [d[1] * e[2] - d[2] * e[1], d[2] * e[0] - d[0] * e[2], d[0] * e[1] - d[1] * e[0]], P = (r, t, h) => [0, 1, 2].map((i) => c[i] + (e[i] * Math.cos(t) + g[i] * Math.sin(t)) * r + d[i] * h); for (let j = 0; j < 3; j++) for (let i = 0; i < 16; i++) { const t0 = (i / 16) * Math.PI * 2, t1 = ((i + 1) / 16) * Math.PI * 2, r0 = j * 0.1, r1 = r0 + 0.1, h = (r) => r * r * 0.9, q = [P(r0, t0, h(r0)), P(r1, t0, h(r1)), P(r1, t1, h(r1)), ...(j ? [P(r0, t1, h(r0))] : [])]; m.mesh.poly(q, look); m.mesh.poly([...q].reverse(), look); } m.mesh.bar(P(0.28, 0, 0.07), P(0, 0, 0.3), 0.008, look, 4); }
 
 const BLACK_WALLDISH = gloss(0x24262a, 'black');
-// A dish for the television on a wall: u, o where its bracket stands, y its middle, r its half width, turned `way` along the wall.
-export function wallDish(m, f, u, o, y, look, r = 0.34, way = 0.4) {
+// A dish for the television on a wall: u, o where its bracket stands, y its middle, r its half width, turned `way` along the wall; rim: a look for its edge, where it hangs on a wall as white as itself.
+export function wallDish(m, f, u, o, y, look, r = 0.34, way = 0.4, rim) {
   const [x, , z] = f.at(u, o + 0.3, 0), d = [f.n[0] + f.t[0] * way, 0.25, f.n[1] + f.t[1] * way], l = Math.hypot(...d), n = d.map((v) => v / l), h = Math.hypot(n[0], n[2]), s = [-n[2] / h, 0, n[0] / h], t = [s[1] * n[2] - s[2] * n[1], s[2] * n[0] - s[0] * n[2], s[0] * n[1] - s[1] * n[0]], N = m.level > 2 ? 20 : 8, ring = (q, k) => Array.from({ length: N }, (_, i) => { const c = Math.cos((i / N) * 6.2832) * q, e = Math.sin((i / N) * 6.2832) * q; return [x + s[0] * c + t[0] * e + n[0] * k, y + t[1] * e + n[1] * k, z + s[2] * c + t[2] * e + n[2] * k]; });
+  if (rim && m.level > 1) { const E = ring(r * 1.01, 0.07); E.forEach((p, i) => m.mesh.bar(p, E[(i + 1) % N], 0.012, rim, 4)); }
   const A = ring(r, 0.07), B = ring(r * 0.55, 0.01), C = [x, y, z]; for (let i = 0; i < N; i++) { const j = (i + 1) % N; for (const q of [[A[i], A[j], B[j], B[i]], [B[i], B[j], A[j], A[i]], [B[i], B[j], C], [C, B[j], B[i]]]) m.mesh.poly(q, look); } m.mesh.bar(f.at(u, o, y - 0.05), C, 0.025, BLACK_WALLDISH, 5); const tip = C.map((v, k) => v + n[k] * r * 1.1 - t[k] * 0.1); m.mesh.bar(C.map((v, k) => v - t[k] * r), tip, 0.01, BLACK_WALLDISH, 4); m.mesh.bar(tip, tip.map((v, k) => v - n[k] * 0.09), 0.03, look, 6);
 }
 
@@ -218,10 +219,10 @@ const LIME = of('render', 0xdcd9d0);
 export function bunting(m, f, u0, u1, o, y, seed) { if (m.level < 2) return; const looks = [0xd8cfc4, 0xc99a96, 0x8fa3b5, 0xd9d3b4, 0x9db09a, 0xe2ddd6, 0xa57f8d].map((h) => of('render', h)), n = Math.round((u1 - u0) / 0.24), sag = (t) => -0.05 * Math.sin(((t * 4) % 1) * 3.1416); for (let i = 0; i < n; i++) { const t = (i + 0.5) / n, u = u0 + (u1 - u0) * t, h = y + sag(t), w = (chance(i + seed) - 0.5) * 0.1, look = looks[Math.floor(chance(i * 3.3 + seed) * 7)]; for (const q of [1, -1]) m.flat(f, [[u - 0.075, o, h], [u + 0.075, o, h], [u + w, o + 0.03, h - 0.27]], [0, q, 0], look); if (m.level > 2) m.mesh.bar(f.at(u - (u1 - u0) / n / 2, o, y + sag(i / n)), f.at(u + (u1 - u0) / n / 2, o, y + sag((i + 1) / n - 1e-6)), 0.004, LIME, 3); } }
 
 const IRON_LAMPPOST = gloss(0x1a1b1d, 'black');
-// A black iron street lamp (P304): a fluted foot, a slim shaft, a four-sided lantern.
-export function lampPost(m, f, u, o, y) {
-  const near = m.level > 2, fine = m.level > 1, [x, , z] = f.at(u, o, 0), T = y + 4.35, lathe = (rings, look = IRON_LAMPPOST, sides = near ? 12 : 6) => m.mesh.lathe({ x, z, sides, rings: rings.map(([r, h]) => [r, y + h]), ...look }); if (!fine) { m.mesh.bar([x, y, z], [x, T + 0.6, z], 0.06, IRON_LAMPPOST, 4); return; }
-  lathe([[0.17, -0.2], [0.17, 0.12], [0.12, 0.2], [0.1, 0.75], [0.13, 0.82], [0.13, 0.88], [0.06, 1.0], [0.05, 3.1], [0.07, 3.14], [0.07, 3.2], [0.04, 3.28], [0.035, 4.2], [0.07, 4.3], [0.03, 4.36]]); m.mesh.bar(f.at(u - 0.25, o, y + 3.5), f.at(u + 0.25, o, y + 3.5), 0.014, IRON_LAMPPOST, 5);
+// A black iron street lamp (P304): a fluted foot, a slim shaft, a four-sided lantern. high: to the lantern's foot (a taller one: P1573).
+export function lampPost(m, f, u, o, y, { high = 4.35 } = {}) {
+  const near = m.level > 2, fine = m.level > 1, [x, , z] = f.at(u, o, 0), T = y + high, up = high - 4.35, lathe = (rings, look = IRON_LAMPPOST, sides = near ? 12 : 6) => m.mesh.lathe({ x, z, sides, rings: rings.map(([r, h]) => [r, y + h]), ...look }); if (!fine) { m.mesh.bar([x, y, z], [x, T + 0.6, z], 0.06, IRON_LAMPPOST, 4); return; }
+  lathe([[0.17, -0.2], [0.17, 0.12], [0.12, 0.2], [0.1, 0.75], [0.13, 0.82], [0.13, 0.88], [0.06, 1.0], [0.05, 3.1 + up], [0.07, 3.14 + up], [0.07, 3.2 + up], [0.04, 3.28 + up], [0.035, 4.2 + up], [0.07, 4.3 + up], [0.03, 4.36 + up]]); m.mesh.bar(f.at(u - 0.25, o, y + 3.5 + up * 1.4), f.at(u + 0.25, o, y + 3.5 + up * 1.4), 0.014, IRON_LAMPPOST, 5);
   const q = (a, h, b, k, look, s = 1) => { for (const [p, r] of [[[-1, 1], [1, 1]], [[1, 1], [1, -1]], [[1, -1], [-1, -1]], [[-1, -1], [-1, 1]]]) m.flat(f, [[u + p[0] * a, o + p[1] * a, h], [u + r[0] * a, o + r[1] * a, h], [u + r[0] * b, o + r[1] * b, k], [u + p[0] * b, o + p[1] * b, k]], [p[0] + r[0], p[1] + r[1], s], look); };
   q(0.11, T, 0.19, T + 0.5, gloss(0xc9c9bd), -0.2); q(0.24, T + 0.5, 0.06, T + 0.72, IRON_LAMPPOST); q(0.06, T + 0.72, 0.05, T + 0.8, IRON_LAMPPOST); m.box(f, u - 0.24, u + 0.24, o - 0.24, o + 0.24, T + 0.47, T + 0.5, IRON_LAMPPOST, { under: true, back: true }); if (near) for (const a of [-1, 1]) for (const b of [-1, 1]) m.mesh.bar(f.at(u + a * 0.11, o + b * 0.11, T), f.at(u + a * 0.19, o + b * 0.19, T + 0.5), 0.011, IRON_LAMPPOST, 4);
 }
@@ -280,4 +281,57 @@ const STEEL_FLUE = gloss(0x8f979e, 'grey', 70), SOOT = gloss(0x2c2e31, 'black');
 export function steelFlue(m, f, u, o, y, top, r = 0.085) {
   if (m.level < 1) return; const [x, , z] = f.at(u, o, 0), sides = m.level > 2 ? 16 : 6, turned = (rings, look) => m.mesh.lathe({ x, z, sides, rings, ...look });
   turned([[r * 2.1, y - 0.22], [r * 2, y - 0.06], [r * 1.15, y + 0.14], [r, y + 0.16], [r, top - 0.1]], STEEL_FLUE); if (m.level > 1) turned([[r, top - 0.11], [r * 1.5, top - 0.1], [r * 1.5, top - 0.06], [r * 0.9, top - 0.05], [r * 0.9, top - 0.01], [r * 1.7, top], [0.01, top + 0.03]], SOOT);
+}
+
+const NESTWOOD = of('concrete', 0x8c8a82);
+const NESTHOLE = of('concrete', 0x15130f);
+// A long nest box for sparrows up on a wall at o, from u0 to u1: weathered boards, a lid that stands out, `n` round holes in a row under it (P1477).
+export function nestBox(m, f, u0, u1, y0, y1, { o = 0, out = 0.17, n = 5, look = NESTWOOD } = {}) {
+  if (m.level < 1) return; m.box(f, u0, u1, o, o + out, y0, y1 - 0.02, look, { under: true }); if (m.level < 2) return;
+  m.box(f, u0 - 0.03, u1 + 0.03, o, o + out + 0.04, y1 - 0.02, y1 + 0.012, look, { under: true });
+  for (let i = 0; i < n; i++) { const u = u0 + ((u1 - u0) * (i + 0.5)) / n, y = y1 - 0.07; m.flat(f, Array.from({ length: 10 }, (_, k) => [u + 0.022 * Math.cos(k * 0.6283), o + out + 0.003, y + 0.022 * Math.sin(k * 0.6283)]), [0, 1, 0], NESTHOLE); }
+}
+
+// A printed picture on a board, u0 to u1 and y0 to y1, standing o out from a wall: each of `layers`, [hex, height at the left, in the middle, at the right], is a field of colour from that line (shares of the height) down to the
+// foot, the later over the earlier, so that sky, hills and sea come out of three or four of them. bits: [hex, u, y, w, h], small things on it, all shares. back: the board's own colour, for its edge.
+export function picturePanel(m, f, { u0, u1, y0, y1, o = 0, layers, bits = [], back = 0xe8e8e4 }) {
+  if (m.level < 1) return; const W = u1 - u0, H = y1 - y0, n = m.level > 2 ? 10 : 4, U = (s) => u0 + W * s, Y = (s) => y0 + H * Math.min(1, Math.max(0, s)), T = o + 0.022, all = layers.map((l) => lin(l[0])), mean = { ...gloss(0), color: [0, 1, 2].map((i) => (all.reduce((s, c) => s + c[i], 0) / all.length) * 0.85) };
+  if (m.level < 2) { m.flat(f, [[u0, T, y0], [u1, T, y0], [u1, T, y1], [u0, T, y1]], [0, 1, 0], mean); return; }
+  for (const [a, b, n2] of [[[u0, y0], [u1, y0], [0, 0, -1]], [[u1, y0], [u1, y1], [1, 0, 0]], [[u1, y1], [u0, y1], [0, 0, 1]], [[u0, y1], [u0, y0], [-1, 0, 0]]]) m.flat(f, [[a[0], o, a[1]], [b[0], o, b[1]], [b[0], T, b[1]], [a[0], T, a[1]]], n2, gloss(back));
+  const line = ([, a, b, c], s) => Math.min(1, Math.max(0, a * (1 - s) * (1 - 2 * s) + b * 4 * s * (1 - s) + c * s * (2 * s - 1))), over = (k, s) => Math.max(0, ...layers.slice(k + 1).map((l) => line(l, s)));
+  layers.forEach((l, k) => { const look = gloss(l[0]); for (let i = 0; i < n; i++) { const p = i / n, q = (i + 1) / n, a = line(l, p), b = line(l, q), c = Math.min(a, over(k, p)), e = Math.min(b, over(k, q)); if (a - c < 1e-3 && b - e < 1e-3) continue; m.flat(f, [[U(p), T, Y(c)], [U(q), T, Y(e)], [U(q), T, Y(b)], [U(p), T, Y(a)]], [0, 1, 0], look); } });
+  if (m.level > 2) for (const [hex, u, y, w, h] of bits) m.flat(f, [[U(u), T + 0.01, Y(y)], [U(u + w), T + 0.01, Y(y)], [U(u + w), T + 0.01, Y(y + h)], [U(u), T + 0.01, Y(y + h)]], [0, 1, 0], gloss(hex));
+}
+
+// Words painted on old planks, one over another on a wall, no two the same length (P1573, P1574). planks: [colour, name of its lettering or null, colour of its words] from the top down.
+export function wordBoards(m, f, { u0, u1, y0, y1, o = 0, planks, seed = 1 }) {
+  const n = planks.length, h = (y1 - y0) / n; if (m.level < 2) { if (m.level > 0.5) m.flat(f, [[u0, o + 0.02, y0], [u1, o + 0.02, y0], [u1, o + 0.02, y1], [u0, o + 0.02, y1]], [0, 1, 0], of('boards', 0x8b9490)); return; }
+  planks.forEach(([look, name, ink = 0x2c3336], i) => { const y = y1 - i * h, a = u0 + 0.045 * chance(seed + i * 2.3), b = u1 - 0.045 * chance(seed + i * 4.1), t = (chance(seed + i * 7.7) - 0.5) * 0.012; block(m, f, a, b, o + 0.005, o + 0.03 + 0.012 * chance(seed + i), y - h * 0.94, y - h * 0.04, of('boards', look), { c: 0.004, way: ([u, d, v]) => [u, d, v + ((u - a) / (b - a) - 0.5) * t] }); if (name) lettering(m, f, name, { mid: (a + b) / 2, o: o + 0.045, y: y - h * 0.76, high: h * 0.5, wide: (b - a) * 0.84, look: gloss(ink) }); });
+}
+
+const NET_CLOTH = of('render', 0x9fb0bb);
+const NET_TWINE = of('render', 0x7f93a1);
+// A fishing net hung along a wall for show: its top edge looped from hook to hook, its folds hanging to a ragged foot (P1573). `cloth`: how it looks where the mesh is too fine to tell.
+export function hungNet(m, f, { u0, u1, o = 0.03, y0, y1, hooks = 3, sag = 0.18, cloth = NET_CLOTH, twine = NET_TWINE, seed = 1 }) {
+  if (m.level < 2) { if (m.level > 0.5) m.flat(f, [[u0, o, y0], [u1, o, y0], [u1, o, y1 - sag], [u0, o, y1 - sag]], [0, 1, 0], cloth); return; }
+  const near = m.level > 2, n = near ? 28 : 8, top = (t) => { const k = (t * (hooks - 1)) % 1; return y1 - sag * 4 * k * (1 - k); }, foot = (t) => y0 + 0.1 * Math.sin(t * 9 + seed), at = (t, k, d = 0) => [u0 + (u1 - u0) * t, o + 0.05 * k * (0.5 + 0.5 * Math.sin(t * 34 + k * 2 + seed)) + d, foot(t) + (top(t) - foot(t)) * (1 - k)], row = near ? 4 : 1;
+  for (let i = 0; i < n; i++) for (let j = 0; j < row; j++) { const a = i / n, b = (i + 1) / n, k = j / row, l = (j + 1) / row, tone = 0.92 + 0.12 * Math.sin(a * 34 + k * 2 + seed + 1.2); m.flat(f, [at(a, l), at(b, l), at(b, k), at(a, k)], [0, 1, 0], { ...cloth, color: cloth.color.map((v) => v * tone) }); }
+  if (near) for (let i = -6; i < 26; i++) for (const s of [1, -1]) { const p = []; for (let j = 0; j <= 6; j++) { const t = (i + s * j * 1.15 + (s < 0 ? 6 : 0)) / 25; if (t >= 0 && t <= 1) p.push(f.at(...at(t, j / 6, 0.006))); } for (let j = 1; j < p.length; j++) m.mesh.bar(p[j - 1], p[j], 0.0035, twine, 3); }
+  for (let i = 0; i < (near ? n : 6); i++) { const k = near ? n : 6; m.mesh.bar(f.at(...at(i / k, 0, 0.01)), f.at(...at((i + 1) / k, 0, 0.01)), 0.012, twine, 4); }
+}
+
+// A water or hydrant marker: a stub of concrete post with an enamel plate at its head (P1573, P1564). plate: its colour.
+export function markerPost(m, f, u, o, y, { plate = 0xe0b322, high = 0.72 } = {}) { if (m.level < 1) return; m.box(f, u - 0.06, u + 0.06, o - 0.05, o + 0.05, y - 0.2, y + high - 0.1, of('concrete', 0x8d8a83), { back: true }); m.box(f, u - 0.13, u + 0.13, o + 0.05, o + 0.075, y + high - 0.3, y + high + 0.02, gloss(plate), { back: true, under: true }); if (m.level > 2) m.box(f, u - 0.07, u + 0.07, o + 0.075, o + 0.078, y + high - 0.17, y + high - 0.13, gloss(0x24262a, 'black')); }
+
+// A glazed notice case on a wall, black framed, with paper and cork behind its glass (P246, P1171). papers: [from, to, colour], shares of its width.
+export function noticeCase(m, f, { u0, u1, y0, y1, deep = 0.09, look = gloss(0x1b1c1d, 'black'), papers = [[0.06, 0.5, 0xd9dcd6], [0.54, 0.94, 0x9fb0c0]], w = 0.055 }) {
+  if (m.level < 1) return; m.box(f, u0, u1, 0, deep * 0.6, y0, y1, look, { under: true }); if (m.level < 2) { m.flat(f, [[u0 + w, deep * 0.62, y0 + w], [u1 - w, deep * 0.62, y0 + w], [u1 - w, deep * 0.62, y1 - w], [u0 + w, deep * 0.62, y1 - w]], [0, 1, 0], of('render', 0xa9b2b4)); return; }
+  for (const r of [[u0, u1, y0, y0 + w], [u0, u1, y1 - w, y1], [u0, u0 + w, y0 + w, y1 - w], [u1 - w, u1, y0 + w, y1 - w]]) m.box(f, r[0], r[1], 0, deep, r[2], r[3], look, { under: true });
+  const W = u1 - u0 - 2 * w, o = deep * 0.62 + 0.003, q = (a, b, c, d, z, k) => m.flat(f, [[a, z, c], [b, z, c], [b, z, d], [a, z, d]], [0, 1, 0], k); q(u0 + w, u1 - w, y0 + w, y1 - w, o, of('render', 0x6d6a5e)); papers.forEach(([a, b, c], i) => q(u0 + w + W * a, u0 + w + W * b, y0 + w + 0.02 + 0.03 * (i % 2), y1 - w - 0.02, o + 0.003, gloss(c)));
+}
+
+// A dark plastic water butt on the ground or a plinth at y (P1117): ribs round it, a lid, a tap towards +o.
+export function waterButt(m, f, u, o, y, { high = 1.25, r = 0.33, look = gloss(0x1d2422, 'black') } = {}) {
+  const [x, , z] = f.at(u, o, 0), near = m.level > 2, n = near ? 7 : 0, rings = [[r * 0.84, y]]; if (m.level < 1) return; for (let i = 0; i <= n; i++) { const t = (i + 0.5) / (n + 1), q = r * (0.86 + 0.17 * Math.sin(Math.min(1, t * 1.15) * 2.6)), h = y + high * 0.94 * t; rings.push([q - 0.012, h - 0.03], [q, h - 0.02], [q, h + 0.02], [q - 0.012, h + 0.03]); } rings.push([r * 0.86, y + high * 0.95], [r * 0.9, y + high * 0.95], [r * 0.9, y + high * 0.98], [r * 0.5, y + high], [0.001, y + high]);
+  m.mesh.lathe({ x, z, sides: near ? 22 : 8, rings, ...look }); if (near) m.mesh.bar(f.at(u, o + r * 0.8, y + 0.14), f.at(u, o + r + 0.06, y + 0.14), 0.018, look, 6);
 }

@@ -13,6 +13,7 @@ import { lettering } from '../kit/lettering.js';
 import { boardedWall as boarded } from '../kit/walls.js';
 import { foldingChair as sit, tanChair as wicker } from '../kit/furniture.js';
 import { squareStack as stack } from '../kit/chimneys.js';
+import { terrace } from './hellbayyard.js';
 
 export const M = new Frame(-2493.767, -4793.533, 0.82397, 0.56664);
 const WHITE = gloss(0xefece2), BLUE = gloss(0x6fa7c4), TRIM = gloss(0x7ba2b7), CREAM = gloss(0xf1efe6), LIME = of('render', 0xecebe5), SHADE = of('render', 0xe4e2d9), OAT = of('render', 0xd6cbb6), BLACK = gloss(0x232527, 'black'), DARK = of('render', 0x1c1f22);
@@ -205,4 +206,4 @@ function gablets(m) {
       for (const s of [-1, 1]) { const e = c + s * (h + 0.12), v = foot - 0.14; k.flat(g, [[c, a + 0.12, top + 0.1], [c, a - into, top + 0.1], [e, a - 0.1, v + 0.1], [e, a + 0.12, v + 0.1]], [s * 1.2, 0, 1], SLATE); k.flat(g, [[c, a + 0.12, top + 0.1], [e, a + 0.12, v + 0.1], [e, a + 0.12, v - 0.06], [c, a + 0.12, top - 0.06]], [0, 1, 0], CREAM); } } } });
 }
 
-export const HELL_BAY = { 232374294: by((m) => { front(m); wings(m); garden(m); }), 232374342: by(buff), 232374341: by(gablets) };
+export const HELL_BAY = { 232374294: by((m) => { front(m); wings(m); garden(m); terrace(m); }), 232374342: by(buff), 232374341: by(gablets) };
