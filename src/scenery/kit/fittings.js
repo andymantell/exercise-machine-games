@@ -722,3 +722,19 @@ export function bottleSign(m, f, u, o, y, { turn = 0, long = 0.66, stake = 0.32,
   m.box(g, -0.055, 0.055, -T - 0.035, -T, y - 0.25, F + 0.2 * L, look, { back: true, under: true }); for (const [name, wide, mid, up, high] of words) lettering(m, g, name, { mid: x0 + mid * L, o: T + 0.002, y: F + up * L, high: high * L, wide: wide * L, look: ink });
   if (mark) for (let i = 0; i < 3; i++) { const a = 1.5 + i * 2.09, c = Math.cos(a), s = Math.sin(a), q = (r, w) => [x0 + mark[0] * L + (c * r - s * w) * L, T + 0.002, F + mark[1] * L + (s * r + c * w) * L]; m.flat(g, [q(0, 0), q(0.022, -0.012), q(0.046, 0), q(0.022, 0.012)], [0, 1, 0], ink); }
 }
+
+const SIGN_GREY = gloss(0x8d9193, 'grey'), SIGN_RED = gloss(0xb3221c, 'red');
+// A road warning sign on a grey post at u, o on ground at y, its face along +o of f (P1696 has the back of one): a triangle, point up, `plates` small oblong plates under it, clamped to the post by rails. high: to its point; side: the triangle's. What it warns of is left off: a red border and white, no more.
+export function triangleSign(m, f, u, o, y, { high = 2.6, side = 0.68, plates = 1, post: POST = SIGN_GREY } = {}) {
+  const h = side * 0.866, t = y + high, low = t - h, tri = (k, d) => { const c = low + h / 3; return [[-side / 2, low], [side / 2, low], [0, t]].map(([a, b]) => [u + a * k, o + d, c + (b - c) * k]); }; m.mesh.bar(f.at(u, o - 0.035, y - 0.3), f.at(u, o - 0.035, t - h * 0.3), 0.032, POST, m.level > 2 ? 10 : 4);
+  m.flat(f, tri(1, 0), [0, -1, 0], SIGN_GREY); m.flat(f, tri(1, 0.004), [0, 1, 0], SIGN_RED); if (m.level > 0.9) m.flat(f, tri(0.66, 0.009), [0, 1, 0], ENAMEL_WHITE);
+  for (let i = 0; i < plates; i++) { const b = low - 0.07 - i * 0.28; m.box(f, u - side * 0.5, u + side * 0.5, o - 0.002, o + 0.004, b - 0.22, b, ENAMEL_WHITE, { under: true }); m.flat(f, [[u - side * 0.5, o - 0.003, b - 0.22], [u + side * 0.5, o - 0.003, b - 0.22], [u + side * 0.5, o - 0.003, b], [u - side * 0.5, o - 0.003, b]], [0, -1, 0], SIGN_GREY); if (m.level > 1) for (const e of [0.06, 0.16]) m.box(f, u - side * 0.42, u + side * 0.42, o - 0.022, o - 0.003, b - e - 0.02, b - e + 0.01, gloss(0x6d7173, 'grey'), { under: true, back: true }); }
+  if (m.level > 1) for (const e of [0.1, 0.3]) m.box(f, u - side * (0.42 - e * 0.55), u + side * (0.42 - e * 0.55), o - 0.022, o - 0.001, low + e - 0.015, low + e + 0.015, gloss(0x6d7173, 'grey'), { under: true, back: true });
+}
+
+// A small weather station on a roof (P202): a thin mast with a cross of arms for the four winds, each with a knob, and at its head cups that turn and a fin. y0: the foot of the mast; high: its height.
+export function weatherMast(m, f, u, o, y0, { high = 1.0, look = of('render', 0x3a3632) } = {}) {
+  m.mesh.bar(f.at(u, o, y0), f.at(u, o, y0 + high), 0.014, { ...look, whole: true }, 5); if (m.level < 2) return; const y = y0 + high * 0.48;
+  for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { m.mesh.bar(f.at(u, o, y), f.at(u + a * 0.17, o + b * 0.17, y), 0.006, look, 4); m.box(f, u + a * 0.19 - 0.022, u + a * 0.19 + 0.022, o + b * 0.19 - 0.022, o + b * 0.19 + 0.022, y - 0.028, y + 0.028, look, { back: true, under: true }); }
+  m.mesh.bar(f.at(u - 0.13, o, y0 + high * 0.78), f.at(u + 0.1, o, y0 + high * 0.78), 0.007, look, 4); m.flat(f, [[u + 0.02, o, y0 + high * 0.74], [u + 0.12, o, y0 + high * 0.77], [u + 0.1, o, y0 + high * 0.82]], [0, 1, 0], look); m.flat(f, [[u + 0.02, o, y0 + high * 0.74], [u + 0.12, o, y0 + high * 0.77], [u + 0.1, o, y0 + high * 0.82]], [0, -1, 0], look); const [x, , z] = f.at(u - 0.13, o, 0); m.mesh.lathe({ x, z, sides: 10, rings: [[0.01, y0 + high * 0.72], [0.05, y0 + high * 0.75], [0.055, y0 + high * 0.8], [0.01, y0 + high * 0.83]], ...look });
+}

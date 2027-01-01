@@ -34,7 +34,7 @@ export function terraceOfBrick(m) {
   plant(m.mesh, near || m.level > 1 ? gardens.slippatio : gardens.slippatio.filter((r) => r[0] === 'bush' && r[4] > 1.1), m.level);
 }
 // The yard behind each terrace of rendered houses.
-export function yardBehind(m, T, name, ring, wings) { if (!m.level) return; if (m.level < 1) { plant(m.mesh, gardens[name].filter((r) => r[0] === 'bush'), m.level); return; } paving(m, F, ring, T.at[0] < -30 ? 5.735 : 5.715, wings.map((w) => footprint(T, ...w))); plant(m.mesh, m.level > 1 ? gardens[name] : gardens[name].filter((r, i) => (r[0] === 'bush' && i % 2) || (r[0] === 'cordyline' && r[4] > 2.5)), m.level); }
+export function yardBehind(m, T, name, ring, wings) { if (!m.level) return; if (m.level < 1) { plant(m.mesh, gardens[name].filter((r) => r[0] === 'bush' || (r[0] === 'cordyline' && r[4] > 2.5)), m.level); return; } paving(m, F, ring, T.at[0] < -30 ? 5.735 : 5.715, wings.map((w) => footprint(T, ...w))); plant(m.mesh, m.level > 1 ? gardens[name] : gardens[name].filter((r, i) => (r[0] === 'bush' && i % 2) || (r[0] === 'cordyline' && r[4] > 2.5)), m.level); }
 
 // A bed held up by a wall of boulders without mortar, along `line` ([u, o], its outer side to the right as one walks it), closed by `back`, filled with earth to just under the top.
 const GOLD = [0x9c8461, 0x877150, 0xa8906c, 0x776449, 0x917a58, 0xa19276].map(of), SOIL = of(0x4d4234), GAP = of(0x3a3126);
