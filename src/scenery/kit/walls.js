@@ -644,3 +644,10 @@ export function sheetGable(m, g, { o = 0, y0, top }, look, { pitch = 0.146, deep
 export function wallCrack(m, f, line, { o = 0, wide = 0.012, look = of('render', 0x4d4a46), stain = null } = {}) {
   if (m.level < 3) return; for (let i = 1; i < line.length; i++) { const [a, p] = line[i - 1], [b, q] = line[i]; for (const [w, d, l] of [...(stain ? [[wide * 5, 0.003, stain]] : []), [wide, 0.005, look]]) m.flat(f, [[b - w / 2, o + d, q], [b + w / 2, o + d, q], [a + w / 2, o + d, p], [a - w / 2, o + d, p]], [0, 1, 0], l); }
 }
+
+// Boards nailed on a slant across a door or a panel, as on the sliding doors of a shed (Garabeara, P1671), cut to its edges: u0 to u1 and y0 to y1 on a wall at o. way: 1 where they climb to the right, -1 to the left; wide: a board's width; slope: how steeply; tones: their colours.
+export function slantedBoards(m, f, { u0, u1, o = 0, y0, y1, way = 1, wide = 0.16, slope = 1, tones = SILVER, look = BOARDS, seed = 1 }) {
+  m.flat(f, [[u0, o, y0], [u1, o, y0], [u1, o, y1], [u0, o, y1]], [0, 1, 0], m.level > 2 ? GAP : look); if (m.level < 3) return;
+  const L = Math.hypot(1, slope), run = wide * L, from = way > 0 ? y0 - slope * (u1 - u0) : y0, n = Math.ceil((y1 - y0 + slope * (u1 - u0)) / run), cut = (p, k, v, s) => { const out = []; p.forEach((a, i) => { const b = p[(i + 1) % p.length], x = s * (a[k] - v), y = s * (b[k] - v); if (x <= 0) out.push(a); if (x < 0 !== y < 0 && x !== y) { const t = x / (x - y); out.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]); } }); return out; };
+  for (let i = 0; i < n; i++) { const c = from + i * run, at = (u, y) => [u, y + (way > 0 ? slope * (u - u0) : slope * (u1 - u))], q = cut(cut([at(u0, c + 0.006), at(u1, c + 0.006), at(u1, c + run - 0.006), at(u0, c + run - 0.006)], 1, y0, -1), 1, y1, 1); if (q.length < 3) continue; const t = timber(f, tones[Math.floor(chance(seed + i * 3.7) * tones.length)], 'u', seed + i * 0.41), k = 0.86 + 0.26 * chance(seed + i * 5.1); m.flat(f, q.map(([u, y]) => [u, o + 0.014 + 0.005 * chance(seed + i), y]), [0, 1, 0], { ...t, color: t.color.map((v) => v * k) }); }
+}
