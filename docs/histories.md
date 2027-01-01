@@ -50,7 +50,7 @@ A chapter is the same with no `island`, `at`, `up` or `view`: it has no sign, an
 
 `explore.html?story=the-forge` opens one directly, and so does `?story=story-civil-war`.
 
-Places that are no landmark in the game were found on the map of 1906. The ground holds nothing to see yet at Tresco Priory, Harry's Walls, Ennor Castle and the tomb on Porth Hellick Down: none is modelled.
+Places that are no landmark in the game were found on the map of 1906. The ground holds nothing to see yet at Tresco Priory, Harry's Walls, Ennor Castle and the tomb on Porth Hellick Down: none is modelled. Nor are the Troy Town maze, St Warna's Well, the tombs at Innisidgen in any detail, the shrine on Nornour or the inside of Piper's Hole.
 
 ## Sources that can be read
 
@@ -64,8 +64,9 @@ Places that are no landmark in the game were found on the map of 1906. The groun
 
 None is researched yet. What is said here is only why it looks promising, from the two reports and the books above.
 
-- **St Martin's chapel**: a chapel of 1822, then one of 1836 that is still in use.
-- **Dolphin House, Tresco**: a clergyman's house of about 1820.
-- **Bryher's gig sheds**: boats known for pilotage and shipwreck rescue.
-- **The council chamber in Garrison Lane, Hugh Town**: built as the Wesleyans' chapel in about 1830, with stone that farmers carted from Peninnis.
-- **Peninnis lighthouse**, **Innisidgen's tombs**, **the church and the Troy Town maze on St Agnes**.
+- **Bryher's other gig sheds**, above all the Czar's.
+- **The Town Hall and the Post Office, Hugh Town**: 1889 and 1897, by the estate's own architect.
+- **The Old Man of Gugh**: a standing stone that pilots steered by.
+- **The chapel of 1874 on St Agnes**, now part of the Island Hall, and **the Methodist church in Church Street**, 1900.
+- **Shipman Head, Bryher**: the other cliff castle.
+- **The lifeboat houses** at Porth Cressa, Carn Thomas and Periglis.

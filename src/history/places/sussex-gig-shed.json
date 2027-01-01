@@ -1,0 +1,101 @@
+{
+  "id": "sussex-gig-shed",
+  "name": "The Sussex gig shed",
+  "island": "Bryher",
+  "about": "A boathouse for a pilots' gig",
+  "building": "w232236189",
+  "at": [-1827, -5232],
+  "up": 5,
+  "view": [-1785, 20, -5247, 1.92, -0.261],
+  "sections": [
+    {
+      "title": "Gig sheds",
+      "parts": [
+        {
+          "says": "Islanders built gigs together and shared them. A gig had six oars. Crews raced each other to put a pilot on board a ship, and went out to wrecks as well.",
+          "from": [
+            {
+              "source": "conservation-2024",
+              "where": "page 69"
+            }
+          ]
+        },
+        {
+          "says": "The sheds were long and narrow, about ten metres by three, and open at one end. They were thatched at first.",
+          "from": [
+            {
+              "source": "framework-2019",
+              "where": "page 217"
+            }
+          ]
+        },
+        {
+          "says": "There were once dozens of gigs. Only a few old sheds still stand.",
+          "from": [
+            {
+              "source": "conservation-2024",
+              "where": "page 69"
+            }
+          ]
+        },
+        {
+          "says": "Eleven sheds are on the official record, and only five of those are certainly still there.",
+          "from": [
+            {
+              "source": "framework-2019",
+              "where": "page 217"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "This shed",
+      "parts": [
+        {
+          "says": "This one is called the Sussex shed. The Duchy of Cornwall restored it, and it has a display about gigs by the door.",
+          "from": [
+            {
+              "source": "conservation-2024",
+              "where": "page 73"
+            }
+          ]
+        },
+        {
+          "says": "The shed of another famous gig, the Czar, is also on Bryher. She is still in use.",
+          "from": [
+            {
+              "source": "conservation-2024",
+              "where": "page 73"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "links": [
+    {
+      "to": "story-living-by-the-sea",
+      "says": "Pilots and their gigs.",
+      "from": [
+        {
+          "source": "conservation-2024",
+          "where": "page 69"
+        }
+      ]
+    },
+    {
+      "to": "story-wrecks-and-lights",
+      "says": "Gigs at the wrecks.",
+      "from": [
+        {
+          "source": "conservation-2024",
+          "where": "page 119"
+        }
+      ]
+    }
+  ],
+  "missing": [
+    "when this shed was built, and the story of the gig Sussex"
+  ]
+}

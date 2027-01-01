@@ -1,0 +1,187 @@
+{
+  "id": "st-agnes-church",
+  "name": "St Agnes Church",
+  "island": "St Agnes",
+  "about": "The third church or more on this shore",
+  "landmark": "St Agnes Church",
+  "at": [-2259, 1705],
+  "up": 12,
+  "view": [-2203, 33, 1738, 1.047, -0.298],
+  "sections": [
+    {
+      "title": "The older churches",
+      "parts": [
+        {
+          "says": "The name of the bay, Periglis, is Cornish: a cove, and a church. So there was a church here when people still spoke Cornish.",
+          "from": [
+            {
+              "source": "conservation-2024",
+              "where": "page 36, citing Padel 1985"
+            }
+          ]
+        },
+        {
+          "says": "It is said that Parliament's soldiers beat the old church down. A house was built out of its stones, and a high tide in 1744 washed the house away with much of the graveyard.",
+          "from": [
+            {
+              "source": "woodley-1822",
+              "where": "page 322, citing Troutbeck"
+            },
+            {
+              "source": "mothersole-1910",
+              "where": "page 166"
+            }
+          ]
+        },
+        {
+          "says": "In 1685 the islanders were paid for saving a French ship, and they spent the money on a new church.",
+          "from": [
+            {
+              "source": "woodley-1822",
+              "where": "page 323"
+            },
+            {
+              "source": "mothersole-1910",
+              "where": "page 166"
+            },
+            {
+              "source": "conservation-2024",
+              "where": "page 81"
+            }
+          ]
+        },
+        {
+          "says": "Fishermen took the services, all but the weddings and baptisms.",
+          "from": [
+            {
+              "source": "woodley-1822",
+              "where": "page 323"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "This church",
+      "parts": [
+        {
+          "differ": "When was the present church built?",
+          "versions": [
+            {
+              "says": "In the first ten years of the 1800s.",
+              "from": [
+                {
+                  "source": "conservation-2024",
+                  "where": "page 81"
+                }
+              ]
+            },
+            {
+              "says": "It was opened, though not finished, about five years before 1822.",
+              "from": [
+                {
+                  "source": "woodley-1822",
+                  "where": "page 324"
+                }
+              ]
+            },
+            {
+              "says": "In early Victorian times.",
+              "from": [
+                {
+                  "source": "framework-2019",
+                  "where": "page 224, citing Thomas 1985"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "says": "When Woodley came he found a great crack in the north wall, no glass in the east window, and birds roosting on the bell.",
+          "from": [
+            {
+              "source": "woodley-1822",
+              "where": "page 324"
+            }
+          ]
+        },
+        {
+          "says": "The islanders took the cracked wall down and built it again, at their own cost.",
+          "from": [
+            {
+              "source": "woodley-1822",
+              "where": "page 325"
+            }
+          ]
+        },
+        {
+          "says": "A window here remembers the lives saved by men in gigs.",
+          "from": [
+            {
+              "source": "conservation-2024",
+              "where": "page 82"
+            }
+          ]
+        },
+        {
+          "says": "In 1910 the men of St Agnes made their crab pots just outside the church wall, and piled them up there.",
+          "from": [
+            {
+              "source": "mothersole-1910",
+              "where": "page 166"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "The mounds on the green",
+      "parts": [
+        {
+          "says": "There are low mounds on the green near here. Islanders say they are the graves of men from the fleet that was lost in 1707.",
+          "from": [
+            {
+              "source": "conservation-2024",
+              "where": "page 71"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "links": [
+    {
+      "to": "story-wrecks-and-lights",
+      "says": "The fleet that was lost in 1707.",
+      "from": [
+        {
+          "source": "conservation-2024",
+          "where": "page 71"
+        }
+      ]
+    },
+    {
+      "to": "st-warnas-well",
+      "says": "The well on the other side of the island.",
+      "from": [
+        {
+          "source": "woodley-1822",
+          "where": "page 328"
+        }
+      ]
+    },
+    {
+      "to": "st-agnes-lighthouse",
+      "says": "The lighthouse stands just up the hill.",
+      "from": [
+        {
+          "source": "woodley-1822",
+          "where": "page 322"
+        }
+      ]
+    }
+  ],
+  "missing": [
+    "the name of the French ship"
+  ]
+}
