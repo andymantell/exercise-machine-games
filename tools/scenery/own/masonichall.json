@@ -1,0 +1,14 @@
+{"from": "The Masonic Hall, Hugh Town, with the gabled house and the square house beside it (F: u along their one front, o out to the street): P1144",
+  "frames": {"F": [452.57, -528.66, 0.9888, -0.1491]},
+  "feet": [
+    {"floor": 4.32, "ring": [["F", -28.6, -0.5], ["F", -22, -0.5], ["F", -22, 2.0], ["F", -28.6, 2.0]], "for": "under the pavement"},
+    {"floor": 4.39, "ring": [["F", -22, -0.5], ["F", -15.5, -0.5], ["F", -15.5, 2.0], ["F", -22, 2.0]], "for": "under the pavement"},
+    {"floor": 4.45, "ring": [["F", -15.5, -0.5], ["F", -9, -0.5], ["F", -9, 2.0], ["F", -15.5, 2.0]], "for": "under the pavement"},
+    {"floor": 4.51, "ring": [["F", -9, -0.5], ["F", -2.6, -0.5], ["F", -2.6, 2.0], ["F", -9, 2.0]], "for": "under the pavement"},
+    {"floor": 4.57, "ring": [["F", -2.6, -0.5], ["F", 3, -0.5], ["F", 3, 1.2], ["F", -2.6, 2.0]], "for": "under the pavement"},
+    {"floor": 4.63, "ring": [["F", 3, -0.5], ["F", 8.3, -0.5], ["F", 8.3, 1.2], ["F", 3, 2.0]], "for": "under the pavement"}],
+  "ground": [
+    {"for": "the road and pavement before these three, tar (P1144)", "kind": "paved", "colour": [0.15, 0.145, 0.14], "ring": [["F", -29, -3], ["F", 9, -3], ["F", 9, 8.5], ["F", -29, 8.5]]}],
+  "paths": [
+    [3, 3.3, ["F", 10, 5.2], ["F", -28, 5.1]]]
+}
