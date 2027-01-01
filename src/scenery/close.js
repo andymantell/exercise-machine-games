@@ -180,6 +180,7 @@ export const PLACES = [
   { name: 'lumber', x: 1951.0, z: -6026.4, turn: 1.2 }, { name: 'groundsheet', x: 1954.6, z: -6034.1, turn: 0.5, size: 1.35 }, { name: 'kayak', tint: 0x4f8fd8, x: 1966.0, z: -6030.2, turn: 0.4, long: 3.4 },
   { name: 'trough', x: 1947.4, z: -6035.3, turn: 1.9, size: 0.55, tint: 0x2f9a74, pale: 0.9 }, { name: 'buoy', x: 1946.7, z: -6037.1, turn: 0.4, size: 0.5, tint: 0xff5a1e, pale: 1 }, { name: 'can', x: 1945.5, z: -6036.2, turn: 0.9, size: 0.6, tint: 0xd8342a, pale: 0.9 }, { name: 'can', x: 1946.5, z: -6035.6, turn: 2.1, size: 0.6, tint: 0x2f9a4a, pale: 0.9 }, { name: 'coil', x: 1946.8, z: -6034.4, turn: 0.2, size: 1.1 },
   { name: 'kayak', tint: 0x35b4e0, x: 1467.0, z: -6155.6, turn: 1.925, long: 3.4, over: 0.43, pale: 0.35 }, { name: 'kayak', tint: 0x1c5fc6, x: 1468.0, z: -6155.0, turn: 2.05, long: 3.4, over: 0.43, pale: 0.35 }, // laid upside down on the turf above Lower Town Quay (P297)
+  { name: 'kayak', tint: 0xd8483a, x: 921.47, z: -1058.55, turn: -0.637, y: 9.1, long: 4.6, over: 0.43, pale: 0.3 }, // before the store on the lane behind Porthloo, St Mary's (P1657)
   { name: 'kayak', tint: 0xd98a90, x: -1591.40, z: 1533.35, turn: 3.1416, y: 7.27, long: 3.4, over: 0.43, pale: 0.35 },
   { name: 'kayak', tint: 0x3fb8a0, x: -1593.49, z: 1533.69, turn: 3.094, long: 3.4, over: 0.43, pale: 0.35 },
   { name: 'kayak', tint: 0x3fb8a0, x: -1592.34, z: 1535.80, turn: -2.470, long: 3.4, over: 0.43, pale: 0.35 }, // laid upside down on the rough grass below the store by the Turk's Head (P1095)
