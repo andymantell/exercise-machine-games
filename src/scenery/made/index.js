@@ -7,6 +7,8 @@ import { TREGARTHENS_COTTAGE } from './tregarthenscottage.js';
 import { TREGARTHENS_HOTEL } from './tregarthenshotel.js';
 import { HARRYS_LOOKOUT } from './harryslookout.js';
 import { GREY_ABOVE, THE_WHITE_HOUSE } from './thewhitehouse.js';
+import { SLATE_GABLE } from './slategable.js';
+import { BANK_HOUSES } from './bankhouses.js';
 import { NEWMAN_HOUSE, NEWMAN_SHED, NEWMAN_YARD } from './newmanhouse.js';
 import { ABALONE } from './abalone.js';
 import { NAUTILUS } from './nautilus.js';
@@ -349,6 +351,7 @@ import { AIRPORTFIRE } from './airportfire.js';
 import { HILLFOOT } from './hillfootcottage.js';
 import { HIGHER_TRENOWETH } from './highertrenoweth.js';
 import { PORTH_HELLICK_HOUSE } from './porthhellickhouse.js';
+import { BELOW_HIGHER_TOWN } from './belowhighertown.js';
 import { THREE_DORMERS } from './threedormers.js';
 import { HALANGY_MAST } from './halangymast.js';
 export const MADE = {
@@ -671,6 +674,8 @@ export const MADE = {
   ...TREGARTHENS_COTTAGE,
   ...TREGARTHENS_HOTEL,
   ...GREY_ABOVE,
+  ...SLATE_GABLE,
+  ...BANK_HOUSES,
   ...ISLAND_OFFICE,
   ...VALHALLA,
   ...ABBEY_COURT,
@@ -697,4 +702,5 @@ export const MADE = {
   ...DOLPHIN_ROW, ...WHITE_BY_BAY_HOUSE,
   ...AGNES_ISLAND_HALL,
   ...AGNES_SMALLEST_HOUSE,
+  ...BELOW_HIGHER_TOWN,
 };
