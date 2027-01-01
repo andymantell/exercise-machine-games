@@ -1,10 +1,12 @@
 // Roofs: slopes of slates and tiles with their undersides, edges, hips and boards.
-import { block, chance, gutter, rolltiles, ridge, PAINTS, shiplap, corrugated, ashlar, glazing, timber } from '../kit.js';
+import { block, chance, gutter, rolltiles, ridge, PAINTS, shiplap, timber, corrugated, ashlar, glazing } from '../kit.js';
 import { lin, Frame } from '../parts.js';
-import { lichen, pantiles, slated } from '../recipes.js';
-import { LAYER } from '../textures.js';
-import { turnedAt, lineAt, gloss, of, edged, outward, paint, xz, between, mix, tint } from './basics.js';
+import { lichen, slated, pantiles } from '../recipes.js';
 import { sheet as skin } from '../hewn.js';
+import { LAYER } from '../textures.js';
+import { gloss, of, edged, paint, xz, between, outward, mix, tint, turnedAt, lineAt } from './basics.js';
+import { uncutWalls } from './parapets.js';
+import { sillsAt } from './windows.js';
 
 const BLACK = gloss(0x24262a, 'black');
 const GLAZED = { ...gloss(0x9fb0b4, 'varnish') };
@@ -710,12 +712,12 @@ export function mouldedKneelers(m, g, { mid, half: wide, y, out = 0.4, high = 0.
 }
 
 // A wide dormer whose own slates run down from near the ridge, flatter than the roof they leave (the grey house above the White House, P1571): f looks out of it, its front at o from u0 to u1, glass in it as `holes`.
-// roof: o => the height of the slope it stands on; eave: the height its slates end at, head: [o, y] where they leave the roof; look: its front and bargeboards, cheeks: its sides, cover: its slates from further off, slates: as `slated`.
+// roof: o => the height of the slope it stands on; eave: the height its slates end at, head: [o, y] where they leave the roof; look: its front and bargeboards, cheeks: its sides, cover: its slates from further off, or its sheet of lead if there are no `slates`; slates: as `slated`.
 export function catslideDormer(m, f, { u0, u1, o, roof, eave, head: [oh, yh], holes, look = UPVC, cheeks, cover, slates, over = 0.14, seed = 1 }) {
   const e = o + over, k = (yh - eave) / (e - oh), y = (v) => yh - k * (v - oh), foot = roof(o) - 0.05; m.wall(f, { u0, u1, o, y0: foot, top: [[u0, y(o) - 0.08], [u1, y(o) - 0.08]], look, holes: m.level > 0.5 ? holes : [] });
   for (const [u, s] of [[u0, -1], [u1, 1]]) { m.flat(f, [[u, o, foot], [u, o, y(o) - 0.06], [u, oh, yh - 0.06]], [s, 0, 0], cheeks); m.flat(f, [[u + s * 0.1, e, eave - 0.14], [u + s * 0.1, e, eave + 0.02], [u + s * 0.1, oh, yh + 0.02], [u + s * 0.1, oh, yh - 0.14]], [s, 0, 0], look); }
   const a = u0 - 0.1, b = u1 + 0.1; m.flat(f, [[a, e, eave], [b, e, eave], [b, oh, yh], [a, oh, yh]], [0, k, 1], cover); m.flat(f, [[a, e, eave - 0.1], [b, e, eave - 0.1], [b, o, y(o) - 0.1], [a, o, y(o) - 0.1]], [0, 0, -1], look); m.box(f, a, b, e - 0.03, e, eave - 0.15, eave + 0.01, look, { under: true });
-  if (m.level > 2) slated(m, f, { left: () => a, right: () => b, top: [oh, yh + 0.03], foot: [e + 0.02, eave + 0.03], ...slates, seed });
+  if (slates && m.level > 2) slated(m, f, { left: () => a, right: () => b, top: [oh, yh + 0.03], foot: [e + 0.02, eave + 0.03], ...slates, seed });
 }
 
 const SKIRT_LEAD = gloss(0xd3d6d6, 'grey', 150), SKIRT_FASCIA = of('boards', 0x8f8a82), SKIRT_HIPS = [0x716a63, 0x7b736a, 0x69635d, 0x807870];
@@ -910,4 +912,11 @@ export function cementedTiles(m, f, { u0, u1, top: [oa, ya], foot: [ob, yb], cla
   const run = Math.hypot(ob - oa, yb - ya), up = [0, ((ya - yb) / run) * Math.sign(ob - oa), Math.abs(ob - oa) / run], fine = m.level >= 1, n = fine ? Math.max(1, Math.round((u1 - u0) / 0.45)) : 1, k = fine ? Math.max(1, Math.round(run / 0.4)) : 1;
   const at = (i, j) => [u0 + ((u1 - u0) * i) / n, oa + ((ob - oa) * j) / k, ya + ((yb - ya) * j) / k], tone = (i, j) => lin(red).map((v, q) => Math.round(v + (lin(pale)[q] - v) * 0.85 * (fine ? smeared(((u1 - u0) * i) / n, (run * j) / k) : 0.35)));
   for (let i = 0; i < n; i++) for (let j = 0; j < k; j++) { const four = [[i, j], [i + 1, j], [i + 1, j + 1], [i, j + 1]], key = new Map(four.map((c) => [f.at(...at(...c)).join(), tone(...c)])); m.flat(f, four.map((c) => at(...c)), up, { layer: LAYER.render, color: (w) => key.get(w.join()), whole: true }); }
+}
+
+const APRON = of('concrete', 0x8b9297), LID_EDGE = gloss(0xf3f4f3);
+// A `boxDormer` with its sills and the strip of lead dressed over the slates below its front (the white row behind the Park, Hugh Town, P22). slope: [[o, y] of the ridge, [o, y] of the eave] as f sees them; apron: the strip's look; the rest as for `boxDormer`.
+export function leadedDormer(m, f, { slope, holes = [], sill = LID_EDGE, apron = APRON, ...how }) {
+  boxDormer(uncutWalls(m), f, { slope, holes, edge: LID_EDGE, cover: APRON, over: 0.12, thick: 0.14, ...how }); if (m.level < 2) return; sillsAt(m, f, how.o, holes, sill, 0.1);
+  const [[a, top], [b, low]] = slope, fall = (top - low) / (b - a), y = (o) => top - fall * (o - a) + 0.05, p = how.o + 0.02, q = how.o + 0.3; m.flat(f, [[how.u0 - 0.12, p, y(p)], [how.u1 + 0.12, p, y(p)], [how.u1 + 0.12, q, y(q)], [how.u0 - 0.12, q, y(q)]], [0, fall, 1], apron);
 }

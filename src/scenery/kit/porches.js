@@ -1,6 +1,6 @@
 // What is built on to a house: porches, hoods, balconies, garden rooms, flat-roofed rooms, and sheds.
 import { fitted, oldwall, blunt, hewn } from '../hewn.js';
-import { block, chance, corrugated, glazing, gutter, HALL, PAINTS, ridge, rolltiles, shiplap, timber } from '../kit.js';
+import { block, chance, glazing, gutter, HALL, PAINTS, ridge, rolltiles, shiplap, timber, corrugated } from '../kit.js';
 import { Frame, lin, LOOK } from '../parts.js';
 import { granite, lichen, POINTING, slated, pantiles } from '../recipes.js';
 import { LAYER } from '../textures.js';
@@ -716,4 +716,19 @@ export function postedHut(m, f, { u0, u1, front: [oa, ya], ridge: [om, ym], back
   for (const [o, v, k] of [[oa, ya, 1], [ob, yb, 2]]) { const s = Math.sign(o - om); corrugated(m, f, { u0: u0 - over, u1: u1 + over, o0: om, y0: ym, o1: o, y1: v }, cover, { pitch: 0.146, deep: 0.04, seed: seed + k, vary: 0.18, hollow: 0.3 }); m.flat(f, [[u0 - over, om, ym - 0.05], [u1 + over, om, ym - 0.05], [u1 + over, o, v - 0.05], [u0 - over, o, v - 0.05]], [0, 0, -1], HUT_DIM); for (const [u, w] of [[u0 - over, -1], [u1 + over, 1]]) for (const [p, q, t] of fine ? [[0, 0.16, 1], [0.16, 1, 0]] : [[0, 1, 0]]) { const E = (r) => [om + (o - om) * r, ym + (v - ym) * r], [a, b] = [E(p), E(q)], l = { ...edge, whole: true, color: edge.color.map((c, i) => c * (t ? [1.3, 1.24, 0.86][i] : 1)) }, deep = 0.22; m.flat(f, [[u, a[0], a[1] - deep], [u, b[0], b[1] - deep], [u, b[0], b[1] + 0.01], [u, a[0], a[1] + 0.01]], [w, 0, 0], l); if (fine) { m.flat(f, [[u - w * 0.03, a[0], a[1] - deep], [u - w * 0.03, b[0], b[1] - deep], [u - w * 0.03, b[0], b[1]], [u - w * 0.03, a[0], a[1]]], [-w, 0, 0], HUT_DIM); m.flat(f, [[u - w * 0.03, a[0], a[1] - deep], [u - w * 0.03, b[0], b[1] - deep], [u, b[0], b[1] - deep], [u, a[0], a[1] - deep]], [0, 0, -1], HUT_DIM); } }
     if (near) for (let i = 1, n = Math.round((u1 - u0) / 0.95); i < n; i++) { const u = u0 + ((u1 - u0) * i) / n; m.mesh.bar(f.at(u, om, ym - 0.12), f.at(u, s > 0 ? wf : wb, y(s > 0 ? wf : wb) - 0.05), 0.045, HUT_DIM, 4); } }
   if (fine) for (const [o, v] of [[oa, ya], [ob, yb]]) { const t = 0.2 / Math.abs(o - om), s = Math.sign(o - om); m.flat(f, [[u0 - over, om, ym + 0.065], [u1 + over, om, ym + 0.065], [u1 + over, om + (o - om) * t, ym + (v - ym) * t + 0.055], [u0 - over, om + (o - om) * t, ym + (v - ym) * t + 0.055]], [0, s * 0.5, 1], cover); }
+}
+
+const DARK_GLASS = { ...gloss(0x3c4a50, 'varnish'), whole: true };
+// A glazed garden room whose far end is half round, in flat panes, under a roof of dark glass with a level ridge that fans out over the round end (the yellow house behind the Park, Hugh Town, P24, P102). It runs out from a wall at o, from u0 to u1, `out` to where the round end begins.
+// foot, sill, head, top: heights of the ground, of the wall under the glass, of its eave and of its ridge; sides: how many panes the round end has; look: its frame; wall: what it stands on; roof: the roof's glass.
+export function roundConservatory(m, f, { u0, u1, o = 0, out, foot, sill, head, top, sides = 6, look = gloss(0xf3f4f3), wall = of('render', 0xe2dccb), roof = DARK_GLASS }) {
+  const r = (u1 - u0) / 2, mid = (u0 + u1) / 2, e = o + out, n = m.level > 1 ? sides : Math.min(sides, 4), arc = Array.from({ length: n + 1 }, (_, i) => { const a = Math.PI * (1 - i / n); return [mid + r * Math.cos(a), e + r * Math.sin(a)]; }), plan = [[u0, o], ...arc, [u1, o]], H = [mid, e, top], n1 = top - head;
+  for (let i = 1; i < plan.length; i++) {
+    const [a, p] = plan[i - 1], [b, q] = plan[i], A = f.at(a, p, 0), B = f.at(b, q, 0), g = new Frame(A[0], A[2], B[0] - A[0], B[2] - A[2]), L = Math.hypot(b - a, q - p), k = Math.max(1, Math.round(L / 0.8)), line = [[0, head], [L, head]];
+    m.wall(g, { u0: 0, u1: L, y0: foot, top: [[0, sill], [L, sill]], look: wall }); glazing(m, g, 0, { u0: 0, u1: L, y0: sill, top: line, at: Array.from({ length: k - 1 }, (_, j) => (L * (j + 1)) / k), rails: m.level > 1 ? [sill + (head - sill) * 0.72] : [], look, w: 0.07, seed: 50 + i });
+    m.box(g, -0.02, L + 0.02, -0.02, 0.09, head - 0.02, head + 0.08, look, { under: true });
+  }
+  const eave = ([u, v]) => [u, v, head + 0.06], bar = (p, q, w = 0.016) => m.level > 2 && m.mesh.bar(f.at(...p), f.at(...q), w, look, 5);
+  for (const [a, s] of [[u0, -1], [u1, 1]]) { m.flat(f, [[a, o, head + 0.06], [a, e, head + 0.06], H, [mid, o, top]], [s * n1, 0, r], roof); const k = Math.max(2, Math.round(out / 0.7)); for (let i = 0; i < k; i++) { const v = o + (out * i) / k; bar([a, v, head + 0.08], [mid, v, top + 0.02]); } }
+  for (let i = 1; i < arc.length; i++) { const c = (Math.PI * (i - 0.5)) / n; m.flat(f, [eave(arc[i - 1]), eave(arc[i]), H], [-Math.cos(c) * n1, Math.sin(c) * n1, r], roof); } for (const p of arc) bar([...p, head + 0.08], [mid, e, top + 0.02]); bar([mid, o, top + 0.03], [mid, e, top + 0.03], 0.045);
 }
