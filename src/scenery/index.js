@@ -108,7 +108,7 @@ export async function createScenery(ctx, geography) {
     for (const m of dry) m.position.y = (ctx.env.uniforms.uTide?.value ?? 0) + 0.45;
     plants.update(camera); rocks.update(camera, stones); stones?.update(camera);
     built.begin(ctx.year); built.update(camera); shown(); // the photo map changes the year
-    grass?.update(camera); bracken?.update(camera); close.update(camera); tents.update(camera, sea?.conditions?.date); smoke.update(camera, dt, sea); washing.update(camera, sea);
+    grass?.update(camera); bracken?.update(camera); close.update(camera, sea?.conditions?.date); tents.update(camera, sea?.conditions?.date); smoke.update(camera, dt, sea); washing.update(camera, sea);
     ctx.env.shade.update(ctx.renderer, camera, [group, geography.group], ctx.query.has('shot'));
   } };
 }

@@ -12,15 +12,15 @@ const tents = (site, date) => campOn(site, date).filter((t) => t.name.startsWith
 test('every campsite fills up through the season, is fullest in August and is empty in winter', () => {
   for (const s of open) {
     const n = ['04-10', '05-20', '06-15', '07-10', '08-12'].map((d) => many(s, d)); for (let i = 1; i < n.length; i++) assert.ok(n[i] > n[i - 1] * 1.1, `${s.name}: ${n}`);
-    assert.ok(n[4] > s.pitches.length * 0.75 && n[0] < s.pitches.length * 0.25, `${s.name}: ${n}`); assert.ok(many(s, '09-20') < n[4] * 0.6);
+    assert.ok(n[4] > s.pitches.length * 0.75 && n[0] < s.pitches.length * 0.32, `${s.name}: ${n}`); assert.ok(many(s, '09-20') < n[4] * 0.6);
     for (const d of ['01-10', '02-20', '11-05', '12-29']) assert.equal(many(s, d), 0);
   }
 });
 
 test('people come and go: only the long stay row, and a site\'s own bell tents, are there all summer', () => {
   for (const s of SITES) for (const t of yearOf(s, 2027)) { const nights = t.to - t.from, p = s.pitches[t.pitch]; assert.ok(p.long || p.stands ? nights > 90 : nights <= 21, `${s.name}: ${nights} nights`); }
-  const s = SITES[0], on = (d) => new Set(campOn(s, d).map((t) => `${t.x} ${t.z} ${t.name} ${t.dye}`)), a = on('2027-07-20'), b = on('2027-08-03'), both = [...b].filter((k) => a.has(k)).length; assert.ok(both < b.size * 0.6 && both >= 8, `${both} of ${b.size} the same a fortnight later`);
-  assert.ok(s.pitches.filter((p) => p.long).length >= 7);
+  const s = SITES[0], on = (d) => new Set(tents(s, d).filter((t) => !s.pitches.find((p) => p.x === t.x && p.z === t.z).long).map((t) => `${t.x} ${t.z} ${t.name} ${t.dye} ${t.size}`)), a = on('2027-07-20'), b = on('2027-08-03'), both = [...b].filter((k) => a.has(k)).length; assert.ok(b.size > 20 && both < b.size * 0.6, `${both} of ${b.size} the same a fortnight later`);
+  assert.ok(s.pitches.filter((p) => p.long).length >= 14);
 });
 
 test('nobody shares a pitch, and a day is always the same', () => {

@@ -2,7 +2,7 @@
 // stands there on every machine. When the eye comes near, one that has power to spare changes to the full one, and an ordinary one to a middle one that has the same
 // surfaces in smaller pictures (tools/close/mid.mjs).
 //
-// createClose(ctx, heightAt) resolves to { group, stands, load, place, update(camera), settle(camera) }. load(name), place(scene, matrix, { dye, trim, pale }): for tents.js, which puts up the campsites' tents. stands: the ground each covers, for the grass to keep off, unless it is `grown`: then grass comes up through it.
+// createClose(ctx, heightAt) resolves to { group, stands, load, place, update(camera, date), settle(camera) }. load(name), place(scene, matrix, { dye, trim, pale }): for tents.js, which puts up the campsites' tents. stands: the ground each covers, for the grass to keep off, unless it is `grown`: then grass comes up through it.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
@@ -138,7 +138,7 @@ const PERIGLIS = [
   { name: 'buoy', x: -2271.5, z: 1687.38, turn: 2, y: 5.7, size: 0.9, tint: 0xd83a2a, pale: 1 },
   { name: 'buoy', x: -2271.75, z: 1686.94, turn: 4, y: 5.7, size: 0.8, tint: 0xe8502a, pale: 1 },
 ];
-export const PLACES = [
+const STOOD = [
   { name: 'hut', x: 3010.6, z: -5271.5, turn: Math.atan2(-2.6, 5), y: 5.5, long: 5.64 },
   { name: 'stoneshed', x: 3018.45, z: -5257.7, turn: 0.5386, y: 7.15, long: 9.55 },
   { name: 'boardsheds', x: 3023.5, z: -5262.9, turn: 0.765, y: 7.25, long: 10.4 },
@@ -221,6 +221,18 @@ export const PLACES = [
   ...HEAPS.flatMap(heap),
   ...PERIGLIS,
 ];
+// Things that are not always left where they were: [the thing, which entry of it below (its x), the other places it may stand]. Which it is goes by the day, so a trailer used since you last came is somewhere else.
+// The first place is the photographed one, and where it stands when there is no day, as on the photo map. The others are judged: level ground beside it with room to stand. The Zetor, the Ford and the dead Ferguson stay put (Andy).
+const MOVES = [
+  ['trailer', 2997.4, [{ x: 3007, z: -5268.6, turn: -1.5 }, { x: 3032.4, z: -5269.6, turn: -1.2 }]], // by the Par Beach sheds: behind the blue boat, or past the big shed
+  ['trailer', 3030.61, [{ x: 3040, z: -5316.5, turn: -0.3 }]], // the cricket field: pulled out from the row of boats
+  ['trailer', 1960.9, [{ x: 1955, z: -6041.5, turn: 0.3 }]], // St Martin's campsite: further up the lower field
+  ['dexta', 3058, [{ x: 3070.6, z: -5142.3, turn: 2.72, y: 2.893, rise: 0.0427 }, { x: 3047.8, z: -5132.6, turn: 2.62, y: 3.949, rise: 0.0426 }]], // further out on Higher Town Quay, or nearer its root, her trailer behind her as in the photograph
+  ...['dextacart', 'dextabags'].map((name) => [name, 3061.342, [{ x: 3073.869, z: -5143.303, turn: 2.844, y: 2.736, rise: 0.0421 }, { x: 3050.952, z: -5133.924, turn: 2.744, y: 3.79, rise: 0.0426 }], 'dexta']),
+];
+// Which of `n` places a thing stands in on a day, 'YYYY-MM-DD'.
+export function spotOn(what, n, date) { if (!date) return 0; const k = Math.round(Date.parse(`${date}T00:00Z`) / 864e5) % 9973, s = Math.sin(k * 12.9898 + [...what].reduce((a, c) => a * 3.1 + c.charCodeAt(0), 1) % 977) * 43758.5453; return Math.floor((s - Math.floor(s)) * n); }
+export const PLACES = STOOD.flatMap((p) => { const [, x, more, whose] = MOVES.find(([name, at]) => name === p.name && at === p.x) ?? []; return more ? [p, ...more].map((s, i) => ({ ...p, ...s, spot: [whose ?? (p.name === 'trailer' ? `trailer ${x}` : p.name), more.length + 1, i] })) : p; });
 const SEEN = 2500, SMALL = 350, REACH = 90, FINE = 1.3; // m: how far the light one is drawn, and of small gear; and the full one, at detail 1; the least detail that gets full ones at all
 const MIDDLE = 60, BY = 28, LEAST = 0.7; // m: how far the middle one is drawn, and of small gear, at detail 1; the least detail that gets it
 const base = import.meta.env?.BASE_URL ?? './';
@@ -330,10 +342,11 @@ export async function createClose(ctx, heightAt) {
     try { const s = await load(`${p.name}-lite`), lite = place(s, matrix, p); return { ...p, matrix, box: p.bend ? lite.children.reduce((b, m) => b.union(m.geometry.boundingBox), new THREE.Box3()) : new THREE.Box3().setFromObject(s), lite, mid: null, full: null, asked: {} }; } catch (e) { console.warn(`${p.name}: no model, so it is left out`, e); return null; } // the game goes on without it
   };
   const things = (await Promise.all(PLACES.map(one))).filter(Boolean);
-  const update = (camera) => {
+  let day; const update = (camera, date) => {
+    day = date;
     const finer = ctx.detail?.finer ?? 1, waits = []; for (const m of lit.values()) m.emissiveIntensity = 0.5 * ctx.env.uniforms.uNight.value;
     for (const t of things) {
-      const d = Math.hypot(camera.position.x - t.x, camera.position.y - t.matrix.elements[13], camera.position.z - t.z), here = (ctx.year ?? 9999) >= (t.since ?? 0);
+      const d = Math.hypot(camera.position.x - t.x, camera.position.y - t.matrix.elements[13], camera.position.z - t.z), here = (ctx.year ?? 9999) >= (t.since ?? 0) && (!t.spot || spotOn(t.spot[0], t.spot[1], date) === t.spot[2]);
       const want = !here || finer < LEAST ? null : finer >= FINE ? (d < REACH * finer ? 'full' : null) : d < ((t.size && t.dye === undefined) || t.tint !== undefined ? BY : MIDDLE) * finer ? 'mid' : null;
       if (want && !t[want]) waits.push(t.asked[want] ??= load(want === 'full' ? t.name : `${t.name}-mid`).then((s) => { t[want] = place(s, t.matrix, t); t[want].visible = false; }, (e) => { console.warn(`${t.name}: the ${want} model did not load`, e); }));
       const show = want && t[want] ? want : null;
@@ -344,5 +357,5 @@ export async function createClose(ctx, heightAt) {
   };
   const stands = things.map((t) => ({ ...stand(t.matrix, t.box), grown: t.grown }));
   const lights = PLACES.filter((p) => p.lit).flatMap((p) => [0, 1, 2, 3].flatMap((i) => { const a = p.turn + i * Math.PI / 2, c = Math.cos(a), s = Math.sin(a); return [p.x + c * 0.5, p.y + 1.3, p.z + s * 0.5, c, s, 0.6, 1.5, 0, 1.3]; })); // as windows.js has them
-  return { group, stands, lights, update, load, place, settle: async (camera) => { await Promise.all(update(camera)); update(camera); } };
+  return { group, stands, lights, update, load, place, settle: async (camera) => { await Promise.all(update(camera, day)); update(camera, day); } };
 }

@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import * as THREE from 'three';
 import { air, fit, glow } from '../src/app/air.js';
-import { bend, lay, PLACES } from '../src/scenery/close.js';
+import { bend, lay, PLACES, spotOn } from '../src/scenery/close.js';
 import { KINDS } from '../src/scenery/camping.js';
 import { CAMPS, FILE, campText, camps, rests, text } from '../tools/close/rest.mjs';
 
@@ -49,4 +49,11 @@ test('a length of cliff bent along a line stands on it, its face to the sea, fro
   assert.ok(Math.abs(box.min.x + 2) < 1e-4 && Math.abs(box.max.x - 2) < 1e-4 && Math.abs(box.min.y) < 1e-4 && Math.abs(box.max.y - 6) < 1e-4);
   const one = new THREE.Group(); one.add(new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1).translate(0, 0.5, -3), new THREE.MeshBasicMaterial())); // -z is the model's sea side: to the right of the line, +z here
   assert.ok(bend(one, { x: 110, y: 3, z: 200, bend: { line, from: 10, high: 3.9 } }).children[0].geometry.boundingBox.min.z > 2);
+});
+
+test('a trailer or the Super Dexta may have moved since last time, and is in one place only', () => {
+  const moving = PLACES.filter((p) => p.spot), days = Array.from({ length: 60 }, (_, i) => new Date(Date.UTC(2027, 3, 1 + i)).toISOString().slice(0, 10)); assert.ok(moving.length >= 15);
+  for (const name of new Set(moving.map((p) => p.spot[0]))) { const n = moving.find((p) => p.spot[0] === name).spot[1]; assert.equal(new Set(days.map((d) => spotOn(name, n, d))).size, n, name); assert.equal(spotOn(name, n, undefined), 0); }
+  for (const name of ['zetor', 'ford', 'bagtrailer', 'fergie', 'tealcart', 'redcart']) assert.ok(PLACES.filter((p) => p.name === name).length === 1 && !PLACES.find((p) => p.name === name).spot, `${name} stays where it is`);
+  const d = moving.filter((p) => p.name === 'dexta'), c = moving.filter((p) => p.name === 'dextacart'); d.forEach((p, i) => assert.ok(Math.abs(Math.hypot(p.x - c[i].x, p.z - c[i].z) - 3.42) < 0.02, 'her trailer is hitched to her'));
 });
