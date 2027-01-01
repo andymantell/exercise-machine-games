@@ -409,6 +409,8 @@ import { HILLFOOT } from './hillfootcottage.js';
 import { HIGHER_TRENOWETH } from './highertrenoweth.js';
 import { PORTH_HELLICK_HOUSE } from './porthhellickhouse.js';
 import { BELOW_HIGHER_TOWN } from './belowhighertown.js';
+import { RED_DORMER_HOUSE } from './reddormerhouse.js';
+import { VINEYARD_BARNS } from './vineyardbarns.js';
 import { THREE_DORMERS } from './threedormers.js';
 import { TWO_DORMERS } from './twodormers.js';
 import { HALANGY_MAST } from './halangymast.js';
@@ -813,4 +815,6 @@ export const MADE = {
   ...AGNES_LANES_END,
   ...BEHIND_TOWN_HALL,
   ...BELOW_HIGHER_TOWN,
+  ...RED_DORMER_HOUSE,
+  ...VINEYARD_BARNS,
 };
