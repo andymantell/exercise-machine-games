@@ -781,3 +781,24 @@ export function casedTriple(m, f, u0, u1, { y0 = 4.95, y1 = 6.6, glass: [g0, g1]
   if (m.level < 1) { m.box(f, u0, u1, 0, O, y0, y1, look, { under: true }); m.window(f, O + 0.01, { ...holes[1] }); } else { m.wall(f, { u0, u1, o: O, y0, top: [[u0, y1], [u1, y1]], look, holes }); for (const [u, n] of [[u0, -1], [u1, 1]]) m.flat(f, [[u, 0, y0], [u, O, y0], [u, O, y1], [u, 0, y1]], [n, 0, 0], look); m.flat(f, [[u0, 0, y0], [u1, 0, y0], [u1, O, y0], [u0, O, y0]], [0, 0, -1], look); m.flat(f, [[u0, 0, y1], [u1, 0, y1], [u1, O, y1], [u0, O, y1]], [0, 0, 1], look); }
   if (m.level > 1) { for (const u of [u0, u1 - 0.13]) block(m, f, u, u + 0.13, O, O + 0.03, y0 + 0.05, y1, look, { c: 0.008 }); block(m, f, u0 - 0.03, u1 + 0.03, 0, O + 0.07, y0 - 0.02, y0 + 0.05, look, { c: 0.008 }); }
 }
+
+// The rows of round white dots stuck on large panes so that nobody walks into them (the Island Hall, St Agnes): from u0 to u1 at each height of `ys`, a hand in front of a pane at o. Close to only. every: from dot to dot; r: how large the big ones are, small ones between them.
+export function glassDots(m, f, o, u0, u1, ys, { every = 0.07, r = 0.016, look = gloss(0xe6e9e6) } = {}) {
+  if (m.level < 3) return; const n = Math.max(1, Math.round((u1 - u0) / every));
+  for (const y of ys) for (let i = 0; i < n; i++) { const u = u0 + ((i + 0.5) * (u1 - u0)) / n, k = i % 2 ? r * 0.55 : r; for (const s of [1, -1]) m.flat(f, Array.from({ length: 6 }, (_, j) => [u + k * Math.cos(j * 1.0472), o + 0.004 * s, y + k * Math.sin(j * 1.0472)]), [0, s, 0], look); }
+}
+const SLATE_GREY = gloss(0x2f353b, 'black'), DARKPANE = { clear: null, frosted: gloss(0x87969c, 'grey', 140) };
+// A bay from the floor to its head in dark slim frames, as new halls and offices have: a narrow fixed light and beside it a door of one pane with a steel handle (the Island Hall, St Agnes). at: where the post between them stands; door: 1 where the door is right of it, -1 left, 0 for two fixed lights; frosted: milky panes; dots: heights of the dots on them.
+export function slimBay(m, f, o, { u0, u1, y0, y1, at, door = 1, frosted = false, dots = [], look = SLATE_GREY, seed = 1 }) {
+  const glass = frosted ? DARKPANE.frosted : DARKPANE.clear, pane = (a, b, d, w, n) => glazing(m, f, o + d, { u0: a, u1: b, y0, top: [[a, y1], [b, y1]], look, w, bare: true, glass, seed: seed + n }); if (m.level < 1) { m.window(f, o + 0.02, { u0, u1, y0, y1, style: 2, look }); return; }
+  const [a, b] = door > 0 ? [at, u1] : [u0, at]; if (!door) { pane(u0, at, 0, 0.07, 0); pane(at, u1, 0, 0.07, 1); } else { pane(...(door > 0 ? [u0, at] : [at, u1]), 0, 0.07, 0); pane(a, b, 0.012, 0.12, 1); }
+  glassDots(m, f, o, u0 + 0.1, u1 - 0.1, dots); if (m.level < 3 || !door) return; const h = door > 0 ? a + 0.075 : b - 0.075, k = gloss(0xc3c7c9, 'grey', 90); m.box(f, h - 0.014, h + 0.014, o + 0.03, o + 0.045, y0 + 0.95, y0 + 1.15, k); m.mesh.bar(f.at(h, o + 0.075, y0 + 1.08), f.at(h + door * 0.12, o + 0.075, y0 + 1.08), 0.009, k, 6); m.mesh.bar(f.at(h, o + 0.03, y0 + 1.08), f.at(h, o + 0.08, y0 + 1.08), 0.009, k, 6);
+}
+
+// A cottage's plain door cut across in two halves, in one paint with its frame, a small square pane of dark glass with a white figure in it high on one side (the smallest house on St Agnes, P1641). u0, u1, y0, y1: the leaf with its frame, its face at o; cut: the height where its halves meet; pane: [u0, u1, y0, y1] of the glass.
+export function stableDoor(m, f, o, { u0, u1, y0, y1, cut = (y0 + y1) / 2, pane, look = UPVC_WHITE, foot = gloss(0x1d1e1f, 'black') }) {
+  if (m.level < 1) { m.box(f, u0, u1, o - 0.05, o, y0, y1, look); return; } const B = (a, b, p, q, c, d, l = look) => m.box(f, a, b, o + p, o + q, c, d, l, { under: true }); B(u0, u1, -0.1, -0.03, y0, y1); B(u0, u0 + 0.05, -0.04, 0.02, y0, y1); B(u1 - 0.05, u1, -0.04, 0.02, y0, y1); B(u0 + 0.05, u1 - 0.05, -0.04, 0.02, y1 - 0.05, y1);
+  B(u0 + 0.055, u1 - 0.055, -0.03, 0, y0 + 0.07, cut - 0.006); B(u0 + 0.055, u1 - 0.055, -0.03, 0, cut + 0.006, y1 - 0.055); if (m.level > 1) B(u0 + 0.05, u1 - 0.05, 0, 0.022, cut - 0.03, cut + 0.012); B(u0, u1, -0.04, 0.03, y0, y0 + 0.065, foot);
+  if (pane) { const [a, b, c, d] = pane; B(a, b, 0, 0.008, c, d, gloss(0x15181b, 'black', 60)); if (m.level > 2) { const w = b - a, h = d - c, P = (x, y) => [a + x * w, o + 0.0095, c + y * h]; m.flat(f, [P(0.2, 0.42), P(0.5, 0.3), P(0.85, 0.5), P(0.55, 0.62)], [0, 1, 0], look); m.flat(f, [P(0.42, 0.55), P(0.58, 0.55), P(0.72, 0.88)], [0, 1, 0], look); } }
+  if (m.level > 2) { const k = gloss(0x2a2b2c, 'black'); B(u1 - 0.14, u1 - 0.11, 0, 0.03, cut - 0.2, cut - 0.06, k); m.mesh.bar(f.at(u1 - 0.125, o + 0.05, cut - 0.1), f.at(u1 - 0.23, o + 0.05, cut - 0.1), 0.008, k, 5); }
+}
