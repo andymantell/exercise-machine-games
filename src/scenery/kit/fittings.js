@@ -485,6 +485,22 @@ export function roundedPlaque(m, f, u, o, y, w, h, look) {
   const A = ring(0, 0), B = ring(0, 0.03), C = ring(0.022, 0.03), D = ring(0.028, 0.022), dim = { ...look, color: look.color.map((v) => v * 0.9) }; m.flat(f, D, [0, 1, 0], dim); for (let i = 0; i < A.length; i++) { const j = (i + 1) % A.length, e = [B[j][2] - B[i][2], 0, B[i][0] - B[j][0]]; m.flat(f, [A[i], A[j], B[j], B[i]], e, look); m.flat(f, [B[i], B[j], C[j], C[i]], [0, 1, 0], look); m.flat(f, [C[i], C[j], D[j], D[i]], e.map((v) => -v), look); }
 }
 
+// The rounded cement cover of a flue or a vent on a wall (P1656): a pillow with soft corners standing off it on a collar. u, y: its middle; w, h: across and high; deep: how far it stands out.
+export function flueCover(m, f, u, o, y, { w = 0.36, h = 0.34, deep = 0.16, look = of('concrete', 0x8e8d88) } = {}) {
+  if (m.level < 1) return; const n = m.level > 2 ? 24 : 12, ring = (k, d) => Array.from({ length: n }, (_, i) => { const a = (i / n) * 6.28318, c = Math.cos(a), s = Math.sin(a), q = (Math.abs(c) ** 4 + Math.abs(s) ** 4) ** -0.25; return [u + (c * q * k * w) / 2, o + d, y + (s * q * k * h) / 2]; }), R = [ring(0.8, 0), ring(0.8, 0.05), ring(1, 0.07), ring(1, deep * 0.75), ring(0.86, deep)];
+  for (let j = 0; j + 1 < R.length; j++) for (let i = 0; i < n; i++) { const a = ((i + 0.5) / n) * 6.28318, b = (i + 1) % n; m.flat(f, [R[j][i], R[j][b], R[j + 1][b], R[j + 1][i]], j === 1 ? [-Math.cos(a) * 0.3, -1, -Math.sin(a) * 0.3] : j === 3 ? [Math.cos(a) * 0.4, 1, Math.sin(a) * 0.4] : [Math.cos(a), 0.05, Math.sin(a)], look); } m.flat(f, R[4], [0, 1, 0], look);
+}
+
+// An arrow painted on a board at o, its tip at u, y and `long` from there to its tail (below 0: it points the other way), `high` across its barbs; `notch`: how far in its tail is cut, a share of its length, 0 for a plain triangle.
+export function paintedArrow(m, f, u, o, y, long, high, { notch = 0, look = gloss(0x17181a, 'black') } = {}) {
+  if (m.level < 2) return; const b = u + long, c = u + long * (1 - notch); m.flat(f, [[u, o, y], [b, o, y - high / 2], [c, o, y]], [0, 1, 0], look); m.flat(f, [[u, o, y], [c, o, y], [b, o, y + high / 2]], [0, 1, 0], look);
+}
+
+// A gas bottle standing by a wall (P1698): its middle at u, o, its foot at y, r its radius and `high` to its shoulder's top, a collar round its valve.
+export function gasBottle(m, f, u, o, y, { r = 0.19, high = 0.62, look = gloss(0xa9b6bb) } = {}) {
+  if (m.level < 1) return; const [x, , z] = f.at(u, o, 0), s = m.level > 2 ? 18 : 8; m.mesh.lathe({ x, z, sides: s, rings: [[r * 0.92, y], [r, y + 0.04], [r, y + high * 0.76], [r * 0.82, y + high * 0.9], [r * 0.4, y + high * 0.98], [0.02, y + high]], ...look }); if (m.level > 1) m.mesh.lathe({ x, z, sides: s, rings: [[r * 0.55, y + high * 0.94], [r * 0.5, y + high + 0.13], [r * 0.44, y + high + 0.13]], ...look });
+}
+
 // A stone shield on a wall with a pointed foot, as Victorian fronts have for a date (the Town Hall, P465): its middle at u, from y0 (its point) to y1, `wide` across, `deep` proud of the wall at o. words: [name in lettering.py, foot, capitals' height, how wide] cut in it.
 export function dateShield(m, f, u, y0, y1, wide, { o = 0, deep = 0.12, look = of('concrete', 0x9a8c77), ink = of('concrete', 0x5c5142), words = [] } = {}) {
   const w = wide / 2, h = y1 - y0, line = [[u - w, y1], [u - w, y0 + h * 0.3], [u - w * 0.72, y0 + h * 0.17], [u - w * 0.2, y0 + h * 0.11], [u, y0], [u + w * 0.2, y0 + h * 0.11], [u + w * 0.72, y0 + h * 0.17], [u + w, y0 + h * 0.3], [u + w, y1]], q = o + deep;
