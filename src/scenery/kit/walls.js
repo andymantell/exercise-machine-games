@@ -406,6 +406,9 @@ export function laidWall(m, g, { u0, u1, o = 0, y0, top }, w, s = 1, seed = 1) {
 }
 
 const BLACK = gloss(0x24262a, 'black');
+// A wall by `laidWall` that runs outward from o0 to o1 along u, seen from its `way` side; top (a height, or [[o, y], ...]), its openings and blocks give their places in o. w: as for `laidWall`.
+export function laidFlank(m, f, u, way, { o0, o1, y0, top }, w, seed = 1) { const { g, s } = outward(f, u, way), line = typeof top === 'number' ? [[o0, top], [o1, top]] : top; laidWall(m, g, { u0: Math.min(s * o0, s * o1), u1: Math.max(s * o0, s * o1), y0, top: line.map(([o, y]) => [s * o, y]).sort((p, q) => p[0] - q[0]) }, w, s, seed); }
+
 // A whole block under one ridge: walls by `laidWall`, roof, gables and gutters. ridge: [o, y]; front, back: where each side ends, { eave: [o, y], ... }; over: how far its slates stand out at each end; barge: { look, high } boards there; slates: settings of `slated`, for a roof seen from near, with `back` for what the far slope has different; lay: or what lays something else there, tiles say: (m, f, { u0, u1, top, foot, seed }); cover: the plain one.
 export function gabledBlock(m, f, { u0, u1, ridge: [om, ym], front, back, foot, walls, over = [0, 0], gaps, barge, fascia, cover, slates, lay, crest, spout = BLACK, seed = 1 }) {
   const near = m.level > 2, fine = m.level > 1, T = near ? 0.05 : 0.09, steep = (S) => (ym - S.eave[1]) / Math.abs(S.eave[0] - om), y = (o) => ym - steep(o > om ? front : back) * Math.abs(o - om), low = (o) => y(o) - 0.05, a = u0 - over[0], b = u1 + over[1], W = f.back(0, 0), own = near && (slates || lay) ? 0.05 : 0, tile = (p, q, top, foot, n, how) => (lay ? lay(m, f, { u0: p, u1: q, top, foot, seed: n }) : slated(m, f, { left: () => p, right: () => q, top, foot, ...slates, ...how, seed: n }));

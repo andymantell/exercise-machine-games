@@ -524,17 +524,17 @@ export function slatArmchair(m, f, u, o, y, turn, tones = ORANGE) {
 }
 
 const TUB_CANE = [0xa8734f, 0xb37e5a, 0x996846].map((h) => of('concrete', h)), TUB_GLASS = gloss(0x8fb0c4, 'grey', 30);
-// A tub chair of tan basketwork: arms and back one curved band that is highest behind, on four short feet. turn: the way its sitter looks, from o.
-export function basketTub(m, f, u, o, y, turn = 0) {
+// A tub chair of tan basketwork: arms and back one curved band that is highest behind, on four short feet. turn: the way its sitter looks, from o; cane: its three tones, if it is not tan.
+export function basketTub(m, f, u, o, y, turn = 0, cane = TUB_CANE) {
   const g = turned(f, u, o, turn), near = m.level > 2, n = near ? 10 : 4, at = (i, r) => { const a = -2.05 + (4.1 * i) / n; return [Math.sin(a) * r, -Math.cos(a) * r]; }, high = (i) => 0.58 + 0.27 * Math.max(0, Math.cos(-2.05 + (4.1 * i) / n)) ** 1.5;
-  for (let i = 0; i < n; i++) { const [a, b, c, d] = [at(i, 0.33), at(i + 1, 0.33), at(i, 0.27), at(i + 1, 0.27)], [h, k] = [high(i), high(i + 1)], t = TUB_CANE[i % 3]; m.flat(g, [[a[0] * 0.84, a[1] * 0.84, y + 0.1], [b[0] * 0.84, b[1] * 0.84, y + 0.1], [b[0] * 1.06, b[1] * 1.06, y + k], [a[0] * 1.06, a[1] * 1.06, y + h]], [a[0], a[1], -0.05], t); m.flat(g, [[...c, y + 0.42], [...d, y + 0.42], [...d, y + k], [...c, y + h]], [-a[0], -a[1], 0], t); m.flat(g, [[a[0] * 1.06, a[1] * 1.06, y + h], [b[0] * 1.06, b[1] * 1.06, y + k], [...d, y + k], [...c, y + h]], [0, 0, 1], TUB_CANE[1]); }
-  m.box(g, -0.25, 0.25, -0.24, 0.3, y + 0.12, y + 0.44, TUB_CANE[0], { back: true }); if (near) for (const p of [-0.23, 0.19]) for (const q of [-0.2, 0.24]) m.box(g, p, p + 0.04, q, q + 0.04, y, y + 0.12, TUB_CANE[2], { back: true });
+  for (let i = 0; i < n; i++) { const [a, b, c, d] = [at(i, 0.33), at(i + 1, 0.33), at(i, 0.27), at(i + 1, 0.27)], [h, k] = [high(i), high(i + 1)], t = cane[i % 3]; m.flat(g, [[a[0] * 0.84, a[1] * 0.84, y + 0.1], [b[0] * 0.84, b[1] * 0.84, y + 0.1], [b[0] * 1.06, b[1] * 1.06, y + k], [a[0] * 1.06, a[1] * 1.06, y + h]], [a[0], a[1], -0.05], t); m.flat(g, [[...c, y + 0.42], [...d, y + 0.42], [...d, y + k], [...c, y + h]], [-a[0], -a[1], 0], t); m.flat(g, [[a[0] * 1.06, a[1] * 1.06, y + h], [b[0] * 1.06, b[1] * 1.06, y + k], [...d, y + k], [...c, y + h]], [0, 0, 1], cane[1]); }
+  m.box(g, -0.25, 0.25, -0.24, 0.3, y + 0.12, y + 0.44, cane[0], { back: true }); if (near) for (const p of [-0.23, 0.19]) for (const q of [-0.2, 0.24]) m.box(g, p, p + 0.04, q, q + 0.04, y, y + 0.12, cane[2], { back: true });
 }
 // A table of the same basketwork with a sheet of glass on it: round, r its half width, or `square`; chairs: the turns at which its chairs stand, each looking at it.
-export function tubTable(m, f, u, o, y, { r = 0.55, square = false, turn = 0, chairs = [] } = {}) {
+export function tubTable(m, f, u, o, y, { r = 0.55, square = false, turn = 0, chairs = [], cane = TUB_CANE } = {}) {
   const near = m.level > 2, n = square ? 4 : near ? 20 : 8, g = turned(f, u, o, turn), k = square ? r * 1.414 : r, ring = (q, h) => Array.from({ length: n }, (_, i) => { const a = ((i + 0.5) / n) * 6.2832; return [Math.cos(a) * q, Math.sin(a) * q, y + h]; }), band = (q, h, p, j, look) => { const A = ring(q, h), B = ring(p, j); for (let i = 0; i < n; i++) { const e = (i + 1) % n, a = ((i + 1) / n) * 6.2832; m.flat(g, [A[i], A[e], B[e], B[i]], [Math.cos(a), Math.sin(a), 0], look); } };
-  band(k * 0.55, 0, k * 0.5, 0.35, TUB_CANE[2]); band(k * 0.5, 0.35, k * 0.6, 0.64, TUB_CANE[0]); band(k, 0.64, k, 0.72, TUB_CANE[1]); m.flat(g, ring(k, 0.725), [0, 0, 1], { ...TUB_CANE[1], whole: true }); m.flat(g, ring(k * 0.93, 0.735), [0, 0, 1], { ...TUB_GLASS, whole: true });
-  for (const t of chairs) basketTub(m, g, -Math.sin(t) * (r + 0.42), -Math.cos(t) * (r + 0.42), y, t);
+  band(k * 0.55, 0, k * 0.5, 0.35, cane[2]); band(k * 0.5, 0.35, k * 0.6, 0.64, cane[0]); band(k, 0.64, k, 0.72, cane[1]); m.flat(g, ring(k, 0.725), [0, 0, 1], { ...cane[1], whole: true }); m.flat(g, ring(k * 0.93, 0.735), [0, 0, 1], { ...TUB_GLASS, whole: true });
+  for (const t of chairs) basketTub(m, g, -Math.sin(t) * (r + 0.42), -Math.cos(t) * (r + 0.42), y, t, cane);
 }
 
 // A square planter of weathered boards on four short feet, a flat rim round its top, full of earth: its middle at u, o, `wide` across (P838).

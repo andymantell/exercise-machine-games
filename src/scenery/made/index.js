@@ -195,6 +195,9 @@ import { BRYHER_SHEDS } from './bryhersheds.js';
 import { WHITE_HOUSE } from './bryherwhitehouse.js';
 import { QUAY_HUT } from './quayhut.js';
 import { WATCH_HOUSE } from './watchhouse.js';
+import { LIGHTHOUSE_COTTAGE } from './lighthousecottage.js';
+import { BAYWATCH_HOUSE } from './baywatch.js';
+import { WHITE_BY_BAYWATCH } from './whitebybaywatch.js';
 import { ROAD_COTTAGE } from './roadcottage.js';
 import { BOROUGH } from './borough.js';
 import { ESTATE_OFFICE } from './estateoffice.js';
@@ -389,6 +392,9 @@ export const MADE = {
   ...PORTHCRESSA_GREEN,
   ...PENNLYON_WEST,
   ...WATCH_HOUSE,
+  ...LIGHTHOUSE_COTTAGE,
+  ...BAYWATCH_HOUSE,
+  ...WHITE_BY_BAYWATCH,
   ...ROAD_COTTAGE,
   ...BOROUGH,
   ...ESTATE_OFFICE,
