@@ -771,3 +771,19 @@ export function lappedBand(m, f, line, y0, y1, { n = 3, lean = 0.025, look = UPV
     for (let j = 0; j < k; j++) { const a = y0 + j * h, t = m.level > 1 ? lean : 0.02; m.flat(g, [[-t, t, a], [long + t, t, a], [long + t * 0.3, t * 0.3, a + h], [-t * 0.3, t * 0.3, a + h]], [0, 1, 0.05], look); m.flat(g, [[-t, t, a], [long + t, t, a], [long, 0, a], [0, 0, a]], [0, 0, -1], look); if (m.level > 2 && j) m.flat(g, [[0, t * 0.3 + 0.002, a - 0.012], [long, t * 0.3 + 0.002, a - 0.012], [long, t * 0.3 + 0.002, a], [0, t * 0.3 + 0.002, a]], [0, 1, 0], LAPSHADE); }
   }
 }
+
+// The ridge of a roof of wavy sheets: a roll along the top with a flange down each side, in lengths that socket into one another, and the scalloped fillers that close the waves under it (P1018). o, y: where the sheets meet; fall: how far the roof drops for each metre out; pitch: the waves'; wide: how far each flange reaches.
+export function rolledRidge(m, f, u0, u1, o, y, fall, look, { r = 0.06, wide = 0.2, long = 1.8, pitch = 0.146, dark = of('render', 0x23282a), seed = 1 } = {}) {
+  if (m.level < 1) return; const near = m.level > 2, n = near ? Math.max(1, Math.round((u1 - u0) / long)) : 1, k = Math.hypot(1, fall), d = wide / k, side = (s, a, b, lift, skin) => m.flat(f, [[a, o, y + lift + 0.03], [b, o, y + lift + 0.03], [b, o + s * d, y + lift - d * fall], [a, o + s * d, y + lift - d * fall]], [0, s * fall, 1], skin);
+  for (let i = 0; i < n; i++) { const a = u0 + ((u1 - u0) * i) / n, b = u0 + ((u1 - u0) * (i + 1)) / n, skin = { ...look, color: look.color.map((v) => v * (0.9 + 0.2 * chance(seed + i * 3.1))) }; for (const s of [1, -1]) side(s, a, b, 0.06, skin);
+    if (m.level < 2) continue; m.mesh.bar(f.at(a, o, y + 0.085), f.at(b, o, y + 0.085), r, skin, near ? 10 : 5); if (near && i) { m.mesh.bar(f.at(a - 0.05, o, y + 0.085), f.at(a + 0.05, o, y + 0.085), r + 0.008, skin, 10); for (const s of [1, -1]) side(s, a - 0.05, a + 0.05, 0.068, skin); } }
+  if (!near) return; const c = Math.round((u1 - u0) / pitch), w = (u1 - u0) / c; // each filler hangs over the trough between two waves
+  for (let i = 0; i < c; i++) for (const s of [1, -1]) { const q = u0 + i * w, D = d + 0.045 / k, at = (u, t, h) => [u, o + s * t, y + h - t * fall]; m.flat(f, [at(q - w * 0.42, d - 0.01, 0.055), at(q + w * 0.42, d - 0.01, 0.055), at(q + w * 0.26, D, 0.05), at(q - w * 0.26, D, 0.05)].map((p) => [Math.min(u1, Math.max(u0, p[0])), p[1], p[2]]), [0, s * fall, 1], dark); }
+}
+
+// The angle that covers the end of a roof of wavy sheets, over the last wave and down the barge board, grey with orange lichen grown over it from the share `from` of the way down (P1018). u: the roof's end, way: -1 or 1, the side of it that is open; top, foot: [o, y] of the slope.
+export function sheetVerge(m, f, u, way, [oa, ya], [ob, yb], { wide = 0.17, drop = 0.16, look, grown = of('concrete', 0xb9752f), from = 0.55, lift = 0.05, seed = 1 }) {
+  if (m.level < 1) return; const near = m.level > 2, n = near ? Math.max(4, Math.round(Math.hypot(ob - oa, yb - ya) / 0.16)) : 2, cuts = near ? Array.from({ length: n + 1 }, (_, i) => i / n) : [0, Math.min(1, from), 1], e = u + way * 0.03, out = Math.sign(ob - oa), P = (x, t, h) => [x, oa + (ob - oa) * t, ya + (yb - ya) * t + h];
+  for (let i = 0; i < n; i++) { const a = cuts[i], b = cuts[i + 1], t = (a + b) / 2; if (b - a < 0.01) continue; const much = near ? Math.min(0.95, Math.max(0, (t - from) * 7 + 0.5) * (0.7 + 0.5 * chance(seed + i * 2.3)) + 0.12 * chance(seed + i * 5.1)) : i, skin = { ...look, color: look.color.map((v, c) => v + (grown.color[c] - v) * much), whole: true };
+    m.flat(f, [P(u - way * wide, a, lift), P(e, a, lift), P(e, b, lift), P(u - way * wide, b, lift)], [0, (ya - yb) * out, Math.abs(ob - oa)], skin); m.flat(f, [P(e, a, lift), P(e, b, lift), P(e, b, lift - drop), P(e, a, lift - drop)], [way, 0, 0], skin); }
+}

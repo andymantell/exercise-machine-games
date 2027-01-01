@@ -17,6 +17,7 @@ import { GARABEARA } from './garabeara.js';
 import { PERIGLIS_COTTAGE } from './perigliscottage.js';
 import { BULBSHOP } from './bulbshop.js';
 import { NETTED_BARN } from './nettedbarn.js';
+import { VICARAGE } from './vicarage.js';
 import { WESTERLY_HOUSE } from './westerlyhouse.js';
 import { COVEAN_COTTAGE } from './coveancottage.js';
 import { THE_BARN } from './thebarn.js';
@@ -226,6 +227,7 @@ import { JUST_HOME, PORTH, TERRACE_GARDEN } from './justhome.js';
 import { OCEAN_VIEW } from './oceanview.js';
 import { THE_MOORINGS } from './themoorings.js';
 import { SEA_GARDEN, by } from './seagarden.js';
+import { SEA_GARDEN_BARN } from './seagardenbarn.js';
 import { SEA_GARDEN_SLATE } from './seagardenslate.js';
 import { CORAL_PEARL } from './coralpearl.js';
 import { PEBBLE_ROW } from './pebblerow.js';
@@ -430,6 +432,8 @@ export const MADE = {
   493959657: by(PORTH),
   493959658: by(JUST_HOME, TERRACE_GARDEN),
   ...SEA_GARDEN,
+  ...SEA_GARDEN_BARN,
+  ...VICARAGE,
   ...SEA_GARDEN_SLATE,
   ...CORAL_PEARL,
   ...PEBBLE_ROW,
