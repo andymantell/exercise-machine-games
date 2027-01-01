@@ -4,6 +4,7 @@ import { lin, Frame } from '../parts.js';
 import { lichen, slated } from '../recipes.js';
 import { LAYER } from '../textures.js';
 import { turnedAt, lineAt, gloss, of, edged, outward, paint, xz, between, mix, tint } from './basics.js';
+import { sheet as skin } from '../hewn.js';
 
 const BLACK = gloss(0x24262a, 'black');
 const GLAZED = { ...gloss(0x9fb0b4, 'varnish') };
@@ -181,11 +182,11 @@ export function ventStack(m, f, u, o, y, top, { wide = 1, look = gloss(0x34393f,
 }
 
 const NAVY_CELLS = gloss(0x141b2b, 'navy', 70), RACK = gloss(0x1b1d22, 'black');
-// Solar panels side by side on a slope from `top` to `foot` ([o, y] on the tiles): `across` of them in `down` rows, a hand above the roof in thin black frames. cells: their look, if they are not the usual navy.
-export function solarPanels(m, f, { u0, u1, top: [o0, y0], foot: [o1, y1], across, down = 1, lift = 0.11, cells: CELLS = NAVY_CELLS }) {
+// Solar panels side by side on a slope from `top` to `foot` ([o, y] on the tiles): `across` of them in `down` rows, a hand above the roof in thin black frames. cells: their look, if they are not the usual navy; frame: that of their frames, if not black.
+export function solarPanels(m, f, { u0, u1, top: [o0, y0], foot: [o1, y1], across, down = 1, lift = 0.11, cells: CELLS = NAVY_CELLS, frame = RACK }) {
   const L = Math.hypot(o1 - o0, y1 - y0), s = Math.sign(o1 - o0), out = [0, ((y0 - y1) / L) * s, Math.abs(o1 - o0) / L], at = (u, t, h) => [u, o0 + (o1 - o0) * t + out[1] * h, y0 + (y1 - y0) * t + out[2] * h], one = m.level > 1, A = one ? across : 1, D = one ? down : 1, g = one ? 0.012 : 0, sheet = (a, b, p, q, h, look) => m.flat(f, [at(a, p, h), at(b, p, h), at(b, q, h), at(a, q, h)], out, look);
-  for (let i = 0; i < A; i++) for (let j = 0; j < D; j++) { const a = u0 + ((u1 - u0) * i) / A + g, b = u0 + ((u1 - u0) * (i + 1)) / A - g, p = (j + g) / D, q = (j + 1 - g) / D; sheet(a, b, p, q, lift, one ? RACK : CELLS); if (one) sheet(a + 0.03, b - 0.03, p + 0.03 / L, q - 0.03 / L, lift + 0.004, CELLS); if (m.level > 2) for (const t of [1 / 3, 2 / 3]) { const u = a + (b - a) * t; sheet(u - 0.004, u + 0.004, p + 0.04 / L, q - 0.04 / L, lift + 0.006, RACK); } }
-  for (const [t, n] of [[0, -1], [1, 1]]) m.flat(f, [at(u0, t, 0.02), at(u1, t, 0.02), at(u1, t, lift), at(u0, t, lift)], [0, n * s, 0], RACK); for (const [u, n] of [[u0, -1], [u1, 1]]) m.flat(f, [at(u, 0, 0.02), at(u, 1, 0.02), at(u, 1, lift), at(u, 0, lift)], [n, 0, 0], RACK);
+  for (let i = 0; i < A; i++) for (let j = 0; j < D; j++) { const a = u0 + ((u1 - u0) * i) / A + g, b = u0 + ((u1 - u0) * (i + 1)) / A - g, p = (j + g) / D, q = (j + 1 - g) / D; sheet(a, b, p, q, lift, one ? frame : CELLS); if (one) sheet(a + 0.03, b - 0.03, p + 0.03 / L, q - 0.03 / L, lift + 0.004, CELLS); if (m.level > 2) for (const t of [1 / 3, 2 / 3]) { const u = a + (b - a) * t; sheet(u - 0.004, u + 0.004, p + 0.04 / L, q - 0.04 / L, lift + 0.006, frame); } }
+  for (const [t, n] of [[0, -1], [1, 1]]) m.flat(f, [at(u0, t, 0.02), at(u1, t, 0.02), at(u1, t, lift), at(u0, t, lift)], [0, n * s, 0], frame); for (const [u, n] of [[u0, -1], [u1, 1]]) m.flat(f, [at(u, 0, 0.02), at(u, 1, 0.02), at(u, 1, lift), at(u, 0, lift)], [n, 0, 0], frame);
 }
 
 // The boards and gutter under an eave that runs from u = a to b, its edge at o, y; `way` is the side it looks to.
@@ -871,4 +872,32 @@ export function feltedSlope(m, f, [a, b, c, d], { out, laps = 1, look = GREYGREE
   const mid = (p, q, t) => p.map((v, i) => v + (q[i] - v) * t), up = ([u, o, y], h = thick) => [u, o, y + h], long = Math.hypot(c[0] - d[0], c[1] - d[1]), n = m.level > 2 ? Math.max(1, Math.round(long / laps)) : m.level < 1 ? 1 : 3;
   for (let i = 0; i < n; i++) { const s = i / n, t = (i + 1) / n, l = m.level > 2 ? { ...tint(look, seed + i * 3.7, 0.13), whole: true } : { ...look, whole: true }, [p, q, r, w] = [mid(a, b, s), mid(a, b, t), mid(d, c, t), mid(d, c, s)]; m.flat(f, [up(p), up(q), up(r)], [...out, 2], l); m.flat(f, [up(p), up(r), up(w)], [...out, 2], l); if (m.level > 2 && i) m.mesh.bar(f.at(...up(p, thick + 0.004)), f.at(...up(w, thick + 0.004)), 0.014, tint(look, seed + i, 0.1), 4); m.flat(f, [up(p, -0.02), up(q, -0.02), up(r, -0.02)], [0, 0, -1], under); m.flat(f, [up(p, -0.02), up(r, -0.02), up(w, -0.02)], [0, 0, -1], under); }
   for (const [p, q, way, on] of [[d, c, out, true], [a, d, [d[1] - a[1], a[0] - d[0]], sides[0]], [b, c, [b[1] - c[1], c[0] - b[0]], sides[1]]]) if (on) m.flat(f, [up(p, thick - (m.level < 1 ? Math.max(deep, 0.28) : deep)), up(q, thick - (m.level < 1 ? Math.max(deep, 0.28) : deep)), up(q, thick + 0.015), up(p, thick + 0.015)], [...way, 0], { ...edge, whole: true });
+}
+
+const BARED = [0x3d434b, 0x484f57, 0x353a41].map((h) => of('slate', h));
+// Dark tongues under the ridge of a slope of slates washed with cement, where the wash has come away slate by slate and the bare ones show (the low house in Dolphin Town, P1285). top, foot: [o, y] of the slope; many: tongues to a metre; long: [shortest, longest]; each is a run of slates `wide` across in courses of `gauge`.
+export function wornWash(m, f, { u0, u1, top: [oa, ya], foot: [ob, yb], many = 3, long: [short, far] = [0.12, 0.55], wide = 0.15, gauge = 0.11, tones = BARED, lift = 0.05, seed = 1 }) {
+  if (m.level < 1) return; const run = Math.hypot(ob - oa, yb - ya), way = Math.sign(ob - oa) || 1, n = [0, (way * (ya - yb)) / run, Math.abs(ob - oa) / run], P = (u, v) => [u, oa + ((ob - oa) * v) / run + n[1] * lift, ya + ((yb - ya) * v) / run + n[2] * lift], k = Math.round((u1 - u0) * many * (m.level > 1 ? 1 : 0.5)), w = m.level > 1 ? wide : wide * 1.9;
+  for (let i = 0; i < k; i++) { const c = (q) => chance(seed * 7.3 + i * 4.7 + q), u = u0 + w / 2 + (u1 - u0 - w) * ((i + 0.15 + 0.7 * c(1)) / k), e = 0.08 + short + (far - short) * c(2) ** 1.8, d = m.level > 1 ? Math.max(1, Math.round(e / gauge)) : 1; for (let j = 0; j < d; j++) { const a = 0.08 + ((e - 0.08) * j) / d, b = 0.08 + ((e - 0.08) * (j + 1)) / d, s = (c(3 + j) - 0.5) * wide * 0.5, h = (w / 2) * (1 - 0.45 * (j / d)) * (0.8 + 0.4 * c(9 + j)); m.flat(f, [P(u + s - h, a), P(u + s + h, a), P(u + s + h, b), P(u + s - h, b)], n, tones[(i + j) % tones.length]); } }
+}
+
+const OLD_CEMENT = of('concrete', 0x8f8f8c);
+// A low hipped lid of old cement over a small store, pale and speckled with black lichen, with a thick worn edge that stands out over the walls and a dark slit under it (the store behind the phone box on St Agnes, P1638). u0..u1, o0..o1: its edge; y: its top there; rise: how much higher its middle stands; ridge: [u, u] of the two ends of its crest;
+// edge: how thick it is; marks: the colours of the lichen, much: how much of the top it takes, 0 to 1; gap: how high the slit is.
+export function cementLid(m, f, { u0, u1, o0, o1, y, rise = 0.3, ridge: [a, b] = [u0 + (o1 - o0) / 2, u1 - (o1 - o0) / 2], edge = 0.13, gap = 0.05, look = OLD_CEMENT, marks = [0x55544f, 0x6a6a66, 0xb7b6b0, 0x47463f], much = 0.45, seed = 1 }) {
+  const mid = (o0 + o1) / 2, half = (o1 - o0) / 2, near = m.level > 2, top = (u, o) => y + rise * Math.max(0, Math.min(1, 1 - Math.abs(o - mid) / half, a > u0 ? (u - u0) / (a - u0) : 1, b < u1 ? (u1 - u) / (u1 - b) : 1)), dark = of('render', 0x1d1c1a);
+  if (near) { // colour laid square by square, so that the speckle is as fine as the photograph's
+    const N = Math.round((u1 - u0) / 0.045), M = Math.round((o1 - o0) / 0.045), hue = marks.map(lin), at = (i, j) => { const u = u0 + ((u1 - u0) * i) / N, o = o0 + ((o1 - o0) * j) / M; return [u, o, top(u, o) + 0.012 * (chance(seed + i * 1.7 + j * 9.3) - 0.5)]; };
+    skin(m, f, N, M, at, (i, j) => { const patch = chance(seed + Math.floor(i / 5) * 3.1 + Math.floor(j / 4) * 7.9), c = chance(seed + i * 5.3 + j * 2.1); return c < much * (0.5 + patch) ? hue[Math.floor(chance(seed + i * 2.9 + j * 6.1) * hue.length)] : look.color.map((v) => v * (0.85 + 0.3 * c)); }, { out: [0, 0, 1], layer: look.layer });
+  } else { const C = [[u0, o0], [u1, o0], [u1, o1], [u0, o1]].map(([u, o]) => [u, o, y]), R = [[a, mid, y + rise], [b, mid, y + rise]], tone = { ...look, color: look.color.map((v) => v * 0.88) }; m.flat(f, [C[0], C[1], R[1], R[0]], [0, -rise, half], tone); m.flat(f, [C[3], C[2], R[1], R[0]], [0, rise, half], tone); m.flat(f, [C[0], C[3], R[0]], [-rise, 0, a - u0], tone); m.flat(f, [C[1], C[2], R[1]], [rise, 0, u1 - b], tone); }
+  const n = near ? 1 : 0; for (const [p, q, r, s] of [[u0, u1, o1 - 0.07, o1], [u0, u1, o0, o0 + 0.07], [u0, u0 + 0.07, o0 + 0.07, o1 - 0.07], [u1 - 0.07, u1, o0 + 0.07, o1 - 0.07]]) { const long = q - p > s - r, L = long ? q - p : s - r, k = n ? Math.max(1, Math.round(L / 0.3)) : 1; for (let i = 0; i < k; i++) { const t = { ...look, color: look.color.map((v) => v * (0.78 + 0.3 * chance(seed + i * 3.3 + p + r))) }, [A, B, D, E] = long ? [p + (L * i) / k, p + (L * (i + 1)) / k, r, s] : [p, q, r + (L * i) / k, r + (L * (i + 1)) / k]; m.box(f, A, B, D, E, y - (m.level < 1 ? 0.28 : edge), y, t, { back: true, under: true }); } }
+  if (m.level > 1) m.box(f, u0 + 0.05, u1 - 0.05, o0 + 0.05, o1 - 0.05, y - edge - gap, y - edge, dark, { back: true, under: true }); m.flat(f, [[u0, o0, y - 0.005], [u1, o0, y - 0.005], [u1, o1, y - 0.005], [u0, o1, y - 0.005]], [0, 0, -1], dark);
+}
+
+// The flat roof of a lower storey that runs out past its walls, with a deep fascia all round (the four houses on Buzza Hill, P102, P131).
+// u0..u1 by o0..o1: the fascia's outside, o0 where it meets the house; y: its top; deep: how deep the fascia is; look: its paint; felt: what lies on it; drip: the metal edge along its head; sides: [left, right], whether those ends are free.
+export function fasciaLid(m, f, { u0, u1, o0, o1, y, deep = 0.34, look = gloss(0xcfced2), felt = of('concrete', 0x9a978f), drip = gloss(0x8b8d90, 'grey'), sides = [true, true] }) {
+  m.box(f, u0, u1, o0, o1, y - deep, y - 0.01, { ...look, whole: true }, { under: true, back: true }); m.flat(f, [[u0, o0, y], [u1, o0, y], [u1, o1, y], [u0, o1, y]], [0, 0, 1], felt);
+  if (m.level < 2) return; const e = 0.025, h = 0.06;
+  m.box(f, u0 - e, u1 + e, o1 - 0.05, o1 + e, y - h, y + 0.03, drip, { under: true, back: true }); if (sides[0]) m.box(f, u0 - e, u0 + 0.05, o0, o1, y - h, y + 0.03, drip, { under: true, back: true }); if (sides[1]) m.box(f, u1 - 0.05, u1 + e, o0, o1, y - h, y + 0.03, drip, { under: true, back: true });
 }

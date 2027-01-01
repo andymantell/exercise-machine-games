@@ -1,0 +1,85 @@
+{
+"from": "The cream house with three dormers behind Telegraph Tower, St Mary's: P409. Its bushes and brown hedge are made with the house (made/threedormers.js)",
+"frames": {
+"H": [
+1212.63,
+-2129.06,
+0.9336,
+-0.3582
+]
+},
+"hedgesGone": [
+{
+"line": [
+[
+1225,
+-2117
+],
+[
+1231,
+-2119.5
+]
+],
+"within": 0.6
+},
+{
+"line": [
+[
+1235,
+-2111.7
+],
+[
+1242,
+-2114
+],
+[
+1247.5,
+-2115.5
+],
+[
+1253.5,
+-2117.5
+]
+],
+"within": 1.1
+}
+],
+"ground": [
+{
+"kind": "garden",
+"colour": [
+0.065,
+0.105,
+0.032
+],
+"ring": [
+[
+"H",
+-0.5,
+0.2
+],
+[
+"H",
+12.6,
+0.2
+],
+[
+"H",
+13,
+11.6
+],
+[
+"H",
+3.6,
+11.9
+],
+[
+"H",
+0.6,
+8.5
+]
+],
+"for": "the lawn before the house"
+}
+]
+}

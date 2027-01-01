@@ -1,0 +1,5 @@
+{
+ "from": "The white row with dormers behind the Park, Hugh Town (D: along its front from the west, o out to the sea): P92, P22",
+ "frames": { "D": [386.57, -476.7, 0.9962, -0.0873] },
+ "paths": [[3, 1.0, ["D", 0.3, 0.55], ["D", 13, 0.55], ["D", 25.6, 0.5], ["D", 34.5, 0.4]]]
+}
