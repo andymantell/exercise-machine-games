@@ -36,6 +36,8 @@ SIGNS = {
     "tamarisk gallery": ("Gallery", "cabin", 500, 1.05, 0.08, 0, 0.0),
     "island tshirt": ("ISLAND T-SHIRT", "marcellus", 400, 1.0, 0.03, 0, 0.0),  # white, on the glass of its windows (P113, P45), as is the next
     "island tshirt company": ("COMPANY", "marcellus", 400, 1.0, 0.2, 0, 0.0),
+    "trenoweth higher": ("HIGHER", "tinos", 700, 0.95, 0.06, 0, 0.0),  # pale gold on the black plate by the door of Higher Trenoweth (P335), as is the next
+    "trenoweth trenoweth": ("TRENOWETH", "tinos", 700, 0.95, 0.06, 0, 0.0),
     "thatch": ("THATCH", "tinos", 400, 1.1, 0.16, 0, 0.0),  # white capitals cut in a slate by the door of Thatch, Tresco (P1312)
     "war graves one": ("Commonwealth", "nunito-sans", 800, 1.0, 0.02, 0, 0.0),  # white on a green plate on the churchyard wall, St Nicholas, Tresco (P1110), as are the next three
     "war graves two": ("War Graves", "nunito-sans", 800, 1.0, 0.02, 0, 0.0),
