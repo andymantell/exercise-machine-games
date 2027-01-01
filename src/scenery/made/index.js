@@ -35,6 +35,7 @@ import { BESIDE_BAY_TREE } from './besidebaytree.js';
 import { OLD_TOWN_CAFE } from './oldtowncafe.js';
 import { OLD_TOWN_INN } from './oldtowninn.js';
 import { PORTHMELLON_SHEDS } from './porthmellonsheds.js';
+import { PORTHMELLON_ESTATE_SOUTH } from './porthmellonestatesouth.js';
 import { OLD_TOWN_STREET } from './oldtownstreet.js';
 import { TRESCO_ABBEY } from './trescoabbey.js'; // w232665378 has no row in buildings.json: landmarks.js draws it
 import { LAUNCESTON_CLOSE } from './launcestonclose.js';
@@ -591,6 +592,7 @@ export const MADE = {
   ...SANTAMANA,
   ...PORTHMELLON_LANE,
   ...PORTHMELLON_SHEDS,
+  ...PORTHMELLON_ESTATE_SOUTH,
   ...PORTHCRESSA_GLASS,
   ...DIBBLE_AND_GRUB,
   ...TOURIST_INFORMATION,
