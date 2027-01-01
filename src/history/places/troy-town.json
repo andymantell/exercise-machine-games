@@ -1,0 +1,171 @@
+{
+  "id": "troy-town",
+  "name": "Troy Town maze",
+  "island": "St Agnes",
+  "about": "A path of pebbles that nobody can date for certain",
+  "at": [-2500, 2141],
+  "up": 3,
+  "view": [-2461, 32, 2118, 2.094, -0.49],
+  "sections": [
+    {
+      "title": "What it is",
+      "parts": [
+        {
+          "says": "It is a ring of beach pebbles by the edge of the cliff. It isn't a puzzle: one path leads to the middle.",
+          "from": [
+            {
+              "source": "framework-2019",
+              "where": "page 218"
+            },
+            {
+              "source": "geograph-567273"
+            }
+          ]
+        },
+        {
+          "says": "It looks like the stone mazes of Scandinavia.",
+          "from": [
+            {
+              "source": "framework-2019",
+              "where": "page 218, citing Mathews 1922"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Who made it?",
+      "parts": [
+        {
+          "differ": "Who made it, and when?",
+          "versions": [
+            {
+              "says": "A bored lighthouse keeper, or his son, in 1729. It may well be older.",
+              "from": [
+                {
+                  "source": "framework-2019",
+                  "where": "page 218, citing Nance 1924"
+                }
+              ]
+            },
+            {
+              "says": "Amor Clarke, in 1729.",
+              "from": [
+                {
+                  "source": "saward-2018",
+                  "where": "page 3, citing Kerry 1912"
+                }
+              ]
+            },
+            {
+              "says": "Amos Clarke, in 1726.",
+              "from": [
+                {
+                  "source": "saward-2018",
+                  "where": "page 4, citing Hicks 1948"
+                }
+              ]
+            },
+            {
+              "says": "A shipwrecked sailor called Clarke.",
+              "from": [
+                {
+                  "source": "saward-2018",
+                  "where": "pages 4 and 5, citing Honiton 1952"
+                }
+              ]
+            },
+            {
+              "says": "It is much older, and may be Scandinavian.",
+              "from": [
+                {
+                  "source": "saward-2018",
+                  "where": "page 4, citing Grigson"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "says": "Jeff Saward, who studies mazes, thinks that the 1720s are quite likely but that no record proves it.",
+          "from": [
+            {
+              "source": "saward-2018",
+              "where": "page 5"
+            },
+            {
+              "source": "saward-2018",
+              "where": "page 7"
+            }
+          ]
+        },
+        {
+          "says": "The oldest record of it is a photograph of a wreck, taken in 1885. A guidebook of 1887 said that nobody knew who had made it.",
+          "from": [
+            {
+              "source": "saward-2018",
+              "where": "page 2"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "How it has changed",
+      "parts": [
+        {
+          "says": "In the 1880s it was about 5.7 metres across. By the early 1980s the outer ring had gone.",
+          "from": [
+            {
+              "source": "saward-2018",
+              "where": "page 7"
+            }
+          ]
+        },
+        {
+          "says": "In 1988 it was laid again by people who said they had found an older one underneath. They took no photographs and kept no record.",
+          "from": [
+            {
+              "source": "saward-2018",
+              "where": "page 6"
+            }
+          ]
+        },
+        {
+          "says": "So many people walk round it now that it is wearing away.",
+          "from": [
+            {
+              "source": "conservation-2024",
+              "where": "page 157"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "links": [
+    {
+      "to": "st-agnes-lighthouse",
+      "says": "The keeper's lighthouse.",
+      "from": [
+        {
+          "source": "conservation-2024",
+          "where": "page 145"
+        }
+      ]
+    },
+    {
+      "to": "st-warnas-well",
+      "says": "The well, round the next bay.",
+      "from": [
+        {
+          "source": "woodley-1822",
+          "where": "page 328"
+        }
+      ]
+    }
+  ],
+  "missing": [
+    "any record of the maze from before 1885"
+  ]
+}

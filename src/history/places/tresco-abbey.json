@@ -1,0 +1,143 @@
+{
+  "id": "tresco-abbey",
+  "name": "Tresco Abbey",
+  "island": "Tresco",
+  "about": "The house that Augustus Smith built by the monks' ruins",
+  "landmark": "Tresco Abbey",
+  "at": [-475, -4282],
+  "up": 22,
+  "view": [-519, 59, -4160, -0.349, -0.284],
+  "sections": [
+    {
+      "title": "The house",
+      "parts": [
+        {
+          "says": "Augustus Smith came in December 1834 to take up the lease of the islands. He lived first in Hugh House on the Garrison, and began this house in 1835.",
+          "from": [
+            {
+              "source": "conservation-2024",
+              "where": "page 109"
+            }
+          ]
+        },
+        {
+          "says": "He chose a place near the ruins of the monks' church. Like the monks he had shelter here, and fresh water from the pool.",
+          "from": [
+            {
+              "source": "mothersole-1910",
+              "where": "page 140"
+            }
+          ]
+        },
+        {
+          "says": "The tall square tower is from 1891.",
+          "from": [
+            {
+              "source": "conservation-2024",
+              "where": "page 109"
+            }
+          ]
+        },
+        {
+          "says": "His nephew, Thomas Algernon Dorrien-Smith, took over the lease. He drew the plans for many of the estate's buildings himself.",
+          "from": [
+            {
+              "source": "conservation-2024",
+              "where": "page 109"
+            },
+            {
+              "source": "conservation-2024",
+              "where": "page 114"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "The garden",
+      "parts": [
+        {
+          "says": "The garden was made on bare heath.",
+          "from": [
+            {
+              "source": "framework-2019",
+              "where": "page 208"
+            }
+          ]
+        },
+        {
+          "says": "Plants came from Kew Gardens and from nurseries, and from Scillonians who traded abroad.",
+          "from": [
+            {
+              "source": "conservation-2024",
+              "where": "page 109"
+            }
+          ]
+        },
+        {
+          "says": "When the terraces were cut, the stumps of oaks and elms were found under the ground. Some were about two and a half metres across.",
+          "from": [
+            {
+              "source": "conservation-2024",
+              "where": "page 22, citing Thomas 1985"
+            }
+          ]
+        },
+        {
+          "says": "Graves from long before the priory were found too.",
+          "from": [
+            {
+              "source": "conservation-2024",
+              "where": "page 109"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "links": [
+    {
+      "to": "tresco-priory",
+      "says": "The monks' church, in the garden.",
+      "from": [
+        {
+          "source": "conservation-2024",
+          "where": "page 109"
+        }
+      ]
+    },
+    {
+      "to": "valhalla",
+      "says": "The ships' figureheads, in the garden.",
+      "from": [
+        {
+          "source": "conservation-2024",
+          "where": "page 109"
+        }
+      ]
+    },
+    {
+      "to": "story-augustus-smith",
+      "says": "How he ruled the islands.",
+      "from": [
+        {
+          "source": "conservation-2024",
+          "where": "page 109"
+        }
+      ]
+    },
+    {
+      "to": "story-drowned-land",
+      "says": "The woods that once grew here.",
+      "from": [
+        {
+          "source": "conservation-2024",
+          "where": "page 22"
+        }
+      ]
+    }
+  ],
+  "missing": [
+    "who designed the first house"
+  ]
+}

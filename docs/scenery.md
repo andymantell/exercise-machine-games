@@ -151,7 +151,7 @@ too small, too oblique or hidden, and stay as guessed. By place: Porthcressa 56,
 
 Also from these: roof coverings were all far too pale and are darker; the Tourist Information Centre at Porthcressa has a glass front and a turf roof;
 a house 3 m across on Tean (OpenStreetMap 257609793) is left out, as neither the laser survey nor two photographs of 2018 show it.
-Bracken is russet in the September photographs. The game keeps to June and July, so it stays green.
+Bracken is russet in the September photographs. The islands are modelled as in June and July; the plants then follow the date, see [seasons.md](seasons.md).
 
 **The tops of beaches** were wrong in two ways that photographs of Par Beach, Lower Town and Old Grimsby show plainly. Marram mixed with bare sand has the colour of
 heather from space, so it was drawn as squares of heather: it is dune now wherever it touches a beach (`cover.py`). And hummocks of marram and bushes stood up in the
@@ -302,7 +302,7 @@ cordylines along the green at Porthcressa and in gardens. Dark pine and scrub on
 
 **From the air** (24 drone photographs of 2018 and 2019, each lined up and set beside the game from the same spot, 2026-12-28). Granite is grey from the spray up and dark with
 black lichen in patches on the lower cliffs, golden only near the tide. Field walls are overgrown and darker than the fields. Hedges, pines and bushes are a deep, dull green.
-Low fields behind the dunes on Bryher and Tresco are pasture: only ground the sea can reach is drawn as shore. These colours are by eye. In late September the bracken is russet: the game stays in June and July.
+Low fields behind the dunes on Bryher and Tresco are pasture: only ground the sea can reach is drawn as shore. These colours are by eye. In late September the bracken is russet: see [seasons.md](seasons.md).
 
 **Shore.** From the top: a band of pale grey-white boulders or cobbles (Old Town, Green Bay, Periglis), golden-tan ones below it, black-brown weed on the lowest,
 then orange-brown weed breaking the surface for 30 to 100 m out. Sand is white when dry and honey when wet, with two dark lines of wrack along most beaches. Offshore, dark

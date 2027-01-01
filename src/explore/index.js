@@ -6,6 +6,7 @@ import { Harbour } from './harbour.js';
 import { Histories } from './history.js';
 import { SCENES, tideWords } from './scenes.js';
 import { HIGH, LOW, Weather, clock } from './weather.js';
+import { dateOf, plantsOn } from '../scenery/season.js';
 import { inShort } from '../sea/index.js';
 
 export const START = [650, 260, -2050, 0.45, -0.3]; // x, y, z, yaw, pitch: where the flying begins
@@ -44,6 +45,7 @@ body.around #fly { white-space: nowrap; bottom: max(14px, env(safe-area-inset-bo
 <label>Weather<select id="a-weather"></select></label><p class="hint" id="a-air" role="status"></p>
 <label>Tide<output id="a-level"></output><input id="a-tide" type="range" min="${LOW}" max="${HIGH}" step="0.01"></label>
 <label>Time of day<output id="a-clock"></output><input id="a-time" type="range" step="5"></label><p class="hint" id="a-sun"></p>
+<label>Time of year<output id="a-date"></output><input id="a-day" type="range" min="1" max="365" step="1"></label><p class="hint" id="a-plants"></p>
 <label>Flying speed<input id="a-speed" type="range" min="0" max="1" step="0.01"></label>
 <details id="a-harbour"></details>
 <p id="a-keys">Drag to look round. WASD or the arrows fly, Space goes up and X down, Shift is faster and the wheel sets the speed.</p>
@@ -54,6 +56,7 @@ body.around #fly { white-space: nowrap; bottom: max(14px, env(safe-area-inset-bo
 <div id="a-stick" role="img" aria-label="Drag to fly"><i></i></div>
 <div id="a-lift"><button id="a-up">Up</button><button id="a-down">Down</button></div></div>`;
 
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const span = Math.log(FASTEST / SLOWEST), toSlide = (v) => Math.log(v / SLOWEST) / span, toSpeed = (s) => SLOWEST * Math.exp(s * span);
 
 export class Around {
@@ -62,7 +65,7 @@ export class Around {
   constructor({ fly, world, weathers, harbour, home }) {
     Object.assign(this, { fly, world, weathers, air: new Weather(world), on: false, scene: null, run: null, u: 0, playing: false, shown: false });
     document.body.insertAdjacentHTML('beforeend', HTML);
-    const ui = this.ui = Object.fromEntries(['menu', 'open', 'shut', 'scenes', 'speed', 'home', 'weather', 'air', 'tide', 'level', 'time', 'clock', 'sun', 'said', 'player', 'play', 'at', 'stick', 'up', 'down'].map((k) => [k, document.getElementById(`a-${k}`)])); ui.all = document.getElementById('around');
+    const ui = this.ui = Object.fromEntries(['menu', 'open', 'shut', 'scenes', 'speed', 'home', 'weather', 'air', 'tide', 'level', 'time', 'clock', 'sun', 'day', 'date', 'plants', 'said', 'player', 'play', 'at', 'stick', 'up', 'down'].map((k) => [k, document.getElementById(`a-${k}`)])); ui.all = document.getElementById('around');
     for (const s of SCENES) {
       const b = Object.assign(document.createElement('button'), { className: 'scene', type: 'button', textContent: s.name }); b.dataset.scene = s.id; b.setAttribute('aria-pressed', false);
       b.append(Object.assign(document.createElement('small'), { textContent: s.about })); b.onclick = () => (this.scene === s ? this.close() : this.open(s)); ui.scenes.append(b);
@@ -79,6 +82,7 @@ export class Around {
     };
     ui.tide.oninput = () => { if (this.scene) this.close(false); this.air.setTide(+ui.tide.value); };
     ui.time.oninput = () => this.air.setTime(+ui.time.value);
+    ui.day.oninput = () => this.air.setDay(+ui.day.value);
     ui.play.onclick = () => { if (this.u >= 1) this.u = 0; else if (this.playing) { this.playing = false; return; } this.playing = true; };
     ui.at.oninput = () => { this.u = +ui.at.value; this.playing = false; };
     for (const r of [ui.speed, ui.at, ui.tide, ui.time]) r.addEventListener('pointerup', () => r.blur());
@@ -100,12 +104,13 @@ export class Around {
   // place: as debug/fly.js where() gives it. scene: an id, begun at `at` (0 to 1) and held there.
   // story: the id of a history, opened; the eye goes to it unless there is a place.
   // height (m from mean sea level) and time ('HH:MM'): the tide and the hour to begin with, or as they are.
+  // kept: the day of the year was chosen, and stays when the weather changes.
   // sky: { id, conditions }, the weather there is.
-  begin({ sky, place = null, scene = null, at = null, height = null, time = null, pace = null, panel = true, story = null }) {
+  begin({ sky, place = null, scene = null, at = null, height = null, time = null, pace = null, panel = true, story = null, kept = false }) {
     if (this.on) return; this.on = true; const { ui, air } = this, list = this.weathers(); document.body.classList.add('around');
     this.fly.brief = true; this.fly.pace(pace || 40); this.fly.begin(place ?? START); this.ui.all.hidden = false; this.menu(panel);
     if (!list.some((w) => w.id === sky.id)) list.unshift({ id: sky.id ?? '', name: sky.conditions.name });
-    ui.weather.replaceChildren(...list.map((w) => new Option(w.name, w.id))); ui.weather.value = sky.id ?? ''; air.begin({ ...sky, height, time });
+    ui.weather.replaceChildren(...list.map((w) => new Option(w.name, w.id))); ui.weather.value = sky.id ?? ''; air.begin({ ...sky, height, time, date: kept ? sky.conditions.date : null });
     const s = SCENES.find((q) => q.id === scene); if (s) { this.open(s); if (at !== null) { this.u = Math.min(1, Math.max(0, +at || 0)); this.playing = false; } }
     if (story) this.histories.open(story, !place); if (!panel) this.menu(false);
   }
@@ -131,6 +136,7 @@ export class Around {
     if (ui.time.max !== String(day.last) || ui.time.min !== String(day.first)) { ui.time.min = day.first; ui.time.max = day.last; }
     ui.time.value = air.minute; ui.tide.value = level; tell(ui.level, `${level < -0.005 ? '−' : level > 0.005 ? '+' : ''}${Math.abs(level).toFixed(1)} m`); tell(ui.clock, clock(air.minute));
     tell(ui.air, air.working ? 'Working out the sea…' : inShort(air.base)); tell(ui.sun, `Sunrise ${clock(day.rise)}, sunset ${clock(day.set)}.`);
+    const n = air.yearDay, on = dateOf(n), [m, d] = on.split('-').map(Number), name = `${d} ${MONTHS[m - 1]}`; ui.day.value = n; tell(ui.date, name); tell(ui.plants, plantsOn(on)); ui.day.setAttribute('aria-valuetext', name);
     ui.tide.setAttribute('aria-valuetext', tideWords(level).big); ui.time.setAttribute('aria-valuetext', clock(air.minute));
     if (document.activeElement !== ui.speed) ui.speed.value = toSlide(this.fly.speed);
     if (!this.scene) return;
@@ -147,6 +153,6 @@ export class Around {
   moved() { if (this.on) this.histories.update(); }
 
   // The switches that bring it back as it is.
-  stand() { if (!this.on) return {}; const { base, time } = this.air;
-    return { around: 1, tide: 'day', date: base.date, time: time ?? base.time, height: this.air.level.toFixed(2), ...this.harbour.stand(), ...(this.scene ? { scene: this.scene.id, at: this.u.toFixed(4) } : {}), ...(this.histories.place ? { story: this.histories.place.id } : {}), ...(this.ui.menu.hidden ? { panel: 0 } : {}) }; }
+  stand() { if (!this.on) return {}; const { date, time } = this.air.want(), kept = this.air.date ? { kept: 1 } : {};
+    return { around: 1, tide: 'day', date, time, ...kept, height: this.air.level.toFixed(2), ...this.harbour.stand(), ...(this.scene ? { scene: this.scene.id, at: this.u.toFixed(4) } : {}), ...(this.histories.place ? { story: this.histories.place.id } : {}), ...(this.ui.menu.hidden ? { panel: 0 } : {}) }; }
 }

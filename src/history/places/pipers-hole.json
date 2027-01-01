@@ -1,0 +1,113 @@
+{
+  "id": "pipers-hole",
+  "name": "Piper's Hole",
+  "island": "Tresco",
+  "about": "A cave with a lake inside",
+  "at": [-1326, -6545],
+  "up": 6,
+  "view": [-1271, 32, -6640, 2.618, -0.189],
+  "sections": [
+    {
+      "title": "Inside",
+      "parts": [
+        {
+          "says": "A low passage runs in from the rocks for 84 feet. Then it opens into a cave 34 feet high, with a pool of fresh water.",
+          "from": [
+            {
+              "source": "woodley-1822",
+              "where": "page 299"
+            }
+          ]
+        },
+        {
+          "says": "On the far side of the pool is a beach of fine sand.",
+          "from": [
+            {
+              "source": "woodley-1822",
+              "where": "page 299"
+            }
+          ]
+        },
+        {
+          "says": "In 1822 you had to bring your own boat and candles. In 1910 there was an iron ladder, and a boat was kept on the pool in summer.",
+          "from": [
+            {
+              "source": "woodley-1822",
+              "where": "pages 298 and 299"
+            },
+            {
+              "source": "mothersole-1910",
+              "where": "page 149"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "The stories",
+      "parts": [
+        {
+          "says": "It was said that the cave ran under the sea to another Piper's Hole on St Mary's. Men who tried it never came back. Dogs did, without most of their hair.",
+          "from": [
+            {
+              "source": "mothersole-1910",
+              "where": "page 150"
+            }
+          ]
+        },
+        {
+          "says": "Woodley called that story false. The cave ends in solid rock.",
+          "from": [
+            {
+              "source": "woodley-1822",
+              "where": "page 299"
+            }
+          ]
+        },
+        {
+          "says": "Henry Whitfeld wrote that people used to keep away from it in fear. That is in one of his tales, which are stories and not history.",
+          "from": [
+            {
+              "source": "whitfeld-1852",
+              "where": "page 127"
+            }
+          ]
+        },
+        {
+          "says": "St Martin's has a Piper's Hole as well, on White Island.",
+          "from": [
+            {
+              "source": "woodley-1822",
+              "where": "page 272"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "links": [
+    {
+      "to": "king-charless-castle",
+      "says": "The fort on the same down.",
+      "from": [
+        {
+          "source": "mothersole-1910",
+          "where": "page 150"
+        }
+      ]
+    },
+    {
+      "to": "peninnis",
+      "says": "The other Piper's Hole is near Peninnis Head.",
+      "from": [
+        {
+          "source": "whitfeld-1852",
+          "where": "page 127"
+        }
+      ]
+    }
+  ],
+  "missing": [
+    "who the piper was"
+  ]
+}

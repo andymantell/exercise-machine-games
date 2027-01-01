@@ -1,0 +1,180 @@
+{
+  "id": "st-martins-church",
+  "name": "St Martin's Church",
+  "island": "St Martin's",
+  "about": "Mended by the islanders' own hands",
+  "landmark": "St Martin's Church",
+  "at": [2843, -5619],
+  "up": 9,
+  "view": [2822, 58, -5563, -0.349, -0.366],
+  "sections": [
+    {
+      "title": "How old is it?",
+      "parts": [
+        {
+          "differ": "When was the church first built?",
+          "versions": [
+            {
+              "says": "About 1683, by Thomas Ekins, the Godolphins' steward.",
+              "from": [
+                {
+                  "source": "framework-2019",
+                  "where": "page 224"
+                }
+              ]
+            },
+            {
+              "says": "No record says. So many bones were found in the churchyard that people had probably been buried there for centuries.",
+              "from": [
+                {
+                  "source": "woodley-1822",
+                  "where": "page 260"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "says": "It was once only twenty feet long, with low walls and a thatched roof. A gentleman of Dartmouth helped to pay for it to be made longer and higher, and roofed with tiles.",
+          "from": [
+            {
+              "source": "woodley-1822",
+              "where": "pages 258 and 259, citing Troutbeck"
+            },
+            {
+              "source": "conservation-2024",
+              "where": "page 81, citing Troutbeck"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "In ruins",
+      "parts": [
+        {
+          "says": "George Woodley came here as a missionary in June 1820. The rain came in through the roof, and the rotten beams crumbled between finger and thumb.",
+          "from": [
+            {
+              "source": "woodley-1822",
+              "where": "page 261"
+            }
+          ]
+        },
+        {
+          "says": "A small sundial on a rough stone pillar in the churchyard was the only sign of when the services were.",
+          "from": [
+            {
+              "source": "woodley-1822",
+              "where": "page 261"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Built again",
+      "parts": [
+        {
+          "says": "A church society gave £200. The islanders came every day, without pay, to dig and carry the stone and clay. They began at the end of January 1821 and took less than four months.",
+          "from": [
+            {
+              "source": "woodley-1822",
+              "where": "pages 261 and 262"
+            }
+          ]
+        },
+        {
+          "says": "That made the church sixty feet long, with a slate roof and a wall round the churchyard.",
+          "from": [
+            {
+              "source": "woodley-1822",
+              "where": "pages 262 and 263"
+            }
+          ]
+        },
+        {
+          "says": "In 1866 it was repaired, made larger and given a new look. The date is on the bellcote, with Augustus Smith's initials.",
+          "from": [
+            {
+              "source": "conservation-2024",
+              "where": "page 114"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "In the churchyard",
+      "parts": [
+        {
+          "says": "A stone remembers a West African boy who drowned when the Hope was wrecked on St Martin's Head in 1830.",
+          "from": [
+            {
+              "source": "conservation-2024",
+              "where": "page 70"
+            }
+          ]
+        },
+        {
+          "says": "Three people from the Palinurus lie here. She was wrecked at this end of the islands on 27 December 1848, and nobody on board lived to say what had happened.",
+          "from": [
+            {
+              "source": "north-1850",
+              "where": "page 65"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "links": [
+    {
+      "to": "st-martins-chapel",
+      "says": "The Methodists' chapel is a short walk away in Higher Town.",
+      "from": [
+        {
+          "source": "conservation-2024",
+          "where": "page 81"
+        }
+      ]
+    },
+    {
+      "to": "daymark",
+      "says": "Ekins built the Daymark too.",
+      "from": [
+        {
+          "source": "framework-2019",
+          "where": "page 224"
+        },
+        {
+          "source": "borlase-1756",
+          "where": "page 54"
+        }
+      ]
+    },
+    {
+      "to": "story-hungry-years",
+      "says": "Woodley and the hungry years on the off islands.",
+      "from": [
+        {
+          "source": "woodley-1822",
+          "where": "page 261"
+        }
+      ]
+    },
+    {
+      "to": "story-wrecks-and-lights",
+      "says": "More about the wrecks.",
+      "from": [
+        {
+          "source": "north-1850",
+          "where": "page 65"
+        }
+      ]
+    }
+  ],
+  "missing": [
+    "the name of the boy from the Hope"
+  ]
+}

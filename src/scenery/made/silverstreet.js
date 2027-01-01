@@ -3,12 +3,13 @@
 // solved together, with the laser survey's roofs and street as ties. One plan, built five times with small differences: rough granite below, small slates of many colours hung above, a pier of single
 // stones between neighbours with the rain pipe beside it, a white boarded gablet breaking the eaves over the door. Number 2 is 0.6 m wider, has sashes, and its door stands flush; the others' are set back.
 // Not seen, so judged: number 995's doorway and how its windows are divided (it is 25 m from the camera), the doors of 995, 999 and 996 (dark in P1602), the back walls below their windows, the low back
-// rooms (outline from the map, height from the survey), the rooms. The bunting across the street is left out.
+// rooms (outline from the map, height from the survey), the rooms. Of the signal flags strung over the street (P1400) which flag comes after which is judged, and the far ends of the two nearest strings, past the picture's edge.
 // u runs along the front from its far (south-east) end, left to right as seen from the street, o out from the granite's face; heights are above mean sea level.
 import { ashlar, block, chance, gutter, pipe, ridge, shiplap, slateEdge } from '../kit.js';
 import { Frame, lin } from '../parts.js';
 import { bowWindow, flushCasement as light } from '../kit/windows.js';
 import { gloss, of } from '../kit/basics.js';
+import { streetBunting } from '../kit/fittings.js';
 import { hungSlates as slates, plainAfar as plain, splitStone as split, stonePier } from '../kit/walls.js';
 // Moved to the kit on 2027-01-01; still to be had here for work begun before that. Take them from the kit.
 export { plainAfar as plain, hungSlates as slates, splitStone as split } from '../kit/walls.js';
@@ -142,5 +143,9 @@ function pavement(m, from, to) {
 // The survey's ground stands a hand higher than the pavement here and there: it is sunk under it, 4 m at a time (feet.js).
 export const SILVER_FEET = [-0.4, 3.6, 7.6, 11.6, 15.6, 19.6, 23.6, 27.6].map((u) => ({ floor: street(u + 4) - 0.1, ring: [[u, -0.6], [u + 4, -0.6], [u + 4, 1.75], [u, 1.75]].map(([a, o]) => { const [x, , z] = F.at(a, o, 0); return [x, z]; }) }));
 
-const made = (h) => (mesh, level, b, Maker) => { const m = new Maker(mesh, level); front(m, h); roof(m, h); behind(m, h); pavement(m, h.first ? -0.4 : h.from, h.next ? h.to : 31.9); };
+// The strings of flags over the street, from the gutter of a house here to the other side, each drawn with the house it hangs from; placed from P1400 to 2 px. The last goes from the corner above the row.
+const STRINGS = { 0: [[F.at(4.74, 0.15, 9.0), [292.98, 7.53, -512.43], 0.18], [[298.0, 9.8, -492.9], [297.47, 8.47, -508.7], 0.77]], 1: [[F.at(10.7, 0.15, 8.65), [291.2, 8.4, -513.92], 0.12]], 3: [[F.at(24.6, 0.15, 8.27), [286.21, 6.99, -518.5], 0.12]] };
+const strings = (m, h) => STRINGS[HOUSES.indexOf(h)]?.forEach(([a, b, dip], i) => streetBunting(m, a, b, { dip, seed: h.seed + i }));
+
+const made = (h) => (mesh, level, b, Maker) => { const m = new Maker(mesh, level); front(m, h); roof(m, h); behind(m, h); pavement(m, h.first ? -0.4 : h.from, h.next ? h.to : 31.9); strings(m, h); };
 export const SILVER_STREET = Object.fromEntries(HOUSES.map((h) => [h.id, made(h)]));

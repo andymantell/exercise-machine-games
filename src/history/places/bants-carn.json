@@ -152,6 +152,16 @@
           "source": "eh-bants-carn"
         }
       ]
+    },
+    {
+      "to": "innisidgen",
+      "says": "Two more entrance graves.",
+      "from": [
+        {
+          "source": "conservation-2024",
+          "where": "page 143"
+        }
+      ]
     }
   ],
   "missing": [

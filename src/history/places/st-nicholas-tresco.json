@@ -1,0 +1,111 @@
+{
+  "id": "st-nicholas-tresco",
+  "name": "St Nicholas's Church",
+  "island": "Tresco",
+  "about": "Built in memory of Augustus Smith",
+  "landmark": "St Nicholas's Church, Tresco",
+  "at": [-780, -5415],
+  "up": 14,
+  "view": [-806, 32, -5345, -0.349, -0.298],
+  "sections": [
+    {
+      "title": "The old church",
+      "parts": [
+        {
+          "says": "A church was built in Dolphin Town before 1722.",
+          "from": [
+            {
+              "source": "framework-2019",
+              "where": "page 224, citing Matthews 1960"
+            }
+          ]
+        },
+        {
+          "says": "In 1822 Woodley wrote that you might walk past without knowing it was a church. Inside it was neat, with pews painted blue and white.",
+          "from": [
+            {
+              "source": "woodley-1822",
+              "where": "pages 296 and 297"
+            }
+          ]
+        },
+        {
+          "says": "Tresco people went on burying their dead in the ruined priory. In 1910 Mothersole wrote that they had done so as late as 1820, because they thought its great age made the ground holier.",
+          "from": [
+            {
+              "source": "mothersole-1910",
+              "where": "page 141"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "The new church",
+      "parts": [
+        {
+          "says": "Thomas Algernon Dorrien-Smith had this church built between 1877 and 1879, in memory of his uncle, Augustus Smith.",
+          "from": [
+            {
+              "source": "conservation-2024",
+              "where": "page 114"
+            }
+          ]
+        },
+        {
+          "says": "It stands on the site of the old church, or close to it.",
+          "from": [
+            {
+              "source": "framework-2019",
+              "where": "page 224, citing Matthews 1960"
+            }
+          ]
+        },
+        {
+          "says": "The land near the church was used in the Stone Age, in Roman times and in the Middle Ages. That may be because Tresco's main old well was close by.",
+          "from": [
+            {
+              "source": "conservation-2024",
+              "where": "page 28, citing Taylor and Johns"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "links": [
+    {
+      "to": "tresco-priory",
+      "says": "The ruined priory.",
+      "from": [
+        {
+          "source": "mothersole-1910",
+          "where": "page 141"
+        }
+      ]
+    },
+    {
+      "to": "dolphin-house",
+      "says": "The clergyman's house.",
+      "from": [
+        {
+          "source": "conservation-2024",
+          "where": "page 81"
+        }
+      ]
+    },
+    {
+      "to": "story-augustus-smith",
+      "says": "The uncle.",
+      "from": [
+        {
+          "source": "conservation-2024",
+          "where": "page 114"
+        }
+      ]
+    }
+  ],
+  "missing": [
+    "a picture or plan of the older church that we may use"
+  ]
+}

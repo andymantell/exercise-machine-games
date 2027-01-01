@@ -5,6 +5,7 @@ import { addBuilding, unpack } from './buildings.js';
 import { addLandmarks, addNearLandmarks } from './landmarks.js';
 import { Mesh } from './mesh.js';
 import { addQuays, quaysOf } from './quays.js';
+import { setGarden } from './season.js';
 import { addWall } from './walls.js';
 import { windowsOf } from './windows.js';
 
@@ -28,19 +29,20 @@ export class Squares {
   }
 
   // Landmarks, quays and faced walls: few, and the same at every level but for the landmarks made by hand (addNearLandmarks).
-  special(side, year) {
+  special(side, year, season = '') {
     const old = this.set[side];
-    if (old?.year === year) return old.cells;
+    if (old?.year === year && old.season === season) return old.cells;
     const cells = new Map(), into = { at: (x, z) => { const k = keyOf(x, z, side); if (!cells.has(k)) cells.set(k, new Mesh()); return cells.get(k); } };
     addLandmarks(into, year); addQuays(into, quaysOf(this.quays, year), year);
     for (const w of this.faced) addWall(into.at(w[1] / 10, w[2] / 10), w);
-    this.set[side] = { year, cells };
+    this.set[side] = { year, season, cells };
     return cells;
   }
 
   // Which squares have anything in them in a year: { built: { side: [key] }, field: [key] }
-  keys(year) {
-    const on = (side) => [...new Set([...this.special(side, year).keys(), ...[...this.rows[side]].filter(([, rows]) => rows.some((r) => stands(r, year))).map(([k]) => k)])];
+  keys(year, season = '') {
+    setGarden(season);
+    const on = (side) => [...new Set([...this.special(side, year, season).keys(), ...[...this.rows[side]].filter(([, rows]) => rows.some((r) => stands(r, year))).map(([k]) => k)])];
     return { built: { [CLOSE]: on(CLOSE), [NEAR]: on(NEAR), [WIDE]: on(WIDE) }, field: [...this.fields.keys()] };
   }
 
@@ -48,11 +50,13 @@ export class Squares {
   windows(year) { return windowsOf(this.all, year); }
 
   // kind 'built' or 'field'
-  build({ kind, key, side, level, year }) {
+  // season: what flowers in the gardens (season.js, gardenState), '' as modelled.
+  build({ kind, key, side, level, year, season = '' }) {
+    setGarden(season);
     const m = new Mesh(LEAST[level]); m.bare = true; // the washing is hung out elsewhere, on washing days (washing.js)
     if (kind === 'field') for (const w of this.fields.get(key) ?? []) addWall(m, w);
     else {
-      append(m, this.special(side, year).get(key)); addNearLandmarks(m, year, level, (x, z) => keyOf(x, z, side) === key, (...a) => this.sound(...a));
+      append(m, this.special(side, year, season).get(key)); addNearLandmarks(m, year, level, (x, z) => keyOf(x, z, side) === key, (...a) => this.sound(...a));
       for (const r of this.rows[side].get(key) ?? []) if (stands(r, year)) this.sound(m, `building ${r[0]}`, () => addBuilding(m, unpack(r), level, year), () => addBuilding(m, unpack(r), FAR, year));
     }
     return pack(m);

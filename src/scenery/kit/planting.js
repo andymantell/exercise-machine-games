@@ -1,6 +1,7 @@
 // Plants of a place, from its rows in tools/scenery/own/ or given in the house's own frame. The plants themselves are in garden.js.
 import own from '../made/own.gen.js';
 import { clippedHedge, plant } from '../garden.js';
+import { fernsNow } from '../season.js';
 import { chance } from '../kit.js';
 import { Frame, lin } from '../parts.js';
 import { LAYER } from '../textures.js';
@@ -593,11 +594,13 @@ export function flaxSpires(m, f, u, o, y, stems, seed = 1) {
       for (let j = 0, J = near ? 4 : 1; j < J; j++) { const r = 0.45 + (0.55 * (j + 1)) / J, b = p.map((v, a) => v + (q[a] - v) * r), c = [b[0] + side * 0.025, b[1] + 0.05 * (chance(seed + k * 3 + j) - 0.5), b[2] + 0.085]; m.mesh.bar(f.at(...b), f.at(...c), near ? 0.008 : 0.03, CLAW[(i + k + j) % 3], near ? 4 : 3); } } });
 }
 
+const GREENFERN = [0x365722, 0x426529, 0x2e4c24, 0x4e7032, 0x28421f].map((h) => of('render', h)), UNDER_GREEN = of('render', 0x1f2c17), FAR_GREEN = of('render', 0x36501f);
 const UNDER_BRACKEN = of('render', 0x33241a), FAR_BRACKEN = of('render', 0x70401f), RUSTY = [0x8e4f24, 0x7c431f, 0x9a602e, 0x69391d, 0x905a2d, 0x5b341e, 0xa06c39].map((h) => of('render', h)), OLD_STALK = [0x9a7a4c, 0x7f5c38, 0xa8875a].map((h) => of('render', h));
 // A stand of last year's bracken gone rust brown, its fronds broken over and hanging every way among bare stalks (P1677). ring: [u, o] places round it; floor: (u, o) => the ground; high: [from, to]; many: plants to a square metre; lie: how far it has sunk together, 0 standing to 1 flat. A lumpy brown bed from further off.
 export function deadBracken(m, f, ring, floor, { high = [0.7, 1.15], many = 7, lie = 0.3, looks = RUSTY, stalks = OLD_STALK, seed = 1 } = {}) {
+  const green = fernsNow() === 'green'; if (green) { looks = GREENFERN; lie = 0; high = high.map((v) => v * 1.1); } // the same hillside in summer
   const us = ring.map((p) => p[0]), os = ring.map((p) => p[1]), U = Math.min(...us), O = Math.min(...os), W = Math.max(...us) - U, H = Math.max(...os) - O, tall = (high[0] + high[1]) / 2, near = m.level > 2, c = near ? 0.45 : m.level > 1 ? 0.5 : 0.8, top = (u, o) => { const e = [[c, 0], [-c, 0], [0, c], [0, -c]].filter(([a, b]) => inside(ring, u + a * 0.6, o + b * 0.6)).length / 4; return floor(u, o) - 0.06 + tall * (near ? 0.2 : m.level > 1 ? 0.45 : 0.7) * (near ? Math.max(0, e * 2 - 1) : e) * (0.6 + 0.7 * chance(Math.round(u * 9) * 1.7 + Math.round(o * 9) * 5.3 + seed)); };
-  if (m.level < 1) return; for (let u = U; u < U + W; u += c) for (let o = O; o < O + H; o += c) if (inside(ring, u + c / 2, o + c / 2)) { const P = [[u, o], [u + c, o], [u + c, o + c], [u, o + c]].map(([a, b]) => [a, b, top(a, b)]), k = (near ? 0.6 : 0.75) + 0.4 * chance(u * 3.1 + o * 7.3); m.mesh.blade(P.map((p) => f.at(...p)), [0, 1, 0], near ? UNDER_BRACKEN : FAR_BRACKEN, P.map((p, i) => k * (0.8 + 0.4 * chance(i + u))), false); } // the brown heart of it
+  if (m.level < 1) return; for (let u = U; u < U + W; u += c) for (let o = O; o < O + H; o += c) if (inside(ring, u + c / 2, o + c / 2)) { const P = [[u, o], [u + c, o], [u + c, o + c], [u, o + c]].map(([a, b]) => [a, b, top(a, b)]), k = (near ? 0.6 : 0.75) + 0.4 * chance(u * 3.1 + o * 7.3); m.mesh.blade(P.map((p) => f.at(...p)), [0, 1, 0], near ? (green ? UNDER_GREEN : UNDER_BRACKEN) : green ? FAR_GREEN : FAR_BRACKEN, P.map((p, i) => k * (0.8 + 0.4 * chance(i + u))), false); } // the brown heart of it
   if (m.level < 2) return; const n = Math.round(W * H * many * (near ? 1 : 0.6));
   for (let i = 0; i < n; i++) {
     const q = (k) => chance(i * 1.37 + k * 17.3 + seed), u = U + W * q(1), o = O + H * q(2); if (!inside(ring, u, o)) continue; const y = floor(u, o) - 0.03, h = (high[0] + (high[1] - high[0]) * q(3)) * (1 - lie * q(4)), a = q(5) * 6.28318, lean = 0.1 + 0.5 * lie + 0.35 * q(6), at = (k) => [u + Math.cos(a) * lean * h * k * k, o + Math.sin(a) * lean * h * k * k, y + h * k], s = near ? 0.006 : 0.012, shade = 0.75 + 0.45 * q(7);
