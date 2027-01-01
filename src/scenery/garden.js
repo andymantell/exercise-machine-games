@@ -773,10 +773,10 @@ const PLANTS = {
     const greens = [0x7c9146, 0x93a653, 0x667c3a, 0xb4b76a, 0xc9c484, 0x869a4c].map(flat), dead = [0xa08a5c, 0x8a7048, 0xb29b6c].map(flat), heads = fine ? 92 : 24, n = fine ? 54 : 15;
     PLANTS.cloud(m, x, y + size * 0.05, z, size * 0.24, seed, false, [0x28301a, 0x1f2614, 0x333a20]); m.bar([x, y - 0.2, z], [x, y + size * 0.78, z], size * 0.15, flat(0x23261a), 8);
     for (let h = 0; h < heads; h++) {
-      const k = (h + 0.5) / heads, a = h * 2.39996 + seed, up = k ** 0.9, swell = 0.85 + 0.3 * rand(seed + h * 7), out = size * 0.335 * swell * (up > 0.6 ? Math.sqrt(Math.max(0.02, 1 - ((up - 0.6) / 0.42) ** 2)) : 0.82 + 0.3 * up), c = Math.cos(a), s = Math.sin(a), low = up < 0.22, t = [x + c * out, y + 0.35 + size * 0.8 * up, z + s * out];
+      const k = (h + 0.5) / heads, a = h * 2.39996 + seed, up = k ** 0.9, swell = 0.85 + 0.3 * rand(seed + h * 7), out = size * 0.385 * swell * (up > 0.6 ? Math.sqrt(Math.max(0.02, 1 - ((up - 0.6) / 0.42) ** 2)) : 0.82 + 0.3 * up), c = Math.cos(a), s = Math.sin(a), low = up < 0.22, t = [x + c * out, y + 0.35 + size * 0.8 * up, z + s * out];
       for (let i = 0; i < n; i++) {
         const f = i / n, r = rand(seed + i + h * 50), old = f > (low ? 0.78 : 0.96), b = a + (i * 2.39996 % 6.2832 - 3.1416) * 0.85; // few point back into the clump, where they are never seen
-        strap(m, t[0], t[1] - 0.2 * f, t[2], b, { long: (low ? 0.65 : 0.8) + 0.3 * r, wide: fine ? 0.084 : 0.2, lean: 0.15 + 1.3 * f + 0.2 * r, droop: 0.12 + 0.24 * r, bits: fine ? 4 : 3, look: old ? dead[i % 3] : greens[(rand(seed + i * 3 + h) * 97 | 0) % 6] });
+        strap(m, t[0], t[1] - 0.2 * f, t[2], b, { long: (low ? 0.65 : 0.9) + 0.3 * r, wide: fine ? 0.084 : 0.2, lean: 0.15 + 1.3 * f + 0.2 * r, droop: 0.12 + 0.24 * r, bits: fine ? 4 : 3, look: old ? dead[i % 3] : greens[(rand(seed + i * 3 + h) * 97 | 0) % 6] });
       }
     }
   },
