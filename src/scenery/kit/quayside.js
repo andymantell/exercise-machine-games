@@ -2,6 +2,7 @@
 import LETTERS from '../made/letters.gen.js';
 import { chance, timber } from '../kit.js';
 import { gigLines, stations } from '../../boats/gigs/lines.js';
+import { Frame } from '../parts.js';
 import { gloss, of, turnedAt, tint } from './basics.js';
 
 const WOOD = [0xa58a62, 0x947a56, 0xb39a72], BLUE = [0x24508c, 0x1f4680, 0x2c5a98];
@@ -155,4 +156,10 @@ export function rimBuoy(m, f, u, o, y, { r = 0.38, w = 0.5, turn = 0, look = glo
   const g = turnedAt(f, u, o, turn), n = m.level > 2 ? 28 : m.level > 1 ? 14 : 8, rings = m.level > 1 ? [[0, -w / 2 + 0.02], [r * 0.34, -w / 2], [r * 0.8, -w / 2 + 0.02], [r, -w * 0.28], [r * 1.0, -w * 0.06], [r * 0.95, 0], [r, w * 0.06], [r, w * 0.28], [r * 0.8, w / 2 - 0.02], [r * 0.34, w / 2], [0, w / 2 - 0.02]] : [[0, -w / 2], [r, -w / 2], [r, w / 2], [0, w / 2]], P = ([R, d], i) => { const a = (i / n) * 6.28318; return [Math.cos(a) * R, d, y + r + Math.sin(a) * R]; };
   for (let k = 0; k + 1 < rings.length; k++) { const [a, b] = [rings[k], rings[k + 1]], dr = b[0] - a[0], dd = b[1] - a[1], l = Math.hypot(dr, dd); for (let i = 0; i < n; i++) { const t = ((i + 0.5) / n) * 6.28318, q = [P(a, i), P(a, i + 1), P(b, i + 1), P(b, i)].filter((p, j, all) => Math.hypot(p[0] - all[(j + 1) % 4][0], p[2] - all[(j + 1) % 4][2], p[1] - all[(j + 1) % 4][1]) > 1e-6); if (q.length > 2) m.flat(g, q, [(Math.cos(t) * dd) / l, -dr / l, (Math.sin(t) * dd) / l], look); } }
   if (m.level > 2 && hole) for (const s of [1, -1]) m.flat(g, Array.from({ length: 10 }, (_, i) => [Math.cos(i * 0.628) * hole, s * (w / 2 + 0.004), y + r + Math.sin(i * 0.628) * hole]), [0, s, 0], RUBBER);
+}
+
+// Plastic crates as bulb and vegetable growers stack them (P1644): `high` of them one on another, open sided, l by w each, turned a little every one its own way; u, o: the middle of the stack, y its foot; paint: their colour.
+export function growersCrates(m, f, u, o, y, { high = 2, l = 0.6, w = 0.4, h = 0.2, paint = 0xc8432e, turn = 0, seed = 1 } = {}) {
+  if (m.level < 1) return; const look = of('render', paint), near = m.level > 2; for (let i = 0; i < high; i++) { const t = turn + (chance(seed + i * 3.7) - 0.5) * 0.14, [x, , z] = f.at(u, o, 0), c = Math.cos(t), s = Math.sin(t), g = new Frame(x, z, f.t[0] * c - f.n[0] * s, f.t[1] * c - f.n[1] * s), a = y + i * (h + 0.004), B = (...q) => m.box(g, ...q, look, { under: true, back: true }); if (!near) { B(-l / 2, l / 2, -w / 2, w / 2, a, a + h); continue; }
+    B(-l / 2, l / 2, -w / 2, w / 2, a, a + 0.015); for (const q of [-1, 1]) { for (const [k, d] of [[0.02, 0.05], [h * 0.48, 0.03], [h - 0.04, 0.04]]) { B(-l / 2, l / 2, q * w / 2 - 0.008, q * w / 2 + 0.008, a + k, a + k + d); B(q * l / 2 - 0.008, q * l / 2 + 0.008, -w / 2, w / 2, a + k, a + k + d); } for (let j = 0; j <= 4; j++) B(-l / 2 + (l * j) / 4 - 0.012, -l / 2 + (l * j) / 4 + 0.012, q * w / 2 - 0.01, q * w / 2 + 0.01, a, a + h); for (let j = 1; j < 3; j++) B(q * l / 2 - 0.01, q * l / 2 + 0.01, -w / 2 + (w * j) / 3 - 0.012, -w / 2 + (w * j) / 3 + 0.012, a, a + h); } }
 }

@@ -28,6 +28,8 @@ SIGNS = {
     "grub": ("grub", "short-stack", 400, 0.95, 0.12, 0, 0.0),
     "farmer brown": ("FARMER BROWN'S", "arimo", 700, 0.92, 0.07, 0.12, 0.02),  # black on a white board in the gable of a bulb shop (P1565), as is the next
     "bulb shop": ("BULB SHOP", "arimo", 700, 0.92, 0.07, 0.12, 0.02),
+    "closed serif": ("CLOSED", "tinos", 700, 1.05, 0.04, 0, 0),  # black on the white board that leans on Covean Cottage's garden wall (P254)
+    "bulbshop one": ("BULBSHOP", "tinos", 700, 1.0, 0.06, 0, 0.02),  # gold on a blue-green board in the gable of the Bulbshop, St Agnes (P1644); two smaller lines under it can't be read
     "periglis cottage": ("PERIGLIS COTTAGE", "tinos", 700, 1.15, 0.12, 0.1, 0.01),  # small dark capitals on the blue board under its window (P51)
     "chirgwin": ("R.CHIRGWIN & SON", "marcellus", 400, 1.0, 0.03, 0.12, 0.022),  # the leaning green and cream board over the shop on Hugh Street (P311), as are the next six
     "chirgwin provision": ("PROVISION", "marcellus", 400, 1.0, 0.06, 0, 0.012),
