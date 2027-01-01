@@ -302,6 +302,36 @@
           "where": "page 226"
         }
       ]
+    },
+    {
+      "to": "valhalla",
+      "says": "The figureheads of lost ships.",
+      "from": [
+        {
+          "source": "conservation-2024",
+          "where": "page 20"
+        }
+      ]
+    },
+    {
+      "to": "st-warnas-well",
+      "says": "The saint who was asked for wrecks.",
+      "from": [
+        {
+          "source": "mothersole-1910",
+          "where": "page 160"
+        }
+      ]
+    },
+    {
+      "to": "peninnis",
+      "says": "The last of the lighthouses.",
+      "from": [
+        {
+          "source": "framework-2019",
+          "where": "page 216"
+        }
+      ]
     }
   ],
   "missing": []

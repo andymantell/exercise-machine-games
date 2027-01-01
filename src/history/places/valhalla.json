@@ -1,0 +1,128 @@
+{
+  "id": "valhalla",
+  "name": "Valhalla",
+  "island": "Tresco",
+  "about": "Figureheads of ships that were lost here",
+  "building": "w232605131",
+  "at": [-688, -4159],
+  "up": 7,
+  "view": [-661, 12, -4163, 1.71, -0.183],
+  "sections": [
+    {
+      "title": "The collection",
+      "parts": [
+        {
+          "says": "There are about 30 figureheads here, with name boards and other carvings. Most are from sailing ships and early steamers wrecked on Scilly.",
+          "from": [
+            {
+              "source": "conservation-2024",
+              "where": "page 20"
+            }
+          ]
+        },
+        {
+          "says": "Augustus Smith began to collect them in the middle of the 1800s.",
+          "from": [
+            {
+              "source": "conservation-2024",
+              "where": "page 20"
+            }
+          ]
+        },
+        {
+          "says": "The building was made for them, with walls of great boulders and a wide, low roof.",
+          "from": [
+            {
+              "source": "conservation-2024",
+              "where": "page 20"
+            },
+            {
+              "source": "conservation-2024",
+              "where": "page 109"
+            }
+          ]
+        },
+        {
+          "says": "It is part of the National Maritime Museum.",
+          "from": [
+            {
+              "source": "framework-2019",
+              "where": "page 208"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Things to look for",
+      "parts": [
+        {
+          "says": "The iron basket that held the first coal fire of St Agnes lighthouse is here.",
+          "from": [
+            {
+              "source": "conservation-2024",
+              "where": "page 20"
+            },
+            {
+              "source": "conservation-2024",
+              "where": "page 70"
+            }
+          ]
+        },
+        {
+          "says": "The figurehead of the Thames stands at the top of the Neptune Steps in the garden. She was wrecked in 1841.",
+          "from": [
+            {
+              "source": "framework-2019",
+              "where": "page 208"
+            }
+          ]
+        },
+        {
+          "says": "One figurehead is from a ship that was built in Scilly, the schooner Bosphorus of 1840.",
+          "from": [
+            {
+              "source": "framework-2019",
+              "where": "page 222, citing Davies 1988"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "links": [
+    {
+      "to": "st-agnes-lighthouse",
+      "says": "Where the fire burned.",
+      "from": [
+        {
+          "source": "conservation-2024",
+          "where": "page 70"
+        }
+      ]
+    },
+    {
+      "to": "story-wrecks-and-lights",
+      "says": "The wreck of the Thames.",
+      "from": [
+        {
+          "source": "north-1850",
+          "where": "page 37"
+        }
+      ]
+    },
+    {
+      "to": "tresco-abbey",
+      "says": "The garden and the house.",
+      "from": [
+        {
+          "source": "conservation-2024",
+          "where": "page 109"
+        }
+      ]
+    }
+  ],
+  "missing": [
+    "which ship each figurehead came from, in a source we could read"
+  ]
+}

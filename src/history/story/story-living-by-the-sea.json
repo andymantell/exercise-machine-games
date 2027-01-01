@@ -204,6 +204,26 @@
           "where": "page 65"
         }
       ]
+    },
+    {
+      "to": "sussex-gig-shed",
+      "says": "A boathouse for a pilots' gig.",
+      "from": [
+        {
+          "source": "conservation-2024",
+          "where": "page 69"
+        }
+      ]
+    },
+    {
+      "to": "dolphin-house",
+      "says": "A clergyman and the smugglers.",
+      "from": [
+        {
+          "source": "mothersole-1910",
+          "where": "page 41"
+        }
+      ]
     }
   ],
   "missing": []

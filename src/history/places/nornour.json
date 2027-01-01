@@ -1,0 +1,131 @@
+{
+  "id": "nornour",
+  "name": "Nornour",
+  "island": "Eastern Isles",
+  "about": "An island of brooches",
+  "at": [4450, -4790],
+  "up": 6,
+  "view": [4427, 46, -4662, -0.175, -0.284],
+  "sections": [
+    {
+      "title": "The find",
+      "parts": [
+        {
+          "says": "Gales in the winter of 1962 uncovered Roman things on this small island.",
+          "from": [
+            {
+              "source": "framework-2019",
+              "where": "page 37"
+            }
+          ]
+        },
+        {
+          "says": "Two old round houses, much older than the Romans, had been used again. One had a stone bench and a round stone table.",
+          "from": [
+            {
+              "source": "conservation-2024",
+              "where": "page 29, citing Butcher 2014"
+            }
+          ]
+        },
+        {
+          "says": "More than 300 brooches lay all over the place, some on ledges in the walls. There were about 30 tiny pots, as high as a small finger.",
+          "from": [
+            {
+              "source": "conservation-2024",
+              "where": "page 29"
+            }
+          ]
+        },
+        {
+          "says": "It also had the largest number of Roman coins found anywhere in Cornwall and Scilly.",
+          "from": [
+            {
+              "source": "framework-2019",
+              "where": "page 16"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "What was it?",
+      "parts": [
+        {
+          "says": "It was probably a shrine. Travellers may have left their brooches to ask a goddess or a god for a safe voyage.",
+          "from": [
+            {
+              "source": "conservation-2024",
+              "where": "page 29"
+            },
+            {
+              "source": "framework-2019",
+              "where": "page 144"
+            }
+          ]
+        },
+        {
+          "says": "Nearly all the brooches were made in Britain, between the later first century and the third.",
+          "from": [
+            {
+              "source": "conservation-2024",
+              "where": "page 29, citing Butcher 2014"
+            }
+          ]
+        },
+        {
+          "says": "One brooch shows a leopard with the tail and fins of a fish.",
+          "from": [
+            {
+              "source": "conservation-2024",
+              "where": "page 29"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "The museum",
+      "parts": [
+        {
+          "says": "The finds led people on St Mary's to start a museum. At first it was open only in summer, in the Wesleyan chapel. The museum building in Church Street opened in 1967.",
+          "from": [
+            {
+              "source": "framework-2019",
+              "where": "page 37"
+            },
+            {
+              "source": "conservation-2024",
+              "where": "page 20"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "links": [
+    {
+      "to": "story-first-islanders",
+      "says": "Scilly in Roman times.",
+      "from": [
+        {
+          "source": "framework-2019",
+          "where": "page 144"
+        }
+      ]
+    },
+    {
+      "to": "bants-carn",
+      "says": "A village of the same time.",
+      "from": [
+        {
+          "source": "conservation-2024",
+          "where": "page 29"
+        }
+      ]
+    }
+  ],
+  "missing": [
+    "the name of the god or goddess"
+  ]
+}

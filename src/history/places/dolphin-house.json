@@ -1,0 +1,134 @@
+{
+  "id": "dolphin-house",
+  "name": "Dolphin House",
+  "island": "Tresco",
+  "about": "The missionary's house, one of the grandest on the off islands",
+  "building": "w232609970",
+  "at": [-909, -5351],
+  "up": 11,
+  "view": [-870, 43, -5397, 2.443, -0.322],
+  "sections": [
+    {
+      "title": "The missionary's house",
+      "parts": [
+        {
+          "differ": "When was it built?",
+          "versions": [
+            {
+              "says": "In the later 1700s, for a missionary, and made new about 1820.",
+              "from": [
+                {
+                  "source": "conservation-2024",
+                  "where": "page 61"
+                }
+              ]
+            },
+            {
+              "says": "In 1822 it had lately been repaired and much improved. It had cost the missionary society £400 to build.",
+              "from": [
+                {
+                  "source": "woodley-1822",
+                  "where": "page 295"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "says": "The society was the Society for Promoting Christian Knowledge. Its minister on Tresco visited the other off islands when the weather was fine.",
+          "from": [
+            {
+              "source": "woodley-1822",
+              "where": "page 295"
+            },
+            {
+              "source": "mothersole-1910",
+              "where": "page 94"
+            }
+          ]
+        },
+        {
+          "says": "Woodley thought it about as big as any house in Scilly.",
+          "from": [
+            {
+              "source": "woodley-1822",
+              "where": "page 296"
+            }
+          ]
+        },
+        {
+          "says": "Around 1820 the Reverend Lane lived here. He looked after Bryher and Samson too.",
+          "from": [
+            {
+              "source": "conservation-2024",
+              "where": "page 81, citing Easton 2010"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "A handy place for smugglers",
+      "parts": [
+        {
+          "says": "It was said that Tresco's parsonage was first built in a spot that suited smugglers very well, and that one clergyman who lived there had to run away for joining in.",
+          "from": [
+            {
+              "source": "mothersole-1910",
+              "where": "page 41"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "The name",
+      "parts": [
+        {
+          "says": "Dolphin Town is probably short for Godolphin, the family who held the islands.",
+          "from": [
+            {
+              "source": "woodley-1822",
+              "where": "page 289"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "links": [
+    {
+      "to": "st-nicholas-tresco",
+      "says": "The church.",
+      "from": [
+        {
+          "source": "woodley-1822",
+          "where": "page 296"
+        }
+      ]
+    },
+    {
+      "to": "samson",
+      "says": "One of the islands that the minister visited.",
+      "from": [
+        {
+          "source": "conservation-2024",
+          "where": "page 81"
+        }
+      ]
+    },
+    {
+      "to": "story-living-by-the-sea",
+      "says": "More about smuggling.",
+      "from": [
+        {
+          "source": "mothersole-1910",
+          "where": "page 41"
+        }
+      ]
+    }
+  ],
+  "missing": [
+    "whether the parsonage in the smuggling story is this same house"
+  ]
+}

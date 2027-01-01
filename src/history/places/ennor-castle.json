@@ -215,6 +215,16 @@
           "where": "page 172"
         }
       ]
+    },
+    {
+      "to": "holy-vale",
+      "says": "Where the coroner is thought to have been locked up.",
+      "from": [
+        {
+          "source": "mothersole-1910",
+          "where": "page 28"
+        }
+      ]
     }
   ],
   "missing": [

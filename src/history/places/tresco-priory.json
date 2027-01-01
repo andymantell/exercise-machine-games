@@ -196,6 +196,16 @@
           "where": "page 109"
         }
       ]
+    },
+    {
+      "to": "tresco-abbey",
+      "says": "The house and garden round the ruins.",
+      "from": [
+        {
+          "source": "conservation-2024",
+          "where": "page 109"
+        }
+      ]
     }
   ],
   "missing": [

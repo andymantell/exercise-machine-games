@@ -1,0 +1,161 @@
+{
+  "id": "garrison-lane-chapel",
+  "name": "The Old Wesleyan Chapel",
+  "island": "St Mary's",
+  "about": "Built of stone that farmers carted from Peninnis",
+  "building": "w232762425",
+  "at": [209, -538],
+  "up": 10,
+  "view": [261, 30, -568, 2.094, -0.351],
+  "sections": [
+    {
+      "title": "The first Methodists",
+      "parts": [
+        {
+          "differ": "When did John Wesley come to Scilly?",
+          "versions": [
+            {
+              "says": "In September 1742. He preached twice in the streets of Hugh Town.",
+              "from": [
+                {
+                  "source": "framework-2019",
+                  "where": "page 225"
+                }
+              ]
+            },
+            {
+              "says": "In 1743.",
+              "from": [
+                {
+                  "source": "mothersole-1910",
+                  "where": "page 96"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "says": "A Wesleyan society was formed here in 1788 by Joseph Sutcliffe, who came from St Ives.",
+          "from": [
+            {
+              "source": "framework-2019",
+              "where": "page 225, citing Gill 1975"
+            }
+          ]
+        },
+        {
+          "says": "The first chapel in Garrison Lane was built about 1790. It was small, with an earth floor.",
+          "from": [
+            {
+              "source": "conservation-2024",
+              "where": "page 81"
+            },
+            {
+              "source": "conservation-2024",
+              "where": "page 86, citing Easton 2010"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "The great chapel",
+      "parts": [
+        {
+          "differ": "When was it rebuilt?",
+          "versions": [
+            {
+              "says": "Between 1825 and 1828.",
+              "from": [
+                {
+                  "source": "framework-2019",
+                  "where": "page 225, citing Gill 1975"
+                }
+              ]
+            },
+            {
+              "says": "About 1830.",
+              "from": [
+                {
+                  "source": "conservation-2024",
+                  "where": "page 114, citing Easton 2010"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "says": "Farmers brought the stone from Peninnis by cart as their gift to the work.",
+          "from": [
+            {
+              "source": "conservation-2024",
+              "where": "page 114, citing Easton 2010"
+            }
+          ]
+        },
+        {
+          "says": "It was much larger than before, with a gallery and seats for about 550 people.",
+          "from": [
+            {
+              "source": "conservation-2024",
+              "where": "page 114"
+            }
+          ]
+        },
+        {
+          "says": "It is now the council's meeting place.",
+          "from": [
+            {
+              "source": "conservation-2024",
+              "where": "page 114"
+            }
+          ]
+        },
+        {
+          "says": "In 1900 the Bible Christians, a separate group of Methodists, rebuilt their own church in Church Street. The two groups became one Methodist Church in 1932.",
+          "from": [
+            {
+              "source": "framework-2019",
+              "where": "page 225, citing Gill 1975"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "links": [
+    {
+      "to": "peninnis",
+      "says": "Where the stone came from.",
+      "from": [
+        {
+          "source": "conservation-2024",
+          "where": "page 114"
+        }
+      ]
+    },
+    {
+      "to": "st-martins-chapel",
+      "says": "The Bible Christians' chapel on St Martin's.",
+      "from": [
+        {
+          "source": "conservation-2024",
+          "where": "page 81"
+        }
+      ]
+    },
+    {
+      "to": "holy-vale",
+      "says": "There was a Wesleyan meeting house at Holy Vale too.",
+      "from": [
+        {
+          "source": "conservation-2024",
+          "where": "page 81"
+        }
+      ]
+    }
+  ],
+  "missing": [
+    "when the last service was held here"
+  ]
+}

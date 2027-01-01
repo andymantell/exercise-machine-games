@@ -1,0 +1,152 @@
+{
+  "id": "peninnis",
+  "name": "Peninnis Head",
+  "island": "St Mary's",
+  "about": "The lighthouse, the great rocks and a hidden passage",
+  "landmark": "Peninnis Lighthouse",
+  "at": [1106, 628],
+  "up": 16,
+  "view": [1144, 59, 525, 2.793, -0.232],
+  "sections": [
+    {
+      "title": "The lighthouse",
+      "parts": [
+        {
+          "says": "Trinity House built it in 1911 to take over from the old lighthouse on St Agnes.",
+          "from": [
+            {
+              "source": "th-peninnis"
+            },
+            {
+              "source": "framework-2019",
+              "where": "page 216"
+            },
+            {
+              "source": "conservation-2024",
+              "where": "page 119"
+            }
+          ]
+        },
+        {
+          "says": "It is a small metal tower, 14 metres high.",
+          "from": [
+            {
+              "source": "th-peninnis"
+            }
+          ]
+        },
+        {
+          "says": "It burned acetylene gas until 1992, when it was changed to electricity. It flashes once every 20 seconds.",
+          "from": [
+            {
+              "source": "th-peninnis"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "The rocks",
+      "parts": [
+        {
+          "says": "George Woodley said that no words could describe the number and shapes of the rocks here.",
+          "from": [
+            {
+              "source": "woodley-1822",
+              "where": "page 183"
+            }
+          ]
+        },
+        {
+          "says": "One is called the Monk's Cowl, because it looks like a head in a hood. In a big storm the waves go right over the top of it.",
+          "from": [
+            {
+              "source": "mothersole-1910",
+              "where": "pages 133 and 134"
+            }
+          ]
+        },
+        {
+          "says": "A rock thought to weigh more than 313 tons can be rocked by two or three people. Nobody knew until 1893, when a man leaned on it in a gale and felt it move.",
+          "from": [
+            {
+              "source": "mothersole-1910",
+              "where": "page 134"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "The windmill",
+      "parts": [
+        {
+          "says": "A windmill was built here in 1726, because it had become hard for the people to use the mills inside the Garrison. It worked until 1834.",
+          "from": [
+            {
+              "source": "framework-2019",
+              "where": "page 187"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Underground",
+      "parts": [
+        {
+          "says": "An old passage under the ground here has lately been recognised as a fogou. Fogous had not been known in Scilly before.",
+          "from": [
+            {
+              "source": "conservation-2024",
+              "where": "page 29, citing Johns 2019"
+            }
+          ]
+        },
+        {
+          "says": "Stone for the big chapel in Hugh Town was quarried on Peninnis.",
+          "from": [
+            {
+              "source": "conservation-2024",
+              "where": "page 87, citing Easton 2010"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "links": [
+    {
+      "to": "st-agnes-lighthouse",
+      "says": "The light it took over from.",
+      "from": [
+        {
+          "source": "th-peninnis"
+        }
+      ]
+    },
+    {
+      "to": "buzza-tower",
+      "says": "The windmill that replaced one on Peninnis.",
+      "from": [
+        {
+          "source": "framework-2019",
+          "where": "page 187"
+        }
+      ]
+    },
+    {
+      "to": "garrison-lane-chapel",
+      "says": "The chapel built of Peninnis stone.",
+      "from": [
+        {
+          "source": "conservation-2024",
+          "where": "page 87"
+        }
+      ]
+    }
+  ],
+  "missing": [
+    "what the passage was for"
+  ]
+}

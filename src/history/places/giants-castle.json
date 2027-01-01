@@ -1,0 +1,137 @@
+{
+  "id": "giants-castle",
+  "name": "Giant's Castle",
+  "island": "St Mary's",
+  "about": "A fort on a cliff, and a rock pushed over for a bet",
+  "at": [2479, -61],
+  "up": 8,
+  "view": [2389, 74, -168, -2.443, -0.33],
+  "sections": [
+    {
+      "title": "The fort",
+      "parts": [
+        {
+          "says": "This is a cliff castle of the Iron Age. A great rampart cuts the headland off from the land.",
+          "from": [
+            {
+              "source": "conservation-2024",
+              "where": "page 28"
+            },
+            {
+              "source": "framework-2019",
+              "where": "page 122"
+            }
+          ]
+        },
+        {
+          "says": "It took many people to build. It may have been a place to meet and trade rather than only to fight.",
+          "from": [
+            {
+              "source": "conservation-2024",
+              "where": "page 28"
+            }
+          ]
+        },
+        {
+          "differ": "Who built it?",
+          "versions": [
+            {
+              "says": "Giants, or the Devil. That was what islanders said of any very great work.",
+              "from": [
+                {
+                  "source": "woodley-1822",
+                  "where": "page 202, citing Troutbeck"
+                }
+              ]
+            },
+            {
+              "says": "Danes, as a place to escape from the Saxons.",
+              "from": [
+                {
+                  "source": "woodley-1822",
+                  "where": "page 202, citing Troutbeck"
+                }
+              ]
+            },
+            {
+              "says": "People of the Iron Age, long before either.",
+              "from": [
+                {
+                  "source": "framework-2019",
+                  "where": "page 122"
+                },
+                {
+                  "source": "conservation-2024",
+                  "where": "page 28"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "The bet",
+      "parts": [
+        {
+          "says": "A great rock near here was balanced so well that a child of six could set it rocking. Soldiers from the garrison pushed it off its point, on their officers' orders, to settle a bet.",
+          "from": [
+            {
+              "source": "woodley-1822",
+              "where": "page 203"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "The lookout",
+      "parts": [
+        {
+          "says": "The map of 1908 shows a coastguard lookout inside the old fort.",
+          "from": [
+            {
+              "source": "framework-2019",
+              "where": "page 224"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "links": [
+    {
+      "to": "story-first-islanders",
+      "says": "The people of the Iron Age.",
+      "from": [
+        {
+          "source": "framework-2019",
+          "where": "page 122"
+        }
+      ]
+    },
+    {
+      "to": "porth-hellick",
+      "says": "The next bay.",
+      "from": [
+        {
+          "source": "mothersole-1910",
+          "where": "page 136"
+        }
+      ]
+    },
+    {
+      "to": "peninnis",
+      "says": "A rock that still moves.",
+      "from": [
+        {
+          "source": "mothersole-1910",
+          "where": "page 134"
+        }
+      ]
+    }
+  ],
+  "missing": [
+    "the year of the bet"
+  ]
+}
