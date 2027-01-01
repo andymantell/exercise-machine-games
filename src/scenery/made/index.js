@@ -4,6 +4,7 @@ import { THE_BARN } from './thebarn.js';
 import { THE_LOOKOUT } from './thelookout.js';
 import { AGNES_STORES } from './agnesstores.js';
 import { BESIDE_BAY_TREE } from './besidebaytree.js';
+import { OLD_TOWN_CAFE } from './oldtowncafe.js';
 import { OLD_TOWN_INN } from './oldtowninn.js';
 import { PORTHMELLON_SHEDS } from './porthmellonsheds.js';
 import { OLD_TOWN_STREET } from './oldtownstreet.js';
@@ -19,12 +20,16 @@ import { BARNS } from './barns.js';
 import { AGNES_HIGHER_TOWN } from './agneshighertown.js';
 import { AGNES_LOWER_TOWN } from './agneslowertown.js';
 import { AGNES_MIDDLE_TOWN } from './agnesmiddletown.js';
+import { AGNES_PARSONAGE } from './agnesparsonage.js';
+import { AGNES_SCHOOL } from './agnesschool.js';
 import { GARRISON_GATE } from './garrisongate.js';
 import { GATEHOUSE_COTTAGE } from './gatehousecottage.js';
 import { GARRISON_HOUSES } from './garrisonhouses.js';
 import { POLREATH } from './polreath.js';
 import { ISLAND_BAKERY } from './islandbakery.js';
 import { PHONE_BOX_HOUSES } from './phoneboxhouses.js';
+import { PINE_SHEDS } from './pinesheds.js';
+import { VALLEY_HOUSE } from './valleyhouse.js';
 import { PARADE } from './parade.js';
 import { ALDERSYDE } from './aldersyde.js';
 import { STRAND_ROW } from './strandrow.js';
@@ -33,6 +38,7 @@ import { SHEARWATER } from './shearwater.js';
 import { MINCARLO } from './mincarlo.js';
 import { CARN_THOMAS } from './carnthomas.js';
 import { HELL_BAY } from './hellbay.js';
+import { HELL_BAY_YARD } from './hellbayyard.js';
 import { FRAGGLE_ROCK } from './fragglerock.js';
 import { PORTHMELLON_LANE } from './porthmellonlane.js';
 import { LEUMEAH } from './leumeah.js';
@@ -41,8 +47,11 @@ import { LOWER_GANILLY } from './lowerganilly.js';
 import { SOLEIL_DOR } from './soleildor.js';
 import { MOONROCK } from './moonrock.js';
 import { BRYHER_POST } from './bryherpost.js';
+import { VINE_CAFE } from './vinecafe.js';
+import { VINE_LANE } from './vinelane.js';
 import { MOONROCK_HOUSES } from './moonrockhouses.js';
 import { SOLEIL_BEACH } from './soleilbeach.js';
+import { RED_ROOF } from './redroof.js';
 import { ALTAMIRA } from './altamira.js';
 import { CARNTOP } from './carntop.js';
 import { JASMINE } from './jasmine.js';
@@ -70,7 +79,11 @@ import { karma } from './karma.js';
 import { ST_MARYS } from './stmarys.js';
 import { PAINTED_TERRACE } from './paintedterrace.js';
 import { EVERGREEN } from './evergreen.js';
+import { TIDELINE } from './tideline.js';
+import { CREAM_HOUSE } from './creamhouse.js';
 import { OLD_TOWN } from './oldtown.js';
+import { CARRON_FARM } from './carronfarm.js';
+import { HIGHER_TOWN_LONG } from './highertownlong.js';
 import { CARRON_CHALET } from './carronchalet.js';
 import { GREEN_CHALETS } from './greenchalets.js';
 import { CHY_CARN } from './chycarn.js';
@@ -92,6 +105,8 @@ import { CLARENCE } from './clarence.js';
 import { PEACEHAVEN } from './peacehaven.js';
 import { ESCALLONIA } from './escallonia.js';
 import { PIER_HOUSE } from './pierhouse.js';
+import { QUAY_HOUSE } from './quayhouse.js';
+import { BANK_CORNER } from './bankcorner.js';
 import { PENNLYON } from './pennlyon.js';
 import { SEA_SPRAY } from './seaspray.js';
 import { APPLETREE } from './appletree.js';
@@ -133,12 +148,14 @@ import { PEBBLE_ROW } from './pebblerow.js';
 import { LIFEBOAT_STATION } from './lifeboatstation.js';
 import { SPRINGFIELD } from './springfield.js';
 import { METHODIST_CHURCH } from './methodistchurch.js'; // nor has w72499133
+import { TELEGRAPH } from './telegraph.js'; // w233413389, the tower, has no row either: landmarks.js draws it
 import { AGNES_LIGHT } from './agneslight.js'; // w347556590 has no row either: landmarks.js draws it
 import { KEEPERS_HOUSE } from './keepershouse.js';
 import { LIGHT_GATE } from './lightgate.js';
 import { ST_AGNES_CHURCH } from './stagneschurch.js'; // w234155614 has no row in buildings.json: landmarks.js draws it
 import { STAR_CASTLE } from './starcastle.js'; // nor has w72499436
 import { ST_MARTINS_CHURCH } from './stmartinschurch.js'; // w233563478, the same
+import { OLD_TOWN_CHURCH } from './oldtownchurch.js'; // nor has w112445625
 import { ALL_SAINTS } from './allsaints.js'; // w232404446 has no row in buildings.json either
 import { DAYMARK } from './daymark.js'; // w391275278, the same
 import { PAR_BEACH } from './parbeach.js';
@@ -159,6 +176,11 @@ import { PENNLYON_WEST } from './pennlyonwest.js';
 // A line each, so that two branches adding a place do not clash (.gitattributes).
 import { GIG_SHED } from './gigshed.js';
 import { QUAY_HUT } from './quayhut.js';
+import { WATCH_HOUSE } from './watchhouse.js';
+import { ESTATE_OFFICE } from './estateoffice.js';
+import { ROCKPOOL } from './rockpool.js';
+import { BEACH_CAFE } from './ruinbeachcafe.js';
+import { RAVENS_COTTAGE } from './ravenscottage.js';
 export const MADE = {
   233546431: karma,
   ...TOWN_BEACH,
@@ -182,10 +204,13 @@ export const MADE = {
   ...BRYHER,
   ...THE_FORGE,
   ...HELL_BAY,
+  ...HELL_BAY_YARD,
   ...FRAGGLE_ROCK,
   ...SOLEIL_DOR,
   ...SOLEIL_BEACH,
+  ...RED_ROOF,
   ...PAINTED_TERRACE, ...EVERGREEN,
+  ...TIDELINE, ...CREAM_HOUSE,
   ...CHURCH_STREET,
   ...QUARTER_DECK,
   ...HAYCOCKS,
@@ -206,6 +231,8 @@ export const MADE = {
   ...PEACEHAVEN,
   ...ESCALLONIA,
   ...PIER_HOUSE,
+  ...QUAY_HOUSE,
+  ...BANK_CORNER,
   ...PENNLYON,
   ...SEA_SPRAY,
   ...SPANISH_LEDGE,
@@ -260,6 +287,8 @@ export const MADE = {
   ...METHODIST_CHURCH,
   ...SPRINGFIELD,
   ...ALL_SAINTS,
+  ...TELEGRAPH,
+  ...OLD_TOWN_CHURCH,
   ...AGNES_LIGHT,
   ...KEEPERS_HOUSE,
   ...LIGHT_GATE,
@@ -268,6 +297,8 @@ export const MADE = {
   ...AGNES_HIGHER_TOWN,
   ...AGNES_LOWER_TOWN,
   ...AGNES_MIDDLE_TOWN,
+  ...AGNES_PARSONAGE,
+  ...AGNES_SCHOOL,
   ...GARRISON_GATE,
   ...GATEHOUSE_COTTAGE,
   ...GARRISON_HOUSES,
@@ -278,6 +309,8 @@ export const MADE = {
   ...SUNNYSIDE,
   ...ISLAND_BAKERY,
   ...PHONE_BOX_HOUSES,
+  ...PINE_SHEDS,
+  ...VALLEY_HOUSE,
   ...PARADE,
   ...RIVIERA_HOUSE,
   ...SHEARWATER,
@@ -287,6 +320,7 @@ export const MADE = {
   ...BEACH_COTTAGE,
   ...OLD_TOWN_INN,
   ...BESIDE_BAY_TREE,
+  ...OLD_TOWN_CAFE,
   ...THE_BANK,
   ...BAY_VIEW,
   ...MINCARLO,
@@ -305,6 +339,8 @@ export const MADE = {
   ...LOWER_GANILLY,
   ...MOONROCK,
   ...BRYHER_POST,
+  ...VINE_CAFE,
+  ...VINE_LANE,
   ...MOONROCK_HOUSES,
   ...LEUMEAH,
   ...SANTAMANA,
@@ -319,4 +355,11 @@ export const MADE = {
   ...PORTHCRESSA_BEACH,
   ...PORTHCRESSA_GREEN,
   ...PENNLYON_WEST,
+  ...WATCH_HOUSE,
+  ...ESTATE_OFFICE,
+  ...ROCKPOOL,
+  ...BEACH_CAFE,
+  ...RAVENS_COTTAGE,
+  ...CARRON_FARM,
+  ...HIGHER_TOWN_LONG,
 };
