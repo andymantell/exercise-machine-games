@@ -1,6 +1,6 @@
-// Riviera House (OpenStreetMap 992434246) and the shop joined to it (992434247), east of the Park in Hugh Town: P1141 and P1362 from before it, P112 (older, "Sports Mode" over the shop), P365 (its two striped awnings out).
+// Riviera House (OpenStreetMap 992434246) and the shop joined to it (992434247), east of the Park in Hugh Town: P1141 and P1362 from before it, P112 (older, "Sports Mode" over the shop), P365 (its two striped awnings out); the backs also from the air, P24 and P92.
 // Solved together with the houses along both sides of the Park, within 1 or 2 pixels in each. One front of squared granite 20 m long under one roof of old slates, a brick stack where they meet.
-// The shop is shown as P365 has it, with the awnings, which is later than the sign. Judged: what is behind the shop's glass, the backs (their heights are the laser survey's) and the garden behind its wall.
+// The shop is shown as P365 has it, with the awnings, which is later than the sign. Judged: what is behind the shop's glass, the windows at the back (the slated wings there are the survey's, and P24 and P92 show them) and the garden behind its wall.
 // u runs along the front from left to right as seen from the Park, o out from it; heights are above mean sea level.
 import OWN from './own.gen.js';
 import { plant } from '../garden.js';
@@ -12,12 +12,15 @@ import { aerial } from '../kit/fittings.js';
 import { boxSash as sash, sills } from '../kit/windows.js';
 import { built as made, gloss, of } from '../kit/basics.js';
 import { chimneyPot as pot, shaft } from '../kit/chimneys.js';
-import { hippedSlope as side } from '../kit/roofs.js';
+import { crossSlope, hippedSlope as side } from '../kit/roofs.js';
+import { flatRoom } from '../kit/porches.js';
+import { wallFlank, wallRear } from '../kit/walls.js';
 
-const F = new Frame(395.19, -545.62, 0.2161, 0.9764), B = F.back(0, 0), N = -1.01, JOIN = 10.59, S = 19.45, WALL = 9.16, FALL = 0.655, RIDGE = 10.83, MID = -2.38, REAR = -6.2, BACKFALL = 0.7, LOW = RIDGE + (REAR - MID) * BACKFALL, YARD = 4.15, STREET = 3.85;
+const F = new Frame(395.19, -545.62, 0.2161, 0.9764), B = F.back(0, 0), N = -1.01, JOIN = 10.59, S = 20.55, WALL = 9.16, FALL = 0.655, RIDGE = 10.83, MID = -2.38, REAR = -6.2, BACKFALL = 0.7, LOW = RIDGE + (REAR - MID) * BACKFALL, YARD = 4.15, STREET = 3.85;
 const slope = (o) => 9.27 - FALL * o, roofed = (o) => (o < MID ? 99 : slope(o));
 const BIG = [0x968b7b, 0x9e9281, 0x8d8373, 0x9b8b79, 0xa3988a, 0x918879, 0x998a76].map(lin), SMALL = [0x9b907f, 0x938977, 0xa59a88, 0x8a8172, 0xa49072, 0x988d7d, 0x918777, 0xa09583].map(lin), STONE = of('squared', 0x9b8d7b), MORTAR = of('concrete', 0x8f8475), SLATE = of('slate', 0x5d5b57), HUNG = of('slate', 0x4b4c4d);
 const RENDER = of('render', 0xbdb3a1), GARDENWALL = of('render', 0xa79c89), BACK = of('render', 0xc9c1b1), BRICKS = [0x8f5644, 0x9b614c, 0x824c3c, 0xa56c52, 0x895142].map((c) => of('concrete', c)), LIME = of('concrete', 0xa3917c), TERRA = of('concrete', 0x84402f), BLUE = gloss(0x2e86a8, 'blue'), BROWN = 0x4a2822, DARK = of('concrete', 0x3a2420);
+const WINGSLATE = { slate: [0x4e5154, 0x565a5d, 0x46494c, 0x5d6164], growth: [0x6e6a56, 0x63604f, 0x787154, 0x5c5b50] }, LIMEWASH = of('render', 0xd9d7cf);
 const SLATES = { slate: [0x5a5550, 0x625d57, 0x53504c, 0x69635b], growth: [0x8f6c33, 0x7d6845, 0x9c7636, 0x746450], wide: 0.3, gauge: 0.19 };
 const RIVIERA = [sash(1.2, 2.33, 7.02, 8.31, 4), sash(3.72, 4.74, 7.02, 8.31, 4), sash(6.55, 7.68, 7.02, 8.31, 4), sash(1.2, 2.33, 4.72, 5.95, 4), sash(6.55, 7.66, 4.72, 5.95, 4)], SHOP = [sash(12.82, 13.75, 7.59, 8.94), sash(15.16, 16.23, 7.19, 8.94), sash(17.45, 18.5, 7.19, 8.94)];
 
@@ -28,6 +31,15 @@ function shell(m, a, b, holes, stones, grown) {
   if (some) { m.box(F, a, b, 0, 0.05, 9.13, 9.2, WHITE, { under: true }); m.box(F, a, b, REAR - 0.16, REAR - 0.06, LOW - 0.14, LOW - 0.05, BLACK, { under: true, back: true }); } if (near) gutter(m, F, a, b, 0.05, 9.27, WHITE); else if (some) m.box(F, a, b, 0.05, 0.16, 9.18, 9.27, WHITE, { under: true });
 }
 const gable = (m, u, way, look) => { const g = F.across(u, 0, way), t = [[REAR, LOW - 0.02], [MID, RIDGE - 0.02], [0, 9.25]].map(([o, y]) => [-way * o, y]).sort((p, q) => p[0] - q[0]); m.wall(g, { u0: t[0][0], u1: t[2][0], y0: FOOT, top: t, look }); };
+
+// A wing behind under slates: top, left, right are [u, y] of its ridge and of its two eaves; it runs from under the main roof back to o = end. wins: the openings of its gable (in u) and of its north wall (in metres back).
+function wing(m, top, left, right, end, wins, seed) {
+  const how = { kind: WINGSLATE, gold: lichen({ ridge: 0.15, all: 0.08, seed }), trough: false, lip: 0.12 }, meet = (y) => MID - (RIDGE - y) / BACKFALL;
+  for (const [e, w] of [[left, -1], [right, 1]]) crossSlope(m, F, top[0], w, [0, top[1]], [Math.abs(e[0] - top[0]), e[1]], end - 0.08, (t) => meet(top[1] + (e[1] - top[1]) * t) + 0.02, { ...how, seed: seed + w });
+  const inL = left[0] + 0.12, inR = right[0] - 0.12, yl = left[1] - 0.06, yr = right[1] - 0.06; wallRear(m, F, { u0: inL, u1: inR, o: end, y0: FOOT, top: [[inL, yl], [top[0], top[1] - 0.08], [inR, yr]], look: LIMEWASH, holes: wins.end.map((h) => ({ ...h, u0: -h.u1, u1: -h.u0 })) });
+  wallFlank(m, F, inL, -1, { o0: end, o1: REAR + 0.8, y0: FOOT, top: yl, look: LIMEWASH, holes: wins.low.map((h) => ({ ...h, u0: -h.u1, u1: -h.u0 })) }); wallFlank(m, F, inR, 1, { o0: end, o1: REAR + 0.8, y0: FOOT, top: yr, look: LIMEWASH });
+  if (m.level > 1) m.mesh.bar(F.at(top[0], end - 0.06, top[1] + 0.03), F.at(top[0], meet(top[1]), top[1] + 0.03), 0.07, of('concrete', 0x6d6759), 6);
+}
 
 // The door stands in a shallow porch of pale cement under a little gable hung with slates (P1141).
 function porch(m) {
@@ -57,7 +69,9 @@ function riviera(m) {
   // two gutters' pipes meet in a white hopper beside the join (P1141)
   if (near) { const bar = (p, q, r = 0.036) => m.mesh.bar(F.at(p[0], 0.07, p[1]), F.at(q[0], 0.07, q[1]), r, WHITE, 8); bar([10.36, 9.2], [10.36, 9.0]); bar([10.36, 9.0], [10.5, 8.85]); bar([10.5, 8.85], [10.5, 8.66]); bar([10.66, 9.2], [10.6, 9.0]); bar([10.6, 9.0], [10.6, 8.66]); block(m, F, 10.44, 10.74, 0, 0.14, 8.48, 8.67, WHITE, { c: 0.01 }); pipe(m, F, 10.57, 0, YARD, 8.5, WHITE); } else if (some) m.box(F, 10.53, 10.61, 0.02, 0.1, YARD, 9.2, WHITE);
   // behind: a two-storey wing under slates, its top level with the ridge almost, and a lean beside it
-  behind(m, F, N + 0.2, 3.2, -8.2, REAR, 5.4, 6.8, BACK, { roof: SLATE }); behind(m, F, 3.4, 8.2, -11.4, REAR, 9.2, 9.95, BACK, { roof: of('slate', 0x5d6266), holes: [sash(4.2, 5.1, 7.6, 8.8), sash(6.3, 7.2, 7.6, 8.8), sash(4.2, 5.1, 4.9, 6.1)] }); m.wall(F, { u0: 3.4, u1: 8.2, o: REAR, y0: LOW - 0.3, top: [[3.4, 9.98], [8.2, 9.98]], look: BACK });
+  behind(m, F, N + 0.2, 3.2, -8.2, REAR, 5.4, 6.8, BACK, { roof: SLATE }); wing(m, [5.9, 10.2], [3.65, 8.45], [8.15, 8.95], -12.0, { end: [sash(-7.6, -6.7, 6.9, 7.9)], low: [sash(7.4, 8.2, 6.5, 7.6), sash(9.4, 10.2, 6.5, 7.6)] }, 51);
+  // a cement stack with one buff pot stands on that wing's far gable (P24)
+  shaft(m, F, 5.75, 6.3, -11.98, -11.28, 9.6, 10.85, of('concrete', 0x9c9281)); pot(m, F, 6.03, -11.63, 10.85, 0.42, of('concrete', 0xb58a5a));
   m.wall(B, { u0: -JOIN, u1: -N, o: -REAR, y0: FOOT, top: [[-JOIN, LOW - 0.02], [-N, LOW - 0.02]], look: BACK, holes: [sash(-10.1, -9.2, 6.3, 7.4)] });
   yard(m);
 }
@@ -108,7 +122,9 @@ function shop(m) {
   if (some) for (const [p, q] of [[D[0], D[0] + 0.9], [D[0] + 0.94, D[1]]]) { for (const [u, v, y, z] of [[p, q, YARD - 0.1, YARD + 0.35], [p, q, 6.2, 6.32], [p, p + 0.09, YARD - 0.1, 6.3], [q - 0.09, q, YARD - 0.1, 6.3], [p, q, 5.0, 5.1]]) m.box(F, u, v, O - 0.5, O - 0.45, y, z, wood(BROWN), { under: true }); }
   if (fine) { const bar = (p, q, r = 0.034) => m.mesh.bar(F.at(...p), F.at(...q), r, WHITE, near ? 8 : 4); bar([a - 0.12, 0.08, 7.0], [a - 0.12, O - 0.1, 6.75]); bar([a - 0.12, O - 0.1, 6.75], [a - 0.12, O - 0.1, YARD - 0.2]); if (near) block(m, F, a - 0.22, a - 0.03, 0, 0.17, 6.98, 7.16, WHITE, { c: 0.01 }); } // a white rain pipe at its left end
   awning(m, 12.35, 15.45, O + 0.02); awning(m, 15.65, 19.2, O + 0.02);
-  m.wall(B, { u0: -S, u1: -JOIN, o: -REAR, y0: FOOT, top: [[-S, LOW - 0.02], [-JOIN, LOW - 0.02]], look: BACK }); behind(m, F, JOIN + 0.1, 13.8, -16.8, REAR, 6.85, 6.85, BACK); behind(m, F, 13.8, 17.9, -16.8, REAR, 8.95, 9.1, BACK, { holes: [sash(14.6, 15.5, 7.0, 8.1), sash(16.3, 17.2, 7.0, 8.1)] }); m.wall(F, { u0: 13.8, u1: 17.9, o: REAR, y0: LOW - 0.3, top: [[13.8, 9.15], [17.9, 9.15]], look: BACK });
+  m.wall(B, { u0: -S, u1: -JOIN, o: -REAR, y0: FOOT, top: [[-S, LOW - 0.02], [-JOIN, LOW - 0.02]], look: BACK }); wing(m, [16.25, 9.25], [13.85, 8.35], [18.85, 8.3], -17.7, { end: [], low: [sash(8.2, 9.0, 7.15, 8.05)] }, 57); flatRoom(m, F, JOIN + 0.5, 13.85, 6.0, 17.5, FOOT, 7.0, BACK, [sash(-13, -12.1, 5.1, 6.2)]);
+  // the stack where the shop ends, pale, with a beige pot (P365, P112)
+  shaft(m, F, 19.75, 20.45, -1.8, -1.0, 9.8, 11.8, of('concrete', 0x827d73)); pot(m, F, 20.08, -1.4, 11.8, 0.55, of('concrete', 0xb39a7c));
   m.flat(F, [[JOIN + 0.03, 0, YARD - 0.16], [S, 0, YARD - 0.16], [S, 2.9, YARD - 0.27], [JOIN + 0.03, 2.9, YARD - 0.27]], [0, 0, 1], PAVE); if (some) block(m, F, JOIN + 0.03, S, 2.9, 3.05, YARD - 0.7, YARD - 0.26, CEMENT, { c: 0.02 });
 }
 // A blind on two folding arms: stripes of rose and white, a scalloped edge hanging from its front rail (P365).

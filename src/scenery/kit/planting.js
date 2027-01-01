@@ -744,3 +744,12 @@ export function roofIvy(m, f, { u0, u1, top: [oa, ya], foot: [ob, yb], spread, d
   for (let u = u0, i = 0; u < u1; u += step, i++) { const k = Math.min(1, spread(u, 0.02)); if (k < 0.3) continue; const [x, , z] = f.at(u, oa, 0), j = chance(seed + i * 3.7); leafMound(m, [x, z, ya - 0.12], 0.42 + 0.3 * j, mane * (0.6 + 0.9 * j) * k + 0.12, { looks, afar: looks, many: 900, size: 0.085, loose: 1.6, inside: looks[0], seed: seed * 7 + i }); }
 }
 const ROOF_IVY = [0x5d7430, 0x6f8638, 0x4d6428, 0x86984a, 0x798c3e].map((h) => of('render', h));
+
+const CLIMBING = [0x24381f, 0x2c4427, 0x1e3020, 0x36502d, 0x293f2c].map((c) => of('render', c)), CLIMBING_STEM = of('concrete', 0x5d5142);
+// A climber trained up a wall in one narrow column of small dark leaves, ragged at its edges (the outbuilding behind Porthcressa, P1121): its middle at u on the face o = 0 of f, from y0 to y1; wide: how wide at its foot, half that at its top.
+export function wallClimber(m, f, u, y0, y1, { wide = 0.6, looks = CLIMBING, seed = 1 } = {}) {
+  if (m.level < 1) return; const high = y1 - y0, half = (t) => (wide / 2) * (1 - 0.5 * t) * (0.85 + 0.25 * Math.sin(t * 17 + seed)), n = m.level > 2 ? 10 : 4;
+  for (let i = 0; i < n; i++) { const [a, b] = [i / n, (i + 1) / n], k = m.level > 2 ? 0.6 : 1; m.flat(f, [[u - half(a) * k, 0.06, y0 + a * high], [u + half(a) * k, 0.06, y0 + a * high], [u + half(b) * k, 0.06, y0 + b * high], [u - half(b) * k, 0.06, y0 + b * high]], [0, 1, 0.1], looks[(i * 3) % looks.length]); }
+  if (m.level < 3) return; m.mesh.bar(f.at(u, 0.05, y0 - 0.2), f.at(u + 0.03, 0.05, y1 - 0.3), 0.02, CLIMBING_STEM, 5);
+  for (let i = 0, N = Math.round(high * wide * 620); i < N; i++) { const t = chance(i * 3.1 + seed), p = (chance(i * 5.3 + seed) - 0.5) * 2, x = u + half(t) * p * 1.25, y = y0 + t * high, d = 0.05 + 0.13 * chance(i * 7.7 + seed) * (1 - 0.5 * Math.abs(p)), a = chance(i * 9.1 + seed) * 6.28, r = 0.045 + 0.03 * chance(i * 2.3), c = Math.cos(a) * r, s = Math.sin(a) * r; m.flat(f, [[x - c, d, y - s], [x + s * 0.5, d + 0.02, y - c * 0.5], [x + c, d, y + s], [x - s * 0.5, d + 0.02, y + c * 0.5]], [p * 0.5, 1, 0.4], looks[i % looks.length]); }
+}

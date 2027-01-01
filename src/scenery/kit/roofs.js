@@ -950,3 +950,14 @@ export function sweptRoof(m, f, { line, o0, o1, over = [0.06, 0.06], slates = SW
   for (let i = 1; i <= N; i++) { const [a, b] = [at(K[i - 1], 0.022), at(K[i], 0.022)], [c, d] = [at(K[i - 1], -deep), at(K[i], -deep)]; for (const [o, s] of [[A, -1], [B, 1]]) { m.flat(f, [[a[0], o, a[1]], [b[0], o, b[1]], [d[0], o, d[1]], [c[0], o, c[1]]], [0, s, 0], whole(verge)); if (board && fine) { const [p, q] = [at(K[i - 1], -deep - 0.07), at(K[i], -deep - 0.07)]; m.flat(f, [[c[0], o - s * 0.02, c[1]], [d[0], o - s * 0.02, d[1]], [q[0], o - s * 0.02, q[1]], [p[0], o - s * 0.02, p[1]]], [0, s, 0], whole(board)); } } m.flat(f, [[c[0], A, c[1]], [d[0], A, d[1]], [d[0], B, d[1]], [c[0], B, c[1]]], [0, 0, -1], whole(under)); }
   for (const [s, way] of [[0, -1], [run.at(-1), 1]]) { const [p, q] = [at(s, 0.022), at(s, -deep)]; m.flat(f, [[p[0], A, p[1]], [p[0], B, p[1]], [q[0], B, q[1]], [q[0], A, q[1]]], [way, 0, 0], whole(verge)); }
 }
+
+// A wide dormer whose roof falls gently from the big roof's own ridge (the blue house above Porthcressa, P1121, P447): f looks out of it, its front at o from u0 to u1. ridge: [o, y]; eave: [o, y] of the slope it stands on; rise: how steeply its roof falls;
+// holes: its windows; side: [left, right], the windows of its two cheeks, in o; over: how far its roof stands out; high: its edge boards.
+export function pitchDormer(m, f, { u0, u1, o, ridge: [mid, top], eave: [e, ye], rise = 0.35, holes = [], side: cheek = [[], []], look = UPVC, edge = UPVC, cover = DORMER_LID, over = 0.16, high = 0.17 }) {
+  const fall = (top - ye) / Math.abs(e - mid), w = Math.sign(o - mid), slope = (v) => top - fall * Math.abs(v - mid), lid = (v) => top + 0.05 - rise * Math.abs(v - mid), p = o + w * over, foot = slope(o) - 0.15;
+  m.wall(f, { u0, u1, o, y0: foot, top: [[u0, lid(o) - high], [u1, lid(o) - high]], look, holes });
+  [[u0, -1], [u1, 1]].forEach(([u, way], i) => { const { g, s } = outward(f, u, way), [a, b] = [s * mid, s * o].sort((q, r) => q - r), line = [a, b].map((q) => [q, lid(q * s) - 0.04]); m.wall(g, { u0: a, u1: b, y0: foot, top: line, look, holes: (cheek[i] ?? []).map((h) => ({ ...h, u0: Math.min(s * h.u0, s * h.u1), u1: Math.max(s * h.u0, s * h.u1) })) });
+    const v = u + way * over; m.flat(f, [[v, mid, lid(mid) - high], [v, p, lid(p) - high], [v, p, lid(p)], [v, mid, lid(mid)]], [way, 0, 0], { ...edge, whole: true }); m.flat(f, [[u, mid, lid(mid) - high], [u, p, lid(p) - high], [v, p, lid(p) - high], [v, mid, lid(mid) - high]], [0, 0, -1], edge); });
+  const a = u0 - over, b = u1 + over; m.flat(f, [[a, mid, lid(mid)], [b, mid, lid(mid)], [b, p, lid(p)], [a, p, lid(p)]], [0, w * rise, 1], { ...cover, whole: true }); m.box(f, a, b, Math.min(p, p - w * 0.04), Math.max(p, p - w * 0.04), lid(p) - high, lid(p) + 0.02, { ...edge, whole: true }, { under: true, back: true });
+  m.flat(f, [[a, o, lid(o) - high], [b, o, lid(o) - high], [b, p, lid(p) - high], [a, p, lid(p) - high]], [0, 0, -1], edge);
+}
