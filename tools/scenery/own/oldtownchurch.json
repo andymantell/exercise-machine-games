@@ -7,9 +7,11 @@
     {"line": [["M", 11, 1], ["M", 17, -3]], "within": 3.5},
     {"line": [["M", 8, 15], ["M", 14, 15.5]], "within": 5.5},
     {"line": [["M", -7, -12.5], ["M", 3, -12]], "within": 3.6},
-    {"line": [["M", -15, -9], ["M", -15, -4]], "within": 4}
+    {"line": [["M", -15, -9], ["M", -15, -4]], "within": 4},
+    {"line": [[1105.5, -34.5]], "within": 0.6}
   ],
   "trees": [
+    [1106, -34.3, 6, 1.9, 0],
     ["M", 14, 19, 14.5, 6.2, 1],
     ["M", 4, 19.5, 7.5, 3.2, 0],
     ["M", -3, 20.5, 7, 3.2, 0],
@@ -40,7 +42,7 @@
     {"floor": 8.57, "ring": [["M", 6.3, -0.1], ["M", 7.9, -0.1], ["M", 8.15, 1.7], ["M", 7.5, 3.6], ["M", 6.35, 3.6]], "for": "the concrete before the round arch, lower than the lawn beside it"}
   ],
   "ground": [
-    {"for": "the mown churchyard, full of daisies in May", "kind": "grass", "colour": [0.085, 0.135, 0.03], "ring": [["M", -16, -14], ["M", -17, 8], ["M", -16, 14], ["M", 10, 14], ["M", 18, 12], ["M", 19, -13]]}
+    {"for": "the mown churchyard, full of daisies in May", "kind": "grass", "colour": [0.085, 0.135, 0.03], "ring": [["M", -16, -14], ["M", -17, 8], ["M", -16, 14], ["M", 10, 14], ["M", 18, 12], ["M", 19, -13], ["M", 7, -19], ["M", -9, -18.5]]}
   ],
   "garden": {"oldtownchurch": [
     ["palmclump", "M", 14.6, 0.9, 4.4, 1],

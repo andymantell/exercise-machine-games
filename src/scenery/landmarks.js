@@ -9,6 +9,8 @@ import { stMartinsRoad } from './made/stmartinsroad.js';
 import { BLOCKHOUSE_CABIN, blockhouseCabin } from './made/blockhousecabin.js';
 import { FIELD_GATE, fieldGate } from './made/oldtownfieldgate.js';
 import { GREAT_PORTH_BOULDERS, greatPorthBoulders } from './made/greatporthboulders.js';
+import { OLD_TOWN_QUAY, oldTownQuay } from './made/oldtownquay.js';
+import { SCHILLER_OBELISK, schillerObelisk } from './made/schillerobelisk.js';
 import { ISLAND_THRIFT, islandThrift } from './made/roundisland.js';
 import { starCastle as MADE_STAR } from './made/starcastle.js';
 import { stAgnesChurch as MADE_CHURCH } from './made/stagneschurch.js';
@@ -33,6 +35,7 @@ import * as DAYMARK from './made/daymark.js';
 import { postBoxLane } from './made/oldtownstreet.js';
 import { HUT_FIELD, hutField } from './made/bryherhutfield.js';
 import { GUGH_GATE, gughGate, GUGH_MEADOW, gughMeadow } from './made/gughhouses.js';
+import { VINEYARD, vineyard } from './made/vineyard.js';
 import { porthlooYard } from './made/porthlooterrace.js';
 import { addBuilding, COVERS, lin, WALLS } from './buildings.js';
 import { LAYER } from './textures.js';
@@ -332,11 +335,14 @@ export const LANDMARKS = [
   { name: 'Thrift on Round Island', from: 0, at: ISLAND_THRIFT, make: (m) => islandThrift(new Maker(m, 0.5)), near: (mesh, level, b, Make) => islandThrift(new Make(mesh, level)) },
   { name: 'Cabin behind Blockhouse Cottages', from: 0, at: BLOCKHOUSE_CABIN, make: (m) => blockhouseCabin(m, 0.5, null, Maker), near: blockhouseCabin },
   { name: 'Boulders, Great Porth', from: 0, at: GREAT_PORTH_BOULDERS, make: (m) => greatPorthBoulders(m, 0.5, null, Maker), near: greatPorthBoulders },
+  { name: 'Quay road, Old Town', from: 0, at: OLD_TOWN_QUAY, make: (m) => oldTownQuay(m, 0.5, null, Maker), near: oldTownQuay },
+  { name: 'Obelisk above Old Town Church', from: 0, at: SCHILLER_OBELISK, make: (m) => schillerObelisk(m, 0.5, null, Maker), near: schillerObelisk },
   { name: 'Field gate, Old Town', from: 0, at: FIELD_GATE, make: (m) => fieldGate(m, 0.5, null, Maker), near: fieldGate },
   { name: 'Wall and post box, Old Town', from: 0, at: [1422.5, -247.5], make: (m) => postBoxLane(m, 0.5, null, Maker), near: postBoxLane },
   { name: 'Fence and gate by the old hut, Bryher', from: 0, at: HUT_FIELD, make: (m) => hutField(m, 0.5, null, Maker), near: hutField },
   { name: 'Gateway, Gugh', from: 0, at: GUGH_GATE, make: (m) => gughGate(m, 0.5, null, Maker), near: gughGate },
   { name: 'Meadow below the houses, Gugh', from: 0, at: GUGH_MEADOW, make: (m) => gughMeadow(m, 0.5, null, Maker), near: gughMeadow },
+  { name: 'Vineyard, Higher Town', from: 0, at: VINEYARD, make: (m) => vineyard(m, 0.5, null, Maker), near: vineyard },
   { name: 'Bank above Porthmellon beach', from: 0, at: [748, -688], make: (m) => porthmellonBank(m, 0.5, null, Maker), near: porthmellonBank },
   { name: 'Road by the boarded shelter, Old Town', from: 0, at: [905, -292], make: (m) => busShelterRoad(m, 0.5, null, Maker), near: busShelterRoad },
   { name: 'Lane junction, Porth Loo Lane', from: 0, at: [903, -1522], make: (m) => porthlooJunction(m, 0.5, null, Maker), near: porthlooJunction },
