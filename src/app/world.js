@@ -15,6 +15,7 @@ import { createScillonian } from '../boats/scillonians/traffic.js';
 import { SCILLONIANS } from '../boats/scillonians/index.js';
 import { createLyonesse } from '../boats/lyonesse/launch.js';
 import { createAmbulance } from '../boats/ambulance/launch.js';
+import { createComings } from '../boats/comings/index.js';
 import { Fly } from '../debug/fly.js';
 import { Meter, createBench } from '../debug/bench.js';
 import { Comments } from '../debug/comment.js';
@@ -82,18 +83,21 @@ export async function createWorld(q, { status, say = callout, conditions }) {
   scene.add(lyonesse.group);
   const ambulance = createAmbulance(ctx, sea);
   scene.add(ambulance.all);
-  // The three of them put where they are at an hour. sea: conditions. which: a Scillonian's id or 'today'. racing: they keep out of a race's way.
+  const comings = createComings(ctx, sea, { harbour: scenery.moored, heightAt: geography.heightAt }); // yachts and a fishing boat
+  scene.add(comings.group);
+  // They are put where they are at an hour. sea: conditions. which: a Scillonian's id or 'today'. racing: they keep out of a race's way.
   const ships = async ({ sea: { date, time, tide: { level } }, which, racing = false }) => {
     await scillonian.begin({ year: ctx.year, date, time, racing, which });
     await lyonesse.begin({ year: ctx.year, date, time, level });
     await ambulance.begin({ year: ctx.year, level, racing, free: lyonesse.idle });
+    await comings.begin({ year: ctx.year, racing });
   };
 
   let page = null, comments = null, review = null, shooting = false, time = 0, owed = 0;
   const still = () => !!comments?.busy || shooting; // all stands still for a comment, or a photograph
   const ground = (x, z) => Math.max(geography.heightAt(x, z), sea.height(x, z, time)), surface = (x, z) => sea.height(x, z, time);
   // For the lifeboat (../scenery/lifeboat.js).
-  ctx.traffic = () => { const a = page?.afloat(); return a && { race: a.race, following: a.following, launches: [...a.launches, ...(lyonesse.group.visible ? [lyonesse.hull] : []), ...(ambulance.all.visible ? [ambulance.hull] : [])], ship: scillonian.ship }; };
+  ctx.traffic = () => { const a = page?.afloat(); return a && { race: a.race, following: a.following, launches: [...a.launches, ...(lyonesse.group.visible ? [lyonesse.hull] : []), ...(ambulance.all.visible ? [ambulance.hull] : []), ...comings.hulls], ship: scillonian.ship }; };
 
   // Tools for looking closely: F flies (the rowing's own key, as the explorer always does), C comments, R goes back over the comments (docs/debug-tools.md).
   const fly = new Fly(camera, renderer.domElement, () => !still());
@@ -116,8 +120,9 @@ export async function createWorld(q, { status, say = callout, conditions }) {
     geography.update(camera, dt, sea, time);
     scenery.update(camera, dt, sea, time); meter.mark('islands');
     scillonian.update(dt, time, page.hull ?? null);
-    lyonesse.update(dt, time, [...hulls, ...underWay, ...(ambulance.out ? [ambulance.hull] : [])]);
-    ambulance.update(dt, time, [...hulls, ...underWay, ...(lyonesse.group.visible && Math.abs(lyonesse.hull.speed) > 0.3 ? [lyonesse.hull] : [])], camera.position);
+    lyonesse.update(dt, time, [...hulls, ...underWay, ...comings.hulls, ...(ambulance.out ? [ambulance.hull] : [])]);
+    ambulance.update(dt, time, [...hulls, ...underWay, ...comings.hulls, ...(lyonesse.group.visible && Math.abs(lyonesse.hull.speed) > 0.3 ? [lyonesse.hull] : [])], camera.position);
+    comings.update(dt, time, camera, [...hulls, ...underWay, ...(lyonesse.group.visible ? [lyonesse.hull] : []), ...(ambulance.out ? [ambulance.hull] : [])]);
     sea.update(dt, time, camera); meter.mark('ship and sea');
     page.panel?.(); meter.mark('panel');
     if (!ctx.still?.wait) sea.render(scene, camera); meter.mark('drawing');
@@ -130,7 +135,7 @@ export async function createWorld(q, { status, say = callout, conditions }) {
   // reload(): what to offer when a newer build is out, { words, button, to }.
   function tools({ named = () => [], about, standing, go, back = () => {}, key = () => {}, reload }) {
     const picker = new Picker({ camera, scene, sea, geography, scenery, year: () => ctx.year, named: () => [
-      ...named(), [scillonian.group, scillonian.ship.boat?.name ?? 'the Scillonian'], [lyonesse.group, 'Lyonesse Lady'], [ambulance.group, 'Star of Life'], [scenery.kayakers.group, 'a kayaker'],
+      ...named(), [scillonian.group, scillonian.ship.boat?.name ?? 'the Scillonian'], [lyonesse.group, 'Lyonesse Lady'], [ambulance.group, 'Star of Life'], ...comings.group.children.map((o) => [o, o.name || 'a buoy on a string of pots']), [scenery.kayakers.group, 'a kayaker'],
       ...geography.group.children.map((o) => [o, o.name === 'land' ? 'the ground' : 'marks']),
       ...scenery.group.children.map((o) => [o, { plants: 'a tree or hedge', rocks: 'a rock' }[o.name] ?? o.name]),
     ] });
@@ -167,10 +172,10 @@ export async function createWorld(q, { status, say = callout, conditions }) {
   // own: what else window.__game has, for the tools that drive the page.
   function run(its, own = {}) {
     page = its;
-    window.__game = Object.defineProperties({ fly, comments, review, ctx, geography, scenery, sea, scillonian, lyonesse, ambulance, frame, get time() { return time; } }, Object.getOwnPropertyDescriptors(own));
+    window.__game = Object.defineProperties({ fly, comments, review, ctx, geography, scenery, sea, scillonian, lyonesse, ambulance, comings, frame, get time() { return time; } }, Object.getOwnPropertyDescriptors(own));
     frame();
     window.__ready = true;
   }
 
-  return { ctx, renderer, scene, camera, geography, scenery, sea, scillonian, lyonesse, ambulance, ships, fly, still, ground, surface, tools, run, get time() { return time; } };
+  return { ctx, renderer, scene, camera, geography, scenery, sea, scillonian, lyonesse, ambulance, comings, ships, fly, still, ground, surface, tools, run, get time() { return time; } };
 }
