@@ -10,6 +10,7 @@
 // The last is the quay road before Cobblers at New Grimsby, Tresco, where the survey took something parked for a boulder (P167).
 // After those, the grown bank over the beach before Norrard, Old Grimsby, Tresco (P1265, P1356).
 // The bank south of it: P860 from the path along it, P69 and P70 from the air, which give the places. Shapes are by eye, and so is what trees hide of the rocks today.
+// And the slip at Old Town, St Mary's, and the green above it, where the survey took the slab and the boats laid up for boulders (P240, P1115, P536).
 export default [{
   "clear": [[1397, -6209], [1397, -6212], [1402, -6214], [1408, -6210], [1412, -6208.3], [1416, -6206.3], [1421, -6204], [1428, -6201], [1435, -6198], [1441, -6196], [1446, -6193.5], [1450, -6193], [1454, -6195], [1457, -6200], [1457.5, -6203], [1461, -6202], [1461, -6185], [1456.5, -6183.3], [1442.6, -6189.4], [1428.3, -6195.5], [1415.3, -6201]],
   "stones": [[1448.4, -6190.3, 1.45, 0.85, 0.5, 0.2]],
@@ -63,5 +64,8 @@ export default [{
   "stones": [], "lines": [], "mat": [], "strewn": []
 }, {
   "clear": [[583.9, -747.5], [585.2, -744.3], [587.5, -741.6], [591.1, -738.2], [593.8, -735.2], [592.5, -733.1], [586.5, -732.9], [581.3, -735.6], [578.5, -739.8], [576.7, -744.3], [580.9, -749.2]],
+  "stones": [], "lines": [], "mat": [], "strewn": []
+}, {
+  "clear": [[1353.9, -179.4], [1378.2, -187.3], [1386, -187], [1388.5, -178], [1391, -170], [1391, -163], [1379.5, -163], [1378, -172], [1377, -179.5], [1355.8, -172.7]],
   "stones": [], "lines": [], "mat": [], "strewn": []
 }];
