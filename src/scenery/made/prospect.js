@@ -28,8 +28,8 @@ function house(m) {
   if (fine) for (const [p, q] of [[e[1], t[0]], [e[2], t[1]]]) m.mesh.bar(f.at(...p, low + 0.03), f.at(q, 0, high + 0.02), 0.025, MOSSY[4], 5);
   // the main roof, its white gutter right across the front
   m.roof(f, { u0: A - 0.06, u1: L, mid: MID, ridge: RIDGE, front: [0, EAVE], back: [BACK, RIDGE + (BACK - MID) * FALL], cover: SLATE, eaves: 0.08, spout: WHITE, tiles: RIDGES });
-  // the two dormers: a top light standing open over a fixed one
-  for (const [u, s] of [[2.72, 0], [7.07, 1]]) {
+  // the three dormers (the third, behind the wall in P1395, shows in P92 from the air): a top light standing open over a fixed one
+  for (const [u, s] of [[2.72, 0], [7.07, 1], [10.1, 2]]) {
     m.dormer(f, 0.015, { u0: u, u1: u + 0.79, y0: 9.5, y1: 10.41, peak: 0.37, into: 1.6, wide: 0.145, foot: 0.2, look: WALL, cheeks: SLATE, cover: SLATE, trim: WHITE, style: { split: [], grid: [2, 2] }, make: 'casement', paint: WHITE, frame: 0.06, ajar: false, sill: false, seed: 12 }); if (!fine) continue;
     block(m, f, u - 0.2, u + 0.97, -0.02, 0.085, 9.25, 9.34, WHITE, { c: 0.01 }); const y0 = 9.96, y1 = 10.39, o = (y) => 0.03 + ((y1 - y) / (y1 - y0)) * 0.13, B = (p, q, y, z) => m.mesh.bar(f.at(p, o(y), y), f.at(q, o(z), z), 0.022, WHITE, 4), p = u + 0.03, q = u + 0.76; B(p, q, y0, y0); B(p, q, y1, y1); B(p, p, y0, y1); B(q, q, y0, y1); B((p + q) / 2, (p + q) / 2, y0, y1);
     m.flat(f, [[p, o(y0) - 0.005, y0], [q, o(y0) - 0.005, y0], [q, o(y1) - 0.005, y1], [p, o(y1) - 0.005, y1]], [0, 1, -0.3], gloss(0x9fb0b8, 'grey', 40));
