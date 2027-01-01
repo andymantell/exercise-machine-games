@@ -26,6 +26,7 @@ import { postBoxLane } from './made/oldtownstreet.js';
 import { porthlooYard } from './made/porthlooterrace.js';
 import { addBuilding, COVERS, lin, WALLS } from './buildings.js';
 import { LAYER } from './textures.js';
+import { halangyMast } from './made/halangymast.js';
 
 const paint = (hex, layer = LAYER.render) => ({ layer, color: lin(hex) });
 const WHITE = paint(0xf4f2ec), BLACK = paint(0x1c1d1f), GLASS = paint(0x8fa3ad, LAYER.glasshouse), DARK = paint(0x14171a), LEAD = paint(0x6d7072), STEEL = paint(0x8b9093);
@@ -265,15 +266,6 @@ function oldChurch(m) { // Old Town, what is left of the medieval church: as mad
 
 // ---- Masts ---------------------------------------------------------------------------------------------------------
 
-function halangyMast(m) { // a 76.2 m tower (planning application P/24/032) and the aerial on it, about 11 m by photographs
-  const x = 1155.7, z = -2478.9, y = 34.7, look = paint(0x7d8388);
-  lattice(m, { x, z, a: 1.93, y0: y - 1, y1: y + 43, w0: 8.6, w1: 3, bays: 9, r: 0.17, look });
-  lattice(m, { x, z, a: 1.93, y0: y + 43, y1: y + 75, w0: 2.6, w1: 1.3, bays: 14, r: 0.1, look });
-  for (const [h, r] of [[43, 2.3], [72, 1.4]]) m.lathe({ x, z, sides: 12, rings: [[r, y + h - 0.15], [r, y + h + 0.15], [0, y + h + 0.16]], ...look }); // platforms
-  m.lathe({ x, z, sides: 12, rings: [[0.9, y + 73.5], [0.9, y + 76.2], [0, y + 76.3]], ...look });
-  m.bar([x, y + 76, z], [x, y + 87.2, z], 0.17, WHITE, 8);
-  for (const [t, h, r] of [[0.6, 27, 0.9], [2.4, 33, 0.6], [4, 41, 0.6]]) { const c = Math.cos(t), s = Math.sin(t); m.bar([x + 2.6 * c, y + h, z + 2.6 * s], [x + 3.1 * c, y + h, z + 3.1 * s], r, WHITE, 14); }
-}
 function powerStationChimney(m) { // about 32 m, measured on photographs against the church tower and Buzza Tower
   const x = 702.5, z = -414.9, y = 16.5, look = paint(0xdedcd3), top = paint(0x4a4642);
   lathe(m, x, z, [[[1.32, y]], [[1.2, y + 29.6], look], [[1.42, y + 29.9], look], [[1.42, y + 30.3], look], [[1.2, y + 30.4], look], [[1.2, y + 31.4], look], [[1.05, y + 32], top], [[0, y + 31.6], top]], 20);
@@ -319,7 +311,7 @@ export const LANDMARKS = [
   { name: 'Boat yard, Porthloo', from: 0, at: [923, -1257], make: (m) => porthlooYard(m, 0.5, null, Maker), near: porthlooYard },
   { name: 'Field gate, Old Town', from: 0, at: FIELD_GATE, make: (m) => fieldGate(m, 0.5, null, Maker), near: fieldGate },
   { name: 'Wall and post box, Old Town', from: 0, at: [1422.5, -247.5], make: (m) => postBoxLane(m, 0.5, null, Maker), near: postBoxLane },
-  { name: 'Halangy Down transmitter', from: 1969, at: [1156, -2479], make: halangyMast },
+  { name: 'Halangy Down transmitter', from: 1969, at: [1156, -2479], make: (m) => halangyMast(m, 0), near: halangyMast },
   { name: 'Power station chimney', from: 1973, at: [702, -415], make: powerStationChimney },
   { name: 'Telegraph masts', from: 1970, at: [1280, -2050], make: telegraphMasts },
 ];
