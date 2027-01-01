@@ -46,6 +46,8 @@ import { porthmellonBank } from './made/porthmellonbank.js';
 import { busShelterRoad } from './made/busshelterroad.js';
 import { porthlooJunction } from './made/porthloojunction.js';
 import { HALANGY_HEATH, halangyHeath } from './made/halangypoint.js';
+import { CHAFFORD_HILL, chaffordHill } from './made/chaffordhill.js';
+import { CARN_ADNIS, carnAdnis } from './made/carnadnis.js';
 
 const paint = (hex, layer = LAYER.render) => ({ layer, color: lin(hex) });
 const WHITE = paint(0xf4f2ec), BLACK = paint(0x1c1d1f), GLASS = paint(0x8fa3ad, LAYER.glasshouse), DARK = paint(0x14171a), LEAD = paint(0x6d7072), STEEL = paint(0x8b9093);
@@ -351,6 +353,8 @@ export const LANDMARKS = [
   { name: 'Road by the boarded shelter, Old Town', from: 0, at: [905, -292], make: (m) => busShelterRoad(m, 0.5, null, Maker), near: busShelterRoad },
   { name: 'Lane junction, Porth Loo Lane', from: 0, at: [903, -1522], make: (m) => porthlooJunction(m, 0.5, null, Maker), near: porthlooJunction },
   { name: 'Halangy Down transmitter', from: 1969, at: [1156, -2479], make: (m) => halangyMast(m, 0), near: halangyMast },
+  { name: 'Cove before Carn Adnis', from: 0, at: CARN_ADNIS, make: (m) => carnAdnis(m, 0.5, null, Maker), near: carnAdnis },
+  { name: 'Crags behind Chafford, Bryher', from: 0, at: CHAFFORD_HILL, make: (m) => chaffordHill(m, 0.5, null, Maker), near: chaffordHill },
   { name: 'Heath above Halangy Point', from: 0, at: HALANGY_HEATH, make: (m) => halangyHeath(m, 0.5, null, Maker), near: halangyHeath },
   { name: 'Power station chimney', from: 1973, at: [702, -415], make: powerStationChimney },
   { name: 'Telegraph masts', from: 1970, at: [1280, -2050], make: telegraphMasts },

@@ -96,17 +96,17 @@ function signs(m, f, g, some, near) {
 
 const LANE = { high: [0.1, 0.2], long: [0.13, 0.36], rag: 0.05, joint: 0.012, split: 0.5, vary: 0.4, swell: 0.045, look: of('rubble', 0x59574e), mortar: of('concrete', 0x34312b), tones: [0x65645c, 0x727066, 0x53534e, 0x7c786d, 0x5d5a4f, 0x6e6a5c].map(lin) };
 
-// The yard before the west front, and the low walls round the south side as far as the next house's path.
+// The yard before the west front, and the low walls round the south side as far as the next house's path. Its front wall and piers stand where P1569 and P1145 cross and the survey has them (2027-01-01): 3.7 m before the front, and the wall turns in to the corner pier 8.75 m along, not at the corner of the church.
 function yard(m, f) {
-  const some = m.level > 0.5, fine = m.level > 1, near = m.level > 2, X = -4.55, back = { cap: some };
-  low(m, f, [[X, -10.35, 5.48, 6.0], [X, -6.72, 5.5, 5.97]], { ...back, seed: 2 }); low(m, f, [[X, -4.1, 5.5, 5.97], [X, 0.2, 5.52, 6.0], [X + 0.1, 3.3, 5.5, 5.98]], { ...back, seed: 4 }); low(m, f, [[X + 0.1, 3.3, 5.5, 5.98], [3.5, 3.15, 5.72, 6.14], [11.5, 3.05, 5.85, 6.3], [19.3, 3.05, 5.98, 6.5]], { ...back, seed: 6 }); low(m, f, [[19.3, 3.05, 5.98, 6.5], [19.72, 0.4, 6.08, 6.5], [19.4, -4.5, 6.1, 6.5]], { ...back, seed: 8 });
-  low(m, f, [[-0.8, -11.7, 5.5, 6.25], [-3.6, -11.0, 5.5, 5.98], [X, -10.35, 5.48, 6.0]], { ...back, how: LANE, seed: 10 });
-  pier(m, f, -4.3, -6.5, 0.56, 5.5, 6.16, 6.54, 1); pier(m, f, -4.3, -4.36, 0.56, 5.5, 6.16, 6.54, 2); pier(m, f, -0.62, -11.62, 0.44, 5.5, 6.82, 7.15, 3);
-  // three cream steps between the piers and a paved way on to the door
-  for (const [i, u, y] of [[0, -4.95, 5.62], [1, -4.55, 5.76], [2, -4.1, 5.9]]) m.box(f, u, i < 2 ? -3.9 : 0.02, i < 1 ? -6.5 : -6.28, i < 1 ? -4.5 : -4.64, y - 0.45, y, tint(PALE, i + 2, 0.1)); m.flat(f, [[-3.9, -6.9, 5.88], [-0.0, -6.9, 5.88], [-0.0, 0.6, 5.88], [-3.9, 0.6, 5.88]], [0, 0, 1], of('concrete', 0xb3a995));
-  m.flat(f, [[-3.9, -10.6, 5.8], [0, -11.2, 5.8], [0, -6.9, 5.8], [-3.9, -6.9, 5.8]], [0, 0, 1], of('concrete', 0x8d8370)); m.flat(f, [[-4.1, 0.6, 5.87], [0, 0.6, 5.87], [19.3, 0.6, 6.1], [19.3, 1.7, 6.1], [-4.1, 1.7, 5.87]], [0, 0, 1], of('concrete', 0xbdb4a2));
-  for (const [a, b] of [[-10.3, -6.8], [-4.1, 3.2]]) m.box(f, -4.15, -3.5, a, b, 5.4, 5.9, of('concrete', 0x4a4032)); // beds of earth behind the wall
-  bars(m, f, [[-1.3, -4.6, 5.88, 6.88], [-1.3, -0.15, 5.88, 6.6]], { gap: 0.42, rail: 0.016 }); bars(m, f, [[-1.1, -7.3, 5.85, 6.7], [-1.1, -7.1, 5.85, 6.88], [-1.1, -6.5, 5.85, 6.9]], { gap: 0.13, rail: 0.018 }); // the rail beside the slope, and a short curled one left of the door
+  const some = m.level > 0.5, fine = m.level > 1, near = m.level > 2, X = -3.72, back = { cap: some };
+  low(m, f, [[X, -8.75, 5.4, 5.8], [X, -7.1, 5.42, 5.8]], { ...back, seed: 2 }); low(m, f, [[X, -4.16, 5.45, 5.88], [X, 0.2, 5.5, 5.92], [X + 0.1, 3.3, 5.5, 5.98]], { ...back, seed: 4 }); low(m, f, [[X + 0.1, 3.3, 5.5, 5.98], [3.5, 3.15, 5.72, 6.14], [11.5, 3.05, 5.85, 6.3], [19.3, 3.05, 5.98, 6.5]], { ...back, seed: 6 }); low(m, f, [[19.3, 3.05, 5.98, 6.5], [19.72, 0.4, 6.08, 6.5], [19.4, -4.5, 6.1, 6.5]], { ...back, seed: 8 });
+  low(m, f, [[-0.5, -11.75, 5.45, 6.1], [-2.3, -10.95, 5.42, 5.95], [-3.05, -10.1, 5.4, 5.86], [X, -8.75, 5.4, 5.8]], { ...back, how: LANE, seed: 10 });
+  pier(m, f, -3.58, -6.87, 0.64, 5.4, 6.0, 6.39, 1); pier(m, f, -3.58, -4.39, 0.64, 5.4, 6.0, 6.39, 2); pier(m, f, -0.3, -11.6, 0.6, 5.4, 6.72, 7.03, 3);
+  // cream steps between the piers and a paved way on to the door
+  for (const [i, u, y] of [[0, -4.0, 5.56], [1, -3.6, 5.68], [2, -3.25, 5.8], [3, -2.9, 5.92]]) m.box(f, u, i < 3 ? -2.9 : 0.02, i < 1 ? -6.74 : -6.55, i < 1 ? -4.6 : -4.71, y - 0.45, y, tint(PALE, i + 2, 0.1)); m.flat(f, [[-3.0, -7.2, 5.88], [-0.0, -7.2, 5.88], [-0.0, 0.6, 5.88], [-3.0, 0.6, 5.88]], [0, 0, 1], of('concrete', 0xb3a995));
+  m.flat(f, [[-2.6, -10.1, 5.8], [0, -11.2, 5.8], [0, -7.2, 5.8], [-3.1, -7.2, 5.8], [-3.1, -8.9, 5.8]], [0, 0, 1], of('concrete', 0x8d8370)); m.flat(f, [[-3.3, 0.6, 5.87], [0, 0.6, 5.87], [19.3, 0.6, 6.1], [19.3, 1.7, 6.1], [-3.3, 1.7, 5.87]], [0, 0, 1], of('concrete', 0xbdb4a2));
+  for (const [a, b] of [[-8.7, -7.2], [-4.07, 3.2]]) m.box(f, -3.35, -2.8, a, b, 5.4, 5.84, of('concrete', 0x4a4032)); m.flat(f, [[-3.35, -8.7, 5.84], [-2.9, -9.95, 5.84], [-2.1, -10.75, 5.84], [-1.7, -10.3, 5.84], [-2.4, -9.6, 5.84], [-2.8, -8.7, 5.84]], [0, 0, 1], of('concrete', 0x4a4032)); // beds of earth behind the wall
+  bars(m, f, [[-1.3, -4.6, 5.88, 6.88], [-1.3, -0.15, 5.88, 6.6]], { gap: 0.42, rail: 0.016 }); bars(m, f, [[-1.6, -6.86, 5.85, 6.65], [-1.6, -6.68, 5.85, 6.85], [-1.6, -6.26, 5.85, 6.86]], { gap: 0.13, rail: 0.018 }); // the rail beside the slope, and a short curled one left of the door
   bars(m, f, [[17.4, 2.8, 6.4, 7.38], [19.38, 2.8, 6.45, 7.42], [19.62, 0.3, 6.4, 7.4], [19.32, -4.2, 6.4, 7.4]], { gap: 0.16, spears: true, low: 0.35, r: 0.01 });
   if (some) lampPost(m, f, -3.5, 4.0, 5.55);
   if (some) plant(m.mesh, own.gardens.methodistchurch, m.level);
