@@ -143,6 +143,13 @@ export function deck(m, f, ring, y, { wide = 0.14, deep = 0.22, tones = DECKING,
   for (let i = 0; i < ring.length; i++) { const [a, p] = ring[i], [b, q] = ring[(i + 1) % ring.length], r = [[a, p, y - deep], [b, q, y - deep], [b, q, y], [a, p, y]]; m.flat(f, r, [q - p, a - b, 0], B); m.flat(f, r, [p - q, b - a, 0], B); }
 }
 
+const CAST_IRON = of('concrete', 0x57504a);
+// An iron cover let into a road or pavement in its frame, ribbed close to, at height y (P1573): round, `w` across, or w by l.
+export function ironCover(m, f, u, o, y, { w = 0.6, l = w, round = false, look = CAST_IRON } = {}) {
+  if (m.level < 2) return; const k = { ...look, color: look.color.map((v) => v * 0.7) }; if (round) { const [x, , z] = f.at(u, o, 0); m.mesh.lathe({ x, z, sides: m.level > 2 ? 24 : 10, rings: [[w / 2, y - 0.1], [w / 2, y + 0.012], [w / 2 - 0.05, y + 0.014], [w / 2 - 0.055, y + 0.006], [0.001, y + 0.006]], ...look }); } else { m.box(f, u - w / 2, u + w / 2, o - l / 2, o + l / 2, y - 0.1, y + 0.008, look, { back: true }); }
+  if (m.level > 2) for (let i = -3; i <= 3; i++) { const a = (i / 4) * (w / 2), h = round ? Math.sqrt(Math.max(0, (w / 2 - 0.07) ** 2 - a * a)) : l / 2 - 0.04; m.box(f, u + a - 0.012, u + a + 0.012, o - h, o + h, y, y + 0.015, k, { back: true }); }
+}
+
 const SANDY = [0xc9b28d, 0xbfa882, 0xd2bd9a, 0xc4ad88].map((h) => of('concrete', h)), POOL_RIM = of('concrete', 0xdedbd0), POOL_TILE = of('concrete', 0x8fc4d8);
 // A swimming pool inside a ring of [u, o] places, its paving at y: a pale rim of stones `wide` across, a band of tiles down to the water, and the water itself, `down` below the rim; lanes: [u0, o0, u1, o1] dark lines seen through it; pieces: a ring with a hollow corner cut into parts that have none.
 export function swimmingPool(m, f, ring, y, { wide = 0.32, down = 0.16, water = gloss(0x2f9fd0, 'blue', 25), rim = POOL_RIM, tile = POOL_TILE, lanes = [], pieces = [ring] } = {}) {

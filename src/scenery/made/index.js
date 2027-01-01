@@ -4,6 +4,7 @@ import { THE_BARN } from './thebarn.js';
 import { THE_LOOKOUT } from './thelookout.js';
 import { AGNES_STORES } from './agnesstores.js';
 import { BESIDE_BAY_TREE } from './besidebaytree.js';
+import { OLD_TOWN_CAFE } from './oldtowncafe.js';
 import { OLD_TOWN_INN } from './oldtowninn.js';
 import { PORTHMELLON_SHEDS } from './porthmellonsheds.js';
 import { OLD_TOWN_STREET } from './oldtownstreet.js';
@@ -285,6 +286,7 @@ export const MADE = {
   ...BEACH_COTTAGE,
   ...OLD_TOWN_INN,
   ...BESIDE_BAY_TREE,
+  ...OLD_TOWN_CAFE,
   ...THE_BANK,
   ...BAY_VIEW,
   ...MINCARLO,
