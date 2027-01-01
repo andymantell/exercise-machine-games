@@ -469,6 +469,12 @@ export function seamedPyramid(m, f, { u0, u1, o0, o1, eave, head: H, pitch = 0.5
   });
 }
 
+// New clay hip or ridge tiles, each butted to the next with a line of mortar between (Island Fish): from a to b, [u, o, y]; long: a tile; r: half its width.
+export function hipTiles(m, f, a, b, { look = of('concrete', 0xc4714c), r = 0.125, long = 0.42, joint = of('concrete', 0x8a5a42), seed = 1 } = {}) {
+  if (m.level < 2) { crest(m, f, a, b, look, r); return; } const L = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]), n = Math.max(1, Math.round(L / long)), at = (t) => f.at(...a.map((v, i) => v + (b[i] - v) * t)), near = m.level > 2, gap = 0.014 / L;
+  for (let i = 0; i < n; i++) { m.mesh.bar(at(i / n + (near ? gap / 2 : 0)), at((i + 1) / n - (near ? gap / 2 : 0)), r, tint(look, seed + i * 3.3, 0.16), near ? 12 : 5); } if (near) m.mesh.bar(at(0), at(1), r - 0.007, joint, 10);
+}
+
 // Broad old boards along a gable's two edges, their dark boarded soffit going back to the wall at o = 0, and paint come off in flakes along them (the Masonic Hall, P1144). line: [u, y] of the roof's edge, left foot, top, right foot; out: how far the edge stands from the wall; deep: the board's height; flakes: how many, and `bare` what shows there.
 export function oldBarge(m, f, line, { out = 0.3, deep = 0.34, look, soffit = look, bare = of('render', 0xbdbab2), flakes = 20, seed = 1 }) {
   for (let i = 1; i < line.length; i++) {

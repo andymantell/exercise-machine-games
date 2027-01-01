@@ -12,6 +12,7 @@ import { OLD_TOWN_CAFE } from './oldtowncafe.js';
 import { OLD_TOWN_INN } from './oldtowninn.js';
 import { PORTHMELLON_SHEDS } from './porthmellonsheds.js';
 import { OLD_TOWN_STREET } from './oldtownstreet.js';
+import { OLD_TOWN_TERRACE } from './oldtownterrace.js';
 import { SCHOOL_HOUSE } from './schoolhouse.js';
 import { NORRARD_HOUSE } from './norrard.js';
 import { SANDY_LANE } from './sandylane.js';
@@ -91,7 +92,11 @@ import { TIDELINE } from './tideline.js';
 import { CREAM_HOUSE } from './creamhouse.js';
 import { OLD_TOWN } from './oldtown.js';
 import { CARRON_FARM } from './carronfarm.js';
+import { CARRON_ROW } from './carronrow.js';
+import { TOWN_PLACE } from './townplace.js';
 import { HIGHER_TOWN_LONG } from './highertownlong.js';
+import { HUGH_HOUSE } from './hughhouse.js';
+import { VERONICA_LODGE } from './veronicalodge.js';
 import { CARRON_CHALET } from './carronchalet.js';
 import { GREEN_CHALETS } from './greenchalets.js';
 import { CHY_CARN } from './chycarn.js';
@@ -187,8 +192,13 @@ import { PENNLYON_WEST } from './pennlyonwest.js';
 
 // A line each, so that two branches adding a place do not clash (.gitattributes).
 import { GIG_SHED } from './gigshed.js';
+import { ISLAND_FISH } from './islandfish.js';
+import { BRYHER_SHEDS } from './bryhersheds.js';
+import { WHITE_HOUSE } from './bryherwhitehouse.js';
 import { QUAY_HUT } from './quayhut.js';
 import { WATCH_HOUSE } from './watchhouse.js';
+import { ROAD_COTTAGE } from './roadcottage.js';
+import { BOROUGH } from './borough.js';
 import { ESTATE_OFFICE } from './estateoffice.js';
 import { ROCKPOOL } from './rockpool.js';
 import { BEACH_CAFE } from './ruinbeachcafe.js';
@@ -332,7 +342,7 @@ export const MADE = {
   ...PARADE,
   ...RIVIERA_HOUSE,
   ...SHEARWATER,
-  ...OLD_TOWN_STREET,
+  ...OLD_TOWN_STREET, ...OLD_TOWN_TERRACE,
   ...SCHOOL_HOUSE,
   ...NORRARD_HOUSE,
   ...SANDY_LANE,
@@ -375,17 +385,26 @@ export const MADE = {
   ...NEW_INN,
   ...COBBLERS,
   ...GIG_SHED,
+  ...ISLAND_FISH,
+  ...BRYHER_SHEDS,
+  ...WHITE_HOUSE,
   ...QUAY_HUT,
   ...PORTHCRESSA_BEACH,
   ...PORTHCRESSA_GREEN,
   ...PENNLYON_WEST,
   ...WATCH_HOUSE,
+  ...ROAD_COTTAGE,
+  ...BOROUGH,
   ...ESTATE_OFFICE,
   ...ROCKPOOL,
   ...BEACH_CAFE,
   ...RAVENS_COTTAGE,
   ...CARRON_FARM,
+  ...CARRON_ROW,
+  ...TOWN_PLACE,
   ...HIGHER_TOWN_LONG,
+  ...HUGH_HOUSE,
+  ...VERONICA_LODGE,
   ...OLD_LANE,
   ...PERIGLIS_COTTAGE,
   ...MASONIC_HALL,
