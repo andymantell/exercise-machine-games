@@ -8,7 +8,7 @@ import { Frame, lin } from '../parts.js';
 import { lichen } from '../recipes.js';
 import { built, gloss, hexes, of } from '../kit/basics.js';
 import { plainPot } from '../kit/chimneys.js';
-import { basketBracket, bentPipe, noticeCase, windowTrough } from '../kit/fittings.js';
+import { basketBracket, bentPipe, leafedNoticeCase, windowTrough } from '../kit/fittings.js';
 import { boardedPlanter } from '../kit/furniture.js';
 import { pavement } from '../kit/ground.js';
 import { stoneSteps } from '../kit/metal.js';
@@ -51,7 +51,7 @@ function creamHouse(m) {
   stoneSteps(m, C, 2.2, 3.3, 0, 3.6, 4.06, 1, STEP); m.box(C, door.u0, door.u1, -0.22, 0.01, 3.8, 4.08, STEP);
   for (const h of low) { windowTrough(m, C, h.u0 - 0.1, h.u1 + 0.1, 4.28, 'purplepetunias'); set(m, C, [0.2, 0.55, 0.9].map((k, i) => ['purplepetunias', h.u0 + k, 0.2, 4.42, 0.44, i])); }
   for (const u of [1.93, 3.45]) { basketBracket(m, C, u, 0.32, 5.55); set(m, C, [['bush', u, 0.32, 5.42, 0.4, 0], ['purplepetunias', u, 0.34, 5.5, 0.42, u]]); }
-  noticeCase(m, C, 5.55, 6.45, 4.75, 5.3, { leaves: 1, look: gloss(0x6b4226, 'brown'), seed: 6 });
+  leafedNoticeCase(m, C, 5.55, 6.45, 4.75, 5.3, { leaves: 1, look: gloss(0x6b4226, 'brown'), seed: 6 });
   m.pipe(C, 0.02, 0, 3.9, 9.7, PIPE); if (near) set(m, C, [['tuft', CL + 0.15, -0.4, 3.95, 0.4, 0], ['agapanthus', CL + 0.35, -1.2, 3.95, 0.75, 1]]);
 }
 

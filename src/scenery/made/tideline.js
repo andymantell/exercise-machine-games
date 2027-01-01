@@ -9,7 +9,7 @@ import { Frame, lin } from '../parts.js';
 import { lichen } from '../recipes.js';
 import { built, gloss, hexes, of } from '../kit/basics.js';
 import { plainPot } from '../kit/chimneys.js';
-import { bentPipe, chalkedBoard, noticeCase, wallDish } from '../kit/fittings.js';
+import { bentPipe, chalkedBoard, leafedNoticeCase, wallDish } from '../kit/fittings.js';
 import { flowerpot, steelTrolley } from '../kit/furniture.js';
 import { graniteKerb, pavement, roadStrip } from '../kit/ground.js';
 import { lettering } from '../kit/lettering.js';
@@ -113,7 +113,7 @@ function whiteHouse(m) {
   if (m.level > 0.5) { m.box(W, 0, door.u0 - 0.03, 0, 0.025, FOOT, 4.05, TAR); m.box(W, door.u1 + 0.03, WL, 0, 0.025, FOOT, 4.05, TAR); } if (!fine) return;
   stoneSteps(m, W, 4.85, 6.25, 0, 3.4, 4.03, 1, STEP); m.box(W, door.u0, door.u1, -0.3, 0.0, 3.5, 4.05, STEP); for (const [a, b] of [[4.86, 5.1], [5.99, 6.23]]) block(m, W, a, b, 0.02, 0.2, 3.9, 4.28, TAR, { c: 0.02, back: true }); // a tarred block either side of the door (P45)
   m.box(W, 0.03, door.u0, 0, 0.006, 6.44, 6.455, of('render', 0xb9b5a8)); for (const u of [0.25, 8.72 - 0.5]) m.box(W, u, u + 0.13, 0, 0.012, 5.3, 5.48, gloss(0xd9b53a, 'cream'));
-  const g = W.across(0, 0, -1); bentPipe(m, g, [[-0.2, 0.06, 11.45], [-0.2, 0.06, 3.7]], gloss(0xdfe1df)); bentPipe(m, W, [[0.1, 0.12, 11.6], [0.07, 0.05, 11.3], [0.07, 0.05, 3.75]], gloss(0xdfe1df)); noticeCase(m, g, -1.8, -0.35, 4.55, 5.75, { leaves: 2, look: gloss(0x6b2a22, 'brown'), seed: 4 }); m.pipe(g, -2.6, 0, 3.6, 7.5, BLACK); bentPipe(m, g, [[-5.6, 0.08, 12.7], [-5.6, 0.08, 7.4]], gloss(0xdfe1df), 0.05);
+  const g = W.across(0, 0, -1); bentPipe(m, g, [[-0.2, 0.06, 11.45], [-0.2, 0.06, 3.7]], gloss(0xdfe1df)); bentPipe(m, W, [[0.1, 0.12, 11.6], [0.07, 0.05, 11.3], [0.07, 0.05, 3.75]], gloss(0xdfe1df)); leafedNoticeCase(m, g, -1.8, -0.35, 4.55, 5.75, { leaves: 2, look: gloss(0x6b2a22, 'brown'), seed: 4 }); m.pipe(g, -2.6, 0, 3.6, 7.5, BLACK); bentPipe(m, g, [[-5.6, 0.08, 12.7], [-5.6, 0.08, 7.4]], gloss(0xdfe1df), 0.05);
   if (near) set(m, W, [['tuft', 0.1, -2.05, 12.75, 0.35, 0], ['tuft', -0.02, -0.9, 11.9, 0.28, 1]]);
 }
 

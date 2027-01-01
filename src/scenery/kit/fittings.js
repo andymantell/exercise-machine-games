@@ -337,7 +337,7 @@ export function waterButt(m, f, u, o, y, { high = 1.25, r = 0.33, look = gloss(0
 }
 
 // A glazed case for notices or a menu on a wall at o: `leaves` doors side by side in painted frames, sheets of paper pinned behind the glass. look: its paint; sheets: colours of the paper.
-export function noticeCase(m, f, u0, u1, y0, y1, { leaves = 1, o = 0, look = gloss(0x5b2a20, 'brown'), sheets = [0xe9e7de, 0xdfe3e2, 0xf0eadb], back = 0xa9a79f, deep = 0.09, seed = 1 } = {}) {
+export function leafedNoticeCase(m, f, u0, u1, y0, y1, { leaves = 1, o = 0, look = gloss(0x5b2a20, 'brown'), sheets = [0xe9e7de, 0xdfe3e2, 0xf0eadb], back = 0xa9a79f, deep = 0.09, seed = 1 } = {}) {
   if (m.level < 1) return; m.box(f, u0, u1, o, o + deep, y0, y1, look, { under: true }); if (m.level < 2) return; const w = (u1 - u0) / leaves, k = 0.05;
   for (let i = 0; i < leaves; i++) {
     const a = u0 + w * i + k, b = u0 + w * (i + 1) - k; m.flat(f, [[a, o + deep + 0.002, y0 + k], [b, o + deep + 0.002, y0 + k], [b, o + deep + 0.002, y1 - k], [a, o + deep + 0.002, y1 - k]], [0, 1, 0], gloss(back, 'grey'));
