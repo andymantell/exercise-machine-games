@@ -209,6 +209,7 @@ import { BEACH_CAFE } from './ruinbeachcafe.js';
 import { RAVENS_COTTAGE } from './ravenscottage.js';
 import { LEMON_HALL } from './lemonhall.js';
 import { MASONIC_HALL } from './masonichall.js';
+import { PORTHLOO_TERRACE } from './porthlooterrace.js';
 import { PORTHLOO_SHEDS } from './porthloosheds.js';
 import { PORTHLOO_STUDIOS } from './porthloostudios.js';
 import { CAMBERDOWN } from './camberdown.js';
@@ -423,5 +424,6 @@ export const MADE = {
   ...OLD_LANE,
   ...PERIGLIS_COTTAGE,
   ...MASONIC_HALL,
+  ...PORTHLOO_TERRACE,
   ...LEMON_HALL,
 };

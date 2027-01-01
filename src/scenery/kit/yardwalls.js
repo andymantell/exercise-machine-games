@@ -565,3 +565,20 @@ export function wallGrowth(m, line, { thick = 130, looks = [0x66782c, 0x55702a, 
     else { const h = 0.05 + 0.035 * q(4), w = 0.02 + 0.016 * q(5), r = 0.02 + 0.05 * q(9); m.mesh.blade([at(0, r, 0), at(w, r + h * 0.25, h * 0.45), at(0, r + h * 0.35, h), at(-w, r + h * 0.25, h * 0.45)], [d * 0.3, 1, -c * 0.3], color, [g * 0.6, g * 0.95, g * 1.15, g * 0.95]); }
   } }
 }
+
+const CLEFT = [0x8f8b84, 0x7f7b74, 0x9d9990, 0x6f6b66, 0x8a8478];
+// Cleft chestnut paling: split pales with points, no two alike, wired a hand apart, a round stake every few metres (the boat yard at Porthloo, P700). line: [u, o, ground]; lean: how far pales and stakes go out of upright.
+export function cleftPales(m, f, line, { high = 1.0, gap = 0.115, tones = CLEFT, lean = 0.05, stake = 2.4, seed = 1 } = {}) {
+  if (m.level < 0.5) return; const WIRE = of('sheet', 0x77756f);
+  for (let i = 1; i < line.length; i++) {
+    const [a, p, ya] = line[i - 1], [b, q, yb] = line[i], [g, L] = stretch(f, [a, p], [b, q]), yat = (u) => ya + ((yb - ya) * u) / L, k = seed + i * 17.3;
+    if (m.level < 2) { m.flat(g, [[0, 0, ya + 0.1], [L, 0, yb + 0.1], [L, 0, yb + high - 0.08], [0, 0, ya + high - 0.08]], [0, 1, 0], of('boards', tones[0])); m.flat(g, [[0, 0, ya + 0.1], [L, 0, yb + 0.1], [L, 0, yb + high - 0.08], [0, 0, ya + high - 0.08]], [0, -1, 0], of('boards', tones[1])); continue; }
+    const n = Math.round(L / (m.level > 2 ? gap : gap * 2)), wide = m.level > 2 ? 0.021 : 0.042;
+    for (let j = 0; j < n; j++) {
+      const s = k + j * 2.7, u = ((j + 0.5) * L) / n + (chance(s) - 0.5) * 0.03, t = (chance(s + 1) - 0.5) * 2 * lean, e = (chance(s + 2) - 0.5) * 0.03, w = wide * (0.75 + 0.6 * chance(s + 3)), h = high - 0.1 + 0.16 * chance(s + 4), y = yat(u), look = tint(of('boards', tones[Math.floor(chance(s + 5) * tones.length)]), s, 0.2);
+      const at = (d, v) => [u + d + t * v, e, y + v], front = [at(-w, 0), at(w, 0), at(w * 0.9, h - 0.07), at(0, h), at(-w * 0.9, h - 0.07)]; for (const r of [1, -1]) m.flat(g, front.map(([x, o, v]) => [x, o + r * 0.011, v]), [0, r, 0], look); if (m.level > 2) for (const r of [1, -1]) m.flat(g, [[...at(r * w, 0)], [...at(r * w * 0.9, h - 0.07)]].flatMap(([x, o, v], z) => (z ? [[x, o + 0.011, v], [x, o - 0.011, v]] : [[x, o - 0.011, v], [x, o + 0.011, v]])), [r, 0, 0], look);
+    }
+    for (const v of [0.22, high * 0.5, high - 0.22]) m.mesh.bar(g.at(0, 0.014, ya + v), g.at(L, 0.014, yb + v), 0.005, WIRE, 3);
+    const c = Math.max(1, Math.round(L / stake)); for (let j = 0; j < c; j++) { const s = k + j * 5.1, u = (j * L) / c, d = (chance(s) - 0.5) * 2 * lean; m.mesh.bar(g.at(u, -0.05, yat(u) - 0.1), g.at(u + d, -0.05 + d, yat(u) + high + 0.08), 0.035, tint(of('boards', 0x857f76), s), m.level > 2 ? 7 : 4); }
+  }
+}

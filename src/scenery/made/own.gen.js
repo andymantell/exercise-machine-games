@@ -8961,6 +8961,15 @@ export default {
       ["olearhead",893.24,-1181.36,4.69,0.9,41,0.9],
       ["olearhead",892.48,-1183.3,4.68,0.9,39.1,1.1],
     ],
+    "porthlooterraceA": [
+      ["pinkhydrangea",920.53,-1318.5,5.24,1.3,0.3],
+      ["pinkhydrangea",920.69,-1317.17,5.21,1.5,1.3],
+      ["pinkhydrangea",921.45,-1315.96,5.16,1.35,2.3],
+    ],
+    "porthlooterraceB": [
+      ["cordyline",931.75,-1281.78,4.86,3.5,0.4],
+      ["pinkhydrangea",929.36,-1289.42,4.99,1.2,1],
+    ],
     "porthmellonflat": [
       ["olearia",782.67,-649.45,4.8,1.5,1],
       ["olearia",781.69,-649.9,4.78,1.5,2],

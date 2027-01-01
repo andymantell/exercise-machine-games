@@ -331,3 +331,19 @@ export function pedimentCase(m, f, { u0, u1, y0, head, wide = 0.28, frieze = 0.4
     if (fine) { const q = (u, o, y) => [u - s * 0.05, o, y - 0.05]; m.flat(f, [q(lo[0][0], lip - 0.07, lo[0][2] + 0.05), [mid, lip - 0.07, lo[1][2] - 0.045], [mid, lip - 0.07, lo[1][2]], [lo[0][0], lip - 0.07, lo[0][2]]], [0, 1, 0], look); } }
   if (panel) panel(m, f, face);
 }
+
+// A flat-roofed porch of squared stone with its door round the side (Porthloo Terrace, P700): a tall sash in front on a stone sill under a stone head, a dark moulded course, and a thin white roof edge over it.
+// u0..u1: its walls; out: how far it stands out; foot; top: where the moulding begins (it is 0.2 deep, the white edge included); window: the sash in front; door: { way (1 on the right), o0, o1, y0, y1, light }, light: where the panes over the door begin; lay(f, wall, seed): builds the walls.
+export function cornicePorch(m, f, { u0, u1, out, foot, top, window: w, door: d, lay, mould, head, white = PAINTS.white, lead = of('concrete', 0x8d9396) }) {
+  const B = (a, b, c, e, p, q, l) => m.box(f, a, b, c, e, p, q, l, { under: true }), fine = m.level > 1;
+  lay(f, { u0, u1, o: out, y0: foot, top: [[u0, top], [u1, top]], holes: [w] }, 3); if (m.level > 0.5) { B(w.u0 - 0.2, w.u1 + 0.2, out - 0.05, out + 0.09, w.y0 - 0.2, w.y0, head); B(w.u0 - 0.22, w.u1 + 0.22, out - 0.05, out + 0.016, w.y1, top, head); }
+  for (const way of [-1, 1]) {
+    const { g, s } = side(f, way > 0 ? u1 : u0, way), a = Math.min(0, s * out), b = Math.max(0, s * out), here = way === d.way, hole = { u0: Math.min(s * d.o0, s * d.o1), u1: Math.max(s * d.o0, s * d.o1), y0: d.y0, y1: d.y1 };
+    lay(g, { u0: a, u1: b, y0: foot, top: [[a, top], [b, top]], holes: here && m.level >= 1 ? [{ ...hole, style: null, deep: 0.3, sill: false }] : [] }, 5 + way); if (!here) continue;
+    if (m.level < 1) { m.window(g, 0.02, { ...hole, style: 'door', leaf: 'glazed', paint: white }); continue; }
+    const D = -0.24, sash = (y0, y1, grid, frame = 0.05) => m.window(g, D, { u0: hole.u0, u1: hole.u1, y0, y1, style: { split: [], grid }, make: 'casement', paint: white, frame, ajar: false, sill: false });
+    sash(d.light, d.y1, [3, 1]); m.box(g, hole.u0, hole.u1, D, D + 0.05, d.light - 0.1, d.light, white, { under: true }); sash(d.y0 + 0.72, d.light - 0.1, [3, 4], 0.1); m.box(g, hole.u0, hole.u1, D - 0.03, D + 0.01, d.y0, d.y0 + 0.72, white); if (fine) m.box(g, hole.u0 + 0.16, hole.u1 - 0.16, D, D + 0.025, d.y0 + 0.16, d.y0 + 0.6, white, { under: true });
+    m.box(g, hole.u0 - 0.1, hole.u1 + 0.1, -0.3, 0.25, d.y0 - 0.25, d.y0, head);
+  }
+  const ring = (g, y0, y1, l) => B(u0 - g, u1 + g, 0, out + g, y0, y1, l); if (fine) ring(0.04, top - 0.01, top + 0.07, mould); ring(0.1, top + 0.06, top + 0.25, mould); ring(0.15, top + 0.25, top + 0.32, white); m.flat(f, [[u0 - 0.13, 0, top + 0.37], [u1 + 0.13, 0, top + 0.37], [u1 + 0.13, out + 0.13, top + 0.325], [u0 - 0.13, out + 0.13, top + 0.325]], [0, 0, 1], lead); if (fine) B(u0 - 0.1, u1 + 0.1, 0, 0.05, top + 0.3, top + 0.44, white);
+}
