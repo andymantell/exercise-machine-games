@@ -21,7 +21,7 @@ export class Squares {
   constructor({ buildings, quays, walls }) {
     this.quays = quays; this.rows = {}; this.all = buildings.buildings;
     const corner = (r) => [(r[3] + r[11][0]) / 10, (r[4] + r[11][1]) / 10], post = (w) => [w[1] / 10, w[2] / 10];
-    this.faced = walls.walls.filter((w) => w[0] === 1);
+    this.faced = walls.walls.filter((w) => w[0] >= 1);
     for (const side of [CLOSE, NEAR, WIDE]) this.rows[side] = sort(buildings.buildings, side, corner);
     this.fields = sort(walls.walls.filter((w) => w[0] === 0), WIDE, post);
     this.set = {};
