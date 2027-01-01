@@ -978,7 +978,7 @@ Walls, boulders and fences of gardens and yards, along a line of places.
 - `slateEdge(f, u0, u1, o, y, fall, look, { wide = 0.28, way = 1 } = {})`
 - `rolltiles(f, { u0, u1, mid, ridge: top, o, y, wide = 0.33, courses, rolls = 2, high = 0.032, tones, lichen, far, seed = 1, from = () => u0, to = () => u1, skip = () => false, thick = 0.02, dark = DARK, vary = 1, worn = 0 })`
 - `corrugated(f, { u0, u1, o0, y0, o1, y1 }, look, { pitch = 0.076, deep = 0.018, seed = 1, vary = 0.16, grown = null, under = { layer: LAYER.concrete, color: lin(0x3f3d39) } } = {})`
-- `glazing(f, o, { u0, u1, y0, top, at = [], rails = [], look = white, w = 0.075, seed = 90, bare = false })`
+- `glazing(f, o, { u0, u1, y0, top, at = [], rails = [], look = white, w = 0.075, seed = 90, bare = false, glass = null })`
 - `lightWall(f, o, { u0, u1, y0, y1, at = [], rail, w = 0.075, look = white, vents = look, ajar = [], sill = 0.13, seed = 60 })`
 - `coping(f, o, { mid = 0, top, ends, up = 0.13, wide = 0.3, thick = 0.12, over = 0.04, long = 0.85, kneel = 0, look = STONE })`
 - `breast(f, o, { u, w = 1.7, neck = 1.3, deep = 0.55, into = 0.35, y0, y1, y2, y3, look, corners, cope = STONE, slab = 0.16, pot = 'cowl', slates = { layer: LAYER.slate, color: lin(0x565a5f) } })`
