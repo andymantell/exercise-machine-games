@@ -2,12 +2,12 @@
 // Read from P1260 (all three fronts), P1338 and P1216 (their east gables and the backs of the roofs), P1337. Solved together, photos and laser survey, with the shared tools (photo-tools/house).
 // Each stands in its own frame: u along the front from its west corner, o out from the front wall. The table H has what differs. Heights are metres over mean sea.
 // Judged: the backs' windows and doors but Merrick's east one, Mincarlo's and Merrick's west gables but for what P1260 shows, all rooms, what the plants hide of the fronts' feet.
-import { ashlar, chance, gutter, pipe, ridge } from '../kit.js';
+import { ashlar, gutter, pipe, ridge } from '../kit.js';
 import { Frame } from '../parts.js';
 import { plant } from '../garden.js';
 import own from './own.gen.js';
 import { GRANITE, lichen, pantiles } from '../recipes.js';
-import { fieldWall as low } from '../kit/yardwalls.js';
+import { fieldWall as low, paleFence as pale } from '../kit/yardwalls.js';
 import { flags } from '../kit/ground.js';
 import { gloss, of } from '../kit/basics.js';
 import { hedgeAlong as hedge, set } from '../kit/planting.js';
@@ -61,10 +61,6 @@ function house(m, h, n) {
 
 // What stands round them (P1260, P1337): terraces of flags, low walls, gate, hedges and fence. The plants are in tools/scenery/own/redroofs.json, places in these same frames.
 const SILVER = [0xa9a192, 0x9b9384, 0xb4ac9c].map((h) => of('boards', h)), WIRE = of('render', 0x8d8f8c), REDDISH = of('boards', 0x5d3323), CANVAS = of('render', 0xe2d3b4);
-const pale = (m, f, a, b, foot, high, n, seed) => { // upright boards from a to b ([u, o]), on two rails
-  const A = f.at(...a, 0), B = f.at(...b, 0), l = Math.hypot(b[0] - a[0], b[1] - a[1]), g = new Frame(A[0], A[2], B[0] - A[0], B[2] - A[2]); if (m.level < 2) { for (const s of [1, -1]) m.flat(g, [[0, 0, foot], [l, 0, foot], [l, 0, foot + high], [0, 0, foot + high]], [0, s, 0], SILVER[0]); return; }
-  for (let i = 0; i < n; i++) m.box(g, (l * i) / n + 0.012, (l * (i + 1)) / n - 0.012, -0.01, 0.012, foot + 0.05, foot + high * (0.95 + 0.07 * chance(seed + i)), SILVER[i % 3], { back: true }); for (const h of [0.22, 0.75]) m.box(g, 0, l, -0.05, -0.01, foot + high * h, foot + high * h + 0.07, SILVER[1], { back: true, under: true });
-};
 const frameOf = (h) => new Frame(...h.at);
 
 function aroundMaiden(m) {

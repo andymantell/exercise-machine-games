@@ -4,22 +4,22 @@
 // together with the laser survey. Heights are metres over mean sea level. u runs along each front from left to right as seen from before it, o out of it.
 // No photograph shows the backs close to: their shapes are the survey's and the map's, and their walls are left plain. Judged besides: what the rooms look like, the downstairs windows of the corner house behind its hedge.
 import { block, boulder, carriageLamp, chance, gutter, pipe, ridge, timber } from '../kit.js';
-import { clippedHedge } from '../garden.js';
 import { lin } from '../looks.js';
 import { Frame } from '../parts.js';
 import { granite, lichen, slated } from '../recipes.js';
 import { OLD_RUBBLE as OLD } from '../kit/walls.js';
-import { chimneyPot as pot } from '../kit/chimneys.js';
 import { gloss, of } from '../kit/basics.js';
-import { grow } from '../kit/planting.js';
+import { grow, hedgeOrBlock as hedge } from '../kit/planting.js';
 import { halfHip, hippedSlope as side } from '../kit/roofs.js';
 import { lettering } from '../kit/lettering.js';
-import { lineWall } from '../kit/yardwalls.js';
+import { lineWall, cobbleTopWall as stones } from '../kit/yardwalls.js';
+import { coursedStack as stack } from '../kit/chimneys.js';
+import { lifebuoy as buoy, slackWire as slack, streetLamp as lamp, cappedPole as pole } from '../kit/fittings.js';
 
 export const R = new Frame(1379.5, -220.93, 0.9177, -0.3973), O = new Frame(1394.76, -227.31, 0.8697, -0.4935), B = new Frame(1405.01, -225.97, 0.5497, 0.8353), C = new Frame(1405.04, -219.75, -0.8347, 0.5508), H = new Frame(1393.59, -213.15, -0.8853, 0.465);
 const LAND = new Frame(0, 0, 1, 0), FOOT = 3.3; // in LAND u is the map's x and o its z
 
-const WHITE = gloss(0xf1f2f0), GREYWHITE = gloss(0xdfe1df), BLACK = gloss(0x1b1c1e, 'black'), IRON = gloss(0x232628, 'black'), BROWNWOOD = gloss(0x6b4a30, 'brown'), VARNISH = gloss(0xb9802f, 'varnish'), FASCIA = gloss(0x8d9091, 'grey'), LEAD = of('render', 0xa5a8ab), SILL = of('concrete', 0x77705f), JAMB = of('concrete', 0x8b8172), DARKJAMB = of('concrete', 0x756d60), CREAM = of('render', 0xded3bb), PALE = of('render', 0xd6d3c8), REDPOT = of('concrete', 0x7b3a2e), CEMENT = of('concrete', 0x8b867b), TAR = of('concrete', 0x706d69), RIDGERED = of('concrete', 0x8a4a38), RIDGEGREY = of('concrete', 0x67635c);
+const WHITE = gloss(0xf1f2f0), GREYWHITE = gloss(0xdfe1df), BLACK = gloss(0x1b1c1e, 'black'), IRON = gloss(0x232628, 'black'), BROWNWOOD = gloss(0x6b4a30, 'brown'), VARNISH = gloss(0xb9802f, 'varnish'), FASCIA = gloss(0x8d9091, 'grey'), LEAD = of('render', 0xa5a8ab), SILL = of('concrete', 0x77705f), JAMB = of('concrete', 0x8b8172), DARKJAMB = of('concrete', 0x756d60), CREAM = of('render', 0xded3bb), PALE = of('render', 0xd6d3c8), TAR = of('concrete', 0x706d69), RIDGERED = of('concrete', 0x8a4a38), RIDGEGREY = of('concrete', 0x67635c);
 const tones = (...l) => l.map(lin), TAN = of('concrete', 0x9a8768), GREYPOINT = of('concrete', 0x857b6a);
 // the stone: brown field stones in broad tan pointing (the first cottage), closer and greyer coursed ones (the second), old pale ones (the end pair), squared brown blocks (the tall house)
 const BROWN = { ...OLD, tones: tones(0x736659, 0x685d53, 0x80715f, 0x5d544d, 0x7a6a59, 0x675e56, 0x8a7a66, 0x6f6155), size: [0.3, 0.19], big: 0.03, round: 0.3, joint: 0.022, mortar: TAN, look: of('coursed', 0x8c7a62), high: [0.17, 0.34], long: [0.2, 0.6], joint: 0.013, rag: 0.045, split: 0.2, swell: 0.014 };
@@ -59,24 +59,6 @@ function part(m, f, { a, b, mid, top, front, back, foot = FOOT, how, look, holes
   if (barge && m.level > 0.5) for (const [g, k, i] of [[W, 1, 0], [E, -1, 1]]) if (ends[i] && barge[i]) for (const [s, end] of [[1, front], [-1, back]]) { const fall = (top - end[1]) / Math.abs(end[0] - mid), o = end[0] + s * over, y = end[1] - fall * over; m.flat(g, [[k * mid, verge, top + 0.03], [k * o, verge, y + 0.03], [k * o, verge, y - 0.16], [k * mid, verge, top - 0.17]], [0, 1, 0], barge[i]); m.flat(g, [[k * mid, 0, top - 0.17], [k * o, 0, y - 0.16], [k * o, verge, y - 0.16], [k * mid, verge, top - 0.17]], [0, 0, -1], barge[i]); }
   if (fine && tiles) ridge(m, f, cut?.left ? cut.left(top) : a - 0.05, cut?.right ? cut.right(top) : b + 0.05, mid, top + 0.07, (top - front[1]) / Math.abs(front[0] - mid), tiles, { r: 0.1 });
 }
-// A stack of the house's own stone: coursed on its four sides, a band standing out, a head of cement drawn in, and its pots.
-function stack(m, f, u0, u1, o0, o1, y0, y1, pots, { how = ANCIENT, band = y1 - 0.45, seed = 1, high = 0.45, cowl = false } = {}) {
-  if (m.level < 1) { m.box(f, u0, u1, o0, o1, y0, y1, how.look, { back: true }); return; }
-  const h = { ...how, high: [0.15, 0.26], long: [0.18, 0.42] }, top = y1 - 0.14; if (m.level > 1) {
-    granite(m, f, { u0, u1, o: o1, y0, top: [[u0, top], [u1, top]] }, 'coursed', { ...h, seed }); granite(m, f.back(0, 0), { u0: -u1, u1: -u0, o: -o0, y0, top: [[-u1, top], [-u0, top]] }, 'coursed', { ...h, seed: seed + 1 });
-    granite(m, f.across(u0, 0, -1), { u0: o0, u1: o1, y0, top: [[o0, top], [o1, top]] }, 'coursed', { ...h, seed: seed + 2 }); granite(m, f.across(u1, 0, 1), { u0: -o1, u1: -o0, y0, top: [[-o1, top], [-o0, top]] }, 'coursed', { ...h, seed: seed + 3 });
-  } else m.box(f, u0, u1, o0, o1, y0, top, how.look, { back: true });
-  if (band) box(m, f, u0 - 0.06, u1 + 0.06, o0 - 0.06, o1 + 0.06, band - 0.05, band + 0.05, CAPS[1], 0.02);
-  box(m, f, u0 - 0.04, u1 + 0.04, o0 - 0.04, o1 + 0.04, top - 0.04, top + 0.06, CAPS[0], 0.02); if (m.level > 1) block(m, f, u0 + 0.02, u1 - 0.02, o0 + 0.02, o1 - 0.02, top + 0.04, y1, CEMENT, { back: true, c: 0.05 }); else m.box(f, u0 + 0.05, u1 - 0.05, o0 + 0.05, o1 - 0.05, top + 0.04, y1, CEMENT);
-  for (const [u, o, k = high] of pots) { pot(m, f, u, o, y1, k, REDPOT, 0.13); if (cowl && m.level > 1) { const [x, , z] = f.at(u, o, 0); m.mesh.lathe({ x, z, sides: 10, rings: [[0.13, y1 + k], [0.17, y1 + k + 0.03], [0.02, y1 + k + 0.12], [0.001, y1 + k + 0.12]], ...REDPOT }); } }
-}
-// A telegraph pole with the cap its wires run to.
-function pole(m, f, u, o, y0, y1) {
-  const wood = of('concrete', 0x6a6256), P = (h) => f.at(u, o, h); m.mesh.bar(P(y0 - 0.2), P((y0 + y1) / 2), 0.135, wood, m.level > 2 ? 14 : 6); m.mesh.bar(P((y0 + y1) / 2), P(y1), 0.115, wood, m.level > 2 ? 14 : 6); if (m.level < 2) return;
-  m.mesh.bar(P(y1), P(y1 + 0.03), 0.13, IRON, 12);
-  box(m, f, u - 0.11, u + 0.11, o + 0.1, o + 0.2, y1 - 0.45, y1 - 0.15, IRON); box(m, f, u - 0.05, u + 0.05, o + 0.11, o + 0.14, y0 + 1.5, y0 + 1.72, gloss(0xe8e2c0));
-}
-const slack = (m, a, b, drop, r = 0.012) => { if (m.level > 1) { const n = m.level > 2 ? 14 : 7, at = (t) => [0, 1, 2].map((i) => a[i] + (b[i] - a[i]) * t - (i === 1 ? 4 * drop * t * (1 - t) : 0)); for (let i = 0; i < n; i++) m.mesh.bar(at(i / n), at((i + 1) / n), r, IRON, 4); } };
 
 // ---- the pavement along the row: tar from the walls to a kerb of sea-worn stones, each as it came
 const KERB = [[-10.5, -1.5], [-7.8, -0.3], [-4.8, 1.15], [-2.2, 1.85], [-0.6, 1.98], [2.7, 2.1], [8.8, 2.42], [14, 2.3], [18.6, 1.75], [23, 1.05], [27.1, 0.62], [30.2, 0.42], [34, -0.4]], level = (u) => (u < 0 ? 3.83 - u * 0.03 : u < 20 ? 3.83 - 0.003 * u : 3.77 + (u - 20) * 0.004), wallLine = (u) => (u < -3.4 ? -1.35 + (u + 5) * 0.1 : u < 0 ? -0.15 : u < 15.1 ? 0 : (u - 15.06) * -0.11);
@@ -132,12 +114,6 @@ function leanTo(m) {
   if (near) for (let i = 0; i < 9; i++) { const v = 5.265 - i * 0.032, w = 0.2 + 0.08 * chance(i * 3); for (let u = -2.32, j = 0; u < -2.32 + w; j++) { const l = 0.02 + 0.04 * chance(i * 7 + j * 3); q(u, Math.min(u + l, -2.03), v - 0.011, v, 0.057, [gloss(0xe8d9dc), gloss(0xd9a6b6), gloss(0xe6e2cf)][i % 3]); u += l + 0.012; } }
   buoy(m, f, -1.39, e + 0.1, 5.14, 0.4);
 }
-// A cork lifebuoy hung on a wall: white with four red bands, a line looped round it, its boat's name over and under.
-function buoy(m, f, u, o, y, r) {
-  const n = m.level > 2 ? 40 : 16, k = m.level > 2 ? 10 : 5, t = r * 0.21, c = r - t, RED = gloss(0xc03a22, 'red'), P = (i, j) => { const a = ((i % n) / n) * 6.28318, b = ((j % k) / k) * 6.28318, q = c + t * Math.cos(b); return f.at(u + Math.cos(a) * q, o + t * 0.75 * Math.sin(b), y + Math.sin(a) * q); };
-  for (let i = 0; i < n; i++) { const a = ((i + 0.5) / n) * 360, red = (a > 58 && a < 122) || (a > 238 && a < 302); for (let j = 0; j < k; j++) m.mesh.poly([P(i, j), P(i + 1, j), P(i + 1, j + 1), P(i, j + 1)], red ? RED : WHITE); }
-  if (m.level < 3) return; const line = gloss(0xe6dcc4); for (let s = 0; s < 4; s++) for (let i = 0; i < 6; i++) { const a = 0.785 + s * 1.5708 + (i / 6) * 1.5708, b = a + 0.2618, q = (i2) => r + 0.03 * Math.sin((i2 / 6) * 3.1416) + 0.005; m.mesh.bar(f.at(u + Math.cos(a) * q(i), o, y + Math.sin(a) * q(i)), f.at(u + Math.cos(b) * q(i + 1), o, y + Math.sin(b) * q(i + 1)), 0.008, line, 5); }
-}
 // Before the lean-to: a rubble wall from the corner, granite posts, the white gate, the hut that sells tickets, the boulder wall on to the west with its purple mats, and the pole.
 function forecourt(m) {
   const f = R, fine = m.level > 1, near = m.level > 2;
@@ -149,23 +125,6 @@ function forecourt(m) {
     m.flat(f, [[a, q, y1], [b, q, y1], [mid, q, yr]], [0, 1, 0], BUTTER); m.flat(f, [[a, p, y1], [b, p, y1], [mid, p, yr]], [0, -1, 0], BUTTER); for (const [u, s] of [[a - 0.12, -1], [b + 0.12, 1]]) { const y = y1 - 0.08; m.flat(f, [[mid, p - 0.08, yr + 0.05], [mid, q + 0.1, yr + 0.05], [u, q + 0.1, y], [u, p - 0.08, y]], [s * 0.6, 0, 1], of('concrete', 0x45474a)); m.flat(f, [[mid, q + 0.1, yr + 0.05], [u, q + 0.1, y], [u, q + 0.1, y - 0.1], [mid, q + 0.1, yr - 0.06]], [0, 1, 0], WHITE); } }
   // the boulders
   const line = [[-3.75, -0.45], [-5.2, -1.05], [-7.5, -1.4], [-10, -2.75]]; stones(m, f, line, { foot: (t) => 3.85 + 0.02 * t, high: 1.0, wide: 0.5, seed: 71 }); pole(m, f, -6.0, -1.0, 3.9, 12.6);
-}
-// A wall of field stones laid dry, along [u, o] points: close to, every stone fitted to the next with the dark showing between, and a row of rounder ones along its head.
-const DRY = { tones: tones(0x7f7a70, 0x736e65, 0x8c8679, 0x67635b, 0x857c6c, 0x79746a), look: of('rubble', 0x7b7467), mortar: of('concrete', 0x3c372e), size: [0.19, 0.2], big: 0.07, joint: 0.01, swell: 0.055, round: 0.35, grain: 0.05, vary: 0.34, stain: null, lichen: { color: lin(0xa9ab8d), much: 0.14 } };
-function stones(m, f, line, { foot, high, wide = 0.5, seed = 1 }) {
-  let gone = 0; line.slice(1).forEach((q, i) => {
-    const p = line[i], P = f.at(p[0], p[1], 0), Q = f.at(q[0], q[1], 0), g = new Frame(P[0], P[2], Q[0] - P[0], Q[2] - P[2]), L = Math.hypot(Q[0] - P[0], Q[2] - P[2]), h = wide / 2, a = foot(gone), b = foot(gone + L), t = high - (m.level > 2 ? 0.1 : 0);
-    for (const s of [1, -1]) { const k = s > 0 ? g : g.back(L, 0), [c, d] = s > 0 ? [a, b] : [b, a]; granite(m, k, { u0: -0.01, u1: L + 0.01, o: h - 0.05, y0: Math.min(a, b) - 0.45, top: [[-0.01, c + t], [L + 0.01, d + t]] }, 'packed', { ...DRY, seed: seed + i * 2 + s }); }
-    m.flat(g, [[0, -h, a + t], [L, -h, b + t], [L, h, b + t], [0, h, a + t]], [0, 0, 1], of('concrete', 0x746e60)); for (const [u, s, y] of [[0, -1, a], [L, 1, b]]) m.flat(g, [[u, -h, y - 0.45], [u, h, y - 0.45], [u, h, y + t], [u, -h, y + t]], [s, 0, 0], DRY.look);
-    for (let u = 0, j = 0; m.level > 2 && u < L - 0.05; j++) { const k = seed + i * 13 + j * 2.3, l = Math.min(0.2 + 0.28 * chance(k), L - u), y = a + ((b - a) * u) / L; boulder(m, g, u + l / 2, 0.04 * (chance(k + 3) - 0.5), y + t + 0.03, [l * 1.04, wide * 0.98, 0.2 + 0.09 * chance(k + 5)], 0.1 * (chance(k + 4) - 0.5), k + 9, { tones: DRY.tones, sides: [11, 6], square: 0.55, rough: 0.07, lichen: DRY.lichen }); u += l; } gone += L;
-  });
-}
-// The street lamp before the joint of the row: a black iron post, its glass wider above, a hood and a ball.
-function lamp(m, f, u, o, y0) {
-  const [x, , z] = f.at(u, o, 0), L = (rings, look = IRON, sides = m.level > 2 ? 16 : 7) => m.mesh.lathe({ x, z, sides, rings, ...look }); L([[0.1, y0 - 0.1], [0.1, y0 + 0.9], [0.075, y0 + 0.96], [0.085, y0 + 1.0], [0.05, y0 + 1.06], [0.045, y0 + 4.5], [0.08, y0 + 4.53], [0.05, y0 + 4.6], [0.04, y0 + 4.85]]);
-  if (m.level < 1) { m.box(f, u - 0.15, u + 0.15, o - 0.15, o + 0.15, y0 + 4.85, y0 + 5.5, IRON); return; } m.mesh.bar(f.at(u - 0.28, o, y0 + 4.4), f.at(u + 0.28, o, y0 + 4.4), 0.016, IRON, 6);
-  const sq = (r, h) => [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => [u + a * r, o + b * r, h]), ring = (r0, h0, r1, h1, look) => { const A = sq(r0, h0), E = sq(r1, h1); A.forEach((p, i) => { const j = (i + 1) % 4; m.flat(f, [p, A[j], E[j], E[i]], [(p[0] + A[j][0]) / 2 - u, (p[1] + A[j][1]) / 2 - o, r0 > r1 ? 0.1 : 0], look); }); }, y = y0 + 4.85;
-  ring(0.06, y - 0.03, 0.12, y + 0.03, IRON); ring(0.115, y + 0.03, 0.19, y + 0.47, gloss(0xc6cbca)); ring(0.24, y + 0.47, 0.13, y + 0.66, IRON); ring(0.13, y + 0.66, 0.06, y + 0.74, IRON); m.flat(f, sq(0.24, y + 0.47), [0, 0, -1], IRON); if (m.level > 1) for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) m.mesh.bar(f.at(u + a * 0.12, o + b * 0.12, y + 0.02), f.at(u + a * 0.196, o + b * 0.196, y + 0.48), 0.012, IRON, 5); L([[0.05, y + 0.73], [0.045, y + 0.79], [0.02, y + 0.82], [0.045, y + 0.88], [0.001, y + 0.95]], IRON, 8);
 }
 
 // ---- the end pair, and Old Town Cottage
@@ -227,7 +186,6 @@ function postBox(m) {
   const p = LANE[6], q = LANE[7], g = new Frame(p[0], p[1], q[0] - p[0], q[1] - p[1]), RED = gloss(0xc4161c, 'red'), DEEP = gloss(0x8d1015, 'red'), a = 0.24, b = a + 0.31, y = 4.68, t = 5.52; if (m.level < 1) { m.flat(g, [[a, 0.05, y], [b, 0.05, y], [b, 0.05, t], [a, 0.05, t]], [0, 1, 0], RED); return; }
   box(m, g, a, b, -0.1, 0.045, y, t, RED, 0.01); if (m.level < 2) return; const k = (u0, u1, y0, y1, o0, o1, look = RED, c = 0.004) => box(m, g, u0, u1, o0, o1, y0, y1, look, c); k(a, b, t - 0.035, t, 0.04, 0.07); k(a, a + 0.022, y, t, 0.04, 0.06); k(b - 0.022, b, y, t, 0.04, 0.06); k(a, b, y, y + 0.03, 0.04, 0.06); k(a + 0.03, b - 0.03, y + 0.035, 5.27, 0.044, 0.055); k(a + 0.045, b - 0.045, 5.3, 5.335, 0.03, 0.047, gloss(0x160606, 'black'), 0.001); k(a + 0.035, b - 0.035, 5.335, 5.365, 0.044, 0.085); k(a + 0.125, b - 0.125, 5.395, 5.42, 0.044, 0.052); for (const [u, h] of [[a + 0.13, 5.45], [a + 0.15, 5.465], [b - 0.13, 5.45]]) m.mesh.bar(g.at(u, 0.048, 5.41), g.at(u, 0.048, h), 0.006, RED, 5); lettering(m, g, 'v r', { mid: (a + b) / 2, o: 0.049, y: 5.4, high: 0.045, wide: 0.2, look: DEEP }); k(a + 0.095, b - 0.115, 5.03, 5.24, 0.054, 0.06, WHITE, 0.001); k(a + 0.1, b - 0.12, 5.18, 5.225, 0.06, 0.062, gloss(0x2c2c30, 'black'), 0.0005); for (let i = 0; i < 6; i++) k(a + 0.105, b - 0.125 - 0.02 * chance(i), 5.05 + i * 0.019, 5.056 + i * 0.019, 0.06, 0.0612, gloss(0x8a8a8c), 0.0003); k(b - 0.07, b - 0.045, 4.95, 5.0, 0.054, 0.064, DEEP, 0.002); k(b - 0.03, b - 0.015, 4.85, 4.93, 0.05, 0.07, DEEP); k(b - 0.03, b - 0.015, 5.15, 5.23, 0.05, 0.07, DEEP);
 }
-const hedge = (m, pts, more) => { if (m.level < 1) { for (let i = 1; i < pts.length; i++) { const [a, b, y] = pts[i - 1], [c, d, z] = pts[i], g = new Frame(a, b, c - a, d - b), l = Math.hypot(c - a, d - b), w = more.wide / 2; m.box(g, 0, l, -w, w, Math.min(y, z) - 0.2, Math.max(y, z) + more.high, { ...of('render', 0x33451f) }, { back: true }); } return; } clippedHedge(m.mesh, pts, { coat: 1.7, leaf: 0.95, under: 0x35452a, ...more }, m.level > 2 ? 3 : m.level); };
 
 // ---- the corner house
 const CL = 8.9, CR = 9.81, CM = -2.5, CF = [0, 8.3], CB = [-5.1, 8.1];

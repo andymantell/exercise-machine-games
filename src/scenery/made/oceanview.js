@@ -7,10 +7,15 @@ import { chance } from '../kit.js';
 import { POINTING, lichen } from '../recipes.js';
 import { clippedHedge, plant } from '../garden.js';
 import { boulderWall } from '../drywall.js';
-import { lettering } from './lettering.js';
 import { BLACK, hexes, of, on, side } from './seagarden.js';
-import { SILL, dish, doors, flags, gabled, gloss, leaf, pane, parasolAt, sash, stack, teakSet, wing } from './oldgrimsby.js';
+import { SILL, doors, gloss, leaf, pane, sash } from './oldgrimsby.js';
 import own from './own.gen.js';
+import { bigFlags as flags } from '../kit/ground.js';
+import { gabledBlock as gabled, gabledCross as wing } from '../kit/walls.js';
+import { laidStack as stack } from '../kit/chimneys.js';
+import { lettering } from '../kit/lettering.js';
+import { poleParasol as parasolAt, teakSet } from '../kit/furniture.js';
+import { wallDish as dish } from '../kit/fittings.js';
 
 const AT = [-653.089, -5619.206, -0.7517, -0.6595], J = 10.05, END = 14.14, O = -3.54, SET = -0.73, BACK = -6.46, FOOT = 3.2, FLOOR = 3.95;
 const BLUE = gloss(0x83a6c0), CREAM = of('render', 0xcabb9c), PALE = of('render', 0xd6cab2), STACK = of('render', 0xdcd3c0), BUFF = of('concrete', 0xcfa68a), CAP = of('slate', 0x6b7174), LINE = of('render', 0x9c8f74);

@@ -1,8 +1,10 @@
 // What is fixed to a house: aerials, lamps, name slates, meters, pipes.
-import { block, chance } from '../kit.js';
+import { plant } from '../garden.js';
+import { block, chance, gutter } from '../kit.js';
 import { Frame, LOOK } from '../parts.js';
-import { gloss, of } from './basics.js';
+import { gloss, of, paint } from './basics.js';
 import { lettering } from './lettering.js';
+import { post } from './walls.js';
 
 // A television aerial on its pole, `high` over y; way: which way along u its boom points.
 export function aerial(m, f, u, o, y, high, way = 1) {
@@ -53,4 +55,142 @@ const HOSE = gloss(0x1f5b3a, 'grey');
 // A garden hose hung in a coil on a wall, its middle at u, y.
 export function hoseCoil(m, f, u, y, look = HOSE) {
   if (m.level < 2) return; const near = m.level > 2, n = near ? 22 : 9; for (let k = 0; k < (near ? 3 : 1); k++) for (let i = 0; i < n; i++) { const p = (j) => { const a = (j / n) * 6.2832; return f.at(u + Math.cos(a) * (0.2 + 0.03 * k), 0.06 + 0.035 * k, y + Math.sin(a) * (0.27 + 0.02 * k)); }; m.mesh.bar(p(i), p(i + 1), near ? 0.016 : 0.05, look, near ? 6 : 4); }
+}
+
+const WHITE = gloss(0xeeeeea);
+// A wire or thin pipe through points [u, o, y].
+export const wire = (m, f, points, look = WHITE, r = 0.007) => { if (m.level > 1) for (let i = 1; i < points.length; i++) m.mesh.bar(f.at(...points[i - 1]), f.at(...points[i]), r, look, 5); };
+
+const IRON = of('concrete', 0x33302d);
+// A television aerial of the old sort: a boom from one point [u, o, y] to another, `n` rods across it, each `wide` long.
+export const boomAerial = (m, f, a, b, n, wide, look = IRON) => { if (m.level < 2) return; const d = [b[0] - a[0], b[1] - a[1]], l = Math.hypot(...d), c = [-d[1] / l, d[0] / l]; wire(m, f, [a, b], look, 0.009); for (let i = 0; i < n; i++) { const t = (i + 0.3) / n, w = wide * (0.62 + 0.38 * (1 - t)) * 0.5, p = a.map((v, k) => v + (b[k] - v) * t); wire(m, f, [[p[0] + c[0] * w, p[1] + c[1] * w, p[2]], [p[0] - c[0] * w, p[1] - c[1] * w, p[2]]], look, 0.0045); } };
+
+const STEEL = gloss(0xb9bcbd, 'grey');
+// A television aerial lying flat along a wall, l long.
+export function wallAerial(m, f, u, o, y, l) { // a television aerial lying flat along a wall
+  const b = (p, q, r = 0.007) => m.mesh.bar(f.at(...p), f.at(...q), r, STEEL, 4); b([u - l / 2, o + 0.12, y], [u + l / 2, o + 0.12, y], 0.01); b([u, o, y], [u, o + 0.13, y], 0.012); for (let i = 0; i < 6; i++) { const v = u - l / 2 + (l * i) / 5; b([v, o + 0.12, y - 0.2 + 0.012 * i], [v, o + 0.12, y + 0.2 - 0.012 * i]); }
+}
+
+const IRON_SLACKWIRE = gloss(0x232628, 'black');
+// A wire between two places [x, y, z] that hangs `drop` at its middle.
+export const slackWire = (m, a, b, drop, r = 0.012) => { if (m.level > 1) { const n = m.level > 2 ? 14 : 7, at = (t) => [0, 1, 2].map((i) => a[i] + (b[i] - a[i]) * t - (i === 1 ? 4 * drop * t * (1 - t) : 0)); for (let i = 0; i < n; i++) m.mesh.bar(at(i / n), at((i + 1) / n), r, IRON_SLACKWIRE, 4); } };
+
+const box = (m, f, a, b, p, q, y, z, look, c = 0.008) => block(m, f, a, b, p, q, y, z, look, { back: true, c });
+// A telegraph pole with the cap its wires run to.
+export function cappedPole(m, f, u, o, y0, y1) {
+  const wood = of('concrete', 0x6a6256), P = (h) => f.at(u, o, h); m.mesh.bar(P(y0 - 0.2), P((y0 + y1) / 2), 0.135, wood, m.level > 2 ? 14 : 6); m.mesh.bar(P((y0 + y1) / 2), P(y1), 0.115, wood, m.level > 2 ? 14 : 6); if (m.level < 2) return;
+  m.mesh.bar(P(y1), P(y1 + 0.03), 0.13, IRON_SLACKWIRE, 12);
+  box(m, f, u - 0.11, u + 0.11, o + 0.1, o + 0.2, y1 - 0.45, y1 - 0.15, IRON_SLACKWIRE); box(m, f, u - 0.05, u + 0.05, o + 0.11, o + 0.14, y0 + 1.5, y0 + 1.72, gloss(0xe8e2c0));
+}
+
+const WHITE_LIFEBUOY = gloss(0xf1f2f0);
+// A cork lifebuoy hung on a wall, r its radius: white with four red bands, a line looped round it.
+export function lifebuoy(m, f, u, o, y, r) {
+  const n = m.level > 2 ? 40 : 16, k = m.level > 2 ? 10 : 5, t = r * 0.21, c = r - t, RED = gloss(0xc03a22, 'red'), P = (i, j) => { const a = ((i % n) / n) * 6.28318, b = ((j % k) / k) * 6.28318, q = c + t * Math.cos(b); return f.at(u + Math.cos(a) * q, o + t * 0.75 * Math.sin(b), y + Math.sin(a) * q); };
+  for (let i = 0; i < n; i++) { const a = ((i + 0.5) / n) * 360, red = (a > 58 && a < 122) || (a > 238 && a < 302); for (let j = 0; j < k; j++) m.mesh.poly([P(i, j), P(i + 1, j), P(i + 1, j + 1), P(i, j + 1)], red ? RED : WHITE_LIFEBUOY); }
+  if (m.level < 3) return; const line = gloss(0xe6dcc4); for (let s = 0; s < 4; s++) for (let i = 0; i < 6; i++) { const a = 0.785 + s * 1.5708 + (i / 6) * 1.5708, b = a + 0.2618, q = (i2) => r + 0.03 * Math.sin((i2 / 6) * 3.1416) + 0.005; m.mesh.bar(f.at(u + Math.cos(a) * q(i), o, y + Math.sin(a) * q(i)), f.at(u + Math.cos(b) * q(i + 1), o, y + Math.sin(b) * q(i + 1)), 0.008, line, 5); }
+}
+
+// A street lamp: a black iron post, its glass wider above, a hood and a ball.
+export function streetLamp(m, f, u, o, y0) {
+  const [x, , z] = f.at(u, o, 0), L = (rings, look = IRON_SLACKWIRE, sides = m.level > 2 ? 16 : 7) => m.mesh.lathe({ x, z, sides, rings, ...look }); L([[0.1, y0 - 0.1], [0.1, y0 + 0.9], [0.075, y0 + 0.96], [0.085, y0 + 1.0], [0.05, y0 + 1.06], [0.045, y0 + 4.5], [0.08, y0 + 4.53], [0.05, y0 + 4.6], [0.04, y0 + 4.85]]);
+  if (m.level < 1) { m.box(f, u - 0.15, u + 0.15, o - 0.15, o + 0.15, y0 + 4.85, y0 + 5.5, IRON_SLACKWIRE); return; } m.mesh.bar(f.at(u - 0.28, o, y0 + 4.4), f.at(u + 0.28, o, y0 + 4.4), 0.016, IRON_SLACKWIRE, 6);
+  const sq = (r, h) => [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => [u + a * r, o + b * r, h]), ring = (r0, h0, r1, h1, look) => { const A = sq(r0, h0), E = sq(r1, h1); A.forEach((p, i) => { const j = (i + 1) % 4; m.flat(f, [p, A[j], E[j], E[i]], [(p[0] + A[j][0]) / 2 - u, (p[1] + A[j][1]) / 2 - o, r0 > r1 ? 0.1 : 0], look); }); }, y = y0 + 4.85;
+  ring(0.06, y - 0.03, 0.12, y + 0.03, IRON_SLACKWIRE); ring(0.115, y + 0.03, 0.19, y + 0.47, gloss(0xc6cbca)); ring(0.24, y + 0.47, 0.13, y + 0.66, IRON_SLACKWIRE); ring(0.13, y + 0.66, 0.06, y + 0.74, IRON_SLACKWIRE); m.flat(f, sq(0.24, y + 0.47), [0, 0, -1], IRON_SLACKWIRE); if (m.level > 1) for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) m.mesh.bar(f.at(u + a * 0.12, o + b * 0.12, y + 0.02), f.at(u + a * 0.196, o + b * 0.196, y + 0.48), 0.012, IRON_SLACKWIRE, 5); L([[0.05, y + 0.73], [0.045, y + 0.79], [0.02, y + 0.82], [0.045, y + 0.88], [0.001, y + 0.95]], IRON_SLACKWIRE, 8);
+}
+
+const CABLE = of('render', 0xd9dad7);
+// A thin cable along a wall through places [u, y].
+export const wallCable = (m, f, pts, o = 0.035) => { if (m.level > 2) for (let i = 1; i < pts.length; i++) m.mesh.bar(f.at(pts[i - 1][0], o, pts[i - 1][1]), f.at(pts[i][0], o, pts[i][1]), 0.006, CABLE, 4); };
+
+// A gutter under an eave; from further off a plain strip, and nothing from afar.
+export const eaveGutter = (m, f, u0, u1, o, y, look) => { if (m.level > 2) gutter(m, f, u0, u1, o, y, look); else if (m.level > 0.5) m.box(f, u0, u1, o, o + 0.11, y - 0.06, y + 0.01, look, { under: true }); };
+
+const WHITE_PIPERUN = gloss(0xeceeec);
+// A pipe or pole through points [u, o, y].
+export const pipeRun = (m, f, points, look = WHITE_PIPERUN, r = 0.034) => { if (m.level > 0.5) for (let i = 1; i < points.length; i++) m.mesh.bar(f.at(...points[i - 1]), f.at(...points[i]), r, look, m.level > 2 ? 10 : 4); };
+
+const BLACK = gloss(0x1c1d1f, 'black');
+// A rain pipe from a gutter at `ou` out from the wall, bent back to the wall at o and down to y0.
+export const swanPipe = (m, f, u, o, y0, y1, ou) => { if (m.level < 2) return; const k = m.level > 2 ? 10 : 5, bar = (a, b, r = 0.036) => m.mesh.bar(f.at(...a), f.at(...b), r, BLACK, k); bar([u, ou, y1], [u, ou, y1 - 0.1]); bar([u, ou, y1 - 0.09], [u, o + 0.055, y1 - 0.28]); bar([u, o + 0.055, y1 - 0.27], [u, o + 0.055, y0]); if (m.level > 2) for (let y = y1 - 0.4; y > y0; y -= 1.4) bar([u, o + 0.055, y], [u, o + 0.055, y + 0.06], 0.046); };
+
+const warped = (m, way) => ({ level: m.level, mesh: m.mesh, flat(f, pts, out, look) {
+  const n = pts.length === 4 ? Math.ceil(Math.abs(pts[1][0] - pts[0][0]) / 1.2) : 1, on = (p, q, t) => p.map((v, i) => v + (q[i] - v) * t); // a long piece goes in lengths, or it would cut across the bend
+  for (let i = 0; i < n; i++) m.flat(f, (n > 1 ? [on(pts[0], pts[1], i / n), on(pts[0], pts[1], (i + 1) / n), on(pts[3], pts[2], (i + 1) / n), on(pts[3], pts[2], i / n)] : pts).map(way), out, look);
+} });
+// A gutter, and its board if one is given, along an eave that is not level: at(u) its height.
+export const bentGutter = (m, f, u0, u1, at, look, board, deep = 0.27) => { if (m.level < 1) return; const g = warped(m, ([u, o, y]) => [u, o, y + at(u)]); if (board) block(g, f, u0, u1, -0.02, 0.035, -0.03 - deep, -0.03, board, { c: 0.004 }); gutter(g, f, u0, u1, board ? 0.035 : 0.005, 0, look); };
+
+// A gutter on the front (way 1) or the back (-1).
+export function gutterEither(m, f, u0, u1, o, y, look, way = 1) { if (m.level > 2) { if (way > 0) gutter(m, f, u0, u1, o, y, look); else gutter(m, f.back(0, 0), -u1, -u0, -o, y, look); } else if (m.level > 1) m.box(f, u0, u1, way > 0 ? o : o - 0.11, way > 0 ? o + 0.11 : o, y - 0.07, y + 0.01, look, { under: true, back: true }); }
+
+// A dish for the television with its middle at c [x, y, z], looking along n.
+export function dishAt(m, c, n, look = gloss(0x4a4e52, 'grey')) { const l = Math.hypot(...n), d = n.map((v) => v / l), a = [d[2], 0, -d[0]], k = Math.hypot(...a), e = a.map((v) => v / k), g = [d[1] * e[2] - d[2] * e[1], d[2] * e[0] - d[0] * e[2], d[0] * e[1] - d[1] * e[0]], P = (r, t, h) => [0, 1, 2].map((i) => c[i] + (e[i] * Math.cos(t) + g[i] * Math.sin(t)) * r + d[i] * h); for (let j = 0; j < 3; j++) for (let i = 0; i < 16; i++) { const t0 = (i / 16) * Math.PI * 2, t1 = ((i + 1) / 16) * Math.PI * 2, r0 = j * 0.1, r1 = r0 + 0.1, h = (r) => r * r * 0.9, q = [P(r0, t0, h(r0)), P(r1, t0, h(r1)), P(r1, t1, h(r1)), ...(j ? [P(r0, t1, h(r0))] : [])]; m.mesh.poly(q, look); m.mesh.poly([...q].reverse(), look); } m.mesh.bar(P(0.28, 0, 0.07), P(0, 0, 0.3), 0.008, look, 4); }
+
+const BLACK_WALLDISH = gloss(0x24262a, 'black');
+// A dish for the television on a wall: u, o where its bracket stands, y its middle, r its half width, turned `way` along the wall.
+export function wallDish(m, f, u, o, y, look, r = 0.34, way = 0.4) {
+  const [x, , z] = f.at(u, o + 0.3, 0), d = [f.n[0] + f.t[0] * way, 0.25, f.n[1] + f.t[1] * way], l = Math.hypot(...d), n = d.map((v) => v / l), h = Math.hypot(n[0], n[2]), s = [-n[2] / h, 0, n[0] / h], t = [s[1] * n[2] - s[2] * n[1], s[2] * n[0] - s[0] * n[2], s[0] * n[1] - s[1] * n[0]], N = m.level > 2 ? 20 : 8, ring = (q, k) => Array.from({ length: N }, (_, i) => { const c = Math.cos((i / N) * 6.2832) * q, e = Math.sin((i / N) * 6.2832) * q; return [x + s[0] * c + t[0] * e + n[0] * k, y + t[1] * e + n[1] * k, z + s[2] * c + t[2] * e + n[2] * k]; });
+  const A = ring(r, 0.07), B = ring(r * 0.55, 0.01), C = [x, y, z]; for (let i = 0; i < N; i++) { const j = (i + 1) % N; for (const q of [[A[i], A[j], B[j], B[i]], [B[i], B[j], A[j], A[i]], [B[i], B[j], C], [C, B[j], B[i]]]) m.mesh.poly(q, look); } m.mesh.bar(f.at(u, o, y - 0.05), C, 0.025, BLACK_WALLDISH, 5); const tip = C.map((v, k) => v + n[k] * r * 1.1 - t[k] * 0.1); m.mesh.bar(C.map((v, k) => v - t[k] * r), tip, 0.01, BLACK_WALLDISH, 4); m.mesh.bar(tip, tip.map((v, k) => v - n[k] * 0.09), 0.03, look, 6);
+}
+
+// A gas lantern of the old pattern: four panes wider at the top, a black hood with a ball on it, on a bar out from the wall at u with a stay under it.
+export function bracketLantern(m, f, u, o, y) {
+  const bar = (a, b, r, n = 6) => m.mesh.bar(f.at(...a), f.at(...b), r, BLACK, n), sq = (r, h) => [[u - r, o - r, h], [u + r, o - r, h], [u + r, o + r, h], [u - r, o + r, h]], ring = (r0, h0, r1, h1, look) => { const A = sq(r0, h0), B = sq(r1, h1); A.forEach((p, i) => { const j = (i + 1) % 4; m.flat(f, [p, A[j], B[j], B[i]], [(p[0] + A[j][0]) / 2 - u, (p[1] + A[j][1]) / 2 - o, r0 > r1 ? 0.25 : -0.1], look); }); };
+  bar([u, 0, y], [u, o, y], 0.02); bar([u, 0, y - 0.3], [u, o * 0.55, y - 0.01], 0.013); block(m, f, u - 0.04, u + 0.04, 0, 0.03, y - 0.38, y + 0.117, BLACK); bar([u, o, y - 0.04], [u, o, y + 0.094], 0.028, 8);
+  const glass = gloss(0xb9c0c2); ring(0.05, y + 0.094, 0.11, y + 0.152, BLACK); ring(0.11, y + 0.152, 0.175, y + 0.643, glass); ring(0.21, y + 0.643, 0.12, y + 0.819, BLACK); ring(0.12, y + 0.819, 0.05, y + 0.983, BLACK); m.flat(f, sq(0.21, y + 0.643), [0, 0, -1], BLACK);
+  for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) bar([u + a * 0.11, o + b * 0.11, y + 0.152], [u + a * 0.178, o + b * 0.178, y + 0.655], 0.011, 5); const [x, , z] = f.at(u, o, 0); m.mesh.lathe({ x, z, sides: 10, rings: [[0.05, y + 0.983], [0.055, y + 1.018], [0.02, y + 1.053], [0.032, y + 1.1], [0.001, y + 1.17]], ...BLACK });
+}
+
+const BLACK_HANGINGSIGN = paint(0x17181a);
+const IRON_HANGINGSIGN = paint(0x25272a);
+// A sign hung out from the wall on an iron bracket, its two faces along the street.
+export function hangingSign(m, f, u, o0, o1, y0, y1, bands) {
+  m.box(f, u - 0.04, u + 0.04, o0, o1, y0, y1, BLACK_HANGINGSIGN, { under: true, back: true });
+  if (m.level > 1) { let y = y0 + 0.07; const high = y1 - y0 - 0.14; for (const [share, look] of bands) { m.box(f, u - 0.05, u + 0.05, o0 + 0.07, o1 - 0.07, y, y + high * share, look); y += high * share; } }
+  m.mesh.bar(f.at(u, 0, y1 + 0.08), f.at(u, o1, y1 + 0.08), 0.02, IRON_HANGINGSIGN, 5); m.mesh.bar(f.at(u, 0, y1 + 0.5), f.at(u, o1 * 0.75, y1 + 0.08), 0.015, IRON_HANGINGSIGN, 4);
+}
+
+const flowers = (m, f, u, o, y, size, kind = 'mesem') => { const [x, , z] = f.at(u, o, 0); plant(m.mesh, [[kind, x, z, y, size, 0]], m.level); };
+// A basket of flowers hanging from an iron arm.
+export function hangingBasket(m, f, u, y) { // hanging from an iron arm
+  if (m.level < 2) return;
+  m.mesh.bar(f.at(u, 0, y + 0.55), f.at(u, 0.6, y + 0.55), 0.018, IRON_HANGINGSIGN, 4); m.mesh.bar(f.at(u, 0, y + 0.1), f.at(u, 0.5, y + 0.53), 0.014, IRON_HANGINGSIGN, 4); m.mesh.bar(f.at(u, 0.55, y + 0.05), f.at(u, 0.55, y + 0.55), 0.008, IRON_HANGINGSIGN, 3);
+  flowers(m, f, u, 0.5, y - 0.12, 0.75); flowers(m, f, u + 0.08, 0.56, y - 0.3, 0.55, 'bush');
+}
+
+const POT = paint(0xa55a3a);
+// A trough of flowers on a sill.
+export const windowTrough = (m, f, u0, u1, y, kind) => { m.box(f, u0, u1, 0.02, 0.24, y, y + 0.17, POT, { under: true }); if (m.level > 1) for (let u = u0 + 0.15; u < u1; u += 0.3) flowers(m, f, u, 0.13, y + 0.12, 0.34, kind); };
+
+const LIME = of('render', 0xdcd9d0);
+// Small pennants on a string under an eave, faded by the sun.
+export function bunting(m, f, u0, u1, o, y, seed) { if (m.level < 2) return; const looks = [0xd8cfc4, 0xc99a96, 0x8fa3b5, 0xd9d3b4, 0x9db09a, 0xe2ddd6, 0xa57f8d].map((h) => of('render', h)), n = Math.round((u1 - u0) / 0.24), sag = (t) => -0.05 * Math.sin(((t * 4) % 1) * 3.1416); for (let i = 0; i < n; i++) { const t = (i + 0.5) / n, u = u0 + (u1 - u0) * t, h = y + sag(t), w = (chance(i + seed) - 0.5) * 0.1, look = looks[Math.floor(chance(i * 3.3 + seed) * 7)]; for (const q of [1, -1]) m.flat(f, [[u - 0.075, o, h], [u + 0.075, o, h], [u + w, o + 0.03, h - 0.27]], [0, q, 0], look); if (m.level > 2) m.mesh.bar(f.at(u - (u1 - u0) / n / 2, o, y + sag(i / n)), f.at(u + (u1 - u0) / n / 2, o, y + sag((i + 1) / n - 1e-6)), 0.004, LIME, 3); } }
+
+const IRON_LAMPPOST = gloss(0x1a1b1d, 'black');
+// A black iron street lamp (P304): a fluted foot, a slim shaft, a four-sided lantern.
+export function lampPost(m, f, u, o, y) {
+  const near = m.level > 2, fine = m.level > 1, [x, , z] = f.at(u, o, 0), T = y + 4.35, lathe = (rings, look = IRON_LAMPPOST, sides = near ? 12 : 6) => m.mesh.lathe({ x, z, sides, rings: rings.map(([r, h]) => [r, y + h]), ...look }); if (!fine) { m.mesh.bar([x, y, z], [x, T + 0.6, z], 0.06, IRON_LAMPPOST, 4); return; }
+  lathe([[0.17, -0.2], [0.17, 0.12], [0.12, 0.2], [0.1, 0.75], [0.13, 0.82], [0.13, 0.88], [0.06, 1.0], [0.05, 3.1], [0.07, 3.14], [0.07, 3.2], [0.04, 3.28], [0.035, 4.2], [0.07, 4.3], [0.03, 4.36]]); m.mesh.bar(f.at(u - 0.25, o, y + 3.5), f.at(u + 0.25, o, y + 3.5), 0.014, IRON_LAMPPOST, 5);
+  const q = (a, h, b, k, look, s = 1) => { for (const [p, r] of [[[-1, 1], [1, 1]], [[1, 1], [1, -1]], [[1, -1], [-1, -1]], [[-1, -1], [-1, 1]]]) m.flat(f, [[u + p[0] * a, o + p[1] * a, h], [u + r[0] * a, o + r[1] * a, h], [u + r[0] * b, o + r[1] * b, k], [u + p[0] * b, o + p[1] * b, k]], [p[0] + r[0], p[1] + r[1], s], look); };
+  q(0.11, T, 0.19, T + 0.5, gloss(0xc9c9bd), -0.2); q(0.24, T + 0.5, 0.06, T + 0.72, IRON_LAMPPOST); q(0.06, T + 0.72, 0.05, T + 0.8, IRON_LAMPPOST); m.box(f, u - 0.24, u + 0.24, o - 0.24, o + 0.24, T + 0.47, T + 0.5, IRON_LAMPPOST, { under: true, back: true }); if (near) for (const a of [-1, 1]) for (const b of [-1, 1]) m.mesh.bar(f.at(u + a * 0.11, o + b * 0.11, T), f.at(u + a * 0.19, o + b * 0.19, T + 0.5), 0.011, IRON_LAMPPOST, 4);
+}
+
+// A ring as thick as a lifebuoy, standing against a wall: its middle at u, y, o; `lean`: how far its head goes back for each metre up; look: its colour by where round it.
+export function hoop(m, f, u, y, o, R, r, look, lean = 0) {
+  const n = m.level > 2 ? 28 : 12, k = m.level > 2 ? 9 : 5, P = (i, j) => { const a = (i / n) * 6.2832, b = (j / k) * 6.2832, q = R + r * Math.cos(b), h = q * Math.sin(a); return f.at(u + q * Math.cos(a), o + r * 0.85 * Math.sin(b) - (h + R) * lean, y + h); };
+  for (let i = 0; i < n; i++) for (let j = 0; j < k; j++) m.mesh.poly([P(i, j), P(i, j + 1), P(i + 1, j + 1), P(i + 1, j)].reverse(), look((i + 0.5) / n, i * 7 + j));
+}
+
+// A flat round lamp on a wall, pale.
+export const discLamp = (m, f, u, y, o = 0) => { const [x, , z] = f.at(u, o + 0.05, 0); m.mesh.lathe({ x, z, sides: m.level > 2 ? 12 : 6, rings: [[0.02, y - 0.13], [0.08, y - 0.11], [0.09, y], [0.08, y + 0.11], [0.02, y + 0.13]], ...of('render', 0x8c8880) }); };
+
+// A bollard light: a squat post with a hooded lamp in its face.
+export function bollardLight(m, f, u, o, y) { post(m, f, u - 0.13, u + 0.13, o - 0.13, o + 0.13, y - 0.3, y + 0.75, 0x86817a); roundLamp(m, f, u, y + 0.58, o + 0.1); }
+
+// A stone cross, its arms flaring: on a foot, its face in g, at u.
+export function stoneCross(m, g, u, o, y, { foot, neck, arms, top, wide, thick = 0.13 }, look) {
+  const h = thick / 2, near = m.level > 1, face = (pts) => { for (const s of [1, -1]) m.flat(g, pts.map(([a, b]) => [u + a, o + s * h, y + b]), [0, s, 0], look); for (let i = 0; i < pts.length; i++) { const [a, b] = pts[i], [c, d] = pts[(i + 1) % pts.length]; m.flat(g, [[u + a, o - h, y + b], [u + c, o - h, y + d], [u + c, o + h, y + d], [u + a, o + h, y + b]], [d - b, 0, a - c], look); } };
+  const q = 0.045, e = 0.075; face([[-foot / 2, 0], [foot / 2, 0], [q, neck], [-q, neck]]); face([[-q * 1.25, neck], [q * 1.25, neck], [q, arms], [e, top], [-e, top], [-q, arms]]);
+  for (const s of [-1, 1]) face([[s * q * 0.5, arms - q], [s * wide / 2, arms - e], [s * wide / 2, arms + e], [s * q * 0.5, arms + q]].slice(0, near ? 4 : 4));
 }

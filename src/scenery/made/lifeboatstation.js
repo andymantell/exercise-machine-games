@@ -11,6 +11,7 @@ import { LAYER } from '../textures.js';
 import { plant } from '../garden.js';
 import own from './own.gen.js';
 import { gloss, of } from '../kit/basics.js';
+import { rustyWheel as wheel } from '../kit/furniture.js';
 
 const W = 6.472, L = 13.938, FOOT = 5.782, D0 = 1.008, D1 = 5.377, HEAD = 9.188, SIDE = 10.538, CROWN = 10.847, LOW = 4.2;
 const RED = gloss(0x6f2322), IRON = gloss(0x611f1e), PIPE = of('concrete', 0x4d463d), DARK = of('render', 0x16140f), CAST = of('concrete', 0x8b877e), BAND = of('concrete', 0x827e71), ORANGE = of('concrete', 0xb07a24), FELT = of('concrete', 0x5b5a54), RUST = of('concrete', 0x5f3b26);
@@ -115,9 +116,5 @@ function netted(m, near) {
   const HULL = gloss(0x34424a); m.box(g, 0.5, long - 1.2, -0.75, 0.75, y0 + 0.75, y0 + 1.3, HULL, { under: true, back: true }); m.box(g, 0.2, long - 0.6, -0.08, 0.08, y0 + 0.5, y0 + 0.78, of('boards', 0x5a5145), { under: true, back: true });
   for (const u of [1.6, 4.6]) { m.box(g, u - 0.07, u + 0.07, -1.0, 1.0, y0 + 0.36, y0 + 0.5, RUST, { under: true, back: true }); for (const o of [-0.95, 0.95]) { m.box(g, u - 0.06, u + 0.06, o - 0.05, o + 0.05, y0 + 0.45, y0 + 1.5, of('boards', 0x6b6252), { back: true }); wheel(m, g, u + 0.45, o, y0 + 0.02, 0.48, 0.3, near); } }
   for (const u of [0.9, 2.4, 3.9, 5.3]) { const i = Math.round((u / long) * U); let q = null; for (let j = 0; j <= V; j++) { const p = P(i, j), e = [p[0], p[1] * 1.012 + 0.012 * Math.sign(p[1]), p[2] + 0.012]; if (q) mesh.bar(g.at(...q), g.at(...e), 0.011, of('concrete', 0xb9b09a), 4); q = e; } }
-}
-function wheel(m, g, u, o, y, r, w, near) { // standing on its tread, its axle across g
-  const n = near ? 22 : 10, T = of('render', 0x211f1c), at = (i, R, d) => { const t = (i / n) * 6.2832; return [u + R * Math.cos(t), o + d, y + r + R * Math.sin(t)]; };
-  for (let i = 0; i < n; i++) { const t = ((i + 0.5) / n) * 6.2832, k = i % 2 ? 0.985 : 1; m.flat(g, [at(i, r * k, -w / 2), at(i + 1, r * k, -w / 2), at(i + 1, r * k, w / 2), at(i, r * k, w / 2)], [Math.cos(t), 0, Math.sin(t)], T); for (const s of [-1, 1]) { m.flat(g, [at(i, r, (s * w) / 2), at(i + 1, r, (s * w) / 2), at(i + 1, r * 0.55, s * w * 0.46), at(i, r * 0.55, s * w * 0.46)], [0, s, 0], T); m.flat(g, [at(i, r * 0.55, s * w * 0.4), at(i + 1, r * 0.55, s * w * 0.4), [u, o + s * w * 0.3, y + r]], [0, s, 0], RUST); } }
 }
 export const LIFEBOAT_STATION = { 234155724: lifeboatStation };

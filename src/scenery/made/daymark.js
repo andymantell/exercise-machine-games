@@ -4,13 +4,14 @@
 // pixels, 7 in P1057, which was taken through a wide lens.
 // Judged: the coursing on the sides no photograph shows close to, and that it is of large squared granite all the way round; the typeface of the carved letters; how thick the ruins' walls are, and
 // their west wall between its two ends.
-import { block, boulder, chance, ashlar } from '../kit.js';
+import { block, boulder, chance } from '../kit.js';
 import { Frame, lin } from '../parts.js';
 import { LAYER } from '../textures.js';
 import { plant } from '../garden.js';
 import own from './own.gen.js';
 import { lettering } from '../kit/lettering.js';
 import { of } from '../kit/basics.js';
+import { brokenWall as broken, greatStone as great } from '../kit/walls.js';
 
 const X = 4188.42, Z = -6098.7, WHITE = of('render', 0xe9ecec), RED = of('render', 0x7a1c1d), LEDGE = of('render', 0xc9ccc9), IRON = of('render', 0x33353a);
 // The tower: radius and height where its bands meet, from the foot; a straight taper between each.
@@ -84,22 +85,6 @@ export const pillar = (mesh, level, _, Maker) => {
   for (const [i, [u, o, l, w]] of [[-0.75, 0.05, 0.8, 0.9], [0.62, 0.2, 0.7, 0.85], [0, 0.75, 0.9, 0.62], [0.05, -0.72, 0.85, 0.6], [0.85, -0.62, 0.7, 0.5], [-0.75, -0.7, 0.6, 0.55]].entries()) boulder(m, f, u, o, y - 0.05, [l, w, 0.16], 0.2 * Math.sin(i * 3), i + 3, { tones: GREY, sides: [12, 6], square: 0.8 });
 };
 
-// ---- The ruins. Walls of thin flat stones laid dry-looking, their tops broken off in steps.
-const COURSES = { tones: [0x827f77, 0x747169, 0x94918a, 0x64625b, 0x888174, 0x7a7569, 0xa09d94, 0x6d6a60].map(lin), look: of('dry', 0x85817a), mortar: of('concrete', 0x37342d), high: [0.055, 0.17], long: [0.13, 0.62], joint: 0.008, rag: 0.034, split: 0.2, vary: 0.5, swell: 0.045, rough: 0.04 };
-// A stretch of one: from u0 to u1, o0 to o1 across, standing on `foot`, as high as `line` says, [u, y] from left to right. holes and skip are for its front, at o1.
-function broken(m, f, [u0, u1], [o0, o1], foot, line, { holes = [], skip = [], seed = 1 } = {}) {
-  const at = (u) => { for (let i = 1; i < line.length; i++) if (u <= line[i][0] + 1e-6) { const [a, p] = line[i - 1], [b, q] = line[i]; return p + ((q - p) * (u - a)) / (b - a || 1); } return line.at(-1)[1]; };
-  const step = m.level > 1 ? 0.34 : 0.7, n = Math.max(1, Math.round((u1 - u0) / step)), cut = Array.from({ length: n + 1 }, (_, i) => u0 + ((u1 - u0) * (i + (i && i < n ? 0.5 * (chance(i * 3.1 + seed) - 0.5) : 0))) / n), tops = cut.slice(1).map((b, i) => at((cut[i] + b) / 2) + (m.level > 1 ? 0.07 * (chance(i * 5.7 + seed) - 0.5) - 0.04 : 0)), stair = tops.flatMap((h, i) => [[cut[i] + (i ? 0.0005 : 0), h], [cut[i + 1], h]]), mirror = stair.map(([u, h]) => [-u, h]).reverse(), sides = { ...COURSES, seed };
-  ashlar(m, f, { u0, u1, o: o1, y0: foot, top: stair, holes }, { ...sides, skip }); ashlar(m, f.back(0, 0), { u0: -u1, u1: -u0, o: -o0, y0: foot, top: mirror }, { ...sides, seed: seed + 20 });
-  const ends = [[f.across(u1, 0, 1), -o1, -o0, tops.at(-1), 5], [f.across(u0, 0, -1), o0, o1, tops[0], 7]]; for (const [g, a, b, h, k] of ends) ashlar(m, g, { u0: a, u1: b, y0: foot, top: [[a, h], [b, h]] }, { ...sides, seed: seed + k, long: [0.2, 0.5] });
-  tops.forEach((h, i) => { // the broken top: a riser where it steps, and loose flat stones lying on it
-    const a = cut[i], b = cut[i + 1]; m.flat(f, [[a, o0, h], [b, o0, h], [b, o1, h], [a, o1, h]], [0, 0, 1], m.level > 1 ? COURSES.mortar : COURSES.look);
-    if (i) { const p = tops[i - 1]; if (Math.abs(p - h) > 0.01) { if (m.level > 1 && Math.abs(p - h) > 0.12) { const g = p > h ? f.across(a, 0, 1) : f.across(a, 0, -1), [q0, q1] = p > h ? [-o1, -o0] : [o0, o1]; ashlar(m, g, { u0: q0, u1: q1, y0: Math.min(p, h), top: [[q0, Math.max(p, h)], [q1, Math.max(p, h)]] }, { ...sides, long: [0.2, 0.5], seed: seed + i + 40 }); } else m.flat(f, [[a, o0, p], [a, o1, p], [a, o1, h], [a, o0, h]], [Math.sign(p - h), 0, 0], m.level > 1 ? COURSES.mortar : COURSES.look); } }
-    if (m.level < 2) return; const deep = o1 - o0, k = chance(i * 2.9 + seed); for (const [o, w] of k < 0.35 ? [[(o0 + o1) / 2, deep * 1.04]] : [[o0 + deep * 0.26, deep * 0.52], [o1 - deep * 0.25, deep * 0.5]]) boulder(m, f, (a + b) / 2 + 0.05 * (k - 0.5), o, h + 0.035, [(b - a) * 1.08, w, 0.1 + 0.05 * chance(i + o * 9)], 0.16 * (k - 0.5), i * 7 + seed + Math.round(o * 10), { tones: COURSES.tones, lichen: LICHEN, sides: [12, 6], square: 0.8 });
-  });
-}
-// A large squared stone of a wall by its face, going `deep` into it.
-function great(m, f, u0, u1, y0, y1, o, deep, seed, tones = GREY, lichen = LICHEN) { boulder(m, f, (u0 + u1) / 2, o - deep / 2, (y0 + y1) / 2, [u1 - u0, deep, y1 - y0], 0, seed, { tones, lichen, sides: [26, 14], square: 0.96, rough: 0.12 }); }
 
 const N = new Frame(4211.95, -6078.95, 0.887, -0.461), S = new Frame(4215.0, -6072.8, 0.886, -0.463), H = new Frame(4215.9, -6075.8, 0.845, -0.535), E = new Frame(4219.4, -6091.7, 0.905, 0.425), THICK = 0.56;
 export const ruin = (mesh, level, _, Maker) => {

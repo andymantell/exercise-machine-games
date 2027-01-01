@@ -5,12 +5,11 @@
 // half of the fronts where walls and plants hide them, Endeavour's south side but for the little roof there, all rooms.
 import { plant } from '../garden.js';
 import { Frame } from '../parts.js';
-import { F } from './flyingboat.js';
 import { frameOf } from './slipcottages.js';
 import { yardBehind } from './slipground.js';
 import { built as by, gloss, of } from '../kit/basics.js';
 import { gabledWing as wing, tonedBoards as boarded } from '../kit/walls.js';
-import { lichenSlate as slates } from '../kit/roofs.js';
+import { lichenSlate as slates, leanRoof as lean, roofVents as vents } from '../kit/roofs.js';
 import { thinRails as rails } from '../kit/metal.js';
 // Moved to the kit on 2027-01-01; still to be had here for work begun before that. Take them from the kit.
 export { gabledWing as wing } from '../kit/walls.js';
@@ -23,14 +22,7 @@ const casement = (u0, u1, y0, y1, more) => ({ u0, u1, y0, y1, style: { split: [0
 const french = (u0, u1, y0, y1, leaves = 2, more) => ({ u0, u1, y0, y1, style: 'door', leaf: 'glazed', leaves, paint: BLUE, frame: BLUE, sill: false, deep: 0.1, step: false, ...more });
 export const turn = (h, more) => ({ ...h, u0: -h.u1, u1: -h.u0, ...more }); // a hole read from left to right in front, on a face seen from behind
 
-// A roof of one slope between s0 and s1 falling from [d0, y0] to [d1, y1] as one goes back, with its boards under and round it.
-function lean(m, f, s0, s1, [d0, y0], [d1, y1], cover, board = BLUE) {
-  const fall = (y0 - y1) / (d1 - d0), q = (s, t, h) => [s, -(d0 + (d1 - d0) * t), y0 + (y1 - y0) * t + h], S = { ...cover, stain: undefined, color: cover.stain ? cover.stain(f.at(s0, -d0, 0)) : cover.color };
-  m.flat(f, [q(s0, 0, 0.05), q(s1, 0, 0.05), q(s1, 1, 0.05), q(s0, 1, 0.05)], [0, -fall, 1], S); m.flat(f, [q(s0, 0, -0.05), q(s1, 0, -0.05), q(s1, 1, -0.05), q(s0, 1, -0.05)], [0, fall, -1], board);
-  m.flat(f, [q(s0, 1, -0.06), q(s1, 1, -0.06), q(s1, 1, 0.05), q(s0, 1, 0.05)], [0, -1, 0], board); for (const [s, w] of [[s0, -1], [s1, 1]]) m.flat(f, [q(s, 0, -0.06), q(s, 1, -0.06), q(s, 1, 0.05), q(s, 0, 0.05)], [w, 0, 0], board);
-}
 const post = (m, f, s, d, y0, y1, look = BLUE) => m.box(f, s - 0.055, s + 0.055, -d - 0.055, -d + 0.055, y0, y1, look, { back: true });
-function vents(m, f, list, { mid, R, k }) { for (const [s, d] of list) { const y = R - k * Math.abs(d - mid), g = Math.sign(d - mid) * k; for (const [h, r, look] of [[0.08, 0.13, DARK], [0.1, 0.1, DARK]]) m.flat(f, [[s - r, -(d - r), y + g * r + h], [s + r, -(d - r), y + g * r + h], [s + r, -(d + r), y - g * r + h], [s - r, -(d + r), y - g * r + h]], [0, -g, 1], look); } }
 
 // The two terraces. s runs along the front from its north corner, d back from it. Each is drawn as two houses, the join at `mid`.
 const YELLOW = of('render', 0xd9b679), SHADED = of('render', 0xcdab7c), CREAM = of('render', 0xdccaa4), BUTTER = of('render', 0xdcb980), PINK = of('render', 0xcdb8a2), LICHEN = of('render', 0xa8965a);

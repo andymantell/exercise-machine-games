@@ -2,14 +2,16 @@
 // Read from P1446 (the front over the lawn, solved with the laser survey), P1447 (the glasshouse), P54, P337 and P367 (roofs, the south-east gable and the back from the air).
 // House and sheds stand in F: u along the front from its west corner, o out from the front wall. S is the row of sheds, seen from the yard; G the glasshouse, seen from its door. Heights are metres over mean sea.
 // The porch in the yard looks out from the corner where the survey has a low roof; its place there, the front door and the feet of the ground floor windows (the shrubs hide them), the lean-to at the north-west, the backs' small windows, the sheds' far sides, the fence, all rooms: judged.
-import { block, chance, corrugated, glazing, pipe, shiplap, tub } from '../kit.js';
+import { chance, corrugated, glazing, pipe, shiplap, tub } from '../kit.js';
 import { Frame, lin } from '../parts.js';
 import { LAYER } from '../textures.js';
 import { plant } from '../garden.js';
 import { boulderWall } from '../drywall.js';
 import own from './own.gen.js';
 import { granite, oldBoards } from '../recipes.js';
-import { built as make, gloss, of, sheet as plain } from '../kit/basics.js';
+import { edged, built as make, gloss, of, sheet as plain } from '../kit/basics.js';
+import { silverTree } from '../kit/planting.js';
+import { squareSlabs as paving } from '../kit/ground.js';
 
 const F = new Frame(2907.311, -5512.86, 0.7191, 0.6949), S = new Frame(2932.9, -5523.3, -16.5, 17.7), G = new Frame(2926.4, -5521.8, 2.2, -4);
 const BLUE = gloss(0x3f86bd), WHITE = gloss(0xf0efe9), LEAD = of('render', 0xa3a6a6), BLACK = gloss(0x222325, 'black'), LIME = of('render', 0xe6e6e0), CAST = of('concrete', 0x6d6358), SILL = of('concrete', 0x85796c), SLATE = { layer: LAYER.slate, color: lin(0x4d4b57) }, OLDSLATE = { layer: LAYER.slate, color: lin(0x5f6064) }, RIDGE = of('concrete', 0x4f4c50);
@@ -24,7 +26,7 @@ function side(m, f, u, way, line, make, holes = [], foot = FOOT) {
   make(g, { u0: top[0][0], u1: top.at(-1)[0], y0: foot, top, holes: holes.map((h) => ({ ...h, u0: Math.min(s * h.u0, s * h.u1), u1: Math.max(s * h.u0, s * h.u1) })) });
 }
 const stone = (m, seed) => (g, w) => granite(m, g, w, 'coursed', { ...RUBBLE, seed });
-const box = (m, f, ...q) => (m.level > 2 ? block(m, f, ...q, { c: 0.008, back: true }) : m.box(f, ...q, { under: true, back: true }));
+const box = edged(0.008);
 
 function house(m) {
   const f = F, fine = m.level > 1, near = m.level > 2, T = front(0) - 0.03, ups = [[1.68, 2.72], [4.2, 5.1], [6.7, 7.72]].map(([a, b]) => sash(a, b, 35.25, 36.95)), lows = [[1.6, 2.65], [6.65, 7.72]].map(([a, b]) => sash(a, b, 32.75, 34.45));
@@ -91,12 +93,6 @@ function wing(m) {
   if (fine) { const N = f.back(0, 0); oldBoards(m, N, { u0: -7.5, u1: -5.7, o: 14.9, y0: 31.75, y1: 33.75, wide: 0.07, gap: 0.02, loose: 0.3, nails: false, seed: 61 }); for (const h of [32.1, 33.3]) box(m, N, -7.5, -5.7, 14.82, 14.88, h, h + 0.08, of('boards', 0x9b9384)); box(m, N, -7.62, -7.52, 14.82, 14.94, 31.5, 33.95, BLUE); }
 }
 
-// Ochre slabs of about 0.6 m, wet and dry shades of one stone. ring: four corners [u, o], y its face.
-const SLABS = [0x86693d, 0x8c7043, 0x7f6339, 0x8f754a, 0x836740].map((h) => of('concrete', h)), BED = of('concrete', 0x5f5138);
-function paving(m, f, u0, u1, o0, o1, y, seed) {
-  if (m.level < 1) return; box(m, f, u0, u1, o0, o1, y - 0.4, y - 0.012, m.level > 2 ? BED : SLABS[0]); if (m.level < 3) return;
-  const a = Math.round((u1 - u0) / 0.6), b = Math.round((o1 - o0) / 0.6), w = (u1 - u0) / a, d = (o1 - o0) / b; for (let i = 0; i < a; i++) for (let j = 0; j < b; j++) { const h = y + 0.005 * chance(seed + i * 3.1 + j * 5.7), u = u0 + i * w + 0.006, o = o0 + j * d + 0.006; m.flat(f, [[u, o, h], [u + w - 0.012, o, h], [u + w - 0.012, o + d - 0.012, h], [u, o + d - 0.012, h]], [0, 0, 1], SLABS[Math.floor(chance(seed + i * 7.3 + j * 2.9) * 5)]); }
-}
 
 // The glasshouse (P1447): a low stone wall, three lights each side of a grey door, weatherboards in the point, a lead ridge. Close to the glass is not drawn, being clear: the bars and what grows inside show.
 const FRAME = gloss(0xb2afa5), DOOR = gloss(0xbdbcb4), YG = 31.85, W4 = 4.56, D = 8.3, EG = 33.1, RG = 34.75, LOW = 32.65;
@@ -121,13 +117,6 @@ function glasshouse(m) {
 }
 const set = (m, f, rows) => plant(m.mesh, rows.map(([kind, u, o, y, size, turn = 0]) => { const [x, , z] = f.at(u, o, 0); return [kind, x, z, y, size, turn + Math.atan2(f.n[1], f.n[0]), 0]; }), m.level, true);
 
-// A silver tree (Leucadendron argenteum, P1447): a grey ringed trunk that forks low, and at every twig's end an upright brush of narrow silver leaves.
-function silverTree(m, f, u, o, y, high) {
-  const near = m.level > 2, bark = of('rubble', 0x7a6d60), looks = [0x64785f, 0x788b76, 0x526650, 0x90a08c, 0x43563f].map((h) => of('render', h)); let n = 0; const r = () => chance(++n * 1.73 + 4);
-  const brush = (p, d, size) => { const k = near ? 30 : 5; for (let i = 0; i < k; i++) { const t = i / k, a = i * 2.39996 + n, tilt = 0.2 + 1.6 * t, c = Math.cos(a) * Math.sin(tilt), s = Math.sin(a) * Math.sin(tilt), up = Math.cos(tilt), e = [c + d[0] * 0.5, up + 0.15, s + d[2] * 0.5], l = Math.hypot(...e), long = size * (0.75 + 0.4 * r()), w = near ? 0.021 : 0.13, q = [-Math.sin(a) * w, 0, Math.cos(a) * w], b = [p[0], p[1] - 0.22 * t * size, p[2]], at = (h, v) => b.map((x, j) => x + (e[j] / l) * long * h + q[j] * v); m.mesh.blade([at(0, 0), at(0.55, 1), at(1, 0), at(0.55, -1)], [c * 0.4, 1, s * 0.4], looks[(i + n) % 5], [0.6, 1, 1.15, 1]); } };
-  const grow = (p, d, long, thick, depth) => { const bits = 3; for (let i = 0; i < bits; i++) { const q = p.map((v, j) => v + (d[j] * long) / bits); if (depth < 3 || near) m.mesh.bar(p, q, thick * (1 - 0.12 * i), bark, near ? (depth < 2 ? 9 : 5) : 4); p = q; d = [d[0] + (r() - 0.5) * 0.3, d[1] + 0.08, d[2] + (r() - 0.5) * 0.3]; const l = Math.hypot(...d); d = d.map((v) => v / l); if (depth > 2 && near) brush(p, d, 0.3); } if (depth === (near ? 4 : 3)) { brush(p, d, near ? 0.34 : 0.6); return; } const kids = depth ? 3 : 3, turn = r() * 6.28; for (let i = 0; i < kids; i++) { const a = turn + (i / kids) * 6.28, e = [d[0] * 0.7 + Math.cos(a) * 0.62, d[1] * 0.8 + 0.12, d[2] * 0.7 + Math.sin(a) * 0.62], l = Math.hypot(...e); grow(p, e.map((v) => v / l), long * (0.68 + 0.14 * r()), thick * 0.62, depth + 1); } };
-  if (m.level < 2) { m.mesh.bar(f.at(u, o, y - 0.2), f.at(u, o, y + high * 0.5), 0.15, bark, 5); lump(m, f.at(u, o, y + high * 0.42), high * 0.38, high * 0.55, 0x7f8f7c); return; } grow(f.at(u, o, y - 0.15), [0.02, 1, 0.03], high * 0.25, 0.17, 0);
-}
 // The terrace before the glasshouse and the paved way past the sheds; pots, seats and the picnic table on the lawn behind.
 function terrace(m) {
   const g = G, f = F, y = YG, clay = [0xa85c3c, 0xb56a48, 0x9b5538].map((h) => of('concrete', h)), rows = [];

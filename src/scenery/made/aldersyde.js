@@ -14,6 +14,9 @@ import { boxSash as sash, sills } from '../kit/windows.js';
 import { chimneyPot as pot } from '../kit/chimneys.js';
 import { gloss, of } from '../kit/basics.js';
 import { lettering } from '../kit/lettering.js';
+import { castTableSet as furniture } from '../kit/furniture.js';
+import { dishAt as dish } from '../kit/fittings.js';
+import { slopeByHeight as slope } from '../kit/roofs.js';
 
 const L = new Frame(506.41, -586.29, 0.5191, 0.8547), A = new Frame(513.94, -573.69, 0.5086, 0.861), W = new Frame(521.83, -560.44, 0.8592, -0.5116), FOOT = 3.7;
 const BLACK = gloss(0x1b1c1e, 'black'), PLASTIC = gloss(0xe9eae8), VARNISHED = gloss(0x6b4425, 'varnish'), CEDAR = gloss(0x7a5230, 'varnish'), PLUM = gloss(0x55303a, 'red'), CREAMPOT = of('concrete', 0xc9bda2), BRASS = gloss(0xb98c3a, 'varnish'), IRON = gloss(0x26282b, 'black'), PEWTER = gloss(0x8f9295, 'grey');
@@ -22,8 +25,6 @@ const WARM = [0x8f7a60, 0x998469, 0x867156, 0xa28e72, 0x7b6850, 0x937b5e, 0x8c7a
 const greyed = (list, near, k = 1) => (near ? list : list.map((c) => { const g = (c[0] + c[1] + c[2]) / 3; return c.map((v) => (v * 0.65 + g * 0.35) * k); })); // from further off the same stones, drawn flat, come out warmer; hewn.js itself shades them
 const DARKSLATE = { slate: [0x4c4b4a, 0x555453, 0x454546, 0x5c5a57], growth: [0x7d7050, 0x847655] }, OLDSLATE = { slate: [0x7b7875, 0x868380, 0x716e6d, 0x8f8b86], growth: [0x857a58, 0x918562] }, TILE = { slate: [0x83837e, 0x8f8e88, 0x777772, 0x989790], growth: [0x8a7c5e, 0x7d7356], gauge: 0.3, wide: 0.3, thick: 0.07 };
 
-// A slope of slates whose sides are said by height, y => u, as hips and valleys are measured.
-const slope = (m, f, { top, foot, left, right, ...more }) => { const run = Math.hypot(foot[0] - top[0], foot[1] - top[1]), y = (v) => top[1] + ((foot[1] - top[1]) * v) / run, say = (s) => (typeof s === 'function' ? (v) => s(y(v)) : () => s); slated(m, f, { top, foot, left: say(left), right: say(right), ...more }); };
 const spout = (m, f, u0, u1, o, y, look) => { if (m.level > 2) gutter(m, f, u0, u1, o, y, look); else if (m.level > 0.5) m.box(f, u0, u1, o, o + 0.11, y - 0.08, y, look, { under: true }); };
 const double = (u0, u1, y0, y1, more = {}) => sash(u0, u1, y0, y1, 1, { paint: PLASTIC, frame: 0.1, deep: 0.1, ...more });
 
@@ -117,16 +118,6 @@ function yard(m, B) {
   if (near) { const BARK = of('concrete', 0x6b5c48), limb = (a, b, r) => m.mesh.bar(B.at(...a), B.at(...b), r, BARK, 6); for (const [u, o] of [[-4.05, 11.0], [-1.85, 10.95]]) { limb([u, o, 5.95], [u + 0.02, o, 6.75], 0.018); for (const [d, e] of [[0.12, 0.06], [-0.1, 0.1], [0.02, -0.13]]) limb([u + 0.02, o, 6.6], [u + d, o + e, 7.0], 0.009); } } // the olives' stems
   plant(m.mesh, fine ? OWN.gardens.aldersyde : OWN.gardens.aldersyde.filter(([kind]) => kind === 'featherbush' || kind === 'camelliatree'), fine ? m.level : 1); // from afar the big ones only, as plain shapes
 }
-// A round table of cast metal with six chairs, and a parasol through it (P1421).
-function furniture(m, B, u, o, y) {
-  const ring = (cu, co, r, h, t, look, n = 28) => { for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2, b = ((i + 1) / n) * Math.PI * 2; m.mesh.bar(B.at(cu + r * Math.cos(a), co + r * Math.sin(a), h), B.at(cu + r * Math.cos(b), co + r * Math.sin(b), h), t, look, 5); } }, [x, , z] = B.at(u, o, 0), disc = (r, h0, h1, look, sides = 30) => m.mesh.lathe({ x, z, sides, rings: [[0.001, h0], [r, h0], [r, h1], [0.001, h1]], ...look });
-  const DARK = gloss(0x55585a, 'grey'), CLOTH = of('render', 0x8f8478); disc(0.62, y + 0.7, y + 0.725, DARK); ring(u, o, 0.63, y + 0.712, 0.014, PEWTER); for (const r of [0.2, 0.4]) ring(u, o, r, y + 0.727, 0.005, PEWTER, 20); for (let i = 0; i < 4; i++) { const a = (i / 4) * Math.PI * 2 + 0.4, p = (r, h) => B.at(u + r * Math.cos(a), o + r * Math.sin(a), y + h); m.mesh.bar(p(0.1, 0.7), p(0.14, 0.3), 0.016, PEWTER, 6); m.mesh.bar(p(0.14, 0.3), p(0.42, 0.02), 0.016, PEWTER, 6); }
-  for (let i = 0; i < 6; i++) { const a = (i / 6) * Math.PI * 2 + 0.2 + 0.15 * chance(i), c = Math.cos(a), s = Math.sin(a), at = (l, r, h) => B.at(u + c * (0.98 + r) - s * l, o + s * (0.98 + r) + c * l, y + h), bar = (p, q, r = 0.011) => m.mesh.bar(at(...p), at(...q), r, PEWTER, 6);
-    for (const l of [-0.21, 0.21]) { bar([l, -0.2, 0], [l * 0.9, -0.18, 0.43]); bar([l, 0.24, 0], [l * 0.95, 0.19, 0.43]); bar([l * 0.95, 0.19, 0.43], [l * 0.9, 0.27, 0.88]); bar([l * 1.1, -0.16, 0.64], [l * 1.05, 0.22, 0.66]); bar([l * 1.1, -0.16, 0.64], [l, -0.18, 0.43]); }
-    for (let k = 0; k < 7; k++) { const r = -0.18 + k * 0.062; bar([-0.2, r, 0.43], [0.2, r, 0.43], 0.008); } for (let k = -2; k <= 2; k++) bar([k * 0.07, 0.19, 0.46], [k * 0.075, 0.27, 0.86 + 0.03 * (2 - Math.abs(k))], 0.007); for (let k = -3; k < 3; k++) bar([k * 0.063, 0.27, 0.88 + 0.045 * (1 - Math.abs(k) / 3)], [(k + 1) * 0.063, 0.27, 0.88 + 0.045 * (1 - Math.abs(k + 1) / 3)], 0.011); }
-  m.mesh.bar([x, y, z], [x, y + 2.45, z], 0.022, IRON, 8); m.mesh.lathe({ x, z, sides: 16, rings: [[0.24, y], [0.24, y + 0.06], [0.05, y + 0.1], [0.04, y + 0.3], [0.001, y + 0.3]], ...IRON });
-  const R = 1.45, rib = (i, r, h) => { const a = (i / 8) * Math.PI * 2; return [u + r * Math.cos(a), o + r * Math.sin(a), h]; }; for (let i = 0; i < 8; i++) { const lo = y + 1.98, hi = y + 2.42, e = [rib(i, R, lo), rib(i + 1, R, lo)], n = [Math.cos(((i + 0.5) / 8) * Math.PI * 2), Math.sin(((i + 0.5) / 8) * Math.PI * 2)]; m.flat(B, [[u, o, hi], ...e], [n[0], n[1], 3], CLOTH); m.flat(B, [[u, o, hi - 0.012], ...e.map(([a, b, h]) => [a, b, h - 0.012])], [-n[0], -n[1], -3], CLOTH); m.flat(B, [e[0], e[1], [e[1][0], e[1][1], lo - 0.11], [e[0][0], e[0][1], lo - 0.11]], [n[0], n[1], 0], CLOTH); m.flat(B, [e[0], e[1], [e[1][0], e[1][1], lo - 0.11], [e[0][0], e[0][1], lo - 0.11]].map(([a, b, h]) => [a - n[0] * 0.008, b - n[1] * 0.008, h]), [-n[0], -n[1], 0], CLOTH); }
-}
 
 function terrace(m) {
   const near = m.level > 2, fine = m.level > 1, some = m.level > 0.5, B = W.back(0, 0), WEST = W.across(0, 0, -1), EAST = W.across(END_W, 0, 1), PAIR = 8.62, brown = of('concrete', 0x6b5f56), w = (u0, u1, y0, y1, more) => double(u0, u1, y0, y1, { deep: 0.11, ...more });
@@ -154,7 +145,6 @@ function terrace(m) {
   { const o0 = 4.4, o1 = 4.6; for (const [a, b] of [[-0.1, 5.2], [5.8, 7.6]]) { m.box(W, a, b, o0, o1, 4.4, 5.75, LIME, { back: true }); if (some) m.box(W, a - 0.03, b + 0.03, o0 - 0.04, o1 + 0.04, 5.75, 5.8, LIME, { under: true, back: true }); } m.box(W, -0.1, 0.1, -0.1, o0, 4.4, 5.75, LIME, { back: true }); if (!fine) m.flat(W, [[5.2, 4.5, 5.05], [5.8, 4.5, 5.05], [5.8, 4.5, 5.8], [5.2, 4.5, 5.8]], [0, 1, 0], IRON); else for (let i = 0; i <= 6; i++) m.mesh.bar(W.at(5.23 + i * 0.09, 4.5, 5.05), W.at(5.23 + i * 0.09, 4.5, 5.75 + 0.12 * Math.sin((i / 6) * Math.PI)), 0.009, IRON, 5); if (fine) for (const y of [5.12, 5.7]) m.mesh.bar(W.at(5.2, 4.5, y), W.at(5.8, 4.5, y), 0.014, IRON, 5);
     for (const [a, b] of [[7.6, 9.9], [10.8, 14.2]]) { if (fine) { oldwall(m, new Frame(W.at(0, 4.52, 0)[0], W.at(0, 4.52, 0)[2], ...W.t), { u0: a, u1: b, y0: 4.6, top: [[a, 5.95], [b, 6.0]] }, { tones: greyed(YARDS, near), mortar: of('concrete', 0x746a54), pale: 0.2, moss: 0.35, cell: near ? 0.13 : undefined, high: [0.16, 0.36], long: [0.9, 2.2], slips: near ? 0.3 : 0, seed: a }); } m.box(W, a, b, 4.0, 4.5, 4.4, 5.92, of('rubble', 0x8b8068), { back: true }); } if (some) plant(m.mesh, OWN.gardens.whiteterrace, m.level > 1 ? m.level : 1); }
 }
-function dish(m, c, n, look = gloss(0x4a4e52, 'grey')) { const l = Math.hypot(...n), d = n.map((v) => v / l), a = [d[2], 0, -d[0]], k = Math.hypot(...a), e = a.map((v) => v / k), g = [d[1] * e[2] - d[2] * e[1], d[2] * e[0] - d[0] * e[2], d[0] * e[1] - d[1] * e[0]], P = (r, t, h) => [0, 1, 2].map((i) => c[i] + (e[i] * Math.cos(t) + g[i] * Math.sin(t)) * r + d[i] * h); for (let j = 0; j < 3; j++) for (let i = 0; i < 16; i++) { const t0 = (i / 16) * Math.PI * 2, t1 = ((i + 1) / 16) * Math.PI * 2, r0 = j * 0.1, r1 = r0 + 0.1, h = (r) => r * r * 0.9, q = [P(r0, t0, h(r0)), P(r1, t0, h(r1)), P(r1, t1, h(r1)), ...(j ? [P(r0, t1, h(r0))] : [])]; m.mesh.poly(q, look); m.mesh.poly([...q].reverse(), look); } m.mesh.bar(P(0.28, 0, 0.07), P(0, 0, 0.3), 0.008, look, 4); }
 
 const made = (...builds) => (mesh, level, b, Maker) => { const m = new Maker(mesh, level); for (const build of builds) build(m); };
 export const ALDERSYDE = { 992434272: made(lanehouse), 992434265: made(aldersyde, terrace) };
