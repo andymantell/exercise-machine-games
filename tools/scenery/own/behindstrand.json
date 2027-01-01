@@ -1,0 +1,5 @@
+{"from": "The granite cottage and the cream house behind the Strand, Hugh Town (C: u along the cottage's front, o out to the Strand): P597, P463, P124, P131",
+  "frames": {"C": [634.154, -654.217, 0.55265, 0.83342]},
+  "treesGone": [{"line": [["C", 15.2, 0.6]], "within": 2}],
+  "trees": [["C", 15.3, 1.9, 4.6, 1.7, 0]],
+  "garden": {"behindstrand": [["roundbush", "C", 13.5, 1.9, 2.0, 1], ["roundbush", "C", 15.2, 3.0, 1.8, 2]]}}

@@ -1,6 +1,6 @@
 // What is underfoot: paving, flags, brick.
 import LETTERS from '../made/letters.gen.js';
-import { chance, block, timber } from '../kit.js';
+import { boulder, chance, block, timber } from '../kit.js';
 import { Frame, lin } from '../parts.js';
 import { LAYER } from '../textures.js';
 import { edged, inside, of, gloss, tint } from './basics.js';
@@ -26,13 +26,27 @@ export function brickPaving(m, f, u0, u1, o0, o1, y) {
 export const flatRing = (m, f, ring, y, look) => { const p = ring.map(([u, o]) => { const [x, , z] = f.at(u, o, 0); return [x, y, z]; }); let a = 0; for (let i = 0; i < p.length; i++) { const q = p[(i + 1) % p.length]; a += p[i][0] * q[2] - q[0] * p[i][2]; } m.mesh.poly(a < 0 ? p : p.reverse(), look); };
 
 const BUFF_BRICKS = [0xb9a684, 0xae9a78, 0xc4b28f, 0xa6906f, 0xb7a07c].map((h) => of('concrete', h));
+// What is left of a tile, [[u, o], ...], inside a ring that turns no corner inwards.
+function clipper(ring) {
+  const area = ring.reduce((t, [a, b], i) => { const [c, d] = ring[(i + 1) % ring.length]; return t + a * d - b * c; }, 0), R = area > 0 ? ring : [...ring].reverse();
+  return (p) => { for (let i = 0; i < R.length && p.length; i++) { const [a, b] = R[i], [c, d] = R[(i + 1) % R.length], side = ([u, o]) => (c - a) * (o - b) - (d - b) * (u - a), q = []; for (let j = 0; j < p.length; j++) { const A = p[j], B = p[(j + 1) % p.length], s = side(A), t = side(B); if (s >= 0) q.push(A); if (s * t < 0) q.push([A[0] + ((B[0] - A[0]) * s) / (s - t), A[1] + ((B[1] - A[1]) * s) / (s - t)]); } p = q; } return p; };
+}
 // Brick paving laid in a herringbone inside a ring of [u, o] that turns no corner inwards: one bed with each brick by itself close to. size: [long, wide] of a brick; turn: which way the pattern runs. y: its height, or (u, o) => its height, for a drive that climbs; from: [u, o] the pattern is measured from, one for all the rings of one drive, so that it runs on from each to the next.
 export function herringboneRing(m, f, ring, y, { size: [L, W] = [0.21, 0.105], turn = Math.PI / 4, tones = BUFF_BRICKS, bed = of('concrete', 0x7f725c), seed = 1, from } = {}) {
   const up = typeof y === 'function' ? y : () => y; m.flat(f, ring.map(([u, o]) => [u, o, up(u, o) - (m.level > 2 ? (up === y ? 0.12 : 0.012) : 0)]), [0, 0, 1], m.level > 2 ? bed : tones[0]); if (m.level < 3) return;
-  const area = ring.reduce((t, [a, b], i) => { const [c, d] = ring[(i + 1) % ring.length]; return t + a * d - b * c; }, 0), R = area > 0 ? ring : [...ring].reverse(), clip = (p) => { for (let i = 0; i < R.length && p.length; i++) { const [a, b] = R[i], [c, d] = R[(i + 1) % R.length], side = ([u, o]) => (c - a) * (o - b) - (d - b) * (u - a), q = []; for (let j = 0; j < p.length; j++) { const A = p[j], B = p[(j + 1) % p.length], s = side(A), t = side(B); if (s >= 0) q.push(A); if (s * t < 0) q.push([A[0] + ((B[0] - A[0]) * s) / (s - t), A[1] + ((B[1] - A[1]) * s) / (s - t)]); } p = q; } return p; };
+  const clip = clipper(ring);
   const c = Math.cos(turn), s = Math.sin(turn), us = ring.map((p) => p[0]), os = ring.map((p) => p[1]), mid = from ?? [(Math.min(...us) + Math.max(...us)) / 2, (Math.min(...os) + Math.max(...os)) / 2], e = 0.004, turned = ring.map(([u, o]) => [((u - mid[0]) * c + (o - mid[1]) * s) / W, ((o - mid[1]) * c - (u - mid[0]) * s) / W]), [[i0, i1], [j0, j1]] = [0, 1].map((k) => [Math.floor(Math.min(...turned.map((p) => p[k]))) - 2, Math.ceil(Math.max(...turned.map((p) => p[k]))) + 1]);
   // each step of the stair is one brick lying and one standing, and a stair every two bricks' length
   for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) { const k = (((i - j) % 4) + 4) % 4; if (k !== 0 && k !== 3) continue; const a = i * W, b = j * W, [w, h] = k === 0 ? [L, W] : [W, L]; const P = clip([[a + e, b + e], [a + w - e, b + e], [a + w - e, b + h - e], [a + e, b + h - e]].map(([p, q]) => [mid[0] + p * c - q * s, mid[1] + p * s + q * c])); if (P.length > 2) m.flat(f, P.map(([u, o]) => [u, o, up(u, o)]), [0, 0, 1], tint(tones[Math.floor(chance(seed + i * 3.1 + j * 7.7) * tones.length)], i * 1.3 + j * 5.9 + seed, 0.16)); }
+}
+
+const QUARRY = [0x944b3b, 0x904838, 0x984f3e, 0x8d4536, 0x964d3d].map((h) => of('concrete', h));
+// Oblong quarry tiles laid in straight rows with broken joints inside a ring of [u, o] that turns no corner inwards (the yard of the white house on the hill at Porthmellon, P1154): one bed, and close to each tile by itself. size: [along its row, across]; turn: which way the rows run, 0 along u. y: the height, or (u, o) => the height; from: the place the rows are measured from, one for all the rings of one yard.
+export function tileRows(m, f, ring, y, { size: [L, W] = [0.3, 0.15], turn = Math.PI / 2, tones = QUARRY, bed = of('concrete', 0x8f6a58), joint = 0.008, from = ring[0], seed = 1 } = {}) {
+  const up = typeof y === 'function' ? y : () => y, near = m.level > 2, clip = clipper(ring), us = ring.map((p) => p[0]), os = ring.map((p) => p[1]), step = up === y ? 0.7 : 99;
+  for (let a = Math.min(...us); a < Math.max(...us); a += step) for (let b = Math.min(...os); b < Math.max(...os); b += step) { const q = clip([[a, b], [a + step, b], [a + step, b + step], [a, b + step]]); if (q.length > 2) m.flat(f, q.map(([u, o]) => [u, o, up(u, o) - (near ? 0.007 : 0)]), [0, 0, 1], near ? bed : tones[0]); } if (!near) return; // in pieces where the ground bends
+  const c = Math.cos(turn), s = Math.sin(turn), P = ring.map(([u, o]) => [(u - from[0]) * c + (o - from[1]) * s, (o - from[1]) * c - (u - from[0]) * s]), lo = (k, l) => Math.floor(Math.min(...P.map((p) => p[k])) / l) - 1, hi = (k, l) => Math.ceil(Math.max(...P.map((p) => p[k])) / l) + 1, e = joint / 2;
+  for (let j = lo(1, W); j <= hi(1, W); j++) for (let i = lo(0, L); i <= hi(0, L); i++) { const a = (i + 0.5 * (j & 1)) * L, b = j * W, q = clip([[a + e, b + e], [a + L - e, b + e], [a + L - e, b + W - e], [a + e, b + W - e]].map(([p, v]) => [from[0] + p * c - v * s, from[1] + p * s + v * c])); if (q.length > 2) m.flat(f, q.map(([u, o]) => [u, o, up(u, o)]), [0, 0, 1], tint(tones[Math.floor(chance(seed + i * 3.1 + j * 7.7) * tones.length)], i * 1.3 + j * 5.9 + seed, 0.07)); }
 }
 
 const IRON = of('render', 0x5d5a55);
@@ -243,4 +257,11 @@ const STANDING = { ...gloss(0x8fa3b4, 'varnish', 12), whole: true }, SODDEN = of
 export function puddles(m, f, places, { water = STANDING, wet = SODDEN, seed = 1 } = {}) {
   if (m.level < 2) return; const n = m.level > 2 ? 22 : 9;
   places.forEach(([u, o, y, l, w, turn = 0], k) => { const c = Math.cos(turn), s = Math.sin(turn), ring = (big, h) => Array.from({ length: n }, (_, i) => { const a = (i / n) * 6.2832, r = 1 + 0.13 * Math.sin(a * 2 + seed + k * 2.1) + 0.09 * Math.sin(a * 3 + k * 4.3) + 0.05 * Math.sin(a * 5 + k), x = Math.cos(a) * r * (l / 2 + big), z = Math.sin(a) * r * (w / 2 + big); return [u + c * x - s * z, o + s * x + c * z, h]; }); for (const [big, h, look] of [[0.05, y, { ...wet, whole: true }], [0, y + 0.012, water]]) { const p = ring(big, h); for (let i = 1; i < n - 1; i++) m.flat(f, [p[0], p[i], p[i + 1]], [0, 0, 1], look); } });
+}
+
+const SEA_WORN = [0xd9d5ca, 0xc9c4b8, 0xe2dfd6, 0xbdb7aa, 0xd2c9b6, 0xaba69b].map(lin);
+// Sea-worn cobbles lying on a beach or at the foot of a bank, close together where there are most (the white beach on the west of Bryher, P38). ring: [u, o] places round them; floor: (u, o) => the ground; many: to a square metre; size: [least, most] length; thin: (u, o) => how many of them stay there, 0 to 1.
+export function seaCobbles(m, f, ring, floor, { many = 4, size = [0.16, 0.5], tones = SEA_WORN, thin = () => 1, seed = 1 } = {}) {
+  if (m.level < 2) return; const us = ring.map((p) => p[0]), os = ring.map((p) => p[1]), U = Math.min(...us), O = Math.min(...os), W = Math.max(...us) - U, H = Math.max(...os) - O, n = Math.round(W * H * many * (m.level > 2 ? 1 : 0.35));
+  for (let i = 0; i < n; i++) { const q = (k) => chance(i * 1.37 + k * 11.3 + seed), u = U + W * q(1), o = O + H * q(2); if (!inside(ring, u, o) || q(3) > thin(u, o)) continue; const l = (size[0] + (size[1] - size[0]) * q(4) ** 2.2) * (m.level > 2 ? 1 : 1.5), h = l * (0.45 + 0.25 * q(5)); boulder(m, f, u, o, floor(u, o) + h * 0.22, [l, l * (0.65 + 0.3 * q(6)), h], q(7) * 3.14, seed + i * 1.9, { tones, sides: [8, 5], square: 0.15 + 0.3 * q(8), rough: 0.05 }); }
 }
