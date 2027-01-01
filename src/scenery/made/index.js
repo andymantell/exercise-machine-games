@@ -4,6 +4,7 @@ import { BEACH_ROAD_HOUSE } from './beachroadhouse.js';
 import { BEHIND_STRAND } from './behindstrand.js';
 import { GARRISON_HILL } from './garrisonhillhouses.js';
 import { TREGARTHENS_COTTAGE } from './tregarthenscottage.js';
+import { TREGARTHENS_HOTEL } from './tregarthenshotel.js';
 import { HARRYS_LOOKOUT } from './harryslookout.js';
 import { GREY_ABOVE, THE_WHITE_HOUSE } from './thewhitehouse.js';
 import { NEWMAN_HOUSE, NEWMAN_SHED, NEWMAN_YARD } from './newmanhouse.js';
@@ -629,6 +630,7 @@ export const MADE = {
   ...HARRYS_LOOKOUT,
   ...GARRISON_HILL,
   ...TREGARTHENS_COTTAGE,
+  ...TREGARTHENS_HOTEL,
   ...GREY_ABOVE,
   ...ISLAND_OFFICE,
   ...VALHALLA,
