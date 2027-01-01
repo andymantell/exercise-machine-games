@@ -1,10 +1,10 @@
 // Roofs: slopes of slates and tiles with their undersides, edges, hips and boards.
-import { block, chance, gutter, rolltiles, ridge, PAINTS, shiplap, timber, corrugated, ashlar, glazing } from '../kit.js';
+import { block, chance, gutter, rolltiles, ridge, PAINTS, shiplap, corrugated, ashlar, glazing, timber } from '../kit.js';
 import { lin, Frame } from '../parts.js';
 import { lichen, slated } from '../recipes.js';
-import { sheet as skin } from '../hewn.js';
 import { LAYER } from '../textures.js';
-import { gloss, of, edged, paint, xz, between, outward, mix, tint, turnedAt, lineAt } from './basics.js';
+import { turnedAt, lineAt, gloss, of, edged, outward, paint, xz, between, mix, tint } from './basics.js';
+import { sheet as skin } from '../hewn.js';
 
 const BLACK = gloss(0x24262a, 'black');
 const GLAZED = { ...gloss(0x9fb0b4, 'varnish') };
@@ -885,4 +885,12 @@ export function cementLid(m, f, { u0, u1, o0, o1, y, rise = 0.3, ridge: [a, b] =
   } else { const C = [[u0, o0], [u1, o0], [u1, o1], [u0, o1]].map(([u, o]) => [u, o, y]), R = [[a, mid, y + rise], [b, mid, y + rise]], tone = { ...look, color: look.color.map((v) => v * 0.88) }; m.flat(f, [C[0], C[1], R[1], R[0]], [0, -rise, half], tone); m.flat(f, [C[3], C[2], R[1], R[0]], [0, rise, half], tone); m.flat(f, [C[0], C[3], R[0]], [-rise, 0, a - u0], tone); m.flat(f, [C[1], C[2], R[1]], [rise, 0, u1 - b], tone); }
   const n = near ? 1 : 0; for (const [p, q, r, s] of [[u0, u1, o1 - 0.07, o1], [u0, u1, o0, o0 + 0.07], [u0, u0 + 0.07, o0 + 0.07, o1 - 0.07], [u1 - 0.07, u1, o0 + 0.07, o1 - 0.07]]) { const long = q - p > s - r, L = long ? q - p : s - r, k = n ? Math.max(1, Math.round(L / 0.3)) : 1; for (let i = 0; i < k; i++) { const t = { ...look, color: look.color.map((v) => v * (0.78 + 0.3 * chance(seed + i * 3.3 + p + r))) }, [A, B, D, E] = long ? [p + (L * i) / k, p + (L * (i + 1)) / k, r, s] : [p, q, r + (L * i) / k, r + (L * (i + 1)) / k]; m.box(f, A, B, D, E, y - (m.level < 1 ? 0.28 : edge), y, t, { back: true, under: true }); } }
   if (m.level > 1) m.box(f, u0 + 0.05, u1 - 0.05, o0 + 0.05, o1 - 0.05, y - edge - gap, y - edge, dark, { back: true, under: true }); m.flat(f, [[u0, o0, y - 0.005], [u1, o0, y - 0.005], [u1, o1, y - 0.005], [u0, o1, y - 0.005]], [0, 0, -1], dark);
+}
+
+// The flat roof of a lower storey that runs out past its walls, with a deep fascia all round (the four houses on Buzza Hill, P102, P131).
+// u0..u1 by o0..o1: the fascia's outside, o0 where it meets the house; y: its top; deep: how deep the fascia is; look: its paint; felt: what lies on it; drip: the metal edge along its head; sides: [left, right], whether those ends are free.
+export function fasciaLid(m, f, { u0, u1, o0, o1, y, deep = 0.34, look = gloss(0xcfced2), felt = of('concrete', 0x9a978f), drip = gloss(0x8b8d90, 'grey'), sides = [true, true] }) {
+  m.box(f, u0, u1, o0, o1, y - deep, y - 0.01, { ...look, whole: true }, { under: true, back: true }); m.flat(f, [[u0, o0, y], [u1, o0, y], [u1, o1, y], [u0, o1, y]], [0, 0, 1], felt);
+  if (m.level < 2) return; const e = 0.025, h = 0.06;
+  m.box(f, u0 - e, u1 + e, o1 - 0.05, o1 + e, y - h, y + 0.03, drip, { under: true, back: true }); if (sides[0]) m.box(f, u0 - e, u0 + 0.05, o0, o1, y - h, y + 0.03, drip, { under: true, back: true }); if (sides[1]) m.box(f, u1 - 0.05, u1 + e, o0, o1, y - h, y + 0.03, drip, { under: true, back: true });
 }

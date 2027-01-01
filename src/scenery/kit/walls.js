@@ -795,3 +795,12 @@ export function pentBlock(m, f, { u0, u1, high: [oh, yh], low: [ol, yl], foot, w
   m.flat(f, [[a, A[0], A[1] - T], [b, A[0], A[1] - T], [b, B[0], B[1] - T], [a, B[0], B[1] - T]], [0, -way * fall, -1], under);
   for (const [[o, v], n] of [[A, -way], [B, way]]) m.flat(f, [[a, o, v + 0.01], [b, o, v + 0.01], [b, o, v - D], [a, o, v - D]], [0, n, 0], verge); for (const [u, n] of [[a, -1], [b, 1]]) for (const k of [0, 1]) m.flat(f, [[u - n * 0.03 * k, A[0], A[1] + 0.02], [u - n * 0.03 * k, B[0], B[1] + 0.02], [u - n * 0.03 * k, B[0], B[1] - D], [u - n * 0.03 * k, A[0], A[1] - D]], [k ? -n : n, 0, 0], verge);
 }
+
+// The upper front of a house of about 1970 whose middle stands back between two end bays under one straight eave (the four houses on Buzza Hill, P102, P131).
+// u0, u1: the front's ends; from, to: where the middle begins and ends; o: the bays' face; back: how far the middle stands behind it; y0, top: foot and head of it all; look: the bays; panels: what the middle is made of, [u, look] from left to right, each from its u to the next; holes: as a wall has them, each drawn on the face it falls on; soffit: the board over the middle.
+export function recessedFront(m, f, { u0, u1, from, to, o, back = 0.5, y0, top, look, panels = [[from, look]], holes = [], soffit = LINE, seed = 1 }) {
+  const on = (a, b) => (m.level > 0.5 ? holes.filter((h) => h.u0 >= a && h.u1 <= b) : []), wall = (a, b, p, w, n) => laidWall(m, f, { u0: a, u1: b, o: p, y0, top: [[a, top], [b, top]] }, { look: w, holes: on(a, b) }, 1, seed + n);
+  wall(u0, from, o, look, 0); wall(to, u1, o, look, 1); panels.forEach(([a, w], i) => wall(a, panels[i + 1]?.[0] ?? to, o - back, w, 2 + i));
+  for (const [u, way] of [[from, 1], [to, -1]]) m.flat(f, [[u, o - back, y0], [u, o, y0], [u, o, top], [u, o - back, top]], [way, 0, 0], look);
+  m.flat(f, [[from, o - back, top], [to, o - back, top], [to, o, top], [from, o, top]], [0, 0, -1], soffit);
+}
