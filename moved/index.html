@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scilly Gigs has moved</title>
+<link rel="canonical" href="https://scilly3d.github.io/row/">
+<script>
+// Sends people on with everything the link says: the view, the weather and so on.
+const ask = location.search + location.hash;
+const there = /[?&#]around(?=[=&#]|$)/.test(ask) ? 'explore' : 'row'; // flying round had this address once
+location.replace(`https://scilly3d.github.io/${there}/${ask}`);
+</script>
+<noscript><meta http-equiv="refresh" content="0; url=https://scilly3d.github.io/row/"></noscript>
+</head>
+<body><p>Scilly Gigs has moved to <a href="https://scilly3d.github.io/row/">scilly3d.github.io/row</a>.</p></body>
+</html>
