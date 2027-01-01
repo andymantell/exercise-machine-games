@@ -43,7 +43,8 @@ function end(m) {
 }
 
 // Two old cabbage palms up the slope behind, their heads dark and round
-function palms(m) { for (const [u, o, y, top, size] of [[0.1, -6.3, 18.2, 20.7, 1.5], [2.1, -6.6, 18.3, 21.6, 1.75]]) { const [x, , z] = B.at(u, o, 0); m.mesh.bar([x, y - 0.3, z], [x, top + 0.2, z], 0.12, of('boards', 0x5b5046), m.level > 1 ? 8 : 4); palmMops(m, [[x, z, top + 0.35, size]]); } }
+const DARK_HEADS = [0x1f2a10, 0x283314, 0x18220c, 0x343d1e].map((h) => of('render', h));
+function palms(m) { for (const [u, o, y, top, size] of [[0.1, -6.3, 18.2, 20.7, 1.5], [2.1, -6.6, 18.3, 21.6, 1.75]]) { const [x, , z] = B.at(u, o, 0); m.mesh.bar([x, y - 0.3, z], [x, top + 0.2, z], 0.12, of('boards', 0x5b5046), m.level > 1 ? 8 : 4); palmMops(m, [[x, z, top + 0.35, size]], 110, DARK_HEADS); } }
 
 // The low range before it: pale slates, hipped towards the house on the lane, a row of white windows looking north
 const R = { c: 7.5, half: 2.1, o0: -13.7, o1: -8.72, tip: -9.9, top: 15.32, eave: 14.1 };
