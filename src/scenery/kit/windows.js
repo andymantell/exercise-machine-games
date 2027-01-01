@@ -5,6 +5,7 @@ import { LAYER } from '../textures.js';
 import { edged, gloss, of, paint, hexes as shades } from './basics.js';
 import { slated } from '../recipes.js';
 import { uprightBoards } from './walls.js';
+import { writing } from './fittings.js';
 
 const UPVC_WHITE = gloss(0xf2f3f1);
 const OAK = gloss(0x866748, 'brown');
@@ -575,4 +576,9 @@ export function foldingDoors(m, f, { u0, u1, y0, y1, o = 0, look, seams = [], hi
   else { for (const u of seams) m.flat(f, [[u - 0.008, o - 0.011, y0], [u + 0.008, o - 0.011, y0], [u + 0.008, o - 0.011, y1], [u - 0.008, o - 0.011, y1]], [0, 1, 0], SEAM); const edges = [u0, ...seams, u1]; for (let k = 1; k < edges.length; k++) { const a = edges[k - 1] + 0.006, b = edges[k] - 0.006, n = Math.round((b - a) / wide), w = (b - a) / n; for (let i = 0; i < n; i++) { const p = a + i * w, q = p + w, e = 0.011; // each board with a small slope at either edge
     m.flat(f, [[p + e, o, y0], [q - e, o, y0], [q - e, o, y1], [p + e, o, y1]], [0, 1, 0], look); m.flat(f, [[p, o - 0.011, y0], [p + e, o, y0], [p + e, o, y1], [p, o - 0.011, y1]], [-1, 1, 0], look); m.flat(f, [[q - e, o, y0], [q, o - 0.011, y0], [q, o - 0.011, y1], [q - e, o, y1]], [1, 1, 0], look); } } }
   if (m.level > 1) for (const u of hinges[0]) for (const y of hinges[1]) { for (const s of [-1, 1]) m.box(f, u + s * 0.07 - 0.045, u + s * 0.07 + 0.045, o, o + 0.014, y - 0.055, y + 0.055, iron, { under: true }); if (m.level > 2) m.mesh.bar(f.at(u, o + 0.016, y - 0.06), f.at(u, o + 0.016, y + 0.06), 0.014, iron, 6); }
+}
+
+// Papers taped up inside a window or stood on its sill, notices and price lists and a blind half down, drawn on the glass at o: each [u0, u1, y0, y1, its colour, the colour of its writing if it has any] (P36).
+export function windowPapers(m, f, o, papers) {
+  if (m.level < 2) return; papers.forEach(([u0, u1, y0, y1, hex, ink], i) => { const z = o + 0.0015 * (i % 4); m.flat(f, [[u0, z, y0], [u1, z, y0], [u1, z, y1], [u0, z, y1]], [0, 1, 0], of('concrete', hex)); if (ink !== undefined) writing(m, f, u0 + 0.02, u1 - 0.02, y0 + 0.02, y1 - 0.02, z + 0.001, of('render', ink), 0.032, i * 3.3 + u0); });
 }

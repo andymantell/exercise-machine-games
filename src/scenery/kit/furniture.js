@@ -612,3 +612,23 @@ export function wallPot(m, f, u, o, y, { r = 0.11, high = 0.2, look = of('render
   if (m.level < 2) return; const n = m.level > 2 ? 10 : 5, P = (i, q, h) => { const a = (i / n) * Math.PI; return [u + q * Math.cos(a), o + q * 0.9 * Math.sin(a), y - high + h * high]; }, R = [[r * 0.3, 0], [r * 0.75, 0.3], [r, 0.75], [r * 0.98, 1.05]];
   for (let i = 0; i < n; i++) { const a = ((i + 0.5) / n) * Math.PI; for (let k = 1; k < R.length; k++) m.flat(f, [P(i, ...R[k - 1]), P(i + 1, ...R[k - 1]), P(i + 1, ...R[k]), P(i, ...R[k])], [Math.cos(a), Math.sin(a), -0.2], look); } m.flat(f, Array.from({ length: n + 1 }, (_, i) => P(i, r * 0.95, 1)), [0, 0, 1], { ...EARTH_POT, whole: true });
 }
+
+// A sign for the pavement outside a shop: a picture in a rounded frame that swings on a heavy round foot, its two faces alike (P36). u, o: its middle; turn: round from the way f looks towards more u; frame: its paint;
+// bands: fields of colour across the picture from its foot up, [height at the left, in the middle, at the right, colour], shares of its height, the later over the earlier.
+export function swingSign(m, f, u, o, y, { wide = 0.58, high = 0.95, turn = 0, frame, paper = 0xd9dcd8, bands = [] }) {
+  if (m.level < 1) return; const g = turnedAt(f, u, o, turn), h = wide / 2, foot = 0.14, near = m.level > 2, [x, , z] = g.at(0, 0, 0);
+  m.mesh.lathe({ x, z, sides: near ? 24 : 8, rings: [[h * 0.86, y], [h * 0.9, y + 0.03], [h * 0.8, y + 0.07], [h * 0.3, y + 0.1], [0.04, y + foot + 0.02]], ...frame });
+  const round = (k, r) => { const a = h - k, lo = y + foot + k, hi = y + high - k, q = near ? 5 : 1; return [[a - r, lo + r, -1.5708], [a - r, hi - r, 0], [r - a, hi - r, 1.5708], [r - a, lo + r, 3.1416]].flatMap(([c, d, t]) => Array.from({ length: q + 1 }, (_, i) => { const e = t + (i / q) * 1.5708; return [c + r * Math.cos(e), d + r * Math.sin(e)]; })); };
+  const rim = round(0, 0.07), T = 0.025, w = 2 * h - 0.09, low = y + foot + 0.045, tall = high - foot - 0.09; rim.forEach(([a, b], i) => { const [c, d] = rim[(i + 1) % rim.length]; m.flat(g, [[a, -T, b], [c, -T, d], [c, T, d], [a, T, b]], [d - b, 0, a - c], frame); });
+  for (const s of [1, -1]) {
+    const e = g.back(0, 0), k = s > 0 ? g : e, put = (pts, out, look) => m.flat(k, pts.map(([a, b]) => [a, T + out, b]), [0, 1, 0], look); put(rim, 0, frame); put(round(0.045, 0.045), 0.003, gloss(paper));
+    const line = ([a, b, c], t) => a * (1 - t) * (1 - 2 * t) + b * 4 * t * (1 - t) + c * t * (2 * t - 1), n = near ? 9 : 3; bands.forEach((band, j) => { const look = gloss(band[3]); for (let i = 0; i < n; i++) { const p = 0.02 + (0.96 * i) / n, q = 0.02 + (0.96 * (i + 1)) / n, U = (t) => -w / 2 + w * t; put([[U(p), low + tall * 0.02], [U(q), low + tall * 0.02], [U(q), low + tall * line(band, q)], [U(p), low + tall * line(band, p)]], 0.005 + j * 0.0015, look); } });
+  }
+}
+
+// A litter bin outside a shop: a plastic case a little narrower at its foot, a dark mouth under its lid (P36). u, o: its middle.
+export function litterBin(m, f, u, o, y, { wide = 0.4, deep = 0.36, high = 0.9, look }) {
+  if (m.level < 1) return; const k = ([a, b, c]) => { const t = 0.84 + (0.16 * (c - y)) / high; return [u + (a - u) * t, o + (b - o) * t, c]; }, B = (p, q, r, s, v, w, l, c = 0.02) => block(m, f, p, q, r, s, v, w, l, { back: true, c, way: k }), h = wide / 2, d = deep / 2;
+  B(u - h, u + h, o - d, o + d, y, y + high * 0.72, look); if (m.level < 2) { B(u - h, u + h, o - d, o + d, y + high * 0.72, y + high, look); return; }
+  B(u - h + 0.03, u + h - 0.03, o - d + 0.03, o + d - 0.03, y + high * 0.7, y + high * 0.9, gloss(0x141517, 'black')); for (const s of [-1, 1]) B(s < 0 ? u - h : u + h - 0.05, s < 0 ? u - h + 0.05 : u + h, o - d, o + d, y + high * 0.72, y + high * 0.88, look, 0.006); B(u - h, u + h, o - d, o + d, y + high * 0.88, y + high, look, 0.03);
+}

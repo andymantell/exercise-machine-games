@@ -53,6 +53,11 @@ The small things every house made by hand begins with: colours, where a wall fac
 - `built(...draw)`: A house out of the functions that draw it, for made/index.js: { 112233: built(walls, roof, garden) }.
 - `raised(by, ...draw)`: The same drawing set `by` metres higher: for a house whose roofs and ground were measured from two different levels.
 
+### kit/chalet.js
+The holiday chalet of one make that stands at several places on St Martin's: a whole small house, used again only where photographs show the same one.
+
+- `chalet(more = {})`: A holiday chalet of one make that stands at several places on St Martin's (Carron Farm's, P1435; two at Middle Town; Connemara Farm's pair, P1441): one storey of painted shiplap on concrete blocks under a low roof of felt, 7.9 m wide by 6.6, its end walls run out past the sides as fins. `more` says what differs from Carron's (CARRON above has all that can be said). Heights are as Carron's stands, ridge at 25.73; `top`: the ridge's true height, to which all is let down at the end. Windows are [u0, u1, y0, y1, splits, vents, more]: `front` ones in u from its left corner eave, 0.56 to 7.56, seen from outside; `rear` ones in less than nought, -7.56 to -0.56; `left` from the rear end and `right` from the front end. `sill`: its look and how far it stands out. `extras(m, { front, rear, left, right, eaves, barge })` draws what only this one has, in the same heights.
+
 ### kit/chimneys.js
 Chimneys: shafts, pots and cowls.
 
@@ -121,8 +126,8 @@ What is fixed to a house: aerials, lamps, name slates, meters, pipes.
 - `bulbs(f, points, { every = 0.32, sag = 0.05, r = 0.024 } = {})`: A string of bulbs hung through `points` [u, o, y], one each `every` metres, sagging between them.
 - `basket(f, u, o, y, { r = 0.27, out = 0.34, leaf = [0x59693f, 0x46552f, 0x6c7a4c, 0x8b9168], bloom = [0xe6dfd8, 0xc9a5b4], seed = u * 7 } = {})`: A ball of small leaves and flowers in a wire basket, hung by chains from a bracket on the wall at o. y: the basket's rim.
 - `fairyLights(f, line, seed = 1)`: Small white lamps on a dark wire, hung in shallow loops from one point [u, o, y] of a frame to another.
-- `steppedPole(f, u, o, y, top, { r = 0.13, steps = 2.4, guard } = {})`: A wooden telegraph pole, leaning a little, with step irons up it by turns and a black guard over the cable at its foot (P564). top: [u, o, y] of its head; guard: how high the cable's cover goes, and on which side along u.
-- `ovalSign(f, u, o, y, [wide, high], { face, rim = ENAMEL_WHITE, words = [] })`: An enamelled oval sign with a rim, both faces, hung across a wall's line from a bracket or under a beam: its middle at u, y. words: [name in lettering.py, foot over the middle, capitals' height].
+- `steppedPole(f, u, o, y, top, { r = 0.13, steps = 2.4, guard, hex = 0x8a8068 } = {})`: A wooden telegraph pole, leaning a little, with step irons up it by turns and a black guard over the cable at its foot (P564). top: [u, o, y] of its head; guard: how high the cable's cover goes, and on which side along u; hex: its wood.
+- `ovalSign(f, u, o, y, [wide, high], { face, rim = ENAMEL_WHITE, words = [], ink })`: An enamelled oval sign with a rim, both faces, hung across a wall's line from a bracket or under a beam: its middle at u, y. words: [name in lettering.py, foot over the middle, capitals' height]; ink: what they are painted in.
 - `noticeBoard(f, u0, u1, y0, y1, { o = 0, doors = 2, papers = [], wood = 0x9a7040 } = {})`: A glazed notice board of oak on a wall, its doors side by side, papers pinned on a pale back (P702). papers: [u, y, wide, high, colour] over its lower left corner.
 - `bentPipe(f, places, look = white, r = 0.034)`: A thin round pipe through places [u, o, y], for a rain pipe that turns aside or runs out over a roof.
 - `telegraphPole([x, z], y0, y1, { turn = 0.2, look = TARRED, r = 0.13 } = {})`: A telegraph pole at [x, z], from y0 to y1, with two short irons at its head; turn: which way those point.
@@ -185,6 +190,7 @@ What is fixed to a house: aerials, lamps, name slates, meters, pipes.
 - `whipAerial(f, u, o, y0, y1, { clamps = [], r = 0.022, look = PALE_POLE } = {})`: A long whip aerial on a wall: a stouter foot in clamps, a thin rod above, from y0 to y1.
 - `floodlight(f, u, y, { o = 0, look = CAST } = {})`: A floodlight on a bracket, tipped down: a round shade with its glass.
 - `kerbBollard(f, u, o, y, { high = 1.08, wide = 0.42, deep = 0.3, look = BOLLARD_WHITE, plate = BOLLARD_LAMP } = {})`: A white plastic bollard on a kerb with a yellow plate in its face, as at crossings (P394): at u, o on ground at y, its face towards +o.
+- `letterBoxOnPost(f, u, o, y, { foot, head, wide = 0.37, deep = 0.3 })`: A small letter box on a black post: a red iron case under a cap with a lip, its slot, door and white plate of times towards +o (P36). u, o: the post's middle; y: the ground; foot, head: the case's.
 
 ### kit/furniture.js
 What stands in a garden or on a terrace: chairs, tables, parasols, barbecues, pots. Most of it stands at u, o of a frame, at height y; `turn` is round from the way the frame looks.
@@ -275,6 +281,8 @@ What stands in a garden or on a terrace: chairs, tables, parasols, barbecues, po
 - `roundPot(f, u, o, y, { r = 0.34, high = 0.46, foot = 0.74, swell = 0.02, tones = [0x3f6f78], look = 'render', seed = 1 } = {})`: A great round pot, full of earth, its middle at u, o: a rolled rim, sides that swell a little and draw in to the foot (P829). r: of its rim; tones: one all round, or several that run down it in streaks, as verdigris does on old copper; swell: how far the sides belly out under the rim.
 - `splayedBench(f, u0, u1, o0, o1, y, { hex = 0x9c4740, high = 0.45, back = 0.78 } = {})`: A bench made of two thick planks, one to sit on and one along its back, on two pairs of boards that splay: one leg forward, the other up behind to the back plank (P829). Its back stands at o0, its seat's front edge at o1.
 - `wallPot(f, u, o, y, { r = 0.11, high = 0.2, look = of('render', 0xd98a2e) } = {})`: A half pot hung on a wall at o, its flat back against it, earth in it at y: a small glazed or painted thing for a plant or two (P829).
+- `swingSign(f, u, o, y, { wide = 0.58, high = 0.95, turn = 0, frame, paper = 0xd9dcd8, bands = [] })`: A sign for the pavement outside a shop: a picture in a rounded frame that swings on a heavy round foot, its two faces alike (P36). u, o: its middle; turn: round from the way f looks towards more u; frame: its paint; bands: fields of colour across the picture from its foot up, [height at the left, in the middle, at the right, colour], shares of its height, the later over the earlier.
+- `litterBin(f, u, o, y, { wide = 0.4, deep = 0.36, high = 0.9, look })`: A litter bin outside a shop: a plastic case a little narrower at its foot, a dark mouth under its lid (P36). u, o: its middle.
 
 ### kit/ground.js
 What is underfoot: paving, flags, brick.
@@ -509,7 +517,7 @@ Walls of a house: stone, boards, hung slates, piers, and plain ones with their o
 - `uprightBoards(f, { u0, u1, o = 0, y0, top, holes = [], tones = SILVER, look = BOARDS, wide = 0.11, seed = 1 })`: Upright boards on a wall from u0 to u1, cut to the line `top` ([u, y], left to right) and round `holes`, each board of its own shade; one flat wall from further off.
 - `granitePier(f, u0, u1, o0, o1, y0, y1, seed, how = GREY_RUBBLE)`: A rough granite pier: its front, its two sides and loose stones on its head.
 - `post(f, u0, u1, o0, o1, y0, y1, hex = 0x8a847a, way = 'y')`: A post or beam of weathered timber whose grain runs `way` (y up, u along, o out).
-- `tonedBoards(f, { u0, u1, o = 0, y0, top, holes = [], hex, seed = 1, wide = 0.145 })`: A wall of upright boards, no two of one tone, with a dark joint between each and the next. top: u => its height there.
+- `tonedBoards(f, { u0, u1, o = 0, y0, top, holes = [], hex, seed = 1, wide = 0.145, vary = 0.5 })`: A wall of upright boards, no two of one tone, with a dark joint between each and the next. top: u => its height there; vary: how far their tones stray, little for boards under one coat of paint (P36).
 - `sideWall(f, u, way, { o0, o1, y0, y1, top, look, holes = [], stone, seed = 1 })`: A wall that runs outward: along u, seen from the `way` side (1 from the right), from o0 to o1, up to `top` ([[o, y], ...]). Its holes give their places in o.
 - `levelBoards(g, { u0, u1, o = 0, y0, y1, top = [[u0, y1], [u1, y1]], holes = [], look = WEATHER, high = 0.15, seed = 1, vary = 0.17, thick = 0.018 })`: Boards laid level on a wall, gone silver in the weather, each a little its own shade. top: a line of [u, y], which may peak once.
 - `jambs(g, list, o, y0, y1, w = 0.12, hex = FRAME, deep = 0.06)`: Oak posts at the edges of openings, from y0 to y1.
@@ -639,6 +647,7 @@ Windows, doors and what goes with them, more than kit.js has: what a wall leaves
 - `blockedJambs(f, { u0, u1, y0, y1, tones, lintel, high = 0.36, seed = 1, o = 0, over = 0.3 })`: Dressed stones up both sides of an opening in a rendered wall, long and short by turns, under one long lintel (the Strand's Catholic church, P182, P668). u0, u1: the opening; y0, y1: its foot and head; o: the wall's face.
 - `paintedReveal(f, { u0, u1, y0, y1 }, look, { deep = 0.16, sash = gloss(0xeeefec) } = {})`: A white sash at the back of a deep opening in a rendered wall, whose sides, head and ledge are painted `look` (the pink house on the Strand, P668, P207). h: the hole, left bare by its wall; deep: how far back the sash stands.
 - `foldingDoors(f, { u0, u1, y0, y1, o = 0, look, seams = [], hinges = [[], []], iron = gloss(0xa79a86, 'grey'), wide = 0.105 })`: Tall folding doors of upright boards, as a boathouse has: u0 to u1, y0 to y1, standing at o. seams: where one leaf meets the next; hinges: [[u, ...], [y, ...]], a pair of plates at every crossing (P458, P128).
+- `windowPapers(f, o, papers)`: Papers taped up inside a window or stood on its sill, notices and price lists and a blind half down, drawn on the glass at o: each [u0, u1, y0, y1, its colour, the colour of its writing if it has any] (P36).
 
 ### kit/yardwalls.js
 Walls, boulders and fences of gardens and yards, along a line of places.
@@ -674,7 +683,7 @@ Walls, boulders and fences of gardens and yards, along a line of places.
 - `archedGate(f, u0, u1, o, y, { high = 0.55, up = 0.2, n = 7, look = gloss(0x3f7fc4), iron = gloss(0x8d8f8e, 'grey') } = {})`: A small painted gate of boards whose tops make one round arch between two straight uprights (P1146): u0 to u1 at o, its foot at y; high: to the top of its uprights, up: how much higher the arch stands.
 - `blockCoping(f, line, { o0 = -0.32, o1 = 0.06, high = 0.2, long = 0.62, tones, far = of('coursed', 0xb59c78), seed = 1 })`: Rough blocks with worn edges laid end to end along the top of a parapet, no two as high: line [[u, y], ...] is what they lie on, in the wall's own frame; o0 to o1: their depth (P458, P975).
 - `boardScreen(f, u, o0, o1, y0, y1)`: A tall grey screen of level boards between two gardens.
-- `lattice(f, u0, u1, y0, y1, o, step = 0.115)`: Painted lattice, bars laid cornerwise in a frame, over a place of a wall's frame. Further off a paler board.
+- `lattice(f, u0, u1, y0, y1, o, step = 0.115, look = WHITE)`: Painted lattice, bars laid cornerwise in a frame, over a place of a wall's frame. Further off a paler board. look: its paint.
 - `castPanels(f, { u0, u1, o = 0, top, foot = 0.4, joints = [], beds = [0.5, 1.05], gap = 0.035, out = 0.035, tone = 0xb9b6ab, wet = 2.35, seed = 1 })`: The panels a quay's wall was cast in, standing a little proud of it, with open joints between. f: along the wall, o out to the water; top: u => y of the deck; joints: where the upright joints are; beds: how far the level ones lie under the deck; wet: below this height the tide has darkened them
 - `standingStone(f, u, o, y, high, wide, seed, tones = STANDING)`: A rough stone set on end, `high` above the ground at y and `wide` at its foot.
 - `barGate(f, u0, u1, o, y, { high = 1.1, mid = (u0 + u1) / 2, rails = 5, hexes = [0x8f877a, 0x81786b, 0x9b9385, 0x756c60], posts = [true, true], stout = 0.085, rope = true } = {})`: A field gate of weathered boards between u0 and u1, hung at u0: level rails, an upright at each end and in the middle, a long brace up to the middle one; a stout post at either side (posts: [left, right], false leaves one out), rope round the head of the one it shuts on. mid: where its middle upright stands; stout: half the posts' width.
@@ -808,6 +817,7 @@ Walls, boulders and fences of gardens and yards, along a line of places.
 - `browncrop`: the same in brown cushions, dry (P750)
 - `redfuchsia`: a hardy fuchsia grown tall: small leaves, red bells hanging (P1559)
 - `oliveheath`: a heath-like cushion hanging over a wall, olive and brown (P48)
+- `whitebells`: three-cornered leek, the white flower of the islands' banks and lane sides in spring (P36)
 - `maroonleaf`: a shrub with dark red leaves (P1160)
 - `cloud`: leaves and flowers all through a ball `size` across its half, not only on its skin
 - `creamplume`: a cabbage palm's flower head, full out (P1466)
