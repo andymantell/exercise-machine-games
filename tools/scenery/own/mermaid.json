@@ -1,2 +1,2 @@
 { "from": "The Mermaid, Hugh Town, the strip between its road side and the old quay: P108 and P184 show bare brown ground and old concrete right up to the wall, no grass",
-  "ground": [{ "kind": "paved", "colour": [0.19, 0.155, 0.115], "ring": [[136.9, -706], [141.9, -704.6], [149.5, -710], [157, -716], [158, -720.5], [154, -721.6], [147.9, -717.6], [137.3, -707.8]], "for": "bare trodden ground and worn concrete from the quay to the wall" }] }
+  "ground": [{ "kind": "paved", "colour": [0.19, 0.155, 0.115], "ring": [[136.9, -706], [141.9, -704.6], [149.5, -710], [158.5, -714.5], [160, -720], [154, -722], [147.9, -717.6], [137.3, -707.8]], "for": "bare trodden ground and worn concrete from the quay to the wall" }] }

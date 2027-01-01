@@ -44,8 +44,8 @@ const GABLE = (half) => [bare(2.63, 5.0, 12.68, 13.68, [0.72], { style: { split:
 const SIDE = (l) => [bare(2.76, 3.4, 9.08, 10.8, [], { style: { split: [], vent: [0.3] } }), bare(2.8, 3.42, 5.68, 7.34, [], { style: { split: [], vent: [0.3] } }), ...guess(l, 4.4, 1.5, [0.4, 3.4, 6.2]).filter((w) => w.u0 > 5)].map((w) => ({ ...w, u0: w.u0 - l, u1: w.u1 - l }));
 // A blue board with a gold line round it and white words, [[name, foot over y0, capitals' height, width], ...].
 function blueBoard(m, f, u0, u1, y0, y1, words) {
-  m.box(f, u0, u1, 0.03, 0.09, y0, y1, NAVY, { under: true }); if (m.level < 2) return; m.box(f, u0 + 0.045, u1 - 0.045, 0.09, 0.096, y0 + 0.045, y1 - 0.045, GILT, { under: true }); m.box(f, u0 + 0.055, u1 - 0.055, 0.096, 0.099, y0 + 0.055, y1 - 0.055, SEABLUE, { under: true });
-  for (const [name, y, high, wide] of words) lettering(m, f, name, { mid: (u0 + u1) / 2, o: 0.103, y: y0 + y, high, wide, look: PAPER });
+  m.box(f, u0, u1, 0.03, 0.09, y0, y1, NAVY, { under: true }); if (m.level < 2) return; m.box(f, u0 + 0.045, u1 - 0.045, 0.09, 0.102, y0 + 0.045, y1 - 0.045, GILT, { under: true }); m.box(f, u0 + 0.055, u1 - 0.055, 0.102, 0.114, y0 + 0.055, y1 - 0.055, SEABLUE, { under: true });
+  for (const [name, y, high, wide] of words) lettering(m, f, name, { mid: (u0 + u1) / 2, o: 0.124, y: y0 + y, high, wide, look: PAPER });
 }
 // The hanging sign: a mermaid sitting over an anchor, black and gold on blue.
 function mermaidSign(m, g, mid, y0, W, H) {
