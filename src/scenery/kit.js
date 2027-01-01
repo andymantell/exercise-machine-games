@@ -43,7 +43,7 @@ function light(m, f, u0, u1, o, y0, y1, look, all, { bar = 0.045, thick = 0.04, 
   for (let n = 1; n < grid[0]; n++) { const c = i + ((j - i) * n) / grid[0]; b(c - w, c + w, k, l, thick * 0.85, 0.006); }
   for (let n = 1; n < grid[1]; n++) { const c = k + ((l - k) * n) / grid[1]; b(i, j, c - w, c + w, thick * 0.8, 0.006); }
   const g = o + thick * 0.4, pts = [[i, g, k], [j, g, k], [j, g, l], [i, g, l]], at = new Map(pts.map((p) => [f.at(...way(p)).join(), [p[0] - all.u0, p[2] - all.y0]]));
-  m.flat(f, pts.map(way), [0, 1, 0], { ...GLASS, seed: all.seed, face: [all.u1 - all.u0, all.y1 - all.y0], uv: (p) => at.get(p.join()) });
+  m.flat(f, pts.map(way), [0, 1, 0], { ...GLASS, seed: all.seed, face: all.bare ? [0.6, 1] : [all.u1 - all.u0, all.y1 - all.y0], uv: all.bare ? () => [0.3, 0] : (p) => at.get(p.join()) });
   if (net && m.level > 1) { // a net curtain in folds, close behind the glass
     const N = m.level > 2 ? 2 * Math.round((j - i) / 0.075) : 1, u = (k) => i + ((j - i) * k) / N, d = (k) => g + (k % 2 ? 0.009 : 0.003);
     for (let q = 0; q < N; q++) m.flat(f, [[u(q), d(q), k], [u(q + 1), d(q + 1), k], [u(q + 1), d(q + 1), l], [u(q), d(q), l]], [0, 1, 0], NET[q % 2]);
@@ -53,7 +53,7 @@ function light(m, f, u0, u1, o, y0, y1, look, all, { bar = 0.045, thick = 0.04, 
 // A window in the hole u0..u1, y0..y1, its back at o. style: as Maker.window has them. make: 'sash' or 'casement', or by its shape. ajar: whether one of its lights may stand open, or the number of the one that does.
 export function window(m, f, o, { u0, u1, y0, y1, style = 'cross', frame = 0.065, look, make, ajar = true, bars, seed }) {
   const paint = look && look.open === PAINT ? look : look ? { ...PAINTS.white, color: look.color } : PAINTS.white, own = typeof style === 'object', W = u1 - u0, H = y1 - y0, n = own ? style.split.length + 1 : typeof style === 'number' ? style : { cross: 2, pair: 2, tall: 1, one: 1, door: 2 }[style] ?? 1;
-  const s = seedOf(f, u0, y0), all = { u0, u1, y0, y1, seed: seed ?? Math.floor(chance(s) * 255) }, B = (a, b, c, d, t = 0.05, from = 0) => block(m, f, a, b, o + from, o + t, c, d, paint), w = Math.min(frame * 0.75, W * 0.1), edge = [u0 + w];
+  const s = seedOf(f, u0, y0), all = { u0, u1, y0, y1, seed: seed ?? Math.floor(chance(s) * 255), bare: own && style.curtains === false }, B = (a, b, c, d, t = 0.05, from = 0) => block(m, f, a, b, o + from, o + t, c, d, paint), w = Math.min(frame * 0.75, W * 0.1), edge = [u0 + w];
   m.flat(f, [[u0, o - 0.05, y0], [u1, o - 0.05, y0], [u1, o - 0.05, y1], [u0, o - 0.05, y1]], [0, 1, 0], DARK);
   B(u0, u0 + w, y0, y1, 0.062, -0.05); B(u1 - w, u1, y0, y1, 0.062, -0.05); B(u0 + w, u1 - w, y1 - w, y1, 0.062, -0.05); block(m, f, u0, u1, o - 0.05, o + 0.095, y0, y0 + w * 0.9, paint, { way: ([u, p, y]) => [u, p, y > y0 + 0.02 ? y - (p - o) * 0.16 : y] }); // its own sill falls outward
   for (let i = 1; i < n; i++) { const c = u0 + W * (own ? style.split[i - 1] : i / n); B(c - w * 0.5, c + w * 0.5, y0 + w * 0.9, y1 - w, 0.062, -0.05); edge.push(c); }

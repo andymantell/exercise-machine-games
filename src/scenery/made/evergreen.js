@@ -15,21 +15,26 @@ import { F, pot, sash, stack } from './paintedterrace.js';
 
 const of = (layer, hex) => ({ layer: LAYER[layer], color: lin(hex) }), gloss = (hex, as = 'white') => ({ ...PAINTS[as], color: lin(hex) });
 const LEFT = -28.5, JOIN = -19.2, RIGHT = -9.65, FOOT = 3.4, MID = -2.17, RIDGE = 10.1, HIGH = 8.37, LOW = 8.08; // HIGH and LOW: where the roofs meet the walls, Evergreen's and Pelistry's
-const WHITEWALL = of('render', 0xf0f1ee), WHITE = gloss(0xf3f3f0), SILL = of('slate', 0x55585c), GREY = gloss(0x5c606b, 'grey'), DARK = gloss(0x2a2b30, 'black'), BOX = gloss(0x3a3b3f, 'black'), PIPE = gloss(0x55585b, 'grey'), ZINC = gloss(0x8d8f8e, 'grey');
-const STONE = { tones: [0xb9ab98, 0xa99b88, 0xc6b9a6, 0xa48f78, 0xb79f82, 0xbfae9c, 0xa5836a, 0xc4a884, 0xb0a292, 0xbd9778].map(lin), look: of('coursed', 0xc4ab8c), mortar: of('concrete', 0xbd9661), high: [0.21, 0.36], long: [0.26, 0.72], rag: 0.03, joint: 0.02, vary: 0.24, swell: 0.02, split: 0.26, rough: 0.01, seed: 5 };
+const WHITEWALL = of('render', 0xf0f1ee), WHITE = gloss(0xf3f3f0), SILL = of('slate', 0x55585c), GREY = gloss(0x53555a, 'grey'), DARK = gloss(0x2a2b30, 'black'), BOX = gloss(0x3a3b3f, 'black'), PIPE = gloss(0x55585b, 'grey'), ZINC = gloss(0x8d8f8e, 'grey');
+const STONE = { tones: [0xc4b49e, 0xb5a48d, 0xd0c1ac, 0xad967c, 0xc0a686, 0xc9b6a1, 0xb08d72, 0xccae88, 0xbbab98, 0xc59d7b].map(lin), look: of('coursed', 0xc4ab8c), mortar: of('concrete', 0xb39a77), high: [0.23, 0.39], long: [0.3, 0.8], rag: 0.03, joint: 0.011, vary: 0.17, swell: 0.013, split: 0.2, rough: 0.016, seed: 5 };
 const BIG = [0xc6b199, 0xbba58b, 0xcab8a2].map((c) => of('concrete', c)), BEAM = of('boards', 0x2b211b), LEAD = of('render', 0x56645d), BACKS = of('render', 0xb7ad9a), FELT = of('concrete', 0x77787a), SLATE = of('slate', 0x4d4a47);
-const ROCKS = [0x8a7a64, 0x7a6b56, 0x968670, 0x6d6252, 0x84735a].map((c) => of('concrete', c)), EARTH = of('concrete', 0x4b4033), PATH = of('concrete', 0xb3a18d), YARD = of('concrete', 0x9d9384), TEAK = gloss(0x4a2a22, 'varnish'), CANE = [0x9a8163, 0x8a7154, 0xa88e6e].map((c) => of('boards', c)), CUSHION = of('render', 0x9a969b), RED = gloss(0xc00d14, 'red');
+const ROCKS = [0x8a7a64, 0x7a6b56, 0x968670, 0x6d6252, 0x84735a].map((c) => of('concrete', c)), EARTH = of('concrete', 0x4b4033), PATH = of('concrete', 0xb3a18d), YARD = of('concrete', 0x9d9384), TEAK = gloss(0x4a2a22, 'varnish'), CANE = [0x9a8163, 0x8a7154, 0xa88e6e].map((c) => of('boards', c)), CUSHION = of('render', 0x857f84), RED = gloss(0xc00d14, 'red');
 const at = (u, o) => { const [x, , z] = F.at(u, o, 0); return [x, z]; }, turn = (a, b) => Math.atan2(F.t[1] * a + F.n[1] * b, F.t[0] * a + F.n[0] * b);
 const facing = (u, o, a) => { const [x, z] = at(u, o), c = Math.cos(a), s = Math.sin(a); return new Frame(x, z, F.t[0] * c + F.n[0] * s, F.t[1] * c + F.n[1] * s); }; // a frame of its own for a thing that stands at u, o; a: how far its front turns from the road towards the west
 
 // Evergreen's old roof has sunk in the middle, most at the ridge.
-const SAG = { __proto__: F, at: (u, o, y) => F.at(u, o, y - 0.14 * Math.sin((Math.PI * Math.min(JOIN - LEFT, Math.max(0, u - LEFT))) / (JOIN - LEFT)) * Math.min(1, Math.max(0, (0.2 - o) / (0.2 - MID)))) };
+const SAG = { __proto__: F, at: (u, o, y) => F.at(u, o, y - 0.14 * Math.sin((Math.PI * Math.min(JOIN - LEFT, Math.max(0, u - LEFT))) / (JOIN - LEFT)) * Math.max(0, 1 - Math.abs(o - MID) / (0.2 - MID))) };
 
 // The front slope of plain tiles, hung one by one, over a roof of the usual sort.
-function tiled(m, f, u0, u1, eave, { strips, cover, tiles, spout, back, ...skin }) {
-  const fall = (RIDGE - eave) / -MID, step = (u1 - u0) / strips; for (let i = 0; i < strips; i++) m.roof(f, { u0: u0 + i * step, u1: u0 + (i + 1) * step, mid: MID, ridge: RIDGE, front: [0, eave], back, cover, eaves: 0.2, gutter: false, tiles });
+function tiled(m, f, u0, u1, eave, { strips, cover, tiles, spout, back, lift = 0.012, ...skin }) {
+  const fall = (RIDGE - eave) / -MID, step = (u1 - u0) / strips; if (!strips) m.roof(f, { u0, u1, mid: MID, ridge: RIDGE, front: [0, eave], back, cover, eaves: 0.2, gutter: false, tiles });
+  else for (let i = 0; i < strips; i++) { // the kit's roof is straight; this one bends with its frame
+    const a = u0 + ((u1 - u0) * i) / strips, b = u0 + ((u1 - u0) * (i + 1)) / strips, low = eave - fall * 0.2, [ob, yb] = back, k = (RIDGE - yb) / (MID - ob), bar = (o0, y0, o1, y1) => [[a, o0, y0], [b, o0, y0], [b, o1, y1], [a, o1, y1]];
+    m.flat(f, bar(0.2, low + 0.04, MID, RIDGE + 0.04), [0, fall, 1], cover); m.flat(f, bar(ob, yb + 0.04, MID, RIDGE + 0.04), [0, -k, 1], cover); if (m.level > 0) { m.flat(f, bar(0, eave - 0.06, 0.2, low - 0.02), [0, 0, -1], of('boards', 0x3a3530)); m.flat(f, bar(0.2, low - 0.02, 0.2, low + 0.04), [0, 1, 0], cover); }
+    if (m.level > 1) block(m, f, a, b, MID - 0.11, MID + 0.11, RIDGE - 0.03, RIDGE + 0.1, tiles, { back: true, c: 0.01, way: ([u, o, y]) => [u, o, y - Math.abs(o - MID) * 0.7] });
+  }
   if (m.level > 2) gutter(m, F, u0, u1, 0.2, eave - fall * 0.2 + 0.02, spout); else if (m.level > 1) m.box(F, u0, u1, 0.2, 0.31, eave - fall * 0.2 - 0.05, eave - fall * 0.2 + 0.07, spout, { under: true, back: true });
-  if (m.level > 1) slated(m, f, { left: () => u0, right: () => u1, top: [MID, RIDGE + 0.05], foot: [0.25, eave - fall * 0.25 + 0.05], wide: 0.19, gauge: 0.1, thick: 0.02, ...skin });
+  if (m.level > 1) slated(m, f, { left: () => u0, right: () => u1, top: [MID, RIDGE + 0.05 + lift], foot: [0.25, eave - fall * 0.25 + 0.05 + lift], wide: 0.19, gauge: 0.1, thick: 0.02, backed: !strips, ...skin });
 }
 // Plain shapes behind: a block under felt; a slope from one line down to another; a gabled wing whose ridge runs away from the front.
 const wallAt = (m, f, u0, u1, o, top, look, holes) => m.wall(f, { u0, u1, o, y0: FOOT, top, look, holes });
@@ -55,17 +60,17 @@ function gardenWall(m, line, foot, top, seed) {
 }
 
 function evergreen(m) {
-  const fine = m.level > 1, near = m.level > 2, grid = { style: { split: [], grid: [4, 4] }, frame: 0.1, deep: 0.16, paint: GREY }, dark = { style: { split: [], grid: [4, 4], net: false } }, up = (a, b, more) => sash(a, b, 6.66, 7.92, 4, { ...grid, ...more }), door = { u0: -23.99, u1: -23.05, y0: 4.25, y1: 6.08 };
-  const holes = [up(-26.07, -25.21, { ajar: 0, ...dark }), up(-23.92, -23.07), up(-21.74, -20.85, { ajar: 0, ...dark }), sash(-26.12, -25.03, 4.84, 5.92, 4, { ...grid, ...dark }), sash(-21.7, -20.81, 5.0, 5.92, 4, { ...grid, ...dark }), { ...door, style: 'door', leaf: 'half', deep: 0.34, step: false, lock: 'left', paint: GREY, frame: GREY, sill: false }];
+  const fine = m.level > 1, near = m.level > 2, grid = { style: { split: [], grid: [4, 4] }, frame: 0.1, deep: 0.16, paint: GREY }, dark = { style: { split: [], grid: [4, 4], curtains: false } }, up = (a, b, more) => sash(a, b, 6.66, 7.92, 4, { ...grid, ...more }), door = { u0: -23.99, u1: -23.05, y0: 4.25, y1: 6.08 };
+  const holes = [up(-26.07, -25.21, { ajar: 0, ...dark }), up(-23.92, -23.07, dark), up(-21.74, -20.85, { ajar: 0, ...dark }), sash(-26.12, -25.03, 4.84, 5.92, 4, { ...grid, ...dark }), sash(-21.7, -20.81, 5.0, 5.92, 4, { ...grid, ...dark }), { ...door, style: 'door', leaf: 'half', deep: 0.34, step: false, lock: 'left', paint: GREY, frame: GREY, sill: false }];
   // timber over the windows upstairs, long stones over those below, a stained board over the door
   const over = [[-26.3, -24.98], [-24.18, -22.8], [-21.95, -20.6]].map(([a, b]) => ({ u0: a, u1: b, y0: 7.92, y1: 8.1 })), long = [[-26.45, -24.85, 5.92, 6.22], [-21.95, -20.6, 5.92, 6.17], [-24.2, -22.86, 6.16, 6.42]];
   const wall = { u0: LEFT, u1: JOIN, y0: FOOT, top: [[LEFT, HIGH - 0.05], [JOIN, HIGH - 0.05]], holes }, skip = [...over, ...long.map(([u0, u1, y0, y1]) => ({ u0, u1, y0, y1 })), { u0: -24.1, u1: -22.95, y0: 6.08, y1: 6.16 }]; granite(m, F, wall, 'coursed', { ...STONE, skip });
   if (fine) { for (const b of over) m.box(F, b.u0, b.u1, -0.14, 0.012, b.y0, b.y1, BEAM, { under: true }); long.forEach(([a, b, y0, y1], i) => block(m, F, a + 0.01, b - 0.01, -0.15, 0.03, y0 + 0.006, y1 - 0.006, BIG[i], { c: 0.02 })); m.box(F, -24.1, -22.95, -0.3, 0.008, 6.08, 6.16, of('boards', 0x5d2f20), { under: true }); }
   // old plain tiles, dark with moss to the west, grey and orange above
-  const grown = lichen({ ridge: 0.5, all: 0.16, long: JOIN - LEFT, seed: 4 });
-  tiled(m, SAG, LEFT, JOIN, HIGH, { strips: m.level > 1 ? 6 : 1, back: [-3.95, RIDGE - 1.78 * 0.797], cover: of('slate', 0x5c5049), tiles: of('concrete', 0x6a5f54), spout: ZINC, grown, slate: [0x6f625a, 0x5f534c, 0x7b6e66, 0x57493f, 0x857a73], growth: [0x9a6c3c, 0x8d7c6c, 0xa37a48, 0x8a7866], seed: 7 });
+  const grown = lichen({ ridge: 0.4, all: 0.07, long: JOIN - LEFT, seed: 4 });
+  tiled(m, SAG, LEFT, JOIN, HIGH, { strips: m.level > 1 ? 9 : 1,  back: [-3.95, RIDGE - 1.78 * 0.797], cover: of('slate', 0x5c5049), tiles: of('concrete', 0x6a5f54), spout: ZINC, grown, slate: [0x655850, 0x574b44, 0x70635b, 0x4f4238, 0x7a6e66], growth: [0x8c6236, 0x7d6c5c, 0x946c3e, 0x796857], seed: 7 });
   if (near) for (let i = 0; i < 150; i++) { // cushions of moss lodged on it, thickest at the west end
-    const q = chance(i * 3.3 + 2), u = LEFT + 0.25 + (JOIN - LEFT - 0.5) * (i % 2 ? q : q * q), o = 0.1 - 2.1 * chance(i * 5.1 + 1), y = RIDGE - (o - MID) * 0.797 + 0.06, r = 0.022 + 0.045 * chance(i * 7.7) ** 2, [x, h, z] = SAG.at(u, o, y); m.mesh.lathe({ x, z, sides: 6, rings: [[r * 1.15, h - 0.04], [r, h + r * 0.35], [r * 0.5, h + r * 0.75], [0.001, h + r * 0.85]], ...of('render', [0x3b2f24, 0x4a3a2b, 0x33291f][i % 3]) });
+    const q = chance(i * 3.3 + 2), u = LEFT + 0.25 + (JOIN - LEFT - 0.5) * (i % 2 ? q : q * q), o = 0.1 - 2.1 * chance(i * 5.1 + 1), y = RIDGE - (o - MID) * 0.797 + 0.08, r = 0.022 + 0.045 * chance(i * 7.7) ** 2, [x, h, z] = SAG.at(u, o, y); m.mesh.lathe({ x, z, sides: 6, rings: [[r * 1.15, h - 0.04], [r, h + r * 0.35], [r * 0.5, h + r * 0.75], [0.001, h + r * 0.85]], ...of('render', [0x3b2f24, 0x4a3a2b, 0x33291f][i % 3]) });
   }
   if (m.level > 0) m.flat(F, [[JOIN, 0.2, LOW - 0.2 * 0.931], [JOIN, 0.2, HIGH - 0.2 * 0.797 + 0.06], [JOIN, MID, RIDGE + 0.06], [JOIN, MID, RIDGE]], [1, 0, 0], LEAD); // the step down to Pelistry's roof
   if (fine) { m.box(F, LEFT, LEFT + 0.14, MID, MID + 0.1, RIDGE, RIDGE + 0.1, BACKS); block(m, F, LEFT, LEFT + 0.13, 0, 1, 0.03, 0.12, of('concrete', 0xb5aa98), { way: ([u, s, y]) => [u, MID + s * (0.2 - MID), RIDGE - 0.797 * s * (0.2 - MID) + y] }); } // mortar where it meets the cream house
@@ -77,8 +82,8 @@ function evergreen(m) {
 
   // on the wall: boxes of petunias, the house's sign, three plaques, a meter's cream door, a red letter box on a stone
   for (const [a, b, i] of [[-26.05, -25.12, 0], [-23.7, -22.92, 1], [-21.9, -20.7, 2]]) block(m, F, a - (i === 1 ? 0.18 : 0), b, 0.01, 0.23, 6.36, 6.56, BOX, { c: 0.004, way: ([u, o, y]) => [u, o * (y < 6.45 ? 0.86 : 1), y] });
-  m.box(F, -22.81, -22.19, 0, 0.03, 5.85, 6.15, of('slate', 0x6c6d6a)); lettering(m, F, 'evergreen', { mid: -22.5, o: 0.037, y: 6.025, high: 0.052, wide: 0.51, look: WHITE }); lettering(m, F, 'guest house', { mid: -22.5, o: 0.037, y: 5.915, high: 0.052, wide: 0.335, look: WHITE });
-  for (const [u, back, mark] of [[-22.33, 0xeeeeea, 0xb9788c], [-22.17, 0x1f2a73, 0xd98a98], [-22.01, 0xc4261c, 0xf0e6da]]) { m.box(F, u, u + 0.135, 0, 0.02, 5.43, 5.64, gloss(back)); const c = u + 0.0675, R = 0.04; if (near) { m.flat(F, Array.from({ length: 10 }, (_, i) => [c + R * Math.cos(i * 0.628), 0.024, 5.56 + R * 1.1 * Math.sin(i * 0.628)]), [0, 1, 0], gloss(mark)); m.box(F, c - 0.035, c + 0.035, 0.02, 0.023, 5.465, 5.478, gloss(mark)); } }
+  m.box(F, -22.81, -22.19, 0, 0.05, 5.85, 6.15, of('slate', 0x6c6d6a)); lettering(m, F, 'evergreen', { mid: -22.5, o: 0.056, y: 6.025, high: 0.052, wide: 0.51, look: WHITE }); lettering(m, F, 'guest house', { mid: -22.5, o: 0.056, y: 5.915, high: 0.052, wide: 0.335, look: WHITE });
+  for (const [u, back, mark] of [[-22.33, 0xeeeeea, 0xb9788c], [-22.17, 0x1f2a73, 0xd98a98], [-22.01, 0xc4261c, 0xf0e6da]]) { m.box(F, u, u + 0.135, 0, 0.04, 5.43, 5.64, gloss(back)); const c = u + 0.0675, R = 0.04; if (near) { m.flat(F, Array.from({ length: 10 }, (_, i) => [c + R * Math.cos(i * 0.628), 0.044, 5.56 + R * 1.1 * Math.sin(i * 0.628)]), [0, 1, 0], gloss(mark)); m.box(F, c - 0.035, c + 0.035, 0.02, 0.043, 5.465, 5.478, gloss(mark)); } }
   m.box(F, -27.46, -27.12, 0, 0.1, 5.36, 5.95, gloss(0xcdbba0, 'cream')); m.box(F, -22.56, -21.98, 0.08, 0.5, 4.3, 4.62, BIG[1]); // and what the letter box stands on
   block(m, F, -22.44, -22.08, 0.16, 0.42, 4.62, 5.06, RED, { c: 0.02, back: true }); block(m, F, -22.47, -22.05, 0.13, 0.46, 5.0, 5.13, RED, { c: 0.05, back: true }); m.box(F, -22.38, -22.14, 0.42, 0.432, 4.93, 4.955, of('concrete', 0x140a0a)); m.box(F, -22.37, -22.15, 0.42, 0.428, 4.7, 4.86, gloss(0xa80b12, 'red'));
 }
@@ -91,7 +96,7 @@ function chair(m, u, o, y, a, wide = 0.66) {
   for (let i = 0; i < 11; i++) { const h = 0.06 + i * 0.03; box(-w, w, -0.33, 0.32, h, h + 0.027, L(i), 0.006); } // rounds of cane below the seat
   for (let i = 0; i < 19; i++) { const h = 0.39 + i * 0.029, t = Math.max(0, (i - 13) / 6), n = w * Math.sqrt(1 - 0.55 * t * t); box(-n, n, -0.4, -0.31, h, h + 0.026, L(i * 2), 0.008, lie); }
   for (const s of [-1, 1]) { for (let i = 0; i < 8; i++) { const h = 0.39 + i * 0.029, e = 0.33 - 0.03 * Math.max(0, i - 5); box(s * w - 0.035, s * w + 0.035, -0.35, e, h, h + 0.026, L(i + s + 1), 0.008); } const P = [[s * w, -0.4, 0.78], [s * (w + 0.01), -0.3, 0.66], [s * (w + 0.015), 0.1, 0.635], [s * (w + 0.01), 0.33, 0.6], [s * w, 0.36, 0.45], [s * w, 0.34, 0.05]]; for (let i = 1; i < P.length; i++) m.mesh.bar(g.at(P[i - 1][0], P[i - 1][1], y + P[i - 1][2]), g.at(P[i][0], P[i][1], y + P[i][2]), 0.036, L(i), 7); }
-  for (let k = 0, n = wide > 1 ? 2 : 1; k < n; k++) { const a0 = -w + 0.05 + ((2 * w - 0.1) * k) / n, a1 = a0 + (2 * w - 0.1) / n; box(a0 + 0.006, a1 - 0.006, -0.29, 0.34, 0.385, 0.485, CUSHION, 0.035); box(a0 + 0.02, a1 - 0.02, -0.33, -0.2, 0.47, 0.96, of('render', 0xa39fa4), 0.05, lie); }
+  for (let k = 0, n = wide > 1 ? 2 : 1; k < n; k++) { const a0 = -w + 0.05 + ((2 * w - 0.1) * k) / n, a1 = a0 + (2 * w - 0.1) / n; box(a0 + 0.006, a1 - 0.006, -0.29, 0.34, 0.385, 0.485, CUSHION, 0.035); box(a0 + 0.02, a1 - 0.02, -0.33, -0.2, 0.47, 0.96, of('render', 0x8e888c), 0.05, lie); }
 }
 
 const TERRACE = 4.45, WAY = 4.18, WEST = [[-28.35, 4.3], [-25.6, 4.32], [-23.5, 4.3]], EAST = [[-22.3, 4.3], [-20.6, 4.2], [-19.1, 4.15]];
@@ -105,14 +110,14 @@ function evergreenGarden(m) {
   for (let i = 1; i < 3; i++) { const [a, b] = [fence[i - 1], fence[i]], [g, L] = seg(a, b), y = (u, h) => a[2] + ((b[2] - a[2]) * u) / L + h; for (const [lo, hi, w] of fine ? [[-0.1, -0.02, 0.05], [-0.5, -0.43, 0.025]] : [[-0.5, -0.02, 0.02]]) block(m, g, 0, L, -w, w, lo, hi, DARK, { back: true, c: 0.005, way: ([u, o, h]) => [u, o, y(u, h)] }); if (near) for (let u = 0.14; u < L - 0.08; u += 0.16) block(m, g, u - 0.02, u + 0.02, -0.018, 0.018, -0.56, -0.08, DARK, { back: true, c: 0.003, way: ([p, o, h]) => [p, o, y(p, h)] }); }
   // the trunks: a windmill palm in its coat of old leaf bases, a cabbage palm that forks twice; heads are plants
   const hair = of('render', 0x2c211b), xz = at(-25.62, 3.4); m.mesh.lathe({ x: xz[0], z: xz[1], sides: near ? 14 : 7, rings: [[0.21, 4.2], [0.185, 4.8], [0.185, 6.2], [0.2, 7.3], [0.14, 8.0]], ...hair });
-  if (fine) for (let i = 0, n = near ? 900 : 140; i < n; i++) { const a = i * 2.39996, y = 4.5 + (3.5 * i) / n, c = Math.cos(a), s = Math.sin(a), q = chance(i * 3.1), l = 0.07 + 0.1 * q, w = near ? 0.018 : 0.04, r = 0.185, pale = i % 23 === 0, look = of('render', pale ? 0xa89a86 : [0x45372c, 0x33271f, 0x55473a, 0x241b16][i % 4]); m.mesh.blade([[xz[0] + c * r - s * w, y, xz[1] + s * r + c * w], [xz[0] + c * r + s * w, y, xz[1] + s * r - c * w], [xz[0] + c * (r + 0.035 + 0.04 * q) + s * 0.05, y + (q > 0.6 ? -l : l * 0.4), xz[1] + s * (r + 0.035 + 0.04 * q) - c * 0.05]], [c, 0.2, s], look); }
-  const bark = of('concrete', 0x6b5d4f), limb = (p, q, r, n = 9) => m.mesh.bar(F.at(...p), F.at(...q), r, bark, near ? n : 5); limb([-22.84, 4.2, 4.1], [-22.8, 4.2, 5.7], 0.16); limb([-22.8, 4.2, 5.7], [-22.82, 4.2, 6.65], 0.15); const forks = [[-22.95, 4.25, 7.75], [-21.3, 4.2, 7.95], [-23.5, 4.0, 8.05], [-22.3, 3.8, 8.2], [-22.7, 4.7, 8.1]], knees = [[-23.0, 4.22, 7.1], [-22.15, 4.2, 7.2]];
-  if (fine) { for (const k of knees) limb([-22.82, 4.2, 6.58], k, 0.1, 7); forks.forEach((h, i) => limb(knees[i === 1 || i === 3 ? 1 : 0], [h[0], h[1], h[2] - 0.15], 0.07, 6)); } else limb([-22.82, 4.2, 6.6], [-22.5, 4.2, 7.7], 0.12);
-  const heads = []; for (const [i, [u, o, y]] of forks.entries()) if (fine || i < 2) { heads.push(['crown', ...at(u, o), y, fine ? 1.75 : 1.5, i * 1.9, 0]); if (near) heads.push(['saltcrown', ...at(u, o), y - 0.14, 1.45, i * 2.3 + 1, 0]); } plant(m.mesh, heads, m.level, true);
-  windmill(m, -25.62, 3.4, 8.05);
+  if (fine) for (let i = 0, n = near ? 900 : 140; i < n; i++) { const a = i * 2.39996, y = 4.5 + (3.5 * i) / n, c = Math.cos(a), s = Math.sin(a), q = chance(i * 3.1), pale = i % 13 === 0, l = (0.07 + 0.1 * q) * (pale ? 0.5 : 1), w = near ? (pale ? 0.01 : 0.018) : 0.04, r = 0.185, look = of('render', pale ? 0xa89a86 : [0x45372c, 0x33271f, 0x55473a, 0x241b16][i % 4]); m.mesh.blade([[xz[0] + c * r - s * w, y, xz[1] + s * r + c * w], [xz[0] + c * r + s * w, y, xz[1] + s * r - c * w], [xz[0] + c * (r + 0.035 + 0.04 * q) + s * 0.05, y + (q > 0.6 ? -l : l * 0.4), xz[1] + s * (r + 0.035 + 0.04 * q) - c * 0.05]], [c, 0.2, s], look); }
+  const bark = of('render', 0x5d5044), limb = (p, q, r, n = 9) => m.mesh.bar(F.at(...p), F.at(...q), r, bark, near ? n : 5); limb([-22.76, 4.2, 4.1], [-22.73, 4.2, 5.7], 0.13); limb([-22.73, 4.2, 5.7], [-22.78, 4.2, 6.65], 0.13); const forks = [[-22.95, 4.25, 7.75], [-21.3, 4.2, 7.95], [-23.5, 4.0, 8.05], [-22.3, 3.8, 8.2], [-22.7, 4.7, 8.1]], knees = [[-23.0, 4.22, 7.1], [-22.15, 4.2, 7.2]];
+  if (fine) { for (const k of knees) limb([-22.78, 4.2, 6.58], k, 0.1, 7); forks.forEach((h, i) => limb(knees[i === 1 || i === 3 ? 1 : 0], [h[0], h[1], h[2] - 0.15], 0.07, 6)); } else limb([-22.82, 4.2, 6.6], [-22.5, 4.2, 7.7], 0.12);
+  const heads = []; for (const [i, [u, o, y]] of forks.entries()) if (m.level > 0.5 || i < 2) { heads.push(['crown', ...at(u, o), y, fine ? 1.75 : 1.5, i * 1.9, 0]); if (near || m.level === 1) heads.push(['saltcrown', ...at(u, o), y - 0.14, 1.45, i * 2.3 + 1, 0]); } plant(m.mesh, heads, m.level, true);
+  windmill(m, -25.62, 3.4, 8.2);
   if (!fine) return;
 
-  chair(m, -25.45, 0.85, T, 0.05); chair(m, -26.95, 0.7, T, -0.25); chair(m, -26.35, 3.45, T, -1.1); chair(m, -27.15, 3.85, T, -0.75); chair(m, -21.95, 1.45, T, -0.9); chair(m, -20.45, 0.55, T, 0, 1.3); chair(m, -19.65, 1.75, T, 1.35);
+  chair(m, -25.45, 0.85, T, 0.05); chair(m, -26.95, 0.7, T, -0.25); chair(m, -26.2, 3.35, T, -1.2, 0.74); chair(m, -26.7, 4.05, T, -0.9, 0.74); chair(m, -21.95, 1.45, T, -0.9); chair(m, -20.45, 0.55, T, 0, 1.3); chair(m, -19.65, 1.75, T, 1.35);
   round(m, -26.15, 0.85, T, 0.24, 0.62, of('boards', 0x9b8060)); oval(m, -21.05, 1.55, T, 0.72, 0.5);
   { const g = facing(-24.83, 2.3, 0.05), wood = (i) => of('boards', [0xd2c1b0, 0xc6b3a2, 0xdccdbd][i % 3]); for (let i = 0; i < 4; i++) block(m, g, -0.48 + i * 0.242, -0.485 + (i + 1) * 0.242, -0.3, 0.3, T + 0.47, T + 0.56, wood(i), { back: true, c: 0.008 }); for (const o of [-0.24, 0.2]) m.box(g, -0.44, 0.44, o, o + 0.05, T, T + 0.47, wood(1), { back: true }); m.box(g, -0.45, 0.45, -0.24, 0.25, T + 0.12, T + 0.17, wood(2), { back: true }); } // a low table of thick boards
   // a folding chair, red; the steeple of iron rods in its pot, for a rose
@@ -132,16 +137,16 @@ function oval(m, u, o, y, a, b) {
 // The head of a windmill palm: fans on stalks, a skirt of dead ones hanging round the trunk (P1406 shows little but the skirt).
 function windmill(m, u, o, y) {
   const fine = m.level > 1, near = m.level > 2, [x, z] = at(u, o), green = [0x4b5f30, 0x5c7038, 0x3e5028], dead = [0x5d4838, 0x86705b, 0x463527, 0x9a866e];
-  for (let i = 0, n = near ? 44 : fine ? 26 : 9; i < n; i++) {
+  for (let i = 0, n = near ? 44 : fine ? 26 : m.level > 0.5 ? 22 : 7; i < n; i++) {
     const k = (i + 0.5) / n, old = k > 0.52, q = chance(i * 3.7), a = i * 2.39996, c = Math.cos(a), s = Math.sin(a), t = old ? 2.25 + 0.6 * ((k - 0.52) / 0.48) + 0.15 * q : 0.3 + 1.35 * (k / 0.52), stalk = old ? 0.34 + 0.22 * q : 0.6 + 0.2 * q, R = (fine ? 0.62 : 0.8) * (old ? 0.72 : 1), hub = [x + c * (0.12 + Math.sin(t) * stalk), y - (old ? 0.15 : 0) + Math.cos(t) * stalk, z + s * (0.12 + Math.sin(t) * stalk)];
     const look = of('render', (old ? dead : green)[i % (old ? 4 : 3)]), d = [c * Math.sin(t), Math.cos(t) - 0.15, s * Math.sin(t)], e = [-s, 0, c]; if (fine) m.mesh.bar([x + c * 0.08, y - (old ? 0.15 : 0), z + s * 0.08], hub, 0.011, of('render', old ? 0x6a5545 : 0x59693a), 4);
-    for (let j = 0, f = near ? 15 : fine ? 7 : 3; j < f; j++) { const b = (j / (f - 1) - 0.5) * (old ? 1.15 : 3.6), L = R * (0.75 + 0.3 * chance(i * 5 + j)) * (1 - 0.1 * Math.abs(b)), w = (near ? (old ? 0.011 : 0.022) : fine ? 0.05 : 0.16), C = Math.cos(b), S = Math.sin(b), v = [0, 1, 2].map((r) => d[r] * C + e[r] * S), p = [0, 1, 2].map((r) => e[r] * C - d[r] * S), mid = [0, 1, 2].map((r) => hub[r] + v[r] * L * 0.55), end = [hub[0] + v[0] * L, hub[1] + v[1] * L - (old ? 0.12 : 0.07), hub[2] + v[2] * L]; m.mesh.blade([hub, mid.map((h, r) => h + p[r] * w), end, mid.map((h, r) => h - p[r] * w)], [c * 0.5, 0.8, s * 0.5], look, [0.75, 0.95, 1, 0.95]); }
+    for (let j = 0, f = near ? (old ? 11 : 15) : fine ? 7 : 3; j < f; j++) { const b = (j / (f - 1) - 0.5) * (old ? 1.15 : 3.6), L = R * (old && near ? 0.55 + 0.6 * chance(i * 5 + j) : 0.75 + 0.3 * chance(i * 5 + j)) * (1 - 0.1 * Math.abs(b)), w = (near ? (old ? 0.0085 : 0.022) : fine ? 0.05 : 0.16), C = Math.cos(b), S = Math.sin(b), v = [0, 1, 2].map((r) => d[r] * C + e[r] * S), p = [0, 1, 2].map((r) => e[r] * C - d[r] * S), mid = [0, 1, 2].map((r) => hub[r] + v[r] * L * 0.55), end = [hub[0] + v[0] * L, hub[1] + v[1] * L - (old ? 0.12 : 0.07), hub[2] + v[2] * L]; m.mesh.blade([hub, mid.map((h, r) => h + p[r] * w), end, mid.map((h, r) => h - p[r] * w)], [c * 0.5, 0.8, s * 0.5], old ? of('render', dead[(i * 3 + j) % 4]) : look, [0.75, 0.95, 1, 0.95]); }
   }
 }
 // A trunk from the sea set on end, rust red where its bark has gone, silver at its broken top, with a small notice on it.
 function driftwood(m, u, o, y) {
   const near = m.level > 2, n = near ? 20 : 8, P = [[0, 0.17, 0], [0.5, 0.16, 0.02], [1.0, 0.17, 0.01], [1.25, 0.125, -0.02], [1.42, 0.075, -0.05], [1.62, 0.05, -0.03], [1.8, 0.055, -0.04], [2.05, 0.014, -0.02]], [X, Z] = at(u, o), ring = (i) => Array.from({ length: n }, (_, k) => { const [h, r, lean] = P[i], a = (k * 6.2832) / n, q = r * (0.82 + 0.36 * chance(k * 3.1 + i * 0.7)); return [X + F.t[0] * lean + Math.cos(a) * q, y + h + 0.05 * (chance(k + i * 5) - 0.5) * (i ? 1 : 0), Z + F.t[1] * lean + Math.sin(a) * q]; });
-  for (let i = 1; i < P.length; i++) { const p = ring(i - 1), q = ring(i); for (let k = 0; k < n; k++) { const j = (k + 1) % n, grey = i > 4 || k % 9 === 1 || (i === 4 && k % 3 === 0); m.mesh.poly([p[k], q[k], q[j], p[j]], of('boards', grey ? [0xa89f95, 0x8a827a, 0x6d655d][k % 3] : [0x8a4526, 0x773c22, 0x955233, 0x5f3424][(k * 3) % 4])); } }
+  for (let i = 1; i < P.length; i++) { const p = ring(i - 1), q = ring(i); for (let k = 0; k < n; k++) { const j = (k + 1) % n, grey = i > 4 || k % 9 === 1 || (i === 4 && k % 3 === 0); m.mesh.poly([p[k], q[k], q[j], p[j]], of('render', grey ? [0xa89f95, 0x8a827a, 0x6d655d][k % 3] : [0x8a4526, 0x773c22, 0x955233, 0x5f3424][(k * 3) % 4])); } }
   m.box(F, u - 0.1, u + 0.12, o + 0.16, o + 0.19, y + 0.95, y + 1.1, WHITE, { back: true });
 }
 
@@ -152,10 +157,10 @@ function agave(m, u, o, y, size) {
 }
 
 function pelistry(m) {
-  const fine = m.level > 1, lace = (a, b, y0, y1, net = 'full') => sash(a, b, y0, y1, 3, { frame: 0.11, deep: 0.17, style: { net } });
+  const fine = m.level > 1, lace = (a, b, y0, y1, net = 'full') => sash(a, b, y0, y1, 3, { frame: 0.11, deep: 0.17, style: { net, curtains: false } });
   const holes = [lace(-17.23, -16.22, 6.57, 7.6), lace(-15.13, -14.1, 6.57, 7.6), lace(-13.15, -12.11, 6.57, 7.6), lace(-17.21, -16.2, 4.74, 5.79), lace(-13.12, -12.1, 4.76, 5.83, false), { u0: -15.07, u1: -14.18, y0: 4.12, y1: 5.93, style: 'door', leaf: 'slit', pane: [0.3, 0.82, 1.62], step: false, lock: 'right', paint: gloss(0x2b1d17, 'brown'), frame: WHITE, deep: 0.3, sill: false }];
   m.wall(F, { u0: JOIN, u1: RIGHT, y0: FOOT, top: [[JOIN, LOW], [RIGHT, LOW]], look: WHITEWALL, holes });
-  tiled(m, F, JOIN, RIGHT, LOW, { strips: 1, back: [-4.05, RIDGE - 1.88 * 0.931], cover: of('slate', 0x4f4439), tiles: of('concrete', 0x5d4a3c), spout: WHITE, grown: () => 0.03, slate: [0x5d5044, 0x554839, 0x65584b, 0x4d4135], seed: 3 });
+  tiled(m, F, JOIN, RIGHT, LOW, { back: [-4.05, RIDGE - 1.88 * 0.931], cover: of('slate', 0x4f4439), tiles: of('concrete', 0x5d4a3c), spout: WHITE, grown: () => 0.03, slate: [0x5d5044, 0x554839, 0x65584b, 0x4d4135], seed: 3 });
   // a second range behind under a roof of its own, and a wing at the east
   const BY = 8.52, E = -9.5; m.roof(F, { u0: -18.6, u1: RIGHT, mid: -6.8, ridge: 9.65, front: [-4.05, 8.48], back: [E, BY], cover: SLATE, eaves: 0.12, gutter: false, tiles: of('concrete', 0x5d4a3c) }); wallAt(m, B, -RIGHT, 18.6, -E, [[-RIGHT, BY], [18.6, BY]], WHITEWALL, turned([pane(-17.6, -16.8, 6.47, 7.81), pane(-14.85, -14.04, 6.76, 7.85), pane(-17.3, -16.2, 4.7, 5.8), back(-15.2, -14.3, 3.85)]));
   for (const [u, s] of [[-18.6, -1], [RIGHT, 1]]) { const g = F.across(u, 0, s), L = [[E, BY], [-6.8, 9.65], [-4.05, 8.48], [-3.6, 8.48]].map(([o, y]) => [-s * o, y]).sort((p, q) => p[0] - q[0]); wallAt(m, g, L[0][0], L[3][0], 0, L, WHITEWALL); }
@@ -182,8 +187,8 @@ function pelistryGarden(m) {
   if (near) for (let i = 0; i < 5; i++) cobble(m, F, -19.05 + i * 0.3, 0.1, FLOOR, [0.3, 0.24, 0.2], 0.2 * i, i * 3, ROCKS[i % 5]); // stones round the bed by the wall
 }
 
-const garden = (m, name, far) => { const rows = OWN.gardens[name]; if (m.level > 0) plant(m.mesh, m.level > 1 ? rows : rows.filter(([kind, , , , size], i) => far.test(kind) && size > 0.5 && i % 2), m.level); };
+const garden = (m, name, far) => { const rows = OWN.gardens[name]; if (m.level > 0) plant(m.mesh, m.level > 1 ? rows : rows.filter(([kind, , , , size], i) => far.test(kind) && size > 0.5 && (m.level > 0.5 || i % 3 === 0)), m.level); };
 const by = (build) => (mesh, level) => build(new Maker(mesh, level));
 export const EVERGREEN = {
-  992434311: by((m) => { evergreen(m); evergreenGarden(m); garden(m, 'evergreen', /bush|daisy|cape|euonymus/); }), 992434312: by((m) => { pelistry(m); pelistryGarden(m); garden(m, 'pelistry', /ice|bush|leafy|flax/); }),
+  992434311: by((m) => { evergreen(m); evergreenGarden(m); garden(m, 'evergreen', /daisies|gloss|agap/); }), 992434312: by((m) => { pelistry(m); pelistryGarden(m); garden(m, 'pelistry', /ice|gloss|rugosa|tussock|daisies/); }),
 };
