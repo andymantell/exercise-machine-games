@@ -14,7 +14,7 @@ test('the address says how things stand, and keeps the switches it does not know
 });
 
 test('the tide of one moment can be had again from an address', () => {
-  const now = new Date('2026-12-29T18:52Z'), then = conditionsFor(CONDITIONS.fresh, { year: 2026, now }), c = resolve({ course: 'nut-rock', year: 2026, sea: 'fresh', tide: then.moment }).sea;
+  const now = new Date('2026-12-29T18:52Z'), then = conditionsFor(CONDITIONS.fresh, { year: new Date().getFullYear(), now }), c = resolve({ course: 'nut-rock', year: 2026, sea: 'fresh', tide: then.moment }).sea; // the sun is that of this year's race day, whichever year it is
   assert.equal(then.moment, '2026-12-29T18:50');
   assert.deepEqual([c.tide, c.date, c.time], [then.tide, then.date, then.time]);
 });

@@ -265,7 +265,7 @@ These finishes were added to `WALLS` for them:
 
 At 184 outlines the 2023 laser survey finds nothing standing (gone, newer, or very low). Glasshouses are kept, since the laser goes through glass. So are any the
 360s show. Of the rest, 45 with flat ground are left out, and 12 whose map number is later than the survey are
-drawn from 2024 (**an inference** from the number, not a known date). One of these, 1329040168 north of the white pavilion on Par Beach's cricket field, is left out (`made/parbeach.js`): the field is shown as in 2012, nothing stands there in the laser survey or in four photographs of 2011 to 2016, and its walls, roof and height were guesses. A swimming pool drawn as a building is left out too.
+drawn from 2024 (**an inference** from the number, not a known date). The small hut 1025182559 on the bank below Soleil d'Or, Bryher, is drawn from 2019, for it is not in P627 of April 2018 (**an inference** too: nothing says when it was built). One of these, 1329040168 north of the white pavilion on Par Beach's cricket field, is left out (`made/parbeach.js`): the field is shown as in 2012, nothing stands there in the laser survey or in four photographs of 2011 to 2016, and its walls, roof and height were guesses. A swimming pool drawn as a building is left out too.
 
 Where a 360 and an earlier photograph disagreed, the roof was taken from the 360, which looks down on it, and the wall from the photograph, which is nearer. One Bryher polytunnel outline (row 2100 of `buildings.json` before this) is an open field in the 360. The café on Porthcressa has a curved
 roof with plants growing on it. Harry's Walls, one other ruin and four sunken bunkers were being drawn as roofed buildings, and are left out.
