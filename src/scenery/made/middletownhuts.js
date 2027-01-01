@@ -18,7 +18,7 @@ const LOOK = {
   right: [[1.0, 2.1, 23.55, 24.6, [0.5], [0, 0.62]]], pipes: ['right'], aerial: false, slab: false, sill: [WHITE, 0.085],
 };
 // x, z: the ridge's end over the south front; turn: along that front, west to east.
-const place = ({ x, z, turn: [tx, tz], garden, ...more }) => (mesh, level, b, Maker) => {
+export const place = ({ x, z, turn: [tx, tz], garden, ...more }) => (mesh, level, b, Maker) => {
   const m = new Maker(mesh, level), n = [-tz, tx]; chalet(m, { ...LOOK, at: [x - 4.043 * tx + n[0] * 0.37, z - 4.043 * tz + n[1] * 0.37, tx, tz], flue: null, ...more });
   if (garden && m.level > 0) plant(m.mesh, own.gardens[garden], m.level);
 };
