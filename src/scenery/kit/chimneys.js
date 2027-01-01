@@ -236,6 +236,25 @@ export function batteredStack(m, f, [a0, a1, b0, b1], y0, [c0, c1, d0, d1], y1, 
   m.flat(f, [0, 1, 2, 3].map((i) => [...corner(top, i), y1 + rise]), [0, 0, 1], tone);
 }
 
+const TAR = of('render', 0x3b3c3f), SHORT_POT = of('concrete', 0x3a3634);
+// A plain rendered stack painted black, under a slab with a sharp edge (Trinity Cottages, P698): plinth: [u0, u1, o0, o1, top] a broader foot it stands on; pots: [u, o, high, way] short dark pots, with a ridge tile laid over the mouth where `way` ('u' or 'o') is given; joint: the height of a
+// seam round it; slab: the slab's thickness, `over` how far it stands out, `lid` what it is made of.
+export function blackStack(m, f, { u0, u1, o0, o1, foot, top, slab = 0.13, over = 0.09, plinth, pots = [], joint, look = TAR, lid = look, clay = SHORT_POT }) {
+  if (m.level < 1) { m.box(f, u0, u1, o0, o1, foot, top + slab, look, { back: true }); return; }
+  block(m, f, u0, u1, o0, o1, foot, top, look, { back: true, c: 0.012 }); block(m, f, u0 - over, u1 + over, o0 - over, o1 + over, top, top + slab, lid, { back: true, c: 0.015 }); m.box(f, u0 - over, u1 + over, o0 - over, o1 + over, top, top + slab - 0.02, lid, { under: true, back: true });
+  if (plinth) { const [a, b, p, q, y] = plinth; block(m, f, a, b, p, q, foot, y, look, { back: true, c: 0.02 }); } if (joint && m.level > 2) block(m, f, u0 - 0.008, u1 + 0.008, o0 - 0.008, o1 + 0.008, joint, joint + 0.02, look, { back: true, c: 0.004 });
+  for (const [u, o, h, way] of pots) if (way) tiledPot(m, f, u, o, top + slab, { high: h, r: 0.13, look: clay, way }); else chimneyPot(m, f, u, o, top + slab, h, clay, 0.125);
+}
+
+const STACK_CAP = of('concrete', 0xa39d90), STACK_FOOT = of('concrete', 0x9b968a), TURF = [0x7d8a45, 0x66743a, 0x93924f].map((c) => of('render', c));
+// A rendered stack with no pots under a plain slab that stands out all round, a fillet of cement where it meets the slates (the row behind Porthcressa, P1121): its middle at u, o, l along u by w across. cap: what the slab is made of; tuft: grass and weeds that have seeded in its top, so high.
+export function cappedStack(m, f, { u, o, l, w, y0, y1, look, cap = STACK_CAP, tuft = 0 }) {
+  const b = (g, p, q, k) => m.box(f, u - l / 2 - g, u + l / 2 + g, o - w / 2 - g, o + w / 2 + g, p, q, k, { under: true, back: true }); b(0, y0, y1 - 0.1, look); if (m.level < 1) return;
+  if (m.level > 2) block(m, f, u - l / 2 - 0.05, u + l / 2 + 0.05, o - w / 2 - 0.05, o + w / 2 + 0.05, y1 - 0.1, y1, cap, { c: 0.02, back: true }); else b(0.05, y1 - 0.1, y1, cap);
+  if (m.level > 1) for (const [s, e] of [[1, w / 2], [-1, w / 2]]) { const y = (d) => y0 + 0.9 - (d - w / 2) * 0.75; if (s) m.flat(f, [[u - l / 2, o + s * e, y(e) + 0.12], [u + l / 2, o + s * e, y(e) + 0.12], [u + l / 2, o + s * (e + 0.14), y(e + 0.14)], [u - l / 2, o + s * (e + 0.14), y(e + 0.14)]], [0, s, 1], STACK_FOOT); }
+  if (tuft && m.level > 1) for (let i = 0, n = m.level > 2 ? 70 : 16; i < n; i++) { const p = [u + (chance(i * 3.1 + u) - 0.5) * l * 0.8, o + (chance(i * 5.7) - 0.5) * w * 0.8], h = tuft * (0.4 + 0.6 * chance(i * 7.3)), a = chance(i * 9.1) * 6.28, d = [Math.cos(a) * h * 0.35, Math.sin(a) * h * 0.35], k = n < 20 ? 0.09 : 0.03, t = [p[0] + d[0], p[1] + d[1], y1 + h]; for (const s of [1, -1]) m.flat(f, [[p[0] - k * Math.sin(a), p[1] + k * Math.cos(a), y1 - 0.02], [p[0] + k * Math.sin(a), p[1] - k * Math.cos(a), y1 - 0.02], t], [s * Math.cos(a), s * Math.sin(a), 0.3], TURF[i % 3]); }
+}
+
 // A rendered chimney that runs up the outside of a gable and is wider at its foot on one side only (the cottage behind the Strand, P131, P124): f looks out of the gable. left, right: its two sides as lines of [u, y] from the foot up, as many points in each; deep: how far it stands out; into: how far back over the roof it goes above the last but one point; lines: heights where a thin course stands out; its flat cap is the last point's height.
 export function leaningBreast(m, f, { left, right, deep = 0.55, into = 0.3, look, lines = [], cap = of('concrete', 0x9b968c) }) {
   const n = left.length - 1; for (let i = 0; i < n; i++) { const [[a, p], [b, q], [c, r], [d, v]] = [left[i], left[i + 1], right[i], right[i + 1]], back = i === n - 1 ? -into : 0; m.flat(f, [[a, deep, p], [c, deep, r], [d, deep, v], [b, deep, q]], [0, 1, 0], look); if (back) m.flat(f, [[a, back, p], [c, back, r], [d, back, v], [b, back, q]], [0, -1, 0], look);
