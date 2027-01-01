@@ -22,6 +22,8 @@ Look here for the nearest thing to what your photograph shows, and open only tha
 - `baytree.js` (rubble cottage, stone porch, cottage garden: `berries` over a bush, `lavender`)
 - `maryshall.js` (a hotel: hipped slates, square bays, a great stack with its flue, wings, tables on the lawn; `cross`, `rear` and `lid` make its many plain walls and flat roofs in a line each; `blossom` and `copperleaf` for small trees seen through)
 - `claremont.js` (rough granite under new boards)
+- `buzzastreet.js` (three cottages from one table under one old roof, doors sunk 0.33 m in a wall with a black foot that turns into the doorway, rippled glass in a door, a sloping hood, a pavement that follows the street; P1409)
+- `porthcressarow.js` (two long white houses, `porch`: a glazed porch under a little slated gable, its front hung with slates or glazed; a palm with limbs, a boulder wall with its own core behind, a box hedge; P1186, P466)
 - `claremontrow.js` (Claremont's four neighbours from one table, `HOUSES`: render and granite by turns under one long roof, two dormers with slates hung on their cheeks, stone in the sides of the openings, pots along the foot)
 - `samphire.js` (a square rendered house under brown rolled tiles, a hood on long brackets over a blue door)
 - `monaveen.js` (a white cottage with a coping between it and the next roof, a slated lean-to porch, a gabled greenhouse, a lane wall in stretches with two gates and a boulder on each pier; a thin cabbage palm by hand)
