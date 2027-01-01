@@ -10,7 +10,7 @@ import { Frame } from '../parts.js';
 import { slated } from '../recipes.js';
 import { stoneWall } from '../seawall.js';
 import { built, gloss, hexes, of, turnedAt } from '../kit/basics.js';
-import { drumLamp, pipeRun } from '../kit/fittings.js';
+import { promenadeLamp, pipeRun } from '../kit/fittings.js';
 import { bowBench } from '../kit/furniture.js';
 import { growShrubs } from '../kit/planting.js';
 import { clearScreen } from '../kit/porches.js';
@@ -105,5 +105,5 @@ function roadLine(m, i) { const u = 22.2 + i * 2.05, y = (o) => lie(u, o) + 0.05
 const westBench = (m) => bowBench(m, S, 32.85, 34.35, -6.6, 5.05, TEAK, 0);
 export const STRAND_SHELTER = {
   232829643: built(shelter, (m) => { oldWall(m, EAST, 11); seaWall(m, 0, 9, 21); walkFloor(m); }, (m) => { if (m.level > 1) growShrubs(m, 'strandshelter'); }),
-  232829951: built(toilets, (m) => { oldWall(m, WEST, 31); seaWall(m, 8, 15, 23); }, drawnUp, westBench, (m) => { if (m.level > 1) growShrubs(m, 'strandboats'); }, (m) => drumLamp(m, S, 48.71, -15.95, 4.8, { high: 6.1 })),
+  232829951: built(toilets, (m) => { oldWall(m, WEST, 31); seaWall(m, 8, 15, 23); }, drawnUp, westBench, (m) => { if (m.level > 1) growShrubs(m, 'strandboats'); }, (m) => promenadeLamp(m, S, 48.71, -15.95, 4.8, { high: 6.1 })),
 };

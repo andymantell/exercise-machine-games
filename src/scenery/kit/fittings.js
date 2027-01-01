@@ -271,7 +271,7 @@ export function stoneCross(m, g, u, o, y, { foot, neck, arms, top, wide, thick =
 
 const BUFF_POST = gloss(0x7b7468, 'grey'), DRUM_GLASS = gloss(0xe9e6d8);
 // A plain street lamp of the 1960s (the Strand, P80): a slim straight post and on its tip a shallow lit drum under a flat round hood. high: to the hood.
-export function drumLamp(m, f, u, o, y, { high = 4.9, post = BUFF_POST, hood = BUFF_POST } = {}) {
+export function promenadeLamp(m, f, u, o, y, { high = 4.9, post = BUFF_POST, hood = BUFF_POST } = {}) {
   const T = y + high, [x, , z] = f.at(u, o, 0), sides = m.level > 2 ? 14 : 7; if (m.level < 2) { m.mesh.bar([x, y - 0.1, z], [x, T - 0.25, z], 0.06, post, 4); m.box(f, u - 0.2, u + 0.2, o - 0.2, o + 0.2, T - 0.25, T, DRUM_GLASS, { under: true, back: true }); return; }
   const turn = (rings, look) => m.mesh.lathe({ x, z, sides, rings, ...look }); turn([[0.075, y - 0.2], [0.075, y + 1.1], [0.05, y + 1.2], [0.04, T - 0.3], [0.1, T - 0.27], [0.1, T - 0.24]], post); turn([[0.14, T - 0.25], [0.2, T - 0.07], [0.2, T - 0.05]], DRUM_GLASS); turn([[0.2, T - 0.06], [0.25, T - 0.05], [0.24, T - 0.01], [0.05, T + 0.05], [0.001, T + 0.055]], hood);
 }
