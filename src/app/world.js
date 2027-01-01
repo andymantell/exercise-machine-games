@@ -108,6 +108,7 @@ export async function createWorld(q, { status, say = callout, conditions }) {
     page.before?.(dt);
     for (owed += dt; owed >= STEP; owed -= STEP) { time += STEP; page.tick?.(STEP, time); }
     env.uniforms.uTime.value = time;
+    env.wind.update(dt, sea.conditions?.wind);
     page.after(dt); meter.mark('boats and crews');
     review.update();
     const { race, launches } = page.afloat(), hulls = [...race.boats.map((b) => b.hull), ...launches], underWay = scillonian.ship.speed > 0.3 ? [scillonian.ship] : [];
