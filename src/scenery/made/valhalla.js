@@ -19,11 +19,11 @@ import { valhallaYard } from './valhallayard.js';
 
 export const V = [-695.69, -4148.41, 1, -0.0081];
 const WHITE = gloss(0xe9e9e4), GREEN = gloss(0x27453a, 'green'), BLACK = gloss(0x24262a, 'black'), SLATE = of('slate', 0x6c6f6c), LINTEL = of('concrete', 0xa38f78), FOOT = 3.9, FLOOR = 4.42, MID = 7.43, TOP = 11.46, FALL = 0.81;
-const STONES = { ...TAWNY_RUBBLE, tones: hexes([0xb19b82, 0xa8937a, 0xb7a288, 0x9f8b74, 0xb09578, 0xab9a85, 0xbaa88f, 0xa98c6d, 0x9f8f7a, 0xb29f86]), mortar: of('concrete', 0xa08c70), far: of('rubble', 0xa6917a), size: [0.37, 0.215], cell: 0.16 }, WORN = { worn: STONES }, BEHIND = { worn: { ...STONES, cell: 0.24, size: [0.42, 0.26] } }; // BEHIND: the same, coarser, where no one walks
-const CLAY = { clay: [0x84452f, 0x7a3f2c, 0x8f4e37, 0x743a29, 0x8a4a34], growth: [0xb39a88, 0xbfa897, 0xa68c7b, 0xc4b2a2], wide: 0.235, gauge: 0.31 }, COVER = of('pantile', 0x96705d), RIDGE = of('concrete', 0x9b5f36);
+const STONES = { ...TAWNY_RUBBLE, tones: hexes([0xb19b82, 0xa8937a, 0xb7a288, 0x9f8b74, 0xb09578, 0xab9a85, 0xbaa88f, 0xa98c6d, 0x9f8f7a, 0xb29f86]), mortar: of('concrete', 0xa08c70), far: of('rubble', 0xbdac97), size: [0.37, 0.215], cell: 0.16 }, WORN = { worn: STONES }, BEHIND = { worn: { ...STONES, cell: 0.24, size: [0.42, 0.26] } }; // BEHIND: the same, coarser, where no one walks
+const CLAY = { clay: [0x84452f, 0x7a3f2c, 0x8f4e37, 0x743a29, 0x8a4a34], growth: [0xb39a88, 0xbfa897, 0xa68c7b, 0xc4b2a2], wide: 0.235, gauge: 0.31 }, COVER = of('pantile', 0xc2a395), RIDGE = of('concrete', 0x9b5f36);
 // The lichen is fine and nearly everywhere, thinner in soft patches where the red comes through, and the ridge has gone orange.
 const soft = (x, y, k) => { const i = Math.floor(x), j = Math.floor(y), a = x - i, b = y - j, r = (p, q) => chance(p * 1.7 + q * 9.1 + k); return (r(i, j) * (1 - a) + r(i + 1, j) * a) * (1 - b) + (r(i, j + 1) * (1 - a) + r(i + 1, j + 1) * a) * b; };
-const tiles = (much) => (m, f, w) => pantiles(m, f, { ...w, ...CLAY, grown: (u, v) => Math.max(0, Math.min(0.95, much - 0.24 + 0.55 * soft(u * 0.8, v * 0.55, w.seed) + 0.6 * chance(u * 3.1 + v * 7.3 + w.seed))) });
+const tiles = (much) => (m, f, w) => pantiles(m, f, { ...w, ...CLAY, ...(m.level < 3 && { clay: [0xbd9a8c, 0xb28a7a, 0xc8aa9d, 0xb99182, 0xcdb2a6] }), grown: (u, v) => Math.max(0, Math.min(0.95, much - 0.24 + 0.55 * soft(u * 0.8, v * 0.55, w.seed) + 0.6 * chance(u * 3.1 + v * 7.3 + w.seed))) });
 const SASH = { style: { split: [0.5], grid: [1, 1], vent: [0.5, 0.5] }, deep: 0.16, ledge: SLATE }, sash = (u0, u1, y0, y1) => hungSash(u0, u1, y0, y1, WHITE, SASH);
 
 const UPPER = [sash(5.6, 6.45, 7.78, 8.9), sash(7.05, 7.9, 7.78, 8.9), sash(8.75, 9.55, 7.78, 8.9)], LOWER = [[4.2, 5.0], [5.6, 6.45], [7.05, 7.9], [8.7, 9.58], [10.15, 11.03]].map(([a, b]) => sash(a, b, 5.06, 6.16));
