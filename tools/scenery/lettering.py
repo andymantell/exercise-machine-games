@@ -20,6 +20,28 @@ from shapely.ops import unary_union
 
 # name: text, package, weight, stretch across, extra space between letters, extra between words (shares of a capital), what is added to every stroke
 SIGNS = {
+    "inn the": ("The", "im-fell-english", 400, 1.0, 0.04, 0, 0.01),  # the Old Town Inn's green sign, big and small capitals (P1545)
+    "inn ld": ("LD", "im-fell-english", 400, 1.0, 0.04, 0, 0.01),
+    "inn t": ("T", "im-fell-english", 400, 1.0, 0.04, 0, 0.01),
+    "inn own": ("OWN", "im-fell-english", 400, 1.0, 0.04, 0, 0.01),
+    "inn i": ("I", "im-fell-english", 400, 1.0, 0.04, 0, 0.01),
+    "inn nn": ("NN", "im-fell-english", 400, 1.0, 0.04, 0, 0.01),
+    "inn oti": ("OTI", "limelight", 400, 1, 0.03, 0.05, 0),  # its white board of 2019 (P48)
+    "inn oldtown": ("The Old Town Inn", "special-elite", 400, 1, 0.03, 0.05, 0),
+    "inn pub food": ("Traditional Pub Food", "special-elite", 400, 1, 0.03, 0.05, 0),
+    "inn cask": ("Cask Ales", "special-elite", 400, 1, 0.03, 0.05, 0),
+    "inn beer": ("Large Beer Garden", "special-elite", 400, 1, 0.03, 0.05, 0),
+    "inn function": ("& Function Room", "special-elite", 400, 1, 0.03, 0.05, 0),
+    "inn superior": ("Superior", "special-elite", 400, 1, 0.03, 0.05, 0),
+    "inn old town inn": ("OLD TOWN INN", "patrick-hand-sc", 400, 1, 0.03, 0.05, 0),  # its blackboard (P48)
+    "inn food served daily": ("FOOD SERVED DAILY", "patrick-hand-sc", 400, 1, 0.03, 0.05, 0),
+    "inn a great selection": ("A GREAT SELECTION", "patrick-hand-sc", 400, 1, 0.03, 0.05, 0),
+    "inn of cider real ales": ("OF CIDER & REAL ALES", "patrick-hand-sc", 400, 1, 0.03, 0.05, 0),
+    "inn to enjoy in one of": ("TO ENJOY IN ONE OF", "patrick-hand-sc", 400, 1, 0.03, 0.05, 0),
+    "inn our beer gardens": ("OUR BEER GARDENS", "patrick-hand-sc", 400, 1, 0.03, 0.05, 0),
+    "inn we also serve an": ("WE ALSO SERVE AN", "patrick-hand-sc", 400, 1, 0.03, 0.05, 0),
+    "inn amazing sunday": ("AMAZING SUNDAY", "patrick-hand-sc", 400, 1, 0.03, 0.05, 0),
+    "inn roast": ("ROAST", "patrick-hand-sc", 400, 1, 0.03, 0.05, 0),
     "carnwethers": ("Carnwethers", "gelasio", 400, 1.0, 0.05, 0, 0.01),  # a slate by the front door, two lines (P1509)
     "carnwethers house": ("House", "gelasio", 400, 1.0, 0.05, 0, 0.01),
     "the seven": ("THE SEVEN", "tinos", 400, 0.82, 0.03, 0.02, 0.012),  # the Seven Stones, a narrow painted roman (P583, P1003)
