@@ -233,6 +233,29 @@ export function bentRound(m, [cx, cz], r, draw) {
   draw(Object.assign(Object.create(m), { mesh }), flat);
 }
 
+// What lies in `p`, a polygon on the flat (x along, y up), between x = a and x = b.
+const between2 = (p, a, b) => [[a, 1], [b, -1]].reduce((q, [x, s]) => q.flatMap((v, i) => { const w = q[(i + 1) % q.length], d = s * (v[0] - x), e = s * (w[0] - x), t = d / (d - e || 1); return [...(d >= 0 ? [v] : []), ...(d * e < -1e-12 ? [v.map((k, j) => k + (w[j] - k) * t)] : [])]; }), p);
+// A frame that touches a round tower of radius r about [cx, cz] where it looks towards `a` (radians from +x towards +z): u to the right as seen from outside, o out of the wall.
+export const onRound = ([cx, cz], r, a) => new Frame(cx + r * Math.cos(a), cz + r * Math.sin(a), Math.sin(a), -Math.cos(a));
+// A round wall of squared stone in courses, true to the curve, for a tower or a mill, with flat windows let into it. r: [its radius at y0, at y1]; stone: as for `ashlar`, its `look` for further off;
+// holes: { a: the way it looks, half: half its width, y0, y1, head: how high the long stone over it is, sill: a stone under it, and the rest as for a window }, `deep` from the wall to its frame;
+// weather(a, y): [red, green, blue], how much darker or redder the stone is there; joints(a, y): the same for the mortar; seam: where the courses begin and end, clear of every window.
+export function roundWall(m, [cx, cz], { r: [r0, r1], y0, y1, holes = [], stone, weather = () => [1, 1, 1], joints = weather, seam = 0, sill = of('concrete', 0x8a8274), cut = m.level > 2 ? 0.34 : m.level > 1 ? 0.5 : m.level > 0.5 ? 0.9 : 1.3 }) {
+  const P = 2 * Math.PI * r0, flat = new Frame(0, 0, 1, 0), turn = (u) => seam - u / r0, R = (y) => r0 + ((r1 - r0) * (Math.min(y1, Math.max(y0, y)) - y0)) / (y1 - y0), bend = ([x, y, z]) => { const a = turn(x), q = R(y) + z; return [cx + q * Math.cos(a), y, cz + q * Math.sin(a)]; };
+  let worn = weather; const mesh = Object.create(m.mesh), times = (c, k) => c.map((v, i) => Math.min(255, v * k[i]));
+  mesh.poly = (p, look) => {
+    const xs = p.map((q) => q[0]), a = Math.min(...xs), b = Math.max(...xs), n = Math.max(1, Math.ceil((b - a) / cut - 0.15)), mid = worn(turn((a + b) / 2), p.reduce((s, q) => s + q[1], 0) / p.length), wide = b - a > 1.5;
+    for (let i = 0; i < n; i++) { const q = n > 1 ? between2(p, a + ((b - a) * i) / n, a + ((b - a) * (i + 1)) / n) : p; if (q.length < 3) continue; const k = wide ? worn(turn(a + ((b - a) * (i + 0.5)) / n), q.reduce((s, v) => s + v[1], 0) / q.length) : mid; m.mesh.poly(q.map(bend), { ...look, color: times(typeof look.color === 'function' ? look.color(q[0]) : look.color, k) }); }
+  };
+  const w = Object.assign(Object.create(m), { mesh }), H = holes.map((h) => ({ ...h, mid: (((seam - h.a) % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI) * r0, w: Math.asin(h.half / R(h.y0)) * r0 })), gaps = H.map((h) => ({ u0: h.mid - h.w, u1: h.mid + h.w, y0: h.y0, y1: h.y1, deep: (h.deep ?? 0.14) + 0.06, sill: false, style: null })), top = [[0, y1], [P, y1]];
+  const heads = m.level > 1 ? H.filter((h) => h.head).map((h) => ({ u0: h.mid - h.w - 0.24, u1: h.mid + h.w + 0.24, y0: h.y1, y1: h.y1 + h.head })) : [];
+  if (m.level > 1) { worn = joints; w.wall(flat, { u0: 0, u1: P, o: -0.012, y0, top, look: stone.mortar, holes: gaps }); worn = weather; const bare = Object.assign(Object.create(w), { wall() {} }); ashlar(bare, flat, { u0: 0, u1: P, y0, top, holes: gaps }, { ...stone, skip: heads }); heads.forEach((h, i) => { const t = stone.tones[i % stone.tones.length]; w.flat(flat, [[h.u0 + 0.008, 0.016, h.y0], [h.u1 - 0.008, 0.016, h.y0], [h.u1 - 0.008, 0.016, h.y1 - 0.01], [h.u0 + 0.008, 0.016, h.y1 - 0.01]], [0, 1, 0], { layer: stone.skin ?? LAYER.concrete, color: t }); }); } else w.wall(flat, { u0: 0, u1: P, y0, top, look: stone.look, holes: gaps });
+  for (const h of H) {
+    const { a, half, mid, head, deep = 0.14, sill: ledge = true, w: wide, ...more } = h; if (more.style !== null) m.window(onRound([cx, cz], Math.sqrt(R(h.y0) ** 2 - half * half) - deep, a), 0, { ...more, u0: -half, u1: half });
+    if (ledge && m.level > 0.5) w.box(flat, mid - wide - 0.11, mid + wide + 0.11, -deep, 0.085, h.y0 - 0.1, h.y0, ledge === true ? sill : ledge, { under: true });
+  }
+}
+
 const box = edged(0.01);
 // A wall across a frame at u, looking along `way`, its top a line of [o, y]; holes in o too. make(g, wall): what makes it, given the wall's own frame.
 export function endWall(m, f, u, way, line, make, foot, holes = []) {

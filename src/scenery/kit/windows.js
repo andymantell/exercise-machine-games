@@ -470,6 +470,42 @@ export function shopGoods(m, f, o, { hang, sill, tones = BEADS, seed = 1 }) {
   if (sill) { const [a, b, y, tall] = sill; for (let u = a + 0.03, i = 0; u < b - 0.06; i++) { const w = 0.05 + 0.1 * chance(seed + i * 4.3), h = tall * (0.3 + 0.7 * chance(seed + i * 2.9)), z = Math.min(b, u + w); if (chance(seed + i * 1.7) < 0.75) block(m, f, u, z, o - 0.012, o + 0.012, y, y + h, pick(seed + i * 6.1), { c: 0.006 }); u = z + 0.02 + 0.05 * chance(seed + i); } }
 }
 
+const ROLLED = gloss(0x7b868b, 'grey', 150);
+// A steel roller shutter, down: curved slats one over another between two guides, a heavier bar at its foot. u0..u1, y0..y1: the opening; o: the wall's face, the slats a little behind it.
+export function rollerShutter(m, f, { u0, u1, y0, y1, o = 0, look = ROLLED, slat = 0.095, deep = 0.1 }) {
+  const b = o - deep, t = look.color; if (m.level < 3) { const n = m.level > 1 ? Math.round((y1 - y0) / 0.3) : 1; for (let i = 0; i < n; i++) m.flat(f, [[u0, b, y0 + ((y1 - y0) * i) / n], [u1, b, y0 + ((y1 - y0) * i) / n], [u1, b, y0 + ((y1 - y0) * (i + 1)) / n], [u0, b, y0 + ((y1 - y0) * (i + 1)) / n]], [0, 1, 0], { ...look, color: t.map((v) => v * (i % 2 ? 0.95 : 1)) }); if (m.level < 2) return; }
+  else { const n = Math.round((y1 - y0 - 0.09) / slat), h = (y1 - y0 - 0.09) / n; for (let i = 0; i < n; i++) { const y = y0 + 0.09 + i * h, line = [[b - 0.008, y], [b + 0.008, y + h * 0.2], [b + 0.014, y + h * 0.5], [b + 0.008, y + h * 0.8], [b - 0.008, y + h]]; for (let k = 1; k < 5; k++) m.flat(f, [[u0, ...line[k - 1]], [u1, ...line[k - 1]], [u1, ...line[k]], [u0, ...line[k]]], [0, line[k][1] - line[k - 1][1], line[k - 1][0] - line[k][0]], look); } }
+  m.box(f, u0, u1, b - 0.01, b + 0.03, y0, y0 + 0.09, { ...look, color: t.map((v) => v * 0.9) }, { under: true }); for (const u of [u0, u1 - 0.07]) m.box(f, u, u + 0.07, b - 0.02, b + 0.045, y0, y1, { ...look, color: t.map((v) => v * 1.08) });
+}
+
+const UPOVER = gloss(0xe6e8e6), HANDLE = gloss(0x24262a, 'black');
+// A garage's up-and-over door: one sheet pressed in level ribs, its lock and handle low in the middle. u0..u1, y0..y1: the opening; o: the wall's face, `deep` in front of the door.
+export function upAndOver(m, f, { u0, u1, y0, y1, o = 0, deep = 0.1, look = UPOVER, ribs = 9 }) {
+  const b = o - deep, n = m.level > 2 ? ribs : 1, h = (y1 - y0 - 0.1) / n; m.flat(f, [[u0, b, y0], [u1, b, y0], [u1, b, y1], [u0, b, y1]], [0, 1, 0], look); if (m.level < 2) return;
+  if (m.level > 2) for (let i = 0; i < n; i++) block(m, f, u0 + 0.07, u1 - 0.07, b, b + 0.014, y0 + 0.05 + i * h + 0.014, y0 + 0.05 + (i + 1) * h - 0.014, look, { c: 0.012 });
+  for (const u of [u0, u1 - 0.05]) m.box(f, u, u + 0.05, b, b + 0.03, y0, y1, look); m.box(f, (u0 + u1) / 2 - 0.05, (u0 + u1) / 2 + 0.05, b + 0.014, b + 0.05, y0 + (y1 - y0) * 0.38, y0 + (y1 - y0) * 0.38 + 0.035, HANDLE, { under: true });
+}
+
+// A shop's bay with a broad front and two slanting ends, white posts, panes in thin bars and a flat roof that stands out over it (P1691). u0..u1: where it meets the wall; it stands `deep` out, its ends slant over
+// `splay`. foot: where the boards under it end; sill, head: the glass; top: of the flat roof; front: how many windows side by side; panes, side: [across, up] in each of those and in the ends; blind: how far a woven blind hangs.
+export function splayedShopBay(m, f, { u0, u1, splay = 0.7, deep = 0.9, foot, sill, head, top, look = WHITE, lead = of('concrete', 0x8c8f90), front = 2, panes = [2, 3], side = panes, blind = 0, over = 0.12, seed = 90 }) {
+  const P = [[u0, 0], [u0 + splay, deep], [u1 - splay, deep], [u1, 0]], out = (g) => { const k = g * 0.45; return [[u0 - g * 1.2, 0], [u0 + splay - k, deep + g], [u1 - splay + k, deep + g], [u1 + g * 1.2, 0]]; }, CANE = of('boards', 0x7d5a3d), post = 0.085, near = m.level > 2, fine = m.level > 1;
+  const band = (g, a, b, c, d, h, y, z) => m.box(g, a, b, c, d, y, z, look, { under: true });
+  for (let k = 1; k < 4; k++) {
+    const A = f.at(...P[k - 1], 0), B = f.at(...P[k], 0), L = Math.hypot(B[0] - A[0], B[2] - A[2]), g = new Frame(A[0], A[2], B[0] - A[0], B[2] - A[2]), n = k === 2 ? front : 1, [across, up] = k === 2 ? panes : side, w = (L - post) / n;
+    m.wall(g, { u0: 0, u1: L, y0: foot, top: [[0, sill - 0.05], [L, sill - 0.05]], look }); m.wall(g, { u0: 0, u1: L, y0: head + 0.05, top: [[0, top - 0.06], [L, top - 0.06]], look });
+    for (let i = 0; i < n; i++) {
+      const a = post + i * w, b = a + w - post;
+      if (fine) { glazing(m, g, -0.02, { u0: a - 0.02, u1: b + 0.02, y0: sill - 0.04, top: [[a - 0.02, head + 0.04], [b + 0.02, head + 0.04]], at: Array.from({ length: across - 1 }, (_, j) => a + ((b - a) * (j + 1)) / across), rails: Array.from({ length: up - 1 }, (_, j) => sill + ((head - sill) * (j + 1)) / up), look, w: 0.036, seed, bare: true }); if (blind) m.flat(g, [[a, -0.012, head - blind], [b, -0.012, head - blind], [b, -0.012, head], [a, -0.012, head]], [0, 1, 0], CANE); }
+      else m.window(g, 0.01, { u0: a, u1: b, y0: sill, y1: head, style: { split: [], grid: [across, up], curtains: false }, make: 'casement', paint: look, ajar: false });
+    }
+    for (let i = 0; i <= n; i++) band(g, i * w, i * w + post, -0.06, near ? 0.03 : 0.02, 0, sill - 0.05, head + 0.05);
+  }
+  for (const [g, y, z, l] of [[0.07, sill - 0.09, sill - 0.03, look], [0.03, head + 0.04, head + 0.12, look], [over, top - 0.11, top, look], [over + 0.02, top, top + 0.03, lead]]) { // the sill, a bead, the roof's edge and the lead on it
+    const Q = out(g); for (let k = 1; k < 4; k++) m.flat(f, [[...Q[k - 1], y], [...Q[k], y], [...Q[k], z], [...Q[k - 1], z]], [-(Q[k][1] - Q[k - 1][1]), Q[k][0] - Q[k - 1][0], 0], l); m.flat(f, Q.map((q) => [...q, z]), [0, 0, 1], l); m.flat(f, Q.map((q) => [...q, y]), [0, 0, -1], l);
+  }
+}
+
 const SHADOW = of('render', 0x17191b);
 // A half-round hole for air in a thick wall, louvres across it, a sill under it (the Watch House, Tresco, P1316). Give the wall a hole of the same u0, u1, y0, y1 (no `style`); wall: the look of the wall round its head; deep: how far back the louvres stand.
 export function lunetteVent(m, f, { u0, u1, y0, y1 }, { o = 0, wall, look, sill, deep = 0.14, n = 5 } = {}) {

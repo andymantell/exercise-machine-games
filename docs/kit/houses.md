@@ -4,7 +4,9 @@ Look here for the nearest thing to what your photograph shows, and open only tha
 
 ## St Mary's
 
-- `pierhouse.js` (Pier House annex, the quay road): two old rubble walls in `oldwall`, one squarish and coursed, one of small flat stones with great blocks set by hand up its corner; a hipped wing that dies into a gabled house in a valley, gold with lichen there and blue at its hip; a cement stack with a steel `drumCowl`, a `streetLamp`
+- `pierhouse.js` (Pier House annex, the quay road): two old rubble walls in `oldwall`, one squarish and coursed, one of small flat stones with great blocks set by hand up its corner; a hipped wing that dies into a gabled house in a valley, gold with lichen there and blue at its hip; a cement stack with a steel `drumCowl`, a `streetLamp` on each gable; its white back with black windows over the yard (P1426)
+- `quayhouse.js` (the granite row at the foot of The Bank, Hugh Town: P119, P1691, P212, as about 2010): Quay House with a splayed shop window under an oriel, `splayedShopBay` and `rolledBlind`; a terrace wall with `hoopedRail`; Buckingham House's yellow door; R. Douglas's brown shopfront, its goods drawn flat behind the glass (`shown`); `kerbedPavement`, a pavement with kerb stones and a yellow line along a street that bends and falls
+- `bankcorner.js` (across from it: P1692, P196, P1166, P1122): a long white house in two heights with a two-storey splayed bay of sashes; a white cottage behind a hedge on a curved wall, `fingerPost`, `hydrantPlate`; a slated house with a half hip; an old house up The Bank in `oldwall`, its stacks of cement and of great worn stones; a granite house with `glassKiosk` (a 1985 telephone box) at its wall; plant `pencilcypress`
 - `escallonia.js` (Escallonia, on the Garrison): a white bungalow under slates hipped up to a wide flat-lidded dormer, a garden room under `glassHips`, a `bowBench` and an `ovalTrestle` table on a daisied lawn
 - `stmarys.js`
 - `pentland.js`
@@ -78,6 +80,7 @@ Look here for the nearest thing to what your photograph shows, and open only tha
 - Northwethel, `northwethel.js` (P1485): a wide roof of dark flat concrete tiles in courses (`courses`), roof windows, boarded steps that turn behind a grey wooden rail, a drive of herringbone bricks that follows a slope.
 - Jasmine Cottage, `jasmine.js` (P1476): a granite barn opened up between two piers: red hung tiles, scalloped lead (`scallops`), a shallow bow of five lights, a sliding door open on a furnished room, an eight-sided teak table and folding chairs, a stick-back chair (`furniture`), a cut palm stump, a leafy bank as high as the eaves.
 - `oldtownchurch.js` (the Old Church, Old Town: rubble walls with dressed corners and a slate roof between raised gable copings of two different heights, `gableCopings` with a pair of numbers, an open bell gable with `hungBell`, a round-arched doorway with one leaf open, `roundArch` and `archedBoards`, mullioned windows, `mullionedLights`, a slated porch with a `noticeCase`) and `oldtownchurchyard.js`, its churchyard: gravestones, a broken cross, chained plots and kerbs from `kit/churchyard.js`, a raised lawn held up by boulders, a raised plot of turf, a gravel lane laid on the slope
+- `telegraph.js`: Telegraph Tower, a round stone tower that leans in, four windows high, with a glazed lookout on its roof, the long brown-tiled bungalow range beside it, its flat-roofed garages and the block garage down the road, off P39, P409 to P412, P553 and P1059. A round wall of laid stone with windows let in is `roundWall` in the kit, and `onRound` puts things on it; a bank of wild roses along a road is `thicket` over a grid of heights (`HEIGHTS`), made lumpy so that it is not a lawn.
 
 ## Tresco
 
