@@ -4,8 +4,8 @@ import { boulder, chance, block, timber } from '../kit.js';
 import { Frame, lin } from '../parts.js';
 import { LAYER } from '../textures.js';
 import { edged, inside, of, gloss, tint } from './basics.js';
-import { LICHENS, hewn, laid, noise } from '../hewn.js';
 import { granite } from '../recipes.js';
+import { LICHENS, hewn, laid, noise } from '../hewn.js';
 
 const FLAGS = [0x8d8172, 0x978b7a, 0x82776a, 0x9f9382].map((h) => of('concrete', h));
 const BED = of('concrete', 0x6d6356);
@@ -345,4 +345,10 @@ export function graniteShore(m, ring, land, { way = 0.4, block: [long, broad] = 
   const N = P.map(() => [0, 0, 0]); let up = 0; for (let t = 0; t < T.length; t += 3) { const [a, b, d] = [P[T[t]], P[T[t + 1]], P[T[t + 2]]], g = [(b[1] - a[1]) * (d[2] - a[2]) - (b[2] - a[2]) * (d[1] - a[1]), (b[2] - a[2]) * (d[0] - a[0]) - (b[0] - a[0]) * (d[2] - a[2]), (b[0] - a[0]) * (d[1] - a[1]) - (b[1] - a[1]) * (d[0] - a[0])]; up += g[1]; for (const k of [0, 1, 2]) N[T[t + k]] = N[T[t + k]].map((v, q) => v + g[q]); }
   if (up < 0) { for (let t = 0; t < T.length; t += 3) [T[t + 1], T[t + 2]] = [T[t + 2], T[t + 1]]; N.forEach((v, i) => { N[i] = v.map((w) => -w); }); }
   const used = [...new Set(T)], at = new Map(used.map((v, i) => [v, i])); m.mesh.patch(used.map((v) => P[v]), used.map((v) => { const l = Math.hypot(...N[v]) || 1; return N[v].map((w) => w / l); }), used.map((v) => K[v]), used.map((v) => [P[v][0] * 0.9 + P[v][1] * 0.5, P[v][2] * 0.9 + P[v][1] * 0.5]), T.map((v) => at.get(v)), LAYER.concrete);
+}
+
+const STEPPING = [0xb8afa4, 0xaea59a, 0xc2b9ad, 0xa69d93].map((h) => of('concrete', h));
+// Sawn slabs let into a lawn one stride apart, a path to step along (Racket Town, P1281). spots: [u, o, turn], the middle of each and which way its length lies; y: the lawn, a number or (u, o) => height; long, wide: of a slab; proud: how far it stands out of the grass.
+export function steppingSlabs(m, f, spots, y, { long = 1, wide = 0.38, proud = 0.03, tones = STEPPING } = {}) {
+  const Y = typeof y === 'function' ? y : () => y; if (m.level < 1) return; for (const [i, [u, o, turn]] of spots.entries()) { const c = Math.cos(turn), s = Math.sin(turn), h = Y(u, o) + proud, look = tones[i % tones.length], P = (a, b, v) => [u + a * c - b * s, o + a * s + b * c, v], e = m.level > 2 ? 0.008 : 0, q = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => [(a * long) / 2, (b * wide) / 2]); m.flat(f, q.map(([a, b]) => P(a - Math.sign(a) * e, b - Math.sign(b) * e, h)), [0, 0, 1], look); q.forEach((a, j) => { const b = q[(j + 1) % 4], n = [a[0] + b[0], a[1] + b[1]]; m.flat(f, [P(...a, h - 0.14), P(...b, h - 0.14), P(...b, h - e), P(...a, h - e)], [n[0] * c - n[1] * s, n[0] * s + n[1] * c, 0], look); }); }
 }

@@ -217,7 +217,7 @@ function reach(m, o, d) {
 
 test('close to, a window read off a photograph is set back, and no wall is left with a gap', () => {
   const rows = file.buildings.filter((r) => r[15]?.length && !MADE[r[0]]);
-  let whole = 0;
+  let whole = 0, looks = 0;
   assert.ok(rows.length >= 14);
   for (const r of rows) {
     const b = unpack(r), o = b.outline, deep = new Mesh(); addBuilding(deep, b, 2);
@@ -229,11 +229,11 @@ test('close to, a window read off a photograph is set back, and no wall is left 
       // Look in from half a metre out, over the opening and just round it: at the pane, 12 cm in, or at something nearer.
       const look = (u, v) => reach(deep, [p[0] + t[0] * u + n[0] * 0.5, b.base + v, p[1] + t[1] * u + n[1] * 0.5], [-n[0], 0, -n[1]]), m = mid / 100, lo = Math.max(0.03, m - w / 200), hi = Math.min(L - 0.03, m + w / 200), head = Math.min(...[lo, m, hi].map((u) => Math.max(...b.blocks.map((k) => roofAt(k, p[0] + t[0] * u - n[0] * 0.05, p[1] + t[1] * u - n[1] * 0.05)))));
       if ((y + h) / 100 > head - 0.1 || b.base + y / 100 < b.foot) continue; // it runs up into the roof, or down into the ground
-      for (const [a, c] of [[0.31, 0.37], [0.71, 0.23], [0.13, 0.83]]) { const d = look(lo + (hi - lo) * a, (y + h * c) / 100); assert.ok(d < 0.63, `building ${r[0]}, ${b.fronts.slice(i, i + 6)}: a hole, ${d}`); if (d > 0.55) whole++; }
+      for (const [a, c] of [[0.31, 0.37], [0.71, 0.23], [0.13, 0.83]]) { const d = look(lo + (hi - lo) * a, (y + h * c) / 100); assert.ok(d < 0.63, `building ${r[0]}, ${b.fronts.slice(i, i + 6)}: a hole, ${d}`); looks++; if (d > 0.55) whole++; }
       if (lo > 0.1) assert.ok(look(lo - 0.04, (y + h * 0.4) / 100) < 0.51, `building ${r[0]}: a gap beside ${b.fronts.slice(i, i + 6)}`);
     }
   }
-  assert.ok(whole > 200, `${whole} looks at glass`);
+  assert.ok(whole > looks * 0.9, `${whole} of ${looks} looks at glass`); // a share, for every house that gets a model of its own leaves this list
 });
 
 test('from afar no wall is left with a gap: what is too narrow to see is only ever something standing on it', () => {
