@@ -831,3 +831,8 @@ export function valleyBlock(m, f, { u0, u1, ridges: [A, B], valley, front, back,
   if (long) { const g = short[0] > short[1] ? f.back(0, 0) : f, w = { look: (walls.front ?? walls.back).look }, [a, b] = long, s = short[0] > short[1] ? -1 : 1; laidWall(m, g, { u0: Math.min(s * a, s * b), u1: Math.max(s * a, s * b), o: s * valley[0], y0: more.foot, top: [[Math.min(s * a, s * b), valley[1] - 0.05], [Math.max(s * a, s * b), valley[1] - 0.05]] }, w, s, seed + 9); }
   m.box(f, u0 - 0.02, Math.min(...short) + 0.02, valley[0] - 0.14, valley[0] + 0.14, valley[1] - 0.16, valley[1] + 0.05, lead, { back: true });
 }
+
+// The wall between two houses of a row, drawn only from far off, so that a house looked at by itself is not open at its side: at u, looking `way`. ridge, front, back: [o, y] of the roof over it; it stops short of the fronts and under the slates, or a pale thread would show at every join.
+export function partyWall(m, f, u, way, { foot, ridge: [om, ym], front: [p, yp], back: [q, yq], look, short = 0.25, under = 0.22 }) {
+  const { g, s } = outward(f, u, way), y = (o) => (o > om ? ym - ((ym - yp) * (o - om)) / (p - om) : ym - ((ym - yq) * (om - o)) / (om - q)) - under, [a, b] = [q + short, p - short], line = [[a, y(a)], [om, ym - under], [b, y(b)]].map(([o, h]) => [s * o, h]).sort((i, j) => i[0] - j[0]); m.wall(g, { u0: line[0][0], u1: line[2][0], y0: foot, top: line, look });
+}

@@ -31,6 +31,7 @@ SIGNS = {
     "harrys lookout harrys": ("Harry's", "tinos", 400, 1.0, 0.02, 0, 0.012),  # white on the oval slate by the yellow door of Harry's Lookout (P1422), as is the next
     "harrys lookout lookout": ("Lookout", "tinos", 400, 1.0, 0.02, 0, 0.012),
     "harrys walls": ("HARRY'S WALLS", "cabin", 500, 1.0, 0.16, 0.25, 0.0),  # the black capitals on the white arrow board by the path at Porthloo (P505)
+    "gugh private": ("PRIVATE", "arimo", 400, 1.0, 0.08, 0, 0.01),  # dark capitals on the weathered board by the gateway on Gugh (P1666)
     "museum m": ("M", "arimo", 700, 1.0, 0, 0, 0.0),  # the black capitals one above another on the white strip at the corner of the Isles of Scilly Museum (P1568), as are the next three
     "museum u": ("U", "arimo", 700, 1.0, 0, 0, 0.0),
     "museum s": ("S", "arimo", 700, 1.0, 0, 0, 0.0),
