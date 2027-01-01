@@ -7,9 +7,11 @@ import { block, boulder, chance, corrugated, gutter, pipe } from '../kit.js';
 import { Frame, Maker } from '../parts.js';
 import { granite, lichen, oldBoards, slated } from '../recipes.js';
 import { OLD_RUBBLE as OLD } from '../kit/walls.js';
-import { gloss, hexes as hues, of } from '../kit/basics.js';
+import { edged, gloss, hexes as hues, of } from '../kit/basics.js';
 import { grow } from '../kit/planting.js';
 import { octagon } from '../kit/chimneys.js';
+import { hippedRoof as hipped } from '../kit/roofs.js';
+import { roundTopWall as wallRun } from '../kit/yardwalls.js';
 
 const A = new Frame(-1959.6, 1831.01, 0.7886, 0.6149), B = new Frame(-1961.37, 1827.14, 0.6163, -0.7875), LOW = 26.4;
 const PAINT = of('render', 0xeae7dc), WHITE = gloss(0xeceae2), WORN = gloss(0xd9d6cb), CEMENT = of('render', 0x8c8b86), CAST = of('concrete', 0x99968c), MORTAR = of('concrete', 0x8b8880), IRON = gloss(0x3a3b3c, 'black'), RUSTY = of('render', 0xa79a8a), SOFFIT = of('concrete', 0x5a5751), STEMS = [0x6d5f50, 0x8a7a68].map((c) => of('concrete', c));
@@ -18,22 +20,11 @@ const WEST = { ...OLD, tones: hues([0x7a7068, 0x837972, 0x6e655d, 0x8d837a, 0x68
 const BROWN = { ...OLD, tones: hues([0x917f6b, 0x9e8c77, 0x847462, 0xa8967f, 0x8c7b67, 0x988671, 0x8f7f73]), look: of('coursed', 0x8f8373), mortar: of('concrete', 0xaaa08d), high: [0.08, 0.19], long: [0.12, 0.42], joint: 0.005, rag: 0.028, swell: 0.012, split: 0.4, vary: 0.24 };
 const FIELD = { ...OLD, tones: hues([0x6f665b, 0x7c7265, 0x665d53, 0x877b6b, 0x5e574f]), look: of('rubble', 0x8a8377), mortar: of('concrete', 0x9f988a), high: [0.1, 0.25], long: [0.12, 0.42], joint: 0.006, rag: 0.026, swell: 0.02, split: 0.35, vary: 0.28 };
 const sash = (u0, u1, y0, y1, more) => ({ u0, u1, y0, y1, style: { split: [], grid: [2, 2] }, make: 'sash', paint: WHITE, frame: 0.085, deep: 0.16, sill: false, ajar: false, ...more });
-const box = (m, f, ...q) => (m.level > 2 ? block(m, f, ...q, { c: 0.01, back: true }) : m.box(f, ...q, { under: true, back: true })), stones = (m, how, seed) => (g, w) => granite(m, g, w, 'coursed', { ...how, seed });
+const box = edged(0.01), stones = (m, how, seed) => (g, w) => granite(m, g, w, 'coursed', { ...how, seed });
 
 // The four walls of a plain block from (u0, o0) to (u1, o1), o0 its front, as frames of their own: s along each from its left end as seen from outside, 0 where u or o is 0.
 const four = (f, u0, u1, o0, o1) => ({ front: [new Frame(...pick(f.at(0, o0, 0)), ...f.t), u0, u1], right: [f.across(u1, 0, 1), -o0, -o1], back: [f.back(0, o1), -u1, -u0], left: [f.across(u0, 0, -1), o1, o0] });
 const pick = ([x, , z]) => [x, z];
-// A hipped roof over such a block. R: its ridge from one end to the other as [u, o]; what lies along the hips; sides: those to be drawn, each with the eave it may have of its own.
-function hipped(m, f, { u0, u1, o0, o1, R, top, eave, over = 0.16, slate, growth, grown, wide = 0.34, gauge = 0.24, seed = 1, sides = ['front', 'right', 'back', 'left'], fascia, hips = MORTAR }) {
-  const F = four(f, u0, u1, o0, o1), S = { front: ([u, o]) => [u, o - o0], right: ([u, o]) => [-o, u - u1], back: ([u, o]) => [-u, o1 - o], left: ([u, o]) => [o, u0 - u] }, some = m.level > 0.5;
-  sides.forEach((name, i) => {
-    const [g, a, b] = F[name], P = R.map(S[name]).sort((p, q) => p[0] - q[0]), d = Math.max(...P.map((p) => p[1])), Q = P.filter((p) => p[1] > d - 1e-3), fall = (top - eave) / -d, y = eave - over * fall, run = Math.hypot(over - d, top - y), L = [Q[0][0], a - over], Z = [Q.at(-1)[0], b + over];
-    slated(m, g, { left: (v) => L[0] + ((L[1] - L[0]) * v) / run, right: (v) => Z[0] + ((Z[1] - Z[0]) * v) / run, top: [d, top], foot: [over, y], slate, growth, grown: grown ?? lichen({ ridge: 0.2, all: 0.1 }), wide, gauge, seed: seed + i * 7 });
-    if (some) { m.flat(g, [[L[1], over, y - 0.04], [Z[1], over, y - 0.04], [b, 0, eave - 0.05], [a, 0, eave - 0.05]], [0, 0, -1], SOFFIT); if (fascia) box(m, g, a - over + 0.01, b + over - 0.01, over - 0.06, over - 0.02, y - 0.15, y + 0.01, fascia); if (fascia && m.level > 2) gutter(m, g, a - over, b + over, over - 0.02, y + 0.0, fascia); }
-    if (m.level > 1) for (const [p, q] of [[Q[0][0], a - over], ...(Q.length > 1 || i % 2 === 0 ? [[Q.at(-1)[0], b + over]] : [[Q[0][0], b + over]])]) m.mesh.bar(g.at(p, d, top + 0.025), g.at(q, over, y + 0.035), 0.055, hips, m.level > 2 ? 6 : 4);
-  });
-  if (m.level > 1) { const [p, q] = R, l = Math.hypot(q[0] - p[0], q[1] - p[1]), n = Math.max(1, Math.round(l / 0.45)); for (let i = 0; i < n; i++) { const at = (t) => f.at(p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t, top + 0.03 + 0.008 * chance(i + seed)); m.mesh.bar(at(i / n + 0.004), at((i + 1) / n - 0.004), 0.085, { ...hips, color: hips.color.map((v) => v * (0.88 + 0.2 * chance(i * 3 + seed))) }, m.level > 2 ? 9 : 5); } }
-}
 
 // ---- A
 function readingRoom(m) {
@@ -96,14 +87,6 @@ function gateHouse(m) {
   const pen = (a, b, top, seed, w = 0.36) => wallRun(m, f, [[...a, ...top[0]], [...b, ...top[1]]], { how: BROWN, wide: w, seed, cap: CAST });
   pen([0, -0.1], [-1.9, -0.1], [[27.6, 29.75], [27.5, 29.6]], 61); pen([-1.9, 0.05], [-1.9, -2.1], [[27.5, 29.65], [27.6, 29.65]], 62); pen([-1.9, -2.0], [0, -2.0], [[27.6, 29.65], [27.7, 29.7]], 63);
   const p = [-4.75, -2.05]; pen([p[1], -0.12], [p[0], -0.12], [[27.4, 29.0], [27.3, 28.95]], 64, 0.3); pen([p[0], -0.1], [p[0], -2.05], [[27.3, 29.0], [27.4, 29.35]], 65, 0.3); if (some) corrugated(m, f, { u0: p[0] - 0.2, u1: p[1] + 0.05, o0: -2.35, y0: 29.55, o1: 0.12, y1: 29.12 }, of('sheet', 0x9aa0a2), { seed: 3 }); else for (const s of [1, -1]) m.flat(f, [[p[0], -2.35, 29.55], [p[1], -2.35, 29.55], [p[1], 0.12, 29.12], [p[0], 0.12, 29.12]], [0, 0, s], of('sheet', 0x9aa0a2));
-}
-// A mortared wall along points [u, o, foot, top], with a rounded cement back that follows it.
-function wallRun(m, f, line, { how, wide = 0.42, seed = 1, cap = CAST, high = 0.12 }) {
-  for (let i = 1; i < line.length; i++) { const [a, b] = [line[i - 1], line[i]], P = f.at(a[0], a[1], 0), Q = f.at(b[0], b[1], 0), g = new Frame(P[0], P[2], Q[0] - P[0], Q[2] - P[2]), l = Math.hypot(Q[0] - P[0], Q[2] - P[2]), h = wide / 2, y = [a[3] - high * 0.6, b[3] - high * 0.6], foot = Math.min(a[2], b[2]) - 0.5;
-    for (const [k, c, d, s] of [[g, y[0], y[1], 1], [g.back(l, 0), y[1], y[0], 2]]) granite(m, k, { u0: -0.02, u1: l + 0.02, o: h, y0: foot, top: [[-0.02, c], [l + 0.02, d]] }, 'coursed', { ...how, seed: seed + i * 5 + s });
-    for (const [u, s, t] of [[-0.02, -1, y[0]], [l + 0.02, 1, y[1]]]) m.flat(g, [[u, -h, foot], [u, h, foot], [u, h, t], [u, -h, t]], [s, 0, 0], how.look);
-    const n = m.level > 2 ? 6 : 2, bow = Array.from({ length: n + 1 }, (_, k) => { const t = (k / n) * 2 - 1; return [t * (h + 0.03), high * (1 - Math.abs(t) ** 2.4)]; }), cuts = m.level > 2 ? Math.max(1, Math.round(l / 0.7)) : 1; for (let c = 0; c < cuts; c++) { const p = (l * c) / cuts, q = (l * (c + 1)) / cuts, at = (u) => y[0] + ((y[1] - y[0]) * u) / l, tone = 0.88 + 0.2 * chance(seed + c * 3.7 + i); for (let k = 1; k <= n; k++) { const [d, e] = [bow[k - 1], bow[k]]; m.flat(g, [[p, d[0], at(p) + d[1]], [q, d[0], at(q) + d[1]], [q, e[0], at(q) + e[1]], [p, e[0], at(p) + e[1]]], [0, e[0] + d[0], 0.4], { ...cap, color: cap.color.map((v) => v * tone) }); } }
-  }
 }
 // ---- The gate, its piers and the walls that run from them
 function gate(m) {

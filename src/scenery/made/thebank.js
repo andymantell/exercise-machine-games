@@ -10,11 +10,12 @@ import { granite, lichen, slated } from '../recipes.js';
 import { LAYER } from '../textures.js';
 import own from './own.gen.js';
 import { BLACK, FELT, WHITE, behind } from './parade.js';
-import { aerial } from '../kit/fittings.js';
+import { aerial, bentGutter as spout } from '../kit/fittings.js';
 import { built as make, gloss, of } from '../kit/basics.js';
 import { chimneyPot as pot } from '../kit/chimneys.js';
 import { lettering } from '../kit/lettering.js';
 import { lineWall } from '../kit/yardwalls.js';
+import { driftLintel as lintel } from '../kit/windows.js';
 
 const P = [[175.15, -621.93], [174.79, -628.48], [174.78, -632.35], [173.54, -643.72]], span = (a, b) => new Frame(a[0], a[1], b[0] - a[0], b[1] - a[1]);
 const M = span(P[0], P[3]), S = span(P[0], P[1]), C = span(P[1], P[2]), W = span(P[2], P[3]), long = (a, b) => Math.hypot(b[0] - a[0], b[1] - a[1]), LS = long(P[0], P[1]), LC = long(P[1], P[2]), LW = long(P[2], P[3]);
@@ -27,7 +28,7 @@ const warped = (m, way) => ({ level: m.level, mesh: m.mesh, flat(f, pts, out, lo
 } }); // the same maker with every point moved: for what follows an eave or a ridge that isn't level or straight
 
 const PAINTED = [0xf3f2ed, 0xf0efe9, 0xf2f1eb, 0xeeede7].map(lin), LIME = of('render', 0xf0efe9), CREAMS = [0xf6f1e5, 0xf3ede0, 0xf7f3e8, 0xf0e9da].map(lin), CREAM = of('render', 0xf3ede0), COLD = of('render', 0xf0f0ec), FLAT = { roof: { ...FELT, whole: true } };
-const BUFF = gloss(0xd8b98c, 'cream'), CEMENT = of('concrete', 0xcfccc2), PALE = gloss(0x9fa4a4, 'grey'), DULL = gloss(0x5d6163, 'grey'), BROWN = gloss(0x7c3d1e, 'brown'), DARKBROWN = gloss(0x4a2a1c, 'brown'), SALMON = gloss(0xd6a077, 'cream'), REDPOT = of('concrete', 0x8a4630), SLATEBLUE = of('concrete', 0x3d434c), SALVAGED = [0x5b4b40, 0x4d4038, 0x6a5a4c, 0x443932];
+const BUFF = gloss(0xd8b98c, 'cream'), CEMENT = of('concrete', 0xcfccc2), PALE = gloss(0x9fa4a4, 'grey'), DULL = gloss(0x5d6163, 'grey'), BROWN = gloss(0x7c3d1e, 'brown'), DARKBROWN = gloss(0x4a2a1c, 'brown'), SALMON = gloss(0xd6a077, 'cream'), REDPOT = of('concrete', 0x8a4630), SLATEBLUE = of('concrete', 0x3d434c);
 const STONES = [0xb9ae9f, 0xc4b9a9, 0xaba093, 0xcdc2b3, 0xb89f8a, 0x9f978e, 0xc2a78f, 0xb5afa6, 0xd2c9bb, 0xa89684].map(lin), POINT = of('concrete', 0x9a958a);
 const thick = { mortar: of('render', 0xe6e4dc), high: [0.22, 0.44], long: [0.3, 0.85], joint: 0.006, rag: 0.075, vary: 0.03, swell: 0.008, split: 0.4, skin: LAYER.render };
 const bare = { tones: STONES, look: of('coursed', 0xb5a997), mortar: POINT, high: [0.17, 0.36], long: [0.2, 0.62], joint: 0.004, rag: 0.036, vary: 0.22, swell: 0.03, rough: 0.012, split: 0.5, fill: true };
@@ -44,11 +45,6 @@ function boxes(m, f, holes) {
     for (const [a, b, c, d] of [[h.u0 - BOX, h.u0, h.y0, h.y1], [h.u1, h.u1 + BOX, h.y0, h.y1], [h.u0 - BOX, h.u1 + BOX, h.y1, Math.max(h.y1 + BOX, (h.over ?? 0) - 0.1)]]) block(m, f, a, b, -0.08, 0.014, c, d, BLACK, { c: 0.005 }); block(m, f, h.u0 - BOX - 0.05, h.u1 + BOX + 0.05, -0.08, 0.06, h.y0 - BOX - 0.02, h.y0, BLACK, { c: 0.008 });
   }
 }
-// An old ship's timber used again as a lintel: rough, grey-brown, split along its length (P1130).
-function lintel(m, f, u0, u1, y0, y1, seed) {
-  if (m.level < 1) return; const n = m.level > 2 ? 5 : 2;
-  for (let i = 0; i < n; i++) { const a = y0 + ((y1 - y0) * i) / n, b = y0 + ((y1 - y0) * (i + 1)) / n, q = chance(seed + i * 3.1); block(m, f, u0 + 0.12 * q, u1 - 0.1 * chance(seed + i * 5.3), -0.09, 0.045 + 0.025 * q, a + 0.002, b - 0.002, of('boards', SALVAGED[(i * 3 + seed) % 4]), { c: 0.008, way: ([u, o, y]) => [u, o, y + 0.012 * Math.sin(u * 3.3 + seed)] }); }
-}
 
 // One house's stretch of the roof: both slopes slate by slate, its ridge and the gutter. back: [o, y] of the eave behind.
 function roof(m, a, b, back, { left = 0, right = 0, seed, grown, tiles = {} }) {
@@ -62,7 +58,6 @@ function roof(m, a, b, back, { left = 0, right = 0, seed, grown, tiles = {} }) {
     m.flat(M, [[u - w, o - d, y(o - d) + 0.045], [u + w, o - d, y(o - d) + 0.045], [u + w * 0.7, o + d, y(o + d) + 0.06], [u - w * 0.8, o + d, y(o + d) + 0.06]], [0, 0.85, 1], k); m.flat(M, [[u + w * 0.7, o + d, y(o + d) + 0.06], [u - w * 0.8, o + d, y(o + d) + 0.06], [u - w * 0.8, o + d + 0.01, y(o + d) + 0.02], [u + w * 0.7, o + d + 0.01, y(o + d) + 0.02]], [0, 1, 0], k);
   }
 }
-const spout = (m, f, u0, u1, at, look, board, deep = 0.27) => { if (m.level < 1) return; const g = warped(m, ([u, o, y]) => [u, o, y + at(u)]); if (board) block(g, f, u0, u1, -0.02, 0.035, -0.03 - deep, -0.03, board, { c: 0.004 }); gutter(g, f, u0, u1, board ? 0.035 : 0.005, 0, look); };
 const line = (at, l, d = 0.03) => [[0, at(0) - d], [l, at(1) - d]];
 // Four sides and a lid between two levels of a stack, each [u0, u1, o0, o1, y].
 function tier(m, a, b, look) {

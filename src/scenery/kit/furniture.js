@@ -1,7 +1,9 @@
 // What stands in a garden or on a terrace: chairs, tables, parasols, barbecues, pots. Most of it stands at u, o of a frame, at height y; `turn` is round from the way the frame looks.
-import { timber } from '../kit.js';
-import { Frame } from '../parts.js';
-import { gloss, of } from './basics.js';
+import { timber, block, chance, tub } from '../kit.js';
+import { Frame, lin } from '../parts.js';
+import { edged, gloss, of, facing, paint, turnedAt, xz } from './basics.js';
+import { LAYER } from '../textures.js';
+import { set } from './planting.js';
 
 const CANVAS = of('render', 0xd9cfb6);
 // A cream parasol, tied up.
@@ -82,6 +84,298 @@ export function castSeat(m, f, u0, o0, y, turn, { long: len = 1.5, paint = 0xefe
   const p = f.at(u0, o0, 0), c = Math.cos(turn), s = Math.sin(turn), g = new Frame(p[0], p[2], f.t[0] * c - f.n[0] * s, f.t[1] * c - f.n[1] * s), W = gloss(paint), near = m.level > 2, slat = (o0, o1, y0, y1) => m.box(g, 0, len, o0, o1, y + y0, y + y1, W, { under: true, back: true }); for (let i = 0; i < 5; i++) slat(0.02 + i * 0.095, 0.095 + i * 0.095, 0.42, 0.445); for (const [h, o] of [[0.5, -0.02], [0.62, -0.06], [0.74, -0.1]]) slat(o - 0.02, o + 0.005, h, h + 0.09);
   const iron = (u, line, r) => { for (let i = 1; i < line.length; i++) m.mesh.bar(g.at(u, line[i - 1][0], y + line[i - 1][1]), g.at(u, line[i][0], y + line[i][1]), r, W, near ? 6 : 4); }, curl = (v, h, r, a, b) => Array.from({ length: 11 }, (_, i) => { const t = a + ((b - a) * i) / 10, q = r * (1 - i * 0.045); return [v + Math.cos(t) * q, h + Math.sin(t) * q]; });
   for (const u of [0.07, len - 0.07]) { iron(u, [[-0.16, 0], [-0.07, 0.1], [-0.02, 0.25], [0.0, 0.42], [-0.04, 0.6], [-0.12, 0.88]], 0.02); iron(u, [[0.58, 0], [0.5, 0.08], [0.45, 0.25], [0.47, 0.42]], 0.02); iron(u, [[0.0, 0.41], [0.5, 0.41]], 0.018); iron(u, [[-0.05, 0.64], [0.15, 0.66], [0.38, 0.65], ...curl(0.44, 0.57, 0.08, 1.57, -3.6)], 0.018); if (near) { iron(u, [[0.47, 0.42], [0.5, 0.5]], 0.016); iron(u, curl(0.22, 0.25, 0.12, 2.4, -3.6), 0.012); iron(u, curl(0.22, 0.54, 0.075, 0.6, 6.6), 0.01); } }
+}
+
+const NET = of('boards', 0x1c1e21), TUBE = gloss(0x2a2c2f, 'black', 110);
+// A garden chair of black net stretched on a tube frame, with arms (P1524).
+export function netChair(m, f, u, o, y, turn) {
+  const [x, , z] = f.at(u, o, 0), c = Math.cos(turn), s = Math.sin(turn), g = new Frame(x, z, f.t[0] * c - f.n[0] * s, f.t[1] * c - f.n[1] * s), bar = (p, q, r = 0.013) => m.mesh.bar(g.at(p[0], p[1], y + p[2]), g.at(q[0], q[1], y + q[2]), r, TUBE, 6);
+  for (const a of [-0.26, 0.26]) { bar([a, 0.24, 0.42], [a, -0.22, 0.38]); bar([a, -0.22, 0.38], [a, -0.42, 0.95]); bar([a, 0.24, 0.42], [a, 0.28, 0]); bar([a, -0.18, 0.4], [a, -0.34, 0]); bar([a, 0.26, 0.62], [a, -0.31, 0.64], 0.016); bar([a, 0.24, 0.42], [a, 0.26, 0.62]); } bar([-0.26, -0.42, 0.95], [0.26, -0.42, 0.95]); bar([-0.26, 0.24, 0.42], [0.26, 0.24, 0.42]);
+  for (const s2 of [1, -1]) { m.flat(g, [[-0.25, 0.24, y + 0.425], [0.25, 0.24, y + 0.425], [0.25, -0.22, y + 0.385], [-0.25, -0.22, y + 0.385]], [0, 0, s2], NET); m.flat(g, [[-0.25, -0.22, y + 0.385], [0.25, -0.22, y + 0.385], [0.25, -0.415, y + 0.94], [-0.25, -0.415, y + 0.94]], [0, s2, 0.3 * s2], NET); }
+}
+
+const ALLOY = gloss(0xb6babd, 'grey', 90);
+// A stacking armchair of aluminium, its back four slats, each arm one tube with the front leg. y: the ground. turn: the way its sitter looks, 0 along o, a quarter turn to -u.
+export function slatChair(m, f, u, o, y0, turn = 0, look = ALLOY) {
+  if (m.level < 2) return; const near = m.level > 2, c = Math.cos(turn), s = Math.sin(turn), P = (a, b, y) => f.at(u + a * c - b * s, o + a * s + b * c, y0 + y), bar = (a, b, r = 0.0135) => m.mesh.bar(P(...a), P(...b), r, look, near ? 7 : 3), slat = (...p) => { const q = p.map((v) => P(...v)); m.mesh.poly(q, look); m.mesh.poly(q.reverse(), look); }; // a runs to the sitter's side, b ahead
+  for (const x of [-0.25, 0.25]) { bar([x * 0.84, -0.2, 0.44], [x * 0.84, -0.3, 0.8]); bar([x, 0.22, 0], [x * 1.08, 0.18, 0.61]); bar([x * 1.08, 0.18, 0.61], [x * 1.08, -0.22, 0.65]); bar([x, -0.3, 0], [x * 0.84, -0.2, 0.44]); if (near) { bar([x * 1.08, -0.22, 0.65], [x * 0.84, -0.25, 0.64]); bar([x * 0.84, -0.2, 0.43], [x * 0.9, 0.2, 0.43]); } }
+  bar([-0.21, -0.3, 0.8], [0.21, -0.3, 0.8]); if (!near) { slat([-0.21, -0.22, 0.48], [0.21, -0.22, 0.48], [0.21, -0.28, 0.77], [-0.21, -0.28, 0.77]); slat([-0.22, -0.17, 0.445], [0.22, -0.17, 0.445], [0.22, 0.21, 0.445], [-0.22, 0.21, 0.445]); return; }
+  for (const y of [0.5, 0.58, 0.66, 0.74]) { const b = -0.2 - ((y - 0.44) * 0.1) / 0.36; slat([-0.21, b, y - 0.025], [0.21, b, y - 0.025], [0.21, b - 0.014, y + 0.025], [-0.21, b - 0.014, y + 0.025]); } for (let i = 0; i < 6; i++) { const b = -0.17 + i * 0.066; slat([-0.22, b, 0.445], [0.22, b, 0.445], [0.22, b + 0.05, 0.445], [-0.22, b + 0.05, 0.445]); }
+}
+
+// A square or long table of the same, l along u and w along o; round: on one foot, l across.
+export function cafeTable(m, f, u, o, y, { l = 0.75, w = 0.75, high = 0.735, round = false, look = ALLOY } = {}) {
+  if (m.level < 2) return; const near = m.level > 2;
+  if (round) { const [x, , z] = f.at(u, o, 0), r = l / 2; m.mesh.lathe({ x, z, sides: near ? 24 : 8, rings: [[0.2, y], [0.2, y + 0.02], [0.03, y + 0.04], [0.03, y + high - 0.035], [r, y + high - 0.035], [r + 0.01, y + high - 0.017], [r, y + high], [0.001, y + high]], ...look }); return; }
+  edged(0.008)(m, f, u - l / 2, u + l / 2, o - w / 2, o + w / 2, y + high - 0.035, y + high, look); for (const a of [-1, 1]) for (const b of [-1, 1]) m.mesh.bar(f.at(u + a * (l / 2 - 0.05), o + b * (w / 2 - 0.05), y), f.at(u + a * (l / 2 - 0.05), o + b * (w / 2 - 0.05), y + high - 0.035), 0.018, look, near ? 8 : 3);
+}
+
+// A board that leans back, its foot at o and y0; lean: how far back for each metre up. write(g) letters it: g is a frame bent to its face, o outward from it.
+export function leaningBoard(m, f, { u0, u1, o, y0, y1, lean = 0.14, look, thick = 0.03 }, write = null) {
+  const g = Object.create(f); g.at = (u, out, y) => f.at(u, o + out - (y - y0) * lean, y); if (m.level > 1) m.box(g, u0, u1, -thick, 0, y0, y1, look, { back: true, under: true }); if (m.level > 2) write?.(g);
+}
+
+// A parasol folded and leant, from its foot p to its tip q, both [u, o, y]: a pole in hanging folds of cloth.
+export function leaningParasol(m, f, p, q, look = gloss(0x1d1e20, 'black')) {
+  if (m.level < 2) return; m.mesh.bar(f.at(...p), f.at(...q), 0.022, look, m.level > 2 ? 7 : 4); const n = m.level > 2 ? 12 : 6, P = (t, r, i) => { const a = (i / n) * 6.2832, [u, o, y] = p.map((v, k) => v + (q[k] - v) * t); return f.at(u + Math.cos(a) * r, o + Math.sin(a) * r, y); }, R = [[0.42, 0.17], [0.55, 0.16], [0.8, 0.1], [0.97, 0.035]];
+  for (let j = 1; j < R.length; j++) for (let i = 0; i < n; i++) { const k = i % 2 ? 0.7 : 1, l = i % 2 ? 1 : 0.7; m.mesh.poly([P(R[j - 1][0], R[j - 1][1] * k, i), P(R[j - 1][0], R[j - 1][1] * l, i + 1), P(R[j][0], R[j][1] * l, i + 1), P(R[j][0], R[j][1] * k, i)], look); }
+}
+
+// A clothes airer that turns on its post, open.
+export function openAirer(m, f, u, o, y, top) { const near = m.level > 2, T = of('render', 0x8f9598), A = f.at(u, o, y); m.mesh.bar(A, [A[0], top, A[2]], 0.025, T, 6); for (let i = 0; i < 4; i++) { const a = 0.4 + (i * Math.PI) / 2, e = [A[0] + 1.25 * Math.cos(a), top + 0.35, A[2] + 1.25 * Math.sin(a)], a2 = a + Math.PI / 2; m.mesh.bar([A[0], top - 0.35, A[2]], e, 0.013, T, 4); for (const k of near ? [0.55, 0.75, 0.98] : [0.98]) m.mesh.bar([A[0] + (e[0] - A[0]) * k, top - 0.35 + 0.7 * k, A[2] + (e[2] - A[2]) * k], [A[0] + 1.25 * k * Math.cos(a2), top - 0.35 + 0.7 * k, A[2] + 1.25 * k * Math.sin(a2)], 0.004, T, 3); } }
+
+const TEAL_LOWEREDAIRER = of('render', 0x2f9c88);
+const POLE = gloss(0x9aa3a0, 'grey');
+// A rotary airer, its arms half let down (P1505 has one by each chalet, blue-green).
+export function loweredAirer(m, [x, y, z], turn) {
+  if (m.level < 2) return; const near = m.level > 2, top = y + 1.5; m.mesh.bar([x, y, z], [x, top, z], 0.022, POLE, 6);
+  for (let i = 0; i < 4; i++) { const a = turn + (i * Math.PI) / 2, b = a + Math.PI / 2, p = (t, k) => [x + Math.cos(k) * 0.95 * t, top - 0.25 + 0.28 * t, z + Math.sin(k) * 0.95 * t]; m.mesh.bar([x, top - 0.25, z], p(1, a), 0.012, POLE, 4); if (near) for (const t of [0.4, 0.55, 0.7, 0.85, 1]) m.mesh.bar(p(t, a), p(t, b), 0.005, TEAL_LOWEREDAIRER, 3); else m.mesh.bar(p(1, a), p(1, b), 0.01, TEAL_LOWEREDAIRER, 3); }
+}
+
+const IRON = gloss(0x26282b, 'black');
+const PEWTER = gloss(0x8f9295, 'grey');
+// A round table of cast metal with six chairs, and a parasol through it (P1421).
+export function castTableSet(m, f, u, o, y) {
+  const ring = (cu, co, r, h, t, look, n = 28) => { for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2, b = ((i + 1) / n) * Math.PI * 2; m.mesh.bar(f.at(cu + r * Math.cos(a), co + r * Math.sin(a), h), f.at(cu + r * Math.cos(b), co + r * Math.sin(b), h), t, look, 5); } }, [x, , z] = f.at(u, o, 0), disc = (r, h0, h1, look, sides = 30) => m.mesh.lathe({ x, z, sides, rings: [[0.001, h0], [r, h0], [r, h1], [0.001, h1]], ...look });
+  const DARK = gloss(0x55585a, 'grey'), CLOTH = of('render', 0x8f8478); disc(0.62, y + 0.7, y + 0.725, DARK); ring(u, o, 0.63, y + 0.712, 0.014, PEWTER); for (const r of [0.2, 0.4]) ring(u, o, r, y + 0.727, 0.005, PEWTER, 20); for (let i = 0; i < 4; i++) { const a = (i / 4) * Math.PI * 2 + 0.4, p = (r, h) => f.at(u + r * Math.cos(a), o + r * Math.sin(a), y + h); m.mesh.bar(p(0.1, 0.7), p(0.14, 0.3), 0.016, PEWTER, 6); m.mesh.bar(p(0.14, 0.3), p(0.42, 0.02), 0.016, PEWTER, 6); }
+  for (let i = 0; i < 6; i++) { const a = (i / 6) * Math.PI * 2 + 0.2 + 0.15 * chance(i), c = Math.cos(a), s = Math.sin(a), at = (l, r, h) => f.at(u + c * (0.98 + r) - s * l, o + s * (0.98 + r) + c * l, y + h), bar = (p, q, r = 0.011) => m.mesh.bar(at(...p), at(...q), r, PEWTER, 6);
+    for (const l of [-0.21, 0.21]) { bar([l, -0.2, 0], [l * 0.9, -0.18, 0.43]); bar([l, 0.24, 0], [l * 0.95, 0.19, 0.43]); bar([l * 0.95, 0.19, 0.43], [l * 0.9, 0.27, 0.88]); bar([l * 1.1, -0.16, 0.64], [l * 1.05, 0.22, 0.66]); bar([l * 1.1, -0.16, 0.64], [l, -0.18, 0.43]); }
+    for (let k = 0; k < 7; k++) { const r = -0.18 + k * 0.062; bar([-0.2, r, 0.43], [0.2, r, 0.43], 0.008); } for (let k = -2; k <= 2; k++) bar([k * 0.07, 0.19, 0.46], [k * 0.075, 0.27, 0.86 + 0.03 * (2 - Math.abs(k))], 0.007); for (let k = -3; k < 3; k++) bar([k * 0.063, 0.27, 0.88 + 0.045 * (1 - Math.abs(k) / 3)], [(k + 1) * 0.063, 0.27, 0.88 + 0.045 * (1 - Math.abs(k + 1) / 3)], 0.011); }
+  m.mesh.bar([x, y, z], [x, y + 2.45, z], 0.022, IRON, 8); m.mesh.lathe({ x, z, sides: 16, rings: [[0.24, y], [0.24, y + 0.06], [0.05, y + 0.1], [0.04, y + 0.3], [0.001, y + 0.3]], ...IRON });
+  const R = 1.45, rib = (i, r, h) => { const a = (i / 8) * Math.PI * 2; return [u + r * Math.cos(a), o + r * Math.sin(a), h]; }; for (let i = 0; i < 8; i++) { const lo = y + 1.98, hi = y + 2.42, e = [rib(i, R, lo), rib(i + 1, R, lo)], n = [Math.cos(((i + 0.5) / 8) * Math.PI * 2), Math.sin(((i + 0.5) / 8) * Math.PI * 2)]; m.flat(f, [[u, o, hi], ...e], [n[0], n[1], 3], CLOTH); m.flat(f, [[u, o, hi - 0.012], ...e.map(([a, b, h]) => [a, b, h - 0.012])], [-n[0], -n[1], -3], CLOTH); m.flat(f, [e[0], e[1], [e[1][0], e[1][1], lo - 0.11], [e[0][0], e[0][1], lo - 0.11]], [n[0], n[1], 0], CLOTH); m.flat(f, [e[0], e[1], [e[1][0], e[1][1], lo - 0.11], [e[0][0], e[0][1], lo - 0.11]].map(([a, b, h]) => [a - n[0] * 0.008, b - n[1] * 0.008, h]), [-n[0], -n[1], 0], CLOTH); }
+}
+
+const CHEST = of('render', 0x8a979b);
+const LID = of('render', 0xa9b4b6);
+// A box for cushions.
+export const cushionBox = (m, f, u0, u1, o0, o1, y) => { if (m.level < 2) return; m.box(f, u0, u1, o0, o1, y, y + 0.58, CHEST, { back: true }); m.box(f, u0 - 0.03, u1 + 0.03, o0 - 0.03, o1 + 0.03, y + 0.58, y + 0.64, LID, { back: true, under: true }); };
+
+const PI = Math.PI;
+// A table for so many a side, a chair at each end, with a parasol shut over it.
+export function diningSet(m, f, u, o, y, { l = 1.9, w = 0.95, side = 2, ends = 2, shade = 2.4, turn = false } = {}) {
+  if (m.level < 1) return; if (shade) tiedParasol(m, f, u, o, y, y + shade); if (m.level < 2) return; if (turn) { const g = f.across(u, o, 1); return diningSet(m, g, 0, 0, y, { l, w, side, ends, shade: 0 }); }
+  teakTable(m, f, u, o, l, w, y); const rows = []; for (let i = 0; i < side; i++) { const d = ((i + 0.5) / side - 0.5) * l * 0.95; rows.push(['seat', u + d, o - w / 2 - 0.35, y + 0.05, 0.58, 0.04 * i], ['seat', u + d, o + w / 2 + 0.38, y + 0.05, 0.58, PI]); } if (ends > 0) rows.push(['seat', u - l / 2 - 0.4, o, y + 0.05, 0.58, -PI / 2]); if (ends > 1) rows.push(['seat', u + l / 2 + 0.42, o + 0.05, y + 0.05, 0.58, PI / 2]); set(m, f, rows);
+}
+
+const WICKER_WICKERCHAIR = [0x6a5d52, 0x5f5349, 0x75675b];
+// A wicker armchair, dark brown, looking `a` round from +o.
+export function wickerChair(m, f, u, o, y, a) {
+  const [x, , z] = f.at(u, o, 0), c = Math.cos(a), s = Math.sin(a), g = new Frame(x, z, f.t[0] * c + f.n[0] * s, f.t[1] * c + f.n[1] * s), B = (p, q, r, t, lo, hi, k = 0) => m.box(g, p, q, r, t, y + lo, y + hi, of('boards', WICKER_WICKERCHAIR[k]), { under: true, back: true });
+  B(-0.33, 0.33, -0.33, 0.36, 0.08, 0.4); B(-0.36, 0.36, -0.42, -0.32, 0.08, 0.95, 2); for (const k of [-1, 1]) B(k * 0.36 - 0.055, k * 0.36 + 0.055, -0.36, 0.36, 0.05, 0.63, 1); if (m.level > 2) for (let i = 1; i < 11; i++) { const h = 0.05 + i * 0.052; B(-0.418, 0.418, -0.425, 0.364, h, h + 0.008, 1); }
+}
+
+const TEAK = of('boards', 0xa3968a);
+// A weathered teak chair with arms, standing at the middle of its own frame f (`turnedAt`) and looking to +o.
+export function weatheredChair(m, f, y) { // weathered teak with arms, sat in looking to +o
+  const B = (a, b, p, q, lo, hi) => m.box(f, a, b, p, q, y + lo, y + hi, TEAK, { under: true, back: true }); B(-0.27, 0.27, -0.25, 0.25, 0.41, 0.45); if (m.level < 3) { B(-0.27, 0.27, -0.29, -0.24, 0.45, 0.92); return; }
+  for (const s of [-1, 1]) { B(s * 0.27 - 0.025, s * 0.27 + 0.025, -0.29, -0.24, 0, 0.92); B(s * 0.27 - 0.025, s * 0.27 + 0.025, 0.21, 0.26, 0, 0.62); B(s * 0.27 - 0.03, s * 0.27 + 0.03, -0.27, 0.3, 0.62, 0.65); } B(-0.25, 0.25, -0.285, -0.25, 0.84, 0.93); B(-0.25, 0.25, -0.28, -0.255, 0.48, 0.53); for (let i = 0; i < 6; i++) B(-0.215 + i * 0.08, -0.18 + i * 0.08, -0.276, -0.26, 0.53, 0.84);
+}
+
+const RED = [0x45292a, 0x4e2f2e, 0x3b2424];
+// A store for bins: dark red boards with gaps between them, under a sloping lid of the same. Its front is at o.
+export function binStore(m, f, u0, u1, o, y, high, doors) {
+  const d = 0.85, W = (i, way = 'y') => timber(f, RED[i % 3], way, i); if (m.level < 2) { m.box(f, u0, u1, o - d, o, y, y + high, of('boards', RED[0]), { back: true }); return; } m.box(f, u0 + 0.03, u1 - 0.03, o - d + 0.03, o - 0.03, y, y + high - 0.06, of('boards', 0x2a1514), { back: true });
+  const n = Math.round((u1 - u0) / 0.115); for (let i = 0; i < n; i++) m.box(f, u0 + ((u1 - u0) * i) / n + 0.008, u0 + ((u1 - u0) * (i + 1)) / n - 0.008, o - 0.03, o, y + 0.04, y + high - 0.05, W(i), { back: true }); for (let i = 0; i < 7; i++) for (const [a, b] of [[u0 - 0.02, u0 + 0.03], [u1 - 0.03, u1 + 0.02]]) m.box(f, a, b, o - d + i * 0.122 + 0.006, o - d + (i + 1) * 0.122 - 0.006, y + 0.04, y + high - 0.05, W(i + 3), { back: true });
+  const g = [[u0 - 0.06, o + 0.06, y + high - 0.04], [u1 + 0.06, o + 0.06, y + high - 0.04], [u1 + 0.06, o - d - 0.05, y + high + 0.1], [u0 - 0.06, o - d - 0.05, y + high + 0.1]]; m.flat(f, g, [0, 0.2, 1], W(1, 'u')); m.box(f, u0 - 0.06, u1 + 0.06, o + 0.03, o + 0.06, y + high - 0.12, y + high - 0.035, W(2, 'u'), { under: true });
+  for (const [a, b, pane] of doors) { for (const [p, q, r, s] of [[a, a + 0.07, 0.06, high - 0.16], [b - 0.07, b, 0.06, high - 0.16], [a, b, 0.06, 0.15], [a, b, high - 0.25, high - 0.16]]) m.box(f, p, q, o, o + 0.025, y + r, y + s, W(5), { back: true }); for (const h of [0.25, high - 0.35]) m.box(f, a, a + 0.3, o + 0.025, o + 0.035, y + h, y + h + 0.04, of('render', 0xb9bcbc)); if (pane) m.box(f, (a + b) / 2 - 0.12, (a + b) / 2 + 0.12, o, o + 0.03, y + high * 0.52, y + high * 0.52 + 0.3, of('render', 0xcfd3d2)); }
+}
+
+// A garden armchair of teak gone grey: slats up its back and along its seat. turn: 0 faces along +o.
+export function slattedArmchair(m, f, u, o, y, turn) {
+  const [x, , z] = f.at(u, o, 0), c = Math.cos(turn), s = Math.sin(turn), g = new Frame(x, z, f.t[0] * c - f.n[0] * s, f.t[1] * c - f.n[1] * s), W = (i) => timber(g, [0x877d70, 0x7b7165, 0x958b7d][i % 3], i % 2 ? 'u' : 'y', i), b = (i, ...a) => m.box(g, ...a, W(i), { back: true, under: true });
+  for (const p of [-0.29, 0.23]) { b(0, p, p + 0.06, -0.26, -0.2, y, y + 0.96); b(2, p, p + 0.06, 0.22, 0.28, y, y + 0.64); b(1, p - 0.01, p + 0.07, -0.24, 0.32, y + 0.64, y + 0.67); } for (let i = 0; i < 6; i++) b(1, -0.27, 0.27, -0.18 + i * 0.08, -0.115 + i * 0.08, y + 0.42, y + 0.44); for (let i = 0; i < 7; i++) b(2, -0.2 + i * 0.062, -0.165 + i * 0.062, -0.24, -0.22, y + 0.47, y + 0.88); b(1, -0.27, 0.27, -0.26, -0.2, y + 0.88, y + 0.97); b(3, -0.27, 0.27, 0.22, 0.25, y + 0.36, y + 0.42); b(5, -0.27, 0.27, -0.26, -0.22, y + 0.4, y + 0.47);
+}
+
+const CANE_CANECHAIR = [0x9a8163, 0x8a7154, 0xa88e6e].map((c) => of('boards', c));
+const CUSHION_CANECHAIR = of('render', 0x857f84);
+// A garden chair of cane with grey cushions, turned by `a` (`facing`). wide: over 1 a seat for two.
+export function caneChair(m, f, u, o, y, a, wide = 0.66) {
+  const g = facing(f, u, o, a), w = wide / 2, near = m.level > 2, L = (i) => CANE_CANECHAIR[i % 3], box = (p, q, r, s, lo, hi, look, c, way) => block(m, g, p, q, r, s, y + lo, y + hi, look, { back: true, c, way });
+  if (!near) { box(-w, w, -0.33, 0.32, 0.05, 0.38, L(0)); box(-w, w, -0.4, -0.27, 0.05, 0.92, L(1)); for (const s of [-1, 1]) box(s * w - 0.05, s * w + 0.05, -0.3, 0.32, 0.05, 0.62, L(0)); m.box(g, -w + 0.06, w - 0.06, -0.26, 0.33, y + 0.38, y + 0.47, CUSHION_CANECHAIR); return; }
+  const lie = ([p, q, h]) => [p * (1 - 0.06 * (h - y - 0.4)), q - 0.16 * Math.max(0, h - y - 0.45), h]; // the back leans
+  for (let i = 0; i < 11; i++) { const h = 0.06 + i * 0.03; box(-w, w, -0.33, 0.32, h, h + 0.027, L(i), 0.006); } // rounds of cane below the seat
+  for (let i = 0; i < 19; i++) { const h = 0.39 + i * 0.029, t = Math.max(0, (i - 13) / 6), n = w * Math.sqrt(1 - 0.55 * t * t); box(-n, n, -0.4, -0.31, h, h + 0.026, L(i * 2), 0.008, lie); }
+  for (const s of [-1, 1]) { for (let i = 0; i < 8; i++) { const h = 0.39 + i * 0.029, e = 0.33 - 0.03 * Math.max(0, i - 5); box(s * w - 0.035, s * w + 0.035, -0.35, e, h, h + 0.026, L(i + s + 1), 0.008); } const P = [[s * w, -0.4, 0.78], [s * (w + 0.01), -0.3, 0.66], [s * (w + 0.015), 0.1, 0.635], [s * (w + 0.01), 0.33, 0.6], [s * w, 0.36, 0.45], [s * w, 0.34, 0.05]]; for (let i = 1; i < P.length; i++) m.mesh.bar(g.at(P[i - 1][0], P[i - 1][1], y + P[i - 1][2]), g.at(P[i][0], P[i][1], y + P[i][2]), 0.036, L(i), 7); }
+  for (let k = 0, n = wide > 1 ? 2 : 1; k < n; k++) { const a0 = -w + 0.05 + ((2 * w - 0.1) * k) / n, a1 = a0 + (2 * w - 0.1) / n; box(a0 + 0.006, a1 - 0.006, -0.29, 0.34, 0.385, 0.485, CUSHION_CANECHAIR, 0.035); box(a0 + 0.02, a1 - 0.02, -0.33, -0.2, 0.47, 0.96, of('render', 0x8e888c), 0.05, lie); }
+}
+
+// A small round table on three crossed legs, r its half width, h high.
+export function tripodTable(m, f, u, o, y, r, h, look) { const [x, z] = xz(f, u, o), n = m.level > 2 ? 18 : 8; m.mesh.lathe({ x, z, sides: n, rings: [[0.001, y + h - 0.03], [r, y + h - 0.03], [r, y + h], [0.001, y + h]], ...look }); for (let i = 0; i < 3; i++) m.mesh.bar([x + Math.cos(i * 2.1) * r * 0.9, y, z + Math.sin(i * 2.1) * r * 0.9], [x - Math.cos(i * 2.1) * r * 0.5, y + h, z - Math.sin(i * 2.1) * r * 0.5], 0.014, look, 5); }
+
+const WHITE = gloss(0xf3f3f0);
+// An oval table of cane with a glass top, a pot of pinks on it.
+export function ovalCaneTable(m, f, u, o, y, a, b) {
+  const n = m.level > 2 ? 22 : 10, ring = (k, h) => Array.from({ length: n }, (_, i) => [u + a * k * Math.cos((i * 6.2832) / n), o + b * k * Math.sin((i * 6.2832) / n), y + h]), band = (k0, h0, k1, h1, look) => { const p = ring(k0, h0), q = ring(k1, h1); for (let i = 0; i < n; i++) { const j = (i + 1) % n, c = Math.cos(((i + 0.5) * 6.2832) / n), s = Math.sin(((i + 0.5) * 6.2832) / n); m.flat(f, [p[i], p[j], q[j], q[i]], [c, s, k0 > k1 ? 0.5 : 0], look); } };
+  for (let i = 0; i < 9; i++) band(0.62 + 0.012 * (i % 2), i * 0.068, 0.62 + 0.012 * (i % 2), (i + 1) * 0.068, CANE_CANECHAIR[i % 3]); for (let i = 0; i < 3; i++) band(1, 0.61 + i * 0.036, 1, 0.645 + i * 0.036, CANE_CANECHAIR[(i + 1) % 3]); m.flat(f, ring(1, 0.72), [0, 0, 1], gloss(0xb5b7b2, 'grey')); tub(m, f, u + 0.12, o - 0.1, y + 0.72, 0.2, WHITE);
+}
+
+// A trunk from the sea set on end, rust red where its bark has gone, silver at its broken top, with a small notice on it.
+export function driftwood(m, f, u, o, y) {
+  const near = m.level > 2, n = near ? 20 : 8, P = [[0, 0.17, 0], [0.5, 0.16, 0.02], [1.0, 0.17, 0.01], [1.25, 0.125, -0.02], [1.42, 0.075, -0.05], [1.62, 0.05, -0.03], [1.8, 0.055, -0.04], [2.05, 0.014, -0.02]], [X, Z] = xz(f, u, o), ring = (i) => Array.from({ length: n }, (_, k) => { const [h, r, lean] = P[i], a = (k * 6.2832) / n, q = r * (0.82 + 0.36 * chance(k * 3.1 + i * 0.7)); return [X + f.t[0] * lean + Math.cos(a) * q, y + h + 0.05 * (chance(k + i * 5) - 0.5) * (i ? 1 : 0), Z + f.t[1] * lean + Math.sin(a) * q]; });
+  for (let i = 1; i < P.length; i++) { const p = ring(i - 1), q = ring(i); for (let k = 0; k < n; k++) { const j = (k + 1) % n, grey = i > 4 || k % 9 === 1 || (i === 4 && k % 3 === 0); m.mesh.poly([p[k], q[k], q[j], p[j]], of('render', grey ? [0xa89f95, 0x8a827a, 0x6d655d][k % 3] : [0x8a4526, 0x773c22, 0x955233, 0x5f3424][(k * 3) % 4])); } }
+  m.box(f, u - 0.1, u + 0.12, o + 0.16, o + 0.19, y + 0.95, y + 1.1, WHITE, { back: true });
+}
+
+const GREY = gloss(0x8e9294, 'grey');
+// A square grey cafe table, its middle at [x, z].
+export function squareTable(m, x, y, z, a) { const P = (u, v) => [x + Math.cos(a) * u - Math.sin(a) * v, z + Math.sin(a) * u + Math.cos(a) * v], box = (u, v, l, w, lo, hi, k) => { const [p, q] = P(u, v); m.mesh.box({ x: p, z: q, a, l, w, y0: y + lo, y1: y + hi, ...k }); }; box(0, 0, 0.92, 0.92, 0.7, 0.735, GREY); box(0, 0, 0.84, 0.84, 0.735, 0.742, gloss(0x2f3a40, 'black')); for (const u of [-0.4, 0.4]) for (const v of [-0.4, 0.4]) box(u, v, 0.05, 0.05, 0, 0.7, GREY); }
+
+const STEEL_BASKETCHAIR = gloss(0xb9bcbd, 'grey');
+// A tall-backed chair of grey basketwork on tube legs at [x, z]. a: the way its sitter looks.
+export function basketChair(m, x, y, z, a) { // grey basketwork, one curve from the seat up the tall back, on tube legs. a: the way its sitter looks
+  const c = Math.cos(a), s = Math.sin(a), P = (u, v, h) => [x + c * u - s * v, y + h, z + s * u + c * v], WEAVE = [0xa3a6a6, 0x959899].map((h) => of('concrete', h)), line = [[0.26, 0.43], [-0.05, 0.42], [-0.2, 0.46], [-0.26, 0.62], [-0.31, 0.84], [-0.36, 1.0]], near = m.level > 2;
+  for (let i = 1; i < line.length; i++) { const [p, q] = [line[i - 1], line[i]], n = near ? 7 : 1; for (let j = 0; j < n; j++) { const v0 = -0.25 + (0.5 * j) / n, v1 = -0.25 + (0.5 * (j + 1)) / n, f = [P(p[0], v0, p[1]), P(p[0], v1, p[1]), P(q[0], v1, q[1]), P(q[0], v0, q[1])]; m.mesh.poly(f, WEAVE[(i + j) % 2]); m.mesh.poly(f.slice().reverse(), WEAVE[(i + j) % 2]); } }
+  for (const v of [-0.25, 0.25]) { m.mesh.bar(P(0.24, v, 0), P(0.24, v, 0.64), 0.012, STEEL_BASKETCHAIR, 5); m.mesh.bar(P(-0.24, v, 0), P(-0.24, v, 0.5), 0.012, STEEL_BASKETCHAIR, 5); m.mesh.bar(P(0.24, v, 0.64), P(-0.3, v, 0.66), 0.014, STEEL_BASKETCHAIR, 5); }
+}
+
+const IRON_QUAYBENCH = paint(0x1b1c1f);
+const SEAT = { layer: LAYER.boards, color: lin(0x5a4540) };
+// A bench with iron ends and boards for a seat and a back.
+export function quayBench(m, f, u, o, y) { // iron ends, boards for a seat and a back
+  for (const s of [-0.75, 0.75]) { m.box(f, u + s - 0.04, u + s + 0.04, o - 0.05, o + 0.5, y, y + 0.74, IRON_QUAYBENCH, { back: true }); m.box(f, u + s - 0.04, u + s + 0.04, o - 0.12, o - 0.04, y + 0.7, y + 1.24, IRON_QUAYBENCH, { back: true }); }
+  m.box(f, u - 0.95, u + 0.95, o - 0.05, o + 0.45, y + 0.74, y + 0.79, SEAT, { under: true, back: true }); m.box(f, u - 0.95, u + 0.95, o - 0.06, o - 0.01, y + 0.96, y + 1.26, SEAT, { under: true, back: true });
+}
+
+// A picnic table with its two benches.
+export function picnicTable(m, f, u, o, y) {
+  if (m.level < 2) return;
+  m.box(f, u - 0.85, u + 0.85, o - 0.36, o + 0.36, y + 0.7, y + 0.75, SEAT, { under: true, back: true }); for (const s of [-0.72, 0.72]) m.box(f, u - 0.85, u + 0.85, o + s - 0.13, o + s + 0.13, y + 0.42, y + 0.46, SEAT, { under: true, back: true });
+  for (const s of [-0.6, 0.6]) for (const w of [-1, 1]) m.mesh.bar(f.at(u + s, o + w * 0.75, y), f.at(u + s, o + w * 0.15, y + 0.7), 0.035, SEAT, 4);
+}
+
+const OAK = of('concrete', 0x6f6354);
+// A small slatted table (s 0) or a folding chair looking along s
+export function foldingChair(m, f, u, o, y, s) {
+  const b = (...q) => m.box(f, ...q, OAK, { under: true, back: true }), leg = (p, q) => m.mesh.bar(f.at(...p), f.at(...q), 0.014, OAK, 4);
+  if (!s) { for (let i = 0; i < 5; i++) b(u - 0.28 + i * 0.115, u - 0.18 + i * 0.115, o - 0.28, o + 0.28, y + 0.68, y + 0.7); for (const e of [-1, 1]) for (const d of [-1, 1]) leg([u + e * 0.24, o + d * 0.24, y], [u - e * 0.22, o + d * 0.24, y + 0.68]); return; }
+  for (let i = 0; i < 4; i++) b(u - 0.19 + i * 0.1, u - 0.1 + i * 0.1, o - 0.21, o + 0.21, y + 0.42, y + 0.44); for (const d of [-0.2, 0.2]) { leg([u + s * 0.2, o + d, y], [u - s * 0.24, o + d, y + 0.88]); leg([u - s * 0.2, o + d, y], [u + s * 0.18, o + d, y + 0.43]); }
+  for (const h of [0.56, 0.68, 0.8]) { const v = u - s * (h - 0.42) * 0.52 - s * 0.03; b(v - 0.01, v + 0.01, o - 0.2, o + 0.2, y + h, y + h + 0.08); }
+}
+
+// An armchair of tan basketwork looking along s (1 or -1).
+export function tanChair(m, f, u, o, y, s) { // an armchair of tan basketwork
+  const T = of('concrete', 0x9a7550), b = (...q) => m.box(f, ...q, T, { under: true, back: true }); b(u - 0.3, u + 0.3, o - 0.28, o + 0.3, y + 0.05, y + 0.4); b(u - 0.32, u + 0.32, o - 0.34, o - 0.25, y + 0.05, y + 0.85); for (const e of [-1, 1]) b(u + e * 0.3 - 0.05, u + e * 0.3 + 0.05, o - 0.28, o + 0.32, y + 0.05, y + 0.62);
+  m.box(f, u - 0.24, u + 0.24, o - 0.24, o + 0.27, y + 0.4, y + 0.48, of('render', 0xe8e0cf));
+}
+
+// A teak table gone grey, slatted, from u0 to u1 and o0 to o1.
+export function slattedTable(m, f, u0, u1, o0, o1, y, hex = 0xa59a88) {
+  const W = timber(f, hex, 'u', u0), b = (...a) => m.box(f, ...a, W, { back: true, under: true }), n = m.level > 2 ? Math.round((o1 - o0) / 0.1) : 1, d = (o1 - o0) / n; for (let i = 0; i < n; i++) b(u0, u1, o0 + i * d, o0 + (i + 1) * d - (n > 1 ? 0.008 : 0), y + 0.7, y + 0.735);
+  for (const u of [u0 + 0.05, u1 - 0.13]) for (const o of [o0 + 0.05, o1 - 0.13]) b(u, u + 0.08, o, o + 0.08, y, y + 0.7); b(u0 + 0.08, u1 - 0.08, o0 + 0.07, o0 + 0.1, y + 0.61, y + 0.7); b(u0 + 0.08, u1 - 0.08, o1 - 0.1, o1 - 0.07, y + 0.61, y + 0.7);
+}
+
+// A teak armchair of upright slats whose sitter looks the way `turn` says (0 out of the wall).
+export function slattedChair(m, f, u, o, y, turn, hex = 0xa59a88) {
+  const g = turnedAt(f, u, o, turn), W = timber(g, hex, 'y', u), b = (...a) => m.box(g, ...a, W, { back: true, under: true }); b(-0.25, 0.25, -0.22, 0.25, y + 0.4, y + 0.44); b(-0.27, 0.27, -0.25, -0.21, y + 0.84, y + 0.93);
+  if (m.level < 3) { b(-0.25, 0.25, -0.25, -0.22, y, y + 0.9); return; } for (const p of [-0.28, 0.23]) { b(p, p + 0.05, -0.25, -0.2, y, y + 0.9); b(p, p + 0.05, 0.2, 0.25, y, y + 0.64); b(p - 0.01, p + 0.06, -0.24, 0.28, y + 0.64, y + 0.67); } for (let i = 0; i < 7; i++) b(-0.2 + i * 0.061, -0.165 + i * 0.061, -0.24, -0.215, y + 0.46, y + 0.85); b(-0.23, 0.23, -0.245, -0.21, y + 0.44, y + 0.49);
+}
+
+// A whole set: the table, its chairs along both sides and one at either end if `ends`.
+export function teakSet(m, f, u0, u1, o0, o1, y, { side: n = 2, ends = true, hex } = {}) {
+  slattedTable(m, f, u0, u1, o0, o1, y, hex); for (let i = 0; i < n; i++) { const u = u0 + ((u1 - u0) * (i + 0.5)) / n; slattedChair(m, f, u, o0 - 0.3, y, 0, hex); slattedChair(m, f, u, o1 + 0.3, y, Math.PI, hex); } if (ends) { slattedChair(m, f, u0 - 0.32, (o0 + o1) / 2, y, -Math.PI / 2, hex); slattedChair(m, f, u1 + 0.32, (o0 + o1) / 2, y, Math.PI / 2, hex); }
+}
+
+// A parasol tied up (`shut`) or open, r its half width.
+export function poleParasol(m, f, u, o, y, { top = 2.35, r = 1.3, shut = false, look = of('render', 0xded5c0) } = {}) {
+  const [x, , z] = f.at(u, o, 0), h = y + top; m.mesh.bar([x, y, z], [x, h + 0.05, z], 0.022, of('boards', 0x8a6f52), 6); m.mesh.lathe({ x, z, sides: 8, rings: [[0.24, y], [0.24, y + 0.05], [0.04, y + 0.08]], ...of('concrete', 0x5d5a55) });
+  if (shut) { m.mesh.lathe({ x, z, sides: m.level > 2 ? 10 : 6, rings: [[0.16, h - 1.45], [0.17, h - 1.2], [0.11, h - 0.75], [0.12, h - 0.55], [0.05, h - 0.06], [0.01, h]], ...look }); return; }
+  const n = 8, rim = Array.from({ length: n }, (_, i) => [x + Math.cos((i / n) * 6.2832) * r, h - 0.45, z + Math.sin((i / n) * 6.2832) * r]), tip = [x, h, z], dark = { ...look, color: look.color.map((v) => v * 0.7) }; for (let i = 0; i < n; i++) { const a = rim[i], b = rim[(i + 1) % n], d = (p) => [p[0], p[1] - 0.12, p[2]]; m.mesh.poly([a, tip, b], look); m.mesh.poly([a, b, tip], dark); m.mesh.poly([a, b, d(b), d(a)], look); m.mesh.poly([a, d(a), d(b), b], look); }
+}
+
+const BLACK = gloss(0x24262a, 'black');
+// A chair of woven cane like an egg, hung from a bent pole.
+export function eggChair(m, f, u, o, y) {
+  const CANE = of('boards', 0x3b3431), at = (a, b, c) => f.at(u + a, o + b, y + c), n = m.level > 2 ? 16 : 7, rings = [[0.1, 0.42], [0.32, 0.55], [0.44, 0.8], [0.47, 1.05], [0.43, 1.35], [0.3, 1.65], [0.1, 1.85]]; const P = (i, [r, h]) => { const t = (i / n) * 6.2832; return at(Math.cos(t) * r, Math.sin(t) * r * 0.85, h); };
+  for (let i = 0; i < n; i++) for (let j = 1; j < rings.length; j++) { const open = Math.sin(((i + 0.5) / n) * 6.2832) > 0.25 && rings[j][1] > 0.85; if (!open) m.mesh.bar(P(i, rings[j - 1]), P(i, rings[j]), 0.009, CANE, 3); if (!open || j === rings.length - 1) m.mesh.bar(P(i, rings[j]), P(i + 1, rings[j]), 0.009, CANE, 3); }
+  m.box(f, u - 0.3, u + 0.3, o - 0.25, o + 0.25, y + 0.55, y + 0.68, of('render', 0x77706a), { back: true, under: true }); const pole = [[0, -0.55, 0.03], [0, -0.68, 1.0], [0, -0.55, 1.75], [0, -0.25, 2.1], [0, 0, 2.1], [0, 0, 1.85]]; for (let i = 1; i < pole.length; i++) m.mesh.bar(at(...pole[i - 1]), at(...pole[i]), 0.025, BLACK, 6); const [x, , z] = at(0, 0, 0); m.mesh.lathe({ x, z, sides: 12, rings: [[0.5, y], [0.5, y + 0.04], [0.02, y + 0.05]], ...BLACK });
+}
+
+// A low broad chair of boards with wide arms, pale oak.
+export function boardLounge(m, f, u, o, y, turn) {
+  const [x, , z] = f.at(u, o, 0), c = Math.cos(turn), s = Math.sin(turn), g = new Frame(x, z, f.t[0] * c - f.n[0] * s, f.t[1] * c - f.n[1] * s), W = timber(g, 0xc4ab8b, 'y', u); for (let i = 0; i < 5; i++) { const a = -0.28 + i * 0.115, h = 0.95 - 0.02 * (i - 2) ** 2; for (const [k, d] of [[0, 1], [0.03, -1]]) m.flat(g, [[a, -0.2 - k, y + 0.28], [a + 0.1, -0.2 - k, y + 0.28], [a + 0.1, -0.55 - k, y + h], [a, -0.55 - k, y + h]], [0, d, 0.4 * d], W); }
+  m.flat(g, [[-0.28, -0.22, y + 0.28], [0.28, -0.22, y + 0.28], [0.28, 0.32, y + 0.4], [-0.28, 0.32, y + 0.4]], [0, 0, 1], W); m.box(g, -0.28, 0.28, 0.3, 0.33, y + 0.05, y + 0.4, W, { back: true }); for (const p of [-0.4, 0.28]) { m.box(g, p, p + 0.12, -0.4, 0.4, y + 0.56, y + 0.59, W, { back: true, under: true }); for (const q of [-0.35, 0.28]) m.box(g, p + 0.03, p + 0.07, q, q + 0.08, y, y + 0.56, W, { back: true }); }
+}
+
+const TEAK_FURLEDSHADE = of('boards', 0x8d8776);
+// A sunshade tied shut, `high` tall, its cloth in deep folds round the pole.
+export function furledShade(m, f, u, o, y, high, look) {
+  const n = m.level > 2 ? 22 : 8, [x, , z] = f.at(u, o, 0), rings = [[0.03, 0.97], [0.12, 0.93], [0.17, 0.78], [0.13, 0.6], [0.19, 0.4], [0.16, 0.24], [0.2, 0.14]], P = (i, [r, h], j) => { const a = (i / n) * 6.2832 + j * 0.12, q = r * (i % 2 ? 0.62 : 1.06 + 0.12 * Math.sin(i * 2.1 + j)); return [x + Math.cos(a) * q, y + h * high - (i % 2 ? 0 : 0.05 * chance(i + j * 3)), z + Math.sin(a) * q]; };
+  for (let j = 1; j < rings.length; j++) for (let i = 0; i < n; i++) { const k = i % 2 ? 0.8 : 1.05; m.mesh.poly([P(i, rings[j - 1], j - 1), P(i + 1, rings[j - 1], j - 1), P(i + 1, rings[j], j), P(i, rings[j], j)], { ...look, color: look.color.map((v) => v * k) }); }
+  m.mesh.bar([x, y, z], [x, y + high, z], 0.022, TEAK_FURLEDSHADE, 5); m.mesh.lathe({ x, z, sides: 8, rings: [[0.03, y + high * 0.96], [0.045, y + high], [0.02, y + high + 0.03], [0.04, y + high + 0.06], [0.001, y + high + 0.12]], ...TEAK_FURLEDSHADE });
+}
+
+// A grey teak chair with no arms, slats up its back.
+export function armlessChair(m, f, u, o, y, a) { // grey teak, no arms, slats up its back; sat in looking to its frame's +o
+  const g = facing(f, u, o, a), B = (p, q, r, t, lo, hi) => m.box(g, p, q, r, t, y + lo, y + hi, TEAK_FURLEDSHADE, { under: true, back: true }); if (m.level < 3) { B(-0.22, 0.22, -0.2, 0.2, 0.4, 0.44); B(-0.22, 0.22, -0.24, -0.2, 0.1, 0.9); return; }
+  for (const s of [-1, 1]) { B(s * 0.21 - 0.022, s * 0.21 + 0.022, -0.24, -0.195, 0, 0.92); B(s * 0.21 - 0.022, s * 0.21 + 0.022, 0.17, 0.215, 0, 0.41); B(s * 0.21 - 0.015, s * 0.21 + 0.015, -0.2, 0.18, 0.2, 0.235); } for (let i = 0; i < 4; i++) B(-0.23, 0.23, -0.19 + i * 0.105, -0.1 + i * 0.105, 0.41, 0.435); B(-0.2, 0.2, -0.235, -0.205, 0.83, 0.92); B(-0.2, 0.2, -0.23, -0.21, 0.5, 0.55); for (let i = 0; i < 5; i++) B(-0.16 + i * 0.07, -0.12 + i * 0.07, -0.23, -0.215, 0.55, 0.83);
+}
+
+const IRON_SLATTEDROUNDTABLE = gloss(0x2a2622, 'black', 170);
+// A round teak table, its slatted top on two crossed pairs of legs.
+export function slattedRoundTable(m, f, u, o, y, r = 0.6) { // slatted top on two crossed pairs of legs
+  const [x, , z] = f.at(u, o, 0); m.mesh.lathe({ x, z, sides: m.level > 2 ? 26 : 8, rings: [[0.001, y + 0.7], [r, y + 0.7], [r, y + 0.735], [0.001, y + 0.737]], ...TEAK_FURLEDSHADE }); if (m.level < 3) return;
+  for (let i = -4; i < 5; i++) { const w = Math.sqrt(r * r - (i * 0.12) ** 2) * 0.97; block(m, f, u + i * 0.12 - 0.004, u + i * 0.12 + 0.004, o - w, o + w, y + 0.736, y + 0.7385, IRON_SLATTEDROUNDTABLE, { c: 0.0005 }); }
+  for (const s of [-1, 1]) for (const t of [-1, 1]) m.mesh.bar(f.at(u + s * 0.24, o + t * 0.42, y), f.at(u + s * 0.24, o - t * 0.38, y + 0.7), 0.022, TEAK_FURLEDSHADE, 5);
+}
+
+// A top of n planks from u0 to u1 and o0 to o1 at height h: for a bench or a table.
+export const plankTop = (m, f, u0, u1, o0, o1, h, look, n) => { if (m.level < 3) { m.box(f, u0, u1, o0, o1, h - 0.05, h, look, { under: true }); return; } for (let i = 0; i < n; i++) { const a = u0 + ((u1 - u0) * i) / n; m.box(f, a + 0.004, a + (u1 - u0) / n - 0.004, o0, o1, h - 0.035 + 0.004 * chance(i), h, look, { under: true }); } };
+
+// n level slats one over another from y0 to y1: the side of a planter or a bin store.
+export const slatSide = (m, f, u0, u1, o, y0, y1, look, n) => { if (m.level < 2) { m.box(f, u0, u1, o - 0.02, o + 0.02, y0, y1, look, { back: true, under: true }); return; } for (let i = 0; i < n; i++) { const a = y0 + ((y1 - y0) * i) / n; m.box(f, u0, u1, o - 0.012, o + 0.012, a, a + ((y1 - y0) / n) * 0.72, look, { back: true, under: true }); } };
+
+// A small inflatable standing on its stern, its inside to the sea: two tubes that meet at the bow, a grey floor, a dark board across the foot.
+export function standingTender(m, f, u, o, y) {
+  const line = [[0.6, 0], [0.62, 1.35], [0.52, 1.85], [0.3, 2.3], [0.08, 2.48]], RUBBER = { layer: LAYER.render, color: lin(0xe9e7e0) }, FLOOR = { layer: LAYER.render, color: lin(0x4d5157) }, r = 0.17;
+  m.flat(f, [...line.map(([a, h]) => [u + a, o - 0.08, y + h + 0.1]), ...line.slice().reverse().map(([a, h]) => [u - a, o - 0.08, y + h + 0.1])], [0, 1, 0], FLOOR);
+  for (const s of [1, -1]) for (let i = 1; i < line.length; i++) { const [a, h] = line[i - 1], [b, k] = line[i], t = 0.05 / Math.hypot(b - a, k - h); m.mesh.bar(f.at(u + s * (a - (b - a) * t), o, y + h - (k - h) * t), f.at(u + s * (b + (b - a) * t), o, y + k + (k - h) * t), r, RUBBER, m.level > 1 ? 9 : 5); }
+  m.box(f, u - 0.46, u + 0.46, o - 0.12, o + 0.16, y + 0.36, y + 0.41, { layer: LAYER.boards, color: lin(0x6b5a48) }, { under: true, back: true });
+  m.box(f, u - 0.46, u + 0.46, o - 0.02, o + 0.06, y + 1.05, y + 1.27, { layer: LAYER.boards, color: lin(0x3b3f45) }, { under: true, back: true });
+}
+
+const RUB = of('render', 0x211f1e);
+const HUB = of('sheet', 0x8e9192);
+// A wheel standing on its tread, its axle along o: r its radius, w its width; lugs: as many as a tractor's tyre has.
+export function tyre(m, g, u, o, y, r, w, hub = HUB, lugs = 0) { // standing, its axle along o
+  const n = m.level > 2 ? 24 : 10, at = (i, q, d) => { const t = (i / n) * 6.2832; return [u + q * Math.cos(t), o + d, y + r + q * Math.sin(t)]; }; for (let i = 0; i < n; i++) { const t = ((i + 0.5) / n) * 6.2832, d = [Math.cos(t), 0, Math.sin(t)], k = lugs && i % 2 ? 0.93 : 1; m.flat(g, [at(i, r * k, -w / 2), at(i + 1, r * k, -w / 2), at(i + 1, r * k, w / 2), at(i, r * k, w / 2)], d, RUB); for (const s of [1, -1]) { m.flat(g, [at(i, r, (s * w) / 2), at(i + 1, r, (s * w) / 2), at(i + 1, r * 0.58, s * w * 0.52), at(i, r * 0.58, s * w * 0.52)], [0, s, 0], RUB); m.flat(g, [at(i, r * 0.58, s * w * 0.42), at(i + 1, r * 0.58, s * w * 0.42), [u, o + s * w * 0.3, y + r]], [d[0] * 0.3, s, d[2] * 0.3], hub); } }
+}
+
+const RUST = of('concrete', 0x5f3b26);
+// A tyre on a rusty hub, standing on its tread, its axle across g.
+export function rustyWheel(m, g, u, o, y, r, w, near) { // standing on its tread, its axle across g
+  const n = near ? 22 : 10, T = of('render', 0x211f1c), at = (i, R, d) => { const t = (i / n) * 6.2832; return [u + R * Math.cos(t), o + d, y + r + R * Math.sin(t)]; };
+  for (let i = 0; i < n; i++) { const t = ((i + 0.5) / n) * 6.2832, k = i % 2 ? 0.985 : 1; m.flat(g, [at(i, r * k, -w / 2), at(i + 1, r * k, -w / 2), at(i + 1, r * k, w / 2), at(i, r * k, w / 2)], [Math.cos(t), 0, Math.sin(t)], T); for (const s of [-1, 1]) { m.flat(g, [at(i, r, (s * w) / 2), at(i + 1, r, (s * w) / 2), at(i + 1, r * 0.55, s * w * 0.46), at(i, r * 0.55, s * w * 0.46)], [0, s, 0], T); m.flat(g, [at(i, r * 0.55, s * w * 0.4), at(i + 1, r * 0.55, s * w * 0.4), [u, o + s * w * 0.3, y + r]], [0, s, 0], RUST); } }
+}
+
+// An egg-shaped lump, for an ornament or a pebble: its middle, its half sizes along the wall, out and up, `lean` how far it tips up towards +u.
+export function eggLump(m, f, [u, o, y], [a, b, c], look, { lean = 0, n = 10 } = {}) {
+  const k = Math.max(3, n >> 1), cs = Math.cos(lean), sn = Math.sin(lean), P = (i, j) => { const t = (j / k - 0.5) * Math.PI, w = (i / n) * 6.2832, x = a * Math.cos(t) * Math.cos(w), z = c * Math.sin(t); return [u + x * cs - z * sn, o + b * Math.cos(t) * Math.sin(w), y + x * sn + z * cs]; };
+  for (let j = 0; j < k; j++) for (let i = 0; i < n; i++) { const q = [P(i, j), P(i + 1, j), P(i + 1, j + 1), P(i, j + 1)], mid = [0, 1, 2].map((s) => (q[0][s] + q[1][s] + q[2][s] + q[3][s]) / 4), pts = j === 0 ? [q[0], q[2], q[3]] : j === k - 1 ? [q[0], q[1], q[2]] : q; m.flat(f, pts, [mid[0] - u, mid[1] - o, mid[2] - y], look); }
+}
+
+// Rings of an ellipse, [half its width, half its depth, height, out from the wall], joined into a body.
+export function ovalBody(m, f, u, rings, look, n = m.level > 2 ? 22 : 8) {
+  const at = ([a, b, y, o, du = 0], i) => { const t = (i / n) * Math.PI * 2; return [u + du + a * Math.cos(t), o + b * Math.sin(t), y]; };
+  for (let r = 1; r < rings.length; r++) for (let i = 0; i < n; i++) { const t = ((i + 0.5) / n) * Math.PI * 2, [p, q] = [rings[r - 1], rings[r]], k = look.length ? look[r - 1] : look; m.flat(f, [at(p, i), at(p, i + 1), at(q, i + 1), at(q, i)], [Math.cos(t), Math.sin(t), (p[0] - q[0]) / (Math.abs(q[2] - p[2]) + 0.01)], k); }
+  for (const [r, s] of [[rings[0], -1], [rings.at(-1), 1]]) if (r[0] > 0.01) m.flat(f, Array.from({ length: n }, (_, i) => at(r, i)), [0, 0, s], look.length ? look.at(s > 0 ? -1 : 0) : look);
+}
+
+const TEAKS = [0x56392c, 0x604334, 0x4d3327].map((h) => of('boards', h));
+// A teak garden bench from u = a to b, its back at o and its front half a metre out, with a bowed top rail over upright slats (P1535). Close to only.
+export function bowBench(m, f, a, b, o, y, woods = TEAKS) {
+  if (m.level < 2) return; const near = m.level > 2, wood = (i) => woods[i % woods.length], e = o + 0.5, bow = (u) => 0.1 * (1 - ((2 * (u - a)) / (b - a) - 1) ** 2), put = (u0, u1, p, q, c, d, l) => m.box(f, u0, u1, p, q, c, d, l, { back: true, under: true });
+  for (const u of [a, b - 0.06]) { put(u, u + 0.06, o, o + 0.06, y - 0.1, y + 0.88, wood(0)); put(u, u + 0.06, e - 0.06, e, y - 0.1, y + 0.62, wood(1)); put(u - 0.01, u + 0.07, o, e + 0.03, y + 0.6, y + 0.64, wood(2)); put(u, u + 0.06, o, e, y + 0.34, y + 0.4, wood(0)); }
+  for (let i = 0; i < 5; i++) put(a, b, o + 0.07 + i * 0.088, o + 0.145 + i * 0.088, y + 0.4, y + 0.425, wood(i)); put(a + 0.06, b - 0.06, o, o + 0.035, y + 0.46, y + 0.51, wood(1));
+  for (let i = 0, n = near ? 14 : 5; i < n; i++) { const u = a + 0.05 + ((b - a - 0.1) * i) / n, v = a + 0.05 + ((b - a - 0.1) * (i + 1)) / n, [p, q] = [y + 0.8 + bow(u), y + 0.8 + bow(v)]; for (const [d, s] of [[o + 0.045, 1], [o, -1]]) m.flat(f, [[u, d, p], [v, d, q], [v, d, q + 0.085], [u, d, p + 0.085]], [0, s, 0], wood(0)); m.flat(f, [[u, o, p + 0.085], [v, o, q + 0.085], [v, o + 0.045, q + 0.085], [u, o + 0.045, p + 0.085]], [0, 0, 1], wood(1)); if (near && i) put(u - 0.022, u + 0.022, o + 0.008, o + 0.026, y + 0.5, p + 0.01, wood(i)); }
+}
+
+const OILED = [0x77594a, 0x836553, 0x6c5042].map((h) => of('boards', h));
+// An oval table of teak slats in a rim, on two pairs of splayed legs (P1535): half its length and width, its height. Close to only.
+export function ovalTrestle(m, f, u, o, y, { long = 0.68, wide = 0.48, high = 0.72, woods = OILED } = {}) {
+  if (m.level < 2) return; const near = m.level > 2, h = y + high, k = near ? 11 : 4, wood = (i) => woods[i % woods.length], bar = (p, q, r, l) => m.mesh.bar(f.at(...p), f.at(...q), r, l, near ? 6 : 4);
+  for (let i = 0; i < k; i++) { const p = -wide + (2 * wide * (i + 0.06)) / k, q = -wide + (2 * wide * (i + 0.94)) / k, half = long * Math.sqrt(Math.max(0.06, 1 - ((p + q) / 2 / wide) ** 2)); m.box(f, u - half, u + half, o + p, o + q, h - 0.028, h, wood(i), { back: true, under: true }); }
+  const n = near ? 28 : 12, on = (i, r, t) => { const a = (i * 6.2832) / n; return [u + r * long * Math.cos(a), o + r * wide * Math.sin(a), t]; }; for (let i = 0; i < n; i++) { const a = ((i + 0.5) * 6.2832) / n; m.flat(f, [on(i, 1.02, h - 0.055), on(i + 1, 1.02, h - 0.055), on(i + 1, 1.02, h + 0.004), on(i, 1.02, h + 0.004)], [Math.cos(a), Math.sin(a), 0], wood(1)); m.flat(f, [on(i, 1.02, h + 0.004), on(i + 1, 1.02, h + 0.004), on(i + 1, 0.9, h + 0.004), on(i, 0.9, h + 0.004)], [0, 0, 1], wood(0)); }
+  for (const s of [-1, 1]) { for (const t of [-1, 1]) for (const g of [-0.035, 0.035]) bar([u + s * long * 0.35 + g, o + t * 0.12, h - 0.04], [u + s * long * 0.62 + g, o + t * 0.34, y - 0.05], 0.032, wood(2)); bar([u + s * long * 0.5, o - 0.24, y + 0.3], [u + s * long * 0.5, o + 0.24, y + 0.3], 0.025, wood(1)); } bar([u - long * 0.5, o, y + 0.3], [u + long * 0.5, o, y + 0.3], 0.025, wood(0));
 }
 
 const SUNWORN = [0xa98f78, 0x9c826b, 0xb59c86, 0x8f7661];

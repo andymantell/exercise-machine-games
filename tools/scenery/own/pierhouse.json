@@ -1,0 +1,154 @@
+{
+ "from": "Pier House annex and the quay road before it (M: u along its gable from the alley's corner, W: u on along the wing, o out to the road): P1528, P1606 and P1190 show tar right up to the walls, and down the alley to the Mermaid",
+ "frames": {
+  "M": [
+   136.986,
+   -704.54,
+   -0.7305,
+   0.6829
+  ],
+  "W": [
+   132.65,
+   -700.4,
+   -0.6859,
+   0.7277
+  ]
+ },
+ "treesGone": [
+  {
+   "line": [
+    [
+     121.5,
+     -700.5
+    ],
+    [
+     121.6,
+     -700.5
+    ]
+   ],
+   "within": 1
+  }
+ ],
+ "paths": [
+  [
+   3,
+   2.3,
+   [
+    "M",
+    -5,
+    2.2
+   ],
+   [
+    "M",
+    5,
+    2.3
+   ],
+   [
+    "W",
+    8.5,
+    2.2
+   ],
+   [
+    "W",
+    16,
+    2.6
+   ]
+  ],
+  [
+   3,
+   2.3,
+   [
+    "M",
+    -4,
+    6
+   ],
+   [
+    "W",
+    2,
+    6
+   ],
+   [
+    "W",
+    9,
+    6
+   ],
+   [
+    "W",
+    17,
+    6.5
+   ]
+  ],
+  [
+   3,
+   1.3,
+   [
+    "M",
+    -1.5,
+    1
+   ],
+   [
+    "M",
+    -1.5,
+    -9.5
+   ]
+  ]
+ ],
+ "ground": [
+  {
+   "kind": "paved",
+   "colour": [
+    0.11,
+    0.11,
+    0.115
+   ],
+   "ring": [
+    [
+     "M",
+     -4,
+     -10
+    ],
+    [
+     "M",
+     1.5,
+     -10
+    ],
+    [
+     "M",
+     1.5,
+     -3
+    ],
+    [
+     "W",
+     9,
+     -3
+    ],
+    [
+     "W",
+     17,
+     -1
+    ],
+    [
+     "W",
+     17,
+     9.5
+    ],
+    [
+     "W",
+     2.5,
+     10
+    ],
+    [
+     "W",
+     2,
+     8.5
+    ],
+    [
+     "M",
+     -5,
+     8
+    ]
+   ],
+   "for": "the quay road and the alley, tar from wall to wall, so that no grass comes up through it"
+  }
+ ]
+}

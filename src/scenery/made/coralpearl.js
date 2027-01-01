@@ -2,22 +2,21 @@
 // Read from P1229 (the front), P1230 and P1342 (the backs) and P1273 (the south end, from below), solved together with the laser survey and the row before it (photo-tools/house).
 // u runs along the front from its south end, o out from it to the sea, metres over mean sea. Coral is the south half; the wall between the two stands at u 14.
 // Judged: the rooms, the two end walls, what the cabbage palms hide of the middle doors.
-import { PAINTS, chance, shiplap, timber } from '../kit.js';
-import { Frame, lin } from '../parts.js';
+import { shiplap, timber } from '../kit.js';
+import { Frame } from '../parts.js';
 import { plant } from '../garden.js';
-import { boulderWall } from '../drywall.js';
 import { BLACK } from './seagarden.js';
-import { WHITE } from './seagardenslate.js';
-import { GREY_LOOSE as LOOSE, jambs, levelBoards as clad, post, sideWall as flank } from '../kit/walls.js';
+import { jambs, levelBoards as clad, post, sideWall as flank } from '../kit/walls.js';
 import { boulderLine as dry, wallCore as core } from '../kit/yardwalls.js';
 import { brickPaving as paving, flatRing as level } from '../kit/ground.js';
-import { built as by, flipped as across, gloss, of, placed as on } from '../kit/basics.js';
-import { caneTable as nest, flowerpot, lounger, openParasol as shade, teakChair as seat, tubChair } from '../kit/furniture.js';
-import { growTall as rowsOf, palm } from '../kit/planting.js';
-export { palm } from '../kit/planting.js';
+import { built as by, flipped as across, gloss, of } from '../kit/basics.js';
+import { caneTable as nest, lounger, openParasol as shade, teakChair as seat } from '../kit/furniture.js';
+import { growTall as rowsOf, plumedPalm as palm } from '../kit/planting.js';
 import { lowStack as flue } from '../kit/chimneys.js';
 import { nameSlate as sign, roundLamp as lamp } from '../kit/fittings.js';
 import { oakLight as oak } from '../kit/windows.js';
+// Moved to the kit on 2027-01-01; still to be had here for work begun before that. Take them from the kit.
+export { plumedPalm as palm } from '../kit/planting.js';
 // Moved to the kit on 2027-01-01; still to be had here for work begun before that. Take them from the kit.
 export { levelBoards as clad, jambs } from '../kit/walls.js';
 export { cowl, lowStack as flue } from '../kit/chimneys.js';

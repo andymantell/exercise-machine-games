@@ -1,15 +1,19 @@
 // The west half of Hugh Town's harbour front, from the Mermaid by the quay gate to the Atlantic Hotel on its posts. Openings and heights were read off
 // photographs lined up with the game's camera and flattened to elevations in metres (good to about 0.3 m up and 0.5 m along); plans come from the laser
 // survey. The street sides, and whatever stands behind another building, are judged. Heights are metres above mean sea level.
-import { COVERS, Frame, LOOK, WALLS, lin } from '../parts.js';
+import { Frame, LOOK, WALLS, lin } from '../parts.js';
 import { LAYER } from '../textures.js';
 import { STREET, pentland } from './pentland.js';
 import { SANDPIPER } from './sandpiper.js';
 import { between as side } from '../kit/basics.js';
 import { downpipe as drain } from '../kit/fittings.js';
-import { evenWindows as guess, flatBlock as block, plainHouse as house } from '../kit/walls.js';
+import { evenWindows as guess, flatBlock as block, plainHouse as house, greatCourses as courses, tideStain as stain } from '../kit/walls.js';
 import { freeWall as wallTop } from '../kit/yardwalls.js';
 import { lettering } from '../kit/lettering.js';
+import { standingTender as tender } from '../kit/furniture.js';
+import { stoneSteps as steps } from '../kit/metal.js';
+// Moved to the kit on 2027-01-01; still to be had here for work begun before that. Take them from the kit.
+export { tideStain as stain } from '../kit/walls.js';
 // Moved to the kit on 2027-01-01; still to be had here for work begun before that. Take them from the kit.
 export { between as side } from '../kit/basics.js';
 export { flatBlock as block, plainHouse as house, evenWindows as guess } from '../kit/walls.js';
@@ -24,28 +28,9 @@ const SASH = 'tall', PANES = { split: [0.5], vent: [0.5, 0.5], grid: [2, 2] }, T
 
 
 
-export const WET = { layer: LAYER.squared, color: lin(0x9d917d) }, stain = (m, f, u0, u1, y, o = 0) => m.flat(f, [[u0, o + 0.012, 0.3], [u1, o + 0.012, 0.3], [u1, o + 0.012, y - 0.12], [u0, o + 0.012, y]], [0, 1, 0], WET); // the foot of a wall that spring tides reach
-const steps = (m, f, u0, u1, o, y0, y1, n, look = STONE) => { for (let i = 0; i < n; i++) m.box(f, u0, u1, o, o + ((n - i) * 0.3), y0, y0 + ((y1 - y0) * (i + 1)) / n - 0.001 * i, look); };
+export const WET = { layer: LAYER.squared, color: lin(0x9d917d) }; // the foot of a wall that spring tides reach
 
-// A small inflatable standing on its stern, its inside to the sea: two tubes that meet at the bow, a grey floor, a dark board across the foot.
-function tender(m, f, u, o, y) {
-  const line = [[0.6, 0], [0.62, 1.35], [0.52, 1.85], [0.3, 2.3], [0.08, 2.48]], RUBBER = { layer: LAYER.render, color: lin(0xe9e7e0) }, FLOOR = { layer: LAYER.render, color: lin(0x4d5157) }, r = 0.17;
-  m.flat(f, [...line.map(([a, h]) => [u + a, o - 0.08, y + h + 0.1]), ...line.slice().reverse().map(([a, h]) => [u - a, o - 0.08, y + h + 0.1])], [0, 1, 0], FLOOR);
-  for (const s of [1, -1]) for (let i = 1; i < line.length; i++) { const [a, h] = line[i - 1], [b, k] = line[i], t = 0.05 / Math.hypot(b - a, k - h); m.mesh.bar(f.at(u + s * (a - (b - a) * t), o, y + h - (k - h) * t), f.at(u + s * (b + (b - a) * t), o, y + k + (k - h) * t), r, RUBBER, m.level > 1 ? 9 : 5); }
-  m.box(f, u - 0.46, u + 0.46, o - 0.12, o + 0.16, y + 0.36, y + 0.41, { layer: LAYER.boards, color: lin(0x6b5a48) }, { under: true, back: true });
-  m.box(f, u - 0.46, u + 0.46, o - 0.02, o + 0.06, y + 1.05, y + 1.27, { layer: LAYER.boards, color: lin(0x3b3f45) }, { under: true, back: true });
-}
 
-// Great squared stones in courses, each its own shade, standing round a darker heart that shows as their joints.
-function courses(m, f, u0, u1, o0, o1, y0, y1) {
-  if (m.level < 2) { m.box(f, u0, u1, o0, o1, y0, y1, BLOCKS, { back: true }); return; }
-  m.box(f, u0 + 0.03, u1 - 0.03, o0 + 0.03, o1 - 0.03, y0, y1, { layer: LAYER.concrete, color: lin(0x5f574b) }, { back: true });
-  const n = Math.round((y1 - y0) / 0.5), high = (y1 - y0) / n, odd = (i, k) => { const t = Math.sin(i * 127.1 + k * 311.7) * 43758.5; return t - Math.floor(t); };
-  for (let i = 0; i < n; i++) {
-    const cuts = i % 2 ? [u0, u0 + (u1 - u0) * (0.3 + 0.12 * odd(i, 1)), u1] : [u0, u0 + (u1 - u0) * (0.2 + 0.1 * odd(i, 2)), u0 + (u1 - u0) * (0.66 + 0.12 * odd(i, 3)), u1];
-    for (let k = 1; k < cuts.length; k++) { const c = BLOCKS.color.map((v) => v * (0.72 + 0.4 * odd(i, k + 7))); m.box(f, cuts[k - 1] + 0.012, cuts[k] - 0.012, o0, o1, y0 + i * high + 0.012, y0 + (i + 1) * high - 0.012, { ...BLOCKS, color: c }, { back: true, under: true }); }
-  }
-}
 
 
 // The Mermaid: the tall old house end on to the quay, a flat-topped wing hung with slates that looks over the beach, and a low stone room beside it.

@@ -1,9 +1,10 @@
 // The row of buildings on Town Beach, Hugh Town, as an aerial photograph from over the harbour shows it. Openings were measured on it (tools/scenery/fronts.json,
 // good to about 0.3 m) and roofs by the laser survey; here is what those two do not hold: bays, balconies, dormers, a roof of tiles that leans back, garden
 // walls. Depths, and everything on the sides and backs, are judged. Heights are metres above mean sea level unless they follow `b.base`.
-import { COVERS, Frame, LOOK, WALLS, lin } from '../parts.js';
+import { Frame, LOOK, WALLS, lin } from '../parts.js';
 import { LAYER } from '../textures.js';
 import { BROWNSTONE, GABLE, GREYSLATE, put } from './middle.js';
+import { copedWall as wallTop } from '../kit/yardwalls.js';
 
 const TILES = { layer: LAYER.slate, color: lin(0x8a7048) }, HUNG = { layer: LAYER.slate, color: lin(0x74787a) }, WHITE = WALLS.white, STONE = { layer: LAYER.squared, color: lin(0xb9ab94) };
 const FELT = { layer: LAYER.concrete, color: lin(0x98a0a5) }, LICHENED = { layer: LAYER.slate, color: lin(0x77705f) }, TEAL = { layer: LAYER.render, color: lin(0x5d8f93) };
@@ -125,18 +126,6 @@ function parkHouse(m) {
   m.box(g, 6.7, 7.8, 0.18, 0.24, 2.5, 4.4, { layer: LAYER.boards, color: lin(0x23302f) }); m.box(g, 6.55, 7.95, 0.18, 0.3, 4.4, 4.6, LOOK.coping, { under: true });
 }
 
-// A free wall along [u, o, top] points, `wide` thick, with a rough coping.
-function wallTop(m, f, line, y0, wide, look) {
-  for (let i = 1; i < line.length; i++) {
-    const [a, p, h] = line[i - 1], [b, q, k] = line[i], P = f.at(a, p, 0), Q = f.at(b, q, 0), g = new Frame(P[0], P[2], Q[0] - P[0], Q[2] - P[2]), L = Math.hypot(b - a, q - p), w = wide / 2;
-    for (const s of [1, -1]) {
-      m.flat(g, [[0, s * w, y0], [L, s * w, y0], [L, s * w, k], [0, s * w, h]], [0, s, 0], look);
-      m.flat(g, [[0, s * (w + 0.05), h], [L, s * (w + 0.05), k], [L, s * (w + 0.05), k + 0.1], [0, s * (w + 0.05), h + 0.1]], [0, s, 0], LOOK.coping);
-    }
-    m.flat(g, [[0, -w - 0.05, h + 0.1], [L, -w - 0.05, k + 0.1], [L, w + 0.05, k + 0.1], [0, w + 0.05, h + 0.1]], [0, 0, 1], LOOK.coping);
-    for (const [u, y, s] of [[0, h, -1], [L, k, 1]]) m.flat(g, [[u, -w, y0], [u, w, y0], [u, w, y + 0.1], [u, -w, y + 0.1]], [s, 0, 0], look);
-  }
-}
 
 const keep = (b, drop) => { const out = []; for (let i = 0; i < b.fronts.length; i += 6) { const w = b.fronts.slice(i, i + 6); if (!drop(w)) out.push(...w); } return out; };
 const block = (b, i, more) => b.blocks.map((k, j) => (j === i ? { ...k, ...more } : k));

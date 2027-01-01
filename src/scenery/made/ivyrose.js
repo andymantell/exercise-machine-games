@@ -7,11 +7,14 @@ import { Frame } from '../parts.js';
 import { lichen } from '../recipes.js';
 import { aroundIvyRose } from './dolphintowngarden.js';
 import { gloss, of, outward as side } from '../kit/basics.js';
-import { meterBox as meter, nameplate } from '../kit/fittings.js';
-import { paintedGap as gap, paintedSash as light, twinDoor as doorway } from '../kit/windows.js';
+import { meterBox as meter, nameplate, wallCable as cable } from '../kit/fittings.js';
+import { paintedGap as gap, paintedSash as light, twinDoor as doorway, stepAndMat as doorstep } from '../kit/windows.js';
 import { slatePitch as slope } from '../kit/roofs.js';
 import { PAINTED_RUBBLE as PAINTED, wallFace as face, wallFlank as flank, wallRear as rear } from '../kit/walls.js';
 export { PAINTED_RUBBLE as PAINTED } from '../kit/walls.js';
+import { slabStack as flue } from '../kit/chimneys.js';
+// Moved to the kit on 2027-01-01; still to be had here for work begun before that. Take them from the kit.
+export { slabStack as flue } from '../kit/chimneys.js';
 // Moved to the kit on 2027-01-01; still to be had here for work begun before that. Take them from the kit.
 export { slatePitch as slope } from '../kit/roofs.js';
 export { paintedGap as gap, paintedSash as light, twinDoor as doorway } from '../kit/windows.js';
@@ -19,17 +22,9 @@ export { nameplate, meterBox as meter } from '../kit/fittings.js';
 
 export const R = new Frame(-838.85, -5386.02, 0.2353, -0.9719);
 export const WHITE = PAINTS.white, BLACK = gloss(0x26282b, 'black'), LEAD = of('concrete', 0x868d93), SLATY = gloss(0x2f3438, 'black'), LETTER = of('render', 0xe8e8e4), FLUE = of('render', 0xe6e7e5), CLAY = of('render', 0xa4543c);
-const MINT = gloss(0xc8e1da), WET = of('boards', 0x57402f), BOX = of('render', 0xe2e3e1), RUBBER = of('render', 0x1d1e20), CABLE = of('render', 0xd9dad7), BACK = of('render', 0xbcc4cb);
+const MINT = gloss(0xc8e1da), BOX = of('render', 0xe2e3e1), RUBBER = of('render', 0x1d1e20), BACK = of('render', 0xbcc4cb);
 const AGED = { slate: [0x55544f, 0x605f59, 0x4b4a47, 0x69675f], growth: [0xa6a59e, 0x92918b, 0xb5b4ad, 0x8f8765] }, NEWER = { slate: [0x595755, 0x615f5c, 0x52504f, 0x676461], growth: [0x9a6a2c, 0x86776a, 0xb07a30, 0x7c7268] };
 
-// A rendered stack with a flat slab for its cap, lead round its foot and one red pot, whose top is at `tip`.
-export function flue(m, f, { u0, u1, o0, o1, foot, cap, tip, look = FLUE, over = 0.13 }) {
-  if (m.level < 0.6) { const e = over / 2; m.box(f, u0 - e, u1 + e, o0 - e, o1 + e, foot, cap + 0.12, look, { back: true }); return; } // from afar its slab is too thin to be drawn
-  m.box(f, u0, u1, o0, o1, foot, cap, look, { back: true }); m.box(f, u0 - over, u1 + over, o0 - over, o1 + over, cap, cap + 0.12, look, { back: true, under: true }); if (m.level > 1) m.box(f, u0 - 0.02, u1 + 0.02, o0 - 0.03, o1 + 0.03, foot, foot + 0.72, LEAD, { back: true });
-  const [x, , z] = f.at((u0 + u1) / 2, (o0 + o1) / 2, 0), y = cap + 0.12; m.mesh.lathe({ x, z, sides: m.level > 2 ? 16 : 6, rings: [[0.13, y - 0.02], [0.125, tip - 0.1], [0.15, tip - 0.09], [0.15, tip], [0.09, tip], [0.085, tip - 0.1], [0.01, tip - 0.1]], ...CLAY });
-}
-const cable = (m, f, pts, o = 0.035) => { if (m.level > 2) for (let i = 1; i < pts.length; i++) m.mesh.bar(f.at(pts[i - 1][0], o, pts[i - 1][1]), f.at(pts[i][0], o, pts[i][1]), 0.006, CABLE, 4); };
-function doorstep(m, f, u0, u1, y, mat) { if (m.level < 2) return; m.box(f, u0 - 0.02, u1 + 0.02, -0.14, 0.13, y - 0.1, y + 0.03, WET); m.box(f, u0 - 0.06, u1 + 0.02, 0.18, 0.72, mat - 0.05, mat + 0.02, RUBBER); }
 
 // --- Rose: its section, then the house
 const A = { o: -2.4, y: 12.04, front: [0.13, 10.17], back: [-4.95, 10.13] }, B = { o: -2.26, y: 11.71, front: [0.15, 9.9], knee: [-3.05, 11.12], back: [-6.3, 9.55] }, JOIN = 6.52, END = 15.29, N = 17.87;

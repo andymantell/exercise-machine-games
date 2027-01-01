@@ -6,11 +6,11 @@ import { Frame } from '../parts.js';
 import { block } from '../kit.js';
 import { lichen } from '../recipes.js';
 import { built, gloss, of, outward } from '../kit/basics.js';
-import { cementStack, oldStack, plainPot } from '../kit/chimneys.js';
-import { aerial, dish, meterBox, nameplate } from '../kit/fittings.js';
+import { cementStack, lichenedStack, plainPot } from '../kit/chimneys.js';
+import { aerial, wallDish as dish, meterBox, nameplate } from '../kit/fittings.js';
 import { adirondack, kettleGrill, steamer, sunshade, teakChair, teakTable } from '../kit/furniture.js';
 import { deck, flags } from '../kit/ground.js';
-import { grow, palm } from '../kit/planting.js';
+import { grow, plumedPalm as palm } from '../kit/planting.js';
 import { bargeLine, crest, slatePitch, slateSlope } from '../kit/roofs.js';
 import { granitePier, OLD_RUBBLE, PAINTED_RUBBLE, wallFace, wallFlank, wallRear } from '../kit/walls.js';
 import { boxSash, casement, ledges } from '../kit/windows.js';
@@ -75,7 +75,7 @@ function coastguards(m) {
   const f = T, fine = m.level > 1, grey = { ledge: GREY_SILL }, door = { u0: 14.4, u1: 15.3, y0: 15.9, y1: 17.68, style: 'door', leaf: 'half', panes: [1, 1], paint: gloss(0xf3f4f3), frame: gloss(0xf3f4f3), sill: false, deep: 0.12, step: false, lock: 'left' };
   cottages(m, [CRACK, NORTH], [sash(12.5, 13.34, 18.5, 19.5, grey), sash(12.44, 13.34, 16.7, 17.7, grey), casement(14.6, 15.03, 18.57, 19.5, 'one', { deep: 0.06, ...grey }), door, sash(17.14, 18.03, 18.5, 19.5, grey), sash(17.1, 18.03, 16.7, 17.7, grey)].sort((p, q) => p.u0 - q.u0 || p.y0 - q.y0), { seed: 21, ragged: true });
   catslide(m, 8.8, NORTH, 23, [[8.8, -1, -5]]); sheetRidge(m, 10.9, 19.4); vent(m, 15.4, 0.7);
-  oldStack(m, f, 19.43, 20.81, -2.78, -2.1, { foot: 21.1, top: 22.32, seed: 5 }); plainPot(m, f, 19.85, -2.44, 22.32, { high: 0.24, look: of('render', 0xa5472f) }); plainPot(m, f, 20.35, -2.44, 22.32, { high: 0.24, look: BUFF });
+  lichenedStack(m, f, 19.43, 20.81, -2.78, -2.1, { foot: 21.1, top: 22.32, seed: 5 }); plainPot(m, f, 19.85, -2.44, 22.32, { high: 0.24, look: of('render', 0xa5472f) }); plainPot(m, f, 20.35, -2.44, 22.32, { high: 0.24, look: BUFF });
   if (m.level < 0.6) return; m.pipe(f, 19.4, 0, 15.9, 19.62, BLACK); if (!fine) return; meterBox(m, f, 15.6, 16.06, 16.35, 16.96); block(m, f, 15.42, 15.6, 0, 0.1, 19.32, 19.5, BOX); wire(m, [[15.45, 19.32], [15.43, 18.2], [15.46, 16.95]]); wire(m, [[12.38, 19.6], [12.36, 18.0], [12.37, 16.9], [12.3, 16.0]]); wire(m, [[12.4, 19.62], [15.5, 19.6]]);
   nameplate(m, f, 13.5, 14.22, 17.18, 17.42, [['coastguards', 17.315, 0.6], ['cottage', 17.222, 0.4]], 0.06); m.box(f, 14.35, 15.35, 0, 0.5, 15.7, 15.87, of('concrete', 0x6a6259));
 }
@@ -87,7 +87,7 @@ function northEnd(m) {
   // the low store behind the gable
   { const a = 26.8, y = on([R, 18.95], [-8.6, 17.95]), o = -8.45; slatePitch(m, f, { u0: a, u1: END + 0.04, top: [R, 18.95], foot: [-8.6, 17.95], kind: NEW_SLATE, ...slates(36, 0.1) }); wallRear(m, f, { u0: a, u1: END - 0.02, o, y0: 15.8, top: level(a, END - 0.02, y(o)), look: LIME }); for (const [u, w] of [[a, -1], [END - 0.02, 1]]) wallFlank(m, f, u, w, { o0: o, o1: R, y0: 15.6, top: [[o, y(o)], [R, y(R)]], look: LIME }); }
   if (m.level > 0.5) for (const line of [[[S.o, S.y + 0.03], [S.front[0], S.front[1] + 0.03]], [[S.back[0], S.back[1] + 0.03], [S.o, S.y + 0.03]]]) bargeLine(m, E.g, line.map(([o, y]) => [E.s * o, y]).sort((p, q) => p[0] - q[0]), 0.1, 0.2, BLACK);
-  m.box(f, END - 0.1, END + 0.05, -2.95, -1.9, 20.75, 21.84, LIME, { back: true }); oldStack(m, f, 28.3, END - 0.03, -2.88, -1.97, { foot: 20.9, slab: 21.86, top: 22.28, seed: 9 }); plainPot(m, f, 28.64, -2.42, 22.28, { high: 0.26, look: of('render', 0x9c4a33) });
+  m.box(f, END - 0.1, END + 0.05, -2.95, -1.9, 20.75, 21.84, LIME, { back: true }); lichenedStack(m, f, 28.3, END - 0.03, -2.88, -1.97, { foot: 20.9, slab: 21.86, top: 22.28, seed: 9 }); plainPot(m, f, 28.64, -2.42, 22.28, { high: 0.26, look: of('render', 0x9c4a33) });
   dish(m, E.g, E.s * -1.75, 0.06, 19.9, gloss(0xfbfbf8), 0.52, E.s * 0.55, of('concrete', 0x8b8d8c)); if (!fine) return;
   meterBox(m, f, 23.5, 24.1, 16.9, 17.5); nameplate(m, f, 25.44, 26.04, 17.3, 17.56, [['northend', 17.45, 0.42], ['cottage', 17.34, 0.38]], 0.065);
 }
@@ -112,7 +112,7 @@ function coastguardGarden(m) {
   flags(m, T, [[10.75, 0.05], [19.3, 0.05], [18.2, 4.9], [15.3, 5.5], [14.3, 5.5], [11.2, 4.9]], PATIO, 5); granitePier(m, T, 19.48, 20.12, 0, 0.75, 15.4, 17.45, 53, OLD_RUBBLE);
   one(m, [[14.2, 6.05, 15.0, 15.7], [13.0, 5.9, 15.0, 15.95], [11.4, 5.95, 15.0, 16.05], [9.6, 6.2, 14.95, 16.05], [7.95, 6.55, 14.9, 16.05]], -1, 55, 0.36); one(m, [[20.2, 5.9, 15.1, 16.35], [18.6, 5.85, 15.1, 16.3], [17.2, 5.9, 15.1, 16.2], [16.15, 6.0, 15.05, 16.05]], -1, 57, 0.36);
   palingGate(m, T, [14.36, 6.15], [15.32, 6.15], 15.28, 0.88, { ...green }); standingStone(m, T, 15.86, 5.98, 15.1, 16.56, { wide: 0.5, deep: 0.3, rust: [0.85, 1.22], seed: 3 });
-  palm(m, T, 11.45, 5.0, PATIO, [[0, 0, 17.0, 1.5], [-0.35, 0.25, 17.5, 1.5], [0.35, 0.2, 17.2, 1.5], [0.05, -0.3, 17.9, 1.5], [0.25, 0.3, 16.6, 1.4]], [], 0.3, 'darkcrown', 0.095); palm(m, T, 15.92, 4.5, PATIO, [[-0.1, 0, 18.9, 1.35], [0.32, 0.1, 19.0, 1.3], [0.12, -0.15, 19.15, 1.25]], [], 0.72, 'darkcrown', 0.095); palm(m, T, 19.15, 4.4, 15.95, [[-0.35, 0, 18.7, 1.35], [0.6, 0.1, 18.9, 1.35], [0.1, -0.2, 19.05, 1.2]], [], 0.72, 'darkcrown', 0.095);
+  palm(m, T, 11.45, 5.0, PATIO, [[0, 0, 17.0, 1.5], [-0.35, 0.25, 17.5, 1.5], [0.35, 0.2, 17.2, 1.5], [0.05, -0.3, 17.9, 1.5], [0.25, 0.3, 16.6, 1.4]], [], 0.3, { thick: 0.095 }); palm(m, T, 15.92, 4.5, PATIO, [[-0.1, 0, 18.9, 1.35], [0.32, 0.1, 19.0, 1.3], [0.12, -0.15, 19.15, 1.25]], [], 0.72, { thick: 0.095 }); palm(m, T, 19.15, 4.4, 15.95, [[-0.35, 0, 18.7, 1.35], [0.6, 0.1, 18.9, 1.35], [0.1, -0.2, 19.05, 1.2]], [], 0.72, { thick: 0.095 });
   if (m.level > 1) { kettleGrill(m, T, 12.45, 4.1, PATIO); steamer(m, T, 12.35, 2.4, PATIO, -0.55); steamer(m, T, 13.1, 2.3, PATIO, -0.6); teakTable(m, T, 16.5, 3.1, 1.7, 0.95, PATIO); for (const [u, o, t] of [[15.35, 3.1, -1.57], [16.1, 2.3, 0], [16.8, 2.3, 0], [16.15, 3.9, 3.14], [16.85, 3.9, 3.14], [17.7, 3.1, 1.57]]) teakChair(m, T, u, o, PATIO, t); }
   sunshade(m, T, 16.55, 3.15, PATIO, { top: 2.2, r: 1.5, turn: 0.1 }); grow(m, 'coastguards');
 }
@@ -120,7 +120,7 @@ function northGarden(m) {
   flags(m, T, [[19.6, 0.05], [28.6, 0.05], [28.6, 3.7], [25.5, 4.6], [20.0, 4.8]], TERRACE, 9);
   both(m, [[28.9, 0.55, 15.5, 16.55], [28.92, 1.6, 15.5, 16.65], [28.9, 2.6, 15.5, 16.55]], 61, 0.28, ROUND); both(m, [[28.9, 3.78, 15.4, 16.5], [28.95, 4.6, 15.35, 16.5], [28.5, 5.35, 15.3, 16.4]], 63, 0.31, ROUND); one(m, [[28.5, 5.8, 15.2, 16.5], [26.5, 5.95, 15.2, 16.2], [23.5, 5.9, 15.2, 16.1], [20.3, 5.9, 15.15, 16.3]], -1, 65, 0.44, ROUND);
   both(m, [[30.5, 0.2, 15.7, 16.5], [32.5, -0.1, 15.7, 16.5], [35, -0.8, 15.7, 16.45]], 67, 0.32, ROUND); palingGate(m, T, [28.92, 3.7], [28.9, 2.72], 15.82, 0.9, green); palingGate(m, T, [31.0, -3.65], [29.1, -3.6], 16.15, 0.9, { ...green, pales: 12, arch: 0 }); palingGate(m, T, [34.4, -3.8], [31.1, -3.65], 16.2, 0.88, { ...green, pales: 21, arch: 0 });
-  palm(m, T, 26.16, 0.8, TERRACE, [[0, 0, 16.9, 1.45]], [], 0.9, 'darkcrown', 0.095);
+  palm(m, T, 26.16, 0.8, TERRACE, [[0, 0, 16.9, 1.45]], [], 0.9, { thick: 0.095 });
   if (m.level > 1) { teakTable(m, T, 25.2, 2.8, 2.4, 1.05, TERRACE); for (const [u, o, t] of [[23.6, 2.8, -1.57], [24.6, 1.85, 0], [25.7, 1.85, 0], [24.6, 3.7, 3.14], [25.7, 3.7, 3.14], [26.8, 2.5, 1.5]]) teakChair(m, T, u, o, TERRACE, t, 0x8d8375); }
   sunshade(m, T, 25.2, 2.8, TERRACE, { top: 2.4, r: 1.35, turn: 0.25, canvas: of('render', 0x3d7460) }); grow(m, 'northend');
 }

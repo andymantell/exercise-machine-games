@@ -3,13 +3,15 @@
 // In a frame of its own: u along the south wall from the west corner, o out from it to the south, heights over mean sea.
 // Judged: the north side (three windows as on the south, the list entry's "three-bay"), the round windows of the tower's north and east faces, the east window's size and lights (the list
 // entry gives its round head), the porch's east wall, and all that stands inside. Its landmarks.js row has the shape seen from far off.
-import { PAINTS, HALL, archHoles, block, chance, gutter, pipe, ridge, timber } from '../kit.js';
+import { PAINTS, HALL, archHoles, block, chance, gutter, ridge, timber } from '../kit.js';
 import { Frame, lin } from '../parts.js';
 import { LAYER } from '../textures.js';
 import { plant } from '../garden.js';
-import { GRANITE, granite, lichen, slated } from '../recipes.js';
+import { granite, lichen, slated } from '../recipes.js';
 import own from './own.gen.js';
 import { gloss, of } from '../kit/basics.js';
+import { lichenRounds as blobs } from '../kit/walls.js';
+import { pointedHead as pointed, voussoirs } from '../kit/windows.js';
 
 const L = 13.38, W = 10.618, MID = -W / 2, EAVE = 12.647, TOP = 16.403, FALL = (TOP - EAVE) / -MID, LOW = 7.3, roof = (o) => TOP - FALL * Math.abs(o - MID), OVER = 0.23, VERGE = 0.1;
 const T = { w: -2.632, s: -3.969, n: -7.212, ledge: 14.942, W: -2.515, E: 0.682, S: -4.09, N: -6.991, eave: 18.318, tip: 20.784, over: 0.368 };
@@ -23,12 +25,6 @@ const glassy = (u0, y0, w, h, seed = HALL) => ({ layer: LAYER.render, color: lin
 function pane(m, g, u0, u1, y0, y1, o, tint) { // one light's glass; tint: leaded glass that is dark blue from outside
   const pts = [[u0, o, y0], [u1, o, y0], [u1, o, y1], [u0, o, y1]]; if (tint) { m.flat(g, pts, [0, 1, 0], gloss(0x141a2b, 'black')); return; }
   m.flat(g, pts, [0, 1, 0], { ...glassy(u0, y0, u1 - u0, y1 - y0), uv: (p) => [(p[0] - g.x) * g.t[0] + (p[2] - g.z) * g.t[1] - u0, p[1] - y0] });
-}
-// The head of a pointed light in an oak frame: solid oak over two arcs that meet at `h`, springing `rise` below.
-function pointed(m, g, a, b, h, top, rise, front, back, look) {
-  const n = m.level > 2 ? 7 : 3, w = b - a, c = (a + b) / 2, half = Array.from({ length: n + 1 }, (_, i) => { const t = i / n; return [a + (w / 2) * t, h - rise * (1 - Math.sin((t * Math.PI) / 2) ** 0.8)]; }), line = [...half, ...half.slice(0, -1).reverse().map(([u, y]) => [2 * c - u, y])];
-  for (let i = 1; i < line.length; i++) { const [p, y] = line[i - 1], [q, z] = line[i]; m.flat(g, [[p, front, y], [q, front, z], [q, front, top], [p, front, top]], [0, 1, 0], look); m.flat(g, [[p, back, y], [q, back, z], [q, front, z], [p, front, y]], [c - (p + q) / 2, 0, -1], look);
-    if (m.level > 2) m.flat(g, [[p, front + 0.018, y], [q, front + 0.018, z], [q + (q > c ? 0.01 : -0.01), front + 0.018, z + 0.045], [p + (p > c ? 0.01 : -0.01), front + 0.018, y + 0.045]], [0, 1, 0], { ...look, color: look.color.map((v) => Math.min(255, v * 1.35)) }); }
 }
 // Three pointed lights in oak, the middle one the tallest, upright mouldings over the outer two, on a sill of slate (P1091).
 function lancets(m, g, { u0, u1, y0, y1, blue }) {
@@ -59,17 +55,6 @@ function belfry(m, g, c, y, seed, r = 0.64) {
   m.flat(g, ring(r).map(([a, , b]) => [a, -0.46, b]), [0, 1, 0], DARK); const R = r - 0.12, look = timber(g, 0x86837a, 'u', seed);
   for (let i = 0; i < 5; i++) { const h = y - R + (2 * R * (i + 0.2)) / 5, d = Math.sqrt(Math.max(0, R * R - (h + 0.05 - y) ** 2)); if (d < 0.1) continue; m.flat(g, [[c - d, -0.31, h], [c + d, -0.31, h], [c + d, -0.43, h + 0.13], [c - d, -0.43, h + 0.13]], [0, 1, 1], look); m.flat(g, [[c - d, -0.31, h - 0.022], [c + d, -0.31, h - 0.022], [c + d, -0.31, h], [c - d, -0.31, h]], [0, 1, 0], look); }
 }
-// A ring of cut stones over a round-headed opening, and the round of its reveal.
-function voussoirs(m, g, { c, r, spring, deep, n = 11, wide = 0.27, seed, tones }) {
-  const fine = m.level > 2 ? 3 : 1, at = (t, R, o) => [c + R * Math.cos(t), o, spring + R * Math.sin(t)];
-  for (let i = 0; i < n; i++) {
-    const a = (Math.PI * i) / n, b = (Math.PI * (i + 1)) / n, tone = tones[Math.floor(chance(i * 2.3 + seed) * tones.length)], look = { layer: LAYER.concrete, color: tone.map((v) => v * (0.9 + 0.2 * chance(i + seed))) }, e = 0.006, R = r + wide * (0.85 + 0.25 * chance(i * 5 + seed));
-    for (let k = 0; k < fine; k++) { const p = a + e + ((b - a - 2 * e) * k) / fine, q = a + e + ((b - a - 2 * e) * (k + 1)) / fine, o = 0.032; m.flat(g, [at(p, r, o), at(q, r, o), at(q, R, o), at(p, R, o)], [0, 1, 0], look); m.flat(g, [at(p, R, o), at(q, R, o), at(q, R, 0), at(p, R, 0)], [Math.cos((p + q) / 2), 0, Math.sin((p + q) / 2)], look); m.flat(g, [at(p, r, o), at(q, r, o), at(q, r, -deep), at(p, r, -deep)], [-Math.cos((p + q) / 2), 0, -Math.sin((p + q) / 2)], look); }
-    m.flat(g, [at(a, r + 0.004, 0.012), at(b, r + 0.004, 0.012), at(b, r + wide, 0.014), at(a, r + wide, 0.014)], [0, 1, 0], WEST.mortar); m.flat(g, [at(a, r + 0.004, 0), at(b, r + 0.004, 0), at(b, r + 0.004, -deep), at(a, r + 0.004, -deep)], [-Math.cos((a + b) / 2), 0, -Math.sin((a + b) / 2)], WEST.mortar);
-  }
-}
-// Rounds of white lichen on the stones: [u, y, across].
-function blobs(m, g, list) { if (m.level < 3) return; list.forEach(([u, y, d], i) => m.flat(g, Array.from({ length: 9 }, (_, k) => { const t = (k / 9) * 6.2832, r = (d / 2) * (0.75 + 0.45 * chance(i * 9 + k)); return [u + r * Math.cos(t), 0.047, y + r * Math.sin(t)]; }), [0, 1, 0], of('concrete', 0xa3a298))); }
 
 export function stAgnesChurch(mesh, level, _, Maker) {
   const m = new Maker(mesh, level), f = new Frame(-2262.636, 1712.282, 0.8989, -0.4381), fine = level > 1, near = level > 2, N = f.back(0, -W), G = f.across(0, 0, -1), E = f.across(L, 0, 1), y = EAVE - 0.03;
