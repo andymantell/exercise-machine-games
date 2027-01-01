@@ -743,6 +743,29 @@ export function pennants(m, f, line, { gap = 0.55, wide = 0.25, long = 0.36, dip
   cloth.done();
 }
 
+// The little flags of a string across a street: letters are colours, rows from the top, as wide and as high as `w` and `h` say (even, if not); tail: a pennant, this much longer and drawn in to a point.
+const SIGNAL = { W: 0xeeece6, B: 0x24408f, R: 0xc4283a, Y: 0xe8c53a, K: 0x1d1e22, O: 0xe07a34 }, EQUAL_ARMS = [0.39, 0.22, 0.39];
+const STRUNG = {
+  piran: [{ rows: ['KWK', 'WWW', 'KWK'], w: EQUAL_ARMS, h: EQUAL_ARMS }], // the black flag with a white cross of St Piran, Cornwall's
+  signal: [{ rows: ['BWBW', 'WBWB', 'BWBW', 'WBWB'] }, { rows: ['B', 'W', 'R', 'W', 'B'] }, { rows: ['WR'] }, { rows: ['R'], tail: 1.6 }, { rows: ['YB'] }, { rows: ['RWB'] }, { rows: ['RW', 'WR'] }, { rows: ['WBW', 'BBB', 'WBW'], w: EQUAL_ARMS, h: EQUAL_ARMS }, { rows: ['WR'], tail: 1.5 }, { rows: ['B', 'W', 'B'] }, { rows: ['BBB', 'BWB', 'BBB'] },
+    { rows: ['B', 'R'] }, { rows: ['YK', 'KY'] }, { rows: ['RYR', 'YYY', 'RYR'], w: EQUAL_ARMS, h: EQUAL_ARMS }, { rows: ['WWW', 'WBW', 'WWW'] }, { rows: ['RWR'], tail: 1.5 }, { rows: ['RWWWR', 'WRWRW', 'WWRWW', 'WRWRW', 'RWWWR'] }, { rows: ['BBB', 'BWB', 'BRB', 'BWB', 'BBB'], w: [0.2, 0.6, 0.2] }, { rows: ['WB'] }, { rows: ['YBYBYB'] }], // the flags ships signal with
+  gala: [{ rows: ['R', 'W', 'B'] }, { rows: ['WRW', 'RRR', 'WRW'], w: EQUAL_ARMS, h: EQUAL_ARMS }, { rows: ['O'] }, { rows: ['BWRWB', 'WWRWW', 'RRRRR', 'WWRWW', 'BWRWB'], w: [0.3, 0.12, 0.16, 0.12, 0.3], h: [0.3, 0.12, 0.16, 0.12, 0.3] }, { rows: ['R'] }],
+};
+// A string of little flags from a to b, places in the world [x, y, z], over a street or along a front; the wind swings them. flags: `signal` (Silver Street, P1400), `piran` (P1134, P1124), `gala`, several for a mixture,
+// or colours as hex for plain triangles (the Parade, P309); dip: how far its middle hangs, gap: from one flag to the next, wide, long: of each, wall: there is a wall close behind, on the side away from `n`.
+export function streetBunting(m, a, b, { flags = ['signal'], dip = 0.3, gap = 0.31, wide = 0.19, long = 0.22, wall = null, seed = 1 } = {}) {
+  if (m.level < 2) return; const L = Math.hypot(b[0] - a[0], b[2] - a[2]), t = [(b[0] - a[0]) / L, (b[2] - a[2]) / L], n = wall ?? [-t[1], t[0]], many = Math.max(1, Math.round(L / gap)), plain = typeof flags[0] === 'number', kinds = plain ? flags : flags.flatMap((k) => STRUNG[k]), cloth = clothOn(m.mesh);
+  const at = (u, d = 0) => { const k = u / L; return [a[0] + t[0] * u, a[1] + (b[1] - a[1]) * k - dip * 4 * k * (1 - k) - d, a[2] + t[1] * u]; }, face = (q, look) => { const p = q.map(([u, d]) => cloth.hung(at(u, d), n, u, d, !wall)); m.mesh.poly(p, look); if (!wall) m.mesh.poly([...p].reverse(), look); }, turn = -t[1] * n[0] + t[0] * n[1] > 0; // which way round a face is seen from n
+  for (let i = 0, k = m.level > 2 ? many : Math.ceil(many / 3); i < k; i++) m.mesh.bar(at((L * i) / k), at((L * (i + 1)) / k), m.level > 2 ? 0.003 : 0.006, of('render', 0xd8d6d0), 3);
+  for (let i = 0; i < many; i++) {
+    const c = seed * 31 + i, u = (L * (i + 0.5)) / many + 0.03 * (chance(c) - 0.5), kind = kinds[plain ? i % kinds.length : Math.floor(chance(c * 3.7) * kinds.length)], put = (q, look) => face(turn ? q : [...q].reverse(), look);
+    if (plain) { put([[u - wide / 2, 0], [u, long], [u + wide / 2, 0]], of('render', kind)); continue; }
+    const { rows, tail = 1 } = kind, cols = rows[0].length, w = kind.w ?? Array(cols).fill(1 / cols), h = kind.h ?? Array(rows.length).fill(1 / rows.length), X = (x, y) => u + (x - 0.5) * wide * (tail > 1 ? 1 - 0.75 * y : 1);
+    for (let r = 0, y = 0; r < rows.length; y += h[r++]) for (let q = 0, x = 0; q < cols; x += w[q++]) { let to = q; while (to + 1 < cols && rows[r][to + 1] === rows[r][q]) to++; let x1 = x; for (let e = q; e <= to; e++) x1 += w[e]; const y1 = y + h[r], l = long * tail; put([[X(x, y), y * l], [X(x, y1), y1 * l], [X(x1, y1), y1 * l], [X(x1, y), y * l]], of('render', SIGNAL[rows[r][q]])); for (; q < to; q++) x += w[q]; }
+  }
+  cloth.done();
+}
+
 const BOTTLE_BLUE = of('boards', 0x2f6b83), BOTTLE_WHITE = of('render', 0xf0f1ee);
 // A low sign on a stake, its board cut like a bottle lying on its side, neck to the right, painted one colour with white words (by the lane below Higher Town, St Martin's, P800). u, o, y: where the stake stands, which way it looks: turn; long: of the whole bottle; stake: how high its belly hangs; words: [name in lettering.py, how wide, how far along the belly its middle is, how high over the belly's foot, the capitals' height], lengths as shares of `long`; mark: [along, up], a small white three-leaved sprig.
 export function bottleSign(m, f, u, o, y, { turn = 0, long = 0.66, stake = 0.32, look = BOTTLE_BLUE, ink = BOTTLE_WHITE, words = [], mark = null } = {}) {
