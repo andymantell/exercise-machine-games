@@ -28,11 +28,11 @@ export const sillsAt = (m, f, o, list, look = PALE_SILL, h = 0.07) => { if (m.le
 export const paintedGap = (u0, u1, y0, y1, more) => ({ u0, u1, y0, y1, style: null, sill: false, deep: 0.15, bars: [2, 2], ...more });
 
 const WHITE = PAINTS.white;
-// A white sash set back in painted boards as wide as the hole, over a painted ledge: h is the `paintedGap` it stands in, o the wall, paint the boards. In h, curtains: false leaves the room behind bare, net hangs a net curtain.
+// A white sash set back in painted boards as wide as the hole, over a painted ledge: h is the `paintedGap` it stands in, o the wall, paint the boards. In h, curtains: false leaves the room behind bare, net hangs a net curtain; reveal: a look for the sides of the hole, where they are not painted as the boards are (Thatch, P1312).
 export function paintedSash(m, g, h, o, paint) {
-  const { u0, u1, y0, y1, bars, band = 0.06, net, curtains, tell = 0.08 } = h, D = o - 0.15;
+  const { u0, u1, y0, y1, bars, band = 0.06, net, curtains, tell = 0.08, reveal = paint } = h, D = o - 0.15;
   if (m.level < 2) { m.flat(g, [[u0, D + 0.03, y0], [u1, D + 0.03, y0], [u1, D + 0.03, y1], [u0, D + 0.03, y1]], [0, 1, 0], paint); m.window(g, D + 0.05, { u0: u0 + band, u1: u1 - band, y0: y0 + 0.03, y1: y1 - band, style: 'one', look: WHITE }); return; }
-  const e = 0.004; for (const [u, s] of [[u0 + e, 1], [u1 - e, -1]]) m.flat(g, [[u, o, y0], [u, D, y0], [u, D, y1], [u, o, y1]], [s, 0, 0], paint); m.flat(g, [[u0, o, y1 - e], [u1, o, y1 - e], [u1, D, y1 - e], [u0, D, y1 - e]], [0, 0, -1], paint);
+  const e = 0.004; for (const [u, s] of [[u0 + e, 1], [u1 - e, -1]]) m.flat(g, [[u, o, y0], [u, D, y0], [u, D, y1], [u, o, y1]], [s, 0, 0], reveal); m.flat(g, [[u0, o, y1 - e], [u1, o, y1 - e], [u1, D, y1 - e], [u0, D, y1 - e]], [0, 0, -1], reveal);
   for (const [a, b, c, d] of [[u0, u0 + band, y0, y1], [u1 - band, u1, y0, y1], [u0 + band, u1 - band, y1 - band, y1]]) m.box(g, a, b, D, o - 0.06, c, d, paint, { under: true });
   m.box(g, u0 - 0.07, u1 + 0.07, D, o + tell, y0 - 0.06, y0 + 0.012, paint, { under: true }); m.window(g, D + 0.03, { u0: u0 + band, u1: u1 - band, y0: y0 + 0.012, y1: y1 - band, style: { split: [], grid: bars, net, curtains }, make: 'sash', paint: undefined, look: WHITE, frame: 0.05, ajar: false });
 }
@@ -749,4 +749,17 @@ export function panedDoor(m, f, o, { u0, u1, y0, y1, panes = [3, 3], split = 0.5
   const W = u1 - u0, H = y1 - y0, g = y0 + H * split, e = W * 0.11; if (m.level < 2) { m.box(f, u0, u1, o - 0.04, o, y0, y1, look); m.window(f, o + 0.01, { u0: u0 + e, u1: u1 - e, y0: g, y1: y1 - e, style: { split: [], grid: panes }, paint: look }); return; }
   for (const [a, b, c, d] of [[u0, u1, y0, g], [u0, u0 + e, g, y1], [u1 - e, u1, g, y1], [u0 + e, u1 - e, y1 - e, y1]]) m.box(f, a, b, o - 0.045, o, c, d, look); m.window(f, o - 0.03, { u0: u0 + e, u1: u1 - e, y0: g, y1: y1 - e, style: { split: [], grid: panes, curtains: false }, make: 'casement', paint: look, frame: 0.03, ajar: false, seed });
   for (const k of [0, 1, 2]) { const w = (W - e * 1.6) / 3, a = u0 + e * 0.8 + w * k; block(m, f, a + 0.025, a + w - 0.025, o, o + 0.012, y0 + 0.14, g - 0.2, look, { c: 0.008 }); } const s = lock === 'left' ? u0 + 0.06 : u1 - 0.06, steel = gloss(0xb9bcbc, 'grey', 90); block(m, f, (u0 + u1) / 2 - 0.13, (u0 + u1) / 2 + 0.13, o, o + 0.014, g - 0.12, g - 0.05, gloss(0x4b4a46, 'grey', 120)); m.box(f, s - 0.02, s + 0.02, o, o + 0.012, g - 0.16, g + 0.06, steel); m.mesh.bar(f.at(s, o + 0.05, g), f.at(s + (lock === 'left' ? 0.12 : -0.12), o + 0.05, g), 0.01, steel, 6);
+}
+
+// A glazed screen between a floor and a beam, as halls of about 1990 have in a veranda (Tresco's Community Centre, P1582): tall lights and doors between square posts, each over a flat panel in a paler blue. u0, u1, y0, y1: the opening; posts: where they stand, [from, to]; low: how high the panel under each light is, in turn, or
+// one height for all; doors: the numbers of those that open, which get a handle and a broader frame; looks: of the frame and of the panels.
+export function framedScreen(m, f, o, { u0, u1, y0, y1, posts = [], low = 0.3, doors = [], look = gloss(0x6f93aa, 'blue'), panel = gloss(0xa9c9dc, 'blue'), seed = 1 }) {
+  const w = 0.06, all = [[u0, u0 + w], ...posts, [u1 - w, u1]], B = (a, b, c, d, out = 0.02) => m.box(f, a, b, o - 0.05, o + out, c, d, look, { under: true });
+  if (m.level < 1) { m.window(f, o, { u0, u1, y0: y0 + 0.3, y1, style: Math.max(1, posts.length + 1), paint: look }); m.flat(f, [[u0, o, y0], [u1, o, y0], [u1, o, y0 + 0.3], [u0, o, y0 + 0.3]], [0, 1, 0], panel); return; }
+  for (const [a, b] of all) B(a, b, y0, y1, 0.03); B(u0, u1, y1 - w, y1); B(u0, u1, y0, y0 + 0.05);
+  for (let i = 1; i < all.length; i++) {
+    const a = all[i - 1][1], b = all[i][0], h = Array.isArray(low) ? low[i - 1] : low, door = doors.includes(i - 1), e = door ? 0.05 : 0; if (h > 0.06) { m.flat(f, [[a, o, y0 + 0.05], [b, o, y0 + 0.05], [b, o, y0 + h], [a, o, y0 + h]], [0, 1, 0], panel); B(a, b, y0 + h - 0.03, y0 + h + 0.03); }
+    if (door) { B(a, a + e, y0 + 0.05, y1 - w, 0.035); B(b - e, b, y0 + 0.05, y1 - w, 0.035); } m.window(f, o - 0.02, { u0: a + e, u1: b - e, y0: y0 + Math.max(0.05, h + 0.02), y1: y1 - w, style: 'one', make: 'casement', frame: 0.03, paint: look, ajar: false, curtains: false, seed: seed + i * 1.7 });
+    if (door && m.level > 2) { const u = a + e / 2 + 0.01, S = gloss(0xb5b9bb, 'grey', 90); m.mesh.bar(f.at(u, o + 0.035, y0 + 1.02), f.at(u, o + 0.085, y0 + 1.02), 0.01, S, 6); m.mesh.bar(f.at(u, o + 0.085, y0 + 1.02), f.at(u + 0.12, o + 0.085, y0 + 1.02), 0.01, S, 6); }
+  }
 }

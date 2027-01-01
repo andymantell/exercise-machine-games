@@ -38,6 +38,13 @@ SIGNS = {
     "island tshirt company": ("COMPANY", "marcellus", 400, 1.0, 0.2, 0, 0.0),
     "trenoweth higher": ("HIGHER", "tinos", 700, 0.95, 0.06, 0, 0.0),  # pale gold on the black plate by the door of Higher Trenoweth (P335), as is the next
     "trenoweth trenoweth": ("TRENOWETH", "tinos", 700, 0.95, 0.06, 0, 0.0),
+    "thatch": ("THATCH", "tinos", 400, 1.1, 0.16, 0, 0.0),  # white capitals cut in a slate by the door of Thatch, Tresco (P1312)
+    "war graves one": ("Commonwealth", "nunito-sans", 800, 1.0, 0.02, 0, 0.0),  # white on a green plate on the churchyard wall, St Nicholas, Tresco (P1110), as are the next three
+    "war graves two": ("War Graves", "nunito-sans", 800, 1.0, 0.02, 0, 0.0),
+    "war graves over": ("At this location there are", "nunito-sans", 600, 1.0, 0.02, 0, 0.0),
+    "war graves under": ("www.cwgc.org", "nunito-sans", 800, 1.0, 0.03, 0, 0.0),
+    "nicholas one": ("ST NICHOLAS CHURCH", "tinos", 700, 1.0, 0.06, 0.1, 0.0),  # the head of the bronze plate by the churchyard gate (P1110); the small lines under it can't be read
+    "nicholas two": ("TRESCO", "tinos", 700, 1.0, 0.06, 0, 0.0),
     "ios i": ("I", "tinos", 700, 1.0, 0, 0, 0.0),  # thick grey letters stood on the slab over a shop's door, and painted on its board (P1134, P1124), as are the next two
     "ios o": ("O", "tinos", 700, 1.0, 0, 0, 0.0),
     "ios s": ("S", "tinos", 700, 1.0, 0, 0, 0.0),
@@ -180,6 +187,7 @@ SIGNS = {
     "chalk open": ("OPEN", "architects-daughter", 400, 1.05, 0.08, 0.1, 0),
     "school house": ("SCHOOL HOUSE", "tinos", 700, 0.95, 0.06, 0.05, 0),  # white on a slate over the gate (P1296)
     "greenside": ("GREENSIDE", "tinos", 700, 0.95, 0.06, 0, 0),  # by the door (P1294)
+    "seaspray tresco": ("SEASPRAY", "tinos", 700, 0.95, 0.06, 0, 0),  # the same, on the porch next door (P1354)
     "beach cottage": ("BEACH COTTAGE", "tinos", 700, 0.95, 0.06, 0.05, 0),  # on the gable (P1221, P1323)
     "carnwethers": ("Carnwethers", "gelasio", 400, 1.0, 0.05, 0, 0.01),  # a slate by the front door, two lines (P1509)
     "carnwethers house": ("House", "gelasio", 400, 1.0, 0.05, 0, 0.01),
