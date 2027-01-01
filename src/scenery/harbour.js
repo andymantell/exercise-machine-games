@@ -3,7 +3,7 @@
 // They swing between the wind and the tide (swing.js), ride the sea, and at low water sit on the sand. Some go out and come home (../boats/comings/): while b.out is true a boat is not drawn here, and her float lies on its own.
 //
 // How much is drawn follows the machine: far off, a few hundred triangles a boat; nearer, the light model; close to on a strong machine, the full one.
-// createHarbour(ctx, heightAt) resolves to { group, update(camera, sea, time, year, raceYear), settle(camera), boats (the typical ones: kind, matrix and whether shown), launches(), part(year), there(b), come(b, at, t), lie(b, t, wind), rides(b, sea, t) }: the last five are for the boats that come and go. raceYear: whose launches lie at home, if not that year's.
+// createHarbour(ctx, heightAt) resolves to { group, update(camera, sea, time, year, raceYear), settle(camera), boats (the typical ones: kind, matrix and whether shown), launches(), fisher (the launch that is a fishing boat with pots), part(year), there(b), come(b, at, t), lie(b, t, wind), rides(b, sea, t) }: the last five are for the boats that come and go. raceYear: whose launches lie at home, if not that year's.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
@@ -14,7 +14,7 @@ import { liveryFor } from '../boats/schema.js';
 import { DYE, mirror } from './close.js';
 import { VISITORS, steady } from './lifeboat.js';
 import MADE from './made/harbours.gen.js';
-import { HARBOURS, KINDS, atHome, lying } from './moorings.js';
+import { HARBOURS, KINDS, LEAD, atHome, lying } from './moorings.js';
 import { Risers } from './risers.js';
 import { companies, settle as lean, swing } from './swing.js';
 import GUESTS from './made/guests.gen.js';
@@ -26,6 +26,7 @@ const FIRST = 1970, ALL = 1995, MOULDED = { rib: 1985, speedboat: 1985 }; // yea
 const c = (r, g, b) => new THREE.Color(r, g, b), YELLOW = new THREE.Color(0xe0a106);
 export const COLOURS = [c(0.78, 0.79, 0.77), c(0.012, 0.028, 0.095), c(0.02, 0.12, 0.38), c(0.42, 0.02, 0.018), c(0.015, 0.13, 0.055), c(0.018, 0.019, 0.022), c(0.3, 0.52, 0.66), c(0.68, 0.6, 0.42), c(0.3, 0.32, 0.33), c(0.72, 0.17, 0.02), c(0.74, 0.5, 0.03), c(0.16, 0.07, 0.03)]; // white, navy, blue, red, green, black, pale blue, cream, grey, orange, yellow, brown
 export const FLOATS = [c(0.78, 0.13, 0.26), c(0.8, 0.17, 0.02), c(0.75, 0.75, 0.72), c(0.55, 0.02, 0.02), c(0.8, 0.52, 0.02), c(0.03, 0.13, 0.5)]; // pink, orange, white, red, yellow, blue
+const FISHER = 'gallos';
 const base = import.meta.env?.BASE_URL ?? './';
 
 const put = (src, at, more) => { if (!src.includes(at)) throw new Error(`three.js has changed: no ${at} (src/scenery/harbour.js)`); return src.replace(at, more); };
@@ -94,8 +95,8 @@ export async function createHarbour(ctx, heightAt) {
   // A launch's strop, from her stem head down to the float ahead of her.
   const rope = new THREE.MeshStandardMaterial({ color: 0x8d8468, roughness: 0.9 }), floats = [0xe06a86, 0xe0621a].map((k) => mirror(new THREE.MeshStandardMaterial({ color: k, roughness: 0.4 }), ctx.env));
   const tether = (g, back) => {
-    const a = g.attributes.position, stem = new THREE.Vector3(0, 0, -99), o = new THREE.Group(); for (let i = 0; i < a.count; i++) if (Math.abs(a.getX(i)) < 0.35 && a.getZ(i) > stem.z) stem.z = a.getZ(i);
-    for (let i = 0; i < a.count; i++) if (Math.abs(a.getX(i)) < 0.35 && a.getZ(i) > stem.z - 0.4) stem.y = Math.max(stem.y, Math.min(2.2, a.getY(i)));
+    const a = g.attributes.position, stem = new THREE.Vector3(0, 0, -99), o = new THREE.Group(); for (let i = 0; i < a.count; i++) if (Math.abs(a.getX(i)) < 0.35 && a.getZ(i) > stem.z && a.getZ(i) < back - LEAD + 0.3) stem.z = a.getZ(i); // her hull's end, not a bowsprit's
+    for (let i = 0; i < a.count; i++) if (Math.abs(a.getX(i)) < 0.35 && Math.abs(a.getZ(i) - stem.z + 0.2) < 0.2) stem.y = Math.max(stem.y, Math.min(2.2, a.getY(i)));
     for (const side of [0.06, -0.06]) o.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([[stem.y - 0.02, stem.z - 0.25, 1.6], [stem.y - 0.04, stem.z, 1], [stem.y * 0.55, stem.z + (back - stem.z) * 0.3, 0.6], [stem.y * 0.2, stem.z + (back - stem.z) * 0.68, 0.3], [0.1, back - 0.2, 0]].map(([y, z, k]) => new THREE.Vector3(side * k, y, z))), 14, 0.016, 6), rope));
     const ball = new THREE.Mesh(new THREE.LatheGeometry([[0, -0.3], [0.17, -0.25], [0.29, -0.09], [0.3, 0.04], [0.24, 0.2], [0.12, 0.31], [0.06, 0.36], [0.05, 0.44], [0, 0.45]].map(([x, y]) => new THREE.Vector2(x, y)), 18), floats[Math.round(back * 10) % 2]); ball.position.set(0, 0.08, back); ball.rotation.x = -0.5; o.add(ball); return o;
   };
@@ -122,8 +123,10 @@ export async function createHarbour(ctx, heightAt) {
     fading(m, l.fade ??= { value: 1 }); if (fine) { still(o, l); steady(m, l.was, 'launch at home'); } else { o.castShadow = false; lifted(m, ctx.env); m.customProgramCacheKey = () => 'launch light'; }
   }).then((s) => { l.lite = s; s.visible = false; l.root.add(s); }, (e) => console.warn(`${l.boat.name}: no model at her mooring`, e)));
 
+  list(ctx.raceYear ?? ctx.year, new Set()); const fisher = launches.find((l) => l.boat.id === FISHER); // she goes out to her pots (../boats/comings/), and then her float lies on its own too
+
   // The visitors' yellow buoys, and floats with no boat on them.
-  const buoy = new THREE.LatheGeometry([[0, -0.28], [0.2, -0.24], [0.33, -0.1], [0.37, 0.08], [0.33, 0.25], [0.2, 0.37], [0.07, 0.41], [0.05, 0.47], [0.035, 0.5], [0, 0.5]].map(([a, b]) => new THREE.Vector2(a, b)), 20), skin = mirror(new THREE.MeshStandardMaterial({ roughness: 0.4 }), ctx.env), marks = [...MADE.buoys.map((b) => [...b, 1, YELLOW, HARBOURS[0], boats.find((o) => o.guest && o.x === b[0] && o.z === b[1]), true]), ...MADE.floats.map((b, i) => [...b, 0.72, FLOATS[i % 3], HARBOURS[3]]), ...goers.filter((b) => !b.guest).map((b) => [b.x, b.z, 0.65, b.float, b.harbour, b, false])], buoys = new THREE.InstancedMesh(buoy, skin, marks.length); marks.forEach((b, i) => buoys.setColorAt(i, b[3])); buoys.frustumCulled = false; buoys.receiveShadow = false; group.add(buoys);
+  const buoy = new THREE.LatheGeometry([[0, -0.28], [0.2, -0.24], [0.33, -0.1], [0.37, 0.08], [0.33, 0.25], [0.2, 0.37], [0.07, 0.41], [0.05, 0.47], [0.035, 0.5], [0, 0.5]].map(([a, b]) => new THREE.Vector2(a, b)), 20), skin = mirror(new THREE.MeshStandardMaterial({ roughness: 0.4 }), ctx.env), marks = [...MADE.buoys.map((b) => [...b, 1, YELLOW, HARBOURS[0], boats.find((o) => o.guest && o.x === b[0] && o.z === b[1]), true]), ...MADE.floats.map((b, i) => [...b, 0.72, FLOATS[i % 3], HARBOURS[3]]), ...goers.filter((b) => !b.guest).map((b) => [b.x, b.z, 0.65, b.float, b.harbour, b, false]), ...(fisher ? [[fisher.x, fisher.z, 0.8, floats[Math.round(fisher.back * 10) % 2].color, fisher.harbour, fisher, false]] : [])], buoys = new THREE.InstancedMesh(buoy, skin, marks.length); marks.forEach((b, i) => buoys.setColorAt(i, b[3])); buoys.frustumCulled = false; buoys.receiveShadow = false; group.add(buoys);
 
   // From under each float to the seabed.
   const risers = new Risers(boats.length + marks.length + 60, heightAt, (m) => mirror(m, ctx.env)), top = new THREE.Vector3(), afloat = marks.map(() => 0); group.add(risers.group);
@@ -205,5 +208,5 @@ export async function createHarbour(ctx, heightAt) {
   };
   // A boat that comes home: at { p, q } she is as last drawn by whoever had her, and rides her mooring from there.
   const come = (b, { p: a, q: o }, t) => { b.out = false; const l = (b.lies ??= place()); l.p.copy(a); l.q.copy(o); l.shown = l.until = t; };
-  return { group, boats, launches: () => launches, part: partOf, there, come, lie: (b, t, wind) => swing(b, t, wind), rides: (b, sea, t) => { pose(b, sea.conditions.wind, sea, t, sea.conditions.tide.level, true); return { p, q }; }, update, as: (model) => { only = model; }, settle: async (camera) => { for (let i = 0; i < 2; i++) await Promise.all(update(camera, null, 0, ctx.year, ctx.raceYear)); last = null; } };
+  return { group, boats, fisher, launches: () => launches, part: partOf, there, come, lie: (b, t, wind) => swing(b, t, wind), rides: (b, sea, t) => { pose(b, sea.conditions.wind, sea, t, sea.conditions.tide.level, true); return { p, q }; }, update, as: (model) => { only = model; }, settle: async (camera) => { for (let i = 0; i < 2; i++) await Promise.all(update(camera, null, 0, ctx.year, ctx.raceYear)); last = null; } };
 }

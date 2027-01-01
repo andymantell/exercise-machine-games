@@ -144,6 +144,15 @@
           "where": "page 71"
         }
       ]
+    },
+    {
+      "to": "st-marys-lifeboat",
+      "says": "The lifeboat in the window.",
+      "from": [
+        {
+          "source": "wiki-marys-lifeboat"
+        }
+      ]
     }
   ],
   "missing": []

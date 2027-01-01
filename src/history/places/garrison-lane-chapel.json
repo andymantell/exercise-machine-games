@@ -153,6 +153,24 @@
           "where": "page 81"
         }
       ]
+    },
+    {
+      "to": "st-marys-methodist",
+      "says": "The church it joined.",
+      "from": [
+        {
+          "source": "wiki-methodist"
+        }
+      ]
+    },
+    {
+      "to": "town-hall",
+      "says": "Where the council met before.",
+      "from": [
+        {
+          "source": "wiki-town-hall"
+        }
+      ]
     }
   ],
   "missing": [

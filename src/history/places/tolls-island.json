@@ -1,0 +1,175 @@
+{
+  "id": "tolls-island",
+  "name": "Toll's Island",
+  "island": "St Mary's",
+  "about": "A battery, a quay and pits for burning seaweed",
+  "at": [3073, -1986],
+  "up": 6,
+  "view": [3010, 60, -1850, -0.436, -0.298],
+  "sections": [
+    {
+      "title": "The battery",
+      "parts": [
+        {
+          "says": "There is a bank of earth on the top, from a gun battery of the Civil War.",
+          "from": [
+            {
+              "source": "conservation-2024",
+              "where": "page 49"
+            }
+          ]
+        },
+        {
+          "differ": "Which battery was called Pellew's Redoubt?",
+          "versions": [
+            {
+              "says": "This one. It was named after the captain who commanded here in the last war with France.",
+              "from": [
+                {
+                  "source": "mothersole-1910",
+                  "where": "page 138"
+                }
+              ]
+            },
+            {
+              "says": "The one on Mount Todden, to the south, where he put an eighteen-pounder gun for signals.",
+              "from": [
+                {
+                  "source": "north-1850",
+                  "where": "page 108"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "says": "He was Sir Edward Pellew, later Lord Exmouth.",
+          "from": [
+            {
+              "source": "woodley-1822",
+              "where": "page 9"
+            },
+            {
+              "source": "north-1850",
+              "where": "page 108"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Work",
+      "parts": [
+        {
+          "says": "Near the battery is an old quay. It may have been made for the soldiers, and used for fishing later. It was out of use before 1887.",
+          "from": [
+            {
+              "source": "conservation-2024",
+              "where": "page 69"
+            },
+            {
+              "source": "conservation-2024",
+              "where": "page 72"
+            }
+          ]
+        },
+        {
+          "says": "There are pits where seaweed was burnt to make kelp. You can still see how they were spaced out.",
+          "from": [
+            {
+              "source": "conservation-2024",
+              "where": "page 143"
+            }
+          ]
+        },
+        {
+          "says": "In 1796 the island had nothing on it but turf and a few rabbits.",
+          "from": [
+            {
+              "source": "troutbeck-1796",
+              "where": "page 95"
+            }
+          ]
+        },
+        {
+          "differ": "How big is it?",
+          "versions": [
+            {
+              "says": "About seven acres.",
+              "from": [
+                {
+                  "source": "woodley-1822",
+                  "where": "page 214"
+                }
+              ]
+            },
+            {
+              "says": "About fifteen acres.",
+              "from": [
+                {
+                  "source": "troutbeck-1796",
+                  "where": "page 95"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "says": "A bar of sand joins it to St Mary's. The sea covers it at high water.",
+          "from": [
+            {
+              "source": "woodley-1822",
+              "where": "page 214"
+            },
+            {
+              "source": "mothersole-1910",
+              "where": "page 137"
+            }
+          ]
+        },
+        {
+          "says": "Mothersole suggests building a little Hugh Town of sand on the bar, and watching the tide come in.",
+          "from": [
+            {
+              "source": "mothersole-1910",
+              "where": "pages 137 and 138"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "links": [
+    {
+      "to": "story-civil-war",
+      "says": "The war the battery was built in.",
+      "from": [
+        {
+          "source": "conservation-2024",
+          "where": "page 49"
+        }
+      ]
+    },
+    {
+      "to": "story-living-by-the-sea",
+      "says": "How kelp was made.",
+      "from": [
+        {
+          "source": "conservation-2024",
+          "where": "page 69"
+        }
+      ]
+    },
+    {
+      "to": "innisidgen",
+      "says": "Kelp was landed there too.",
+      "from": [
+        {
+          "source": "conservation-2024",
+          "where": "page 70"
+        }
+      ]
+    }
+  ],
+  "missing": []
+}

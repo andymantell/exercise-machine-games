@@ -1,0 +1,185 @@
+{
+  "id": "old-man-of-gugh",
+  "name": "The Old Man of Gugh",
+  "island": "St Agnes",
+  "about": "A standing stone, and the graves around it",
+  "at": [-954, 1517],
+  "up": 4,
+  "view": [-968, 26, 1548, -0.436, -0.231],
+  "sections": [
+    {
+      "title": "The stone",
+      "parts": [
+        {
+          "says": "People set this stone up in the New Stone Age or the early Bronze Age, around 2000 BC. Nobody has found firm evidence of the date.",
+          "from": [
+            {
+              "source": "conservation-2024",
+              "where": "page 22"
+            },
+            {
+              "source": "framework-2019",
+              "where": "page 94"
+            }
+          ]
+        },
+        {
+          "says": "Its full name was the Old Man Cutting Turf. Turf from downs like this was the islands' fuel.",
+          "from": [
+            {
+              "source": "conservation-2024",
+              "where": "page 22"
+            },
+            {
+              "source": "conservation-2024",
+              "where": "page 145"
+            }
+          ]
+        },
+        {
+          "differ": "How tall is it?",
+          "versions": [
+            {
+              "says": "Nine feet, and two and a half feet wide. Borlase came in the 1750s.",
+              "from": [
+                {
+                  "source": "borlase-1756",
+                  "where": "page 40"
+                }
+              ]
+            },
+            {
+              "says": "Eight feet. Troutbeck gave this in 1796.",
+              "from": [
+                {
+                  "source": "troutbeck-1796",
+                  "where": "page 157"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "says": "Pilots used it as a mark to keep clear of the Spanish Ledges.",
+          "from": [
+            {
+              "source": "conservation-2024",
+              "where": "page 22, citing North 1850"
+            }
+          ]
+        },
+        {
+          "says": "Somebody dug at the foot of it and found nothing.",
+          "from": [
+            {
+              "source": "framework-2019",
+              "where": "page 94"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "The graves",
+      "parts": [
+        {
+          "says": "Gugh has many graves from the Bronze Age. The best known is Obadiah's Barrow, which George Bonsor dug in about 1900.",
+          "from": [
+            {
+              "source": "conservation-2024",
+              "where": "page 24"
+            },
+            {
+              "source": "framework-2019",
+              "where": "page 89"
+            }
+          ]
+        },
+        {
+          "says": "On its stone floor were unburnt human bones. Above them, upside down, were pots holding burnt ones.",
+          "from": [
+            {
+              "source": "framework-2019",
+              "where": "page 89"
+            }
+          ]
+        },
+        {
+          "says": "Islanders had opened a grave on the north hill long before that. They broke the pots they found in it with their shovels.",
+          "from": [
+            {
+              "source": "troutbeck-1796",
+              "where": "page 154"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "The island",
+      "parts": [
+        {
+          "says": "Gugh is joined to St Agnes by a bar of sand, which only high tides cover.",
+          "from": [
+            {
+              "source": "borlase-1756",
+              "where": "page 40"
+            }
+          ]
+        },
+        {
+          "says": "Low walls show that it was farmed once. By the 1750s it was only rough grazing.",
+          "from": [
+            {
+              "source": "borlase-1756",
+              "where": "page 40"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "links": [
+    {
+      "to": "long-rock",
+      "says": "The other great standing stone.",
+      "from": [
+        {
+          "source": "conservation-2024",
+          "where": "page 22"
+        }
+      ]
+    },
+    {
+      "to": "porth-hellick",
+      "says": "Another grave that Bonsor dug.",
+      "from": [
+        {
+          "source": "conservation-2024",
+          "where": "page 24"
+        }
+      ]
+    },
+    {
+      "to": "turks-head",
+      "says": "On the near side of the bar.",
+      "from": [
+        {
+          "source": "woodley-1822",
+          "where": "page 332"
+        }
+      ]
+    },
+    {
+      "to": "story-first-islanders",
+      "says": "The people who raised it.",
+      "from": [
+        {
+          "source": "conservation-2024",
+          "where": "page 22"
+        }
+      ]
+    }
+  ],
+  "missing": []
+}

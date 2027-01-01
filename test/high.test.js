@@ -14,3 +14,8 @@ test('the haze is put back after drawing', () => {
   const down = fromHigh(camera, env, fog, 2000); assert.ok(camera.done && fog.density < 6e-5 && env.uniforms.uFogDensity.value === fog.density);
   down(); assert.equal(fog.density, 1e-4); assert.equal(env.uniforms.uFogDensity.value, 1e-4);
 });
+
+test('an aircraft close by is not cut off by the near plane', () => {
+  const camera = { near: BY, updateProjectionMatrix() {} }, env = { uniforms: { uFogDensity: { value: 1e-4 } }, aloft: 12 };
+  fromHigh(camera, env, null, 2000); assert.equal(camera.near, 12); env.aloft = -5; fromHigh(camera, env, null, 2000); assert.equal(camera.near, BY); env.aloft = Infinity; fromHigh(camera, env, null, 2000); assert.equal(camera.near, 150);
+});

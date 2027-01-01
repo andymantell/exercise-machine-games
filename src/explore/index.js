@@ -80,7 +80,7 @@ export class Around {
       const { scene, u, playing, air } = this; ui.weather.blur(); if (scene) this.close(false);
       await air.setWeather(ui.weather.value); if (scene && this.on && !this.scene) { this.open(scene); this.u = u; this.playing = playing; }
     };
-    ui.tide.oninput = () => { if (this.scene) this.close(false); this.air.setTide(+ui.tide.value); };
+    ui.tide.oninput = () => { if (this.scene && !this.scene.dry) this.close(false); this.air.setTide(+ui.tide.value); };
     ui.time.oninput = () => this.air.setTime(+ui.time.value);
     ui.day.oninput = () => this.air.setDay(+ui.day.value);
     ui.play.onclick = () => { if (this.u >= 1) this.u = 0; else if (this.playing) { this.playing = false; return; } this.playing = true; };
@@ -121,7 +121,7 @@ export class Around {
   }
   // back: whether the sea goes back to the menu's tide; not where something else is about to change it.
   close(back = true) {
-    if (!this.scene) return; const { run } = this; this.scene = this.run = null; this.mark(); run?.close(); if (run && back) this.air.settle();
+    if (!this.scene) return; const { run, scene } = this; this.scene = this.run = null; this.mark(); run?.close(); if (run && back && !scene.dry) this.air.settle();
   }
   mark() {
     for (const b of this.ui.scenes.children) b.setAttribute('aria-pressed', b.dataset.scene === this.scene?.id);
@@ -130,9 +130,9 @@ export class Around {
 
   update(dt) {
     if (!this.on) return; const { ui, air } = this, tell = (el, t) => { if (el.textContent !== t) el.textContent = t; };
-    if (this.scene && !this.run && !air.busy) { air.run = null; this.run = this.scene.open(this.world); } // it waits for weather that is still on its way
-    const { run } = this; air.update(!!this.scene);
-    const level = this.scene ? air.sea.conditions.tide.level : air.level, day = air.light;
+    if (this.scene && !this.run && (this.scene.dry || !air.busy)) { if (!this.scene.dry) air.run = null; this.run = this.scene.open(this.world); } // it waits for weather that is still on its way
+    const { run } = this; air.update(!!this.scene && !this.scene.dry);
+    const level = this.scene && !this.scene.dry ? air.sea.conditions.tide.level : air.level, day = air.light;
     if (ui.time.max !== String(day.last) || ui.time.min !== String(day.first)) { ui.time.min = day.first; ui.time.max = day.last; }
     ui.time.value = air.minute; ui.tide.value = level; tell(ui.level, `${level < -0.005 ? '−' : level > 0.005 ? '+' : ''}${Math.abs(level).toFixed(1)} m`); tell(ui.clock, clock(air.minute));
     tell(ui.air, air.working ? 'Working out the sea…' : inShort(air.base)); tell(ui.sun, `Sunrise ${clock(day.rise)}, sunset ${clock(day.set)}.`);

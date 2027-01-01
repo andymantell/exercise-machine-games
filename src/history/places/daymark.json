@@ -155,6 +155,56 @@
       ]
     },
     {
+      "title": "The stone face",
+      "parts": [
+        {
+          "says": "A carved stone was found on this down. It seems to show a face and shoulders, and was broken off a bigger stone that may have stood here.",
+          "from": [
+            {
+              "source": "framework-2019",
+              "where": "page 128"
+            },
+            {
+              "source": "conservation-2024",
+              "where": "page 22"
+            }
+          ]
+        },
+        {
+          "differ": "Where was it found?",
+          "versions": [
+            {
+              "says": "In a field wall.",
+              "from": [
+                {
+                  "source": "framework-2019",
+                  "where": "page 128"
+                }
+              ]
+            },
+            {
+              "says": "A heath fire uncovered it about a century ago.",
+              "from": [
+                {
+                  "source": "conservation-2024",
+                  "where": "page 22"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "says": "One suggestion is that it was an idol from Roman times.",
+          "from": [
+            {
+              "source": "framework-2019",
+              "where": "page 128, citing Ashbee and Thomas 1990"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "title": "The signal station",
       "parts": [
         {

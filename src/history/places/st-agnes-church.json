@@ -179,6 +179,15 @@
           "where": "page 322"
         }
       ]
+    },
+    {
+      "to": "periglis-lifeboat",
+      "says": "The lifeboat station by the shore.",
+      "from": [
+        {
+          "source": "wiki-agnes-lifeboat"
+        }
+      ]
     }
   ],
   "missing": [

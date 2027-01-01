@@ -1,0 +1,203 @@
+{
+  "id": "sword-and-mirror",
+  "name": "The sword and the mirror",
+  "island": "Bryher",
+  "about": "A grave found in a field in 1999",
+  "at": [-2260, -4450],
+  "up": 8,
+  "view": [-2299, 57, -4305, -0.262, -0.322],
+  "sections": [
+    {
+      "title": "The grave",
+      "parts": [
+        {
+          "says": "In 1999 a farmer found a grave lined with stone slabs, north of Samson Hill.",
+          "from": [
+            {
+              "source": "conservation-2024",
+              "where": "page 28, citing Johns 2002-2003"
+            }
+          ]
+        },
+        {
+          "ours": "The reports don't give the exact spot. This sign is only somewhere near it.",
+          "from": [
+            {
+              "source": "conservation-2024",
+              "where": "page 28"
+            },
+            {
+              "source": "framework-2019",
+              "where": "page 121"
+            }
+          ]
+        },
+        {
+          "says": "In it was one person, lying curled up and facing west. With them were an iron sword in a bronze scabbard, a bronze mirror, a brooch, a ring and parts of a shield.",
+          "from": [
+            {
+              "source": "conservation-2024",
+              "where": "page 28"
+            },
+            {
+              "source": "framework-2019",
+              "where": "page 123"
+            }
+          ]
+        },
+        {
+          "says": "The shiny side of the mirror was turned to the person's face.",
+          "from": [
+            {
+              "source": "conservation-2024",
+              "where": "page 28, citing Johns 2002-2003"
+            }
+          ]
+        },
+        {
+          "says": "There were traces of a sheepskin or fleece, and of cloth made partly of goat hair.",
+          "from": [
+            {
+              "source": "framework-2019",
+              "where": "page 123"
+            }
+          ]
+        },
+        {
+          "says": "No other Iron Age grave is known that had both a sword and a mirror.",
+          "from": [
+            {
+              "source": "framework-2019",
+              "where": "page 123"
+            }
+          ]
+        },
+        {
+          "says": "The mirror is the oldest decorated bronze mirror known from Britain.",
+          "from": [
+            {
+              "source": "framework-2019",
+              "where": "page 123"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "The person",
+      "parts": [
+        {
+          "differ": "Was it a man or a woman?",
+          "versions": [
+            {
+              "says": "Nobody could tell. The bones were too decayed, and a first test for DNA failed.",
+              "from": [
+                {
+                  "source": "framework-2019",
+                  "where": "page 128, citing Mays and others 2002-2003"
+                }
+              ]
+            },
+            {
+              "says": "A woman, aged about 25. A later study of the teeth showed it.",
+              "from": [
+                {
+                  "source": "conservation-2024",
+                  "where": "page 28, citing Mays and others 2023"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "says": "Seafood made up a quarter or less of the protein this person ate, even living on a small island.",
+          "from": [
+            {
+              "source": "framework-2019",
+              "where": "page 129"
+            }
+          ]
+        },
+        {
+          "differ": "When did they die?",
+          "versions": [
+            {
+              "says": "Between 350 and 40 BC, by radiocarbon.",
+              "from": [
+                {
+                  "source": "framework-2019",
+                  "where": "page 123"
+                }
+              ]
+            },
+            {
+              "says": "Between 100 and 50 BC, by the style of the metalwork.",
+              "from": [
+                {
+                  "source": "framework-2019",
+                  "where": "page 123"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "The village",
+      "parts": [
+        {
+          "says": "There was a settlement close by. Archaeologists found a stone building, and heaps of limpet shells and other rubbish.",
+          "from": [
+            {
+              "source": "framework-2019",
+              "where": "page 121"
+            }
+          ]
+        },
+        {
+          "says": "The fields here kept their ancient shapes until the end of the 1800s. Then they were cut into strips for flowers.",
+          "from": [
+            {
+              "source": "framework-2019",
+              "where": "page 122"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "links": [
+    {
+      "to": "porth-cressa-graves",
+      "says": "Graves of the same kind.",
+      "from": [
+        {
+          "source": "framework-2019",
+          "where": "page 127"
+        }
+      ]
+    },
+    {
+      "to": "shipman-head",
+      "says": "The fort of about the same age.",
+      "from": [
+        {
+          "source": "conservation-2024",
+          "where": "page 147"
+        }
+      ]
+    },
+    {
+      "to": "story-first-islanders",
+      "says": "Where this fits in the story.",
+      "from": [
+        {
+          "source": "conservation-2024",
+          "where": "page 28"
+        }
+      ]
+    }
+  ],
+  "missing": []
+}

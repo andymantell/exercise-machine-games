@@ -11,7 +11,7 @@ import { Heights } from '../src/scilly/heights.js';
 
 const land = await Heights.load(async (f) => new Response(readFileSync(new URL(`../public/scilly/${f}`, import.meta.url)))), heightAt = (x, z) => land.at(x, z);
 const boat = ([x, z, kind, size], i) => ({ x, z, kind, size, long: KINDS[kind].long * size, draught: KINDS[kind].draught * size, back: size * (KINDS[kind].long / 2 + KINDS[kind].lead), share: (i * 0.618034) % 1 });
-const fleet = () => [...['mary', 'grimsby', 'tean', 'martins'].flatMap((id) => MADE[id].map(boat)), ...GUESTS.mary.map((b, i) => ({ ...boat(b, i), guest: true })), ...atHome(2026).map((l, i) => ({ x: l.x, z: l.z, long: l.boat.dims.length, back: l.back, share: (i * 0.37) % 1 }))];
+const fleet = () => [...['mary', 'grimsby', 'tean', 'martins'].flatMap((id) => MADE[id].map(boat)), ...GUESTS.mary.map((b, i) => ({ ...boat(b, i), guest: true })), ...atHome(2026).map((l, i) => ({ x: l.x, z: l.z, long: l.boat.dims.length, back: l.back, share: (i * 0.37) % 1, draught: l.boat.dims.draught, fishes: l.boat.id === 'gallos' }))];
 const along = (b, h) => [-0.36, 0, 0.36].map((k) => { const p = lying(b.x, b.z, b.back - k * b.long, h); return { x: p.x, z: p.z, r: b.long * 0.17 + 0.35 }; });
 const W = { speed: 7, from: 240 };
 
@@ -38,10 +38,10 @@ test('the ways at sea keep to deep water, and so do the strings of pots', () => 
 test('yachts find a way out between the moored boats and back to their buoys, touching nobody', () => {
   for (const from of [60, 150, 240, 330]) for (const id of ['mary', 'grimsby']) {
     const boats = fleet(), groups = companies(boats), wind = { speed: 8, from }; settle(groups, { wind, at: () => [0, 0], dt: Infinity }); let found = 0, tried = 0;
-    const own = boats.filter((b) => (id === 'mary' ? b.guest : GUESTS.goers.some(([x, z]) => b.x === x && b.z === z && x < 0))), h = HARBOURS.find((q) => q.id === id), around = boats.filter((b) => Math.hypot(b.x - h.x, b.z - h.z) < 700);
+    const own = boats.filter((b) => (id === 'mary' ? b.guest || b.fishes : GUESTS.goers.some(([x, z]) => b.x === x && b.z === z && x < 0))), h = HARBOURS.find((q) => q.id === id), around = boats.filter((b) => Math.hypot(b.x - h.x, b.z - h.z) < 700);
     for (const b of own) {
       tried++; const heading = swing(b, 0, wind), lie = { ...lying(b.x, b.z, b.back, heading), h: heading }, others = around.filter((o) => o !== b).flatMap((o) => along(o, swing(o, 0, wind))), g = water({ heightAt, level: 0, draught: b.draught + 0.7, others, from: lie, to: gate(id) }), beam = b.long * 0.32;
-      const out = leave({ lie, long: b.long, beam, gate: gate(id), g }), back = arrive({ from: { ...gate(id), h: Math.PI * (id === 'mary' ? 0.1 : 0.9), v: 1.5 }, lie, long: b.long, beam, g }); if (!out || !back) continue; found++;
+      const out = leave({ lie, long: b.long, beam, gate: gate(id), g }), back = arrive({ from: { ...gate(id), h: Math.PI * (id === 'mary' ? 0.1 : 0.9), v: 1.5 }, lie, long: b.long, beam, g }); if (!out || !back) { assert.ok(!b.fishes, `Gallos is shut in, wind ${from}`); continue; } found++;
       for (const [name, p] of [['out', out], ['in', back]]) { const o = {}, l = {}; let was = null; for (let t = 0; t <= p.ends; t += 1) { p.at(t, o); if (was && Math.hypot(o.x - was.x, o.z - was.z) > 2.2) assert.fail(`${name}: a jump at ${t} s`); was = { x: o.x, z: o.z };
         for (const k of [-0.4, 0, 0.4]) { l.x = o.x + Math.sin(o.heading) * b.long * k; l.z = o.z + Math.cos(o.heading) * b.long * k; for (const q of others) if (Math.hypot(q.x - l.x, q.z - l.z) < q.r + beam * 0.5 * (k ? 0.6 : 1)) assert.fail(`${id}, wind ${from}, ${name}: ${b.kind} at ${b.x},${b.z} touches the boat at ${q.x.toFixed()},${q.z.toFixed()} after ${t} s`); } } }
       const o = back.at(back.ends, {}); assert.ok(Math.hypot(o.x - lie.x, o.z - lie.z) < 0.3 && Math.abs(Math.sin((o.heading - lie.h) / 2)) < 0.05);
