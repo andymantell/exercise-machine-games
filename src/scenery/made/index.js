@@ -1,11 +1,14 @@
 // Buildings made by hand from photographs, by OpenStreetMap id: (mesh, level) => adds it. They stand in for what buildings.json gives by rule, except far off.
+import { BAY_VIEW } from './bayview.js';
 import { ABBEY_FARM } from './abbeyfarm.js';
 import { ABBEY_ROW } from './abbeyrow.js';
 import { AGNES_HIGHER_TOWN } from './agneshighertown.js';
+import { AGNES_LOWER_TOWN } from './agneslowertown.js';
 import { GARRISON_GATE } from './garrisongate.js';
 import { GATEHOUSE_COTTAGE } from './gatehousecottage.js';
 import { GARRISON_HOUSES } from './garrisonhouses.js';
 import { POLREATH } from './polreath.js';
+import { ISLAND_BAKERY } from './islandbakery.js';
 import { PARADE } from './parade.js';
 import { ALDERSYDE } from './aldersyde.js';
 import { STRAND_ROW } from './strandrow.js';
@@ -43,6 +46,9 @@ import { GREEN_CHALETS } from './greenchalets.js';
 import { CHY_CARN } from './chycarn.js';
 import { CHURCH_STREET } from './churchstreet.js';
 import { CLAREMONT } from './claremont.js';
+import { CLAREMONT_ROW } from './claremontrow.js';
+import { SAMPHIRE } from './samphire.js';
+import { MONAVEEN } from './monaveen.js';
 import { CLARENCE } from './clarence.js';
 import { PEACEHAVEN } from './peacehaven.js';
 import { PENNLYON } from './pennlyon.js';
@@ -63,6 +69,8 @@ import { THE_FORGE } from './theforge.js';
 import { TOWN_BEACH } from './townbeach.js';
 import { MIDDLE } from './middle.js';
 import { MIDDLE_TOWN } from './middletown.js';
+import { MIDDLETOWN_HOUSE } from './middletownhouse.js';
+import { MIDDLETOWN_SHEDS } from './middletownsheds.js';
 import { NEW_GRIMSBY } from './newgrimsby.js';
 import { RED_ROOFS } from './redroofs.js';
 import { SEA_GARDEN } from './seagarden.js';
@@ -105,6 +113,9 @@ export const MADE = {
   ...PAINTED_TERRACE,
   ...CHURCH_STREET,
   ...CLAREMONT,
+  ...CLAREMONT_ROW,
+  ...SAMPHIRE,
+  ...MONAVEEN,
   ...CLARENCE,
   ...CARRON_CHALET,
   ...GREEN_CHALETS,
@@ -128,6 +139,8 @@ export const MADE = {
   ...COASTGUARDS,
   ...GRANITE_ROW,
   ...MIDDLE_TOWN,
+  ...MIDDLETOWN_HOUSE,
+  ...MIDDLETOWN_SHEDS,
   ...ASHVALE,
   ...SILVER_STREET,
   ...GRENOFEN,
@@ -145,15 +158,18 @@ export const MADE = {
   ...DAYMARK,
   ...LIFEBOAT_STATION,
   ...AGNES_HIGHER_TOWN,
+  ...AGNES_LOWER_TOWN,
   ...GARRISON_GATE,
   ...GATEHOUSE_COTTAGE,
   ...GARRISON_HOUSES,
   ...POLREATH,
   ...ROCKY_HILL,
   ...SUNNYSIDE,
+  ...ISLAND_BAKERY,
   ...PARADE,
   ...RIVIERA_HOUSE,
   ...SHEARWATER,
+  ...BAY_VIEW,
   ...MINCARLO,
   ...CARN_THOMAS,
   ...STRAND_ROW,
