@@ -471,6 +471,14 @@ export function shopGoods(m, f, o, { hang, sill, tones = BEADS, seed = 1 }) {
   if (sill) { const [a, b, y, tall] = sill; for (let u = a + 0.03, i = 0; u < b - 0.06; i++) { const w = 0.05 + 0.1 * chance(seed + i * 4.3), h = tall * (0.3 + 0.7 * chance(seed + i * 2.9)), z = Math.min(b, u + w); if (chance(seed + i * 1.7) < 0.75) block(m, f, u, z, o - 0.012, o + 0.012, y, y + h, pick(seed + i * 6.1), { c: 0.006 }); u = z + 0.02 + 0.05 * chance(seed + i); } }
 }
 
+// A T-shirt spread out in a shop's window, `wide` from sleeve to sleeve, its collar at y, before the dark glass at o (P1124); print: the colour of what is printed on its chest.
+export function shownShirt(m, f, u, o, y, hex, { wide = 0.72, print = null } = {}) {
+  if (m.level < 2) return; const k = wide / 0.72, cloth = of('render', hex), P = (list, d = 0) => list.map(([a, b]) => [u + a * k, o + d, y + b * k]);
+  m.flat(f, P([[-0.21, -0.68], [0.21, -0.68], [0.2, -0.2], [-0.2, -0.2]]), [0, 1, 0], cloth); m.flat(f, P([[-0.2, -0.2], [0.2, -0.2], [0.2, -0.02], [0.08, 0], [0, -0.05], [-0.08, 0], [-0.2, -0.02]]), [0, 1, 0], { ...cloth, whole: true });
+  for (const s of [-1, 1]) { const q = [[0.2, -0.02], [0.36, -0.2], [0.27, -0.29], [0.2, -0.2]].map(([a, b]) => [a * s, b]); m.flat(f, P(q), [0, 1, 0], { ...cloth, color: cloth.color.map((v) => v * 0.88) }); }
+  if (print !== null) m.flat(f, P([[-0.1, -0.34], [0.1, -0.34], [0.1, -0.16], [-0.1, -0.16]], 0.004), [0, 1, 0], of('render', print));
+}
+
 const ROLLED = gloss(0x7b868b, 'grey', 150);
 // A steel roller shutter, down: curved slats one over another between two guides, a heavier bar at its foot. u0..u1, y0..y1: the opening; o: the wall's face, the slats a little behind it.
 export function rollerShutter(m, f, { u0, u1, y0, y1, o = 0, look = ROLLED, slat = 0.095, deep = 0.1 }) {
@@ -693,4 +701,46 @@ const CAST_HEAD = of('render', 0xe9e7e0);
 // The flat concrete head of a 1960s window, standing proud of the render, with a thin lip along its top (Godolphin House, P43). list: the openings of a wall that stands at o; high: of the whole; out: how far it stands forward, its lip 7 cm more.
 export function slabHeads(m, f, o, list, { look = CAST_HEAD, high = 0.42, out = 0.05, side = 0.12 } = {}) {
   if (m.level > 1) for (const { u0, u1, y1 } of list) { m.box(f, u0 - side, u1 + side, o - 0.01, o + out, y1, y1 + high - 0.06, look, { under: true }); m.box(f, u0 - side - 0.03, u1 + side + 0.03, o - 0.01, o + out + 0.07, y1 + high - 0.06, y1 + high, look, { under: true }); }
+}
+
+const BOW_SLATE = [0x4c5156, 0x484d52, 0x51565b, 0x44494e], BOW_LEAD = [0x3d3a35, 0x4a463e, 0x57523f, 0x34322f].map((h) => of('concrete', h));
+// A shallow bow two storeys high from a to b (the cottage in Normandy, P558): `lights` windows round its curve on each floor, `rise` forward at its middle, slates hung round the curve between them, a worn hood under the eave. floors: [[y0, y1] below, [y0, y1] above]; light: what its windows are given; sill: the thick rendered one under it all; hood: how high its hood stands.
+export function slatedBow(m, f, { a, b, floors: [low, up], rise = 0.3, lights = 4, light = {}, sill = of('render', 0xddd6c2), hood = 0.13, slates = BOW_SLATE, size = [0.15, 0.106], paint = CASEMENT_WHITE, seed = 1 }) {
+  const W = b - a, R = (W * W) / 8 / rise + rise / 2, c = (a + b) / 2, half = Math.asin(W / 2 / R), fine = m.level > 1, near = m.level > 2;
+  const at = (t, g = 0) => { const q = -half + 2 * half * t; return [c + (R + g) * Math.sin(q), (R + g) * Math.cos(q) - R + rise]; };
+  const N = near ? 16 : fine ? 8 : 4, ring = (g, y) => Array.from({ length: N + 1 }, (_, i) => { const [u, o] = at(i / N, g); return [u, Math.max(0, o), y]; });
+  const band = (g, y, k, z, look) => { const p = ring(g, y), q = ring(k, z); for (let i = 0; i < N; i++) m.flat(f, [p[i], p[i + 1], q[i + 1], q[i]], [0, 1, g > k ? 0.8 : g < k ? -0.8 : 0], look); }, lid = (g, y, s, look) => m.flat(f, ring(g, y), [0, 0, s], look);
+  for (const [y0, y1] of [low, up]) for (let i = 0; i < lights; i++) {
+    const [u, o] = at(i / lights), [v, p] = at((i + 1) / lights), P = f.at(u, o, 0), Q = f.at(v, p, 0), side = new Frame(P[0], P[2], Q[0] - P[0], Q[2] - P[2]), L = Math.hypot(v - u, p - o);
+    m.window(side, 0, flushCasement(0, L, y0, y1, { split: [], grid: [2, 4] }, { frame: 0.05, paint, ...light })); if (fine && i) m.box(side, -0.028, 0.028, -0.03, 0.04, y0, y1, paint, { under: true });
+  }
+  const s0 = low[1], s1 = up[0] - 0.05; // the slates: from afar one dark band, near to each by itself, every course lapping the one below
+  if (!fine) band(0.03, s0, 0.03, s1, of('slate', slates[1]));
+  else { const g0 = near ? 0.004 : -0.05; band(g0, s0, g0, s1, of('slate', 0x24272a)); const rows = Math.max(1, Math.round((s1 - s0) / (near ? size[1] : 0.25))), g = (s1 - s0) / rows, arc = 2 * half * R, n = Math.round(arc / (near ? size[0] : 0.5));
+    for (let j = 0; j < rows; j++) for (let i = j % 2 ? -0.5 : 0; i < n; i++) { const k = seed + j * 31.7 + i * 5.3, w = (e) => 0.24 * (chance(Math.round(e * 2) + j * 13 + seed) - 0.5), t0 = Math.max(0, (i + w(i)) / n), t1 = Math.min(1, (i + 1 + w(i + 1)) / n), y = s0 + j * g + 0.012 * (chance(k) - 0.5) * (j ? 1 : 0), e = 0.0016, look = { ...of('concrete', slates[Math.floor(chance(k + 1) * slates.length)]) }; if (t1 - t0 < 0.01) continue; look.color = look.color.map((v) => v * (0.91 + 0.18 * chance(k + 2)));
+      const A = at(t0 + e, 0.034), B = at(t1 - e, 0.034 + 0.005 * chance(k + 3)), C = at(t1 - e, 0.016), D = at(t0 + e, 0.016), q = (p, h) => [p[0], Math.max(0.004, p[1]), h]; m.flat(f, [q(A, y), q(B, y), q(C, y + g + 0.01), q(D, y + g + 0.01)], [0, 1, 0.1], look); if (near) m.flat(f, [q(at(t0 + e, 0.006), y), q(at(t1 - e, 0.006), y), q(B, y), q(A, y)], [0, 0, -1], of('slate', 0x1d2022)); } }
+  if (m.level < 0.6) return;
+  band(0.07, up[0] - 0.055, 0.07, up[0] - 0.01, paint); band(0.07, up[0] - 0.01, -0.02, up[0] + 0.006, paint); lid(0.07, up[0] - 0.055, -1, paint);
+  band(0.1, low[0] - 0.15, 0.12, low[0] - 0.12, sill); band(0.12, low[0] - 0.12, 0.12, low[0] - 0.05, sill); band(0.12, low[0] - 0.05, 0.05, low[0] - 0.01, sill); band(0.05, low[0] - 0.01, -0.02, low[0] + 0.006, sill); lid(0.1, low[0] - 0.15, -1, sill);
+  const h0 = up[1] - 0.01, h1 = up[1] + 0.055; lid(0.1, h0, -1, BOW_LEAD[3]); if (!near) { band(0.1, h0, 0.11, h1, BOW_LEAD[0]); band(0.11, h1, -0.2, up[1] + hood, BOW_LEAD[1]); return; }
+  for (let i = 0, n = 34; i < n; i++) { const t0 = i / n, t1 = (i + 1) / n, j = (k) => 0.018 * (chance(k * 3.1 + seed) - 0.5), P = (t, k, g, y) => { const [u, o] = at(t, g + j(k)); return [u, Math.max(0, o), y + j(k + 50)]; }, look = BOW_LEAD[Math.floor(chance(i * 7.3 + seed) * 4)]; m.flat(f, [P(t0, i, 0.1, h0), P(t1, i + 1, 0.1, h0), P(t1, i + 1, 0.12, h1), P(t0, i, 0.12, h1)], [0, 1, 0], look); m.flat(f, [P(t0, i, 0.12, h1), P(t1, i + 1, 0.12, h1), [at(t1)[0], 0.005, up[1] + hood], [at(t0)[0], 0.005, up[1] + hood]], [0, 0.4, 1], BOW_LEAD[Math.floor(chance(i * 3.7) * 3)]); }
+}
+
+// Windows that never were: shallow places of a window's size left in a wall for the look of the front, flat and painted like it (P698). list: the same openings are cut with `style: null, sill: false, deep` in the wall; this fills their backs at `deep` behind o.
+export const blankWindows = (m, f, o, list, deep, look) => { for (const w of list) m.flat(f, [[w.u0, o - deep, w.y0], [w.u1, o - deep, w.y0], [w.u1, o - deep, w.y1], [w.u0, o - deep, w.y1]], [0, 1, 0], look); };
+// Thick painted sills standing well out from a wall at o under each of `list`, `more` wider than the opening at each side, their upper edge a little rounded.
+export const paintedSills = (m, f, o, list, look, { high = 0.11, out = 0.08, more = 0.16 } = {}) => { if (m.level > 0.5) for (const w of list) { if (m.level > 2) block(m, f, w.u0 - more, w.u1 + more, o - 0.02, o + out, w.y0 - high, w.y0, look, { c: 0.015 }); else m.box(f, w.u0 - more, w.u1 + more, o - 0.02, o + out, w.y0 - high, w.y0, look, { under: true }); m.flat(f, [[w.u0, o - (w.deep ?? 0.1), w.y0 + 0.004], [w.u1, o - (w.deep ?? 0.1), w.y0 + 0.004], [w.u1, o, w.y0 + 0.004], [w.u0, o, w.y0 + 0.004]], [0, 0, 1], look); } };
+
+// A many-paned sash under a low arch in an old stone wall, with a fan of cut stones over it and a thin stone sill (Newman House, P1628, P1618): p is its `roundArch`, whose holes the wall has from `m.level > 1`; g looks out of the wall.
+// bars, rails: where its thin bars stand, as shares; ring: how tall the stones over it are; deep: how far it stands back; sill: null for none.
+export function fannedSash(m, g, p, { look = UPVC_WHITE, bars = [0.25, 0.5, 0.75], rails = [0.27, 0.76], frame = 0.1, ring = 0.3, tones = [0x9f8d76, 0xaa9981, 0x94836d, 0xb2a18a], deep = 0.07, sill = of('concrete', 0x8b7e6c), seed = 1 } = {}) {
+  archedSash(m, g, p, m.level > 1 ? -deep : m.level < 1 ? 0.08 : 0.02, { look, bars, rails, frame, bar: 0.024, seed }); if (m.level < 2) return;
+  if (ring) archStones(m, g, p, { deep, ring, tones: shades(tones), sides: false, sill: false, seed, mortar: of('concrete', 0x8c7c66) }); if (sill) m.box(g, p.c - p.r - 0.05, p.c + p.r + 0.05, -deep, 0.05, p.foot - 0.06, p.foot, sill, { under: true });
+}
+
+// A front door in one paint with small panes over a letter plate and panels (the White House on the Garrison, P1126): u0..u1 by y0..y1, its face at o. panes: across and down; split: where the glass begins, as a share of its height; lock: the side its handle is on.
+export function panedDoor(m, f, o, { u0, u1, y0, y1, panes = [3, 3], split = 0.5, look, lock = 'left', seed = 1 }) {
+  const W = u1 - u0, H = y1 - y0, g = y0 + H * split, e = W * 0.11; if (m.level < 2) { m.box(f, u0, u1, o - 0.04, o, y0, y1, look); m.window(f, o + 0.01, { u0: u0 + e, u1: u1 - e, y0: g, y1: y1 - e, style: { split: [], grid: panes }, paint: look }); return; }
+  for (const [a, b, c, d] of [[u0, u1, y0, g], [u0, u0 + e, g, y1], [u1 - e, u1, g, y1], [u0 + e, u1 - e, y1 - e, y1]]) m.box(f, a, b, o - 0.045, o, c, d, look); m.window(f, o - 0.03, { u0: u0 + e, u1: u1 - e, y0: g, y1: y1 - e, style: { split: [], grid: panes, curtains: false }, make: 'casement', paint: look, frame: 0.03, ajar: false, seed });
+  for (const k of [0, 1, 2]) { const w = (W - e * 1.6) / 3, a = u0 + e * 0.8 + w * k; block(m, f, a + 0.025, a + w - 0.025, o, o + 0.012, y0 + 0.14, g - 0.2, look, { c: 0.008 }); } const s = lock === 'left' ? u0 + 0.06 : u1 - 0.06, steel = gloss(0xb9bcbc, 'grey', 90); block(m, f, (u0 + u1) / 2 - 0.13, (u0 + u1) / 2 + 0.13, o, o + 0.014, g - 0.12, g - 0.05, gloss(0x4b4a46, 'grey', 120)); m.box(f, s - 0.02, s + 0.02, o, o + 0.012, g - 0.16, g + 0.06, steel); m.mesh.bar(f.at(s, o + 0.05, g), f.at(s + (lock === 'left' ? 0.12 : -0.12), o + 0.05, g), 0.01, steel, 6);
 }

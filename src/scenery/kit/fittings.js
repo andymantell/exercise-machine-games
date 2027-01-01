@@ -27,6 +27,14 @@ const LETTER = of('render', 0xe8e8e4);
 // A slate with a cottage's name on it, each line of it in white letters: [name, foot, how wide].
 export function nameplate(m, f, u0, u1, y0, y1, lines, high, o = 0) { if (m.level < 2) return; block(m, f, u0, u1, o, o + 0.045, y0, y1, SLATY, { c: 0.004 }); for (const [n, y, wide] of lines) lettering(m, f, n, { mid: (u0 + u1) / 2, o: o + 0.047, y, high, wide, look: LETTER }); }
 
+const OPAL = of('render', 0xb9b8ae), SHELL = gloss(0x1b1c1e, 'black');
+// A bulkhead lamp lying across a wall: an oval of pale glass under a black hood that comes half way down it (Townshill, P1313). u, y: its middle; wide, high: its own.
+export function ovalLamp(m, f, u, y, { o = 0, wide = 0.3, high = 0.19, deep = 0.13 } = {}) { if (m.level < 2) return; const n = m.level > 2 ? 9 : 4, k = m.level > 2 ? 5 : 2, at = (i, j, r) => { const t = (i / n) * Math.PI, e = (j / k) * (Math.PI / 2); return [u + (Math.cos(t) * Math.cos(e) * wide * r) / 2, o + Math.sin(e) * deep * r, y + Math.sin(t) * Math.cos(e) * high * r * 0.5]; }; for (const [s, r, look] of [[1, 1.06, SHELL], [-1, 0.92, OPAL]]) for (let i = 0; i < n; i++) for (let j = 0; j < k; j++) { const q = [[i, j], [i + 1, j], [i + 1, j + 1], [i, j + 1]].map(([a, b]) => { const [p, d, v] = at(a, b, r); return [p, d, y + s * (v - y)]; }), c = q.reduce((a, p) => a.map((v, h) => v + p[h] / 4), [0, 0, 0]); m.flat(f, j === k - 1 ? q.slice(0, 3) : q, [c[0] - u, c[1] - o + 0.01, (c[2] - y) * 1.6], look); } m.flat(f, [[u - wide * 0.53, o, y], [u + wide * 0.53, o, y], [u + wide * 0.4, o + deep * 0.8, y], [u - wide * 0.4, o + deep * 0.8, y]], [0, 0, -1], SHELL); }
+
+const OVAL = of('boards', 0x7a4a26), CUT = of('concrete', 0x2c1d12);
+// An oval board of varnished wood with a house's name cut in it, hung on a gate or a wall at o (Hilltop, P1253). u, y: its middle; wide, high: its own; word: [name, how wide, how high its letters].
+export function ovalBoard(m, f, u, y, word, { o = 0, wide = 0.62, high = 0.26, look = OVAL, cut = CUT } = {}) { if (m.level < 2) return; const n = m.level > 2 ? 28 : 12, at = (t, d) => [u + (Math.cos(t) * wide) / 2, d, y + (Math.sin(t) * high) / 2], T = Array.from({ length: n }, (_, i) => (i * 2 * Math.PI) / n); m.flat(f, T.map((t) => at(t, o + 0.025)), [0, 1, 0], look); for (const [i, t] of T.entries()) { const e = T[(i + 1) % n], c = (t + Math.PI / n); m.flat(f, [at(t, o), at(e, o), at(e, o + 0.025), at(t, o + 0.025)], [Math.cos(c), 0, Math.sin(c)], look); } const [name, w, h] = word; lettering(m, f, name, { mid: u, o: o + 0.027, y: y - h / 2, high: h, wide: w, look: cut }); }
+
 const BOX = of('render', 0xe2e3e1);
 const RUBBER = of('render', 0x1d1e20);
 // A white plastic meter box on a wall; stripe: a grey band across its door in place of a lock.
@@ -581,4 +589,63 @@ export function letterBoxOnPost(m, f, u, o, y, { foot, head, wide = 0.37, deep =
   B(a, b, o - deep / 2, p, foot, head - 0.05, POST_RED, 0.014); B(a - 0.02, b + 0.02, o - deep / 2 - 0.01, p + 0.05, head - 0.05, head, POST_RED, 0.016); if (m.level < 3) return;
   B(a + 0.03, b - 0.03, p, p + 0.012, foot + 0.04, head - 0.19, POST_RED); m.box(f, a + 0.05, b - 0.05, p, p + 0.022, head - 0.135, head - 0.1, POST_IRON, { under: true }); B(a + 0.03, b - 0.03, p, p + 0.03, head - 0.098, head - 0.08, POST_RED);
   B(u + 0.02, b - 0.05, p + 0.012, p + 0.02, foot + 0.1, foot + 0.32, gloss(0xe9e9e4), 0.002); writing(m, f, u + 0.03, b - 0.06, foot + 0.11, foot + 0.31, p + 0.022, POST_IRON, 0.028); m.box(f, a + 0.06, a + 0.085, p + 0.012, p + 0.024, foot + 0.2, foot + 0.24, gloss(0xb9a86a), { under: true });
+}
+
+// An old street lamp on a wall (by the Bishop & Wolf's sign, P114): an arm out from a plate, and on its end a black cup, a pale glass that widens upward and a broad flat hood. u: where its arm leaves the wall, at height y; out: how long the arm is; high: from the arm to the hood.
+export function hoodedWallLamp(m, f, u, y, { o = 0, out = 0.5, high = 0.5, hood = 0.26, look = gloss(0x24262a, 'black'), glass = gloss(0xe2dfd2, 'cream') } = {}) {
+  if (m.level < 2) return; const [x, , z] = f.at(u, o + out, 0), sides = m.level > 2 ? 14 : 7, turn = (rings, l) => m.mesh.lathe({ x, z, sides, rings: rings.map(([r, h]) => [r, y + h * (high / 0.5)]), ...l }); m.box(f, u - 0.05, u + 0.05, o, o + 0.03, y - 0.1, y + 0.1, look, { under: true });
+  m.mesh.bar(f.at(u, o, y), f.at(u, o + out, y), 0.018, look, 6); m.mesh.bar(f.at(u, o + 0.02, y + 0.08), f.at(u, o + out * 0.45, y), 0.01, look, 5);
+  turn([[0.02, -0.03], [0.05, 0], [0.045, 0.06], [0.09, 0.09], [0.095, 0.16], [0.06, 0.17]], look); turn([[0.085, 0.16], [0.12, 0.3], [0.125, 0.42]], glass); turn([[0.13, 0.405], [hood, 0.42], [hood, 0.432], [0.12, 0.47], [0.03, 0.49], [0.025, 0.53], [0.001, 0.535]], look);
+}
+
+// A plain white box under a window for flowers, on two small brackets (the Bishop & Wolf, P114): u0 to u1, its rim at y, full of earth.
+export function sillBox(m, f, u0, u1, y, { o = 0, out = 0.22, high = 0.2, look = gloss(0xe9eae6) } = {}) {
+  m.box(f, u0, u1, o, o + out, y - high, y, look, { under: true }); if (m.level < 3) return; m.box(f, u0 + 0.02, u1 - 0.02, o + 0.02, o + out - 0.02, y, y + 0.002, of('concrete', 0x3c3229)); for (const u of [u0 + 0.12, u1 - 0.16]) m.box(f, u, u + 0.04, o, o + out * 0.7, y - high - 0.05, y - high, look, { under: true });
+}
+
+const AWNING_CASE = gloss(0xeceeec), AWNING_STRIPES = [of('render', 0x2c6b4c), of('render', 0xe3e1d2)];
+// A shop's roller awning on a wall at o (the old Bryher Stores, P270, P1676): its roller in a white case along [from, to] at height y, an end plate each side; `out`: where its front bar is, one or more lengths of it
+// [[u, o, y], [u, o, y]], for it may hang askew with one arm out and the other folded; striped cloth runs from the case down to each length, with a scalloped valance along it, `drop` deep (a length may have its own: [a, b, [from u, to u] on the roller, deep]), and arms from the wall. stripes: two looks; pitch: how wide a stripe is.
+export function rollerAwning(m, f, { from, to, y, o = 0, out, drop = 0.24, stripes = AWNING_STRIPES, pitch = 0.17, look = AWNING_CASE, arms = [] }) {
+  if (m.level < 1) { for (const [a, b] of out) m.flat(f, [[a[0], o + 0.1, y], [b[0], o + 0.1, y], b, a], [0, 0.5, 1], stripes[0]); return; } const near = m.level > 2;
+  m.box(f, from, to, o, o + 0.14, y - 0.08, y + 0.08, look, { under: true, back: true }); if (near) for (const u of [from - 0.02, to - 0.02]) { m.box(f, u, u + 0.05, o, o + 0.2, y - 0.13, y + 0.13, look, { under: true, back: true }); for (const d of [-0.07, 0.07]) m.box(f, u + 0.01, u + 0.04, o + 0.2, o + 0.206, y + d - 0.012, y + d + 0.012, ENAMEL); }
+  const both = (pts, n, l) => { m.flat(f, pts, n, l); m.flat(f, pts.map((p) => p.map((v, i) => v - n[i] * 0.004)), n.map((v) => -v), l); };
+  for (const [a, b, top, deep = drop] of out) {
+    const long = Math.hypot(b[0] - a[0], b[1] - a[1]), n = near ? Math.max(2, Math.round(long / pitch)) : m.level > 1 ? Math.max(2, Math.round(long / pitch)) : 1, at = (t) => a.map((v, i) => v + (b[i] - v) * t), [p, q] = top ?? [Math.max(from, Math.min(a[0], to)), Math.min(to, Math.max(b[0], from))], roll = (t) => [p + (q - p) * t, o + 0.12, y + 0.05];
+    for (let i = 0; i < n; i++) { const s = i / n, t = (i + 1) / n, l = stripes[i % 2]; both([roll(s), roll(t), at(t), at(s)], [0, 0.45, 0.9], l); const c = near ? 4 : 1, e = (v) => { const g = at(v), k = deep * (0.78 + 0.22 * Math.abs(Math.sin(((v * n) / 2) * Math.PI))); return [g[0], g[1] + 0.03 * Math.sin(v * long * 9), g[2] - k]; }; for (let j = 0; j < c; j++) { const v = s + ((t - s) * j) / c, w = s + ((t - s) * (j + 1)) / c; both([at(v), at(w), e(w), e(v)], [0, 1, 0], l); } }
+    if (m.level > 1) { m.mesh.bar(f.at(...a), f.at(...b), 0.035, look, near ? 8 : 4); if (near) for (const g of [a, b]) m.box(f, g[0] - 0.03, g[0] + 0.03, g[1] - 0.06, g[1] + 0.06, g[2] - 0.1, g[2] + 0.06, look, { under: true, back: true }); }
+  }
+  if (near) for (const arm of arms) for (let i = 1; i < arm.length; i++) m.mesh.bar(f.at(...arm[i - 1]), f.at(...arm[i]), 0.02, look, 6);
+}
+
+// A hayrack basket on a wall: a long half round of iron hoops lined with coir, u0 to u1, its rim at y (P1163).
+export function hayrackBasket(m, f, u0, u1, y, { deep = 0.2, high = 0.2, iron = of('concrete', 0x2e2b29), coir = [0x6b4a35, 0x5d402e, 0x775440] } = {}) {
+  if (m.level < 2) return; const n = 5, P = (u, i, k = 1) => { const t = (i / n) * (Math.PI / 2); return [u, Math.cos(t) * deep * k, y - Math.sin(t) * high * k]; }, bays = Math.max(3, Math.round((u1 - u0) / 0.09));
+  for (let j = 0; j < bays; j++) { const a = u0 + ((u1 - u0) * j) / bays, b = u0 + ((u1 - u0) * (j + 1)) / bays, look = of('concrete', coir[j % coir.length]); for (let i = 0; i < n; i++) { const t = ((i + 0.5) / n) * (Math.PI / 2); m.flat(f, [P(a, i, 0.9), P(b, i, 0.9), P(b, i + 1, 0.9), P(a, i + 1, 0.9)], [0, Math.cos(t), -Math.sin(t)], look); } if (m.level > 2) for (let i = 0; i < n; i++) m.mesh.bar(f.at(...P(a, i)), f.at(...P(a, i + 1)), 0.005, iron, 4); }
+  for (const [u, s] of [[u0, -1], [u1, 1]]) m.flat(f, [[u, 0, y], ...[0, 1, 2, 3, 4, 5].map((i) => P(u, i, 0.9))], [s, 0, 0], of('concrete', coir[1]));
+  m.flat(f, [[u0, 0, y - 0.03], [u1, 0, y - 0.03], [u1, deep * 0.9, y - 0.03], [u0, deep * 0.9, y - 0.03]], [0, 0, 1], of('concrete', 0x3b2f27)); for (const [p, q] of [[[u0, deep, y], [u1, deep, y]], [[u0, 0, y], [u0, deep, y]], [[u1, 0, y], [u1, deep, y]]]) m.mesh.bar(f.at(...p), f.at(...q), 0.009, iron, 4);
+}
+
+// A trough for plants standing against a wall: open at its top, earth in it, its sides leaning out a little as they rise (P1163). Its back stands at o.
+export function plantTrough(m, f, { u0, u1, o = 0.02, deep = 0.26, y0, y1, look = of('concrete', 0x8c4f3a), lean = 0.03, rim = 0.02 }) {
+  if (m.level < 2) return; const p = o + deep, t = y1 - 0.035, k = lean, V = { a: [u0 + k, o, y0], b: [u1 - k, o, y0], c: [u1 - k, p - k, y0], d: [u0 + k, p - k, y0], A: [u0, o, y1], B: [u1, o, y1], C: [u1, p, y1], D: [u0, p, y1] };
+  m.flat(f, [V.d, V.c, V.C, V.D], [0, 1, -0.1], look); m.flat(f, [V.a, V.d, V.D, V.A], [-1, 0, 0], look); m.flat(f, [V.b, V.c, V.C, V.B], [1, 0, 0], look); m.flat(f, [[u0, o, t], [u1, o, t], [u1, p, t], [u0, p, t]], [0, 0, 1], of('concrete', 0x3a3029));
+  for (const [a, b, c, d] of [[u0 - rim, u1 + rim, p - 0.015, p + rim], [u0 - rim, u0 + 0.02, o, p], [u1 - 0.02, u1 + rim, o, p]]) m.box(f, a, b, c, d, y1 - 0.05, y1 + 0.008, look, { under: true, back: true });
+}
+
+const ARMS = { field: gloss(0xe9e6dd), red: gloss(0x96463c), rose: gloss(0xb98a80), dark: gloss(0x4a4640), pale: gloss(0xcfc4b4) };
+// The arms of Trinity House cast flat and painted, as they stand on its lights, stores and cottages (P698, P232): a white shield with a red cross and a ship under sail in each quarter, a helm with a lion on it above, a ribbon for the motto below.
+// u, y: the shield's middle; w: its width; the whole stands about 1.2 w over it and 0.75 w under.
+export function trinityArms(m, f, u, o, y, { w = 0.3, tones = ARMS } = {}) {
+  if (m.level < 1) return; const P = (pts, d, look) => m.flat(f, pts.map(([a, h]) => [u + a * w, o + d, y + h * w]), [0, 1, 0], look), R = (a, b, p, q, d, look) => P([[a, p], [b, p], [b, q], [a, q]], d, look), { field, red, rose, dark, pale } = tones;
+  P([[-0.5, -0.1], [-0.3, -0.45], [0, -0.62], [0.3, -0.45], [0.5, -0.1], [0.5, 0.5], [-0.5, 0.5]], 0.02, field); R(-0.09, 0.09, -0.57, 0.5, 0.024, red); R(-0.5, 0.5, -0.02, 0.15, 0.024, red); if (m.level < 2) { R(-0.3, 0.3, 0.56, 1.15, 0.02, red); return; }
+  for (const [a, h] of [[-0.29, 0.2], [0.29, 0.2], [-0.27, -0.3], [0.27, -0.3]]) { P([[a - 0.13, h + 0.06], [a - 0.08, h], [a + 0.08, h], [a + 0.13, h + 0.06]], 0.026, dark); for (const [e, k] of [[-0.06, 0.15], [0.01, 0.2], [0.07, 0.14]]) R(a + e - 0.025, a + e + 0.025, h + 0.07, h + 0.07 + k * 0.85, 0.026, dark); }
+  P([[-0.2, 0.54], [0.2, 0.54], [0.17, 0.78], [0, 0.86], [-0.17, 0.78]], 0.022, pale); for (const s of [-1, 1]) { const Q = (pts, look) => P(s > 0 ? pts : pts.map(([a, h]) => [-a, h]).reverse(), 0.018, look); Q([[0.17, 0.56], [0.52, 0.6], [0.6, 0.85], [0.42, 0.98], [0.2, 0.84]], rose); Q([[0.52, 0.5], [0.72, 0.3], [0.7, 0.62], [0.56, 0.7]], rose); Q([[0.5, -0.1], [0.66, -0.25], [0.68, 0.1], [0.5, 0.2]], rose); }
+  P([[-0.14, 0.88], [0.15, 0.88], [0.16, 1.02], [0.06, 1.2], [-0.05, 1.22], [-0.15, 1.08]], 0.024, red); const B = [[-0.6, -0.55], [-0.35, -0.66], [0, -0.72], [0.35, -0.66], [0.6, -0.55]]; for (let i = 1; i < 5; i++) P([[B[i - 1][0], B[i - 1][1] - 0.13], [B[i][0], B[i][1] - 0.13], B[i], B[i - 1]], 0.022, pale);
+}
+
+// A bracket of thin iron for a hanging basket, its basket taken in (Trinity Cottages, P698): a flat bar down the wall, an arm `out` long with a hook at its end and a scroll under it. u, o: on the wall; y: the arm.
+export function bareBracket(m, f, u, o, y, { out = 0.3, look = IRON_SLACKWIRE } = {}) {
+  if (m.level < 2) return; const b = (p, q, r = 0.008) => m.mesh.bar(f.at(u, o + p[0], y + p[1]), f.at(u, o + q[0], y + q[1]), r, look, 4), ring = (c, h, r, a0, a1) => { const n = m.level > 2 ? 8 : 4, P = (i) => { const a = a0 + ((a1 - a0) * i) / n; return [c + r * Math.cos(a), h + r * Math.sin(a)]; }; for (let i = 1; i <= n; i++) b(P(i - 1), P(i), 0.006); };
+  b([0.01, -0.28], [0.01, 0.04], 0.011); b([0.01, 0], [out, 0]); ring(out, 0.03, 0.03, -1.57, 2.2); ring(0.1, -0.1, 0.09, -2.4, 2.4); ring(out * 0.62, -0.06, 0.055, 0.6, 5.2); b([0.01, -0.26], [out * 0.7, -0.01], 0.006);
 }

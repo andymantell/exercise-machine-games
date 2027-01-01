@@ -76,7 +76,7 @@ const LEFT = [0x3e4d24, 0x4b592a, 0x303e1e, 0x374623, 0x556032], RUSSET = [0x424
 function yard(m) {
   const f = new Frame(...BAY), near = m.level > 2, fine = m.level > 1;
   // the thick clipped hedges, and the boulder wall they grow out of
-  const loose = (looks, high, wide, seed) => ({ looks, high, wide, seed, many: 1500, core: 0.78 });
+  const loose = (looks, high, wide, seed) => ({ looks, high, wide, seed, many: 1500 });
   looseHedge(m, f, [[-1.8, 6.7], [0.6, 6.5], [2.4, 6.4]], 5.75, loose(LEFT, 2.0, 2.3, 1)); looseHedge(m, f, [[1.7, 6.4], [3.6, 6.4], [5.6, 6.45]], 5.75, loose(RUSSET, 1.85, 2.3, 2));
   looseHedge(m, f, [[6.95, 5.2], [8.4, 4.95], [10, 4.75], [12.3, 4.6]], 5.95, { ...loose(RIGHT, 1.85, 3.0, 3), step: 1.1 });
   looseHedge(m, f, [[13.0, -2.8], [13.05, 0.5], [13.1, 3.8]], 6.15, loose(RIGHT, 2.4, 2.1, 4)); looseHedge(m, f, [[-11, 1.6], [-7.5, 2.5], [-5.4, 4.0], [-4.9, 5.7]], 6.0, loose(LEFT, 1.7, 2.3, 5));

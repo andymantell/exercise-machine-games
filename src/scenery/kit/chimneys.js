@@ -1,6 +1,6 @@
 // Chimneys: shafts, pots and cowls.
 import { stump } from '../hewn.js';
-import { block, brickStack, chance } from '../kit.js';
+import { block, chance, brickStack } from '../kit.js';
 import { gloss, hexes, of, outward as side, tint, xz } from './basics.js';
 import { lin } from '../looks.js';
 import { granite } from '../recipes.js';
@@ -226,4 +226,38 @@ export function paintedStack(m, f, { u, o, y0, lead, y1, w = 0.68, l = w, slab =
   brickStack(m, f, { u, o, y0, y1, w, l, bricks: PAINTED_BRICK, mortar: of('concrete', 0xcfcabf), pots: 0, foot: lead - y0, footing: FLASHED, seed });
   m.box(f, u - w / 2 - over, u + w / 2 + over, o - l / 2 - over, o + l / 2 + over, y1, y1 + slab, SOOTED, { under: true, back: true }); const y = y1 + slab;
   if (m.level > 1 && pot) turnedPot(m, f, u, o, [[0.17, y - 0.01], [0.14, y + 0.04], [0.11, y + 0.05], [0.11, y + pot * 0.55], [0.17, y + pot * 0.6], [0.16, y + pot], [0.1, y + pot + 0.03]], SQUAT);
+}
+
+// A rendered chimney that stands against an outside wall and draws in as it goes up: from [u0, u1, o0, o1] at y0 to `head` [u0, u1, o0, o1] at y1, its top sloping in by `inn` over `rise`. growth: a colour the weather has left on it in patches and round its head (P558).
+export function batteredStack(m, f, [a0, a1, b0, b1], y0, [c0, c1, d0, d1], y1, { look, rise = 0.16, inn = 0.14, growth } = {}) {
+  const at = (t) => [a0 + (c0 - a0) * t, a1 + (c1 - a1) * t, b0 + (d0 - b0) * t, b1 + (d1 - b1) * t], n = m.level > 2 ? 14 : 1, top = [c0 + inn, c1 - inn, d0 + inn, d1 - inn], dirt = growth ? lin(growth) : null, corner = ([p, q, r, s], i) => [[p, s], [q, s], [q, r], [p, r]][i % 4];
+  const tone = dirt ? { ...look, color: ([x, y, z]) => { const v = 0.5 + 0.5 * Math.sin(x * 3.1 + y * 1.3) * Math.sin(z * 2.9 - y * 0.9 + x), k = 0.45 * Math.max(0, v - 0.55) + 0.25 * Math.max(0, (y - y1 + 0.5) / 0.6); return look.color.map((c, i) => c + (dirt[i] - c) * Math.min(0.6, k)); } } : look;
+  for (let i = 0; i < 4; i++) { const d = [[0, 1], [1, 0], [0, -1], [-1, 0]][i]; for (let k = 0; k < n; k++) { const s = at(k / n), t = at((k + 1) / n), p = y0 + ((y1 - y0) * k) / n, q = y0 + ((y1 - y0) * (k + 1)) / n; m.flat(f, [[...corner(s, i), p], [...corner(s, i + 1), p], [...corner(t, i + 1), q], [...corner(t, i), q]], [...d, 0.1], { ...tone, whole: true }); } const e = at(1); m.flat(f, [[...corner(e, i), y1], [...corner(e, i + 1), y1], [...corner(top, i + 1), y1 + rise], [...corner(top, i), y1 + rise]], [...d, 1], tone); }
+  m.flat(f, [0, 1, 2, 3].map((i) => [...corner(top, i), y1 + rise]), [0, 0, 1], tone);
+}
+
+const TAR = of('render', 0x3b3c3f), SHORT_POT = of('concrete', 0x3a3634);
+// A plain rendered stack painted black, under a slab with a sharp edge (Trinity Cottages, P698): plinth: [u0, u1, o0, o1, top] a broader foot it stands on; pots: [u, o, high, way] short dark pots, with a ridge tile laid over the mouth where `way` ('u' or 'o') is given; joint: the height of a
+// seam round it; slab: the slab's thickness, `over` how far it stands out, `lid` what it is made of.
+export function blackStack(m, f, { u0, u1, o0, o1, foot, top, slab = 0.13, over = 0.09, plinth, pots = [], joint, look = TAR, lid = look, clay = SHORT_POT }) {
+  if (m.level < 1) { m.box(f, u0, u1, o0, o1, foot, top + slab, look, { back: true }); return; }
+  block(m, f, u0, u1, o0, o1, foot, top, look, { back: true, c: 0.012 }); block(m, f, u0 - over, u1 + over, o0 - over, o1 + over, top, top + slab, lid, { back: true, c: 0.015 }); m.box(f, u0 - over, u1 + over, o0 - over, o1 + over, top, top + slab - 0.02, lid, { under: true, back: true });
+  if (plinth) { const [a, b, p, q, y] = plinth; block(m, f, a, b, p, q, foot, y, look, { back: true, c: 0.02 }); } if (joint && m.level > 2) block(m, f, u0 - 0.008, u1 + 0.008, o0 - 0.008, o1 + 0.008, joint, joint + 0.02, look, { back: true, c: 0.004 });
+  for (const [u, o, h, way] of pots) if (way) tiledPot(m, f, u, o, top + slab, { high: h, r: 0.13, look: clay, way }); else chimneyPot(m, f, u, o, top + slab, h, clay, 0.125);
+}
+
+const STACK_CAP = of('concrete', 0xa39d90), STACK_FOOT = of('concrete', 0x9b968a), TURF = [0x7d8a45, 0x66743a, 0x93924f].map((c) => of('render', c));
+// A rendered stack with no pots under a plain slab that stands out all round, a fillet of cement where it meets the slates (the row behind Porthcressa, P1121): its middle at u, o, l along u by w across. cap: what the slab is made of; tuft: grass and weeds that have seeded in its top, so high.
+export function cappedStack(m, f, { u, o, l, w, y0, y1, look, cap = STACK_CAP, tuft = 0 }) {
+  const b = (g, p, q, k) => m.box(f, u - l / 2 - g, u + l / 2 + g, o - w / 2 - g, o + w / 2 + g, p, q, k, { under: true, back: true }); b(0, y0, y1 - 0.1, look); if (m.level < 1) return;
+  if (m.level > 2) block(m, f, u - l / 2 - 0.05, u + l / 2 + 0.05, o - w / 2 - 0.05, o + w / 2 + 0.05, y1 - 0.1, y1, cap, { c: 0.02, back: true }); else b(0.05, y1 - 0.1, y1, cap);
+  if (m.level > 1) for (const [s, e] of [[1, w / 2], [-1, w / 2]]) { const y = (d) => y0 + 0.9 - (d - w / 2) * 0.75; if (s) m.flat(f, [[u - l / 2, o + s * e, y(e) + 0.12], [u + l / 2, o + s * e, y(e) + 0.12], [u + l / 2, o + s * (e + 0.14), y(e + 0.14)], [u - l / 2, o + s * (e + 0.14), y(e + 0.14)]], [0, s, 1], STACK_FOOT); }
+  if (tuft && m.level > 1) for (let i = 0, n = m.level > 2 ? 70 : 16; i < n; i++) { const p = [u + (chance(i * 3.1 + u) - 0.5) * l * 0.8, o + (chance(i * 5.7) - 0.5) * w * 0.8], h = tuft * (0.4 + 0.6 * chance(i * 7.3)), a = chance(i * 9.1) * 6.28, d = [Math.cos(a) * h * 0.35, Math.sin(a) * h * 0.35], k = n < 20 ? 0.09 : 0.03, t = [p[0] + d[0], p[1] + d[1], y1 + h]; for (const s of [1, -1]) m.flat(f, [[p[0] - k * Math.sin(a), p[1] + k * Math.cos(a), y1 - 0.02], [p[0] + k * Math.sin(a), p[1] - k * Math.cos(a), y1 - 0.02], t], [s * Math.cos(a), s * Math.sin(a), 0.3], TURF[i % 3]); }
+}
+
+// A rendered chimney that runs up the outside of a gable and is wider at its foot on one side only (the cottage behind the Strand, P131, P124): f looks out of the gable. left, right: its two sides as lines of [u, y] from the foot up, as many points in each; deep: how far it stands out; into: how far back over the roof it goes above the last but one point; lines: heights where a thin course stands out; its flat cap is the last point's height.
+export function leaningBreast(m, f, { left, right, deep = 0.55, into = 0.3, look, lines = [], cap = of('concrete', 0x9b968c) }) {
+  const n = left.length - 1; for (let i = 0; i < n; i++) { const [[a, p], [b, q], [c, r], [d, v]] = [left[i], left[i + 1], right[i], right[i + 1]], back = i === n - 1 ? -into : 0; m.flat(f, [[a, deep, p], [c, deep, r], [d, deep, v], [b, deep, q]], [0, 1, 0], look); if (back) m.flat(f, [[a, back, p], [c, back, r], [d, back, v], [b, back, q]], [0, -1, 0], look);
+    for (const [s, [e, g], [h, k]] of [[-1, left[i], left[i + 1]], [1, right[i], right[i + 1]]]) m.flat(f, [[e, back, g], [e, deep, g], [h, deep, k], [h, back, k]], [s * (k - g), 0, s * (e - h)], look); }
+  const [a, y] = left[n], b = right[n][0]; m.box(f, a - 0.03, b + 0.03, -into - 0.03, deep + 0.03, y, y + 0.07, cap, { back: true, under: true }); if (m.level > 1) for (const h of lines) m.box(f, a - 0.025, b + 0.025, -into - 0.025, deep + 0.025, h, h + 0.05, look, { back: true, under: true });
 }

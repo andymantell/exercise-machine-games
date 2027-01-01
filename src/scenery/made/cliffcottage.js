@@ -68,7 +68,7 @@ function yard(m) {
   const close = (tint, high, wide, leaf = 1.05) => ({ high, wide, tint, under: 0x2b3419, leaf, coat: near ? 3.4 : 0.7 });
   hedgeAlong(m, f, [[-3.6, 5.95], [-1, 6.0], [3, 6.15], [7, 6.35], [11.4, 6.7]], 5.95, close(BOX, 1.72, 1.9, 0.9)); hedgeAlong(m, f, [[-5.6, 5.5], [-3.4, 5.7]], 5.7, close(MIXED, 1.55, 1.7));
   hedgeAlong(m, f, [[12.3, 6.05], [15, 6.4], [18, 6.95]], 5.85, close(MIXED, 1.65, 1.9)); hedgeAlong(m, f, [[17.9, 7.0], [20.7, 7.55]], 5.6, close(BOX, 1.55, 1.8));
-  looseHedge(m, f, [[11.5, 0.9], [12.6, 1.5], [14.3, 2.2], [16.6, 3.1]], 6.75, { high: 2.15, wide: 2.0, looks: SHINY, many: 2800, step: 0.7, core: 0.78, seed: 2 }); hedgeAlong(m, f, [[17.0, 3.1], [19.4, 4.3], [21.8, 5.5]], 6.35, close(GLOSS, 2.1, 2.2));
+  looseHedge(m, f, [[11.5, 0.9], [12.6, 1.5], [14.3, 2.2], [16.6, 3.1]], 6.75, { high: 2.15, wide: 2.0, looks: SHINY, many: 2800, step: 0.7, seed: 2 }); hedgeAlong(m, f, [[17.0, 3.1], [19.4, 4.3], [21.8, 5.5]], 6.35, close(GLOSS, 2.1, 2.2));
   looseHedge(m, f, [[17.5, 1.5], [19.5, 2.4], [21.5, 3.6]], 6.2, { high: 2.3, wide: 2.3, looks: SHINY, many: 900, seed: 3 });
   hedgeAlong(m, f, [[-3.4, 1.2], [-3.1, 3.6]], 7.0, close(GLOSS, 1.95, 1.5));
   forkedPalm(m, f, { at: [-0.9, 4.45], foot: 6.4, fork: 9.0, r: 0.085, kind: 'crown', heads: [[-0.85, 4.6, 10.5, 1.9]] }); forkedPalm(m, f, { at: [-0.2, 4.4], foot: 6.4, fork: [0.1, 4.5, 8.3], r: 0.085, kind: 'crown', heads: [[0.05, 4.55, 10.5, 2.0], [0.45, 4.6, 9.4, 1.7]] });
