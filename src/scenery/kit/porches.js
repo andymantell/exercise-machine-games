@@ -143,7 +143,7 @@ const FELT = of('concrete', 0x77797a);
 export function flatRoom(m, f, u0, u1, o0, o1, foot, top, look, holes = [], sides = [], felt = FELT) {
   const g = f.back(0, 0), L = f.across(u0, 0, -1), Q = f.across(u1, 0, 1), put = (h, wall) => { if (m.level < 1) { m.wall(h, { ...wall, holes: [], look }); for (const w of wall.holes) m.window(h, (wall.o ?? 0) + 0.02, w.style === 'door' ? { ...w, style: 'one' } : w); } else m.wall(h, { ...wall, look }); };
   put(g, { u0: -u1, u1: -u0, o: o1, y0: foot, top: [[-u1, top], [-u0, top]], holes }); put(L, { u0: -o1, u1: -o0, y0: foot, top: [[-o1, top], [-o0, top]], holes: sides }); put(Q, { u0: o0, u1: o1, y0: foot, top: [[o0, top], [o1, top]], holes: [] });
-  m.box(f, u0 - 0.06, u1 + 0.06, -o1 - 0.08, -o0, top - 0.12, top + 0.06, WHITE_FLATROOM, { under: true, back: true }); m.flat(f, [[u0, -o1, top + 0.065], [u1, -o1, top + 0.065], [u1, -o0, top + 0.065], [u0, -o0, top + 0.065]], [0, 0, 1], felt);
+  m.box(f, u0 - 0.06, u1 + 0.06, -o1 - 0.08, -o0, top - 0.12, top + 0.06, WHITE_FLATROOM, { under: true, back: true }); m.flat(f, [[u0, -o1, top + 0.085], [u1, -o1, top + 0.085], [u1, -o0, top + 0.085], [u0, -o0, top + 0.085]], [0, 0, 1], felt);
 }
 
 const OLDPLANK = gloss(0x33231c, 'brown', 170);

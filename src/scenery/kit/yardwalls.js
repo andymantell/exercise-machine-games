@@ -11,6 +11,7 @@ import { LAYER } from '../textures.js';
 import { between, gloss, of, outward as side, stretch, tint, xz, lineAt } from './basics.js';
 import { uprightBoards as boards, GREY_LOOSE, GREY_RUBBLE, OLD_RUBBLE, post, laidWall } from './walls.js';
 import { lettering } from './lettering.js';
+import { kerbRailings } from './metal.js';
 import { wornPaving } from './ground.js';
 
 const CUT = [0x918c80, 0x868175, 0x9a9588, 0x8a8578].map((c) => of('concrete', c));
@@ -816,4 +817,18 @@ const BED_EDGE = [0xa59a8b, 0x968b7d, 0xb3a898, 0x8a8175, 0xa8968a].map(lin);
 export function stoneBedEdge(m, f, line, y, { high = 0.34, wide = 0.3, long = [0.24, 0.46], tones = BED_EDGE, seed = 1 } = {}) {
   const Y = typeof y === 'function' ? y : () => y, near = m.level > 2; if (m.level < 2) { for (let i = 1; i < line.length; i++) { const [a, b] = [line[i - 1], line[i]], [x, , z] = f.at(...a, 0), [p, , q] = f.at(...b, 0), g = new Frame(x, z, p - x, q - z), h = Y(...a); m.box(g, 0, Math.hypot(p - x, q - z), -wide / 2, wide / 2, h - 0.2, h + high, { layer: LAYER.concrete, color: tones[0] }, { back: true }); } return; }
   for (let i = 1, n = 0, d = 0; i < line.length; i++) { const [a, b] = [line[i - 1], line[i]], L = Math.hypot(b[0] - a[0], b[1] - a[1]), way = Math.atan2(b[1] - a[1], b[0] - a[0]); for (; d < L; n++) { const c = (v) => chance(seed + n * 3.9 + v), l = (long[0] + (long[1] - long[0]) * c(1)) * (near ? 1 : 1.5), t = (d + l / 2) / L, u = a[0] + (b[0] - a[0]) * t, o = a[1] + (b[1] - a[1]) * t, h = (high + 0.14) * (0.86 + 0.28 * c(2)); boulder(m, f, u, o, Y(u, o) - 0.14 + h / 2, [l * 1.04, wide * (0.9 + 0.3 * c(3)), h], way + 0.16 * (c(4) - 0.5), seed + n, { tones, square: 0.78, rough: 0.05, sides: [16, 9] }); d += l; } d -= L; }
+}
+
+// Fence boards gone grey, for `panelFence` (the garden walls by the Park, Hugh Town, P1140).
+export const GREY_PANELS = [0x8d908c, 0x858884, 0x979a95, 0x7c7f7b];
+// A low garden wall along a street under a worn coping of stones (Shearwater House, P1389; P1140): granite in courses where `tones` are given, else cement. a, b: along it; o: [its back, its face]; top, foot: heights; iron: the look of railings on it up to `rail`, or nothing.
+export function copedBank(m, f, a, b, { top, foot, o: [o0, o1] = [3.1, 3.36], tones, iron, rail = top + 0.55 }) {
+  const near = m.level > 2, look = of('concrete', 0x7f786b), body = { u0: a, u1: b, o: o1, y0: foot - 0.5, top: [[a, top - 0.08], [b, top - 0.08]] }; if (tones && near) granite(m, f, body, 'coursed', { tones, high: [0.18, 0.26], seed: 3 }); else m.wall(f, { ...body, look: tones ? of('coursed', 0x8f8474) : look }); m.flat(f, [[a, o0, foot - 0.4], [b, o0, foot - 0.4], [b, o0, top - 0.05], [a, o0, top - 0.05]], [0, -1, 0], look); for (const [u, s] of [[a, -1], [b, 1]]) m.flat(f, [[u, o0, foot - 0.5], [u, o1, foot - 0.5], [u, o1, top - 0.05], [u, o0, top - 0.05]], [s, 0, 0], look);
+  const n = near ? Math.max(1, Math.round((b - a) / 1.1)) : 1; for (let i = 0; i < n; i++) { const p = a + ((b - a) * i) / n, q = a + ((b - a) * (i + 1)) / n, t = 0.94 + 0.12 * chance(i * 3.3 + a), c = of('concrete', 0x8f897c); c.color = c.color.map((v) => v * t); if (near) block(m, f, p + 0.003, q - 0.003, o0 - 0.03, o1 + 0.04, top - 0.085, top + 0.004 * chance(i), c, { c: 0.018, back: true }); else m.box(f, p, q, o0 - 0.03, o1 + 0.04, top - 0.085, top, c, { back: true, under: true }); }
+  if (iron) kerbRailings(m, f, a + 0.05, b - 0.05, o1 - 0.11, top, rail, iron);
+}
+// A light iron gate (Shearwater House and its neighbours, P1389): upright bars with points over three rails, or a bowed top if `arch`. a, b: its sides; o: where it hangs; y0, y1: its foot and top rail.
+export function ironGate(m, f, a, b, { o = 3.25, y0, y1, look, arch = false }) {
+  if (m.level < 2) return; const near = m.level > 2, bar = (p, q, r = 0.009) => m.mesh.bar(f.at(p[0], o, p[1]), f.at(q[0], o, q[1]), r, look, near ? 6 : 3), c = (a + b) / 2, top = (u) => y1 + (arch ? 0.14 * (1 - ((u - c) / ((b - a) / 2)) ** 2) : 0), n = near ? 8 : 5;
+  for (const y of [y0 + 0.05, y0 + 0.32, ...(arch ? [y1 - 0.02] : [y1])]) m.box(f, a, b, o - 0.012, o + 0.012, y - 0.013, y + 0.013, look, { under: true, back: true }); for (let i = 0; i <= n; i++) { const u = a + ((b - a) * i) / n; bar([u, y0], [u, top(u) + (arch ? 0 : 0.1)], i % n ? 0.009 : 0.016); if (arch && i) bar([a + ((b - a) * (i - 1)) / n, top(a + ((b - a) * (i - 1)) / n)], [u, top(u)], 0.012); }
 }

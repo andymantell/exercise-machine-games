@@ -14,14 +14,13 @@ import { flatRoom } from '../kit/porches.js';
 import { hippedSlope } from '../kit/roofs.js';
 import { backWing, wallFlank, wallRear } from '../kit/walls.js';
 import { boxSash, casedTriple, halfDoor, sills } from '../kit/windows.js';
-import { panelFence } from '../kit/yardwalls.js';
-import { GREYED, bank, gate } from './shearwater.js';
+import { GREY_PANELS, copedBank, ironGate, panelFence } from '../kit/yardwalls.js';
 
 const ROW = new Frame(391.84, -510.53, -0.9992, 0.0389), FOOT = 3.6, WALL = 9.08;
 const WHITE = gloss(0xeef0ee), BLACK = gloss(0x1c1d1f, 'black'), PALE = gloss(0xc9d6dc, 'white'), GREEN = gloss(0x2f4a3c, 'green'), YELLOW = gloss(0xc9a94a), CREAM = of('render', 0xd9d0b8), WASH = of('render', 0xe4e1d8), TAN = of('coursed', 0x94897a), CEMENT = of('render', 0x8c8474), OLD = of('concrete', 0x8c8372), SILL = of('slate', 0x55534e), HUNG = of('slate', 0x9a968c), SLATE = of('slate', 0x5f5c56), STEP = of('concrete', 0x97907f), EARTH = of('concrete', 0x5b5142), IRON = gloss(0x3a3d3e, 'black');
 const POTDARK = of('pantile', 0x6b4a3c), POTRED = of('pantile', 0x94553d), POTPALE = of('concrete', 0xd2cbb9);
 const granite = (tones, far) => ({ tones: hexes(tones), look: of('squared', far), mortar: of('concrete', 0x75695a), high: [0.22, 0.36], long: [0.35, 0.95], joint: 0.007, rag: 0.024, vary: 0.14, swell: 0, fill: true });
-const WARM = granite([0x8d8172, 0x978a7a, 0x837869, 0xa19484, 0x8b8074, 0x7b7063, 0x9a8e80], 0x8f8474), DUN = granite([0x857867, 0x8f8170, 0x7b6f60, 0x978977, 0x82766a, 0x74695b], 0x867a69);
+const WARM = granite([0x8d8172, 0x978a7a, 0x837869, 0xa19484, 0x8b8074, 0x7b7063, 0x9a8e80], 0x8f8474), DUN = granite([0x8a7d6c, 0x948675, 0x807465, 0x9c8e7c, 0x877b6e, 0x7a6f61], 0x8b7f6e);
 const BROWN = { slate: [0x66625c, 0x6e6a64, 0x5e5a55, 0x767168], growth: [0x7e704f, 0x776b51, 0x887852, 0x716852], gauge: 0.2 }, BLUE = { slate: [0x565d65, 0x5f666e, 0x4f565e, 0x6a7178], growth: [0x7d7a68, 0x74735f, 0x86806a, 0x6c6c60], gauge: 0.22, wide: 0.3 };
 const upper = (...at) => at.map((c) => boxSash(c - 0.46, c + 0.46, 7.45, 8.78, 3, { paint: WHITE })), low = (u0, u1, y0, y1, n = 2) => boxSash(u0, u1, y0, y1, n, { paint: WHITE }), door = (u0, u1, y0, y1, leaf, paint) => ({ u0, u1, y0, y1, style: 'door', leaf, paint, frame: WHITE, deep: 0.1, step: false, sill: false }), back = (u, y0 = 7.0, y1 = 8.1, w = 0.9) => boxSash(u - w / 2, u + w / 2, y0, y1, 2, { paint: WHITE, deep: 0.08 });
 
@@ -61,16 +60,16 @@ function gardenHouse(m) { // 992433964
   const h = HOUSES[992433964], f = h.f, near = m.level > 2, fine = m.level > 1, e = h.tail[0][2]; shell(m, h);
   casedTriple(m, f, -6.86, -4.98, { y0: 4.82, y1: 6.72, look: WHITE }); casedTriple(m, f, -2.85, -0.9, { y0: 4.82, y1: 6.72, look: WHITE });
   const hip = { look: WHITE, cheeks: HUNG, cover: SLATE, make: 'sash', rise: 0.36 }; for (const c of [-5.9, -2.15]) hippedDormer(m, f, -0.5, { ...hip, a0: c - 0.54, a1: c + 0.54, u0: c - 0.54, u1: c + 0.54, y0: 9.49, step: 9.6, eave: 10.87, glass: [c - 0.4, c + 0.4, 9.66, 10.77], roof: (o) => (o < h.ridge[0] ? 99 : fallen(h, o)), style: { split: [], grid: [3, 4] } });
-  const at = backOf(h, e), c = 4.9, o = -5.55; hippedDormer(m, f.back(0, 0), -o, { ...hip, a0: c - 0.6, a1: c + 0.6, u0: c - 0.6, u1: c + 0.6, y0: at(o) - 0.05, step: at(o) + 0.1, eave: 10.75, glass: [c - 0.42, c + 0.42, at(o) + 0.14, 10.65], roof: (p) => (p < -h.ridge[0] ? 99 : at(-p)), style: { split: [], grid: [2, 2] } }); lights(m, h, e, [-1.9, -6.5], 0.14, 0.36);
+  const at = backOf(h, e), c = 4.9, o = -6.7; hippedDormer(m, f.back(0, 0), -o, { ...hip, a0: c - 0.6, a1: c + 0.6, u0: c - 0.6, u1: c + 0.6, y0: at(o) - 0.05, step: at(o) + 0.1, eave: 10.55, glass: [c - 0.42, c + 0.42, at(o) + 0.16, 10.44], roof: (p) => (p < -h.ridge[0] ? 99 : at(-p)), style: { split: [], grid: [2, 2] } }); lights(m, h, e, [-1.9, -6.5], 0.14, 0.36);
   flatRoom(m, f, -6, -0.05, 7.3, 16, FOOT, 9.15, WASH, [plain(-1.5, 7.2, 8.3), plain(-4.4, 7.2, 8.3), plain(-1.5, 4.9, 6.1), halfDoor(3.6, 4.5, 4.35, 6.4, WHITE)]); flatRoom(m, f, -9.05, -6, 7.3, 15, FOOT, 6.8, WASH, [plain(-7.5, 4.9, 6.0)]);
   // the broad stack on the wall it shares with the next house, two dark pots on it and a tall pipe beside them
   wornStack(m, f, [-8.95, -7.8, -4.45, -2.95, 10.2, 12.25], { look: CEMENT }); for (const y of [-4.1, -3.55]) plainPot(m, f, -8.58, y, 12.25, { high: 0.42, look: POTDARK }); taperPot(m, f, -8.0, -3.2, 12.25, 0.62, 0.1, POTPALE);
   if (near) pipe(m, f, -0.2, 0, 4.4, WALL, BLACK, 0.13); else if (fine) m.pipe(f, -0.2, 0.05, 4.4, WALL, BLACK);
   // the garden behind its low wall: a path, panels of grey boards on the coping, shrubs
   const y = 4.38, g = [-1.75, -0.85], W = -8.9; if (m.level > 0.5) { m.flat(ROW, [[-9.1, 0, y], [0, 0, y], [0, 3.15, y - 0.03], [-9.1, 3.15, y - 0.03]], [0, 0, 1], EARTH); m.flat(ROW, [[-4.3, 0.1, y + 0.02], [-3.2, 0.1, y + 0.02], [-3.2, 1.2, y + 0.02], [-4.3, 1.2, y + 0.02]], [0, 0, 1], STEP); m.flat(ROW, [[-4.3, 1.2, y + 0.02], [-3.2, 1.2, y + 0.02], [g[1], 3.4, y - 0.02], [g[0], 3.4, y - 0.02]], [0, 0, 1], STEP); }
-  for (const [a, b] of [[W, g[0]], [g[1], 0]]) { bank(m, a, b, 4.8, 4.3, WARM.tones); panelFence(m, ROW, [[a + 0.05, 3.24], [b - 0.05, 3.24]], 4.77, { high: 0.62, tones: GREYED }); } gate(m, g[0] + 0.03, g[1] - 0.03, 4.36, 5.35, IRON, false);
+  for (const [a, b] of [[W, g[0]], [g[1], 0]]) { copedBank(m, ROW, a, b, { top: 4.8, foot: 4.3, tones: WARM.tones }); panelFence(m, ROW, [[a + 0.05, 3.24], [b - 0.05, 3.24]], 4.77, { high: 0.62, tones: GREY_PANELS }); } ironGate(m, ROW, g[0] + 0.03, g[1] - 0.03, { y0: 4.36, y1: 5.35, look: IRON });
   wallFlank(m, ROW, W, -1, { o0: 0.3, o1: 3.36, y0: FOOT, top: 4.8, look: WARM.look }); wallFlank(m, ROW, W + 0.28, 1, { o0: 0.3, o1: 3.1, y0: FOOT, top: 4.8, look: WARM.look }); m.flat(ROW, [[W, 0.3, 4.8], [W + 0.28, 0.3, 4.8], [W + 0.28, 3.1, 4.8], [W, 3.1, 4.8]], [0, 0, 1], OLD);
-  const bush = (u, v, r, high, looks, seed, more) => { const [x, , z] = ROW.at(u, v, 0); leafMound(m, [x, z, y - 0.05], r, high, { looks: looks.map((k) => gloss(k, 'green')), many: 1500, size: 0.065, seed, afar: [of('leaves', looks[0])], ...more }); };
+  const bush = (u, v, r, high, looks, seed, more) => { const [x, , z] = ROW.at(u, v, 0); leafMound(m, [x, z, y - 0.05], r, high, { looks: looks.map((k) => gloss(k, 'green')), many: 1500, thick: m.level > 2 ? 1 : 0.65, size: 0.065, seed, afar: [of('leaves', looks[0])], ...more }); };
   bush(-5.9, 2.0, 1.05, 2.95, [0x4c6a2c, 0x5b7834, 0x3e5a26, 0x6f8a3c], 2); bush(-4.75, 2.35, 0.8, 2.5, [0x7a6a3a, 0x6c7a38, 0x8a6f3c, 0x556c30], 5); bush(-7.7, 1.9, 0.95, 1.3, [0x35492a, 0x2c3f23, 0x425a33], 9); bush(-2.75, 2.3, 0.75, 2.2, [0x4f6c30, 0x86903e, 0x5d7a36, 0x6f6034], 7); bush(-0.4, 2.0, 0.6, 1.7, [0x47632b, 0x5c7435, 0x39522a], 12);
 }
 
