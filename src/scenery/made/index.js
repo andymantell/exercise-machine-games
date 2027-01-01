@@ -139,6 +139,7 @@ import { PEBBLE_ROW } from './pebblerow.js';
 import { LIFEBOAT_STATION } from './lifeboatstation.js';
 import { SPRINGFIELD } from './springfield.js';
 import { METHODIST_CHURCH } from './methodistchurch.js'; // nor has w72499133
+import { TELEGRAPH } from './telegraph.js'; // w233413389, the tower, has no row either: landmarks.js draws it
 import { AGNES_LIGHT } from './agneslight.js'; // w347556590 has no row either: landmarks.js draws it
 import { KEEPERS_HOUSE } from './keepershouse.js';
 import { LIGHT_GATE } from './lightgate.js';
@@ -267,6 +268,7 @@ export const MADE = {
   ...METHODIST_CHURCH,
   ...SPRINGFIELD,
   ...ALL_SAINTS,
+  ...TELEGRAPH,
   ...OLD_TOWN_CHURCH,
   ...AGNES_LIGHT,
   ...KEEPERS_HOUSE,

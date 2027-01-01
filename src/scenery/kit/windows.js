@@ -1,5 +1,5 @@
 // Windows, doors and what goes with them, more than kit.js has: what a wall leaves open (for the `holes` of a wall), sills, and windows with a shape of their own.
-import { ashlar, block, chance, glazing, PAINTS, timber, HALL } from '../kit.js';
+import { ashlar, block, chance, glazing, HALL, PAINTS, timber } from '../kit.js';
 import { Frame, lin } from '../parts.js';
 import { LAYER } from '../textures.js';
 import { edged, gloss, of, paint, hexes as shades } from './basics.js';
@@ -468,4 +468,20 @@ export function shopGoods(m, f, o, { hang, sill, tones = BEADS, seed = 1 }) {
   if (m.level < 3) return; const pick = (n) => tones[Math.floor(chance(n) * tones.length)];
   if (hang) { const [a, b, top, low] = hang, n = Math.round((b - a) / 0.075); m.mesh.bar(f.at(a, o, top), f.at(b, o, top), 0.008, tones[2], 4); for (let i = 0; i < n; i++) { const u = a + ((b - a) * (i + 0.5)) / n, end = top - (top - low) * (0.35 + 0.65 * chance(seed + i * 3)); m.mesh.bar(f.at(u, o, top), f.at(u, o, end), 0.0025, tones[2], 3); for (let y = top - 0.05, k = 0; y > end; y -= 0.05 + 0.05 * chance(seed + i + k), k++) { const r = 0.007 + 0.011 * chance(seed + i * 5 + k); m.box(f, u - r, u + r, o - r, o + r, y - r, y + r, pick(seed + i * 7 + k), { under: true }); } } }
   if (sill) { const [a, b, y, tall] = sill; for (let u = a + 0.03, i = 0; u < b - 0.06; i++) { const w = 0.05 + 0.1 * chance(seed + i * 4.3), h = tall * (0.3 + 0.7 * chance(seed + i * 2.9)), z = Math.min(b, u + w); if (chance(seed + i * 1.7) < 0.75) block(m, f, u, z, o - 0.012, o + 0.012, y, y + h, pick(seed + i * 6.1), { c: 0.006 }); u = z + 0.02 + 0.05 * chance(seed + i); } }
+}
+
+const ROLLED = gloss(0x7b868b, 'grey', 150);
+// A steel roller shutter, down: curved slats one over another between two guides, a heavier bar at its foot. u0..u1, y0..y1: the opening; o: the wall's face, the slats a little behind it.
+export function rollerShutter(m, f, { u0, u1, y0, y1, o = 0, look = ROLLED, slat = 0.095, deep = 0.1 }) {
+  const b = o - deep, t = look.color; if (m.level < 3) { const n = m.level > 1 ? Math.round((y1 - y0) / 0.3) : 1; for (let i = 0; i < n; i++) m.flat(f, [[u0, b, y0 + ((y1 - y0) * i) / n], [u1, b, y0 + ((y1 - y0) * i) / n], [u1, b, y0 + ((y1 - y0) * (i + 1)) / n], [u0, b, y0 + ((y1 - y0) * (i + 1)) / n]], [0, 1, 0], { ...look, color: t.map((v) => v * (i % 2 ? 0.95 : 1)) }); if (m.level < 2) return; }
+  else { const n = Math.round((y1 - y0 - 0.09) / slat), h = (y1 - y0 - 0.09) / n; for (let i = 0; i < n; i++) { const y = y0 + 0.09 + i * h, line = [[b - 0.008, y], [b + 0.008, y + h * 0.2], [b + 0.014, y + h * 0.5], [b + 0.008, y + h * 0.8], [b - 0.008, y + h]]; for (let k = 1; k < 5; k++) m.flat(f, [[u0, ...line[k - 1]], [u1, ...line[k - 1]], [u1, ...line[k]], [u0, ...line[k]]], [0, line[k][1] - line[k - 1][1], line[k - 1][0] - line[k][0]], look); } }
+  m.box(f, u0, u1, b - 0.01, b + 0.03, y0, y0 + 0.09, { ...look, color: t.map((v) => v * 0.9) }, { under: true }); for (const u of [u0, u1 - 0.07]) m.box(f, u, u + 0.07, b - 0.02, b + 0.045, y0, y1, { ...look, color: t.map((v) => v * 1.08) });
+}
+
+const UPOVER = gloss(0xe6e8e6), HANDLE = gloss(0x24262a, 'black');
+// A garage's up-and-over door: one sheet pressed in level ribs, its lock and handle low in the middle. u0..u1, y0..y1: the opening; o: the wall's face, `deep` in front of the door.
+export function upAndOver(m, f, { u0, u1, y0, y1, o = 0, deep = 0.1, look = UPOVER, ribs = 9 }) {
+  const b = o - deep, n = m.level > 2 ? ribs : 1, h = (y1 - y0 - 0.1) / n; m.flat(f, [[u0, b, y0], [u1, b, y0], [u1, b, y1], [u0, b, y1]], [0, 1, 0], look); if (m.level < 2) return;
+  if (m.level > 2) for (let i = 0; i < n; i++) block(m, f, u0 + 0.07, u1 - 0.07, b, b + 0.014, y0 + 0.05 + i * h + 0.014, y0 + 0.05 + (i + 1) * h - 0.014, look, { c: 0.012 });
+  for (const u of [u0, u1 - 0.05]) m.box(f, u, u + 0.05, b, b + 0.03, y0, y1, look); m.box(f, (u0 + u1) / 2 - 0.05, (u0 + u1) / 2 + 0.05, b + 0.014, b + 0.05, y0 + (y1 - y0) * 0.38, y0 + (y1 - y0) * 0.38 + 0.035, HANDLE, { under: true });
 }
