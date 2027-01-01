@@ -8,6 +8,7 @@ import { Frame, lin, LOOK } from '../parts.js';
 import { BANK } from '../wallbank.js';
 import { granite, oldBoards, POINTING as JOINTS } from '../recipes.js';
 import { LAYER } from '../textures.js';
+import { lettering } from './lettering.js';
 import { between, gloss, of, outward as side, stretch, tint, xz, lineAt } from './basics.js';
 import { uprightBoards as boards, GREY_LOOSE, GREY_RUBBLE, OLD_RUBBLE, post, laidWall } from './walls.js';
 
@@ -761,4 +762,30 @@ export function veeRail(m, f, line, y, { high = 0.85, posts = 2, post = 0.1, pai
     m.box(g, 0, L, -0.045, 0.045, top - 0.05, top, paint, { back: true, under: true }); m.box(g, 0, L, -0.03, 0.03, y + from, y + from + 0.08, paint, { back: true, under: true }); for (let j = i > 1 ? 1 : 0; j <= n; j++) m.box(g, j * d - post / 2, j * d + post / 2, -post / 2, post / 2, y - 0.05, top + 0.04, paint, { back: true });
     if (m.level < 2) continue; m.box(g, 0, L, -0.015, 0.015, bar - 0.03, bar, paint, { back: true, under: true }); for (let j = 0; j < n; j++) for (const [a, b] of [[j * d + post / 2, (j + 0.5) * d], [(j + 1) * d - post / 2, (j + 0.5) * d]]) m.mesh.bar(g.at(a, 0, bar - 0.06), g.at(b, 0, y + from + 0.08), 0.02, paint, m.level > 2 ? 6 : 4);
   }
+}
+
+// The frame of something set on a slant along f: u runs up it from [u, y], `rise` high for each metre along; heights are measured square to it, from 0.
+export const slanted = (f, u, y, rise) => { const g = new Frame(f.x, f.z, ...f.t), l = Math.hypot(1, rise), c = 1 / l, s = rise / l, at = f.at.bind(f); g.at = (a, o, h) => at(u + a * c - h * s, o, y + a * s + h * c); return g; };
+
+const SILVERGREY = [0x8f8b84, 0x837f78, 0x9a968e, 0x787369];
+// A garden gate of bare grey boards between two posts, open at its top: uprights in pairs and single from the top rail to the bottom one, a rail across its middle, and the small plate with the house's name (Grenofen's, P505). [u, o] to [u, o]; y: the ground; high: to its top rail.
+export function pairedGate(m, f, [u0, o0], [u1, o1], y, { high = 1.15, post = high + 0.1, tones = SILVERGREY, plate = null } = {}) {
+  const A = xz(f, u0, o0), B = xz(f, u1, o1), L = Math.hypot(B[0] - A[0], B[1] - A[1]), g = new Frame(A[0], A[1], B[0] - A[0], B[1] - A[1]), far = of('boards', tones[0]), wood = (i) => (m.level > 2 ? timber(g, tones[i % tones.length], 'y', i) : of('boards', tones[i % tones.length])), b = (p, q, k, l, d, i) => (m.level > 2 ? block(m, g, p, q, -d, d, k, l, wood(i), { c: 0.006, back: true }) : m.box(g, p, q, -d, d, k, l, wood(i), { under: true, back: true }));
+  for (const [u, i] of [[0, 1], [L, 2]]) m.box(g, u - 0.05, u + 0.05, -0.05, 0.05, y - 0.3, y + post, wood(i), { back: true }); const a = 0.09, z = L - 0.09;
+  if (m.level < 2) { m.box(g, a, z, -0.02, 0.02, y + 0.06, y + high, far, { back: true, under: true }); return; }
+  b(a, a + 0.075, y + 0.05, y + high, 0.026, 0); b(z - 0.075, z, y + 0.05, y + high, 0.026, 3); for (const [k, h, i] of [[0.08, 0.1, 1], [0.5, 0.09, 2], [0.9, 0.1, 3]]) b(a, z, y + high * k, y + high * k + h, 0.022, i + 4);
+  const W = z - a - 0.15, at = [0.16, 0.3, 0.44, 0.56, 0.7, 0.84]; at.forEach((t, i) => b(a + 0.075 + W * t - 0.028, a + 0.075 + W * t + 0.028, y + 0.1, y + high * 0.95, 0.012, i + 9)); if (plate) m.box(g, L / 2 - 0.13, L / 2 + 0.13, 0.02, 0.035, y + high * 0.91, y + high * 0.91 + 0.07, plate, { under: true });
+}
+
+// Rough boards on posts up a slope, beside a path (P505). posts: [u, foot, top]; rails: [[u, y], [u, y], how deep] each, by its upper edge; o: where they stand, the boards on the side away.
+export function boardRails(m, f, o, { posts, rails, tones = SILVERGREY, post = 0.05 }) {
+  const look = (i) => of('boards', tones[i % tones.length]); posts.forEach(([u, foot, top], i) => m.box(f, u - post, u + post, o - post, o + post, foot, top, look(i), { back: true }));
+  rails.forEach(([[a, p], [b, q], deep], i) => { const g = slanted(f, a, p, (q - p) / (b - a)), l = Math.hypot(b - a, q - p), k = m.level < 1 ? 1.6 : 1; if (m.level > 2) block(m, g, 0, l, o - post - 0.03, o - post, -deep, 0, timber(g, tones[(i + 1) % tones.length], 'u', i + 3), { c: 0.008, back: true }); else m.box(g, 0, l, o - post - 0.03, o - post, -deep * k, 0, look(i + 1), { under: true, back: true }); });
+}
+
+// A white board cut to a point at its right end, with black edges and a name on it, as footpaths have (P505). f: the frame it lies in, which may be a `slanted` one; u0: its left end, `long` to the tip; y: its lower edge; name: in lettering.py, `cap` high and `wide` across from `from`.
+export function arrowBoard(m, f, { u0, long, o, y, high = 0.2, tip = high * 0.55, name, from = 0.12, cap = high * 0.4, wide }) {
+  const e = u0 + long, P = [[u0, y], [e - tip, y], [e, y + high / 2], [e - tip, y + high], [u0, y + high]], face = gloss(0xeef0ee), edge = gloss(0x1d1f20, 'black'); for (const [s, d] of [[1, 0.012], [-1, -0.012]]) m.flat(f, P.map(([u, h]) => [u, o + d, h]), [0, s, 0], face);
+  if (m.level < 2) return; P.forEach(([u, h], i) => { const [v, k] = P[(i + 1) % 5]; m.flat(f, [[u, o - 0.012, h], [v, o - 0.012, k], [v, o + 0.012, k], [u, o + 0.012, h]], [k - h, 0, u - v], edge); });
+  if (name) lettering(m, f, name, { mid: u0 + from + wide / 2, o: o + 0.014, y: y + (high - cap) / 2, high: cap, wide, look: edge });
 }

@@ -22,6 +22,7 @@ from shapely.ops import unary_union
 SIGNS = {
     "harrys lookout harrys": ("Harry's", "tinos", 400, 1.0, 0.02, 0, 0.012),  # white on the oval slate by the yellow door of Harry's Lookout (P1422), as is the next
     "harrys lookout lookout": ("Lookout", "tinos", 400, 1.0, 0.02, 0, 0.012),
+    "harrys walls": ("HARRY'S WALLS", "cabin", 500, 1.0, 0.16, 0.25, 0.0),  # the black capitals on the white arrow board by the path at Porthloo (P505)
     "bishop wolf bishop": ("BISHOP", "cabin", 500, 1.0, 0.42, 0, 0.0),  # pale letters stood off the granite of the Bishop & Wolf, far apart (P114, P113), as are the next five; of an older word only T U T S is left
     "bishop wolf and": ("AND", "cabin", 500, 1.0, 0.42, 0, 0.0),
     "bishop wolf wolf": ("WOLF", "cabin", 500, 1.0, 0.42, 0, 0.0),
