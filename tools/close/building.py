@@ -223,15 +223,15 @@ def slates(m, at, n, shapes, seed, long, gauge=0.232, wide=0.31):  # slates in c
                 if len(tidy) > 2: m.slab([at(q[0], q[1]) + n * (0.004 + 0.011 * (q[1] - u0) / (GAUGE + 0.06)) for q in tidy], n * 0.006, 'slate', 0)
             a = b
 
-def gutter(m, a, b, out, drop=0.0):  # half round, black, on brackets
-    a, b, o = V(a), V(b), V(out); z = V((0, 0, 1)); rows = [[p + o * (0.055 + 0.055 * math.sin(t)) - z * (0.05 * math.cos(t) + 0.0) for t in np.linspace(-1.55, 1.55, 10)] for p in (a, b)]; m.sheet(rows, 'black', 0.004, smooth=True)
-    for p in (a, b): m.slab([p + o * (0.055 + 0.055 * math.sin(t)) - z * 0.05 * math.cos(t) for t in np.linspace(-1.55, 1.55, 10)], (b - a).normalized() * (0.006 if p is a else -0.006), 'black', 0)
+def gutter(m, a, b, out, drop=0.0, mat='black'):  # half round, on brackets
+    a, b, o = V(a), V(b), V(out); z = V((0, 0, 1)); rows = [[p + o * (0.055 + 0.055 * math.sin(t)) - z * (0.05 * math.cos(t) + 0.0) for t in np.linspace(-1.55, 1.55, 10)] for p in (a, b)]; m.sheet(rows, mat, 0.004, smooth=True)
+    for p in (a, b): m.slab([p + o * (0.055 + 0.055 * math.sin(t)) - z * 0.05 * math.cos(t) for t in np.linspace(-1.55, 1.55, 10)], (b - a).normalized() * (0.006 if p is a else -0.006), mat, 0)
     n = max(1, int((b - a).length / 0.8))
-    for k in range(n + 1): p = a.lerp(b, (k + 0.1) / (n + 0.2)); m.tube([p + o * (0.055 + 0.062 * math.sin(t)) - z * 0.057 * math.cos(t) for t in np.linspace(-1.55, 1.55, 8)], 0.006, 'black', 6)
+    for k in range(n + 1): p = a.lerp(b, (k + 0.1) / (n + 0.2)); m.tube([p + o * (0.055 + 0.062 * math.sin(t)) - z * 0.057 * math.cos(t) for t in np.linspace(-1.55, 1.55, 8)], 0.006, mat, 6)
 
-def pipe(m, path, clips=()):
-    m.tube(path, 0.034, 'black', 14)
-    for z in clips: p = V((path[-2][0], path[-2][1], z)); m.tube([p - V((0, 0, 0.03)), p + V((0, 0, 0.03))], 0.042, 'black', 14)
+def pipe(m, path, clips=(), mat='black'):
+    m.tube(path, 0.034, mat, 14)
+    for z in clips: p = V((path[-2][0], path[-2][1], z)); m.tube([p - V((0, 0, 0.03)), p + V((0, 0, 0.03))], 0.042, mat, 14)
 
 def hiptiles(m, a, b, r, mat='hip', each=0.42, half=0.125):  # round-backed tiles along a ridge or a hip, each lapped over the last; r: a Random
     a, b = V(a), V(b); long = (b - a).length; n = max(1, round(long / each)); d = (b - a) / long; side = d.cross(V((0, 0, 1))).normalized(); up = side.cross(d).normalized()
