@@ -5,11 +5,13 @@
 // the pen by the yard inside, the garden's edges under the branches.
 // u runs along the front from its left corner as seen from the lawn, o out to the lawn; heights are above mean sea level.
 import { plant } from '../garden.js';
-import { ashlar, block, brickStack, chance, cobble, gutter, hippedDormer, pipe, ridge, tub } from '../kit.js';
+import { block, brickStack, chance, cobble, gutter, hippedDormer, pipe, tub } from '../kit.js';
 import { LAYER } from '../textures.js';
 import { Frame, lin } from '../parts.js';
 import { gloss, hexes as tones, of } from '../kit/basics.js';
 import { lettering } from '../kit/lettering.js';
+import { ashlarFar as lay } from '../kit/walls.js';
+import { weatheredChair as chair } from '../kit/furniture.js';
 
 export const F = new Frame(-900.861, -5350.928, -0.734878, -0.678199);
 const W = 11.79, D = -8.51, HEAD = 23.31, TOP = 26.15, MID = -4.2, R0 = 3.85, R1 = 8.05, FLOOR = 17.95, X = -7.89, XF = -0.63, XB = -5.81, XM = -3.2, XE = 20.23, XT = 21.95;
@@ -27,8 +29,6 @@ const cross = (u, s) => [F.across(u, 0, s), (a, b = a) => (s < 0 ? [a, b] : [-b,
 const hole = (u0, u1, y0, y1, deep = 0.16) => ({ u0, u1, y0, y1, style: null, deep, sill: false });
 const sash = (u0, u1, y0, y1, more) => ({ u0, u1, y0, y1, style: { split: [], grid: [2, 2] }, make: 'sash', paint: WHITE, frame: 0.06, deep: 0.14, ajar: false, sill: false, ...more });
 
-// Stones one by one close to; from the middle distance only in the walls that say `far`, for there each is still two triangles.
-const lay = (m, f, wall, how) => (m.level > 2 ? ashlar(m, f, wall, how) : m.level > 1 && how.far ? ashlar(m, f, wall, { ...how, rag: 0, high: how.high.map((v) => v * 1.3), long: how.long.map((v) => v * 1.4) }) : m.wall(f, { ...wall, look: how.look }));
 
 // Hip tiles bedded one by one, from a foot to a tip; both sorts are in the photographs, plain red and limewashed.
 function hip(m, a, b, looks, r = 0.095) {
@@ -191,10 +191,6 @@ function ground(m) {
 // Teak, wicker and canvas. A frame at u, o turned by `a` from the house's, for each piece.
 const stand = (u, o, a) => { const c = Math.cos(a), s = Math.sin(a), [x, , z] = F.at(u, o, 0); return new Frame(x, z, F.t[0] * c + F.n[0] * s, F.t[1] * c + F.n[1] * s); };
 const TEAK = of('boards', 0xa3968a), WICKER = of('boards', 0xa38f6d), CUSHION = of('render', 0x77736b), CANVAS = of('render', 0xe9e1cd), POLE = of('boards', 0x7a4a2e);
-function chair(m, f, y) { // weathered teak with arms, sat in looking to +o
-  const B = (a, b, p, q, lo, hi) => m.box(f, a, b, p, q, y + lo, y + hi, TEAK, { under: true, back: true }); B(-0.27, 0.27, -0.25, 0.25, 0.41, 0.45); if (m.level < 3) { B(-0.27, 0.27, -0.29, -0.24, 0.45, 0.92); return; }
-  for (const s of [-1, 1]) { B(s * 0.27 - 0.025, s * 0.27 + 0.025, -0.29, -0.24, 0, 0.92); B(s * 0.27 - 0.025, s * 0.27 + 0.025, 0.21, 0.26, 0, 0.62); B(s * 0.27 - 0.03, s * 0.27 + 0.03, -0.27, 0.3, 0.62, 0.65); } B(-0.25, 0.25, -0.285, -0.25, 0.84, 0.93); B(-0.25, 0.25, -0.28, -0.255, 0.48, 0.53); for (let i = 0; i < 6; i++) B(-0.215 + i * 0.08, -0.18 + i * 0.08, -0.276, -0.26, 0.53, 0.84);
-}
 function parasol(m, u, o, y, { top = 2.68, r = 1.65, look = CANVAS, turn = 0 }) {
   const n = 8, C = F.at(u, o, 0), p = (i, k, h) => { const a = (i / n) * 6.2832 + turn; return [C[0] + Math.cos(a) * r * k, y + h, C[2] + Math.sin(a) * r * k]; }, sag = (k) => top - 0.37 * r * k - 0.03 * Math.sin(k * 3.14), near = m.level > 2; m.mesh.bar([C[0], y, C[2]], [C[0], y + top, C[2]], 0.026, POLE, near ? 8 : 4);
   const rows = near ? [0.12, 0.4, 0.7, 1] : [0.12, 1]; for (let i = 0; i < n; i++) for (let j = 1; j < rows.length; j++) { const [a, b] = [rows[j - 1], rows[j]], q = [p(i, a, sag(a)), p(i + 1, a, sag(a)), p(i + 1, b, sag(b)), p(i, b, sag(b))]; m.mesh.poly(q, look); m.mesh.poly(q.slice().reverse(), { ...look, color: look.color.map((v) => v * 0.8) }); }

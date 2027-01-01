@@ -3,11 +3,12 @@
 // front; no close photograph shows that, so it stands here as it did in 2011. The sides to the west yard are judged. Heights are above mean sea level.
 import { LOOK, lin } from '../parts.js';
 import { LAYER } from '../textures.js';
-import { between as side } from '../kit/basics.js';
+import { between as side, paint } from '../kit/basics.js';
 import { downpipe as drain } from '../kit/fittings.js';
 import { lettering } from '../kit/lettering.js';
+import { picnicTable as picnic, quayBench as bench } from '../kit/furniture.js';
+import { quayRail as rail } from '../kit/metal.js';
 
-const paint = (hex) => ({ layer: LAYER.render, color: lin(hex) });
 const CREAM = { layer: LAYER.render, color: lin(0xe8dac6) }, WHITE = paint(0xe9e6de), HUNG = { layer: LAYER.slate, color: lin(0xb0a797) }, OLD = { layer: LAYER.slate, color: lin(0x77726b) }, NEW = { layer: LAYER.slate, color: lin(0x6d7074) }, PALE = { layer: LAYER.slate, color: lin(0x84918f) };
 const NAVY = paint(0x44557f), BLUE = paint(0x42609a), DARK = paint(0x201f20), IRON = paint(0x1b1c1f), GREY = paint(0x6e7175), STONE = { layer: LAYER.squared, color: lin(0xa89880) }, FELT = { layer: LAYER.concrete, color: lin(0x8f8d86) }, BOX = { layer: LAYER.sheet, color: lin(0x3f638f) }, YELLOW = paint(0xd9b23c), RED = paint(0xc8301f), TIMBER = { layer: LAYER.boards, color: lin(0x5b5147) }, SEAT = { layer: LAYER.boards, color: lin(0x5a4540) }, TREAD = { layer: LAYER.concrete, color: lin(0x968a78) };
 const SASH = { split: [], vent: [0.5], grid: [3, 4] }, SLIM = { split: [], vent: [0.5], grid: [2, 4] }, SMALL = { split: [], vent: [0.5], grid: [3, 4] };
@@ -75,13 +76,9 @@ function front(m, f) {
   for (const u of [1.6, 9.9, 17.2, 23.5, 30.15, 37.2]) on(u - 0.17, u + 0.17, 6.12, 6.42, GREY, 0.22); // lamps in boxes
   for (const u of [0.35, 22.75]) m.mesh.bar(f.at(u, 0.05, 9.25), f.at(u, 0.4, 9.2), 0.11, WHITE, 8); // cameras in white domes
   on(11.0, 11.75, 5.98, 6.06, DARK, 0.2); drain(m, f, 0.12, 0.05, 3.7, 9.4, GREY); m.mesh.bar(f.at(26.6, 0.1, 9.5), f.at(26.6, 0.1, 8.55), 0.035, IRON, 6);
-  for (const u of [22.9, 18.6].map((s) => 51.2 - s)) bench(m, f, u, 0.8);
+  for (const u of [22.9, 18.6].map((s) => 51.2 - s)) bench(m, f, u, 0.8, 3.7);
 }
 
-function bench(m, f, u, o) { // iron ends, boards for a seat and a back
-  for (const s of [-0.75, 0.75]) { m.box(f, u + s - 0.04, u + s + 0.04, o - 0.05, o + 0.5, 3.7, 4.44, IRON, { back: true }); m.box(f, u + s - 0.04, u + s + 0.04, o - 0.12, o - 0.04, 4.4, 4.94, IRON, { back: true }); }
-  m.box(f, u - 0.95, u + 0.95, o - 0.05, o + 0.45, 4.44, 4.49, SEAT, { under: true, back: true }); m.box(f, u - 0.95, u + 0.95, o - 0.06, o - 0.01, 4.66, 4.96, SEAT, { under: true, back: true });
-}
 
 function ends(m, f) {
   const s = f.across(0, 0, -1), n = f.across(46, 0, 1); // the south end's u is this frame's o; the north end's runs in from the corner
@@ -106,18 +103,6 @@ function ends(m, f) {
   rail(m, f, [[46.1, -0.15], [50.75, -0.15], [50.75, -7.9]], 7, 0.94); picnic(m, f, 49.2, -2.5, 7);
 }
 
-function rail(m, f, line, y, high = 1.05) { // iron posts and two bars, as along the whole quay
-  for (let i = 1; i < line.length; i++) {
-    const [a, p] = line[i - 1], [b, q] = line[i], L = Math.hypot(b - a, q - p), n = m.level > 1 ? Math.max(1, Math.round(L / 1.75)) : 1, P = (k, h) => f.at(a + (b - a) * k, p + (q - p) * k, y + h);
-    if (m.level > 1) for (let k = 0; k <= n; k++) m.mesh.bar(P(k / n, -0.1), P(k / n, high), 0.035, IRON, 5);
-    for (const h of [high * 0.5, high]) m.mesh.bar(P(0, h), P(1, h), 0.03, IRON, m.level > 1 ? 5 : 3);
-  }
-}
-function picnic(m, f, u, o, y) {
-  if (m.level < 2) return;
-  m.box(f, u - 0.85, u + 0.85, o - 0.36, o + 0.36, y + 0.7, y + 0.75, SEAT, { under: true, back: true }); for (const s of [-0.72, 0.72]) m.box(f, u - 0.85, u + 0.85, o + s - 0.13, o + s + 0.13, y + 0.42, y + 0.46, SEAT, { under: true, back: true });
-  for (const s of [-0.6, 0.6]) for (const w of [-1, 1]) m.mesh.bar(f.at(u + s, o + w * 0.75, y), f.at(u + s, o + w * 0.15, y + 0.7), 0.035, SEAT, 4);
-}
 
 function quay(m, f) {
   const U = (s) => 51.2 - s, O = (t) => 2 - t, edge = O(-6), fine = m.level > 1;

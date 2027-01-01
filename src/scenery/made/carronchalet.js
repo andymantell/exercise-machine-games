@@ -4,11 +4,11 @@
 // The same make of chalet stands elsewhere on St Martin's: `chalet(m, more)` builds it with what differs said in `more` (greenchalets.js); CARRON has all that can be said.
 // u runs along the west end from left to right as seen from outside, o out from it; heights are above mean sea level.
 import { plant } from '../garden.js';
-import { PAINTS, ashlar, block, chance, pipe, shiplap } from '../kit.js';
-import { LAYER } from '../textures.js';
+import { PAINTS, ashlar, block, pipe, shiplap } from '../kit.js';
 import { Frame, lin } from '../parts.js';
 import gardens from './gardens.gen.js';
 import { of } from '../kit/basics.js';
+import { drawnCurtains as drapes } from '../kit/windows.js';
 
 const gloss = (hex, as = 'brown') => ({ ...PAINTS[as], color: lin(hex) });
 const BROWN = gloss(0x2f2220), EDGE = gloss(0x232426, 'black'), BLOCKS = [0x918d84, 0x87837a, 0x9a968c].map(lin), CONCRETE = of('concrete', 0x8b877c), OLD = of('concrete', 0x6a675e), WHITE = gloss(0xf0efe9, 'white'), STEEL = gloss(0xa9adb0, 'grey');
@@ -33,8 +33,6 @@ function end(m, f, o, mid, holes, strips, nails, { FALL, HEAD, under, BARGE }) {
 // A window's boards: a strip each side and over it, a deep sill.
 const cased = (m, f, o, { u0, u1, y0, y1 }) => { if (m.level < 2) return; const b = (...p) => m.box(f, ...p, m.red, { under: true }); b(u0 - 0.055, u0, o, o + 0.045, y0 - 0.02, y1); b(u1, u1 + 0.055, o, o + 0.045, y0 - 0.02, y1); b(u0 - 0.07, u1 + 0.07, o, o + 0.055, y1, y1 + 0.045); m.box(f, u0 - 0.01, u1 + 0.03, o, o + 0.085, y0 - 0.045, y0, BROWN, { under: true }); };
 const pane = (u0, u1, y0, y1, split, vent, paint = BROWN) => ({ u0, u1, y0, y1, style: { split, vent, net: true }, make: 'casement', paint, frame: 0.085, deep: 0.03, ajar: false, sill: false });
-// Curtains drawn back from the big window's middle, in folds behind the glass.
-const drapes = (m, f, o, spans, y0, y1) => { if (m.level > 2) for (const [a, b] of spans) { const n = Math.round((b - a) / 0.035); for (let i = 0; i < n; i++) { const p = a + ((b - a) * i) / n, q = a + ((b - a) * (i + 1)) / n, c = 150 + 60 * chance(i * 1.9 + a); m.flat(f, [[p, o + (i % 2) * 0.006, y0], [q, o + ((i + 1) % 2) * 0.006, y0], [q, o + ((i + 1) % 2) * 0.006, y1], [p, o + (i % 2) * 0.006, y1]], [0, 1, 0], { layer: LAYER.render, color: [c, c, c * 0.95] }); } } };
 
 const CARRON = {
   at: [2840.1, -5374.2, 2, 7.7], paint: 0x6b3427, fall: 0.218, barge: { ...gloss(0x76382b), door: 165 }, felt: of('concrete', 0x36383b), seams: lin(0x2b2d30), gutter: BROWN, frames: BROWN, blocks: BLOCKS,

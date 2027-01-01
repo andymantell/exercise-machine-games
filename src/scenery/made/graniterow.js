@@ -14,6 +14,7 @@ import { gabledWing as wing, tonedBoards as boarded } from '../kit/walls.js';
 import { gloss, of } from '../kit/basics.js';
 import { mat } from '../kit/planting.js';
 import { thinRails as rails, timberSteps as flight } from '../kit/metal.js';
+import { plankTop as planks, slatSide as slats } from '../kit/furniture.js';
 
 export const ROW = new Frame(-1082.849, -4916.105, -0.40397, 0.91477);
 const STONE = of('rubble', 0xbfb4a2), MORTAR = of('concrete', 0xc2b8a7), TONES = [0xcdbfae, 0xb5a798, 0xdacdbc, 0xa39384, 0xcfb9a2, 0xbfb3a6, 0xe0d5c4, 0xb29c88, 0xa79f95, 0x94877a, 0xd2bdaa].map(lin);
@@ -95,8 +96,6 @@ function wall(m, [a, p], [b, q], top0, top1, foot, wide, seed) {
   m.flat(F, [[0, -w, top0], [L, -w, top1], [L, w, top1], [0, w, top0]], [0, 0, 1], far);
   if (m.level > 1) for (let u = 0.12, i = 0; u < L - 0.05; i++) { const l = 0.2 + 0.22 * chance(seed + i * 3.1); cobble(m, F, u + l / 2 - 0.08, (chance(i + seed) - 0.5) * 0.08, top0 + ((top1 - top0) * u) / L + 0.04, [l * 1.05, wide * (0.75 + 0.3 * chance(i * 5 + seed)), 0.17 + 0.13 * chance(i * 7 + seed)], 0.2 * (chance(i) - 0.5), seed + i, { layer: LAYER.concrete, color: ROUGH[i % 6] }); u += l * (m.level > 2 ? 0.95 : 1.5); }
 }
-const planks = (m, f, u0, u1, o0, o1, h, look, n) => { if (m.level < 3) { m.box(f, u0, u1, o0, o1, h - 0.05, h, look, { under: true }); return; } for (let i = 0; i < n; i++) { const a = u0 + ((u1 - u0) * i) / n; m.box(f, a + 0.004, a + (u1 - u0) / n - 0.004, o0, o1, h - 0.035 + 0.004 * chance(i), h, look, { under: true }); } };
-const slats = (m, f, u0, u1, o, y0, y1, look, n) => { if (m.level < 2) { m.box(f, u0, u1, o - 0.02, o + 0.02, y0, y1, look, { back: true, under: true }); return; } for (let i = 0; i < n; i++) { const a = y0 + ((y1 - y0) * i) / n; m.box(f, u0, u1, o - 0.012, o + 0.012, a, a + ((y1 - y0) / n) * 0.72, look, { back: true, under: true }); } };
 const post = (m, u, o, y0, y1, look = TIMBER, r = 0.045) => m.box(ROW, u - r, u + r, o - r, o + r, y0, y1, look, { back: true });
 const TEAK = [0xa89d8c, 0x9a8f7f, 0xb0a593].map((h) => of('boards', h));
 function table(m, s, o, h) { // slatted, gone silver, its length along the house

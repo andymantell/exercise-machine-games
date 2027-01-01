@@ -3,44 +3,29 @@
 // Each building has its own frame: u along its south gable from the west, o out of it, so each ridge runs along o. H: the big house. S: the shed. G: the long house. K: the glass room's west gable, u from the north. A: the arched wall between H and S.
 // P1635 is the oldest, from before the glass room, which the other two show and which stands here.
 // Judged: every wall that faces north or east, the big house's flat-roofed back room, the windows of its west side, the window under the long house's lintel (a hedge hides it), all rooms. Left out: a bump on the map's outline east of the long house, for which the survey has no roof.
-import { block, chance, glazing, gutter, pipe, ridge } from '../kit.js';
+import { chance, glazing, ridge } from '../kit.js';
 import { blunt, hewn, oldwall, stump } from '../hewn.js';
 import { Frame, lin } from '../parts.js';
 import { lichen, slated } from '../recipes.js';
 import { LAYER } from '../textures.js';
 import { ARCH, DWARF, GABLE, LONG, SHED, SHED_MORE } from './agneslowertown.gen.js';
-import { built as make, gloss, hexes as hues, of } from '../kit/basics.js';
+import { edged, built as make, gloss, hexes as hues, of } from '../kit/basics.js';
 import { grow } from '../kit/planting.js';
+import { eaveGutter as spout, pipeRun as rod } from '../kit/fittings.js';
+import { twoSlopesAcross as slates, vergeStrip as verge } from '../kit/roofs.js';
 
 const H = new Frame(-2073.193, 1940.64, 0.5408, -0.8412), G = new Frame(-2096.184, 1927.694, 0.9296, -0.3685), S = new Frame(-2063.044, 1936.278, 0.5418, -0.8405), K = new Frame(-2101.551, 1924.753, 0.3777, 0.9259);
 const shift = (f, u, o) => { const [x, , z] = f.at(u, o, 0); return new Frame(x, z, ...f.t); }, A = (() => { const [a, , b] = H.at(7.75, 0.15, 0), [c, , d] = H.at(9.16, 1.2, 0); return new Frame(a, b, c - a, d - b); })();
 const WHITE = gloss(0xeceeec), BROWN = gloss(0x33201b, 'brown'), BLACK = of('concrete', 0x2b2b2c), LEAD = of('concrete', 0x8d979f), CEMENT = of('concrete', 0x9c988b), SILL = of('concrete', 0x8f8d85), GREY = gloss(0xa9adae, 'grey'), DARK = of('concrete', 0x34332f);
 const BIG = { tones: hues([0x716a60, 0x7c756a, 0x68635b, 0x857c6f, 0x6f6257, 0x8b8377]), mortar: of('concrete', 0x857f72), pale: 0.2, moss: 0.08 }, WARM = { tones: hues([0x8c8270, 0x968b78, 0x80776a, 0xa09580, 0x877a66]), mortar: of('concrete', 0x978c78), pale: 0.25, moss: 0.05 };
-const box = (m, f, ...q) => (m.level > 2 ? block(m, f, ...q, { c: 0.008, back: true }) : m.box(f, ...q, { under: true, back: true })), cm = (v) => v / 100, up = (v) => 20 + v / 100;
+const box = edged(0.008), cm = (v) => v / 100, up = (v) => 20 + v / 100;
 
 // Stones read one by one, on a wall whose face is at o nothing of f.
 function read(m, f, rows, { outlines = [], top = null, pale = 0.2, orange = 0, moss = 0.06, seed = 1, tint = null }) {
   if (m.level < 2) return; const put = (line, c, i, grown) => hewn(m, f, line, { color: lin(c) }, { seed: seed + i * 1.37, pale: pale * 2 * chance(i * 4.3 + seed), orange, moss, grow: grown, cap: top && ((u) => top(u) - 0.01), tint });
   rows.forEach(([a, b, c, d, k], i) => put(blunt(cm(a), cm(b), up(c), up(d), seed + i * 2.1), k, i, 0.006)); outlines.forEach(([k, ...p], i) => { const line = []; for (let j = 0; j < p.length; j += 2) line.push([cm(p[j]), up(p[j + 1])]); put(line, k, i + 900, 0.015); });
 }
-// Two slopes of slates on a house whose ridge runs along o of its own frame, from o0 (the back) to o1. west, east: [u, y] where each slope ends. dark: what its edges are made of.
-function slates(m, f, { o0, o1, mid, top, west, east, slate, growth, grown, gauge, wide = 0.27, tiles, seed = 1, edge = DARK, more = {} }) {
-  const r = f.across(0, 0, -1); // its u is this frame's o, its o this frame's -u
-  for (const [i, [u, y]] of [west, east].entries()) { const s = i ? -1 : 1, foot = [-u, y];
-    slated(m, r, { left: () => o0, right: () => o1, top: [-mid, top], foot, wide, gauge, slate, growth, grown: grown[i] ?? grown, seed: seed + i * 9, ...more });
-    if (m.level > 0.5) m.flat(r, [[o0, -mid, top - 0.05], [o1, -mid, top - 0.05], [o1, foot[0], y - 0.05], [o0, foot[0], y - 0.05]], [0, -s, -1], DARK);
-    m.flat(r, [[o0, foot[0], y - 0.05], [o1, foot[0], y - 0.05], [o1, foot[0], y + 0.03], [o0, foot[0], y + 0.03]], [0, s, 0], DARK);
-    for (const [o, w] of [[o0, -1], [o1, 1]]) m.flat(r, [[o, -mid, top - 0.05], [o, foot[0], y - 0.05], [o, foot[0], y + 0.03], [o, -mid, top + 0.03]], [w, 0, 0], edge); }
-  if (tiles) ridge(m, r, o0, o1, -mid, top + 0.075, (top - west[1]) / (mid - west[0]), tiles.look ?? tiles, { r: 0.11, long: tiles.long ?? 0.4 });
-}
-// A board, a strip of lead or a bed of mortar up a gable's two edges: from `under` below the slates to `over` above them, o0 to o1. ends: [[u, y], [mid, top], [u, y]].
-function verge(m, f, ends, o0, o1, under, over, look) {
-  for (let i = 1; i < 3; i++) { const [a, p] = ends[i - 1], [b, q] = ends[i], s = i > 1 ? 1 : -1;
-    for (const [o, w] of [[o1, 1], [o0, -1]]) m.flat(f, [[a, o, p - under], [b, o, q - under], [b, o, q + over], [a, o, p + over]], [0, w, 0], look); for (const [h, w] of [[over, 1], [-under, -1]]) m.flat(f, [[a, o0, p + h], [b, o0, q + h], [b, o1, q + h], [a, o1, p + h]], [0.5 * s * w, 0, w], look); }
-}
 const flank = (m, f, u, way, o0, o1, y0, y1, how, holes = []) => { const g = f.across(u, 0, way), s = -way, [a, b] = [s * o0, s * o1].sort((p, q) => p - q); oldwall(m, g, { u0: a, u1: b, y0, top: [[a, y1], [b, y1]], holes: holes.map((h) => ({ ...h, u0: Math.min(s * h.o0, s * h.o1), u1: Math.max(s * h.o0, s * h.o1) })) }, how); return [g, s]; };
-const spout = (m, f, u0, u1, o, y, look) => { if (m.level > 2) gutter(m, f, u0, u1, o, y, look); else if (m.level > 0.5) m.box(f, u0, u1, o, o + 0.11, y - 0.06, y + 0.01, look, { under: true }); };
-const rod = (m, f, points, look = WHITE, r = 0.034) => { if (m.level > 0.5) for (let i = 1; i < points.length; i++) m.mesh.bar(f.at(...points[i - 1]), f.at(...points[i]), r, look, m.level > 2 ? 10 : 4); };
 
 // ---- The big stone house
 const HM = 4.302, HT = 27.476, HF = 0.608, HO = 0.123, HB = -8.987, hRoof = (u) => HT - Math.abs(u - HM) * HF, FOOT = 21.9, HW = [0.137, 8.467];

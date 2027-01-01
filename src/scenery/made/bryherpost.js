@@ -7,7 +7,7 @@ import { Frame } from '../parts.js';
 import { lichen } from '../recipes.js';
 import { built, flipped, gloss, of, outward, xz } from '../kit/basics.js';
 import { noticeBoard, ovalSign } from '../kit/fittings.js';
-import { aBoard, flowerpot, foldingChair, foldingTable } from '../kit/furniture.js';
+import { aBoard, flowerpot, bistroChair, foldingTable } from '../kit/furniture.js';
 import { settPath } from '../kit/ground.js';
 import { lettering } from '../kit/lettering.js';
 import { grow, set } from '../kit/planting.js';
@@ -90,7 +90,7 @@ function gallery(m) {
 // The garden before the post office: the path of setts, the lawn with its table and chairs, the boulders along the lane
 function garden(m) {
   settPath(m, P, [[9.95, 11.35, -1.9, 20.4], [10.2, 11.17, -0.4, 20.4], [10.1, 11.24, 3.2, 20.31], [10.35, 11.15, 8.6, 20.17]], { seed: 4 });
-  foldingTable(m, P, 8.2, 2.85, 20.33); for (const [u, o, t] of [[7.25, 3.5, 1.9], [7.15, 2.3, 1.35], [8.85, 3.45, -1.75], [9.0, 2.0, -1.3]]) foldingChair(m, P, u, o, 20.32, t);
+  foldingTable(m, P, 8.2, 2.85, 20.33); for (const [u, o, t] of [[7.25, 3.5, 1.9], [7.15, 2.3, 1.35], [8.85, 3.45, -1.75], [9.0, 2.0, -1.3]]) bistroChair(m, P, u, o, 20.32, t);
   if (m.level > 0.5) { boulderLine(m, P, [[9.5, 8.75], [8, 8.85], [5.5, 8.95], [2, 9.05], [-2, 9.1]], 19.6, 20.62, { size: 0.5, wide: 0.55, seed: 5 }); boulderLine(m, P, [[16.2, 8.9], [13.6, 8.8], [11.7, 8.65]], 19.6, 20.55, { size: 0.5, wide: 0.55, seed: 9 }); boulderLine(m, A, [[-1.8, 5.5, 20.45], [0, 5.9, 20.4], [1.6, 6.3, 20.3], [3.0, 6.5, 20.05]], 19.1, 20.3, { size: 0.62, wide: 0.7, seed: 7 }); boulders(m, [[10.0, 8.62, 0.34, 20.66], [9.68, 8.78, 0.2, 20.68], [9.42, 8.75, 0.24, 20.74]].map(([u, o, r, y]) => [...xz(P, u, o), r, y]), { under: 0.9 }); boulders(m, [[3.3, 5.6, 0.42, 20.25], [4.3, 5.7, 0.34, 20.1], [5.0, 5.3, 0.3, 20.08], [5.5, 5.5, 0.24, 20.0], [4.1, 6.4, 0.34, 19.85], [4.9, 6.5, 0.26, 19.8], [3.5, 7.0, 0.3, 19.8]].map(([u, o, r, y]) => [...xz(A, u, o), r, y]), { under: 0.9 }); }
   grow(m, 'bryherpost');
 }

@@ -4,11 +4,10 @@
 import { boulderWall } from '../drywall.js';
 import { plant } from '../garden.js';
 import { block, chance } from '../kit.js';
-import { lin } from '../parts.js';
-import { LAYER } from '../textures.js';
 import { gloss, of } from '../kit/basics.js';
+import { tumbledBank as tumbled } from '../kit/yardwalls.js';
 
-const GREY = [0x8d877b, 0xa09786, 0x79746a, 0x9c8b7a, 0x858074, 0xaaa294, 0x6f6b60].map((h) => of('concrete', h)), TAN = [0xb0a48e, 0xa69a84, 0xbab09c, 0x958b78, 0xa8957c, 0x8c8474].map(lin), WOOD = of('boards', 0x9a948a), SOIL = of('concrete', 0x5a4c3a), RUST = gloss(0x6a3a28, 'brown', 200);
+const GREY = [0x8d877b, 0xa09786, 0x79746a, 0x9c8b7a, 0x858074, 0xaaa294, 0x6f6b60].map((h) => of('concrete', h)), WOOD = of('boards', 0x9a948a), SOIL = of('concrete', 0x5a4c3a), RUST = gloss(0x6a3a28, 'brown', 200);
 const at = (f, kind, u, o, y, size, turn = 0, up = 0) => { const [x, , z] = f.at(u, o, 0); return [kind, x, z, y, size, turn, up]; };
 const lathe = (m, f, u, o, rings, look, sides = m.level > 2 ? 20 : 9) => { const [x, , z] = f.at(u, o, 0); m.mesh.lathe({ x, z, sides, rings, ...look }); };
 const grow = (m, big, small) => plant(m.mesh, m.level > 1 ? [...big, ...small] : big, m.level > 2 ? m.level : m.level > 1 ? 2 : m.level > 0.5 ? 1 : 0.5, true);
@@ -27,25 +26,7 @@ export function laneSide(m, f) { // the west house's: the wall along the lane an
   grow(m, big, small);
 }
 
-// A piece of broken granite: flat faces that meet at sharp edges, as it splits, each turned its own way to the light. [x, z] and y its middle, r its size.
-function shard(m, x, y, z, r, n, tone) {
-  const near = m.level > 2, A = near ? 12 : 7, B = near ? 7 : 4, R = (i) => chance(n * 5.17 + i * 2.31), flat = 0.62 + 0.3 * R(1), turn = R(2) * 6.28, cuts = Array.from({ length: 9 }, (_, i) => { const e = i < 6 ? (R(i + 10) - 0.35) * 0.9 : i < 8 ? 1.1 : 1.5, a = i * 1.047 + turn + (R(i + 20) - 0.5) * 0.8; return [Math.cos(a) * Math.cos(e), Math.sin(e), Math.sin(a) * Math.cos(e), 0.68 + 0.32 * R(i + 30), 0.84 + 0.32 * R(i + 40)]; });
-  const at = (i, j) => { const a = ((i % A) / A) * 6.2832, e = -1.0 + (2.57 * j) / B, d = [Math.cos(a) * Math.cos(e), Math.sin(e), Math.sin(a) * Math.cos(e)]; let q = 1.15; for (const c of cuts) { const k = d[0] * c[0] + d[1] * c[1] + d[2] * c[2]; if (k > 0.05) q = Math.min(q, c[3] / k); } return [x + d[0] * q * r, y + d[1] * q * r * flat, z + d[2] * q * r]; };
-  const face = (...p) => { const c = p.reduce((t, v) => t.map((w, i) => w + v[i] / p.length), [0, 0, 0]), d = [(c[0] - x) / r, (c[1] - y) / r / flat, (c[2] - z) / r]; let best = cuts[0], most = -9; for (const k of cuts) { const v = (d[0] * k[0] + d[1] * k[1] + d[2] * k[2]) / k[3]; if (v > most) { most = v; best = k; } } m.mesh.poly(p, { layer: LAYER.concrete, color: tone.map((v) => v * best[4]), uv: (v) => [v[0] + v[1] * 0.7, v[2] + v[1] * 0.7] }); };
-  for (let j = 0; j < B; j++) for (let i = 0; i < A; i++) { const a = at(i, j), b = at(i + 1, j), c = at(i + 1, j + 1), d = at(i, j + 1); face(a, d, b); if (j < B - 1) face(b, d, c); }
-}
 
-// The bank's face: broken granite tumbled against the earth, no two alike and none in line, smaller towards the top (P47).
-function tumbled(m, f, line) {
-  if (m.level < 2) return;
-  for (let k = 1, n = 0; k < line.length; k++) {
-    const [a, b] = [line[k - 1], line[k]], long = Math.hypot(b[0] - a[0], b[1] - a[1]), high = (a[3] + b[3] - a[2] - b[2]) / 2, rows = Math.round(high / 0.19);
-    for (let r = 0; r <= rows; r++) for (let d = 0.1 * chance(r + k); d < long; n++) {
-      const q = chance(n * 3.7 + 5), t = d / long, up = r / rows, size = (0.12 + 0.12 * q * q) * (1.15 - 0.3 * up), [x, , z] = f.at(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t + 0.3 - 0.32 * up + 0.14 * (chance(n * 5.3) - 0.5), 0), foot = a[2] + (b[2] - a[2]) * t, top = a[3] + (b[3] - a[3]) * t;
-      shard(m, x, foot + (top - foot) * up + 0.1 * (chance(n * 9.1) - 0.5), z, size, n + 300, TAN[Math.floor(chance(n * 7.7) * TAN.length)]); d += size * (1.35 + 0.4 * chance(n * 2.9));
-    }
-  }
-}
 
 export function gardenSide(m, f) { // the east house's
   if (m.level < 0.5) return; const fine = m.level > 1, near = m.level > 2, G = 24.36;

@@ -6,7 +6,7 @@ import { block, chance } from '../kit.js';
 import { Frame, lin } from '../parts.js';
 import { lichen } from '../recipes.js';
 import { built, flipped, gloss, hexes, of, outward } from '../kit/basics.js';
-import { telegraphPole, wire } from '../kit/fittings.js';
+import { slackWire, steppedPole } from '../kit/fittings.js';
 import { barrelGrill, milkChurn, plankBench } from '../kit/furniture.js';
 import { lettering } from '../kit/lettering.js';
 import { grow } from '../kit/planting.js';
@@ -89,7 +89,7 @@ function signs(m) {
 const WALL = [[-3.3, 1.25], [-2.75, 2.05], [-1.9, 2.8], [-0.9, 3.42], [0.4, 3.85], [2, 4.12], [3.7, 4.2], [5.3, 4.02], [5.34, 3], [5.17, 1.9], [4.98, 0.72]];
 function yard(m) {
   const fine = m.level > 1, f = G; cementTopped(m, f, WALL, { foot: 22.0, top: WALL.map(([u], i) => (u < -2 ? 23.6 : i < 9 ? 23.69 : i < 10 ? 23.65 : 23.58)), wide: 0.44, seed: 3, how: DRY }); if (m.level < 1) return;
-  telegraphPole(m, f, 0.36, 2.1, YARD, [0.48, 2.55, 29.25], { r: 0.1, guard: [3.3, 1], steps: 3.1 }); wire(m, f.at(0.48, 2.5, 29.0), T.at(4.9, 0.05, 26.6), 0.35); wire(m, f.at(0.48, 2.5, 29.1), [-2109.7, 31.9, -5133.0], 0.3); wire(m, f.at(0.48, 2.5, 29.1), [-2117.0, 26.5, -5100.3], 0.35);
+  steppedPole(m, f, 0.36, 2.1, YARD, [0.48, 2.55, 29.25], { r: 0.1, guard: [3.3, 1], steps: 3.1 }); slackWire(m, f.at(0.48, 2.5, 29.0), T.at(4.9, 0.05, 26.6), 0.35); slackWire(m, f.at(0.48, 2.5, 29.1), [-2109.7, 31.9, -5133.0], 0.3); slackWire(m, f.at(0.48, 2.5, 29.1), [-2117.0, 26.5, -5100.3], 0.35);
   barrelGrill(m, f, 0.35, 0.75, YARD, 0.1, 0x9a5a62); plankBench(m, f, 2.3, 3.95, 0.12, 0.46, YARD, 0x8a7d6c); milkChurn(m, f, 5.02, 1.45, 23.63, gloss(0x8ea8c8, 'blue', 110), 0.72);
   const gone = gloss(0x6f5f52, 'brown'), [x, , z] = f.at(-2.4, 1.75, 0); if (fine) {
     m.mesh.lathe({ x, z, sides: m.level > 2 ? 16 : 7, rings: [[0.001, YARD], [0.07, YARD + 0.03], [0.1, YARD + 0.1], [0.07, YARD + 0.17], [0.001, YARD + 0.2]], ...gloss(0xd4492c, 'red', 110) }); // an orange float
