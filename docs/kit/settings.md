@@ -50,7 +50,7 @@ The small things every house made by hand begins with: colours, where a wall fac
 - `landTable(us, os, rows)`: The height of the land from a table of it: us and os are its columns and rows, both rising, rows[j][i] the height at us[i], os[j]; in between it slopes evenly: landTable(us, os, rows)(u, o).
 - `edged(c)`: A box whose edges are taken off by c close to, and a plain one from further off: const box = edged(0.008), then box(m, f, u0, u1, o0, o1, y0, y1, look).
 - `sheet(look)`: A wall of one finish, for parts that are handed a way to make their walls.
-- `built(...draw)`: A house out of the functions that draw it, for made/index.js: { 112233: built(walls, roof, garden) }.
+- `built(...draw)`: A house out of the functions that draw it, for made/index.js: { 112233: built(walls, roof, garden) }. m.year is the year the islands are shown as, for what has come or gone since.
 - `raised(by, ...draw)`: The same drawing set `by` metres higher: for a house whose roofs and ground were measured from two different levels.
 - `surveyed(grid, u0, o0, step = 2)`: Heights between measured ones: grid[i][j] stands at u0 + i * step, o0 + j * step. Gives (u, o) => y, for paths and gardens that are the model's own over the game's ground.
 
@@ -170,7 +170,7 @@ What is fixed to a house: aerials, lamps, name slates, meters, pipes.
 - `ovalBoard(f, u, y, word, { o = 0, wide = 0.62, high = 0.26, look = OVAL, cut = CUT } = {})`: An oval board of varnished wood with a house's name cut in it, hung on a gate or a wall at o (Hilltop, P1253). u, y: its middle; wide, high: its own; word: [name, how wide, how high its letters], or null where a house letters it in two lines itself.
 - `meterBox(f, u0, u1, y0, y1, stripe)`: A white plastic meter box on a wall; stripe: a grey band across its door in place of a lock.
 - `bulbs(f, points, { every = 0.32, sag = 0.05, r = 0.024 } = {})`: A string of bulbs hung through `points` [u, o, y], one each `every` metres, sagging between them.
-- `basket(f, u, o, y, { r = 0.27, out = 0.34, leaf = [0x59693f, 0x46552f, 0x6c7a4c, 0x8b9168], bloom = [0xe6dfd8, 0xc9a5b4], seed = u * 7 } = {})`: A ball of small leaves and flowers in a wire basket, hung by chains from a bracket on the wall at o. y: the basket's rim.
+- `basket(f, u, o, y, { r = 0.27, out = 0.34, full = 0.16, hang = 0.72, leaf = [0x59693f, 0x46552f, 0x6c7a4c, 0x8b9168], bloom = [0xe6dfd8, 0xc9a5b4], seed = u * 7 } = {})`: A ball of small leaves and flowers in a wire basket, hung by chains from a bracket on the wall at o. y: the basket's rim; full: how much of it is in flower; hang: from its rim up to the bracket.
 - `fairyLights(f, line, seed = 1)`: Small white lamps on a dark wire, hung in shallow loops from one point [u, o, y] of a frame to another.
 - `steppedPole(f, u, o, y, top, { r = 0.13, steps = 2.4, guard, hex = 0x8a8068 } = {})`: A wooden telegraph pole, leaning a little, with step irons up it by turns and a black guard over the cable at its foot (P564). top: [u, o, y] of its head; guard: how high the cable's cover goes, and on which side along u; hex: its wood.
 - `ovalSign(f, u, o, y, [wide, high], { face, rim = ENAMEL_WHITE, words = [], ink })`: An enamelled oval sign with a rim, both faces, hung across a wall's line from a bracket or under a beam: its middle at u, y. words: [name in lettering.py, foot over the middle, capitals' height]; ink: what they are painted in.
@@ -220,6 +220,7 @@ What is fixed to a house: aerials, lamps, name slates, meters, pipes.
 - `hungNet(f, { u0, u1, o = 0.03, y0, y1, hooks = 3, sag = 0.18, cloth = NET_CLOTH, twine = NET_TWINE, seed = 1 })`: A fishing net hung along a wall for show: its top edge looped from hook to hook, its folds hanging to a ragged foot (P1573). `cloth`: how it looks where the mesh is too fine to tell.
 - `markerPost(f, u, o, y, { plate = 0xe0b322, high = 0.72 } = {})`: A water or hydrant marker: a stub of concrete post with an enamel plate at its head (P1573, P1564). plate: its colour.
 - `noticeCase(f, { u0, u1, y0, y1, deep = 0.09, look = gloss(0x1b1c1d, 'black'), papers = [[0.06, 0.5, 0xd9dcd6], [0.54, 0.94, 0x9fb0c0]], w = 0.055, back = 0x6d6a5e })`: A glazed notice case on a wall, black framed, with paper and cork behind its glass (P246, P1171). papers: [from, to, colour], shares of its width.
+- `signBarrel(f, u, o, y, { high = 0.36, r = 0.15, look = gloss(0xc98d3c), hoop = gloss(0xa56f2c) } = {})`: A small wooden barrel standing on a bar, two hoops' worth of ridges round it, as a pub hangs out over the street (the Atlantic, P230): its foot at [u, o, y].
 - `waterButt(f, u, o, y, { high = 1.25, r = 0.33, look = gloss(0x1d2422, 'black') } = {})`: A dark plastic water butt on the ground or a plinth at y (P1117): ribs round it, a lid, a tap towards +o.
 - `leafedNoticeCase(f, u0, u1, y0, y1, { leaves = 1, o = 0, look = gloss(0x5b2a20, 'brown'), sheets = [0xe9e7de, 0xdfe3e2, 0xf0eadb], back = 0xa9a79f, deep = 0.09, seed = 1 } = {})`: A glazed case for notices or a menu on a wall at o: `leaves` doors side by side in painted frames, sheets of paper pinned behind the glass. look: its paint; sheets: colours of the paper.
 - `writing(f, u0, u1, y0, y1, o, ink, high = 0.05, seed = 1)`: Lines of writing too small to read, from u0 to u1 and down from y1 to y0 on a face at o: each line broken into words; high: from one line to the next.
@@ -1029,7 +1030,7 @@ Windows, doors and what goes with them, more than kit.js has: what a wall leaves
 - `lightStrip(f, o, { u0, u1, y0, y1, panes, look, slab = STONE_SILL, rail = 0.1, seed = 5 })`: A long strip of glass under an eave, as on old workshops: panes [u0, u1] of any width between broad painted posts, standing at o, with a thin slab under it.
 - `limeBand(f, u0, u1, y0, y1, o = 0, w = 0.13)`: A flat band of white round an old window, its sill a little proud.
 - `smoothBand(f, h, o = 0, band = 0.085)`: A smooth band of render round an opening, and a sill of slate.
-- `blackBand(f, holes, o = 0, w = 0.11)`: The black band painted on the stone round an opening, with a black sill.
+- `blackBand(f, holes, o = 0, w = 0.11, look = BLACK)`: The black band painted on the stone round an opening, with a black sill; look: another colour for it.
 - `slabAndLintel(f, o, h, lintel = true)`: A slab for a sill under an opening h of a wall at o, and one long stone over it.
 - `boardShutter(f, o, u, way, y0, y1, w, turn)`: A board shutter swung back against the wall: from its hinge at u, `way` along it; two ledges, a brace falling from the hinge's foot.
 - `stoneAndSlate(f, o, h, over, wide = 0.22)`: A stone over an opening h of a wall at o (over: how far it reaches past each side, null for none), and a slab of slate under it.

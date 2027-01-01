@@ -1,0 +1,27 @@
+{
+  "id": "bryher-stores",
+  "name": "The old Bryher Stores",
+  "island": "Bryher",
+  "about": "The island's shop and post office in 2010, before the new shop opened",
+  "building": "w232244563",
+  "at": [-1843.6, -5440.0],
+  "up": 8,
+  "view": [-1862, 11, -5428, -1.007, -0.13],
+  "sections": [
+    { "title": "The shop in 2010", "parts": [
+      { "says": "In June 2010 this was Bryher Stores and Post Office. A photograph taken on the 28th shows it open, with postcards, fishing nets and balls for sale outside.", "from": [{ "source": "geograph-1945481", "quote": "Local shop serving the 81 permanent residents of Bryher and summer visitors" }] }
+    ] },
+    { "title": "The new shop", "parts": [
+      { "says": "The community shop that Bryher has now opened in 2011.", "from": [{ "source": "bryher-shop", "where": "Our story" }] },
+      { "says": "It has a building of its own, built for the purpose, on a lease from the Duchy of Cornwall that began in 2011.", "from": [{ "source": "loopnet-bryher-shop", "quote": "modern purpose-built single storey construction" }] },
+      { "says": "A photograph of June 2017 shows that building as Bryher's post office and store.", "from": [{ "source": "geograph-5441140" }] },
+      { "ours": "No source we found says outright that the shop moved from this house to the new building. We put the photographs of 2010 and 2017 and the opening of 2011 together. That is why the game shows this house closed, without its signs and awning.", "from": [{ "source": "geograph-1945481" }, { "source": "bryher-shop" }, { "source": "geograph-5441140" }] }
+    ] },
+    { "title": "An earlier post office", "parts": [
+      { "says": "Around the turn of the 20th century a coastguard hut on Watch Hill was moved to be used as a post office. The report doesn't say where it was moved to.", "from": [{ "source": "conservation-2024", "where": "page 114" }] }
+    ] }
+  ],
+  "links": [],
+  "missing": ["how old the house is, and who built it", "when it became a shop, and when the post office came here", "the day it closed", "what the house has been used for since"],
+  "more": []
+}

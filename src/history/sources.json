@@ -137,5 +137,35 @@
     "short": "Research framework, 2019",
     "url": "https://archaeologydataservice.ac.uk/catalogue/adsdata/arch-1062-1/dissemination/pdf/cornwall2-346328_1.pdf",
     "rights": "All rights reserved. Told here in our own words, with short quotations."
+  },
+  "geograph-1945481": {
+    "title": "Bryher Stores and Post Office",
+    "by": "Richard Croft, Geograph",
+    "year": 2010,
+    "short": "Geograph, June 2010",
+    "url": "https://www.geograph.org.uk/photo/1945481",
+    "rights": "CC BY-SA 2.0"
+  },
+  "geograph-5441140": {
+    "title": "Bryher Post Office & Store",
+    "by": "Oast House Archive, Geograph",
+    "year": 2017,
+    "short": "Geograph, June 2017",
+    "url": "https://www.geograph.org.uk/photo/5441140",
+    "rights": "CC BY-SA 2.0"
+  },
+  "bryher-shop": {
+    "title": "Our story",
+    "by": "Bryher Shop",
+    "short": "Bryher Shop",
+    "url": "https://www.bryhershop.co.uk/pages/our-story",
+    "rights": "All rights reserved. Told here in our own words."
+  },
+  "loopnet-bryher-shop": {
+    "title": "Sale particulars of Bryher's shop",
+    "by": "LoopNet",
+    "short": "Sale particulars",
+    "url": "https://www.loopnet.com/Listing/Barnett-Way-Bryher/38027927",
+    "rights": "All rights reserved. Told here in our own words, with short quotations."
   }
 }

@@ -121,10 +121,10 @@ const SILL_SMOOTHBAND = of('slate', 0x4c5054);
 export const smoothBand = (m, f, h, o = 0, band = 0.085) => { if (m.level < 2) return; const { u0, u1, y0, y1 } = h; if (band) for (const [a, b, c, d] of [[u0 - band, u0, y0, y1 + band], [u1, u1 + band, y0, y1 + band], [u0, u1, y1, y1 + band]]) m.box(f, a, b, o, o + 0.012, c, d, BAND, { under: true }); m.box(f, u0 - 0.13, u1 + 0.13, o - 0.06, o + 0.07, y0 - 0.055, y0 + 0.002, SILL_SMOOTHBAND, { under: true }); };
 
 const BLACK = paint(0x17181a);
-// The black band painted on the stone round an opening, with a black sill.
-export function blackBand(m, f, holes, o = 0, w = 0.11) {
+// The black band painted on the stone round an opening, with a black sill; look: another colour for it.
+export function blackBand(m, f, holes, o = 0, w = 0.11, look = BLACK) {
   if (m.level < 2) return;
-  for (const { u0, u1, y0, y1 } of holes) for (const [a, b, c, d, e] of [[u0 - w, u0, y0, y1, 0.015], [u1, u1 + w, y0, y1, 0.015], [u0 - w, u1 + w, y1, y1 + w, 0.015], [u0 - w, u1 + w, y0 - w, y0, 0.07]]) m.box(f, a, b, o - 0.01, o + e, c, d, BLACK, { under: true });
+  for (const { u0, u1, y0, y1 } of holes) for (const [a, b, c, d, e] of [[u0 - w, u0, y0, y1, 0.015], [u1, u1 + w, y0, y1, 0.015], [u0 - w, u1 + w, y1, y1 + w, 0.015], [u0 - w, u1 + w, y0 - w, y0, 0.07]]) m.box(f, a, b, o - 0.01, o + e, c, d, look, { under: true });
 }
 
 const SILL_SLABANDLINTEL = of('concrete', 0x5e615f);
