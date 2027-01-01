@@ -554,8 +554,8 @@ export function jambStones(holes, { long: [far, short] = [0.5, 0.3], high = 0.42
 
 const WING_RIDGE = of('slate', 0x6d675a);
 // A wing behind a house: its ridge runs back at u = mid to o0, slates to both sides, a plain gable at its end. half: half its width; top, eave: heights; o0..o1: how far back it goes; end, side, other: the openings of its gable, of the wall on the side of more u and of the other, in the front's own u and o; slates: `slateSlope`'s kind; foot: its foundations.
-export function backWing(m, f, { mid, half, top, eave, o0, o1, look, slates, end = [], side = [], other = [], foot, seed = 11 }) {
-  const e = 0.14, fall = (top - eave) / half, low = eave - e * fall, how = { kind: slates, trough: true, lip: 0.1, seed, gold: lichen({ ridge: 0.2, all: 0.08 }) };
+export function backWing(m, f, { mid, half, top, eave, o0, o1, look, slates, end = [], side = [], other = [], foot, seed = 11, over: e = 0.14, trough = true, lip = 0.1 }) {
+  const fall = (top - eave) / half, low = eave - e * fall, how = { kind: slates, trough, lip, seed, gold: lichen({ ridge: 0.2, all: 0.08 }) };
   for (const w of [1, -1]) crossSlope(m, f, mid, w, [0, top], [half + e, low], o0 - 0.1, o1, how); if (m.level > 1) m.mesh.bar(f.at(mid, o0 - 0.1, top + 0.05), f.at(mid, o1, top + 0.05), 0.09, WING_RIDGE, 6);
   wallRear(m, f, { u0: mid - half, u1: mid + half, o: o0, y0: foot, top: [[mid - half, eave], [mid, top], [mid + half, eave]], look, holes: end }); wallFlank(m, f, mid + half, 1, { o0, o1, y0: foot, top: eave, look, holes: side }); wallFlank(m, f, mid - half, -1, { o0, o1, y0: foot, top: eave, look, holes: other });
 }

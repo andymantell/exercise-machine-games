@@ -219,3 +219,13 @@ export function hCowl(m, f, u, o, y, { high = 1.25, wide = 0.36, pot = CLAY_TAN,
   const t = y + high * 0.58; chimneyPot(m, f, u, o, y, high * 0.58, pot, 0.15); if (m.level < 1) return; const B = (a, b, p, q) => m.box(f, a, b, o - 0.1, o + 0.1, p, q, look, { under: true, back: true }); B(u - wide / 2, u + wide / 2, t, t + 0.17); for (const s of [-1, 1]) { const c = u + (s * wide) / 2; B(c - 0.1, c + 0.1, t - 0.16, y + high); if (m.level > 2) m.flat(f, [[c - 0.075, o - 0.075, y + high + 0.003], [c + 0.075, o - 0.075, y + high + 0.003], [c + 0.075, o + 0.075, y + high + 0.003], [c - 0.075, o + 0.075, y + high + 0.003]], [0, 0, 1], gloss(0x151210, 'black')); }
 }
 const CLAY_TAN = of('concrete', 0xb08d5f), CLAY_RED = of('concrete', 0x7c3828);
+
+const TAR = of('render', 0x3b3c3f), SHORT_POT = of('concrete', 0x3a3634);
+// A plain rendered stack painted black, under a slab with a sharp edge (Trinity Cottages, P698): plinth: [u0, u1, o0, o1, top] a broader foot it stands on; pots: [u, o, high, way] short dark pots, with a ridge tile laid over the mouth where `way` ('u' or 'o') is given; joint: the height of a
+// seam round it; slab: the slab's thickness, `over` how far it stands out, `lid` what it is made of.
+export function blackStack(m, f, { u0, u1, o0, o1, foot, top, slab = 0.13, over = 0.09, plinth, pots = [], joint, look = TAR, lid = look, clay = SHORT_POT }) {
+  if (m.level < 1) { m.box(f, u0, u1, o0, o1, foot, top + slab, look, { back: true }); return; }
+  block(m, f, u0, u1, o0, o1, foot, top, look, { back: true, c: 0.012 }); block(m, f, u0 - over, u1 + over, o0 - over, o1 + over, top, top + slab, lid, { back: true, c: 0.015 }); m.box(f, u0 - over, u1 + over, o0 - over, o1 + over, top, top + slab - 0.02, lid, { under: true, back: true });
+  if (plinth) { const [a, b, p, q, y] = plinth; block(m, f, a, b, p, q, foot, y, look, { back: true, c: 0.02 }); } if (joint && m.level > 2) block(m, f, u0 - 0.008, u1 + 0.008, o0 - 0.008, o1 + 0.008, joint, joint + 0.02, look, { back: true, c: 0.004 });
+  for (const [u, o, h, way] of pots) if (way) tiledPot(m, f, u, o, top + slab, { high: h, r: 0.13, look: clay, way }); else chimneyPot(m, f, u, o, top + slab, h, clay, 0.125);
+}

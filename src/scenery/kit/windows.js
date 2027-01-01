@@ -678,3 +678,8 @@ export function slimLightDoor(m, f, { u0, u1, o = 0, y0, y1, y, paint = WHITE, f
   B(u0 + 0.075, u1 - 0.075, -0.04, 0.02, y0 + 0.01, y); B(u0 + 0.075, u1 - 0.075, -0.04, 0.02, y1 - 0.17, y1 - 0.065); for (const [a, b] of [[u0 + 0.075, u0 + 0.2], [c - 0.03, c + 0.03], [u1 - 0.2, u1 - 0.075]]) B(a, b, -0.04, 0.02, y, y1 - 0.17);
   if (!near) return; m.mesh.bar(f.at(u0 + 0.13, o + 0.02, y - 0.06), f.at(u0 + 0.13, o + 0.06, y - 0.06), 0.016, gloss(0xb59a5a, 'grey'), 8); if (flap) { const [a, h] = [u0 + flap[0], y0 + flap[1]]; B(a, a + 0.16, 0.02, 0.026, h, h + 0.2, PAINTS.black); }
 }
+
+// Windows that never were: shallow places of a window's size left in a wall for the look of the front, flat and painted like it (P698). list: the same openings are cut with `style: null, sill: false, deep` in the wall; this fills their backs at `deep` behind o.
+export const blankWindows = (m, f, o, list, deep, look) => { for (const w of list) m.flat(f, [[w.u0, o - deep, w.y0], [w.u1, o - deep, w.y0], [w.u1, o - deep, w.y1], [w.u0, o - deep, w.y1]], [0, 1, 0], look); };
+// Thick painted sills standing well out from a wall at o under each of `list`, `more` wider than the opening at each side, their upper edge a little rounded.
+export const paintedSills = (m, f, o, list, look, { high = 0.11, out = 0.08, more = 0.16 } = {}) => { if (m.level > 0.5) for (const w of list) { if (m.level > 2) block(m, f, w.u0 - more, w.u1 + more, o - 0.02, o + out, w.y0 - high, w.y0, look, { c: 0.015 }); else m.box(f, w.u0 - more, w.u1 + more, o - 0.02, o + out, w.y0 - high, w.y0, look, { under: true }); m.flat(f, [[w.u0, o - (w.deep ?? 0.1), w.y0 + 0.004], [w.u1, o - (w.deep ?? 0.1), w.y0 + 0.004], [w.u1, o, w.y0 + 0.004], [w.u0, o, w.y0 + 0.004]], [0, 0, 1], look); } };
