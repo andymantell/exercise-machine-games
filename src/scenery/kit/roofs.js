@@ -227,3 +227,12 @@ export function glassHips(m, f, { u0, u1, o0, o1, y, top, ridge: [r0, r1], bars 
   if (!crested) return; for (const u of [r0, r1]) { const [x, , z] = f.at(u, mid, 0); m.mesh.lathe({ x, z, sides: near ? 12 : 6, rings: [[0.055, top], [0.05, top + 0.12], [0.02, top + 0.15], [0.045, top + 0.22], [0.03, top + 0.28], [0.001, top + 0.44]], ...look }); }
   if (near) for (let i = 1; i < 8; i++) { const u = r0 + ((r1 - r0) * i) / 8, t = i === 4 ? 0.2 : 0.11; m.mesh.bar(f.at(u, mid, top + 0.03), f.at(u, mid, top + t), 0.018, look, 6); m.mesh.bar(f.at(u - 0.045, mid, top + t * 0.75), f.at(u + 0.045, mid, top + t * 0.75), 0.014, look, 6); }
 }
+
+// A skylight's kerb and glass on the slope, and its ribbed metal cover propped up off it, hinged at the top. The slope runs from its eave at o, y to its ridge at `mid`, `ridge`; a, b: from and to, up it from the eave; lift: how far its foot is propped
+export function proppedLight(m, f, { mid, ridge: top, o, y }, u0, u1, a, b, lift = 0.15, lid = gloss(0xa3adb2, 'grey', 120), kerb = gloss(0x9aa0a3, 'grey', 150)) {
+  if (m.level < 2) return;
+  const s = Math.sign(o - mid), l = Math.hypot(o - mid, top - y), d = [(mid - o) / l, (top - y) / l], n = [d[1] * s, Math.abs(d[0])], P = (u, t, h) => [u, o + d[0] * t + n[0] * h, y + d[1] * t + n[1] * h], up = [0, n[0], n[1]];
+  const slab = (p, q, t0, t1, h0, h1, k, look, rise = 0) => { const H = (t) => (rise * (t1 - t)) / (t1 - t0), c = (u, t, h) => P(u, t, h + H(t)); m.flat(f, [c(p, t0, h1), c(q, t0, h1), c(q, t1, h1), c(p, t1, h1)], up, look); if (k) m.flat(f, [c(p, t0, h0), c(q, t0, h0), c(q, t1, h0), c(p, t1, h0)], up.map((v) => -v), look); for (const u of [p, q]) m.flat(f, [c(u, t0, h0), c(u, t1, h0), c(u, t1, h1), c(u, t0, h1)], [u === p ? -1 : 1, 0, 0], look); m.flat(f, [c(p, t0, h0), c(q, t0, h0), c(q, t0, h1), c(p, t0, h1)], [0, -d[0], -d[1]], look); };
+  slab(u0, u1, a, b, 0, 0.08, false, kerb); slab(u0 + 0.05, u1 - 0.05, a + 0.05, b - 0.05, 0.06, 0.085, false, gloss(0x39434a, 'black', 60));
+  slab(u0 - 0.03, u1 + 0.03, a - 0.06, b + 0.02, 0.09, 0.105, true, lid, lift); if (m.level > 2) for (let i = 0; i <= 4; i++) { const u = u0 - 0.02 + ((u1 - u0 + 0.02) * i) / 4; slab(u, u + 0.02, a - 0.06, b + 0.02, 0.105, 0.125, false, lid, lift); }
+}

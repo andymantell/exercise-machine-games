@@ -390,6 +390,21 @@ export function gabledCross(m, f, { way, mid, half, from, to, top, eave, walls, 
   gabledBlock(m, g, { u0: U(from), u1: U(to), ridge: [0, top], front: { o: half, eave }, back: { o: -half, eave: [-eave[0], eave[1]] }, over: [0, over], walls: { [way > 0 ? 'front' : 'back']: runs(walls.low), [way > 0 ? 'back' : 'front']: runs(walls.high), right: ends(walls.end) }, ...more });
 }
 
+// Upright boards, every other one laid over its neighbours' edges, on a wall from u0 to u1, cut to the line `top` ([u, y], left to right) and round `holes`; one flat wall from further off.
+// wide: how much of each shows; out: how far the outer ones stand off the inner; tones: hex colours, a board each; fade: how much paler or darker a board is at its foot.
+export function lappedBoards(m, f, { u0, u1, o = 0, y0, top: line, holes = [], look = BOARDS, wide = 0.19, out = 0.024, tones = [0xa09a92, 0x938c84, 0xaaa49c, 0x8b857e], seed = 1 }) {
+  m.wall(f, { u0, u1, o, y0, top: line, look: m.level > 2 ? GAP : look, holes }); if (m.level < 2) return; const top = lineAt(line);
+  const n = Math.max(1, Math.round((u1 - u0) / wide)), w = (u1 - u0) / n;
+  for (let i = 0; i < n; i++) {
+    const a = u0 + i * w, b = a + w, over = i % 2 === 0, lap = over ? 0.006 : -0.014, p = o + 0.014 + (over ? out : 0), look = timber(f, tones[Math.floor(chance(seed + i * 3.7) * tones.length)], 'y', seed + i * 0.31), tone = (over ? 0.9 : 0.78) + 0.26 * chance(seed + i * 5.3), wood = { ...look, color: look.color.map((v) => v * tone) };
+    let parts = [[a - lap, b + lap, y0, null]];
+    for (const h of holes) parts = parts.flatMap(([l, r, y, t]) => { if (h.u1 <= l || h.u0 >= r) return [[l, r, y, t]]; const bits = []; if (h.u0 > l + 0.01) bits.push([l, h.u0, y, t]); if (h.u1 < r - 0.01) bits.push([h.u1, r, y, t]); const c = Math.max(l, h.u0), d = Math.min(r, h.u1); if (h.y0 > y) bits.push([c, d, y, h.y0]); bits.push([c, d, h.y1, t]); return bits; });
+    for (const [l, r, y, t] of parts) { const [s, e] = t === null ? [top(l), top(r)] : [t, t]; if (Math.max(s, e) < y + 0.01 || r - l < 0.005) continue;
+      m.flat(f, [[l, p, y], [r, p, y], [r, p, e], [l, p, s]], [0, 1, 0], wood); if (over) for (const [u, k, g] of [[l, -1, s], [r, 1, e]]) m.flat(f, [[u, o, y], [u, p, y], [u, p, g], [u, o, g]], [k, 0, 0], { ...wood, color: wood.color.map((v) => v * 0.7) }); m.flat(f, [[l, o, y], [r, o, y], [r, p, y], [l, p, y]], [0, 0, -1], wood);
+      if (m.level > 2 && over && r - l > 0.1) for (let k = y + 0.08; k < Math.min(s, e) - 0.05; k += 0.62) for (const q of [0.3, 0.7]) { const u = l + (r - l) * q, z = 0.004; m.flat(f, [[u - z, p + 0.001, k - z], [u + z, p + 0.001, k - z], [u + z, p + 0.001, k + z], [u - z, p + 0.001, k + z]], [0, 1, 0], of('concrete', 0x4b443d)); } } // nails
+  }
+}
+
 // A very old wall whose big stones are where the photograph has them: stones [u0, u1, y0, y1, colour], each worn and flat faced; between and round them smaller ones in rough courses. more: as for `oldwall` (hewn.js).
 export function tracedWall(m, f, wall, stones, { seed = 1, cell = 0.06, pale = 0.2, ...more } = {}) {
   oldwall(m, f, wall, { seed, cell, pale, fit: true, ...more, skip: stones.map(([u0, u1, y0, y1]) => ({ u0: u0 - 0.02, u1: u1 + 0.02, y0: y0 - 0.015, y1: y1 + 0.015 })) }); if (m.level < 2) return;

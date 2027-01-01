@@ -209,3 +209,15 @@ export function agave(m, f, u, o, y, size) {
   const [x, z] = xz(f, u, o); for (let i = 0, n = m.level > 2 ? 17 : 9; i < n; i++) { const a = i * 2.39996, k = i / n, t = 0.12 + 1.0 * k, L = size * (1.05 - 0.2 * k), c = Math.cos(a), s = Math.sin(a), at2 = (d, w) => [x + c * (0.04 + Math.sin(t) * L * d + 0.12 * d * d * k) - s * w, y + Math.cos(t) * L * d - 0.1 * d * d * k, z + s * (0.04 + Math.sin(t) * L * d + 0.12 * d * d * k) + c * w], W = size * 0.085, n3 = [-c * Math.cos(t), Math.sin(t) + 0.2, -s * Math.cos(t)];
     for (const [p, q, hex] of [[-1, -0.62, 0xb9ad62], [-0.62, 0.62, 0x5d7350], [0.62, 1, 0xb9ad62]]) { const w = (d) => W * [0.7, 1, 0.72, 0.05][d * 3]; for (let d = 0; d < 3; d++) m.mesh.blade([at2(d / 3, p * w(d / 3)), at2(d / 3, q * w(d / 3)), at2((d + 1) / 3, q * w((d + 1) / 3)), at2((d + 1) / 3, p * w((d + 1) / 3))], n3, of('render', hex)); } }
 }
+
+// An agapanthus gone to seed: a tall bare stem from a to b ([u, o, y]) and a round green head of pods on it (P1080)
+export function seedHead(m, f, a, b, seed = 1) {
+  if (m.level < 3) return; const green = of('render', 0x8f9f5c), pale = of('render', 0xb3bb84), stem = of('render', 0x7f8f4a), k = [a[0] + (b[0] - a[0]) * 0.55, a[1] + (b[1] - a[1]) * 0.5, a[2] + (b[2] - a[2]) * 0.55]; m.mesh.bar(f.at(...a), f.at(...k), 0.009, stem, 6); m.mesh.bar(f.at(...k), f.at(...b), 0.008, stem, 6);
+  for (let i = 0; i < 46; i++) { const y = 1 - (1.7 * (i + 0.5)) / 46, e = Math.sqrt(1 - y * y), t = i * 2.4, r = 0.085 + 0.02 * chance(i * 3.1 + seed), d = [Math.cos(t) * e, Math.sin(t) * e, y], q = b.map((v, j) => v + d[j] * r); m.mesh.bar(f.at(...b), f.at(...q), 0.0018, stem, 3); m.mesh.bar(f.at(...q), f.at(...q.map((v, j) => v + d[j] * 0.022)), 0.006, i % 3 ? green : pale, 5); }
+}
+
+// One shoot of bramble or another climber up a wall, from its foot [u, o, y] to its tip [u, y], with n pairs of leaves (P1080)
+export function climber(m, f, [u, o, y], [u1, y1], n = 24, seed = 1, tones = [0x4e6a34, 0x5d7a3c, 0x3f5a2c]) {
+  if (m.level < 3) return; const stem = of('render', 0x7f8f4a), looks = tones.map((c) => of('render', c));
+  for (let i = 0; i < n; i++) { const at = (k) => [u + (u1 - u) * k + 0.05 * Math.sin(k * 9 + seed), o + 0.06 + 0.02 * Math.sin(k * 14), y + (y1 - y) * k], p = at(i / n); m.mesh.bar(f.at(...p), f.at(...at((i + 1) / n)), 0.004, stem, 4); for (const w of [-1, 1]) oval(m, f, [p[0] + w * (0.03 + 0.05 * chance(i * 3 + seed)), p[1] + 0.02, p[2] + 0.02], [0.5 * w, 1, 0.5], 0.035 + 0.03 * chance(i * 5 + seed), looks[i % looks.length], 0.9, i + seed); }
+}
