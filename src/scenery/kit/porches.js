@@ -385,3 +385,34 @@ export function clearLights(m, f, o, { u0, u1, y0, y1, posts = [], vents = [], p
   B(u0, u1, -0.1, 0.03, y0, y0 + 0.06); B(u0, u1, -0.08, 0.0, y1 - 0.06, y1); for (const [u, w] of [[u0 + 0.035, 0.07], ...posts, [u1 - 0.035, 0.07]]) B(u - w / 2, u + w / 2, -0.045, 0.005, y0 + 0.055, y1 - 0.055);
   for (const [a, b, y] of vents) { B(a, b, -0.07, 0.012, y - 0.045, y + 0.045); for (const u of [a + 0.03, b - 0.03]) B(u - 0.03, u + 0.03, -0.05, 0.014, y + 0.045, y1 - 0.06); B(a, b, -0.05, 0.014, y1 - 0.11, y1 - 0.06); }
 }
+
+const BAY_ROOF = { ...PAINTS.navy, color: lin(0x8c8a86), door: 60 };
+// A garden room leaning on a wall at o, its front pushed out in a canted bay under a small glazed gable (the pink house behind Porthcressa, P447): glass in a white frame over a low wall, a pale ribbed roof falling from `top` to `head`.
+// u0..u1 and out: its plan; bay: [from, to, how much further out]; gable: [from, to, its point's height]; door: [from, to] in the bay; floor, sill, head: heights; wall: the low wall's finish; roof: the sheets'.
+export function bayedConservatory(m, f, { u0, u1, o = 0, out, bay: [b0, b1, more], foot, floor, sill, head, top, gable: [g0, g1, peak], door, look = WHITE, wall = WALL, roof = BAY_ROOF }) {
+  const e = o + out, c = more * 0.6, plan = [[u0, o], [u0, e], [b0, e], [b0 + c, e + more], [b1 - c, e + more], [b1, e], [u1, e], [u1, o]], fall = (top - head) / out, y = (v) => Math.max(head - 0.25, top - fall * (v - o)), fine = m.level > 1, low = head - fall * more * 0.35;
+  const Y = (v) => (v <= e ? top - fall * (v - o) : head - ((head - low) * (v - e)) / more);
+  for (let i = 1; i < plan.length; i++) {
+    const [a, p] = plan[i - 1], [b, q] = plan[i], A = f.at(a, p, 0), B = f.at(b, q, 0), g = new Frame(A[0], A[2], B[0] - A[0], B[2] - A[2]), L = Math.hypot(b - a, q - p), front = i === 4, n = Math.max(1, Math.round(L / 0.75)), line = front ? [[0, low], [g0 - a, low], [(g0 + g1) / 2 - a, peak - 0.12], [g1 - a, low], [L, low]] : [[0, Y(p)], [L, Y(q)]], at = (k, l) => Array.from({ length: k - 1 }, (_, j) => (l * (j + 1)) / k);
+    if (!front) { m.wall(g, { u0: 0, u1: L, y0: foot, top: [[0, sill], [L, sill]], look: wall }); glazing(m, g, 0, { u0: 0, u1: L, y0: sill, top: line, at: at(n, L), rails: [sill + (head - sill) * 0.68], look, w: 0.07, seed: 30 + i }); continue; }
+    const [d0, d1] = door.map((v) => v - a); m.wall(g, { u0: 0, u1: L, y0: foot, top: [[0, floor], [L, floor]], look: wall }); m.wall(g, { u0: 0, u1: d0, y0: floor, top: [[0, sill], [d0, sill]], look: wall }); m.wall(g, { u0: d1, u1: L, y0: floor, top: [[d1, sill], [L, sill]], look: wall });
+    glazing(m, g, 0, { u0: 0, u1: d0, y0: sill, top: [[0, low], [d0, low]], look, w: 0.07, seed: 37 }); glazing(m, g, 0, { u0: d1, u1: L, y0: sill, top: [[d1, low], [L, low]], look, w: 0.07, seed: 38 }); m.window(g, 0, { u0: d0, u1: d1, y0: floor, y1: low - 0.04, style: 'door', leaf: 'glazed', paint: look, frame: look, step: false, lock: 'left', plate: false, ajar: false });
+    glazing(m, g, 0.01, { u0: g0 - a, u1: g1 - a, y0: low - 0.02, top: [[g0 - a, low + 0.03], [(g0 + g1) / 2 - a, peak], [g1 - a, low + 0.03]], at: [(g0 + g1) / 2 - a], look, w: 0.08, seed: 39 });
+  }
+  const over = 0.12, lay = (pts, n) => { m.flat(f, pts, n, { ...roof, whole: true }); m.flat(f, pts.map(([u, v, h]) => [u, v, h - 0.03]), n.map((k) => -k), look); }, h = 0.05, P = (u, v) => [u, v, Y(v) + h], mid = (g0 + g1) / 2, back = o + (top - peak) / fall, E = e + over;
+  lay([[u0 - over, o, top + h], [u1 + over, o, top + h], [u1 + over, E, Y(E) + h], [u0 - over, E, Y(E) + h]], [0, fall, 1]); lay([P(b0, e), P(b1, e), [b1 - c, e + more + over, low + h], [b0 + c, e + more + over, low + h]], [0, 0.3, 1]);
+  const F0 = e + more + over, V = (s) => { const g = s < 0 ? g0 : g1; lay([[mid, back, peak + h], [mid, F0, peak + h], [g, F0, low + h], [g, e + more * 0.2, low + 0.1 + h]], [s * (peak - low), 0, mid - g0]); }; V(-1); V(1); if (!fine) return;
+  const bar = (p, q, r = 0.028) => m.mesh.bar(f.at(...p), f.at(...q), r, look, m.level > 2 ? 6 : 4); for (let i = 0, n = Math.round((u1 - u0) / 0.62); i <= n; i++) { const u = u0 - over + ((u1 - u0 + 2 * over) * i) / n; if (u > g0 + 0.1 && u < g1 - 0.1) { const t = back + ((E - back) * Math.abs(u - mid)) / (mid - g0); bar([u, o, top + h], [u, t, Y(t) + h]); } else bar([u, o, top + h], [u, E, Y(E) + h]); }
+  for (const g of [g0, g1]) { bar([mid, F0, peak + h], [g, F0, low + h], 0.045); for (const t of [0.33, 0.66]) bar([mid + (g - mid) * 0, back + (F0 - back) * t, peak + h], [g, e + more * 0.2 + (F0 - e - more * 0.2) * t, low + h + 0.03]); } bar([mid, back, peak + h], [mid, F0, peak + h], 0.045); bar([u0 - over, E, Y(E)], [b0, E, Y(E)], 0.05); bar([b1, E, Y(E)], [u1 + over, E, Y(E)], 0.05); bar([b0 + c, F0, low], [b1 - c, F0, low], 0.05); bar([b0, e, Y(e)], [b0 + c, F0, low], 0.05); bar([b1, e, Y(e)], [b1 - c, F0, low], 0.05);
+}
+
+// A lean-to against the end wall of a house (the cottages behind Porthcressa, P453, P1121): the wall is at u, the lean-to runs `wide` out from it on its `way` side (-1: towards less u), from o0 (the back) to o1, its roof falling from `top` at the wall to `low`.
+// holes: the openings of its front, in u from the house's own frame as far as the front is concerned; side: those of its long outer wall, in o; slates: settings of `slated`; cover: how the slope looks from further off; edge: its boards.
+export function steppedLean(m, f, { u, way, wide, o0, o1, top, low, foot, look, slates, cover, edge = BLACK, holes = [], side: outer = [], over = 0.14 }) {
+  const e = u + way * wide, k = (top - low) / wide, y = (v) => top - k * Math.abs(v - u), [a, b] = [Math.min(u, e), Math.max(u, e)], line = [[a, y(a) - 0.05], [b, y(b) - 0.05]], { g, s } = side(f, e, way), tip = e + way * over, lie = (v, o, h) => [v, o, y(v) + h];
+  m.wall(f, { u0: a, u1: b, o: o1, y0: foot, top: line, look, holes }); m.wall(f.back(0, o0), { u0: -b, u1: -a, y0: foot, top: [[-b, line[1][1]], [-a, line[0][1]]], look });
+  const [p, q] = [s * o0, s * o1].sort((i, j) => i - j); m.wall(g, { u0: p, u1: q, y0: foot, top: [[p, low - 0.05], [q, low - 0.05]], look, holes: outer.map((h) => ({ ...h, u0: Math.min(s * h.u0, s * h.u1), u1: Math.max(s * h.u0, s * h.u1) })) });
+  const { g: G, s: t } = side(f, u, way), [i, j] = [t * (o0 - 0.1), t * (o1 + over)].sort((v, w) => v - w), near = m.level > 2; if (near) slated(m, G, { left: () => i, right: () => j, top: [0.0, top + 0.03], foot: [wide + over, y(tip) + 0.03], ...slates });
+  m.flat(f, [lie(u, o1 + over, 0), lie(tip, o1 + over, 0), lie(tip, o0 - 0.1, 0), lie(u, o0 - 0.1, 0)], [way * k, 0, 1], { ...cover, whole: true });
+  for (const [o, n] of [[o1 + over, 1], [o0 - 0.1, -1]]) m.flat(f, [lie(u, o, -0.14), lie(tip, o, -0.14), lie(tip, o, 0.03), lie(u, o, 0.03)], [0, n, 0], edge); m.flat(f, [lie(tip, o0 - 0.1, -0.14), lie(tip, o1 + over, -0.14), lie(tip, o1 + over, 0.03), lie(tip, o0 - 0.1, 0.03)], [way, 0, 0], edge);
+}
