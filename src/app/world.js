@@ -62,7 +62,8 @@ export async function createWorld(q, { status, say = callout, conditions }) {
   const env = makeEnv(scene);
   const detail = new Detail(+q.get('detail') || (q.has('shot') ? 1 : 0)); // how finely this machine can draw the islands
   // raceYear, the year a menu picks, is for the gigs and the launches alone (Andy, 2026-12-29). The islands, the ships and all else go by `year`, which is today's; ?islands=1960 is for looking back.
-  const ctx = { renderer, scene, camera, env, detail, year: +(q.get('islands') ?? TODAY), raceYear: +(q.get('year') ?? TODAY), lifeboats: q.get('lifeboats') ?? 'all', query: q };
+  const ctx = { renderer, scene, camera, env, detail, year: +(q.get('islands') ?? TODAY), raceYear: +(q.get('year') ?? TODAY), lifeboats: q.get('lifeboats') ?? 'all', query: q,
+    still: q.has('shot') ? globalThis.__still ?? null : null }; // the picture a tool is going to take, if it says so before the page runs: { at: [x, y, z], fov, height (its pixels), wait: nothing is drawn while this is true }
   setWorld(ctx);
 
   status('Charting the islands…');
@@ -118,7 +119,7 @@ export async function createWorld(q, { status, say = callout, conditions }) {
     ambulance.update(dt, time, [...hulls, ...underWay, ...(lyonesse.group.visible && Math.abs(lyonesse.hull.speed) > 0.3 ? [lyonesse.hull] : [])], camera.position);
     sea.update(dt, time, camera); meter.mark('ship and sea');
     page.panel?.(); meter.mark('panel');
-    sea.render(scene, camera); meter.mark('drawing');
+    if (!ctx.still?.wait) sea.render(scene, camera); meter.mark('drawing');
     meter.end(); bench?.end();
     if (!q.has('shot')) requestAnimationFrame(frame);
   }

@@ -11,8 +11,8 @@ import { LAYER } from '../textures.js';
 import { between, gloss, of, outward as side, stretch, tint, xz, lineAt } from './basics.js';
 import { uprightBoards as boards, GREY_LOOSE, GREY_RUBBLE, OLD_RUBBLE, post, laidWall } from './walls.js';
 import { lettering } from './lettering.js';
-import { kerbRailings } from './metal.js';
 import { wornPaving } from './ground.js';
+import { kerbRailings } from './metal.js';
 
 const CUT = [0x918c80, 0x868175, 0x9a9588, 0x8a8578].map((c) => of('concrete', c));
 // A mortared wall along [u, o] points, a row of rough stones laid along its top. foot, top: [height, height] at its ends; capLong: the shortest and longest of the top stones, which stand out by `lip`.
@@ -405,6 +405,27 @@ export function looseStone(m, f, y0, { l, w, h, lean = 0 }, look, seed = 1) {
 export function picketGate(m, f, a, b, o, y, { high = 1.1, rise = 0.1, paint = gloss(0xeeeeea), gap = 0.02, boards = Math.round((b - a) / 0.14) } = {}) {
   if (m.level < 2) { m.box(f, a, b, o - 0.02, o + 0.02, y, y + high, paint, { back: true }); return; } const w = (b - a) / boards, head = (u) => y + high - Math.max(0, rise) * ((2 * (u - a)) / (b - a) - 1) ** 2 + Math.min(0, rise) * (1 - ((2 * (u - a)) / (b - a) - 1) ** 2);
   for (let i = 0; i < boards; i++) { const c = a + (i + 0.5) * w; block(m, f, c - w / 2 + gap / 2, c + w / 2 - gap / 2, o - 0.012, o + 0.012, y + 0.04, head(c), { ...paint, color: paint.color.map((v) => v * (0.95 + 0.07 * chance(a + i * 3.1))) }, { back: true, c: 0.004 }); } for (const h of [0.2, high - 0.32]) m.box(f, a, b, o - 0.045, o - 0.012, y + h, y + h + 0.09, paint, { back: true, under: true });
+}
+
+// A coping cast in place along a garden wall that bends, worn round at both its edges (the lane wall at Apple Tree, P981): line: [u, o, top] places, mitred where it turns; wide, thick: its own.
+export function castCoping(m, f, line, { wide = 0.5, thick = 0.11, look = of('concrete', 0x8f887b) } = {}) {
+  const n = line.length - 1, dir = (i) => Math.atan2(line[i + 1][1] - line[i][1], line[i + 1][0] - line[i][0]), cut = line.map(([u, o, y], i) => { const a = dir(Math.max(0, i - 1)), b = dir(Math.min(n - 1, i)), t = Math.atan2(Math.sin(b - a), Math.cos(b - a)) / 2, k = 1 / Math.cos(t); return ([d, h]) => [u - Math.sin(a + t) * d * k, o + Math.cos(a + t) * d * k, y + h]; });
+  const h = wide / 2, c = m.level > 1 ? thick * 0.45 : 0, edge = [[-h, -thick], ...(c ? [[-h, -c], [-h + c * 1.4, 0], [h - c * 1.4, 0], [h, -c]] : [[-h, 0], [h, 0]]), [h, -thick], [-h, -thick]];
+  for (let i = 0; i < n; i++) { const t = dir(i); for (let j = 1; j < edge.length; j++) { const p = edge[j - 1], q = edge[j], d = q[0] - p[0], y = q[1] - p[1], out = [-Math.sin(t) * -y, Math.cos(t) * -y, d]; m.flat(f, [cut[i](p), cut[i + 1](p), cut[i + 1](q), cut[i](q)], out, look); } }
+  for (const [i, s] of [[0, -1], [n, 1]]) m.flat(f, edge.slice(0, -1).map((e) => cut[i](e)), [s * Math.cos(dir(Math.min(i, n - 1))), s * Math.sin(dir(Math.min(i, n - 1))), 0], look);
+}
+
+// A garden gate of pales cut to points with daylight between them, on two rails with a brace up from the foot of its left side, between two square posts (Plains, P1681). u0, u1: the gap between its posts; high: to the pales' points; pales: how many;
+// post: how thick the posts are; twin: a second post beside the right one.
+export function pointedGate(m, f, u0, u1, o, y, { high = 0.96, pales = 7, wide = 0.1, post = 0.13, twin = true, paint = gloss(0x1b1c1d, 'black') } = {}) {
+  const e = 0.06; for (const [a, b] of [[u0 - post, u0], [u1, u1 + post], ...(twin && m.level > 1 ? [[u1 + post + 0.015, u1 + post * 1.7]] : [])]) m.box(f, a, b, o - post / 2, o + post / 2, y - 0.3, y + high + 0.02, paint, { back: true });
+  if (m.level < 2) { m.box(f, u0, u1, o - 0.02, o + 0.02, y + 0.05, y + high - 0.06, { ...paint, whole: true }, { back: true }); return; }
+  for (const h of [0.24, high - 0.26]) m.box(f, u0 + 0.01, u1 - 0.01, o - 0.05, o - 0.012, y + h, y + h + 0.085, paint, { back: true, under: true });
+  const a = [u0 + 0.08, y + 0.32], b = [u1 - 0.04, y + high - 0.24], t = 0.045, q = [[a[0], a[1] - t], [b[0], b[1] - t], [b[0], b[1] + t], [a[0], a[1] + t]]; for (const [d, s] of [[-0.014, 1], [-0.048, -1]]) m.flat(f, q.map(([u, v]) => [u, o + d, v]), [0, s, 0], paint); m.flat(f, [[...q[3].slice(0, 1), o - 0.048, q[3][1]], [q[2][0], o - 0.048, q[2][1]], [q[2][0], o - 0.014, q[2][1]], [q[3][0], o - 0.014, q[3][1]]], [0, 0, 1], paint);
+  for (let i = 0; i < pales; i++) { // each pale a flat board under a point
+    const c = u0 + e + ((i + 0.0) * (u1 - u0 - 2 * e)) / (pales - 1), h = wide / 2, top = y + high - 0.015 * chance(i * 3.7 + u0), look = { ...paint, color: paint.color.map((v) => v * (0.85 + 0.4 * chance(i * 1.9 + u0))) }, line = [[c - h, y + 0.05], [c + h, y + 0.05], [c + h, top - 0.12], [c, top], [c - h, top - 0.12]];
+    for (const [d, s] of [[0.012, 1], [-0.012, -1]]) m.flat(f, line.map(([u, v]) => [u, o + d, v]), [0, s, 0], look); for (const [j, k, n] of [[1, 2, [1, 0, 0]], [2, 3, [0.7, 0, 0.7]], [3, 4, [-0.7, 0, 0.7]], [4, 0, [-1, 0, 0]]]) m.flat(f, [[line[j][0], o + 0.012, line[j][1]], [line[j][0], o - 0.012, line[j][1]], [line[k][0], o - 0.012, line[k][1]], [line[k][0], o + 0.012, line[k][1]]], n, look);
+  }
 }
 
 // A painted picket fence along a line of [u, o]: flat boards with a hand's gap on two rails, and a post at each end of every stretch. There from every distance, as one thin board far off.
@@ -853,4 +874,38 @@ export function copedBank(m, f, a, b, { top, foot, o: [o0, o1] = [3.1, 3.36], to
 export function ironGate(m, f, a, b, { o = 3.25, y0, y1, look, arch = false }) {
   if (m.level < 2) return; const near = m.level > 2, bar = (p, q, r = 0.009) => m.mesh.bar(f.at(p[0], o, p[1]), f.at(q[0], o, q[1]), r, look, near ? 6 : 3), c = (a + b) / 2, top = (u) => y1 + (arch ? 0.14 * (1 - ((u - c) / ((b - a) / 2)) ** 2) : 0), n = near ? 8 : 5;
   for (const y of [y0 + 0.05, y0 + 0.32, ...(arch ? [y1 - 0.02] : [y1])]) m.box(f, a, b, o - 0.012, o + 0.012, y - 0.013, y + 0.013, look, { under: true, back: true }); for (let i = 0; i <= n; i++) { const u = a + ((b - a) * i) / n; bar([u, y0], [u, top(u) + (arch ? 0 : 0.1)], i % n ? 0.009 : 0.016); if (arch && i) bar([a + ((b - a) * (i - 1)) / n, top(a + ((b - a) * (i - 1)) / n)], [u, top(u)], 0.012); }
+}
+
+const PIER_STONES = [0x8f8880, 0x807a72, 0x9c948a, 0x77706a, 0x988473, 0x8a847c].map(lin);
+// A pier of great rough granite boulders laid one on another, as the open fronts at Valhalla stand on (P35): its middle at u, o, `wide` along u and `deep` along o, from y0 to y1, n stones high, some of them in two halves; turn: round from the frame.
+export function boulderPier(m, f, u, o, { wide = 0.7, deep = 0.7, y0, y1, n = Math.max(2, Math.round((y1 - y0) / 0.42)), turn = 0, tones = PIER_STONES, seed = 1 }) {
+  if (m.level < 2) { m.box(f, u - wide / 2, u + wide / 2, o - deep / 2, o + deep / 2, y0 - 0.1, y1, { ...of('rubble', 0x95887a), whole: true }, { back: true }); return; }
+  const parts = Array.from({ length: n }, (_, i) => 0.75 + 0.6 * chance(seed + i * 3.3)), all = parts.reduce((a, b) => a + b, 0), c = Math.cos(turn), s = Math.sin(turn); let y = y0 - 0.06;
+  m.box(f, u - wide * 0.3, u + wide * 0.3, o - deep * 0.3, o + deep * 0.3, y0 - 0.1, y1 - 0.08, of('concrete', 0x4f473e), { back: true });
+  parts.forEach((p, i) => { const h = ((y1 - y0 + 0.06) * p) / all, r = (k) => chance(seed * 2.1 + i * 5.7 + k), two = i > 0 && i < n - 1 && r(1) > 0.62, how = { tones, square: 0.72, cut: 3, rough: 0.045, sides: [20, 11] }; for (const k of two ? [-1, 1] : [0]) { const a = k * wide * 0.25 + 0.05 * (r(2) - 0.5), b = 0.06 * (r(3) - 0.5); boulder(m, f, u + a * c - b * s, o + a * s + b * c, y + h / 2, [(two ? 0.56 : 0.98 + 0.2 * r(4)) * wide, (0.95 + 0.2 * r(5)) * deep, h * 1.1], turn + 0.3 * (r(6) - 0.5), seed + i * 7.1 + k, how); } y += h; });
+}
+
+const TUBE_WHITE = gloss(0xe3e6e2);
+// White painted rails of tube on round posts, following a curve: [u, o, y] from post to post (the bed before Valhalla, P100, P89). high: of the top rail; rails: how high each runs, as shares of that.
+export function roundRails(m, f, line, { high = 0.95, rails = [1, 0.64, 0.3], r = 0.022, post = 0.03, look = TUBE_WHITE } = {}) {
+  if (m.level < 1) return; const n = m.level > 2 ? 8 : 4; for (const [u, o, y] of line) m.mesh.bar(f.at(u, o, y - 0.15), f.at(u, o, y + high + 0.03), post, look, n); for (let i = 1; i < line.length; i++) for (const k of rails) m.mesh.bar(f.at(line[i - 1][0], line[i - 1][1], line[i - 1][2] + high * k), f.at(line[i][0], line[i][1], line[i][2] + high * k), r, look, n);
+}
+
+// Split logs stacked against a wall, their sawn ends to +o: u0 to u1, `deep` out from o, heaped to `high` in its middle over y (P100).
+export function logPile(m, f, { u0, u1, o, deep = 0.45, y, high = 0.8, seed = 1, bark = 0x6b4a35, sawn = [0xb5683a, 0xc47a48, 0xa85c34, 0xcf8d5c] }) {
+  const crown = (u) => y + high * (1 - 0.5 * Math.abs((2 * (u - u0)) / (u1 - u0) - 1) ** 2); if (m.level < 2) { m.box(f, u0, u1, o, o + deep, y - 0.1, y + high * 0.85, of('boards', sawn[0])); return; }
+  m.box(f, u0 + 0.05, u1 - 0.05, o, o + deep * 0.8, y - 0.1, y + high * 0.45, of('render', 0x2c1f18)); const d = m.level > 2 ? 0.125 : 0.22; for (let j = 0, v = y + d * 0.4; v < y + high; j++, v += d * 0.8) for (let i = 0, u = u0 + d / 2 + (j % 2) * d * 0.5; u < u1 - d / 2; i++, u += d * 0.98) { if (v > crown(u) - d * 0.3) continue;
+    const q = (k) => chance(seed + i * 3.1 + j * 7.7 + k), R = d * (0.42 + 0.12 * q(1)), e = o + deep * (0.9 + 0.2 * q(2)), k = m.level > 2 ? (q(3) > 0.5 ? 7 : 4) : 4, a0 = q(4) * 6.28, ring = Array.from({ length: k }, (_, t) => { const a = a0 + (t / k) * 6.28318, w = R * (0.85 + 0.25 * q(5 + t)); return [u + w * Math.cos(a), v + w * Math.sin(a)]; }); m.flat(f, ring.map(([p, h]) => [p, e, h]), [0, 1, 0], of('boards', sawn[Math.floor(q(12) * sawn.length)])); for (let t = 0; t < k; t++) { const [p, h] = ring[t], [p2, h2] = ring[(t + 1) % k]; m.flat(f, [[p, o, h], [p2, o, h2], [p2, e, h2], [p, e, h]], [(p + p2) / 2 - u, 0, (h + h2) / 2 - v], of('boards', bark)); } }
+}
+
+const BRANCHWOOD = [0x9a8f80, 0x87796a, 0xa99f90, 0x766959];
+// A walk-through arch of driftwood and crooked branches: bent boughs in pairs that cross at the top, with thinner ones woven along them. It runs along o from o0 to o1, half wide to either side of u; high: to its top; n: how many hoops.
+export function branchArch(m, f, { u, o0, o1, y, half = 1.2, high = 2.5, n = 5, r = 0.05, tones = BRANCHWOOD, seed = 1 }) {
+  const near = m.level > 2, look = (k) => of('boards', tones[Math.floor(chance(seed + k * 3.1) * tones.length)]), jig = (k, w = 0.14) => (chance(seed + k * 7.7) - 0.5) * 2 * w;
+  const at = (t, o, k) => { const a = Math.PI * t; return [u - half * Math.cos(a) * (1 + 0.1 * Math.sin(a * 2)) + jig(k), o + jig(k + 0.3, 0.2), y + high * Math.sin(a) ** 0.75 + (t > 0.02 && t < 0.98 ? jig(k + 0.6, 0.1) : 0)]; };
+  if (m.level < 2) { if (m.level > 0.5) for (const o of [o0, o1]) for (let j = 0; j < 4; j++) { const P = (t) => { const a = Math.PI * t; return f.at(u - half * Math.cos(a), o, y + high * Math.sin(a) ** 0.75); }; m.mesh.bar(P(j / 4), P((j + 1) / 4), 0.13, { ...of('boards', 0x8b7f70), whole: true }, 3); } return; }
+  const draw = (P, k, thick, sides) => { for (let j = 1; j < P.length; j++) m.mesh.bar(f.at(...P[j - 1]), f.at(...P[j]), thick * (1 - 0.35 * Math.abs((j - 0.5) / (P.length - 1) - 0.5)), look(k), sides); }, parts = near ? 9 : 5, hoops = near ? n * 2 : n;
+  for (let i = 0; i < hoops; i++) { const o = o0 + ((o1 - o0) * i) / (hoops - 1); draw(Array.from({ length: parts + 1 }, (_, j) => at(j / parts, o, i * 20 + j)), i, r * (0.8 + 0.5 * chance(seed + i)), near ? 7 : 4); }
+  for (let i = 0; i < (near ? 26 : 8); i++) { const t = 0.06 + 0.88 * chance(seed + i * 5.3), d = 0.2 * (chance(seed + i * 9.1) - 0.5), P = Array.from({ length: 5 }, (_, j) => at(Math.min(0.97, Math.max(0.03, t + (d * j) / 4)), o0 - 0.15 + ((o1 - o0 + 0.3) * j) / 4, 400 + i * 9 + j)); draw(P, i + 50, r * (0.35 + 0.4 * chance(seed + i * 2.3)), near ? 5 : 3); }
+  if (near) for (let i = 0; i < 40; i++) { const t = 0.04 + 0.92 * chance(seed + i * 4.1), o = o0 + (o1 - o0) * chance(seed + i * 6.7), p = at(t, o, 800 + i), a = Math.PI * t; m.mesh.bar(f.at(...p), f.at(p[0] - Math.cos(a) * 0.3 + jig(i, 0.25), p[1] + jig(i + 9, 0.3), p[2] + Math.sin(a) * 0.3), 0.012, look(i + 90), 4); }
 }
