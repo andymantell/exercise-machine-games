@@ -189,7 +189,7 @@ export function gabledWing(m, f, { a, w, R, E, d0, d1, from, walls: [gable, side
 }
 
 // Upright boards set edge to edge with a narrow batten nailed over each joint (Moonrock, Bryher, P564). top: [[u, y], ...] left to right; gap: from batten to batten; look: its paint; out: how far a batten stands proud.
-export function battenBoards(m, g, { u0, u1, o = 0, y0, top, holes = [], look, gap = 0.29, batten = 0.05, out = 0.026, from = u0 + 0.06, seed = 1 }) {
+export function battenWall(m, g, { u0, u1, o = 0, y0, top, holes = [], look, gap = 0.29, batten = 0.05, out = 0.026, from = u0 + 0.06, seed = 1 }) {
   m.wall(g, { u0, u1, o, y0, top, look, holes }); if (m.level < 2) return; const y = lineAt(top);
   const gap0 = { ...look, color: look.color.map((v) => v * 0.42) }, cut = (a, b, list) => { let low = y0; for (const h of [...list, null]) { const high = h ? h.y0 : Math.min(y(a), y(b)) - 0.01; if (high > low + 0.05) m.flat(g, [[a, o + 0.003, low], [b, o + 0.003, low], [b, o + 0.003, high], [a, o + 0.003, high]], [0, 1, 0], gap0); low = h ? h.y1 : 0; } }; // the dark line where board and batten meet
   for (let u = from, i = 0; u < u1 - batten; i++, u += gap * (0.94 + 0.12 * chance(seed + i * 2.3))) {

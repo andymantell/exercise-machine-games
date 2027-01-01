@@ -11,7 +11,7 @@ import { barrelGrill, milkChurn, plankBench } from '../kit/furniture.js';
 import { lettering } from '../kit/lettering.js';
 import { grow } from '../kit/planting.js';
 import { bargeLine, crest, slatePitch } from '../kit/roofs.js';
-import { backBlock, battenBoards, OLD_RUBBLE, wallFace, wallFlank, wallRear } from '../kit/walls.js';
+import { backBlock, battenWall, OLD_RUBBLE, wallFace, wallFlank, wallRear } from '../kit/walls.js';
 import { cementTopped, crossGate } from '../kit/yardwalls.js';
 
 export const T = new Frame(-2119.17, -5113.62, 0.9997, 0.0229), G = new Frame(-2112.97, -5113.66, 0.9858, -0.1682);
@@ -55,11 +55,11 @@ function wing(m) {
   // the stone foot, and the boards that hang over it
   wallFace(m, G, { u0: -0.1, u1: LG, y0: FOOT, top: [[-0.1, BOARDS + 0.02], [LG, BOARDS + 0.02]], stone: TAN, seed: 31 }); wallFlank(m, G, LG, 1, { o0: -0.6, o1: 0, y0: FOOT, top: BOARDS, stone: TAN, seed: 37 }); quoins(m, G, LG, 1, 0, 22.9, 24.3, 41);
   const one = light(0.72, 1.28, 24.47, 25.45, [], [1, 2], { deep: 0.06 }), three = light(2.82, 4.3, 24.47, 25.45, [0.33, 0.67], [1, 2], { deep: 0.06, ajar: 0 }), side = light(-2.47, -1.92, 24.6, 25.5, [], [1, 2], { deep: 0.06 });
-  battenBoards(m, G, { u0: -0.1, u1: LG + P, o: P, y0: BOARDS, top: [[-0.1, GEAVE + 0.02], [LG + P, GEAVE + 0.02]], holes: some ? [one, three] : [], look: BLUE, seed: 3, from: 0.06 });
+  battenWall(m, G, { u0: -0.1, u1: LG + P, o: P, y0: BOARDS, top: [[-0.1, GEAVE + 0.02], [LG + P, GEAVE + 0.02]], holes: some ? [one, three] : [], look: BLUE, seed: 3, from: 0.06 });
   const roof = (o) => GRIDGE - (o > GMID ? ((GRIDGE - GEAVE) * (o - GMID)) / -GMID : ((GRIDGE - GBACK) * (GMID - o)) / (GMID - GREAR)) - 0.02, line = (...os) => os.map((o) => [s * o, roof(o)]).sort((p, q) => p[0] - q[0]);
-  battenBoards(m, g, { u0: -P, u1: 0.5, o: P, y0: BOARDS - 0.03, top: [[-P, roof(0)], [0.5, roof(-0.5)]], look: BLUE, seed: 5, from: 0.12 }); battenBoards(m, g, { u0: 0.5, u1: -GREAR, o: P, y0: 23.8, top: line(-0.5, GMID, GREAR), holes: some ? flipped(s, [side]) : [], look: BLUE, seed: 7, from: 0.5 });
+  battenWall(m, g, { u0: -P, u1: 0.5, o: P, y0: BOARDS - 0.03, top: [[-P, roof(0)], [0.5, roof(-0.5)]], look: BLUE, seed: 5, from: 0.12 }); battenWall(m, g, { u0: 0.5, u1: -GREAR, o: P, y0: 23.8, top: line(-0.5, GMID, GREAR), holes: some ? flipped(s, [side]) : [], look: BLUE, seed: 7, from: 0.5 });
   m.flat(G, [[-0.1, 0, BOARDS], [LG + P, 0, BOARDS], [LG + P, P, BOARDS], [-0.1, P, BOARDS]], [0, 0, -1], BLUE); m.flat(g, [[0.5, 0, 23.8], [-GREAR, 0, 23.8], [-GREAR, P, 23.8], [0.5, P, 23.8]], [0, 0, -1], BLUE); m.flat(g, [[0.5, 0, 23.8], [0.5, P, 23.8], [0.5, P, BOARDS], [0.5, 0, BOARDS]], [-1, 0, 0], BLUE);
-  const B = G.back(0, 0); battenBoards(m, B, { u0: -LG - P, u1: -0.9, o: -GREAR, y0: 23.4, top: [[-LG - P, GBACK], [-0.9, GBACK]], look: BLUE, seed: 9 });
+  const B = G.back(0, 0); battenWall(m, B, { u0: -LG - P, u1: -0.9, o: -GREAR, y0: 23.4, top: [[-LG - P, GBACK], [-0.9, GBACK]], look: BLUE, seed: 9 });
   m.box(g, 0.5, -GREAR, -0.3, 0.02, 22.6, 23.8, CEMENT); m.box(g, 0.45, 2.9, 0.02, 0.3, 22.7, 23.42, CEMENT); if (fine) m.box(g, 2.9, 4.6, 0.02, 0.7, 22.9, 23.62, CEMENT); // plinth and steps
   slatePitch(m, G, { u0: -0.2, u1: LG + 0.14, top: [GMID, GRIDGE + 0.05], foot: [0.16, GEAVE - 0.06], kind: BROWN, grown: lichen({ ridge: 0.28, all: 0.09, right: 0.2, seed: 8 }), seed: 8, fascia: BLUE, high: 0.12, spout: BLACK, gauge: 0.15, wide: 0.24 });
   slatePitch(m, G, { u0: 0.4, u1: LG + 0.14, top: [GMID, GRIDGE + 0.05], foot: [GREAR - 0.14, GBACK - 0.06], kind: BROWN, seed: 12, fascia: BLUE, high: 0.12, spout: BLACK, gauge: 0.15, wide: 0.24 });
