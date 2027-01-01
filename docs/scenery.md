@@ -47,12 +47,13 @@ Made one at a time. Positions, plans and heights are off the LiDAR and OpenStree
 | Star Castle | 1593 | plan off five photographs solved together and the LiDAR (`src/scenery/made/starcastle.js`); its west side and the ditch are judged |
 | Cromwell's Castle | 1651 to 1652 | platform and tower off the LiDAR |
 | Old Blockhouse, Tresco | 1548 to 1552; platform 2.1 m high, sides, doorway 1.4 by 1.8 m, seven steps and the later room of 3.5 by 2.6 m (Historic England, list entry 1013662) | placed and its broken wall tops measured on the LiDAR, checked on an aerial photograph of 26 September 2018. How dark the stone is, and the chimney's size, are by eye |
-| Telegraph Tower and Buzza Tower 1803, Smith Monument 1872 | listing texts | |
+| Telegraph Tower 1803, Smith Monument 1872 | listing texts | |
+| Buzza Tower, a windmill of 1821, a memorial since 1911 and 1912 | Wikipedia; the Mills Archive | |
 | Churches | St Mary's 1838, St Nicholas 1879, Methodist 1899 | others are not dated here, so always stand |
 | Tresco Abbey | 1834 on; square tower 1891 | the tower is left out before 1891 |
 | Halangy Down mast | 1969; 76.2 m tower (planning application P/24/032) | the aerial on top is about 11 m, **measured on photographs** (two, by different ways, give 87 and 88 m in all). OpenStreetMap says 120 m, which is not used. Dish positions are **estimated** |
 | Power station chimney | a 1 MW set "requiring a larger chimney" was agreed in September 1971 (SWEB chronology, wpehs.org.uk supplement 28); a photograph of 1972 has no chimney, so it is shown from 1973 | 32 m, give or take 2, **measured on a photograph** against the church and Buzza Tower |
-| Telegraph masts | | heights and the year 1970 are **estimated** |
+| Telegraph masts | the tall one's place and height: P409, P411 | the other two's heights and the year 1970 are **estimated** |
 
 **Old concrete** (path kinds 6, 8 and 9 in ground.js) is ribbed across where it was tamped, laid in bays with moss in the joints, cracked and dirty at its
 edges, after the lane and the campsite's drive on St Martin's (P721, P725, P764). Kind 8 is a drive's steep head with deep ribs, 9 its end going under sand.

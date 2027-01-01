@@ -119,3 +119,27 @@ export function wallFlue(m, f, u, { off = 0.13, y0, bend, clear = 0.32, aside = 
   B([u, off, y0], p, 1); B([u, off, bend - 0.18], [(u + q[0]) / 2, (off + clear) / 2, bend], 1.07); B([(u + q[0]) / 2, (off + clear) / 2, bend], [q[0], clear, q[2] + 0.04], 1.07); B([q[0], clear, q[2]], [q[0], clear, y1 - 0.1], 1); B([q[0], clear, y1 - 0.14], [q[0], clear, y1], 0.9, top); B([u, off, y0], [u, off, y0 + 0.09], 1.14);
   if (m.level > 1) for (const y of clips) { B([u, off, y - 0.018], [u, off, y + 0.018], 1.16, top); m.box(f, u + r, u + r + 0.03, 0, off, y - 0.018, y + 0.018, look, { under: true }); }
 }
+
+// A rail of thin round bars round a terrace, hoops standing on its top bar here and there (P1691). line: [u, o, foot, head] from post to post; hoops: how far along the longest stretch each ring stands, in metres of u;
+// gate: [the stretch that is one, the u where it opens], a stouter bar there.
+export function hoopedRail(m, f, line, { look = STEEL, gap = 0.105, hoops = [], gate = null, r = 0.05 } = {}) {
+  if (m.level < 1) return; const near = m.level > 2, bar = (p, q, w, n = near ? 6 : 4) => m.mesh.bar(f.at(...p), f.at(...q), w, look, n), on = (i, t) => line[i - 1].map((v, k) => v + (line[i][k] - v) * t);
+  for (let i = 1; i < line.length; i++) {
+    const [a, b] = [line[i - 1], line[i]], l = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.round(l / (near ? gap : m.level > 1 ? gap * 2 : 0.6)));
+    bar([a[0], a[1], a[3] - 0.1], [b[0], b[1], b[3] - 0.1], 0.014); bar([a[0], a[1], a[2] + 0.06], [b[0], b[1], b[2] + 0.06], 0.014);
+    for (let k = 1; k < n; k++) { const p = on(i, k / n); bar([p[0], p[1], p[2] + 0.06], [p[0], p[1], p[3] - 0.1], near ? 0.0075 : 0.011, near ? 5 : 3); }
+  }
+  for (const [u, o, y, z] of [line[0], ...line.slice(-2)]) bar([u, o, y - 0.3], [u, o, z + 0.03], 0.028); if (gate) { const [i, u] = gate, t = (u - line[i][0]) / (line[i + 1][0] - line[i][0]), p = on(i + 1, t); bar([u, p[1], p[2] - 0.05], [u, p[1], p[3] - 0.08], 0.018); }
+  if (near) for (const u of hoops) { const i = line.findIndex((q, k) => k && q[0] >= u); if (i < 1) continue; const p = on(i, (u - line[i - 1][0]) / (line[i][0] - line[i - 1][0])), at = (k) => [u + r * Math.cos((k / 12) * 6.2832), p[1], p[3] - 0.05 + r * Math.sin((k / 12) * 6.2832)]; for (let k = 0; k < 12; k++) bar(at(k), at(k + 1), 0.006, 4); }
+}
+
+const PALEWOOD = of('boards', 0xa79c8b);
+// A wind screen along a terrace: timber posts under a flat handrail, and clear glass between them shown by its edges and two thin wires, as glass itself can't be seen through here (P1349, P1557). line: [u, o, floor] places; high: of the handrail.
+export function terraceRail(m, f, line, { high = 1.1, gap = 1.25, post = 0.09, look = PALEWOOD, wires = 2 } = {}) {
+  for (let i = 1; i < line.length; i++) {
+    const [g, L] = stretch(f, line[i - 1], line[i]), y0 = line[i - 1][2], y1 = line[i][2], Y = (u) => y0 + ((y1 - y0) * u) / L, n = Math.max(1, Math.round(L / gap));
+    m.mesh.bar(g.at(0, 0, y0 + high), g.at(L, 0, y1 + high), m.level > 1 ? 0.045 : 0.07, look, 4); if (m.level < 1) continue;
+    for (let j = i > 1 ? 1 : 0; j <= n; j += m.level > 1 ? 1 : 2) { const u = (L * j) / n; m.box(g, u - post / 2, u + post / 2, -post / 2, post / 2, Y(u) - 0.3, Y(u) + high, look, { back: true }); }
+    if (m.level > 1) for (let k = 1; k <= wires; k++) { const h = (high * k) / (wires + 1); m.mesh.bar(g.at(0, 0, y0 + h), g.at(L, 0, y1 + h), 0.008, of('render', 0xaeb2b2), 3); }
+  }
+}
