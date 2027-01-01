@@ -392,6 +392,7 @@ import { GARRISON_PAIRS } from './garrisonpairs.js';
 import { WHITE_HIPPED_PAIRS } from './whitehippedpairs.js';
 import { GARRISON_TERRACE } from './garrisonterrace.js';
 import { SOLAR_HOUSE } from './solarhouse.js';
+import { TERRACE_AND_GABLE } from './terraceandgable.js';
 import { GARRISON_GREY } from './garrisongrey.js';
 import { GARRISON_PINK } from './garrisonpink.js';
 import { GARRISON_WHITE } from './garrisonwhite.js';
@@ -754,6 +755,7 @@ export const MADE = {
   ...WHITE_HIPPED_PAIRS,
   ...GARRISON_TERRACE,
   ...SOLAR_HOUSE,
+  ...TERRACE_AND_GABLE,
   ...GARRISON_GREY,
   ...GARRISON_PINK,
   ...GARRISON_WHITE,
