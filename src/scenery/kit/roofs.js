@@ -58,13 +58,13 @@ export const bargeBoard = (m, f, [u, o, y], [v, p, z], out, look = UPVC, deep = 
 
 const CAPSTONE = of('concrete', 0x8f887b);
 // Coping up a gable that looks along +o or -o of `g`: stones that stand over the slates, a small block at the top, one carved foot each side. half, eave: one number, or [left, right] where the two slopes differ.
-export function gableCopings(m, g, { mid, half: wide, eave: low, top, thick = 0.13, back = -0.32, front = 0.05, look = CAPSTONE, ends = true, bed = false }) { // ends: its feet and the block on its point, unless they are made otherwise (`gableBlock`); bed: mortar in the joints of a thick one, or the sky shows through them
+export function gableCopings(m, g, { mid, half: wide, eave: low, top, thick = 0.13, back = -0.32, front = 0.05, look = CAPSTONE, ends = true, bed = false, off = 0 }) { // ends: its feet and the block on its point, unless they are made otherwise (`gableBlock`); bed: mortar in the joints of a thick one, or the sky shows through them; off: how far from the point each slope begins, a number or [left, right], where a stack stands on the gable
   for (const s of [-1, 1]) {
-    const [half, eave] = [wide, low].map((v) => (Array.isArray(v) ? v[s > 0 ? 1 : 0] : v)), fall = (top - eave) / half, n = m.level > 2 ? Math.max(2, Math.round(half / 0.62)) : 1; for (let i = 0; i < n; i++) { const a = (half * i) / n + (i ? 0.004 : 0), b = (half * (i + 1)) / n - 0.004, tone = 0.9 + 0.18 * chance(mid + s * 3 + i * 7.7); block(m, g, a, b, back, front, 0, thick, { ...look, color: look.color.map((v) => v * tone) }, { back: true, c: 0.014, way: ([u, o, y]) => [mid + s * u, o, top - fall * u + y] }); }
-    if (m.level < 3) m.flat(g, [[mid, back, top + thick], [mid, front, top + thick], [mid + s * half, front, eave + thick], [mid + s * half, back, eave + thick]], [s * fall, 0, 1], look); // their tops, which `block` leaves out further off
-    if (m.level < 2) m.flat(g, [[mid, back, top], [mid, front, top], [mid + s * half, front, eave], [mid + s * half, back, eave]], [-s * fall, 0, -1], look); // and from afar what is under them, or the sky shows along the gable
-    if (bed && m.level > 2) for (const [h, way] of [[thick - 0.016, 1], [0.016, -1]]) m.flat(g, [[mid, back + 0.02, top + h], [mid, front - 0.02, top + h], [mid + s * half, front - 0.02, eave + h], [mid + s * half, back + 0.02, eave + h]], [s * fall * way, 0, way], { ...look, color: look.color.map((v) => v * 0.7) });
-    if (bed && m.level > 2) for (const [o, way] of [[front - 0.02, 1], [back + 0.02, -1]]) m.flat(g, [[mid, o, top], [mid + s * half, o, eave], [mid + s * half, o, eave + thick - 0.015], [mid, o, top + thick - 0.015]], [0, way, 0], { ...look, color: look.color.map((v) => v * 0.7) });
+    const [half, eave, from] = [wide, low, off].map((v) => (Array.isArray(v) ? v[s > 0 ? 1 : 0] : v)), fall = (top - eave) / half, peak = top - fall * from, q = mid + s * from, n = m.level > 2 ? Math.max(2, Math.round((half - from) / 0.62)) : 1; for (let i = 0; i < n; i++) { const a = from + ((half - from) * i) / n + (i ? 0.004 : 0), b = from + ((half - from) * (i + 1)) / n - 0.004, tone = 0.9 + 0.18 * chance(mid + s * 3 + i * 7.7); block(m, g, a, b, back, front, 0, thick, { ...look, color: look.color.map((v) => v * tone) }, { back: true, c: 0.014, way: ([u, o, y]) => [mid + s * u, o, top - fall * u + y] }); }
+    if (m.level < 3) m.flat(g, [[q, back, peak + thick], [q, front, peak + thick], [mid + s * half, front, eave + thick], [mid + s * half, back, eave + thick]], [s * fall, 0, 1], look); // their tops, which `block` leaves out further off
+    if (m.level < 2) m.flat(g, [[q, back, peak], [q, front, peak], [mid + s * half, front, eave], [mid + s * half, back, eave]], [-s * fall, 0, -1], look); // and from afar what is under them, or the sky shows along the gable
+    if (bed && m.level > 2) for (const [h, way] of [[thick - 0.016, 1], [0.016, -1]]) m.flat(g, [[q, back + 0.02, peak + h], [q, front - 0.02, peak + h], [mid + s * half, front - 0.02, eave + h], [mid + s * half, back + 0.02, eave + h]], [s * fall * way, 0, way], { ...look, color: look.color.map((v) => v * 0.7) });
+    if (bed && m.level > 2) for (const [o, way] of [[front - 0.02, 1], [back + 0.02, -1]]) m.flat(g, [[q, o, peak], [mid + s * half, o, eave], [mid + s * half, o, eave + thick - 0.015], [q, o, peak + thick - 0.015]], [0, way, 0], { ...look, color: look.color.map((v) => v * 0.7) });
     if (ends) m.box(g, Math.min(mid + s * (half - 0.14), mid + s * (half + 0.14)), Math.max(mid + s * (half - 0.14), mid + s * (half + 0.14)), back, front, eave - 0.34, eave + thick * 0.8, look, { under: true, back: true });
   }
   if (ends) m.box(g, mid - 0.15, mid + 0.15, back, front, top - 0.05, top + thick + 0.12, look, { back: true });
@@ -141,9 +141,9 @@ export function seamedZinc(m, f, { u0, u1, top: [o0, y0], foot: [o1, y1], pitch 
   m.flat(f, [[u0, ...at(0, -thick)], [u1, ...at(0, -thick)], [u1, ...at(1, -thick)], [u0, ...at(1, -thick)]], out.map((v) => -v), UPVC);
 }
 
-const CELLS = gloss(0x141b2b, 'navy', 70), RACK = gloss(0x1b1d22, 'black');
-// Solar panels side by side on a slope from `top` to `foot` ([o, y] on the tiles): `across` of them in `down` rows, a hand above the roof in thin black frames.
-export function solarPanels(m, f, { u0, u1, top: [o0, y0], foot: [o1, y1], across, down = 1, lift = 0.11 }) {
+const NAVY_CELLS = gloss(0x141b2b, 'navy', 70), RACK = gloss(0x1b1d22, 'black');
+// Solar panels side by side on a slope from `top` to `foot` ([o, y] on the tiles): `across` of them in `down` rows, a hand above the roof in thin black frames. cells: their look, if they are blacker than most.
+export function solarPanels(m, f, { u0, u1, top: [o0, y0], foot: [o1, y1], across, down = 1, lift = 0.11, cells: CELLS = NAVY_CELLS }) {
   const L = Math.hypot(o1 - o0, y1 - y0), s = Math.sign(o1 - o0), out = [0, ((y0 - y1) / L) * s, Math.abs(o1 - o0) / L], at = (u, t, h) => [u, o0 + (o1 - o0) * t + out[1] * h, y0 + (y1 - y0) * t + out[2] * h], one = m.level > 1, A = one ? across : 1, D = one ? down : 1, g = one ? 0.012 : 0, sheet = (a, b, p, q, h, look) => m.flat(f, [at(a, p, h), at(b, p, h), at(b, q, h), at(a, q, h)], out, look);
   for (let i = 0; i < A; i++) for (let j = 0; j < D; j++) { const a = u0 + ((u1 - u0) * i) / A + g, b = u0 + ((u1 - u0) * (i + 1)) / A - g, p = (j + g) / D, q = (j + 1 - g) / D; sheet(a, b, p, q, lift, one ? RACK : CELLS); if (one) sheet(a + 0.03, b - 0.03, p + 0.03 / L, q - 0.03 / L, lift + 0.004, CELLS); if (m.level > 2) for (const t of [1 / 3, 2 / 3]) { const u = a + (b - a) * t; sheet(u - 0.004, u + 0.004, p + 0.04 / L, q - 0.04 / L, lift + 0.006, RACK); } }
   for (const [t, n] of [[0, -1], [1, 1]]) m.flat(f, [at(u0, t, 0.02), at(u1, t, 0.02), at(u1, t, lift), at(u0, t, lift)], [0, n * s, 0], RACK); for (const [u, n] of [[u0, -1], [u1, 1]]) m.flat(f, [at(u, 0, 0.02), at(u, 1, 0.02), at(u, 1, lift), at(u, 0, lift)], [n, 0, 0], RACK);
@@ -589,6 +589,17 @@ export function sunk(m, f, shift, draw) {
   };
   try { draw(); } finally { delete mesh.poly; } const P = mesh.position;
   for (let i = from; i < mesh.vertices; i++) { const x = P[i * 3] - f.x, z = P[i * 3 + 2] - f.z; P[i * 3 + 1] += shift(x * f.t[0] + z * f.t[1], x * f.n[0] + z * f.n[1], P[i * 3 + 1]); }
+}
+
+// The moulded feet of a coping, as Trinity House gave its cottages (P698): at each end of the slope a flat slab stands out past the wall on a block whose underside curves back to it. g, mid, half: as for `gableCopings`, half to the wall's own corner; y: the slab's top;
+// out: how far it stands past the corner, one number or [left, right]; high: slab and moulding together; cap: the slab; inn: how far it reaches in over the slates; sides: which ends, 1 towards more u.
+export function mouldedKneelers(m, g, { mid, half: wide, y, out = 0.4, high = 0.5, cap = 0.19, inn = 0.22, back = -0.32, front = 0.05, look = CAPSTONE, sides = [1, -1] }) {
+  if (m.level < 1) return; const reach = out;
+  for (const s of sides) {
+    const out = Array.isArray(reach) ? reach[s > 0 ? 1 : 0] : reach, half = Array.isArray(wide) ? wide[s > 0 ? 1 : 0] : wide, U = (d) => mid + s * (half + d), box = (a, b, p, q, o0, o1) => block(m, g, Math.min(U(a), U(b)), Math.max(U(a), U(b)), o0, o1, p, q, look, { back: true, c: 0.012 }); box(-inn, out, y - cap, y, back, front + 0.02); if (m.level < 2) { box(-inn, out * 0.6, y - high, y - cap, back, front); continue; }
+    const n = m.level > 2 ? 6 : 3, low = high - cap, line = [[out - 0.05, y - cap - low * 0.3], ...Array.from({ length: n }, (_, i) => { const t = ((i + 1) / n) * (Math.PI / 2); return [(out - 0.05) * (1 - Math.sin(t)), y - cap - low * (0.3 + 0.7 * (1 - Math.cos(t)))]; })], all = [[out - 0.05, y - cap], ...line];
+    for (let i = 1; i < all.length; i++) { const [a, p] = all[i - 1], [b, q] = all[i], L = Math.hypot(b - a, q - p) || 1; m.flat(g, [[U(a), back, p], [U(a), front, p], [U(b), front, q], [U(b), back, q]], [(s * (p - q)) / L, 0, -(a - b) / L], look); for (const [o, w] of [[front, 1], [back, -1]]) m.flat(g, [[U(-inn), o, p], [U(a), o, p], [U(b), o, q], [U(-inn), o, q]], [0, w, 0], look); }
+  }
 }
 
 // A wide dormer whose own slates run down from near the ridge, flatter than the roof they leave (the grey house above the White House, P1571): f looks out of it, its front at o from u0 to u1, glass in it as `holes`.
