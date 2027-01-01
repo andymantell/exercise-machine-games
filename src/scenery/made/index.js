@@ -148,6 +148,7 @@ import { CHY_CARN } from './chycarn.js';
 import { CHURCH_STREET } from './churchstreet.js';
 import { QUARTER_DECK } from './quarterdeck.js';
 import { HAYCOCKS } from './haycocks.js';
+import { MUSEUM } from './museum.js';
 import { BELOW_BUZZA_TOWER } from './belowbuzzatower.js';
 import { BUZZA_STREET } from './buzzastreet.js';
 import { BUZZA_TANK } from './buzzahill.js';
@@ -592,6 +593,7 @@ export const MADE = {
   ...AIRPORT,
   ...AIRPORTFIRE,
   ...HILLFOOT,
+  ...MUSEUM,
   ...SEASPRAY_TRESCO,
   ...GLEN_HOUSE, ...COMMUNITY_CENTRE,
 };

@@ -550,3 +550,16 @@ export function clearDoor(m, f, o, { u0, u1, y0, y1, sill, across = 2, up = 4, p
   for (let i = 1; i < across; i++) { const u = a + ((b - a) * i) / across; B(u - 0.012, u + 0.012, sill, t, -0.03, 0); } for (let j = 1; j < up; j++) { const y = sill + ((t - sill) * j) / up; B(a, b, y - 0.012, y + 0.012, -0.03, 0); }
   if (m.level < 3) return; const DIM = of('render', 0x2a2826), u = (hand < 0 ? u0 + e : u1 - e) - hand * 0.045; m.box(f, u - 0.012, u + 0.012, o + 0.005, o + 0.05, sill + 0.06, sill + 0.17, DIM, { under: true }); if (slot) m.box(f, (a + b) / 2 - 0.12, (a + b) / 2 + 0.12, o - 0.008, o + 0.012, sill - 0.17, sill - 0.12, DIM, { under: true });
 }
+
+const CAST_SLAB = of('concrete', 0x8d8678), GALVANISED_BALCONY = gloss(0x8b9296, 'grey', 150), WIRED_SHEET = of('concrete', 0x929a9a);
+// A balcony of the 1960s: a cast slab built out from the wall at o from u0 to u1, its top at y, with a rail of flat steel round its three open sides. infill: 'bars', 'sheets' (ribbed grey sheets behind the rail) or 'boards' (painted solid, as some tenants do; `side` is then the look of its two ends). (The flats over the museum, P1568.)
+export function slabBalcony(m, f, { u0, u1, o = 0, out = 0.5, y, high = 0.95, deep = 0.2, infill = 'bars', slab = CAST_SLAB, steel = GALVANISED_BALCONY, sheet = WIRED_SHEET, side = sheet }) {
+  const some = m.level > 0.5, fine = m.level > 1, e = o + out, top = y + high; m.box(f, u0, u1, o, e, y - (some ? deep : 0.3), y, slab, { under: true });
+  const solid = infill !== 'bars', g0 = y + (solid ? 0.04 : 0.1); if (!some) { const pale = { ...(solid ? sheet : steel), whole: true }; m.box(f, u0 + 0.02, u1 - 0.02, o, e - 0.02, y - 0.02, top, solid ? pale : { ...pale, color: pale.color.map((v) => v * 0.5 + 0.12) }); return; }
+  const r = fine ? 0.02 : 0.035, B = (a, b, p, q, c, d, look) => m.box(f, a, b, p, q, c, d, look, { under: true, back: true }), bar = infill === 'bars' ? 0.115 : 0.9;
+  for (const [a, b, p, q] of [[u0, u1, e - 2 * r, e], [u0, u0 + 2 * r, o, e], [u1 - 2 * r, u1, o, e]]) { B(a, b, p, q, top - 0.03, top, steel); if (fine) B(a, b, p + 0.012, q - 0.012, y + 0.07, y + 0.1, steel); }
+  if (solid) { B(u0 + 0.01, u1 - 0.01, e - 0.05, e - 0.012, g0, top - 0.07, sheet); for (const [a, b] of [[u0 + 0.008, u0 + 0.03], [u1 - 0.03, u1 - 0.008]]) B(a, b, o, e - 0.05, g0, top - 0.07, side); }
+  const along = (L) => { const n = Math.max(1, Math.round(L / (fine ? bar : Math.max(bar, 0.3)))); return Array.from({ length: n + 1 }, (_, i) => i / n); }, t = fine ? 0.008 : 0.014, up = (u, p, k) => B(u - t * k, u + t * k, p - t * k, p + t * k, y, top - 0.03, steel);
+  const W = u1 - u0 - 2 * r; if (infill !== 'boards') for (const k of along(W)) up(u0 + r + W * k, e - r, solid || k === 0 || k === 1 ? 2 : 1); if (!solid) for (const k of along(out).slice(0, -1)) for (const u of [u0 + r, u1 - r]) up(u, o + 0.02 + (out - r - 0.02) * k, 1);
+  if (infill === 'sheets' && m.level > 2) for (let i = 1, n = Math.round(W / 0.09); i < n; i++) { const u = u0 + r + (W * i) / n; m.box(f, u - 0.012, u + 0.012, e - 0.014, e - 0.004, g0, top - 0.07, sheet); }
+}
