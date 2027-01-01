@@ -20,9 +20,35 @@ from shapely.ops import unary_union
 
 # name: text, package, weight, stretch across, extra space between letters, extra between words (shares of a capital), what is added to every stroke
 SIGNS = {
+    "inn the": ("The", "im-fell-english", 400, 1.0, 0.04, 0, 0.01),  # the Old Town Inn's green sign, big and small capitals (P1545)
+    "inn ld": ("LD", "im-fell-english", 400, 1.0, 0.04, 0, 0.01),
+    "inn t": ("T", "im-fell-english", 400, 1.0, 0.04, 0, 0.01),
+    "inn own": ("OWN", "im-fell-english", 400, 1.0, 0.04, 0, 0.01),
+    "inn i": ("I", "im-fell-english", 400, 1.0, 0.04, 0, 0.01),
+    "inn nn": ("NN", "im-fell-english", 400, 1.0, 0.04, 0, 0.01),
+    "inn oti": ("OTI", "limelight", 400, 1, 0.03, 0.05, 0),  # its white board of 2019 (P48)
+    "inn oldtown": ("The Old Town Inn", "special-elite", 400, 1, 0.03, 0.05, 0),
+    "inn pub food": ("Traditional Pub Food", "special-elite", 400, 1, 0.03, 0.05, 0),
+    "inn cask": ("Cask Ales", "special-elite", 400, 1, 0.03, 0.05, 0),
+    "inn beer": ("Large Beer Garden", "special-elite", 400, 1, 0.03, 0.05, 0),
+    "inn function": ("& Function Room", "special-elite", 400, 1, 0.03, 0.05, 0),
+    "inn superior": ("Superior", "special-elite", 400, 1, 0.03, 0.05, 0),
+    "inn old town inn": ("OLD TOWN INN", "patrick-hand-sc", 400, 1, 0.03, 0.05, 0),  # its blackboard (P48)
+    "inn food served daily": ("FOOD SERVED DAILY", "patrick-hand-sc", 400, 1, 0.03, 0.05, 0),
+    "inn a great selection": ("A GREAT SELECTION", "patrick-hand-sc", 400, 1, 0.03, 0.05, 0),
+    "inn of cider real ales": ("OF CIDER & REAL ALES", "patrick-hand-sc", 400, 1, 0.03, 0.05, 0),
+    "inn to enjoy in one of": ("TO ENJOY IN ONE OF", "patrick-hand-sc", 400, 1, 0.03, 0.05, 0),
+    "inn our beer gardens": ("OUR BEER GARDENS", "patrick-hand-sc", 400, 1, 0.03, 0.05, 0),
+    "inn we also serve an": ("WE ALSO SERVE AN", "patrick-hand-sc", 400, 1, 0.03, 0.05, 0),
+    "inn amazing sunday": ("AMAZING SUNDAY", "patrick-hand-sc", 400, 1, 0.03, 0.05, 0),
+    "inn roast": ("ROAST", "patrick-hand-sc", 400, 1, 0.03, 0.05, 0),
     "the new inn": ("THE NEW INN", "goudy-bookletter-1911", 400, 1.0, 0.06, 0.18, 0.01),  # white on the blue board; the curls on its first and last letters are drawn in newinn.js (P1212, P706)
     "carnwethers": ("Carnwethers", "gelasio", 400, 1.0, 0.05, 0, 0.01),  # a slate by the front door, two lines (P1509)
     "carnwethers house": ("House", "gelasio", 400, 1.0, 0.05, 0, 0.01),
+    "the seven": ("THE SEVEN", "tinos", 400, 0.82, 0.03, 0.02, 0.012),  # the Seven Stones, a narrow painted roman (P583, P1003)
+    "stones inn": ("STONES INN", "tinos", 400, 0.82, 0.03, 0.02, 0.012),
+    "sevenstones": ("SEVENSTONES", "domine", 700, 0.8, 0.0, 0, 0.01),  # yellow on a green board on the gate (P1003)
+    "the seven stones": ("The Seven Stones", "architects-daughter", 400, 1.05, 0.02, 0.1, 0),  # in chalk (P1003)
     "the harbourside": ("The Harbourside", "architects-daughter", 400, 1.05, 0.02, 0.1, 0),  # pen writing on blue (P199)
     "mermaid inn": ("MERMAID INN", "rokkitt", 800, 1.0, 0.03, 0.05, 0),  # a fat slab serif (P188)
     "mermaid bar": ("BAR & RESTAURANT", "rokkitt", 600, 1.0, 0.06, 0.05, 0),
@@ -31,6 +57,8 @@ SIGNS = {
     "hotel": ("HOTEL", "cabin", 700, 1.08, 0.16, 0, 0.012),
     "atlantic inn": ("ATLANTIC INN", "tinos", 400, 0.84, 0.0, 0.25, 0.014),  # a narrow roman in silver (P190)
     "kavorna": ("Kavorna", "gelasio", 400, 1.0, 0.08, 0, 0),  # too small on the photograph to be sure of its typeface (P214)
+    "leumeah": ("LEUMEAH", "cabin", 500, 1.0, 0.1, 0, 0),  # a small slate-grey plate by the door (P1524)
+    "santamana": ("Santamana", "gelasio", 600, 1.0, 0.03, 0, 0),  # white on a dark plaque by the porch (P1486)
     "pentland": ("PENTLAND", "tinos", 700, 0.86, 0.06, 0, 0),  # a cast plate by the door (P1371)
     "house": ("HOUSE", "tinos", 700, 0.86, 0.06, 0, 0),
     "sea spray": ("SEA SPRAY", "cabin", 500, 1.05, 0.12, 0.12, 0),  # a small slate-grey plate by the door (P1402)
@@ -65,6 +93,10 @@ SIGNS = {
     "the": ("THE", "libre-baskerville", 400, 1.02, 0.08, 0, 0.012),  # small white capitals on black plates (P1522), as are the next two
     "tides": ("TIDES", "libre-baskerville", 400, 1.02, 0.08, 0, 0.012),
     "neap tide": ("NEAP TIDE", "libre-baskerville", 400, 0.95, 0.05, 0.05, 0.012),
+    "northwethel": ("Northwethel", "tinos", 700, 1.0, 0.04, 0, 0.012),  # white on a small black plate, too small on the photograph to be sure of its typeface (P1485)
+    "carntop": ("CARNTOP", "tinos", 400, 1.02, 0.07, 0, 0.012),  # white on slate by the door, a roman (P1482)
+    "jasmine": ("JASMINE", "tinos", 400, 0.92, 0.03, 0, 0.02),  # dark red on white by the door, a roman whose first letter is larger (P1476), as is the next
+    "jasmine cottage": ("COTTAGE", "tinos", 400, 0.92, 0.03, 0, 0.02),
     "appletree": ("Appletree", "open-sans", 700, 1.0, 0.03, 0, 0),  # white on a small slate; its typeface is a guess, and a second, smaller line cannot be read (P1481)
     "smugglers ride": ("Smugglers Ride", "tinos", 400, 0.98, 0.03, 0.03, 0.006),  # white on slate at its corner (P1410, P1420)
     "turks the": ("The", "milonga", 400, 1.0, 0.0, 0, 0.03),  # white on the hanging sign, a pen letter whose capitals curl (P1647, P262), as are the next two
@@ -135,6 +167,10 @@ SIGNS = {
     "stores agnes": ("agneS", "cinzel-decorative", 400, 1.0, 0.1, 0, 0.008),
     "post office": ("POST OFFICE", "open-sans-condensed", 700, 1.1, 0.06, 0.1, 0),  # on the hood of a small wall box for letters (P715)
     "eiir": ("EIIR", "tinos", 700, 1.0, 0.1, 0, 0),
+    "rosevean": ("ROSEVEAN", "rokkitt", 800, 1.02, 0.16, 0, 0),  # black letters with stout feet cut in a marble plate (P1427)
+    "rosevean house": ("HOUSE.", "rokkitt", 800, 1.02, 0.22, 0, 0),
+    "rosevean etched": ("ROSEVEAN", "satisfy", 400, 1.1, 0.02, 0, -0.018),  # a round pen script etched on the glass over the door (P1427)
+    "house etched": ("HOUSE", "satisfy", 400, 1.1, 0.02, 0, -0.018),
 }
 FINE = 0.012  # how far a curve may stray from its chords, in capitals
 

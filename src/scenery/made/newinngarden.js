@@ -6,7 +6,7 @@ import { gloss, hexes, of } from '../kit/basics.js';
 import { basket } from '../kit/fittings.js';
 import { canopy, easel, seat, slatTable, tiedParasol } from '../kit/furniture.js';
 import { flatRing, herringbone } from '../kit/ground.js';
-import { agave, cabbagePalm, hedgeAlong as hedge, pampas, set as put } from '../kit/planting.js';
+import { aloe, cabbagePalm, hedgeAlong as hedge, pampas, set as put } from '../kit/planting.js';
 import { wallFace } from '../kit/walls.js';
 import { standingStone as stone } from '../kit/yardwalls.js';
 import { bicycle } from '../kit-bicycle.js';
@@ -56,7 +56,7 @@ function bank(m) {
   cabbagePalm(m, f, 7.5, 15.0, 5.6, 6.5, [[6.8, 14.3, 7.35, 0.85], [7.4, 14.9, 7.3, 0.85], [7.8, 14.5, 7.75, 0.95], [8.4, 15.1, 7.4, 0.95]]); cabbagePalm(m, f, 2.4, 16.2, 6.2, 6.9, [[2.0, 15.9, 7.7, 1.0], [2.9, 16.5, 7.6, 1.0]]); cabbagePalm(m, f, 4.9, 15.6, 5.9, 6.6, [[4.9, 15.6, 7.3, 1.0]]); pampas(m, f, -0.7, 15.3, 6.0, { high: 2.8, r: 1.15 }); if (m.level < 1) m.box(f, -1.4, 0, 14.7, 15.9, 5.4, 7.7, of('boards', 0x6f7248), { back: true });
   stone(m, f, 15.3, 15.2, 5.5, 0.85, 0.7, 5); stone(m, f, 15.55, 16.65, 5.6, 1.6, 0.75, 9); for (const [u, o, h, w, s] of [[12.4, 19.1, 1.0, 1.3, 2], [14.5, 17.9, 1.0, 1.2, 13], [13.6, 18.7, 0.85, 1.25, 8], [14.9, 17.0, 0.7, 0.9, 4]]) { if (fine) boulder(m, f, u, o, 5.35, [w, w * 0.8, h + 0.15], s, s, { tones: ROCK.map((k) => k.color), sides: near ? [14, 9] : [8, 5] }); else m.box(f, u - w / 2, u + w / 2, o - w / 3, o + w / 3, 5.3, 5.3 + h, ROCK[s % 5], { back: true }); }
   if (fine) across(m); if (m.level < 1) return; const ALOE = { slim: 0.62, droop: 0.9, leaves: 24, tones: [0x4f6345, 0x455a3d, 0x5b6e4b, 0x666044], tip: 0x85583e };
-  agave(m, f, 7.9, 15.9, Y(7.9, 15.9), 1.45, { tones: [0x46604f, 0x3d5646, 0x53705a, 0x35503f], slim: 0.9, leaves: 30, droop: 0.5 }); for (const [u, o, s] of [[10.5, 17.6, 0.9], [10.4, 18.6, 0.95], [9.4, 17.5, 0.7], [9.0, 18.3, 0.65], [9.7, 18.9, 0.7], [8.2, 17.4, 0.55], [7.4, 18.1, 0.55], [6.3, 17.6, 0.6], [5.4, 18.4, 0.55], [2.9, 18.2, 0.6], [9.0, 16.5, 0.5], [3.9, 16.1, 0.5], [0.5, 17.9, 0.55]].slice(0, fine ? 99 : 3)) agave(m, f, u, o, Y(u, o) + 0.3, s, ALOE);
+  aloe(m, f, 7.9, 15.9, Y(7.9, 15.9), 1.45, { tones: [0x46604f, 0x3d5646, 0x53705a, 0x35503f], slim: 0.9, leaves: 30, droop: 0.5 }); for (const [u, o, s] of [[10.5, 17.6, 0.9], [10.4, 18.6, 0.95], [9.4, 17.5, 0.7], [9.0, 18.3, 0.65], [9.7, 18.9, 0.7], [8.2, 17.4, 0.55], [7.4, 18.1, 0.55], [6.3, 17.6, 0.6], [5.4, 18.4, 0.55], [2.9, 18.2, 0.6], [9.0, 16.5, 0.5], [3.9, 16.1, 0.5], [0.5, 17.9, 0.55]].slice(0, fine ? 99 : 3)) aloe(m, f, u, o, Y(u, o) + 0.3, s, ALOE);
   if (fine) { bicycle(m, f, 9.6, 19.95, 5.55, { way: -1, paint: PAINTS.white, basket: PAINTS.black, low: true }); m.box(f, -5.7, -5.5, 19.25, 19.45, 5.2, 7.65, timber(f, 0x4d5a42, 'y'), { back: true }); block(m, f, -6.35, -5.7, 19.3, 19.35, 5.25, 7.6, WHITE, { back: true }); } else m.box(f, -6.35, -5.5, 19.25, 19.35, 5.3, 7.3, WHITE, { back: true });
 }
 // Over the lane, the old walls that hold up the lawns behind the hedge (P1358).

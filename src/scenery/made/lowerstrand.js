@@ -5,11 +5,15 @@
 // (P320), too soft to read; the papers in the windows and on the doors; the people; the big bins across the road.
 // u runs along each front from its left end as seen from the street, o out from the wall's face; heights are above mean sea level.
 import { bicycle } from '../kit-bicycle.js';
-import { PAINTS, ashlar, block, brickStack, chance, chimney, glazing, gutter, hippedDormer, pipe, ridge, slateEdge } from '../kit.js';
+import { PAINTS, ashlar, block, brickStack, chance, chimney, hippedDormer, pipe, ridge, slateEdge } from '../kit.js';
 import { LAYER } from '../textures.js';
 import { Frame, lin } from '../parts.js';
 import { gloss, of } from '../kit/basics.js';
 import { lettering } from '../kit/lettering.js';
+import { bowedShopWindow as shopWindow, doorSlab as step, openLeaf as leaf, stoneLintel as lintel } from '../kit/windows.js';
+import { flatRoom as room } from '../kit/porches.js';
+import { gutterEither as rain } from '../kit/fittings.js';
+import { ovalBody as body } from '../kit/furniture.js';
 
 const A = new Frame(500.51, -585.11, -0.89229, 0.45147), B = new Frame(485.596, -577.564, -4.696, 2.471), C = new Frame(480.9, -575.093, -14.338, 5.558), AW = 16.71, BW = 5.306, CW = 15.377;
 const WHITE = gloss(0xeeefec), BROWN = gloss(0x43352c, 'brown'), GREEN = gloss(0x0b4d3e, 'green'), BRIGHT = gloss(0x149a72, 'green'), GOLD = gloss(0xd29a2c, 'varnish'), SHADE = gloss(0x0d3b2e, 'green'), ORANGE = gloss(0xd97a17, 'varnish'), YELLOW = gloss(0xe0bd62, 'cream'), SIGN = gloss(0xe59a31, 'varnish');
@@ -17,7 +21,7 @@ const PURPLE = gloss(0x4b2370, 'navy'), OAK = gloss(0x94643a, 'varnish'), DARKWO
 const STONES = [0x837d70, 0x7c766a, 0x8b8578, 0x777167, 0x807768, 0x908a7d, 0x7f786f, 0x746e65].map(lin), SQUARE = [0x988c78, 0x8d816d, 0xa1957f, 0x83796a, 0x968770, 0xa89c86, 0x8a8070].map(lin);
 const ROUGH = of('rubble', 0x857c6b), COURSED = of('coursed', 0x8c7f68), MORTAR = of('concrete', 0x8d8575), DARKJOINT = of('concrete', 0x7d7363), CEMENT = of('render', 0x9c9b96), LINTEL = of('concrete', 0x8f8878), OLDBEAM = of('concrete', 0x77695c), BEAM = of('boards', 0x1f1d1c), SILL = of('concrete', 0x77746c), STEP = of('concrete', 0x8a857a);
 const SLATE_A = lin(0x7f8080), SLATE_B = lin(0x5b5d60), SLATE_C = lin(0x625e58), OCHRE = lin(0x857552), CHEEK = of('slate', 0x3d4145), CHEEK_C = of('slate', 0x565a60), CAP = of('slate', 0x5d5c57), RIDGE = of('slate', 0x6d675a), VERGE = of('concrete', 0xaaa79d), RENDER = of('render', 0x8d877a), REDPOT = gloss(0xa8472f, 'red'), BRICKS = [0x6b5546, 0x74604f, 0x5f4d42, 0x7d6a58].map((c) => of('concrete', c));
-const PAVING = of('concrete', 0x97948c), KERBS = [0x8c867a, 0x7f7a6f, 0x969085, 0x857f74].map((c) => of('concrete', c)), FELT = of('concrete', 0x77797a), PINE = of('boards', 0x8a7257), DARK = gloss(0x141414, 'black'), TARRED = of('concrete', 0x2b2b2c), FOOT = 3.7, KERB = 1.55;
+const PAVING = of('concrete', 0x97948c), KERBS = [0x8c867a, 0x7f7a6f, 0x969085, 0x857f74].map((c) => of('concrete', c)), PINE = of('boards', 0x8a7257), DARK = gloss(0x141414, 'black'), TARRED = of('concrete', 0x2b2b2c), FOOT = 3.7, KERB = 1.55;
 
 const line = (pts, u) => { const i = Math.max(1, pts.findIndex(([a]) => a >= u - 1e-6)), [a, p] = pts[i - 1], [b, q] = pts[i]; return p + ((q - p) * (u - a)) / (b - a); };
 const STREET = [[-3, 4.99], [6, 4.98], [16.71, 4.93], [22, 4.84], [27, 4.7], [33, 4.6], [60, 4.45]], A0 = 0, B0 = AW, C0 = AW + BW; // the pavement along the row, from A's corner
@@ -32,11 +36,6 @@ const rubble = (seed) => ({ tones: STONES, look: ROUGH, mortar: MORTAR, high: [0
 const squared = (seed) => ({ tones: SQUARE, look: COURSED, mortar: DARKJOINT, high: [0.17, 0.32], long: [0.24, 0.62], joint: 0.007, rag: 0.02, vary: 0.24, swell: 0.014, split: 0.3, seed });
 function masonry(m, f, wall, how) { if (m.level < 1) far(m, f, wall, how.look, wall.holes); else ashlar(m, f, wall, how); }
 
-// One long stone over an opening, its face broken.
-function lintel(m, f, u0, u1, y0, y1, look, seed, out = 0.05) {
-  if (m.level < 1) return; if (m.level < 3) { block(m, f, u0, u1, -0.1, out, y0, y1, look); return; }
-  block(m, f, u0, u1, -0.12, out - 0.015, y0, y1, look, { c: 0.015 }); ashlar(m, f, { u0, u1, o: out - 0.028, y0, top: [[u0, y1], [u1, y1]] }, { tones: [look.color], look, mortar: look, high: [y1 - y0, y1 - y0], long: [90, 90], joint: 0.004, rag: 0.03, vary: 0, swell: 0.024, rough: 0.026, seed });
-}
 
 const bare = (u0, u1, y0, y1, deep = 0.05, paint) => ({ u0, u1, y0, y1, style: null, sill: false, deep, paint });
 const casement = (u0, u1, y0, y1, style, paint, more) => ({ u0, u1, y0, y1, style, make: 'casement', paint, frame: 0.075, deep: 0.1, ajar: false, sill: false, ...more }), three = { split: [1 / 3, 2 / 3], grid: [1, 2] };
@@ -44,24 +43,7 @@ const sash = (u0, u1, y0, y1, grid, more) => ({ u0, u1, y0, y1, style: { split: 
 const pvc = (u0, u1, y0, y1, vent, more) => ({ u0, u1, y0, y1, style: { split: [], vent: [vent] }, make: 'casement', paint: WHITE, frame: 0.09, deep: 0.06, ajar: false, sill: false, ...more });
 const door = (u0, u1, y0, y1, leaf, paint, more) => ({ u0, u1, y0, y1, style: 'door', leaf, paint, step: false, sill: false, deep: 0.12, ...more });
 
-// A shop window bowed a hand forward at its middle, thin bars, `n` panes by rows, standing back in its hole from o0 at its ends.
-function shopWindow(m, f, { u0, u1, y0, y1, n, rows, o0 = -0.25, rise = 0.17, look, seed = 90 }) {
-  const c = (u0 + u1) / 2, at = (u, g = 0) => [u, o0 + g + rise * (1 - ((u - c) / (c - u0)) ** 2)], us = Array.from({ length: n + 1 }, (_, i) => u0 + ((u1 - u0) * i) / n);
-  if (m.level < 1) { m.window(f, 0.04, { u0, u1, y0, y1, style: n, paint: look }); return; }
-  for (let i = 0; i < n; i++) {
-    const [a, p] = at(us[i]), [b, q] = at(us[i + 1]), P = f.at(a, p, 0), Q = f.at(b, q, 0), side = new Frame(P[0], P[2], Q[0] - P[0], Q[2] - P[2]), L = Math.hypot(b - a, q - p);
-    if (m.level > 1) glazing(m, side, 0, { u0: 0, u1: L, y0: y0 + 0.02, top: [[0, y1], [L, y1]], rails: rows, look, w: 0.028, seed }); else m.window(side, 0, { u0: 0, u1: L, y0, y1, style: 'one', paint: look });
-    for (const [y, z] of [[y0 - 0.045, y0 + 0.035], [y1 - 0.03, y1 + 0.045]]) { const e = [at(us[i], 0.05), at(us[i + 1], 0.05)]; m.flat(f, [[...e[0], y], [...e[1], y], [...e[1], z], [...e[0], z]], [0, 1, 0], look); m.flat(f, [[...e[0], y0 + 0.035], [...e[1], y0 + 0.035], [...at(us[i + 1], -0.03), y0 + 0.035], [...at(us[i], -0.03), y0 + 0.035]], [0, 0, 1], look); }
-  }
-  // the shop floor's edge under it and the soffit over it
-  m.flat(f, [[u0, 0, y0 - 0.045], [u1, 0, y0 - 0.045], [u1, -0.5, y0 - 0.045], [u0, -0.5, y0 - 0.045]], [0, 0, 1], SILL); m.flat(f, [[u0, 0, y1 + 0.045], [u1, 0, y1 + 0.045], [u1, -0.5, y1 + 0.045], [u0, -0.5, y1 + 0.045]], [0, 0, -1], WHITE);
-}
 
-// A leaf standing open: hinged at u, o, turned by `t` radians from lying along +u (dir 1) or -u (-1), out from the wall.
-function leaf(m, f, u, o, w, y0, y1, t, dir, how) {
-  const P = f.at(u, o, 0), [e, h] = [dir * Math.cos(t), Math.sin(t)], Q = f.at(u + e * w, o + h * w, 0), g = dir > 0 ? new Frame(P[0], P[2], Q[0] - P[0], Q[2] - P[2]) : new Frame(Q[0], Q[2], P[0] - Q[0], P[2] - Q[2]);
-  m.window(g, 0, { u0: 0, u1: w, y0, y1, style: 'door', step: false, plate: false, ...how }); const b = g.back(0, 0); m.window(b, 0.03, { u0: -w, u1: 0, y0, y1, style: 'door', step: false, plate: false, ...how });
-}
 
 // Slates from the ridge to the eaves, u0 to u1 (each may move with o), ochre lichen gathering at the ridge and here and there.
 function slates(m, R, u0, u1, back = false) {
@@ -76,7 +58,6 @@ function slates(m, R, u0, u1, back = false) {
   const s = back ? -1 : 1, w = back ? R.wall : 0; m.flat(f, [[L(e), e, y - 0.02], [H(e), e, y - 0.02], [H(e), e, y + T], [L(e), e, y + T]], [0, s, 0], CAP); if (m.level > 2) slateEdge(m, f, L(e), H(e), e, y + T, rise, { layer: LAYER.slate, color: R.slate }, { way: s });
   m.flat(f, [[L(e), e, y - 0.02], [H(e), e, y - 0.02], [H(e), w, y - 0.02], [L(e), w, y - 0.02]], [0, 0, -1], R.f === A ? BROWN : WHITE);
 }
-function rain(m, f, u0, u1, o, y, look, way = 1) { if (m.level > 2) { if (way > 0) gutter(m, f, u0, u1, o, y, look); else gutter(m, f.back(0, 0), -u1, -u0, -o, y, look); } else if (m.level > 1) m.box(f, u0, u1, way > 0 ? o : o - 0.11, way > 0 ? o + 0.11 : o, y - 0.07, y + 0.01, look, { under: true, back: true }); }
 const fall = (m, f, u, y, look, o1, from) => { if (m.level > 2) pipe(m, f, u, 0.02, line(STREET, from + u) + 0.05, y, look, o1); else m.pipe(f, u, 0, line(STREET, from + u), y, look); };
 const notice = (m, f, u, y) => { if (m.level > 1) { block(m, f, u - 0.14, u + 0.14, 0.12, 0.125, y - 0.1, y + 0.1, NOTICE); if (m.level > 2) for (const d of [0.03, -0.045]) block(m, f, u - 0.09, u + 0.09, 0.125, 0.127, y + d - 0.012, y + d + 0.012, IRON); } };
 
@@ -89,7 +70,6 @@ const DORMERS = [[2.99, 4.55], [7.6, 9.1], [13.4, 14.9]];
 
 // The front, sills, lintels and steps of one of them.
 function sills(m, f, holes) { if (m.level > 0.9) for (const h of holes) if (h.style && h.style !== 'door') m.box(f, h.u0 - 0.06, h.u1 + 0.06, -0.08, 0.06, h.y0 - 0.075, h.y0, SILL, { under: true }); }
-const step = (m, f, u0, u1, y1, foot, look = STEP, out = 0.12) => { if (m.level > 0.9) block(m, f, u0, u1, -0.3, out, foot - 0.1, y1, look, { c: 0.015 }); };
 
 function warFront(m) {
   const f = A, fine = m.level > 1; masonry(m, f, { u0: 0, u1: 6.3, y0: FOOT, top: [[0, 9.76], [6.3, 9.76]], holes: WAR }, rubble(4)); sills(m, f, WAR);
@@ -105,12 +85,6 @@ function warFront(m) {
   figurehead(m, f, 1.07);
 }
 
-// Rings of an ellipse, [half its width, half its depth, height, out from the wall], joined into a body.
-function body(m, f, u, rings, look, n = m.level > 2 ? 22 : 8) {
-  const at = ([a, b, y, o, du = 0], i) => { const t = (i / n) * Math.PI * 2; return [u + du + a * Math.cos(t), o + b * Math.sin(t), y]; };
-  for (let r = 1; r < rings.length; r++) for (let i = 0; i < n; i++) { const t = ((i + 0.5) / n) * Math.PI * 2, [p, q] = [rings[r - 1], rings[r]], k = look.length ? look[r - 1] : look; m.flat(f, [at(p, i), at(p, i + 1), at(q, i + 1), at(q, i)], [Math.cos(t), Math.sin(t), (p[0] - q[0]) / (Math.abs(q[2] - p[2]) + 0.01)], k); }
-  for (const [r, s] of [[rings[0], -1], [rings.at(-1), 1]]) if (r[0] > 0.01) m.flat(f, Array.from({ length: n }, (_, i) => at(r, i)), [0, 0, s], look.length ? look.at(s > 0 ? -1 : 0) : look);
-}
 // The ship's figurehead on its bracket: a Highlander in green with a pale blue sash, a black feather bonnet over a chequered band, his body running down into a scrolled stem (P1407, P192).
 function figurehead(m, f, u) {
   const C1 = gloss(0x0b5b3c, 'green'), DRAPE = gloss(0x1c1620, 'black'), SKIN = gloss(0xb98a68, 'cream'), HAIR = gloss(0x17120f, 'black'), PALE = gloss(0x8cc7de), o = 0.3, near = m.level > 2;
@@ -217,12 +191,6 @@ function frontC(m, a, b, holes, seed) {
 }
 const dormerC = (m, a0, a1, o, y0, eave, glass, style, more) => hippedDormer(m, C, o - 0.05, { a0, a1, u0: a0, u1: a1, y0, step: y0, eave, rise: 0.5, glass, roof: RC.front, look: WHITE, cheeks: CHEEK_C, cover: CAP, cap: RIDGE, lip: 0.1, style, ...more });
 
-// A flat-roofed room built on behind: u0 to u1, from the back wall out to o1, its roof at `top`.
-function room(m, f, u0, u1, o0, o1, top, look, holes = [], sides = []) {
-  const g = f.back(0, 0), L = f.across(u0, 0, -1), Q = f.across(u1, 0, 1), put = (h, wall) => { if (m.level < 1) { m.wall(h, { ...wall, holes: [], look }); for (const w of wall.holes) m.window(h, (wall.o ?? 0) + 0.02, w.style === 'door' ? { ...w, style: 'one' } : w); } else m.wall(h, { ...wall, look }); };
-  put(g, { u0: -u1, u1: -u0, o: o1, y0: FOOT, top: [[-u1, top], [-u0, top]], holes }); put(L, { u0: -o1, u1: -o0, y0: FOOT, top: [[-o1, top], [-o0, top]], holes: sides }); put(Q, { u0: o0, u1: o1, y0: FOOT, top: [[o0, top], [o1, top]], holes: [] });
-  m.box(f, u0 - 0.06, u1 + 0.06, -o1 - 0.08, -o0, top - 0.12, top + 0.06, WHITE, { under: true, back: true }); m.flat(f, [[u0, -o1, top + 0.065], [u1, -o1, top + 0.065], [u1, -o0, top + 0.065], [u0, -o0, top + 0.065]], [0, 0, 1], FELT);
-}
 
 function seven(m) {
   const f = C, g = f.back(0, 0), O = 8.85; frontC(m, 0, PARTY, SEVEN, 71); step(m, f, 4.86, 6.0, 4.75, 4.66, STEP, 0.08);
@@ -230,13 +198,13 @@ function seven(m) {
   dormerC(m, 2.4, 3.5, -2.18, 11.08, 12.2, [2.6, 3.3, 11.24, 12.12], { split: [], vent: [0.5] }, { make: 'casement' });
   brickStack(m, f, { u: 0.3, o: RC.mid, y0: 12.05, y1: 13.5, w: 0.62, l: 0.9, bricks: BRICKS, mortar: DARKJOINT, pots: 0, foot: 0.62, footing: VERGE, seed: 3 }); chimney(m, f, { u: 6.45, o: RC.mid, y0: 12.3, y1: 13.55, l: 0.75, w: 0.5, look: RENDER, pots: 0, cope: RENDER, drip: false }); if (m.level > 1) { const y = RC.front(-3.45); m.box(f, 4.95, 5.2, -3.6, -3.4, y - 0.05, y + 0.14, IRON); }
   rear(m, g, O, 0, PARTY, [casement(-5.9, -5.0, 8.1, 9.3, { split: [0.5] }, WHITE), casement(-2.9, -2.0, 8.1, 9.3, { split: [0.5] }, WHITE), casement(-2.9, -2.0, 6.3, 7.4, { split: [0.5] }, WHITE)].filter((h) => h.y0 > 8 || h.u1 > -3), 73);
-  room(m, f, 3.1, 6.4, O, 13.05, 8.0, of('render', 0xd8d5cb), [casement(-5.3, -3.9, 6.35, 7.4, { split: [0.5] }, WHITE)], [door(-11.6, -10.7, 5.35, 7.35, 'half', WHITE, {})]); // the kitchen, from the council's drawings of 2018
+  room(m, f, 3.1, 6.4, O, 13.05, FOOT, 8.0, of('render', 0xd8d5cb), [casement(-5.3, -3.9, 6.35, 7.4, { split: [0.5] }, WHITE)], [door(-11.6, -10.7, 5.35, 7.35, 'half', WHITE, {})]); // the kitchen, from the council's drawings of 2018
 }
 
 function six(m) {
   const f = C, g = f.back(0, 0), O = 8.85; frontC(m, PARTY, HALF, SIX, 81); dormerC(m, 7.9, 9.5, -1.55, 10.66, 11.72, [8.3, 9.22, 10.76, 11.56], { split: [], grid: [3, 2] }, { rise: 0.5, lip: 0.14, make: 'casement' }); lintel(m, f, 10.3, HALF, 6.8, 7.24, of('concrete', 0x877b66), 83, 0.045); post(m); step(m, f, 10.44, 11.3, 4.65, 4.58, STEP, 0.03);
   if (m.level > 1) m.flat(f, Array.from({ length: 12 }, (_, i) => { const t = (i / 12) * Math.PI * 2; return [10.86 + 0.11 * Math.cos(t), -0.055, 5.56 + 0.07 * Math.sin(t)]; }), [0, 1, 0], PLATE); // its oval name plate, too small to read
-  rear(m, g, O, PARTY, HALF, [casement(-8.3, -7.2, 8.1, 9.3, { split: [0.5] }, WHITE)], 85); room(m, f, 9.0, HALF, O, 12.0, 10.35, of('render', 0xc6c1b4), [casement(-10.8, -9.6, 8.2, 9.4, { split: [0.5] }, WHITE), casement(-10.8, -9.6, 6.1, 7.2, { split: [0.5] }, WHITE)]); room(m, f, 6.6, 8.95, O, 13.4, 7.65, of('render', 0xc6c1b4), [casement(-8.2, -7.2, 6.1, 7.1, { split: [0.5] }, WHITE)]);
+  rear(m, g, O, PARTY, HALF, [casement(-8.3, -7.2, 8.1, 9.3, { split: [0.5] }, WHITE)], 85); room(m, f, 9.0, HALF, O, 12.0, FOOT, 10.35, of('render', 0xc6c1b4), [casement(-10.8, -9.6, 8.2, 9.4, { split: [0.5] }, WHITE), casement(-10.8, -9.6, 6.1, 7.2, { split: [0.5] }, WHITE)]); room(m, f, 6.6, 8.95, O, 13.4, FOOT, 7.65, of('render', 0xc6c1b4), [casement(-8.2, -7.2, 6.1, 7.1, { split: [0.5] }, WHITE)]);
 }
 // The white post between the two doors, with a cap and a foot.
 function post(m) { if (m.level < 1) return; m.box(C, 11.3, 11.54, -0.12, 0.05, 4.6, 6.86, WHITE); m.box(C, 11.27, 11.57, -0.12, 0.075, 6.78, 6.87, WHITE, { under: true }); m.box(C, 11.28, 11.56, -0.12, 0.07, 4.58, 4.85, WHITE); }
@@ -248,7 +216,7 @@ function five(m) {
   if (fine) { bar([u, 0.03, 6.95], [u, 0.03, 7.72]); bar([u - 0.32, 0.03, 7.55], [u + 0.32, 0.03, 7.55]); bar([u, 0.03, 7.55], [u, 1.05, 7.55], 0.013); bar([u, 0.03, 7.08], [u, 0.28, 7.5]); for (const o of [0.38, 0.9]) bar([u, o, 7.46], [u, o, 7.55], 0.006); for (const s of [-1, 1]) for (const [p, q, y, z] of [[0.34, 0.94, 6.81, 6.822], [0.34, 0.94, 7.42, 7.432]]) m.box(f, u + (s > 0 ? 0.02 : -0.023), u + (s > 0 ? 0.023 : -0.02), p, q, y, z, PLATE); const c = Array.from({ length: 9 }, (_, i) => { const t = i * 0.7, r = 0.11 * (1 - i / 11); return [u, 0.26 + r * Math.cos(t), 7.38 + r * Math.sin(t)]; }); for (let i = 1; i < 9; i++) bar(c[i - 1], c[i], 0.007); }
   fall(m, f, 15.3, 9.52, WHITE, 0.17, C0); notice(m, f, 15.3, 6.72);
   const e = f.across(w, 0, 1), top = [[0, 9.6 + 0.12 * 0.69], [-RC.mid, RC.ridge - 0.02], [O, 9.7]]; m.wall(e, { u0: 0, u1: O, y0: FOOT, top, look: ROUGH });
-  rear(m, g, O, HALF, w, [casement(-14.6, -13.5, 8.1, 9.3, { split: [0.5] }, WHITE), casement(-12.8, -11.9, 8.1, 9.3, { split: [0.5] }, WHITE)], 95); room(m, f, HALF + 0.3, w - 0.15, O, 14.2, 7.65, of('render', 0xc6c1b4), [casement(-14.5, -13.3, 6.1, 7.2, { split: [0.5] }, WHITE), door(-12.9, -12.0, 5.3, 7.3, 'half', WHITE, {})]);
+  rear(m, g, O, HALF, w, [casement(-14.6, -13.5, 8.1, 9.3, { split: [0.5] }, WHITE), casement(-12.8, -11.9, 8.1, 9.3, { split: [0.5] }, WHITE)], 95); room(m, f, HALF + 0.3, w - 0.15, O, 14.2, FOOT, 7.65, of('render', 0xc6c1b4), [casement(-14.5, -13.3, 6.1, 7.2, { split: [0.5] }, WHITE), door(-12.9, -12.0, 5.3, 7.3, 'half', WHITE, {})]);
 }
 
 // The pavement: concrete to a kerb of granite setts laid end to end. from, to: along frame f, whose left end is `at` along the row.

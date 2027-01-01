@@ -5,7 +5,7 @@
 import { gloss, hexes, of } from '../kit/basics.js';
 import { openParasol, tubChair, teakTable } from '../kit/furniture.js';
 import { flags } from '../kit/ground.js';
-import { agave, hedgeAlong, set } from '../kit/planting.js';
+import { aloe, hedgeAlong, set } from '../kit/planting.js';
 import { bargeLine } from '../kit/roofs.js';
 import { wallFace, wallFlank, wallRear } from '../kit/walls.js';
 import { roundWindow } from '../kit/windows.js';
@@ -78,7 +78,7 @@ function garden(m) {
   const pink = many(40, (i, c) => ['magentadaisies', 16.75 + 0.75 * c(3.1), 8.2 + 4.9 * c(5.3), 3.45 + 0.95 * (1 - c(3.1)), 0.45 + 0.25 * c(7), i]), lip = many(9, (i, c) => [['silvermat', 'rosettes', 'goldmat', 'greenaeonium'][i % 4], i < 7 ? 9.4 + i * 0.35 : 7.7 + (i - 7) * 0.4, 3.58, 4.26, 0.24 + 0.1 * c(3), i]);
   const line = (u) => (u < 4 ? 9.9 + u * 0.55 : 12.1 + (u - 4) * 0.1), edge = many(46, (i, c) => { const u = -1 + (17.2 * (i + 0.5)) / 46; return [['silverbush', 'silvermat', 'silverbush', 'straps', 'silvermat', 'leafy'][Math.floor(c(5.9) * 6)], u, line(u) - 0.25 - 1.5 * c(3.7), G - 0.12, 0.6 + 0.35 * c(2.3), i]; });
   const big = [['greenflax', 3.3, 5.3, G, 1.75, 0.4], ['greenflax', 3.8, 5.2, G, 1.55, 2.4], ['flax', 3.1, 5.6, G, 1.15, 4.1], ['laurel', -3.4, 3.4, G - 0.1, 0.8]]; set(m, f, fine ? [...mats, ...lip, ...pink, ...edge, ...big] : m.level < 0.5 ? big.slice(0, 2) : [...mats, ...edge].filter((_, i) => i % 4 === 0).concat(big));
-  if (m.level < 1) return; const SAGE = { tones: [0x7f8d63, 0x718057, 0x8d9a70, 0x64734d], tip: 0x8a7a4c, droop: 0.55, leaves: 32, slim: 1.1 }; for (const [u, o, s] of [[-1.0, 3.7, 1.5], [-2.0, 4.6, 1.25], [-0.2, 2.8, 1.0]]) agave(m, f, u, o, G - 0.1, s, SAGE);
+  if (m.level < 1) return; const SAGE = { tones: [0x7f8d63, 0x718057, 0x8d9a70, 0x64734d], tip: 0x8a7a4c, droop: 0.55, leaves: 32, slim: 1.1 }; for (const [u, o, s] of [[-1.0, 3.7, 1.5], [-2.0, 4.6, 1.25], [-0.2, 2.8, 1.0]]) aloe(m, f, u, o, G - 0.1, s, SAGE);
   if (fine) { boulder(m, f, 3.5, 7.3, 3.5, [0.8, 0.5, 0.62], 0.3, 7, worn); bicycle(m, f, 14.3, 14.3, 3.55, { way: -1, paint: PAINTS.white }); bicycle(m, f, 15.0, 14.55, 3.55, { way: -1, paint: gloss(0x63b5cf, 'blue'), lean: 0.2 }); bicycle(m, f, 20.0, 14.8, 3.6, { way: -1, paint: gloss(0x63b5cf, 'blue'), lean: 0.14 }); }
 }
 

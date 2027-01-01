@@ -1,0 +1,131 @@
+{
+ "from": "The timber house with a planted roof above Middle Town, St Martin's (P750, 2017). The young pine before its east wall is made in src/scenery/made/turfhouse.js, where the survey has a tree grown taller",
+ "frames": {
+  "E": [
+   2140.08,
+   -6310.41,
+   -0.3594,
+   -0.9332
+  ]
+ },
+ "treesGone": [
+  {
+   "line": [
+    [
+     2140.5,
+     -6318.5
+    ],
+    [
+     2141.5,
+     -6319.5
+    ]
+   ],
+   "within": 0.9
+  }
+ ],
+ "ground": [
+  {
+   "for": "bracken where the photo was taken, beside the track (P750)",
+   "kind": "bracken",
+   "colour": [
+    0.075,
+    0.13,
+    0.03
+   ],
+   "ring": [
+    [
+     "E",
+     13.5,
+     23
+    ],
+    [
+     "E",
+     17.5,
+     32
+    ],
+    [
+     "E",
+     24,
+     33.5
+    ],
+    [
+     "E",
+     26,
+     26
+    ],
+    [
+     "E",
+     19.5,
+     18.5
+    ]
+   ]
+  },
+  {
+   "for": "bracken before the house's south half (P750)",
+   "kind": "bracken",
+   "colour": [
+    0.075,
+    0.13,
+    0.03
+   ],
+   "ring": [
+    [
+     "E",
+     -5,
+     4
+    ],
+    [
+     "E",
+     -3,
+     11
+    ],
+    [
+     "E",
+     2,
+     14
+    ],
+    [
+     "E",
+     2.5,
+     9
+    ],
+    [
+     "E",
+     0,
+     4
+    ]
+   ]
+  },
+  {
+   "for": "bracken along the north side of the clearing (P750)",
+   "kind": "bracken",
+   "colour": [
+    0.075,
+    0.13,
+    0.03
+   ],
+   "ring": [
+    [
+     "E",
+     20.5,
+     24.5
+    ],
+    [
+     "E",
+     25.5,
+     27
+    ],
+    [
+     "E",
+     20,
+     9
+    ],
+    [
+     "E",
+     16.5,
+     10
+    ]
+   ]
+  }
+ ]
+}
