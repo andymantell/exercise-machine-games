@@ -807,3 +807,12 @@ export function sunPipe(m, f, u, o, y, { r = 0.22, slope = 0.7, way = 1, look = 
   m.flat(f, [[u - a, o - a, at(-a)], [u + a, o - a, at(-a)], [u + a, o + a, at(a)], [u - a, o + a, at(a)]], [0, way * slope, 1], lead);
   m.mesh.lathe({ x, z, sides, rings: [[r, y - slope * r], [r, y + 0.1], [r * 1.07, y + 0.1], [r * 1.05, y + 0.16], [r * 0.86, y + 0.25], [r * 0.5, y + 0.31], [0.001, y + 0.33]], ...look });
 }
+
+const GREYGREEN = of('concrete', 0x7d857c);
+// A felted slope between any four corners, which need not lie in one plane: the low roofs round the house at Old Town beach (P1115), whose eave runs aslant to the wall. corners: [u, o, y] at the top left, top right, foot right and foot left, as one looks at it from its foot; laps: how far apart its sheets lap, running down it; out: [du, do], the way it falls;
+// edge: the painted board along its foot, `deep` high; sides: whether the left and the right edge have one too; under: what is seen from below.
+export function feltedSlope(m, f, [a, b, c, d], { out, laps = 1, look = GREYGREEN, edge = UPVC, deep = 0.16, sides = [true, true], under = of('boards', 0xb9b8b2), thick = 0.05, seed = 1 }) {
+  const mid = (p, q, t) => p.map((v, i) => v + (q[i] - v) * t), up = ([u, o, y], h = thick) => [u, o, y + h], long = Math.hypot(c[0] - d[0], c[1] - d[1]), n = m.level > 2 ? Math.max(1, Math.round(long / laps)) : m.level < 1 ? 1 : 3;
+  for (let i = 0; i < n; i++) { const s = i / n, t = (i + 1) / n, l = m.level > 2 ? { ...tint(look, seed + i * 3.7, 0.13), whole: true } : { ...look, whole: true }, [p, q, r, w] = [mid(a, b, s), mid(a, b, t), mid(d, c, t), mid(d, c, s)]; m.flat(f, [up(p), up(q), up(r)], [...out, 2], l); m.flat(f, [up(p), up(r), up(w)], [...out, 2], l); if (m.level > 2 && i) m.mesh.bar(f.at(...up(p, thick + 0.004)), f.at(...up(w, thick + 0.004)), 0.014, tint(look, seed + i, 0.1), 4); m.flat(f, [up(p, -0.02), up(q, -0.02), up(r, -0.02)], [0, 0, -1], under); m.flat(f, [up(p, -0.02), up(r, -0.02), up(w, -0.02)], [0, 0, -1], under); }
+  for (const [p, q, way, on] of [[d, c, out, true], [a, d, [d[1] - a[1], a[0] - d[0]], sides[0]], [b, c, [b[1] - c[1], c[0] - b[0]], sides[1]]]) if (on) m.flat(f, [up(p, thick - (m.level < 1 ? Math.max(deep, 0.28) : deep)), up(q, thick - (m.level < 1 ? Math.max(deep, 0.28) : deep)), up(q, thick + 0.015), up(p, thick + 0.015)], [...way, 0], { ...edge, whole: true });
+}

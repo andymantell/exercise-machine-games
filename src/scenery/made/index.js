@@ -34,6 +34,7 @@ import { TRESCO_ABBEY } from './trescoabbey.js'; // w232665378 has no row in bui
 import { LAUNCESTON_CLOSE } from './launcestonclose.js';
 import { LONG_SHED } from './longshed.js';
 import { OLD_TOWN_TERRACE } from './oldtownterrace.js';
+import { OLD_TOWN_GRANITE } from './oldtowngranite.js';
 import { SCHOOL_HOUSE } from './schoolhouse.js';
 import { NORRARD_HOUSE } from './norrard.js';
 import { BAY_HOUSE } from './bayhouse.js';
@@ -489,6 +490,7 @@ export const MADE = {
   ...SHEARWATER,
   ...LAUNCESTON_CLOSE, ...LONG_SHED,
   ...OLD_TOWN_STREET, ...OLD_TOWN_TERRACE,
+  ...OLD_TOWN_GRANITE,
   ...SCHOOL_HOUSE,
   ...NORRARD_HOUSE,
   ...BAY_HOUSE,
