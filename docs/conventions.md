@@ -31,7 +31,7 @@ Read this before adding to the game. Each part starts as a placeholder that keep
 | `src/sea/` | sea, sky, light, weather, what the water does to a hull | "The sea" below |
 | `src/boats/gigs/`, `ferries/`, `scillonians/` | the catalogue, one list per fleet; models in `public/models/<fleet>/` | "Boats" below |
 | `src/race/` | rowing, the cox, opponents, courses, results, the views from the gig | |
-| `src/app/` | the world put together (`world.js`), shared light and air, grid references, the address | "Three parts" above |
+| `src/app/` | the world put together (`world.js`), shared light, air and wind, grid references, the address | "Three parts" above |
 | `src/explore/` | flying round with no rowing: its page, on-screen controls, scenes, weather, boats in the harbour and the histories' panel | `docs/debug-tools.md` "Just flying round"; a scene is one entry in `scenes.js` |
 | `src/history/` | the histories of places | `docs/histories.md` |
 | `src/history/` | histories of buildings and places, plain data | `docs/histories.md`; a place is one file in `places/` |
@@ -83,6 +83,15 @@ By night `uSunDir` and `uSunColor` are the moon's; `uNight` goes
 from 0 to 1 as lamps are lit, `uDark` as colours fade, and `uLit` says which windows are lit and how strongly (`src/app/lamps.js`). Any material three.js lights takes lamplight by itself.
 Use the uniform objects themselves in a shader, not copies. `uTide` is the water's level; `uSurge` and `uSurgeAt` say how high the
 sea is running up each bit of shore: `src/sea/wash.js` turns them into white water and wet stone for anything standing at the edge.
+
+## The wind
+
+`env.wind` (`src/app/wind.js`) is the one wind that moves things, and that is heard. It follows `sea.conditions.wind`, live weather included, and is set once a frame before anything else.
+
+- In a shader: `Object.assign(s.uniforms, windUniforms(env))` and `${WIND}` among the declarations. That gives `uWind`, a vec4 (the way the air goes in x and in z, its speed
+  in m/s, and the metres of air gone by so far), and `gust(p)`, how strong it blows at a place (x, z) as a share of that speed: 1 on average, about 0.3 to 1.7.
+- In code: `env.wind.x`, `.z`, `.speed`, `.blown`, `.gust(x, z)`, the same numbers.
+- Move things by `uWind.w`, not by time multiplied by speed, or they jump when the wind changes. The speed is the forecast's, for 10 m up; shelter is not worked out.
 
 ## Boats
 
