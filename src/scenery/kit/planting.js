@@ -477,12 +477,12 @@ export function palmMops(m, heads, leaves = 60) {
   } });
 }
 
-// A hedge let grow: round shrubs of `leafMound` run together along [u, o] points from y, lumpy on top and at the sides, no two alike; from further off one plain clipped body. looks: its leaves' colours as hex; step: metres between shrubs; many: leaves to a square metre.
-export function looseHedge(m, f, line, y, { high = 1.8, wide = 2, looks, step = 0.85, many = 1000, under, seed = 1 }) {
+// A hedge let grow: round shrubs of `leafMound` run together along [u, o] points from y, lumpy on top and at the sides, no two alike; from further off one plain clipped body. looks: its leaves' colours as hex; step: metres between shrubs; many: leaves to a square metre; size, loose: as for `leafMound`, smaller and looser ones beside a camera; shade: how light the dark between its leaves is, a share of their own colour.
+export function looseHedge(m, f, line, y, { high = 1.8, wide = 2, looks, step = 0.85, many = 1000, size, loose, shade = 0.45, under, seed = 1 }) {
   if (m.level < 2) { hedgeAlong(m, f, line, y, { high: high * 0.96, wide: wide * 0.95, tint: looks.slice(0, 4), coat: 0.7, under }); return; }
-  const tones = looks.map((h) => of('render', h)); let n = seed * 17; const inside = { ...tones[2], color: tones[2].color.map((v) => v * 0.45) };
+  const tones = looks.map((h) => of('render', h)); let n = seed * 17; const inside = { ...tones[2], color: tones[2].color.map((v) => v * shade) };
   for (let i = 1; i < line.length; i++) { const [a, b] = line[i - 1], [c, d] = line[i], L = Math.hypot(c - a, d - b), k = Math.max(1, Math.round((L - (i < line.length - 1 ? 0 : wide * 0.5)) / step)), e = [(c - a) / L, (d - b) / L], from = i > 1 ? 0 : wide * 0.42, to = L - (i < line.length - 1 ? 0 : wide * 0.42);
-    for (let j = 0; j <= k; j++) { n += 1; if (i > 1 && !j) continue; const t = from + ((to - from) * j) / k, off = (chance(n * 3.1) - 0.5) * wide * 0.14, r = wide * (0.44 + 0.1 * chance(n * 1.7)), [x, , z] = f.at(a + e[0] * t - e[1] * off, b + e[1] * t + e[0] * off, 0), turn = n % tones.length; leafMound(m, [x, z, y], r, high * (0.9 + 0.17 * chance(n * 2.3)), { looks: [tones[turn], tones[turn], ...tones], many, inside, seed: n }); } }
+    for (let j = 0; j <= k; j++) { n += 1; if (i > 1 && !j) continue; const t = from + ((to - from) * j) / k, off = (chance(n * 3.1) - 0.5) * wide * 0.14, r = wide * (0.44 + 0.1 * chance(n * 1.7)), [x, , z] = f.at(a + e[0] * t - e[1] * off, b + e[1] * t + e[0] * off, 0), turn = n % tones.length; leafMound(m, [x, z, y], r, high * (0.9 + 0.17 * chance(n * 2.3)), { looks: [tones[turn], tones[turn], ...tones], many, size, loose, inside, seed: n }); } }
 }
 
 const LITTER = [0x8a5a34, 0x9c6a3e, 0x74492b, 0xa87c4c, 0x6a4a34, 0xb58e5e].map((h) => of('render', h));
