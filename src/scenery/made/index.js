@@ -3,6 +3,7 @@ import { OLD_TOWN_STREET } from './oldtownstreet.js';
 import { BAY_VIEW } from './bayview.js';
 import { ABBEY_FARM } from './abbeyfarm.js';
 import { ABBEY_ROW } from './abbeyrow.js';
+import { BARNS } from './barns.js';
 import { AGNES_HIGHER_TOWN } from './agneshighertown.js';
 import { AGNES_LOWER_TOWN } from './agneslowertown.js';
 import { GARRISON_GATE } from './garrisongate.js';
@@ -195,6 +196,7 @@ export const MADE = {
   ...ALDERSYDE,
   ...ABBEY_FARM,
   ...ABBEY_ROW,
+  ...BARNS,
   ...LOWER_GANILLY,
   ...PORTHMELLON_LANE,
 };
