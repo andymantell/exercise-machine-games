@@ -707,3 +707,9 @@ export function letterColumn(m, f, { u0, u1, y0, y1, o = 0, thick = 0.05, board 
   if (m.level < 1) return; m.box(f, u0, u1, o - thick, o, y0, y1, board, { under: true }); const [a, b, p, q] = strip ?? [u0, u1, y0, y1]; if (strip) m.box(f, a, b, o, o + 0.012, p, q, pale, { under: true });
   const step = (q - p) / names.length; names.forEach((n, i) => lettering(m, f, n, { mid: (a + b) / 2, o: o + 0.014, y: q - step * (i + 0.5) - high / 2, high, look }));
 }
+
+// Large cloth pennants on a cord under a beam, each its own print (the Island Hall's opening, St Agnes): hung in loops between the places `line`, [u, o, y]; gap: from one to the next; wide, long: of each; looks: their colours as hex.
+export function pennants(m, f, line, { gap = 0.55, wide = 0.25, long = 0.36, dip = 0.12, looks = [0xe3ded2, 0xa9384a, 0xd8cf8a, 0xb5475a, 0xdde0e0, 0x7d3040, 0xcfc6d6], seed = 1 } = {}) {
+  if (m.level < 2) return; for (let k = 1; k < line.length; k++) { const [a, b] = [line[k - 1], line[k]], L = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.round(L / gap)), at = (t, d = 0, out = 0) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t + out, a[2] + (b[2] - a[2]) * t - dip * 4 * t * (1 - t) - d], h = wide / 2 / L; if (m.level > 2) for (let i = 0; i < n * 2; i++) m.mesh.bar(f.at(...at(i / n / 2)), f.at(...at((i + 1) / n / 2)), 0.004, of('render', 0xdcd8ce), 3);
+    for (let i = 0; i < n; i++) { const t = (i + 0.5) / n, s = seed + k * 17 + i, look = of('render', looks[Math.floor(chance(s * 3.3) * looks.length)]), blow = (chance(s * 1.7) - 0.4) * 0.12; for (const q of [1, -1]) m.flat(f, [at(t - h), at(t + h), at(t + (chance(s) - 0.5) * h * 0.5, long * (0.9 + 0.2 * chance(s + 5)), blow)], [0, q, 0], look); } }
+}
