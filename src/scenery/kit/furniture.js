@@ -1,7 +1,7 @@
 // What stands in a garden or on a terrace: chairs, tables, parasols, barbecues, pots. Most of it stands at u, o of a frame, at height y; `turn` is round from the way the frame looks.
 import { block, timber, chance, tub } from '../kit.js';
 import { Frame, lin } from '../parts.js';
-import { gloss, of, edged, facing, paint, turnedAt, xz, stretch, tint } from './basics.js';
+import { gloss, of, edged, facing, paint, tint, turnedAt, xz, stretch } from './basics.js';
 import { lettering } from './lettering.js';
 import { LAYER } from '../textures.js';
 import { bulbs, writing } from './fittings.js';
@@ -14,13 +14,13 @@ export function tiedParasol(m, f, u, o, y, top) { const [x, , z] = f.at(u, o, 0)
 const WICKER = of('boards', 0x66564a);
 const CUSHION = of('render', 0xb9b4a6);
 // A low tub chair of woven cane with a pale seat, its middle at u, o, looking the way `turn` says.
-export function tubChair(m, f, u, o, y, turn, back = 0.42) {
-  const [x, , z] = f.at(u, o, 0), c = Math.cos(turn), s = Math.sin(turn), g = new Frame(x, z, f.t[0] * c - f.n[0] * s, f.t[1] * c - f.n[1] * s), B2 = (...a) => m.box(g, ...a, WICKER, { back: true });
-  B2(-0.32, 0.32, -0.3, 0.3, y + 0.08, y + 0.36); m.box(g, -0.24, 0.24, -0.22, 0.31, y + 0.36, y + 0.44, CUSHION); B2(-0.36, -0.25, -0.32, 0.3, y + 0.05, y + 0.6); B2(0.25, 0.36, -0.32, 0.3, y + 0.05, y + 0.6); B2(-0.34, 0.34, -0.36, -0.25, y + 0.05, y + 0.4 + back);
+export function tubChair(m, f, u, o, y, turn, back = 0.42, { look = WICKER, seat = CUSHION } = {}) {
+  const [x, , z] = f.at(u, o, 0), c = Math.cos(turn), s = Math.sin(turn), g = new Frame(x, z, f.t[0] * c - f.n[0] * s, f.t[1] * c - f.n[1] * s), B2 = (...a) => m.box(g, ...a, look, { back: true });
+  B2(-0.32, 0.32, -0.3, 0.3, y + 0.08, y + 0.36); m.box(g, -0.24, 0.24, -0.22, 0.31, y + 0.36, y + 0.44, seat); B2(-0.36, -0.25, -0.32, 0.3, y + 0.05, y + 0.6); B2(0.25, 0.36, -0.32, 0.3, y + 0.05, y + 0.6); B2(-0.34, 0.34, -0.36, -0.25, y + 0.05, y + 0.4 + back);
 }
 
 // A white slatted garden chair with arms.
-export function whiteChair(m, f, u, o, y, turn) { const [x, , z] = f.at(u, o, 0), c = Math.cos(turn), s = Math.sin(turn), g = new Frame(x, z, f.t[0] * c - f.n[0] * s, f.t[1] * c - f.n[1] * s), W = of('render', 0xd6d3cc), b = (...a) => m.box(g, ...a, W, { back: true, under: true }); b(-0.25, 0.25, -0.24, 0.24, y + 0.4, y + 0.44); for (const p of [-0.25, 0.21]) for (const q of [-0.24, 0.2]) b(p, p + 0.04, q, q + 0.04, y, y + (q < 0 ? 0.95 : 0.64)); for (let i = 0; i < 5; i++) b(-0.19 + i * 0.09, -0.15 + i * 0.09, -0.24, -0.21, y + 0.46, y + 0.93); b(-0.25, 0.25, -0.25, -0.2, y + 0.9, y + 0.96); for (const p of [-0.27, 0.21]) b(p, p + 0.06, -0.24, 0.26, y + 0.63, y + 0.67); }
+export function whiteChair(m, f, u, o, y, turn, W = of('render', 0xd6d3cc)) { const [x, , z] = f.at(u, o, 0), c = Math.cos(turn), s = Math.sin(turn), g = new Frame(x, z, f.t[0] * c - f.n[0] * s, f.t[1] * c - f.n[1] * s), b = (...a) => m.box(g, ...a, W, { back: true, under: true }); b(-0.25, 0.25, -0.24, 0.24, y + 0.4, y + 0.44); for (const p of [-0.25, 0.21]) for (const q of [-0.24, 0.2]) b(p, p + 0.04, q, q + 0.04, y, y + (q < 0 ? 0.95 : 0.64)); for (let i = 0; i < 5; i++) b(-0.19 + i * 0.09, -0.15 + i * 0.09, -0.24, -0.21, y + 0.46, y + 0.93); b(-0.25, 0.25, -0.25, -0.2, y + 0.9, y + 0.96); for (const p of [-0.27, 0.21]) b(p, p + 0.06, -0.24, 0.26, y + 0.63, y + 0.67); }
 
 // A square white garden table, w to each side of its middle.
 export function whiteTable(m, f, u, o, y, w = 0.36) { const W = of('render', 0xdedbd4); m.box(f, u - w, u + w, o - w, o + w, y + 0.68, y + 0.72, W, { back: true, under: true }); for (const p of [-1, 1]) for (const q of [-1, 1]) m.box(f, u + p * (w - 0.06) - 0.025, u + p * (w - 0.06) + 0.025, o + q * (w - 0.06) - 0.025, o + q * (w - 0.06) + 0.025, y, y + 0.68, W, { back: true }); }
@@ -524,17 +524,17 @@ export function slatArmchair(m, f, u, o, y, turn, tones = ORANGE) {
 }
 
 const TUB_CANE = [0xa8734f, 0xb37e5a, 0x996846].map((h) => of('concrete', h)), TUB_GLASS = gloss(0x8fb0c4, 'grey', 30);
-// A tub chair of tan basketwork: arms and back one curved band that is highest behind, on four short feet. turn: the way its sitter looks, from o.
-export function basketTub(m, f, u, o, y, turn = 0) {
+// A tub chair of tan basketwork: arms and back one curved band that is highest behind, on four short feet. turn: the way its sitter looks, from o; cane: its three tones, if it is not tan.
+export function basketTub(m, f, u, o, y, turn = 0, cane = TUB_CANE) {
   const g = turned(f, u, o, turn), near = m.level > 2, n = near ? 10 : 4, at = (i, r) => { const a = -2.05 + (4.1 * i) / n; return [Math.sin(a) * r, -Math.cos(a) * r]; }, high = (i) => 0.58 + 0.27 * Math.max(0, Math.cos(-2.05 + (4.1 * i) / n)) ** 1.5;
-  for (let i = 0; i < n; i++) { const [a, b, c, d] = [at(i, 0.33), at(i + 1, 0.33), at(i, 0.27), at(i + 1, 0.27)], [h, k] = [high(i), high(i + 1)], t = TUB_CANE[i % 3]; m.flat(g, [[a[0] * 0.84, a[1] * 0.84, y + 0.1], [b[0] * 0.84, b[1] * 0.84, y + 0.1], [b[0] * 1.06, b[1] * 1.06, y + k], [a[0] * 1.06, a[1] * 1.06, y + h]], [a[0], a[1], -0.05], t); m.flat(g, [[...c, y + 0.42], [...d, y + 0.42], [...d, y + k], [...c, y + h]], [-a[0], -a[1], 0], t); m.flat(g, [[a[0] * 1.06, a[1] * 1.06, y + h], [b[0] * 1.06, b[1] * 1.06, y + k], [...d, y + k], [...c, y + h]], [0, 0, 1], TUB_CANE[1]); }
-  m.box(g, -0.25, 0.25, -0.24, 0.3, y + 0.12, y + 0.44, TUB_CANE[0], { back: true }); if (near) for (const p of [-0.23, 0.19]) for (const q of [-0.2, 0.24]) m.box(g, p, p + 0.04, q, q + 0.04, y, y + 0.12, TUB_CANE[2], { back: true });
+  for (let i = 0; i < n; i++) { const [a, b, c, d] = [at(i, 0.33), at(i + 1, 0.33), at(i, 0.27), at(i + 1, 0.27)], [h, k] = [high(i), high(i + 1)], t = cane[i % 3]; m.flat(g, [[a[0] * 0.84, a[1] * 0.84, y + 0.1], [b[0] * 0.84, b[1] * 0.84, y + 0.1], [b[0] * 1.06, b[1] * 1.06, y + k], [a[0] * 1.06, a[1] * 1.06, y + h]], [a[0], a[1], -0.05], t); m.flat(g, [[...c, y + 0.42], [...d, y + 0.42], [...d, y + k], [...c, y + h]], [-a[0], -a[1], 0], t); m.flat(g, [[a[0] * 1.06, a[1] * 1.06, y + h], [b[0] * 1.06, b[1] * 1.06, y + k], [...d, y + k], [...c, y + h]], [0, 0, 1], cane[1]); }
+  m.box(g, -0.25, 0.25, -0.24, 0.3, y + 0.12, y + 0.44, cane[0], { back: true }); if (near) for (const p of [-0.23, 0.19]) for (const q of [-0.2, 0.24]) m.box(g, p, p + 0.04, q, q + 0.04, y, y + 0.12, cane[2], { back: true });
 }
 // A table of the same basketwork with a sheet of glass on it: round, r its half width, or `square`; chairs: the turns at which its chairs stand, each looking at it.
-export function tubTable(m, f, u, o, y, { r = 0.55, square = false, turn = 0, chairs = [] } = {}) {
+export function tubTable(m, f, u, o, y, { r = 0.55, square = false, turn = 0, chairs = [], cane = TUB_CANE } = {}) {
   const near = m.level > 2, n = square ? 4 : near ? 20 : 8, g = turned(f, u, o, turn), k = square ? r * 1.414 : r, ring = (q, h) => Array.from({ length: n }, (_, i) => { const a = ((i + 0.5) / n) * 6.2832; return [Math.cos(a) * q, Math.sin(a) * q, y + h]; }), band = (q, h, p, j, look) => { const A = ring(q, h), B = ring(p, j); for (let i = 0; i < n; i++) { const e = (i + 1) % n, a = ((i + 1) / n) * 6.2832; m.flat(g, [A[i], A[e], B[e], B[i]], [Math.cos(a), Math.sin(a), 0], look); } };
-  band(k * 0.55, 0, k * 0.5, 0.35, TUB_CANE[2]); band(k * 0.5, 0.35, k * 0.6, 0.64, TUB_CANE[0]); band(k, 0.64, k, 0.72, TUB_CANE[1]); m.flat(g, ring(k, 0.725), [0, 0, 1], { ...TUB_CANE[1], whole: true }); m.flat(g, ring(k * 0.93, 0.735), [0, 0, 1], { ...TUB_GLASS, whole: true });
-  for (const t of chairs) basketTub(m, g, -Math.sin(t) * (r + 0.42), -Math.cos(t) * (r + 0.42), y, t);
+  band(k * 0.55, 0, k * 0.5, 0.35, cane[2]); band(k * 0.5, 0.35, k * 0.6, 0.64, cane[0]); band(k, 0.64, k, 0.72, cane[1]); m.flat(g, ring(k, 0.725), [0, 0, 1], { ...cane[1], whole: true }); m.flat(g, ring(k * 0.93, 0.735), [0, 0, 1], { ...TUB_GLASS, whole: true });
+  for (const t of chairs) basketTub(m, g, -Math.sin(t) * (r + 0.42), -Math.cos(t) * (r + 0.42), y, t, cane);
 }
 
 // A square planter of weathered boards on four short feet, a flat rim round its top, full of earth: its middle at u, o, `wide` across (P838).
@@ -634,7 +634,7 @@ export function washingLine(m, f, [u0, o0], [u1, o1], foot, top, { wash = [0xe9e
 
 // A box of second-hand books for sale on an upturned tub (P1698): a shallow tray of boards full of books, some lying and some on edge, and a card stood up behind them. u, o: its middle, y: the ground; turn: as in `turnedAt`.
 export function bookBox(m, f, u, o, y, { turn = 0, tub: pot = gloss(0x1f6a4c), tray = 0x9b6a3c, high = 0.5, seed = 1 } = {}) {
-  if (m.level < 1) return; const g = turnedAt(f, u, o, turn), W = timber(g, tray, 'u', seed), a = 0.34, b = 0.24, t = y + high; m.box(g, -0.3, 0.3, -0.21, 0.21, y, t, pot, { back: true }); m.box(g, -a, a, b - 0.02, b, t, t + 0.15, W, { under: true, back: true }); m.box(g, -a, a, -b, 0.02 - b, t, t + 0.15, W, { under: true, back: true }); m.box(g, -a, 0.02 - a, -b, b, t, t + 0.15, W, { back: true }); m.box(g, a - 0.02, a, -b, b, t, t + 0.15, W, { back: true }); m.flat(g, [[-a, -b, t + 0.03], [a, -b, t + 0.03], [a, b, t + 0.03], [-a, b, t + 0.03]], [0, 0, 1], W); if (m.level < 2) return;
+  if (m.level < 1) return; const g = turnedAt(f, u, o, turn), W = typeof tray === 'number' ? timber(g, tray, 'u', seed) : tray, a = 0.34, b = 0.24, t = y + high; m.box(g, -0.3, 0.3, -0.21, 0.21, y, t, pot, { back: true }); m.box(g, -a, a, b - 0.02, b, t, t + 0.15, W, { under: true, back: true }); m.box(g, -a, a, -b, 0.02 - b, t, t + 0.15, W, { under: true, back: true }); m.box(g, -a, 0.02 - a, -b, b, t, t + 0.15, W, { back: true }); m.box(g, a - 0.02, a, -b, b, t, t + 0.15, W, { back: true }); m.flat(g, [[-a, -b, t + 0.03], [a, -b, t + 0.03], [a, b, t + 0.03], [-a, b, t + 0.03]], [0, 0, 1], W); if (m.level < 2) return;
   const SPINES = [0x8c2f2a, 0x2d4a72, 0xd9d2c0, 0x3c5b44, 0xc9a24a, 0x5b3a5e, 0xe6e3d8, 0x22262c, 0xb5623a, 0x7d8f9a]; for (let i = 0; i < 16; i++) { const c = chance(seed + i * 3.1), d = chance(seed + i * 5.7), u0 = -a + 0.03 + i * 0.038, w = 0.03, h = 0.14 + 0.09 * c; for (const [o0, o1] of [[-b + 0.03, -0.02], [0.0, b - 0.03]]) block(m, g, u0, u0 + w, o0 + 0.03 * d, o1, t + 0.03, t + h + (o0 < 0 ? 0.02 : 0), gloss(SPINES[Math.floor(chance(seed + i * 1.9 + o0) * SPINES.length)]), { c: 0.003, back: true }); } for (const [x, z, k] of [[-0.14, 0.05, 1], [0.08, 0.02, 2], [0.2, -0.08, 3]]) block(m, g, x - 0.1, x + 0.1, z - 0.07, z + 0.07, t + 0.22, t + 0.25, gloss(SPINES[(k * 3) % 10]), { c: 0.003, back: true });
   leaningBoard(m, g, { u0: 0.06, u1: 0.29, o: -b - 0.01, y0: t + 0.08, y1: t + 0.43, lean: 0.1, look: gloss(0xe9e7df), thick: 0.012 }, (q) => { for (const [h, w, c] of [[0.28, 0.16, 0x3a5f86], [0.22, 0.12, 0x4a4a4a], [0.17, 0.14, 0x4a4a4a], [0.09, 0.07, 0xb5623a]]) m.flat(q, [[0.175 - w / 2, 0.002, t + 0.08 + h], [0.175 + w / 2, 0.002, t + 0.08 + h], [0.175 + w / 2, 0.002, t + 0.1 + h], [0.175 - w / 2, 0.002, t + 0.1 + h]], [0, 1, 0], gloss(c)); });
 }
@@ -691,4 +691,67 @@ export function seedlingFrame(m, f, u0, u1, o0, o1, foot, y1, { fall = 0.1, look
   if (m.level < 1) return; const B = (a, b, p, q, c, d, l = look) => m.box(f, a, b, p, q, c, d, l, { under: true, back: true }); B(u0, u1, o0, o0 + 0.03, foot, y1); B(u0, u1, o1 - 0.03, o1, foot, y1 - fall); for (const [a, b] of [[u0, u0 + 0.03], [u1 - 0.03, u1]]) for (const s of [1, -1]) m.flat(f, [[a + (s > 0 ? 0.03 : 0), o0, foot], [a + (s > 0 ? 0.03 : 0), o1, foot], [a + (s > 0 ? 0.03 : 0), o1, y1 - fall], [a + (s > 0 ? 0.03 : 0), o0, y1]], [s, 0, 0], look);
   m.flat(f, [[u0 + 0.03, o0 + 0.03, y1 - 0.04], [u1 - 0.03, o0 + 0.03, y1 - 0.04], [u1 - 0.03, o1 - 0.03, y1 - fall - 0.04], [u0 + 0.03, o1 - 0.03, y1 - fall - 0.04]], [0, 0, 1], net); if (legs) for (const u of [u0 + 0.05, u1 - 0.05]) for (const o of [o0 + 0.05, o1 - 0.05]) B(u - 0.03, u + 0.03, o - 0.03, o + 0.03, foot - legs, foot, of('boards', 0x6d6254));
   if (m.level > 2) for (let i = 0, n = Math.round((u1 - u0) * (o1 - o0) * 90); i < n; i++) { const r = (k) => chance(seed + i * 1.7 + k * 9.1), o = o0 + 0.06 + (o1 - o0 - 0.12) * r(1), u = u0 + 0.06 + (u1 - u0 - 0.12) * r(2), y = y1 - 0.04 - (fall * (o - o0)) / (o1 - o0), a = r(3) * 6.28, l = 0.05 + 0.05 * r(4), c = Math.cos(a) * l, s = Math.sin(a) * l; m.mesh.blade([f.at(u, o, y), f.at(u + c * 0.5 - s * 0.2, o + s * 0.5 + c * 0.2, y + l * 0.9), f.at(u + c, o + s, y + l), f.at(u + c * 0.5 + s * 0.2, o + s * 0.5 - c * 0.2, y + l * 0.9)], [0, 1, 0], of('render', [0x7fae86, 0x6b9c70, 0x93bd95][i % 3]), [0.7, 1, 1.1, 1]); }
+}
+
+const CARDS = [0x3f7fb8, 0x2f6aa6, 0x6fa5cc, 0x88b7c9, 0xd9dcd2, 0x6d8a4e, 0xc7ab5d, 0x4a90b5, 0xb8c9d2, 0x8f6f4e], WIRE = gloss(0xdfe1df);
+// A rack of postcards that turns on a pole, as stands before a shop (the old Bryher Stores, P270, P1676): at u, o on ground y; high: how tall; rows of cards on each of its four sides, two abreast; cards: their colours; turn: which way it happens to stand.
+export function cardSpinner(m, f, u, o, y, { high = 1.7, rows = 10, half = 0.2, turn = 0.4, cards = CARDS, foot = gloss(0x1f2123, 'black'), seed = 1 } = {}) {
+  if (m.level < 1) return; const g = turnedAt(f, u, o, turn), low = y + high * 0.27, top = y + high; if (m.level < 2) { m.box(g, -half, half, -half, half, low, top, of('render', 0x7ba0bb), { back: true, under: true }); return; } const near = m.level > 2;
+  m.mesh.bar(g.at(0, 0, y + 0.06), g.at(0, 0, top + 0.02), 0.022, WIRE, near ? 8 : 4); for (let i = 0; i < 5; i++) { const a = i * 1.2566 + turn; m.mesh.bar(g.at(0, 0, y + 0.09), g.at(0.29 * Math.cos(a), 0.29 * Math.sin(a), y + 0.06), 0.02, foot, near ? 5 : 3); if (near) m.mesh.bar(g.at(0.28 * Math.cos(a), 0.28 * Math.sin(a), y), g.at(0.28 * Math.cos(a), 0.28 * Math.sin(a), y + 0.05), 0.024, foot, 6); }
+  for (let s = 0; s < 4; s++) { const k = turnedAt(g, 0, 0, s * 1.5708), d = (top - low) / rows, W = half * 0.94;
+    m.flat(k, [[-W, half - 0.05, low], [W, half - 0.05, low], [W, half - 0.05, top], [-W, half - 0.05, top]], [0, 1, 0], of('render', 0x8f9795));
+    for (let r = 0; r < rows; r++) { const y0 = low + r * d; for (let c = 0; c < 2; c++) { const n = seed + s * 37 + r * 7.1 + c * 3.3; if (chance(n + 9) < 0.06) continue; const a = -W + c * W + 0.012, b = a + W - 0.024; m.flat(k, [[a, half + 0.012, y0 + 0.02], [b, half + 0.012, y0 + 0.02], [b, half - 0.03, y0 + d * 0.93], [a, half - 0.03, y0 + d * 0.93]], [0, 1, 0.2], of('render', cards[Math.floor(chance(n) * cards.length)])); if (near) { const t = y0 + d * (0.3 + 0.4 * chance(n + 1)), e = 0.016 - 0.042 * ((t - y0 - 0.02) / (d * 0.91)); m.flat(k, [[a, half + 0.014, y0 + 0.02], [b, half + 0.014, y0 + 0.02], [b, half + e, t], [a, half + e, t]], [0, 1, 0.2], of('render', cards[Math.floor(chance(n + 2) * cards.length)])); } }
+      if (near) for (const h of [0.018, 0.05]) m.mesh.bar(k.at(-W, half + 0.022, y0 + h), k.at(W, half + 0.022, y0 + h), 0.004, WIRE, 4); } if (near) for (const a of [-W, 0, W]) m.mesh.bar(k.at(a, half - 0.02, low), k.at(a, half - 0.02, top), 0.005, WIRE, 4); }
+}
+
+// A plastic garden chest (P1676): u0 to u1, o0 to o1, from the ground y up to `top`, grooved all round, with a lid: shut, or, where `open` is given, standing up that high along its back edge. look: the chest, lid: its lid.
+export function lidChest(m, f, u0, u1, o0, o1, y, top, { open = 0, look = of('render', 0xb9b295), lid = gloss(0x1f4a3b, 'green'), rows = 4 } = {}) {
+  if (m.level < 1) return; const near = m.level > 2; m.box(f, u0, u1, o0, o1, y, top, look, { back: true }); if (near) { const G = of('render', 0x8d8770); for (let i = 1; i < rows; i++) { const h = y + ((top - y) * i) / rows; m.box(f, u0 - 0.004, u1 + 0.004, o0 - 0.004, o1 + 0.004, h - 0.009, h + 0.009, G, { back: true, under: true }); } for (const u of [u0, u1]) for (const o of [o0, o1]) m.box(f, u - 0.03, u + 0.03, o - 0.03, o + 0.03, y, top, look, { back: true }); }
+  if (!open) { m.box(f, u0 - 0.03, u1 + 0.03, o0 - 0.02, o1 + 0.04, top, top + 0.08, lid, { back: true, under: true }); return; }
+  const E = 0.16; m.box(f, u0 - 0.03, u1 + 0.03, o0 - 0.04, o0, top, top + open, lid, { back: true, under: true }); for (const [a, b] of [[u0 - 0.03, u0 + 0.01], [u1 - 0.01, u1 + 0.03]]) m.box(f, a, b, o0, o0 + E, top, top + open, lid, { back: true, under: true }); m.box(f, u0 - 0.03, u1 + 0.03, o0, o0 + E, top + open - 0.04, top + open, lid, { back: true, under: true });
+}
+
+// Something round: a ball or a float, its middle at u, o, y.
+const ballAt = (m, f, u, o, y, r, look) => { const [x, , z] = f.at(u, o, 0), n = m.level > 2 ? 6 : 3; m.mesh.lathe({ x, z, sides: m.level > 2 ? 12 : 6, rings: Array.from({ length: n + 1 }, (_, i) => { const a = (i / n - 0.5) * 3.1; return [Math.max(0.002, r * Math.cos(a)), y + r * Math.sin(a)]; }), ...look }); };
+// A rack of white plastic pipe with a net slung in it, full of footballs and beach balls (P1676, P270): its plan u0..u1, o0..o1, foot y, head `top`; balls lie up to `full`.
+export function ballRack(m, f, u0, u1, o0, o1, y, top, { full = y + 0.55, r = 0.034, look = gloss(0xeef0ee), balls = [0xe4e4de, 0xdedfd9, 0xd8452f, 0xe7e6df, 0xe8b83a, 0xd9dad4, 0x4f8fc4], seed = 1 } = {}) {
+  if (m.level < 1) return; const near = m.level > 2, n = near ? 8 : 4, P = [[u0, o0], [u1, o0], [u1, o1], [u0, o1]], low = y + 0.1, mid = y + (top - y) * 0.5;
+  P.forEach(([u, o], i) => { m.mesh.bar(f.at(u, o, y), f.at(u, o, top + 0.05), r, look, n); const [a, b] = P[(i + 1) % 4]; for (const h of [low, mid, top]) m.mesh.bar(f.at(u, o, h), f.at(a, b, h), r, look, n); }); if (m.level < 2) return;
+  const R = 0.11, nu = Math.max(1, Math.floor((u1 - u0) / (2 * R))), no = Math.max(1, Math.floor((o1 - o0) / (2 * R))); let k = seed; for (let h = low + R; h < full; h += R * 1.75) for (let i = 0; i < nu; i++) for (let j = 0; j < no; j++) { k += 1.37; ballAt(m, f, u0 + ((i + 0.5 + 0.2 * (chance(k) - 0.5)) * (u1 - u0)) / nu, o0 + ((j + 0.5) * (o1 - o0)) / no, h + 0.03 * chance(k + 1), R * (0.9 + 0.15 * chance(k + 2)), of('render', balls[Math.floor(chance(k + 3) * balls.length)])); }
+  if (!near) return; const N = of('render', 0xc9cfc9); P.forEach(([u, o], i) => { const [a, b] = P[(i + 1) % 4], L = Math.hypot(a - u, b - o), c = Math.round((mid - low) / 0.14), q = Math.round(L / 0.14); for (let s = 0; s < q; s++) for (const w of [1, -1]) { const e = Math.min(1, Math.max(0, (s + w * c * 0.5) / q)), t = s / q; m.mesh.bar(f.at(u + (a - u) * t, o + (b - o) * t, low), f.at(u + (a - u) * e, o + (b - o) * e, mid), 0.003, N, 3); } });
+}
+
+const SPADES = [0xd8386e, 0xe2b32c, 0xc8323c, 0xd85fa0, 0xe2b32c, 0x7e57a8];
+// What a beach shop stands by its door (P270, P1676): a bundle of bamboo shrimping nets with green heads, and a tub of bright spades on wooden handles. nets, spades: [u, how many]; o: the middle of them; y: the ground.
+export function beachNets(m, f, o, y, { nets, spades, green = of('render', 0x1f5a4c), cane = of('boards', 0xc9a66a), seed = 1 } = {}) {
+  if (m.level < 2) return; const near = m.level > 2, n = near ? 6 : 3;
+  for (const [u, many, high = 1.45] of nets ? [nets] : []) for (let i = 0; i < many; i++) { const s = seed + i * 3.1, a = (chance(s) - 0.5) * 0.22, b = (chance(s + 1) - 0.5) * 0.22, h = high - 0.3 + 0.1 * chance(s + 2), A = [u + a, o + b, y], B = [u + a * 2.2, o + b * 2, y + h]; m.mesh.bar(f.at(...A), f.at(...B), 0.011, cane, n); if (i % 2 === 0) { const [x, , z] = f.at(B[0], B[1], 0); m.mesh.lathe({ x, z, sides: near ? 9 : 5, rings: [[0.02, B[2] - 0.08], [0.1, B[2] + 0.06], [0.13, B[2] + 0.2], [0.1, B[2] + 0.3], [0.01, B[2] + 0.33]], ...green }); } }
+  for (const [u, many, high = 0.95] of spades ? [spades] : []) for (let i = 0; i < many; i++) { const s = seed + 50 + i * 2.3, a = (chance(s) - 0.5) * 0.4, b = (chance(s + 1) - 0.5) * 0.25, h = high * (0.75 + 0.3 * chance(s + 2)), c = of('render', SPADES[i % SPADES.length]); m.mesh.bar(f.at(u + a * 0.7, o + b, y + 0.02), f.at(u + a, o + b, y + h - 0.16), 0.012, cane, n); m.box(f, u + a - 0.05, u + a + 0.05, o + b - 0.012, o + b + 0.012, y + h - 0.2, y + h, c, { back: true, under: true }); }
+}
+
+// Plastic clogs hung up for sale in bunches (P270, P1676): each of `bunches` [u, y, wide, high, colour] is a heap of them on a wall or screen at o.
+export function clogBunches(m, f, o, bunches, { size = 0.13, seed = 1 } = {}) {
+  if (m.level < 2) return; bunches.forEach(([u, y, w, h, hex], b) => { const n = Math.max(2, Math.round((w * h) / (size * size * (m.level > 2 ? 0.34 : 0.9)))); for (let i = 0; i < n; i++) { const s = seed + b * 17 + i * 2.9, a = u + (chance(s) - 0.5) * w, c = y + (chance(s + 1) - 0.5) * h, t = (chance(s + 2) - 0.5) * 1.6, d = o + 0.03 + 0.09 * chance(s + 3), L = size * 0.55; m.mesh.bar(f.at(a - Math.sin(t) * L, d, c - Math.cos(t) * L), f.at(a + Math.sin(t) * L, d + 0.03, c + Math.cos(t) * L), size * 0.3, tint(of('render', hex), s, 0.4), m.level > 2 ? 7 : 4); } });
+}
+
+// A trolley for plants and things for sale: a top of wide old boards, a slatted shelf low down, four square legs on black castors (Pelistry, P1068). From u0 to u1 and o0 to o1, `high` tall.
+export function boardTrolley(m, f, u0, u1, o0, o1, y, high = 0.66, tones = [0x8a7458, 0x7b664c, 0x958064]) {
+  if (m.level < 1) return; const w = (k, way) => timber(f, tones[k % tones.length], way, k), b = (a, c, p, q, h, k, n, way) => m.box(f, a, c, p, q, y + h, y + k, w(n, way), { under: true, back: true }), n = 3, d = (o1 - o0) / n;
+  for (let i = 0; i < n; i++) b(u0 - 0.03, u1 + 0.03, o0 + i * d + 0.004, o0 + (i + 1) * d - 0.004, high - 0.035, high, i, 'u'); if (m.level < 2) { b(u0, u1, o0, o1, 0.2, 0.24, 1, 'u'); return; }
+  for (const u of [u0, u1 - 0.045]) for (const o of [o0, o1 - 0.045]) { b(u, u + 0.045, o, o + 0.045, 0.09, high - 0.035, 1, 'y'); m.mesh.bar(f.at(u + 0.005, o + 0.022, y + 0.045), f.at(u + 0.04, o + 0.022, y + 0.045), 0.045, gloss(0x232324, 'black'), 9); }
+  for (const o of [o0, o1 - 0.025]) b(u0, u1, o, o + 0.025, high - 0.11, high - 0.035, 2, 'u'); for (let u = u0 + 0.01, i = 0; u < u1 - 0.05; u += 0.085, i++) b(u, u + 0.055, o0, o1, 0.2, 0.222, i, 'o');
+}
+
+// An old trough hewn from one block of granite, full of earth, its middle at u, o: l long, w deep, h high, its sides uneven and spotted with white lichen (the cottage in Normandy, P558).
+export function hewnTrough(m, f, u, o, y, { l = 1.6, w = 0.6, h = 0.5, wall = 0.1, hex = 0x8f8b80, spots = 0xc9c8bd, seed = 1 } = {}) {
+  if (m.level < 1) return; const near = m.level > 2, n = near ? 9 : 1, k = near ? 4 : 1, G = lin(hex), S = lin(spots), c = (a) => chance(seed + a * 1.61), look = { layer: LAYER.concrete, color: ([x, yy, z]) => { const a = Math.sin(x * 21.3 + yy * 17.1) * Math.sin(z * 23.7 - yy * 13.9) * 0.5 + 0.5, t = near && a > 0.62 ? 0.75 : 0.1, d = 0.82 + 0.24 * a; return G.map((v, i) => (v + (S[i] - v) * t) * d); } };
+  const face = (A, B, d, id) => { for (let i = 0; i < n; i++) for (let j = 0; j < k; j++) { const P = (a, b) => { const q = near ? 0.03 * (c(id * 97 + a * 7 + b * 31) - 0.5) * (a && a < n ? 1 : 0) : 0, t = a / n, v = b / k; return [A[0] + (B[0] - A[0]) * t + d[0] * (q - 0.03 * v), A[1] + (B[1] - A[1]) * t + d[1] * (q - 0.03 * v), y - 0.08 + (h + 0.08) * v - (near && b === k ? 0.02 * c(id * 5 + a) : 0)]; }; m.flat(f, [P(i, j), P(i + 1, j), P(i + 1, j + 1), P(i, j + 1)], [...d, 0], look); } };
+  const U = [u - l / 2, u + l / 2], O = [o - w / 2, o + w / 2]; face([U[0], O[1]], [U[1], O[1]], [0, 1], 1); face([U[1], O[1]], [U[1], O[0]], [1, 0], 2); face([U[1], O[0]], [U[0], O[0]], [0, -1], 3); face([U[0], O[0]], [U[0], O[1]], [-1, 0], 4);
+  const t = y + h - 0.012; for (const [a, b, p, q] of [[U[0] + 0.02, U[1] - 0.02, O[1] - wall, O[1] - 0.02], [U[0] + 0.02, U[1] - 0.02, O[0] + 0.02, O[0] + wall], [U[0] + 0.02, U[0] + wall, O[0] + wall, O[1] - wall], [U[1] - wall, U[1] - 0.02, O[0] + wall, O[1] - wall]]) m.flat(f, [[a, p, t], [b, p, t], [b, q, t], [a, q, t]], [0, 0, 1], look); m.flat(f, [[U[0] + wall, O[0] + wall, t - 0.04], [U[1] - wall, O[0] + wall, t - 0.04], [U[1] - wall, O[1] - wall, t - 0.04], [U[0] + wall, O[1] - wall, t - 0.04]], [0, 0, 1], of('concrete', 0x4a3c2c));
+}
+
+// An oblong tub of fired clay with a thick rim, narrower at its foot, full of earth: its middle at u, o, turned a little (the cottage in Normandy, P558).
+export function clayTrough(m, f, u, o, y, { l = 0.8, w = 0.34, h = 0.36, turn = 0, hex = 0x8d5a45 } = {}) {
+  if (m.level < 2) return; const g = turnedAt(f, u, o, turn), look = of('concrete', hex), dark = { ...look, color: look.color.map((v) => v * 0.8) }, t = h * 0.78, way = ([a, b, c]) => { const k = 0.84 + 0.16 * Math.min(1, (c - y) / t); return [a * k, b * k, c]; };
+  block(m, g, -l / 2, l / 2, -w / 2, w / 2, y, y + t, dark, { c: 0.02, back: true, way }); for (const [a, b, p, q] of [[-l / 2 - 0.02, l / 2 + 0.02, w / 2 - 0.03, w / 2 + 0.02], [-l / 2 - 0.02, l / 2 + 0.02, -w / 2 - 0.02, -w / 2 + 0.03], [-l / 2 - 0.02, -l / 2 + 0.03, -w / 2 + 0.03, w / 2 - 0.03], [l / 2 - 0.03, l / 2 + 0.02, -w / 2 + 0.03, w / 2 - 0.03]]) block(m, g, a, b, p, q, y + t - 0.02, y + h, look, { c: 0.01, back: true });
 }

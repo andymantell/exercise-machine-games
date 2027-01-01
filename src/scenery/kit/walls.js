@@ -22,6 +22,13 @@ export function wallFlank(m, f, u, way, { o0, o1, y0, top, holes = [], ...more }
 // The wall behind: u0, u1, o and its holes as seen from the front's own frame.
 export function wallRear(m, f, { u0, u1, o, top, holes = [], ...more }) { const W = f.back(0, 0), H = flipped(-1, holes); wallFace(m, W, { u0: -u1, u1: -u0, o: -o, top: top.map(([u, y]) => [-u, y]).sort((p, q) => p[0] - q[0]), holes: H, ...more }); return W; }
 
+// A low part built on behind a house (or, with o1 before o0, in front of it) under one slope of slates, its two ends and its long wall by `laidWall` (Hilltop, P1285, P548). o0: the house's own wall; o1: the long wall; top: where the slates meet the house, [o, y]; foot: where they end; walls: { left, right, long }, holes in the house's own o and u; over: how far the slates stand out past the ends; slates: as for `slatePitch`.
+export function leanBlock(m, f, { u0, u1, o0, o1, top, foot, base, walls, over = [0.05, 0.05], slates, grown, spout = null, fascia = spout ?? LINE, seed = 1 }) {
+  const way = Math.sign(o1 - o0), at = (o) => top[1] + ((foot[1] - top[1]) * (o - top[0])) / (foot[0] - top[0]) - 0.07; slatePitch(m, f, { u0: u0 - over[0], u1: u1 + over[1], top, foot, kind: slates, ...(grown && { grown }), seed, trough: Boolean(spout), ...(spout && { spout }), fascia });
+  for (const [u, k, w] of [[u0, -1, walls.left], [u1, 1, walls.right]]) { if (!w) continue; const { g, s } = outward(f, u, k), line = [[o0, at(o0)], [o1, at(o1)]].map(([o, y]) => [s * o, y]).sort((p, q) => p[0] - q[0]); laidWall(m, g, { u0: line[0][0], u1: line[1][0], y0: w.foot ?? base, top: line }, w, s, seed + 3 * k); }
+  const g = way < 0 ? f.back(0, 0) : f, [a, b] = way < 0 ? [-u1, -u0] : [u0, u1]; laidWall(m, g, { u0: a, u1: b, o: way * o1, y0: walls.long.foot ?? base, top: [[a, at(o1)], [b, at(o1)]] }, walls.long, way, seed + 7);
+}
+
 // A wall of painted boards laid level: flat, with a shadow line to each board close to. top: a line of [u, y] if it is not square.
 export const paintedBoards = (m, g, o, u0, u1, y0, y1, look, holes = [], top) => { m.wall(g, { u0, u1, o, y0, top: top ?? [[u0, y1], [u1, y1]], look: { ...of('boards', 0), color: look.color }, holes }); if (m.level > 2) shiplap(m, g, { o, y0, y1, span: top ? (y) => { const at = (k) => { for (let i = 1; i < top.length; i++) { const [a, p] = top[k > 0 ? i - 1 : top.length - i], [b, q] = top[k > 0 ? i : top.length - i - 1]; if (Math.max(p, q) > y && p !== q) return p >= y ? a : a + ((b - a) * (y - p)) / (q - p); if (p >= y) return a; } return (u0 + u1) / 2; }; return [at(1) + 0.01, at(-1) - 0.01]; } : () => [u0, u1], holes }, look, { high: 0.15, thick: 0.018 }); };
 
@@ -36,12 +43,13 @@ const SILVER = [0x918b83, 0x857f77, 0x9b958c, 0x7b756d, 0x8b8479];
 const BOARDS = of('boards', 0x857f76);
 const GAP = of('render', 0x2c2824);
 // Upright boards on a wall from u0 to u1, cut to the line `top` ([u, y], left to right) and round `holes`, each board of its own shade; one flat wall from further off.
-export function uprightBoards(m, f, { u0, u1, o = 0, y0, top, holes = [], tones = SILVER, look = BOARDS, wide = 0.11, seed = 1 }) {
-  m.wall(f, { u0, u1, o, y0, top, look: m.level > 2 ? { ...GAP } : look, holes }); if (m.level < 3) return;
+export function uprightBoards(m, f, { u0, u1, o = 0, y0, top, holes = [], tones = SILVER, look = BOARDS, wide = 0.11, seed = 1, joint = GAP, vary = 0.26, uneven = 0, gap = 0.003 }) { // joint: what shows between two boards; vary: how far their shades lie apart; uneven: how unlike their widths, 0 to 0.8; gap: half the joint
+  m.wall(f, { u0, u1, o, y0, top, look: m.level > 2 ? { ...joint } : look, holes }); if (m.level < 3) return;
   const n = Math.max(1, Math.round((u1 - u0) / wide)), w = (u1 - u0) / n, y = lineAt(top), T = 0.014;
   for (let i = 0; i < n; i++) {
-    const a = u0 + i * w + 0.003, b = a + w - 0.006, c = (a + b) / 2, t = timber(f, tones[Math.floor(chance(seed + i * 3.7) * tones.length)], 'y', i * 0.41 + seed), k = 0.86 + 0.26 * chance(seed + i * 5.1), P = o + T + 0.005 * chance(seed + i), skin = { ...t, color: t.color.map((v) => v * k) };
-    let from = y0; for (const h of [...holes.filter((h) => h.u0 < c && h.u1 > c).sort((p, q) => p.y0 - q.y0), null]) { const to = h ? h.y0 : null; if (to === null || to > from + 0.02) { m.flat(f, [[a, P, from], [b, P, from], [b, P, to ?? y(b)], [a, P, to ?? y(a)]], [0, 1, 0], skin); m.flat(f, [[b, P, from], [b, o, from], [b, o, to ?? y(b)], [b, P, to ?? y(b)]], [1, 0, 0], { ...skin, color: skin.color.map((v) => v * 0.6) }); } from = h ? h.y1 : 0; }
+    const edge = (k) => u0 + (k + (k > 0 && k < n ? uneven * (chance(seed + k * 4.3) - 0.5) : 0)) * w, a = edge(i) + gap, b = edge(i + 1) - gap, c = (a + b) / 2, t = timber(f, tones[Math.floor(chance(seed + i * 3.7) * tones.length)], 'y', i * 0.41 + seed), k = 0.99 - vary / 2 + vary * chance(seed + i * 5.1), P = o + T + 0.005 * chance(seed + i), skin = { ...t, color: t.color.map((v) => v * k) };
+    const cuts = wide < 0.2 ? [] : holes.flatMap((h) => [h.u0, h.u1]).filter((u) => u > a + 0.01 && u < b - 0.01), ends = [a, ...cuts.sort((p, q) => p - q), b]; // a broad board is cut to the opening's edge
+    for (let q = 1; q < ends.length; q++) { const a = ends[q - 1], b = ends[q], c = (a + b) / 2; let from = y0; for (const h of [...holes.filter((h) => h.u0 < c && h.u1 > c).sort((p, q) => p.y0 - q.y0), null]) { const to = h ? h.y0 : null; if (to === null || to > from + 0.02) { m.flat(f, [[a, P, from], [b, P, from], [b, P, to ?? y(b)], [a, P, to ?? y(a)]], [0, 1, 0], skin); m.flat(f, [[b, P, from], [b, o, from], [b, o, to ?? y(b)], [b, P, to ?? y(b)]], [1, 0, 0], { ...skin, color: skin.color.map((v) => v * 0.6) }); } from = h ? h.y1 : 0; } }
   }
 }
 
@@ -420,10 +428,10 @@ function mottled(m, g, { u0, u1, o, y0, top }, { look, growth }, seed) {
   const at = (i, j) => [u0 + ((u1 - u0) * i) / n, o, y0 + ((y1 - y0) * j) / k], paint = (i, j) => { const t = Math.max(0, Math.min(1, (soft(i * 0.38, j * 0.38, seed) * 0.7 + soft(i * 0.9, j * 0.9, seed + 3) * 0.45 - 0.5) * 3)), q = G[Math.floor(r(i, j, seed + 5) * G.length)], d = 0.9 + 0.2 * r(i, j, seed + 9); return look.color.map((v, c) => (v + (q[c] - v) * t) * d); };
   for (let i = 0; i < n; i++) for (let j = 0; j < k; j++) { const P = [[i, j], [i + 1, j], [i + 1, j + 1], [i, j + 1]], key = new Map(P.map(([a, b]) => [g.at(...at(a, b)).join(), paint(a, b)])); m.flat(g, P.map(([a, b]) => at(a, b)), [0, 1, 0], { ...look, color: (w) => key.get(w.join()) }); }
 }
-// One wall and what is on it. w: { look } for render or boards, { stone } for granite (with { hewn } too: near to, real stones one by one, as `oldwall` in hewn.js takes it), { worn: { far, ... } } for old masonry flush with its pointing on a wall at any o (`rubbleFace`), or { boards: { tones, look, wide } } for upright boards laid one by one; holes; blocks: long stones [u0, u1, y0, y1]; lines: level lines in render; drip: a dark line over each opening.
+// One wall and what is on it. w: { look } for render or boards, { stone } for granite (with { hewn } too: near to, real stones one by one, as `oldwall` in hewn.js takes it), { worn: { far, ... } } for old masonry flush with its pointing on a wall at any o (`rubbleFace`), { look, stain: { ... } } for old render (`stainedRender`), or { boards: { tones, look, wide } } for upright boards laid one by one; holes; blocks: long stones [u0, u1, y0, y1]; lines: level lines in render; drip: a dark line over each opening.
 export function laidWall(m, g, { u0, u1, o = 0, y0, top }, w, s = 1, seed = 1) {
   const fine = m.level > 1, holes = flipped(s, w.holes ?? []), blocks = flipped(s, (w.blocks ?? []).map(([a, b, p, q]) => ({ u0: a, u1: b, y0: p, y1: q }))), wall = { u0, u1, o, y0, top, holes }, at = o ? g.at(0, o, 0) : null, face = at ? new Frame(at[0], at[2], ...g.t) : g; // worn stones are laid on a frame that stands at o itself
-  if (w.boards) uprightBoards(m, g, { ...wall, ...w.boards, seed }); else if (w.worn) rubbleFace(m, g, wall, { ...w.worn, skip: blocks }, seed); else if (w.growth && m.level > 2) mottled(m, g, wall, w, seed); else if (w.hewn && m.level > 2) oldwall(m, face, { ...wall, o: 0 }, { ...w.hewn, seed, skip: blocks }); else if (w.stone && fine) granite(m, g, wall, 'coursed', { ...w.stone, seed, skip: blocks }); else m.wall(g, { ...wall, look: w.stone ? w.stone.look : w.look });
+  if (w.boards) uprightBoards(m, g, { ...wall, ...w.boards, seed }); else if (w.stain && m.level > 2) stainedRender(m, g, wall, { look: w.look, seed, ...w.stain }); else if (w.worn) rubbleFace(m, g, wall, { ...w.worn, skip: blocks }, seed); else if (w.growth && m.level > 2) mottled(m, g, wall, w, seed); else if (w.hewn && m.level > 2) oldwall(m, face, { ...wall, o: 0 }, { ...w.hewn, seed, skip: blocks }); else if (w.stone && fine) granite(m, g, wall, 'coursed', { ...w.stone, seed, skip: blocks }); else m.wall(g, { ...wall, look: w.stone ? w.stone.look : w.look });
   if (!fine) return;
   for (const b of blocks) if (w.hewn && m.level > 2) hewn(m, face, blunt(b.u0 + 0.01, b.u1 - 0.01, b.y0, b.y1, b.y0), { color: w.block.color }, { seed: b.y0 * 3.1, pale: 0.35, cell: 0.13, out: 0.02 }); else block(m, g, b.u0, b.u1, o - 0.1, o + 0.02, b.y0, b.y1, w.block, { c: 0.02 });
   for (const h of holes) { if (h.ledge) m.box(g, h.u0 - 0.06, h.u1 + 0.06, o - 0.1, o + 0.06, h.y0 - 0.055, h.y0, h.ledge, { under: true }); if (w.drip) m.box(g, h.u0 - 0.12, h.u1 + 0.12, o, o + 0.014, h.y1 + 0.05, h.y1 + 0.075, w.drip, { under: true }); }
@@ -431,6 +439,9 @@ export function laidWall(m, g, { u0, u1, o = 0, y0, top }, w, s = 1, seed = 1) {
 }
 
 const BLACK = gloss(0x24262a, 'black');
+// A wall by `laidWall` that runs outward from o0 to o1 along u, seen from its `way` side; top (a height, or [[o, y], ...]), its openings and blocks give their places in o. w: as for `laidWall`.
+export function laidFlank(m, f, u, way, { o0, o1, y0, top }, w, seed = 1) { const { g, s } = outward(f, u, way), line = typeof top === 'number' ? [[o0, top], [o1, top]] : top; laidWall(m, g, { u0: Math.min(s * o0, s * o1), u1: Math.max(s * o0, s * o1), y0, top: line.map(([o, y]) => [s * o, y]).sort((p, q) => p[0] - q[0]) }, w, s, seed); }
+
 // A whole block under one ridge: walls by `laidWall`, roof, gables and gutters. ridge: [o, y]; front, back: where each side ends, { eave: [o, y], ... }; over: how far its slates stand out at each end; barge: { look, high } boards there; slates: settings of `slated`, for a roof seen from near, with `back` for what the far slope has different; lay: or what lays something else there, tiles say: (m, f, { u0, u1, top, foot, seed }); cover: the plain one.
 export function gabledBlock(m, f, { u0, u1, ridge: [om, ym], front, back, foot, walls, over = [0, 0], gaps, barge, fascia, cover, slates, lay, crest, spout = BLACK, seed = 1 }) {
   const near = m.level > 2, fine = m.level > 1, T = near ? 0.05 : 0.09, steep = (S) => (ym - S.eave[1]) / Math.abs(S.eave[0] - om), y = (o) => ym - steep(o > om ? front : back) * Math.abs(o - om), low = (o) => y(o) - 0.05, a = u0 - over[0], b = u1 + over[1], W = f.back(0, 0), own = near && (slates || lay) ? 0.05 : 0, tile = (p, q, top, foot, n, how) => (lay ? lay(m, f, { u0: p, u1: q, top, foot, seed: n }) : slated(m, f, { left: () => p, right: () => q, top, foot, ...slates, ...how, seed: n }));
@@ -554,8 +565,8 @@ export function jambStones(holes, { long: [far, short] = [0.5, 0.3], high = 0.42
 
 const WING_RIDGE = of('slate', 0x6d675a);
 // A wing behind a house: its ridge runs back at u = mid to o0, slates to both sides, a plain gable at its end. half: half its width; top, eave: heights; o0..o1: how far back it goes; end, side, other: the openings of its gable, of the wall on the side of more u and of the other, in the front's own u and o; slates: `slateSlope`'s kind; foot: its foundations.
-export function backWing(m, f, { mid, half, top, eave, o0, o1, look, slates, end = [], side = [], other = [], foot, seed = 11 }) {
-  const e = 0.14, fall = (top - eave) / half, low = eave - e * fall, how = { kind: slates, trough: true, lip: 0.1, seed, gold: lichen({ ridge: 0.2, all: 0.08 }) };
+export function backWing(m, f, { mid, half, top, eave, o0, o1, look, slates, end = [], side = [], other = [], foot, seed = 11, over: e = 0.14, trough = true, lip = 0.1 }) {
+  const fall = (top - eave) / half, low = eave - e * fall, how = { kind: slates, trough, lip, seed, gold: lichen({ ridge: 0.2, all: 0.08 }) };
   for (const w of [1, -1]) crossSlope(m, f, mid, w, [0, top], [half + e, low], o0 - 0.1, o1, how); if (m.level > 1) m.mesh.bar(f.at(mid, o0 - 0.1, top + 0.05), f.at(mid, o1, top + 0.05), 0.09, WING_RIDGE, 6);
   wallRear(m, f, { u0: mid - half, u1: mid + half, o: o0, y0: foot, top: [[mid - half, eave], [mid, top], [mid + half, eave]], look, holes: end }); wallFlank(m, f, mid + half, 1, { o0, o1, y0: foot, top: eave, look, holes: side }); wallFlank(m, f, mid - half, -1, { o0, o1, y0: foot, top: eave, look, holes: other });
 }
@@ -643,6 +654,42 @@ export function sheetGable(m, g, { o = 0, y0, top }, look, { pitch = 0.146, deep
 // A crack run through old render, with a stain either side of it: line of [u, y] from top to foot. Close to only.
 export function wallCrack(m, f, line, { o = 0, wide = 0.012, look = of('render', 0x4d4a46), stain = null } = {}) {
   if (m.level < 3) return; for (let i = 1; i < line.length; i++) { const [a, p] = line[i - 1], [b, q] = line[i]; for (const [w, d, l] of [...(stain ? [[wide * 5, 0.003, stain]] : []), [wide, 0.005, look]]) m.flat(f, [[b - w / 2, o + d, q], [b + w / 2, o + d, q], [a + w / 2, o + d, p], [a - w / 2, o + d, p]], [0, 1, 0], l); }
+}
+
+const LIMED = of('render', 0xe9e9e6);
+// Stones of a rubble wall that stand proud of its white render and are painted with it (the old Bryher Stores, P1676, P270): list [u, y, wide, high] their middles on a wall at o; out: how far they stand out. Close to only.
+export function proudStones(m, f, list, { o = 0, out = 0.055, look = LIMED, seed = 1 } = {}) {
+  if (m.level < 2) return; const n = m.level > 2 ? 9 : 5;
+  list.forEach(([u, y, w, h], i) => {
+    const s = seed + i * 5.7, ring = (k, p, up) => Array.from({ length: n }, (_, j) => { const a = (j / n) * 6.2832, r = 0.86 + 0.28 * chance(s + j * 1.9), q = (v) => Math.sign(v) * Math.abs(v) ** 0.7; return [u + (w / 2) * k * r * q(Math.cos(a)), o + p, y + up + (h / 2) * k * r * q(Math.sin(a))]; });
+    const d = out * (0.7 + 0.6 * chance(s)), A = ring(1, 0, 0), B = ring(0.82, d * 0.75, h * 0.04), C = ring(0.5, d, h * 0.08), skin = tint(look, s, 0.08);
+    for (let j = 0; j < n; j++) { const k = (j + 1) % n, a = ((j + 0.5) / n) * 6.2832, c = Math.cos(a), t = Math.sin(a); m.flat(f, [A[j], A[k], B[k], B[j]], [c, 0.3, t], skin); m.flat(f, [B[j], B[k], C[k], C[j]], [c * 0.5, 1, t * 0.5], skin); } m.flat(f, C, [0, 1, 0], skin);
+  });
+}
+
+const BARE_BLOCKS = [0x8d8a80, 0x868379, 0x959286, 0x7f7c73, 0x8a8880];
+// A wall of bare concrete blocks in courses, the joints half way over each other, one block a little darker than the next (Pelistry, P1068). As `laidWall` takes its wall; holes in the wall's own u; size: a block with its joint.
+export function blockwork(m, g, { u0, u1, o = 0, y0, top, holes = [] }, { tones = BARE_BLOCKS, mortar = 0xa19d90, size = [0.45, 0.225], look = of('concrete', 0x8a877d), seed = 1 } = {}) {
+  const near = m.level > 2; m.wall(g, { u0, u1, o, y0, top, holes, look: near ? of('concrete', mortar) : look }); if (!near) return;
+  const roof = lineAt(top), high = Math.max(...top.map((t) => t[1])), [w, h] = size, J = 0.005, P = o + 0.006;
+  for (let y = y0, j = 0; y < high; y += h, j++) for (let u = u0 - (j % 2 ? w / 2 : 0), i = 0; u < u1; u += w, i++) {
+    const s = seed + j * 23.7 + i * 7.1, c = tones[Math.floor(chance(s) * tones.length)], k = 0.9 + 0.2 * chance(s + 1), look2 = { ...of('concrete', c) }; look2.color = look2.color.map((v) => v * k);
+    let parts = [[Math.max(u0, u) + J, Math.min(u1, u + w) - J, y + J, y + h - J]];
+    for (const q of holes) parts = parts.flatMap(([a, b, p, r]) => (q.u1 <= a || q.u0 >= b || q.y1 <= p || q.y0 >= r ? [[a, b, p, r]] : [[a, q.u0, p, r], [q.u1, b, p, r], [Math.max(a, q.u0), Math.min(b, q.u1), p, q.y0], [Math.max(a, q.u0), Math.min(b, q.u1), q.y1, r]]));
+    for (const [a, b, p, r] of parts) { if (b - a < 0.02 || r - p < 0.02) continue; const ra = Math.min(r, roof(a)), rb = Math.min(r, roof(b)); if (Math.min(ra, rb) < p + 0.02) continue; m.flat(g, [[a, P, p], [b, P, p], [b, P, rb], [a, P, ra]], [0, 1, 0], look2); }
+  }
+}
+
+// Old render that the damp sea air has marked: soft grey-black blotches and speckle, no edges to them, thicker low down and under the eave (P558). Its wall as `laidWall` has it; marks: the colours of the marks; much: how much of it they take, 0 to 1; cell: metres from one colour to the next.
+export function stainedRender(m, g, { u0, u1, o = 0, y0, top, holes = [] }, { look, marks = [0x6f6b60, 0x7d786a, 0x5f5c53], much = 0.35, cell = 0.09, seed = 1 } = {}) {
+  const roof = lineAt(top), y1 = Math.max(...top.map((t) => t[1])), M = marks.map(lin), cuts = (a, b, more) => { const n = Math.max(1, Math.round((b - a) / cell)), l = [...Array.from({ length: n + 1 }, (_, i) => a + ((b - a) * i) / n), ...more.filter((v) => v > a && v < b)].sort((p, q) => p - q); return l.filter((v, i) => !i || v - l[i - 1] > 1e-4); }, U = cuts(u0, u1, [...holes.flatMap((h) => [h.u0, h.u1]), ...top.map((t) => t[0])]), Y = cuts(y0, y1, holes.flatMap((h) => [h.y0, h.y1]));
+  const r = (i, j, s) => { const v = Math.sin(i * 12.9898 + j * 78.233 + (s + seed) * 37.7) * 43758.5453; return v - Math.floor(v); }, soft = (x, y, s) => { const i = Math.floor(x), j = Math.floor(y), a = x - i, b = y - j, p = a * a * (3 - 2 * a), q = b * b * (3 - 2 * b); return (r(i, j, s) * (1 - p) + r(i + 1, j, s) * p) * (1 - q) + (r(i, j + 1, s) * (1 - p) + r(i + 1, j + 1, s) * p) * q; };
+  const paint = (u, y) => { const broad = soft(u * 0.9, y * 0.7, 1), mid = soft(u * 4.3, y * 3.1, 2), fine = soft(u * 8.5, y * 7, 3), edge = 0.16 * Math.max(0, 1 - (y - y0) / 1.8) + 0.1 * Math.max(0, 1 - (roof(u) - y) / 0.5), t = Math.max(0, Math.min(1, (broad * 0.4 + mid * 0.3 + fine * 0.52 + edge - (0.98 - much * 0.75)) * 2.4)) * 0.62, c = M[Math.floor(soft(u * 1.7, y * 1.7, 5) * M.length * 0.999)], d = 0.97 + 0.06 * soft(u * 5, y * 5, 7); return look.color.map((v, k) => (v + (c[k] - v) * t) * d); };
+  for (let i = 1; i < U.length; i++) for (let j = 1; j < Y.length; j++) {
+    const a = U[i - 1], b = U[i], p = Y[j - 1], q = Y[j], ra = roof(a + 1e-6), rb = roof(b - 1e-6), x = (a + b) / 2, z = (p + q) / 2; if (p >= Math.max(ra, rb) - 1e-4 || holes.some((h) => x > h.u0 && x < h.u1 && z > h.y0 && z < h.y1)) continue;
+    const P = [[a, Math.min(p, ra)], [b, Math.min(p, rb)], [b, Math.min(q, rb)], [a, Math.min(q, ra)]].filter((v, k, l) => { const w = l[(k + 3) % 4]; return Math.hypot(v[0] - w[0], v[1] - w[1]) > 1e-4; }); if (P.length < 3) continue; const pts = P.map(([u, y]) => [u, o, y]), tone = new Map(pts.map((v) => [g.at(...v).join(), paint(v[0], v[2])])); m.flat(g, pts, [0, 1, 0], { ...look, whole: true, color: (w) => tone.get(w.join()) });
+  }
+  for (const h of holes) m.opening(g, o, h, look);
 }
 
 // Boards nailed on a slant across a door or a panel, as on the sliding doors of a shed (Garabeara, P1671), cut to its edges: u0 to u1 and y0 to y1 on a wall at o. way: 1 where they climb to the right, -1 to the left; wide: a board's width; slope: how steeply; tones: their colours.

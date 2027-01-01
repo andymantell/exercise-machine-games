@@ -34,6 +34,12 @@ export const hedgeAlong = (m, f, line, y, how) => clippedHedge(m.mesh, line.map(
 const LEAFY = [0x5c7029, 0x6d802f, 0x4a5f25, 0x7a8638, 0x3f5422];
 const BENEATH = [0x4a5c23, 0x586b2a, 0x3c4e1e];
 const STRAW = [0x8f8850, 0x7f8046];
+// A mown lawn lying level at y from o0 to o1, where the game's own ground falls short of it: nearly flat, with short blades close to (P1258, P1321).
+export function mownLawn(m, f, [u0, u1], o0, o1, y, { seed = 1, leaves = [0x56662c, 0x616f32, 0x4b5b27, 0x6c7838], under = [0x4c5d28, 0x57672e, 0x435320] } = {}) {
+  m.box(f, u0 + 0.02, u1 - 0.02, o0 + 0.02, o1 - 0.02, y - 0.6, y - 0.03, of('render', under[0]), { back: true });
+  if (m.level > 1) mat(m, f, [u0, u1], () => o0, () => o1, (u, o) => y - 0.03 + 0.012 * Math.sin(u * 2.3 + o * 1.7 + seed), { rough: 0.1, thick: 70, tall: 0.5, long: 0.09, leaf: 0.35, leaves, under, blades: leaves });
+}
+
 // A mat of low growth in frame f from u0 to u1, between o = from(u) and to(u): one lumpy sheet over the `land` (u, o => height), with leaves standing out of it close to: lawn, green bank or dry grass. rough: how deep its lumps are; thick: leaves a square metre; tall: how many of them are long blades, and `long` how long those are; lip: what it rises by at its far edge.
 export function mat(m, f, [u0, u1], from, to, land, { lip = () => 0, rough = 1, thick = 26, tall = 0.07, long = 0.42, leaves = LEAFY, under = BENEATH, blades = STRAW, step = m.level > 2 ? 0.5 : m.level > 1 ? 1.2 : 4, leaf = 1 } = {}) {
   const GREENS = leaves.map((h) => of('render', h)), BASE = under.map(lin), grass = blades.map((h) => of('render', h));
@@ -139,6 +145,13 @@ export function forkedPalm(m, f, { at: [u, o], foot, fork, r = 0.12, heads, plum
   m.mesh.bar(f.at(u, o, foot - 0.3), f.at(u, o, foot + 0.3), r * 1.3, LIMB_BARK, S); m.mesh.bar(f.at(u, o, foot + 0.2), f.at(fu, fo, fy), r, LIMB_BARK, S); if (!fine) m.mesh.bar(f.at(fu, fo, fy - 0.1), f.at(heads[0][0], heads[0][1], heads[0][2]), r * 0.8, LIMB_BARK, S);
   heads.forEach(([a, b, y, s], i) => { if (!fine && i > 2) return; if (fine && heads.length > 1) { const knee = [fu + (a - fu) * 0.65, fo + (b - fo) * 0.65, fy + (y - fy) * 0.5]; m.mesh.bar(f.at(fu, fo, fy - 0.1), f.at(...knee), r * 0.55, LIMB_BARK, near ? 8 : 4); m.mesh.bar(f.at(...knee), f.at(a, b, y - 0.1), r * 0.42, LIMB_BARK, near ? 7 : 4); } if (fine && heads.length === 1 && Array.isArray(fork)) m.mesh.bar(f.at(fu, fo, fy - 0.1), f.at(a, b, y), r * 0.9, LIMB_BARK, S); put(kind, [a, b, y], s * (fine ? 1 : 1.3), i * 1.7 + u); });
   if (fine) plumes.forEach((p, i) => { if (near || i % 2) for (let k = 0; k < (near ? 4 : 1); k++) { const q = (v) => (chance(i * 3.7 + k * 1.9 + v) - 0.5) * plume * (near ? 1.5 : 0); put(bloom, [p[0] + q(1), p[1] + q(2), p[2] + q(3)], plume * (near ? 0.62 : 1), i * 2.3 + k); } }); plant(m.mesh, rows, fine ? m.level : 1, true);
+}
+
+// A small tree grown open by the wind (Townshill, P1313): a stem from `foot` to `fork` at `at` [u, o], a limb to each of `heads` [u, o, y, size], and a loose ball of leaves on each with sky between.
+export function boughTree(m, f, { at: [u, o], foot, fork, r = 0.08, heads }) {
+  if (m.level < 1) return; const near = m.level > 2, fine = m.level > 1, A = f.at(u, o, fork); m.mesh.bar(f.at(u, o, foot - 0.3), A, r, LIMB_BARK, near ? 9 : 4);
+  if (fine) for (const [a, b, y] of heads) { const B = f.at(a, b, y), K = A.map((v, i) => v + (B[i] - v) * (i === 1 ? 0.4 : 0.6)); m.mesh.bar(A, K, r * 0.5, LIMB_BARK, near ? 6 : 3); m.mesh.bar(K, B, r * 0.28, LIMB_BARK, near ? 5 : 3); }
+  plant(m.mesh, heads.filter((h, i) => near || i % 2 === 0).map(([a, b, y, s], i) => { const [x, z] = xz(f, a, b); return ['bough', x, z, y, near ? s : s * 1.3, i * 1.7, 0]; }), fine ? m.level : 1, true);
 }
 
 // An old palm, its two heads gone brown in the wind (P1240, P1241).
@@ -445,6 +458,22 @@ export function echiumTree(m, f, { at: [u, o], foot, fork, r = 0.06, heads }) {
       m.mesh.blade([P(0, -w * 0.5), P(0, w * 0.5), P(0.55, w), P(1, 0), P(0.55, -w)], [0, 1, 0], RUFF_LEAF[(i + h) % 4], [0.5, 0.5, 1, 1.15, 1]);
     }
   });
+}
+
+const MOP = [0x57653a, 0x667243, 0x48552b, 0x777f52].map((c) => of('render', c));
+// The heads of cabbage palms seen over water or from across a field, where the full ones cost too much: each of `heads` [x, z, y, size] a ball of pointed leaves, the lowest ones hanging. leaves: how many a head.
+export function palmMops(m, heads, leaves = 60) {
+  heads.forEach(([x, z, y, size], k) => { for (let i = 0; i < leaves; i++) {
+    const up = 1 - (1.75 * (i + 0.5)) / leaves, a = i * 2.39996 + k * 1.3, c = Math.cos(a), s = Math.sin(a), flat = Math.sqrt(Math.max(0, 1 - up * up)), R = size * (0.46 + 0.12 * chance(i * 3.1 + k * 7.7)), v = size * 0.035, h = y + up * R * 0.8, mid = [x + c * flat * R * 0.5, y + up * R * 0.5 + R * 0.06, z + s * flat * R * 0.5];
+    m.mesh.blade([[x, y, z], [mid[0] - s * v, mid[1], mid[2] + c * v], [x + c * flat * R, h - R * 0.12, z + s * flat * R], [mid[0] + s * v, mid[1], mid[2] - c * v]], [c * 0.5, 0.8, s * 0.5], MOP[(i + k) % 4], [0.55, 0.9, 1.05, 0.9]);
+  } });
+}
+
+const LITTER = [0x8a5a34, 0x9c6a3e, 0x74492b, 0xa87c4c, 0x6a4a34, 0xb58e5e].map((h) => of('render', h));
+// Dry brown leaves lying heaped along a strip from a to b ([u, o] each, `wide` across), thickest along its middle where they lie `high` (Pelistry, P1068). y: the ground.
+export function leafLitter(m, f, a, b, y, { wide = 1.2, high = 0.14, many = 420, size = 0.05, tones = LITTER, seed = 1 } = {}) {
+  if (m.level < 2) return; const d = [b[0] - a[0], b[1] - a[1]], L = Math.hypot(...d), e = [d[0] / L, d[1] / L], n = Math.round(L * wide * many * (m.level > 2 ? 1 : 0.2)), big = m.level > 2 ? size : size * 2;
+  for (let i = 0; i < n; i++) { const c = (k) => chance(seed + i * 1.37 + k * 3.11), t = c(1), s = (c(2) + c(3) - 1) * 0.5, lump = 0.6 + 0.4 * Math.sin(t * L * 3.1 + seed) * Math.cos(s * 9), x = a[0] + d[0] * t - e[1] * s * wide, z = a[1] + d[1] * t + e[0] * s * wide, h = high * Math.max(0, 1 - Math.abs(s) * 2.4) * lump; oval(m, f, [x, z, y + 0.015 + h * (0.6 + 0.4 * c(4))], [c(5) - 0.5, c(6) - 0.5, 0.9], big * (0.7 + 0.6 * c(7)), tones[Math.floor(c(8) * tones.length)], 0.75 + 0.5 * c(9), i, false, true); }
 }
 
 const PINE_BARK = 0x8f6748, PINE_LEAF = [0x3f5a2c, 0x4c6a34, 0x35502a, 0x5b7a3c, 0x6c8444].map((c) => of('render', c));
