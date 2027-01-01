@@ -112,6 +112,7 @@ Made by `node tools/kit/index.mjs` from the source. Do not edit. What each part 
 - `creamplume`: a cabbage palm's flower head, full out (P1466)
 - `tanplume`: the same going over (P1466)
 - `roundbush`: a dense round shrub kept in shape (P1522)
+- `blueechium`: pride of Madeira: a shrub of grey leaves, a blue spike on every shoot (P1317)
 - `golddaisies`: the same under gold daisies (P1295, P1352)
 - `bronzeflax`: P1309
 - `blueflax`: blue-green swords (P1309)
