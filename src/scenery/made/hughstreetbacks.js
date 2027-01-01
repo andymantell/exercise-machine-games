@@ -1,8 +1,8 @@
 // Two white houses joined in a row between Hugh Street and Porthcressa, Hugh Town: the long one with a flat top between slopes of slate, which runs back aslant towards the yards (OpenStreetMap 992434014), and the cream-fronted one
 // west of it with a dark slated canopy along its front and a wing behind (992434013).
-// P24 looks at their fronts over the roofs across the street, P92 at their backs from the air, P1121 and P447 at the backs from Porthcressa, P1428 at the long house's yard end from close by. P24's and P92's cameras were solved together with the
+// P24 looks at their fronts over the roofs across the street, P92 at their backs from the air, P1121 and P447 at the backs from Porthcressa, P1428 at the long house's yard end from close by, P1403 down on their street fronts, into the cream house's shop front under its canopy. P24's and P92's cameras were solved together with the
 // laser survey's roofs; what they give for the same wall agrees within about half a metre, no better, as both stand far off.
-// Judged, as no photograph shows them: the ground floors on the street but for the blue at the east corner and its white pipe, both sides of the wing, the wall over the lane at the east, the wing's ground floor.
+// Judged, as no photograph shows them: the long house's ground floor on the street, which is all dark glass or shade in P1403, but for the blue at the east corner and its white pipe (P24), both sides of the wing, the wall over the lane at the east, the wing's ground floor.
 // F: u along both fronts from the east corner, o out to Hugh Street. S: the long house's back wall, u from its west end. T: its yard end, u from the south corner. R: the wing's back wall. Heights are above mean sea level.
 import { Frame } from '../parts.js';
 import { built, gloss, mirrored, of } from '../kit/basics.js';
@@ -14,8 +14,8 @@ import { slated } from '../recipes.js';
 
 const F = new Frame(247.5, -524.9, -16.1, -1.5), S = new Frame(241.3, -514.9, 12.5, 7.6), T = new Frame(253.8, -507.3, 2.1, -9.6), N = new Frame(255.9, -516.9, -8.4, -4.8), R = new Frame(230.5, -508.9, 8.8, 0.8), MAP = new Frame(0, 0, 1, 0);
 const FOOT = 3.1, FLAT = 10.8, EAST = -0.45, JOIN = 6.75, WEST = 14.95, LONG = 14.63, END = 9.83, SIDE = 9.67;
-const WHITE = of('render', 0xeff0ef), CREAM = of('render', 0xe9e3d3), UPVC = gloss(0xf1f2f2), TRIM = gloss(0xe4e5e3), BLUE = gloss(0x1f78ad, 'blue'), DARK = gloss(0x26282b, 'black'), SILL = of('concrete', 0xb9b8b2), FELT = of('concrete', 0x9fb2c6), OLDFELT = of('concrete', 0xa3a8ab), LINE = of('concrete', 0x8b9093), PALING = of('boards', 0x4a3f36);
-const FRONT = { slate: [0x3f4348, 0x484c51, 0x373b40, 0x50545a], growth: [0x62655c, 0x6c6e63], vary: 0.18 }, BACK = { slate: [0x848d8a, 0x8e9693, 0x7a8380, 0x98a09b], growth: [0xa3a698, 0x8f917f, 0xb0b1a4], vary: 0.16 }, GREY = { slate: [0x7d8487, 0x878e90, 0x73797c, 0x91979a], growth: [0x9b9d92, 0x8a8c80], vary: 0.16 };
+const WHITE = of('render', 0xeff0ef), CREAM = of('render', 0xe9e3d3), UPVC = gloss(0xf1f2f2), TRIM = gloss(0xe4e5e3), BLUE = gloss(0x1b6a99, 'blue'), NAVY = gloss(0x22303f, 'blue'), DARK = gloss(0x26282b, 'black'), SILL = of('concrete', 0xb9b8b2), FELT = of('concrete', 0x9fb2c6), OLDFELT = of('concrete', 0xa3a8ab), LINE = of('concrete', 0x8b9093), PALING = of('boards', 0x4a3f36);
+const FRONT = { slate: [0x484a4b, 0x515354, 0x3f4143, 0x5a5b5a], growth: [0x62655c, 0x6c6e63], vary: 0.18 }, BACK = { slate: [0x848d8a, 0x8e9693, 0x7a8380, 0x98a09b], growth: [0xa3a698, 0x8f917f, 0xb0b1a4], vary: 0.16 }, GREY = { slate: [0x7d8487, 0x878e90, 0x73797c, 0x91979a], growth: [0x9b9d92, 0x8a8c80], vary: 0.16 };
 const light = (u0, u1, y0, y1, style = { split: [] }, more) => ({ u0, u1, y0, y1, style, make: 'casement', paint: UPVC, frame: 0.065, deep: 0.09, ajar: false, sill: false, ledge: SILL, ...more }), strip = { split: [0.2, 0.76], vent: [0.72, 0, 0.72] }, uneven = { split: [0.68] };
 
 // ---- the long house
@@ -23,8 +23,8 @@ const P = (x, z, y = FLAT) => [x, z, y], a = P(240.85, -522.4), b = P(247.97, -5
 function longWalls(m) {
   const fine = m.level > 1;
   plain(m, F, { u0: EAST, u1: JOIN, y0: 7.05, top: [[EAST, 8.95], [JOIN, 8.95]], look: WHITE, holes: [light(0.11, 2.32, 7.65, 8.6, strip), light(2.93, 5.68, 7.65, 8.6, strip)] });
-  // the blue of its ground floor, round the corner too, under a dark band
-  plain(m, F, { u0: EAST, u1: JOIN, y0: FOOT, top: [[EAST, 7.05], [JOIN, 7.05]], look: BLUE, holes: [light(0.45, 1.4, 4.2, 6.35), light(2.0, 4.3, 4.5, 6.45, { split: [0.5] }), { u0: 4.95, u1: 5.9, y0: 3.72, y1: 6.2, style: 'door', leaf: 'glazed', paint: UPVC, frame: UPVC, sill: false, step: false, deep: 0.1 }] });
+  // its ground floor under a dark band: blue at the corner and round it, dark beyond
+  m.wall(F, { u0: EAST, u1: 1.2, y0: FOOT, top: [[EAST, 7.05], [1.2, 7.05]], look: BLUE }); plain(m, F, { u0: 1.2, u1: JOIN, y0: FOOT, top: [[1.2, 7.05], [JOIN, 7.05]], look: NAVY, holes: [light(1.35, 3.75, 4.3, 6.6, { split: [0.5] }), { ...light(4.95, 6.45, 4.3, 6.6), seed: 3 }, { u0: 3.92, u1: 4.8, y0: 3.72, y1: 6.2, style: 'door', leaf: 'glazed', paint: UPVC, frame: UPVC, sill: false, step: false, deep: 0.1 }] });
   m.box(F, EAST - 0.02, JOIN, 0, 0.16, 7.05, 7.3, { ...DARK, whole: true }, { under: true });
   const lane = F.across(EAST, 0, -1); laidWall(m, lane, { u0: -3.25, u1: 0, y0: 7.05, top: [[-3.25, FLAT - 0.03], [-2.95, FLAT - 0.03], [0, 8.92]] }, { look: WHITE }); m.wall(lane, { u0: -3.25, u1: 0, y0: FOOT, top: [[-3.25, 7.05], [0, 7.05]], look: BLUE }); // the gable over the lane
   m.wall(N, { u0: 0, u1: SIDE, y0: FOOT, top: [[0, 8.2], [SIDE, 8.2]], look: WHITE }); m.flat(MAP, [[b2[0], b2[1], 8.15], [c[0], c[1], FLAT], [b2[0], b2[1], FLAT]], [0.9, -0.2, 0], WHITE);
@@ -62,11 +62,17 @@ function yard(m) {
 const RIDGE = [-4.9, 12.4], EAVE = 9.35, REAR = [-9.0, 9.75], LINK = { u: 14.4, half: 1.45, top: 10.25, eave: 9.5 };
 function creamWalls(m) {
   const B = F.back(0, 0), p = JOIN - 0.02, back = RIDGE[1] - 0.04;
-  plain(m, F, { u0: p, u1: WEST, y0: FOOT, top: [[p, EAVE], [WEST, EAVE]], look: CREAM, holes: [light(7.35, 10.25, 7.95, 8.9, strip), light(11.8, 14.05, 7.95, 8.9, strip), light(7.4, 9.5, 4.5, 6.2, { split: [0.5] }), { u0: 10.1, u1: 11.05, y0: 3.8, y1: 6.1, style: 'door', leaf: 'glazed', paint: UPVC, frame: UPVC, sill: false, step: false, deep: 0.1 }, light(11.8, 14.1, 4.5, 6.2, { split: [0.5] })] });
+  plain(m, F, { u0: p, u1: WEST, y0: 6.62, top: [[p, EAVE], [WEST, EAVE]], look: CREAM, holes: [light(7.35, 10.25, 7.95, 8.9, strip), light(11.8, 14.05, 7.95, 8.9, strip)] });
+  shop(m);;
   for (const [g, s] of [[F.across(JOIN, 0, -1), 1], [F.across(WEST, 0, 1), -1]]) laidWall(m, g, s > 0 ? { u0: REAR[0], u1: 0, y0: FOOT, top: [[REAR[0], REAR[1]], [RIDGE[0], back], [0, EAVE]] } : { u0: 0, u1: -REAR[0], y0: FOOT, top: [[0, EAVE], [-RIDGE[0], back], [-REAR[0], REAR[1]]] }, { look: WHITE });
   m.wall(B, { u0: -WEST, u1: -JOIN, o: -REAR[0], y0: FOOT, top: [[-WEST, REAR[1]], [-JOIN, REAR[1]]], look: WHITE, holes: mirrored([light(10.2, 11.5, 7.9, 9.1, { split: [0.5] })]) });
   // the slated canopy over its ground floor, dark, with a white board at its edge
   slatePitch(m, F, { u0: JOIN + 0.06, u1: WEST, top: [0.0, 7.42], foot: [0.72, 6.78], kind: FRONT, seed: 21, trough: false, fascia: DARK, high: 0.16 }); m.flat(F, [[JOIN + 0.06, 0, 6.64], [WEST, 0, 6.64], [WEST, 0.72, 6.64], [JOIN + 0.06, 0.72, 6.64]], [0, 0, -1], UPVC);
+}
+// Its shop front under the canopy (P1403): a long window to either side of a dark door, in white frames between low walls and a pale board.
+function shop(m) {
+  const pane = (u0, u1, n) => light(u0, u1, 4.45, 6.0, { split: Array.from({ length: n - 1 }, (_, i) => (i + 1) / n), net: false }, { frame: 0.06, deep: 0.07 }), holes = [pane(7.0, 9.9, 3), { u0: 10.1, u1: 11.0, y0: 3.75, y1: 6.0, style: 'door', leaf: 'glazed', paint: DARK, frame: UPVC, sill: false, step: false, deep: 0.16 }, pane(11.25, 14.45, 3)];
+  plain(m, F, { u0: JOIN, u1: WEST, y0: FOOT, top: [[JOIN, 6.62], [WEST, 6.62]], look: of('render', 0xdfe6ea), holes }); m.box(F, JOIN + 0.06, WEST - 0.02, 0, 0.1, 6.12, 6.5, UPVC, { under: true }); m.box(F, 14.55, WEST, 0, 0.14, FOOT, 6.62, UPVC);
 }
 function creamRoof(m) {
   const edge = { fascia: TRIM, spout: TRIM, high: 0.1 }; slatePitch(m, F, { u0: JOIN - 0.1, u1: WEST, top: [RIDGE[0], RIDGE[1] + 0.05], foot: [0.14, EAVE - 0.04], kind: FRONT, seed: 13, ...edge });
