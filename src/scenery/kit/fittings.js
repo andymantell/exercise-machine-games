@@ -621,9 +621,9 @@ export function plantTrough(m, f, { u0, u1, o = 0.02, deep = 0.26, y0, y1, look 
   for (const [a, b, c, d] of [[u0 - rim, u1 + rim, p - 0.015, p + rim], [u0 - rim, u0 + 0.02, o, p], [u1 - 0.02, u1 + rim, o, p]]) m.box(f, a, b, c, d, y1 - 0.05, y1 + 0.008, look, { under: true, back: true });
 }
 
-const OPAL = gloss(0xe9e9e4);
+const GLOBE_WHITE = gloss(0xe9e9e4);
 // A white glass globe on a short arm by a door (the Island Hall, P1660): its middle at u, y, r its radius, standing out from the wall at o.
-export function globeLamp(m, f, u, o, y, { r = 0.14, look = OPAL, arm = gloss(0xc9cac6) } = {}) {
+export function globeLamp(m, f, u, o, y, { r = 0.14, look = GLOBE_WHITE, arm = gloss(0xc9cac6) } = {}) {
   if (m.level < 1) return; const out = o + r + 0.05, n = m.level > 2 ? 10 : 4, [x, , z] = f.at(u, out, 0); m.mesh.lathe({ x, z, sides: m.level > 2 ? 18 : 7, rings: Array.from({ length: n + 1 }, (_, i) => { const a = -1.5708 + (3.1416 * i) / n; return [Math.max(0.004, r * Math.cos(a)), y + r * Math.sin(a)]; }), ...look }); if (m.level > 1) m.box(f, u - 0.05, u + 0.05, o, out - r * 0.8, y - 0.06, y + 0.06, arm, { under: true });
 }
 
