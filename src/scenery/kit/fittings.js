@@ -219,10 +219,10 @@ const LIME = of('render', 0xdcd9d0);
 export function bunting(m, f, u0, u1, o, y, seed) { if (m.level < 2) return; const looks = [0xd8cfc4, 0xc99a96, 0x8fa3b5, 0xd9d3b4, 0x9db09a, 0xe2ddd6, 0xa57f8d].map((h) => of('render', h)), n = Math.round((u1 - u0) / 0.24), sag = (t) => -0.05 * Math.sin(((t * 4) % 1) * 3.1416); for (let i = 0; i < n; i++) { const t = (i + 0.5) / n, u = u0 + (u1 - u0) * t, h = y + sag(t), w = (chance(i + seed) - 0.5) * 0.1, look = looks[Math.floor(chance(i * 3.3 + seed) * 7)]; for (const q of [1, -1]) m.flat(f, [[u - 0.075, o, h], [u + 0.075, o, h], [u + w, o + 0.03, h - 0.27]], [0, q, 0], look); if (m.level > 2) m.mesh.bar(f.at(u - (u1 - u0) / n / 2, o, y + sag(i / n)), f.at(u + (u1 - u0) / n / 2, o, y + sag((i + 1) / n - 1e-6)), 0.004, LIME, 3); } }
 
 const IRON_LAMPPOST = gloss(0x1a1b1d, 'black');
-// A black iron street lamp (P304): a fluted foot, a slim shaft, a four-sided lantern.
-export function lampPost(m, f, u, o, y) {
-  const near = m.level > 2, fine = m.level > 1, [x, , z] = f.at(u, o, 0), T = y + 4.35, lathe = (rings, look = IRON_LAMPPOST, sides = near ? 12 : 6) => m.mesh.lathe({ x, z, sides, rings: rings.map(([r, h]) => [r, y + h]), ...look }); if (!fine) { m.mesh.bar([x, y, z], [x, T + 0.6, z], 0.06, IRON_LAMPPOST, 4); return; }
-  lathe([[0.17, -0.2], [0.17, 0.12], [0.12, 0.2], [0.1, 0.75], [0.13, 0.82], [0.13, 0.88], [0.06, 1.0], [0.05, 3.1], [0.07, 3.14], [0.07, 3.2], [0.04, 3.28], [0.035, 4.2], [0.07, 4.3], [0.03, 4.36]]); m.mesh.bar(f.at(u - 0.25, o, y + 3.5), f.at(u + 0.25, o, y + 3.5), 0.014, IRON_LAMPPOST, 5);
+// A black iron street lamp (P304): a fluted foot, a slim shaft, a four-sided lantern. high: to the lantern's foot (a taller one: P1573).
+export function lampPost(m, f, u, o, y, { high = 4.35 } = {}) {
+  const near = m.level > 2, fine = m.level > 1, [x, , z] = f.at(u, o, 0), T = y + high, up = high - 4.35, lathe = (rings, look = IRON_LAMPPOST, sides = near ? 12 : 6) => m.mesh.lathe({ x, z, sides, rings: rings.map(([r, h]) => [r, y + h]), ...look }); if (!fine) { m.mesh.bar([x, y, z], [x, T + 0.6, z], 0.06, IRON_LAMPPOST, 4); return; }
+  lathe([[0.17, -0.2], [0.17, 0.12], [0.12, 0.2], [0.1, 0.75], [0.13, 0.82], [0.13, 0.88], [0.06, 1.0], [0.05, 3.1 + up], [0.07, 3.14 + up], [0.07, 3.2 + up], [0.04, 3.28 + up], [0.035, 4.2 + up], [0.07, 4.3 + up], [0.03, 4.36 + up]]); m.mesh.bar(f.at(u - 0.25, o, y + 3.5 + up * 1.4), f.at(u + 0.25, o, y + 3.5 + up * 1.4), 0.014, IRON_LAMPPOST, 5);
   const q = (a, h, b, k, look, s = 1) => { for (const [p, r] of [[[-1, 1], [1, 1]], [[1, 1], [1, -1]], [[1, -1], [-1, -1]], [[-1, -1], [-1, 1]]]) m.flat(f, [[u + p[0] * a, o + p[1] * a, h], [u + r[0] * a, o + r[1] * a, h], [u + r[0] * b, o + r[1] * b, k], [u + p[0] * b, o + p[1] * b, k]], [p[0] + r[0], p[1] + r[1], s], look); };
   q(0.11, T, 0.19, T + 0.5, gloss(0xc9c9bd), -0.2); q(0.24, T + 0.5, 0.06, T + 0.72, IRON_LAMPPOST); q(0.06, T + 0.72, 0.05, T + 0.8, IRON_LAMPPOST); m.box(f, u - 0.24, u + 0.24, o - 0.24, o + 0.24, T + 0.47, T + 0.5, IRON_LAMPPOST, { under: true, back: true }); if (near) for (const a of [-1, 1]) for (const b of [-1, 1]) m.mesh.bar(f.at(u + a * 0.11, o + b * 0.11, T), f.at(u + a * 0.19, o + b * 0.19, T + 0.5), 0.011, IRON_LAMPPOST, 4);
 }
@@ -302,6 +302,26 @@ export function picturePanel(m, f, { u0, u1, y0, y1, o = 0, layers, bits = [], b
   layers.forEach((l, k) => { const look = gloss(l[0]); for (let i = 0; i < n; i++) { const p = i / n, q = (i + 1) / n, a = line(l, p), b = line(l, q), c = Math.min(a, over(k, p)), e = Math.min(b, over(k, q)); if (a - c < 1e-3 && b - e < 1e-3) continue; m.flat(f, [[U(p), T, Y(c)], [U(q), T, Y(e)], [U(q), T, Y(b)], [U(p), T, Y(a)]], [0, 1, 0], look); } });
   if (m.level > 2) for (const [hex, u, y, w, h] of bits) m.flat(f, [[U(u), T + 0.01, Y(y)], [U(u + w), T + 0.01, Y(y)], [U(u + w), T + 0.01, Y(y + h)], [U(u), T + 0.01, Y(y + h)]], [0, 1, 0], gloss(hex));
 }
+
+// Words painted on old planks, one over another on a wall, no two the same length (P1573, P1574). planks: [colour, name of its lettering or null, colour of its words] from the top down.
+export function wordBoards(m, f, { u0, u1, y0, y1, o = 0, planks, seed = 1 }) {
+  const n = planks.length, h = (y1 - y0) / n; if (m.level < 2) { if (m.level > 0.5) m.flat(f, [[u0, o + 0.02, y0], [u1, o + 0.02, y0], [u1, o + 0.02, y1], [u0, o + 0.02, y1]], [0, 1, 0], of('boards', 0x8b9490)); return; }
+  planks.forEach(([look, name, ink = 0x2c3336], i) => { const y = y1 - i * h, a = u0 + 0.045 * chance(seed + i * 2.3), b = u1 - 0.045 * chance(seed + i * 4.1), t = (chance(seed + i * 7.7) - 0.5) * 0.012; block(m, f, a, b, o + 0.005, o + 0.03 + 0.012 * chance(seed + i), y - h * 0.94, y - h * 0.04, of('boards', look), { c: 0.004, way: ([u, d, v]) => [u, d, v + ((u - a) / (b - a) - 0.5) * t] }); if (name) lettering(m, f, name, { mid: (a + b) / 2, o: o + 0.045, y: y - h * 0.76, high: h * 0.5, wide: (b - a) * 0.84, look: gloss(ink) }); });
+}
+
+const NET_CLOTH = of('render', 0x9fb0bb);
+const NET_TWINE = of('render', 0x7f93a1);
+// A fishing net hung along a wall for show: its top edge looped from hook to hook, its folds hanging to a ragged foot (P1573). `cloth`: how it looks where the mesh is too fine to tell.
+export function hungNet(m, f, { u0, u1, o = 0.03, y0, y1, hooks = 3, sag = 0.18, cloth = NET_CLOTH, twine = NET_TWINE, seed = 1 }) {
+  if (m.level < 2) { if (m.level > 0.5) m.flat(f, [[u0, o, y0], [u1, o, y0], [u1, o, y1 - sag], [u0, o, y1 - sag]], [0, 1, 0], cloth); return; }
+  const near = m.level > 2, n = near ? 28 : 8, top = (t) => { const k = (t * (hooks - 1)) % 1; return y1 - sag * 4 * k * (1 - k); }, foot = (t) => y0 + 0.1 * Math.sin(t * 9 + seed), at = (t, k, d = 0) => [u0 + (u1 - u0) * t, o + 0.05 * k * (0.5 + 0.5 * Math.sin(t * 34 + k * 2 + seed)) + d, foot(t) + (top(t) - foot(t)) * (1 - k)], row = near ? 4 : 1;
+  for (let i = 0; i < n; i++) for (let j = 0; j < row; j++) { const a = i / n, b = (i + 1) / n, k = j / row, l = (j + 1) / row, tone = 0.92 + 0.12 * Math.sin(a * 34 + k * 2 + seed + 1.2); m.flat(f, [at(a, l), at(b, l), at(b, k), at(a, k)], [0, 1, 0], { ...cloth, color: cloth.color.map((v) => v * tone) }); }
+  if (near) for (let i = -6; i < 26; i++) for (const s of [1, -1]) { const p = []; for (let j = 0; j <= 6; j++) { const t = (i + s * j * 1.15 + (s < 0 ? 6 : 0)) / 25; if (t >= 0 && t <= 1) p.push(f.at(...at(t, j / 6, 0.006))); } for (let j = 1; j < p.length; j++) m.mesh.bar(p[j - 1], p[j], 0.0035, twine, 3); }
+  for (let i = 0; i < (near ? n : 6); i++) { const k = near ? n : 6; m.mesh.bar(f.at(...at(i / k, 0, 0.01)), f.at(...at((i + 1) / k, 0, 0.01)), 0.012, twine, 4); }
+}
+
+// A water or hydrant marker: a stub of concrete post with an enamel plate at its head (P1573, P1564). plate: its colour.
+export function markerPost(m, f, u, o, y, { plate = 0xe0b322, high = 0.72 } = {}) { if (m.level < 1) return; m.box(f, u - 0.06, u + 0.06, o - 0.05, o + 0.05, y - 0.2, y + high - 0.1, of('concrete', 0x8d8a83), { back: true }); m.box(f, u - 0.13, u + 0.13, o + 0.05, o + 0.075, y + high - 0.3, y + high + 0.02, gloss(plate), { back: true, under: true }); if (m.level > 2) m.box(f, u - 0.07, u + 0.07, o + 0.075, o + 0.078, y + high - 0.17, y + high - 0.13, gloss(0x24262a, 'black')); }
 
 // A glazed notice case on a wall, black framed, with paper and cork behind its glass (P246, P1171). papers: [from, to, colour], shares of its width.
 export function noticeCase(m, f, { u0, u1, y0, y1, deep = 0.09, look = gloss(0x1b1c1d, 'black'), papers = [[0.06, 0.5, 0xd9dcd6], [0.54, 0.94, 0x9fb0c0]], w = 0.055 }) {
