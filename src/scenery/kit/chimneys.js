@@ -268,3 +268,11 @@ export function stainedStack(m, f, { u, o, w, l, y0, y1, look, cap = of('concret
   if (m.level < 3) bx(0, y0, h, { ...look, color: look.color.map((v, i) => v * 0.7 + lin(marks[0])[i] * 0.3) }); else for (const [g, p, q, d] of [[f, u - a, u + a, o + b], [f.back(0, 0), -u - a, -u + a, b - o], [f.across(u + a, 0, 1), -o - b, -o + b, 0], [f.across(u - a, 0, -1), o - b, o + b, 0]]) stainedRender(m, g, { u0: p, u1: q, o: d, y0, top: [[p, h], [q, h]] }, { look, marks, much, cell: 0.07, seed: seed + d });
   bx(0.05, h, y1 - 0.11, cap); bx(0.11, y1 - 0.11, y1 - 0.04, cap); bx(0.03, y1 - 0.04, y1, cap); if (pot) chimneyPot(m, f, u, o, y1, pot, clay, 0.13);
 }
+
+const POTTED = gloss(0x9c4230), POTTED_CAP = of('render', 0xddd6ca);
+// A plain rendered stack, as tall as you like, with soft edges, a thin lip and a row of short red pots along it (the cream house below the church, P124, P463). pots: how many, in a row along its longer side; high: theirs; wide: theirs.
+export function pottedStack(m, f, { u0, u1, o0, o1, foot, top, look, pots = 2, high = 0.34, wide = 0.25, clay = POTTED, lip = POTTED_CAP }) {
+  if (m.level < 1) { m.box(f, u0, u1, o0, o1, foot, top, look, { back: true }); return; }
+  block(m, f, u0, u1, o0, o1, foot, top - 0.07, look, { c: 0.03, back: true }); block(m, f, u0 - 0.025, u1 + 0.025, o0 - 0.025, o1 + 0.025, top - 0.09, top, lip, { c: 0.03, back: true });
+  const along = u1 - u0 >= o1 - o0, r = wide / 2; for (let i = 0; i < pots; i++) { const t = (i + 0.5) / pots, [x, , z] = f.at(along ? u0 + (u1 - u0) * t : (u0 + u1) / 2, along ? (o0 + o1) / 2 : o0 + (o1 - o0) * t, 0); m.mesh.lathe({ x, z, sides: m.level > 2 ? 14 : 6, rings: [[r * 1.1, top - 0.02], [r, top + 0.05], [r * 0.92, top + high - 0.07], [r * 1.12, top + high - 0.05], [r * 1.1, top + high], [r * 0.8, top + high], [r * 0.75, top + high * 0.5], [0.001, top + high * 0.5]], ...clay }); }
+}

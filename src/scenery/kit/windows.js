@@ -824,3 +824,14 @@ export function bracketedHead(m, f, o, { u0, u1, y0, y1, out = 0.3, sill = 0.12,
   const n = m.level > 2 ? 9 : 4, reach = (i) => { const t = i / n; return 0.035 + (out - 0.05) * t ** 2.6; }, y = (i) => y0 + ((y1 - y0) * i) / n;
   for (const [l, r] of [[a, u0], [u1, b]]) for (let i = 0; i < n; i++) { const [p, q, v, w] = [o + reach(i), o + reach(i + 1), y(i), y(i + 1)]; m.flat(f, [[l, p, v], [r, p, v], [r, q, w], [l, q, w]], [0, 1, -0.2], look); for (const [u, s] of [[l, -1], [r, 1]]) m.flat(f, [[u, o, v], [u, p, v], [u, q, w], [u, o, w]], [s, 0, 0], look); }
 }
+
+// The openings `nichedSashes` needs in its wall: one square hole for each niche, none from afar, where the glass lies on the wall.
+export const nicheHoles = (m, niches) => (m.level < 1 ? [] : niches.map(({ u0, u1, y0, y1, deep = 0.2 }) => ({ u0, u1, y0, y1, deep, style: null, sill: false })));
+// Round-headed sashes, one or two together, at the back of square-headed niches in a rendered wall, white boards in the corners over their arches (the two houses on Gugh, P1666). niches: [{ u0, u1, y0, y1, deep, arches: [[u0, u1], ...], meet: how far up the rail stands, 0 to 1 }], all at the wall's o; look: their paint; side: the niche's own finish.
+export function nichedSashes(m, f, niches, { o = 0, look = UPVC_WHITE, side = look, ledge = of('concrete', 0xd9d6cc), seed = 1 } = {}) {
+  niches.forEach(({ u0, u1, y0, y1, deep = 0.2, arches = [[u0, u1]], meet = 0.5, foot = 0.03, head = 0.07 }, i) => {
+    const at = f.at(0, m.level < 1 ? o + 0.03 : o - deep + 0.006, 0), g = new Frame(at[0], at[2], ...f.t), ps = arches.map(([a, b]) => { const r = (b - a) / 2; return roundArch({ c: (a + b) / 2, r, foot: y0 + foot, spring: y1 - head - r }); });
+    if (m.level >= 1) m.wall(g, { u0, u1, y0, top: [[u0, y1], [u1, y1]], look: side, holes: m.level > 1 ? ps.flatMap((p) => p.holes) : [] });
+    ps.forEach((p, j) => archedSash(m, g, p, m.level > 1 ? -0.07 : 0.012, { look, reveal: side, frame: 0.05, bars: [], meet, seed: seed + i * 7 + j * 3 })); if (m.level > 1) m.box(f, u0 - 0.03, u1 + 0.03, o - deep, o + 0.045, y0 - 0.05, y0, ledge, { under: true });
+  });
+}
