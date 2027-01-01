@@ -3,7 +3,7 @@ import { block, chance, gutter, rolltiles, ridge, shiplap, PAINTS, corrugated } 
 import { lin, Frame } from '../parts.js';
 import { lichen, slated } from '../recipes.js';
 import { LAYER } from '../textures.js';
-import { between, edged, gloss, of, paint, xz, outward, mix } from './basics.js';
+import { between, edged, gloss, of, paint, xz, outward, mix, tint } from './basics.js';
 
 const BLACK = gloss(0x24262a, 'black');
 const GLAZED = { ...gloss(0x9fb0b4, 'varnish') };
@@ -372,4 +372,17 @@ export function shedDormer(m, f, { u0, u1, o, y0, y1, slope, rise = 0.2, holes =
 export function eaveBox(m, f, { tip, foot, top, o = 0.05, look = gloss(0x3b332e, 'brown') }) {
   const n = m.level > 2 ? 8 : m.level > 1 ? 4 : 1, arc = Array.from({ length: n + 1 }, (_, i) => { const a = (i / n) * Math.PI / 2; return [foot[0] + (top[0] - foot[0]) * (1 - Math.cos(a)), foot[1] + (top[1] - foot[1]) * Math.sin(a)]; });
   for (let i = 1; i <= n; i++) m.flat(f, [[tip[0], o, tip[1]], [arc[i - 1][0], o, arc[i - 1][1]], [arc[i][0], o, arc[i][1]]], [0, 1, 0], look);
+}
+
+const STANDING_GREY = of('render', 0x5a6168);
+// A low roof of grey metal sheet on four sides, standing seams running up each to a flat-topped lantern in the middle (the church hall, P394). eave: its height at the edge u0, u1, o0, o1; head: { u0, u1, o0, o1, y }, where it meets the lantern; edge: how deep the sheet is folded down.
+export function seamedPyramid(m, f, { u0, u1, o0, o1, eave, head: H, pitch = 0.5, edge = 0.14, look = STANDING_GREY, trim = gloss(0x3f444a, 'grey'), seed = 1 }) {
+  const low = [[u0, o1], [u1, o1], [u1, o0], [u0, o0]], top = [[H.u0, H.o1], [H.u1, H.o1], [H.u1, H.o0], [H.u0, H.o0]], out = [[0, 1], [1, 0], [0, -1], [-1, 0]], mixp = (p, q, t) => [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t];
+  low.forEach((a, i) => {
+    const j = (i + 1) % 4, b = low[j], c = top[j], d = top[i], [x, z] = out[i], L = Math.hypot(b[0] - a[0], b[1] - a[1]), l = Math.hypot(c[0] - d[0], c[1] - d[1]), from = Math.hypot(d[0] - a[0], d[1] - a[1]) && Math.abs((d[0] - a[0]) * (b[0] - a[0]) + (d[1] - a[1]) * (b[1] - a[1])) / L, P = (q, y) => [...q, y], n = m.level > 1 ? Math.round(L / pitch) : 1;
+    m.flat(f, [P(a, eave), P(b, eave), P(c, H.y), P(d, H.y)], [x * 0.3, z * 0.3, 1], { ...look, whole: true }); m.flat(f, [P(a, eave - edge), P(b, eave - edge), P(b, eave), P(a, eave)], [x, z, 0], trim); if (m.level < 2) return;
+    for (let k = 1; k < n; k++) { const t = k / n, s = t * L, q = mixp(a, b, t), up = s < from ? s / from : s > from + l ? (L - s) / (L - from - l) : 1, inward = [(d[0] - a[0]) - (b[0] - a[0]) * (from / L), (d[1] - a[1]) - (b[1] - a[1]) * (from / L)], e = [q[0] + inward[0] * up, q[1] + inward[1] * up], y = eave + (H.y - eave) * up, w = [(b[0] - a[0]) / L, (b[1] - a[1]) / L], h = 0.035; if (up < 0.04) continue;
+      for (const r of [-1, 1]) m.flat(f, [P([q[0] + w[0] * r * 0.012, q[1] + w[1] * r * 0.012], eave), P([e[0] + w[0] * r * 0.012, e[1] + w[1] * r * 0.012], y), P([e[0], e[1]], y + h), P(q, eave + h)], [w[0] * r, w[1] * r, 0.3], tint(look, seed + k * 2.3 + i, 0.14)); }
+    m.mesh.bar(f.at(...P(a, eave + 0.02)), f.at(...P(d, H.y + 0.02)), 0.035, look, m.level > 2 ? 6 : 4);
+  });
 }

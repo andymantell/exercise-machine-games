@@ -8,6 +8,7 @@ import { stMartinsChurch as MADE_MARTINS } from './made/stmartinschurch.js';
 import { methodistChurch as MADE_CHAPEL } from './made/methodistchurch.js';
 import { allSaints as MADE_ALL_SAINTS } from './made/allsaints.js';
 import { oldTownChurch as MADE_OLD_TOWN_CHURCH } from './made/oldtownchurch.js';
+import { stMarysParishChurch as MADE_PARISH } from './made/stmaryschurch.js';
 import { stAgnesLighthouse as MADE_LIGHT } from './made/agneslight.js';
 import * as DAYMARK from './made/daymark.js';
 import { postBoxLane } from './made/oldtownstreet.js';
@@ -252,15 +253,7 @@ function smithMonument(m) { // 1872: rough boulders piled to a point
 
 // ---- Churches -------------------------------------------------------------------------------------------------------
 
-function stMarysChurch(m) { // the new church of 1838, its tower to the harbour
-  const a = -0.532, c = { a, foot: 9.5, open: 4 };
-  hall(m, { ...c, u: [849.2, 871.9], v: [-176, -163.2], eave: 20.7, ridge: 24.1 });
-  hall(m, { ...c, u: [871.8, 874.6], v: [-173, -166.2], eave: 20.2, ridge: 22.4, open: 0 });
-  hall(m, { ...c, u: [852.3, 855.9], v: [-163.3, -161.2], eave: 12.6, ridge: 13.8, turn: 1, open: 0 });
-  hall(m, { ...c, u: [848.3, 853.3], v: [-181, -175.8], eave: 27.2, roof: 0, cover: 'felt' });
-  block(m, a, [848.1, 853.5], [-181.2, -175.6], 26.6, 26.85, DRESSED);
-  battlements(m, a, [848.3, 853.3], [-181, -175.8], 27.2, DRESSED, { high: 0.9 });
-}
+const stMarysChurch = (mesh) => MADE_PARISH(mesh, 0, null, Maker); // the new church of 1838, its tower to the harbour: one drawing for near and far
 function methodistChurch(m) { // from far off; closer to it is made/methodistchurch.js
   const a = -0.259, c = { a, foot: 4.5, cover: 'slate' };
   hall(m, { ...c, u: [663.6, 681.7], v: [-407, -395.3], eave: 12.7, ridge: 17.1, open: 4 });
@@ -373,7 +366,7 @@ export const LANDMARKS = [
   { name: 'Telegraph Tower', from: 1803, at: [1256, -2063], make: telegraphTower },
   { name: 'Buzza Tower', from: 1803, at: [645, -380], make: buzzaTower },
   { name: 'Smith Monument', from: 1872, at: [-950, -4310], make: smithMonument },
-  { name: "St Mary's Church", from: 1838, at: [652, -583], make: stMarysChurch },
+  { name: "St Mary's Church", from: 1838, at: [652, -583], make: stMarysChurch, near: MADE_PARISH },
   { name: "St Mary's Methodist Church", from: 1899, at: [548, -566], make: methodistChurch, near: MADE_CHAPEL },
   { name: "St Martin's Church", from: 0, at: [2843, -5619], make: stMartinsChurch, near: MADE_MARTINS },
   { name: 'St Agnes Church', from: 0, at: [-2259, 1705], make: stAgnesChurch, near: MADE_CHURCH },
