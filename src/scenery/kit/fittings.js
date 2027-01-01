@@ -463,3 +463,8 @@ export function whipAerial(m, f, u, o, y0, y1, { clamps = [], r = 0.022, look = 
 export function floodlight(m, f, u, y, { o = 0, look = CAST } = {}) {
   if (m.level < 2) return; m.mesh.bar(f.at(u, o, y + 0.1), f.at(u, o + 0.16, y + 0.02), 0.014, look, 5); const [x, , z] = f.at(u, o + 0.17, 0); m.mesh.lathe({ x, z, sides: m.level > 2 ? 12 : 6, rings: [[0.02, y + 0.07], [0.07, y + 0.05], [0.12, y - 0.05], [0.125, y - 0.09]], ...look }); m.mesh.lathe({ x, z, sides: m.level > 2 ? 12 : 6, rings: [[0.12, y - 0.088], [0.001, y - 0.085]], ...gloss(0xe9edee) });
 }
+
+// A ladder of aluminium or wood, leaning or lying on its side: a and b are the two ends of one rail, `across` the way to its other rail, each [u, o, y]; n: how many rungs (P1442).
+export function leaningLadder(m, f, a, b, across, n = 12, look = gloss(0xa9adb0, 'grey')) {
+  if (m.level < 2) return; const near = m.level > 2, to = (p, t) => p.map((v, i) => v + across[i] * t), mid = (t, k) => to(a.map((v, i) => v + (b[i] - v) * t), k), bar = (p, q, r) => m.mesh.bar(f.at(...p), f.at(...q), r, look, near ? 8 : 4); bar(a, b, 0.032); bar(to(a, 1), to(b, 1), 0.032); if (near) for (let i = 0; i < n; i++) bar(mid((i + 0.5) / n, 0), mid((i + 0.5) / n, 1), 0.017);
+}
