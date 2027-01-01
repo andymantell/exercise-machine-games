@@ -648,3 +648,18 @@ export function leaningGoal(m, f, { u0, u1, foot, head, out = 0.6, twin = 0.13, 
   for (const u of [u0, u1]) for (const t of [0, 0.55, 0.96]) bar(P(u, head - (head - foot) * t), P(u, head - (head - foot) * t, twin), r * 0.8); for (const [a, p, b, q] of stays) bar(P(a, p, twin / 2), P(b, q, twin / 2), r * 0.4);
   if (m.level > 2 && strap) { const y = head - strap; for (const d of [-r * 1.3, twin + r * 1.3]) bar(P(u0 - 0.03, y, d), P(u0 + 0.03, y, d), 0.014, GOALSTRAP); for (const s of [-1, 1]) bar(P(u0 + s * 0.034, y, -r), P(u0 + s * 0.034, y, twin + r), 0.012, GOALSTRAP); }
 }
+
+const PITCHED = [0x3b3431, 0x332d2b, 0x443b36];
+// A heavy old table or bench of sawn planks gone nearly black: the top in `boards` planks with a wavering edge, carried on two slabs of wood with a brace from each to the top (Juliet's Garden, P1655, P635). a, b: [u, o] of the top's two ends; y: the ground; wide, high: of the top.
+export function slabTable(m, f, a, b, y, { wide = 0.5, high = 0.75, thick = 0.055, boards = 1, tones = PITCHED, top = 0x6b625b, seed = 1 } = {}) {
+  const A = f.at(...a, 0), B = f.at(...b, 0), g = new Frame(A[0], A[2], B[0] - A[0], B[2] - A[2]), L = Math.hypot(B[0] - A[0], B[2] - A[2]), w = wide / 2, h = y + high, near = m.level > 2, WOOD = of('boards', tones[0]); if (m.level < 1) { if (high > 0.6) m.box(g, 0, L, -w, w, h - 0.2, h, WOOD, { under: true, back: true }); return; }
+  const n = near ? Math.max(3, Math.round(L / 0.25)) : 1, each = wide / boards; for (let k = 0; k < boards; k++) {
+    const o0 = -w + k * each, edge = (i, s) => (s < 0 ? o0 : o0 + each - (boards > 1 ? 0.012 : 0)) + (near ? 0.03 * (chance(seed + i * 2.7 + s + k) - 0.5) : 0), look = timber(g, top, 'u', seed + k);
+    for (let i = 0; i < n; i++) { const p = (L * i) / n, q = (L * (i + 1)) / n, r = [[p, edge(i, -1), h], [q, edge(i + 1, -1), h], [q, edge(i + 1, 1), h], [p, edge(i, 1), h]]; m.flat(g, r, [0, 0, 1], look); m.flat(g, r.map(([u, o, v]) => [u, o, v - thick]), [0, 0, -1], WOOD); for (const [s, j, e] of [[-1, 0, 1], [1, 3, 2]]) m.flat(g, [r[j], r[e], [r[e][0], r[e][1], h - thick], [r[j][0], r[j][1], h - thick]], [0, s, 0], WOOD); }
+    for (const [u, s, i] of [[0, -1, 0], [L, 1, n]]) m.flat(g, [[u, edge(i, -1), h - thick], [u, edge(i, 1), h - thick], [u, edge(i, 1), h], [u, edge(i, -1), h]], [s, 0, 0], WOOD);
+  }
+  for (const [u, s] of [[L * 0.12, 1], [L * 0.88, -1]]) { // the slabs, a little narrower half way up
+    const look = of('boards', tones[1]), W = w * 0.86, side = [[-W, 0], [-W * 0.78, high * 0.5], [-W * 0.95, high - thick], [W * 0.95, high - thick], [W * 0.78, high * 0.5], [W, 0]]; for (const e of [1, -1]) m.flat(g, side.map(([o, v]) => [u + e * 0.035, o, y + v]), [e, 0, 0], look); for (const e of [1, -1]) for (let i = 1; i < 3; i++) { const q = side.map(([o, v]) => [e * o, v]); m.flat(g, [[u - 0.035, -q[i - 1][0], y + q[i - 1][1]], [u + 0.035, -q[i - 1][0], y + q[i - 1][1]], [u + 0.035, -q[i][0], y + q[i][1]], [u - 0.035, -q[i][0], y + q[i][1]]], [0, e, 0], look); }
+    if (m.level > 1) m.mesh.bar(g.at(u, 0, y + high * 0.45), g.at(u + s * L * 0.2, 0, h - thick), 0.028, of('boards', tones[2]), 4);
+  }
+}
