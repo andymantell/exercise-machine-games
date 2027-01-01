@@ -27,6 +27,8 @@ import { OLDGRIMSBYBOARDED } from './oldgrimsbyboarded.js';
 import { ROUNDISLAND } from './roundisland.js';
 import { VICARAGE } from './vicarage.js';
 import { WESTERLY_HOUSE } from './westerlyhouse.js';
+import { WESTERLY_SHEDS } from './westerlysheds.js';
+import { NORTH_TRACK_SHED } from './northtrackshed.js';
 import { COVEAN_COTTAGE } from './coveancottage.js';
 import { THE_BARN } from './thebarn.js';
 import { THE_LOOKOUT } from './thelookout.js';
@@ -380,6 +382,7 @@ import { HIGHER_TRENOWETH } from './highertrenoweth.js';
 import { PORTH_HELLICK_HOUSE } from './porthhellickhouse.js';
 import { BELOW_HIGHER_TOWN } from './belowhighertown.js';
 import { THREE_DORMERS } from './threedormers.js';
+import { TWO_DORMERS } from './twodormers.js';
 import { HALANGY_MAST } from './halangymast.js';
 export const MADE = {
   233546431: karma,
@@ -709,6 +712,8 @@ export const MADE = {
   ...LEMON_HALL,
   ...NETTED_BARN,
   ...WESTERLY_HOUSE,
+  ...WESTERLY_SHEDS,
+  ...NORTH_TRACK_SHED,
   ...HILL_WHITE_HOUSE,
   ...BEACH_ROAD_HOUSE,
   ...BEHIND_STRAND,
@@ -748,6 +753,7 @@ export const MADE = {
   ...GLEN_HOUSE, ...COMMUNITY_CENTRE,
   ...HALANGY_MAST,
   ...THREE_DORMERS,
+  ...TWO_DORMERS,
   ...DOLPHIN_ROW, ...WHITE_BY_BAY_HOUSE,
   ...AGNES_ISLAND_HALL,
   ...AGNES_SMALLEST_HOUSE,

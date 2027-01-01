@@ -19,6 +19,7 @@ import { stAgnesLighthouse as MADE_LIGHT } from './made/agneslight.js';
 import { trescoAbbeyNear } from './made/trescoabbey.js';
 import { garrisonTowerNear } from './made/garrisontower.js';
 import { woolpackGun } from './made/woolpackgun.js';
+import { woolpackBattery } from './made/woolpackbattery.js';
 import { RUNWAY_MARKINGS } from './made/runways.js';
 import { buzzaTowerNear } from './made/buzzatower.js';
 import { cromwellsCastleNear } from './made/cromwellscastle.js';
@@ -299,6 +300,7 @@ export const LANDMARKS = [
   { name: "Cromwell's Castle", from: 1652, at: [-1820, -5968], make: cromwellsCastle, near: cromwellsCastleNear },
   ...RUNWAY_MARKINGS.map(([name, at, near]) => ({ name, from: 1939, at, make: (m) => near(m, 0.5, null, Maker), near })), // St Mary's Airport
   { name: 'Garrison Tower', from: 0, at: [-197, -334], make: (m) => garrisonTowerNear(m, 0, null, Maker), near: garrisonTowerNear },
+  { name: 'Woolpack Battery', from: 0, at: [-210, 110], make: (m) => woolpackBattery(m, 0, null, Maker), near: woolpackBattery },
   { name: 'Woolpack Battery gun platform', from: 0, at: [-184, -142], make: (m) => woolpackGun(m, 0, null, Maker), near: woolpackGun },
   { name: 'Telegraph Tower', from: 1803, at: [1256, -2063], make: telegraphTower, near: MADE_TELEGRAPH },
   { name: 'Buzza Tower', from: 1821, at: [645, -380], make: buzzaTower, near: (...a) => { buzzaTowerNear(...a); buzzaHill(...a); } },
