@@ -1,6 +1,6 @@
 // What is fixed to a house: aerials, lamps, name slates, meters, pipes.
 import { PAINTS, block, chance, gutter, timber } from '../kit.js';
-import { Frame, lin, LOOK } from '../parts.js';
+import { Frame, LOOK, lin } from '../parts.js';
 import { gloss, of, paint } from './basics.js';
 import { lettering } from './lettering.js';
 import { plant, unionFlag } from '../garden.js';
@@ -93,6 +93,14 @@ export function flagstaff(m, f, u, o, y0, y1, { guys = [], hold = y1 - 2.2, flag
   const P = (y) => f.at(u, o, y), look = gloss(0xe9eae6), sides = m.level > 2 ? 10 : 4; if (m.level < 2) r *= 1.6; m.mesh.bar(P(y0), P((y0 + y1) / 2), r, look, sides); m.mesh.bar(P((y0 + y1) / 2), P(y1), m.level < 2 ? r : r * 0.72, look, sides);
   if (m.level > 1) { const [x, , z] = P(0); m.mesh.lathe({ x, z, sides: 8, rings: [[0.02, y1 - 0.02], [r * 1.3, y1 + 0.02], [r * 1.3, y1 + 0.08], [0.01, y1 + 0.13]], ...look }); m.mesh.bar(f.at(u + r, o, y0 + 1), f.at(u + r * 0.8, o, y1 - 0.1), 0.006, gloss(0xd6d3c8), 3); for (const g of guys) m.mesh.bar(P(hold), f.at(...g), 0.011, gloss(0xb9bcbc), 3); }
   const [x, , z] = P(0); unionFlag(m.mesh, [x, y1 - flag[1] - 0.25, z], { long: flag[0], high: flag[1], turn, level: m.level });
+}
+
+const ORANGE = of('render', 0xd98a2b), SEA = of('render', 0x2b4a9c), CROSS = of('render', 0xf0f0ec);
+// The Scillonian Cross, blowing from a pole at u, o that stands from y0 to y1: orange over blue, a white cross between, five small white stars in the orange away from the pole (P354). flag: [long, high]; turn: which way it blows, in radians from more u towards more o; drop: how far it hangs for each metre out.
+export function scillonianFlag(m, f, u, o, y0, y1, { flag: [L, H] = [1, 0.55], turn = 0, drop = 0.3, r = 0.022, pole = of('boards', 0x4a4038) } = {}) {
+  m.mesh.bar(f.at(u, o, y0), f.at(u, o, y1), m.level > 1 ? r : r * 2, pole, m.level > 2 ? 8 : 4); if (m.level < 0.5) return; const near = m.level > 2, c = Math.cos(turn), s = Math.sin(turn), at = (a, b, out = 0) => { const w = Math.sin(a * 7.5) * 0.07 * L * (a + 0.25) + out; return f.at(u + a * L * c - w * s, o + a * L * s + w * c, y1 - 0.04 - H + b * H - a * L * drop * (1 - 0.2 * a)); };
+  const X = [0, 0.43, 0.57, 1], Y = [0, 0.4, 0.6, 1], n = near ? 6 : 1; for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) for (let k = 0; k < n; k++) { const a = X[i] + ((X[i + 1] - X[i]) * k) / n, b = X[i] + ((X[i + 1] - X[i]) * (k + 1)) / n; m.mesh.blade([at(a, Y[j]), at(b, Y[j]), at(b, Y[j + 1]), at(a, Y[j + 1])], [0, 1, 0], i === 1 || j === 1 ? CROSS : j === 2 ? ORANGE : SEA); }
+  if (near) for (const [a, b] of [[0.66, 0.72], [0.74, 0.85], [0.8, 0.7], [0.86, 0.88], [0.92, 0.76]]) for (const z of [0.004, -0.004]) m.mesh.blade([at(a - 0.017, b, z), at(a, b - 0.035, z), at(a + 0.017, b, z), at(a, b + 0.035, z)], [0, 1, 0], CROSS);
 }
 
 // A bracket on a wall with a hanging basket on it, the basket's earth at y; its plants are the house's own.
@@ -219,10 +227,10 @@ const LIME = of('render', 0xdcd9d0);
 export function bunting(m, f, u0, u1, o, y, seed) { if (m.level < 2) return; const looks = [0xd8cfc4, 0xc99a96, 0x8fa3b5, 0xd9d3b4, 0x9db09a, 0xe2ddd6, 0xa57f8d].map((h) => of('render', h)), n = Math.round((u1 - u0) / 0.24), sag = (t) => -0.05 * Math.sin(((t * 4) % 1) * 3.1416); for (let i = 0; i < n; i++) { const t = (i + 0.5) / n, u = u0 + (u1 - u0) * t, h = y + sag(t), w = (chance(i + seed) - 0.5) * 0.1, look = looks[Math.floor(chance(i * 3.3 + seed) * 7)]; for (const q of [1, -1]) m.flat(f, [[u - 0.075, o, h], [u + 0.075, o, h], [u + w, o + 0.03, h - 0.27]], [0, q, 0], look); if (m.level > 2) m.mesh.bar(f.at(u - (u1 - u0) / n / 2, o, y + sag(i / n)), f.at(u + (u1 - u0) / n / 2, o, y + sag((i + 1) / n - 1e-6)), 0.004, LIME, 3); } }
 
 const IRON_LAMPPOST = gloss(0x1a1b1d, 'black');
-// A black iron street lamp (P304): a fluted foot, a slim shaft, a four-sided lantern.
-export function lampPost(m, f, u, o, y) {
-  const near = m.level > 2, fine = m.level > 1, [x, , z] = f.at(u, o, 0), T = y + 4.35, lathe = (rings, look = IRON_LAMPPOST, sides = near ? 12 : 6) => m.mesh.lathe({ x, z, sides, rings: rings.map(([r, h]) => [r, y + h]), ...look }); if (!fine) { m.mesh.bar([x, y, z], [x, T + 0.6, z], 0.06, IRON_LAMPPOST, 4); return; }
-  lathe([[0.17, -0.2], [0.17, 0.12], [0.12, 0.2], [0.1, 0.75], [0.13, 0.82], [0.13, 0.88], [0.06, 1.0], [0.05, 3.1], [0.07, 3.14], [0.07, 3.2], [0.04, 3.28], [0.035, 4.2], [0.07, 4.3], [0.03, 4.36]]); m.mesh.bar(f.at(u - 0.25, o, y + 3.5), f.at(u + 0.25, o, y + 3.5), 0.014, IRON_LAMPPOST, 5);
+// A black iron street lamp (P304): a fluted foot, a slim shaft, a four-sided lantern. high: to the lantern's foot (a taller one: P1573).
+export function lampPost(m, f, u, o, y, { high = 4.35 } = {}) {
+  const near = m.level > 2, fine = m.level > 1, [x, , z] = f.at(u, o, 0), T = y + high, up = high - 4.35, lathe = (rings, look = IRON_LAMPPOST, sides = near ? 12 : 6) => m.mesh.lathe({ x, z, sides, rings: rings.map(([r, h]) => [r, y + h]), ...look }); if (!fine) { m.mesh.bar([x, y, z], [x, T + 0.6, z], 0.06, IRON_LAMPPOST, 4); return; }
+  lathe([[0.17, -0.2], [0.17, 0.12], [0.12, 0.2], [0.1, 0.75], [0.13, 0.82], [0.13, 0.88], [0.06, 1.0], [0.05, 3.1 + up], [0.07, 3.14 + up], [0.07, 3.2 + up], [0.04, 3.28 + up], [0.035, 4.2 + up], [0.07, 4.3 + up], [0.03, 4.36 + up]]); m.mesh.bar(f.at(u - 0.25, o, y + 3.5 + up * 1.4), f.at(u + 0.25, o, y + 3.5 + up * 1.4), 0.014, IRON_LAMPPOST, 5);
   const q = (a, h, b, k, look, s = 1) => { for (const [p, r] of [[[-1, 1], [1, 1]], [[1, 1], [1, -1]], [[1, -1], [-1, -1]], [[-1, -1], [-1, 1]]]) m.flat(f, [[u + p[0] * a, o + p[1] * a, h], [u + r[0] * a, o + r[1] * a, h], [u + r[0] * b, o + r[1] * b, k], [u + p[0] * b, o + p[1] * b, k]], [p[0] + r[0], p[1] + r[1], s], look); };
   q(0.11, T, 0.19, T + 0.5, gloss(0xc9c9bd), -0.2); q(0.24, T + 0.5, 0.06, T + 0.72, IRON_LAMPPOST); q(0.06, T + 0.72, 0.05, T + 0.8, IRON_LAMPPOST); m.box(f, u - 0.24, u + 0.24, o - 0.24, o + 0.24, T + 0.47, T + 0.5, IRON_LAMPPOST, { under: true, back: true }); if (near) for (const a of [-1, 1]) for (const b of [-1, 1]) m.mesh.bar(f.at(u + a * 0.11, o + b * 0.11, T), f.at(u + a * 0.19, o + b * 0.19, T + 0.5), 0.011, IRON_LAMPPOST, 4);
 }
@@ -301,4 +309,128 @@ export function picturePanel(m, f, { u0, u1, y0, y1, o = 0, layers, bits = [], b
   const line = ([, a, b, c], s) => Math.min(1, Math.max(0, a * (1 - s) * (1 - 2 * s) + b * 4 * s * (1 - s) + c * s * (2 * s - 1))), over = (k, s) => Math.max(0, ...layers.slice(k + 1).map((l) => line(l, s)));
   layers.forEach((l, k) => { const look = gloss(l[0]); for (let i = 0; i < n; i++) { const p = i / n, q = (i + 1) / n, a = line(l, p), b = line(l, q), c = Math.min(a, over(k, p)), e = Math.min(b, over(k, q)); if (a - c < 1e-3 && b - e < 1e-3) continue; m.flat(f, [[U(p), T, Y(c)], [U(q), T, Y(e)], [U(q), T, Y(b)], [U(p), T, Y(a)]], [0, 1, 0], look); } });
   if (m.level > 2) for (const [hex, u, y, w, h] of bits) m.flat(f, [[U(u), T + 0.01, Y(y)], [U(u + w), T + 0.01, Y(y)], [U(u + w), T + 0.01, Y(y + h)], [U(u), T + 0.01, Y(y + h)]], [0, 1, 0], gloss(hex));
+}
+
+// Words painted on old planks, one over another on a wall, no two the same length (P1573, P1574). planks: [colour, name of its lettering or null, colour of its words] from the top down.
+export function wordBoards(m, f, { u0, u1, y0, y1, o = 0, planks, seed = 1 }) {
+  const n = planks.length, h = (y1 - y0) / n; if (m.level < 2) { if (m.level > 0.5) m.flat(f, [[u0, o + 0.02, y0], [u1, o + 0.02, y0], [u1, o + 0.02, y1], [u0, o + 0.02, y1]], [0, 1, 0], of('boards', 0x8b9490)); return; }
+  planks.forEach(([look, name, ink = 0x2c3336], i) => { const y = y1 - i * h, a = u0 + 0.045 * chance(seed + i * 2.3), b = u1 - 0.045 * chance(seed + i * 4.1), t = (chance(seed + i * 7.7) - 0.5) * 0.012; block(m, f, a, b, o + 0.005, o + 0.03 + 0.012 * chance(seed + i), y - h * 0.94, y - h * 0.04, of('boards', look), { c: 0.004, way: ([u, d, v]) => [u, d, v + ((u - a) / (b - a) - 0.5) * t] }); if (name) lettering(m, f, name, { mid: (a + b) / 2, o: o + 0.045, y: y - h * 0.76, high: h * 0.5, wide: (b - a) * 0.84, look: gloss(ink) }); });
+}
+
+const NET_CLOTH = of('render', 0x9fb0bb);
+const NET_TWINE = of('render', 0x7f93a1);
+// A fishing net hung along a wall for show: its top edge looped from hook to hook, its folds hanging to a ragged foot (P1573). `cloth`: how it looks where the mesh is too fine to tell.
+export function hungNet(m, f, { u0, u1, o = 0.03, y0, y1, hooks = 3, sag = 0.18, cloth = NET_CLOTH, twine = NET_TWINE, seed = 1 }) {
+  if (m.level < 2) { if (m.level > 0.5) m.flat(f, [[u0, o, y0], [u1, o, y0], [u1, o, y1 - sag], [u0, o, y1 - sag]], [0, 1, 0], cloth); return; }
+  const near = m.level > 2, n = near ? 28 : 8, top = (t) => { const k = (t * (hooks - 1)) % 1; return y1 - sag * 4 * k * (1 - k); }, foot = (t) => y0 + 0.1 * Math.sin(t * 9 + seed), at = (t, k, d = 0) => [u0 + (u1 - u0) * t, o + 0.05 * k * (0.5 + 0.5 * Math.sin(t * 34 + k * 2 + seed)) + d, foot(t) + (top(t) - foot(t)) * (1 - k)], row = near ? 4 : 1;
+  for (let i = 0; i < n; i++) for (let j = 0; j < row; j++) { const a = i / n, b = (i + 1) / n, k = j / row, l = (j + 1) / row, tone = 0.92 + 0.12 * Math.sin(a * 34 + k * 2 + seed + 1.2); m.flat(f, [at(a, l), at(b, l), at(b, k), at(a, k)], [0, 1, 0], { ...cloth, color: cloth.color.map((v) => v * tone) }); }
+  if (near) for (let i = -6; i < 26; i++) for (const s of [1, -1]) { const p = []; for (let j = 0; j <= 6; j++) { const t = (i + s * j * 1.15 + (s < 0 ? 6 : 0)) / 25; if (t >= 0 && t <= 1) p.push(f.at(...at(t, j / 6, 0.006))); } for (let j = 1; j < p.length; j++) m.mesh.bar(p[j - 1], p[j], 0.0035, twine, 3); }
+  for (let i = 0; i < (near ? n : 6); i++) { const k = near ? n : 6; m.mesh.bar(f.at(...at(i / k, 0, 0.01)), f.at(...at((i + 1) / k, 0, 0.01)), 0.012, twine, 4); }
+}
+
+// A water or hydrant marker: a stub of concrete post with an enamel plate at its head (P1573, P1564). plate: its colour.
+export function markerPost(m, f, u, o, y, { plate = 0xe0b322, high = 0.72 } = {}) { if (m.level < 1) return; m.box(f, u - 0.06, u + 0.06, o - 0.05, o + 0.05, y - 0.2, y + high - 0.1, of('concrete', 0x8d8a83), { back: true }); m.box(f, u - 0.13, u + 0.13, o + 0.05, o + 0.075, y + high - 0.3, y + high + 0.02, gloss(plate), { back: true, under: true }); if (m.level > 2) m.box(f, u - 0.07, u + 0.07, o + 0.075, o + 0.078, y + high - 0.17, y + high - 0.13, gloss(0x24262a, 'black')); }
+
+// A glazed notice case on a wall, black framed, with paper and cork behind its glass (P246, P1171). papers: [from, to, colour], shares of its width.
+export function noticeCase(m, f, { u0, u1, y0, y1, deep = 0.09, look = gloss(0x1b1c1d, 'black'), papers = [[0.06, 0.5, 0xd9dcd6], [0.54, 0.94, 0x9fb0c0]], w = 0.055 }) {
+  if (m.level < 1) return; m.box(f, u0, u1, 0, deep * 0.6, y0, y1, look, { under: true }); if (m.level < 2) { m.flat(f, [[u0 + w, deep * 0.62, y0 + w], [u1 - w, deep * 0.62, y0 + w], [u1 - w, deep * 0.62, y1 - w], [u0 + w, deep * 0.62, y1 - w]], [0, 1, 0], of('render', 0xa9b2b4)); return; }
+  for (const r of [[u0, u1, y0, y0 + w], [u0, u1, y1 - w, y1], [u0, u0 + w, y0 + w, y1 - w], [u1 - w, u1, y0 + w, y1 - w]]) m.box(f, r[0], r[1], 0, deep, r[2], r[3], look, { under: true });
+  const W = u1 - u0 - 2 * w, o = deep * 0.62 + 0.003, q = (a, b, c, d, z, k) => m.flat(f, [[a, z, c], [b, z, c], [b, z, d], [a, z, d]], [0, 1, 0], k); q(u0 + w, u1 - w, y0 + w, y1 - w, o, of('render', 0x6d6a5e)); papers.forEach(([a, b, c], i) => q(u0 + w + W * a, u0 + w + W * b, y0 + w + 0.02 + 0.03 * (i % 2), y1 - w - 0.02, o + 0.003, gloss(c)));
+}
+
+// A dark plastic water butt on the ground or a plinth at y (P1117): ribs round it, a lid, a tap towards +o.
+export function waterButt(m, f, u, o, y, { high = 1.25, r = 0.33, look = gloss(0x1d2422, 'black') } = {}) {
+  const [x, , z] = f.at(u, o, 0), near = m.level > 2, n = near ? 7 : 0, rings = [[r * 0.84, y]]; if (m.level < 1) return; for (let i = 0; i <= n; i++) { const t = (i + 0.5) / (n + 1), q = r * (0.86 + 0.17 * Math.sin(Math.min(1, t * 1.15) * 2.6)), h = y + high * 0.94 * t; rings.push([q - 0.012, h - 0.03], [q, h - 0.02], [q, h + 0.02], [q - 0.012, h + 0.03]); } rings.push([r * 0.86, y + high * 0.95], [r * 0.9, y + high * 0.95], [r * 0.9, y + high * 0.98], [r * 0.5, y + high], [0.001, y + high]);
+  m.mesh.lathe({ x, z, sides: near ? 22 : 8, rings, ...look }); if (near) m.mesh.bar(f.at(u, o + r * 0.8, y + 0.14), f.at(u, o + r + 0.06, y + 0.14), 0.018, look, 6);
+}
+
+// A glazed case for notices or a menu on a wall at o: `leaves` doors side by side in painted frames, sheets of paper pinned behind the glass. look: its paint; sheets: colours of the paper.
+export function leafedNoticeCase(m, f, u0, u1, y0, y1, { leaves = 1, o = 0, look = gloss(0x5b2a20, 'brown'), sheets = [0xe9e7de, 0xdfe3e2, 0xf0eadb], back = 0xa9a79f, deep = 0.09, seed = 1 } = {}) {
+  if (m.level < 1) return; m.box(f, u0, u1, o, o + deep, y0, y1, look, { under: true }); if (m.level < 2) return; const w = (u1 - u0) / leaves, k = 0.05;
+  for (let i = 0; i < leaves; i++) {
+    const a = u0 + w * i + k, b = u0 + w * (i + 1) - k; m.flat(f, [[a, o + deep + 0.002, y0 + k], [b, o + deep + 0.002, y0 + k], [b, o + deep + 0.002, y1 - k], [a, o + deep + 0.002, y1 - k]], [0, 1, 0], gloss(back, 'grey'));
+    for (const [p, q, r, s] of [[a - k, a, y0, y1], [b, b + k, y0, y1], [a, b, y0, y0 + k], [a, b, y1 - k, y1]]) block(m, f, p, q, o + deep, o + deep + 0.018, r, s, look, { c: 0.004 });
+    const rows = Math.max(1, Math.round((y1 - y0 - 2 * k) / 0.32)), cols = Math.max(1, Math.round((b - a) / 0.24)); for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) { const n = seed + i * 7 + r * 3 + c, cw = (b - a) / cols, ch = (y1 - y0 - 2 * k) / rows, x = a + cw * (c + 0.5) + 0.02 * (chance(n) - 0.5), y = y0 + k + ch * (r + 0.5), hw = Math.min(0.1, cw * 0.42), hh = Math.min(0.14, ch * 0.42); m.flat(f, [[x - hw, o + deep + 0.004, y - hh], [x + hw, o + deep + 0.004, y - hh], [x + hw, o + deep + 0.004, y + hh], [x - hw, o + deep + 0.004, y + hh]], [0, 1, 0], of('concrete', sheets[Math.floor(chance(n + 2) * sheets.length)])); if (m.level > 2) writing(m, f, x - hw + 0.02, x + hw - 0.02, y - hh + 0.02, y + hh - 0.02, o + deep + 0.006, of('concrete', 0x5a5a58), 0.02, n); }
+  }
+}
+// Lines of writing too small to read, from u0 to u1 and down from y1 to y0 on a face at o: each line broken into words; high: from one line to the next.
+export function writing(m, f, u0, u1, y0, y1, o, ink, high = 0.05, seed = 1) {
+  if (m.level < 3) return; const n = Math.max(1, Math.floor((y1 - y0) / high)); for (let i = 0; i < n; i++) { const y = y1 - high * (i + 0.72), h = high * 0.36, end = u1 - (u1 - u0) * 0.35 * chance(seed + i * 2.3); let u = u0 + (u1 - u0) * 0.2 * chance(seed + i * 5.1); for (let k = 0; u < end - high * 0.5; k++) { const w = high * (0.7 + 1.9 * chance(seed + i * 3.7 + k)), q = Math.min(end, u + w); m.flat(f, [[u, o, y], [q, o, y], [q, o, y + h], [u, o, y + h]], [0, 1, 0], ink); u = q + high * 0.42; } }
+}
+// A board of boat trips or dishes hung on a wall at o: `bands` from the top down, each [its share of the height, its colour, the colour of its writing (none if left out), how high a line of it is]; edge: its frame.
+export function chalkedBoard(m, f, u0, u1, y0, y1, bands, { edge = gloss(0xeceae4), o = 0, rim = 0.035, seed = 1 } = {}) {
+  if (m.level < 1) return; m.box(f, u0, u1, o, o + 0.03, y0, y1, edge, { under: true }); if (m.level < 2) return; let y = y1 - rim; const H = y1 - y0 - 2 * rim;
+  bands.forEach(([share, hex, ink, high = 0.055], i) => { const z = y - H * share; m.flat(f, [[u0 + rim, o + 0.033, z], [u1 - rim, o + 0.033, z], [u1 - rim, o + 0.033, y], [u0 + rim, o + 0.033, y]], [0, 1, 0], of('concrete', hex)); if (ink !== undefined) writing(m, f, u0 + rim + 0.025, u1 - rim - 0.025, z + 0.015, y - 0.015, o + 0.036, of('render', ink), high, seed + i * 11); y = z; });
+}
+
+const ALU = gloss(0xb9bcbb, 'grey', 120), COINS = gloss(0xc23a6b), BOOTH = gloss(0x1b2540, 'black'), SHADED = of('render', 0x3a4344), CABLE_BLACK = gloss(0x1e1f21, 'black');
+// A glass and steel telephone box of the 1990s: aluminium corner posts and hood, a sheet of glass to each side, a coloured strip across the top of each and along the handrail, the telephone on its back wall.
+// Its middle at u, o, its door looking along f's out; w: how wide each way; strip: the strips' colour; figure: the white piper etched on the glass of these sides (0 front, 1 right, 2 back, 3 left, as it faces).
+export function steelKiosk(m, f, u, o, y, { w = 0.9, high = 2.1, strip = COINS, figure = [3] } = {}) {
+  const h = w / 2, T = y + high, near = m.level > 2, fine = m.level > 1, side = (i) => { const c = [0, 1, 0, -1][i], s = [1, 0, -1, 0][i], [x, , z] = f.at(u + c * h, o + s * h, 0); return new Frame(x, z, f.t[0] * s - f.n[0] * c, f.t[1] * s - f.n[1] * c); };
+  m.box(f, u - h - 0.01, u + h + 0.01, o - h - 0.01, o + h + 0.01, T - 0.13, T, ALU, { under: true, back: true }); if (m.level < 1) { m.box(f, u - h, u + h, o - h, o + h, y, T - 0.13, gloss(0x4a565c, 'grey'), { back: true }); return; }
+  for (const a of [-1, 1]) for (const b of [-1, 1]) m.box(f, u + a * h - 0.028, u + a * h + 0.028, o + b * h - 0.028, o + b * h + 0.028, y - 0.1, T - 0.1, ALU, { back: true });
+  m.box(f, u - h, u + h, o - h, o + h, y - 0.1, y + 0.03, of('concrete', 0x77746c), { back: true });
+  for (let i = 0; i < 4; i++) {
+    const g = side(i), a = -h + 0.03, b = h - 0.03, q = (u0, u1, y0, y1, d, look) => m.flat(g, [[u0, d, y0], [u1, d, y0], [u1, d, y1], [u0, d, y1]], [0, 1, 0], look), back = i === 2;
+    if (!fine) { q(a, b, y + 0.12, T - 0.13, -0.01, gloss(0x4a565c, 'grey')); q(a, b, T - 0.36, T - 0.2, 0, strip); continue; }
+    if (back) { m.box(g, a, b, -0.05, -0.02, y + 0.12, T - 0.13, BOOTH, { back: true }); q(a, b, y + 0.12, T - 0.13, -0.015, BOOTH); } // the glass of the others is clear from outside, and shows the dark of the far sides' insides
+    m.flat(g, [[a, -0.03, y + 0.12], [b, -0.03, y + 0.12], [b, -0.03, T - 0.13], [a, -0.03, T - 0.13]], [0, -1, 0], SHADED);
+    q(a + 0.02, b - 0.02, T - 0.36, T - 0.2, 0.004, strip); m.box(g, a, b, -0.02, 0.008, y + 0.1, y + 0.14, ALU, { under: true }); q(a + 0.02, b - 0.02, y + 0.86, y + 1.0, 0.004, back ? ALU : strip);
+    if (near) { for (let k = 0; k < 11; k++) if (k !== 5) m.box(g, a + 0.09 + k * 0.042, a + 0.115 + k * 0.042, 0.004, 0.006, T - 0.305, T - (k === 0 || k === 6 ? 0.245 : 0.26), gloss(0xf3e9ee)); }
+    if (near && figure.includes(i)) { const W = gloss(0xc9d6da), P = (p, e, r) => m.mesh.bar(g.at(p[0], 0.003, y + p[1]), g.at(e[0], 0.003, y + e[1]), r, W, 4); P([-0.1, 1.5], [-0.02, 1.28], 0.03); P([-0.02, 1.28], [0.12, 1.2], 0.022); P([0.12, 1.2], [0.05, 1.05], 0.018); P([-0.02, 1.28], [-0.08, 1.02], 0.02); P([-0.08, 1.5], [-0.2, 1.42], 0.016); P([-0.08, 1.52], [0.24, 1.7], 0.012); P([-0.12, 1.55], [-0.11, 1.62], 0.034); }
+  }
+  if (fine) { m.box(f, u - 0.2, u + 0.2, o - h + 0.05, o - h + 0.2, y + 0.95, y + 1.55, gloss(0x8d9497, 'grey')); m.box(f, u - 0.14, u - 0.07, o - h + 0.2, o - h + 0.26, y + 1.1, y + 1.4, CABLE_BLACK, { under: true }); m.box(f, u - 0.02, u + 0.14, o - h + 0.2, o - h + 0.21, y + 1.3, y + 1.45, gloss(0xdfe2df)); }
+}
+
+const CASING = gloss(0xdedfdb), GRILLE = gloss(0x55595b, 'grey');
+// The outdoor half of a heat pump, standing against a wall: a pale metal case with a round fan behind a grille. u: its middle, o: its back; lid: a wooden roof built over it on two posts.
+export function heatPump(m, f, u, o, y, { w = 0.88, high = 0.72, deep = 0.34, lid = null } = {}) {
+  if (m.level < 1) return; m.box(f, u - w / 2, u + w / 2, o, o + deep, y + 0.08, y + 0.08 + high, CASING, { under: true, back: true }); if (m.level > 1) { for (const s of [-1, 1]) m.box(f, u + s * w * 0.35 - 0.04, u + s * w * 0.35 + 0.04, o, o + deep, y - 0.05, y + 0.08, GRILLE);
+    const c = u - w * 0.14, v = y + 0.08 + high / 2, n = m.level > 2 ? 20 : 8, ring = (r) => Array.from({ length: n }, (_, i) => [c + r * Math.cos((i * 6.2832) / n), o + deep + 0.006, v + r * Math.sin((i * 6.2832) / n)]); m.flat(f, ring(high * 0.4), [0, 1, 0], GRILLE); if (m.level > 2) { for (const r of [0.1, 0.18, 0.26]) ring(r).forEach((p, i, l) => m.mesh.bar(f.at(p[0], p[1] + 0.012, p[2]), f.at(l[(i + 1) % n][0], p[1] + 0.012, l[(i + 1) % n][2]), 0.004, CASING, 3)); for (let i = 0; i < 4; i++) { const t = (i * Math.PI) / 4, a = Math.cos(t) * high * 0.4, b = Math.sin(t) * high * 0.4; m.mesh.bar(f.at(c - a, o + deep + 0.018, v - b), f.at(c + a, o + deep + 0.018, v + b), 0.005, CASING, 3); } } }
+  if (lid) { m.box(f, u - w / 2 - 0.16, u + w / 2 + 0.16, o - 0.02, o + deep + 0.2, y + high + 0.22, y + high + 0.27, lid, { under: true, back: true }); if (m.level > 1) for (const s of [-1, 1]) m.box(f, u + s * (w / 2 + 0.1) - 0.03, u + s * (w / 2 + 0.1) + 0.03, o + deep + 0.08, o + deep + 0.14, y - 0.1, y + high + 0.22, lid, { back: true }); }
+}
+
+// A cable that hangs along a round wall: through [turn, y] places, `off` the wall of radius r about c, sagging between them by what the places say.
+export function roundCable(m, [cx, cz], r, places, { off = 0.03, thick = 0.014, look = CABLE_BLACK } = {}) {
+  if (m.level < 2) return; const P = ([a, y]) => [cx + (r + off) * Math.cos(a), y, cz + (r + off) * Math.sin(a)]; for (let i = 1; i < places.length; i++) { const [a, b] = [places[i - 1], places[i]], n = Math.max(1, Math.ceil(Math.abs(b[0] - a[0]) / (m.level > 2 ? 0.12 : 0.3))), at = (t) => P([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]); for (let k = 0; k < n; k++) m.mesh.bar(at(k / n), at((k + 1) / n), thick, look, m.level > 2 ? 5 : 3); }
+}
+
+// An iron arm on a parapet, for an aerial or a block: from its foot up and out to an eye at its tip, a thin stay from the tip down to the wall. foot, tip, stay: [x, y, z].
+export function parapetArm(m, foot, tip, stay, look = CABLE_BLACK) {
+  if (m.level < 2) return; m.mesh.bar(foot, tip, 0.022, look, 5); m.mesh.bar(tip, stay, 0.008, look, 3); m.mesh.bar([tip[0], tip[1] - 0.06, tip[2]], [tip[0], tip[1] + 0.1, tip[2]], 0.012, look, 4);
+}
+
+// A shop's blind rolled up under its board, only its scalloped edge showing, with an iron arm folded down at each end (P119). From u0 to u1, y: the top of its box; arm: how far the arms hang.
+export function rolledBlind(m, f, u0, u1, y, { look = gloss(0x1d6a4c, 'green'), out = 0.19, drop = 0.2, scallop = 0.05, arm = 0.9 } = {}) {
+  m.box(f, u0, u1, 0, out - 0.03, y - 0.09, y, { ...look, color: look.color.map((v) => v * 0.7) }, { under: true }); const n = m.level > 2 ? Math.round((u1 - u0) / 0.16) : m.level > 1 ? 1 : 0, o = out, y1 = y - drop;
+  m.flat(f, [[u0, 0, y + 0.005], [u1, 0, y + 0.005], [u1, o, y - 0.05], [u0, o, y - 0.05]], [0, 0.3, 1], look); m.flat(f, [[u0, o, y1], [u1, o, y1], [u1, o, y - 0.05], [u0, o, y - 0.05]], [0, 1, 0], look);
+  for (let i = 0; i < n; i++) { const a = u0 + ((u1 - u0) * i) / n, b = u0 + ((u1 - u0) * (i + 1)) / n, q = (b - a) * 0.22; m.flat(f, n > 1 ? [[a, o, y1], [a + q, o, y1 - scallop], [b - q, o, y1 - scallop], [b, o, y1]] : [[a, o, y1 - scallop * 0.7], [b, o, y1 - scallop * 0.7], [b, o, y1], [a, o, y1]], [0, 1, 0], look); }
+  if (m.level > 1 && arm) for (const u of [u0 + 0.03, u1 - 0.03]) { m.mesh.bar(f.at(u, 0.05, y - 0.1), f.at(u, 0.05, y - 0.1 - arm), 0.016, look, 5); m.mesh.bar(f.at(u, o - 0.03, y - 0.12), f.at(u, 0.06, y - 0.1 - arm * 0.85), 0.012, look, 4); }
+}
+
+const FINGERS = gloss(0x1c1d20, 'black'), LETTERED = gloss(0xb9bab6, 'grey');
+// A black finger post at [u, o], its foot at y. arms: [height over its foot, length, [along u, along o]] each; plates: dark plates on it, [foot, head, width, [along u, along o], colour of its mark].
+export function fingerPost(m, f, u, o, y, { high = 2.7, arms = [], plates = [], look = FINGERS } = {}) {
+  if (m.level < 1) return; const near = m.level > 2; m.mesh.bar(f.at(u, o, y - 0.3), f.at(u, o, y + high), 0.045, look, near ? 12 : 5); if (near) { m.mesh.bar(f.at(u, o, y), f.at(u, o, y + 0.5), 0.06, look, 12); m.mesh.bar(f.at(u, o, y + high), f.at(u, o, y + high + 0.05), 0.065, look, 12); }
+  const turned = ([a, b]) => { const p = f.at(u, o, 0), q = f.at(u + a, o + b, 0); return new Frame(p[0], p[2], q[0] - p[0], q[2] - p[2]); };
+  if (m.level < 2) return;
+  for (const [h, l, way] of arms) { const g = turned(way), t = 0.014, c = y + h, ring = [[0.03, c - 0.055], [l - 0.06, c - 0.055], [l, c], [l - 0.06, c + 0.055], [0.03, c + 0.055]]; for (const s of [1, -1]) { m.flat(g, ring.map(([a, b]) => [a, s * t, b]), [0, s, 0], look); if (near) m.flat(g, [[0.1, s * (t + 0.002), c - 0.018], [l - 0.12, s * (t + 0.002), c - 0.018], [l - 0.12, s * (t + 0.002), c + 0.018], [0.1, s * (t + 0.002), c + 0.018]], [0, s, 0], LETTERED); } if (near) ring.forEach((a, i) => { const b = ring[(i + 1) % 5]; m.flat(g, [[a[0], -t, a[1]], [b[0], -t, b[1]], [b[0], t, b[1]], [a[0], t, a[1]]], [b[1] - a[1], 0, a[0] - b[0]], look); }); }
+  for (const [a, b, w, way, mark] of plates) { const g = turned(way); m.box(g, 0.03, 0.03 + w, -0.012, 0.012, y + a, y + b, look, { under: true, back: true }); if (near && mark) for (const s of [1, -1]) m.flat(g, [[0.06, s * 0.014, y + a + 0.05], [w, s * 0.014, y + a + 0.05], [w, s * 0.014, y + b - 0.05], [0.06, s * 0.014, y + b - 0.05]], [0, s, 0], mark); }
+}
+
+const KIOSKSTEEL = gloss(0x8d9193, 'grey'), KIOSKLID = gloss(0x2a2d31, 'black'), KIOSKBAND = gloss(0xc9596b, 'red'), KIOSKBLUE = gloss(0x1f4f9e, 'blue'), KIOSKBACK = gloss(0xc9ccce, 'grey');
+// A telephone box of glass and steel, as put up from 1985: a square `wide` across with its near left corner at u, o and its foot at y; a coloured band under the lid, the telephone on a grey back.
+export function glassKiosk(m, f, u, o, y, { wide = 0.9, high = 2.15, band = KIOSKBAND } = {}) {
+  const u1 = u + wide, o1 = o + wide, t = y + high, B = (a, b, p, q, c, d, l) => m.box(f, a, b, p, q, c, d, l, { back: true, under: true }); B(u, u1, o, o1, t - 0.12, t, KIOSKLID); if (m.level < 1) { B(u, u1, o, o1, y, t - 0.12, KIOSKSTEEL); return; }
+  for (const [a, b] of [[u, o], [u1 - 0.06, o], [u, o1 - 0.06], [u1 - 0.06, o1 - 0.06]]) B(a, a + 0.06, b, b + 0.06, y, t - 0.12, KIOSKSTEEL);
+  for (const [g, l] of [[new Frame(f.at(u, o1, 0)[0], f.at(u, o1, 0)[2], ...f.t), wide], [f.across(u, 0, -1), 0], [f.across(u1, 0, 1), 0]]) { const a = l ? 0.06 : g.n[0] * f.t[0] + g.n[1] * f.t[1] > 0 ? -o1 + 0.06 : o + 0.06, b = a + wide - 0.12; for (const [c, d, k] of [[t - 0.3, t - 0.12, band], [y + 0.16, y + 0.22, KIOSKSTEEL], [y + 0.98, y + 1.04, KIOSKSTEEL]]) m.box(g, a, b, -0.04, -0.01, c, d, k, { back: true, under: true }); }
+  B(u + 0.06, u1 - 0.06, o + 0.01, o + 0.04, y + 0.2, t - 0.12, KIOSKBACK); if (m.level > 1) { B(u + 0.28, u1 - 0.28, o + 0.04, o + 0.2, y + 0.95, y + 1.5, KIOSKLID); B(u + 0.3, u1 - 0.3, o + 0.04, o + 0.07, y + 1.52, y + 1.75, KIOSKBLUE); B(u + 0.12, u + 0.25, o + 0.04, o + 0.06, y + 1.1, y + 1.45, KIOSKBLUE); }
+}
+
+const HYDRANT = gloss(0xe8c21f), HMARK = gloss(0x1c1d20, 'black');
+// The yellow plate of a fire hydrant, a black H on it, on a short concrete post with its foot at y; it looks out of frame f.
+export function hydrantPlate(m, f, u, o, y, { high = 0.72 } = {}) {
+  if (m.level < 1.5) return; m.box(f, u - 0.06, u + 0.06, o - 0.1, o, y - 0.3, y + high * 0.75, of('concrete', 0x99958a), { back: true }); m.box(f, u - 0.1, u + 0.1, o, o + 0.012, y + high - 0.28, y + high, HYDRANT, { under: true, back: true });
+  if (m.level > 2) for (const [a, b, c, d] of [[-0.055, -0.03, 0.04, 0.24], [0.03, 0.055, 0.04, 0.24], [-0.03, 0.03, 0.125, 0.15]]) m.flat(f, [[u + a, o + 0.014, y + high - 0.28 + c], [u + b, o + 0.014, y + high - 0.28 + c], [u + b, o + 0.014, y + high - 0.28 + d], [u + a, o + 0.014, y + high - 0.28 + d]], [0, 1, 0], HMARK);
 }

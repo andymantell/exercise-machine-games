@@ -135,5 +135,4 @@ export const MIDDLE_TOWN = {
   233562820: (mesh, level, b, Maker) => disused(new Maker(mesh, level)),
   233562815: (mesh, level, b, Maker) => redBarn(new Maker(mesh, level)),
   233767346: (mesh, level, b, Maker) => sheds(new Maker(mesh, level)),
-  233562821: { edit: (b) => ({ ...b, wall: 'timber' }) }, // the long shed on the bank behind them: grey boards (P714), not render
 };

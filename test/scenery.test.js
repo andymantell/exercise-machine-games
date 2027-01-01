@@ -198,7 +198,7 @@ test('squares hold every building once at each level, less far off, and follow t
   // Packed places come back to within a centimetre near, and the bounds hold them.
   const key = '1,-3', a = s.build({ kind: 'built', key, side: NEAR, level: PLAIN, year: 2026 });
   for (let i = 0; i < a.position.length; i += 4) assert.ok(Math.hypot(a.position[i], a.position[i + 1], a.position[i + 2]) / 32767 * a.scale < a.radius + 0.05);
-  assert.ok(a.scale / 32767 < 0.01 && Math.max(...a.index) < a.position.length / 4);
+  assert.ok(a.scale / 32767 < 0.01 && a.index.reduce((n, i) => Math.max(n, i), 0) < a.position.length / 4);
 });
 
 // How far along a ray from o the first face looking back at it is.
