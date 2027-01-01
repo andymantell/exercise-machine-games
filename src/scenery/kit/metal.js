@@ -64,10 +64,10 @@ const STEEL = gloss(0xb9bab4, 'grey', 130);
 const levels = (m) => ({ some: m.level > 0.5, fine: m.level > 1, near: m.level > 2 });
 // A rail of thin upright bars along [u, o] places, or [u, o, y] where the ground falls.
 export function uprightBars(m, f, line, y, { high = 1.0, gap = 0.115, look = STEEL }) {
-  const { some, fine, near } = levels(m), bar = (g, p, q, r, n) => m.mesh.bar(g.at(...p), g.at(...q), r, look, n); if (!some) return;
+  const { some, fine, near } = levels(m), bar = (g, p, q, r, n) => m.mesh.bar(g.at(...p), g.at(...q), r, look, n); if (!some) { for (let i = 1; i < line.length; i++) { const [a, b] = [line[i - 1], line[i]], P = (p, h) => [p[0], p[1], (p[2] ?? y) + h], pale = { ...look, color: look.color.map((v) => v * 0.45 + 0.17) }; for (const s of [1, -1]) m.flat(f, [P(a, 0.1), P(b, 0.1), P(b, high), P(a, high)], [(a[1] - b[1]) * s, (b[0] - a[0]) * s, 0], pale); } return; } // from afar one pale sheet
   for (let i = 1; i < line.length; i++) {
-    const [g, l] = stretch(f, line[i - 1], line[i]), y0 = line[i - 1][2] ?? y, y1 = line[i][2] ?? y, at = (u) => y0 + ((y1 - y0) * u) / l; bar(g, [0, 0, y0 + high], [l, 0, y1 + high], 0.022, near ? 7 : 4); bar(g, [0, 0, y0 + 0.08], [l, 0, y1 + 0.08], 0.014, 4); if (fine) bar(g, [0, 0, y0 + high - 0.1], [l, 0, y1 + high - 0.1], 0.012, 4);
-    const posts = Math.max(1, Math.round(l / 1.8)); for (let k = 0; k <= posts; k++) { const u = (l * k) / posts; bar(g, [u, 0, at(u)], [u, 0, at(u) + high], 0.021, near ? 6 : 4); }
+    const [g, l] = stretch(f, line[i - 1], line[i]), wide = fine ? 1 : 3.3, y0 = line[i - 1][2] ?? y, y1 = line[i][2] ?? y, at = (u) => y0 + ((y1 - y0) * u) / l; bar(g, [0, 0, y0 + high], [l, 0, y1 + high], 0.022 * wide, near ? 7 : 4); bar(g, [0, 0, y0 + 0.08], [l, 0, y1 + 0.08], 0.014 * (fine ? 1 : 5), 4); if (fine) bar(g, [0, 0, y0 + high - 0.1], [l, 0, y1 + high - 0.1], 0.012, 4);
+    const posts = Math.max(1, Math.round(l / 1.8)); for (let k = 0; k <= posts; k++) { const u = (l * k) / posts; bar(g, [u, 0, at(u)], [u, 0, at(u) + high], 0.021 * wide, near ? 6 : 4); }
     if (fine) for (let k = 1, n = Math.round(l / (near ? gap : gap * 2)); k < n; k++) { const u = (l * k) / n; bar(g, [u, 0, at(u) + 0.08], [u, 0, at(u) + high - 0.1], near ? 0.0075 : 0.011, near ? 4 : 3); }
   }
 }
@@ -88,4 +88,18 @@ export function tubeRail(m, f, posts, { high = 1.05, r = 0.026, mid = 0.52, look
   const near = m.level > 2, n = near ? 9 : 4, R = m.level < 2 ? 0.072 : r, P = ([u, o, y], h) => f.at(u, o, y + h);
   posts.forEach((p, i) => { m.mesh.bar(P(p, -0.1), P(p, high), R, look, n); if (near) { m.mesh.bar(P(p, 0), P(p, 0.09), r * 1.5, look, 9); for (const h of [high, high * mid]) m.mesh.bar(P(p, h - 0.045), P(p, h + 0.04), r * 1.4, look, 9); }
     if (i) for (const h of [high, high * mid]) { m.mesh.bar(P(posts[i - 1], h), P(p, h), R, look, n); if (near) for (const [a, b] of [[posts[i - 1], p], [p, posts[i - 1]]]) { const k = 0.06 / Math.hypot(a[0] - b[0], a[1] - b[1]), q = a.map((v, j) => v + (b[j] - v) * k); m.mesh.bar(P(a, h), P(q, h), r * 1.35, look, 9); } } });
+}
+
+const WROUGHT = gloss(0x17181a, 'black');
+// Iron railings set in a garden wall's coping (Quarter Deck, P1499): thin round bars up to a flat rail, and here and there a stouter post with a ball and a spearhead. line: [u, o, foot, rail] places; posts: those of the line that carry one.
+export function copingRails(m, f, line, { gap = 0.17, r = 0.008, posts = [0], over = 0.2, look = WROUGHT } = {}) {
+  if (m.level < 2) return; const near = m.level > 2;
+  for (let i = 1; i < line.length; i++) { const [a, b] = [line[i - 1], line[i]], l = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.round(l / (near ? gap : gap * 2))), P = (t, k, d = 0) => f.at(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[k] + (b[k] - a[k]) * t + d); m.mesh.bar(P(0, 3), P(1, 3), near ? 0.014 : 0.018, look, near ? 6 : 4); for (let k = 1; k < n; k++) m.mesh.bar(P(k / n, 2, -0.02), P(k / n, 3), near ? r : r * 1.5, look, near ? 6 : 3); }
+  for (const i of posts) { const [u, o, y, t] = line[i], [x, , z] = f.at(u, o, 0); m.mesh.bar([x, y - 0.03, z], [x, t + over * 0.35, z], 0.016, look, near ? 8 : 4); spearhead(m, x, z, t, over, look); if (near) m.mesh.lathe({ x, z, sides: 8, rings: [[0.018, y], [0.034, y + 0.04], [0.02, y + 0.1]], ...look }); }
+}
+const spearhead = (m, x, z, t, over, look) => m.mesh.lathe({ x, z, sides: m.level > 2 ? 8 : 4, rings: [[0.014, t], [0.03, t + over * 0.12], [0.014, t + over * 0.24], [0.012, t + over * 0.34], [0.026, t + over * 0.5], [0.022, t + over * 0.62], [0.001, t + over]], ...look });
+// An iron garden gate with a spearhead on every bar, a pair of rails low down with a ring between them (Quarter Deck, P1499): from u0 to u1, foot and head of its bars, the ring at `mid`.
+export function spearGate(m, f, u0, u1, o, y0, y1, { mid = y0 + 0.16, n = Math.round((u1 - u0) / 0.13), look = WROUGHT } = {}) {
+  if (m.level < 2) return; const near = m.level > 2, bar = (p, q, r) => m.mesh.bar(f.at(...p), f.at(...q), r, look, near ? 6 : 4), t = y1 - 0.18; for (const y of [t, mid - 0.06, mid + 0.06]) bar([u0, o, y], [u1, o, y], 0.011); for (let i = 0; i <= n; i++) { const u = u0 + ((u1 - u0) * i) / n, [x, , z] = f.at(u, o, 0); bar([u, o, y0], [u, o, t + 0.04], i % n ? 0.008 : 0.014); if (near || !(i % 2)) spearhead(m, x, z, t, 0.18, look); }
+  if (near) { const c = (u0 + u1) / 2, R = 0.055; for (let i = 0; i < 12; i++) { const P = (k) => [c + R * Math.cos(k * 0.5236), o + 0.014, mid + R * Math.sin(k * 0.5236)]; bar(P(i), P(i + 1), 0.008); } }
 }

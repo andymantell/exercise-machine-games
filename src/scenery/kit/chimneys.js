@@ -1,7 +1,7 @@
 // Chimneys: shafts, pots and cowls.
 import { stump } from '../hewn.js';
 import { block, chance } from '../kit.js';
-import { gloss, hexes, of, outward as side, xz } from './basics.js';
+import { gloss, hexes, of, outward as side, tint, xz } from './basics.js';
 import { lin } from '../looks.js';
 import { granite } from '../recipes.js';
 import { laidWall, OLD_RUBBLE as OLD } from './walls.js';
@@ -145,4 +145,11 @@ const STEEL = gloss(0x9a9da0, 'grey');
 export function drumCowl(m, f, u, o, y, pot, { look = STEEL, wide = 0.5 } = {}) {
   const near = m.level > 2, n = near ? 18 : 8, h = y + 0.55, turn = (U, rings, l) => { const [x, , z] = f.at(U, o, 0); m.mesh.lathe({ x, z, sides: n, rings, ...l }); }, bar = (a, b, p, q) => m.mesh.bar(f.at(a, o, p), f.at(b, o, q), 0.085, look, near ? 14 : 7);
   turn(u, [[0.13, y], [0.12, y + 0.34], [0.14, y + 0.36], [0.14, y + 0.42], [0.1, y + 0.42]], pot); bar(u, u, y + 0.38, h); bar(u - wide / 2, u + wide / 2, h, h); for (const s of [-1, 1]) turn(u + (s * wide) / 2, [[0.075, h - 0.22], [0.1, h - 0.22], [0.1, h + 0.24], [0.075, h + 0.24], [0.07, h - 0.2]], look);
+}
+
+// A plain broad stack that stands on a ridge across the wall between two houses (Church Street, P24, P22): cement, a thin course near its top, short pots in a row along o. y: the ridge.
+export function partyStack(m, f, u, [o0, o1], y, top, look, { wide = 0.58, pots = 3, clay = of('pantile', 0x9a5a40), high = 0.28 } = {}) {
+  const a = u - wide / 2, b = u + wide / 2; if (m.level < 1) { m.box(f, a, b, o0, o1, y - 0.5, top, look, { back: true }); return; }
+  const c = { c: 0.02, back: true }; block(m, f, a, b, o0, o1, y - 0.6, top - 0.16, look, c); block(m, f, a - 0.05, b + 0.05, o0 - 0.05, o1 + 0.05, top - 0.16, top - 0.06, look, c); block(m, f, a, b, o0, o1, top - 0.06, top, look, c);
+  for (let i = 0; i < pots; i++) chimneyPot(m, f, u, o0 + ((o1 - o0) * (i + 0.5)) / pots, top, high, tint(clay, i + u), 0.11);
 }
