@@ -2,4 +2,4 @@
   "frames": { "P": [829.761, -742.87, -0.742, 0.6704] },
   "feet": [{ "floor": 3.85, "ring": [["P", 20.9, -1.6], ["P", 20.9, 2.2], ["P", 29.2, 2.2], ["P", 29.2, -1.6]], "for": "the sand under the cafe's deck, where the survey has the deck itself" },
     { "floor": 4.25, "ring": [["P", 2.2, -1.5], ["P", 2.2, 0.9], ["P", 20.9, 0.9], ["P", 20.9, -1.5]], "for": "before the sheds' doors" }],
-  "ground": [{ "kind": "sand", "ring": [["P", 1.5, -7], ["P", 1.5, 5], ["P", 12, 5], ["P", 30, 5], ["P", 30, -7]], "for": "the beach runs up to the sheds' doors and under the deck" }] }
+  "ground": [{ "kind": "sand", "ring": [["P", 3.2, -7], ["P", 3.2, 5], ["P", 12, 5], ["P", 30, 5], ["P", 30, -7]], "for": "the beach runs up to the sheds' doors and under the deck" }] }
