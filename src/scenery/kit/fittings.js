@@ -32,8 +32,8 @@ const OPAL = of('render', 0xb9b8ae), SHELL = gloss(0x1b1c1e, 'black');
 export function ovalLamp(m, f, u, y, { o = 0, wide = 0.3, high = 0.19, deep = 0.13 } = {}) { if (m.level < 2) return; const n = m.level > 2 ? 9 : 4, k = m.level > 2 ? 5 : 2, at = (i, j, r) => { const t = (i / n) * Math.PI, e = (j / k) * (Math.PI / 2); return [u + (Math.cos(t) * Math.cos(e) * wide * r) / 2, o + Math.sin(e) * deep * r, y + Math.sin(t) * Math.cos(e) * high * r * 0.5]; }; for (const [s, r, look] of [[1, 1.06, SHELL], [-1, 0.92, OPAL]]) for (let i = 0; i < n; i++) for (let j = 0; j < k; j++) { const q = [[i, j], [i + 1, j], [i + 1, j + 1], [i, j + 1]].map(([a, b]) => { const [p, d, v] = at(a, b, r); return [p, d, y + s * (v - y)]; }), c = q.reduce((a, p) => a.map((v, h) => v + p[h] / 4), [0, 0, 0]); m.flat(f, j === k - 1 ? q.slice(0, 3) : q, [c[0] - u, c[1] - o + 0.01, (c[2] - y) * 1.6], look); } m.flat(f, [[u - wide * 0.53, o, y], [u + wide * 0.53, o, y], [u + wide * 0.4, o + deep * 0.8, y], [u - wide * 0.4, o + deep * 0.8, y]], [0, 0, -1], SHELL); }
 
 const OVAL = of('boards', 0x7a4a26), CUT = of('concrete', 0x2c1d12);
-// An oval board of varnished wood with a house's name cut in it, hung on a gate or a wall at o (Hilltop, P1253). u, y: its middle; wide, high: its own; word: [name, how wide, how high its letters].
-export function ovalBoard(m, f, u, y, word, { o = 0, wide = 0.62, high = 0.26, look = OVAL, cut = CUT } = {}) { if (m.level < 2) return; const n = m.level > 2 ? 28 : 12, at = (t, d) => [u + (Math.cos(t) * wide) / 2, d, y + (Math.sin(t) * high) / 2], T = Array.from({ length: n }, (_, i) => (i * 2 * Math.PI) / n); m.flat(f, T.map((t) => at(t, o + 0.025)), [0, 1, 0], look); for (const [i, t] of T.entries()) { const e = T[(i + 1) % n], c = (t + Math.PI / n); m.flat(f, [at(t, o), at(e, o), at(e, o + 0.025), at(t, o + 0.025)], [Math.cos(c), 0, Math.sin(c)], look); } const [name, w, h] = word; lettering(m, f, name, { mid: u, o: o + 0.027, y: y - h / 2, high: h, wide: w, look: cut }); }
+// An oval board of varnished wood with a house's name cut in it, hung on a gate or a wall at o (Hilltop, P1253). u, y: its middle; wide, high: its own; word: [name, how wide, how high its letters], or null where a house letters it in two lines itself.
+export function ovalBoard(m, f, u, y, word, { o = 0, wide = 0.62, high = 0.26, look = OVAL, cut = CUT } = {}) { if (m.level < 2) return; const n = m.level > 2 ? 28 : 12, at = (t, d) => [u + (Math.cos(t) * wide) / 2, d, y + (Math.sin(t) * high) / 2], T = Array.from({ length: n }, (_, i) => (i * 2 * Math.PI) / n); m.flat(f, T.map((t) => at(t, o + 0.025)), [0, 1, 0], look); for (const [i, t] of T.entries()) { const e = T[(i + 1) % n], c = (t + Math.PI / n); m.flat(f, [at(t, o), at(e, o), at(e, o + 0.025), at(t, o + 0.025)], [Math.cos(c), 0, Math.sin(c)], look); } if (!word) return; const [name, w, h] = word; lettering(m, f, name, { mid: u, o: o + 0.027, y: y - h / 2, high: h, wide: w, look: cut }); }
 
 const BOX = of('render', 0xe2e3e1);
 const RUBBER = of('render', 0x1d1e20);
@@ -684,4 +684,26 @@ export function crestedPlate(m, f, u, y, lines, { o = 0, wide = 0.8, high = 0.36
   const h = high * 0.5, w = h * 0.84, c = y + high - h * 0.36, shield = [[-0.5, 0.5], [-0.5, 0], [-0.3, -0.34], [0, -0.5], [0.3, -0.34], [0.5, 0], [0.5, 0.5]], ring = (k, d) => shield.map(([a, b]) => [u + a * w * k, o + d, c + b * h * k]), S = ring(1, deep + 0.022), T = ring(1, 0); m.flat(f, S, [0, 1, 0], dim); m.flat(f, ring(0.84, deep + 0.023), [0, 1, 0], look); for (let i = 0; i < S.length; i++) { const j = (i + 1) % S.length; m.flat(f, [T[i], T[j], S[j], S[i]], [S[i][2] - S[j][2], 0, S[j][0] - S[i][0]], look); }
   if (m.level > 2) for (const k of [0.28, 0.1, -0.08]) m.box(f, u - w * 0.34, u + w * 0.34, o + deep + 0.02, o + deep + 0.027, c + h * k, c + h * (k + 0.07), letters, { under: true });
   for (const [name, at, across, tall] of lines) lettering(m, f, name, { mid: u, o: o + deep + 0.001, y: y + at, high: tall, wide: across, look: letters });
+}
+
+// An old air conditioner let through a wall high up (the hospital, P33): a white steel box on a black iron tray, brown grilles in its front and in its side towards more u. u0..u1, y0..y1: its front; out: how far it stands out.
+export function airBox(m, f, { u0, u1, y0, y1, out = 0.52, look = gloss(0xe9ebe9), grille = of('render', 0x6a3a26), iron = gloss(0x1f1d1c, 'black') }) {
+  if (m.level < 1) return; m.box(f, u0, u1, 0, out, y0, y1, look, { under: true }); m.box(f, u0 + 0.06, u1 + 0.05, 0, out + 0.03, y0 - 0.07, y0, iron, { under: true }); if (m.level < 2) return;
+  const g = f.across(u1, 0, 1), h = y1 - y0, set = (e, a, b, o) => { m.box(e, a, b, o, o + 0.006, y0 + h * 0.14, y1 - h * 0.14, grille); if (m.level > 2) for (let k = 0; k < 9; k++) { const y = y0 + h * (0.17 + 0.08 * k); m.box(e, a, b, o + 0.006, o + 0.016, y, y + h * 0.03, { ...grille, color: grille.color.map((v) => v * 0.55) }, { under: true }); } };
+  set(f, u0 + (u1 - u0) * 0.45, u1 - 0.04, out); set(g, -out + 0.12, -out * 0.35, 0);
+}
+
+// A round ship's lamp on a wall, its glass behind a cage of two hoops and a cross (Harry's Lookout, P1385, P1422): its middle at u, y, the wall at o, r half its width.
+export function cagedLamp(m, f, u, y, { o = 0, r = 0.13, look = gloss(0x3a3f43, 'grey'), glass = gloss(0xcfd0c6) } = {}) {
+  if (m.level < 2) return; const n = m.level > 2 ? 18 : 8, P = (q, t, d) => [u + q * Math.cos(t), o + d, y + q * Math.sin(t)], T = Array.from({ length: n + 1 }, (_, i) => (i * 2 * Math.PI) / n), disc = (q, d, l) => m.flat(f, T.slice(0, n).map((t) => P(q, t, d)), [0, 1, 0], l);
+  const side = (q, d, e, k, l) => { for (let i = 0; i < n; i++) m.flat(f, [P(q, T[i], d), P(q, T[i + 1], d), P(k, T[i + 1], e), P(k, T[i], e)], [Math.cos(T[i]), 0.3, Math.sin(T[i])], l); };
+  side(r, 0, 0.05, r, look); disc(r, 0.05, look); side(r * 0.74, 0.05, 0.095, r * 0.55, glass); disc(r * 0.55, 0.095, glass); if (m.level < 3) return;
+  const bar = (p, q) => m.mesh.bar(f.at(...p), f.at(...q), 0.007, look, 5); for (const [q, d] of [[r * 0.82, 0.075], [r * 0.46, 0.112]]) for (let i = 0; i < n; i++) bar(P(q, T[i], d), P(q, T[i + 1], d));
+  for (const t of [Math.PI / 4, (3 * Math.PI) / 4]) for (const s of [0, Math.PI]) { bar(P(r * 0.9, t + s, 0.05), P(r * 0.8, t + s, 0.085)); bar(P(r * 0.8, t + s, 0.085), P(r * 0.4, t + s, 0.115)); bar(P(r * 0.4, t + s, 0.115), P(0, t, 0.12)); }
+}
+
+// A sign of capitals one above another on an upright board (the museum's, P1568): the board from u0 to u1, y0 to y1, its face at o; strip: the paler band the letters stand on, [u0, u1, y0, y1]; names: each letter's name in `lettering`, from the top; high: of a letter.
+export function letterColumn(m, f, { u0, u1, y0, y1, o = 0, thick = 0.05, board = gloss(0x3c1d1f), strip, pale = gloss(0xdddcd3), names, high, look = gloss(0x1b1b1d, 'black') }) {
+  if (m.level < 1) return; m.box(f, u0, u1, o - thick, o, y0, y1, board, { under: true }); const [a, b, p, q] = strip ?? [u0, u1, y0, y1]; if (strip) m.box(f, a, b, o, o + 0.012, p, q, pale, { under: true });
+  const step = (q - p) / names.length; names.forEach((n, i) => lettering(m, f, n, { mid: (a + b) / 2, o: o + 0.014, y: q - step * (i + 0.5) - high / 2, high, look }));
 }

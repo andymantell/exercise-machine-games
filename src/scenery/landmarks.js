@@ -2,6 +2,7 @@
 // shapes from photographs; docs/scenery.md says what is published, measured or judged by eye.
 // Heights are metres above mean sea level. A turned frame `a` has u = x cos a + z sin a, v = -x sin a + z cos a.
 import { Maker } from './parts.js';
+import { oldBlockhouse } from './made/oldblockhouse.js';
 import { FIELD_GATE, fieldGate } from './made/oldtownfieldgate.js';
 import { starCastle as MADE_STAR } from './made/starcastle.js';
 import { stAgnesChurch as MADE_CHURCH } from './made/stagneschurch.js';
@@ -12,9 +13,12 @@ import { oldTownChurch as MADE_OLD_TOWN_CHURCH } from './made/oldtownchurch.js';
 import { stMarysParishChurch as MADE_PARISH } from './made/stmaryschurch.js';
 import { stNicholasChurch as MADE_ST_NICHOLAS } from './made/stnicholaschurch.js';
 import { stAgnesLighthouse as MADE_LIGHT } from './made/agneslight.js';
+import { trescoAbbeyNear } from './made/trescoabbey.js';
 import { garrisonTowerNear } from './made/garrisontower.js';
+import { woolpackGun } from './made/woolpackgun.js';
 import { RUNWAY_MARKINGS } from './made/runways.js';
 import { buzzaTowerNear } from './made/buzzatower.js';
+import { cromwellsCastleNear } from './made/cromwellscastle.js';
 import { buzzaChamber, buzzaHill, farChamber } from './made/buzzahill.js';
 import { telegraphTower as MADE_TELEGRAPH } from './made/telegraph.js';
 import * as DAYMARK from './made/daymark.js';
@@ -187,47 +191,13 @@ function peninnis(m) { // 1911; an iron frame with the white tank high in it
 
 // ---- Castles and towers --------------------------------------------------------------------------------------------
 
-// The Old Blockhouse, 1548-52: a gun platform on a crag, its far wall and the room built against it still standing. The plan is
-// Historic England's (list entry 1013662) fitted to the LiDAR: platform 21 m up, thick walls broken down on the sea's sides.
-function oldBlockhouse(m) {
-  const worn = (look) => ({ ...look, color: look.color.map((c) => c * 0.68) }), OLD = worn(GRANITE), PAVED = worn(DRESSED); // four and a half centuries of lichen: by eye off the photographs
-  const y = 21, W = [-271, -5467.2], N = [-263.2, -5470.9], E = [-261.6, -5465], S = [-265, -5460.5], thick = 0.95, len = Math.hypot(S[0] - W[0], S[1] - W[1]), a = Math.atan2(S[1] - W[1], S[0] - W[0]);
-  const along = (d, out = 0) => [W[0] + d * Math.cos(a) - out * Math.sin(a), W[1] + d * Math.sin(a) + out * Math.cos(a)], at = (p, h = y) => [p[0], p[1], h]; // d from the west corner down the south-west wall; out is away from the platform
-  m.poly([W, S, E, N].map(([x, z]) => [x, y, z]), PAVED);
-  m.poly([W, N, E, S].map(([x, z]) => [x, y - 0.02, z]), PAVED);
-  ragged(m, [at(W), at(N)], [[2, 0.9, 0.45, 0.5, 0.35, 0.5, 0.4]], thick, 4, OLD);
-  ragged(m, [at(N), at(E)], [[0.4, 0.3, 0.15, 0.3, 0.2, 0.35]], thick, 6.5, OLD);
-  ragged(m, [at(E), at(S)], [[0.35, 0.5, 0.45, 0.8, 1.6, 2.2]], thick, 5, OLD);
-  ragged(m, [at(W), at(along(2))], [[1.9, 2.3, 2.2, 2.2]], thick, 3, OLD); // the wall with the doorway, 1.4 m wide and 1.8 m high under one slab
-  ragged(m, [at(along(3.4)), at(S)], [[2.2, 2, 1.9, 2.3, 2.2, 2.4, 2.3]], thick, 3, OLD);
-  const box = (d, out, l, w, y0, y1, look = OLD) => { const [x, z] = along(d, out); m.box({ x, z, a, l, w, y0, y1, ...look }); };
-  box(2.7, 0, 1.4, thick, 18, y - 0.18);
-  box(2.7, 0, 2.1, thick, y + 1.62, y + 2.12);
-  for (let i = 0; i < 7; i++) box(2.7, thick / 2 + 0.15 + i * 0.3, 1.4, 0.32, 17.8, y - 0.4 - i * 0.3, PAVED);
-  const [p, q, r, t] = [[3.85, 0.3], [3.85, 3.35], [7.9, 3.35], [7.9, 0.3]].map((c) => along(...c)); // the later room, 3.5 by 2.6 m inside, its lean-to roof gone
-  ragged(m, [at(p, 18.8), at(q, 18.6), at(r, 18.6), at(t, 18.7)], [[3.9, 3, 2.5], [2.6, 2.9, 2.4, 3.2, 3.6, 3.3], [3.2, 3.6, 4.2]], 0.6, 1.2, OLD);
-  box(len - 0.45, 0.35, 0.9, 0.9, y, y + 2.75); // the chimney in the south corner
-}
-
-function cromwellsCastle(m) { // 1651-2, the gun platform on its seaward side added later
-  const x = -1817.3, z = -5968.3, r = 6.9, deck = [[-1822, -5957], [-1826, -5957], [-1832.5, -5953.6], [-1838.6, -5963], [-1837, -5968.4], [-1829, -5973.2], [-1822, -5972]].reverse();
-  deck.forEach((p, i) => {
-    const q = deck[(i + 1) % deck.length], len = Math.hypot(q[0] - p[0], q[1] - p[1]), k = 0.6 / len, nx = (q[1] - p[1]) * k, nz = -(q[0] - p[0]) * k;
-    m.quadWall([p[0], 1, p[1]], [q[0], 1, q[1]], [q[0], 10.9, q[1]], [p[0], 10.9, p[1]], len, 1, GRANITE);
-    m.quadWall([q[0] + nx, 10, q[1] + nz], [p[0] + nx, 10, p[1] + nz], [p[0] + nx, 10.9, p[1] + nz], [q[0] + nx, 10.9, q[1] + nz], len, 10, GRANITE);
-    m.poly([[p[0], 10.9, p[1]], [q[0], 10.9, q[1]], [q[0] + nx, 10.9, q[1] + nz], [p[0] + nx, 10.9, p[1] + nz]], DRESSED);
-  });
-  m.poly(deck.map(([a, b]) => [a, 10.1, b]), GRANITE);
-  lathe(m, x, z, [[[r + 0.35, 0.5]], [[r + 0.15, 7], GRANITE], [[r - 0.1, 19.4], GRANITE], [[r - 0.1, 19.6], GRANITE], [[r - 1.6, 19.6], GRANITE]], 32);
-  m.lathe({ x, z, sides: 32, rings: [[0.01, 18.2], [r - 1.5, 18.2]].reverse(), ...GRANITE });
-  for (let i = 0; i < 6; i++) { // the parapet is broken by six wide gun openings
-    const t0 = (i / 6) * Math.PI * 2 + 0.24, n = 4, w = Math.PI / 3 - 0.42;
-    for (let k = 0; k < n; k++) {
-      const t = t0 + (w * (k + 0.5)) / n, R = r - 0.85;
-      m.box({ x: x + R * Math.cos(t), z: z + R * Math.sin(t), a: t, l: 1.5, w: (w / n) * r + 0.02, y0: 19.5, y1: 21.2, ...GRANITE });
-    }
-  }
-  for (const [t, y] of [[2.2, 15.6], [3.3, 15.6], [4.4, 15.6], [2.7, 10.5]]) pane(m, x, z, r + 0.02, t, y, 0.8, 1, GRANITE);
+function cromwellsCastle(m) { // 1651-2, the gun platform on its seaward side added later: from far off; near to it stands made/cromwellscastle.js, of the same sizes, solved from eight photographs
+  const x = -1819.83, z = -5968.02, ring = [[-1825.9, -5971.3], [-1830.89, -5972.53], [-1839.83, -5966.59], [-1831.98, -5952.53], [-1824.44, -5956.38], [-1821.9, -5961.6]].reverse();
+  ring.slice(1).forEach((q, i) => { const p = ring[i], len = Math.hypot(q[0] - p[0], q[1] - p[1]), top = i ? 10.4 : 11.6; m.quadWall([p[0], 1, p[1]], [q[0], 1, q[1]], [q[0], top, q[1]], [p[0], top, p[1]], len, 1, GRANITE); });
+  m.poly(ring.map(([a, b]) => [a, 10.4, b]), GRANITE);
+  lathe(m, x, z, [[[6.78, 2]], [[6.57, 20.4], GRANITE], [[4.2, 20.4], GRANITE], [[4.2, 18.2], GRANITE], [[0, 18.2], GRANITE]], 32);
+  for (const t of [128.5, 72.2, 12.8, 330.7, 296.6, 251.1, 205.8]) pane(m, x, z, 6.62, (t * Math.PI) / 180, 18.45, 1.9, 1.1, GRANITE);
+  pane(m, x, z, 6.68, 1.276, 12.42, 0.98, 1.9, GRANITE); pane(m, x, z, 6.72, 2.796, 10, 1.2, 1.85, GRANITE);
 }
 
 function telegraphTower(m) { // 1803, from far off; near to it stands made/telegraph.js, of the same sizes, solved from six photographs
@@ -293,30 +263,6 @@ function oldChurch(m) { // Old Town, what is left of the medieval church: as mad
   block(m, a, [1093.97, 1094.87], [165.94, 168.29], 13, 16.12, GRANITE); for (const v of [[167.44, 168.29], [165.94, 166.79]]) block(m, a, [1093.97, 1094.87], v, 16, 17.15, GRANITE);
 }
 
-// ---- Tresco Abbey --------------------------------------------------------------------------------------------------
-
-function trescoAbbey(m, year) { // the house from 1834 on; its big square tower is of 1891
-  const a = -0.05, c = { a, cover: 'slate', open: 1, foot: 8 };
-  if (year >= 1891) {
-    hall(m, { ...c, u: [-248.2, -239.6], v: [-4312.2, -4303.8], foot: 4.5, eave: 24, roof: 0, cover: 'felt', open: 1 });
-    block(m, a, [-248.5, -239.3], [-4312.5, -4303.5], 23.4, 24.5, GRANITE);
-  }
-  hall(m, { ...c, u: [-291.5, -284], v: [-4319.6, -4309.8], eave: 19.4, ridge: 22.2, turn: 1, stacks: [[-289.2, -4319, 23.8], [-287.8, -4310.4, 22.8]] });
-  hall(m, { ...c, u: [-284, -278], v: [-4318, -4310], eave: 18.6, ridge: 20.4 });
-  hall(m, { ...c, u: [-278, -267.5], v: [-4320, -4310.4], eave: 19.8, ridge: 22.6, stacks: [[-268.4, -4319.2, 24.2]] });
-  hall(m, { ...c, u: [-268, -248], v: [-4312.4, -4306.4], eave: 19.4, ridge: 21.6 });
-  hall(m, { ...c, u: [-267, -255.6], v: [-4311, -4293], eave: 19.6, ridge: 22.2, turn: 1, stacks: [[-261, -4302, 23.6]] });
-  hall(m, { ...c, u: [-272, -243.8], v: [-4297.4, -4291], eave: 18.8, ridge: 21.5, stacks: [[-245, -4294.2, 22.8]] });
-  hall(m, { ...c, u: [-255.8, -243.8], v: [-4304, -4297], eave: 16.2, roof: 0, cover: 'felt', open: 3 });
-  hall(m, { ...c, u: [-250.8, -246.2], v: [-4292, -4287.6], eave: 19.4, ridge: 21, turn: 1 });
-  hall(m, { ...c, u: [-275, -264.6], v: [-4295, -4284.2], eave: 19.2, ridge: 22.3, turn: 1, stacks: [[-270, -4288.6, 23.4]] });
-  hall(m, { ...c, u: [-284, -275], v: [-4290.6, -4279], eave: 16.4, ridge: 20.2, turn: 1 });
-  hall(m, { ...c, u: [-291, -278], v: [-4310, -4303], eave: 17.2, ridge: 19.2 });
-  hall(m, { ...c, u: [-281, -277], v: [-4320.2, -4316.2], foot: 16, eave: 24, ridge: 27.4, roof: 2 });
-  const p = (u, v) => [u * Math.cos(a) - v * Math.sin(a), u * Math.sin(a) + v * Math.cos(a)], [fx, fz] = p(-258, -4306);
-  m.bar([fx, 21, fz], [fx, 30.5, fz], 0.07, WHITE, 5); // the flagstaff
-}
-
 // ---- Masts ---------------------------------------------------------------------------------------------------------
 
 function halangyMast(m) { // a 76.2 m tower (planning application P/24/032) and the aerial on it, about 11 m by photographs
@@ -353,10 +299,11 @@ export const LANDMARKS = [
   { name: 'St Agnes Lighthouse', from: 1680, at: [-1980, 1798], make: stAgnesLight, near: MADE_LIGHT },
   { name: 'Peninnis Lighthouse', from: 1911, at: [1106, 628], make: peninnis },
   { name: 'Star Castle', from: 1593, at: [-81, -642], make: (m) => MADE_STAR(m, 0.5, null, Maker), near: MADE_STAR },
-  { name: 'Old Blockhouse', from: 1552, at: [-266, -5466], make: oldBlockhouse },
-  { name: "Cromwell's Castle", from: 1652, at: [-1817, -5968], make: cromwellsCastle },
+  { name: 'Old Blockhouse', from: 1552, at: [-266, -5466], make: (m) => oldBlockhouse(m, 0.5, null, Maker), near: oldBlockhouse },
+  { name: "Cromwell's Castle", from: 1652, at: [-1820, -5968], make: cromwellsCastle, near: cromwellsCastleNear },
   ...RUNWAY_MARKINGS.map(([name, at, near]) => ({ name, from: 1939, at, make: (m) => near(m, 0.5, null, Maker), near })), // St Mary's Airport
   { name: 'Garrison Tower', from: 0, at: [-197, -334], make: (m) => garrisonTowerNear(m, 0, null, Maker), near: garrisonTowerNear },
+  { name: 'Woolpack Battery gun platform', from: 0, at: [-184, -142], make: (m) => woolpackGun(m, 0, null, Maker), near: woolpackGun },
   { name: 'Telegraph Tower', from: 1803, at: [1256, -2063], make: telegraphTower, near: MADE_TELEGRAPH },
   { name: 'Buzza Tower', from: 1821, at: [645, -380], make: buzzaTower, near: (...a) => { buzzaTowerNear(...a); buzzaHill(...a); } },
   { name: 'Burial chamber, Buzza Hill', from: 0, at: [601, -377], make: farChamber, near: buzzaChamber },
@@ -368,7 +315,7 @@ export const LANDMARKS = [
   { name: "St Nicholas's Church, Tresco", from: 1879, at: [-780, -5415], make: stNicholas, near: MADE_ST_NICHOLAS },
   { name: "All Saints' Church, Bryher", from: 0, at: [-2008, -4909], make: allSaints, near: MADE_ALL_SAINTS },
   { name: 'Old Town Church', from: 0, at: [1110, -44], make: oldChurch, near: MADE_OLD_TOWN_CHURCH },
-  { name: 'Tresco Abbey', from: 1834, at: [-475, -4282], make: trescoAbbey },
+  { name: 'Tresco Abbey', from: 1834, at: [-475, -4282], make: (m, year) => trescoAbbeyNear(m, 0, null, Maker, year), near: trescoAbbeyNear },
   { name: 'Boat yard, Porthloo', from: 0, at: [923, -1257], make: (m) => porthlooYard(m, 0.5, null, Maker), near: porthlooYard },
   { name: 'Field gate, Old Town', from: 0, at: FIELD_GATE, make: (m) => fieldGate(m, 0.5, null, Maker), near: fieldGate },
   { name: 'Wall and post box, Old Town', from: 0, at: [1422.5, -247.5], make: (m) => postBoxLane(m, 0.5, null, Maker), near: postBoxLane },
@@ -383,5 +330,5 @@ export function addLandmarks(cells, year) {
 // Those made by hand from photographs, `near`, are drawn anew for each level of detail: `make` far off, `near` closer to. here: (x, z) => whether it is in the square being built.
 // sound: Squares' own, for one with a mistake in it.
 export function addNearLandmarks(mesh, year, level, here, sound = (m, what, make) => make()) {
-  for (const l of LANDMARKS) if (l.near && year >= l.from && here(...l.at)) sound(mesh, `landmark at ${l.at}`, () => (level > 0 ? l.near(mesh, level, null, Maker) : l.make(mesh, year)), () => l.make(mesh, year));
+  for (const l of LANDMARKS) if (l.near && year >= l.from && here(...l.at)) sound(mesh, `landmark at ${l.at}`, () => (level > 0 ? l.near(mesh, level, null, Maker, year) : l.make(mesh, year)), () => l.make(mesh, year));
 }

@@ -202,3 +202,21 @@ export function barRail(m, f, line, { high = 1.0, gap = 0.13, look = { ...PAINTS
     const bar = (A, B, w) => m.mesh.bar(f.at(...A), f.at(...B), w, look, 5); bar(P(0, high), P(1, high), r * 2.2); bar(P(0, 0.09), P(1, 0.09), r * 1.6); for (let k = 0; k <= n; k += m.level > 2 ? 1 : 3) bar(P(k / n, k % n ? 0.09 : -0.1), P(k / n, high), k % n ? r : r * 2.4);
   }
 }
+
+const CAST_STAIR = of('concrete', 0x8b8984);
+// A straight outside flight cast in concrete between u = a and b, open below, its underside sloping with it: from its foot [o, y] up to its head (the stairs to the deck by Porthcressa, P1072). n: how many steps; thick: of the slab under them; board: what the board up each side is made of, none if left out, `deep` its height.
+export function castFlight(m, f, [a, b], [o0, y0], [o1, y1], { n = 13, thick = 0.17, look = CAST_STAIR, board = null, deep = 0.26 } = {}) {
+  const at = (k, d = 0) => [o0 + ((o1 - o0) * k) / n, y0 + ((y1 - y0) * k) / n + d], way = Math.sign(o0 - o1), rise = (y1 - y0) / n, slope = (u, v, d, e) => [[u, ...at(0, d)], [u, ...at(n, d)], [v, ...at(n, e)], [v, ...at(0, e)]];
+  m.flat(f, slope(a, b, -thick, -thick), [0, -way * 0.6, -1], look); for (const [u, s] of [[a, -1], [b, 1]]) m.flat(f, slope(u, u, -thick, 0), [s, 0, 0], look);
+  if (m.level < 2) m.flat(f, slope(a, b, 0, 0), [0, way * 0.6, 1], look);
+  else for (let k = 0; k < n; k++) { const [o, y] = at(k), [p] = at(k + 1); m.flat(f, [[a, o, y], [b, o, y], [b, o, y + rise], [a, o, y + rise]], [0, way, 0], look); m.flat(f, [[a, o, y + rise], [b, o, y + rise], [b, p, y + rise], [a, p, y + rise]], [0, 0, 1], look); for (const [u, s] of [[a, -1], [b, 1]]) m.flat(f, [[u, o, y], [u, o, y + rise], [u, p, y + rise]], [s, 0, 0], look); }
+  if (!board) return; for (const u of [a - 0.025, b + 0.025]) { for (const s of [1, -1]) m.flat(f, slope(u + s * 0.025, u + s * 0.025, rise - deep * 0.7, rise + deep * 0.3), [s, 0, 0], board); m.flat(f, slope(u - 0.025, u + 0.025, rise + deep * 0.3, rise + deep * 0.3), [0, way * 0.6, 1], board); m.flat(f, slope(u - 0.025, u + 0.025, rise - deep * 0.7, rise - deep * 0.7), [0, -way * 0.6, -1], board); }
+}
+
+const NOSED_RISE = [0x8b8073, 0x7d7367, 0x998d7e, 0x736a60].map((h) => of('concrete', h)), NOSED_TREAD = [0x56606a, 0x4c565f, 0x626b73].map((h) => of('slate', h));
+// Garden steps of rubble under treads of slate whose edges stand out over each riser (Racket Town, P1282): n of them between u = a and b, down from the tread at o, y outward.
+export function slateSteps(m, f, a, b, o, y, n, rise, going, { lip = 0.035, thick = 0.035, seed = 1 } = {}) {
+  for (let i = 0; i < n; i++) { const p = o + i * going, q = p + going, h = y - i * rise; if (m.level < 2) { m.box(f, a, b, p, q, h - rise - 0.5, h, NOSED_TREAD[0]); continue; }
+    const cut = m.level > 2 ? [a, a + (b - a) * (0.3 + 0.15 * chance(seed + i)), a + (b - a) * (0.62 + 0.15 * chance(seed + i * 3.1)), b] : [a, b]; for (let j = 1; j < cut.length; j++) m.box(f, cut[j - 1] + 0.003, cut[j] - 0.003, p - 0.05, q + lip + 0.012 * chance(i * 7 + j), h - thick, h, NOSED_TREAD[(i + j) % 3], { under: true, back: true });
+    const k = m.level > 2 ? 5 : 1; for (let j = 0; j < k; j++) { const e = (v) => a + ((b - a) * (v + (v > 0 && v < k ? 0.4 * (chance(seed + i * 5 + v) - 0.5) : 0))) / k; m.box(f, e(j) + 0.004, e(j + 1) - 0.004, p, q - 0.012 * chance(i + j * 3.3), h - rise - 0.3, h - thick, NOSED_RISE[(i * 3 + j) % 4]); } }
+}
