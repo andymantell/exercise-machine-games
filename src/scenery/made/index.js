@@ -2,6 +2,8 @@
 import { AGNES_NEW_HOUSES } from './agnesnewhouses.js';
 import { THE_BARN } from './thebarn.js';
 import { THE_LOOKOUT } from './thelookout.js';
+import { LONGSTONE_TERRACE } from './longstoneterrace.js';
+import { FARMER_BROWNS } from './farmerbrowns.js';
 import { AGNES_STORES } from './agnesstores.js';
 import { BESIDE_BAY_TREE } from './besidebaytree.js';
 import { OLD_TOWN_CAFE } from './oldtowncafe.js';
@@ -28,6 +30,8 @@ import { GARRISON_HOUSES } from './garrisonhouses.js';
 import { POLREATH } from './polreath.js';
 import { ISLAND_BAKERY } from './islandbakery.js';
 import { PHONE_BOX_HOUSES } from './phoneboxhouses.js';
+import { PINE_SHEDS } from './pinesheds.js';
+import { VALLEY_HOUSE } from './valleyhouse.js';
 import { PARADE } from './parade.js';
 import { ALDERSYDE } from './aldersyde.js';
 import { STRAND_ROW } from './strandrow.js';
@@ -45,6 +49,8 @@ import { LOWER_GANILLY } from './lowerganilly.js';
 import { SOLEIL_DOR } from './soleildor.js';
 import { MOONROCK } from './moonrock.js';
 import { BRYHER_POST } from './bryherpost.js';
+import { VINE_CAFE } from './vinecafe.js';
+import { VINE_LANE } from './vinelane.js';
 import { MOONROCK_HOUSES } from './moonrockhouses.js';
 import { SOLEIL_BEACH } from './soleilbeach.js';
 import { RED_ROOF } from './redroof.js';
@@ -75,6 +81,8 @@ import { karma } from './karma.js';
 import { ST_MARYS } from './stmarys.js';
 import { PAINTED_TERRACE } from './paintedterrace.js';
 import { EVERGREEN } from './evergreen.js';
+import { TIDELINE } from './tideline.js';
+import { CREAM_HOUSE } from './creamhouse.js';
 import { OLD_TOWN } from './oldtown.js';
 import { CARRON_FARM } from './carronfarm.js';
 import { HIGHER_TOWN_LONG } from './highertownlong.js';
@@ -84,7 +92,10 @@ import { CHY_CARN } from './chycarn.js';
 import { CHURCH_STREET } from './churchstreet.js';
 import { QUARTER_DECK } from './quarterdeck.js';
 import { HAYCOCKS } from './haycocks.js';
+import { BELOW_BUZZA_TOWER } from './belowbuzzatower.js';
 import { BUZZA_STREET } from './buzzastreet.js';
+import { BUZZA_TANK } from './buzzahill.js';
+import { BUZZA_TOWER } from './buzzatower.js'; // w241992149 has no row in buildings.json: landmarks.js draws it
 import { CLAREMONT } from './claremont.js';
 import { CLAREMONT_ROW } from './claremontrow.js';
 import { SAMPHIRE } from './samphire.js';
@@ -96,6 +107,8 @@ import { CLARENCE } from './clarence.js';
 import { PEACEHAVEN } from './peacehaven.js';
 import { ESCALLONIA } from './escallonia.js';
 import { PIER_HOUSE } from './pierhouse.js';
+import { QUAY_HOUSE } from './quayhouse.js';
+import { BANK_CORNER } from './bankcorner.js';
 import { PENNLYON } from './pennlyon.js';
 import { SEA_SPRAY } from './seaspray.js';
 import { APPLETREE } from './appletree.js';
@@ -113,6 +126,8 @@ import { THE_WRASSE } from './thewrasse.js';
 import { SPANISH_LEDGE } from './spanishledge.js';
 import { COASTGUARDS } from './coastguards.js';
 import { LOWER_STRAND } from './lowerstrand.js';
+import { STRAND_CHURCH } from './strandchurch.js';
+import { STRAND_WEST } from './strandwest.js';
 import { TURKS_HEAD } from './turkshead.js';
 import { THE_FORGE } from './theforge.js';
 import { TOWN_BEACH } from './townbeach.js';
@@ -137,6 +152,7 @@ import { PEBBLE_ROW } from './pebblerow.js';
 import { LIFEBOAT_STATION } from './lifeboatstation.js';
 import { SPRINGFIELD } from './springfield.js';
 import { METHODIST_CHURCH } from './methodistchurch.js'; // nor has w72499133
+import { TELEGRAPH } from './telegraph.js'; // w233413389, the tower, has no row either: landmarks.js draws it
 import { AGNES_LIGHT } from './agneslight.js'; // w347556590 has no row either: landmarks.js draws it
 import { KEEPERS_HOUSE } from './keepershouse.js';
 import { LIGHT_GATE } from './lightgate.js';
@@ -165,6 +181,11 @@ import { PENNLYON_WEST } from './pennlyonwest.js';
 // A line each, so that two branches adding a place do not clash (.gitattributes).
 import { GIG_SHED } from './gigshed.js';
 import { QUAY_HUT } from './quayhut.js';
+import { WATCH_HOUSE } from './watchhouse.js';
+import { ESTATE_OFFICE } from './estateoffice.js';
+import { ROCKPOOL } from './rockpool.js';
+import { BEACH_CAFE } from './ruinbeachcafe.js';
+import { RAVENS_COTTAGE } from './ravenscottage.js';
 export const MADE = {
   233546431: karma,
   ...TOWN_BEACH,
@@ -194,10 +215,14 @@ export const MADE = {
   ...SOLEIL_BEACH,
   ...RED_ROOF,
   ...PAINTED_TERRACE, ...EVERGREEN,
+  ...TIDELINE, ...CREAM_HOUSE,
   ...CHURCH_STREET,
   ...QUARTER_DECK,
   ...HAYCOCKS,
+  ...BELOW_BUZZA_TOWER,
   ...BUZZA_STREET,
+  ...BUZZA_TANK,
+  ...BUZZA_TOWER,
   ...CLAREMONT,
   ...CLAREMONT_ROW,
   ...SAMPHIRE,
@@ -211,6 +236,8 @@ export const MADE = {
   ...PEACEHAVEN,
   ...ESCALLONIA,
   ...PIER_HOUSE,
+  ...QUAY_HOUSE,
+  ...BANK_CORNER,
   ...PENNLYON,
   ...SEA_SPRAY,
   ...SPANISH_LEDGE,
@@ -245,6 +272,8 @@ export const MADE = {
   ...PORTHCRESSA_VIEW,
   ...THE_WRASSE,
   ...LOWER_STRAND,
+  ...STRAND_CHURCH,
+  ...STRAND_WEST,
   ...TURKS_HEAD,
   ...RED_ROOFS,
   1067847993: by(SEABREEZE), // Seabreeze, Ocean View, The Moorings, Porth and Just Home, Old Grimsby
@@ -265,6 +294,7 @@ export const MADE = {
   ...METHODIST_CHURCH,
   ...SPRINGFIELD,
   ...ALL_SAINTS,
+  ...TELEGRAPH,
   ...OLD_TOWN_CHURCH,
   ...ST_MARYS_PARISH_CHURCH,
   ...AGNES_LIGHT,
@@ -287,6 +317,8 @@ export const MADE = {
   ...SUNNYSIDE,
   ...ISLAND_BAKERY,
   ...PHONE_BOX_HOUSES,
+  ...PINE_SHEDS,
+  ...VALLEY_HOUSE,
   ...PARADE,
   ...RIVIERA_HOUSE,
   ...SHEARWATER,
@@ -309,12 +341,16 @@ export const MADE = {
   ...ABBEY_ROW,
   ...THE_BARN,
   ...THE_LOOKOUT,
+  ...LONGSTONE_TERRACE,
+  ...FARMER_BROWNS,
   ...CARNWETHERS,
   ...COUNTRY_HOUSE,
   ...BARNS,
   ...LOWER_GANILLY,
   ...MOONROCK,
   ...BRYHER_POST,
+  ...VINE_CAFE,
+  ...VINE_LANE,
   ...MOONROCK_HOUSES,
   ...LEUMEAH,
   ...SANTAMANA,
@@ -329,6 +365,11 @@ export const MADE = {
   ...PORTHCRESSA_BEACH,
   ...PORTHCRESSA_GREEN,
   ...PENNLYON_WEST,
+  ...WATCH_HOUSE,
+  ...ESTATE_OFFICE,
+  ...ROCKPOOL,
+  ...BEACH_CAFE,
+  ...RAVENS_COTTAGE,
   ...CARRON_FARM,
   ...HIGHER_TOWN_LONG,
 };

@@ -1,8 +1,8 @@
 // What is built on to a house: porches, hoods, balconies, garden rooms, flat-roofed rooms, and sheds.
 import { fitted, oldwall } from '../hewn.js';
-import { block, chance, glazing, gutter, HALL, PAINTS, ridge, rolltiles, shiplap, timber } from '../kit.js';
+import { block, chance, gutter, HALL, PAINTS, ridge, rolltiles, shiplap, timber, glazing } from '../kit.js';
 import { Frame, lin, LOOK } from '../parts.js';
-import { granite, lichen, POINTING, slated, pantiles } from '../recipes.js';
+import { granite, POINTING, pantiles, lichen, slated } from '../recipes.js';
 import { LAYER } from '../textures.js';
 import { gloss, of, outward as side, between, hexes as tones, xz } from './basics.js';
 import { tubChair } from './furniture.js';
@@ -214,4 +214,21 @@ export function hippedPorch(m, f, { u0, u1, out, foot, sill, rail, head, eave, o
   for (const [c, u, s1] of [[c0, u0 - over, -1], [c1, u1 + over, 1]]) { const { g, s } = side(f, c, s1), t = [0, top], e = [Math.abs(u - c), eave], z = along(t, e, 0, s * W), o = () => 0; slope(g, t, e, s > 0 ? o : z, s > 0 ? z : o, seed + 5 + s1); if (fine) m.mesh.bar(f.at(c, 0.03, top + 0.03), f.at(u, W, eave + 0.05), 0.04, LEADROLL, 6); }
   m.flat(f, [[u0 - over, 0, eave - 0.03], [u1 + over, 0, eave - 0.03], [u1 + over, W, eave - 0.03], [u0 - over, W, eave - 0.03]], [0, 0, -1], paint); if (m.level > 0.5) for (const [a, b, p, q] of [[u0 - over, u1 + over, W - 0.03, W], [u0 - over, u0 - over + 0.03, 0, W], [u1 + over - 0.03, u1 + over, 0, W]]) m.box(f, a, b, p, q, eave - 0.07, eave + 0.025, paint, { under: true, back: true });
   if (fine) for (let i = 0, n = Math.max(1, Math.round((c1 - c0) / 0.36)), w = (c1 - c0) / n; i < n; i++) m.mesh.bar(f.at(c0 + i * w + 0.01, 0.04, top + 0.05), f.at(c0 + (i + 1) * w - 0.005, 0.04, top + 0.05 + 0.01 * (i % 2)), 0.085, i % 3 === 1 ? wash(tiles, 1.15) : tiles, m.level > 2 ? 10 : 5);
+}
+
+// A closed porch of bare cast concrete between u = a and b, out to `out` from a wall at `back`: three walls with openings left in them, a plinth, and a thin slab of a roof that leans out, a pale board round its edge and a gutter along its front (P541).
+// front, left, right: its openings as for a wall; those of the sides give u0, u1 as places out from the house (o). y0: the ground; plinth: where the thicker foot ends; top: head of its walls; roof: [height at the wall, height at the front edge, how far it stands over];
+// painted: the look of the right-hand side where that is painted; ledges: its concrete sills.
+export function castPorch(m, f, { a, b, back = 0, out, y0, plinth, top, roof: [high, low, lip = 0.1], front = [], left = [], right = [], look, painted = look, ledges: sill, board, spout, cover = look }) {
+  const L = f.across(a, 0, -1), R = f.across(b, 0, 1), turned = right.map((h) => ({ ...h, u0: -h.u1, u1: -h.u0 }));
+  m.wall(f, { u0: a, u1: b, o: out, y0, top: [[a, top], [b, top]], look, holes: front }); m.wall(L, { u0: back, u1: out, y0, top: [[back, top], [out, top]], look, holes: left }); m.wall(R, { u0: -out, u1: -back, y0, top: [[-out, top], [-back, top]], look: painted, holes: turned });
+  const e = out + lip, A = a - lip, B = b + lip, T = 0.05;
+  m.flat(f, [[A, back, high], [B, back, high], [B, e, low], [A, e, low]], [0, high - low, 1], cover); m.flat(f, [[A, back, top], [B, back, top], [B, e, top], [A, e, top]], [0, 0, -1], board);
+  m.flat(f, [[A, e, top], [B, e, top], [B, e, low], [A, e, low]], [0, 1, 0], board); for (const [u, s] of [[A, -1], [B, 1]]) m.flat(f, [[u, back, top], [u, e, top], [u, e, low], [u, back, high]], [s, 0, 0], board);
+  if (m.level < 2) return;
+  // the edge of the covering over the board, the board's own foot standing down, the plinth and the sills
+  m.box(f, A - 0.02, B + 0.02, e - 0.03, e + 0.02, low - 0.01, low + T, cover, { under: true, back: true }); for (const [u, s] of [[A - 0.02, -1], [B + 0.02, 1]]) { m.flat(f, [[u, back, high - 0.01], [u, e, low - 0.01], [u, e, low + T], [u, back, high + T]], [s, 0, 0], cover); m.flat(f, [[u, back, high + T], [u, e, low + T], [u - s * 0.04, e, low + T], [u - s * 0.04, back, high + T]], [0, 0, 1], cover); }
+  m.box(f, A + 0.01, B - 0.01, e - 0.02, e + 0.004, top - 0.02, top + 0.06, board, { under: true }); gutter(m, f, A, B, e, low - 0.03, spout);
+  const ring = (y, z, p, l) => { m.box(f, a - p, b + p, out - 0.02, out + p, y, z, l, { under: true }); m.box(L, back, out, -0.02, p, y, z, l, { under: true }); }; if (plinth) ring(y0, plinth, 0.025, look);
+  if (sill) for (const [g, o, list] of [[f, out, front], [L, 0, left]]) for (const h of list) m.box(g, h.u0 - 0.06, h.u1 + 0.06, o - 0.1, o + 0.05, h.y0 - 0.075, h.y0, sill, { under: true });
 }
