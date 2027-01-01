@@ -88,6 +88,7 @@ import { ABBEY_FARM } from './abbeyfarm.js';
 import { ABBEY_ROW } from './abbeyrow.js';
 import { CARNWETHERS } from './carnwethers.js';
 import { CARNWETHERS_GARAGE } from './carnwethersgarage.js';
+import { CARNWETHERS_BARNS } from './carnwethersbarns.js';
 import { BUS_SHELTER_BUNGALOW } from './busshelterbungalow.js';
 import { COUNTRY_HOUSE } from './countryhouse.js';
 import { BARNS } from './barns.js';
@@ -346,6 +347,8 @@ import { PORTHLOO_UPPER } from './porthlooupper.js';
 import { HUGH_WHITES } from './hughwhites.js';
 import { MUMFORDS } from './mumfords.js';
 import { WEST_FRONT } from './westfront.js';
+import { QUAY_STORES } from './quaystores.js';
+import { HARBOUR_WALL_STORE } from './harbourwallstore.js';
 import { ROCKY_HILL } from './rockyhill.js';
 import { GARDEN_HOUSE } from './gardenhouse.js';
 import { STEVAL } from './steval.js';
@@ -443,6 +446,8 @@ export const MADE = {
   ...DOLPHIN_HOUSE,
   ...PAR_BEACH,
   ...HARBOURSIDE,
+  ...QUAY_STORES,
+  ...HARBOUR_WALL_STORE,
   ...HUGH_STREET,
   ...HIGHER_TOWN,
   ...ST_MARYS,
@@ -652,6 +657,7 @@ export const MADE = {
   ...LONGSTONE,
   ...CARNWETHERS,
   ...CARNWETHERS_GARAGE,
+  ...CARNWETHERS_BARNS,
   ...BUS_SHELTER_BUNGALOW,
   ...COUNTRY_HOUSE,
   ...BARNS,
