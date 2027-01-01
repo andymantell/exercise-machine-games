@@ -26,6 +26,8 @@ import { CARN_THOMAS } from './carnthomas.js';
 import { HELL_BAY } from './hellbay.js';
 import { FRAGGLE_ROCK } from './fragglerock.js';
 import { PORTHMELLON_LANE } from './porthmellonlane.js';
+import { LEUMEAH } from './leumeah.js';
+import { SANTAMANA } from './santamana.js';
 import { LOWER_GANILLY } from './lowerganilly.js';
 import { SOLEIL_DOR } from './soleildor.js';
 import { SOLEIL_BEACH } from './soleilbeach.js';
@@ -238,5 +240,7 @@ export const MADE = {
   ...COUNTRY_HOUSE,
   ...BARNS,
   ...LOWER_GANILLY,
+  ...LEUMEAH,
+  ...SANTAMANA,
   ...PORTHMELLON_LANE,
 };
