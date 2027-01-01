@@ -110,6 +110,7 @@ import { SLIP_COTTAGES } from './slipcottages.js';
 import { SLIP_TERRACE } from './slipterrace.js';
 import { GRANITE_ROW } from './graniterow.js';
 import { HARBOUR_LIGHTS } from './harbourlights.js';
+import { SMUGGLERS } from './smugglers.js';
 import { SMUGGLERS_RIDE } from './smugglersride.js';
 import { HARBOURSIDE } from './harbourside.js';
 import { HIGHER_TOWN } from './highertown.js';
@@ -239,6 +240,7 @@ import { THATCH } from './thatch.js'; // the cottage across the lane from it
 import { ST_NICHOLAS_CHURCH } from './stnicholaschurch.js'; // St Nicholas' Church, Tresco, which has no row either
 import { OLD_TOWN_CHURCH } from './oldtownchurch.js'; // nor has w112445625
 import { ALL_SAINTS } from './allsaints.js'; // w232404446 has no row in buildings.json either
+import { OLD_BLOCKHOUSE } from './oldblockhouse.js'; // w232670316, the same
 import { DAYMARK } from './daymark.js'; // w391275278, the same
 import { PAR_BEACH } from './parbeach.js';
 import { GRENOFEN } from './grenofen.js';
@@ -313,6 +315,7 @@ export const MADE = {
   ...DOLPHIN_TOWN,
   ...MARYS_HALL,
   ...HARBOUR_LIGHTS,
+  ...SMUGGLERS,
   ...SMUGGLERS_RIDE,
   ...WEST_FRONT,
   ...MUMFORDS,
@@ -440,6 +443,7 @@ export const MADE = {
   ...AGNES_LIGHT,
   ...KEEPERS_HOUSE,
   ...LIGHT_GATE,
+  ...OLD_BLOCKHOUSE,
   ...DAYMARK,
   ...LIFEBOAT_STATION,
   ...AGNES_HIGHER_TOWN,
