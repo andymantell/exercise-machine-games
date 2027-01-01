@@ -2,5 +2,6 @@
 "from": "The cream house with two dormers behind Telegraph Tower, St Mary's: P409. Its shrubs and palm are made with the house (made/twodormers.js)",
 "frames": { "T": [1225.3, -2139.55, 0.9346, -0.3558] },
 "treesGone": [{ "at": [1237.5, -2139.5], "within": 0.6 }, { "at": [1242.5, -2111.5], "within": 0.6 }],
+"hedgesGone": [{ "line": [[1248.5, -2113], [1249.5, -2111.5]], "within": 0.6 }],
 "ground": [ { "kind": "garden", "colour": [0.075, 0.11, 0.036], "ring": [["T", -0.6, 0.2], ["T", 17.5, -0.3], ["T", 18, 9], ["T", 1.5, 9], ["T", -0.6, 4]], "for": "the garden before the house" } ]
 }
