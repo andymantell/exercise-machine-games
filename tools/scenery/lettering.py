@@ -1,6 +1,6 @@
 """The words on signs, as flat shapes for the game: each in the open typeface nearest to what its photograph shows, stretched and spaced to match.
 
-usage: lettering.py FONTS   writes src/scenery/made/letters.gen.js: { name: [width, [x, y, x, y, x, y, ...]] }
+usage: lettering.py FONTS [name ...]   (with names: only these are made and the rest kept, so only their fonts are wanted) writes src/scenery/made/letters.gen.js: { name: [width, [x, y, x, y, x, y, ...]] }
 FONTS holds the packages named below, unpacked from npm: npm pack @fontsource/NAME, tar x into FONTS/NAME. All are under the SIL Open Font License,
 which lets outlines of words be used freely; no font is shipped. Units are thousandths of a capital's height, three points a triangle, the foot of
 the letters at 0.
@@ -44,7 +44,15 @@ SIGNS = {
     "bell rock 6": ("ESTABLISHED FOR OVER 100 YEARS", "bebas-neue", 400, 1.0, 0.16, 0.2, 0),
     "indoor": ("INDOOR", "rokkitt", 700, 0.92, 0.1, 0, 0),  # black on white, a slab serif (P1398)
     "pool": ("POOL", "rokkitt", 700, 0.92, 0.1, 0, 0),
+    "methodist 1": ("St. Mary's", "tinos", 700, 1.0, 0.02, 0.03, 0.006),  # white on the chapel's blue board (P1569, P304), as are the next two
+    "methodist 2": ("Methodist", "tinos", 700, 1.0, 0.02, 0, 0.006),
+    "methodist 3": ("Church", "tinos", 700, 1.0, 0.02, 0, 0.006),
+    "methodist stone": ("METHODIST", "tinos", 700, 0.95, 0.12, 0, 0.01),  # cut in the slab under the gable's vent (P1569); the line above it is worn away
+    "18": ("18", "tinos", 700, 1.0, 0.08, 0, 0.02),  # the date stones either side of its door (P1569), as is the next
+    "99": ("99", "tinos", 700, 1.0, 0.08, 0, 0.02),
+    "house 1": ("1", "tinos", 700, 1.0, 0, 0, 0.02),  # black on the white door of the first house beside the chapel (P1373)
     "claremont": ("CLAREMONT", "cabin", 400, 1.1, 0.42, 0, 0),  # thin, widely spaced capitals on a steel plate by the door (P1496)
+    "samphire house": ("Samphire", "tinos", 700, 1.05, 0.05, 0, 0),  # white on a small black plate (P1404)
     "harbour lights": ("Harbour Lights", "tinos", 400, 0.98, 0.03, 0.03, 0.006),  # white on slate over the door (P1378)
     "belmont": ("BELMONT", "tinos", 700, 0.92, 0.05, 0, 0.012),  # gold leaf on the board over the door (P1478)
     "2024": ("2024", "libre-baskerville", 400, 0.95, 0.03, 0, 0.012),  # cut in the date stone on Dolphin House's new end (P1202)
@@ -78,6 +86,10 @@ SIGNS = {
     "minalto": ("MINALTO", "tinos", 400, 1.0, 0.06, 0, 0),
     "grenofen": ("GRENOFEN", "tinos", 400, 1.0, 0.04, 0, 0),  # white, cut in a slate in the garden wall (P1517)
     "aldersyde": ("Aldersyde", "tinos", 400, 1.0, 0.03, 0, 0.006),  # pale on a small slate by the door; too small to be sure of its typeface (P1383)
+    "rose cottage": ("ROSE COTTAGE", "tinos", 400, 1.0, 0.04, 0.05, 0.004),  # white on slate, a Times-like roman, as are the next three (P1254, P1287)
+    "ivy": ("IVY", "tinos", 400, 1.0, 0.05, 0, 0.004),
+    "dolphin": ("DOLPHIN", "tinos", 400, 1.0, 0.05, 0, 0.004),  # (P1234)
+    "cottage": ("COTTAGE", "tinos", 400, 1.0, 0.05, 0, 0.004),
     "seapink": ("SEAPINK", "tinos", 400, 1.0, 0.05, 0, 0.004),  # white, cut in a slate on the wall by the gate (P1303)
     "samphire": ("SAMPHIRE", "tinos", 400, 1.0, 0.05, 0, 0.004),  # its neighbours' (P1309)
     "starfish": ("STARFISH", "tinos", 400, 1.0, 0.05, 0, 0.004),  # its neighbours' (P1309)
@@ -90,7 +102,25 @@ SIGNS = {
     "sunfish": ("SUNFISH", "tinos", 400, 1.0, 0.05, 0, 0.004),  # its neighbours' (P1352)
     "sandpiper": ("SANDPIPER", "cinzel", 700, 0.86, 0.0, 0, 0),  # in the shop window, a flared roman (P1123)
     "sandpiper wall": ("sandpiper", "uncial-antiqua", 400, 1.0, 0.06, 0, 0),  # pale blue round letters painted under it (P1123)
+    "crows": ("CROWS", "tinos", 700, 1.0, 0.08, 0, 0),  # white, on an oval slate by the door (P1130), as is the next
+    "nest": ("NEST", "tinos", 700, 1.0, 0.08, 0, 0),
     "daymark": ("TE 1637", "cabin", 700, 0.98, 0.06, 0.12, 0),  # cut in the Daymark's stone and standing out of it under the paint (P1057); plain strokes, their typeface judged
+    "old town": ("OLD TOWN", "tinos", 400, 1.0, 0.1, 0.15, 0.01),  # white on a small slate by the door (P1365)
+    "cottage": ("COTTAGE", "tinos", 400, 1.0, 0.1, 0, 0.01),
+    "calypso": ("CALYPSO", "open-sans-condensed", 700, 1.15, 0.03, 0, 0.02),  # blue, over the list of trips (P1683)
+    "v r": ("V R", "tinos", 700, 1.0, 0.0, 2.2, 0),  # either side of the crown on the post box (P1651)
+    "old town barn": ("OLD TOWN BARN", "tinos", 700, 1.0, 0.08, 0.1, 0),  # too far off in P1651 to be sure of its typeface
+    "bakery back": ("BAKERY", "felipa", 400, 1.22, 0.1, 0, 0.03),  # dark chancery capitals with swashes, on the white board between the Island Bakery's back windows (P1709)
+    "bakery the": ("THE", "salsa", 400, 1.0, 0.1, 0, 0),  # cut in the board on the grass and gilded, by a brush (P1049), as are the next two; plainer than the real strokes, whose ends are split
+    "bakery island": ("ISLAND", "salsa", 400, 1.12, 0.07, 0, 0.015),
+    "bakery bakery": ("BAKERY", "salsa", 400, 1.12, 0.07, 0, 0.015),
+    "bakery open": ("Open Monday ~ Saturday / 9am ~ 5pm", "montserrat", 400, 1.0, 0.03, 0.02, 0),  # cut in the same board and left plain, a geometric sans, as are the next two
+    "bakery freshly": ("FRESHLY", "montserrat", 300, 1.0, 0.3, 0, 0),
+    "bakery breads": ("BAKED ARTISAN BREADS", "montserrat", 300, 1.0, 0.24, 0.1, 0),
+    "evergreen": ("EVERGREEN COTTAGE", "bangers", 400, 1.0, 0.06, 0.1, 0),  # leaning comic capitals, white on grey (P1406), as is the next
+    "guest house": ("GUEST HOUSE", "bangers", 400, 1.0, 0.06, 0.1, 0),
+    "pelistry": ("Pelistry", "im-fell-english-sc", 400, 0.82, 0.02, 0, 0),  # small capitals of an old roman on a glazed tile (P1374), as is the next
+    "pelistry cottage": ("Cottage", "im-fell-english-sc", 400, 0.82, 0.02, 0, 0),
 }
 FINE = 0.012  # how far a curve may stray from its chords, in capitals
 
@@ -121,8 +151,14 @@ def outline(font, glyph):
     return solid
 
 
-out = {}
+here = os.path.dirname(os.path.abspath(__file__))
+MADE = f"{here}/../../src/scenery/made/letters.gen.js"
+only, out = sys.argv[2:], {}
+if only:
+    out = json.loads("{" + "".join(line for line in open(MADE) if line.startswith('  "')).rstrip().rstrip(",") + "}")
 for name, (text, package, weight, stretch, track, gap, bold) in SIGNS.items():
+    if only and name not in only:
+        continue
     font = TTFont(sorted(glob.glob(f"{sys.argv[1]}/{package}/package/files/{package}-latin-{weight}-normal.woff2"))[0])
     glyphs, names = font.getGlyphSet(), font.getBestCmap()
     pen = BoundsPen(glyphs)
@@ -139,8 +175,7 @@ for name, (text, package, weight, stretch, track, gap, bold) in SIGNS.items():
     out[name] = [round((right - left) * 1000), tris]
     print(name, "wide", round(right - left, 2), "triangles", len(tris) // 6)
 
-here = os.path.dirname(os.path.abspath(__file__))
-with open(f"{here}/../../src/scenery/made/letters.gen.js", "w") as f:
+with open(MADE, "w") as f:
     f.write("// Made by tools/scenery/lettering.py from open typefaces: { name: [width, triangles' x, y] } in thousandths of a capital's height. Do not edit.\nexport default {\n")
     f.writelines(f"  {json.dumps(k)}: {json.dumps(v, separators=(',', ':'))},\n" for k, v in out.items())
     f.write("};\n")
