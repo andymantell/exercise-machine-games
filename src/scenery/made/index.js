@@ -121,6 +121,9 @@ import { STRAND_SHELTER } from './strandshelter.js';
 import { STRAND_TWELVE } from './strand12.js';
 import { BALCONY_HOUSE } from './balconyhouse.js';
 import { TRINITY_COTTAGES } from './trinitycottages.js';
+import { AGNES_BARN } from './agnesbarn.js';
+import { TROYTOWN_CAMPSITE } from './troytowncampsite.js';
+import { TURKS_STORE } from './turksstore.js';
 import { MARY_LIFEBOAT } from './marylifeboat.js';
 import { STRAND_FLAT } from './strandflat.js';
 import { karma } from './karma.js';
@@ -491,6 +494,9 @@ export const MADE = {
   ...STRAND_TWELVE,
   ...BALCONY_HOUSE,
   ...TRINITY_COTTAGES,
+  ...AGNES_BARN,
+  ...TROYTOWN_CAMPSITE,
+  ...TURKS_STORE,
   ...MARY_LIFEBOAT,
   ...STRAND_FLAT,
   ...ALDERSYDE,
