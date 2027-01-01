@@ -474,3 +474,11 @@ export function hipTiles(m, f, a, b, { look = of('concrete', 0xc4714c), r = 0.12
   if (m.level < 2) { crest(m, f, a, b, look, r); return; } const L = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]), n = Math.max(1, Math.round(L / long)), at = (t) => f.at(...a.map((v, i) => v + (b[i] - v) * t)), near = m.level > 2, gap = 0.014 / L;
   for (let i = 0; i < n; i++) { m.mesh.bar(at(i / n + (near ? gap / 2 : 0)), at((i + 1) / n - (near ? gap / 2 : 0)), r, tint(look, seed + i * 3.3, 0.16), near ? 12 : 5); } if (near) m.mesh.bar(at(0), at(1), r - 0.007, joint, 10);
 }
+
+const PALE_FELT = of('concrete', 0xb9bbb8), METAL_EDGE = gloss(0x70767b, 'grey');
+// A flat roof of pale felt from (u0, o0) to (u1, o1), its top at y, with a thin metal edge standing a little proud of the walls (Godolphin House, P43). sides: [front, back, left, right], those that have the edge; high: of the edge.
+export function edgedFelt(m, f, { u0, u1, o0, o1, y, look = PALE_FELT, edge = METAL_EDGE, high = 0.11, over = 0.04, sides = [true, true, true, true] }) {
+  m.flat(f, [[u0, o0, y - 0.03], [u1, o0, y - 0.03], [u1, o1, y - 0.03], [u0, o1, y - 0.03]], [0, 0, 1], look);
+  const strip = [[u0 - over, u1 + over, o1 - 0.08, o1 + over], [u0 - over, u1 + over, o0 - over, o0 + 0.08], [u0 - over, u0 + 0.08, o0 + 0.08, o1 - 0.08], [u1 - 0.08, u1 + over, o0 + 0.08, o1 - 0.08]];
+  if (m.level > 0.5) strip.forEach((s, i) => sides[i] && m.box(f, ...s, y - high, y, edge, { back: true, under: true }));
+}
