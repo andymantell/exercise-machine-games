@@ -22,7 +22,7 @@ function potted(m, u, o) {
   for (let i = 0; i < 9; i++) for (const s of [1, -1]) { const a0 = i * 0.698, at = (t) => { const a = a0 + s * 0.24 * Math.sin(t * 3.6) * (1 - 0.4 * t), h = 0.13 + 0.36 * t, q = 0.292 + 0.06 * t; return [x + q * Math.cos(a), y + h, z + q * Math.sin(a)]; }; for (let k = 0; k < 6; k++) m.mesh.bar(at(k / 6), at((k + 1) / 6), 0.014, POT, 4); }
 }
 // A cabbage palm (from afar with thicker stems, or they would not be drawn) as its photograph has it: trunks from the fork to each head, [u, o, height over the sea, how wide across].
-function cabbage(m, f, u, o, y, fork, heads) {
+export function cabbage(m, f, u, o, y, fork, heads) {
   if (m.level < 1) { m.mesh.bar(f.at(u, o, y), f.at(u, o, fork), 0.17, GREY, 3); for (const h of heads.slice(0, 3)) m.mesh.bar(f.at(u, o, fork), f.at(h[0], h[1], h[2]), 0.16, GREY, 3); return; } const B = of('rubble', 0x8d7f6d), far = m.level < 2, q = f.at(u, o, fork); m.mesh.bar(f.at(u, o, y - 0.3), q, 0.16, B, far ? 4 : 9);
   (far ? heads.slice(0, 3) : heads).forEach(([a, b, h, s], i) => { const t = f.at(a, b, h), k = [0, 1, 2].map((j) => q[j] * 0.45 + t[j] * 0.55 + (j === 1 ? -0.15 : 0)); m.mesh.bar(q, k, 0.095, B, far ? 3 : 7); m.mesh.bar(k, t, 0.075, B, far ? 3 : 7); plant(m.mesh, [['crown', t[0], t[2], t[1], s, i * 1.7]], m.level, true); });
 }

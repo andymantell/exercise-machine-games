@@ -85,6 +85,17 @@ Made by `node tools/kit/index.mjs` from the source. Do not edit. What each part 
 - `roundHoles(c, y, r)`
 - `roundVent(f, { c, y, r, wide = 0.3, stones = 20, boards = 8, paint, tones, mortar, seed = 1, slats = paint })`
 
+## kit-inn.js
+- `bulbs(f, points, { every = 0.32, sag = 0.05, r = 0.024 } = {})`
+- `canopy(f, { u, o, half = 1.8, y, edge, peak, turn = 0, look = CANVAS, wood = OAK, lit = true })`
+- `basket(f, u, o, y, { r = 0.27, out = 0.34, leaf = [0x59693f, 0x46552f, 0x6c7a4c, 0x8b9168], bloom = [0xe6dfd8, 0xc9a5b4], seed = u * 7 } = {})`
+- `easel(f, u, o, y, { turn = 0, wide = 0.62, high = 1.05 } = {})`
+- `seat(f, u, o, y, { turn = 0, wide = 0.58, wood = TEAK, back = 0.92 } = {})`
+- `slatTable(f, u, o, y, { turn = 0, long = 1.4, wide = 0.85, round = false, wood = TEAK } = {})`
+- `furled(f, u, o, y, { top = 2.6, look = of('render', 0xd6cdb6), wood = OAK } = {})`
+- `dome(f, u0, u1, o0, o1, y, { up = 0.16, rise = 0.16, kerb = of('render', 0xd9dad8), look = { ...white, color: lin(0xdfe6ea) } } = {})`
+- `louvredPot(f, u, o, y, { high = 1.0, look = of('render', 0xcdbd9a), cap = of('render', 0x6e2b28) } = {})`
+
 ## drywall.js and garden.js
 - `boulderWall(f, line, { looks, side = 1, wide = 0.6, size = 0.42, seed = 1, round = false })`
 - `clippedHedge(points, { high = 1.8, wide = 1.1, tint = [0x46602c, 0x3a5226, 0x56703a, 0x2f4520], under = 0x263518, leaf = 1, back = 1, coat = 1 }, level)`
