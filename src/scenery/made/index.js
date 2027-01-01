@@ -74,6 +74,7 @@ import { BEHIND_STRAND_PAIRS } from './behindstrandpairs.js';
 import { PORTHMELLON_HILL } from './porthmellonhill.js';
 import { PORTHMELLON_ESTATE } from './porthmellonestate.js';
 import { PORTHMELLON_ESTATE_NORTH } from './porthmellonestatenorth.js';
+import { PORTHMELLON_ESTATE_MIDDLE } from './porthmellonestatemiddle.js';
 import { BY_HOSPITAL } from './byhospital.js';
 import { MARYS_HOSPITAL } from './maryshospital.js';
 import { ABBEY_FARM } from './abbeyfarm.js';
@@ -767,6 +768,7 @@ export const MADE = {
   ...PORTHMELLON_HILL,
   ...PORTHMELLON_ESTATE,
   ...PORTHMELLON_ESTATE_NORTH,
+  ...PORTHMELLON_ESTATE_MIDDLE,
   ...BY_HOSPITAL,
   ...MARYS_HOSPITAL,
   ...AIRPORT,
