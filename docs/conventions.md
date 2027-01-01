@@ -155,3 +155,7 @@ side from the sign of the oar's x, and each rower sits on the side away from the
 - There are no checks on GitHub: run `npm test` and `npx vite build --config vite.pages.config.js` before merging.
 - Every push to main publishes <https://andymantell.github.io/exercise-machine-games/>.
 - `node tools/shot.cjs OUT.png "sea=fresh&auto&cam=1" 20` takes a still, with `npm run dev` running.
+
+## The date
+
+Plants, tents and anything else that follows the year go by `dateFor(ctx, sea)` (`src/scenery/season.js`): null means the islands as modelled, in June and July. [seasons.md](seasons.md).

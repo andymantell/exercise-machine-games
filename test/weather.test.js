@@ -36,3 +36,9 @@ test('an hour of the night stays through a change of weather, and leaving puts t
   assert.equal(sea.conditions.time, '21:30'); assert.ok(LOW < HIGH);
   air.end(); await tick(); await tick(); assert.equal(sea.conditions, was); assert.equal(sea.berthed, true);
 });
+
+test('a day of the year stays through a change of weather, with its own hour by that day\'s light', async () => {
+  const { sea, air } = rig(); air.setDay(15); air.update(false); assert.equal(sea.conditions.date, '2026-01-15'); assert.equal(air.yearDay, 15);
+  await air.setWeather('evening'); assert.equal(sea.conditions.date, '2026-01-15'); const m = minutes(sea.conditions.time); assert.ok(m > air.light.rise && m <= air.light.set, sea.conditions.time);
+  air.setTime(minutes('12:00')); await air.setWeather('gale'); assert.equal(sea.conditions.date, '2026-01-15'); assert.equal(sea.conditions.time, '12:00');
+});
