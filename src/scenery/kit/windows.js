@@ -849,3 +849,17 @@ export function plateHinge(m, f, u, o, y, { strap = 0, long = 0.56, look = gloss
   const s = strap, line = [[0.04 * s, -0.03], [long * s, -0.021], [long * s, 0.021], [0.04 * s, 0.03]]; flat(s > 0 ? line : [line[1], line[0], line[3], line[2]]); flat([[-0.035, -0.085], [0.035, -0.085], [0.035, 0.085], [-0.035, 0.085]]); K(0.02 * s, 0.085, 0.014);
   if (m.level > 2) for (const x of [0.16, 0.5, 0.85]) { const c = f.at(u + x * long * s, p, y), d = f.at(u + x * long * s, p + 0.007, y); m.mesh.bar(c, d, 0.011, look, 6); }
 }
+
+// A square bay running up through the storeys of a house, glass on three sides in each: a band of white-framed lights between white corner posts over a stout white sill, and plain wall between one storey and the next (the house with two bays above Old Town, P1178). Its roof is another part's (`hippedRoof`, with `sides`).
+// u0, u1, out: its plan; foot, head: of its walls; storeys: [[sill, top of the glass], ...] from the ground up; lights: how wide the lights of its front are, as shares; side: how many lights in each return; wall: the look of its walls; lay(frame, wall, face, storey): or what lays something else there, `storey` counted from 0, 'head' for the strip under the eaves; post: the breadth of its corner posts; ledge: [how high, how far out] its sills are.
+export function storeyedBay(m, f, { u0, u1, out, foot, head, storeys, lights = [1, 1.4, 1], side = 1, wall, paint = UPVC_WHITE, post = 0.16, mullion = 0.11, ledge = [0.13, 0.09], lay = (g, w, k) => m.wall(g, { ...w, look: wall }), seed = 1 }) {
+  const faces = [[f, u0, u1, out, lights], [f.across(u0, 0, -1), 0, out, 0, Array(side).fill(1)], [f.across(u1, 0, 1), -out, 0, 0, Array(side).fill(1)]];
+  faces.forEach(([g, a, b, o, L], k) => {
+    let y = foot; const all = L.reduce((p, q) => p + q, 0), room = b - a - post * 2 - mullion * (L.length - 1), plain = (p, q, n) => q > p + 0.01 && lay(g, { u0: a, u1: b, o, y0: p, top: [[a, q], [b, q]] }, k, n);
+    storeys.forEach(([p, q], n) => {
+      plain(y, p, n); let x = a + post; const holes = L.map((s, i) => { const w = (room * s) / all, h = { u0: x, u1: x + w, y0: p + 0.02, y1: q, style: 'one', make: 'casement', paint, look: paint, frame: 0.055, deep: 0.06, sill: false, ajar: false, seed: seed + n * 11 + k * 3 + i }; x += w + mullion; return h; });
+      m.wall(g, { u0: a, u1: b, o, y0: p, top: [[a, q + 0.1], [b, q + 0.1]], look: paint, holes }); y = q + 0.1;
+      if (m.level > 0.5) { const [h, d] = ledge; m.box(g, a - (k === 1 ? 0 : d), b + (k === 2 ? 0 : d), o - 0.02, o + d, p - h, p, { ...paint, whole: true }, { under: true }); }
+    }); plain(y, head, 'head');
+  });
+}
