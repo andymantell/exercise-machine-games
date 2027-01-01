@@ -3,6 +3,7 @@
 // of the land as it is drawn at that moment, seen from above. Blades, heights and thickness are judged by eye; where they grow is the cover map.
 import * as THREE from 'three';
 import { GREENED, LAWN } from '../app/air.js';
+import { WIND, windUniforms } from '../app/wind.js';
 import { COVER, groundTextures } from './ground.js';
 import { FINE } from './bracken.js';
 import { pathShader } from './paths.js';
@@ -66,12 +67,12 @@ function layer(ctx, { colour, kinds, noise, paths }, heights, { cell, out }) {
   const cells = [], n = Math.ceil(out / cell); // nearest first, so that a slower machine draws fewer of them
   for (let j = -n; j <= n; j++) for (let i = -n; i <= n; i++) if (i * i + j * j <= n * n) cells.push([i, j]);
   cells.sort((a, b) => a[0] ** 2 + a[1] ** 2 - b[0] ** 2 - b[1] ** 2);
-  const reach = { value: out }, fern = { value: 0 }, uniforms = { uGround: { value: colour }, uKinds: { value: kinds }, uNoise: { value: noise }, uTop: { value: heights.target.texture }, uPlace: heights.place, uReach: reach, uFern: fern, uTime: ctx.env.uniforms.uTime, uSkyHorizon: ctx.env.uniforms.uSkyHorizon, uPathCells: { value: paths.cells }, uPaths: { value: paths.pieces } };
+  const reach = { value: out }, fern = { value: 0 }, uniforms = { uGround: { value: colour }, uKinds: { value: kinds }, uNoise: { value: noise }, uTop: { value: heights.target.texture }, uPlace: heights.place, uReach: reach, uFern: fern, ...windUniforms(ctx.env), uSkyHorizon: ctx.env.uniforms.uSkyHorizon, uPathCells: { value: paths.cells }, uPaths: { value: paths.pieces } };
   const m = new THREE.MeshLambertMaterial({ side: THREE.DoubleSide });
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, uniforms);
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>
-      attribute vec4 how; attribute vec2 cell; uniform sampler2D uGround, uKinds, uNoise, uTop; uniform vec3 uPlace; uniform float uReach, uTime, uFern; varying vec3 vBlade;
+      attribute vec4 how; attribute vec2 cell; uniform sampler2D uGround, uKinds, uNoise, uTop; uniform vec3 uPlace; uniform float uReach, uFern; varying vec3 vBlade; ${WIND}
       const vec4 GRID = vec4(${COVER.X0}.0, ${COVER.Z0}.0, ${COVER.SIZE}.0, ${COVER.CELL}.0);
       float chance(vec2 p) { p = fract(p * vec2(0.1031, 0.1030)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x); }
       float top(vec2 p) { return textureLod(uTop, (p - uPlace.xz) / ${ACROSS}.0 + 0.5, 0.0).r; }${pathShader(paths.most)}${GREENED}${LAWN}`)
@@ -101,12 +102,15 @@ function layer(ctx, { colour, kinds, noise, paths }, heights, { cell, out }) {
         vec3 objectNormal = normalize(lie + vec3(cos(how.y), 0.0, sin(how.y)) * 0.25);`)
       .replace('#include <begin_vertex>', `
         float up = position.y, spin = luck.x * 6.2832, cs = cos(spin), sn = sin(spin); vec2 foot = mat2(cs, -sn, sn, cs) * position.xz, along = vec2(cos(how.y + spin), sin(how.y + spin));
-        float blow = 0.5 + 0.5 * sin(uTime * 1.9 + dot(xz, vec2(0.32, 0.21)) + 1.7 * sin(uTime * 0.7 + xz.y * 0.13)) + 0.3 * sin(uTime * 5.0 + luck.x * 30.0);
-        vec2 bend = along * tall * (0.15 + 0.5 * how.w) + vec2(0.8, 0.45) * tall * 0.22 * blow;
-        vec3 transformed = vec3(xz.x + foot.x, y + uPlace.y - 0.02 + tall * up * (1.0 - 0.18 * up), xz.y + foot.y); transformed.xz += bend * up * up; transformed.y -= dot(lie.xz, foot) / lie.y;
+        // Blown over: hardly in a breeze, most of the way down in a gale, and further in each gust, which runs through it as a wave. Short turf stands stiffer. Each blade trembles on its own as well.
+        float push = gust(xz) * uWind.z, blow = 1.0 - exp(-pow(push / 15.0, 1.5)), give = mix(0.35, 1.0, smoothstep(0.04, 0.22, tall)), over = give * (1.25 * blow + (0.04 + 0.16 * blow) * sin(uWind.w * 0.8 + luck.x * 40.0 + how.w * 9.0) * min(1.0, push * 0.25));
+        vec2 bend = along * tall * (0.15 + 0.5 * how.w) * (1.0 - 0.6 * blow * give) + uWind.xy * tall * sin(over) * 0.95;
+        vec3 transformed = vec3(xz.x + foot.x, y + uPlace.y - 0.02 + tall * up * (1.0 - 0.18 * up) * mix(1.0, cos(over), up), xz.y + foot.y); transformed.xz += bend * up * up; transformed.y -= dot(lie.xz, foot) / lie.y;
         transformed.xz += vec2(-along.y, along.x) * how.x * wide * (tall > 0.0 ? 1.0 : 0.0);
         if (tall <= 0.0) transformed = vec3(0.0, -1e4, 0.0);
-        vBlade = c * mix(0.45 + 0.9 * up, 1.04, smoothstep(6.0, 28.0, far)) * (0.82 + 0.36 * how.w) * mix(vec3(1.0), vec3(1.25, 1.12, 0.75), step(0.8, how.w) * up);`);
+        vBlade = c * mix(0.45 + 0.9 * up, 1.04, smoothstep(6.0, 28.0, far)) * (0.82 + 0.36 * how.w) * mix(vec3(1.0), vec3(1.25, 1.12, 0.75), step(0.8, how.w) * up);
+        vBlade *= 1.0 + give * smoothstep(0.03, 0.15, tall) * 0.9 * (blow - (1.0 - exp(-pow(uWind.z / 15.0, 1.5)))); // laid over, it shows its paler side: what makes the waves seen
+`);
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vBlade; uniform vec3 uSkyHorizon;')
       .replace('#include <color_fragment>', 'diffuseColor.rgb = vBlade;')
       .replace('#include <normal_fragment_begin>', 'vec3 normal = normalize(vNormal), nonPerturbedNormal = normal; float faceDirection = 1.0;')

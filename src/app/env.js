@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import './air.js';
 import './lamps.js';
 import { makeShade } from './shade.js';
+import { Wind } from './wind.js';
 
 export function makeEnv(scene) {
   const uniforms = {
@@ -44,6 +45,7 @@ export function makeEnv(scene) {
       sun.target.position.copy(t);
     },
   };
+  env.wind = new Wind(uniforms); // uWind, uBlown and uGusts, and the same for code (wind.js)
   env.shade = makeShade(scene, env);
   return env;
 }
