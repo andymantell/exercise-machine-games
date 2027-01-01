@@ -43,7 +43,12 @@ import { SANDY_LANE } from './sandylane.js';
 import { GREENSIDE_HOUSE } from './greenside.js';
 import { BEACH_COTTAGE } from './beachcottage.js';
 import { BAY_VIEW } from './bayview.js';
+import { VALHALLA } from './valhalla.js';
+import { ABBEY_COURT } from './abbeygardencourt.js';
+import { ABBEY_GLASSHOUSES } from './abbeyglasshouses.js';
 import { ISLAND_OFFICE } from './islandoffice.js';
+import { PENTLE_HOUSE } from './pentlehouse.js';
+import { BLOCKHOUSE_COTTAGES } from './blockhousecottages.js';
 import { BEHIND_CHURCH } from './behindchurch.js';
 import { PORTHMELLON_SLOPE } from './porthmellonslope.js';
 import { BY_HOSPITAL } from './byhospital.js';
@@ -73,6 +78,7 @@ import { ALDERSYDE } from './aldersyde.js';
 import { STRAND_ROW } from './strandrow.js';
 import { RIVIERA_HOUSE } from './riviera.js';
 import { SHEARWATER } from './shearwater.js';
+import { CHURCH_TERRACE } from './churchterrace.js';
 import { MINCARLO } from './mincarlo.js';
 import { CARN_THOMAS } from './carnthomas.js';
 import { HELL_BAY } from './hellbay.js';
@@ -86,6 +92,7 @@ import { SOLEIL_DOR } from './soleildor.js';
 import { MOONROCK } from './moonrock.js';
 import { BRYHER_COMMUNITY } from './bryhercommunity.js';
 import { BRYHER_HILLSIDE } from './bryherhillside.js';
+import { BRYHER_LANE } from './bryherlane.js';
 import { BRYHER_VERONICA } from './bryherveronica.js';
 import { BRYHER_POST } from './bryherpost.js';
 import { VINE_CAFE } from './vinecafe.js';
@@ -155,6 +162,7 @@ import { CHY_CARN } from './chycarn.js';
 import { CHURCH_STREET } from './churchstreet.js';
 import { QUARTER_DECK } from './quarterdeck.js';
 import { HAYCOCKS } from './haycocks.js';
+import { MUSEUM } from './museum.js';
 import { BELOW_BUZZA_TOWER } from './belowbuzzatower.js';
 import { BUZZA_STREET } from './buzzastreet.js';
 import { BUZZA_TANK } from './buzzahill.js';
@@ -488,6 +496,7 @@ export const MADE = {
   ...PARADE,
   ...RIVIERA_HOUSE,
   ...SHEARWATER,
+  ...CHURCH_TERRACE,
   ...LAUNCESTON_CLOSE, ...LONG_SHED,
   ...OLD_TOWN_STREET, ...OLD_TOWN_TERRACE,
   ...SCHOOL_HOUSE,
@@ -531,6 +540,7 @@ export const MADE = {
   ...MOONROCK,
   ...BRYHER_COMMUNITY,
   ...BRYHER_HILLSIDE,
+  ...BRYHER_LANE,
   ...BRYHER_VERONICA,
   ...BRYHER_POST,
   ...VINE_CAFE,
@@ -621,6 +631,11 @@ export const MADE = {
   ...TREGARTHENS_COTTAGE,
   ...GREY_ABOVE,
   ...ISLAND_OFFICE,
+  ...VALHALLA,
+  ...ABBEY_COURT,
+  ...ABBEY_GLASSHOUSES,
+  ...PENTLE_HOUSE,
+  ...BLOCKHOUSE_COTTAGES,
   ...TRESCO_ABBEY,
   ...BEHIND_CHURCH,
   ...PORTHMELLON_SLOPE,
@@ -629,6 +644,7 @@ export const MADE = {
   ...AIRPORT,
   ...AIRPORTFIRE,
   ...HILLFOOT,
+  ...MUSEUM,
   ...SEASPRAY_TRESCO,
   ...WHITE_TERRACE_NEW_GRIMSBY, ...STONE_HOUSE_NEW_GRIMSBY, ...NEW_GRIMSBY_SHEDS,
   ...GLEN_HOUSE, ...COMMUNITY_CENTRE,
