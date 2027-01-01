@@ -210,7 +210,7 @@ const PLANTS = {
   // Rosemary and its like: a dark mound of thin upright shoots (P1412).
   rosemary(m, x, y, z, size, seed, fine) {
     PLANTS.bush(m, x, y, z, size, seed, fine, [0x3a4c26, 0x46592b, 0x31421f, 0x546a34].map(flat)); if (!fine) return;
-    const looks = [0x4c6430, 0x3c5028, 0x5d7838, 0x465a2c].map(flat); for (let i = 0, n = Math.round(420 * size * size); i < n; i++) { const u = (i + 0.5) / n, a = i * 2.39996 + seed, e = Math.sqrt(1 - u * u * 0.9), c = Math.cos(a), s = Math.sin(a), r = e * size * 0.6; strap(m, x + c * r, y - 0.05 + u * size * 0.7, z + s * r, a, { long: size * (0.1 + 0.1 * rand(seed + i)), wide: 0.024, lean: 0.1 + 0.8 * e * rand(seed + i * 3), droop: 0, look: looks[i % 4], bits: 1 }); }
+    const looks = [0x4c6430, 0x3c5028, 0x5d7838, 0x465a2c].map(flat); for (let i = 0, n = Math.round(420 * size * size); i < n; i++) { const u = (i + 0.5) / n, a = i * 2.39996 + seed, e = Math.sqrt(1 - u * u * 0.9), c = Math.cos(a), s = Math.sin(a), r = e * size * 0.6; strap(m, x + c * r, y - 0.05 + u * size * 0.7, z + s * r, a, { long: size * (0.1 + 0.1 * rand(seed + i)), wide: 0.024, lean: 0.1 + 0.8 * e * rand(seed + i * 3), droop: 0, look: looks[i % looks.length], bits: 1 }); }
   },
   // From the bank before the Coastguard Cottages, St Agnes (P47, P477): a silver-leaved shrub with a few yellow daisies and dead twigs in it; the upright fleshy fingers and magenta flowers of a sour fig;
   // a stonecrop gone olive and rust; a big evergreen with glossy yellow-green leaves.
@@ -256,9 +256,11 @@ const PLANTS = {
   // Hebe or its like: a close round shrub of small grey-green leaves (P1402).
   hebe(m, x, y, z, size, seed, fine) { PLANTS.bush(m, x, y, z, size, seed, fine, [0x5f7342, 0x50643a, 0x728552, 0x445632].map(flat)); if (fine) PLANTS.flecks(m, x, y, z, size * 0.84, seed, fine, [0x667a46, 0x55693c, 0x7a8d58, 0x475a34], 2300, 0.027); },
   // The flower heads of a cabbage palm gone over: a brown cloud of fine twigs (P1412).
-  plume(m, x, y, z, size, seed, fine) {
-    const S = fine ? 9 : 5, r = size * 0.27; m.lathe({ x, z, sides: S, rings: [[0.001, y - r], [r * 0.75, y - r * 0.65], [r, y], [r * 0.75, y + r * 0.65], [0.001, y + r]], layer: LAYER.render, color: lin(0x33251a) });
-    const looks = [0x6a4c30, 0x7c5b38, 0x573c26, 0x5f5a32].map(flat), n = Math.round((fine ? 2600 : 60) * size), w = fine ? 0.019 : 0.07; for (let i = 0; i < n; i++) { const u = 1 - (2 * (i + 0.5)) / n, a = i * 2.39996 + seed, e = Math.sqrt(1 - u * u), r = size * 0.62 * Math.sqrt(0.2 + 0.8 * rand(seed + i)), d = [Math.cos(a) * e, u, Math.sin(a) * e], p = d.map((v, k) => [x, y, z][k] + v * r), g = rand(seed + i * 5) * 6.28, q = p.map((v, k) => v + (d[k] * 0.6 + [Math.cos(g), 0.3, Math.sin(g)][k]) * w * 4.5), t = [-d[2] * w, w * 0.4, d[0] * w]; m.blade([p.map((v, k) => v - t[k]), p.map((v, k) => v + t[k]), q], d, looks[i % 4], [0.6, 0.6, 1]); }
+  creamplume(m, x, y, z, size, seed, fine) { PLANTS.plume(m, x, y, z, size, seed, fine, [0xd9cc9c, 0xc6b783, 0xe6dcb4, 0xb0a068, 0xcfc692], 0x8a7b4e); }, // a cabbage palm's flower head, full out (P1466)
+  tanplume(m, x, y, z, size, seed, fine) { PLANTS.plume(m, x, y, z, size, seed, fine, [0xa98f6a, 0x957a58, 0xb9a27c, 0x82704a, 0x9c8a5c], 0x5f4e36); }, // the same going over (P1466)
+  plume(m, x, y, z, size, seed, fine, tint = [0x6a4c30, 0x7c5b38, 0x573c26, 0x5f5a32], core = 0x33251a) {
+    const S = fine ? 9 : 5, r = size * 0.27; m.lathe({ x, z, sides: S, rings: [[0.001, y - r], [r * 0.75, y - r * 0.65], [r, y], [r * 0.75, y + r * 0.65], [0.001, y + r]], layer: LAYER.render, color: lin(core) });
+    const looks = tint.map(flat), n = Math.round((fine ? 2600 : 60) * size), w = fine ? 0.019 : 0.07; for (let i = 0; i < n; i++) { const u = 1 - (2 * (i + 0.5)) / n, a = i * 2.39996 + seed, e = Math.sqrt(1 - u * u), r = size * 0.62 * Math.sqrt(0.2 + 0.8 * rand(seed + i)), d = [Math.cos(a) * e, u, Math.sin(a) * e], p = d.map((v, k) => [x, y, z][k] + v * r), g = rand(seed + i * 5) * 6.28, q = p.map((v, k) => v + (d[k] * 0.6 + [Math.cos(g), 0.3, Math.sin(g)][k]) * w * 4.5), t = [-d[2] * w, w * 0.4, d[0] * w]; m.blade([p.map((v, k) => v - t[k]), p.map((v, k) => v + t[k]), q], d, looks[i % 4], [0.6, 0.6, 1]); }
   },
   // Sweet alyssum, which seeds along the foot of walls: a low mat all white with flower (P1369).
   alyssum(m, x, y, z, size, seed, fine) {

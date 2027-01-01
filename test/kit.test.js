@@ -6,6 +6,7 @@ import { text as settings } from '../tools/kit/index.mjs';
 import { SAMPLES } from '../tools/kit/samples.js';
 import { EXAMPLES } from '../tools/kit/examples.js';
 import { PAINTS, archDoor, archHoles, ashlar, block, brickStack, door, faced, hippedDormer, lightWall, sashBay, shiplap, streetDoor, tub, window } from '../src/scenery/kit.js';
+import { blunt, hewn } from '../src/scenery/hewn.js';
 import { TYPES, cottage, house } from '../src/scenery/kit-house.js';
 import { plant } from '../src/scenery/garden.js';
 import { Mesh } from '../src/scenery/mesh.js';
@@ -14,6 +15,13 @@ import { Frame, Maker } from '../src/scenery/parts.js';
 const f = new Frame(0, 0, 1, 0), made = (build, level = 3) => { const mesh = new Mesh(), m = new Maker(mesh, level); build(m); return mesh; };
 const span = (mesh, k) => { const v = mesh.position.filter((_, i) => i % 3 === k); return [v.reduce((a, b) => Math.min(a, b)), v.reduce((a, b) => Math.max(a, b))]; };
 const sound = (mesh, what) => { assert.ok(mesh.index.length, `${what}: something is drawn`); for (const k of ['position', 'normal', 'color', 'uv', 'face', 'kind']) assert.ok(mesh[k].every(Number.isFinite), `${what}: ${k} are numbers`); };
+
+test('from afar a window and a door keep their own paint', () => {
+  const at = { u0: 0, u1: 1, y0: 0, y1: 2 }, far = (more) => { const mesh = made((m) => m.window(f, 0, { ...at, ...more }), 1); return [mesh.color.slice(0, 3), mesh.kind[3]]; };
+  assert.deepEqual(far({ style: 'pair', look: PAINTS.brown }), [PAINTS.brown.color, 2]); assert.deepEqual(far({ style: 'cross', paint: PAINTS.navy }), [PAINTS.navy.color, 12]);
+  assert.deepEqual(far({ style: 'door', paint: PAINTS.red }), [PAINTS.red.color, 20]); assert.deepEqual(far({ style: 'door', paint: PAINTS.blue, leaf: 'half' }), [PAINTS.blue.color, 21]);
+  assert.deepEqual(far({ style: 'door', paint: PAINTS.navy, leaf: 'glazed', frame: PAINTS.black }), [PAINTS.navy.color, 26]);
+});
 
 test('a block is closed and its faces look out', () => {
   const mesh = made((m) => block(m, f, 0, 1, 0, 0.5, 0, 2, { layer: 3, color: [255, 255, 255] }, { c: 0.01, back: true })), p = (i) => mesh.position.slice(i * 3, i * 3 + 3); let volume = 0;
@@ -78,6 +86,13 @@ test('a block asked for a back has one at every level', () => { // the bell's ar
     const a = made((m) => block(m, f, 0, 1, 0, 0.5, 0, 1, PAINTS.white, { back }), level).arrays(); let behind = 0;
     for (let i = 0; i < a.index.length; i += 3) if ([0, 1, 2].every((k) => Math.abs(a.position[a.index[i + k] * 3 + 2] - f.at(0, 0, 0)[2]) < 1e-4)) behind++;
     assert.equal(behind > 0, back, `level ${level}, back ${back}`);
+  }
+});
+test('no part of a worn stone\'s face sinks into its pointing', () => { // the great lintel of The Forge had a bite of bare pointing at one end
+  for (let i = 0; i < 60; i++) {
+    const w = 0.1 + 0.035 * i, mesh = made((m) => hewn(m, f, blunt(0, w, 0, 0.12 + 0.005 * i, i), { color: [0.2, 0.2, 0.2] }, { seed: i * 7 + 1 })), foot = f.at(0, 0, 0)[2], out = []; let faced = 0;
+    for (let k = 2; k < mesh.position.length; k += 3) { const o = (mesh.position[k] - foot) * f.n[1]; if (o > -0.0015) { faced++; out.push(o); } }
+    assert.ok(faced > 12 && Math.min(...out) > 0.0025, `stone ${i}, ${w.toFixed(2)} m long: ${Math.min(...out).toFixed(4)}`);
   }
 });
 test('the page of the kit\'s settings says what the source does', () => {

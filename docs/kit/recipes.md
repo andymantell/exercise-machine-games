@@ -16,8 +16,25 @@ Each picture below is 2.4 m of wall or roof. The sheet's light is harsher than t
 
     granite(m, f, { u0: 0, u1: L, y0: FOOT, top: [[0, T], [L, T]], holes }, 'coursed', { tones: [...].map(lin), seed: 3 })
 
+### Old stones seen from a stride away: `src/scenery/hewn.js`
+
+| `worn` (`oldwall`) |
+|---|
+| ![](pictures/worn.jpg) |
+| Blunt blocks with flat faces, one fine grain at one scale on all of them, pale lichen in patches as big as a hand, slips packed between, pointing nearly flush: 18th century cottages, barns, chimneys. About 2,900 triangles a square metre close to; `cell: 0.1` a quarter of it, for walls no one stands before |
+
+    oldwall(m, f, { u0: 0, u1: L, y0: FOOT, top: [[0, T], [L, T]], holes }, { tones: [...].map(lin), mortar: { layer: LAYER.render, color: lin(0x726b5d) }, seed: 3 })
+
+**Use this when `coursed` or `packed` comes out too rounded, too clean or too even.** What made the difference on The Forge, whose first stones read as cobbles:
+- Flat faces. A stone built as a fan round its middle point catches the light like folded foil; `hewn` lays a small even net over the face and only its rim is bevelled, a centimetre.
+- One scale of grain. Stretching a scanned stone to fit each block magnifies the big ones; `hewn` keeps the scan's own scale, on a scanned block the stone fits on, and folds the grain to and fro only over a stone larger than all of them. Lichen, moss and dark pits are colour on top, by place on the wall, so they run on from stone to stone.
+- However long a stone, its face stays at least 5 mm off the pointing (`LEAST`), so its ends never sink into the wall.
+- Corners. An outline by eye has too few and cuts them off. Boxes with their corners knocked off (`blunt`) read better than ovals.
+- Slips. Fill the triangles where four stones meet, but only with slips at least twice as long as high, or they look like ladders.
+- One stone at a time: `hewn(m, f, outline, { color }, { seed, pale, orange, moss, grow, cell, tint })`; `tint: (u, y) => ({ moss, pale, orange })` puts more of them in one place. `stump` is a chimney of the same stone worn to one lump, `sheet` a smooth skin through a net of points (mortar over a gable, a ridge, a post, a tank).
+
 - Too much mortar showing? `rag` (how far corners stray) is nearly always why, more than `joint`. At 0.075 the first try of this recipe was half mortar; at 0.034 it is a wall.
-- More small stones between the big ones: `split` up. Rounder faces: `swell`. Stones like putty: give them a split face with `rough: 0.012` (Silver Street), or the face of one scanned stone each (`skin` in `made/theforge.js`).
+- More small stones between the big ones: `split` up. Rounder faces: `swell`. Stones like putty: give them a split face with `rough: 0.012` (Silver Street), or use `hewn.js` above.
 - A wall whose stones can be read one by one off the photograph: `faced` (Gilstone, Harbour Lights) or `theforge.js`.
 - Where a photograph has 150 pixels to a metre or more, trace the stones instead of boxing them: warm pointing stands out from grey stone in the blue-to-yellow channel of the wall laid flat, and a watershed there gives each stone's true outline (The Forge's south wall). At 60 pixels a metre it fails: read boxes by eye.
 - Pointing and stone are often equally light and differ only in warmth. Measure both on the flat picture before choosing: joints drawn too yellow or too dark are what makes a wall look like a toy.
@@ -52,6 +69,10 @@ Each picture below is 2.4 m of wall or roof. The sheet's light is harsher than t
     slated(m, f, { left: () => -0.1, right: () => L + 0.1, top: [MID, TOP], foot: [0.23, EAVE], grown: lichen({ ridge: 0.6, all: 0.05, left: 0.4, long: L }), wide: 0.29, gauge: 0.205 })
 
 `left` and `right` say where the slope's sides are so many metres down it, so a hip or a pyramid is the same call (the tower of St Agnes Church, `stagneschurch.js`). `slate` and `growth` are the colours. It draws the slope only: ridge, gutter and verges are yours. About 100 triangles a square metre close to.
+
+## Bracken, brambles, long grass, an open shrub
+
+`src/scenery/thicket.js`, for what grows against a house or along a lane (The Forge): `bank` from a line on the ground to a line on the wall, its fronds lapping over each other and arching down to the earth; `mound` of small oval leaves; `sward` of long grass where the ground's own grass is too short, or on a path, where none grows; `airy`, a shrub with the sky between its branches. Fronds are dear, about 110 triangles each: `fine: false` and fewer of them where nobody gets near. Give `floor` the survey's heights, not a guess, or stems hang in the air.
 
 ## Rock armour
 

@@ -82,6 +82,6 @@ export function pack(m) {
     radius = Math.max(radius, d);
     for (let k = 0; k < 2; k++) face[i * 2 + k] = DataUtils.toHalfFloat(m.face[i * 2 + k]);
   }
-  return { middle, scale, radius: Math.sqrt(radius), position, normal, color, face, uv: new Float32Array(m.uv), kind: new Uint8Array(m.kind), index: n > 65535 ? new Uint32Array(m.index) : new Uint16Array(m.index) };
+  return { middle, scale, tops: n ? [lo[1], hi[1]] : null, radius: Math.sqrt(radius), position, normal, color, face, uv: new Float32Array(m.uv), kind: new Uint8Array(m.kind), index: n > 65535 ? new Uint32Array(m.index) : new Uint16Array(m.index) };
 }
 export const buffers = (a) => ['position', 'normal', 'color', 'face', 'uv', 'kind', 'index'].map((k) => a[k].buffer);

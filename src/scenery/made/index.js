@@ -1,4 +1,6 @@
 // Buildings made by hand from photographs, by OpenStreetMap id: (mesh, level) => adds it. They stand in for what buildings.json gives by rule, except far off.
+import { ABBEY_FARM } from './abbeyfarm.js';
+import { ABBEY_ROW } from './abbeyrow.js';
 import { AGNES_HIGHER_TOWN } from './agneshighertown.js';
 import { GARRISON_GATE } from './garrisongate.js';
 import { GATEHOUSE_COTTAGE } from './gatehousecottage.js';
@@ -8,6 +10,9 @@ import { PARADE } from './parade.js';
 import { RIVIERA_HOUSE } from './riviera.js';
 import { SHEARWATER } from './shearwater.js';
 import { HELL_BAY } from './hellbay.js';
+import { FRAGGLE_ROCK } from './fragglerock.js';
+import { SOLEIL_DOR } from './soleildor.js';
+import { SOLEIL_BEACH } from './soleilbeach.js';
 import { ALTAMIRA } from './altamira.js';
 import { NEAP_TIDE } from './neaptide.js';
 import { PROSPECT } from './prospect.js';
@@ -44,6 +49,8 @@ import { AVOCA } from './avoca.js';
 import { BELMONT } from './belmont.js';
 import { HONEYSUCKLE } from './honeysuckle.js';
 import { SILVER_STREET } from './silverstreet.js';
+import { PORTHCRESSA_VIEW } from './porthcressaview.js';
+import { THE_WRASSE } from './thewrasse.js';
 import { SPANISH_LEDGE } from './spanishledge.js';
 import { COASTGUARDS } from './coastguards.js';
 import { LOWER_STRAND } from './lowerstrand.js';
@@ -61,6 +68,7 @@ import { AGNES_LIGHT } from './agneslight.js'; // w347556590 has no row either: 
 import { KEEPERS_HOUSE } from './keepershouse.js';
 import { LIGHT_GATE } from './lightgate.js';
 import { ST_AGNES_CHURCH } from './stagneschurch.js'; // w234155614 has no row in buildings.json: landmarks.js draws it
+import { DAYMARK } from './daymark.js'; // w391275278, the same
 import { PAR_BEACH } from './parbeach.js';
 import { GRENOFEN } from './grenofen.js';
 import { WEST_FRONT } from './westfront.js';
@@ -85,6 +93,9 @@ export const MADE = {
   ...BRYHER,
   ...THE_FORGE,
   ...HELL_BAY,
+  ...FRAGGLE_ROCK,
+  ...SOLEIL_DOR,
+  ...SOLEIL_BEACH,
   ...PAINTED_TERRACE,
   ...CHURCH_STREET,
   ...CLAREMONT,
@@ -114,6 +125,8 @@ export const MADE = {
   ...ASHVALE,
   ...SILVER_STREET,
   ...GRENOFEN,
+  ...PORTHCRESSA_VIEW,
+  ...THE_WRASSE,
   ...LOWER_STRAND,
   ...TURKS_HEAD,
   ...RED_ROOFS,
@@ -123,6 +136,7 @@ export const MADE = {
   ...AGNES_LIGHT,
   ...KEEPERS_HOUSE,
   ...LIGHT_GATE,
+  ...DAYMARK,
   ...LIFEBOAT_STATION,
   ...AGNES_HIGHER_TOWN,
   ...GARRISON_GATE,
@@ -132,4 +146,6 @@ export const MADE = {
   ...PARADE,
   ...RIVIERA_HOUSE,
   ...SHEARWATER,
+  ...ABBEY_FARM,
+  ...ABBEY_ROW,
 };
