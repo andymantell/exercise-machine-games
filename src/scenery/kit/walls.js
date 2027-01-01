@@ -761,3 +761,9 @@ export function leaningRing(corners, head, leans, closed = false) {
   const meet = (a, b) => (!a || !b ? 0 : (b.lean - a.lean * dot(a.g.n, b.g.n)) / dot(a.g.t, b.g.n)); // along a, for each metre down
   return F.map((w, i) => { const next = F[i + 1] ?? (closed ? F[0] : null), last = F[i - 1] ?? (closed ? F[n - 1] : null); return { f: leaningFrame(w.g, { long: w.long, head, lean: w.lean, ends: [-meet(w, last), meet(w, next)] }), long: w.long }; });
 }
+
+const PROUD = { tones: [0x8b8478, 0x978e80, 0x7d776c, 0x9c9180, 0x857d73].map(lin), lichen: { color: lin(0xaaa797), much: 0.3 } };
+// Boulders left standing out of a built wall, as the masons of Pentle House had them (P1276): each of list [u, y, long, high, how far it stands out], on a wall at o; half of each is in the wall. tones, lichen: as for `boulder`.
+export function proudBoulders(m, f, list, { o = 0, tones = PROUD.tones, lichen = PROUD.lichen, seed = 1 } = {}) {
+  if (m.level < 2) return; list.forEach(([u, y, l, h, out], i) => boulder(m, f, u, o, y, [l, out * 1.3, h], 0, seed + i * 3.7, { tones, lichen, rough: 0.11, square: 0.6, cut: 6, sides: [18, 10] }));
+}
