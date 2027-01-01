@@ -524,7 +524,7 @@ Walls, boulders and fences of gardens and yards, along a line of places.
 - `copedWall(f, line, y0, wide, look, cope = coping)`: A free wall along [u, o, top] points, `wide` thick, with a rough coping; cope: what that is made of.
 - `plankRail(f, line, y, { rows, high, look, posts, foot = null, gap = 1.25 })`: A rail of level boards along a line of places, between posts.
 - `paleFence(f, a, b, foot, high, n, seed)`: Upright silver boards from a to b ([u, o]) on two rails, n of them.
-- `closeFence(f, line, y0, y1, seed)`: A close fence of greyed upright boards along [u, o] places, from height y0 to y1.
+- `closeFence(f, line, y0, y1, seed, { look = FENCE, tones = GREYED } = {})`: A close fence of greyed upright boards along [u, o] places, from height y0 to y1.
 - `boardGate(f, a, b, o, y)`: A garden gate of upright boards from a to b, its top in a shallow curve.
 - `boardScreen(f, u, o0, o1, y0, y1)`: A tall grey screen of level boards between two gardens.
 - `lattice(f, u0, u1, y0, y1, o, step = 0.115)`: Painted lattice, bars laid cornerwise in a frame, over a place of a wall's frame. Further off a paler board.

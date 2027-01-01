@@ -44,7 +44,7 @@ function yard(m) {
   boardedBarn(m, Y, { u0: 10.6, u1: 28.05, ridge: [-4.03, 10.2], front: { o: -0.45, eave: [-0.15, 7.2] }, back: { o: -8, eave: [-8.27, 7.17] }, foot: 4, cover: { slates: SLATES }, look: DARK, tones: DARKS, verge: EDGE, cap: of('concrete', 0x6e6c6a), spout: EDGE, seed: 13, over: 0.06, walls: { left: { look: LIME }, right: { look: LIME }, back: { look: LIME }, front: { holes: [door(18.3, 19.6, 4.75, 6.95, NIGHT), door(20.55, 21.45, 4.75, 6.85, EDGE), light(23.25, 24.05, 5.7, 6.7, [0.5], EDGE), light(13.2, 14.4, 5.7, 6.7, [0.5], EDGE)] } } });
   boardedBarn(m, Z, { u0: -2, u1: 9.18, ridge: [-3.32, 9.53], front: { o: -0.16, eave: [0.14, 7.16] }, back: { o: -6.7, eave: [-7.02, 7.16] }, foot: 4, cover: { slates: SLATES }, look: of('boards', 0xa6c0cd), tones: BLUE, verge: of('boards', 0x8fabb9), cap: of('concrete', 0x7a7876), spout: EDGE, seed: 17, walls: { right: { holes: [light(-4.25, -3.8, 6.25, 6.7, [], WHITE), door(-6.5, -5.55, 4.85, 6.6, of('boards', 0x2c3f4c))] }, front: { holes: [light(2, 3.1, 5.7, 6.75, [0.5], WHITE), light(5.7, 6.8, 5.7, 6.75, [0.5], WHITE)] } } });
   // the fenced plot by the gate, with pallets and a heap of planks in it
-  closeFence(m, T, [[-2452.4, -4867.2], [-2445.2, -4874.8], [-2441.6, -4877.4], [-2437.4, -4876], [-2431.6, -4868.8]], 3.9, 6.1, 5); if (m.level > 1) { pallets(m, T, -2446.4, -4869.4, 4.35, { high: 7, seed: 2 }); pallets(m, T, -2447.6, -4867.6, 4.35, { high: 4, seed: 5, turn: 0.3 }); }
+  closeFence(m, T, [[-2452.4, -4867.2], [-2445.2, -4874.8], [-2441.6, -4877.4], [-2437.4, -4876], [-2431.6, -4868.8]], 3.9, 6.1, 5, { look: of('boards', 0x8b8780), tones: [0x8b8780, 0x7f7b74, 0x96928a, 0x85817a] }); if (m.level > 1) { pallets(m, T, -2446.4, -4869.4, 4.35, { high: 7, seed: 2 }); pallets(m, T, -2447.6, -4867.6, 4.35, { high: 4, seed: 5, turn: 0.3 }); }
 }
 
 function openShed(m) {
@@ -76,8 +76,8 @@ const LOW = 4.42, HIGH = 5.12, MID = [-2496.8, -4826], ROUND = Array.from({ leng
 const U = new Frame(-2505, -4826, 0.914, 0.407), BUFF = [0xb5a894, 0xaa9d8a, 0xbfb29e, 0xa49885].map((h) => of('concrete', h)); // along the terrace's west edge, as its slabs lie
 const STONE = { ...OLD_RUBBLE, tones: hexes([0xc4ab86, 0xb59c7a, 0xcdb793, 0xa98f70, 0xbfa98c, 0xd3c2a4]), look: of('coursed', 0xbfa786), mortar: of('concrete', 0xa18c6e), long: [0.18, 0.5], high: [0.09, 0.2] };
 export function terrace(m) {
-  const line = [[-2492.6, -4831.2], ...ROUND, [-2497.5, -4819.6]]; raisedRound(m, T, line, [-2495.4, -4824.6], LOW, HIGH, { stone: STONE, seed: 3 });
-  for (const [u0, u1, o0, o1] of [[-0.6, 5.6, -8.2, 0], [0.9, 8.2, 0, 4.2], [3, 9.2, 4.2, 8.4]]) bigFlags(m, U, u0, u1, o0, o1, LOW, BUFF, { size: 0.6, square: true, seed: 7, deep: 0.9 });
+  const line = [[-2492.6, -4831.2], ...(m.level < 2 ? ROUND.filter((_, i) => i % 7 === 0) : ROUND), [-2497.5, -4819.6]]; raisedRound(m, T, line, [-2495.4, -4824.6], LOW, HIGH, { stone: STONE, seed: 3 });
+  for (const [u0, u1, o0, o1] of m.level < 1 ? [[0.9, 7.6, -8.2, 8.4]] : [[-0.6, 5.6, -8.2, 0], [0.9, 8.2, 0, 4.2], [3, 9.2, 4.2, 8.4]]) bigFlags(m, U, u0, u1, o0, o1, LOW, BUFF, { size: 0.6, square: true, seed: 7, deep: 0.9 });
   if (m.level < 2) return; const q = Math.PI / 2, all = (t) => [t, t + q, t + 2 * q, t + 3 * q], near = m.level > 2;
   for (const [x, z, r, t] of [[-2503.6, -4824.5, 0.56, 0.4], [-2502.9, -4827.3, 0.55, 0.9], [-2501.7, -4829.5, 0.55, 0.2], [-2500.4, -4832.1, 0.5, 0.7]]) tubTable(m, T, x, z, LOW, { r, chairs: near ? all(t) : [t, t + 2 * q] });
   for (const [x, z, t] of [[-2500.9, -4825.3, 0.1], [-2500.4, -4828.2, -0.1], [-2500.6, -4822.8, 0.05]]) tubTable(m, T, x, z, LOW, { r: 0.4, square: true, turn: t, chairs: [0, 2 * q] });
