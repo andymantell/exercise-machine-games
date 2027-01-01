@@ -8,7 +8,7 @@ import { built, edged, gloss, landTable, of, turnedAt } from '../kit/basics.js';
 import { boardPicnic } from '../kit/furniture.js';
 import { bigFlags, torSlab } from '../kit/ground.js';
 import { deadBracken, grow, hangingGrass, leafMound, mat } from '../kit/planting.js';
-import { bargeBoard, vergeBed } from '../kit/roofs.js';
+import { bargeLine, bargeBoard, vergeBed } from '../kit/roofs.js';
 import { gabledBlock, jambStones, laidWall } from '../kit/walls.js';
 import { plankDoors } from '../kit/windows.js';
 import { looseStone, wornPost } from '../kit/yardwalls.js';
@@ -26,6 +26,7 @@ function store(m) {
   const roof = (u) => R - 0.05 - (u < MID ? k * (MID - u) : kr * (u - MID)), HEAD = 11.5; for (const [a, b, s] of [[0, DOORS.u0, 3], [DOORS.u1, W, 7]]) laidWall(m, D, { u0: a, u1: b, y0: FOOT, top: [[a, HEAD], [b, HEAD]] }, { worn: { ...BLOCKS, high: [0.4, 0.62], long: [0.36, 0.5] } }, 1, s);
   m.wall(D, { u0: 0, u1: W, o: -0.03, y0: HEAD, top: [[0, roof(0)], [MID, roof(MID)], [W, roof(W)]], look: near ? DARK : BOARD });
   if (near) for (let y = HEAD + 0.005, i = 0; y < R - 0.12; y += 0.175, i++) { const t = Math.min(y + 0.168, R - 0.09), a = Math.max(0, MID - (R - 0.07 - t) / k), b = Math.min(W, MID + (R - 0.07 - t) / kr), a0 = Math.max(0, MID - (R - 0.07 - y) / k), b0 = Math.min(W, MID + (R - 0.07 - y) / kr); m.flat(D, [[a0, 0.006 - 0.012 * (i % 2), y], [b0, 0.006 - 0.012 * (i % 2), y], [b, -0.01, t], [a, -0.01, t]], [0, 1, 0], of('boards', GREYED[(i * 3) % 4])); }
+  if (some && !near) bargeLine(m, D, [[-0.1, EAVE - 0.1 * k + 0.05], [MID, R + 0.06], [W + 0.1, R - kr * (W + 0.1 - MID) + 0.05]], 0.045, 0.18, of('boards', GREYED[1])); // from further off, the roof's edge, or its ridge hangs in the air over the gable
   if (!some) { m.flat(D, [[DOORS.u0, 0.01, 9.5], [DOORS.u1, 0.01, 9.5], [DOORS.u1, 0.01, DOORS.y1], [DOORS.u0, 0.01, DOORS.y1]], [0, 1, 0], BOARD); return; }
   // two doors, each cut across like a stable's: the upper leaf shuts on the lower's rail
   if (!fine) m.wall(D, { u0: DOORS.u0, u1: DOORS.u1, o: -0.02, y0: 9.3, top: [[DOORS.u0, DOORS.y1], [DOORS.u1, DOORS.y1]], look: BOARD });
