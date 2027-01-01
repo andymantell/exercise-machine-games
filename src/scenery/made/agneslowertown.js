@@ -70,10 +70,10 @@ function big(m) {
 }
 // Its glazed room on the south gable: dark red frames on a low stone wall under a felt roof gone ochre with lichen.
 function sun(m) {
-  const some = m.level > 0.5, fine = m.level > 1, near = m.level > 2, a = 0.75, b = 4.43, O = 1.4, y = 23.05, head = 24.36, roof = (o) => 24.78 - ((o - HO) * 0.4) / (1.5 - HO), f = shift(H, 0, O), STONE = { ...WARM, seed: 23 };
-  m.wall(f, { u0: a, u1: b, y0: FOOT, top: [[a, 22.92], [b, 22.92]], look: fine ? WARM.mortar : { layer: LAYER.rubble, color: WARM.tones[0] } }); read(m, f, DWARF, { top: () => 22.93, seed: 7, pale: 0.25 });
+  const some = m.level > 0.5, fine = m.level > 1, near = m.level > 2, a = 0.75, b = 4.43, O = 1.4, y = 23.05, head = m.level > 1 ? 24.36 : 24.43, ledge = m.level > 1 ? 22.92 : 23.04, roof = (o) => 24.78 - ((o - HO) * 0.4) / (1.5 - HO), f = shift(H, 0, O), STONE = { ...WARM, seed: 23 };
+  m.wall(f, { u0: a, u1: b, y0: FOOT, top: [[a, ledge], [b, ledge]], look: fine ? WARM.mortar : { layer: LAYER.rubble, color: WARM.tones[0] } }); read(m, f, DWARF, { top: () => 22.93, seed: 7, pale: 0.25 });
   glazing(m, H, O, { u0: a, u1: b, y0: y, top: [[a, head], [b, head]], at: [1.5, 2.25, 3.0, 3.73], look: BROWN, w: 0.07, seed: 92 });
-  for (const [u, way] of [[a, -1], [b, 1]]) { const s = -way, g = H.across(u, 0, way), [p, q] = [s * HO, s * O].sort((c, d) => c - d); oldwall(m, g, { u0: p, u1: q, y0: FOOT, top: [[p, 22.92], [q, 22.92]] }, STONE); glazing(m, g, 0, { u0: p, u1: q, y0: y, top: [[p, roof(s * p) - 0.07], [q, roof(s * q) - 0.07]], at: [(p + q) / 2], look: BROWN, w: 0.07, seed: 94 }); }
+  for (const [u, way] of [[a, -1], [b, 1]]) { const s = -way, g = H.across(u, 0, way), [p, q] = [s * HO, s * O].sort((c, d) => c - d); oldwall(m, g, { u0: p, u1: q, y0: FOOT, top: [[p, ledge], [q, ledge]] }, STONE); glazing(m, g, 0, { u0: p, u1: q, y0: y, top: [[p, roof(s * p) - (fine ? 0.07 : 0)], [q, roof(s * q) - (fine ? 0.07 : 0)]], at: [(p + q) / 2], look: BROWN, w: 0.07, seed: 94 }); }
   box(m, H, a - 0.05, b + 0.05, HO, O + 0.07, 22.92, 23.03, SILL); box(m, H, a - 0.02, b + 0.02, O - 0.05, O + 0.05, head - 0.02, 24.42, BROWN);
   // the roof: a boarded edge, felt in three strips, each patch of lichen its own shade
   const o1 = 1.5, n = near ? 46 : fine ? 12 : 1, k = near ? 18 : fine ? 5 : 1, U = [a - 0.07, b + 0.07], tone = (u, o) => { const w = 0.5 + 0.26 * Math.sin(u * 3.1 + o * 2.2) + 0.24 * Math.sin(u * 7.7 - o * 5.1 + 2), c = [0x94794c, 0x9d8456, 0x857457, 0x807a70, 0xa58a58].map(lin), i = Math.floor(Math.min(0.999, Math.max(0, w * 0.75 + 0.35 * (chance(u * 31.7 + o * 17.3) - 0.3))) * 5); return c[i]; };
