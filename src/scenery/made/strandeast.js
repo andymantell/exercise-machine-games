@@ -62,7 +62,7 @@ const pair = { // the two low houses, 279 and 278
     backBlock(m, M, -5.4, -0.6, -10.3, -8.2, 7.4, 7.55, BACKS, { foot: FOOT, holes: [casement(-3.4, -2.5, 5.9, 7, { split: [0.5] })] });
   },
   992434278(m) {
-    const h = HOUSES[992434278]; house(m, h); if (m.level > 1) { pipe(m, M, -9.36, 0.02, street(-9), 8.72, WHITE, 0.14); vergeBed(m, M, -17, [[EDGE, 8.8], [-2.1, 10.32]], { w: 0.14 }); } wallCable(m, M, -13.85, 7, 8.6);
+    const h = HOUSES[992434278]; house(m, h); if (m.level > 1) { pipe(m, M, -9.36, 0.02, street(-9), 8.72, WHITE, 0.14); vergeBed(m, M, -17, [[EDGE, 8.8], [-2.1, 10.32]], { w: 0.14 }); } wallCable(m, M, [[-13.85, 7], [-13.85, 8.6]]);
     backBlock(m, M, -16.2, -12.6, -13.4, -8.2, 6.5, 6.7, BACKS, { foot: FOOT, holes: [casement(-15, -14, 5.2, 6.1, { split: [0.5] })] });
   },
 };
@@ -77,11 +77,11 @@ const three = { // the three tall ones
     vergeBed(m, M, -17.1, [[EDGE, h.eave], [cut, edge + 0.03]], { side: 1 }); vergeBed(m, M, -16.54, [[cut, edge + 0.03], h.ridge, h.rear], { side: 1, look: CEMENT });
     wornStack(m, M, [-16.98, -16.42, -5.1, -4.15, 12, 13.4], { look: STACK, skirt: 12.95, pots: [[-16.7, -4.85, 0.5], [-16.7, -4.4, 0.52]], clay: CLAY });
     wornStack(m, M, [-17.1, -16.5, -2.95, -2.08, 8.6, 12.17], { look: STACK, pots: [[-16.8, -2.78, 0.45], [-16.8, -2.52, 0.48], [-16.8, -2.26, 0.45]], clay: CLAY, r: 0.095 });
-    m.skylight(M, { u0: -20, u1: -19.3, mid: h.ridge[0], ridge: h.ridge[1], o: h.rear[0], y: h.rear[1], from: 0.4, to: 0.58 }); wallCable(m, M, -21.8, 7.1, 9.45);
+    m.skylight(M, { u0: -20, u1: -19.3, mid: h.ridge[0], ridge: h.ridge[1], o: h.rear[0], y: h.rear[1], from: 0.4, to: 0.58 }); wallCable(m, M, [[-21.8, 7.1], [-21.8, 9.45]]);
     backBlock(m, M, -22, -18, -13, -8.6, 9.6, 9.85, BACKS, { foot: FOOT, holes: [casement(-20.6, -19.5, 8, 9.2, { split: [0.5] }), casement(-20.6, -19.5, 5.7, 6.9, { split: [0.5] })] }); void y;
   },
   232777080(m) {
-    const h = HOUSES[232777080], at = { mid: h.ridge[0], ridge: h.ridge[1], o: h.rear[0], y: h.rear[1] }; house(m, h); wallCable(m, M, -23.15, 7.2, 9.45); wallCable(m, M, -25.95, 5.6, 6.7);
+    const h = HOUSES[232777080], at = { mid: h.ridge[0], ridge: h.ridge[1], o: h.rear[0], y: h.rear[1] }; house(m, h); wallCable(m, M, [[-23.15, 7.2], [-23.15, 9.45]]); wallCable(m, M, [[-25.95, 5.6], [-25.95, 6.7]]);
     for (const [u0, u1, from, to] of [[-24.9, -24.3, 0.42, 0.66], [-24.15, -23.55, 0.42, 0.66], [-25.9, -25.2, 0.42, 0.66]]) m.skylight(M, { ...at, u0, u1, from, to });
     if (m.level > 1) { downpipe(m, M, -26.4, 0.01, street(-26.4), 9.12, WHITE); m.box(M, -26.53, -26.27, 0.02, 0.24, 9.1, 9.46, WHITE, { under: true }); m.box(M, -22.85, -22.55, 0.01, 0.035, 7.1, 7.27, WHITE, { under: true }); }
     backBlock(m, M, -26, -23, -16, -8.6, 7.9, 8.1, BACKS, { foot: FOOT, holes: [casement(-25, -24, 6.1, 7.2, { split: [0.5] })] });
@@ -95,7 +95,7 @@ const three = { // the three tall ones
     const S = { u0: -32.3, u1: -31.5, o0: -5.3, o1: -3.7, y0: 12.0, y1: 13.28 }; if (m.level > 1) { stump(m, M, S, { courses: [0.34, 0.7, 1.03], tones: GABLE, moss: 0.15, pale: 0.2, ragged: 0.018, seed: 6 }); } else m.box(M, S.u0, S.u1, S.o0, S.o1, S.y0, S.y1, { ...CEMENT, color: GABLE[1] }, { back: true }); for (const o of [-4.72, -4.16]) chimneyPot(m, M, -31.88, o, 13.28, 0.55, CLAY, 0.12);
     wornStack(m, M, [-27.5, -26.85, -5.05, -3.85, 11.9, 13.46], { look: STACK, skirt: 12.95, pots: [[-27.18, -4.75, 0.42], [-27.18, -4.25, 0.6]], clay: CLAY });
     m.skylight(M, { u0: -30.5, u1: -29.1, mid: h.ridge[0], ridge: h.ridge[1], o: h.rear[0], y: h.rear[1], from: 0.37, to: 0.64, bar: true });
-    rustRun(m, M, -31.75, 5.6, 8.35); if (near) { pipe(m, M, -26.83, 0.02, street(-27), 9.4, IRON, 0.16); pipe(m, M, -26.64, 0.02, street(-27), 9.4, IRON, 0.16); m.box(M, -28.4, -28.2, 0.02, 0.04, 7.1, 7.22, WHITE, { under: true }); } wallCable(m, M, -27.8, 7.3, 9.45);
+    rustRun(m, M, -31.75, 5.6, 8.35); if (near) { pipe(m, M, -26.83, 0.02, street(-27), 9.4, IRON, 0.16); pipe(m, M, -26.64, 0.02, street(-27), 9.4, IRON, 0.16); m.box(M, -28.4, -28.2, 0.02, 0.04, 7.1, 7.22, WHITE, { under: true }); } wallCable(m, M, [[-27.8, 7.3], [-27.8, 9.45]]);
     backBlock(m, M, -32.6, -28.8, -20, -8.6, 8.2, 8.35, BACKS, { foot: FOOT, holes: [casement(-31.6, -30.2, 6.2, 7.4, { split: [0.5] })] });
   },
 };

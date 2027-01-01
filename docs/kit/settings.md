@@ -118,7 +118,6 @@ What is fixed to a house: aerials, lamps, name slates, meters, pipes.
 - `stoneCross(g, u, o, y, { foot, neck, arms, top, wide, thick = 0.13 }, look)`: A stone cross, its arms flaring: on a foot, its face in g, at u.
 - `steelStreetLamp(f, u, o, y, { high = 6.15, band, ring = gloss(0xc9b640), post = LAMPPOST, head = LAMPHEAD } = {})`: A modern street lamp at u, o on ground at y: a grey steel post, thick for its first metre and a half, and a flat dark head tipped up over the road (P1190, P1606). high: to its head; band: a painted ring at this height, in `ring`.
 - `buoyBox(f, u, o, y, { w = 0.72, h = 0.8, deep = 0.2, look = gloss(0xc8201c) } = {})`: A lifebuoy in its red housing on a wall, or on a post's board, standing out from o: two shells with their corners rounded, and white arcs where the ring's shape stands in the lid. u, y: its middle
-- `wallCable(f, u, y0, y1, o = 0.03, look = ENAMEL)`: A black cable clipped down a wall at u, from y1 to y0. Only close to.
 - `rustRun(f, u, y0, y1, w = 0.09, look = of('concrete', 0x6b4128))`: The brown stain iron leaves down a wall, widest at its head. Only close to.
 
 ### kit/furniture.js

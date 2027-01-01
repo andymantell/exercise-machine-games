@@ -214,7 +214,5 @@ export function buoyBox(m, f, u, o, y, { w = 0.72, h = 0.8, deep = 0.2, look = g
   if (near) { const W = gloss(0xf0efec); for (const s of [1, -1]) for (let i = 0; i < 8; i++) { const a = (k) => s * (0.55 + (k / 8) * 2.04), P = (k, r) => [u + Math.cos(a(k)) * r * 0.9, o + deep + 0.003, y + Math.sin(a(k)) * r]; m.flat(f, [P(i, 0.17), P(i + 1, 0.17), P(i + 1, 0.3), P(i, 0.3)], [0, 1, 0], W); } block(m, f, u + w / 2 - 0.1, u + w / 2 - 0.05, o + deep - 0.01, o + deep + 0.015, y - 0.05, y + 0.03, PAINTS.black); }
 }
 
-// A black cable clipped down a wall at u, from y1 to y0. Only close to.
-export const wallCable = (m, f, u, y0, y1, o = 0.03, look = ENAMEL) => { if (m.level > 2) m.mesh.bar(f.at(u, o, y0), f.at(u + 0.015, o, y1), 0.011, look, 5); };
 // The brown stain iron leaves down a wall, widest at its head. Only close to.
 export const rustRun = (m, f, u, y0, y1, w = 0.09, look = of('concrete', 0x6b4128)) => { if (m.level > 1) m.flat(f, [[u - w / 2, 0.024, y1], [u + w / 2, 0.024, y1], [u + w / 5, 0.024, y0], [u - w / 5, 0.024, y0]], [0, 1, 0], look); };
