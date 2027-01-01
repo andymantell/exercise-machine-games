@@ -141,7 +141,7 @@ function oldHouse(m) {
 function backBlockRoof(m) { const a = 2.45, b = 6.0, c = 4.25, E0 = 10.05, T = 11.15, N = -13.7, q = { ...old, seed: 33 }; ashlar(m, G.across(a, 0, -1), { u0: N, u1: MB, y0: 5.8, top: [[N, E0], [MB, E0]], holes: m.level > 0.5 ? [sash(-11.4, -10.6, 8.5, 9.6)] : [] }, q); ashlar(m, G.back(0, 0), { u0: -b, u1: -a, o: -N, y0: 5.8, top: [[-b, E0], [-c, T], [-a, E0]] }, q);
   for (const s of [-1, 1]) { const w = s < 0 ? c - a : b - c; slateSlope(m, G.across(c, 0, s), { top: [0, T + 0.02], foot: [w + 0.1, E0], left: () => (s < 0 ? N - 0.08 : -MB), right: () => (s < 0 ? MB : -N + 0.08), kind: WORN, seed: 91 + s, eave: IRON }); } }
 // The garden below the low wing: rough stones along The Bank's edge, a bed held by a dry wall before the white house, plants.
-function yard(m) { dryWall(m, G, [[3.3, 0.25, 7.9, 8.95], [3.9, 0.75, 7.6, 8.7], [4.6, 1.4, 7.4, 8.4]], 1, 9, 0.42); dryWall(m, H, [[8.4, -7.5, 6.0, 7.1], [6.6, -7.8, 5.9, 7.05], [4.6, -8.0, 5.8, 7.0]], -1, 5, 0.3); }
+function yard(m) { dryWall(m, G, [[3.3, 0.25, 7.9, 8.8], [3.9, 0.8, 7.5, 8.35], [4.6, 1.6, 7.2, 8.0]], 1, 9, 0.34); dryWall(m, H, [[8.4, -7.5, 6.0, 7.1], [6.6, -7.8, 5.9, 7.05], [4.6, -8.0, 5.8, 7.0]], -1, 5, 0.3); }
 
 // ---- the granite house over the road, three windows wide behind a round wall of its own
 const KL = 10.9, KE = 16.25, KT = 18.25, KM = -2.95, KB = -5.9;
