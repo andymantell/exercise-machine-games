@@ -3,6 +3,7 @@ import { AGNES_NEW_HOUSES } from './agnesnewhouses.js';
 import { AGNES_STORES } from './agnesstores.js';
 import { BESIDE_BAY_TREE } from './besidebaytree.js';
 import { OLD_TOWN_INN } from './oldtowninn.js';
+import { PORTHMELLON_SHEDS } from './porthmellonsheds.js';
 import { OLD_TOWN_STREET } from './oldtownstreet.js';
 import { BAY_VIEW } from './bayview.js';
 import { ABBEY_FARM } from './abbeyfarm.js';
@@ -264,6 +265,7 @@ export const MADE = {
   ...LEUMEAH,
   ...SANTAMANA,
   ...PORTHMELLON_LANE,
+  ...PORTHMELLON_SHEDS,
   ...GIG_SHED,
   ...QUAY_HUT,
   ...PORTHCRESSA_BEACH,

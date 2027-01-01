@@ -1,6 +1,6 @@
 // What is fixed to a house: aerials, lamps, name slates, meters, pipes.
 import { PAINTS, block, chance, gutter } from '../kit.js';
-import { Frame, LOOK } from '../parts.js';
+import { Frame, lin, LOOK } from '../parts.js';
 import { gloss, of, paint } from './basics.js';
 import { lettering } from './lettering.js';
 import { plant } from '../garden.js';
@@ -212,4 +212,15 @@ export function buoyBox(m, f, u, o, y, { w = 0.72, h = 0.8, deep = 0.2, look = g
   const lines = [[0.02, 0], [0, 0.02], [0, deep * 0.46], [0.02, deep * 0.49], [0.02, deep * 0.53], [0, deep * 0.56], [0, deep * 0.9], [0.035, deep]].map(([g, d]) => ring(g, d));
   for (let j = 1; j < lines.length; j++) lines[0].forEach((_, i) => { const k = (i + 1) % lines[0].length, mid = lines[j][i]; m.flat(f, [lines[j - 1][i], lines[j - 1][k], lines[j][k], lines[j][i]], [mid[0] - u, j === 7 ? 0.5 : 0, mid[2] - y], look); }); m.flat(f, lines.at(-1), [0, 1, 0], look);
   if (near) { const W = gloss(0xf0efec); for (const s of [1, -1]) for (let i = 0; i < 8; i++) { const a = (k) => s * (0.55 + (k / 8) * 2.04), P = (k, r) => [u + Math.cos(a(k)) * r * 0.9, o + deep + 0.003, y + Math.sin(a(k)) * r]; m.flat(f, [P(i, 0.17), P(i + 1, 0.17), P(i + 1, 0.3), P(i, 0.3)], [0, 1, 0], W); } block(m, f, u + w / 2 - 0.1, u + w / 2 - 0.05, o + deep - 0.01, o + deep + 0.015, y - 0.05, y + 0.03, PAINTS.black); }
+}
+
+// A printed picture on a board, u0 to u1 and y0 to y1, standing o out from a wall: each of `layers`, [hex, height at the left, in the middle, at the right], is a field of colour from that line (shares of the height) down to the
+// foot, the later over the earlier, so that sky, hills and sea come out of three or four of them. bits: [hex, u, y, w, h], small things on it, all shares. back: the board's own colour, for its edge.
+export function picturePanel(m, f, { u0, u1, y0, y1, o = 0, layers, bits = [], back = 0xe8e8e4 }) {
+  if (m.level < 1) return; const W = u1 - u0, H = y1 - y0, n = m.level > 2 ? 10 : 4, U = (s) => u0 + W * s, Y = (s) => y0 + H * Math.min(1, Math.max(0, s)), T = o + 0.022, all = layers.map((l) => lin(l[0])), mean = { ...gloss(0), color: [0, 1, 2].map((i) => (all.reduce((s, c) => s + c[i], 0) / all.length) * 0.85) };
+  if (m.level < 2) { m.flat(f, [[u0, T, y0], [u1, T, y0], [u1, T, y1], [u0, T, y1]], [0, 1, 0], mean); return; }
+  for (const [a, b, n2] of [[[u0, y0], [u1, y0], [0, 0, -1]], [[u1, y0], [u1, y1], [1, 0, 0]], [[u1, y1], [u0, y1], [0, 0, 1]], [[u0, y1], [u0, y0], [-1, 0, 0]]]) m.flat(f, [[a[0], o, a[1]], [b[0], o, b[1]], [b[0], T, b[1]], [a[0], T, a[1]]], n2, gloss(back));
+  const line = ([, a, b, c], s) => Math.min(1, Math.max(0, a * (1 - s) * (1 - 2 * s) + b * 4 * s * (1 - s) + c * s * (2 * s - 1))), over = (k, s) => Math.max(0, ...layers.slice(k + 1).map((l) => line(l, s)));
+  layers.forEach((l, k) => { const look = gloss(l[0]); for (let i = 0; i < n; i++) { const p = i / n, q = (i + 1) / n, a = line(l, p), b = line(l, q), c = Math.min(a, over(k, p)), e = Math.min(b, over(k, q)); if (a - c < 1e-3 && b - e < 1e-3) continue; m.flat(f, [[U(p), T, Y(c)], [U(q), T, Y(e)], [U(q), T, Y(b)], [U(p), T, Y(a)]], [0, 1, 0], look); } });
+  if (m.level > 2) for (const [hex, u, y, w, h] of bits) m.flat(f, [[U(u), T + 0.01, Y(y)], [U(u + w), T + 0.01, Y(y)], [U(u + w), T + 0.01, Y(y + h)], [U(u), T + 0.01, Y(y + h)]], [0, 1, 0], gloss(hex));
 }

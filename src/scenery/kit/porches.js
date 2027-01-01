@@ -144,3 +144,27 @@ export function flatRoom(m, f, u0, u1, o0, o1, foot, top, look, holes = [], side
   put(g, { u0: -u1, u1: -u0, o: o1, y0: foot, top: [[-u1, top], [-u0, top]], holes }); put(L, { u0: -o1, u1: -o0, y0: foot, top: [[-o1, top], [-o0, top]], holes: sides }); put(Q, { u0: o0, u1: o1, y0: foot, top: [[o0, top], [o1, top]], holes: [] });
   m.box(f, u0 - 0.06, u1 + 0.06, -o1 - 0.08, -o0, top - 0.12, top + 0.06, WHITE_FLATROOM, { under: true, back: true }); m.flat(f, [[u0, -o1, top + 0.065], [u1, -o1, top + 0.065], [u1, -o0, top + 0.065], [u0, -o0, top + 0.065]], [0, 0, 1], FELT);
 }
+
+const DECKING = [0x6f5845, 0x644e3c, 0x7a624e, 0x6b5442];
+// Square balusters between posts, under a flat rail: along `line` ([u, o] places), from the floor at y to `high` over it. gap: from one baluster to the next; posts: at most so far apart. From afar only what is wide enough is drawn.
+export function squareRails(m, f, line, y, { high = 0.97, gap = 0.125, posts = 1.15, tones = DECKING, post = 0.09 } = {}) {
+  const near = m.level > 2, step = near ? gap : m.level > 1 ? gap * 2 : 0.38, wide = m.level > 1 ? 0.05 : 0.055;
+  for (let i = 1; i < line.length; i++) {
+    const A = f.at(...line[i - 1], 0), B = f.at(...line[i], 0), g = new Frame(A[0], A[2], B[0] - A[0], B[2] - A[2]), L = Math.hypot(B[0] - A[0], B[2] - A[2]), n = Math.max(1, Math.round(L / posts)), b = near ? 0.021 : m.level > 1 ? 0.03 : 0.053, wood = (k, way) => timber(g, tones[Math.floor(chance(k * 3.3 + i) * tones.length)], way, k);
+    if (m.level < 1) { for (let k = 0; k <= n; k++) { const c = Math.min(L - 0.13, Math.max(0.13, (L * k) / n)); m.box(g, c - 0.13, c + 0.13, -0.05, 0.05, y, y + high, wood(1, 'y'), { back: true }); } continue; } // as much as the balusters hide, in pieces big enough to be drawn
+    m.box(g, 0, L, -wide, wide, y + high - (m.level > 1 ? 0.035 : 0.11), y + high, wood(1, 'u'), { under: true, back: true }); if (m.level > 1) { m.box(g, 0, L, -0.02, 0.02, y + high - 0.13, y + high - 0.06, wood(2, 'u'), { under: true, back: true }); m.box(g, 0, L, -0.02, 0.02, y + 0.07, y + 0.14, wood(3, 'u'), { under: true, back: true }); }
+    for (let k = 0; k <= n; k++) { const c = (L * k) / n; m.box(g, c - Math.max(post / 2, m.level > 1 ? 0 : 0.055), c + Math.max(post / 2, m.level > 1 ? 0 : 0.055), -post / 2, post / 2, y - 0.25, y + high + (near ? 0.03 : 0), wood(k + 5, 'y'), { back: true }); }
+    const q = Math.round(L / step); for (let k = 1; k < q; k++) { const c = (L * k) / q; m.box(g, c - b, c + b, -b, b, y + 0.1, y + high - 0.08, wood(k + 20, 'y'), { back: true }); }
+  }
+}
+
+// A raised floor of boards, each of `parts` a rectangle [u0, u1, o0, o1] of it, its top at y and a deep board round its edges; posts of `legs` ([u, o, foot]) under it, and braces ([u, o, y] to [u, o, y]). Rails: squareRails.
+export function raisedDeck(m, f, parts, y, { deep = 0.3, legs = [], braces = [], tones = DECKING, wide = 0.145 } = {}) {
+  const near = m.level > 2, skin = of('boards', tones[0]), DARK = of('render', 0x2a211b);
+  for (const [u0, u1, o0, o1] of parts) {
+    m.box(f, u0, u1, o0, o1, y - deep, y - 0.03, timber(f, tones[2], 'u', u0), { back: true }); m.flat(f, [[u0, o0, y - deep], [u1, o0, y - deep], [u1, o1, y - deep], [u0, o1, y - deep]], [0, 0, -1], DARK);
+    if (!near) { m.box(f, u0, u1, o0, o1, y - 0.03, y, skin, { back: true }); continue; }
+    const n = Math.max(1, Math.round((o1 - o0) / wide)), w = (o1 - o0) / n; for (let i = 0; i < n; i++) { const t = timber(f, tones[Math.floor(chance(i * 2.7 + u0) * tones.length)], 'u', i * 0.7), k = 0.9 + 0.2 * chance(i * 4.1 + u0); m.box(f, u0 - 0.015, u1 + 0.015, o0 + i * w + 0.003, o0 + (i + 1) * w - 0.003, y - 0.03, y, { ...t, color: t.color.map((v) => v * k) }, { back: true }); }
+  }
+  if (m.level > 0.5) legs.forEach(([u, o, foot], i) => m.box(f, u - 0.065, u + 0.065, o - 0.065, o + 0.065, foot, y - 0.03, timber(f, tones[i % tones.length], 'y', i), { back: true })); if (m.level > 1) braces.forEach(([a, b], i) => m.mesh.bar(f.at(...a), f.at(...b), 0.06, timber(f, tones[(i + 1) % tones.length], 'y', i), 4));
+}
