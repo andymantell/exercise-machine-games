@@ -51,7 +51,7 @@ const UP = 5.27, PORTHUP = 5.72, LOW = 3.0;
 export function TERRACE_GARDEN(m) {
   const f = frame(), rows = own.gardens.justhome; plant(m.mesh, m.level > 1 ? rows : rows.filter((r) => r[4] > 1.5 && ['cordyline', 'roundbush', 'flax'].includes(r[0])), m.level);
   const hedge = (line, how) => clippedHedge(m.mesh, on(f, line.map(([u, o]) => [u, o]), 0).map(([x, z], i) => [x, z, line[i][2]]), { leaf: 0.85, coat: 3, tint: [0x8fa33c, 0xa6b84c, 0x788c33, 0xb9c75f], under: 0x46581f, ...how }, m.level);
-  if (m.level > 0) { hedge([[4.9, 4.6, 4.9], [4.4, 7.4, 4.25]], { high: 1.15, wide: 2.9 }); hedge([[3.95, 7.9, 4.0], [3.5, 12.2, 3.0]], { high: 1.15, wide: 2.3 }); hedge([[-7.0, 7.6, 4.0], [-2.4, 9.3, 3.5]], { high: 1.0, wide: 2.6 }); }
+  if (m.level > 0) { hedge([[4.9, 4.6, 4.9], [4.4, 7.4, 4.25]], { high: 1.15, wide: 2.9 }); hedge([[3.95, 7.9, 4.0], [3.5, 12.2, 3.0]], { high: 1.15, wide: 2.3 }); hedge([[-5.2, 11.4, 3.0], [-2.5, 8.3, 3.1]], { high: 0.92, wide: 1.25 }); }
   if (m.level < 2) return;
   flags(m, f, 0.28, 3.3, 0.05, 4.6, UP, FLAGS, { seed: 3 }); flags(m, f, -4.2, 0.28, 3.05, 5.2, UP - 0.1, FLAGS, { seed: 4 }); flags(m, f, 8.9, 13.6, 0.05, 2.9, PORTHUP, FLAGS, { seed: 5 }); flags(m, f, 6.5, 8.0, 0.05, 1.3, PORTHUP, FLAGS, { seed: 6, size: 0.75 });
   flags(m, f, -1.8, 2.5, 8.9, 12.7, LOW, FLAGS, { seed: 7 }); flags(m, f, 4.9, 11.2, 9.1, 13.0, LOW, FLAGS, { seed: 8 });

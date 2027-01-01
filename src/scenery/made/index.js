@@ -11,6 +11,8 @@ import { OLD_TOWN_INN } from './oldtowninn.js';
 import { PORTHMELLON_SHEDS } from './porthmellonsheds.js';
 import { OLD_TOWN_STREET } from './oldtownstreet.js';
 import { SCHOOL_HOUSE } from './schoolhouse.js';
+import { NORRARD_HOUSE } from './norrard.js';
+import { SANDY_LANE } from './sandylane.js';
 import { GREENSIDE_HOUSE } from './greenside.js';
 import { BEACH_COTTAGE } from './beachcottage.js';
 import { BAY_VIEW } from './bayview.js';
@@ -324,6 +326,8 @@ export const MADE = {
   ...SHEARWATER,
   ...OLD_TOWN_STREET,
   ...SCHOOL_HOUSE,
+  ...NORRARD_HOUSE,
+  ...SANDY_LANE,
   ...GREENSIDE_HOUSE,
   ...BEACH_COTTAGE,
   ...OLD_TOWN_INN,
