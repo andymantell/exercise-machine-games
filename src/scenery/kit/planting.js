@@ -403,6 +403,7 @@ export function turningStraps(m, [x, z, y], r, h, { leaves = 150, turned = 0.5, 
   if (m.level < 2) return; const near = m.level > 2, n = near ? leaves : Math.round(leaves / 3), G = greens.map((c) => of('render', c)), O = golds.map((c) => of('render', c)), q = (k) => chance(seed * 5.3 + k * 1.43);
   for (let i = 0; i < n; i++) { const a = i * 2.39996 + q(i), c = Math.cos(a), s = Math.sin(a), b = r * 0.35 * Math.sqrt(q(i + 90)), l = r * (0.55 + 0.6 * q(i + 30)), t = h * (0.6 + 0.5 * q(i + 60)), w = (near ? 0.009 : 0.024) * (0.8 + 0.6 * q(i + 120)), old = q(i + 150) < turned, fall = 0.25 + 0.75 * q(i + 180), P = (e, v) => [x + c * (b + l * e * e) - s * w * v, y + t * (1.5 * e - (0.5 + 0.55 * fall) * e * e * e), z + s * (b + l * e * e) + c * w * v], K = [0, 0.4, 0.72, 1];
     for (let j = 1; j < 4; j++) { const [e, g] = [K[j - 1], K[j]], look = old && j > 1 ? O[i % 3] : G[i % 3], u = j === 3 ? [P(e, 1), P(g, 0), P(e, -1)] : [P(e, j === 1 ? 0.6 : 1), P(g, 1), P(g, -1), P(e, j === 1 ? -0.6 : -1)]; m.mesh.blade(u, [-c * 0.4 * (1 - e), 1, -s * 0.4 * (1 - e)], look, j === 1 ? [0.45, 0.9, 0.9, 0.45] : u.map(() => 1)); } }
+}
 
 const STEM_BARK = of('concrete', 0x6a5f50), DEEP_LEAF = [0x2c3c22, 0x35472a, 0x24321d, 0x42552f, 0x4c5e38, 0x303e26].map((c) => of('render', c));
 // A dark evergreen tree grown into one dome of smaller domes on several leaning stems from one foot (P394, P1143). at: [x, z, y] of its foot; clear: how high its stems stand bare; r: half its breadth; high: to its top; clumps: how many domes round it.
