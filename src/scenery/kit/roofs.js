@@ -611,3 +611,12 @@ export function mouldedKneelers(m, g, { mid, half: wide, y, out = 0.4, high = 0.
     for (let i = 1; i < all.length; i++) { const [a, p] = all[i - 1], [b, q] = all[i], L = Math.hypot(b - a, q - p) || 1; m.flat(g, [[U(a), back, p], [U(a), front, p], [U(b), front, q], [U(b), back, q]], [(s * (p - q)) / L, 0, -(a - b) / L], look); for (const [o, w] of [[front, 1], [back, -1]]) m.flat(g, [[U(-inn), o, p], [U(a), o, p], [U(b), o, q], [U(-inn), o, q]], [0, w, 0], look); }
   }
 }
+
+// A wide dormer whose own slates run down from near the ridge, flatter than the roof they leave (the grey house above the White House, P1571): f looks out of it, its front at o from u0 to u1, glass in it as `holes`.
+// roof: o => the height of the slope it stands on; eave: the height its slates end at, head: [o, y] where they leave the roof; look: its front and bargeboards, cheeks: its sides, cover: its slates from further off, slates: as `slated`.
+export function catslideDormer(m, f, { u0, u1, o, roof, eave, head: [oh, yh], holes, look = UPVC, cheeks, cover, slates, over = 0.14, seed = 1 }) {
+  const e = o + over, k = (yh - eave) / (e - oh), y = (v) => yh - k * (v - oh), foot = roof(o) - 0.05; m.wall(f, { u0, u1, o, y0: foot, top: [[u0, y(o) - 0.08], [u1, y(o) - 0.08]], look, holes: m.level > 0.5 ? holes : [] });
+  for (const [u, s] of [[u0, -1], [u1, 1]]) { m.flat(f, [[u, o, foot], [u, o, y(o) - 0.06], [u, oh, yh - 0.06]], [s, 0, 0], cheeks); m.flat(f, [[u + s * 0.1, e, eave - 0.14], [u + s * 0.1, e, eave + 0.02], [u + s * 0.1, oh, yh + 0.02], [u + s * 0.1, oh, yh - 0.14]], [s, 0, 0], look); }
+  const a = u0 - 0.1, b = u1 + 0.1; m.flat(f, [[a, e, eave], [b, e, eave], [b, oh, yh], [a, oh, yh]], [0, k, 1], cover); m.flat(f, [[a, e, eave - 0.1], [b, e, eave - 0.1], [b, o, y(o) - 0.1], [a, o, y(o) - 0.1]], [0, 0, -1], look); m.box(f, a, b, e - 0.03, e, eave - 0.15, eave + 0.01, look, { under: true });
+  if (m.level > 2) slated(m, f, { left: () => a, right: () => b, top: [oh, yh + 0.03], foot: [e + 0.02, eave + 0.03], ...slates, seed });
+}

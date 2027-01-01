@@ -209,8 +209,10 @@ export function leaningParasol(m, f, p, q, look = gloss(0x1d1e20, 'black')) {
   for (let j = 1; j < R.length; j++) for (let i = 0; i < n; i++) { const k = i % 2 ? 0.7 : 1, l = i % 2 ? 1 : 0.7; m.mesh.poly([P(R[j - 1][0], R[j - 1][1] * k, i), P(R[j - 1][0], R[j - 1][1] * l, i + 1), P(R[j][0], R[j][1] * l, i + 1), P(R[j][0], R[j][1] * k, i)], look); }
 }
 
-// A clothes airer that turns on its post, open.
-export function openAirer(m, f, u, o, y, top, r = 1.25) { const near = m.level > 2, T = of('render', 0x8f9598), A = f.at(u, o, y); m.mesh.bar(A, [A[0], top, A[2]], 0.025, T, 6); for (let i = 0; i < 4; i++) { const a = 0.4 + (i * Math.PI) / 2, e = [A[0] + r * Math.cos(a), top + 0.35, A[2] + r * Math.sin(a)], a2 = a + Math.PI / 2; m.mesh.bar([A[0], top - 0.35, A[2]], e, 0.013, T, 4); for (const k of near ? [0.55, 0.75, 0.98] : [0.98]) m.mesh.bar([A[0] + (e[0] - A[0]) * k, top - 0.35 + 0.7 * k, A[2] + (e[2] - A[2]) * k], [A[0] + 1.25 * k * Math.cos(a2), top - 0.35 + 0.7 * k, A[2] + 1.25 * k * Math.sin(a2)], 0.004, T, 3); } }
+// A clothes airer that turns on its post, open. r: how long its arms are; pegs: how many clothes pegs are left on its lines (P1126).
+export function openAirer(m, f, u, o, y, top, r = 1.25, { pegs = 0, turn = 0.4, rise = 0.7, lines = [0.55, 0.75, 0.98] } = {}) { const near = m.level > 2, T = of('render', 0x8f9598), hub = top - 0.35, A = f.at(u, o, y); m.mesh.bar(A, [A[0], top, A[2]], 0.025, T, 6); for (let i = 0; i < 4; i++) { const a = turn + (i * Math.PI) / 2, e = [A[0] + r * Math.cos(a), hub + rise, A[2] + r * Math.sin(a)], a2 = a + Math.PI / 2; m.mesh.bar([A[0], hub, A[2]], e, 0.013, T, 4); for (const k of near ? lines : [0.98]) m.mesh.bar([A[0] + (e[0] - A[0]) * k, hub + rise * k, A[2] + (e[2] - A[2]) * k], [A[0] + r * k * Math.cos(a2), hub + rise * k, A[2] + r * k * Math.sin(a2)], 0.004, T, 3); }
+  if (near) for (let i = 0; i < pegs; i++) { const k = lines[i % lines.length], a = turn + (Math.floor(chance(i * 3.1) * 4) * Math.PI) / 2, b = a + Math.PI / 2, t = 0.1 + 0.8 * chance(Math.floor(i / 4) * 5.3 + 1) + 0.09 * (i % 4) * 0.5, p = (c, s) => r * k * (Math.cos(a) * (1 - t) * c + Math.cos(b) * t * c + Math.sin(a) * (1 - t) * s + Math.sin(b) * t * s), x = A[0] + p(1, 0), z = A[2] + p(0, 1), q = hub + rise * k; m.mesh.bar([x, q + 0.02, z], [x, q - 0.075, z], 0.008, of('render', [0xe9ecee, 0xd5dadd, 0x9fc3d4, 0xe9ecee, 0xc4c9cc][i % 5]), 4); }
+}
 
 const TEAL_LOWEREDAIRER = of('render', 0x2f9c88);
 const POLE = gloss(0x9aa3a0, 'grey');
