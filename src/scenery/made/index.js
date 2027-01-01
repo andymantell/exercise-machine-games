@@ -144,6 +144,8 @@ import { ASHVALE } from './ashvale.js';
 import { AVOCA } from './avoca.js';
 import { DIAL_ROCKS } from './dialrocks.js';
 import { READING_ROOM } from './readingroom.js';
+import { HILLTOP_HOUSE } from './hilltop.js';
+import { TOWNSHILL_HOUSE } from './townshill.js';
 import { IVY_ROSE } from './ivyrose.js';
 import { DOLPHIN_COTTAGE } from './dolphincottage.js';
 import { DOLPHIN_TOWN } from './dolphintown.js';
@@ -245,6 +247,8 @@ export const MADE = {
   ...TOWN_BEACH,
   ...DIAL_ROCKS,
   ...READING_ROOM,
+  ...HILLTOP_HOUSE,
+  ...TOWNSHILL_HOUSE,
   ...IVY_ROSE,
   ...DOLPHIN_COTTAGE,
   ...DOLPHIN_TOWN,
