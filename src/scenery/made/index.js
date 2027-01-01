@@ -66,6 +66,8 @@ import { CLAREMONT } from './claremont.js';
 import { CLAREMONT_ROW } from './claremontrow.js';
 import { SAMPHIRE } from './samphire.js';
 import { MONAVEEN } from './monaveen.js';
+import { MERRICKTOWN } from './merricktown.js';
+import { ROSEVEAN } from './rosevean.js';
 import { PORTHCRESSA_ROW } from './porthcressarow.js';
 import { CLARENCE } from './clarence.js';
 import { PEACEHAVEN } from './peacehaven.js';
@@ -118,6 +120,8 @@ import { PAR_BEACH } from './parbeach.js';
 import { GRENOFEN } from './grenofen.js';
 import { WEST_FRONT } from './westfront.js';
 import { ROCKY_HILL } from './rockyhill.js';
+import { GARDEN_HOUSE } from './gardenhouse.js';
+import { STEVAL } from './steval.js';
 import { SUNNYSIDE } from './sunnyside.js';
 
 // A line each, so that two branches adding a place do not clash (.gitattributes).
@@ -153,6 +157,8 @@ export const MADE = {
   ...CLAREMONT_ROW,
   ...SAMPHIRE,
   ...MONAVEEN,
+  ...MERRICKTOWN,
+  ...ROSEVEAN,
   ...PORTHCRESSA_ROW,
   ...CLARENCE,
   ...CARRON_CHALET,
@@ -222,6 +228,8 @@ export const MADE = {
   ...GARRISON_HOUSES,
   ...POLREATH,
   ...ROCKY_HILL,
+  ...GARDEN_HOUSE,
+  ...STEVAL,
   ...SUNNYSIDE,
   ...ISLAND_BAKERY,
   ...PARADE,

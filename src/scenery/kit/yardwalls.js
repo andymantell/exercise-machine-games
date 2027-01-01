@@ -5,7 +5,7 @@ import { fitted, noise, oldwall, sheet } from '../hewn.js';
 import { ashlar, block, boulder, chance, timber } from '../kit.js';
 import { oval } from '../thicket.js';
 import { Frame, lin, LOOK } from '../parts.js';
-import { granite, POINTING as JOINTS } from '../recipes.js';
+import { granite, oldBoards, POINTING as JOINTS } from '../recipes.js';
 import { LAYER } from '../textures.js';
 import { sward } from '../thicket.js';
 import { between, gloss, of, outward as side, stretch, tint, xz } from './basics.js';
@@ -118,6 +118,19 @@ export function iviedWall(m, line, { stones = GREY_RUBBLE, bare = 1, size = 0.3,
     }
   }
   const G = new Frame(0, 0, 1, 0); boulderWall(m, G, line.map(([x, z, y]) => [x, z, y - 0.1, y + bare + 0.15]), { looks: stones.tones.map((color) => ({ layer: LAYER.concrete, color })), side: -1, wide: 0.5, size, seed });
+}
+
+// A fence of weathered planks laid flat with gaps between: planks [u0, u1, top], posts [u, top] behind them down to `foot`.
+export function plankFence(m, f, { planks, posts, foot, high = 0.15, look = of('boards', 0x98948c), wood = [0xa39f99, 0x98938b, 0xaca8a2, 0x8c877d] }) {
+  if (m.level < 1) { const runs = new Map(); for (const [a, b, y] of planks) { const k = `${a},${b}`, q = runs.get(k) ?? [a, b, y, y]; runs.set(k, [a, b, Math.min(q[2], y), Math.max(q[3], y)]); } for (const [a, b, lo, hi] of runs.values()) m.box(f, a, b, -0.03, 0, lo - high, hi, look, { back: true }); return; } // one sheet for each panel
+  const fine = m.level > 1, near = m.level > 2;
+  planks.forEach(([a, b, y], i) => { const d = 0.012 * Math.sin(i * 2.7); if (near) oldBoards(m, f, { u0: a + d, u1: b + d, o: 0, y0: y - high, y1: y, way: 'u', wide: high, gap: 0.001, thick: 0.03, wood, seed: i + 2 }); m.box(f, a + d, b + d, -0.03, near ? -0.002 : 0, y - high + 0.004, y - 0.004, look, { under: fine, back: true }); });
+  if (fine) for (const [u, top] of posts) m.box(f, u - 0.04, u + 0.04, -0.11, -0.03, foot, top, look, { back: true });
+}
+// A light pergola over a path: two rails along u, their middles at `rails`, thin slats across them.
+export function slatPergola(m, f, { u0, u1, rails: [a, b], y, gap = 0.2, look = of('boards', 0xb7b1a6) }) {
+  if (m.level < 2) return; for (const o of [a, b]) block(m, f, u0 - 0.02, u1, o - 0.02, o + 0.02, y - 0.08, y, look, { c: 0.005, back: true });
+  for (let u = u0 + 0.1; u < u1 - 0.05; u += gap) block(m, f, u, u + 0.045, Math.min(a, b) - 0.1, Math.max(a, b) + 0.14, y, y + 0.025, look, { c: 0.004, back: true });
 }
 
 // Boulders heaped into a wall along [u, o, foot, top] points, each its own shape and smooth, the face at `side` of the line and the top; behind them stands the mapped wall.
