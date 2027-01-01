@@ -87,6 +87,8 @@ What is fixed to a house: aerials, lamps, name slates, meters, pipes.
 - `fairyLights(f, line, seed = 1)`: Small white lamps on a dark wire, hung in shallow loops from one point [u, o, y] of a frame to another.
 - `bentPipe(f, places, look = white, r = 0.034)`: A thin round pipe through places [u, o, y], for a rain pipe that turns aside or runs out over a roof.
 - `telegraphPole([x, z], y0, y1, { turn = 0.2, look = TARRED } = {})`: A telegraph pole at [x, z], from y0 to y1, with two short irons at its head; turn: which way those point.
+- `basketBracket(f, u, o, y, look = ENAMEL)`: A bracket on a wall with a hanging basket on it, the basket's earth at y; its plants are the house's own.
+- `hoseCoil(f, u, y, look = HOSE)`: A garden hose hung in a coil on a wall, its middle at u, y.
 - `wire(f, points, look = WHITE, r = 0.007)`: A wire or thin pipe through points [u, o, y].
 - `boomAerial(f, a, b, n, wide, look = IRON)`: A television aerial of the old sort: a boom from one point [u, o, y] to another, `n` rods across it, each `wide` long.
 - `wallAerial(f, u, o, y, l)`: A television aerial lying flat along a wall, l long.
@@ -133,6 +135,10 @@ What stands in a garden or on a terrace: chairs, tables, parasols, barbecues, po
 - `panelSunshade(f, u, o, y, { lean = 0, seed = 0, r = 1.12, high = 2.32, colours = [0x5b2f86, 0xf0eef2] } = {})`: A big sunshade of eight panels in two colours by turns, with a hanging edge; lean: how far it tips along u, seed: turns it on its pole.
 - `castSeat(f, u0, o0, y, turn, { long: len = 1.5, paint = 0xefeee8 } = {})`: A painted garden seat: three boards to its back, its scrolled ends of cast iron. u, o: the end it starts from, at the back; `long` runs from there.
 - `netChair(f, u, o, y, turn)`: A garden chair of black net stretched on a tube frame, with arms (P1524).
+- `slatChair(f, u, o, y0, turn = 0, look = ALLOY)`: A stacking armchair of aluminium, its back four slats, each arm one tube with the front leg. y: the ground. turn: the way its sitter looks, 0 along o, a quarter turn to -u.
+- `cafeTable(f, u, o, y, { l = 0.75, w = 0.75, high = 0.735, round = false, look = ALLOY } = {})`: A square or long table of the same, l along u and w along o; round: on one foot, l across.
+- `leaningBoard(f, { u0, u1, o, y0, y1, lean = 0.14, look, thick = 0.03 }, write = null)`: A board that leans back, its foot at o and y0; lean: how far back for each metre up. write(g) letters it: g is a frame bent to its face, o outward from it.
+- `leaningParasol(f, p, q, look = gloss(0x1d1e20, 'black'))`: A parasol folded and leant, from its foot p to its tip q, both [u, o, y]: a pole in hanging folds of cloth.
 - `openAirer(f, u, o, y, top)`: A clothes airer that turns on its post, open.
 - `loweredAirer([x, y, z], turn)`: A rotary airer, its arms half let down (P1505 has one by each chalet, blue-green).
 - `castTableSet(f, u, o, y)`: A round table of cast metal with six chairs, and a parasol through it (P1421).
@@ -219,6 +225,7 @@ Plants of a place, from its rows in tools/scenery/own/ or given in the house's o
 - `roseHeads(over, eye, rays, { petal = PETAL, heart = PETAL_HEART, size = 0.055 } = {})`: Full-blown roses on a thicket, each where a photograph has it: eye is where the photograph was taken from, rays which way each flower lies from there, over what `thicket` gave back.
 - `forkedTrunk([x, z], y0, fork, heads, { r = 0.21, look = PALM_BARK } = {})`: The bare trunk of an old cabbage palm that forks: at [x, z], from y0 to the fork, then a bough to each of heads [turn, how far out, height]. Put a `darkcrown` or `crown` on each in the garden's rows.
 - `palmTree(f, { low, fork, r = 0.1, heads, kind = 'palecrown', bark = of('concrete', 0x8c8070), far = 0x66763c, skirt = 0 })`: A palm or yucca of its own shape: a trunk from `low` to `fork` ([u, o, y]), a branch to each of `heads` [u, o, y, size], a crown of `kind` on it, and `skirt` dead leaves hanging against the trunk. far: the colour of its heads from further off.
+- `forkedPalm(f, { at: [u, o], foot, fork, r = 0.12, heads, plumes = [], kind = 'darkcrown', plume = 0.62 })`: An old cabbage palm built limb by limb, as a photograph has it: its trunk at `at` [u, o] from `foot` to `fork`, r thick, a limb to each of `heads` [u, o, y, size], and its dead flower stalks where `plumes` [u, o, y] says. kind: the leaves, a head of garden.js.
 - `brownPalm(f, u, o, y, high)`: An old palm, its two heads gone brown in the wind (P1240, P1241).
 - `forkedPalm(f, u, o, y, high, heads, seed, dead = 0)`: A cabbage palm with a thin stem that forks low, each limb a small round head of blades; dead: bare limbs as well (P1311, P1251).
 - `youngPalm(f, u, o, y, size)`: A young cabbage palm, all blades from the ground (P1291).
@@ -369,7 +376,7 @@ Windows, doors and what goes with them, more than kit.js has: what a wall leaves
 ### kit/yardwalls.js
 Walls, boulders and fences of gardens and yards, along a line of places.
 
-- `lineWall(f, line, { foot, top, wide = 0.45, seed = 1, how = OLD_RUBBLE, cap = CUT, sides = [1, -1] })`: A mortared wall along [u, o] points, a row of rough stones laid along its top. foot, top: [height, height] at its ends.
+- `lineWall(f, line, { foot, top, wide = 0.45, seed = 1, how = OLD_RUBBLE, cap = CUT, sides = [1, -1], capLong = [0.35, 0.8], lip = 0.03 })`: A mortared wall along [u, o] points, a row of rough stones laid along its top. foot, top: [height, height] at its ends; capLong: the shortest and longest of the top stones, which stand out by `lip`.
 - `dryWall(f, line, side, seed, size = 0.4)`: Field stones laid dry along a line of [u, o, foot, top], shown on the side `side`; behind them a low core.
 - `fieldWall(f, line, foot, top, seed, wide = 0.34)`: A low wall of field stones along a line of [u, o], both faces.
 - `boulderLine(f, line, foot, top, how)`: Boulders laid dry along places [u, o, top], from `foot` up to `top` where none is said.
@@ -489,6 +496,7 @@ Walls, boulders and fences of gardens and yards, along a line of places.
 - `flecks`: `low`: how high it stands for its size; under 0.6 a flat carpet, as thick in the middle as at its edge
 - `stonecrop`: (P1393)
 - `hogweed`: the same habit under white heads (P716)
+- `redvalerian`: the crimson kind, each head a long full one (P48)
 - `deadheath`: a cushion that has died back, grey-brown (P1517)
 - `leafy`: a small shrub under a coat of bright leaves
 - `bramble`: brambles: small dark leaves, a few of them new (P1707)
@@ -500,6 +508,7 @@ Walls, boulders and fences of gardens and yards, along a line of places.
 - `redcrop`: a stonecrop gone red, as on a planted roof in June (P750)
 - `browncrop`: the same in brown cushions, dry (P750)
 - `redfuchsia`: a hardy fuchsia grown tall: small leaves, red bells hanging (P1559)
+- `oliveheath`: a heath-like cushion hanging over a wall, olive and brown (P48)
 - `maroonleaf`: a shrub with dark red leaves (P1160)
 - `cloud`: leaves and flowers all through a ball `size` across its half, not only on its skin
 - `creamplume`: a cabbage palm's flower head, full out (P1466)
