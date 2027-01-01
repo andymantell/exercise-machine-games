@@ -477,12 +477,12 @@ export function palmMops(m, heads, leaves = 60) {
   } });
 }
 
-// A hedge let grow: round shrubs of `leafMound` run together along [u, o] points from y, lumpy on top and at the sides, no two alike; from further off one plain clipped body. looks: its leaves' colours as hex; step: metres between shrubs; many: leaves to a square metre.
-export function looseHedge(m, f, line, y, { high = 1.8, wide = 2, looks, step = 0.85, many = 1000, seed = 1 }) {
-  if (m.level < 2) { hedgeAlong(m, f, line, y, { high: high * 0.96, wide: wide * 0.95, tint: looks.slice(0, 4), coat: 0.7 }); return; }
-  const tones = looks.map((h) => of('render', h)); let n = seed * 17; const inside = { ...tones[2], color: tones[2].color.map((v) => v * 0.45) };
+// A hedge let grow: round shrubs of `leafMound` run together along [u, o] points from y, lumpy on top and at the sides, no two alike; from further off one plain clipped body. looks: its leaves' colours as hex; step: metres between shrubs; many: leaves to a square metre; size, loose: as for `leafMound`, smaller and looser ones beside a camera; shade: how light the dark between its leaves is, a share of their own colour.
+export function looseHedge(m, f, line, y, { high = 1.8, wide = 2, looks, step = 0.85, many = 1000, size, loose, shade = 0.45, under, seed = 1 }) {
+  if (m.level < 2) { hedgeAlong(m, f, line, y, { high: high * 0.96, wide: wide * 0.95, tint: looks.slice(0, 4), coat: 0.7, under }); return; }
+  const tones = looks.map((h) => of('render', h)); let n = seed * 17; const inside = { ...tones[2], color: tones[2].color.map((v) => v * shade) };
   for (let i = 1; i < line.length; i++) { const [a, b] = line[i - 1], [c, d] = line[i], L = Math.hypot(c - a, d - b), k = Math.max(1, Math.round((L - (i < line.length - 1 ? 0 : wide * 0.5)) / step)), e = [(c - a) / L, (d - b) / L], from = i > 1 ? 0 : wide * 0.42, to = L - (i < line.length - 1 ? 0 : wide * 0.42);
-    for (let j = 0; j <= k; j++) { n += 1; if (i > 1 && !j) continue; const t = from + ((to - from) * j) / k, off = (chance(n * 3.1) - 0.5) * wide * 0.14, r = wide * (0.44 + 0.1 * chance(n * 1.7)), [x, , z] = f.at(a + e[0] * t - e[1] * off, b + e[1] * t + e[0] * off, 0), turn = n % tones.length; leafMound(m, [x, z, y], r, high * (0.9 + 0.17 * chance(n * 2.3)), { looks: [tones[turn], tones[turn], ...tones], many, inside, seed: n }); } }
+    for (let j = 0; j <= k; j++) { n += 1; if (i > 1 && !j) continue; const t = from + ((to - from) * j) / k, off = (chance(n * 3.1) - 0.5) * wide * 0.14, r = wide * (0.44 + 0.1 * chance(n * 1.7)), [x, , z] = f.at(a + e[0] * t - e[1] * off, b + e[1] * t + e[0] * off, 0), turn = n % tones.length; leafMound(m, [x, z, y], r, high * (0.9 + 0.17 * chance(n * 2.3)), { looks: [tones[turn], tones[turn], ...tones], many, size, loose, inside, seed: n }); } }
 }
 
 const LITTER = [0x8a5a34, 0x9c6a3e, 0x74492b, 0xa87c4c, 0x6a4a34, 0xb58e5e].map((h) => of('render', h));
@@ -709,4 +709,15 @@ export function featheryTree(m, F, u, o, y, high, leaf = 1, seed = 1, greens = F
   const spray = (p, d, size) => { for (let i = 0, k = Math.round((near ? 9 : 5) * leaf); i < k; i++) { const e = d.map((v, j) => v * 0.8 + (r() - 0.5) * 1.1 + (j === 1 ? 0.25 : 0)), l = Math.hypot(...e), g = size * (near || full === 1 ? 1 : 1.5) * (0.6 + 0.7 * r()), w = near ? 0.009 * (full > 1 ? 1.7 : 1) : full > 1 ? 0.1 : 0.022, s = [-e[2] / l, 0, e[0] / l], at = (t, v) => p.map((x, j) => x + (e[j] / l) * g * t + s[j] * w * v); m.mesh.blade([at(0, 0), at(0.5, 1), at(1, 0), at(0.5, -1)], [e[0] * 0.3, 1, e[2] * 0.3], tones[Math.floor(r() * tones.length)], [0.7, 1, 1.1, 1]); } };
   const twig = (p, d, long, thick, depth) => { const bits = depth ? 4 : 6; for (let i = 0; i < bits; i++) { const q = p.map((v, j) => v + (d[j] * long) / bits); m.mesh.bar(p, q, thick * (1 - (0.75 * i) / bits), bark, near ? (depth ? (full > 1 && depth > 1 ? 3 : 4) : 8) : 3); const kids = depth === 0 ? (i ? 4 : 0) : depth === 1 ? (near ? 3 : 2) : 0; for (let k = 0; k < kids; k++) { const a = r() * 6.28, e = [d[0] * 0.6 + Math.cos(a) * wide, 0.55 + d[1] * 0.35, d[2] * 0.6 + Math.sin(a) * wide], l = Math.hypot(...e); twig(q, e.map((v) => v / l), depth ? 0.55 + 0.35 * r() : long * (0.42 - 0.045 * i), thick * (depth ? 0.45 : 0.36), depth + 1); } if (depth) spray(q, d, 0.3); p = q; d = [d[0] + (r() - 0.5) * 0.16, d[1] + 0.05, d[2] + (r() - 0.5) * 0.16]; const l = Math.hypot(...d); d = d.map((v) => v / l); } };
   twig(P, [lean, 1, lean], high * 0.92, high * 0.017, 0);
+}
+
+const VINE_LEAF = [0x55672c, 0x6a7a36, 0x48592a, 0x7c7a3c].map((c) => of('render', c));
+// Old climbers trained along wires across a wall (the cream house by Telegraph Tower, P409): wires: [[u0, u1, y], ...], drawn taut a little off the face `o`; arms: stems [[u, y], ...] with their thickness at the root, { line, r }, gnarled and tapering; leaves: how many young leaves to a metre of stem, in small bunches.
+export function wiredClimber(m, f, { o = 0, wires = [], arms = [], leaves = 26, wood = 0x5b4938, looks = VINE_LEAF, seed = 1 } = {}) {
+  if (m.level < 1) return; const near = m.level > 2, bark = of('render', wood), wire = of('render', 0x77736a);
+  if (near) for (const [a, b, y] of wires) m.mesh.bar(f.at(a, o + 0.045, y), f.at(b, o + 0.045, y), 0.005, wire, 3);
+  arms.forEach(({ line, r = 0.025 }, j) => { const S = seed + j * 31, pts = []; for (let i = 1; i < line.length; i++) { const [a, b] = [line[i - 1], line[i]], n = Math.max(1, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / (near ? 0.14 : 0.6))); for (let k = i > 1 ? 1 : 0; k <= n; k++) pts.push([a[0] + ((b[0] - a[0]) * k) / n, a[1] + ((b[1] - a[1]) * k) / n]); }
+    const at = pts.map(([u, y], i) => { const t = i / (pts.length - 1), w = near ? 0.05 * (chance(S + i * 3.3) - 0.5) : 0; return [...f.at(u + w, o + 0.06 + w * 0.4, y + 0.05 * (near ? chance(S + i * 5.7) - 0.5 : 0)), r * (1 - 0.65 * t)]; }); stem(m, at, bark, { sides: near ? 6 : 3, rough: near ? 0.3 : 0, seed: S }); if (m.level < 2) return;
+    for (let i = 1; i < pts.length; i++) { const [[a, y], [b, z]] = [pts[i - 1], pts[i]], n = Math.round(Math.hypot(b - a, z - y) * leaves * (near ? 1 : 0.35)), bunch = chance(S + Math.floor(i / 3) * 7.1); if (bunch < 0.35) continue; for (let k = 0; k < n; k++) { const s = S + i * 17 + k * 2.9, t = chance(s); oval(m, f, [a + (b - a) * t + 0.16 * (chance(s * 1.3) - 0.5), o + 0.07 + 0.11 * chance(s * 1.9), y + (z - y) * t + 0.24 * (chance(s * 2.3) - 0.35)], [chance(s * 3.1) - 0.5, 1, 0.5], (near ? 0.045 : 0.085) * (0.7 + 0.7 * chance(s * 4.1)), looks[Math.floor(chance(s * 5.3) * looks.length)], 0.95, Math.floor(s)); } }
+  });
 }

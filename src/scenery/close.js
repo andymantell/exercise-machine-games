@@ -180,6 +180,7 @@ export const PLACES = [
   { name: 'lumber', x: 1951.0, z: -6026.4, turn: 1.2 }, { name: 'groundsheet', x: 1954.6, z: -6034.1, turn: 0.5, size: 1.35 }, { name: 'kayak', tint: 0x4f8fd8, x: 1966.0, z: -6030.2, turn: 0.4, long: 3.4 },
   { name: 'trough', x: 1947.4, z: -6035.3, turn: 1.9, size: 0.55, tint: 0x2f9a74, pale: 0.9 }, { name: 'buoy', x: 1946.7, z: -6037.1, turn: 0.4, size: 0.5, tint: 0xff5a1e, pale: 1 }, { name: 'can', x: 1945.5, z: -6036.2, turn: 0.9, size: 0.6, tint: 0xd8342a, pale: 0.9 }, { name: 'can', x: 1946.5, z: -6035.6, turn: 2.1, size: 0.6, tint: 0x2f9a4a, pale: 0.9 }, { name: 'coil', x: 1946.8, z: -6034.4, turn: 0.2, size: 1.1 },
   { name: 'kayak', tint: 0x35b4e0, x: 1467.0, z: -6155.6, turn: 1.925, long: 3.4, over: 0.43, pale: 0.35 }, { name: 'kayak', tint: 0x1c5fc6, x: 1468.0, z: -6155.0, turn: 2.05, long: 3.4, over: 0.43, pale: 0.35 }, // laid upside down on the turf above Lower Town Quay (P297)
+  { name: 'kayak', tint: 0xd8483a, x: 921.47, z: -1058.55, turn: -0.637, y: 9.1, long: 4.6, over: 0.43, pale: 0.3 }, // before the store on the lane behind Porthloo, St Mary's (P1657)
   { name: 'kayak', tint: 0xd98a90, x: -1591.40, z: 1533.35, turn: 3.1416, y: 7.27, long: 3.4, over: 0.43, pale: 0.35 },
   { name: 'kayak', tint: 0x3fb8a0, x: -1593.49, z: 1533.69, turn: 3.094, long: 3.4, over: 0.43, pale: 0.35 },
   { name: 'kayak', tint: 0x3fb8a0, x: -1592.34, z: 1535.80, turn: -2.470, long: 3.4, over: 0.43, pale: 0.35 }, // laid upside down on the rough grass below the store by the Turk's Head (P1095)
@@ -213,7 +214,7 @@ export const PLACES = [
   { name: 'glasshouse', x: 2096.21, z: -6163.84, turn: 1.3245, y: 12.2 },
   { name: 'k6', x: 3023.14, z: -5540.15, turn: -0.487, y: 27.8, lit: 'always' }, // Higher Town, St Martin's, by the slate house (P710, P831; the map has it 2.5 m to the east)
   { name: 'k6', x: 2096.25, z: -6152.6, turn: -1.83, y: 11.75, lit: 'always' },
-  { name: 'k6', x: -1897.35, z: 1847.6, turn: 3.18, y: 23.97, lit: 'always' }, // Middle Town, St Agnes (P1638, P1665; the height survey has it 2 m from the map's place)
+  { name: 'k6', x: -1897.68, z: 1847.53, turn: 3.25, y: 23.94, lit: 'always' }, // Middle Town, St Agnes (P1638, P1665; the height survey has it 2 m from the map's place)
   { name: 'k6', x: -1944.4, z: -5405.35, turn: -0.37, y: 5.3, lit: 'always' }, // Bryher's, on the grass above Fraggle Rock (P269; the laser survey has its roof on the same spot)
   { name: 'k6', x: 321.11, z: -539.42, turn: -0.405, y: 4.45 }, // in the front garden of Evergreen Cottage, Hugh Town (P1406; made/evergreen.js)
   { name: 'gatepost', x: 2096.6, z: -6150.75, turn: 0.964, y: 11.5 },
