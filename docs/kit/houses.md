@@ -19,6 +19,9 @@ Look here for the nearest thing to what your photograph shows, and open only tha
 - `baytree.js` (rubble cottage, stone porch, cottage garden: `berries` over a bush, `lavender`)
 - `maryshall.js` (a hotel: hipped slates, square bays, a great stack with its flue, wings, tables on the lawn; `cross`, `rear` and `lid` make its many plain walls and flat roofs in a line each; `blossom` and `copperleaf` for small trees seen through)
 - `claremont.js` (rough granite under new boards)
+- `claremontrow.js` (Claremont's four neighbours from one table, `HOUSES`: render and granite by turns under one long roof, two dormers with slates hung on their cheeks, stone in the sides of the openings, pots along the foot)
+- `samphire.js` (a square rendered house under brown rolled tiles, a hood on long brackets over a blue door)
+- `monaveen.js` (a white cottage with a coping between it and the next roof, a slated lean-to porch, a gabled greenhouse, a lane wall in stretches with two gates and a boulder on each pier; a thin cabbage palm by hand)
 - `belmont.js` and its twin `avoca.js` (villas with raised corner blocks and canted bays, both from `src/scenery/kit-villa.js`: `cantedBay`, `raised`; Avoca adds a hipped roof under red tiles, a drive, a bed behind a boulder wall and `buggy.js`, the golf buggy)
 - `appletree.js` (a glazed gable standing forward, a flat lid behind the ridge, a rubble screen, woven chairs)
 - `garrisongate.js`, `gatehousecottage.js`, `garrisonhouses.js` (the Garrison Gate and the three old houses round it, solved together: a cut doorway with mouldings run round it (`round`), a vault, a bellcote and its bell; `OLD` is weathered brown and pink rubble that reads as rough stone and not as pebbles; `rake`, gable copings of rough stones; `iron`, railings; `lineWall`, a garden wall along any line; a hanging lantern; a catslide with a pair of hipped dormers. `greenaeonium`, `hanger`, `capedaisies` in garden.js)
@@ -42,6 +45,7 @@ Look here for the nearest thing to what your photograph shows, and open only tha
 - `middle.js`: The middle of Hugh Town's harbour front: the houses on Town Beach that two photographs from the harbour show square on, the tall house by the hotel and
 - `westfront.js`: The west half of Hugh Town's harbour front, from the Mermaid by the quay gate to the Atlantic Hotel on its posts. Openings and heights were read off
 - `harbourside.js`: The Harbourside on St Mary's Quay, with what stands on the quay before it, off two photographs of 2011 lined up with the game's camera (P199 from Town
+- `bayview.js`: Bay View Terrace, Porthmellon (P331, P1526, P1521, P1547): a long white row of six ids made as one front in one frame, `UP` and `DOORS` giving its openings and `CUTS` each house's share. Cement stacks across the ridge (`stack`), a television aerial (`aerial`), telegraph poles with sagging wires (`pole`, `wire`), a glazed lean-to (`leanTo`), flat-roofed and gabled back wings (`flatRoof`, `wing`). Number 4's garden (`four`): dry walls of beach stone (`dry`), seats of granite slabs (`slabSeat`), stone troughs (`trough`), a big `agave`, a rotary airer, cabbage palms that fork (`PALMS`).
 - `hughstreet.js`: The corner of Hugh Street and The Bank in Hugh Town, 2011: the street end of the Atlantic Hotel with its glazed bar, the Atlantic Inn beside it, the Kavorna
 
 ## Tresco

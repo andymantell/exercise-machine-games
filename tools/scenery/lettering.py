@@ -45,6 +45,7 @@ SIGNS = {
     "indoor": ("INDOOR", "rokkitt", 700, 0.92, 0.1, 0, 0),  # black on white, a slab serif (P1398)
     "pool": ("POOL", "rokkitt", 700, 0.92, 0.1, 0, 0),
     "claremont": ("CLAREMONT", "cabin", 400, 1.1, 0.42, 0, 0),  # thin, widely spaced capitals on a steel plate by the door (P1496)
+    "samphire house": ("Samphire", "tinos", 700, 1.05, 0.05, 0, 0),  # white on a small black plate (P1404)
     "harbour lights": ("Harbour Lights", "tinos", 400, 0.98, 0.03, 0.03, 0.006),  # white on slate over the door (P1378)
     "belmont": ("BELMONT", "tinos", 700, 0.92, 0.05, 0, 0.012),  # gold leaf on the board over the door (P1478)
     "2024": ("2024", "libre-baskerville", 400, 0.95, 0.03, 0, 0.012),  # cut in the date stone on Dolphin House's new end (P1202)
