@@ -14,7 +14,7 @@ import { casement } from '../kit/windows.js';
 import { lichen } from '../recipes.js';
 
 const A = new Frame(593.812, -445.604, -0.3971, 0.9178), B = new Frame(584.403, -432.307, -0.4523, 0.8919), C = new Frame(567.897, -429.1, -0.3394, 0.9407), D = new Frame(578.296, -453.404, -0.4389, 0.8985);
-const WHITE = of('render', 0xf0f0ef), PALE = of('render', 0xdedbd4), GREY = of('render', 0xbdb8b1), ASH = of('render', 0xc9c3bb), CREAM = of('render', 0xf0e6cf), TRIM = gloss(0xf2f3f3), NAVY = gloss(0x31354c, 'blue'), LEDGE = of('render', 0xe4e3e0), SLAB = of('concrete', 0xa19d94), POT = of('render', 0xd8cdb2);
+const WHITE = of('render', 0xf0f0ef), PALE = of('render', 0xdedbd4), GREY = of('render', 0xbdb8b1), ASH = of('render', 0xc9c3bb), CREAM = of('render', 0xf0e6cf), TRIM = gloss(0xf2f3f3), NAVY = gloss(0x31354c, 'blue'), LEDGE = of('render', 0xe4e3e0), SLAB = of('concrete', 0xa19d94), POT = of('render', 0xd8cdb2), STONE = of('concrete', 0xaaa397);
 const SLATES = { slates: { slate: [0x4e5259, 0x565a61, 0x484c53, 0x595a5c], growth: [0x8a7a58, 0x967a4e, 0x7c7462], grown: lichen({ ridge: 0.45, all: 0.05 }), wide: 0.3, gauge: 0.22, vary: 0.2 }, cover: of('slate', 0x50545b), crest: of('concrete', 0x85745c) };
 const NEWER = { slates: { slate: [0x424753, 0x494e5b, 0x3d424e], growth: [0x6d7180], grown: () => 0.02, wide: 0.3, gauge: 0.22, vary: 0.14 }, cover: of('slate', 0x434855), crest: of('concrete', 0x5b6070) };
 
@@ -58,7 +58,7 @@ const SMALLER = { f: B, seed: 23, look: PALE, ends: ASH, fascia: gloss(0xc9c7cb)
   stack: { u0: 2.74, u1: 3.96, top: 21.93, look: of('render', 0xefece6) }, lid: { u0: -0.75, u1: 8.9, o: -0.47, y: 18.56 },
   lower: { u0: -0.66, u1: 8.5, o: -0.9, foot: 14.6, look: WHITE, holes: [win(-0.58, 0.02, 16.42, 18.14, [-0.24], [0.42, 0.3]), win(0.5, 2.72, 17.14, 18.14), win(3.9, 5.0, 17.14, 18.14, [4.45], [0.3, 0]), win(5.6, 7.6, 17.14, 18.14, [6.6])] },
   rear: [win(6.3, 7.6, 19.35, 20.0, [6.95]), door(4.2, 5.1, 18.56, 20.02), win(1.2, 2.6, 19.35, 20.0, [1.9])],
-  more(m, f) { m.box(f, -0.75, 0.15, -0.9, -0.35, 16.02, 16.18, SLAB, { under: true, back: true }); if (m.level >= 1) torSlab(m, ROCK, ROCKS, { o0: -1.9, o1: 0, lean: 0.35, round: 0.35, rough: 0.05, lichen: 0.35, tones: [0xa9a296, 0xb5aea2, 0x9c958a], n: 3 }); } };
+  more(m, f) { m.box(f, -0.75, 0.15, -0.9, -0.35, 16.02, 16.18, SLAB, { under: true, back: true }); if (m.level >= 1) torSlab(m, ROCK, ROCKS, { o0: -1.9, o1: 0, lean: 0.35, round: 0.35, rough: 0.05, lichen: 0.35, tones: [0xa9a296, 0xb5aea2, 0x9c958a], n: 3 }); else { m.flat(ROCK, ROCKS.map(([u, y]) => [u, 0, y]), [0, 1, 0], STONE); m.flat(ROCK, [[0, 0, 19.6], [3.6, 0, 20.75], [3.6, -1.9, 20.75], [0, -1.9, 19.6]], [0, 0, 1], STONE); m.flat(ROCK, ROCKS.map(([u, y]) => [u, -1.9, y]), [0, -1, 0], STONE); } } };
 
 // C: between the white-framed bays its middle is navy, with a window in white on either side of the grey stack; at the left of its lower floor a blank pier stands out flush with the flat roof's edge.
 const NAVIED = { f: C, seed: 37, look: PALE, ends: GREY, fascia: gloss(0xbab7b8), foot: 11.8,
