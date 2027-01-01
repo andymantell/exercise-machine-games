@@ -185,6 +185,8 @@ import { CONNEMARA_CHALETS } from './connemarachalets.js';
 import { CAMPSITE_WHITE_SHED } from './campsitewhiteshed.js';
 import { AGNES_ISLAND_HALL } from './agnesislandhall.js';
 import { AGNES_SMALLEST_HOUSE } from './agnessmallesthouse.js';
+import { AGNES_LANES_END } from './agneslanesend.js';
+import { GUGH_HOUSES } from './gughhouses.js';
 import { BEHIND_TOWN_HALL } from './behindtownhall.js';
 import { ISLAND_HALL } from './islandhall.js';
 import { MARTINS_STORES } from './martinsstores.js';
@@ -331,6 +333,8 @@ import { BEACH_BUNGALOWS } from './beachbungalows.js';
 import { WEST_BUNGALOWS } from './westbungalows.js';
 import { PENNLYON_EAST } from './pennlyoneast.js';
 import { BEACH_WHITE_HOUSE } from './beachwhitehouse.js';
+import { PORTHCRESSA_BLUE } from './porthcressablue.js';
+import { OLD_TOWN_RED_ROW } from './oldtownredrow.js';
 
 // A line each, so that two branches adding a place do not clash (.gitattributes).
 import { GIG_SHED } from './gigshed.js';
@@ -643,6 +647,8 @@ export const MADE = {
   ...WEST_BUNGALOWS,
   ...PENNLYON_EAST,
   ...BEACH_WHITE_HOUSE,
+  ...PORTHCRESSA_BLUE,
+  ...OLD_TOWN_RED_ROW,
   ...WATCH_HOUSE,
   ...LIGHTHOUSE_COTTAGE,
   ...BAYWATCH_HOUSE,
@@ -729,6 +735,8 @@ export const MADE = {
   ...DOLPHIN_ROW, ...WHITE_BY_BAY_HOUSE,
   ...AGNES_ISLAND_HALL,
   ...AGNES_SMALLEST_HOUSE,
+  ...GUGH_HOUSES,
+  ...AGNES_LANES_END,
   ...BEHIND_TOWN_HALL,
   ...BELOW_HIGHER_TOWN,
 };
