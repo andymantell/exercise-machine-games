@@ -804,3 +804,8 @@ export function recessedFront(m, f, { u0, u1, from, to, o, back = 0.5, y0, top, 
   for (const [u, way] of [[from, 1], [to, -1]]) m.flat(f, [[u, o - back, y0], [u, o, y0], [u, o, top], [u, o - back, top]], [way, 0, 0], look);
   m.flat(f, [[from, o - back, top], [to, o - back, top], [to, o, top], [from, o, top]], [0, 0, -1], soffit);
 }
+
+// The wall between two houses of a row, drawn only from far off, so that a house looked at by itself is not open at its side: at u, looking `way`. ridge, front, back: [o, y] of the roof over it; it stops short of the fronts and under the slates, or a pale thread would show at every join.
+export function partyWall(m, f, u, way, { foot, ridge: [om, ym], front: [p, yp], back: [q, yq], look, short = 0.25, under = 0.22 }) {
+  const { g, s } = outward(f, u, way), y = (o) => (o > om ? ym - ((ym - yp) * (o - om)) / (p - om) : ym - ((ym - yq) * (om - o)) / (om - q)) - under, [a, b] = [q + short, p - short], line = [[a, y(a)], [om, ym - under], [b, y(b)]].map(([o, h]) => [s * o, h]).sort((i, j) => i[0] - j[0]); m.wall(g, { u0: line[0][0], u1: line[2][0], y0: foot, top: line, look });
+}
