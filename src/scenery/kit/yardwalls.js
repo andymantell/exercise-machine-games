@@ -521,10 +521,12 @@ export function lichenPost(m, f, u, o, y0, y1, { r = 0.15, pale = 0.3, dark = 0.
 
 // Ivy and rough turf standing out of the top of a wall of public/scenery/walls.json that is grown over (its kind 2; P44, P1535), leaf by leaf, close to only. line: [x, z, top, width] posts of that wall, its face on the right of the way it runs;
 // thick: leaves a square metre; looks: their colours.
-export function wallGrowth(m, line, { thick = 34, looks = [0x66782c, 0x55702a, 0x7c7a3c, 0x47601f, 0x8a7a48, 0x5d6a2e], seed = 1 } = {}) {
+export function wallGrowth(m, line, { thick = 130, looks = [0x66782c, 0x55702a, 0x7c7a3c, 0x47601f, 0x8a7a48, 0x5d6a2e], seed = 1 } = {}) {
   if (m.level < 3) return; const L = looks.map((h) => of('render', h)), up = (t) => { for (let i = 1; i < BANK.length; i++) if (t <= BANK[i][0]) { const [a, p] = BANK[i - 1], [b, q] = BANK[i]; return p + ((q - p) * (t - a)) / (b - a); } return BANK.at(-1)[1]; };
   for (let k = 1; k < line.length; k++) { const [x, z, y, wide] = line[k - 1], [X, Z, Y] = line[k], l = Math.hypot(X - x, Z - z), n = [-(Z - z) / l, (X - x) / l]; for (let i = 0, all = Math.round(l * wide * 1.35 * thick); i < all; i++) {
-    const q = (v) => chance(i * 1.37 + v * 19.1 + k * 7.3 + seed), t = q(1), s = -0.02 + 1.36 * q(2) ** 1.15, a = q(3) * 6.283, o = wide * (0.5 - s), h = 0.07 + 0.1 * q(4), w = 0.045 + 0.05 * q(5), p = [x + (X - x) * t + n[0] * o, y + (Y - y) * t + up(Math.max(0.02, s)) + 0.01, z + (Z - z) * t + n[1] * o], c = Math.cos(a), d = Math.sin(a), g = 0.7 + 0.5 * q(6), out = s < 0.1 ? 0.7 : 0.2;
-    m.mesh.blade([[p[0] - c * w, p[1], p[2] - d * w], [p[0] + c * w, p[1], p[2] + d * w], [p[0] + c * w * 0.5 - d * h + n[0] * out * 0.1, p[1] + h, p[2] + d * w * 0.5 + c * h + n[1] * out * 0.1], [p[0] - c * w * 0.5 - d * h, p[1] + h * 0.9, p[2] - d * w * 0.5 + c * h]], [-d * 0.4 + n[0] * out, 1, c * 0.4 + n[1] * out], L[Math.floor(q(7) * L.length)], [g * 0.7, g * 0.7, g * 1.15, g * 1.1]);
+    const q = (v) => chance(i * 1.37 + v * 19.1 + k * 7.3 + seed), t = q(1), s = -0.02 + 1.36 * q(2) ** 1.15, a = q(3) * 6.283, o = wide * (0.5 - s), p = [x + (X - x) * t + n[0] * o, y + (Y - y) * t + up(Math.max(0.02, s)) + 0.005, z + (Z - z) * t + n[1] * o], c = Math.cos(a), d = Math.sin(a), g = 0.65 + 0.5 * q(6), patch = Math.sin((x + (X - x) * t) * 1.9 + o * 2.3) * Math.sin((z + (Z - z) * t) * 1.3 - o) + 0.5 * q(8), color = L[Math.floor(q(7) * L.length)], at = (along, high, lean) => [p[0] + c * along - d * lean, p[1] + high, p[2] + d * along + c * lean];
+    // turf in some places, a bent blade each; ivy in others, one leaf lying out at a slant
+    if (patch > 0.1) { const h = 0.08 + 0.13 * q(4), w = 0.009 + 0.006 * q(5); m.mesh.blade([at(-w, 0, 0), at(w, 0, 0), at(0, h, h * 0.5)], [-d * 0.3, 1, c * 0.3], color, [g * 0.6, g * 0.6, g * 1.2]); }
+    else { const h = 0.05 + 0.035 * q(4), w = 0.02 + 0.016 * q(5), r = 0.02 + 0.05 * q(9); m.mesh.blade([at(0, r, 0), at(w, r + h * 0.25, h * 0.45), at(0, r + h * 0.35, h), at(-w, r + h * 0.25, h * 0.45)], [d * 0.3, 1, -c * 0.3], color, [g * 0.6, g * 0.95, g * 1.15, g * 0.95]); }
   } }
 }
