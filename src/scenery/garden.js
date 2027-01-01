@@ -343,6 +343,15 @@ const PLANTS = {
       if (h % 3 === 0) for (let i = 0; i < (fine ? 16 : 3); i++) { const b = i * 2.4, k = i / 16, w = fine ? 0.022 : 0.06, X = t[0] + Math.cos(b) * 0.04, Z = t[2] + Math.sin(b) * 0.04, Y = t[1] + 0.02 + 0.2 * k; m.blade([[X - w, Y, Z], [X + w, Y, Z], [X + Math.cos(b) * 0.03, Y + 0.05, Z + Math.sin(b) * 0.03]], unit(Math.cos(b), 0.5, Math.sin(b)), flat(i % 2 ? 0x4a3a2c : 0x63503c)); }
     }
   },
+  // A tree aloe spread into a bank: rosettes of thick arching pointed leaves, green gone bronze at the ends, crowded over each other (P1345).
+  aloe(m, x, y, z, size, seed, fine) {
+    const heads = Math.round((fine ? 13 : 6) * size * size) + 2, tones = [0x7d8a4a, 0x8f8a4c, 0x66763e, 0xa08a50, 0x8a6f45].map(flat);
+    if (fine) PLANTS.bush(m, x, y, z, size * 0.95, seed, fine, [0x4c5530, 0x3f4828].map(flat), 0.6, 0.2);
+    for (let h = 0; h < heads; h++) {
+      const u = (h + 0.4) / heads, a = h * 2.39996 + seed, r = Math.sqrt(1 - (1 - u) ** 2) * size * 0.62, t = [x + Math.cos(a) * r, y + size * (0.2 + 0.5 * (1 - u)) * (0.85 + 0.3 * rand(seed + h)), z + Math.sin(a) * r];
+      for (let i = 0, n = fine ? 17 : 6; i < n; i++) { const q = rand(seed + i + h * 20); strap(m, ...t, i * 2.4 + h, { long: 0.3 + 0.16 * q, wide: fine ? 0.055 : 0.13, lean: 0.2 + 1.05 * (i / n), droop: 0.3, look: tones[Math.floor(rand(seed + i * 3 + h * 7) * 5)] }); }
+    }
+  },
   // A young shrub of a few long upright shoots with grey-green leaves up them.
   shoots(m, x, y, z, size, seed, fine) {
     for (let k = 0, n = fine ? 9 : 5; k < n; k++) {

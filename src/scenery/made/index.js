@@ -63,7 +63,11 @@ import { MIDDLE } from './middle.js';
 import { MIDDLE_TOWN } from './middletown.js';
 import { NEW_GRIMSBY } from './newgrimsby.js';
 import { RED_ROOFS } from './redroofs.js';
-import { SEA_GARDEN } from './seagarden.js';
+import { GARAGE, SEABREEZE } from './seabreeze.js';
+import { JUST_HOME, PORTH, TERRACE_GARDEN } from './justhome.js';
+import { OCEAN_VIEW } from './oceanview.js';
+import { THE_MOORINGS } from './themoorings.js';
+import { SEA_GARDEN, by } from './seagarden.js';
 import { SEA_GARDEN_SLATE } from './seagardenslate.js';
 import { LIFEBOAT_STATION } from './lifeboatstation.js';
 import { ST_AGNES_CHURCH } from './stagneschurch.js'; // w234155614 has no row in buildings.json: landmarks.js draws it
@@ -129,6 +133,12 @@ export const MADE = {
   ...LOWER_STRAND,
   ...TURKS_HEAD,
   ...RED_ROOFS,
+  1067847993: by(SEABREEZE), // Seabreeze, Ocean View, The Moorings, Porth and Just Home, Old Grimsby
+  1135521831: by(GARAGE),
+  232633910: by(OCEAN_VIEW),
+  493959656: by(THE_MOORINGS),
+  493959657: by(PORTH),
+  493959658: by(JUST_HOME, TERRACE_GARDEN),
   ...SEA_GARDEN,
   ...SEA_GARDEN_SLATE,
   ...ST_AGNES_CHURCH,
