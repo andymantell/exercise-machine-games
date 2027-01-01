@@ -707,7 +707,7 @@ export function sheetShed(m, f, { u0, u1, ridge: [om, ym], front, back, foot, wa
     const low = head(S.o) + 0.03; m.box(f, u0, u1, Math.min(S.o, S.o + way * 0.05), Math.max(S.o, S.o + way * 0.05), low - (m.level < 1 ? 0.3 : 0.16), low, verge, { under: true }); // the board under the eave, against the wall
     if (spout && fine) gutter(m, f, a, b, e, v - 0.03, spout, way);
     for (const [u, side, from] of [[a, -1, golden.left], [b, 1, golden.right]]) sheetVerge(m, f, u, side, [om, ym], [e, v], { look: skin(0), from: from ?? 1.2, seed: seed + side });
-    for (const l of lights.filter((q) => q.side === way)) { const t = (d) => at(d / Math.abs(e - om)); milkyStrip(m, f, { u0: l.u0, u1: l.u1, top: t(l.from), foot: t(l.to), look: l.look ?? light, lift: 0.05, pitch }); }
+    for (const l of lights.filter((q) => q.side === way)) { const t = (d) => at(d / Math.abs(e - om)); milkyStrip(m, f, { u0: l.u0, u1: l.u1, top: t(l.from), foot: t(l.to), look: l.look ?? light, lift: fine ? 0.05 : 0.1, pitch }); }
   }
   const cuts = caps.length ? [] : [[a, b, crest]]; let u = a; if (caps.length) { for (const [p, q, l] of caps) { if (p > u + 0.05) cuts.push([u, p, crest]); cuts.push([p, q, l]); u = q; } if (b > u + 0.05) cuts.push([u, b, crest]); }
   for (const [p, q, l] of cuts) rolledRidge(m, f, p, q, om, ym, (fall(front) + fall(back)) / 2, l, { pitch, wide: 0.24, seed });

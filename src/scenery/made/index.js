@@ -63,6 +63,8 @@ import { VALHALLA } from './valhalla.js';
 import { ABBEY_COURT } from './abbeygardencourt.js';
 import { ABBEY_GLASSHOUSES } from './abbeyglasshouses.js';
 import { ISLAND_OFFICE } from './islandoffice.js';
+import { FLYING_BOAT_BARNS } from './flyingboatbarns.js';
+import { FLYING_BOAT_LANE } from './flyingboatlane.js';
 import { PENTLE_HOUSE } from './pentlehouse.js';
 import { BLOCKHOUSE_COTTAGES } from './blockhousecottages.js';
 import { ABOVE_CHURCH } from './abovechurch.js';
@@ -754,6 +756,8 @@ export const MADE = {
   ...SLATE_GABLE,
   ...BANK_HOUSES,
   ...ISLAND_OFFICE,
+  ...FLYING_BOAT_BARNS,
+  ...FLYING_BOAT_LANE,
   ...VALHALLA,
   ...ABBEY_COURT,
   ...ABBEY_GLASSHOUSES,
