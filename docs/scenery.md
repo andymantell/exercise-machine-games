@@ -66,7 +66,9 @@ Outlines traced on the LiDAR, deck heights measured from it. St Mary's Quay is a
 (the Harbour works of 2014 to 2015); its harbour face is the line the Scillonians berth on (`QUAY` in `src/boats/scillonians/passage.js`).
 Anneka's Quay on Bryher was built in 1990. Its deck is the same pale ribbed concrete as Lower Town Quay's (P152 shows the head of it, pale with faint ribs; their spacing and slant are borrowed). The others have no date here and always stand. Bollards on
 St Mary's Quay are placed **by eye**; its lamps stand where P1694 has them, its containers where P1137, P1694 and P234 do from 2015 on, to a few metres (`harbourside.js`). The land's own lump at each quay is drawn
-sunk, by `carver`; the heights that boats meet are not changed. The lifeboat lies on her mooring off it: [lifeboat.md](lifeboat.md).
+sunk, by `carver`; the heights that boats meet are not changed.
+St Mary's Quay has its sea wall made by hand (`src/scenery/made/quayseawall.js`), from the head of 2015 to The Mermaid's gate: cross-sections measured on the laser survey and set
+against P1118, P184, P108 and P1138. quays.js leaves those edges out (`drawn` in quays.json). How the wall goes on under water, the back of the steps at the head and each stone's place are **judged**. The setts on the road and the old quay (`quaypaving.js`) have their size and lie from P184 and P108, their places **by eye**. The lifeboat lies on her mooring off it: [lifeboat.md](lifeboat.md).
 
 Lower Town Quay is made from photographs of its deck and its sides: pale concrete, grooved crosswise with a crease part way out
 (`ribs` in quays.json), mooring rings in rusty pockets along the west edge and a post with black cones at the end. How far apart the

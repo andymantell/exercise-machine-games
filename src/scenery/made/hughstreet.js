@@ -8,10 +8,11 @@ import { LAYER } from '../textures.js';
 import gardens from './gardens.gen.js';
 import { lastHouse } from './mumfords.js';
 import { put } from './westfront.js';
-import { between as side, gloss, paint } from '../kit/basics.js';
-import { chainBasket, chalkedBoard, downpipe as drain, hangingSign as hung, hungBoard, noticeCase, picturePanel, windowTrough as trough } from '../kit/fittings.js';
-import { consoledDoorway } from '../kit/porches.js';
-import { scroll } from '../kit/shopfronts.js';
+import { between as side, gloss, of, paint, raised } from '../kit/basics.js';
+import { basket, chainBasket, chalkedBoard, downpipe as drain, hangingSign as hung, hungBoard, noticeCase, picturePanel, windowTrough as trough } from '../kit/fittings.js';
+import { columnPorch, consoledDoorway } from '../kit/porches.js';
+import { panedShopWindow, scroll } from '../kit/shopfronts.js';
+import { kerbedPavement } from '../kit/ground.js';
 import { laidWall, slateFacedDormer } from '../kit/walls.js';
 import { lettering } from '../kit/lettering.js';
 import { blackBand as banded } from '../kit/windows.js';
@@ -167,18 +168,32 @@ function street(m) {
   if (m.level > 1) for (const name of ['yellow east', 'yellow west']) run(L(name), -0.035, 0.035, 0.06, 0.06, YELLOW);
 }
 
-// The cafe across the road: white, its windows and boards picked out in a pale blue, small-paned bow windows either side of the doors.
+// The cafe across the road, as it was about 2010 (P117 and P191, solved together and laid flat): white, its windows, boards and doors picked out in a dusty blue, small-paned shop windows between the doors, thin black letters drawn by hand.
+const CAFESLATE = { layer: LAYER.slate, color: lin(0x5b5a54) }, CAFE = [[197.9, -595.03], [183.8, -598.93]], DUSTY = gloss(0x7291b0), CHALK = gloss(0xeef0f2), LIME = { ...WALLS.white, color: gloss(0xffffff).color }, SLATEBOARD = gloss(0x22302c, 'black'), PEN = gloss(0x2b2c2e, 'black');
 function kavorna(m) {
-  const { f, long } = side([198, -595], [183.9, -598.9]), dark = paint(0x26282b);
-  m.box(f, 0, long, 0, 0.03, 2.9, 3.4, dark);
-  const up = [[3.05, 3.95], [6.75, 7.6], [9.45, 10.35]], bows = [[1.4, 2.85], [7.0, 8.5]];
-  for (const [a, b] of up) { m.window(f, 0.03, { u0: a, u1: b, y0: 6.1, y1: 7.1, style: 'tall' }); for (const [u0, u1, y0, y1] of [[a - 0.12, a, 6, 7.1], [b, b + 0.12, 6, 7.1], [a - 0.15, b + 0.15, 5.98, 6.1]]) m.box(f, u0, u1, 0, 0.09, y0, y1, BLUE, { under: true }); }
-  for (const [a, b] of bows) { m.box(f, a - 0.05, b + 0.05, 0, 0.32, 3.55, 3.75, LOOK.white, { under: true }); m.box(f, a, b, 0, 0.27, 3.75, 5.0, LOOK.white); m.window(f, 0.28, { u0: a + 0.04, u1: b - 0.04, y0: 3.75, y1: 5.0, style: { split: [], vent: [0.5], grid: [6, 4] } }); m.box(f, a - 0.12, b + 0.12, 0, 0.42, 5.0, 5.16, BLUE, { under: true }); }
-  for (const [a, b, y0, y1, look] of [[5.45, 6.4, 3.3, 5.05, paint(0x8d9aa0)], [9.7, 10.55, 3.2, 4.85, dark]]) m.box(f, a, b, 0, 0.03, y0, y1, look);
-  for (const [a, b, y0, y1, look] of [[4.15, 5.0, 3.95, 5.1, paint(0x2f4d68)], [8.8, 9.35, 3.95, 4.8, dark], [10.75, 11.3, 3.8, 4.8, dark]]) { m.box(f, a, b, 0, 0.03, y0, y1, LOOK.white); m.box(f, a + 0.06, b - 0.06, 0.03, 0.04, y0 + 0.06, y1 - 0.06, look); }
-  for (const [text, a, b, y0, y1] of [['', 1.5, 2.8, 5.45, 5.85], ['kavorna', 4.95, 7.2, 5.15, 5.75], ['', 8.9, 11.35, 5.2, 5.65]]) { m.box(f, a, b, 0, 0.05, y0, y1, paint(0xe3e2dc), { under: true }); if (text) lettering(m, f, text, { mid: (a + b) / 2, o: 0.06, y: 5.3, high: 0.3, wide: 1.95, look: paint(0x75808c) }); }
-  hung(m, f, 11.5, 0.1, 0.95, 6.35, 7.35, [[0.35, paint(0x9cc48a)], [0.65, paint(0x2f6fb4)]]); drain(m, f, 0.25, 0, 3.4, 7.1, BLACK);
+  const { f, long } = side(...CAFE), fine = m.level > 1, sash = (u0, u1, y0, y1, more) => ({ u0, u1, y0, y1, style: { split: [], grid: [2, 2] }, make: 'sash', frame: 0.06, ajar: false, sill: false, deep: 0.12, paint: CHALK, ...more });
+  const up = [[2.77, 3.53], [6.42, 7.16], [9.05, 9.8], [11.5, 12.28]].map(([a, b]) => sash(a, b, 6.12, 7.06)), low = sash(11.24, 12.2, 3.82, 4.84), hole = (u0, u1, y0, y1) => ({ u0, u1, y0, y1, style: null, sill: false, deep: 0.34 }), doors = [hole(5.15, 6.12, 3.24, 5.17), hole(9.2, 10.22, 3.08, 5.08)], shops = [[1.25, 2.6], [6.72, 8.1]];
+  m.wall(f, { u0: -0.1, u1: long, y0: 2.6, top: [[-0.1, 7.12], [long, 7.12]], look: LIME, holes: [...up, low, ...doors] }); for (const [u, s] of [[-0.1, -1], [long, 1]]) m.flat(f, [[u, 0, 2.6], [u, -0.4, 2.6], [u, -0.4, 7.12], [u, 0, 7.12]], [s, 0, 0], LIME);
+  for (const [a, b] of [[0, 5.15], [6.12, 9.2], [10.22, long]]) m.box(f, a, b, 0, 0.018, 2.6, 3.47, BLACK);
+  for (const w of [...up, low]) { const e = 0.13, t = (a, b, c, d, o = 0.03) => m.box(f, a, b, 0, o, c, d, DUSTY, { under: true }); t(w.u0 - e, w.u0, w.y0, w.y1); t(w.u1, w.u1 + e, w.y0, w.y1); if (w === low) t(w.u0 - e, w.u1 + e, w.y1, w.y1 + 0.1); t(w.u0 - e - 0.06, w.u1 + e + 0.06, w.y0 - 0.09, w.y0, 0.09); }
+  for (const [a, b] of shops) { panedShopWindow(m, f, { u0: a, u1: b, y0: 3.68, y1: 4.95, grid: [6, 4], paint: CHALK, head: DUSTY, seed: a }); if (fine) lettering(m, f, 'kavorna pasties', { mid: (a + b) / 2, o: 0.19, y: 4.985, high: 0.05, wide: 1.2, look: gloss(0x8c8f93) }); }
+  if (fine) for (const u of [2.85, 6.3, 12.45]) basket(m, f, u, 0, 4.72, { r: 0.17, out: 0.26, leaf: [0x35462c, 0x3f5232, 0x2c3b26, 0x55663f], bloom: [0xa8324a, 0x7c3a6a], seed: u });
+  // the door under the name: deep in the wall, white, glazed above, its blue frame on the left and over it
+  m.box(f, 5.15, 6.12, -0.34, 0.1, 2.6, 3.24, paint(0xa39c90, LAYER.concrete)); m.door(f, -0.32, { u0: 5.47, u1: 6.12, y0: 3.24, y1: 5.02, kind: 'half', look: CHALK, frame: CHALK }); m.box(f, 5.36, 5.47, -0.34, -0.2, 3.24, 5.1, DUSTY); m.box(f, 5.36, 6.12, -0.34, -0.2, 5.02, 5.17, DUSTY, { under: true });
+  // the cafe's own, standing open on a dark room, its leaf folded back
+  m.box(f, 9.2, 10.22, -0.34, 0.02, 2.6, 3.08, paint(0x6f6a62, LAYER.concrete)); m.flat(f, [[9.2, -0.335, 3.08], [10.22, -0.335, 3.08], [10.22, -0.335, 5.08], [9.2, -0.335, 5.08]], [0, 1, 0], paint(0x2c241d)); m.box(f, 9.2, 9.27, -0.12, 0.025, 3.08, 5.14, DUSTY); m.box(f, 10.16, 10.22, -0.12, 0.025, 3.08, 5.14, DUSTY); m.box(f, 9.2, 10.22, -0.12, 0.025, 5.04, 5.14, DUSTY, { under: true });
+  m.flat(f, [[9.28, -0.08, 3.1], [9.42, -0.33, 3.1], [9.42, -0.33, 5.0], [9.28, -0.08, 5.0]], [1, 1, 0], CHALK); if (fine) m.flat(f, [[9.305, -0.1, 4.2], [9.41, -0.3, 4.2], [9.41, -0.3, 4.9], [9.305, -0.1, 4.9]].map(([u, o, y]) => [u + 0.006, o + 0.004, y]), [1, 1, 0], paint(0x54606a));
+  // the boards
+  for (const [text, a, b, y0, y1, high, wide, look, y] of [['kavorna takeaway', 1.27, 2.5, 5.42, 5.75, 0.13, 0.85, gloss(0xa9adb1), 5.53], ['kavorna', 4.47, 6.87, 5.28, 5.88, 0.36, 2.1, PEN, 5.41], ['kavorna bistro', 8.5, 10.95, 5.25, 5.88, 0.27, 2.25, PEN, 5.44]]) { m.box(f, a, b, 0, 0.05, y0, y1, DUSTY, { under: true }); m.box(f, a + 0.025, b - 0.025, 0.05, 0.058, y0 + 0.025, y1 - 0.025, CHALK); lettering(m, f, text, { mid: (a + b) / 2, o: 0.066, y, high, wide, look }); }
+  const lines = [[0.1, 0x22302c, 0xeceae4], [0.17, 0x22302c, 0xe6e4dc, 0.1], [0.12, 0x22302c, 0xc9d24a, 0.06], [0.33, 0x22302c, 0xd8d6cf, 0.045], [0.16, 0x22302c, 0xc86a4a, 0.045], [0.12, 0x22302c]];
+  chalkedBoard(m, f, 8.4, 9.1, 3.97, 5.12, lines, { edge: CHALK, rim: 0.05, seed: 3 }); chalkedBoard(m, f, 10.35, 11.05, 3.93, 5.1, lines, { edge: CHALK, rim: 0.05, seed: 7 }); chalkedBoard(m, f, 10.43, 10.93, 3.2, 3.88, [[0.2, 0x26241f, 0xc8a06a, 0.06], [0.8, 0x26241f, 0xbdb7a8, 0.04]], { edge: gloss(0xb5762f, 'red'), rim: 0.035, seed: 5 });
+  m.box(f, 3.93, 4.77, 0, 0.05, 3.96, 5.15, CHALK, { under: true }); m.box(f, 3.98, 4.72, 0.05, 0.058, 4.01, 5.1, gloss(0x24507e, 'blue')); m.box(f, 3.98, 4.72, 0.058, 0.062, 4.01, 4.62, SLATEBOARD); if (fine) { lettering(m, f, 'kavorna hunter', { mid: 4.27, o: 0.066, y: 4.97, high: 0.07, wide: 0.5, look: CHALK }); for (let i = 0; i < 4; i++) m.box(f, 4 + i * 0.18, 4.15 + i * 0.18, 0.058, 0.064, 4.66, 4.78, gloss([0xb9c8d4, 0x6f93ad, 0xd0d6d8, 0x7f9fb5][i])); for (let i = 0; i < 9; i++) m.box(f, 4.06, 4.6 - 0.12 * ((i * 7) % 3), 0.062, 0.064, 4.56 - i * 0.058, 4.575 - i * 0.058, gloss(i % 3 ? 0xa9b3a5 : 0xc9d24a)); }
+  if (fine) { m.box(f, 8.0, 8.09, 0, 0.03, 6.33, 6.77, DUSTY, { under: true }); m.mesh.bar(f.at(8.045, 0.02, 6.66), f.at(8.045, 0.32, 6.66), 0.014, IRON, 6); m.mesh.bar(f.at(8.045, 0.02, 6.45), f.at(8.045, 0.2, 6.66), 0.01, IRON, 5); } // a bracket with no sign on it
+  drain(m, f, 0.06, 0, 3.1, 7.05, BLACK);
 }
+// The tar pavement that sweeps round from the post office past the cafe to the bank, behind a granite kerb almost flush with the road and a yellow line (P117; P191 sees the same kerb from further off).
+const ROUND = [[[1.9, 0.05, 3.66], [3.4, 0, 3.6], [5.6, 0, 3.56], [8, 0, 3.54], [9.5, 0, 3.54], [11, 0, 3.54], [14.7, 0, 3.54], [15.1, 1.2, 3.54], [15.5, 2.5, 3.54], [16.3, 4.9, 3.52], [17.4, 8.6, 3.5]], [[3.45, 2.35, 3.58], [4.4, 2.9, 3.56], [5.5, 3.08, 3.54], [6.8, 3.05, 3.53], [8.1, 3.25, 3.52], [9.35, 3.7, 3.52], [10.5, 4.3, 3.51], [11.2, 4.85, 3.51], [12.1, 5.9, 3.5], [13.2, 7.3, 3.49], [14.8, 9.6, 3.48]]];
+const round = (m) => { for (const [i, j, line] of [[0, 7, 0], [6, 11, 0.22]]) kerbedPavement(m, side(...CAFE).f, ...ROUND.map((r) => r.slice(i, j)), { look: of('concrete', 0x5f5d5a), drop: 0.05, line }); };
 
 // Barge boards crossed near the top of the post office's two gables.
 function office(m) {
@@ -190,13 +205,30 @@ function office(m) {
   }
 }
 
+// The bank's street front about 2010 (P117, P191): a porch of two round columns and two flat ones on granite, under a green and white head with a lead top; a white flagpole slanting out over it, raised navy letters, a hanging sign with a black horse. u from Kavorna's end.
+const BANKGREEN = gloss(0x1f7d3a), COLUMN = gloss(0xeeeeea), DEEPBLUE = gloss(0x1d2858, 'blue'), GRANITE = paint(0x8a8378, LAYER.concrete), HORSE = [ // rearing, in flat pieces
+  [[-0.14, 0.0], [0.1, -0.03], [0.14, 0.09], [-0.12, 0.14]], [[0.02, -0.03], [0.1, -0.03], [0.17, 0.02], [0.14, 0.1], [0.04, 0.1]], [[-0.14, 0.0], [-0.03, 0.02], [-0.07, 0.15], [-0.16, 0.29], [-0.21, 0.27]], [[-0.21, 0.27], [-0.16, 0.29], [-0.18, 0.33], [-0.23, 0.31], [-0.28, 0.2], [-0.25, 0.19]],
+  [[-0.14, 0.04], [-0.1, 0.0], [-0.22, -0.07], [-0.24, -0.04]], [[-0.24, -0.04], [-0.22, -0.07], [-0.25, -0.16], [-0.27, -0.15]], [[-0.13, 0.08], [-0.13, 0.02], [-0.25, 0.05], [-0.25, 0.08]], [[-0.25, 0.08], [-0.25, 0.04], [-0.29, -0.03], [-0.31, -0.02]],
+  [[0.03, 0.0], [0.11, 0.0], [0.07, -0.13], [0.03, -0.12]], [[0.03, -0.12], [0.07, -0.13], [0.09, -0.27], [0.05, -0.27]], [[0.09, 0.02], [0.17, 0.02], [0.17, -0.11], [0.13, -0.11]], [[0.13, -0.11], [0.17, -0.11], [0.22, -0.25], [0.18, -0.25]], [[0.14, 0.1], [0.16, 0.04], [0.26, -0.02], [0.27, 0.06], [0.2, 0.12]]];
+function lloyds(m, f) {
+  const A = 1.19, B = 2.4, floor = 3.55; columnPorch(m, f, { posts: [A, B], out: 1.25, steps: [[2.6, 3.34, 0.55, 0.62], [3.34, floor, 0.3, 0.3]], floor, base: 3.9, head: 6.8, band: [[0.2, 0.19, BANKGREEN], [0.05, 0.24, BANKGREEN], [0.27, 0.19, COLUMN], [0.09, 0.23, BANKGREEN], [0.09, 0.29, BANKGREEN], [0.08, 0.35, BANKGREEN], [0.08, 0.42, LEAD]], look: COLUMN, stone: GRANITE, foot: BLACK });
+  // the door in its reveal, painted a pale green, and the small plate beside the porch
+  m.box(f, A + 0.2, B - 0.2, 0, 0.02, floor, 6.55, paint(0xdde0cf)); m.door(f, 0.03, { u0: A + 0.3, u1: B - 0.28, y0: floor, y1: 5.75, kind: 'half', look: gloss(0x8fb59a), frame: COLUMN }); m.window(f, 0.03, { u0: A + 0.3, u1: B - 0.28, y0: 5.8, y1: 6.45, style: { split: [] }, make: 'casement', frame: 0.05, paint: COLUMN });
+  m.box(f, 3.05, 3.3, 0, 0.02, 4.8, 5.37, COLUMN, { under: true });
+  lettering(m, f, 'lloyds tsb', { mid: 4.47, o: 0.05, y: 7.36, high: 0.36, wide: 1.36, look: DEEPBLUE });
+  // the flagpole, held by two stays; its length and slant are good to about half a metre
+  const foot = f.at(2.5, 0.06, 8.2), tip = f.at(2.42, 2.4, 10.62); m.mesh.bar(foot, tip, 0.038, { ...COLUMN, whole: true }, m.level > 2 ? 10 : 4); if (m.level > 1) { m.box(f, 2.4, 2.6, 0, 0.05, 8.08, 8.34, GRANITE, { under: true }); const on = f.at(2.42, 2.27, 10.48); for (const u of [1.9, 3.7]) m.mesh.bar(f.at(u, 0.02, 8.15), on, 0.005, IRON, 3); m.mesh.lathe({ x: tip[0], z: tip[2], sides: 9, rings: [[0.02, 10.6], [0.06, 10.64], [0.06, 10.68], [0.01, 10.71]], ...COLUMN }); }
+  hungBoard(m, f, 6.1, { o0: 0.14, o1: 0.84, y0: 6.95, y1: 7.9, face: COLUMN, edge: DEEPBLUE, arm: 8.02, iron: IRON, words: [['lloyds tsb', 0.1, 0.13, 0.55, DEEPBLUE, 0]], draw: (g, mid) => { const q = (a, b, c, d, look, o) => m.flat(g, [[mid + a, o, c], [mid + b, o, c], [mid + b, o, d], [mid + a, o, d]], [0, 1, 0], look); q(-0.32, 0.32, 7.19, 7.87, gloss(0x6aa6d8), 0.004); q(-0.32, 0.32, 7.19, 7.34, gloss(0x6fa53f), 0.006); HORSE.forEach((p, i) => m.flat(g, p.map(([u, y]) => [mid + u, 0.009 + i * 0.0004, 7.5 + y]), [0, 1, 0], gloss(0x141517, 'black'))); } });
+}
+
 // The white house at the bend, a bank for many years (P117, P191): its stacks, one on the end by the raised garden and a slighter one on the ridge, and its black foot.
 const LLOYDS = [[177.1, -608.85], [183.5, -608.35], [183.75, -598.8]];
 function bank(m) {
   const { f, long } = side(LLOYDS[1], LLOYDS[0]), L = WALLS.white, e = side(LLOYDS[2], LLOYDS[1]), pot = paint(0xa04a34);
   for (const [u, o, w, top] of [[3.08, -0.42, 1.55, 15.35], [3.2, -8.9, 0.85, 15.0]]) { m.box(f, u - w / 2, u + w / 2, o - 0.4, o + 0.42, 10.5, top, L, { back: true }); m.box(f, u - w / 2 - 0.07, u + w / 2 + 0.07, o - 0.47, o + 0.49, top, top + 0.16, L, { back: true, under: true }); if (m.level > 1) m.mesh.bar(f.at(u, o, top + 0.1), f.at(u, o, top + 0.55), 0.13, pot, 9); }
   for (const [g, l] of [[f, long], [e.f, e.long]]) m.box(g, -0.02, l + 0.02, 0, 0.03, 3, 4.1, BLACK, { under: true });
-  if (m.level > 1) { const at = e.long - 0.95; m.box(e.f, at - 0.05, at + 0.05, 0, 0.03, 6.95, 7.4, IRON); m.mesh.bar(e.f.at(at, 0, 7.12), e.f.at(at, 0.62, 7.2), 0.02, IRON, 4); m.box(e.f, e.long - 0.42, e.long - 0.14, 0, 0.015, 4.3, 4.5, paint(0xe0a51e), { under: true }); } // an iron arm with nothing on it now, and a yellow plate
+  const [x, , z] = e.f.at(-0.55, 0, 0); raised(0.33, (n) => lloyds(n, new Frame(x, z, ...e.f.t)))(m);
+  if (m.level > 1) m.box(e.f, e.long - 0.42, e.long - 0.14, 0, 0.015, 4.3, 4.5, paint(0xe0a51e), { under: true }); // a yellow plate
 }
 
 export const HUGH_STREET = {
@@ -208,7 +240,7 @@ export const HUGH_STREET = {
     },
     add(m) { hotel(m); inn(m); street(m); },
   },
-  233006491: { edit: (b) => ({ ...b, open: 0 }), add: kavorna },
+  233006491: { edit: (b) => ({ ...b, open: 0, outline: b.outline.map(([x, z], i) => (i === 1 || i === 2 ? [x - 0.093, z + 0.337] : [x, z])), blocks: b.blocks.map((k, i) => (i ? k : { ...k, eave: k.eave + 0.37, ridge: k.ridge + 0.4, cover: CAFESLATE })), trim: { board: LOOK.black, gutter: LOOK.black, tiles: of('concrete', 0x6d6b66), pipes: false } }), add: (m) => { raised(0.375, kavorna)(m); round(m); } },
   992434183: { // its flat-roofed part is the last house of the granite terrace, made in mumfords.js
     edit: (b) => ({ ...b, outline: b.outline.filter((p, i) => i !== 8 && i !== 9), faces: '2101312021', blocks: b.blocks.slice(0, 2) }),
     add(m) { office(m); lastHouse(m.mesh, m.level); },
@@ -217,7 +249,7 @@ export const HUGH_STREET = {
     edit(b) {
       const o = b.outline, own = { ...b, outline: [[177.1, -609.3], ...o.slice(1, 8), LLOYDS[2], LLOYDS[1], LLOYDS[0]], faces: '12121200302', stacks: [], trim: { board: LOOK.black, gutter: LOOK.black } };
       own.blocks = b.blocks.map((k, i) => (i ? k : { ...k, x: 180.35, z: -599.55, a: 1.571, l: 18, w: 6.75, eave: 6.6 }));
-      return { ...own, fronts: put(own, [...[-599.8, -601.35, -602.95, -604.55].map((z) => [183.65, z, 8.05, 0.95, 2.0, 1]), ...[-602.95, -604.55].map((z) => [183.65, z, 5.05, 0.95, 1.9, 1])]) };
+      return { ...own, fronts: put(own, [...[-598.97, -600.42, -602.07, -603.72].map((z) => [183.65, z, 8.4, 0.85, 2.15, 1]), ...[-598.97, -602.0, -603.6].map((z) => [183.65, z, 4.75, 0.8, 2.4, 1])]) };
     },
     add: bank,
   },
