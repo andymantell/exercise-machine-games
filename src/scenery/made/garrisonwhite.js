@@ -17,7 +17,7 @@ import { lineWall } from '../kit/yardwalls.js';
 
 const F = new Frame(102.5, -596.3, 0.29997, -0.95394), L = { om: -4.39, top: 28.25, back: -7.5, yard: 22.5, floor: 23.15 };
 const WHITE = of('render', 0xf0eee9), WARM = of('render', 0xe9e4da), TRIM = gloss(0xf1f2f0), BOARD = gloss(0x5f6662, 'grey'), SPOUT = gloss(0x4f5552, 'grey'), CREST = of('concrete', 0x6a6152), PAVING = of('concrete', 0xa9a294), DUSK = of('render', 0x3b3d40);
-const SILL = of('render', 0xe4e2dc), BAND = of('render', 0x5d4a45), LID = of('concrete', 0x9d9a80), LID_EDGE = gloss(0x54544e, 'grey');
+const STACK = { ...WHITE, whole: true }, SILL = of('render', 0xe4e2dc), BAND = of('render', 0x5d4a45), LID = of('concrete', 0x9d9a80), LID_EDGE = gloss(0x54544e, 'grey');
 const tiles = (seed, slate, ridge, all) => ({ slate, growth: [0x8f7c50, 0x9c8450, 0x7e6e4a], grown: lichen({ ridge, all, seed }), wide: 0.26, gauge: 0.2, vary: 0.2 });
 const BROWN = [0x675d52, 0x71655a, 0x5c544b, 0x776a5b], DARK = [0x55504c, 0x5e5853, 0x4c4845, 0x66605a], GREY = [0x85837f, 0x8f8d88, 0x7b7975, 0x989590];
 const light = (u0, u1, y0, y1, split = [0.5], vent = [0, 0.72]) => casement(u0, u1, y0, y1, { split, vent }), one = (u0, u1, y0, y1) => light(u0, u1, y0, y1, [], [0]), fixed = (u0, u1, y0, y1, split = []) => casement(u0, u1, y0, y1, { split });
@@ -43,7 +43,7 @@ function tall(level) {
   // the two dormers: the front one seen in every photograph, the back one only in the survey
   pitchDormer(m, F, { u0: 5.25, u1: 11.05, o: -0.82, ridge: [om, top], eave: [0.44, 25.0], rise: 0.3, look: WHITE, cover: LID, edge: LID_EDGE, over: 0.28, high: 0.15, holes: [one(5.9, 6.5, 26.28, 26.95), fixed(8.3, 10.0, 26.28, 26.95, [0.34, 0.67])] });
   pitchDormer(m, F.back(0, 0), { u0: -14.2, u1: -8.5, o: 7.35, ridge: [-om, top], eave: [7.66, 26.15], rise: 0.24, look: WHITE, cover: LID, edge: LID_EDGE, over: 0.12, high: 0.1, holes: [light(-10.5, -9.3, 26.5, 27.25), light(-13.4, -12.2, 26.5, 27.25)] });
-  cappedStack(m, F, { u: 4.86, o: -1.0, l: 0.5, w: 0.6, y0: 25.5, y1: 28.1, look: WHITE, cap: WHITE }); cappedStack(m, F, { u: 7.45, o: -6.55, l: 0.5, w: 0.5, y0: 26.6, y1: 28.8, look: WHITE, cap: WHITE });
+  cappedStack(m, F, { u: 4.86, o: -1.0, l: 0.5, w: 0.6, y0: 25.5, y1: 28.1, look: STACK, cap: STACK }); cappedStack(m, F, { u: 7.45, o: -6.55, l: 0.5, w: 0.5, y0: 26.6, y1: 28.8, look: STACK, cap: STACK });
   // the wing behind, two storeys under a pale roof that runs on over the house's own up to its ridge, and the flat-roofed block on its end
   gabledCross(m, F, { way: -1, mid: 4.3, half: 3.85, from: om, to: -15.5, top: 28.2, eave: [4.05, 26.85], over: 0.08, foot: 21.9, cover: of('slate', 0x85837f), slates: tiles(85, GREY, 0.1, 0.05), crest: of('concrete', 0x8b8984), fascia: TRIM, spout: SPOUT, seed: 85,
     walls: { low: { look: WHITE, holes: [light(-10.6, -9.4, 25.4, 26.5), light(-13.9, -12.7, 25.4, 26.5), light(-10.6, -9.4, 23.5, 24.6), light(-13.9, -12.7, 23.5, 24.6)] }, high: { look: WHITE, holes: [light(-10.6, -9.4, 25.4, 26.5), light(-13.9, -12.7, 25.4, 26.5), door(-9.7, -8.85, yard + 0.15), light(-13.9, -12.5, 23.5, 24.6)] }, end: { look: WHITE, verge: TRIM, holes: [light(3.5, 5.1, 25.6, 26.7)] } } });
@@ -64,7 +64,7 @@ function terrace(m, o) {
 const RUST = [0x5f463a, 0x6d5140, 0x53403a, 0x625238], LIME = [0x66703a, 0x757b42, 0x56632f, 0x838249], DEEP = [0x3f5530, 0x4d6639, 0x34472a, 0x556b40];
 const BED = [[5.6, 1.9, 21, 0.7, 1.5, DEEP], [6.5, 2, 21, 0.8, 1.85, RUST], [7.5, 2.5, 20.7, 1, 1.35, DEEP], [8.6, 1.9, 21, 0.7, 1.55, LIME], [9.5, 2.1, 20.9, 1, 1.95, RUST], [10.4, 2.7, 20.6, 0.9, 1.4, DEEP], [11.1, 1.95, 21, 0.8, 1.9, RUST], [12.1, 2.2, 20.9, 1, 1.65, LIME], [13.1, 2, 20.9, 0.8, 1.2, DEEP], [4.6, 1.8, 21, 0.9, 1.75, LIME], [3.6, 2.5, 20.7, 1.1, 1.55, LIME], [2.3, 2.3, 20.8, 0.8, 1.2, DEEP], [1.3, 2.8, 20.6, 1, 1.5, DEEP], [8.3, 0.95, 23, 0.5, 0.35, RUST], [9, 1.05, 23, 0.35, 0.25, LIME], [11.5, 0.95, 23, 0.5, 0.4, DEEP]];
 function bed(m) {
-  for (const [i, [u, o, y, r, h, tones]] of BED.entries()) { const [x, , z] = F.at(u, o, 0), looks = tones.map((c) => of('render', c)); leafMound(m, [x, z, y], r, h, { looks, many: 800, size: 0.075, loose: 1.5, crown: 0.7, inside: of('render', tones[2]), afar: looks.slice(0, 3).map((l) => ({ ...l, whole: true })), seed: 5 + i * 2 }); }
+  for (const [i, [u, o, y, r, h, tones]] of BED.entries()) { if (r < 0.6 && m.level < 2) continue; const [x, , z] = F.at(u, o, 0), looks = tones.map((c) => of('render', c)); leafMound(m, [x, z, y], r, h, { looks, many: 800, size: 0.075, loose: 1.5, crown: 0.7, inside: of('render', tones[2]), afar: looks.slice(0, 3).map((l) => ({ ...l, whole: true })), seed: 5 + i * 2 }); }
 }
 
 // ---- the low house on its south end, with the terrace on posts before it
