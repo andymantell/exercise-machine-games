@@ -82,6 +82,8 @@ const PLANTS = {
       m.blade([[p[0] - e[0], p[1], p[2] - e[2]], [p[0] + e[0], p[1], p[2] + e[2]], [p[0] + v[0] * w * 1.8, p[1] + v[1] * w * 1.8, p[2] + v[2] * w * 1.8]], unit(d[0], d[1] + 0.35, d[2]), tint[(i * 7) % (s > 0.2 ? 5 : 3)], [k * 0.75, k * 0.75, k * 1.2]);
     }
   },
+  evergreen(m, x, y, z, size, seed, fine) { PLANTS.clipped(m, x, y, z, size, seed, fine, [0x4f7030, 0x5f8038, 0x3f5c26, 0x739548, 0x86a656]); }, // a tall shrub clipped by a door, bright leaves: several make a column (P1370)
+  goldball(m, x, y, z, size, seed, fine) { PLANTS.clipped(m, x, y, z, size, seed, fine, [0x5f6b28, 0x737b2c, 0x4b5822, 0x94912f, 0xb3a63a], 0.75); }, // a shrub with gold in its new leaves, kept as a ball (P1130)
   // Small clipped conifers of close fine sprays: the gold kind and the dark (P1413).
   goldconifer(m, x, y, z, size, seed, fine) { PLANTS.clipped(m, x, y, z, size, seed, fine, [0x8d8a2c, 0x6f7a2c, 0x5c6a2a, 0xb5a836, 0xc9b840], 0.5); },
   darkconifer(m, x, y, z, size, seed, fine) { PLANTS.clipped(m, x, y, z, size, seed, fine, [0x44502c, 0x36441f, 0x2c3820, 0x5a6232, 0x6f7238], 0.5); },
@@ -116,12 +118,12 @@ const PLANTS = {
   },
   mesem(m, x, y, z, size, seed, fine) { PLANTS.bush(m, x, y, z, size, seed, fine, [0x5f7a40, 0xd77fb6, 0xc85098, 0xdd90c0].map(flat), 0.3, 1.8); },
   // The Canary palm: a thick ringed trunk and a full round head of feathers, each a rib with narrow leaves in a V either side; old ones hang dry.
-  palm(m, x, y, z, size, seed, fine) {
-    const bark = { layer: LAYER.rubble, color: lin(0x77654f) }, rings = []; for (let i = 0; i <= 8; i++) rings.push([0.34 - 0.06 * Math.min(1, i / 3) + (i === 8 ? 0.16 : 0), y - 0.2 + ((size + 0.2) * i) / 8]);
+  palm(m, x, y, z, size, seed, fine, dead = 0.93, wide = 1, reach = 1) { // dead: how far down its fronds are green, of 1; wide: how thick its trunk is; reach: how long its fronds are
+    const bark = { layer: LAYER.rubble, color: lin(0x77654f) }, rings = []; for (let i = 0; i <= 8; i++) rings.push([(0.34 - 0.06 * Math.min(1, i / 3)) * wide + (i === 8 ? 0.16 : 0), y - 0.2 + ((size + 0.2) * i) / 8]);
     m.lathe({ x, z, sides: fine ? 11 : 6, rings: [...rings, [0.1, y + size + 0.35]], ...bark });
     const n = fine ? 58 : 20, bits = fine ? 9 : 3, green = [0x4f6a34, 0x5f7a3a, 0x47602f].map(flat), dry = flat(0x8f7a4e);
     for (let i = 0; i < n; i++) {
-      const q = rand(seed + i), k = (i + 0.5) / n, a = i * 2.39996 + q * 0.3, long = 3.3 + 0.7 * q, look = k > 0.93 ? dry : green[i % 3], c = Math.cos(a), s = Math.sin(a); let t = 0.12 + 1.75 * k, r = 0.12, h = size + 0.25 - 0.25 * k; const line = [[r, h, t]];
+      const q = rand(seed + i), k = (i + 0.5) / n, a = i * 2.39996 + q * 0.3, long = (3.3 + 0.7 * q) * reach, look = k > dead ? dry : green[i % 3], c = Math.cos(a), s = Math.sin(a); let t = 0.12 + 1.75 * k, r = 0.12, h = size + 0.25 - 0.25 * k; const line = [[r, h, t]];
       for (let j = 1; j <= bits; j++) { r += (Math.sin(t) * long) / bits; h += (Math.cos(t) * long) / bits; t += (fine ? 0.13 : 0.29) + 0.05 * q; line.push([r, h, t]); }
       const P = ([u, v], side = 0, up = 0) => [x + c * u - s * side, y + v + up, z + s * u + c * side], w = (j) => 0.62 * Math.sin(Math.PI * Math.min(0.96, 0.16 + (0.84 * j) / bits));
       for (let j = 0; j < bits; j++) {
@@ -249,6 +251,7 @@ const PLANTS = {
   // The loose head of a small tree, seen right through: pink blossom among young leaves, and copper leaves just out (both P1490). Set several of different sizes on the ends of its boughs.
   blossom(m, x, y, z, size, seed, fine) { PLANTS.cloud(m, x, y, z, size, seed, fine, [0xd9a3a8, 0xc98a90, 0xe3bcb8, 0xa86a62, 0x7f8a4c, 0xcf9a9c]); },
   copperleaf(m, x, y, z, size, seed, fine) { PLANTS.cloud(m, x, y, z, size, seed, fine, [0x8a5a34, 0x9a6a3a, 0x74502e, 0x8f7a3e, 0x6f6a36]); },
+  maroonleaf(m, x, y, z, size, seed, fine) { PLANTS.cloud(m, x, y, z, size, seed, fine, [0x5a2028, 0x6b2a30, 0x451a20, 0x7a3c36, 0x4f2a24]); }, // a shrub with dark red leaves (P1160)
   cloud(m, x, y, z, size, seed, fine, tint) { // leaves and flowers all through a ball `size` across its half, not only on its skin
     const looks = tint.map(flat), n = Math.round((fine ? 620 : 26) * size * size), w = fine ? 0.045 : 0.2;
     for (let i = 0; i < n; i++) { const r = size * (0.35 + 0.65 * Math.sqrt(rand(seed + i))), h = 2 * rand(seed + i * 3) - 1, a = i * 2.39996, e = Math.sqrt(1 - h * h), p = [x + Math.cos(a) * e * r, y + size * 0.35 + h * r * 0.7, z + Math.sin(a) * e * r], t = rand(seed + i * 7) * 6.28, s = [Math.cos(t), 0.3 * Math.sin(t * 2), Math.sin(t)], v = [-s[2] * 0.6, 0.7, s[0] * 0.6], q = (g, k) => p.map((c, j) => c + s[j] * g * w + v[j] * k * w); m.blade([q(-1, 0), q(0, -1), q(1, 0), q(0, 1)], unit(Math.cos(a) * e, 0.6 + h * 0.4, Math.sin(a) * e), looks[i % looks.length]); }
@@ -364,9 +367,23 @@ const PLANTS = {
       }
     }
   },
+  // An old one above its garden: a taller, thinner trunk, its lower fronds dead and hanging grey, and ivy grown up into the crown (P1130, P1160).
+  oldpalm(m, x, y, z, size, seed, fine) {
+    PLANTS.palm(m, x, y, z, size, seed, fine, 0.74, 0.86, 0.84); const ivy = [0x3c4f22, 0x4d6229, 0x314219, 0x66742f];
+    for (const [a, r, h, s] of [[0.4, 0.5, 0.1, 0.74], [2.3, 0.6, -0.1, 0.8], [4.4, 0.55, -0.2, 0.74], [3.4, 0.55, -0.75, 0.66], [5.5, 0.4, -0.8, 0.55], [3.2, 0.3, -1.3, 0.42]]) PLANTS.cloud(m, x + Math.cos(a) * r, y + size + h - s * 0.35, z + Math.sin(a) * r, s, seed + a, fine, ivy);
+  },
+  // A tree echium before it flowers: a bare stem, then close tiers of long narrow leaves that arch out and down, shorter to a green tip (P1370).
+  treeechium(m, x, y, z, size, seed, fine) {
+    const n = fine ? 250 : 26, foot = 0.2, looks = [0x3f5a30, 0x4b6838, 0x36502b, 0x587540].map(flat), young = flat(0x93a23e), bark = flat(0x6b6350);
+    m.bar([x, y - 0.1, z], [x, y + size * 0.5, z], 0.034, bark, fine ? 7 : 4); m.bar([x, y + size * 0.5, z], [x, y + size * 0.97, z], 0.022, young, fine ? 6 : 3);
+    for (let i = 0; i < n; i++) {
+      const k = (i + 0.5) / n, h = foot + (0.98 - foot) * k, q = rand(seed + i * 1.3), long = 0.31 * size * (k < 0.15 ? 0.75 + 1.7 * k : 1) * (1 - k) ** 0.75 * (0.85 + 0.3 * q) + 0.05;
+      strap(m, x, y + size * h, z, i * 2.39996 + 0.2 * q, { long, wide: (fine ? 0.036 : 0.12) * (1 - 0.45 * k), lean: 1.25 - 0.85 * k + 0.2 * q, droop: 0.42 - 0.3 * k, look: k > 0.9 ? young : looks[i % 4] });
+    }
+  },
   // The cabbage palm of these gardens: a bare trunk that forks, a ball of narrow leaves on each head, dead ones hanging under.
   cordyline(m, x, y, z, size, seed, fine) {
-    const bark = { layer: LAYER.rubble, color: lin(0x8a7a66) }, fork = size * 0.62, heads = size > 3.4 ? 3 : size > 3.1 ? 2 : 1;
+    const bark = { layer: LAYER.rubble, color: lin(0x8a7a66), whole: true }, fork = size * 0.62, heads = size > 3.4 ? 3 : size > 3.1 ? 2 : 1;
     m.bar([x, y - 0.2, z], [x, y + fork, z], 0.1, bark, 7);
     for (let h = 0; h < heads; h++) {
       const a = (h / heads) * 6.28 + seed, r = heads > 1 ? 0.45 : 0.05, t = [x + Math.cos(a) * r, y + size * (0.9 + 0.12 * rand(seed + h)), z + Math.sin(a) * r];
