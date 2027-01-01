@@ -29,6 +29,7 @@ import { OLD_TOWN_CAFE } from './oldtowncafe.js';
 import { OLD_TOWN_INN } from './oldtowninn.js';
 import { PORTHMELLON_SHEDS } from './porthmellonsheds.js';
 import { OLD_TOWN_STREET } from './oldtownstreet.js';
+import { TRESCO_ABBEY } from './trescoabbey.js'; // w232665378 has no row in buildings.json: landmarks.js draws it
 import { LAUNCESTON_CLOSE } from './launcestonclose.js';
 import { LONG_SHED } from './longshed.js';
 import { OLD_TOWN_TERRACE } from './oldtownterrace.js';
@@ -190,6 +191,8 @@ import { HONEYSUCKLE } from './honeysuckle.js';
 import { SILVER_STREET } from './silverstreet.js';
 import { PORTHCRESSA_VIEW } from './porthcressaview.js';
 import { THE_WRASSE } from './thewrasse.js';
+import { PORTHCRESSA_CORNER } from './porthcressacorner.js';
+import { HALANGY_POINT } from './halangypoint.js';
 import { SPANISH_LEDGE } from './spanishledge.js';
 import { TOWN_HALL } from './townhall.js';
 import { FOREDECK } from './foredeck.js';
@@ -407,6 +410,8 @@ export const MADE = {
   ...PORTHLOO_UPPER,
   ...PORTHCRESSA_VIEW,
   ...THE_WRASSE,
+  ...PORTHCRESSA_CORNER,
+  ...HALANGY_POINT,
   ...LOWER_STRAND,
   ...STRAND_CHURCH,
   ...STRAND_WEST,
@@ -589,6 +594,7 @@ export const MADE = {
   ...TREGARTHENS_COTTAGE,
   ...GREY_ABOVE,
   ...ISLAND_OFFICE,
+  ...TRESCO_ABBEY,
   ...BEHIND_CHURCH,
   ...PORTHMELLON_SLOPE,
   ...BY_HOSPITAL,

@@ -763,3 +763,13 @@ export function framedScreen(m, f, o, { u0, u1, y0, y1, posts = [], low = 0.3, d
     if (door && m.level > 2) { const u = a + e / 2 + 0.01, S = gloss(0xb5b9bb, 'grey', 90); m.mesh.bar(f.at(u, o + 0.035, y0 + 1.02), f.at(u, o + 0.085, y0 + 1.02), 0.01, S, 6); m.mesh.bar(f.at(u, o + 0.085, y0 + 1.02), f.at(u + 0.12, o + 0.085, y0 + 1.02), 0.01, S, 6); }
   }
 }
+
+const GABLE_TIMBER = gloss(0x5f3527, 'varnish');
+// A gable glazed from a low sill up to its rafters between stained timbers (the house at Halangy Point, P1703): f looks out of it, its glass at o. mid: its middle; half: to its eaves; sill, eave, peak: heights, the eave's at half out; posts: u of the stout uprights, bars: of the thin ones; rails: heights of the cross rails; rafter: how deep the boards up its edges are; stem: [u0, u1, y0, y1] of a white pier that stands in it; door: [u0, u1, y0, y1] of a door's frame.
+export function timberGable(m, f, { mid, half, o = 0, sill, eave, peak, posts = [], bars = [], rails = [], rafter = 0.3, out = 0.12, stem, door, wood = GABLE_TIMBER, pier = of('render', 0xf0efe9), seed = 41 }) {
+  const top = (u) => peak - ((peak - eave) * Math.abs(u - mid)) / half, a = mid - half, b = mid + half, B = (u0, u1, y0, y1, d = 0.06, look = wood) => m.box(f, u0, u1, o - 0.05, o + d, y0, y1, look, { under: true });
+  glazing(m, f, o, { u0: a, u1: b, y0: sill, top: [[a, eave], [mid, peak], [b, eave]], at: bars, rails, look: wood, w: 0.1, seed });
+  for (const [u, v] of [[a, mid], [b, mid]]) { const L = [[u, top(u)], [v, top(v)]], r = rafter; m.flat(f, [[L[0][0], o + out, L[0][1] - r], [L[1][0], o + out, L[1][1] - r], [L[1][0], o + out, L[1][1]], [L[0][0], o + out, L[0][1]]], [0, 1, 0], { ...wood, whole: true }); m.flat(f, [[L[0][0], o + out, L[0][1] - r], [L[1][0], o + out, L[1][1] - r], [L[1][0], o - 0.05, L[1][1] - r], [L[0][0], o - 0.05, L[0][1] - r]], [0, 0, -1], wood); }
+  if (m.level > 0.5) for (const u of posts) B(u - 0.1, u + 0.1, sill, top(u) - rafter * 0.5, 0.08); if (stem) B(stem[0], stem[1], stem[2], stem[3], 0.1, pier);
+  if (door && m.level > 1) { const [p, q, r, s] = door; for (const [x, y] of [[p, p + 0.1], [q - 0.1, q]]) B(x, y, r, s, 0.07); B(p, q, s - 0.1, s, 0.07); B(p, q, r, r + 0.18, 0.07); }
+}
