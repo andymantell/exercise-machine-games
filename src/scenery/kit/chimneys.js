@@ -1,6 +1,6 @@
 // Chimneys: shafts, pots and cowls.
 import { stump } from '../hewn.js';
-import { block, brickStack, chance } from '../kit.js';
+import { block, chance, brickStack } from '../kit.js';
 import { gloss, hexes, of, outward as side, tint, xz } from './basics.js';
 import { lin } from '../looks.js';
 import { granite } from '../recipes.js';
@@ -226,4 +226,12 @@ export function paintedStack(m, f, { u, o, y0, lead, y1, w = 0.68, l = w, slab =
   brickStack(m, f, { u, o, y0, y1, w, l, bricks: PAINTED_BRICK, mortar: of('concrete', 0xcfcabf), pots: 0, foot: lead - y0, footing: FLASHED, seed });
   m.box(f, u - w / 2 - over, u + w / 2 + over, o - l / 2 - over, o + l / 2 + over, y1, y1 + slab, SOOTED, { under: true, back: true }); const y = y1 + slab;
   if (m.level > 1 && pot) turnedPot(m, f, u, o, [[0.17, y - 0.01], [0.14, y + 0.04], [0.11, y + 0.05], [0.11, y + pot * 0.55], [0.17, y + pot * 0.6], [0.16, y + pot], [0.1, y + pot + 0.03]], SQUAT);
+}
+
+// A rendered chimney that stands against an outside wall and draws in as it goes up: from [u0, u1, o0, o1] at y0 to `head` [u0, u1, o0, o1] at y1, its top sloping in by `inn` over `rise`. growth: a colour the weather has left on it in patches and round its head (P558).
+export function batteredStack(m, f, [a0, a1, b0, b1], y0, [c0, c1, d0, d1], y1, { look, rise = 0.16, inn = 0.14, growth } = {}) {
+  const at = (t) => [a0 + (c0 - a0) * t, a1 + (c1 - a1) * t, b0 + (d0 - b0) * t, b1 + (d1 - b1) * t], n = m.level > 2 ? 14 : 1, top = [c0 + inn, c1 - inn, d0 + inn, d1 - inn], dirt = growth ? lin(growth) : null, corner = ([p, q, r, s], i) => [[p, s], [q, s], [q, r], [p, r]][i % 4];
+  const tone = dirt ? { ...look, color: ([x, y, z]) => { const v = 0.5 + 0.5 * Math.sin(x * 3.1 + y * 1.3) * Math.sin(z * 2.9 - y * 0.9 + x), k = 0.45 * Math.max(0, v - 0.55) + 0.25 * Math.max(0, (y - y1 + 0.5) / 0.6); return look.color.map((c, i) => c + (dirt[i] - c) * Math.min(0.6, k)); } } : look;
+  for (let i = 0; i < 4; i++) { const d = [[0, 1], [1, 0], [0, -1], [-1, 0]][i]; for (let k = 0; k < n; k++) { const s = at(k / n), t = at((k + 1) / n), p = y0 + ((y1 - y0) * k) / n, q = y0 + ((y1 - y0) * (k + 1)) / n; m.flat(f, [[...corner(s, i), p], [...corner(s, i + 1), p], [...corner(t, i + 1), q], [...corner(t, i), q]], [...d, 0.1], { ...tone, whole: true }); } const e = at(1); m.flat(f, [[...corner(e, i), y1], [...corner(e, i + 1), y1], [...corner(top, i + 1), y1 + rise], [...corner(top, i), y1 + rise]], [...d, 1], tone); }
+  m.flat(f, [0, 1, 2, 3].map((i) => [...corner(top, i), y1 + rise]), [0, 0, 1], tone);
 }

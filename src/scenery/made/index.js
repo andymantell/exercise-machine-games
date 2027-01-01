@@ -147,6 +147,8 @@ import { ASHVALE } from './ashvale.js';
 import { AVOCA } from './avoca.js';
 import { DIAL_ROCKS } from './dialrocks.js';
 import { READING_ROOM } from './readingroom.js';
+import { HILLTOP_HOUSE } from './hilltop.js';
+import { TOWNSHILL_HOUSE } from './townshill.js';
 import { IVY_ROSE } from './ivyrose.js';
 import { DOLPHIN_COTTAGE } from './dolphincottage.js';
 import { DOLPHIN_TOWN } from './dolphintown.js';
@@ -231,6 +233,8 @@ import { LIGHTHOUSE_COTTAGE } from './lighthousecottage.js';
 import { BAYWATCH_HOUSE } from './baywatch.js';
 import { WHITE_BY_BAYWATCH } from './whitebybaywatch.js';
 import { ROAD_COTTAGE } from './roadcottage.js';
+import { NORMANDY_COTTAGE } from './normandycottage.js';
+import { PELISTRY_HOUSES } from './pelistryhouses.js';
 import { BOROUGH } from './borough.js';
 import { ESTATE_OFFICE } from './estateoffice.js';
 import { ROCKPOOL } from './rockpool.js';
@@ -246,6 +250,8 @@ export const MADE = {
   ...TOWN_BEACH,
   ...DIAL_ROCKS,
   ...READING_ROOM,
+  ...HILLTOP_HOUSE,
+  ...TOWNSHILL_HOUSE,
   ...IVY_ROSE,
   ...DOLPHIN_COTTAGE,
   ...DOLPHIN_TOWN,
@@ -453,6 +459,8 @@ export const MADE = {
   ...BAYWATCH_HOUSE,
   ...WHITE_BY_BAYWATCH,
   ...ROAD_COTTAGE,
+  ...NORMANDY_COTTAGE,
+  ...PELISTRY_HOUSES,
   ...BOROUGH,
   ...ESTATE_OFFICE,
   ...ROCKPOOL,

@@ -702,3 +702,26 @@ const CAST_HEAD = of('render', 0xe9e7e0);
 export function slabHeads(m, f, o, list, { look = CAST_HEAD, high = 0.42, out = 0.05, side = 0.12 } = {}) {
   if (m.level > 1) for (const { u0, u1, y1 } of list) { m.box(f, u0 - side, u1 + side, o - 0.01, o + out, y1, y1 + high - 0.06, look, { under: true }); m.box(f, u0 - side - 0.03, u1 + side + 0.03, o - 0.01, o + out + 0.07, y1 + high - 0.06, y1 + high, look, { under: true }); }
 }
+
+const BOW_SLATE = [0x4c5156, 0x484d52, 0x51565b, 0x44494e], BOW_LEAD = [0x3d3a35, 0x4a463e, 0x57523f, 0x34322f].map((h) => of('concrete', h));
+// A shallow bow two storeys high from a to b (the cottage in Normandy, P558): `lights` windows round its curve on each floor, `rise` forward at its middle, slates hung round the curve between them, a worn hood under the eave. floors: [[y0, y1] below, [y0, y1] above]; light: what its windows are given; sill: the thick rendered one under it all; hood: how high its hood stands.
+export function slatedBow(m, f, { a, b, floors: [low, up], rise = 0.3, lights = 4, light = {}, sill = of('render', 0xddd6c2), hood = 0.13, slates = BOW_SLATE, size = [0.15, 0.106], paint = CASEMENT_WHITE, seed = 1 }) {
+  const W = b - a, R = (W * W) / 8 / rise + rise / 2, c = (a + b) / 2, half = Math.asin(W / 2 / R), fine = m.level > 1, near = m.level > 2;
+  const at = (t, g = 0) => { const q = -half + 2 * half * t; return [c + (R + g) * Math.sin(q), (R + g) * Math.cos(q) - R + rise]; };
+  const N = near ? 16 : fine ? 8 : 4, ring = (g, y) => Array.from({ length: N + 1 }, (_, i) => { const [u, o] = at(i / N, g); return [u, Math.max(0, o), y]; });
+  const band = (g, y, k, z, look) => { const p = ring(g, y), q = ring(k, z); for (let i = 0; i < N; i++) m.flat(f, [p[i], p[i + 1], q[i + 1], q[i]], [0, 1, g > k ? 0.8 : g < k ? -0.8 : 0], look); }, lid = (g, y, s, look) => m.flat(f, ring(g, y), [0, 0, s], look);
+  for (const [y0, y1] of [low, up]) for (let i = 0; i < lights; i++) {
+    const [u, o] = at(i / lights), [v, p] = at((i + 1) / lights), P = f.at(u, o, 0), Q = f.at(v, p, 0), side = new Frame(P[0], P[2], Q[0] - P[0], Q[2] - P[2]), L = Math.hypot(v - u, p - o);
+    m.window(side, 0, flushCasement(0, L, y0, y1, { split: [], grid: [2, 4] }, { frame: 0.05, paint, ...light })); if (fine && i) m.box(side, -0.028, 0.028, -0.03, 0.04, y0, y1, paint, { under: true });
+  }
+  const s0 = low[1], s1 = up[0] - 0.05; // the slates: from afar one dark band, near to each by itself, every course lapping the one below
+  if (!fine) band(0.03, s0, 0.03, s1, of('slate', slates[1]));
+  else { const g0 = near ? 0.004 : -0.05; band(g0, s0, g0, s1, of('slate', 0x24272a)); const rows = Math.max(1, Math.round((s1 - s0) / (near ? size[1] : 0.25))), g = (s1 - s0) / rows, arc = 2 * half * R, n = Math.round(arc / (near ? size[0] : 0.5));
+    for (let j = 0; j < rows; j++) for (let i = j % 2 ? -0.5 : 0; i < n; i++) { const k = seed + j * 31.7 + i * 5.3, w = (e) => 0.24 * (chance(Math.round(e * 2) + j * 13 + seed) - 0.5), t0 = Math.max(0, (i + w(i)) / n), t1 = Math.min(1, (i + 1 + w(i + 1)) / n), y = s0 + j * g + 0.012 * (chance(k) - 0.5) * (j ? 1 : 0), e = 0.0016, look = { ...of('concrete', slates[Math.floor(chance(k + 1) * slates.length)]) }; if (t1 - t0 < 0.01) continue; look.color = look.color.map((v) => v * (0.91 + 0.18 * chance(k + 2)));
+      const A = at(t0 + e, 0.034), B = at(t1 - e, 0.034 + 0.005 * chance(k + 3)), C = at(t1 - e, 0.016), D = at(t0 + e, 0.016), q = (p, h) => [p[0], Math.max(0.004, p[1]), h]; m.flat(f, [q(A, y), q(B, y), q(C, y + g + 0.01), q(D, y + g + 0.01)], [0, 1, 0.1], look); if (near) m.flat(f, [q(at(t0 + e, 0.006), y), q(at(t1 - e, 0.006), y), q(B, y), q(A, y)], [0, 0, -1], of('slate', 0x1d2022)); } }
+  if (m.level < 0.6) return;
+  band(0.07, up[0] - 0.055, 0.07, up[0] - 0.01, paint); band(0.07, up[0] - 0.01, -0.02, up[0] + 0.006, paint); lid(0.07, up[0] - 0.055, -1, paint);
+  band(0.1, low[0] - 0.15, 0.12, low[0] - 0.12, sill); band(0.12, low[0] - 0.12, 0.12, low[0] - 0.05, sill); band(0.12, low[0] - 0.05, 0.05, low[0] - 0.01, sill); band(0.05, low[0] - 0.01, -0.02, low[0] + 0.006, sill); lid(0.1, low[0] - 0.15, -1, sill);
+  const h0 = up[1] - 0.01, h1 = up[1] + 0.055; lid(0.1, h0, -1, BOW_LEAD[3]); if (!near) { band(0.1, h0, 0.11, h1, BOW_LEAD[0]); band(0.11, h1, -0.2, up[1] + hood, BOW_LEAD[1]); return; }
+  for (let i = 0, n = 34; i < n; i++) { const t0 = i / n, t1 = (i + 1) / n, j = (k) => 0.018 * (chance(k * 3.1 + seed) - 0.5), P = (t, k, g, y) => { const [u, o] = at(t, g + j(k)); return [u, Math.max(0, o), y + j(k + 50)]; }, look = BOW_LEAD[Math.floor(chance(i * 7.3 + seed) * 4)]; m.flat(f, [P(t0, i, 0.1, h0), P(t1, i + 1, 0.1, h0), P(t1, i + 1, 0.12, h1), P(t0, i, 0.12, h1)], [0, 1, 0], look); m.flat(f, [P(t0, i, 0.12, h1), P(t1, i + 1, 0.12, h1), [at(t1)[0], 0.005, up[1] + hood], [at(t0)[0], 0.005, up[1] + hood]], [0, 0.4, 1], BOW_LEAD[Math.floor(chance(i * 3.7) * 3)]); }
+}
