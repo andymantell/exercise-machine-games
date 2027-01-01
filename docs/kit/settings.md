@@ -227,7 +227,7 @@ Plants of a place, from its rows in tools/scenery/own/ or given in the house's o
 - `palmTree(f, { low, fork, r = 0.1, heads, kind = 'palecrown', bark = of('concrete', 0x8c8070), far = 0x66763c, skirt = 0 })`: A palm or yucca of its own shape: a trunk from `low` to `fork` ([u, o, y]), a branch to each of `heads` [u, o, y, size], a crown of `kind` on it, and `skirt` dead leaves hanging against the trunk. far: the colour of its heads from further off.
 - `forkedPalm(f, { at: [u, o], foot, fork, r = 0.12, heads, plumes = [], kind = 'darkcrown', plume = 0.62 })`: An old cabbage palm built limb by limb, as a photograph has it: its trunk at `at` [u, o] from `foot` to `fork`, r thick, a limb to each of `heads` [u, o, y, size], and its dead flower stalks where `plumes` [u, o, y] says. kind: the leaves, a head of garden.js.
 - `brownPalm(f, u, o, y, high)`: An old palm, its two heads gone brown in the wind (P1240, P1241).
-- `forkedPalm(f, u, o, y, high, heads, seed, dead = 0)`: A cabbage palm with a thin stem that forks low, each limb a small round head of blades; dead: bare limbs as well (P1311, P1251).
+- `lowForkedPalm(f, u, o, y, high, heads, seed, dead = 0)`: A cabbage palm with a thin stem that forks low, each limb a small round head of blades; dead: bare limbs as well (P1311, P1251).
 - `youngPalm(f, u, o, y, size)`: A young cabbage palm, all blades from the ground (P1291).
 - `flowerPlumes([x, y, z], r, plumes, sprigs, seed)`: Loose plumes of thin sprigs standing out of a palm's head at [x, y, z], each an arching stalk with the sprigs all round it.
 - `plumedPalm(f, u, o, y, heads, plumes = [], fork = 0.55)`: A cabbage palm forking at `fork` of its height, its heads at [a, b, height, size] from its foot, and tan plumes of flowers.

@@ -6,7 +6,7 @@ import { plant } from '../garden.js';
 import { barbecue, steamer, cushionBox as chest, diningSet as table, wickerChair as wicker } from '../kit/furniture.js';
 import { dryWall as drystone, pickets } from '../kit/yardwalls.js';
 import { flags, flagPath as path } from '../kit/ground.js';
-import { growBig as plants, hedgeAlong as hedge, forkedPalm as palm, youngPalm as spike } from '../kit/planting.js';
+import { growBig as plants, hedgeAlong as hedge, lowForkedPalm as palm, youngPalm as spike } from '../kit/planting.js';
 import { of } from '../kit/basics.js';
 
 const G = new Frame(-1048.69, -4825.97, 0.8976, 0.4408), T = new Frame(-1033.24, -4826.2, 0.4557, -0.8901), H = new Frame(-1012.35, -4839.16, 0.4552, -0.8904), PI = Math.PI;

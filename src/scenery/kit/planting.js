@@ -134,7 +134,7 @@ export function brownPalm(m, f, u, o, y, high) { if (m.level < 1) return; const 
 
 const BARK = of('rubble', 0x8f8474);
 // A cabbage palm with a thin stem that forks low, each limb a small round head of blades; dead: bare limbs as well (P1311, P1251).
-export function forkedPalm(m, f, u, o, y, high, heads, seed, dead = 0) {
+export function lowForkedPalm(m, f, u, o, y, high, heads, seed, dead = 0) {
   if (m.level < 1) { const [x, , z] = f.at(u, o, 0); m.mesh.bar(f.at(u, o, y - 0.3), f.at(u, o, y + high * 0.7), 0.13, BARK, 3); plant(m.mesh, [['roundbush', x, z, y + high * 0.5, high * 0.42, seed]], m.level, true); return; }
   const fine = m.level > 1, r = 0.055 + 0.012 * high, rnd = (i) => { const s = Math.sin(seed * 12.9 + i * 78.2) * 43758.5; return s - Math.floor(s); }, fork = high * 0.42, lean = 0.12 * (rnd(0) - 0.5) * high, F = f.at(u + lean * 0.4, o, y + fork), n = fine ? 7 : 4;
   m.mesh.bar(f.at(u, o, y - 0.3), F, r, BARK, n);
