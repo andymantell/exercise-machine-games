@@ -8,12 +8,12 @@
 import { boulderWall } from '../drywall.js';
 import { plant } from '../garden.js';
 import { block, chance, corrugated, ridge, shiplap, timber, PAINTS } from '../kit.js';
-import { LAYER } from '../textures.js';
 import { Frame, lin } from '../parts.js';
 import { chalet } from './carronchalet.js';
 import own from './own.gen.js';
+import { of } from '../kit/basics.js';
 
-const of = (layer, hex) => ({ layer: LAYER[layer], color: lin(hex) }), WHITE = { ...PAINTS.white, color: lin(0xe9e8e2) };
+const WHITE = { ...PAINTS.white, color: lin(0xe9e8e2) };
 // Where carronchalet.js has its ridge: a chalet here is built at that height and let down.
 const CARRON = 25.73;
 const FELT = { felt: of('concrete', 0x5f9f99), seams: lin(0x528d87) };

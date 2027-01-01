@@ -8,10 +8,10 @@ import { block, boulder, chance, ashlar } from '../kit.js';
 import { Frame, lin } from '../parts.js';
 import { LAYER } from '../textures.js';
 import { plant } from '../garden.js';
-import { lettering } from './lettering.js';
 import own from './own.gen.js';
+import { lettering } from '../kit/lettering.js';
+import { of } from '../kit/basics.js';
 
-const of = (layer, hex) => ({ layer: LAYER[layer], color: lin(hex) });
 const X = 4188.42, Z = -6098.7, WHITE = of('render', 0xe9ecec), RED = of('render', 0x7a1c1d), LEDGE = of('render', 0xc9ccc9), IRON = of('render', 0x33353a);
 // The tower: radius and height where its bands meet, from the foot; a straight taper between each.
 export const RINGS = [[2.413, 48.03], [2.331, 50.17], [2.292, 51.95], [2.221, 54.13], [2.064, 54.18], [1.533, 55.76], [0.775, 58.07], [0.229, 59.98]], BANDS = [WHITE, RED, WHITE, LEDGE, RED, WHITE, RED];

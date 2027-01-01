@@ -4,15 +4,14 @@
 // Not in the photograph, so judged: everything behind and at both ends, the roof's tiles, the lean-to's end wall, and the garden past the chairs and the pots.
 // u runs along the front from its left corner as seen from the lawn, o out to the lawn; heights are above mean sea level.
 import { clippedHedge, plant } from '../garden.js';
-import { PAINTS, block, chance, gutter, pipe, timber } from '../kit.js';
-import { Frame, lin } from '../parts.js';
+import { block, chance, gutter, pipe, timber } from '../kit.js';
+import { Frame } from '../parts.js';
 import { lichen, slated } from '../recipes.js';
 import { airy } from '../thicket.js';
-import { LAYER } from '../textures.js';
 import own from './own.gen.js';
+import { gloss, of } from '../kit/basics.js';
 
 const F = new Frame(770.04, -616.07, -0.6136, -0.7896), W = 1.76, V = 3.59, A = -0.24, E = 12.68, L = 12.3, DECK = 14.6, MID = -5, RIDGE = 18.9, FALL = 0.41, LAWN = 11.84;
-const of = (layer, hex) => ({ layer: LAYER[layer], color: lin(hex) }), gloss = (hex, as = 'white', rough) => ({ ...PAINTS[as], color: lin(hex), ...(rough && { door: rough }) });
 const WHITE = of('render', 0xf0f1f0), BROWN = gloss(0x3a1a19, 'brown', 90), UPVC = gloss(0xf4f4f1), BLACK = of('render', 0x1d1f22), FELT = of('concrete', 0x3c3d3e), BLOCK = of('concrete', 0x8b8984), PIER = [0x9a958d, 0x8f8a82, 0xa29d94].map((h) => of('concrete', h)), TILE = of('pantile', 0x55524e), CEMENT = of('concrete', 0x8d877d), DAMP = of('concrete', 0x5d5851), BRASS = gloss(0xb59a5c, 'varnish', 50), STEEL = gloss(0xb9bcbc, 'grey', 80), GREY = 0xa39d93;
 const pane = (u0, u1, y0, y1, split = [], vent = [], more) => ({ u0, u1, y0, y1, style: { split: split.map((s) => (s - u0) / (u1 - u0)), vent }, make: 'casement', paint: BROWN, frame: 0.085, deep: 0.07, ajar: false, sill: false, ...more }), white = (...p) => pane(...p.slice(0, 5), [], { paint: UPVC, frame: 0.07, ...p[5] });
 const top = (o) => (o > MID ? RIDGE - (o - MID) * FALL : RIDGE - (MID - o) * FALL);

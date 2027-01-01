@@ -4,11 +4,13 @@
 // Judged: the range's back wall, Heron's far gable, the third window on Heron's far side, where one house of the range ends and the next begins.
 import { PAINTS, carriageLamp, glazing, gutter, ridge, rolltiles } from '../kit.js';
 import { Frame } from '../parts.js';
-import { hexes, of } from './seagarden.js';
-import { lettering } from './lettering.js';
 import { slated } from '../recipes.js';
-import { HOUSE, LINTEL, UP, WHITE, barge, crest, face, flank, hole, rear, sash, slope } from './abbeyfarm.js';
+import { HOUSE, LINTEL, UP, WHITE, hole, sash } from './abbeyfarm.js';
 import { aroundGadwall, aroundHeron, aroundSandpiper, aroundTeal, aroundWigeon } from './barnsgarden.js';
+import { bargeLine as barge, crest, slateSlope as slope } from '../kit/roofs.js';
+import { built as by, hexes, of } from '../kit/basics.js';
+import { lettering } from '../kit/lettering.js';
+import { wallFace as face, wallFlank as flank, wallRear as rear } from '../kit/walls.js';
 
 export const G = new Frame(-1048.69, -4825.97, 0.8976, 0.4408), T = new Frame(-1033.24, -4826.2, 0.4557, -0.8901), H = new Frame(-1012.35, -4839.16, 0.4552, -0.8904);
 const BLACK = of('render', 0x2a2b2d), SLATE = of('slate', 0x33373c), LETTERS = of('render', 0xe6e6e1), VERGE = of('concrete', 0x9b938a), CEMENT = of('concrete', 0x9a7a45), CREST = of('concrete', 0x86603c), STEEL = of('render', 0xb4babd), PEBBLE = of('render', 0xa39a90), LEAD = of('concrete', 0x7d8186), SILVER = of('boards', 0x9a9182), SOFFIT = of('boards', 0x35443a), BRICK = of('concrete', 0x8a4a38);
@@ -119,7 +121,6 @@ function heron(m) {
   if (near) ridge(m, w, -0.14, END + 0.1, 0, HR + 0.12, 0.8, CEMENT, { r: 0.13, long: 0.42 }); else if (fine) m.box(w, -0.14, END + 0.1, -0.12, 0.12, HR, HR + 0.1, CEMENT);
 }
 
-const by = (...draw) => (mesh, level, b, Maker) => { const m = new Maker(mesh, level); for (const d of draw) d(m); };
 export const BARNS = {
   493955257: by(gadwall, aroundGadwall),
   493955256: by(wigeon, aroundWigeon),

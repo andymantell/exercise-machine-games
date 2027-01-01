@@ -3,10 +3,11 @@
 import { PAINTS } from '../kit.js';
 import { Frame } from '../parts.js';
 import { plant } from '../garden.js';
-import { of, parasol } from './seagarden.js';
-import { board, flags, hedge, set } from './redroofs.js';
-import { drystone, plants, steamer } from './abbeyfarmgarden.js';
-import { barbecue, pickets } from './abbeyrowgarden.js';
+import { barbecue, steamer, teakTable as board, tiedParasol as parasol } from '../kit/furniture.js';
+import { dryWall as drystone, pickets } from '../kit/yardwalls.js';
+import { flags } from '../kit/ground.js';
+import { growBig as plants, hedgeAlong as hedge, set } from '../kit/planting.js';
+import { of } from '../kit/basics.js';
 
 const G = new Frame(-1048.69, -4825.97, 0.8976, 0.4408), T = new Frame(-1033.24, -4826.2, 0.4557, -0.8901), H = new Frame(-1012.35, -4839.16, 0.4552, -0.8904), PI = Math.PI;
 const RED = [0x51231a, 0x49201a, 0x58271c, 0x431c15], PALES = [0x8f887e, 0x827b72, 0x9a9389, 0x878077], BARK = of('rubble', 0x8f8474), CHEST = of('render', 0x8a979b), LID = of('render', 0xa9b4b6), WICKER = [0x6a5d52, 0x5f5349, 0x75675b], CONCRETE = of('concrete', 0xa19a8f), WALL = of('render', 0x8f8980), BROWN = of('boards', 0x7a4630), HEDGE = [0x54702f, 0x445f27, 0x6a863c, 0x38501f], DARK = of('render', 0x2b2c2e);
@@ -68,7 +69,7 @@ export function aroundWigeon(m) {
   { const [x, , z] = f.at(3.3, 3.2, 0); m.mesh.lathe({ x, z, sides: m.level > 2 ? 14 : 7, rings: [[0.17, Y], [0.27, Y + 0.34], [0.29, Y + 0.34], [0.29, Y + 0.4], [0.24, Y + 0.4], [0.01, Y + 0.34]], ...of('concrete', 0xa4573c) }); }
 }
 export function aroundTeal(m) {
-  const f = T, Y = 3.46; plants(m, 'teal'); palm(m, f, 11.35, 3.9, 3.35, 5.2, 7, 2.2); if (m.level < 1) return; flags(m, f, [[6.5, -0.17], [12.1, -0.17], [12.1, 3.7], [6.5, 3.7]], Y, 81); flags(m, f, [[12.28, -2.87], [14.88, -2.87], [14.88, -0.1], [12.28, -0.1]], Y + 0.03, 83); { const L = [-0.1, 1.9, 3.9, 5.5, 7.1, 8.7, 10.3, 11.9, 13.5, 15.9].map((o) => [o, 3.45 - 0.03 * Math.max(0, o - 1)]), k = (o) => -0.03 * Math.max(0, o); for (let i = 1; i < L.length; i++) { const [a, y] = L[i - 1], [b] = L[i]; flags(m, f, [[13.1 + k(a), a], [14.55 + k(a), a], [14.55 + k(b), b], [13.1 + k(b), b]], y, 85 + i); } }
+  const f = T, Y = 3.46; plants(m, 'teal'); palm(m, f, 11.35, 3.9, 3.35, 5.2, 7, 2.2); if (m.level < 1) return; flags(m, f, [[6.5, -0.17], [12.1, -0.17], [12.1, 3.7], [6.5, 3.7]], Y, 81); flags(m, f, [[12.28, -2.87], [14.88, -2.87], [14.88, -0.1], [12.28, -0.1]], Y + 0.03, 83); { const n = m.level > 1 ? 26 : 5, L = Array.from({ length: n + 1 }, (_, i) => -0.1 + (16 * i) / n).map((o) => [o, 3.49 - 0.03 * Math.max(0, o - 1)]), k = (o) => -0.03 * Math.max(0, o); for (let i = 1; i < L.length; i++) { const [a, y] = L[i - 1], [b] = L[i]; flags(m, f, [[13.1 + k(a), a], [14.55 + k(a), a], [14.55 + k(b), b], [13.1 + k(b), b]], y, 85 + i); } }
   pickets(m, f, [[5.8, 9.9], [9.0, 11.9]], 3.0, 0.95, PALES, 0.13); pickets(m, f, [[9.0, 11.9], [12.15, 14.0]], 2.92, 0.95, PALES, 0.13); pickets(m, f, [[12.15, 14.0], [12.2, 9.0]], 3.06, 0.95, PALES, 0.13); pickets(m, f, [[12.2, 9.0], [12.15, 3.9]], 3.26, 0.95, PALES, 0.13); pickets(m, f, [[12.3, 0.6], [13.0, 0.6]], Y, 0.95, PALES, 0.13);
   if (m.level < 2) return; table(m, f, 9.0, 1.6, Y, { l: 1.9 }); chest(m, f, 6.75, 7.4, 1.0, 2.1, Y); barbecue(m, f, 7.0, 0.5, Y); steamer(m, f, 8.1, 4.5, 3.28, 0.06); steamer(m, f, 9.3, 4.5, 3.28, 0.0);
 }

@@ -4,14 +4,14 @@
 // made up), the garage but for its slope and dark door, how far path and fence run on.
 // u runs along the front from its left corner as seen from the lawn, o out to the lawn; heights are above mean sea level.
 import { plant } from '../garden.js';
-import { PAINTS, block, carriageLamp, chance, ridge, segment } from '../kit.js';
+import { block, carriageLamp, chance, ridge, segment } from '../kit.js';
 import { cantedBay, raised } from '../kit-villa.js';
 import { LAYER } from '../textures.js';
 import { Frame, lin } from '../parts.js';
-import { lettering } from './lettering.js';
+import { gloss, of } from '../kit/basics.js';
+import { lettering } from '../kit/lettering.js';
 
 const F = new Frame(804.816, -362.129, -0.558723, -0.829354), L = 10.55, G = 25.86, BAND = 26.3, WALL = 32.02, EAVE = 32.1, TOP = 34.95, MID = -3.92, BACK = -7.85;
-const of = (layer, hex) => ({ layer: LAYER[layer], color: lin(hex) }), gloss = (hex, as = 'white', rough) => ({ ...PAINTS[as], color: lin(hex), ...(rough && { door: rough }) });
 const WHITE = gloss(0xf1f1f0, 'white', 225), RAISED = gloss(0xf6f6f5, 'white', 225), OCHRE = gloss(0xbf9f63, 'white', 215), PAINT = gloss(0xf4f4f2), GOLD = gloss(0xc9a24a, 'varnish', 90), SIGN = gloss(0x4f5a4c, 'green', 60), STONE = of('concrete', 0x9b958b), STACK = of('concrete', 0x787062), CLAY = of('concrete', 0xa3543a), GREY = of('concrete', 0x64666a), HIP = of('slate', 0x4a4b4d), BLACK = gloss(0x17181a, 'black'), LEAD = of('concrete', 0x9a9da0);
 const FLAGS = [0x8d857b, 0x99917f, 0x837c74, 0x9f988c, 0x8a8078].map((c) => of('concrete', c)), JOINT = of('concrete', 0x5d574e), BOX = gloss(0x2c2a28, 'brown', 170), GATE = of('concrete', 0x7d6f5a), SHED = of('boards', 0x7d7250), DARK = of('concrete', 0x15130f);
 const slope = (TOP - EAVE) / -MID;

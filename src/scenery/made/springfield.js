@@ -3,17 +3,17 @@
 // Read from P1373 (the front, 2 to 3 houses), P395 (along the row), P304, P131 and P459 (the backs, over the harbour), P1490 (the east end); eight cameras solved together with the laser survey, within 1.8 pixels. The white house, 232960430, is from P206.
 // Judged: the doors and ground floors of the two eastern houses (behind a van in P395), the gates of all but number 1, the backs below the first floor, the white house's ground floor and its sides away from the harbour.
 // u runs along the front from the west corner; o out from the granite's face to the street; heights are above mean sea level.
-import { PAINTS, ashlar, block, carriageLamp, castRail, chance, gutter, pipe, ridge, rolltiles, segment } from '../kit.js';
+import { ashlar, block, carriageLamp, castRail, chance, gutter, pipe, ridge, rolltiles, segment } from '../kit.js';
 import { clippedHedge, plant } from '../garden.js';
 import { blunt, hewn } from '../hewn.js';
 import { Frame, lin } from '../parts.js';
 import { lichen, slated } from '../recipes.js';
 import { LAYER } from '../textures.js';
-import { lettering } from './lettering.js';
 import OWN from './own.gen.js';
+import { gloss, of, tint } from '../kit/basics.js';
+import { lettering } from '../kit/lettering.js';
 
 const F = new Frame(562.977, -561.237, 0.9688, -0.2479), B = F.back(0, 0), L = 33.11;
-const of = (layer, hex) => ({ layer: LAYER[layer], color: lin(hex) }), gloss = (hex, as = 'white') => ({ ...PAINTS[as], color: lin(hex) }), tint = (look, n, by = 0.2) => ({ ...look, color: look.color.map((v) => Math.min(255, v * (1 - by / 2 + by * chance(n)))) });
 const WHITE = gloss(0xf0f0ec), CREAM = gloss(0xe7e1c6), IRON = gloss(0x1a1b1e, 'black'), LACE = gloss(0xdedcd0), RENDER = of('render', 0xe3e1bd), GREY = of('render', 0x8d8a80), BRICK = of('pantile', 0x7c4438), FELT = of('concrete', 0x8b8c83), MOSSY = of('concrete', 0x8c8a63), DARKSLATE = of('slate', 0x3f4045), CHEEK = of('slate', 0x80827f);
 const STONE = { tones: [0x918570, 0x897d69, 0x998c75, 0x827763, 0x948668, 0x8d826f, 0x9f9278, 0x7e7460, 0x978a72].map(lin), look: of('coursed', 0x918470), mortar: of('concrete', 0x9f927a), high: [0.15, 0.27], long: [0.2, 0.62], rag: 0.014, joint: 0.008, vary: 0.17, swell: 0.014, split: 0.22 };
 const BLOCKS = [0x9a8a70, 0x8c7d66, 0xa39276, 0x94836a, 0x877963].map((c) => of('concrete', c)), KERB = [0x857b6b, 0x7a7162, 0x8d8271, 0x807563].map((c) => of('concrete', c));

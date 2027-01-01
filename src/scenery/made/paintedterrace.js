@@ -5,15 +5,15 @@
 // later, only its bare trunk stands.
 import gardens from './gardens.gen.js';
 import { plant } from '../garden.js';
-import { PAINTS, block, chance, cobble, tub } from '../kit.js';
+import { block, chance, cobble, tub } from '../kit.js';
 import { LAYER } from '../textures.js';
 import { Frame, lin } from '../parts.js';
+import { built as by, gloss, mix, paint } from '../kit/basics.js';
+import { cementStack, taperPot } from '../kit/chimneys.js';
 
 export const F = new Frame(347.9, -544.9, 0.9951, -0.0989), RIDGE = 10.1, MID = -2.17, EAVE = 8.08, BACK = -4.2, FALL = (RIDGE - EAVE) / -MID, REAR = RIDGE - FALL * (MID - BACK), FOOT = 3.3;
-const paint = (hex, layer = LAYER.render) => ({ layer, color: lin(hex) }), gloss = (hex, as = 'white') => ({ ...PAINTS[as], color: lin(hex) }), mix = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t));
 const SKY = paint(0xcadfff), PINK = paint(0xf9e0e2), CREAM = paint(0xf8f0d2), WHITE = gloss(0xf3f3f0), PLASTIC = gloss(0xc3c7c9), BOARD = gloss(0xb9babb), STONE = paint(0x554b40, LAYER.squared), SLATE = paint(0x4a4c50, LAYER.slate), SILL = paint(0x55524c, LAYER.concrete), PALE = paint(0xc4bfb2, LAYER.concrete);
 const FELT = paint(0x77787a, LAYER.concrete), RED = paint(0x6b3023, LAYER.concrete), LICHEN = paint(0x615c4f, LAYER.squared), RUST = paint(0x635647, LAYER.squared), TAR = gloss(0x1b1c1e, 'black'), BRASS = gloss(0xb99b52, 'varnish'), EARTH = paint(0x4b4033, LAYER.concrete), CONCRETE = paint(0xa9a49a, LAYER.concrete), COPE = paint(0xf1eedd), ROCKS = [0x74685a, 0x62594e, 0x84735f, 0x756350, 0x6b6157].map((c) => paint(c, LAYER.concrete)), GREY = [0x7b7973, 0x6b6b67, 0x88857d, 0x73706a].map((c) => paint(c, LAYER.concrete)), FLAG = [0x3b414c, 0x343a45, 0x454b57, 0x30353f, 0x40454f].map((c) => paint(c, LAYER.slate));
-const by = (build) => (mesh, level, b, Maker) => build(new Maker(mesh, level));
 const where = ([x, , z]) => [(x - F.x) * F.t[0] + (z - F.z) * F.t[1], (x - F.x) * F.n[0] + (z - F.z) * F.n[1]];
 
 // Evergreen and Pelistry (evergreen.js) go on with this terrace to the west, in the same frame.
@@ -39,11 +39,8 @@ function flatBlock(m, u0, u1, o0, o1, h, wall, holes = []) {
   m.box(F, u0 - 0.05, u1 + 0.05, o0 - 0.05, o1 + 0.02, h - 0.02, h + 0.12, WHITE, { under: true, back: true }); m.flat(F, [[u0, o0, h + 0.126], [u1, o0, h + 0.126], [u1, o1, h + 0.126], [u0, o1, h + 0.126]], [0, 0, 1], FELT);
 }
 // A stack of bare cement: its shaft, a thin course standing out, more shaft, and a top that slopes in to its pots.
-export function stack(m, u0, u1, o0, o1, { band, top, look, inn = 0.14, rise = 0.1 }) {
-  const B = (g, y0, y1, l = look, way) => block(m, F, u0 - g, u1 + g, o0 - g, o1 + g, y0, y1, l, { c: 0.02, back: true, ...(way && { way }) }); B(0, 9.2, band); if (m.level > 1) B(0.045, band, band + 0.05); B(0, band + 0.05, top);
-  const cu = (u0 + u1) / 2, co = (o0 + o1) / 2; B(0, top, top + rise, look, ([u, o, y]) => { const t = 1 - (inn * 2 * (y - top)) / rise / 0.6; return [cu + (u - cu) * t, co + (o - co) * Math.min(1, t + 0.15), y]; });
-}
-export const pot = (m, u, o, y, h, r, look) => { const [x, , z] = F.at(u, o, 0); m.mesh.lathe({ x, z, sides: m.level > 1 ? 14 : 6, rings: [[r * 1.05, y], [r * 0.95, y + h * 0.75], [r * 1.15, y + h * 0.82], [r * 1.12, y + h], [r * 0.75, y + h], [r * 0.7, y + h - 0.08], [0.001, y + h - 0.08]], ...look }); };
+export const stack = (m, u0, u1, o0, o1, how) => cementStack(m, F, u0, u1, o0, o1, { foot: 9.2, ...how });
+export const pot = (m, ...at) => taperPot(m, F, ...at);
 const board = (m, u0, u1, look) => { if (m.level > 0) m.box(F, u0, u1, 0, 0.07, 7.85, 7.94, look, { under: true }); }; // under the gutter
 const ledge = (m, u0, u1, y, look, out = 0.06, high = 0.045) => { if (m.level > 1) m.box(F, u0, u1, -0.17, out, y - high, y, look, { under: true }); };
 // The front gardens' outer edge, which draws nearer the houses from left to right.

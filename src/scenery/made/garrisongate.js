@@ -4,19 +4,23 @@
 // Not seen, so judged: how thick the outer wall is behind its doorway, the top of the vault under its grass, the exact strokes of the King's cipher on its worn stone (the listing, Historic England 1291751, says
 // what it reads: 1742 with a GR monogram, over a stone with the letters AT), and the wall's south end behind the evergreens.
 // X is the outer face, u from south to north, o out to the town; W the inner one, u from north to south, o out to the Garrison. Heights are metres over mean sea level.
-import { PAINTS, block, boulder, chance } from '../kit.js';
+import { block, boulder, chance } from '../kit.js';
 import { Frame, lin } from '../parts.js';
-import { LAYER } from '../textures.js';
-import { plant } from '../garden.js';
 import { GRANITE, granite } from '../recipes.js';
-import own from './own.gen.js';
+import { OLD_RUBBLE as OLD } from '../kit/walls.js';
+import { gloss, of, xz } from '../kit/basics.js';
+import { grow } from '../kit/planting.js';
+import { lineWall } from '../kit/yardwalls.js';
+// Moved to the kit on 2027-01-01; still to be had here for work begun before that. Take them from the kit.
+export { of, gloss } from '../kit/basics.js';
+export { OLD_RUBBLE as OLD } from '../kit/walls.js';
+export { lineWall } from '../kit/yardwalls.js';
+export { grow } from '../kit/planting.js';
 
-export const of = (layer, hex) => ({ layer: LAYER[layer], color: lin(hex) }), gloss = (hex, like = 'white') => ({ ...PAINTS[like], color: lin(hex) });
 export const X = new Frame(76.64, -647.53, -0.2938, -0.9559), W = new Frame(71.89, -651.69, 0.2142, 0.9768), D = new Frame(59.89, -649.57, 0.9952, -0.0976), G = new Frame(70.7, -646.49, -0.9837, 0.1797);
 const GREY = [0x9b9990, 0x8f8d85, 0xa5a39a, 0x8a877e, 0x979284, 0xabaaa1].map(lin), CUT = [0x918c80, 0x868175, 0x9a9588, 0x8a8578].map((c) => of('concrete', c)), VAULT = of('render', 0x77716a), CEMENT = of('render', 0x88857e), DARKJOINT = of('concrete', 0x5f5a50), GOLD = of('concrete', 0x978a72), BLUE = gloss(0x1f74b4, 'blue'), IRON = gloss(0x1d1e20, 'black'), BRONZE = gloss(0x343b36, 'black'), TURF = of('render', 0x5d6b35);
-export const OLD = { tones: [0x78736a, 0x837c71, 0x706c64, 0x867b6d, 0x7c6f64, 0x8a8479, 0x696660, 0x7e7366].map(lin), look: of('coursed', 0x81776d), mortar: of('concrete', 0x7b7063), high: [0.19, 0.38], long: [0.22, 0.66], rag: 0.038, joint: 0.004, swell: 0.008, rough: 0.006, split: 0.24, vary: 0.26 }; // the old houses' rubble: browns, greys and pinks in broad tan pointing
 const E0 = 1.41, E1 = 3.67, MID = 2.54, HEAD = 22.5, BACK = -0.95, FOOT = 19.2, ALL = [0.87, 4.21, 23.2], ARCH = { u0: 1.05, u1: 4.78, spring: 22.88, crown: 23.7 };
-const xz = (f, u, o) => { const [x, , z] = f.at(u, o, 0); return [x, z]; }, inX = ([x, z]) => { const a = x - X.x, b = z - X.z; return [a * X.t[0] + b * X.t[1], a * X.n[0] + b * X.n[1]]; }, fromW = (u) => inX(xz(W, u, 0));
+const inX = ([x, z]) => { const a = x - X.x, b = z - X.z; return [a * X.t[0] + b * X.t[1], a * X.n[0] + b * X.n[1]]; }, fromW = (u) => inX(xz(W, u, 0));
 const road = (o) => (o > 0 ? 19.98 - 0.066 * Math.min(o, 4) - 0.085 * Math.max(0, Math.min(o, 9) - 4) : 19.98 - 0.14 * o); // the lane's middle, falling out through the gate
 
 // A line of [u, y] round the outer doorway, `d` outside its opening: up one jamb, round under the flat curved head and down the other.
@@ -112,16 +116,6 @@ function over(m) {
 // The way up from the town: granite setts, large and worn, between two garden walls with a low plinth along the foot of each.
 const WEATHERED = { ...GRANITE.coursed, tones: [0x85827a, 0x78756c, 0x918e84, 0x7f7a6e, 0x8a867a].map(lin), look: of('coursed', 0x807c72), mortar: of('concrete', 0x6a665c), high: [0.15, 0.32], long: [0.22, 0.7], rag: 0.04 };
 const SOUTH = [[0.86, 0.1], [0.52, 3.7], [-0.6, 6.8], [-1.4, 8.9]], NORTH = [[3.72, 0.1], [3.62, 1.9], [4.04, 4.35], [3.85, 7], [3.7, 9.2]], along = (line, o) => { for (let i = 1; i < line.length; i++) if (o <= line[i][1]) { const [a, p] = line[i - 1], [b, q] = line[i]; return a + ((b - a) * (o - p)) / (q - p); } return line.at(-1)[0]; };
-export function lineWall(m, f, line, { foot, top, wide = 0.45, seed = 1, how = OLD, cap = CUT, sides = [1, -1] }) { // a mortared wall along [u, o] points, a row of rough stones laid along its top. foot, top: heights at its ends
-  const P = line.map(([u, o]) => xz(f, u, o)), L = P.slice(1).map((p, i) => Math.hypot(p[0] - P[i][0], p[1] - P[i][1])), all = L.reduce((a, b) => a + b, 0), high = (d) => top[0] + ((top[1] - top[0]) * d) / all; let gone = 0;
-  P.slice(1).forEach((p, i) => {
-    const q = P[i], l = L[i], g = new Frame(q[0], q[1], p[0] - q[0], p[1] - q[1]), h = wide / 2, a = high(gone) - 0.12, b = high(gone + l) - 0.12, r = g.back(l, 0);
-    for (const s of sides) { const k = s > 0 ? g : r, [c, d] = s > 0 ? [a, b] : [b, a]; granite(m, k, { u0: -0.02, u1: l + 0.02, o: h, y0: foot, top: [[-0.02, c], [l + 0.02, d]] }, 'coursed', { ...how, seed: seed + i * 2 + s }); }
-    m.flat(g, [[0, -h, a], [l, -h, b], [l, h, b], [0, h, a]], [0, 0, 1], cap[1]); for (const [u, s] of [[0, -1], [l, 1]]) m.flat(g, [[u, -h, foot], [u, h, foot], [u, h, s < 0 ? a : b], [u, -h, s < 0 ? a : b]], [s, 0, 0], how.look);
-    if (m.level > 1) for (let u = 0, j = 0; u < l - 0.05; j++) { const w = Math.min(l - u, 0.35 + 0.45 * chance(seed + j * 3.3 + i)), y = a + ((b - a) * u) / l; block(m, g, u + 0.006, u + w - 0.006, -h - 0.03, h + 0.03 + 0.02 * chance(j), y - 0.02, y + 0.1 + 0.05 * chance(j * 2.1 + seed), cap[j % cap.length], { back: true, c: 0.03 }); u += w; }
-    gone += l;
-  });
-}
 // The old tree by the south wall, bare in P1159: one short trunk, then many limbs, parting again and again.
 function bare(m) {
   if (m.level < 1) return; const bark = [0x6b6458, 0x766e61, 0x5f594e].map((c) => of('concrete', c)); let n = 0; const limb = (p, d, l, r, deep) => {
@@ -149,7 +143,5 @@ function approach(m) {
   { const [u, o] = [9.75, 0.75]; for (const [a, b, p, q] of [...[0, 1, 2, 3, 4].flatMap((k) => [[k * 0.23, k * 0.23 + 0.23, 0, 0.04], [k * 0.23, k * 0.23 + 0.23, 0.36, 0.4]]), [0, 0.04, 0, 0.4], [1.11, 1.15, 0, 0.4]]) m.box(D, u + a, u + b, o + p, o + q, 20.4, 20.785 - 0.14 * a, IRON); for (let i = 1; i < 14; i++) m.box(D, u + i * 0.082 - 0.018, u + i * 0.082 + 0.018, o, o + 0.4, 20.4, 20.78 - 0.14 * i * 0.082, of('concrete', 0x5c4a3c)); m.flat(D, [[u, o, 20.77], [u + 1.15, o, 20.61], [u + 1.15, o + 0.4, 20.61], [u, o + 0.4, 20.77]], [0, 0, 1], of('render', 0x151413)); }
 }
 
-// Plants of a place: all of them close to, and from further off only those a metre or more across.
-export const grow = (m, name) => { const rows = own.gardens[name] ?? []; if (m.level > 0) plant(m.mesh, m.level > 1 ? rows : rows.filter((r) => r[4] >= (m.level < 1 ? 0.97 : 0.9)), m.level); };
 
 export const GARRISON_GATE = { 991175061: (mesh, level, b, Maker) => { const m = new Maker(mesh, level); outside(m); inside(m); over(m); bell(m); approach(m); bare(m); grow(m, 'garrisongate'); } };

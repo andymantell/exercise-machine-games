@@ -7,7 +7,12 @@ import { clippedHedge, plant } from '../garden.js';
 import { ashlar, block, brickStack, chance, gutter, hippedDormer, pipe, ridge } from '../kit.js';
 import { Frame, lin } from '../parts.js';
 import { granite, lichen } from '../recipes.js';
-import { BLACK, CEMENT, FOOT, PAVE, SILL, WHITE, behind, gloss, of, pot, rails, sash, shaft, side, sills } from './parade.js';
+import { BLACK, CEMENT, FOOT, PAVE, SILL, WHITE, behind } from './parade.js';
+import { boxSash as sash, sills } from '../kit/windows.js';
+import { built as made, gloss, of } from '../kit/basics.js';
+import { chimneyPot as pot, shaft } from '../kit/chimneys.js';
+import { hippedSlope as side } from '../kit/roofs.js';
+import { kerbRailings as rails } from '../kit/metal.js';
 
 const F = new Frame(391.84, -510.53, -0.9992, 0.0389), B = F.back(0, 0), WALL = 9.12, FALL = 0.64, MID = -3.5, slope = (o) => 9.21 - FALL * o, RIDGE = slope(MID), REAR = -7.0, LOW = RIDGE + (REAR - MID) * 0.6, down = (o) => RIDGE + (o - MID) * 0.6, roofed = (o) => (o < MID ? 99 : slope(o));
 const RED = gloss(0x7d1c1e, 'red'), DEEP = gloss(0x86191d, 'red'), GREEN = gloss(0x8fa79a, 'grey'), GREY = gloss(0x7b8388, 'grey'), TEAL = gloss(0x2f8a90, 'blue'), CREAMPOT = of('concrete', 0xc9b48c), DASH = of('render', 0x968d80), INSIDE = of('render', 0x9b9d99), BACK = of('squared', 0x8f8574), WASH = of('render', 0xe6e2d8), HUNG = of('slate', 0x9a968c), SLATE = of('slate', 0x5f5c56), OLD = of('concrete', 0x8c8372);
@@ -130,5 +135,4 @@ function gate(m, a, b, y0, y1, look, arch) {
   for (const y of [y0 + 0.05, y0 + 0.32, ...(arch ? [y1 - 0.02] : [y1])]) m.box(F, a, b, 3.238, 3.262, y - 0.013, y + 0.013, look, { under: true, back: true }); for (let i = 0; i <= n; i++) { const u = a + ((b - a) * i) / n; bar([u, y0], [u, top(u) + (arch ? 0 : 0.1)], i % n ? 0.009 : 0.016); if (arch && i) bar([a + ((b - a) * (i - 1)) / n, top(a + ((b - a) * (i - 1)) / n)], [u, top(u)], 0.012); }
 }
 
-const made = (build) => (mesh, level, b, Maker) => build(new Maker(mesh, level));
 export const SHEARWATER = { 992433965: made(narrow), 992433966: made(shearwater), 992433967: made(corner) };
