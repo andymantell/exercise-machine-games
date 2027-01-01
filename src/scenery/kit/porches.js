@@ -7,7 +7,7 @@ import { LAYER } from '../textures.js';
 import { gloss, of, outward as side, between, hexes as tones, tint, xz, turnedAt } from './basics.js';
 import { tubChair } from './furniture.js';
 import { leafMound } from './planting.js';
-import { sideWall as flank, post, GREY_RUBBLE as STONES, hungSlates, rubbleFace, uprightBoards, laidWall } from './walls.js';
+import { sideWall as flank, post, GREY_RUBBLE as STONES, hungSlates, rubbleFace, uprightBoards, laidWall, gabledCross } from './walls.js';
 import { oakLight as oak, roundArch } from './windows.js';
 import { outSlope, slatePitch, crossSlope, gableCopings, mouldedKneelers } from './roofs.js';
 
@@ -803,4 +803,14 @@ export function consoledDoorway(m, f, { u0, u1, y0, hood, deep = 0.38, post = 0.
     const n = m.level > 2 ? 9 : 4, R = deep - 0.04 - out, D = 0.62, line = Array.from({ length: n + 1 }, (_, i) => { const t = i / n; return [out + R * (0.5 - 0.5 * Math.cos(Math.PI * t)) * (1 - 0.18 * Math.sin(Math.PI * t)), hood - D + D * t]; }); // an S from the post out to the hood
     for (let i = 1; i <= n; i++) { const [p, y] = line[i - 1], [q, z] = line[i]; m.flat(f, [[a + 0.03, p, y], [b - 0.03, p, y], [b - 0.03, q, z], [a + 0.03, q, z]], [0, 1, -0.4], look); for (const [u, s] of [[a + 0.03, -1], [b - 0.03, 1]]) m.flat(f, [[u, out - 0.01, y], [u, p, y], [u, q, z], [u, out - 0.01, z]], [s, 0, 0], look); }
   }
+}
+
+// An open porch whose gable grows out of the house's own roof and rests on a post at each corner, boards laid level in the gable over a beam (the boarded bungalow by Fraggle Rock, Bryher, P703). u: its middle; half: to the posts; out: to their faces; back: how far behind the wall its ridge runs into the roof; peak: its ridge; tip: [half, y] of its eaves;
+// beam: [foot, head] of the beam on the posts; floor, foot: of its step; boards: a look for gable, posts and ceiling; barge: for the boards up the gable; cover, slates, crest: as for `gabledBlock`.
+export function postedPorch(m, f, { u, half, out, back = 1.5, peak, tip, beam: [b0, b1], floor, foot, boards, barge = WHITE, spout = BLACK, cover = SLATES, slates, crest: tiles, step = of('concrete', 0xa39d92), post: w = 0.13, high = 0.16, seed = 1 }) {
+  gabledCross(m, f, { way: 1, mid: u, half, from: -back, to: out, top: peak, eave: tip, over: 0.14, cover, slates, crest: tiles, foot: b0, spout, barge: { look: barge, high }, seed, walls: { end: { look: boards, foot: b0, boards: { level: true, look: boards, high: 0.2 } } } });
+  m.box(f, u - half, u + half, out - w, out + 0.03, b0, b1, boards, { under: true, back: true }); for (const s of [-1, 1]) m.box(f, Math.min(u + s * half, u + s * (half - w)), Math.max(u + s * half, u + s * (half - w)), 0, out - w, b0, b1, boards, { under: true, back: true });
+  m.flat(f, [[u - half, 0, b0 + 0.04], [u + half, 0, b0 + 0.04], [u + half, out, b0 + 0.04], [u - half, out, b0 + 0.04]], [0, 0, -1], boards);
+  for (const s of [-1, 1]) m.box(f, Math.min(u + s * half, u + s * (half - w)), Math.max(u + s * half, u + s * (half - w)), out - w, out, floor, b0, { ...boards, whole: true }, { back: true });
+  m.box(f, u - half - 0.1, u + half + 0.1, 0, out + 0.15, foot, floor, step, { back: true });
 }
