@@ -114,7 +114,7 @@ export function spearGate(m, f, u0, u1, o, y0, y1, { mid = y0 + 0.16, n = Math.r
 }
 
 // An iron gate of tall bars and short ones by turns, a spearhead on each, three rails, a brace from the foot of the hinge side up to the middle of the other, hung on a post with a curled top (St Nicholas, Tresco, P1110): from u0 to u1, y0 the lowest rail, y1 the highest; mid: the rail that the short bars stop above; hinge: 1 on the right, -1 on the left.
-export function spearGate(m, f, u0, u1, o, y0, y1, { mid = y0 + (y1 - y0) * 0.5, n = 10, tip = 0.13, hinge = 1, look = WROUGHT } = {}) {
+export function strutGate(m, f, u0, u1, o, y0, y1, { mid = y0 + (y1 - y0) * 0.5, n = 10, tip = 0.13, hinge = 1, look = WROUGHT } = {}) {
   if (m.level < 2) return; const near = m.level > 2, bar = (p, q, r) => m.mesh.bar(f.at(...p), f.at(...q), r, look, near ? 6 : 4), head = (u, t) => { const [x, , z] = f.at(u, o, 0); spearhead(m, x, z, t, tip, look); }, H = hinge > 0 ? u1 : u0, L = hinge > 0 ? u0 : u1;
   for (const y of [y0, mid, y1]) m.box(f, u0, u1, o - 0.006, o + 0.006, y - 0.012, y + 0.012, look, { under: true, back: true }); bar([H, o - 0.012, y0 + 0.02], [(u0 + u1) / 2, o - 0.012, mid], 0.009); for (const [u, top] of [[H, y1 + 0.1], [L, y1 + 0.02]]) bar([u, o, y0 - 0.06], [u, o, top], 0.013);
   for (let i = 1; i < n; i++) { const u = u0 + ((u1 - u0) * i) / n, tall = i % 2, top = tall ? y1 + 0.02 : mid + 0.07; bar([u, o, y0], [u, o, top], 0.0075); if (near || tall) head(u, top); }

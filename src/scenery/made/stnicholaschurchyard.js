@@ -9,7 +9,7 @@ import { Frame } from '../parts.js';
 import { gloss, hexes, of } from '../kit/basics.js';
 import { graveKerb, headstone, steppedCross } from '../kit/churchyard.js';
 import { enamelPlate, lettering } from '../kit/lettering.js';
-import { spearGate, graveRails } from '../kit/metal.js';
+import { strutGate, graveRails } from '../kit/metal.js';
 import { ivyCoat, palmTree } from '../kit/planting.js';
 import { lichenFreckles, tracedWall } from '../kit/walls.js';
 import { boulderCope } from '../kit/yardwalls.js';
@@ -58,7 +58,7 @@ function laneWall(m) {
   const hang = (u) => (u > 2.3 && u < 3.1 ? 0.07 : 0) + 5.928 - 0.12 * Math.sin(u * 3.1 + 0.6) - 0.1 * Math.sin(u * 7.3) - (u > 5 ? 0.25 : 0), crest = (u) => 6.556 + 0.14 * Math.sin(u * 2.3) + (u > 5 ? 0.2 : 0), over = (u, y) => (u < 2.5 ? 0 : Math.min((y - hang(u)) / 0.12, (crest(u) - y) / 0.1, (u - 2.42) / 0.25));
   for (const [a, b, leaves, size] of [[2.4, 5, 1500, 0.07], [5, end, 420, 0.095]]) ivyCoat(m, Y, { u0: a, u1: b, y0: 5.556, y1: 7.026, o: 0.04, deep: 0.24, leaves: m.level > 2 ? leaves : 260, size, looks: IVY, spread: over, seed: 3 + a }); ivyCoat(m, Y.back(0, -D), { u0: -end, u1: -2.3, y0: 5.654, y1: 7.026, o: 0.05, deep: 0.25, leaves: 220, size: 0.1, looks: IVY, spread: (u, y) => over(-u, y), seed: 4 }); m.box(Y, 2.8, end, -D + 0.05, -0.1, 6.017, 6.3, IVY_SHADE, { back: true });
   if (m.level > 1) ivyCoat(m, Y, { u0: -0.95, u1: 0.61, y0: 5.801, y1: 6.242, o: 0.03, deep: 0.08, leaves: 1100, size: 0.05, looks: IVY, spread: (u, y) => Math.min(0.9, (0.07 + 0.05 * Math.sin(u * 7.1 + 1) - Math.abs(y - 6.017 - 0.03 * Math.sin(u * 9))) / 0.05), seed: 6 });
-  spearGate(m, Y, 0.65, 1.84, -0.1, 4.968, 5.811, { mid: 5.399, n: 10 });
+  strutGate(m, Y, 0.65, 1.84, -0.1, 4.968, 5.811, { mid: 5.399, n: 10 });
   // the bronze plate: a bowed head, a raised rim, the church's name, and smaller lines that can't be read
   if (m.level > 1) { const B = gloss(0x4a3b33, 'brown', 60), R = gloss(0x66544a, 'brown', 60), a = 0, b = 0.27, o = 0.055, bow = (e) => Array.from({ length: 9 }, (_, i) => { const t = i / 8; return [b - e + (a - b + 2 * e) * t, o + (e ? 0.003 : 0), 5.806 - e + 0.03 * Math.sin(Math.PI * t)]; }); for (const [e, l] of [[0, R], [0.008, B]]) m.flat(Y, [[a + e, o + (e ? 0.003 : 0), 5.502 + e], [b - e, o + (e ? 0.003 : 0), 5.502 + e], ...bow(e)], [0, 1, 0], l); m.box(Y, a, b, 0, o, 5.502, 5.805, R, { under: true });
     if (near) { const ink = gloss(0x8d7867, 'brown', 60); lettering(m, Y, 'nicholas one', { mid: 0.135, o: o + 0.006, y: 5.77, high: 0.016, wide: 0.215, look: ink }); lettering(m, Y, 'nicholas two', { mid: 0.135, o: o + 0.006, y: 5.744, high: 0.015, look: ink }); [[5.723, 0.19], [5.701, 0.1], [5.659, 0.21], [5.639, 0.17], [5.59, 0.2], [5.571, 0.14], [5.549, 0.09]].forEach(([y, w], i) => { for (let k = 0, u = 0.135 - w / 2; u < 0.135 + w / 2 - 0.01; k++) { const l = 0.012 + 0.013 * ((i * 3 + k * 7) % 4) / 3; m.flat(Y, [[u, o + 0.005, y], [u + l, o + 0.005, y], [u + l, o + 0.005, y + 0.008], [u, o + 0.005, y + 0.008]], [0, 1, 0], ink); u += l + 0.006; } }); for (const y of [5.683, 5.617]) m.box(Y, 0.1, 0.17, o, o + 0.005, y, y + 0.003, ink); } }
