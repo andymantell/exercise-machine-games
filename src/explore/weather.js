@@ -1,9 +1,10 @@
 // The weather, the tide and the time of day on the fly-around menu (Andy, 2026-12-29). Each can be changed alone and the others stay as they were.
 // The weather needs the sea worked out afresh, a few seconds, and the old one carries on meanwhile. The tide moves at once, as it is dragged, over the
-// waves there are, and the waves for the new height follow (../sea/tides.js). The time of day only moves the sun.
+// waves there are, and the waves for the new height follow (../sea/tides.js). The time of day and of the year only move the sun, and the plants go by the year (../scenery/season.js).
 import { LOWEST } from '../sea/when.js';
 import { hourAt } from '../sea/tides.js';
 import { sunAt } from '../sea/sun.js';
+import { dateOf, dayOf } from '../scenery/season.js';
 import { HIGHEST_EVER, LOWEST_EVER } from './scenes.js';
 
 export const LOW = LOWEST_EVER.level, HIGH = HIGHEST_EVER.level;
@@ -21,22 +22,29 @@ export class Weather {
   // sea; ships(on); find(id): the conditions of a weather on its own day, by daylight
   constructor({ sea, ships, find }) { Object.assign(this, { sea, ships, find, on: false, busy: false, again: false, run: null, due: false, rest: 0 }); }
 
-  // id: which weather, null for one that is on no list. height and time: put so to begin with, or left as they come.
-  begin({ id, conditions, height = null, time = null }) {
+  // id: which weather, null for one that is on no list. height, time and date: put so to begin with, or left as they come.
+  begin({ id, conditions, height = null, time = null, date = null }) {
     this.on = true; this.was = this.sea.conditions; this.id = id; this.base = conditions; this.run = null; this.due = false;
-    this.height = height; this.time = time; this.day();
-    if (height !== null || time !== null || conditions.name !== this.was.name || Math.abs(conditions.tide.level - this.was.tide.level) > 0.3) this.settle();
+    this.height = height; this.time = time; this.date = date; this.day();
+    if (height !== null || time !== null || (date && date !== this.was.date) || conditions.name !== this.was.name || Math.abs(conditions.tide.level - this.was.tide.level) > 0.3) this.settle();
   }
   end() { this.on = false; this.run = null; this.ships(true); if (this.sea.conditions !== this.was || this.busy) this.sea.setConditions(this.was).catch((e) => console.error('leaving the weather:', e)); }
 
   get level() { return this.height ?? this.base.tide.level; }
   get minute() { return minutes(this.want().time); }
   // The time asked for stays through a change of weather.
-  day() { this.light = light(this.base.date); if (this.time) this.time = clock(Math.min(this.light.last, Math.max(this.light.first, minutes(this.time)))); }
+  day() { this.light = light(this.date ?? this.base.date); if (this.time) this.time = clock(Math.min(this.light.last, Math.max(this.light.first, minutes(this.time)))); }
   want() {
-    const { base, height } = this;
-    return { ...base, time: this.time ?? base.time, tide: height === null ? base.tide : { level: height, hour: hourAt(height, LOW, HIGH), range: HIGH - LOW } };
+    const { base, height, date } = this;
+    return { ...base, date: date ?? base.date, time: this.time ?? this.hour(), tide: height === null ? base.tide : { level: height, hour: hourAt(height, LOW, HIGH), range: HIGH - LOW } };
   }
+
+  // The weather's own hour; on another day than its own, as far between sunrise and sunset as it was.
+  hour() {
+    const { base, date } = this; if (!date || date === base.date) return base.time;
+    const a = light(base.date), b = this.light, t = (minutes(base.time) - a.rise) / (a.set - a.rise); return t < 0 || t > 1 ? base.time : clock(Math.round((b.rise + t * (b.set - b.rise)) / 5) * 5);
+  }
+  get yearDay() { return dayOf(this.date ?? this.base.date); }
 
   // The sea as wanted, worked out in full. What is asked for meanwhile is done after. Resolves when there is no more to do.
   settle() {
@@ -50,6 +58,9 @@ export class Weather {
   setWeather(id) { this.id = id; this.base = this.find(id); this.day(); return this.settle(); }
   setTide(level) { this.height = level; if (this.busy) this.again = true; else this.run ??= this.sea.tides({ low: LOW, high: HIGH, near: level }); }
   setTime(m) { this.time = clock(m); if (this.busy) this.again = true; else this.due = true; }
+
+  // n: 1 to 365. The day stays through a change of weather, as the hour does.
+  setDay(n) { this.date = `${this.base.date.slice(0, 4)}-${dateOf(n)}`; this.day(); if (this.busy) this.again = true; else this.due = true; }
 
   // Every frame. held: a scene has the tide.
   update(held) {

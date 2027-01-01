@@ -49,7 +49,7 @@ for (const [x, z] of MADE.buoys) {
     const shoal = Math.max(...HEADS.flatMap((h) => rounds(b, h).map((p) => map.at(...p)))); if (shoal > -3.9) continue; b.dries = shoal > -3.2 - KINDS[t[0]].draught * t[1] - 0.6 ? 1 : 0; guests.push(b); break; }
 }
 console.log(guests.length, 'of', want.length, 'visiting yachts have a buoy');
-const goers = [...MADE.grimsby.filter((b) => ['sloop', 'ketch'].includes(b[2]) && b[3] > 0.85 && !b[6]), ...MADE.mary.filter((b) => b[2] === 'fishing' && !b[6])]; console.log(goers.length, 'others that go out:', goers.map((b) => b[2]).join());
+const goers = [...MADE.grimsby.filter((b) => ['sloop', 'ketch'].includes(b[2]) && b[3] > 0.85 && !b[6])]; console.log(goers.length, 'others that go out:', goers.map((b) => b[2]).join());
 
 // --- strings of pots: straight lines of SPAN m over rough ground 6 to 22 m down, clear of races, ships and the ways above. Nobody has told us where the islands' boats set theirs: these are likely places, not real ones.
 const SPAN = 168, spots = [['west of the Garrison', -450, -700], ["St Mary's Road", 900, -2600], ['off Samson', -2300, -1900], ['off St Agnes', -900, 1900]], strings = [];

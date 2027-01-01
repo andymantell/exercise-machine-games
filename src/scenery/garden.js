@@ -4,6 +4,7 @@ import { BIG, CLUTTER } from './clutter.js';
 import { lin, LOOK } from './parts.js';
 import { Mesh } from './mesh.js';
 import { LAYER } from './textures.js';
+import { kindNow } from './season.js';
 import { clothOn } from './cloth.js';
 import { sways } from './sway.js';
 import { leafy } from '../app/air.js';
@@ -1068,7 +1069,8 @@ const CROPS = new Set(['beet', 'potato', 'marigold']); // a field of them: from 
 export function plant(mesh, rows, level, bare = false) { // bare: these rows are not in gardens.gen.js, so nothing else puts leaves on them
   if (level > 0 && level < 1) { lumps(mesh, rows); return; }
   const fine = level > 1.5; let n = 0, straps = 0; mesh.middle = level === 1.5; // 1.5: from a garden's length away, for plants that have a shape of their own for it (`leaved`)
-  for (const [kind, x, z, y, big, turn, up] of rows) {
+  for (const [drawn, x, z, y, big, turn, up] of rows) {
+    const kind = kindNow(drawn); if (!kind) continue; // what it is at this time of year
     const thin = !fine && CROPS.has(kind), size = thin ? Math.min(big * 1.4, 0.78) : big;
     if (thin && n++ % 3) continue;
     if (!fine && kind === 'agapanthus' && straps++ % 2) continue; // from afar every other clump
