@@ -73,7 +73,7 @@ function yard(m) {
   m.flat(G, [[5.9, 3.5, 4.42], [12.3, 3.7, 4.42], [12.3, 4.9, 4.55], [5.9, 4.9, 4.55]], [0, 0, 1], EARTH); if (fine) cobbleTopWall(m, G, [[5.9, 3.45], [9, 3.45], [12.3, 3.65]], { foot: () => FLOOR, high: 0.68, wide: 0.3, seed: 57 });
   lampPost(m, G, -3.3, 3.7, 4.36, { high: 5.35 }); for (const [u, plate] of [[8.55, 0xb9b7b0], [9.02, 0xe0b322]]) markerPost(m, G, u, 5.72, 4.15, { plate });
   const MINT = of('render', 0xa3dcc2); for (const [u, o, y] of [[0.5, 1.6, 2.5], [5.85, 1.9, 2.45], [12.15, 0.6, 2.2]]) { poleParasol(m, G, u, o, FLOOR, { top: y, r: 1.45, look: MINT }); cafeTable(m, G, u, o, FLOOR, { round: true, l: 0.9, look: UPVC }); for (const a of [0.5, 2.3, 4.2]) slatChair(m, G, u + 0.72 * Math.sin(a), o - 0.72 * Math.cos(a), FLOOR, a, UPVC); }
-  ironCover(m, G, 4.76, 14.44, 4.37, { round: true, w: 0.75 }); ironCover(m, G, 6.6, 14.82, 4.37, { w: 0.7, l: 0.45 }); ironCover(m, G, 8.88, 10.3, 4.18, { w: 0.6, l: 0.45 });
+  ironCover(m, G, 4.76, 14.44, 4.36, { round: true, w: 0.75 }); ironCover(m, G, 6.6, 14.82, 4.312, { w: 0.7, l: 0.45 }); ironCover(m, G, 8.88, 10.3, 4.152, { w: 0.6, l: 0.45 });
   grow(m, 'oldtowncafe');
 }
 

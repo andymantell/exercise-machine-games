@@ -94,6 +94,7 @@ const PLANTS = {
   // Small clipped conifers of close fine sprays: the gold kind and the dark (P1413).
   goldconifer(m, x, y, z, size, seed, fine) { PLANTS.clipped(m, x, y, z, size, seed, fine, [0x8d8a2c, 0x6f7a2c, 0x5c6a2a, 0xb5a836, 0xc9b840], 0.5); },
   darkconifer(m, x, y, z, size, seed, fine) { PLANTS.clipped(m, x, y, z, size, seed, fine, [0x44502c, 0x36441f, 0x2c3820, 0x5a6232, 0x6f7238], 0.5); },
+  pencilcypress(m, x, y, z, size, seed, fine) { const r = size * 0.15, n = Math.round(size / (r * 1.3)); for (let i = 0; i < n; i++) { const t = i / (n - 1 || 1); PLANTS.clipped(m, x, y + r * 0.8 + t * (size - r * 1.5), z, r * 2 * (1 - 0.62 * t ** 2.2), seed + i * 0.7, fine, [0x3d4c2a, 0x33421f, 0x2a361c, 0x4f5c2e, 0x616a36], 0.7); } }, // a tall narrow cypress, `size` high (P196)
   creeper(m, x, y, z, size, seed, fine) { PLANTS.bush(m, x, y, z, size * 1.7, seed, fine, [0x6f8a3a, 0x8a9a44, 0x5f7a34, 0xa08a48, 0x7d9a48].map(flat), 0.3); },
   gazania(m, x, y, z, size, seed, fine) { PLANTS.bush(m, x, y, z, size, seed, fine, [0x7a8a5a, 0xf0b020, 0x6a7a48, 0xf4c040, 0xeca01c].map(flat), 0.3, 1.8); },
   // Lampranthus, the ice plant of rockeries here: a low cushion, `size` across, of thin dark leaves almost hidden under open flowers of many narrow petals, each with a pale eye (P1481).
@@ -246,6 +247,9 @@ const PLANTS = {
   petunias(m, x, y, z, size, seed, fine) { PLANTS.flecks(m, x, y, z, size, seed, fine, [0xd02c6e, 0xe0608f, 0xb81c50, 0xe58aa8], 520, 0.05); }, // over a `bush` in a flower box (P1478)
   redpetunias(m, x, y, z, size, seed, fine) { PLANTS.flecks(m, x, y, z, size, seed, fine, [0xa8142a, 0x5f7f34, 0xc02a50, 0x8c1024, 0x4d6c2b, 0xdba9ba, 0x6f8f3c, 0xb01c38], 1900, 0.021); }, // red and a few pale ones among their leaves (P1406)
   pinkice(m, x, y, z, size, seed, fine) { PLANTS.iceplant(m, x, y, z, size, seed, fine, [0xc64fc0, 0xb93cae, 0xd468cd, 0x9c1f48], 0.85, 0xf3dcc6); }, // the brighter kind beside `purpleice`, crimson buds among it (P1374)
+  whitepetunias(m, x, y, z, size, seed, fine) { PLANTS.flecks(m, x, y, z, size, seed, fine, [0xf4f3f6, 0xf1eff5, 0xe6e4ec, 0xfbfafa, 0x4d6c2b, 0xefeaf4, 0x5f7f34], 9500, 0.015, 0.8); }, // white, in the Parade's planters (P307), as is the next
+  lobelia(m, x, y, z, size, seed, fine) { PLANTS.flecks(m, x, y, z, size, seed, fine, [0x5a46b0, 0x4d3a9c, 0x6f5cc4, 0x52703a, 0x7d6bd0, 0x46348c], 11000, 0.011, 0.75); }, // violet
+  purplepetunias(m, x, y, z, size, seed, fine) { PLANTS.flecks(m, x, y, z, size, seed, fine, [0x8a3f9c, 0xa45ab4, 0x5f7f34, 0x74308a, 0xb77cc6, 0x4d6c2b, 0x93489f], 5200, 0.017); }, // over the sills of the cream restaurant (P307)
   goldpetunias(m, x, y, z, size, seed, fine) { PLANTS.flecks(m, x, y, z, size, seed, fine, [0xd9b23a, 0x6a3a90, 0x5f7f34, 0xe2c65c, 0x8553a6, 0x4d6c2b], 1300, 0.02); }, // yellow and violet (P1406)
   // A giant echium, `size` tall, in the spring before its flowers open: a tower of short green leaves set close, white buds between, long leaves hanging about its foot (P1406).
   greenechium(m, x, y, z, size, seed, fine) {
@@ -618,6 +622,7 @@ const PLANTS = {
   whorlshrub(m, x, y, z, size, seed, fine) { PLANTS.leaved(m, x, y, z, size, seed, fine, { tones: [0x4f7a2c, 0x679338, 0x3d6424, 0x7fa646, 0x345820], many: 360, long: 0.19, wide: 0.06, bare: 0, tall: 1.05 }); },
   variegated(m, x, y, z, size, seed, fine) { PLANTS.leaved(m, x, y, z, size, seed, fine, { tones: [0xaab58a, 0xc9cda8, 0x8d9f6c, 0xd8d9bc], many: 1500, long: 0.06, wide: 0.032, bare: 0, tall: 1 }); }, // the clipped head of a standard with cream-edged leaves (P1486)
   magentamound(m, x, y, z, size, seed, fine) { PLANTS.pinkdaisies(m, x, y, z, size, seed, fine, [0xb52a92, 0xc43aa0, 0x9f2482, 0xd055b0], 560); }, // osteospermums in full flower over the edge of a lawn (P1486)
+  lilacmound(m, x, y, z, size, seed, fine) { PLANTS.pinkdaisies(m, x, y, z, size, seed, fine, [0xb956ab, 0xcb72bd, 0xa94a9c, 0xd68cc9], 900); }, // the same paler and thicker, hanging over a raised bed (P1283)
   // Aeoniums: bare branching stems, a flat dark purple rosette on each (P1457).
   aeonium(m, x, y, z, size, seed, fine, tones = [0x3a1c28, 0x4c2431, 0x2e1822], eye = 0x5d5a2c, many = 1, broad = 1) {
     const heads = Math.round((fine ? 22 : 7) * size * size * many) + 2, dark = tones.map(flat), heart = flat(eye), stem = flat(0x8a7a64);

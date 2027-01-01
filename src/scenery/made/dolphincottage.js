@@ -5,13 +5,13 @@
 import { block, ridge } from '../kit.js';
 import { Frame } from '../parts.js';
 import { lichen } from '../recipes.js';
-import { BLACK, PAINTED, WHITE } from './ivyrose.js';
+import { BLACK, WHITE } from './ivyrose.js';
 import { aroundDolphin } from './dolphintowngarden.js';
 import { gloss, hexes, of } from '../kit/basics.js';
 import { meterBox as meter, nameplate } from '../kit/fittings.js';
 import { paintedGap as gap, paintedSash as light, twinDoor as doorway } from '../kit/windows.js';
 import { slatePitch as slope } from '../kit/roofs.js';
-import { wallFace as face, wallFlank as flank, wallRear as rear } from '../kit/walls.js';
+import { PAINTED_RUBBLE as PAINTED, wallFace as face, wallFlank as flank, wallRear as rear } from '../kit/walls.js';
 import { steppedStack as stack } from '../kit/chimneys.js';
 
 export const D = new Frame(-823.12, -5385.18, -0.3499, 0.9368);
