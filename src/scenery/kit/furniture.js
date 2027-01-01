@@ -612,3 +612,13 @@ export function wallPot(m, f, u, o, y, { r = 0.11, high = 0.2, look = of('render
   if (m.level < 2) return; const n = m.level > 2 ? 10 : 5, P = (i, q, h) => { const a = (i / n) * Math.PI; return [u + q * Math.cos(a), o + q * 0.9 * Math.sin(a), y - high + h * high]; }, R = [[r * 0.3, 0], [r * 0.75, 0.3], [r, 0.75], [r * 0.98, 1.05]];
   for (let i = 0; i < n; i++) { const a = ((i + 0.5) / n) * Math.PI; for (let k = 1; k < R.length; k++) m.flat(f, [P(i, ...R[k - 1]), P(i + 1, ...R[k - 1]), P(i + 1, ...R[k]), P(i, ...R[k])], [Math.cos(a), Math.sin(a), -0.2], look); } m.flat(f, Array.from({ length: n + 1 }, (_, i) => P(i, r * 0.95, 1)), [0, 0, 1], { ...EARTH_POT, whole: true });
 }
+
+const GOALTUBE = gloss(0x9a9ea0, 'grey', 120), GOALSTRAP = gloss(0x24262a, 'black');
+// A football goal of steel tube stood up on its end frames and leant on a wall (P1607). f: the wall's frame; u0, u1: where its posts come; foot, head: heights of its feet and its crossbar; out: how far off the wall its feet stand; twin: how far before the crossbar
+// its second tube runs; stays: thin tubes across it [u, y, u, y]; strap: how far down the first post a strap holds it.
+export function leaningGoal(m, f, { u0, u1, foot, head, out = 0.6, twin = 0.13, stays = [], strap = 0.35, r = 0.028, look = GOALTUBE }) {
+  if (m.level < 1) return; const o = (y) => r + 0.02 + (out * (head - y)) / (head - foot), P = (u, y, d = 0) => f.at(u, o(y) + d, y), bar = (a, b, q = r, l = look) => m.mesh.bar(a, b, q, { ...l, whole: true }, m.level > 2 ? 10 : 4), low = foot - 0.12;
+  for (const d of [0, twin]) { bar(P(u0, head, d), P(u1, head, d)); for (const u of [u0, u1]) bar(P(u, head, d), P(u, low, d)); }
+  for (const u of [u0, u1]) for (const t of [0, 0.55, 0.96]) bar(P(u, head - (head - foot) * t), P(u, head - (head - foot) * t, twin), r * 0.8); for (const [a, p, b, q] of stays) bar(P(a, p, twin / 2), P(b, q, twin / 2), r * 0.4);
+  if (m.level > 2 && strap) { const y = head - strap; for (const d of [-r * 1.3, twin + r * 1.3]) bar(P(u0 - 0.03, y, d), P(u0 + 0.03, y, d), 0.014, GOALSTRAP); for (const s of [-1, 1]) bar(P(u0 + s * 0.034, y, -r), P(u0 + s * 0.034, y, twin + r), 0.012, GOALSTRAP); }
+}

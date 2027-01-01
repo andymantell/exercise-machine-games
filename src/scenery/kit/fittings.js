@@ -477,3 +477,9 @@ export function kerbBollard(m, f, u, o, y, { high = 1.08, wide = 0.42, deep = 0.
   for (let j = 1; j < 5; j++) for (let i = 0; i < 4; i++) { const k = (i + 1) % 4, a = R[j - 1], b = R[j]; m.flat(f, [a[i], a[k], b[k], b[i]], [(a[i][0] + a[k][0]) / 2 - u, (a[i][1] + a[k][1]) / 2 - o, 0.1], look); } m.flat(f, R[4], [0, 0, 1], look);
   const n = m.level > 2 ? 6 : 1, w = wide * 0.37, a = y + 0.2, b = y + high * 0.58, e = 0.07, t = (h) => o + (deep / 2) * (1 - 0.14 * ((h - y - 0.14) / (high * 0.9 - 0.14))) + 0.008, pts = []; for (const [cu, cy, q] of [[1, a, -0.5], [1, b, 0], [-1, b, 0.5], [-1, a, 1]]) for (let i = 0; i <= n; i++) { const z = (q + (0.5 * i) / n) * Math.PI, h = cy + (cy === a ? e : -e) + e * Math.sin(z); pts.push([u + cu * (w - e) + e * Math.cos(z), t(h), h]); } m.flat(f, pts, [0, 1, 0.1], plate);
 }
+
+// A thin mast with a short arm near its head, as aerials have, leaning a little: from its foot [u, y] to its head [u, y] at o; arm: [u0, u1, y]. It is drawn at every level, for a landmark must not lose its top.
+export function armMast(m, f, { foot, head, o = 0, arm, r = 0.028, look = gloss(0x6d7072, 'grey') }) {
+  const w = { ...look, whole: true }, near = m.level > 1; m.mesh.bar(f.at(foot[0], o, foot[1]), f.at(head[0], o, head[1]), near ? r : r * 1.5, w, m.level > 2 ? 10 : 3); if (!near) return;
+  if (arm) m.mesh.bar(f.at(arm[0], o, arm[2]), f.at(arm[1], o, arm[2]), r * 0.5, w, 6);
+}
