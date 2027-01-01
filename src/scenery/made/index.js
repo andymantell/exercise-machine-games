@@ -11,6 +11,8 @@ import { ALDERSYDE } from './aldersyde.js';
 import { STRAND_ROW } from './strandrow.js';
 import { RIVIERA_HOUSE } from './riviera.js';
 import { SHEARWATER } from './shearwater.js';
+import { MINCARLO } from './mincarlo.js';
+import { CARN_THOMAS } from './carnthomas.js';
 import { HELL_BAY } from './hellbay.js';
 import { FRAGGLE_ROCK } from './fragglerock.js';
 import { SOLEIL_DOR } from './soleildor.js';
@@ -142,6 +144,8 @@ export const MADE = {
   ...PARADE,
   ...RIVIERA_HOUSE,
   ...SHEARWATER,
+  ...MINCARLO,
+  ...CARN_THOMAS,
   ...STRAND_ROW,
   ...ALDERSYDE,
   ...ABBEY_FARM,
