@@ -100,7 +100,8 @@ export function octagonShaft(m, f, u, o, r, y0, y1, pot, seed) {
 }
 
 // A stack from u0 to u1 and o0 to o1. w: a wall as above; slab: { look, high, hip: how far its top draws in }; pots: [u, o, kind] each, `red` a plain clay pot, `ringed` a tall one with collars, `short` a stub.
-const POTS = { red: [[0.13, 0], [0.115, 0.3], [0.14, 0.32], [0.14, 0.38], [0.1, 0.39], [0.02, 0.36]], short: [[0.11, 0], [0.1, 0.12], [0.02, 0.12]], ringed: [[0.13, 0], [0.12, 0.22], [0.15, 0.23], [0.15, 0.28], [0.12, 0.29], [0.12, 0.35], [0.15, 0.36], [0.15, 0.41], [0.12, 0.42], [0.12, 0.48], [0.15, 0.49], [0.15, 0.55], [0.07, 0.6], [0.01, 0.6]] };
+// their outlines; `tall`: two ringed lengths one on the other (Raven's Cottage, P1283)
+const POTS = { tall: [[0.14, 0], [0.13, 0.3], [0.16, 0.31], [0.16, 0.37], [0.12, 0.38], [0.115, 0.62], [0.145, 0.63], [0.145, 0.68], [0.115, 0.7], [0.11, 0.88], [0.14, 0.89], [0.14, 0.95], [0.1, 0.96], [0.02, 0.9]], red: [[0.13, 0], [0.115, 0.3], [0.14, 0.32], [0.14, 0.38], [0.1, 0.39], [0.02, 0.36]], short: [[0.11, 0], [0.1, 0.12], [0.02, 0.12]], ringed: [[0.13, 0], [0.12, 0.22], [0.15, 0.23], [0.15, 0.28], [0.12, 0.29], [0.12, 0.35], [0.15, 0.36], [0.15, 0.41], [0.12, 0.42], [0.12, 0.48], [0.15, 0.49], [0.15, 0.55], [0.07, 0.6], [0.01, 0.6]] };
 // A stack whose four sides are made by `laidWall` (w, or side => w where they differ: front, back, left, right), under a slab of `look`; hip: how far the slab leans in to its top; pots: [u, o, kind].
 export function laidStack(m, f, { u0, u1, o0, o1, y0, y1 }, w, { look, high = 0.06, hip = 0, over = 0.08 }, pots, clay, seed = 1) {
   const P = [[u0, u1, f, 1, o1], [u0, u1, f.back(0, 0), -1, -o0]], top = (a, b) => [[a, y1], [b, y1]], on = (k) => (typeof w === 'function' ? w(k) : w); for (const [a, b, g, s, o] of P) laidWall(m, g, { u0: Math.min(s * a, s * b), u1: Math.max(s * a, s * b), o, y0, top: top(Math.min(s * a, s * b), Math.max(s * a, s * b)) }, on(s > 0 ? 'front' : 'back'), s, seed + s);
@@ -180,4 +181,18 @@ export function partyStack(m, f, u, [o0, o1], y, top, look, { wide = 0.58, pots 
   const a = u - wide / 2, b = u + wide / 2; if (m.level < 1) { m.box(f, a, b, o0, o1, y - 0.5, top, look, { back: true }); return; }
   const c = { c: 0.02, back: true }; block(m, f, a, b, o0, o1, y - 0.6, top - 0.16, look, c); block(m, f, a - 0.05, b + 0.05, o0 - 0.05, o1 + 0.05, top - 0.16, top - 0.06, look, c); block(m, f, a, b, o0, o1, top - 0.06, top, look, c);
   for (let i = 0; i < pots; i++) chimneyPot(m, f, u, o0 + ((o1 - o0) * (i + 0.5)) / pots, top, high, tint(clay, i + u), 0.11);
+}
+
+// The foot of a stack that stands out on a wall above the ground (the Strand's Catholic church, P182, P668): a broad course under the shaft, and below it a narrow tongue with a round end. u0, u1: the shaft's sides; out: how far it stands from the wall; y: the shaft's foot; drop: how deep the broad course is, tongue: [its width, its height]; proud: how far the course stands out past the shaft.
+export function corbelFoot(m, f, { u0, u1, out, y, drop = 0.34, tongue: [wide, high] = [0.34, 0.42], look, proud = 0.03 }) {
+  m.box(f, u0 - proud, u1 + proud, -0.05, out + proud, y - drop, y, look, { under: true }); if (m.level < 2) return;
+  const c = (u0 + u1) / 2, r = wide / 2, k = y - drop - (high - r), N = m.level > 2 ? 10 : 4, t = out * 0.62, at = (i) => { const a = Math.PI + (Math.PI * i) / N; return [c + r * Math.cos(a), k + r * Math.sin(a)]; };
+  m.box(f, c - r, c + r, 0, t, k, y - drop, look); for (let i = 0; i < N; i++) { const [p, h] = at(i), [q, l] = at(i + 1); m.flat(f, [[p, t, h], [q, t, l], [q, t, k], [p, t, k]], [0, 1, 0], look); m.flat(f, [[p, 0, h], [q, 0, l], [q, t, l], [p, t, h]], [(p + q) / 2 - c, 0, (h + l) / 2 - k], look); }
+}
+
+// A low stack of cement whose shoulders draw in steeply to one square pot (the Strand, P207, P80). u, o: its middle; l, w: along u and o; y0: its foot, y1: where it begins to draw in, y2: under its pot.
+export function shoulderedStack(m, f, { u, o, l = 1.0, w = 0.6, y0, y1, y2, pot = 0.65, look, clay }) {
+  m.box(f, u - l / 2, u + l / 2, o - w / 2, o + w / 2, y0, y1, look, { back: true }); const s = 0.2, A = [[-l / 2, -w / 2], [l / 2, -w / 2], [l / 2, w / 2], [-l / 2, w / 2]], B = A.map(([a, b]) => [Math.sign(a) * s, Math.sign(b) * s]);
+  for (let i = 0; i < 4; i++) { const j = (i + 1) % 4; m.flat(f, [[u + A[i][0], o + A[i][1], y1], [u + A[j][0], o + A[j][1], y1], [u + B[j][0], o + B[j][1], y2], [u + B[i][0], o + B[i][1], y2]], [A[i][0] + A[j][0], A[i][1] + A[j][1], 0.5], look); } m.flat(f, B.map(([a, b]) => [u + a, o + b, y2]), [0, 0, 1], look);
+  if (m.level > 0.5) { m.box(f, u - 0.14, u + 0.14, o - 0.14, o + 0.14, y2, y2 + pot, clay, { back: true }); if (m.level > 1) m.box(f, u - 0.17, u + 0.17, o - 0.17, o + 0.17, y2 + pot * 0.8, y2 + pot * 0.92, clay, { back: true, under: true }); }
 }

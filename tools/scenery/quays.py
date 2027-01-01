@@ -82,7 +82,11 @@ QUAYS = [
     # The same pale ribbed concrete as Lower Town Quay, as Andy knows it; P152 shows the pale head of it. The ribs' slant and spacing are that quay's.
     dict(name="Anneka's Quay, Bryher", since=1990, walls="concrete", colour=0xc9c1b2, clear=2.0, ribs=dict(along=[-1759.0, -5237.0, -1696.2, -5266.0], apart=0.17, turn=31, slant=[18, -12.7]), line=[(-1759, -5237), (-1728.4, -5251.2), (-1696, -5265.4)]),
     dict(name="St Agnes Quay", walls="concrete", line=[(-1626, 1441), (-1588.3, 1432.1), (-1564, 1426)]),
-    dict(name="Lifeboat slip pier, St Mary's", walls="concrete", ring=[(585.3, -772.9), (572.7, -785.1), (576.1, -788.5), (588.3, -776.6), (594.1, -771), (590.7, -767.5)], flat=True),
+    # The slip of the lifeboat station at Carn Thomas: its broad granite head and the solid concrete below (P458, P459, P128); the slab further down stands on piers (lifeboatSlip in quays.js)
+    dict(name="Lifeboat slip's head, St Mary's", since=1899, walls="granite", ring=[(589.9, -767.8), (585.2, -772.5), (590.3, -777.5), (594.9, -772.8)],
+         deck=[5.93, 5.2, 5.2, 5.93]),
+    dict(name="Lifeboat slip, St Mary's", since=1899, walls="concrete", across=True, ring=[(586.2, -773.3), (583.1, -776.3), (580.1, -779.4), (577.0, -782.5), (580.4, -785.9), (583.5, -782.7), (586.5, -779.7), (589.5, -776.6)],
+         deck=[5.21, 4.67, 4.13, 3.58, 3.58, 4.13, 4.67, 5.21]),
     # The Flying Boat station's slip at New Grimsby, and the yard of brick at its head (P1210, P1222, P1228); its line and slope from the survey, and on under water at the same slope, which is judged.
     dict(name="Flying Boat slip, New Grimsby", walls="concrete", colour=0xb8a893, clear=1.4, across=True, ring=[(-1068.4, -4975.0), (-1074.7, -4977.1), (-1083.2, -4980.1), (-1091.7, -4983.1), (-1101.1, -4986.4), (-1112.4, -4990.3), (-1114.1, -4985.6), (-1102.8, -4981.6), (-1093.3, -4978.3), (-1084.8, -4975.4), (-1076.3, -4972.4), (-1071.1, -4970.6)],
          deck=[4.36, 3.5, 2.5, 1.45, 0.28, -1.1, -1.1, 0.28, 1.45, 2.5, 3.5, 4.27]),
