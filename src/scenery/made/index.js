@@ -61,6 +61,9 @@ import { SEA_SPRAY } from './seaspray.js';
 import { APPLETREE } from './appletree.js';
 import { ASHVALE } from './ashvale.js';
 import { AVOCA } from './avoca.js';
+import { IVY_ROSE } from './ivyrose.js';
+import { DOLPHIN_COTTAGE } from './dolphincottage.js';
+import { DOLPHIN_TOWN } from './dolphintown.js';
 import { BELMONT } from './belmont.js';
 import { HONEYSUCKLE } from './honeysuckle.js';
 import { SILVER_STREET } from './silverstreet.js';
@@ -99,6 +102,9 @@ import { SUNNYSIDE } from './sunnyside.js';
 export const MADE = {
   233546431: karma,
   ...TOWN_BEACH,
+  ...IVY_ROSE,
+  ...DOLPHIN_COTTAGE,
+  ...DOLPHIN_TOWN,
   ...MARYS_HALL,
   ...HARBOUR_LIGHTS,
   ...SMUGGLERS_RIDE,
