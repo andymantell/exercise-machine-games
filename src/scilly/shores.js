@@ -14,6 +14,7 @@
 // The bank south of it: P860 from the path along it, P69 and P70 from the air, which give the places. Shapes are by eye, and so is what trees hide of the rocks today.
 // And the slip at Old Town, St Mary's, and the green above it, where the survey took the slab and the boats laid up for boulders (P240, P1115, P536).
 // And the turf bank over the white beach before the most westerly house of Bryher, which it has for great boulders (P38, P94).
+// Last, the head of the beach by the old slip at New Grimsby, Tresco, where a bank faced with stone carries the track and the survey has boulders (P164, P91).
 export default [{
   "clear": [[1397, -6209], [1397, -6212], [1402, -6214], [1408, -6210], [1412, -6208.3], [1416, -6206.3], [1421, -6204], [1428, -6201], [1435, -6198], [1441, -6196], [1446, -6193.5], [1450, -6193], [1454, -6195], [1457, -6200], [1457.5, -6203], [1461, -6202], [1461, -6185], [1456.5, -6183.3], [1442.6, -6189.4], [1428.3, -6195.5], [1415.3, -6201]],
   "stones": [[1448.4, -6190.3, 1.45, 0.85, 0.5, 0.2]],
@@ -88,5 +89,8 @@ export default [{
   "stones": [], "lines": [], "mat": [], "strewn": []
 }, {
   "clear": [[566.1, -647.6], [546.5, -637.6], [528.5, -628.9], [510.0, -621.2], [492.4, -614.0], [485.5, -609.8], [479.5, -615.3], [484.1, -628.6], [511.1, -641.8], [539.0, -653.1], [560.5, -659.1]],
+  "stones": [], "lines": [], "mat": [], "strewn": []
+}, {
+  "clear": [[-1109.6, -5208.35], [-1109.0, -5205.78], [-1108.42, -5203.62], [-1108.03, -5201.5], [-1107.92, -5199.03], [-1107.73, -5196.95], [-1107.74, -5194.91], [-1107.79, -5192.67], [-1107.71, -5190.0], [-1102.52, -5188.95], [-1101.01, -5196.4], [-1098.94, -5206.59], [-1104.52, -5207.72]],
   "stones": [], "lines": [], "mat": [], "strewn": []
 }];
