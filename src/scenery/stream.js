@@ -1,7 +1,7 @@
 // Which built things are drawn, and how closely made: squares of 1 km far off, of 250 m nearer, and of 62.5 m round the eye,
 // each of those in detail or plain by its own distance. Built in a worker as they are wanted and let go when far behind. docs/plans/scenery-detail.md.
 import * as THREE from 'three';
-import { CLOSE, DETAIL, FAR, FINE, LEAST as NARROW, LIGHT, NEAR, PLAIN, Squares, WIDE } from './squares.js';
+import { CLOSE, DETAIL, FAR, FINE, LEAST as NARROW, LIGHT, NEAR, PLAIN, Squares, WIDE, tell } from './squares.js';
 
 const WALLS_SEEN = 2200; // m: a field wall is less than a pixel high beyond this
 const SMALLEST = 1; // m: what the far level leaves out or guesses is about this big, so it takes over where that is a pixel
@@ -15,7 +15,7 @@ const AT_ONCE = 2; // squares asked of the worker at a time, so that a nearer on
 // Where one job is done: ask({ keys } | { windows } | { job }) resolves to the answer.
 function maker(files) {
   let here = null; const waiting = new Map(); let next = 0;
-  const self = ({ keys, windows, job }) => { here ??= new Squares(files); return windows !== undefined ? here.windows(windows) : keys !== undefined ? here.keys(keys) : here.build(job); };
+  const self = ({ keys, windows, job }) => { here ??= new Squares(files, tell); return windows !== undefined ? here.windows(windows) : keys !== undefined ? here.keys(keys) : here.build(job); };
   let w = null;
   const fail = (e) => {
     if (!w) return;
@@ -53,14 +53,11 @@ export const gap = (s, p) => Math.hypot(rise(s, p.y), Math.max(s.x - p.x, 0, p.x
 
 function rise(s, y) { const b = s.tops ?? s.up?.tops; return b ? Math.max(0, y - b[1], b[0] - y) : y; }
 
-// Several of them at once, for tools that wait for everything and have no game to keep smooth (?shot).
-export function makers(files, n) { const all = Array.from({ length: n }, () => maker(files)); let turn = 0; return (what) => all[turn++ % n](what); }
-
 export class BuiltStream {
-  // group: what the meshes go in, as its direct children. tall(): the picture's height in pixels. many: workers.
-  constructor({ files, material, group, tall, many = 1 }) {
+  // group: what the meshes go in, as its direct children. tall(): the picture's height in pixels.
+  constructor({ files, material, group, tall }) {
     Object.assign(this, { material, group, tall });
-    this.ask = makers(files, many); this.busy = 0; this.now = null; this.next = null;
+    this.ask = maker(files); this.busy = 0; this.now = null; this.next = null;
   }
 
   // All of a year's squares at the far level, then in place of the last year's together.

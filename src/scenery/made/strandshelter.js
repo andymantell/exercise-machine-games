@@ -73,16 +73,15 @@ function seaWall(m, from, to, seed) {
 }
 
 // Between the old wall and Carn Thomas's walk the survey's ground is a slope: a floor of the same concrete over it. [u, o at the wall, o at the walk]
-const FLOORED = [[-34, 2.43, 3.7], [-39.7, 2.79, 4.14], [-41.67, 2.93, 4.08], [-44.76, 3.16, 4.02], [-47.84, 3.38, 4.41], [-51.1, 3.89, 4.72], [-54.36, 4.41, 5.02], [-57.13, 4.85, 5.45]];
+const FLOORED = [[-34, 2.43, 3.7], [-39.7, 2.79, 4.14], [-41.67, 2.93, 4.08], [-44.76, 3.16, 4.02], [-47.84, 3.38, 4.41], [-51.1, 3.89, 4.72], [-54.36, 4.41, 5.02], [-57.13, 4.85, 5.45], [-60.08, 5.2, 5.8], [-62.75, 5.75, 6.5], [-65.6, 6.45, 7.56], [-68.63, 7.2, 8.75], [-71.89, 8.0, 9.73], [-75.1, 8.85, 10.83], [-77.94, 9.6, 12.12], [-80.93, 10.3, 13.2]];
 const walkFloor = (m) => FLOORED.slice(1).forEach(([b, q, s], i) => { const [a, p, r] = FLOORED[i], up = (k, l) => m.flat(S, [[a, k[0], k[1]], [b, l[0], l[1]], [b, l[2], l[3]], [a, k[2], k[3]]], [0, 0, 1], WALK); up([p, 4.88, r, 4.56], [q, 4.88, s, 4.56]); up([r, 4.56, r + 1.55, 4.42], [s, 4.56, s + 1.55, 4.42]); });
 
 // --- What is drawn up on the walk below the western wall, from the shelter westwards (P1419), and by the toilets (P80).
 const SOUTH = Math.atan2(0.4375, -0.8992), IN_SHORE = Math.atan2(0.8992, 0.4375), lie = (u, o) => (u > 21 ? 4.77 : 4.62) - 0.055 * o; // which way u runs and which way the wall lies, as the world turns; how high the walk is
 const at = (u, o, up = 0) => { const [x, , z] = S.at(u, o, 0); return [x, lie(u, o) + up, z]; };
 function drawnUp(m) {
-  if (m.level < 1) return; const fine = m.level > 1, hull = (h) => of('render', h), boat = (u, o, more) => laidUpBoat(m, S, u, o, lie(u, o), more), rubber = (u, o, turn, more, up = 0) => dinghy(m.mesh, m.level, { at: at(u, o, up), turn, ...more });
+  if (m.level < 1) return; const hull = (h) => of('render', h), boat = (u, o, more) => laidUpBoat(m, S, u, o, lie(u, o), more), rubber = (u, o, turn, more, up = 0) => dinghy(m.mesh, m.level, { at: at(u, o, up), turn, ...more });
   boat(20.2, 1.9, { long: 3.1, beam: 1.45, deep: 0.66, over: true, tail: 0.85, turn: -1.78, look: hull(0x8a2430), bands: [[0.5, hull(0x35569c)], [0.6, hull(0xdcdcd8)], [1, hull(0x8a2430)]], rail: hull(0xd6d6d2), seed: 6 });
-  if (!fine) return;
   boat(11.5, 2.9, { long: 1.5, beam: 0.95, deep: 0.38, over: true, tail: 0.9, turn: 0.1, look: hull(0xe4e4df), seed: 3 });
   rubber(13.2, 1.6, SOUTH + Math.PI + 0.2, { long: 1.9, wide: 1.25, tube: 0.18, skin: 0xa9a79f, dark: 0x6b675f });
   boat(15.2, 1.5, { long: 2.3, beam: 1.25, deep: 0.5, tail: 0.92, turn: 1.84, look: hull(0xeae7dd), inside: hull(0xc9c0ab), chocks: false, seed: 5 });
@@ -94,7 +93,7 @@ function drawnUp(m) {
   for (const [u, o, up, t] of [[28.7, 3.2, 0, 1.27], [30.6, 2.4, 0.3, 1.52]]) { const g = turnedAt(S, u, o, t), y = lie(u, o) + up, B = (...q) => m.box(g, ...q, BLACK, { under: true, back: true }); B(-0.2, 0.14, -0.13, 0.13, y + 0.5, y + 0.86); B(-0.12, 0.04, -0.05, 0.05, y + 0.02, y + 0.5); B(0.1, 0.6, -0.025, 0.025, y + 0.62, y + 0.68); } // their outboards
   // crates of silvered boards on the corner of the walk, and boats and inflatables on the tar before the toilets
   for (const [u, o, y, t, l, h] of [[39.7, 2.2, 4.12, 1.5, 1.5, 0.6], [40.2, 4.2, 4.08, 1.6, 1.9, 0.62], [40.0, 6.2, 4.1, 1.52, 1.5, 0.66], [42.1, 3.0, 3.95, 1.55, 1.6, 0.62], [42.1, 3.05, 4.58, 1.62, 1.5, 0.66], [42.4, 5.0, 3.9, 1.5, 1.8, 0.7], [42.4, 4.9, 4.61, 1.56, 1.7, 0.72]]) boardCrate(m, S, u, o, y, { l, h, w: 1.15, turn: t, seed: u + y });
-  const yard = (x, z, turn, y, more) => dinghy(m.mesh, 2, { at: [x, y, z], turn, long: 3, wide: 1.5, tube: 0.21, skin: 0xbfc2c2, dark: 0x3f4244, ...more }), W = new Frame(0, 0, 1, 0), shell = (x, z, turn, y, hex, long = 3.4) => laidUpBoat(m, W, x, z, y, { long, beam: 1.35, deep: 0.5, over: true, turn, look: hull(hex), seed: x });
+  const yard = (x, z, turn, y, more) => dinghy(m.mesh, Math.min(2, m.level), { at: [x, y, z], turn, long: 3, wide: 1.5, tube: 0.21, skin: 0xbfc2c2, dark: 0x3f4244, ...more }), W = new Frame(0, 0, 1, 0), shell = (x, z, turn, y, hex, long = 3.4) => laidUpBoat(m, W, x, z, y, { long, beam: 1.35, deep: 0.5, over: true, turn, look: hull(hex), seed: x });
   yard(483.6, -589.9, IN_SHORE + 2.9, 4.66); yard(481.2, -590.2, IN_SHORE + 3.0, 4.62, { skin: 0xa9adb0 }); yard(482.6, -602.6, IN_SHORE, 4.2); yard(480.8, -602.9, IN_SHORE + 0.15, 4.2, { skin: 0xadb0b2 });
   shell(479.0, -602.4, IN_SHORE - 0.1, 4.2, 0xa8463c, 2.9); shell(476.9, -601.0, IN_SHORE, 4.25, 0xe6e6e2); shell(475.0, -600.2, IN_SHORE + 0.1, 4.3, 0xe2e3e0); shell(478.4, -590.6, SOUTH, 4.66, 0xd9b53a, 3.6);
 }
