@@ -120,6 +120,7 @@ import { THE_BANK } from './thebank.js';
 import { STRAND_EAST } from './strandeast.js';
 import { STRAND_SHELTER } from './strandshelter.js';
 import { STRAND_TWELVE } from './strand12.js';
+import { PINK_TERRACE } from './pinkterrace.js';
 import { BALCONY_HOUSE } from './balconyhouse.js';
 import { TRINITY_COTTAGES } from './trinitycottages.js';
 import { AGNES_BARN } from './agnesbarn.js';
@@ -158,6 +159,7 @@ import { BELOW_BUZZA_TOWER } from './belowbuzzatower.js';
 import { BUZZA_STREET } from './buzzastreet.js';
 import { BUZZA_TANK } from './buzzahill.js';
 import { GARRISON_PAVILION } from './garrisonpavilion.js';
+import { CROMWELLS_CASTLE } from './cromwellscastle.js'; // w232576709 has no row in buildings.json: landmarks.js draws it
 import { GARRISON_TOWER, GARRISON_TOWER_HOUSES } from './garrisontower.js'; // w233008125 has no row in buildings.json: landmarks.js draws it
 import { BUZZA_TOWER } from './buzzatower.js'; // w241992149 has no row in buildings.json: landmarks.js draws it
 import { CLAREMONT } from './claremont.js';
@@ -189,6 +191,9 @@ import { TOWNSHILL_HOUSE } from './townshill.js';
 import { GLEN_HOUSE } from './glen.js';
 import { COMMUNITY_CENTRE } from './communitycentre.js';
 import { SEASPRAY_TRESCO } from './seaspraytresco.js';
+import { NEW_GRIMSBY_SHEDS } from './newgrimsbysheds.js';
+import { STONE_HOUSE_NEW_GRIMSBY } from './stonehousenewgrimsby.js';
+import { WHITE_TERRACE_NEW_GRIMSBY } from './whiteterracenewgrimsby.js';
 import { IVY_ROSE } from './ivyrose.js';
 import { DOLPHIN_COTTAGE } from './dolphincottage.js';
 import { DOLPHIN_TOWN } from './dolphintown.js';
@@ -355,6 +360,7 @@ export const MADE = {
   ...BUZZA_STREET,
   ...BUZZA_TANK,
   ...GARRISON_PAVILION,
+  ...CROMWELLS_CASTLE,
   ...GARRISON_TOWER,
   ...WOOLPACK_GUN,
   ...WOOLPACK_LOOKOUT,
@@ -498,6 +504,7 @@ export const MADE = {
   ...STRAND_EAST,
   ...STRAND_SHELTER,
   ...STRAND_TWELVE,
+  ...PINK_TERRACE,
   ...BALCONY_HOUSE,
   ...TRINITY_COTTAGES,
   ...AGNES_BARN,
@@ -617,5 +624,6 @@ export const MADE = {
   ...AIRPORTFIRE,
   ...HILLFOOT,
   ...SEASPRAY_TRESCO,
+  ...WHITE_TERRACE_NEW_GRIMSBY, ...STONE_HOUSE_NEW_GRIMSBY, ...NEW_GRIMSBY_SHEDS,
   ...GLEN_HOUSE, ...COMMUNITY_CENTRE,
 };

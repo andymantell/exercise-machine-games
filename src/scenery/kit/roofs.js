@@ -3,7 +3,7 @@ import { block, chance, gutter, rolltiles, ridge, PAINTS, shiplap, corrugated, a
 import { lin, Frame } from '../parts.js';
 import { lichen, slated } from '../recipes.js';
 import { LAYER } from '../textures.js';
-import { gloss, of, edged, paint, xz, between, outward, mix, tint, turnedAt, lineAt } from './basics.js';
+import { turnedAt, lineAt, gloss, of, edged, outward, paint, xz, between, mix, tint } from './basics.js';
 
 const BLACK = gloss(0x24262a, 'black');
 const GLAZED = { ...gloss(0x9fb0b4, 'varnish') };
@@ -786,4 +786,16 @@ export function sheetVerge(m, f, u, way, [oa, ya], [ob, yb], { wide = 0.17, drop
   if (m.level < 1) return; const near = m.level > 2, n = near ? Math.max(4, Math.round(Math.hypot(ob - oa, yb - ya) / 0.16)) : 2, cuts = near ? Array.from({ length: n + 1 }, (_, i) => i / n) : [0, Math.min(1, from), 1], e = u + way * 0.03, out = Math.sign(ob - oa), P = (x, t, h) => [x, oa + (ob - oa) * t, ya + (yb - ya) * t + h];
   for (let i = 0; i < n; i++) { const a = cuts[i], b = cuts[i + 1], t = (a + b) / 2; if (b - a < 0.01) continue; const much = near ? Math.min(0.95, Math.max(0, (t - from) * 7 + 0.5) * (0.7 + 0.5 * chance(seed + i * 2.3)) + 0.12 * chance(seed + i * 5.1)) : i, skin = { ...look, color: look.color.map((v, c) => v + (grown.color[c] - v) * much), whole: true };
     m.flat(f, [P(u - way * wide, a, lift), P(e, a, lift), P(e, b, lift), P(u - way * wide, b, lift)], [0, (ya - yb) * out, Math.abs(ob - oa)], skin); m.flat(f, [P(e, a, lift), P(e, b, lift), P(e, b, lift - drop), P(e, a, lift - drop)], [way, 0, 0], skin); }
+}
+
+const STEP_FELT = of('concrete', 0x9da3a8), STEP_SLOPE = of('concrete', 0x77797a), STEP_BOARD = of('concrete', 0x57524e), STEP_HUNG = of('slate', 0x777976);
+// A roof in two parts, as houses of about 1960 have: flat over the front rooms, then up a step that is a row of windows, and from its head a single slope down to the back (the pink terrace on the Strand, P131, P597). f: the front's frame. u0, u1: this stretch of it; front: [o, y] of the flat part's edge at the wall, y its top; step: [o, y] the face with the windows and the top of its roof; back: [o, y] the foot of the slope;
+// eave: how far the flat part stands out over the front; holes: the openings in the step; hung: what it is faced with; ends: [left, right], the board along a free end, null where the next house joins.
+export function steppedRoof(m, f, { u0, u1, front: [of0, yf], step: [os, ys], back: [ob, yb], eave = 0.36, deep = 0.2, holes = [], felt = STEP_FELT, slope = STEP_SLOPE, board = STEP_BOARD, hung = STEP_HUNG, rim = PAINTS.white, ends = [null, null] }) {
+  const some = m.level > 0.5, P = { under: true, back: true }, whole = (look) => ({ ...look, whole: true }), fall = (ys - yb) / (os - ob), B = ob - 0.16, yB = yb - 0.16 * fall, F = os + 0.14, l = ends[0] ? u0 - 0.08 : u0, r = ends[1] ? u1 + 0.08 : u1;
+  m.flat(f, [[l, os, yf], [r, os, yf], [r, of0 + eave, yf], [l, of0 + eave, yf]], [0, 0, 1], whole(felt)); m.flat(f, [[l, of0 - 0.1, yf - deep], [r, of0 - 0.1, yf - deep], [r, of0 + eave, yf - deep], [l, of0 + eave, yf - deep]], [0, 0, -1], whole(board)); // the felt, and the boards under what stands out
+  m.flat(f, [[l, of0 + eave, yf - deep], [r, of0 + eave, yf - deep], [r, of0 + eave, yf], [l, of0 + eave, yf]], [0, 1, 0], whole(board)); if (m.level > 1) m.box(f, l, r, of0 + eave - 0.03, of0 + eave + 0.025, yf - 0.06, yf + 0.03, board, P);
+  m.wall(f, { u0, u1, o: os, y0: yf - 0.05, top: [[u0, ys - 0.1], [u1, ys - 0.1]], look: hung, holes }); m.flat(f, [[l, F, ys], [r, F, ys], [r, B, yB], [l, B, yB]], [0, -fall, 1], whole(slope));
+  m.flat(f, [[l, F, ys - 0.15], [r, F, ys - 0.15], [r, F, ys], [l, F, ys]], [0, 1, 0], whole(rim)); m.flat(f, [[l, B, yB - 0.16], [r, B, yB - 0.16], [r, B, yB], [l, B, yB]], [0, -1, 0], whole(board)); if (some) { m.flat(f, [[l, F, ys - 0.15], [r, F, ys - 0.15], [r, os, ys - 0.12], [l, os, ys - 0.12]], [0, 0, -1], rim); m.flat(f, [[l, B, yB - 0.16], [r, B, yB - 0.16], [r, ob, yb - 0.16], [l, ob, yb - 0.16]], [0, 0, -1], board); }
+  ends.forEach((look, i) => { if (!look) return; const s = i ? 1 : -1, u = i ? r : l, line = [[of0 + eave, yf + 0.03], [os, yf + 0.03]]; for (const [[a, p], [b, q]] of [line, [[F, ys + 0.03], [B, yB + 0.03]]]) { bargeBoard(m, f, [u, a, p], [u, b, q], [s, 0, 0], whole(look), 0.22); m.flat(f, [[u, a, p + 0.02], [u, b, q + 0.02], [u - s * 0.1, b, q + 0.02], [u - s * 0.1, a, p + 0.02]], [0, 0, 1], look); } });
 }

@@ -5,6 +5,7 @@ import { Frame, lin } from '../parts.js';
 import { LAYER } from '../textures.js';
 import { edged, inside, of, gloss, tint } from './basics.js';
 import { granite } from '../recipes.js';
+import { LICHENS, hewn, laid, noise } from '../hewn.js';
 
 const FLAGS = [0x8d8172, 0x978b7a, 0x82776a, 0x9f9382].map((h) => of('concrete', h));
 const BED = of('concrete', 0x6d6356);
@@ -296,6 +297,54 @@ export function greatBoulder(m, f, u, o, y, [l, w, h], { turn = 0, tilt = 0, squ
   const N = P.map(() => [0, 0, 0]); for (let i = 0; i < tri.length; i += 3) { const [a, b, c] = [0, 1, 2].map((k) => P[tri[i + k]]), v = b.map((x, k) => x - a[k]), z = c.map((x, k) => x - a[k]), g = [v[1] * z[2] - v[2] * z[1], v[2] * z[0] - v[0] * z[2], v[0] * z[1] - v[1] * z[0]]; for (const k of [0, 1, 2]) for (const d of [0, 1, 2]) N[tri[i + k]][d] += g[d]; }
   const mid = f.at(u, o, y); let out = 0; P.forEach((q, i) => { out += q.reduce((t, v, k) => t + (v - mid[k]) * N[i][k], 0); }); if (out < 0) { for (let i = 0; i < tri.length; i += 3) [tri[i], tri[i + 1]] = [tri[i + 1], tri[i]]; N.forEach((g) => g.forEach((v, k) => { g[k] = -v; })); }
   m.mesh.patch(P, N.map((g) => { const r = Math.hypot(...g) || 1; return g.map((v) => v / r); }), K, UV, tri, LAYER.concrete);
+}
+
+// What `draw(m, f)` lays on a wall (u along it, y up it) laid down flat instead: u runs along f from u0, y goes back from o0, and it looks up from the height y, a number or a sum of (u, o). For stones of `hewn` and `laid` as paving or as the top of a wall.
+export function laidFlat(m, f, y, draw) {
+  const M = m.mesh, from = M.position.length, up = typeof y === 'function' ? y : () => y; draw(m, { t: [1, 0], n: [0, 1], x: 0, z: 0, at: (u, o, v) => [u, v, o] });
+  for (let i = from; i < M.position.length; i += 3) { const [u, v, o] = M.position.slice(i, i + 3), [a, b, c] = M.normal.slice(i, i + 3), p = f.at(u, -v, up(u, -v) + o), n = [f.t[0] * a - f.n[0] * b, c, f.t[1] * a - f.n[1] * b]; for (let k = 0; k < 3; k++) { M.position[i + k] = p[k]; M.normal[i + k] = n[k]; } }
+}
+
+const WORN_FLAGS = [0xa8a092, 0x9a9385, 0xb0a795, 0x928b7e, 0xa79a85].map(lin), FLAG_BED = of('concrete', 0x6f6a4e);
+// Old paving of great worn stones of every length in rough rows, each uneven and a little out of level, earth and moss between them (the gun platform at Cromwell's Castle, P1098), or the broken top of a thick old wall. ring: its edge, [u, o] all the way round, hollow nowhere; y: its height, a number or a sum of (u, o); leave: (u, o) => true where no stone is needed;
+// stones: as `laid` in hewn.js takes them; heave: how far a stone may stand over its neighbour; tones: linear colours; bed: what lies between them.
+export function wornPaving(m, f, ring, y, { stones = {}, tones = WORN_FLAGS, bed = FLAG_BED, far = null, heave = 0.02, pale = 0.15, moss = 0.05, rough = 2, cell = 0.22, leave = null, seed = 1 } = {}) {
+  const up = typeof y === 'function' ? y : () => y, us = ring.map((p) => p[0]), vs = ring.map((p) => -p[1]), near = m.level > 1, low = typeof y === 'function' ? 0.03 : 0; let way = 0; ring.forEach(([a, b], i) => { const [c, d] = ring[(i + 1) % ring.length]; way += a * d - c * b; }); const R = ring.map(([u, o]) => [u, -o]); if (way > 0) R.reverse(); // turned so that its inside lies to the left
+  m.flat(f, ring.map(([u, o]) => [u, o, up(u, o) - low]), [0, 0, 1], { ...(near ? bed : far ?? { layer: LAYER.ashlar, color: tones[0] }), whole: true }); if (!near) return;
+  const clip = (p) => { for (let i = 0; i < R.length && p.length; i++) { const [a, b] = R[i], [c, d] = R[(i + 1) % R.length], side = ([u, v]) => (c - a) * (v - b) - (d - b) * (u - a), out = []; p.forEach((v, j) => { const w = p[(j + 1) % p.length], s = side(v), t = side(w); if (s >= 0) out.push(v); if (s > 0 !== t > 0 && s !== t) { const k = s / (s - t); out.push([v[0] + (w[0] - v[0]) * k, v[1] + (w[1] - v[1]) * k]); } }); p = out; } return p; };
+  const top = Math.max(...vs); laidFlat(m, f, y, (_, g) => laid({ u0: Math.min(...us), u1: Math.max(...us), y0: Math.min(...vs), top: () => top + 0.3 }, { seed, high: [0.35, 0.6], long: [0.9, 2.2], widest: 1.2, joint: 0.03, slips: 0.2, ...stones }).forEach((p, i) => { const q = (k) => chance(seed + i * 2.3 + k * 4.9), c = clip(p); if (c.length < 3) return; const u = c.reduce((t, v) => t + v[0], 0) / c.length, v = c.reduce((t, w) => t + w[1], 0) / c.length; if (leave?.(u, -v)) return;
+    hewn(m, g, c, { color: tones[Math.floor(q(1) * tones.length)].map((w) => w * (0.84 + 0.3 * q(2))) }, { seed: seed + i * 1.7, out: 0.016 + heave * q(3), pale: pale * 2 * q(4), moss, rough, cell, pits: 0.6, grow: 0 }); }));
+}
+
+const SHORE_ROCK = [0x8f7b67, 0x857566, 0x93836f, 0x7d7166, 0x8a715c, 0x877f73].map(lin);
+// Bare granite running down to the sea, split by joints in two directions into blocks, each cut off sharp, a little higher or lower than the next and tipped its own way (below Cromwell's Castle, P155, P379). ring: its edge, [x, z] all the way round, in the map's own places; land: (x, z) => the survey's height there; way: the direction of its long joints, in radians from +x towards +z; block: how long and how broad a block is;
+// step: how far one may stand over the next; tones: linear colours; grey: [foot, head] heights between which it goes from warm to grey with lichen; wet: the height below which the tide has blackened it; over: how high it lies over the survey; joint: how wide the cracks are. From far off it is one sheet over the survey's heights.
+export function graniteShore(m, ring, land, { way = 0.4, block: [long, broad] = [2.5, 1.35], step = 0.4, tones = SHORE_ROCK, grey = [3, 6.5], wet = 1.4, over = 0.3, joint = 0.05, seed = 1 } = {}) {
+  const c = Math.cos(way), s = Math.sin(way), r = (i, j, k) => chance(i * 12.7 + j * 71.3 + k * 9.7 + seed * 3.1), xs = ring.map((p) => p[0]), zs = ring.map((p) => p[1]), mixed = (a, b, t) => a.map((v, k) => v + (b[k] - v) * Math.min(1, Math.max(0, t))), P = [], K = [], T = [];
+  const coat = (base, x, y, z) => { const spot = noise(x / 1.3, z / 1.3 + y, seed + 9) * 0.7 + noise(x / 0.55, z / 0.55 + y, seed + 10) * 0.3, up = (y - grey[0]) / (grey[1] - grey[0]), k = mixed(mixed(base.map((w) => w * (0.66 + 0.68 * spot)), LICHENS.pale, 0.5 * Math.min(1, Math.max(0, up)) * (0.2 + spot)), LICHENS.orange, y < grey[1] ? Math.max(0, spot - 0.55) * 0.7 : 0); return mixed(k, LICHENS.dark, Math.max(0, (wet + 0.5 * (spot - 0.5) - y) / 0.7) * 0.85); };
+  if (m.level < 2) {
+    const cell = m.level > 0.5 ? 2 : 4, x0 = Math.min(...xs), z0 = Math.min(...zs), nx = Math.ceil((Math.max(...xs) - x0) / cell), nz = Math.ceil((Math.max(...zs) - z0) / cell), id = (i, j) => i * (nz + 1) + j, keep = [];
+    for (let i = 0; i <= nx; i++) for (let j = 0; j <= nz; j++) { const x = x0 + i * cell, z = z0 + j * cell; keep.push(inside(ring, x, z)); const y = land(x, z) + over + 0.5 * step * (r(i, j, 3) - 0.5); P.push([x, y, z]); K.push(coat(tones[Math.floor(r(i, j, 6) * tones.length)], x, y, z)); }
+    for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) { const q = [id(i, j), id(i, j + 1), id(i + 1, j + 1), id(i + 1, j)]; if (q.filter((v) => keep[v]).length > 2) T.push(q[0], q[1], q[2], q[0], q[2], q[3]); }
+  } else {
+    const fine = m.level > 2, back = (u, v) => [u * long * c - v * broad * s, u * long * s + v * broad * c], us = ring.map(([x, z]) => (x * c + z * s) / long), vs = ring.map(([x, z]) => (z * c - x * s) / broad), none = (i, j) => r(i, j, 13) < 0.3, heart = (i, j) => [i + 0.12 + 0.76 * r(i, j, 1), j + 0.12 + 0.76 * r(i, j, 2)];
+    for (let a = Math.floor(Math.min(...us)); a <= Math.max(...us); a++) for (let b = Math.floor(Math.min(...vs)); b <= Math.max(...vs); b++) {
+      const [hu, hv] = heart(a, b); if (none(a, b) || !inside(ring, ...back(hu, hv))) continue; // three in ten are left out, and those round them are the bigger for it
+      let cut = [[-1.5, -1.5], [1.5, -1.5], [1.5, 1.5], [-1.5, 1.5]]; // what is nearer to this block's heart than to any other's
+      for (let i = a - 3; i <= a + 3; i++) for (let j = b - 3; j <= b + 3; j++) if ((i !== a || j !== b) && !none(i, j)) { const [gu, gv] = heart(i, j), du = gu - hu, dv = gv - hv, half = (du * du + dv * dv) / 2, left = ([u, v]) => half - u * du - v * dv; cut = cut.flatMap((p, k) => { const q = cut[(k + 1) % cut.length], e = left(p), g = left(q), t = e / (e - g), on = [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t]; return e >= 0 ? (g >= 0 ? [p] : [p, on]) : g >= 0 ? [on] : []; }); }
+      if (cut.length < 3) continue; const mid = [0, 1].map((k) => cut.reduce((t, p) => t + p[k], 0) / cut.length), [X, Z] = back(hu + mid[0], hv + mid[1]), corners = cut.map(([u, v]) => { const [x, z] = back(hu + u, hv + v), l = Math.hypot(x - X, z - Z); return [(x - X) * Math.max(0.3, 1 - (joint * (0.6 + 1.6 * r(a, b, 11))) / l), (z - Z) * Math.max(0.3, 1 - (joint * (0.6 + 1.6 * r(a, b, 11))) / l)]; });
+      const blunted = corners.flatMap((p, k) => { const q = corners[(k + 1) % corners.length], l = Math.hypot(q[0] - p[0], q[1] - p[1]), t = Math.min(0.3, 0.13 / Math.max(0.01, l)), n = fine ? Math.max(1, Math.round((l * (1 - 2 * t)) / 0.34)) : 1; return Array.from({ length: n + 1 }, (_, i) => { const w = t + ((1 - 2 * t) * i) / n; return [p[0] + (q[0] - p[0]) * w, p[1] + (q[1] - p[1]) * w]; }); });
+      const e = 0.9, sx = (land(X + e, Z) - land(X - e, Z)) / (2 * e), sz = (land(X, Z + e) - land(X, Z - e)) / (2 * e), tx = sx * 0.9 + step * 0.8 * (r(a, b, 4) - 0.5), tz = sz * 0.9 + step * 0.8 * (r(a, b, 5) - 0.5), need = Math.max(...corners.map(([x, z]) => land(X + x, Z + z) - tx * x - tz * z), land(X, Z)), Y = land(X, Z) + over * 0.6 + 0.6 * (need - land(X, Z)) + step * 0.9 * (r(a, b, 3) - 0.35);
+      const base = tones[Math.floor(Math.min(0.999, Math.max(0, 1.5 * noise(X / 6, Z / 6, seed + 3) - 0.25 + 0.35 * (r(a, b, 6) - 0.5))) * tones.length)].map((w) => w * (0.8 + 0.4 * r(a, b, 7))), n = blunted.length, first = P.length, rough = (x, y, z) => (fine ? 0.26 * (noise(x / 1.1, z / 1.1 + y, seed + 7) - 0.5) + 0.09 * (noise(x / 0.3, z / 0.3 + y, seed + 8) - 0.5) : 0);
+      const rings = fine ? [[1.06, -1.5, 0.3], [1.02, -0.45, 0.7], [1, -0.07, 0.9], [1, -0.07, 1], [0.97, -0.01, 1], [0.8, 0, 1], [0.6, 0, 1], [0.4, 0, 1], [0.2, 0, 1]] : [[1.06, -1.4, 0.35], [1, -0.05, 0.9], [1, -0.05, 1], [0.6, 0, 1]];
+      for (const [out, down, lit] of rings) for (const [x, z] of blunted) { const w = down < -0.1 ? 1 + rough(X + x * 2, down * 2, Z + z * 2) : 1, px = X + x * out * w, pz = Z + z * out * w, y = Y + tx * x * out + tz * z * out + down + (down > -0.4 ? rough(px, 0, pz) : 0); P.push([px, y, pz]); K.push(coat(base, px, y, pz).map((v) => v * lit)); }
+      P.push([X, Y + rough(X, 0, Z), Z]); K.push(coat(base, X, Y, Z)); const L = rings.length;
+      for (let i = 0; i < n; i++) { const q = (i + 1) % n; for (let k = 0; k < L - 1; k++) if (rings[k][1] !== rings[k + 1][1] || rings[k][0] !== rings[k + 1][0]) { const A = first + k * n + i, B = first + k * n + q; T.push(A, A + n, B + n, A, B + n, B); } T.push(first + (L - 1) * n + i, first + L * n, first + (L - 1) * n + q); }
+    }
+  }
+  const N = P.map(() => [0, 0, 0]); let up = 0; for (let t = 0; t < T.length; t += 3) { const [a, b, d] = [P[T[t]], P[T[t + 1]], P[T[t + 2]]], g = [(b[1] - a[1]) * (d[2] - a[2]) - (b[2] - a[2]) * (d[1] - a[1]), (b[2] - a[2]) * (d[0] - a[0]) - (b[0] - a[0]) * (d[2] - a[2]), (b[0] - a[0]) * (d[1] - a[1]) - (b[1] - a[1]) * (d[0] - a[0])]; up += g[1]; for (const k of [0, 1, 2]) N[T[t + k]] = N[T[t + k]].map((v, q) => v + g[q]); }
+  if (up < 0) { for (let t = 0; t < T.length; t += 3) [T[t + 1], T[t + 2]] = [T[t + 2], T[t + 1]]; N.forEach((v, i) => { N[i] = v.map((w) => -w); }); }
+  const used = [...new Set(T)], at = new Map(used.map((v, i) => [v, i])); m.mesh.patch(used.map((v) => P[v]), used.map((v) => { const l = Math.hypot(...N[v]) || 1; return N[v].map((w) => w / l); }), used.map((v) => K[v]), used.map((v) => [P[v][0] * 0.9 + P[v][1] * 0.5, P[v][2] * 0.9 + P[v][1] * 0.5]), T.map((v) => at.get(v)), LAYER.concrete);
 }
 
 const STEPPING = [0xb8afa4, 0xaea59a, 0xc2b9ad, 0xa69d93].map((h) => of('concrete', h));

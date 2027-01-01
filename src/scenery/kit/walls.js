@@ -752,3 +752,12 @@ export function seamedWall(m, f, { u0, u1, o = 0, y0, top, holes = [], pitch = 0
   if (m.level < 2) return; m.box(f, u0, u1, o - 0.01, o + 0.022, y0 - 0.03, y0 + 0.012, edge, { under: true });
   for (const u of us) { let y = y0; for (const h of cuts.filter((c) => c.u0 - 0.01 < u && c.u1 + 0.01 > u).sort((p, q) => p.y0 - q.y0)) { if (h.y0 > y) m.box(f, u - 0.011, u + 0.011, o, o + 0.038, y, h.y0, ridge); y = h.y1; } m.box(f, u - 0.011, u + 0.011, o, o + 0.038, y, line(u) - 0.01, ridge); }
 }
+
+// The frame of a wall that leans back as it rises (the gun platform at Cromwell's Castle, P155): u along the head of the wall, which runs from 0 to `long` at the height `head` and comes forward by `lean` for every metre below it. ends: how far its two ends run on for each metre down, so that two such walls meet at their corner all the way: see `leaningRing`.
+export const leaningFrame = (f, { long, head, lean, ends = [0, 0] }) => ({ x: f.x, z: f.z, t: f.t, n: f.n, at: (u, o, y) => { const d = head - y, k = Math.min(1, Math.max(0, u / long)); return f.at(u + d * (ends[1] * k - ends[0] * (1 - k)), o + lean * d, y); } });
+// Such frames for the walls round a platform: corners [x, z] so that each wall runs from one to the next and looks out on the side its frame does, leans: one for each wall (0 for one that stands upright), closed: whether the last corner joins the first. Gives [{ f, long }, ...].
+export function leaningRing(corners, head, leans, closed = false) {
+  const n = corners.length - (closed ? 0 : 1), F = Array.from({ length: n }, (_, i) => { const a = corners[i], b = corners[(i + 1) % corners.length]; return { g: new Frame(a[0], a[1], b[0] - a[0], b[1] - a[1]), long: Math.hypot(b[0] - a[0], b[1] - a[1]), lean: leans[i] }; }), dot = (p, q) => p[0] * q[0] + p[1] * q[1];
+  const meet = (a, b) => (!a || !b ? 0 : (b.lean - a.lean * dot(a.g.n, b.g.n)) / dot(a.g.t, b.g.n)); // along a, for each metre down
+  return F.map((w, i) => { const next = F[i + 1] ?? (closed ? F[0] : null), last = F[i - 1] ?? (closed ? F[n - 1] : null); return { f: leaningFrame(w.g, { long: w.long, head, lean: w.lean, ends: [-meet(w, last), meet(w, next)] }), long: w.long }; });
+}
