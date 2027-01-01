@@ -1,7 +1,7 @@
 // Railings and steps.
 import { PAINTS, block, pipe, chance, timber } from '../kit.js';
 import { gloss, of, paint, stretch } from './basics.js';
-import { lin } from '../parts.js';
+import { Frame, lin } from '../parts.js';
 import { LAYER } from '../textures.js';
 import { GREY_LOOSE as LOOSE } from './walls.js';
 
@@ -219,4 +219,54 @@ export function slateSteps(m, f, a, b, o, y, n, rise, going, { lip = 0.035, thic
   for (let i = 0; i < n; i++) { const p = o + i * going, q = p + going, h = y - i * rise; if (m.level < 2) { m.box(f, a, b, p, q, h - rise - 0.5, h, NOSED_TREAD[0]); continue; }
     const cut = m.level > 2 ? [a, a + (b - a) * (0.3 + 0.15 * chance(seed + i)), a + (b - a) * (0.62 + 0.15 * chance(seed + i * 3.1)), b] : [a, b]; for (let j = 1; j < cut.length; j++) m.box(f, cut[j - 1] + 0.003, cut[j] - 0.003, p - 0.05, q + lip + 0.012 * chance(i * 7 + j), h - thick, h, NOSED_TREAD[(i + j) % 3], { under: true, back: true });
     const k = m.level > 2 ? 5 : 1; for (let j = 0; j < k; j++) { const e = (v) => a + ((b - a) * (v + (v > 0 && v < k ? 0.4 * (chance(seed + i * 5 + v) - 0.5) : 0))) / k; m.box(f, e(j) + 0.004, e(j + 1) - 0.004, p, q - 0.012 * chance(i + j * 3.3), h - rise - 0.3, h - thick, NOSED_RISE[(i * 3 + j) % 4]); } }
+}
+
+// Broad steps of slate laid on courses of squared granite, as new terraces have (the Island Hall, St Agnes): n treads between u = a and b, from y1 at o1 down to the ground y0 at o0, each tread's slate a finger over the stones under it. ends: a great block of granite closing each step at its left and right, its width, 0 for none.
+export function slateTreads(m, f, [a, b], [o1, y1], [o0, y0], n, { slate = [0x50565b, 0x5a6064, 0x474d52, 0x63686b], stone = [0xb5a892, 0xa69a86, 0xc2b5a0, 0x9c917f, 0xb9a488], ends = [0, 0], seed = 1 } = {}) {
+  const d = (o0 - o1) / n, h = (y1 - y0) / n, s = Math.sign(d); for (let i = 0; i < n; i++) { const p = o1 + d * i, q = p + d, y = y1 - h * i, lo = Math.min(p, q), hi = Math.max(p, q), back = s > 0 ? lo - 0.3 : lo, front = s > 0 ? hi : hi + 0.3, face = s > 0 ? hi : lo, look = (k, list) => of('concrete', list[Math.floor(chance(seed + i * 7.3 + k * 3.1) * list.length)]);
+    m.box(f, a, b, back, front, y0 - 0.5, y - 0.035, of('concrete', stone[1]), { back: true }); if (m.level < 2) { m.box(f, a, b, back, front, y - 0.035, y, of('slate', slate[0]), { back: true }); continue; }
+    for (let u = a, k = 0; u < b - 0.02; k++) { const w = Math.min(b - u, 0.45 + 0.4 * chance(seed + i * 3.7 + k)), e = b - u - w < 0.2 ? b : u + w; m.box(f, u + 0.003, e - 0.003, lo - 0.02, hi + 0.02, y - 0.035, y, look(k, slate), { back: true, under: true }); u = e; }
+    if (m.level > 2) for (let u = a + 0.01, k = 0; u < b - 0.05; k++) { const w = Math.min(b - u, 0.35 + 0.5 * chance(seed + i * 5.1 + k * 1.9)), e = b - u - w < 0.15 ? b - 0.01 : u + w, g = s > 0 ? [face - 0.05, face + 0.012] : [face - 0.012, face + 0.05]; m.box(f, u + 0.008, e - 0.008, ...g, y - h + 0.005, y - 0.04, look(k + 40, stone), { back: true }); u = e; }
+    for (const [w, l, r] of [[ends[0], a - ends[0], a], [ends[1], b, b + ends[1]]]) if (w) m.box(f, l, r, lo - 0.03, hi + 0.05, y0 - 0.4, y + 0.01, look(w, stone), { back: true }); }
+}
+
+const MAST_STEEL = gloss(0xa3a8ab, 'grey', 170), MAST_GRATING = of('concrete', 0x6a6c6b);
+// The place of a lattice tower's leg `i` at height y: profile gives [height, how far its legs stand from its middle], lowest first; turn: the way to the first leg, in radians from east towards south.
+export const towerLeg = ({ at: [x, z], turn, profile }, i, y) => { let k = 1; while (k < profile.length - 1 && y > profile[k][0]) k++; const [[a, p], [b, q]] = [profile[k - 1], profile[k]], d = p + ((q - p) * (y - a)) / (b - a), t = turn + (i * Math.PI) / 2; return [x + d * Math.cos(t), y, z + d * Math.sin(t)]; };
+// A tall lattice tower on four legs whose sides narrow in stages (the transmitter on Halangy Down, P413, P1608): a level bar on every side at each of `levels` and two crossed between them, drawn at every detail level. r: of its legs; brace: of its bars; halves: below this height the crossed bars are stiffened again at their middles.
+export function latticeTower(m, T, levels, { r = 0.12, brace = 0.05, look = MAST_STEEL, halves = -Infinity } = {}) {
+  const mesh = m.mesh, near = m.level > 2, fine = m.level > 1, ys = [T.profile[0][0], ...levels], n = near ? 8 : fine ? 5 : 3, P = (i, y) => towerLeg(T, i, y), mid = (p, q) => p.map((v, k) => (v + q[k]) / 2);
+  for (let i = 0; i < 4; i++) {
+    for (let k = 1; k < T.profile.length; k++) mesh.bar(P(i, T.profile[k - 1][0]), P(i, T.profile[k][0]), r * (1 - (0.45 * (k - 1)) / T.profile.length), look, near ? 8 : 4);
+    for (let k = 1; k < ys.length; k++) { const a = P(i, ys[k - 1]), b = P(i + 1, ys[k - 1]), c = P(i + 1, ys[k]), d = P(i, ys[k]); mesh.bar(a, c, brace, look, n); mesh.bar(b, d, brace, look, n); mesh.bar(d, c, brace, look, n); if (fine && ys[k] <= halves) { const e = (ys[k] + ys[k - 1]) / 2; mesh.bar(P(i, e), P(i + 1, e), brace * 0.7, look, n); mesh.bar(mid(a, b), mid(a, d), brace * 0.7, look, n); mesh.bar(mid(a, b), mid(b, c), brace * 0.7, look, n); } }
+  }
+}
+// A walkway round or inside a lattice tower at height y: a square of grating with its corners d from the middle and a square hole `hole` from it, a deep edge, and a rail of tube if `rail` is its height.
+export function towerWalk(m, { at: [x, z], turn }, y, d, hole, { rail = 1.05, deep = 0.28, look = MAST_STEEL, floor = MAST_GRATING } = {}) {
+  const C = (i, k, h) => { const t = turn + (i * Math.PI) / 2; return [x + k * Math.cos(t), h, z + k * Math.sin(t)]; }, both = (q, l) => { m.mesh.poly(q, l); m.mesh.poly([...q].reverse(), l); }, whole = { ...floor, whole: true };
+  for (let i = 0; i < 4; i++) { both([C(i, d, y), C(i + 1, d, y), C(i + 1, hole, y), C(i, hole, y)], whole); both([C(i, d, y - deep), C(i + 1, d, y - deep), C(i + 1, d, y + 0.02), C(i, d, y + 0.02)], whole); if (m.level < 2) continue;
+    if (rail) { const a = C(i, d, y), b = C(i + 1, d, y), n = Math.max(2, Math.round((d * 1.414) / 1.3)), P = (t, h) => [a[0] + (b[0] - a[0]) * t, y + h, a[2] + (b[2] - a[2]) * t]; for (const h of [rail, rail / 2]) m.mesh.bar(P(0, h), P(1, h), 0.024, look, 5); for (let k = 0; k < n; k++) m.mesh.bar(P(k / n, 0), P(k / n, rail), 0.024, look, 5); } }
+}
+// A flat white panel aerial on a pole, as telephone masts carry: its middle, the way [x, z] it looks, its height; back: how far behind it the steel it is clamped to stands.
+export function panelAerial(m, [x, y, z], [nx, nz], high, { wide = 0.28, deep = 0.14, back = 0.7, look = gloss(0xe6e8e7), iron = MAST_STEEL } = {}) {
+  const l = Math.hypot(nx, nz), f = new Frame(x, z, nz / l, -nx / l); m.box(f, -wide / 2, wide / 2, -deep / 2, deep / 2, y - high / 2, y + high / 2, look, { back: true, under: true }); if (m.level < 2) return;
+  m.mesh.bar(f.at(0, -deep / 2 - 0.08, y - high * 0.62), f.at(0, -deep / 2 - 0.08, y + high * 0.62), 0.035, iron, 6); for (const h of [-0.35, 0.35]) m.mesh.bar(f.at(0, -deep / 2, y + h * high), f.at(0, -back, y + h * high), 0.03, iron, 5);
+}
+// A round dish on a mast or a post with a white rim and its feed on an arm: its middle, the way it looks [x, y, z], its half width.
+export function feedDish(m, c, n, r, { look = gloss(0xdfe2e2), iron = MAST_STEEL } = {}) {
+  const l = Math.hypot(...n), d = n.map((v) => v / l), k = Math.hypot(d[0], d[2]) || 1, e = [-d[2] / k, 0, d[0] / k], g = [d[1] * e[2] - d[2] * e[1], d[2] * e[0] - d[0] * e[2], d[0] * e[1] - d[1] * e[0]], N = m.level > 2 ? 28 : 12, R = m.level > 2 ? 5 : 2, P = (q, t, h) => [0, 1, 2].map((i) => c[i] + (e[i] * Math.cos(t) + g[i] * Math.sin(t)) * q + d[i] * h), bowl = (q) => (0.32 * q * q) / r - 0.16 * r;
+  for (let j = 0; j < R; j++) for (let i = 0; i < N; i++) { const a = (i / N) * 6.28319, b = ((i + 1) / N) * 6.28319, p = (r * j) / R, q = (r * (j + 1)) / R, s = [...(j ? [P(p, a, bowl(p))] : [P(0, 0, bowl(0))]), P(q, a, bowl(q)), P(q, b, bowl(q)), ...(j ? [P(p, b, bowl(p))] : [])]; m.mesh.poly(s, look); m.mesh.poly([...s].reverse(), look); }
+  if (m.level < 2) return; const feed = P(r * 0.15, -1.5708, r * 0.85); for (const t of [-1.5708, 0.6, 2.54]) m.mesh.bar(P(r * 0.97, t, bowl(r)), feed, 0.014, iron, 5); m.mesh.bar(feed, feed.map((v, i) => v - d[i] * 0.16), 0.045, iron, 7);
+}
+// A ladder of cables up a mast: two dark side rails with pale cables packed between them and rungs behind. at: y => the place of its middle; ys: the heights where it bends, lowest first; face: the way [x, z] it looks; wide: between its rails.
+export function cableLadder(m, at, ys, [nx, nz], wide, { look = gloss(0x77736a, 'cream', 200), rail = gloss(0x33373a, 'black'), seed = 1 } = {}) {
+  const near = m.level > 2, P = (y, u, o = 0) => { const [x, , z] = at(y); return [x + nz * u + nx * o, y, z - nx * u + nz * o]; }, n = near ? Math.round(wide / 0.085) : 1;
+  for (let i = 1; i < ys.length; i++) { const [a, b] = [ys[i - 1], ys[i]]; for (const s of [-1, 1]) m.mesh.bar(P(a, (s * wide) / 2), P(b, (s * wide) / 2), 0.065, rail, 4);
+    if (near) for (let k = 0; k < n; k++) { const u = ((k + 0.5) / n - 0.5) * (wide - 0.08); if (chance(seed * 13 + k) > 0.3) m.mesh.bar(P(a, u), P(b, u), 0.026 + 0.012 * chance(seed + k * 7), look, 5); } else { const q = [P(a, -wide / 2 + 0.05), P(a, wide / 2 - 0.05), P(b, wide / 2 - 0.05), P(b, -wide / 2 + 0.05)]; m.mesh.poly(q, { ...look, whole: true }); m.mesh.poly([...q].reverse(), { ...look, whole: true }); }
+    if (near) for (let y = a; y < b; y += 1.2) m.mesh.bar(P(y, -wide / 2, -0.05), P(y, wide / 2, -0.05), 0.03, rail, 4); }
+}
+// A dish behind a flat round cover, as radio links on masts have: a short drum closed at both ends (Halangy Down, P413). c: its middle; n: the way [x, y, z] it looks; r: its half width; deep: from back to cover.
+export function drumDish(m, c, n, r, deep = 0.35, look = gloss(0xe2e4e3)) {
+  const l = Math.hypot(...n), d = n.map((v) => v / l), k = Math.hypot(d[0], d[2]) || 1, e = [-d[2] / k, 0, d[0] / k], g = [d[1] * e[2] - d[2] * e[1], d[2] * e[0] - d[0] * e[2], d[0] * e[1] - d[1] * e[0]], N = m.level > 2 ? 20 : m.level > 1 ? 12 : 8, at = (h) => c.map((v, i) => v + d[i] * h);
+  m.mesh.bar(at(-deep / 2), at(deep / 2), r, { ...look, whole: true }, N); for (const s of [-1, 1]) { const q = Array.from({ length: N }, (_, i) => { const t = (i / N) * 6.28319; return at((s * deep) / 2).map((v, j) => v + r * 0.985 * (e[j] * Math.cos(t) + g[j] * Math.sin(t))); }); m.mesh.poly(q, { ...look, whole: true }); m.mesh.poly([...q].reverse(), { ...look, whole: true }); }
 }

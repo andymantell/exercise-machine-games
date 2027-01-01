@@ -1,7 +1,7 @@
 // Walls, boulders and fences of gardens and yards, along a line of places.
 import { leafy } from '../../app/air.js';
 import { boulderWall } from '../drywall.js';
-import { fitted, noise, oldwall, sheet, LICHENS, hewn } from '../hewn.js';
+import { fitted, grained, noise, oldwall, sheet, LICHENS, hewn } from '../hewn.js';
 import { ashlar, block, boulder, chance, timber } from '../kit.js';
 import { oval, sward } from '../thicket.js';
 import { Frame, lin, LOOK } from '../parts.js';
@@ -11,8 +11,8 @@ import { LAYER } from '../textures.js';
 import { between, gloss, of, outward as side, stretch, tint, xz, lineAt } from './basics.js';
 import { uprightBoards as boards, GREY_LOOSE, GREY_RUBBLE, OLD_RUBBLE, post, laidWall } from './walls.js';
 import { lettering } from './lettering.js';
-import { wornPaving } from './ground.js';
 import { kerbRailings } from './metal.js';
+import { wornPaving } from './ground.js';
 
 const CUT = [0x918c80, 0x868175, 0x9a9588, 0x8a8578].map((c) => of('concrete', c));
 // A mortared wall along [u, o] points, a row of rough stones laid along its top. foot, top: [height, height] at its ends; capLong: the shortest and longest of the top stones, which stand out by `lip`.
@@ -405,6 +405,27 @@ export function looseStone(m, f, y0, { l, w, h, lean = 0 }, look, seed = 1) {
 export function picketGate(m, f, a, b, o, y, { high = 1.1, rise = 0.1, paint = gloss(0xeeeeea), gap = 0.02, boards = Math.round((b - a) / 0.14) } = {}) {
   if (m.level < 2) { m.box(f, a, b, o - 0.02, o + 0.02, y, y + high, paint, { back: true }); return; } const w = (b - a) / boards, head = (u) => y + high - Math.max(0, rise) * ((2 * (u - a)) / (b - a) - 1) ** 2 + Math.min(0, rise) * (1 - ((2 * (u - a)) / (b - a) - 1) ** 2);
   for (let i = 0; i < boards; i++) { const c = a + (i + 0.5) * w; block(m, f, c - w / 2 + gap / 2, c + w / 2 - gap / 2, o - 0.012, o + 0.012, y + 0.04, head(c), { ...paint, color: paint.color.map((v) => v * (0.95 + 0.07 * chance(a + i * 3.1))) }, { back: true, c: 0.004 }); } for (const h of [0.2, high - 0.32]) m.box(f, a, b, o - 0.045, o - 0.012, y + h, y + h + 0.09, paint, { back: true, under: true });
+}
+
+// A coping cast in place along a garden wall that bends, worn round at both its edges (the lane wall at Apple Tree, P981): line: [u, o, top] places, mitred where it turns; wide, thick: its own.
+export function castCoping(m, f, line, { wide = 0.5, thick = 0.11, look = of('concrete', 0x8f887b) } = {}) {
+  const n = line.length - 1, dir = (i) => Math.atan2(line[i + 1][1] - line[i][1], line[i + 1][0] - line[i][0]), cut = line.map(([u, o, y], i) => { const a = dir(Math.max(0, i - 1)), b = dir(Math.min(n - 1, i)), t = Math.atan2(Math.sin(b - a), Math.cos(b - a)) / 2, k = 1 / Math.cos(t); return ([d, h]) => [u - Math.sin(a + t) * d * k, o + Math.cos(a + t) * d * k, y + h]; });
+  const h = wide / 2, c = m.level > 1 ? thick * 0.45 : 0, edge = [[-h, -thick], ...(c ? [[-h, -c], [-h + c * 1.4, 0], [h - c * 1.4, 0], [h, -c]] : [[-h, 0], [h, 0]]), [h, -thick], [-h, -thick]];
+  for (let i = 0; i < n; i++) { const t = dir(i); for (let j = 1; j < edge.length; j++) { const p = edge[j - 1], q = edge[j], d = q[0] - p[0], y = q[1] - p[1], out = [-Math.sin(t) * -y, Math.cos(t) * -y, d]; m.flat(f, [cut[i](p), cut[i + 1](p), cut[i + 1](q), cut[i](q)], out, look); } }
+  for (const [i, s] of [[0, -1], [n, 1]]) m.flat(f, edge.slice(0, -1).map((e) => cut[i](e)), [s * Math.cos(dir(Math.min(i, n - 1))), s * Math.sin(dir(Math.min(i, n - 1))), 0], look);
+}
+
+// A garden gate of pales cut to points with daylight between them, on two rails with a brace up from the foot of its left side, between two square posts (Plains, P1681). u0, u1: the gap between its posts; high: to the pales' points; pales: how many;
+// post: how thick the posts are; twin: a second post beside the right one.
+export function pointedGate(m, f, u0, u1, o, y, { high = 0.96, pales = 7, wide = 0.1, post = 0.13, twin = true, paint = gloss(0x1b1c1d, 'black') } = {}) {
+  const e = 0.06; for (const [a, b] of [[u0 - post, u0], [u1, u1 + post], ...(twin && m.level > 1 ? [[u1 + post + 0.015, u1 + post * 1.7]] : [])]) m.box(f, a, b, o - post / 2, o + post / 2, y - 0.3, y + high + 0.02, paint, { back: true });
+  if (m.level < 2) { m.box(f, u0, u1, o - 0.02, o + 0.02, y + 0.05, y + high - 0.06, { ...paint, whole: true }, { back: true }); return; }
+  for (const h of [0.24, high - 0.26]) m.box(f, u0 + 0.01, u1 - 0.01, o - 0.05, o - 0.012, y + h, y + h + 0.085, paint, { back: true, under: true });
+  const a = [u0 + 0.08, y + 0.32], b = [u1 - 0.04, y + high - 0.24], t = 0.045, q = [[a[0], a[1] - t], [b[0], b[1] - t], [b[0], b[1] + t], [a[0], a[1] + t]]; for (const [d, s] of [[-0.014, 1], [-0.048, -1]]) m.flat(f, q.map(([u, v]) => [u, o + d, v]), [0, s, 0], paint); m.flat(f, [[...q[3].slice(0, 1), o - 0.048, q[3][1]], [q[2][0], o - 0.048, q[2][1]], [q[2][0], o - 0.014, q[2][1]], [q[3][0], o - 0.014, q[3][1]]], [0, 0, 1], paint);
+  for (let i = 0; i < pales; i++) { // each pale a flat board under a point
+    const c = u0 + e + ((i + 0.0) * (u1 - u0 - 2 * e)) / (pales - 1), h = wide / 2, top = y + high - 0.015 * chance(i * 3.7 + u0), look = { ...paint, color: paint.color.map((v) => v * (0.85 + 0.4 * chance(i * 1.9 + u0))) }, line = [[c - h, y + 0.05], [c + h, y + 0.05], [c + h, top - 0.12], [c, top], [c - h, top - 0.12]];
+    for (const [d, s] of [[0.012, 1], [-0.012, -1]]) m.flat(f, line.map(([u, v]) => [u, o + d, v]), [0, s, 0], look); for (const [j, k, n] of [[1, 2, [1, 0, 0]], [2, 3, [0.7, 0, 0.7]], [3, 4, [-0.7, 0, 0.7]], [4, 0, [-1, 0, 0]]]) m.flat(f, [[line[j][0], o + 0.012, line[j][1]], [line[j][0], o - 0.012, line[j][1]], [line[k][0], o - 0.012, line[k][1]], [line[k][0], o + 0.012, line[k][1]]], n, look);
+  }
 }
 
 // A painted picket fence along a line of [u, o]: flat boards with a hand's gap on two rails, and a post at each end of every stretch. There from every distance, as one thin board far off.
@@ -887,4 +908,18 @@ export function branchArch(m, f, { u, o0, o1, y, half = 1.2, high = 2.5, n = 5, 
   for (let i = 0; i < hoops; i++) { const o = o0 + ((o1 - o0) * i) / (hoops - 1); draw(Array.from({ length: parts + 1 }, (_, j) => at(j / parts, o, i * 20 + j)), i, r * (0.8 + 0.5 * chance(seed + i)), near ? 7 : 4); }
   for (let i = 0; i < (near ? 26 : 8); i++) { const t = 0.06 + 0.88 * chance(seed + i * 5.3), d = 0.2 * (chance(seed + i * 9.1) - 0.5), P = Array.from({ length: 5 }, (_, j) => at(Math.min(0.97, Math.max(0.03, t + (d * j) / 4)), o0 - 0.15 + ((o1 - o0 + 0.3) * j) / 4, 400 + i * 9 + j)); draw(P, i + 50, r * (0.35 + 0.4 * chance(seed + i * 2.3)), near ? 5 : 3); }
   if (near) for (let i = 0; i < 40; i++) { const t = 0.04 + 0.92 * chance(seed + i * 4.1), o = o0 + (o1 - o0) * chance(seed + i * 6.7), p = at(t, o, 800 + i), a = Math.PI * t; m.mesh.bar(f.at(...p), f.at(p[0] - Math.cos(a) * 0.3 + jig(i, 0.25), p[1] + jig(i + 9, 0.3), p[2] + Math.sin(a) * 0.3), 0.012, look(i + 90), 4); }
+}
+
+const DRYDARK = of('render', 0x2a2722);
+// A dry wall of rounded field stones of every size, laid with no courses, each fitted to the ones round it, black hollows between them and big loose ones along its top (behind the telephone box on St Agnes, P1638). line: [u, o, foot, top] places along its middle, gentle bends only; both faces are built. wide: across; size: [long, high] of a middling stone; joint: between stones at their widest; belly: how far a stone bulges out of the face;
+// tones: the stones' colours as hex; lichen: how much of them is grown over pale, 0 to 1; cope: [shortest, longest] of the stones on top; sides: which faces, [left, right] as the line runs; far: its one look from further off.
+export function pillowWall(m, f, line, { wide = 0.6, size = [0.27, 0.21], joint = 0.008, belly = 0.07, tones = [0x8b8577, 0x9a927f, 0x7a7469, 0xa39a86, 0x6f6a62], lichen = 0.3, cope = [0.24, 0.5], sides = [true, true], far = of('rubble', 0x857e70), seed = 1 } = {}) {
+  const P = line.map(([u, o, a, b]) => [...xz(f, u, o), a, b]), runs = P.slice(1).map((p, i) => Math.hypot(p[0] - P[i][0], p[1] - P[i][1])), from = runs.reduce((s, l) => [...s, s.at(-1) + l], [0]), all = from.at(-1), h = wide / 2, near = m.level > 2, hue = tones.map(lin), pale = lin(0xb9b8ab), at = (d) => { let k = 0; while (k < runs.length - 1 && d > from[k + 1]) k++; return [k, d - from[k]]; };
+  const G = runs.map((_, i) => new Frame(P[i][0], P[i][1], P[i + 1][0] - P[i][0], P[i + 1][1] - P[i][1])), head = lineAt(P.map((p, i) => [from[i], p[3]])), foot = Math.min(...P.map((p) => p[2]));
+  G.forEach((g, i) => { const l = runs[i], core = m.level > 1; if (!core) { m.box(g, -0.05, l + 0.05, -h, h, P[i][2] - 0.2, (P[i][3] + P[i + 1][3]) / 2, far, { back: true }); return; } const q = h - 0.09, lo = P[i][2] - 0.2, [a, b] = [P[i][3] - 0.12, P[i + 1][3] - 0.12]; for (const s of [1, -1]) m.flat(g, [[-0.04, s * q, lo], [l + 0.04, s * q, lo], [l + 0.04, s * q, b], [-0.04, s * q, a]], [0, s, 0], DRYDARK); m.flat(g, [[-0.04, -q, a], [l + 0.04, -q, b], [l + 0.04, q, b], [-0.04, q, a]], [0, 0, 1], DRYDARK); for (const [u, s, y] of [[-0.04, -1, a], [l + 0.04, 1, b]]) m.flat(g, [[u, -q, lo], [u, q, lo], [u, q, y], [u, -q, y]], [s, 0, 0], DRYDARK); }); if (m.level < 2) return;
+  for (const s of [1, -1]) { if (!sides[s > 0 ? 0 : 1]) continue; const stones = fitted({ u0: 0, u1: all, y0: foot, top: (d) => head(Math.min(all, Math.max(0, d))) - 0.1 }, { size, big: 0.2, small: 0.3, joint, seed: seed + s });
+    stones.forEach((ring, n) => { const c = ring.reduce((t, [a, b]) => [t[0] + a / ring.length, t[1] + b / ring.length], [0, 0]), [k, d] = at(c[0]), g = G[k], dx = d - c[0], r = Math.min(...ring.map(([a, b]) => Math.hypot(a - c[0], b - c[1]))), K = (q) => chance(seed * 1.7 + n * 3.1 + s * 7 + q), out = belly * (0.45 + 0.8 * K(1)) * Math.min(1, r / 0.08), base = hue[Math.floor(K(2) * hue.length)].map((v) => v * (0.8 + 0.4 * K(3))), tip = [(K(4) - 0.5) * 0.5, (K(5) - 0.35) * 0.5];
+      const V = near ? [[1, -0.1], [0.95, 0.02], [0.82, 0.42], [0.58, 0.8], [0.28, 0.97], [0.02, 1]] : [[1, -0.1], [0.8, 0.5], [0.02, 1]], M = ring.length, p = (i, j) => { const [t, e] = V[i], [a, b] = ring[((j % M) + M) % M], w = near ? 0.014 * (chance(n * 7.7 + i * 5.1 + (j % M) * 3.3 + s) - 0.5) * (1 - t * 0.5) : 0, x = c[0] + (a - c[0]) * t, y = Math.min(c[1] + (b - c[1]) * t, head(Math.min(all, Math.max(0, x))) - 0.05 - 0.02 * e); return [x + dx, s * (h - 0.05 + out * e + (e > 0 ? (tip[0] * (x - c[0]) + tip[1] * (y - c[1])) * 0.5 : 0) + w), y]; };
+      const grown = lichen * 2 * K(6); sheet(m, g, V.length - 1, M, p, (i, j) => { const q = chance(n * 2.3 + i * 9.1 + (j % M) * 4.7), t = near && q < grown * 0.8 ? 0.55 : 0, e = (0.55 + 0.5 * Math.min(1, i / 2)) * (0.86 + 0.28 * chance(n + i * 3.3 + (j % M) * 7.1)); return base.map((v, b) => (v + (pale[b] - v) * t) * e); }, { round: true, from: [c[0] + dx, s * (h - 0.4), c[1]], ...(near ? grained(n * 1.3 + seed, r * 3, r * 3) : { layer: of('rubble', 0).layer }) }); }); }
+  for (let d = 0.02, n = 0; d < all - 0.1; n++) { const K = (q) => chance(seed * 2.9 + n * 4.3 + q), l = cope[0] + (cope[1] - cope[0]) * K(1) ** 1.6, [k, u] = at(Math.min(all, d + l / 2)), high = Math.min(0.2, l * (0.4 + 0.2 * K(2))); boulder(m, G[k], u, (K(3) - 0.5) * 0.12, head(d + l / 2) - 0.1 + high * 0.25, [l * 1.1, Math.min(wide * 0.95, l * (1.1 + 0.4 * K(4))), high], (K(5) - 0.5) * 0.5, seed + n * 3, { tones: hue, sides: [14, 8], square: 0.35, rough: 0.13, cut: 5, lichen: { color: pale, much: lichen } }); d += l * 0.96; }
 }

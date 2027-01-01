@@ -5,7 +5,7 @@ import { Frame } from '../parts.js';
 import { cannon } from '../cannon.js';
 import { bowBench, plankSeat } from '../kit/furniture.js';
 import { hexes, of } from '../kit/basics.js';
-import { forkedPalm } from '../kit/planting.js';
+import { boughTree, forkedPalm } from '../kit/planting.js';
 import { beddedWall, heapedWall, logPile, postAndRail, roundRails } from '../kit/yardwalls.js';
 import { TAWNY_RUBBLE } from '../kit/walls.js';
 import OWN from './own.gen.js';
@@ -40,5 +40,7 @@ export function valhallaYard(m) {
   if (m.level > 0.9) for (const [x, z, y, a, b] of [[-643.7, -4118.0, 2.68, 1, 1], [-619.0, -4118.8, 2.46, -1, 1], [-644.2, -4094.0, 2.74, 1, -1], [-619.5, -4094.8, 2.5, -1, -1]]) { const P = new Frame(x, z, 1, 0), C = { ...of('render', 0xe4e4de), whole: true }, t = (p, q) => [Math.min(p, q), Math.max(p, q)]; m.box(P, ...t(0, a * 1.6), ...t(0, b * 0.28), y - 0.2, y + 0.1, C, { back: true }); m.box(P, ...t(0, a * 0.28), ...t(0, b * 1.6), y - 0.2, y + 0.1, C, { back: true }); }
   // the pale stone with a dark plate where the two drives part; its words can't be read in P100
   const M = new Frame(...(([x, , z]) => [x, z])(f.at(17.9, 28.9, 0)), 0.72, -0.69); if (fine) { boulder(m, M, 0, 0, 4.72, [1.05, 0.5, 1.15], 0, 8.3, { tones: PALE, square: 0.75, rough: 0.05, cut: 2 }); m.box(M, -0.27, 0.27, 0.2, 0.275, 4.72, 5.12, of('concrete', 0x3f4243), { back: true }); } else if (m.level > 0.9) m.box(M, -0.45, 0.45, -0.2, 0.2, 4.1, 5.25, of('rubble', 0xbdb5a6), { back: true });
+  // the young trees set out on the grass either side of the drive, each thin and open
+  for (const [i, [u, o, y, h]] of [[3.0, 31.9, 4.85, 2.0], [9.2, 34.9, 4.67, 2.2], [14.0, 38.3, 4.46, 2.1], [17.7, 43.8, 4.27, 1.9], [6.6, 23.0, 5.07, 1.5], [17.4, 21.7, 4.84, 2.0], [25.4, 22.3, 3.96, 1.5]].entries()) boughTree(m, f, { at: [u, o], foot: y, fork: y + h * 0.35, r: 0.028, heads: Array.from({ length: 6 }, (_, k) => [u + 0.3 * Math.cos(k * 2.1 + i), o + 0.3 * Math.sin(k * 2.1 + i), y + h * (0.48 + 0.085 * k), 0.24 + 0.08 * chance(i * 5 + k)]) });
   const rows = OWN.gardens.valhalla; if (near) plant(m.mesh, rows, 3); else if (fine) plant(m.mesh, rows.filter((r) => r[4] > 0.85), 1);
 }
