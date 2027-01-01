@@ -71,6 +71,7 @@ What is fixed to a house: aerials, lamps, name slates, meters, pipes.
 - `nameSlate(f, name, u, o, y, long)`: A name in white capitals on a slate, on a wall's stones, looking out to the sea.
 - `nameplate(f, u0, u1, y0, y1, lines, high, o = 0)`: A slate with a cottage's name on it, each line of it in white letters: [name, foot, how wide].
 - `meterBox(f, u0, u1, y0, y1, stripe)`: A white plastic meter box on a wall; stripe: a grey band across its door in place of a lock.
+- `fairyLights(f, line, seed = 1)`: Small white lamps on a dark wire, hung in shallow loops from one point [u, o, y] of a frame to another.
 - `bentPipe(f, places, look = white, r = 0.034)`: A thin round pipe through places [u, o, y], for a rain pipe that turns aside or runs out over a roof.
 - `telegraphPole([x, z], y0, y1, { turn = 0.2, look = TARRED } = {})`: A telegraph pole at [x, z], from y0 to y1, with two short irons at its head; turn: which way those point.
 
@@ -91,6 +92,8 @@ What stands in a garden or on a terrace: chairs, tables, parasols, barbecues, po
 - `teakTable(f, u, o, l, w, y)`: A long table of teak gone silver, its middle at u, o: l by w.
 - `caneTable(f, u, o, y, turns, r = 0.75)`: A round table of woven cane with curved seats about it. turns: where each seat stands.
 - `teakChair(f, u, o, y, turn, hex = 0xa39a8a)`: A teak garden chair with arms, gone grey.
+- `panelSunshade(f, u, o, y, { lean = 0, seed = 0, r = 1.12, high = 2.32, colours = [0x5b2f86, 0xf0eef2] } = {})`: A big sunshade of eight panels in two colours by turns, with a hanging edge; lean: how far it tips along u, seed: turns it on its pole.
+- `castSeat(f, u0, o0, y, turn, { long: len = 1.5, paint = 0xefeee8 } = {})`: A painted garden seat: three boards to its back, its scrolled ends of cast iron. u, o: the end it starts from, at the back; `long` runs from there.
 
 ### kit/ground.js
 What is underfoot: paving, flags, brick.
@@ -298,13 +301,19 @@ Walls, boulders and fences of gardens and yards, along a line of places.
 - `pinkice`: the brighter kind beside `purpleice`, crimson buds among it (P1374)
 - `goldpetunias`: yellow and violet (P1406)
 - `fewdaisies`: the same with more leaf than flower, magenta ones among them
+- `redcrop`: a stonecrop gone red, as on a planted roof in June (P750)
+- `browncrop`: the same in brown cushions, dry (P750)
 - `redfuchsia`: a hardy fuchsia grown tall: small leaves, red bells hanging (P1559)
 - `maroonleaf`: a shrub with dark red leaves (P1160)
 - `cloud`: leaves and flowers all through a ball `size` across its half, not only on its skin
 - `creamplume`: a cabbage palm's flower head, full out (P1466)
 - `tanplume`: the same going over (P1466)
+- `lushstraps`: agapanthus in leaf, broad and shining, the outer ones arching to the ground (P583, P788)
+- `bronzebush`: a dense small-leaved shrub, dark and brownish (P583)
 - `roundbush`: a dense round shrub kept in shape (P1522)
 - `purpleechium`: the same in flower (P1230)
+- `echiumbloom`: the same in flower, mauve (P583)
+- `echiumseed`: and gone to seed, a rough green-brown (P1003)
 - `blueechium`: pride of Madeira: a shrub of grey leaves, a blue spike on every shoot (P1317)
 - `golddaisies`: the same under gold daisies (P1295, P1352)
 - `magentadaisies`: the same in full flower (P1302)
