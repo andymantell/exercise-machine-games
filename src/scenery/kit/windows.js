@@ -1,6 +1,7 @@
 // Windows, doors and what goes with them, more than kit.js has: what a wall leaves open (for the `holes` of a wall), sills, and windows with a shape of their own.
 import { ashlar, block, chance, glazing, PAINTS, timber } from '../kit.js';
 import { Frame, lin } from '../parts.js';
+import { slated } from '../recipes.js';
 import { LAYER } from '../textures.js';
 import { edged, gloss, of, paint, hexes as shades } from './basics.js';
 
@@ -72,6 +73,28 @@ export function bowWindow(m, f, { a, b, y0, y1, rise = 0.24, hood = 0, light = {
   if (hood) { band(0.05, y1 + 0.03, 0.1, y1 + 0.1, paint); band(0.1, y1 + 0.1, 0.1, y1 + hood, paint); band(0.1, y1 + hood, 0.02, y1 + hood + 0.03, paint); m.flat(f, ring(0.02, y1 + hood + 0.03), [0, 0, 1], paint); return; }
   const p = ring(0.07, y1 + 0.03), top = y1 + 0.2; for (let i = 0; i < N; i++) { const [u] = p[i], [v] = p[i + 1], look = { ...HUNG, color: HUNG.color.map((k) => k * (0.85 + 0.3 * chance(seed + i))) }; m.flat(f, [p[i], p[i + 1], [v, LIP + 0.014, top], [u, LIP + 0.014, top]], [0, 1, 0.8], look); }
   m.flat(f, ring(0.07, y1 + 0.03), [0, 0, -1], paint);
+}
+
+const HUNG_SILL = of('slate', 0x50555b);
+// A sash of two lights over two, set back 15 cm, over a slate ledge.
+export const hungSash = (u0, u1, y0, y1, paint = PAINTS.white, more) => ({ u0, u1, y0, y1, style: { split: [], grid: [2, 2] }, make: 'sash', paint, frame: 0.075, deep: 0.15, sill: false, ledge: HUNG_SILL, ajar: false, ...more });
+// A plain light in a frame, set back 10 cm.
+export const lightPane = (u0, u1, y0, y1, paint = PAINTS.white, more) => ({ u0, u1, y0, y1, style: { split: [] }, make: 'casement', paint, frame: 0.08, deep: 0.1, sill: false, ajar: false, ...more });
+// A pair of glazed doors, three panes to each.
+export const pairDoors = (u0, u1, y0, y1, paint = PAINTS.white, more) => ({ u0, u1, y0, y1, style: { split: [0.5], grid: [1, 3] }, make: 'casement', paint, frame: 0.1, deep: 0.13, sill: false, ajar: false, ...more });
+// A door glazed in its upper half, its frame in the same paint.
+export const halfDoor = (u0, u1, y0, y1, paint = PAINTS.white, more) => ({ u0, u1, y0, y1, style: 'door', leaf: 'half', paint, frame: paint, sill: false, deep: 0.13, ...more });
+
+// A bay of glass between posts under a slope of slates with hipped ends, on a low wall. u0, u1: along its face; splay: how much wider it is where it meets the wall; lights: how many its face has; roof: [height at the wall, how far its ends draw in there, overhang];
+// shut: [left, right], an end that is wall and not glass. slates: settings of `slated`; hips: what its two hips are covered with.
+export function hoodedBay(m, f, { u0, u1, deep = 0.7, splay = 0.3, foot, y0, y1, lights = 3, roof: [top, inn = 0.5, lip = 0.14], paint, wall, slates, cover, hips, shut = [false, false], split, seed = 1 }) {
+  const plan = [[u0 - splay, 0], [u0, deep], [u1, deep], [u1 + splay, 0]];
+  for (let i = 0; i < 3; i++) { const A = f.at(...plan[i], 0), B = f.at(...plan[i + 1], 0), g = new Frame(A[0], A[2], B[0] - A[0], B[2] - A[2]), L = Math.hypot(B[0] - A[0], B[2] - A[2]), blind = (i === 0 && shut[0]) || (i === 2 && shut[1]); m.wall(g, { u0: 0, u1: L, y0: foot, top: [[0, y1 + 0.1], [L, y1 + 0.1]], look: wall, holes: blind ? [] : [{ u0: 0.03, u1: L - 0.03, y0, y1, style: { split: i === 1 ? split ?? Array.from({ length: lights - 1 }, (_, k) => (k + 1) / lights) : [] }, make: 'casement', paint, frame: 0.1, deep: 0.05, sill: false, ajar: false }] }); if (m.level > 1 && !blind) m.box(g, -0.02, L + 0.02, 0, 0.035, y1 - 0.01, y1 + 0.1, paint, { under: true }); }
+  const e = y1 + 0.12, E = [[u0 - splay - lip, 0, e], [u0 - lip * 0.6, deep + lip, e], [u1 + lip * 0.6, deep + lip, e], [u1 + splay + lip, 0, e]], T = [[u0 - splay + inn, 0, top], [u1 + splay - inn, 0, top]], run = Math.hypot(deep + lip, top - e);
+  const l = (v) => T[0][0] + ((E[1][0] - T[0][0]) * v) / run, r = (v) => T[1][0] + ((E[2][0] - T[1][0]) * v) / run; if (m.level > 1) slated(m, f, { left: l, right: r, top: [0, top], foot: [deep + lip, e], ...slates, seed }); else m.flat(f, [T[0], T[1], E[2], E[1]], [0, 1, 1], cover);
+  m.flat(f, [E[0], E[1], T[0]], [-1, 0.3, 1], cover); m.flat(f, [E[3], E[2], T[1]], [1, 0.3, 1], cover); m.flat(f, [E[0], E[1], E[2], E[3]].map(([a, b, c]) => [a, b, c - 0.02]), [0, 0, -1], paint); if (m.level < 1) return;
+  for (let i = 0; i < 3; i++) m.flat(f, [[E[i][0], E[i][1], e - 0.09], [E[i + 1][0], E[i + 1][1], e - 0.09], [E[i + 1][0], E[i + 1][1], e + 0.02], [E[i][0], E[i][1], e + 0.02]], [[-1, 1, 0], [0, 1, 0], [1, 1, 0]][i], paint);
+  if (hips && m.level > 1) for (const [a, b] of [[T[0], E[1]], [T[1], E[2]]]) m.mesh.bar(f.at(a[0], a[1], a[2] + 0.02), f.at(b[0], b[1], b[2] + 0.04), 0.055, hips, 6);
 }
 
 // A long strip of glass under an eave, as on old workshops: panes [u0, u1] of any width between broad painted posts, standing at o, with a thin slab under it.
