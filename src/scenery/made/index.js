@@ -127,6 +127,7 @@ import { CARN_THOMAS } from './carnthomas.js';
 import { HELL_BAY } from './hellbay.js';
 import { HELL_BAY_YARD } from './hellbayyard.js';
 import { FRAGGLE_ROCK } from './fragglerock.js';
+import { BELOW_THE_TOWN } from './belowthetown.js';
 import { BOARDED_BUNGALOW } from './boardedbungalow.js';
 import { PORTHMELLON_LANE } from './porthmellonlane.js';
 import { LEUMEAH } from './leumeah.js';
@@ -457,6 +458,7 @@ export const MADE = {
   ...HELL_BAY,
   ...HELL_BAY_YARD,
   ...FRAGGLE_ROCK,
+  ...BELOW_THE_TOWN,
   ...BOARDED_BUNGALOW,
   ...SOLEIL_DOR,
   ...SOLEIL_BEACH,
