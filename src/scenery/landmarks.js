@@ -28,6 +28,7 @@ import { woolpackGun } from './made/woolpackgun.js';
 import { woolpackBattery } from './made/woolpackbattery.js';
 import { mountingBlockGarrison, garrisonCypress } from './made/mountingblock.js';
 import { RUNWAY_MARKINGS } from './made/runways.js';
+import { QUAY_SEA_WALL } from './made/quayseawall.js';
 import { buzzaTowerNear } from './made/buzzatower.js';
 import { cromwellsCastleNear } from './made/cromwellscastle.js';
 import { buzzaChamber, buzzaHill, farChamber } from './made/buzzahill.js';
@@ -315,6 +316,7 @@ export const LANDMARKS = [
   { name: "Wall below St Martin's Church", from: 0, at: [2816, -5650], make: (m) => stMartinsRoad(m, 0.5, null, Maker), near: stMartinsRoad },
   { name: "Cromwell's Castle", from: 1652, at: [-1820, -5968], make: cromwellsCastle, near: cromwellsCastleNear },
   ...RUNWAY_MARKINGS.map(([name, at, near]) => ({ name, from: 1939, at, make: (m) => near(m, 0.5, null, Maker), near })), // St Mary's Airport
+  ...QUAY_SEA_WALL.map(([name, at, near]) => ({ name, from: 0, at, make: (m, year) => near(m, 0.5, null, Maker, year), near })),
   { name: 'Garrison Tower', from: 0, at: [-197, -334], make: (m) => garrisonTowerNear(m, 0, null, Maker), near: garrisonTowerNear },
   { name: 'Mounting block on the Garrison road', from: 0, at: [74, -569], make: (m) => mountingBlockGarrison(m, 0.5, null, Maker), near: mountingBlockGarrison },
   { name: 'Great cypress on the Garrison road', from: 0, at: [70, -555], make: (m) => garrisonCypress(m, 0.5, null, Maker), near: garrisonCypress },

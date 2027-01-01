@@ -133,3 +133,10 @@ export function paintedGable(m, f, { u0, u1, y0, peak, out = 0.3, look = gloss(0
   for (const [u, s] of [[u0, -1], [u1, 1]]) { const q = (t, h) => [u + (c - u) * t, 0, y0 + (peak - y0) * t + h], a = q(0, -0.02), b = q(1, -0.02), a1 = q(0, 0.025), b1 = q(1, 0.025); m.flat(f, [[a[0], out + 0.012, a[2]], [b[0], out + 0.012, b[2]], [b1[0], out + 0.012, b1[2]], [a1[0], out + 0.012, a1[2]]], [0, 1, 0], line); m.flat(f, [[a1[0], -0.01, a1[2]], [b1[0], -0.01, b1[2]], [b1[0], out + 0.012, b1[2]], [a1[0], out + 0.012, a1[2]]], [s * k, 0, 1], line); }
   if (m.level < 3) return; const a = u0 + (u1 - u0) * 0.15, b = u1 - (u1 - u0) * 0.19, n = waves * 8; if (waves) ribbon(m, f, out + 0.004, Array.from({ length: n + 1 }, (_, i) => [a + ((b - a) * i) / n, y0 + 0.09 - 0.045 * Math.cos((2 * Math.PI * waves * i) / n)]), 0.022, line); draw?.(f, out + 0.005);
 }
+
+// A small-paned shop window that stands out a hand's breadth from an old wall, a plain board over it under a moulded head, on a sill with two little brackets (Kavorna, Hugh Town, P117). paint: its bars and board; head: the colour of its moulding, sill and brackets; out: how far it stands from the wall.
+export function panedShopWindow(m, f, { u0, u1, y0, y1, grid = [6, 4], out = 0.16, paint, head, seed = 1 }) {
+  const on = { under: true }; m.box(f, u0, u1, 0, out, y0 - 0.02, y1 + 0.02, paint, on); m.window(f, out + 0.005, { u0: u0 + 0.02, u1: u1 - 0.02, y0, y1, style: { split: [], grid, curtains: false }, make: 'casement', frame: 0.05, paint }, seed);
+  m.box(f, u0 - 0.04, u1 + 0.04, 0, out + 0.02, y1 + 0.01, y1 + 0.11, paint, on); m.box(f, u0 - 0.1, u1 + 0.1, 0, out + 0.05, y1 + 0.11, y1 + 0.19, head, on); m.box(f, u0 - 0.16, u1 + 0.16, 0, out + 0.1, y1 + 0.19, y1 + 0.25, head, on); m.box(f, u0 - 0.16, u1 + 0.16, 0, out + 0.09, y0 - 0.08, y0 - 0.02, head, on);
+  if (m.level > 1) for (const u of [u0 + 0.2, u1 - 0.2]) m.box(f, u - 0.025, u + 0.025, 0, 0.1, y0 - 0.18, y0 - 0.08, head, on);
+}
