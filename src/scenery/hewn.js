@@ -48,18 +48,18 @@ export function lump(u0, u1, y0, y1, seed = 1) {
 }
 
 // The colour of a stone at a place of its wall: lighter and darker by patches, dark pits, and on top of it moss, pale lichen and orange lichen that run on from stone to stone.
-const toned = (color, { seed, pale, orange, moss, tint }) => (u, y) => {
+const toned = (color, { seed, pale, orange, moss, tint, pits }) => (u, y) => {
   const more = tint?.(u, y), N = (w, h, s, e) => noise(u / w, y / h, s) * 0.55 + noise(u / e, y / e, s + 1) * 0.45, much = Math.min(1, pale + (more?.pale ?? 0)), green = Math.min(1, moss + (more?.moss ?? 0));
   const P = clamp((N(0.1, 0.08, 4, 0.034) - 0.78 + 0.62 * much) * 9), G = clamp((N(0.12, 0.15, 21, 0.04) - 0.78 + 0.66 * green) * 6), rust = orange + (more?.orange ?? 0), O = rust > 0.02 ? clamp((N(0.05, 0.05, 31, 0.03) - 0.86 + rust) * 6) : 0, D = clamp((N(0.07, 0.05, 41, 0.026) - 0.56) * 5), S = 0.9 + 0.2 * noise(u / 0.16, y / 0.12, seed + 5);
-  return mix(mix(mix(mix(color.map((v) => v * S), LICHENS.dark, D * 0.62 * (1 - P)), LICHENS.moss, G * 0.6), LICHENS.pale, P * 0.5), LICHENS.orange, O * 0.55);
+  return mix(mix(mix(mix(color.map((v) => v * S), LICHENS.dark, D * 0.62 * pits * (1 - P)), LICHENS.moss, G * 0.6), LICHENS.pale, P * 0.5), LICHENS.orange, O * 0.55);
 };
 
-// look: { color }. how: out, how far its face stands off the pointing; pale, orange, moss: how much of it is under each, 0 to 1; rough: how uneven the face is; cell: between points of its mesh; grow: how far its outline is let out over the pointing; cap: u => y, a slope it may not pass; tint(u, y) => { pale, moss, orange } more of them in one place of the wall.
-export function hewn(m, f, outline, look, { seed = 1, out = 0.007 + 0.009 * chance(seed * 1.9), pale = 0.2, orange = 0, moss = 0, rough = 1, cell = 0.036, grow = 0.005, cap = null, tint = null } = {}) {
+// look: { color }. how: out, how far its face stands off the pointing; pale, orange, moss: how much of it is under each, 0 to 1; rough: how uneven the face is; cell: between points of its mesh; grow: how far its outline is let out over the pointing; cap: u => y, a slope it may not pass; tint(u, y) => { pale, moss, orange } more of them in one place of the wall; pits: how dark its hollows are, 1 old and weathered, less for a cleaner wall.
+export function hewn(m, f, outline, look, { seed = 1, out = 0.007 + 0.009 * chance(seed * 1.9), pale = 0.2, orange = 0, moss = 0, rough = 1, cell = 0.036, grow = 0.005, cap = null, tint = null, pits = 1 } = {}) {
   let p = outline; if (cap) p = p.map(([u, y]) => [u, Math.min(y, cap(u))]);
   p = p.filter(([u, y], i) => { const [a, b] = p[(i + 1) % p.length]; return Math.hypot(u - a, y - b) > 0.004; }); if (p.length < 3) return; const A = area(p); if (Math.abs(A) < 6e-4) return; if (A < 0) p = [...p].reverse(); if (grow) p = p.map((v, i) => { const a = p[(i + p.length - 1) % p.length], b = p[(i + 1) % p.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [v[0] + ((b[1] - a[1]) / l) * grow, v[1] - ((b[0] - a[0]) / l) * grow]; });
   const us = p.map((v) => v[0]), ys = p.map((v) => v[1]), u0 = Math.min(...us), u1 = Math.max(...us), y0 = Math.min(...ys), y1 = Math.max(...ys), r = Math.min(u1 - u0, y1 - y0) / 2, n = p.length;
-  const [face, turned] = grain(u1 - u0, y1 - y0, seed), fw = turned ? face.h : face.w, fh = turned ? face.w : face.h, tone = toned(look.color, { seed, pale, orange, moss, tint });
+  const [face, turned] = grain(u1 - u0, y1 - y0, seed), fw = turned ? face.h : face.w, fh = turned ? face.w : face.h, tone = toned(look.color, { seed, pale, orange, moss, tint, pits });
   if (m.level < 3) { // from further off one flat face, in the same colours and grain: the scan as it lies would lay neat blocks of its own over the stone. A little darker, for the shade in its edges and hollows
     const back = f.t[0] * f.n[1] - f.t[1] * f.n[0] > 0, at = m.mesh.vertices, sw = Math.min(1, fw / (u1 - u0)), sh = Math.min(1, fh / (y1 - y0)); p.forEach(([u, y]) => { const c = tone(u + (((u0 + u1) / 2) - u) * 0.3, y + (((y0 + y1) / 2) - y) * 0.3), a = (u - u0) * sw, b = (y - y0) * sh; m.mesh.position.push(...f.at(u, out, y)); m.mesh.normal.push(f.n[0], 0, f.n[1]); m.mesh.color.push(...c.map((v) => v * 0.86)); m.mesh.uv.push(face.u + (turned ? b : a), face.v + (turned ? a : b)); m.mesh.face.push(0, 0); m.mesh.kind.push(LAYER.ashlar, 0, 0, 0); });
     for (let i = 2; i < n; i++) if (back) m.mesh.index.push(at, at + i - 1, at + i); else m.mesh.index.push(at, at + i, at + i - 1); return;

@@ -2,6 +2,8 @@
 import { AGNES_NEW_HOUSES } from './agnesnewhouses.js';
 import { THE_BARN } from './thebarn.js';
 import { THE_LOOKOUT } from './thelookout.js';
+import { LONGSTONE_TERRACE } from './longstoneterrace.js';
+import { FARMER_BROWNS } from './farmerbrowns.js';
 import { AGNES_STORES } from './agnesstores.js';
 import { BESIDE_BAY_TREE } from './besidebaytree.js';
 import { OLD_TOWN_CAFE } from './oldtowncafe.js';
@@ -90,7 +92,10 @@ import { CHY_CARN } from './chycarn.js';
 import { CHURCH_STREET } from './churchstreet.js';
 import { QUARTER_DECK } from './quarterdeck.js';
 import { HAYCOCKS } from './haycocks.js';
+import { BELOW_BUZZA_TOWER } from './belowbuzzatower.js';
 import { BUZZA_STREET } from './buzzastreet.js';
+import { BUZZA_TANK } from './buzzahill.js';
+import { BUZZA_TOWER } from './buzzatower.js'; // w241992149 has no row in buildings.json: landmarks.js draws it
 import { CLAREMONT } from './claremont.js';
 import { CLAREMONT_ROW } from './claremontrow.js';
 import { SAMPHIRE } from './samphire.js';
@@ -122,6 +127,8 @@ import { THE_WRASSE } from './thewrasse.js';
 import { SPANISH_LEDGE } from './spanishledge.js';
 import { COASTGUARDS } from './coastguards.js';
 import { LOWER_STRAND } from './lowerstrand.js';
+import { STRAND_CHURCH } from './strandchurch.js';
+import { STRAND_WEST } from './strandwest.js';
 import { TURKS_HEAD } from './turkshead.js';
 import { THE_FORGE } from './theforge.js';
 import { TOWN_BEACH } from './townbeach.js';
@@ -213,7 +220,10 @@ export const MADE = {
   ...CHURCH_STREET,
   ...QUARTER_DECK,
   ...HAYCOCKS,
+  ...BELOW_BUZZA_TOWER,
   ...BUZZA_STREET,
+  ...BUZZA_TANK,
+  ...BUZZA_TOWER,
   ...CLAREMONT,
   ...CLAREMONT_ROW,
   ...SAMPHIRE,
@@ -263,6 +273,8 @@ export const MADE = {
   ...PORTHCRESSA_VIEW,
   ...THE_WRASSE,
   ...LOWER_STRAND,
+  ...STRAND_CHURCH,
+  ...STRAND_WEST,
   ...TURKS_HEAD,
   ...RED_ROOFS,
   1067847993: by(SEABREEZE), // Seabreeze, Ocean View, The Moorings, Porth and Just Home, Old Grimsby
@@ -329,6 +341,8 @@ export const MADE = {
   ...ABBEY_ROW,
   ...THE_BARN,
   ...THE_LOOKOUT,
+  ...LONGSTONE_TERRACE,
+  ...FARMER_BROWNS,
   ...CARNWETHERS,
   ...COUNTRY_HOUSE,
   ...BARNS,
