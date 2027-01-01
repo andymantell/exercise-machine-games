@@ -384,6 +384,9 @@ What lies and stands on a working quay or in a farmyard: pallets, lobster pots, 
 - `steelTank(f, u0, u1, o0, o1, y0, y1, look = of('render', 0xa3adb2))`: A tank of galvanised steel, open on top, with a rolled rim: from u0 to u1, o0 to o1, y0 to its rim at y1
 - `drawnGig(stern, bow, { beam = 1.5, hull = 0x2a74cc, band = 0xf1f1ee, name = null, high = 0.2, from = 0.9, letters = 0xf2f2ec, cover = null } = {})`: A pilot gig drawn up ashore, to the lines of the gigs that race (boats/gigs/lines.js): her sternpost at `stern` and her stem at `bow`, each [x, z, height of the keel]. hull, band: her paint below and on the top plank; name: of her letters (kit/lettering.js) on both bows, `high` tall. She sits on a small trolley. cover: the colour of a cloth over her, instead of her thwarts.
 - `bareMast(foot, high, { lean = [0, 0], stays = [], boom = null, r = 0.034, look = ALLOY } = {})`: A dinghy's bare mast of `high` metres from its foot [x, y, z], leaning (dx, dz) at its head, with a wire to each of `stays` ([x, y, z]) from near the top; boom: a place its boom reaches to.
+- `slipway(f, { fall, right, left, deep = 1.4, look = SLAB, side = SLABSIDE, worn = of('concrete', 0x767161), wet = 1.6 })`: A concrete slip from a quay's top down a beach: fall: [u, y] down it from its head; right, left: u => o, its two edges; deep: how far its side walls go down under it; worn: the look of its foot, below `wet`, where the tide keeps it dark and green (P240, P1115, P536).
+- `cheekedSteps(f, [a, b], [o1, y1], [o0, y0], { n = 13, cheek = 0.28, up = 0.22, deep = 1.2, look = TREAD, wall = CHEEK } = {})`: Steps down a sea wall between two sloping walls of concrete: u from a to b between the walls, from y1 at o1 out and down to y0 at o0; cheek: how thick the walls are, up: how high they stand over the steps (P536, P1115).
+- `oilTank(f, u, o, y, { l = 1.35, w = 1.0, high = 1.15, up = 0.6, look = TANKBROWN, lean = 0.1 } = {})`: A plastic oil tank behind a house, ribbed and wider at its shoulder than its foot, a dark lid on top, on a slab over concrete blocks: u, o its middle, y the ground, up: how high it is lifted (P1115, P240).
 
 ### kit/roofs.js
 Roofs: slopes of slates and tiles with their undersides, edges, hips and boards.
@@ -625,7 +628,7 @@ Walls, boulders and fences of gardens and yards, along a line of places.
 - `roundTopWall(f, line, { how, wide = 0.42, seed = 1, cap = CAST, high = 0.12 })`: A mortared wall along points [u, o, foot, top], with a rounded cement back that follows it.
 - `roughWall(f, line, { thick = 0.42, how = YARD, cap = true, seed = 1, back = true })`: A wall between two places of f, seen from both sides: rough stones, a top of their own. line: [u, o, foot, top].
 - `pyramidPier(f, u, o, w, y0, y1, tip, seed)`: A square pier under a low stone pyramid.
-- `cobbleTopWall(f, line, { foot, high, wide = 0.5, seed = 1 })`: A dry wall along [u, o] places with rounded stones along its top, seen from both sides. foot: the ground's height so many metres along it; high: how high it stands over that.
+- `cobbleTopWall(f, line, { foot, high, wide = 0.5, seed = 1, tones = DRY.tones })`: A dry wall along [u, o] places with rounded stones along its top, seen from both sides. foot: the ground's height so many metres along it; high: how high it stands over that; tones: its stones' colours.
 - `copedWall(f, line, y0, wide, look, cope = coping)`: A free wall along [u, o, top] points, `wide` thick, with a rough coping; cope: what that is made of.
 - `plankRail(f, line, y, { rows, high, look, posts, foot = null, gap = 1.25 })`: A rail of level boards along a line of places, between posts.
 - `paleFence(f, a, b, foot, high, n, seed)`: Upright silver boards from a to b ([u, o]) on two rails, n of them.

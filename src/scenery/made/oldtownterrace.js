@@ -5,19 +5,22 @@
 import { built, gloss, of, raised } from '../kit/basics.js';
 import { brickStack, pipe, ridge } from '../kit.js';
 import { Frame } from '../parts.js';
-import { lichen, pantiles, slated } from '../recipes.js';
+import { granite, lichen, pantiles, slated } from '../recipes.js';
 import { casement, sillsAt } from '../kit/windows.js';
 import { bargeLine, eaveBoards } from '../kit/roofs.js';
 import { levelBoards } from '../kit/walls.js';
 import { eaveGutter, pipeRun } from '../kit/fittings.js';
-import { grow } from '../kit/planting.js';
+import { cabbagePalm, grow, hedgeOrBlock as hedge } from '../kit/planting.js';
+import { cheekedSteps, oilTank, slipway } from '../kit/quayside.js';
+import { OLD_RUBBLE } from '../kit/walls.js';
+import { cobbleTopWall, picketGate, pickets } from '../kit/yardwalls.js';
 import { lin } from '../looks.js';
 
 export const K = new Frame(1386.23, -197.353, 0.4271, 0.9042), C = new Frame(1401.15, -162.142, 0.4059, 0.9139);
 const STEPS = [[0, 0, 0], [7.53, 1.09, 0.69], [15.06, 2.24, 1.35], [22.61, 3.38, 2.05]]; // each house: how far along, back and up
 
-const RENDER = of('render', 0xf0ebe0), BACKS = of('render', 0xdedad0), OLDBOARD = of('boards', 0x625c57), UPVC = gloss(0xf0f1ef), FASCIA = gloss(0xdcdcd8), DARK = gloss(0x2b2a29, 'black'), MORTAR = of('concrete', 0xc4bfb2);
-const TILES = { clay: [0x5e5044, 0x52463d, 0x685748, 0x59493b], growth: [0x8d6d35, 0x7f6534, 0x94794a, 0x7a694a], grown: lichen({ ridge: 0.6, all: 0.2 }), under: 0x26211c, wide: 0.29, gauge: 0.33 }, CREST = of('pantile', 0x8f6f38);
+const RENDER = of('render', 0xf0ebe0), BACKS = of('render', 0xdedad0), OLDBOARD = of('boards', 0x524e4b), UPVC = gloss(0xf0f1ef), FASCIA = gloss(0xdcdcd8), DARK = gloss(0x2b2a29, 'black'), MORTAR = of('concrete', 0xc4bfb2);
+const TILES = { clay: [0x574b41, 0x4b413a, 0x615244, 0x524539], growth: [0x856834, 0x776033, 0x8b7248, 0x706248], grown: lichen({ ridge: 0.6, all: 0.2 }), under: 0x26211c, wide: 0.29, gauge: 0.33 }, CREST = of('pantile', 0x82683a);
 const PAINTED = [0xe9e5da, 0xe3dfd2, 0xeeebe2, 0xdcd6c6, 0xe6e2d6, 0xb39a76].map((c) => of('concrete', c)), STAINED = of('concrete', 0x4b463f);
 const W = 7.53, END = 7.9, RO = -3.55, TOP = 12.24, EAVE = 9.97, FRONT = 0.33, BACK = -7.1, FALL = (TOP - EAVE) / (FRONT - RO), FOOT = 3.6, at = (o) => TOP - FALL * Math.abs(o - RO);
 const LEAN = [2.12, 6.84, 8.22], LW = 2.58, LF = 1.95, low = (o) => LEAN[2] + ((LEAN[1] - LEAN[2]) * o) / LEAN[0];
@@ -78,4 +81,23 @@ function white(m) {
   m.box(L, back, 0, 0, 0.012, 9.55, 9.59, of('render', 0xaaa79e), { under: true }); m.lamp(f, 0.5, 0, 9.55, UPVC); m.box(f, 9.5, 9.85, 0, 0.05, 8.57, 8.73, gloss(0x8c8a84, 'grey'), { under: true });
 }
 
-export const OLD_TOWN_TERRACE = { 993655867: built(nth(0)), 993655866: built(nth(1)), 233134945: built(nth(2)), 993655865: built(nth(3, [4.6, 3.9])), 233134977: built(white) };
+// ---- before them: the garden wall with its two white gates, the tanks, the hedge, the fence, and the slip with the steps beside it. LAND: u is the map's x, o its z
+const LAND = new Frame(0, 0, 1, 0), S = new Frame(1378.3, -185.4, -0.95, 0.31), G = new Frame(1377.18, -188.95, 0.38, 0.925); // S runs down the slip, o to its south side; G along the sea wall by the steps, o to the sea
+const WALL = [[1382.3, -192.6], [1383.2, -187.2], [1385.0, -182.6], [1387.2, -178.4], [1389.3, -174.5], [1391.3, -170.6]], GROUND = [4.9, 5.0, 5.12, 5.3, 5.55, 5.85], TAN = [0xa08c6e, 0x937f63, 0xad9a7c, 0x86755d, 0x9a8a72].map(lin), PALES = [0x9a9284, 0x8c8578, 0xa59d8e, 0x7f786b], QUAYWALL = { ...OLD_RUBBLE, tones: [0x8f7f68, 0x9c8b72, 0x837560, 0xa69680, 0x91795f, 0x7b7060].map(lin), high: [0.28, 0.5], long: [0.35, 0.9], joint: 0.012, mortar: of('concrete', 0x9a9080) };
+function gardenWall(m, from, to, gate) { // one stretch of it; gate: where along its first length, in shares, a gate stands
+  for (let i = from; i < to; i++) { const a = WALL[i], b = WALL[i + 1], at = (t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t], L = Math.hypot(b[0] - a[0], b[1] - a[1]), foot = (from0) => (d) => GROUND[i] + ((GROUND[i + 1] - GROUND[i]) * (from0 * L + d)) / L, run = (p, q) => cobbleTopWall(m, LAND, [at(p), at(q)], { foot: foot(p), high: 0.68, wide: 0.42, seed: 7 + i, tones: TAN });
+    if (i !== from || !gate) { run(0, 1); continue; } const [p, q] = gate; if (p > 0.02) run(0, p); run(q, 1); const [x, z] = at(0), g = new Frame(x, z, b[0] - a[0], b[1] - a[1]); picketGate(m, g, p * L + 0.06, q * L - 0.06, 0, foot(0)(p * L), { high: 1.15, rise: 0.08 }); }
+}
+function firstGarden(m) { gardenWall(m, 0, 1, [0.25, 0.44]); oilTank(m, K, 9.6, 3.0, 5.1, { up: 0.95, high: 1.2, l: 1.2 }); if (m.level > 0.5) { m.box(LAND, 1381.9, 1382.5, -192.9, -192.3, 4.3, 6.05, RENDER, { back: true }); m.box(LAND, 1381.8, 1382.6, -193.0, -192.2, 6.05, 6.15, MORTAR, { under: true, back: true }); } grow(m, 'oldtownterrace1'); }
+function secondGarden(m) { gardenWall(m, 1, 2); hedge(m, [[1392.2, -184.6, 5.65], [1389.8, -182.8, 5.55], [1387.4, -181.0, 5.5]], { high: 1.4, wide: 1.0 }); slip(m); grow(m, 'oldtownterrace2'); }
+function thirdGarden(m) { gardenWall(m, 2, 3, [0.72, 0.94]); cabbagePalm(m, K, 16.4, 3.5, 5.7, 6.4, [[15.6, 3.7, 8.9, 1.5], [16.5, 3.3, 9.35, 1.6], [17.2, 3.6, 8.75, 1.4]], 0.11); grow(m, 'oldtownterrace3'); }
+function lastGarden(m) { gardenWall(m, 3, 5, [0.9, 0.995]); oilTank(m, K, 22.9, 0.1, 6.5, { up: 0.15, high: 1.3, l: 1.9 }); const line = [[1391.6, -179.6], [1392.5, -176.6], [1393.6, -173.2], [1394.8, -169.8]]; line.slice(1).forEach((q, i) => pickets(m, LAND, [line[i], q], 6.2 + i * 0.17, 1.0, PALES, 0.19)); cabbagePalm(m, K, 20.8, 4.8, 6.1, 8.0, [[20.2, 4.9, 9.9, 1.7], [20.9, 4.5, 10.4, 1.7], [21.5, 5.0, 9.8, 1.6]], 0.13); grow(m, 'oldtownterrace4'); }
+function slip(m) {
+  slipway(m, S, { fall: [[-1.5, 4.95], [0, 4.93], [3, 4.68], [6.5, 4.08], [14, 2.74], [21.4, 1.4], [26, 0.62]], right: (u) => Math.min(1, Math.max(0, u) * 0.085), left: (u) => (u < 3 ? -5.1 : -3.9 - Math.min(1, Math.max(0, (u - 4) / 20)) * 0.5), deep: 1.3 });
+  cheekedSteps(m, G, [0.28, 1.2], [0, 4.85], [3.9, 2.35], { n: 14 });
+  const wall = (g, a, b, o, y, top, seed) => (m.level > 1 ? granite(m, g, { u0: a, u1: b, o, y0: y, top: [[a, top], [b, top]] }, 'coursed', { ...QUAYWALL, seed }) : m.wall(g, { u0: a, u1: b, o, y0: y, top: [[a, top], [b, top]], look: QUAYWALL.look }));
+  wall(G, 1.46, 4.1, 0.15, 2.0, 4.9, 3); wall(G, 1.46, 4.1, 1.35, 1.6, 3.45, 8); m.box(G, 1.46, 4.1, -0.35, 0.17, 4.8, 4.92, of('concrete', 0xa69d8c), { back: true }); m.box(G, 1.46, 4.1, 0.1, 1.37, 3.38, 3.47, of('concrete', 0x9a9182), {});
+  if (m.level > 1) { const [x, , z] = G.at(1.95, 0.85, 0), green = gloss(0x3f9a80, 'green'); m.mesh.lathe({ x, z, sides: m.level > 2 ? 16 : 8, rings: [[0.28, 3.47], [0.29, 4.3], [0.31, 4.32], [0.31, 4.5], [0.3, 4.62], [0.24, 4.7], [0.01, 4.74]], ...green }); }
+}
+
+export const OLD_TOWN_TERRACE = { 993655867: built(nth(0), firstGarden), 993655866: built(nth(1), secondGarden), 233134945: built(nth(2), thirdGarden), 993655865: built(nth(3, [4.6, 3.9]), lastGarden), 233134977: built(white, (m) => grow(m, 'oldtownwhite')) };
