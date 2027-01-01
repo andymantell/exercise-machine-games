@@ -2,7 +2,7 @@
 // Read from P1708 (the front), P1709 (the whole back, over the field), P1710 (the hanging sign and the wall close to) and P1049 (the board on the grass), solved together with the laser survey; P54 for the slated barn's front.
 // F is the bakery: u along the front from its south-east end, o out from the front wall. S is the small tiled barn's gable, T the slated barn's front. Heights are metres over mean sea.
 // Judged: the north-west end of the bakery, the lintel's depth, the café's inside but for its rafters and ceiling, the posts of the board, the back and far end of the slated barn and how its doors are made, the tiled barn's far end.
-import { block, chance, corrugated, glazing, gutter, pipe, ridge, rolltiles, tub } from '../kit.js';
+import { block, chance, corrugated, gutter, pipe, ridge, rolltiles, tub } from '../kit.js';
 import { Frame, lin } from '../parts.js';
 import { LAYER } from '../textures.js';
 import { plant } from '../garden.js';
@@ -10,29 +10,25 @@ import { boulderWall } from '../drywall.js';
 import { blunt, fitted, hewn, oldwall } from '../hewn.js';
 import { oldBoards } from '../recipes.js';
 import own from './own.gen.js';
-import { built as make, gloss, of } from '../kit/basics.js';
+import { edged, built as make, gloss, of } from '../kit/basics.js';
 import { lettering } from '../kit/lettering.js';
+import { bunting } from '../kit/fittings.js';
+import { longLights as lights } from '../kit/windows.js';
 
 const F = new Frame(3007.387, -5561.26, -0.4699, -0.8827), S = new Frame(2992.834, -5578.135, 0.8518, -0.5239), T = new Frame(2987.121, -5589.623, 0.8465, -0.5324);
-const WHITE = gloss(0xe9e8e2), BLACK = gloss(0x202124, 'black'), RUST = of('concrete', 0x3a2a24), IRON = gloss(0x2b2422, 'black'), LEAD = of('render', 0x8f9496), LIME = of('render', 0xdcd9d0), DARK = of('render', 0x17181a), MORTAR = of('concrete', 0xb3a996);
+const WHITE = gloss(0xe9e8e2), BLACK = gloss(0x202124, 'black'), RUST = of('concrete', 0x3a2a24), IRON = gloss(0x2b2422, 'black'), LEAD = of('render', 0x8f9496), DARK = of('render', 0x17181a), MORTAR = of('concrete', 0xb3a996);
 const wall = (tones, mortar, far, more = {}) => ({ tones: tones.map(lin), mortar: of('concrete', mortar), far: of('rubble', far), lay: fitted, size: [0.4, 0.19], big: 0.25, small: 0.3, joint: 0.022, quoins: ['left', 'right'], pale: 0.3, cell: 0.08, ...more });
 // Grey granite in broad pale lime on the lane side; the same stone browner over the field; the gables, which the sun gets, tan.
 const GREY = wall([0x918b80, 0x857f75, 0x9a9387, 0x7d776d, 0x958a7a, 0xa39b8d], 0xaca292, 0x80858a), BROWN = wall([0x8c7d68, 0x7c6e5b, 0x9a8b74, 0x6f6353, 0x857661, 0xa4967f], 0x85765f, 0x8a7b66, { size: [0.44, 0.21], joint: 0.018, pale: 0.25, cell: 0.1 }), TAN = wall([0xa3937a, 0x94856c, 0xb1a188, 0x877963, 0x9c8a6e, 0xb8aa92], 0xa79a82, 0xa0907a, { cell: 0.1 });
 const LANE = { ...GREY, size: [0.37, 0.19], joint: 0.024, pale: 0.42, cell: 0.05, quoins: ['left', 'right'] };
 // From further off than the stones can be told apart the wall is one sheet of rubble.
 const stone = (m, f, { o = 0, ...w }, how, seed) => { const c = f.at(0, o, 0), g = new Frame(c[0], c[2], ...f.t); if (m.level > 2) oldwall(m, g, w, { ...how, seed }); else m.wall(g, { ...w, look: how.far }); };
-const box = (m, f, ...q) => (m.level > 2 ? block(m, f, ...q, { c: 0.006, back: true }) : m.box(f, ...q, { under: true, back: true }));
+const box = edged(0.006);
 const set = (m, f, rows) => plant(m.mesh, rows.map(([kind, u, o, y, size, turn = 0]) => { const [x, , z] = f.at(u, o, 0); return [kind, x, z, y, size, turn + Math.atan2(f.n[1], f.n[0]), 0]; }), m.level, true);
 // An end wall across a house at u, looking along `way`, its top a line of [o, y].
 function side(m, f, u, way, line, how, seed, foot, holes = []) {
   const g = f.across(u, 0, way), s = -way, top = line.map(([o, y]) => [s * o, y]).sort((p, q) => p[0] - q[0]), w = { u0: top[0][0], u1: top.at(-1)[0], y0: foot, top, holes: holes.map((h) => ({ ...h, u0: Math.min(s * h.u0, s * h.u1), u1: Math.max(s * h.u0, s * h.u1) })) };
   if (how.tones) stone(m, g, w, how, seed); else m.wall(g, { ...w, look: how });
-}
-// A long window of many lights in one broad white frame. lights: [from, to, whether it opens]; posts of whatever width is left stand between them. The glass is one sheet, as there is one room behind.
-function lights(m, f, o, { u0, u1, y0, y1, low, head, list, seed }) {
-  if (m.level < 1) { m.flat(f, [[u0, o, y0], [u1, o, y0], [u1, o, y1], [u0, o, y1]], [0, 1, 0], of('render', 0x8d9294)); return; }
-  glazing(m, f, o, { u0, u1, y0, top: [[u0, y1], [u1, y1]], look: WHITE, w: 0.05, seed }); const B = (a, b, c, d, t = 0.022) => box(m, f, a, b, o - 0.03, o + t, c, d, WHITE);
-  B(u0, u1, y0, low); B(u0, u1, head, y1); let at = u0; for (const [a, b, opens] of list) { B(at, a, low, head); at = b; if (opens && m.level > 2) for (const q of [[a - 0.045, a, low - 0.045, head + 0.045], [b, b + 0.045, low - 0.045, head + 0.045], [a, b, low - 0.045, low], [a, b, head, head + 0.045]]) box(m, f, q[0], q[1], o + 0.02, o + 0.042, q[2], q[3], WHITE); } B(at, u1, low, head);
 }
 
 const R = { mid: -2.59, top: 33.62, a: 1.06, b: 8.22, front: [0.2, 31.56], back: [-4.95, 31.54], rear: -4.75 }, Q = { mid: -2.54, top: 34.66, a: 8.2, b: 13.85, front: [0.22, 32.72], back: [-4.86, 32.7], rear: -4.66 };
@@ -165,8 +161,6 @@ function outside(m) {
   const pot = (u, o, y, s, hex = 0x2d2c2b) => tub(m, F, u, o, y, s, of('concrete', hex)); for (const [u, o, y, s] of [[2.62, 0.5, 29.32, 0.36], [2.15, 0.62, 29.32, 0.34], [1.25, 0.75, 29.3, 0.4]]) pot(u, o, y, s);
 }
 
-// Small pennants on a string under an eave, faded by the sun.
-function bunting(m, f, u0, u1, o, y, seed) { if (m.level < 2) return; const looks = [0xd8cfc4, 0xc99a96, 0x8fa3b5, 0xd9d3b4, 0x9db09a, 0xe2ddd6, 0xa57f8d].map((h) => of('render', h)), n = Math.round((u1 - u0) / 0.24), sag = (t) => -0.05 * Math.sin(((t * 4) % 1) * 3.1416); for (let i = 0; i < n; i++) { const t = (i + 0.5) / n, u = u0 + (u1 - u0) * t, h = y + sag(t), w = (chance(i + seed) - 0.5) * 0.1, look = looks[Math.floor(chance(i * 3.3 + seed) * 7)]; for (const q of [1, -1]) m.flat(f, [[u - 0.075, o, h], [u + 0.075, o, h], [u + w, o + 0.03, h - 0.27]], [0, q, 0], look); if (m.level > 2) m.mesh.bar(f.at(u - (u1 - u0) / n / 2, o, y + sag(i / n)), f.at(u + (u1 - u0) / n / 2, o, y + sag((i + 1) / n - 1e-6)), 0.004, LIME, 3); } }
 
 // The small barn behind: old red tiles under lichen, a gable with mortar run over its edge, one dark opening with bars.
 function small(m) {

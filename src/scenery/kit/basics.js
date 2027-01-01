@@ -28,6 +28,12 @@ export const flipped = (s, holes) => holes.map((h) => ({ ...h, u0: Math.min(s * 
 export const mirrored = (holes) => holes.map((h) => ({ ...h, u0: -h.u1, u1: -h.u0 }));
 // A wall between two places on the ground [x, z], the first on the left as it is seen from outside; `far` turns a distance measured from its right-hand end.
 export function between([ax, az], [bx, bz]) { const f = new Frame(ax, az, bx - ax, bz - az), long = Math.hypot(bx - ax, bz - az); return { f, long, far: (u0, u1, y0, y1, style = 2, more) => ({ u0: long - u1, u1: long - u0, y0, y1, style, ...more }) }; }
+// A frame of its own for a thing that stands at u, o of f: `turn`, in radians, from the way f looks towards more u.
+export const turnedAt = (f, u, o, turn) => { const [x, , z] = f.at(u, o, 0), c = Math.cos(turn), s = Math.sin(turn); return new Frame(x, z, f.t[0] * c - f.n[0] * s, f.t[1] * c - f.n[1] * s); };
+// The same, turned towards less u.
+export const facing = (f, u, o, turn) => { const [x, , z] = f.at(u, o, 0), c = Math.cos(turn), s = Math.sin(turn); return new Frame(x, z, f.t[0] * c + f.n[0] * s, f.t[1] * c + f.n[1] * s); };
+// A stretch of wall or fence between two places [u, o] of a frame: [its own frame, u from the first place, looking as f does where it runs towards more u; its length].
+export const stretch = (f, [a, p], [b, q]) => { const A = f.at(a, p, 0), B = f.at(b, q, 0); return [new Frame(A[0], A[2], B[0] - A[0], B[2] - A[2]), Math.hypot(b - a, q - p)]; };
 // The height of a line of [u, y] at u: lineAt(line)(u).
 export const lineAt = (top) => (u) => { for (let i = 1; i < top.length; i++) if (u <= top[i][0] + 1e-6) { const [a, p] = top[i - 1], [b, q] = top[i]; return p + ((q - p) * (u - a)) / (b - a || 1); } return top.at(-1)[1]; };
 // Is [u, o] inside a ring of such places?

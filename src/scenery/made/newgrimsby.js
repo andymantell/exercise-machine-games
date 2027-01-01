@@ -2,7 +2,7 @@
 // of 2011 lined up with the game's camera and flattened to elevations in metres (good to about 0.2 m up and 0.4 m along); plans and ridges come from the laser
 // survey. Backs, and downstairs windows behind hedges, are judged. Heights are above mean sea level.
 import { Earcut } from 'three/src/extras/Earcut.js';
-import { COVERS, Frame, LOOK, WALLS, lin } from '../parts.js';
+import { Frame, LOOK, WALLS, lin } from '../parts.js';
 import { plant } from '../garden.js';
 import { stoneWall } from '../seawall.js';
 import { LAYER } from '../textures.js';
@@ -11,6 +11,7 @@ import { between as side } from '../kit/basics.js';
 import { boulders } from '../kit/yardwalls.js';
 import { downpipe as drain } from '../kit/fittings.js';
 import { evenWindows as guess, plainHouse as house } from '../kit/walls.js';
+import { smallPorch as porch } from '../kit/porches.js';
 // Moved to the kit on 2027-01-01; still to be had here for work begun before that. Take them from the kit.
 export { boulders } from '../kit/yardwalls.js';
 
@@ -20,17 +21,6 @@ const STACK = { layer: LAYER.squared, color: lin(0x9c9179) }, BOARD = { layer: L
 const SASH = 'tall', win = (u0, u1, y0, y1, style = SASH) => ({ u0, u1, y0, y1, style });
 const row = (list, wide, y0, y1) => list.map((u) => win(u - wide / 2, u + wide / 2, y0, y1));
 
-// A porch on a front wall that stands at `o`: a small gabled roof with white boards, on walls of the house's stone.
-function porch(m, f, o, { u, half = 1.05, out = 1.7, y0, eave, peak, look, cover = SLATES, door = true }) {
-  const e = o + out;
-  m.wall(f, { u0: u - half, u1: u + half, o: e, y0, top: [[u - half, eave], [u, peak], [u + half, eave]], look, holes: door ? [{ u0: u - 0.42, u1: u + 0.42, y0: y0 + 0.1, y1: Math.min(eave - 0.05, y0 + 2.05), style: 'door', sill: false }] : [win(u - 0.35, u + 0.35, y0 + 0.9, eave - 0.1, 1)] });
-  for (const s of [1, -1]) {
-    m.flat(f, [[u + s * half, o, y0], [u + s * half, e, y0], [u + s * half, e, eave], [u + s * half, o, eave]], [s, 0, 0], look);
-    const x = u + s * (half + 0.18), fall = (peak - eave) / half, y = eave - fall * 0.18;
-    m.flat(f, [[u, o, peak + 0.08], [u, e + 0.15, peak + 0.08], [x, e + 0.15, y + 0.08], [x, o, y + 0.08]], [s * fall, 0, 1], cover);
-    m.flat(f, [[u, e + 0.16, peak - 0.1], [x, e + 0.16, y - 0.1], [x, e + 0.16, y + 0.1], [u, e + 0.16, peak + 0.1]], [0, 1, 0], LOOK.white);
-  }
-}
 
 // Four low cottages in a row under slate, the roof in three stretches with a white upstand between them.
 function cottages(m) {

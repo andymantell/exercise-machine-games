@@ -3,13 +3,12 @@
 import { PAINTS, timber } from '../kit.js';
 import { bicycle } from '../kit-bicycle.js';
 import { Frame } from '../parts.js';
-import { plant } from '../garden.js';
 import { dryWall as drystone, fieldWall as low } from '../kit/yardwalls.js';
 import { flags } from '../kit/ground.js';
 import { gloss, of } from '../kit/basics.js';
-import { growBig as plants, hedgeAlong as hedge, set } from '../kit/planting.js';
+import { growBig as plants, hedgeAlong as hedge, set, brownPalm } from '../kit/planting.js';
 import { paintedBoards as level } from '../kit/walls.js';
-import { steamer, sunshade, teakTable as board } from '../kit/furniture.js';
+import { steamer, sunshade, teakTable as board, openAirer as airer } from '../kit/furniture.js';
 // Moved to the kit on 2027-01-01; still to be had here for work begun before that. Take them from the kit.
 export { growBig as plants } from '../kit/planting.js';
 export { sunshade, steamer } from '../kit/furniture.js';
@@ -17,12 +16,8 @@ export { dryWall as drystone } from '../kit/yardwalls.js';
 
 const F = new Frame(-1056.88, -4862.81, 0.9871, 0.1598), S = new Frame(-1035.514, -4881.308, 0.5122, -0.8589), M = new Frame(-1049.079, -4886.671, 0.5362, -0.8441);
 const GREEN = gloss(0x2f5a3a, 'green'), WICKER = [0x8a7458, 0x7b664c, 0x97815f], LEAF = [0x54702f, 0x445f27, 0x6a863c, 0x38501f], GOLDEN = [0x6f7f34, 0x5b6c2a, 0x84903f, 0x4a5a22];
-// An old palm by the front, its two heads gone brown in the wind (P1240, P1241).
-function brownPalm(m, f, u, o, y, high) { if (m.level < 1) return; const B = of('rubble', 0x96897a), fork = f.at(u, o, y + high * 0.62), base = f.at(u, o, y - 0.2); m.mesh.bar(base, fork, 0.1, B, 7); for (const [a, h] of [[-0.35, 0.95], [0.4, 0.86]]) { const t = f.at(u + a, o - 0.1, y + high * h); m.mesh.bar(fork, t, 0.075, B, 6); plant(m.mesh, [['saltcrown', t[0], t[2], t[1], 1.7, a * 3]], m.level, true); } }
 
 
-// A clothes airer that turns on its post, open.
-function airer(m, f, u, o, y, top) { const near = m.level > 2, T = of('render', 0x8f9598), A = f.at(u, o, y); m.mesh.bar(A, [A[0], top, A[2]], 0.025, T, 6); for (let i = 0; i < 4; i++) { const a = 0.4 + (i * Math.PI) / 2, e = [A[0] + 1.25 * Math.cos(a), top + 0.35, A[2] + 1.25 * Math.sin(a)], a2 = a + Math.PI / 2; m.mesh.bar([A[0], top - 0.35, A[2]], e, 0.013, T, 4); for (const k of near ? [0.55, 0.75, 0.98] : [0.98]) m.mesh.bar([A[0] + (e[0] - A[0]) * k, top - 0.35 + 0.7 * k, A[2] + (e[2] - A[2]) * k], [A[0] + 1.25 * k * Math.cos(a2), top - 0.35 + 0.7 * k, A[2] + 1.25 * k * Math.sin(a2)], 0.004, T, 3); } }
 
 export function aroundFarm(m) {
   const f = F; plants(m, 'farm'); brownPalm(m, f, 9.7, 1.5, 6.1, 3.7); brownPalm(m, f, 10.9, 1.1, 6.1, 3.2);

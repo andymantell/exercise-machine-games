@@ -4,34 +4,17 @@
 import { plant } from '../garden.js';
 import { ashlar, block, chance, cobble, tub } from '../kit.js';
 import { Frame, lin } from '../parts.js';
-import { gloss, of } from '../kit/basics.js';
+import { gloss, of, facing as turned } from '../kit/basics.js';
+import { armlessChair as chair, furledShade as furled, slattedRoundTable as roundTable } from '../kit/furniture.js';
+import { hoop } from '../kit/fittings.js';
+// Moved to the kit on 2027-01-01; still to be had here for work begun before that. Take them from the kit.
+export { hoop } from '../kit/fittings.js';
 
 const GLAZE = gloss(0x2a4470, 'blue', 70), NAVY = gloss(0x1f2c5c, 'navy', 60), CLAY = gloss(0xa4583a, 'brown', 220), WHITE = gloss(0xf0efe9), RED = gloss(0xb5241f, 'red', 120), STEEL = of('concrete', 0x83888a), IRON = gloss(0x2a2622, 'black', 170), TEAK = of('boards', 0x8d8776);
 const WALLSTONE = [0x7a7365, 0x877e6c, 0x6c6659, 0x928977, 0x7d7252, 0x949584, 0x736a5c, 0xa09d8c, 0x827350].map(lin), TOPS = [0x8f8a76, 0xa0a08a, 0x7f7a64, 0x9a9468, 0xaaa998].map((h) => of('concrete', h));
 const at = (f, kind, u, o, y, size, turn = 0, up = 0) => { const [x, , z] = f.at(u, o, 0); return [kind, x, z, y, size, turn, up]; };
 const grow = (m, big, small) => plant(m.mesh, m.level > 1 ? [...big, ...small] : big, m.level > 2 ? m.level : m.level > 1 ? 2 : m.level > 0.5 ? 1 : 0.5, true);
 
-// A ring as thick as a lifebuoy, standing against a wall: its middle at u, y, o; `lean`: how far its head goes back for each metre up; look: its colour by where round it.
-export function hoop(m, f, u, y, o, R, r, look, lean = 0) {
-  const n = m.level > 2 ? 28 : 12, k = m.level > 2 ? 9 : 5, P = (i, j) => { const a = (i / n) * 6.2832, b = (j / k) * 6.2832, q = R + r * Math.cos(b), h = q * Math.sin(a); return f.at(u + q * Math.cos(a), o + r * 0.85 * Math.sin(b) - (h + R) * lean, y + h); };
-  for (let i = 0; i < n; i++) for (let j = 0; j < k; j++) m.mesh.poly([P(i, j), P(i, j + 1), P(i + 1, j + 1), P(i + 1, j)].reverse(), look((i + 0.5) / n, i * 7 + j));
-}
-// A sunshade tied shut, `high` tall, its cloth in deep folds round the pole.
-function furled(m, f, u, o, y, high, look) {
-  const n = m.level > 2 ? 22 : 8, [x, , z] = f.at(u, o, 0), rings = [[0.03, 0.97], [0.12, 0.93], [0.17, 0.78], [0.13, 0.6], [0.19, 0.4], [0.16, 0.24], [0.2, 0.14]], P = (i, [r, h], j) => { const a = (i / n) * 6.2832 + j * 0.12, q = r * (i % 2 ? 0.62 : 1.06 + 0.12 * Math.sin(i * 2.1 + j)); return [x + Math.cos(a) * q, y + h * high - (i % 2 ? 0 : 0.05 * chance(i + j * 3)), z + Math.sin(a) * q]; };
-  for (let j = 1; j < rings.length; j++) for (let i = 0; i < n; i++) { const k = i % 2 ? 0.8 : 1.05; m.mesh.poly([P(i, rings[j - 1], j - 1), P(i + 1, rings[j - 1], j - 1), P(i + 1, rings[j], j), P(i, rings[j], j)], { ...look, color: look.color.map((v) => v * k) }); }
-  m.mesh.bar([x, y, z], [x, y + high, z], 0.022, TEAK, 5); m.mesh.lathe({ x, z, sides: 8, rings: [[0.03, y + high * 0.96], [0.045, y + high], [0.02, y + high + 0.03], [0.04, y + high + 0.06], [0.001, y + high + 0.12]], ...TEAK });
-}
-function turned(f, u, o, a) { const [x, , z] = f.at(u, o, 0), c = Math.cos(a), s = Math.sin(a); return new Frame(x, z, f.t[0] * c - f.t[1] * s, f.t[0] * s + f.t[1] * c); }
-function chair(m, f, u, o, y, a) { // grey teak, no arms, slats up its back; sat in looking to its frame's +o
-  const g = turned(f, u, o, a), B = (p, q, r, t, lo, hi) => m.box(g, p, q, r, t, y + lo, y + hi, TEAK, { under: true, back: true }); if (m.level < 3) { B(-0.22, 0.22, -0.2, 0.2, 0.4, 0.44); B(-0.22, 0.22, -0.24, -0.2, 0.1, 0.9); return; }
-  for (const s of [-1, 1]) { B(s * 0.21 - 0.022, s * 0.21 + 0.022, -0.24, -0.195, 0, 0.92); B(s * 0.21 - 0.022, s * 0.21 + 0.022, 0.17, 0.215, 0, 0.41); B(s * 0.21 - 0.015, s * 0.21 + 0.015, -0.2, 0.18, 0.2, 0.235); } for (let i = 0; i < 4; i++) B(-0.23, 0.23, -0.19 + i * 0.105, -0.1 + i * 0.105, 0.41, 0.435); B(-0.2, 0.2, -0.235, -0.205, 0.83, 0.92); B(-0.2, 0.2, -0.23, -0.21, 0.5, 0.55); for (let i = 0; i < 5; i++) B(-0.16 + i * 0.07, -0.12 + i * 0.07, -0.23, -0.215, 0.55, 0.83);
-}
-function roundTable(m, f, u, o, y, r = 0.6) { // slatted top on two crossed pairs of legs
-  const [x, , z] = f.at(u, o, 0); m.mesh.lathe({ x, z, sides: m.level > 2 ? 26 : 8, rings: [[0.001, y + 0.7], [r, y + 0.7], [r, y + 0.735], [0.001, y + 0.737]], ...TEAK }); if (m.level < 3) return;
-  for (let i = -4; i < 5; i++) { const w = Math.sqrt(r * r - (i * 0.12) ** 2) * 0.97; block(m, f, u + i * 0.12 - 0.004, u + i * 0.12 + 0.004, o - w, o + w, y + 0.736, y + 0.7385, IRON, { c: 0.0005 }); }
-  for (const s of [-1, 1]) for (const t of [-1, 1]) m.mesh.bar(f.at(u + s * 0.24, o + t * 0.42, y), f.at(u + s * 0.24, o - t * 0.38, y + 0.7), 0.022, TEAK, 5);
-}
 
 export function furniture(m, f) {
   if (m.level < 1) return; const fine = m.level > 1, near = m.level > 2, lathe = (u, o, rings, look, sides = near ? 18 : 8) => { const [x, , z] = f.at(u, o, 0); m.mesh.lathe({ x, z, sides, rings, ...look }); };

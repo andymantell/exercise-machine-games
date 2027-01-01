@@ -5,19 +5,19 @@
 import { block, chance, pipe, ridge, timber } from '../kit.js';
 import { Frame } from '../parts.js';
 import { clippedHedge, plant } from '../garden.js';
-import { boulderWall } from '../drywall.js';
 import { POINTING, granite } from '../recipes.js';
 import { BLACK } from './seagarden.js';
 import { SLATE } from './seagardenslate.js';
 import { GREY_LOOSE as LOOSE, jambs, levelBoards as clad, post, sideWall as flank, uprightBoards as boards } from '../kit/walls.js';
 import { boulderLine as dry, wallCore as core } from '../kit/yardwalls.js';
-import { brickPaving as paving, flatRing as level } from '../kit/ground.js';
+import { brickPaving as paving, flatRing as level, brickPath as brick } from '../kit/ground.js';
 import { built as by, flipped as across, gloss, hexes, of, outward as side, placed as on } from '../kit/basics.js';
 import { caneTable as nest, flowerpot, kettleGrill as kettle, lounger, openParasol as shade, tubChair } from '../kit/furniture.js';
 import { growTall as rowsOf } from '../kit/planting.js';
-import { ledges, oakLight as oak } from '../kit/windows.js';
+import { oakLight as oak } from '../kit/windows.js';
 import { lowStack as flue } from '../kit/chimneys.js';
 import { nameSlate as sign, roundLamp as lamp } from '../kit/fittings.js';
+import { looseSteps as steps } from '../kit/metal.js';
 
 const PLACE = [-746.69, -5820.01, 0.1985, -0.9801], row = () => new Frame(...PLACE);
 const RENDER = of('render', 0xdcd6c7), MAUVE = of('render', 0xa49a96), WOOD = gloss(0x735c3c, 'brown'), GREY = gloss(0x6c675f, 'brown'), ASH = [0x77787c, 0x727377, 0x7c7d80, 0x6e6f74, 0x7b7976], ASHEN = of('boards', 0x75767a), PALE = 0xa9a59c, BAND = 0x4a4038, TRIM = 0x98805a, LEVEL = of('boards', 0x8c7c6a), POT = of('render', 0xa4512f), CREST = of('slate', 0x585c5e);
@@ -105,16 +105,6 @@ function pebble(m) {
 
 // --- What stands round them. Most of the plants are in tools/scenery/own/pebblerow.json.
 const LAUREL = [0x4f6a2e, 0x5f7c38, 0x3f5826, 0x6f8c46], DUSK = [0x4a5a32, 0x5a6a3c, 0x6b4a3a, 0x3d4c28], clip = (m, f, line, y, how) => clippedHedge(m.mesh, line.map(([u, o, h]) => on(f, [[u, o]], h ?? y)[0]), { leaf: 0.8, coat: 2.4, tint: LAUREL, under: 0x24301a, wide: 1.3, high: 1.3, ...how }, m.level);
-function steps(m, f, a, b, o, y, n, rise, going) { for (let i = 0; i < n; i++) m.box(f, a, b, o + i * going, o + (i + 1) * going, y - (i + 1) * rise - 0.3, y - i * rise, LOOSE[i % 5]); }
-const BRICKS = [0x86705c, 0x927c68, 0x7b6653, 0x998573].map((h) => of('concrete', h));
-// A path of bricks that follows the ground along [u, o, height] places, its courses running across it.
-function brick(m, f, line, up, half = 0.35) {
-  if (m.level < 2) return; for (let i = 1; i < line.length; i++) {
-    const [a, b] = [line[i - 1], line[i]], A = f.at(a[0], a[1], 0), B = f.at(b[0], b[1], 0), g = new Frame(A[0], A[2], B[0] - A[0], B[2] - A[2]), L = Math.hypot(b[0] - a[0], b[1] - a[1]), y = (u) => up + a[2] + ((b[2] - a[2]) * u) / L;
-    m.flat(g, [[-0.1, -half, y(0)], [L + 0.1, -half, y(L)], [L + 0.1, half, y(L)], [-0.1, half, y(0)]], [0, 0, 1], m.level > 2 ? of('concrete', 0x5f5348) : BRICKS[0]); if (m.level < 3) continue; const n = Math.round(L / 0.145), w = L / n;
-    for (let j = 0; j < n; j++) for (let k = -1; k < 3; k++) { const c = -half + (k + (j % 2) / 2) * 0.235 + 0.006, p = Math.max(-half, c), q = Math.min(half, c + 0.223), u0 = j * w + 0.005, u1 = (j + 1) * w - 0.005, h = 0.008 + 0.005 * chance(j * 3.1 + k); if (q - p > 0.03) m.flat(g, [[u0, p, y(u0) + h], [u1, p, y(u1) + h], [u1, q, y(u1) + h], [u0, q, y(u0) + h]], [0, 0, 1], BRICKS[Math.floor(chance(j * 7.7 + k * 3.3 + i) * 4)]); }
-  }
-}
 // The broken stone wall on the north side of a gable, which steps down to the lawn.
 const divider = (m, f, u, o1, y = 11.35) => { const line = [[u, 0.1, y], [u, 1.3, y], [u, 1.35, y - 0.2], [u, 2.5, y - 0.3], [u, 2.55, y - 0.55], [u, o1, y - 0.7]]; core(m, f, line, 8.8, y); if (m.level > 1) for (const s of [1, -1]) dry(m, f, line, 9.1, y, { side: s, size: 0.34, wide: 0.6, seed: 71 + u + s }); };
 const bank = (m, f, u0, u1, o, y = FLOOR) => { const l = [[u0, o, y - 0.02], [u1, o, y - 0.02]]; level(m, f, [[u0, 0], [u1, 0], [u1, o], [u0, o]], y - 0.02, of('concrete', 0x8c7768)); core(m, f, l, 8.3, y); if (m.level > 1) dry(m, f, l, 8.75, y - 0.02, { size: 0.3, wide: 0.3, seed: 81 + u0 }); };
