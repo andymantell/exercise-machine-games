@@ -14,14 +14,19 @@ import { gabledBlock, laidWall, levelBoards } from '../kit/walls.js';
 import { casement, panelGarage } from '../kit/windows.js';
 
 const M = new Frame(548.55, -413.74, -0.5872, 0.8095), G = new Frame(539.55, -418.26, -0.527, 0.85);
-const WALL = of('render', 0xefeff0), GREY = of('render', 0xb9b6ae), WHITE = gloss(0xf2f3f3), TILES = of('concrete', 0x70675d), CREST = of('concrete', 0x8d7146), EDGE = gloss(0xb3b1ae, 'grey'), FELT = of('concrete', 0xb5b3ac), DARK = gloss(0x35373a, 'black'), SILL = of('render', 0xe2e2e0), CREAM = of('render', 0xe3ddc8), PALE = gloss(0xd3d2cc), CLOTH = of('render', 0xeceae4), SLAB = of('concrete', 0x9d988c);
+const WALL = of('render', 0xefeff0), GREY = of('render', 0xb9b6ae), WHITE = gloss(0xf2f3f3), TILES = of('slate', 0x50483f), CREST = of('concrete', 0x7a6040), EDGE = gloss(0x918f8d, 'grey'), FELT = of('concrete', 0xb5b3ac), DARK = gloss(0x35373a, 'black'), SILL = of('render', 0xe2e2e0), CREAM = of('render', 0xe3ddc8), PALE = gloss(0xd3d2cc), CLOTH = of('render', 0xeceae4), SLAB = of('concrete', 0x9d988c);
 const RIDGE = [-7.32, 17.59], FRONT = -3.4, BACK = -11.1, N = -3.36, S = 7.61, FOOT = 8.2, FLOOR = 9.6;
 const A = 0, B = 7.3, OUT = -0.9, UNDER = 11.95, LOW = -1.25, A2 = 0.4, HEAD = 13.93, LID = 14.28;
 const win = (u0, u1, y0, y1, seed, more) => casement(u0, u1, y0, y1, { split: [0.5], vent: [0, 0] }, { ledge: SILL, frame: 0.07, seed, ajar: false, ...more });
 const CURTAINED = { u0: 6.13, u1: 7.2, y0: FLOOR, y1: 11.5, style: null, deep: 0.16, sill: false }; // the glazed doors
 const ONE = { split: [], vent: [] };
-// Two slopes of flat brown tiles, gone orange with lichen along the ridge.
-const tiled = (m, f, { u0, u1, top: [p, y], foot: [q, z] }) => { const s = Math.sign(q - p), run = Math.abs(q - p); lappedTiles(m, f, (u, k, h) => [u, p + (q - p) * k, y + (z - y) * k + h], { out: [0, (s * (y - z)) / run, 1], down: [0, s, 0], u0, u1, courses: m.level > 2 ? 16 : 8, hex: 0x70675d, edge: 0x3d3833, side: 0, crown: 0.16, grow: 0.62 }); };
+// A slope of flat brown tiles, gone orange with lichen along the ridge; from further off in courses of two tones, or in three bands.
+const tiled = (m, f, { u0, u1, top: [p, y], foot: [q, z] }) => {
+  const s = Math.sign(q - p), out = [0, (s * (y - z)) / Math.abs(q - p), 1], at = (k, h = 0) => [p + (q - p) * k, y + (z - y) * k + h];
+  if (m.level > 2) { lappedTiles(m, f, (u, k, h) => [u, ...at(k, h)], { out, down: [0, s, 0], u0, u1, courses: 16, hex: 0x5f564c, edge: 0x352f2a, side: 0, crown: 0.2, grow: 0.6, gold: [0x7a5c36, 0x866139, 0x6c553b, 0x75644a] }); return; }
+  const n = 16, rows = m.level > 1 ? Array.from({ length: n }, (_, i) => [i / n, (i + 1) / n, i < 2 ? [0x7d5c30, 0x6f5433][i] : i < 4 ? [0x5d4c38, 0x665440][i % 2] : [0x494139, 0x564d43][i % 2]]) : [[0, 0.1, 0x7a5a30], [0.1, 0.24, 0x63503a], [0.24, 1, 0x50483f]];
+  for (const [a, b, hex] of rows) m.flat(f, [[u0, ...at(a)], [u1, ...at(a)], [u1, ...at(b)], [u0, ...at(b)]], out, { ...of('slate', hex), whole: true });
+};
 
 function house(m) {
   const fine = m.level > 1, some = m.level > 0.5, list = (l) => (some ? l : []);
@@ -29,9 +34,10 @@ function house(m) {
     walls: { front: { look: WALL }, left: { look: GREY },
       back: { look: WALL, holes: list([win(-2.3, -1.2, 12.9, 13.85, 31), { u0: 0.4, u1: 1.3, y0: 11.95, y1: 13.95, style: 'door', leaf: 'half', paint: WHITE, frame: WHITE, deep: 0.1, sill: false, step: false }, win(2.4, 3.6, 12.95, 13.85, 32), win(5.2, 6.4, 13.05, 13.85, 33)]) },
       right: { look: WALL, holes: list([win(-7.8, -6.8, 15.78, 16.92, 11, { style: ONE, frame: 0.05 }), win(-5.9, -4.48, 13.05, 14.06, 12, { style: ONE }), win(-9.74, -8.55, 13.3, 14.2, 13, { style: ONE })]) } } });
+  if (m.level <= 2) for (const foot of [[-3.17, 14.44], [-11.35, 14.4]]) tiled(m, M, { u0: N - 0.05, u1: S + 0.05, top: [RIDGE[0], RIDGE[1] + 0.04], foot }); // gabledBlock lays them only close to
   m.box(M, S, S + 0.05, -6.32, -5.93, 13.05, 14.06, PALE, { under: true, back: true }); // a pale leaf beside the gable's window
   if (some) for (const [u0, u1] of [[-2.5, -0.95], [1.7, 2.6], [4.85, 6.0]]) m.skylight(M, { u0, u1, mid: RIDGE[0], ridge: RIDGE[1], o: -3.17, y: 14.4, from: 0.235, to: 0.42, sash: of('render', 0x3a3d40) });
-  coursedStack(m, M, 3.9, 4.9, -8.3, -7.5, 16.6, 18.62, [], { band: 0, seed: 7, how: { tones: [0x9a8b70, 0x8b7e67, 0xa69a7e, 0x7f7460].map(lin), look: of('rubble', 0x95876e), mortar: of('concrete', 0x8c8371), rag: 0.04, joint: 0.012, swell: 0.02, vary: 0.2 } });
+  coursedStack(m, M, 3.9, 4.9, -8.3, -7.5, 16.6, 18.62, [], { band: 0, seed: 7, how: { tones: [0x93876f, 0x847967, 0x9d937d, 0x787061].map(lin), look: of('rubble', 0x95876e), mortar: of('concrete', 0x8c8371), rag: 0.04, joint: 0.012, swell: 0.02, vary: 0.2 } });
   for (const u of [4.18, 4.62]) plainPot(m, M, u, -7.9, 18.58, { high: 0.3, look: of('render', 0xcfc8b6) });
 
   // the flat-roofed block along the front: the upper floor stands out over the lower one
@@ -45,17 +51,22 @@ function house(m) {
   side(A2, -1, FRONT, LOW, FOOT, UNDER);
   // the glazed doors: white curtains drawn, but for a gap in the middle
   if (some) { const { u0, u1, y0, y1 } = CURTAINED, mid = (u0 + u1) / 2, box = (a, b, p, q, y, z, look) => m.box(M, a, b, LOW - p, LOW - q, y, z, look); m.flat(M, [[u0, LOW - 0.16, y0], [u1, LOW - 0.16, y0], [u1, LOW - 0.16, y1], [u0, LOW - 0.16, y1]], [0, 1, 0], DARK); for (const [a, b] of [[u0 + 0.06, mid - 0.1], [mid + 0.1, u1 - 0.06]]) if (fine) for (let i = 0, n = 6, w = (b - a) / n; i < n; i++) box(a + i * w, a + (i + 1) * w, 0.16, 0.13 + 0.015 * (i % 2), y0 + 0.1, y1 - 0.05, CLOTH); else box(a, b, 0.16, 0.13, y0, y1, CLOTH); for (const [a, b, y, z] of [[u0, u0 + 0.07, y0, y1], [u1 - 0.07, u1, y0, y1], [mid - 0.035, mid + 0.035, y0, y1], [u0, u1, y1 - 0.07, y1], [u0, u1, y0, y0 + 0.14]]) box(a, b, 0.13, 0.08, y, z, WHITE); }
-  if (fine) { downpipe(m, M, 0.18, FRONT, 8.9, 14.2, WHITE); m.box(M, A, B, OUT, OUT + 0.03, UNDER, UNDER + 0.07, EDGE, { under: true }); }
+  m.box(M, A, B, OUT - 0.05, OUT + 0.02, UNDER - 0.1, UNDER + 0.04, of('concrete', 0x77757a), { under: true }); if (fine) downpipe(m, M, 0.18, FRONT, 8.9, 14.2, WHITE);
 }
 
 // The terrace before the front: a slab held by a low wall, cream pieces of parapet on it with a gap between, and steps down to the yard.
 function terrace(m) {
   const o1 = 1.5, box = (a, b, p, q, y, z, look) => m.box(M, a, b, p, q, y, z, look, { under: true, back: true });
-  box(0.2, 7.7, LOW, o1, 8.0, FLOOR, SLAB); for (const [a, b] of [[5.5, 5.9], [6.3, 7.1]]) box(a, b, o1 - 0.2, o1 + 0.02, 8.0, 10.35, CREAM); 
+  box(0.2, 7.7, LOW, o1, 8.0, FLOOR, SLAB); for (const [a, b] of [[5.5, 5.9], [6.3, 7.1]]) box(a, b, o1 - 0.2, o1 + 0.02, 8.0, 10.35, CREAM); box(5.2, 7.7, o1 - 0.18, o1, 8.0, 9.98, CREAM); 
   if (m.level > 1) for (let i = 0; i < 4; i++) box(0.5, 1.9, o1 + i * 0.3, o1 + (i + 1) * 0.3, 8.0, FLOOR - 0.2 * (i + 1), SLAB);
   // the round green bush at the corner of the parapet
   const [x, , z] = M.at(5.3, 2.7, 0); leafMound(m, [x, z, 8.7], 1.05, 2.2, { looks: [0x3f5f2c, 0x4b6c31, 0x35522a, 0x58773a].map((c) => of('render', c)), afar: [0x3f5a2d].map((c) => of('render', c)), many: 1100, core: 0.9, seed: 4 });
 }
+
+// The grey-green coats of the great shrubs at the house's south end and by its north corner, seen from near; from further off the game's own bushes inside them (tools/scenery/own/buzzalanehouse.json) stand alone. Their tops are the survey's.
+const SAGE = [0x55634a, 0x4a583e, 0x647158, 0x3c4930, 0x6e7a64].map((c) => of('render', c));
+const SHRUBS = [[11.4, -9.9, 11.9, 2.6, 6.2], [14.6, -11.4, 12.6, 2.7, 6.0], [11.3, -14.4, 13.6, 2.6, 5.2], [15.4, -15.2, 14.6, 2.7, 3.9], [10.3, -5.7, 10.6, 1.8, 2.9], [18.2, -9.4, 12.4, 2.5, 3.6], [-5.6, -1.4, 9.3, 1.7, 3.5], [-5.8, -4.2, 9.9, 1.6, 3.5]];
+function shrubs(m) { if (m.level > 1) for (const [i, [u, o, y, r, h]] of SHRUBS.entries()) { const [x, , z] = M.at(u, o, 0); leafMound(m, [x, z, y - 0.3], r, h + 0.3, { looks: SAGE, many: 420, size: 0.07, core: 0.88, seed: 20 + i }); } }
 
 const LONG = 7.2, WIDE = 3.2, RED = { far: 0x6e4b42, tones: [0x724c43, 0x69463d, 0x7a5449, 0x644339], wide: 0.3, gauge: 0.3, high: 0.03 }, TAN = of('render', 0xa8937a);
 function store(m) {
@@ -75,4 +86,4 @@ function boats(m) {
   laidUpBoat(m, E, 1.2, 0, 6.35, { long: 3.2, beam: 1.4, wrap: 0.35, look: of('render', 0xc9cccc), seed: 2 }); laidUpBoat(m, E, 3.6, -1.9, 6.4, { long: 3.0, beam: 1.3, over: true, look: of('render', 0xddd2b4), seed: 3 }); laidUpBoat(m, E, 2.6, 1.7, 6.2, { long: 3.1, beam: 1.3, over: true, look: of('render', 0x2f6f9a), seed: 4 });
 }
 
-export const BUZZA_LANE_HOUSE = { 232911342: built(house, terrace), 233013903: built(store, boats) };
+export const BUZZA_LANE_HOUSE = { 232911342: built(house, terrace, shrubs), 233013903: built(store, boats) };
