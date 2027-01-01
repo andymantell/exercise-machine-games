@@ -3,6 +3,7 @@
 // survey. The street sides, and whatever stands behind another building, are judged. Heights are metres above mean sea level.
 import { Frame, LOOK, WALLS, lin } from '../parts.js';
 import { LAYER } from '../textures.js';
+import { chirgwin, nextDoor } from './chirgwin.js';
 import { STREET, pentland } from './pentland.js';
 import { SANDPIPER } from './sandpiper.js';
 import { between as side } from '../kit/basics.js';
@@ -92,7 +93,8 @@ function terrace(m) {
   block(m, [B, A, STREET[0], STREET[1], [168.7, -674.1]], { y0: 1.6, top: 11.95, look: REAR, sunk: 0.55, thick: 0.35, walls: [{ holes: () => [
     w(2.1, 3.2, 8.5, 10.1), w(4.95, 6.05, 8.6, 9.45, { split: [], vent: [0.5] }), w(7.2, 8.3, 8.5, 10.1), w(11.1, 12, 8.8, 10.2), w(16.1, 17.0, 8.8, 10.1), w(21.2, 22.4, 8.8, 10.2, small), w(23.3, 23.9, 9, 9.9, { split: [], grid: [2, 3] }), w(25.1, 26.2, 7.5, 9.6, tall), w(28.0, 29.2, 8.75, 10.1, small),
     w(2.1, 3.2, 6.5, 7.5), w(3.75, 4.55, 6.2, 7.45, 'one'), w(5, 6, 6.5, 7.45), w(7.2, 8.2, 6.6, 7.5), w(11.1, 11.8, 6.3, 7.5), w(16.1, 17.0, 6.2, 7.5), w(21.2, 22.6, 6.2, 7.6, { split: [0.2, 0.8], grid: [1, 3] }), w(23.8, 24.4, 6.4, 7.1, 'one'), w(27.7, 29.2, 6.2, 7.6, { split: [0.2, 0.8], grid: [1, 3] })] },
-  {}, { none: true }, { look: STONE, holes: (s) => guess(s.long, 5.4, 1.6, [0.6, 3.6]) }] });
+  {}, { none: true }, { none: true }] });
+  nextDoor(m, STREET[1], [168.7, -674.1]); // the third house's front, with Chirgwin's
   pentland(m); // the first two houses' front on the street
   const f = r.f, u = (x) => r.long - x;
   m.box(f, 0, r.long, 0, 0.05, 10.92, 11.05, LOOK.coping, { under: true }); // the string course where the roofs begin behind it
@@ -136,8 +138,8 @@ function rendered(m) {
   const f1 = () => [0.45, 0.45].flatMap((u, i) => [{ u0: u, u1: u + 1.5, y0: i ? 6.6 : 9.15, y1: i ? 8.0 : 10.6, style: TRIPLE }]);
   block(m, [S, C, W, T, K], { y0: 0.4, top: 11.1, look: RENDER, sunk: 0.2, cope: cap, walls: [
     { holes: () => [w(0.79, 3.0, 8.97, 10.3), w(4.3, 6.5, 8.86, 10.3), w(1.27, 2.57, 6.47, 7.82, { split: [0.3, 0.7], grid: [1, 4] }), w(4.3, 6.5, 6.32, 7.76)] },
-    { holes: f1 }, {}, { look: STONE, holes: (s) => [...guess(s.long, 5.6, 1.4, [0.2], 2), ...[[4.75, 3.87], [1.74, 0.93]].map(([a, b]) => ({ u0: s.long - a, u1: s.long - b, y0: 8.8, y1: 10.14, style: { split: [], grid: [3, 4] }, make: 'sash' }))] }] });
-  const q = side(T, K); m.box(q.f, 0, q.long, -0.4, 0.065, 10.95, 11.8, STONE, { back: true }); m.box(q.f, -0.03, q.long + 0.03, -0.43, 0.12, 11.8, 11.93, cap, { back: true, under: true }); // its parapet to the street, and the two upper windows there (P1123)
+    { holes: f1 }, {}, { none: true }] });
+  chirgwin(m, T, K); // its front on the street
   const s = side(S, C), a = 4.85, b = 6.05; for (const [y, z, c, d] of [[8.97, 10.3, 0.79, 3.0], [8.86, 10.3, 4.3, 6.5], [6.47, 7.82, 1.27, 2.57], [6.32, 7.76, 4.3, 6.5]]) if (m.level > 1) m.box(s.f, c - 0.06, d + 0.06, 0, 0.07, y - 0.09, y, LOOK.white, { under: true });
   m.box(s.f, 0, a, 0, 0.04, 0.8, 5.7, STONE); m.box(s.f, b, s.long, 0, 0.04, 0.8, 5.7, STONE); m.box(s.f, a, b, 0, 0.04, 0.8, 3.3, STONE); m.box(s.f, a, b, 0.0, 0.05, 3.3, 5.3, { layer: LAYER.boards, color: lin(0xb4c3c6) }); m.box(s.f, a - 0.1, b + 0.1, 0, 0.1, 5.3, 5.5, LOOK.tarred, { under: true });
   m.window(s.f, 0.05, { u0: 1.12, u1: 2.72, y0: 4.12, y1: 5.45, style: three }); m.window(s.f, 0.05, { u0: 4.02, u1: 4.44, y0: 4.52, y1: 5.2, style: 'one' }); // the stone facing stands in front of the wall

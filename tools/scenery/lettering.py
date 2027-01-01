@@ -20,9 +20,25 @@ from shapely.ops import unary_union
 
 # name: text, package, weight, stretch across, extra space between letters, extra between words (shares of a capital), what is added to every stroke
 SIGNS = {
+    "way coastal": ("COASTAL", "barlow-condensed", 600, 1.12, 0.1, 0, 0.0),  # black, painted by hand on a white board by the boat sheds at Porthloo (P1699), as is the next
+    "way path": ("PATH", "barlow-condensed", 600, 1.0, 0.1, 0, 0.0),
+    "art": ("ART", "arimo", 700, 1.0, 0.04, 0, 0.0),  # black on a small white board by Porthloo Studios (P1656)
     "farmer brown": ("FARMER BROWN'S", "arimo", 700, 0.92, 0.07, 0.12, 0.02),  # black on a white board in the gable of a bulb shop (P1565), as is the next
     "bulb shop": ("BULB SHOP", "arimo", 700, 0.92, 0.07, 0.12, 0.02),
     "periglis cottage": ("PERIGLIS COTTAGE", "tinos", 700, 1.15, 0.12, 0.1, 0.01),  # small dark capitals on the blue board under its window (P51)
+    "chirgwin": ("R.CHIRGWIN & SON", "marcellus", 400, 1.0, 0.03, 0.12, 0.022),  # the leaning green and cream board over the shop on Hugh Street (P311), as are the next six
+    "chirgwin provision": ("PROVISION", "marcellus", 400, 1.0, 0.06, 0, 0.012),
+    "chirgwin merchants": ("MERCHANTS", "marcellus", 400, 1.0, 0.03, 0, 0.012),
+    "chirgwin agents": ("AGENTS", "marcellus", 400, 1.0, 0.06, 0, 0.012),
+    "chirgwin for": ("FOR", "marcellus", 400, 1.1, 0.12, 0, 0.012),
+    "chirgwin gilbey": ("W & A.GILBEY", "marcellus", 400, 1.0, 0.03, 0, 0.012),
+    "island style": ("island style", "architects-daughter", 400, 1.1, 0.04, 0.05, 0.01),  # on its blinds
+    "mumford m": ("M", "cabin", 700, 0.95, 0, 0, 0.012),  # big white letters stood round the corner of the newsagent, each on its own (P189), as are the next five
+    "mumford u": ("U", "cabin", 700, 0.95, 0, 0, 0.012),
+    "mumford f": ("F", "cabin", 700, 0.95, 0, 0, 0.012),
+    "mumford o": ("O", "cabin", 700, 0.95, 0, 0, 0.012),
+    "mumford r": ("R", "cabin", 700, 0.95, 0, 0, 0.012),
+    "mumford d": ("D", "cabin", 700, 0.95, 0, 0, 0.012),
     "old town café": ("Old Town Café", "fondamento", "400-italic", 1.12, 0.03, 0.06, 0),  # the cafe's blue board (P1574), and the words that can be read on its painted planks
     "plank oldtowncafe": ("Old Town Cafe", "special-elite", 400, 1.1, 0.06, 0.1, 0.01),
     "plank welcome": ("WELCOME", "special-elite", 400, 1.1, 0.12, 0, 0.03),
@@ -254,6 +270,7 @@ SIGNS = {
     "rosevean": ("ROSEVEAN", "rokkitt", 800, 1.02, 0.16, 0, 0),  # black letters with stout feet cut in a marble plate (P1427)
     "rosevean house": ("HOUSE.", "rokkitt", 800, 1.02, 0.22, 0, 0),
     "rosevean etched": ("ROSEVEAN", "satisfy", 400, 1.1, 0.02, 0, -0.018),  # a round pen script etched on the glass over the door (P1427)
+    **{f"iron {c}": (c, "oswald", 500, 1.0, 0, 0, 0) for c in "ABDEFGHILMNORSTUW"},  # single letters for words cut from iron and set along a bow: `bowedIronSign` (P1607)
     "house etched": ("HOUSE", "satisfy", 400, 1.1, 0.02, 0, -0.018),
     "star castle 1593": ("1593", "cinzel", 700, 1.0, 0.16, 0, 0),  # cut in the lintel of its gate (P1570)
     "star castle ER": ("ER", "cinzel", 700, 1.0, 0.02, 0, 0.012),

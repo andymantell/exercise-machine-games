@@ -109,6 +109,8 @@ import { HAYCOCKS } from './haycocks.js';
 import { BELOW_BUZZA_TOWER } from './belowbuzzatower.js';
 import { BUZZA_STREET } from './buzzastreet.js';
 import { BUZZA_TANK } from './buzzahill.js';
+import { GARRISON_PAVILION } from './garrisonpavilion.js';
+import { GARRISON_TOWER, GARRISON_TOWER_HOUSES } from './garrisontower.js'; // w233008125 has no row in buildings.json: landmarks.js draws it
 import { BUZZA_TOWER } from './buzzatower.js'; // w241992149 has no row in buildings.json: landmarks.js draws it
 import { CLAREMONT } from './claremont.js';
 import { CLAREMONT_ROW } from './claremontrow.js';
@@ -180,6 +182,8 @@ import { ALL_SAINTS } from './allsaints.js'; // w232404446 has no row in buildin
 import { DAYMARK } from './daymark.js'; // w391275278, the same
 import { PAR_BEACH } from './parbeach.js';
 import { GRENOFEN } from './grenofen.js';
+import { HUGH_WHITES } from './hughwhites.js';
+import { MUMFORDS } from './mumfords.js';
 import { WEST_FRONT } from './westfront.js';
 import { ROCKY_HILL } from './rockyhill.js';
 import { GARDEN_HOUSE } from './gardenhouse.js';
@@ -206,6 +210,9 @@ import { ESTATE_OFFICE } from './estateoffice.js';
 import { ROCKPOOL } from './rockpool.js';
 import { BEACH_CAFE } from './ruinbeachcafe.js';
 import { RAVENS_COTTAGE } from './ravenscottage.js';
+import { PORTHLOO_SHEDS } from './porthloosheds.js';
+import { PORTHLOO_STUDIOS } from './porthloostudios.js';
+import { CAMBERDOWN } from './camberdown.js';
 export const MADE = {
   233546431: karma,
   ...TOWN_BEACH,
@@ -218,6 +225,8 @@ export const MADE = {
   ...HARBOUR_LIGHTS,
   ...SMUGGLERS_RIDE,
   ...WEST_FRONT,
+  ...MUMFORDS,
+  ...HUGH_WHITES,
   ...MIDDLE,
   ...NEW_GRIMSBY,
   ...FLYING_BOAT,
@@ -243,6 +252,9 @@ export const MADE = {
   ...BELOW_BUZZA_TOWER,
   ...BUZZA_STREET,
   ...BUZZA_TANK,
+  ...GARRISON_PAVILION,
+  ...GARRISON_TOWER,
+  ...GARRISON_TOWER_HOUSES,
   ...BUZZA_TOWER,
   ...CLAREMONT,
   ...CLAREMONT_ROW,
@@ -407,6 +419,9 @@ export const MADE = {
   ...LOBSTER_OYSTER,
   ...ABALONE,
   ...NAUTILUS,
+  ...PORTHLOO_SHEDS,
+  ...PORTHLOO_STUDIOS,
+  ...CAMBERDOWN,
   ...HUGH_HOUSE,
   ...VERONICA_LODGE,
   ...OLD_LANE,
