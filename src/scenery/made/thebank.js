@@ -27,9 +27,9 @@ const PAINTED = [0xf3f2ed, 0xf0efe9, 0xf2f1eb, 0xeeede7].map(lin), LIME = of('re
 const BUFF = gloss(0xd8b98c, 'cream'), CEMENT = of('concrete', 0xcfccc2), PALE = gloss(0x9fa4a4, 'grey'), DULL = gloss(0x5d6163, 'grey'), BROWN = gloss(0x7c3d1e, 'brown'), DARKBROWN = gloss(0x4a2a1c, 'brown'), REDPOT = of('concrete', 0x8a4630), SLATEBLUE = of('concrete', 0x3d434c), SALVAGED = [0x5b4b40, 0x4d4038, 0x6a5a4c, 0x443932];
 const STONES = [0xb9ae9f, 0xc4b9a9, 0xaba093, 0xcdc2b3, 0xb89f8a, 0x9f978e, 0xc2a78f, 0xb5afa6, 0xd2c9bb, 0xa89684].map(lin), POINT = of('concrete', 0x9a958a);
 const thick = { mortar: of('render', 0xe6e4dc), high: [0.22, 0.44], long: [0.3, 0.85], joint: 0.006, rag: 0.075, vary: 0.03, swell: 0.008, split: 0.4, skin: LAYER.render };
-const bare = { tones: STONES, look: of('coursed', 0xb5a997), mortar: POINT, high: [0.17, 0.36], long: [0.2, 0.62], joint: 0.006, rag: 0.045, vary: 0.22, swell: 0.03, rough: 0.012, split: 0.5, fill: true };
-const walled = { tones: [0x80705f, 0x8b7b69, 0x74665a, 0x968571, 0x6c6055, 0x85745f].map(lin), look: of('coursed', 0x80715f), mortar: of('concrete', 0x675d50), high: [0.2, 0.38], long: [0.35, 1.05], joint: 0.004, rag: 0.022, vary: 0.24, swell: 0.02, split: 0.3, fill: true }, CAPS = [of('rubble', 0x7f7263), of('concrete', 0x6f6558)];
-const SLATES = { slate: [0x524d47, 0x5b564f, 0x494540, 0x635d55, 0x56514b], growth: [0x625b45, 0x5a543f, 0x6a6249, 0x534f3c] };
+const bare = { tones: STONES, look: of('coursed', 0xb5a997), mortar: POINT, high: [0.17, 0.36], long: [0.2, 0.62], joint: 0.004, rag: 0.036, vary: 0.22, swell: 0.03, rough: 0.012, split: 0.5, fill: true };
+const walled = { tones: [0x706559, 0x7a6e61, 0x655c53, 0x837667, 0x5e564e, 0x756857].map(lin), look: of('coursed', 0x716659), mortar: of('concrete', 0x675d50), high: [0.2, 0.38], long: [0.35, 1.05], joint: 0.004, rag: 0.022, vary: 0.24, swell: 0.02, split: 0.3, fill: true }, CAPS = [of('rubble', 0x7f7263), of('concrete', 0x6f6558)];
+const SLATES = { slate: [0x4a4744, 0x53504b, 0x42403d, 0x5a5650, 0x4e4a46], growth: [0x59543f, 0x514d3b, 0x605a43, 0x4b4838] };
 
 const sash = (u0, u1, y0, y1, more = {}) => ({ u0, u1, y0, y1, make: 'sash', paint: WHITE, frame: 0.05, deep: 0.06, ajar: false, sill: false, ...more, style: { split: [], grid: [2, 2], ...more.style } });
 // A black wooden box let into the wall round a white sash, with its sill: Crows Nest and The Cabin have the same. Close to, the wall is left open as wide as the box; `over`: how high, where a timber lies on it.
@@ -116,13 +116,13 @@ function cherry(m) {
 function crowsNest(m) {
   const some = m.level > 0.5, fine = m.level > 1, near = m.level > 2, at = (u) => eave(u), up = [sash(1.79, 2.4, 7.33, 8.02, { ajar: 0, frame: 0.045 }), sash(5.05, 5.63, 7.25, 7.99)], low = [sash(1.78, 2.45, 5.97, 6.7, { over: 6.95 }), sash(5.05, 5.71, 5.84, 6.67, { over: 6.95 })], holes = [...up, ...low];
   const door = { u0: 3.42, u1: 4.17, y0: 4.85, y1: 6.75, style: 'door', leaf: 'glazed', paint: DARKBROWN, frame: DARKBROWN, deep: 0.16, step: true, sill: false }, skip = [[1.5, 1.705], [2.525, 2.78], [4.93, 4.975], [5.785, 5.97]].map(([u0, u1]) => ({ u0, u1, y0: 6.79, y1: 6.96 }));
-  const wall = { u0: 0, u1: LS, y0: FOOT + 0.6, top: fine ? [[0, 8.05], [LS, 8.16]] : [[0, 8.22], [LS, 8.33]], holes: [...(fine ? holes.map(cut) : []), door] }; granite(m, S, wall, 'coursed', { ...bare, skip, seed: 7 });
+  const wall = { u0: 0, u1: LS, y0: FOOT + 0.6, top: fine ? [[0, 7.98], [LS, 8.09]] : [[0, 8.22], [LS, 8.33]], holes: [...(fine ? holes.map(cut) : []), door] }; granite(m, S, wall, 'coursed', { ...bare, skip, seed: 7 });
   boxes(m, S, holes); lintel(m, S, 1.5, 2.78, 6.8, 6.95, 1); lintel(m, S, 3.12, 4.2, 6.76, 6.93, 2); lintel(m, S, 4.95, 5.95, 6.8, 6.95, 3);
   roof(m, 0, J1, [-4.4, 8.54], { left: 0.09, seed: 3, grown: lichen({ ridge: 0.5, all: 0.16, left: 0.25, long: J1, seed: 4 }) });
   spout(m, S, -0.1, LS, at, BLACK, BLACK, 0.12); if (fine) { pipe(m, S, 0.1, 0.02, 4.9, 8.1, BLACK, 0.09); m.mesh.bar(S.at(4.5, 0.04, 8.05), S.at(4.53, 0.04, 6.9), 0.012, BLACK, 5); }
   if (fine) { // its name on an oval slate (P1130)
-    const c = [2.755, 6.22], n = near ? 24 : 12, ring = (r, o) => Array.from({ length: n }, (_, i) => { const a = (i / n) * 6.28318; return [c[0] + 0.125 * r * Math.cos(a), o, c[1] + 0.07 * r * Math.sin(a)]; }), a = ring(1, 0.045), b = ring(1, 0); m.flat(S, a, [0, 1, 0], SLATEBLUE);
-    for (let i = 0; i < n; i++) m.flat(S, [b[i], b[(i + 1) % n], a[(i + 1) % n], a[i]], [Math.cos((i / n) * 6.28), 0, Math.sin((i / n) * 6.28)], SLATEBLUE); if (near) { lettering(m, S, 'crows', { mid: c[0], o: 0.049, y: c[1] + 0.018, high: 0.027, look: WHITE }); lettering(m, S, 'nest', { mid: c[0], o: 0.049, y: c[1] - 0.045, high: 0.027, look: WHITE }); }
+    const c = [2.755, 6.22], n = near ? 24 : 12, ring = (r, o) => Array.from({ length: n }, (_, i) => { const a = (i / n) * 6.28318; return [c[0] + 0.125 * r * Math.cos(a), o, c[1] + 0.07 * r * Math.sin(a)]; }), a = ring(1, 0.07), b = ring(1, 0); m.flat(S, a, [0, 1, 0], SLATEBLUE);
+    for (let i = 0; i < n; i++) m.flat(S, [b[i], b[(i + 1) % n], a[(i + 1) % n], a[i]], [Math.cos((i / n) * 6.28), 0, Math.sin((i / n) * 6.28)], SLATEBLUE); if (near) { lettering(m, S, 'crows', { mid: c[0], o: 0.074, y: c[1] + 0.018, high: 0.027, look: WHITE }); lettering(m, S, 'nest', { mid: c[0], o: 0.074, y: c[1] - 0.045, high: 0.027, look: WHITE }); }
   }
   // the gable at the left end, limewashed rubble (P1160); the back
   const g = M.across(0, 0, -1), side = { u0: -4.4, u1: 0.02, y0: 4.2, top: [[-4.4, 8.52], [TOP, 10.19], [0.02, 8.14]] }; if (fine) ashlar(m, g, { ...side, look: LIME }, { ...thick, tones: PAINTED, look: LIME, high: [0.16, 0.34], swell: near ? 0.014 : 0, seed: 15 }); else m.wall(g, { ...side, look: LIME });
