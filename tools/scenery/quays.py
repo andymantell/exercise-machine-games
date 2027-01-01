@@ -76,7 +76,9 @@ QUAYS = [
          rail=[6, 7, 8], galvanised=True, deck=0x8a8175),
     dict(name="Old Grimsby Quay", walls="concrete", line=[(-630, -5621), (-616, -5631), (-590, -5650), (-582.5, -5654), (-577, -5650), (-557.5, -5663.4)]),
     dict(name="Carn Near Quay", walls="concrete", line=[(-701, -3378), (-699.5, -3362), (-696, -3352), (-683, -3340.7), (-672, -3329), (-663.5, -3314)]),
-    dict(name="Church Quay, Bryher", walls="concrete", ring=[(-1899, -4914), (-1868.8, -4938.2), (-1870.8, -4942.6), (-1882, -4935.8), (-1911.5, -4916.8), (-1914.3, -4914.2), (-1919.4, -4905.9), (-1911.7, -4905), (-1905.1, -4909.9)], rail=[2]),
+    # Its south end goes on past the quay hut, as P139, P138 and P273 show; the land sides of it follow the kerb before the hut. Heights there from the photographs, where the survey smooths the edge.
+    dict(name="Church Quay, Bryher", walls="concrete", ring=[(-1899, -4914), (-1868.8, -4938.2), (-1870.8, -4942.6), (-1882, -4935.8), (-1911.5, -4916.8), (-1914.3, -4914.2), (-1916.5, -4910.7), (-1917.8, -4907), (-1920.1, -4905.3), (-1921.2, -4899.6), (-1920.1, -4895.1), (-1918.6, -4893), (-1915.8, -4895.7), (-1915.4, -4897.8), (-1914.8, -4900.4), (-1913.6, -4904.7), (-1912.8, -4907.9), (-1911.1, -4910.7), (-1906.1, -4912.4)], rail=[2],
+         deck=[3.71, 1.83, 1.74, 2.88, 3.45, 3.54, 3.66, 3.73, 3.84, 4, 4.16, 4.3, 4.25, 4.06, 3.96, 3.8, 3.73, 3.66, 3.55]),
     # The same pale ribbed concrete as Lower Town Quay, as Andy knows it; P152 shows the pale head of it. The ribs' slant and spacing are that quay's.
     dict(name="Anneka's Quay, Bryher", since=1990, walls="concrete", colour=0xc9c1b2, clear=2.0, ribs=dict(along=[-1759.0, -5237.0, -1696.2, -5266.0], apart=0.17, turn=31, slant=[18, -12.7]), line=[(-1759, -5237), (-1728.4, -5251.2), (-1696, -5265.4)]),
     dict(name="St Agnes Quay", walls="concrete", line=[(-1626, 1441), (-1588.3, 1432.1), (-1564, 1426)]),

@@ -8,9 +8,10 @@ import { block, gutter, pipe } from '../kit.js';
 import { Frame, lin } from '../parts.js';
 import { gloss, of } from '../kit/basics.js';
 import { tonedBoards as boarded } from '../kit/walls.js';
+import { loweredAirer as airer } from '../kit/furniture.js';
 
 const W = 7.84, L0 = 0.36, R0 = 7.5, O = -0.83, DROP = 0.72, MID = W / 2, FALL = DROP / MID, T = 0.1; // the roof is T thick over its boards
-const RED = 0x6e372b, WHITE = gloss(0xe6e9e6), PANEL = gloss(0xc9d0cc), EDGE = gloss(0xb6bab2), LOW = gloss(0xd0d4ce), FELT = of('concrete', 0x7f8482), SOFFIT = gloss(0xcfcab8), SLAB = of('concrete', 0x9a948a), BRASS = gloss(0x9c9d98, 'grey'), DARK = gloss(0x3c3f3e, 'grey'), TEAL = of('render', 0x2f9c88), POLE = gloss(0x9aa3a0, 'grey');
+const RED = 0x6e372b, WHITE = gloss(0xe6e9e6), PANEL = gloss(0xc9d0cc), EDGE = gloss(0xb6bab2), LOW = gloss(0xd0d4ce), FELT = of('concrete', 0x7f8482), SOFFIT = gloss(0xcfcab8), SLAB = of('concrete', 0x9a948a), BRASS = gloss(0x9c9d98, 'grey'), DARK = gloss(0x3c3f3e, 'grey');
 const light = (u0, u1, y0, y1, more = {}) => ({ u0, u1, y0, y1, make: 'casement', paint: WHITE, frame: 0.04, deep: 0.05, ajar: false, sill: false, style: { split: [], grid: [1, 1] }, ...more });
 
 function chalet(m, { at, peak, floor, deep }) {
@@ -49,11 +50,6 @@ function chalet(m, { at, peak, floor, deep }) {
   if (fine) for (let o = -1.9; o > -deep + 0.4; o -= 1) for (const [e, q] of [[0, -1], [W, 1]]) m.flat(f, [[MID, o, peak + 0.006], [e, o, peak - DROP + 0.006], [e, o - 0.07, peak - DROP + 0.006], [MID, o - 0.07, peak + 0.006]], [q * FALL, 0, 1], { ...FELT, color: lin(0x6c7170) }); // its laps
 }
 
-// A rotary airer, its arms half let down (P1505 has one by each chalet, blue-green).
-function airer(m, [x, y, z], turn) {
-  if (m.level < 2) return; const near = m.level > 2, top = y + 1.5; m.mesh.bar([x, y, z], [x, top, z], 0.022, POLE, 6);
-  for (let i = 0; i < 4; i++) { const a = turn + (i * Math.PI) / 2, b = a + Math.PI / 2, p = (t, k) => [x + Math.cos(k) * 0.95 * t, top - 0.25 + 0.28 * t, z + Math.sin(k) * 0.95 * t]; m.mesh.bar([x, top - 0.25, z], p(1, a), 0.012, POLE, 4); if (near) for (const t of [0.4, 0.55, 0.7, 0.85, 1]) m.mesh.bar(p(t, a), p(t, b), 0.005, TEAL, 3); else m.mesh.bar(p(1, a), p(1, b), 0.01, TEAL, 3); }
-}
 
 const GROUND = {at:[1138,-1096],step:4,rows:[[5.94,5.72,5.88,6.1,6.24,6.4,6.56,6.66,6.82],[5.54,5.68,5.86,6,6.12,6.3,6.48,6.58,6.74],[5.46,5.56,5.7,5.82,6.06,6.24,6.42,6.58,6.7],[5.32,5.44,5.6,5.82,5.96,6.18,6.54,6.48,6.76],[5.36,5.36,5.58,5.78,6.02,6.34,6.56,6.46,6.7],[5.5,5.3,5.56,5.9,6.26,6.32,6.56,6.48,6.68],[5.66,5.3,5.5,5.96,6.12,6.2,6.42,6.44,6.58],[5.68,5.4,5.48,5.86,6.18,6.18,6.3,6.48,6.56],[5.78,5.48,5.36,5.78,5.96,6.14,6.08,6.2,6.44],[5.28,5.72,5.38,5.66,5.72,5.84,5.9,6.12,6.42],[5.08,5.82,5.48,5.48,5.72,5.82,6.12,6.52,6.46],[5.12,5.8,5.6,5.56,5.74,5.92,6.22,6.32,6.32]]};
 const NORTH = { at: [1171.44, -1084.5, 0.1359, 0.9907], peak: 9.95, floor: 6.95, deep: 6.81 }, SOUTH = { at: [1173.26, -1068.32, 0.0899, 0.996], peak: 9.79, floor: 6.8, deep: 6.7 };

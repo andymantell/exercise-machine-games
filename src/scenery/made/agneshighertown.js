@@ -4,12 +4,16 @@
 // D: Atlantic Cottage's long wall to the lane, u from its stack. C: the barn, its front to the north-west, u from the north-east.
 // P1199, P1200 and P1642 are older than P1087: Myrtle Cottage was white then. It stands here as P1087 has it, cleaned to its granite under new slates.
 // Judged: Rose Cottage's back and its flat-roofed room, the wing's far sides; Myrtle Cottage's garden room as drawn; Atlantic Cottage's south-west side and most of the barn, from their listings; all rooms.
-import { PAINTS, block, boulder, chance, corrugated, glazing, gutter, pipe, ridge, shiplap, slateEdge } from '../kit.js';
+import { block, boulder, chance, corrugated, glazing, gutter, pipe, shiplap } from '../kit.js';
 import { Frame } from '../parts.js';
 import { granite, lichen, oldBoards, slated } from '../recipes.js';
-import { OLD_RUBBLE as OLD } from '../kit/walls.js';
-import { built as make, gloss, hexes as hues, of, sheet as plain } from '../kit/basics.js';
+import { OLD_RUBBLE as OLD, endWall as end, quoins as corners } from '../kit/walls.js';
+import { edged, built as make, gloss, hexes as hues, of, sheet as plain } from '../kit/basics.js';
 import { grow } from '../kit/planting.js';
+import { blockStack as stack, turnedPot as pot } from '../kit/chimneys.js';
+import { boomAerial as aerial, wire } from '../kit/fittings.js';
+import { heapedWall as heaped } from '../kit/yardwalls.js';
+import { twoSlopes as slates } from '../kit/roofs.js';
 
 const A = new Frame(-1645.98, 1730.79, -0.4781, 0.8783), M = new Frame(-1651.92, 1748.51, -0.6892, 0.7246), D = new Frame(-1658.01, 1741.36, -0.7894, -0.6139);
 const within = (f, u, o, du, dv) => { const [x, , z] = f.at(u, o, 0); return new Frame(x, z, f.t[0] * du + f.n[0] * dv, f.t[1] * du + f.n[1] * dv); }; // a frame turned inside another
@@ -26,36 +30,9 @@ const WASH = { ...OLD, tones: hues([0xb0aca3, 0xbab6ad, 0xa5a198, 0xc0bdb5, 0xa0
 const BARN = { ...OLD, tones: hues([0x8a8274, 0x7e7669, 0x968d7e, 0x736b60]), look: of('rubble', 0x7d7b77), mortar: of('concrete', 0x8b806d), joint: 0.01, rag: 0.05, swell: 0.02, split: 0.36 };
 
 const sash = (u0, u1, y0, y1, more) => ({ u0, u1, y0, y1, style: { split: [], grid: [2, 2] }, make: 'sash', paint: WHITE, frame: 0.09, deep: 0.15, sill: false, ajar: false, ...more });
-const box = (m, f, ...q) => (m.level > 2 ? block(m, f, ...q, { c: 0.01, back: true }) : m.box(f, ...q, { under: true, back: true }));
+const box = edged(0.01);
 const rubble = (m, kind, seed) => (g, w) => granite(m, g, w, kind.size ? 'packed' : 'coursed', { ...kind, seed });
-// A wall across a frame at u, looking along `way`, its top a line of [o, y]. holes in o too; `more` for lintels and the like, given the wall's frame and the sign of its u.
-function end(m, f, u, way, line, make, foot, holes = []) {
-  const g = f.across(u, 0, way), s = -way, top = line.map(([o, y]) => [s * o, y]).sort((p, q) => p[0] - q[0]);
-  make(g, { u0: top[0][0], u1: top.at(-1)[0], y0: foot, top, holes: holes.map((h) => ({ ...h, u0: Math.min(s * h.u0, s * h.u1), u1: Math.max(s * h.u0, s * h.u1) })) });
-  return [g, (a, b, ...q) => box(m, g, Math.min(s * a, s * b), Math.max(s * a, s * b), ...q)];
-}
-// A stack that is one block of bare cement, with nothing standing out round its top.
-const stack = (m, f, u, o, w, l, y0, y1, look) => (m.level > 2 ? block(m, f, u - w / 2, u + w / 2, o - l / 2, o + l / 2, y0, y1, look, { back: true, c: 0.03 }) : m.box(f, u - w / 2, u + w / 2, o - l / 2, o + l / 2, y0, y1, look, { back: true }));
-// Two slopes of slates laid one by one, their undersides and ends, and what lies along the ridge.
-function slates(m, f, { u0, u1, mid, top, front, back, slate, growth, grown, along, wide = 0.27, gauge = 0.19, seed = 1 }) {
-  const DARK = of('concrete', 0x3a3936);
-  for (const [i, foot] of [front, back].entries()) { slated(m, f, { left: () => u0, right: () => u1, top: [mid, top], foot, wide, gauge, slate, growth, grown, seed: seed + i * 9 });
-    if (m.level > 0.5) m.flat(f, [[u0, mid, top - 0.05], [u1, mid, top - 0.05], [u1, foot[0], foot[1] - 0.05], [u0, foot[0], foot[1] - 0.05]], [0, i ? 1 : -1, -1], DARK);
-    m.flat(f, [[u0, foot[0], foot[1] - 0.05], [u1, foot[0], foot[1] - 0.05], [u1, foot[0], foot[1] + 0.03], [u0, foot[0], foot[1] + 0.03]], [0, i ? -1 : 1, 0], DARK);
-    for (const [u, s] of [[u0, -1], [u1, 1]]) m.flat(f, [[u, mid, top - 0.05], [u, foot[0], foot[1] - 0.05], [u, foot[0], foot[1] + 0.03], [u, mid, top + 0.03]], [s, 0, 0], DARK); }
-  if (along) ridge(m, f, u0, u1, mid, top + 0.075, Math.abs((top - front[1]) / (front[0] - mid)), along, { r: 0.11, long: 0.4 });
-}
-const pot = (m, f, u, o, rings, look) => { if (m.level < 0.5) return; const [x, , z] = f.at(u, o, 0); m.mesh.lathe({ x, z, sides: m.level > 2 ? 18 : 8, rings, ...look }); };
-const wire = (m, f, points, look = WHITE, r = 0.007) => { if (m.level > 1) for (let i = 1; i < points.length; i++) m.mesh.bar(f.at(...points[i - 1]), f.at(...points[i]), r, look, 5); };
-// A television aerial of the old sort: a boom from one point [u, o, y] to another, `n` rods across it, each `wide` long.
-const aerial = (m, f, a, b, n, wide, look = IRON) => { if (m.level < 2) return; const d = [b[0] - a[0], b[1] - a[1]], l = Math.hypot(...d), c = [-d[1] / l, d[0] / l]; wire(m, f, [a, b], look, 0.009); for (let i = 0; i < n; i++) { const t = (i + 0.3) / n, w = wide * (0.62 + 0.38 * (1 - t)) * 0.5, p = a.map((v, k) => v + (b[k] - v) * t); wire(m, f, [[p[0] + c[0] * w, p[1] + c[1] * w, p[2]], [p[0] - c[0] * w, p[1] - c[1] * w, p[2]]], look, 0.0045); } };
 
-// Bigger stones up a front's two corners, long and short by turns, standing a little proud of both faces.
-function corners(m, f, u0, u1, right, left, { y0 = 26, y1 = 30.2, high = 0.34 } = {}) {
-  if (m.level < 2) return; for (const [u, s, how] of [[u0, 1, left], [u1, -1, right]]) if (how) for (let y = y0, i = 0; y < y1 - 0.12; i++) {
-    const h = Math.min(y1 - y, high * (0.75 + 0.5 * chance(i * 3.1 + u))), long = i % 2, l = (long ? 0.52 : 0.3) * (0.85 + 0.3 * chance(i * 7.7 + u)), d = (long ? 0.28 : 0.55) * (0.85 + 0.3 * chance(i * 5.3 + u)), c = how.tones[Math.floor(chance(i * 1.9 + u) * how.tones.length)].map((v) => v * (0.92 + 0.16 * chance(i + u)));
-    block(m, f, Math.min(u - s * 0.017, u + s * l), Math.max(u - s * 0.017, u + s * l), -d, 0.007, y + 0.008, y + h - 0.012, { ...of('concrete', 0), color: c }, { back: true, c: 0.022 }); y += h; }
-}
 
 // ---- Rose Cottage
 const AL = 10.96, AB = -5.41, AR = 32.19, AM = -2.7, AF = 0.705, aRoof = (o) => AR - Math.abs(o - AM) * AF, ROSE = 25.5;
@@ -86,7 +63,7 @@ function rose(m) {
   { const q = 0.035, k = (a, b, c, d, y, z) => box(m, f, a, b, c, d, y, z, WHITE); k(0.1 - q, 0.1 + q, 0.03, 0.03 + 2 * q, 28.85, 30.12); k(0.07, 0.13, 0.03, 0.22, 30.06, 30.13); for (const y of [29.95, 29.0]) k(0.05, 0.15, 0.02, 0.115, y, y + 0.05); m.mesh.bar(f.at(0.1, 0.065, 28.88), f.at(-0.06, 0.05, 28.8), 0.05, WHITE, 4); m.mesh.bar(f.at(-0.06, 0.07, 28.82), f.at(-0.06, -0.85, 28.35), 0.05, WHITE, 4); }
   wire(m, f, [[2.12, 0.02, 29.9], [2.14, 0.02, 28.72], [2.16, 0.02, 27.2]]); wire(m, f, [[6.25, 0.02, 30.0], [6.27, 0.02, 28.7], [6.3, 0.02, 26.7]]);
   for (const [u, b, n] of [[2.05, -1.15, 10], [6.45, -1.0, 9]]) { box(m, f, u - 0.05, u + 0.05, 0, 0.14, 29.5, 29.7, BLACK); wire(m, f, [[u, 0.12, 29.55], [u + 0.01, 0.32, 29.9], [u + 0.02, 0.34, 30.52]], IRON, 0.009); aerial(m, f, [u + 0.15, 0.34, 30.5], [u + b, 0.5, 30.58], n, 0.5, of('concrete', 0x8f8f8c)); }
-  corners(m, f, 0, AL, SOUTH);
+  corners(m, f, 0, AL, SOUTH, undefined, { y0: 26, y1: 30.2 });
 }
 // The porch in the corner between the gable and the wing, new about 2015: oiled boards on a low stone wall, a white door between two narrow lights of clouded glass, a slate lid.
 function porch(m) {
@@ -133,13 +110,6 @@ function flat(m) {
 
 // What lies about it: the old garden wall of boulders from its north corner, the wall of heaped stones across the lane, pale beach stones banked up under the south end, slabs before the porch, a little box of old boards by the corner.
 const DRY = hues([0x6f6a60, 0x7b7569, 0x635f56, 0x847d70, 0x71665a]), HEAP = hues([0x7a7268, 0x878075, 0x6c665e, 0x8f897e, 0x7c7064]), BEACH = hues([0x9c9384, 0x8a8174, 0xaba292, 0x7d7468, 0x978a78]);
-// Boulders heaped into a wall along [u, o, foot, top] points, each its own shape and smooth, the face at `side` of the line and the top; behind them stands the mapped wall.
-function heaped(m, f, line, { tones, side = 1, wide = 0.6, size = 0.36, seed = 1 }) {
-  if (m.level < 2) return; const big = m.level > 2 ? 1 : 1.35;
-  for (let k = 1; k < line.length; k++) { const [a, b] = [line[k - 1], line[k]], d = [b[0] - a[0], b[1] - a[1]], L = Math.hypot(...d), e = [d[0] / L, d[1] / L], n = [-e[1] * side, e[0] * side], turn = Math.atan2(e[1], e[0]), high = Math.max(a[3] - a[2], b[3] - b[2]), rows = Math.round(high / (size * big * 0.6));
-    for (let j = 0; j <= rows; j++) for (let c = 0, x = 0; x < L; c++) { const s = seed + k * 91 + j * 13.7 + c * 3.31, l = Math.min(size * big * (0.7 + 0.75 * chance(s)), Math.max(0.15, L - x + 0.05)), t = Math.min(1, (x + l / 2) / L), foot = a[2] + (b[2] - a[2]) * t, top = a[3] + (b[3] - a[3]) * t, crown = j === rows, h = ((top - foot) / rows) * (1.15 + 0.35 * chance(s + 1)), y = crown ? top - h * 0.35 : foot + ((top - foot) * (j + 0.45)) / rows + 0.05 * (chance(s + 2) - 0.5), out = crown ? 0 : (wide / 2 - 0.1) * (1.15 - 0.25 * (j / rows)) + 0.07 * (chance(s + 3) - 0.5);
-      const at = [a[0] + e[0] * (x + l / 2) + n[0] * out, a[1] + e[1] * (x + l / 2) + n[1] * out]; boulder(m, f, ...at, y, [l * 1.12, crown ? wide * 0.95 : 0.34, h], turn + 0.35 * (chance(s + 4) - 0.5), s, { tones }); x += l * 0.98; } }
-}
 function about(m) {
   const f = A, near = m.level > 2, fine = m.level > 1; if (m.level < 0.5) return;
   heaped(m, f, [[-0.05, 0.02, 26.7, 28.45], [-7.5, 0.2, 26.6, 28.25]], { tones: DRY, side: -1, wide: 0.6, size: 0.34, seed: 5 });

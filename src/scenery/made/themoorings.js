@@ -8,8 +8,12 @@ import { POINTING, granite, lichen } from '../recipes.js';
 import { clippedHedge, plant } from '../garden.js';
 import { boulderWall } from '../drywall.js';
 import { BLACK, hexes, of, on, post, side } from './seagarden.js';
-import { LEAD, LINE, SILL, WHITE, dish, flags, gabled, gloss, leaf, pane, sash, stack, wing } from './oldgrimsby.js';
+import { WHITE, gloss, leaf, pane, sash } from './oldgrimsby.js';
 import own from './own.gen.js';
+import { bigFlags as flags } from '../kit/ground.js';
+import { gabledBlock as gabled, gabledCross as wing } from '../kit/walls.js';
+import { laidStack as stack } from '../kit/chimneys.js';
+import { wallDish as dish } from '../kit/fittings.js';
 
 const AT = [-643.502, -5599.966, 0.6277, -0.7784], L = 11.39, D = -5.02, O = -2.47, FOOT = 4.0, NE = 7.51, SW = -5.84;
 const STONE = { tones: hexes([0x9c8f7b, 0x8d816e, 0xaba08c, 0x7f7565, 0xa59478, 0xb5aa97, 0x877c6d]), look: of('rubble', 0x998c78), mortar: POINTING.tan, high: [0.16, 0.36], long: [0.22, 0.8], split: 0.5 }, LINTEL = of('concrete', 0x978b77), CUT = { ...STONE, tones: hexes([0x9d8f72, 0x8c7f66, 0xaa9a72, 0x7f7462, 0xa58d55]), high: [0.26, 0.36], long: [0.35, 0.7], split: 0.15 };

@@ -3,13 +3,15 @@
 // K is the keepers' house's frame (keepershouse.js): u along its south-west side from the north-west, o out of it. Angles go round the tower's axis from east through south.
 // The lantern has been empty since the light moved to Peninnis: from below the sky shows through its glass, and its dark ceiling. So it is made here, bars and no lamp; clear panes are left out.
 // Judged: the lobby's landing before the door and everything on the passage's north-west side, which no photograph shows; the windows on the north side are where P1193 and P495 have them.
-import { PAINTS, block, chance, pipe, ridge } from '../kit.js';
+import { block, chance, pipe, ridge } from '../kit.js';
 import { Frame, Maker } from '../parts.js';
 import { granite, lichen, slated } from '../recipes.js';
 import { OLD_RUBBLE as OLD } from '../kit/walls.js';
 import { gableCopings as copings } from '../kit/roofs.js';
 import { gloss, of } from '../kit/basics.js';
-import { grow } from '../kit/planting.js';
+import { limeBand as band } from '../kit/windows.js';
+// Moved to the kit on 2027-01-01; still to be had here for work begun before that. Take them from the kit.
+export { limeBand as band } from '../kit/windows.js';
 // Moved to the kit on 2027-01-01; still to be had here for work begun before that. Take them from the kit.
 export { gableCopings as copings } from '../kit/roofs.js';
 
@@ -103,10 +105,6 @@ function lobby(m) {
   // the landing before the door: rough blocks under a flat coping
   const wall = { ...OLD, tones: [0x7d7873, 0x6b6662, 0x8a8580, 0x74695f, 0x5f5b58].map((c) => of('concrete', c).color), look: of('coursed', 0x6f6963), mortar: of('concrete', 0x9a958d), high: [0.2, 0.3], long: [0.3, 0.6], rag: 0.02, joint: 0.01, seed: 14 }, [p0, p1] = S(3.9, 5.66), D = 1.25, ends = new Frame(...g.at(s > 0 ? p1 : p0, 0, 0).filter((_, i) => i !== 1), ...g.across(0, 0, s > 0 ? 1 : -1).t);
   granite(m, g, { u0: p0, u1: p1, o: D, y0: LOW, top: [[p0, 29.36], [p1, 29.36]] }, 'coursed', wall); granite(m, ends, s > 0 ? { u0: -D, u1: 0, y0: LOW, top: [[-D, 29.36], [0, 29.36]] } : { u0: 0, u1: D, y0: LOW, top: [[0, 29.36], [D, 29.36]] }, 'coursed', { ...wall, seed: 15 }); m.box(g, p0 - 0.04, p1 + 0.04, 0, D + 0.05, 29.34, 29.46, of('concrete', 0x857d73), { under: true });
-}
-// The flat band of white round an old window here, its sill a little proud.
-export function band(m, f, u0, u1, y0, y1, o = 0, w = 0.13) {
-  if (m.level < 2) return; for (const q of [[u0 - w, u0, y0 - 0.16, y1 + w], [u1, u1 + w, y0 - 0.16, y1 + w], [u0, u1, y1, y1 + w], [u0, u1, y0 - 0.16, y0 - 0.02]]) m.box(f, q[0], q[1], o - 0.02, o + 0.012, q[2], q[3], LIME, { under: true }); m.box(f, u0 - 0.01, u1 + 0.01, o - 0.12, o + 0.035, y0 - 0.05, y0, WHITE, { under: true });
 }
 function passage(m) {
   const f = K, near = m.level > 2, fine = m.level > 1, some = m.level > 0.5, MID = 7.0, H = 1.7, SIDE = f.across(MID + H, 0, 1), OTHER = f.across(MID - H, 0, -1), n = -1; // across(…, 1): its u runs inward, so o becomes -u

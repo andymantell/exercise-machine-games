@@ -2,15 +2,18 @@
 // Read from P1569 (the west front), P1373 (south side and east gable), P304 (the south side in a row) and P1145; five cameras solved together with the laser survey, within 1.5 pixels.
 // In a frame of its own: u along the south wall from the west corner, o out from it to the south, heights over mean sea.
 // Judged: the hall's north and east walls and their windows, the lower half of the north windows, the east windows' feet, the colours of the cards in the cases. The slab's upper line is worn away in P1569 and is left so.
-import { ashlar, block, chance, coping, gutter, pipe, ridge, timber } from '../kit.js';
+import { block, chance, coping, gutter, pipe, ridge } from '../kit.js';
 import { head, pointedHoles, pointedStones, pointedWindow, roundHoles, roundVent } from '../kit-gothic.js';
 import { Frame, lin } from '../parts.js';
 import { plant } from '../garden.js';
-import { blunt, hewn } from '../hewn.js';
 import { granite, lichen, slated } from '../recipes.js';
 import own from './own.gen.js';
 import { gloss, of, tint } from '../kit/basics.js';
 import { lettering } from '../kit/lettering.js';
+import { lampPost } from '../kit/fittings.js';
+import { pyramidPier as pier, roughWall as low } from '../kit/yardwalls.js';
+import { roughQuoins as corner } from '../kit/walls.js';
+import { roundBars as bars } from '../kit/metal.js';
 
 const L = 16.52, W = 11.26, MID = -W / 2, FOOT = 4.8, FALL = 0.849, TOP = 16.5, EAVE = TOP + FALL * MID, OVER = 0.3, END = 0.34, SHELF = 12.2; // EAVE: the slates' line over the long walls; SHELF: the top of the stone each coping starts from
 const roof = (o) => TOP - FALL * Math.abs(o - MID);
@@ -34,12 +37,6 @@ function side(m, g, wall, windows, how, more = {}) {
   if (vent) roundVent(m, g, { ...vent, wide: 0.33, paint: WHITE, tones: BIG, mortar: how.mortar, seed: how.seed });
 }
 
-// The big rough stones at a corner, long and short by turns, standing out from both walls. su, so: which way the walls run from it.
-function corner(m, f, u, o, su, so, y0, y1, seed) {
-  if (m.level < 3) return; for (let y = y0, i = 0; y < y1 - 0.1; i++) { const h = Math.min(y1 - y, 0.3 + 0.08 * chance(i * 3.3 + seed)), long = i % 2, a = (long ? 0.62 : 0.3) + 0.08 * chance(i + seed), b = (long ? 0.3 : 0.62) + 0.08 * chance(i * 7 + seed), e = 0.05 + 0.02 * chance(i * 5 + seed), look = tint(BIG[Math.floor(chance(i * 9.1 + seed) * 6)], i * 2 + seed, 0.3), p = u - su * e, q = o - so * e;
-    block(m, f, Math.min(p, u + su * a), Math.max(p, u + su * a), Math.min(q, o + so * b), Math.max(q, o + so * b), y + 0.008, y + h - 0.008, look, { c: 0.03, back: true }); // and a worn face on each of its two sides
-    for (const [g, c, l, d] of [[so < 0 ? f : f.back(0, 0), so < 0 ? u : -u, so < 0 ? su : -su, a], [su > 0 ? f.across(0, 0, -1) : f.across(0, 0, 1), su > 0 ? o : -o, su > 0 ? so : -so, b]]) { const face = so < 0 && g === f ? q : g !== f && Math.abs(g.t[0] * f.t[0] + g.t[1] * f.t[1]) > 0.5 ? -q : su > 0 ? -p : p, [x, , z] = g.at(0, face, 0), G = new Frame(x, z, ...g.t), u0 = c - l * (e - 0.02), u1 = c + l * d; hewn(m, G, blunt(Math.min(u0, u1), Math.max(u0, u1), y + 0.012, y + h - 0.012, i + seed * 5), look, { seed: i * 3 + seed, out: 0.022, pale: 0.07, grow: 0 }); } y += h; }
-}
 
 // What ends each coping over the long walls: a flat stone, the upright one it lies on, and a hollow curve back into the wall. g looks out of the gable; s: which way along it is outward.
 function kneeler(m, g, u, s) {
@@ -97,26 +94,7 @@ function signs(m, f, g, some, near) {
   if (near) { let u = -8.5, y = 11.85; for (let i = 0; i < 16; i++) { const v = u + (i % 2 ? 0.015 : 0.07) * (chance(i * 3) > 0.35 ? 1 : -1), z = y + (i % 2 ? 0.14 : 0.03); m.flat(g, [[u - 0.012, 0.06, y], [u + 0.012, 0.06, y], [v + 0.012, 0.06, z], [v - 0.012, 0.06, z]], [0, 1, 0], of('concrete', 0xb8ad98)); u = v; y = z; } }
 }
 
-// A wall between two places of f, seen from both sides: rough stones, a top of their own. line: [u, o, foot, top].
-function low(m, f, line, { thick = 0.42, how = YARD, cap = true, seed = 1, back = true }) {
-  for (let i = 1; i < line.length; i++) {
-    const [a, b] = [line[i - 1], line[i]], A = f.at(a[0], a[1], 0), B = f.at(b[0], b[1], 0), l = Math.hypot(B[0] - A[0], B[2] - A[2]), g = new Frame(A[0], A[2], B[0] - A[0], B[2] - A[2]), foot = Math.min(a[2], b[2]) - 0.3, top = (o) => [[0, a[3]], [l, b[3]]].map(([u, y]) => [u, y - o]);
-    const q = { u0: 0, u1: l, y0: foot, top: top(0.04) }; if (m.level > 1) { ashlar(m, g, q, { ...how, seed: seed + i }); } else m.wall(g, { ...q, look: how.look }); const R = g.back(0, -thick), r = { u0: -l, u1: 0, y0: foot, top: [[-l, b[3] - 0.04], [0, a[3] - 0.04]] }; if (back) { if (m.level > 2) ashlar(m, R, r, { ...how, swell: 0, rough: 0, seed: seed + i + 9 }); else m.wall(R, { ...r, look: how.look }); }
-    for (const [u, s, y] of [[0, -1, a[3]], [l, 1, b[3]]]) m.flat(g, [[u, 0.01, foot], [u, -thick, foot], [u, -thick, y - 0.03], [u, 0.01, y - 0.03]], [s, 0, 0], how.look); const n = m.level > 2 && cap ? Math.max(1, Math.round(l / 0.62)) : 1;
-    for (let k = 0; k < n; k++) { const p = (l * k) / n, e = (l * (k + 1)) / n, y = (u) => a[3] + ((b[3] - a[3]) * u) / l, h = 0.05 * chance(k * 3 + seed); if (m.level < 1 || !cap) { m.flat(g, [[p, 0.01, y(p) - 0.04], [e, 0.01, y(e) - 0.04], [e, -thick, y(e) - 0.04], [p, -thick, y(p) - 0.04]], [0, 0, 1], how.look); continue; } block(m, g, p + 0.008, e - 0.008, -thick - 0.02, 0.03 + 0.03 * chance(k + seed), -0.17, 0, tint(STONES[k % 4], k + seed, 0.25), { c: 0.045, back: true, way: ([u, o, v]) => [u, o, y(u) + v + (v > -0.1 ? h : 0)] }); }
-  }
-}
-const STONES = [0x5a5750, 0x656254, 0x504f48, 0x6c6758].map((c) => of('concrete', c));
-const YARD = { high: [0.24, 0.42], long: [0.5, 1.3], rag: 0.04, joint: 0.01, split: 0.12, vary: 0.26, swell: 0.035, rough: 0.03, look: of('rubble', 0x656257), mortar: of('concrete', 0x4c483d), tones: [0x626057, 0x6c695d, 0x58564f, 0x736f62, 0x5e5a50, 0x686559].map(lin) };
 const LANE = { high: [0.1, 0.2], long: [0.13, 0.36], rag: 0.05, joint: 0.012, split: 0.5, vary: 0.4, swell: 0.045, look: of('rubble', 0x59574e), mortar: of('concrete', 0x34312b), tones: [0x65645c, 0x727066, 0x53534e, 0x7c786d, 0x5d5a4f, 0x6e6a5c].map(lin) };
-// A square pier under a low stone pyramid.
-function pier(m, f, u, o, w, y0, y1, tip, seed) { const h = w / 2, near = m.level > 2; if (near) for (let i = 0, n = Math.max(1, Math.round((y1 - y0) / 0.42)); i < n; i++) block(m, f, u - h, u + h, o - h, o + h, y0 - (i ? 0 : 0.3) + ((y1 - y0) * i) / n + (i ? 0.006 : 0), y0 + ((y1 - y0) * (i + 1)) / n - 0.006, tint(STONES[(i + seed) % 4], i + seed), { c: 0.02, back: true }); else m.box(f, u - h, u + h, o - h, o + h, y0 - 0.3, y1, STONES[1], { back: true });
-  const e = h + 0.12, k = 0.07, look = of('concrete', 0x938d7c); m.box(f, u - e, u + e, o - e, o + e, y1, y1 + k, look, { under: true, back: true }); for (const [a, b, out] of [[[-e, e], [e, e], [0, 1, 1]], [[e, e], [e, -e], [1, 0, 1]], [[e, -e], [-e, -e], [0, -1, 1]], [[-e, -e], [-e, e], [-1, 0, 1]]]) m.flat(f, [[u + a[0], o + a[1], y1 + k], [u + b[0], o + b[1], y1 + k], [u, o, tip]], out, look); }
-// Plain round bars under a rail: line [u, o, foot, top]; each: between bars.
-function bars(m, f, line, { gap = 0.45, r = 0.009, rail = 0.014, spears = false, low: foot = 0 }) {
-  if (m.level < 2) return; for (let i = 1; i < line.length; i++) { const a = line[i - 1], b = line[i], n = Math.max(1, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / gap)), P = (t, y) => f.at(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, y), F = (t) => a[2] + (b[2] - a[2]) * t, T = (t) => a[3] + (b[3] - a[3]) * t, near = m.level > 2; m.mesh.bar(P(0, T(0)), P(1, T(1)), rail, IRON, near ? 6 : 4); if (foot) m.mesh.bar(P(0, F(0) + foot), P(1, F(1) + foot), rail, IRON, near ? 6 : 4);
-    for (let k = i > 1 ? 1 : 0; k <= n; k += near ? 1 : 2) { const t = k / n, y = T(t) + (spears ? 0.1 : 0); m.mesh.bar(P(t, F(t)), P(t, y), r, IRON, near ? 6 : 3); if (spears && near) { const [x, , z] = P(t, 0); m.mesh.lathe({ x, z, sides: 5, rings: [[0.01, y - 0.05], [0.026, y - 0.02], [0.012, y + 0.01], [0.024, y + 0.05], [0.001, y + 0.13]], ...IRON }); } } }
-}
 
 // The yard before the west front, and the low walls round the south side as far as the next house's path.
 function yard(m, f) {
@@ -134,13 +112,6 @@ function yard(m, f) {
   if (some) plant(m.mesh, own.gardens.methodistchurch, m.level);
 }
 
-// The black iron street lamp at the corner (P304): a fluted foot, a slim shaft, a four-sided lantern.
-function lampPost(m, f, u, o, y) {
-  const near = m.level > 2, fine = m.level > 1, [x, , z] = f.at(u, o, 0), T = y + 4.35, lathe = (rings, look = IRON, sides = near ? 12 : 6) => m.mesh.lathe({ x, z, sides, rings: rings.map(([r, h]) => [r, y + h]), ...look }); if (!fine) { m.mesh.bar([x, y, z], [x, T + 0.6, z], 0.06, IRON, 4); return; }
-  lathe([[0.17, -0.2], [0.17, 0.12], [0.12, 0.2], [0.1, 0.75], [0.13, 0.82], [0.13, 0.88], [0.06, 1.0], [0.05, 3.1], [0.07, 3.14], [0.07, 3.2], [0.04, 3.28], [0.035, 4.2], [0.07, 4.3], [0.03, 4.36]]); m.mesh.bar(f.at(u - 0.25, o, y + 3.5), f.at(u + 0.25, o, y + 3.5), 0.014, IRON, 5);
-  const q = (a, h, b, k, look, s = 1) => { for (const [p, r] of [[[-1, 1], [1, 1]], [[1, 1], [1, -1]], [[1, -1], [-1, -1]], [[-1, -1], [-1, 1]]]) m.flat(f, [[u + p[0] * a, o + p[1] * a, h], [u + r[0] * a, o + r[1] * a, h], [u + r[0] * b, o + r[1] * b, k], [u + p[0] * b, o + p[1] * b, k]], [p[0] + r[0], p[1] + r[1], s], look); };
-  q(0.11, T, 0.19, T + 0.5, gloss(0xc9c9bd), -0.2); q(0.24, T + 0.5, 0.06, T + 0.72, IRON); q(0.06, T + 0.72, 0.05, T + 0.8, IRON); m.box(f, u - 0.24, u + 0.24, o - 0.24, o + 0.24, T + 0.47, T + 0.5, IRON, { under: true, back: true }); if (near) for (const a of [-1, 1]) for (const b of [-1, 1]) m.mesh.bar(f.at(u + a * 0.11, o + b * 0.11, T), f.at(u + a * 0.19, o + b * 0.19, T + 0.5), 0.011, IRON, 4);
-}
 
 // The hall behind: a slate roof from the chapel's back wall northward, and before it a flat-roofed room whose dark board meets at a corner over the lane (P1569).
 function hall(m, f) {
