@@ -144,6 +144,10 @@ SIGNS = {
     "stores agnes": ("agneS", "cinzel-decorative", 400, 1.0, 0.1, 0, 0.008),
     "post office": ("POST OFFICE", "open-sans-condensed", 700, 1.1, 0.06, 0.1, 0),  # on the hood of a small wall box for letters (P715)
     "eiir": ("EIIR", "tinos", 700, 1.0, 0.1, 0, 0),
+    "rosevean": ("ROSEVEAN", "rokkitt", 800, 1.02, 0.16, 0, 0),  # black letters with stout feet cut in a marble plate (P1427)
+    "rosevean house": ("HOUSE.", "rokkitt", 800, 1.02, 0.22, 0, 0),
+    "rosevean etched": ("ROSEVEAN", "satisfy", 400, 1.1, 0.02, 0, -0.018),  # a round pen script etched on the glass over the door (P1427)
+    "house etched": ("HOUSE", "satisfy", 400, 1.1, 0.02, 0, -0.018),
 }
 FINE = 0.012  # how far a curve may stray from its chords, in capitals
 
