@@ -85,6 +85,11 @@ Made by `node tools/kit/index.mjs` from the source. Do not edit. What each part 
 - `roundHoles(c, y, r)`
 - `roundVent(f, { c, y, r, wide = 0.3, stones = 20, boards = 8, paint, tones, mortar, seed = 1, slats = paint })`
 
+## kit-outdoor.js
+- `slatChair(f, u, o, y0, turn = 0, look = ALUMINIUM)`
+- `cafeTable(f, u, o, y, { l = 0.75, w = 0.75, high = 0.735, round = false, look = ALUMINIUM } = {})`
+- `leaningBoard(f, { u0, u1, o, y0, y1, lean = 0.14, look, thick = 0.03 }, write = null)`
+
 ## drywall.js and garden.js
 - `boulderWall(f, line, { looks, side = 1, wide = 0.6, size = 0.42, seed = 1, round = false })`
 - `clippedHedge(points, { high = 1.8, wide = 1.1, tint = [0x46602c, 0x3a5226, 0x56703a, 0x2f4520], under = 0x263518, leaf = 1, back = 1, coat = 1 }, level)`

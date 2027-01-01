@@ -31,7 +31,7 @@ const THICK = { slate: [0x75706a, 0x827c74, 0x6a6660, 0x8b857c], growth: [0x8f88
 
 // Close to, old rubble whose stones are each their own shape, hardly standing out of broad flush pointing; from further off the same colours in courses.
 const FIT = { size: [0.36, 0.19], big: 0.03, joint: 0.016, swell: 0.013, round: 0.1, grain: 0.07, vary: 0.24, stain: null, lichen: { color: lin(0xb5b2a2), much: 0.05 } };
-const rubble = (m, f, wall, how) => (m.level > 2 ? granite(m, f, wall, 'packed', { ...FIT, ...how, high: undefined }) : granite(m, f, wall, 'coursed', how));
+export const rubble = (m, f, wall, how) => (m.level > 2 ? granite(m, f, wall, 'packed', { ...FIT, ...how, high: undefined }) : granite(m, f, wall, 'coursed', how));
 const stoneLaid = (m, f, wall, how) => granite(m, f, wall, 'coursed', how);
 
 const sash = (u0, u1, y0, y1, grid = [3, 2], more = {}) => ({ u0, u1, y0, y1, style: { split: [], grid }, make: 'sash', paint: WHITE, frame: 0.075, deep: 0.2, sill: false, ajar: false, ...more });
@@ -39,7 +39,7 @@ const box = (m, f, a, b, p, q, y, z, look, c = 0.008) => block(m, f, a, b, p, q,
 const sills = (m, f, holes, look = SILL, out = 0.1, o = 0) => { if (m.level > 0.5) for (const h of holes) box(m, f, h.u0 - 0.1, h.u1 + 0.1, o - 0.05, o + out, h.y0 - 0.09, h.y0, look, 0.012); };
 
 // A plain oblong part under a ridge that runs along it. front, back: [o, y] where each slope crosses its wall; ends: how each gable is made, or null for one that another part hides; over: how far the slates stand out.
-function part(m, f, { a, b, mid, top, front, back, foot = FOOT, how, look, holes = {}, ends = ['wall', 'wall'], slates, over = 0.2, verge = 0.06, cut, walls = [1, 1], spout = BLACK, board = FASCIA, tiles = RIDGEGREY, seed = 1, barge = null, rear = null, gutters = [1, 1] }) {
+export function part(m, f, { a, b, mid, top, front, back, foot = FOOT, how, look, holes = {}, ends = ['wall', 'wall'], slates, over = 0.2, verge = 0.06, cut, walls = [1, 1], spout = BLACK, board = FASCIA, tiles = RIDGEGREY, seed = 1, barge = null, rear = null, gutters = [1, 1] }) {
   const fine = m.level > 1, near = m.level > 2, stone = (g, wall, s) => (how ? (how.size ? rubble : stoneLaid)(m, g, wall, { ...how, seed: seed + s }) : m.wall(g, { ...wall, look })), W = f.across(a, 0, -1), E = f.across(b, 0, 1), D = f.back(0, 0), line = [[back[0], back[1] - 0.06], [mid, top - 0.04], [front[0], front[1] - 0.06]];
   if (walls[0]) stone(f, { u0: a, u1: b, o: front[0], y0: foot, top: [[a, front[1] - 0.06], [b, front[1] - 0.06]], holes: holes.front ?? [] }, 0);
   if (walls[1]) { const w = { u0: -b, u1: -a, o: -back[0], y0: foot, top: [[-b, back[1] - 0.06], [-a, back[1] - 0.06]], holes: holes.back ?? [] }; if (rear) m.wall(D, { ...w, look: rear }); else stone(D, w, 1); }
