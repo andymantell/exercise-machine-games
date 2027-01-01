@@ -2,6 +2,8 @@
 import { AGNES_NEW_HOUSES } from './agnesnewhouses.js';
 import { THE_BARN } from './thebarn.js';
 import { THE_LOOKOUT } from './thelookout.js';
+import { LONGSTONE_TERRACE } from './longstoneterrace.js';
+import { FARMER_BROWNS } from './farmerbrowns.js';
 import { AGNES_STORES } from './agnesstores.js';
 import { BESIDE_BAY_TREE } from './besidebaytree.js';
 import { OLD_TOWN_CAFE } from './oldtowncafe.js';
@@ -30,6 +32,8 @@ import { GARRISON_HOUSES } from './garrisonhouses.js';
 import { POLREATH } from './polreath.js';
 import { ISLAND_BAKERY } from './islandbakery.js';
 import { PHONE_BOX_HOUSES } from './phoneboxhouses.js';
+import { PINE_SHEDS } from './pinesheds.js';
+import { VALLEY_HOUSE } from './valleyhouse.js';
 import { PARADE } from './parade.js';
 import { ALDERSYDE } from './aldersyde.js';
 import { STRAND_ROW } from './strandrow.js';
@@ -303,6 +307,8 @@ export const MADE = {
   ...SUNNYSIDE,
   ...ISLAND_BAKERY,
   ...PHONE_BOX_HOUSES,
+  ...PINE_SHEDS,
+  ...VALLEY_HOUSE,
   ...PARADE,
   ...RIVIERA_HOUSE,
   ...SHEARWATER,
@@ -327,6 +333,8 @@ export const MADE = {
   ...ABBEY_ROW,
   ...THE_BARN,
   ...THE_LOOKOUT,
+  ...LONGSTONE_TERRACE,
+  ...FARMER_BROWNS,
   ...CARNWETHERS,
   ...COUNTRY_HOUSE,
   ...BARNS,
