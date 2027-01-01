@@ -477,12 +477,12 @@ export function palmMops(m, heads, leaves = 60) {
   } });
 }
 
-// A hedge let grow: round shrubs of `leafMound` run together along [u, o] points from y, lumpy on top and at the sides, no two alike; from further off one plain clipped body. looks: its leaves' colours as hex; step: metres between shrubs; many: leaves to a square metre.
-export function looseHedge(m, f, line, y, { high = 1.8, wide = 2, looks, step = 0.85, many = 1000, seed = 1 }) {
-  if (m.level < 2) { hedgeAlong(m, f, line, y, { high: high * 0.96, wide: wide * 0.95, tint: looks.slice(0, 4), coat: 0.7 }); return; }
-  const tones = looks.map((h) => of('render', h)); let n = seed * 17; const inside = { ...tones[2], color: tones[2].color.map((v) => v * 0.45) };
+// A hedge let grow: round shrubs of `leafMound` run together along [u, o] points from y, lumpy on top and at the sides, no two alike; from further off one plain clipped body. looks: its leaves' colours as hex; step: metres between shrubs; many: leaves to a square metre; size, loose: as for `leafMound`, smaller and looser ones beside a camera; shade: how light the dark between its leaves is, a share of their own colour.
+export function looseHedge(m, f, line, y, { high = 1.8, wide = 2, looks, step = 0.85, many = 1000, size, loose, shade = 0.45, under, seed = 1 }) {
+  if (m.level < 2) { hedgeAlong(m, f, line, y, { high: high * 0.96, wide: wide * 0.95, tint: looks.slice(0, 4), coat: 0.7, under }); return; }
+  const tones = looks.map((h) => of('render', h)); let n = seed * 17; const inside = { ...tones[2], color: tones[2].color.map((v) => v * shade) };
   for (let i = 1; i < line.length; i++) { const [a, b] = line[i - 1], [c, d] = line[i], L = Math.hypot(c - a, d - b), k = Math.max(1, Math.round((L - (i < line.length - 1 ? 0 : wide * 0.5)) / step)), e = [(c - a) / L, (d - b) / L], from = i > 1 ? 0 : wide * 0.42, to = L - (i < line.length - 1 ? 0 : wide * 0.42);
-    for (let j = 0; j <= k; j++) { n += 1; if (i > 1 && !j) continue; const t = from + ((to - from) * j) / k, off = (chance(n * 3.1) - 0.5) * wide * 0.14, r = wide * (0.44 + 0.1 * chance(n * 1.7)), [x, , z] = f.at(a + e[0] * t - e[1] * off, b + e[1] * t + e[0] * off, 0), turn = n % tones.length; leafMound(m, [x, z, y], r, high * (0.9 + 0.17 * chance(n * 2.3)), { looks: [tones[turn], tones[turn], ...tones], many, inside, seed: n }); } }
+    for (let j = 0; j <= k; j++) { n += 1; if (i > 1 && !j) continue; const t = from + ((to - from) * j) / k, off = (chance(n * 3.1) - 0.5) * wide * 0.14, r = wide * (0.44 + 0.1 * chance(n * 1.7)), [x, , z] = f.at(a + e[0] * t - e[1] * off, b + e[1] * t + e[0] * off, 0), turn = n % tones.length; leafMound(m, [x, z, y], r, high * (0.9 + 0.17 * chance(n * 2.3)), { looks: [tones[turn], tones[turn], ...tones], many, size, loose, inside, seed: n }); } }
 }
 
 const LITTER = [0x8a5a34, 0x9c6a3e, 0x74492b, 0xa87c4c, 0x6a4a34, 0xb58e5e].map((h) => of('render', h));
@@ -710,6 +710,40 @@ export function featheryTree(m, F, u, o, y, high, leaf = 1, seed = 1, greens = F
   const twig = (p, d, long, thick, depth) => { const bits = depth ? 4 : 6; for (let i = 0; i < bits; i++) { const q = p.map((v, j) => v + (d[j] * long) / bits); m.mesh.bar(p, q, thick * (1 - (0.75 * i) / bits), bark, near ? (depth ? (full > 1 && depth > 1 ? 3 : 4) : 8) : 3); const kids = depth === 0 ? (i ? 4 : 0) : depth === 1 ? (near ? 3 : 2) : 0; for (let k = 0; k < kids; k++) { const a = r() * 6.28, e = [d[0] * 0.6 + Math.cos(a) * wide, 0.55 + d[1] * 0.35, d[2] * 0.6 + Math.sin(a) * wide], l = Math.hypot(...e); twig(q, e.map((v) => v / l), depth ? 0.55 + 0.35 * r() : long * (0.42 - 0.045 * i), thick * (depth ? 0.45 : 0.36), depth + 1); } if (depth) spray(q, d, 0.3); p = q; d = [d[0] + (r() - 0.5) * 0.16, d[1] + 0.05, d[2] + (r() - 0.5) * 0.16]; const l = Math.hypot(...d); d = d.map((v) => v / l); } };
   twig(P, [lean, 1, lean], high * 0.92, high * 0.017, 0);
 }
+
+const VINE_LEAF = [0x55672c, 0x6a7a36, 0x48592a, 0x7c7a3c].map((c) => of('render', c));
+// Old climbers trained along wires across a wall (the cream house by Telegraph Tower, P409): wires: [[u0, u1, y], ...], drawn taut a little off the face `o`; arms: stems [[u, y], ...] with their thickness at the root, { line, r }, gnarled and tapering; leaves: how many young leaves to a metre of stem, in small bunches.
+export function wiredClimber(m, f, { o = 0, wires = [], arms = [], leaves = 26, wood = 0x5b4938, looks = VINE_LEAF, seed = 1 } = {}) {
+  if (m.level < 1) return; const near = m.level > 2, bark = of('render', wood), wire = of('render', 0x77736a);
+  if (near) for (const [a, b, y] of wires) m.mesh.bar(f.at(a, o + 0.045, y), f.at(b, o + 0.045, y), 0.005, wire, 3);
+  arms.forEach(({ line, r = 0.025 }, j) => { const S = seed + j * 31, pts = []; for (let i = 1; i < line.length; i++) { const [a, b] = [line[i - 1], line[i]], n = Math.max(1, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / (near ? 0.14 : 0.6))); for (let k = i > 1 ? 1 : 0; k <= n; k++) pts.push([a[0] + ((b[0] - a[0]) * k) / n, a[1] + ((b[1] - a[1]) * k) / n]); }
+    const at = pts.map(([u, y], i) => { const t = i / (pts.length - 1), w = near ? 0.05 * (chance(S + i * 3.3) - 0.5) : 0; return [...f.at(u + w, o + 0.06 + w * 0.4, y + 0.05 * (near ? chance(S + i * 5.7) - 0.5 : 0)), r * (1 - 0.65 * t)]; }); stem(m, at, bark, { sides: near ? 6 : 3, rough: near ? 0.3 : 0, seed: S }); if (m.level < 2) return;
+    for (let i = 1; i < pts.length; i++) { const [[a, y], [b, z]] = [pts[i - 1], pts[i]], n = Math.round(Math.hypot(b - a, z - y) * leaves * (near ? 1 : 0.35)), bunch = chance(S + Math.floor(i / 3) * 7.1); if (bunch < 0.35) continue; for (let k = 0; k < n; k++) { const s = S + i * 17 + k * 2.9, t = chance(s); oval(m, f, [a + (b - a) * t + 0.16 * (chance(s * 1.3) - 0.5), o + 0.07 + 0.11 * chance(s * 1.9), y + (z - y) * t + 0.24 * (chance(s * 2.3) - 0.35)], [chance(s * 3.1) - 0.5, 1, 0.5], (near ? 0.045 : 0.085) * (0.7 + 0.7 * chance(s * 4.1)), looks[Math.floor(chance(s * 5.3) * looks.length)], 0.95, Math.floor(s)); } }
+  });
+}
+
+const SEEDED = [0xb79a86, 0xa58a76, 0xc4a994, 0x967a66, 0xae8f80].map((c) => of('render', c)), SEEDED_LEAF = [0x5f7430, 0x708438, 0x4f642a].map((c) => of('render', c)), SEEDED_UNDER = [0x3d4722, 0x53502e, 0x63563a, 0x6b5b40].map((c) => ({ ...of('render', c), whole: true })), SEEDED_FAR = [0x86735a, 0x7f7050, 0x8f7a62].map((c) => ({ ...of('render', c), whole: true }));
+// A great old cushion of thrift in turf by the sea, its flowers gone to brown paper, one of many that run into one another (Round Island, P1613): round its middle [x, z, y], r across from there and h high. heads, leaf: looks of the dry heads and of the green between them; many: heads to a square metre close to.
+export function seedThrift(m, [x, z, y], r, h, { heads = SEEDED, leaf = SEEDED_LEAF, many = 1000, seed = 1 } = {}) {
+  const near = m.level > 2, fine = m.level > 1, rings = [[r, y - 0.1], [r * 0.86, y + h * 0.3], [r * 0.62, y + h * 0.7], [r * 0.32, y + h * 0.94], [0, y + h]], far = SEEDED_FAR[seed % 3];
+  if (!fine) { m.mesh.lathe({ x, z, sides: 5, rings: m.level < 1 ? [rings[0], rings[4]] : [rings[0], rings[2], rings[4]], looks: [far, far] }); return; }
+  m.mesh.lathe({ x, z, sides: near ? 10 : 7, rings, looks: near ? SEEDED_UNDER : [SEEDED_UNDER[1], far, far, far] });
+  const n = Math.round(Math.PI * r * r * (near ? many : 125)), size = near ? 0.017 : 0.037;
+  for (let i = 0; i < n; i++) {
+    const s = seed * 17.3 + i * 2.17, t = Math.sqrt(chance(s)) * 1.04, w = chance(s + 0.7) * 6.28318, c = Math.cos(w), e = Math.sin(w), q = Math.min(1, t), up = q < 0.32 ? 1 - 0.19 * q : q < 0.62 ? 0.94 - 0.8 * (q - 0.32) : q < 0.86 ? 0.7 - 1.67 * (q - 0.62) : 0.3 - 2.2 * (q - 0.86), patch = Math.sin(x * 1.9 + c * r * t * 2.3 + seed) * Math.sin(z * 1.7 + e * r * t * 2.1), green = chance(s * 1.3 + 5) < 0.05 + 0.75 * t ** 5 + 0.3 * Math.max(0, patch), k = size * (0.7 + 0.7 * chance(s * 2.1)), p = [x + c * r * t, y + h * up + (near ? 0.035 : 0.02), z + e * r * t];
+    if (green) { const l = (near ? 0.07 : 0.1) * (0.6 + chance(s * 3.1)), b = chance(s * 4.7) * 6.28318, dx = Math.cos(b), dz = Math.sin(b), v = near ? 0.006 : 0.018; m.mesh.blade([[p[0] - dz * v, p[1] - 0.05, p[2] + dx * v], [p[0] + dz * v, p[1] - 0.05, p[2] - dx * v], [p[0] + dx * l * 0.5, p[1] - 0.03 + l, p[2] + dz * l * 0.5]], [c * t, 1.2, e * t], leaf[i % leaf.length]); }
+    else m.mesh.blade([0, 1, 2].map((j) => { const a = j * -2.0944 + s; return [p[0] + Math.cos(a) * k, p[1] - (Math.cos(a) * c + Math.sin(a) * e) * k * t * 0.9, p[2] + Math.sin(a) * k]; }), [c * t * 0.8, 1, e * t * 0.8], heads[i % heads.length]);
+  }
+}
+
+// A climber grown over a roof (the old Heritage Centre at Longstone, P1659): a lumpy coat of leaves on one slope and a low mane along the ridge. f: the house's front; u0, u1: how far it may reach; top, foot: [o, y] of the ridge and of the eave; spread: (u, t) => how thick it grows at u, t of the way down from the ridge, nothing at 0, a full coat from 1; mane: how high it stands over the ridge; looks: its leaves, as looks; the rest as `ivyCoat` has it.
+export function roofIvy(m, f, { u0, u1, top: [oa, ya], foot: [ob, yb], spread, deep = 0.2, mane = 0.3, leaves = 190, size = 0.125, looks = ROOF_IVY, seed = 1 }) {
+  const L = Math.hypot(ob - oa, yb - ya), e = [(oa - ob) / L, (ya - yb) / L], n = [-e[1] * Math.sign(oa - ob), Math.abs(e[0])], g = { t: f.t, n: f.n, at: (u, o, v) => f.at(u, ob + e[0] * v + n[0] * o, yb + e[1] * v + n[1] * o) };
+  ivyCoat(m, g, { u0, u1, y0: 0, y1: L, spread: (u, v) => spread(u, 1 - v / L), deep, leaves, size, looks, seed, shade: m.level > 2 ? null : looks[0] });
+  if (!mane || m.level < 1) return; const step = m.level > 2 ? 0.75 : 1.5;
+  for (let u = u0, i = 0; u < u1; u += step, i++) { const k = Math.min(1, spread(u, 0.02)); if (k < 0.3) continue; const [x, , z] = f.at(u, oa, 0), j = chance(seed + i * 3.7); leafMound(m, [x, z, ya - 0.12], 0.42 + 0.3 * j, mane * (0.6 + 0.9 * j) * k + 0.12, { looks, afar: looks, many: 900, size: 0.085, loose: 1.6, inside: looks[0], seed: seed * 7 + i }); }
+}
+const ROOF_IVY = [0x5d7430, 0x6f8638, 0x4d6428, 0x86984a, 0x798c3e].map((h) => of('render', h));
 
 const CLIMBING = [0x24381f, 0x2c4427, 0x1e3020, 0x36502d, 0x293f2c].map((c) => of('render', c)), CLIMBING_STEM = of('concrete', 0x5d5142);
 // A climber trained up a wall in one narrow column of small dark leaves, ragged at its edges (the outbuilding behind Porthcressa, P1121): its middle at u on the face o = 0 of f, from y0 to y1; wide: how wide at its foot, half that at its top.
