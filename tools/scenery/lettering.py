@@ -27,6 +27,14 @@ SIGNS = {
     "plank cakes": ("CAKES", "special-elite", 400, 1.1, 0.12, 0, 0.03),
     "speros": ("Speros", "nothing-you-could-do", 400, 1.0, 0.0, 0, 0.045),  # white brush writing on a blue-grey board over the door (P456)
     "tearaway": ("TEARAWAY", "gelasio", "700-italic", 1.0, 0.05, 0, 0),  # a gig's bow (P456 shows its last letters)
+    "deck top": ("Top Deck", "tinos", 700, 1.0, 0.03, 0.05, 0),  # white on a dark blue plate by Quarter Deck's door (P1499), as are the next two
+    "deck mid": ("Midships", "tinos", 700, 1.0, 0.03, 0.05, 0),
+    "deck quarter": ("Quarter Deck", "tinos", 700, 1.0, 0.03, 0.05, 0),
+    "albany": ("ALBANY", "besley", 800, 1.1, 0.09, 0, 0),  # cut in marble and blacked, a wide slab serif (P1399), as is the next
+    "house": ("HOUSE.", "besley", 800, 1.1, 0.09, 0, 0),
+    "number 31": ("31", "arimo", 700, 1.0, 0.03, 0, 0),  # big and black on a white porch (P1568)
+    "great": ("Great", "dm-serif-display", 400, 1.0, 0.03, 0, 0),  # white on a slate (P1549), as is the next
+    "ganilly": ("Ganilly", "dm-serif-display", 400, 1.0, 0.03, 0, 0),
     "inn the": ("The", "im-fell-english", 400, 1.0, 0.04, 0, 0.01),  # the Old Town Inn's green sign, big and small capitals (P1545)
     "inn ld": ("LD", "im-fell-english", 400, 1.0, 0.04, 0, 0.01),
     "inn t": ("T", "im-fell-english", 400, 1.0, 0.04, 0, 0.01),

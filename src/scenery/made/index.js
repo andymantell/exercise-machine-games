@@ -76,6 +76,8 @@ import { CARRON_CHALET } from './carronchalet.js';
 import { GREEN_CHALETS } from './greenchalets.js';
 import { CHY_CARN } from './chycarn.js';
 import { CHURCH_STREET } from './churchstreet.js';
+import { QUARTER_DECK } from './quarterdeck.js';
+import { HAYCOCKS } from './haycocks.js';
 import { BUZZA_STREET } from './buzzastreet.js';
 import { CLAREMONT } from './claremont.js';
 import { CLAREMONT_ROW } from './claremontrow.js';
@@ -183,6 +185,8 @@ export const MADE = {
   ...SOLEIL_BEACH,
   ...PAINTED_TERRACE, ...EVERGREEN,
   ...CHURCH_STREET,
+  ...QUARTER_DECK,
+  ...HAYCOCKS,
   ...BUZZA_STREET,
   ...CLAREMONT,
   ...CLAREMONT_ROW,
