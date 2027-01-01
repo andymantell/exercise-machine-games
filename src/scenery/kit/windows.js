@@ -495,6 +495,13 @@ export function upAndOver(m, f, { u0, u1, y0, y1, o = 0, deep = 0.1, look = UPOV
   for (const u of [u0, u1 - 0.05]) m.box(f, u, u + 0.05, b, b + 0.03, y0, y1, look); m.box(f, (u0 + u1) / 2 - 0.05, (u0 + u1) / 2 + 0.05, b + 0.014, b + 0.05, y0 + (y1 - y0) * 0.38, y0 + (y1 - y0) * 0.38 + 0.035, HANDLE, { under: true });
 }
 
+// A garage door of raised panels under each other in `rows` and `cols`, a dark joint between the rows (the store under Buzza Hill, P102). u0..u1, y0..y1: the opening; o: the wall's face, `deep` in front of the door; joint: how high the dark line is.
+export function panelGarage(m, f, { u0, u1, y0, y1, o = 0, deep = 0.1, look = UPOVER, rows = 4, cols = 4, joint = 0.03 }) {
+  const b = o - deep, h = (y1 - y0) / rows, w = (u1 - u0 - 0.1) / cols; if (m.level < 2) { m.flat(f, [[u0, b, y0], [u1, b, y0], [u1, b, y1], [u0, b, y1]], [0, 1, 0], look); return; }
+  m.flat(f, [[u0, b, y0], [u1, b, y0], [u1, b, y1], [u0, b, y1]], [0, 1, 0], HANDLE);
+  for (let i = 0; i < rows; i++) { const p = y0 + i * h, q = p + h - (i < rows - 1 ? joint : 0); m.box(f, u0, u1, b, b + 0.03, p, q, look, { under: true }); if (m.level > 2) for (let j = 0; j < cols; j++) { const a = u0 + 0.05 + j * w; block(m, f, a + 0.05, a + w - 0.05, b + 0.03, b + 0.05, p + 0.07, q - 0.07, look, { c: 0.016 }); } }
+}
+
 // A fire station's or workshop's door of broad level panels that slides up under the roof, a row of small dark lights with round corners in one of them (P510). u0..u1, y0..y1: its leaf, which may run on behind the piers; o: the wall's face, `deep` in front of it; lights: [[u0, u1], ...] at y0 `sill` to `head`.
 export function sectionalDoor(m, f, { u0, u1, y0, y1, o = 0, deep = 0.4, look = UPOVER, panel = 0.5, lights = [], sill = 0, head = 0 }) {
   const b = o - deep, n = m.level > 2 ? Math.round((y1 - y0) / panel) : 1, h = (y1 - y0) / n, t = look.color; for (let i = 0; i < n; i++) { const y = y0 + i * h; m.flat(f, [[u0, b, y + (n > 1 ? 0.012 : 0)], [u1, b, y + (n > 1 ? 0.012 : 0)], [u1, b, y + h], [u0, b, y + h]], [0, 1, 0], look); if (n > 1) { m.flat(f, [[u0, b - 0.01, y], [u1, b - 0.01, y], [u1, b, y + 0.012], [u0, b, y + 0.012]], [0, 1, 0], { ...look, color: t.map((v) => v * 0.55) }); for (const k of [0.33, 0.66]) m.flat(f, [[u0, b + 0.002, y + h * k], [u1, b + 0.002, y + h * k], [u1, b + 0.002, y + h * k + 0.008], [u0, b + 0.002, y + h * k + 0.008]], [0, 1, 0], { ...look, color: t.map((v) => v * 0.86) }); } }

@@ -15,6 +15,7 @@ import { OLD_LANE } from './oldlane.js';
 import { LOWER_TOWN_FARM } from './lowertownfarm.js';
 import { GARABEARA } from './garabeara.js';
 import { PERIGLIS_COTTAGE } from './perigliscottage.js';
+import { BUZZA_LANE_HOUSE } from './buzzalanehouse.js';
 import { BULBSHOP } from './bulbshop.js';
 import { NETTED_BARN } from './nettedbarn.js';
 import { VICARAGE } from './vicarage.js';
@@ -374,6 +375,7 @@ export const MADE = {
   ...CLAREMONT_ROW,
   ...SAMPHIRE,
   ...MONAVEEN,
+  ...BUZZA_LANE_HOUSE,
   ...MERRICKTOWN,
   ...ROSEVEAN,
   ...GODOLPHIN,
