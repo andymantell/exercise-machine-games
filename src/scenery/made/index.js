@@ -115,6 +115,7 @@ import { BRYHER_COMMUNITY } from './bryhercommunity.js';
 import { BRYHER_HILLSIDE } from './bryherhillside.js';
 import { BRYHER_LANE } from './bryherlane.js';
 import { GREAT_PORTH_FARM } from './greatporthfarm.js';
+import { GREAT_PORTH_SHORE } from './greatporthshore.js';
 import { BRYHER_VERONICA } from './bryherveronica.js';
 import { BRYHER_POST } from './bryherpost.js';
 import { VINE_CAFE } from './vinecafe.js';
@@ -603,6 +604,7 @@ export const MADE = {
   ...BRYHER_HILLSIDE,
   ...BRYHER_LANE,
   ...GREAT_PORTH_FARM,
+  ...GREAT_PORTH_SHORE,
   ...BRYHER_VERONICA,
   ...BRYHER_POST,
   ...VINE_CAFE,

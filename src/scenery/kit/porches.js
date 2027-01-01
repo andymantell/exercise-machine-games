@@ -760,3 +760,26 @@ export function nissenHut(m, f, { u0, u1, mid, r, spring, foot, ends = [[], []],
   }
 }
 const NISSEN = [0x5a5257, 0x635a5c, 0x524a4e, 0x6a605c, 0x5f5651, 0x6f5c50];
+
+// A strip of old glass let into a half-round roof, along it, in a broad painted frame (the boat shed on Great Porth, P94). The roof is the circle round [o, y] of radius r; u0, u1: the frame's ends; from, to: where on the circle it starts and stops, in degrees from the side of less o over the top; bays: panes along it; rows: panes round it; rim: how broad the frame is; some panes have gone milky.
+export function archedLights(m, f, { u0, u1, o, y, r, from, to, bays = 6, rows = 1, rim = 0.3, lift = 0.05, paint = gloss(0xcfc8bd), glass = gloss(0x3f4d57, 'varnish'), milky = gloss(0x93a0a8, 'varnish'), seed = 1 }) {
+  const R = r + lift, rad = Math.PI / 180, e = rim / R / rad, P = (u, a, k = 0) => [u, o - Math.cos(a * rad) * (R + k), y + Math.sin(a * rad) * (R + k)], n = m.level > 2 ? 4 : 2, sheet = (a, b, p, q, look, k = 0, parts = n) => { for (let i = 0; i < parts; i++) { const s = p + ((q - p) * i) / parts, t = p + ((q - p) * (i + 1)) / parts, w = ((s + t) / 2) * rad; m.flat(f, [P(a, s, k), P(b, s, k), P(b, t, k), P(a, t, k)], [0, -Math.cos(w), Math.sin(w)], look); } };
+  if (m.level < 2) { sheet(u0, u1, from, to, paint, 0.03, 2); sheet(u0 + rim, u1 - rim, from + e, to - e, glass, 0.08, 1); return; }
+  for (const [a, b, p, q] of [[u0, u1, from, from + e], [u0, u1, to - e, to], [u0, u0 + rim, from + e, to - e], [u1 - rim, u1, from + e, to - e]]) sheet(a, b, p, q, paint, 0.03);
+  for (const [a, t] of [[u0, -1], [u1, 1]]) for (let i = 0; i < n; i++) { const s = from + ((to - from) * i) / n, q = from + ((to - from) * (i + 1)) / n; m.flat(f, [P(a, s, -lift), P(a, q, -lift), P(a, q, 0.03), P(a, s, 0.03)], [t, 0, 0], paint); } // its edge, down to the sheets
+  for (const [a, t] of [[from, -1], [to, 1]]) m.flat(f, [P(u0, a, -lift), P(u1, a, -lift), P(u1, a, 0.03), P(u0, a, 0.03)], [0, t * Math.sin(a * rad), t * Math.cos(a * rad)], paint);
+  const A = u0 + rim, L = (u1 - u0 - 2 * rim) / bays, B = from + e, D = (to - from - 2 * e) / rows;
+  for (let i = 0; i < bays; i++) for (let j = 0; j < rows; j++) sheet(A + i * L, A + (i + 1) * L, B + j * D, B + (j + 1) * D, chance(seed + i * 3.7 + j * 9.1) > 0.72 ? milky : glass, 0, 2);
+  for (let i = 1; i < bays; i++) for (let k = 0; k < n; k++) m.mesh.bar(f.at(...P(A + i * L, B + ((to - e - B) * k) / n, 0.015)), f.at(...P(A + i * L, B + ((to - e - B) * (k + 1)) / n, 0.015)), 0.03, paint, 4);
+  for (let j = 1; j < rows; j++) m.mesh.bar(f.at(...P(A, B + j * D, 0.015)), f.at(...P(u1 - rim, B + j * D, 0.015)), 0.03, paint, 4);
+}
+
+// A garden tunnel of white film over hoops, as growers have them, clear film or net along its feet where what grows inside shows green (above Great Porth, P94). Along u from u0 to u1, half wide to either side of o, high over the ground; y: the ground at [u0, u1]; skirt: how far up the clear part goes, as a share of the height; patch: [u, u], a length whose film is newer and bluer.
+export function filmTunnel(m, f, { u0, u1, o, half = 1.9, y: [ya, yb], high = 2.2, hoops = 7, skirt = 0.42, film = of('render', 0xe9edf0), clear = of('render', 0x869a92), patch = null, hoop = gloss(0xb9c0c0, 'grey'), seed = 1 }) {
+  const near = m.level > 2, n = near ? 16 : m.level > 1 ? 12 : 6, land = (u) => ya + ((yb - ya) * (u - u0)) / (u1 - u0), at = (u, a, k = 1) => [u, o - half * Math.cos(a) * k, land(u) - 0.05 + (high + 0.05) * Math.sin(a) ** 0.8 * k], k = m.level > 1 ? hoops - 1 : 1, tone = (c, v) => ({ ...c, whole: true, color: c.color.map((q) => q * v) });
+  for (let i = 0; i < k; i++) { const a = u0 + ((u1 - u0) * i) / k, b = u0 + ((u1 - u0) * (i + 1)) / k, c = (a + b) / 2, dip = near ? 0.985 : 1, blue = patch && c > patch[0] && c < patch[1];
+    for (let j = 0; j < n; j++) { const s = (Math.PI * j) / n, t = (Math.PI * (j + 1)) / n, w = (s + t) / 2, low = Math.sin(w) ** 0.8 < skirt, v = 0.97 + 0.05 * chance(seed + i * 5.1 + j * 0.9), look = low ? tone(clear, v * (0.8 + 0.3 * chance(seed + i * 2.3 + j))) : tone(blue ? { ...film, color: [film.color[0] * 0.91, film.color[1] * 0.96, film.color[2]] } : film, v);
+      for (const [p, q, e, g] of near ? [[a, c, 1, dip], [c, b, dip, 1]] : [[a, b, 1, 1]]) m.flat(f, [at(p, s, e), at(q, s, g), at(q, t, g), at(p, t, e)], [0, -Math.cos(w), Math.sin(w)], look); } }
+  const ring = (u) => Array.from({ length: n + 1 }, (_, j) => at(u, (Math.PI * j) / n)); for (const [u, s] of [[u0, -1], [u1, 1]]) { m.flat(f, ring(u), [s, 0, 0], tone(film, 0.94)); if (m.level < 2) continue; const q = u + s * 0.02, d = [[q, o - 0.45, land(u)], [q, o + 0.45, land(u)], [q, o + 0.45, land(u) + 1.85], [q, o - 0.45, land(u) + 1.85]]; for (let i = 0; i < 4; i++) m.mesh.bar(f.at(...d[i]), f.at(...d[(i + 1) % 4]), 0.022, hoop, 4); }
+  if (m.level > 1) for (let i = 0; i <= k; i++) { const p = ring(u0 + ((u1 - u0) * i) / k); for (let j = 1; j <= n; j++) m.mesh.bar(f.at(...p[j - 1]), f.at(...p[j]), 0.016, hoop, 4); }
+}
