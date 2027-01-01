@@ -10,6 +10,7 @@ import { createSea, liveConditions, smoothEdges } from '../sea/index.js';
 import { setLive } from '../sea/choice.js';
 import { createGeography } from '../scilly/index.js';
 import { createScenery } from '../scenery/index.js';
+import { createSound } from '../sound/index.js';
 import { setWorld } from '../boats/load.js';
 import { createScillonian } from '../boats/scillonians/traffic.js';
 import { SCILLONIANS } from '../boats/scillonians/index.js';
@@ -65,6 +66,7 @@ export async function createWorld(q, { status, say = callout, conditions }) {
   const ctx = { renderer, scene, camera, env, detail, year: +(q.get('islands') ?? TODAY), raceYear: +(q.get('year') ?? TODAY), lifeboats: q.get('lifeboats') ?? 'all', query: q,
     still: q.has('shot') ? globalThis.__still ?? null : null }; // the picture a tool is going to take, if it says so before the page runs: { at: [x, y, z], fov, height (its pixels), wait: nothing is drawn while this is true }
   setWorld(ctx);
+  const sound = ctx.sound = createSound(ctx); // before the rest is made, so that any of it may keep hold of it
 
   status('Charting the islands…');
   const geography = await createGeography(ctx);
@@ -88,6 +90,8 @@ export async function createWorld(q, { status, say = callout, conditions }) {
     await lyonesse.begin({ year: ctx.year, date, time, level });
     await ambulance.begin({ year: ctx.year, level, racing, free: lyonesse.idle });
   };
+
+  sound.begin({ sea, geography, scenery, hulls: () => [['lyonesse', 'launch', lyonesse.hull, lyonesse.group], ['ambulance', 'launch', ambulance.hull, ambulance.group], ['ship', 'ship', scillonian.ship, scillonian.group]].filter((h) => h[3].visible).concat(page.afloat().launches.map((h, i) => [`launch ${i}`, 'launch', h])) });
 
   let page = null, comments = null, review = null, shooting = false, time = 0, owed = 0;
   const still = () => !!comments?.busy || shooting; // all stands still for a comment, or a photograph
@@ -119,6 +123,7 @@ export async function createWorld(q, { status, say = callout, conditions }) {
     lyonesse.update(dt, time, [...hulls, ...underWay, ...(ambulance.out ? [ambulance.hull] : [])]);
     ambulance.update(dt, time, [...hulls, ...underWay, ...(lyonesse.group.visible && Math.abs(lyonesse.hull.speed) > 0.3 ? [lyonesse.hull] : [])], camera.position);
     sea.update(dt, time, camera); meter.mark('ship and sea');
+    sound.update(dt, camera, time); meter.mark('sound');
     page.panel?.(); meter.mark('panel');
     if (!ctx.still?.wait) sea.render(scene, camera); meter.mark('drawing');
     meter.end(); bench?.end();

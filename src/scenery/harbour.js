@@ -3,7 +3,7 @@
 // They lie to the wind, ride the sea, and at low water sit on the sand.
 //
 // How much is drawn follows the machine: far off, a few hundred triangles a boat; nearer, the light model; close to on a strong machine, the full one.
-// createHarbour(ctx, heightAt) resolves to { group, update(camera, sea, time, year, raceYear), settle(camera) }. raceYear: whose launches lie at home, if not that year's.
+// createHarbour(ctx, heightAt) resolves to { group, boats (the typical ones: kind, matrix and whether shown), update(camera, sea, time, year, raceYear), settle(camera) }. raceYear: whose launches lie at home, if not that year's.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
@@ -165,7 +165,7 @@ export async function createHarbour(ctx, heightAt) {
       k.far.count = 0; if (k.lite) k.lite.count = 0; if (recast) k.cast.count = 0;
       k.own.forEach((b, i) => {
         const shown = here(b) && b.share < part && year >= (MOULDED[name] ?? 0), d = Math.hypot(eye.x - b.x, eye.y, eye.z - b.z), full = shown && (only ? only === 'full' : finer >= FINE && d < FULL * finer);
-        if (full && !k.full) waits.push(want(name, 'full'));
+        b.shown = shown; if (full && !k.full) waits.push(want(name, 'full'));
         b.near = shown ? toward(b.near, full && !!k.full) : 0; if (b.near && !b.root) alone(b); if (b.root) { b.root.visible = b.near > 0; b.fade.value = b.near || 1; }
         if (!shown) { b.mid = undefined; return; } seat(b, i, d); tie(b, d);
         if (b.near) { b.root.matrix.copy(b.matrix); hold(b); } if (b.near < 0.5 && recast) write(k.cast, b);
@@ -188,5 +188,5 @@ export async function createHarbour(ctx, heightAt) {
     if (buoys.visible) marks.forEach(([x, z, big, , at], i) => { if (open.has(at)) risers.add(top.set(x, Math.max(afloat[i], heightAt(x, z)) - 0.2 * big, z), x, z, ux, uz, level, 0.02 + 0.012 * big); }); risers.end();
     return waits;
   };
-  return { group, update, as: (model) => { only = model; }, settle: async (camera) => { for (let i = 0; i < 2; i++) await Promise.all(update(camera, null, 0, ctx.year, ctx.raceYear)); last = null; } };
+  return { group, boats, update, as: (model) => { only = model; }, settle: async (camera) => { for (let i = 0; i < 2; i++) await Promise.all(update(camera, null, 0, ctx.year, ctx.raceYear)); last = null; } };
 }
