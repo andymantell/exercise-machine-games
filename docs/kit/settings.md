@@ -65,7 +65,6 @@ Chimneys: shafts, pots and cowls.
 - `oldStack(f, [u0, u1, o0, o1, y0, y1], { far = WEATHERED_FAR, ...more } = {})`: An old stone stack worn to a rounded block, lichen on it; courses: heights of its joints over y0. Two, one on the other, make a stack that steps in.
 - `turnedPot(f, u, o, rings, look)`: A pot or cowl of any outline, turned: rings are [[how wide from its middle, height], ...] from the foot up.
 - `blockStack(f, u, o, w, l, y0, y1, look)`: A stack that is one block, with nothing standing out round its top: its middle at u, o, w by l.
-- `turnedPot(f, u, o, rings, look)`: A pot by its `rings`, [radius, height] from the foot up.
 - `cowledStack(f, u0, u1, o0, o1, foot, neck, top)`: A rendered stack: straight, then a band standing out, from which the cap leans in to its flat top; a black steel cowl of three rings.
 - `steppedStack(f, u0, u1, o0, o1, stages, look, pots)`: A stack of old stone: [y0, y1, how much it stands out] a stage.
 - `squareStack(f, u, o, l, y0, y1, w = 0.62, look = BUFF, pot = 1)`: A rendered square stack, its middle at u, o: a slab for its cap, lead round its foot, one red pot (pot 0: none).
@@ -92,7 +91,7 @@ What is fixed to a house: aerials, lamps, name slates, meters, pipes.
 - `boomAerial(f, a, b, n, wide, look = IRON)`: A television aerial of the old sort: a boom from one point [u, o, y] to another, `n` rods across it, each `wide` long.
 - `wallAerial(f, u, o, y, l)`: A television aerial lying flat along a wall, l long.
 - `slackWire(a, b, drop, r = 0.012)`: A wire between two places [x, y, z] that hangs `drop` at its middle.
-- `telegraphPole(f, u, o, y0, y1)`: A telegraph pole with the cap its wires run to.
+- `cappedPole(f, u, o, y0, y1)`: A telegraph pole with the cap its wires run to.
 - `lifebuoy(f, u, o, y, r)`: A cork lifebuoy hung on a wall, r its radius: white with four red bands, a line looped round it.
 - `streetLamp(f, u, o, y0)`: A street lamp: a black iron post, its glass wider above, a hood and a ball.
 - `wallCable(f, pts, o = 0.035)`: A thin cable along a wall through places [u, y].

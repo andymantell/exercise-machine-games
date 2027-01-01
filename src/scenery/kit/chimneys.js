@@ -57,9 +57,6 @@ export const turnedPot = (m, f, u, o, rings, look) => { if (m.level < 0.5) retur
 // A stack that is one block, with nothing standing out round its top: its middle at u, o, w by l.
 export const blockStack = (m, f, u, o, w, l, y0, y1, look) => (m.level > 2 ? block(m, f, u - w / 2, u + w / 2, o - l / 2, o + l / 2, y0, y1, look, { back: true, c: 0.03 }) : m.box(f, u - w / 2, u + w / 2, o - l / 2, o + l / 2, y0, y1, look, { back: true }));
 
-// A pot by its `rings`, [radius, height] from the foot up.
-export const turnedPot = (m, f, u, o, rings, look) => { if (m.level < 0.5) return; const [x, , z] = f.at(u, o, 0); m.mesh.lathe({ x, z, sides: m.level > 2 ? 18 : 8, rings, ...look }); };
-
 const WALL = of('render', 0xf1eee6);
 const BAND = of('render', 0xfaf8f3);
 const BLACK = gloss(0x1c1d1f, 'black');

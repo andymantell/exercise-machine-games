@@ -65,7 +65,7 @@ export const slackWire = (m, a, b, drop, r = 0.012) => { if (m.level > 1) { cons
 
 const box = (m, f, a, b, p, q, y, z, look, c = 0.008) => block(m, f, a, b, p, q, y, z, look, { back: true, c });
 // A telegraph pole with the cap its wires run to.
-export function telegraphPole(m, f, u, o, y0, y1) {
+export function cappedPole(m, f, u, o, y0, y1) {
   const wood = of('concrete', 0x6a6256), P = (h) => f.at(u, o, h); m.mesh.bar(P(y0 - 0.2), P((y0 + y1) / 2), 0.135, wood, m.level > 2 ? 14 : 6); m.mesh.bar(P((y0 + y1) / 2), P(y1), 0.115, wood, m.level > 2 ? 14 : 6); if (m.level < 2) return;
   m.mesh.bar(P(y1), P(y1 + 0.03), 0.13, IRON_SLACKWIRE, 12);
   box(m, f, u - 0.11, u + 0.11, o + 0.1, o + 0.2, y1 - 0.45, y1 - 0.15, IRON_SLACKWIRE); box(m, f, u - 0.05, u + 0.05, o + 0.11, o + 0.14, y0 + 1.5, y0 + 1.72, gloss(0xe8e2c0));
