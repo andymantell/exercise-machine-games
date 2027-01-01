@@ -1,7 +1,7 @@
 // Chimneys: shafts, pots and cowls.
 import { stump } from '../hewn.js';
 import { block, chance } from '../kit.js';
-import { gloss, hexes, of, outward as side, xz } from './basics.js';
+import { gloss, hexes, of, outward as side, tint, xz } from './basics.js';
 import { lin } from '../looks.js';
 import { granite } from '../recipes.js';
 import { laidWall, OLD_RUBBLE as OLD } from './walls.js';
@@ -173,4 +173,11 @@ export function tiledPot(m, f, u, o, y, { high = 0.42, r = 0.12, look = of('conc
   chimneyPot(m, f, u, o, y, high, look, r); if (m.level < 2) return; const n = m.level > 2 ? 9 : 4, R = r * 1.3, l = r * 1.25, h = y + high + 0.01, P = (a, e, k = R) => { const c = Math.cos(a) * k, s = h + Math.sin(a) * k * 0.95; return way === 'o' ? [u + c, o + e, s] : [u + e, o + c, s]; };
   for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI, b = ((i + 1) / n) * Math.PI, t = (a + b) / 2, out = way === 'o' ? [Math.cos(t), 0, Math.sin(t)] : [0, Math.cos(t), Math.sin(t)], k = R - 0.018; m.flat(f, [P(a, -l), P(b, -l), P(b, l), P(a, l)], out, look); m.flat(f, [P(a, -l, k), P(b, -l, k), P(b, l, k), P(a, l, k)], out.map((v) => -v), { ...look, color: look.color.map((v) => v * 0.5) });
     for (const e of [-l, l]) m.flat(f, [P(a, e), P(b, e), P(b, e, k), P(a, e, k)], way === 'o' ? [0, Math.sign(e), 0] : [Math.sign(e), 0, 0], look); }
+}
+
+// A plain broad stack that stands on a ridge across the wall between two houses (Church Street, P24, P22): cement, a thin course near its top, short pots in a row along o. y: the ridge.
+export function partyStack(m, f, u, [o0, o1], y, top, look, { wide = 0.58, pots = 3, clay = of('pantile', 0x9a5a40), high = 0.28 } = {}) {
+  const a = u - wide / 2, b = u + wide / 2; if (m.level < 1) { m.box(f, a, b, o0, o1, y - 0.5, top, look, { back: true }); return; }
+  const c = { c: 0.02, back: true }; block(m, f, a, b, o0, o1, y - 0.6, top - 0.16, look, c); block(m, f, a - 0.05, b + 0.05, o0 - 0.05, o1 + 0.05, top - 0.16, top - 0.06, look, c); block(m, f, a, b, o0, o1, top - 0.06, top, look, c);
+  for (let i = 0; i < pots; i++) chimneyPot(m, f, u, o0 + ((o1 - o0) * (i + 0.5)) / pots, top, high, tint(clay, i + u), 0.11);
 }
