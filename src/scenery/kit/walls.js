@@ -520,7 +520,7 @@ export function boardedBarn(m, f, { u0, u1, ridge: [om, ym], front, back, foot, 
 }
 
 // The dressed stones round openings, as `blocks` for `laidWall`: up each side of every hole big ones and small ones in turn, and one long one over it (P829, P1434). long: how far the big and the small ones reach into the wall; high: about how tall each is; over: the lintel's height, 0 for none; keep: [from, to] along the wall that no stone may pass.
-export function dressings(holes, { long: [far, short] = [0.5, 0.3], high = 0.42, over = 0.36, keep = [-1e9, 1e9] } = {}) {
+export function jambStones(holes, { long: [far, short] = [0.5, 0.3], high = 0.42, over = 0.36, keep = [-1e9, 1e9] } = {}) {
   return holes.flatMap((h, j) => { const n = Math.max(1, Math.round((h.y1 - h.y0 + 0.1) / high)), e = (h.y1 - h.y0 + 0.1) / n, cut = (a, b, y, t) => (b < keep[0] + 0.12 || a > keep[1] - 0.12 ? [] : [[Math.max(a, keep[0]), Math.min(b, keep[1]), y, t]]);
     const near = (u) => Math.min(...holes.filter((q) => q !== h && q.y0 < h.y1 && q.y1 > h.y0).map((q) => Math.max(q.u0 - u, u - q.u1)).filter((d) => d > 0), 9) / 2; // not into the next hole's own
     const sides = Array.from({ length: n }, (_, i) => { const y = h.y0 - 0.1 + i * e, w = (k) => Math.min(near(k > 0 ? h.u1 : h.u0), (((i + j + (k > 0)) % 2 ? far : short) * (0.85 + 0.3 * chance(i * 3.1 + j * 7.7 + k)))); return [...cut(h.u0 - w(-1), h.u0 - 0.012, y + 0.008, y + e - 0.008), ...cut(h.u1 + 0.012, h.u1 + w(1), y + 0.008, y + e - 0.008)]; }).flat();

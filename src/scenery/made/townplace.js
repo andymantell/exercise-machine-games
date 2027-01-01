@@ -11,7 +11,7 @@ import { torSlab } from '../kit/ground.js';
 import { grow } from '../kit/planting.js';
 import { flatRoom } from '../kit/porches.js';
 import { leanRoof } from '../kit/roofs.js';
-import { dressings, gabledBlock, gabledCross } from '../kit/walls.js';
+import { jambStones, gabledBlock, gabledCross } from '../kit/walls.js';
 import { boxSash, casement, sills } from '../kit/windows.js';
 import { copedWall } from '../kit/yardwalls.js';
 
@@ -28,7 +28,7 @@ const leaf = (u0, u1, y0, y1, paint) => ({ u0, u1, y0, y1, style: 'door', leaf: 
 // The granite end of the long house, its gable blind, with the small wing that looks over the garden wall.
 function granite(m) {
   const roof = { cover: COVER, crest: CREST, spout: BLACK, foot: 31.0 }, front = [two(0.7, 1.8, 33.5, 34.4), two(7.4, 8.5, 32.3, 33.5)];
-  gabledBlock(m, A, { ...roof, u0: 0, u1: 9.55, ridge: [-2.5, 36.94], front: { o: 0, eave: [0.15, 34.83] }, back: { o: -5.1, eave: [-5.25, 34.86] }, over: [0, 0.08], barge: { look: of('concrete', 0x6b6861), high: 0.1 }, slates: slates(SLATE, 0.15, 9.5, 4), seed: 5, walls: { front: { ...HOUSE, holes: front, blocks: dressings(front) }, back: { look: GRANITE.look, holes: [] }, right: HOUSE, left: { look: LIME, foot: 34.5 } } });
+  gabledBlock(m, A, { ...roof, u0: 0, u1: 9.55, ridge: [-2.5, 36.94], front: { o: 0, eave: [0.15, 34.83] }, back: { o: -5.1, eave: [-5.25, 34.86] }, over: [0, 0.08], barge: { look: of('concrete', 0x6b6861), high: 0.1 }, slates: slates(SLATE, 0.15, 9.5, 4), seed: 5, walls: { front: { ...HOUSE, holes: front, blocks: jambStones(front) }, back: { look: GRANITE.look, holes: [] }, right: HOUSE, left: { look: LIME, foot: 34.5 } } });
   sills(m, A, front, PALE, 0.08);
   // the wing to the south: white boards up its gable, a long stone over its window
   const hole = two(4.58, 5.54, 32.35, 33.07);

@@ -11,7 +11,7 @@ import { bentPipe } from '../kit/fittings.js';
 import { roundPot, splayedBench, wallPot } from '../kit/furniture.js';
 import { grow, palmTree, set } from '../kit/planting.js';
 import { leanRoof } from '../kit/roofs.js';
-import { gabledBlock, gabledCross, dressings, laidWall } from '../kit/walls.js';
+import { gabledBlock, gabledCross, jambStones, laidWall } from '../kit/walls.js';
 import { boxSash, casement, sills } from '../kit/windows.js';
 
 const R = new Frame(2888.68, -5402.66, 0.8744, -0.4852), J = 14.66, L = 31.95, SPLIT = 18.3, box = edged(0.006);
@@ -31,7 +31,7 @@ const grown = (ridge, long, seed, all = 0.05) => ({ ...SLATE, grown: lichen({ ri
 function lower(m) {
   const up = [sash(2.5, 3.35, 24.2, 25.4), sash(4.8, 5.6, 24.25, 25.42), sash(7.0, 7.8, 24.35, 25.42), sash(11.85, 12.65, 24.35, 25.42)], down = [sash(2.5, 3.35, 22.4, 23.65), sash(7.0, 7.8, 22.6, 23.8), sash(12.0, 12.7, 22.85, 23.95)], door = leaf(10.0, 10.8, 21.9, 23.9, WHITE);
   const roof = { cover: COVER, crest: CREST, spout: BLACK, foot: 20.9 };
-  gabledBlock(m, R, { ...roof, u0: 0, u1: J, ridge: [-2.63, 27.55], front: { o: 0, eave: [0.1, 25.95] }, back: { o: -4.9, eave: [-5.02, 26.25] }, fascia: WHITE, barge: { look: of('concrete', 0x6a655d), high: 0.12 }, slates: grown(0.5, J, 4), over: [0.07, 0], seed: 5, walls: { front: { ...LOWER, holes: [...up, ...down, door], blocks: dressings([...up, ...down, door], { long: [0.62, 0.42], over: 0.3, keep: [0, J] }) }, back: { look: CREAM.look }, left: { ...LOWER } } });
+  gabledBlock(m, R, { ...roof, u0: 0, u1: J, ridge: [-2.63, 27.55], front: { o: 0, eave: [0.1, 25.95] }, back: { o: -4.9, eave: [-5.02, 26.25] }, fascia: WHITE, barge: { look: of('concrete', 0x6a655d), high: 0.12 }, slates: grown(0.5, J, 4), over: [0.07, 0], seed: 5, walls: { front: { ...LOWER, holes: [...up, ...down, door], blocks: jambStones([...up, ...down, door], { long: [0.62, 0.42], over: 0.3, keep: [0, J] }) }, back: { look: CREAM.look }, left: { ...LOWER } } });
   sills(m, R, [...up, ...down], PALE, 0.11); if (m.level > 1) { box(m, R, 9.9, 10.9, 0, 0.35, 21.7, 21.9, PALE); }
   const cream = { look: CREAM.look };
   for (const [mid, half, n, more] of [[5.25, 2.2, 31, { low: cream, high: cream }], [9.95, 2.45, 37, { low: cream, high: cream }]]) gabledCross(m, R, { ...roof, way: -1, mid, half, from: -3.6, to: -10, top: 27.0, eave: [half + 0.05, n === 31 ? 25.8 : 25.75], over: 0.08, slates: grown(0.4, 6, n), seed: n, barge: { look: WHITE, high: 0.14 }, walls: { ...more, end: { look: RENDER, holes: [casement(mid - 0.6, mid + 0.6, 24.2, 25.3, 2), casement(mid - 0.6, mid + 0.6, 22.3, 23.4, 2)] } } });
@@ -47,8 +47,8 @@ function tall(m) {
   const up = [pair(16.0, 16.95, 26.0, 27.06), pair(20.42, 21.18, 25.7, 26.98), pair(22.78, 23.5, 25.7, 26.94), pair(24.75, 25.55, 25.6, 26.9), pair(28.82, 29.58, 25.67, 26.93)], down = [pair(15.9, 16.96, 23.33, 24.94, 0.66), pair(20.4, 21.18, 23.58, 24.75), pair(24.85, 25.65, 23.49, 24.71), pair(29.62, 30.36, 23.9, 24.9)], all = [...up, ...down], top = (a, b) => [[a, 27.42], [b, 27.42]];
   const roof = { cover: COVER, crest: CREST, spout: BLACK, foot: 21.3 };
   gabledBlock(m, R, { ...roof, u0: J, u1: L, ridge: [-2.63, 28.95], front: { o: 0, eave: [0.15, 27.42] }, back: { o: -5.3, eave: [-5.43, 27.25] }, barge: { look: of('concrete', 0x4e4a46), high: 0.13 }, fascia: of('boards', 0x8f897e), slates: grown(0.45, L - J, 8), over: [0.05, 0.1], seed: 45, walls: { back: { look: GREY.look }, left: { ...old(CREAM, [0.24, 0.44], [1, 2.4], 0.5, 0.02), foot: 25.5 }, right: old(DARK, [0.18, 0.4], [0.9, 2.1], 0.6, 0.02) } });
-  const big = of('concrete', 0xa79b8e); laidWall(m, R, { u0: J, u1: SPLIT, y0: 21.3, top: top(J, SPLIT) }, { ...WEST, holes: [up[0], down[0]], block: big, blocks: dressings([up[0], down[0]], { high: 0.62, over: 0.4, keep: [J, SPLIT] }) }, 1, 51);
-  laidWall(m, R, { u0: SPLIT, u1: L, y0: 21.3, top: top(SPLIT, L) }, { ...TALL, holes: all.filter((h) => h.u0 > SPLIT), blocks: dressings(all.filter((h) => h.u0 > SPLIT), { long: [0.6, 0.4], over: 0.34, keep: [SPLIT, L] }) }, 1, 57);
+  const big = of('concrete', 0xa79b8e); laidWall(m, R, { u0: J, u1: SPLIT, y0: 21.3, top: top(J, SPLIT) }, { ...WEST, holes: [up[0], down[0]], block: big, blocks: jambStones([up[0], down[0]], { high: 0.62, over: 0.4, keep: [J, SPLIT] }) }, 1, 51);
+  laidWall(m, R, { u0: SPLIT, u1: L, y0: 21.3, top: top(SPLIT, L) }, { ...TALL, holes: all.filter((h) => h.u0 > SPLIT), blocks: jambStones(all.filter((h) => h.u0 > SPLIT), { long: [0.6, 0.4], over: 0.34, keep: [SPLIT, L] }) }, 1, 57);
   sills(m, R, all, SILL, 0.1); if (m.level > 1) bentPipe(m, R, [[L - 0.14, 0.2, 27.2], [L - 0.14, 0.08, 26.95], [L - 0.14, 0.08, 23.4]], gloss(0xc9cac6), 0.045);
   // the porch: five courses of large slates, red boards, a green window in the side, tiles along its ridge
   const window = { u0: 0.27, u1: 0.5, y0: 24.25, y1: 24.52, style: 'one', paint: GREEN, frame: 0.018, deep: 0.04, sill: false };
