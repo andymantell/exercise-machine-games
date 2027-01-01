@@ -80,10 +80,11 @@ function store(m) {
   const W = new Frame(...[0, 2].map((i) => f.at(LONG - 0.05, 0, 0)[i]), 0.85, 0.527); m.box(W, 3.55, 4.05, -0.35, 0.05, 7.2, 9.15, CREAM, { back: true }); m.box(W, 3.48, 4.12, -0.42, 0.12, 9.15, 9.25, WALL, { back: true, under: true }); m.box(W, 4.05, 5.3, -0.25, 0, 7.2, 8.9, of('render', 0xbdb2a2), { back: true });
 }
 
-// What lies by the lane: a boat under a white cover, an upturned cream dinghy and one under a blue sheet (P1151, P102).
+// What lies by the lane: small boats turned over, one under a white cover, one bare and cream, one under a blue sheet, and a blue sheet on something low (P1151, P102).
 function boats(m) {
   if (m.level < 1) return; const E = new Frame(516.6, -405.4, 0, 1);
-  laidUpBoat(m, E, 1.2, 0, 6.35, { long: 3.2, beam: 1.4, wrap: 0.35, look: of('render', 0xc9cccc), seed: 2 }); laidUpBoat(m, E, 3.6, -1.9, 6.4, { long: 3.0, beam: 1.3, over: true, look: of('render', 0xddd2b4), seed: 3 }); laidUpBoat(m, E, 2.6, 1.7, 6.2, { long: 3.1, beam: 1.3, over: true, look: of('render', 0x2f6f9a), seed: 4 });
+  const over = (u, o, y, hex, more) => laidUpBoat(m, E, u, o, y, { over: true, beam: 1.3, look: of('render', hex), ...more });
+  over(1.0, 0, 6.35, 0xc4c8c8, { long: 3.0, deep: 0.6, seed: 2 }); over(3.7, -1.7, 6.4, 0xddd2b4, { long: 3.1, deep: 0.5, seed: 3 }); over(0.2, -3.9, 6.55, 0x3d6c88, { long: 2.7, deep: 0.5, seed: 4 }); over(2.5, 1.5, 6.2, 0x54809b, { long: 2.9, deep: 0.26, seed: 5 });
 }
 
 export const BUZZA_LANE_HOUSE = { 232911342: built(house, terrace, shrubs), 233013903: built(store, boats) };
