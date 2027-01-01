@@ -9,7 +9,7 @@ import { ridgeStack } from '../kit/chimneys.js';
 import { roundLamp } from '../kit/fittings.js';
 import { caneChair, kettleGrill, sunshade, teakTable } from '../kit/furniture.js';
 import { timberSteps } from '../kit/metal.js';
-import { forkedPalm, grow } from '../kit/planting.js';
+import { forkedPalm, grow, growTall } from '../kit/planting.js';
 import { glassRail, raisedDeck, squareRails } from '../kit/porches.js';
 import { rafterFeet } from '../kit/roofs.js';
 import { gabledBlock, post, TAWNY_RUBBLE } from '../kit/walls.js';
@@ -51,7 +51,7 @@ const TOE = [[-6.5, 20.4], [-4.5, 17.3], [-2, 15], [1, 13], [4, 10.8], [9.5, 9.2
 const BLOCKS = Array.from({ length: 29 }, (_, i) => Array.from({ length: 8 }, (_, k) => { const c = (n) => chance(i * 3.7 + k * 11.3 + n), u = -5.8 + i * 0.76 + 0.4 * (c(1) - 0.5), o = toe(u) + 0.45 + k * 0.72 + 0.4 * (c(2) - 0.5); return [u, o, SHORE(u, o), 0.55 + 0.5 * c(3)]; })).flat();
 // Before the house: dry walls by the gate, two old cabbage palms, the bank of flowers and the pale wall at its foot.
 function garden(m) {
-  const f = new Frame(...PLACE); grow(m, 'nautilus'); const wall = [[-6.5, 20.4, 3.4], [-4.5, 17.3, 3.4], [-2, 15, 3.4], [1, 13, 3.5], [4, 10.8, 3.55], [9.5, 9.2, 3.6]]; terraceWall(m, f, wall, 4.62, { worn: { ...TAWNY_RUBBLE, tones: [0xb9b3a6, 0xaaa396, 0xc6c0b3, 0xb1a998, 0xa39b8b].map(lin), size: [0.34, 0.24] }, cope: of('concrete', 0xb3aa98), wide: 0.4, lip: 0.02, seed: 31 });
+  const f = new Frame(...PLACE); (m.level > 1 ? grow : growTall)(m, 'nautilus'); const wall = [[-6.5, 20.4, 3.4], [-4.5, 17.3, 3.4], [-2, 15, 3.4], [1, 13, 3.5], [4, 10.8, 3.55], [9.5, 9.2, 3.6]]; terraceWall(m, f, wall, 4.62, { worn: { ...TAWNY_RUBBLE, tones: [0xb9b3a6, 0xaaa396, 0xc6c0b3, 0xb1a998, 0xa39b8b].map(lin), size: [0.34, 0.24] }, cope: of('concrete', 0xb3aa98), wide: 0.4, lip: 0.02, seed: 31 });
   for (const [at, foot, fork, heads] of [[[-1.08, 1.6], 6.85, 8.3, [[-1.7, 1.5, 9.9, 1.5], [-1.0, 1.2, 10.6, 1.55], [-0.7, 2.2, 9.6, 1.35]]], [[-0.43, 2.3], 6.75, 8.6, [[-0.35, 2.0, 11.0, 1.6], [0.35, 2.7, 10.3, 1.5], [-0.6, 2.8, 9.9, 1.3]]]]) forkedPalm(m, f, { at, foot, fork, r: 0.13, heads }); if (m.level < 2) return;
   rockArmour(m, f, BLOCKS, 51); boulderLine(m, f, [[-3.05, 2.5, 7.55], [-1.6, 2.75, 7.65], [0.1, 2.3, 7.75]], 6.6, 7.6, { side: -1, seed: 41, size: 0.3 }); boulderLine(m, f, [[-3.9, 3.4, 7.6], [-4.4, 5.5, 7.3], [-5.4, 8.0, 6.9]], 6.2, 7.4, { side: 1, seed: 43, size: 0.34 }); m.box(f, -3.65, -3.15, 2.5, 3.0, 6.5, 7.95, GRANITE.far, { back: true }); post(m, f, -3.5, -3.34, 2.95, 3.11, 6.6, 8.1, 0x8a8378); closeFence(m, f, [[-6.6, -2.4], [-3.15, -3.3]], 7.5, 9.1, 47);
 }

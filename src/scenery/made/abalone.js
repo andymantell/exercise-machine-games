@@ -9,7 +9,7 @@ import { ridgeStack } from '../kit/chimneys.js';
 import { nameSlate, roundLamp } from '../kit/fittings.js';
 import { cushionBox, kettleGrill, steamer, sunshade, teakTable, tubChair } from '../kit/furniture.js';
 import { herringboneRing } from '../kit/ground.js';
-import { grow, leafMound } from '../kit/planting.js';
+import { grow, growTall, leafMound } from '../kit/planting.js';
 import { balcony, glassRail } from '../kit/porches.js';
 import { slateVent } from '../kit/roofs.js';
 import { gabledBlock, GREY_LOOSE as LOOSE, post, TAWNY_RUBBLE } from '../kit/walls.js';
@@ -69,7 +69,7 @@ export const LAND = landTable([-34, -31, -28, -25, -22, -19, -16, -13, -10, -7, 
 const DRIVE = [[[-30, -2.6], [-30, 0.35]], [[-26.7, -3], [-26, 0.5]], [[-23.1, -2.3], [-22.5, 0.95]], [[-19, -1.4], [-20, 1.4]], [[-15.5, -0.3], [-16.5, 2.3]], [[-12, 0.6], [-12.4, 3.35]], [[-9.5, 0.8], [-9.3, 4.1]], [[-7.45, 1.8], [-6.2, 4.75]], [[-2.9, 1.9], [-2.9, 5.7]], [[-0.6, 2.3], [-0.9, 6.3]], [[1.2, 3.95], [1, 7.7]], [[2.5, 4.1], [1.9, 9]], [[3.9, 4.25], [3.4, 10]], [[5.3, 2.3], [5.1, 10.9]], [[6.9, 2.3], [7, 8.6]]];
 const SIDEWAY = [[[-26.7, -3.02], [-23.1, -2.32]], [[-24.8, -3.65], [-21.8, -2.95]], [[-22, -4.65], [-20.3, -4.2]], [[-19.5, -6.3], [-19.1, -5.0]], [[-18.7, -6.8], [-18.7, -5.0]]], ALONGSIDE = [[[5.35, -7], [6.9, -7]], [[5.35, 2.3], [6.9, 2.3]]];
 function drive(m, f) {
-  if (m.level < 2) return; const up = (u, o) => LAND(u, o) + 0.09; let seed = 1; for (const way of [DRIVE, SIDEWAY, ALONGSIDE]) for (let i = 1; i < way.length; i++) { const [a, d] = way[i - 1], [b, c] = way[i]; herringboneRing(m, f, [a, b, c, d], up, { from: [0, 0], turn: 0.62, tones: [0xa08c6e, 0x957f62, 0xa99577, 0x8b765b, 0x9d886b].map((h) => of('concrete', h)), seed: seed++ }); }
+  if (m.level < 2) return; const up = (u, o) => LAND(u, o) + 0.13; let seed = 1; for (const way of [DRIVE, SIDEWAY, ALONGSIDE]) for (let i = 1; i < way.length; i++) { const [a, d] = way[i - 1], [b, c] = way[i]; herringboneRing(m, f, [a, b, c, d], up, { from: [0, 0], turn: 0.62, tones: [0xa08c6e, 0x957f62, 0xa99577, 0x8b765b, 0x9d886b].map((h) => of('concrete', h)), seed: seed++ }); }
   // the kerbs of rough stones along the beds, and the gate at the end
   const stones = (line, high, how) => boulderWall(m, f, line.map(([u, o, up2 = 0]) => [u, o, LAND(u, o) - 0.15, LAND(u, o) + high + up2]), { looks: LOOSE, side: 1, wide: 0.2, size: 0.17, ...how });
   stones([[-20.3, -3.9], [-21.8, -2.75], [-23.1, -2.15, 0.15], [-22, -1.9, 0.1], [-19, -1.2], [-15.5, -0.1], [-12, 0.75], [-9.5, 0.95], [-7.8, 1.3]], 0.13, { side: -1, seed: 61 }); stones([[3.4, 10.2], [2, 9.15], [1, 7.85], [-0.9, 6.45], [-6.2, 4.95], [-12.4, 3.5], [-20, 1.55], [-24.4, 0.85]], 0.14, { side: -1, seed: 81 }); stones([[-32.4, -1.3], [-30.8, -3.1], [-27.5, -3.25], [-26.7, -3.25], [-24.8, -3.85], [-22, -4.9], [-20, -6.3], [-19.2, -7]], 0.62, { side: -1, seed: 71, size: 0.36, wide: 0.45 });
@@ -78,8 +78,8 @@ function drive(m, f) {
 
 const HOLLY = [0x343f20, 0x414c26, 0x2b351b, 0x4f592f, 0x3c4727].map((h) => of('render', h));
 function garden(m) {
-  const f = new Frame(...PLACE); drive(m, f); grow(m, 'abalone'); if (m.level < 2) return; const at = (u, o, y) => { const [x, , z] = f.at(u, o, 0); return [x, z, y]; }; // two dark clipped bushes by the end door, and the round lamp on the bank
-  for (const [u, o, y, r, h, s] of [[-19, -4.15, 9.3, 1.25, 1.9, 3], [-18.9, -4.3, 10.1, 1.05, 1.75, 4], [-19.3, -3.5, 9.4, 0.85, 1.5, 6], [-13.5, -2.7, 9.0, 0.85, 1.7, 5], [-13.4, -2.8, 9.8, 0.7, 1.6, 7]]) leafMound(m, at(u, o, y), r, h, { looks: HOLLY, thick: 2, core: 0.93, seed: s }); roundLamp(m, new Frame(at(-24.6, -3.55, 0)[0], at(-24.6, -3.55, 0)[1], ...f.t), 0, 10.25);
+  const f = new Frame(...PLACE); drive(m, f); (m.level > 1 ? grow : growTall)(m, 'abalone'); if (m.level < 2) return; const at = (u, o, y) => { const [x, , z] = f.at(u, o, 0); return [x, z, y]; }; // two dark clipped bushes by the end door, and the round lamp on the bank
+  for (const [u, o, y, r, h, s] of [[-19, -4.15, 9.3, 1.25, 1.9, 3], [-18.9, -4.3, 10.1, 1.05, 1.75, 4], [-19.3, -3.5, 9.4, 0.85, 1.5, 6], [-13.5, -2.7, 9.0, 0.85, 1.7, 5], [-13.4, -2.8, 9.8, 0.7, 1.6, 7]]) leafMound(m, at(u, o, y), r, h, { looks: HOLLY, thick: 2, core: 0.93, seed: s }); roundLamp(m, new Frame(at(-24.6, -3.55, 0)[0], at(-24.6, -3.55, 0)[1], ...f.t), 0, 10.12);
 }
 const house = (m) => { const f = new Frame(...PLACE); block(m, f); range(m, f); terraces(m, f); };
 export const ABALONE = { 232660598: built(house, garden) };
