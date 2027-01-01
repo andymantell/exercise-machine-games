@@ -195,10 +195,10 @@ export function ventStack(m, f, u, o, y, top, { wide = 1, look = gloss(0x34393f,
 }
 
 const NAVY_CELLS = gloss(0x141b2b, 'navy', 70), RACK = gloss(0x1b1d22, 'black');
-// Solar panels side by side on a slope from `top` to `foot` ([o, y] on the tiles): `across` of them in `down` rows, a hand above the roof in thin black frames. cells: their look, if they are not the usual navy; frame: that of their frames, if not black.
-export function solarPanels(m, f, { u0, u1, top: [o0, y0], foot: [o1, y1], across, down = 1, lift = 0.11, cells: CELLS = NAVY_CELLS, frame = RACK }) {
+// Solar panels side by side on a slope from `top` to `foot` ([o, y] on the tiles): `across` of them in `down` rows, a hand above the roof in thin black frames. cells: their look, if they are not the usual navy; frame: that of their frames, if not black; proud: how far the cells stand before the frames, 0.03 where both have to be told apart from across a bay.
+export function solarPanels(m, f, { u0, u1, top: [o0, y0], foot: [o1, y1], across, down = 1, lift = 0.11, proud = 0.004, cells: CELLS = NAVY_CELLS, frame = RACK }) {
   const L = Math.hypot(o1 - o0, y1 - y0), s = Math.sign(o1 - o0), out = [0, ((y0 - y1) / L) * s, Math.abs(o1 - o0) / L], at = (u, t, h) => [u, o0 + (o1 - o0) * t + out[1] * h, y0 + (y1 - y0) * t + out[2] * h], one = m.level > 1, A = one ? across : 1, D = one ? down : 1, g = one ? 0.012 : 0, sheet = (a, b, p, q, h, look) => m.flat(f, [at(a, p, h), at(b, p, h), at(b, q, h), at(a, q, h)], out, look);
-  for (let i = 0; i < A; i++) for (let j = 0; j < D; j++) { const a = u0 + ((u1 - u0) * i) / A + g, b = u0 + ((u1 - u0) * (i + 1)) / A - g, p = (j + g) / D, q = (j + 1 - g) / D; sheet(a, b, p, q, lift, one ? frame : CELLS); if (one) sheet(a + 0.03, b - 0.03, p + 0.03 / L, q - 0.03 / L, lift + 0.004, CELLS); if (m.level > 2) for (const t of [1 / 3, 2 / 3]) { const u = a + (b - a) * t; sheet(u - 0.004, u + 0.004, p + 0.04 / L, q - 0.04 / L, lift + 0.006, frame); } }
+  for (let i = 0; i < A; i++) for (let j = 0; j < D; j++) { const a = u0 + ((u1 - u0) * i) / A + g, b = u0 + ((u1 - u0) * (i + 1)) / A - g, p = (j + g) / D, q = (j + 1 - g) / D; sheet(a, b, p, q, lift, one ? frame : CELLS); if (one) sheet(a + 0.03, b - 0.03, p + 0.03 / L, q - 0.03 / L, lift + proud, CELLS); if (m.level > 2) for (const t of [1 / 3, 2 / 3]) { const u = a + (b - a) * t; sheet(u - 0.004, u + 0.004, p + 0.04 / L, q - 0.04 / L, lift + proud + 0.002, frame); } }
   for (const [t, n] of [[0, -1], [1, 1]]) m.flat(f, [at(u0, t, 0.02), at(u1, t, 0.02), at(u1, t, lift), at(u0, t, lift)], [0, n * s, 0], frame); for (const [u, n] of [[u0, -1], [u1, 1]]) m.flat(f, [at(u, 0, 0.02), at(u, 1, 0.02), at(u, 1, lift), at(u, 0, lift)], [n, 0, 0], frame);
 }
 

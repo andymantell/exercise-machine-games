@@ -78,6 +78,7 @@ import { PORTHMELLON_SLOPE } from './porthmellonslope.js';
 import { JACKSONS_HILL } from './jacksonshill.js';
 import { STRAND_SLOPE } from './strandslope.js';
 import { BEHIND_STRAND_PAIRS } from './behindstrandpairs.js';
+import { DORMER_BAND } from './dormerband.js';
 import { PORTHMELLON_HILL } from './porthmellonhill.js';
 import { PORTHMELLON_ESTATE } from './porthmellonestate.js';
 import { PORTHMELLON_ESTATE_NORTH } from './porthmellonestatenorth.js';
@@ -90,6 +91,7 @@ import { CARNWETHERS } from './carnwethers.js';
 import { CARNWETHERS_GARAGE } from './carnwethersgarage.js';
 import { CARNWETHERS_BARNS } from './carnwethersbarns.js';
 import { BUS_SHELTER_BUNGALOW } from './busshelterbungalow.js';
+import { HARRYS_WALLS_HOUSES } from './harryswallshouses.js';
 import { COUNTRY_HOUSE } from './countryhouse.js';
 import { BARNS } from './barns.js';
 import { AGNES_HIGHER_TOWN } from './agneshighertown.js';
@@ -378,6 +380,7 @@ import { BEACH_WHITE_HOUSE } from './beachwhitehouse.js';
 import { PORTHCRESSA_BLUE } from './porthcressablue.js';
 import { GARRISON_PAIRS } from './garrisonpairs.js';
 import { GARRISON_TERRACE } from './garrisonterrace.js';
+import { SOLAR_HOUSE } from './solarhouse.js';
 import { GARRISON_GREY } from './garrisongrey.js';
 import { GARRISON_PINK } from './garrisonpink.js';
 import { OLD_TOWN_RED_ROW } from './oldtownredrow.js';
@@ -663,6 +666,7 @@ export const MADE = {
   ...CARNWETHERS_GARAGE,
   ...CARNWETHERS_BARNS,
   ...BUS_SHELTER_BUNGALOW,
+  ...HARRYS_WALLS_HOUSES,
   ...COUNTRY_HOUSE,
   ...BARNS,
   ...LOWER_GANILLY,
@@ -718,6 +722,7 @@ export const MADE = {
   ...PORTHCRESSA_BLUE,
   ...GARRISON_PAIRS,
   ...GARRISON_TERRACE,
+  ...SOLAR_HOUSE,
   ...GARRISON_GREY,
   ...GARRISON_PINK,
   ...OLD_TOWN_RED_ROW,
@@ -800,6 +805,7 @@ export const MADE = {
   ...TRESCO_ABBEY,
   ...ABOVE_CHURCH, ...STRAND_SLOPE,
   ...BEHIND_STRAND_PAIRS,
+  ...DORMER_BAND,
   ...BEHIND_CHURCH,
   ...PORTHMELLON_SLOPE,
   ...JACKSONS_HILL,
