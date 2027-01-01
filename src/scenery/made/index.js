@@ -26,6 +26,8 @@ import { GARRISON_HOUSES } from './garrisonhouses.js';
 import { POLREATH } from './polreath.js';
 import { ISLAND_BAKERY } from './islandbakery.js';
 import { PHONE_BOX_HOUSES } from './phoneboxhouses.js';
+import { PINE_SHEDS } from './pinesheds.js';
+import { VALLEY_HOUSE } from './valleyhouse.js';
 import { PARADE } from './parade.js';
 import { ALDERSYDE } from './aldersyde.js';
 import { STRAND_ROW } from './strandrow.js';
@@ -273,6 +275,8 @@ export const MADE = {
   ...SUNNYSIDE,
   ...ISLAND_BAKERY,
   ...PHONE_BOX_HOUSES,
+  ...PINE_SHEDS,
+  ...VALLEY_HOUSE,
   ...PARADE,
   ...RIVIERA_HOUSE,
   ...SHEARWATER,

@@ -5,7 +5,7 @@ import { chance } from '../kit.js';
 import { Frame, lin } from '../parts.js';
 import { LAYER } from '../textures.js';
 import { of, xz } from './basics.js';
-import { oval } from '../thicket.js';
+import { frond, oval } from '../thicket.js';
 
 // The plants of a place by its name in tools/scenery/own/: all of them close to, and from further off only those a metre or more across.
 export const grow = (m, name) => { const rows = own.gardens[name] ?? []; if (m.level > 0) plant(m.mesh, m.level > 1 ? rows : rows.filter((r) => r[4] >= (m.level < 1 ? 0.97 : 0.9)), m.level); };
@@ -87,11 +87,11 @@ export function thicket(m, { at: [X, Z], cell = 0.5, base, heights, foot, wild =
 }
 
 const CREAMY = of('render', 0xd8d3ae);
-// One round shrub of the thicket's leaves standing by itself, foot at y, r across from its middle and h high. flowers: how many of its leaves are small cream flowers, 0 to 1.
-export function leafMound(m, [x, z, y], r, h, { looks = BUSHY, flowers = 0, flower = CREAMY, seed = 1 } = {}) {
-  if (m.level < 0.5) return; const near = m.level > 2, fine = m.level > 1, f = OVER_ALL, e = fine ? 0.84 : 1, n = fine ? 8 : 6, at = (a, b, k = 1) => { const R = r * (1 + 0.16 * Math.sin(a * 3 + seed) + 0.08 * Math.sin(a * 7)) * k; return [x + Math.cos(a) * Math.cos(b) ** 0.6 * R, z + Math.sin(a) * Math.cos(b) ** 0.6 * R, y + Math.sin(b) * h * k]; };
+// One round shrub of the thicket's leaves standing by itself, foot at y, r across from its middle and h high. flowers: how many of its leaves are small cream flowers, 0 to 1; size: a leaf's; full: how thick they stand; core: how near its dark middle comes to them.
+export function leafMound(m, [x, z, y], r, h, { looks = BUSHY, flowers = 0, flower = CREAMY, size = 0.06, full = 1, core = 0.84, seed = 1 } = {}) {
+  if (m.level < 0.5) return; const near = m.level > 2, fine = m.level > 1, f = OVER_ALL, e = fine ? core : 1, n = fine ? 8 : 6, at = (a, b, k = 1) => { const R = r * (1 + 0.16 * Math.sin(a * 3 + seed) + 0.08 * Math.sin(a * 7)) * k; return [x + Math.cos(a) * Math.cos(b) ** 0.6 * R, z + Math.sin(a) * Math.cos(b) ** 0.6 * R, y + Math.sin(b) * h * k]; };
   for (let i = 0; i < n; i++) for (let j = 0; j < 3; j++) { const [a, b] = [i, i + 1].map((q) => (q / n) * 6.28318), [c, d] = [j, j + 1].map((q) => (q / 3) * 1.5); m.flat(f, [at(a, c, e), at(b, c, e), at(b, d, e), at(a, d, e)], [Math.cos(a + 0.4), Math.sin(a + 0.4), 0.3 + j * 0.5], fine ? INSIDE : AFAR[seed % 3]); }
-  if (fine) for (let i = 0; i < r * (r + h) * (near ? 2600 : 170); i++) { const s = seed * 313 + i * 1.37, a = chance(s) * 6.28318, b = Math.asin(chance(s * 1.9 + 2)), bloom = chance(s * 9.1) < flowers; oval(m, f, at(a, b, 0.86 + 0.24 * chance(s * 2.7)), [Math.cos(a) * Math.cos(b) + chance(s * 3.1) - 0.5, Math.sin(a) * Math.cos(b) + chance(s * 4.3) - 0.5, Math.sin(b) + 0.3], (near ? (bloom ? 0.035 : 0.06) : 0.18) * (0.65 + 0.7 * chance(s * 5.9)), bloom ? flower : looks[Math.floor(chance(s * 6.7) * looks.length)], 0.6 + 0.6 * chance(s * 7.3), s, false, true); }
+  if (fine) for (let i = 0; i < r * (r + h) * full * (near ? 2600 : 170); i++) { const s = seed * 313 + i * 1.37, a = chance(s) * 6.28318, b = Math.asin(chance(s * 1.9 + 2)), bloom = chance(s * 9.1) < flowers; oval(m, f, at(a, b, core === 0.84 ? 0.86 + 0.24 * chance(s * 2.7) : core - 0.03 + 0.09 * chance(s * 2.7)), [Math.cos(a) * Math.cos(b) + chance(s * 3.1) - 0.5, Math.sin(a) * Math.cos(b) + chance(s * 4.3) - 0.5, Math.sin(b) + 0.3], (near ? (bloom ? 0.035 : size) : 0.18) * (0.65 + 0.7 * chance(s * 5.9)), bloom ? flower : looks[Math.floor(chance(s * 6.7) * looks.length)], 0.6 + 0.6 * chance(s * 7.3), s, false, true); }
 }
 
 const PETAL = of('render', 0xf4f2ea);
@@ -269,4 +269,23 @@ export function flowerTray(m, f, [u0, u1], [o0, o1], y, kinds, { high = 0.26, se
   if (m.level < 1) return; m.box(f, u0, u1, o0, o1, y, y + 0.07, of('render', 0x1d1e1f), { back: true }); const rows = [], nu = Math.max(1, Math.round((u1 - u0) / (m.level > 2 ? 0.2 : 0.4))), no = Math.max(1, Math.round((o1 - o0) / (m.level > 2 ? 0.22 : 0.45)));
   for (let i = 0; i < nu; i++) for (let k = 0; k < no; k++) { const c = (n) => chance(seed + i * 3.3 + k * 11.7 + n * 5.1), u = u0 + ((u1 - u0) * (i + 0.3 + 0.4 * c(1))) / nu, o = o0 + ((o1 - o0) * (k + 0.3 + 0.4 * c(2))) / no, s = high * (0.85 + 0.5 * c(3)) * (m.level > 2 ? 1 : 1.5); rows.push(['leafy', u, o, y + 0.05, s, c(4) * 6]); if (m.level > 1) rows.push([kinds[Math.floor(c(5) * kinds.length)], u, o, y + 0.07, s * 1.12, c(6) * 6]); }
   set(m, f, rows);
+}
+
+const CLUSTER = [0xee6eb0, 0xf288bf, 0xe4549c, 0xf6a8d0, 0xda468e, 0xf8c0dc].map((c) => of('render', c));
+// The heads of a rambling rose in full flower, each a bunch of small ruffled blooms packed into a ball (P748). list: [x, z, y, how far across from its middle]; looks: their pinks, or another colour. From further off each is a few flat dabs of colour.
+export function roseClusters(m, list, { looks = CLUSTER, seed = 1 } = {}) {
+  if (m.level < 1) return; const near = m.level > 2, n = near ? 74 : m.level > 1 ? 7 : 2, dim = { ...looks[2], color: looks[2].color.map((v) => v * 0.72) };
+  list.forEach(([x, z, y, r], i) => { if (m.level < 2 && i % 2) return;
+    if (near) for (let k = 0; k < 8; k++) { const a = (k % 4) * 1.5708 + i, b = a + 1.5708, t = k < 4 ? 1 : -1, R = r * 0.76; m.flat(OVER_ALL, [[x + Math.cos(a) * R, z + Math.sin(a) * R, y], [x + Math.cos(b) * R, z + Math.sin(b) * R, y], [x, z, y + t * R * 0.9]], [Math.cos(a + 0.785), Math.sin(a + 0.785), t], dim); } // its shaded heart
+    for (let k = 0; k < n; k++) {
+      const s = seed * 31 + i * 7.7 + k * 1.37, b = k * 2.39996 + i, v = 1 - 1.55 * ((k + 0.5) / n), e = Math.sqrt(1 - v * v), q = r * (0.68 + 0.3 * chance(s)), N = [Math.cos(b) * e, Math.sin(b) * e, v], look = looks[Math.floor(chance(s * 6.1) * looks.length)];
+      oval(m, OVER_ALL, [x + N[0] * q * 1.1, z + N[1] * q * 1.1, y + v * q * 0.85], [N[0] + 0.9 * (chance(s * 3.1) - 0.5), N[1] + 0.9 * (chance(s * 4.3) - 0.5), N[2] + 0.5 * chance(s * 5.9)], near ? r * (0.3 + 0.16 * chance(s * 2.3)) : r * (m.level > 1 ? 0.8 : 1.5), look, Math.min(215 / Math.max(...look.color), 0.74 + 0.2 * v + 0.3 * chance(s * 7.9)), s, false, true); // a pale petal shaded brighter than white would come out blue
+    } });
+}
+
+// A tree fern or a great old male fern: a shuttlecock of long arching fronds on a short shaggy trunk (P748). high: how far its tips stand over y; r: how far out they reach.
+export function treeFern(m, f, u, o, y, { high = 2.6, trunk = 0.6, fronds = 26, looks, seed = 1 } = {}) {
+  if (m.level < 1) return; const near = m.level > 2, n = near ? fronds : m.level > 1 ? 14 : 7, top = y + trunk, [x, , z] = f.at(u, o, 0);
+  m.mesh.lathe({ x, z, sides: near ? 11 : 6, rings: [[0.2, y - 0.15], [0.15, y + trunk * 0.5], [0.19, top], [0.02, top + 0.08]], ...of('rubble', 0x4a3524) });
+  for (let i = 0; i < n; i++) { const q = chance(seed + i * 3.3), inner = i % 3 === 0; frond(m, f, [u, o, top], { turn: i * 2.39996 + 0.5 * q, long: (high - trunk) * (1.05 + 0.25 * q), rise: inner ? 1.42 : 1.12 + 0.15 * q, fall: inner ? 1.1 : 1.75 + 0.3 * q, pairs: near ? 24 : 8, shade: inner ? 0.9 : 1.05, seed: seed + i, ...(looks && { looks }) }); }
 }
