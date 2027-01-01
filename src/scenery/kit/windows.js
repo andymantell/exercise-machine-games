@@ -816,3 +816,11 @@ export function stableDoor(m, f, o, { u0, u1, y0, y1, cut = (y0 + y1) / 2, pane,
   if (pane) { const [a, b, c, d] = pane; B(a, b, 0, 0.008, c, d, gloss(0x15181b, 'black', 60)); if (m.level > 2) { const w = b - a, h = d - c, P = (x, y) => [a + x * w, o + 0.0095, c + y * h]; m.flat(f, [P(0.2, 0.42), P(0.5, 0.3), P(0.85, 0.5), P(0.55, 0.62)], [0, 1, 0], look); m.flat(f, [P(0.42, 0.55), P(0.58, 0.55), P(0.72, 0.88)], [0, 1, 0], look); } }
   if (m.level > 2) { const k = gloss(0x2a2b2c, 'black'); B(u1 - 0.14, u1 - 0.11, 0, 0.03, cut - 0.2, cut - 0.06, k); m.mesh.bar(f.at(u1 - 0.125, o + 0.05, cut - 0.1), f.at(u1 - 0.23, o + 0.05, cut - 0.1), 0.008, k, 5); }
 }
+
+// A board standing out over a wide window like a shelf, carried by a white bracket at each side that narrows in a curve to the sill, and a deep sill under it (the slate house below the Garrison, P1126).
+// u0..u1, y0..y1: the window's opening; out: how far the board stands from the wall; sill: how far the sill does; wide: a bracket's width.
+export function bracketedHead(m, f, o, { u0, u1, y0, y1, out = 0.3, sill = 0.12, wide = 0.11, look = gloss(0xe9ecee) }) {
+  const a = u0 - wide, b = u1 + wide; m.box(f, a - 0.04, b + 0.04, o, o + out, y1, y1 + 0.08, look, { under: true }); m.box(f, a - 0.02, b + 0.02, o, o + sill, y0 - 0.1, y0, look, { under: true }); if (m.level < 2) return;
+  const n = m.level > 2 ? 9 : 4, reach = (i) => { const t = i / n; return 0.035 + (out - 0.05) * t ** 2.6; }, y = (i) => y0 + ((y1 - y0) * i) / n;
+  for (const [l, r] of [[a, u0], [u1, b]]) for (let i = 0; i < n; i++) { const [p, q, v, w] = [o + reach(i), o + reach(i + 1), y(i), y(i + 1)]; m.flat(f, [[l, p, v], [r, p, v], [r, q, w], [l, q, w]], [0, 1, -0.2], look); for (const [u, s] of [[l, -1], [r, 1]]) m.flat(f, [[u, o, v], [u, p, v], [u, q, w], [u, o, w]], [s, 0, 0], look); }
+}

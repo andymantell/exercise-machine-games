@@ -1,0 +1,41 @@
+{
+ "from": "The slate house with the glass gable below the Garrison: two cabbage palms and two silver shrubs drawn by made/slategable.js stand where the map had plain trees, and two bushes before the terrace wall are out (P762, P1126)",
+ "treesGone": [
+  {
+   "line": [
+    [
+     55.5,
+     -705.5
+    ]
+   ],
+   "within": 0.9
+  },
+  {
+   "line": [
+    [
+     43.5,
+     -687.5
+    ]
+   ],
+   "within": 0.9
+  },
+  {
+   "line": [
+    [
+     56.5,
+     -704.5
+    ]
+   ],
+   "within": 0.9
+  },
+  {
+   "line": [
+    [
+     53.5,
+     -705.5
+    ]
+   ],
+   "within": 0.9
+  }
+ ]
+}
