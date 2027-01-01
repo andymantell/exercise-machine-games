@@ -582,3 +582,16 @@ export function letterBoxOnPost(m, f, u, o, y, { foot, head, wide = 0.37, deep =
   B(a + 0.03, b - 0.03, p, p + 0.012, foot + 0.04, head - 0.19, POST_RED); m.box(f, a + 0.05, b - 0.05, p, p + 0.022, head - 0.135, head - 0.1, POST_IRON, { under: true }); B(a + 0.03, b - 0.03, p, p + 0.03, head - 0.098, head - 0.08, POST_RED);
   B(u + 0.02, b - 0.05, p + 0.012, p + 0.02, foot + 0.1, foot + 0.32, gloss(0xe9e9e4), 0.002); writing(m, f, u + 0.03, b - 0.06, foot + 0.11, foot + 0.31, p + 0.022, POST_IRON, 0.028); m.box(f, a + 0.06, a + 0.085, p + 0.012, p + 0.024, foot + 0.2, foot + 0.24, gloss(0xb9a86a), { under: true });
 }
+
+const OPAL = gloss(0xe9e9e4);
+// A white glass globe on a short arm by a door (the Island Hall, P1660): its middle at u, y, r its radius, standing out from the wall at o.
+export function globeLamp(m, f, u, o, y, { r = 0.14, look = OPAL, arm = gloss(0xc9cac6) } = {}) {
+  if (m.level < 1) return; const out = o + r + 0.05, n = m.level > 2 ? 10 : 4, [x, , z] = f.at(u, out, 0); m.mesh.lathe({ x, z, sides: m.level > 2 ? 18 : 7, rings: Array.from({ length: n + 1 }, (_, i) => { const a = -1.5708 + (3.1416 * i) / n; return [Math.max(0.004, r * Math.cos(a)), y + r * Math.sin(a)]; }), ...look }); if (m.level > 1) m.box(f, u - 0.05, u + 0.05, o, out - r * 0.8, y - 0.06, y + 0.06, arm, { under: true });
+}
+
+const EU_BLUE = of('render', 0x1b2860), EU_GOLD = of('render', 0xe6c93f);
+// The flag of Europe as it is printed on a board: twelve gold stars in a ring on blue, from u0 to u1 and y0 to y1 on a face at o. Plain blue from further off.
+export function europeanFlag(m, f, u0, u1, y0, y1, o, { blue = EU_BLUE, gold = EU_GOLD } = {}) {
+  if (m.level < 2) return; m.flat(f, [[u0, o, y0], [u1, o, y0], [u1, o, y1], [u0, o, y1]], [0, 1, 0], blue); if (m.level < 3) return; const c = (u0 + u1) / 2, h = y1 - y0, mid = (y0 + y1) / 2;
+  for (let i = 0; i < 12; i++) { const a = (i * Math.PI) / 6, x = c + Math.cos(a) * h / 3, y = mid + (Math.sin(a) * h) / 3, P = (k, r) => [x + r * h * Math.sin((k * Math.PI) / 5), o + 0.003, y + r * h * Math.cos((k * Math.PI) / 5)]; for (let k = 0; k < 5; k++) m.flat(f, [[x, o + 0.003, y], P(2 * k - 1, 0.018), P(2 * k, 0.045), P(2 * k + 1, 0.018)], [0, 1, 0], gold); }
+}
