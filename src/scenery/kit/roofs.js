@@ -1,5 +1,5 @@
 // Roofs: slopes of slates and tiles with their undersides, edges, hips and boards.
-import { block, chance, gutter, rolltiles, ridge, PAINTS, shiplap, corrugated } from '../kit.js';
+import { block, chance, gutter, rolltiles, ridge, PAINTS, corrugated, shiplap } from '../kit.js';
 import { lin, Frame } from '../parts.js';
 import { lichen, slated } from '../recipes.js';
 import { LAYER } from '../textures.js';
@@ -392,4 +392,11 @@ export function clippedRoof(m, f, { u0, u1, mid, ridge: top, front, back, left, 
     if (verge && m.level > 0) for (const [p, q] of [[lines[0], lines[1]], [lines[2], lines[3]]]) bargeLine(m, g, [p, q].map(([o, y]) => [s * o, y + 0.05]).sort((a, b) => a[0] - b[0]), e + 0.012, 0.17, verge);
   }
   crest(m, f, [u0 + (left?.[1] ?? 0), mid, top + up + 0.02], [u1 - (right?.[1] ?? 0), mid, top + up + 0.02], caps, 0.075);
+}
+
+const HOOK = of('concrete', 0x9fa4a8);
+// The bright steel hooks that hold each slate by its foot, on a slope of `slated` with the same `wide` and `gauge` (P1316). top, foot: [o, y]. Close to only.
+export function slateHooks(m, f, { u0, u1, top: [oa, ya], foot: [ob, yb], wide = 0.28, gauge = 0.2, look = HOOK }) {
+  if (m.level < 3) return; const run = Math.hypot(ob - oa, yb - ya), d = [(ob - oa) / run, (yb - ya) / run], n = [-d[1] * Math.sign(ob - oa), Math.abs(d[0])], rows = Math.round(run / gauge), G = run / rows, c = Math.round((u1 - u0) / wide), w = (u1 - u0) / c, P = (u, v, h) => [u, oa + d[0] * v + n[0] * h, ya + d[1] * v + n[1] * h];
+  for (let j = 1; j < rows; j++) for (let i = 0; i < c; i++) { const u = u0 + w * (i + (j % 2 ? 1 : 0.5)), v = j * G; if (u > u1 - 0.05) continue; m.flat(f, [P(u - 0.006, v - 0.035, 0.046), P(u + 0.006, v - 0.035, 0.046), P(u + 0.006, v + 0.004, 0.046), P(u - 0.006, v + 0.004, 0.046)], [0, n[0], n[1]], look); }
 }

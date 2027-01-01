@@ -194,6 +194,7 @@ SIGNS = {
     "snipe": ("SNIPE", "tinos", 400, 1.0, 0.05, 0, 0.004),
     "seahorse": ("SEA HORSE", "tinos", 400, 1.0, 0.05, 0, 0.004),  # its neighbours' (P1295)
     "sunfish": ("SUNFISH", "tinos", 400, 1.0, 0.05, 0, 0.004),  # its neighbours' (P1352)
+    "watch house": ("WATCH HOUSE", "tinos", 400, 1.0, 0.07, 0.1, 0.006),  # white on a dark board over its door (P1316)
     "coral": ("CORAL", "tinos", 400, 1.0, 0.05, 0, 0.004),  # its neighbours' (P1229), as are the next two (P1302, P1238)
     "seagrass": ("SEAGRASS", "tinos", 400, 1.0, 0.05, 0, 0.004),
     "driftwood": ("DRIFTWOOD", "tinos", 400, 1.0, 0.05, 0, 0.004),

@@ -171,6 +171,11 @@ import { PENNLYON_WEST } from './pennlyonwest.js';
 // A line each, so that two branches adding a place do not clash (.gitattributes).
 import { GIG_SHED } from './gigshed.js';
 import { QUAY_HUT } from './quayhut.js';
+import { WATCH_HOUSE } from './watchhouse.js';
+import { ESTATE_OFFICE } from './estateoffice.js';
+import { ROCKPOOL } from './rockpool.js';
+import { BEACH_CAFE } from './ruinbeachcafe.js';
+import { RAVENS_COTTAGE } from './ravenscottage.js';
 export const MADE = {
   233546431: karma,
   ...TOWN_BEACH,
@@ -340,6 +345,11 @@ export const MADE = {
   ...PORTHCRESSA_BEACH,
   ...PORTHCRESSA_GREEN,
   ...PENNLYON_WEST,
+  ...WATCH_HOUSE,
+  ...ESTATE_OFFICE,
+  ...ROCKPOOL,
+  ...BEACH_CAFE,
+  ...RAVENS_COTTAGE,
   ...CARRON_FARM,
   ...HIGHER_TOWN_LONG,
 };
