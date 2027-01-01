@@ -1,6 +1,6 @@
 // A ship's gun of about 1800 on its truck carriage, as they stand about the islands (P1481): a black iron barrel in rings, stepped wooden cheeks, four solid wooden wheels, the front pair larger.
 // The middle of its front axle stands at u, o in the frame f, its muzzle turned by `turn` from straight out (+o) towards -u; the ground is y. Sizes are the ones that photograph gave: 1.55 m of barrel, 0.91 m
-// over the wheels. up: how far the barrel is raised, in radians; high: its middle line over the ground; size: the whole gun smaller or larger; iron: pierced iron wheels in place of wooden ones; woods: its cheeks, its cross pieces and its axle trees.
+// over the wheels. up: how far the barrel is raised, in radians; high: its middle line over the ground; size: the whole gun smaller or larger; iron: pierced iron wheels in place of wooden ones; woods: its cheeks, its cross pieces and its axle trees; plug: the colour of the bung in its muzzle, if it has one.
 import { PAINTS, block, timber } from './kit.js';
 import { Frame, lin } from './parts.js';
 import { LAYER } from './textures.js';
@@ -20,17 +20,17 @@ function spun(mesh, from, way, rings, sides, look) {
   }
 }
 
-export function cannon(m, f, u, o, y, { turn = 0, up = 0.284, size = 1, high = 1.007, iron = false, woods = [0x403831, 0x564a3f, 0x463a30] } = {}) {
+export function cannon(m, f, u, o, y, { turn = 0, up = 0.284, size = 1, high = 1.007, iron = false, woods = [0x403831, 0x564a3f, 0x463a30], plug = null } = {}) {
   const from0 = m.mesh.position.length, k0 = (high - 0.36) / 0.647, H = (h) => (h > 0.36 ? 0.36 + (h - 0.36) * k0 : h); // H: the carriage's own heights, lower where the gun lies lower
-  gun(m, f, u, o, y, { turn, up, high, iron, H, k0, woods }); if (size !== 1) { const [x, , z] = f.at(u, o, 0), P = m.mesh.position; for (let i = from0; i < P.length; i += 3) { P[i] = x + (P[i] - x) * size; P[i + 1] = y + (P[i + 1] - y) * size; P[i + 2] = z + (P[i + 2] - z) * size; } }
+  gun(m, f, u, o, y, { turn, up, high, iron, H, k0, woods, plug }); if (size !== 1) { const [x, , z] = f.at(u, o, 0), P = m.mesh.position; for (let i = from0; i < P.length; i += 3) { P[i] = x + (P[i] - x) * size; P[i + 1] = y + (P[i + 1] - y) * size; P[i + 2] = z + (P[i + 2] - z) * size; } }
 }
-function gun(m, f, u, o, y, { turn, up, high, iron, H, k0, woods }) {
+function gun(m, f, u, o, y, { turn, up, high, iron, H, k0, woods, plug }) {
   const [x, , z] = f.at(u, o, 0), c = Math.cos(turn), s = Math.sin(turn), g = new Frame(x, z, f.n[0] * c - f.t[0] * s, f.n[1] * c - f.t[1] * s), some = m.level > 0.5, fine = m.level > 1, near = m.level > 2; // g: u forward to the muzzle, o across
   const from = -0.047, ce = Math.cos(up), se = Math.sin(up), on = (d) => g.at(from + ce * d, 0, y + high + se * d), along = [g.t[0] * ce, se, g.t[1] * ce], sides = near ? 28 : fine ? 12 : 6;
   if (!some) { m.mesh.bar(on(-0.68), on(0.87), 0.14, IRON, 5); m.box(g, -1, 0.2, -0.35, 0.35, y, y + H(0.7), timber(g, 0x5d4c3c)); return; }
   // the barrel, from the knob at its breech to the muzzle, and its bore
   const rings = fine ? [[-0.87, 0.001], [-0.865, 0.03], [-0.84, 0.047], [-0.81, 0.047], [-0.785, 0.028], [-0.76, 0.026], [-0.745, 0.06], [-0.715, 0.12], [-0.7, 0.165], [-0.68, 0.178], [-0.65, 0.178], [-0.645, 0.163], [-0.42, 0.156], [-0.415, 0.166], [-0.385, 0.166], [-0.38, 0.152], [-0.02, 0.143], [-0.015, 0.153], [0.02, 0.153], [0.025, 0.136], [0.26, 0.129], [0.265, 0.137], [0.29, 0.137], [0.295, 0.121], [0.62, 0.104], [0.625, 0.113], [0.65, 0.113], [0.655, 0.103], [0.74, 0.108], [0.8, 0.126], [0.835, 0.134], [0.855, 0.133], [0.872, 0.122], [0.872, 0.05]] : [[-0.8, 0.04], [-0.7, 0.165], [0.65, 0.108], [0.85, 0.134], [0.87, 0.05]];
-  spun(m.mesh, on(0), along, rings, sides, IRON); if (fine) spun(m.mesh, on(0), along, [[0.872, 0.05], [0.66, 0.046], [0.66, 0.001]], near ? 16 : 8, DARK);
+  spun(m.mesh, on(0), along, rings, sides, IRON); if (fine) spun(m.mesh, on(0), along, [[0.872, 0.05], [0.66, 0.046], [0.66, 0.001]], near ? 16 : 8, DARK); if (fine && plug !== null) spun(m.mesh, on(0), along, [[0.8, 0.1], [0.9, 0.1], [0.92, 0.085], [0.92, 0.001]], near ? 18 : 8, gloss(plug, 'white'));
   if (fine) { const p = (v) => g.at(from, v, y + high - 0.02); m.mesh.bar(p(-0.235), p(0.235), 0.048, IRON, near ? 14 : 6); }
   // two cheeks, each a plank that steps down to the tail, on two axle trees
   const cheek = [[0.1, 0.36], [0.1, 0.93], [-0.13, 0.93], [-0.17, 0.85], [-0.33, 0.83], [-0.39, 0.71], [-0.54, 0.68], [-0.6, 0.56], [-0.76, 0.52], [-0.84, 0.4], [-0.915, 0.36], [-0.915, 0.2], [-0.8, 0.2], [-0.72, 0.3], [-0.2, 0.36]].map(([p, h]) => [p, H(h)]), SIDE = timber(g, woods[0], 'u', 3), FACE = timber(g, woods[1], 'y', 5), TREE = timber(g, woods[2], 'o', 7);

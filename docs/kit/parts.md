@@ -14,6 +14,8 @@ What there is and what it is for. Every setting with what it is when left out: [
 | `porches.js` | porches, balconies, garden rooms, flat-roofed rooms, sheds |
 | `yardwalls.js` | garden walls, dry walls, boulders, banks, fences, gates, screens |
 | `metal.js`, `ground.js`, `fittings.js` | railings and steps; flags, slabs and brick; aerials, dishes, lamps, wires, gutters, signs, name slates, meters |
+| `vehicles.js` | minibuses, light aircraft parked up |
+| `concrete.js` | bare concrete cast in one piece, as gun platforms and lookouts are: `castMass` a wall or slab on any plan with a worn edge, `wallRing` and `softCorners` for its plan, `castSlope` with notches, `castSteps`, `castCrack`, `castStain` |
 | `churchyard.js` | gravestones with eleven and more heads, crosses on steps, broken crosses, kerbs round graves, posts with chains, a hung bell |
 | `furniture.js`, `planting.js` | chairs, tables, parasols, barbecues, airers, wheels; the plants of a place, palms and other plants drawn by themselves |
 | `quayside.js` | pallets, lobster pots, steel tanks |
@@ -33,6 +35,8 @@ Below are the parts of `kit.js`, which windows, doors, chimneys and gutters go t
 | in `kit-gothic.js` | chapel windows (`methodistchurch.js`): `pointedWindow` is a tall pointed one with curved bars in its head, or `leaded`; `pointedStones` its dressed stones and arch, `pointedHoles` the holes to cut, `head` the outline of its arch (for a door too); `roundVent` and `roundHoles` a round louvred opening high in a gable |
 | in `kit-bicycle.js` | `bicycle`: a bicycle or a `tandem`, `low` to step through, with a wire `basket`, to lean on a wall or stand at a kerb (`lowerstrand.js`) |
 | `porch` | `gabled`, `lean` (both closed, with windows and a door to the front or side), `open` (posts), `hood` (brackets); its own wall and cover, `trim` for its boards, `blind` for no side windows, `over` for how far its roof stands out, `surround`; or `glazed: { dwarf, n, sides, rails, side, from, leaf, panes }` for one of glass over a low wall |
+| `slabCanopy`, `sharedPorch` | a thin flat concrete canopy along a front; a flat-fronted stone porch that two doors share (`pinkterrace.js`) |
+| `steppedRoof` | a roof of the 1960s: flat in front, a step with a row of windows, one slope down behind (`pinkterrace.js`) |
 | `glazing` | glass in a painted frame cut to a sloping top, with posts and rails where asked: porches, gables, garden rooms |
 | `lightWall` | the glass wall of a garden room: tall lights between posts `at`, a row of small ones hung at their heads over `rail`, `ajar` for those that stand open |
 | `sashBay` | a splayed bay of sashes with a sill, dentils, cornice and lead top, over a `foot` of any finish; two can stand one on the other (`top: false` on the lower); `cap: { y, in, over, look }` gives it a hipped top of slates in place of lead, `reeds: 3` beads up its corner posts (Church Street) |

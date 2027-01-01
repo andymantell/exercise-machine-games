@@ -1,0 +1,77 @@
+// The fire station at St Mary's Airport (OpenStreetMap 233426223): a low shed of dark brown boards with three white doors, sun panels over its roof, the white store and the blue steel container beside it, and a small aeroplane
+// under its cloth on the grass across the road.
+// P510 looks at it over the grass from the south-west, 100 m off; the camera was solved on the station, the container, the pine and the roof of the bungalow behind, with the laser survey, to about 5 pixels (0.07 m).
+// Not seen, so plain: its back and north end, the store's far side. Judged: how deep the doors stand, the concrete before them. Left out: the letters on the aeroplane, which belong to somebody; the hired skip, the traffic cones,
+// the parked car, and what is piled by the container.
+// u runs along the front from its north-west corner, o out over the road; heights are above mean sea level.
+import { corrugated } from '../kit.js';
+import { Frame } from '../parts.js';
+import { built, gloss, of, outward, flipped, edged, xz } from '../kit/basics.js';
+import { uprightBoards } from '../kit/walls.js';
+import { sectionalDoor } from '../kit/windows.js';
+import { bargeBoard, oldSheets, solarPanels } from '../kit/roofs.js';
+import { telegraphPole } from '../kit/fittings.js';
+import { lettering } from '../kit/lettering.js';
+import { bracedGate, postAndRail } from '../kit/yardwalls.js';
+import { lightPlane } from '../kit/vehicles.js';
+import OWN from './own.gen.js';
+
+const F = new Frame(1966.023, -515.322, 0.4638, 0.88594), LAND = new Frame(0, 0, 1, 0), box = edged(0.008);
+const DARK = of('render', 0x41332b), BROWNS = [0x4b3c33, 0x40332b, 0x54443a, 0x463830], BOARDS = { look: DARK, tones: BROWNS, wide: 0.13, joint: of('render', 0x17120f), vary: 0.3 }, PIER = of('concrete', 0x8d857b), SHEET = of('sheet', 0x8c9384), GREENEDGE = gloss(0x8f9a88, 'grey', 150), WHITEWALL = of('render', 0xe9e9e6), FRAME = gloss(0x3a2c24, 'brown'), GLASS = gloss(0x1e2429, 'black', 30), BLACK = gloss(0x1c1d1f, 'black'), CREAM = gloss(0xddd6bd, 'cream'), BLUEGREY = gloss(0x7d919f, 'grey', 170), CONCRETE = of('concrete', 0xa49a8b);
+const L = 15.93, BACK = -10.3, FOOT = 33.0, EAVE = 37.84, RIDGE = [-3.5, 38.6], REAR = [-10.55, 37.95], Y = (u) => 33.64 - 0.012 * u, WAVES = { pitch: 0.146, deep: 0.045 };
+const marks = (name) => OWN.gardens[`airportfire ${name}`].map(([, x, z, y]) => [x, z, y]);
+// each door: its opening between the piers, and its three lights
+const DOORS = [[4.8, 7.73, 4.25], [8.47, 11.4, 7.92], [12.16, 15.06, 11.61]], LIGHTS = [[0.3, 0.98], [1.4, 2.08], [2.5, 3.18]];
+
+function station(m) {
+  const way = { u0: 0.49, u1: 2.74, y0: 33.5, y1: 35.68, style: null, deep: 0.12, sill: false };
+  uprightBoards(m, F, { u0: 0, u1: 4.36, y0: FOOT, top: [[0, 37.87], [4.36, 37.87]], holes: [way], ...BOARDS, seed: 2 }); uprightBoards(m, F, { u0: 4.36, u1: L, y0: 37.08, top: [[4.36, 37.87], [L, 37.87]], ...BOARDS, seed: 5 });
+  for (const [a, b] of [[4.36, 4.8], [7.73, 8.47], [11.4, 12.16]]) m.box(F, a, b, -0.5, 0, FOOT, 37.08, PIER); m.flat(F, [[4.36, 0, 37.08], [15.1, 0, 37.08], [15.1, -0.5, 37.08], [4.36, -0.5, 37.08]], [0, 0, -1], DARK);
+  DOORS.forEach(([a, b, c]) => sectionalDoor(m, F, { u0: a - 0.02, u1: b + 0.02, y0: Y(b), y1: 37.1, deep: 0.45, lights: LIGHTS.map(([p, q]) => [Math.max(a, c + p), Math.min(b, c + q)]), sill: 35.17, head: 35.46 }));
+  // the way in: a glazed door between two narrow windows, each with a light over it, set back in the boards
+  m.flat(F, [[way.u0, -0.12, way.y0], [way.u1, -0.12, way.y0], [way.u1, -0.12, way.y1], [way.u0, -0.12, way.y1]], [0, 1, 0], GLASS); if (m.level > 1) { const bar = (a, b, p, q, o = -0.05) => m.box(F, a, b, -0.13, o, p, q, FRAME, { under: true }); for (const [a, b] of [[0.49, 0.56], [1.1, 1.2], [1.95, 2.05], [2.67, 2.74]]) bar(a, b, way.y0, way.y1); bar(0.49, 2.74, 35.61, 35.68); bar(0.49, 1.15, 35.27, 35.33); bar(2, 2.74, 35.27, 35.33); bar(0.49, 1.15, way.y0, 34.55); bar(2, 2.74, way.y0, 34.55); bar(1.2, 1.28, way.y0, 35.61, -0.07); bar(1.87, 1.95, way.y0, 35.61, -0.07); bar(1.2, 1.95, way.y0, 33.95, -0.07); }
+  for (const [u, w, seed] of [[0, -1, 11], [L, 1, 13]]) { const { g, s } = outward(F, u, w), line = [[s * BACK, 37.85], [s * RIDGE[0], 38.5], [0, 37.87]].sort((a, b) => a[0] - b[0]), win = w > 0 ? flipped(s, [{ u0: -4.1, u1: -2.0, y0: 34.75, y1: 36.1, style: null, deep: 0.08, sill: false }]) : []; uprightBoards(m, g, { u0: line[0][0], u1: line[2][0], y0: FOOT, top: line, holes: win, ...BOARDS, seed });
+    for (const h of win) { m.flat(g, [[h.u0, -0.08, h.y0], [h.u1, -0.08, h.y0], [h.u1, -0.08, h.y1], [h.u0, -0.08, h.y1]], [0, 1, 0], GLASS); if (m.level > 1) { const M = (h.u0 + h.u1) / 2; for (const [a, b] of [[h.u0, h.u0 + 0.07], [M - 0.05, M + 0.05], [h.u1 - 0.07, h.u1]]) m.box(g, a, b, -0.09, -0.02, h.y0, h.y1, FRAME); for (const y of [h.y0, 35.75, h.y1 - 0.07]) m.box(g, h.u0, h.u1, -0.09, -0.02, y, y + 0.07, FRAME, { under: true }); m.box(g, h.u0 - 0.1, h.u1 + 0.1, 0, 0.07, h.y0 - 0.12, h.y0, FRAME, { under: true }); } } }
+  m.wall(F.back(0, BACK), { u0: -L, u1: 0, y0: FOOT, top: [[-L, 37.9], [0, 37.9]], look: DARK }); // the back, in no photograph
+  const roof = (o0, y0, o1, y1, seed) => corrugated(m, F, { u0: -0.3, u1: L + 0.15, o0, y0, o1, y1 }, SHEET, { ...WAVES, vary: 0.1, seed, grown: { color: of('concrete', 0x8c8a55).color, from: 0.8, all: 0.08 } }); roof(...RIDGE, 0.32, EAVE, 3); roof(...RIDGE, ...REAR, 7); m.box(F, -0.3, L + 0.15, RIDGE[0] - 0.14, RIDGE[0] + 0.14, 38.6, 38.68, SHEET, { back: true });
+  for (const [u, w] of [[-0.3, -1], [L + 0.17, 1]]) { bargeBoard(m, F, [u, RIDGE[0], 38.62], [u, 0.34, EAVE + 0.02], [w, 0, 0], GREENEDGE, 0.24); bargeBoard(m, F, [u, RIDGE[0], 38.62], [u, REAR[0], REAR[1] + 0.02], [w, 0, 0], GREENEDGE, 0.24); } m.box(F, -0.25, L + 0.1, 0, 0.14, 37.6, 37.76, of('boards', 0x2c231e), { under: true });
+  solarPanels(m, F, { u0: 1.5, u1: L - 0.25, top: [RIDGE[0] + 0.15, 38.56], foot: [-0.35, 37.98], across: 14, down: 2, lift: 0.13 });
+  // the boarded pier at its south corner, a mossy lid on it, with the lamp and a cream box
+  for (const [g, a, b] of [[F, 15.06, 16.86]]) uprightBoards(m, g, { u0: a, u1: b, o: 0.25, y0: FOOT, top: [[a, 37.45], [b, 37.4]], ...BOARDS, seed: 17 }); { const { g, s } = outward(F, 16.86, 1), e = [0.25 * s, -0.6 * s].sort((a, b) => a - b); uprightBoards(m, g, { u0: e[0], u1: e[1], y0: FOOT, top: e.map((v) => [v, 37.4]), ...BOARDS, seed: 19 }); const r = F.back(0, -0.6); m.wall(r, { u0: -16.86, u1: -15.9, y0: FOOT, top: [[-16.86, 37.4], [-15.9, 37.4]], look: DARK }); const q = outward(F, 15.06, -1), k = [0.25 * q.s, -0.5 * q.s].sort((a, b) => a - b); uprightBoards(m, q.g, { u0: k[0], u1: k[1], y0: FOOT, top: k.map((v) => [v, 37.4]), ...BOARDS, seed: 23 }); } m.flat(F, [[15.95, 0.36, 37.36], [16.98, 0.36, 37.33], [16.98, -0.65, 37.52], [15.95, -0.65, 37.55]], [0, 0.2, 1], of('concrete', 0x84803f)); m.box(F, 15.06, 16.98, -0.62, 0.34, 37.24, 37.34, DARK, { under: true });
+  if (m.level < 1) return;
+  const P = new Frame(...xz(F, 0, 0.25), ...F.t); if (m.level > 1) { box(m, P, 16.5, 16.85, 0.03, 0.2, 36.58, 36.88, BLACK); m.flat(P, [[16.53, 0.21, 36.6], [16.82, 0.21, 36.6], [16.82, 0.2, 36.86], [16.53, 0.2, 36.86]], [0, 1, 0], gloss(0xcfd4d4, 'white', 40)); m.mesh.bar(P.at(16.67, 0, 36.5), P.at(16.67, 0.12, 36.6), 0.02, BLACK, 5); box(m, P, 16.55, 16.78, 0.02, 0.1, 35.68, 35.98, CREAM); }
+  // what hangs on the front
+  m.box(F, 0.54, 1.72, 0.02, 0.045, 36.22, 37.22, gloss(0xe3cb2c, 'cream'), { under: true }); m.box(F, 0.58, 1.68, 0.045, 0.05, 36.26, 37.18, gloss(0x14905e, 'green'), { under: true }); ['emergency', 'services', 'rendezvous', 'point'].forEach((w, i) => lettering(m, F, `fire ${w}`, { mid: 1.13, o: 0.053, y: 36.93 - i * 0.18, high: 0.105, wide: [0.84, 0.66, 0.92, 0.42][i], look: gloss(0xf0f2ee) }));
+  m.box(F, 2.21, 3.21, 0.02, 0.045, 36.24, 37.15, gloss(0xead32b, 'cream'), { under: true }); lettering(m, F, 'fire c', { mid: 2.71, o: 0.05, y: 36.37, high: 0.65, wide: 0.66, look: BLACK }); if (m.level < 2) return;
+  box(m, F, 1.78, 2.02, 0.02, 0.16, 35.95, 36.18, CREAM); box(m, F, 2.74, 3.2, 0.02, 0.035, 35.07, 35.36, gloss(0x2f59c0, 'blue')); for (let i = 0; i < 3; i++) m.box(F, 2.8, 3.14, 0.035, 0.037, 35.13 + i * 0.07, 35.155 + i * 0.07, gloss(0xe8ecf2)); box(m, F, 3.05, 3.7, 0.02, 0.3, 34.79, 35.2, gloss(0xe6bd1f, 'cream')); m.mesh.bar(F.at(3.2, 0.302, 34.95), F.at(3.27, 0.302, 35.07), 0.012, BLACK, 5); m.mesh.bar(F.at(3.27, 0.302, 35.07), F.at(3.36, 0.302, 35.09), 0.016, BLACK, 5);
+  box(m, F, 4.06, 4.2, 0.02, 0.14, 37.33, 37.5, gloss(0xb3261c, 'red', 60)); box(m, F, 9.53, 9.67, 0.02, 0.14, 37.3, 37.42, gloss(0xeceeec));
+  m.box(F, 4.5, 15.2, -0.45, 2.3, 33.1, 33.5, CONCRETE); m.box(F, 0.3, 2.9, 0, 1.2, 33.1, 33.62, CONCRETE);
+}
+
+// The white store: a gable lower on its left, old asbestos sheets, two boarded doors, a bell and an orange lamp. Then the container between it and the station.
+function store(m) {
+  const [a, b, c] = [-11.3, -8.25, -6.3], [o0, o1] = [-2.3, -8.2], [hl, hr, top] = [35.18, 35.93, 37.14], ASBESTOS = [0xb4b2ac, 0xa9a7a1, 0xbdbbb4], dark = { look: DARK, tones: BROWNS, wide: 0.15, joint: of('render', 0x17120f) }, G = new Frame(...xz(F, 0, o0), ...F.t), line = [[a, hl], [b, top], [c, hr]];
+  const d1 = { u0: -10.98, u1: -10.27, y0: 33.5, y1: 35.03, style: null, deep: 0.1, sill: false }, d2 = { u0: -8.95, u1: -7.65, y0: 33.5, y1: 35.55, style: null, deep: 0.1, sill: false }; m.wall(G, { u0: a, u1: c, y0: FOOT, top: line, look: WHITEWALL, holes: [d1, d2] }); for (const [i, d] of [d1, d2].entries()) uprightBoards(m, new Frame(...xz(G, 0, -0.1), ...F.t), { u0: d.u0, u1: d.u1, y0: d.y0, top: [[d.u0, d.y1], [d.u1, d.y1]], ...dark, seed: 31 + i });
+  for (const [u, w, h] of [[a, -1, hl], [c, 1, hr]]) { const { g, s } = outward(F, u, w), e = [s * o0, s * o1].sort((p, q) => p - q); m.wall(g, { u0: e[0], u1: e[1], y0: FOOT, top: e.map((v) => [v, h]), look: WHITEWALL }); } m.wall(F.back(0, o1), { u0: -c, u1: -a, y0: FOOT, top: [[-c, hr], [-b, top], [-a, hl]], look: WHITEWALL });
+  // its roof runs away from the front, so each slope has a frame of its own, u along the ridge
+  for (const [u, h, w] of [[a, hl, -1], [c, hr, 1]]) { const { g, s } = outward(F, b, w), e = [s * (o0 + 0.1), s * (o1 - 0.1)].sort((p, q) => p - q), run = Math.abs(u - b) + 0.12, fall = ((top - h) / Math.abs(u - b)) * run, half = [run / 2, top + 0.06 - fall / 2]; oldSheets(m, g, { u0: e[0], u1: e[1], rows: [[0, top + 0.06], half, [run, top + 0.06 - fall]], wide: 1.0, tones: ASBESTOS, seed: 41 + w }, { ...WAVES, grown: { color: of('concrete', 0x9a9478).color, from: 0.9, all: 0.1 } }); m.box(g, e[0], e[1], -0.12, 0.1, top + 0.03, top + 0.12, of('sheet', 0xa8a69f), { under: true }); }
+  for (const [u, h, w] of [[a - 0.12, hl, -1], [c + 0.12, hr, 1]]) bargeBoard(m, F, [b, o0 + 0.11, top + 0.05], [u, o0 + 0.11, h - 0.0], [0, 1, 0], of('sheet', 0xb9b7b0), 0.09);
+  if (m.level < 2) return; m.mesh.lathe({ x: xz(G, -8.2, 0.12)[0], z: xz(G, -8.2, 0.12)[1], sides: 10, rings: [[0.02, 36.55], [0.11, 36.58], [0.13, 36.7], [0.1, 36.8], [0.01, 36.84]], ...gloss(0xa8432f, 'red') }); box(m, G, -8.47, -8.3, 0.02, 0.14, 36.28, 36.44, gloss(0xe07b1e, 'yellow')); box(m, G, -8.45, -8.3, 0.02, 0.16, 36.16, 36.22, BLACK);
+  for (const u of [-9.5, -7.05]) for (let i = 0; i < 4; i++) m.box(G, u + i * 0.05, u + i * 0.05 + 0.03, 0.005, 0.012, 35.95, 36.15, of('render', 0x8f8f8b)); box(m, G, -10.78, -10.48, -0.08, -0.07, 34.45, 34.68, gloss(0xe4e4df)); m.box(G, -10.72, -10.54, -0.07, -0.066, 34.5, 34.63, BLACK);
+  const Q = (o, y) => F.at(-6.16, o, y), RUST = of('boards', 0x6d4a36); m.mesh.bar(Q(-4.4, 34.9), Q(-4.4, 37.1), 0.055, RUST, 8); m.mesh.bar(Q(-4.4, 34.9), F.at(-6.3, -4.4, 34.75), 0.055, RUST, 8); for (const y of [35.2, 35.75]) m.box(F, -6.3, -6.12, -4.45, -4.1, y, y + 0.03, RUST, { back: true, under: true });
+}
+function container(m) {
+  const g = new Frame(...xz(F, -3.1, -2.5), -F.n[0], -F.n[1]), W = 1.22, D = 6.0; m.box(g, 0, D, -W, W, FOOT, 36.06, BLUEGREY, { back: true }); m.box(g, -0.08, D, -W - 0.04, W + 0.04, 36.06, 36.2, gloss(0xe4e6e4), { back: true, under: true }); m.box(g, -0.1, D, -W - 0.05, W + 0.05, 36.2, 36.3, of('concrete', 0x77797a), { back: true });
+  if (m.level > 1) { const k = new Frame(...xz(F, -3.1, -2.5), ...F.t), dark = { ...BLUEGREY, color: BLUEGREY.color.map((v) => v * 0.8) }; for (let u = -W + 0.14; u < W; u += 0.22) m.box(k, u, u + 0.09, 0, 0.018, 33.75, 35.95, dark); for (const u of [-0.5, 0.42]) { m.mesh.bar(k.at(u, 0.05, 33.7), k.at(u, 0.05, 35.95), 0.018, gloss(0x6b7378, 'grey'), 6); } for (const y of [34.3, 35.7]) for (const u of [-1.1, 0.85]) m.box(k, u, u + 0.25, 0.015, 0.05, y, y + 0.06, BLACK, { under: true }); const t = outward(F, -3.1 - W, -1); for (let o = -2.7; o > -8.3; o -= 0.28) m.box(t.g, Math.min(t.s * o, t.s * (o - 0.1)), Math.max(t.s * o, t.s * (o - 0.1)), 0, 0.02, 33.7, 35.95, dark); }
+}
+// The metal hose box by the corner, its valve on its side; the gate and rails across the road, and the aeroplane.
+function about(m) {
+  const H = [16.45, 20.1], Z = [-0.9, 0.25], STEEL = gloss(0xb9b6ae, 'grey', 170); m.box(F, ...H, ...Z, 32.9, 34.5, STEEL, { back: true }); m.box(F, H[0] - 0.05, H[1] + 0.05, Z[0] - 0.05, Z[1] + 0.05, 34.5, 34.56, gloss(0x8e938f, 'grey', 150), { back: true, under: true });
+  if (m.level > 1) { const E = (u) => m.box(F, u - 0.04, u + 0.04, Z[1], Z[1] + 0.04, 33, 34.5, STEEL), bar = (a, b, r, l, n = 8) => m.mesh.bar(F.at(...a), F.at(...b), r, l, n); [16.5, 18.27, 20.05].forEach(E); for (const [a, b] of [[16.55, 18.22], [18.32, 20]]) { bar([a, 0.26, 34.4], [b, 0.26, 33.3], 0.025, STEEL, 4); bar([a, 0.26, 33.3], [b, 0.26, 34.4], 0.025, STEEL, 4); } bar([17.3, 0.25, 33.95], [17.3, 0.6, 33.95], 0.14, BLACK, 12); bar([17.3, 0.6, 33.95], [17.05, 0.62, 33.95], 0.11, gloss(0xa9aeb0, 'grey'), 10); bar([17.3, 0.45, 33.95], [17.3, 0.45, 34.3], 0.03, BLACK, 6); bar([17.18, 0.45, 34.3], [17.42, 0.45, 34.3], 0.025, BLACK, 6); }
+  const [[gx, gz, gy], [hx, hz, hy]] = marks('gate'); bracedGate(m, LAND, [gx, gz], [hx, hz], [gy, hy], { hex: 0x948a79, post: 0x9c917e, tall: 1.75, stout: 0.1, high: 1.15 }); if (m.level > 1) { const g = new Frame(hx, hz, gx - hx, gz - hz), y = hy + 0.35; for (const s of [-1, 1]) m.box(g, 0.45, 0.95, s > 0 ? 0.06 : -0.1, s > 0 ? 0.1 : -0.06, y, y + 0.55, gloss(0x1b8c5a, 'green'), { back: true, under: true }); m.box(g, 1.2, 2.6, -0.1, -0.07, y + 0.18, y + 0.45, gloss(0xe6e7e3), { back: true, under: true }); }
+  const wood = { tones: [0xa39a89, 0x948b7a, 0xaea593], high: 1.1 }; for (const [i, n] of ['rails near', 'rails far', 'brace'].entries()) postAndRail(m, LAND, marks(n), { ...wood, seed: 51 + i * 7 }); for (const [x, z, y] of marks('posts')) m.box(LAND, x - 0.05, x + 0.05, z - 0.05, z + 0.05, y - 0.3, y + 1.0, of('boards', 0xa8a092), { back: true });
+  const [[x, z, y]] = marks('plane'); lightPlane(m, LAND, x, z, y, { turn: Math.PI + 0.42, long: 8.2, span: 11 });
+  const [[px, pz, py]] = marks('pole'); telegraphPole(m, [px, pz], py - 0.3, 41.3, { look: of('boards', 0x8a7f70) }); if (m.level > 1) { const A = [px, 41.0, pz], B = F.at(9, -9, 38.6); let q = A; for (let i = 1; i <= 8; i++) { const t = i / 8, r = A.map((v, k) => v + (B[k] - v) * t - (k === 1 ? 1.4 * t * (1 - t) : 0)); m.mesh.bar(q, r, 0.012, BLACK, 3); q = r; } }
+}
+
+export const AIRPORTFIRE = { 233426223: built(station, store, container, about) };

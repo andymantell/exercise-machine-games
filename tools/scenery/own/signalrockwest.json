@@ -1,0 +1,71 @@
+{
+ "from": "The white house by Signal Rock, Higher Town, St Martin's: the low shrubs along its front, by eye from P54",
+ "frames": {
+  "W": [
+   2929.07,
+   -5486.69,
+   0.94,
+   0.3411
+  ]
+ },
+ "garden": {
+  "signalrockwest": [
+   [
+    "leafy",
+    "W",
+    11.2,
+    0.7,
+    0.8,
+    1.1
+   ],
+   [
+    "leafy",
+    "W",
+    12.4,
+    0.8,
+    0.95,
+    2.4
+   ],
+   [
+    "leafy",
+    "W",
+    13.4,
+    0.6,
+    0.6,
+    4.0
+   ],
+   [
+    "leafy",
+    "W",
+    15.8,
+    0.7,
+    0.9,
+    5.2
+   ],
+   [
+    "leafy",
+    "W",
+    10.0,
+    0.6,
+    0.45,
+    0.4
+   ],
+   [
+    "leafy",
+    "W",
+    4.4,
+    0.6,
+    0.5,
+    3.3
+   ],
+   [
+    "leafy",
+    "W",
+    2.6,
+    0.6,
+    0.4,
+    2.0
+   ]
+  ]
+ }
+}

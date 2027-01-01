@@ -45,3 +45,9 @@ export function bowedIronSign(m, f, { bows, rows, discs = [], o = 0.05, bar = 0.
     [...word].forEach((c, i) => { const w = wide[i] * s, mid = u + w / 2, y = lines[on](mid), lean = (lines[on](mid + 0.05) - lines[on](mid - 0.05)) / 0.1, t = LETTERS[`iron ${c}`][1], P = (k, d) => { const x = (t[k] / 1000 - wide[i] / 2) * s, h = (t[k + 1] / 1000) * high; return [mid + x, o + d, y + bar * 0.6 + h + lean * x]; }; for (let k = 0; k < t.length; k += 6) m.flat(f, [P(k, 0.005), P(k + 2, 0.005), P(k + 4, 0.005)], [0, 1, 0], look); u += w + gap * s; });
   }
 }
+
+// An enamelled plate screwed flat to a wall, its face in a rim of another colour (the war graves' plate at St Nicholas, Tresco, P1110): words [name in lettering.py, left end or null for the middle, foot, capitals' height, how wide], in the frame's own u and heights.
+export function enamelPlate(m, f, { u0, u1, y0, y1, o = 0.03, rim = 0.012, face = gloss(0x0f5a4a), edge = gloss(0xe9edea), ink = gloss(0xf2f4f1), words = [] }) {
+  if (m.level < 1) return; m.box(f, u0, u1, o - 0.03, o, y0, y1, edge, { under: true }); m.flat(f, [[u0 + rim, o + 0.003, y0 + rim], [u1 - rim, o + 0.003, y0 + rim], [u1 - rim, o + 0.003, y1 - rim], [u0 + rim, o + 0.003, y1 - rim]], [0, 1, 0], face); if (m.level < 3) return;
+  for (const [name, left, y, high, wide] of words) lettering(m, f, name, { mid: left === null ? (u0 + u1) / 2 : left + wide / 2, o: o + 0.006, y, high, wide, look: ink });
+}
